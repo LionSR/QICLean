@@ -6,7 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.ThreeRegion.Birth
-public import QICLean.ManyBody.Sites.PairSwapPermutation
+public import QICLean.ManyBody.Sites.PairSwap
+import QICLean.ManyBody.Sites.PairSwapPermutation
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.MatrixL2Contraction
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Exchanging two copies of a system and the buffer correction

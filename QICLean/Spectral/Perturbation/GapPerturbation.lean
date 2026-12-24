@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.GlobalGap
-public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
 public import Mathlib.Analysis.InnerProductSpace.Rayleigh
+public import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.Spectral.Eigenvalue.GlobalGap
+import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Stability of a global gap under a small perturbation

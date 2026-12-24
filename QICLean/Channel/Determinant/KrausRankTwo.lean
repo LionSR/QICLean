@@ -5,14 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Jordan.Similarity
 public import QICLean.Channel.Determinant.Basic
 public import QICLean.Channel.KrausMap.KrausRank
 public import QICLean.Channel.TransferMatrix.Basic
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import Mathlib.Topology.Algebra.Group.Matrix
+import QICLean.Spectral.Jordan.Similarity
+import QICLean.Algebra.Matrix.MatrixAux
+import Mathlib.Topology.Algebra.Group.Matrix
 
 /-!
 # Positive determinant for completely positive maps of Kraus rank at most two

@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Entanglement.ChoiCertificate
-public import QICLean.Channel.Entanglement.SeparableOperationPreservation
+import QICLean.Algebra.PartialTrace
 
 /-!
 # Bipartite Choi–Jamiołkowski isomorphism and local Bell-contraction implementation

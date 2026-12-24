@@ -5,11 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Representation.Permutation.MergeExponential
-public import QICLean.Representation.TensorPower.SchurLabelCommutation
 public import QICLean.Spectral.Projection.ShiftedDensityTruncation
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-public import QICLean.Analysis.TraceInequality.WeightedTraceHolder
+public import QICLean.Representation.Permutation.LabelProjectors
+public import QICLean.Representation.TensorPower.Action
+import QICLean.Representation.Permutation.MergeExponential
+import QICLean.Representation.TensorPower.SchurLabelCommutation
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.Analysis.TraceInequality.WeightedTraceHolder
 
 /-!
 # The compatible physical-label projection

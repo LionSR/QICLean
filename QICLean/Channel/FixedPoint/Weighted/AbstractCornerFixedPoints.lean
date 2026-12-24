@@ -6,13 +6,16 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.FixedPoint.Weighted.CornerAlgebra
-public import QICLean.Algebra.StarSubalgebra.BlockForm
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+public import QICLean.Channel.Schwarz.TwoPositive
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import QICLean.Analysis.Order.SchwarzIsomorphism
-public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
-public import QICLean.Channel.Schwarz.TwoPositive
-public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+import QICLean.Algebra.StarSubalgebra.BlockForm
+import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+import QICLean.Channel.Schwarz.PositiveMapProperties
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Support-corner fixed points for positive maps

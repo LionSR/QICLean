@@ -7,10 +7,11 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
-public import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import Mathlib.Analysis.RCLike.Lemmas
-public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
-public import QICLean.Spectral.LowEnergy.Basis.SpectralSplit
+public import QICLean.Spectral.LowEnergy.Basis.OffDiagonal
+import QICLean.Spectral.LowEnergy.Basis.SpectralSplit
+import Mathlib.Analysis.InnerProductSpace.Spectrum
+import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 
 /-!
 # A recursive basis with decaying matrix elements

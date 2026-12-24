@@ -5,11 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import QICLean.Channel.Entanglement.GeneralCoherence
-public import QICLean.Channel.Entanglement.LocalTensorCopies
-public import QICLean.Spectral.Projection.TwoForms
-public import QICLean.Channel.Entanglement.CoherenceAmplification
+public import QICLean.Channel.Entanglement.BipartiteCopies
+import QICLean.Channel.Entanglement.GeneralCoherence
+import QICLean.Channel.Entanglement.LocalTensorCopies
+import QICLean.Spectral.Projection.TwoForms
+import QICLean.Channel.Entanglement.CoherenceAmplification
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-! # Trace-norm coherence for arbitrary local filters
 

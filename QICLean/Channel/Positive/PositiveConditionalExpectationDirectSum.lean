@@ -6,11 +6,13 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-public import QICLean.Algebra.StarSubalgebra.BlockForm
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import QICLean.Channel.KrausMap.KrausCPTP
-public import QICLean.Channel.Positive.PositiveConditionalExpectation
-public import QICLean.Channel.Schwarz.PositiveMapProperties
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Channel.Basic
+import QICLean.Algebra.StarSubalgebra.BlockForm
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Channel.Positive.PositiveConditionalExpectation
+import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Positive conditional expectations onto finite sums of matrix factors

@@ -7,6 +7,8 @@ module
 
 public import QICLean.Entropy.Typical.PureCompression
 public import QICLean.Algebra.Kronecker.MaximallyEntangled
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # A Bell projection onto a selected spectral subspace

@@ -7,6 +7,7 @@ module
 
 public import QICLean.Circuit.Party.Source.PreparedSourceGate
 public import QICLean.Circuit.Party.Monomial.WeightedGate
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # The source-only replacement of one gate

@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
-public import QICLean.Channel.Convexity.OperatorJensenAux
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.IntegralRepresentation
+public import QICLean.Channel.Basic
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Channel.Convexity.OperatorJensenAux
 
 /-!
 # Integral assembly for operator Jensen inequalities

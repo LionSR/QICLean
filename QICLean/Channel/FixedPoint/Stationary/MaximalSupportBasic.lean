@@ -6,13 +6,13 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
 public import QICLean.Analysis.Projection.PosSemidefSupport
-public import QICLean.Channel.Schwarz.PositiveMapProperties
 public import QICLean.Analysis.Support.InverseSandwich
 public import QICLean.Algebra.Matrix.MatrixRankBaseChange
 public import QICLean.Analysis.Order.DensityMatrix
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Maximal support for fixed points of positive maps

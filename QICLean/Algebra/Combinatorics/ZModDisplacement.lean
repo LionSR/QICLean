@@ -5,14 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Data.ZMod.ValMinAbs
 public import Mathlib.Algebra.Group.Action.Defs
-public import Mathlib.Tactic.Abel
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Zify
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.Abel
 
 /-!
 # Circular displacements in `ZMod n`

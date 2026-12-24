@@ -5,11 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Data.Finset.Card
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Recovering spectral multiplicities from simple spectrum

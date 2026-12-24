@@ -5,12 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.FrameOperator
-public import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
 public import QICLean.Channel.Irreducible.Basic
-public import QICLean.Kraus.Transfer
 public import QICLean.Kraus.Wielandt.SpanGrowth.EigenvectorSpreading
-public import Mathlib.Analysis.InnerProductSpace.Positive
+public import QICLean.Channel.KrausMap.KrausAction
+import QICLean.Algebra.Hermitian.FrameOperator
+import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
+import QICLean.Kraus.Transfer
+import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 # Positivity from fixed-length vector spreading

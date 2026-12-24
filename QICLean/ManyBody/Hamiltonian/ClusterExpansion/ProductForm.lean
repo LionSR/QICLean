@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.ClusterExpansion.Temperature
-public import QICLean.ManyBody.Hamiltonian.ClusterExpansion.Factorization
 public import QICLean.ManyBody.Sites.Product.ProductForm
+public import QICLean.Analysis.ClusterExpansion.Factorization
+public import QICLean.Analysis.ClusterExpansion.Percolation
+public import QICLean.ManyBody.Dynamics.Interaction
+import QICLean.Analysis.ClusterExpansion.Temperature
+import QICLean.ManyBody.Hamiltonian.ClusterExpansion.Factorization
 
 /-!
 # The truncated operator of an interaction in matrix product form

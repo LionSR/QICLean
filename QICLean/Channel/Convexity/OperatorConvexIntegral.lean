@@ -5,8 +5,21 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Convexity.LoewnerTheorem
-public import QICLean.Channel.Convexity.OperatorPerspective
+public import QICLean.Channel.Convexity.OperatorConvexJensen
+public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import QICLean.Channel.Convexity.OperatorPerspective
+import Aesop.Main
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.Topology.Separation.CompletelyRegular
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Channel.Convexity.IntegralJensen
+import QICLean.Channel.Convexity.LoewnerKreinMilman
+import QICLean.Channel.Convexity.LoewnerRepresentation
+import QICLean.Channel.Convexity.OperatorMonotoneDual
+import QICLean.Channel.Convexity.OperatorMonotoneJensen
 
 /-!
 # Integral representation of operator-convex functions on `[0, ∞)` (Wolf, Theorem 5.8)

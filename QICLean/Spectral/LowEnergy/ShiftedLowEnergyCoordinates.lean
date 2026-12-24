@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.LowEnergy.Coordinates
-public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Spectral.LowEnergy.Coordinates
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Low-energy spaces under scalar shifts

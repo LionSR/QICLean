@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Representation.Partition.HookFormula
-
-public import Mathlib.LinearAlgebra.Lagrange
+import Mathlib.LinearAlgebra.Lagrange
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Recursions for the dimension formula

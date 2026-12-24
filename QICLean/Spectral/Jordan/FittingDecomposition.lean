@@ -5,12 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-public import Mathlib.LinearAlgebra.Eigenspace.Zero
 public import Mathlib.RingTheory.Nilpotent.Basic
-public import Mathlib.LinearAlgebra.Charpoly.Basic
-public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import QICLean.Init.EmptyIndex
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Eigenspace.Zero
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
 # Fitting Decomposition for Linear Endomorphisms

@@ -8,6 +8,8 @@ module
 public import QICLean.Circuit.Party.Syntax.Word
 public import QICLean.Circuit.Party.Syntax.EffectCircuit
 public import QICLean.Algebra.Combinatorics.TupleEquiv
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Party circuits beside spectator factors

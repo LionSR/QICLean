@@ -7,8 +7,9 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.ManyBody.Sites.Lattice.SupportColouring
-public import QICLean.Analysis.Projection.SweepContraction
-public import QICLean.ManyBody.Sites.Twirl
+import QICLean.Analysis.Projection.SweepContraction
+import QICLean.ManyBody.Sites.Twirl
+import QICLean.Analysis.Support.ProjectionOrder
 
 /-!
 # The sweep of a frustration-free Hamiltonian

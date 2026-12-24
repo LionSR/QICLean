@@ -8,7 +8,7 @@ module
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import QICLean.Analysis.Optimization.ConicProgram
 public import QICLean.Analysis.Optimization.HermitianMatrixCone
-public import QICLean.Analysis.Optimization.SemidefiniteProgram
+import QICLean.Analysis.Optimization.SemidefiniteProgram
 
 /-!
 # Semidefinite duality in Wolf's trace formulation

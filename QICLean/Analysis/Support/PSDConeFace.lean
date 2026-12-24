@@ -6,8 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Hermitian.CornerCompression
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Projection.PosSemidefSupport
 public import QICLean.Analysis.Order.DensityMatrix
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Dimension of the span of Wolf's positive-semidefinite cone C(P)

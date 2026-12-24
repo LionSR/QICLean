@@ -5,12 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 public import Mathlib.Data.Matrix.Mul
-public import Mathlib.Analysis.Complex.Order
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Analysis.Complex.Norm
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.Complex.Order
+import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # Entrywise identities for rectangular matrix isometries and coisometries
@@ -118,7 +120,7 @@ end Matrix
 
 section
 
-open scoped Matrix BigOperators ComplexOrder Kronecker
+open scoped Matrix BigOperators ComplexOrder
 
 open Matrix
 

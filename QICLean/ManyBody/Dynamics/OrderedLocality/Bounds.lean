@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-public import QICLean.ManyBody.Dynamics.OrderedLocality.DifferenceBound
+public import QICLean.ManyBody.Dynamics.OrderedLocality.Supremum
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import QICLean.ManyBody.Dynamics.OrderedLocality.DifferenceBound
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Locality of dynamics in the ordered norm (Kim, Section 4, Proposition 2)

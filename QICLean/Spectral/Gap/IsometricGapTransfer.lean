@@ -5,8 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Order.Star.Real
-public import QICLean.Spectral.Gap.EigenvalueGap
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Kernel and gap transport along an isometric inclusion

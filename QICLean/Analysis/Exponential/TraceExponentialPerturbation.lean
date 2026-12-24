@@ -5,18 +5,21 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
-public import QICLean.Analysis.TraceInequality.TraceMulBound
-public import QICLean.Analysis.Order.WeylMonotonicity
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
-public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 public import Mathlib.Data.Nat.Choose.Sum
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric
-public import Mathlib.Analysis.SpecialFunctions.Exponential
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.TraceInequality.TraceMulBound
+import QICLean.Analysis.Order.WeylMonotonicity
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Trace exponentials and Hermitian perturbations

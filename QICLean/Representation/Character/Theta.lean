@@ -6,9 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.Character.Delta
-public import QICLean.Analysis.Real.ComplexSqrt
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
-public import QICLean.Representation.Character.DeltaPositive
+public import Mathlib.Analysis.InnerProductSpace.Positive
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Representation.Character.DeltaPositive
 
 /-!
 # Fourth-root weights of a representation

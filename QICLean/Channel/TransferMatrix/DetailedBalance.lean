@@ -5,11 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import QICLean.Analysis.Norm.KroneckerOperatorNorm
-public import QICLean.Channel.TransferMatrix.SelfDual
 public import QICLean.Spectral.Jordan.ConditionNumber
+public import QICLean.Channel.TransferMatrix.Basic
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Channel.TransferMatrix.SelfDual
+import Aesop.Main
 
 /-!
 # Detailed balance and transfer matrices

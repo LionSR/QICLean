@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Party.Sheet.EnvironmentBirth
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Death with a prescribed environment

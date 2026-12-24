@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Analysis.Optimization.HermitianMatrixCone
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Unitary transport of the Hermitian PSD cone

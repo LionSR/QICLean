@@ -6,11 +6,15 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.Permutation.SchurSurprisal
-public import QICLean.Representation.TensorPower.SchurLabelCommutation
-public import QICLean.ManyBody.Entropy.Filter.SchmidtPinning
-public import QICLean.Entropy.Typical.BellPinPowers
-public import Mathlib.Analysis.InnerProductSpace.TensorProduct
-public import Mathlib.LinearAlgebra.TensorProduct.Matrix
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Entropy.Typical.BellPin
+public import QICLean.Representation.TensorPower.Action
+import QICLean.Representation.TensorPower.SchurLabelCommutation
+import QICLean.ManyBody.Entropy.Filter.SchmidtPinning
+import QICLean.Entropy.Typical.BellPinPowers
+import Mathlib.Analysis.InnerProductSpace.TensorProduct
+import Mathlib.LinearAlgebra.TensorProduct.Matrix
+import QICLean.Entropy.Surprisal.MarginalTails
 
 /-! # A common Schur cutoff on the symmetric subspace
 

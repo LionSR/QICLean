@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.KrausFamilyAncilla
 public import QICLean.Circuit.Model.Protocol
+public import QICLean.Circuit.Core.Parallel
+import QICLean.Circuit.Core.Seq
 
 /-!
 # Channel circuits and onsite channels

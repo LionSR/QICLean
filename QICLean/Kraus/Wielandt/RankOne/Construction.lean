@@ -7,13 +7,13 @@ module
 
 public import Mathlib.Data.Fin.Tuple.Basic
 public import QICLean.Kraus.Word
-public import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
-public import QICLean.Spectral.Jordan.FittingRange
 public import QICLean.Kraus.WordSpan
-public import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
-public import QICLean.Algebra.Matrix.MatrixMulRange
 public import QICLean.Kraus.Blocking
-public import QICLean.Kraus.Wielandt.RankOne.BoundedWord
+import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
+import QICLean.Spectral.Jordan.FittingRange
+import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
+import QICLean.Algebra.Matrix.MatrixMulRange
+import QICLean.Kraus.Wielandt.RankOne.BoundedWord
 
 /-!
 # Rank-one construction for finite matrix families

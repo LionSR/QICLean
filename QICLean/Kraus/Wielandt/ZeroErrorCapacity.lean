@@ -5,10 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import QICLean.Channel.Schwarz.Closure
 public import QICLean.Kraus.Wielandt.ZeroErrorDichotomy
 public import QICLean.Kraus.Wielandt.Stochastic
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import QICLean.Channel.Schwarz.Closure
+import Mathlib.Analysis.InnerProductSpace.Positive
+import QICLean.Algebra.Hermitian.FrameOperator
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Blocking
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 
 /-!
 # Positivity-improving index and zero-error capacity dichotomies

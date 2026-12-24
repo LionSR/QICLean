@@ -8,7 +8,7 @@ module
 public import QICLean.Analysis.Cohomology.TwistedRegularRepresentation
 public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
 public import Mathlib.LinearAlgebra.Matrix.Reindex
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Invertible twisted regular matrices

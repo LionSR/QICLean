@@ -6,6 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Party.Source.PreparedSourceGate
+public import QICLean.Circuit.Party.Syntax.OnCell
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Chronological compositions of source-prepared gates

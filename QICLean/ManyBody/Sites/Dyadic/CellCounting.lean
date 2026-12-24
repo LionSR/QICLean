@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Lattice.SupportCounting
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import QICLean.ManyBody.Sites.Lattice.SupDistance
+public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.ManyBody.Sites.GraphBoundary
 
 /-!
 # Finite counts for ambient neighborhoods and cut endpoints

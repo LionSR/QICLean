@@ -5,12 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import QICLean.Channel.KrausMap.KrausMap
 public import QICLean.Algebra.PartialTrace
 public import QICLean.Algebra.Matrix.MatrixTracePairing
-public import Mathlib.Data.Matrix.PEquiv
 public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import QICLean.Channel.Basic
+public import QICLean.Channel.KrausMap.KrausAction
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Channel.KrausMap.KrausMap
+import Mathlib.Data.Matrix.PEquiv
+import QICLean.Channel.KrausMap.KrausRepresentation
 
 /-!
 # Quantum channels in rectangular Kraus form

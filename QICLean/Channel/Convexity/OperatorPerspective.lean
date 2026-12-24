@@ -5,13 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
-public import Mathlib.Analysis.Calculus.Deriv.Slope
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import QICLean.Analysis.Convexity.RpowConvexity
-public import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-public import QICLean.Channel.Convexity.OperatorMonotoneJensen
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Channel.Convexity.OperatorConvexJensen
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import QICLean.Analysis.Convexity.RpowConvexity
+import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Channel.Convexity.OperatorMonotoneJensen
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Analysis.FunctionalCalculus.CfcKronecker
 
 /-!
 # Operator perspectives, Wolf Theorem 5.14, and Corollaries 5.4 and 5.5

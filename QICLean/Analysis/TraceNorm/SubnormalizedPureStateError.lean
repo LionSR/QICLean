@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 
 /-!
 # Absolute density error for subnormalized pure vectors

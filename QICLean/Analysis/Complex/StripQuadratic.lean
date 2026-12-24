@@ -5,17 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Complex.Hadamard
-public import Mathlib.Analysis.Complex.AbsMax
-public import Mathlib.Analysis.Complex.RemovableSingularity
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.CStarAlgebra.Classes
-public import Mathlib.Analysis.Calculus.Deriv.Star
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.Normed.Module.HahnBanach
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Complex.Hadamard
+import Mathlib.Analysis.Complex.RemovableSingularity
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Calculus.Deriv.Star
+import Mathlib.Analysis.Normed.Module.HahnBanach
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Quadratic real-part estimates for entire functions bounded on strips

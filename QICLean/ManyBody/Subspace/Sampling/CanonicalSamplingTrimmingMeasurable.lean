@@ -7,8 +7,11 @@ module
 
 public import QICLean.Probability.Measurable.FiniteCoordinateRangeFrame
 public import QICLean.Probability.Haar.VariableRankSampleProjection
-public import QICLean.ManyBody.Subspace.Sampling.TrimmingMeasurable
-public import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
+public import QICLean.ManyBody.Subspace.Trimming
+import QICLean.ManyBody.Subspace.Sampling.TrimmingMeasurable
+import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
+import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
+import QICLean.Probability.Measurable.MatrixFamilySupportMeasurable
 
 /-!
 # Borel composition of actual sampling, operator images and collective trimming

@@ -5,12 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
-public import Mathlib.Analysis.Calculus.MeanValue
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
-public import QICLean.Analysis.TraceInequality.TraceHolderSchatten
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+import QICLean.Analysis.TraceInequality.TraceHolderSchatten
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.Norm.ContractionChain
 
 /-!
 # Alternating sums of shifted exponentials

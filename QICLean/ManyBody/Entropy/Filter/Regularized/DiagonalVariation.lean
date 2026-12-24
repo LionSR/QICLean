@@ -5,9 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.Filter.Regularized.Coordinate
-public import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
-public import QICLean.Analysis.Optimization.DensitySimplex
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
 
 /-!
 # Diagonal variation of an ordered regularized patch objective

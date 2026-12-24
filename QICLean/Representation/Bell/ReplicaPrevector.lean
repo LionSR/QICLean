@@ -5,11 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Representation.SchurWeyl.HighLabelWindow
-public import QICLean.Representation.Bell.UniformBellLabel
 public import QICLean.Representation.Replica.Defect
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-public import QICLean.Entropy.Typical.BellPinPowers
+public import QICLean.Entropy.Typical.BellPin
+public import QICLean.Representation.Permutation.LabelProjectors
+import QICLean.Representation.SchurWeyl.HighLabelWindow
+import QICLean.Representation.Bell.UniformBellLabel
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Entropy.Typical.BellPinPowers
+import QICLean.Algebra.Matrix.KroneckerEmbed
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
 
 /-!
 # The actual initial vector with a common auxiliary label

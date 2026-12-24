@@ -6,7 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
 
 /-!
 # A unitary change of one regularized density

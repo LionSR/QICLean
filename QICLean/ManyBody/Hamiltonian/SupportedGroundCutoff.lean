@@ -5,12 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Twirl
-public import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import QICLean.Spectral.Filter.PositiveReplacement
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
-public import Mathlib.Analysis.Normed.Module.Normalize
+public import QICLean.ManyBody.Sites.Support
+import QICLean.ManyBody.Sites.Twirl
+import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import Mathlib.Analysis.Normed.Module.Normalize
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Ground spectral cutoffs and common ground vectors on disjoint regions

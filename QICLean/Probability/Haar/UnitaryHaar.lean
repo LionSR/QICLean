@@ -5,13 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.LinearAlgebra.UnitaryGroup
-public import Mathlib.Topology.Algebra.Star.Unitary
 public import Mathlib.MeasureTheory.Measure.Haar.Basic
-public import Mathlib.MeasureTheory.Group.Integral
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Topology.Instances.Matrix
+public import QICLean.Init.EmptyIndex
+public import Mathlib.Topology.Algebra.Star.Unitary
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.MeasureTheory.Group.Integral
 
 /-!
 # Haar probability measure on the unitary group

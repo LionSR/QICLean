@@ -6,10 +6,14 @@ Authors: Sirui Lu
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import QICLean.Analysis.Isometry.PolarUnitaryCorrection
-public import QICLean.Analysis.TraceNorm.RectangularTraceNorm
-public import QICLean.Algebra.Matrix.MatrixAux
-public import Mathlib.Algebra.Order.Chebyshev
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.Isometry.PolarUnitaryCorrection
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Algebra.Matrix.MatrixAux
+import Mathlib.Algebra.Order.Chebyshev
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Variational unitary formula and Hilbert--Schmidt comparison for the trace norm

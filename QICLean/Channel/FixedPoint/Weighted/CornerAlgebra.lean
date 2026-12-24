@@ -8,6 +8,7 @@ module
 public import QICLean.Algebra.Hermitian.CornerCompression
 public import Mathlib.RingTheory.Idempotents
 public import QICLean.Analysis.Projection.PosSemidefSupport
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Complex-algebra and star structures on the idempotent corner

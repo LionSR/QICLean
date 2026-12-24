@@ -7,6 +7,7 @@ module
 
 public import QICLean.Analysis.Norm.ContractionChain
 public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Source-only density error from an approximate contraction chain

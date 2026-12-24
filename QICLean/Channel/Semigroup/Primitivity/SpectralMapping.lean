@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.EigenspaceMap
-public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import QICLean.Channel.Semigroup.Basic
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+import QICLean.Spectral.Eigenvalue.EigenspaceMap
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Spectral mapping for exponential semigroups

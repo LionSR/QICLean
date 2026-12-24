@@ -5,10 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.GateIncidence
-public import QICLean.ManyBody.Dynamics.GraphPropagation
-public import QICLean.ManyBody.Sites.Placement.Basic
-public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.ManyBody.Dynamics.Interaction
+import QICLean.Algebra.Combinatorics.GateIncidence
+import QICLean.ManyBody.Dynamics.GraphPropagation
+import QICLean.ManyBody.Sites.Placement.Basic
+import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Comparison of Hamiltonian evolutions

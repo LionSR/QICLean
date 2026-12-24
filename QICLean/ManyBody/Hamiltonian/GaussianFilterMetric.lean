@@ -5,10 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.PowerExponential
 public import QICLean.ManyBody.Dynamics.MetricGraph
-public import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
-public import QICLean.ManyBody.Hamiltonian.GroundPerturbation
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
+import QICLean.Analysis.Real.PowerExponential
+import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
+import QICLean.ManyBody.Hamiltonian.GroundPerturbation
+import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
 
 /-!
 # Gaussian truncation in a finite metric space

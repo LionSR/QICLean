@@ -5,8 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.RelativePinCommute
 public import QICLean.ManyBody.Entropy.ConditionalMovementRegional
+public import QICLean.ManyBody.Replica.Metric.RelativePinAlgebra
+public import QICLean.Representation.Coherent.Resolution
+import QICLean.ManyBody.Replica.RelativePinCommute
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import QICLean.ManyBody.Replica.Metric.Lift
+import QICLean.ManyBody.Replica.RelativePinCompensator
+import Mathlib.MeasureTheory.Function.L1Space.Integrable
 
 /-!
 # The relative coherent pin (Lemma 6.3)

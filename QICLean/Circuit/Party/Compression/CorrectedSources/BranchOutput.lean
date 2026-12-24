@@ -8,6 +8,7 @@ module
 public import QICLean.Circuit.Party.Compression.CorrectedSources.SideCoordinates
 public import QICLean.Circuit.Party.Compression.CorrectedSources.TensorPartition
 public import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # The output of a branch through two local words

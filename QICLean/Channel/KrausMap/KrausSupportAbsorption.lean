@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Support.MatrixFamilySupportProjection
-public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Channel.KrausMap.KrausAction
+import QICLean.Analysis.Support.MatrixFamilySupportProjection
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Support absorption for finite Kraus families

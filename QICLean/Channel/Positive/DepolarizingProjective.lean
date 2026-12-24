@@ -6,7 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Positive.ProjectiveTraceContraction
-public import QICLean.Channel.Positive.StateMinorization
+import QICLean.Channel.Positive.StateMinorization
+import QICLean.Analysis.Real.BirkhoffContractionScalar
 
 /-!
 # Projective diameter for depolarization toward the maximally mixed state

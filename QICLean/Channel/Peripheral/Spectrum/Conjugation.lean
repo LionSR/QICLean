@@ -8,8 +8,11 @@ module
 public import Mathlib.Algebra.Module.Equiv.Basic
 public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 public import QICLean.Algebra.Matrix.MatrixCongruence
-public import QICLean.Channel.Irreducible.KrausGauge
 public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Channel.Irreducible.Similarity
+public import QICLean.Channel.KrausMap.KrausGauge
+import QICLean.Channel.Irreducible.KrausGauge
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Conjugation and spectrum

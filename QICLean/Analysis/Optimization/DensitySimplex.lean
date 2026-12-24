@@ -5,17 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.Convex.StdSimplex
-public import Mathlib.Analysis.Calculus.LocalExtr.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Order.Filter.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # Necessary conditions for a regularized density simplex

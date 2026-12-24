@@ -7,9 +7,10 @@ module
 
 public import QICLean.Algebra.PartialTrace
 public import QICLean.Analysis.FunctionalCalculus.CfcComplex
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import QICLean.Analysis.Projection.PosSemidefSupport
 public import QICLean.Channel.PartialTrace.MarginalPhaseSetup
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.FunctionalCalculus.SpectralFunUnique
 
 /-!
 # Kernel-completed phases and support inclusions

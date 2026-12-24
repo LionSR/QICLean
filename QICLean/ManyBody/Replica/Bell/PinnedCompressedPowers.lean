@@ -5,12 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.Bell.PinnedTreeAction
-public import QICLean.ManyBody.Replica.Metric.SymmetricBandCommute
-public import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetricRegions
-public import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-public import QICLean.Analysis.Isometry.IsometricDomainExtension
-public import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import QICLean.ManyBody.Replica.Bell.InsertionCoordinates
+public import QICLean.ManyBody.Replica.Metric.Metric
+import QICLean.ManyBody.Replica.Bell.PinnedTreeAction
+import QICLean.ManyBody.Replica.Metric.SymmetricBandCommute
+import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetricRegions
+import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Representation.Permutation.TrivialLabel
 
 /-!
 # Bell restriction in fixed symmetric coordinates

@@ -6,10 +6,13 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Kraus.Injectivity
-public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.Dimension.Constructions
-public import Mathlib.LinearAlgebra.Matrix.Bilinear
+import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
+import Mathlib.LinearAlgebra.Matrix.Bilinear
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.Complex.Order
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # Invertible-element word span growth for finite Kraus families

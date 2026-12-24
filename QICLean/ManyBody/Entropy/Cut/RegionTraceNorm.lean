@@ -5,17 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
-public import QICLean.Entropy.Surprisal.FilterMoment
 public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
-public import QICLean.Channel.Schmidt.MaximalOverlap
-public import QICLean.Spectral.Eigenvalue.TailTraceNorm
-public import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
-public import QICLean.Analysis.Real.OptimizedPureTraceError
-public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
+import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
 
 /-!
 # Trace-norm contraction and half-error spectral tails of regional pure-state reductions

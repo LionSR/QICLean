@@ -6,7 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.ClusterExpansion.ProductForm
-public import QICLean.ManyBody.Dynamics.MetricGraph
+import QICLean.Analysis.ClusterExpansion.Temperature
+import QICLean.ManyBody.Hamiltonian.ClusterExpansion.Factorization
 
 /-!
 # Local index ranges of the truncated cluster expansion

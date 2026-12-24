@@ -5,11 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
-public import QICLean.Channel.POVM.Basic
-public import QICLean.Entropy.Relative.TensorAdditivity
+public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+public import QICLean.Entropy.VonNeumann.Entropy
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
+import QICLean.Channel.POVM.Basic
+import QICLean.Entropy.Relative.TensorAdditivity
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Hiai–Petz pinching inequality

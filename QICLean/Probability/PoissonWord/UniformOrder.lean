@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Probability.FiniteUniformConditioning
-public import QICLean.Probability.PoissonWord.IndependentCounts
+public import QICLean.Probability.PoissonWord.PoissonWordCounts
+import QICLean.Probability.FiniteUniformConditioning
+import QICLean.Probability.PoissonWord.IndependentCounts
 
 /-!
 # Independent counts followed by a uniform label ordering

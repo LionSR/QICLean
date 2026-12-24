@@ -6,10 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.OperatorSchmidt.Basic
-public import QICLean.ManyBody.Sites.SupportedDecomposition
 public import Mathlib.Data.Finset.SymmDiff
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Logic.Equiv.Basic
+public import QICLean.ManyBody.Sites.Support
+import QICLean.ManyBody.Sites.SupportedDecomposition
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Operator Schmidt rank from designated supports

@@ -5,12 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Probability.Haar.CanonicalSampleProjectionMeasurable
-public import QICLean.Probability.Measurable.MatrixFamilySupportMeasurable
-public import QICLean.Analysis.Topology.MatrixRankClosed
 public import Mathlib.Analysis.Matrix.MeasurableSpace
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+public import QICLean.Analysis.Support.MatrixFamilySupportProjection
+public import QICLean.Probability.Haar.Projection
+public import QICLean.Probability.Measurable.MatrixRangeFrameMeasurable
+import QICLean.Probability.Haar.CanonicalSampleProjectionMeasurable
+import QICLean.Probability.Measurable.MatrixFamilySupportMeasurable
+import QICLean.Analysis.Topology.MatrixRankClosed
 
 /-!
 # A Borel canonical sampler with varying input rank

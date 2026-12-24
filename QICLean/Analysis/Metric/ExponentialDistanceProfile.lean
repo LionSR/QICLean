@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.MeanInequalitiesPow
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.MeanInequalitiesPow
 
 /-!
 # Exponential profiles of distance to a set

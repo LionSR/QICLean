@@ -8,9 +8,9 @@ module
 public import QICLean.Analysis.Real.ComplexSqrt
 public import QICLean.Circuit.Core.Qudit
 public import QICLean.Circuit.Core.LocalGate
-public import QICLean.Circuit.Core.SiteControlled
-public import QICLean.Circuit.Model.Measurement
 public import QICLean.ManyBody.Sites.Relabel
+public import QICLean.ManyBody.Sites.RegionUnion
+import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # One teleportation hop for qudits

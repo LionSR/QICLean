@@ -5,8 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.OrthogonalProjection
-public import QICLean.Channel.PSDConeAutomorphism.InjectivePositiveMapRank
+public import QICLean.Channel.KrausMap.KrausRank
+import QICLean.Channel.PSDConeAutomorphism.InjectivePositiveMapRank
+import QICLean.Analysis.Support.PSDConeFace
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 
 /-!
 # Rank under identity- and trace-preserving positive maps

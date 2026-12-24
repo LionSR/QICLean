@@ -5,10 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Representation.Replica.PermutationCovariance
-public import QICLean.Representation.Replica.ExcitationCompression
-public import QICLean.Representation.Permutation.TrivialLabel
-public import QICLean.Algebra.PartialTrace
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+public import QICLean.Representation.Permutation.LabelProjectors
+public import QICLean.Representation.Replica.ExcitationDecomposition
+import QICLean.Representation.Replica.PermutationCovariance
+import QICLean.Representation.Replica.ExcitationCompression
+import QICLean.Representation.Permutation.TrivialLabel
+import QICLean.Algebra.PartialTrace
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # The low-defect projection in the two original auxiliary sectors

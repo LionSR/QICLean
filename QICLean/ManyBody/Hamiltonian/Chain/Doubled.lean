@@ -6,15 +6,16 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Data.Nat.Dist
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import QICLean.Analysis.Norm.MatrixKroneckerContraction
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Hamiltonian.KroneckerSum
 public import QICLean.ManyBody.Hamiltonian.Models
-public import QICLean.ManyBody.Sites.ConfigurationMap
-public import QICLean.ManyBody.Sites.PairSwapPermutation
-public import QICLean.ManyBody.Sites.ReplicaSwap
+public import QICLean.ManyBody.Sites.PairSwap
 public import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
+import QICLean.ManyBody.Hamiltonian.KroneckerSum
+import QICLean.ManyBody.Sites.PairSwapPermutation
+import QICLean.ManyBody.Sites.ReplicaSwap
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Two copies of a chain Hamiltonian and their exchange on a region

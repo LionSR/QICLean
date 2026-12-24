@@ -5,7 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Gap.EigenvalueGap
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import QICLean.Init.EmptyIndex
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Ground-space subtraction in the commutator gap estimate

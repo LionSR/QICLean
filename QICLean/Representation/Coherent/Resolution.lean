@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
-public import QICLean.Representation.Permutation.TrivialLabel
+import QICLean.Representation.Permutation.TrivialLabel
 
 /-!
 # The coherent-state resolution of the symmetric projector

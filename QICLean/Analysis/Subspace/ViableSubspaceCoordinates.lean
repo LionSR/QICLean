@@ -10,7 +10,8 @@ public import Mathlib.Algebra.Module.Submodule.Map
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.LinearAlgebra.Basis.Basic
-public import QICLean.Analysis.Subspace.FamilyImage
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
+import QICLean.Analysis.Subspace.FamilyImage
 
 /-!
 # Viable subspaces in coordinates

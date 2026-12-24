@@ -7,8 +7,6 @@ module
 
 public import QICLean.Circuit.Party.Syntax.Word
 public import QICLean.Analysis.TensorProduct.CyclicInsertion
-public import QICLean.Analysis.Norm.KroneckerOperatorNorm
-public import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Combining and expanding pair sources on one pair of parties

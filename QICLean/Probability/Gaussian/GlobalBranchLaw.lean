@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Probability.Gaussian.SourceError
 public import Mathlib.MeasureTheory.Constructions.Pi
+public import QICLean.Analysis.TraceNorm.WeightedBlockCombination
+public import QICLean.Probability.Gaussian.IndependentSlots
+import QICLean.Probability.Gaussian.SourceError
 
 /-!
 # One global Gaussian law for positions and branch labels

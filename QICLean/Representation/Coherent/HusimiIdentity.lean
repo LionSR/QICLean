@@ -7,7 +7,9 @@ module
 
 public import QICLean.Representation.Coherent.Resolution
 public import QICLean.Representation.TensorPower.Action
-public import QICLean.Algebra.Matrix.MatrixReindex
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+import QICLean.Algebra.Matrix.MatrixReindex
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # The finite-copy coherent-measure identity

@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Compile.SwapRouting
 public import QICLean.Circuit.Compile.Universality
-public import QICLean.Circuit.Gate.PartialIsometryDilation
+public import QICLean.Circuit.Geometry.Graph
+import QICLean.Circuit.Compile.SwapRouting
+import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # Universality of neighbouring two-site gates on an open chain

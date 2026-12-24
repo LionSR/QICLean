@@ -7,7 +7,8 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.Models
-public import QICLean.Spectral.Perturbation.GapPerturbation
+import QICLean.Spectral.Perturbation.GapPerturbation
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Range-one Hamiltonians on the chain

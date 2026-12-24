@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Representation.TensorPower.Action
+public import QICLean.Representation.Permutation.LabelProjectors
 
 /-!
 # Commutation of Schur labels and complementary labels on the symmetric subspace

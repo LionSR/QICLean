@@ -5,10 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
-public import QICLean.Analysis.Projection.PosSemidefSupport
+public import Mathlib.LinearAlgebra.Matrix.Rank
+import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.Projection.PosSemidefSupport
+import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # Trace-square and purity equality criteria

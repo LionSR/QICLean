@@ -1365,7 +1365,6 @@ public import QICLean.Entropy.VonNeumann.LeadingWeights
 public import QICLean.Entropy.VonNeumann.MaximallyMixedSubspace
 public import QICLean.Entropy.VonNeumann.SpectralTail
 public import QICLean.Init.EmptyIndex
-public import QICLean.Init.Irreducible
 public import QICLean.Kraus.BlockTriangularWord
 public import QICLean.Kraus.BlockedConfiguration
 public import QICLean.Kraus.Blocking

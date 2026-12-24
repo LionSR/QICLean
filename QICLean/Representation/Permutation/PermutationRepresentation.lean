@@ -10,6 +10,7 @@ public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import QICLean.Init.EmptyIndex
 public import QICLean.Algebra.Matrix.MatrixRankBaseChange
 
 /-!

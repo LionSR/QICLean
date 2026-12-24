@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Order.Star.Real
 public import QICLean.Analysis.Projection.DetectabilityLemma
-public import QICLean.Spectral.Gap.WeightedPositiveKernel
+public import Mathlib.Analysis.InnerProductSpace.Positive
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # Regional replacement and detectability gap comparison for projection families

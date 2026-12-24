@@ -5,12 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Data.Finset.Pairwise
-public import QICLean.Algebra.Matrix.KroneckerEmbed
-public import QICLean.Channel.Dilation.Stinespring
 public import QICLean.Circuit.Compile.Encoding
 public import QICLean.Circuit.Core.LayerDual
 public import QICLean.Circuit.Core.TensorRight
+import Mathlib.Data.Finset.Pairwise
+import QICLean.Algebra.Matrix.KroneckerEmbed
+import QICLean.Channel.Dilation.Stinespring
 
 /-!
 # Protocols as unitary circuits on enlarged sites

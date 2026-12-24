@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.TraceInequality.TracePurity
+import Mathlib.Algebra.Order.Chebyshev
+import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The SIC--POVM overlap bound

@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Basic
-public import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.Analysis.Matrix.Order
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Douglas factorization theorem

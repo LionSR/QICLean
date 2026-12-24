@@ -5,7 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Model.OperationalDistillability
+public import QICLean.Channel.Entanglement.BipartiteChoi
+public import QICLean.Circuit.Model.Distillation
+import QICLean.Circuit.Model.OperationalDistillability
 
 /-!
 # Rate-level criteria for strict superadditivity

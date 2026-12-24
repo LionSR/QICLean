@@ -5,11 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.Bell.SchmidtBellEnumeratedCompression
-public import QICLean.ManyBody.Replica.Label.SubsystemTransport
-public import QICLean.ManyBody.Replica.Bell.SchmidtBellPhysicalWitness
-public import QICLean.ManyBody.Replica.Bell.PinnedCompressedPowers
 public import QICLean.Analysis.Real.LogRankRounding
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import QICLean.ManyBody.Replica.Bell.SchmidtBellPrevectorOverlap
+public import QICLean.ManyBody.Replica.Metric.Metric
+public import QICLean.ManyBody.Sites.RegionState
+import QICLean.ManyBody.Replica.Bell.SchmidtBellEnumeratedCompression
+import QICLean.ManyBody.Replica.Label.SubsystemTransport
+import QICLean.ManyBody.Replica.Bell.SchmidtBellPhysicalWitness
+import QICLean.ManyBody.Replica.Bell.PinnedCompressedPowers
 
 /-!
 # The rough upper bound in enumerated physical coordinates

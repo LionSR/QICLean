@@ -9,6 +9,7 @@ public import QICLean.ManyBody.Sites.ThreeRegion.Cut
 public import QICLean.Algebra.OperatorSchmidt.Basic
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.LinearAlgebra.Matrix.Reindex
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Right contractions of regional operators

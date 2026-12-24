@@ -8,8 +8,11 @@ module
 public import Mathlib.Analysis.Convex.Jensen
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.ERealExp
-public import QICLean.Entropy.Relative.KleinInequality
 public import QICLean.Analysis.TraceInequality.RootFidelity
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Entropy.Relative.KleinInequality
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Root fidelity bounded below by relative entropy

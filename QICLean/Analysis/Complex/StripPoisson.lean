@@ -5,11 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.SinhIntegral
-public import Mathlib.Analysis.Calculus.ParametricIntegral
-public import Mathlib.Analysis.Complex.Hadamard
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
-public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import QICLean.Init.EmptyIndex
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import QICLean.Analysis.Real.SinhIntegral
+import Mathlib.Analysis.Complex.Hadamard
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Strip Poisson kernel, Hirschman bound, and derivative limit
@@ -189,6 +193,7 @@ private lemma integrable_stripHerglotz_integrand {g : ℝ → ℝ} (hg_cont : Co
     (hg_nonneg : ∀ t, 0 ≤ g t) {G : ℝ} (hg_bdd : ∀ t, g t ≤ G) {z : ℂ} (hz0 : 0 < z.re)
     (hz1 : z.re < 1 / 2) : Integrable (fun t : ℝ ↦ stripHolomorphicKernel z t * (g t : ℂ)) := by
   obtain ⟨r, hr, _, C, _, hbounds⟩ := stripHolomorphicKernel_loc_bounds hz0 hz1
+  have hg_meas := hg_cont.measurable
   exact ((integrable_exp_neg_mul_abs (by positivity : (0 : ℝ) < 2 * π)).const_mul (C * G)).mono'
     (Measurable.aestronglyMeasurable (by unfold stripHolomorphicKernel; fun_prop))
     (ae_of_all _ fun t ↦ by
@@ -254,6 +259,7 @@ private lemma differentiableOn_stripHerglotz {g : ℝ → ℝ} (hg_cont : Contin
     filter_upwards [ball_mem_nhds z₀ hr] with z hz
     exact (integrable_stripHerglotz_integrand hg_cont hg_nonneg hg_bdd
       (hball z hz).1 (hball z hz).2).aestronglyMeasurable
+  have hg_meas := hg_cont.measurable
   exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (F := fun z t ↦ stripHolomorphicKernel z t * (g t : ℂ))
     (F' := fun z t ↦ stripHolomorphicKernelDeriv z t * (g t : ℂ))
@@ -306,6 +312,7 @@ private lemma stripPoisson_left_edge_approx {g : ℝ → ℝ} (hg_cont : Continu
     simpa [add_sub_cancel_right] using (MeasureTheory.integral_add_right_eq_self
       (fun t : ℝ ↦ stripPoissonKernel x (t - y) * g t) y).symm]
   have hintK := integrable_stripPoissonKernel hx0 hx1
+  have hg_meas := hg_cont.measurable
   have hint_prod : Integrable (fun s : ℝ ↦ stripPoissonKernel x s * g (s + y)) :=
     (hintK.const_mul G).mono'
       (Measurable.aestronglyMeasurable (by unfold stripPoissonKernel; fun_prop))
@@ -514,6 +521,7 @@ theorem integrable_pi_div_sinh_sq_mul {g : ℝ → ℝ} (hg_cont : Continuous g)
     (hg_quad : ∃ C > 0, ∃ δ > 0, ∀ t : ℝ, |t| ≤ δ → g t ≤ C * t ^ 2) :
     Integrable (fun t : ℝ ↦ (π / Real.sinh (π * t) ^ 2) * g t) := by
   obtain ⟨G, hG⟩ := hg_bdd; obtain ⟨C, hC, δ, hδ, hquad⟩ := hg_quad
+  have hg_meas := hg_cont.measurable
   refine (integrable_pi_mul_sq_div_sinh_sq.const_mul (max C (G / δ ^ 2))).mono'
     (Measurable.aestronglyMeasurable (by fun_prop)) (ae_of_all _ fun t ↦ ?_)
   rw [Real.norm_of_nonneg (mul_nonneg (by positivity) (hg_nonneg t))]
@@ -555,6 +563,7 @@ theorem strip_deriv_le_sinh_integral {f : ℂ → ℂ} {g : ℝ → ℝ} {d : �
     rw [show ‖f (x : ℂ)‖ = Real.sqrt (N x) by rw [Complex.norm_def, Complex.normSq_apply],
       Real.log_sqrt (add_nonneg (mul_self_nonneg _) (mul_self_nonneg _))]; ring
   have hne : ∀ᵐ t : ℝ ∂volume, t ≠ 0 := by rw [ae_iff]; simp
+  have hg_meas := hg_cont.measurable
   have hrhs : Tendsto (fun x : ℝ ↦ ∫ t : ℝ, (stripPoissonKernel x t / x) * g t)
       (𝓝[>] 0) (𝓝 (∫ t : ℝ, (π / Real.sinh (π * t) ^ 2) * g t)) := by
     refine MeasureTheory.tendsto_integral_filter_of_dominated_convergence

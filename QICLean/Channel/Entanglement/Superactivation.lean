@@ -6,6 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Entanglement.DistillationWitness
+public import QICLean.Channel.Entanglement.CompletelyPPTPreserving
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Entanglement.PPTIndecomposable
+import QICLean.Channel.Entanglement.SeparableOperationTensor
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # PPT-entangled activation and superactivation via the KLC witness (KLC 2002 / EVWW 2001)

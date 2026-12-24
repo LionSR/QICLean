@@ -6,7 +6,11 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Analysis.Complex.Circle
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import QICLean.Init.EmptyIndex
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Unit phases of positive matrix rescalings

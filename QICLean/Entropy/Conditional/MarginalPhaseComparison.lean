@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Entropy.Conditional.MarginalPhaseQuantities
+public import QICLean.Analysis.Resolvent.PhaseBound
 
 /-!
 # The marginal-phase comparison for a faithful state

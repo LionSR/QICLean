@@ -6,9 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.Replica.Defect
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Algebra.Matrix.KroneckerEmbed
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # Exact excitation sectors of physical replicas

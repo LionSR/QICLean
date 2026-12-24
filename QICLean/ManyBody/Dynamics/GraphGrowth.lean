@@ -7,11 +7,11 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecificLimits.Basic
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
-public import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
 public import QICLean.Spectral.LowEnergy.Basis.Recursive
 public import QICLean.Analysis.Real.PowerExponential
 public import QICLean.ManyBody.Sites.GraphBall
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 
 /-!
 # Growth of graphs of bounded degree

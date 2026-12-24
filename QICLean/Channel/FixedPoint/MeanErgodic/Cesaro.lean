@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
 public import QICLean.Channel.Basic
-public import QICLean.Channel.Schwarz.PositiveMapProperties
 public import Mathlib.Dynamics.BirkhoffSum.Average
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Fixed point existence via Cesàro means

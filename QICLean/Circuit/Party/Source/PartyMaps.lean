@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Party.Source.Common
+import QICLean.Circuit.Party.Source.Preparation
 
 /-!
 # Words as prepared sources followed by local contractions

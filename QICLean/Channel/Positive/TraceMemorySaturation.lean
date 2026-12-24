@@ -6,7 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Positive.TraceMemoryMeasurability
-public import Mathlib.Dynamics.Ergodic.Conservative
+import Mathlib.Dynamics.Ergodic.Conservative
+import QICLean.Channel.Positive.TraceMemoryErgodicBlocks
+import QICLean.Channel.Positive.TraceMemoryRates
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 
 /-!
 # Trace-memory loss on the saturation of strict contraction

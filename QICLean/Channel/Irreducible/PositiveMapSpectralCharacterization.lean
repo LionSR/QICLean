@@ -5,10 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
 public import QICLean.Channel.Irreducible.Basic
-public import QICLean.Channel.Irreducible.SpectralRadius
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.Basic
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+import QICLean.Channel.Irreducible.SpectralRadius
 
 /-!
 # Wolf Theorem 6.4: spectral characterization of irreducibility

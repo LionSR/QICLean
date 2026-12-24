@@ -9,7 +9,9 @@ public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Data.Finset.SymmDiff
-public import QICLean.ManyBody.Sites.GraphBall
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Edge and vertex boundaries of a region

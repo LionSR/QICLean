@@ -7,22 +7,21 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Analysis.InnerProductSpace.GramMatrix
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.Topology.Algebra.Monoid
 public import Mathlib.Topology.Compactness.Compact
 public import Mathlib.Topology.Instances.Matrix
-public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Topology.LocallyConstant.Basic
 public import Mathlib.Topology.Order.Basic
-public import Mathlib.Topology.Semicontinuity.Basic
 public import Mathlib.Topology.Separation.Basic
 public import Mathlib.Topology.Sequences
 public import Mathlib.Topology.UnitInterval
-public import QICLean.Init.Irreducible
+public import Mathlib.Analysis.InnerProductSpace.Defs
+public import Mathlib.Topology.Semicontinuity.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.InnerProductSpace.GramMatrix
+import Mathlib.Topology.Instances.Real.Lemmas
 
 /-!
 # Closedness of bounded-rank matrices and compactness criteria

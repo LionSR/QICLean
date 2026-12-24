@@ -6,8 +6,8 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Permutation
-public import QICLean.Algebra.Combinatorics.FinSum
 public import QICLean.ManyBody.Sites.Support
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Reversible conjunction of zero tests

@@ -5,11 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.ClusterExpansion.Path
-public import QICLean.Algebra.OperatorSchmidt.Bounds
-public import QICLean.ManyBody.Sites.OperatorSchmidtRank
-public import QICLean.ManyBody.Hamiltonian.ClusterExpansion.Factorization
 public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.Analysis.ClusterExpansion.Factorization
+public import QICLean.ManyBody.Dynamics.Interaction
+import QICLean.Analysis.ClusterExpansion.Path
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.ManyBody.Sites.OperatorSchmidtRank
+import QICLean.ManyBody.Hamiltonian.ClusterExpansion.Factorization
 
 /-!
 # The cluster expansion of a nearest-neighbour chain

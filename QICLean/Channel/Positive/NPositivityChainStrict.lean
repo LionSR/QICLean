@@ -5,10 +5,15 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Channel.Schmidt.MaximalOverlap
-public import QICLean.Channel.Schwarz.ChoiCompression
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Channel.Schwarz.TwoPositive
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
 public import QICLean.Channel.Positive.Examples
+import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Channel.Schwarz.ChoiCompression
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # The positivity threshold of the reduction map

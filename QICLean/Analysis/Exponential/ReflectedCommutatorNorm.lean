@@ -6,8 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Exponential.MatrixCommutator
-public import QICLean.Analysis.Norm.KroneckerOperatorNorm
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # Reflection certificates for commutator norms

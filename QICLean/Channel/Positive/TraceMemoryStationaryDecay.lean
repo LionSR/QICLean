@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.AntitoneDecay
-public import QICLean.Channel.Positive.TraceMemoryStationaryUniqueness
+public import QICLean.Channel.Positive.TraceMemoryMeasurability
+import QICLean.Analysis.Real.AntitoneDecay
+import QICLean.Channel.Positive.TraceMemoryStationaryUniqueness
+import QICLean.Channel.Positive.TraceMemoryRates
+import QICLean.Channel.Positive.TraceMemoryStationaryState
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 
 /-!
 # Forward and pullback decay in stationary environments

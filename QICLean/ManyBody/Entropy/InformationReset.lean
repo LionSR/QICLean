@@ -5,18 +5,22 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.Chain.RelativeGenerator
 public import QICLean.ManyBody.Sites.GraphBall
-public import QICLean.ManyBody.Entropy.RegionalReset
 public import QICLean.ManyBody.Sites.ReplicaSwap
-public import QICLean.ManyBody.Entropy.MutualInformationPerturbation
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import QICLean.Analysis.Norm.MatrixKroneckerContraction
-public import QICLean.Analysis.Parameter.LocalizationParameters
-public import QICLean.ManyBody.Sites.SupportedUnitary
-public import QICLean.Analysis.Real.InformationResetScalar
-public import QICLean.Spectral.Perturbation.ResidualComparison
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.ManyBody.Entropy.SumSitesProduct
+public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
+import QICLean.ManyBody.Hamiltonian.Chain.RelativeGenerator
+import QICLean.ManyBody.Entropy.RegionalReset
+import QICLean.ManyBody.Entropy.MutualInformationPerturbation
+import QICLean.Analysis.Parameter.LocalizationParameters
+import QICLean.ManyBody.Sites.SupportedUnitary
+import QICLean.Analysis.Real.InformationResetScalar
+import QICLean.Spectral.Perturbation.ResidualComparison
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Spectral.Filter.Gaussian.Reindex
 
 /-!
 # Information reset

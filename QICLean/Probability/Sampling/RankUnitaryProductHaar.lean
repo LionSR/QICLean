@@ -6,13 +6,14 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Probability.Haar.VariableRankSampleProjection
-public import QICLean.Probability.Sampling.ViableSubspaceRandomSampling
 public import Mathlib.MeasureTheory.Constructions.Pi
-public import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
-public import QICLean.Analysis.Parameter.ViableNodeParameters
 public import QICLean.Analysis.Subspace.ViableSubspace
-public import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
-public import QICLean.Analysis.Subspace.ViableSubspaceTensorTransport
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
+import QICLean.Probability.Sampling.ViableSubspaceRandomSampling
+import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
+import QICLean.Analysis.Parameter.ViableNodeParameters
+import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
+import QICLean.Analysis.Subspace.ViableSubspaceTensorTransport
 
 /-!
 # Product Haar seeds for rank-dependent subspace sampling

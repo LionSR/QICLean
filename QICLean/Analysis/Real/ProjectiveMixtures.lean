@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
-public import Mathlib.Analysis.Convex.Combination
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
+import Mathlib.Analysis.Convex.Combination
+import Mathlib.Algebra.EuclideanDomain.Basic
+import Mathlib.Algebra.EuclideanDomain.Field
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 
 /-!
 # Hilbert diameter of positive mixtures

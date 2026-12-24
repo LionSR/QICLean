@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.FixedPoint.DirectSum.DirectSumKraus
 public import QICLean.Channel.ConditionalExpectation.RightFactorConditionalExpectation
-public import QICLean.Channel.Positive.PositiveConditionalExpectationDirectSum
+public import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
+import QICLean.Channel.FixedPoint.DirectSum.DirectSumKraus
+import QICLean.Channel.Positive.PositiveConditionalExpectationDirectSum
+import QICLean.Algebra.StarSubalgebra.BlockForm
 
 /-!
 # Coordinate direct-sum conditional expectation

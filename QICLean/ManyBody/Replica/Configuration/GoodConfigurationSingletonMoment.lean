@@ -5,14 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.Label.SubsystemTransport
-public import QICLean.ManyBody.Replica.Metric.Metric
-public import QICLean.Spectral.Filter.Gaussian.Reindex
-public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationProduct
-public import QICLean.Analysis.Exponential.KroneckerExponential
 public import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
 public import QICLean.Representation.Permutation.LabelProjectors
 public import QICLean.Representation.TensorPower.Action
+public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
+import QICLean.ManyBody.Replica.Label.SubsystemTransport
+import QICLean.Spectral.Filter.Gaussian.Reindex
+import QICLean.ManyBody.Replica.Configuration.GoodConfigurationProduct
+import QICLean.Analysis.Exponential.KroneckerExponential
+import QICLean.Analysis.TraceNorm.TraceDistance
 
 /-!
 # The three physical singleton moments in the actual good density

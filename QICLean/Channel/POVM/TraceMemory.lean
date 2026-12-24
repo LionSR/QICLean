@@ -6,7 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.POVM.ProjectiveDiameter
-public import QICLean.Channel.Positive.MeasurePrepareBinary
+public import QICLean.Channel.Positive.TraceMemoryCoefficient
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Channel.Positive.MeasurePrepareBinary
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Trace memory of finite measurement readout

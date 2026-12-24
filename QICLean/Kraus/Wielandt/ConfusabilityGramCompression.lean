@@ -5,10 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
 public import QICLean.Algebra.Module.FinSpanOfFinrank
-public import QICLean.Channel.Positive.NPositivityChainStrict
-public import QICLean.Kraus.Wielandt.ConfusabilityBilinearFlag
 public import QICLean.Kraus.Wielandt.ConfusabilityGramThreeDim
+public import Mathlib.LinearAlgebra.Matrix.Bilinear
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Matrix.RankOneFactorization
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import QICLean.Kraus.Wielandt.ConfusabilityKernelCompression
+import QICLean.Kraus.Wielandt.ConfusabilityDualCompression
 
 /-!
 # Compression of right kernels, the sharp \(D = 6\) compression ceiling, and full span

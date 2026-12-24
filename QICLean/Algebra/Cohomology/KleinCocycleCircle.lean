@@ -6,8 +6,8 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.Complex.Circle
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Circle-valued degree-three cohomology and the Klein four-group classification

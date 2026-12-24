@@ -7,7 +7,8 @@ module
 
 public import QICLean.Channel.Positive.AmplitudeDamping
 public import QICLean.Channel.Positive.StateMinorization
-public import QICLean.Channel.Positive.TraceMemoryReplacement
+import QICLean.Channel.Positive.TraceMemoryReplacement
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # State-level minorization: threshold and examples

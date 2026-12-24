@@ -6,8 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
-public import QICLean.Spectral.Filter.Gaussian.SpectralGap
-public import QICLean.Analysis.Parameter.ParameterChoice
+import QICLean.Spectral.Filter.Gaussian.SpectralGap
+import QICLean.Analysis.Parameter.ParameterChoice
+import QICLean.Analysis.Exponential.MatrixFilter
 
 /-!
 # Two-sided Gaussian ground-vector estimates

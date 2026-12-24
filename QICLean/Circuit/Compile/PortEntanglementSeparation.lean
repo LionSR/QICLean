@@ -5,7 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Compile.PortEntanglementBound
+public import QICLean.Circuit.Geometry.Port
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Protocol
+public import QICLean.ManyBody.Sites.CutMatrix
+import QICLean.Circuit.Compile.PortEntanglementBound
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Circuit.Model.Channel
+import QICLean.ManyBody.Sites.SystemUpdate
 
 /-!
 # Separation between unrestricted enlarged-site protocols and fixed-port circuits

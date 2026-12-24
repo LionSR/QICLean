@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Filtered positive-block trace-norm Cauchy--Schwarz

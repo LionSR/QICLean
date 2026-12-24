@@ -7,7 +7,7 @@ module
 
 public import QICLean.Circuit.Core.Channel
 public import QICLean.Circuit.Core.Cost
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Circuits with one branch, conditions on gates, and the cells along a branch
