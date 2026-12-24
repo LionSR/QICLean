@@ -503,6 +503,7 @@ public import QICLean.Analysis.Real.LogMoments
 public import QICLean.Analysis.Real.LogPowerAbsorption
 public import QICLean.Analysis.Real.LogRankRounding
 public import QICLean.Analysis.Real.OptimizedPureTraceError
+public import QICLean.Analysis.Real.PolynomialGrowth
 public import QICLean.Analysis.Real.PositiveMatrixProjectiveDiameter
 public import QICLean.Analysis.Real.PowerExponential
 public import QICLean.Analysis.Real.ProjectiveClosure
@@ -1253,6 +1254,7 @@ public import QICLean.Circuit.Party.Syntax.Word
 public import QICLean.Circuit.ProductFormula
 public import QICLean.Circuit.Protocol.ContractionWordDilation
 public import QICLean.Circuit.Protocol.GHZ
+public import QICLean.Circuit.Protocol.PolylogEvolution
 public import QICLean.Circuit.Protocol.PowerSeriesWord
 public import QICLean.Circuit.Protocol.QCccLightConeSeparation
 public import QICLean.Circuit.Protocol.QubitAncillas

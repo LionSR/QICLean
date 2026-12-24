@@ -19,6 +19,8 @@ on disjoint regions the gate counts add and the depth is the largest one.
 * `QuantumCircuit.IsUnitaryCircuitWithin.mul`, `QuantumCircuit.IsUnitaryCircuitWithin.list_prod` —
   circuits in series.
 * `QuantumCircuit.IsUnitaryCircuitWithin.list_prod_par` — circuits in parallel.
+* `QuantumCircuit.IsUnitaryCircuitWithin.list_prod_of_coloring` — circuits in the order of a
+  colouring, equal colours in parallel.
 * `QuantumCircuit.IsUnitaryCircuitWithin.of_gateCount` — the gate count bounds the depth.
 -/
 
@@ -123,6 +125,53 @@ theorem list_prod_par (hne : ∀ b, (Γ.cell b).Nonempty) {κ : Type*} [Decidabl
     · rw [Finset.disjoint_biUnion_right]
       exact fun j hj ↦ hl.1 j (List.mem_toFinset.mp hj)
     · rw [List.length_cons]; exact (by ring : _ = _).le
+
+private theorem eq_filter_append_filter {κ : Type*} (col : κ → ℕ) (χ : ℕ) :
+    (l : List κ) → l.Pairwise (fun i j ↦ col j ≤ col i) → (∀ i ∈ l, col i ≤ χ) →
+      l = l.filter (fun i ↦ col i = χ) ++ l.filter (fun i ↦ col i ≠ χ)
+  | [], _, _ => rfl
+  | i :: l, hl, h => by
+    rw [List.pairwise_cons] at hl
+    by_cases hi : col i = χ
+    · have h1 := eq_filter_append_filter col χ l hl.2 fun j hj ↦ h j (List.mem_cons_of_mem _ hj)
+      simpa [hi] using h1
+    · have h1 : ∀ j ∈ i :: l, col j ≠ χ := by
+        intro j hj
+        have h2 := h i List.mem_cons_self
+        rcases List.mem_cons.mp hj with rfl | hj
+        · exact hi
+        · have := hl.1 j hj; omega
+      rw [List.filter_eq_nil_iff.mpr fun j hj ↦ by simpa using h1 j hj,
+        List.filter_eq_self.mpr fun j hj ↦ by simpa using h1 j hj, List.nil_append]
+
+/-- **Colour classes in parallel.** Circuits on regions `R i`, applied in the order of a colouring
+with `χ` colours, where circuits of equal colour have disjoint regions, have depth `χ T`. -/
+theorem list_prod_of_coloring (hne : ∀ b, (Γ.cell b).Nonempty) {κ : Type*}
+    (R : κ → Finset S) (U : κ → Matrix (Config X) (Config X) ℂ) (col : κ → ℕ) {R' : Finset S}
+    (hR : ∀ i, R i ⊆ R') : (χ : ℕ) → (l : List κ) → l.Pairwise (fun i j ↦ col j ≤ col i) →
+      (∀ i ∈ l, col i < χ) → l.Pairwise (fun i j ↦ col i = col j → Disjoint (R i) (R j)) →
+      (∀ i ∈ l, IsUnitaryCircuitWithin Γ (R i) T K (U i)) →
+        IsUnitaryCircuitWithin Γ R' (χ * T) (l.length * K) (l.map U).prod
+  | 0, l, _, h, _, _ => by
+    obtain rfl : l = [] := List.eq_nil_iff_forall_not_mem.mpr fun i hi ↦ by simpa using h i hi
+    simpa using one Γ X R' 0 0
+  | χ + 1, l, hl, h, hd, hU => by
+    classical
+    have e := eq_filter_append_filter col χ l hl fun i hi ↦ Nat.lt_succ_iff.mp (h i hi)
+    set l₁ := l.filter (fun i ↦ col i = χ)
+    set l₂ := l.filter (fun i ↦ col i ≠ χ)
+    have s₁ : l₁.Sublist l := List.filter_sublist
+    have s₂ : l₂.Sublist l := List.filter_sublist
+    have h₁ := list_prod_par hne R U l₁ ((hd.sublist s₁).imp_of_mem fun hi hj hij ↦ hij (by
+      rw [show col _ = χ by simpa using (List.mem_filter.mp hi).2,
+        show col _ = χ by simpa using (List.mem_filter.mp hj).2])) fun i hi ↦ hU i (s₁.subset hi)
+    have h₂ := list_prod_of_coloring hne R U col hR χ l₂ (hl.sublist s₂) (fun i hi ↦ by
+      have h1 := h i (s₂.subset hi)
+      have h2 : col i ≠ χ := by simpa using (List.mem_filter.mp hi).2
+      omega) (hd.sublist s₂) fun i hi ↦ hU i (s₂.subset hi)
+    rw [e, List.map_append, List.prod_append, List.length_append]
+    refine ((h₁.mono (Finset.biUnion_subset.mpr fun i _ ↦ hR i) le_rfl le_rfl).mul h₂).mono
+      subset_rfl (le_of_eq (by ring)) (le_of_eq (by ring))
 
 end IsUnitaryCircuitWithin
 
