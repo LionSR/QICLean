@@ -1594,6 +1594,31 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound}.
 \end{proof}
 
+\begin{lemma}[Rank product bound for a split witness]
+    \label{lem:reshaped_witness_rank_product}
+    \lean{Kraus.rank_mul_rank_le_of_rank_gt}
+    \leanok
+    \uses{thm:determinantal_rank_avoiding_subspace_bound}
+    Let $X,Y\in M_{m\times n}(\C)$ with $x=\rank(X)$ and $y=\rank(Y)$, let
+    $S\subseteq\MN{m}$ be a complex subspace, and let $s,t\in\N$. Suppose that
+    every nonzero matrix $Y^\dagger A X$ with $A\in S$ has rank greater than
+    $s$, and that every nonzero matrix of the form $X C Y^\dagger$ in
+    $S^\perp$ has rank greater than $t$. Then
+    \begin{align}
+        x y \le (x-s)_+(y-s)_+ + (x-t)_+(y-t)_+.
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:rect_two_sided_rank_sum_and_bound}
+    By Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound}, the image of $S$
+    under $A\mapsto Y^\dagger A X$ and the intersection of $S^\perp$ with the
+    range of $C\mapsto X C Y^\dagger$ have dimensions adding up to $x y$.
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) bounds the
+    first by $(y-s)_+(x-s)_+$ and the second by $(x-t)_+(y-t)_+$.
+\end{proof}
+
 \begin{theorem}[Universal bound on the codimension of the confusability span]
     \label{thm:confusability_span_sharp_universal_lower_bound}
     \lean{Kraus.finrank_orthogonal_confusabilitySpan_le_sub_two_sq}
@@ -1646,7 +1671,8 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     \uses{thm:confusability_span_kshot_char,
         thm:confusability_span_rank_obstructions,
         lem:confusability_span_two_shot_rank_sum,
-        thm:determinantal_rank_avoiding_subspace_bound}
+        thm:determinantal_rank_avoiding_subspace_bound,
+        lem:reshaped_witness_rank_product}
     For~(1), set $S=S(K)$, $W=S^\perp$, $\Phi(A)=Y^\dagger A X$,
     $\Psi(C)=X C Y^\dagger$, $W_1=\Phi(S)\subseteq\ran\Phi$, and
     $W_2=W\cap\ran\Psi\subseteq\ran\Psi$. The transpose of every element of
@@ -1744,7 +1770,8 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     \uses{thm:confusability_span_kshot_char,
         thm:confusability_span_rank_obstructions,
         thm:rect_two_sided_rank_sum_and_bound,
-        thm:determinantal_rank_avoiding_subspace_bound}
+        thm:determinantal_rank_avoiding_subspace_bound,
+        lem:reshaped_witness_rank_product}
     By Theorem~\ref{thm:confusability_span_kshot_char}, a $(k+1)$-shot
     zero-error bit provides nonzero vectors
     $\varphi,\psi\in(\C^D)^{\otimes(k+1)}$ such that
