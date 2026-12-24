@@ -10,7 +10,7 @@ public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 import QICLean.Algebra.PartialTrace
-import QICLean.Analysis.TraceInequality.ReflectionPositivity
+import QICLean.Analysis.Exponential.ReflectionPositiveTrace
 import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.Analysis.Matrix.Normed
 

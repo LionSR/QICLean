@@ -53,25 +53,33 @@ private noncomputable def jumps [Fintype V] (A : V → V → Prop) (f : V → α
   ∑ x, ∑ y, if A x y ∧ f x ≠ f y then 1 else 0
 
 open scoped Classical in
-/-- The two reflected fields together have as many jumps as twice the field, without the jumps
-across the reflection plane. -/
-private theorem jumps_reflect [Fintype V] {W : Type*} [Fintype W] {A : V → V → Prop}
+/-- If the two reflected fields have together at least as many jumps as twice the field, then the
+field has no jump across the reflection plane. -/
+private theorem eq_of_jumps_le [Fintype V] {W : Type*} [Finite W] {A : V → V → Prop}
     (e : W ⊕ W ≃ V) (h1 : ∀ w w', A (e (.inl w)) (e (.inl w')) ↔ A (e (.inr w)) (e (.inr w')))
     (h2 : ∀ w w', A (e (.inl w)) (e (.inr w')) → w = w')
-    (h3 : ∀ w w', A (e (.inr w)) (e (.inl w')) → w = w') (f : V → α) :
-    jumps A (reflectLeft e f) + jumps A (reflectRight e f) +
-      2 * ∑ w, ∑ w', (if A (e (.inl w)) (e (.inr w')) ∧ f (e (.inl w)) ≠ f (e (.inr w'))
-        then 1 else 0) ≤ 2 * jumps A f := by
+    (h3 : ∀ w w', A (e (.inr w)) (e (.inl w')) → w = w') {f : V → α}
+    (hl : jumps A f ≤ jumps A (reflectLeft e f)) (hr : jumps A f ≤ jumps A (reflectRight e f))
+    {w : W} (hw : A (e (.inl w)) (e (.inr w))) : f (e (.inl w)) = f (e (.inr w)) := by
+  have := Fintype.ofFinite W
   have hz1 : ∀ (g : W → α) w w', (if A (e (.inl w)) (e (.inr w')) ∧ g w ≠ g w' then 1 else 0) =
       0 := fun g w w' ↦ ite_eq_right fun h ↦ h.2 (by rw [h2 w w' h.1])
   have hz2 : ∀ (g : W → α) w w', (if A (e (.inr w)) (e (.inl w')) ∧ g w ≠ g w' then 1 else 0) =
       0 := fun g w w' ↦ ite_eq_right fun h ↦ h.2 (by rw [h3 w w' h.1])
-  simp only [jumps, ← e.sum_comp, Fintype.sum_sum_type, reflectLeft_inl, reflectLeft_inr,
-    reflectRight_inl, reflectRight_inr, Finset.sum_add_distrib, h1,
-    hz1 (fun w ↦ f (e (.inl w))), hz1 (fun w ↦ f (e (.inr w))), hz2 (fun w ↦ f (e (.inl w))),
-    hz2 (fun w ↦ f (e (.inr w))), Finset.sum_const_zero]
-  omega
+  have hle : ∑ w, ∑ w', (if A (e (.inl w)) (e (.inr w')) ∧ f (e (.inl w)) ≠ f (e (.inr w'))
+      then 1 else 0) = 0 := by
+    simp only [jumps, ← e.sum_comp, Fintype.sum_sum_type, reflectLeft_inl, reflectLeft_inr,
+      reflectRight_inl, reflectRight_inr, Finset.sum_add_distrib, h1,
+      hz1 (fun w ↦ f (e (.inl w))), hz1 (fun w ↦ f (e (.inr w))), hz2 (fun w ↦ f (e (.inl w))),
+      hz2 (fun w ↦ f (e (.inr w))), Finset.sum_const_zero] at hl hr
+    omega
+  by_contra hne
+  have h := (Finset.sum_eq_zero_iff.mp ((Finset.sum_eq_zero_iff.mp hle) w (Finset.mem_univ w)))
+    w (Finset.mem_univ w)
+  rw [ite_eq_left ⟨hw, hne⟩] at h
+  exact one_ne_zero h
 
+open scoped Classical in
 /-- **Constant fields maximize.** Let `F` be a positive function of the fields `V → α` on a
 finite set `V`, let `A` be a relation of neighbours, and let `eᵢ : Wᵢ ⊕ Wᵢ ≃ V` be reflections
 that preserve `A`, such that a site and its neighbour across the reflection plane are exchanged,
@@ -87,7 +95,6 @@ theorem exists_le_const_of_reflections [Finite V] {ι : Type*} {W : ι → Type*
     (hconst : ∀ f : V → α, (∀ x y, A x y → f x = f y) → ∀ x y, f x = f y)
     (hF : ∀ i f, F f ^ 2 ≤ F (reflectLeft (e i) f) * F (reflectRight (e i) f)) [Nonempty α]
     (f : V → α) : ∃ c : α, F f ≤ F fun _ ↦ c := by
-  classical
   have := Fintype.ofFinite V
   -- fields with values in the range of `f`
   let G : (V → Set.range f) → ℝ := fun g ↦ F (Subtype.val ∘ g)
@@ -111,20 +118,10 @@ theorem exists_le_const_of_reflections [Finite V] {ι : Type*} {W : ι → Type*
   have hg' : ∀ x y, g x = g y := by
     refine fun x y ↦ Subtype.ext (hconst (Subtype.val ∘ g) (fun x y hxy ↦ ?_) x y)
     obtain ⟨i, w, rfl, rfl⟩ := hedge x y hxy
-    by_contra hne
     have : Finite (W i) := .of_injective (fun w ↦ e i (.inl w))
       ((e i).injective.comp Sum.inl_injective)
-    have := Fintype.ofFinite (W i)
-    have hJ := jumps_reflect (e i) (h1 i) (h2 i) (h3 i) g
-    have hl := hjump _ (hrefl i).1
-    have hr := hjump _ (hrefl i).2
-    have hpos' : 0 < ∑ w, ∑ w', (if A (e i (.inl w)) (e i (.inr w')) ∧
-        g (e i (.inl w)) ≠ g (e i (.inr w')) then 1 else 0) := by
-      refine Finset.sum_pos' (fun _ _ ↦ Nat.zero_le _) ⟨w, Finset.mem_univ _, ?_⟩
-      refine Finset.sum_pos' (fun _ _ ↦ Nat.zero_le _) ⟨w, Finset.mem_univ _, ?_⟩
-      rw [ite_eq_left ⟨hxy, fun h ↦ hne (congrArg Subtype.val h)⟩]
-      exact Nat.one_pos
-    omega
+    exact congrArg Subtype.val (eq_of_jumps_le (e i) (h1 i) (h2 i) (h3 i)
+      (hjump _ (hrefl i).1) (hjump _ (hrefl i).2) hxy)
   have hfg : F f ≤ F (Subtype.val ∘ g) :=
     (hg₀ fun v ↦ ⟨f v, v, rfl⟩).trans (le_of_eq hg.symm)
   cases isEmpty_or_nonempty V with
