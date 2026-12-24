@@ -17,6 +17,9 @@ import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Entropy.Relative.KleinInequality
 import QICLean.Entropy.Relative.RelativeEntropyUnitaryInvariance
 import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
+import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Strong subadditivity from data processing

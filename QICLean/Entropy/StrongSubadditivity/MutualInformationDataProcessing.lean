@@ -13,6 +13,7 @@ import QICLean.Entropy.StrongSubadditivity.Basic
 import QICLean.Entropy.StrongSubadditivity.StrongSubadditivityPosDef
 import QICLean.Entropy.MutualInformation.ProductMarginals
 import QICLean.Entropy.Relative.TensorAdditivity
+import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
 
 /-!
 # Data processing for bipartite mutual information

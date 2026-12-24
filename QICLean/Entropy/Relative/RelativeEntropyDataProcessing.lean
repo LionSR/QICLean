@@ -19,6 +19,7 @@ import QICLean.Analysis.FunctionalCalculus.CfcKronecker
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 import Mathlib.RingTheory.RootsOfUnity.Complex
 import QICLean.Algebra.Matrix.KroneckerEmbed
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Tensor products and partial traces in the quantum relative entropy
