@@ -68,6 +68,23 @@ private theorem commute_whole_labelProj_subgroup_labelObservable
 
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
 
+/-- In the coordinates that group the three physical factors, the joint label projection of the
+two auxiliary factors is `1 ⊗ (P_C ⊗ P_R)`. -/
+private theorem labelProj_auxiliaryPair_submatrix (k : ℕ)
+    (ellC ellR : IrrepLabel (Equiv.Perm (Fin k))) :
+    (labelProj (subsystemPerm k ι {3}) ellC * labelProj (subsystemPerm k ι {4}) ellR).submatrix
+        (fiveFactorCopiesEquiv ι k).symm (fiveFactorCopiesEquiv ι k).symm =
+      (1 : Matrix (Fin k → ι 0 × (ι 1 × ι 2)) (Fin k → ι 0 × (ι 1 × ι 2)) ℂ) ⊗ₖ
+        (labelProj (copyPerm (ι 3) k) ellC ⊗ₖ labelProj (copyPerm (ι 4) k) ellR) := by
+  have hC := (fiveFactorCopiesEquiv_auxiliary_groupAlgebraRep ι k
+    (MonoidHom.id (Equiv.Perm (Fin k))) (IrrepLabel.centralIdem ellC)).1
+  have hR := (fiveFactorCopiesEquiv_auxiliary_groupAlgebraRep ι k
+    (MonoidHom.id (Equiv.Perm (Fin k))) (IrrepLabel.centralIdem ellR)).2
+  simp only [MonoidHom.comp_id] at hC hR
+  simp only [labelProj]
+  rw [← submatrix_mul_equiv _ _ _ (fiveFactorCopiesEquiv ι k).symm, hC, hR]
+  simp only [← mul_kronecker_mul, one_mul, mul_one]
+
 /-- The actual five-factor auxiliary label intersection has the summed
 good-copy entropy floor. The projection and entropy are transported from
 their literal auxiliary tensor factors, without a supplied coordinate
@@ -95,24 +112,7 @@ theorem fiveFactor_groupedGood_auxiliaryPair_floor
     (Fin k → ι 0 × (ι 1 × ι 2)) ℂ) ⊗ₖ
       (FC ⊗ₖ (1 : Matrix (Fin k → ι 4) (Fin k → ι 4) ℂ) +
         (1 : Matrix (Fin k → ι 3) (Fin k → ι 3) ℂ) ⊗ₖ FR)
-  have hPC : (labelProj (subsystemPerm k ι {3}) ellC).submatrix η.symm η.symm =
-      (1 : Matrix (Fin k → ι 0 × (ι 1 × ι 2))
-        (Fin k → ι 0 × (ι 1 × ι 2)) ℂ) ⊗ₖ
-        (PC ⊗ₖ (1 : Matrix (Fin k → ι 4) (Fin k → ι 4) ℂ)) := by
-    simpa only [MonoidHom.comp_id, PC, η, labelProj] using
-      (fiveFactorCopiesEquiv_auxiliary_groupAlgebraRep ι k
-        (MonoidHom.id (Equiv.Perm (Fin k))) (IrrepLabel.centralIdem ellC)).1
-  have hPR : (labelProj (subsystemPerm k ι {4}) ellR).submatrix η.symm η.symm =
-      (1 : Matrix (Fin k → ι 0 × (ι 1 × ι 2))
-        (Fin k → ι 0 × (ι 1 × ι 2)) ℂ) ⊗ₖ
-        ((1 : Matrix (Fin k → ι 3) (Fin k → ι 3) ℂ) ⊗ₖ PR) := by
-    simpa only [MonoidHom.comp_id, PR, η, labelProj] using
-      (fiveFactorCopiesEquiv_auxiliary_groupAlgebraRep ι k
-        (MonoidHom.id (Equiv.Perm (Fin k))) (IrrepLabel.centralIdem ellR)).2
-  have hP : P.submatrix η.symm η.symm = Pf := by
-    dsimp only [P]
-    rw [← submatrix_mul_equiv _ _ η.symm η.symm η.symm, hPC, hPR]
-    simp only [Pf, ← mul_kronecker_mul, one_mul, mul_one]
+  have hP : P.submatrix η.symm η.symm = Pf := labelProj_auxiliaryPair_submatrix ι k ellC ellR
   have hLC := (fiveFactorCopiesEquiv_auxiliary_groupAlgebraRep ι k (groupHom₁ e)
     (∑ ell, (Real.log ell.dim : ℂ) • IrrepLabel.centralIdem ell)).1
   have hLR := (fiveFactorCopiesEquiv_auxiliary_groupAlgebraRep ι k (groupHom₁ e)
@@ -120,14 +120,6 @@ theorem fiveFactor_groupedGood_auxiliaryPair_floor
   have hL : L.submatrix η.symm η.symm = Lf := by
     simpa only [L, Lf, FC, FR, η, labelEntropy, labelObservable_eq_groupAlgebraRep,
       submatrix_add, Pi.add_apply, kronecker_add] using congrArg₂ (fun A B => A + B) hLC hLR
-  have hPback : Pf.submatrix η η = P := by
-    ext x y
-    simpa only [submatrix_apply, Equiv.symm_apply_apply] using
-      congrArg (fun M => M (η x) (η y)) hP.symm
-  have hLback : Lf.submatrix η η = L := by
-    ext x y
-    simpa only [submatrix_apply, Equiv.symm_apply_apply] using
-      congrArg (fun M => M (η x) (η y)) hL.symm
   have hstar (S : Finset (Fin 5)) (ell : IrrepLabel (Equiv.Perm (Fin k))) :
       IsStarProjection (labelProj (subsystemPerm k ι S) ell) := by
     rw [isStarProjection_iff']
@@ -136,12 +128,11 @@ theorem fiveFactor_groupedGood_auxiliaryPair_floor
     (commute_labelProj_subsystemPerm_of_disjoint ι k (by decide) ellC ellR), ?_⟩
   have hfloor := (copyPerm_groupedGood_auxiliaryPair_labelEntropy_compression
     (A := Fin k → ι 0 × (ι 1 × ι 2)) (C := ι 3) (R := ι 4) e ellC ellR).2.2
-  have h := (Matrix.le_iff.mp hfloor).submatrix η
-  apply Matrix.le_iff.mpr
-  change ((Pf * Lf * Pf - b • Pf).submatrix η η).PosSemidef at h
-  simpa only [submatrix_sub, Pi.sub_apply, submatrix_smul, Pi.smul_apply,
-    ← submatrix_mul_equiv (Pf * Lf) Pf η η η,
-    ← submatrix_mul_equiv Pf Lf η η η, hPback, hLback] using h
+  refine Matrix.le_iff.mpr ((posSemidef_submatrix_equiv η.symm).mp ?_)
+  simp only [submatrix_sub, Pi.sub_apply, submatrix_smul, Pi.smul_apply,
+    ← submatrix_mul_equiv (P * L) P η.symm η.symm η.symm,
+    ← submatrix_mul_equiv P L η.symm η.symm η.symm, hP, hL]
+  exact Matrix.le_iff.mp hfloor
 
 /-- Both auxiliary exponentials can be removed on the intersection of the
 original whole-label subspaces while retaining the actual remaining good
@@ -275,19 +266,7 @@ theorem replicaExcitationComponent_exp_good_le_without_auxiliary
     simpa only [map_one] using
       replicaExcitationProjection_kronecker_mulVec_preserves_fixed Ω k B 1 (by simp)
         (PC ⊗ₖ PR) u (by simpa only [map_one] using hu)
-  have hC := (fiveFactorCopiesEquiv_auxiliary_groupAlgebraRep ι k
-    (MonoidHom.id (Equiv.Perm (Fin k))) (IrrepLabel.centralIdem ellC)).1
-  have hR := (fiveFactorCopiesEquiv_auxiliary_groupAlgebraRep ι k
-    (MonoidHom.id (Equiv.Perm (Fin k))) (IrrepLabel.centralIdem ellR)).2
-  simp only [MonoidHom.comp_id] at hC hR
-  have hP : (labelProj (subsystemPerm k ι {3}) ellC *
-      labelProj (subsystemPerm k ι {4}) ellR).submatrix η.symm η.symm =
-      (1 : Matrix (Fin k → ι 0 × (ι 1 × ι 2))
-        (Fin k → ι 0 × (ι 1 × ι 2)) ℂ) ⊗ₖ (PC ⊗ₖ PR) := by
-    simp only [labelProj, η]
-    rw [← submatrix_mul_equiv _ _ η.symm η.symm η.symm, hC, hR]
-    simp only [PC, PR, labelProj, ← mul_kronecker_mul, one_mul, mul_one]
-  rw [← hP, submatrix_mulVec_equiv] at hw
+  rw [← labelProj_auxiliaryPair_submatrix, submatrix_mulVec_equiv] at hw
   have hf : (labelProj (subsystemPerm k ι {3}) ellC *
       labelProj (subsystemPerm k ι {4}) ellR) *ᵥ f = f := by
     funext x

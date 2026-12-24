@@ -110,58 +110,11 @@ section Rules
 
 variable [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
 
-omit [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] in
-/-- The empty circuit satisfies every expansion bound. -/
-@[simp] theorem isExpansionBounded_done (r : ℕ) (S : ℝ) :
-    IsExpansionBounded r S (PartyCircuit.done X : EffectCircuit X X) ↔ True :=
-  Iff.rfl
-
-/-- The expansion bound of one gate: few pair effects per monomial and a bounded coefficient sum. -/
-@[simp] theorem isExpansionBounded_gate (r : ℕ) (S : ℝ) (D : Finset P)
-    (hY : ∀ s ∉ D, Y s = X s) (g : WeightedGate D X Y) :
-    IsExpansionBounded r S (PartyCircuit.gate D hY g : EffectCircuit X Y) ↔
-      (∀ t ∈ g.terms, t.2.effectCount ≤ r) ∧ (g.terms.map fun t ↦ ‖t.1‖).sum ≤ S :=
-  Iff.rfl
-
-/-- A local operation satisfies every expansion bound. -/
-@[simp] theorem isExpansionBounded_localOp (r : ℕ) (S : ℝ) (p : P) (hY : ∀ s ≠ p, Y s = X s)
-    (A : Matrix (Y p) (X p) ℂ) :
-    IsExpansionBounded r S (PartyCircuit.localOp p hY A : EffectCircuit X Y) ↔ True :=
-  Iff.rfl
-
-/-- Local operations at every party satisfy every expansion bound. -/
-@[simp] theorem isExpansionBounded_localOps (r : ℕ) (S : ℝ) (A : ∀ p, Matrix (Y p) (X p) ℂ) :
-    IsExpansionBounded r S (PartyCircuit.localOps A : EffectCircuit X Y) ↔ True :=
-  Iff.rfl
-
 /-- A composition satisfies an expansion bound when both parts do. -/
 @[simp] theorem isExpansionBounded_comp (r : ℕ) (S : ℝ) (c : EffectCircuit X Y)
     (c' : EffectCircuit Y Z) :
     IsExpansionBounded r S (PartyCircuit.comp c c') ↔
       IsExpansionBounded r S c ∧ IsExpansionBounded r S c' :=
-  Iff.rfl
-
-omit [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] in
-/-- The empty circuit satisfies every monomial bound. -/
-@[simp] theorem isMonomialBounded_done (K : ℕ) :
-    IsMonomialBounded K (PartyCircuit.done X : EffectCircuit X X) ↔ True :=
-  Iff.rfl
-
-/-- A local operation satisfies every monomial bound. -/
-@[simp] theorem isMonomialBounded_localOp (K : ℕ) (p : P) (hY : ∀ s ≠ p, Y s = X s)
-    (A : Matrix (Y p) (X p) ℂ) :
-    IsMonomialBounded K (PartyCircuit.localOp p hY A : EffectCircuit X Y) ↔ True :=
-  Iff.rfl
-
-/-- Local operations at every party satisfy every monomial bound. -/
-@[simp] theorem isMonomialBounded_localOps (K : ℕ) (A : ∀ p, Matrix (Y p) (X p) ℂ) :
-    IsMonomialBounded K (PartyCircuit.localOps A : EffectCircuit X Y) ↔ True :=
-  Iff.rfl
-
-/-- The monomial bound of one gate: few monomials in its expansion. -/
-@[simp] theorem isMonomialBounded_gate (K : ℕ) (D : Finset P) (hY : ∀ s ∉ D, Y s = X s)
-    (g : WeightedGate D X Y) :
-    IsMonomialBounded K (PartyCircuit.gate D hY g : EffectCircuit X Y) ↔ g.terms.length ≤ K :=
   Iff.rfl
 
 /-- A composition satisfies a monomial bound when both parts do. -/
@@ -171,51 +124,10 @@ omit [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] in
       IsMonomialBounded K c ∧ IsMonomialBounded K c' :=
   Iff.rfl
 
-omit [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] in
-/-- The empty circuit satisfies every pair-source bound. -/
-@[simp] theorem isSourceBounded_done (r : ℕ) :
-    IsSourceBounded r (PartyCircuit.done X : EffectCircuit X X) ↔ True :=
-  Iff.rfl
-
-/-- A local operation satisfies every pair-source bound. -/
-@[simp] theorem isSourceBounded_localOp (r : ℕ) (p : P) (hY : ∀ s ≠ p, Y s = X s)
-    (A : Matrix (Y p) (X p) ℂ) :
-    IsSourceBounded r (PartyCircuit.localOp p hY A : EffectCircuit X Y) ↔ True :=
-  Iff.rfl
-
-/-- Local operations at every party satisfy every pair-source bound. -/
-@[simp] theorem isSourceBounded_localOps (r : ℕ) (A : ∀ p, Matrix (Y p) (X p) ℂ) :
-    IsSourceBounded r (PartyCircuit.localOps A : EffectCircuit X Y) ↔ True :=
-  Iff.rfl
-
-/-- The pair-source bound of one gate: few pair sources in every monomial. -/
-@[simp] theorem isSourceBounded_gate (r : ℕ) (D : Finset P) (hY : ∀ s ∉ D, Y s = X s)
-    (g : WeightedGate D X Y) :
-    IsSourceBounded r (PartyCircuit.gate D hY g : EffectCircuit X Y) ↔
-      ∀ t ∈ g.terms, t.2.sourceCount ≤ r :=
-  Iff.rfl
-
 /-- A composition satisfies a pair-source bound when both parts do. -/
 @[simp] theorem isSourceBounded_comp (r : ℕ) (c : EffectCircuit X Y) (c' : EffectCircuit Y Z) :
     IsSourceBounded r (PartyCircuit.comp c c') ↔ IsSourceBounded r c ∧ IsSourceBounded r c' :=
   Iff.rfl
-
-/-- The number of monomials of one gate is the length of its expansion. -/
-@[simp] theorem monomialCount_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s)
-    (g : WeightedGate D X Y) (o : Unit) :
-    monomialCount (PartyCircuit.gate D hY g : EffectCircuit X Y) o = g.terms.length :=
-  rfl
-
-/-- The number of monomials at an occurrence of the first part of a composition. -/
-@[simp] theorem monomialCount_comp_inl (c : EffectCircuit X Y) (c' : EffectCircuit Y Z)
-    (g : c.gateLocations) : monomialCount (PartyCircuit.comp c c') (.inl g) = monomialCount c g :=
-  rfl
-
-/-- The number of monomials at an occurrence of the second part of a composition. -/
-@[simp] theorem monomialCount_comp_inr (c : EffectCircuit X Y) (c' : EffectCircuit Y Z)
-    (g : c'.gateLocations) :
-    monomialCount (PartyCircuit.comp c c') (.inr g) = monomialCount c' g :=
-  rfl
 
 end Rules
 
@@ -405,30 +317,6 @@ theorem nonprivateCount_comp [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
     (w.comp w').nonprivateCount = w.nonprivateCount + w'.nonprivateCount :=
   rfl
 
-omit [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)] in
-/-- The empty circuit has no nonprivate gate. -/
-@[simp] theorem nonprivateCount_done (X : P → Type) [∀ p, Fintype (X p)]
-    [∀ p, DecidableEq (X p)] : (done X).nonprivateCount = 0 :=
-  rfl
-
-/-- One original gate is one nonprivate gate (an empty cell included). -/
-@[simp] theorem nonprivateCount_gate [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
-    (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : OriginalGate D X Y) :
-    (gate D hY g).nonprivateCount = 1 :=
-  ite_eq_right g.card_ne_one
-
-/-- A private contraction is not counted. -/
-@[simp] theorem nonprivateCount_localOp [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] (p : P)
-    (hY : ∀ s ≠ p, Y s = X s) (U : Matrix (Y p) (X p) ℂ) (hU : ‖U‖ ≤ 1) :
-    (localOp p hY U hU).nonprivateCount = 0 :=
-  rfl
-
-/-- Contractions at every party are not counted. -/
-@[simp] theorem nonprivateCount_localOps [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
-    (U : ∀ p, Matrix (Y p) (X p) ℂ) (hU : ∀ p, ‖U p‖ ≤ 1) :
-    (localOps U hU).nonprivateCount = 0 :=
-  rfl
-
 /-! #### Expansion bounds -/
 
 /-- Original pair-effect and coefficient-sum bounds, before the insertion averages are expanded.
@@ -461,36 +349,16 @@ variable [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
     (w.comp w').IsExpansionBounded r S ↔ w.IsExpansionBounded r S ∧ w'.IsExpansionBounded r S :=
   Iff.rfl
 
-/-- The expansion bound of one gate: few pair effects per monomial and a bounded coefficient sum. -/
-@[simp] theorem isExpansionBounded_gate (r : ℕ) (S : ℝ) (D : Finset P)
-    (hY : ∀ s ∉ D, Y s = X s) (g : OriginalGate D X Y) :
-    (gate D hY g).IsExpansionBounded r S ↔
-      (∀ t ∈ g.toWeightedGate.terms, t.2.effectCount ≤ r) ∧
-        (g.toWeightedGate.terms.map fun t ↦ ‖t.1‖).sum ≤ S :=
-  Iff.rfl
-
 /-- A composition satisfies a monomial bound when both parts do. -/
 @[simp] theorem isMonomialBounded_comp (K : ℕ) (w : OriginalCircuit X Y)
     (w' : OriginalCircuit Y Z) :
     (w.comp w').IsMonomialBounded K ↔ w.IsMonomialBounded K ∧ w'.IsMonomialBounded K :=
   Iff.rfl
 
-/-- The monomial bound of one gate: few monomials in its expansion. -/
-@[simp] theorem isMonomialBounded_gate (K : ℕ) (D : Finset P) (hY : ∀ s ∉ D, Y s = X s)
-    (g : OriginalGate D X Y) :
-    (gate D hY g).IsMonomialBounded K ↔ g.toWeightedGate.terms.length ≤ K :=
-  Iff.rfl
-
 /-- A composition satisfies a pair-source bound when both parts do. -/
 @[simp] theorem isSourceBounded_comp (r : ℕ) (w : OriginalCircuit X Y)
     (w' : OriginalCircuit Y Z) :
     (w.comp w').IsSourceBounded r ↔ w.IsSourceBounded r ∧ w'.IsSourceBounded r :=
-  Iff.rfl
-
-/-- The pair-source bound of one gate: few pair sources in every monomial. -/
-@[simp] theorem isSourceBounded_gate (r : ℕ) (D : Finset P) (hY : ∀ s ∉ D, Y s = X s)
-    (g : OriginalGate D X Y) :
-    (gate D hY g).IsSourceBounded r ↔ ∀ t ∈ g.toWeightedGate.terms, t.2.sourceCount ≤ r :=
   Iff.rfl
 
 end Rules

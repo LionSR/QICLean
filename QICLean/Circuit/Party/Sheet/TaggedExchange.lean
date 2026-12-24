@@ -108,36 +108,4 @@ noncomputable def taggedExchangeWord (P₀ : P) (Z : Finset ι)
   (taggedRenameWord (q := q) S₁ S₂ Y O₁ I₁ O₂ I₂).comp
     ((correctionWord S₁ S₂ Y P₀ Z hZ σ).frame (Tout))
 
-/-- The tagged exchange is allowed. -/
-theorem isAllowed_taggedExchangeWord (P₀ : P) (Z : Finset ι)
-    (hZ : ∀ x ∉ Z, S₁.owner x = P₀ ∧ S₂.owner x = P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) (Z ∩ Y) (Z ∩ Y ∪ Z \ Y)) :
-    (taggedExchangeWord S₁ S₂ Y O₁ I₁ O₂ I₂ P₀ Z hZ σ).IsAllowed :=
-  Word.IsAllowed.comp (isAllowed_taggedRenameWord S₁ S₂ Y O₁ I₁ O₂ I₂)
-    (Word.isAllowed_frame (Tout) (isAllowed_correctionWord S₁ S₂ Y P₀ Z hZ σ))
-
-/-- The tagged exchange uses no pair source. -/
-theorem sourceCount_taggedExchangeWord (P₀ : P) (Z : Finset ι)
-    (hZ : ∀ x ∉ Z, S₁.owner x = P₀ ∧ S₂.owner x = P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) (Z ∩ Y) (Z ∩ Y ∪ Z \ Y)) :
-    (taggedExchangeWord S₁ S₂ Y O₁ I₁ O₂ I₂ P₀ Z hZ σ).sourceCount = 0 := by
-  simp [taggedExchangeWord, Word.sourceCount, Word.sources_frame,
-    show (correctionWord S₁ S₂ Y P₀ Z hZ σ).sources = [] from rfl,
-    show (taggedRenameWord (q := q) S₁ S₂ Y O₁ I₁ O₂ I₂).sources = [] from rfl]
-
-/-- The tagged exchange is the product of the inside-tag permutation and the
-canonical two-sheet exchange. -/
-theorem op_taggedExchangeWord [Fintype P] (P₀ : P) (Z : Finset ι)
-    (hZ : ∀ x ∉ Z, S₁.owner x = P₀ ∧ S₂.owner x = P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) (Z ∩ Y) (Z ∩ Y ∪ Z \ Y)) :
-    (taggedExchangeWord S₁ S₂ Y O₁ I₁ O₂ I₂ P₀ Z hZ σ).op =
-      reindex (Equiv.arrowProdEquivProdArrow P (Tout) (Xout)).symm
-        (Equiv.arrowProdEquivProdArrow P (Tin) (Xin)).symm
-        ((Equiv.piCongrRight fun p ↦ swapInsideTags (O₁ p) (I₁ p) (O₂ p) (I₂ p)).toPEquiv.toMatrix
-          ⊗ₖ reindex (twoConfigEquiv q (swapIn S₁ S₂ Y) (swapIn S₂ S₁ Y)).symm
-            (twoConfigEquiv q S₁ S₂).symm (exchangeOp Y Z σ)) := by
-  rw [taggedExchangeWord, Word.op_comp, Word.op_frame, op_taggedRenameWord,
-    reindex_apply, reindex_apply, reindex_apply, submatrix_mul_equiv, ← mul_kronecker_mul,
-    Matrix.one_mul, ← Word.op_comp, op_comp_renameWord_correctionWord]
-
 end QuantumCircuit.Party.Sheet

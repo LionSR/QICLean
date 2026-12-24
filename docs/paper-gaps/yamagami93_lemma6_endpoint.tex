@@ -8,7 +8,7 @@
 
 \title{Yamagami Lemma~6: The Strict-Disk Endpoint at Stride One}
 \author{}
-\date{2026-08-24}
+\date{2026-08-24, revised 2026-12-24}
 
 \begin{document}
 \maketitle
@@ -135,21 +135,73 @@ Thus the corrected stride-one alternatives are
     \label{eq:yamagami93_lemma6_endpoint_corrected_endpoint_range}
 \end{align}
 
+\section{The endpoint of the cyclic inequality}
+
+The false endpoint lies inside the parameter range for which
+Ref.~\cite{Yamagami1993Cyclic} asserts the cyclic reciprocal inequality
+itself: the range
+(\ref{eq:yamagami93_lemma6_endpoint_parameter_range_m}) at $l=1$ includes
+$m=n-1$, so the source asserts
+\begin{align}
+    f_{n,m,n}(x)
+        &=
+        \sum_{i\in\mathbb Z/n\mathbb Z}
+        \frac{x_i}{(n-m)x_i+x_{i+1}+\cdots+x_{i+m}}
+        \leq 1,
+    \qquad x_i\geq0,
+    \label{eq:yamagami93_lemma6_endpoint_cardinal_inequality}
+\end{align}
+for every $1\leq m\leq n-1$, with zero-denominator summands read as zero.
+The endpoint is therefore a question about the inequality as well as about
+Lemma~6. The answer is that the inequality is true there, and needs no
+variational argument. At $m=n-1$ the window $x_{i+1},\ldots,x_{i+n-1}$ is
+every coordinate except $x_i$, so each denominator in
+(\ref{eq:yamagami93_lemma6_endpoint_cardinal_inequality}) equals
+\begin{align}
+    x_i+\sum_{j\neq i}x_j
+        &= \sum_j x_j .
+    \label{eq:yamagami93_lemma6_endpoint_total_mass_denominator}
+\end{align}
+Hence $f_{n,n-1,n}(x)=1$ for $x\neq0$ and $f_{n,n-1,n}(0)=0$. Every
+nonnegative vector is then a maximizer, which is why the strict disc of
+Lemma~6, whose role is to force the maximizer to be scalar, must fail at
+this endpoint. The failure of Lemma~6 does not propagate to the inequality.
+The case $n=2$, where $m=1=n-1$ is the only admissible length, is covered by
+the same identity.\footnote{Formal declaration:
+\leanid{Yamagami.functional_card_le_one}, now stated for $1\leq m\leq n-1$,
+in \doclink{QICLean/Channel/ChoiTypeMap/YamagamiPositivity}.}
+
+For $s>n$ the endpoint is also elementary, although it is not formalized.
+Normalizing $\sum_jx_j=1$ gives
+\begin{align}
+    f_{n,n-1,s}(x)
+        &= \sum_i \frac{x_i}{(s-n)x_i+1}
+        \leq \frac{n}{s},
+    \label{eq:yamagami93_lemma6_endpoint_shifted_cardinal}
+\end{align}
+by Jensen's inequality for the concave function $t\mapsto t/((s-n)t+1)$ on
+$[0,1]$.
+
+This section rests on the parameter range recorded in the first section and
+on the reading of Ref.~\cite{Yamagami1993Cyclic} in the Choi-type positivity
+note, which states that Yamagami proves the inequality for the full range of
+window lengths. The printed article could not be re-read when this section
+was written.
+
 \section{Scope}
 
-\textbf{Verdict: false source endpoint, corrected in the stride-one range
-(\ref{eq:yamagami93_lemma6_endpoint_corrected_n})--%
-(\ref{eq:yamagami93_lemma6_endpoint_corrected_m}).} Two parts of Lemma~6 of
-Ref.~\cite{Yamagami1993Cyclic} are not formalized: the case $l=1$, $m=n-1$,
-$s>n$ of (\ref{eq:yamagami93_lemma6_endpoint_corrected_endpoint_range}), which
-the calculation above settles, and all strides $l\geq2$. Neither is used in
-the Choi-type application. This correction concerns only the open-disc condition in Lemma~6 of
-Ref.~\cite{Yamagami1993Cyclic}; it does not by itself prove Yamagami's cyclic
-reciprocal inequality.
+\textbf{Verdict: false source endpoint in Lemma~6, resolved; the cyclic
+inequality holds on the whole stride-one range $1\leq m\leq n-1$ at $s=n$.}
+The correction concerns only the open-disc condition in Lemma~6 of
+Ref.~\cite{Yamagami1993Cyclic}. It does not by itself prove Yamagami's cyclic
+reciprocal inequality; the middle range $m\leq n-2$ uses the variational
+argument below, and the endpoint $m=n-1$ uses
+(\ref{eq:yamagami93_lemma6_endpoint_total_mass_denominator}). Strides
+$l\geq2$ and the inequality for $s>n$ are not formalized.
 
 The finite Nowosad theorem~\cite{Nowosad1968Isoperimetric}, the uniqueness
 assertion in Lemma~3 of Ref.~\cite{Yamagami1993Cyclic}, and the
-simultaneous-singularity boundary count are formalized. The cyclic matrix
+simultaneous-singularity boundary count are now formalized. The cyclic matrix
 package in \doclink{QICLean/Analysis/CyclicInequality/ForwardMatrix} proves
 invertibility, positive semidefiniteness of the Hessian with kernel
 $\mathbb R\mathbf 1$, and the bridge from the generic Nowosad functional to the
@@ -160,9 +212,8 @@ recurrence on p.~525 of Ref.~\cite{Yamagami1993Cyclic} is formalized by
 The declaration \leanid{Yamagami.functional_card_le_one} assembles these
 ingredients. Its compact-superlevel argument produces a positive maximizer,
 and the Fourier--Hessian and Nowosad uniqueness theorem makes that maximizer
-scalar. It proves the cyclic inequality at $s=N$ for $N\geq3$ and
-$1\leq m\leq N-2$, the range in which the corrected open-disc condition is
-available.
+scalar. The endpoint correction is therefore a resolved prerequisite of the
+completed positivity theorem, and the endpoint itself is handled separately.
 
 \bibliographystyle{alpha}
 \bibliography{references}

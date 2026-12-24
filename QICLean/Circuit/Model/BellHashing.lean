@@ -338,72 +338,49 @@ theorem toSeparableOperation_map_hashingCircuit_bellTensorProj {m r : ℕ}
 
 /-! ## Section 3: Combinatorial collision bound over all schedules -/
 
+private theorem bellDot_comm {n : ℕ} (s d : Fin n → BellBit) : bellDot s d = bellDot d s := by
+  simp only [bellDot, Bool.and_comm]
+
+private theorem bellDot_add {n : ℕ} (s x y : Fin n → BellBit) :
+    bellDot s (bellStrAdd x y) = xor (bellDot s x) (bellDot s y) := by
+  simp only [bellDot, bellStrAdd, bellBitAdd]
+  rw [← bitParity_xor]
+  refine bitParity_congr rfl fun j _ ↦ ?_
+  cases (s j).1 <;> cases (s j).2 <;> cases (x j).1 <;> cases (x j).2 <;>
+    cases (y j).1 <;> cases (y j).2 <;> rfl
+
+/-- A nonzero string has inner product zero with half of all strings: adding a string `e` with
+inner product one exchanges the two halves. -/
 private theorem card_bellDot_eq_false_of_ne_zero {n : ℕ} {d : Fin n → BellBit}
     (hd : d ≠ fun _ ↦ (false, false)) :
     2 * (Finset.univ.filter fun s : Fin n → BellBit ↦ bellDot s d = false).card =
       Fintype.card (Fin n → BellBit) := by
-  have hex : ∃ j : Fin n, d j ≠ (false, false) := by
-    by_contra hno
-    push Not at hno
-    exact hd (funext hno)
-  obtain ⟨j0, hj0⟩ := hex
-  let flipBit : BellBit := if (d j0).1 then (true, false) else (false, true)
-  have hflip_dot : xor (flipBit.1 && (d j0).1) (flipBit.2 && (d j0).2) = true := by
-    dsimp only [flipBit]
-    rcases hdj : d j0 with ⟨u, v⟩
-    rw [hdj] at hj0
-    cases u <;> cases v <;> simp_all
-  let flip : (Fin n → BellBit) → (Fin n → BellBit) :=
-    fun s ↦ Function.update s j0 (bellBitAdd (s j0) flipBit)
-  have hflip_dot_all : ∀ s, bellDot (flip s) d = !(bellDot s d) := by
-    intro s
-    simp only [bellDot]
-    rw [← bitParity_erase (Finset.mem_univ j0), ← bitParity_erase (Finset.mem_univ j0)]
-    have hrest :
-        bitParity (Finset.univ.erase j0)
-          (fun j ↦ xor ((flip s j).1 && (d j).1) ((flip s j).2 && (d j).2)) =
-        bitParity (Finset.univ.erase j0)
-          (fun j ↦ xor ((s j).1 && (d j).1) ((s j).2 && (d j).2)) :=
-      bitParity_congr rfl fun j hj ↦ by simp [flip, Finset.ne_of_mem_erase hj]
-    rw [hrest]
-    simp only [flip, Function.update_self, bellBitAdd]
-    have hstep :
-        xor (xor (s j0).1 flipBit.1 && (d j0).1) (xor (s j0).2 flipBit.2 && (d j0).2) =
-        xor (xor ((s j0).1 && (d j0).1) ((s j0).2 && (d j0).2))
-          (xor (flipBit.1 && (d j0).1) (flipBit.2 && (d j0).2)) := by
-      cases (s j0).1 <;> cases (s j0).2 <;> cases flipBit.1 <;> cases flipBit.2 <;>
-        cases (d j0).1 <;> cases (d j0).2 <;> rfl
-    rw [hstep, hflip_dot]
-    cases xor ((s j0).1 && (d j0).1) ((s j0).2 && (d j0).2) <;>
-      cases bitParity (Finset.univ.erase j0)
-        (fun j ↦ xor ((s j).1 && (d j).1) ((s j).2 && (d j).2)) <;> rfl
-  have hflip_inv : Function.Involutive flip := by
-    intro s
-    funext j
-    by_cases hj : j = j0
-    · subst hj
-      simp only [flip, Function.update_self, bellBitAdd]
-      rcases s j with ⟨a, b⟩
-      cases a <;> cases b <;> cases flipBit.1 <;> cases flipBit.2 <;> rfl
-    · simp [flip, hj]
-  have hcard_eq :
-      (Finset.univ.filter fun s : Fin n → BellBit ↦ bellDot s d = false).card =
-        (Finset.univ.filter fun s : Fin n → BellBit ↦ bellDot s d ≠ false).card := by
-    refine Finset.card_bij (fun s _ ↦ flip s) ?_ ?_ ?_
-    · intro s hs
-      have h0 : bellDot s d = false := (Finset.mem_filter.mp hs).2
-      simp [Finset.mem_filter, hflip_dot_all, h0]
-    · intro s1 _ s2 _ h
-      have := congrArg flip h
-      rwa [hflip_inv s1, hflip_inv s2] at this
-    · intro t ht
-      refine ⟨flip t, ?_, hflip_inv t⟩
-      have hne : bellDot t d ≠ false := (Finset.mem_filter.mp ht).2
-      have h1 : bellDot t d = true := by cases h : bellDot t d <;> simp_all
-      simp [Finset.mem_filter, hflip_dot_all, h1]
+  obtain ⟨j, hj⟩ : ∃ j, d j ≠ (false, false) := by
+    by_contra! h
+    exact hd (funext h)
+  obtain ⟨b, hb⟩ : ∃ b : BellBit, xor (b.1 && (d j).1) (b.2 && (d j).2) = true := by
+    revert hj
+    generalize d j = c
+    revert c
+    decide
+  let e : Fin n → BellBit := Function.update (fun _ ↦ (false, false)) j b
+  have he : bellDot e d = true := by
+    rw [bellDot, ← bitParity_subset (Finset.subset_univ {j}) fun i _ hi ↦ by
+      simp [e, Finset.notMem_singleton.mp hi]]
+    rw [← insert_empty_eq, bitParity_insert (Finset.notMem_empty j)]
+    simpa [e] using hb
+  have hflip (s : Fin n → BellBit) : bellDot (bellStrAdd s e) d = !bellDot s d := by
+    rw [bellDot_comm, bellDot_add, bellDot_comm d s, bellDot_comm d e, he, Bool.xor_true]
+  have hinv : Function.Involutive fun s : Fin n → BellBit ↦ bellStrAdd s e := fun s ↦ by
+    funext i
+    simp [bellStrAdd, bellBitAdd]
+  have hcard := Finset.card_equiv (hinv.toPerm _)
+    (s := Finset.univ.filter fun s ↦ bellDot s d = false)
+    (t := Finset.univ.filter fun s ↦ ¬ bellDot s d = false) fun s ↦ by
+      simp [Function.Involutive.toPerm, hflip]
   have htot := Finset.card_filter_add_card_filter_not
     (s := (Finset.univ : Finset (Fin n → BellBit))) (p := fun s ↦ bellDot s d = false)
-  rw [← hcard_eq, Finset.card_univ] at htot
+  rw [← hcard, Finset.card_univ] at htot
   omega
 
 /-- **Combinatorial collision bound for BDSW one-way Bell hashing:**
@@ -438,13 +415,7 @@ theorem card_hash_collision_le {m r : ℕ} (x y : Fin (m + r) → BellBit) :
         have hdot_iff : ∀ s : Fin (m + r + 1) → BellBit,
             bellDot s x = bellDot s y ↔ bellDot s d = false := by
           intro s
-          have hsub : bellDot s d = xor (bellDot s x) (bellDot s y) := by
-            simp only [bellDot, d, bellStrAdd, bellBitAdd]
-            rw [← bitParity_xor]
-            refine bitParity_congr rfl fun j _ ↦ ?_
-            cases (s j).1 <;> cases (s j).2 <;> cases (x j).1 <;> cases (x j).2 <;>
-              cases (y j).1 <;> cases (y j).2 <;> rfl
-          rw [hsub]
+          rw [bellDot_add]
           cases bellDot s x <;> cases bellDot s y <;> decide
         let badTail (s : Fin (m + r + 1) → BellBit) : Finset (HashSchedule m r) :=
           Finset.univ.filter fun rest ↦
