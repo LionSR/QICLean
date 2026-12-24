@@ -202,8 +202,7 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
         QuantumCircuit.IsUnitaryDilation.bellState_depth_lower_bound_portRing,
         QuantumCircuit.IsUnitaryDilation.bellState_depth_lower_bound_portChain}
     \leanok
-    \uses{def:port_bell_state, thm:port_circuit_light_cone, def:protocols_unitary_dilation,
-        thm:protocols_dilation_output}
+    \uses{def:port_bell_state, def:protocols_unitary_dilation}
     Let $N\ge2$, $W\ge1$, $d\ge1$, $B\ge1$, and let $\Phi'$ be a channel on $\Fin{N}\times\Fin{W}$
     with a unitary dilation of depth at most $T$, environments outside the port wires, and port
     dimension at most $d$ throughout. Suppose that for some sitewise codes $a,b$, $\Phi'$ maps
@@ -222,24 +221,11 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     universal constant factor~\cite{Piroli2021LOCC}.
 \end{theorem}
 \begin{proof}\leanok
-    By Theorem~\ref{thm:protocols_dilation_output}, a branch Kraus operator $U$ of the dilating
-    unitary circuit maps the product input $J_a\ket{0\cdots 0}\otimes\ket{e_0}$ (which has cut
-    rank $1$ across the site cut $C=\{0\}\times\Fin{W}$) to a vector $\ket{\chi}$ satisfying
-    $\lVert\ket{\chi} - J_b\ket{\Phi_B}\otimes\ket{\eta}\rVert \le \sqrt{2\varepsilon}$ for some
-    unit environment vector $\ket{\eta}$. By Theorem~\ref{thm:port_circuit_light_cone}, the cut
-    rank of $\ket{\chi}$ across $C$ is at most $r$, where $r=d^{4T}$ on the port ring and
-    $r=d^{2T}$ on the port chain. Restricting to the sitewise code embedding $J_b$, the cut matrix of
-    $J_b\ket{\Phi_B}\otimes\ket{\eta}$ across $C$ contains the submatrix
-    $M = B^{-1/2} I_B \otimes C_C(\ket{\eta})$, which has unit Frobenius norm
-    $\lVert M\rVert_F^2 = \lVert\ket{\eta}\rVert^2 = 1$. Regardless of entanglement in
-    $\ket{\eta}$ across $C$, Cauchy--Schwarz on each block gives
-    $\lVert M^\dagger e\rVert^2 \le B^{-1}$ for every unit vector $e$ (so every squared
-    singular value of $M$ is at most $1/B$). Letting $P_K$ be the orthogonal projection onto the
-    column space $K$ of the corresponding submatrix of $C_C(\ket{\chi})$ (which has
-    $\dim K \le r$), Parseval's identity yields $\lVert P_K M\rVert_F^2 \le r/B$, while
-    $\lVert M - P_K M\rVert_F^2 \le \lVert C_C(\ket{\chi}) - C_C(J_b\ket{\Phi_B}\otimes\ket{\eta})\rVert_F^2 \le 2\varepsilon$.
-    By Pythagoras, $1 = \lVert M\rVert_F^2 = \lVert P_K M\rVert_F^2 + \lVert M - P_K M\rVert_F^2 \le r/B + 2\varepsilon$,
-    whence $(1-2\varepsilon)B \le r$.
+    \uses{thm:qccc_port_ring, thm:qccc_bell_depth_lower_bound}
+    By Theorem~\ref{thm:qccc_port_ring}, $\Phi'$ is a single $\mathrm{QCcc}$ block of depth at most
+    $T$, one without measurements. Theorem~\ref{thm:qccc_bell_depth_lower_bound} with $k=1$ gives
+    $(1-\varepsilon)B\le d^{4T}$ on the port ring and $(1-\varepsilon)B\le d^{2T}$ on the port chain,
+    which are stronger than the stated bounds because $\varepsilon\ge0$.
 \end{proof}
 
 \begin{theorem}[Asymptotic separation for unbounded intermediate dimensions]
@@ -248,7 +234,7 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
         QuantumCircuit.not_polylog_portRing_bellState_unbounded,
         QuantumCircuit.not_polylog_portChain_bellState_unbounded}
     \leanok
-    \uses{lem:port_bell_depth_one, thm:port_bell_depth_lower_bound, def:protocols_asymptotic}
+    \uses{lem:port_bell_depth_one, def:protocols_asymptotic}
     Let $d\ge2$ and set $B(N)=d^N$. The family of product states $\ketbra{0\cdots 0}{0\cdots 0}$
     admits a depth-$1$ exact asymptotic conversion on the ring into $\ketbra{\Phi_{d^N}}{\Phi_{d^N}}$
     when the intermediate local dimension $B(N)$ is allowed to grow with $N$. However, no family
@@ -259,12 +245,11 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     $N\to\infty$.
 \end{theorem}
 \begin{proof}\leanok
-    Depth-$1$ preparation on the ring follows immediately from
-    Lemma~\ref{lem:port_bell_depth_one}. Conversely, if a polylogarithmic-depth family achieved
-    trace-norm error $\varepsilon(N)\to 0$, then for sufficiently large $N$ we would have
-    $\varepsilon(N) \le \frac{1}{4}$ and hence $\frac{1}{2} d^N \le d^{4 C (1+\log(N+1))^p}$ by
-    Theorem~\ref{thm:port_bell_depth_lower_bound}. Taking logarithms yields
-    $N \le 4 C (1+\log(N+1))^p + 1$, contradicting the super-polylogarithmic growth of $N$.
+    \uses{thm:qccc_port_ring, thm:qccc_unbounded_separation}
+    Depth-$1$ preparation on the ring is Lemma~\ref{lem:port_bell_depth_one}. Conversely, a family of
+    unitary dilations of polylogarithmic depth with errors tending to zero is an asymptotic
+    $\mathrm{QCcc}$ conversion with one block (Theorem~\ref{thm:qccc_port_ring}), which
+    Theorem~\ref{thm:qccc_unbounded_separation} excludes.
 \end{proof}
 
 \section{Bounded site blocking and uniform-dimension asymptotic compilation}

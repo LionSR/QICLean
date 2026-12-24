@@ -1748,6 +1748,7 @@ public import QICLean.ManyBody.Sites.Config
 public import QICLean.ManyBody.Sites.ConfigurationMap
 public import QICLean.ManyBody.Sites.Cut
 public import QICLean.ManyBody.Sites.CutMatrix
+public import QICLean.ManyBody.Sites.CutOverlap
 public import QICLean.ManyBody.Sites.Cylinder.Cylinder
 public import QICLean.ManyBody.Sites.Cylinder.NestedCylinder
 public import QICLean.ManyBody.Sites.Dyadic.CappedDyadicPartition

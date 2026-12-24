@@ -501,6 +501,13 @@ metrics. No statement that is kept gained a hypothesis.
   `changeOwner_self_owner_eq_iff`, `mem_sdiff_birthEnv_iff` and
   `configBirthOp_apply_changeOwner_self`.
 
+- **Depth lower bounds for the Bell pair.** A unitary dilation is one `QCcc` block without
+  measurements, so its depth lower bounds and its asymptotic separation are now the one-block case
+  of those for `QCcc` protocols, and stand after them in `Circuit/Compile/QCccDepthLowerBound`. The
+  overlap of a vector of small cut rank with the encoded Bell pair is Wolf's Lemma 3.1 (new
+  `ManyBody.sq_norm_inner_le_cutRank_mul`) instead of two projection arguments. No public
+  declaration was removed.
+
 ## Kept although unused
 
 - Named results of cited papers and the endpoints of a development, such as the Nowosad and

@@ -677,32 +677,17 @@ $N$ in asymptotic phase equivalence.
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    Let $M_{\varphi'}$ and $M_w$ be the cut matrices of $\ket{\varphi'}$ and $\ket{w}$ across $C$,
-    let $K=\operatorname{range}(M_w)$ with $r=\dim K\le R$, and let $\{u_1,\dots,u_r\}$ be an
-    orthonormal basis of $K$. Expanding each column $w_c$ of $M_w$ in $\{u_t\}$ gives
-    $w_c=\sum_{t=1}^r v_{t,c}\,u_t$ with $v_{t,c}=\braket{u_t}{w_c}$, and Parseval's identity
-    summed over $c$ gives $\sum_{t=1}^r\sum_c\lvert v_{t,c}\rvert^2=\lVert w\rVert^2$. Because
-    $b$ is sitewise injective, the nonzero entries of $M_{\varphi'}$ equal $B^{-1/2}$ at paired
-    indices $(\mathrm{row}(k),\mathrm{col}(k))$ for $k\in\Fin{B}$ with both $\mathrm{row}$ and
-    $\mathrm{col}$ injective; hence every unit vector $u$ satisfies
-    \begin{align}
-        \sum_c \lvert\braket{u}{\varphi'_c}\rvert^2
-         & = \frac{1}{B}\sum_{k\in\Fin{B}}\lvert u_{\mathrm{row}(k)}\rvert^2
-        \le \frac{1}{B}\lVert u\rVert^2
-        = \frac{1}{B}.
-        \notag
-    \end{align}
-    Writing $\braket{\varphi'}{w}=\sum_{t=1}^r\alpha_t$ with
-    $\alpha_t=\sum_c\braket{\varphi'_c}{u_t}v_{t,c}$, Cauchy--Schwarz in $c$ gives
-    $\lvert\alpha_t\rvert^2\le B^{-1}\sum_c\lvert v_{t,c}\rvert^2$, and Cauchy--Schwarz in $t$
-    yields
-    \begin{align}
-        \lvert\braket{\varphi'}{w}\rvert^2
-         & \le r\sum_{t=1}^r\lvert\alpha_t\rvert^2
-        \le \frac{r}{B}\sum_{t=1}^r\sum_c\lvert v_{t,c}\rvert^2
-        \le \frac{R}{B}\,\lVert w\rVert^2.
-        \notag
-    \end{align}
+    \uses{thm:homogeneous_overlap_ky_fan}
+    Let $M_{\varphi'}$ and $M_w$ be the cut matrices of $\ket{\varphi'}$ and $\ket{w}$ across $C$, so
+    that $\braket{\varphi'}{w}=\tr(M_{\varphi'}^\dagger M_w)$ and
+    $\lVert w\rVert^2=\tr(M_w^\dagger M_w)$. By Theorem~\ref{thm:homogeneous_overlap_ky_fan} the
+    squared overlap is at most the sum of the $R$ largest eigenvalues of
+    $M_{\varphi'}M_{\varphi'}^\dagger$ times $\lVert w\rVert^2$, hence at most
+    $R\,\lVert M_{\varphi'}\rVert_{\mathrm{op}}^2\,\lVert w\rVert^2$. Each of the $B$ terms of
+    $\ket{\varphi'}$ restricts to one basis configuration on $C$ and one off $C$, and different terms
+    restrict to different configurations on either side, because $b$ is injective at sites $0$ and
+    $1$. So $M_{\varphi'}=B^{-1/2}J_1J_2^\dagger$ with isometries $J_1,J_2$, and
+    $\lVert M_{\varphi'}\rVert_{\mathrm{op}}^2\le 1/B$.
 \end{proof}
 
 \begin{theorem}[Multi-block $\mathrm{QCcc}$ entanglement-capacity depth lower bounds]

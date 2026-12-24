@@ -6,7 +6,6 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import QICLean.Analysis.Isometry.IsometricDomainExtension
 public import QICLean.Analysis.Real.LogPowerAbsorption
@@ -17,21 +16,13 @@ public import QICLean.Circuit.Geometry.Ring
 public import QICLean.Circuit.Model.Approximate
 
 /-!
-# Depth lower bounds and unbounded-dimension sharpness on port geometries
+# Bell pairs on enlarged sites and their encodings into ports
 
-Combining the cut Schmidt-rank light cones of `PortLightCone` with an explicit depth-`1`
-enlarged-site preparation of the `B`-dimensional Bell pair `bellState N B` proves:
-
-* **Quantitative tightness:** any fixed-physical-qudit unitary dilation on `portRing` or
-  `portChain` with arbitrary local ancillas realizing the encoded `B`-Bell pair to trace-norm
-  error `ε` satisfies `(1 - 2ε) B ≤ d ^ (4 * T)` (`portRing`) and
-  `(1 - 2ε) B ≤ d ^ (2 * T)` (`portChain`), giving `log B / (4 log d) ≤ T` and
-  `log B / (2 log d) ≤ T` at `ε = 0` (`2 ≤ d`), matching the `2 ⌈log_d B⌉` compiler overhead
-  up to a universal constant.
-* **Asymptotic separation for unbounded `B(N)`:** for `B(N) = d ^ N` (`2 ≤ d`), a depth-`1`
-  enlarged-site protocol achieves an exact asymptotic conversion, whereas no `O(polylog N)`-depth
-  fixed-physical-qudit `portRing` or `portChain` unitary dilation with arbitrary local ancillas
-  can approximate these states with vanishing trace-norm error.
+The `B`-dimensional Bell pair `bellState N B` between sites `0` and `1` of a ring or chain has cut
+rank `B` and is prepared at depth `1` when a site may have dimension `B`; for `B(N) = d ^ N` this is
+an exact asymptotic conversion from product states. `portEncodedPure` is a pure state encoded into
+ports of fixed dimension. The depth needed to prepare the encoded pair there is bounded below in
+`QICLean.Circuit.Compile.QCccDepthLowerBound`.
 
 ## References
 
@@ -57,6 +48,37 @@ noncomputable def bellState (N B : ℕ) [NeZero B] (hN : 2 ≤ N) :
   if σ ⟨0, by omega⟩ = σ ⟨1, by omega⟩ ∧ ∀ i : Fin N, 2 ≤ i.val → σ i = 0
   then ((Real.sqrt (B : ℝ) : ℂ))⁻¹ else 0
 
+/-- The configuration `|b⟩_0 |b⟩_1 ⊗ |0⟩^{⊗(N-2)}`, one of the `B` terms of the Bell pair. -/
+def bellConfig (N : ℕ) {B : ℕ} [NeZero B] (b : Fin B) : Config (Qudits (Fin N) B) :=
+  fun i ↦ if i.val < 2 then b else 0
+
+private theorem eq_bellConfig_iff {N B : ℕ} [NeZero B] (hN : 2 ≤ N)
+    (σ : Config (Qudits (Fin N) B)) :
+    (σ ⟨0, by omega⟩ = σ ⟨1, by omega⟩ ∧ ∀ i : Fin N, 2 ≤ i.val → σ i = 0) ↔
+      σ = bellConfig N (σ ⟨0, by omega⟩) := by
+  refine ⟨fun ⟨h01, hr⟩ ↦ funext fun i ↦ ?_, fun h ↦
+    ⟨by simpa [bellConfig] using (congrFun h ⟨1, by omega⟩).symm, fun i hi ↦ ?_⟩⟩
+  · by_cases hi : i.val < 2
+    · rcases (show i = ⟨0, by omega⟩ ∨ i = ⟨1, by omega⟩ by
+          simp only [Fin.ext_iff]; omega) with h | h <;> (rw [h]; simp [bellConfig, h01])
+    · dsimp only [bellConfig]; rw [ite_eq_right hi, hr i (by omega)]
+  · have hhi := congrFun h i; dsimp only [bellConfig] at hhi
+    rwa [ite_eq_right (show ¬ i.val < 2 by omega)] at hhi
+
+/-- The Bell pair as the sum of its `B` terms. -/
+theorem bellState_eq_smul_sum {N B : ℕ} [NeZero B] (hN : 2 ≤ N) :
+    bellState N B hN =
+      ((Real.sqrt (B : ℝ) : ℂ))⁻¹ • ∑ b : Fin B, Pi.single (bellConfig N b) (1 : ℂ) := by
+  funext σ
+  have hb (b : Fin B) (h : σ = bellConfig N b) : σ ⟨0, by omega⟩ = b := by
+    rw [h]; simp [bellConfig]
+  simp only [bellState, eq_bellConfig_iff hN σ, Pi.smul_apply, Finset.sum_apply, Pi.single_apply,
+    smul_eq_mul]
+  split_ifs with h
+  · rw [Finset.sum_eq_single (σ ⟨0, by omega⟩) (fun b _ hne ↦ ite_eq_right fun h' ↦
+      hne (hb b h').symm) (fun h' ↦ (h' (Finset.mem_univ _)).elim), ite_eq_left h, mul_one]
+  · rw [Finset.sum_eq_zero fun b _ ↦ ite_eq_right fun h' ↦ h (by rwa [hb b h']), mul_zero]
+
 /-- The pure state `|v⟩⟨v|` encoded on `Fin N × Fin W` along a sitewise code `e`. -/
 noncomputable def portEncodedPure {N W d : ℕ} {α : Fin N → Type} [∀ i, Fintype (α i)]
     [∀ i, DecidableEq (α i)]
@@ -71,29 +93,18 @@ theorem norm_bellState {N B : ℕ} [NeZero B] (hN : 2 ≤ N) :
     ‖(WithLp.toLp 2 (bellState N B hN) :
       EuclideanSpace ℂ (Config (Qudits (Fin N) B)))‖ = 1 := by
   have hBpos : (0 : ℝ) < B := Nat.cast_pos.mpr (NeZero.pos B)
-  let cfg (b : Fin B) : Config (Qudits (Fin N) B) := fun i ↦ if i.val < 2 then b else 0
-  have heq (σ : Config (Qudits (Fin N) B)) :
-      (σ ⟨0, by omega⟩ = σ ⟨1, by omega⟩ ∧ ∀ i : Fin N, 2 ≤ i.val → σ i = 0) ↔
-        σ = cfg (σ ⟨0, by omega⟩) := by
-    refine ⟨fun ⟨h01, hr⟩ ↦ funext fun i ↦ ?_, fun h ↦
-      ⟨by simpa [cfg] using (congrFun h ⟨1, by omega⟩).symm, fun i hi ↦ ?_⟩⟩
-    · by_cases hi : i.val < 2
-      · rcases (show i = ⟨0, by omega⟩ ∨ i = ⟨1, by omega⟩ by
-            simp only [Fin.ext_iff]; omega) with h | h <;> (rw [h]; simp [cfg, h01])
-      · dsimp only [cfg]; rw [ite_eq_right hi, hr i (by omega)]
-    · have hhi := congrFun h i; dsimp only [cfg] at hhi
-      rwa [ite_eq_right (show ¬ i.val < 2 by omega)] at hhi
   have hsq : ‖(WithLp.toLp 2 (bellState N B hN) :
       EuclideanSpace ℂ (Config (Qudits (Fin N) B)))‖ ^ 2 = 1 := by
-    rw [EuclideanSpace.norm_sq_eq, ← Fintype.sum_of_injective cfg
-      (fun _ _ h ↦ by simpa [cfg] using congrFun h ⟨0, by omega⟩) _ _
+    rw [EuclideanSpace.norm_sq_eq, ← Fintype.sum_of_injective (bellConfig N)
+      (fun _ _ h ↦ by simpa [bellConfig] using congrFun h ⟨0, by omega⟩) _ _
       (fun σ hσ ↦ by
         change ‖bellState N B hN σ‖ ^ 2 = 0; unfold bellState
-        rw [ite_eq_right fun hc ↦ hσ ⟨σ ⟨0, by omega⟩, ((heq σ).mp hc).symm⟩]; simp)
+        rw [ite_eq_right fun hc ↦ hσ ⟨σ ⟨0, by omega⟩, ((eq_bellConfig_iff hN σ).mp hc).symm⟩]
+        simp)
       fun _ ↦ rfl]
-    have hterm (b : Fin B) : ‖bellState N B hN (cfg b)‖ ^ 2 = (B : ℝ)⁻¹ := by
+    have hterm (b : Fin B) : ‖bellState N B hN (bellConfig N b)‖ ^ 2 = (B : ℝ)⁻¹ := by
       unfold bellState
-      rw [ite_eq_left ((heq _).mpr (by rw [show cfg b ⟨0, by omega⟩ = b by simp [cfg]])),
+      rw [ite_eq_left ((eq_bellConfig_iff hN _).mpr (by simp [bellConfig])),
         norm_inv, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), inv_pow,
         Real.sq_sqrt hBpos.le]
     simp_rw [hterm]
@@ -336,130 +347,6 @@ theorem isBoundedProtocol_bellState_chain {N B d : ℕ} [NeZero B] [NeZero d] (h
 
 end BellState
 
-/-! ### Quantitative depth lower bounds on `portRing` and `portChain` -/
-
-section DepthLowerBound
-
-private theorem bell_rank_approx_lower_bound {B : ℕ} [NeZero B]
-    {α β : Type*} [Fintype α] [Fintype β] {N_sub : Matrix (Fin B × α) (Fin B × β) ℂ}
-    {η : α × β → ℂ} (hη : ∑ x : α × β, ‖η x‖ ^ 2 = 1)
-    {r : ℕ} (hr : N_sub.rank ≤ r) {δ : ℝ}
-    (herr : ∑ i : Fin B × α, ∑ j : Fin B × β,
-      ‖N_sub i j -
-        (if i.1 = j.1 then ((Real.sqrt (B : ℝ) : ℂ))⁻¹ * η (i.2, j.2) else 0)‖ ^ 2 ≤
-          δ) :
-    (1 - δ) * (B : ℝ) ≤ (r : ℝ) := by
-  classical
-  have hBpos : (0 : ℝ) < B := Nat.cast_pos.mpr (NeZero.pos B)
-  have hη' : ∑ y : β, ∑ x : α, ‖η (x, y)‖ ^ 2 = 1 := by
-    rw [Finset.sum_comm, ← Fintype.sum_prod_type (f := fun p : α × β ↦ ‖η p‖ ^ 2)]
-    exact hη
-  let M_sub : Matrix (Fin B × α) (Fin B × β) ℂ := fun i j ↦
-    if i.1 = j.1 then ((Real.sqrt (B : ℝ) : ℂ))⁻¹ * η (i.2, j.2) else 0
-  let K : Submodule ℂ (EuclideanSpace ℂ (Fin B × α)) :=
-    LinearMap.range (Matrix.toEuclideanLin N_sub)
-  have hfin : Module.finrank ℂ K ≤ r := by
-    have : N_sub.rank = Module.finrank ℂ K := by
-      rw [Matrix.rank_eq_finrank_range_toLin N_sub
-        (EuclideanSpace.basisFun (Fin B × α) ℂ).toBasis
-        (EuclideanSpace.basisFun (Fin B × β) ℂ).toBasis]; rfl
-    exact this ▸ hr
-  let bK := stdOrthonormalBasis ℂ K
-  let mCol (j : Fin B × β) : EuclideanSpace ℂ (Fin B × α) := WithLp.toLp 2 (fun i ↦ M_sub i j)
-  let nCol (j : Fin B × β) : EuclideanSpace ℂ (Fin B × α) := WithLp.toLp 2 (fun i ↦ N_sub i j)
-  have hnMem (j : Fin B × β) : nCol j ∈ K := ⟨WithLp.toLp 2 (Pi.single j 1), by
-    ext i; simp [nCol, Matrix.toEuclideanLin_eq_toLin_orthonormal, Matrix.toLin_apply, mulVec,
-      dotProduct, Pi.single_apply]⟩
-  have hsumP : ∑ j : Fin B × β, ‖mCol j - K.starProjection (mCol j)‖ ^ 2 ≤ δ := by
-    refine (Finset.sum_le_sum (g := fun j ↦ ‖mCol j - nCol j‖ ^ 2) fun j _ ↦ ?_).trans ?_
-    · have hadd := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _
-        (Submodule.inner_left_of_mem_orthogonal
-          (K.sub_mem (Submodule.starProjection_apply_mem K (mCol j)) (hnMem j))
-          (Submodule.sub_starProjection_mem_orthogonal (mCol j)))
-      rw [sub_add_sub_cancel] at hadd; simp only [← sq] at hadd
-      linarith [sq_nonneg ‖K.starProjection (mCol j) - nCol j‖]
-    · have hrew : ∑ j : Fin B × β, ‖mCol j - nCol j‖ ^ 2 =
-          ∑ i : Fin B × α, ∑ j : Fin B × β, ‖N_sub i j - M_sub i j‖ ^ 2 := by
-        simp_rw [EuclideanSpace.norm_sq_eq]; rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by
-          change ‖M_sub i j - N_sub i j‖ ^ 2 = ‖N_sub i j - M_sub i j‖ ^ 2; rw [norm_sub_rev]
-      exact hrew ▸ herr
-  have hsumM : ∑ j : Fin B × β, ‖mCol j‖ ^ 2 = 1 := by
-    simp_rw [EuclideanSpace.norm_sq_eq]; rw [Fintype.sum_prod_type]
-    have hinner (b : Fin B) : ∑ y : β, ∑ p : Fin B × α, ‖M_sub p (b, y)‖ ^ 2 = (B : ℝ)⁻¹ := by
-      have hdiag (y : β) : ∑ p : Fin B × α, ‖M_sub p (b, y)‖ ^ 2 =
-          (B : ℝ)⁻¹ * ∑ x : α, ‖η (x, y)‖ ^ 2 := by
-        rw [Fintype.sum_prod_type, Finset.sum_eq_single b]
-        · rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun x _ ↦ by
-            simp [M_sub, Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), mul_pow,
-              inv_pow, Real.sq_sqrt hBpos.le]
-        · intro a _ hab; exact Finset.sum_eq_zero fun x _ ↦ by simp [M_sub, hab]
-        · intro h; exact (h (Finset.mem_univ b)).elim
-      simp_rw [hdiag, ← Finset.mul_sum]; rw [hη', mul_one]
-    change ∑ b : Fin B, ∑ y : β, ∑ p : Fin B × α, ‖M_sub p (b, y)‖ ^ 2 = 1
-    simp_rw [hinner]
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-      mul_inv_cancel₀ hBpos.ne']
-  have hunit (e : EuclideanSpace ℂ (Fin B × α)) (he : ‖e‖ = 1) :
-      ∑ j : Fin B × β, ‖⟪e, mCol j⟫_ℂ‖ ^ 2 ≤ (B : ℝ)⁻¹ := by
-    rw [Fintype.sum_prod_type]
-    have hterm (b : Fin B) (y : β) : ‖⟪e, mCol (b, y)⟫_ℂ‖ ^ 2 ≤
-        (B : ℝ)⁻¹ * (∑ x : α, ‖e (b, x)‖ ^ 2) * (∑ x : α, ‖η (x, y)‖ ^ 2) := by
-      have hinner : ⟪e, mCol (b, y)⟫_ℂ =
-          ((Real.sqrt (B : ℝ) : ℂ))⁻¹ * ∑ x : α, star (e (b, x)) * η (x, y) := by
-        rw [PiLp.inner_apply, Fintype.sum_prod_type, Finset.sum_eq_single b]
-        · rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun x _ ↦ by
-            simp only [mCol, M_sub, ↓reduceIte, RCLike.inner_apply, Complex.star_def]; ring
-        · intro a _ hab; exact Finset.sum_eq_zero fun x _ ↦ by simp [mCol, M_sub, hab]
-        · intro h; exact (h (Finset.mem_univ b)).elim
-      rw [hinner, norm_mul, mul_pow, norm_inv, Complex.norm_real,
-        Real.norm_of_nonneg (Real.sqrt_nonneg _), inv_pow, Real.sq_sqrt hBpos.le, mul_assoc]
-      refine mul_le_mul_of_nonneg_left ((pow_le_pow_left₀ (norm_nonneg _)
-        ((norm_sum_le _ _).trans (Finset.sum_le_sum fun x _ ↦ by rw [norm_mul, norm_star])) 2).trans
-        (Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun x ↦ ‖e (b, x)‖) (fun x ↦ ‖η (x, y)‖)))
-        (inv_nonneg.mpr hBpos.le)
-    have hesq : ∑ b : Fin B, ∑ x : α, ‖e (b, x)‖ ^ 2 = 1 := by
-      have h := congrArg (· ^ 2) he
-      rw [EuclideanSpace.norm_sq_eq, Fintype.sum_prod_type] at h; simpa using h
-    calc ∑ b : Fin B, ∑ y : β, ‖⟪e, mCol (b, y)⟫_ℂ‖ ^ 2
-        ≤ ∑ b : Fin B, ∑ y : β,
-            (B : ℝ)⁻¹ * (∑ x : α, ‖e (b, x)‖ ^ 2) * (∑ x : α, ‖η (x, y)‖ ^ 2) :=
-          Finset.sum_le_sum fun b _ ↦ Finset.sum_le_sum fun y _ ↦ hterm b y
-      _ = (B : ℝ)⁻¹ * (∑ b : Fin B, ∑ x : α, ‖e (b, x)‖ ^ 2) *
-            (∑ y : β, ∑ x : α, ‖η (x, y)‖ ^ 2) := by
-          simp_rw [← Finset.mul_sum, ← Finset.sum_mul, ← Finset.mul_sum]
-      _ = (B : ℝ)⁻¹ := by rw [hesq, hη', mul_one, mul_one]
-  have hsumQ : ∑ j : Fin B × β, ‖K.starProjection (mCol j)‖ ^ 2 ≤ (r : ℝ) * (B : ℝ)⁻¹ := by
-    have hparseval (j : Fin B × β) : ‖K.starProjection (mCol j)‖ ^ 2 =
-        ∑ t : Fin (Module.finrank ℂ K),
-          ‖⟪(bK t : EuclideanSpace ℂ (Fin B × α)), mCol j⟫_ℂ‖ ^ 2 := by
-      rw [show ‖K.starProjection (mCol j)‖ = ‖K.orthogonalProjectionOnto (mCol j)‖ from rfl,
-        ← bK.sum_sq_norm_inner_right (K.orthogonalProjectionOnto (mCol j))]
-      refine Finset.sum_congr rfl fun t _ ↦ congrArg (fun z : ℂ ↦ ‖z‖ ^ 2) ?_
-      have horth := Submodule.inner_right_of_mem_orthogonal (bK t).property
-        (Submodule.sub_starProjection_mem_orthogonal (mCol j))
-      rw [inner_sub_right, sub_eq_zero] at horth; exact horth.symm
-    simp_rw [hparseval]; rw [Finset.sum_comm]
-    calc _ ≤ ∑ _t : Fin (Module.finrank ℂ K), (B : ℝ)⁻¹ :=
-          Finset.sum_le_sum fun t _ ↦ hunit _ (bK.orthonormal.1 t)
-      _ = (Module.finrank ℂ K : ℝ) * (B : ℝ)⁻¹ := by simp
-      _ ≤ (r : ℝ) * (B : ℝ)⁻¹ :=
-          mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hfin) (inv_nonneg.mpr hBpos.le)
-  have h1 : (1 : ℝ) ≤ (r : ℝ) * (B : ℝ)⁻¹ + δ := by
-    calc (1 : ℝ) = ∑ j : Fin B × β, ‖mCol j‖ ^ 2 := hsumM.symm
-      _ = (∑ j : Fin B × β, ‖K.starProjection (mCol j)‖ ^ 2) +
-            ∑ j : Fin B × β, ‖mCol j - K.starProjection (mCol j)‖ ^ 2 := by
-          rw [← Finset.sum_add_distrib]; refine Finset.sum_congr rfl fun j _ ↦ ?_
-          have hadd := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _
-            (Submodule.inner_right_of_mem_orthogonal
-              (Submodule.starProjection_apply_mem K (mCol j))
-              (Submodule.sub_starProjection_mem_orthogonal (mCol j)))
-          rw [add_sub_cancel] at hadd; simpa only [← sq] using hadd
-      _ ≤ (r : ℝ) * (B : ℝ)⁻¹ + δ := add_le_add hsumQ hsumP
-  have h2 : (1 - δ) * (B : ℝ) ≤ ((r : ℝ) * (B : ℝ)⁻¹) * (B : ℝ) :=
-    mul_le_mul_of_nonneg_right (by linarith) hBpos.le
-  rwa [mul_assoc, inv_mul_cancel₀ hBpos.ne', mul_one] at h2
-
 /-- `portEncodedPure e v` is the pure state `|J_e v⟩⟨J_e v|` for the sitewise basis inclusion. -/
 theorem portEncodedPure_eq {N W d : ℕ} {α : Fin N → Type} [∀ i, Fintype (α i)]
     [∀ i, DecidableEq (α i)]
@@ -477,300 +364,7 @@ theorem portEncodedPure_eq {N W d : ℕ} {α : Fin N → Type} [∀ i, Fintype (
     Matrix.mul_assoc (basisInclusion _ * _), ← conjTranspose_mul,
     basisInclusion_mul_basisInclusion, mul_vecMulVec, vecMulVec_mul, ← star_mulVec]
 
-private theorem bell_approx_rank_of_vec {N W B d R : ℕ} [NeZero B]
-    (hN : 2 ≤ N) (b : ∀ i, Fin B ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i)
-    {F : Fin N × Fin W → Type} [∀ s, Fintype (F s)]
-    {φ' : Config (Qudits (Fin N × Fin W) d) → ℂ}
-    (hφ'_eval : ∀ σ : Config (Qudits (Fin N) B),
-      φ' (((Function.Embedding.piCongrRight b).trans
-        (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d)).toEmbedding) σ) =
-          bellState N B hN σ)
-    {Ω : Config (fun s ↦ Qudits (Fin N × Fin W) d s × F s) → ℂ}
-    {η : EuclideanSpace ℂ (Config F)} (hη_norm : ‖η‖ = 1)
-    (hΩ_rank : cutRank (siteCut (interval N 0 1) W) Ω ≤ R) {ε : ℝ}
-    (happrox_sq : ∑ w : Config (fun s ↦ Qudits (Fin N × Fin W) d s × F s),
-      ‖Ω w - φ' (fun s ↦ (w s).1) * η (fun s ↦ (w s).2)‖ ^ 2 ≤ 2 * ε) :
-    (1 - 2 * ε) * (B : ℝ) ≤ (R : ℝ) := by
-  let A := siteCut (interval N 0 1) W
-  let embB := (Function.Embedding.piCongrRight b).trans
-    (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d)).toEmbedding
-  let rowMap : Fin B × RegionConfig F A ↪
-      RegionConfig (fun s ↦ Qudits (Fin N × Fin W) d s × F s) A :=
-    { toFun := fun p v ↦ (b v.val.1 p.1 ⟨v.val, by simp⟩, p.2 v)
-      inj' := fun ⟨a₁, f₁⟩ ⟨a₂, f₂⟩ h ↦ Prod.ext
-        ((b ⟨0, by omega⟩).injective (funext fun ⟨⟨i, j⟩, hw⟩ ↦ by
-          have hi : i = ⟨0, by omega⟩ := by simpa using hw
-          subst hi
-          exact congrArg Prod.fst (congrFun h ⟨(⟨0, by omega⟩, j), by simp [A]⟩)))
-        (funext fun v ↦ congrArg Prod.snd (congrFun h v)) }
-  let colMap : Fin B × ComplConfig F A ↪
-      ComplConfig (fun s ↦ Qudits (Fin N × Fin W) d s × F s) A :=
-    { toFun := fun p v ↦ (b v.val.1 (if v.val.1.val = 1 then p.1 else 0) ⟨v.val, by simp⟩, p.2 v)
-      inj' := fun ⟨a₁, f₁⟩ ⟨a₂, f₂⟩ h ↦ Prod.ext
-        ((b ⟨1, by omega⟩).injective (funext fun ⟨⟨i, j⟩, hw⟩ ↦ by
-          have hi : i = ⟨1, by omega⟩ := by simpa using hw
-          subst hi
-          simpa using congrArg Prod.fst (congrFun h ⟨(⟨1, by omega⟩, j), by simp [A]⟩)))
-        (funext fun v ↦ congrArg Prod.snd (congrFun h v)) }
-  let N_sub : Matrix (Fin B × RegionConfig F A) (Fin B × ComplConfig F A) ℂ :=
-    (cutMatrix A Ω).submatrix rowMap colMap
-  let η_cut : RegionConfig F A × ComplConfig F A → ℂ := fun p ↦ η ((cutEquiv F A).symm p)
-  have hη_sq : ∑ p : RegionConfig F A × ComplConfig F A, ‖η_cut p‖ ^ 2 = 1 := by
-    have h := congrArg (· ^ 2) hη_norm
-    rw [EuclideanSpace.norm_sq_eq, ← (cutEquiv F A).symm.sum_comp] at h; simpa [η_cut] using h
-  let pairMap : (Fin B × RegionConfig F A) × (Fin B × ComplConfig F A) ↪
-      Config (fun s ↦ Qudits (Fin N × Fin W) d s × F s) :=
-    (rowMap.prodMap colMap).trans (cutEquiv _ A).symm.toEmbedding
-  have htarget (p : (Fin B × RegionConfig F A) × (Fin B × ComplConfig F A)) :
-      φ' (fun s ↦ (pairMap p s).1) * η (fun s ↦ (pairMap p s).2) =
-        if p.1.1 = p.2.1 then
-          ((Real.sqrt (B : ℝ) : ℂ))⁻¹ * η_cut (p.1.2, p.2.2) else 0 := by
-    have hp : pairMap p = (cutEquiv _ A).symm (rowMap p.1, colMap p.2) := rfl
-    have hF_eq : (fun s ↦ (pairMap p s).2) = (cutEquiv F A).symm (p.1.2, p.2.2) :=
-      funext fun s ↦ by
-        rw [hp]
-        by_cases hs : s ∈ A
-        · rw [cutEquiv_symm_apply_mem (rowMap p.1) (colMap p.2) hs,
-            cutEquiv_symm_apply_mem p.1.2 p.2.2 hs]; rfl
-        · rw [cutEquiv_symm_apply_not_mem (rowMap p.1) (colMap p.2) hs,
-            cutEquiv_symm_apply_not_mem p.1.2 p.2.2 hs]; rfl
-    let σ_ij : Config (Qudits (Fin N) B) :=
-      fun s ↦ if s.val = 0 then p.1.1 else if s.val = 1 then p.2.1 else 0
-    have hZ_eq : (fun s ↦ (pairMap p s).1) = embB σ_ij := funext fun s ↦ by
-      rw [hp]; change ((cutEquiv _ A).symm (rowMap p.1, colMap p.2) s).1 =
-        b s.1 (σ_ij s.1) ⟨s, by simp⟩
-      by_cases hs : s ∈ A
-      · have hs0 : s.1.val = 0 := by rw [mem_siteCut, mem_interval_zero_iff] at hs; omega
-        rw [cutEquiv_symm_apply_mem (rowMap p.1) (colMap p.2) hs]
-        change b s.1 p.1.1 ⟨s, _⟩ = b s.1 (if s.1.val = 0 then p.1.1 else _) ⟨s, _⟩
-        rw [ite_eq_left hs0]
-      · have hs0 : s.1.val ≠ 0 := by rw [mem_siteCut, mem_interval_zero_iff] at hs; omega
-        rw [cutEquiv_symm_apply_not_mem (rowMap p.1) (colMap p.2) hs]
-        change b s.1 (if s.1.val = 1 then p.2.1 else 0) ⟨s, _⟩ =
-          b s.1 (if s.1.val = 0 then p.1.1 else if s.1.val = 1 then p.2.1 else 0) ⟨s, _⟩
-        rw [ite_eq_right hs0]
-    have hbell : bellState N B hN σ_ij =
-        if p.1.1 = p.2.1 then ((Real.sqrt (B : ℝ) : ℂ))⁻¹ else 0 := by
-      unfold bellState; dsimp only [σ_ij]
-      refine if_congr ⟨And.left, fun h ↦ ⟨h, fun s hs ↦ ?_⟩⟩ rfl rfl
-      simp [show s.val ≠ 0 by omega, show s.val ≠ 1 by omega]
-    rw [hZ_eq, hF_eq, hφ'_eval σ_ij, hbell]; split_ifs <;> simp [η_cut]
-  have hfrob : ∑ i : Fin B × RegionConfig F A, ∑ j : Fin B × ComplConfig F A,
-      ‖N_sub i j -
-        (if i.1 = j.1 then ((Real.sqrt (B : ℝ) : ℂ))⁻¹ * η_cut (i.2, j.2) else 0)‖ ^ 2 ≤
-        2 * ε := by
-    refine le_trans ?_ happrox_sq
-    rw [← Fintype.sum_prod_type (f := fun p : (Fin B × RegionConfig F A) ×
-      (Fin B × ComplConfig F A) ↦ ‖N_sub p.1 p.2 - (if p.1.1 = p.2.1 then
-        ((Real.sqrt (B : ℝ) : ℂ))⁻¹ * η_cut (p.1.2, p.2.2) else 0)‖ ^ 2)]
-    have hterm (p : (Fin B × RegionConfig F A) × (Fin B × ComplConfig F A)) :
-        ‖N_sub p.1 p.2 - (if p.1.1 = p.2.1 then
-            ((Real.sqrt (B : ℝ) : ℂ))⁻¹ * η_cut (p.1.2, p.2.2) else 0)‖ ^ 2 =
-        ‖Ω (pairMap p) - φ' (fun s ↦ (pairMap p s).1) * η (fun s ↦ (pairMap p s).2)‖ ^ 2 := by
-      rw [← htarget p]; rfl
-    simp_rw [hterm]
-    classical
-    rw [← Finset.sum_image
-      (f := fun w ↦ ‖Ω w - φ' (fun s ↦ (w s).1) * η (fun s ↦ (w s).2)‖ ^ 2)
-      (g := pairMap) fun _ _ _ _ h ↦ pairMap.injective h]
-    exact Finset.sum_le_univ_sum_of_nonneg fun _ ↦ sq_nonneg _
-  exact bell_rank_approx_lower_bound hη_sq ((Matrix.rank_submatrix_le _ _ _).trans hΩ_rank) hfrob
-
-private theorem bellState_approx_bound_of_cutRank {N W B d : ℕ} [NeZero B] [NeZero d]
-    (hN : 2 ≤ N) {Γ : Geometry (Fin N × Fin W)} {D : Finset (Fin N × Fin W)} {T : ℕ}
-    {Φ' : Module.End ℂ (Matrix (Config (Qudits (Fin N × Fin W) d))
-        (Config (Qudits (Fin N × Fin W) d)) ℂ)}
-    (hΦ' : IsUnitaryDilation Γ D d T Φ')
-    (a : ∀ i, Fin d ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i)
-    (b : ∀ i, Fin B ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i) {ε : ℝ}
-    (herr : traceNorm
-      (Φ' (portEncodedPure a (Pi.single 0 1)) - portEncodedPure b (bellState N B hN)) ≤ ε)
-    {R : ℕ}
-    (hcut : ∀ {E F : Fin N × Fin W → Type} [∀ s, Fintype (E s)] [∀ s, DecidableEq (E s)]
-      [∀ s, Fintype (F s)] [∀ s, DecidableEq (F s)]
-      (c : Circuit Γ KrausGate (fun s ↦ Qudits (Fin N × Fin W) d s × E s)
-        (fun s ↦ Qudits (Fin N × Fin W) d s × F s)),
-      c.IsDimBounded Dᶜ d → c.depth ≤ T →
-      ∀ (p : c.Index) (v : Config (fun s ↦ Qudits (Fin N × Fin W) d s × E s) → ℂ),
-        cutRank (siteCut (interval N 0 1) W) (c.kraus KrausGate.ev p *ᵥ v) ≤
-          R * cutRank (siteCut (interval N 0 1) W) v) :
-    (1 - 2 * ε) * (B : ℝ) ≤ (R : ℝ) := by
-  let embA := (Function.Embedding.piCongrRight a).trans
-    (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d)).toEmbedding
-  let embB := (Function.Embedding.piCongrRight b).trans
-    (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin W) d)).toEmbedding
-  let ψ₀ : EuclideanSpace ℂ (Config (Qudits (Fin N) d)) :=
-    WithLp.toLp 2 (Pi.single (0 : Config (Qudits (Fin N) d)) 1)
-  have hψ₀ : ‖ψ₀‖ = 1 := by
-    have hsq : ‖ψ₀‖ ^ 2 = 1 := by
-      rw [EuclideanSpace.norm_sq_eq, Finset.sum_eq_single (0 : Config (Qudits (Fin N) d))] <;>
-        simp [ψ₀, Pi.single_apply]
-    nlinarith [norm_nonneg ψ₀]
-  let φ₀ : EuclideanSpace ℂ (Config (Qudits (Fin N) B)) := WithLp.toLp 2 (bellState N B hN)
-  let ψ' : EuclideanSpace ℂ (Config (Qudits (Fin N × Fin W) d)) :=
-    WithLp.toLp 2 (basisInclusion embA *ᵥ WithLp.ofLp ψ₀)
-  let φ' : EuclideanSpace ℂ (Config (Qudits (Fin N × Fin W) d)) :=
-    WithLp.toLp 2 (basisInclusion embB *ᵥ WithLp.ofLp φ₀)
-  have herr' : traceNorm (Φ' (vecMulVec (WithLp.ofLp ψ') (star (WithLp.ofLp ψ'))) -
-      vecMulVec (WithLp.ofLp φ') (star (WithLp.ofLp φ'))) ≤ ε := by
-    rwa [portEncodedPure_eq, portEncodedPure_eq] at herr
-  have hε : 0 ≤ ε := (traceNorm_nonneg _).trans herr'
-  obtain ⟨E, F, _, _, _, _, e₀, c, -, hB', hu, -, hd, -, hη_all⟩ :=
-    hΦ'.exists_unit_product_approx ψ' φ'
-      ((norm_toLp_mulVec_of_isometry _ (basisInclusion_isIsometry _) ψ₀).trans hψ₀)
-      ((norm_toLp_mulVec_of_isometry _ (basisInclusion_isIsometry _) φ₀).trans
-        (norm_bellState hN)) herr'
-  obtain ⟨u⟩ := Circuit.nonempty_unique_index KrausGate.ev (hu.mono fun _ h ↦ h.1)
-  obtain ⟨η, hη_norm, happrox⟩ := hη_all u.default
-  let vIn : Config (fun s ↦ Qudits (Fin N × Fin W) d s × E s) → ℂ := fun w ↦
-    if (fun s ↦ (w s).2) = e₀ then ψ' (fun s ↦ (w s).1) else 0
-  have hvIn_eq : vIn = fun w ↦ if w = (fun s ↦ (embA 0 s, e₀ s)) then (1 : ℂ) else 0 := by
-    funext w
-    have hψ'_s : ψ' (fun s ↦ (w s).1) = if (fun s ↦ (w s).1) = embA 0 then 1 else 0 := by
-      change (basisInclusion embA *ᵥ Pi.single (0 : Config (Qudits (Fin N) d)) (1 : ℂ)) _ = _
-      simp only [mulVec_single, MulOpposite.op_one, one_smul, col_apply, basisInclusion,
-        submatrix_apply, id_eq, Matrix.one_apply]
-    simp only [vIn, hψ'_s]
-    have hc : ((fun s ↦ (w s).2) = e₀ ∧ (fun s ↦ (w s).1) = embA 0) ↔
-        w = fun s ↦ (embA 0 s, e₀ s) :=
-      ⟨fun ⟨h2, h1⟩ ↦ funext fun s ↦ Prod.ext (congrFun h1 s) (congrFun h2 s),
-        fun h ↦ by rw [h]; exact ⟨rfl, rfl⟩⟩
-    by_cases h2 : (fun s ↦ (w s).2) = e₀
-    · by_cases h1 : (fun s ↦ (w s).1) = embA 0
-      · rw [ite_eq_left h2, ite_eq_left h1, ite_eq_left (hc.mp ⟨h2, h1⟩)]
-      · rw [ite_eq_left h2, ite_eq_right h1, ite_eq_right fun h ↦ h1 (hc.mpr h).2]
-    · rw [ite_eq_right h2, ite_eq_right fun h ↦ h2 (hc.mpr h).1]
-  have hΩ_rank :
-      cutRank (siteCut (interval N 0 1) W) (c.kraus KrausGate.ev u.default *ᵥ vIn) ≤ R := by
-    have h1 := cutRank_single_le_one (siteCut (interval N 0 1) W) (fun s ↦ (embA 0 s, e₀ s))
-    rw [← hvIn_eq] at h1
-    exact (hcut c hB' hd u.default vIn).trans (by simpa using Nat.mul_le_mul_left R h1)
-  have hφ'_eval (σ : Config (Qudits (Fin N) B)) :
-      (WithLp.ofLp φ') (embB σ) = bellState N B hN σ := by
-    change (basisInclusion embB *ᵥ bellState N B hN) (embB σ) = _
-    rw [mulVec, dotProduct, Finset.sum_eq_single σ]
-    · simp [basisInclusion, Matrix.one_apply]
-    · intro x _ hx; simp [basisInclusion, hx.symm]
-    · simp
-  have happrox_sq : ∑ w : Config (fun s ↦ Qudits (Fin N × Fin W) d s × F s),
-      ‖(c.kraus KrausGate.ev u.default *ᵥ vIn) w -
-        (WithLp.ofLp φ') (fun s ↦ (w s).1) * η (fun s ↦ (w s).2)‖ ^ 2 ≤ 2 * ε := by
-    have hsq := pow_le_pow_left₀ (norm_nonneg _) happrox 2
-    rw [Real.sq_sqrt (by linarith), EuclideanSpace.norm_sq_eq] at hsq
-    simpa only [PiLp.sub_apply, WithLp.ofLp_toLp] using hsq
-  exact bell_approx_rank_of_vec hN b hφ'_eval hη_norm hΩ_rank happrox_sq
-
-/-- **Approximate depth lower bound on `portRing`:** `(1 - 2ε) B ≤ d ^ (4 * T)`. -/
-theorem IsUnitaryDilation.bellState_approx_bound_portRing {N W B d T : ℕ}
-    [NeZero W] [NeZero B] [NeZero d] (hN : 2 ≤ N)
-    {D : Finset (Fin N × Fin W)} (hD : Disjoint D (portWires N W))
-    {Φ' : Module.End ℂ (Matrix (Config (Qudits (Fin N × Fin W) d))
-        (Config (Qudits (Fin N × Fin W) d)) ℂ)}
-    (hΦ' : IsUnitaryDilation (Geometry.portRing N W) D d T Φ')
-    (a : ∀ i, Fin d ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i)
-    (b : ∀ i, Fin B ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i) {ε : ℝ}
-    (herr : traceNorm
-      (Φ' (portEncodedPure a (Pi.single 0 1)) - portEncodedPure b (bellState N B hN)) ≤ ε) :
-    (1 - 2 * ε) * (B : ℝ) ≤ (d : ℝ) ^ (4 * T) := by
-  exact_mod_cast bellState_approx_bound_of_cutRank hN hΦ' a b herr (R := d ^ (4 * T))
-    fun c hB' hd p v ↦ by
-      exact (c.cutRank_kraus_mulVec_le_portRing KrausGate.ev
-          (hB'.mono (Finset.subset_compl_iff_disjoint_left.mpr hD) le_rfl) 0 1 p v).trans
-        (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right NeZero.one_le (by omega)))
-
-/-- **Approximate depth lower bound on `portChain`:** `(1 - 2ε) B ≤ d ^ (2 * T)`. -/
-theorem IsUnitaryDilation.bellState_approx_bound_portChain {N W B d T : ℕ}
-    [NeZero W] [NeZero B] [NeZero d] (hN : 2 ≤ N)
-    {D : Finset (Fin N × Fin W)} (hD : Disjoint D (portWires N W))
-    {Φ' : Module.End ℂ (Matrix (Config (Qudits (Fin N × Fin W) d))
-        (Config (Qudits (Fin N × Fin W) d)) ℂ)}
-    (hΦ' : IsUnitaryDilation (Geometry.portChain N W) D d T Φ')
-    (a : ∀ i, Fin d ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i)
-    (b : ∀ i, Fin B ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i) {ε : ℝ}
-    (herr : traceNorm
-      (Φ' (portEncodedPure a (Pi.single 0 1)) - portEncodedPure b (bellState N B hN)) ≤ ε) :
-    (1 - 2 * ε) * (B : ℝ) ≤ (d : ℝ) ^ (2 * T) := by
-  exact_mod_cast bellState_approx_bound_of_cutRank hN hΦ' a b herr (R := d ^ (2 * T))
-    fun c hB' hd p v ↦
-      (c.cutRank_kraus_mulVec_le_portChain KrausGate.ev
-          (hB'.mono (Finset.subset_compl_iff_disjoint_left.mpr hD) le_rfl) 1 p v).trans
-        (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right NeZero.one_le (by omega)))
-
-private theorem depth_lower_bound_of_pow {B d c T : ℕ} [NeZero B] (hc : 0 < c)
-    (h : (B : ℝ) ≤ (d : ℝ) ^ (c * T)) :
-    B ≤ d ^ (c * T) ∧
-      (2 ≤ d → Real.log (B : ℝ) / ((c : ℝ) * Real.log (d : ℝ)) ≤ (T : ℝ)) := by
-  refine ⟨by exact_mod_cast h, fun hd2 ↦ ?_⟩
-  have hdlog : 0 < Real.log (d : ℝ) := Real.log_pos (by exact_mod_cast (show 1 < d by omega))
-  have hlog := Real.log_le_log (Nat.cast_pos.mpr (NeZero.pos B)) h
-  rw [Real.log_pow, Nat.cast_mul] at hlog
-  rw [div_le_iff₀ (mul_pos (Nat.cast_pos.mpr hc) hdlog)]; linarith
-
-/-- **Exact depth lower bound on `portRing` (tightness of `2 ⌈log_d B⌉`).** -/
-theorem IsUnitaryDilation.bellState_depth_lower_bound_portRing {N W B d T : ℕ}
-    [NeZero W] [NeZero B] [NeZero d] (hN : 2 ≤ N)
-    {D : Finset (Fin N × Fin W)} (hD : Disjoint D (portWires N W))
-    {Φ' : Module.End ℂ (Matrix (Config (Qudits (Fin N × Fin W) d))
-        (Config (Qudits (Fin N × Fin W) d)) ℂ)}
-    (hΦ' : IsUnitaryDilation (Geometry.portRing N W) D d T Φ')
-    (a : ∀ i, Fin d ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i)
-    (b : ∀ i, Fin B ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i)
-    (hexact : Φ' (portEncodedPure a (Pi.single 0 1)) = portEncodedPure b (bellState N B hN)) :
-    B ≤ d ^ (4 * T) ∧ (2 ≤ d → Real.log (B : ℝ) / (4 * Real.log (d : ℝ)) ≤ (T : ℝ)) := by
-  have hreal := hΦ'.bellState_approx_bound_portRing hN hD a b
-    (by rw [hexact, sub_self, traceNorm_zero])
-  simpa using depth_lower_bound_of_pow (c := 4) (by omega) (by simpa using hreal)
-
-/-- **Exact depth lower bound on `portChain` (tightness of `2 ⌈log_d B⌉`).** -/
-theorem IsUnitaryDilation.bellState_depth_lower_bound_portChain {N W B d T : ℕ}
-    [NeZero W] [NeZero B] [NeZero d] (hN : 2 ≤ N)
-    {D : Finset (Fin N × Fin W)} (hD : Disjoint D (portWires N W))
-    {Φ' : Module.End ℂ (Matrix (Config (Qudits (Fin N × Fin W) d))
-        (Config (Qudits (Fin N × Fin W) d)) ℂ)}
-    (hΦ' : IsUnitaryDilation (Geometry.portChain N W) D d T Φ')
-    (a : ∀ i, Fin d ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i)
-    (b : ∀ i, Fin B ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i)
-    (hexact : Φ' (portEncodedPure a (Pi.single 0 1)) = portEncodedPure b (bellState N B hN)) :
-    B ≤ d ^ (2 * T) ∧ (2 ≤ d → Real.log (B : ℝ) / (2 * Real.log (d : ℝ)) ≤ (T : ℝ)) := by
-  have hreal := hΦ'.bellState_approx_bound_portChain hN hD a b
-    (by rw [hexact, sub_self, traceNorm_zero])
-  simpa using depth_lower_bound_of_pow (c := 2) (by omega) (by simpa using hreal)
-
-end DepthLowerBound
-
-/-! ### Asymptotic separation for unbounded intermediate dimension `B(N) = d ^ N` -/
-
-section AsymptoticSeparation
-
-private theorem not_polylog_of_approx_bound {d c : ℕ} (hd : 2 ≤ d) (hc : 0 < c)
-    {P : (N : ℕ) → 2 ≤ N → ℕ → ℝ → Prop}
-    (hbound : ∀ N (hN : 2 ≤ N) T ε,
-      P N hN T ε → (1 - 2 * ε) * ((d ^ N : ℕ) : ℝ) ≤ (d : ℝ) ^ (c * T)) :
-    ¬ ∃ (p : ℕ) (C : ℝ) (ε : ℕ → ℝ), 0 ≤ C ∧ Tendsto ε atTop (𝓝 0) ∧
-      ∀ᶠ N : ℕ in atTop, ∀ (hN : 2 ≤ N), ∃ T : ℕ,
-        (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧ P N hN T (ε N) := by
-  rintro ⟨p, C, ε, hC, hε, hev⟩
-  have hεsmall : ∀ᶠ N in atTop, ε N ≤ 1 / 4 :=
-    (hε.eventually (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1 / 4))).mono fun _ h ↦ h.le
-  refine Real.not_eventually_linear_sub_le_polylog
-    (a := 1 / (c : ℝ)) (b := 1 / (c : ℝ)) (by positivity) hC p ?_
-  filter_upwards [hev, hεsmall, eventually_ge_atTop 2] with N hN hεN hN2
-  obtain ⟨T, hT, hP⟩ := hN hN2
-  have hd_ge2 : (2 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
-  have hpow_le : (d : ℝ) ^ (N - 1) ≤ (d : ℝ) ^ (c * T) := by
-    have hstep : (d : ℝ) ^ (N - 1) ≤ (1 / 2 : ℝ) * (d : ℝ) ^ N := by
-      conv_rhs => rw [show N = (N - 1) + 1 by omega, pow_succ]
-      nlinarith only [hd_ge2, pow_nonneg (show (0 : ℝ) ≤ d by positivity) (N - 1)]
-    exact hstep.trans ((by push_cast; gcongr; linarith :
-      (1 / 2 : ℝ) * (d : ℝ) ^ N ≤ (1 - 2 * ε N) * ((d ^ N : ℕ) : ℝ)).trans
-        (hbound N hN2 T (ε N) hP))
-  have hnat : N - 1 ≤ c * T :=
-    (Nat.pow_le_pow_iff_right (show 1 < d by omega)).mp (by exact_mod_cast hpow_le)
-  have hreal : ((N : ℝ) - 1) / (c : ℝ) ≤ (T : ℝ) := by
-    rw [div_le_iff₀ (Nat.cast_pos.mpr hc)]
-    have h1 : ((N - 1 : ℕ) : ℝ) ≤ ((c * T : ℕ) : ℝ) := by exact_mod_cast hnat
-    rw [Nat.cast_sub (by omega), Nat.cast_one, Nat.cast_mul] at h1; linarith
-  simpa only [sub_div, one_div_mul_eq_div] using hreal.trans hT
+/-! ### Asymptotic preparation for unbounded intermediate dimension `B(N) = d ^ N` -/
 
 /-- **Depth-`1` enlarged-site asymptotic conversion for unbounded `B(N) = d ^ N`.** -/
 theorem isAsymptoticConversion_bellState_unbounded_ring {d : ℕ} [NeZero d] :
@@ -785,58 +379,5 @@ theorem isAsymptoticConversion_bellState_unbounded_ring {d : ℕ} [NeZero d] :
   obtain ⟨Φ, hΦ, hmap⟩ := isBoundedProtocol_bellState_ring (N := N) (B := d ^ N) (d := d) hN
   refine ⟨1, by simp, Φ, hΦ.isProtocol, ?_⟩
   rw [dite_eq_left hN, hmap, sub_self, traceNorm_zero]
-
-/-- **Asymptotic separation on `portRing` for unbounded `B(N) = d ^ N`.** No `O(polylog N)`-depth
-family of fixed-physical-qudit unitary dilations on `portRing` with arbitrary local ancillas can
-approximate `bellState N (d ^ N)` with vanishing trace-norm error. -/
-theorem not_polylog_portRing_bellState_unbounded {d : ℕ} [NeZero d] (hd : 2 ≤ d)
-    (W : ℕ → ℕ) [∀ N, NeZero (W N)]
-    (D : ∀ N, Finset (Fin N × Fin (W N))) (hD : ∀ N, Disjoint (D N) (portWires N (W N)))
-    (a : ∀ N i, Fin d ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (W N)) d) i)
-    (b : ∀ N i, Fin (d ^ N) ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (W N)) d) i) :
-    ¬ ∃ (p : ℕ) (C : ℝ) (ε : ℕ → ℝ), 0 ≤ C ∧ Tendsto ε atTop (𝓝 0) ∧
-      ∀ᶠ N : ℕ in atTop, ∀ (hN : 2 ≤ N), ∃ (T : ℕ) (Φ' : _),
-        (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧
-        IsUnitaryDilation (Geometry.portRing N (W N)) (D N) d T Φ' ∧
-        traceNorm
-          (Φ' (portEncodedPure (a N) (Pi.single 0 1)) -
-            portEncodedPure (b N) (bellState N (d ^ N) hN)) ≤ ε N := by
-  rintro ⟨p, C, ε, hC, hε, hev⟩
-  exact not_polylog_of_approx_bound hd (c := 4) (by omega)
-    (P := fun N hN T δ ↦ ∃ Φ', IsUnitaryDilation (Geometry.portRing N (W N)) (D N) d T Φ' ∧
-      traceNorm
-        (Φ' (portEncodedPure (a N) (Pi.single 0 1)) -
-          portEncodedPure (b N) (bellState N (d ^ N) hN)) ≤ δ)
-    (fun N hN T δ ⟨Φ', hΦ', herr⟩ ↦
-      hΦ'.bellState_approx_bound_portRing hN (hD N) (a N) (b N) herr)
-    ⟨p, C, ε, hC, hε, hev.mono fun _ hN h2 ↦
-      let ⟨T, Φ', hT, hΦ', herr⟩ := hN h2; ⟨T, hT, Φ', hΦ', herr⟩⟩
-
-/-- **Asymptotic separation on `portChain` for unbounded `B(N) = d ^ N`.** -/
-theorem not_polylog_portChain_bellState_unbounded {d : ℕ} [NeZero d] (hd : 2 ≤ d)
-    (W : ℕ → ℕ) [∀ N, NeZero (W N)]
-    (D : ∀ N, Finset (Fin N × Fin (W N))) (hD : ∀ N, Disjoint (D N) (portWires N (W N)))
-    (a : ∀ N i, Fin d ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (W N)) d) i)
-    (b : ∀ N i, Fin (d ^ N) ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (W N)) d) i) :
-    ¬ ∃ (p : ℕ) (C : ℝ) (ε : ℕ → ℝ), 0 ≤ C ∧ Tendsto ε atTop (𝓝 0) ∧
-      ∀ᶠ N : ℕ in atTop, ∀ (hN : 2 ≤ N), ∃ (T : ℕ) (Φ' : _),
-        (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧
-        IsUnitaryDilation (Geometry.portChain N (W N)) (D N) d T Φ' ∧
-        traceNorm
-          (Φ' (portEncodedPure (a N) (Pi.single 0 1)) -
-            portEncodedPure (b N) (bellState N (d ^ N) hN)) ≤ ε N := by
-  rintro ⟨p, C, ε, hC, hε, hev⟩
-  exact not_polylog_of_approx_bound hd (c := 2) (by omega)
-    (P := fun N hN T δ ↦ ∃ Φ',
-      IsUnitaryDilation (Geometry.portChain N (W N)) (D N) d T Φ' ∧
-      traceNorm
-        (Φ' (portEncodedPure (a N) (Pi.single 0 1)) -
-          portEncodedPure (b N) (bellState N (d ^ N) hN)) ≤ δ)
-    (fun N hN T δ ⟨Φ', hΦ', herr⟩ ↦
-      hΦ'.bellState_approx_bound_portChain hN (hD N) (a N) (b N) herr)
-    ⟨p, C, ε, hC, hε, hev.mono fun _ hN h2 ↦
-      let ⟨T, Φ', hT, hΦ', herr⟩ := hN h2; ⟨T, hT, Φ', hΦ', herr⟩⟩
-
-end AsymptoticSeparation
 
 end QuantumCircuit
