@@ -118,7 +118,7 @@ theorem isOperatorMonotoneOn_of_tendsto {α : Type*} {l : Filter α} [l.NeBot] {
   rw [Matrix.le_iff]
   have hdiff_lim : Tendsto (fun a ↦ cfc (f a) B - cfc (f a) A) l (𝓝 (cfc g B - cfc g A)) :=
     (tendsto_cfc_of_tendsto_on hlim hB hspecB).sub (tendsto_cfc_of_tendsto_on hlim hA hspecA)
-  exact posSemidef_of_tendsto hdiff_lim
+  exact isClosed_setOfPred_posSemidef.mem_of_tendsto hdiff_lim
     (hf.mono fun a ha ↦ Matrix.le_iff.mp (ha m A B hA hB hspecA hspecB hAB))
 
 /-- Restriction of `IsOperatorMonotoneOn` to a subset. -/

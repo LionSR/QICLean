@@ -36,7 +36,6 @@ proof of Loewner's theorem:
 
 ## Main results
 
-* `Matrix.posSemidef_of_tendsto`: closedness of the positive semidefinite cone under limits.
 * `Matrix.isOperatorMonotoneOn_of_loewnerMatrix_posSemidef`: Loewner matrix positivity implies
   operator monotonicity for `C^4` functions.
 * `Matrix.isOperatorMonotoneOn_div_of_isOperatorConvexOn`: Kraus's theorem for `C^5`
@@ -56,44 +55,9 @@ open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
 namespace Matrix
 
-/-! ### Closedness of the positive semidefinite cone and spectral bounds -/
+/-! ### Spectral bounds -/
 
 section SpectralBounds
-
-/-- The limit of positive semidefinite matrices along a nontrivial filter is positive
-semidefinite. -/
-theorem posSemidef_of_tendsto {ι : Type*} [Finite ι] {α : Type*}
-    {l : Filter α} [l.NeBot] {M : α → Matrix ι ι ℂ} {L : Matrix ι ι ℂ}
-    (hlim : Tendsto M l (𝓝 L)) (hpsd : ∀ᶠ a in l, (M a).PosSemidef) : L.PosSemidef := by
-  have := Fintype.ofFinite ι
-  classical
-  have hcont_ct : Continuous (fun X : Matrix ι ι ℂ ↦ Xᴴ) :=
-    continuous_pi fun i ↦ continuous_pi fun j ↦
-      Complex.continuous_conj.comp ((continuous_apply i).comp (continuous_apply j))
-  have hL_herm : L.IsHermitian := by
-    have hconj : Tendsto (fun a ↦ (M a)ᴴ) l (𝓝 Lᴴ) := (hcont_ct.tendsto L).comp hlim
-    have heq : ∀ᶠ a in l, (M a)ᴴ = M a := hpsd.mono fun _ h ↦ h.isHermitian.eq
-    exact tendsto_nhds_unique (hconj.congr' heq) hlim
-  rw [Matrix.posSemidef_iff_dotProduct_mulVec]
-  refine ⟨hL_herm, fun v ↦ ?_⟩
-  have hqf : Tendsto (fun a ↦ star v ⬝ᵥ M a *ᵥ v) l (𝓝 (star v ⬝ᵥ L *ᵥ v)) := by
-    have hcont : Continuous (fun X : Matrix ι ι ℂ ↦ star v ⬝ᵥ X *ᵥ v) := by
-      change Continuous (fun X : Matrix ι ι ℂ ↦ ∑ i, star (v i) * ∑ j, X i j * v j)
-      fun_prop
-    exact (hcont.tendsto L).comp hlim
-  have hre_lim : Tendsto (fun a ↦ (star v ⬝ᵥ M a *ᵥ v).re) l (𝓝 (star v ⬝ᵥ L *ᵥ v).re) :=
-    (Complex.continuous_re.tendsto _).comp hqf
-  have hre_nonneg : 0 ≤ (star v ⬝ᵥ L *ᵥ v).re :=
-    ge_of_tendsto hre_lim (hpsd.mono fun a ha ↦ by
-      have h0 := (Matrix.posSemidef_iff_dotProduct_mulVec.mp ha).2 v
-      exact (Complex.nonneg_iff.mp h0).1)
-  have him : (star v ⬝ᵥ L *ᵥ v).im = 0 := by
-    have hc : star (star v ⬝ᵥ L *ᵥ v) = star v ⬝ᵥ L *ᵥ v := by
-      calc star (star v ⬝ᵥ L *ᵥ v) = star (L *ᵥ v) ⬝ᵥ v := (star_dotProduct (L *ᵥ v) v).symm
-        _ = (star v ᵥ* Lᴴ) ⬝ᵥ v := by rw [star_mulVec]
-        _ = star v ⬝ᵥ L *ᵥ v := by rw [hL_herm.eq, dotProduct_mulVec]
-    exact Complex.conj_eq_iff_im.mp hc
-  exact Complex.nonneg_iff.mpr ⟨hre_nonneg, him.symm⟩
 
 private theorem spectrum_subset_Icc_of_bounds {m : Type*} [Fintype m] [DecidableEq m]
     {A : Matrix m m ℂ} (hA : A.IsHermitian) {a b : ℝ}
@@ -612,7 +576,8 @@ theorem isOperatorMonotoneOn_div_of_isOperatorConvexOn {I : Set ℝ} (hI_open : 
   have hsp := eventually_spectrum_add_smul_subset_Icc hA hH
     ((spectrum_real_diagonal_ofReal eig).trans_subset hsub) (by linarith : 0 < 2 * δ)
   have hlim_psd : (∑' k : ℤ, c k • duhamelSecond A (starGraph n) (k * ω)).PosSemidef := by
-    refine posSemidef_of_tendsto (tendsto_cfc_second_even hA hH hc hrep hsp) ?_
+    refine isClosed_setOfPred_posSemidef.mem_of_tendsto
+      (tendsto_cfc_second_even hA hH hc hrep hsp) ?_
     filter_upwards [nhdsWithin_le_nhds hsp] with t ⟨htp, htm⟩
     refine (posSemidef_cfc_add_cfc_sub_two_smul hf_conv
       (hA.add (hH.smul (Complex.conj_ofReal t)))
