@@ -385,48 +385,10 @@ theorem isLorentzNonDiagonal_nonDiagonalMap {x : ℝ}
 
 /-! ## Choi/Kraus ranks of the displayed family -/
 
-private theorem rank_sum_vecMulVec_eq_card_of_linearIndependent
-    {n ι : Type*} [Finite n] [Fintype ι] (v : ι → n → ℂ)
-    (hv : LinearIndependent ℂ v) :
-    (∑ i : ι, Matrix.vecMulVec (v i) (star (v i))).rank = Fintype.card ι := by
-  let : Fintype n := Fintype.ofFinite n
-  let C : Matrix n ι ℂ := fun p i ↦ v i p
-  have hsum :
-      ∑ i : ι, Matrix.vecMulVec (v i) (star (v i)) = C * Cᴴ := by
-    ext p q
-    rw [Matrix.sum_apply, Matrix.mul_apply]
-    change (∑ i : ι, v i p * star (v i q)) =
-      ∑ i : ι, v i p * star (v i q)
-    rfl
-  rw [hsum, Matrix.rank_self_mul_conjTranspose, ← Matrix.finrank_span_range_col]
-  change Module.finrank ℂ (Submodule.span ℂ (Set.range v)) = Fintype.card ι
-  simpa using finrank_span_eq_card hv
-
 private theorem choiRank_mapLM_eq_card_of_linearIndependent {r : ℕ}
     (K : Fin r → QubitMatrix) (hK : LinearIndependent ℂ K) :
     Channel.choiRank (Kraus.mapLM K) = r := by
-  let c : ℂ := 1 / ((2 : ℝ).sqrt : ℂ)
-  let v : Fin r → (Fin 2 × Fin 2) → ℂ :=
-    fun j p ↦ c * K j p.1 p.2
-  have hc : c ≠ 0 := by
-    dsimp [c]
-    positivity
-  have hv : LinearIndependent ℂ v := by
-    rw [Fintype.linearIndependent_iff] at hK ⊢
-    intro g hg i
-    apply hK g _ i
-    apply Matrix.ext
-    intro a b
-    have hab := congrFun hg (a, b)
-    have hentry : c * (∑ j : Fin r, g j * K j a b) = 0 := by
-      simpa [v, Finset.mul_sum, mul_comm, mul_left_comm, mul_assoc] using hab
-    rw [Matrix.sum_apply, show (0 : QubitMatrix) a b = 0 by rfl]
-    simpa only [Matrix.smul_apply, smul_eq_mul] using
-      (mul_eq_zero.mp hentry).resolve_left hc
-  change (ChoiRectangular.choiMatrix (Kraus.mapLM K)).rank = r
-  rw [Channel.choiMatrix_mapLM_eq_sum_vecMulVec]
-  change (∑ i : Fin r, Matrix.vecMulVec (v i) (star (v i))).rank = r
-  simpa using rank_sum_vecMulVec_eq_card_of_linearIndependent v hv
+  rw [Channel.choiRank_mapLM_eq_finrank_span, finrank_span_eq_card hK, Fintype.card_fin]
 
 /-- The diagonal representative's Choi/Kraus rank is exactly the number of
 nonzero Bell-diagonal eigenvalues.  This includes every rank-drop boundary,
@@ -436,14 +398,6 @@ theorem choiRank_diagonalMap {s₁ s₂ s₃ : ℝ}
     Channel.choiRank (diagonalMap s₁ s₂ s₃) =
       Fintype.card (diagonalBellSupport s₁ s₂ s₃) := by
   classical
-  let c : ℂ := 1 / ((2 : ℝ).sqrt : ℂ)
-  let v : Fin 4 → (Fin 2 × Fin 2) → ℂ :=
-    fun j p ↦ c * diagonalKraus s₁ s₂ s₃ j p.1 p.2
-  let supportV : diagonalBellSupport s₁ s₂ s₃ → (Fin 2 × Fin 2) → ℂ :=
-    fun j ↦ v j.val
-  have hc : c ≠ 0 := by
-    dsimp [c]
-    positivity
   have hcoeff : ∀ i : diagonalBellSupport s₁ s₂ s₃,
       ((diagonalKrausCoefficient s₁ s₂ s₃ i.val : ℝ) : ℂ) ≠ 0 := by
     intro i
@@ -472,54 +426,17 @@ theorem choiRank_diagonalMap {s₁ s₂ s₃ : ℝ}
                 rw [smul_smul]
           _ = 0 := hg) i
     exact (mul_eq_zero.mp hproduct).resolve_right (hcoeff i)
-  have hv : LinearIndependent ℂ supportV := by
-    rw [Fintype.linearIndependent_iff] at hK ⊢
-    intro g hg i
-    apply hK g _ i
-    apply Matrix.ext
-    intro a b
-    have hab := congrFun hg (a, b)
-    have hentry :
-        c * (∑ j, g j * diagonalKraus s₁ s₂ s₃ j.val a b) = 0 := by
-      simpa [supportV, v, Finset.mul_sum, mul_comm, mul_left_comm, mul_assoc] using hab
-    rw [Matrix.sum_apply, show (0 : QubitMatrix) a b = 0 by rfl]
-    simpa only [Matrix.smul_apply, smul_eq_mul] using
-      (mul_eq_zero.mp hentry).resolve_left hc
-  have hsum :
-      ∑ i : Fin 4, Matrix.vecMulVec (v i) (star (v i)) =
-        ∑ i : diagonalBellSupport s₁ s₂ s₃,
-          Matrix.vecMulVec (supportV i) (star (supportV i)) := by
-    let f : Fin 4 → Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
-      fun i ↦ Matrix.vecMulVec (v i) (star (v i))
-    have hfiltered :
-        ∑ i ∈ Finset.univ.filter
-              (fun i ↦ diagonalBellWeight s₁ s₂ s₃ i ≠ 0), f i =
-          ∑ i : Fin 4, f i := by
-      apply Finset.sum_subset (Finset.filter_subset _ _)
-      intro i _ hi
-      have hzero : diagonalBellWeight s₁ s₂ s₃ i = 0 := by
-        simpa using hi
-      ext p q
-      simp [f, v, diagonalKraus, diagonalKrausCoefficient, hzero,
-        Matrix.vecMulVec_apply]
-    calc
-      ∑ i : Fin 4, Matrix.vecMulVec (v i) (star (v i)) = ∑ i : Fin 4, f i := rfl
-      _ = ∑ i ∈ Finset.univ.filter
-            (fun i ↦ diagonalBellWeight s₁ s₂ s₃ i ≠ 0), f i := hfiltered.symm
-      _ = ∑ i : diagonalBellSupport s₁ s₂ s₃, f i.val := by
-        simpa [diagonalBellSupport] using
-          (Finset.sum_subtype
-            (Finset.univ.filter
-              (fun i ↦ diagonalBellWeight s₁ s₂ s₃ i ≠ 0))
-            (fun i ↦ by simp) f)
-      _ = ∑ i : diagonalBellSupport s₁ s₂ s₃,
-          Matrix.vecMulVec (supportV i) (star (supportV i)) := rfl
-  change (ChoiRectangular.choiMatrix
-    (Kraus.mapLM (diagonalKraus s₁ s₂ s₃))).rank = _
-  rw [Channel.choiMatrix_mapLM_eq_sum_vecMulVec]
-  change (∑ i : Fin 4, Matrix.vecMulVec (v i) (star (v i))).rank = _
-  rw [hsum]
-  exact rank_sum_vecMulVec_eq_card_of_linearIndependent supportV hv
+  -- The operators with zero weight vanish, so they do not enlarge the span.
+  have hspan : Submodule.span ℂ (Set.range (diagonalKraus s₁ s₂ s₃)) =
+      Submodule.span ℂ (Set.range fun i : diagonalBellSupport s₁ s₂ s₃ ↦
+        diagonalKraus s₁ s₂ s₃ i.val) := by
+    refine le_antisymm (Submodule.span_le.mpr ?_)
+      (Submodule.span_mono (by rintro _ ⟨i, rfl⟩; exact ⟨i.val, rfl⟩))
+    rintro _ ⟨i, rfl⟩
+    by_cases hi : diagonalBellWeight s₁ s₂ s₃ i = 0
+    · simp [diagonalKraus, diagonalKrausCoefficient, hi]
+    · exact Submodule.subset_span ⟨⟨i, hi⟩, rfl⟩
+  rw [diagonalMap, Channel.choiRank_mapLM_eq_finrank_span, hspan, finrank_span_eq_card hK]
 
 private theorem nonDiagonalKrausBase_linearIndependent :
     LinearIndependent ℂ nonDiagonalKrausBase := by
