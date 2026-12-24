@@ -169,7 +169,7 @@ private theorem norm_commutator_propagator_le_add_integral
   -- only the terms meeting `Y` contribute to the commutator with `A`
   have hcomm (s : ℝ) (_ : s ∈ Icc (0 : ℝ) 1) :
       A * (Φ s).hamiltonian - (Φ s).hamiltonian * A = A * HY s - HY s * A := by
-    simp only [hHY, Interaction.hamiltonian, Finset.mul_sum, Finset.sum_mul,
+    simp only [hHY, LocalInteraction.hamiltonian, Finset.mul_sum, Finset.sum_mul,
       ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     split_ifs with h

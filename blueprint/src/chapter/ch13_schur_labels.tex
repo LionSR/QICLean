@@ -257,18 +257,46 @@ lemma~\cite[Lemma 6.1]{OpenAI2026AreaLaw}.
     trace of an idempotent is its rank.
 \end{proof}
 
+\begin{lemma}[The commutant of a finite group of matrices]
+    \label{lem:pair_orbit_commutant}
+    \lean{Matrix.commute_toPEquiv_toMatrix_iff, Matrix.commute_toPerm_symm_iff,
+        PermutationRepresentation.commute_permOp_iff, Matrix.centralizerPermEquiv,
+        Matrix.finrank_centralizer_toPerm, Matrix.finrank_centralizer_toPerm_mul,
+        Matrix.finrank_centralizer_mul_card, PermutationRepresentation.finrank_commutant}
+    \leanok
+    Let a group $K$ act on a finite set $X$, and let $O$ be a matrix indexed by $X$.
+    \begin{enumerate}
+        \item $O$ commutes with the permutation matrix of $k$ exactly when
+            $O_{kx,ky}=O_{xy}$ for all $x,y$. The matrices commuting with all of $K$ are
+            the functions on the orbits of $K$ on $X\times X$, and the dimension of their
+            space is the number of these orbits.
+        \item If $K$ is finite, this dimension times $|K|$ is
+            $\sum_{k\in K}|\{x:kx=x\}|^2$.
+        \item If $K$ is finite, $\rho$ is a representation of $K$ by invertible matrices over a
+            field, and $|K|$ is invertible there, then the dimension of the
+            commutant of $\rho(K)$ times $|K|$ is
+            $\sum_{k\in K}\tr\rho(k)\tr\rho(k^{-1})$ in the field.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    For the permutation matrix $P_k$ one has $(P_kO)_{kx,y}=O_{x,y}$ and
+    $(OP_k)_{kx,y}=O_{kx,ky}$, which gives item 1. A pair is fixed by $k$ exactly when both members are, so item 2 is
+    Burnside's count of the orbits on $X\times X$. For item 3, the commutant is the space of
+    invariants of the representation $M\mapsto\rho(k)M\rho(k)^{-1}$, whose character is
+    $\tr\rho(k)\tr\rho(k^{-1})$.
+\end{proof}
+
 \begin{lemma}[Polynomial multiplicity count]
     \label{lem:multiplicity_count}
     \lean{PermutationRepresentation.commutant,
         PermutationRepresentation.sum_multiplicity_le_finrank_commutant,
-        PermutationRepresentation.finrank_commutant_le_card_pairOrbits,
         TensorPower.card_pairOrbits_le, TensorPower.sum_multiplicity_le,
         TensorPower.card_labelProj_ne_zero_le}
     \leanok
-    \uses{lem:isotypic_dimension}
+    \uses{lem:isotypic_dimension, lem:pair_orbit_commutant}
     For any permutation action, $\sum_\lambda m_\lambda$ is at most the
-    dimension of the commutant of the permutation operators, which is at most
-    the number of orbits of pairs. For the copy permutations of
+    dimension of the commutant of the permutation operators, which is
+    the number of orbits of pairs (Lemma~\ref{lem:pair_orbit_commutant}). For the copy permutations of
     $(\C^q)^{\otimes k}$ this number is at most $(k+1)^{q^2}$. Hence the total
     multiplicity, and the number of labels occurring, are at most
     $(k+1)^{q^2}$.

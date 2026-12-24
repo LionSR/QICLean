@@ -1,0 +1,157 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{command}
+
+\title{Reflection Positivity of Couplings with a Positive Fourier Transform}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{The printed claim}
+
+Bj\"ornberg and Ueltschi~\cite{BjornbergUeltschi2022} consider quantum spins on
+the torus $\Lambda_\ell=\{0,\dots,\ell-1\}^d$ of even side length with
+translation invariant couplings $J^{(i)}_{x-y}$, $i=1,2,3$. Their
+Section~\texttt{sec LRO} admits nearest-neighbour couplings and all couplings
+\begin{align}
+    J^{(i)}_x &= \int_{\mathbb R^d} e^{\mathrm i k\cdot x}\,d\nu^{(i)}(k),
+    \label{eq:bu22_positive_definite_coupling}
+\end{align}
+with a finite positive measure $\nu^{(i)}$, made periodic by summation over
+$\ell\mathbb Z^d$. For both classes, with $J^{(3)}\ge J^{(1)}\ge-J^{(2)}\ge0$,
+Lemma~\texttt{lem RP fpart} asserts
+\begin{align}
+    \tilde Z(v_1,v_2)^2
+        &\le \tilde Z(v_1,\mathcal Rv_1)\,\tilde Z(\mathcal Rv_2,v_2),
+    \label{eq:bu22_reflection_inequality}\\
+    \tilde Z(v)
+        &= e^{\frac14\beta(v,\Delta v)}\,
+           \tr e^{-\beta H(v)}.
+    \label{eq:bu22_field_partition_function}
+\end{align}
+Here $\mathcal R$ is the reflection in a plane that cuts through edges, $v_1$
+and $v_2$ are fields on the two sides of the plane, $\Delta$ is the discrete
+Laplacian of the coupling $J^{(3)}$, and $H(v)$ has the magnetic field
+$\Delta v$ in the third direction.
+
+\section{The defect}
+
+The proof for~\eqref{eq:bu22_positive_definite_coupling} writes the couplings
+across the plane as a sum of products
+$\bigl(\sum_x e^{\mathrm ik\cdot x}T_x\bigr)
+\bigl(\sum_y e^{-\mathrm ik\cdot y}T_y\bigr)$ with $x$ on the left and $y$ on the
+right. The trace inequality needs the second factor to be the complex conjugate
+of the reflection of the first one. That reflection has the coefficient
+$e^{-\mathrm ik\cdot\mathcal Ry}$ at the site $y$, and
+$\mathcal Ry\ne y$ in the direction of the reflection. What the argument
+requires is that the matrix
+\begin{align}
+    K_{x,x'} &= J_{x-\mathcal Rx'},
+    \qquad x,x'\ \text{on the left of the plane},
+    \label{eq:bu22_reflected_kernel}
+\end{align}
+is positive semidefinite, while~\eqref{eq:bu22_positive_definite_coupling}
+says that $J_{x-x'}$ is.
+
+The inequality~\eqref{eq:bu22_reflection_inequality} itself fails for some of
+these couplings. Let $K$ be the matrix~\eqref{eq:bu22_reflected_kernel} of
+$J^{(3)}$, and suppose that $(u,Ku)<0$ for a real field $u$ on the left. For
+$\lambda>0$ take $v_1=\lambda u$ and $v_2=-\lambda\mathcal Ru$. Let $Q$ be the
+value of $(v,\Delta v)$ on the field $(u,\mathcal Ru)$ without the couplings
+across the plane. Since $\Delta$ acts as the coupling minus a constant
+multiple of the identity,
+\begin{align}
+    (v,\Delta v) &= \lambda^2\bigl(Q+2(u,Ku)\bigr)
+        &&\text{for } v=(v_1,\mathcal Rv_1)\text{ and }
+        v=(\mathcal Rv_2,v_2),
+    \label{eq:bu22_quadratic_symmetric}\\
+    (v,\Delta v) &= \lambda^2\bigl(Q-2(u,Ku)\bigr)
+        &&\text{for } v=(v_1,v_2).
+    \label{eq:bu22_quadratic_antisymmetric}
+\end{align}
+The magnetic field is linear in $\lambda$, so
+$\log\tr e^{-\beta H(v)}=O(\lambda)$. Therefore
+\begin{align}
+    \log\frac{\tilde Z(v_1,v_2)^2}
+        {\tilde Z(v_1,\mathcal Rv_1)\,\tilde Z(\mathcal Rv_2,v_2)}
+        &= -2\beta\lambda^2(u,Ku)+O(\lambda)
+        \xrightarrow[\lambda\to\infty]{}+\infty ,
+    \label{eq:bu22_violation}
+\end{align}
+which contradicts~\eqref{eq:bu22_reflection_inequality}.
+
+Such a field exists for the Gaussian coupling $J^{(3)}_x=e^{-x^2}$ in one
+dimension, the case $p=2$ of the first family of examples in the source, for
+instance with $J^{(1)}=J^{(2)}=0$. For $\ell=8$, the
+matrix~\eqref{eq:bu22_reflected_kernel} on the two sites next to the plane has
+the entries of the periodic coupling at the distances $1,2,2,3$, and
+\begin{align}
+    J_1J_3-J_2^2
+        &= (e^{-1}+\cdots)(e^{-9}+\cdots)-(e^{-4}+\cdots)^2<0,
+    \label{eq:bu22_gaussian_determinant}
+\end{align}
+where the omitted terms, from distances at least $5$, are too small to change
+the sign: $e^{-10}$ is less than one seventh of $e^{-8}$. So $K$ has a negative
+eigenvalue. This argument refutes the lemma for this coupling. It does not decide whether the
+conclusions drawn from the lemma, among them the infrared bounds and
+Theorem~\texttt{thm LRO}, hold for it.
+
+\section{The corrected statement}
+
+The formal development replaces~\eqref{eq:bu22_positive_definite_coupling} by
+the hypothesis that the proof uses: for every plane that cuts through edges,
+the couplings $J^{(1)},-J^{(2)},J^{(3)}$ are symmetric, invariant under the
+reflection, and have a positive semidefinite
+matrix~\eqref{eq:bu22_reflected_kernel}.\footnote{Formal declarations:
+    \leanid{ManyBody.IsReflectionPositiveCoupling},
+    \leanid{ManyBody.dominatedPartition_sq_le} and
+    \leanid{ManyBody.dominatedPartition_le} in
+    \doclink{QICLean/ManyBody/ReflectionPositivity/GaussianDomination}.}
+Under it, Lemma~\texttt{lem RP fpart}, Corollary~\texttt{cor GD},
+Lemmas~\texttt{lem IRB Duhamel} and~\texttt{lem IRB corr fct} and
+Theorem~\texttt{thm LRO} are proved with the printed
+conclusions.\footnote{Formal declarations:
+    \leanid{ManyBody.cosTransform_duhamelCorrelation_le} and
+    \leanid{ManyBody.cosTransform_spinCorrelation_le} in
+    \doclink{QICLean/ManyBody/ReflectionPositivity/InfraredBound}, and
+    \leanid{ManyBody.orderParameter_ge} in
+    \doclink{QICLean/ManyBody/ReflectionPositivity/LongRangeOrder}.}
+Nearest-neighbour couplings with $J^{(1)},-J^{(2)},J^{(3)}\ge0$ satisfy the
+hypothesis, because the matrix~\eqref{eq:bu22_reflected_kernel} is then
+diagonal.\footnote{Formal declaration:
+    \leanid{ManyBody.isReflectionPositiveCoupling_nearestNeighbour} in
+    \doclink{QICLean/ManyBody/ReflectionPositivity/GaussianDomination}.}
+Theorem~\texttt{thm LRO nn} concerns only these couplings and is not affected.
+
+\section{A step in the proof of the Falk--Bruch inequality}
+
+The proof of Lemma~\texttt{lem FB} in the source writes
+$F(s)=\tr e^{-(1-s)H}A^*e^{-sH}A$ as $\int e^{st}\,d\mu(t)$ and passes to the
+probability measure proportional to $t(e^t-1)\,d\mu(t)$. This measure does not
+see the mass of $\mu$ at $t=0$, which comes from pairs of equal eigenvalues of
+$H$ and contributes $2\mu(\{0\})$ to $F(0)+F(1)$ and $\mu(\{0\})$ to
+$\int_0^1F$. The lemma is correct. With $\Phi(s)=\sqrt s\coth(1/\sqrt s)$ and
+the denominator $c>0$ of the lemma, the missing step is
+\begin{align}
+    \Phi(s)+\frac{4\mu(\{0\})}{c}
+        &\le \Phi\Bigl(s+\frac{4\mu(\{0\})}{c}\Bigr),
+    \label{eq:bu22_zero_frequency_mass}
+\end{align}
+which holds because $\Phi$ is concave and $\Phi(s)-s$ tends to a finite limit
+as $s\to\infty$, so that all slopes of $\Phi$ are at least $1$.\footnote{Formal
+    declarations: \leanid{Real.falkBruchFun_add_le} in
+    \doclink{QICLean/Analysis/Real/FalkBruchFunction} and
+    \leanid{Matrix.IsHermitian.falk_bruch} in
+    \doclink{QICLean/Analysis/TraceInequality/FalkBruch}.}
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}

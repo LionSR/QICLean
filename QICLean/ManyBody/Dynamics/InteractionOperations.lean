@@ -229,7 +229,7 @@ theorem hamiltonian_relabel [Fintype ι] :
     (Φ.relabel e f T hT).hamiltonian =
       reindex (siteConfigurationEquiv e f) (siteConfigurationEquiv e f) Φ.hamiltonian := by
   ext σ τ
-  simp [hamiltonian, Matrix.sum_apply]
+  simp [LocalInteraction.hamiltonian, Matrix.sum_apply]
 
 /-- The relabelled terms have the norms of the original terms. -/
 theorem norm_relabel_term (i : ι) : ‖(Φ.relabel e f T hT).term i‖ = ‖Φ.term i‖ :=
@@ -336,7 +336,8 @@ theorem hamiltonian_doubled [Fintype ι] :
     Φ.doubled.hamiltonian = reindex (Equiv.arrowProdEquivProdArrow V X X).symm
       (Equiv.arrowProdEquivProdArrow V X X).symm (doubledHamiltonian Φ.hamiltonian) := by
   ext σ τ
-  simp only [hamiltonian, doubled_term, doubledHamiltonian, Matrix.sum_apply, reindex_apply,
+  simp only [LocalInteraction.hamiltonian, doubled_term, doubledHamiltonian, Matrix.sum_apply,
+    reindex_apply,
     submatrix_apply, Matrix.add_apply, kroneckerMap_apply, Finset.sum_add_distrib,
     Finset.sum_mul, Finset.mul_sum]
 
@@ -388,7 +389,7 @@ variable {R} in
 theorem exists_eq_ofPlace (Φ : Interaction X R) :
     ∃ h : ∀ i, Matrix (RegionConfig X (R i)) (RegionConfig X (R i)) ℂ, Φ = ofPlace R h := by
   choose h hh using fun i ↦ exists_eq_place_of_mem_supportedOperators (Φ.mem i)
-  exact ⟨h, Interaction.ext (funext hh)⟩
+  exact ⟨h, LocalInteraction.ext (funext hh)⟩
 
 end OfPlace
 
@@ -569,7 +570,7 @@ theorem conj_term (i : ι) : (Φ.conj U hU).term i = U * Φ.term i * Uᴴ :=
 
 /-- The Hamiltonian of the conjugated interaction is the conjugated Hamiltonian. -/
 theorem hamiltonian_conj [Fintype ι] : (Φ.conj U hU).hamiltonian = U * Φ.hamiltonian * Uᴴ := by
-  simp only [hamiltonian, conj_term, Finset.mul_sum, Finset.sum_mul]
+  simp only [LocalInteraction.hamiltonian, conj_term, Finset.mul_sum, Finset.sum_mul]
 
 /-- Conjugation by a unitary keeps the norms of the terms. -/
 theorem norm_conj_term {U : Matrix (Config X) (Config X) ℂ} (hU' : U ∈ unitaryGroup (Config X) ℂ)
@@ -734,7 +735,7 @@ theorem sum_hamiltonian_restrict_eq_hamiltonian_restrict {κ : Type*} (s : Finse
     (P : κ → ι → Prop) [∀ n, DecidablePred (P n)] (Q : ι → Prop) [DecidablePred Q] (g : ι → κ)
     (hg : ∀ i, Q i → g i ∈ s) (h : ∀ i, ∀ n ∈ s, P n i ↔ Q i ∧ n = g i) :
     ∑ n ∈ s, (Φ.restrict (P n)).hamiltonian = (Φ.restrict Q).hamiltonian := by
-  simp only [hamiltonian, restrict_term]
+  simp only [LocalInteraction.hamiltonian, restrict_term]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   by_cases hQ : Q i
@@ -749,7 +750,7 @@ sets of indices add up to at most the Hamiltonian. -/
 theorem hamiltonian_restrict_add_hamiltonian_restrict_le (hΦ : ∀ i, 0 ≤ Φ.term i)
     (p q : ι → Prop) [DecidablePred p] [DecidablePred q] (hpq : ∀ i, p i → ¬q i) :
     (Φ.restrict p).hamiltonian + (Φ.restrict q).hamiltonian ≤ Φ.hamiltonian := by
-  simp only [hamiltonian, restrict_term]
+  simp only [LocalInteraction.hamiltonian, restrict_term]
   rw [← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun i _ ↦ ?_
   by_cases hp : p i
