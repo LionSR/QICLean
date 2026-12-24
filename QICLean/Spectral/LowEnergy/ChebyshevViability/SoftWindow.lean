@@ -5,7 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.LowEnergy.ChebyshevViability.PolynomialFamily
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.Spectrum
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
+import QICLean.Spectral.LowEnergy.ChebyshevViability.PolynomialFamily
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Spectral.Filter.ChebyshevSpectralProjector
+import QICLean.Spectral.LowEnergy.Coordinates
+import QICLean.Spectral.Perturbation.ClusterNormPerturbation
 
 /-!
 # Chebyshev filters for nested spectral spaces and soft windows

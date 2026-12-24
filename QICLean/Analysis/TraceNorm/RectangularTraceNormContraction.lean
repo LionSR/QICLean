@@ -5,10 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.RectangularTraceNorm
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import QICLean.Analysis.Norm.RootChannel
 public import QICLean.Algebra.PartialTrace
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Separate contraction maps followed by discarding a register

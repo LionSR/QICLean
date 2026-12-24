@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.ProjectiveMixtures
 public import Mathlib.Topology.Maps.Proper.Basic
 public import Mathlib.Topology.Semicontinuity.Basic
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+import QICLean.Analysis.Real.ProjectiveMixtures
+import Mathlib.Analysis.LocallyConvex.WithSeminorms
+import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
 
 /-!
 # Closure and Hilbert projective diameter

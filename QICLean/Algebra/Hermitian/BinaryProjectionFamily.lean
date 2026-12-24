@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.LinearAlgebra.Matrix.PosDef
-public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Complex.Order
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Two-outcome projective measurements and their transport

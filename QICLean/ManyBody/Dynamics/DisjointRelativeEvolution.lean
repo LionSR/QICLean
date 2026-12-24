@@ -5,11 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import QICLean.Analysis.Real.ExplicitThresholds
-public import QICLean.ManyBody.Dynamics.GraphLocalization
 public import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
 public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Sites.GraphBall
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Real.ExplicitThresholds
+import QICLean.ManyBody.Dynamics.GraphLocalization
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.Analysis.Exponential.ProjectedEvolution
+import QICLean.Analysis.Exponential.UnitaryEvolution
 
 /-!
 # Products of evolutions on disjoint regions

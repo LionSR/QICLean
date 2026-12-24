@@ -5,14 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.Classes
-public import Mathlib.Analysis.InnerProductSpace.GramMatrix
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.Matrix.PosDef
-public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import QICLean.Analysis.TensorProduct.ProductSource
 public import QICLean.Channel.Schmidt.Rank
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.InnerProductSpace.GramMatrix
+import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # Schmidt decomposition of bipartite vectors (Wolf Chapter 1, Proposition 1.1)

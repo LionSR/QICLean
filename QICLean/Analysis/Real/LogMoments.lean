@@ -5,12 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Algebra.BigOperators.Field
-public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Logarithmic moment bounds

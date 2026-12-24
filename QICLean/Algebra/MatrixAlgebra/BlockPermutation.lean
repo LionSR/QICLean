@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Order.Atoms
 public import Mathlib.RingTheory.Ideal.Maps
-public import Mathlib.RingTheory.SimpleRing.Basic
 public import Mathlib.RingTheory.TwoSidedIdeal.Operations
+public import Mathlib.RingTheory.SimpleRing.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.RingTheory.SimpleRing.Basic
 
 /-!
 # Block permutation for products of simple rings

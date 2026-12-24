@@ -11,6 +11,7 @@ public import Mathlib.Data.Matrix.Basis
 public import Mathlib.Data.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Scalar commutant lemma: center of M_n(R) = R·1

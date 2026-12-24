@@ -6,8 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Config
-public import QICLean.Analysis.Norm.VectorPreparation
 public import QICLean.Algebra.Kronecker.PiKronecker
+public import Aesop
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Fresh factors in front of the bases of two parties

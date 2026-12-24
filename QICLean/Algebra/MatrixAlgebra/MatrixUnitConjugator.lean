@@ -5,10 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.Tactic.Ring
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Matrix-unit conjugators

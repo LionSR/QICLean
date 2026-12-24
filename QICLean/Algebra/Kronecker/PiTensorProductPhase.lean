@@ -5,10 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Data.Matrix.Basic
-public import Mathlib.LinearAlgebra.PiTensorProduct.Dual
+public import Mathlib.LinearAlgebra.Dual.Defs
+public import Mathlib.LinearAlgebra.PiTensorProduct.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.LinearAlgebra.PiTensorProduct.Dual
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Field.IsField
 
 /-!
 # Phase extraction from a product-tensor identity

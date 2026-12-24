@@ -5,16 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
-public import Mathlib.Analysis.Calculus.Deriv.Prod
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.RingTheory.Coalgebra.IsFrobenius
-public import Mathlib.RingTheory.HopfAlgebra.Basic
-public import Mathlib.Topology.Order.Hom.Esakia
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.LinearAlgebra.UnitaryGroup
-public import QICLean.Analysis.Real.RenyiSlack
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import QICLean.Init.EmptyIndex
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import QICLean.Analysis.Real.RenyiSlack
+import Mathlib.RingTheory.Coalgebra.IsFrobenius
+import Mathlib.RingTheory.HopfAlgebra.Basic
 
 /-!
 # Complex powers through a spectral decomposition

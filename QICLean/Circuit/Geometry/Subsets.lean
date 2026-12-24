@@ -7,7 +7,9 @@ module
 
 public import QICLean.Circuit.Geometry.Basic
 public import Mathlib.Data.Finset.Card
-public import Mathlib.Data.Fintype.Powerset
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Data.Fintype.Powerset
+import Mathlib.Order.SuccPred.Nat
 
 /-!
 # The geometry of all finite sets of sites

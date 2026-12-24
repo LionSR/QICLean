@@ -5,12 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.MeasureTheory.Integral.Pi
 public import Mathlib.Basic.Complex.BigOperators
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Star.BigOperators
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import QICLean.Init.EmptyIndex
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Integral.Pi
 
 /-!
 # Covariance of products over independent source slots

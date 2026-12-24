@@ -8,6 +8,7 @@ module
 public import QICLean.Channel.Entanglement.BipartiteChoi
 public import QICLean.Circuit.Core.TensorRight
 public import QICLean.Circuit.Model.Distillation
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Bipartite adaptive circuit combinators

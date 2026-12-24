@@ -5,13 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import QICLean.ManyBody.Sites.Placement.Basic
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Gaps of a Kronecker sum

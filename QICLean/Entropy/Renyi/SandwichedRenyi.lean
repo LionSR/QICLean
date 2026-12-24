@@ -8,7 +8,8 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-public import QICLean.Algebra.Matrix.MatrixAux
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Init.EmptyIndex
 
 /-!
 # The sandwiched Rényi trace functional

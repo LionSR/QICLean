@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Representation.SchurWeyl.HookDimension
+public import QICLean.Representation.Partition.HookFormula
+public import QICLean.Representation.SchurWeyl.BranchingPieri
+import QICLean.Representation.SchurWeyl.Lift
 
 /-!
 # The sum of transpositions acts on a label by twice its content sum

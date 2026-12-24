@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Kraus.Word
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # Exact word spans of a finite Kraus family

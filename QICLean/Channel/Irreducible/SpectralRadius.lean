@@ -5,16 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.FrameOperator
 public import QICLean.Algebra.Matrix.MatrixCongruence
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
-public import QICLean.Spectral.Radius.SpectralRadius
-public import QICLean.Channel.FixedPoint.Stationary.StationaryStates
 public import QICLean.Channel.Irreducible.CollatzWielandt
 public import QICLean.Channel.Irreducible.Similarity
-public import QICLean.Channel.KrausMap.SupportCompletion
-public import QICLean.Channel.Schwarz.RussoDye
 public import Mathlib.Algebra.Module.Equiv.Basic
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Hermitian.FrameOperator
+import QICLean.Spectral.Radius.SpectralRadius
+import QICLean.Channel.FixedPoint.Stationary.StationaryStates
+import QICLean.Channel.KrausMap.SupportCompletion
+import QICLean.Channel.Schwarz.RussoDye
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Spectral-radius Perron--Frobenius theorems (Wolf Theorems 6.3(4) and 6.5)

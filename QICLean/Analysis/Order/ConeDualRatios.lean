@@ -6,7 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Order.ConeNormBound
-public import Mathlib.Analysis.Convex.Cone.Dual
+import Mathlib.Analysis.Convex.Cone.Dual
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 
 /-!
 # Dual characterizations of projective order scales

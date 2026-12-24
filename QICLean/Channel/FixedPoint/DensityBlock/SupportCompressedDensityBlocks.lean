@@ -5,12 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
-public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
 public import QICLean.Channel.FixedPoint.Stationary.StationarySupportRestriction
 public import QICLean.Channel.Positive.PositiveConditionalExpectationDirectSum
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
 public import QICLean.Algebra.Matrix.DependentBlockDiagonal
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
+import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Channel.Schwarz.PositiveMapProperties
+import QICLean.Channel.Schwarz.TwoPositive
 
 /-!
 # Density blocks after restriction to maximal stationary support

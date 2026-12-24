@@ -7,6 +7,7 @@ module
 
 public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
 public import Mathlib.Basic.ENNReal.Real
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Uniform scalar schedules for finite interval resampling

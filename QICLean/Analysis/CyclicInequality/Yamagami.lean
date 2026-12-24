@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Matrix.Order
 public import QICLean.Analysis.CyclicInequality.FiniteCoordinateNowosad
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.RCLike.Lemmas
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Yamagami's finite-coordinate application of Nowosad's theorem

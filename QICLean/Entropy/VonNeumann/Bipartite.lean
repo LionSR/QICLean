@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Entropy.VonNeumann.Entropy
-public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.Channel.Schmidt.Rank
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Entropy of bipartite states with arbitrary finite bases

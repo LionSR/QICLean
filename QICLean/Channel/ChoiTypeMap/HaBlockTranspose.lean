@@ -7,6 +7,9 @@ module
 
 public import QICLean.Channel.ChoiTypeMap.HaTwoSimpleWitness
 public import QICLean.Algebra.Kronecker.PartialTranspose
+import Aesop.BuiltinRules
+import Aesop.Frontend.Tactic
+import Aesop.Main
 
 /-!
 # Ha's block-transpose decomposition

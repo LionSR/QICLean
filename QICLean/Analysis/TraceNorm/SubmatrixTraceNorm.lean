@@ -5,8 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 
 /-!
 # Trace norms of matrix corners

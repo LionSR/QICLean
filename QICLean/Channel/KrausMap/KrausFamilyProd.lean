@@ -7,6 +7,7 @@ module
 
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Channel.KrausMap.KrausFamily
+public import QICLean.Algebra.PartialTrace
 
 /-!
 # Tensor products of Kraus families and the partial trace

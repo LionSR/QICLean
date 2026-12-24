@@ -7,7 +7,7 @@ module
 
 public import QICLean.Analysis.TraceNorm.CoordinateBlockPinching
 public import QICLean.Channel.POVM.ProjectiveDiameter
-public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 
 /-!
 # Real diagonal replacement centers for finite measurement readout

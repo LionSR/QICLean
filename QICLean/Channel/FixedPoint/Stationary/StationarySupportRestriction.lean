@@ -5,16 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
-public import QICLean.Channel.FixedPoint.Stationary.MaximalSupportBasic
-public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
 public import QICLean.Analysis.Projection.PosSemidefSupport
-public import QICLean.Channel.Schwarz.TwoPositive
-public import QICLean.Analysis.Support.Compression
-public import QICLean.Analysis.Support.MarginalSupport
+public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
 public import QICLean.Analysis.Support.InverseSandwich
 public import QICLean.Analysis.Order.DensityMatrix
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Channel.FixedPoint.Stationary.MaximalSupportBasic
+import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+import QICLean.Channel.Schwarz.TwoPositive
+import QICLean.Analysis.Support.Compression
+import QICLean.Analysis.Support.MarginalSupport
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Restriction to the support of a stationary positive matrix

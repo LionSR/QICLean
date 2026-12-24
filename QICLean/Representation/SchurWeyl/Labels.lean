@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Representation.SchurWeyl.ColumnAntisymmetrizer
-public import QICLean.Representation.Character.IrrepLabelCount
 public import QICLean.Representation.Permutation.IsotypicDimension
 public import QICLean.Representation.Permutation.CommutantDimension
+public import QICLean.Representation.Partition.PartitionCount
+public import QICLean.Representation.SchurWeyl.HighestWeight
+import QICLean.Representation.SchurWeyl.ColumnAntisymmetrizer
+import QICLean.Representation.Character.IrrepLabelCount
 
 /-!
 # The labels of `S_k` are the partitions of `k`

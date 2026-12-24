@@ -5,12 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Algebra.Algebra.Basic
-public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.List.OfFn
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Algebra.Algebra.Defs
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Algebra.Group.Subsemigroup.Basic
+public import Mathlib.Data.Matrix.Mul
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # Ordered products indexed by finite initial segments

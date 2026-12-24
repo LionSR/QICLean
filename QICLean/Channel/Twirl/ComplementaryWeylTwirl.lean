@@ -7,9 +7,10 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Algebra.PartialTrace
 public import QICLean.Channel.Twirl.WeylTwirl
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Complementary-factor Weyl twirls

@@ -7,7 +7,11 @@ module
 
 public import QICLean.Circuit.Party.Sheet.Placement
 public import QICLean.Circuit.Party.Syntax.Word
-public import QICLean.ManyBody.Sites.ThreeRegion.SwapCorrection
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.MatrixL2Contraction
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Births and deaths of a sheet between two parties

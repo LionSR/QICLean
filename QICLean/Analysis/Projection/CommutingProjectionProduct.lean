@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-public import QICLean.Analysis.Projection.Geometry
-public import Mathlib.Analysis.InnerProductSpace.Semisimple
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Projection.Geometry
+import Mathlib.Analysis.InnerProductSpace.Semisimple
 
 /-!
 # Products of complementary commuting projections

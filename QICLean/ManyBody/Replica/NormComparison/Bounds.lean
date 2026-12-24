@@ -6,9 +6,17 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.NormComparison.Data
-public import QICLean.Representation.Bell.LabelDimensionRemainder
-public import QICLean.Analysis.Parameter.RoughLowerCoefficient
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Channel.OperatorMean.TreeDerivative
+public import QICLean.ManyBody.Entropy.RegionEntropy
+import QICLean.Representation.Bell.LabelDimensionRemainder
+import QICLean.Analysis.Parameter.RoughLowerCoefficient
+import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
+import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
+import QICLean.ManyBody.Replica.Bell.SelectedBellPostPin
+import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalLabelMass
+import QICLean.ManyBody.Replica.LowDefect.RegionalRoughLowerNorm
+import QICLean.ManyBody.Replica.LowDefect.RegionalSharpLowerNorm
 
 /-!
 # The four norm comparisons for a status family

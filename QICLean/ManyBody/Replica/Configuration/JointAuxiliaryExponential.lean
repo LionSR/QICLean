@@ -5,11 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.Configuration.FiveFactorAuxiliaryCoordinates
-public import QICLean.Analysis.Exponential.InvariantExponentialComparison
 public import QICLean.Representation.Replica.GoodAuxiliaryMarginal
-public import QICLean.Representation.YoungSubgroup.GroupedLabelEntropy
-public import QICLean.ManyBody.Replica.Label.GroupedLabelSymmetricSupport
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
+import QICLean.ManyBody.Replica.Configuration.FiveFactorAuxiliaryCoordinates
+import QICLean.Analysis.Exponential.InvariantExponentialComparison
+import QICLean.Representation.YoungSubgroup.GroupedLabelEntropy
+import QICLean.ManyBody.Replica.Label.GroupedLabelSymmetricSupport
+import QICLean.Analysis.FunctionalCalculus.ProjectionCfcUpperBound
+import QICLean.Representation.Replica.ExcitationSymmetry
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # Joint auxiliary removal for the actual good-copy expectation

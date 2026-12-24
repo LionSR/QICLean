@@ -7,7 +7,8 @@ module
 
 public import QICLean.Circuit.Party.Compression.SourceReplacement.Density
 public import QICLean.Analysis.TensorProduct.ProductSource
-public import QICLean.Channel.Schmidt.Decomposition
+import QICLean.Channel.Schmidt.Decomposition
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 
 /-!
 # Gaussian sample points of the sources of a source circuit

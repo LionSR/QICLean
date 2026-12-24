@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.KrausMap.KrausFamily
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Finite product-Kraus operations

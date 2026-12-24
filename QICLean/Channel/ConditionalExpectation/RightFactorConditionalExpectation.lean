@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.CfcKronecker
 public import QICLean.Channel.FixedPoint.Algebra.ConditionalExpectation
-public import QICLean.Channel.KrausMap.KrausCPTP
 public import QICLean.Algebra.Hermitian.FrameOperator
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+public import QICLean.Algebra.PartialTrace
+import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
 # Conditional expectation onto one right matrix factor

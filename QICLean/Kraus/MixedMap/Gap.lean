@@ -5,14 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixKernelRigidity
-public import QICLean.Spectral.Radius.PowerDecay
-public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-public import QICLean.Channel.Irreducible.CollatzWielandt
 public import QICLean.Kraus.MixedMap.GaugeRigidity
 public import QICLean.Kraus.MixedMap.SpectralRadius
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import QICLean.Channel.Irreducible.Basic
+import QICLean.Algebra.Matrix.MatrixKernelRigidity
+import QICLean.Spectral.Radius.PowerDecay
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+import QICLean.Channel.Irreducible.CollatzWielandt
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Channel.Irreducible.Growth.KernelDescent
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Spectral gap for mixed finite-family maps

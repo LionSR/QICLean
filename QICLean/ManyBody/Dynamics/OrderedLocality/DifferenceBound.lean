@@ -6,6 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Supremum
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Difference-operator locality bound (Kim, Section 4, Lemma 1)

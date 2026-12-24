@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.Replica.ExcitationDecomposition
-public import QICLean.Representation.TensorPower.Action
+public import QICLean.Representation.Permutation.PermutationRepresentation
 
 /-!
 # Permutation symmetry of exact excitation components

@@ -5,10 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.Surprisal.MarginalTails
 public import QICLean.Algebra.Matrix.MatrixTracePairing
-public import QICLean.Analysis.TraceInequality.TraceHolder
-public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.Entropy.Surprisal.GapSurprisal
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.Analysis.TraceInequality.TraceHolder
+import QICLean.Analysis.TraceNorm.TraceDistance
 
 /-!
 # Norms of normalized filters on a gapped ground vector

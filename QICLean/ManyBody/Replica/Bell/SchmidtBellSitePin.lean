@@ -6,7 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.Bell.ReplicaPrevector
-public import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalLabelMass
+public import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalAuxiliaryCoordinates
+import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalLabelMass
 
 /-!
 # The selected Bell identity in the actual exterior-site coordinates

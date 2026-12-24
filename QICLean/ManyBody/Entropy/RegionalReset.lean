@@ -5,14 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.MutualInformation.PhysicalBuffer
-public import QICLean.Spectral.Filter.Gaussian.Reindex
-public import QICLean.Analysis.Norm.L2OpNormReindex
 public import QICLean.ManyBody.Entropy.RegionPurificationSplitting
-public import QICLean.Entropy.MutualInformation.ProductMarginals
 public import QICLean.ManyBody.Entropy.SumSitesProduct
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Sites.ReplicaSwap
+public import QICLean.Entropy.MutualInformation.EffectMutualInformation
+public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
+import QICLean.Entropy.MutualInformation.PhysicalBuffer
+import QICLean.Spectral.Filter.Gaussian.Reindex
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Entropy.MutualInformation.ProductMarginals
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The two-sided Gaussian filter of the information reset

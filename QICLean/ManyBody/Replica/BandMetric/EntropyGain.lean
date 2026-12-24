@@ -5,10 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-public import QICLean.Representation.Coherent.CoherentLog
 public import QICLean.ManyBody.Replica.BandMetric.Prerequisites
-public import QICLean.ManyBody.Replica.BandMetric.States
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Representation.Coherent.CoherentLog
+import QICLean.ManyBody.Replica.BandMetric.States
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # The entropy-gain lower bound of the transport estimate

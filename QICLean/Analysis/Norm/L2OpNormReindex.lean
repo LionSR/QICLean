@@ -5,7 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Relabelling indices preserves the Euclidean operator norm

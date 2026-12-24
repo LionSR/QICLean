@@ -5,7 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Isometry.UnitaryMulVecInner
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Isometry.UnitaryMulVecInner
 
 /-!
 # Stability of expectations and connected correlations

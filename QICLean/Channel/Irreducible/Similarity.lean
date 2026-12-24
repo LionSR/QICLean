@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Projection.PosSemidefSupport
 public import QICLean.Channel.Basic
 public import QICLean.Channel.Irreducible.Basic
+import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Similarity preserves irreducibility

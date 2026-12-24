@@ -5,7 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Positive.DepolarizingProjective
+public import QICLean.Channel.Positive.ProjectiveTraceContraction
+import QICLean.Channel.Positive.DepolarizingProjective
+import QICLean.Channel.Positive.StateMinorization
 
 /-!
 # Projective diameter for nonuniform depolarization

@@ -5,11 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Gap.DoubledSystemGap
 public import QICLean.Circuit.Algorithm.QFT
-public import Mathlib.Analysis.PSeries
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
+import QICLean.Spectral.Gap.DoubledSystemGap
+import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
 # The amplitudes of phase estimation

@@ -5,18 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.Normed.Ring.Basic
 public import Mathlib.Algebra.Group.Idempotent
 public import Mathlib.Tactic.NoncommRing
-public import Mathlib.Tactic.Positivity
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import Mathlib.Analysis.Normed.Operator.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Telescoping bounds for perturbed ordered products

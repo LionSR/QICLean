@@ -7,6 +7,7 @@ module
 
 public import QICLean.Circuit.Compile.PortCode
 public import QICLean.Circuit.Model.QCcc
+import QICLean.Channel.Dilation.Stinespring
 
 /-!
 # Compiling bounded protocols and unitary dilations into physical-port `QCcc`

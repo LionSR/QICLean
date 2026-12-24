@@ -6,7 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Entropy.Typical.CompressedPhysicalRegions
-public import QICLean.ManyBody.Replica.Label.SubsystemLabelCoordinates
+public import QICLean.Representation.Permutation.SchurSurprisal
+public import QICLean.Representation.TensorPower.Action
+import QICLean.ManyBody.Replica.Label.SubsystemLabelCoordinates
+import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
 
 /-!
 # Matched cutoffs in the original physical dimensions

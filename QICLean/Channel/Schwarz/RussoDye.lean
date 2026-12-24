@@ -6,16 +6,17 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Norm.FrobeniusHilbert
-public import QICLean.Analysis.Norm.MatrixOperatorSpace
-public import QICLean.Channel.KrausMap.KrausCPTP
-public import QICLean.Channel.Schwarz.PositiveMapProperties
-public import QICLean.Channel.Schwarz.SchwarzSubnormal
-public import QICLean.Spectral.Radius.SpectralRadius
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 public import Mathlib.Analysis.Normed.Algebra.Spectrum
 public import Mathlib.Analysis.Normed.Operator.NormedSpace
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import QICLean.Channel.Basic
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Channel.Schwarz.PositiveMapProperties
+import QICLean.Channel.Schwarz.SchwarzSubnormal
+import QICLean.Spectral.Radius.SpectralRadius
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Russo--Dye estimate and operator-norm bounds for unital maps

@@ -5,8 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.RegionEntropy
 public import QICLean.Entropy.Typical.PureState
+public import QICLean.ManyBody.Sites.RegionState
 
 /-!
 # Typical spectral truncation on a physical region

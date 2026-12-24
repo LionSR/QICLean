@@ -5,9 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
 public import QICLean.Analysis.Optimization.QuantumNeymanPearson
 public import QICLean.Channel.Schwarz.PetzOverlapDataProcessing
+public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+import QICLean.Analysis.TraceNorm.PowerBound
 
 /-!
 # Finite-copy quantum Chernoff bounds

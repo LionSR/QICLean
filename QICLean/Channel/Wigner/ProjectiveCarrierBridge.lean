@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Wigner.ProjectivePureState
-public import QICLean.Channel.Wigner.Upstream.WignerRigidity
+public import QICLean.Channel.Wigner.Upstream.FrameReduction
 
 /-!
 # Projective carrier identification for Wigner rigidity

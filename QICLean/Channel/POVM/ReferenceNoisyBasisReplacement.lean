@@ -7,7 +7,10 @@ module
 
 public import QICLean.Analysis.Optimization.FiniteSpikeCenter
 public import QICLean.Channel.Positive.BasisMeasurePrepareReplacement
-public import QICLean.Channel.POVM.TraceMemory
+public import QICLean.Channel.POVM.ProjectiveDiameter
+import QICLean.Channel.POVM.TraceMemory
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.TraceNorm.Variational
 
 /-!
 # Exact replacement radii of noisy coordinate measurements

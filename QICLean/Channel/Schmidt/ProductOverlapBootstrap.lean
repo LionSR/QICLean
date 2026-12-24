@@ -5,12 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Projection.ProductOverlapReplacement
 public import QICLean.Channel.Schmidt.Rank
-public import QICLean.Channel.Schmidt.MaximalOverlap
 public import Mathlib.Algebra.BigOperators.Fin
-public import QICLean.Spectral.Filter.DensityPowerIteration
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Projection.ProductOverlapReplacement
+import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Spectral.Filter.DensityPowerIteration
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Product overlap from an invariant unit vector

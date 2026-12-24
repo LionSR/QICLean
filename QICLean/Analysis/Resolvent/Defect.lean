@@ -6,9 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.FunctionalCalculus.SpectralKronecker
-public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.LinearAlgebra.Matrix.PosDef
-public import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The resolvent defect of a compression

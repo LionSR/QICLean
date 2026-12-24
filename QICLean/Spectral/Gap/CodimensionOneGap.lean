@@ -5,8 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Perturbation.GapPerturbation
-public import QICLean.Analysis.Projection.DetectabilityLemma
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import QICLean.Init.EmptyIndex
+import QICLean.Spectral.Perturbation.GapPerturbation
+import QICLean.Analysis.Projection.DetectabilityLemma
+import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!
 # A spectral gap from a lower bound on one orthogonal complement

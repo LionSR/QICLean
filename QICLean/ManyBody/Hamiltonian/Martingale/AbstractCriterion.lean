@@ -5,10 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Gap.EigenvalueGap
-public import QICLean.Analysis.Projection.Geometry
-public import QICLean.Analysis.Projection.TwoProjectionCompression
-public import QICLean.Spectral.Gap.WeightedPositiveKernel
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import QICLean.Init.EmptyIndex
+import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Analysis.Projection.Geometry
+import QICLean.Analysis.Projection.TwoProjectionCompression
+import QICLean.Spectral.Gap.WeightedPositiveKernel
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Abstract martingale criterion (quadratic form → norm bound)

@@ -7,6 +7,7 @@ module
 
 public import QICLean.Circuit.Geometry.RingArcScheduling
 public import QICLean.Circuit.Protocol.Teleportation.BridgedChains
+public import QICLean.Circuit.Protocol.Teleportation.Chains
 
 /-!
 # Overlapping and crossing long-range gates in constant depth

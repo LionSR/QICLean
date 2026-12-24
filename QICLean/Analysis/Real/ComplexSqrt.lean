@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Analysis.Complex.Norm
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Real square roots in the complex numbers

@@ -7,13 +7,15 @@ module
 
 public import Mathlib.Analysis.MeanInequalities
 public import Mathlib.Order.Interval.Finset.Fin
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
 public import Mathlib.Analysis.Matrix.PosDef
 public import QICLean.Spectral.Eigenvalue.KyFanNorm
-public import QICLean.Spectral.Eigenvalue.TailTraceNorm
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 public import QICLean.Entropy.Renyi.VonNeumannBound
-public import QICLean.Analysis.Order.WeylMonotonicity
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Spectral.Eigenvalue.TailTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.Order.WeylMonotonicity
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Rényi bounds for ordered spectral tails

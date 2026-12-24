@@ -6,10 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.Permutation.SignedPermutationSpan
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-public import QICLean.Algebra.StarSubalgebra.BlockForm
 public import Mathlib.Algebra.Group.Commute.Hom
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+import QICLean.Algebra.StarSubalgebra.BlockForm
+import QICLean.Algebra.Matrix.MatrixSingleSpan
 
 /-!
 # Unital matrix C*-algebras as finite-group commutants

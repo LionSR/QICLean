@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Party.Compression.SourceSampling.Samples
-public import QICLean.Circuit.Party.Compression.SourceReplacement.CorrectedContraction
+import QICLean.Circuit.Party.Compression.SourceReplacement.CorrectedContraction
 
 /-!
 # Corrected terms of sampled sources in Schmidt coordinates

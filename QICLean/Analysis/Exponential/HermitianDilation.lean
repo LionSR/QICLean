@@ -5,8 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Exponential.MatrixBernsteinInputs
 public import QICLean.Algebra.Hermitian.HermitianDilation
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+import QICLean.Analysis.Exponential.MatrixBernsteinInputs
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # The Hermitian dilation

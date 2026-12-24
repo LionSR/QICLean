@@ -6,10 +6,13 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.OperatorSystem.Basic
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import QICLean.Channel.Basic
 public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 public import QICLean.Analysis.Order.PositiveExtension
 public import QICLean.Channel.ConditionalExpectation.DirectSumConditionalExpectation
 public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 # Extending completely positive maps from operator systems

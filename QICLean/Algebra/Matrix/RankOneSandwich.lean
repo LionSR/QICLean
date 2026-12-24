@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Algebra.Star.Pi
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Star.Pi
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Rank-one matrix sandwiches

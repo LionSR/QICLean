@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.StarSubalgebra.BlockDiagonal
-public import QICLean.Algebra.StarSubalgebra.SimpleModule
 public import Mathlib.RingTheory.SimpleModule.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.StarSubalgebra.BlockDiagonal
+import QICLean.Algebra.StarSubalgebra.SimpleModule
 
 /-!
 # The full block form of a star-subalgebra of complex matrices

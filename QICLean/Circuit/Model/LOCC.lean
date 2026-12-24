@@ -9,6 +9,7 @@ public import QICLean.Channel.Entanglement.SeparableOperation
 public import QICLean.Circuit.Model.Protocol
 public import QICLean.Circuit.Model.Measurement
 public import QICLean.ManyBody.Sites.RegionUnion
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Finite-round LOCC and branchwise product-Kraus factorization

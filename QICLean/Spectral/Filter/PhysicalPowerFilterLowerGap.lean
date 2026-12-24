@@ -5,9 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Filter.GroundSpaceAffineFilter
 public import Mathlib.Algebra.Order.Floor.Semiring
-public import QICLean.Spectral.Filter.Gaussian.SpectralGap
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Init.EmptyIndex
+import QICLean.Spectral.Filter.GroundSpaceAffineFilter
+import QICLean.Spectral.Filter.Gaussian.SpectralGap
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!
 # Physical spectral powers from a lower bound on the gap

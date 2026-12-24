@@ -6,10 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Spectral.Projection.ShiftedDensityTruncation
-public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
-public import QICLean.Algebra.Matrix.MatrixAux
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
-public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
+import QICLean.Algebra.Matrix.MatrixAux
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # Dropping a nonnegative spectral term from a commuting exponential

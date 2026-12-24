@@ -13,7 +13,9 @@ public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.Analysis.Complex.Order
 public import Mathlib.Algebra.Module.Equiv.Basic
-public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.Combinatorics.FinSum
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Reindexing complex matrix star algebras

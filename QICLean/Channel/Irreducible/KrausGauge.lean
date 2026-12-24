@@ -8,6 +8,7 @@ module
 public import QICLean.Channel.Irreducible.Similarity
 public import QICLean.Channel.KrausMap.KrausGauge
 public import QICLean.Channel.Irreducible.InvariantProjection
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Irreducibility under Kraus gauge transformations

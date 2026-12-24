@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 public import QICLean.Algebra.PartialTrace
 public import Mathlib.Analysis.InnerProductSpace.TensorProduct
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Physical trace norm in different orthonormal coordinates

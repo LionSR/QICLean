@@ -6,7 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.KrausMap.KrausFamily
-public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.ManyBody.Sites.Config
 
 /-!
 # Products of Kraus families over the sites

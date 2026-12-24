@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Semigroup.ReducibleQDS.Defs
-public import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
-public import QICLean.Channel.Semigroup.Kernel
 public import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
+import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
+import QICLean.Channel.Semigroup.Kernel
 
 /-!
 # Fixed Density ↔ Kernel Element (Wolf Proposition 7.6, (1) ↔ (2)) and (1) → (3)

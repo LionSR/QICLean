@@ -5,7 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Compile.QCccAdaptiveBlockCompile
+public import QICLean.Circuit.Compile.QCccAdaptiveTeleport
+import QICLean.Circuit.Compile.QCccAdaptiveBlockCompile
+import QICLean.Channel.Dilation.Stinespring
+import QICLean.Circuit.Compile.QCccPort
 
 /-!
 # Compiling fixed-order bounded adaptive protocols into constant-block `QCcc`

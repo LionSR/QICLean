@@ -5,13 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.Analysis.Normed.Algebra.Spectrum
 public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
-public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-public import Mathlib.Topology.Instances.Matrix
-public import QICLean.Analysis.FixedPoint.CompactConvexFixedPoint
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+import QICLean.Analysis.FixedPoint.CompactConvexFixedPoint
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 
 /-!
 # Spectral radius of a nonnegative real matrix

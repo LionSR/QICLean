@@ -5,10 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
-public import QICLean.Analysis.Projection.PosSemidefSupport
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.Projection.PosSemidefSupport
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 
 /-!
 # Spectral truncation of shifted positive powers

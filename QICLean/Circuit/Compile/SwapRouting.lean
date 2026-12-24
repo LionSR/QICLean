@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Compile.GateSubstitution
 public import QICLean.Circuit.Geometry.Graph
 public import QICLean.ManyBody.Sites.Relabel
+public import QICLean.Circuit.Core.LocalGate
+public import QICLean.Circuit.Model.Unitary
+import QICLean.Circuit.Compile.GateSubstitution
 
 /-!
 # Routing gates along an open chain by SWAP gates

@@ -6,10 +6,21 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.TraceNorm.WeightedBlockCombination
-public import QICLean.Probability.Concentration.MatrixSecondMoment
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Measurable
-public import Mathlib.Analysis.Matrix.MeasurableSpace
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Function.LpSeminorm.Defs
+public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
+public import Mathlib.MeasureTheory.MeasurableSpace.Defs
+public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import QICLean.Probability.Concentration.MatrixSecondMoment
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Measurable
+import Mathlib.Analysis.Matrix.MeasurableSpace
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+import Mathlib.MeasureTheory.Function.L2Space
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Weighted corrected-source covariance and trace error

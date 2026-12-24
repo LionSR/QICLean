@@ -5,7 +5,20 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ConfusabilityTwoShotEightUniversalLock
+public import QICLean.Kraus.Wielandt.ConfusabilityGramEightFourReduction
+public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
+public import QICLean.Kraus.Wielandt.ConfusabilityTwoCopySupport
+import QICLean.Kraus.Wielandt.ConfusabilityTwoShotEightUniversalLock
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.ConfusabilityAsymmetricSlice
+import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
+import QICLean.Kraus.Wielandt.ConfusabilityGramCompression
+import QICLean.Kraus.Wielandt.ConfusabilityRightProjectionRigidity
+import QICLean.Kraus.Wielandt.ConfusabilityTwoShotEightFifteenLock
+import QICLean.Kraus.Wielandt.ConfusabilityTwoShotSlice
+import QICLean.Kraus.Wielandt.ConfusabilityKernelCompression
 
 /-!
 # Exact \(D = 8, r = 15, \dim W = 33\) two-shot lock

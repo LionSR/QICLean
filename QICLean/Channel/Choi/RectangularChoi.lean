@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
-public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.StdBasis
-public import QICLean.Analysis.Norm.MatrixToEuclidean
 public import QICLean.Algebra.OperatorSchmidt.Basic
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Rectangular Choi matrices and a Hilbert--Schmidt rank estimate

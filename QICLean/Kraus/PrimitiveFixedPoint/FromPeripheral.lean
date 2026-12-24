@@ -5,10 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-public import QICLean.Kraus.Transfer
 public import QICLean.Channel.Irreducible.InvariantProjection
 public import QICLean.Kraus.PrimitiveFixedPoint.Basic
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Kraus.Injectivity
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import QICLean.Kraus.Transfer
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Primitive fixed points from peripheral primitivity

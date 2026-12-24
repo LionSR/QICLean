@@ -5,11 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.Metric.SymmetricMetricFloor
-public import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
 public import QICLean.Analysis.OperatorMean.FiniteTree
-public import QICLean.Channel.OperatorMean.NormDerivative
-public import QICLean.ManyBody.Replica.BandMetric.Energy
+public import QICLean.ManyBody.Replica.BandMetric.Setup
+import QICLean.ManyBody.Replica.Metric.SymmetricMetricFloor
+import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
+import QICLean.Channel.OperatorMean.NormDerivative
+import QICLean.ManyBody.Replica.BandMetric.Energy
+import QICLean.Analysis.Order.PosSemidefCommute
+import QICLean.ManyBody.Replica.BandMetric.States
+import QICLean.Representation.Coherent.Symbol
 
 /-!
 # Uniform floors for symmetric band metrics and their mean trees

@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
-public import QICLean.Channel.Schwarz.PositiveMapProperties
-public import QICLean.Channel.Schwarz.TwoPositive
 public import QICLean.Algebra.Kronecker.PartialTranspose
 public import QICLean.Algebra.Kronecker.TensorMap
-public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+public import QICLean.Channel.Basic
+import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
+import QICLean.Channel.Schwarz.PositiveMapProperties
+import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 
 /-!
 # Positive automorphisms of complex matrix algebras

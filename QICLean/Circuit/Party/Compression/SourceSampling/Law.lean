@@ -5,11 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import QICLean.Circuit.Party.Compression.SourceSampling.Samples
-public import QICLean.Probability.Concentration.WeightedSourceError
 public import QICLean.Probability.Gaussian.GlobalBranchLaw
-public import QICLean.Probability.Gaussian.ProductSourceTransport
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Probability.Concentration.WeightedSourceError
+import QICLean.Probability.Gaussian.ProductSourceTransport
+import QICLean.Probability.Gaussian.ProductSource
 
 /-!
 # The Gaussian law of the sources of a source circuit

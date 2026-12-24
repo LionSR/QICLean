@@ -5,14 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.ManyBody.Sites.Product.ProductVector
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
 public import QICLean.Entropy.Typical.TypicalSet
 public import QICLean.Algebra.Matrix.MatrixReindex
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.Models
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
 
 /-!
 # Marginal surprisal tails for finite-range interactions on the square lattice

@@ -5,11 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import QICLean.Channel.Schwarz.PositiveMapProperties
-public import QICLean.Channel.TransferMatrix.Basic
-public import QICLean.Channel.Wigner.Rigidity
+public import QICLean.Channel.Basic
 public import QICLean.Algebra.Matrix.MatrixRankBaseChange
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Channel.Schwarz.PositiveMapProperties
+import QICLean.Channel.TransferMatrix.Basic
+import QICLean.Channel.Wigner.Rigidity
 
 /-!
 # Positive Hermitian-rank preservers

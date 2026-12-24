@@ -5,11 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Order.FiniteKroneckerOrder
 public import QICLean.Analysis.Isometry.RestoringOperators
 public import QICLean.Algebra.PartialTrace
 public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.Order.FiniteKroneckerOrder
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Operator norm bounds for singular restoration

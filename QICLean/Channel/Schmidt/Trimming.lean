@@ -6,9 +6,15 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Schmidt.MaximalOverlap
-public import QICLean.Analysis.Isometry.IsometricDomainExtension
+public import Mathlib.Analysis.CStarAlgebra.Classes
 public import QICLean.Algebra.Matrix.MatrixRankBaseChange
 public import QICLean.Analysis.Exponential.ExpConjugation
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Projection.PosSemidefSupport
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 /-!
 # Trimming a bipartite vector to its leading Schmidt terms

@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.ManyBody.Sites.Product.ProductVector
-public import QICLean.ManyBody.Sites.Twirl
 public import QICLean.Analysis.Norm.RootChannel
+public import QICLean.ManyBody.Sites.RegionExpectation
+import QICLean.ManyBody.Sites.Twirl
+import QICLean.Analysis.FunctionalCalculus.SqrtHolder
 
 /-!
 # Local root channels and their shells, with spectators

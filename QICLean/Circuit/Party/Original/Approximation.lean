@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Effect.Resources
-public import QICLean.Circuit.Party.Effect.Error
+public import QICLean.Circuit.Party.Monomial.WeightedGate
+public import QICLean.Circuit.Party.Syntax.OriginalCircuit
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.ContractionChain
+import QICLean.Analysis.Norm.ExpectationOverlap
+import QICLean.Analysis.Norm.PiKroneckerNorm
 
 /-!
 # Approximate gate expansions and the rescaled original circuit

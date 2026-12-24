@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Sites.Cylinder.Cylinder
 public import Mathlib.LinearAlgebra.Dimension.Constructions
+import QICLean.Analysis.Projection.IsometricProjectorTransport
 
 /-!
 # Orthogonalization of nested cylinders

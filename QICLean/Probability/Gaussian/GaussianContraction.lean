@@ -6,8 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Probability.Gaussian.GlobalBranchLaw
-public import QICLean.Probability.Gaussian.ProductSource
 public import QICLean.Analysis.TraceNorm.SourceContraction
+import QICLean.Probability.Gaussian.ProductSource
 
 /-!
 # Global unbiasedness of actual Gaussian source contractions

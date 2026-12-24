@@ -6,7 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Party.Monomial.EffectChain
-public import QICLean.Analysis.Norm.ExpectationOverlap
+import QICLean.Analysis.Norm.ExpectationOverlap
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Elimination of normalized pair effects

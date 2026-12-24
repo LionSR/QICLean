@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.EigenspaceMap
-public import QICLean.Analysis.Real.WeightedCesaroMean
-public import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
+public import QICLean.Channel.Peripheral.Projection.SpectralProjection
+import QICLean.Spectral.Eigenvalue.EigenspaceMap
+import QICLean.Analysis.Real.WeightedCesaroMean
+import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
 
 /-!
 # The phase-weighted Cesàro formula for `T_φ` — Wolf Equation (6.15)

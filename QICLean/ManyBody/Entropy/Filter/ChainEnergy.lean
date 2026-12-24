@@ -6,8 +6,13 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Entropy.Filter.Chain
-public import QICLean.Entropy.Surprisal.FilterEnergy
-public import QICLean.ManyBody.Entropy.Filter.Maximizer
+public import QICLean.ManyBody.Sites.Cut
+public import QICLean.ManyBody.Sites.SupportedDecomposition
+import QICLean.Entropy.Surprisal.FilterEnergy
+import QICLean.ManyBody.Entropy.Filter.Maximizer
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
 
 /-!
 # Excitation energy of an optimized nested product

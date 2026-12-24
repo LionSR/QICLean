@@ -6,8 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.TensorPower.Action
-public import QICLean.Analysis.Norm.RootChannel
-public import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.RootChannel
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Injection averages of fixed-copy operators

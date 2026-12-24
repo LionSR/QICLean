@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-public import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeMode
+public import Mathlib.Analysis.Normed.Lp.PiLp
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # A lower bound for the adjoint rooted-tree incidence map

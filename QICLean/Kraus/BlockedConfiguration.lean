@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Data.List.OfFn
 public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Algebra.Group.End
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Data.List.OfFn
 
 /-!
 # Configurations of a blocked chain

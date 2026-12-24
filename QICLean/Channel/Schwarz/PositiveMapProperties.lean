@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-public import QICLean.Analysis.Norm.MatrixOperatorSpace
 public import QICLean.Channel.Basic
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unital
-public import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Order and spectral interval properties of positive maps

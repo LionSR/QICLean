@@ -6,15 +6,16 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Matrix.MatrixTracePairing
-public import QICLean.Analysis.Norm.MatrixOperatorSpace
-public import QICLean.Channel.Determinant.Bound
-public import QICLean.Channel.FixedPoint.Stationary.StationaryStates
-public import QICLean.Channel.Schwarz.RussoDye
-public import QICLean.Channel.Schwarz.TwoPositive
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 public import Mathlib.Analysis.Normed.Algebra.Spectrum
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.Basic
+import QICLean.Channel.Determinant.Bound
+import QICLean.Channel.FixedPoint.Stationary.StationaryStates
+import QICLean.Channel.Schwarz.RussoDye
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Spectral.Radius.SpectralRadius
 
 /-!
 # Spectral radius of positive maps — Wolf Proposition 6.1, trace-preserving case

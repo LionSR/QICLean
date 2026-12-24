@@ -7,9 +7,8 @@ module
 
 public import QICLean.Kraus.Word
 public import QICLean.Kraus.Injectivity
-public import QICLean.Kraus.Transfer
-
 public import Mathlib.Data.Fin.Tuple.Basic
+import QICLean.Kraus.Transfer
 
 /-!
 # Physical blocking of finite Kraus families

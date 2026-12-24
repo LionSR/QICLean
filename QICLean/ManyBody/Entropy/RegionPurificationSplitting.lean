@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Entropy.RegionEntropy
-public import QICLean.Entropy.MutualInformation.ProductMarginals
 public import QICLean.ManyBody.Sites.ThreeRegion.Birth
+import QICLean.Entropy.MutualInformation.ProductMarginals
 
 /-!
 # Purification splitting for finite regions

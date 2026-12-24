@@ -6,17 +6,18 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Algebra.Order.Ring.GeomSum
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Restrict
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Truncating the high spectrum of a Hermitian matrix

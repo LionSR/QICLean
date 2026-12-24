@@ -5,10 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import QICLean.Channel.Irreducible.Growth
-public import QICLean.Channel.Irreducible.AdjointFamily
+public import QICLean.Channel.Basic
+public import QICLean.Channel.Irreducible.Basic
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Channel.Irreducible.AdjointFamily
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.CStarAlgebra.SpecialFunctions.PosPart
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Channel.FixedPoint.Stationary.StationarySupportRestriction
+import QICLean.Channel.Irreducible.Growth.KernelDescent
+import QICLean.Channel.Schwarz.PositiveMapProperties
+import QICLean.Channel.Schwarz.TwoPositive
 
 /-!
 # Collatz--Wielandt argument for irreducible positive maps

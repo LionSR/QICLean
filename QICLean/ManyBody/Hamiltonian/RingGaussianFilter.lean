@@ -5,11 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.GraphPropagation
 public import QICLean.ManyBody.Sites.Lattice.RingDistance
-public import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.ManyBody.Hamiltonian.NegativeFrequency
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
+import QICLean.ManyBody.Dynamics.GraphPropagation
+import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
 
 /-!
 # Lieb–Robinson bound and Gaussian filters for translation-invariant interactions on the ring

@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-public import QICLean.Algebra.Combinatorics.FinSum
 public import QICLean.Channel.Wigner.ProjectivePureState
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+import QICLean.Algebra.Combinatorics.FinSum
+import Mathlib.Tactic.NormNum.BigOperators
 
 /-!
 # Characteristic polynomial of two pure states

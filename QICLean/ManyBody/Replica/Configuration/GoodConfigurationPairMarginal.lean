@@ -7,7 +7,7 @@ module
 
 public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
 public import QICLean.ManyBody.Replica.Configuration.GoodPairMarginal
-public import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.Analysis.TraceNorm.TraceDistance
 
 /-!
 # Tracing the good middle physical coordinates

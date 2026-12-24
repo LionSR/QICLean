@@ -5,12 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Convexity.ConvexHullCompact
-public import QICLean.Analysis.CyclicInequality.SingularBoundary
-public import QICLean.Analysis.CyclicInequality.ForwardMatrix
 public import QICLean.Analysis.CyclicInequality.CyclicReciprocal
-public import QICLean.Channel.ChoiTypeMap.Positivity
 public import Mathlib.Topology.Sequences
+public import QICLean.Channel.ChoiTypeMap.Basic
+import QICLean.Analysis.CyclicInequality.SingularBoundary
+import QICLean.Analysis.CyclicInequality.ForwardMatrix
+import QICLean.Channel.ChoiTypeMap.Positivity
+import QICLean.Analysis.Optimization.ProbabilitySimplex
 
 /-!
 # Yamagami's cyclic inequality at the cardinal parameter

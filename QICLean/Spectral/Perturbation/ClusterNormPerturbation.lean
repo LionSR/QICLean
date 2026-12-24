@@ -7,12 +7,13 @@ module
 
 public import QICLean.Analysis.Order.LowEnergyPerturbation
 public import QICLean.Analysis.Subspace.ViableSubspace
-public import Mathlib.Analysis.Matrix.Order
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Topology.Instances.Matrix
-public import QICLean.Spectral.Eigenvalue.HermitianSpectrumMultiplicity
-public import QICLean.Algebra.Polynomial.NewtonGirard
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Spectral.Eigenvalue.HermitianSpectrumMultiplicity
+import QICLean.Algebra.Polynomial.NewtonGirard
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Stability of a finite low spectral cluster under norm perturbation

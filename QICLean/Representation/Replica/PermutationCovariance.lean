@@ -6,8 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.Replica.Defect
-public import QICLean.Representation.TensorPower.Action
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+public import QICLean.Representation.Permutation.PermutationRepresentation
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 
 /-!
 # Copy symmetry of the physical replica count and its spectral cutoff

@@ -10,6 +10,7 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.MeasurableSpace
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
 
 /-!
 # Borel orthonormal frames for finite matrix ranges

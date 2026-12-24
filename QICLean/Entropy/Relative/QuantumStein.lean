@@ -5,11 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Positive.ClassicalChernoffConverse
-public import QICLean.Entropy.Relative.HiaiPetz
 public import QICLean.Entropy.Relative.QuantumSteinConverse
 public import QICLean.Entropy.Relative.RootFidelityRelativeEntropy
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Channel.Positive.ClassicalChernoffConverse
+import QICLean.Entropy.Relative.HiaiPetz
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.TraceNorm.JordanSupport
+import QICLean.Entropy.Relative.RelativeEntropyUnitaryInvariance
+import QICLean.Entropy.Relative.TensorAdditivity
 
 /-!
 # Quantum Stein lemma

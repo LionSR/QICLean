@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Order.Star.Real
-public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import QICLean.Analysis.FilterFunction.Kernel
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 
 /-!
 # Stretched-exponential decay of the spectral-filter kernel

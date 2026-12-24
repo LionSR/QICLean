@@ -6,13 +6,16 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Kraus.WordSpan
-public import QICLean.Channel.Schwarz.Basic
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 public import Mathlib.Algebra.Algebra.Bilinear
 public import Mathlib.Algebra.Module.Submodule.Range
 public import Mathlib.Data.Matrix.Basis
+public import QICLean.Channel.KrausMap.KrausAction
 public import QICLean.Algebra.Hermitian.HermitianPartSum
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
 # Injectivity and normality of finite Kraus families

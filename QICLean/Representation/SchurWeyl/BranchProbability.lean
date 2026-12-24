@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Representation.SchurWeyl.StarOperator
+public import QICLean.Representation.SchurWeyl.HookDimension
+import QICLean.Representation.Partition.HookRecursion
 
 /-!
 # Removable-row branches and their probabilities

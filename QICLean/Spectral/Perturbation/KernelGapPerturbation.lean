@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.Analysis.Normed.Operator.Basic
 public import Mathlib.Tactic.FieldSimp
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Stability of a norm gap when the kernel projection varies

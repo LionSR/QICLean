@@ -7,27 +7,13 @@ module
 
 public import QICLean.Circuit.Core.Channel
 public import QICLean.Circuit.Core.Circuit
-public import QICLean.Circuit.Core.Coarsen
-public import QICLean.Circuit.Core.CoarsenCircuit
 public import QICLean.Circuit.Core.Cost
 public import QICLean.Circuit.Core.Dimension
-public import QICLean.Circuit.Core.GateSum
 public import QICLean.Circuit.Core.Layer
 public import QICLean.Circuit.Core.LayerDual
-public import QICLean.Circuit.Core.LightCone
-public import QICLean.Circuit.Core.LocalGate
-public import QICLean.Circuit.Core.Map
-public import QICLean.Circuit.Core.MapLayersOn
-public import QICLean.Circuit.Core.Oracle
-public import QICLean.Circuit.Core.Outcome
-public import QICLean.Circuit.Core.Parallel
-public import QICLean.Circuit.Core.Qudit
-public import QICLean.Circuit.Core.Seq
-public import QICLean.Circuit.Core.SingleBranch
-public import QICLean.Circuit.Core.SiteControlled
-public import QICLean.Circuit.Core.TensorRight
-public import QICLean.Circuit.Core.Update
 public import QICLean.ManyBody.Sites.Block
+public import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Circuit.Core.LightCone
 
 /-!
 # Protocols

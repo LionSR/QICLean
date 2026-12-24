@@ -11,10 +11,10 @@ public import Mathlib.Algebra.Star.StarProjection
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.Tactic.NoncommRing
 public import Mathlib.LinearAlgebra.Matrix.Reindex
-public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # A unitary dilation of a partial isometry

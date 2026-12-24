@@ -5,9 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
 public import QICLean.Kraus.Wielandt.Shitov.Prefixes
 public import QICLean.Kraus.Wielandt.Shitov.WordLanguage
+import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.LinearAlgebra.Basis.VectorSpace
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
+import Mathlib.RingTheory.LocalRing.Basic
 
 /-!
 # Deterministic positions of basic words

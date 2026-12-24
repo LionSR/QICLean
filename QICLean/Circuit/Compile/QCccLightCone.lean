@@ -6,9 +6,14 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Compile.PortLightCone
-public import QICLean.Circuit.Compile.QCccPort
-public import QICLean.Circuit.Model.Conversion
-public import QICLean.Circuit.Model.QCccOneRound
+public import QICLean.Circuit.Compile.Dilation
+public import QICLean.Circuit.Model.QCcc
+import QICLean.Circuit.Compile.QCccPort
+import QICLean.Circuit.Model.QCccOneRound
+import QICLean.Analysis.Isometry.UnitPhaseScalar
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Site-cut light cones on `portRing` and single-block `QCcc` specializations

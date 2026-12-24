@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Sites.RegionMatrix
 public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
 public import QICLean.ManyBody.Replica.AddedSiteSpace
+import QICLean.ManyBody.Replica.Label.SubsystemTransport
 
 /-!
 # Regional five-factor coordinates in one global replica space

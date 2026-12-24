@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.SpecialFunctions.Stirling
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.SpecialFunctions.Stirling
 
 /-!
 # The hook-type dimension formula and its entropy asymptotics

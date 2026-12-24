@@ -7,6 +7,8 @@ module
 
 public import QICLean.Analysis.OperatorMean.WeightedGeometricMean
 public import Mathlib.Topology.UnitInterval
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 
 /-!
 # Finite trees of weighted geometric means

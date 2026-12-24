@@ -6,9 +6,12 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.GroupTheory.GroupAction.Quotient
-public import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicExamples
-public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+public import QICLean.Algebra.Cohomology.LSymbol
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
+import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+import Mathlib.Algebra.Order.Algebra
+import QICLean.Algebra.Combinatorics.BinaryCharacterSum
 
 /-!
 # The eight Klein-four cocycle representatives

@@ -5,9 +5,13 @@ Authors: Sirui Lu, QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.TraceDistance
 public import QICLean.Channel.Positive.TraceNormContractionCoefficient
-public import QICLean.Channel.TraceNormContractivity
+public import QICLean.Channel.Basic
+import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.Channel.TraceNormContractivity
+import QICLean.Analysis.TraceNorm.JordanSupport
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Trace-memory coefficient

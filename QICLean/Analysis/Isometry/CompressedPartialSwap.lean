@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Isometry.FramePerturbation
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
 public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Partial swaps compressed to the original buffer

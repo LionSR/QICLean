@@ -6,7 +6,14 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Model.BipartiteRateTransfer
-public import QICLean.Circuit.Model.DistillationRateEquivalence
+public import QICLean.Channel.Entanglement.DistillationNonadditivity
+import QICLean.Algebra.Kronecker.KroneckerSandwich
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.Dilation.Stinespring
+import QICLean.Circuit.Model.FlagSelectionCircuit
+import QICLean.Circuit.Model.HashingDistillation
 
 /-!
 # Flag-01 distillation rate transfer

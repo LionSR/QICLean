@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.ChoiResidual
 public import QICLean.Channel.KrausMap.OrderedRectangular
-public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Channel.Choi.RectangularChoi
+import QICLean.Channel.KrausMap.ChoiResidual
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
 # Fixed-window minorization on changing matrix spaces

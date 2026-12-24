@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Choi.Jamiolkowski
-public import QICLean.Kraus.Wielandt.KrausIterateChoi
 public import QICLean.Kraus.Injectivity
 public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Channel.Choi.Rectangular
+import QICLean.Kraus.Wielandt.KrausIterateChoi
 
 /-!
 # Choi matrices of trace-factorized maps

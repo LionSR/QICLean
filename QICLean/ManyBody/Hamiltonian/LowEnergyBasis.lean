@@ -5,13 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 public import Mathlib.Analysis.Normed.Group.Quotient
 public import Mathlib.LinearAlgebra.Complex.Module
 public import QICLean.Spectral.LowEnergy.Basis.SpectralSplit
 public import QICLean.Spectral.LowEnergy.Basis.Construction
 public import QICLean.Spectral.LowEnergy.Basis.Recursive
 public import QICLean.ManyBody.Hamiltonian.LowEnergyCommutatorSum
+import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 
 /-!
 # A ground-space basis with summable off-diagonal parts

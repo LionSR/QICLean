@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Order.PowerAmplification
-public import QICLean.Channel.Entanglement.LocalTensorCopies
-public import QICLean.Spectral.Projection.TwoForms
+public import QICLean.Algebra.Kronecker.Vectors
+public import QICLean.Channel.Entanglement.BipartiteCopies
+import QICLean.Analysis.Order.PowerAmplification
+import QICLean.Channel.Entanglement.LocalTensorCopies
+import QICLean.Spectral.Projection.TwoForms
 
 /-!
 # Dimension-independent rank-one coherence bound for locally factorized maps

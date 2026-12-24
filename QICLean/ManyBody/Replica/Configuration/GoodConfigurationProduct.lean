@@ -6,8 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
-public import QICLean.ManyBody.Replica.Configuration.JointDensity
-public import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.ManyBody.Replica.Configuration.JointDensity
+import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.ManyBody.Replica.Configuration.GoodCopyDensity
 
 /-!
 # The physical tensor power in the actual good-copy density

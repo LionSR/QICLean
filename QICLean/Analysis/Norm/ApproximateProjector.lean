@@ -6,10 +6,10 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Approximate projectors

@@ -5,15 +5,19 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-public import QICLean.Analysis.FunctionalCalculus.ShiftedDensityCommutation
-public import QICLean.Analysis.Order.PosSemidefCommute
-public import QICLean.Analysis.TraceInequality.PatchRegulator
-public import QICLean.ManyBody.Entropy.Filter.ChainEnergy
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.ManyBody.Entropy.RegionEntropy
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.ManyBody.Entropy.Filter.Stationarity
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityCommutation
+import QICLean.Analysis.Order.PosSemidefCommute
+import QICLean.Analysis.TraceInequality.PatchRegulator
+import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
+import QICLean.Entropy.Surprisal.MarginalTails
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Stationarity of the ordered patch objective

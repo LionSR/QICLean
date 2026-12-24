@@ -6,9 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.PartialTrace.MarginalPhaseFaithful
-public import QICLean.Channel.PartialTrace.PartialTraceDomination
-public import QICLean.Analysis.Order.SuperoperatorResolvent
 public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Analysis.Resolvent.DefectIntegral
+import QICLean.Channel.PartialTrace.PartialTraceDomination
+import QICLean.Analysis.Order.SuperoperatorResolvent
+import QICLean.Analysis.FunctionalCalculus.SpectralFunUnique
 
 /-!
 # The three scalar inputs of the marginal-phase comparison
