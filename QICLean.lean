@@ -1502,6 +1502,7 @@ public import QICLean.ManyBody.Dynamics.OrderedLocality.Identities
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Piecewise
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Supremum
 public import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
+public import QICLean.ManyBody.Dynamics.RapidDecay
 public import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
 public import QICLean.ManyBody.Dynamics.TruncatedEvolution
 public import QICLean.ManyBody.Entropy.AGSPRegionalEntropy
@@ -1638,7 +1639,11 @@ public import QICLean.ManyBody.Hamiltonian.ProductBasisPenalty
 public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
 public import QICLean.ManyBody.Hamiltonian.RingGaussianFilter
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
+public import QICLean.ManyBody.Hamiltonian.Stability.BlockDecomposition
+public import QICLean.ManyBody.Hamiltonian.Stability.Continuity
 public import QICLean.ManyBody.Hamiltonian.Stability.Defs
+public import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
+public import QICLean.ManyBody.Hamiltonian.Stability.RelativeBound
 public import QICLean.ManyBody.Hamiltonian.SupportedGroundCutoff
 public import QICLean.ManyBody.Hamiltonian.Translation
 public import QICLean.ManyBody.Hamiltonian.TranslationCommutator
@@ -2123,9 +2128,12 @@ public import QICLean.Spectral.Perturbation.GapPerturbation
 public import QICLean.Spectral.Perturbation.GroundEnergyResidual
 public import QICLean.Spectral.Perturbation.KernelGapPerturbation
 public import QICLean.Spectral.Perturbation.ResidualComparison
+public import QICLean.Spectral.Projection.ContinuousSpectralProjection
 public import QICLean.Spectral.Projection.EigenvectorProjection
 public import QICLean.Spectral.Projection.ExponentialDrop
 public import QICLean.Spectral.Projection.KernelCompletion
+public import QICLean.Spectral.Projection.KernelProjection
+public import QICLean.Spectral.Projection.ProjectionBounds
 public import QICLean.Spectral.Projection.ShiftedDensityTruncation
 public import QICLean.Spectral.Projection.SpectralCutoff
 public import QICLean.Spectral.Projection.TwoForms

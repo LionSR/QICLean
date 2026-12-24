@@ -119,8 +119,8 @@ theorem HasLocalTQO.norm_mul_regionGroundProjection_sq_le (h : Φ.HasLocalTQO G 
     (Φ.isStarProjection_regionGroundProjection _) (regionGroundProjection_univ_ne_zero hΦ hne)
     (regionGroundProjection_mul_of_superset hΦ (Finset.subset_univ _)) h1
 
-/-- **The telescoping sum of compressions.** Let `P_q` be the ground projection of the ball of radius
-`q` about `u` and let `A_q` be Hermitian operators on these balls. The differences `W_q` of
+/-- **The telescoping sum of compressions.** Let `P_q` be the ground projection of the ball of
+radius `q` about `u` and let `A_q` be Hermitian operators on these balls. The differences `W_q` of
 consecutive compressions `(1 - P_q) A_q (1 - P_q)` are Hermitian operators on the balls, annihilate
 `P_q`, and have norm at most `‖A_q - A_{q-1}‖ + 2 ‖A_{q-1} P_{q-1}‖`. This replaces the block
 decomposition of Michalakis and Zwolak, arXiv:1109.1588, Lemma `lemma:D_u`. -/
