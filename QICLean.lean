@@ -270,6 +270,7 @@ public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
 public import QICLean.Analysis.Exponential.UnitaryEvolution
 public import QICLean.Analysis.FilterFunction.Cutoff
 public import QICLean.Analysis.FilterFunction.Decay
+public import QICLean.Analysis.FilterFunction.FlowKernel
 public import QICLean.Analysis.FilterFunction.Inversion
 public import QICLean.Analysis.FilterFunction.Kernel
 public import QICLean.Analysis.FilterFunction.Profile
@@ -1485,6 +1486,7 @@ public import QICLean.ManyBody.Dynamics.ChannelWord.OmittedAnchorTail
 public import QICLean.ManyBody.Dynamics.ChannelWord.ShellOscillation
 public import QICLean.ManyBody.Dynamics.ChannelWord.WeightedRow
 public import QICLean.ManyBody.Dynamics.CommutatorRecursion
+public import QICLean.ManyBody.Dynamics.DecayFunction
 public import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
 public import QICLean.ManyBody.Dynamics.GraphGrowth
 public import QICLean.ManyBody.Dynamics.GraphLocalization
@@ -1635,6 +1637,8 @@ public import QICLean.ManyBody.Hamiltonian.PositiveTerm
 public import QICLean.ManyBody.Hamiltonian.ProductBasisPenalty
 public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
 public import QICLean.ManyBody.Hamiltonian.RingGaussianFilter
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
+public import QICLean.ManyBody.Hamiltonian.Stability.Defs
 public import QICLean.ManyBody.Hamiltonian.SupportedGroundCutoff
 public import QICLean.ManyBody.Hamiltonian.Translation
 public import QICLean.ManyBody.Hamiltonian.TranslationCommutator
