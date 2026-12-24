@@ -238,10 +238,12 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Representation/Bell` | Schur labels on tensor powers of the maximally entangled pair |
 | `Representation/Character` | characters, irreducible labels, regular trace |
 | `Representation/Coherent` | coherent states, Husimi functions, symbols |
+| `Representation/Matrix` | matrix representations on column vectors, their contragredients and Kronecker products, invariants and intertwining matrices |
 | `Representation/Partition` | Young diagrams, the hook recursion and the Weyl dimension formula |
 | `Representation/Permutation` | permutation representations, irreducible labels, label projectors, isotypic parts |
 | `Representation/Replica` | copies of a tripartite system with copy permutations, no regions |
 | `Representation/SchurWeyl` | Schur–Weyl duality and highest weights, the hook dimension formula, Casimir and Jucys–Murphy elements, branching probabilities |
+| `Representation/SpecialUnitary` | intertwiners of tensor powers of the special unitary group: matchings and determinant tensors |
 | `Representation/TensorPower` | actions on tensor powers, splitting and merging copies, commutation of Schur labels |
 | `Representation/Twirl` | unitary twirls |
 | `Representation/YoungSubgroup` | Young subgroups acting on grouped copies |
