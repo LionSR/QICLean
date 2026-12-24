@@ -42,6 +42,47 @@ and it is proved for any two $*$-algebras of matrices satisfying (\ref{eq:bbdf_l
 a fermionic system satisfy (\ref{eq:bbdf_locality}). What is missing for the fermionic theorem is a
 definition of these algebras for a finite set of sites, with the on-site charges as even elements.
 
+\section{Unitary operators connected to the identity}
+Proposition \texttt{prop:Nu if connected to 1} and Corollary \texttt{cor: u connected} of the source
+concern the unitary $U$ at the end of the evolution
+\begin{align}
+    -i\,\partial_sU(s) & =G(s)U(s), \qquad U(0)=1 ,
+    \label{eq:bbdf_flow}
+\end{align}
+where $G(s)$ is a local charge-conserving Hamiltonian that may depend on $s$. The theorem
+\leanid{ManyBody.exists_hasRapidDecay_regionTransport} in
+\doclink{QICLean/ManyBody/ChargeTransport/TorusConnected} treats a generator that does not depend on
+$s$, so that $U(s)$ in (\ref{eq:bbdf_flow}) is an exponential. This case suffices for Bloch's
+theorem, \leanid{ManyBody.exists_hasRapidDecay_current}, and for the Hall conductance,
+\leanid{ManyBody.exists_hasRapidDecay_hallConductance}, whose generators are constant in the source as
+well. Generators that depend on time occur in the Thouless pump, Example 4 of the source. Their
+treatment needs the Lieb--Robinson bound for the flow (\ref{eq:bbdf_flow}) in place of the bound for
+an exponential; the rest of the argument is the comparison of two flows by Duhamel's formula and does
+not change.
+
+\section{The rational index}
+For a Hamiltonian whose $p$ lowest eigenvalues are separated from the others by a gap, the trace of
+$PT_-$ is close to an integer, where $P$ is the projection onto the $p$ lowest eigenvectors
+\cite[Theorem \texttt{thm:Index}]{BachmannBolsDeRoeckFraas2020RationalIndices}
+(arXiv:2001.06458). The theorem
+\leanid{ManyBody.exists_hasRapidDecay_trace_transportedCharge} in
+\doclink{QICLean/ManyBody/ChargeTransport/PatchIndex} proves this for spin systems and on-site
+charges, and \leanid{ManyBody.exists_hasRapidDecay_transportedCharge_of_topologicalOrder} in
+\doclink{QICLean/ManyBody/ChargeTransport/TopologicalOrder} proves the corollary for topologically
+ordered ground spaces, Corollary \texttt{cor: top order}. The charges of the source are more general:
+\begin{align}
+    Q_S & =\sum_{Z\subset S}q_Z , &
+    [q_Z,q_{Z'}] & =0 , &
+    \sigma(q_Z) & \subset\mathbb Z ,
+    \label{eq:bbdf_range_charge}
+\end{align}
+with $q_Z=0$ unless the diameter of $Z$ is at most a constant. The proof uses on-site charges when it
+writes $Q$ as the sum of its parts in the strips $S_\pm$ and in the rest. For the charges
+(\ref{eq:bbdf_range_charge}) the terms $q_Z$ which meet a strip and its complement are added to the
+part in a slightly larger strip, and the commutator of $Q_S$ with a term of the Hamiltonian away from
+the boundary of $S$ vanishes as before. The definition of the on-site charge has to be replaced by
+(\ref{eq:bbdf_range_charge}) in all theorems of the chapter to remove this restriction.
+
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}

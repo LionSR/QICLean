@@ -6,14 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Exponential.VectorVariance
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.Real.Pi.Bounds
 import QICLean.Analysis.Exponential.MatrixFilter
 import QICLean.Analysis.Exponential.ProjectedEvolution
 import QICLean.Analysis.Exponential.UnitaryEvolution
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.Real.Pi.Bounds
+import QICLean.Analysis.Norm.ApproximateProjector
 
 /-!
 # The integrality of transport between two commuting algebras
@@ -317,8 +315,10 @@ private theorem norm_inner_groupCommutator_sub_one_le (hΩ : ‖Ω‖ = 1) {U W 
   rw [ha1, one_mul, h2]
   exact (norm_sub_le _ _).trans (by linarith)
 
-/-- The exponential at `2π` of the transported charge of one side. -/
-private theorem norm_path_two_pi_sub_le {𝓐 𝓑 : StarSubalgebra ℂ (Matrix n n ℂ)}
+/-- The exponential at `2π` of the transported charge of one side: `e^{2πi (Q₁ + T₁ - K₁')}` is
+close to `Uᴴ e^{2πi (Q₁ - K₁)} U`. Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, proof of
+Theorem `thm:main`. -/
+theorem norm_path_two_pi_sub_le {𝓐 𝓑 : StarSubalgebra ℂ (Matrix n n ℂ)}
     (hcomm : ∀ A ∈ 𝓐, ∀ B ∈ 𝓑, Commute A B) {Q₁ Qm Q₂ U T₁ T₂ K₁ K₁' : Matrix n n ℂ}
     (hQ₁ : Q₁ ∈ 𝓐) (hQ₂ : Q₂ ∈ 𝓑) (hm₁ : ∀ A ∈ 𝓐, Commute A Qm) (hm₂ : ∀ B ∈ 𝓑, Commute Qm B)
     (hQ₁H : Q₁.IsHermitian) (hQmH : Qm.IsHermitian) (hQ₂H : Q₂.IsHermitian) {s : ℝ} (hs0 : 0 ≤ s)

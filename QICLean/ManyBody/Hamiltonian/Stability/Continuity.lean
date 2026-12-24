@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
 public import Mathlib.Analysis.Matrix.Order
+import QICLean.Analysis.Order.WeylMonotonicity
 import QICLean.Spectral.Projection.ContinuousSpectralProjection
 import QICLean.Spectral.Projection.ProjectionBounds
 import Mathlib.Analysis.Normed.Algebra.GelfandRadius
@@ -25,6 +26,7 @@ continuous in `s`; the gap can therefore not close before `s = 1`. No sites are 
 
 * `ManyBody.gap_of_unitary_transformation` — the energies of a Hermitian matrix that is
   unitarily equivalent to `H₀ + W + D + e`.
+* `ManyBody.abs_eigenvalues₀_sub_le_of_unitary_transformation` — its ordered eigenvalues.
 * `ManyBody.exists_gap_of_transformation` — the continuity argument.
 
 ## References
@@ -211,6 +213,37 @@ theorem gap_of_unitary_transformation {H₀ P₀ H U W D : Matrix n n ℂ} (hH�
     have h5 := star_right_conjugate_le_conjugate h1 U
     rwa [star_eq_conjTranspose, Matrix.mul_smul, Matrix.smul_mul] at h5
 
+/-- **The ordered eigenvalues after the transformation.** If a unitary `U` carries the Hermitian
+matrix `H` to `H₀ + W + D + e` with `±W ≤ c H₀`, `0 ≤ c ≤ 1`, and `‖D‖ ≤ η`, then the `i`-th
+eigenvalue of `H` differs from `e + λᵢ(H₀)` by at most `c λᵢ(H₀) + η`. Bravyi, Hastings and
+Michalakis, arXiv:1001.0344, Section `subs:rel`, bound the spectrum of a relatively bounded
+perturbation. -/
+theorem abs_eigenvalues₀_sub_le_of_unitary_transformation {H₀ H U W D : Matrix n n ℂ}
+    (hH₀ : H₀.IsHermitian) (hH : H.IsHermitian) (hU : U ∈ unitaryGroup n ℂ) {c η e : ℝ}
+    (hc0 : 0 ≤ c) (hc : c ≤ 1) (hHU : Uᴴ * H * U = H₀ + W + D + (e : ℂ) • 1)
+    (hW1 : -((c : ℂ) • H₀) ≤ W) (hW2 : W ≤ (c : ℂ) • H₀) (hD : ‖D‖ ≤ η)
+    (i : Fin (Fintype.card n)) :
+    |hH.eigenvalues₀ i - (e + hH₀.eigenvalues₀ i)| ≤ c * hH₀.eigenvalues₀ i + η := by
+  have hWh : W.IsHermitian := by
+    have h1 := (Matrix.le_iff.mp hW2).isHermitian
+    simpa using (hH₀.smul (Complex.conj_ofReal c)).sub h1
+  have hB : (H₀ + W).IsHermitian := hH₀.add hWh
+  have h1 := (isHermitian_conjTranspose_mul_mul U hH).abs_eigenvalues₀_sub_le
+    (hB.add ((IsSelfAdjoint.all e).algebraMap (Matrix n n ℂ)).isHermitian) i
+  rw [hH.eigenvalues₀_conjTranspose_mul_mul hU, hB.eigenvalues₀_add_algebraMap] at h1
+  have h2 : Uᴴ * H * U - (H₀ + W + algebraMap ℝ (Matrix n n ℂ) e) = D := by
+    rw [hHU, IsScalarTower.algebraMap_apply ℝ ℂ (Matrix n n ℂ), Algebra.algebraMap_eq_smul_one]
+    simp only [Complex.coe_algebraMap]; abel
+  rw [h2] at h1
+  have hu := hB.eigenvalues₀_mono (hH₀.smul (IsSelfAdjoint.all (1 + c))) (by
+    rw [add_smul, one_smul, ← Complex.coe_smul]; exact add_le_add_right hW2 _) i
+  have hl := (hH₀.smul (IsSelfAdjoint.all (1 - c))).eigenvalues₀_mono hB (by
+    rw [sub_smul, one_smul, ← Complex.coe_smul, sub_eq_add_neg]
+    exact add_le_add_right hW1 _) i
+  rw [hH₀.eigenvalues₀_smul (by linarith)] at hu hl
+  rw [abs_le] at h1 ⊢
+  constructor <;> nlinarith
+
 /-- The energies of `H₀` are `0`, on the range of `P₀`, and at least `γ`, on its complement. -/
 private theorem eigenvalue_dichotomy {H₀ P₀ : Matrix n n ℂ} (hH₀ : H₀.IsHermitian) {γ : ℝ}
     (hγ : 0 < γ) (hP₀ : IsStarProjection P₀) (hHP : H₀ * P₀ = 0)
@@ -282,13 +315,14 @@ Suppose that whenever `P₀` continues along `H(s) = H₀ + s K` to a continuous
 patches with separation `γ / 2` on `[0, s₀]`, a unitary `U` carries `P₀` to `P(s₀)` and `H(s₀)` to
 `H₀ + W + D + e` with `±W ≤ c H₀` and `‖D‖ ≤ η`, where `c ≤ 1 / 3` and `η ≤ γ / 13`. Then `H₀ + K`
 has a spectral projection `P` of the rank of `P₀` whose energies are within `η` of some `e`, and all
-other energies are at least `e + γ / 2`. Michalakis and Zwolak, arXiv:1109.1588,
+other energies are at least `e + γ / 2`; moreover, the `i`-th eigenvalue of `H₀ + K` differs from
+`e + λᵢ(H₀)` by at most `c λᵢ(H₀) + η`. Michalakis and Zwolak, arXiv:1109.1588,
 Section `sec:theorem`, with the transformation of Proposition `prop:local_decomposition` as the
 hypothesis `h`. No sites are involved. -/
 theorem exists_gap_of_transformation {n : Type*} [Fintype n] [DecidableEq n]
     {H₀ K P₀ : Matrix n n ℂ} (hH₀ : H₀.IsHermitian) (hK : K.IsHermitian) {γ : ℝ} (hγ : 0 < γ)
     (hP₀ : IsStarProjection P₀) (hHP : H₀ * P₀ = 0) (hgap : (γ : ℂ) • (1 - P₀) ≤ H₀) {c η : ℝ}
-    (hc : c ≤ 1 / 3) (hη : η ≤ γ / 13)
+    (hc0 : 0 ≤ c) (hc : c ≤ 1 / 3) (hη : η ≤ γ / 13)
     (h : ∀ s₀ ∈ Set.Icc (0 : ℝ) 1, ∀ P : ℝ → Matrix n n ℂ, ContinuousOn P (Set.Icc 0 s₀) →
       P 0 = P₀ → (∀ s ∈ Set.Icc (0 : ℝ) s₀, IsSpectralPatch (H₀ + (s : ℂ) • K) (P s) (γ / 2)) →
       ∃ U ∈ unitaryGroup n ℂ, ∃ (W D : Matrix n n ℂ) (e : ℝ), P s₀ = U * P₀ * Uᴴ ∧
@@ -296,7 +330,9 @@ theorem exists_gap_of_transformation {n : Type*} [Fintype n] [DecidableEq n]
         -((c : ℂ) • H₀) ≤ W ∧ W ≤ (c : ℂ) • H₀ ∧ ‖D‖ ≤ η) :
     ∃ (P : Matrix n n ℂ) (e : ℝ), IsStarProjection P ∧ Commute (H₀ + K) P ∧
       P.trace = P₀.trace ∧ ‖(H₀ + K - (e : ℂ) • 1) * P‖ ≤ η ∧
-      ((e + γ / 2 : ℝ) : ℂ) • (1 - P) ≤ (H₀ + K) * (1 - P) := by
+      ((e + γ / 2 : ℝ) : ℂ) • (1 - P) ≤ (H₀ + K) * (1 - P) ∧
+      ∀ i, |(hH₀.add hK).eigenvalues₀ i - (e + hH₀.eigenvalues₀ i)| ≤
+        c * hH₀.eigenvalues₀ i + η := by
   set H : ℝ → Matrix n n ℂ := fun s ↦ H₀ + (s : ℂ) • K with hHdef
   have hH (s : ℝ) : (H s).IsHermitian := hH₀.add (hK.smul (Complex.conj_ofReal s))
   have hHc : Continuous H := by fun_prop
@@ -305,13 +341,17 @@ theorem exists_gap_of_transformation {n : Type*} [Fintype n] [DecidableEq n]
   have hstep : ∀ s₀ ∈ Set.Icc (0 : ℝ) 1, ∀ P : ℝ → Matrix n n ℂ, ContinuousOn P (Set.Icc 0 s₀) →
       P 0 = P₀ → (∀ s ∈ Set.Icc (0 : ℝ) s₀, IsSpectralPatch (H s) (P s) (γ / 2)) →
       ∃ e : ℝ, (P s₀).trace = P₀.trace ∧ ‖(H s₀ - (e : ℂ) • 1) * P s₀‖ ≤ η ∧
-        ((e + ((1 - c) * γ - η) : ℝ) : ℂ) • (1 - P s₀) ≤ H s₀ * (1 - P s₀) := by
+        ((e + ((1 - c) * γ - η) : ℝ) : ℂ) • (1 - P s₀) ≤ H s₀ * (1 - P s₀) ∧
+        ∀ i, |(hH s₀).eigenvalues₀ i - (e + hH₀.eigenvalues₀ i)| ≤
+          c * hH₀.eigenvalues₀ i + η := by
     intro s₀ hs₀ P hPc hP0 hP
     obtain ⟨U, hU, W, D, e, hPU, hHU, hW1, hW2, hD⟩ := h s₀ hs₀ P hPc hP0 hP
     have hcomm := (hP s₀ ⟨hs₀.1, le_rfl⟩).commute
     rw [hPU] at hcomm ⊢
-    refine ⟨e, ?_, gap_of_unitary_transformation hH₀ hP₀ hHP hgap (by linarith) (hH s₀) hU hcomm
-      hHU hW1 hW2 hD⟩
+    obtain ⟨h1, h2⟩ := gap_of_unitary_transformation hH₀ hP₀ hHP hgap (by linarith) (hH s₀) hU
+      hcomm hHU hW1 hW2 hD
+    refine ⟨e, ?_, h1, h2, abs_eigenvalues₀_sub_le_of_unitary_transformation hH₀ (hH s₀) hU hc0
+      (by linarith) hHU hW1 hW2 hD⟩
     rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, show Uᴴ * U = 1 from mem_unitaryGroup_iff'.mp hU,
       Matrix.one_mul]
   have hnum : γ / 2 + 2 * η < (1 - c) * γ + 0 := by
@@ -381,7 +421,7 @@ theorem exists_gap_of_transformation {n : Type*} [Fintype n] [DecidableEq n]
           (IsHermitian.continuousOn_eigenvalues₀ hH hHc.continuousOn i₁)) ?_ fun s₀ hs₀ hg ↦ ?_
       · rw [hev0, hev0, hi₁]; linarith
       obtain ⟨P, hPc, hP0, hP⟩ := hpatch s₀ hs₀.1 hg
-      obtain ⟨e, -, h1, h2⟩ := hstep s₀ hs₀ P hPc hP0 fun s hs ↦ (hP s hs).1
+      obtain ⟨e, -, h1, h2, -⟩ := hstep s₀ hs₀ P hPc hP0 fun s hs ↦ (hP s hs).1
       have hs₀' : s₀ ∈ Set.Icc 0 s₀ := ⟨hs₀.1, le_rfl⟩
       have hgs := hg s₀ hs₀'
       -- the energy below the gap
@@ -418,11 +458,14 @@ theorem exists_gap_of_transformation {n : Type*} [Fintype n] [DecidableEq n]
     exact ⟨P, hPc, hP0, fun s hs ↦ (hP s hs).1⟩
   have h11 : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
   have hH1 : H 1 = H₀ + K := by simp [hHdef]
-  obtain ⟨e, htr, h1, h2⟩ := hstep 1 h11 P hPc hP0 hP
+  obtain ⟨e, htr, h1, h2, h3⟩ := hstep 1 h11 P hPc hP0 hP
   have hp := hP 1 h11
   rw [hH1] at h1 h2 hp
   have hη0 : 0 ≤ η := (norm_nonneg _).trans h1
-  refine ⟨P 1, e, hp.isStarProjection, hp.commute, htr, h1, le_trans ?_ h2⟩
+  have h4 {M : Matrix n n ℂ} (hM : M.IsHermitian) (hMH : M = H₀ + K) :
+      hM.eigenvalues₀ = (hH₀.add hK).eigenvalues₀ := by subst hMH; rfl
+  rw [h4 (hH 1) hH1] at h3
+  refine ⟨P 1, e, hp.isStarProjection, hp.commute, htr, h1, le_trans ?_ h2, h3⟩
   rw [Matrix.le_iff, ← sub_smul, ← Complex.ofReal_sub]
   have hQ : (1 - P 1).PosSemidef := by
     have h3 := posSemidef_conjTranspose_mul_self (1 - P 1)

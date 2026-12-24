@@ -5,14 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Analysis.Exponential.VectorVariance
 public import QICLean.ManyBody.ChargeTransport.Charge
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
 public import QICLean.ManyBody.Sites.GraphBall
 public import QICLean.ManyBody.Sites.RegionExpectation
-public import QICLean.Analysis.Exponential.VectorVariance
-import QICLean.Analysis.Norm.ApproximateProjector
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.GroundProjection
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.Locality
@@ -38,6 +37,8 @@ a sum over the crossing terms of operators localized near them.
   conserved quantity.
 * `ManyBody.exists_apply_sub_spectralFlowGenerator_eq_smul` — the ground state is an eigenvector of
   `Q - D(H, -i [H, Q])`.
+* `ManyBody.exists_norm_spectralFlowGenerator_sub_localFluctuation_le` — the generator of the charge
+  is close to a sum of local fluctuation operators.
 * `ManyBody.exists_vectorVariance_sub_localFluctuation_le` — local charge fluctuations.
 
 ## References
@@ -226,16 +227,15 @@ theorem IsUniformlyLocal.sum_norm_term_le {G : SimpleGraph V} {Φ : Interaction 
 
 universe uV uX uk
 
-/-- **Local charge fluctuations in a unique gapped ground state.** For a gap `δ`, the constants of a
-uniformly local interaction and a bound `m` on the on-site charges there are `C, c > 0` with the
-following property. Let `H` be the Hamiltonian of such an interaction with Hermitian terms, each
-conserving the total charge, and let `H` have a unique ground state `Ω` with a gap at least `δ`. Let
-`Γ` be a region and `I₁`, `I₂` disjoint sets of terms such that every other term is supported
-inside `Γ` or outside `Γ`. For every cutoff `l` the local fluctuation operators `K₁`, `K₂` of `I₁`
-and `I₂` have norm at most `C |V|`, and the variance of `Q_Γ - K₁ - K₂` in `Ω` is at most
-`(C |V| e^{-c √l})²`. Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, Proposition
-`prop:Ks`. -/
-theorem exists_vectorVariance_sub_localFluctuation_le {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ)
+/-- **Local charge fluctuations.** For a gap parameter `δ`, the constants of a uniformly local
+interaction and a bound `m` on the on-site charges there are `C, c > 0` with the following property.
+Let `H` be the Hamiltonian of such an interaction with Hermitian terms, each conserving the total
+charge. Let `Γ` be a region and `I₁`, `I₂` disjoint sets of terms such that every other term is
+supported inside `Γ` or outside `Γ`. For every cutoff `l` the local fluctuation operators `K₁`, `K₂`
+of `I₁` and `I₂` have norm at most `C |V|`, and `K₁ + K₂` is within `C |V| e^{-c √l}` of the
+spectral flow generator `D(H, -i [H, Q_Γ])`. Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351,
+Section `sec: case of gapped`. -/
+theorem exists_norm_spectralFlowGenerator_sub_localFluctuation_le {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ)
     (b₀ Kg m : ℝ) (kg : ℕ) :
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX}
       [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] [DecidableEq ι]
@@ -245,13 +245,12 @@ theorem exists_vectorVariance_sub_localFluctuation_le {δ : ℝ} (hδ : 0 < δ) 
       IsOnSiteCharge q → (∀ v, ‖q v‖ ≤ m) →
       (∀ i, Commute (Φ.term i) (regionCharge q Finset.univ)) → ∀ (Γ : Finset V) (l : ℕ),
       (∀ I : Finset ι, ‖localFluctuation G Φ q Γ δ l I‖ ≤ C * Fintype.card V) ∧
-      ∀ {E : ℝ} {Ω : EuclideanSpace ℂ (Config X)}, ‖Ω‖ = 1 → IsGapped Φ.hamiltonian E δ →
-        groundSpace Φ.hamiltonian E = Submodule.span ℂ {Ω} →
-        ∀ {I₁ I₂ : Finset ι}, Disjoint I₁ I₂ →
-          (∀ i, i ∉ I₁ → i ∉ I₂ → T i ⊆ Γ ∨ Disjoint (T i) Γ) →
-          vectorVariance Ω (regionCharge q Γ - localFluctuation G Φ q Γ δ l I₁ -
-              localFluctuation G Φ q Γ δ l I₂) ≤
-            (C * Fintype.card V * Real.exp (-(c * √l))) ^ 2 := by
+      ∀ {I₁ I₂ : Finset ι}, Disjoint I₁ I₂ →
+        (∀ i, i ∉ I₁ → i ∉ I₂ → T i ⊆ Γ ∨ Disjoint (T i) Γ) →
+        ‖spectralFlowGenerator 1 δ Φ.hamiltonian (-Complex.I •
+          (Φ.hamiltonian * regionCharge q Γ - regionCharge q Γ * Φ.hamiltonian)) -
+          (localFluctuation G Φ q Γ δ l I₁ + localFluctuation G Φ q Γ δ l I₂)‖ ≤
+          C * Fintype.card V * Real.exp (-(c * √l)) := by
   obtain ⟨C₀, c, hC₀, hc, hloc⟩ :=
     exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le.{uV, uX, uk} le_rfl hδ R vR b₀ Kg kg
   set W : ℝ := ∫ t, |spectralFlowKernel 1 δ t| with hW
@@ -281,9 +280,7 @@ theorem exists_vectorVariance_sub_localFluctuation_le {δ : ℝ} (hδ : 0 < δ) 
       _ ≤ (B * W + B * C₀ + 1) * Fintype.card V := by
           have : 0 ≤ (B * C₀ + 1) * (Fintype.card V : ℝ) := by positivity
           linarith
-  · intro E Ω hΩ hgap hline I₁ I₂ hI hcross
-    obtain ⟨a, ha⟩ := exists_apply_sub_spectralFlowGenerator_eq_smul le_rfl hδ hH hgap hline
-      (regionCharge q Γ)
+  · intro I₁ I₂ hI hcross
     -- the generator is a sum over the crossing terms
     have hgen : spectralFlowGenerator 1 δ Φ.hamiltonian (-Complex.I •
         (Φ.hamiltonian * regionCharge q Γ - regionCharge q Γ * Φ.hamiltonian)) =
@@ -293,29 +290,62 @@ theorem exists_vectorVariance_sub_localFluctuation_le {δ : ℝ} (hδ : 0 < δ) 
       refine (Finset.sum_subset (Finset.subset_univ _) fun i _ hi ↦ ?_).symm
       rw [Finset.mem_union, not_or] at hi
       exact chargeCurrent_eq_zero hq (hcons i) (hcross i hi.1 hi.2)
-    have hdiff : ‖spectralFlowGenerator 1 δ Φ.hamiltonian (-Complex.I •
-        (Φ.hamiltonian * regionCharge q Γ - regionCharge q Γ * Φ.hamiltonian)) -
-        (localFluctuation G Φ q Γ δ l I₁ + localFluctuation G Φ q Γ δ l I₂)‖ ≤
-        (B * W + B * C₀ + 1) * Fintype.card V * Real.exp (-(c * √l)) := by
-      rw [hgen, localFluctuation, localFluctuation, ← Finset.sum_union hI, ← Finset.sum_sub_distrib]
-      calc _ ≤ ∑ i ∈ I₁ ∪ I₂, ‖chargeCurrent Φ q Γ i‖ * (C₀ * Real.exp (-(c * √l))) := by
-            refine norm_sum_le_of_le _ fun i _ ↦ ?_
-            have h := hloc G Φ hΦ hHerm (T i) (hΦ.card_le i) _ (chargeCurrent_mem (Φ := Φ) hq Γ i) l
-            rw [show ((1 : ℕ) : ℝ) / ((1 : ℕ) + 1) = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow] at h
-            exact h
-        _ = (∑ i ∈ I₁ ∪ I₂, ‖chargeCurrent Φ q Γ i‖) * (C₀ * Real.exp (-(c * √l))) := by
-            rw [Finset.sum_mul]
-        _ ≤ B * Fintype.card V * (C₀ * Real.exp (-(c * √l))) := by gcongr; exact hsum _
-        _ ≤ _ := by
-            have : 0 ≤ (B * W + 1) * (Fintype.card V : ℝ) * Real.exp (-(c * √l)) := by positivity
-            linarith
-    refine (vectorVariance_le hΩ _ a).trans ?_
-    refine pow_le_pow_left₀ (norm_nonneg _) ?_ 2
-    rw [← ha, ← _root_.sub_apply, ← map_sub]
-    refine ((toEuclideanCLM (𝕜 := ℂ) _).le_opNorm Ω).trans ?_
-    rw [hΩ, mul_one]
-    refine le_of_eq_of_le (congrArg norm ?_) hdiff
-    refine congrArg (toEuclideanCLM (𝕜 := ℂ)) ?_
-    abel
+    rw [hgen, localFluctuation, localFluctuation, ← Finset.sum_union hI, ← Finset.sum_sub_distrib]
+    calc _ ≤ ∑ i ∈ I₁ ∪ I₂, ‖chargeCurrent Φ q Γ i‖ * (C₀ * Real.exp (-(c * √l))) := by
+          refine norm_sum_le_of_le _ fun i _ ↦ ?_
+          have h := hloc G Φ hΦ hHerm (T i) (hΦ.card_le i) _ (chargeCurrent_mem (Φ := Φ) hq Γ i) l
+          rw [show ((1 : ℕ) : ℝ) / ((1 : ℕ) + 1) = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow] at h
+          exact h
+      _ = (∑ i ∈ I₁ ∪ I₂, ‖chargeCurrent Φ q Γ i‖) * (C₀ * Real.exp (-(c * √l))) := by
+          rw [Finset.sum_mul]
+      _ ≤ B * Fintype.card V * (C₀ * Real.exp (-(c * √l))) := by gcongr; exact hsum _
+      _ ≤ _ := by
+          have : 0 ≤ (B * W + 1) * (Fintype.card V : ℝ) * Real.exp (-(c * √l)) := by positivity
+          linarith
+
+/-- **Local charge fluctuations in a unique gapped ground state.** For a gap `δ`, the constants of a
+uniformly local interaction and a bound `m` on the on-site charges there are `C, c > 0` with the
+following property. Let `H` be the Hamiltonian of such an interaction with Hermitian terms, each
+conserving the total charge, and let `H` have a unique ground state `Ω` with a gap at least `δ`. Let
+`Γ` be a region and `I₁`, `I₂` disjoint sets of terms such that every other term is supported
+inside `Γ` or outside `Γ`. For every cutoff `l` the local fluctuation operators `K₁`, `K₂` of `I₁`
+and `I₂` have norm at most `C |V|`, and the variance of `Q_Γ - K₁ - K₂` in `Ω` is at most
+`(C |V| e^{-c √l})²`. Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, Proposition
+`prop:Ks`. -/
+theorem exists_vectorVariance_sub_localFluctuation_le {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ)
+    (b₀ Kg m : ℝ) (kg : ℕ) :
+    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX}
+      [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] [DecidableEq ι]
+      {T : ι → Finset V} {G : SimpleGraph V} {Φ : Interaction X T}
+      {q : V → Matrix (Config X) (Config X) ℂ},
+      IsUniformlyLocal G Φ R vR b₀ Kg kg → (∀ i, (Φ.term i).IsHermitian) →
+      IsOnSiteCharge q → (∀ v, ‖q v‖ ≤ m) →
+      (∀ i, Commute (Φ.term i) (regionCharge q Finset.univ)) → ∀ (Γ : Finset V) (l : ℕ),
+      (∀ I : Finset ι, ‖localFluctuation G Φ q Γ δ l I‖ ≤ C * Fintype.card V) ∧
+      ∀ {E : ℝ} {Ω : EuclideanSpace ℂ (Config X)}, ‖Ω‖ = 1 → IsGapped Φ.hamiltonian E δ →
+        groundSpace Φ.hamiltonian E = Submodule.span ℂ {Ω} →
+        ∀ {I₁ I₂ : Finset ι}, Disjoint I₁ I₂ →
+          (∀ i, i ∉ I₁ → i ∉ I₂ → T i ⊆ Γ ∨ Disjoint (T i) Γ) →
+          vectorVariance Ω (regionCharge q Γ - localFluctuation G Φ q Γ δ l I₁ -
+              localFluctuation G Φ q Γ δ l I₂) ≤
+            (C * Fintype.card V * Real.exp (-(c * √l))) ^ 2 := by
+  obtain ⟨C, c, hC, hc, h⟩ :=
+    exists_norm_spectralFlowGenerator_sub_localFluctuation_le.{uV, uX, uk} hδ R vR b₀ Kg m kg
+  refine ⟨C, c, hC, hc, ?_⟩
+  intro V _ _ X _ _ ι _ _ T G Φ q hΦ hHerm hq hm hcons Γ l
+  obtain ⟨hn, hd⟩ := h hΦ hHerm hq hm hcons Γ l
+  refine ⟨hn, ?_⟩
+  intro E Ω hΩ hgap hline I₁ I₂ hI hcross
+  have hdiff := hd hI hcross
+  obtain ⟨a, ha⟩ := exists_apply_sub_spectralFlowGenerator_eq_smul le_rfl hδ
+    (Φ.isHermitian_hamiltonian hHerm) hgap hline (regionCharge q Γ)
+  refine (vectorVariance_le hΩ _ a).trans ?_
+  refine pow_le_pow_left₀ (norm_nonneg _) ?_ 2
+  rw [← ha, ← _root_.sub_apply, ← map_sub]
+  refine ((toEuclideanCLM (𝕜 := ℂ) _).le_opNorm Ω).trans ?_
+  rw [hΩ, mul_one]
+  refine le_of_eq_of_le (congrArg norm ?_) hdiff
+  refine congrArg (toEuclideanCLM (𝕜 := ℂ)) ?_
+  abel
 
 end ManyBody

@@ -88,6 +88,7 @@ public import QICLean.Algebra.Kronecker.MatrixRealignment
 public import QICLean.Algebra.Kronecker.MaximallyEntangled
 public import QICLean.Algebra.Kronecker.OverlappingLiftAlgebra
 public import QICLean.Algebra.Kronecker.PartialTranspose
+public import QICLean.Algebra.Kronecker.PauliString
 public import QICLean.Algebra.Kronecker.PiKronecker
 public import QICLean.Algebra.Kronecker.PiKroneckerProducts
 public import QICLean.Algebra.Kronecker.PiKroneckerRange
@@ -230,7 +231,9 @@ public import QICLean.Analysis.ClusterExpansion.ClusterPart
 public import QICLean.Analysis.ClusterExpansion.Factorization
 public import QICLean.Analysis.ClusterExpansion.Path
 public import QICLean.Analysis.ClusterExpansion.Percolation
+public import QICLean.Analysis.ClusterExpansion.SetFunction
 public import QICLean.Analysis.ClusterExpansion.Temperature
+public import QICLean.Analysis.ClusterExpansion.ThermalCovariance
 public import QICLean.Analysis.ClusterExpansion.Truncation
 public import QICLean.Analysis.Cohomology.CircleCohomology
 public import QICLean.Analysis.Cohomology.PositiveGeneralizedCocycle
@@ -257,7 +260,9 @@ public import QICLean.Analysis.CyclicInequality.Recursion
 public import QICLean.Analysis.CyclicInequality.SingularBoundary
 public import QICLean.Analysis.CyclicInequality.TwoMaxima
 public import QICLean.Analysis.CyclicInequality.Yamagami
+public import QICLean.Analysis.Exponential.ApproximateEigenvector
 public import QICLean.Analysis.Exponential.CommutingTransport
+public import QICLean.Analysis.Exponential.CommutingTransportTrace
 public import QICLean.Analysis.Exponential.ContinuousSemigroup
 public import QICLean.Analysis.Exponential.DuhamelDerivative
 public import QICLean.Analysis.Exponential.EntrywiseNonneg
@@ -273,6 +278,7 @@ public import QICLean.Analysis.Exponential.MatrixCommutator
 public import QICLean.Analysis.Exponential.MatrixFilter
 public import QICLean.Analysis.Exponential.ProductFormula
 public import QICLean.Analysis.Exponential.ProjectedEvolution
+public import QICLean.Analysis.Exponential.ProjectionCompression
 public import QICLean.Analysis.Exponential.ReflectedCommutatorNorm
 public import QICLean.Analysis.Exponential.ReflectionPositiveTrace
 public import QICLean.Analysis.Exponential.TraceExpAlternatingSum
@@ -1309,6 +1315,7 @@ public import QICLean.Entropy.Markov.MarkovDilation.AmbientBlockAction
 public import QICLean.Entropy.Markov.MarkovDilation.Basic
 public import QICLean.Entropy.Markov.MarkovDilationBlockForm
 public import QICLean.Entropy.Markov.MarkovTripartiteBlockForm
+public import QICLean.Entropy.MutualInformation.CorrelationBound
 public import QICLean.Entropy.MutualInformation.EffectMutualInformation
 public import QICLean.Entropy.MutualInformation.OperatorSchmidt
 public import QICLean.Entropy.MutualInformation.PhysicalBuffer
@@ -1325,6 +1332,7 @@ public import QICLean.Entropy.Relative.KleinInequality
 public import QICLean.Entropy.Relative.LiebTraceExponential
 public import QICLean.Entropy.Relative.MarginalPhaseSupport
 public import QICLean.Entropy.Relative.PauliDissipation
+public import QICLean.Entropy.Relative.Pinsker
 public import QICLean.Entropy.Relative.QuantumStein
 public import QICLean.Entropy.Relative.QuantumSteinConverse
 public import QICLean.Entropy.Relative.Relations
@@ -1446,12 +1454,20 @@ public import QICLean.Kraus.Wielandt.ZeroErrorDichotomy
 public import QICLean.Kraus.Word
 public import QICLean.Kraus.WordCompression
 public import QICLean.Kraus.WordSpan
+public import QICLean.ManyBody.ChargeTransport.Bloch
 public import QICLean.ManyBody.ChargeTransport.Charge
+public import QICLean.ManyBody.ChargeTransport.ConnectedTransport
+public import QICLean.ManyBody.ChargeTransport.ConservedShells
 public import QICLean.ManyBody.ChargeTransport.Fluctuations
+public import QICLean.ManyBody.ChargeTransport.FluxGenerator
 public import QICLean.ManyBody.ChargeTransport.GappedIndex
+public import QICLean.ManyBody.ChargeTransport.Hall
 public import QICLean.ManyBody.ChargeTransport.Index
 public import QICLean.ManyBody.ChargeTransport.LiebSchultzMattis
+public import QICLean.ManyBody.ChargeTransport.PatchIndex
+public import QICLean.ManyBody.ChargeTransport.TopologicalOrder
 public import QICLean.ManyBody.ChargeTransport.Torus
+public import QICLean.ManyBody.ChargeTransport.TorusConnected
 public import QICLean.ManyBody.ChargeTransport.TorusGapped
 public import QICLean.ManyBody.Dynamics.BallDecomposition
 public import QICLean.ManyBody.Dynamics.BoundedDegreeImaginaryTime
@@ -1627,6 +1643,7 @@ public import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleLowerEndpoint
 public import QICLean.ManyBody.Hamiltonian.Martingale.ProjectionCancellation
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.ManyBody.Hamiltonian.NegativeFrequency
+public import QICLean.ManyBody.Hamiltonian.PatchClustering
 public import QICLean.ManyBody.Hamiltonian.PlaneLocality
 public import QICLean.ManyBody.Hamiltonian.PlaneLocalization
 public import QICLean.ManyBody.Hamiltonian.PositiveTerm
@@ -1645,6 +1662,10 @@ public import QICLean.ManyBody.Hamiltonian.SpectralFlow.QuasiLocalFlow
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.TransformedHamiltonian
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Unitary
 public import QICLean.ManyBody.Hamiltonian.Stability.BlockDecomposition
+public import QICLean.ManyBody.Hamiltonian.Stability.Commuting
+public import QICLean.ManyBody.Hamiltonian.Stability.CommutingCSS
+public import QICLean.ManyBody.Hamiltonian.Stability.CommutingPauli
+public import QICLean.ManyBody.Hamiltonian.Stability.CommutingTQO
 public import QICLean.ManyBody.Hamiltonian.Stability.Continuity
 public import QICLean.ManyBody.Hamiltonian.Stability.Defs
 public import QICLean.ManyBody.Hamiltonian.Stability.GapOfTransformation
@@ -1655,6 +1676,10 @@ public import QICLean.ManyBody.Hamiltonian.Stability.Transformation
 public import QICLean.ManyBody.Hamiltonian.Stability.UniqueGroundState
 public import QICLean.ManyBody.Hamiltonian.SupportedGroundCutoff
 public import QICLean.ManyBody.Hamiltonian.SymmetricRepresentative
+public import QICLean.ManyBody.Hamiltonian.ToricCode.Basic
+public import QICLean.ManyBody.Hamiltonian.ToricCode.Homology
+public import QICLean.ManyBody.Hamiltonian.ToricCode.Lattice
+public import QICLean.ManyBody.Hamiltonian.ToricCode.Stability
 public import QICLean.ManyBody.Hamiltonian.Translation
 public import QICLean.ManyBody.Hamiltonian.TranslationCommutator
 public import QICLean.ManyBody.Hamiltonian.VariationalBound
@@ -1900,6 +1925,15 @@ public import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingProbability
 public import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingSeed
 public import QICLean.ManyBody.Subspace.Sampling.TrimmingMeasurable
 public import QICLean.ManyBody.Subspace.Trimming
+public import QICLean.ManyBody.Thermal.AreaLaw
+public import QICLean.ManyBody.Thermal.Clustering
+public import QICLean.ManyBody.Thermal.ConnectingDistance
+public import QICLean.ManyBody.Thermal.GeneralizedCovariance
+public import QICLean.ManyBody.Thermal.KMS
+public import QICLean.ManyBody.Thermal.Locality
+public import QICLean.ManyBody.Thermal.MutualInformation
+public import QICLean.ManyBody.Thermal.PerturbationFormula
+public import QICLean.ManyBody.Thermal.ProductApproximation
 public import QICLean.Probability.Concentration.IndependentCovariance
 public import QICLean.Probability.Concentration.MatrixBernstein
 public import QICLean.Probability.Concentration.MatrixBernsteinOneSided
@@ -2169,6 +2203,7 @@ public import QICLean.Spectral.Perturbation.GapPerturbation
 public import QICLean.Spectral.Perturbation.GroundEnergyResidual
 public import QICLean.Spectral.Perturbation.KernelGapPerturbation
 public import QICLean.Spectral.Perturbation.ResidualComparison
+public import QICLean.Spectral.Projection.CommutingProjections
 public import QICLean.Spectral.Projection.ContinuousSpectralProjection
 public import QICLean.Spectral.Projection.EigenvectorProjection
 public import QICLean.Spectral.Projection.ExponentialDrop
@@ -2178,6 +2213,7 @@ public import QICLean.Spectral.Projection.KernelProjection
 public import QICLean.Spectral.Projection.ProjectionBounds
 public import QICLean.Spectral.Projection.ShiftedDensityTruncation
 public import QICLean.Spectral.Projection.SpectralCutoff
+public import QICLean.Spectral.Projection.SpectralPatch
 public import QICLean.Spectral.Projection.TwoForms
 public import QICLean.Spectral.Radius.NonnegativeSpectralRadius
 public import QICLean.Spectral.Radius.PowerDecay
