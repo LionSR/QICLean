@@ -3,8 +3,6 @@ version = "0.1.0"
 keywords = ["math"]
 # The default target builds the whole QICLean library.
 defaultTargets = ["QICLean"]
-# Every module of the library uses the module system. The two files under `comparator/` do not.
-allowNonModules = true
 
 # A dependent project downloads the compiled library when it requires a tagged commit whose
 # GitHub release has an archive (docs/UPGRADE_RUNBOOK.md). Lake would derive the address from
@@ -43,3 +41,10 @@ name = "GlobalMarkovSolution"
 srcDir = "comparator/GlobalMarkov"
 roots = []
 globs = ["Solution"]
+
+# Statements and proofs submitted to the Palomar registry, one directory for each result.
+[[lean_lib]]
+name = "QICLeanComparator"
+srcDir = "comparator"
+roots = []
+globs = ["QICLeanComparator.+"]

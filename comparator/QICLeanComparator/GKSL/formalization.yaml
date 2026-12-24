@@ -1,0 +1,86 @@
+version: v0.4
+project:
+  name: 'Generators of quantum dynamical semigroups: the Gorini-Kossakowski-Sudarshan-Lindblad theorem'
+  description: 'A quantum dynamical semigroup on D x D matrices is a continuous one-parameter semigroup
+    of completely positive trace-preserving maps. The project proves that such semigroups are exactly
+    the exponentials exp(tL), t >= 0, of the maps L(rho) = -i[H, rho] + sum_j (A_j rho A_j* - (1/2){A_j*
+    A_j, rho}) with H Hermitian and finitely many matrices A_j. A second theorem states the result
+    for generators: a linear map L generates a quantum dynamical semigroup if and only if it has this
+    form. Complete positivity is positivity of E tensor id_k for every k, and exp(tL) is given by
+    its power series. The existence of a generator is proved and not assumed. The proof goes through
+    conditional complete positivity and the Choi matrix.'
+  authors:
+  - Sirui Lu
+  responsible_maintainers:
+  - Sirui Lu
+  license: Apache-2.0
+sources:
+- title: 'Quantum Channels & Operations: Guided Tour'
+  authors:
+  - Michael M. Wolf
+  id: https://mediatum.ub.tum.de/doc/1099654/1099654.pdf
+  type: book
+  location: Proposition 7.1 and Theorem 7.1
+  relationship: formalizes
+  author_endorsement: not-contacted
+- title: Completely positive dynamical semigroups of N-level systems
+  authors:
+  - Vittorio Gorini
+  - Andrzej Kossakowski
+  - E. C. G. Sudarshan
+  id: doi:10.1063/1.522979
+  type: paper
+  relationship: adapts
+  note: The finite-dimensional theorem, stated here with diagonalized dissipator.
+- title: On the generators of quantum dynamical semigroups
+  authors:
+  - Göran Lindblad
+  id: doi:10.1007/BF01608499
+  type: paper
+  relationship: adapts
+  note: Lindblad treats norm-continuous semigroups on more general algebras; only finite dimension
+    is treated here.
+related_formalizations: []
+classification:
+  arxiv:
+  - quant-ph
+  - math-ph
+  msc2020:
+  - 81S22
+  - 46L57
+  - 47D06
+status:
+  scope: Finite-dimensional systems, in the Schrödinger picture.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: GKSL.isQuantumDynamicalSemigroup_iff
+    file: comparator/QICLeanComparator/GKSL/Solution.lean
+    sorry_count: 0
+    comparator_config: comparator/QICLeanComparator/GKSL/comparator.json
+  - declaration: GKSL.exists_semigroup_iff_hasLindbladForm
+    file: comparator/QICLeanComparator/GKSL/Solution.lean
+    sorry_count: 0
+    comparator_config: comparator/QICLeanComparator/GKSL/comparator.json
+automation:
+  methods:
+  - method: agent
+    tool_setup: Most of the Lean code, including the statement file, was written by AI coding agents,
+      among them Claude, under human direction, and checked by Lean.
+review:
+  status: unchecked
+  notes: No person other than the author has reviewed the correspondence with the sources.
+alignment:
+  statements:
+  - source: Wolf, Proposition 7.1 and Theorem 7.1
+    lean: GKSL.isQuantumDynamicalSemigroup_iff
+    module: QICLeanComparator.GKSL.Solution
+    status: proved
+  - source: Wolf, Theorem 7.1
+    lean: GKSL.exists_semigroup_iff_hasLindbladForm
+    module: QICLeanComparator.GKSL.Solution
+    status: proved

@@ -1,0 +1,79 @@
+version: v0.4
+project:
+  name: The quadratic quantum Wielandt inequality
+  description: 'Let K be a family of D x D matrices over a field. If the products of some positive
+    number N of members of the family span the full matrix algebra, then the products of every length
+    n >= D^2 + 2D - 3 span it. The bound depends only on D. It is Shitov''s theorem, which settles
+    the order of growth conjectured by Perez-Garcia, Verstraete, Wolf and Cirac. For the Kraus operators
+    of a primitive quantum channel it bounds the quantum Wielandt index, and for a normal matrix product
+    state it bounds the length after which the state is injective. The proof follows Shitov''s lexicographic
+    argument on words: basic words, their persistent prefixes, and the periodic continuation of a
+    prefix.'
+  authors:
+  - Sirui Lu
+  responsible_maintainers:
+  - Sirui Lu
+  license: Apache-2.0
+sources:
+- title: Growth in Matrix Algebras and a Conjecture of Pérez-García, Verstraete, Wolf and Cirac
+  authors:
+  - Yaroslav Shitov
+  id: doi:10.1007/s00023-026-01728-6
+  type: paper
+  relationship: formalizes
+  author_endorsement: not-contacted
+- title: A Quantum Version of Wielandt's Inequality
+  authors:
+  - Mikel Sanz
+  - David Pérez-García
+  - Michael M. Wolf
+  - J. Ignacio Cirac
+  id: arXiv:0909.5347
+  type: paper
+  relationship: background
+  note: Proves a bound of order D^4 and defines the quantum Wielandt index.
+- title: Quantum version of Wielandt's Inequality revisited
+  authors:
+  - Mateusz Michałek
+  - Yaroslav Shitov
+  id: arXiv:1809.04387
+  type: paper
+  relationship: background
+  note: Proves a bound of order D^2 log D.
+related_formalizations: []
+classification:
+  arxiv:
+  - math.RA
+  - quant-ph
+  msc2020:
+  - 15A30
+  - 16S50
+  - 81P45
+status:
+  scope: The bound for families with any index type, over any field and for every D. The consequences
+    for channels and matrix product states are not part of the compared statement.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: QuantumWielandt.span_products_eq_top
+    file: comparator/QICLeanComparator/Wielandt/Solution.lean
+    sorry_count: 0
+    comparator_config: comparator/QICLeanComparator/Wielandt/comparator.json
+automation:
+  methods:
+  - method: agent
+    tool_setup: Most of the Lean code, including the statement file, was written by AI coding agents,
+      among them Claude, under human direction, and checked by Lean.
+review:
+  status: unchecked
+  notes: No person other than the author has reviewed the correspondence with the sources.
+alignment:
+  statements:
+  - source: Shitov, bound D^2 + 2D - 3
+    lean: QuantumWielandt.span_products_eq_top
+    module: QICLeanComparator.Wielandt.Solution
+    status: proved

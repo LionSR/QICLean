@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.RegionMatrix
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.ManyBody.Dynamics.Interaction
-import QICLean.ManyBody.Dynamics.InteractionOperations
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Entropy.Relative.LiebTraceExponential
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Data.Int.Interval
+module
+
+public import QICLean.ManyBody.Sites.RegionMatrix
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Dynamics.InteractionOperations
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Entropy.Relative.LiebTraceExponential
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Data.Int.Interval
 
 /-!
 # Comparator Challenge: Global Markov property of quantum Gibbs states
@@ -32,6 +34,8 @@ stated with `sorry` and verified mechanically against `Solution.lean` via:
 lake comparator --config=comparator/GlobalMarkov/comparator.json
 ```
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder Kronecker
 

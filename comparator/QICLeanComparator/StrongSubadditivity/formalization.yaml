@@ -1,0 +1,68 @@
+version: v0.4
+project:
+  name: Strong subadditivity of the von Neumann entropy
+  description: For every density matrix rho on a finite-dimensional tripartite system A, B, C, the
+    von Neumann entropies of rho and its reduced matrices satisfy S(rho) + S(rho_B) <= S(rho_AB) +
+    S(rho_BC). This is the theorem of Lieb and Ruskai. No invertibility of rho is assumed. The proof
+    uses Lieb's concavity theorem and the monotonicity of the relative entropy under partial traces,
+    first for positive definite matrices and then in the limit.
+  authors:
+  - Sirui Lu
+  responsible_maintainers:
+  - Sirui Lu
+  license: Apache-2.0
+sources:
+- title: Proof of the strong subadditivity of quantum-mechanical entropy
+  authors:
+  - Elliott H. Lieb
+  - Mary Beth Ruskai
+  id: doi:10.1063/1.1666274
+  type: paper
+  relationship: formalizes
+  note: The finite-dimensional case.
+related_formalizations:
+- id: github.com/Hayata-Yamasaki-Group/lean-quantum
+  relationship: independent
+  note: Proves strong subadditivity as strongSubadditivity_of_state, from data processing; described
+    in arXiv:2607.05492.
+- id: github.com/quantum-atlas-ai/qatlib
+  relationship: independent
+  note: Contains the theorem as entropy_strong_subadditivity.
+- id: arXiv:2612.02353
+  relationship: independent
+  note: Reports a formalization of the theorem as its Theorem 11.14.
+classification:
+  arxiv:
+  - quant-ph
+  - math-ph
+  msc2020:
+  - 81P17
+  - 94A17
+  - 15A45
+status:
+  scope: Finite-dimensional systems.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: StrongSubadditivity.entropy_add_entropy_le
+    file: comparator/QICLeanComparator/StrongSubadditivity/Solution.lean
+    sorry_count: 0
+    comparator_config: comparator/QICLeanComparator/StrongSubadditivity/comparator.json
+automation:
+  methods:
+  - method: agent
+    tool_setup: Most of the Lean code, including the statement file, was written by AI coding agents,
+      among them Claude, under human direction, and checked by Lean.
+review:
+  status: unchecked
+  notes: No person other than the author has reviewed the correspondence with the sources.
+alignment:
+  statements:
+  - source: Lieb and Ruskai, strong subadditivity
+    lean: StrongSubadditivity.entropy_add_entropy_le
+    module: QICLeanComparator.StrongSubadditivity.Solution
+    status: proved
