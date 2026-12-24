@@ -12,6 +12,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Data.Nat.Choose.Vandermonde
+import QICLean.Init.EmptyIndex
 
 /-!
 # Central binomial and trinomial probabilities

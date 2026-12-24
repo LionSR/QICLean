@@ -11,6 +11,7 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Cotangent
+import QICLean.Init.EmptyIndex
 
 /-!
 # The function of the Falk–Bruch inequality

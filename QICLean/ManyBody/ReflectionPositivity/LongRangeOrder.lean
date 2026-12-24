@@ -75,7 +75,10 @@ reflection positive couplings). On the torus of even side length `ℓ = 2m`, let
 satisfy `J³ ≥ J¹ ≥ -J² ≥ 0`, let `J¹, -J², J³` be reflection positive, and let `ε(k) > 0` for
 `k ≠ 0`. Then
 `ℓ^{-d} ∑ₓ ⟨S³₀S³ₓ⟩ ≥ S(S+1)/3 - ℓ^{-d} ∑_{k≠0} √(e(k)/(2ε(k))) - (2βℓ^d)^{-1} ∑_{k≠0} 1/ε(k)`.
-For the couplings of the source see `isReflectionPositiveCoupling_nearestNeighbour`. -/
+For the couplings of the source see `isReflectionPositiveCoupling_nearestNeighbour`.
+
+**Corrected (false-source, long-range couplings):** the source's positive definite couplings are
+replaced by reflection positive ones; see `docs/paper-gaps/bu22_long_range_couplings.tex`. -/
 theorem orderParameter_ge (n : ℕ) {β : ℝ} (hβ : 0 < β) {J : Fin 3 → Torus d (2 * m) → ℝ}
     (h0 : IsReflectionPositiveCoupling (J 0)) (h1 : IsReflectionPositiveCoupling fun z ↦ -J 1 z)
     (h2 : IsReflectionPositiveCoupling (J 2)) (hsymm : ∀ i z, J i (-z) = J i z)

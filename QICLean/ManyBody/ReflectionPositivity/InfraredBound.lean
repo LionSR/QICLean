@@ -297,7 +297,10 @@ private theorem duhamelForm_cos_add_sin_le (n : ℕ) {β : ℝ} (hβ : 0 < β)
 /-- **The infrared bound for the Duhamel two-point function** (arXiv:2204.12896, Lemma
 `lem IRB Duhamel`, for reflection positive couplings). On the torus of even side length `2m`, let
 the couplings `J¹, -J², J³` be reflection positive. Then `η̂(k) ≤ 1/(2βε(k))` for every wave
-vector `k` with `ε(k) > 0`. -/
+vector `k` with `ε(k) > 0`.
+
+**Corrected (false-source, long-range couplings):** the source's positive definite couplings are
+replaced by reflection positive ones; see `docs/paper-gaps/bu22_long_range_couplings.tex`. -/
 theorem cosTransform_duhamelCorrelation_le (n : ℕ) {β : ℝ} (hβ : 0 < β)
     {J : Fin 3 → Torus d (2 * m) → ℝ} (h0 : IsReflectionPositiveCoupling (J 0))
     (h1 : IsReflectionPositiveCoupling fun z ↦ -J 1 z) (h2 : IsReflectionPositiveCoupling (J 2))
@@ -445,7 +448,10 @@ theorem cosTransform_spinCorrelation_nonneg {ℓ : ℕ} [NeZero ℓ] (n : ℕ) (
 /-- **The infrared bound for the usual correlation function** (arXiv:2204.12896, Lemma
 `lem IRB corr fct`, for reflection positive couplings). On the torus of even side length `2m`,
 let the couplings `J¹, -J², J³` be reflection positive. Then the Fourier transform of `⟨S³₀S³ₓ⟩`
-is at most `√(e(k)/(2ε(k))) + 1/(2βε(k))` for every wave vector `k` with `ε(k) > 0`. -/
+is at most `√(e(k)/(2ε(k))) + 1/(2βε(k))` for every wave vector `k` with `ε(k) > 0`.
+
+**Corrected (false-source, long-range couplings):** the source's positive definite couplings are
+replaced by reflection positive ones; see `docs/paper-gaps/bu22_long_range_couplings.tex`. -/
 theorem cosTransform_spinCorrelation_le (n : ℕ) {β : ℝ} (hβ : 0 < β)
     {J : Fin 3 → Torus d (2 * m) → ℝ} (h0 : IsReflectionPositiveCoupling (J 0))
     (h1 : IsReflectionPositiveCoupling fun z ↦ -J 1 z) (h2 : IsReflectionPositiveCoupling (J 2))

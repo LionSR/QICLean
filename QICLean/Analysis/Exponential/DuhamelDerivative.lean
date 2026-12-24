@@ -18,6 +18,7 @@ import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import QICLean.Init.EmptyIndex
 
 /-!
 # The derivative of an exponential along a line and Gaussian bounds

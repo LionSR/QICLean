@@ -227,7 +227,10 @@ private theorem ofReal_dominatedPartition (n : ℕ) (β : ℝ) {J : Fin 3 → V 
 /-- **The reflection inequality for the partition function** (arXiv:2204.12896, Lemma
 `lem RP fpart`). Let the couplings `J¹, -J², J³` be reflection positive for the reflection `e`,
 and let `∑ᵧ J³(x,y)` not depend on `x`. Then `Z̃(v)² ≤ Z̃(vₗ) Z̃(vᵣ)` for `β ≥ 0`, where `vₗ` and
-`vᵣ` are the two reflections of the field `v`. -/
+`vᵣ` are the two reflections of the field `v`.
+
+**Corrected (false-source, long-range couplings):** the source's positive definite couplings are
+replaced by reflection positive ones; see `docs/paper-gaps/bu22_long_range_couplings.tex`. -/
 theorem dominatedPartition_sq_le {W : Type*} [Finite W] (n : ℕ) {β : ℝ} (hβ : 0 ≤ β)
     {e : W ⊕ W ≃ V} {J : Fin 3 → V → V → ℝ} (h0 : IsReflectionPositive e (J 0))
     (h1 : IsReflectionPositive e fun x y ↦ -J 1 x y) (h2 : IsReflectionPositive e (J 2))
@@ -260,7 +263,13 @@ section TorusModel
 variable {d m : ℕ}
 
 /-- A translation invariant coupling `J` on the torus of side length `2m` is reflection positive
-if `(x, y) ↦ J (x - y)` is reflection positive for every plane that cuts through edges. -/
+if `(x, y) ↦ J (x - y)` is reflection positive for every plane that cuts through edges.
+
+**Corrected (false-source, long-range couplings):** arXiv:2204.12896, Section `sec LRO`, asserts
+that every coupling `Jₓ = ∫ e^{ikx} dν(k)` with a positive finite measure `ν` satisfies Lemma
+`lem RP fpart`. This fails for `Jₓ = e^{-x²}`; the results of this directory assume reflection
+positivity instead, which holds for nearest neighbours. See
+`docs/paper-gaps/bu22_long_range_couplings.tex`. -/
 def IsReflectionPositiveCoupling [NeZero m] (J : Torus d (2 * m) → ℝ) : Prop :=
   ∀ i a, IsReflectionPositive (torusReflection m i a) fun x y ↦ J (x - y)
 
@@ -277,7 +286,10 @@ theorem sum_sub_left_eq {ℓ : ℕ} [NeZero ℓ] (J : Torus d ℓ → ℝ) (x : 
 /-- **Gaussian domination** (arXiv:2204.12896, Corollary `cor GD`). Let the couplings
 `J¹, -J², J³` on the torus of even side length be reflection positive. Then for `β ≥ 0` the
 function `Z̃(v) = e^{β(v,Δv)/4} Tr e^{-βH(v)}`, where `H(v)` has the magnetic field `Δv`, is
-bounded by its value at `v = 0`, the partition function without field. -/
+bounded by its value at `v = 0`, the partition function without field.
+
+**Corrected (false-source, long-range couplings):** the source's positive definite couplings are
+replaced by reflection positive ones; see `docs/paper-gaps/bu22_long_range_couplings.tex`. -/
 theorem dominatedPartition_le [NeZero m] (n : ℕ) {β : ℝ} (hβ : 0 ≤ β)
     {J : Fin 3 → Torus d (2 * m) → ℝ} (h0 : IsReflectionPositiveCoupling (J 0))
     (h1 : IsReflectionPositiveCoupling fun z ↦ -J 1 z) (h2 : IsReflectionPositiveCoupling (J 2))
