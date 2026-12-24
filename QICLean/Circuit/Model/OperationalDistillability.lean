@@ -360,29 +360,7 @@ private theorem toSeparableOperation_map_repeatUntilSuccess {A B : Type}
     refine Eq.trans (Finset.sum_congr rfl fun q _ ↦ hbranch q) ?_
     rw [← eIdx.symm.sum_comp]
     simp only [Equiv.apply_symm_apply]
-    rw [← Finset.sum_filter_add_sum_filter_not Finset.univ succ]
-    have hsucc_sum :
-        (∑ x ∈ Finset.univ.filter succ,
-          if succ x then br x
-          else (br x).trace •
-            ((repeatUntilSuccess circ succ R).toSeparableOperation KrausGate.ev).map
-              (bipartiteCopies (R * M) ρ)) =
-        ∑ x with succ x, br x := by
-      refine Finset.sum_congr rfl fun x hx ↦ ?_
-      simp only [(Finset.mem_filter.mp hx).2, ↓reduceIte]
-    have hfail_sum :
-        (∑ x ∈ Finset.univ.filter (fun x ↦ ¬ succ x),
-          if succ x then br x
-          else (br x).trace •
-            ((repeatUntilSuccess circ succ R).toSeparableOperation KrausGate.ev).map
-              (bipartiteCopies (R * M) ρ)) =
-        (∑ x with ¬ succ x, br x).trace •
-          ((repeatUntilSuccess circ succ R).toSeparableOperation KrausGate.ev).map
-            (bipartiteCopies (R * M) ρ) := by
-      rw [Matrix.trace_sum, Finset.sum_smul]
-      refine Finset.sum_congr rfl fun x hx ↦ ?_
-      simp only [(Finset.mem_filter.mp hx).2, ↓reduceIte]
-    rw [hsucc_sum, hfail_sum]
+    rw [Finset.sum_ite, ← Finset.sum_smul, ← Matrix.trace_sum]
     have hfail_tr : (∑ x with ¬ succ x, br x).trace = ((1 - p : ℝ) : ℂ) := by
       have hsum_all : (∑ x with succ x, br x) + (∑ x with ¬ succ x, br x) =
           (circ.toSeparableOperation KrausGate.ev :

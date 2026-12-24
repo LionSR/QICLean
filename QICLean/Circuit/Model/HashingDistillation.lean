@@ -238,93 +238,47 @@ private theorem exists_hashSchedule_badMass_le {m r : ℕ}
           typicalDecode T sched (hashSyndrome sched x) ≠ hashResidual sched x), w x) ≤
         (T.card : ℝ) / (2 : ℝ) ^ r := by
   classical
-  let badMass (sched : HashSchedule m r) : ℝ :=
-    ∑ x ∈ T.filter (fun x ↦
-      typicalDecode T sched (hashSyndrome sched x) ≠ hashResidual sched x), w x
-  have hsum_le :
-      (∑ sched : HashSchedule m r, badMass sched) ≤
-        (Fintype.card (HashSchedule m r) : ℝ) * ((T.card : ℝ) / (2 : ℝ) ^ r) := by
-    have hstep1 : ∀ sched : HashSchedule m r,
-        badMass sched ≤ ∑ x ∈ T, w x * ∑ y ∈ T,
-          if hashSyndrome sched x = hashSyndrome sched y ∧
-              hashResidual sched x ≠ hashResidual sched y then (1 : ℝ) else 0 := by
-      intro sched
-      dsimp only [badMass]
-      rw [Finset.sum_filter]
-      refine Finset.sum_le_sum fun x hx ↦ ?_
-      split_ifs with hne
-      · obtain ⟨y0, hy0T, hy0syn, hy0res⟩ :=
-          typicalDecode_ne_imp_exists_collision T sched hx hne
-        have h1le : (1 : ℝ) ≤ ∑ y ∈ T,
-            if hashSyndrome sched x = hashSyndrome sched y ∧
-                hashResidual sched x ≠ hashResidual sched y then (1 : ℝ) else 0 := by
-          have hmem := Finset.single_le_sum
-            (f := fun y ↦ if hashSyndrome sched x = hashSyndrome sched y ∧
-                hashResidual sched x ≠ hashResidual sched y then (1 : ℝ) else 0)
-            (fun y _ ↦ by split_ifs <;> norm_num) hy0T
-          simpa [hy0syn, hy0res] using hmem
-        calc w x = w x * 1 := (mul_one _).symm
-          _ ≤ w x * _ := mul_le_mul_of_nonneg_left h1le (hw_nonneg x)
-      · exact mul_nonneg (hw_nonneg x) (Finset.sum_nonneg fun y _ ↦ by split_ifs <;> norm_num)
-    have hsum_swap :
-        (∑ sched : HashSchedule m r, ∑ x ∈ T, w x * ∑ y ∈ T,
-            if hashSyndrome sched x = hashSyndrome sched y ∧
-                hashResidual sched x ≠ hashResidual sched y then (1 : ℝ) else 0) =
-          ∑ x ∈ T, w x * ∑ y ∈ T,
-            ((Finset.univ.filter fun sched : HashSchedule m r ↦
-              hashSyndrome sched x = hashSyndrome sched y ∧
-                hashResidual sched x ≠ hashResidual sched y).card : ℝ) := by
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun x _ ↦ ?_
-      rw [← Finset.mul_sum]
-      congr 1
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun y _ ↦ ?_
-      simp [Finset.sum_boole]
-    have hpair_le : ∀ x y : Fin (m + r) → BellBit,
-        ((Finset.univ.filter fun sched : HashSchedule m r ↦
-            hashSyndrome sched x = hashSyndrome sched y ∧
-              hashResidual sched x ≠ hashResidual sched y).card : ℝ) ≤
-          (Fintype.card (HashSchedule m r) : ℝ) / (2 : ℝ) ^ r := by
-      intro x y
-      rw [le_div_iff₀ (by positivity)]
-      have hnat := card_hash_collision_le x y
-      have hreal : ((2 ^ r * (Finset.univ.filter fun sched : HashSchedule m r ↦
-          hashSyndrome sched x = hashSyndrome sched y ∧
-            hashResidual sched x ≠ hashResidual sched y).card : ℕ) : ℝ) ≤
-          (Fintype.card (HashSchedule m r) : ℝ) := by exact_mod_cast hnat
-      push_cast at hreal
-      linarith
-    calc (∑ sched : HashSchedule m r, badMass sched)
-        ≤ ∑ sched : HashSchedule m r, ∑ x ∈ T, w x * ∑ y ∈ T,
-            if hashSyndrome sched x = hashSyndrome sched y ∧
-                hashResidual sched x ≠ hashResidual sched y then (1 : ℝ) else 0 :=
-            Finset.sum_le_sum fun sched _ ↦ hstep1 sched
-      _ = ∑ x ∈ T, w x * ∑ y ∈ T,
-            ((Finset.univ.filter fun sched : HashSchedule m r ↦
-              hashSyndrome sched x = hashSyndrome sched y ∧
-                hashResidual sched x ≠ hashResidual sched y).card : ℝ) := hsum_swap
-      _ ≤ ∑ x ∈ T, w x * ∑ _y ∈ T, ((Fintype.card (HashSchedule m r) : ℝ) / (2 : ℝ) ^ r) := by
-            refine Finset.sum_le_sum fun x _ ↦
-              mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun y _ ↦ hpair_le x y) (hw_nonneg x)
-      _ = (∑ x ∈ T, w x) *
-            ((T.card : ℝ) * ((Fintype.card (HashSchedule m r) : ℝ) / (2 : ℝ) ^ r)) := by
+  -- `c sched x y` counts a collision of `x` and `y`; each pair collides rarely on average
+  let c (sched : HashSchedule m r) (x y : Fin (m + r) → BellBit) : ℝ :=
+    if hashSyndrome sched x = hashSyndrome sched y ∧
+      hashResidual sched x ≠ hashResidual sched y then 1 else 0
+  have hc0 : ∀ sched x y, 0 ≤ c sched x y := fun sched x y ↦ by
+    dsimp only [c]; split_ifs <;> norm_num
+  have hpair : ∀ x y, ∑ sched, c sched x y ≤
+      (Fintype.card (HashSchedule m r) : ℝ) / (2 : ℝ) ^ r := fun x y ↦ by
+    rw [Finset.sum_boole, le_div_iff₀ (by positivity), mul_comm]
+    exact_mod_cast card_hash_collision_le x y
+  have hbad : ∀ sched : HashSchedule m r,
+      (∑ x ∈ T.filter (fun x ↦
+        typicalDecode T sched (hashSyndrome sched x) ≠ hashResidual sched x), w x) ≤
+        ∑ x ∈ T, w x * ∑ y ∈ T, c sched x y := by
+    intro sched
+    rw [Finset.sum_filter]
+    refine Finset.sum_le_sum fun x hx ↦ ?_
+    split_ifs with hne
+    · obtain ⟨y, hyT, hsyn, hres⟩ := typicalDecode_ne_imp_exists_collision T sched hx hne
+      refine le_mul_of_one_le_right (hw_nonneg x) (le_trans (le_of_eq ?_)
+        (Finset.single_le_sum (fun y _ ↦ hc0 sched x y) hyT))
+      simp [c, hsyn, hres]
+    · exact mul_nonneg (hw_nonneg x) (Finset.sum_nonneg fun y _ ↦ hc0 sched x y)
+  obtain ⟨sched, -, h⟩ := Finset.exists_le_of_sum_le
+    (Finset.univ_nonempty_iff.mpr ⟨zeroSchedule m r⟩)
+    (f := fun sched : HashSchedule m r ↦ ∑ x ∈ T, w x * ∑ y ∈ T, c sched x y)
+    (g := fun _ ↦ (T.card : ℝ) / (2 : ℝ) ^ r) <| by
+      calc ∑ sched, ∑ x ∈ T, w x * ∑ y ∈ T, c sched x y
+          = ∑ x ∈ T, w x * ∑ y ∈ T, ∑ sched, c sched x y := by
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun x _ ↦ ?_
+            rw [← Finset.mul_sum, Finset.sum_comm]
+        _ ≤ ∑ x ∈ T, w x * ∑ _y ∈ T, ((Fintype.card (HashSchedule m r) : ℝ) / (2 : ℝ) ^ r) :=
+            Finset.sum_le_sum fun x _ ↦ mul_le_mul_of_nonneg_left
+              (Finset.sum_le_sum fun y _ ↦ hpair x y) (hw_nonneg x)
+        _ ≤ 1 * ∑ _y ∈ T, ((Fintype.card (HashSchedule m r) : ℝ) / (2 : ℝ) ^ r) := by
             rw [← Finset.sum_mul]
-            congr 1
-            simp [Finset.sum_const, nsmul_eq_mul]
-      _ ≤ 1 * ((T.card : ℝ) * ((Fintype.card (HashSchedule m r) : ℝ) / (2 : ℝ) ^ r)) := by
             exact mul_le_mul_of_nonneg_right hw_sum (by positivity)
-      _ = (Fintype.card (HashSchedule m r) : ℝ) * ((T.card : ℝ) / (2 : ℝ) ^ r) := by ring
-  by_contra hno
-  push Not at hno
-  have hgt :
-      (Fintype.card (HashSchedule m r) : ℝ) * ((T.card : ℝ) / (2 : ℝ) ^ r) <
-        ∑ sched : HashSchedule m r, badMass sched := by
-    have hcard_pos : (Finset.univ : Finset (HashSchedule m r)).Nonempty :=
-      Finset.univ_nonempty_iff.mpr ⟨zeroSchedule m r⟩
-    have hlt := Finset.sum_lt_sum_of_nonempty hcard_pos fun sched _ ↦ hno sched
-    simpa [Finset.sum_const, nsmul_eq_mul] using hlt
-  linarith
+        _ = ∑ _sched : HashSchedule m r, (T.card : ℝ) / (2 : ℝ) ^ r := by
+            simp only [Finset.sum_const, nsmul_eq_mul, Finset.card_univ]; ring
+  exact ⟨sched, (hbad sched).trans h⟩
 
 /-- Single-blocklength trace-norm error bound for `hashingCircuit` on any Bell-diagonal
 distribution `w` using typical set `T`. -/
