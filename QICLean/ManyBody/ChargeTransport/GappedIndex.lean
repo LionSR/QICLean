@@ -5,7 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.ChargeTransport.Fluctuations
+public import QICLean.Analysis.Exponential.VectorVariance
+public import QICLean.ManyBody.ChargeTransport.Charge
+public import QICLean.ManyBody.Dynamics.UniformlyLocal
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Sites.GraphBall
+import QICLean.ManyBody.ChargeTransport.Fluctuations
 import QICLean.ManyBody.ChargeTransport.Index
 import QICLean.ManyBody.Hamiltonian.ExponentialClustering
 

@@ -1,0 +1,707 @@
+\chapter{Thermal states of lattice systems}
+\label{chap:thermal_states}
+
+For a finite system of sites and a Hamiltonian $H$, the thermal state at
+inverse temperature $\beta$ is $\rho=e^{-\beta H}/\Tr e^{-\beta H}$. This
+chapter bounds the correlations in $\rho$. The first part follows Wolf,
+Verstraete, Hastings and Cirac~\cite{Wolf2008AreaLaws}: at every temperature
+the mutual information of a region with its complement is at most
+$2\beta$ times the norm of the interaction across the boundary, and for every
+state the mutual information bounds all connected correlations.
+
+\section{Quantum Pinsker inequality and correlations}
+\label{sec:thermal_pinsker}
+
+\begin{lemma}[Two-point Pinsker inequality]
+    \label{lem:binary_pinsker}
+    \lean{two_mul_sub_sq_le_binaryRelativeEntropy}
+    \leanok
+    For $a\in[0,1]$ and $b\in(0,1)$, the relative entropy of the two-point
+    distributions $(a,1-a)$ and $(b,1-b)$ satisfies
+    \begin{align}
+        2(a-b)^2\le a\log\frac ab+(1-a)\log\frac{1-a}{1-b}.
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The function $x\mapsto x\log x+(1-x)\log(1-x)-2x^2$ is convex on $[0,1]$,
+    since its second derivative is $1/(x(1-x))-4\ge0$ in the interior. The
+    inequality states that its graph lies above its tangent at $b$.
+\end{proof}
+
+\begin{theorem}[Quantum Pinsker inequality]
+    \label{thm:quantum_pinsker}
+    \lean{Matrix.half_mul_traceNorm_sub_sq_le_quantumRelativeEntropy}
+    \leanok
+    \uses{def:quantum_relative_entropy}
+    Let $\rho$ and $\sigma$ be density matrices with
+    $\ker\sigma\subseteq\ker\rho$. Then
+    \begin{align}
+        \tfrac12\|\rho-\sigma\|_1^2\le D(\rho\,\|\,\sigma).
+        \label{eq:quantum_pinsker}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:binary_pinsker}
+    Let $P$ be the projection onto the support of $(\rho-\sigma)_+$, and put
+    $a=\tr(\rho P)$ and $b=\tr(\sigma P)$. Then
+    $\|\rho-\sigma\|_1=2(a-b)$. The relative entropy does not increase under
+    the measurement of $P$, so $D(\rho\,\|\,\sigma)$ is at least the relative
+    entropy of $(a,1-a)$ and $(b,1-b)$, and Lemma~\ref{lem:binary_pinsker}
+    applies when $0<b<1$. If $b\in\{0,1\}$, the kernel condition gives $a=b$.
+\end{proof}
+
+\begin{theorem}[Correlations of a bipartite state]
+    \label{thm:bipartite_correlation_mutual_information}
+    \lean{Matrix.half_mul_traceNorm_sub_sq_le_mutualInformation,
+        Matrix.norm_correlation_sq_le_mutualInformation}
+    \leanok
+    \uses{def:mutual_information}
+    Let $\rho$ be a density matrix on $\C^L\otimes\C^R$ with marginals
+    $\rho_L$ and $\rho_R$. Then
+    $\frac12\|\rho-\rho_L\otimes\rho_R\|_1^2\le I(L:R)$, and for all matrices
+    $M_L$ and $M_R$,
+    \begin{align}
+        \bigl|\tr\bigl(\rho(M_L\otimes M_R)\bigr)
+        -\tr(\rho_LM_L)\tr(\rho_RM_R)\bigr|^2
+        \le2\|M_L\|^2\|M_R\|^2\,I(L:R).
+        \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:quantum_pinsker, thm:relative_entropy_product_marginals}
+    By Theorem~\ref{thm:relative_entropy_product_marginals},
+    $I(L:R)=D(\rho\,\|\,\rho_L\otimes\rho_R)$, and
+    Theorem~\ref{thm:quantum_pinsker} gives the first bound. The correlation is
+    $\tr((\rho-\rho_L\otimes\rho_R)(M_L\otimes M_R))$, which is at most
+    $\|\rho-\rho_L\otimes\rho_R\|_1\|M_L\|\|M_R\|$.
+\end{proof}
+
+\section{Mutual information of regions}
+\label{sec:thermal_mutual_information}
+
+\begin{definition}[Mutual information of two regions]
+    \label{def:state_mutual_information}
+    \lean{ManyBody.stateMutualInformation,
+        ManyBody.stateMutualInformation_comm,
+        ManyBody.regionEntropyOf_univ}
+    \leanok
+    \uses{def:von_neumann_entropy}
+    Let $\rho$ be a density matrix of a finite system of sites, with marginal
+    $\rho_R$ on a region $R$. For regions $A$ and $B$,
+    \begin{align}
+        I(A:B)=S(\rho_A)+S(\rho_B)-S(\rho_{A\cup B}).
+        \notag
+    \end{align}
+    It is symmetric in $A$ and $B$, and the entropy of the region of all sites
+    is $S(\rho)$.
+\end{definition}
+
+\begin{theorem}[Correlations are bounded by the mutual information]
+    \label{thm:state_mutual_information_correlation}
+    \lean{ManyBody.stateMutualInformation_nonneg,
+        ManyBody.norm_correlation_sq_le_stateMutualInformation}
+    \leanok
+    \uses{def:state_mutual_information}
+    Let $A$ and $B$ be disjoint regions. Then $I(A:B)\ge0$, and for all
+    operators $M_A$ on $A$ and $M_B$ on $B$, the connected correlation
+    $C=\tr(\rho M_AM_B)-\tr(\rho M_A)\tr(\rho M_B)$
+    satisfies~\cite{Wolf2008AreaLaws}
+    \begin{align}
+        |C|^2\le2\|M_A\|^2\|M_B\|^2\,I(A:B).
+        \label{eq:thermal_correlation_mutual_information}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:bipartite_correlation_mutual_information,
+        thm:region_matrix_entropy_subadditivity}
+    Nonnegativity is subadditivity of the entropy. For the correlation, apply
+    Theorem~\ref{thm:bipartite_correlation_mutual_information} to
+    $\rho_{A\cup B}$, whose marginals are $\rho_A$ and $\rho_B$.
+\end{proof}
+
+\begin{theorem}[Area law from a correlation length]
+    \label{thm:mutual_information_correlation_length}
+    \lean{ManyBody.stateMutualInformation_union_le,
+        ManyBody.stateMutualInformation_le_four_mul_entropy,
+        ManyBody.regionEntropyOf_le_card_mul_log,
+        ManyBody.stateMutualInformation_le_card_mul_log}
+    \leanok
+    \uses{def:state_mutual_information}
+    Let $C$ be a region disjoint from $A$ and from $B$. Then
+    \begin{align}
+        I(A:B\cup C)\le I(A:B)+2S(\rho_C).
+        \label{eq:thermal_buffer}
+    \end{align}
+    Consequently, if removing the buffer $C$ leaves at most half of the mutual
+    information, $I(A:B)\le\frac12I(A:B\cup C)$,
+    then~\cite{Wolf2008AreaLaws}
+    \begin{align}
+        I(A:B\cup C)\le4S(\rho_C)\le4|C|\log d,
+        \label{eq:thermal_correlation_length_area}
+    \end{align}
+    where $d$ bounds the dimension of every site of $C$. When $C$ is the set of
+    sites outside $A$ within distance $\xi$ of $A$, the number of sites of $C$
+    is at most $\xi$ times a multiple of the size of the boundary of $A$ on a
+    lattice.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:region_matrix_entropy_subadditivity, thm:ssa_unnormalized}
+    Subadditivity gives $S(\rho_{B\cup C})\le S(\rho_B)+S(\rho_C)$, and the
+    Araki--Lieb inequality gives
+    $S(\rho_{A\cup B})\le S(\rho_{A\cup B\cup C})+S(\rho_C)$. Adding them
+    gives~(\ref{eq:thermal_buffer}). The second statement follows by
+    rearranging, and $S(\rho_C)\le\log\dim\mathcal H_C$.
+\end{proof}
+
+\section{The area law for the mutual information}
+\label{sec:thermal_area_law}
+
+In this section $A$ and $B$ are complementary regions and
+$H=H_A+H_\partial+H_B$ is Hermitian, where $H_A$ acts on $A$, $H_B$ acts on
+$B$, and $H_\partial$ is arbitrary; $\rho$ is the thermal state of $H$ at the
+inverse temperature $\beta$, a real number.
+
+\begin{lemma}[The product of the marginals]
+    \label{lem:product_of_marginals}
+    \lean{ManyBody.productOfMarginals,
+        ManyBody.productOfMarginals_posSemidef,
+        ManyBody.trace_productOfMarginals,
+        ManyBody.trace_productOfMarginals_mul_left,
+        ManyBody.trace_productOfMarginals_mul_right}
+    \leanok
+    For a density matrix $\rho$, the matrix $\rho_A\otimes\rho_B$ is a density
+    matrix, and it gives the same expectation as $\rho$ to every operator
+    supported on $A$ and to every operator supported on $B$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The marginals of $\rho_A\otimes\rho_B$ are $\rho_A$ and $\rho_B$.
+\end{proof}
+
+\begin{theorem}[Thermal area law, exact form]
+    \label{thm:thermal_area_law_exact}
+    \lean{ManyBody.stateMutualInformation_gibbsState_add_relativeEntropy}
+    \leanok
+    \uses{def:state_mutual_information, lem:product_of_marginals,
+        def:quantum_relative_entropy}
+    \begin{align}
+        I(A:B)+D(\rho_A\otimes\rho_B\,\|\,\rho)
+        =\beta\,\tr\bigl(H_\partial(\rho_A\otimes\rho_B-\rho)\bigr).
+        \label{eq:thermal_area_law_exact}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:product_of_marginals}
+    Let $F(\sigma)=\beta\tr(\sigma H)-S(\sigma)$. For every density matrix
+    $\sigma$, $D(\sigma\,\|\,\rho)=F(\sigma)+\log\Tr e^{-\beta H}$, and
+    $F(\rho)=-\log\Tr e^{-\beta H}$. For $\sigma=\rho_A\otimes\rho_B$ the
+    entropy is $S(\rho_A)+S(\rho_B)$, so
+    $D(\sigma\,\|\,\rho)+I(A:B)=\beta\tr((\sigma-\rho)H)$. By
+    Lemma~\ref{lem:product_of_marginals} the terms $H_A$ and $H_B$ do not
+    contribute.
+\end{proof}
+
+\begin{theorem}[Thermal area law]
+    \label{thm:thermal_area_law}
+    \lean{ManyBody.stateMutualInformation_gibbsState_le,
+        ManyBody.stateMutualInformation_gibbsState_le_norm}
+    \leanok
+    \uses{def:state_mutual_information}
+    The mutual information in the thermal state
+    satisfies~\cite{Wolf2008AreaLaws}
+    \begin{align}
+        I(A:B)\le\beta\,\tr\bigl(H_\partial(\rho_A\otimes\rho_B-\rho)\bigr)
+        \le2|\beta|\,\|H_\partial\|.
+        \label{eq:thermal_area_law}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:thermal_area_law_exact, thm:klein_inequality}
+    The relative entropy in~(\ref{eq:thermal_area_law_exact}) is nonnegative by
+    Klein's inequality, and the expectation of $H_\partial$ in a density matrix
+    is at most $\|H_\partial\|$ in absolute value.
+\end{proof}
+
+\begin{corollary}[Thermal area law for an interaction]
+    \label{cor:thermal_area_law_interaction}
+    \lean{ManyBody.Interaction.exists_hamiltonian_eq_add_crossing,
+        ManyBody.Interaction.stateMutualInformation_gibbsState_le_sum_norm,
+        ManyBody.Interaction.stateMutualInformation_gibbsState_le_card}
+    \leanok
+    \uses{def:state_mutual_information, def:sites_crossing_terms}
+    Let $H=\sum_{i\in I}h_i$ be Hermitian, with $h_i$ supported on a set $S_i$ of
+    sites, and let $\partial A$ be the set of the terms whose support meets both
+    $A$ and its complement. Then
+    \begin{align}
+        I(A:A^c)\le2|\beta|\sum_{i\in\partial A}\|h_i\|.
+        \notag
+    \end{align}
+    If $\|h_i\|\le J$ for every $i$, then
+    $I(A:A^c)\le2|\beta|J\,|\partial A|$.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:thermal_area_law}
+    A term outside $\partial A$ is supported on $A$ or on its complement. Apply
+    Theorem~\ref{thm:thermal_area_law} with
+    $H_\partial=\sum_{i\in\partial A}h_i$.
+\end{proof}
+
+\section{Perturbation of a thermal state}
+\label{sec:thermal_perturbation}
+
+This section and the next follow Kliesch, Gogolin, Kastoryano, Riera and
+Eisert~\cite{Kliesch2014Locality}.
+
+\begin{definition}[Generalized covariance]
+    \label{def:generalized_covariance}
+    \lean{ManyBody.generalizedCovariance,
+        ManyBody.generalizedCovariance_comm,
+        ManyBody.generalizedCovariance_one,
+        ManyBody.generalizedCovariance_sum_left}
+    \leanok
+    For a positive definite density matrix $\rho$, $\tau\in[0,1]$ and matrices
+    $A$ and $B$,
+    \begin{align}
+        \operatorname{cov}_\rho^\tau(A,B)
+        =\tr\bigl(\rho^\tau A\rho^{1-\tau}B\bigr)-\tr(\rho A)\tr(\rho B).
+        \label{eq:generalized_covariance}
+    \end{align}
+    It is additive in $A$, satisfies
+    $\operatorname{cov}_\rho^\tau(A,B)=\operatorname{cov}_\rho^{1-\tau}(B,A)$,
+    and at $\tau=1$ it equals $\tr(\rho AB)-\tr(\rho A)\tr(\rho B)$.
+\end{definition}
+
+\begin{lemma}[Covariance through exponentials]
+    \label{lem:generalized_covariance_gibbs}
+    \lean{ManyBody.gibbsState_add_smul_one,
+        ManyBody.posDefPow_gibbsState,
+        ManyBody.generalizedCovariance_gibbsState_eq}
+    \leanok
+    \uses{def:generalized_covariance}
+    Let $H$ be Hermitian, let $c\in\R$, and let $Y=-\beta H+c\,\mathbf 1$. In
+    the thermal state of $H$ at inverse temperature $\beta$,
+    \begin{align}
+        \operatorname{cov}_\rho^\tau(A,B)=
+        \frac{\Tr\bigl(Ae^{(1-\tau)Y}Be^{\tau Y}\bigr)\Tr e^Y
+        -\Tr(Ae^Y)\Tr(Be^Y)}{(\Tr e^Y)^2}.
+        \label{eq:generalized_covariance_gibbs}
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The thermal state is $e^Y/\Tr e^Y$ for every $c$, and
+    $\rho^\tau=(\Tr e^Y)^{-\tau}e^{\tau Y}$.
+\end{proof}
+
+\begin{lemma}[Derivative of the exponential along a line]
+    \label{lem:exp_line_derivative}
+    \lean{NormedSpace.exp_sub_exp_eq_integral,
+        NormedSpace.hasDerivAt_exp_add_smul}
+    \leanok
+    In a real Banach algebra,
+    $e^y-e^x=\int_0^1e^{\tau y}(y-x)e^{(1-\tau)x}\,d\tau$, and
+    \begin{align}
+        \frac{d}{ds}e^{x+sw}=\int_0^1e^{\tau(x+sw)}\,w\,e^{(1-\tau)(x+sw)}\,d\tau.
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The derivative of $\tau\mapsto e^{\tau y}e^{(1-\tau)x}$ is
+    $e^{\tau y}(y-x)e^{(1-\tau)x}$. For the second formula apply the first to
+    $x+sw$ and $x+tw$, divide by $t-s$, and let $t\to s$; the integral depends
+    continuously on $t$.
+\end{proof}
+
+\begin{theorem}[Perturbation formula]
+    \label{thm:thermal_perturbation_formula}
+    \lean{ManyBody.hasDerivAt_trace_gibbsState_mul,
+        ManyBody.trace_gibbsState_sub_eq_integral_generalizedCovariance}
+    \leanok
+    \uses{def:generalized_covariance}
+    Let $H_0$ and $H$ be Hermitian, and let $\rho_s$ be the thermal state of
+    $H_0+s(H-H_0)$ at inverse temperature $\beta\in\R$. For every matrix
+    $A$~\cite{Kliesch2014Locality},
+    \begin{align}
+        \tr(\rho_0A)-\tr(\rho_1A)
+        =\beta\int_0^1\!\int_0^1
+        \operatorname{cov}_{\rho_s}^\tau(H-H_0,A)\,ds\,d\tau.
+        \label{eq:thermal_perturbation_formula}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:exp_line_derivative, lem:generalized_covariance_gibbs}
+    Put $V=H-H_0$ and $K_s=-\beta(H_0+sV)$. By
+    Lemma~\ref{lem:exp_line_derivative} the derivative of $\Tr(e^{K_s}A)$ is
+    $-\beta\int_0^1\Tr(e^{\tau K_s}Ve^{(1-\tau)K_s}A)\,d\tau$, and that of
+    $\Tr e^{K_s}$ is $-\beta\Tr(Ve^{K_s})$. The quotient rule and
+    Lemma~\ref{lem:generalized_covariance_gibbs} give
+    $\frac{d}{ds}\tr(\rho_sA)=
+    -\beta\int_0^1\operatorname{cov}_{\rho_s}^\tau(V,A)\,d\tau$. Integrate over
+    $s$; the integrand is continuous, so the integrals may be exchanged.
+\end{proof}
+
+\begin{theorem}[Truncation formula]
+    \label{thm:thermal_truncation_formula}
+    \lean{ManyBody.regionMatrix_gibbsState_place,
+        ManyBody.Interaction.trace_truncated_sub_eq_integral}
+    \leanok
+    \uses{def:generalized_covariance, def:sites_crossing_terms}
+    Let $H=\sum_kh_k$ with $h_k$ Hermitian and supported on a set $T_k$ of
+    sites. For a region $R$ let $H_R$ be the sum of the terms with
+    $T_k\subseteq R$, let $H_{\partial R}$ be the sum of the terms crossing the
+    boundary of $R$, and let $\rho_s$ be the thermal state of
+    $H-(1-s)H_{\partial R}$. For every operator $A$ on
+    $R$~\cite{Kliesch2014Locality},
+    \begin{align}
+        \tr(\rho[H_R]A)-\tr(\rho[H]A)
+        =\beta\int_0^1\!\int_0^1
+        \operatorname{cov}_{\rho_s}^\tau(H_{\partial R},A)\,ds\,d\tau.
+        \label{eq:thermal_truncation_formula}
+    \end{align}
+    The marginal on $R$ of the thermal state of $H_R$ on all sites is the
+    thermal state of $H_R$ on $R$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:thermal_perturbation_formula}
+    Apply Theorem~\ref{thm:thermal_perturbation_formula} with
+    $H_0=H-H_{\partial R}=H_R+H'$, where $H'$ is the sum of the terms that are
+    not contained in $R$ and do not cross its boundary. These act on the
+    complement of $R$, so the thermal state of $H_0$ is a product and gives $A$
+    the same expectation as the thermal state of $H_R$.
+\end{proof}
+
+\section{Clustering of correlations at high temperature}
+\label{sec:thermal_clustering}
+
+In this section $H=\sum_{k\in K}h_k$ is a finite sum of Hermitian terms with
+$\|h_k\|\le J$, where $h_k$ is supported on a set $T_k$ of sites, and $\rho$ is
+its thermal state at inverse temperature $\beta\in\R$. A set of terms is
+connected if it is connected in the graph joining terms whose supports meet.
+
+\begin{definition}[Distance and growth constant]
+    \label{def:terms_distance_growth}
+    \lean{ManyBody.Connects,
+        ManyBody.connectingDist,
+        ManyBody.termsDist,
+        ManyBody.HasGrowthConstant,
+        ManyBody.hasGrowthConstant_of_degree_le}
+    \leanok
+    \uses{def:hastings_cluster_of_terms, def:sites_crossing_terms}
+    The \emph{distance} $d(R,R')$ of two regions is $0$ if they meet, and
+    otherwise the smallest size of a connected set of terms, one of which meets
+    $R$ and one of which meets $R'$; it is $\infty$ if there is none. The
+    distance of a region $R$ and a set $F$ of terms is
+    $\min_{k\in F}d(R,T_k)$. The supports have \emph{growth constant} at most
+    $\alpha$ if for every term $k$ and every $m$ at most $\alpha^m$ connected
+    sets of $m$ terms contain $k$~\cite{Kliesch2014Locality}. If every support
+    meets at most $\Delta$ others, $\max(1,\Delta^2)$ is a growth constant.
+\end{definition}
+
+\begin{lemma}[Sum over the connecting sets]
+    \label{lem:sum_connecting_sets}
+    \lean{ManyBody.Connects.exists_mem_crossingTerms,
+        ManyBody.sum_connects_pow_le,
+        ManyBody.sum_connected_pow_le}
+    \leanok
+    \uses{def:terms_distance_growth}
+    Let the growth constant be at most $\alpha$, and let $w\ge0$ with
+    $\alpha w<1$. If $R$ and $R'$ are disjoint and $d(R,R')\ge L$, then the sum
+    of $w^{|C|}$ over the connected sets $C$ joining $R$ and $R'$ is at most
+    \begin{align}
+        \min(|\partial R|,|\partial R'|)\,\frac{(\alpha w)^L}{1-\alpha w}.
+        \notag
+    \end{align}
+    The sum of $w^{|C|}$ over all connected sets of at least $L\ge1$ terms is at
+    most $|K|(\alpha w)^L/(1-\alpha w)$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    A connected set joining $R$ to a region disjoint from it contains a term
+    crossing the boundary of $R$; otherwise every term meeting $R$ would lie in
+    $R$, and so would every term of the set. Hence at most
+    $|\partial R|\alpha^m$ of the sets have $m$ terms, and $m\ge L$. Sum the
+    geometric series.
+\end{proof}
+
+\begin{lemma}[Alternating sums of a function of sets]
+    \label{lem:set_function_parts}
+    \lean{ClusterExpansion.setPart,
+        ClusterExpansion.setPart_eq_sum,
+        ClusterExpansion.sum_admissible_setPart_eq_zero,
+        ClusterExpansion.norm_sum_nonempty_admissible_le,
+        ClusterExpansion.norm_le_exp_sum_largeConnected_sub_one}
+    \leanok
+    \uses{def:hastings_truncated_expansion}
+    Let $g$ be a function on the subsets of $K$ with values in a normed space,
+    and for disjoint $B,C\subseteq K$ put
+    $g_{B,C}=\sum_{D\subseteq C}(-1)^{|D|}g\bigl(K\setminus(B\cup D)\bigr)$. Let
+    the family of large sets be closed under passing to larger sets, and suppose
+    that $g(D)=0$ whenever no cluster of $D$ is large. If
+    $\|g_{B,C}\|\le M w^{|C|}$ for all disjoint $B$ and $C$, then
+    \begin{align}
+        \|g(K)\|\le M\Bigl(\exp\Bigl(\sum_Cw^{|C|}\Bigr)-1\Bigr),
+        \label{eq:set_function_parts}
+    \end{align}
+    where $C$ runs over the large connected sets.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_word_large_clusters}
+    Write $g(S)=\sum_{E\subseteq S}f(E)$. Then $g_{B,C}$ is the sum of $f(E)$
+    over the sets $E$ containing $C$ and disjoint from $B$, and $f(E)=0$ if no
+    cluster of $E$ is large, since the same holds for every subset of $E$. By
+    Lemma~\ref{thm:hastings_word_large_clusters}, the sum of
+    $(-1)^{|U|}g_{B,C}$ over the admissible families $U$ of large connected
+    sets, with $C=\bigcup U$ and $B$ the union of the boundaries, vanishes. The
+    empty family contributes $g(K)$, and the others at most
+    $M\prod_{C\in U}w^{|C|}$ each.
+\end{proof}
+
+\begin{lemma}[Alternating sum of a trace with two factors]
+    \label{lem:trace_two_factor_alternating}
+    \lean{Matrix.norm_trace_sum_powerset_mul_exp_mul_mul_exp_le,
+        ClusterExpansion.norm_setPart_trace_mul_exp_mul_exp_le}
+    \leanok
+    \uses{lem:set_function_parts}
+    Let $y_k\ge0$ with $\|y_k\|\le c$ for $k\in K$, let $p,q\ge0$ with $p+q=1$,
+    and let $g(S)=\Tr(O_1e^{pY_S}O_2e^{qY_S})$ with $Y_S=\sum_{k\in S}y_k$. For
+    disjoint $B$ and $C$,
+    \begin{align}
+        |g_{B,C}|\le\|O_1\|\,\|O_2\|\,(e^c-1)^{|C|}\,\Tr e^{Y_K}.
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Expanding both exponentials in the terms of $C$ by Duhamel's formula and
+    using H\"older's inequality for the resulting product bounds the
+    alternating sum by
+    $\|O_1\|\|O_2\|\prod_{k\in C}(e^{\|y_k\|}-1)\Tr e^{Y_S}$ with
+    $S=K\setminus(B\cup C)$. Since $y_k\ge0$, $\Tr e^{Y_S}\le\Tr e^{Y_K}$.
+\end{proof}
+
+\begin{lemma}[Covariance without a connecting cluster]
+    \label{lem:covariance_no_connecting_cluster}
+    \lean{ManyBody.trace_mul_mul_trace_one_of_disjoint,
+        ManyBody.trace_mul_exp_mul_trace_exp_eq_of_disjoint,
+        ManyBody.thermalCovarianceNumerator_eq_zero_of_noLargeCluster}
+    \leanok
+    \uses{def:terms_distance_growth}
+    Let $A$ and $B$ act on disjoint regions $R$ and $R'$, let $y_k$ act on
+    $T_k$, let $p+q=1$, and let $D$ be a set of terms none of whose clusters
+    joins $R$ and $R'$. With $Y=\sum_{k\in D}y_k$,
+    \begin{align}
+        \Tr\bigl(Ae^{pY}Be^{qY}\bigr)\Tr e^Y=\Tr(Ae^Y)\Tr(Be^Y).
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Let $Y_1$ be the sum of the terms in the clusters that meet $R$, and $Y_2$
+    the sum of the others. Then $A$ and $Y_1$ act on one region, and $B$ and
+    $Y_2$ on a region disjoint from it. The two groups commute, and the
+    normalized trace of a product over disjoint regions is the product of the
+    normalized traces.
+\end{proof}
+
+\begin{theorem}[Clustering of correlations with modified constants]
+    \label{thm:thermal_clustering}
+    \lean{ClusterExpansion.trace_doubled_eq,
+        ClusterExpansion.norm_thermalCovarianceNumerator_le,
+        ManyBody.clusteringRatio_lt_one_iff,
+        ManyBody.Interaction.norm_generalizedCovariance_le_exp_sub_one,
+        ManyBody.Interaction.norm_generalizedCovariance_le}
+    \leanok
+    \uses{def:generalized_covariance, def:terms_distance_growth}
+    Let the growth constant be at most $\alpha>0$, let $J>0$, and put
+    \begin{align}
+        \beta^*=\frac{\ln(1+1/\alpha)}{4J},\qquad
+        \xi=\bigl|\ln\bigl(\alpha(e^{4|\beta|J}-1)\bigr)\bigr|^{-1}.
+        \label{eq:thermal_clustering_constants}
+    \end{align}
+    Let $0<|\beta|<\beta^*$. Let $A$ and $B$ act on disjoint regions $R$ and
+    $R'$, let $a=\min(|\partial R|,|\partial R'|)$, and let $L\le d(R,R')$. For
+    every $\tau\in[0,1]$,
+    \begin{align}
+        \bigl|\operatorname{cov}_\rho^\tau(A,B)\bigr|\le
+        2\|A\|\|B\|\Bigl(\exp\Bigl(\frac{a\,e^{-L/\xi}}{1-e^{-1/\xi}}\Bigr)-1\Bigr).
+        \label{eq:thermal_clustering_exp}
+    \end{align}
+    If moreover $a\,e^{-L/\xi}\le\ln3\,(1-e^{-1/\xi})$, then
+    \begin{align}
+        \bigl|\operatorname{cov}_\rho^\tau(A,B)\bigr|\le
+        \frac{4a\,\|A\|\|B\|}{\ln3\,(1-e^{-1/\xi})}\,e^{-L/\xi}.
+        \label{eq:thermal_clustering}
+    \end{align}
+    The constants $\beta^*$ and $\xi$ do not depend on the number of sites. The
+    source~\cite{Kliesch2014Locality} states~(\ref{eq:thermal_clustering}) with
+    $\alpha e^{2|\beta|J}(e^{2|\beta|J}-1)$ in place of
+    $\alpha(e^{4|\beta|J}-1)$; its proof omits the cost of the boundary of a
+    cluster \cite{gap:kgkre14_cluster_boundary_cost}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:generalized_covariance_gibbs, lem:sum_connecting_sets,
+        lem:set_function_parts, lem:trace_two_factor_alternating,
+        lem:covariance_no_connecting_cluster}
+    Put $y_k=-\beta h_k+|\beta|J\,\mathbf 1$, so that $0\le y_k$ and
+    $\|y_k\|\le2|\beta|J$. By Lemma~\ref{lem:generalized_covariance_gibbs} the
+    covariance is the quotient~(\ref{eq:generalized_covariance_gibbs}) with
+    $Y=\sum_ky_k$. On two copies of the system, with
+    $\hat A=A\otimes\mathbf 1-\mathbf 1\otimes A$ and
+    $\hat y_k=y_k\otimes\mathbf 1+\mathbf 1\otimes y_k$, twice its numerator is
+    $\Tr(\hat Ae^{(1-\tau)\hat Y}\hat Be^{\tau\hat Y})$. Consider this trace as
+    a function of the set of terms, and call a set of terms large if it has a
+    term meeting $R$ and a term meeting $R'$. By
+    Lemma~\ref{lem:covariance_no_connecting_cluster} the function vanishes on
+    sets without a large cluster. Lemma~\ref{lem:trace_two_factor_alternating}
+    with $c=4|\beta|J$ and Lemma~\ref{lem:set_function_parts} bound it, and
+    Lemma~\ref{lem:sum_connecting_sets} bounds the sum over the connecting
+    sets. This is~(\ref{eq:thermal_clustering_exp}). By convexity
+    $e^x-1\le2x/\ln3$ for $0\le x\le\ln3$, which
+    gives~(\ref{eq:thermal_clustering}).
+\end{proof}
+
+\begin{corollary}[Locality of temperature with modified constants]
+    \label{cor:locality_of_temperature}
+    \lean{ManyBody.Interaction.norm_trace_gibbsState_sub_truncated_le,
+        ManyBody.Interaction.traceNorm_regionMatrix_gibbsState_sub_truncated_le}
+    \leanok
+    \uses{def:terms_distance_growth}
+    Let $\alpha$, $J$, $\beta$ and $\xi$ be as in
+    Theorem~\ref{thm:thermal_clustering}. Let $S\subseteq R$ be regions, let
+    $1\le L\le d(S,\partial R)$, and let
+    $|\partial S|e^{-L/\xi}\le\ln3\,(1-e^{-1/\xi})$. The marginals on $S$ of
+    the thermal states of $H$ and of the truncated Hamiltonian $H_R$ satisfy
+    \begin{align}
+        \|\rho[H]_S-\rho[H_R]_S\|_1\le
+        \frac{4|\partial S||\partial R|}{\ln3}\,
+        \frac{|\beta|J}{1-e^{-1/\xi}}\,e^{-L/\xi}.
+        \label{eq:locality_of_temperature}
+    \end{align}
+    The source~\cite{Kliesch2014Locality} states this with the constants
+    described in Theorem~\ref{thm:thermal_clustering}
+    \cite{gap:kgkre14_cluster_boundary_cost}.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:thermal_truncation_formula, thm:thermal_clustering}
+    Every Hamiltonian $H-(1-s)H_{\partial R}$ with $s\in[0,1]$ is a sum of terms
+    of norm at most $J$ with the same supports. Apply
+    Theorem~\ref{thm:thermal_clustering} to each of the terms
+    of $H_{\partial R}$ in~(\ref{eq:thermal_truncation_formula}), and take the
+    supremum over the operators $A$ on $S$ with $\|A\|\le1$.
+\end{proof}
+
+\section{Approximation by operators in product form}
+\label{sec:thermal_product_form}
+
+\begin{theorem}[Approximation of a thermal state with modified constants]
+    \label{thm:thermal_product_form}
+    \lean{ManyBody.ClusterExpansion.exists_productForm_smul_truncatedExp_card_index,
+        ManyBody.Interaction.exists_productForm_traceNorm_gibbsState_sub_le}
+    \leanok
+    \uses{def:terms_distance_growth}
+    Let $\|h_k\|\le J$ for the $N$ terms of $H$, let the growth constant be at
+    most $\alpha$, and let $r=\alpha(e^{2|\beta|J}-1)<1$. For every $L\ge1$
+    there is a Hermitian operator $\rho_L$ with
+    \begin{align}
+        \|\rho-\rho_L\|_1\le\exp\Bigl(\frac{N\,r^L}{1-r}\Bigr)-1
+        \label{eq:thermal_product_form}
+    \end{align}
+    of the form
+    \begin{align}
+        \rho_L=\sum_k\Bigl(\prod_xa_x(k)\Bigr)\bigotimes_xb_x(k_x),
+        \notag
+    \end{align}
+    where $a_x(k)$ depends only on the indices $k_{x'}$ at sites $x'$ with
+    $d(x,x')<L$. The index $k_x$ takes at most $(2^{M_x}+1)d_x^2$ values, where
+    $d_x$ is the dimension at $x$ and $M_x$ is the number of terms acting on a
+    site at distance less than $L$ from $x$. The
+    source~\cite{Kliesch2014Locality,Hastings2006Solving} has
+    $\alpha e^{|\beta|J}(e^{|\beta|J}-1)$ in place of $r$, and $d_x^2$ values of
+    the index \cite{gap:kgkre14_cluster_boundary_cost}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_truncation_inclusion_exclusion,
+        lem:trace_two_factor_alternating, lem:sum_connecting_sets,
+        lem:set_function_parts}
+    Shift the terms by a multiple of the identity so that
+    $y_k=-\beta h_k\ge0$ and $\|y_k\|\le2|\beta|J$; the thermal state does not
+    change. Call a set of terms large if its supports contain two sites at
+    distance at least $L$; a large connected set has at least $L$ terms. Let
+    $\rho_L$ be the truncated operator of
+    Definition~\ref{def:hastings_truncated_expansion} divided by $\Tr e^{-\beta H}$. By
+    Lemma~\ref{thm:hastings_truncation_inclusion_exclusion} the difference is a
+    signed sum over nonempty admissible families of large connected sets.
+    Pair it with an operator of norm at most $1$ and apply
+    Lemma~\ref{lem:trace_two_factor_alternating} with $p=1$, $q=0$ and
+    $O_2=\mathbf 1$, and then Lemma~\ref{lem:sum_connecting_sets}. The product
+    form is that of Hastings: the index at a site is the label of the cluster
+    containing the site together with a matrix unit.
+\end{proof}
+
+\section{The KMS condition}
+\label{sec:thermal_kms}
+
+\begin{theorem}[The KMS condition of a finite system]
+    \label{thm:thermal_kms}
+    \lean{ManyBody.trace_gibbsState_mul_kms,
+        ManyBody.exists_differentiable_kms,
+        ManyBody.eq_gibbsState_of_kms}
+    \leanok
+    Let $H$ be a Hermitian matrix, let $\beta\in\R$, and let
+    $\tau_z(B)=e^{izH}Be^{-izH}$ for $z\in\C$. The thermal state $\rho$ of $H$
+    at inverse temperature $\beta$ satisfies~\cite{HaagHugenholtzWinnink1967}
+    \begin{align}
+        \tr\bigl(\rho A\,\tau_{i\beta}(B)\bigr)=\tr(\rho BA)
+        \label{eq:thermal_kms}
+    \end{align}
+    for all matrices $A$ and $B$, and $z\mapsto\tr(\rho A\,\tau_z(B))$ is an
+    entire function with the value $\tr(\rho\,\tau_t(B)A)$ at $z=t+i\beta$ for
+    real $t$. Conversely, a matrix $\rho$ of trace one that
+    satisfies~(\ref{eq:thermal_kms}) for all $A$ and $B$ is the thermal state.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Since $\tau_{i\beta}(B)=e^{-\beta H}Be^{\beta H}$, the first claim is the
+    cyclicity of the trace, and the second is the first for $\tau_t(B)$.
+    Conversely, (\ref{eq:thermal_kms}) for all $A$ gives
+    $e^{-\beta H}Be^{\beta H}\rho=\rho B$, so $e^{\beta H}\rho$ commutes with
+    every matrix $B$ and is a multiple of the identity. The trace fixes the
+    multiple.
+\end{proof}

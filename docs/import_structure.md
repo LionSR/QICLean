@@ -47,6 +47,7 @@ module only for the notation or the tactic extensions declared in it can be igno
 | `ManyBody/Sites` | matrix foundations, single-system channels |
 | `ManyBody/Dynamics` | matrix foundations, channels, Sites |
 | `ManyBody/Hamiltonian` | matrix foundations, channels, Sites, Dynamics |
+| `ManyBody/Thermal` | matrix foundations, channels, Entropy, Sites, Dynamics, Hamiltonian, `ManyBody/Entropy` |
 | `ManyBody/ChargeTransport` | matrix foundations, channels, Sites, Dynamics, Hamiltonian |
 | `ManyBody/PoissonWord` | matrix foundations, channels, Entropy, Probability, Sites, Dynamics, Hamiltonian |
 | `ManyBody/ReflectionPositivity` | matrix foundations, channels, Entropy, Sites, Dynamics, Hamiltonian, `ManyBody/Entropy` (Gibbs states) |
@@ -82,7 +83,7 @@ alternative interaction, support or evolution definitions.
 Matrix foundations means `Algebra`, `Analysis`, `Spectral`; single-system
 channels means `Channel`, `Kraus`. `Sites`, `Dynamics` and `Hamiltonian` may
 also import `Entropy` (entropy of one or two systems). The single-system layers
-below, and the many-body layers `ManyBody/Entropy`, `ManyBody/Subspace`,
+below, and the many-body layers `ManyBody/Entropy`, `ManyBody/Subspace`, `ManyBody/Thermal`,
 `ManyBody/Replica` and `ManyBody/PoissonWord` that hold the regional modules moved out of them, are
 described in `docs/library_layers.md`. Lower prerequisites remain available at
 higher layers. Specific prefixes own modules before the enclosing `Circuit`

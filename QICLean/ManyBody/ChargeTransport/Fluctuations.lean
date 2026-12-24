@@ -5,14 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Analysis.Exponential.VectorVariance
 public import QICLean.ManyBody.ChargeTransport.Charge
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
 public import QICLean.ManyBody.Sites.GraphBall
 public import QICLean.ManyBody.Sites.RegionExpectation
-public import QICLean.Analysis.Exponential.VectorVariance
-import QICLean.Analysis.Norm.ApproximateProjector
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.GroundProjection
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.Locality
