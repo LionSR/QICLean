@@ -14,6 +14,7 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import QICLean.Algebra.Matrix.InvariantBlocks
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # General operator monotonicity and positive-map Jensen inequalities
@@ -565,41 +566,17 @@ private theorem supportProj_le_of_subunital
           rw [Finset.lt_inf'_iff]
           intro i hi
           exact lt_of_le_of_ne (hA.eigenvalues_nonneg i) (Ne.symm (Finset.mem_filter.mp hi).2)
+        have hγ : μmin • PA ≤ A := hA.isHermitian.smul_supportProj_le_of_spectral_gap
+          fun e he ↦ by
+            rw [hA.isHermitian.spectrum_real_eq_range_eigenvalues] at he
+            obtain ⟨i, rfl⟩ := he
+            by_cases hi : hA.isHermitian.eigenvalues i = 0
+            · exact Or.inl hi
+            · exact Or.inr (Finset.inf'_le (f := fun j ↦ hA.isHermitian.eigenvalues j)
+                (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩))
         refine ⟨μmin⁻¹, inv_pos.mpr hμpos, ?_⟩
-        rw [Matrix.le_iff]
-        have hEq : μmin⁻¹ • A - PA = hA.isHermitian.eigenvectorUnitary.val *
-            diagonal (fun i ↦ ((μmin⁻¹ * hA.isHermitian.eigenvalues i -
-              if hA.isHermitian.eigenvalues i ≠ 0 then 1 else 0 : ℝ) : ℂ)) *
-            star hA.isHermitian.eigenvectorUnitary.val := by
-          have hA_part : μmin⁻¹ • A = hA.isHermitian.eigenvectorUnitary.val *
-              (μmin⁻¹ • diagonal (fun i ↦ (hA.isHermitian.eigenvalues i : ℂ))) *
-              star hA.isHermitian.eigenvectorUnitary.val := by
-            conv_lhs => rw [hA.isHermitian.spectral_form]
-            rw [← Matrix.smul_mul, ← Matrix.mul_smul]
-          have hPA_part : PA = hA.isHermitian.eigenvectorUnitary.val *
-              diagonal (fun i ↦ if hA.isHermitian.eigenvalues i ≠ 0 then (1 : ℂ) else 0) *
-              star hA.isHermitian.eigenvectorUnitary.val := rfl
-          rw [hA_part, hPA_part, ← Matrix.sub_mul, ← Matrix.mul_sub]
-          congr 2; ext i j
-          by_cases hij : i = j
-          · subst hij
-            by_cases hi : hA.isHermitian.eigenvalues i = 0 <;> simp [hi, Complex.real_smul]
-          · simp [diagonal_apply_ne _ hij]
-        rw [hEq, Matrix.star_eq_conjTranspose]
-        have hd_psd : (diagonal (fun i ↦ ((μmin⁻¹ * hA.isHermitian.eigenvalues i -
-            if hA.isHermitian.eigenvalues i ≠ 0 then 1 else 0 : ℝ) : ℂ))).PosSemidef := by
-          refine PosSemidef.diagonal fun i ↦ Complex.le_def.mpr ⟨?_, rfl⟩
-          by_cases hi : hA.isHermitian.eigenvalues i = 0
-          · simp [hi]
-          · have hge : μmin ≤ hA.isHermitian.eigenvalues i :=
-              Finset.inf'_le (f := fun j ↦ hA.isHermitian.eigenvalues j)
-                (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩)
-            have hnn : 0 ≤ μmin⁻¹ * hA.isHermitian.eigenvalues i - 1 := by
-              rw [sub_nonneg, inv_mul_eq_div, one_le_div hμpos]
-              exact hge
-            simpa [hi] using hnn
-        simpa [conjTranspose_conjTranspose] using
-          hd_psd.conjTranspose_mul_mul_same hA.isHermitian.eigenvectorUnitary.valᴴ
+        calc PA = μmin⁻¹ • (μmin • PA) := by rw [smul_smul, inv_mul_cancel₀ hμpos.ne', one_smul]
+          _ ≤ μmin⁻¹ • A := smul_le_smul_of_nonneg_left hγ (inv_nonneg.mpr hμpos.le)
       · refine ⟨1, zero_lt_one, ?_⟩
         have hPA0 : PA = 0 := by
           have hall : ∀ i, hA.isHermitian.eigenvalues i = 0 := by
