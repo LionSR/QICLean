@@ -431,6 +431,31 @@ noncomputable def correctionWord
       (fun p ↦ (swapIn S₁ S₂ Y).system q p × (swapIn S₂ S₁ Y).system q p) :=
   PartyCircuit.localOps (Function.update (fun _ ↦ 1) P₀ (correctionAt S₁ S₂ Y P₀ Z hZ σ))
 
+omit [Fintype P] in
+/-- If `P₀` owns every site outside `B`, then two configurations of a sheet agree on `B` exactly
+when their parts at `P₀` agree on the sites of `B` it owns and their other parts are equal. -/
+private theorem forall_mem_eq_iff_complSplitEquiv (S : Sheet ι P) {B : Finset ι} {P₀ : P}
+    (hU : ∀ x ∉ B, S.owner x = P₀) (y x : ∀ p, S.system q p) :
+    ((complSplitEquiv q S hU (y P₀)).1 = (complSplitEquiv q S hU (x P₀)).1 ∧
+        ∀ r ≠ P₀, y r = x r) ↔
+      ∀ v ∈ B, blockConfigEquiv S.owner (fun _ ↦ Fin q) y v =
+        blockConfigEquiv S.owner (fun _ ↦ Fin q) x v := by
+  constructor
+  · rintro ⟨h₁, h₂⟩ v hv
+    by_cases hvP : S.owner v = P₀
+    · rw [blockConfigEquiv_apply_of_eq S.owner y hvP, blockConfigEquiv_apply_of_eq S.owner x hvP]
+      exact congrFun h₁ ⟨v, hv, hvP⟩
+    · rw [blockConfigEquiv_apply_of_eq S.owner y rfl, blockConfigEquiv_apply_of_eq S.owner x rfl,
+        h₂ _ hvP]
+  · refine fun h ↦ ⟨funext fun w ↦ ?_, fun r hr ↦ funext fun v ↦ ?_⟩
+    · have h' := h w w.property.1
+      rwa [blockConfigEquiv_apply_of_eq S.owner y w.property.2,
+        blockConfigEquiv_apply_of_eq S.owner x w.property.2] at h'
+    · have hvr := (mem_blockPreimage_singleton _).mp v.property
+      have h' := h v (by_contra fun hvB ↦ hr (hvr.symm.trans (hU v hvB)))
+      rwa [blockConfigEquiv_apply_of_eq S.owner y hvr,
+        blockConfigEquiv_apply_of_eq S.owner x hvr] at h'
+
 /-- **The corrections in canonical coordinates** are `D_U F_A`. Source: `05-frames.tex`,
 lines 504–515. -/
 theorem op_correctionWord
@@ -490,47 +515,17 @@ theorem op_correctionWord
       ∀ v ∈ Z ∩ Y ∪ Z \ Y,
         (twoConfigEquiv q S₁' S₂' y).1 v = (twoConfigEquiv q S₁' S₂' x).1 v ∧
           (twoConfigEquiv q S₁' S₂' y).2 v = (twoConfigEquiv q S₁' S₂' x).2 v := by
-    constructor
-    · rintro ⟨h₁, h₂⟩ v hv
-      constructor
-      · by_cases hvP : S₁'.owner v = P₀
-        · rw [twoConfigEquiv_fst_eq _ _ y hvP, twoConfigEquiv_fst_eq _ _ x hvP]
-          exact congrFun (congrArg (fun f ↦ f.1) h₁) ⟨v, hv, hvP⟩
-        · rw [twoConfigEquiv_fst_eq _ _ y rfl, twoConfigEquiv_fst_eq _ _ x rfl,
-            h₂ _ (Finset.mem_erase.mpr ⟨hvP, Finset.mem_univ _⟩)]
-      · by_cases hvP : S₂'.owner v = P₀
-        · rw [twoConfigEquiv_snd_eq _ _ y hvP, twoConfigEquiv_snd_eq _ _ x hvP]
-          exact congrFun (congrArg (fun f ↦ f.2) h₁) ⟨v, hv, hvP⟩
-        · rw [twoConfigEquiv_snd_eq _ _ y rfl, twoConfigEquiv_snd_eq _ _ x rfl,
-            h₂ _ (Finset.mem_erase.mpr ⟨hvP, Finset.mem_univ _⟩)]
-    · intro h
-      refine ⟨Prod.ext (funext fun w ↦ ?_) (funext fun w ↦ ?_), fun r hr ↦ ?_⟩
-      · have h' := (h w w.property.1).1
-        rwa [twoConfigEquiv_fst_eq _ _ y w.property.2,
-          twoConfigEquiv_fst_eq _ _ x w.property.2] at h'
-      · have h' := (h w w.property.1).2
-        rwa [twoConfigEquiv_snd_eq _ _ y w.property.2,
-          twoConfigEquiv_snd_eq _ _ x w.property.2] at h'
-      have hrP := Finset.ne_of_mem_erase hr
-      refine Prod.ext (funext fun v ↦ ?_) (funext fun v ↦ ?_)
-      · have hvr := (mem_blockPreimage_singleton _).mp v.property
-        have hvB : (v : ι) ∈ Z ∩ Y ∪ Z \ Y := by
-          by_contra hvB
-          exact hrP (hvr.symm.trans (hU₁ v hvB))
-        have h' := (h v hvB).1
-        rwa [twoConfigEquiv_fst_eq _ _ y hvr, twoConfigEquiv_fst_eq _ _ x hvr] at h'
-      · have hvr := (mem_blockPreimage_singleton _).mp v.property
-        have hvB : (v : ι) ∈ Z ∩ Y ∪ Z \ Y := by
-          by_contra hvB
-          exact hrP (hvr.symm.trans (hU₂ v hvB))
-        have h' := (h v hvB).2
-        rwa [twoConfigEquiv_snd_eq _ _ y hvr, twoConfigEquiv_snd_eq _ _ x hvr] at h'
+    have e₁ := forall_mem_eq_iff_complSplitEquiv S₁' hU₁ (fun p ↦ (y p).1) fun p ↦ (x p).1
+    have e₂ := forall_mem_eq_iff_complSplitEquiv S₂' hU₂ (fun p ↦ (y p).2) fun p ↦ (x p).2
+    refine Iff.trans ?_ ((and_congr e₁ e₂).trans ?_)
+    · simp only [Prod.ext_iff, Finset.mem_erase, Finset.mem_univ, and_true]
+      exact ⟨fun h ↦ ⟨⟨h.1.1, fun r hr ↦ (h.2 r hr).1⟩, h.1.2, fun r hr ↦ (h.2 r hr).2⟩,
+        fun h ↦ ⟨⟨h.1.1, h.2.1⟩, fun r hr ↦ ⟨h.1.2 r hr, h.2.2 r hr⟩⟩⟩
+    · exact ⟨fun h v hv ↦ ⟨h.1 v hv, h.2 v hv⟩, fun h ↦ ⟨fun v hv ↦ (h v hv).1,
+        fun v hv ↦ (h v hv).2⟩⟩
   rw [hW y, hW x]
-  split_ifs with h₁ h₂ h₂
-  · rfl
-  · exact absurd ((hP.trans hZcut.symm).mp h₁) h₂
-  · exact absurd ((hP.trans hZcut.symm).mpr h₂) h₁
-  · rfl
+  simp only [hP.trans hZcut.symm]
+  rfl
 
 omit [Fintype P] in
 /-- The corrections of an exchange are allowed. -/
