@@ -175,6 +175,74 @@ theorem nearestNeighbour_neg {ℓ : ℕ} (z : Torus d ℓ) :
 theorem nearestNeighbour_nonneg {ℓ : ℕ} (z : Torus d ℓ) : 0 ≤ nearestNeighbour z :=
   Finset.sum_nonneg fun j _ ↦ by split_ifs <;> norm_num
 
+theorem nearestNeighbour_ne_zero_iff {ℓ : ℕ} {z : Torus d ℓ} :
+    nearestNeighbour z ≠ 0 ↔ ∃ j, z = Pi.single j 1 ∨ z = -Pi.single j 1 := by
+  constructor
+  · intro h
+    obtain ⟨j, -, hj⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
+    refine ⟨j, ?_⟩
+    by_contra hc
+    rw [not_or] at hc
+    simp [hc.1, hc.2] at hj
+  · rintro ⟨j, hj⟩
+    refine (Finset.sum_pos' (fun i _ ↦ by split_ifs <;> norm_num) ⟨j, Finset.mem_univ j, ?_⟩).ne'
+    rcases hj with hj | hj <;> rw [ite_eq_left (c := z = _) hj] <;> split_ifs <;> norm_num
+
+/-- Two neighbours of the torus are exchanged by a reflection across the plane between them. -/
+theorem exists_torusReflection_of_adjacent [NeZero m] {x y : Torus d (2 * m)}
+    (h : nearestNeighbour (x - y) ≠ 0) : ∃ i a w, x = torusReflection m i a (.inl w) ∧
+      y = torusReflection m i a (.inr w) := by
+  have hm := NeZero.pos m
+  obtain ⟨j, hj⟩ := nearestNeighbour_ne_zero_iff.mp h
+  have h2 : (2 : ZMod (2 * m)) * m = 0 := by exact_mod_cast ZMod.natCast_self (2 * m)
+  have hne : ∀ k, k ≠ j → y k = x k := fun k hk ↦ by
+    have : (x - y) k = 0 := by rcases hj with hj | hj <;> rw [hj] <;> simp [Pi.single_eq_of_ne hk]
+    exact (sub_eq_zero.mp this).symm
+  rcases hj with hj | hj
+  · have hy : x j - y j = 1 := by rw [← Pi.sub_apply, hj, Pi.single_eq_same]
+    refine ⟨j, x j + ((m - 1 : ℕ) : ZMod (2 * m)), ⟨x, ?_⟩, rfl, ?_⟩
+    · rw [add_sub_cancel_left, ZMod.val_natCast_of_lt (by omega)]; omega
+    · rw [torusReflection_inr]
+      funext k
+      by_cases hk : k = j
+      · subst hk
+        have hc : ((m - 1 : ℕ) : ZMod (2 * m)) = m - 1 := by rw [Nat.cast_sub hm, Nat.cast_one]
+        rw [torusReflect_self]
+        change y k = 2 * (x k + ((m - 1 : ℕ) : ZMod (2 * m))) + 1 - x k
+        linear_combination -hy - h2 - 2 * hc
+      · rw [torusReflect_of_ne hk, hne k hk]
+  · have hy : x j - y j = -1 := by rw [← Pi.sub_apply, hj, Pi.neg_apply, Pi.single_eq_same]
+    refine ⟨j, x j, ⟨x, ?_⟩, rfl, ?_⟩
+    · rw [sub_self, ZMod.val_zero]; exact hm
+    · rw [torusReflection_inr]
+      funext k
+      by_cases hk : k = j
+      · subst hk
+        rw [torusReflect_self]
+        linear_combination -hy
+      · rw [torusReflect_of_ne hk, hne k hk]
+
+/-- A function on the torus that takes equal values at neighbours is constant. -/
+theorem eq_of_eq_nearestNeighbour {ℓ : ℕ} [NeZero ℓ] {α : Type*} {f : Torus d ℓ → α}
+    (hf : ∀ x y, nearestNeighbour (x - y) ≠ 0 → f x = f y) (x y : Torus d ℓ) : f x = f y := by
+  -- the periods of `f` form a subgroup
+  let P : AddSubgroup (Torus d ℓ) :=
+    { carrier := {t | ∀ x, f (x + t) = f x}
+      zero_mem' := fun x ↦ by rw [add_zero]
+      add_mem' := fun {s t} hs ht x ↦ by rw [← add_assoc, ht, hs]
+      neg_mem' := fun {t} ht x ↦ by rw [← ht (x + -t), neg_add_cancel_right] }
+  have h1 : ∀ j, (Pi.single j 1 : Torus d ℓ) ∈ P := fun j x ↦
+    hf _ _ (nearestNeighbour_ne_zero_iff.mpr ⟨j, .inl (add_sub_cancel_left _ _)⟩)
+  have h2 : ∀ z, z ∈ P := fun z ↦ by
+    rw [← Finset.univ_sum_single z]
+    refine sum_mem fun j _ ↦ ?_
+    have : (Pi.single j (z j) : Torus d ℓ) = (z j).val • Pi.single j 1 := by
+      rw [← Pi.single_smul, nsmul_one, ZMod.natCast_zmod_val]
+    rw [this]
+    exact nsmul_mem (h1 j) _
+  have := h2 (x - y) y
+  rwa [add_sub_cancel] at this
+
 /-- The nearest-neighbour coupling is invariant under the reflections. -/
 theorem nearestNeighbour_torusReflect {ℓ : ℕ} (i : Fin d) (a : ZMod ℓ) (x y : Torus d ℓ) :
     nearestNeighbour (torusReflect i a x - torusReflect i a y) = nearestNeighbour (x - y) := by

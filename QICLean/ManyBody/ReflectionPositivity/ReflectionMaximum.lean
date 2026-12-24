@@ -37,16 +37,6 @@ namespace ManyBody
 
 variable {V α : Type*}
 
-private theorem reflectLeft_comp {W β : Type*} (e : W ⊕ W ≃ V) (g : α → β) (f : V → α) :
-    reflectLeft e (g ∘ f) = g ∘ reflectLeft e f := by
-  funext v
-  obtain ⟨w | w, rfl⟩ := e.surjective v <;> simp
-
-private theorem reflectRight_comp {W β : Type*} (e : W ⊕ W ≃ V) (g : α → β) (f : V → α) :
-    reflectRight e (g ∘ f) = g ∘ reflectRight e f := by
-  funext v
-  obtain ⟨w | w, rfl⟩ := e.surjective v <;> simp
-
 open scoped Classical in
 /-- The number of ordered pairs of neighbours at which the field takes different values. -/
 private noncomputable def jumps [Fintype V] (A : V → V → Prop) (f : V → α) : ℕ :=

@@ -12,6 +12,7 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 import QICLean.Algebra.PartialTrace
 import QICLean.Analysis.Exponential.ReflectionPositiveTrace
 import Mathlib.Analysis.InnerProductSpace.Positive
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Matrix.Normed
 
 /-!
@@ -95,6 +96,16 @@ theorem reflectRight_inl (e : W ⊕ W ≃ V) (f : V → α) (w : W) :
 theorem reflectRight_inr (e : W ⊕ W ≃ V) (f : V → α) (w : W) :
     reflectRight e f (e (.inr w)) = f (e (.inr w)) := by simp [reflectRight]
 
+theorem reflectLeft_comp {β : Type*} (e : W ⊕ W ≃ V) (g : α → β) (f : V → α) :
+    reflectLeft e (g ∘ f) = g ∘ reflectLeft e f := by
+  funext v
+  obtain ⟨w | w, rfl⟩ := e.surjective v <;> simp
+
+theorem reflectRight_comp {β : Type*} (e : W ⊕ W ≃ V) (g : α → β) (f : V → α) :
+    reflectRight e (g ∘ f) = g ∘ reflectRight e f := by
+  funext v
+  obtain ⟨w | w, rfl⟩ := e.surjective v <;> simp
+
 end Fields
 
 /-- The coupling `K` between the sites of two copies of `W` is reflection positive: it is
@@ -108,6 +119,12 @@ structure IsReflectionPositive (e : W ⊕ W ≃ V) (K : V → V → ℝ) : Prop 
   inl_inl : ∀ w w', K (e (.inl w)) (e (.inl w')) = K (e (.inr w)) (e (.inr w'))
   /-- The coupling between the two copies is positive semidefinite. -/
   posSemidef : (Matrix.of fun w w' ↦ K (e (.inl w)) (e (.inr w'))).PosSemidef
+
+/-- A nonnegative multiple of a reflection positive coupling is reflection positive. -/
+theorem IsReflectionPositive.const_mul {e : W ⊕ W ≃ V} {K : V → V → ℝ}
+    (h : IsReflectionPositive e K) {c : ℝ} (hc : 0 ≤ c) :
+    IsReflectionPositive e fun x y ↦ c * K x y :=
+  ⟨fun x y ↦ by rw [h.symm], fun w w' ↦ by rw [h.inl_inl], h.posSemidef.smul hc⟩
 
 variable [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W] [Fintype S] [DecidableEq S]
   [Fintype κ]
