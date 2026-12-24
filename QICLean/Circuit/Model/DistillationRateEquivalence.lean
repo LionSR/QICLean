@@ -171,52 +171,112 @@ end PositiveRateEquivalence
 
 section ShorSmolinTerhal
 
+/-- **A local filter cannot create distillability.** If local operators turn `N` copies of `ρ`
+into a positive multiple of `K` copies of `ρ'` and `ρ'` is `K`-distillable, then `ρ` is
+`N`-distillable: compose the filters. -/
+theorem _root_.QuantumInfo.IsNDistillable.of_localFilter {A B A' B' : Type} [Fintype A] [Fintype B]
+    [Fintype A'] [Fintype B'] {N K : ℕ} (hN : 0 < N) {ρ : Matrix (A × B) (A × B) ℂ}
+    {ρ' : Matrix (A' × B') (A' × B') ℂ} (hρ : ρ.IsHermitian) (hρ' : ρ'.IsHermitian) {c : ℝ}
+    (hc : 0 < c) (VA : Matrix (Fin K → A') (Fin N → A) ℂ) (VB : Matrix (Fin K → B') (Fin N → B) ℂ)
+    (h : (VA ⊗ₖ VB) * bipartiteCopies N ρ * (VA ⊗ₖ VB)ᴴ = (c : ℂ) • bipartiteCopies K ρ')
+    (hd : IsNDistillable K ρ') : IsNDistillable N ρ := by
+  obtain ⟨_, KA, KB, hgt⟩ :=
+    (isNDistillable_iff_exists_localFilter_bellOverlap_gt_half_trace K hρ').mp hd
+  refine (isNDistillable_iff_exists_localFilter_bellOverlap_gt_half_trace N hρ).mpr
+    ⟨hN, KA * VA, KB * VB, ?_⟩
+  have hmul : ((KA * VA) ⊗ₖ (KB * VB)) * bipartiteCopies N ρ * ((KA * VA) ⊗ₖ (KB * VB))ᴴ =
+      c • ((KA ⊗ₖ KB) * bipartiteCopies K ρ' * (KA ⊗ₖ KB)ᴴ) := by
+    calc _ = (KA ⊗ₖ KB) * ((VA ⊗ₖ VB) * bipartiteCopies N ρ * (VA ⊗ₖ VB)ᴴ) * (KA ⊗ₖ KB)ᴴ := by
+          rw [Matrix.mul_kronecker_mul, Matrix.conjTranspose_mul]
+          simp only [Matrix.mul_assoc]
+      _ = _ := by
+          rw [h, Matrix.mul_smul, Matrix.smul_mul]
+          exact Complex.coe_smul c _
+  dsimp only
+  rw [hmul, Matrix.maxEntangledOverlap_smul_real, Matrix.trace_smul, Complex.smul_re, smul_eq_mul]
+  nlinarith
+
+/-- The filter `A' → A` reading the coordinates of an inclusion of local bases: if `N` copies of
+`ρ` restrict to a positive multiple of `K` copies of a `K`-distillable `ρ'`, then `ρ` is
+`N`-distillable. -/
+theorem _root_.QuantumInfo.IsNDistillable.of_submatrix {A B A' B' : Type} [Fintype A] [Fintype B]
+    [Fintype A'] [Fintype B'] {N K : ℕ} (hN : 0 < N) {ρ : Matrix (A × B) (A × B) ℂ}
+    {ρ' : Matrix (A' × B') (A' × B') ℂ} (hρ : ρ.IsHermitian) (hρ' : ρ'.IsHermitian) {c : ℝ}
+    (hc : 0 < c) (f : (Fin K → A') → Fin N → A) (g : (Fin K → B') → Fin N → B)
+    (h : (bipartiteCopies N ρ).submatrix (Prod.map f g) (Prod.map f g) =
+      (c : ℂ) • bipartiteCopies K ρ')
+    (hd : IsNDistillable K ρ') : IsNDistillable N ρ := by
+  classical
+  refine hd.of_localFilter hN hρ hρ' hc ((1 : Matrix _ _ ℂ).submatrix f id)
+    ((1 : Matrix _ _ ℂ).submatrix g id) (.trans ?_ h)
+  have hV : ((1 : Matrix (Fin N → A) (Fin N → A) ℂ).submatrix f id) ⊗ₖ
+      ((1 : Matrix (Fin N → B) (Fin N → B) ℂ).submatrix g id) =
+      (1 : Matrix ((Fin N → A) × (Fin N → B)) _ ℂ).submatrix (Prod.map f g) id := by
+    rw [← Matrix.one_kronecker_one]
+    rfl
+  rw [hV]
+  ext x y
+  simp [Matrix.mul_apply, Matrix.one_apply]
+
 /-- Blocking `N` copies preserves finite-copy undistillability. -/
 theorem isFiniteCopyUndistillable_bipartiteCopies {A B : Type} [Fintype A] [Fintype B]
     (N : ℕ) {ρ : Matrix (A × B) (A × B) ℂ} (hρ : ρ.PosSemidef)
     (hundist : IsFiniteCopyUndistillable ρ) :
     IsFiniteCopyUndistillable (bipartiteCopies N ρ) := by
-  cases N with
-  | zero =>
-      apply isFiniteCopyUndistillable_of_partialTransposeLeft_posSemidef
-      have h1 : Matrix.partialTransposeLeft (bipartiteCopies 0 ρ) = bipartiteCopies 0 ρ := by
-        ext ⟨a, b⟩ ⟨a', b'⟩
-        simp [Matrix.partialTransposeLeft_apply, bipartiteCopies_apply]
-      rw [h1]
-      exact bipartiteCopies_posSemidef 0 hρ
-  | succ N =>
-      rw [isFiniteCopyUndistillable_iff_not_isFiniteCopyDistillable]
-      rintro ⟨m, hm_dist⟩
-      have hm_pos : 0 < m := hm_dist.1
-      have hprod_pos : 0 < m * (N + 1) := Nat.mul_pos hm_pos (Nat.succ_pos N)
-      have hρN_psd : (bipartiteCopies (N + 1) ρ).PosSemidef := bipartiteCopies_posSemidef (N + 1) hρ
-      obtain ⟨_, KA, KB, hgt⟩ :=
-        (isNDistillable_iff_exists_localFilter_bellOverlap_gt_half_trace m hρN_psd.1).mp hm_dist
-      let S := (SeparableOperation.single KA KB).reindex
-        (flattenCopiesEquiv m (N + 1) A) (flattenCopiesEquiv m (N + 1) B)
-        (Equiv.refl (Fin 2)) (Equiv.refl (Fin 2))
-      have hSmap : S.map (bipartiteCopies (m * (N + 1)) ρ) =
-          (KA ⊗ₖ KB) * bipartiteCopies m (bipartiteCopies (N + 1) ρ) * (KA ⊗ₖ KB)ᴴ := by
-        rw [bipartiteCopies_mul_eq_submatrix]
-        simpa [S, SeparableOperation.map_single] using
-          SeparableOperation.map_reindex_submatrix (SeparableOperation.single KA KB)
-            (flattenCopiesEquiv m (N + 1) A) (flattenCopiesEquiv m (N + 1) B)
-            (Equiv.refl (Fin 2)) (Equiv.refl (Fin 2))
-            (bipartiteCopies m (bipartiteCopies (N + 1) ρ))
-      have hSmap_eq :
-          (S.left () ⊗ₖ S.right ()) * bipartiteCopies (m * (N + 1)) ρ *
-              (S.left () ⊗ₖ S.right ())ᴴ =
-            S.map (bipartiteCopies (m * (N + 1)) ρ) := by
-        rw [SeparableOperation.map_apply]
-        change _ = ∑ _ : Unit, _
-        simp
-      have hdist_prod : IsNDistillable (m * (N + 1)) ρ := by
-        rw [isNDistillable_iff_exists_localFilter_bellOverlap_gt_half_trace (m * (N + 1)) hρ.1]
-        refine ⟨hprod_pos, S.left (), S.right (), ?_⟩
-        rw [hSmap_eq, hSmap]
-        exact hgt
-      exact (isNUndistillable_iff_not_isNDistillable (m * (N + 1)) ρ).mp (hundist (m * (N + 1)))
-        hdist_prod
+  rcases N.eq_zero_or_pos with rfl | hN
+  · apply isFiniteCopyUndistillable_of_partialTransposeLeft_posSemidef
+    have h1 : Matrix.partialTransposeLeft (bipartiteCopies 0 ρ) = bipartiteCopies 0 ρ := by
+      ext ⟨a, b⟩ ⟨a', b'⟩
+      simp [Matrix.partialTransposeLeft_apply, bipartiteCopies_apply]
+    rw [h1]
+    exact bipartiteCopies_posSemidef 0 hρ
+  · rw [isFiniteCopyUndistillable_iff_not_isFiniteCopyDistillable] at hundist ⊢
+    rintro ⟨m, hm⟩
+    refine hundist ⟨m * N, hm.of_submatrix (Nat.mul_pos hm.1 hN) hρ.1
+      (bipartiteCopies_posSemidef N hρ).1 one_pos (flattenCopiesEquiv m N A).symm
+      (flattenCopiesEquiv m N B).symm ?_⟩
+    rw [bipartiteCopies_mul_eq_submatrix, Complex.ofReal_one, one_smul, Matrix.submatrix_submatrix]
+    ext ⟨a, b⟩ ⟨a', b'⟩
+    simp only [Matrix.submatrix_apply, Function.comp_apply, Prod.map_apply,
+      Equiv.prodCongr_apply, Equiv.apply_symm_apply]
+
+/-- The left flag sector of an undistillable matrix is undistillable: the flag is a local
+isometry. -/
+theorem isFiniteCopyUndistillable_flagLeft {A B C D : Type} [Fintype A] [Fintype B] [Fintype C]
+    [Fintype D] {ρ : Matrix (A × B) (A × B) ℂ} (hρ : ρ.PosSemidef)
+    (hundist : IsFiniteCopyUndistillable ρ) :
+    IsFiniteCopyUndistillable (flagLeft (C := C) (D := D) ρ) := by
+  classical
+  rw [isFiniteCopyUndistillable_iff_not_isFiniteCopyDistillable] at hundist ⊢
+  rintro ⟨K, hK⟩
+  let VA : Matrix (A ⊕ C) A ℂ := (1 : Matrix (A ⊕ C) (A ⊕ C) ℂ).submatrix id Sum.inl
+  let VB : Matrix (B ⊕ D) B ℂ := (1 : Matrix (B ⊕ D) (B ⊕ D) ℂ).submatrix id Sum.inl
+  have hflag : (VA ⊗ₖ VB) * ρ * (VA ⊗ₖ VB)ᴴ = flagLeft (C := C) (D := D) ρ := by
+    ext ⟨x, y⟩ ⟨x', y'⟩
+    rcases x with x | x <;> rcases y with y | y <;> rcases x' with x' | x' <;>
+      rcases y' with y' | y' <;>
+      simp [flagLeft, VA, VB, Matrix.mul_apply, Matrix.one_apply, Fintype.sum_prod_type,
+        apply_ite (starRingEnd ℂ)]
+  refine hundist ⟨K, hK.of_localFilter hK.1 hρ.1 (flagLeft_posSemidef hρ).1 one_pos
+    (Matrix.piKronecker fun _ ↦ VA) (Matrix.piKronecker fun _ ↦ VB) ?_⟩
+  simpa only [hflag, SeparableOperation.map_apply, SeparableOperation.tensorCopies,
+    SeparableOperation.single, Finset.univ_unique, Finset.sum_singleton, Complex.ofReal_one,
+    one_smul] using
+    SeparableOperation.map_tensorCopies_bipartiteCopies K (SeparableOperation.single VA VB) ρ
+
+/-- The partial transpose of the right flag sector is the right flag sector of the partial
+transpose, so the sector of a PPT matrix is PPT. -/
+theorem partialTransposeLeft_flagRight_posSemidef {A B C D : Type}
+    [Finite A] [Finite B] [Finite C] [Finite D]
+    {σ : Matrix (C × D) (C × D) ℂ} (hppt : (Matrix.partialTransposeLeft σ).PosSemidef) :
+    (Matrix.partialTransposeLeft (flagRight (A := A) (B := B) σ)).PosSemidef := by
+  have heq : Matrix.partialTransposeLeft (flagRight (A := A) (B := B) σ) =
+      flagRight (A := A) (B := B) (Matrix.partialTransposeLeft σ) := by
+    ext ⟨x, y⟩ ⟨x', y'⟩
+    cases x <;> cases y <;> cases x' <;> cases y' <;>
+      simp [Matrix.partialTransposeLeft_apply, flagRight]
+  rw [heq]
+  exact flagRight_posSemidef hppt
 
 /-- **Shor–Smolin–Terhal nonadditivity (PRL 86, 2681, 2001):**
 given ANY NPT finite-copy undistillable density matrix `ρ` and any `N > 0`, there exists a
@@ -261,307 +321,6 @@ theorem exists_ppt_entangled_distillableEntanglement_superadditive_of_npt_undist
   refine ⟨h0_ρN, h0_σ, hpos, ?_⟩
   rwa [h0_ρN, h0_σ, zero_add]
 
-/-! ### Local orthogonal block embeddings for nonconvexity -/
-
-private def embedLeftMat (dA dC : ℕ) : Matrix (Fin (dA + dC)) (Fin dA) ℂ :=
-  Matrix.of fun i a ↦ if i = Fin.castAdd dC a then 1 else 0
-
-private def embedRightMat (dA dC : ℕ) : Matrix (Fin (dA + dC)) (Fin dC) ℂ :=
-  Matrix.of fun i c ↦ if i = Fin.natAdd dA c then 1 else 0
-
-private theorem embedLeftMat_conjTranspose_mul_self (dA dC : ℕ) :
-    (embedLeftMat dA dC)ᴴ * embedLeftMat dA dC = 1 := by
-  ext a a'
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, embedLeftMat, Matrix.of_apply,
-    Matrix.one_apply]
-  rw [Finset.sum_eq_single (Fin.castAdd dC a)]
-  · by_cases h : a = a'
-    · subst h; simp
-    · have hne : Fin.castAdd dC a ≠ Fin.castAdd dC a' := fun heq ↦
-        h (Fin.castAdd_injective dA dC heq)
-      simp [h, hne]
-  · intro i _ hi; simp [hi]
-  · simp
-
-private theorem embedRightMat_conjTranspose_mul_self (dA dC : ℕ) :
-    (embedRightMat dA dC)ᴴ * embedRightMat dA dC = 1 := by
-  ext c c'
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, embedRightMat, Matrix.of_apply,
-    Matrix.one_apply]
-  rw [Finset.sum_eq_single (Fin.natAdd dA c)]
-  · by_cases h : c = c'
-    · subst h; simp
-    · have hne : Fin.natAdd dA c ≠ Fin.natAdd dA c' := fun heq ↦
-        h (Fin.natAdd_injective dC dA heq)
-      simp [h, hne]
-  · intro i _ hi; simp [hi]
-  · simp
-
-private theorem embedLeftMat_conjTranspose_mul_embedRightMat (dA dC : ℕ) :
-    (embedLeftMat dA dC)ᴴ * embedRightMat dA dC = 0 := by
-  ext a c
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, embedLeftMat, embedRightMat,
-    Matrix.of_apply, Matrix.zero_apply]
-  refine Finset.sum_eq_zero fun i _ ↦ ?_
-  by_cases h1 : i = Fin.castAdd dC a
-  · subst h1
-    have hne : Fin.castAdd dC a ≠ Fin.natAdd dA c := by
-      intro heq
-      have hval := congrArg Fin.val heq
-      simp only [Fin.val_castAdd, Fin.val_natAdd] at hval
-      omega
-    simp [hne]
-  · simp [h1]
-
-private theorem embedRightMat_conjTranspose_mul_embedLeftMat (dA dC : ℕ) :
-    (embedRightMat dA dC)ᴴ * embedLeftMat dA dC = 0 := by
-  have h := congrArg Matrix.conjTranspose (embedLeftMat_conjTranspose_mul_embedRightMat dA dC)
-  simpa [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using h
-
-private def blockLeft {dA dB dC dD : ℕ}
-    (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) :
-    Matrix (Fin (dA + dC) × Fin (dB + dD)) (Fin (dA + dC) × Fin (dB + dD)) ℂ :=
-  (embedLeftMat dA dC ⊗ₖ embedLeftMat dB dD) * ρ * (embedLeftMat dA dC ⊗ₖ embedLeftMat dB dD)ᴴ
-
-private def blockRight {dA dB dC dD : ℕ}
-    (σ : Matrix (Fin dC × Fin dD) (Fin dC × Fin dD) ℂ) :
-    Matrix (Fin (dA + dC) × Fin (dB + dD)) (Fin (dA + dC) × Fin (dB + dD)) ℂ :=
-  (embedRightMat dA dC ⊗ₖ embedRightMat dB dD) * σ * (embedRightMat dA dC ⊗ₖ embedRightMat dB dD)ᴴ
-
-private theorem trace_blockLeft {dA dB dC dD : ℕ}
-    (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) :
-    (blockLeft (dC := dC) (dD := dD) ρ).trace = ρ.trace := by
-  rw [blockLeft, Matrix.trace_mul_cycle, Matrix.conjTranspose_kronecker,
-    ← Matrix.mul_kronecker_mul, embedLeftMat_conjTranspose_mul_self,
-    embedLeftMat_conjTranspose_mul_self, Matrix.one_kronecker_one, Matrix.one_mul]
-
-private theorem trace_blockRight {dA dB dC dD : ℕ}
-    (σ : Matrix (Fin dC × Fin dD) (Fin dC × Fin dD) ℂ) :
-    (blockRight (dA := dA) (dB := dB) σ).trace = σ.trace := by
-  rw [blockRight, Matrix.trace_mul_cycle, Matrix.conjTranspose_kronecker,
-    ← Matrix.mul_kronecker_mul, embedRightMat_conjTranspose_mul_self,
-    embedRightMat_conjTranspose_mul_self, Matrix.one_kronecker_one, Matrix.one_mul]
-
-private theorem project_blockLeft {dA dB dC dD : ℕ}
-    (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) :
-    ((embedLeftMat dA dC)ᴴ ⊗ₖ (embedLeftMat dB dD)ᴴ) * blockLeft (dC := dC) (dD := dD) ρ *
-      ((embedLeftMat dA dC)ᴴ ⊗ₖ (embedLeftMat dB dD)ᴴ)ᴴ = ρ := by
-  rw [blockLeft, Matrix.conjTranspose_kronecker, Matrix.conjTranspose_kronecker,
-    Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_conjTranspose, ← Matrix.mul_assoc,
-    ← Matrix.mul_assoc, ← Matrix.mul_kronecker_mul, embedLeftMat_conjTranspose_mul_self,
-    embedLeftMat_conjTranspose_mul_self, Matrix.one_kronecker_one, Matrix.one_mul,
-    Matrix.mul_assoc, ← Matrix.mul_kronecker_mul, embedLeftMat_conjTranspose_mul_self,
-    embedLeftMat_conjTranspose_mul_self, Matrix.one_kronecker_one, Matrix.mul_one]
-
-private theorem project_blockRight {dA dB dC dD : ℕ}
-    (σ : Matrix (Fin dC × Fin dD) (Fin dC × Fin dD) ℂ) :
-    ((embedRightMat dA dC)ᴴ ⊗ₖ (embedRightMat dB dD)ᴴ) * blockRight (dA := dA) (dB := dB) σ *
-      ((embedRightMat dA dC)ᴴ ⊗ₖ (embedRightMat dB dD)ᴴ)ᴴ = σ := by
-  rw [blockRight, Matrix.conjTranspose_kronecker, Matrix.conjTranspose_kronecker,
-    Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_conjTranspose, ← Matrix.mul_assoc,
-    ← Matrix.mul_assoc, ← Matrix.mul_kronecker_mul, embedRightMat_conjTranspose_mul_self,
-    embedRightMat_conjTranspose_mul_self, Matrix.one_kronecker_one, Matrix.one_mul,
-    Matrix.mul_assoc, ← Matrix.mul_kronecker_mul, embedRightMat_conjTranspose_mul_self,
-    embedRightMat_conjTranspose_mul_self, Matrix.one_kronecker_one, Matrix.mul_one]
-
-private theorem isFiniteCopyUndistillable_blockLeft {dA dB dC dD : ℕ}
-    {ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ}
-    (hρ : ρ.PosSemidef) (hundist : IsFiniteCopyUndistillable ρ) :
-    IsFiniteCopyUndistillable (blockLeft (dC := dC) (dD := dD) ρ) := by
-  rw [isFiniteCopyUndistillable_iff_not_isFiniteCopyDistillable]
-  rintro ⟨K, hKdist⟩
-  have hKpos : 0 < K := hKdist.1
-  have hLpsd : (blockLeft (dC := dC) (dD := dD) ρ).PosSemidef := hρ.mul_mul_conjTranspose_same _
-  obtain ⟨_, KA, KB, hgt⟩ :=
-    (isNDistillable_iff_exists_localFilter_bellOverlap_gt_half_trace K hLpsd.1).mp hKdist
-  let EA : Matrix (Fin K → Fin (dA + dC)) (Fin K → Fin dA) ℂ :=
-    Matrix.piKronecker fun _ ↦ embedLeftMat dA dC
-  let EB : Matrix (Fin K → Fin (dB + dD)) (Fin K → Fin dB) ℂ :=
-    Matrix.piKronecker fun _ ↦ embedLeftMat dB dD
-  have hcopy : bipartiteCopies K (blockLeft (dC := dC) (dD := dD) ρ) =
-      (EA ⊗ₖ EB) * bipartiteCopies K ρ * (EA ⊗ₖ EB)ᴴ := by
-    have h1 := SeparableOperation.map_tensorCopies_bipartiteCopies K
-      (SeparableOperation.single (embedLeftMat dA dC) (embedLeftMat dB dD)) ρ
-    simpa only [EA, EB, blockLeft, SeparableOperation.map_apply, SeparableOperation.tensorCopies,
-      SeparableOperation.single, Finset.univ_unique, Finset.sum_singleton] using h1.symm
-  have hdistK : IsNDistillable K ρ := by
-    rw [isNDistillable_iff_exists_localFilter_bellOverlap_gt_half_trace K hρ.1]
-    refine ⟨hKpos, KA * EA, KB * EB, ?_⟩
-    have hmul : ((KA * EA) ⊗ₖ (KB * EB)) * bipartiteCopies K ρ * ((KA * EA) ⊗ₖ (KB * EB))ᴴ =
-        (KA ⊗ₖ KB) * bipartiteCopies K (blockLeft (dC := dC) (dD := dD) ρ) * (KA ⊗ₖ KB)ᴴ := by
-      rw [hcopy, Matrix.mul_kronecker_mul, Matrix.conjTranspose_mul]
-      simp only [Matrix.mul_assoc]
-    rwa [hmul]
-  exact (isNUndistillable_iff_not_isNDistillable K ρ).mp (hundist K) hdistK
-
-private theorem bipartiteCopies_two_factor_sandwich
-    {A1 A2 B1 B2 A B : Type} [Fintype A] [Fintype B]
-    (LA : Matrix A1 A ℂ) (RA : Matrix A2 A ℂ) (LB : Matrix B1 B ℂ) (RB : Matrix B2 B ℂ)
-    (X Y : Matrix (A × B) (A × B) ℂ) :
-    ((Matrix.of fun (x : A1 × A2) (f : Fin 2 → A) ↦ LA x.1 (f 0) * RA x.2 (f 1)) ⊗ₖ
-      (Matrix.of fun (y : B1 × B2) (g : Fin 2 → B) ↦ LB y.1 (g 0) * RB y.2 (g 1))) *
-      (Matrix.of fun (p q : (Fin 2 → A) × (Fin 2 → B)) ↦
-        X (p.1 0, p.2 0) (q.1 0, q.2 0) * Y (p.1 1, p.2 1) (q.1 1, q.2 1)) *
-      ((Matrix.of fun (x : A1 × A2) (f : Fin 2 → A) ↦ LA x.1 (f 0) * RA x.2 (f 1)) ⊗ₖ
-        (Matrix.of fun (y : B1 × B2) (g : Fin 2 → B) ↦ LB y.1 (g 0) * RB y.2 (g 1)))ᴴ =
-    bipartiteTensor ((LA ⊗ₖ LB) * X * (LA ⊗ₖ LB)ᴴ) ((RA ⊗ₖ RB) * Y * (RA ⊗ₖ RB)ᴴ) := by
-  ext ⟨⟨a, c⟩, ⟨b, d⟩⟩ ⟨⟨a', c'⟩, ⟨b', d'⟩⟩
-  let e2 : ((Fin 2 → A) × (Fin 2 → B)) ≃ ((A × B) × (A × B)) :=
-    { toFun := fun p ↦ ((p.1 0, p.2 0), (p.1 1, p.2 1))
-      invFun := fun r ↦ (![r.1.1, r.2.1], ![r.1.2, r.2.2])
-      left_inv := fun ⟨f, g⟩ ↦ by ext i <;> fin_cases i <;> rfl
-      right_inv := fun ⟨⟨_, _⟩, ⟨_, _⟩⟩ ↦ rfl }
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply,
-    bipartiteTensor_apply, Matrix.of_apply]
-  rw [← e2.symm.sum_comp]
-  have hinner : ∀ q : (A × B) × (A × B),
-      (∑ p : (Fin 2 → A) × (Fin 2 → B),
-        LA a (p.1 0) * RA c (p.1 1) * (LB b (p.2 0) * RB d (p.2 1)) *
-          (X (p.1 0, p.2 0) ((e2.symm q).1 0, (e2.symm q).2 0) *
-            Y (p.1 1, p.2 1) ((e2.symm q).1 1, (e2.symm q).2 1))) =
-      (∑ p0 : A × B, LA a p0.1 * LB b p0.2 * X p0 q.1) *
-      (∑ p1 : A × B, RA c p1.1 * RB d p1.2 * Y p1 q.2) := by
-    intro q
-    rw [← e2.symm.sum_comp, Fintype.sum_prod_type, Finset.sum_mul_sum]
-    refine Finset.sum_congr rfl fun p0 _ ↦ Finset.sum_congr rfl fun p1 _ ↦ ?_
-    dsimp only [e2, Equiv.coe_fn_symm_mk]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-    ring
-  simp_rw [hinner]
-  rw [Fintype.sum_prod_type, Finset.sum_mul_sum]
-  refine Finset.sum_congr rfl fun q0 _ ↦ Finset.sum_congr rfl fun q1 _ ↦ ?_
-  dsimp only [e2, Equiv.coe_fn_symm_mk]
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, star_mul']
-  ring
-
-private theorem mix_two_copies_extract {dA dB dC dD : ℕ}
-    (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ)
-    (σ : Matrix (Fin dC × Fin dD) (Fin dC × Fin dD) ℂ) :
-    let mix := (1 / 2 : ℂ) • blockLeft (dC := dC) (dD := dD) ρ +
-      (1 / 2 : ℂ) • blockRight (dA := dA) (dB := dB) σ
-    let PA : Matrix (Fin dA × Fin dC) (Fin 2 → Fin (dA + dC)) ℂ :=
-      Matrix.of fun x f ↦ (embedLeftMat dA dC)ᴴ x.1 (f 0) * (embedRightMat dA dC)ᴴ x.2 (f 1)
-    let PB : Matrix (Fin dB × Fin dD) (Fin 2 → Fin (dB + dD)) ℂ :=
-      Matrix.of fun y g ↦ (embedLeftMat dB dD)ᴴ y.1 (g 0) * (embedRightMat dB dD)ᴴ y.2 (g 1)
-    (PA ⊗ₖ PB) * bipartiteCopies 2 mix * (PA ⊗ₖ PB)ᴴ =
-      ((1 / 4 : ℝ) : ℂ) • bipartiteTensor ρ σ := by
-  intro mix PA PB
-  have hcopy2 : bipartiteCopies 2 mix =
-      Matrix.of fun (p q : (Fin 2 → Fin (dA + dC)) × (Fin 2 → Fin (dB + dD))) ↦
-        mix (p.1 0, p.2 0) (q.1 0, q.2 0) * mix (p.1 1, p.2 1) (q.1 1, q.2 1) := by
-    ext ⟨pA, pB⟩ ⟨qA, qB⟩
-    simp [bipartiteCopies_apply, Fin.prod_univ_two]
-  rw [hcopy2]
-  dsimp only [PA, PB]
-  rw [bipartiteCopies_two_factor_sandwich]
-  have hLmix :
-      ((embedLeftMat dA dC)ᴴ ⊗ₖ (embedLeftMat dB dD)ᴴ) * mix *
-        ((embedLeftMat dA dC)ᴴ ⊗ₖ (embedLeftMat dB dD)ᴴ)ᴴ = (1 / 2 : ℂ) • ρ := by
-    have hzero :
-        ((embedLeftMat dA dC)ᴴ ⊗ₖ (embedLeftMat dB dD)ᴴ) *
-            blockRight (dA := dA) (dB := dB) σ *
-          ((embedLeftMat dA dC)ᴴ ⊗ₖ (embedLeftMat dB dD)ᴴ)ᴴ = 0 := by
-      simp only [blockRight, ← Matrix.mul_assoc, ← Matrix.mul_kronecker_mul,
-        embedLeftMat_conjTranspose_mul_embedRightMat, Matrix.zero_kronecker, Matrix.zero_mul]
-    simp only [mix, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul,
-      hzero, smul_zero, add_zero, project_blockLeft]
-  have hRmix :
-      ((embedRightMat dA dC)ᴴ ⊗ₖ (embedRightMat dB dD)ᴴ) * mix *
-        ((embedRightMat dA dC)ᴴ ⊗ₖ (embedRightMat dB dD)ᴴ)ᴴ = (1 / 2 : ℂ) • σ := by
-    have hzero :
-        ((embedRightMat dA dC)ᴴ ⊗ₖ (embedRightMat dB dD)ᴴ) *
-            blockLeft (dC := dC) (dD := dD) ρ *
-          ((embedRightMat dA dC)ᴴ ⊗ₖ (embedRightMat dB dD)ᴴ)ᴴ = 0 := by
-      simp only [blockLeft, ← Matrix.mul_assoc, ← Matrix.mul_kronecker_mul,
-        embedRightMat_conjTranspose_mul_embedLeftMat, Matrix.zero_kronecker, Matrix.zero_mul]
-    simp only [mix, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul,
-      hzero, smul_zero, zero_add, project_blockRight]
-  rw [hLmix, hRmix]
-  ext ⟨⟨a, c⟩, ⟨b, d⟩⟩ ⟨⟨a', c'⟩, ⟨b', d'⟩⟩
-  simp only [bipartiteTensor_apply, Matrix.smul_apply, smul_eq_mul]
-  push_cast
-  ring
-
-private theorem isNDistillable_two_half_mix {dA dB dC dD : ℕ}
-    {ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ}
-    {σ : Matrix (Fin dC × Fin dD) (Fin dC × Fin dD) ℂ}
-    (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef)
-    (hdist1 : IsNDistillable 1 (bipartiteTensor (bipartiteCopies 1 ρ) σ)) :
-    IsNDistillable 2 ((1 / 2 : ℂ) • blockLeft (dC := dC) (dD := dD) ρ +
-      (1 / 2 : ℂ) • blockRight (dA := dA) (dB := dB) σ) := by
-  let mix := (1 / 2 : ℂ) • blockLeft (dC := dC) (dD := dD) ρ +
-    (1 / 2 : ℂ) • blockRight (dA := dA) (dB := dB) σ
-  have hmix_psd : mix.PosSemidef :=
-    ((hρ.mul_mul_conjTranspose_same _).smul
-      (by rw [Complex.le_def]; norm_num : (0 : ℂ) ≤ 1 / 2)).add
-    ((hσ.mul_mul_conjTranspose_same _).smul
-      (by rw [Complex.le_def]; norm_num : (0 : ℂ) ≤ 1 / 2))
-  have hten_psd : (bipartiteTensor (bipartiteCopies 1 ρ) σ).PosSemidef :=
-    bipartiteTensor_posSemidef (bipartiteCopies_posSemidef 1 hρ) hσ
-  obtain ⟨_, LA, LB, hgt⟩ :=
-    (isNDistillable_iff_exists_localFilter_bellOverlap_gt_half_trace 1 hten_psd.1).mp hdist1
-  let eA1 : (Fin dA × Fin dC) ≃ (Fin 1 → (Fin 1 → Fin dA) × Fin dC) :=
-    (Equiv.prodCongr (Equiv.funUnique (Fin 1) (Fin dA)).symm (Equiv.refl (Fin dC))).trans
-      (Equiv.funUnique (Fin 1) _).symm
-  let eB1 : (Fin dB × Fin dD) ≃ (Fin 1 → (Fin 1 → Fin dB) × Fin dD) :=
-    (Equiv.prodCongr (Equiv.funUnique (Fin 1) (Fin dB)).symm (Equiv.refl (Fin dD))).trans
-      (Equiv.funUnique (Fin 1) _).symm
-  let LA' : Matrix (Fin 2) (Fin dA × Fin dC) ℂ := LA.submatrix id eA1
-  let LB' : Matrix (Fin 2) (Fin dB × Fin dD) ℂ := LB.submatrix id eB1
-  have hten_eq :
-      (LA' ⊗ₖ LB') * bipartiteTensor ρ σ * (LA' ⊗ₖ LB')ᴴ =
-        (LA ⊗ₖ LB) * bipartiteCopies 1 (bipartiteTensor (bipartiteCopies 1 ρ) σ) *
-          (LA ⊗ₖ LB)ᴴ := by
-    have hsub : bipartiteTensor ρ σ =
-        (bipartiteCopies 1 (bipartiteTensor (bipartiteCopies 1 ρ) σ)).submatrix
-          (Equiv.prodCongr eA1 eB1) (Equiv.prodCongr eA1 eB1) := by
-      ext ⟨⟨a, c⟩, ⟨b, d⟩⟩ ⟨⟨a', c'⟩, ⟨b', d'⟩⟩
-      simp [bipartiteTensor_apply, bipartiteCopies_apply, eA1, eB1]
-    rw [hsub]
-    have hrew := SeparableOperation.map_reindex_submatrix (SeparableOperation.single LA LB)
-      eA1 eB1 (Equiv.refl (Fin 2)) (Equiv.refl (Fin 2))
-      (bipartiteCopies 1 (bipartiteTensor (bipartiteCopies 1 ρ) σ))
-    rw [SeparableOperation.map_apply, SeparableOperation.map_single] at hrew
-    change (∑ _ : Unit, _) = _ at hrew
-    simpa [LA', LB', SeparableOperation.reindex, SeparableOperation.single] using hrew
-  let PA : Matrix (Fin dA × Fin dC) (Fin 2 → Fin (dA + dC)) ℂ :=
-    Matrix.of fun x f ↦
-      (embedLeftMat dA dC)ᴴ x.1 (f 0) * (embedRightMat dA dC)ᴴ x.2 (f 1)
-  let PB : Matrix (Fin dB × Fin dD) (Fin 2 → Fin (dB + dD)) ℂ :=
-    Matrix.of fun y g ↦
-      (embedLeftMat dB dD)ᴴ y.1 (g 0) * (embedRightMat dB dD)ᴴ y.2 (g 1)
-  have hP_extract :
-      (PA ⊗ₖ PB) * bipartiteCopies 2 mix * (PA ⊗ₖ PB)ᴴ =
-        ((1 / 4 : ℝ) : ℂ) • bipartiteTensor ρ σ :=
-    mix_two_copies_extract ρ σ
-  rw [isNDistillable_iff_exists_localFilter_bellOverlap_gt_half_trace 2 hmix_psd.1]
-  refine ⟨by decide, LA' * PA, LB' * PB, ?_⟩
-  have hcomp :
-      ((LA' * PA) ⊗ₖ (LB' * PB)) * bipartiteCopies 2 mix * ((LA' * PA) ⊗ₖ (LB' * PB))ᴴ =
-        ((1 / 4 : ℝ) : ℂ) •
-          ((LA ⊗ₖ LB) * bipartiteCopies 1 (bipartiteTensor (bipartiteCopies 1 ρ) σ) *
-            (LA ⊗ₖ LB)ᴴ) := by
-    rw [Matrix.mul_kronecker_mul, Matrix.conjTranspose_mul]
-    calc (LA' ⊗ₖ LB') * (PA ⊗ₖ PB) * bipartiteCopies 2 mix * ((PA ⊗ₖ PB)ᴴ * (LA' ⊗ₖ LB')ᴴ)
-        = (LA' ⊗ₖ LB') * ((PA ⊗ₖ PB) * bipartiteCopies 2 mix * (PA ⊗ₖ PB)ᴴ) *
-            (LA' ⊗ₖ LB')ᴴ := by simp only [Matrix.mul_assoc]
-      _ = ((1 / 4 : ℝ) : ℂ) • ((LA' ⊗ₖ LB') * bipartiteTensor ρ σ * (LA' ⊗ₖ LB')ᴴ) := by
-            rw [hP_extract, Matrix.mul_smul, Matrix.smul_mul]
-      _ = _ := by rw [hten_eq]
-  dsimp only
-  rw [hcomp, Matrix.trace_smul, smul_eq_mul, Complex.re_ofReal_mul]
-  have hsmul_eq :
-      (((1 / 4 : ℝ) : ℂ) •
-        ((LA ⊗ₖ LB) * bipartiteCopies 1 (bipartiteTensor (bipartiteCopies 1 ρ) σ) *
-          (LA ⊗ₖ LB)ᴴ)) =
-        (1 / 4 : ℝ) •
-          ((LA ⊗ₖ LB) * bipartiteCopies 1 (bipartiteTensor (bipartiteCopies 1 ρ) σ) *
-            (LA ⊗ₖ LB)ᴴ) := by
-    ext i j
-    simp [Complex.real_smul]
-  rw [hsmul_eq, Matrix.maxEntangledOverlap_smul_real]
-  linarith
-
 /-- **Shor–Smolin–Terhal nonconvexity (PRL 86, 2681, 2001, eqs. (3)–(5)):**
 given ANY NPT finite-copy undistillable density matrix `ρ`, there exist dimensions `d₁, d₂` and
 two density matrices `ρ₁, ρ₂` on the same bipartite Hilbert space `Fin d₁ × Fin d₂`
@@ -590,56 +349,64 @@ theorem exists_sameSpace_distillableEntanglement_nonconvex_of_npt_undistillable
   obtain ⟨_, dC, dD, σ, hσpsd, hσtr, hσppt, hσent, hdist1⟩ :=
     klcWitnessCopies_nonDecomposable_and_exists_ppt_entangled_superactivation (N := 1) one_pos
       hρ hρtr hnppt (hundist 1)
-  let ρ₁ : Matrix (Fin (dA + dC) × Fin (dB + dD)) (Fin (dA + dC) × Fin (dB + dD)) ℂ :=
-    blockLeft ρ
-  let ρ₂ : Matrix (Fin (dA + dC) × Fin (dB + dD)) (Fin (dA + dC) × Fin (dB + dD)) ℂ :=
-    blockRight σ
+  let e : Fin (dA + dC) × Fin (dB + dD) ≃ (Fin dA ⊕ Fin dC) × (Fin dB ⊕ Fin dD) :=
+    finSumFinEquiv.symm.prodCongr finSumFinEquiv.symm
+  let ρ₁ := (flagLeft (C := Fin dC) (D := Fin dD) ρ).submatrix e e
+  let ρ₂ := (flagRight (A := Fin dA) (B := Fin dB) σ).submatrix e e
   let mix := (1 / 2 : ℂ) • ρ₁ + (1 / 2 : ℂ) • ρ₂
-  have hρ₁_psd : ρ₁.PosSemidef := hρ.mul_mul_conjTranspose_same _
-  have hρ₁_tr : ρ₁.trace = 1 := (trace_blockLeft ρ).trans hρtr
-  have hρ₁_nppt : ¬ Matrix.IsPPT ρ₁ := by
-    intro hppt
-    apply hnppt
+  have hρ₁_psd : ρ₁.PosSemidef := (flagLeft_posSemidef hρ).submatrix e
+  have hρ₁_tr : ρ₁.trace = 1 := by
+    rw [Matrix.trace_submatrix_equiv, trace_flagLeft, hρtr]
+  have hρ₁_nppt : ¬ Matrix.IsPPT ρ₁ := fun hppt ↦ hnppt <| by
+    have h := Matrix.PosSemidef.submatrix hppt
+      (Prod.map (Fin.castAdd dC) (Fin.castAdd dD) : Fin dA × Fin dB → _)
     rw [Matrix.IsPPT]
-    have hproj := project_blockLeft (dC := dC) (dD := dD) ρ
-    have hpt_proj :
-        Matrix.partialTransposeLeft ρ =
-          (((embedLeftMat dA dC)ᴴ.map star) ⊗ₖ (embedLeftMat dB dD)ᴴ) *
-            Matrix.partialTransposeLeft ρ₁ *
-            (((embedLeftMat dA dC)ᴴ.map star) ⊗ₖ (embedLeftMat dB dD)ᴴ)ᴴ := by
-      rw [← Matrix.partialTransposeLeft_product_sandwich, hproj]
-    rw [hpt_proj]
-    exact hppt.mul_mul_conjTranspose_same _
-  have hρ₁_undist : IsFiniteCopyUndistillable ρ₁ := isFiniteCopyUndistillable_blockLeft hρ hundist
-  have hρ₂_psd : ρ₂.PosSemidef := hσpsd.mul_mul_conjTranspose_same _
-  have hρ₂_tr : ρ₂.trace = 1 := (trace_blockRight σ).trans hσtr
-  have hρ₂_ppt : Matrix.IsPPT ρ₂ := by
-    rw [Matrix.IsPPT]
-    dsimp only [ρ₂]
-    rw [blockRight, Matrix.partialTransposeLeft_product_sandwich]
-    exact hσppt.mul_mul_conjTranspose_same _
-  have hρ₂_ent : ¬ Matrix.IsSeparable ρ₂ := by
-    intro hsep
-    apply hσent
-    obtain ⟨ι, hι, A, B, hAB, hsum⟩ := hsep
-    refine ⟨ι, hι,
-      fun i ↦ (embedRightMat dA dC)ᴴ * A i * ((embedRightMat dA dC)ᴴ)ᴴ,
-      fun i ↦ (embedRightMat dB dD)ᴴ * B i * ((embedRightMat dB dD)ᴴ)ᴴ,
-      fun i ↦ ⟨(hAB i).1.mul_mul_conjTranspose_same _, (hAB i).2.mul_mul_conjTranspose_same _⟩,
-      ?_⟩
-    have hproj := project_blockRight (dA := dA) (dB := dB) σ
-    rw [← hproj]
-    dsimp only [ρ₂] at hsum
-    rw [hsum, Matrix.mul_sum, Matrix.sum_mul]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [Matrix.conjTranspose_kronecker, Matrix.mul_kronecker_mul, Matrix.mul_kronecker_mul]
+    convert h using 1
+    ext p q
+    simp [Matrix.partialTransposeLeft_apply, ρ₁, e, flagLeft]
+  have hρ₁_undist : IsFiniteCopyUndistillable ρ₁ := by
+    have h := isFiniteCopyUndistillable_flagLeft (C := Fin dC) (D := Fin dD) hρ hundist
+    rw [isFiniteCopyUndistillable_iff_not_isFiniteCopyDistillable] at h ⊢
+    rintro ⟨K, hK⟩
+    refine h ⟨K, hK.of_submatrix hK.1 (flagLeft_posSemidef hρ).1 hρ₁_psd.1 one_pos
+      (finSumFinEquiv.symm ∘ ·) (finSumFinEquiv.symm ∘ ·) ?_⟩
+    ext ⟨a, b⟩ ⟨a', b'⟩
+    simp [bipartiteCopies_apply, ρ₁, e]
+  have hρ₂_psd : ρ₂.PosSemidef := (flagRight_posSemidef hσpsd).submatrix e
+  have hρ₂_tr : ρ₂.trace = 1 := by
+    rw [Matrix.trace_submatrix_equiv, trace_flagRight, hσtr]
+  have hρ₂_ppt : Matrix.IsPPT ρ₂ := (partialTransposeLeft_flagRight_posSemidef hσppt).submatrix e
+  have hρ₂_ent : ¬ Matrix.IsSeparable ρ₂ := fun ⟨ι, hι, X, Y, hXY, hsum⟩ ↦ hσent
+    ⟨ι, hι, fun i ↦ (X i).submatrix (Fin.natAdd dA) (Fin.natAdd dA),
+      fun i ↦ (Y i).submatrix (Fin.natAdd dB) (Fin.natAdd dB),
+      fun i ↦ ⟨(hXY i).1.submatrix _, (hXY i).2.submatrix _⟩, by
+        ext p q
+        have h := congrFun₂ hsum (Fin.natAdd dA p.1, Fin.natAdd dB p.2)
+          (Fin.natAdd dA q.1, Fin.natAdd dB q.2)
+        simpa [ρ₂, e, flagRight, Matrix.sum_apply] using h⟩
   have hmix_psd : mix.PosSemidef :=
     (hρ₁_psd.smul (by rw [Complex.le_def]; norm_num : (0 : ℂ) ≤ 1 / 2)).add
       (hρ₂_psd.smul (by rw [Complex.le_def]; norm_num : (0 : ℂ) ≤ 1 / 2))
   have hmix_tr : mix.trace = 1 := by
     simp only [mix, Matrix.trace_add, Matrix.trace_smul, hρ₁_tr, hρ₂_tr, smul_eq_mul, mul_one]
     norm_num
-  have hmix_dist2 : IsNDistillable 2 mix := isNDistillable_two_half_mix hρ hσpsd hdist1
+  -- The first copy in the left sector and the second in the right one is a quarter of `ρ ⊠ σ`.
+  have hmix_dist2 : IsNDistillable 2 mix := by
+    refine hdist1.of_submatrix two_pos hmix_psd.1
+      (bipartiteTensor_posSemidef (bipartiteCopies_posSemidef 1 hρ) hσpsd).1
+      (c := 1 / 4) (by norm_num)
+      (fun x ↦ finSumFinEquiv ∘ flag01 ((x 0).1 0, (x 0).2))
+      (fun y ↦ finSumFinEquiv ∘ flag01 ((y 0).1 0, (y 0).2)) ?_
+    ext ⟨a, b⟩ ⟨a', b'⟩
+    have h := congrFun₂ (flaggedHalf_twoCopies_extract01 ρ σ)
+      (((a 0).1 0, (a 0).2), ((b 0).1 0, (b 0).2)) (((a' 0).1 0, (a' 0).2), ((b' 0).1 0, (b' 0).2))
+    have hmix : mix = (flaggedHalf ρ σ).submatrix e e := rfl
+    have hone : bipartiteTensor (bipartiteCopies 1 ρ) σ (a 0, b 0) (a' 0, b' 0) =
+        ρ ((a 0).1 0, (b 0).1 0) ((a' 0).1 0, (b' 0).1 0) *
+          σ ((a 0).2, (b 0).2) ((a' 0).2, (b' 0).2) := by
+      change bipartiteCopies 1 ρ ((a 0).1, (b 0).1) ((a' 0).1, (b' 0).1) * _ = _
+      rw [bipartiteCopies_apply, Fin.prod_univ_one]
+    simpa [hmix, hone, e, bipartiteCopies_apply, bipartiteTensor_apply] using h
   refine ⟨dA + dC, dB + dD, ρ₁, ρ₂,
     ⟨hρ₁_psd, hρ₁_tr, hρ₁_nppt, hρ₁_undist⟩,
     ⟨hρ₂_psd, hρ₂_tr, hρ₂_ppt, hρ₂_ent⟩,
