@@ -34,7 +34,8 @@ double sum over the projections `P_{m-1} - P_m` of the source.
 ## References
 
 * Michalakis and Zwolak, arXiv:1109.1588, Corollary `cor:local_tqo`, Lemma `lemma:D_u` and the
-  lemma after it.
+  lemma after it. An adjustment of the radii in the source is recorded in
+  `docs/paper-gaps/mz11_block_decomposition_radii.tex`.
 -/
 
 @[expose] public section
