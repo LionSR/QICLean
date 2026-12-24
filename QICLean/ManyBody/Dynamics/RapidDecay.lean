@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Analysis.Real.StretchedExponentialSummability
 public import QICLean.ManyBody.Dynamics.DecayFunction
 public import Mathlib.Analysis.PSeries
 public import Mathlib.Analysis.SpecificLimits.Basic
@@ -24,6 +25,7 @@ nonincreasing majorants of the function and of its tail sums.
 * `ManyBody.HasRapidDecay.tendsto_zero` — rapid decay implies convergence to zero.
 * `ManyBody.HasRapidDecay.exists_antitone_majorant` — a nonincreasing majorant.
 * `ManyBody.HasRapidDecay.exists_antitone_tail` — a nonincreasing majorant of the tail sums.
+* `ManyBody.HasStretchedDecay.hasRapidDecay` — stretched-exponential decay is rapid.
 -/
 
 @[expose] public section
@@ -155,5 +157,18 @@ theorem exists_antitone_tail (hf : HasRapidDecay f) (hf0 : ∀ r, 0 ≤ f r) :
     exact (hsum q).sum_le_tsum _ fun _ _ ↦ hf0 _
 
 end HasRapidDecay
+
+/-- A nonnegative function of stretched-exponential decay has rapid decay. -/
+theorem HasStretchedDecay.hasRapidDecay {f : ℕ → ℝ} {C c α : ℝ} (hf : HasStretchedDecay f C c α)
+    (hc : 0 < c) (hα : 0 < α) (hf0 : ∀ r, 0 ≤ f r) : HasRapidDecay f := fun q ↦ by
+  obtain ⟨M, -, hM⟩ := Real.exists_one_add_pow_mul_exp_neg_rpow_le hc hα q
+  refine ⟨|C| * M, fun r ↦ ?_⟩
+  rw [abs_of_nonneg (hf0 r), le_div_iff₀ (by positivity)]
+  calc f r * ((r : ℝ) + 1) ^ q
+      ≤ |C| * Real.exp (-(c * (r : ℝ) ^ α)) * ((r : ℝ) + 1) ^ q := by
+        gcongr
+        exact (hf r).trans (by gcongr; exact le_abs_self C)
+    _ = |C| * (((r : ℝ) + 1) ^ q * Real.exp (-(c * (r : ℝ) ^ α))) := by ring
+    _ ≤ |C| * M := mul_le_mul_of_nonneg_left (hM r (Nat.cast_nonneg r)) (abs_nonneg C)
 
 end ManyBody
