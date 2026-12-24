@@ -6,14 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Exponential.VectorVariance
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.Real.Pi.Bounds
 import QICLean.Analysis.Exponential.MatrixFilter
 import QICLean.Analysis.Exponential.ProjectedEvolution
 import QICLean.Analysis.Exponential.UnitaryEvolution
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.Real.Pi.Bounds
+import QICLean.Analysis.Norm.ApproximateProjector
 
 /-!
 # The integrality of transport between two commuting algebras

@@ -244,14 +244,7 @@ theorem exists_hasRapidDecay_transportedCharge_of_isGapped (d : ℕ) {δ : ℝ} 
     linarith [abs_sub_round x]
   beta_reduce
   rw [ite_eq_right (by omega), zero_add]
-  have hcard (S : Finset (Fin d → ZMod L)) : (S.card : ℝ) ≤ P L := by
-    have h1 : (S.card : ℝ) ≤ Fintype.card (Fin d → ZMod L) := by
-      exact_mod_cast Finset.card_le_univ S
-    refine h1.trans ?_
-    rw [Fintype.card_fun, ZMod.card, Fintype.card_fin, hP]
-    push_cast
-    gcongr
-    linarith
+  have hcard (S : Finset (Fin d → ZMod L)) : (S.card : ℝ) ≤ P L := card_finset_torus_le S
   have hCcard : C * (Fintype.card (Fin d → ZMod L) : ℝ) ≤ |C| * P L := by
     refine (mul_le_mul_of_nonneg_right (le_abs_self C) (by positivity)).trans ?_
     gcongr
