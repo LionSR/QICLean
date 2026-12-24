@@ -5,8 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Gate.PartialIsometryDilation
 public import QICLean.Circuit.Model.Unitary
+import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # Preparation from a product basis vector

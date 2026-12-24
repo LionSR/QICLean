@@ -6,7 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Party.Compression.PartialExpansion.Residual
-public import QICLean.Circuit.Party.Source.LocalPartCoarsen
+import QICLean.Circuit.Party.Source.LocalPartCoarsen
+import QICLean.Circuit.Party.Source.LocalPart
+import QICLean.Circuit.Party.Syntax.CoarsenLocal
 
 /-!
 # The exterior scalar of the expansion along all parties

@@ -8,8 +8,8 @@ module
 public import QICLean.Channel.KrausMap.ProjectiveResolution
 public import QICLean.Circuit.Compile.QCccAdaptiveEquiv
 public import QICLean.Circuit.Core.Qudit
-public import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
 public import QICLean.ManyBody.Sites.Product.ProductVector
+public import QICLean.Circuit.Compile.PortAdaptive
 
 /-!
 # Sitewise product-LOCC channels and qubit no-information-gain primitives

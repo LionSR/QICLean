@@ -6,7 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Party.Compression.PartialExpansion.ExteriorScalar
-public import QICLean.Circuit.Party.Compression.SourceSampling.PhysicalSum
+public import QICLean.Circuit.Party.Compression.SourceReplacement.Columns
+public import QICLean.Circuit.Party.Compression.SourceSampling.EndpointWord
+public import QICLean.Circuit.Party.Compression.SourceSampling.Samples
+import QICLean.Circuit.Party.Compression.SourceSampling.PhysicalSum
 
 /-!
 # The exterior factor of the sampled physical sum

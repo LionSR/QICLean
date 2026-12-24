@@ -7,8 +7,9 @@ module
 
 public import QICLean.Analysis.Norm.BipartiteDecomposition
 public import QICLean.Channel.Schmidt.SchmidtTilt
-public import QICLean.Spectral.Eigenvalue.GlobalGap
-public import Mathlib.Analysis.Complex.ExponentialBounds
+import QICLean.Spectral.Eigenvalue.GlobalGap
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Marginal surprisal moments under a global spectral gap, in Schmidt coordinates

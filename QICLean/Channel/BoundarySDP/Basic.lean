@@ -7,18 +7,17 @@ module
 
 public import QICLean.Channel.Gluing.CompressedBoundary
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import QICLean.Analysis.TraceInequality.TraceCompression
-public import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
-public import QICLean.Analysis.TraceNorm.JordanSupport
-public import QICLean.Channel.Choi.TraceNormNet
-public import QICLean.Analysis.TraceNorm.RectangularTraceNorm
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
 public import Mathlib.Basic.Complex.BigOperators
-public import Mathlib.LinearAlgebra.Matrix.Gershgorin
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.NumberTheory.Height.NumberField
 public import Mathlib.Data.Nat.Log
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Channel.Choi.TraceNormNet
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import Mathlib.LinearAlgebra.Matrix.Gershgorin
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import Mathlib.Data.NNRat.Floor
+import Mathlib.NumberTheory.Height.NumberField
 
 /-!
 # Semidefinite boundary constraints and matrix perturbation bounds

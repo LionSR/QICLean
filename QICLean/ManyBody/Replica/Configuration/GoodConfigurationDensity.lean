@@ -6,8 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.Replica.GoodAuxiliaryMarginal
-public import QICLean.ManyBody.Replica.Configuration.GoodCopyDensity
 public import QICLean.Representation.TensorPower.Action
+public import QICLean.ManyBody.Sites.Config
+import QICLean.ManyBody.Replica.Configuration.GoodCopyDensity
 
 /-!
 # Physical symmetric support after tracing all bad copies

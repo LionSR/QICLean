@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Entropy.Classical.ProbabilityEntropy
-public import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Normalizing a typical part of a finite spectrum

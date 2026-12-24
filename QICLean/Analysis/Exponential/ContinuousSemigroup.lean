@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
+public import QICLean.Init.EmptyIndex
 public import Mathlib.Analysis.Calculus.Deriv.Shift
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Exponential

@@ -5,14 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.FDeriv.Mul
-public import Mathlib.Analysis.Calculus.ParametricIntegral
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import QICLean.Analysis.Calculus.NeumannInverse
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-public import QICLean.Analysis.Resolvent.FunctionalCalculus
-public import QICLean.Channel.Positive.NPositiveIntegral
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.IntegralRepresentation
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.Schwarz.TwoPositive
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Calculus.NeumannInverse
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Analysis.Resolvent.FunctionalCalculus
+import QICLean.Channel.Positive.NPositiveIntegral
 
 /-!
 # The Fréchet derivative of a real power of a positive definite matrix

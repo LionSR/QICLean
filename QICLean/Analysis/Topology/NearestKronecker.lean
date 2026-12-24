@@ -6,12 +6,14 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Algebra.Star.UnitaryStarAlgAut
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Topology.Semicontinuity.Hemicontinuity
-public import QICLean.Analysis.Projection.PosSemidefSupport
 public import QICLean.Algebra.Kronecker.MatrixRealignment
 public import QICLean.Analysis.Calculus.SpectralCornerRamp
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+import Mathlib.Topology.Semicontinuity.Hemicontinuity
+import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # The nearest Kronecker product

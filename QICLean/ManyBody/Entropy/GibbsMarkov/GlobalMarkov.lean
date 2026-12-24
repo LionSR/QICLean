@@ -5,14 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Calculus.MonotoneGronwall
-public import QICLean.Analysis.Complex.StripPoisson
-public import QICLean.Analysis.Real.SinhIntegral
-public import QICLean.ManyBody.Dynamics.OrderedLocality.Bounds
 public import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
 public import QICLean.ManyBody.Entropy.GibbsMarkov.StripFunction
 public import QICLean.ManyBody.Sites.Lattice.IntegerBox
 public import QICLean.ManyBody.Sites.OrderedNorm
+public import QICLean.ManyBody.Dynamics.OrderedLocality.Supremum
+import QICLean.Analysis.Complex.StripPoisson
+import QICLean.Analysis.Real.SinhIntegral
+import QICLean.ManyBody.Dynamics.OrderedLocality.Bounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Global Markov property of quantum Gibbs states

@@ -8,6 +8,8 @@ module
 public import QICLean.Analysis.Exponential.HermitianUnitaryPath
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Tactic.Ring
+import Mathlib.Analysis.Matrix.Normed
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # Exponentials of the two tensor-factor actions

@@ -6,9 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.PartialTrace
-public import QICLean.Analysis.Order.PosSemidefCommute
 public import Mathlib.Algebra.Star.StarProjection
 public import Mathlib.Analysis.Matrix.Order
+import QICLean.Analysis.Order.PosSemidefCommute
 
 /-!
 # The reduced matrix in singular restoration

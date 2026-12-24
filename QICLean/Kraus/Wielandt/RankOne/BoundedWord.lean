@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Kraus.WordSpan
-public import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
-public import QICLean.Kraus.Wielandt.SpanGrowth.NonzeroTraceProduct
+import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
+import QICLean.Kraus.Wielandt.SpanGrowth.NonzeroTraceProduct
 
 /-!
 # Bounded two-sided word spans

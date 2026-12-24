@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Entropy.Renyi.VonNeumannBound
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Analysis.Norm.SchattenNorm
 
 /-!
 # Infimal smoothing of Rényi entropy

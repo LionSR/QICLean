@@ -6,8 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Dynamics.Interaction
-public import QICLean.Algebra.Hermitian.HermitianPartSum
 public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Algebra.Hermitian.HermitianPartSum
 
 /-!
 # Hermitian parts of the terms of an interaction

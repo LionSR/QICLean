@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Template.Rows
-public import QICLean.ManyBody.Sites.Template.Layers
+public import QICLean.ManyBody.Sites.GraphBoundary
+public import QICLean.ManyBody.Sites.Template.Defs
+import QICLean.ManyBody.Sites.Template.Layers
 
 /-!
 # Unordered ambient lattice boundaries

@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Party.Effect.Replacement
+public import QICLean.Circuit.Party.Source.Locations
 
 /-!
 # Resources of the source-only replacement

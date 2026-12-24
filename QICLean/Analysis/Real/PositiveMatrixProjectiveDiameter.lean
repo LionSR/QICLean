@@ -5,8 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
 public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
+import Mathlib.Analysis.RCLike.Lemmas
 
 /-!
 # Hilbert projective diameter of a nonnegative rectangular matrix

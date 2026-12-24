@@ -6,8 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Positive.TraceMemoryCoefficient
-public import QICLean.Channel.KrausMap.SupportCompletion
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Algebra.PartialTrace
+import QICLean.Channel.KrausMap.SupportCompletion
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.JordanSupport
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Binary measure-and-prepare channels

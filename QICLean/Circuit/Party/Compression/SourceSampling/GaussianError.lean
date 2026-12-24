@@ -7,7 +7,8 @@ module
 
 public import QICLean.Circuit.Party.Compression.SourceSampling.Law
 public import QICLean.Circuit.Party.Compression.PhysicalReadout.Separated
-public import QICLean.Probability.Concentration.WeightedSourceError
+import QICLean.Probability.Concentration.WeightedSourceError
+import QICLean.Channel.PartialTrace.Blocks
 
 /-!
 # Expected physical errors of separated sampled sources

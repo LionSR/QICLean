@@ -5,14 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
-
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import Mathlib.LinearAlgebra.Matrix.PosDef
-public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 # Orthogonal resolutions of the identity and their function algebras

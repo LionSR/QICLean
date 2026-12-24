@@ -5,7 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Gap.EuclideanFiberwiseGap
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+import QICLean.Spectral.Gap.EuclideanFiberwiseGap
 
 /-!
 # Operators applied on the labels of a finite dependent sum

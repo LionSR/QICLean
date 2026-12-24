@@ -5,11 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.Metric.MarkedRatioInverse
-public import QICLean.ManyBody.Replica.SiteOp
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.Analysis.Order.PosSemidefCommute
 public import QICLean.Representation.Permutation.SchurSurprisal
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import QICLean.ManyBody.Replica.Metric.MarkedRatio
+public import QICLean.ManyBody.Sites.Support
+import QICLean.ManyBody.Replica.Metric.MarkedRatioInverse
+import QICLean.ManyBody.Replica.SiteOp
+import QICLean.Analysis.Order.PosSemidefCommute
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+import QICLean.ManyBody.Sites.RegionUnion
+import QICLean.Representation.TensorPower.MergeMoment
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # Similarity transforms of copy means by the partition metric
@@ -40,7 +47,7 @@ The proofs are written from the paper; no Lean source was adapted.
 
 @[expose] public section
 
-open Matrix PermutationRepresentation Entropy
+open Matrix PermutationRepresentation
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 open ManyBody (regionUnionEquiv)
 

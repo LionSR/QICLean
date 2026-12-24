@@ -5,13 +5,13 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Algebra.Matrix.KroneckerEmbed
 public import QICLean.Analysis.Projection.PosSemidefSupport
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
 public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
+import QICLean.Algebra.Matrix.KroneckerEmbed
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Continuous functional calculus through the unital tensor embeddings

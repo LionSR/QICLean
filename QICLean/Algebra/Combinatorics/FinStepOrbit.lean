@@ -5,12 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Algebra.Group.Fin.Basic
-public import Mathlib.Data.Nat.ModEq
-public import Mathlib.Data.Fintype.EquivFin
-public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Algebra.GroupWithZero.Nat
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Data.Fintype.Prod
+import Mathlib.Data.Nat.ModEq
+import Mathlib.Algebra.Group.Fin.Basic
 
 /-!
 # Coordinates for a cyclic step

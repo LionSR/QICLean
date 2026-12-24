@@ -5,11 +5,13 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.Analysis.Normed.Lp.lpSpace
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-public import QICLean.Analysis.TraceNorm.JordanSupport
-public import QICLean.Analysis.TraceNorm.Variational
-public import QICLean.Channel.Basic
+public import QICLean.Analysis.Norm.SchattenNorm
+public import QICLean.Analysis.Order.DensityMatrix
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Analysis.TraceNorm.JordanSupport
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import Mathlib.Analysis.Normed.Lp.lpSpace
 
 /-!
 # Trace-norm contraction coefficient

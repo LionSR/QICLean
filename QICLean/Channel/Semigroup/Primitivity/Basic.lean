@@ -6,8 +6,10 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Semigroup.Basic
-public import QICLean.Channel.Semigroup.Kernel
-public import Mathlib.Analysis.Real.Pi.Irrational
+public import Mathlib.NumberTheory.Real.Irrational
+public import QICLean.Channel.Basic
+import Mathlib.Analysis.Real.Pi.Irrational
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Quantum dynamical semigroups

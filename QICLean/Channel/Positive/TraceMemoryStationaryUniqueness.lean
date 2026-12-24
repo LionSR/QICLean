@@ -5,8 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import QICLean.Channel.Positive.TraceMemoryStationaryState
+public import QICLean.Channel.Positive.TraceMemoryMeasurability
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Channel.Positive.TraceMemoryStationaryState
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.Variational
+import QICLean.Channel.Positive.TraceMemoryErgodicBlocks
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 
 /-!
 # Uniqueness and pullback error for measurable stationary states

@@ -5,11 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationMergeMoment
-public import QICLean.Analysis.Real.InformationResetScalar
 public import QICLean.Representation.TensorPower.CompatiblePhysicalLabel
 public import QICLean.ManyBody.Replica.Configuration.PhysicalSingletonDensity
-public import QICLean.Representation.SchurWeyl.IidSchurSignedMoments
+public import QICLean.Channel.Schmidt.SurprisalMoment
+import QICLean.ManyBody.Replica.Configuration.GoodConfigurationMergeMoment
+import QICLean.Analysis.Real.InformationResetScalar
+import QICLean.Representation.SchurWeyl.IidSchurSignedMoments
+import QICLean.Analysis.TraceInequality.WeightedTraceHolder
+import QICLean.ManyBody.Replica.Configuration.GoodConfigurationPairMarginal
 
 /-!
 # Conditional sharp moment of the actual good-copy density

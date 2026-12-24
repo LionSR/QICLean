@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.SupportedDecomposition
-public import QICLean.ManyBody.Sites.Placement.Basic
 public import QICLean.Algebra.OperatorSchmidt.Basic
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.ManyBody.Sites.Support
+import QICLean.ManyBody.Sites.SupportedDecomposition
+import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
 # Three regions of a system of sites

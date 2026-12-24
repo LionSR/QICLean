@@ -5,10 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Compile.PortCode
 public import QICLean.Circuit.Compile.UnblockPortRouting
-public import QICLean.Circuit.Core.Coarsen
 public import QICLean.Circuit.Geometry.Ring
+public import QICLean.ManyBody.Sites.RegionUnion
+import QICLean.Circuit.Compile.PortCode
+import QICLean.Circuit.Core.Coarsen
+import Mathlib.Data.Finset.Pairwise
 
 /-!
 # Compiling blocked ring gates and protocols back to the original ring

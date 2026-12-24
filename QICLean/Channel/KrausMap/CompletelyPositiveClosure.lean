@@ -6,10 +6,10 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
-public import QICLean.Channel.Choi.Jamiolkowski
 public import QICLean.Channel.KrausMap.KrausAction
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Channel.Choi.Rectangular
 
 /-!
 # Closure properties of completely positive maps

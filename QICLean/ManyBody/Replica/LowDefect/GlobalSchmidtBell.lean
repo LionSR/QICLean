@@ -6,13 +6,22 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.LowDefect.PrevectorLabels
-public import QICLean.Representation.Bell.LabelDimensionRemainder
-public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 public import QICLean.Representation.Bell.ReplicaPrevector
 public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
-public import QICLean.ManyBody.Replica.LowDefect.RegionalRoughLowerNorm
-public import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
-public import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import QICLean.Analysis.Real.LogRankRounding
+public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.ManyBody.Hamiltonian.Constraint.CrossingBudget
+public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectMass
+public import QICLean.ManyBody.Replica.Metric.Metric
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.Spectral.Filter.PositiveReplacement
+import QICLean.ManyBody.Replica.LowDefect.RegionalRoughLowerNorm
+import QICLean.Representation.Bell.LabelDimensionRemainder
+import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
+import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
+import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalLabelMass
 
 /-!
 # The rough lower comparison for one selected Schmidt--Bell sequence

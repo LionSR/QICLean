@@ -7,17 +7,20 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import Mathlib.Analysis.Calculus.MeanValue
-public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
 public import Mathlib.Order.Bounds.Defs
 public import Mathlib.Topology.MetricSpace.Lipschitz
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-public import QICLean.Kraus.Word
 public import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
 public import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
-public import QICLean.Spectral.Filter.ShiftedPowerDerivative
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Kraus.Word
+import QICLean.Spectral.Filter.ShiftedPowerDerivative
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
 
 /-!
 # Radius derivative of the ordered regularized patch output

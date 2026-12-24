@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Twirl
 public import QICLean.Spectral.LowEnergy.HierarchyLevels
 public import QICLean.Algebra.Combinatorics.DyadicBlock
+public import QICLean.ManyBody.Sites.Support
+import QICLean.ManyBody.Sites.Twirl
 
 /-!
 # Support of projections in a dyadic hierarchy

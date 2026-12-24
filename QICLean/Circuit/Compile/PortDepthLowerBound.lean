@@ -7,13 +7,15 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import QICLean.Analysis.Isometry.IsometricDomainExtension
-public import QICLean.Analysis.Real.LogPowerAbsorption
-public import QICLean.Circuit.Compile.DilationOutput
 public import QICLean.Circuit.Compile.PortLightCone
 public import QICLean.Circuit.Geometry.Graph
 public import QICLean.Circuit.Geometry.Ring
 public import QICLean.Circuit.Model.Approximate
+public import QICLean.Circuit.Compile.Dilation
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Analysis.Real.LogPowerAbsorption
+import QICLean.Circuit.Compile.DilationOutput
+import QICLean.Circuit.Model.Channel
 
 /-!
 # Bell pairs on enlarged sites and their encodings into ports

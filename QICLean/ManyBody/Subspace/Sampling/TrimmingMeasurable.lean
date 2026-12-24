@@ -5,10 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
-public import QICLean.Probability.Measurable.MatrixFamilySupportMeasurable
-public import QICLean.Probability.Measurable.SpectralProjectionMeasurable
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+public import QICLean.ManyBody.Subspace.Trimming
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
+import QICLean.Probability.Measurable.MatrixFamilySupportMeasurable
+import QICLean.Probability.Measurable.SpectralProjectionMeasurable
 
 /-!
 # Borel measurability of collective trimming projections

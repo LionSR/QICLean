@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreSectorGap
 public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeSpectrum
+public import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreNumber
+public import QICLean.ManyBody.Hamiltonian.HardCore.PositiveLift
+import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreSectorGap
 
 /-!
 # The Hastings tree Hamiltonian and its high particle sectors

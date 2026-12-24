@@ -6,8 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Entropy.Conditional.MovementEstimate
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import QICLean.ManyBody.Sites.Placement.Basic
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
 # The conditional movement estimate on a lattice

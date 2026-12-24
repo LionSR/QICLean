@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import QICLean.Analysis.TraceInequality.RootFidelity
-public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.Algebra.PartialTrace
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Uhlmann's theorem in isometry form

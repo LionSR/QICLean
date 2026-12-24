@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Sites.Placement.RegionPlacement
 public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import QICLean.ManyBody.Sites.Subregion
 
 /-!
 # Subspaces supported on a region

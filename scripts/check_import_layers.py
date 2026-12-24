@@ -4,7 +4,7 @@
 1. A module imports only its own layer and the layers below it.
 2. The subdirectories of a directory do not import each other in a cycle.
 3. A module outside every ``Examples`` directory imports none inside one.
-4. Every module reaches ``Init.Irreducible``.
+4. Every module reaches ``Init.EmptyIndex``.
 """
 
 import re
@@ -79,7 +79,7 @@ def violations(graph: dict[str, list[str]]) -> list[str]:
             found.append(f"{module} belongs to no layer; add its directory to BELOW")
             continue
         if not targets and layer != "Init":
-            found.append(f"{module} imports no module of the library; import Init.Irreducible")
+            found.append(f"{module} imports no module of the library; import Init.EmptyIndex")
         for target in targets:
             other = layer_of(target)
             if other != layer and other not in below(layer):

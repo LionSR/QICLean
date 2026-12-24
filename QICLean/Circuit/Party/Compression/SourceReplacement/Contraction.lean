@@ -10,6 +10,7 @@ public import QICLean.Analysis.TraceNorm.SourceContraction
 public import QICLean.Algebra.Kronecker.KroneckerSandwich
 public import Mathlib.LinearAlgebra.Multilinear.Basic
 public import Mathlib.Basic.Complex.Basic
+import QICLean.Algebra.Matrix.MatrixDensitySum
 
 /-!
 # Source contractions of prepared densities

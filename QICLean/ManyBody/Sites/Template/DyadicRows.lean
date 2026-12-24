@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Template.Layers
-public import QICLean.ManyBody.Sites.Dyadic.MixedDyadicSquares
-public import QICLean.ManyBody.Sites.Template.RectangleShellCounts
+public import QICLean.ManyBody.Sites.Dyadic.CappedDyadicPartition
+public import QICLean.ManyBody.Sites.Template.Rows
+import QICLean.ManyBody.Sites.Template.Layers
+import QICLean.ManyBody.Sites.Dyadic.MixedDyadicSquares
+import QICLean.ManyBody.Sites.Template.RectangleShellCounts
+import QICLean.ManyBody.Sites.Template.RowBounds
 
 /-!
 # Mixed dyadic squares of an integer-dilated template piece

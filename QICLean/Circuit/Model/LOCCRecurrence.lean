@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import QICLean.Channel.Entanglement.TwoQubitDistillability
-public import QICLean.Circuit.Model.BipartiteCircuit
+public import QICLean.Channel.Entanglement.FiniteCopyDistillability
+public import QICLean.Channel.Entanglement.QubitRecurrence
+public import QICLean.Circuit.Model.Distillation
+import QICLean.Channel.Entanglement.TwoQubitDistillability
+import QICLean.Circuit.Model.BipartiteCircuit
 
 /-!
 # Constructive finite-round bipartite LOCC recurrence purification

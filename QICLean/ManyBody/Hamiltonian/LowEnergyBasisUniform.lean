@@ -8,6 +8,7 @@ module
 public import QICLean.Spectral.LowEnergy.Basis.SpectralSplit
 public import QICLean.Spectral.LowEnergy.Basis.Recursive
 public import QICLean.ManyBody.Hamiltonian.LowEnergyBasis
+import QICLean.ManyBody.Dynamics.GraphGrowth
 
 /-!
 # A uniform ground-space basis

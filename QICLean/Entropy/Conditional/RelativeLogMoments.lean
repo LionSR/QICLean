@@ -5,7 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Entropy.Conditional.MovementEstimate
+public import QICLean.Entropy.Conditional.ConditionalEntropy
+public import QICLean.Spectral.Projection.KernelCompletion
+import QICLean.Entropy.Conditional.MovementEstimate
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.Real.LogMoments
+import QICLean.Entropy.Conditional.Purification
+import QICLean.Entropy.Conditional.UnitaryCovariance
 
 /-!
 # Conditional logarithmic moments

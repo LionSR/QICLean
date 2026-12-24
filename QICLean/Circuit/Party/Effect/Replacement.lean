@@ -6,8 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Party.Syntax.OriginalCircuit
-public import QICLean.Circuit.Party.Source.Locations
 public import QICLean.Circuit.Party.Effect.GateReplacement
+public import QICLean.Circuit.Party.Source.PreparedGate
 
 /-!
 # Source-only replacement of an effect circuit, with retained auxiliary registers

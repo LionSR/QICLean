@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Parameter.ReferencePolynomialBound
-public import QICLean.Analysis.Parameter.ViableRefinementParameters
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Parameter.ReferencePolynomialBound
+import QICLean.Analysis.Parameter.ViableRefinementParameters
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # A polynomial bound for the complete scalar refinement cost
@@ -75,7 +79,7 @@ theorem reference_profile_polynomial_bound
     _root_.add_le_add (le_refl a0) (mul_le_mul_of_nonneg_left hpow ha1)
   have hL : 1 + log b ≤ 1 + log (b0 + log X) := _root_.add_le_add (le_refl 1) hlg
   have hP0 : 0 ≤ a0 + a1 * b ^ (3 / 4 : ℝ) := by positivity
-  have hL0 : 0 ≤ 1 + log b := by linarith [log_nonneg hb]
+  have hL0 : 0 ≤ 1 + log b := by linarith only [log_nonneg hb]
   have hPmax0 : 0 ≤ a0 + a1 * (b0 + log X) ^ (3 / 4 : ℝ) := hP0.trans hP
   calc
     _ ≤ K0 * (a0 + a1 * b ^ (3 / 4 : ℝ)) * (1 + log b) := hlog
@@ -224,9 +228,9 @@ theorem exists_refinement_output_polynomial_bound
   let Z := ((L : ℝ) + 1) * ((r : ℝ) + 1) * (1 + 1 / eta)
   have hA : 0 < A := hgamma.trans_le hgammaA
   have hrR : (1 : ℝ) ≤ r := by exact_mod_cast hr
-  have hL1 : (1 : ℝ) ≤ (L : ℝ) + 1 := by linarith [(Nat.cast_nonneg L : (0 : ℝ) ≤ L)]
-  have hr1 : (1 : ℝ) ≤ (r : ℝ) + 1 := by linarith [(Nat.cast_nonneg r : (0 : ℝ) ≤ r)]
-  have heta1 : 1 ≤ 1 + 1 / eta := by linarith [one_div_pos.mpr heta]
+  have hL1 : (1 : ℝ) ≤ (L : ℝ) + 1 := by linarith only [(Nat.cast_nonneg L : (0 : ℝ) ≤ L)]
+  have hr1 : (1 : ℝ) ≤ (r : ℝ) + 1 := by linarith only [(Nat.cast_nonneg r : (0 : ℝ) ≤ r)]
+  have heta1 : 1 ≤ 1 + 1 / eta := by linarith only [one_div_pos.mpr heta]
   have hLR : 1 ≤ ((L : ℝ) + 1) * ((r : ℝ) + 1) :=
     one_le_mul_of_one_le_of_one_le hL1 hr1
   have hZ : 1 ≤ Z := one_le_mul_of_one_le_of_one_le hLR heta1
@@ -247,7 +251,7 @@ theorem exists_refinement_output_polynomial_bound
   obtain ⟨_hc, _hc1, _hrho, _hrho1, _hrhoEta, _hpEta,
     hepsilon, hepsilonSmall, _hepsilonBudget, _henergy⟩ :=
       viable_refinement_error_parameters hgamma hgammaA heta
-  have hM : 1 ≤ M := by dsimp only [M]; linarith [one_div_pos.mpr hgamma]
+  have hM : 1 ≤ M := by dsimp only [M]; linarith only [one_div_pos.mpr hgamma]
   have hKe : 10000 ≤ Ke := by
     have hpow : (1 : ℝ) ≤ M ^ 3 := one_le_pow₀ hM
     dsimp only [Ke]
@@ -267,7 +271,7 @@ theorem exists_refinement_output_polynomial_bound
   have hgInv : 1 ≤ 1 / g := (le_div_iff₀ hg).mpr (by simpa using hg1)
   have hb0 : 1 ≤ b0 := by
     dsimp only [b0]
-    linarith [log_nonneg hgInv, log_nonneg (show 1 ≤ 32 * Ke by linarith only [hKe])]
+    linarith only [log_nonneg hgInv, log_nonneg (show 1 ≤ 32 * Ke by linarith only [hKe])]
   have ha0 : 0 ≤ a0 := by dsimp only [a0]; positivity
   have ha1 : 0 ≤ a1 := by dsimp only [a1]; positivity
   have hX : (1 : ℝ) ≤ Z ^ 5 := one_le_pow₀ hZ

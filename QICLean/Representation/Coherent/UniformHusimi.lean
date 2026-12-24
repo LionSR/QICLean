@@ -5,9 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Data.Fintype.CardEmbedding
 public import QICLean.Representation.Coherent.Measure
 public import QICLean.Representation.TensorPower.InjectionAverage
+import Mathlib.Data.Fintype.CardEmbedding
+import QICLean.Algebra.Matrix.MatrixReindex
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.TraceInequality.TraceMulBound
 
 /-!
 # The coherent measure approximates a fixed number of copies uniformly

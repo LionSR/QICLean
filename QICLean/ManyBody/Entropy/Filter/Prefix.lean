@@ -5,8 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.Filter.ChainEnergy
-public import QICLean.Spectral.Eigenvalue.GlobalGap
+public import QICLean.ManyBody.Entropy.Filter.Chain
+public import QICLean.ManyBody.Sites.Cut
+import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+import QICLean.Spectral.Eigenvalue.GlobalGap
+import QICLean.Entropy.Surprisal.FilterMoment
+import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.ManyBody.Entropy.Filter.Maximizer
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
 
 /-!
 # The first norm comparison for nested products of filters

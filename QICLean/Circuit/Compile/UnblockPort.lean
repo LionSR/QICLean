@@ -6,9 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Compile.PortCode
-public import QICLean.Circuit.Compile.QCccPort
 public import QICLean.Circuit.Compile.UnblockPortGate
-public import QICLean.Circuit.Core.Coarsen
+public import QICLean.Circuit.Compile.UnblockPortRouting
+public import QICLean.Circuit.Model.QCcc
+import QICLean.Circuit.Compile.QCccPort
+import QICLean.Circuit.Core.Coarsen
 
 /-!
 # Direct physical-port unblocking of blocked layers and bounded protocols

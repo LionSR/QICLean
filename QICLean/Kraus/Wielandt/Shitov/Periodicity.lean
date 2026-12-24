@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Logic.Function.Iterate
 public import QICLean.Kraus.Wielandt.Shitov.WordLanguage
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Periodic continuations of persistent words

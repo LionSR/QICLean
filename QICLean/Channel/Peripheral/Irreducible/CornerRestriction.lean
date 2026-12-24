@@ -6,9 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Hermitian.CornerCompression
-public import QICLean.Channel.Peripheral.Spectrum.Spectrum
-public import QICLean.Channel.Schwarz.Basic
-public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Projection corners for cyclic decompositions

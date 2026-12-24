@@ -6,13 +6,14 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-public import QICLean.Analysis.FunctionalCalculus.TraceCFC
-public import QICLean.Analysis.FunctionalCalculus.CfcKronecker
 public import QICLean.Analysis.Norm.FrobeniusHilbert
-public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.Exponential
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.CStarAlgebra.Hom
+import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
+import QICLean.Analysis.TraceInequality.TraceMulBound
+import QICLean.Entropy.Relative.LiebTraceExponential
 
 /-!
 # Complex matrix powers and tripartition trace factorization

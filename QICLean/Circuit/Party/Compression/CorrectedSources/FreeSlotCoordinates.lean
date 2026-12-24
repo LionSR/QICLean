@@ -6,7 +6,6 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Party.Compression.CorrectedSources.SelectivePreparation
-public import QICLean.Circuit.Party.Compression.SourceReplacement.PreparedMatrix
 
 /-!
 # Coordinates of a selectively prepared source system

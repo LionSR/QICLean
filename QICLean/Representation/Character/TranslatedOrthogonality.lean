@@ -5,7 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Representation.Character.DeltaPositive
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.RepresentationTheory.Character
+public import QICLean.Init.EmptyIndex
+import QICLean.Representation.Character.DeltaPositive
 
 /-!
 # Translated irreducible characters

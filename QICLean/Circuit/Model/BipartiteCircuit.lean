@@ -9,6 +9,8 @@ public import QICLean.Channel.Entanglement.BipartiteChoi
 public import QICLean.Channel.Entanglement.SeparableOperationTensor
 public import QICLean.Circuit.Core.TensorRight
 public import QICLean.Circuit.Model.Distillation
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Channel.Dilation.Stinespring
 
 /-!
 # Bipartite adaptive circuit combinators

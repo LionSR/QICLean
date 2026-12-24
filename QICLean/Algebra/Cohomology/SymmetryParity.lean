@@ -5,11 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Data.ZMod.Basic
-public import Mathlib.Algebra.Group.TypeTags.Finite
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.ZMod.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Group.TypeTags.Finite
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Conjugation and reflection parities

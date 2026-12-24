@@ -9,7 +9,6 @@ public import QICLean.Representation.Permutation.JointIsotypic
 public import Mathlib.GroupTheory.Index
 public import Mathlib.GroupTheory.NoncommCoprod
 public import Mathlib.GroupTheory.Perm.Fin
-public import QICLean.Representation.TensorPower.Action
 
 /-!
 # Labels of grouped copies

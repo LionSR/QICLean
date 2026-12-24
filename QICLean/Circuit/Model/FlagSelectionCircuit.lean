@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.KroneckerSandwich
 public import QICLean.Channel.Entanglement.DistillationNonadditivity
 public import QICLean.Circuit.Model.BipartiteCircuit
+import QICLean.Algebra.Kronecker.KroneckerSandwich
 
 /-!
 # Two-copy flag-01 local measurement and heralded LOCC extraction circuit

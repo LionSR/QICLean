@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Optimization.ProbabilitySimplex
-public import Mathlib.Analysis.Convex.Quasiconvex
-public import Mathlib.Topology.Sion
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Basic.Real.Basic
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Optimization.ProbabilitySimplex
+import Mathlib.Topology.Sion
+import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Minimax certificates for finite matrix games

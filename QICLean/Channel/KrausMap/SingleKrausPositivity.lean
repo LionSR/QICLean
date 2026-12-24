@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Channel.KrausMap.KrausCPTP
 public import Mathlib.LinearAlgebra.Matrix.Rank
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Positivity under single-Kraus isometries

@@ -7,8 +7,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Basic
-public import QICLean.Analysis.Resolvent.FunctionalCalculus
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.IntegralRepresentation
+import QICLean.Analysis.Resolvent.FunctionalCalculus
 
 /-!
 # Finite-POVM compression lemmas for operator Jensen

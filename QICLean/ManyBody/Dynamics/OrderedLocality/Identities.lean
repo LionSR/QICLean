@@ -6,6 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Piecewise
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Exact integral identities for ordered-norm locality

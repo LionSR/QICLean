@@ -6,6 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.BoundarySDP.ApproximateCertificates
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Density repair for all-spectral approximate boundary SDP certificates

@@ -7,6 +7,7 @@ module
 
 public import QICLean.Algebra.Cohomology.CocycleCohomology
 public import QICLean.Algebra.Cohomology.GroupCohomologyDegreeThree
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Scalar three-cocycles and Mathlib's `H³(G, ℂˣ)`

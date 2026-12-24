@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
 public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.Analysis.Matrix.Spectrum
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Sharp Frobenius bounds for the Sylvester equation

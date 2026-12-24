@@ -7,6 +7,8 @@ module
 
 public import QICLean.Spectral.Gap.ContractionWordDecay
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
+import QICLean.Algebra.Matrix.KroneckerEmbed
+import QICLean.Analysis.Norm.ApproximateProjector
 
 /-!
 # Contraction-word decay with finite spectators

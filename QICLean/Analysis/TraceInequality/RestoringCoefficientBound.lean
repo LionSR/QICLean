@@ -5,7 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Support.InverseSandwich
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.Support.InverseSandwich
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Weighted coefficient bounds for singular restoration

@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.MatrixToEuclidean
 public import QICLean.Circuit.Party.Original.FromWord
 public import QICLean.Circuit.Party.Syntax.UsesOnly
 public import QICLean.Circuit.Party.Sheet.TaggedBirthDeath
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Bounded changes of the sheet stack

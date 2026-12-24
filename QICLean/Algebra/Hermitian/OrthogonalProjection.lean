@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.LinearAlgebra.Matrix.PosDef
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
 public import Mathlib.LinearAlgebra.Projection
+public import Mathlib.Analysis.Complex.Order
+public import QICLean.Init.EmptyIndex
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Orthogonal projections in finite matrix algebras

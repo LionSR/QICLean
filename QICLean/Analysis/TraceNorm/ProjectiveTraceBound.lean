@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.Analysis.TraceNorm.JordanSupport
 
 /-!
 # Trace distance from two-sided matrix order

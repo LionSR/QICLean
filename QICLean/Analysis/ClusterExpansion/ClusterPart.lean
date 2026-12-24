@@ -5,7 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Exponential.TraceExpAlternatingSum
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Exponential.TraceExpAlternatingSum
+import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.Norm.ContractionChain
 
 /-!
 # The cluster parts of the high-temperature expansion

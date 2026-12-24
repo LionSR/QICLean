@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Order.DensityMatrix
-public import QICLean.Channel.Dilation.GramEffectInterval
+import QICLean.Channel.Dilation.GramEffectInterval
 
 /-!
 # Compact convex families dominated by a density matrix

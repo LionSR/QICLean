@@ -5,7 +5,6 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.Convex.Cone.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
@@ -15,6 +14,9 @@ public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.LocallyConvex.WithSeminorms
 
 /-!
 # Cone ratios and norm bounds

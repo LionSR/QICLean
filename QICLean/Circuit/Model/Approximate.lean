@@ -6,9 +6,12 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import QICLean.Channel.Dilation.Stinespring
 public import QICLean.Circuit.Model.Protocol
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Channel.Dilation.Stinespring
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Approximate and asymptotic conversions

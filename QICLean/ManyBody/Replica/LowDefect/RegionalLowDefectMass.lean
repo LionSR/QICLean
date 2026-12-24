@@ -6,8 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
-public import QICLean.Analysis.Order.ProjectionQuadraticBound
 public import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
+import QICLean.Analysis.Order.ProjectionQuadraticBound
 
 /-!
 # The original physical gap in the common replica coordinates

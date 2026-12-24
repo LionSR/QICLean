@@ -5,11 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.CStarAlgebra.Classes
-public import Mathlib.Analysis.Fourier.FourierTransformDeriv
-public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 public import QICLean.Analysis.FilterFunction.Cutoff
+public import Mathlib.Analysis.Fourier.FourierTransform
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Fourier.FourierTransformDeriv
+import Mathlib.MeasureTheory.Measure.Haar.Unique
+import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
 # The time kernel of the spectral filter and its polynomial moments

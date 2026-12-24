@@ -7,8 +7,14 @@ module
 
 public import QICLean.Algebra.Matrix.MatrixTracePairing
 public import QICLean.Channel.Determinant.PositiveExtremality
-public import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
-public import QICLean.Channel.Wigner.RankPreservation
+public import QICLean.Channel.Peripheral.Projection.SpectralProjection
+import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
+import QICLean.Channel.Wigner.RankPreservation
+import QICLean.Channel.Determinant.Composition
+import QICLean.Channel.Determinant.HilbertSchmidt
+import QICLean.Channel.Determinant.UnitaryCharacterization
+import QICLean.Channel.Wigner.RankPreserver
+import QICLean.Spectral.Jordan.JordanBasis
 
 /-!
 # Determinant saturation and positive invertible maps

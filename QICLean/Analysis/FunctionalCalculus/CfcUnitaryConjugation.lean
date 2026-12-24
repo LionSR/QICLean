@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Star.UnitaryStarAlgAut
 public import Mathlib.Topology.Instances.Matrix
 public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import Mathlib.LinearAlgebra.UnitaryGroup
+import Aesop.Main
 
 /-!
 # The functional calculus under unitary conjugation

@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Topology.UnitInterval
-public import QICLean.Analysis.FixedPoint.BrouwerEuclidean
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.FixedPoint.BrouwerEuclidean
 
 /-!
 # Brouwer fixed points for closed cubes

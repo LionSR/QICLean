@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.InnerProductSpace.TensorProduct
-public import QICLean.Init.Irreducible
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Contractions and tensor products of inner product spaces

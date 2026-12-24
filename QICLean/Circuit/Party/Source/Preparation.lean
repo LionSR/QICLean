@@ -5,7 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Source.Inventory
+public import QICLean.Circuit.Party.Source.InventoryExpansion
+public import QICLean.Circuit.Party.Syntax.Local
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Preparation of all pair sources before the local operations

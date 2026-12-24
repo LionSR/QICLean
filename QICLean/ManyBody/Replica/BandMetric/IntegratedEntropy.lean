@@ -5,8 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.OperatorMean.LeafDerivative
-public import QICLean.ManyBody.Replica.BandMetric.Energy
+public import QICLean.Channel.OperatorMean.Derivative
+public import QICLean.ManyBody.Replica.BandMetric.Setup
+import QICLean.Channel.OperatorMean.LeafDerivative
+import QICLean.Channel.OperatorMean.NormDerivative
+import QICLean.ManyBody.Replica.BandMetric.States
 
 /-!
 # Measurability and uniform bounds for the entropy-gain integrand

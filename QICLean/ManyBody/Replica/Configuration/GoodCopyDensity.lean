@@ -7,10 +7,10 @@ module
 
 public import QICLean.ManyBody.Replica.Configuration.GoodCopyFactorization
 public import QICLean.Algebra.PartialTrace
-public import QICLean.Analysis.TraceNorm.TraceDistance
-public import QICLean.Analysis.Exponential.KroneckerExponential
 public import QICLean.Representation.Permutation.LabelProjectors
-public import QICLean.Representation.TensorPower.Action
+public import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.Analysis.Exponential.KroneckerExponential
 
 /-!
 # Product densities of the good physical copies and auxiliary systems

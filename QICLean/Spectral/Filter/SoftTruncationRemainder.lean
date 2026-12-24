@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
 public import QICLean.Analysis.Real.SoftTruncation
-public import QICLean.Analysis.Exponential.MatrixBernsteinInputs
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+import QICLean.Analysis.Exponential.MatrixBernsteinInputs
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 
 /-!
 # Exponentially weighted soft-truncation remainders

@@ -5,10 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 public import QICLean.Channel.LorentzNormalForm.CanonicalQubitChannels
 public import QICLean.Channel.LorentzNormalForm.InvertibleFilter
-public import QICLean.Channel.LorentzNormalForm.LorentzSVD
+import QICLean.Channel.LorentzNormalForm.LorentzSVD
+import QICLean.Channel.LorentzNormalForm.LorentzFrame
 
 /-!
 # Classification of qubit channels up to invertible Kraus-rank-one filtering

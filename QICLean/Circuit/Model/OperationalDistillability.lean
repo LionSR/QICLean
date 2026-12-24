@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Model.LOCCRecurrence
-public import QICLean.Algebra.Kronecker.KroneckerSandwich
+public import QICLean.Channel.Entanglement.FiniteCopyDistillability
+public import QICLean.Circuit.Model.BipartiteCircuit
+import QICLean.Circuit.Model.LOCCRecurrence
+import QICLean.Algebra.Kronecker.KroneckerSandwich
+import QICLean.Channel.Dilation.Stinespring
+import QICLean.Channel.Entanglement.TwoQubitDistillability
 
 /-!
 # Operational LOCC distillability and equivalence with finite-copy distillability

@@ -6,10 +6,11 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Data.Nat.Log
-public import QICLean.Analysis.Isometry.IsometricDomainExtension
-public import QICLean.Circuit.Compile.DilationOutput
 public import QICLean.Circuit.Compile.Port
 public import QICLean.Circuit.Model.Approximate
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Circuit.Compile.DilationOutput
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Codes on the wires of the ring with ports

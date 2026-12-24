@@ -5,7 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Cohomology.LSymbol
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Algebra.Cohomology.PermutationCochains
+import QICLean.Algebra.Cohomology.LSymbol
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Block independence for permutation-coefficient two-cochains

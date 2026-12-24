@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Core.Channel
+public import QICLean.Circuit.Core.Circuit
 
 /-!
 # Measurement, branch probabilities and readouts

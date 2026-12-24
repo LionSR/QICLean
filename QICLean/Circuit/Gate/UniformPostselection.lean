@@ -6,10 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Circuit.Gate.ExactSubspaceAmplification
-public import QICLean.Analysis.Real.ComplexSqrt
-public import Mathlib.LinearAlgebra.Matrix.DotProduct
-public import Mathlib.LinearAlgebra.Matrix.Hermitian
 public import Mathlib.Tactic.Linarith
+import QICLean.Analysis.Real.ComplexSqrt
+import Mathlib.LinearAlgebra.Matrix.DotProduct
+import Mathlib.LinearAlgebra.Matrix.Hermitian
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Exact amplification from a uniform postselection probability

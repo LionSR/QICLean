@@ -5,13 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Parameter.PolynomialFilterCounts
 public import Mathlib.Tactic.GCongr
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Algebra.Order.Floor.Semiring
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Parameter.PolynomialFilterCounts
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.Positivity
 
 /-!
 # The logarithmic count at a fixed low-energy bandwidth

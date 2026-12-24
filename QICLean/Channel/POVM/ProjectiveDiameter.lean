@@ -7,9 +7,12 @@ module
 
 public import QICLean.Channel.Positive.ProjectiveTraceContraction
 public import QICLean.Channel.POVM.Basic
-public import QICLean.Channel.KrausMap.ProjectiveResolution
-public import QICLean.Channel.KrausMap.SupportCompletion
-public import QICLean.Analysis.Optimization.MatrixProjectiveDistance
+import QICLean.Channel.KrausMap.ProjectiveResolution
+import QICLean.Channel.KrausMap.SupportCompletion
+import QICLean.Analysis.Optimization.MatrixProjectiveDistance
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
+import QICLean.Analysis.Real.BirkhoffAdjointDiameter
 
 /-!
 # Projective diameter of a finite measurement readout

@@ -5,8 +5,6 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Ring.GeomSum
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Fin.Tuple.Basic
@@ -16,6 +14,10 @@ public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.NormNum.BigOperators
+import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # The one-particle mode on the finite regular rooted tree

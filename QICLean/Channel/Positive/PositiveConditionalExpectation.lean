@@ -5,12 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 public import QICLean.Algebra.PartialTrace
-public import QICLean.Channel.KrausMap.WolfProps
 public import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Algebra.Matrix.MatrixTracePairing
-public import QICLean.Channel.Schwarz.TwoPositive
+public import QICLean.Channel.Basic
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Channel.KrausMap.WolfProps
+import QICLean.Channel.Schwarz.TwoPositive
 
 /-!
 # Positive conditional expectations onto one matrix factor

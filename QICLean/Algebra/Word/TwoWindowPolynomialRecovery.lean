@@ -5,13 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Word.TwoMarkerWordCoefficients
 public import QICLean.Algebra.Word.TwoMarkerMiddleWords
-public import QICLean.Algebra.Word.LowFrequencyWordPartition
-public import Mathlib.Algebra.Order.Antidiag.Pi
-public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Algebra.Algebra.Defs
+public import Mathlib.Basic.Complex.Basic
+import QICLean.Algebra.Word.TwoMarkerWordCoefficients
+import QICLean.Algebra.Word.LowFrequencyWordPartition
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.MvPolynomial.Basic
 
 /-!
 # Common scalar recovery of a two-window polynomial

@@ -5,14 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.InnerProductSpace.Dual
 public import Mathlib.Analysis.Normed.Operator.Mul
 public import QICLean.Analysis.Calculus.Kernel
 public import QICLean.Analysis.Exponential.MatrixCommutator
-public import QICLean.Analysis.Exponential.MatrixFilter
-public import QICLean.Analysis.Exponential.UnitaryEvolution
+public import QICLean.Analysis.Exponential.HermitianUnitaryPath
 public import QICLean.Analysis.Exponential.ExponentialSeries
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.Analysis.Exponential.UnitaryEvolution
 
 /-!
 # Gaussian filtering between two Hermitian matrices

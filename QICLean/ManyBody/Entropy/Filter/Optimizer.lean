@@ -5,9 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.Filter.Clipping
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-public import QICLean.ManyBody.Sites.RegionUnion
+public import QICLean.ManyBody.Entropy.Filter.Stationarity
+import QICLean.ManyBody.Entropy.Filter.Clipping
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Stationary filters are clipped

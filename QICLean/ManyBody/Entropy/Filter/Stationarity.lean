@@ -5,15 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
-public import QICLean.Entropy.Surprisal.FilterMoment
 public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.Algebra.Matrix.KroneckerEmbed
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Analysis.Complex.RealDeriv
-public import Mathlib.Analysis.InnerProductSpace.Calculus
-public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 public import QICLean.Analysis.Exponential.ExpConjugation
+import QICLean.Algebra.Matrix.KroneckerEmbed
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.ManyBody.Sites.SupportedDecomposition
 
 /-!
 # Stationarity of a filter under unitary conjugation

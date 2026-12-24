@@ -5,11 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Compile.Encoding
-public import QICLean.Circuit.Core.Coarsen
-public import QICLean.Circuit.Core.Map
 public import QICLean.Circuit.Geometry.Hom
 public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Core.Parallel
+public import QICLean.Circuit.Model.Protocol
+import QICLean.Circuit.Compile.Encoding
+import QICLean.Circuit.Core.Coarsen
+import QICLean.Circuit.Core.Map
 
 /-!
 # Blocking protocols

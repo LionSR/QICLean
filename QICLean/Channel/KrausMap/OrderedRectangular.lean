@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Channel.Basic
 
 /-!
 # Ordered intervals of rectangular channels

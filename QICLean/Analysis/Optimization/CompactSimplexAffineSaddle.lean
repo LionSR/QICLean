@@ -6,8 +6,14 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Optimization.ProbabilitySimplex
-public import Mathlib.Topology.Sion
 public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.Convex.Function
+public import Mathlib.Analysis.Normed.Group.AddTorsor
+public import Mathlib.Analysis.Normed.Ring.Basic
+public import Mathlib.LinearAlgebra.AffineSpace.Combination
+public import Mathlib.Order.SaddlePoint
+import Mathlib.Topology.Sion
+import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Attained dual certificates for affine simplex games

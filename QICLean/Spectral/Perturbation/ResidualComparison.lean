@@ -5,12 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Parameter.SpectralWindowPrecision
 public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 public import QICLean.Analysis.Order.LowEnergyPerturbation
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Analysis.Parameter.SpectralWindowPrecision
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Directed spectral comparisons relative to the actual ground energies

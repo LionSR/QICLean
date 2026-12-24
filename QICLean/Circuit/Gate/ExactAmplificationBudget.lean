@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import Mathlib.Algebra.Order.Floor.Semiring
 public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
 # The number of exact amplification rounds

@@ -5,8 +5,9 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.JordanSupport
 public import QICLean.Channel.Basic
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.JordanSupport
 
 /-!
 # Trace-norm contractivity of trace-preserving positive maps

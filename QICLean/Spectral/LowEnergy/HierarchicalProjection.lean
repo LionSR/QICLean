@@ -6,11 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Spectral.Projection.SpectralCutoff
-public import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
-public import QICLean.Analysis.Norm.UnitNormalizationDistance
-public import QICLean.Analysis.FunctionalCalculus.ModularExpectation
-public import Mathlib.Analysis.Complex.ExponentialBounds
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
+import QICLean.Analysis.FunctionalCalculus.ModularExpectation
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # One level of Hastings' hierarchical projection

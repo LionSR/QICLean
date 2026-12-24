@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Determinant.HilbertSchmidt
-public import QICLean.Channel.KrausMap.KrausRepresentation
-public import QICLean.Algebra.MatrixAlgebra.SkolemNoether
-public import Mathlib.Algebra.Central.Matrix
 public import Mathlib.LinearAlgebra.Matrix.Vec
+public import QICLean.Channel.Determinant.Basic
+public import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Channel.Determinant.HilbertSchmidt
+import QICLean.Channel.KrausMap.KrausRepresentation
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+import Mathlib.Algebra.Central.Matrix
 
 /-!
 # Unitary characterization of determinant saturation

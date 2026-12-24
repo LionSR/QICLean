@@ -5,7 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
+import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # A determinant bound from the trace of `Aᴴ A`

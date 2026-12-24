@@ -7,7 +7,12 @@ module
 
 public import QICLean.Circuit.Party.Sheet.BirthDeath
 public import QICLean.Circuit.Party.Sheet.PrivateBirthDeath
-public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+public import QICLean.Circuit.Party.Sheet.Placement
+public import QICLean.ManyBody.Sites.PairSwapPermutation
+public import QICLean.ManyBody.Sites.ThreeRegion.SwapCorrection
+import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Births, deaths and exchanges of sheets for given splitting data

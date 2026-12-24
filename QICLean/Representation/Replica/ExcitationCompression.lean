@@ -6,10 +6,14 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.Replica.ExcitationDecomposition
-public import QICLean.Analysis.Real.ExcitationSubsetCounts
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-public import Mathlib.Algebra.Order.Chebyshev
 public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+import QICLean.Analysis.Real.ExcitationSubsetCounts
+import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Compression bounds from actual excitation components

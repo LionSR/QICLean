@@ -5,9 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.OperatorMean.PathDerivative
-public import QICLean.Analysis.FunctionalCalculus.ProjectionCfcUpperBound
-public import QICLean.Analysis.Order.ProjectionQuadraticBound
+public import QICLean.Channel.OperatorMean.Defs
+import QICLean.Channel.OperatorMean.PathDerivative
+import QICLean.Analysis.FunctionalCalculus.ProjectionCfcUpperBound
+import QICLean.Analysis.Order.ProjectionQuadraticBound
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Calculus.SinhRatioFourier
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # The derivative of the filtered norm

@@ -6,10 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Projection.MeanErgodic
-public import QICLean.Analysis.Norm.MatrixOperatorSpace
 public import QICLean.Channel.Basic
-public import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 public import Mathlib.Analysis.Matrix.Order
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 
 /-!
 # Positive trace-nonincreasing mean-ergodic projections

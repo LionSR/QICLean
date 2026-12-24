@@ -7,6 +7,8 @@ module
 
 public import QICLean.Channel.BoundarySDP.ApproximateCertificates
 public import QICLean.Channel.BoundarySDP.SearchCost
+import QICLean.Channel.Choi.TraceNormNet
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Completeness of rational certificate search

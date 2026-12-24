@@ -6,8 +6,12 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectMass
-public import QICLean.ManyBody.Replica.Metric.SymmetricBandCommute
-public import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetricRegions
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import QICLean.ManyBody.Replica.Metric.Metric
+import QICLean.ManyBody.Replica.Metric.SymmetricBandCommute
+import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetricRegions
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Order.ProjectionQuadraticBound
 
 /-!
 # Actual defect mass for the common-tree product of band roots

@@ -5,13 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Data.Matrix.Basis
-public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.LinearAlgebra.Matrix.PosDef
-public import Mathlib.Tactic.NoncommRing
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
 public import QICLean.Algebra.Matrix.MatrixRankBaseChange
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Irreducible maps on matrix algebras

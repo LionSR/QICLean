@@ -7,6 +7,7 @@ module
 
 public import QICLean.Algebra.Cohomology.LSymbolBlockIndependence
 public import QICLean.Algebra.Cohomology.StabilizerCocycleLSymbol
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Explicit extension-to-gauge identity

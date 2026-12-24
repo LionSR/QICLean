@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Entropy.Conditional.DoubleCurve
+import QICLean.Analysis.Parameter.MoveBounds
 
 /-!
 # Singular densities in the movement estimate

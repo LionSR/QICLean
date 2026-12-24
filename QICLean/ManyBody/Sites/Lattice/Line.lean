@@ -8,11 +8,11 @@ module
 public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.ManyBody.Sites.Lattice.ChainCut
 public import QICLean.ManyBody.Sites.GraphBall
-public import QICLean.Algebra.Combinatorics.IntegerHasseGraph
-public import QICLean.Algebra.Combinatorics.GraphDistanceTransport
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Order.Interval.Set.OrdConnected
+import QICLean.Algebra.Combinatorics.IntegerHasseGraph
+import QICLean.Algebra.Combinatorics.ConnectedSetCount
 
 /-!
 # Finite domains of the integers

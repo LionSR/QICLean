@@ -5,8 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Compression to a reducing isometric image

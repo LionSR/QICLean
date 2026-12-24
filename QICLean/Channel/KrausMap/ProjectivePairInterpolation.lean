@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Optimization.MatrixProjectiveDistance
 public import QICLean.Channel.KrausMap.ProjectivePairCompletion
+public import QICLean.Analysis.Optimization.HermitianMatrixCone
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+import QICLean.Analysis.Optimization.MatrixProjectiveDistance
+import QICLean.Analysis.Support.InverseSandwich
+import QICLean.Analysis.Support.ProjectiveUpperScale
 
 /-!
 # Completely positive interpolation of two states

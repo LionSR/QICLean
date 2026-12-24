@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.Shitov.BasicLanguage
 public import QICLean.Kraus.Wielandt.Shitov.Periodicity
+public import QICLean.Kraus.Wielandt.Shitov.Prefixes
+import QICLean.Kraus.Wielandt.Shitov.BasicLanguage
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # A bounded periodic middle in long basic words

@@ -5,11 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Kraus.Wielandt.ConfusabilitySpan
 public import QICLean.Algebra.Matrix.TraceFormDuality
 public import QICLean.Algebra.Matrix.RankOneFactorization
 public import QICLean.Analysis.TraceNorm.JordanSupport
 public import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
 public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.BlockingTransfer
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Rank and inertia obstructions in \(S(K)^\perp\), and codimension bounds

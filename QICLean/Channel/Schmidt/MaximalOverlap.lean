@@ -6,11 +6,13 @@ Authors: Sirui Lu
 module
 
 public import QICLean.Spectral.Eigenvalue.KyFanNorm
-public import QICLean.Analysis.Projection.PosSemidefSupport
 public import QICLean.Channel.Schmidt.Rank
 public import QICLean.Algebra.PartialTrace
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Matrix.Spectrum
+import QICLean.Analysis.Projection.PosSemidefSupport
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Maximal overlap with a fixed Schmidt rank

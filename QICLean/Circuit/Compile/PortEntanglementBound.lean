@@ -9,8 +9,9 @@ public import QICLean.Channel.Schmidt.Rank
 public import QICLean.Circuit.Compile.PortCode
 public import QICLean.Circuit.Compile.PortLightCone
 public import QICLean.Circuit.Geometry.Port
-public import QICLean.Circuit.Geometry.Ring
 public import QICLean.ManyBody.Sites.CutMatrix
+public import QICLean.Circuit.Core.Cost
+public import QICLean.Circuit.Core.Dimension
 
 /-!
 # The environment left by a port-ring dilation

@@ -9,6 +9,7 @@ public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.HardCore.NumberSectors
 public import QICLean.ManyBody.Hamiltonian.HardCore.OneParticle
 public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeHamiltonian
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The all-sector gap of the Hastings tree Hamiltonian

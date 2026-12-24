@@ -5,16 +5,17 @@ Authors: QICLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unitary
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.Matrix.Spectrum
-public import Mathlib.Analysis.RCLike.Sqrt
 public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
-public import Mathlib.LinearAlgebra.Lagrange
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-public import Mathlib.Topology.GDelta.MetrizableSpace
-public import QICLean.Init.Irreducible
+public import QICLean.Init.EmptyIndex
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+import Mathlib.Analysis.CStarAlgebra.CStarMatrix
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unitary
+import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.Analysis.RCLike.Sqrt
+import Mathlib.LinearAlgebra.Lagrange
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Congruence factorizations of symmetric and skew-symmetric unitary matrices

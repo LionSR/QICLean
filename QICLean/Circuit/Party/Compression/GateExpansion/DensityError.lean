@@ -7,6 +7,7 @@ module
 
 public import QICLean.Circuit.Party.Original.Approximation
 public import QICLean.Circuit.Party.Original.Density
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Physical density error of approximate gate expansions

@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
 public import QICLean.Spectral.LowEnergy.HierarchyLevels
+import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Hierarchical energy bounds, closing-link windows, and fibre partitions

@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.RootChannel
-public import QICLean.Spectral.Eigenvalue.GlobalGap
 public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Init.EmptyIndex
+import QICLean.Analysis.Norm.RootChannel
+import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!
 # Finite words of square-root contractions

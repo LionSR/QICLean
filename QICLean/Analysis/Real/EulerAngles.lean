@@ -6,9 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.SpinCover.Basic
-public import QICLean.Analysis.Order.ComplexPhasePositivity
-public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.Complex.Trigonometric
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 
 /-!
 # The spin-`½` double cover `SU(2) → SO(3)` — Euler-angle surjectivity

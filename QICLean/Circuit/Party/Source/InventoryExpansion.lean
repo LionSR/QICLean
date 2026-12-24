@@ -5,8 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Source.Combination
-public import QICLean.Circuit.Party.Syntax.Local
+public import QICLean.Analysis.TensorProduct.CyclicInsertion
+public import QICLean.Circuit.Party.Syntax.Word
+import QICLean.Circuit.Party.Source.Combination
+import QICLean.Circuit.Party.Syntax.Local
 
 /-!
 # Source inventories: preparation and expansion

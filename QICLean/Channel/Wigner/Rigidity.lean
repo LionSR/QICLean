@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Wigner.ProjectiveCarrierBridge
-public import QICLean.Spectral.Perturbation.ClusterNormPerturbation
 public import QICLean.Channel.Wigner.ProjectivePureState
-public import QICLean.Channel.Wigner.TwoPureStateCharpoly
+import QICLean.Channel.Wigner.ProjectiveCarrierBridge
+import QICLean.Spectral.Perturbation.ClusterNormPerturbation
+import QICLean.Channel.Wigner.TwoPureStateCharpoly
+import QICLean.Channel.Wigner.Upstream.WignerRigidity
 
 /-!
 # Wigner rigidity for finite-coordinate rays and pure-state matrices

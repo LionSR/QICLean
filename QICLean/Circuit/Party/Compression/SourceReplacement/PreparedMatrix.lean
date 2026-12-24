@@ -6,8 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Party.Source.Common
-public import QICLean.Algebra.Matrix.MatrixDensitySum
 public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+import QICLean.Algebra.Matrix.MatrixDensitySum
 
 /-!
 # Words applied after prepared slots, in source coordinates

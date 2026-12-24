@@ -6,10 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
-public import QICLean.Entropy.MutualInformation.PhysicalBuffer
-public import QICLean.Spectral.Filter.Gaussian.SpectralGap
-public import QICLean.Analysis.Exponential.MatrixFilter
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.Spectral.Filter.Gaussian.SpectralGap
+import QICLean.Analysis.Exponential.MatrixFilter
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import QICLean.Analysis.Norm.ApproximateProjector
 
 /-!
 # Gaussian-filtered terms of a gapped Hamiltonian

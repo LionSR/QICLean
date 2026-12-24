@@ -5,8 +5,16 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.BandMetric.Energy
-public import QICLean.ManyBody.Replica.EtaForms
+public import QICLean.ManyBody.Replica.BandMetric.Prerequisites
+public import QICLean.ManyBody.Replica.RelativePin
+import QICLean.ManyBody.Replica.BandMetric.Energy
+import QICLean.ManyBody.Replica.EtaForms
+import Mathlib.Analysis.Complex.ExponentialBounds
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
+import QICLean.ManyBody.Replica.Metric.Lift
 
 /-!
 # The relative coherent pin in the form used by the transport estimate

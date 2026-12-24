@@ -7,8 +7,12 @@ module
 
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
-public import Mathlib.Probability.Independence.Integration
-public import QICLean.Channel.Positive.TraceMemoryRates
+public import Mathlib.Probability.Independence.Basic
+public import QICLean.Channel.Positive.TraceMemoryPullback
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Probability.Independence.Integration
+import QICLean.Channel.Positive.TraceMemoryRates
 
 /-!
 # Trace-memory rates for independent blocks

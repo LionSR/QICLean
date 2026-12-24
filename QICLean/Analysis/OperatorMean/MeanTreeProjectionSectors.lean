@@ -6,12 +6,13 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.OperatorMean.FiniteTree
-public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
-public import QICLean.Analysis.OperatorMean.MeanTreeLogFloorExp
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-public import QICLean.Analysis.Order.FloorPin
-public import QICLean.Analysis.Logarithm.InversePowerLogJensen
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
+import QICLean.Analysis.OperatorMean.MeanTreeLogFloorExp
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Analysis.Order.FloorPin
+import QICLean.Analysis.Logarithm.InversePowerLogJensen
 
 /-!
 # Weighted means on two complementary projection ranges

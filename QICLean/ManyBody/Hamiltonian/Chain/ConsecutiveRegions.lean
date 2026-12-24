@@ -5,11 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSum
-public import QICLean.ManyBody.Dynamics.BoundedDegreeImaginaryTime
 public import QICLean.ManyBody.Hamiltonian.Models
-public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 public import Mathlib.Tactic.FinCases
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.ManyBody.Dynamics.BoundedDegreeImaginaryTime
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 
 /-!
 # Consecutive regions of a chain and the bond Hamiltonians on them

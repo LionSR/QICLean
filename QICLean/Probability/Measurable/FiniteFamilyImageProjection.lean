@@ -5,8 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Probability.Measurable.MatrixFamilySupportMeasurable
-public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+public import QICLean.Analysis.Support.MatrixFamilySupportProjection
+import QICLean.Probability.Measurable.MatrixFamilySupportMeasurable
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Support.ProjectionOrder
 
 /-!
 # The actual projection onto a finite family image

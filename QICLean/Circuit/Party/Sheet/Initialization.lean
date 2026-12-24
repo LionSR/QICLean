@@ -5,8 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Original.FromWord
 public import QICLean.Circuit.Party.Sheet.TaggedBirthDeath
+import QICLean.Circuit.Party.Original.FromWord
 
 /-!
 # The initial reference vector of sheets held by one party each

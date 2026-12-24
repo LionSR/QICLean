@@ -5,13 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Init.Irreducible
-public import Mathlib.Analysis.Complex.Order
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
 public import Mathlib.LinearAlgebra.Matrix.Trace
-public import Mathlib.LinearAlgebra.Matrix.DotProduct
+public import Mathlib.Analysis.Complex.Norm
+public import QICLean.Init.EmptyIndex
+import Mathlib.LinearAlgebra.Matrix.DotProduct
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # Strong and weak symmetries of a matrix

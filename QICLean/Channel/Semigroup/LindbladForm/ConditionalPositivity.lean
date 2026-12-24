@@ -8,6 +8,8 @@ module
 public import QICLean.Algebra.Hermitian.HermitianPartSum
 public import QICLean.Channel.KrausMap.KrausCPTP
 public import QICLean.Channel.Semigroup.LindbladForm.Basic
+public import QICLean.Channel.Choi.Jamiolkowski
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 
 /-!
 # Conditionally completely positive generators (Wolf Propositions 7.2 and 7.3)

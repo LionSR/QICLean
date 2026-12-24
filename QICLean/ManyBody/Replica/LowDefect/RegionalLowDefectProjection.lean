@@ -5,8 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.LowDefect.LowDefectCoordinateCovariance
-public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
+public import QICLean.Representation.Replica.LowDefectProjection
+import QICLean.ManyBody.Replica.LowDefect.LowDefectCoordinateCovariance
+import QICLean.Algebra.Hermitian.OrthogonalProjection
+import QICLean.ManyBody.Replica.Label.SubsystemTransport
+import QICLean.Representation.Permutation.TrivialLabel
 
 /-!
 # One low-defect projection for every regional cut

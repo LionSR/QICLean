@@ -5,10 +5,11 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import QICLean.Analysis.Convexity.ConvexHullCompact
-public import QICLean.Analysis.Topology.MatrixRankClosed
 public import QICLean.Channel.Entanglement.SchmidtNumber
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Convexity.ConvexHullCompact
+import QICLean.Analysis.Topology.MatrixRankClosed
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Compactness of the Schmidt-number state set

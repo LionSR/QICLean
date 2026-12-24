@@ -5,7 +5,6 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.SpectatorSiteExpectation
 public import QICLean.ManyBody.Dynamics.ChannelWord.WeightedRow
 
 /-!

@@ -7,7 +7,6 @@ module
 
 public import QICLean.Circuit.Core.Layer
 public import QICLean.ManyBody.Sites.Placement.Basic
-public import QICLean.ManyBody.Sites.RegionUnion
 
 /-!
 # Gates from matrices on a local basis

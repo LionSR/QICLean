@@ -5,10 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Placement.Basic
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.ManyBody.Sites.Support
 public import QICLean.Spectral.Gap.DoubledSystemGap
+public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
 # Conjugation by on-site unitaries, and the exchange of two copies on a region

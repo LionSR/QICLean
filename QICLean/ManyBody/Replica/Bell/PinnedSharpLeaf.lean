@@ -5,18 +5,21 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Replica.Metric.Similarity
-public import QICLean.ManyBody.Replica.Metric.LaminarBandMetrics
-public import QICLean.Analysis.Order.FiniteKroneckerOrder
-public import QICLean.ManyBody.Replica.Label.SubsystemLabelCoordinates
-public import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
-public import QICLean.ManyBody.Replica.Label.SubsystemTransport
-public import QICLean.Spectral.Filter.Gaussian.Reindex
-public import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
 public import QICLean.Entropy.Typical.BellPin
-public import QICLean.Representation.SchurWeyl.IidSchurSignedMoments
-public import QICLean.Entropy.Surprisal.FilterMoment
-public import QICLean.Analysis.TraceInequality.WeightedTraceHolder
+public import QICLean.ManyBody.Entropy.Typical.RegionTypicalState
+public import QICLean.ManyBody.Replica.Bell.InsertionCoordinates
+public import QICLean.ManyBody.Replica.Metric.Metric
+import QICLean.ManyBody.Replica.Metric.Similarity
+import QICLean.ManyBody.Replica.Metric.LaminarBandMetrics
+import QICLean.Analysis.Order.FiniteKroneckerOrder
+import QICLean.ManyBody.Replica.Label.SubsystemLabelCoordinates
+import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
+import QICLean.Spectral.Filter.Gaussian.Reindex
+import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
+import QICLean.Representation.SchurWeyl.IidSchurSignedMoments
+import QICLean.Analysis.TraceInequality.WeightedTraceHolder
+import QICLean.Analysis.TraceNorm.JordanSupport
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # A sharp upper estimate for one actual pinned replica factor

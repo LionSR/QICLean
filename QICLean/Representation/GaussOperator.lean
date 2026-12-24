@@ -8,7 +8,8 @@ module
 public import Mathlib.Basic.Complex.Basic
 public import QICLean.Algebra.Matrix.MonomialMatrix
 public import QICLean.Algebra.Unitary.UnitaryFactorizationComparison
-public import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
+import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
+import Mathlib.RepresentationTheory.Basic
 
 /-!
 # Local Gauss operators of a finite group

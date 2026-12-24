@@ -6,10 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Choi.RectangularChoi
-
-public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Analysis.Real.Sqrt
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Euclidean operator norm, entrywise Frobenius mass, and Sylvester bounds

@@ -7,11 +7,16 @@ module
 
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Analysis.Normed.Operator.NormedSpace
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 public import Mathlib.MeasureTheory.Group.Arithmetic
 public import Mathlib.MeasureTheory.Measure.CompleteLattice
-public import QICLean.Channel.Positive.TraceMemoryErgodicBlocks
+public import Mathlib.Dynamics.Ergodic.Ergodic
+public import QICLean.Channel.Positive.TraceMemoryPullback
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Channel.Positive.TraceMemoryErgodicBlocks
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.Variational
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 
 /-!
 # Measurable trace-memory coefficients and intrinsic ergodic block criterion

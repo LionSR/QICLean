@@ -5,8 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.Shitov.OrbitQuotient
-public import QICLean.Kraus.Wielandt.Shitov.PrefixSpans
+public import Mathlib.LinearAlgebra.Quotient.Defs
+public import QICLean.Kraus.Wielandt.Shitov.Prefixes
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Data.List.Shortlex
+import Mathlib.LinearAlgebra.Quotient.Basic
 
 /-!
 # Padding and lifting through column quotients

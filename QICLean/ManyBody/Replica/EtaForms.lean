@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Replica.RelativePin
 public import QICLean.ManyBody.Replica.Symbol.SkewSymbolBound
 public import QICLean.ManyBody.Entropy.MovementEtaRegional
+import QICLean.Entropy.VonNeumann.Bipartite
 
 /-!
 # Lemmas 6.3 and 6.4 with the entropy in region form

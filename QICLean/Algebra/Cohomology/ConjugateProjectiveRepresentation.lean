@@ -9,6 +9,7 @@ public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
 public import QICLean.Algebra.Cohomology.SymmetryParity
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Conjugate-projective representations

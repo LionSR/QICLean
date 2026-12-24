@@ -5,10 +5,13 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
 public import QICLean.Channel.Dilation.EnvironmentEmbedding
-public import QICLean.Channel.Dilation.RadonNikodym
-public import QICLean.Channel.Dilation.StinespringRectangular
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Channel.Basic
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Channel.Dilation.RadonNikodym
+import QICLean.Channel.Dilation.StinespringRectangular
+import QICLean.Channel.KrausMap.KrausRectangular
 
 /-!
 # Rectangular unitary open-system representation

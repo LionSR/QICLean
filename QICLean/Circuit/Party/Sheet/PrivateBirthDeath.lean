@@ -8,6 +8,10 @@ module
 public import QICLean.Circuit.Party.Syntax.Word
 public import QICLean.Circuit.Party.Sheet.Defs
 public import QICLean.ManyBody.Sites.ThreeRegion.Birth
+public import QICLean.Circuit.Party.Sheet.Placement
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.ManyBody.Sites.RegionUnion
 
 /-!
 # Births and deaths of a sheet at one party

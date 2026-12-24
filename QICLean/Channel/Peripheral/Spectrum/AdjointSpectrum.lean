@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.EigenspaceMap
 public import QICLean.Channel.Peripheral.Spectrum.Spectrum
-public import QICLean.Channel.Schwarz.Basic
+import QICLean.Spectral.Eigenvalue.EigenspaceMap
 
 /-!
 # Adjoint spectra of Kraus maps

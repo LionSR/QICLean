@@ -6,11 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.MatrixAlgebra.BlockPermutation
-public import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
 public import QICLean.Algebra.Matrix.MatrixReindex
-public import Mathlib.RingTheory.SimpleRing.Matrix
 public import QICLean.Analysis.Order.SchwarzIsomorphism
 public import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockRetraction
+import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
+import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
 # Isomorphisms between direct sums of matrix algebras

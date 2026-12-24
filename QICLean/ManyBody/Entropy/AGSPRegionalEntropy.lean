@@ -5,13 +5,18 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.Filter.Prefix
 public import QICLean.Entropy.VonNeumann.Entropy
-public import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
-public import QICLean.Channel.Schmidt.AGSPGeometricTails
 public import Mathlib.Algebra.Order.Floor.Semiring
 public import Mathlib.Algebra.Ring.GeomSum
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.ManyBody.Sites.RegionState
+import QICLean.ManyBody.Entropy.Filter.Prefix
+import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
+import QICLean.Channel.Schmidt.AGSPGeometricTails
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Channel.Schmidt.ProductOverlapBootstrap
 
 /-!
 # Regional entropy under a favorable approximate-projection tradeoff

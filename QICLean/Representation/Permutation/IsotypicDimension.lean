@@ -6,9 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Representation.Permutation.LabelProjectors
-
 public import Mathlib.LinearAlgebra.Matrix.ToLin
-public import Mathlib.LinearAlgebra.Trace
+import Mathlib.LinearAlgebra.Trace
 
 /-!
 # Isotypic components of a permutation representation

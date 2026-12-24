@@ -8,6 +8,7 @@ module
 public import QICLean.Circuit.Geometry.Subsets
 public import QICLean.Circuit.Core.Update
 public import QICLean.Circuit.Core.SingleBranch
+import QICLean.Circuit.Core.Seq
 
 /-!
 # Party circuits

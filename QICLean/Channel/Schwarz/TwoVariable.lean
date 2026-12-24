@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Schwarz.TwoPositive
-public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
 public import Mathlib.Data.Matrix.Block
+import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Two-variable operator Schwarz inequality

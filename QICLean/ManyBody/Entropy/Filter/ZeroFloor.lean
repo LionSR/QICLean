@@ -5,7 +5,10 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.Filter.Prefix
+public import QICLean.ManyBody.Entropy.Filter.Chain
+public import QICLean.ManyBody.Sites.Cut
+import QICLean.ManyBody.Entropy.Filter.Prefix
+import QICLean.ManyBody.Entropy.Filter.Maximizer
 
 /-!
 # Removing the floor of the feasible filters

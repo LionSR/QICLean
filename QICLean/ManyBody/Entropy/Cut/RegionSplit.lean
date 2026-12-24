@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
+public import QICLean.ManyBody.Sites.RegionState
 
 /-!
 # Splitting configurations along a region

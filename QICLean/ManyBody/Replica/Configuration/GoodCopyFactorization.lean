@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.Replica.ExcitationDecomposition
-public import QICLean.ManyBody.Sites.RegionMatrix
+public import QICLean.ManyBody.Sites.Config
 
 /-!
 # Ground-state factors in exact excitation components

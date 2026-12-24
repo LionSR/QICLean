@@ -5,9 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Effect.Resources
 public import QICLean.Circuit.Party.Effect.Error
-public import QICLean.Circuit.Party.Syntax.Local
 
 /-!
 # Source-only reduction of the physical density of an original circuit

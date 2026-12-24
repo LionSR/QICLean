@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
-public import QICLean.Algebra.Matrix.InvariantBlocks
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Algebra.Matrix.InvariantBlocks
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Trace norms of block diagonals and transposed observables

@@ -6,9 +6,9 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import QICLean.Circuit.Gate.PartialIsometryDilation
 public import QICLean.Circuit.Model.Unitary
 public import QICLean.ManyBody.Sites.Relabel
+import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # Unitary implementations with a reusable initialized workspace

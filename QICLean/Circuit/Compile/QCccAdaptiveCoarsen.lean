@@ -5,7 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Compile.QCccAdaptiveObstruction
+public import QICLean.Circuit.Compile.QCccAdaptiveLOCCBase
+public import QICLean.Circuit.Model.QCcc
+import QICLean.Circuit.Compile.QCccAdaptiveEquiv
+import QICLean.Circuit.Geometry.Subsets
+import QICLean.Circuit.Core.Coarsen
 
 /-!
 # Depth-zero `QCcc` coarsening and sublist-permutation counting

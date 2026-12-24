@@ -5,9 +5,10 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Channel.Entanglement.EntanglementWitness
 public import QICLean.Channel.Schwarz.ChoiCompression
-public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Channel.Entanglement.SchmidtNumber
+import QICLean.Channel.Entanglement.EntanglementWitness
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Positive maps from entanglement witnesses (Wolf Proposition 3.4)

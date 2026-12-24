@@ -5,9 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
 public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
 public import QICLean.Analysis.Real.OptimizedPureTraceError
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Optimized trace-norm approximation of pure states

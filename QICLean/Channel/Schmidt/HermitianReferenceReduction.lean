@@ -6,8 +6,11 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Kronecker.TensorMap
-public import QICLean.Algebra.Matrix.MatrixReindex
-public import QICLean.Analysis.TraceNorm.OffDiagonalHermitianDouble
+public import QICLean.Algebra.Hermitian.HermitianDilation
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Algebra.Matrix.MatrixReindex
+import QICLean.Analysis.TraceNorm.OffDiagonalHermitianDouble
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Density tests for amplified adjoint-preserving maps

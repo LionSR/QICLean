@@ -6,13 +6,13 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Representation.YoungSubgroup.GroupedCopies
-public import QICLean.Representation.YoungSubgroup.GroupedLabelEntropy
-public import QICLean.Representation.TensorPower.Action
-public import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.Algebra.PartialTrace
 public import QICLean.Algebra.Combinatorics.FinSum
 public import QICLean.Representation.Permutation.PermutationRepresentation
-public import QICLean.Representation.Replica.ExcitationSymmetry
+public import QICLean.Representation.Replica.ExcitationDecomposition
+import QICLean.Representation.YoungSubgroup.GroupedLabelEntropy
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Representation.Replica.ExcitationSymmetry
 
 /-!
 # Permutation symmetry of the actual good auxiliary marginal

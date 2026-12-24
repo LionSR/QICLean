@@ -5,9 +5,11 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.Jordan.BlockAsymptotics
-public import QICLean.Analysis.Norm.PrincipalSubmatrixNorm
 public import Mathlib.Analysis.SpecificLimits.Normed
+public import QICLean.Spectral.Jordan.BlockPower
+import QICLean.Spectral.Jordan.BlockAsymptotics
+import QICLean.Analysis.Norm.PrincipalSubmatrixNorm
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Comparing genuine Jordan blocks

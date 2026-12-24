@@ -5,15 +5,15 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.LowEnergyBasisUniform
 public import QICLean.ManyBody.Hamiltonian.Translation
-public import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
-public import Mathlib.Analysis.Polynomial.MahlerMeasure
 public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 public import Mathlib.Analysis.Normed.Operator.LinearIsometry
 public import Mathlib.Data.Nat.Choose.Sum
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Analysis.Normed.Operator.Mul
+import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
+import Mathlib.Analysis.Polynomial.MahlerMeasure
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Low-energy commutators of translation-invariant interactions
