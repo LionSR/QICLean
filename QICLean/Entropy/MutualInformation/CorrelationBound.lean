@@ -5,8 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.TraceDistance
-public import QICLean.Entropy.MutualInformation.ProductMarginals
+public import QICLean.Analysis.Norm.SchattenNorm
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Entropy.MutualInformation.ProductMarginals
 import QICLean.Analysis.Norm.KroneckerOperatorNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Channel.PartialTrace.MarginalSupportAbsorption

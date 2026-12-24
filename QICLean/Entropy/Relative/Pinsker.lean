@@ -6,7 +6,8 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Entropy.Relative.EffectRelativeEntropy
-public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.TraceDistance
 import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.TraceNorm.JordanSupport

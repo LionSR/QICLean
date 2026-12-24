@@ -528,7 +528,7 @@ Theorem~\ref{thm:yamagami_cardinal_cyclic}.
         thm:yamagami_regular_boundary_recurrence,
         lem:yamagami_simultaneous_singular_boundary,
         lem:choi_type_first_cyclic_reciprocal}
-    Let $N\ge3$, $1\le m\le N-2$, and
+    Let $1\le m\le N-1$, and
     $x\colon\Z/N\Z\to\R$ be nonnegative. With zero-denominator summands
     interpreted as zero,
     \begin{align}
@@ -539,7 +539,13 @@ Theorem~\ref{thm:yamagami_cardinal_cyclic}.
 
 \begin{proof}
     \leanok
-    Argue by strong induction on $N$. For $m=1$, the product-one argument of
+    For $m=N-1$ the window $x_{i+1},\ldots,x_{i+N-1}$ consists of all
+    coordinates except $x_i$, so every denominator equals
+    $x_i+\sum_{j\ne i}x_j=\sum_jx_j$. Hence
+    $f_{N,N-1,N}(x)=1$ for $x\ne0$, and $f_{N,N-1,N}(0)=0$.
+
+    For $m\le N-2$, so that $N\ge3$, argue by strong induction on $N$.
+    For $m=1$, the product-one argument of
     Lemma~\ref{lem:choi_type_first_cyclic_reciprocal} gives
     (\ref{eq:yamagami_cardinal_cyclic}). Suppose next that $m\ge2$ and that
     some coordinate of $x$ vanishes. Rotate that coordinate to $N-1$, apply

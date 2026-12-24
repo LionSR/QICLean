@@ -33,7 +33,8 @@ Schmidt rank at least three once $D \ge 4$, so the step needs an argument.
   $q(E)$, in every dimension.\footnote{See
   \leanid{Kraus.zeroError_dichotomy_positivityImprovingIndex}.}
 
-  \item \emph{Regularized form at the word-span index.} Let $K$ be a Kraus
+  \item \emph{Regularized form at the word-span index.}
+  \label{item:spwc10_zero_error_capacity_word_span_index} Let $K$ be a Kraus
   family of $E$ and let $i(K) \ge q(E)$ be the least $n$ for which the Kraus
   words of length $n$ span $\MD$. Either $C_0(E^n) > 0$ for every $n$, or
   $C_0(E^n) = 0$ for every $n \ge i(K)$. The inequality $q(E) \le i(K)$ can be
@@ -49,7 +50,8 @@ Schmidt rank at least three once $D \ge 4$, so the step needs an argument.
   and
   \leanid{Kraus.regularizedZeroError_dichotomy_positivityImprovingIndex_of_le_five}.}
 
-  \item \emph{Reduction for general $D$.} The regularized form at $q(E)$
+  \item \emph{Reduction for general $D$.}
+  \label{item:spwc10_zero_error_capacity_reduction} The regularized form at $q(E)$
   follows in dimension $D$ as soon as every positivity-improving Kraus map on
   $\MD$ has $C_0 = 0$.\footnote{See
   \leanid{Kraus.regularizedZeroError_dichotomy_positivityImprovingIndex_of}.}
@@ -57,7 +59,7 @@ Schmidt rank at least three once $D \ge 4$, so the step needs an argument.
 
 \section{The gap}
 The regularized form is open for $D \ge 6$ in the window $q(E) \le n < i(K)$.
-By item~4 above it is equivalent to ask whether some positivity-improving
+By item~\ref{item:spwc10_zero_error_capacity_reduction} of the list of formalized results it is equivalent to ask whether some positivity-improving
 Kraus map $F = E_K$ on $\MD$ has $C_0(F) > 0$. Trace preservation is
 immaterial here: replacing $K_i$ by $K_i G^{-1/2}$ with
 $G = \sum_i K_i^\dagger K_i$ gives a trace-preserving family with the same
@@ -111,6 +113,120 @@ in the modules
   four and contains no matrix of rank one or two. For $\dim_{\C} W = 33$ the
   dimensions of the kernels and compressions of $W$ attached to a rank-four
   element of $S_1(K)$ are determined.
+\end{itemize}
+
+\section{Equivalent forms of the open question}
+The following reformulations are proved here on paper and are not formalized.
+
+\paragraph{Products of different channels.} Let $E_j \colon \MN{a_j} \to
+\MN{b_j}$, $j = 1, \dots, k$, be positivity-improving channels and suppose
+that two inputs of $E_1 \otimes \cdots \otimes E_k$ have orthogonal outputs.
+Then there is a positivity-improving channel $H$ on some $\MN{N}$ which
+transmits a bit without error in $k$ uses, so the regularized form fails for
+$H$ at $n = q(H) = 1$ (and $C_0(H^n) = 0$ for $n \ge i(K)$ by
+item~\ref{item:spwc10_zero_error_capacity_word_span_index} of the list of
+formalized results).
+Indeed, the channel $R_c(\rho) = \operatorname{tr}(\rho)\,\mathbf 1/c$ to
+$\MN{c}$ keeps positivity improvement and orthogonality of outputs under
+$E_j \mapsto E_j \otimes R_c$, so all $E_j$ may be taken with one output space
+$\C^N$, $N \ge \sum_j a_j$. Write
+$\C^N = \C^{a_1} \oplus \cdots \oplus \C^{a_k} \oplus \C^{a_0}$ with inclusions
+$V_j$, put $E_0 = R_N$ on the last summand and
+\begin{align}
+  H(\rho)
+    &= \sum_{j=0}^{k} E_j(V_j^\dagger \rho V_j).
+  \label{eq:spwc10_zero_error_capacity_block_channel}
+\end{align}
+The channel (\ref{eq:spwc10_zero_error_capacity_block_channel}) is trace
+preserving because $\sum_j V_j V_j^\dagger = \mathbf 1$. Since
+$V_j^\dagger V_l = \delta_{jl}\mathbf 1$, every vector
+$\psi = \sum_j V_j \psi_j$ gives
+\begin{align}
+  H(\psi\psi^\dagger)
+    &= \sum_{j=0}^{k} E_j\Bigl(\sum_{l,l'} V_j^\dagger V_l \psi_l
+       \psi_{l'}^\dagger V_{l'}^\dagger V_j\Bigr)
+     = \sum_{j=0}^{k} E_j(\psi_j\psi_j^\dagger).
+  \label{eq:spwc10_zero_error_capacity_block_pure_output}
+\end{align}
+Each summand in (\ref{eq:spwc10_zero_error_capacity_block_pure_output}) is
+positive semidefinite, and the summand of a nonzero $\psi_j$ is positive
+definite, so $H$ is positivity-improving. For inputs $\rho$ supported on
+$V_1\C^{a_1} \otimes \cdots \otimes V_k\C^{a_k}$ only the summand with
+$j_1 = 1, \dots, j_k = k$ of $H^{\otimes k}$ survives, and
+\begin{align}
+  H^{\otimes k}(\rho)
+    &= (E_1 \otimes \cdots \otimes E_k)
+       \bigl((V_1 \otimes \cdots \otimes V_k)^\dagger \rho\,
+       (V_1 \otimes \cdots \otimes V_k)\bigr).
+  \label{eq:spwc10_zero_error_capacity_block_tensor_action}
+\end{align}
+By (\ref{eq:spwc10_zero_error_capacity_block_tensor_action}), the two inputs
+of $E_1 \otimes \cdots \otimes E_k$ with orthogonal outputs, embedded by
+$V_1 \otimes \cdots \otimes V_k$, are inputs of $H^{\otimes k}$ with
+orthogonal outputs. Conversely a
+counterexample $F$ gives $E_1 = \cdots = E_k = F$. Hence the regularized form
+holds in every dimension if and only if no finite tensor product of
+positivity-improving channels, with arbitrary and possibly different input and
+output dimensions, has two inputs with orthogonal outputs.
+
+\paragraph{Complementary channel.} For Kraus operators
+$K_1, \dots, K_r \in M_{b \times a}(\C)$ let
+$E^c(\rho) = \sum_{i,j} \operatorname{tr}(K_j^\dagger K_i \rho)\,
+\ket{i}\bra{j}$. Then $W = \ker E^c$, and $E^c(\psi\psi^\dagger)$ has the
+same nonzero spectrum as $E(\psi\psi^\dagger)$. So $E$ is
+positivity-improving if and only if every nonzero matrix in the Kraus span of
+$E^c$ (a $b$-dimensional subspace of $M_{r \times a}(\C)$) is injective. The
+question is thus whether a completely positive map whose Kraus span consists
+of injective matrices can have a kernel $W$ for which
+$W \otimes M_a + M_a \otimes W$, or a higher analogue, contains a matrix of
+rank one.
+
+\paragraph{A parameter count.} Fix $W$ closed under adjoints with
+$\dim_\C W = w$. The Kraus spans $S_1(K)$ of dimension $r$ form a
+Grassmannian of real dimension $2r(ab - r)$, and $S(K) \perp W$ imposes
+$w r^2$ real conditions. Positivity improvement needs $r \ge a + b - 1$, so
+for $W$ in general position solutions require
+\begin{align}
+  w r^2
+    &\le 2r(ab - r),
+  \notag\\
+  w
+    &\le \frac{2(ab - r)}{r}
+     < 2(a - 1),
+  \label{eq:spwc10_zero_error_capacity_parameter_count}
+\end{align}
+where the last inequality is equivalent to $b < r$, which holds since
+$r \ge a + b - 1$ and $a \ge 2$. A bit in two uses requires
+$\dim_\C W \ge 25$, by the two-use restriction listed in the section on the
+gap. This count is heuristic: it does not exclude
+non-generic $W$, but it shows that a counterexample, if any, is highly
+structured. Random search over Kraus families in small dimensions, and over
+families of Weyl operators $\{W_g : g \in T\}$ on $\C^p$ for primes $p \le 13$
+(where positivity improvement forces $T$ to meet every line of the affine
+plane, and then $T - T$ was the whole plane in every search), found none.
+
+\paragraph{Routes tried without success.}
+\begin{itemize}
+  \item \emph{Stabilizer witnesses for Weyl families.} For
+  $S_1(K) = \operatorname{span}\{W_g : g \in T\}$ on $\C^p$, $p$ prime, a
+  stabilizer witness for two uses needs a point outside
+  $\Delta + A\Delta$ with $\Delta = T - T$ and $A$ antisymplectic; the
+  searches above never gave $\Delta \neq \mathbb{Z}_p^2$.
+  \item \emph{Real channels and the maximally entangled input.} For real
+  $K$, a bit in two uses with input $\sum_a e_a \otimes e_a$ exists if and only
+  if $\operatorname{span}\{AB : A, B \in S(K)\} \neq \MD$; the parameter count
+  (\ref{eq:spwc10_zero_error_capacity_parameter_count}) is against this too.
+  \item \emph{Two-dimensional outputs.} For positivity-improving $E_1, E_2$
+  with two-dimensional outputs, every output of $E_1 \otimes E_2$ has rank at
+  least $3$, so no two outputs are orthogonal; this rules out the smallest
+  case of the product reformulation.
+  \item \emph{The subspaces $L$ at $D = 8$.} Minimizing numerically the fifth
+  singular value of the Gram vectors $(A_i^\dagger A_j)_{i,j}$ of four
+  matrices in $M_{8 \times 4}(\C)$ drives the minimal fourth singular value on
+  $L$ to zero at the same rate (both about $10^{-6}$), so a Gram span of
+  dimension $4$ appears to force a matrix of rank at most $3$ in $L$. If this
+  is a theorem, the case $D = 8$, $r = 16$ of two uses is closed; it is a
+  finite question about four $8 \times 4$ matrices.
 \end{itemize}
 
 \section{Elimination}
