@@ -415,7 +415,7 @@ function `g` of rapid decay such that the following holds for every side length 
 gap at least `δ`, of the Hamiltonian of such an interaction with Hermitian terms, each conserving
 the total charge. Then `2π κ` is within `g(L)` of an integer, where `κ` is the Hall conductance for
 the directions `j₁` and `j₂`. Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, Theorem
-`thm: hall`, for `d = 2`, `j₁ = 1` and `j₂ = 2`. -/
+`thm: hall`: the integrality of `2π κ`, there for `d = 2`, `j₁ = 1` and `j₂ = 2`. -/
 theorem exists_hasRapidDecay_hallConductance (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ)
     (b₀ m : ℝ) :
     ∃ g : ℕ → ℝ, HasRapidDecay g ∧ ∀ (L : ℕ) [NeZero L] (j₁ j₂ : Fin d)
