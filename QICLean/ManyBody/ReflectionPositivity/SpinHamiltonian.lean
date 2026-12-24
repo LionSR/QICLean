@@ -75,7 +75,7 @@ theorem spinHamiltonian_eq (n : ℕ) (J : Fin 3 → V → V → ℝ) (h : V → 
     spinHamiltonian n J h =
       -∑ i, ∑ x, ∑ y, (J i x y : ℂ) • (spinOp n i x * spinOp n i y) -
         ∑ x, (h x : ℂ) • spinOp n 2 x := by
-  rw [spinHamiltonian, Interaction.hamiltonian, Fintype.sum_sum_type, Fintype.sum_prod_type]
+  rw [spinHamiltonian, LocalInteraction.hamiltonian, Fintype.sum_sum_type, Fintype.sum_prod_type]
   simp only [spinInteraction, Sum.elim_inl, Sum.elim_inr, Finset.sum_neg_distrib, sub_eq_add_neg]
   congr 2
   rw [Finset.sum_comm (s := Finset.univ (α := Fin 3))]
