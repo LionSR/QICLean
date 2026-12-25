@@ -171,18 +171,11 @@ theorem quasilocal_region_localization (q : ℕ) (hq : 1 ≤ q) (R : ℕ) (J : �
           hε y hy U (by simpa using hU)
             hUu).trans
         (Finset.sum_le_univ_sum_of_nonneg (fun _ ↦ by positivity))
-  have hτnorm : ‖ManyBody.heisenbergEvolution h.hamiltonian t A‖ = ‖A‖ :=
-    ManyBody.norm_heisenbergEvolution (ManyBody.Interaction.isHermitian_hamiltonian hh) t A
-  have hTwo : ‖ManyBody.heisenbergEvolution h.hamiltonian t A -
-      ManyBody.regionExpectation (graphNeighborhood (planeDomainGraph Λ) S l)
-          (ManyBody.heisenbergEvolution h.hamiltonian
-          t A)‖ ≤
-      ‖A‖ * 2 := by
-    refine (norm_sub_le _ _).trans ?_
-    refine (add_le_add le_rfl (ManyBody.norm_regionExpectation_le _)).trans ?_
-    simpa only [hτnorm, mul_two] using (le_refl (‖A‖ + ‖A‖))
   rw [mul_min_of_nonneg _ _ (norm_nonneg A)]
-  exact le_min hTwo hExp
+  refine le_min ((ManyBody.norm_sub_regionExpectation_le_two_mul_norm_sub _ _ 0
+    (zero_mem _)).trans_eq ?_) hExp
+  rw [sub_zero, ManyBody.norm_heisenbergEvolution
+    (ManyBody.Interaction.isHermitian_hamiltonian hh), mul_comm]
 
 /-- Localization on an arbitrary region, including an empty region or domain, with
 positive constants chosen before the domain, Hamiltonian, region and operator. It is the
