@@ -130,23 +130,15 @@ reduced state.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:transpose_trick}
-    Write $C$ for the coefficient matrix of $\psi$, so $C\,C^\dagger=\rho$,
-    and let $C^+:=C^\dagger\rho^+$ using the generalized inverse of $\rho$
-    on its support. Then $C\,C^+$ is the support projection of $\rho$, and
-    $C^+C$ is an orthogonal projection on $\C^{d_B}$ (the subspace of
-    $\C^{d_B}$ needed to purify $\rho$). For each $i$, the support
-    projection of $\rho$ absorbs $\lambda_i\rho_i$ on both sides (its range
-    lies in the range of $\rho$), so
-    $C\,(C^+(\lambda_i\rho_i)(C^+)^\dagger)\,C^\dagger=\lambda_i\rho_i$.
-    Transposing $C^+(\lambda_i\rho_i)(C^+)^\dagger$ gives an effect operator
-    $E_i$ with $C\,E_i^{\mathsf T}\,C^\dagger=\lambda_i\rho_i$; adding the
-    transpose of the orthogonal complement of $C^+C$ to one fixed $E_{i_0}$
-    keeps this identity (the complement contributes zero under $C(\cdot)C^\dagger$)
-    while making $\sum_i E_i=\Id$. Taking $T_i$ to be the Lüders instrument
-    $\sigma\mapsto\sqrt{E_i}\,\sigma\,\sqrt{E_i}$ gives
+    \uses{thm:transpose_trick, lem:unnormalized_povm_steering}
+    Write $C$ for the coefficient matrix of $\psi$, so $C\,C^\dagger=\rho$.
+    Lemma~\ref{lem:unnormalized_povm_steering}, applied to the positive
+    summands $\lambda_i\rho_i$ of $\rho$, gives positive operators $E_i$ on
+    $\C^{d_B}$ with $\sum_iE_i=\Id$ and
+    $C\,E_i^{\mathsf T}\,C^\dagger=\lambda_i\rho_i$. Write
+    $E_i=K_i^\dagger K_i$ and let $T_i(\sigma)=K_i\sigma K_i^\dagger$. Then
     $T_i^*(\Id)=E_i$, so $\{T_i\}$ is an instrument, and
-    Theorem~\ref{thm:transpose_trick} recovers the displayed identity.
+    Theorem~\ref{thm:transpose_trick} gives the displayed identity.
 
     This route proves the proposition directly for an arbitrary purification
     and an arbitrary convex decomposition, in place of Wolf's route through

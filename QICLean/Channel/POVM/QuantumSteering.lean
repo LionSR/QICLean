@@ -11,6 +11,7 @@ public import QICLean.Channel.KrausMap.KrausCPTP
 public import QICLean.Channel.POVM.Basic
 public import QICLean.Algebra.Kronecker.TensorMap
 public import QICLean.Channel.Schmidt.Rank
+import QICLean.Channel.Dilation.OrderedCP
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Channel.Schmidt.MaximalOverlap
@@ -140,193 +141,53 @@ theorem partialTraceRight_idTensorMap_vecMulVec {dB' : ℕ} (ψ : Fin dA × Fin 
 
 variable {n : ℕ} {ρ : Matrix (Fin dA) (Fin dA) ℂ}
 
-/-- The support projection of `ρ` absorbs each weighted summand of a convex
-decomposition of `ρ`, on both sides. -/
-private theorem supportProj_mul_smul_mul_supportProj {α : Type*} [Fintype α] [DecidableEq α]
-    {ρ : Matrix α α ℂ} (hρ : ρ.PosSemidef) {n : ℕ}
-    {lam : Fin n → ℝ} {rho' : Fin n → Matrix α α ℂ}
-    (hlam0 : ∀ i, 0 ≤ lam i) (hrho' : ∀ i, (rho' i).PosSemidef)
-    (hsum : ∑ i, lam i • rho' i = ρ) (i : Fin n) :
-    hρ.supportProj * (lam i • rho' i) * hρ.supportProj = lam i • rho' i := by
-  have hB : ∀ j, (lam j • rho' j).PosSemidef := fun j => (hrho' j).smul (hlam0 j)
-  have hker : ∀ v : α → ℂ, ρ *ᵥ v = 0 → (lam i • rho' i) *ᵥ v = 0 := fun v hv =>
-    Matrix.PosSemidef.mulVec_eq_zero_of_sum_mulVec_eq_zero hB (by rwa [hsum]) i
-  exact hρ.isHermitian.supportProj_mul_mul_supportProj_of_mulVec_kernel_le
-    (hB i).isHermitian hker
-
-/-- A right pseudo-inverse of the coefficient matrix `C` of a purification of
-`ρ`, built from the generalized inverse of `ρ` on its support:
-`C⁺ := Cᴴ ρ⁺`. It satisfies `C C⁺ = ` the support projection of `ρ`
-(`mul_purificationPinv`). -/
-private noncomputable def purificationPinv {α : Type*} [Fintype α] [DecidableEq α]
-    {ρ : Matrix α α ℂ} (hρ : ρ.PosSemidef)
-    (C : Matrix α (Fin dB) ℂ) : Matrix (Fin dB) α ℂ :=
-  Cᴴ * hρ.supportInv
-
-private theorem mul_purificationPinv {α : Type*} [Fintype α] [DecidableEq α]
-    {ρ : Matrix α α ℂ} (hρ : ρ.PosSemidef) {C : Matrix α (Fin dB) ℂ}
-    (hCC : C * Cᴴ = ρ) :
-    C * purificationPinv hρ C = hρ.supportProj := by
-  change C * (Cᴴ * hρ.supportInv) = hρ.supportProj
-  rw [← Matrix.mul_assoc, hCC]
-  exact hρ.self_mul_supportInv
-
-private theorem purificationPinv_conjTranspose {α : Type*} [Fintype α] [DecidableEq α]
-    {ρ : Matrix α α ℂ} (hρ : ρ.PosSemidef)
-    (C : Matrix α (Fin dB) ℂ) :
-    (purificationPinv hρ C)ᴴ = hρ.supportInv * C := by
-  change (Cᴴ * hρ.supportInv)ᴴ = hρ.supportInv * C
-  rw [Matrix.conjTranspose_mul, hρ.supportInv_isHermitian.eq, Matrix.conjTranspose_conjTranspose]
-
-/-- `C⁺ C` is an orthogonal projection on Bob's system: the "leftover"
-subspace of `H_B` not needed to purify `ρ` is its orthogonal complement. -/
-private theorem isOrthogonalProjection_purificationPinv_mul
-    {α : Type*} [Fintype α] [DecidableEq α]
-    {ρ : Matrix α α ℂ} (hρ : ρ.PosSemidef)
-    {C : Matrix α (Fin dB) ℂ} (hCC : C * Cᴴ = ρ) :
-    IsOrthogonalProjection (purificationPinv hρ C * C) := by
-  have hCinvC : purificationPinv hρ C * hρ.supportProj = purificationPinv hρ C := by
-    change (Cᴴ * hρ.supportInv) * hρ.supportProj = Cᴴ * hρ.supportInv
-    rw [Matrix.mul_assoc, hρ.supportInv_mul_supportProj]
-  refine ⟨?_, ?_⟩
-  · change (purificationPinv hρ C * C)ᴴ = purificationPinv hρ C * C
-    rw [Matrix.conjTranspose_mul, purificationPinv_conjTranspose, ← Matrix.mul_assoc]
-    rfl
-  · calc purificationPinv hρ C * C * (purificationPinv hρ C * C)
-        = purificationPinv hρ C * (C * purificationPinv hρ C) * C := by
-          simp only [Matrix.mul_assoc]
-      _ = purificationPinv hρ C * hρ.supportProj * C := by rw [mul_purificationPinv hρ hCC]
-      _ = purificationPinv hρ C * C := by rw [hCinvC]
-
-/-- The "leftover" completion term: the transpose of the orthogonal
-complement of `C⁺ C`, absorbed by `Cᴴ` on the right and `C` on the left with
-zero contribution (`mul_purificationPinvComplement_mul`). -/
-private noncomputable def purificationPinvComplement
-    {α : Type*} [Fintype α] [DecidableEq α]
-    {ρ : Matrix α α ℂ} (hρ : ρ.PosSemidef)
-    (C : Matrix α (Fin dB) ℂ) : Matrix (Fin dB) (Fin dB) ℂ :=
-  (1 - purificationPinv hρ C * C)ᵀ
-
-private theorem purificationPinvComplement_posSemidef
-    {α : Type*} [Fintype α] [DecidableEq α]
-    {ρ : Matrix α α ℂ} (hρ : ρ.PosSemidef)
-    {C : Matrix α (Fin dB) ℂ} (hCC : C * Cᴴ = ρ) :
-    (purificationPinvComplement hρ C).PosSemidef :=
-  (isOrthogonalProjection_posSemidef
-    (isOrthogonalProjection_purificationPinv_mul hρ hCC).one_sub).transpose
-
-/-- `C` sandwiches `C⁺ C` back to `ρ`. -/
-private theorem mul_purificationPinv_mul_mul
-    {α : Type*} [Fintype α] [DecidableEq α]
-    {ρ : Matrix α α ℂ} (hρ : ρ.PosSemidef)
-    {C : Matrix α (Fin dB) ℂ} (hCC : C * Cᴴ = ρ) :
-    C * (purificationPinv hρ C * C) * Cᴴ = ρ := by
-  calc C * (purificationPinv hρ C * C) * Cᴴ
-      = (C * purificationPinv hρ C) * (C * Cᴴ) := by simp only [Matrix.mul_assoc]
-    _ = hρ.supportProj * ρ := by rw [mul_purificationPinv hρ hCC, hCC]
-    _ = ρ := hρ.supportProj_mul_self
-
-private theorem mul_purificationPinvComplement_mul
-    {α : Type*} [Fintype α] [DecidableEq α]
-    {ρ : Matrix α α ℂ} (hρ : ρ.PosSemidef)
-    {C : Matrix α (Fin dB) ℂ} (hCC : C * Cᴴ = ρ) :
-    C * (purificationPinvComplement hρ C)ᵀ * Cᴴ = 0 := by
-  change C * (1 - purificationPinv hρ C * C) * Cᴴ = 0
-  rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, hCC,
-    mul_purificationPinv_mul_mul hρ hCC, sub_self]
-
-/-- **Unnormalized POVM steering.** Let `C` purify a positive matrix
-`ρ = C Cᴴ`, and let `ρ = ∑ᵢ σᵢ` be a finite nonempty decomposition into
-positive matrices. Then a POVM on the purifying space realizes every summand
-by the steering sandwich `σᵢ = C (Pᵢ)ᵀ Cᴴ`.
+/-- **Unnormalized POVM steering.** Let `ρ = C Cᴴ`, and let `ρ = ∑ᵢ σᵢ` be a
+finite nonempty decomposition into positive matrices. Then a POVM on the
+purifying space realizes every summand by the steering sandwich `σᵢ = C (Pᵢ)ᵀ Cᴴ`.
 
 This is the unnormalized form of the construction in Wolf Proposition 1.3
 (lines 348--370). It is useful for decompositions of Choi operators, whose
 summands need not have unit trace. -/
 theorem exists_povm_of_sum_posSemidef
     {α : Type*} [Finite α] {n : ℕ} [NeZero n]
-    {ρ : Matrix α α ℂ} (hρ : ρ.PosSemidef) {C : Matrix α (Fin dB) ℂ}
+    {ρ : Matrix α α ℂ} {C : Matrix α (Fin dB) ℂ}
     (hCC : C * Cᴴ = ρ)
     (sigma : Fin n → Matrix α α ℂ)
     (hsigma : ∀ i, (sigma i).PosSemidef)
     (hsum : ∑ i, sigma i = ρ) :
     ∃ P : POVM dB n, ∀ i, sigma i = C * (P.ops i)ᵀ * Cᴴ := by
   classical
-  let _ := Fintype.ofFinite α
-  let i0 : Fin n := ⟨0, NeZero.pos n⟩
-  let Cinv := purificationPinv hρ C
-  let X : Fin n → Matrix (Fin dB) (Fin dB) ℂ :=
-    fun i => Cinv * sigma i * Cinvᴴ
-  have hXpsd : ∀ i, (X i).PosSemidef := fun i =>
-    (hsigma i).mul_mul_conjTranspose_same Cinv
-  have hCinvHCH : Cinvᴴ * Cᴴ = hρ.supportProj := by
-    dsimp [Cinv]
-    rw [purificationPinv_conjTranspose, Matrix.mul_assoc, hCC]
-    exact hρ.supportInv_mul_self
-  have hsigma_support : ∀ i,
-      hρ.supportProj * sigma i * hρ.supportProj = sigma i := by
-    intro i
-    have hker : ∀ v : α → ℂ, ρ *ᵥ v = 0 → sigma i *ᵥ v = 0 := fun v hv =>
-      Matrix.PosSemidef.mulVec_eq_zero_of_sum_mulVec_eq_zero hsigma (by rwa [hsum]) i
-    exact hρ.isHermitian.supportProj_mul_mul_supportProj_of_mulVec_kernel_le
-      (hsigma i).isHermitian hker
-  have hCX : ∀ i, C * X i * Cᴴ = sigma i := by
-    intro i
-    have hstep : C * X i * Cᴴ = (C * Cinv) * sigma i * (Cinvᴴ * Cᴴ) := by
-      simp only [X, Matrix.mul_assoc]
-    rw [hstep, mul_purificationPinv hρ hCC, hCinvHCH]
-    exact hsigma_support i
-  have hCHCinvH : Cᴴ * Cinvᴴ = Cinv * C := by
-    change Cᴴ * (purificationPinv hρ C)ᴴ = purificationPinv hρ C * C
-    rw [purificationPinv_conjTranspose, purificationPinv, ← Matrix.mul_assoc]
-  have hXsum : ∑ i, X i = Cinv * C := by
-    have hpull : ∑ i, X i = Cinv * (∑ i, sigma i) * Cinvᴴ := by
-      simp only [X, ← Matrix.mul_sum, ← Matrix.sum_mul]
-    rw [hpull, hsum, ← hCC]
-    calc Cinv * (C * Cᴴ) * Cinvᴴ = Cinv * (C * (Cᴴ * Cinvᴴ)) := by
-          simp only [Matrix.mul_assoc]
-      _ = Cinv * (C * (Cinv * C)) := by rw [hCHCinvH]
-      _ = Cinv * C * (Cinv * C) := by simp only [Matrix.mul_assoc]
-      _ = Cinv * C := (isOrthogonalProjection_purificationPinv_mul hρ hCC).2
-  let L := purificationPinvComplement hρ C
-  have hLpsd : L.PosSemidef := purificationPinvComplement_posSemidef hρ hCC
-  have hLtranspose : Lᵀ = 1 - Cinv * C := rfl
-  let E : Fin n → Matrix (Fin dB) (Fin dB) ℂ :=
-    fun i => (X i)ᵀ + if i = i0 then L else 0
-  have hEpsd : ∀ i, (E i).PosSemidef := by
-    intro i
-    refine Matrix.PosSemidef.add (hXpsd i).transpose ?_
-    split
-    · exact hLpsd
-    · exact Matrix.PosSemidef.zero
-  have hEsum : ∑ i, E i = 1 := by
-    have hsum1 : ∑ i, E i = (∑ i, X i)ᵀ + L := by
-      simp only [E]
-      rw [Finset.sum_add_distrib, Matrix.transpose_sum]
-      congr 1
-      rw [Finset.sum_ite_eq' Finset.univ i0 (fun _ => L)]
-      simp
-    rw [hsum1, hXsum]
-    change (Cinv * C)ᵀ + (1 - Cinv * C)ᵀ = 1
-    rw [← Matrix.transpose_add]
-    have : Cinv * C + (1 - Cinv * C) = (1 : Matrix (Fin dB) (Fin dB) ℂ) := by
-      abel
-    rw [this, Matrix.transpose_one]
-  let P : POVM dB n := ⟨E, hEpsd, hEsum⟩
-  refine ⟨P, fun i => ?_⟩
-  change sigma i = C * (E i)ᵀ * Cᴴ
-  by_cases hi : i = i0
-  · subst hi
-    have hEi0 : E i0 = (X i0)ᵀ + L := by simp [E]
-    have hEi : (E i0)ᵀ = X i0 + (1 - Cinv * C) := by
-      rw [hEi0, Matrix.transpose_add, Matrix.transpose_transpose, hLtranspose]
-    have hzero : C * (1 - Cinv * C) * Cᴴ = 0 :=
-      mul_purificationPinvComplement_mul hρ hCC
-    rw [hEi, Matrix.mul_add, Matrix.add_mul, hCX i0, hzero, add_zero]
-  · have hEi : (E i)ᵀ = X i := by
-      simp only [E, ite_eq_right hi]
-      rw [Matrix.transpose_add, Matrix.transpose_transpose, Matrix.transpose_zero, add_zero]
-    rw [hEi, hCX i]
+  have := Fintype.ofFinite α
+  choose a ha using fun i ↦ CStarAlgebra.nonneg_iff_eq_star_mul_self.1 (hsigma i).nonneg
+  simp only [star_eq_conjTranspose] at ha
+  -- The matrices `aᵢ` stacked above each other factor through `Cᴴ` by a contraction `K`.
+  let A : Matrix (Fin n × α) α ℂ := of fun p x ↦ a p.1 p.2 x
+  obtain ⟨K, hK, hAK⟩ := exists_contraction_mul_of_conjTranspose_mul_le A Cᴴ (by
+    rw [conjTranspose_conjTranspose, hCC, ← hsum]
+    refine le_of_eq ?_
+    ext x y
+    simp [ha, A, Matrix.mul_apply, Fintype.sum_prod_type, Matrix.sum_apply])
+  let k (i : Fin n) : Matrix α (Fin dB) ℂ := K.submatrix (Prod.mk i) id
+  have hKk : Kᴴ * K = ∑ i, (k i)ᴴ * k i := by
+    ext x y
+    simp [k, Matrix.mul_apply, Fintype.sum_prod_type, Matrix.sum_apply]
+  have hk (i) : a i = k i * Cᴴ := congrArg (fun X ↦ X.submatrix (Prod.mk i) id) hAK
+  have hs (i) : sigma i = C * ((k i)ᴴ * k i) * Cᴴ := by
+    rw [ha, hk, conjTranspose_mul, conjTranspose_conjTranspose]
+    simp only [Matrix.mul_assoc]
+  -- The effects are `kᵢᴴ kᵢ`, up to the transpose; the first one takes the rest of the identity.
+  have hrest : C * (1 - Kᴴ * K) * Cᴴ = 0 := by
+    rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, hCC, hKk, Matrix.mul_sum,
+      Matrix.sum_mul, ← hsum, sub_eq_zero]
+    exact Finset.sum_congr rfl fun i _ ↦ hs i
+  refine ⟨⟨fun i ↦ ((k i)ᴴ * k i + if i = 0 then 1 - Kᴴ * K else 0)ᵀ, fun i ↦ ?_, ?_⟩, fun i ↦ ?_⟩
+  · refine ((posSemidef_conjTranspose_mul_self _).add ?_).transpose
+    split_ifs
+    exacts [Matrix.le_iff.1 hK, PosSemidef.zero]
+  · rw [← transpose_sum, Finset.sum_add_distrib, ← hKk, Finset.sum_ite_eq' _ (0 : Fin n)]
+    simp
+  · rw [transpose_transpose, Matrix.mul_add, Matrix.add_mul, ← hs]
+    split_ifs <;> simp [hrest]
 
 /-- **Wolf Proposition (Quantum steering)**, Chapter 1, lines 348--357;
 proof sketch lines 359--370. For a density operator `ρ` with purification
@@ -344,103 +205,23 @@ theorem exists_instrument_of_isConvexDecomposition
     ∃ T : Instrument dB n, ∀ i, lam i • rho' i =
       Matrix.partialTraceRight (Matrix.idTensorMap (T.maps i) (Matrix.vecMulVec ψ (star ψ))) := by
   classical
-  obtain ⟨hlam0, hlamsum, hrho'psd, _hrho'tr, hsum⟩ := hdecomp
-  set C := Matrix.schmidtCoeffMatrix ψ with hCdef
-  have hCC : C * Cᴴ = ρ := by
-    rw [hCdef, ← partialTraceRight_vecMulVec_eq]
+  obtain ⟨hlam0, hlamsum, hrho'psd, -, hsum⟩ := hdecomp
+  have hCC : schmidtCoeffMatrix ψ * (schmidtCoeffMatrix ψ)ᴴ = ρ := by
+    rw [← partialTraceRight_vecMulVec_eq]
     exact hpsi
-  have hρ : ρ.PosSemidef := hCC ▸ posSemidef_self_mul_conjTranspose C
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    simp at hlamsum
-  set i0 : Fin n := ⟨0, Nat.pos_of_ne_zero hn0⟩ with hi0def
-  set Cinv := purificationPinv hρ C with hCinvDef
-  set X : Fin n → Matrix (Fin dB) (Fin dB) ℂ :=
-    fun i => Cinv * (lam i • rho' i) * Cinvᴴ with hXdef
-  have hXpsd : ∀ i, (X i).PosSemidef := fun i =>
-    ((hrho'psd i).smul (hlam0 i)).mul_mul_conjTranspose_same Cinv
-  have hCinvHCH : Cinvᴴ * Cᴴ = hρ.supportProj := by
-    rw [hCinvDef, purificationPinv_conjTranspose, Matrix.mul_assoc, hCC]
-    exact hρ.supportInv_mul_self
-  have hCX : ∀ i, C * X i * Cᴴ = lam i • rho' i := by
-    intro i
-    have hstep : C * X i * Cᴴ = (C * Cinv) * (lam i • rho' i) * (Cinvᴴ * Cᴴ) := by
-      simp only [hXdef, Matrix.mul_assoc]
-    rw [hstep, mul_purificationPinv hρ hCC, hCinvHCH]
-    exact supportProj_mul_smul_mul_supportProj hρ hlam0 hrho'psd hsum i
-  have hCHCinvH : Cᴴ * Cinvᴴ = Cinv * C := by
-    rw [hCinvDef, purificationPinv_conjTranspose, ← Matrix.mul_assoc]
-    rfl
-  have hXsum : ∑ i, X i = Cinv * C := by
-    have hpull : ∑ i, X i = Cinv * (∑ i, lam i • rho' i) * Cinvᴴ := by
-      simp only [hXdef, ← Matrix.mul_sum, ← Matrix.sum_mul]
-    rw [hpull, hsum, ← hCC]
-    calc
-      Cinv * (C * Cᴴ) * Cinvᴴ = Cinv * (C * (Cᴴ * Cinvᴴ)) := by
-        simp only [Matrix.mul_assoc]
-      _ = Cinv * (C * (Cinv * C)) := by rw [hCHCinvH]
-      _ = Cinv * C * (Cinv * C) := by simp only [Matrix.mul_assoc]
-      _ = Cinv * C := (isOrthogonalProjection_purificationPinv_mul hρ hCC).2
-  set L := purificationPinvComplement hρ C with hLdef
-  have hLpsd : L.PosSemidef := purificationPinvComplement_posSemidef hρ hCC
-  have hLtranspose : Lᵀ = 1 - Cinv * C := rfl
-  set E : Fin n → Matrix (Fin dB) (Fin dB) ℂ :=
-    fun i => (X i)ᵀ + (if i = i0 then L else 0) with hEdef
-  have hEpsd : ∀ i, (E i).PosSemidef := by
-    intro i
-    refine Matrix.PosSemidef.add (hXpsd i).transpose ?_
-    split
-    · exact hLpsd
-    · exact Matrix.PosSemidef.zero
-  have hEsum : ∑ i, E i = 1 := by
-    have hsum1 : ∑ i, E i = (∑ i, X i)ᵀ + L := by
-      simp only [hEdef]
-      rw [Finset.sum_add_distrib, Matrix.transpose_sum]
-      congr 1
-      rw [Finset.sum_ite_eq' Finset.univ i0 (fun _ => L)]
-      simp
-    rw [hsum1, hXsum, hLdef]
-    change (Cinv * C)ᵀ + (1 - Cinv * C)ᵀ = 1
-    rw [← Matrix.transpose_add]
-    have : Cinv * C + (1 - Cinv * C) = (1 : Matrix (Fin dB) (Fin dB) ℂ) := by abel
-    rw [this, Matrix.transpose_one]
-  have hCE : ∀ i, C * (E i)ᵀ * Cᴴ = lam i • rho' i := by
-    intro i
-    by_cases hi : i = i0
-    · subst hi
-      have hEi0 : E i0 = (X i0)ᵀ + L := by rw [hEdef]; simp
-      have hEi : (E i0)ᵀ = X i0 + (1 - Cinv * C) := by
-        rw [hEi0, Matrix.transpose_add, Matrix.transpose_transpose, hLtranspose]
-      have hzero : C * (1 - Cinv * C) * Cᴴ = 0 := mul_purificationPinvComplement_mul hρ hCC
-      rw [hEi, Matrix.mul_add, Matrix.add_mul, hCX i0, hzero, add_zero]
-    · have hEi : (E i)ᵀ = X i := by
-        simp only [hEdef, ite_eq_right hi]
-        rw [Matrix.transpose_add, Matrix.transpose_transpose, Matrix.transpose_zero, add_zero]
-      rw [hEi]
-      exact hCX i
-  set sqrtE : Fin n → Matrix (Fin dB) (Fin dB) ℂ :=
-    fun i => (hEpsd i).isHermitian.cfc Real.sqrt with hsqrtEdef
-  have hsqrtEherm : ∀ i, (sqrtE i).IsHermitian := fun i => (hEpsd i).cfc_sqrt_isHermitian
-  have hsqrtEsq : ∀ i, sqrtE i * sqrtE i = E i := fun i => (hEpsd i).cfc_sqrt_mul_self
-  set T : Fin n → Matrix (Fin dB) (Fin dB) ℂ →ₗ[ℂ] Matrix (Fin dB) (Fin dB) ℂ :=
-    fun i => singleKrausMap (sqrtE i) with hTdef
-  have hTcp : ∀ i, IsCPMap (T i) := fun i => singleKrausMap_isCPMap _
-  have hTadj : ∀ i, Matrix.traceAdjointMap (T i) 1 = E i := by
-    intro i
-    rw [hTdef, traceAdjointMap_singleKrausMap_one, (hsqrtEherm i).eq, hsqrtEsq]
-  have hTtp : IsTracePreservingMap (∑ i, T i) := by
-    intro X
-    have hstep : ∀ i, Matrix.trace (T i X) = Matrix.trace (E i * X) := fun i => by
-      rw [← hTadj i, Matrix.trace_traceAdjointMap_mul, Matrix.one_mul]
-    simp only [LinearMap.sum_apply]
-    calc Matrix.trace (∑ i, T i X) = ∑ i, Matrix.trace (T i X) := Matrix.trace_sum _ _
-      _ = ∑ i, Matrix.trace (E i * X) := Finset.sum_congr rfl fun i _ => hstep i
-      _ = Matrix.trace ((∑ i, E i) * X) := by rw [Matrix.sum_mul, Matrix.trace_sum]
-      _ = Matrix.trace X := by rw [hEsum, Matrix.one_mul]
-  refine ⟨⟨T, hTcp, hTtp⟩, fun i => ?_⟩
-  change lam i • rho' i =
-    Matrix.partialTraceRight (Matrix.idTensorMap (T i) (Matrix.vecMulVec ψ (star ψ)))
-  rw [partialTraceRight_idTensorMap_vecMulVec, ← hCdef, hTadj i]
-  exact (hCE i).symm
+  have : NeZero n := ⟨by rintro rfl; simp at hlamsum⟩
+  obtain ⟨P, hP⟩ := exists_povm_of_sum_posSemidef hCC
+    (fun i ↦ lam i • rho' i) (fun i ↦ (hrho'psd i).smul (hlam0 i)) hsum
+  -- Measure `P` and keep the state `K X Kᴴ`, where `Kᴴ K` is the effect.
+  have hadj (i) : traceAdjointMap (singleKrausMap (P.naimarkKraus i)) 1 = P.ops i := by
+    rw [traceAdjointMap_singleKrausMap_one, ← P.naimarkKraus_spec i]
+  refine ⟨⟨fun i ↦ singleKrausMap (P.naimarkKraus i), fun i ↦ singleKrausMap_isCPMap _,
+    fun X ↦ ?_⟩, fun i ↦ ?_⟩
+  · have h (i) : (singleKrausMap (P.naimarkKraus i) X).trace = (P.ops i * X).trace := by
+      rw [← hadj i, trace_traceAdjointMap_mul, Matrix.one_mul]
+    rw [LinearMap.sum_apply, trace_sum, Finset.sum_congr rfl fun i _ ↦ h i, ← trace_sum,
+      ← Finset.sum_mul, P.sum_eq_one, Matrix.one_mul]
+  · rw [partialTraceRight_idTensorMap_vecMulVec, hadj i]
+    exact hP i
 
 end Matrix
