@@ -69,6 +69,11 @@ theorem isCompact_unitaryGroup : IsCompact (unitaryGroup n ℂ : Set (Matrix n n
 instance : CompactSpace (unitaryGroup n ℂ) :=
   isCompact_iff_compactSpace.mp (isCompact_unitaryGroup n)
 
+instance : SecondCountableTopology (unitaryGroup n ℂ) :=
+  haveI : SecondCountableTopology (Matrix n n ℂ) := inferInstanceAs
+    (SecondCountableTopology (n → n → ℂ))
+  TopologicalSpace.secondCountableTopology_induced _ (Matrix n n ℂ) Subtype.val
+
 noncomputable instance : MeasurableSpace (unitaryGroup n ℂ) := borel _
 
 instance : BorelSpace (unitaryGroup n ℂ) := ⟨rfl⟩

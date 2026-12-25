@@ -1969,6 +1969,7 @@ public import QICLean.Probability.Gaussian.RatioTail
 public import QICLean.Probability.Gaussian.SourceError
 public import QICLean.Probability.Haar.CanonicalSampleProjectionMeasurable
 public import QICLean.Probability.Haar.Projection
+public import QICLean.Probability.Haar.SchwingerDysonLattice
 public import QICLean.Probability.Haar.UnitaryHaar
 public import QICLean.Probability.Haar.VariableRankSampleProjection
 public import QICLean.Probability.Measurable.FiniteCoordinateRangeFrame
