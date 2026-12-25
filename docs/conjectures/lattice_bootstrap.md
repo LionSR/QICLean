@@ -249,19 +249,121 @@ volume.
       `GroupAverage.conditionalExpectation`, `QICLean/Analysis/Norm/GroupAverage.lean`.
     * It is defined for any compact group acting by `ρ(x·h) = M₁(h) ρ(x) M₂(h)`.
     * The abstract step is `SchwingerDyson.eq_gibbs_of_conditionalExpectation`.
+  * **Convergence of the levels** (the word "convergence" of the source):
+    * `SchwingerDyson.tendsto_gibbs` (`QICLean/Analysis/Norm/SchwingerDysonLimit.lean`). Hypotheses:
+      * `ω_k 1 = 1`;
+      * the Schwinger–Dyson equations for `g` of degree `≤ k`;
+      * `|ω_k m| ≤ 1` for every monomial `m` in the entries and their conjugates and all large
+        `k`.
+
+      Conclusion: `ω_k f → ∫ f e^S / ∫ e^S` for every polynomial function `f`.
+
+      Proof: take the limit along an arbitrary ultrafilter. It exists by compactness, since
+      `|ω_k a|` is at most the ℓ¹ norm of the coefficients of `a` in monomials
+      (`MatrixCoefficient.HasL1Rep`). It is linear, satisfies all the equations and has the
+      growth bound, so `eq_gibbs` identifies it.
+    * `MatrixCoefficient.norm_apply_le_one_of_nonneg`
+      (`QICLean/Analysis/Norm/SchwingerDysonPositivity.lean`). For a unitary representation,
+      Hermitian-conjugation positivity `ω(p̄ p) ≥ 0` for `deg p ≤ k`, together with `ω 1 = 1`,
+      gives `|ω m| ≤ 1` for monomials of degree `≤ 2k`. Two steps:
+      * the rows of a unitary are unit vectors, so `ω(|p|²)` does not grow when a factor is
+        removed;
+      * Cauchy–Schwarz, in the form `2|ω(p̄q)| ≤ ω(p̄p) + ω(q̄q)`.
+    * Hence `SchwingerDyson.tendsto_gibbs_of_nonneg` and its version with a projection onto a
+      subalgebra, `tendsto_gibbs_of_nonneg_of_projection`.
+    * On the lattice (`QICLean/Probability/Haar/SchwingerDysonLattice.lean`):
+      * `tendsto_gibbs_unitaryLattice` and `tendsto_gibbs_specialUnitaryLattice`;
+      * the gauge-invariant versions `tendsto_gibbs_unitaryLattice_gaugeInvariant` and
+        `tendsto_gibbs_specialUnitaryLattice_gaugeInvariant`. In these, `ω_k` lives on the
+        gauge-invariant functions, with `ω_k(P(p̄ p)) ≥ 0` and `ω_k(P(Dg + g DS)) = 0` at level
+        `k`. The SU(N) gauge-invariant theorem is the source's own setting.
+    * Standard axioms only.
+
+    This proves, on finite lattices, the sentence after eq. 2.11 of the source: "It is generally
+    believed that merely imposing Hermitian conjugation positivity ensures the convergence of
+    the bootstrap procedure". Two qualifications:
+    * The positivity is imposed on `P(p̄ p)` for every polynomial `p` of degree `≤ k`, not only
+      for gauge-invariant `p`. In the source's language this is the hierarchy with open lines
+      of all index types (the `m`-index structure of the Remarks above). Whether single-trace
+      positivity suffices remains open.
+    * The averaged equations `ω(P(Dg + gDS)) = 0` must be identified with the loop equations.
 * Not yet formalized:
   * The identification of the span of the averaged equations `ω(P(Dg + gDS)) = 0` with the
-    span of the loop equations of the source. This is
-    the first fundamental theorem of invariant theory, on paper only. Also on paper: Wilson
-    loops span the invariant polynomial functions.
-  * The gauge-invariant version for `SU(N)` links: it is the same argument with the gauge group
-    `V → SU(N)`.
+    span of the loop equations of the source. This is the first fundamental theorem of invariant
+    theory, on paper only. Also on paper: Wilson loops span the invariant polynomial functions.
   * The rate at finite level `K` as one statement for the lattice. The ingredient
     `SchwingerDyson.norm_truncatedWeight_derivation_le` is proved.
-  * The boundedness hypothesis is abstract (a submultiplicative `ν` with `‖ω a‖ ≤ ν a`). For
-    the bootstrap one takes `ν a` = the infimum of the ℓ¹ norms of the coefficients over the
-    ways of writing `a` as a combination of products of entries; this is submultiplicative,
-    and `|ω(product of entries)| ≤ 1` gives `‖ω a‖ ≤ ν a`. The bound is not uniform in the volume.
+  * The converse, "a bounded solution exists iff `Z ≠ 0`": the Gibbs functional satisfies the
+    growth bound and, by integration by parts, the equations. Paper only.
+
+## Reflection positivity alone (torus), on paper
+
+The source says, after eq. 2.11: "The convergence of the bootstrap based on the reflection
+positivity is also non-conclusive". On a torus the monomial bound, and hence convergence, follows
+from site-reflection positivity alone, together with the loop equations. This was proposed by the
+coordinating session and checked here.
+
+**Setting.**
+* The lattice is the torus `(ℤ_L)^D` with `L` even and `D ≥ 2`; `U_e ∈ U(N)` or `SU(N)`.
+* For each direction `ν` and each `p`, θ is the site reflection in the planes `x_ν = p` and
+  `x_ν = p + L/2`. `Λ₊` is one closed half between them.
+* `Θ` is antilinear and multiplicative. It sends `U_e` for a link in a fixed plane to
+  `conj(U_e)`, and a link of `Λ₊` to the reflected link, with the orientation reversed for
+  `ν`-links: `conj(U^†) = Uᵀ`. So it maps monomials to monomials, keeping the degree on each
+  link.
+* Hypothesis: `ω(ΘF · F) ≥ 0` for polynomials `F` in the links of `Λ₊`, up to the level.
+
+**Claim.** `|ω(m)| ≤ 1` for every monomial `m` of degree `≤ d` on each link, once the level
+reaches the total degree `d · |links|`.
+
+**Proof.**
+1. *Factors in the fixed planes can be deleted.* For a plane link `e`, `θe = e` and
+   `Θ(U_{e,ij}) = conj(U_{e,ij})`. So `Σ_j ω(Θ(U_{e,ij}F) · U_{e,ij}F) = ω(ΘF · F)`, with every
+   term `≥ 0`. Hence `ω(Θ(uF) · uF) ≤ ω(ΘF · F)` for every entry `u`, and the same holds for
+   conjugate entries.
+2. *Maximizers.* Let `M = max |ω(m)|` over the finite set of monomials of degree `≤ d` on each
+   link; `M ≥ ω(1) = 1`. Let `m` be a maximizer.
+   * A site plane contains no `ν`-link. So `m = m₋ · m₊ · m₀`, with `m₀` the factors in the fixed
+     planes and `m₋`, `m₊` in the open halves. Put `F = Θ⁻¹ m₋` and `G = m₊ m₀`.
+   * The form `(A, B) ↦ ω(ΘA · B)` is Hermitian (positivity on `A + B` and `A + iB`). By
+     Cauchy–Schwarz and step 1:
+     `M² ≤ ω(ΘF·F) · ω(ΘG'·G') ≤ M²`, with `G' = m₊`.
+     Both `ΘF·F` and `ΘG'·G'` are again monomials of degree `≤ d` on each link. Hence both are
+     maximizers.
+3. *Empty planes.* Let `E(m)` be the set of `t` such that `m` has no factor on links in the plane
+   `x_ν = t`, and choose a maximizer with `|E|` maximal. Then
+   `|E(ΘF·F)| + |E(ΘG'·G')| ≥ 2|E| - 2|E ∩ {p, p + L/2}| + 4`.
+   Maximality forces `p, p + L/2 ∈ E`. Since `p` is arbitrary, only `ν`-links remain.
+4. *Second direction.* Repeat in a direction `ν' ≠ ν`, among the maximizers with only `ν`-links.
+   This class is preserved by the reflections, and `ν`-links lie in the planes `x_ν' = t`. So
+   `m = 1` and `M = 1`.
+
+With the convergence theorem above (whose positivity enters only through the monomial bound),
+the levels of the bootstrap with loop equations and site-reflection positivity converge on the
+torus.
+
+**What is used, and what this does not contradict.**
+* The torus, `L` even (so that `p + L/2` is a site plane), `D ≥ 2`, and levels growing with
+  `d · |links|` are all used.
+* The source's remark concerns `N = ∞`, an infinite lattice and a fixed level.
+* Not yet checked: whether the source imposes site or link reflections. With link reflections the
+  fixed planes contain no links, and step 1 must be replaced.
+
+**Prior work.**
+* The maximizer argument is the standard proof of the chessboard estimate: Fröhlich, Israel,
+  Lieb and Simon (1978), and Fröhlich and Lieb (1978).
+* For gauge fields with site reflections: Osterwalder and Seiler (1978), and Seiler, Lecture Notes
+  in Physics 159.
+* The new point is that the argument uses positivity only on a finite class of monomials, so it
+  applies at a finite level, without a state.
+* No convergence statement was found in the bootstrap literature: Kazakov–Zheng
+  arXiv:2203.11360 and arXiv:2404.16925, and the SU(3) paper arXiv:2502.14421.
+
+**What could replace positivity.** Positivity enters only through `|ω(f S^k)| ≤ C_f R^k`. Any
+condition that gives an exponential bound on the monomials would do, for example a direct
+constraint `|ω(m)| ≤ 1` on monomials. Such a constraint is linear in `ω`, so it is an LP
+constraint, much cheaper than an SDP block. It suffices for convergence on a finite lattice.
+
 * For infinite lattices, steps 4–5 of the first proof would need an Archimedean representation
   theorem and the uniqueness of left-invariant distributions. Neither is in Mathlib; this part
   stays on paper.
