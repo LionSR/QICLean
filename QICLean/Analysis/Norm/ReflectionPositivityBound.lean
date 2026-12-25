@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Init.EmptyIndex
 public import Mathlib.Analysis.Complex.Order
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Basic.Sign.Defs
@@ -99,7 +100,8 @@ theorem deg_mono {a b : V → ℕ} (h : ∀ v, a v ≤ b v) (e : E) : deg lk a e
 theorem Bounded.mono {d : ℕ} {a b : V → ℕ} (hb : Bounded lk d b) (h : ∀ v, a v ≤ b v) :
     Bounded lk d a := fun e ↦ (deg_mono lk h e).trans (hb e)
 
-theorem le_deg (a : V → ℕ) (v : V) : a v ≤ deg lk a (lk v) := Finset.single_le_sum (f := a) (fun _ _ ↦ Nat.zero_le _)
+theorem le_deg (a : V → ℕ) (v : V) : a v ≤ deg lk a (lk v) :=
+  Finset.single_le_sum (f := a) (fun _ _ ↦ Nat.zero_le _)
     (Finset.mem_filter.mpr ⟨Finset.mem_univ v, rfl⟩)
 
 theorem deg_add (a b : V → ℕ) (e : E) : deg lk (a + b) e = deg lk a e + deg lk b e :=
@@ -153,6 +155,7 @@ theorem single_comp_σ (r : R) (v : V) :
   · have h' : g.σ r w ≠ v := fun h' ↦ h (by rw [← h', g.σ_σ])
     simp [h, h']
 
+omit [DecidableEq V] in
 theorem bounded_comp {d : ℕ} (r : R) {a : V → ℕ} (ha : Bounded lk d a) :
     Bounded lk d (a ∘ g.σ r) := by
   intro e
