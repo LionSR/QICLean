@@ -143,8 +143,8 @@ theorem hasGrowthConstant_of_degree_le [Fintype κ] [DecidableEq κ] {Δ : ℕ}
     _ ≤ _ := pow_le_pow_right₀ h2 (Nat.sub_le m 1)
 
 /-- If every support meets at most `Δ` others, with `Δ ≥ 1`, then `e Δ` is a growth constant
-(arXiv:1309.0816, after eq. `animal_const` and Section `sec:embedding`). For hypercubes of edge length
-`R` in `ℤ^D`, `Δ = (2 R + 1)^D - 1` is the printed constant. -/
+(arXiv:1309.0816, after eq. `animal_const` and Section `sec:embedding`). For hypercubes of edge
+length `R` in `ℤ^D` one has `Δ = (2 R + 1)^D - 1`, which gives the printed constant. -/
 theorem hasGrowthConstant_of_degree_le_exp [Fintype κ] [DecidableEq κ] {Δ : ℕ} (hΔ0 : 0 < Δ)
     (hΔ : ∀ k, (overlapGraph T).degree k ≤ Δ) : HasGrowthConstant T (Real.exp 1 * Δ) := by
   intro k m F hF
