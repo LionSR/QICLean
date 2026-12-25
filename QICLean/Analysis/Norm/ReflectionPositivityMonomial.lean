@@ -218,7 +218,7 @@ theorem norm_monomial_le_one (hD : 2 ≤ D) (hU : ∀ x l, link x l ∈ Matrix.u
     rw [← hrow]
     refine Finset.sum_congr rfl fun j' _ ↦ ?_
     cases b <;> simp [entry, mul_comm]
-  · show ω (monomial link hρ 0) = 1
+  · change ω (monomial link hρ 0) = 1
     rw [show monomial link hρ 0 = 1 from Subtype.ext (monomialFun_zero link), hω1]
 
 /-! ### Monomials of the block-diagonal representation -/
