@@ -197,40 +197,20 @@ The empty product is the identity matrix.
     \leanok
     \uses{cor:kraus_iterate_eventual_choi_posdef}
     Irreducibility gives a positive-definite density matrix $\rho$ fixed by
-    $E$. Put $N=E-P_\rho$, where
-    $P_\rho(X)=\operatorname{tr}(X)\rho$, and define
+    $E$. Put $P_\rho(X)=\operatorname{tr}(X)\rho$ and $N=E-P_\rho$. The trivial
+    peripheral spectrum implies $N^m\to0$, while $E^m=P_\rho+N^m$ for
+    $m\geq1$, because $P_\rho N=NP_\rho=0$. The Choi matrix depends linearly,
+    hence continuously, on the map, so
     \begin{align}
-        Q_F(B)&=\sum_{i,k}(B^\dagger F(e_{ik})B)_{ik}.
+        \tau_{E^m}&\longrightarrow\tau_{P_\rho}
+        =\tfrac1D\,\rho\otimes\Id>0.
         \notag
     \end{align}
-    For every word length $m$, expansion of the Kraus-map power gives
-    \begin{align}
-        \sum_{\sigma\in I^m}
-        \left|\operatorname{tr}(B^\dagger K_\sigma)\right|^2
-        &=\operatorname{Re}Q_{E^m}(B).
-        \notag
-    \end{align}
-    The trivial peripheral spectrum implies $\lVert N^m\rVert\to0$, while
-    $E^m=P_\rho+N^m$ for $m\geq1$, because $P_\rho N=NP_\rho=0$. Compactness of
-    the unit sphere gives a constant
-    $\delta>0$ such that
-    \begin{align}
-        \operatorname{Re}Q_{P_\rho}(B)&\geq
-        \delta\lVert B\rVert^2,
-        \notag
-    \end{align}
-    and the operator-norm estimate gives
-    \begin{align}
-        \left|\operatorname{Re}Q_{N^m}(B)\right|&\leq
-        D^3\lVert N^m\rVert\lVert B\rVert^2.
-        \notag
-    \end{align}
-    Hence $\operatorname{Re}Q_{E^m}(B)>0$ for every nonzero $B$ and all
-    sufficiently large $m$. The trace-pairing identity then excludes a
-    nonzero functional annihilating $\mathcal S_m$, so
-    $\mathcal S_m=\MN{D}$. Finally,
-    Corollary~\ref{cor:kraus_iterate_eventual_choi_posdef} gives the Choi
-    statement.
+    The matrices $\tau_{E^m}$ are Hermitian, and Hermitian matrices close to a
+    positive-definite matrix are positive definite. Thus $\tau_{E^m}>0$ for
+    every sufficiently large $m$, and
+    Corollary~\ref{cor:kraus_iterate_eventual_choi_posdef} gives
+    $\mathcal S_m=\MN{D}$.
 \end{proof}
 
 \begin{theorem}[Eventual Choi positivity gives eventual vector spread]
