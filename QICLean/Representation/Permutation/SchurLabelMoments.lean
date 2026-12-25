@@ -75,10 +75,7 @@ private theorem mul_exp_joint_hom
       (isOrthogonalResolution_joint hρ hinv).hom
         (fun p ↦ (((p.1 : ℝ) * Real.exp (f p) : ℝ) : ℂ)) := by
   let R := isOrthogonalResolution_joint hρ hinv
-  have hρR : ρ = R.hom (fun p ↦ ((p.1 : ℝ) : ℂ)) := by
-    have h := joint_hom_fst hρ hinv id
-    rw [Matrix.IsHermitian.cfc_id] at h
-    exact h.symm
+  have hρR : ρ = R.hom fun p => ((p.1 : ℝ) : ℂ) := eq_joint_hom hρ hinv
   rw [R.exp_hom]
   refine (congrArg (· * _) hρR).trans ?_
   rw [← map_mul]

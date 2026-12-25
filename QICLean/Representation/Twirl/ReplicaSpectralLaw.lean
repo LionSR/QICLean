@@ -305,13 +305,8 @@ theorem ae_prod_pos {t : ℝ} :
 
 theorem labelProj_eq_zero_of_multiplicity {k : ℕ} {l : IrrepLabel (Equiv.Perm (Fin k))}
     (h : multiplicity (copyPerm (Fin d) k) l = 0) : labelProj (copyPerm (Fin d) k) l = 0 := by
-  have htr := trace_labelProj (copyPerm (Fin d) k) l
-  rw [h, mul_zero, Nat.cast_zero, trace_eq_finrank_range_of_mul_self (labelProj_mul_self _ l)]
-    at htr
-  have h0 : LinearMap.range (toLin' (labelProj (copyPerm (Fin d) k) l)) = ⊥ :=
-    Submodule.finrank_eq_zero.mp (by exact_mod_cast htr)
-  rw [LinearMap.range_eq_bot] at h0
-  exact toLin'.injective (by rw [h0, map_zero])
+  refine eq_zero_of_mul_self_of_trace_eq_zero (labelProj_mul_self _ l) ?_
+  rw [trace_labelProj, h, mul_zero, Nat.cast_zero]
 
 /-- The average over the unitary eigenbasis is the twirl, a central label function with
 eigenvalue `χ_λ(y)/dim V_λ`. -/
