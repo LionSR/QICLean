@@ -8,7 +8,6 @@ module
 public import QICLean.Channel.Convexity.OperatorConvexJensen
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Analysis.Order.LoewnerInverse
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 import QICLean.Channel.Convexity.KrausTheorem
 import QICLean.Channel.Convexity.OperatorMonotoneJensen
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
@@ -409,7 +408,7 @@ theorem slope_antitone_of_opMon {h : ℝ → ℝ}
 
 /-- For an operator-monotone function `h` on `[0, ∞)` with `h 0 = 0`, `h s / s` tends to
 `sInf {h t / t | t > 0}` as `s → +∞`. -/
-theorem tendsto_slope_atTop {h : ℝ → ℝ}
+private theorem tendsto_slope_atTop {h : ℝ → ℝ}
     (hh : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) h) (hh0 : h 0 = 0) :
     Tendsto (fun s : ℝ ↦ h s / s) atTop
       (𝓝 (sInf ((fun s : ℝ ↦ h s / s) '' Set.Ioi (0 : ℝ)))) := by
@@ -436,7 +435,7 @@ theorem tendsto_slope_atTop {h : ℝ → ℝ}
 
 /-- `dualOpMon h` is continuous on `[0, ∞)` whenever `h` is operator monotone on `[0, ∞)` with
 `h 0 = 0`. -/
-theorem IsOperatorMonotoneOn.dual_continuousOn_Ici {h : ℝ → ℝ}
+private theorem IsOperatorMonotoneOn.dual_continuousOn_Ici {h : ℝ → ℝ}
     (hh : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) h) (hh0 : h 0 = 0) :
     ContinuousOn (dualOpMon h) (Set.Ici (0 : ℝ)) := by
   have hpos {t : ℝ} (ht : 0 < t) : dualOpMon h t = t * h t⁻¹ := ite_eq_right ht.not_ge
@@ -464,16 +463,6 @@ theorem conjTranspose_mul_self_mul_inv_le_one {n : Type*} [Fintype n] [Decidable
   congr 1
   · rw [← Matrix.mul_assoc, ← conjTranspose_mul, h2, conjTranspose_one, Matrix.one_mul, h2]
   · simp only [Matrix.mul_assoc]
-
-/-- For `0 < A ≤ B`, the matrix `K = A^{1/2} B^{-1/2}` is a contraction: `Kᴴ K ≤ 1`. -/
-theorem PosDef.rpow_half_mul_rpow_neg_half_contraction {n : Type*} [Fintype n] [DecidableEq n]
-    {A B : Matrix n n ℂ} (hA : A.PosDef) (hB : B.PosDef) (hAB : A ≤ B) :
-    (A ^ (1 / 2 : ℝ) * B ^ (-(1 / 2 : ℝ)))ᴴ * (A ^ (1 / 2 : ℝ) * B ^ (-(1 / 2 : ℝ))) ≤ 1 := by
-  have h := hB.rpow_neg_mul_rpow (1 / 2)
-  rw [← Matrix.inv_eq_left_inv h]
-  refine conjTranspose_mul_self_mul_inv_le_one (IsUnit.of_mul_eq_one_right _ h) ?_
-  rwa [(isHermitian_rpow _ _).eq, (isHermitian_rpow _ _).eq, hA.rpow_half_mul_rpow_half,
-    hB.rpow_half_mul_rpow_half]
 
 private theorem conjTranspose_mul_cfc_inv_mul_self {n : Type*} [Fintype n] [DecidableEq n]
     {C : Matrix n n ℂ} (hC : IsUnit C) (h : ℝ → ℝ) :
