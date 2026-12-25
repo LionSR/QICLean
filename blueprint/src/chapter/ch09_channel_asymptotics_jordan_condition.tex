@@ -285,17 +285,17 @@
     \leanok
     Let $D\ge1$ and let $T:M_D(\mathbb C)\to M_D(\mathbb C)$ be a positive and
     trace-preserving linear map with phase-weighted peripheral map
-    $T_\phi=TT_\varphi$. For any normalized Jordan similarity
+    $T_\varphi=TT_\phi$. For any normalized Jordan similarity
     $\widehat T=P\bigl(\bigoplus_i J_{d_i}(\lambda_i)\bigr)_\sigma Q$ with
     $PQ=QP=I$ and $d_i>0$, the subperipheral Jordan matrix $J_{\mathrm{sub}}$
     satisfies
     \begin{align}
-      \widehat T-\widehat T_\phi &= P J_{\mathrm{sub}} Q,
+      \widehat T-\widehat T_\varphi &= P J_{\mathrm{sub}} Q,
     \end{align}
     and for every positive integer $n\ge1$,
     \begin{align}
       \kappa_T^{-1}\lVert J_{\mathrm{sub}}^n\rVert_\infty
-        &\le\lVert\widehat T^n-\widehat T_\phi^n\rVert_\infty
+        &\le\lVert\widehat T^n-\widehat T_\varphi^n\rVert_\infty
         \le\kappa_T\lVert J_{\mathrm{sub}}^n\rVert_\infty,
     \end{align}
     where $\kappa_T=\kappa_{\widehat T}$ is Wolf's Jordan condition number~\cite[Chapter~8, Eq.~(8.108)]{Wolf2012Quantum}.
@@ -312,12 +312,12 @@
     Each basis column $w_p=Pe_p$ with $\sigma(p)=(k,r)$ satisfies
     $(\widehat T-\lambda_k I)^{d_k}w_p=0$, placing its de-vectorized matrix in
     the maximal generalized $\lambda_k$-eigenspace of $T$. Positivity and trace
-    preservation imply $|\lambda_k|\le1$. If $|\lambda_k|<1$, then $T_\varphi$
-    annihilates that vector, so $(\widehat T-\widehat T_\phi)w_p=\widehat Tw_p
-    =PJ_{\mathrm{sub}}e_p$; if $|\lambda_k|=1$, then $T_\varphi$ fixes it, so
-    $(\widehat T-\widehat T_\phi)w_p=0=PJ_{\mathrm{sub}}e_p$. Thus
-    $\widehat T-\widehat T_\phi=PJ_{\mathrm{sub}}Q$. For $n\ge1$,
-    $\widehat T^n-\widehat T_\phi^n=(\widehat T-\widehat T_\phi)^n$ and
+    preservation imply $|\lambda_k|\le1$. If $|\lambda_k|<1$, then $T_\phi$
+    annihilates that vector, so $(\widehat T-\widehat T_\varphi)w_p=\widehat Tw_p
+    =PJ_{\mathrm{sub}}e_p$; if $|\lambda_k|=1$, then $T_\phi$ fixes it, so
+    $(\widehat T-\widehat T_\varphi)w_p=0=PJ_{\mathrm{sub}}e_p$. Thus
+    $\widehat T-\widehat T_\varphi=PJ_{\mathrm{sub}}Q$. For $n\ge1$,
+    $\widehat T^n-\widehat T_\varphi^n=(\widehat T-\widehat T_\varphi)^n$ and
     $\lVert J_{\mathrm{sub}}^n\rVert_\infty
       =\max_{|\lambda_i|<1}\lVert J_{d_i}(\lambda_i)^n\rVert_\infty$
     depends only on the similarity-invariant set of subperipheral block pairs
@@ -343,18 +343,18 @@
             \begin{align}
               \kappa_T^{-1}\bigl(\mu(d_\mu-1)\bigr)^{-(d_\mu-1)}
                 \mu^n n^{d_\mu-1}
-                &\le\lVert\widehat T^n-\widehat T_\phi^n\rVert_\infty,
+                &\le\lVert\widehat T^n-\widehat T_\varphi^n\rVert_\infty,
             \end{align}
             where the zeroth-power factor equals $1$ when $d_\mu=1$
             (giving $\kappa_T^{-1}\mu^n$).
       \item There exists $C_1>0$ such that for every integer $n\ge1$,
             \begin{align}
               C_1\mu^n n^{d_\mu-1}
-                &\le\lVert\widehat T^n-\widehat T_\phi^n\rVert_\infty.
+                &\le\lVert\widehat T^n-\widehat T_\varphi^n\rVert_\infty.
             \end{align}
       \item There exists $C_2>0$ such that for every integer $n\ge1$,
             \begin{align}
-              \lVert\widehat T^n-\widehat T_\phi^n\rVert_\infty
+              \lVert\widehat T^n-\widehat T_\varphi^n\rVert_\infty
                 &\le C_2\mu^n n^{d_\mu-1}.
             \end{align}
     \end{enumerate}
@@ -398,7 +398,7 @@
     trace-preserving linear map with $\mu(T)=0$. Then for every integer $n\ge1$
     satisfying $d_\mu(T)\le n$,
     \begin{align}
-      \widehat T^n-\widehat T_\phi^n &= 0.
+      \widehat T^n-\widehat T_\varphi^n &= 0.
     \end{align}
     This covers both an empty subperipheral spectrum ($d_\mu(T)=0$, vanishing
     for all $n\ge1$) and nilpotent zero-eigenvalue blocks ($d_\mu(T)\ge1$,
@@ -416,7 +416,7 @@
     most $d_\mu(T)$, so $J_{\mathrm{sub}}^n=0$ for $n\ge d_\mu(T)$ by
     Theorem~\ref{thm:wolf_finite_jordan_sum_nilpotence}. The upper bound of
     Theorem~\ref{thm:wolf_eq_108_subperipheral_jordan_similarity} then forces
-    $\lVert\widehat T^n-\widehat T_\phi^n\rVert_\infty=0$.
+    $\lVert\widehat T^n-\widehat T_\varphi^n\rVert_\infty=0$.
 \end{proof}
 
 \begin{corollary}[Asymptotic convergence I: diagonalizable case (Wolf Eq.~(8.109))]
@@ -432,7 +432,7 @@
     $\mu(T)=0$ and an empty subperipheral spectrum),
     \begin{align}
       \kappa_T^{-1}\mu(T)^n
-        &\le\lVert\widehat T^n-\widehat T_\phi^n\rVert_\infty
+        &\le\lVert\widehat T^n-\widehat T_\varphi^n\rVert_\infty
         \le\kappa_T\mu(T)^n,
     \end{align}
     giving $C_1=\kappa_T^{-1}$ and $C_2=\kappa_T$~\cite[Chapter~8, Eq.~(8.109)]{Wolf2012Quantum}.

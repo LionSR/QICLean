@@ -1,9 +1,9 @@
 \chapter{Fixed points and the Perron--Frobenius theorem}\label{ch:qpf}
 
 The Ces\`aro averages of the powers of a positive trace-preserving map converge to a
-projection onto its fixed points. An irreducible positive map has one positive
-definite eigenvector, at its spectral radius, and this characterizes
-irreducibility. The source is Wolf's treatment of irreducible positive
+projection onto its fixed points. An irreducible positive map and its adjoint each
+have one positive definite eigenvector, at the spectral radius, and the two
+properties together characterize irreducibility. The source is Wolf's treatment of irreducible positive
 maps~\cite[Chapter~6, especially Theorems~6.2--6.5 and Corollary~6.3]{Wolf2012Quantum}
 and~\cite{Evans1978Spectral}.
 
@@ -223,7 +223,7 @@ and~\cite{Evans1978Spectral}.
     orthogonal projection and
     \begin{align}
         QE(QXQ)Q
-         & =E(QXQ).
+         & =E(QXQ)
         \label{eq:cp_fixed_support_invariant}
     \end{align}
     for every $X\in\MN{D}$.
@@ -441,7 +441,7 @@ and~\cite{Evans1978Spectral}.
     \lean{isIrreducibleMap_full_similarity}
     \leanok
     \uses{def:irreducible_cp}
-    Let $E$ be an irreducible completely positive map on $\MN{D}$,
+    Let $E$ be an irreducible linear map on $\MN{D}$,
     let $C \in \MN{D}$ be invertible, with $\det C \neq 0$, and let
     $c > 0$.
     Define the similarity-transformed map by
@@ -457,14 +457,13 @@ and~\cite{Evans1978Spectral}.
     \leanok
     \uses{def:irreducible_cp}
     Suppose $Q\neq0,\Id$ is an invariant projection for $E'$.
-    Thus $(\Id-Q)E'(QXQ)Q=0$ for every $X$.
+    Thus $E'(Q\MN{D}Q)\subseteq Q\MN{D}Q$.
     Setting $R = CQC^\dagger$, the support projection~$P$ of $R$
     is an invariant projection for $E$.
     Irreducibility of $E$ forces $P = 0$ or $P = \Id$.
     The invertibility of $C$ then forces $Q = 0$ or $Q = \Id$,
     a contradiction.
-    This is the completely positive specialization of the similarity result
-    in~\cite[Proposition~6.6]{Wolf2012Quantum}.
+    This is~\cite[Proposition~6.6]{Wolf2012Quantum}, stated there for positive maps.
 \end{proof}
 
 
@@ -475,7 +474,7 @@ and~\cite{Evans1978Spectral}.
     \uses{def:irreducible_cp}
     If $E$ is an irreducible map and $c \neq 0$, then $cE$
     is also irreducible.
-    For positive real $c$, this is the scalar completely positive case of
+    For positive real $c$, this is the scalar case $C=\Id$ of
     \cite[Proposition~6.6]{Wolf2012Quantum}.
 \end{theorem}
 

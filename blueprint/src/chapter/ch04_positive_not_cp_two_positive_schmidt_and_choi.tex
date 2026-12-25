@@ -264,7 +264,7 @@ and~\ref{sec:app_positive_not_cp_ky_fan}.
         |\tr(C^\dagger B)|^2
          & =|\tr((PC)^\dagger B)|^2                 \\
          & \le\tr(PCC^\dagger)\tr(B^\dagger B)      \\
-         & \le\|CC^\dagger\|_{(k)}\tr(B^\dagger B).
+         & \le\|CC^\dagger\|_{(k)}\tr(B^\dagger B),
         \notag
     \end{align}
     where the last step is Theorem~\ref{thm:ky_fan_upper_bound}, since the sums
@@ -861,7 +861,7 @@ $k$; the source wording is analyzed in
     \lean{ChoiJamiolkowski.rightTensorMatrix}
     \leanok
     For $X\in M_{d\times k}(\C)$, let $R_X$ be the matrix from
-    $\C^{d'}\otimes\C^d$ to $\C^{d'}\otimes\C^k$
+    $\C^{d'}\otimes\C^d$ to $\C^{d'}\otimes\C^k$ with entries
     \begin{tnmath}
         \begin{equation} (R_X)_{(i,p),(j,a)} = \tn[up={i,p}, down={j,a}]{ | & X^{\mathsf T} } = \delta_{i,j}X_{a,p} . \label{eq:schwarz_right_tensor_factor} \end{equation}
     \end{tnmath}

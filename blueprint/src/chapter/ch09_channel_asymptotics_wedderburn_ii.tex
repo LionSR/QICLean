@@ -377,7 +377,16 @@
     and let $\mathcal H_A=\bigoplus_{k\in I}\C^{n_k}$ and
     $\mathcal H_B=\bigoplus_{l\in J}\C^{m_l}$. Write
     $\iota_A,\iota_B$ for the block-diagonal embeddings and
-    $\pi_A,\pi_B$ for diagonal-block compression:
+    $\pi_A,\pi_B$ for diagonal-block compression.
+    For a linear map
+    $T:\mathcal A\to\mathcal B$, its canonical full-matrix extension is
+    \begin{align}
+        \widehat T
+        &:=\iota_B\circ T\circ\pi_A:
+          \End(\mathcal H_A)\longrightarrow\End(\mathcal H_B),
+        \label{eq:spectral_direct_sum_extension}
+    \end{align}
+    that is,
     \begin{tnmath}
     \[ \diagram{
         \End(\mathcal H_A) & \End(\mathcal H_B) \\
@@ -386,16 +395,8 @@
         \iota_B \wire (2,1), (2,2) \\
         T : label=below \wire (1,1), (2,1) \\
         \widehat T \wire (1,2), (2,2)
-    } \]
+    }\,. \]
     \end{tnmath}
-    For a linear map
-    $T:\mathcal A\to\mathcal B$, its canonical full-matrix extension is
-    \begin{align}
-        \widehat T
-        &:=\iota_B\circ T\circ\pi_A:
-          \End(\mathcal H_A)\longrightarrow\End(\mathcal H_B).
-        \label{eq:spectral_direct_sum_extension}
-    \end{align}
     For $X\in\mathcal A$ and $Y\in\mathcal B$, the trace adjoint
     $T^*:\mathcal B\to\mathcal A$ is defined by
     \begin{align}
