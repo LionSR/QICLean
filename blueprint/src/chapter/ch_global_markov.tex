@@ -732,10 +732,12 @@ difference operator and a short-time Gronwall bound on the ordered norm.
     \uses{def:gm_piecewise_evolution, thm:gm_piecewise_evolution_props}
     Away from breakpoints, $U_p(P; \cdot)$ agrees locally with a translated
     step evolution multiplied on the right by a constant unitary, so the
-    derivatives follow by induction on $P$. Interval integrability and the
-    piecewise Fundamental Theorem of Calculus follow by induction on $P$,
-    splitting $[0, t]$ at the first slice duration whenever it lies strictly
-    inside $(0, t)$.
+    first derivative follows by induction on $P$; the second is its adjoint,
+    since $K_P(s)_p$ is Hermitian. Interval integrability follows by induction on
+    $P$, splitting $[0, t]$ at the first slice duration whenever it lies strictly
+    inside $(0, t)$. The last claim is the Fundamental Theorem of Calculus for a
+    function differentiable outside a countable set, here the finite set
+    $\mathcal{B}(P, 0)$.
 \end{proof}
 
 \begin{definition}[Propagator, Heisenberg evolution, and difference operator]
