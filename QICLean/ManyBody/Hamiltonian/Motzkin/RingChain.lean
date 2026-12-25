@@ -182,7 +182,8 @@ theorem tags_of_ringEnergy_eq_zero (hp : 1 ≤ p) {e : Fin (ringLength p) → Ri
     simp only [hsg, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const,
       Finset.card_univ, Fintype.card_fin, hP, Finset.card_filter]
     simp
-  have hPL : P ≤ ringLength p := by simpa using Finset.card_filter_le (Finset.univ : Finset (Fin (ringLength p))) _
+  have hPL : P ≤ ringLength p := by
+    simpa using Finset.card_filter_le (Finset.univ : Finset (Fin (ringLength p))) _
   obtain ⟨c, hc⟩ : ∃ c, signedChanges e = 2 * c := by
     have h3 : 2 * (∑ v, sg (e v).s) = (6 * p + 1) * signedChanges e := by rw [← htot]; linarith
     exact ⟨∑ v, sg (e v).s - 3 * p * signedChanges e, by linarith⟩
@@ -272,7 +273,8 @@ theorem tags_of_ringEnergy_eq_zero (hp : 1 ≤ p) {e : Fin (ringLength p) → Ri
     intro h0
     rw [h0] at hmtrue
     simp [hx0] at hmtrue
-  have hcast (i : ℕ) : (((i + 1 : ℕ)) : Fin (ringLength p)) = (i : Fin (ringLength p)) + 1 := by push_cast; rfl
+  have hcast (i : ℕ) : (((i + 1 : ℕ)) : Fin (ringLength p)) = (i : Fin (ringLength p)) + 1 := by
+    push_cast; rfl
   have hval (i : ℕ) (hi : i < ringLength p) : ((i : Fin (ringLength p))).val = i := by
     rw [Fin.val_natCast, Nat.mod_eq_of_lt hi]
   -- the two changes are at the end of the zeros and before `x`
@@ -292,12 +294,14 @@ theorem tags_of_ringEnergy_eq_zero (hp : 1 ≤ p) {e : Fin (ringLength p) → Ri
       have h5 := congrArg (fun v : Fin (ringLength p) ↦ (e v).d) h
       simp only [hx1, hmfalse (m - 1) (by omega)] at h5
       exact absurd h5 (by simp)
-  have hafter (i : ℕ) (hi : m ≤ i) (hiL : i < ringLength p) : (e (x + (i : Fin (ringLength p)))).d = true := by
+  have hafter (i : ℕ) (hi : m ≤ i) (hiL : i < ringLength p) :
+      (e (x + (i : Fin (ringLength p)))).d = true := by
     induction i, hi using Nat.le_induction with
     | base => exact hmtrue
     | succ i hi ih =>
       by_contra h
-      have hmem : x + (i : Fin (ringLength p)) ∈ Finset.univ.filter fun j ↦ (e j).d ≠ (e (j + 1)).d := by
+      have hmem : x + (i : Fin (ringLength p)) ∈
+          Finset.univ.filter fun j ↦ (e j).d ≠ (e (j + 1)).d := by
         rw [Finset.mem_filter, add_assoc, ← hcast]
         exact ⟨Finset.mem_univ _, by rw [ih (by omega)]; exact fun h' ↦ h h'.symm⟩
       rw [hset, Finset.mem_insert, Finset.mem_singleton] at hmem
@@ -313,7 +317,8 @@ theorem tags_of_ringEnergy_eq_zero (hp : 1 ≤ p) {e : Fin (ringLength p) → Ri
         rw [hval _ (by omega), hval _ (by omega)] at h6
         omega
   have hform (v : Fin (ringLength p)) : (e v).d = decide (m ≤ (v - x).val) := by
-    have hv : v = x + (((v - x).val : ℕ) : Fin (ringLength p)) := by rw [Fin.cast_val_eq_self, add_sub_cancel]
+    have hv : v = x + (((v - x).val : ℕ) : Fin (ringLength p)) := by
+      rw [Fin.cast_val_eq_self, add_sub_cancel]
     rcases lt_or_ge (v - x).val m with h | h
     · rw [decide_eq_false (by omega)]
       have := hmfalse _ h

@@ -243,7 +243,161 @@ Shor~\cite{MovassaghShor2016}.
 \end{proof}
 
 The one-site permutations of the chiral symmetry are equal within each half of the chain, but not
-across the centre. For a chiral operator $\Pi$ that is the same at every site, the trace of
-$\Pi$ times the reversal is nonzero, and this forces zero modes~\cite{Karle2021Nullspaces}. In the
-example this trace is zero, and the dimension of the nullspace comes from the free qubits.
-Whether the conjecture holds for uniform chiral operators is not settled here.
+across the centre, and the dimension of the nullspace comes from the free qubits. The next section
+removes both features.
+
+\section{Translation-invariant rings}
+\label{sec:entangled_nullspaces_ring}
+
+\begin{definition}[The chiral Motzkin ring]
+    \label{def:chiral_motzkin_ring}
+    \lean{Motzkin.RingLabel, Motzkin.RingSite, Motzkin.twoLayers, Motzkin.ringDiagonal,
+        Motzkin.ringMatrix, Motzkin.ringChain}
+    \leanok
+    \uses{thm:motzkin_kernel}
+    Let $p\ge1$ and $N=6p+1$. A site carries two letters $a,b$, a sign $s=\pm1$, a type
+    $d\in\{0,1\}$ and a bit $q\in\{0,1\}$. For $t\in\R$, the operator on two neighbouring sites is
+    \begin{align*}
+        h=\delta_{s,s'}\,s\,(1+q+q')\,(A_{d,d'}+B_{d,d'})
+        +\tfrac12\bigl(f(s,d)+f(s',d')\bigr)+\delta_{s,s'}\,(1-\delta_{d,d'})\,s\,w .
+    \end{align*}
+    Here $A_{d,d'}$ acts on the letters $a$ by the sum of $\ketbra vv$ over the vectors of
+    Theorem~\ref{thm:motzkin_kernel}, except for $(d,d')=(0,1)$, when it is the sum of the
+    projections onto an opening bracket at the first and onto a closing bracket at the second site.
+    The operator $B_{d,d'}$ acts in the same way on the letters $b$, with $(1,0)$ in place of
+    $(0,1)$. The field is $f(s,0)=st/N$, $f(s,1)=st^2/N$, and
+    $w=-\bigl(2pt+(4p+1)t^2\bigr)/(2N)$. The Hamiltonian of the ring is the sum of the $N$ translates
+    of $h$.
+\end{definition}
+
+\begin{lemma}[Symmetries of the ring]
+    \label{lem:chiral_ring_symmetries}
+    \lean{Motzkin.chiral_ringChain, Motzkin.reflection_ringChain, Motzkin.isHermitian_ringMatrix,
+        Motzkin.exists_norm_ringMatrix_le}
+    \leanok
+    \uses{def:chiral_motzkin_ring}
+    The operators $h$ are Hermitian, with norms bounded uniformly in $p$ and $t\in[0,1]$. The flip
+    of the sign at every site anticommutes with the Hamiltonian. The reversal of the ring followed,
+    at every site, by the exchange of the two letters and of opening and closing brackets commutes
+    with it.
+\end{lemma}
+\begin{proof}\leanok
+    All terms are odd in $s$. The reflection of a bond exchanges the types $(0,1)$ and $(1,0)$,
+    hence the walls of the two layers, and maps the Motzkin vectors to Motzkin vectors.
+\end{proof}
+
+\begin{theorem}[Zero modes of the ring]
+    \label{thm:chiral_ring_zero_modes}
+    \lean{Motzkin.tags_of_ringEnergy_eq_zero, Motzkin.exists_finite_ringChain_zeroMode,
+        Motzkin.two_pow_le_finrank_ringChain}
+    \leanok
+    \uses{def:chiral_motzkin_ring, def:hamiltonians_gap}
+    The nullspace has dimension at least $2^N$ for every $t$. For all but finitely many $t$, a zero
+    mode vanishes unless all signs agree and the sites of type $0$ are the $2p$ sites
+    $x,\dots,x+2p-1$ for some $x$. At such labels it is a function of the labels times
+    $a(w)a(w')$, where $w$ is the word of the first layer read from $x+2p$ and $w'$ the word of the
+    second layer read from $x$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:motzkin_kernel, thm:signed_chain_zero_modes}
+    Let $D_0,D_1$ be the sums of the signs over the sites of type $0$ and $1$, and $W$ the sum of
+    the signs over the bonds with equal signs and different types. The diagonal energy is
+    \begin{align*}
+        \frac{(2D_0-2pW)\,t+(2D_1-(4p+1)W)\,t^2}{2N}.
+    \end{align*}
+    If it vanishes identically, then $2(D_0+D_1)=NW$. Since $N$ is odd, $W$ is even and
+    $D_0+D_1$ is a multiple of $N$ of absolute value at most $N$. It is odd, hence not zero, so all
+    signs agree, there are $2p$ sites of type $0$, and the type changes twice. The other labels are
+    excluded as in Theorem~\ref{thm:signed_chain_zero_modes}. At the remaining labels the
+    Hamiltonian is plus or minus a sum of positive multiples of positive semidefinite operators,
+    whose kernel does not depend on the multiples. Each layer is a Motzkin chain opened at one bond.
+    The bits $q$ are arbitrary, which gives the dimension.
+\end{proof}
+
+\begin{lemma}[Two cuts of a Motzkin word]
+    \label{lem:motzkin_two_cuts}
+    \lean{Motzkin.take_eq_of_run, Motzkin.take_run_eq, Motzkin.sum_stackAt_length_lt_le,
+        Motzkin.sum_stackAt_take_le, Motzkin.cutColours_eq_of_middle,
+        Motzkin.cutColours_eq_of_outer, Motzkin.sum_notHigh_le, Motzkin.sum_cutColours_le}
+    \leanok
+    \uses{def:motzkin_amplitude}
+    Write the words of length $N$ as $u_1vu_2$ with parts of lengths $\alpha,\beta,\gamma$, where
+    $\alpha\ge\gamma+2k$ and $\beta\ge2k$. The words whose stack after $u_1$ is lower than $\gamma+k$ carry
+    at most the fraction $2^{-k}$ of $\sum_wa(w)^2$. For the other words with $a(w)\ne0$, the top
+    $k$ colours of this stack are determined by $v$, and also by $u_1$. The words with given top $k$
+    colours carry at most the fraction $2^{-k}$. The same holds for $\gamma\ge\alpha+2k$ with the
+    stack after $u_1v$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:motzkin_block_weight}
+    The stack after $v$ has height at most $\gamma$, so $v$ closes the top $k$ brackets of the stack
+    after $u_1$. The weight of a stack of height $m$ after $\alpha$ letters is
+    $4^{-m}V_\alpha(m)V_{\beta+\gamma}(m)$. It increases with $m$, and there are $2^m$ such stacks.
+\end{proof}
+
+\begin{theorem}[Extensive entropy on the ring]
+    \label{thm:chiral_ring_entropy}
+    \lean{ManyBody.neg_log_le_regionEntropy_of_pieces, Motzkin.exists_fits,
+        Motzkin.regionEntropy_ring_ge, Motzkin.exists_ringChain,
+        ManyBody.RingAreaLawZeroModeConjecture, ManyBody.not_ringAreaLawZeroModeConjecture}
+    \leanok
+    \uses{def:chiral_motzkin_ring, def:sites-regional-state, lem:chiral_ring_symmetries,
+        thm:chiral_ring_zero_modes}
+    Let $2k+1\le p$ and let $t$ be as in Theorem~\ref{thm:chiral_ring_zero_modes}. Every normalized
+    zero mode has entropy at least $(k-8)\log2$ on the first $3p$ sites. Consequently, it is false
+    that translation-invariant nearest-neighbour Hamiltonians on rings, with uniformly bounded
+    terms, nullspaces of dimension at least $2^{cN}$, a chiral operator $\pi^{\otimes N}$ and an
+    inversion combined with one involution at every site, always have zero modes with bounded half-ring
+    entropy.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:motzkin_two_cuts, lem:blocked_cut_entropy}
+    The ends of the interval divide the word of a layer into three parts. The outer parts have
+    nearly equal lengths only if the wall of the layer is close to the centre of the interval or of
+    its complement. The two walls are $2p$ sites apart, so for every $x$ one layer has outer parts whose
+    lengths differ by at least $p-1\ge2k$. Split the zero mode into sixteen vectors, according to
+    this layer, the side of the cut that contains its wall, the longer outer part, and whether the
+    stack in Lemma~\ref{lem:motzkin_two_cuts} is high. In each of them the top $k$ colours are
+    determined by the restriction to either side, and the blocks have weight at most $2^{-k}$. As in
+    Lemma~\ref{lem:blocked_cut_entropy}, the largest eigenvalue of the state is at most
+    $16^2\cdot2^{-k}$.
+\end{proof}
+
+\section{Generic couplings}
+\label{sec:entangled_nullspaces_generic}
+
+\begin{theorem}[Generic values of a coupling]
+    \label{thm:generic_coupling}
+    \lean{Motzkin.exists_countable_ringChain, ManyBody.GenericCouplingAreaLawZeroModeConjecture,
+        ManyBody.not_genericCouplingAreaLawZeroModeConjecture}
+    \leanok
+    \uses{def:chiral_motzkin_ring, def:sites-regional-state}
+    For all but countably many $t$, the entropy bound of Theorem~\ref{thm:chiral_ring_entropy} holds
+    for all $p$. Consequently, it is false that a family of Hamiltonians as in that theorem,
+    depending continuously on a coupling $t\in[0,1]$ with the symmetries and the large nullspace for
+    all $t$, has zero modes with bounded half-ring entropy for almost every $t$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:chiral_ring_zero_modes, thm:chiral_ring_entropy}
+    The exceptional set is a countable union of finite sets.
+\end{proof}
+
+\begin{theorem}[Stability of the entropy bound]
+    \label{thm:zero_mode_entropy_open}
+    \lean{ManyBody.continuousOn_regionEntropy,
+        ManyBody.eventually_forall_zeroMode_lt_regionEntropy, Motzkin.eventually_ringChain_zeroMode}
+    \leanok
+    \uses{def:hamiltonians_gap, def:sites-regional-state}
+    Let $H_0$ be a matrix on a finite system of sites, all of whose normalized zero modes have entropy
+    above $C$ on a region $D$. Then the same holds for all matrices in a neighbourhood of $H_0$.
+\end{theorem}
+\begin{proof}\leanok
+    The entropy is continuous on the unit sphere, which is compact, and $H\Psi\ne0$ is an open
+    condition on $(H,\Psi)$.
+\end{proof}
+
+These statements do not decide the conjecture for almost all Hamiltonians of a given range in a
+class whose symmetries force the nullspace. On a ring of even length $L$, a chiral operator
+$\Pi=\pi^{\otimes L}$ with $\pi^2=1$ is of this kind: the trace of $\Pi$ times the rotation by
+$L/2$ sites is $D^{L/2}$ for sites of dimension $D$, and this forces at least $D^{L/2}$ zero modes. The
+example above has odd length.

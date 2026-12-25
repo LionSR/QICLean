@@ -13,11 +13,11 @@ import Mathlib.Order.Interval.Set.Infinite
 /-!
 # Zero modes and symmetries of the chiral ring
 
-For all but finitely many field strengths, every zero mode of the ring `Motzkin.ringChain` is supported on
-labels with equal signs and one interval of `2 p` sites of type `0`, starting at some site `x`.
-There it is the product of the Motzkin state of the first layer read from `x + 2 p`, the Motzkin
-state of the second layer read from `x`, and a function of the labels. The disorder bits change the
-strengths of the terms and not the kernel.
+For all but finitely many field strengths, every zero mode of the ring `Motzkin.ringChain` is
+supported on labels with equal signs and one interval of `2 p` sites of type `0`, starting at some
+site `x`. There it is the product of the Motzkin state of the first layer read from `x + 2 p`, the
+Motzkin state of the second layer read from `x`, and a function of the labels. The disorder bits
+change the strengths of the terms and not the kernel.
 
 The Hamiltonian anticommutes with the flip of the sign at every site and commutes with the
 rotation of the ring and with the reversal of the ring combined with one permutation of the site
@@ -256,7 +256,8 @@ theorem exists_isTagged_of_ringEnergy_eq_zero (hp : 1 ≤ p)
     mul_ne_zero two_ne_zero (by exact_mod_cast (by omega : 6 * p + 1 ≠ 0))
   have h1 := congrArg (fun P : Polynomial ℂ ↦ P.coeff 1) h
   have h2 := congrArg (fun P : Polynomial ℂ ↦ P.coeff 2) h
-  simp only [ringEnergy, Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, Polynomial.coeff_zero, mul_one, OfNat.one_ne_ofNat, ite_false,
+  simp only [ringEnergy, Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
+    Polynomial.coeff_zero, mul_one, OfNat.one_ne_ofNat, ite_false,
     mul_zero, add_zero, Polynomial.coeff_X, ite_true, zero_add,
     div_eq_zero_iff, hL, or_false, Int.cast_eq_zero] at h1 h2
   obtain ⟨hs, x, hx⟩ := tags_of_ringEnergy_eq_zero hp (sub_eq_zero.mp h1) (sub_eq_zero.mp h2)

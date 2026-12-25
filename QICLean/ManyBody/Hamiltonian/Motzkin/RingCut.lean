@@ -146,7 +146,8 @@ theorem sum_notHigh_le (dir : Bool) {a b c k : ℕ} (hN : N = a + b + c)
         by simp only [cutHeight, ite_true]; omega⟩
     | false =>
       simp only [Bool.false_eq_true, ite_false] at h
-      exact ⟨a + b, c, by omega, rfl, by simp only [cutHeight, Bool.false_eq_true, ite_false]; omega,
+      exact ⟨a + b, c, by omega, rfl,
+        by simp only [cutHeight, Bool.false_eq_true, ite_false]; omega,
         by simp only [cutHeight, Bool.false_eq_true, ite_false]; omega⟩
   refine le_trans ?_ (sum_stackAt_length_lt_le hN₁ hh)
   refine mul_le_mul (pow_le_pow_right₀ (by norm_num) hk) (Finset.sum_le_sum fun w _ ↦ ?_)

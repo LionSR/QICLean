@@ -96,7 +96,7 @@ constant `log 2` for `t = 2`, and the symmetric construction.
   traceless `π`, so neither argument applies. Its nullspace comes from the disorder bits.
 * **No trivial tensor factor in the ring example.** The disorder bits set the strengths of the bonds, so
   the spectrum depends on them. The one-site operators that commute with the Hamiltonian are diagonal
-  in the labels: for two labels `e ≠ e'` of a site, choose the labels of its neighbours such that
+  in the labels and scalars on the letters: for two labels `e ≠ e'` of a site, choose the labels of its neighbours such that
   either the diagonal energies differ or the strengths of the Motzkin terms do, and compare the
   coefficients of the operators of the neighbours. Commuting one-site operators cannot generate a
   tensor factor.

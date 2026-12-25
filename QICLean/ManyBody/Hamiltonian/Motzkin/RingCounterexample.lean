@@ -371,7 +371,8 @@ theorem exists_norm_ringMatrix_le : ∃ J : ℝ, ∀ (p : ℕ) (t : ℝ), 0 ≤ 
   refine ⟨‖K‖ + 2, fun p t h0 h1 ↦ ?_⟩
   have hgen (M : Matrix (Fin 2 → Letter × Letter) (Fin 2 → Letter × Letter) ℂ) (c : ℂ)
       (u v : Fin 2 → Letter × Letter) : (M + c • 1) u v = M u v + if u = v then c else 0 := by
-    rw [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
+    rw [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite, mul_one,
+      mul_zero]
   have hsplit : ringMatrix p t = K + diagonal fun x ↦ (ringDiagonal p t (x 0).2 (x 1).2 : ℂ) := by
     ext x y
     rw [Matrix.add_apply, diagonal_apply]
@@ -432,8 +433,8 @@ theorem ManyBody.not_ringAreaLawZeroModeConjecture : ¬ RingAreaLawZeroModeConje
   obtain ⟨J, t, hJ⟩ := Motzkin.exists_ringChain
   obtain ⟨C, hC⟩ := h Motzkin.RingSite (fun p ↦ Motzkin.ringLength (p + 1))
     (fun p ↦ Motzkin.ringMatrix (p + 1) (t (p + 1))) J 1 Motzkin.ringFlip Motzkin.ringReflect
-    (fun p q hpq ↦ by change 6 * (p + 1) + 1 < 6 * (q + 1) + 1; omega) one_pos (Equiv.ext Motzkin.ringFlip.left_inv)
-    (Equiv.ext Motzkin.ringReflect.left_inv)
+    (fun p q hpq ↦ by change 6 * (p + 1) + 1 < 6 * (q + 1) + 1; omega) one_pos
+    (Equiv.ext Motzkin.ringFlip.left_inv) (Equiv.ext Motzkin.ringReflect.left_inv)
     (fun p ↦ (hJ (p + 1) (by omega)).1) (fun p ↦ (hJ (p + 1) (by omega)).2.1)
     (fun p ↦ by
       rw [one_mul, Real.rpow_natCast]; exact_mod_cast (hJ (p + 1) (by omega)).2.2.1)
