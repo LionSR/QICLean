@@ -20,11 +20,8 @@
 
 \begin{proof}
     \leanok
-    Finite dimensionality makes the eigenvalue set finite.  Its subset in the
-    open unit disc is finite as well, so a nonempty image under the modulus has
-    a greatest element.  If the set is empty, the real supremum convention is
-    zero.  See the separate qualification for the case where zero is the only
-    subperipheral eigenvalue.
+    The set of eigenvalues is finite, so a nonempty set of their moduli has a
+    greatest element.
 \end{proof}
 
 \begin{definition}[Maximal subperipheral Jordan-block dimension]
@@ -123,9 +120,7 @@
         |\lambda|^n n^{D-1}.
     \end{align}
     At $D=1$ the inverse-power factor in the first line is interpreted as
-    the zeroth power and hence equals one.  This is the fixed-block estimate
-    used in the proof of Wolf's Equations~(8.106)--(8.107), before selecting
-    the largest subperipheral block and comparing the full direct sum.
+    the zeroth power and hence equals one.  
 \end{theorem}
 
 \begin{proof}
@@ -202,8 +197,6 @@
       \lVert J_D(a)^n\rVert_\infty
         &\le\lVert J_E(b)^n\rVert_\infty.
     \end{align}
-    These statements include zero eigenvalues, zero coordinate dimensions,
-    and the zeroth power.
 \end{theorem}
 
 \begin{proof}
@@ -225,7 +218,6 @@
       \lVert J_D(a)^n\rVert_\infty
         &<\lVert J_E(b)^n\rVert_\infty.
     \end{align}
-    No unit-disc restriction is needed for this comparison.
 \end{theorem}
 
 \begin{proof}
@@ -268,8 +260,7 @@
     \begin{align}
       \lVert J^n\rVert_\infty&=\lVert J_{D_k}(a_k)^n\rVert_\infty.
     \end{align}
-    In particular, this proves the direct-sum step in Wolf's Chapter~8,
-    lines~1255--1263, including ties and zero eigenvalues.
+    This is the direct-sum step in Wolf's Chapter~8, lines~1255--1263.
 \end{theorem}
 
 \begin{proof}
@@ -348,22 +339,19 @@
       +\sum_{k=1}^{\min\{n,D-1\}}
         \binom{n}{k}\nu(N)^k\nu(\Lambda)^{n-k}.
     \end{align}
-    In particular, this applies to every submultiplicative norm in Wolf's
-    upper-triangular power lemma
+    For submultiplicative norms this is Wolf's upper-triangular power lemma
     \cite[Chapter~8, Equation~(8.105)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
     \leanok
     Expand $(\Lambda+N)^n$ over all ordered words of length $n$ in the two
-    letters $\Lambda$ and $N$; no commutativity is assumed.  A diagonal factor
-    preserves the matrix index, whereas each strictly upper-triangular factor
-    forces a strict increase.  Consequently every word containing at least
-    $D$ copies of $N$ vanishes.  There are $\binom{n}{k}$ words containing
+    letters $\Lambda$ and $N$.  Along a nonzero product of entries $\Lambda$
+    preserves the index and $N$ increases it, so every word with at least $D$
+    copies of $N$ vanishes.  There are $\binom{n}{k}$ words containing
     exactly $k$ copies of $N$.  Subadditivity and submultiplicativity of $\nu$
     bound every such word by $\nu(N)^k\nu(\Lambda)^{n-k}$, giving the stated
-    sum.  The word containing no copy of $N$ is kept exactly as
-    $\nu(\Lambda^n)$, so no normalization condition on $\nu(1)$ is needed.
+    sum.  The word without $N$ contributes $\nu(\Lambda^n)$.
 \end{proof}
 
 \begin{theorem}[Upper-triangular power estimate]
@@ -494,14 +482,13 @@
     If $\Lambda$ is diagonal, $N$ is strictly upper triangular, and
     $\lVert\Lambda\rVert_\infty=\mu$, then the coarse and refined estimates of
     Theorem~\ref{thm:wolf_schur_form_spectral_radius_estimate} hold with this
-    shared source-shaped $\mu$.
+    $\mu$.
 \end{corollary}
 
 \begin{proof}
     \leanok
-    The shared modulus satisfies $\mu\le1$, including the empty-spectrum
-    convention $\mu=0$.  Apply the coarse estimate when $D-1\le n$ and the
-    refined estimate when $2(D-1)\le n$.
+    By definition $\mu\le1$, so
+    Theorem~\ref{thm:wolf_schur_form_spectral_radius_estimate} applies.
 \end{proof}
 
 \begin{lemma}[Positive-power nonperipheral identity]
@@ -520,10 +507,7 @@
       \widehat T^{\,n}-\widehat T_\varphi^{\,n}
         &=(\widehat T-\widehat T_\varphi)^n.
     \end{align}
-    The restriction $n>0$ is essential: at $n=0$ the first left-hand side
-    is zero, whereas the right-hand side is the identity.  In particular,
-    the later condition $d^2-1\leq n$ does not exclude this failure when
-    $d=1$.
+    At $n=0$ the left-hand sides are zero and the right-hand sides the identity.
 \end{lemma}
 
 \begin{proof}
@@ -588,9 +572,6 @@
     $(d^2-1)n^{d^2-1}$ may be replaced by
     $(d^2-1)\binom{n}{d^2-1}$.
 
-    The statement includes $\mu=0$ without division.  When $d=1$ and $n=0$,
-    both estimates reduce to $0\le1$; this boundary is included even though
-    the auxiliary positive-power identity does not hold there.
 \end{theorem}
 
 \begin{proof}
@@ -621,8 +602,7 @@
         +\lVert\widehat T_\varphi\rVert_\infty
       \le \mu+2\sqrt d.
     \end{align}
-    If $n=0$, the range hypothesis forces $d=1$, and the desired inequality
-    reduces directly to $0\le1$.  If $n>0$, use
+    If $n=0$, then $d=1$ and the inequality is $0\le1$.  If $n>0$, use
     $\widehat T^{\,n}-\widehat T_\varphi^{\,n}
       =\widehat{T-T_\varphi}^{\,n}$,
     unitary invariance, and the corresponding Schur-form estimate above.
