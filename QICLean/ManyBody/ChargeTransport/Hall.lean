@@ -16,6 +16,7 @@ import QICLean.ManyBody.ChargeTransport.FluxGenerator
 import QICLean.ManyBody.ChargeTransport.PatchIndex
 import QICLean.ManyBody.ChargeTransport.TorusConnected
 import QICLean.ManyBody.ChargeTransport.TorusGapped
+import QICLean.ManyBody.Dynamics.CommutatorRecursion
 import QICLean.ManyBody.Dynamics.RapidDecay
 import QICLean.ManyBody.Hamiltonian.ExponentialClustering
 import QICLean.ManyBody.Hamiltonian.GroundPatch
@@ -249,14 +250,6 @@ private theorem norm_regionCharge_le_card_univ {q : (Fin d → ZMod L) →
     ‖regionCharge q D‖ ≤ Fintype.card (Fin d → ZMod L) * |m| :=
   (norm_regionCharge_le (fun v ↦ (hm v).trans (le_abs_self m)) D).trans
     (by gcongr; exact Finset.card_le_univ _)
-
-/-- The norm of a commutator. -/
-private theorem norm_neg_I_smul_commutator_le {n : Type*} [Fintype n] [DecidableEq n]
-    (A B : Matrix n n ℂ) : ‖-Complex.I • (A * B - B * A)‖ ≤ 2 * ‖A‖ * ‖B‖ := by
-  rw [norm_smul, norm_neg, Complex.norm_I, one_mul]
-  calc _ ≤ ‖A‖ * ‖B‖ + ‖B‖ * ‖A‖ :=
-        (norm_sub_le _ _).trans (add_le_add (norm_mul_le _ _) (norm_mul_le _ _))
-    _ = _ := by ring
 
 /-- The two strips of half width `L / 8` are at distance at least `L / 16`. -/
 private theorem le_edist_of_mem_torusStrip_eighth (j : Fin d) {x y : Fin d → ZMod L}
@@ -620,7 +613,8 @@ theorem exists_hasRapidDecay_mul_hallConductance (d : ℕ) {w δ : ℝ} (hδ : 0
       ((hΨdec.sum_norm_term_le hcG.le hCG.le hSne).trans ?_)
     gcongr
   have hJn : ‖J‖ ≤ 2 * (N L * CG) * (N L * |m|) := by
-    refine (hJeq ▸ norm_neg_I_smul_commutator_le GW _).trans ?_
+    rw [hJeq, norm_smul, norm_neg, Complex.norm_I, one_mul]
+    refine ((_root_.norm_commutator_le GW _).trans_eq (mul_right_comm _ _ _)).trans ?_
     gcongr
     exact hQn _
   -- the trace of the current hardly changes in time
