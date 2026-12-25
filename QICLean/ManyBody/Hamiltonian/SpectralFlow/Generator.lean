@@ -294,7 +294,7 @@ theorem dotProduct_spectralFlowGenerator_mulVec (hp : 1 ≤ p) (hδ : 0 < δ) (h
         (star v ⬝ᵥ (K *ᵥ w)) := by
   rw [spectralFlowGenerator_eq,
     dotProduct_heisenbergAverage_mulVec (integrable_spectralFlowKernel hp hδ) hH K hv hw,
-    integral_spectralFlowKernel_mul_exp' hp hδ]
+    integral_spectralFlowKernel_mul_exp hp hδ]
 
 /-! ### The filtered operator -/
 

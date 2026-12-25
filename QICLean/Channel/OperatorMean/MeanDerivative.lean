@@ -9,6 +9,7 @@ public import QICLean.Channel.OperatorMean.PowerDerivative
 public import QICLean.Analysis.OperatorMean.WeightedGeometricMean
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 import QICLean.Channel.Positive.NPositiveIntegral
+import QICLean.Analysis.Order.LoewnerInverse
 
 /-!
 # Derivatives of the weighted geometric mean and normalized derivative maps
