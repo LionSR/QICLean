@@ -10,7 +10,7 @@ public import QICLean.Channel.Convexity.OperatorConvexJensen
 import Mathlib.Analysis.Convex.KreinMilman
 import Mathlib.MeasureTheory.Measure.DiracProba
 import Mathlib.MeasureTheory.Measure.Prokhorov
-import QICLean.Analysis.Order.SuperoperatorResolvent
+import QICLean.Analysis.Order.LoewnerInverse
 import QICLean.Channel.Convexity.OperatorMonotoneSplitting
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Analysis.FunctionalCalculus.TraceCFC

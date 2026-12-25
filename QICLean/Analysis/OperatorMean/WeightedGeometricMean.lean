@@ -132,8 +132,9 @@ theorem geomMean_star_conj (hA : A.PosDef) (hB : B.PosDef) {S : Matrix n n ℂ}
     geomMean p (star S * A * S) (star S * B * S) = star S * geomMean p A B * S := by
   have hAh : (star S * A * S).PosDef := (Matrix.IsUnit.posDef_star_left_conjugate_iff hS).mpr hA
   have hC : (A ^ (-(1 / 2) : ℝ) * B * A ^ (-(1 / 2) : ℝ)).PosDef := hA.whiten hB
-  have ha := hA.star_rpow (1 / 2)
-  have hhi := hAh.star_rpow (-(1 / 2))
+  have ha : star (A ^ (1 / 2 : ℝ)) = A ^ (1 / 2 : ℝ) := isHermitian_rpow _ _
+  have hhi : star ((star S * A * S) ^ (-(1 / 2) : ℝ)) = (star S * A * S) ^ (-(1 / 2) : ℝ) :=
+    isHermitian_rpow _ _
   have haai := hA.rpow_mul_rpow_neg (1 / 2)
   have haia := hA.rpow_neg_mul_rpow (1 / 2)
   have hhhi := hAh.rpow_mul_rpow_neg (1 / 2)
@@ -209,7 +210,7 @@ theorem geomMean_comm (hA : A.PosDef) (hB : B.PosDef) (p : ℝ) :
     geomMean p A B = geomMean (1 - p) B A := by
   set S := A ^ (-(1 / 2) : ℝ)
   have hS : S.PosDef := hA.rpow _
-  have hSs : star S = S := hA.star_rpow _
+  have hSs : star S = S := isHermitian_rpow _ _
   set C := S * B * S
   have hC : C.PosDef := hA.whiten hB
   have hSAS : star S * A * S = 1 := by
@@ -240,16 +241,16 @@ theorem geomMean_comm (hA : A.PosDef) (hB : B.PosDef) (p : ℝ) :
 Area-law paper, Lemma 7.1 (`transport:means`), proof, `06-transport.tex`
 lines 77--86, using the operator monotonicity of `C ↦ C ^ p`
 (`CFC.rpow_le_rpow`). -/
-theorem geomMean_mono_right (hA : A.PosDef) {B' : Matrix n n ℂ}
+theorem geomMean_mono_right {B' : Matrix n n ℂ}
     {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) (hBB' : B ≤ B') :
     geomMean p A B ≤ geomMean p A B' := by
   have hwhite : A ^ (-(1 / 2) : ℝ) * B * A ^ (-(1 / 2) : ℝ) ≤
       A ^ (-(1 / 2) : ℝ) * B' * A ^ (-(1 / 2) : ℝ) := by
     have := star_left_conjugate_le_conjugate hBB' (A ^ (-(1 / 2) : ℝ))
-    rwa [hA.star_rpow] at this
+    rwa [star_eq_conjTranspose, (isHermitian_rpow A _).eq] at this
   have hpow := CFC.rpow_le_rpow hp hwhite
   have := star_left_conjugate_le_conjugate hpow (A ^ (1 / 2 : ℝ))
-  rwa [hA.star_rpow] at this
+  rwa [star_eq_conjTranspose, (isHermitian_rpow A _).eq] at this
 
 /-- **Monotonicity in the first argument** for `0 ≤ p ≤ 1`, by exchange symmetry.
 
@@ -262,7 +263,7 @@ theorem geomMean_mono_left (hA : A.PosDef) (hB : B.PosDef) {A' : Matrix n n ℂ}
     have hd : (A' - A).PosSemidef := Matrix.nonneg_iff_posSemidef.mp (sub_nonneg.mpr hAA')
     simpa using hA.add_posSemidef hd
   rw [geomMean_comm hA hB, geomMean_comm hA' hB]
-  exact geomMean_mono_right hB ⟨by linarith [hp.2], by linarith [hp.1]⟩ hAA'
+  exact geomMean_mono_right ⟨by linarith [hp.2], by linarith [hp.1]⟩ hAA'
 
 omit [DecidableEq n] in
 /-- A quadratic form of a Hermitian sandwich `a * X * a` is the quadratic form of `X` at
@@ -335,7 +336,7 @@ theorem re_dotProduct_geomMean_le (hA : A.PosDef) (hB : B.PosDef) {p : ℝ}
     (hp : p ∈ Set.Icc (0 : ℝ) 1) (z : n → ℂ) :
     (star z ⬝ᵥ (geomMean p A B *ᵥ z)).re ≤
       (star z ⬝ᵥ (A *ᵥ z)).re ^ (1 - p) * (star z ⬝ᵥ (B *ᵥ z)).re ^ p := by
-  have ha : (A ^ (1 / 2 : ℝ)).IsHermitian := hA.rpow_isHermitian _
+  have ha : (A ^ (1 / 2 : ℝ)).IsHermitian := isHermitian_rpow _ _
   have hAeq : A = A ^ (1 / 2 : ℝ) * 1 * A ^ (1 / 2 : ℝ) := by
     rw [mul_one, hA.rpow_half_mul_rpow_half]
   have hBeq : B = A ^ (1 / 2 : ℝ) * (A ^ (-(1 / 2) : ℝ) * B * A ^ (-(1 / 2) : ℝ)) *

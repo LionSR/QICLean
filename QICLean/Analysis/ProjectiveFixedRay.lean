@@ -113,7 +113,7 @@ theorem exists_pos_eigenvector_of_subinvariant [FiniteDimensional ℝ E]
     rw [map_sub, map_smul] at h
     exact h
   obtain ⟨x, hx, hfixed⟩ :=
-    brouwer_fixedPoint_compactConvex_of_finiteDimensional hne hcomp hconv hcont hmaps
+    brouwer_fixedPoint_compactConvex hne hcomp hconv hcont hmaps
   refine ⟨x, hx.1.1, hx₀ hx, e (T x), hp x hx, ?_⟩
   calc
     T x = e (T x) • f x := by simp [f, smul_smul, (hp x hx).ne']

@@ -14,6 +14,7 @@ import QICLean.Spectral.Eigenvalue.GlobalGap
 import Mathlib.Analysis.InnerProductSpace.Positive
 import QICLean.Analysis.Norm.ApproximateProjector
 import QICLean.Analysis.Order.DensityMatrix
+import QICLean.Analysis.Norm.ExpectationOverlap
 
 /-!
 # Power iteration for a density matrix with a dominant eigenvalue
@@ -504,20 +505,6 @@ theorem Matrix.PosSemidef.exists_basisVector_phase_normalized_scaled_power
   exact Matrix.PosSemidef.exists_phase_normalized_inv_eigenvalue_scaled_power
     hσ htr hu huσ hμ e hie t
 
-/-- Removing the component parallel to a unit vector cannot increase the norm. -/
-theorem norm_sub_inner_smul_le_of_norm_eq_one
-    {n : Type*} [Fintype n] {u x : EuclideanSpace ℂ n} (hu : ‖u‖ = 1) :
-    ‖x - ⟪u, x⟫_ℂ • u‖ ≤ ‖x‖ := by
-  have horth : ⟪x - ⟪u, x⟫_ℂ • u, ⟪u, x⟫_ℂ • u⟫_ℂ = 0 := by
-    have hucomp : ⟪u, x - ⟪u, x⟫_ℂ • u⟫_ℂ = 0 := by
-      rw [inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K, hu]
-      simp
-    rw [inner_smul_right, inner_eq_zero_symm.mpr hucomp, mul_zero]
-  have hpyth := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero
-    (𝕜 := ℂ) (x - ⟪u, x⟫_ℂ • u) (⟪u, x⟫_ℂ • u) horth
-  rw [sub_add_cancel] at hpyth
-  nlinarith only [hpyth, norm_nonneg x]
-
 /-- One of the `n` normalized coordinate-start power sequences has squared phase-aligned
 error at most `2 n / 23^(2t)`. -/
 theorem Matrix.PosSemidef.exists_basisVector_scaled_power_sq_distance_le
@@ -538,7 +525,7 @@ theorem Matrix.PosSemidef.exists_basisVector_scaled_power_sq_distance_le
   let e := EuclideanSpace.basisFun (Fin n) ℂ i
   have he : ‖e‖ = 1 := (EuclideanSpace.basisFun (Fin n) ℂ).orthonormal.1 i
   have hperp : ‖e - ⟪u, e⟫_ℂ • u‖ ^ 2 ≤ 1 := by
-    have hh := norm_sub_inner_smul_le_of_norm_eq_one hu (x := e)
+    have hh := norm_sub_inner_smul_le hu e
     rw [he] at hh
     nlinarith only [hh, norm_nonneg (e - ⟪u, e⟫_ℂ • u)]
   have hden : 1 / (n : ℝ) ≤ ‖⟪u, e⟫_ℂ‖ ^ 2 := by

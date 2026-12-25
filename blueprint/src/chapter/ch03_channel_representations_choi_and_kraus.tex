@@ -656,22 +656,6 @@ A Kraus representation writes the channel as
     \end{tnmath}
 \end{proof}
 
-\begin{theorem}[Unitality implies Kraus unital normalization]
-    \label{thm:kraus_sum_mul_conjTranspose_of_unital}
-    \lean{kraus_sum_mul_conjTranspose_of_unital}
-    \leanok
-    \uses{def:cp_map}
-    If $T(X) = \sum_i K_i X K_i^\dagger$ satisfies $T(\Id) = \Id$, then
-    $\sum_i K_i K_i^\dagger = \Id$.
-\end{theorem}
-
-\begin{proof}\leanok
-    Evaluate the Kraus formula at the identity matrix,
-    \begin{tnmath}
-        \[ T(\Id) = \tn{ K & ) \\ \bar K & } = \tn{ ) \\ } . \]
-    \end{tnmath}
-\end{proof}
-
 \begin{theorem}[Isometric mixing preserves the Kraus map]
     \label{thm:kraus_same_map_of_isometry_combination}
     \lean{kraus_same_map_of_isometry_combination}

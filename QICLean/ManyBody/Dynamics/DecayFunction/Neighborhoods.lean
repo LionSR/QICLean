@@ -70,6 +70,18 @@ theorem card_graphBall_le_of_card_sphere_le
     calc _ ≤ ((r : ℝ) + 1) * (|Kg| * ((r : ℝ) + 1) ^ kg) := by gcongr
       _ = _ := by ring
 
+/-- The number of vertices in a graph neighbourhood of a finite set is at most the size of the set
+times the volume bound for the balls. -/
+theorem card_graphNeighborhood_le_of_card_sphere_le [DecidableEq V]
+    (hG : ∀ x (d : ℕ), ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
+      Kg * ((d : ℝ) + 1) ^ kg) (S : Finset V) (l : ℕ) :
+    ((graphNeighborhood G S l).card : ℝ) ≤ S.card * (|Kg| * ((l : ℝ) + 1) ^ (kg + 1)) :=
+  calc ((graphNeighborhood G S l).card : ℝ) ≤ ∑ x ∈ S, ((graphBall G x l).card : ℝ) := by
+        exact_mod_cast Finset.card_biUnion_le
+    _ ≤ S.card * (|Kg| * ((l : ℝ) + 1) ^ (kg + 1)) := by
+        rw [← nsmul_eq_mul]
+        exact Finset.sum_le_card_nsmul _ _ _ fun x _ ↦ card_graphBall_le_of_card_sphere_le hG x l
+
 end Ball
 
 universe uV uk

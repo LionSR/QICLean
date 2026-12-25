@@ -124,7 +124,7 @@ theorem dual_left_norm_trace (U : unitary (Matrix ι ι ℂ))
       apply mul_le_mul_of_nonneg_left _ (hw i)
       calc
         _ ≤ ‖(U : Matrix ι ι ℂ).conjTranspose * A * R.conjTranspose‖ :=
-          l2_opNorm_entry_le _ i i
+          norm_apply_le_l2_opNorm _ i i
         _ ≤ ‖(U : Matrix ι ι ℂ).conjTranspose * A‖ * ‖R.conjTranspose‖ := norm_mul_le _ _
         _ = ‖A‖ * ‖R‖ := by
           rw [l2_opNorm_conjTranspose]

@@ -148,8 +148,9 @@ the false common subunital hypothesis in Wolf's Corollary~5.2
 corrected statement are recorded in
 \path{docs/paper-gaps/wolf_ch5_operator_jensen_lieb.tex}.}
 
-The formal proofs use integral representations of the specified power
-functions and derive the logarithmic case by a limit as $p\to 0^+$.\footnote{
+The formal proofs apply the operator Jensen inequalities for operator monotone
+and operator convex functions to the specified power functions, and derive the
+logarithmic case by a limit as $p\to 0^+$.\footnote{
 Formal declarations:
 \leanid{posMap_rpow_concave_jensen},
 \leanid{posMap_rpow_convex_jensen}, and
@@ -159,12 +160,11 @@ Formal declarations:
 The entropic inequality
 \ref{eq:wolf_ch5_operator_convexity_scope_source_entropy_inequality} is also
 proved for arbitrary positive unital maps between finite matrix algebras and
-all positive semidefinite $\rho$. In fact, subunitality suffices. For square
-maps, take the right derivative at $p=1$ in the power inequality
+all positive semidefinite $\rho$. In fact, subunitality suffices: take the
+right derivative at $p=1$ in the power inequality
 \ref{eq:wolf_ch5_operator_convexity_scope_power_convexity}. At a zero
 eigenvalue, $(0^p-0)/(p-1)=0$ for $p>1$; the finite spectral theorem therefore
-gives norm convergence without invertibility. Extending a rectangular map
-between complementary diagonal blocks reduces it to the square case.\footnote{
+gives norm convergence without invertibility.\footnote{
 Formal declarations:
 \leanid{IsPositiveMap.entropic_jensen} and
 \leanid{IsPositiveMap.entropic_jensen_subunital} in

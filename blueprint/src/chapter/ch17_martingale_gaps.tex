@@ -701,13 +701,11 @@ treats the argument for an abstract decreasing family of projections.
 
 \begin{lemma}[The Pythagorean identity for martingale differences]
     \label{lem:martingale_pythagorean}
-    \lean{FrustrationFree.NestedGroundProjections.norm_sq_sum_martingaleDifference_finset,
-        FrustrationFree.NestedGroundProjections.norm_sq_sum_martingaleDifference}
+    \lean{FrustrationFree.NestedGroundProjections.norm_sq_sum_martingaleDifference}
     \leanok
     \uses{def:martingale_nested_projections}
     For every $v\in\mathcal H$ and finite $S\subset\N$,
-    $\bigl\lVert\sum_{n\in S}E_nv\bigr\rVert^2=\sum_{n\in S}\lVert E_nv\rVert^2$; in
-    particular this holds for $S=\{0,\dots,N-1\}$.
+    $\bigl\lVert\sum_{n\in S}E_nv\bigr\rVert^2=\sum_{n\in S}\lVert E_nv\rVert^2$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:martingale_differences}

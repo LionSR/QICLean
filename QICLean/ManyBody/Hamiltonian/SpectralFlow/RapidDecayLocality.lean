@@ -168,11 +168,8 @@ theorem exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay {β C₀ c₀ : �
   set P : ℝ := ((l : ℝ) + 1) ^ (kg + 1) with hP
   have hP1 : 1 ≤ P := one_le_pow₀ (by simp)
   have hεR := hε0 R
-  have hDcard : (D.card : ℝ) ≤ S.card * (|Kg| * P) := by
-    have h2 : (D.card : ℝ) ≤ ∑ x ∈ S, ((graphBall G x l).card : ℝ) := by
-      exact_mod_cast Finset.card_biUnion_le
-    refine h2.trans ((Finset.sum_le_card_nsmul _ _ _ fun x _ ↦
-      card_graphBall_le_of_card_sphere_le hG x l).trans_eq (nsmul_eq_mul _ _))
+  have hDcard : (D.card : ℝ) ≤ S.card * (|Kg| * P) :=
+    card_graphNeighborhood_le_of_card_sphere_le hG S l
   set M : ℝ := ‖A‖ * S.card * (K * (P * ε R)) with hM
   have hM0 : 0 ≤ M := by positivity
   let h : ℝ → ℝ := fun t ↦ min 1 (Real.exp (v * |t| - μ l))

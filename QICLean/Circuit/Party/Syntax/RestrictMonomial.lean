@@ -316,7 +316,7 @@ theorem isAllowed_restrict : {A B : ↥D → Type} → [∀ s, Fintype (A s)] �
   | _, _, _, _, .done _, _, _ => trivial
   | _, _, _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ g, h, hw =>
     ⟨(congrArg norm (g.chainEv_restrictSubset hSD fun _ hv ↦ h hv)).trans_le
-      ((l2_opNorm_reindex_le _ _ _).trans hw.1), g.isAllowed_restrictSubset hSD _ hw.2⟩
+      ((l2_opNorm_reindex _ _ _).le.trans hw.1), g.isAllowed_restrictSubset hSD _ hw.2⟩
   | _, _, _, _, @PartyCircuit.localOp _ _ _ _ _ _ _ _ _, _, hw => hw
   | _, _, _, _, @PartyCircuit.localOps _ _ _ _ _ _ _, _, hw => fun _ ↦ hw _
   | _, _, _, _, @PartyCircuit.comp _ _ _ _ _ _ _ _ _, h, hw =>

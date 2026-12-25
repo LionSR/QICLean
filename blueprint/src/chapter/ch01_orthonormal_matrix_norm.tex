@@ -41,16 +41,14 @@
     \label{thm:operator_norm_identity_factor}
     \lean{Matrix.l2_opNorm_one_kronecker}
     \leanok
-    Let $X$ and $Y$ be finite sets with $X\ne\varnothing$, and let
-    $K\in\C^{Y\times Y}$.
+    Let $X$, $Y$ and $Z$ be finite sets with $X\ne\varnothing$, and let
+    $K\in\C^{Y\times Z}$.
     For the Euclidean operator norm,
     $\lVert I_X\otimes K\rVert=\lVert K\rVert$.
+    The sets $Y$ and $Z$ may be empty.
 \end{theorem}
 
 \begin{proof}\leanok
-    The map $\Phi:K\mapsto I_X\otimes K$ is a complex star-algebra
-    homomorphism. Choose $x_0\in X$.
-    Since $\Phi(K)_{(x_0,i),(x_0,j)}=K_{ij}$, the map is injective.
-    An injective star-algebra homomorphism between complex C-star algebras
-    is isometric, giving the claimed equality.
+    The operator norm is multiplicative for Kronecker products, and the
+    identity on a nonempty set has norm one.
 \end{proof}

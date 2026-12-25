@@ -184,7 +184,7 @@ theorem isAllowed_birthWord
   · subst r
     rw [birthFamily, dite_eq_right hrQ, dite_eq_left rfl, cast_eq]
     let : DecidableEq (VEnv × (A × (A × U))) := instDecidableEqProd
-    exact (l2_opNorm_reindex_le _ _ _).trans ((l2_opNorm_one_kronecker_le _).trans
+    exact (l2_opNorm_reindex _ _ _).le.trans ((l2_opNorm_one_kronecker_le _).trans
       (norm_birthPartyMatrix_le_one σ.isIsometry σ.star_s))
   rw [birthFamily, dite_eq_right hrQ, dite_eq_right hrP]
   exact l2_opNorm_toMatrix_toPEquiv_le _

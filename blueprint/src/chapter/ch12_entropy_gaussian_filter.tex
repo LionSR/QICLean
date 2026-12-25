@@ -142,8 +142,8 @@ $\tau_h(T)=\exp(-T^2/(2h))$ for $h>0$, and $\tau_0(T)=1$.
 
 \begin{theorem}[Continuity, integrability, and constant norm]
     \label{thm:gaussian_integrand}
-    \lean{GaussianFilter.continuous_intertwinerIntegrand,
-        GaussianFilter.norm_intertwinerIntegrand,
+    \lean{SpectralFilter.continuous_hermitianUnitaryPath_conj,
+        SpectralFilter.norm_hermitianUnitaryPath_conj,
         GaussianFilter.integrable_intertwinerIntegrand,
         GaussianFilter.integrable_intertwinerIntegrand_restrict}
     \leanok
@@ -245,7 +245,7 @@ $\tau_h(T)=\exp(-T^2/(2h))$ for $h>0$, and $\tau_0(T)=1$.
 
 \begin{theorem}[Matrix elements and the Gaussian multiplier]
     \label{thm:gaussian_filter_multiplier}
-    \lean{GaussianFilter.dotProduct_intertwinerIntegrand_mulVec,
+    \lean{SpectralFilter.dotProduct_conj_mulVec,
         GaussianFilter.dotProduct_gaussianIntertwiner_mulVec,
         GaussianFilter.inner_gaussianIntertwiner}
     \leanok

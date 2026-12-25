@@ -8,6 +8,7 @@ module
 public import QICLean.Analysis.Exponential.HermitianUnitaryPath
 public import QICLean.ManyBody.Sites.Support
 public import QICLean.ManyBody.Sites.LocalNet
+public import QICLean.ManyBody.Sites.GraphBall
 import QICLean.Analysis.Exponential.CommutingTransport
 
 /-!
@@ -313,6 +314,53 @@ theorem isLocalCharge_onSiteCharge {region : Finset V → StarSubalgebra ℂ (Ma
     · exact key v w
     · exact Commute.zero_right _
     · exact Commute.zero_left _
+
+/-! ### Charges of finite range -/
+
+omit [Fintype n] [DecidableEq n] in
+/-- The terms of a charge have range `R` in a graph `G`: every nonzero term `q Z` sits on a set of
+diameter at most `R` in the graph distance. Bachmann, Bols, De Roeck and Fraas, arXiv:2001.06458,
+Section `sec:charge` (lines 260–286): `diam(Z) ≤ R_Q` for every `q_Z`. -/
+def HasChargeRange (G : SimpleGraph V) (q : Finset V → Matrix n n ℂ) (R : ℕ) : Prop :=
+  ∀ Z, q Z ≠ 0 → ∀ x ∈ Z, ∀ y ∈ Z, G.edist x y ≤ R
+
+omit [Fintype n] [DecidableEq n] in
+/-- A term of range `R` that meets a region lies in the `R`-neighbourhood of the region. -/
+theorem HasChargeRange.subset_graphNeighborhood [Fintype V] {G : SimpleGraph V}
+    {q : Finset V → Matrix n n ℂ} {R : ℕ} (h : HasChargeRange G q R) {Z S : Finset V}
+    (hZ : q Z ≠ 0) (hZS : ¬Disjoint Z S) :
+    Z ⊆ graphNeighborhood G S R := by
+  obtain ⟨x, hxZ, hxS⟩ := Finset.not_disjoint_iff.mp hZS
+  exact fun y hy ↦ mem_graphNeighborhood.mpr ⟨x, hxS, h Z hZ x hxZ y hy⟩
+
+omit [Fintype n] [DecidableEq n] in
+/-- On-site charges have range `0`. -/
+theorem hasChargeRange_onSiteCharge (G : SimpleGraph V) (q : V → Matrix n n ℂ) :
+    HasChargeRange G (onSiteCharge q) 0 := by
+  intro Z hZ x hx y hy
+  obtain ⟨v, rfl, -⟩ := (onSiteCharge_cases q Z).resolve_right hZ
+  rw [Finset.mem_singleton.mp hx, Finset.mem_singleton.mp hy, SimpleGraph.edist_self]
+  exact le_rfl
+
+/-- **The splitting for charges of range `R`.** `exists_split` with the enlarged regions
+`S_j' = N_R(S_j)`, the `R`-neighbourhoods of the strips, which are assumed disjoint.
+arXiv:2001.06458, Section `sec: proof index`, eq. `commutations pm` (lines 600–616). -/
+theorem IsLocalCharge.exists_split_of_hasChargeRange [Fintype V]
+    {region : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)} {q : Finset V → Matrix n n ℂ}
+    (hR : IsLocalNet region) (hq : IsLocalCharge region q)
+    {G : SimpleGraph V} {R : ℕ} (hqR : HasChargeRange G q R) {Γ S₁ S₂ : Finset V}
+    (hS : Disjoint (graphNeighborhood G S₁ R) (graphNeighborhood G S₂ R)) :
+    ∃ (𝓐 𝓑 : StarSubalgebra ℂ (Matrix n n ℂ)) (Q₁ Qm Q₂ : Matrix n n ℂ),
+      region S₁ ≤ 𝓐 ∧ 𝓐 ≤ region (graphNeighborhood G S₁ R) ∧ region S₂ ≤ 𝓑 ∧
+      𝓑 ≤ region (graphNeighborhood G S₂ R) ∧
+      (∀ A ∈ 𝓐, ∀ B ∈ 𝓑, Commute A B) ∧ totalCharge q Γ = Q₁ + Qm + Q₂ ∧ Q₁ ∈ 𝓐 ∧ Q₂ ∈ 𝓑 ∧
+      (∀ A ∈ 𝓐, Commute A Qm) ∧ (∀ B ∈ 𝓑, Commute Qm B) ∧
+      Q₁.IsHermitian ∧ Qm.IsHermitian ∧ Q₂.IsHermitian ∧
+      hermitianUnitaryPath Q₁ (2 * Real.pi) = 1 ∧ hermitianUnitaryPath Qm (2 * Real.pi) = 1 ∧
+      hermitianUnitaryPath Q₂ (2 * Real.pi) = 1 :=
+  hq.exists_split hR hS subset_graphNeighborhood subset_graphNeighborhood
+    (fun _ _ hZ hZS ↦ hqR.subset_graphNeighborhood hZ hZS)
+    (fun _ _ hZ hZS ↦ hqR.subset_graphNeighborhood hZ hZS)
 
 end LocalNet
 

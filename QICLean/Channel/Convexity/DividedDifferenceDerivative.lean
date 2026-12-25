@@ -17,7 +17,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Topology.ContinuousMap.Weierstrass
-import QICLean.Channel.Choi.OperatorNormFrobenius
+import QICLean.Analysis.Norm.MatrixL2Contraction
 import QICLean.Channel.Convexity.KrausTheorem
 import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 
@@ -252,7 +252,7 @@ theorem isOperatorMonotoneOn_of_loewnerMatrix_posSemidef {I : Set ℝ} (hI_open 
       (le_algebraMap_iff_spectrum_le (hX t).isSelfAdjoint).mp
         (h1.trans ((le_algebraMap_iff_spectrum_le hB.isSelfAdjoint).mpr
           fun x hx ↦ hb x (.inr hx))) x hx⟩
-  let c : ℝ := ∑ i, ∑ j, ‖(Matrix.single i j 1 : Matrix (Fin m) (Fin m) ℂ)‖
+  let c : ℝ := m * m
   let τ : ℝ := (B - A).trace.re
   suffices h : ∀ ε : ℝ, 0 < ε →
       cfc g A ≤ cfc g B + (ε * (2 * (b - a) + c * τ)) • (1 : Matrix (Fin m) (Fin m) ℂ) by
@@ -297,8 +297,8 @@ theorem isOperatorMonotoneOn_of_loewnerMatrix_posSemidef {I : Set ℝ} (hI_open 
       simp [L, dividedDiff_comm f (μ i)]
     have hE : ‖L p.eval - L g‖ ≤ ε * c := by
       refine (l2_opNorm_le_sum_norm_entry _).trans ?_
-      simp only [c, Finset.mul_sum]
-      gcongr with i _ j _
+      refine (Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ (?_ : _ ≤ ε)).trans_eq
+        (by simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, c]; ring)
       simpa [L, ← Complex.ofReal_sub, Complex.norm_real] using hpd _ (hμ i) _ (hμ j)
     have hE' : (L p.eval - L g + (ε * c) • 1).PosSemidef := by
       have h := IsSelfAdjoint.neg_algebraMap_norm_le_self _

@@ -69,14 +69,6 @@ theorem commute_permOp_bandMetric (t : ℝ) (k : ℕ) (π : PYF V) (s : Equiv.Pe
   exact ((((commute_inv_right (hW _)).mul_right (commute_inv_right (hW _))).mul_right
     (hW _)).pow_right 2)
 
-/-- A matrix commuting with every copy permutation commutes with the projection onto `𝒮_k`. -/
-theorem commute_symProj_of_forall_commute_permOp {k : ℕ}
-    {M : Matrix (Config k fun v => Fin (n v)) (Config k fun v => Fin (n v)) ℂ}
-    (h : ∀ s, Commute (permOp (copyPerm (∀ v, Fin (n v)) k) s) M) :
-    Commute (symProj (copyPerm (∀ v, Fin (n v)) k)) M := by
-  rw [symProj]
-  exact (Commute.sum_left _ _ _ fun s _ => h s).smul_left _
-
 /-- The projection onto `𝒮_k` commutes with every copy permutation. -/
 theorem commute_permOp_symProj (k : ℕ) (s : Equiv.Perm (Fin k)) :
     Commute (permOp (copyPerm (∀ v, Fin (n v)) k) s) (symProj (copyPerm (∀ v, Fin (n v)) k)) := by
@@ -88,7 +80,7 @@ theorem commute_permOp_symProj (k : ℕ) (s : Equiv.Perm (Fin k)) :
 /-- Band metrics commute with the projection onto `𝒮_k`. -/
 theorem commute_symProj_bandMetric (t : ℝ) (k : ℕ) (π : PYF V) :
     Commute (symProj (copyPerm (∀ v, Fin (n v)) k)) (bandMetric n t k π) :=
-  commute_symProj_of_forall_commute_permOp fun s => commute_permOp_bandMetric t k π s
+  commute_symProj_of_forall fun s => commute_permOp_bandMetric t k π s
 
 /-- A band metric of a partition is positive definite (`06-transport.tex` line 256). -/
 theorem posDef_bandMetric [∀ v, NeZero (n v)] {π : PYF V} (hπ : π.IsPartition) {t : ℝ}
@@ -141,7 +133,7 @@ theorem commute_symBandMetric_of_commute {t : ℝ} {k : ℕ} {π : PYF V}
     {X : Matrix (Config k fun v => Fin (n v)) (Config k fun v => Fin (n v)) ℂ}
     (hX : ∀ s, Commute (permOp (copyPerm (∀ v, Fin (n v)) k) s) X)
     (hAX : Commute (bandMetric n t k π) X) : Commute (symBandMetric n t k π) X :=
-  commute_proj_mul_add_one_sub (commute_symProj_of_forall_commute_permOp hX) hAX
+  commute_proj_mul_add_one_sub (commute_symProj_of_forall hX) hAX
 
 /-- Two band metrics commute on `𝒮_k` exactly when their extensions commute. -/
 theorem commute_symBandMetric_iff (t : ℝ) (k : ℕ) (π π' : PYF V) :
@@ -287,7 +279,7 @@ theorem mul_skewSquare_symBandMetric [∀ v, NeZero (n v)] {π : PYF V} (hπ : �
     ρ * Transport.skewSquare (symBandMetric n t k π) X =
       ρ * Transport.skewSquare (bandMetric n t k π) X :=
   mul_skewSquare_extension (posDef_bandMetric hπ ht k) isHermitian_symProj symProj_mul_symProj
-    (commute_symProj_bandMetric t k π) (commute_symProj_of_forall_commute_permOp hX) hρ hPρ
+    (commute_symProj_bandMetric t k π) (commute_symProj_of_forall hX) hρ hPρ
 
 namespace TransportData
 

@@ -106,7 +106,7 @@ theorem norm_projectedGenerator_le
     (P : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) (hP : ∀ A, ‖P A‖ ≤ ‖A‖)
     {H : Matrix n n ℂ} (hH : H.IsHermitian) (B : Matrix n n ℂ) (t : ℝ) :
     ‖projectedGenerator P H B t‖ ≤ ‖B‖ := by
-  exact (hP _).trans_eq (SpectralFilter.norm_hermitianUnitaryPath_conj hH B t)
+  exact (hP _).trans_eq (SpectralFilter.norm_hermitianUnitaryPath_conj hH hH B t)
 
 /-- The projected interaction-picture generator has an actual unique global
 unitary evolution. Only the static linear-map laws and Hermiticity of `H` and

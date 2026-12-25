@@ -41,17 +41,6 @@ reused.
 
 @[expose] public section
 
-/-
-Source: peps-02-information-adc7f124.tex, lines 551–554.
-Reuse: Mathlib ordered-field arithmetic.
-
-Source: peps-02-information-adc7f124.tex, lines 546–554.
-Reuse: Mathlib exponential inequalities, real powers, and natural ceiling.
-
-Source: peps-02-information-adc7f124.tex, lines 546–554.
-Reuse: the explicit coefficient and scalar estimate in this module.
--/
-
 namespace GaussianFilter
 
 /-- A fixed radius coefficient for the scalar localization estimate in

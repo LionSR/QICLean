@@ -169,7 +169,7 @@ theorem geomMeanDerivRight_intertwine
       Matrix.mul_assoc J (A₂ ^ (-(1 / 2) : ℝ) * B₂) (A₂ ^ (-(1 / 2) : ℝ))]
   have hsandwich (s : ℝ) (X : Matrix m m ℂ) :
       A₁ ^ s * (J * X * Jᴴ) * A₁ ^ s = J * (A₂ ^ s * X * A₂ ^ s) * Jᴴ :=
-    (hA₁.rpow_isHermitian s).sandwich_intertwine (hA₂.rpow_isHermitian s) J (hpow s) X
+    (isHermitian_rpow _ s).sandwich_intertwine (isHermitian_rpow _ s) J (hpow s) X
   rw [hsandwich,
     rpowDeriv_intertwine (hA₁.whiten hB₁) (hA₂.whiten hB₂) J hwhite hp, hsandwich]
 

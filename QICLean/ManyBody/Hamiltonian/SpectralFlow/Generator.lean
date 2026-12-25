@@ -61,7 +61,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 /-- The evolution is continuous in time. -/
 theorem continuous_heisenbergEvolution (H A : Matrix n n ℂ) :
     Continuous fun t : ℝ ↦ heisenbergEvolution H t A :=
-  continuous_hermitianUnitaryPath_conj H A
+  continuous_hermitianUnitaryPath_conj H H A
 
 /-- A matrix commuting with `H` commutes with the unitary path of `H`. -/
 private theorem commute_hermitianUnitaryPath {H M : Matrix n n ℂ} (h : Commute M H) (t : ℝ) :

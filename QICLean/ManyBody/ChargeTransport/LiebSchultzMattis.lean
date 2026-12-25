@@ -562,7 +562,7 @@ theorem exists_forall_even_of_halfOddInteger (d : ℕ) {w γ : ℝ} (hγ0 : 0 < 
     refine (norm_add_le _ _).trans (add_le_add (hm v) ?_)
     rw [Algebra.algebraMap_eq_smul_one, norm_smul]
     refine (mul_le_of_le_one_right (norm_nonneg _) ?_).trans (by norm_num)
-    exact l2_opNorm_one_le
+    exact (IsStarProjection.one _).norm_le
   -- the spin component vanishes in the patch
   have hWP : Commute W P := commute_of_isSpectralPatch hγ0 (Φ.isHermitian_hamiltonian hHerm)
     hP.isSpectralPatch hWH.symm

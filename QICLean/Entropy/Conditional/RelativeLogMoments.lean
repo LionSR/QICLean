@@ -117,7 +117,7 @@ theorem conditional_relative_log_moments
     simpa only [ConditionalMovement.ConditionalCollision.uncoefficient_gram,
       Matrix.conjTranspose_cfc_sqrt, CFC.sqrt_mul_sqrt_self A hApos.nonneg] using hdiagMarg
   have hsumr : (∑ u : U, r u) = 1 :=
-    posSemidef_trace_one_eigenvalues_sum_one hρ.partialTraceLeft
+    hρ.partialTraceLeft.isHermitian.sum_eigenvalues_eq_one
       ((trace_partialTraceLeft ρ).trans htr)
   have hcollisionMatrix :
       (∑ j : X × U, ∑ k : X × U, ‖A j k‖ ^ 2 / r k.2) ≤
@@ -168,7 +168,7 @@ theorem conditional_relative_log_moments
   have hcol (i : X × U) : (∑ j : X × U, Complex.normSq (T j i)) = 1 := by
     simpa only [hT] using ConditionalMovement.MatrixEntropy.unitary_col_normSq TU i
   have hpsum : (∑ i : X × U, p i) = 1 :=
-    posSemidef_trace_one_eigenvalues_sum_one hρ htr
+    hρ.isHermitian.sum_eigenvalues_eq_one htr
   have hmass : (∑ v, w v) = 1 :=
     (Fintype.sum_prod_type_right w).trans (by
       simpa only [w, ← Finset.mul_sum, hcol, mul_one] using hpsum)
@@ -397,7 +397,7 @@ theorem conditional_schatten_log_le
     (ConditionalMovement.ConditionalCollision.uncoefficient_gram D).trans
       (hrot.trans (ConditionalMovement.QuantumSSA.spectral_diagonalize σ hσ.isHermitian))
   have hsum : (∑ u : U, r u) = 1 :=
-    posSemidef_trace_one_eigenvalues_sum_one hσ ((trace_partialTraceLeft ρ).trans htr)
+    hσ.isHermitian.sum_eigenvalues_eq_one ((trace_partialTraceLeft ρ).trans htr)
   have hdensity : ConditionalMovement.ConditionalCollision.density W =
       D * D.conjTranspose := rfl
   have hSrot : conditionalEntropy (D * D.conjTranspose)

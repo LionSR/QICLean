@@ -109,12 +109,6 @@ theorem fourPartition_of_isPartition {π : PYF V} (hπ : π.IsPartition) {x : Fi
     · exact Or.inr (Or.inr (Or.inl (Finset.mem_sdiff.mpr ⟨hv, hvx⟩)))
     · exact Or.inr (Or.inr (Or.inr hv))
 
-theorem norm_toLp_eq_one {θ : (∀ v, Fin (n v)) → ℂ} (hθ : star θ ⬝ᵥ θ = 1) :
-    ‖(WithLp.toLp 2 θ : EuclideanSpace ℂ (∀ v, Fin (n v)))‖ = 1 := by
-  have h := EuclideanSpace.norm_toLp_sq_eq_re θ
-  rw [hθ, Complex.one_re] at h
-  nlinarith [norm_nonneg (WithLp.toLp 2 θ : EuclideanSpace ℂ (∀ v, Fin (n v)))]
-
 /-- `-log (K (k + 2)^N)⁻¹ = O(log (k + 1))`. -/
 theorem isBigO_neg_log_inv_poly {K N : ℝ} (hK : 0 < K) :
     (fun k : ℕ => -Real.log (K * ((k : ℝ) + 2) ^ N)⁻¹) =O[atTop]
@@ -187,7 +181,7 @@ theorem relativePinBoundAt :
       fun k => inv_pos.mpr (mul_pos hK (Real.rpow_pos_of_pos (by positivity) N)),
       isBigO_neg_log_inv_poly hK, fun k θ hθ => smul_coherentProj_le_of_pin
         (posDef_relativeMetric_and_inv ht0' k h.moveParts).1.isHermitian hK fun w => ?_⟩
-    have := H' k (WithLp.toLp 2 θ) (norm_toLp_eq_one hθ) w
+    have := H' k (WithLp.toLp 2 θ) (EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct hθ) w
     rw [regionalMovementEta_eq_cmi_left h, ← logDim_eq] at this
     simpa [Real.rpow_two] using this
   cases m with
@@ -206,7 +200,7 @@ theorem relativePinBoundAt :
       isStarProjection_vecMulVec_of_norm_eq_one (Ω := WithLp.toLp 2 (tensorVec k θ))
         ((norm_tensorVec k θ).trans (by
           rw [show (EuclideanSpace.equiv _ ℂ).symm θ = WithLp.toLp 2 θ from rfl,
-            norm_toLp_eq_one hθ, one_pow]))
+            EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct hθ, one_pow]))
     have hlog : 0 ≤ logDim n (Move.stay : Move V).subsystem := by
       simp [Move.subsystem, logDim]
     rw [hI, one_mul]

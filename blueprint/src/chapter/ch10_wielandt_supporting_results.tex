@@ -46,27 +46,13 @@
 \label{sec:app_wielandt_cumulative_support}
 
 
-\begin{definition}[Fitting decomposition]\label{def:fitting_decomp}
-    \lean{Wielandt.FittingDecomposition}
+\begin{theorem}[Fitting decomposition]\label{thm:fitting_decomp}
+    \lean{Wielandt.isNilpotent_restrict_maxGenEigenspace_zero,
+        Wielandt.isUnit_restrict_maxGenEigenspace_of_ne_zero}
     \leanok
-    A \emph{Fitting decomposition} of a linear endomorphism
-    $f:V\to V$ on a finite-dimensional vector space over an
-    algebraically closed field consists of:
-    \begin{enumerate}
-        \item $f$ is nilpotent on the generalized $0$-eigenspace,
-        \item $f$ is invertible on each generalized $\mu$-eigenspace
-              for $\mu\neq0$,
-        \item the generalized eigenspaces span~$V$,
-        \item the generalized eigenspaces are linearly independent.
-    \end{enumerate}
-\end{definition}
-
-\begin{theorem}[Fitting decomposition exists]\label{thm:fitting_decomp}
-    \lean{Wielandt.fittingDecomposition}
-    \leanok
-    \uses{def:fitting_decomp}
-    Every linear endomorphism on a finite-dimensional vector space
-    over an algebraically closed field admits a Fitting decomposition.
+    Let $f:V\to V$ be a linear endomorphism of a finite-dimensional vector
+    space. Then $f$ is nilpotent on the generalized $0$-eigenspace and
+    invertible on each generalized $\mu$-eigenspace with $\mu\neq0$.
 \end{theorem}
 
 \begin{proof}
@@ -76,8 +62,9 @@
     Invertibility on nonzero generalized eigenspaces follows
     because $f-\mu$ is nilpotent there, so
     $f=\mu(1-(1-f/\mu))$ is invertible.
-    Generalized eigenspaces over an algebraically closed field are independent and
-    span. The Jordan normal form is used in the same place
+    Over an algebraically closed field the generalized eigenspaces are independent
+    and span $V$, so these are the two parts of the Fitting decomposition of $f$.
+    The Jordan normal form is used in the same place
     in~\cite{Sanz2010Quantum} and \cite[Lemma~6.3(b)]{Wolf2012Quantum}.
 \end{proof}
 

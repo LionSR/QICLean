@@ -466,13 +466,13 @@
     \label{thm:relative_entropy_joint_convexity}
     \lean{RelativeEntropyConvexity.convexOn_quantumRelativeEntropy}
     \leanok
-    \uses{def:quantum_relative_entropy, cor:lieb_concavity_id}
+    \uses{def:quantum_relative_entropy, thm:lieb_concavity_psd}
     On pairs of positive definite matrices in $\MN{D}$, the map
     $(\rho,\sigma)\mapsto D(\rho\Vert\sigma)$ is jointly convex.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{cor:lieb_concavity_id}
+    \uses{thm:lieb_concavity_psd}
     For $s\in[0,1)$ consider the approximant
     \begin{align}
         g_s(\rho,\sigma)
@@ -482,7 +482,7 @@
     It is jointly convex, since $\tr\rho$ is real-affine and
     $(\rho,\sigma)\mapsto\re\tr(\rho^s\sigma^{1-s})$ is jointly concave by
     the $K=\Id$ case of the Lieb concavity theorem
-    (Corollary~\ref{cor:lieb_concavity_id}).
+    (Theorem~\ref{thm:lieb_concavity_psd} with $K=\Id$).
 
     Writing $\rho$ and $\sigma$ in their eigenbases with eigenvalues $p_i,q_j>0$
     and overlap weights $P_{ij}=\lvert\braket{e_i}{f_j}\rvert^2$, one has

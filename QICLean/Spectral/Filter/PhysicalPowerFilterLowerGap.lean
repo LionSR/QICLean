@@ -194,7 +194,7 @@ theorem power_filter_exp_spec_of_posSemidef_terms
   have hPne : P ≠ 0 := fun hz => by
     simpa [hz, hΩ] using congrArg norm hPΩ
   have hKΩ : toEuclideanLin K Ω = Ω := by
-    simpa only [toEuclideanLin_mul, LinearMap.comp_apply, hPΩ] using
+    simpa only [toLpLin_mul_same, LinearMap.comp_apply, hPΩ] using
       congrArg (fun T : Matrix ι ι ℂ => toEuclideanLin T Ω) hKP
   dsimp only
   rw [hbase]
