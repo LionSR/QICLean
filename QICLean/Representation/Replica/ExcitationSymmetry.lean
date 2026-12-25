@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Replica.ExcitationDecomposition
-import QICLean.Representation.TensorPower.Action
+module
+
+public import QICLean.Representation.Replica.ExcitationDecomposition
+public import QICLean.Representation.Permutation.PermutationRepresentation
 
 /-!
 # Permutation symmetry of exact excitation components
@@ -23,6 +25,8 @@ theorem identifies these matrices as the actual orthogonal projections.
 Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
+
+@[expose] public section
 
 /-
 Original exact-excitation covariance and stabilizer symmetry supporting OpenAI,

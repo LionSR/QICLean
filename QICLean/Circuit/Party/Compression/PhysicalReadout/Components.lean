@@ -3,9 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.Word
-import QICLean.Analysis.Norm.VectorPreparation
+module
+
+public import QICLean.Circuit.Party.Syntax.Word
+public import QICLean.Analysis.Norm.VectorPreparation
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Physical components of the outputs of words
@@ -31,7 +36,7 @@ frames.
   `QuantumCircuit.Party.Word.norm_physicalGramMatrix_le_one`.
 * `QuantumCircuit.Party.Word.partialTraceRight_mul_op_mul_conjTranspose_apply` — the partial
   trace pairs the input with the Gram matrices.
-* `QuantumCircuit.Party.Word.rectangularTraceNorm_partialTraceRight_mul_op_le` and its form with
+* `QuantumCircuit.Party.Word.traceNorm_partialTraceRight_mul_op_le` and its form with
   input frames `_mul_op_mul_le` — the exterior contraction.
 
 ## References
@@ -39,6 +44,8 @@ frames.
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 419–478 and `eq:compression-exterior-contraction`, lines 445–462.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -143,30 +150,30 @@ contraction and followed by the partial trace over the discarded index, contract
 of an arbitrary rectangular input; the two words need not coincide, and no factor depends on an
 input or discarded dimension. Source: Theorem 5.2, `eq:compression-exterior-contraction`,
 `04-compression.tex`, lines 445–462. -/
-theorem rectangularTraceNorm_partialTraceRight_mul_op_le (K : Matrix (Phys × Env) (Config Y) ℂ)
+theorem traceNorm_partialTraceRight_mul_op_le (K : Matrix (Phys × Env) (Config Y) ℂ)
     (v : Word X Y) (w : Word X' Y) (hK : ‖K‖ ≤ 1) (hv : v.IsAllowed) (hw : w.IsAllowed)
     (Z : Matrix (Config X) (Config X') ℂ) :
-    rectangularTraceNorm (partialTraceRight (K * v.op * Z * (K * w.op)ᴴ)) ≤
-      rectangularTraceNorm Z := by
+    traceNorm (partialTraceRight (K * v.op * Z * (K * w.op)ᴴ)) ≤
+      traceNorm Z := by
   have h1 {W : P → Type} [∀ p, Fintype (W p)] [∀ p, DecidableEq (W p)] :
       ‖(1 : Matrix (Config W) (Config W) ℂ)‖ ≤ 1 :=
     (IsStarProjection.one (Matrix (Config W) (Config W) ℂ)).norm_le
   simpa only [Matrix.mul_one] using
-    rectangularTraceNorm_partialTraceRight_mul_conjTranspose_le Z _ _
+    traceNorm_partialTraceRight_mul_conjTranspose_le Z _ _
       (norm_mul_op_mul_le_one K v 1 hK hv h1) (norm_mul_op_mul_le_one K w 1 hK hw h1)
 
 omit [DecidableEq Env] in
 /-- The exterior contraction on contractive input frames `F`, `F'` of different dimensions (for
 instance isometric Schmidt frames that need not span the inputs). Source: Theorem 5.2,
 `eq:compression-exterior-contraction`, `04-compression.tex`, lines 445–462. -/
-theorem rectangularTraceNorm_partialTraceRight_mul_op_mul_le {n n' : Type} [Fintype n]
+theorem traceNorm_partialTraceRight_mul_op_mul_le {n n' : Type} [Fintype n]
     [Fintype n'] [DecidableEq n] [DecidableEq n'] (K : Matrix (Phys × Env) (Config Y) ℂ)
     (v : Word X Y) (w : Word X' Y)
     (F : Matrix (Config X) n ℂ) (F' : Matrix (Config X') n' ℂ) (hK : ‖K‖ ≤ 1)
     (hv : v.IsAllowed) (hw : w.IsAllowed) (hF : ‖F‖ ≤ 1) (hF' : ‖F'‖ ≤ 1) (Z : Matrix n n' ℂ) :
-    rectangularTraceNorm (partialTraceRight (K * v.op * F * Z * (K * w.op * F')ᴴ)) ≤
-      rectangularTraceNorm Z :=
-  rectangularTraceNorm_partialTraceRight_mul_conjTranspose_le Z _ _
+    traceNorm (partialTraceRight (K * v.op * F * Z * (K * w.op * F')ᴴ)) ≤
+      traceNorm Z :=
+  traceNorm_partialTraceRight_mul_conjTranspose_le Z _ _
     (norm_mul_op_mul_le_one K v F hK hv hF) (norm_mul_op_mul_le_one K w F' hK hw hF')
 
 end QuantumCircuit.Party.Word

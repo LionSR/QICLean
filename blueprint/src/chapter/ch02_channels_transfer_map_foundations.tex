@@ -128,12 +128,11 @@ Perron--Frobenius theorems of later chapters cite them
 across the chapter boundary.
 
 \begin{definition}[Transfer map]\label{def:transfer_map}
-    \lean{Kraus.transferMap}
+    \lean{Kraus.mapLM}
     \leanok
-    The \emph{transfer map} associated to a family~$A=\{A^i\}_{i\in I}$ of
-    matrices on~$\C^n$, indexed by a finite set~$I$, is the
-    finite Kraus map of that family; the notation $\E_A$ abbreviates the
-    linear map $\MN{n} \to \MN{n}$ defined by
+    The \emph{Kraus} (or \emph{transfer}) \emph{map} associated to a finite family
+    $A=\{A^i\}_{i\in I}$ of rectangular matrices $A^i\in\C^{m\times n}$ (with $n$ finite)
+    is the linear map $\E_A\colon\MN{n}\to\MN{m}$ defined by
     \begin{align}
         \E_A(X)
         &= \sum_{i\in I} A^i X (A^i)^\dagger.
@@ -189,20 +188,6 @@ across the chapter boundary.
 \end{proof}
 
 \section{Transfer maps}
-
-\begin{theorem}[Transfer map is CP]\label{thm:transfer_cp}
-    \lean{Kraus.transferMap_isCPMap}
-    \leanok
-    \uses{def:transfer_map, def:cp_map}
-    The transfer map $\E_A(X)=\sum_i A^iX(A^i)^\dagger$
-    is completely positive.
-\end{theorem}
-
-\begin{proof}\leanok
-    It is already written in the Kraus form
-    (\ref{eq:channel_kraus_representation}), with Kraus operators
-    $\{A^i\}$.
-\end{proof}
 
 \begin{theorem}[Trace adjointness of a Kraus map]
     \label{thm:trace_mul_kraus_map_adjoint}
@@ -266,12 +251,13 @@ across the chapter boundary.
     \lean{Kraus.isChannel_mapLM}
     \leanok
     \uses{def:transfer_map, def:channel}
-    If $\sum_i(A^i)^\dagger A^i=\Id$, then the transfer map
-    $\E_A(X)=\sum_i A^iX(A^i)^\dagger$ is a quantum channel (CPTP).
+    Let $\{A^i\}_{i\in I}$ be a finite family of rectangular matrices
+    $A^i\in\C^{m\times n}$. If $\sum_i(A^i)^\dagger A^i=\Id_n$, then the Kraus
+    map $\E_A(X)=\sum_i A^iX(A^i)^\dagger$ is a quantum channel (CPTP).
 \end{theorem}
 
-\begin{proof}\leanok\uses{thm:transfer_cp}
-    Complete positivity is Theorem~\ref{thm:transfer_cp}. Trace preservation
+\begin{proof}\leanok\uses{thm:kraus_map_cp}
+    Complete positivity is Theorem~\ref{thm:kraus_map_cp}. Trace preservation
     follows by cyclicity and the normalization hypothesis:
     \begin{align}
         \tr(\E_A(X))

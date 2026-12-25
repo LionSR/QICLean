@@ -42,11 +42,11 @@ lines~263--266.
 
 The doubly-stochastic part \textbf{DS} is formalized by two declarations:
 \begin{itemize}
-    \item \leanid{TNLean.wolf_birkhoff_doublyStochastic_convexHull} states
+    \item \leanid{Majorization.wolf_birkhoff_doublyStochastic_convexHull} states
         that the doubly stochastic matrices form the convex hull of the
         permutation matrices;
 
-    \item \leanid{TNLean.wolf_birkhoff_extremePoints_doublyStochastic} states
+    \item \leanid{Majorization.wolf_birkhoff_extremePoints_doublyStochastic} states
         that the extreme points of the doubly stochastic matrices are
         exactly the permutation matrices.
 \end{itemize}
@@ -59,12 +59,12 @@ Both declarations are in
 
 The doubly-substochastic part \textbf{Sub} is proved in
 \doclink{QICLean/Analysis/Majorization/DoublySubstochastic}. The declarations
-\leanid{TNLean.wolf_birkhoff_doublySubstochastic_convexHull} and
-\leanid{TNLean.wolf_birkhoff_extremePoints_doublySubstochastic} give the two
+\leanid{Majorization.doublySubstochastic_eq_convexHull_isPartialPermutation} and
+\leanid{Majorization.extremePoints_doublySubstochastic} give the two
 exact characterizations. The definitions express nonnegative entries and
 row and column sums bounded by one, and zero-one entries with at most one
 one in each row and column, respectively. The finite vertex set is recorded
-by \leanid{TNLean.doublySubstochastic_isPolytope}. No positive-dimension or
+by \leanid{Majorization.doublySubstochastic_isPolytope}. No positive-dimension or
 strict-positivity assumption is imposed.
 
 \section{Completion argument}

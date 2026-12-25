@@ -3,13 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Fin.Embedding
-import Mathlib.Data.Finset.Max
+module
+
+public import Mathlib.Data.Fin.Embedding
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Order.Cover
+public import Mathlib.Order.Fin.Basic
+public import Mathlib.Order.ModularLattice
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Data.Fintype.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Data.Fintype.Fin
-import Mathlib.Order.Cover
-import Mathlib.Order.Fin.Basic
-import Mathlib.Order.ModularLattice
 
 /-!
 # The matching of two covering chains in a modular lattice
@@ -45,6 +50,8 @@ Moved from TNLean, `TNLean/Algebra/CoveringMatching.lean` at commit `49b78ed821`
 Blueprint entries `lem:asym_uniq_step`, *One step against another*, and
 `prop:asym_uniq_matching`, *The matching*.
 -/
+
+@[expose] public section
 
 namespace CoveringMatching
 
@@ -209,7 +216,7 @@ theorem jump_spec (c : CoveringChain α r) (c' : CoveringChain α r') (k : Fin r
 /-- The matched step is the only step `j` of `c'` at which the chain
 `c.toFun k ⊔ (c.toFun (k + 1) ⊓ c'.toFun j)` increases strictly (blueprint
 `prop:asym_uniq_matching`, *The matching*). -/
-theorem jump_unique [IsModularLattice α] (c : CoveringChain α r) (c' : CoveringChain α r')
+theorem jump_unique (c : CoveringChain α r) (c' : CoveringChain α r')
     (k : Fin r) {j : Fin r'}
     (hj : c.toFun k.castSucc ⊔ (c.toFun k.succ ⊓ c'.toFun j.castSucc) <
       c.toFun k.castSucc ⊔ (c.toFun k.succ ⊓ c'.toFun j.succ)) : j = jump c c' k := by

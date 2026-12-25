@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Complex.Circle
+module
+
+public import Mathlib.Analysis.Complex.Circle
+public import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
 
 /-!
 # Circle-valued degree-three cohomology and the Klein four-group classification
@@ -45,6 +47,8 @@ normalized cocycles, the three nonidentity diagonal values).
   `ScalarCohomology.H3_circle_eq_iff_klein_diagonal_eq`: completeness and detection in
   `H³(ℤ₂ × ℤ₂, U(1))`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -99,7 +103,7 @@ private theorem circleInclusionRepHom_comp_unitPhaseRepHom (G : Type) [Group G] 
 
 /-- Post-composing a trivial-action three-cocycle with a group homomorphism preserves the cocycle
 equation. -/
-private theorem isMulCocycle₃_map {G M N : Type} [Group G] [CommGroup M] [CommGroup N]
+theorem isMulCocycle₃_map {G M N : Type} [Group G] [CommGroup M] [CommGroup N]
     (φ : M →* N) {ω : G × G × G → M} (hω : IsMulCocycle₃ ω) : IsMulCocycle₃ (φ ∘ ω) := by
   intro a b c d
   have h := hω a b c d
@@ -278,8 +282,6 @@ theorem H3π_circle_eq_iff_toUnits {G : Type} [Group G]
     exact h
 
 /-! ### Classification of `H³(ℤ₂ × ℤ₂, U(1))` -/
-
-private abbrev K4 := Multiplicative (ZMod 2 × ZMod 2)
 
 local notation "ka" => (Multiplicative.ofAdd (1, 0) : K4)
 local notation "kb" => (Multiplicative.ofAdd (0, 1) : K4)

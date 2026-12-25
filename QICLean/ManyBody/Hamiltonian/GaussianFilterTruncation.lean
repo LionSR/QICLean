@@ -3,11 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
 import Mathlib.Analysis.Convex.Integral
-import QICLean.Analysis.Real.PowerExponential
 import QICLean.ManyBody.Dynamics.GraphGrowth
 import QICLean.ManyBody.Dynamics.TruncatedEvolution
 import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
+import Aesop.Main
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.ManyBody.Dynamics.GraphPropagation
+import QICLean.ManyBody.Sites.Twirl
+import QICLean.Analysis.Exponential.MatrixFilter
 
 /-!
 # Gaussian-filtered terms under truncated dynamics
@@ -21,9 +31,8 @@ with the truncated evolution, which the Lieb–Robinson bound makes small for om
 from the support of `W` (eq. `apb`); this is first stated with separate commutator bounds for
 the omitted terms, then summed with a weight decaying in the distance of their anchors. On a
 graph of degree at most `D`, a rate `μ > log (D + 1)` makes the weighted tail beyond distance `m`
-decay at rate `(μ - log (D + 1))/2`, with no growth hypothesis. Combined with the gap estimate
-of the filter, `M_i` nearly preserves the ground space (eq. `facld`), and with the choices of
-the source the error is a single exponential in the truncation radius.
+decay at rate `(μ - log (D + 1))/2`, with no growth hypothesis. Its consequence for ground vectors,
+eq. `facld`, is proved in `ManyBody.Hamiltonian.GaussianFilterMetric`.
 
 **Local fix (the truncated approximation `M_i`, eqs. `mid`, `apb`, `truncb`):** the truncation
 is stated for any subfamily `s` of the terms acting inside a region `K` containing the support
@@ -40,7 +49,6 @@ Gaussian weight printed in eq. `mid` as `exp[-(tΔE)²/2]` is read as `exp[-(tΔ
 * `ManyBody.norm_gaussianFilteredTerm_sub_truncated_le`,
   `ManyBody.truncated_approx_gaussianFilteredTerm` — eq. `apb`.
 * `ManyBody.norm_gaussianFilteredTerm_sub_truncated_le_degree_tail` — the weighted tail.
-* `ManyBody.norm_sub_starProjection_truncated_apply_le` — eq. `facld`.
 
 ## References
 
@@ -57,6 +65,8 @@ family of terms with supports on `ι → Fin d`, with `[∀ v, Nonempty (X v)]` 
 `[NeZero d]`; the time cutoff is written `τ`; the comparison `norm_conj_sub_conj_le` of two
 Heisenberg evolutions is replaced by `ManyBody.norm_heisenbergEvolution_sub_le_of_commutator_bound`.
 -/
+
+@[expose] public section
 
 open GaussianFilter Matrix MeasureTheory ProbabilityTheory
 open scoped Matrix.Norms.L2Operator InnerProductSpace NNReal Nat
@@ -92,7 +102,8 @@ theorem norm_gaussianFilteredTerm_sub_le {q ΔE : ℝ} (hq : 0 ≤ q) {H H' : Ma
     rw [integral_sub hI hI']
   have hglob (t : ℝ) : ‖g t‖ ≤ 2 * ‖W‖ := by
     refine (norm_sub_le _ _).trans_eq ?_
-    rw [norm_intertwinerIntegrand hH hH W t, norm_intertwinerIntegrand hH' hH' W t]
+    rw [SpectralFilter.norm_hermitianUnitaryPath_conj hH hH W t,
+      SpectralFilter.norm_hermitianUnitaryPath_conj hH' hH' W t]
     ring
   have hg : Integrable g μ := hI.sub hI'
   rw [heq, ← integral_add_compl (s := Set.Icc (-T) T) measurableSet_Icc hg]
@@ -136,7 +147,7 @@ theorem gaussianFilteredTerm_mem_supportedOperators (q ΔE : ℝ) {K : Finset V}
   rw [hf]
   by_cases hint : Integrable f μ
   · let V := Subalgebra.toSubmodule (supportedOperators X K).toSubalgebra
-    exact (V.restrictScalars ℝ).convex.integral_mem (Submodule.closed_of_finiteDimensional V)
+    exact (V.restrictScalars ℝ).convex.integral_mem (Submodule.isClosed_of_finiteDimensional V)
       (Filter.Eventually.of_forall fun t => hermitianUnitaryPath_conj_mem_supportedOperators
         hH hW t) hint
   · rw [integral_undef hint]
@@ -227,7 +238,7 @@ theorem norm_commutator_sub_truncated_le [∀ v, Nonempty (X v)] [DecidableEq κ
     split_ifs
     exacts [Φ.mem k, zero_mem _]⟩
   have hsum : Φ'.hamiltonian = ∑ k ∈ s, Φ.term k := by
-    simp only [Interaction.hamiltonian, Φ']
+    simp only [LocalInteraction.hamiltonian, Φ']
     rw [Finset.sum_ite_mem, Finset.univ_inter]
   have hHerm' (k : κ) : (Φ'.term k).IsHermitian := by
     simp only [Φ']
@@ -266,8 +277,8 @@ theorem norm_commutator_sub_truncated_le [∀ v, Nonempty (X v)] [DecidableEq κ
       have hrest : 0 ≤ (2 + 4 * |b₀| * Real.exp (2 * μ * R)) * (S.card : ℝ) * ‖W‖ * ‖Φ.term k‖ *
           Real.exp ((2 * vR * |b₀| * Real.exp (2 * μ * R) + 1) * |u| - μ * m) := by
         positivity
-      nlinarith
-  rw [Interaction.hamiltonian, ← Finset.sum_compl_add_sum s Φ.term, add_sub_cancel_right,
+      nlinarith only [hXk, hrest]
+  rw [LocalInteraction.hamiltonian, ← Finset.sum_compl_add_sum s Φ.term, add_sub_cancel_right,
     Finset.sum_mul, Finset.mul_sum,
     ← Finset.sum_sub_distrib]
   calc _ ≤ ∑ k ∈ sᶜ, ‖Φ.term k * A - A * Φ.term k‖ := norm_sum_le _ _
@@ -480,11 +491,11 @@ theorem norm_commutator_heisenbergEvolution_le_anchor_kernel
   let C : ℝ := 4 * ((S.card : ℝ) + 1) * Real.exp (v * |t|)
   have hC : 2 ≤ C := by
     have he : 1 ≤ Real.exp (v * |t|) := Real.one_le_exp (by dsimp [v]; positivity)
-    calc 2 ≤ 4 * ((S.card : ℝ) + 1) := by have := Nat.cast_nonneg (α := ℝ) S.card; linarith
+    calc 2 ≤ 4 * ((S.card : ℝ) + 1) := by linarith
       _ ≤ C := le_mul_of_one_le_right (by positivity) he
   have hH : Φ.hamiltonian.IsHermitian := Interaction.isHermitian_hamiltonian hHerm
   have hnorm : ‖heisenbergEvolution Φ.hamiltonian t W‖ = ‖W‖ :=
-    norm_intertwinerIntegrand hH hH W t
+    SpectralFilter.norm_hermitianUnitaryPath_conj hH hH W t
   have htriv : ‖B * heisenbergEvolution Φ.hamiltonian t W -
       heisenbergEvolution Φ.hamiltonian t W * B‖ ≤ 2 * ‖W‖ * ‖B‖ := by
     simpa only [hnorm] using norm_commutator_le B
@@ -561,7 +572,7 @@ theorem norm_gaussianFilteredTerm_sub_truncated_le_anchor_sum [DecidableEq κ]
       (⟨fun j : s ↦ Φ.term j, fun j ↦ Φ.mem j⟩ : Interaction X fun j : s ↦ T j)
       (fun j ↦ hHerm j) R (fun j ↦ hDiam j) vR hvR (fun j ↦ hCard j) b₀ hBudget'
       z S hSrad hW (a k) (T k) (fun y hy ↦ hDiam k y hy (a k) (ha k)) (Φ.mem k) hμ t
-    simp only [Interaction.hamiltonian] at hb
+    simp only [LocalInteraction.hamiltonian] at hb
     rw [Finset.sum_coe_sort] at hb
     have he : Real.exp (v * |t|) ≤ Real.exp (v * τ) :=
       Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (abs_le.mpr ht) (by dsimp [v]; positivity))
@@ -606,7 +617,6 @@ theorem norm_gaussianFilteredTerm_sub_truncated_le_degree_tail
   classical
   intro β
   have hμ0 : 0 < μ := lt_of_le_of_lt (Real.log_nonneg (by
-    have := Nat.cast_nonneg (α := ℝ) D
     linarith : (1 : ℝ) ≤ (D : ℝ) + 1)) hμ
   have hf := norm_gaussianFilteredTerm_sub_truncated_le_anchor_sum (ΔE := ΔE) G a ha Φ hHerm
     R hDiam vR hvR hCard b₀ hBudget s z S hSrad hW hq hμ0 hT
@@ -632,148 +642,6 @@ theorem exp_neg_sq_div_eq_of_time_eq {q ΔE : ℝ} (hΔE : ΔE ≠ 0) :
   · congr 1
     rw [div_mul_cancel₀ q hΔE]
     field_simp
-
-section Graph
-
-variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
-  [∀ v, DecidableEq (X v)] {κ : Type*} [Fintype κ]
-  (G : SimpleGraph V) {T : κ → Finset V}
-  (Φ : Interaction X T) (hHerm : ∀ k, (Φ.term k).IsHermitian)
-  (R : ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R)
-  (vR : ℕ) (hCard : ∀ k, (T k).card ≤ vR)
-  (b₀ : ℝ) (hBudget : ∀ x, ∑ j ∈ Finset.univ.filter (fun j => x ∈ T j), ‖Φ.term j‖ ≤ b₀)
-
-include hHerm hDiam hCard hBudget
-
-/-- **The truncation error at the time window `τ = q / ΔE`.** The bound of
-`norm_gaussianFilteredTerm_sub_truncated_le` at `τ = q / ΔE`, where the Gaussian tail is
-`2 ‖W‖ e^{-q/2}`. Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, the bound on
-`‖H_tilde_i⁰ - M_i‖` after the choice of `q` (lines 343–349). -/
-theorem norm_gaussianFilteredTerm_sub_truncated_le_of_time [∀ v, Nonempty (X v)] [DecidableEq κ]
-    {q ΔE : ℝ} (hq : 0 ≤ q) (hΔE : 0 < ΔE) (s : Finset κ) (K : Finset V)
-    (hsK : ∀ k ∈ s, T k ⊆ K) (S : Finset V) (hSK : S ⊆ K)
-    {W : Matrix (Config X) (Config X) ℂ}
-    (hW : W ∈ supportedOperators X S) (J : ℝ)
-    (hJ : ∀ k, ‖Φ.term k‖ ≤ J) (μ : ℝ) (hμ : 0 ≤ μ) (m : ℕ)
-    (hm : ∀ k ∉ s, ¬Disjoint (T k) K → ∀ x ∈ S, ∀ y ∈ T k, (m : ℕ∞) ≤ G.edist x y) :
-    ‖gaussianFilteredTerm q ΔE Φ.hamiltonian W - gaussianFilteredTerm q ΔE (∑ k ∈ s, Φ.term k) W‖ ≤
-      2 * vR * (2 + 4 * |b₀| * Real.exp (2 * μ * R)) * (S.card : ℝ) * ‖W‖ * J *
-          ((sᶜ.filter (fun k => ¬Disjoint (T k) K)).card : ℝ) * (q / ΔE) *
-          Real.exp ((2 * vR * |b₀| * Real.exp (2 * μ * R) + 1) * (q / ΔE) - μ * m) +
-        2 * ‖W‖ * Real.exp (-q / 2) := by
-  have hb := norm_gaussianFilteredTerm_sub_truncated_le G Φ hHerm R hDiam vR hCard
-    b₀ hBudget (ΔE := ΔE) hq s K hsK S hSK hW J hJ μ hμ m hm (div_nonneg hq hΔE.le)
-  rwa [exp_neg_sq_div_eq_of_time_eq hΔE.ne'] at hb
-
-/-- **Eq. `facld` for the truncated approximation.** Let every eigenvalue of `H = ∑ₖ hₖ` equal
-`E₀` or be at least `E₀ + ΔE`, and let `ψ` be a ground vector. For the truncated filter
-`M = W_tilde_s` of `W` under `H_s = ∑_{k ∈ s} hₖ`, the component of `M ψ` orthogonal to the
-ground eigenspace has norm at most `(3 ‖W‖ e^{-q/2} + C (q/ΔE) e^{v q/ΔE - μ m}) ‖ψ‖`, with the
-constants of `norm_gaussianFilteredTerm_sub_truncated_le`. Hastings, arXiv:cond-mat/0508554v3,
-`proj3new.tex`, eq. `facld` (lines 322–348), with `q` free and `τ = q / ΔE`. -/
-theorem norm_sub_starProjection_truncated_apply_le [∀ v, Nonempty (X v)] [DecidableEq κ] {q ΔE : ℝ}
-    (hq : 0 ≤ q) (hΔE : 0 < ΔE) (hH : Φ.hamiltonian.IsHermitian) {E₀ : ℝ}
-    (hgap : ∀ j, hH.eigenvalues j = E₀ ∨ E₀ + ΔE ≤ hH.eigenvalues j) (s : Finset κ)
-    (K : Finset V) (hsK : ∀ k ∈ s, T k ⊆ K) (S : Finset V) (hSK : S ⊆ K)
-    {W : Matrix (Config X) (Config X) ℂ}
-    (hW : W ∈ supportedOperators X S) (J : ℝ)
-    (hJ : ∀ k, ‖Φ.term k‖ ≤ J) (μ : ℝ) (hμ : 0 ≤ μ) (m : ℕ)
-    (hm : ∀ k ∉ s, ¬Disjoint (T k) K → ∀ x ∈ S, ∀ y ∈ T k, (m : ℕ∞) ≤ G.edist x y)
-    {ψ : EuclideanSpace ℂ (Config X)} (hψ : ψ ∈ groundSpace Φ.hamiltonian E₀) :
-    ‖toEuclideanLin (gaussianFilteredTerm q ΔE (∑ k ∈ s, Φ.term k) W) ψ -
-        (groundSpace Φ.hamiltonian E₀).starProjection
-          (toEuclideanLin (gaussianFilteredTerm q ΔE (∑ k ∈ s, Φ.term k) W) ψ)‖ ≤
-      (3 * ‖W‖ * Real.exp (-q / 2) +
-        2 * vR * (2 + 4 * |b₀| * Real.exp (2 * μ * R)) * (S.card : ℝ) * ‖W‖ * J *
-          ((sᶜ.filter (fun k => ¬Disjoint (T k) K)).card : ℝ) * (q / ΔE) *
-          Real.exp ((2 * vR * |b₀| * Real.exp (2 * μ * R) + 1) * (q / ΔE) - μ * m)) * ‖ψ‖ := by
-  refine (norm_sub_starProjection_apply_le_of_gaussianFilteredTerm hq hΔE hH hgap W _ hψ).trans
-    (mul_le_mul_of_nonneg_right ?_ (norm_nonneg ψ))
-  have hb := norm_gaussianFilteredTerm_sub_truncated_le_of_time G Φ hHerm R hDiam
-    vR hCard b₀ hBudget hq hΔE s K hsK S hSK hW J hJ μ hμ m hm
-  linarith
-
-/-- **A unique gapped ground state is nearly an eigenvector of `M_i`.** If `H = ∑ₖ hₖ` is gapped
-at `E₀` with gap `ΔE > 0` and its ground space is the line through the unit vector `Ω`, then the
-truncated filter `M = W_tilde_s` satisfies
-`‖M Ω - ⟨Ω, M Ω⟩ Ω‖ ≤ 3 ‖W‖ e^{-q/2} + C (q/ΔE) e^{v q/ΔE - μ m}`, with the constants of
-`norm_gaussianFilteredTerm_sub_truncated_le`. Hastings, arXiv:cond-mat/0508554v3,
-`proj3new.tex`, the case of one ground state (lines 375–387), with `q` free and `τ = q / ΔE`. -/
-theorem norm_truncated_apply_sub_inner_smul_le [∀ v, Nonempty (X v)] [DecidableEq κ] {q ΔE : ℝ}
-    (hq : 0 ≤ q) (hΔE : 0 < ΔE) {E₀ : ℝ} {Ω : EuclideanSpace ℂ (Config X)}
-    (hΩ : ‖Ω‖ = 1) (hgap : IsGapped Φ.hamiltonian E₀ ΔE)
-    (hspan : groundSpace Φ.hamiltonian E₀ = Submodule.span ℂ {Ω}) (s : Finset κ) (K : Finset V)
-    (hsK : ∀ k ∈ s, T k ⊆ K) (S : Finset V) (hSK : S ⊆ K)
-    {W : Matrix (Config X) (Config X) ℂ}
-    (hW : W ∈ supportedOperators X S) (J : ℝ)
-    (hJ : ∀ k, ‖Φ.term k‖ ≤ J) (μ : ℝ) (hμ : 0 ≤ μ) (m : ℕ)
-    (hm : ∀ k ∉ s, ¬Disjoint (T k) K → ∀ x ∈ S, ∀ y ∈ T k, (m : ℕ∞) ≤ G.edist x y) :
-    ‖toEuclideanLin (gaussianFilteredTerm q ΔE (∑ k ∈ s, Φ.term k) W) Ω -
-        ⟪Ω, toEuclideanLin (gaussianFilteredTerm q ΔE (∑ k ∈ s, Φ.term k) W) Ω⟫_ℂ • Ω‖ ≤
-      3 * ‖W‖ * Real.exp (-q / 2) +
-        2 * vR * (2 + 4 * |b₀| * Real.exp (2 * μ * R)) * (S.card : ℝ) * ‖W‖ * J *
-          ((sᶜ.filter (fun k => ¬Disjoint (T k) K)).card : ℝ) * (q / ΔE) *
-          Real.exp ((2 * vR * |b₀| * Real.exp (2 * μ * R) + 1) * (q / ΔE) - μ * m) := by
-  refine (norm_apply_sub_inner_smul_le_of_gaussianFilteredTerm hq hΔE
-    (Interaction.isHermitian_hamiltonian hHerm) hΩ hgap hspan W _).trans ?_
-  have hb := norm_gaussianFilteredTerm_sub_truncated_le_of_time G Φ hHerm R hDiam
-    vR hCard b₀ hBudget hq hΔE s K hsK S hSK hW J hJ μ hμ m hm
-  linarith
-
-/-- **The sum of the truncated approximations.** For each term `hᵢ` let `Mᵢ = H_tilde_{s i}` be
-its filter under the truncated Hamiltonian `∑_{k ∈ s i} hₖ`, where the terms of `s i` act on a
-set `K i ⊇ Xᵢ` and the omitted terms meeting `K i` are at distance at least `m` from `Xᵢ`. Then
-`‖∑ᵢ Mᵢ - H‖ ≤ ∑ᵢ ‖H_tilde_i - Mᵢ‖`, and each summand has the bound of
-`norm_gaussianFilteredTerm_sub_truncated_le_of_time`. Hastings, arXiv:cond-mat/0508554v3,
-`proj3new.tex`, lines 359–374: the difference between `H` and `M = ∑ᵢ Mᵢ` is at most the sum
-of the errors of eq. `apb`, with `q` free and `τ = q / ΔE`. -/
-theorem norm_sum_truncated_sub_le [∀ v, Nonempty (X v)] [DecidableEq κ] {q ΔE : ℝ} (hq : 0 ≤ q)
-    (hΔE : 0 < ΔE) (hH : Φ.hamiltonian.IsHermitian) (s : κ → Finset κ) (K : κ → Finset V)
-    (hsK : ∀ i, ∀ k ∈ s i, T k ⊆ K i) (hXK : ∀ i, T i ⊆ K i) (J : ℝ) (hJ : ∀ k, ‖Φ.term k‖ ≤ J)
-    (μ : ℝ) (hμ : 0 ≤ μ) (m : ℕ)
-    (hm : ∀ i, ∀ k ∉ s i, ¬Disjoint (T k) (K i) → ∀ x ∈ T i, ∀ y ∈ T k,
-      (m : ℕ∞) ≤ G.edist x y) :
-    ‖∑ i, gaussianFilteredTerm q ΔE (∑ k ∈ s i, Φ.term k) (Φ.term i) - Φ.hamiltonian‖ ≤
-      ∑ i, (2 * vR * (2 + 4 * |b₀| * Real.exp (2 * μ * R)) * ((T i).card : ℝ) * ‖Φ.term i‖ * J *
-          (((s i)ᶜ.filter (fun k => ¬Disjoint (T k) (K i))).card : ℝ) * (q / ΔE) *
-          Real.exp ((2 * vR * |b₀| * Real.exp (2 * μ * R) + 1) * (q / ΔE) - μ * m) +
-        2 * ‖Φ.term i‖ * Real.exp (-q / 2)) :=
-  (norm_sum_sub_le_of_sum_eq Finset.univ q ΔE hH (W := Φ.term) rfl).trans <|
-    Finset.sum_le_sum fun i _ ↦ norm_gaussianFilteredTerm_sub_truncated_le_of_time G Φ
-      hHerm R hDiam vR hCard b₀ hBudget hq hΔE (s i) (K i) (hsK i) (T i) (hXK i)
-      (Φ.mem i) J hJ μ hμ m (hm i)
-
-/-- **The sum of the truncated approximations, uniform form.** Under the hypotheses of
-`norm_sum_truncated_sub_le`, if at most `N₀` omitted terms meet each `K i`, then
-`‖∑ᵢ Mᵢ - H‖` is at most the number of terms times
-`2 v_R C v_R J² N₀ (q/ΔE) e^{v q/ΔE - μ m} + 2 J e^{-q/2}`. Hastings,
-arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 343–374: the number of terms times the bound
-on `‖H_tilde_i⁰ - M_i‖`, with `q` free and `τ = q / ΔE`. -/
-theorem norm_sum_truncated_sub_le_card [∀ v, Nonempty (X v)] [DecidableEq κ] {q ΔE : ℝ} (hq : 0 ≤ q)
-    (hΔE : 0 < ΔE) (hH : Φ.hamiltonian.IsHermitian) (s : κ → Finset κ) (K : κ → Finset V)
-    (hsK : ∀ i, ∀ k ∈ s i, T k ⊆ K i) (hXK : ∀ i, T i ⊆ K i) (J : ℝ) (hJ : ∀ k, ‖Φ.term k‖ ≤ J)
-    (μ : ℝ) (hμ : 0 ≤ μ) (m : ℕ)
-    (hm : ∀ i, ∀ k ∉ s i, ¬Disjoint (T k) (K i) → ∀ x ∈ T i, ∀ y ∈ T k,
-      (m : ℕ∞) ≤ G.edist x y)
-    (N₀ : ℕ) (hN₀ : ∀ i, ((s i)ᶜ.filter (fun k => ¬Disjoint (T k) (K i))).card ≤ N₀) :
-    ‖∑ i, gaussianFilteredTerm q ΔE (∑ k ∈ s i, Φ.term k) (Φ.term i) - Φ.hamiltonian‖ ≤
-      Fintype.card κ * (2 * vR * (2 + 4 * |b₀| * Real.exp (2 * μ * R)) * (vR : ℝ) * J * J *
-          (N₀ : ℝ) * (q / ΔE) *
-          Real.exp ((2 * vR * |b₀| * Real.exp (2 * μ * R) + 1) * (q / ΔE) - μ * m) +
-        2 * J * Real.exp (-q / 2)) := by
-  refine (norm_sum_truncated_sub_le G Φ hHerm R hDiam vR hCard b₀ hBudget hq hΔE
-    hH s K hsK hXK J hJ μ hμ m hm).trans ?_
-  rw [← nsmul_eq_mul, ← Finset.card_univ]
-  refine Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ ?_
-  have hJ0 : 0 ≤ J := (norm_nonneg _).trans (hJ i)
-  have hqΔE : 0 ≤ q / ΔE := div_nonneg hq hΔE.le
-  gcongr
-  · exact_mod_cast hCard i
-  · exact hJ i
-  · exact_mod_cast hN₀ i
-  · exact hJ i
-
-end Graph
 
 end TruncationGround
 

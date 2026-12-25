@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import QICLean.Init.EmptyIndex
 
 /-!
 # The first Fourier mode of the cycle Laplacian
@@ -18,6 +20,8 @@ coefficient equation for a periodic chain of singlet projections.
 
 Moved from TNLean, `TNLean/Algebra/CycleLaplacianFourier.lean` at commit `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Topology
 
@@ -65,7 +69,7 @@ theorem cycleFourierGap_pos {N : ℕ} (hN : 2 ≤ N) : 0 < cycleFourierGap N := 
   have hN' : (2 : ℝ) ≤ N := by exact_mod_cast hN
   have hNpos : (0 : ℝ) < N := lt_of_lt_of_le zero_lt_two hN'
   have hθle : 2 * Real.pi / N ≤ Real.pi :=
-    (div_le_iff₀ hNpos).2 (by nlinarith [mul_le_mul_of_nonneg_left hN' Real.pi_pos.le])
+    (div_le_iff₀ hNpos).2 (by linarith [mul_le_mul_of_nonneg_left hN' Real.pi_pos.le])
   have hθpos : 0 < 2 * Real.pi / N := div_pos Real.two_pi_pos hNpos
   simpa only [cycleFourierGap, Real.cos_zero] using
     sub_pos.mpr (Real.cos_lt_cos_of_nonneg_of_le_pi (x := 0) le_rfl hθle hθpos)

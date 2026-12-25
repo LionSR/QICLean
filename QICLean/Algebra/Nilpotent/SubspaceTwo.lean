@@ -3,10 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import QICLean.Init.EmptyIndex
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-import Mathlib.Basic.Complex.Basic
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # Nilpotent subspaces of 2×2 complex matrices
@@ -33,6 +40,8 @@ Communications in Algebra 25(6):1919–1932, 1997.
 * `finrank_le_one_of_isNilpotent_submodule_fin_two`: a nilpotent subspace of
   `M₂(ℂ)` has dimension at most one.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

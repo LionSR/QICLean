@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.Dilation
-import QICLean.Circuit.Compile.PermGate
-import QICLean.Circuit.Geometry.Port
-import QICLean.Circuit.Geometry.Ring
-import QICLean.ManyBody.Sites.Relabel
+module
+
+public import QICLean.Circuit.Compile.Dilation
+public import QICLean.Circuit.Geometry.Port
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Compile.UnblockPortRouting
+import QICLean.Circuit.Core.Coarsen
 
 /-!
 # Compiling ring protocols to physical ports
@@ -46,9 +48,16 @@ dilated with environments at the wires of a set meeting every site (`Circuit.isU
 The permutation gates are those of `Compile/PermGate`.
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 
 namespace QuantumCircuit
+
+open UnblockPort (dataWire scratchWire dataWire_ne_zero scratchWire_ne_zero
+  dataWire_ne_scratchWire dataWire_inj scratchWire_inj inlCell inrCell
+  cost_inlCell cost_inrCell mem_cell_inlCell mem_cell_inrCell
+  pairwiseDisjoint_inl pairwiseDisjoint_inr ring_finRotate_notMem)
 
 /-! ### The routing circuit -/
 
@@ -56,29 +65,8 @@ section Routing
 
 variable {N k : ℕ}
 
-/-- The data wire `t` of a site: wire `1 + t`. -/
-private def dataWire (t : Fin k) : Fin (2 * k + 1) := ⟨1 + t, by omega⟩
-
-/-- The scratch wire `t` of a site: wire `1 + k + t`. -/
-private def scratchWire (t : Fin k) : Fin (2 * k + 1) := ⟨1 + k + t, by omega⟩
-
-private theorem dataWire_ne_zero (t : Fin k) : dataWire t ≠ 0 := by simp [dataWire, Fin.ext_iff]
-
-private theorem scratchWire_ne_zero (t : Fin k) : scratchWire t ≠ 0 := by
-  simp [scratchWire, Fin.ext_iff]
-
-private theorem dataWire_ne_scratchWire (t s : Fin k) : dataWire t ≠ scratchWire s := by
-  simp [dataWire, scratchWire, Fin.ext_iff]
-  omega
-
-private theorem dataWire_inj {t s : Fin k} : dataWire t = dataWire s ↔ t = s := by
-  simp [dataWire, Fin.ext_iff]
-
-private theorem scratchWire_inj {t s : Fin k} : scratchWire t = scratchWire s ↔ t = s := by
-  simp [scratchWire, Fin.ext_iff]
-
 /-- The data wire carried by a wire of a site, if any. -/
-private def dataIndex (u : Fin (2 * k + 1)) : Option (Fin k) :=
+def dataIndex (u : Fin (2 * k + 1)) : Option (Fin k) :=
   if h : 1 ≤ u.val ∧ u.val < 1 + k then some ⟨u.val - 1, by omega⟩ else none
 
 private theorem dataIndex_dataWire (t : Fin k) : dataIndex (dataWire t) = some t := by
@@ -148,61 +136,10 @@ private def portPerm (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate N j ∉ C
 private theorem portPerm_apply (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate N j ∉ C)
     (w : Fin N × Fin (2 * k + 1)) : portPerm C hC w = portShift C w := rfl
 
-/-- Neighbouring cells of a layer on a ring of at least two sites are not both used: the
-two cells share a site and are distinct. -/
-private theorem finRotate_notMem (hN : 2 ≤ N) {C : Finset (Fin N)}
-    (hring : (C : Set (Fin N)).PairwiseDisjoint (Geometry.ring N).cell) :
-    ∀ j ∈ C, finRotate N j ∉ C := by
-  intro j hj hj'
-  have hne : j ≠ finRotate N j := by
-    obtain ⟨n, rfl⟩ : ∃ n, N = n + 2 := ⟨N - 2, by omega⟩
-    rw [finRotate_apply]
-    intro h
-    simpa using congrArg (· - j) h
-  exact Finset.disjoint_left.mp (hring hj hj' hne)
-    (Finset.mem_insert_of_mem (Finset.mem_singleton_self _)) (Finset.mem_insert_self _ _)
-
 variable (d : ℕ)
 
-/-- The cell of all the wires of a site. -/
-private def inlCell : Fin N ↪ (Geometry.portRing N (2 * k + 1)).Cell :=
-  ⟨Sum.inl, Sum.inl_injective⟩
-
-/-- The cell of the ports of a site and the next. -/
-private def inrCell : Fin N ↪ (Geometry.portRing N (2 * k + 1)).Cell :=
-  ⟨Sum.inr, Sum.inr_injective⟩
-
-private theorem cell_inlCell (i : Fin N) :
-    (Geometry.portRing N (2 * k + 1)).cell (inlCell i) = {i} ×ˢ Finset.univ := rfl
-
-private theorem cell_inrCell (i : Fin N) :
-    (Geometry.portRing N (2 * k + 1)).cell (inrCell i) = {(i, 0), (finRotate N i, 0)} := rfl
-
-private theorem cost_inlCell (i : Fin N) : (Geometry.portRing N (2 * k + 1)).cost (inlCell i) = 0 :=
-  rfl
-
-private theorem cost_inrCell (i : Fin N) :
-    (Geometry.portRing N (2 * k + 1)).cost (inrCell i) = 1 :=
-  rfl
-
-private theorem mem_cell_inlCell {i : Fin N} {w : Fin N × Fin (2 * k + 1)} :
-    w ∈ (Geometry.portRing N (2 * k + 1)).cell (inlCell i) ↔ w.1 = i := by
-  rw [cell_inlCell, Finset.mem_product]
-  simp
-
-private theorem pairwiseDisjoint_inl (D : Finset (Fin N)) :
-    Set.PairwiseDisjoint (D.map (inlCell (k := k)) : Set (Geometry.portRing N (2 * k + 1)).Cell)
-      (Geometry.portRing N (2 * k + 1)).cell := by
-  intro b hb b' hb' hne
-  simp only [Finset.coe_map, Set.mem_image, Finset.mem_coe] at hb hb'
-  obtain ⟨i, -, rfl⟩ := hb
-  obtain ⟨i', -, rfl⟩ := hb'
-  refine Finset.disjoint_left.mpr fun w hw hw' ↦ hne ?_
-  rw [mem_cell_inlCell] at hw hw'
-  rw [← hw, ← hw']
-
 private theorem sitewisePerm_mem (D : Finset (Fin N)) (σ : Equiv.Perm (Fin (2 * k + 1))) :
-    ∀ b ∈ D.map (inlCell (k := k)),
+    ∀ b ∈ D.map (inlCell (q := k)),
       ∀ v ∈ (Geometry.portRing N (2 * k + 1)).cell b,
         sitewisePerm D σ v ∈ (Geometry.portRing N (2 * k + 1)).cell b := by
   intro b hb v hv
@@ -212,7 +149,7 @@ private theorem sitewisePerm_mem (D : Finset (Fin N)) (σ : Equiv.Perm (Fin (2 *
   exact hv
 
 private theorem sitewisePerm_fix (D : Finset (Fin N)) (σ : Equiv.Perm (Fin (2 * k + 1))) :
-    ∀ v, v ∉ (D.map (inlCell (k := k))).biUnion
+    ∀ v, v ∉ (D.map (inlCell (q := k))).biUnion
       (Geometry.portRing N (2 * k + 1)).cell → sitewisePerm D σ v = v := by
   intro v hv
   have h : v.1 ∉ D := fun h ↦ hv (Finset.mem_biUnion.mpr
@@ -236,31 +173,8 @@ private theorem depth_siteLayer (D : Finset (Fin N)) (σ : Equiv.Perm (Fin (2 * 
     (siteLayer d D σ).depth = 0 := by
   simp [Layer.depth, siteLayer, Layer.ofCells, Finset.filter_map, cost_inlCell]
 
-private theorem mem_cell_inrCell {j : Fin N} {w : Fin N × Fin (2 * k + 1)} :
-    w ∈ (Geometry.portRing N (2 * k + 1)).cell (inrCell j) ↔
-      w = (j, 0) ∨ w = (finRotate N j, 0) := by
-  rw [cell_inrCell, Finset.mem_insert, Finset.mem_singleton]
-
-private theorem pairwiseDisjoint_inr {C : Finset (Fin N)}
-    (hring : (C : Set (Fin N)).PairwiseDisjoint (Geometry.ring N).cell) :
-    Set.PairwiseDisjoint (C.map (inrCell (k := k)) : Set (Geometry.portRing N (2 * k + 1)).Cell)
-      (Geometry.portRing N (2 * k + 1)).cell := by
-  intro b hb b' hb' hne
-  simp only [Finset.coe_map, Set.mem_image, Finset.mem_coe] at hb hb'
-  obtain ⟨j, hj, rfl⟩ := hb
-  obtain ⟨j', hj', rfl⟩ := hb'
-  have hjj : j ≠ j' := fun h ↦ hne (h ▸ rfl)
-  have key : ∀ {w : Fin N × Fin (2 * k + 1)} {j : Fin N},
-      w ∈ (Geometry.portRing N (2 * k + 1)).cell (inrCell j) → w.1 ∈ (Geometry.ring N).cell j := by
-    intro w j hw
-    rcases mem_cell_inrCell.mp hw with rfl | rfl
-    · exact Finset.mem_insert_self _ _
-    · exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
-  exact Finset.disjoint_left.mpr fun w hw hw' ↦
-    Finset.disjoint_left.mp (hring hj hj' hjj) (key hw) (key hw')
-
 private theorem portPerm_mem (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate N j ∉ C) :
-    ∀ b ∈ C.map (inrCell (k := k)), ∀ v ∈ (Geometry.portRing N (2 * k + 1)).cell b,
+    ∀ b ∈ C.map (inrCell (q := k)), ∀ v ∈ (Geometry.portRing N (2 * k + 1)).cell b,
       portPerm C hC v ∈ (Geometry.portRing N (2 * k + 1)).cell b := by
   intro b hb v hv
   obtain ⟨j, hj, rfl⟩ := Finset.mem_map.mp hb
@@ -272,7 +186,7 @@ private theorem portPerm_mem (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate N
       Equiv.symm_apply_apply]
 
 private theorem portPerm_fix (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate N j ∉ C) :
-    ∀ v, v ∉ (C.map (inrCell (k := k))).biUnion (Geometry.portRing N (2 * k + 1)).cell →
+    ∀ v, v ∉ (C.map (inrCell (q := k))).biUnion (Geometry.portRing N (2 * k + 1)).cell →
       portPerm C hC v = v := by
   rintro ⟨i, u⟩ hv
   have hmem : ∀ j ∈ C, (i, u) ∉ (Geometry.portRing N (2 * k + 1)).cell (inrCell j) :=
@@ -314,7 +228,7 @@ private theorem depth_portLayer (C : Finset (Fin N))
 
 /-- The depth of a layer on the ring is `1` if it uses a cell and `0` otherwise. -/
 private theorem depth_ring {G : Finset (Fin N) → (Fin N → Type) → (Fin N → Type) → Type 1}
-    [GateFamily G] {X Y : Fin N → Type} (L : Layer (Geometry.ring N) G X Y) :
+    {X Y : Fin N → Type} (L : Layer (Geometry.ring N) G X Y) :
     L.depth = if L.cells.Nonempty then 1 else 0 := by
   rw [Layer.depth, Finset.filter_true_of_mem fun b _ ↦ Geometry.ring_cost_pos b]
 
@@ -541,13 +455,6 @@ private def forwardCircuit (C : Finset (Fin N))
       (Qudits (Fin N × Fin (2 * k + 1)) d) :=
   Circuit.seq ((routeIndex (List.finRange k)).map (routeLayer d C hring hC))
 
-/-- Every wire holds a qudit of dimension `d`. -/
-private theorem card_qudits [NeZero d] (s : Fin N × Fin (2 * k + 1)) :
-    0 < Nat.card (Qudits (Fin N × Fin (2 * k + 1)) d s) ∧
-      Nat.card (Qudits (Fin N × Fin (2 * k + 1)) d s) ≤ d := by
-  simp only [Qudits, Nat.card_eq_fintype_card, Fintype.card_fin, le_rfl, and_true]
-  exact NeZero.pos d
-
 private theorem isUnitaryDilation_forwardCircuit [NeZero d] (C : Finset (Fin N))
     (hring : (C : Set (Fin N)).PairwiseDisjoint (Geometry.ring N).cell)
     (hC : ∀ j ∈ C, finRotate N j ∉ C) (D : Finset (Fin N × Fin (2 * k + 1))) :
@@ -566,20 +473,13 @@ private theorem isUnitaryDilation_forwardCircuit [NeZero d] (C : Finset (Fin N))
     exact nonempty_index_of_forall_isUnitary (forall_isUnitary_routeLayer d C hring hC a)
   refine ⟨(Circuit.isUnitaryDilation D _ (hU.mono fun _ h ↦ h.isTP) (Circuit.isUnbranched_seq _)
     (Circuit.isUnitaryOff_of_forall_isUnitary D hU)
-    (Circuit.isDimBounded_seq (fun s _ ↦ card_qudits d s) _)).mono le_rfl ?_,
+    (Circuit.isDimBounded_seq (fun s _ ↦ UnblockPort.card_qudits_port s) _)).mono le_rfl ?_,
     map_eq_of_kraus hU fun p ↦ ?_⟩
   · unfold forwardCircuit
     rw [Circuit.depth, Circuit.total_seq _ _ hne, depth_routeLayer,
       List.length_finRange]
   · exact (Circuit.kraus_seq_map _ _ _ _ (fun a _ ↦ kraus_routeLayer d C hring hC a) p).trans
       (routeKraus d C hC _)
-
-private theorem forall_isUnitary_adjoint {S : Type} [DecidableEq S]
-    {Γ : Geometry S} {X Y : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-    [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] {L : Layer Γ KrausGate X Y}
-    (h : L.Forall KrausGate.ev KrausFamily.IsUnitary) :
-    L.adjoint.Forall KrausGate.ev KrausFamily.IsUnitary :=
-  ⟨fun b ↦ (h.1 b).adjoint, fun s ↦ (h.2 s).adjoint⟩
 
 /-- The backward routing circuit: the adjoint layers of the forward one, in reverse order. -/
 private def backwardCircuit (C : Finset (Fin N))
@@ -602,16 +502,17 @@ private theorem isUnitaryDilation_backwardCircuit [NeZero d] (C : Finset (Fin N)
     Circuit.forall_seq _ _ fun L hL ↦ by
       obtain ⟨L', hL', rfl⟩ := List.mem_map.mp hL
       obtain ⟨a, -, rfl⟩ := List.mem_map.mp (List.mem_reverse.mp hL')
-      exact forall_isUnitary_adjoint (forall_isUnitary_routeLayer d C hring hC a)
+      exact Layer.forall_isUnitary_adjoint (forall_isUnitary_routeLayer d C hring hC a)
   have hne : ∀ L ∈ ((routeIndex (List.finRange k)).map (routeLayer d C hring hC)).reverse.map
       Layer.adjoint, Nonempty L.Index := fun L hL ↦ by
     obtain ⟨L', hL', rfl⟩ := List.mem_map.mp hL
     obtain ⟨a, -, rfl⟩ := List.mem_map.mp (List.mem_reverse.mp hL')
     exact nonempty_index_of_forall_isUnitary
-      (forall_isUnitary_adjoint (forall_isUnitary_routeLayer d C hring hC a))
+      (Layer.forall_isUnitary_adjoint (forall_isUnitary_routeLayer d C hring hC a))
   refine ⟨(Circuit.isUnitaryDilation D _ (hU.mono fun _ h ↦ h.isTP)
     (Circuit.isUnbranched_seq _) (Circuit.isUnitaryOff_of_forall_isUnitary D hU)
-    (Circuit.isDimBounded_seq (fun s _ ↦ card_qudits d s) _)).mono le_rfl ?_, fun ρ ↦ ?_⟩
+    (Circuit.isDimBounded_seq (fun s _ ↦ UnblockPort.card_qudits_port s) _)).mono le_rfl ?_,
+    fun ρ ↦ ?_⟩
   · unfold backwardCircuit Circuit.seqAdjoint
     rw [Circuit.depth, Circuit.total_seq _ _ hne, List.map_map, List.map_reverse,
       List.sum_reverse]
@@ -789,7 +690,8 @@ theorem Layer.exists_portRing_sites
           (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d))).toLinearMap ∘ₗ
           (Circuit.ofLayer L).map KrausGate.ev :=
   ⟨_, (Layer.isUnitaryDilation (refine L) D (forall_isTP_refine L hL) (isUnitaryOff_refine L hD)
-    (Circuit.isDimBounded_ofLayer _ (fun s _ ↦ card_qudits d s) fun s _ ↦ card_qudits d s)).mono
+    (Circuit.isDimBounded_ofLayer _ (fun s _ ↦ UnblockPort.card_qudits_port s)
+      fun s _ ↦ UnblockPort.card_qudits_port s)).mono
       le_rfl (depth_refine L).le, map_refine L⟩
 
 variable (N k d) in
@@ -865,14 +767,18 @@ private theorem routed_code (C : Finset (Fin N)) (τ : Equiv.Perm (Fin N × Fin 
   · funext w
     rw [key, h, Function.comp_apply, Equiv.apply_symm_apply]
 
-/-- The data code on the wires is conjugation by the isometry of the data embedding. -/
-private theorem dataCode_apply
-    (ρ : Matrix (Config fun _ : Fin N ↦ Fin k → Fin d) (Config fun _ : Fin N ↦ Fin k → Fin d) ℂ) :
+omit [NeZero d] in
+/-- A code of the sites, read on the wires, is the conjugation by the isometry of the composite
+embedding. -/
+theorem reindex_map_encodeCircuit {α : Fin N → Type} [∀ i, Fintype (α i)]
+    [∀ i, DecidableEq (α i)] {Γ : Geometry (Fin N)}
+    (a : ∀ i, α i ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) i)
+    (ρ : Matrix (Config α) (Config α) ℂ) :
     (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)))
-        ((encodeCircuit (Geometry.ring N) (portDataEmbedding N k d)).map KrausGate.ev ρ) =
-      basisInclusion ((Function.Embedding.piCongrRight (portDataEmbedding N k d)).trans
+        ((encodeCircuit Γ a).map KrausGate.ev ρ) =
+      basisInclusion ((Function.Embedding.piCongrRight a).trans
           (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding) * ρ *
-        (basisInclusion ((Function.Embedding.piCongrRight (portDataEmbedding N k d)).trans
+        (basisInclusion ((Function.Embedding.piCongrRight a).trans
           (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding))ᴴ := by
   rw [map_encodeCircuit, reindexAlgEquiv_eq_basisInclusion_mul,
     ← basisInclusion_mul_basisInclusion]
@@ -903,7 +809,7 @@ theorem Layer.exists_portRing (hN : 2 ≤ N)
           (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d))).toLinearMap ∘ₗ
           (encodeCircuit (Geometry.ring N) (portDataEmbedding N k d)).map KrausGate.ev ∘ₗ
             (Circuit.ofLayer L).map KrausGate.ev := by
-  have hC := finRotate_notMem hN L.pairwiseDisjoint
+  have hC := ring_finRotate_notMem hN L.pairwiseDisjoint
   have hτ := routeTotal_dataWire_fst (k := k) L.cells hC
   have hcover : ∀ b ∈ L.cells, ((Geometry.ring N).cell b).image (host L.cells) ⊆
       (Geometry.sites (Fin N)).cell (finRotate N b) := by
@@ -924,8 +830,9 @@ theorem Layer.exists_portRing (hN : 2 ≤ N)
   have hM : IsUnitaryDilation (Geometry.portRing N (2 * k + 1)) D d 0
       ((Circuit.ofLayer (refine L₂)).map KrausGate.ev) :=
     (Layer.isUnitaryDilation (refine L₂) D (forall_isTP_refine L₂ hL₂)
-      (isUnitaryOff_refine L₂ hD) (Circuit.isDimBounded_ofLayer _ (fun s _ ↦ card_qudits d s)
-        fun s _ ↦ card_qudits d s)).mono le_rfl (depth_refine L₂).le
+      (isUnitaryOff_refine L₂ hD)
+      (Circuit.isDimBounded_ofLayer _ (fun s _ ↦ UnblockPort.card_qudits_port s)
+        fun s _ ↦ UnblockPort.card_qudits_port s)).mono le_rfl (depth_refine L₂).le
   set P := sitePermOp (α := Fin d) (routeTotal L.cells hC (List.finRange k))
   set J := basisInclusion ((Function.Embedding.piCongrRight (portDataEmbedding N k d)).trans
     (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding)
@@ -955,7 +862,7 @@ theorem Layer.exists_portRing (hN : 2 ≤ N)
   · rw [depth_ring L]
     ring
   · simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply]
-    rw [dataCode_apply, dataCode_apply, hFm,
+    rw [reindex_map_encodeCircuit, reindex_map_encodeCircuit, hFm,
       show P * (J * ρ * Jᴴ) * Pᴴ = (P * J) * ρ * (P * J)ᴴ by
         simp only [conjTranspose_mul, Matrix.mul_assoc], hmid, hBm]
     simp only [conjTranspose_mul, ← Matrix.mul_assoc, hPP, Matrix.one_mul]

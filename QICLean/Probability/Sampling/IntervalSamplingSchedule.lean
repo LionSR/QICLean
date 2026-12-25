@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-import Mathlib.Basic.ENNReal.Real
+module
+
+public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
+public import Mathlib.Basic.ENNReal.Real
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Uniform scalar schedules for finite interval resampling
@@ -21,6 +24,8 @@ bootstrap failure from `docs/paper-gaps/alvv16_random_sampling_net_count.tex`.
 It is not asserted to be the printed logarithmic threshold.
 -/
 
+@[expose] public section
+
 open scoped ENNReal
 
 namespace Real
@@ -32,7 +37,6 @@ arXiv:1602.08828v2, lines 749–755 and 1777–1817. -/
 theorem interval_sampling_failure_budget (q L : ℕ) (hq : 0 < q) :
     ((L - 1 : ℕ) : ℝ) * ((q * L : ℕ) : ℝ) *
       ((1 / (q : ℝ)) / ((L : ℝ) + 2) ^ 4) ≤ 1 / ((L : ℝ) + 1) ^ 2 := by
-  have hq0 : (0 : ℝ) < q := Nat.cast_pos.mpr hq
   have hsub : ((L - 1 : ℕ) : ℝ) ≤ L := by exact_mod_cast Nat.sub_le L 1
   calc
     _ = ((L - 1 : ℕ) : ℝ) * (L : ℝ) / ((L : ℝ) + 2) ^ 4 := by
@@ -44,7 +48,7 @@ theorem interval_sampling_failure_budget (q L : ℕ) (hq : 0 < q) :
     _ ≤ _ := by
       apply (div_le_div_iff₀ (by positivity : (0 : ℝ) < ((L : ℝ) + 2) ^ 4)
         (by positivity : (0 : ℝ) < ((L : ℝ) + 1) ^ 2)).mpr
-      nlinarith only [(Nat.cast_nonneg L : (0 : ℝ) ≤ L),
+      linarith only [(Nat.cast_nonneg L : (0 : ℝ) ≤ L),
         sq_nonneg (L : ℝ), pow_nonneg (Nat.cast_nonneg L : (0 : ℝ) ≤ L) 3]
 
 end Real

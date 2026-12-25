@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.Data.Fintype.Card
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Rank from a factorization and an identity minor
@@ -20,6 +23,8 @@ at commit `49b78ed821` (Apache-2.0).
 Moved from TNLean, `TNLean/MPS/MPU/Circuit/Gates/FiniteAlphabetRows.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace Matrix
 
@@ -129,7 +134,7 @@ variable {K m n p q : Type*} [Field K] [Fintype p] [Fintype q]
 /-- An affine function of the entrywise product of two bond factorizations
 factors through the product bond together with one constant coordinate.
 This is the factorization step in the proof of Lemma 2 of
-`docs/audits/2026-10-02_mpu_diagonal_circuits.tex`. -/
+TNLean `docs/audits/2026-10-02_mpu_diagonal_circuits.tex`. -/
 theorem exists_hadamard_affine_factorization (A : Matrix m p K) (B : Matrix p n K)
     (C : Matrix m q K) (E : Matrix q n K) (s t : K) :
     ∃ P : Matrix m ((p × q) ⊕ Unit) K,
@@ -155,7 +160,7 @@ theorem exists_hadamard_affine_factorization (A : Matrix m p K) (B : Matrix p n 
 /-- A zero-one affine product of bond sizes `p` and `q` has at most
 `2 ^ (card p * card q + 1)` residual rows, independently of its scalar coefficients.
 This is the Boolean-selector estimate in Lemma 2 of
-`docs/audits/2026-10-02_mpu_diagonal_circuits.tex`. -/
+TNLean `docs/audits/2026-10-02_mpu_diagonal_circuits.tex`. -/
 theorem card_range_hadamard_affine_le_two_pow [Finite n]
     (A : Matrix m p K) (B : Matrix p n K)
     (C : Matrix m q K) (E : Matrix q n K) (s t : K)

@@ -3,12 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Real.Basic
-import Mathlib.LinearAlgebra.QuadraticForm.Radical
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.LinearAlgebra.QuadraticForm.Radical
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # The radical of a nonnegative real quadratic form
@@ -27,6 +30,8 @@ zero set of `Q` is its radical, a linear subspace, and this subspace is proper o
 Moved from TNLean, `TNLean/Algebra/QuadraticFormRadical.lean` at commit `49b78ed821`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace QuadraticForm
 
@@ -53,7 +58,7 @@ theorem polar_eq_zero_of_nonneg (Q : QuadraticForm ℝ V) (hQ : ∀ x, 0 ≤ Q x
   have hp : p * p = 0 := by
     have hden : (Q y + 1) ^ 2 ≠ 0 := ne_of_gt (sq_pos_of_pos hd)
     rw [div_mul_cancel₀ _ hden] at hscaled
-    nlinarith [sq_nonneg p]
+    linarith [sq_nonneg p]
   exact (mul_self_eq_zero.mp hp : p = 0)
 
 /-- The radical of a nonnegative real quadratic form is its zero set. -/

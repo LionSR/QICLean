@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Jordan.FittingDecomposition
+module
 
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import QICLean.Init.EmptyIndex
+import QICLean.Spectral.Jordan.FittingDecomposition
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 /-!
 # Fitting decomposition and stabilized matrix ranges
@@ -14,6 +19,8 @@ import Mathlib.LinearAlgebra.Matrix.ToLin
 This module collects finite-dimensional complex linear-algebra facts about the nilpotent
 Fitting summand, the stabilized range of an endomorphism, and injectivity on that range.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open Module
@@ -57,7 +64,7 @@ theorem mem_range_toLin'_of_eigenvector
     (heig : M *ᵥ φ = μ • φ) :
     φ ∈ LinearMap.range (Matrix.toLin' M) := by
   refine LinearMap.mem_range.mpr ⟨μ⁻¹ • φ, ?_⟩
-  simp only [Matrix.toLin'_apply, Matrix.mulVec_smul, heig, smul_smul,
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_smul, heig, smul_smul,
     inv_mul_cancel₀ hμ, one_smul]
 
 /-- A transpose eigenvector with nonzero eigenvalue lies in the range of vecMulLinear. -/
@@ -94,52 +101,6 @@ theorem mem_range_vecMulLinear_pow_of_transpose_eigenvector
     (Q := M ^ D) (ψ := ψ) (ν := ν ^ D) (pow_ne_zero D hν) ?_
   rw [Matrix.transpose_pow]
   exact pow_mulVec_eq_smul_of_mulVec_eq_smul Mᵀ ψ ν heig D
-
-/-! ### Part 4: Key dimension bounds for the Fitting decomposition -/
-
-/-- The nilpotent part of the Fitting decomposition has dimension ≤ D.
-This is needed to bound the nilpotency index.
-
-Paper: arXiv:0909.5347, Lemma 2(b) — "A₁ is nilpotent on V₀ with
-nilpotency index ≤ dim(V₀) ≤ D." -/
-theorem fitting_nilpotent_bound
-    (M : Matrix (Fin D) (Fin D) ℂ) :
-    finrank ℂ (End.maxGenEigenspace (Matrix.toLin' M) (0 : ℂ)) ≤ D := by
-  calc finrank ℂ (End.maxGenEigenspace (Matrix.toLin' M) (0 : ℂ))
-      ≤ finrank ℂ (Fin D → ℂ) := Submodule.finrank_le _
-    _ = D := Module.finrank_fin_fun ℂ
-
-/-- **Nilpotency index bound**: On the zero generalized eigenspace,
-the restriction of `f` satisfies `f^D = 0`.
-
-This follows from the general nilpotency bound `f^(dim V) = 0` for
-nilpotent endomorphisms, combined with `dim(V₀) ≤ D`.
-
-Paper: arXiv:0909.5347, Lemma 2(b) — "the nilpotent block satisfies
-A₁^D'₀ = 0 on V₀ where D'₀ = dim(V₀) ≤ D." -/
-theorem fitting_nilpotent_pow_eq_zero
-    (M : Matrix (Fin D) (Fin D) ℂ) :
-    let f : End ℂ (Fin D → ℂ) := Matrix.toLin' M
-    let hm := Wielandt.mapsTo_maxGenEigenspace_self f (0 : ℂ)
-    (f.restrict hm) ^ D = 0 := by
-  -- Use the nilpotency bound: f|_{V₀} is nilpotent, so f^(dim V₀) = 0
-  -- Since dim V₀ ≤ D, we get f^D = 0
-  set f : End ℂ (Fin D → ℂ) := Matrix.toLin' M with hf
-  set hm := Wielandt.mapsTo_maxGenEigenspace_self f (0 : ℂ) with _
-  have hnil := Wielandt.isNilpotent_restrict_maxGenEigenspace_zero f
-  have hbound := Wielandt.nilpotent_pow_eq_zero_of_finrank _ hnil
-  have hdim : finrank ℂ ↥(End.maxGenEigenspace f (0 : ℂ)) ≤ D :=
-    fitting_nilpotent_bound M
-  -- f^(finrank) = 0. Since finrank ≤ D, f^D = 0
-  have hk : ∃ k, k ≤ D ∧ (f.restrict hm) ^ k = 0 :=
-    ⟨finrank ℂ _, hdim, hbound⟩
-  obtain ⟨k, hk_le, hk_zero⟩ := hk
-  calc (f.restrict hm) ^ D
-      = (f.restrict hm) ^ (k + (D - k)) := by congr 1; omega
-    _ = (f.restrict hm) ^ k * (f.restrict hm) ^ (D - k) := pow_add _ _ _
-    _ = 0 * (f.restrict hm) ^ (D - k) := by rw [hk_zero]
-    _ = 0 := zero_mul _
-
 
 end Matrix
 
@@ -247,12 +208,12 @@ private lemma coe_pow_restrict
       calc
         (((f.restrict hf) ^ (n + 1)) x : V)
             = (((f.restrict hf) ^ n) ((f.restrict hf) x) : V) := by
-                simp [pow_succ, Module.End.mul_apply]
+                simp [pow_succ, mul_apply_eq_comp]
         _ = (f ^ n) ((f.restrict hf) x) := by
               simpa using (ih ((f.restrict hf) x))
         _ = (f ^ n) (f x) := rfl
         _ = (f ^ (n + 1)) x := by
-              simp [pow_succ, Module.End.mul_apply]
+              simp [pow_succ, mul_apply_eq_comp]
 
 /-- Reverse inclusion for the "kill the nilpotent block" lemma:
 
@@ -302,7 +263,7 @@ theorem iSup_maxGenEigenspace_ne_zero_le_range_pow
       have hxW : ((f.restrict hf_maps) ^ D) xW = vW := by
         -- From `(f^D) * g = 1` we get `(f^D) (g vW) = vW`.
         have := congrArg (fun T => T vW) hg
-        simpa [Module.End.mul_apply] using this
+        simpa [mul_apply_eq_comp] using this
       -- Coerce the equation back to the ambient space.
       have hxW_val : (((f.restrict hf_maps) ^ D) xW : Fin D → ℂ) = v := by
         have := congrArg Subtype.val hxW
@@ -351,21 +312,6 @@ variable {D : ℕ}
 
 /-! ## Invariance of the range of `f^D` under `f` -/
 
-/-- The range of `f ^ D` is invariant under `f`. -/
-theorem mapsTo_range_pow (f : End ℂ (Fin D → ℂ)) :
-    Set.MapsTo f (↑(LinearMap.range (f ^ D)) : Set (Fin D → ℂ))
-      (↑(LinearMap.range (f ^ D)) : Set (Fin D → ℂ)) := by
-  intro x hx
-  have hmap : Submodule.map f (LinearMap.range (f ^ D)) ≤
-      LinearMap.range (f ^ D) := by
-    rw [← LinearMap.range_comp]
-    have hcomp : f.comp (f ^ D) = (f ^ D).comp f := by
-      rw [← Module.End.iterate_succ' (f' := f) D,
-        ← Module.End.iterate_succ (f' := f) D]
-    rw [hcomp]
-    exact LinearMap.range_comp_le_range f (f ^ D)
-  exact hmap (Submodule.mem_map_of_mem hx)
-
 /-! ## The kernel of `f` lies in the 0-generalized eigenspace -/
 
 /-- Any vector in `ker f` lies in the maximal generalized eigenspace for eigenvalue `0`. -/
@@ -406,28 +352,6 @@ theorem disjoint_ker_range_pow (f : End ℂ (Fin D → ℂ)) :
   -- Rewrite the RHS via `range_pow_eq_iSup_maxGenEigenspace_ne_zero`.
   simpa [Module.End.range_pow_eq_iSup_maxGenEigenspace_ne_zero (D := D) f] using hdisj
 
-/-- The restriction of `f` to `range (f^D)` has trivial kernel. -/
-theorem ker_restrict_range_pow_eq_bot (f : End ℂ (Fin D → ℂ)) :
-    LinearMap.ker (f.restrict (mapsTo_range_pow (D := D) f)) = ⊥ := by
-  -- Kernel of a restriction is a comap along the subtype.
-  have hker :
-      Submodule.comap (LinearMap.range (f ^ D)).subtype (LinearMap.ker f) = ⊥ := by
-    -- Convert disjointness into a comap statement.
-    have hdisj : Disjoint (LinearMap.range (f ^ D)) (LinearMap.ker f) :=
-      (disjoint_ker_range_pow (D := D) f).symm
-    exact (Submodule.disjoint_iff_comap_eq_bot).1 hdisj
-  exact (LinearMap.ker_restrict (mapsTo_range_pow (D := D) f)).trans hker
-
-/-- **Key consequence**: `f` restricts to an automorphism of `range (f^D)`.
-
-Formulated as `IsUnit` in the endomorphism ring of the submodule. -/
-theorem isUnit_restrict_range_pow (f : End ℂ (Fin D → ℂ)) :
-    IsUnit (f.restrict (mapsTo_range_pow (D := D) f)) := by
-  -- In finite dimensions, `IsUnit` is equivalent to having trivial kernel.
-  have hker : LinearMap.ker (f.restrict (mapsTo_range_pow (D := D) f)) = ⊥ :=
-    ker_restrict_range_pow_eq_bot (D := D) f
-  exact (LinearMap.isUnit_iff_ker_eq_bot (f := f.restrict (mapsTo_range_pow (D := D) f))).2 hker
-
 end Module.End
 
 /-! ## Matrix corollary -/
@@ -435,19 +359,6 @@ end Module.End
 namespace Matrix
 
 variable {D : ℕ}
-
-/-- Matrix formulation: `Matrix.toLin' M` restricts to an automorphism of
-`range (Matrix.toLin' (M^D))`.
-Paper anchor: proof of Lemma 2(b) in arXiv:0909.5347 — left multiplication
-by A₁ preserves linear independence 'given that A₁ is invertible on its
-range'. -/
-theorem isUnit_restrict_range_toLin'_pow (M : Matrix (Fin D) (Fin D) ℂ) :
-    IsUnit ((Matrix.toLin' M).restrict
-      (Module.End.mapsTo_range_pow (D := D) (f := Matrix.toLin' M))) := by
-  -- Apply the abstract lemma to `f = Matrix.toLin' M`.
-  simpa [Matrix.toLin'_pow] using
-    (Module.End.isUnit_restrict_range_pow
-      (D := D) (f := Matrix.toLin' M))
 
 /-! ## Pointwise matrix injectivity -/
 
@@ -463,10 +374,10 @@ theorem vec_eq_zero_of_mulVec_eq_zero_of_mem_range_pow
   have hdisj : Disjoint (LinearMap.ker f) (LinearMap.range (f ^ D)) :=
     Module.End.disjoint_ker_range_pow (D := D) (f := f)
   have hv' : v ∈ LinearMap.range (f ^ D) := by
-    simpa only [f, Matrix.toLin'_pow] using hv
+    simpa only [f, Matrix.toLin'_apply', Matrix.mulVecLin_pow] using hv
   have hker : v ∈ LinearMap.ker f := by
     refine LinearMap.mem_ker.mpr ?_
-    simpa only [f, Matrix.toLin'_apply] using hMv
+    simpa only [f, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hMv
   have hinter : (LinearMap.ker f ⊓ LinearMap.range (f ^ D)) = ⊥ := hdisj.eq_bot
   have hvInf : v ∈ (LinearMap.ker f ⊓ LinearMap.range (f ^ D)) := ⟨hker, hv'⟩
   have : v ∈ (⊥ : Submodule ℂ (Fin D → ℂ)) := by
@@ -490,7 +401,7 @@ theorem eq_zero_of_mul_eq_zero_of_mem_range_mulLeft_pow
         ((M ^ D) * Y).col j ∈ LinearMap.range (Matrix.toLin' (M ^ D)) := by
       refine (LinearMap.mem_range).2 ?_
       refine ⟨Y.col j, ?_⟩
-      rw [Matrix.toLin'_apply]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       ext i
       simp [Matrix.mulVec, Matrix.col_apply, Matrix.mul_apply, dotProduct]
     have hcolKilled : M *ᵥ (((M ^ D) * Y).col j) = 0 := by

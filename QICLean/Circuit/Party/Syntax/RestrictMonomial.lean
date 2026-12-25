@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.EffectCircuit
-import QICLean.Circuit.Party.Syntax.Word
-import QICLean.Circuit.Party.Syntax.OwnerMap
+module
+
+public import QICLean.Circuit.Party.Syntax.EffectCircuit
+public import QICLean.Circuit.Party.Syntax.Word
+public import QICLean.Circuit.Party.Syntax.OwnerMap
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Monomials and weighted gates acting inside a subset of their cell
@@ -51,6 +54,8 @@ The predicate "uses only the parties of `R`" is the one of every gate family
   (spectators) and 32–35 (allowed monomials).
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator
 
@@ -66,20 +71,20 @@ variable {D S : Finset P} (hSD : S ⊆ D)
 
 /-- The cell, among the parties of `S ⊆ D`, of a cell `E` of the parties of `D`. -/
 def subsetCell (E : Finset ↥D) : Finset ↥S :=
-  Finset.univ.filter fun s ↦ (⟨s.1, hSD s.2⟩ : ↥D) ∈ E
+  Finset.univ.filter fun s ↦ (⟨s.val, hSD s.property⟩ : ↥D) ∈ E
 
 /-- A party of `S` lies in the cell read on `S` exactly when it lies in the cell. -/
 @[simp] theorem mem_subsetCell {E : Finset ↥D} {s : ↥S} :
-    s ∈ subsetCell hSD E ↔ (⟨s.1, hSD s.2⟩ : ↥D) ∈ E := by
+    s ∈ subsetCell hSD E ↔ (⟨s.val, hSD s.property⟩ : ↥D) ∈ E := by
   simp [subsetCell]
 
 /-- The configurations of a cell `E'` of the parties of `S`, in the system read on `S`, are those of
 the corresponding cell `E` of the parties of `D`. -/
 def subsetCellConfigEquiv (A : ↥D → Type) {E : Finset ↥D} {E' : Finset ↥S}
-    (hE : ∀ v ∈ E, v.1 ∈ S) (hE' : ∀ s, s ∈ E' ↔ (⟨s.1, hSD s.2⟩ : ↥D) ∈ E) :
-    RegionConfig (fun s : ↥S ↦ A ⟨s.1, hSD s.2⟩) E' ≃ RegionConfig A E where
-  toFun a v := a ⟨⟨v.1.1, hE _ v.2⟩, (hE' _).mpr v.2⟩
-  invFun b w := b ⟨⟨w.1.1, hSD w.1.2⟩, (hE' _).mp w.2⟩
+    (hE : ∀ v ∈ E, v.val ∈ S) (hE' : ∀ s, s ∈ E' ↔ (⟨s.val, hSD s.property⟩ : ↥D) ∈ E) :
+    RegionConfig (fun s : ↥S ↦ A ⟨s.val, hSD s.property⟩) E' ≃ RegionConfig A E where
+  toFun a v := a ⟨⟨v.val.val, hE _ v.property⟩, (hE' _).mpr v.property⟩
+  invFun b w := b ⟨⟨w.val.val, hSD w.val.property⟩, (hE' _).mp w.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -87,9 +92,9 @@ def subsetCellConfigEquiv (A : ↥D → Type) {E : Finset ↥D} {E' : Finset ↥
 ∈ D)` of the parties of `D` (for a system read off parties of `P`, this is
 `ManyBody.subregionConfigEquiv`). -/
 def subsetConfigEquiv (A : ↥D → Type) :
-    Config (fun s : ↥S ↦ A ⟨s.1, hSD s.2⟩) ≃ RegionConfig A (S.subtype (· ∈ D)) where
-  toFun a w := a ⟨w.1.1, Finset.mem_subtype.mp w.2⟩
-  invFun b v := b ⟨⟨v.1, hSD v.2⟩, Finset.mem_subtype.mpr v.2⟩
+    Config (fun s : ↥S ↦ A ⟨s.val, hSD s.property⟩) ≃ RegionConfig A (S.subtype (· ∈ D)) where
+  toFun a w := a ⟨w.val.val, Finset.mem_subtype.mp w.property⟩
+  invFun b v := b ⟨⟨v.val, hSD v.property⟩, Finset.mem_subtype.mpr v.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -101,7 +106,7 @@ omit [∀ s, Fintype (A s)] [∀ s, Fintype (B s)] [∀ s, DecidableEq (B s)] in
 of the parties of `D` lying inside `S` is the same matrix placed on the corresponding cell `E'` of
 the parties of `S`, that placement then placed on the region of `S`. -/
 theorem placeBetween_eq_placeBetween_subsetCell {E : Finset ↥D} {E' : Finset ↥S}
-    (hE : ∀ v ∈ E, v.1 ∈ S) (hE' : ∀ s, s ∈ E' ↔ (⟨s.1, hSD s.2⟩ : ↥D) ∈ E)
+    (hE : ∀ v ∈ E, v.val ∈ S) (hE' : ∀ s, s ∈ E' ↔ (⟨s.val, hSD s.property⟩ : ↥D) ∈ E)
     (hY : ∀ v ∉ E, B v = A v) (K : Matrix (RegionConfig B E) (RegionConfig A E) ℂ) :
     placeBetween E hY K =
       placeBetween (S.subtype (· ∈ D))
@@ -117,12 +122,12 @@ theorem placeBetween_eq_placeBetween_subsetCell {E : Finset ↥D} {E' : Finset �
   have key : (∀ v (hv : v ∉ E), cast (hY v hv) (y v) = x v) ↔
       (∀ v (hv : v ∉ S.subtype (· ∈ D)), cast (hY v fun hvE ↦
         hv (Finset.mem_subtype.mpr (hE v hvE))) (y v) = x v) ∧
-      (∀ s (hs : s ∉ E'), cast (hY _ fun h ↦ hs ((hE' s).mpr h)) (y ⟨s.1, hSD s.2⟩) =
-        x ⟨s.1, hSD s.2⟩) := by
+      (∀ s (hs : s ∉ E'), cast (hY _ fun h ↦ hs ((hE' s).mpr h)) (y ⟨s.val, hSD s.property⟩) =
+        x ⟨s.val, hSD s.property⟩) := by
     refine ⟨fun h ↦ ⟨fun v hv ↦ h v fun hvE ↦ hv (Finset.mem_subtype.mpr (hE v hvE)),
       fun s hs ↦ h _ fun h' ↦ hs ((hE' s).mpr h')⟩, fun h v hv ↦ ?_⟩
     by_cases hvS : v ∈ S.subtype (· ∈ D)
-    · exact h.2 ⟨v.1, Finset.mem_subtype.mp hvS⟩ fun hs ↦ hv ((hE' _).mp hs)
+    · exact h.2 ⟨v.val, Finset.mem_subtype.mp hvS⟩ fun hs ↦ hv ((hE' _).mp hs)
     · exact h.1 v hvS
   by_cases hc : ∀ v (hv : v ∉ E), cast (hY v hv) (y v) = x v
   · rw [ite_eq_left hc, ite_eq_left (key.mp hc).1]
@@ -141,11 +146,12 @@ variable {D S : Finset P} (hSD : S ⊆ D) {E : Finset ↥D} {A B : ↥D → Type
 
 /-- A pair source of a monomial on `D`, on a cell inside `S ⊆ D`, read on the parties of `S`: the
 same pair data, the cell read on `S`. -/
-def restrictSubset (g : SourceGate E A B) (hE : ∀ v ∈ E, v.1 ∈ S) :
-    SourceGate (subsetCell hSD E) (fun s ↦ A ⟨s.1, hSD s.2⟩) (fun s ↦ B ⟨s.1, hSD s.2⟩) where
-  left := ⟨g.left.1, hE _ g.left_mem⟩
-  right := ⟨g.right.1, hE _ g.right_mem⟩
-  distinct h := g.distinct (Subtype.ext (congrArg (fun s : ↥S ↦ s.1) h))
+def restrictSubset (g : SourceGate E A B) (hE : ∀ v ∈ E, v.val ∈ S) :
+    SourceGate (subsetCell hSD E) (fun s ↦ A ⟨s.val, hSD s.property⟩) (fun s ↦
+      B ⟨s.val, hSD s.property⟩) where
+  left := ⟨g.left.val, hE _ g.left_mem⟩
+  right := ⟨g.right.val, hE _ g.right_mem⟩
+  distinct h := g.distinct (Subtype.ext (congrArg (fun s : ↥S ↦ s.val) h))
   leftBasis := g.leftBasis
   rightBasis := g.rightBasis
   vector := g.vector
@@ -165,21 +171,10 @@ variable {D S : Finset P} (hSD : S ⊆ D) {E : Finset ↥D} {A B : ↥D → Type
 
 /-- A pair effect of a monomial on `D`, on a cell inside `S ⊆ D`, read on the parties of `S`: the
 same pair data, the cell read on `S`. -/
-def restrictSubset (g : PairEffectGate E A B) (hE : ∀ v ∈ E, v.1 ∈ S) :
-    PairEffectGate (subsetCell hSD E) (fun s ↦ A ⟨s.1, hSD s.2⟩) (fun s ↦ B ⟨s.1, hSD s.2⟩) where
-  left := ⟨g.left.1, hE _ g.left_mem⟩
-  right := ⟨g.right.1, hE _ g.right_mem⟩
-  distinct h := g.distinct (Subtype.ext (congrArg (fun s : ↥S ↦ s.1) h))
-  leftBasis := g.leftBasis
-  rightBasis := g.rightBasis
-  vector := g.vector
-  cell_eq := by
-    ext s
-    rw [mem_subsetCell, Finset.ext_iff.mp g.cell_eq]
-    simp only [Finset.mem_insert, Finset.mem_singleton, Subtype.ext_iff]
-  leftEquiv := g.leftEquiv
-  rightEquiv := g.rightEquiv
-  outside s hs := g.outside _ fun h ↦ hs ((mem_subsetCell hSD).mpr h)
+def restrictSubset (g : PairEffectGate E A B) (hE : ∀ v ∈ E, v.val ∈ S) :
+    PairEffectGate (subsetCell hSD E) (fun s ↦ A ⟨s.val, hSD s.property⟩) (fun s ↦
+      B ⟨s.val, hSD s.property⟩) :=
+  (g.toSourceGate.restrictSubset hSD hE).toPairEffectGate
 
 end PairEffectGate
 
@@ -189,15 +184,16 @@ variable {D S : Finset P} (hSD : S ⊆ D) {E : Finset ↥D} {A B : ↥D → Type
 
 /-- A pair source or effect of a monomial on `D`, on a cell inside `S ⊆ D`, read on the parties of
 `S`. -/
-def restrictSubset : ChainGate E A B → (∀ v ∈ E, v.1 ∈ S) →
-    ChainGate (subsetCell hSD E) (fun s ↦ A ⟨s.1, hSD s.2⟩) (fun s ↦ B ⟨s.1, hSD s.2⟩)
+def restrictSubset : ChainGate E A B → (∀ v ∈ E, v.val ∈ S) →
+    ChainGate (subsetCell hSD E) (fun s ↦ A ⟨s.val, hSD s.property⟩) (fun s ↦
+      B ⟨s.val, hSD s.property⟩)
   | .inl g, hE => .inl (g.restrictSubset hSD hE)
   | .inr g, hE => .inr (g.restrictSubset hSD hE)
 
 /-- The matrix of a restricted pair source or effect is its matrix, read on the cell inside `S`. -/
 theorem chainEv_restrictSubset [∀ s, Fintype (A s)] [∀ s, DecidableEq (A s)]
     [∀ s, Fintype (B s)] [∀ s, DecidableEq (B s)] (g : ChainGate E A B)
-    (hE : ∀ v ∈ E, v.1 ∈ S) :
+    (hE : ∀ v ∈ E, v.val ∈ S) :
     chainEv (g.restrictSubset hSD hE) (GateFamily.UniqueOutcome.outcome _) =
       reindex (subsetCellConfigEquiv hSD B hE fun _ ↦ mem_subsetCell hSD).symm
         (subsetCellConfigEquiv hSD A hE fun _ ↦ mem_subsetCell hSD).symm
@@ -207,7 +203,7 @@ theorem chainEv_restrictSubset [∀ s, Fintype (A s)] [∀ s, DecidableEq (A s)]
 /-- Restriction keeps the normalization of the vector. -/
 theorem isAllowed_restrictSubset [∀ s, Fintype (A s)] [∀ s, DecidableEq (A s)]
     [∀ s, Fintype (B s)] [∀ s, DecidableEq (B s)] {g : ChainGate E A B}
-    (hE : ∀ v ∈ E, v.1 ∈ S) (hg : ChainGate.IsAllowed g) :
+    (hE : ∀ v ∈ E, v.val ∈ S) (hg : ChainGate.IsAllowed g) :
     ChainGate.IsAllowed (g.restrictSubset hSD hE) := by
   rcases g with g | g <;> exact hg
 
@@ -221,20 +217,20 @@ variable {D : Finset P} (S : Finset P) (hSD : S ⊆ D)
 
 /-- A monomial on the parties of `D` uses only the parties of `S`. -/
 abbrev UsesOnly {A B : ↥D → Type} (M : Monomial D A B) : Prop :=
-  PartyCircuit.UsesOnly {v : ↥D | v.1 ∈ S} M
+  PartyCircuit.UsesOnly {v : ↥D | v.val ∈ S} M
 
 /-- The monomial on the parties of `D`, all of whose steps lie in `S ⊆ D`, read on the parties of
 `S`. Source: `04-compression.tex`, lines 32–35. -/
 def restrict : {A B : ↥D → Type} → (M : Monomial D A B) → M.UsesOnly S →
-    Monomial S (fun s ↦ A ⟨s.1, hSD s.2⟩) (fun s ↦ B ⟨s.1, hSD s.2⟩)
+    Monomial S (fun s ↦ A ⟨s.val, hSD s.property⟩) (fun s ↦ B ⟨s.val, hSD s.property⟩)
   | _, _, .done _, _ => .done _
   | _, _, @PartyCircuit.gate _ _ _ _ _ _ E hY g, h =>
     .gate (subsetCell hSD E) (fun _ hs ↦ hY _ fun h' ↦ hs ((mem_subsetCell hSD).mpr h'))
       (g.restrictSubset hSD fun _ hv ↦ h hv)
   | _, _, @PartyCircuit.localOp _ _ _ _ _ _ p hY a, h =>
-    .localOp ⟨p.1, h⟩
-      (fun _ hs ↦ hY _ fun e ↦ hs (Subtype.ext (congrArg (fun v : ↥D ↦ v.1) e))) a
-  | _, _, @PartyCircuit.localOps _ _ _ _ _ _ a, _ => .localOps fun s ↦ a ⟨s.1, hSD s.2⟩
+    .localOp ⟨p.val, h⟩
+      (fun _ hs ↦ hY _ fun e ↦ hs (Subtype.ext (congrArg (fun v : ↥D ↦ v.val) e))) a
+  | _, _, @PartyCircuit.localOps _ _ _ _ _ _ a, _ => .localOps fun s ↦ a ⟨s.val, hSD s.property⟩
   | _, _, @PartyCircuit.comp _ _ _ _ _ _ _ M M', h =>
     .comp (restrict M h.1) (restrict M' h.2)
 
@@ -264,27 +260,11 @@ private theorem length_filterMap_chainEffect?_restrict : {A B : ↥D → Type} �
     rw [List.filterMap_append, List.filterMap_append, List.length_append, List.length_append,
       length_filterMap_chainEffect?_restrict M h.1, length_filterMap_chainEffect?_restrict M' h.2]
 
-/-- The restriction keeps the number of pair sources along the gates. -/
-private theorem length_filterMap_chainSource?_restrict : {A B : ↥D → Type} →
-    (M : Monomial D A B) → (h : M.UsesOnly S) →
-      ((restrict S hSD M h).gates.filterMap chainSource?).length =
-        (M.gates.filterMap chainSource?).length
-  | _, _, .done _, _ => rfl
-  | _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ (.inl _), _ => rfl
-  | _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ (.inr _), _ => rfl
-  | _, _, @PartyCircuit.localOp _ _ _ _ _ _ _ _ _, _ => rfl
-  | _, _, @PartyCircuit.localOps _ _ _ _ _ _ _, _ => rfl
-  | _, _, @PartyCircuit.comp _ _ _ _ _ _ _ M M', h => by
-    change (((restrict S hSD M h.1).gates ++ (restrict S hSD M' h.2).gates).filterMap
-        chainSource?).length = ((M.gates ++ M'.gates).filterMap chainSource?).length
-    rw [List.filterMap_append, List.filterMap_append, List.length_append, List.length_append,
-      length_filterMap_chainSource?_restrict M h.1, length_filterMap_chainSource?_restrict M' h.2]
-
 /-- The pair sources of the restriction, their endpoints read in `D`, are those of the monomial,
 along the gates. -/
 private theorem mapOwner_filterMap_chainSource?_restrict : {A B : ↥D → Type} →
     (M : Monomial D A B) → (h : M.UsesOnly S) →
-      SourceInventory.mapOwner (fun s ↦ (⟨s.1, hSD s.2⟩ : ↥D))
+      SourceInventory.mapOwner (fun s ↦ (⟨s.val, hSD s.property⟩ : ↥D))
           ((restrict S hSD M h).gates.filterMap chainSource?) = M.gates.filterMap chainSource?
   | _, _, .done _, _ => rfl
   | _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ (.inl g), _ => by
@@ -314,7 +294,7 @@ variable {A B : ↥D → Type}
 /-- **The pair sources of the restriction** are those of the monomial, their endpoints read on the
 parties of `S`. -/
 theorem sources_restrict (M : Monomial D A B) (h : M.UsesOnly S) :
-    SourceInventory.mapOwner (fun s ↦ (⟨s.1, hSD s.2⟩ : ↥D)) (restrict S hSD M h).sources =
+    SourceInventory.mapOwner (fun s ↦ (⟨s.val, hSD s.property⟩ : ↥D)) (restrict S hSD M h).sources =
       M.sources := by
   change SourceInventory.mapOwner _ ((restrict S hSD M h).gates.filterMap chainSource?).reverse =
     (M.gates.filterMap chainSource?).reverse
@@ -324,10 +304,9 @@ theorem sources_restrict (M : Monomial D A B) (h : M.UsesOnly S) :
 /-- The restriction keeps the number of pair sources. -/
 @[simp] theorem sourceCount_restrict (M : Monomial D A B) (h : M.UsesOnly S) :
     (restrict S hSD M h).sourceCount = M.sourceCount := by
-  change ((restrict S hSD M h).gates.filterMap chainSource?).reverse.length =
-    (M.gates.filterMap chainSource?).reverse.length
-  rw [List.length_reverse, List.length_reverse]
-  exact length_filterMap_chainSource?_restrict S hSD M h
+  have h₁ := effectCount_add_sourceCount (restrict S hSD M h)
+  rw [effectCount_restrict, numGates_restrict, ← effectCount_add_sourceCount M] at h₁
+  exact Nat.add_left_cancel h₁
 
 /-- The restriction of an allowed monomial is allowed. -/
 theorem isAllowed_restrict : {A B : ↥D → Type} → [∀ s, Fintype (A s)] →
@@ -337,7 +316,7 @@ theorem isAllowed_restrict : {A B : ↥D → Type} → [∀ s, Fintype (A s)] �
   | _, _, _, _, .done _, _, _ => trivial
   | _, _, _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ g, h, hw =>
     ⟨(congrArg norm (g.chainEv_restrictSubset hSD fun _ hv ↦ h hv)).trans_le
-      ((l2_opNorm_reindex_le _ _ _).trans hw.1), g.isAllowed_restrictSubset hSD _ hw.2⟩
+      ((l2_opNorm_reindex _ _ _).le.trans hw.1), g.isAllowed_restrictSubset hSD _ hw.2⟩
   | _, _, _, _, @PartyCircuit.localOp _ _ _ _ _ _ _ _ _, _, hw => hw
   | _, _, _, _, @PartyCircuit.localOps _ _ _ _ _ _ _, _, hw => fun _ ↦ hw _
   | _, _, _, _, @PartyCircuit.comp _ _ _ _ _ _ _ _ _, h, hw =>
@@ -347,13 +326,14 @@ theorem isAllowed_restrict : {A B : ↥D → Type} → [∀ s, Fintype (A s)] �
 operations at the parties of that region. -/
 private theorem reindex_subsetConfigEquiv_piKronecker (a : ∀ s, Matrix (B s) (A s) ℂ) :
     reindex (subsetConfigEquiv hSD B) (subsetConfigEquiv hSD A)
-        (piKronecker fun s : ↥S ↦ a ⟨s.1, hSD s.2⟩) =
+        (piKronecker fun s : ↥S ↦ a ⟨s.val, hSD s.property⟩) =
       piKronecker fun w : {w // w ∈ S.subtype (· ∈ D)} ↦ a w := by
   ext y x
   simp only [reindex_apply, submatrix_apply, piKronecker_apply]
   exact Fintype.prod_equiv
-    ⟨fun s ↦ ⟨⟨s.1, hSD s.2⟩, Finset.mem_subtype.mpr s.2⟩,
-      fun w ↦ ⟨w.1.1, Finset.mem_subtype.mp w.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩ _ _ fun _ ↦ rfl
+    ⟨fun s ↦ ⟨⟨s.val, hSD s.property⟩, Finset.mem_subtype.mpr s.property⟩,
+      fun w ↦ ⟨w.val.val, Finset.mem_subtype.mp w.property⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩ _ _ fun _ ↦
+        rfl
 
 /-- **A monomial acting inside `S` is its restriction placed on `S`**: the registers of the parties
 of `D` outside `S` are untouched. Source: `04-compression.tex`, lines 25–27. -/
@@ -372,7 +352,7 @@ theorem op_eq_placeBetween_restrict : {A B : ↥D → Type} → [∀ s, Fintype 
     exact placeBetween_eq_placeBetween_subsetCell hSD _ (fun _ ↦ mem_subsetCell hSD) hY _
   | _, _, _, _, @PartyCircuit.localOp _ _ _ _ _ _ p hY a, h => by
     rw [restrict, PartyCircuit.op_localOp, PartyCircuit.op_localOp]
-    refine (placeBetween_eq_placeBetween_subsetCell hSD (E' := {(⟨p.1, h⟩ : ↥S)})
+    refine (placeBetween_eq_placeBetween_subsetCell hSD (E' := {(⟨p.val, h⟩ : ↥S)})
       (fun v hv ↦ (Finset.mem_singleton.mp hv) ▸ h) (fun s ↦ ?_) _ _).trans rfl
     simp only [Finset.mem_singleton, Subtype.ext_iff]
   | _, _, _, _, @PartyCircuit.localOps _ _ _ _ _ _ a, h => by
@@ -404,7 +384,7 @@ variable {D : Finset P} {X Y : P → Type} (S : Finset P) (hSD : S ⊆ D)
 `S`: the same coefficients, each monomial restricted to the parties of `S`. Source:
 `04-compression.tex`, lines 32–35. -/
 def restrict (g : WeightedGate D X Y) (h : ∀ t ∈ g.terms, t.2.UsesOnly S) : WeightedGate S X Y :=
-  ⟨g.terms.attach.map fun t ↦ (t.1.1, t.1.2.restrict S hSD (h t.1 t.2))⟩
+  ⟨g.terms.attach.map fun t ↦ (t.val.1, t.val.2.restrict S hSD (h t.val t.property))⟩
 
 /-- The restricted gate has one monomial for each monomial of the gate. -/
 @[simp] theorem length_terms_restrict (g : WeightedGate D X Y)
@@ -457,7 +437,8 @@ theorem ev_eq_subregionPlaceBetween_restrict (g : WeightedGate D X Y)
   conv_lhs => rw [← List.attach_map_subtype_val g.terms, List.map_map]
   refine congrArg List.sum (List.map_congr_left fun t _ ↦ ?_)
   simp only [Function.comp_apply, map_smul]
-  exact congrArg (t.1.1 • ·) (Monomial.op_eq_placeBetween_restrict S hSD t.1.2 (h t.1 t.2))
+  exact congrArg (t.val.1 • ·) (Monomial.op_eq_placeBetween_restrict S hSD t.val.2
+    (h t.val t.property))
 
 /-- **A weighted gate acting inside `S` is the restricted gate on the cell `S`**: the two gates have
 the same operator. -/

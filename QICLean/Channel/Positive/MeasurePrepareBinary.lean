@@ -1,10 +1,17 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.TraceMemoryCoefficient
+module
+
+public import QICLean.Channel.Positive.TraceMemoryCoefficient
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Algebra.PartialTrace
 import QICLean.Channel.KrausMap.SupportCompletion
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.JordanSupport
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Binary measure-and-prepare channels
@@ -16,6 +23,8 @@ of the segment joining the two preparations. Its endpoint distance gives the exa
 trace-memory coefficient by the output-diameter identity (Pathirana, arXiv:2605.00157,
 Proposition 2.2).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Set
@@ -110,9 +119,9 @@ theorem trace_binaryMeasurePrepare (E : Mat a) {A B : Mat b}
     (binaryMeasurePrepare E A B X).trace = X.trace := by
   simp [sub_mul, hA, hB]
 
-private theorem tracePrepareMap_comp_mulLeft_isKrausCP {E : Mat a} {A : Mat b}
+private theorem tracePrepareMap_comp_mulLeft_isCPMap {E : Mat a} {A : Mat b}
     (hE : E.PosSemidef) (hA : A.PosSemidef) :
-    IsKrausCP ((tracePrepareMap A).comp (LinearMap.mulLeft ℂ E)) := by
+    IsCPMap ((tracePrepareMap A).comp (LinearMap.mulLeft ℂ E)) := by
   let K := CFC.sqrt E
   have hK : Kᴴ * K = E := by
     rw [show Kᴴ = K from (CFC.sqrt_nonneg E).isSelfAdjoint.star_eq]
@@ -124,16 +133,16 @@ private theorem tracePrepareMap_comp_mulLeft_isKrausCP {E : Mat a} {A : Mat b}
       singleKrausMap_apply]
     rw [Matrix.trace_mul_cycle, hK]
   rw [heq]
-  exact isKrausCP_comp (singleKrausMap_isKrausCP _) (tracePrepareMap_isKrausCP _ hA)
+  exact (tracePrepareMap_isCPMap _ hA).comp (singleKrausMap_isCPMap _)
 
 /-- A positive effect bounded by the identity and two density preparations define a channel. -/
-theorem binaryMeasurePrepare_isKrausCPTP {E : Mat a} {A B : Mat b}
+theorem binaryMeasurePrepare_isChannel {E : Mat a} {A B : Mat b}
     (hE : E.PosSemidef) (hEc : (1 - E).PosSemidef)
     (hA : A ∈ densityMatrices b) (hB : B ∈ densityMatrices b) :
-    IsKrausCPTP (binaryMeasurePrepare E A B) :=
-  isKrausCPTP_of_isKrausCP_trace_preserving
-    ((tracePrepareMap_comp_mulLeft_isKrausCP hEc hA.1).add
-      (tracePrepareMap_comp_mulLeft_isKrausCP hE hB.1)) (trace_binaryMeasurePrepare E hA.2 hB.2)
+    IsChannel (binaryMeasurePrepare E A B) :=
+  IsChannel.mk
+    ((tracePrepareMap_comp_mulLeft_isCPMap hEc hA.1).add
+      (tracePrepareMap_comp_mulLeft_isCPMap hE hB.1)) (trace_binaryMeasurePrepare E hA.2 hB.2)
 
 /-- The output for a density input is the affine mixture at the real effect expectation. -/
 theorem binaryMeasurePrepare_apply_density {E ρ : Mat a} (hE : E.PosSemidef)

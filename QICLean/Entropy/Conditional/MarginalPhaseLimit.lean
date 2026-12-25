@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Conditional.MarginalPhaseApprox
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import QICLean.Analysis.Resolvent.PhaseBound
 import Mathlib.Analysis.Matrix.Normed
 
 /-!
@@ -30,6 +34,8 @@ the marginal-phase comparison.
 * Two-dimensional area-law manuscript (September 24, 2026), proof of Lemma 5.2,
   `04-conditional.tex`, lines 456–478.
 -/
+
+@[expose] public section
 
 open Filter Topology
 open scoped Matrix ComplexOrder
@@ -140,7 +146,6 @@ theorem tendsto_phaseRate {D : ℝ} (hD : 1 ≤ D) {ι : Type*} {l : Filter ι} 
     set g : ℝ → ℝ := fun x => √(max x 0) + √(max x 0 * (1 + Real.log D) + Real.negMulLog (max x 0))
     have hg : Continuous g := by
       unfold g
-      have := Real.continuous_negMulLog
       fun_prop
     have hg0 : g 0 = 0 := by simp [g]
     have hlim : Tendsto (fun e => g (η e)) l (𝓝 0) := by

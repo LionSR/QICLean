@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Polynomial.AlgebraMap
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.Matrix.Order
-import QICLean.Analysis.Norm.MatrixKroneckerContraction
+module
+
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
 # Complex matrices acting on Euclidean space
@@ -23,6 +25,8 @@ the first only over the reals (`Matrix.inner_toEuclideanCLM`).
 ## Main results
 
 * `Matrix.inner_toEuclideanCLM_eq_dotProduct`: `⟪x, A y⟫ = star x ⬝ᵥ (A *ᵥ y)`.
+* `Matrix.inner_toEuclideanCLM_left`: `⟪A x, y⟫ = ⟪x, Aᴴ y⟫`.
+* `Matrix.norm_toEuclideanCLM_apply_le`: `‖A x‖ ≤ ‖A‖ ‖x‖`.
 * `Matrix.norm_toEuclideanCLM_le_of_norm_le_one`: `‖A‖ ≤ 1` gives `‖A x‖ ≤ ‖x‖`.
 * `Matrix.toEuclideanLin_one_apply`, `Matrix.toEuclideanLin_mul_apply`,
   `Matrix.toEuclideanLin_single_one_apply`.
@@ -43,6 +47,8 @@ Moved from TNLean, `TNLean/MPS/Preparation/Correlations/WindowClustering.lean`,
 (Apache-2.0).
 -/
 
+@[expose] public section
+
 open scoped InnerProductSpace Matrix.Norms.L2Operator
 
 namespace Matrix
@@ -53,6 +59,18 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 theorem inner_toEuclideanCLM_eq_dotProduct (A : Matrix n n ℂ) (x y : EuclideanSpace ℂ n) :
     ⟪x, toEuclideanCLM (n := n) (𝕜 := ℂ) A y⟫_ℂ = star x.ofLp ⬝ᵥ (A *ᵥ y.ofLp) := by
   rw [EuclideanSpace.inner_eq_star_dotProduct, ofLp_toEuclideanCLM, dotProduct_comm]
+
+/-- A matrix moves to the other side of the inner product as its conjugate transpose. -/
+theorem inner_toEuclideanCLM_left (A : Matrix n n ℂ) (x y : EuclideanSpace ℂ n) :
+    ⟪toEuclideanCLM (n := n) (𝕜 := ℂ) A x, y⟫_ℂ =
+      ⟪x, toEuclideanCLM (n := n) (𝕜 := ℂ) Aᴴ y⟫_ℂ := by
+  rw [← star_eq_conjTranspose, map_star, ContinuousLinearMap.star_eq_adjoint,
+    ContinuousLinearMap.adjoint_inner_right]
+
+/-- `‖A x‖ ≤ ‖A‖ ‖x‖` for the operator norm of a matrix. -/
+theorem norm_toEuclideanCLM_apply_le (A : Matrix n n ℂ) (x : EuclideanSpace ℂ n) :
+    ‖toEuclideanCLM (n := n) (𝕜 := ℂ) A x‖ ≤ ‖A‖ * ‖x‖ :=
+  (toEuclideanCLM (n := n) (𝕜 := ℂ) A).le_opNorm x
 
 /-- A contraction does not increase the norm of a vector. -/
 theorem norm_toEuclideanCLM_le_of_norm_le_one {A : Matrix n n ℂ} (hA1 : ‖A‖ ≤ 1)
@@ -163,6 +181,12 @@ theorem norm_toEuclideanLin_apply_eq_of_conjTranspose_mul_eq [Fintype m'] {A : M
   have h3 : ‖toEuclideanLin A x‖ ^ 2 = ‖toEuclideanLin B x‖ ^ 2 := by exact_mod_cast h2
   exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp h3
 
+/-- A matrix with orthonormal columns preserves the length of every vector. -/
+theorem norm_toEuclideanLin_of_conjTranspose_mul_self {V : Matrix m n ℂ} (hV : Vᴴ * V = 1)
+    (x : EuclideanSpace ℂ n) : ‖toEuclideanLin V x‖ = ‖x‖ := by
+  rw [norm_toEuclideanLin_apply_eq_of_conjTranspose_mul_eq (B := (1 : Matrix n n ℂ)) (by simpa),
+    toEuclideanLin_one_apply]
+
 /-- Relabelling the rows of a matrix along an equivalence does not change the norm of its
 action on a vector. -/
 theorem norm_toEuclideanLin_submatrix_apply [Fintype m'] (A : Matrix m n ℂ) (e : m' ≃ m)
@@ -231,6 +255,22 @@ theorem toEuclideanLin_toPEquiv_toMatrix_single {α β : Type*} [Fintype α] [De
     PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def, Option.some.injEq,
     PiLp.single_apply, Equiv.symm_apply_eq]
 
+/-- The real part of a Hermitian form, written as an inner product or as a dot product. -/
+theorem re_inner_toEuclideanLin_eq_dotProduct {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℂ) (p : EuclideanSpace ℂ n) :
+    (inner ℂ p (toEuclideanLin A p)).re =
+      (star (WithLp.ofLp p) ⬝ᵥ (A *ᵥ WithLp.ofLp p)).re := by
+  rw [EuclideanSpace.inner_eq_star_dotProduct, Matrix.toLpLin_apply, dotProduct_comm]
+
+/-- The real part of the self inner product `star ψ ⬝ᵥ ψ` is the sum of the
+squared moduli of the entries; in particular it is nonnegative. -/
+theorem dotProduct_star_self_re {ι : Type*} [Fintype ι] (ψ : ι → ℂ) :
+    (star ψ ⬝ᵥ ψ).re = ∑ p, ‖ψ p‖ ^ 2 := by
+  rw [dotProduct, Complex.re_sum]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  rw [Pi.star_apply, Complex.star_def, ← Complex.normSq_eq_conj_mul_self,
+    Complex.ofReal_re, Complex.normSq_eq_norm_sq]
+
 end Matrix
 
 namespace EuclideanSpace
@@ -255,6 +295,18 @@ theorem star_dotProduct_self_eq_one_of_norm_eq_one {v : EuclideanSpace ℂ ι} (
   rw [EuclideanSpace.inner_eq_star_dotProduct, hv] at h
   rw [dotProduct_comm]
   simpa using h
+
+/-- The vectors of the eigenbasis of a Hermitian matrix satisfy `star v ⬝ᵥ v = 1`. -/
+theorem _root_.Matrix.IsHermitian.star_eigenvectorBasis_dotProduct_self [DecidableEq ι]
+    {A : Matrix ι ι ℂ} (hA : A.IsHermitian) (i : ι) :
+    star (⇑(hA.eigenvectorBasis i)) ⬝ᵥ ⇑(hA.eigenvectorBasis i) = 1 :=
+  star_dotProduct_self_eq_one_of_norm_eq_one (hA.eigenvectorBasis.orthonormal.1 i)
+
+/-- The squared Euclidean norm of a coordinate vector is `Re (star v ⬝ᵥ v)`. -/
+theorem norm_toLp_sq_eq_re {ι : Type*} [Fintype ι] (v : ι → ℂ) :
+    ‖(WithLp.toLp 2 v : EuclideanSpace ℂ ι)‖ ^ 2 = (star v ⬝ᵥ v).re := by
+  rw [@norm_sq_eq_re_inner ℂ, EuclideanSpace.inner_toLp_toLp, dotProduct_comm]
+  rfl
 
 end EuclideanSpace
 
@@ -413,13 +465,6 @@ theorem Matrix.norm_euclidean_prod_slice_le
   rw [hsum] at hsingle
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _)
     (by norm_num : 2 ≠ 0)).mp hsingle
-
-/-- Polynomial evaluation commutes with `Matrix.toEuclideanCLM`. -/
-theorem Matrix.aeval_toEuclideanCLM {n : Type*} [Fintype n] [DecidableEq n]
-    (X : Matrix n n ℂ) (Q : Polynomial ℂ) :
-    Polynomial.aeval (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := n) X) Q =
-      Matrix.toEuclideanCLM (𝕜 := ℂ) (n := n) (Polynomial.aeval X Q) :=
-  Polynomial.aeval_algHom_apply (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := n)).toAlgEquiv.toAlgHom X Q
 
 end
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.QubitRecurrence
+module
+
+public import QICLean.Channel.Entanglement.QubitRecurrence
 
 /-!
 # Two-qubit Bell basis, bilateral Clifford/CNOT operators, and Z-measurement Kraus families
@@ -29,6 +31,8 @@ operators used in one-way bilateral Bell hashing (Bennett–DiVincenzo–Smolin�
   `QuantumInfo.cnotMatrix_mulVec_bellTensorVec`, and `QuantumInfo.measZAt_mulVec_bellTensorVec` —
   exact action of the local hashing primitives on every Bell basis ket.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker
@@ -283,10 +287,15 @@ theorem bellPauli_mulVec_bellVec (c b : BellBit) :
     (bellPauli c ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ)) *ᵥ bellVec b =
       zSign (b.1 && c.2) • bellVec (bellBitAdd b c) := by
   rcases c with ⟨cu, cv⟩; rcases b with ⟨bu, bv⟩
-  cases cu <;> cases cv <;> cases bu <;> cases bv <;>
-    ext ⟨i, k⟩ <;> fin_cases i <;> fin_cases k <;>
-    simp [bellPauli, bellVec, bellBitAdd, Matrix.mulVec, dotProduct, Fintype.sum_prod_type,
-      Fin.sum_univ_two, Matrix.kroneckerMap_apply]
+  ext ⟨i, k⟩
+  have hentry : ((bellPauli (cu, cv) ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ)) *ᵥ bellVec (bu, bv)) (i, k)
+      = bellPauli (cu, cv) i 0 * bellVec (bu, bv) (0, k) +
+        bellPauli (cu, cv) i 1 * bellVec (bu, bv) (1, k) := by
+    simp [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Matrix.one_apply]
+  have hnot (a : Bool) : zSign (!a) = -zSign a := by cases a <;> simp
+  rw [hentry, Pi.smul_apply, smul_eq_mul]
+  cases cv <;> cases bv <;> cases bu <;> fin_cases i <;> fin_cases k <;>
+    simp [bellPauli, bellVec, bellBitAdd, hnot, mul_comm]
 
 theorem pauliTensor_mulVec_bellTensorVec {m : ℕ} (c x : Fin m → BellBit) :
     (pauliTensor c ⊗ₖ (1 : Matrix (Fin m → Fin 2) (Fin m → Fin 2) ℂ)) *ᵥ bellTensorVec x =
@@ -376,14 +385,24 @@ theorem extractClifford_conjTranspose_mul_self (s : BellBit) :
 theorem extractClifford_mulVec_bellVec (s b : BellBit) :
     (extractClifford s ⊗ₖ (extractClifford s).map star) *ᵥ bellVec b =
       cliffordPhase s b • bellVec (cliffordAction s b) := by
-  have hcube : ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ ^ 3 = (2 : ℂ)⁻¹ * ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ := by
-    rw [pow_succ, pow_two, inv_sqrt_two_mul_self]
   rcases s with ⟨su, sv⟩; rcases b with ⟨u, v⟩
-  cases su <;> cases sv <;> cases u <;> cases v <;>
-    ext ⟨i, j⟩ <;> fin_cases i <;> fin_cases j <;>
-    simp [extractClifford, cliffordPhase, cliffordAction, bellVec, Matrix.mulVec, dotProduct,
-      Fintype.sum_prod_type, Fin.sum_univ_two, Matrix.kroneckerMap_apply] <;>
-    ring_nf <;> simp [hcube, Complex.I_sq] <;> ring
+  cases su
+  · cases sv <;> simp [extractClifford, cliffordPhase, cliffordAction, Matrix.map_one]
+  -- The two nontrivial matrices are `√2⁻¹ • M`, and their two normalizations combine to `1/2`.
+  have hscale (M : Matrix (Fin 2) (Fin 2) ℂ) (i j : Fin 2) :
+      (((((Real.sqrt 2 : ℝ) : ℂ)⁻¹ • M) ⊗ₖ ((((Real.sqrt 2 : ℝ) : ℂ)⁻¹ • M).map star)) *ᵥ
+          bellVec (u, v)) (i, j) =
+        (2 : ℂ)⁻¹ * ∑ k, ∑ l, M i k * star (M j l) * bellVec (u, v) (k, l) := by
+    rw [← inv_sqrt_two_mul_self]
+    simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Matrix.kroneckerMap_apply,
+      Matrix.smul_apply, Matrix.map_apply, smul_eq_mul, star_mul', Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun l _ ↦ ?_
+    simp
+    ring
+  cases sv <;> ext ⟨i, j⟩ <;> simp only [extractClifford] <;> rw [hscale] <;>
+    simp only [Fin.sum_univ_two, Pi.smul_apply, smul_eq_mul] <;>
+    cases u <;> cases v <;> fin_cases i <;> fin_cases j <;>
+    simp [cliffordPhase, cliffordAction, bellVec] <;> ring
 
 /-- Tensor product of `extractClifford (s j)` across `n` qubits. -/
 noncomputable def cliffordTensor {n : ℕ} (s : Fin n → BellBit) :
@@ -536,151 +555,91 @@ def cnotAction {m : ℕ} (s y : Fin (m + 1) → BellBit) (j : Fin (m + 1)) : Bel
   else
     (xor (y j).1 (if s j ≠ (false, false) then (y (hashPivot s)).1 else false), (y j).2)
 
+/-- The CNOT fan-in on bit strings: add to the pivot bit the parity of the other active bits. -/
+private def fanIn {m : ℕ} (s : Fin (m + 1) → BellBit) (f : Fin (m + 1) → Bool) :
+    Fin (m + 1) → Bool :=
+  Function.update f (hashPivot s) (xor (f (hashPivot s))
+    (bitParity (Finset.univ.filter fun j ↦ j ≠ hashPivot s ∧ s j ≠ (false, false)) f))
+
+private theorem fin2ToBool_cnotPerm {m : ℕ} (s : Fin (m + 1) → BellBit)
+    (a : Fin (m + 1) → Fin 2) (j : Fin (m + 1)) :
+    fin2ToBool (cnotPerm s a j) = fanIn s (fun i ↦ fin2ToBool (a i)) j := by
+  by_cases hj : j = hashPivot s
+  · subst hj; simp [fanIn, fin2ToBool_cnotPerm_pivot]
+  · simp [fanIn, cnotPerm_apply_ne s a hj, hj]
+
+private theorem cnotAction_snd {m : ℕ} (s y : Fin (m + 1) → BellBit) (j : Fin (m + 1)) :
+    (cnotAction s y j).2 = fanIn s (fun i ↦ (y i).2) j := by
+  by_cases hj : j = hashPivot s
+  · subst hj; simp [fanIn, cnotAction]
+  · simp [fanIn, cnotAction, hj]
+
+private theorem fanIn_xor {m : ℕ} (s : Fin (m + 1) → BellBit) (f g : Fin (m + 1) → Bool) :
+    fanIn s (fun j ↦ xor (f j) (g j)) = fun j ↦ xor (fanIn s f j) (fanIn s g j) := by
+  funext j
+  by_cases hj : j = hashPivot s
+  · subst hj
+    simp only [fanIn, Function.update_self, bitParity_xor, Bool.xor_assoc, Bool.xor_left_comm]
+  · simp [fanIn, hj]
+
+private theorem fanIn_fanIn {m : ℕ} (s : Fin (m + 1) → BellBit) (f : Fin (m + 1) → Bool) :
+    fanIn s (fanIn s f) = f := by
+  funext j
+  by_cases hj : j = hashPivot s
+  · subst hj
+    rw [fanIn, Function.update_self, bitParity_congr rfl (g := f) fun i hi ↦
+      Function.update_of_ne (Finset.mem_filter.mp hi).2.1 _ _]
+    simp [fanIn]
+  · simp [fanIn, hj]
+
+/-- The fan-in moves from the bits `f` to the phase bits `(y j).1`. -/
+private theorem prod_zSign_fanIn {m : ℕ} (s y : Fin (m + 1) → BellBit)
+    (f : Fin (m + 1) → Bool) :
+    ∏ j, zSign ((y j).1 && fanIn s f j) = ∏ j, zSign ((cnotAction s y j).1 && f j) := by
+  set active := Finset.univ.filter fun j ↦ j ≠ hashPivot s ∧ s j ≠ (false, false) with hactive
+  have hl (j : Fin (m + 1)) : zSign ((y j).1 && fanIn s f j) = zSign ((y j).1 && f j) *
+      if j = hashPivot s then ∏ i ∈ active, zSign ((y (hashPivot s)).1 && f i) else 1 := by
+    by_cases hj : j = hashPivot s
+    · subst hj
+      simp [fanIn, Bool.and_xor_distrib_left, zSign_xor, ← bitParity_and_left, zSign_bitParity,
+        ← hactive]
+    · simp [fanIn, hj]
+  have hr (j : Fin (m + 1)) : zSign ((cnotAction s y j).1 && f j) = zSign ((y j).1 && f j) *
+      if j ∈ active then zSign ((y (hashPivot s)).1 && f j) else 1 := by
+    by_cases hj : j = hashPivot s
+    · subst hj; simp [cnotAction, hactive]
+    · by_cases hs : s j = (false, false) <;>
+        simp [cnotAction, hactive, hj, hs, Bool.and_xor_distrib_right, zSign_xor]
+  simp only [hl, hr, Finset.prod_mul_distrib, Finset.prod_ite_eq', Finset.mem_univ, ↓reduceIte,
+    Finset.prod_ite_mem, Finset.univ_inter]
+
 theorem cnotMatrix_mulVec_bellTensorVec {m : ℕ} (s y : Fin (m + 1) → BellBit) :
     (cnotMatrix s ⊗ₖ cnotMatrix s) *ᵥ bellTensorVec y =
       bellTensorVec (cnotAction s y) := by
   ext ⟨a, b⟩
-  simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Matrix.kroneckerMap_apply,
-    cnotMatrix, Matrix.of_apply]
-  rw [Finset.sum_eq_single (cnotPerm s a)]
-  · rw [Finset.sum_eq_single (cnotPerm s b)]
-    · simp only [↓reduceIte, mul_one, one_mul, bellTensorVec, bellVec]
-      let active := Finset.univ.filter fun i : Fin (m + 1) ↦
-        i ≠ hashPivot s ∧ s i ≠ (false, false)
-      have hcond_iff :
-          (∀ j : Fin (m + 1), fin2ToBool (a j) = xor (fin2ToBool (b j)) (cnotAction s y j).2) ↔
-          (∀ j : Fin (m + 1), fin2ToBool (cnotPerm s a j) =
-            xor (fin2ToBool (cnotPerm s b j)) (y j).2) := by
-        constructor
-        · intro hcond j
-          by_cases hj : j = hashPivot s
-          · subst hj
-            rw [fin2ToBool_cnotPerm_pivot, fin2ToBool_cnotPerm_pivot]
-            have hp := hcond (hashPivot s)
-            simp only [cnotAction, ↓reduceIte] at hp
-            have hpar : bitParity active (fun i ↦ fin2ToBool (a i)) =
-                xor (bitParity active (fun i ↦ fin2ToBool (b i)))
-                  (bitParity active (fun i ↦ (y i).2)) := by
-              rw [← bitParity_xor]
-              refine bitParity_congr rfl fun i hi ↦ ?_
-              have hhi := hcond i
-              simpa only [cnotAction, (Finset.mem_filter.mp hi).2.1, ↓reduceIte] using hhi
-            change xor (fin2ToBool (a (hashPivot s))) (bitParity active (fun i ↦ fin2ToBool (a i)))
-              = xor (xor (fin2ToBool (b (hashPivot s)))
-                  (bitParity active (fun i ↦ fin2ToBool (b i)))) (y (hashPivot s)).2
-            rw [hp, hpar]
-            cases fin2ToBool (b (hashPivot s)) <;> cases (y (hashPivot s)).2 <;>
-              cases bitParity active (fun i ↦ fin2ToBool (b i)) <;>
-              cases bitParity active (fun i ↦ (y i).2) <;> rfl
-          · rw [cnotPerm_apply_ne s a hj, cnotPerm_apply_ne s b hj]
-            simpa only [cnotAction, hj, ↓reduceIte] using hcond j
-        · intro hcond' j
-          by_cases hj : j = hashPivot s
-          · subst hj
-            have hp := hcond' (hashPivot s)
-            rw [fin2ToBool_cnotPerm_pivot, fin2ToBool_cnotPerm_pivot] at hp
-            simp only [cnotAction, ↓reduceIte]
-            have hpar : bitParity active (fun i ↦ fin2ToBool (a i)) =
-                xor (bitParity active (fun i ↦ fin2ToBool (b i)))
-                  (bitParity active (fun i ↦ (y i).2)) := by
-              rw [← bitParity_xor]
-              refine bitParity_congr rfl fun i hi ↦ ?_
-              have hhi := hcond' i
-              rwa [cnotPerm_apply_ne s a (Finset.mem_filter.mp hi).2.1,
-                cnotPerm_apply_ne s b (Finset.mem_filter.mp hi).2.1] at hhi
-            change fin2ToBool (a (hashPivot s)) =
-              xor (fin2ToBool (b (hashPivot s)))
-                (xor (y (hashPivot s)).2 (bitParity active (fun i ↦ (y i).2)))
-            change xor (fin2ToBool (a (hashPivot s))) (bitParity active (fun i ↦ fin2ToBool (a i)))
-              = xor (xor (fin2ToBool (b (hashPivot s)))
-                  (bitParity active (fun i ↦ fin2ToBool (b i)))) (y (hashPivot s)).2 at hp
-            rw [hpar] at hp
-            cases h1 : fin2ToBool (a (hashPivot s)) <;>
-              cases h2 : fin2ToBool (b (hashPivot s)) <;>
-              cases h3 : (y (hashPivot s)).2 <;>
-              cases h4 : bitParity active (fun i ↦ fin2ToBool (b i)) <;>
-              cases h5 : bitParity active (fun i ↦ (y i).2) <;>
-              simp_all
-          · have hhj := hcond' j
-            rw [cnotPerm_apply_ne s a hj, cnotPerm_apply_ne s b hj] at hhj
-            simpa only [cnotAction, hj, ↓reduceIte] using hhj
-      by_cases hcond : ∀ j : Fin (m + 1),
-          fin2ToBool (a j) = xor (fin2ToBool (b j)) (cnotAction s y j).2
-      · have hcond' := hcond_iff.mp hcond
-        have hlhs :
-            (∏ j : Fin (m + 1),
-              if fin2ToBool (cnotPerm s a j) = xor (fin2ToBool (cnotPerm s b j)) (y j).2 then
-                ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ * zSign ((y j).1 && fin2ToBool (cnotPerm s a j))
-              else 0) =
-            (∏ _ : Fin (m + 1), ((Real.sqrt 2 : ℝ) : ℂ)⁻¹) *
-              zSign (bitParity Finset.univ fun j ↦ (y j).1 && fin2ToBool (cnotPerm s a j)) := by
-          rw [zSign_bitParity, ← Finset.prod_mul_distrib]
-          exact Finset.prod_congr rfl fun j _ ↦ by simp [hcond' j]
-        have hrhs :
-            (∏ j : Fin (m + 1),
-              if fin2ToBool (a j) = xor (fin2ToBool (b j)) (cnotAction s y j).2 then
-                ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ * zSign ((cnotAction s y j).1 && fin2ToBool (a j))
-              else 0) =
-            (∏ _ : Fin (m + 1), ((Real.sqrt 2 : ℝ) : ℂ)⁻¹) *
-              zSign (bitParity Finset.univ fun j ↦ (cnotAction s y j).1 && fin2ToBool (a j)) := by
-          rw [zSign_bitParity, ← Finset.prod_mul_distrib]
-          exact Finset.prod_congr rfl fun j _ ↦ by simp [hcond j]
-        rw [hlhs, hrhs]
-        congr 2
-        rw [← bitParity_erase (Finset.mem_univ (hashPivot s)),
-          ← bitParity_erase (Finset.mem_univ (hashPivot s))]
-        rw [fin2ToBool_cnotPerm_pivot]
-        have h1 : (cnotAction s y (hashPivot s)).1 = (y (hashPivot s)).1 := by simp [cnotAction]
-        rw [h1, Bool.and_xor_distrib_left, ← bitParity_and_left]
-        have her1 :
-            bitParity (Finset.univ.erase (hashPivot s))
-              (fun j ↦ (y j).1 && fin2ToBool (cnotPerm s a j)) =
-            bitParity (Finset.univ.erase (hashPivot s))
-              (fun j ↦ (y j).1 && fin2ToBool (a j)) :=
-          bitParity_congr rfl fun j hj ↦ by rw [cnotPerm_apply_ne s a (Finset.ne_of_mem_erase hj)]
-        have her2 :
-            bitParity (Finset.univ.erase (hashPivot s))
-              (fun j ↦ (cnotAction s y j).1 && fin2ToBool (a j)) =
-            xor (bitParity (Finset.univ.erase (hashPivot s))
-                  (fun j ↦ (y j).1 && fin2ToBool (a j)))
-              (bitParity active (fun j ↦ (y (hashPivot s)).1 && fin2ToBool (a j))) := by
-          have hsub :
-              bitParity active (fun j ↦ (y (hashPivot s)).1 && fin2ToBool (a j)) =
-              bitParity (Finset.univ.erase (hashPivot s))
-                (fun j ↦ (if s j ≠ (false, false) then (y (hashPivot s)).1 else false) &&
-                  fin2ToBool (a j)) := by
-            have hact_sub : active ⊆ Finset.univ.erase (hashPivot s) := fun j hj ↦
-              Finset.mem_erase.mpr ⟨(Finset.mem_filter.mp hj).2.1, Finset.mem_univ j⟩
-            rw [← bitParity_subset hact_sub]
-            · refine bitParity_congr rfl fun j hj ↦ ?_
-              simp [(Finset.mem_filter.mp hj).2.2]
-            · intro j hj hnot
-              have hs0 : s j = (false, false) := by
-                by_contra hne
-                exact hnot (Finset.mem_filter.mpr
-                  ⟨Finset.mem_univ j, Finset.ne_of_mem_erase hj, hne⟩)
-              simp [hs0]
-          rw [hsub, ← bitParity_xor]
-          refine bitParity_congr rfl fun j hj ↦ ?_
-          simp only [cnotAction, Finset.ne_of_mem_erase hj, ↓reduceIte, Bool.and_xor_distrib_right]
-        rw [her1, her2]
-        cases (y (hashPivot s)).1 && fin2ToBool (a (hashPivot s)) <;>
-          cases bitParity active (fun j ↦ (y (hashPivot s)).1 && fin2ToBool (a j)) <;>
-          cases bitParity (Finset.univ.erase (hashPivot s))
-            (fun j ↦ (y j).1 && fin2ToBool (a j)) <;> rfl
-      · have hnot : ¬ ∀ j : Fin (m + 1),
-            fin2ToBool (cnotPerm s a j) = xor (fin2ToBool (cnotPerm s b j)) (y j).2 :=
-          fun h' ↦ hcond (hcond_iff.mpr h')
-        push Not at hcond hnot
-        obtain ⟨j1, hj1⟩ := hnot
-        obtain ⟨j2, hj2⟩ := hcond
-        rw [Finset.prod_eq_zero (Finset.mem_univ j1) (by simp [hj1]),
-          Finset.prod_eq_zero (Finset.mem_univ j2) (by simp [hj2])]
-    · intro v _ hv; simp [hv]
-    · simp
-  · intro u _ hu
-    refine Finset.sum_eq_zero fun v _ ↦ by simp [hu]
-  · simp
+  have hval : ((cnotMatrix s ⊗ₖ cnotMatrix s) *ᵥ bellTensorVec y) (a, b) =
+      bellTensorVec y (cnotPerm s a, cnotPerm s b) := by
+    simp [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, cnotMatrix]
+  have hprod (z : Fin (m + 1) → BellBit) (f g : Fin (m + 1) → Bool) :
+      (∏ j, if f j = xor (g j) (z j).2 then
+        ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ * zSign ((z j).1 && f j) else 0) =
+      if f = fun j ↦ xor (g j) (z j).2 then
+        (∏ _j : Fin (m + 1), ((Real.sqrt 2 : ℝ) : ℂ)⁻¹) * ∏ j, zSign ((z j).1 && f j) else 0 := by
+    split_ifs with h
+    · rw [← Finset.prod_mul_distrib]
+      exact Finset.prod_congr rfl fun j _ ↦ ite_eq_left (congrFun h j)
+    · obtain ⟨j, hj⟩ := Function.ne_iff.mp h
+      exact Finset.prod_eq_zero (Finset.mem_univ j) (ite_eq_right hj)
+  -- The support condition is transported by the involution `fanIn s`, the phase by its transpose.
+  have hiff (f g v : Fin (m + 1) → Bool) : (fanIn s f = fun j ↦ xor (fanIn s g j) (v j)) ↔
+      f = fun j ↦ xor (g j) (fanIn s v j) := by
+    constructor <;> intro h
+    · rw [← fanIn_fanIn s f, h, fanIn_xor, fanIn_fanIn]
+    · rw [h, fanIn_xor, fanIn_fanIn]
+  rw [hval]
+  simp only [bellTensorVec, bellVec, fin2ToBool_cnotPerm]
+  rw [hprod, hprod]
+  simp only [hiff, cnotAction_snd, prod_zSign_fanIn]
 
 /-- Computational-basis Z-measurement Kraus operator on coordinate `k` (discarding coordinate `k`
 via `k.succAbove`). -/

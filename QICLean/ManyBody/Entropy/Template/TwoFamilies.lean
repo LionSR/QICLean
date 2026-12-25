@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Template.Defs
-import QICLean.ManyBody.Entropy.RegionEntropy
+module
+
+public import QICLean.ManyBody.Sites.Template.Defs
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.Algebra.Combinatorics.OrderedSetFunction
 import QICLean.ManyBody.Entropy.TwoFamilies
 
 /-!
@@ -23,6 +26,8 @@ Lemma 11.1 (`geometry:cancellation`), `10-geometry.tex` lines 98–140, source r
 
 The proofs are independently written; no OpenAI Lean proof code is adapted.
 -/
+
+@[expose] public section
 
 section
 open scoped BigOperators

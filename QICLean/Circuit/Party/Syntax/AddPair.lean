@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Config
-import QICLean.Analysis.Norm.VectorPreparation
-import QICLean.Algebra.Kronecker.PiKronecker
+module
+
+public import QICLean.ManyBody.Sites.Config
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import Aesop
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Fresh factors in front of the bases of two parties
@@ -43,6 +47,8 @@ its configurations are pairs of a configuration of the fresh factors and a confi
 * Polynomial-PEPS manuscript (September 24, 2026), `04-compression.tex`, lines 32–35 (pair
   sources and pair effects).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator
@@ -278,7 +284,7 @@ def addPairMatrix [Fintype A] [Fintype B] (C : ∀ s, Matrix (Y' s) (Y s) ℂ) (
 theorem norm_addPairMatrix_le [Fintype A] [Fintype B] [∀ s, Fintype (Y s)]
     [∀ s, DecidableEq (Y s)] [∀ s, Fintype (Y' s)] (C : ∀ s, Matrix (Y' s) (Y s) ℂ) (s : P) :
     ‖addPairMatrix hpq A B C s‖ ≤ ‖C s‖ :=
-  (l2_opNorm_reindex_le _ _ _).trans (l2_opNorm_one_kronecker_le (C s))
+  (l2_opNorm_reindex _ _ _).le.trans (l2_opNorm_one_kronecker_le (C s))
 
 /-- **The product of the party operations beside the fresh factors** is `1 ⊗ ⊗_s C s`, read
 along `addPairConfigEquiv`. -/

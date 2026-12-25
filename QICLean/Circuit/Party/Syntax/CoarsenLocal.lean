@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.Restrict
-import QICLean.Circuit.Party.Syntax.OnCell
+module
+
+public import QICLean.Circuit.Party.Syntax.Restrict
+public import QICLean.Circuit.Party.Syntax.OnCell
+public import QICLean.Circuit.Party.Syntax.Local
 
 /-!
 # Party operations of coarsened, framed and restricted circuits
@@ -23,8 +26,7 @@ circuits built from a local circuit by the operations of the syntax.
   (`Word.partyOp_coarsen_apply_of_forall_ne`), and on a region of blocks it is the region
   operation of the preimage (`Word.regionOp_coarsen`).
 * Restriction and cells: the party operations of a restricted word are those of the word
-  (`Word.partyOp_restrict`); a local word on the parties of a cell, run inside all parties, has
-  the party operations of the word on the cell and the identity elsewhere (`Word.partyOp_onCell`).
+  (`Word.partyOp_restrict`).
 * A local circuit acts at a party that none of its operations names as the identification of
   the two equal bases (`PartyCircuit.partyOp_of_notMem_parties`); the parties of a coarsened word
   lie in the image of the parties of the word (`Word.parties_coarsen_subset`). Equality fails:
@@ -39,13 +41,13 @@ along the identification of the two (`Word.op_coarsen_frame`).
 
 ## Main results
 
-* `QuantumCircuit.Party.PartyCircuit.partyOp_comp` and the other rules, `regionOp_localOps`.
-* `QuantumCircuit.Party.PartyCircuit.partyOp_frame`, `regionOp_frame`, `isLocal_frame`.
+* `QuantumCircuit.Party.PartyCircuit.partyOp_comp` and the other rules.
+* `QuantumCircuit.Party.PartyCircuit.partyOp_frame`, `regionOp_frame`.
 * `QuantumCircuit.Party.PartyCircuit.partyOp_of_notMem_parties`.
 * `QuantumCircuit.Party.Word.partyOp_coarsen`, `partyOp_coarsen_of_fiber`,
-  `partyOp_coarsen_apply_of_forall_ne`, `regionOp_coarsen`, `isLocal_coarsen`,
-  `parties_coarsen_subset`, `op_coarsen_frame`, `partyOp_onCell`.
-* `QuantumCircuit.Party.Word.partyOp_restrict`, `isLocal_restrict`, `op_apply_of_isEmpty`.
+  `partyOp_coarsen_apply_of_forall_ne`, `regionOp_coarsen`,
+  `parties_coarsen_subset`, `op_coarsen_frame`.
+* `QuantumCircuit.Party.Word.partyOp_restrict`, `op_apply_of_isEmpty`.
 
 ## References
 
@@ -53,6 +55,8 @@ along the identification of the two (`Word.op_coarsen_frame`).
   lines 233–251 (the local maps of a source-free word collected by party), lines 383–434 (the
   affected and exterior blocks).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker
@@ -88,12 +92,6 @@ omit [GateFamily G] in
 variable [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
 
 omit [GateFamily G] in
-/-- A gate has the operation `0` at every party. -/
-@[simp] theorem partyOp_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : G D X Y) (p : P) :
-    (gate D hY g).partyOp p = 0 :=
-  rfl
-
-omit [GateFamily G] in
 /-- The party operations of one local operation are its party family. -/
 @[simp] theorem partyOp_localOp (q : P) (hY : ∀ s ≠ q, Y s = X s) (A : Matrix (Y q) (X q) ℂ) :
     (localOp (G := G) q hY A).partyOp = localOpFamily q hY A :=
@@ -103,13 +101,6 @@ omit [GateFamily G] in
 /-- The party operations of local operations at every party are those operations. -/
 @[simp] theorem partyOp_localOps (A : ∀ p, Matrix (Y p) (X p) ℂ) :
     (localOps (G := G) A).partyOp = A :=
-  rfl
-
-omit [GateFamily G] in
-/-- The region operation of local operations at every party is their Kronecker product over
-the region. -/
-@[simp] theorem regionOp_localOps (A : ∀ p, Matrix (Y p) (X p) ℂ) (R : Finset P) :
-    (localOps (G := G) A).regionOp R = piKronecker fun p : {p // p ∈ R} ↦ A p :=
   rfl
 
 omit [GateFamily G] in
@@ -197,16 +188,6 @@ theorem regionOp_frame [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)] (c : Pa
   simp only [regionOp, partyOp_frame]
   rw [piKronecker_kronecker, piKronecker_one]
 
-omit [DecidableEq P] in
-/-- A framed circuit is local exactly when the circuit is. -/
-@[simp] theorem isLocal_frame : {X Y : P → Type} → [∀ p, Fintype (X p)] →
-    [∀ p, DecidableEq (X p)] → (c : PartyCircuit G X Y) → (c.frame W).IsLocal ↔ c.IsLocal
-  | _, _, _, _, done _ => Iff.rfl
-  | _, _, _, _, @gate _ _ _ _ _ _ _ _ _ => Iff.rfl
-  | _, _, _, _, @localOp _ _ _ _ _ _ _ _ _ => Iff.rfl
-  | _, _, _, _, @localOps _ _ _ _ _ _ _ => Iff.rfl
-  | _, _, _, _, @comp _ _ _ _ _ _ _ c c' => and_congr (isLocal_frame c) (isLocal_frame c')
-
 end Frame
 
 end PartyCircuit
@@ -216,16 +197,6 @@ end PartyCircuit
 namespace Word
 
 variable [Fintype P] {Q : Type} [DecidableEq Q] (f : P → Q)
-
-/-- **A coarsened local word is local.** -/
-theorem isLocal_coarsen : {X Y : P → Type} → [∀ p, Fintype (X p)] → [∀ p, DecidableEq (X p)] →
-    {w : Word X Y} → PartyCircuit.IsLocal w → PartyCircuit.IsLocal (coarsen f w)
-  | _, _, _, _, .done _, _ => trivial
-  | _, _, _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ _, hw => hw.elim
-  | _, _, _, _, @PartyCircuit.localOp _ _ _ _ _ _ _ _ _, _ => trivial
-  | _, _, _, _, @PartyCircuit.localOps _ _ _ _ _ _ _, _ => trivial
-  | _, _, _, _, @PartyCircuit.comp _ _ _ _ _ _ _ _ _, hw =>
-    ⟨isLocal_coarsen hw.1, isLocal_coarsen hw.2⟩
 
 /-- **The party operation at a block of a coarsened local word is the region operation of the
 word on the block.** The basis of the block `b` is the configurations of `f⁻¹{b}`. Source:
@@ -323,9 +294,7 @@ theorem regionOp_coarsen {X Y : P → Type} [∀ p, Fintype (X p)] [∀ p, Decid
   ext z z'
   simp only [reindex_apply, submatrix_apply, Equiv.symm_symm, PartyCircuit.regionOp,
     piKronecker_apply]
-  rw [Finset.prod_congr rfl fun b _ ↦
-    congrFun (congrFun (partyOp_coarsen f w hw b.val) (z b)) (z' b)]
-  simp only [PartyCircuit.regionOp, piKronecker_apply]
+  simp only [partyOp_coarsen f w hw, PartyCircuit.regionOp, piKronecker_apply]
   rw [← Fintype.prod_sigma (fun s : (Σ b : {b // b ∈ R}, {v // v ∈ blockPreimage f {b.val}}) ↦
     w.partyOp s.2.val (z s.1 s.2) (z' s.1 s.2))]
   exact (Fintype.prod_equiv e _ _ fun _ ↦ rfl).symm
@@ -385,35 +354,6 @@ theorem op_coarsen_frame [Fintype Q] (W : P → Type) [∀ p, Fintype (W p)] [�
   simp only [reindex_apply, submatrix_apply, Equiv.symm_symm, Equiv.trans_apply,
     Equiv.apply_symm_apply]
 
-omit [Fintype P] in
-/-- **The party operations of a local word run on its cell**: those of the word at the parties of
-the cell, and the identification of the equal bases at the other parties. -/
-theorem partyOp_onCell (D : Finset P) {X Y : P → Type} [∀ p, Fintype (X p)]
-    [∀ p, DecidableEq (X p)] [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
-    (hY : ∀ s ∉ D, Y s = X s) (w : Word (fun s : ↥D ↦ X s) (fun s : ↥D ↦ Y s))
-    (hw : PartyCircuit.IsLocal w) (p : P) :
-    (onCell D hY w).partyOp p =
-      if h : p ∈ D then w.partyOp ⟨p, h⟩ else (Equiv.cast (hY p h)).toPEquiv.toMatrix := by
-  rw [onCell, PartyCircuit.partyOp_comp, PartyCircuit.partyOp_comp, PartyCircuit.partyOp_frame,
-    partyOp_coarsen Subtype.val w hw]
-  change (cellEquiv D X Y hY p).toPEquiv.toMatrix * (((1 : Matrix (p ∉ D → X p) _ ℂ) ⊗ₖ _) *
-    (cellEquiv D X X (fun _ _ ↦ rfl) p).symm.toPEquiv.toMatrix) = _
-  rw [PEquiv.toMatrix_toPEquiv_mul, PEquiv.mul_toMatrix_toPEquiv]
-  ext y x
-  simp only [submatrix_apply, id, Equiv.symm_symm, kroneckerMap_apply, Matrix.one_apply,
-    PartyCircuit.regionOp, piKronecker_apply]
-  by_cases hp : p ∈ D
-  · have hk : (⟨p, hp⟩ : ↥D) ∈ blockPreimage (Subtype.val : ↥D → P) {p} := by simp
-    rw [dite_eq_left hp, ite_eq_left (funext fun h ↦ (h hp).elim), one_mul,
-      Fintype.prod_eq_single (⟨⟨p, hp⟩, hk⟩ : {k // k ∈ blockPreimage (Subtype.val : ↥D → P) {p}})
-        fun k hk' ↦ absurd (Subtype.ext (Subtype.ext
-          ((mem_blockPreimage_singleton Subtype.val).mp k.property))) hk']
-    rfl
-  · rw [dite_eq_right hp, Finset.prod_eq_one
-      fun (k : {k // k ∈ blockPreimage (Subtype.val : ↥D → P) {p}}) _ ↦
-        (hp ((mem_blockPreimage_singleton Subtype.val).mp k.property ▸
-          k.val.property)).elim, mul_one]
-    simp [cellEquiv, PEquiv.toMatrix_apply, funext_iff, hp, eq_comm]
 end Word
 
 /-! ### Restricted words and words on no parties -/
@@ -441,16 +381,6 @@ theorem partyOp_restrict : {X Y : P → Type} → [∀ p, DecidableEq (X p)] →
   | _, _, _, @PartyCircuit.comp _ _ _ _ _ _ _ w w', h, v => by
     rw [restrict, PartyCircuit.partyOp_comp, PartyCircuit.partyOp_comp,
       partyOp_restrict w h.1 v, partyOp_restrict w' h.2 v]
-
-/-- A restricted word is local exactly when the word is. -/
-@[simp] theorem isLocal_restrict : {X Y : P → Type} → (w : Word X Y) → (h : w.UsesOnly ↑S) →
-    PartyCircuit.IsLocal (restrict S w h) ↔ PartyCircuit.IsLocal w
-  | _, _, .done _, _ => Iff.rfl
-  | _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ _, _ => Iff.rfl
-  | _, _, @PartyCircuit.localOp _ _ _ _ _ _ _ _ _, _ => Iff.rfl
-  | _, _, @PartyCircuit.localOps _ _ _ _ _ _ _, _ => Iff.rfl
-  | _, _, @PartyCircuit.comp _ _ _ _ _ _ _ w w', h =>
-    and_congr (isLocal_restrict w h.1) (isLocal_restrict w' h.2)
 
 /-- **A word on a type of no parties has every entry of its operator equal to `1`**: each
 system has one configuration, and the word has no pair source. -/

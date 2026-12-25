@@ -3,12 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Spectral.Gap.DoubledSystemGap
+public import QICLean.Entropy.MutualInformation.EffectMutualInformation
+public import Mathlib.Analysis.CStarAlgebra.Spectrum
+public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
 import QICLean.Algebra.Matrix.KroneckerEmbed
-import QICLean.Spectral.Gap.DoubledSystemGap
 import QICLean.Spectral.Filter.Gaussian.GroundEstimate
-import QICLean.Entropy.MutualInformation.PhysicalBufferOverlap
-import Mathlib.Analysis.CStarAlgebra.Spectrum
 import QICLean.Analysis.Parameter.ParameterChoice
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Gaussian filtering on the original physical buffer
@@ -35,19 +40,9 @@ It also contains the following results.
   ground state.
 -/
 
+@[expose] public section
+
 section PhysicalBuffer
-
-/-
-Source: peps-02-information-adc7f124.tex, lines 415–421.
-Reuse: Hermitian closure under addition and real scalar multiplication.
-
-Source: peps-02-information-adc7f124.tex, lines 415–425.
-Reuse: local doubled gap, coordinate regrouping, and unitary conjugation.
-
-Source: peps-02-information-adc7f124.tex, lines 402–452.
-Reuse: local physical-buffer overlap, derived ground pair, Gaussian integral estimates,
-and Mathlib contractivity of star-algebra homomorphisms.
--/
 
 open Complex Matrix
 open scoped InnerProductSpace Matrix.Norms.L2Operator NNReal ComplexOrder Kronecker
@@ -108,12 +103,12 @@ theorem physicalBuffer_ground_pair
   have hΩsum : ∑ i, ‖Ω i‖ ^ 2 = 1 := by
     calc
       _ = ‖WithLp.toLp 2 Ω‖ ^ 2 := (EuclideanSpace.norm_sq_eq _).symm
-      _ = 1 := by rw [norm_toLp_sq, hΩ]; rfl
+      _ = 1 := by rw [EuclideanSpace.norm_toLp_sq_eq_re, hΩ]; rfl
   have hψ : ‖WithLp.toLp 2 ψ‖ = 1 := by
     have hs : ‖WithLp.toLp 2 ψ‖ ^ 2 = 1 := by
-      rw [norm_toLp_sq, star_doubledRegroup_dotProduct, hΩ]
+      rw [EuclideanSpace.norm_toLp_sq_eq_re, star_doubledRegroup_dotProduct, hΩ]
       norm_num
-    nlinarith [norm_nonneg (WithLp.toLp 2 ψ)]
+    nlinarith only [hs, norm_nonneg (WithLp.toLp 2 ψ)]
   have hKψ : K *ᵥ ψ = ((2 * E₀ : ℝ) : ℂ) • ψ := by
     change reindex e e (doubledHamiltonian H) *ᵥ (doubledVector Ω ∘ e.symm) = _
     rw [reindex_mulVec, doubledHamiltonian_mulVec heigen]
@@ -309,9 +304,8 @@ theorem physicalBuffer_filter_of_le {Δ r a T₀ : ℝ} (hΔ : 0 < Δ) (hr : 0 �
   have ha : 0 < a := by
     by_contra h
     have : a * Δ ^ 2 / 2 ≤ 0 := by
-      have := sq_nonneg Δ
       have : a ≤ 0 := not_lt.mp h
-      nlinarith
+      nlinarith only [h]
     linarith
   intro R C Q _ _ _ _ _ _ H Ω E₀ b hΩ heigen hgapΩ hb hbound
   obtain ⟨W, z, hWherm, hW, hz, hoverlap, hfilter⟩ :=
@@ -328,7 +322,7 @@ theorem physicalBuffer_filter_of_le {Δ r a T₀ : ℝ} (hΔ : 0 < Δ) (hr : 0 �
       2 * Real.exp (-T ^ 2 / (2 * (h : ℝ))) ≤
         3 * Real.exp (-10 * b) * L ^ (-r) := by
     rw [hh]
-    nlinarith only [hs.2.2.1, hs.2.2.2]
+    linarith only [hs.2.2.1, hs.2.2.2]
   refine ⟨hh, ?_, hs.2.1, hM, hforward.trans hsum, hreverse.trans hsum⟩
   rw [hh]
   exact hs.1

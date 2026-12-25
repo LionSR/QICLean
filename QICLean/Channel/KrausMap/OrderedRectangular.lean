@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausCPTP
+module
+
+public import QICLean.Channel.Basic
 
 /-!
 # Ordered intervals of rectangular channels
@@ -16,6 +18,8 @@ spaces. The empty interval is the identity on its actual endpoint space.
 
 * Wolf, *Quantum Channels & Operations*, Chapter 2, composition of quantum channels.
 -/
+
+@[expose] public section
 
 namespace Matrix
 
@@ -75,33 +79,33 @@ theorem channelInterval_shift (k : ℕ) {a b : ℕ} (h : a ≤ b) :
     exact (channelInterval_succ E (Nat.add_le_add_left h k)).symm
 
 /-- Complete positivity is preserved through an interval of changing matrix spaces. -/
-theorem channelInterval_isKrausCP {a b : ℕ} (h : a ≤ b)
-    (hE : ∀ i, a ≤ i → i < b → IsKrausCP (E i)) :
-    IsKrausCP (channelInterval E a b h) := by
+theorem channelInterval_isCPMap {a b : ℕ} (h : a ≤ b)
+    (hE : ∀ i, a ≤ i → i < b → IsCPMap (E i)) :
+    IsCPMap (channelInterval E a b h) := by
   revert hE
   induction h with
   | refl =>
     intro _
-    simpa using (isKrausCPTP_id (α := Fin (D a))).isKrausCP
+    simpa using (isChannel_id (α := Fin (D a))).cp
   | @step b h ih =>
     intro hE
     rw [channelInterval_succ E h]
-    exact isKrausCP_comp (hE b h (Nat.lt_succ_self b))
-      (ih fun i hai hib => hE i hai (Nat.lt_succ_of_lt hib))
+    exact (ih fun i hai hib => hE i hai (Nat.lt_succ_of_lt hib)).comp
+      (hE b h (Nat.lt_succ_self b))
 
 /-- Trace preservation and complete positivity hold on every actual interval. -/
-theorem channelInterval_isKrausCPTP {a b : ℕ} (h : a ≤ b)
-    (hE : ∀ i, a ≤ i → i < b → IsKrausCPTP (E i)) :
-    IsKrausCPTP (channelInterval E a b h) := by
+theorem channelInterval_isChannel {a b : ℕ} (h : a ≤ b)
+    (hE : ∀ i, a ≤ i → i < b → IsChannel (E i)) :
+    IsChannel (channelInterval E a b h) := by
   revert hE
   induction h with
   | refl =>
     intro _
-    simpa using (isKrausCPTP_id (α := Fin (D a)))
+    simpa using (isChannel_id (α := Fin (D a)))
   | @step b h ih =>
     intro hE
     rw [channelInterval_succ E h]
-    exact isKrausCPTP_comp (hE b h (Nat.lt_succ_self b))
+    exact isChannel_comp (hE b h (Nat.lt_succ_self b))
       (ih fun i hai hib => hE i hai (Nat.lt_succ_of_lt hib))
 
 end Matrix

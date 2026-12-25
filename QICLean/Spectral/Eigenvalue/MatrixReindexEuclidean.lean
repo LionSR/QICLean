@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.Orthogonal
-import Mathlib.LinearAlgebra.Eigenspace.Basic
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.Orthogonal
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Eigenspaces and kernels under reindexing
@@ -26,6 +28,8 @@ The statements of `Matrix.toEuclideanLin_reindex_piLpCongrLeft` and
 Apache-2.0); the kernel proof is replaced by a corollary of the eigenspace transport. A gap above
 the kernel is carried in eigenvalue form by `Matrix.hasEigenvalue_toEuclideanLin_reindex_iff`.
 -/
+
+@[expose] public section
 
 /-- A linear equivalence `f` with `T ∘ f = f ∘ S` carries each eigenspace of `S` onto the
 eigenspace of `T` for the same eigenvalue. -/

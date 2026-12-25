@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.EntrywiseConjugation
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import Mathlib.Analysis.Matrix.Normed
+module
+
+public import QICLean.Algebra.Matrix.MatrixInvolutionConjugation
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import Mathlib.Analysis.Matrix.Normed
 
 /-!
 # Anti-linear conjugation and spectrum
@@ -24,7 +26,7 @@ anti-linearly.
 
 The transport `entrywiseConjTransport` and its ring automorphism
 `entrywiseConjTransportRingEquiv` are defined in
-`QICLean.Algebra.Matrix.EntrywiseConjugation`.
+`QICLean.Algebra.Matrix.MatrixInvolutionConjugation`.
 
 ## Main results
 
@@ -36,6 +38,8 @@ The transport `entrywiseConjTransport` and its ring automorphism
 * `spectralRadius_entrywiseConjTransport`: the spectral radius is invariant.
 * `IsPrimitive.entrywiseConjTransport_iff`: primitivity is invariant.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators NNReal ENNReal Matrix.Norms.Operator
 

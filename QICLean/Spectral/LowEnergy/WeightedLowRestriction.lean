@@ -3,13 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import QICLean.Spectral.Filter.EnergyTruncation
-import QICLean.Analysis.Order.LowEnergyPerturbation
+module
+
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
 import QICLean.Spectral.Gap.SeparatedQuadraticForms
-import QICLean.Spectral.Filter.ExponentialWeights
+import QICLean.Spectral.LowEnergy.ExponentialWeightRestriction
 import QICLean.Analysis.Projection.WeightedProjection
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Spectral.Filter.SoftTruncationHardResidual
@@ -48,6 +51,8 @@ its statements unchanged.
 * Arad, Landau, Vazirani and Vidick, arXiv:1602.08828v2, Proposition 4.4,
   `local_alg_arxiv_v2.tex`, lines 894–921.
 -/
+
+@[expose] public section
 
 section WeightedLowRestriction
 

@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.SchurWeyl.BranchingPieri
+module
+
+public import QICLean.Representation.SchurWeyl.ExteriorPieri
+public import QICLean.Representation.Partition.HookFormula
 import QICLean.Representation.Partition.HookRecursion
 
 /-!
@@ -30,6 +33,8 @@ the recursion `D_λ = ∑_i D_{λ - e_i}` this gives `d_λ ≤ D_λ`; with the r
 * `TensorPower.dim_eq_hookFormula_of_le` — any padding length.
 * `TensorPower.branchMult_eq_one_iff` — the branching rule.
 -/
+
+@[expose] public section
 
 open Finset Matrix PermutationRepresentation
 
@@ -60,14 +65,14 @@ theorem sum_labelPart (l : IrrepLabel (Equiv.Perm (Fin k))) {N : ℕ} (hN : k �
         (sum_subset (range_subset_range.mpr hN) fun a _ ha =>
           labelPart_of_le l (by simpa using ha)).symm
     _ = ∑ a : Fin k, labelPart l a := (Fin.sum_univ_eq_sum_range _ k).symm
-    _ = ∑ a : Fin k, labelShape l a := sum_congr rfl fun a _ => by simp [labelPart, a.2]
+    _ = ∑ a : Fin k, labelShape l a := sum_congr rfl fun a _ => by simp [labelPart, a.isLt]
     _ = k := hsum
 
 theorem labelPart_injective : Function.Injective (labelPart (k := k)) := by
   intro l l' h
   refine labelShape_injective (funext fun a => ?_)
   have := congrFun h a
-  simpa [labelPart, a.2] using this
+  simpa [labelPart, a.isLt] using this
 
 /-- The partition of a label padded to length `N`. -/
 noncomputable abbrev part (N : ℕ) (l : IrrepLabel (Equiv.Perm (Fin k))) : Fin N → ℕ :=
@@ -78,13 +83,6 @@ theorem hookFormula_part_eq {N N' : ℕ} (l : IrrepLabel (Equiv.Perm (Fin k))) (
   rw [Partition.hookFormula_eq_of_le hN (part N l) fun a ha => labelPart_of_le l ha,
     Partition.hookFormula_eq_of_le hN' (part N' l) fun a ha => labelPart_of_le l ha]
   rfl
-
-theorem sum_le_sum_of_injOn {ι κ : Type*} [Fintype κ] (S : Finset ι)
-    (j : ι → κ) (hj : Set.InjOn j S) (f : κ → ℝ) (hf : ∀ x, 0 ≤ f x) :
-    ∑ n ∈ S, f (j n) ≤ ∑ x, f x := by
-  classical
-  rw [← sum_image hj]
-  exact sum_le_univ_sum_of_nonneg hf
 
 theorem sum_lt_sum_of_injOn {ι κ : Type*} [Fintype κ] (S : Finset ι)
     (j : ι → κ) (hj : Set.InjOn j S) (f : κ → ℝ) (hf : ∀ x, 0 ≤ f x) {x₀ : κ}
@@ -201,7 +199,9 @@ theorem dim_le_hookFormula (ih : ∀ n : IrrepLabel (Equiv.Perm (Fin m)),
     rw [h] at e
     exact part_eq_of_labelPart_eq (Nat.le_succ m) (e.trans e'.symm)
   rw [dim_cast_eq_sum l, sum_congr rfl hterm, hI1]
-  refine ⟨sum_le_sum_of_injOn S _ hinj f hf, fun n ⟨i, hi⟩ hc => ?_⟩
+  classical
+  refine ⟨Finset.sum_le_sum_of_injOn _ hinj (subset_univ _) (fun _ _ => le_rfl)
+    (fun x _ _ => hf x), fun n ⟨i, hi⟩ hc => ?_⟩
   obtain ⟨hi', h1, h2, -⟩ := part_of_branch hi
   refine sum_lt_sum_of_injOn S _ hinj f hf (x₀ := ⟨i, hi'⟩) (fun n' hn' heq => ?_) ?_
   · have e := (branchRow_spec (mem_filter.mp hn').2).2.1
@@ -255,7 +255,9 @@ theorem sum_hookFormula_mul_dim_le (ih : ∀ n : IrrepLabel (Equiv.Perm (Fin m))
       rw [h] at e
       exact part_eq_of_labelPart_eq le_rfl (e.trans e'.symm)
     rw [sum_congr rfl hterm]
-    calc _ ≤ ∑ x, g x := sum_le_sum_of_injOn T _ hinj g hg
+    classical
+    calc _ ≤ ∑ x, g x := Finset.sum_le_sum_of_injOn _ hinj (subset_univ _)
+          (fun _ _ => le_rfl) (fun x _ _ => hg x)
       _ = (m + 1) * n.dim := by rw [hI3, ← ih n]
   rw [h1]
   calc _ ≤ ∑ n : IrrepLabel (Equiv.Perm (Fin m)), (n.dim : ℝ) * ((m + 1) * n.dim) :=
@@ -308,7 +310,7 @@ theorem dim_eq_hookFormula : ∀ {k : ℕ} (l : IrrepLabel (Equiv.Perm (Fin k)))
       (fun _ _ => Nat.zero_le _) (mem_univ l)
     have hd : l.dim = 1 := by
       have := l.dim_pos
-      nlinarith
+      nlinarith only [hle, this]
     rw [hd]
     simp [Partition.hookFormula, Partition.rowPairs]
   | m + 1, l => by

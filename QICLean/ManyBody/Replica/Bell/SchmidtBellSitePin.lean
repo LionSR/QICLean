@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Bell.ReplicaPrevector
+module
+
+public import QICLean.Representation.Bell.ReplicaPrevector
+public import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalAuxiliaryCoordinates
 import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalLabelMass
 
 /-!
@@ -30,6 +33,8 @@ subject only to the existing positive selected-mass hypothesis.
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix Kronecker InnerProductSpace ComplexOrder
 open Matrix PermutationRepresentation TensorPower

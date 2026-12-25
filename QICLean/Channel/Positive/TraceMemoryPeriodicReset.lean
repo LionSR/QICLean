@@ -1,9 +1,13 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.TraceMemoryDephasing
+module
+
+public import QICLean.Channel.Positive.TraceMemoryDephasing
 import QICLean.Channel.KrausMap.SupportCompletion
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Periodic qubit reset and flip
@@ -13,6 +17,8 @@ Example 3 of Pathirana, *Asymptotic Replacement for Quantum Channel Products*.
 Alternating this channel with a reset gives exact two-step forgetting but the
 mean of the moving density states is not fixed by the mean channel.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 
@@ -24,16 +30,17 @@ local notation "Qubit" => Matrix (Fin 2) (Fin 2) ℂ
 local notation "QubitMap" => Module.End ℂ Qubit
 local notation "P " i:max => (Matrix.single (i : Fin 2) i (1 : ℂ) : Qubit)
 
-private def qubitSwapBasis : Fin 2 ≃ Fin 2 := Equiv.swap 0 1
+/-- The exchange of the two basis states of a qubit. -/
+def qubitSwapBasis : Fin 2 ≃ Fin 2 := Equiv.swap 0 1
 
 /-- Dephase a qubit in the coordinate basis and interchange the populations. -/
 def qubitDephasedFlip : QubitMap :=
   (equivReindexMap qubitSwapBasis).comp qubitZDephasing
 
 /-- Dephasing followed by a basis swap is completely positive and trace preserving. -/
-theorem qubitDephasedFlip_isKrausCPTP : IsKrausCPTP qubitDephasedFlip :=
-  isKrausCPTP_comp qubitZDephasing_isKrausCPTP
-    (equivReindexMap_isKrausCPTP qubitSwapBasis)
+theorem qubitDephasedFlip_isChannel : IsChannel qubitDephasedFlip :=
+  isChannel_comp qubitZDephasing_isChannel
+    (equivReindexMap_isChannel qubitSwapBasis)
 
 /-- The dephased flip exchanges the diagonal entries and removes the off-diagonal entries. -/
 theorem qubitDephasedFlip_apply (X : Qubit) :
@@ -78,8 +85,8 @@ states, so no length of the constant dephased-flip process forgets. -/
 theorem traceMemoryCoefficient_qubitDephasedFlip_pow (n : ℕ) :
     traceMemoryCoefficient (qubitDephasedFlip ^ n) = 1 := by
   have hC : Set.MapsTo qubitDephasedFlip (densityMatrices 2) (densityMatrices 2) :=
-    fun X hX => ⟨qubitDephasedFlip_isKrausCPTP.map_posSemidef hX.1,
-      (qubitDephasedFlip_isKrausCPTP.trace_map X).trans hX.2⟩
+    fun X hX => ⟨qubitDephasedFlip_isChannel.map_posSemidef hX.1,
+      (qubitDephasedFlip_isChannel.tp X).trans hX.2⟩
   have hpow (k : ℕ) : Set.MapsTo (qubitDephasedFlip ^ k)
       (densityMatrices 2) (densityMatrices 2) := by
     induction k with
@@ -117,11 +124,11 @@ def qubitResetFlip (phase : Bool) : QubitMap :=
   if phase then qubitDephasedFlip else tracePrepareMap (P 0)
 
 /-- Both steps of the alternating process are completely positive and trace preserving. -/
-theorem qubitResetFlip_isKrausCPTP (phase : Bool) : IsKrausCPTP (qubitResetFlip phase) := by
+theorem qubitResetFlip_isChannel (phase : Bool) : IsChannel (qubitResetFlip phase) := by
   cases phase
   · have h := single_mem_densityMatrices (0 : Fin 2)
-    exact tracePrepareMap_isKrausCPTP _ h.1 h.2
-  · exact qubitDephasedFlip_isKrausCPTP
+    exact tracePrepareMap_isChannel _ h.1 h.2
+  · exact qubitDephasedFlip_isChannel
 
 /-- The state before a reset is the second coordinate state, and before
 a flip it is the first coordinate state. -/
@@ -158,7 +165,7 @@ theorem qubitResetFlip_two (phase : Bool) :
     rw [tracePrepareMap_apply, map_smul, qubitDephasedFlip_single]
     simp [qubitSwapBasis]
   · change tracePrepareMap (P 0) (qubitDephasedFlip X) = X.trace • P 0
-    rw [tracePrepareMap_apply, qubitDephasedFlip_isKrausCPTP.trace_map]
+    rw [tracePrepareMap_apply, qubitDephasedFlip_isChannel.tp]
 
 /-- Every length at least two exactly replaces, for any alternating phase
 function on the integer timeline. -/

@@ -3,12 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.PartialTrace
+module
+
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Channel.Positive.ProjectiveTraceContraction
+public import QICLean.Channel.Positive.TraceNormContractionCoefficient
+public import QICLean.Channel.KrausMap.KrausAction
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Analysis.TraceNorm.Variational
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Channel.Positive.ProjectiveTraceContraction
-import QICLean.Channel.Positive.TraceNormContractionCoefficient
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Qubit amplitude damping
@@ -18,6 +22,8 @@ The channel with Kraus matrices `diag(1,r)` and
 `sqrt(1-r²) |0⟩⟨1|` has trace contraction coefficient exactly `r`
 for `0 ≤ r ≤ 1`. See arXiv:2605.00157, Appendix A, Example 5.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Topology
 open Filter Set
@@ -34,18 +40,18 @@ def amplitudeDampingKraus (r : ℝ) : Fin 2 → M₂ :=
 
 /-- Qubit amplitude damping with survival amplitude `r`. -/
 def amplitudeDamping (r : ℝ) : Module.End ℂ M₂ :=
-  rectangularKrausMap (amplitudeDampingKraus r)
+  Kraus.mapLM (amplitudeDampingKraus r)
 
 private theorem amplitudeDamping_cast_sq {r : ℝ} (hr : 0 ≤ r) (hr₁ : r ≤ 1) :
     (↑(Real.sqrt (1 - r ^ 2)) : ℂ) * ↑(Real.sqrt (1 - r ^ 2)) = 1 - (r : ℂ) ^ 2 := by
-  have hn : 0 ≤ 1 - r ^ 2 := by nlinarith
+  have hn : 0 ≤ 1 - r ^ 2 := by nlinarith only [hr, hr₁]
   exact_mod_cast Real.mul_self_sqrt hn
 
 /-- The Kraus family resolves the identity, so damping is trace-preserving
 and completely positive. -/
-theorem amplitudeDamping_isKrausCPTP {r : ℝ} (hr : 0 ≤ r) (hr₁ : r ≤ 1) :
-    IsKrausCPTP (amplitudeDamping r) := by
-  apply rectangularKrausMap_isKrausCPTP
+theorem amplitudeDamping_isChannel {r : ℝ} (hr : 0 ≤ r) (hr₁ : r ≤ 1) :
+    IsChannel (amplitudeDamping r) := by
+  apply Kraus.isChannel_mapLM
   have hs := amplitudeDamping_cast_sq hr hr₁
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -101,9 +107,6 @@ private theorem centeredQubit_isHermitian (a : ℝ) (z : ℂ) : (centeredQubit a
   ext i j
   fin_cases i <;> fin_cases j <;> simp [centeredQubit]
 
-private theorem centeredQubit_trace (a : ℝ) (z : ℂ) : (centeredQubit a z).trace = 0 := by
-  simp [Matrix.trace, Fin.sum_univ_two, centeredQubit]
-
 private theorem eq_centeredQubit_of_trace_zero {X : M₂} (hX : X.IsHermitian) (htr : X.trace = 0) :
     X = centeredQubit (X 0 0).re (X 0 1) := by
   have hdiag := congrFun (congrFun hX.eq (0 : Fin 2)) (0 : Fin 2)
@@ -132,7 +135,9 @@ private theorem centeredQubit_square (a : ℝ) (z : ℂ) :
 
 private theorem traceNorm_centeredQubit (a : ℝ) (z : ℂ) :
     traceNorm (centeredQubit a z) = 2 * Real.sqrt (a ^ 2 + Complex.normSq z) := by
-  rw [traceNorm_eq_re_trace_sqrt, (centeredQubit_isHermitian a z).eq, centeredQubit_square,
+  rw [traceNorm_eq_re_trace_abs]
+  change (CFC.sqrt ((centeredQubit a z)ᴴ * centeredQubit a z)).trace.re = _
+  rw [(centeredQubit_isHermitian a z).eq, centeredQubit_square,
     PosSemidef.one.sqrt_smul (add_nonneg (sq_nonneg a) (Complex.normSq_nonneg z))]
   have hone : CFC.sqrt (1 : M₂) = 1 := by
     apply (CFC.sqrt_eq_iff (1 : M₂) 1 (by simp) (by simp)).2
@@ -162,10 +167,10 @@ theorem traceNorm_amplitudeDamping_le {r : ℝ} (hr : 0 ≤ r) (hr₁ : r ≤ 1)
       r ^ 2 * (a ^ 2 + Complex.normSq z) := by
     rw [Complex.normSq_mul, Complex.normSq_ofReal]
     have h := mul_nonneg (sub_nonneg.mpr hr₂) (mul_nonneg hsq (sq_nonneg a))
-    nlinarith only [h]
+    linarith only [h]
   have h := Real.sqrt_le_sqrt ha
   rw [Real.sqrt_mul hsq, Real.sqrt_sq hr] at h
-  nlinarith only [h]
+  linarith only [h]
 
 private def halfRoot : ℝ := Real.sqrt (1 / 2)
 
@@ -302,7 +307,7 @@ theorem tendsto_traceNorm_amplitudeDamping_pow_sub_groundState {r : ℝ}
 /-- Amplitude damping maps positive semidefinite matrices to positive semidefinite matrices. -/
 theorem amplitudeDamping_posSemidef {r : ℝ} (hr : 0 ≤ r) (hr₁ : r ≤ 1) (X : M₂)
     (hX : X.PosSemidef) : (amplitudeDamping r X).PosSemidef :=
-  (amplitudeDamping_isKrausCPTP hr hr₁).map_posSemidef hX
+  (amplitudeDamping_isChannel hr hr₁).map_posSemidef hX
 
 private theorem dampingGroundState_mulVec_excited :
     dampingGroundState *ᵥ (![0, 1] : Fin 2 → ℂ) = 0 := by
@@ -317,7 +322,7 @@ theorem positiveMapProjectiveDiameter_amplitudeDamping_eq_top {r : ℝ}
       (amplitudeDamping_posSemidef hr.le hr₁) = ⊤ := by
   by_contra hd
   have heq := kernel_eq_of_positiveMapProjectiveDiameter_ne_top
-    (amplitudeDamping_posSemidef hr.le hr₁) (amplitudeDamping_isKrausCPTP hr.le hr₁).trace_map hd
+    (amplitudeDamping_posSemidef hr.le hr₁) (amplitudeDamping_isChannel hr.le hr₁).tp hd
     dampingGroundState_mem_densityMatrices dampingExcitedState_mem_densityMatrices
     (![0, 1] : Fin 2 → ℂ)
   rw [amplitudeDamping_groundState hr.le hr₁, amplitudeDamping_excitedState hr.le hr₁] at heq
@@ -423,22 +428,22 @@ theorem eq_zero_of_le_all_amplitudeDamping_density_outputs
   let p := Real.sqrt (1 - q ^ 2)
   have hu : IsUnitVector (realQubit p q) := by
     apply realQubit_isUnitVector
-    rw [show p ^ 2 = 1 - q ^ 2 from Real.sq_sqrt (by nlinarith [hq.le, hqh])]
+    rw [show p ^ 2 = 1 - q ^ 2 from Real.sq_sqrt (by nlinarith only [hq, hqh])]
     ring
   have htest := hle _ (pureStateProj_mem_densityMatrices hu)
   rw [hB_eq] at htest
   have hbound := damping_minorant_le_probe_weight hr hr₁ hq htest
   have hscale : (1 - r ^ 2) * q ^ 2 ≤ q ^ 2 :=
-    mul_le_of_le_one_left (sq_nonneg q) (by nlinarith [sq_nonneg r])
-  have hqq : q ^ 2 ≤ q := by nlinarith [mul_nonneg hq.le (show 0 ≤ 1 - q by linarith)]
+    mul_le_of_le_one_left (sq_nonneg q) (by linarith [sq_nonneg r])
+  have hqq : q ^ 2 ≤ q := by linarith [mul_nonneg hq.le (show 0 ≤ 1 - q by linarith)]
   linarith [hbound.trans (hscale.trans hqq), hqb]
 
 /-- No nonzero positive trace-and-prepare map can be subtracted from amplitude damping
 in completely positive order. In particular there is no positive CP-order Doeblin
 minorization, as in arXiv:2605.00157, Appendix A, Example 5. -/
-theorem not_isKrausCP_amplitudeDamping_sub_tracePrepare
+theorem not_isCPMap_amplitudeDamping_sub_tracePrepare
     {r : ℝ} (hr : 0 < r) (hr₁ : r ≤ 1) {B : M₂} (hB : B.PosSemidef) (hB₀ : B ≠ 0) :
-    ¬ IsKrausCP (amplitudeDamping r - tracePrepareMap B) := by
+    ¬ IsCPMap (amplitudeDamping r - tracePrepareMap B) := by
   intro hCP
   apply hB₀ (eq_zero_of_le_all_amplitudeDamping_density_outputs hr hr₁ hB ?_)
   intro ρ hρ

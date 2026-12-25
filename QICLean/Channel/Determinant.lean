@@ -3,14 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Determinant.Basic
-import QICLean.Channel.Determinant.Bound
-import QICLean.Channel.Determinant.ChoiBound
-import QICLean.Channel.Determinant.Composition
-import QICLean.Channel.Determinant.HilbertSchmidt
-import QICLean.Channel.Determinant.KrausRankTwo
-import QICLean.Channel.Determinant.PositiveExtremality
-import QICLean.Channel.Determinant.UnitaryCharacterization
+module
+
+public import QICLean.Channel.Determinant.Basic
+public import QICLean.Channel.Determinant.Bound
+public import QICLean.Channel.Determinant.ChoiBound
+public import QICLean.Channel.Determinant.Composition
+public import QICLean.Channel.Determinant.HilbertSchmidt
+public import QICLean.Channel.Determinant.KrausRankTwo
+public import QICLean.Channel.Determinant.PositiveExtremality
+public import QICLean.Channel.Determinant.UnitaryCharacterization
 
 /-!
 # Determinants of quantum channels
@@ -45,7 +47,6 @@ The division follows the same organization as the earlier `Full/` and
 
 * `channelMatrix` — the matrix representation of a channel.
 * `channelDet` — the determinant of that matrix representation.
-* `unitaryChannel` — conjugation by a unitary matrix.
 
 ## Main statements
 
@@ -58,7 +59,7 @@ The division follows the same organization as the earlier `Full/` and
   exact determinant of ordinary transposition in Wolf Theorem 6.1(3).
 * `channelDet_norm_eq_one_iff_exists_unitaryChannel` — Wolf Theorem 6.1(2)
   for CPTP maps.
-* `IsKrausCP.channelDet_nonneg_of_choiRank_le_two` — nonnegativity for
+* `IsCPMap.channelDet_nonneg_of_choiRank_le_two` — nonnegativity for
   completely positive maps of Kraus rank at most two.
 * `norm_channelDet_le_choiPurity_rpow` — Wolf Eq. (6.27), the Choi bound
   `|det T| ≤ tr[τ† τ]^{d²/2}` for an arbitrary linear map.

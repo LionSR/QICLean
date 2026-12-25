@@ -382,14 +382,14 @@ is $\log r$.
 
 The supported-marginal state--channel correspondence and its exact range
 dimension are formalized.\footnote{Formal declarations:
-\leanid{Matrix.supportedMarginalMap_isKrausCPTP},
+\leanid{Matrix.supportedMarginalMap_isChannel},
 \leanid{Matrix.supportedMarginalReconstruction_eq}, and
 \leanid{Matrix.finrank_range_supportedMarginalMap} in
-\doclink{TNLean/Channel/SupportedMarginalChannel}.}
+\doclink{QICLean/Channel/Schwarz/SupportedMarginalChannel}.}
 The Choi-matrix estimate is also formalized.\footnote{Formal declarations:
 \leanid{Matrix.rectangularChoi_frobenius_parseval} and
 \leanid{Matrix.rectangularChoi_frobenius_sq_le_finrank_range} in
-\doclink{TNLean/Algebra/RectangularChoi}.}
+\doclink{QICLean/Channel/Choi/RectangularChoi}.}
 The exponent-two weighted Hilbert--Schmidt contraction is formalized for both
 positive-definite and arbitrary positive-semidefinite output weights, with the
 negative quarter power restricted to the output support.\footnote{Formal
@@ -398,7 +398,7 @@ declarations:
 \leanid{Matrix.weightedHilbertSchmidtMap_isHilbertSchmidtContraction},
 \leanid{Matrix.supportedWeightedHilbertSchmidtMap_norm_le}, and
 \leanid{Matrix.supportedWeightedHilbertSchmidtMap_isHilbertSchmidtContraction}
-in \doclink{TNLean/Channel/WeightedHilbertSchmidt}.}
+in \doclink{QICLean/Channel/Schwarz/WeightedHilbertSchmidt}.}
 The full-support eigenbasis calculation is formalized: the whitening is
 identified with the rectangular Choi matrix, including the input-transpose
 convention; the modular congruences preserve the range dimension; and the
@@ -407,7 +407,7 @@ Frobenius norm bounded by operator-Schmidt rank.\footnote{Formal declarations:
 \leanid{Matrix.supportedMarginalWhitenedState_eq_rectangularChoi},
 \leanid{Matrix.finrank_range_weightedHilbertSchmidtMap}, and
 \leanid{Matrix.supportedMarginalWhitenedState_trace_sq_re_le_operatorSchmidtRank}
-in \doclink{TNLean/Channel/WhitenedChoi}.}
+in \doclink{QICLean/Channel/Schwarz/WhitenedChoi}.}
 
 The single-reference support reduction is also formalized. Let
 $\rho,\omega\geq0$ satisfy $\ker\omega\subseteq\ker\rho$, and let
@@ -456,21 +456,21 @@ The rectangular isometric-conjugation identities are formalized.
 \leanid{Matrix.cfc_conj_isometry_of_zero},
 \leanid{Matrix.trace_mul_mul_conjTranspose_of_conjTranspose_mul_eq_one}, and
 \leanid{Matrix.conjTranspose_mul_mul_mul_conjTranspose_mul_of_isometry}
-in \doclink{TNLean/Analysis/IsometricCompression}.}
+in \doclink{QICLean/Analysis/Isometry/IsometricCompression}.}
 Faithful compression of a positive-semidefinite matrix onto its support is
 formalized by
 \leanid{Matrix.PosSemidef.compression_on_support_posDef} in
-\doclink{TNLean/Analysis/SupportCompression}.
+\doclink{QICLean/Analysis/Support/Compression}.
 The order-two functional is
-\leanid{TNLean.sandwichedRenyiTwoTrace} in
-\doclink{TNLean/Analysis/SandwichedRenyiTwo}.
+\leanid{Entropy.sandwichedRenyiTwoTrace} in
+\doclink{QICLean/Entropy/Renyi/SandwichedRenyiTwo}.
 The reconstruction and entropy identities are formalized separately.
 \footnote{Formal declarations:
 \leanid{Matrix.PosSemidef.eq_expansion_compression_of_kernel_le_of_mul_conjTranspose_eq_supportProj},
-\leanid{TNLean.quantumRelativeEntropy_support_compression},
-\leanid{TNLean.sandwichedRenyiTwoTrace_support_compression}, and
-\leanid{TNLean.quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace_of_faithful}
-in \doclink{TNLean/Analysis/SupportCompressedEntropy}.}
+\leanid{Entropy.quantumRelativeEntropy_support_compression},
+\leanid{Entropy.sandwichedRenyiTwoTrace_support_compression}, and
+\leanid{Entropy.quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace_of_faithful}
+in \doclink{QICLean/Entropy/MutualInformation/OperatorSchmidt}.}
 
 A support-aware vector-state Jensen inequality for the logarithm is also
 formalized. If $A\geq0$, $\langle v,v\rangle=1$, and the support projection of
@@ -487,14 +487,13 @@ positive eigenvalues; neither concavity at zero nor positive definiteness of
 $A$ is assumed. The proof uses shared spectral-weight formulas for quadratic
 forms of a Hermitian matrix and its functional calculus.
 \footnote{Formal declarations:
-\leanid{Matrix.PosSemidef.re_dotProduct_cfc_log_mulVec_le_log} in
-\doclink{TNLean/Analysis/SupportLogJensen}, and
+\leanid{Matrix.PosSemidef.re_dotProduct_cfc_log_mulVec_le_log},
 \leanid{Matrix.IsHermitian.spectralWeight},
 \leanid{Matrix.IsHermitian.spectralWeight_nonneg},
 \leanid{Matrix.IsHermitian.sum_spectralWeight},
 \leanid{Matrix.IsHermitian.re_dotProduct_cfc_mulVec_eq_sum}, and
 \leanid{Matrix.IsHermitian.re_dotProduct_mulVec_eq_sum} in
-\doclink{TNLean/Analysis/SpectralQuadraticForm}.}
+\doclink{QICLean/Analysis/FunctionalCalculus/SpectralQuadraticForm}.}
 This auxiliary analytic result is not a theorem of
 Cirac--P\'erez-Garc\'ia--Schuch--Verstraete
 \cite{Cirac2016MPDO_arXiv}. It does not alter the source-coverage count or
@@ -526,14 +525,14 @@ singular factors and zero-dimensional matrix algebras.
 \leanid{Matrix.log_kronecker_posSemidef},
 \leanid{Matrix.PosSemidef.cfc_log_sqrt},
 \leanid{Matrix.PosDef.cfc_log_rpow},
-\leanid{TNLean.quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace_posDef},
+\leanid{Entropy.quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace_posDef},
 and
-\leanid{TNLean.quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace} in
-\doclink{TNLean/Analysis/CfcConjugation},
-\doclink{TNLean/Analysis/CfcKronecker},
-\doclink{TNLean/Analysis/MatrixSqrt},
-\doclink{TNLean/Analysis/SandwichedRenyiTwo}, and
-\doclink{TNLean/Analysis/SupportCompressedEntropy}.}
+\leanid{Entropy.quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace} in
+\doclink{QICLean/Analysis/FunctionalCalculus/CfcConjugation},
+\doclink{QICLean/Analysis/FunctionalCalculus/CfcKronecker},
+\doclink{QICLean/Analysis/FunctionalCalculus/MatrixSqrt},
+\doclink{QICLean/Entropy/Renyi/SandwichedRenyiTwo}, and
+\doclink{QICLean/Entropy/MutualInformation/OperatorSchmidt}.}
 
 The one-sided output-support compression is also formalized. Faithfulness of
 the input weight forces every channel output into the support of its image,
@@ -563,11 +562,12 @@ The present application uses $1<\alpha\leq2$; the order-one case is the
 Umegaki endpoint. The formalized properties are nonnegativity for
 $\rho\geq0$ and $\omega>0$ and the exact identities at $\alpha=1$ and
 $\alpha=2$.\footnote{Formal declarations:
-\leanid{TNLean.sandwichedRenyiTrace},
-\leanid{TNLean.sandwichedRenyiTrace_nonneg},
-\leanid{TNLean.sandwichedRenyiTrace_one}, and
-\leanid{TNLean.sandwichedRenyiTrace_two} in
-\doclink{TNLean/Analysis/SandwichedRenyi}.}
+\leanid{Entropy.sandwichedRenyiTrace},
+\leanid{Entropy.sandwichedRenyiTrace_nonneg},
+\leanid{Entropy.sandwichedRenyiTrace_one}, and
+\leanid{Entropy.sandwichedRenyiTrace_two} in
+\doclink{QICLean/Entropy/Renyi/SandwichedRenyi} and
+\doclink{QICLean/Entropy/Renyi/SandwichedRenyiTwo}.}
 These supporting identities are not a theorem of
 Cirac--P\'erez-Garc\'ia--Schuch--Verstraete
 \cite{Cirac2016MPDO_arXiv}. They prove neither continuity nor monotonicity in
@@ -584,7 +584,7 @@ formalized.\footnote{Formal declarations:
 \leanid{Matrix.PosSemidef.partialTraceRight_marginalSupport_compression},
 \leanid{Matrix.PosSemidef.partialTraceLeft_marginalSupport_compression}, and
 \leanid{Matrix.PosSemidef.marginalSupport_compression_marginals_posDef} in
-\doclink{TNLean/Channel/MarginalSupportAbsorption}.}
+\doclink{QICLean/Channel/PartialTrace/MarginalSupportAbsorption}.}
 The mathematical tasks tracked in
 \href{https://github.com/LionSR/TNLean/issues/5209}{\#5209} and
 \href{https://github.com/LionSR/TNLean/issues/5242}{\#5242} are complete. The
@@ -607,10 +607,10 @@ compresses simultaneously to the two marginal supports, applies
 exact preservation of $Q_2$ and ordinary operator-Schmidt rank. It includes
 zero-dimensional support coordinates and requires no trace normalization.
 \footnote{Formal declarations:
-\leanid{TNLean.sandwichedRenyiTwoTrace_product_marginals_le_operatorSchmidtRank_of_marginals_posDef}
-in \doclink{TNLean/Channel/FaithfulMarginalWhitenedChoi}, and
-\leanid{TNLean.sandwichedRenyiTwoTrace_product_marginals_le_operatorSchmidtRank}
-in \doclink{TNLean/Channel/MarginalSupportWhitenedChoi}.}
+\leanid{Entropy.sandwichedRenyiTwoTrace_product_marginals_le_operatorSchmidtRank_of_marginals_posDef}
+and
+\leanid{Entropy.sandwichedRenyiTwoTrace_product_marginals_le_operatorSchmidtRank}
+in \doclink{QICLean/Entropy/MutualInformation/OperatorSchmidt}.}
 Thus the mathematical work tracked by
 \href{https://github.com/LionSR/TNLean/issues/5211}{\#5211} is complete.
 
@@ -625,12 +625,12 @@ zero value of the totalized order-two functional separately before using
 monotonicity of the logarithm.\footnote{Formal declarations:
 \leanid{Matrix.operatorSchmidtRank_pos_of_ne_zero},
 \leanid{Matrix.PosSemidef.productMarginals_kernel_le},
-\leanid{TNLean.sandwichedRenyiTwoTrace_submatrix_equiv}, and
+\leanid{Entropy.sandwichedRenyiTwoTrace_submatrix_equiv}, and
 \leanid{Entropy.mutualInformation_le_log_operatorSchmidtRank} in
-\doclink{TNLean/Algebra/OperatorSchmidt},
-\doclink{TNLean/Channel/MarginalSupportAbsorption},
-\doclink{TNLean/Analysis/SandwichedRenyiTwo}, and
-\doclink{TNLean/Entropy/MutualInformationOperatorSchmidt}.}
+\doclink{QICLean/Algebra/OperatorSchmidt/Basic},
+\doclink{QICLean/Channel/PartialTrace/MarginalSupportAbsorption},
+\doclink{QICLean/Entropy/Renyi/SandwichedRenyiTwo}, and
+\doclink{QICLean/Entropy/MutualInformation/OperatorSchmidt}.}
 Hence the mathematical work tracked by
 \href{https://github.com/LionSR/TNLean/issues/5212}{\#5212} is complete.
 
@@ -638,7 +638,7 @@ The finite-chain MPO application is formalized by
 \leanid{MPOTensor.mutualInfoChain_le_two_log_bondDim}, and the source-facing
 coefficient-four consequence is formalized by
 \leanid{MPOTensor.IsMPDO.mutualInfoChain_le_four_log_bondDim}, both in
-\doclink{TNLean/MPS/MPDO/MutualInfoAreaLaw}. Thus the finite-chain work tracked
+\href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/MPDO/Entropy/MutualInfoBondDimBound.html}{\path{TNLean/MPS/MPDO/Entropy/MutualInfoBondDimBound}}. Thus the finite-chain work tracked
 by \href{https://github.com/LionSR/TNLean/issues/5213}{\#5213} is complete.
 This work does not formalize the false thermodynamic-limit clause of
 Proposition~4.5 of Ref.~\cite{Cirac2016MPDO_arXiv} or alter its separate
@@ -763,28 +763,28 @@ endpoints. This removes the endpoint singularity without strengthening the
 hypotheses or weakening the conclusion, so the discrepancy is a local
 correction.\footnote{The corrected calculation is used in the proof of
 \leanid{Entropy.classicalMutualInformation_le_log_rank} in
-\doclink{TNLean/Entropy/ClassicalMutualInformation}. Its zero-valid product
+\doclink{QICLean/Entropy/Classical/MutualInformation}. Its zero-valid product
 identity is \leanid{Real.negMulLog_mul}.}
 
 The rank factorization is formalized.\footnote{Formal declarations:
 \leanid{MPOTensor.diagonalCutMatrix} and
 \leanid{MPOTensor.diagonalCutMatrix_rank_le} in
-\doclink{TNLean/MPS/MPDO/DiagonalCutRank}.}
+\href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/Operator/Periodic/DiagonalCutRank.html}{\path{TNLean/MPS/Operator/Periodic/DiagonalCutRank}}.}
 The information-versus-rank theorem of Riazanov--Vyalyi
 \cite{Riazanov2017PSDRank} is formalized by
 \leanid{Entropy.classicalMutualInformation_le_log_rank} in
-\doclink{TNLean/Entropy/ClassicalMutualInformation}. Real scalar normalization
+\doclink{QICLean/Entropy/Classical/MutualInformation}. Real scalar normalization
 preserves rank by \leanid{Matrix.rank_smul_of_mem_nonZeroDivisors}. Faithful
 scalar extension preserves matrix rank by
 \leanid{Matrix.rank_map_algebraMap} in
-\doclink{TNLean/Algebra/MatrixRankBaseChange}. The resulting finite-chain
+\doclink{QICLean/Algebra/Matrix/MatrixRankBaseChange}. The resulting finite-chain
 estimate
 \leanid{MPOTensor.diagonalCut_classicalMutualInformation_le_two_log} is in
-\doclink{TNLean/MPS/MPDO/DiagonalCutRank}. It assumes a real coefficient
+\href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/Operator/Periodic/DiagonalCutRank.html}{\path{TNLean/MPS/Operator/Periodic/DiagonalCutRank}}. It assumes a real coefficient
 matrix, its normalized joint distribution, and an identification of its
 complex scalar extension with the diagonal cut matrix. The fixed-length
 construction is formalized in
-\doclink{TNLean/MPS/MPDO/DiagonalFiniteChain}.
+\href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/MPDO/Entropy/DiagonalFiniteChain.html}{\path{TNLean/MPS/MPDO/Entropy/DiagonalFiniteChain}}.
 \footnote{Formal declarations:
 \leanid{MPOTensor.IsDiagonalAt},
 \leanid{MPOTensor.IsDiagonal},
@@ -964,7 +964,7 @@ formalized.\footnote{Formal declarations:
 \leanid{MPOTensor.ThermodynamicLimitCounterexample.not_exists_tendsto_parityMutualInfoAfterCut},
 and the source-facing conjunction
 \leanid{MPOTensor.ThermodynamicLimitCounterexample.proposition45_limit_counterexample}
-in \doclink{TNLean/MPS/MPDO/ThermodynamicLimitCounterexample}.}
+in \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/Examples/MPDOCounterexamples/ThermodynamicLimitCounterexample.html}{\path{TNLean/MPS/Examples/MPDOCounterexamples/ThermodynamicLimitCounterexample}}.}
 
 Accordingly, the precise unconditional result retained from the cited argument
 is the finite-chain monotonicity
@@ -981,7 +981,7 @@ is the finite-chain monotonicity
 The finite-chain analytic implication used by the cited proof is now
 formalized.\footnote{Formal declaration:
 \leanid{MPOTensor.mutualInfoChain_le_of_bipartitioned_channel_image} in
-\doclink{TNLean/MPS/MPDO/LocalPurificationAreaLaw}.}
+\href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/MPDO/Purification/LocalPurificationAreaLaw.html}{\path{TNLean/MPS/MPDO/Purification/LocalPurificationAreaLaw}}.}
 If the normalized state across a cut is the image of a normalized pure matrix
 product state of bond dimension $D'$ under independent local
 trace-preserving completely positive maps, then data processing and the
@@ -996,7 +996,7 @@ The local-purification step is also complete.\footnote{Formal declarations:
 \leanid{MPOTensor.bipartitionedNormalizedMPO_eq_tensorMapBoth_blockAncillaryTraceMap},
 \leanid{MPOTensor.mutualInfoChain_le_of_lpdoWitness}, and
 \leanid{MPOTensor.IsLPDO.exists_mutualInfoChain_le_purifyingBond} in
-\doclink{TNLean/MPS/MPDO/LocalPurificationAreaLaw}.}
+\href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/MPDO/Purification/LocalPurificationAreaLaw.html}{\path{TNLean/MPS/MPDO/Purification/LocalPurificationAreaLaw}}.}
 For explicit matrices $A^{(i,k)}$ witnessing the locally purified form, the
 two blockwise ancillary traces of the normalized purifying pure state equal the
 normalized operator generated by $M$. Hence, on every nonempty chain, a
@@ -1033,15 +1033,15 @@ Combining (\ref{eq:cpgsv17_mpo_cut_osr_bound}) with
 \end{align}
 The operator-Schmidt rank estimate is formalized.\footnote{Formal declaration:
 \leanid{MPOTensor.operatorSchmidtRank_bipartitionedNormalizedMPO_le} in
-\doclink{TNLean/MPS/MPDO/MutualInfoBridge}.}
+\href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/MPDO/Entropy/MutualInfoBondDimBound.html}{\path{TNLean/MPS/MPDO/Entropy/MutualInfoBondDimBound}}.}
 The coefficient-one entropy implication is formalized by
 \leanid{Entropy.mutualInformation_le_log_operatorSchmidtRank} in
-\doclink{TNLean/Entropy/MutualInformationOperatorSchmidt}. The resulting
+\doclink{QICLean/Entropy/MutualInformation/OperatorSchmidt}. The resulting
 finite-chain estimate and its coefficient-four source-facing consequence are
 formalized by
 \leanid{MPOTensor.mutualInfoChain_le_two_log_bondDim} and
 \leanid{MPOTensor.IsMPDO.mutualInfoChain_le_four_log_bondDim} in
-\doclink{TNLean/MPS/MPDO/MutualInfoAreaLaw}.
+\href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/MPDO/Entropy/MutualInfoBondDimBound.html}{\path{TNLean/MPS/MPDO/Entropy/MutualInfoBondDimBound}}.
 
 The thermodynamic-limit clause of Proposition~4.5 of
 Ref.~\cite{Cirac2016MPDO_arXiv} is formally refuted at its stated hypothesis

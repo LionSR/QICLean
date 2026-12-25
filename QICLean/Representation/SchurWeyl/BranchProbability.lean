@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.SchurWeyl.StarOperator
+module
+
+public import QICLean.Representation.SchurWeyl.HookDimension
+import QICLean.Representation.Partition.HookRecursion
 
 /-!
 # Removable-row branches and their probabilities
@@ -28,19 +31,9 @@ copies. This file proves the branch statements of Lemma 6.1(6) of the area-law p
 * `TensorPower.dim_div_dim_eq`, `TensorPower.dim_div_dim_le`.
 -/
 
+@[expose] public section
+
 open Finset Matrix PermutationRepresentation TensorPower
-
-namespace IrrepLabel
-
-variable {G : Type*} [Group G] [Fintype G]
-
-theorem eq_zero_of_mul_self_of_trace_eq_zero {d : ℕ} {M : Matrix (Fin d) (Fin d) ℂ}
-    (hM : M * M = M) (htr : M.trace = 0) : M = 0 := by
-  rw [trace_eq_finrank_range_of_mul_self hM, Nat.cast_eq_zero, Submodule.finrank_eq_zero,
-    LinearMap.range_eq_bot] at htr
-  exact (LinearEquiv.map_eq_zero_iff Matrix.toLin').mp htr
-
-end IrrepLabel
 
 namespace PermutationRepresentation
 
@@ -64,7 +57,7 @@ theorem block_restrict_centralIdem_eq_zero_iff (l : IrrepLabel (Equiv.Perm (Fin 
     have hd : (n.dim : ℂ) ≠ 0 := by exact_mod_cast n.dim_pos.ne'
     exact_mod_cast (mul_eq_zero.mp this.symm).resolve_left hd
   · intro h
-    refine IrrepLabel.eq_zero_of_mul_self_of_trace_eq_zero ?_ ?_
+    refine eq_zero_of_mul_self_of_trace_eq_zero ?_ ?_
     · rw [← IrrepLabel.block_mul, ← map_mul, IrrepLabel.centralIdem_mul_self]
     · rw [IrrepLabel.trace_block_centralIdem, h]
       simp

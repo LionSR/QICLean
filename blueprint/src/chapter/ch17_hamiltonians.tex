@@ -15,7 +15,7 @@ one-dimensional ground space.
 
 \begin{definition}[Ground space and gap]
     \label{def:hamiltonians_gap}
-    \lean{ManyBody.groundSpace, ManyBody.mem_groundSpace_iff,
+    \lean{ManyBody.groundSpace, ManyBody.mem_groundSpace_iff, ManyBody.groundSpace_eq_ker,
         ManyBody.mem_groundSpace_iff_mulVec, ManyBody.IsGapped}
     \leanok
     Let $H$ be a complex $n\times n$ matrix and $E_0\in\R$. The ground space
@@ -220,7 +220,7 @@ one-dimensional ground space.
     \lean{ManyBody.exists_isGapped_factors_of_kronecker_sum}
     \leanok
     \uses{def:hamiltonians_gap}
-    Let $A$ and $B$ be Hermitian, let $\Delta>0$, and let $\Omega$ be a unit
+    Let $A$ and $B$ be Hermitian, let $\Delta$ be real, and let $\Omega$ be a unit
     vector. If $H=A\otimes1+1\otimes B$ is gapped at $E_0$ with gap $\Delta$ and
     $\ker(H-E_0)=\C\Omega$, then there are real numbers $a,b$ and unit vectors
     $u,v$ with $\Omega=u\otimes v$ and $E_0=a+b$, such that $A$ is gapped at $a$
@@ -231,26 +231,15 @@ one-dimensional ground space.
     of~\cite[Part~I]{TNLean2026OneDimensional}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:hamiltonians_gap_kronecker_sum, lem:hamiltonians_gap_operator_inequality,
-        thm:hamiltonians_gapped_unique, thm:hamiltonians_least_eigenvector,
+    \uses{thm:hamiltonians_gap_kronecker_sum, lem:hamiltonians_gap_reindex,
         thm:hamiltonians_product_vector_inner}
-    By Lemma~\ref{lem:hamiltonians_gap_operator_inequality},
-    $H\Omega=E_0\Omega$ and
-    $G=H-E_0-\Delta(1-\lvert\Omega\rangle\langle\Omega\rvert)\ge0$. Let $a,b$
-    be the least eigenvalues of $A,B$ with unit eigenvectors $u,v$. Then
-    $H\ge a+b$, so $E_0=\langle\Omega,H\Omega\rangle\ge a+b$, and
-    $H(u\otimes v)=(a+b)\,u\otimes v$. With $z=\langle\Omega,u\otimes v\rangle$,
-    \begin{align}
-        0\le\langle u\otimes v,G\,u\otimes v\rangle=a+b-E_0-\Delta(1-\lvert z\rvert^2),
-    \end{align}
-    so $\lvert z\rvert=1$ and $E_0=a+b$. Then
-    $\lVert\Omega-\bar z\,u\otimes v\rVert^2=1-\lvert z\rvert^2=0$, and
-    replacing $u$ by $\bar zu$ gives $\Omega=u\otimes v$. For the isometry
-    $W\xi=\xi\otimes v$, $W^*HW=A+b$ and
-    $W^*\lvert\Omega\rangle\langle\Omega\rvert W=\lvert u\rangle\langle u\rvert$,
-    so $W^*GW\ge0$ reads $A-a\ge\Delta(1-\lvert u\rangle\langle u\rvert)$; the
-    same argument applies to $B$. Theorem~\ref{thm:hamiltonians_gapped_unique}
-    turns these inequalities into the gaps and the ground lines.
+    The eigenvalues of $H$ are the sums of an eigenvalue of $A$ and one of $B$, so
+    $E_0=a+b$ with $Au=au$ and $Bv=bv$ for unit vectors $u,v$. Then
+    $H(u\otimes v)=E_0\,u\otimes v$, so $u\otimes v=c\,\Omega$ with $\lvert c\rvert=1$,
+    and replacing $u$ by $c^{-1}u$ gives $\Omega=u\otimes v$. If $A\xi=\mu\xi$ with
+    $\xi\ne0$, then $H(\xi\otimes v)=(\mu+b)\,\xi\otimes v$, so $\mu+b=E_0$ or
+    $\mu+b\ge E_0+\Delta$; that is, $\mu=a$ or $\mu\ge a+\Delta$. If $\mu=a$, then
+    $\xi\otimes v\in\C\,u\otimes v$, so $\xi\in\C u$. The same argument applies to $B$.
 \end{proof}
 
 \begin{theorem}[A gapped unique ground vector of a sum of single-site terms]
@@ -259,7 +248,7 @@ one-dimensional ground space.
     \leanok
     \uses{def:hamiltonians_gap, def:sites_place}
     Let $V$ be a nonempty finite set of sites and, for each $v\in V$, let $H_v$
-    be a Hermitian matrix on $\C^{X_{\{v\}}}$. Let $\Delta>0$ and let $\Omega$ be
+    be a Hermitian matrix on $\C^{X_{\{v\}}}$. Let $\Delta$ be real and let $\Omega$ be
     a unit vector. If $H=\sum_vH_v\otimes1$ is gapped at $E_0$ with gap $\Delta$
     and $\ker(H-E_0)=\C\Omega$, then there are real numbers $a_v$ and unit
     vectors $\omega_v$ with
@@ -539,6 +528,46 @@ kernel, either from the quadratic form or from the norm.
     it into $\ker H_x=U_x$ and the bound on the eigenvalues.
 \end{proof}
 
+\begin{theorem}[Limits of ground vectors]
+    \label{thm:hamiltonians_ground_vector_limit}
+    \lean{ManyBody.mem_groundSpace_of_tendsto, ManyBody.span_eq_of_tendsto_groundSpace}
+    \leanok
+    \uses{def:hamiltonians_gap}
+    Let $H_n\to H$ be Hermitian matrices with least eigenvalues $E_n$ and $E$, and
+    let $u_n\to u$ with $H_nu_n=E_nu_n$. Then $Hu=Eu$. If moreover $u\neq0$ and
+    $\ker(H-E)=\C w$, then $\C w=\C u$.
+\end{theorem}
+\begin{proof}\leanok
+    Let $w\neq0$ satisfy $Hw=Ew$. Since $E_n$ is the least eigenvalue of $H_n$,
+    \begin{align}
+        \langle u_n,H_nu_n\rangle\,\|w\|^2=E_n\|u_n\|^2\|w\|^2
+        \le\langle w,H_nw\rangle\,\|u_n\|^2 .
+    \end{align}
+    In the limit $\langle u,Hu\rangle\le E\|u\|^2$, so
+    $\langle u,(H-E)u\rangle=0$ with $H-E\ge0$, and $(H-E)u=0$.
+\end{proof}
+
+\begin{theorem}[A symmetry on a connected family of ground lines]
+    \label{thm:hamiltonians_ground_line_eigenvalue}
+    \lean{ManyBody.exists_eigenvalue_of_groundSpace_eq_span}
+    \leanok
+    \uses{def:hamiltonians_gap}
+    Let $t\mapsto H_t$ be a continuous family of Hermitian matrices on a
+    nonempty connected sequential space, with least eigenvalues $E_t$, and let
+    $\ker(H_t-E_t)=\C v_t$ for every $t$. If $W$ commutes with every $H_t$, there is
+    one $z\in\C$ with $Wv_t=zv_t$ for all $t$. The vectors $v_t$ need not depend
+    continuously on $t$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:hamiltonians_ground_vector_limit}
+    Each $v_t$ is an eigenvector of $W$, with an eigenvalue $f(t)$ in the finite
+    spectrum of $W$. The set $f^{-1}(z)$ is closed: if $t_n\to t$ with $f(t_n)=z$,
+    a subsequence of $v_{t_n}/\|v_{t_n}\|$ converges to a unit vector $u$ with
+    $Wu=zu$, which spans $\C v_t$ by
+    Theorem~\ref{thm:hamiltonians_ground_vector_limit}. Hence $f$ is locally
+    constant, and constant on a connected space.
+\end{proof}
+
 \begin{lemma}[Uniform bounds from local bounds on a compact set]
     \label{lem:compact_uniform_pos_nat_bounds}
     \lean{IsCompact.exists_uniform_pos_nat_bounds}
@@ -744,6 +773,42 @@ kernel, either from the quadratic form or from the norm.
     Summing over $i$ permutes the terms.
 \end{proof}
 
+\begin{theorem}[A symmetric local operator for symmetric Hamiltonians]
+    \label{thm:hamiltonians_symmetric_representative}
+    \lean{ManyBody.piKronecker_mul_placeAlong,
+        ManyBody.Interaction.hamiltonian_translationInvariant_add,
+        ManyBody.Interaction.hamiltonian_translationInvariant_conjTranspose,
+        ManyBody.Interaction.piKronecker_mul_translationInvariant_term,
+        ManyBody.Interaction.hamiltonian_translationInvariant_piKronecker_conj,
+        ManyBody.Interaction.exists_symmetric_representative}
+    \leanok
+    \uses{def:hamiltonians_translation_invariant}
+    Let $H_N(h)$ be the Hamiltonian on the ring of $N$ sites of the translation-invariant
+    interaction of an operator $h$ on $k$ sites. There is a linear map $S$ on the operators
+    on $k$ sites such that, for every $h$,
+    \begin{enumerate}
+        \item $H_N(S(h))=H_N(h)$ for all $N\ge1$;
+        \item $S(h)$ is Hermitian if $h$ is;
+        \item if $u$ is a unitary on one site and $[H_N(h),u^{\otimes N}]=0$ for all
+              $N\ge1$, then $[S(h),u^{\otimes k}]=0$.
+    \end{enumerate}
+    The commutation of the Hamiltonians, which is the symmetry condition
+    of~\cite{Schuch2011Phases}, does not imply that $h$ commutes with $u^{\otimes k}$: the
+    operator $x\otimes\mathbf 1-\mathbf 1\otimes x$ has $H_N=0$ for all $N$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:sites_place_along}
+    Let $V$ be the subspace of the operators $v$ on $k$ sites with $H_N(v)=0$ for all $N$,
+    and let $S$ be the orthogonal projection onto $V^\perp$ for the inner product
+    $\operatorname{tr}(x^*y)$. Then $S(h)-h\in V$, which is the first claim. Placement along
+    a window gives $H_N(h^*)=H_N(h)^*$ and
+    $H_N(u^{\otimes k}hu^{*\otimes k})=u^{\otimes N}H_N(h)u^{*\otimes N}$, so $V$ and
+    $V^\perp$ are invariant under the adjoint and under conjugation by $u^{\otimes k}$ for
+    every unitary $u$. If $h$ is Hermitian, $S(h)^*-S(h)$ lies in $V$ and in $V^\perp$, so it
+    vanishes. In the third claim, $u^{\otimes k}hu^{*\otimes k}-h\in V$, and hence
+    $u^{\otimes k}S(h)u^{*\otimes k}-S(h)$ lies in $V$ and in $V^\perp$ and vanishes.
+\end{proof}
+
 \begin{definition}[Translates on the open chain]
     \label{def:hamiltonians_chain_translates}
     \lean{ManyBody.Interaction.chainTranslates,
@@ -794,10 +859,10 @@ kernel, either from the quadratic form or from the norm.
     \lean{ManyBody.Interaction.positiveTerm}
     \leanok
     \uses{def:dynamics_interaction, thm:positive_replacement}
-    Let $\Phi=(h_i)_{i\in I}$ be an interaction with finitely many terms, $J,\Delta$ real
-    numbers and $\Omega$ a vector. The positive term with index $i$ is
-    $k_i=\lvert M_i\rvert/c_*$, where $M_i$ is the centered filtered term of $h_i$ for
-    $H_\Phi$, $\Omega$ and the filter width $\Delta/2$, and
+    Let $\Phi=(h_i)_{i\in I}$ be an interaction with finitely many terms, $p\ge1$ an
+    integer, $J,\Delta$ real numbers and $\Omega$ a vector. The positive term with index
+    $i$ is $k_i=\lvert M_i\rvert/c_*$, where $M_i$ is the centered filtered term of $h_i$
+    for $H_\Phi$, $\Omega$, the filter of power $p$ and the filter width $\Delta/2$, and
     $c_*=\max\{1,J(\lVert f\rVert_1+1)\}$~\cite{OpenAI2026AreaLaw}.
 \end{definition}
 
@@ -805,13 +870,18 @@ kernel, either from the quadratic form or from the norm.
     \label{thm:hamiltonians_positive_term}
     \lean{ManyBody.Interaction.positiveTerm_nonneg, ManyBody.Interaction.positiveTerm_le_one,
         ManyBody.Interaction.positiveTerm_mulVec_eq_zero,
-        ManyBody.Interaction.smul_sub_le_sum_positiveTerm}
+        ManyBody.Interaction.smul_sub_le_sum_positiveTerm,
+        ManyBody.Interaction.smul_one_sub_vecMulVec_le_sum_positiveTerm}
     \leanok
     \uses{def:hamiltonians_positive_term, thm:positive_replacement}
     Every $k_i$ is positive. If the terms are Hermitian of norm at most $J$, $\Delta>0$
     and $\lVert\Omega\rVert=1$, then $k_i\le1$. If moreover $H_\Phi\Omega=E_0\Omega$ and
     $H_\Phi-E_0\ge\Delta(1-\lvert\Omega\rangle\langle\Omega\rvert)$, then $k_i\Omega=0$
-    and $c_*^{-1}(H_\Phi-E_0)\le\sum_ik_i$.
+    and
+    \[
+        \frac{\Delta}{c_*}(1-\lvert\Omega\rangle\langle\Omega\rvert)
+        \le\frac1{c_*}(H_\Phi-E_0)\le\sum_ik_i.
+    \]
 \end{theorem}
 \begin{proof}
     \leanok

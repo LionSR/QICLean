@@ -3,15 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Algebra.BigOperators.Group.List.Lemmas
+public import QICLean.ManyBody.Replica.Bell.InsertionCoordinates
+public import QICLean.ManyBody.Replica.Metric.Metric
 import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
-import QICLean.Analysis.OperatorMean.FiniteTree
 import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
 import QICLean.ManyBody.Replica.Metric.LaminarBandMetrics
-import Mathlib.Data.List.Forall2
-import QICLean.ManyBody.Replica.Metric.CutoffNorm
+import QICLean.ManyBody.Replica.Metric.Similarity
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-import Mathlib.Algebra.BigOperators.Group.List.Lemmas
 import QICLean.Analysis.OperatorMean.MeanTreeUniformExpectation
+import QICLean.Representation.Permutation.TrivialLabel
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # The actual Bell pin and the weighted mean tree
@@ -51,6 +57,8 @@ It also contains the following results.
   Lemma 7.1, `transport:means`.
 
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation
 
@@ -110,52 +118,18 @@ theorem posDef_bellMetric_factors [∀ v, Nonempty (ι₀ v)]
   classical
   intro W P F E
   have hPF : Disjoint P F := by
-    apply Finset.disjoint_left.mpr
-    intro o ho h'o
-    cases o with
-    | none => simp [P] at ho
-    | some o =>
-        cases o with
-        | none => simp [F, Finset.mem_image] at h'o
-        | some v =>
-            have hp : v ∈ X ∨ v ∈ U := by simpa [P, Finset.mem_image] using ho
-            have hf : v ∉ X ∧ v ∉ U ∧ v ∉ Y := by
-              simpa [F, Finset.mem_image, not_or] using h'o
-            exact hp.elim hf.1 hf.2.1
+    refine Finset.disjoint_left.mpr ?_
+    rintro (_ | _ | v) <;> simp [P, F]; tauto
   have hPY : Disjoint P (E Y) := by
-    apply Finset.disjoint_left.mpr
-    intro o ho h'o
-    cases o with
-    | none => simp [P] at ho
-    | some o =>
-        cases o with
-        | none => simp [E, Finset.mem_image] at h'o
-        | some v =>
-            have hp : v ∈ X ∨ v ∈ U := by simpa [P, Finset.mem_image] using ho
-            have hy : v ∈ Y ∧ v ∉ X := by simpa [E, Finset.mem_image] using h'o
-            exact hp.elim hy.2 (fun hu ↦ Finset.disjoint_left.mp hUY hu hy.1)
+    refine Finset.disjoint_left.mpr ?_
+    have h (v : V) (hv : v ∈ U) : v ∉ Y := Finset.disjoint_left.mp hUY hv
+    rintro (_ | _ | v) <;> simp [P, E]; grind
   have hFY : Disjoint F (E Y) := by
-    apply Finset.disjoint_left.mpr
-    intro o ho h'o
-    cases o with
-    | none => simp [E, Finset.mem_image] at h'o
-    | some o =>
-        cases o with
-        | none => simp [E, Finset.mem_image] at h'o
-        | some v =>
-            have hf : v ∉ X ∧ v ∉ U ∧ v ∉ Y := by
-              simpa [F, Finset.mem_image, not_or] using ho
-            have hy : v ∈ Y ∧ v ∉ X := by simpa [E, Finset.mem_image] using h'o
-            exact hf.2.2 hy.1
-  have hEUY : Disjoint (E U) (E Y) := by
-    apply Finset.disjoint_left.mpr
-    intro o ho h'o
-    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp ho
-    obtain ⟨y, hy, hyu⟩ := Finset.mem_image.mp h'o
-    have hyu' : y = u := Option.some.inj (Option.some.inj hyu)
-    subst y
-    exact Finset.disjoint_left.mp hUY (Finset.mem_sdiff.mp hu).1
-      (Finset.mem_sdiff.mp hy).1
+    refine Finset.disjoint_left.mpr ?_
+    rintro (_ | _ | v) <;> simp [F, E]; tauto
+  have hEUY : Disjoint (E U) (E Y) :=
+    (Finset.disjoint_image (by simp [Function.Injective])).mpr
+      (hUY.mono Finset.sdiff_subset Finset.sdiff_subset)
   have hEunion : E (U ∪ Y) = E U ∪ E Y := by
     simp only [E, Finset.union_sdiff_distrib, Finset.image_union]
   let w : IrrepLabel (Equiv.Perm (Fin k)) → ℝ := replicaLabelWeight ι₀ t
@@ -206,9 +180,6 @@ variable [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R]
 local notation "ι₀" => addedSiteSpace (addedSiteSpace β C) R
 local notation "ιe" => ManyBody.compressedSiteSpace β X R
 local notation "B" => ManyBody.RegionConfig β X × C
-
-local instance bellPinnedTreeConfigDecidableEq (k : ℕ) : DecidableEq (Config k ι₀) :=
-  Fintype.decidablePiFintype
 
 /-- Every actual exterior label observable commutes with the Bell-inserted
 symmetric operator. The label function remains arbitrary and unchanged.

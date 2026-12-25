@@ -3,12 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
 import QICLean.ManyBody.Entropy.Filter.Regularized.ListCoordinates
 import QICLean.Analysis.FunctionalCalculus.ShiftedDensityCommutation
 import QICLean.ManyBody.Entropy.Filter.Regularized.RadiusDerivative
 import QICLean.Entropy.VonNeumann.SpectralTail
-import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
-import QICLean.Analysis.Real.MinimumEnvelope
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
+import QICLean.Analysis.TraceInequality.PatchRegulator
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Stationarity of the original indexed patch minimum
@@ -48,6 +53,8 @@ It also contains the following results.
   `ManyBody.log_regularizedPatchMinimum_exp_neg_le_of_entropy_distance`: growth of the original
   patch minimum from its regulator bound.
 -/
+
+@[expose] public section
 
 section RegularizedPatchMinimizerStationarity
 
@@ -225,8 +232,7 @@ private theorem trace_shiftedRegulator_le_quarter_of_entropy_distance
     hσ.isHermitian.isStarProjection_spectralProjectionGE _
   have hσtail : ((1 - Q) * σ).trace.re ≤ 1 / 16 := hspec.2
   have hdist : Matrix.traceDistance ρ σ ≤ 1 / 32 := by
-    change (CFC.abs (ρ - σ)).trace.re / 2 ≤ 1 / 32
-    have hd' : (CFC.abs (ρ - σ)).trace.re ≤ 1 / 16 := hd
+    rw [Matrix.traceDistance, Matrix.traceNorm_eq_re_trace_abs]
     linarith
   have htail : ((1 - Q) * ρ).trace.re ≤ 1 / 8 := by
     have ht := Matrix.re_trace_mul_sub_le_traceDistance hρ.isHermitian hσ.isHermitian
@@ -404,7 +410,7 @@ theorem log_regularizedPatchMinimum_exp_neg_le_of_regulator_trace
     simpa only [Real.log_exp] using hl
   have hκ : 0 ≤ κ := Finset.sum_nonneg (fun j _ ↦ ha0 j)
   change g R ≤ κ / 2 * (Rstart + R / 4)
-  nlinarith [mul_nonneg hκ hstart]
+  linarith [mul_nonneg hκ hstart]
 
 /-- The original-marginal entropy and full trace-norm distance estimates imply
 the source growth bound for the same actual minimum. These two estimates are

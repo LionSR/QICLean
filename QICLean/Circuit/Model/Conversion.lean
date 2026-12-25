@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Geometry.Ring
-import QICLean.Circuit.Model.Approximate
+module
+
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Approximate
+import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # Protocols on the ring
@@ -41,6 +44,8 @@ dual is the trace-pairing adjoint `traceAdjointMap`.
 * `QuantumCircuit.IsProtocol.traceAdjointMap_comp_block_mem_supportedOperators_graphNeighborhood`
   — the light cone of a protocol on the blocks of the ring, read on the sites.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator
@@ -112,7 +117,7 @@ theorem IsApproxConversion.norm_trace_mul_mul_sub_le_of_isGraphSeparated {ε : �
     {A B : Matrix (Config Z) (Config Z) ℂ} (hA : A ∈ supportedOperators Z R)
     (hB : B ∈ supportedOperators Z R') :
     ‖(σ * (A * B)).trace - (σ * A).trace * (σ * B).trace‖ ≤
-      ε * ‖A‖ * ‖B‖ * (1 + 2 * rectangularTraceNorm (piKronecker σ₀) + ε) :=
+      ε * ‖A‖ * ‖B‖ * (1 + 2 * traceNorm (piKronecker σ₀) + ε) :=
   h.norm_trace_mul_mul_sub_le Geometry.ring_cost_pos hσ₀
     (by simpa only [Geometry.iterate_neighbourhood_ring] using
       hRR'.disjoint_graphNeighborhood) hA hB

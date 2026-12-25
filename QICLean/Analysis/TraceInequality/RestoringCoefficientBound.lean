@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Analysis.Support.InverseSandwich
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Weighted coefficient bounds for singular restoration
@@ -21,6 +25,8 @@ of *A two-dimensional area law from a global spectral gap*,
 The proofs here are independently written from the matrix APIs in QICLean
 and Mathlib.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 

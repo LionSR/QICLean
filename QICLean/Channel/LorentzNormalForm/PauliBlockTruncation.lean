@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.LorentzNormalForm.QubitNormalForm
-import QICLean.Channel.Positive.Examples
-import QICLean.Channel.Semigroup.CPClosure
+module
+
+public import QICLean.Channel.LorentzNormalForm.QubitNormalForm
+public import QICLean.Channel.Positive.Examples
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Pauli-block truncation of qubit maps
@@ -23,13 +25,12 @@ Pauli transfer matrix.  Positivity and complete positivity are preserved.
   proved in lines 992--998 are formalized here.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 open Matrix Finset
 
 namespace Wolf
-
-private abbrev QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ
-private abbrev QubitMap := QubitMatrix →ₗ[ℂ] QubitMatrix
 
 /-- Qubit Pauli time reversal, `Θ(X) = tr(X) 1 - X`, realized by the existing
 reduction map `Matrix.reductionMap 2 1`.
@@ -136,16 +137,6 @@ theorem pauliTimeReversal_isPositiveMap : IsPositiveMap pauliTimeReversal := by
   simpa [pauliTimeReversal] using
     (Matrix.reductionMap_one_isPositiveMap (D := 2))
 
-private theorem isPositiveMap_comp {S T : QubitMap}
-    (hS : IsPositiveMap S) (hT : IsPositiveMap T) : IsPositiveMap (S.comp T) := by
-  intro X hX
-  exact hS _ (hT X hX)
-
-private theorem isPositiveMap_add {S T : QubitMap}
-    (hS : IsPositiveMap S) (hT : IsPositiveMap T) : IsPositiveMap (S + T) := by
-  intro X hX
-  simpa using (hS X hX).add (hT X hX)
-
 /-- The forward positivity implication actually proved in Wolf Proposition 2.10:
 if `T` is positive, deleting its two off-diagonal Pauli blocks by time-reversal
 averaging remains positive. The source's Hermiticity-preserving hypothesis is
@@ -159,10 +150,9 @@ theorem pauliBlockDiagonalTruncation_isPositiveMap
     (hT : IsPositiveMap T) : IsPositiveMap (pauliBlockDiagonalTruncation T) := by
   rw [pauliBlockDiagonalTruncation]
   have hsandwich : IsPositiveMap (pauliTimeReversal.comp (T.comp pauliTimeReversal)) :=
-    isPositiveMap_comp pauliTimeReversal_isPositiveMap
-      (isPositiveMap_comp hT pauliTimeReversal_isPositiveMap)
+    pauliTimeReversal_isPositiveMap.comp (hT.comp pauliTimeReversal_isPositiveMap)
   intro X hX
-  have hsum := isPositiveMap_add hT hsandwich X hX
+  have hsum := hT.add hsandwich X hX
   have hhalf := hsum.smul (show (0 : ℝ) ≤ 1 / 2 by norm_num)
   convert hhalf using 1
   ext i j

@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausAction
+module
+
+public import QICLean.Channel.KrausMap.KrausAction
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # CP Schwarz / Multiplicative-domain formalization for Kraus maps
@@ -16,13 +20,14 @@ The main purpose is to support the transfer-operator gap proof for the mixed tra
 operator, where we need a *weighted* Kadison–Schwarz equality:
 
 * `kadison_schwarz` : KS inequality for unital Kraus maps
-* `posSemidef_eq_zero_of_posDef_trace_mul_eq_zero` : PSD + PD weighted trace zero ⇒ 0
 * `ks_equality_of_peripheral_eigenvector_of_fixedPoint` : weighted KS equality
 * `kraus_commute_of_ks_equality` : Kraus-level intertwining from KS equality
 
 The weighted variant replaces the usual TP (trace-preserving) assumption by the
 existence of a positive definite fixed point of the adjoint map.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 
@@ -109,14 +114,6 @@ theorem kadison_schwarz (K : ι → Matrix n n ℂ)
     (Matrix.PosDef.fromBlocks₂₂ (A := map K (Xᴴ * X)) (B := (map K X)ᴴ)
       (D := (1 : Matrix n n ℂ)) Matrix.PosDef.one).1 h_block_psd
 
-omit [DecidableEq n] in
-/-- Equivalent Kraus-namespace formulation of faithfulness of the
-positive-definite weighted trace. -/
-theorem posSemidef_eq_zero_of_posDef_trace_mul_eq_zero
-    {ρ M : Matrix n n ℂ} (hM : M.PosSemidef) (hρ : ρ.PosDef)
-    (htr : Matrix.trace (ρ * M) = 0) : M = 0 :=
-  Matrix.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero hM hρ htr
-
 /-- **Weighted KS equality for peripheral eigenvectors**.
 
 If `E` is unital, `ρ` is PD and fixed by the adjoint `E†`, and `E(X)=μ·X` with `‖μ‖=1`,
@@ -159,7 +156,7 @@ theorem ks_equality_of_peripheral_eigenvector_of_fixedPoint
     simp [h1, h2, -map_apply]
   -- Faithfulness: PSD + weighted trace 0 ⇒ the KS gap is 0.
   have h_gap_zero : map K (Xᴴ * X) - (map K X)ᴴ * map K X = 0 :=
-    posSemidef_eq_zero_of_posDef_trace_mul_eq_zero (hM := h_psd) (hρ := hρ) h_trace_gap
+    Matrix.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero (hM := h_psd) (hρ := hρ) h_trace_gap
   exact sub_eq_zero.mp h_gap_zero
 
 /-! ## KS gap decomposition and Kraus-level commutation -/
@@ -233,5 +230,17 @@ theorem kraus_commute_of_ks_equality (K : ι → Matrix n n ℂ)
       (B := fun i => X * (K i)ᴴ - (K i)ᴴ * map K X) h_sum_zero
   intro i
   exact sub_eq_zero.mp (h_each i)
+
+/-- A unital finite Kraus map satisfies Wolf's abstract Schwarz inequality.
+
+Source: Wolf, Equation (5.2), local source
+`Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 156--164. -/
+theorem mapLM_isSchwarzMap {D : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (h_unital : IsUnital K) :
+    IsSchwarzMap (mapLM K) := by
+  intro X
+  change (map K (Xᴴ * X) - map K Xᴴ * map K X).PosSemidef
+  rw [← map_conjTranspose K X]
+  exact kadison_schwarz K h_unital X
 
 end Kraus

@@ -3,12 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import QICLean.ManyBody.Replica.Bell.InsertionCoordinates
+public import QICLean.ManyBody.Replica.Metric.Metric
 import QICLean.ManyBody.Replica.Bell.PinnedTreeAction
 import QICLean.ManyBody.Replica.Metric.SymmetricBandCommute
-import QICLean.ManyBody.Replica.Metric.RegionalReplicaMetricRegions
+import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetricRegions
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 import QICLean.Analysis.Isometry.IsometricDomainExtension
 import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Representation.Permutation.TrivialLabel
 
 /-!
 # Bell restriction in fixed symmetric coordinates
@@ -22,8 +29,7 @@ original full family.
 
 ## Main results
 
-* `TensorPower.bellCompressedInverseNormConfigDecidableEq`,
-  `TensorPower.exists_replicaMetric_compressed_bell_inverse_norm_bound`: inverse powers in the
+* `TensorPower.exists_replicaMetric_compressed_bell_inverse_norm_bound`: inverse powers in the
   supplied symmetric coordinates.
 
 ## References
@@ -33,6 +39,8 @@ original full family.
   370–381, `comparator:pinned-metric`, at revision
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation
 open scoped InnerProductSpace ComplexOrder MatrixOrder
@@ -53,9 +61,6 @@ variable [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R]
 
 local notation "ι₀" => addedSiteSpace (addedSiteSpace β C) R
 local notation "ιe" => ManyBody.compressedSiteSpace β X R
-
-local instance bellPinnedCompressedPowersConfigDecidableEq (k : ℕ) : DecidableEq (Config k ι₀) :=
-  Fintype.decidablePiFintype
 
 /-- The ordered product of the actual compressed band means is positive
 and its real powers intertwine with the exterior product through the Bell
@@ -194,9 +199,6 @@ variable [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R]
 local notation "ι₀" => addedSiteSpace (addedSiteSpace β C) R
 local notation "ιe" => ManyBody.compressedSiteSpace β X R
 
-local instance bellCompressedInverseNormConfigDecidableEq (k : ℕ) : DecidableEq (Config k ι₀) :=
-  Fintype.decidablePiFintype
-
 /-- The cutoff inverse-norm estimate in the same supplied symmetric
 coordinates as the lower bound. The original full-family weights are
 retained. Source: area-law manuscript, `07-comparators.tex`, lines 299–308
@@ -242,7 +244,7 @@ theorem exists_replicaMetric_compressed_bell_inverse_norm_bound {S : Type*}
     let hn := (replicaMetric_bandProduct_bellPin
       β X C R ht.le k K U Y hdisj hnest b T).1
     Matrix.norm_projected_le_of_isometric_intertwine
-      (hp.1.rpow_isHermitian (-s)) (hn.rpow_isHermitian (-s))
+      (isHermitian_rpow _ (-s)) (isHermitian_rpow _ (-s))
       (isStarProjection_bellInsertion_symProj β X C R k b hb)
       hZ (hp.2 (-s)) u
   have hupper := hC k K (fun j g ↦ E (U j g)) (fun j g ↦ E (Y j g))

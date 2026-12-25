@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.Dilation
-import QICLean.Circuit.Compile.PermGate
-import QICLean.Circuit.Geometry.Port
+module
+
+public import QICLean.Circuit.Compile.Dilation
+public import QICLean.Circuit.Compile.PermGate
+public import QICLean.Circuit.Geometry.Port
+public import QICLean.Circuit.Core.Seq
 
 /-!
 # Arithmetic bounds and reversible permutation circuits on the physical-port ring
@@ -27,6 +30,8 @@ Source: Piroli, Styliaris and Cirac, arXiv:2103.13367v3, Supplemental Material, 
 lines 287–289 and proof of Proposition 2, p. 8.
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 
 namespace QuantumCircuit
@@ -36,7 +41,7 @@ namespace QuantumCircuit
 /-- For `q ≥ 1`, `q * (q - 1) < q ^ 2`
 (arXiv:2103.13367v3, Supplemental Material, `main.tex`, lines 287–289). -/
 theorem mul_pred_lt_sq {q : ℕ} (hq : 1 ≤ q) : q * (q - 1) < q ^ 2 := by
-  zify [hq]; nlinarith
+  zify [hq]; linarith
 
 /-- For `q ≥ 1`, `q * (q - 1) + 2 * q = q ^ 2 + q`
 (arXiv:2103.13367v3, Supplemental Material, `main.tex`, lines 287–289). -/
@@ -75,6 +80,9 @@ def inrCell : Fin N ↪ (Geometry.portRing N (2 * q + 1)).Cell := ⟨Sum.inr, Su
 
 /-- Every whole-site cell `inlCell i` on the port ring has cost `0`. -/
 theorem cost_inlCell (i : Fin N) : (Geometry.portRing N (2 * q + 1)).cost (inlCell i) = 0 := rfl
+
+/-- Every adjacent-port cell `inrCell i` on the port ring has cost `1`. -/
+theorem cost_inrCell (i : Fin N) : (Geometry.portRing N (2 * q + 1)).cost (inrCell i) = 1 := rfl
 
 /-- A wire `w` lies in the whole-site cell `inlCell i` if and only if its site coordinate is `i`. -/
 theorem mem_cell_inlCell {i : Fin N} {w : Fin N × Fin (2 * q + 1)} :
@@ -164,6 +172,17 @@ def PermCirc.nil (N q d : ℕ) [NeZero d] : PermCirc N q d 0 0 1 :=
    fun ρ ↦ by simp [Circuit.map_done, sitePermOp_one],
    fun ρ ↦ by simp [Circuit.map_done, sitePermOp_one]⟩
 
+/-- The inverse circuit of a `PermCirc` undoes the forward circuit. -/
+theorem PermCirc.bwd_fwd {d dep gc : ℕ} {π : Equiv.Perm (Fin N × Fin (2 * q + 1))}
+    (s : PermCirc N q d dep gc π)
+    (ρ : Matrix (Config (Qudits (Fin N × Fin (2 * q + 1)) d))
+      (Config (Qudits (Fin N × Fin (2 * q + 1)) d)) ℂ) :
+    s.bwd.map KrausGate.ev (s.fwd.map KrausGate.ev ρ) = ρ := by
+  have h := Unitary.star_mul_self_of_mem (sitePermOp_mem_unitary (α := Fin d) π)
+  rw [Matrix.star_eq_conjTranspose] at h
+  rw [s.b_map, s.f_map, Matrix.mul_assoc, Matrix.mul_assoc, h, Matrix.mul_one,
+    ← Matrix.mul_assoc, h, Matrix.one_mul]
+
 /-- Weakens the depth and gate-count bounds and rewrites the permutation of a `PermCirc`. -/
 def PermCirc.weaken {d dep dep' gc gc' : ℕ} {π π' : Equiv.Perm (Fin N × Fin (2 * q + 1))}
     (s : PermCirc N q d dep gc π) (hd : dep ≤ dep') (hg : gc ≤ gc') (hπ : π = π') :
@@ -224,10 +243,11 @@ def PermCirc.ofLayer {d dep gc : ℕ} [NeZero d] {π : Equiv.Perm (Fin N × Fin 
 def PermCirc.site (d : ℕ) [NeZero d] (σ : Fin N → Equiv.Perm (Fin (2 * q + 1))) :
     PermCirc N q d 0 0 (sitePermOf σ) :=
   PermCirc.ofLayer (Layer.ofCells _ (pairwiseDisjoint_inl Finset.univ) fun b ↦
-      permGate (sitePermOf σ) _ (sitePermOf_mem σ b b.property))
+      permGate (sitePermOf σ) _ (by exact sitePermOf_mem σ b b.property))
     (Layer.forall_ofCells _ (KrausFamily.isUnitary_single (one_mem _)) _ _ _ fun b ↦
-      isUnitary_permGate (sitePermOf σ) _ (sitePermOf_mem σ b b.property))
-    (fun i ↦ kraus_ofCells_permGate _ (pairwiseDisjoint_inl Finset.univ) _ (sitePermOf_mem σ)
+      isUnitary_permGate (sitePermOf σ) _ (by exact sitePermOf_mem σ b b.property))
+    (fun i ↦ kraus_ofCells_permGate _ (pairwiseDisjoint_inl Finset.univ) _
+      (by exact sitePermOf_mem σ)
       (fun v hv ↦ (hv (Finset.mem_biUnion.mpr ⟨inlCell v.1,
         Finset.mem_map_of_mem _ (Finset.mem_univ _), mem_cell_inlCell.mpr rfl⟩)).elim) i)
     (by simp [Layer.depth, Layer.ofCells, Finset.filter_map, cost_inlCell])

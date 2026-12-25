@@ -3,10 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Order.Interval.Finset.Nat
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Basic.Real.Basic
 
 /-!
 # Moving-window double counting
@@ -18,6 +23,8 @@ of the active windows.
 Moved from TNLean, `TNLean/MPS/ParentHamiltonian/Martingale/MovingWindowCount.lean` at
 commit `414a18fb88`, with no change to the statements.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

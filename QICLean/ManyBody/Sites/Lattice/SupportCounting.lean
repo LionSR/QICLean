@@ -3,12 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Plane
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Analysis.Normed.Group.Basic
-import Mathlib.Logic.Equiv.Fintype
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Plane
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Analysis.Normed.Group.Basic
+public import Mathlib.Logic.Equiv.Fintype
+public import QICLean.ManyBody.Sites.GraphBall
 
 /-!
 # Counting interaction supports and their weights
@@ -58,6 +61,8 @@ written `↥Λ` and its configurations `↥Λ → Fin q`, without the abbreviati
   Section 4, `03-quasilocal.tex`, `eq:quasilocal-budget`.
 -/
 
+@[expose] public section
+
 open scoped BigOperators
 
 namespace ManyBody
@@ -98,28 +103,6 @@ theorem card_supportFamily_le_pow (F : Finset (Finset V)) (B : Finset V) (a : V)
   classical
   simpa only [Finset.card_erase_of_mem ha] using
     card_supportFamily_le_pow_card_erase F B a hF
-
-/-- The sum of weights of supports containing a site is bounded by the number of possible
-supports times the bound on each term. This applies to operator norms without requiring the
-terms to be Hermitian. -/
-theorem sum_supportWeights_containing_le (F : Finset (Finset V)) (B : Finset V) (a : V)
-    (w : Finset V → ℝ) (J : ℝ) (hJ : 0 ≤ J) (ha : a ∈ B)
-    (hB : ∀ X ∈ F, a ∈ X → X ⊆ B) (hw : ∀ X ∈ F, w X ≤ J) :
-    (∑ X ∈ F.filter (fun X => a ∈ X), w X) ≤ (2 ^ (B.card - 1) : ℕ) * J := by
-  have hcard : (F.filter (fun X => a ∈ X)).card ≤ 2 ^ (B.card - 1) := by
-    apply card_supportFamily_le_pow _ B a ha
-    intro X hX
-    obtain ⟨hXF, haX⟩ := Finset.mem_filter.mp hX
-    exact ⟨haX, hB X hXF haX⟩
-  calc
-    (∑ X ∈ F.filter (fun X => a ∈ X), w X) ≤
-        ∑ X ∈ F.filter (fun X => a ∈ X), J := by
-      apply Finset.sum_le_sum
-      intro X hX
-      exact hw X (Finset.mem_filter.mp hX).1
-    _ = ((F.filter (fun X => a ∈ X)).card : ℝ) * J := by simp
-    _ ≤ (2 ^ (B.card - 1) : ℕ) * J :=
-      mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hcard) hJ
 
 /-- A nonnegative weight on each support is counted at least once by the sites it meets.
 Only the weights of the original supports occur; no multiplicity of interaction labels is
@@ -279,20 +262,6 @@ theorem sum_supportWeights_containing_le_diamond (coord : V → ℤ × ℤ)
     _ ≤ (2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) * J :=
       mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hcard) hJ
 
-/-- Norms of original terms satisfy the source site budget `μ_R * J`. The terms may live in
-any seminormed additive group; no operator or Hamiltonian model is imposed.
-Source: `eq:quasilocal-budget` in the area-law manuscript. -/
-theorem sum_supportNorms_containing_le_diamond {E : Type*} [SeminormedAddGroup E]
-    (coord : V → ℤ × ℤ) (hcoord : Function.Injective coord)
-    (hstep : ∀ ⦃x y : V⦄, G.Adj x y → latticeL1Distance (coord x) (coord y) ≤ 1)
-    (F : Finset (Finset V)) (R : ℕ)
-    (hrange : ∀ X ∈ F, ∀ a ∈ X, ∀ x ∈ X, ∃ p : G.Walk a x, p.length ≤ R)
-    (h : Finset V → E) (J : ℝ) (hJ : 0 ≤ J) (hh : ∀ X ∈ F, ‖h X‖ ≤ J) (a : V) :
-    (∑ X ∈ F.filter (fun X ↦ a ∈ X), ‖h X‖) ≤
-      (2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) * J :=
-  sum_supportWeights_containing_le_diamond coord hcoord hstep F R hrange
-    (fun X ↦ ‖h X‖) J hJ hh a
-
 /-- Weighted interaction-chain continuations are at most `(v_R * μ_R * J) ^ n`, with the
 paper's exact diamond and multiplicity constants. Repeated supports are permitted.
 Source: the iteration of `eq:quasilocal-budget` in the area-law manuscript. -/
@@ -314,21 +283,6 @@ theorem interactionChainWeightSum_le_diamond_pow (coord : V → ℤ × ℤ)
     exact card_support_le_diamond coord hcoord hstep Y R (hrange Y hY)
   · intro a
     exact sum_supportWeights_containing_le_diamond coord hcoord hstep F R hrange w J hJ hwJ a
-
-/-- The exact continuation bound specialized to term norms.
-Source: the interaction-chain iteration after `eq:quasilocal-budget` in the area-law manuscript. -/
-theorem interactionChainWeightSum_norm_le_diamond_pow {E : Type*} [SeminormedAddGroup E]
-    (coord : V → ℤ × ℤ) (hcoord : Function.Injective coord)
-    (hstep : ∀ ⦃x y : V⦄, G.Adj x y → latticeL1Distance (coord x) (coord y) ≤ 1)
-    (F : Finset (Finset V)) (R : ℕ)
-    (hrange : ∀ X ∈ F, ∀ a ∈ X, ∀ x ∈ X, ∃ p : G.Walk a x, p.length ≤ R)
-    (h : Finset V → E) (J : ℝ) (hJ : 0 ≤ J) (hh : ∀ X ∈ F, ‖h X‖ ≤ J)
-    (n : ℕ) (X : Finset V) (hX : X ∈ F) :
-    interactionChainWeightSum F (fun Y ↦ ‖h Y‖) X n ≤
-      ((1 + 2 * R * (R + 1) : ℕ) *
-        ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) * J)) ^ n :=
-  interactionChainWeightSum_le_diamond_pow coord hcoord hstep F R hrange
-    (fun Y ↦ ‖h Y‖) J hJ (fun _ _ ↦ norm_nonneg _) hh n X hX
 
 end Diamond
 

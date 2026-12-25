@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.BoundarySDP.CertificateSearch
-import QICLean.Channel.BoundarySDP.InputEncoding
+module
+
+public import QICLean.Channel.BoundarySDP.CertificateSearch
+public import QICLean.Channel.BoundarySDP.InputEncoding
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Arithmetic heights and cost of finite certificate search
@@ -15,6 +18,8 @@ Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 Moved from TNLean,
 `TNLean/MPS/AreaLaw/GroundStateAlgorithm/BoundarySDP/SearchCost.lean` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
@@ -433,43 +438,5 @@ theorem uniformCertificateSearchSchoolbookBitCost_le_explicitBound
           rationalSchoolbookOperationCost L :=
   uniformCertificateSearchSchoolbookBitCost_le_of_card_le
     (uniformCertificateSearchGrid_card_le_explicitBound ι n η κ ε εb ω)
-
-/-- The end-to-end schoolbook bit-cost bound with the uniform operand length obtained
-from the fixed-data and six-grid coordinate heights substituted explicitly. -/
-theorem uniformCertificateSearchSchoolbookBitCost_le_uniformOperandBound
-    (a HD : ℕ) (ι : Type*) [Fintype ι] (n : ℕ) (η κ ε εb ω : ℝ) :
-    let L := uniformCertificateOperandBitLength a ι n η κ ε εb ω HD
-    uniformCertificateSearchSchoolbookBitCost a ι n η κ ε εb ω L ≤
-      uniformCertificateSearchCardBound ι n η κ ε εb ω *
-        ((n ^ 2 + 3 * Fintype.card ι ^ 2 + 3) +
-          (2 * n ^ 3 + 2 * Fintype.card ι ^ 3 +
-            (a * Fintype.card ι) * n ^ 2 + (a * Fintype.card ι) ^ 2 * n)) *
-          rationalSchoolbookOperationCost L := by
-  dsimp only
-  exact uniformCertificateSearchSchoolbookBitCost_le_explicitBound
-    a (uniformCertificateOperandBitLength a ι n η κ ε εb ω HD)
-    ι n η κ ε εb ω
-
-/-- End-to-end search cost specialized to the height stored in an exact rational input
-encoding. -/
-theorem RationalCompressedSDPInputEncoding.searchSchoolbookBitCost_le
-    {a s b : Type*} [Fintype a] [Fintype s] [Fintype b]
-    {n : ℕ} {η κ ε εb ω : ℝ}
-    {Z : Matrix ((a × s) × b) (Fin n) ℂ}
-    {K : Matrix (Fin n) (Fin n) ℂ} {X : Matrix (s × b) (s × b) ℂ}
-    (hinput : RationalCompressedSDPInputEncoding Z K X ε εb) :
-    let L := uniformCertificateOperandBitLength (Fintype.card a) (s × b)
-      n η κ ε εb ω hinput.height
-    uniformCertificateSearchSchoolbookBitCost (Fintype.card a) (s × b)
-        n η κ ε εb ω L ≤
-      uniformCertificateSearchCardBound (s × b) n η κ ε εb ω *
-        ((n ^ 2 + 3 * Fintype.card (s × b) ^ 2 + 3) +
-          (2 * n ^ 3 + 2 * Fintype.card (s × b) ^ 3 +
-            (Fintype.card a * Fintype.card (s × b)) * n ^ 2 +
-              (Fintype.card a * Fintype.card (s × b)) ^ 2 * n)) *
-          rationalSchoolbookOperationCost L := by
-  dsimp only
-  exact uniformCertificateSearchSchoolbookBitCost_le_uniformOperandBound
-    (Fintype.card a) hinput.height (s × b) n η κ ε εb ω
 
 end BoundarySDP

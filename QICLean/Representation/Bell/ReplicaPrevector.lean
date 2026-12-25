@@ -3,12 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Representation.Replica.Defect
+public import QICLean.Entropy.Typical.BellPin
+public import QICLean.Representation.Permutation.LabelProjectors
 import QICLean.Representation.SchurWeyl.HighLabelWindow
 import QICLean.Representation.Bell.UniformBellLabel
-import QICLean.Representation.Replica.Defect
-import QICLean.Representation.SchurWeyl.SchurSectorMass
 import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 import QICLean.Entropy.Typical.BellPinPowers
+import QICLean.Algebra.Matrix.KroneckerEmbed
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
 
 /-!
 # The actual initial vector with a common auxiliary label
@@ -29,6 +35,8 @@ reused.
   `TensorPower.exists_label_sequence_schmidtBellPrevector`: schmidt truncation and the common-label
   Bell projection.
 -/
+
+@[expose] public section
 
 section ReplicaPrevector
 
@@ -373,7 +381,7 @@ theorem exists_label_sequence_replicaPrevector {A S : Type*}
       (((1 : Matrix (Fin k → S) (Fin k → S) ℂ) ⊗ₖ labelProj (copyPerm (Fin d) k) l) *ᵥ
         (fun x : (Fin k → S) × (Fin k → Fin d) => ∏ i, ψ (x.1 i, x.2 i)))‖ ^ 2
   have hex (k : ℕ) : ∃ l : IrrepLabel (Equiv.Perm (Fin k)), 0 < mass k l := by
-    have hρk := piKronecker_posSemidef (fun _ : Fin k => ρ) (fun _ => hρ)
+    have hρk := PosSemidef.piKronecker fun _ : Fin k => hρ
     have htrk : (piKronecker (fun _ : Fin k => ρ)).trace = 1 := by
       change Matrix.trace (fun x y : Fin k → Fin d => ∏ i, ρ (x i) (y i)) = 1
       rw [trace_piProduct (fun _ : Fin k => ρ)]
@@ -491,7 +499,6 @@ private theorem partialTraceLeft_compressedTypicalPureState_equivFin_swap (hz : 
       congrArg (fun M : Matrix E E ℂ =>
         M ((Finset.equivFin E).symm r) ((Finset.equivFin E).symm s))
         (Matrix.partialTraceRight_compressedTypicalPureState Ω E hz)
-
 
 omit [Fintype A] [Fintype B] [DecidableEq A] [DecidableEq B] in
 private theorem bellPinPrevector_equivFin (a : A) (b : B) (c r : Fin E.card) :

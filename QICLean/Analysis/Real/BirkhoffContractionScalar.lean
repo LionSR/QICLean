@@ -3,16 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Complex.Trigonometric
-import Mathlib.Analysis.Real.Sqrt
+module
+
+public import Mathlib.Analysis.Complex.Trigonometric
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Scalar bound for the Birkhoff contraction coefficient
@@ -23,6 +26,8 @@ is bounded by the distance between the input endpoints times
 case of Wolf, *Quantum Channels & Operations*, Theorem 8.18. The passage
 from cone order to these endpoints is separate.
 -/
+
+@[expose] public section
 
 namespace Real
 
@@ -37,7 +42,7 @@ private theorem birkhoff_derivative_bound_squares (a b x : ℝ) (ha : 0 < a)
     field_simp
     ring
   rw [he, div_le_div_iff₀ (mul_pos hb' ha') (add_pos hb ha)]
-  nlinarith only [mul_nonneg (sub_nonneg.mpr hab) (sq_nonneg (1 - a * b * x))]
+  linarith only [mul_nonneg (sub_nonneg.mpr hab) (sq_nonneg (1 - a * b * x))]
 
 /-- For positive ordered endpoints the logistic derivative difference is uniformly bounded
 by the sharp square-root ratio. -/
@@ -49,7 +54,7 @@ theorem birkhoff_logistic_derivative_bounds {α β x : ℝ} (hα : 0 < α) (hα�
   have hβ := hα.trans_le hαβ
   refine ⟨?_, ?_⟩
   · rw [sub_nonneg, div_le_div_iff₀ (by positivity) (by positivity)]
-    nlinarith only [mul_nonneg (sub_nonneg.mpr hαβ) hx]
+    linarith only [mul_nonneg (sub_nonneg.mpr hαβ) hx]
   · have h := birkhoff_derivative_bound_squares (√α) (√β) x
       (Real.sqrt_pos.2 hα) (Real.sqrt_le_sqrt hαβ) hx
     rwa [Real.sq_sqrt hα.le, Real.sq_sqrt hβ.le] at h
@@ -66,7 +71,6 @@ theorem birkhoff_logistic_derivative_attains {α β : ℝ} (hα : 0 < α) (hβ :
   have hβ' : β = b ^ 2 := (Real.sq_sqrt hβ.le).symm
   let x := (a * b)⁻¹
   change β * x / (1 + β * x) - α * x / (1 + α * x) = (b - a) / (b + a)
-  have hx : 0 < x := by positivity
   have hax : a ^ 2 * x = a / b := by dsimp [x]; field_simp
   have hbx : b ^ 2 * x = b / a := by dsimp [x]; field_simp
   rw [hα', hβ', hax, hbx]
@@ -150,7 +154,7 @@ theorem birkhoff_tanh_quarter_mono : Monotone (fun d : ℝ ↦ tanh (d / 4)) := 
     exact exp_le_exp.mpr (by linarith)
   simp only
   rw [tanh_eq, tanh_eq, div_le_div_iff₀ (by positivity) (by positivity)]
-  nlinarith only [h]
+  linarith only [h]
 
 /-- The scalar bound in the form of the two cone comparison endpoints. -/
 theorem birkhoff_endpoint_log_ratio_le {α β m M Δ : ℝ}

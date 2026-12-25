@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Basic
+module
+
+public import QICLean.Channel.Basic
 
 /-!
 # Preservation and expansion lemmas for `id + E`
@@ -22,7 +24,6 @@ a binomial sum, together with the positivity-preservation of the iterate `E^n`.
 * `idPlusE_posSemidef` — `A + E A` is PSD when `A` is PSD and `E` is positive.
 * `idPlusE_ne_zero` — `A + E A ≠ 0` for nonzero PSD `A` and positive `E`.
 * `idPlusE_posDef` — `A + E A` is PosDef when `A` is PosDef and `E` is positive.
-* `iterate_posSemidef` — `E^n A` is PSD when `A` is PSD and `E` is positive.
 * `idPlusE_pow_apply_eq_sum` — `(id + E)^n A = Σ_{k ≤ n} (n.choose k) • E^k A`.
 
 ## References
@@ -33,6 +34,8 @@ a binomial sum, together with the positivity-preservation of the iterate `E^n`.
 
 irreducible, completely positive, growth condition, positive map
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 open Matrix Finset
@@ -86,7 +89,7 @@ theorem idPlusE_ne_zero
   exact this
 
 /-- `A + E(A)` is PosDef when `A` is PosDef and `E` is a positive map.
-Used in the dimension-descent induction step of `growth_posDef_of_irreducible_cp`. -/
+Used in the dimension-descent induction step of `growth_posDef_of_irreducible`. -/
 theorem idPlusE_posDef
     (hE : IsPositiveMap E)
     {A : Matrix (Fin D) (Fin D) ℂ} (hA : A.PosDef) :
@@ -96,18 +99,6 @@ theorem idPlusE_posDef
 end Preservation
 
 /-! ## Iterates and binomial expansion -/
-
-/-- The iterate `E^n A` is PSD when `A` is PSD and `E` is a positive map. -/
-theorem iterate_posSemidef
-    {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hE : IsPositiveMap E)
-    {A : Matrix (Fin D) (Fin D) ℂ} (hA : A.PosSemidef) (n : ℕ) :
-    ((E ^ n) A).PosSemidef := by
-  induction n with
-  | zero => simpa only [pow_zero, Module.End.one_apply]
-  | succ n ih =>
-      rw [pow_succ', Module.End.mul_apply]
-      exact hE _ ih
 
 /-- Binomial expansion: `(id + E)^n A = Σ_{k ≤ n} (n.choose k) • E^k A`.
 Derived from `Commute.add_pow` on the endomorphism algebra. -/
@@ -120,7 +111,7 @@ theorem idPlusE_pow_apply_eq_sum
   have hcomm : Commute E (LinearMap.id : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) := by
     change E * LinearMap.id = LinearMap.id * E
     ext X
-    simp [Module.End.mul_apply]
+    simp
   calc
     (T ^ n) A = (((E : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) +
         (LinearMap.id : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ))) ^ n) A := by
@@ -140,5 +131,5 @@ theorem idPlusE_pow_apply_eq_sum
           ((LinearMap.id : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) ^ (n - k))
             (n.choose k • A) = n.choose k • A := by
         simp
-      simp only [Module.End.mul_apply, Module.End.natCast_apply]
+      simp only [mul_apply_eq_comp, natCast_apply_eq_smul]
       rw [hid, map_nsmul]

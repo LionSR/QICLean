@@ -3,17 +3,22 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Subspace.Sampling.NativeFamilyImageCoordinates
+module
+
+public import QICLean.ManyBody.Subspace.Sampling.NativeFamilyImageCoordinates
+public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.Probability.Sampling.RankUnitaryProductHaar
+public import QICLean.ManyBody.Subspace.Trimming
+public import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingSeed
+public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingParent
 import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingDimension
-import QICLean.Probability.Sampling.ViableSubspaceBootstrap
+import QICLean.Probability.Measurable.FiniteFamilyImageProjection
 import QICLean.Probability.Measure.FiniteProductSectionProbability
-import QICLean.Analysis.Subspace.ViableSubspace
-import QICLean.Probability.Sampling.RankUnitaryProductHaar
 import QICLean.Probability.Sampling.ViableSubspaceSampleOrFull
-import QICLean.ManyBody.Subspace.Trimming
-import QICLean.ManyBody.Subspace.TrimmingInvariance
-import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingSeed
+import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
 import QICLean.Probability.Measurable.MatrixRangeProjectionMeasurable
+import QICLean.Analysis.Parameter.ViableHalfSamplingParameters
 
 /-!
 # Joint original-target probability for stopped half-dimensional resampling
@@ -31,7 +36,12 @@ It also contains the following results.
   half-sample, image and reference trim.
 * `Entropy.canonicalHalfSamplingRawGood`, `Entropy.measurableSet_canonicalHalfSamplingRawGood`:
   joint measurable original-target histories of stopped resampling.
+* `Entropy.canonicalHalfSamplingParent_joint_probability_of_threshold`: the probability that every
+  state of the stopped run, and the complete native parent after its terminal image and trim, stay
+  close to the original target.
 -/
+
+@[expose] public section
 
 section RankUnitaryHalfSampling
 
@@ -49,10 +59,8 @@ This is an auxiliary for ALVV, arXiv:1602.08828v2, the resampling description
 at lines 749–755, the bootstrap at lines 1065–1074, and the reference
 argument at lines 1801–1813.
 
-**Local fix (sampling and trimming constants):** The probability and trim
-errors retain the corrected constants documented in
-`docs/paper-gaps/alvv16_random_sampling_net_count.tex` and
-`docs/paper-gaps/alvv16_trimming_constant.tex`.
+**Local fix (sampling constants):** The probability retains the corrected
+constants documented in `docs/paper-gaps/alvv16_random_sampling_net_count.tex`.
 **Scope restriction (one fixed-input sampling step):** one
 half-dimensional sample is drawn from a fixed input space and the success
 event is chosen for that input, as in the proof of `prop:albootstrap-dg`,
@@ -74,8 +82,6 @@ The same sampled space, operator image and trimming projections are retained.
 This supports ALVV, arXiv:1602.08828v2, the resampling description at
 lines 749–755, the bootstrap at lines 1065–1074, and the reference argument
 at lines 1801–1813.
-**Local fix (trimming constant):** The estimate retains the corrected
-increment recorded in `docs/paper-gaps/alvv16_trimming_constant.tex`.
 **Scope restriction (one fixed-input sampling step):** one
 half-dimensional sample is drawn from a fixed input space and the success
 event is chosen for that input, as in the proof of `prop:albootstrap-dg`,
@@ -206,26 +212,6 @@ end ViableHalfSamplingTrimming
 open MeasureTheory Module
 open scoped TensorProduct InnerProductSpace
 
-namespace Submodule
-
-private theorem randomSubspace_map_linearIsometryEquiv
-    {M M' : Type*} [NormedAddCommGroup M] [InnerProductSpace ℂ M]
-    [FiniteDimensional ℂ M] [NormedAddCommGroup M'] [InnerProductSpace ℂ M']
-    [FiniteDimensional ℂ M'] {W : Submodule ℂ M} {ι : Type*}
-    [Fintype ι] [DecidableEq ι]
-    (b : OrthonormalBasis ι ℂ W) (I : M ≃ₗᵢ[ℂ] M')
-    (A : Finset ι) (U : Matrix.unitaryGroup ι ℂ) :
-    randomSubspace (b.map (LinearIsometryEquiv.submoduleMap W I)) A U =
-      (randomSubspace b A U).map I.toLinearMap := by
-  have hEmbedding :
-      (basisEmbedding (b.map (LinearIsometryEquiv.submoduleMap W I))).toLinearMap =
-        I.toLinearMap.comp (basisEmbedding b).toLinearMap := by
-    ext x
-    rfl
-  simp only [randomSubspace, hEmbedding, Submodule.map_comp]
-
-end Submodule
-
 namespace Entropy
 
 variable {V β X ι : Type*} [Fintype V] [DecidableEq V]
@@ -339,17 +325,10 @@ theorem exists_measurable_randomRangeSubspace_half_trim_event
   have hGood : MeasurableSet Good := hGood0.preimage hmp.measurable
   have hBad : Matrix.rankUnitaryHaar d Goodᶜ ≤
       ENNReal.ofReal (Submodule.bootstrapFailure D q (finrank ℂ Graw)) := by
-    calc
-      Matrix.rankUnitaryHaar d Goodᶜ = Matrix.unitaryHaar (Fin q) Good0ᶜ := by
-        change Matrix.rankUnitaryHaar d (eval ⁻¹' Good0)ᶜ = _
-        rw [← Set.preimage_compl]
-        exact hmp.measure_preimage hGood0.compl.nullMeasurableSet
-      _ ≤ _ := hBad0
+    exact (hmp.measure_preimage hGood0.compl.nullMeasurableSet).trans_le hBad0
   have hSuccess : 1 - ENNReal.ofReal (Submodule.bootstrapFailure D q (finrank ℂ Graw)) ≤
       Matrix.rankUnitaryHaar d Good := by
-    rw [show Matrix.rankUnitaryHaar d Good = Matrix.unitaryHaar (Fin q) Good0 from
-      hmp.measure_preimage hGood0.nullMeasurableSet]
-    exact hSuccess0
+    exact hSuccess0.trans_eq (hmp.measure_preimage hGood0.nullMeasurableSet).symm
   have hEvent (U : Matrix.rankUnitaryProduct d) (hU : U ∈ Good) :
       (∀ x, Submodule.IsCloseTo (4 * Delta / alpha ^ 2)
         (Submodule.prodExt (image U) β) (T x)) ∧
@@ -358,15 +337,8 @@ theorem exists_measurable_randomRangeSubspace_half_trim_event
     simpa only [himage U, houtput U] using hEvent0 (eval U) hU
   refine ⟨hs, halpha, halpha1, ?_, Good, hGood, hBad, hSuccess, hEvent, ?_⟩
   · intro U
-    obtain ⟨hsub, hsDim, hiDim, hoDim⟩ := hdim (eval U)
-    have hsRank := congrArg
-      (fun S : Submodule ℂ (EuclideanSpace ℂ (∀ v, Fin (n v))) ↦ finrank ℂ S) (hsample U)
-    have hiRank := congrArg
-      (fun S : Submodule ℂ (EuclideanSpace ℂ (∀ v, Fin (n v))) ↦ finrank ℂ S) (himage U)
-    have hoRank := congrArg
-      (fun S : Submodule ℂ (EuclideanSpace ℂ (∀ v, Fin (n v))) ↦ finrank ℂ S) (houtput U)
-    exact ⟨by simpa only [hsample U] using hsub,
-      hsRank.symm.trans hsDim, hiRank ▸ hiDim, hoRank ▸ hoDim⟩
+    have h := hdim (eval U)
+    rwa [hsample U, himage U, houtput U] at h
   · exact (measure_mono (μ := Matrix.rankUnitaryHaar d)
       (show {U | ¬ Submodule.IsCloseTo (3 / 200) (Submodule.prodExt (output U) β) Graw} ⊆
         Goodᶜ from fun U hbad hU ↦ hbad (hEvent U hU).2.2)).trans hBad
@@ -448,21 +420,9 @@ theorem measurableSet_canonicalHalfSamplingRawGood
     measurableSet_le measurable_const (Matrix.measurable_rank.comp (hstate j))
   change MeasurableSet {z | (∀ j : Fin (R + 1), close 0.04 z j.val) ∧
     ∀ i : Fin R, threshold ≤ (state z i.val).rank → close (3 / 200) z (i.val + 1)}
-  have h0 : MeasurableSet {z | ∀ j : Fin (R + 1), close 0.04 z j.val} := by
-    have he : {z | ∀ j : Fin (R + 1), close 0.04 z j.val} =
-        ⋂ j : Fin (R + 1), {z | close 0.04 z j.val} := by ext z; simp
-    exact Eq.mpr (congrArg MeasurableSet he)
-      (MeasurableSet.iInter (fun j : Fin (R + 1) ↦ hclose 0.04 j.val))
-  have h1 : MeasurableSet {z | ∀ i : Fin R, threshold ≤ (state z i.val).rank →
-      close (3 / 200) z (i.val + 1)} := by
-    have he : {z | ∀ i : Fin R, threshold ≤ (state z i.val).rank →
-        close (3 / 200) z (i.val + 1)} = ⋂ i : Fin R,
-        {z | threshold ≤ (state z i.val).rank → close (3 / 200) z (i.val + 1)} := by
-      ext z; simp
-    exact Eq.mpr (congrArg MeasurableSet he)
-      (MeasurableSet.iInter (fun i : Fin R ↦
-        (hactive i.val).imp (hclose (3 / 200) (i.val + 1))))
-  exact h0.inter h1
+  simp only [Set.ofPred_and, Set.ofPred_forall]
+  exact (MeasurableSet.iInter fun j : Fin (R + 1) ↦ hclose 0.04 j).inter
+    (MeasurableSet.iInter fun i : Fin R ↦ (hactive i).imp (hclose (3 / 200) (i + 1)))
 
 end Entropy
 
@@ -497,17 +457,12 @@ private theorem joint_failure_le_of_step
         (Submodule.prodExt ((Matrix.toEuclideanLin
           (canonicalHalfSampleTrimMatrix e cuts xi k D threshold F Q u)).range.map
           (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).toLinearMap) β) Graw} ≤ beta) :
-    let state := fun (U : Fin R → Matrix.rankUnitaryProduct d) j ↦
-      canonicalHalfSampleTrimIterate e cuts xi k D threshold F P (halfSamplingSeedSequence U) j
-    let good := {U | (∀ j : Fin (R + 1), Submodule.IsCloseTo 0.04
-      (Submodule.prodExt ((Matrix.toEuclideanLin (state U j.val)).range.map
-        (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).toLinearMap) β) Graw) ∧
-      ∀ i : Fin R, threshold ≤ (state U i.val).rank → Submodule.IsCloseTo (3 / 200)
-        (Submodule.prodExt ((Matrix.toEuclideanLin (state U (i.val + 1))).range.map
-          (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).toLinearMap) β) Graw}
+    let good := canonicalHalfSamplingRawGood (R := R) e cuts xi k D threshold F P Graw
     MeasurableSet good ∧
       Measure.pi (fun _ : Fin R ↦ Matrix.rankUnitaryHaar d) goodᶜ ≤ (R : ℝ≥0∞) * beta := by
-  intro state good
+  intro good
+  let state := fun (U : Fin R → Matrix.rankUnitaryProduct d) j ↦
+    canonicalHalfSampleTrimIterate e cuts xi k D threshold F P (halfSamplingSeedSequence U) j
   let close := fun delta U j ↦ Submodule.IsCloseTo delta
     (Submodule.prodExt ((Matrix.toEuclideanLin (state U j)).range.map
       (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).toLinearMap) β) Graw
@@ -518,11 +473,9 @@ private theorem joint_failure_le_of_step
   have hactive (j : ℕ) : MeasurableSet {U | threshold ≤ (state U j).rank} :=
     measurableSet_le measurable_const (Matrix.measurable_rank.comp
       (measurable_canonicalHalfSampleTrimIterate_finite_seed e cuts xi k D threshold F P j))
-  have hgood : MeasurableSet good := by
-    let input := fun U : Fin R → Matrix.rankUnitaryProduct d ↦ (P, U)
-    have hInput : Measurable input := measurable_const.prodMk measurable_id
-    exact (measurableSet_canonicalHalfSamplingRawGood (R := R)
-      e cuts xi k D threshold F Graw).preimage (f := input) hInput
+  have hgood : MeasurableSet good :=
+    (measurableSet_canonicalHalfSamplingRawGood (R := R) e cuts xi k D threshold F Graw).preimage
+      (f := fun U ↦ (P, U)) (measurable_const.prodMk measurable_id)
   let bad := fun i : Fin R ↦ {U | close 0.04 U i.val ∧
     threshold ≤ (state U i.val).rank ∧ ¬ close (3 / 200) U (i.val + 1)}
   have hbad (i : Fin R) : MeasurableSet (bad i) :=
@@ -559,10 +512,8 @@ private theorem joint_failure_le_of_step
   have hinclusion : goodᶜ ⊆ ⋃ i ∈ List.finRange R, bad i := by
     intro U hU
     by_contra hnotUnion
-    have hnot (i : Fin R) : U ∉ bad i := by
-      intro hi
-      apply hnotUnion
-      exact Set.mem_iUnion.mpr ⟨i, Set.mem_iUnion.mpr ⟨by simp, hi⟩⟩
+    have hnot (i : Fin R) : U ∉ bad i := fun hi ↦
+      hnotUnion (Set.mem_iUnion₂.mpr ⟨i, List.mem_finRange i, hi⟩)
     have hall (j : ℕ) : j ≤ R → close 0.04 U j := by
       induction j with
       | zero => intro _; exact hInitial
@@ -627,15 +578,44 @@ private theorem active_native_half_trim_eq
     (fun W : Submodule ℂ (EuclideanSpace ℂ (∀ v, Fin (n v))) ↦ trimSubspace cuts xi
       (fun i ↦ (stdOrthonormalBasis ℂ W i : EuclideanSpace ℂ (∀ v, Fin (n v)))) k) himage))
 
-/-- The actual stopped-run probability for a fixed coefficient satisfying
-only the explicit scalar sampling threshold. Consequently a physical caller
-may choose this coefficient before its chain-dependent carrier types.
-There is no one-step success or section-bound premise. Supporting the
-repeated-resampling variant for ALVV, arXiv:1602.08828v2, lines 749–755. -/
-theorem canonicalHalfSampleTrimIterate_joint_probability_of_threshold
+/-- The last full image and its same actual native trim have unconditional
+cardinality-times-rank bounds for an arbitrary coordinate matrix. Supporting
+ALVV, arXiv:1602.08828v2, Lemma `l:er`, lines 597–622. -/
+theorem finrank_nativeFamily_image_trim_le
+    (e : Fin d ≃ (∀ v, Fin (n v))) (cuts : ℕ → Finset V) (xi : ℝ) (k : ℕ)
+    (A : ι → EuclideanSpace ℂ (∀ v, Fin (n v)) →L[ℂ] EuclideanSpace ℂ (∀ v, Fin (n v)))
+    (Q : Matrix (Fin d) (Fin d) ℂ) :
+    let Y := (Matrix.toEuclideanLin (Matrix.familySupportProj
+      (fun i ↦ nativeFamilyMatrix e A i * Q))).range
+    Module.finrank ℂ Y ≤ Fintype.card ι * Q.rank ∧
+      Module.finrank ℂ (nativeFamilyTrimSpace e cuts xi k A Q) ≤ Fintype.card ι * Q.rank := by
+  intro Y
+  let I := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e
+  let W := (Matrix.toEuclideanLin Q).range.map I.toLinearMap
+  have hWrank : Module.finrank ℂ W = Q.rank := by
+    rw [I.toLinearEquiv.finrank_map_eq]
+    simpa only [Fintype.card_fin] using
+      Module.finrank_eq_card_basis (Matrix.rangeOrthonormalBasis ⟨Q, rfl⟩).toBasis
+  have hRange : Y = ⨆ i, W.map (A i).toLinearMap :=
+    Matrix.range_familySupportProj_comp_linearIsometryEquiv I A Q
+  obtain ⟨hImage, hOutput⟩ := finrank_family_image_trim_le cuts xi k A W
+  constructor
+  · rw [hRange]
+    simpa only [hWrank] using hImage
+  · rw [nativeFamilyTrimSpace_eq_trimSubspace]
+    simpa only [hWrank] using hOutput
+
+/-- The actual complete parent has the stated true original-target failure
+bound. One fixed original-target event also certifies every improving target
+for its same last untrimmed image. The numerical threshold premise is
+independent of the carrier and supplied by the scalar sampling theorem;
+there is no section or successful-sampling premise. This is a repeated-resampling
+auxiliary for ALVV, arXiv:1602.08828v2, lines 749–755. -/
+theorem canonicalHalfSamplingParent_joint_probability_of_threshold
     {X : Type*} (D a K : ℕ) (hD : 2 ≤ D) (eta : ℝ) (hK : 1 ≤ K)
     (hThreshold : ∀ r N Q : ℕ, K * (r + 1) * (N + 2) ^ 2 ≤ Q →
-      4 * D ^ 2 ≤ Q ∧ Submodule.bootstrapFailure D Q r ≤ eta / ((N : ℝ) + 2) ^ a) :
+      4 * D ^ 2 ≤ Q ∧
+      Submodule.bootstrapFailure D Q r ≤ eta / ((N : ℝ) + 2) ^ a) :
     ∀ (N r d rounds : ℕ) (e : Fin d ≃ (∀ v, Fin (n v)))
       (k bRef : ℕ) (Delta epsilon epsilonRef xi : ℝ)
       (Graw Rref : Submodule ℂ (EuclideanSpace ℂ ((∀ v, Fin (n v)) × β)))
@@ -667,14 +647,30 @@ theorem canonicalHalfSampleTrimIterate_joint_probability_of_threshold
       let good := canonicalHalfSamplingRawGood (R := rounds) e cuts xi k D threshold F P Graw
       let state := fun U j ↦ canonicalHalfSampleTrimIterate e cuts xi k D threshold F P
         (halfSamplingSeedSequence (R := rounds) U) j
+      let parent := fun U : Fin rounds → Matrix.rankUnitaryProduct d ↦
+        canonicalHalfSamplingParent e cuts xi k D threshold rounds A P (halfSamplingSeedSequence U)
+      let image := fun U : Fin rounds → Matrix.rankUnitaryProduct d ↦
+        (Matrix.toEuclideanLin (Matrix.familySupportProj
+          (fun i ↦ F i * state U rounds))).range
       MeasurableSet good ∧
       Measure.pi (fun _ : Fin rounds ↦ Matrix.rankUnitaryHaar d) goodᶜ ≤
         (rounds : ℝ≥0∞) * ENNReal.ofReal (eta / ((N : ℝ) + 2) ^ a) ∧
+      MeasurableSet {U | Submodule.IsCloseTo (3 / 200) (Submodule.prodExt (parent U) β) Graw} ∧
+      Measure.pi (fun _ : Fin rounds ↦ Matrix.rankUnitaryHaar d)
+        {U | ¬ Submodule.IsCloseTo (3 / 200) (Submodule.prodExt (parent U) β) Graw} ≤
+        (rounds : ℝ≥0∞) * ENNReal.ofReal (eta / ((N : ℝ) + 2) ^ a) ∧
+      (∀ U ∈ good,
+        (∀ x, Submodule.IsCloseTo (Delta / (91 / 100 : ℝ) ^ 2)
+          (Submodule.prodExt (image U) β) (T x)) ∧
+        Submodule.IsCloseTo (27 / 2500) (Submodule.prodExt (image U) β) Graw ∧
+        Submodule.IsCloseTo (3 / 200) (Submodule.prodExt (parent U) β) Graw) ∧
       (∀ U j, (state U j).rank ≤ P.rank) ∧
-      ∀ U, (state U rounds).rank < threshold := by
+      ∀ U, (state U rounds).rank < threshold ∧
+        Module.finrank ℂ (image U) ≤ Fintype.card ι * (state U rounds).rank ∧
+        Module.finrank ℂ (parent U) ≤ Fintype.card ι * (state U rounds).rank := by
   intro N r d rounds e k bRef Delta epsilon epsilonRef xi Graw Rref x0 T A P
     hcard hRawSoft hSoftRaw hA hDelta hepsilon cuts hcuts hxi hepsilonRef0 hepsilonRef
-    hRawRef hRefRaw hRank hbudget hdim hrounds hInitial threshold F good state
+    hRawRef hRefRaw hRank hbudget hdim hrounds hInitial threshold F good state parent image
   have hStep (Q : Matrix (Fin d) (Fin d) ℂ)
       (hQ : Submodule.IsCloseTo 0.04
         (Submodule.prodExt ((Matrix.toEuclideanLin Q).range.map
@@ -697,73 +693,59 @@ theorem canonicalHalfSampleTrimIterate_joint_probability_of_threshold
       active_native_half_trim_eq e cuts xi k D threshold A Q u hactive
     have hmeasure := hTrue.trans (ENNReal.ofReal_le_ofReal hfailure)
     simpa only [F, hOutput] using hmeasure
-  obtain ⟨hgood, hfailure⟩ := joint_failure_le_of_step (R := rounds)
+  obtain ⟨hGood, hFailure⟩ := joint_failure_le_of_step (R := rounds)
     e cuts xi k D threshold F P Graw (ENNReal.ofReal (eta / ((N : ℝ) + 2) ^ a))
       hInitial hStep
-  have hthreshold : 2 ≤ threshold := by
-    have hr : 1 ≤ r + 1 := by omega
-    have hp : 1 ≤ K * (r + 1) := Nat.mul_le_mul hK hr
-    have hN2 : 2 ≤ N + 2 := by omega
-    have hN : 2 ≤ (N + 2) ^ 2 := hN2.trans (le_self_pow₀ (by omega) (by decide))
-    exact Nat.mul_le_mul hp hN
-  refine ⟨hgood, hfailure, ?_, ?_⟩
-  · intro U j
-    exact rank_canonicalHalfSampleTrimIterate_le e cuts xi k D threshold F hcard P
-      (halfSamplingSeedSequence U) j
-  · intro U
-    exact rank_canonicalHalfSampleTrimIterate_lt e cuts xi k D threshold F hcard P
+  have hthreshold : 2 ≤ threshold :=
+    Nat.mul_le_mul (Nat.mul_le_mul hK r.succ_pos)
+      ((Nat.le_add_left 2 N).trans (Nat.le_self_pow two_ne_zero _))
+  have hepsilonSmall : epsilon ≤ 1 / 200 := by
+    have hD1 : (1 : ℝ) ≤ (D : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast (by omega : 1 ≤ D))
+    have h := pow_le_pow_left₀ (by positivity)
+      (div_le_self (by norm_num : (0 : ℝ) ≤ 3 / 100) hD1) 2
+    linarith
+  have hRawSoftSmall (x) : Submodule.IsCloseTo (1 / 200) Graw (T x) :=
+    (hRawSoft x).of_le hepsilonSmall
+  have hOnGood (U) (hU : U ∈ good) :
+      (∀ x, Submodule.IsCloseTo (Delta / (91 / 100 : ℝ) ^ 2)
+        (Submodule.prodExt (image U) β) (T x)) ∧
+      Submodule.IsCloseTo (27 / 2500) (Submodule.prodExt (image U) β) Graw ∧
+      Submodule.IsCloseTo (3 / 200) (Submodule.prodExt (parent U) β) Graw := by
+    have hQ : Submodule.IsCloseTo 0.04
+        (Submodule.prodExt ((Matrix.toEuclideanLin (state U rounds)).range.map
+          (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).toLinearMap) β) Graw :=
+      hU.1 ⟨rounds, Nat.lt_succ_self rounds⟩
+    let I := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e
+    obtain ⟨hTarget, hImage, hOutput, _, _⟩ :=
+      isCloseTo_terminal_family_reference_trim x0 T A hcard hRawSoftSmall hSoftRaw hA hD hDelta
+        cuts hcuts hxi hepsilonRef0 hepsilonRef hRawRef hRefRaw hRank hbudget
+        ((Matrix.toEuclideanLin (state U rounds)).range.map I.toLinearMap) hQ
+    rw [show image U = _ from
+        Matrix.range_familySupportProj_comp_linearIsometryEquiv I A (state U rounds),
+      show parent U = _ from
+        nativeFamilyTrimSpace_eq_trimSubspace e cuts xi k A (state U rounds)]
+    exact ⟨hTarget, hImage, hOutput⟩
+  have hParentMeas : MeasurableSet
+      {U | Submodule.IsCloseTo (3 / 200) (Submodule.prodExt (parent U) β) Graw} := by
+    let input := fun U : Fin rounds → Matrix.rankUnitaryProduct d ↦
+      (P, halfSamplingSeedSequence U)
+    have hInput : Measurable input :=
+      measurable_const.prodMk (measurable_halfSamplingSeedSequence d rounds)
+    exact (measurableSet_isCloseTo_prodExt_canonicalHalfSamplingParent
+      (V := V) (β := β) (ι := ι) (n := n) (d := d)
+      e cuts xi k D threshold rounds A (3 / 200) Graw).preimage (f := input) hInput
+  have hBad : Measure.pi (fun _ : Fin rounds ↦ Matrix.rankUnitaryHaar d)
+      {U | ¬ Submodule.IsCloseTo (3 / 200) (Submodule.prodExt (parent U) β) Graw} ≤
+      (rounds : ℝ≥0∞) * ENNReal.ofReal (eta / ((N : ℝ) + 2) ^ a) :=
+    (measure_mono (μ := Measure.pi (fun _ : Fin rounds ↦ Matrix.rankUnitaryHaar d))
+      (show {U | ¬ Submodule.IsCloseTo (3 / 200) (Submodule.prodExt (parent U) β) Graw}
+          ⊆ goodᶜ from fun U hU hUGood ↦ hU (hOnGood U hUGood).2.2)).trans hFailure
+  refine ⟨hGood, hFailure, hParentMeas, hBad, hOnGood, fun U j ↦
+    rank_canonicalHalfSampleTrimIterate_le e cuts xi k D threshold F hcard P
+      (halfSamplingSeedSequence U) j, fun U ↦ ⟨?_, ?_⟩⟩
+  · exact rank_canonicalHalfSampleTrimIterate_lt e cuts xi k D threshold F hcard P
       (halfSamplingSeedSequence U) rounds hthreshold (P.rank_le_width.trans hrounds)
-
-
-/-- One polynomial stopping coefficient, chosen before length, target
-rank and ambient dimension, controls the true original-target failures of
-the actual stopped half-resampling run. The family and reference hypotheses
-are those of the proved fixed-input sampling theorem; no success or
-section estimate is assumed. This is a repeated-resampling
-auxiliary for ALVV, arXiv:1602.08828v2, lines 749–755, not the printed
-sample-once loop or a running-time assertion. -/
-theorem exists_canonicalHalfSampleTrimIterate_joint_probability
-    {X : Type*} (D a : ℕ) (hD : 2 ≤ D) (eta : ℝ) (heta : 0 < eta) :
-    ∃ K : ℕ, 1 ≤ K ∧ ∀ (N r d rounds : ℕ) (e : Fin d ≃ (∀ v, Fin (n v)))
-      (k bRef : ℕ) (Delta epsilon epsilonRef xi : ℝ)
-      (Graw Rref : Submodule ℂ (EuclideanSpace ℂ ((∀ v, Fin (n v)) × β)))
-      (_x0 : X) (T : X → Submodule ℂ (EuclideanSpace ℂ ((∀ v, Fin (n v)) × β)))
-      (A : ι → EuclideanSpace ℂ (∀ v, Fin (n v)) →L[ℂ] EuclideanSpace ℂ (∀ v, Fin (n v)))
-      (P : Matrix (Fin d) (Fin d) ℂ),
-      Fintype.card ι ≤ D ^ 2 →
-      (∀ x, Submodule.IsCloseTo epsilon Graw (T x)) →
-      (∀ x, Submodule.IsCloseTo (1 / 200) (T x) Graw) →
-      (∀ x delta, delta < 1 → ∀ S : Submodule ℂ (EuclideanSpace ℂ (∀ v, Fin (n v))),
-        Submodule.IsCloseTo delta (Submodule.prodExt S β) (T x) →
-        Submodule.IsCloseTo (Delta / (1 - delta) ^ 2)
-          (Submodule.prodExt (⨆ i, S.map (A i).toLinearMap) β) (T x)) →
-      (D : ℝ) ^ 12 * Delta ≤ 1 / 100000 →
-      epsilon ≤ ((3 / 100 : ℝ) / (D : ℝ) ^ 2) ^ 2 / 100 →
-      ∀ cuts : ℕ → Finset V, Monotone cuts → 0 < xi →
-      0 ≤ epsilonRef → epsilonRef ≤ 1 / 100000 →
-      Submodule.IsCloseTo epsilonRef Graw Rref →
-      Submodule.IsCloseTo epsilonRef Rref Graw →
-      (∀ t ∈ Rref, ∀ j < k,
-        Matrix.schmidtRank (WithLp.ofLp (cutEnvVector (cuts j) t)) ≤ bRef) →
-      xi * Real.sqrt ((k : ℝ) * (bRef : ℝ)) ≤ 1 / 1000 →
-      Module.finrank ℂ Graw ≤ r → d ≤ 2 ^ rounds →
-      Submodule.IsCloseTo 0.04
-        (Submodule.prodExt ((Matrix.toEuclideanLin P).range.map
-          (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).toLinearMap) β) Graw →
-      let threshold := K * (r + 1) * (N + 2) ^ 2
-      let F := nativeFamilyMatrix e A
-      let good := canonicalHalfSamplingRawGood (R := rounds) e cuts xi k D threshold F P Graw
-      let state := fun U j ↦ canonicalHalfSampleTrimIterate e cuts xi k D threshold F P
-        (halfSamplingSeedSequence (R := rounds) U) j
-      MeasurableSet good ∧
-      Measure.pi (fun _ : Fin rounds ↦ Matrix.rankUnitaryHaar d) goodᶜ ≤
-        (rounds : ℝ≥0∞) * ENNReal.ofReal (eta / ((N : ℝ) + 2) ^ a) ∧
-      (∀ U j, (state U j).rank ≤ P.rank) ∧
-      ∀ U, (state U rounds).rank < threshold  := by
-  obtain ⟨K, hK, hThreshold⟩ :=
-    Submodule.exists_bootstrapFailure_polynomial_threshold D a hD eta heta
-  exact ⟨K, hK,
-    canonicalHalfSampleTrimIterate_joint_probability_of_threshold D a K hD eta hK hThreshold⟩
+  · exact finrank_nativeFamily_image_trim_le e cuts xi k A (state U rounds)
 
 end Entropy
 

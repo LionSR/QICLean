@@ -143,7 +143,7 @@ proof of \cite{Schuch2008Entropy}, arXiv:0705.0292v2, lines 436--470.
 
 \begin{theorem}[Trace norm of a pure density]
     \label{thm:pure_density_trace_norm}
-    \lean{Matrix.rectangularTraceNorm_euclideanOuterProduct_self}
+    \lean{Matrix.traceNorm_euclideanOuterProduct_self}
     \leanok
     \uses{def:trace_norm}
     For every vector $\psi$ in a finite-dimensional complex Hilbert space,
@@ -158,7 +158,7 @@ proof of \cite{Schuch2008Entropy}, arXiv:0705.0292v2, lines 436--470.
 \begin{theorem}[Weighted pure-projection trace norm]
     \label{thm:weighted_pure_trace_norm}
     \lean{Matrix.re_trace_abs_vecMulVec_sub_smul_eq,
-        Matrix.rectangularTraceNorm_vecMulVec_sub_smul_eq}
+        Matrix.traceNorm_vecMulVec_sub_smul_eq}
     \leanok
     \uses{def:trace_norm}
     Let $\psi,\phi$ be unit vectors in a finite-dimensional complex Hilbert
@@ -281,7 +281,7 @@ proof of \cite{Schuch2008Entropy}, arXiv:0705.0292v2, lines 436--470.
 
 \begin{lemma}[Retained-density and unscaled pure-state error bounds]
     \label{lem:optimized_pure_trace_error_actual_bounds}
-    \lean{Matrix.rectangularTraceNorm_sub_pure_le_of_retained_density,
+    \lean{Matrix.traceNorm_sub_pure_le_of_retained_density,
         Matrix.optimizedError_le_actualError,
         Matrix.approximant_ne_zero_of_actualError_lt_one}
     \leanok

@@ -3,7 +3,9 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Choi.Rectangular
+module
+
+public import QICLean.Channel.Choi.Rectangular
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
@@ -14,24 +16,21 @@ equivalences of the Choi–Jamiolkowski correspondence (Wolf Eq. (2.1): `τ = (T
 
 ## Main definitions
 
-* `ChoiJamiolkowski.choiMatrix T`: the Choi matrix `τ = (T ⊗ id)(|Ω⟩⟨Ω|)` for a
-  linear map `T : M_D(ℂ) → M_D(ℂ)`
+* `ChoiJamiolkowski.projectedChoiMatrix`: the projected Choi matrix
+  `(𝟙 - |Ω⟩⟨Ω|) τ (𝟙 - |Ω⟩⟨Ω|)` for a square linear map `T : M_D(ℂ) → M_D(ℂ)`
 
-## Main results (Wolf Proposition 2.1)
+## Main results (Wolf Proposition 2.1 & Proposition 2.2)
 
-* `ChoiJamiolkowski.cp_iff_choi_posSemidef` — `T` is CP ↔ `τ ≥ 0`
-* `ChoiJamiolkowski.traceLeft_choiMatrix_of_tp` — `T` is TP ↔ `tr_A(τ) = 𝟙/D`
-* `ChoiJamiolkowski.choiMatrix_isHermitian_iff_hermiticityPreserving` —
-  `τ` is Hermitian ↔ `T` preserves Hermiticity
-* `ChoiJamiolkowski.trace_choiMatrix_of_tp` — `tr(τ) = 1` for TP maps
-* `ChoiJamiolkowski.choiMatrix_id` — `τ` of the identity is `|Ω⟩⟨Ω|`
-* `ChoiRectangular.exists_four_isKrausCP_complexCombination`,
-  `ChoiRectangular.exists_two_isKrausCP_realCombination_of_hermiticityPreserving`: decomposition of
-  linear maps into completely positive maps.
+The general rectangular Choi correspondence (`ChoiRectangular.choiMatrix`) lives in
+`QICLean/Channel/Choi/Rectangular.lean`. This module provides the square
+`projectedChoiMatrix`, `ChoiJamiolkowski.choiMatrix_id`, the Choi matrix of
+transposition (`choiMatrix_transposeLinearMapComplex_eq_swap`), and the
+rectangular CP decomposition (`ChoiRectangular.exists_four_isCPMap_complexCombination`,
+`ChoiRectangular.exists_two_isCPMap_realCombination_of_hermiticityPreserving`).
 
 ## Design notes
 
-The existing TNLean definition `IsCPMap` uses the Kraus representation as
+The definition `IsCPMap` uses the Kraus representation as
 the *definition* of complete positivity. This file shows this is equivalent
 to positivity of the Choi matrix, via an explicit eigendecomposition.
 
@@ -44,6 +43,8 @@ indexed by `Fin D × Fin D`, matching the formalization in
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Proposition 2.1][Wolf2012QChannels]
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder
 
 section Jamiolkowski
@@ -52,15 +53,12 @@ open Matrix Finset BigOperators
 
 namespace ChoiJamiolkowski
 
+open ChoiRectangular (choiMatrix choiMatrix_apply choiMatrix_apply_single choiMatrix_add
+  choiMatrix_smul choiMatrix_neg)
+
 variable {D : ℕ}
 
-/-! ### The Choi matrix -/
-
-/-- `choiMatrix` as a linear map in the superoperator argument. -/
-noncomputable def choiMatrixLinearMap :
-    (Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) →ₗ[ℂ]
-      Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ :=
-  ChoiRectangular.choiMatrixLinearMap (d := D) (d' := D)
+/-! ### The projected Choi matrix -/
 
 /-- The projected Choi matrix `P τ P` with `P = 𝟙 - |Ω⟩⟨Ω|`. -/
 noncomputable def projectedChoiMatrix
@@ -74,31 +72,6 @@ noncomputable def projectedChoiMatrix
 def IsProjectedChoiPosSemidef
     (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) : Prop :=
   (projectedChoiMatrix T).PosSemidef
-
-/-- Elementwise formula: `τ (i₁,i₂) (j₁,j₂) = T(|i₂⟩⟨j₂|/D)_{i₁,j₁}`. -/
-theorem choiMatrix_apply
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (i₁ i₂ j₁ j₂ : Fin D) :
-    choiMatrix T (i₁, i₂) (j₁, j₂) =
-      (T (Matrix.bipartiteSlice (Matrix.omegaProj D) i₂ j₂)) i₁ j₁ :=
-  ChoiRectangular.choiMatrix_apply T i₁ j₁ i₂ j₂
-
-@[simp] theorem choiMatrix_add
-    (T S : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
-    choiMatrix (T + S) = choiMatrix T + choiMatrix S :=
-  (choiMatrixLinearMap (D := D)).map_add T S
-
-@[simp] theorem choiMatrix_smul
-    (c : ℂ)
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
-    choiMatrix (c • T) = c • choiMatrix T :=
-  (choiMatrixLinearMap (D := D)).map_smul c T
-
-@[simp] theorem choiMatrix_neg
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
-    choiMatrix (-T) = -choiMatrix T := by
-  rw [← neg_one_smul ℂ T, choiMatrix_smul]
-  exact neg_one_smul ℂ (choiMatrix T)
 
 @[simp] theorem projectedChoiMatrix_add
     (T S : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
@@ -128,25 +101,10 @@ theorem choiMatrix_mulLeft
       Matrix.vecMulVec
         (fun p : Fin D × Fin D => ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) * A p.1 p.2)
         (Matrix.omegaVec D) := by
-  let c : ℂ := (1 : ℂ) / ((D : ℝ).sqrt : ℂ)
-  have hc : star c = c := by simp [c]
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  by_cases h : j₁ = j₂
-  · subst j₂
-    rw [choiMatrix_apply, omegaSlice_eq_single (D := D) i₂ j₁]
-    change (A * Matrix.single i₂ j₁ (c * star c)) i₁ j₁ =
-      Matrix.vecMulVec (fun p : Fin D × Fin D => c * A p.1 p.2) (Matrix.omegaVec D)
-        (i₁, i₂) (j₁, j₁)
-    rw [Matrix.mul_single_apply_same (i := i₂) (j := j₁) (a := i₁) (M := A)]
-    simp [c, Matrix.vecMulVec_apply, Matrix.omegaVec_apply]
-    ring
-  · rw [choiMatrix_apply, omegaSlice_eq_single (D := D) i₂ j₂]
-    change (A * Matrix.single i₂ j₂ (c * star c)) i₁ j₁ =
-      Matrix.vecMulVec (fun p : Fin D × Fin D => c * A p.1 p.2) (Matrix.omegaVec D)
-        (i₁, i₂) (j₁, j₂)
-    rw [Matrix.mul_single_apply_of_ne (i := i₂) (j := j₂) (a := i₁) (b := j₁)
-      (hbj := h) (M := A)]
-    simp [c, Matrix.vecMulVec_apply, Matrix.omegaVec_apply, h]
+  rw [choiMatrix_apply_single, LinearMap.mulLeft_apply]
+  simp [Matrix.mul_apply, Matrix.single_apply, ite_and, Matrix.vecMulVec_apply,
+    Matrix.omegaVec_apply, ← MaximallyEntangled.inv_sqrt_mul_inv_sqrt, mul_right_comm, eq_comm]
 
 theorem choiMatrix_mulRight
     (A : Matrix (Fin D) (Fin D) ℂ) :
@@ -154,25 +112,10 @@ theorem choiMatrix_mulRight
       Matrix.vecMulVec
         (Matrix.omegaVec D)
         (fun p : Fin D × Fin D => ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) * A p.2 p.1) := by
-  let c : ℂ := (1 : ℂ) / ((D : ℝ).sqrt : ℂ)
-  have hc : star c = c := by simp [c]
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  by_cases h : i₁ = i₂
-  · subst i₂
-    rw [choiMatrix_apply, omegaSlice_eq_single (D := D) i₁ j₂]
-    change (Matrix.single i₁ j₂ (c * star c) * A) i₁ j₁ =
-      Matrix.vecMulVec (Matrix.omegaVec D)
-        (fun p : Fin D × Fin D => c * A p.2 p.1) (i₁, i₁) (j₁, j₂)
-    rw [Matrix.single_mul_apply_same (i := i₁) (j := j₂) (b := j₁) (M := A)]
-    simp [c, Matrix.vecMulVec_apply, Matrix.omegaVec_apply]
-    ring
-  · rw [choiMatrix_apply, omegaSlice_eq_single (D := D) i₂ j₂]
-    change (Matrix.single i₂ j₂ (c * star c) * A) i₁ j₁ =
-      Matrix.vecMulVec (Matrix.omegaVec D)
-        (fun p : Fin D × Fin D => c * A p.2 p.1) (i₁, i₂) (j₁, j₂)
-    rw [Matrix.single_mul_apply_of_ne (i := i₂) (j := j₂) (a := i₁) (b := j₁)
-      (h := h) (M := A)]
-    simp [c, Matrix.vecMulVec_apply, Matrix.omegaVec_apply, h]
+  rw [choiMatrix_apply_single, LinearMap.mulRight_apply]
+  simp [Matrix.mul_apply, Matrix.single_apply, ite_and, Matrix.vecMulVec_apply,
+    Matrix.omegaVec_apply, ← MaximallyEntangled.inv_sqrt_mul_inv_sqrt, mul_assoc, eq_comm]
 
 /-! ### Choi matrix of Kraus maps -/
 
@@ -200,59 +143,6 @@ theorem projectedChoiMatrix_mulRight_eq_zero
   rw [projectedChoiMatrix, choiMatrix_mulRight, Matrix.mul_vecMulVec,
     Matrix.one_sub_omegaProj_mulVec_omegaVec, Matrix.zero_vecMulVec, Matrix.zero_mul]
 
-/-! ### Proposition 2.1 correspondences -/
-
-section Correspondences
-
-variable (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-
-/-- **Proposition 2.1, CP correspondence** (Wolf):
-`T` is completely positive (in the Kraus sense) if and only if
-the Choi matrix `τ = (T ⊗ id)(|Ω⟩⟨Ω|)` is positive semidefinite.
-
-Note: In TNLean, `IsCPMap T` is *defined* as the existence of a Kraus
-representation. The ⇐ direction uses spectral decomposition of `τ`. -/
-theorem cp_iff_choi_posSemidef [NeZero D] :
-    IsCPMap T ↔ (choiMatrix T).PosSemidef := by
-  change IsKrausCP T ↔ (ChoiRectangular.choiMatrix T).PosSemidef
-  exact ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef T
-
-/-- **Proposition 2.1, trace-preserving correspondence** (Wolf):
-If `T` is trace-preserving, then `tr_A(τ) = (1/D) · 𝟙_D`.
-
-(Here `tr_A = traceLeft`, the partial trace over the first tensor factor.) -/
-theorem traceLeft_choiMatrix_of_tp
-    (htp : IsTracePreservingMap T) :
-    Matrix.traceLeft (choiMatrix T) = (1 / (D : ℂ)) • 1 := by
-  by_cases hD : D = 0
-  · subst D
-    exact Subsingleton.elim _ _
-  · let _ : NeZero D := ⟨hD⟩
-    exact (ChoiRectangular.tracePreserving_iff_traceLeft_choiMatrix T).mp htp
-
-/-- **Proposition 2.1, Hermiticity correspondence** (Wolf):
-`T` preserves Hermiticity (i.e., `T(B†) = T(B)†` for all `B`)
-if and only if the Choi matrix `τ` is Hermitian. -/
-theorem choiMatrix_isHermitian_iff_hermiticityPreserving [NeZero D] :
-    (choiMatrix T).IsHermitian ↔
-      (∀ B : Matrix (Fin D) (Fin D) ℂ, T (Bᴴ) = (T B)ᴴ) :=
-  ChoiRectangular.choiMatrix_isHermitian_iff_hermiticityPreserving T
-
-end Correspondences
-
-theorem choiMatrix_injective [NeZero D] :
-    Function.Injective (choiMatrix (D := D)) :=
-  ChoiRectangular.choiMatrix_injective
-
-theorem exists_cpMap_of_choi_posSemidef [NeZero D]
-    {τ : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ}
-    (hτ : τ.PosSemidef) :
-    ∃ T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ,
-      IsCPMap T ∧ choiMatrix T = τ := by
-  rcases ChoiRectangular.exists_isKrausCP_of_posSemidef hτ with ⟨T, hT, hchoi⟩
-  refine ⟨T, ?_, hchoi⟩
-  simpa [IsCPMap, IsKrausCP] using hT
-
 /-! ### The Choi matrix of the identity map -/
 
 /-- The Choi matrix of the identity map is `|Ω⟩⟨Ω|`. -/
@@ -268,30 +158,12 @@ normalized flip operator:
 \[
   (\theta \otimes \mathrm{id})(|\Omega\rangle\langle\Omega|) = D^{-1}F.
 \] -/
-theorem choiMatrix_transposeLinearMapComplex_eq_swap (hD : 0 < D) :
+theorem choiMatrix_transposeLinearMapComplex_eq_swap :
     choiMatrix (Matrix.transposeLinearMapComplex (Fin D)) =
       (1 / (D : ℂ)) • Matrix.swapMatrix D := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-  rw [choiMatrix_apply, omegaSlice_eq_single]
-  let c : ℂ := (((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) *
-      star ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)))
-  have hc : c = 1 / (D : ℂ) := omegaCoeff_eq_inv hD
-  change (Matrix.transposeLinearMapComplex (Fin D) (Matrix.single i₂ j₂ c)) i₁ j₁ =
-    ((1 / (D : ℂ)) • Matrix.swapMatrix D) (i₁, i₂) (j₁, j₂)
-  rw [hc]
-  change Matrix.single i₂ j₂ (1 / (D : ℂ)) j₁ i₁ =
-    ((1 / (D : ℂ)) • Matrix.swapMatrix D) (i₁, i₂) (j₁, j₂)
-  by_cases h : i₁ = j₂ ∧ i₂ = j₁
-  · rcases h with ⟨h₁, h₂⟩
-    subst h₁
-    subst h₂
-    simp [Matrix.swapMatrix_apply]
-  · have hsingle : Matrix.single i₂ j₂ (1 / (D : ℂ)) j₁ i₁ = 0 := by
-      rw [Matrix.single_apply, ite_eq_right]
-      intro hcond
-      exact h ⟨hcond.2.symm, hcond.1⟩
-    rw [hsingle]
-    simp [Matrix.swapMatrix_apply, h]
+  rw [choiMatrix_apply_single]
+  simp [Matrix.transposeLinearMapComplex, Matrix.single_apply, and_comm, eq_comm]
 
 private theorem scaled_swap_submatrix_finTwo {D : ℕ} (hD : 2 ≤ D) :
     (((1 / (D : ℂ)) • Matrix.swapMatrix D).submatrix
@@ -317,15 +189,13 @@ vector \(|01\rangle-|10\rangle\). -/
 theorem transposeLinearMapComplex_not_isCPMap {D : ℕ} (hD : 2 ≤ D) :
     ¬ IsCPMap (Matrix.transposeLinearMapComplex (Fin D)) := by
   intro hcp
-  have hDpos : 0 < D := lt_of_lt_of_le (by norm_num) hD
-  let : NeZero D := ⟨Nat.ne_of_gt hDpos⟩
   have hpsd : (choiMatrix (Matrix.transposeLinearMapComplex (Fin D))).PosSemidef :=
-    (cp_iff_choi_posSemidef (D := D)
-      (T := Matrix.transposeLinearMapComplex (Fin D))).mp hcp
+    (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef
+      (Matrix.transposeLinearMapComplex (Fin D))).mp hcp
   have hpsd₂ : (((1 / (D : ℂ)) • Matrix.swapMatrix 2)).PosSemidef := by
     have hsub := hpsd.submatrix
       (fun p : Fin 2 × Fin 2 => (Fin.castLE hD p.1, Fin.castLE hD p.2))
-    rw [choiMatrix_transposeLinearMapComplex_eq_swap hDpos,
+    rw [choiMatrix_transposeLinearMapComplex_eq_swap,
       scaled_swap_submatrix_finTwo hD] at hsub
     exact hsub
   have hnonneg := (Matrix.posSemidef_iff_dotProduct_mulVec.mp hpsd₂).2
@@ -335,25 +205,9 @@ theorem transposeLinearMapComplex_not_isCPMap {D : ℕ} (hD : 2 ≤ D) :
         (((1 / (D : ℂ)) • Matrix.swapMatrix 2).mulVec Matrix.finTwoAntisymmVec) := by
     rw [scaled_swap_negative, RCLike.nonneg_iff]
     norm_num
-    have hDreal : (0 : ℝ) < (D : ℝ) := Nat.cast_pos.mpr hDpos
+    have hDreal : (0 : ℝ) < (D : ℝ) := Nat.cast_pos.mpr (by omega)
     positivity
   exact hneg hnonneg
-
-/-! ### Normalization and trace -/
-
-/-- **Proposition 2.1, trace normalization** (Wolf):
-For a trace-preserving map `T`, `tr(τ) = 1`. -/
-theorem trace_choiMatrix_of_tp (hd : 0 < D)
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (htp : IsTracePreservingMap T) :
-    (choiMatrix T).trace = 1 := by
-  let _ : NeZero D := ⟨hd.ne'⟩
-  change (ChoiRectangular.choiMatrix T).trace = 1
-  rw [ChoiRectangular.trace_choiMatrix]
-  have hadj : Matrix.traceAdjointMap T 1 = 1 :=
-    (ChoiRectangular.traceAdjointMap_one_eq_one_iff_tracePreserving T).2 htp
-  rw [hadj]
-  simp [Matrix.trace_one, hd.ne']
 
 end ChoiJamiolkowski
 
@@ -384,16 +238,16 @@ correspondence produces the four completely positive maps.
 
 ### Main results
 
-* `ChoiRectangular.exists_four_isKrausCP_complexCombination` — every linear map
+* `ChoiRectangular.exists_four_isCPMap_complexCombination` — every linear map
   `M_d(ℂ) → M_{d'}(ℂ)` is a complex linear combination of four completely
   positive maps.
-* `ChoiRectangular.exists_two_isKrausCP_realCombination_of_hermiticityPreserving`
+* `ChoiRectangular.exists_two_isCPMap_realCombination_of_hermiticityPreserving`
   — a Hermitian map is a real linear combination of two completely positive
   maps.
 
 ### Implementation notes
 
-Complete positivity is the rectangular Kraus predicate `IsKrausCP`, the notion
+Complete positivity is the rectangular Kraus predicate `IsCPMap`, the notion
 used in the complete-positivity clause of Wolf Proposition 2.1 and in
 Wolf Theorem 2.1. No hypothesis is placed on the dimensions: for `d = 0` the
 input algebra has a single element and every linear map out of it vanishes, so
@@ -421,40 +275,28 @@ namespace ChoiRectangular
 
 variable {d d' : ℕ}
 
-/-- The zero map is completely positive: the empty Kraus family represents it. -/
-private theorem isKrausCP_zero :
-    IsKrausCP (0 : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) :=
-  ⟨0, Fin.elim0, by simp⟩
-
-/-- Over the zero-dimensional input algebra there is only the zero map. -/
-private theorem eq_zero_of_isEmpty
-    (T : Matrix (Fin 0) (Fin 0) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) : T = 0 := by
-  refine LinearMap.ext fun B => ?_
-  have hB : B = 0 := by ext i; exact i.elim0
-  rw [hB, map_zero, LinearMap.zero_apply]
-
 /-- **Decomposition into completely positive maps** (Wolf, Proposition 2.2).
 Every linear map `T : M_d(ℂ) → M_{d'}(ℂ)` is a complex linear combination of
 four completely positive maps.
 
 Wolf, Chapter 2, Proposition 2.2, first sentence;
 `Notes/WolfNoteTexSource/ch02_representations.tex`, lines 130–135. -/
-theorem exists_four_isKrausCP_complexCombination
+theorem exists_four_isCPMap_complexCombination
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) :
     ∃ (c : Fin 4 → ℂ)
       (S : Fin 4 → (Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)),
-      (∀ k, IsKrausCP (S k)) ∧ T = ∑ k, c k • S k := by
+      (∀ k, IsCPMap (S k)) ∧ T = ∑ k, c k • S k := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
-  · exact ⟨0, 0, fun _ => isKrausCP_zero, by simp [eq_zero_of_isEmpty T]⟩
+  · exact ⟨0, 0, fun _ => isCPMap_zero, by simp [Subsingleton.elim T 0]⟩
   have : NeZero d := ⟨hd.ne'⟩
   obtain ⟨H₁, H₂, hH₁, hH₂, hsplit⟩ :=
     Matrix.exists_isHermitian_eq_add_smul_I (choiMatrix T)
   obtain ⟨P₁, N₁, hP₁, hN₁, hH₁eq⟩ := hH₁.exists_eq_sub_posSemidef
   obtain ⟨P₂, N₂, hP₂, hN₂, hH₂eq⟩ := hH₂.exists_eq_sub_posSemidef
-  obtain ⟨S₁, hS₁cp, hS₁⟩ := exists_isKrausCP_of_posSemidef hP₁
-  obtain ⟨S₂, hS₂cp, hS₂⟩ := exists_isKrausCP_of_posSemidef hN₁
-  obtain ⟨S₃, hS₃cp, hS₃⟩ := exists_isKrausCP_of_posSemidef hP₂
-  obtain ⟨S₄, hS₄cp, hS₄⟩ := exists_isKrausCP_of_posSemidef hN₂
+  obtain ⟨S₁, hS₁cp, hS₁⟩ := exists_isCPMap_of_posSemidef hP₁
+  obtain ⟨S₂, hS₂cp, hS₂⟩ := exists_isCPMap_of_posSemidef hN₁
+  obtain ⟨S₃, hS₃cp, hS₃⟩ := exists_isCPMap_of_posSemidef hP₂
+  obtain ⟨S₄, hS₄cp, hS₄⟩ := exists_isCPMap_of_posSemidef hN₂
   refine ⟨![1, -1, Complex.I, -Complex.I], ![S₁, S₂, S₃, S₄], ?_,
     choiMatrix_injective ?_⟩
   · intro k
@@ -474,20 +316,20 @@ completely positive maps.
 
 Wolf, Chapter 2, Proposition 2.2, second sentence;
 `Notes/WolfNoteTexSource/ch02_representations.tex`, lines 132–134. -/
-theorem exists_two_isKrausCP_realCombination_of_hermiticityPreserving
+theorem exists_two_isCPMap_realCombination_of_hermiticityPreserving
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
     (hT : ∀ B : Matrix (Fin d) (Fin d) ℂ, T (Bᴴ) = (T B)ᴴ) :
     ∃ (c : Fin 2 → ℝ)
       (S : Fin 2 → (Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)),
-      (∀ k, IsKrausCP (S k)) ∧ T = ∑ k, (c k : ℂ) • S k := by
+      (∀ k, IsCPMap (S k)) ∧ T = ∑ k, (c k : ℂ) • S k := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
-  · exact ⟨0, 0, fun _ => isKrausCP_zero, by simp [eq_zero_of_isEmpty T]⟩
+  · exact ⟨0, 0, fun _ => isCPMap_zero, by simp [Subsingleton.elim T 0]⟩
   have : NeZero d := ⟨hd.ne'⟩
   have hherm : (choiMatrix T).IsHermitian :=
     (choiMatrix_isHermitian_iff_hermiticityPreserving T).mpr hT
   obtain ⟨P, N, hP, hN, hsplit⟩ := hherm.exists_eq_sub_posSemidef
-  obtain ⟨S₁, hS₁cp, hS₁⟩ := exists_isKrausCP_of_posSemidef hP
-  obtain ⟨S₂, hS₂cp, hS₂⟩ := exists_isKrausCP_of_posSemidef hN
+  obtain ⟨S₁, hS₁cp, hS₁⟩ := exists_isCPMap_of_posSemidef hP
+  obtain ⟨S₂, hS₂cp, hS₂⟩ := exists_isCPMap_of_posSemidef hN
   refine ⟨![1, -1], ![S₁, S₂], ?_, choiMatrix_injective ?_⟩
   · intro k
     fin_cases k

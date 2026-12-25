@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.PartyCircuit
-import QICLean.Circuit.Core.Map
+module
+
+public import QICLean.Circuit.Party.Syntax.PartyCircuit
+public import QICLean.Circuit.Core.Map
 import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
@@ -34,6 +36,8 @@ the counts.
   `QuantumCircuit.Party.PartyCircuit.mapGatesLocationsEquiv`,
   `QuantumCircuit.Party.PartyCircuit.IsAllowed.mapGates` — replacing the gates.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator

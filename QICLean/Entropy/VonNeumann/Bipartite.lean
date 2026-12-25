@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Entropy.VonNeumann.Aliases
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Channel.Schmidt.Rank
 import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Entropy of bipartite states with arbitrary finite bases
@@ -35,6 +39,8 @@ strong subadditivity and is proved with it.
   entropy argument, not adaptations of OpenAI Lean code.
 -/
 
+@[expose] public section
+
 section Bipartite
 
 /-
@@ -62,11 +68,11 @@ theorem mutualInformation_submatrix_prod_equiv {dA dB : ℕ}
           (Matrix.partialTraceRight_isHermitian hρ) +
         _root_.vonNeumannEntropy (Matrix.partialTraceLeft ρ)
           (Matrix.partialTraceLeft_isHermitian hρ) - _root_.vonNeumannEntropy ρ hρ := by
-  have hA : Matrix.traceRight (ρ.submatrix (eA.prodCongr eB) (eA.prodCongr eB)) =
+  have hA : Matrix.partialTraceRight (ρ.submatrix (eA.prodCongr eB) (eA.prodCongr eB)) =
       (Matrix.partialTraceRight ρ).submatrix eA eA := by
     ext i j
     exact eB.sum_comp (fun b ↦ ρ (eA i, b) (eA j, b))
-  have hB : Matrix.traceLeft (ρ.submatrix (eA.prodCongr eB) (eA.prodCongr eB)) =
+  have hB : Matrix.partialTraceLeft (ρ.submatrix (eA.prodCongr eB) (eA.prodCongr eB)) =
       (Matrix.partialTraceLeft ρ).submatrix eB eB := by
     ext i j
     exact eA.sum_comp (fun a ↦ ρ (a, eB i) (a, eB j))
@@ -102,7 +108,7 @@ theorem pure_marginal_entropy_eq (ψ : α × β → ℂ) :
   have hMM : (M * Mᴴ).IsHermitian := Matrix.isHermitian_mul_conjTranspose_self M
   have hMHM : (Mᴴ * M).IsHermitian := Matrix.isHermitian_conjTranspose_mul_self M
   have hconj : ((Mᴴ * M).map (starRingEnd ℂ)).IsHermitian := by
-    rw [isHermitian_map_conj_eq_transpose hMHM]
+    rw [← hMHM.transpose_eq_map_conj]
     exact hMHM.transpose
   rw [vonNeumannEntropy_congr (Matrix.partialTraceRight_vecMulVec_eq ψ) _ hMM,
     vonNeumannEntropy_congr (partialTraceLeft_vecMulVec_eq_map_conj ψ) _ hconj]

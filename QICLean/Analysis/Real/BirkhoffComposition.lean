@@ -3,6 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
 import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
 import QICLean.Analysis.Real.BirkhoffHopfSharpness
 
@@ -15,6 +18,8 @@ requiring either factor to preserve the interior. The diameter of a
 composition is bounded by the diameter of either factor, and a finite
 first diameter admits a stronger bound using the second factor's coefficient.
 -/
+
+@[expose] public section
 
 namespace ProperCone
 

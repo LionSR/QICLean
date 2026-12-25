@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.PoissonWord.Basic
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.Set.Card
-import QICLean.Spectral.Gap.ContractionWordDecay
+module
+
+public import QICLean.Probability.PoissonWord.Basic
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.Set.Card
+public import QICLean.Spectral.Gap.ContractionWordDecay
 
 /-!
 # Concatenation of finite words
@@ -21,6 +23,8 @@ It also contains the following results.
 * `Matrix.contractionWord_append`, `Matrix.contractionWord_word_append`: chronological products
   under word concatenation.
 -/
+
+@[expose] public section
 
 section PoissonWordAppend
 
@@ -95,9 +99,9 @@ abbrev appendFiber (w : Word ι) := {p : Word ι × Word ι // append p.1 p.2 = 
 
 /-- A concatenation fiber is parametrized by the length of the prefix. -/
 def appendFiberEquiv (w : Word ι) : appendFiber w ≃ Fin (w.1 + 1) where
-  toFun p := ⟨p.1.1.1, by
-    have h := congrArg Sigma.fst p.2
-    change p.1.1.1 + p.1.2.1 = w.1 at h
+  toFun p := ⟨p.val.1.1, by
+    have h := congrArg Sigma.fst p.property
+    change p.val.1.1 + p.val.2.1 = w.1 at h
     omega⟩
   invFun k := ⟨(take w k, drop w k), append_take_drop w k⟩
   left_inv := by
@@ -111,13 +115,13 @@ def appendFiberEquiv (w : Word ι) : appendFiber w ≃ Fin (w.1 + 1) where
   right_inv k := by
     apply Fin.ext
     change (take w k).1 = k
-    rw [length_take, min_eq_left (Nat.le_of_lt_succ k.2)]
+    rw [length_take, min_eq_left (Nat.le_of_lt_succ k.isLt)]
 
 @[simp] lemma appendFiberEquiv_apply (w : Word ι) (p : appendFiber w) :
-    (appendFiberEquiv w p : ℕ) = p.1.1.1 := rfl
+    (appendFiberEquiv w p : ℕ) = p.val.1.1 := rfl
 
 @[simp] lemma appendFiberEquiv_symm_apply (w : Word ι) (k : Fin (w.1 + 1)) :
-    ((appendFiberEquiv w).symm k).1 = (take w k, drop w k) := rfl
+    ((appendFiberEquiv w).symm k).val = (take w k, drop w k) := rfl
 
 noncomputable instance instFintypeAppendFiber (w : Word ι) : Fintype (appendFiber w) :=
   Fintype.ofEquiv _ (appendFiberEquiv w).symm

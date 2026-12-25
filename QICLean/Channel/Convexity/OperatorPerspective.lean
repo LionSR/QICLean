@@ -3,12 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Channel.Convexity.OperatorConvexJensen
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import QICLean.Analysis.Convexity.RpowConvexity
 import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 import QICLean.Channel.Convexity.OperatorMonotoneJensen
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Analysis.FunctionalCalculus.CfcKronecker
 
 /-!
 # Operator perspectives, Wolf Theorem 5.14, and Corollaries 5.4 and 5.5
@@ -59,6 +66,8 @@ fractional powers `R^{-β/2}` appear; see
 `docs/paper-gaps/wolf_ch5_quadratic_perspective_domain.tex`.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker ComplexOrder MatrixOrder Matrix.Norms.L2Operator Topology
 open Filter
 
@@ -106,10 +115,10 @@ private lemma operatorPerspective_kraus_setup {n : Type*} [Fintype n] [Decidable
   intro K X
   have hK0h : (K 0)ᴴ = (Real.sqrt a : ℝ) • (G ^ (-(1 / 2 : ℝ)) * G₁ ^ (1 / 2 : ℝ)) := by
     simp only [K, Matrix.cons_val_zero, conjTranspose_smul, star_trivial, conjTranspose_mul,
-      (hG₁.rpow_isHermitian _).eq, (hG.rpow_isHermitian _).eq]
+      (isHermitian_rpow _ _).eq]
   have hK1h : (K 1)ᴴ = (Real.sqrt b : ℝ) • (G ^ (-(1 / 2 : ℝ)) * G₂ ^ (1 / 2 : ℝ)) := by
     simp only [K, Matrix.cons_val_one, Matrix.cons_val_zero, conjTranspose_smul, star_trivial,
-      conjTranspose_mul, (hG₂.rpow_isHermitian _).eq, (hG.rpow_isHermitian _).eq]
+      conjTranspose_mul, (isHermitian_rpow _ _).eq]
   have hsq_a : Real.sqrt a * Real.sqrt a = a := Real.mul_self_sqrt ha
   have hsq_b : Real.sqrt b * Real.sqrt b = b := Real.mul_self_sqrt hb
   have hK0_mul (M : Matrix n n ℂ) :
@@ -145,7 +154,7 @@ private lemma operatorPerspective_kraus_setup {n : Type*} [Fintype n] [Decidable
         _ = 1 := by rw [hG.rpow_neg_mul_rpow, hG.rpow_mul_rpow_neg, Matrix.mul_one]
     rw [hlhs, ← hrhs, Matrix.le_iff]
     have h := (Matrix.le_iff.mp hG_le).conjTranspose_mul_mul_same (G ^ (-(1 / 2 : ℝ)))
-    rwa [(hG.rpow_isHermitian _).eq, Matrix.mul_sub, Matrix.sub_mul] at h
+    rwa [(isHermitian_rpow _ _).eq, Matrix.mul_sub, Matrix.sub_mul] at h
   · rw [Fin.sum_univ_two, hK0_mul, hK1_mul]
     have h0 : G₁ ^ (1 / 2 : ℝ) * X 0 * G₁ ^ (1 / 2 : ℝ) = H₁ := by
       calc G₁ ^ (1 / 2 : ℝ) * (G₁ ^ (-(1 / 2 : ℝ)) * H₁ * G₁ ^ (-(1 / 2 : ℝ))) *
@@ -219,22 +228,22 @@ theorem convexOn_operatorPerspective_of_antitoneOn_Ici
       G₂ ^ (-(1 / 2 : ℝ)) * H₂ * G₂ ^ (-(1 / 2 : ℝ))]
   have hXpsd : ∀ i : Fin 2, (X i).PosSemidef := fun i ↦ by
     fin_cases i
-    · simpa [X, (hG₁.rpow_isHermitian _).eq] using
+    · simpa [X, (isHermitian_rpow _ _).eq] using
         hH₁.conjTranspose_mul_mul_same (G₁ ^ (-(1 / 2 : ℝ)))
-    · simpa [X, (hG₂.rpow_isHermitian _).eq] using
+    · simpa [X, (isHermitian_rpow _ _).eq] using
         hH₂.conjTranspose_mul_mul_same (G₂ ^ (-(1 / 2 : ℝ)))
   have hL_psd : (G ^ (-(1 / 2 : ℝ)) * H * G ^ (-(1 / 2 : ℝ))).PosSemidef := by
-    simpa [(hG.rpow_isHermitian _).eq] using hH.conjTranspose_mul_mul_same (G ^ (-(1 / 2 : ℝ)))
+    simpa [(isHermitian_rpow _ _).eq] using hH.conjTranspose_mul_mul_same (G ^ (-(1 / 2 : ℝ)))
   have hAvg_psd :
       (G ^ (-(1 / 2 : ℝ)) * (a • H₁ + b • H₂) * G ^ (-(1 / 2 : ℝ))).PosSemidef := by
-    simpa [(hG.rpow_isHermitian _).eq] using
+    simpa [(isHermitian_rpow _ _).eq] using
       ((hH₁.smul ha).add (hH₂.smul hb)).conjTranspose_mul_mul_same (G ^ (-(1 / 2 : ℝ)))
   have hStep1_arg :
       G ^ (-(1 / 2 : ℝ)) * (a • H₁ + b • H₂) * G ^ (-(1 / 2 : ℝ)) ≤
         G ^ (-(1 / 2 : ℝ)) * H * G ^ (-(1 / 2 : ℝ)) := by
     rw [Matrix.le_iff]
     have hconj := (Matrix.le_iff.mp hH_le).conjTranspose_mul_mul_same (G ^ (-(1 / 2 : ℝ)))
-    rwa [(hG.rpow_isHermitian _).eq, Matrix.mul_sub, Matrix.sub_mul] at hconj
+    rwa [(isHermitian_rpow _ _).eq, Matrix.mul_sub, Matrix.sub_mul] at hconj
   have hStep1 :
       cfc f (G ^ (-(1 / 2 : ℝ)) * H * G ^ (-(1 / 2 : ℝ))) ≤
         cfc f (G ^ (-(1 / 2 : ℝ)) * (a • H₁ + b • H₂) * G ^ (-(1 / 2 : ℝ))) :=
@@ -256,7 +265,7 @@ theorem convexOn_operatorPerspective_of_antitoneOn_Ici
         G ^ (1 / 2 : ℝ) * (∑ i : Fin 2, conjMap (K i) (cfc f (X i))) * G ^ (1 / 2 : ℝ) := by
     rw [Matrix.le_iff]
     have hconj := (Matrix.le_iff.mp hMid).conjTranspose_mul_mul_same (G ^ (1 / 2 : ℝ))
-    rwa [(hG.rpow_isHermitian _).eq, Matrix.mul_sub, Matrix.sub_mul] at hconj
+    rwa [(isHermitian_rpow _ _).eq, Matrix.mul_sub, Matrix.sub_mul] at hconj
   rw [hKconj (fun i ↦ cfc f (X i))] at hFinal
   exact hFinal
 
@@ -305,7 +314,7 @@ theorem convexOn_operatorPerspective_of_monotoneOn_Iic
     have hR : (g p.2).PosDef := hg_pos p.2 hp.2
     have hZ : ((g p.2) ^ (-(1 / 2 : ℝ)) * h' p.1 * (g p.2) ^ (-(1 / 2 : ℝ))).IsHermitian := by
       have hpsd := (hh_neg p.1 hp.1).conjTranspose_mul_mul_same ((g p.2) ^ (-(1 / 2 : ℝ)))
-      simpa only [(hR.rpow_isHermitian _).eq] using hpsd.isHermitian
+      simpa only [(isHermitian_rpow _ _).eq] using hpsd.isHermitian
     have hneg : -((g p.2) ^ (-(1 / 2 : ℝ)) * h' p.1 * (g p.2) ^ (-(1 / 2 : ℝ))) =
         (g p.2) ^ (-(1 / 2 : ℝ)) * h p.1 * (g p.2) ^ (-(1 / 2 : ℝ)) := by
       simp [h']
@@ -358,10 +367,10 @@ theorem convexOn_operatorPerspective_of_convexOn
   have hXh : ∀ i : Fin 2, (X i).IsHermitian := fun i ↦ by
     fin_cases i
     · change (G₁ ^ (-(1 / 2 : ℝ)) * H₁ * G₁ ^ (-(1 / 2 : ℝ))).IsHermitian
-      rw [IsHermitian, conjTranspose_mul, conjTranspose_mul, (hG₁.rpow_isHermitian _).eq,
+      rw [IsHermitian, conjTranspose_mul, conjTranspose_mul, (isHermitian_rpow _ _).eq,
         (hh_herm p₁.1 hp₁.1).eq, Matrix.mul_assoc]
     · change (G₂ ^ (-(1 / 2 : ℝ)) * H₂ * G₂ ^ (-(1 / 2 : ℝ))).IsHermitian
-      rw [IsHermitian, conjTranspose_mul, conjTranspose_mul, (hG₂.rpow_isHermitian _).eq,
+      rw [IsHermitian, conjTranspose_mul, conjTranspose_mul, (isHermitian_rpow _ _).eq,
         (hh_herm p₂.1 hp₂.1).eq, Matrix.mul_assoc]
   have hXsp : ∀ i : Fin 2, spectrum ℝ (X i) ⊆ I := fun i ↦ by
     fin_cases i
@@ -379,7 +388,7 @@ theorem convexOn_operatorPerspective_of_convexOn
         G ^ (1 / 2 : ℝ) * (∑ i : Fin 2, conjMap (K i) (cfc f (X i))) * G ^ (1 / 2 : ℝ) := by
     rw [Matrix.le_iff]
     have hconj := (Matrix.le_iff.mp hMid).conjTranspose_mul_mul_same (G ^ (1 / 2 : ℝ))
-    rwa [(hG.rpow_isHermitian _).eq, Matrix.mul_sub, Matrix.sub_mul] at hconj
+    rwa [(isHermitian_rpow _ _).eq, Matrix.mul_sub, Matrix.sub_mul] at hconj
   rw [hKconj (fun i ↦ cfc f (X i))] at hFinal
   change G ^ (1 / 2 : ℝ) *
       cfc f (G ^ (-(1 / 2 : ℝ)) * h (a • p₁.1 + b • p₂.1) * G ^ (-(1 / 2 : ℝ))) *
@@ -402,7 +411,7 @@ theorem convexOn_operatorPerspective_of_convexOn_Ici
     (fun L hL ↦ (hh_psd L hL).isHermitian)
     (fun L hL R hR x hx ↦ by
       have hpsd : ((g R) ^ (-(1 / 2 : ℝ)) * h L * (g R) ^ (-(1 / 2 : ℝ))).PosSemidef := by
-        simpa [((hg_pos R hR).rpow_isHermitian _).eq] using
+        simpa [(isHermitian_rpow _ _).eq] using
           (hh_psd L hL).conjTranspose_mul_mul_same ((g R) ^ (-(1 / 2 : ℝ)))
       exact spectrum_nonneg_of_nonneg hpsd.nonneg hx)
     hf (Set.mem_Ici.mpr le_rfl) hf0
@@ -553,7 +562,7 @@ theorem concaveOn_rpow_conj_rpow_rpow {n : Type*} [Fintype n] [DecidableEq n]
       rw [hR.rpow_rpow]; ring_nf
     have hmid : (p.2 ^ (-(β / 2)) * p.1 ^ γ * p.2 ^ (-(β / 2))).PosSemidef := by
       have hLγ : (p.1 ^ γ).PosSemidef := nonneg_iff_posSemidef.mp (CFC.rpow_nonneg)
-      simpa [(hR.rpow_isHermitian _).eq] using
+      simpa [(isHermitian_rpow _ _).eq] using
         hLγ.conjTranspose_mul_mul_same (p.2 ^ (-(β / 2)))
     simp only [operatorPerspective, h1, h2, cfc_neg, Matrix.mul_neg, Matrix.neg_mul, neg_neg,
       ← CFC.rpow_eq_cfc_real hmid.nonneg]
@@ -643,23 +652,17 @@ theorem rpow_kronecker_rpow_concave_general {m n : Type*} [Fintype m] [Decidable
   have h1mt : 0 ≤ 1 - t := sub_nonneg.mpr ht.2
   have hA : (t • A₁ + (1 - t) • A₂).PosSemidef := (hA₁.smul ht.1).add (hA₂.smul h1mt)
   have hB : (t • B₁ + (1 - t) • B₂).PosSemidef := (hB₁.smul ht.1).add (hB₂.smul h1mt)
-  -- First handle `x = 1` (forcing `y = 0`).
-  rcases eq_or_lt_of_le (show x ≤ 1 by linarith) with rfl | hxlt
-  · have hy0 : y = 0 := by linarith
-    subst hy0
-    rw [CFC.rpow_one _ hA₁.nonneg, CFC.rpow_one _ hA₂.nonneg, CFC.rpow_one _ hA.nonneg,
-      CFC.rpow_zero _ hB₁.nonneg, CFC.rpow_zero _ hB₂.nonneg, CFC.rpow_zero _ hB.nonneg,
-      Matrix.add_kronecker, Matrix.smul_kronecker, Matrix.smul_kronecker]
-  -- Now `x < 1`, so `β := y / (1 - x) ∈ [0, 1]`. First prove for positive definite `B₁, B₂`.
+  have h1mx : 0 ≤ 1 - x := by linarith
+  -- First prove the claim for positive definite `B₁, B₂`, with `β := y / (1 - x) ∈ [0, 1]`.
   have hpd_case : ∀ {C₁ C₂ : Matrix n n ℂ}, C₁.PosDef → C₂.PosDef →
       t • ((A₁ ^ x) ⊗ₖ (C₁ ^ y)) + (1 - t) • ((A₂ ^ x) ⊗ₖ (C₂ ^ y)) ≤
         ((t • A₁ + (1 - t) • A₂) ^ x) ⊗ₖ ((t • C₁ + (1 - t) • C₂) ^ y) := by
     intro C₁ C₂ hC₁ hC₂
-    have h1mx : 0 < 1 - x := sub_pos.mpr hxlt
     set β : ℝ := y / (1 - x)
     have hβ : β ∈ Set.Icc (0 : ℝ) 1 :=
-      ⟨div_nonneg hy h1mx.le, (div_le_one h1mx).mpr (by linarith)⟩
-    have hconc := concaveOn_rpow_conj_rpow_rpow (n := m × n) ⟨hx, hxlt.le⟩ hβ
+      ⟨div_nonneg hy h1mx, div_le_one_of_le₀ (by linarith) h1mx⟩
+    have hβy : β * (1 - x) = y := div_mul_cancel_of_imp fun h ↦ by linarith
+    have hconc := concaveOn_rpow_conj_rpow_rpow (n := m × n) ⟨hx, sub_nonneg.mp h1mx⟩ hβ
       ⟨zero_le_one, le_rfl⟩
     let L₁ : Matrix (m × n) (m × n) ℂ := A₁ ⊗ₖ 1
     let L₂ : Matrix (m × n) (m × n) ℂ := A₂ ⊗ₖ 1
@@ -692,9 +695,7 @@ theorem rpow_kronecker_rpow_concave_general {m n : Type*} [Fintype m] [Decidable
         ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul,
         Matrix.one_mul, Matrix.mul_one, hC'.rpow_mul_rpow, hC'.rpow_mul_rpow]
       congr 2
-      simp only [β]
-      field_simp [h1mx.ne']
-      ring
+      linarith
     have hC : (t • C₁ + (1 - t) • C₂).PosDef := by
       rcases eq_or_lt_of_le ht.1 with rfl | htpos
       · have : (1 - (0 : ℝ)) = 1 := by norm_num
@@ -718,13 +719,7 @@ theorem rpow_kronecker_rpow_concave_general {m n : Type*} [Fintype m] [Decidable
     have hε : 0 < ε := by positivity
     have hcomb : t • (B₁ + ε • (1 : Matrix n n ℂ)) + (1 - t) • (B₂ + ε • 1) =
         (t • B₁ + (1 - t) • B₂) + ε • 1 := by
-      simp only [smul_add, smul_smul]
-      have : t * ε + (1 - t) * ε = ε := by ring
-      have hrearr :
-          t • B₁ + (t * ε) • (1 : Matrix n n ℂ) +
-              ((1 - t) • B₂ + ((1 - t) * ε) • 1) =
-            (t • B₁ + (1 - t) • B₂) + ((t * ε) • 1 + ((1 - t) * ε) • 1) := by abel
-      rw [hrearr, ← add_smul, this]
+      module
     rw [← hcomb]
     have hB₁e : (B₁ + ε • 1).PosDef := by
       rw [add_comm]; exact (PosDef.one.smul hε).add_posSemidef hB₁
@@ -822,83 +817,54 @@ theorem concaveOn_piKronecker_rpow {N : ℕ} {I : Fin N → Type*}
       rw [← hsub_eq A₁, ← hsub_eq A₂]
       ext u v; simp
     rw [hadd_sub, hsub_eq (a • A₁ + (1 - a) • A₂)]
-    rcases eq_or_lt_of_le hs_nn with hs0 | hspos
-    · have hxj0 : ∀ j : Fin N, x j.succ = 0 := fun j ↦
-        (Finset.sum_eq_zero_iff_of_nonneg fun k _ ↦ hx k.succ).mp hs0.symm j (Finset.mem_univ j)
-      have htail1 (M : (i : Fin (N + 1)) → Matrix (I i) (I i) ℂ)
-          (hM : ∀ i, (M i).PosSemidef) :
-          piKronecker (fun j : Fin N ↦ (M j.succ) ^ (x j.succ)) = 1 := by
-        have : (fun j : Fin N ↦ (M j.succ) ^ (x j.succ)) = fun _ ↦ 1 := by
-          funext j
-          rw [hxj0 j, CFC.rpow_zero _ (hM j.succ).nonneg]
-        rw [this, piKronecker_one]
-      have hAcomb : ∀ i, ((a • A₁ + (1 - a) • A₂) i).PosSemidef := fun i ↦
-        ((hA₁ i).smul ha).add ((hA₂ i).smul hb)
-      rw [htail1 A₁ hA₁, htail1 A₂ hA₂, htail1 _ hAcomb]
-      have hx01 : x 0 ∈ Set.Icc (0 : ℝ) 1 := ⟨hx 0, by linarith⟩
-      have hconc0 := (CFC.concaveOn_rpow (A := Matrix (I 0) (I 0) ℂ) hx01).2
-        (Set.mem_Ici.mpr (hA₁ 0).nonneg) (Set.mem_Ici.mpr (hA₂ 0).nonneg) ha hb (by linarith)
-      rw [← Matrix.smul_kronecker, ← Matrix.smul_kronecker, ← Matrix.add_kronecker,
-        Matrix.le_iff]
+    let y : Fin N → ℝ := fun j ↦ x j.succ / s
+    have hy_nn : ∀ j, 0 ≤ y j := fun j ↦ div_nonneg (hx j.succ) hs_nn
+    have hy_sum : ∑ j : Fin N, y j ≤ 1 := by
+      rw [← Finset.sum_div]
+      exact div_self_le_one s
+    have hIH := ih (I := fun j ↦ I j.succ) hy_nn hy_sum
+    let H₁ := piKronecker (fun j : Fin N ↦ (A₁ j.succ) ^ (y j))
+    let H₂ := piKronecker (fun j : Fin N ↦ (A₂ j.succ) ^ (y j))
+    let H := piKronecker (fun j : Fin N ↦ ((a • A₁ + (1 - a) • A₂) j.succ) ^ (y j))
+    have hH₁ : H₁.PosSemidef := PosSemidef.piKronecker fun j ↦
+      nonneg_iff_posSemidef.mp (CFC.rpow_nonneg (a := A₁ j.succ) (y := y j))
+    have hH₂ : H₂.PosSemidef := PosSemidef.piKronecker fun j ↦
+      nonneg_iff_posSemidef.mp (CFC.rpow_nonneg (a := A₂ j.succ) (y := y j))
+    have hH_comb : a • H₁ + (1 - a) • H₂ ≤ H :=
+      hIH.2 (x := Fin.tail A₁) (fun j ↦ hA₁ j.succ) (y := Fin.tail A₂)
+        (fun j ↦ hA₂ j.succ) ha hb (by linarith)
+    have hPow (M : (i : Fin (N + 1)) → Matrix (I i) (I i) ℂ) (hM : ∀ i, (M i).PosSemidef) :
+        (piKronecker (fun j : Fin N ↦ (M j.succ) ^ (y j))) ^ s =
+          piKronecker (fun j : Fin N ↦ (M j.succ) ^ (x j.succ)) := by
+      have hpsd_j : ∀ j : Fin N, ((M j.succ) ^ (y j)).PosSemidef := fun j ↦
+        nonneg_iff_posSemidef.mp (CFC.rpow_nonneg (a := M j.succ) (y := y j))
+      rw [rpow_piKronecker (fun j : Fin N ↦ (M j.succ) ^ (y j)) hpsd_j s]
+      congr 1; funext j
+      rw [posSemidef_rpow_rpow (hM j.succ), div_mul_cancel_of_imp fun hs0 ↦
+        (Finset.sum_eq_zero_iff_of_nonneg fun k _ ↦ hx k.succ).mp hs0 j (Finset.mem_univ j)]
+    have hAcomb : ∀ i, ((a • A₁ + (1 - a) • A₂) i).PosSemidef := fun i ↦
+      ((hA₁ i).smul ha).add ((hA₂ i).smul hb)
+    rw [← hPow A₁ hA₁, ← hPow A₂ hA₂, ← hPow _ hAcomb]
+    have h2 := rpow_kronecker_rpow_concave_general (hx 0) hs_nn hsum_split
+      (hA₁ 0) (hA₂ 0) hH₁ hH₂ ⟨ha, ha1⟩
+    have hHs : (a • H₁ + (1 - a) • H₂) ^ s ≤ H ^ s :=
+      CFC.rpow_le_rpow ⟨hs_nn, hs_le1⟩ hH_comb
+    have hmono_kr :
+        ((a • A₁ 0 + (1 - a) • A₂ 0) ^ (x 0)) ⊗ₖ
+            ((a • H₁ + (1 - a) • H₂) ^ s) ≤
+          ((a • A₁ 0 + (1 - a) • A₂ 0) ^ (x 0)) ⊗ₖ (H ^ s) := by
+      rw [Matrix.le_iff]
       have hsub_kr :
-          ((a • A₁ 0 + (1 - a) • A₂ 0) ^ (x 0)) ⊗ₖ
-              (1 : Matrix (∀ j : Fin N, I j.succ) (∀ j : Fin N, I j.succ) ℂ) -
-            (a • (A₁ 0) ^ (x 0) + (1 - a) • (A₂ 0) ^ (x 0)) ⊗ₖ
-              (1 : Matrix (∀ j : Fin N, I j.succ) (∀ j : Fin N, I j.succ) ℂ) =
-          ((a • A₁ 0 + (1 - a) • A₂ 0) ^ (x 0) -
-            (a • (A₁ 0) ^ (x 0) + (1 - a) • (A₂ 0) ^ (x 0))) ⊗ₖ
-              (1 : Matrix (∀ j : Fin N, I j.succ) (∀ j : Fin N, I j.succ) ℂ) := by
-        ext p q; simp [sub_mul]
-      simp only [Pi.add_apply, Pi.smul_apply]
-      rw [hsub_kr]
-      exact (Matrix.le_iff.mp hconc0).kronecker PosSemidef.one
-    · let y : Fin N → ℝ := fun j ↦ x j.succ / s
-      have hy_nn : ∀ j, 0 ≤ y j := fun j ↦ div_nonneg (hx j.succ) hspos.le
-      have hy_sum : ∑ j : Fin N, y j ≤ 1 := by
-        rw [show ∑ j : Fin N, x j.succ / s = (∑ j : Fin N, x j.succ) / s from
-          (Finset.sum_div _ _ _).symm, ← hs_def, div_self hspos.ne']
-      have hIH := ih (I := fun j ↦ I j.succ) hy_nn hy_sum
-      let H₁ := piKronecker (fun j : Fin N ↦ (A₁ j.succ) ^ (y j))
-      let H₂ := piKronecker (fun j : Fin N ↦ (A₂ j.succ) ^ (y j))
-      let H := piKronecker (fun j : Fin N ↦ ((a • A₁ + (1 - a) • A₂) j.succ) ^ (y j))
-      have hH₁ : H₁.PosSemidef := piKronecker_posSemidef _ fun j ↦
-        nonneg_iff_posSemidef.mp (CFC.rpow_nonneg (a := A₁ j.succ) (y := y j))
-      have hH₂ : H₂.PosSemidef := piKronecker_posSemidef _ fun j ↦
-        nonneg_iff_posSemidef.mp (CFC.rpow_nonneg (a := A₂ j.succ) (y := y j))
-      have hH_comb : a • H₁ + (1 - a) • H₂ ≤ H :=
-        hIH.2 (x := Fin.tail A₁) (fun j ↦ hA₁ j.succ) (y := Fin.tail A₂)
-          (fun j ↦ hA₂ j.succ) ha hb (by linarith)
-      have hPow (M : (i : Fin (N + 1)) → Matrix (I i) (I i) ℂ) (hM : ∀ i, (M i).PosSemidef) :
-          (piKronecker (fun j : Fin N ↦ (M j.succ) ^ (y j))) ^ s =
-            piKronecker (fun j : Fin N ↦ (M j.succ) ^ (x j.succ)) := by
-        have hpsd_j : ∀ j : Fin N, ((M j.succ) ^ (y j)).PosSemidef := fun j ↦
-          nonneg_iff_posSemidef.mp (CFC.rpow_nonneg (a := M j.succ) (y := y j))
-        rw [rpow_piKronecker (fun j : Fin N ↦ (M j.succ) ^ (y j)) hpsd_j s]
-        congr 1; funext j
-        rw [posSemidef_rpow_rpow (hM j.succ), div_mul_cancel₀ _ hspos.ne']
-      have hAcomb : ∀ i, ((a • A₁ + (1 - a) • A₂) i).PosSemidef := fun i ↦
-        ((hA₁ i).smul ha).add ((hA₂ i).smul hb)
-      rw [← hPow A₁ hA₁, ← hPow A₂ hA₂, ← hPow _ hAcomb]
-      have h2 := rpow_kronecker_rpow_concave_general (hx 0) hs_nn hsum_split
-        (hA₁ 0) (hA₂ 0) hH₁ hH₂ ⟨ha, ha1⟩
-      have hHs : (a • H₁ + (1 - a) • H₂) ^ s ≤ H ^ s :=
-        CFC.rpow_le_rpow ⟨hs_nn, hs_le1⟩ hH_comb
-      have hmono_kr :
-          ((a • A₁ 0 + (1 - a) • A₂ 0) ^ (x 0)) ⊗ₖ
-              ((a • H₁ + (1 - a) • H₂) ^ s) ≤
-            ((a • A₁ 0 + (1 - a) • A₂ 0) ^ (x 0)) ⊗ₖ (H ^ s) := by
-        rw [Matrix.le_iff]
-        have hsub_kr :
-            ((a • A₁ 0 + (1 - a) • A₂ 0) ^ (x 0)) ⊗ₖ (H ^ s) -
-              ((a • A₁ 0 + (1 - a) • A₂ 0) ^ (x 0)) ⊗ₖ
-                ((a • H₁ + (1 - a) • H₂) ^ s) =
+          ((a • A₁ 0 + (1 - a) • A₂ 0) ^ (x 0)) ⊗ₖ (H ^ s) -
             ((a • A₁ 0 + (1 - a) • A₂ 0) ^ (x 0)) ⊗ₖ
-              (H ^ s - (a • H₁ + (1 - a) • H₂) ^ s) := by
-          ext p q; simp [mul_sub]
-        rw [hsub_kr]
-        exact (nonneg_iff_posSemidef.mp
-          (CFC.rpow_nonneg (a := a • A₁ 0 + (1 - a) • A₂ 0) (y := x 0))).kronecker
-          (Matrix.le_iff.mp hHs)
-      exact h2.trans hmono_kr
+              ((a • H₁ + (1 - a) • H₂) ^ s) =
+          ((a • A₁ 0 + (1 - a) • A₂ 0) ^ (x 0)) ⊗ₖ
+            (H ^ s - (a • H₁ + (1 - a) • H₂) ^ s) := by
+        ext p q; simp [mul_sub]
+      rw [hsub_kr]
+      exact (nonneg_iff_posSemidef.mp
+        (CFC.rpow_nonneg (a := a • A₁ 0 + (1 - a) • A₂ 0) (y := x 0))).kronecker
+        (Matrix.le_iff.mp hHs)
+    exact h2.trans hmono_kr
 
 end Matrix

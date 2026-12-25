@@ -3,10 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Convexity.OperatorConvexJensen
 import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.Channel.Convexity.OperatorConvexJensen
 import QICLean.Channel.KrausMap.ConditionNumberInterpolation
 import Mathlib.Analysis.Convex.Continuous
+import QICLean.Algebra.Matrix.MatrixAux
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Algebra.Matrix.InvariantBlocks
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # General operator monotonicity and positive-map Jensen inequalities
@@ -41,6 +49,8 @@ and Corollary 5.3(1) also fails on `(-∞, 0]`. The true domain is `[0, ∞)`. S
 `docs/paper-gaps/wolf_ch5_thm513_and_perspective_domain.tex`.
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator Topology
 open Filter
 
@@ -49,23 +59,6 @@ noncomputable section
 namespace Matrix
 
 /-! ### Local order and spectral lemmas -/
-
-private lemma posSemidef_fromBlocks_diag {m n : Type*} [Finite m] [Finite n]
-    {A : Matrix m m ℂ} {B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef) :
-    (fromBlocks A 0 0 B).PosSemidef := by
-  let := Fintype.ofFinite m
-  let := Fintype.ofFinite n
-  have hh : (fromBlocks A 0 0 B).IsHermitian := by
-    simp [IsHermitian, fromBlocks_conjTranspose, hA.isHermitian.eq, hB.isHermitian.eq]
-  refine PosSemidef.of_dotProduct_mulVec_nonneg hh fun v ↦ ?_
-  have hEq : star v ⬝ᵥ (fromBlocks A 0 0 B *ᵥ v) =
-      star (v ∘ Sum.inl) ⬝ᵥ (A *ᵥ (v ∘ Sum.inl)) +
-        star (v ∘ Sum.inr) ⬝ᵥ (B *ᵥ (v ∘ Sum.inr)) := by
-    simp only [dotProduct, Matrix.mulVec, Fintype.sum_sum_type, fromBlocks_apply₁₁,
-      fromBlocks_apply₁₂, fromBlocks_apply₂₁, fromBlocks_apply₂₂, Matrix.zero_apply,
-      zero_mul, Finset.sum_const_zero, add_zero, zero_add, Pi.star_apply, Function.comp_apply]
-  rw [hEq]
-  exact add_nonneg (hA.dotProduct_mulVec_nonneg _) (hB.dotProduct_mulVec_nonneg _)
 
 private lemma spectrum_subset_Ici_zero_iff_posSemidef {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℂ} (hA : A.IsHermitian) :
@@ -98,7 +91,8 @@ private lemma spectrum_subset_Iic_zero_iff_neg_posSemidef {n : Type*} [Fintype n
   · intro h y hy
     exact neg_nonneg.mp (show 0 ≤ -y from h (Set.mem_image_of_mem Neg.neg hy))
 
-private lemma contraction_mul_conjTranspose_le_one {n : Type*} [Fintype n] [DecidableEq n]
+/-- If `Xᴴ * X ≤ 1` in the Loewner order, then `X * Xᴴ ≤ 1`. -/
+lemma contraction_mul_conjTranspose_le_one {n : Type*} [Fintype n] [DecidableEq n]
     (X : Matrix n n ℂ) (hX : Xᴴ * X ≤ 1) : X * Xᴴ ≤ 1 := by
   change X * star X ≤ 1
   have h' : star X * X ≤ 1 := by simpa [Matrix.star_eq_conjTranspose] using hX
@@ -111,33 +105,32 @@ private lemma contraction_mul_conjTranspose_le_one {n : Type*} [Fintype n] [Deci
     simpa only [nnNorm_star, mul_self_le_one_iff] using h_norm_sq
   exact (CStarAlgebra.nnNorm_le_one_iff_of_nonneg _ (mul_star_self_nonneg X)).1 h_norm_mul_star
 
-private lemma scalar_monotoneOn_of_isOperatorMonotoneOn {f : ℝ → ℝ}
-    (hf : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) f) :
-    MonotoneOn f (Set.Ici (0 : ℝ)) := by
-  intro a ha b hb hab
-  let A : Matrix (Fin 1) (Fin 1) ℂ := diagonal (fun _ ↦ (a : ℂ))
-  let B : Matrix (Fin 1) (Fin 1) ℂ := diagonal (fun _ ↦ (b : ℂ))
-  have hA : A.PosSemidef := PosSemidef.diagonal fun _ ↦ Complex.le_def.mpr ⟨ha, rfl⟩
-  have hB : B.PosSemidef := PosSemidef.diagonal fun _ ↦ Complex.le_def.mpr ⟨hb, rfl⟩
+/-- Every operator-monotone function on `I` is scalar monotone on `I`. -/
+theorem IsOperatorMonotoneOn.monotoneOn {I : Set ℝ} {f : ℝ → ℝ}
+    (hf : IsOperatorMonotoneOn I f) : MonotoneOn f I := by
+  intro x hx y hy hxy
+  let A : Matrix (Fin 1) (Fin 1) ℂ := diagonal (fun _ ↦ (x : ℂ))
+  let B : Matrix (Fin 1) (Fin 1) ℂ := diagonal (fun _ ↦ (y : ℂ))
+  have hA : A.IsHermitian := isHermitian_diagonal_ofReal _
+  have hB : B.IsHermitian := isHermitian_diagonal_ofReal _
+  have hspA : spectrum ℝ A ⊆ I := by
+    rw [spectrum_real_diagonal_ofReal]; rintro _ ⟨_, rfl⟩; exact hx
+  have hspB : spectrum ℝ B ⊆ I := by
+    rw [spectrum_real_diagonal_ofReal]; rintro _ ⟨_, rfl⟩; exact hy
   have hAB : A ≤ B := by
     rw [Matrix.le_iff]
-    have hEq : B - A = diagonal (fun _ ↦ ((b - a : ℝ) : ℂ)) := by
+    have : B - A = diagonal (fun _ ↦ ((y - x : ℝ) : ℂ)) := by
       ext i j; fin_cases i; fin_cases j; simp [A, B]
-    rw [hEq]
-    exact PosSemidef.diagonal fun _ ↦ Complex.le_def.mpr ⟨sub_nonneg.mpr hab, rfl⟩
-  have h := hf 1 A B hA.isHermitian hB.isHermitian
-    ((spectrum_subset_Ici_zero_iff_posSemidef hA.isHermitian).mpr hA)
-    ((spectrum_subset_Ici_zero_iff_posSemidef hB.isHermitian).mpr hB) hAB
+    rw [this]
+    exact PosSemidef.diagonal fun _ ↦
+      Complex.nonneg_iff.mpr ⟨by simp [sub_nonneg.mpr hxy], by simp⟩
+  have hle := (Matrix.posSemidef_iff_dotProduct_mulVec.mp
+    (Matrix.le_iff.mp (hf 1 A B hA hB hspA hspB hAB))).2 (fun _ ↦ 1)
+  have hre := (Complex.nonneg_iff.mp hle).1
   rw [cfc_diagonal _ f ((Set.finite_range _).continuousOn f),
-    cfc_diagonal _ f ((Set.finite_range _).continuousOn f)] at h
-  have hq := (Matrix.le_iff.mp h).dotProduct_mulVec_nonneg (fun _ ↦ (1 : ℂ))
-  have hval : star (fun _ : Fin 1 ↦ (1 : ℂ)) ⬝ᵥ
-      ((diagonal (fun _ ↦ (f b : ℂ)) - diagonal (fun _ ↦ (f a : ℂ))) *ᵥ
-        fun _ ↦ (1 : ℂ)) =
-      ((f b - f a : ℝ) : ℂ) := by
-    simp [dotProduct, Matrix.mulVec]
-  rw [hval, Complex.le_def] at hq
-  simpa using hq.1
+    cfc_diagonal _ f ((Set.finite_range _).continuousOn f)] at hre
+  simp [dotProduct, Matrix.mulVec] at hre
+  linarith
 
 /-- Composition of the real continuous functional calculus with negation on a Hermitian matrix. -/
 theorem cfc_comp_neg_eq {n : Type*} [Fintype n] [DecidableEq n]
@@ -208,7 +201,7 @@ theorem IsOperatorMonotoneOn.jensen_contraction_add_eps {f : ℝ → ℝ}
     exact ⟨hUhU, hUUh⟩
   let Uu : unitary (Matrix (n ⊕ n) (n ⊕ n) ℂ) := ⟨U, hUmem⟩
   let A0 : Matrix (n ⊕ n) (n ⊕ n) ℂ := fromBlocks A 0 0 0
-  have hA0psd : A0.PosSemidef := posSemidef_fromBlocks_diag hA PosSemidef.zero
+  have hA0psd : A0.PosSemidef := PosSemidef.fromBlocks_diag hA PosSemidef.zero
   let B : Matrix (n ⊕ n) (n ⊕ n) ℂ := star U * A0 * U
   have hBpsd : B.PosSemidef := by
     simpa [B, Matrix.star_eq_conjTranspose] using hA0psd.conjTranspose_mul_mul_same U
@@ -232,7 +225,7 @@ theorem IsOperatorMonotoneOn.jensen_contraction_add_eps {f : ℝ → ℝ}
   have hR11psd : (Xᴴ * A * X + ε • 1).PosSemidef :=
     (hA.conjTranspose_mul_mul_same X).add (PosSemidef.one.smul hε.le)
   have hR22psd : (δ • (1 : Matrix n n ℂ)).PosSemidef := PosSemidef.one.smul hδpos.le
-  have hRpsd : R.PosSemidef := posSemidef_fromBlocks_diag hR11psd hR22psd
+  have hRpsd : R.PosSemidef := PosSemidef.fromBlocks_diag hR11psd hR22psd
   have hBR : B ≤ R := by
     rw [Matrix.le_iff, hB_blocks]
     have hdiff : R - fromBlocks (Xᴴ * A * X) (Xᴴ * A * DL) (DL * A * X) (DL * A * DL) =
@@ -304,7 +297,7 @@ theorem IsOperatorMonotoneOn.jensen_contraction_add_eps {f : ℝ → ℝ}
 theorem IsOperatorMonotoneOn.concaveOn_Ioi {f : ℝ → ℝ}
     (hf : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) f) :
     ConcaveOn ℝ (Set.Ioi (0 : ℝ)) f := by
-  have hmono_scalar := scalar_monotoneOn_of_isOperatorMonotoneOn hf
+  have hmono_scalar := hf.monotoneOn
   have hmid_eps : ∀ {x y : ℝ}, 0 ≤ x → 0 ≤ y →
       ∀ {t : ℝ}, t ∈ Set.Icc (0 : ℝ) 1 →
       ∀ {ε : ℝ}, 0 < ε → t * f x + (1 - t) * f y ≤ f (t * x + (1 - t) * y + ε) := by
@@ -573,41 +566,17 @@ private theorem supportProj_le_of_subunital
           rw [Finset.lt_inf'_iff]
           intro i hi
           exact lt_of_le_of_ne (hA.eigenvalues_nonneg i) (Ne.symm (Finset.mem_filter.mp hi).2)
+        have hγ : μmin • PA ≤ A := hA.isHermitian.smul_supportProj_le_of_spectral_gap
+          fun e he ↦ by
+            rw [hA.isHermitian.spectrum_real_eq_range_eigenvalues] at he
+            obtain ⟨i, rfl⟩ := he
+            by_cases hi : hA.isHermitian.eigenvalues i = 0
+            · exact Or.inl hi
+            · exact Or.inr (Finset.inf'_le (f := fun j ↦ hA.isHermitian.eigenvalues j)
+                (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩))
         refine ⟨μmin⁻¹, inv_pos.mpr hμpos, ?_⟩
-        rw [Matrix.le_iff]
-        have hEq : μmin⁻¹ • A - PA = hA.isHermitian.eigenvectorUnitary.val *
-            diagonal (fun i ↦ ((μmin⁻¹ * hA.isHermitian.eigenvalues i -
-              if hA.isHermitian.eigenvalues i ≠ 0 then 1 else 0 : ℝ) : ℂ)) *
-            star hA.isHermitian.eigenvectorUnitary.val := by
-          have hA_part : μmin⁻¹ • A = hA.isHermitian.eigenvectorUnitary.val *
-              (μmin⁻¹ • diagonal (fun i ↦ (hA.isHermitian.eigenvalues i : ℂ))) *
-              star hA.isHermitian.eigenvectorUnitary.val := by
-            conv_lhs => rw [hA.isHermitian.spectral_form]
-            rw [← Matrix.smul_mul, ← Matrix.mul_smul]
-          have hPA_part : PA = hA.isHermitian.eigenvectorUnitary.val *
-              diagonal (fun i ↦ if hA.isHermitian.eigenvalues i ≠ 0 then (1 : ℂ) else 0) *
-              star hA.isHermitian.eigenvectorUnitary.val := rfl
-          rw [hA_part, hPA_part, ← Matrix.sub_mul, ← Matrix.mul_sub]
-          congr 2; ext i j
-          by_cases hij : i = j
-          · subst hij
-            by_cases hi : hA.isHermitian.eigenvalues i = 0 <;> simp [hi, Complex.real_smul]
-          · simp [diagonal_apply_ne _ hij]
-        rw [hEq, Matrix.star_eq_conjTranspose]
-        have hd_psd : (diagonal (fun i ↦ ((μmin⁻¹ * hA.isHermitian.eigenvalues i -
-            if hA.isHermitian.eigenvalues i ≠ 0 then 1 else 0 : ℝ) : ℂ))).PosSemidef := by
-          refine PosSemidef.diagonal fun i ↦ Complex.le_def.mpr ⟨?_, rfl⟩
-          by_cases hi : hA.isHermitian.eigenvalues i = 0
-          · simp [hi]
-          · have hge : μmin ≤ hA.isHermitian.eigenvalues i :=
-              Finset.inf'_le (f := fun j ↦ hA.isHermitian.eigenvalues j)
-                (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩)
-            have hnn : 0 ≤ μmin⁻¹ * hA.isHermitian.eigenvalues i - 1 := by
-              rw [sub_nonneg, inv_mul_eq_div, one_le_div hμpos]
-              exact hge
-            simpa [hi] using hnn
-        simpa [conjTranspose_conjTranspose] using
-          hd_psd.conjTranspose_mul_mul_same hA.isHermitian.eigenvectorUnitary.valᴴ
+        calc PA = μmin⁻¹ • (μmin • PA) := by rw [smul_smul, inv_mul_cancel₀ hμpos.ne', one_smul]
+          _ ≤ μmin⁻¹ • A := smul_le_smul_of_nonneg_left hγ (inv_nonneg.mpr hμpos.le)
       · refine ⟨1, zero_lt_one, ?_⟩
         have hPA0 : PA = 0 := by
           have hall : ∀ i, hA.isHermitian.eigenvalues i = 0 := by
@@ -639,13 +608,9 @@ private theorem supportProj_le_of_subunital
         exact h2.symm
       exact Complex.ext hre him
     exact hTPA_psd.dotProduct_mulVec_zero_iff.mp hq
-  have hmul_PTA : T PA * PTA = T PA :=
-    (hT A hA).isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker
-  have hPTA_mul : PTA * T PA = T PA := by
-    have := congrArg Matrix.conjTranspose hmul_PTA
-    rwa [conjTranspose_mul, hTPA_psd.isHermitian.eq,
-      (hT A hA).isHermitian.supportProj_isHermitian.eq] at this
-  have hTPA_PTA : PTA * T PA * PTA = T PA := by rw [hPTA_mul, hmul_PTA]
+  have hTPA_PTA : PTA * T PA * PTA = T PA :=
+    (hT A hA).isHermitian.supportProj_mul_mul_supportProj_of_mulVec_kernel_le
+      hTPA_psd.isHermitian hker
   rw [← hTPA_PTA, Matrix.le_iff]
   have hconj := (Matrix.le_iff.mp hTPA_le_one).conjTranspose_mul_mul_same PTA
   rwa [(hT A hA).isHermitian.supportProj_isHermitian.eq, Matrix.mul_sub, Matrix.sub_mul,
@@ -661,7 +626,7 @@ theorem IsOperatorMonotoneOn.jensen_subunital {f : ℝ → ℝ}
     {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hT : IsPositiveMap T) (hSub : T 1 ≤ 1)
     {A : Matrix m m ℂ} (hA : A.PosSemidef) :
     T (cfc f A) ≤ cfc f (T A) := by
-  have hmono_scalar := scalar_monotoneOn_of_isOperatorMonotoneOn hf
+  have hmono_scalar := hf.monotoneOn
   let c0 : ℝ := sInf (f '' Set.Ioi (0 : ℝ))
   have hbdd : BddBelow (f '' Set.Ioi (0 : ℝ)) :=
     ⟨f 0, by
@@ -752,9 +717,9 @@ theorem IsOperatorMonotoneOn.jensen_subunital {f : ℝ → ℝ}
           (1 : Matrix (k ⊕ n) (k ⊕ n) ℂ) - fromBlocks 0 0 0 1 = fromBlocks 1 0 0 0 := by
         ext i j; cases i <;> cases j <;> simp [Matrix.one_apply]
       rw [hEq]
-      exact posSemidef_fromBlocks_diag PosSemidef.one PosSemidef.zero
+      exact PosSemidef.fromBlocks_diag PosSemidef.one PosSemidef.zero
     let D0 : Matrix (k ⊕ n) (k ⊕ n) ℂ := fromBlocks D 0 0 0
-    have hD0psd : D0.PosSemidef := posSemidef_fromBlocks_diag hDpsd PosSemidef.zero
+    have hD0psd : D0.PosSemidef := PosSemidef.fromBlocks_diag hDpsd PosSemidef.zero
     have hstep_eps (j : ℕ) :
         T (cfc h A) ≤ cfc h (T A + ((1 / ((j : ℝ) + 1)) • (1 : Matrix n n ℂ))) := by
       set ε : ℝ := 1 / ((j : ℝ) + 1)

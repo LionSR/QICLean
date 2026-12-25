@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+public import QICLean.Init.EmptyIndex
 import QICLean.Algebra.Matrix.MatrixMulRange
 import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 
 /-!
 # The reduced projection of two orthogonal projections
@@ -16,6 +19,8 @@ onto `range (P.comp Q)`. It proves properties (i)–(iii) of arXiv:1703.09188,
 Proposition IV.5, lines 764–769, together with the required range equality, and obtains
 the invertible right factor in property (iv) from equality of ranges.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 
@@ -62,7 +67,7 @@ theorem reducedProjection_range_triple {P Q : E →ₗ[ℂ] E}
     ext x
     change P (Q (Q (P x))) = P (Q (P x))
     have hQx := congrArg (fun T : Module.End ℂ E ↦ T (P x)) hQ.isIdempotentElem.eq
-    simpa [Module.End.mul_apply] using congrArg P hQx
+    simpa [mul_apply_eq_comp] using congrArg P hQx
   rw [hcomp, hAadj] at h
   exact h
 
@@ -92,7 +97,7 @@ theorem reducedProjection_comp {P Q : E →ₗ[ℂ] E}
     rw [← hP.isSymmetric (Q x - P (Q x)) (Q z)]
     have hPx := congrArg (fun T : Module.End ℂ E ↦ T (Q x)) hP.isIdempotentElem.eq
     simp only [map_sub]
-    rw [show P (P (Q x)) = P (Q x) by simpa [Module.End.mul_apply] using hPx,
+    rw [show P (P (Q x)) = P (Q x) by simpa [mul_apply_eq_comp] using hPx,
       sub_self, inner_zero_left]
 
 /-- Property (iii) of arXiv:1703.09188, Proposition IV.5, line 769:
@@ -124,7 +129,7 @@ theorem disjoint_ker_range_reducedProjection {P Q : E →ₗ[ℂ] E}
   change ⟪P (Q y), P (Q y)⟫_ℂ = 0
   rw [hP.isSymmetric (Q y) (P (Q y))]
   have hPQy := congrArg (fun A : Module.End ℂ E ↦ A (Q y)) hP.isIdempotentElem.eq
-  rw [show P (P (Q y)) = P (Q y) by simpa [Module.End.mul_apply] using hPQy]
+  rw [show P (P (Q y)) = P (Q y) by simpa [mul_apply_eq_comp] using hPQy]
   rw [hQ.isSymmetric y (P (Q y)),
     show Q (P (Q y)) = 0 from LinearMap.mem_ker.mp hxQ, inner_zero_right]
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Tactic.Module
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Tactic.Module
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import QICLean.Init.EmptyIndex
 
 /-! # Matrix lower bounds under averaging and identity extension
 
@@ -24,6 +26,8 @@ The metric need not commute with the distinguished projection.
   (September 24, 2026), `07-comparators.tex`, lines 603–621,
   in the proof of `comparator:tree-log-lower`.
 -/
+
+@[expose] public section
 
 open scoped MatrixOrder ComplexOrder Matrix.Norms.L2Operator
 

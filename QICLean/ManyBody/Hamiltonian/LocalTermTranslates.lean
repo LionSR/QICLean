@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Spectral.Gap.FiniteRangeKnabe
 import QICLean.Algebra.Combinatorics.FinSum
 import QICLean.ManyBody.Hamiltonian.FrustrationFree
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.Spectral.Gap.FiniteRangeKnabe
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Translates of one local matrix on the ring and on the open chain
@@ -51,6 +54,8 @@ terms.
 * Cirac, Pérez-García, Schuch and Verstraete, arXiv:2011.12127, Section IV.C,
   lines 1995–2007, 2183–2187 and 2194–2197.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped MatrixOrder ComplexOrder
@@ -156,11 +161,11 @@ theorem continuous_hamiltonian_translationInvariant :
     Continuous fun h : Matrix (Fin R → α) (Fin R → α) ℂ ↦
       (translationInvariant N h).hamiltonian := by
   by_cases hRN : R ≤ N
-  · simp only [hamiltonian, translationInvariant_term_of_le _ hRN]
+  · simp only [LocalInteraction.hamiltonian, translationInvariant_term_of_le _ hRN]
     refine continuous_finsetSum _ fun i _ ↦ ?_
     exact (placeAlongHom (X := fun _ : Fin N ↦ α) _).toAlgHom.toLinearMap
       |>.continuous_of_finiteDimensional
-  · simp only [hamiltonian, translationInvariant_term_of_not_le _ hRN]
+  · simp only [LocalInteraction.hamiltonian, translationInvariant_term_of_not_le _ hRN]
     exact continuous_const
 
 /-- The operators of the terms of the translates on the ring, indexed by the cyclic group, add
@@ -169,7 +174,7 @@ theorem sum_toEuclideanLin_translationInvariant_term_finEquiv_symm
     (h : Matrix (Fin R → α) (Fin R → α) ℂ) :
     ∑ s : ZMod N, toEuclideanLin ((translationInvariant N h).term ((ZMod.finEquiv N).symm s)) =
       toEuclideanLin (translationInvariant N h).hamiltonian := by
-  rw [hamiltonian, map_sum]
+  rw [LocalInteraction.hamiltonian, map_sum]
   exact (ZMod.finEquiv N).symm.toEquiv.sum_comp fun i ↦
     toEuclideanLin ((translationInvariant N h).term i)
 
@@ -255,12 +260,12 @@ scalar multiple of the Hamiltonian. -/
 theorem hamiltonian_chainTranslates_smul (c : ℂ) (h : Matrix (Fin k → α) (Fin k → α) ℂ)
     (N : ℕ) :
     (chainTranslates k N (c • h)).hamiltonian = c • (chainTranslates k N h).hamiltonian := by
-  simp only [hamiltonian, ofPlaceAlong_term, placeAlong_smul, Finset.smul_sum]
+  simp only [LocalInteraction.hamiltonian, ofPlaceAlong_term, placeAlong_smul, Finset.smul_sum]
 
 /-- The open-chain translates of the zero matrix have zero Hamiltonian. -/
 theorem hamiltonian_chainTranslates_zero (N : ℕ) :
     (chainTranslates k N (0 : Matrix (Fin k → α) (Fin k → α) ℂ)).hamiltonian = 0 := by
-  simp [hamiltonian, ofPlaceAlong_term, placeAlong_zero]
+  simp [LocalInteraction.hamiltonian, ofPlaceAlong_term, placeAlong_zero]
 
 /-- The open-chain translates of a positive semidefinite matrix have a positive semidefinite
 Hamiltonian. -/
@@ -274,7 +279,7 @@ continuously on the matrix. -/
 theorem continuous_hamiltonian_chainTranslates (R N : ℕ) :
     Continuous fun h : Matrix (Fin R → α) (Fin R → α) ℂ ↦
       (chainTranslates R N h).hamiltonian := by
-  simp only [hamiltonian, chainTranslates, ofPlaceAlong_term]
+  simp only [LocalInteraction.hamiltonian, chainTranslates, ofPlaceAlong_term]
   refine continuous_finsetSum _ fun i _ ↦ ?_
   exact (placeAlongHom (X := fun _ : Fin N ↦ α) _).toAlgHom.toLinearMap
     |>.continuous_of_finiteDimensional
@@ -301,7 +306,7 @@ theorem sum_hamiltonian_restrict_chainTranslates_le {R W : ℕ} (hRW : R ≤ W)
     ∑ n ∈ Finset.Icc W N, ((chainTranslates R N h).restrict
         fun i ↦ n - W ≤ i.val ∧ i.val + R ≤ n).hamiltonian ≤
       ((W - R + 1 : ℕ) : ℂ) • (chainTranslates R N h).hamiltonian := by
-  simp only [hamiltonian, restrict_term]
+  simp only [LocalInteraction.hamiltonian, restrict_term]
   rw [Finset.sum_comm, Finset.smul_sum]
   refine Finset.sum_le_sum fun i _ ↦ ?_
   rw [← Finset.sum_filter, Finset.sum_const, Nat.cast_smul_eq_nsmul]
@@ -363,9 +368,9 @@ theorem hamiltonian_chainTranslates_eq_sum_nonwrappingStart
     (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hR : 0 < R) :
     (chainTranslates R N h).hamiltonian =
       ∑ i : {i : Fin N // i.val + R ≤ N}, (translationInvariant N h).term i.val := by
-  rw [hamiltonian]
+  rw [LocalInteraction.hamiltonian]
   refine Fintype.sum_equiv
-    ⟨fun j ↦ ⟨⟨j.val, by have := j.isLt; omega⟩, by have := j.isLt; change j.val + R ≤ N; omega⟩,
+    ⟨fun j ↦ ⟨⟨j.val, by omega⟩, by have := j.isLt; change j.val + R ≤ N; omega⟩,
       fun i ↦ ⟨i.val.val, by have := i.property; omega⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩ _ _ fun j ↦ ?_
   exact chainTranslates_term_eq_translationInvariant_term h hR j
 
@@ -377,7 +382,7 @@ theorem translationInvariant_term_hamiltonian_chainTranslates
     (h : Matrix (Fin R → α) (Fin R → α) ℂ) {W : ℕ} (hWN : W ≤ N) (i : Fin N) :
     (translationInvariant N (chainTranslates R W h).hamiltonian).term i =
       ∑ j : Fin (W + 1 - R), (translationInvariant N h).term (i + (j.val : Fin N)) := by
-  rw [translationInvariant_term_of_le _ hWN, hamiltonian, placeAlong_sum]
+  rw [translationInvariant_term_of_le _ hWN, LocalInteraction.hamiltonian, placeAlong_sum]
   refine Fintype.sum_congr _ _ fun j ↦ ?_
   rw [ofPlaceAlong_term, translationInvariant_term_of_le _ (show R ≤ N by have := j.isLt; omega),
     placeAlong_placeAlong, chainWindow_trans_ringWindow]

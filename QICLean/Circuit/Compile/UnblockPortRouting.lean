@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.UnblockPortPerm
-import QICLean.Circuit.Geometry.Ring
+module
+
+public import QICLean.Circuit.Compile.UnblockPortPerm
+public import QICLean.Circuit.Geometry.Ring
 
 /-!
 # Block coordinates and physical-port routing schedules
@@ -25,6 +27,8 @@ site (port wire `0`, `q` data wires `1 .. q`, and `q` scratch wires `q + 1 .. 2 
 Source: Piroli, Styliaris and Cirac, arXiv:2103.13367v3, Supplemental Material, `main.tex`,
 lines 287–289 and proof of Proposition 2, p. 8.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 
@@ -56,25 +60,28 @@ def dataWire (r : Fin q) : Fin (2 * q + 1) := ⟨1 + r.val, by omega⟩
 /-- Scratch wire `1 + q + r` inside a site of width `2 * q + 1`. -/
 def scratchWire (r : Fin q) : Fin (2 * q + 1) := ⟨1 + q + r.val, by omega⟩
 
-private theorem dataWire_ne_zero (r : Fin q) : dataWire r ≠ 0 := by
+/-- Data wire `1 + r` is never the port wire `0`. -/
+theorem dataWire_ne_zero (r : Fin q) : dataWire r ≠ 0 := by
   simp [dataWire, Fin.ext_iff]
 
-private theorem scratchWire_ne_zero (r : Fin q) : scratchWire r ≠ 0 := by
+/-- Scratch wire `1 + q + r` is never the port wire `0`. -/
+theorem scratchWire_ne_zero (r : Fin q) : scratchWire r ≠ 0 := by
   simp [scratchWire, Fin.ext_iff]
 
-private theorem dataWire_ne_scratchWire (r s : Fin q) : dataWire r ≠ scratchWire s := by
+/-- Data wires and scratch wires occupy disjoint indices. -/
+theorem dataWire_ne_scratchWire (r s : Fin q) : dataWire r ≠ scratchWire s := by
   simp only [ne_eq, dataWire, scratchWire, Fin.ext_iff]; omega
 
-private theorem dataWire_inj {r s : Fin q} : dataWire r = dataWire s ↔ r = s := by
+/-- `dataWire` is injective. -/
+theorem dataWire_inj {r s : Fin q} : dataWire r = dataWire s ↔ r = s := by
   simp [dataWire, Fin.ext_iff]
 
-private theorem scratchWire_inj {r s : Fin q} : scratchWire r = scratchWire s ↔ r = s := by
+/-- `scratchWire` is injective. -/
+theorem scratchWire_inj {r s : Fin q} : scratchWire r = scratchWire s ↔ r = s := by
   simp [scratchWire, Fin.ext_iff]
 
-private theorem cost_inrCell (i : Fin N) :
-    (Geometry.portRing N (2 * q + 1)).cost (inrCell i) = 1 := rfl
-
-private theorem pairwiseDisjoint_inr {C : Finset (Fin N)}
+/-- Disjoint ring cells lift to pairwise disjoint adjacent-port cells on the port ring. -/
+theorem pairwiseDisjoint_inr {C : Finset (Fin N)}
     (hring : (C : Set (Fin N)).PairwiseDisjoint (Geometry.ring N).cell) :
     Set.PairwiseDisjoint (C.map (inrCell (q := q)) : Set (Geometry.portRing N (2 * q + 1)).Cell)
       (Geometry.portRing N (2 * q + 1)).cell := by
@@ -90,12 +97,13 @@ private theorem pairwiseDisjoint_inr {C : Finset (Fin N)}
   exact Finset.disjoint_left.mpr fun w hw hw' ↦
     Finset.disjoint_left.mp (hring hj hj' fun h ↦ hne (h ▸ rfl)) (hm hw) (hm hw')
 
-private def portShiftOf (C : Finset (Fin N)) (w : Fin N × Fin (2 * q + 1)) :
+/-- The exchange of the zeroth wires of `j` and of its successor on the ring, for every `j ∈ C`. -/
+def portShiftOf (C : Finset (Fin N)) (w : Fin N × Fin (2 * q + 1)) :
     Fin N × Fin (2 * q + 1) :=
   if w.2 = 0 ∧ w.1 ∈ C then (finRotate N w.1, 0)
   else if w.2 = 0 ∧ (finRotate N).symm w.1 ∈ C then ((finRotate N).symm w.1, 0) else w
 
-private theorem portShiftOf_involutive (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate N j ∉ C) :
+theorem portShiftOf_involutive (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate N j ∉ C) :
     Function.Involutive (portShiftOf (q := q) C) := by
   rintro ⟨i, u⟩; by_cases hu : u = 0
   · subst hu; by_cases hi : i ∈ C
@@ -113,7 +121,8 @@ private theorem portShiftOf_involutive (C : Finset (Fin N)) (hC : ∀ j ∈ C, f
         rw [h1, h1]
   · simp [portShiftOf, hu]
 
-private def portPermOf (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate N j ∉ C) :
+/-- The permutation of the wires given by `portShiftOf`, for a set `C` without two neighbours. -/
+def portPermOf (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate N j ∉ C) :
     Equiv.Perm (Fin N × Fin (2 * q + 1)) :=
   (portShiftOf_involutive C hC).toPerm _
 
@@ -127,7 +136,7 @@ private theorem portPermOf_rot_of_mem {C : Finset (Fin N)} (hC : ∀ j ∈ C, fi
   rw [portShiftOf, ite_eq_right fun h ↦ absurd h.2 (hC j hj),
     ite_eq_left ⟨rfl, by rw [Equiv.symm_apply_apply]; exact hj⟩, Equiv.symm_apply_apply]
 
-private theorem portPermOf_of_ne {C : Finset (Fin N)} (hC : ∀ j ∈ C, finRotate N j ∉ C)
+theorem portPermOf_of_ne {C : Finset (Fin N)} (hC : ∀ j ∈ C, finRotate N j ∉ C)
     {w : Fin N × Fin (2 * q + 1)} (hw : w.2 ≠ 0) : portPermOf C hC w = w := by
   change portShiftOf C w = _; simp [portShiftOf, hw]
 
@@ -139,15 +148,17 @@ private theorem portPermOf_mem (C : Finset (Fin N)) (hC : ∀ j ∈ C, finRotate
   · exact Or.inr (portPermOf_mem_of_mem hC hj)
   · exact Or.inl (portPermOf_rot_of_mem hC hj)
 
-private def portSwapCirc (d : ℕ) [NeZero d] (C : Finset (Fin N))
+/-- One layer of swaps on the edges `C` of the ring, which implements `portPermOf C`. -/
+def portSwapCirc (d : ℕ) [NeZero d] (C : Finset (Fin N))
     (hring : (C : Set (Fin N)).PairwiseDisjoint (Geometry.ring N).cell)
     (hC : ∀ j ∈ C, finRotate N j ∉ C) :
     PermCirc N q d (if C.Nonempty then 1 else 0) C.card (portPermOf C hC) :=
   PermCirc.ofLayer (Layer.ofCells _ (pairwiseDisjoint_inr hring) fun b ↦
-      permGate (portPermOf (q := q) C hC) _ (portPermOf_mem (q := q) C hC b b.property))
+      permGate (portPermOf (q := q) C hC) _ (by exact portPermOf_mem (q := q) C hC b b.property))
     (Layer.forall_ofCells _ (KrausFamily.isUnitary_single (one_mem _)) _ _ _ fun b ↦
-      isUnitary_permGate (portPermOf (q := q) C hC) _ (portPermOf_mem (q := q) C hC b b.property))
-    (fun i ↦ kraus_ofCells_permGate _ (pairwiseDisjoint_inr hring) _ (portPermOf_mem C hC)
+      isUnitary_permGate (portPermOf (q := q) C hC) _
+        (by exact portPermOf_mem (q := q) C hC b b.property))
+    (fun i ↦ kraus_ofCells_permGate _ (pairwiseDisjoint_inr hring) _ (by exact portPermOf_mem C hC)
       (by
         rintro ⟨j, u⟩ hv
         have hm : ∀ k ∈ C, (j, u) ∉ (Geometry.portRing N (2 * q + 1)).cell (inrCell k) :=
@@ -194,10 +205,12 @@ theorem blockSite_divNat_mod (hq : 1 ≤ q) (s : Fin (M * q)) :
     blockSite M q (Fin.divNat s) ⟨s.val % q, Nat.mod_lt _ (by omega)⟩ = s := Fin.ext <| by
   change (s.val / q) * q + s.val % q = s.val; rw [mul_comm, Nat.div_add_mod]
 
-private def flipFin (q : ℕ) (hq : 1 ≤ q) (dir : Bool) (k : ℕ) : Fin q :=
+/-- Clamped intra-block offset `min k (q - 1)`, counted from the left (`dir = true`) or from the
+right (`dir = false`). -/
+def flipFin (q : ℕ) (hq : 1 ≤ q) (dir : Bool) (k : ℕ) : Fin q :=
   if dir then ⟨min k (q - 1), by omega⟩ else ⟨q - 1 - min k (q - 1), by omega⟩
 
-private theorem flipFin_inj (hq : 1 ≤ q) (dir : Bool) {k₁ k₂ : ℕ} (h₁ : k₁ < q) (h₂ : k₂ < q) :
+theorem flipFin_inj (hq : 1 ≤ q) (dir : Bool) {k₁ k₂ : ℕ} (h₁ : k₁ < q) (h₂ : k₂ < q) :
     flipFin q hq dir k₁ = flipFin q hq dir k₂ ↔ k₁ = k₂ := by
   cases dir <;> simp only [flipFin, Bool.false_eq_true, ↓reduceIte, Fin.ext_iff] <;> omega
 
@@ -226,7 +239,13 @@ theorem anchor_injective (hq : 1 ≤ q) (dir : Fin M → Bool) :
     Function.Injective (anchor M q hq dir) := fun _ _ h ↦ by
   simpa [divNat_anchor] using congrArg Fin.divNat h
 
-private theorem finRotate_blockSite_of_lt (j : Fin M) {r : ℕ} (hr : r + 1 < q) :
+/-- The `M`-block system `U` parked at the anchor sites `anchor M q hq dir` of `Fin (M * q)`. -/
+abbrev Anchored (hq : 1 ≤ q) (dir : Fin M → Bool) (U : Fin M → Type) :=
+  blockSystem (anchor M q hq dir) U
+
+/-- Stepping clockwise along the ring from an interior site of block `j` advances the intra-block
+offset by one. -/
+theorem finRotate_blockSite_of_lt (j : Fin M) {r : ℕ} (hr : r + 1 < q) :
     finRotate (M * q) (blockSite M q j ⟨r, by omega⟩) = blockSite M q j ⟨r + 1, hr⟩ := by
   have hMq : 1 < M * q := by nlinarith [Fin.pos j]
   have : NeZero (M * q) := ⟨by omega⟩; rw [finRotate_apply]; apply Fin.ext
@@ -238,8 +257,9 @@ private theorem finRotate_rightSite (hM : 2 ≤ M) (hq : 1 ≤ q) (j : Fin M) :
   have : NeZero M := ⟨by omega⟩; have : NeZero (M * q) := ⟨by nlinarith⟩
   rw [finRotate_apply, finRotate_apply]; apply Fin.ext
   change (j.val * q + (q - 1) + 1 % (M * q)) % (M * q) = (j.val + 1 % M) % M * q + 0
-  rw [Nat.mod_eq_of_lt (by omega : 1 < M), Nat.mod_eq_of_lt (by nlinarith : 1 < M * q), add_zero,
-    show j.val * q + (q - 1) + 1 = (j.val + 1) * q by nlinarith [Nat.sub_add_cancel hq],
+  rw [Nat.mod_eq_of_lt (by omega : 1 < M), Nat.mod_eq_of_lt (by nlinarith only [hM,
+    hq] : 1 < M * q), add_zero,
+    show j.val * q + (q - 1) + 1 = (j.val + 1) * q by linarith [Nat.sub_add_cancel hq],
     Nat.mul_mod_mul_right]
 
 /-- For `M ≥ 2` and `q ≥ 1`, the physical ring cell rooted at the right endpoint of block `j` is the
@@ -263,15 +283,93 @@ theorem ring_finRotate_notMem (hM : 2 ≤ M) {C : Finset (Fin M)}
   Finset.disjoint_left.mp (hring hj hj' (ring_finRotate_ne hM j))
     (Finset.mem_insert_of_mem (Finset.mem_singleton_self _)) (Finset.mem_insert_self _ _)
 
-private def gatherEdge (dir : Fin M → Bool) (h : ℕ) (hh : h + 1 < q) (j : Fin M) :
+/-- **The parking schedule.** The data of every block is parked at one of its two ends, the right
+one where `d j = true`. Let `R U V d d' n Φ` say that the channel `Φ`, from systems `U` to systems
+`V` on the blocks, is carried out in depth `n` between data parked by `d` and by `d'`. Suppose that
+a layer costs `a` per unit of depth when the data of its gates meet, that is when the left block of
+every gate is parked right and the right one left; that parking the data anew costs at most `s`;
+and that costs add. Before each nonempty layer the data are parked where its gates need them, so a
+circuit of depth `T ≥ 1` costs `a * T + s * (T - 1)`. At depth `0` nothing is moved.
+
+The bounds `𝓑` on the local dimensions are those of the circuit. -/
+theorem exists_parking_schedule (hM : 2 ≤ M) (𝓑 : Set ℕ) (a s : ℕ)
+    (R : ∀ (U V : Fin M → Type) [∀ j, Fintype (U j)] [∀ j, DecidableEq (U j)]
+      [∀ j, Fintype (V j)] [∀ j, DecidableEq (V j)], (Fin M → Bool) → (Fin M → Bool) → ℕ →
+      (Matrix (Config U) (Config U) ℂ →ₗ[ℂ] Matrix (Config V) (Config V) ℂ) → Prop)
+    (hpark : ∀ (U : Fin M → Type) [∀ j, Fintype (U j)] [∀ j, DecidableEq (U j)],
+      (∀ B ∈ 𝓑, ∀ j, 0 < Nat.card (U j) ∧ Nat.card (U j) ≤ B) → (∀ j, Nonempty (U j)) →
+      ∀ d d', R U U d d' (if d = d' then 0 else s) LinearMap.id)
+    (hlayer : ∀ (U V : Fin M → Type) [∀ j, Fintype (U j)] [∀ j, DecidableEq (U j)]
+      [∀ j, Fintype (V j)] [∀ j, DecidableEq (V j)],
+      (∀ B ∈ 𝓑, ∀ j, 0 < Nat.card (U j) ∧ Nat.card (U j) ≤ B) →
+      (∀ B ∈ 𝓑, ∀ j, 0 < Nat.card (V j) ∧ Nat.card (V j) ≤ B) → (∀ j, Nonempty (U j)) →
+      ∀ L : Layer (Geometry.ring M) KrausGate U V, L.Forall KrausGate.ev KrausFamily.IsTP →
+      ∀ d, (∀ b ∈ L.cells, d b = true ∧ d (finRotate M b) = false) →
+      R U V d d (a * L.depth) ((Circuit.ofLayer L).map KrausGate.ev))
+    (hcomp : ∀ (U V W : Fin M → Type) [∀ j, Fintype (U j)] [∀ j, DecidableEq (U j)]
+      [∀ j, Fintype (V j)] [∀ j, DecidableEq (V j)] [∀ j, Fintype (W j)] [∀ j, DecidableEq (W j)],
+      (∀ B ∈ 𝓑, ∀ j, 0 < Nat.card (V j) ∧ Nat.card (V j) ≤ B) →
+      ∀ {d d' d'' m n l Φ Ψ}, R U V d d' m Φ → R V W d' d'' n Ψ → m + n ≤ l →
+      R U W d d'' l (Ψ ∘ₗ Φ)) :
+    {U V : Fin M → Type} → [∀ j, Fintype (U j)] → [∀ j, DecidableEq (U j)] →
+    [∀ j, Nonempty (U j)] → [∀ j, Fintype (V j)] → [∀ j, DecidableEq (V j)] →
+    (d₀ : Fin M → Bool) → (c : Circuit (Geometry.ring M) KrausGate U V) →
+    c.IsUnbranched → c.Forall KrausGate.ev KrausFamily.IsTP →
+    (∀ B ∈ 𝓑, c.IsDimBounded Finset.univ B) →
+    ∃ d₁ d₂, (c.depth = 0 → d₁ = d₀) ∧
+      R U V d₁ d₂ (a * c.depth + s * (c.depth - 1)) (c.map KrausGate.ev)
+  | U, _, i₁, i₂, hne, i₃, i₄, d₀, Circuit.done _, _, _, hdim => by
+    obtain rfl : i₁ = i₃ := Subsingleton.elim _ _
+    obtain rfl : i₂ = i₄ := Subsingleton.elim _ _
+    refine ⟨d₀, d₀, fun _ ↦ rfl, ?_⟩
+    have h := hpark U (fun B hB j ↦ hdim B hB j (Finset.mem_univ j)) hne d₀ d₀
+    rw [ite_eq_left rfl] at h
+    simpa [Circuit.map_done, Circuit.depth] using h
+  | U, V, _, _, hne, _, _, d₀, Circuit.step (Y := W) L next, hu, hTP, hdim => by
+    obtain ⟨i₀⟩ := L.nonempty_index_of_forall_isTP KrausGate.ev hTP.1
+    have := L.nonempty_output_of_forall_isTP KrausGate.ev hTP.1
+    have hU : ∀ B ∈ 𝓑, ∀ j, 0 < Nat.card (U j) ∧ Nat.card (U j) ≤ B :=
+      fun B hB j ↦ (hdim B hB).1 j (Finset.mem_univ j)
+    have hW : ∀ B ∈ 𝓑, ∀ j, 0 < Nat.card (W j) ∧ Nat.card (W j) ≤ B :=
+      fun B hB j ↦ ((hdim B hB).2 i₀).input j (Finset.mem_univ j)
+    have hdepth : (Circuit.step L next).depth = L.depth + (next i₀).depth := by
+      rw [Circuit.depth_step]; simp only [hu.1 _ i₀]; rw [Finset.sup_const ⟨i₀, Finset.mem_univ _⟩]
+    rw [hdepth, Circuit.step_eq_ofLayer_comp L hu.1 i₀, Circuit.map_comp]
+    rcases L.cells.eq_empty_or_nonempty with h | h
+    · obtain ⟨d₁, d₂, h₀, hR⟩ := exists_parking_schedule hM 𝓑 a s R hpark hlayer hcomp d₀
+        (next i₀) (hu.2 i₀) (hTP.2 i₀) fun B hB ↦ (hdim B hB).2 i₀
+      have hL : L.depth = 0 := by simp [Layer.depth, h]
+      rw [hL, Nat.zero_add]
+      exact ⟨d₁, d₂, h₀, hcomp _ _ _ hW (hlayer U W hU hW hne L hTP.1 d₁ (by simp [h])) hR
+        (by rw [hL]; omega)⟩
+    · let dL : Fin M → Bool := fun j ↦ decide (j ∈ L.cells)
+      obtain ⟨d₁, d₂, h₀, hR⟩ := exists_parking_schedule hM 𝓑 a s R hpark hlayer hcomp dL
+        (next i₀) (hu.2 i₀) (hTP.2 i₀) fun B hB ↦ (hdim B hB).2 i₀
+      have hL : L.depth = 1 := by
+        obtain ⟨b, hb⟩ := h
+        exact ite_eq_left ⟨b, Finset.mem_filter.mpr ⟨hb, Geometry.ring_cost_pos b⟩⟩
+      refine ⟨dL, d₂, fun h ↦ by omega, hcomp _ _ _ hW
+        (hcomp _ _ _ hW (hlayer U W hU hW hne L hTP.1 dL fun b hb ↦ ⟨decide_eq_true hb,
+          decide_eq_false (ring_finRotate_notMem hM L.pairwiseDisjoint b hb)⟩)
+          (hpark W hW this dL d₁) le_rfl) hR ?_⟩
+      rw [hL, Nat.add_sub_cancel_left, Nat.mul_add]
+      rcases Nat.eq_zero_or_pos (next i₀).depth with h | h
+      · simp [h, (h₀ h).symm]
+      · have : s * (next i₀).depth = s * ((next i₀).depth - 1) + s := by
+          rw [← Nat.mul_succ]; congr 1; omega
+        split_ifs <;> omega
+
+/-- The edge used in block `j` by the hop number `h` towards the end of the block that `dir j`
+selects. -/
+def gatherEdge (dir : Fin M → Bool) (h : ℕ) (hh : h + 1 < q) (j : Fin M) :
     Fin (M * q) :=
   blockSite M q j ⟨if dir j then h else q - 2 - h, by split_ifs <;> omega⟩
 
-private theorem gatherEdge_inj (dir : Fin M → Bool) {h : ℕ} (hh : h + 1 < q) :
+theorem gatherEdge_inj (dir : Fin M → Bool) {h : ℕ} (hh : h + 1 < q) :
     Function.Injective (gatherEdge dir h hh) := fun _ _ e ↦ by
   simpa [gatherEdge, divNat_blockSite] using congrArg Fin.divNat e
 
-private theorem pairwiseDisjoint_gatherEdge (A : Finset (Fin M)) (dir : Fin M → Bool)
+theorem pairwiseDisjoint_gatherEdge (A : Finset (Fin M)) (dir : Fin M → Bool)
     {h : ℕ} (hh : h + 1 < q) :
     ((A.image (gatherEdge dir h hh) : Finset (Fin (M * q))) :
       Set (Fin (M * q))).PairwiseDisjoint (Geometry.ring (M * q)).cell := by
@@ -286,7 +384,7 @@ private theorem pairwiseDisjoint_gatherEdge (A : Finset (Fin M)) (dir : Fin M �
   obtain ⟨j₂, -, rfl⟩ := Finset.mem_image.mp hc₂
   exact Finset.disjoint_left.mpr fun _ h₁ h₂ ↦ hne (by rw [(hm j₁ h₁).symm.trans (hm j₂ h₂)])
 
-private theorem gatherEdge_rot_notMem (A : Finset (Fin M)) (dir : Fin M → Bool)
+theorem gatherEdge_rot_notMem (A : Finset (Fin M)) (dir : Fin M → Bool)
     {h : ℕ} (hh : h + 1 < q) :
     ∀ s ∈ A.image (gatherEdge dir h hh),
       finRotate (M * q) s ∉ A.image (gatherEdge dir h hh) := by
@@ -299,7 +397,7 @@ private theorem gatherEdge_rot_notMem (A : Finset (Fin M)) (dir : Fin M → Bool
   subst heq; have hmod := congrArg (fun u : Fin (M * q) ↦ u.val % q) hj'
   simp only [mod_blockSite] at hmod; split_ifs at hmod <;> omega
 
-private theorem portPermOf_gatherEdge_flip (hq : 1 ≤ q) (A : Finset (Fin M)) (dir : Fin M → Bool)
+theorem portPermOf_gatherEdge_flip (hq : 1 ≤ q) (A : Finset (Fin M)) (dir : Fin M → Bool)
     {h : ℕ} (hh : h + 1 < q) {j : Fin M} (hj : j ∈ A) :
     portPermOf (q := q) (A.image (gatherEdge dir h hh)) (gatherEdge_rot_notMem A dir hh)
       (blockSite M q j (flipFin q hq (dir j) h), 0) =
@@ -324,7 +422,9 @@ private theorem portPermOf_gatherEdge_flip (hq : 1 ≤ q) (A : Finset (Fin M)) (
       simp only [flipFin, ↓reduceIte]; congr 1; ext; dsimp; omega
     rw [h1, portPermOf_mem_of_mem _ hmem, h2]
 
-private def hopsRec (hq : 1 ≤ q) (d : ℕ) [NeZero d] (A : Finset (Fin M)) (dir : Fin M → Bool) :
+/-- The circuit of `m` successive hops that moves the zeroth wire from position `k` to position
+`k + m` in every block of `A`, with its permutation of the wires. -/
+def hopsRec (hq : 1 ≤ q) (d : ℕ) [NeZero d] (A : Finset (Fin M)) (dir : Fin M → Bool) :
     (m k : ℕ) → k + m < q →
       Σ' π : Equiv.Perm (Fin (M * q) × Fin (2 * q + 1)),
         PermCirc (M * q) q d m (A.card * m) π ×'
@@ -345,7 +445,9 @@ private def hopsRec (hq : 1 ≤ q) (d : ℕ) [NeZero d] (A : Finset (Fin M)) (di
           rest.2.2.1 j hj]; congr 3; omega,
        fun w hw ↦ by rw [Equiv.Perm.mul_apply, portPermOf_of_ne _ hw, rest.2.2.2 w hw]⟩⟩
 
-private def gatherPrefixRec (hq : 1 ≤ q) (d : ℕ) [NeZero d]
+/-- The circuit that collects the first `m` data wires of every block of `A` at the anchor of the
+block, with its permutation of the wires. -/
+def gatherPrefixRec (hq : 1 ≤ q) (d : ℕ) [NeZero d]
     (A : Finset (Fin M)) (dir : Fin M → Bool) :
     (m : ℕ) → m ≤ q - 1 →
       Σ' π : Equiv.Perm (Fin (M * q) × Fin (2 * q + 1)),
@@ -426,7 +528,7 @@ def gatherRec (hq : 1 ≤ q) (d : ℕ) [NeZero d] (A : Finset (Fin M)) (dir : Fi
       (∀ (j : Fin M) (r : Fin q), π (blockSite M q j r, dataWire r) =
         if j ∈ A then (anchor M q hq dir j, dataWire r) else (blockSite M q j r, dataWire r)) :=
   let g := gatherPrefixRec hq d A dir (q - 1) le_rfl
-  ⟨g.1, g.2.1.weaken (sum_range_gather q).le (by rw [sum_range_gather]) rfl, fun j r ↦ by
+  ⟨g.1, g.2.1.weaken (by exact (sum_range_gather q).le) (by rw [sum_range_gather]) rfl, fun j r ↦ by
     rw [g.2.2 j r]; by_cases hj : j ∈ A
     · rw [ite_eq_left hj]; by_cases hlt : ∃ k < q - 1, r = flipFin q hq (dir j) k
       · rw [ite_eq_left ⟨hj, hlt⟩]
@@ -510,9 +612,10 @@ def boundaryPrefixRec (hM : 2 ≤ M) (hq : 1 ≤ q) (d : ℕ) [NeZero d] (C : Fi
       if s ∈ (C.image (finRotate M)).image (leftSite M q hq) then Equiv.swap 0 (scratchWire r₀)
       else Equiv.refl _
     let portS := portSwapCirc (q := q) d (C.image (rightSite M q hq))
-      (pairwiseDisjoint_rightSite hM hq hring) (rightSite_rot_notMem hM hq hring)
+      (by exact pairwiseDisjoint_rightSite hM hq hring) (by exact rightSite_rot_notMem hM hq hring)
     let stP := sitePermOf σOut *
-      (portPermOf (q := q) (C.image (rightSite M q hq)) (rightSite_rot_notMem hM hq hring) *
+      (portPermOf (q := q) (C.image (rightSite M q hq))
+          (by exact rightSite_rot_notMem hM hq hring) *
         sitePermOf σIn)
     have hfix (u : Fin (M * q)) (w : Fin (2 * q + 1)) (h0 : w ≠ 0)
         (h1 : u ∈ C.image (rightSite M q hq) → w ≠ dataWire r₀) (h2 : w ≠ scratchWire r₀) :

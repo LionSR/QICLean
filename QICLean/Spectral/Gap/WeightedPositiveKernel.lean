@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.Positive
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Star.Real
 import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
@@ -36,6 +40,8 @@ repository, so the citation is by arXiv identifier and lemma label.
 Moved from TNLean, `TNLean/MPS/ParentHamiltonian/Gap/Spectator/BoundedProjectionDeformation.lean` at
 commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 
@@ -80,7 +86,7 @@ theorem apply_eq_zero_of_re_inner_eq_zero {T : E →ₗ[𝕜] E} (hT : T.IsPosit
     have h := hline (-t)
     have h2 : (2 * (‖T v‖ ^ 2)) * t
         ≤ (t * RCLike.re (⟪T (T v), T v⟫_𝕜)) * t := by
-      nlinarith [mul_nonneg (sq_nonneg t) hc]
+      linarith [mul_nonneg (sq_nonneg t) hc]
     exact le_of_mul_le_mul_right h2 ht
   -- Evaluate at the positive time `‖T v‖ ^ 2 / (re ⟪T (T v), T v⟫ + 1)`.
   have hden : (0 : ℝ) < RCLike.re (⟪T (T v), T v⟫_𝕜) + 1 := by linarith
@@ -89,7 +95,7 @@ theorem apply_eq_zero_of_re_inner_eq_zero {T : E →ₗ[𝕜] E} (hT : T.IsPosit
   have hfrac : ((‖T v‖ ^ 2) / (RCLike.re (⟪T (T v), T v⟫_𝕜) + 1))
       * RCLike.re (⟪T (T v), T v⟫_𝕜) ≤ ‖T v‖ ^ 2 := by
     rw [div_mul_eq_mul_div, div_le_iff₀ hden]
-    nlinarith [sq_nonneg ‖T v‖]
+    linarith [sq_nonneg ‖T v‖]
   linarith
 
 end LinearMap.IsPositive
@@ -332,7 +338,7 @@ theorem forall_hasEigenvalue_adjoint_congruence_of_inverse_bound
     ‖v‖ ≤ ‖v - u‖ := by
       have hsq : ‖v - u‖ ^ 2 = ‖v‖ ^ 2 + ‖u‖ ^ 2 := by
         simpa only [horth, RCLike.zero_re, mul_zero, sub_zero] using norm_sub_sq (𝕜 := ℂ) v u
-      nlinarith [norm_nonneg (v - u), norm_nonneg v, sq_nonneg ‖u‖]
+      nlinarith only [hsq, norm_nonneg (v - u)]
     _ = ‖e.symm w‖ := congrArg norm hdecomp.symm
     _ ≤ C * ‖w‖ := hInverse w
   have hnormSq : ‖v‖ ^ 2 ≤ C ^ 2 * ‖w‖ ^ 2 := by
@@ -359,7 +365,7 @@ namespace LinearMap.IsSymmetricProjection
 projection bound one another with constants determined only by \(B,C\). -/
 theorem deformedConstraintProjection_comparison
     {P : F →ₗ[ℂ] F} (hP : P.IsSymmetricProjection) (e : E ≃ₗ[ℂ] F)
-    {B C : ℝ} (_hB : 0 < B) (hC : 0 < C)
+    {B C : ℝ} (hC : 0 < C)
     (hForward : ∀ v : E, ‖e v‖ ≤ B * ‖v‖)
     (hInverse : ∀ w : F, ‖e.symm w‖ ≤ C * ‖w‖) :
     ((1 / C ^ 2 : ℝ) : ℂ) • e.deformedConstraintProjection P ≤
@@ -428,7 +434,7 @@ independent of the number of constraints. -/
 theorem sum_deformedConstraintProjection_comparison {ι : Type*} [Fintype ι]
     (e : E ≃ₗ[ℂ] F) (P : ι → F →ₗ[ℂ] F)
     (hP : ∀ i, (P i).IsSymmetricProjection)
-    {B C : ℝ} (hB : 0 < B) (hC : 0 < C)
+    {B C : ℝ} (hC : 0 < C)
     (hForward : ∀ v : E, ‖e v‖ ≤ B * ‖v‖)
     (hInverse : ∀ w : F, ‖e.symm w‖ ≤ C * ‖w‖) :
     ((1 / C ^ 2 : ℝ) : ℂ) • (∑ i, e.deformedConstraintProjection (P i)) ≤
@@ -436,7 +442,7 @@ theorem sum_deformedConstraintProjection_comparison {ι : Type*} [Fintype ι]
       e.toLinearMap.adjoint ∘ₗ (∑ i, P i) ∘ₗ e.toLinearMap ≤
         ((B ^ 2 : ℝ) : ℂ) • (∑ i, e.deformedConstraintProjection (P i)) := by
   have h := fun i => (hP i).deformedConstraintProjection_comparison
-    e hB hC hForward hInverse
+    e hC hForward hInverse
   rw [e.adjoint_congruence_sum P]
   constructor
   · simpa only [Finset.smul_sum] using Finset.sum_le_sum (s := Finset.univ) (fun i _ => (h i).1)

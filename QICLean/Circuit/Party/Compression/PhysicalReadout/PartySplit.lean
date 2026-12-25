@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.PhysicalReadout.Sides
+module
+
+public import QICLean.Circuit.Party.Compression.PhysicalReadout.Sides
 
 /-!
 # Readouts that split the register of every party
@@ -29,7 +31,7 @@ configuration glued from its two sides is the pair of the two side readings.
 
 ## Main results
 
-* `QuantumCircuit.Party.partyReadout_refl`, `QuantumCircuit.Party.norm_partyReadout_le_one`.
+* `QuantumCircuit.Party.partyReadout_refl`.
 * `QuantumCircuit.Party.kronecker_toMatrix_mul_partyReadout_mulVec`,
   `QuantumCircuit.Party.regionalPartyReadout_mulVec`.
 * `QuantumCircuit.Party.conjTranspose_cutMatrix_mul_self`.
@@ -41,6 +43,8 @@ configuration glued from its two sides is the pair of the two side readings.
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 148–150, 356–364 and 419–450.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -62,12 +66,6 @@ lines 148–150. -/
 def partyReadoutEquiv : Config Y ≃ Config (fun p ↦ Fin (d p)) × Config G :=
   (Equiv.piCongrRight e).trans (Equiv.arrowProdEquivProdArrow P (fun p ↦ Fin (d p)) G)
 
-omit [Fintype P] [DecidableEq P] in
-/-- The two parts of a configuration at a party are the two components of its register. -/
-@[simp] theorem partyReadoutEquiv_apply (y : Config Y) :
-    partyReadoutEquiv e y = ((fun p ↦ (e p (y p)).1), fun p ↦ (e p (y p)).2) :=
-  rfl
-
 variable [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
 
 /-- The party readout: the coordinates of `Y` read along `partyReadoutEquiv`, the configuration
@@ -75,11 +73,6 @@ of the private registers being the discarded factor. Source: `04-compression.tex
 lines 148–150. -/
 def partyReadout : Matrix (Config (fun p ↦ Fin (d p)) × Config G) (Config Y) ℂ :=
   (partyReadoutEquiv e).symm.toPEquiv.toMatrix
-
-/-- The party readout is a contraction. -/
-theorem norm_partyReadout_le_one [∀ p, Fintype (G p)] : ‖partyReadout e‖ ≤ 1 := by
-  classical
-  exact l2_opNorm_toMatrix_toPEquiv_le _
 
 /-- The party readout reads a vector at the configuration with the given two parts. -/
 theorem partyReadout_mulVec (x : Config Y → ℂ) (a : Config (fun p ↦ Fin (d p)) × Config G) :
@@ -155,7 +148,7 @@ exterior side. -/
 theorem exteriorSideEquiv_apply (Z : P → Type)
     (z : ComplConfig (affectedSides (fun p ↦ decide (p ∈ A)) Z) {true}) (p : {p // p ∉ A}) :
     exteriorSideEquiv A Z z p =
-      z ⟨(affectedOwner (fun p ↦ decide (p ∈ A)) p).isSome, by simpa using p.2⟩
+      z ⟨(affectedOwner (fun p ↦ decide (p ∈ A)) p).isSome, by simpa using p.property⟩
         ⟨affectedOwner (fun p ↦ decide (p ∈ A)) p, by simp⟩ ⟨p, by simp⟩ :=
   rfl
 

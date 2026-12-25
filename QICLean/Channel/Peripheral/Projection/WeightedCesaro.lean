@@ -3,6 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.Peripheral.Projection.SpectralProjection
 import QICLean.Spectral.Eigenvalue.EigenspaceMap
 import QICLean.Analysis.Real.WeightedCesaroMean
 import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
@@ -56,6 +59,8 @@ unit phases leaves the norms unchanged, so the averages tend to zero as well.
   local source `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`,
   lines 258--264.
 -/
+
+@[expose] public section
 
 open Filter Topology
 
@@ -113,7 +118,7 @@ theorem tendsto_weightedCesaroMean_apply_self_of_mem_iSup_eigenspace
       refine Finset.sum_congr rfl fun n _ ↦ ?_
       rw [Finset.sum_smul]
       refine Finset.sum_congr rfl fun μ _ ↦ ?_
-      rw [smul_pow, LinearMap.smul_apply, Module.End.pow_apply_of_mem_eigenspace (v lam).2,
+      rw [smul_pow, LinearMap.smul_apply, Module.End.pow_apply_of_mem_eigenspace (v lam).property,
         smul_smul, ← mul_pow]
     have hlim :=
       (WeightedCesaro.tendsto_cesaro_phase_sum hs hlam).one_smul_const (v lam : V)
@@ -149,7 +154,7 @@ namespace IsPositiveMap
 
 open scoped Matrix.Norms.Frobenius
 
-variable {D : ℕ} [NeZero D] {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
+variable {D : ℕ} {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
 
 /-- **Wolf Equation (6.15).**  For a positive trace-preserving map `T` on
 `M_d(ℂ)` the peripheral spectral projection `T_φ` is the limit of the

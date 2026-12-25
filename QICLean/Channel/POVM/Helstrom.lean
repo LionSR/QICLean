@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.TraceNormContractivity
-import QICLean.Channel.POVM.TraceMemory
+module
+
+public import QICLean.Channel.TraceNormContractivity
+public import QICLean.Channel.POVM.TraceMemory
 
 /-!
 # Total variation, trace distance and the Holevo–Helstrom theorems
@@ -56,6 +58,8 @@ is $\tfrac12+\tfrac14\lVert\rho-\sigma\rVert_1$.
 `FTQCLean/ForMathlib/Probability/TotalVariation.lean` at commit `951350f2a7` (Apache-2.0); unchanged
 apart from variable names.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Finset Matrix

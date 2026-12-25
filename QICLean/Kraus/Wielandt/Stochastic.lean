@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Stochastic
+module
+
+public import QICLean.Kraus.Stochastic
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Kraus.Wielandt.SpanGrowth.EigenvectorSpreading
 import QICLean.Kraus.Wielandt.KrausIterateChoi
-import QICLean.Channel.Choi.Jamiolkowski
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
 
 /-!
@@ -40,6 +43,8 @@ hypothesis to the fixed-length criteria.
   arXiv:0909.5347, Proposition 2, source `main.tex`, lines 478–494.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open scoped Matrix BigOperators ComplexOrder
@@ -53,19 +58,18 @@ namespace Kraus
 
 variable {D : ℕ} [NeZero D]
 
+omit [NeZero D] in
 /-- The normalized Choi matrix of a positive iterate of the stochastic embedding
 is diagonal, with entry `(a^(n+1))ᵢⱼ/D` at output-input pair `(i,j)`.
 Source: arXiv:0909.5347, Proposition 2, lines 478–494. -/
 theorem stochasticFamily_choiMatrix_pow_succ (a : Matrix (Fin D) (Fin D) ℝ)
     (ha : ∀ i j, 0 ≤ a i j) (n : ℕ) :
-    ChoiJamiolkowski.choiMatrix ((mapLM (stochasticFamily a)) ^ (n + 1)) =
+    ChoiRectangular.choiMatrix ((mapLM (stochasticFamily a)) ^ (n + 1)) =
       Matrix.diagonal (fun p : Fin D × Fin D ↦ ((a ^ (n + 1)) p.1 p.2 : ℂ) / D) := by
   ext p q
   rcases p with ⟨i, j⟩
   rcases q with ⟨k, l⟩
-  rw [ChoiJamiolkowski.choiMatrix_apply, ChoiJamiolkowski.omegaSlice_eq_single,
-    ChoiJamiolkowski.omegaCoeff_eq_inv (NeZero.pos D),
-    stochasticFamily_mapLM_pow_succ a ha]
+  rw [ChoiRectangular.choiMatrix_apply_single, stochasticFamily_mapLM_pow_succ a ha]
   by_cases hik : i = k <;> by_cases hjl : j = l
   all_goals
     simp [Matrix.single_apply, ite_and, hik, hjl, eq_comm,

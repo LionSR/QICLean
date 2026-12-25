@@ -3,9 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Data.Nat.Log
-import QICLean.Circuit.Compile.PortCode
-import QICLean.Circuit.Model.Measurement
+module
+
+public import Mathlib.Data.Nat.Log
+public import QICLean.Circuit.Compile.PortCode
+public import QICLean.Circuit.Model.Measurement
+import QICLean.Analysis.Isometry.UnitPhaseScalar
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Channel.Dilation.Stinespring
+import QICLean.Circuit.Model.Channel
 
 /-!
 # Bounded adaptive QCcc protocols compiled to physical ports
@@ -17,6 +23,8 @@ block count `K` (independent of `N`) and explicit quantum intersite depth overhe
 
 ## Main definitions and results
 
+* `QuantumCircuit.IsControlProtocol`, `QuantumCircuit.IsControlFamily` — `K` blocks over a class
+  of classical control, and what their composition uses of the class.
 * `QuantumCircuit.IsBoundedSequentialControl`, `QuantumCircuit.IsBoundedQCccBlock`,
   `QuantumCircuit.IsBoundedAdaptiveProtocol` — bounded `QCcc` blocks and `K`-block adaptive
   protocols on the ring (internal causal control order, one measurement per site, local dim `1..B`).
@@ -35,6 +43,8 @@ block count `K` (independent of `N`) and explicit quantum intersite depth overhe
 * Piroli, Styliaris and Cirac, arXiv:2103.13367, main text ("Quantum circuits and LOCC",
   "State transformations with QC and LOCC", "Phases of matter") and Supplement, Prop. 2, p. 8.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Filter Topology
 open scoped BigOperators
@@ -72,19 +82,39 @@ private theorem placeSingleSite_mul_basisInclusion_eq_zero {S : Type} [Fintype S
   ext y' x; rw [piKronecker_apply, Matrix.zero_apply]
   exact Finset.prod_eq_zero (Finset.mem_univ s₀) (by simp [hK])
 
-private theorem reindex_mul_basisInclusion {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
-    (e : α ≃ β) (A : Matrix α α ℂ) :
-    reindex e e A * basisInclusion e.toEmbedding = basisInclusion e.toEmbedding * A := by
-  ext b a
-  rw [Matrix.mul_apply, Matrix.mul_apply, Finset.sum_eq_single (e a),
-    Finset.sum_eq_single (e.symm b)]
-  · simp [reindex_apply, basisInclusion, Matrix.one_apply]
-  · intro x _ hx; rw [basisInclusion, submatrix_apply, id_eq, Matrix.one_apply,
-    Equiv.coe_toEmbedding,
-      ite_eq_right fun h ↦ hx (e.symm_apply_eq.mpr h).symm, zero_mul]
-  · exact fun h ↦ (h (Finset.mem_univ _)).elim
-  · intro y _ hy; simp [basisInclusion, hy]
-  · exact fun h ↦ (h (Finset.mem_univ _)).elim
+/-- On encoded inputs, an encoded instrument at one site followed by outcome-dependent maps is the
+instrument before the encoding: the outcomes outside the code do not occur. -/
+theorem sum_comp_encode_comp_map_encodeCircuit {S : Type} [Fintype S] [DecidableEq S]
+    {Γ : Geometry S} {X X' : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    [∀ s, Fintype (X' s)] [∀ s, DecidableEq (X' s)] {A : Type*} [AddCommMonoid A] [Module ℂ A]
+    (e : ∀ s, X s ↪ X' s) (s₀ : S) (M : KrausFamily (X s₀) (X s₀)) (y₀ : X' s₀)
+    (Φ : (M.encode (e s₀) (e s₀) y₀).Index → Matrix (Config X') (Config X') ℂ →ₗ[ℂ] A) :
+    (∑ q, Φ q ∘ₗ singleKrausMap (placeSingleSite s₀ ((M.encode (e s₀) (e s₀) y₀).op q))) ∘ₗ
+        (encodeCircuit Γ e).map KrausGate.ev =
+      ∑ m, Φ (Sum.inl m) ∘ₗ (encodeCircuit Γ e).map KrausGate.ev ∘ₗ
+        singleKrausMap (placeSingleSite s₀ (M.op m)) := by
+  ext1 ρ
+  let J := basisInclusion (Function.Embedding.piCongrRight e)
+  have hsand (P : Matrix (Config X') (Config X') ℂ) :
+      P * (J * ρ * Jᴴ) * Pᴴ = (P * J) * ρ * (P * J)ᴴ := by
+    simp only [conjTranspose_mul, Matrix.mul_assoc]
+  simp only [LinearMap.comp_apply, LinearMap.sum_apply, singleKrausMap_apply, map_encodeCircuit]
+  refine (Fintype.sum_sum_type _).trans ?_
+  rw [Finset.sum_eq_zero (s := (Finset.univ : Finset (X' s₀))), add_zero]
+  · refine Finset.sum_congr rfl fun m _ ↦ congrArg (Φ (Sum.inl m)) ((hsand _).trans ?_)
+    rw [placeSingleSite_mul_basisInclusion e s₀ (M.op m) _ (M.encode_op_inl_mul _ _ _ m)]
+    simp only [conjTranspose_mul, Matrix.mul_assoc]
+  · intro b _
+    rw [hsand, placeSingleSite_mul_basisInclusion_eq_zero e s₀ _ (M.encode_op_inr_mul _ _ _ b)]
+    simp
+
+/-- Conjugation by a relabelled matrix on relabelled matrices. -/
+private theorem singleKrausMap_reindex_comp {α β : Type*} [Fintype α] [Fintype β] (e : α ≃ β)
+    (K : Matrix α α ℂ) :
+    singleKrausMap (reindex e e K) ∘ₗ (reindexLinearEquiv ℂ ℂ e e).toLinearMap =
+      (reindexLinearEquiv ℂ ℂ e e).toLinearMap ∘ₗ singleKrausMap K := by
+  ext1 ρ
+  simp [singleKrausMap_apply, reindex_apply, conjTranspose_submatrix, submatrix_mul_equiv]
 
 private theorem krausFamily_op_cast {α β : Type} (F G : KrausFamily α β) (h : F = G) (i : F.Index) :
     F.op i = G.op (Equiv.cast (congrArg KrausFamily.Index h) i) := by subst h; rfl
@@ -205,23 +235,49 @@ theorem IsBoundedSequentialControl.isAdaptiveProtocol {rem : Finset (Fin N)}
         ∑ m : M.Index, Ψ m ∘ₗ singleKrausMap (placeSingleSite s₀ (M.op m)) by
       simp_rw [hkraus]; exact Fintype.sum_equiv eIdx _ _ fun _ ↦ rfl) ▸ hstep
 
-variable (N B) in
-/-- **One bounded `QCcc` block on the ring.** A `B`-bounded depth-`T` quantum circuit
-(`IsBoundedProtocol`) followed by `IsBoundedSequentialControl N B Finset.univ`.
+/-! #### Blocks over a class of classical control
+
+A block is a bounded quantum circuit followed by a depth-`0` classical control from a given class.
+The class is a parameter: here the measurement order may depend on earlier outcomes, and in
+`QCccAdaptiveEquiv` it is fixed in advance. -/
+
+/-- A class of linear maps between the operators of two systems on `N` sites. -/
+abbrev SiteMapClass (N : ℕ) : Type 1 :=
+  ∀ ⦃X Z : Fin N → Type⦄ [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)],
+    (Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ) → Prop
+
+/-- What the composition of blocks uses of the classes `C N B` of classical control with local
+dimension bound `B`: they increase with `B`, contain the identity, and consist of adaptive
+protocols of depth `0`. -/
+structure IsControlFamily (C : ∀ N, ℕ → SiteMapClass N) : Prop where
+  mono {N B B' : ℕ} (hB : B ≤ B') {X Z : Fin N → Type} [∀ s, Fintype (X s)]
+    [∀ s, DecidableEq (X s)] [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
+    {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ} :
+    C N B Φ → C N B' Φ
+  id {N B : ℕ} {X : Fin N → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    (hX : ∀ s, 0 < Nat.card (X s) ∧ Nat.card (X s) ≤ B) :
+    C N B (LinearMap.id : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] _)
+  isAdaptiveProtocol {N B : ℕ} {X Z : Fin N → Type} [∀ s, Fintype (X s)]
+    [∀ s, DecidableEq (X s)] [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
+    {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ} :
+    C N B Φ → IsAdaptiveProtocol (Geometry.ring N) 0 Φ
+
+/-- **One block over the control class `C`.** A `B`-bounded depth-`T` quantum circuit
+(`IsBoundedProtocol`) followed by a classical control in `C`.
 Source: arXiv:2103.13367, paragraph "State transformations with QC and LOCC". -/
-def IsBoundedQCccBlock (T : ℕ)
+def IsControlBlock (N B : ℕ) (C : SiteMapClass N) (T : ℕ) {X Z : Fin N → Type}
+    [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
     (Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ) : Prop :=
   ∃ (Y : Fin N → Type) (_ : ∀ s, Fintype (Y s)) (_ : ∀ s, DecidableEq (Y s))
     (Φ_Q : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Y) (Config Y) ℂ)
     (Φ_C : Matrix (Config Y) (Config Y) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ),
-    IsBoundedProtocol (Geometry.ring N) B T Φ_Q ∧
-    IsBoundedSequentialControl N B Finset.univ Φ_C ∧ Φ = Φ_C ∘ₗ Φ_Q
+    IsBoundedProtocol (Geometry.ring N) B T Φ_Q ∧ C Φ_C ∧ Φ = Φ_C ∘ₗ Φ_Q
 
-/-- **`K`-block bounded adaptive protocol on the ring.** Composes `K` source `QCcc` blocks
-(with a trailing `B`-bounded quantum circuit at `K = 0`) of total quantum depth at most `T` and
-uniform local dimension bound `B`. Source: arXiv:2103.13367, paragraphs "State transformations
-with QC and LOCC" and "Phases of matter". -/
-inductive IsBoundedAdaptiveProtocol (N B : ℕ) :
+/-- **`K` blocks over the control class `C`.** Composes `K` blocks and a trailing `B`-bounded
+quantum circuit, of total quantum depth at most `T`. Source: arXiv:2103.13367, paragraphs "State
+transformations with QC and LOCC" and "Phases of matter". -/
+inductive IsControlProtocol (N B : ℕ) (C : SiteMapClass N) :
     (K T : ℕ) → {X Z : Fin N → Type} →
     [∀ s, Fintype (X s)] → [∀ s, DecidableEq (X s)] →
     [∀ s, Fintype (Z s)] → [∀ s, DecidableEq (Z s)] →
@@ -229,96 +285,130 @@ inductive IsBoundedAdaptiveProtocol (N B : ℕ) :
   | zero {T : ℕ} {X Z : Fin N → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
       [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
       {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ} :
-      IsBoundedProtocol (Geometry.ring N) B T Φ → IsBoundedAdaptiveProtocol N B 0 T Φ
+      IsBoundedProtocol (Geometry.ring N) B T Φ → IsControlProtocol N B C 0 T Φ
   | succ {K T₁ T₂ T : ℕ} {X Y Z : Fin N → Type}
       [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
       [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
       {Φ₁ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Y) (Config Y) ℂ}
       {Φ₂ : Matrix (Config Y) (Config Y) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ} :
-      IsBoundedQCccBlock N B T₁ Φ₁ → IsBoundedAdaptiveProtocol N B K T₂ Φ₂ → T₁ + T₂ ≤ T →
-      IsBoundedAdaptiveProtocol N B (K + 1) T (Φ₂ ∘ₗ Φ₁)
+      IsControlBlock N B C T₁ Φ₁ → IsControlProtocol N B C K T₂ Φ₂ → T₁ + T₂ ≤ T →
+      IsControlProtocol N B C (K + 1) T (Φ₂ ∘ₗ Φ₁)
 
-/-- A non-adaptive bounded protocol is a `0`-block bounded adaptive protocol. -/
-theorem IsBoundedProtocol.isBoundedAdaptiveProtocol {T : ℕ}
-    {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (h : IsBoundedProtocol (Geometry.ring N) B T Φ) : IsBoundedAdaptiveProtocol N B 0 T Φ :=
-  .zero h
+section Control
 
-/-- The input and output bases of `IsBoundedAdaptiveProtocol` have between `1` and `B` elements. -/
-theorem IsBoundedAdaptiveProtocol.dimension_bounds {K T : ℕ}
-    {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (h : IsBoundedAdaptiveProtocol N B K T Φ) :
+variable {C C' : SiteMapClass N}
+  {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
+
+/-- Blocks increase with the control class, the dimension bound and the depth. -/
+theorem IsControlBlock.imp {B' T T' : ℕ} (h : IsControlBlock N B C T Φ)
+    (hC : ∀ ⦃X Z : Fin N → Type⦄ [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+      [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
+      (Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ), C Φ → C' Φ)
+    (hB : B ≤ B') (hT : T ≤ T') : IsControlBlock N B' C' T' Φ := by
+  obtain ⟨Y, i₁, i₂, Φ_Q, Φ_C, hQ, h, rfl⟩ := h
+  exact ⟨Y, i₁, i₂, Φ_Q, Φ_C, hQ.mono hB hT, hC _ h, rfl⟩
+
+/-- Protocols increase with the control class, the dimension bound and the depth. -/
+theorem IsControlProtocol.imp {B' K T T' : ℕ} (h : IsControlProtocol N B C K T Φ)
+    (hC : ∀ ⦃X Z : Fin N → Type⦄ [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+      [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
+      (Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ), C Φ → C' Φ)
+    (hB : B ≤ B') (hT : T ≤ T') : IsControlProtocol N B' C' K T' Φ := by
+  induction h generalizing T' with
+  | zero hΦ => exact .zero (hΦ.mono hB hT)
+  | succ h₁ _ hsum ih => exact .succ (h₁.imp hC hB le_rfl) (ih le_rfl) (hsum.trans hT)
+
+/-- The input and output bases of a protocol have between `1` and `B` elements. -/
+theorem IsControlProtocol.dimension_bounds {K T : ℕ} (h : IsControlProtocol N B C K T Φ) :
     (∀ s, 0 < Nat.card (X s) ∧ Nat.card (X s) ≤ B) ∧
       ∀ s, 0 < Nat.card (Z s) ∧ Nat.card (Z s) ≤ B := by
   induction h with
   | zero hΦ => exact hΦ.dimension_bounds
   | succ h₁ _ _ ih => obtain ⟨_, _, _, _, _, hQ, -, -⟩ := h₁; exact ⟨hQ.dimension_bounds.1, ih.2⟩
 
-/-- One bounded `QCcc` block is a `1`-block bounded adaptive protocol of the same depth. -/
-theorem IsBoundedQCccBlock.isBoundedAdaptiveProtocol {T : ℕ}
-    {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (h : IsBoundedQCccBlock N B T Φ) : IsBoundedAdaptiveProtocol N B 1 T Φ := by
-  have ⟨_, _, _, _, _, _, hC, _⟩ := h
-  simpa using IsBoundedAdaptiveProtocol.succ h
-    (.zero (IsBoundedProtocol.id hC.dimension_bounds.2)) (by omega)
-
-/-- Monotonicity of `IsBoundedQCccBlock` in `B` and `T`. -/
-theorem IsBoundedQCccBlock.mono {B' T T' : ℕ}
-    {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (h : IsBoundedQCccBlock N B T Φ) (hB : B ≤ B') (hT : T ≤ T') :
-    IsBoundedQCccBlock N B' T' Φ := by
-  obtain ⟨Y, i₁, i₂, Φ_Q, Φ_C, hQ, hC, rfl⟩ := h
-  exact ⟨Y, i₁, i₂, Φ_Q, Φ_C, hQ.mono hB hT, hC.mono hB subset_rfl, rfl⟩
-
-/-- Monotonicity of `IsBoundedAdaptiveProtocol` in `(B, K, T)`. -/
-theorem IsBoundedAdaptiveProtocol.mono {B' K K' T T' : ℕ}
-    {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (h : IsBoundedAdaptiveProtocol N B K T Φ) (hB : B ≤ B') (hK : K ≤ K') (hT : T ≤ T') :
-    IsBoundedAdaptiveProtocol N B' K' T' Φ := by
-  obtain ⟨dK, rfl⟩ := Nat.exists_eq_add_of_le hK; clear hK
-  have hbase : IsBoundedAdaptiveProtocol N B' K T' Φ := by
-    clear dK
-    induction h generalizing T' with
-    | zero hΦ => exact .zero (hΦ.mono hB hT)
-    | succ h₁ _ hsum ih => exact .succ (h₁.mono hB le_rfl) (ih le_rfl) (hsum.trans hT)
-  induction dK with
-  | zero => exact hbase
-  | succ dK ih =>
-    have hX' := ih.dimension_bounds.1
-    have hid : IsBoundedQCccBlock N B' 0 (LinearMap.id : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] _) :=
-      ⟨X, inferInstance, inferInstance, LinearMap.id, LinearMap.id,
-        IsBoundedProtocol.id hX', .done hX', by simp⟩
-    rw [show K + (dK + 1) = (K + dK) + 1 by omega]
-    simpa using IsBoundedAdaptiveProtocol.succ hid ih (by omega)
-
-/-- Bounded adaptive protocols compose additively in `(K, T)`. -/
-theorem IsBoundedAdaptiveProtocol.comp {K₁ K₂ T₁ T₂ : ℕ}
+/-- Protocols over the same control class compose additively in `(K, T)`: the trailing circuit of
+the first joins the first circuit of the second. -/
+theorem IsControlProtocol.comp {K₁ K₂ T₁ T₂ : ℕ}
     {Φ₁ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Y) (Config Y) ℂ}
     {Φ₂ : Matrix (Config Y) (Config Y) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (h₁ : IsBoundedAdaptiveProtocol N B K₁ T₁ Φ₁)
-    (h₂ : IsBoundedAdaptiveProtocol N B K₂ T₂ Φ₂) :
-    IsBoundedAdaptiveProtocol N B (K₁ + K₂) (T₁ + T₂) (Φ₂ ∘ₗ Φ₁) := by
+    (h₁ : IsControlProtocol N B C K₁ T₁ Φ₁) (h₂ : IsControlProtocol N B C K₂ T₂ Φ₂) :
+    IsControlProtocol N B C (K₁ + K₂) (T₁ + T₂) (Φ₂ ∘ₗ Φ₁) := by
   induction h₁ with
   | @zero T₁' X₁ Y₁ _ _ _ _ Φ₁' hΦ₁ =>
     cases h₂ with
     | zero hΦ₂ => exact .zero (hΦ₁.comp hΦ₂)
     | @succ K₂' T₂a T₂b T₂' _ Y' _ _ _ _ _ _ _ Φ₂a Φ₂b h₂a h₂b hsum =>
       obtain ⟨W, iW₁, iW₂, Φ_Q, Φ_C, hQ, hC, rfl⟩ := h₂a
-      simpa [zero_add, LinearMap.comp_assoc] using IsBoundedAdaptiveProtocol.succ
+      simpa [zero_add, LinearMap.comp_assoc] using IsControlProtocol.succ
         ⟨W, iW₁, iW₂, Φ_Q ∘ₗ Φ₁', Φ_C, hΦ₁.comp hQ, hC, by simp⟩ h₂b (by omega)
   | @succ K₁' T₁a T₁b T₁' _ Y' _ _ _ _ _ _ _ Φ₁a Φ₁b h₁a h₁b hsum ih =>
     rw [show K₁' + 1 + K₂ = (K₁' + K₂) + 1 by omega, ← LinearMap.comp_assoc]
     exact .succ h₁a (ih h₂) (by omega)
 
-/-- Every `K`-block bounded adaptive protocol is an `IsAdaptiveProtocol` of the same depth. -/
-theorem IsBoundedAdaptiveProtocol.isAdaptiveProtocol {K T : ℕ}
-    {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (h : IsBoundedAdaptiveProtocol N B K T Φ) : IsAdaptiveProtocol (Geometry.ring N) T Φ := by
+variable {F : ∀ N, ℕ → SiteMapClass N}
+
+/-- For a control family, protocols increase with `(B, K, T)`: a missing block is the identity. -/
+theorem IsControlProtocol.mono (hF : IsControlFamily F) {B' K K' T T' : ℕ}
+    (h : IsControlProtocol N B (F N B) K T Φ) (hB : B ≤ B') (hK : K ≤ K') (hT : T ≤ T') :
+    IsControlProtocol N B' (F N B') K' T' Φ := by
+  obtain ⟨dK, rfl⟩ := Nat.exists_eq_add_of_le hK; clear hK
+  induction dK with
+  | zero => exact h.imp (fun _ _ _ _ _ _ _ ↦ hF.mono hB) hB hT
+  | succ dK ih =>
+    have hX' := ih.dimension_bounds.1
+    have hid : IsControlBlock N B' (F N B') 0
+        (LinearMap.id : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] _) :=
+      ⟨X, inferInstance, inferInstance, LinearMap.id, LinearMap.id,
+        IsBoundedProtocol.id hX', hF.id hX', by simp⟩
+    rw [show K + (dK + 1) = (K + dK) + 1 by omega]
+    simpa using IsControlProtocol.succ hid ih (by omega)
+
+/-- For a control family, a `K`-block protocol is an `IsAdaptiveProtocol` of the same depth. -/
+theorem IsControlProtocol.isAdaptiveProtocol (hF : IsControlFamily F) {K T : ℕ}
+    (h : IsControlProtocol N B (F N B) K T Φ) : IsAdaptiveProtocol (Geometry.ring N) T Φ := by
   induction h with
   | zero hΦ => exact hΦ.isProtocol.adaptive
   | succ h₁ _ hsum ih =>
     obtain ⟨_, _, _, _, _, hQ, hC, rfl⟩ := h₁
-    exact ((hQ.isProtocol.adaptive.comp hC.isAdaptiveProtocol).comp ih).mono (by omega)
+    exact ((hQ.isProtocol.adaptive.comp (hF.isAdaptiveProtocol hC)).comp ih).mono (by omega)
+
+end Control
+
+/-! #### Measurement order depending on earlier outcomes -/
+
+/-- The bounded sequential classical controls that may measure every site once. -/
+def boundedControl (N B : ℕ) : SiteMapClass N :=
+  fun _ _ _ _ _ _ Φ ↦ IsBoundedSequentialControl N B Finset.univ Φ
+
+theorem isControlFamily_boundedControl : IsControlFamily boundedControl where
+  mono hB _ _ _ _ _ _ _ h := IsBoundedSequentialControl.mono h hB subset_rfl
+  id hX := .done hX
+  isAdaptiveProtocol h := IsBoundedSequentialControl.isAdaptiveProtocol h
+
+variable (N B) in
+/-- **One bounded `QCcc` block on the ring.** A `B`-bounded depth-`T` quantum circuit
+(`IsBoundedProtocol`) followed by `IsBoundedSequentialControl N B Finset.univ`.
+Source: arXiv:2103.13367, paragraph "State transformations with QC and LOCC". -/
+abbrev IsBoundedQCccBlock (T : ℕ)
+    (Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ) : Prop :=
+  IsControlBlock N B (boundedControl N B) T Φ
+
+variable (N B) in
+/-- **`K`-block bounded adaptive protocol on the ring.** Composes `K` source `QCcc` blocks
+(with a trailing `B`-bounded quantum circuit at `K = 0`) of total quantum depth at most `T` and
+uniform local dimension bound `B`. Source: arXiv:2103.13367, paragraphs "State transformations
+with QC and LOCC" and "Phases of matter". -/
+abbrev IsBoundedAdaptiveProtocol (K T : ℕ)
+    (Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ) : Prop :=
+  IsControlProtocol N B (boundedControl N B) K T Φ
+
+/-- One bounded `QCcc` block is a `1`-block bounded adaptive protocol of the same depth. -/
+theorem IsBoundedQCccBlock.isBoundedAdaptiveProtocol {T : ℕ}
+    {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
+    (h : IsBoundedQCccBlock N B T Φ) : IsBoundedAdaptiveProtocol N B 1 T Φ := by
+  have ⟨_, _, _, _, _, _, hC, _⟩ := h
+  simpa using IsControlProtocol.succ h
+    (.zero (IsBoundedProtocol.id (IsBoundedSequentialControl.dimension_bounds hC).2)) (by omega)
 
 end BoundedAdaptive
 
@@ -338,22 +428,29 @@ private theorem place_single_eq_diagonal {S : Type} [Fintype S] [DecidableEq S] 
         (congrFun hy ⟨v, hv⟩).symm.trans (congrFun hz ⟨v, hv⟩) else h1 v hv)
     · rw [ite_eq_right h1]
 
+/-- A diagonal matrix placed at the site `s₀` is diagonal. -/
+theorem placeSingleSite_diagonal {S : Type} [Fintype S] [DecidableEq S]
+    {X : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] (s₀ : S) (d : X s₀ → ℂ) :
+    placeSingleSite s₀ (Matrix.diagonal d) = Matrix.diagonal fun y : Config X ↦ d (y s₀) := by
+  ext y z; rw [placeSingleSite, piKronecker_apply, Matrix.diagonal_apply]; by_cases hyz : y = z
+  · subst hyz; rw [ite_eq_left rfl, Finset.prod_eq_single s₀]
+    · simp
+    · intro s _ hs; simp [hs]
+    · intro h; exact (h (Finset.mem_univ _)).elim
+  · rw [ite_eq_right hyz]; obtain ⟨s, hs⟩ := Function.ne_iff.mp hyz
+    refine Finset.prod_eq_zero (Finset.mem_univ s) ?_; by_cases hss : s = s₀
+    · subst hss; simp [hs]
+    · simp [hss, hs]
+
 /-- Placing the rank-one basis projector `Matrix.single x x 1` at site `s₀` yields the diagonal
 projector onto configurations taking value `x` at `s₀`. -/
 theorem placeSingleSite_single_eq_diagonal {S : Type} [Fintype S] [DecidableEq S]
     {X : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] (s₀ : S) (x : X s₀) :
     placeSingleSite s₀ (single x x (1 : ℂ)) =
       Matrix.diagonal fun y : Config X ↦ if y s₀ = x then 1 else 0 := by
-  ext y z; rw [placeSingleSite, piKronecker_apply, Matrix.diagonal_apply]; by_cases hyz : y = z
-  · subst hyz; rw [ite_eq_left rfl, Finset.prod_eq_single s₀]
-    · simp [single_apply, eq_comm]
-    · intro s _ hs; simp [hs]
-    · intro h; exact (h (Finset.mem_univ _)).elim
-  · rw [ite_eq_right hyz]; obtain ⟨s, hs⟩ := Function.ne_iff.mp hyz
-    refine Finset.prod_eq_zero (Finset.mem_univ s) ?_; by_cases hss : s = s₀
-    · subst hss; simp only [↓reduceDIte, single_apply]
-      exact ite_eq_right fun ⟨h1, h2⟩ ↦ hs (h1.symm.trans h2)
-    · simp [hss, hs]
+  rw [← placeSingleSite_diagonal s₀ fun y : X s₀ ↦ if y = x then (1 : ℂ) else 0]
+  congr 1; ext a b
+  rw [single_apply, Matrix.diagonal_apply]; grind
 
 private theorem isBoundedSequentialControl_measureCorrect {N B : ℕ} {X : Fin N → Type}
     [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
@@ -466,7 +563,8 @@ theorem IsOneRoundConversion.exists_isBoundedAdaptiveProtocol {N B T₁ T₂ : �
       _ = _ := by
         rw [mul_vecMulVec, vecMulVec_mul, ← star_mulVec, hz m, star_smul, smul_vecMulVec,
           vecMulVec_smul, smul_smul]
-  have htr := hΦ.isAdaptiveProtocol.isKrausCPTP.trace_map (vecMulVec φ (star φ))
+  have htr := (hΦ.isAdaptiveProtocol isControlFamily_boundedControl).isChannel.tp
+    (vecMulVec φ (star φ))
   rw [hmap, trace_smul, hψ, hφ, smul_eq_mul, mul_one] at htr; rw [hmap, htr, one_smul]
 
 end OneRoundBridge
@@ -574,40 +672,25 @@ theorem IsPortSequentialControl.isAdaptiveProtocol {D : Finset (Fin N × Fin (2 
     have hkraus (p : L.Index) :
         L.kraus KrausGate.ev p = reindex eqv eqv (placeSingleSite s₀ (M.op (eIdx p))) := by
       ext y x
-      rw [Layer.kraus_apply, Fintype.prod_unique, reindex_apply, submatrix_apply, placeSingleSite,
-        piKronecker_apply]
-      have hfree_iff (w : Fin N × Fin (2 * k + 1)) :
-          w ∉ L.cells.biUnion (Geometry.portRing N (2 * k + 1)).cell ↔ w.1 ≠ s₀ := by
-        rw [Finset.mem_biUnion, not_exists]
-        exact ⟨fun h hw ↦ h (Sum.inl s₀) ⟨Finset.mem_singleton_self _,
-            hcell ▸ (mem_blockPreimage_singleton _).mpr hw⟩, fun h b ⟨hb, hwb⟩ ↦
-          h ((mem_blockPreimage_singleton _).mp (hcell ▸ Finset.mem_singleton.mp hb ▸ hwb))⟩
-      have hfree : (∏ s : L.Free, (L.onsite s).op (p.2 s) (y s.val) (x s.val)) =
-          if ∀ w : Fin N × Fin (2 * k + 1), w.1 ≠ s₀ → y w = x w then 1 else 0 := by
-        simp_rw [show ∀ s : L.Free, (L.onsite s).op (p.2 s) (y s.val) (x s.val) =
-            if y s.val = x s.val then 1 else 0 from fun _ ↦ Matrix.one_apply]
-        by_cases hc : ∀ w : Fin N × Fin (2 * k + 1), w.1 ≠ s₀ → y w = x w
-        · rw [ite_eq_left hc]
-          exact Finset.prod_eq_one fun s _ ↦ ite_eq_left (hc s.val ((hfree_iff s.val).mp
-            s.property))
-        · rw [ite_eq_right hc]; push Not at hc; obtain ⟨w, hw, hne⟩ := hc
-          exact Finset.prod_eq_zero (Finset.mem_univ ⟨w, (hfree_iff w).mpr hw⟩) (ite_eq_right hne)
-      have hprod_rhs : (∏ s : Fin N, (if h : s = s₀ then h ▸ M.op (eIdx p) else 1)
-            (eqv.symm y s) (eqv.symm x s)) = M.op (eIdx p) (eqv.symm y s₀) (eqv.symm x s₀) *
-          (if ∀ w : Fin N × Fin (2 * k + 1), w.1 ≠ s₀ → y w = x w then 1 else 0) := by
-        by_cases hc : ∀ w : Fin N × Fin (2 * k + 1), w.1 ≠ s₀ → y w = x w
-        · rw [ite_eq_left hc, mul_one, Finset.prod_eq_single s₀]
-          · simp
-          · intro s _ hs; rw [dite_eq_right hs, Matrix.one_apply, ite_eq_left]
-            funext ⟨w, hw⟩; exact hc w (by rw [show w.1 = s by simpa using hw]; exact hs)
-          · exact fun h ↦ (h (Finset.mem_univ _)).elim
-        · rw [ite_eq_right hc, mul_zero]; push Not at hc; obtain ⟨w, hw, hne⟩ := hc
-          refine Finset.prod_eq_zero (Finset.mem_univ w.1) ?_
-          rw [dite_eq_right hw, Matrix.one_apply]
-          exact ite_eq_right fun heq ↦ hne (congrFun heq ⟨w, by simp⟩)
-      change (L.gate default).ev (p.1 default) (fun v ↦ y v.val) (fun v ↦ x v.val) *
-        (∏ s : L.Free, (L.onsite s).op (p.2 s) (y s.val) (x s.val)) = _
-      rw [hfree, hprod_rhs]; rfl
+      have hmem (w : Fin N × Fin (2 * k + 1)) :
+          w ∉ (Geometry.portRing N (2 * k + 1)).cell (Sum.inl s₀) ↔ w.1 ≠ s₀ := by
+        rw [hcell, mem_blockPreimage_singleton]
+      refine (congrFun₂ (Layer.kraus_single KrausGate.ev _ _ p) y x).trans ?_
+      rw [place_apply, reindex_apply, submatrix_apply, placeSingleSite, piKronecker_apply]
+      simp only [hmem]
+      split_ifs with hc
+      · rw [Finset.prod_eq_single s₀ _ fun h ↦ (h (Finset.mem_univ _)).elim]
+        · simp only [↓reduceDIte]
+          rfl
+        · intro s _ hs
+          rw [dite_eq_right hs, Matrix.one_apply, ite_eq_left]
+          funext ⟨w, hw⟩
+          exact hc w (by rw [show w.1 = s by simpa using hw]; exact hs)
+      · push Not at hc
+        obtain ⟨w, hw, hne⟩ := hc
+        refine (Finset.prod_eq_zero (Finset.mem_univ w.1) ?_).symm
+        rw [dite_eq_right hw, Matrix.one_apply]
+        exact ite_eq_right fun heq ↦ hne (congrFun heq ⟨w, by simp⟩)
     have hstep := IsAdaptiveProtocol.step L hLTP (Ψ := fun p ↦ Ψ (eIdx p)) (fun p ↦ ih (eIdx p))
     rw [hLdepth, zero_add] at hstep
     exact (show (∑ p : L.Index, Ψ (eIdx p) ∘ₗ singleKrausMap (L.kraus KrausGate.ev p)) =
@@ -675,7 +758,6 @@ theorem IsBoundedSequentialControl.exists_portRing {B : ℕ} (hB : B ≤ d ^ k) 
     have : Nonempty (X s₀) := (Nat.card_pos_iff.mp (hX s₀).1).1
     obtain ⟨m₀⟩ := hM.nonempty_index
     let eqv := blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)
-    let emb := (Function.Embedding.piCongrRight a).trans eqv.toEmbedding
     let y₀ := a s₀ (Classical.arbitrary (X s₀))
     let M' := M.encode (a s₀) (a s₀) y₀
     choose Ψ' hΨ' hmΨ' using fun m ↦ ih m a b
@@ -683,43 +765,13 @@ theorem IsBoundedSequentialControl.exists_portRing {B : ℕ} (hB : B ≤ d ^ k) 
     refine ⟨∑ q, Ψ_ext q ∘ₗ singleKrausMap (reindex eqv eqv (placeSingleSite s₀ (M'.op q))),
       .measure s₀ hs₀ M' (hM.encode (a s₀) (a s₀) y₀) Ψ_ext
         (fun q ↦ Sum.casesOn q hΨ' fun _ ↦ hΨ' m₀), LinearMap.ext fun ρ ↦ ?_⟩
-    simp only [LinearMap.comp_apply, LinearMap.sum_apply, map_sum, AlgEquiv.toLinearMap_apply]
-    change (∑ q : M.Index ⊕ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) s₀, _) = _
-    rw [Fintype.sum_sum_type]
-    have hinr : (∑ z, Ψ_ext (Sum.inr z) (singleKrausMap
-        (reindex eqv eqv (placeSingleSite s₀ (M'.op (Sum.inr z))))
-        ((reindexAlgEquiv ℂ ℂ eqv) ((encodeCircuit (Geometry.ring N) a).map KrausGate.ev ρ)))) =
-        0 := Finset.sum_eq_zero fun z _ ↦ by
-      have hzero : reindex eqv eqv (placeSingleSite s₀ (M'.op (Sum.inr z))) *
-          ((reindexAlgEquiv ℂ ℂ eqv) ((encodeCircuit (Geometry.ring N) a).map KrausGate.ev ρ)) =
-          0 := by
-        rw [reindex_map_encodeCircuit, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
-          ← basisInclusion_mul_basisInclusion, ← Matrix.mul_assoc, reindex_mul_basisInclusion eqv,
-          Matrix.mul_assoc (basisInclusion _),
-          placeSingleSite_mul_basisInclusion_eq_zero a s₀ _
-            (M.encode_op_inr_mul (a s₀) (a s₀) y₀ z),
-          Matrix.mul_zero, Matrix.zero_mul, Matrix.zero_mul]
-      rw [singleKrausMap_apply, hzero, Matrix.zero_mul, map_zero]
-    rw [hinr, add_zero]; refine Finset.sum_congr rfl fun m _ ↦ ?_
-    have hint : singleKrausMap (reindex eqv eqv (placeSingleSite s₀ (M'.op (Sum.inl m))))
-        ((reindexAlgEquiv ℂ ℂ eqv) ((encodeCircuit (Geometry.ring N) a).map KrausGate.ev ρ)) =
-        (reindexAlgEquiv ℂ ℂ eqv) ((encodeCircuit (Geometry.ring N) a).map KrausGate.ev
-          (singleKrausMap (placeSingleSite s₀ (M.op m)) ρ)) := by
-      rw [singleKrausMap_apply, singleKrausMap_apply, reindex_map_encodeCircuit,
-        reindex_map_encodeCircuit]
-      have hK : reindex eqv eqv (placeSingleSite s₀ (M'.op (Sum.inl m))) * basisInclusion emb =
-          basisInclusion emb * placeSingleSite s₀ (M.op m) := by
-        rw [← basisInclusion_mul_basisInclusion, ← Matrix.mul_assoc, reindex_mul_basisInclusion eqv,
-          Matrix.mul_assoc (basisInclusion _),
-          placeSingleSite_mul_basisInclusion a s₀ (M.op m) _
-            (M.encode_op_inl_mul (a s₀) (a s₀) y₀ m), ← Matrix.mul_assoc]
-      calc _ = (reindex eqv eqv (placeSingleSite s₀ (M'.op (Sum.inl m))) * basisInclusion emb) * ρ *
-            (reindex eqv eqv (placeSingleSite s₀ (M'.op (Sum.inl m))) * basisInclusion emb)ᴴ := by
-            simp only [conjTranspose_mul, Matrix.mul_assoc]; rfl
-        _ = _ := by rw [hK]; simp only [conjTranspose_mul, Matrix.mul_assoc]; rfl
-    change Ψ' m (singleKrausMap _ _) = _; rw [hint]
-    simpa [LinearMap.comp_apply] using LinearMap.congr_fun (hmΨ' m)
-      (singleKrausMap (placeSingleSite s₀ (M.op m)) ρ)
+    have hsum := LinearMap.congr_fun (sum_comp_encode_comp_map_encodeCircuit
+      (Γ := Geometry.ring N) a s₀ M y₀
+      fun q ↦ Ψ_ext q ∘ₗ (reindexLinearEquiv ℂ ℂ eqv eqv).toLinearMap) ρ
+    simp only [LinearMap.comp_apply, LinearMap.sum_apply, map_sum] at hsum ⊢
+    refine (Finset.sum_congr rfl fun q _ ↦ congrArg (Ψ_ext q) (LinearMap.congr_fun
+      (singleKrausMap_reindex_comp eqv _) _)).trans (hsum.trans ?_)
+    exact Finset.sum_congr rfl fun m _ ↦ LinearMap.congr_fun (hmΨ' m) _
 
 /-- **Compiling one bounded `QCcc` block to `portRing`.** -/
 theorem IsBoundedQCccBlock.exists_portRing_of_code {B T : ℕ} (hN : 2 ≤ N) (hB : B ≤ d ^ k)
@@ -739,7 +791,7 @@ theorem IsBoundedQCccBlock.exists_portRing_of_code {B T : ℕ} (hN : 2 ≤ N) (h
   let c s := (Classical.choice (nonempty_register_embedding hB (hQ.dimension_bounds.2 s).2)).trans
     (portDataEmbedding N k d s)
   obtain ⟨Φ'_Q, hΦ'_Q, hmQ⟩ := hQ.exists_portRing_of_code hN hB a c D hD
-  obtain ⟨Φ'_C, hΦ'_C, hmC⟩ := hC.exists_portRing hB c b D hD
+  obtain ⟨Φ'_C, hΦ'_C, hmC⟩ := IsBoundedSequentialControl.exists_portRing hB hC c b D hD
   refine ⟨Φ'_C ∘ₗ Φ'_Q, ⟨Φ'_Q, Φ'_C, hΦ'_Q, hΦ'_C, rfl⟩, LinearMap.ext fun ρ ↦ ?_⟩
   simpa [LinearMap.comp_apply] using
     (congrArg Φ'_C (LinearMap.congr_fun hmQ ρ)).trans (LinearMap.congr_fun hmC (Φ_Q ρ))
@@ -768,7 +820,8 @@ theorem IsBoundedAdaptiveProtocol.exists_portRing_of_code {B K T : ℕ} (hN : 2 
   | @succ K T₁ T₂ T X Y Z _ _ _ _ _ _ Φ₁ Φ₂ h₁ h₂ hsum ih =>
     let c s := (Classical.choice (nonempty_register_embedding hB (h₂.dimension_bounds.1 s).2)).trans
       (portDataEmbedding N k d s)
-    obtain ⟨Φ₁', hΦ₁', hm₁⟩ := h₁.exists_portRing_of_code hN hB a c D hD
+    obtain ⟨Φ₁', hΦ₁', hm₁⟩ :=
+      IsBoundedQCccBlock.exists_portRing_of_code hN hB h₁ a c D hD
     obtain ⟨Φ₂', hΦ₂', hm₂⟩ := ih c b
     refine ⟨Φ₂' ∘ₗ Φ₁', .succ hΦ₁' hΦ₂' (by rw [← Nat.mul_add]; exact Nat.mul_le_mul_left _ hsum),
       LinearMap.ext fun ρ ↦ ?_⟩
@@ -781,71 +834,89 @@ end PortAdaptive
 
 section BoundedAdaptiveAsymptotic
 
-/-- `ρ` is approximately converted into `σ` on `Geometry.ring N` by a `K`-block `B`-bounded
-adaptive protocol of total quantum depth at most `T` within trace-norm error `ε`. -/
-def IsBoundedAdaptiveApproxConversion (N B K T : ℕ) (ε : ℝ)
-    {X Z : Fin N → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+/-- An adaptive protocol contracts the trace norm of every matrix. -/
+theorem IsAdaptiveProtocol.traceNorm_map_le {S : Type} [Fintype S] [DecidableEq S]
+    {Γ : Geometry S} {T : ℕ} {X Z : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
-    (ρ : Matrix (Config X) (Config X) ℂ) (σ : Matrix (Config Z) (Config Z) ℂ) : Prop :=
-  ∃ Φ, IsBoundedAdaptiveProtocol N B K T Φ ∧ rectangularTraceNorm (Φ ρ - σ) ≤ ε
+    {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
+    (h : IsAdaptiveProtocol Γ T Φ) (A : Matrix (Config X) (Config X) ℂ) :
+    traceNorm (Φ A) ≤ traceNorm A := by
+  obtain ⟨c, hc, -, rfl⟩ := h
+  exact (c.isTP_krausFamily KrausGate.ev hc).traceNorm_map_le A
+
+section Asymptotic
+
+variable {F : ∀ N, ℕ → SiteMapClass N} {X Y Z : ∀ N, Fin N → Type}
+  [∀ N s, Fintype (X N s)] [∀ N s, DecidableEq (X N s)]
+  [∀ N s, Fintype (Y N s)] [∀ N s, DecidableEq (Y N s)]
+  [∀ N s, Fintype (Z N s)] [∀ N s, DecidableEq (Z N s)]
+  {ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ}
+  {σ : ∀ N, Matrix (Config (Y N)) (Config (Y N)) ℂ}
+  {τ : ∀ N, Matrix (Config (Z N)) (Config (Z N)) ℂ}
+
+/-- **Uniform-`(B, K)` asymptotic conversion by blocks over the control family `F`.** Both `B` and
+`K` are quantified strictly before `N`, matching arXiv:2103.13367, paragraph "Phases of matter". -/
+def IsControlAsymptoticConversion (F : ∀ N, ℕ → SiteMapClass N)
+    (ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ)
+    (σ : ∀ N, Matrix (Config (Y N)) (Config (Y N)) ℂ) : Prop :=
+  ∃ B K : ℕ, IsPolylogAsymptoticBy fun N T ε ↦
+    IsApproxConversionBy (IsControlProtocol N B (F N B) K T) ε (ρ N) (σ N)
+
+theorem IsControlAsymptoticConversion.refl
+    {B : ℕ} (hX : ∀ᶠ N in atTop, ∀ s, 0 < Nat.card (X N s) ∧ Nat.card (X N s) ≤ B)
+    (ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ) :
+    IsControlAsymptoticConversion F ρ ρ :=
+  ⟨B, 0, IsPolylogAsymptoticBy.refl <| hX.mono fun N hXN ↦
+    ⟨LinearMap.id, .zero (IsBoundedProtocol.id hXN), by simp [traceNorm_zero]⟩⟩
+
+/-- Asymptotic conversions with the uniform bounds `(B₁, K₁)` and `(B₂, K₂)` compose to one with
+the bounds `(max B₁ B₂, K₁ + K₂)`. -/
+theorem IsControlFamily.isPolylogAsymptoticBy_trans (hF : IsControlFamily F) {B₁ B₂ K₁ K₂ : ℕ}
+    (h₁ : IsPolylogAsymptoticBy fun N T ε ↦
+      IsApproxConversionBy (IsControlProtocol N B₁ (F N B₁) K₁ T) ε (ρ N) (σ N))
+    (h₂ : IsPolylogAsymptoticBy fun N T ε ↦
+      IsApproxConversionBy (IsControlProtocol N B₂ (F N B₂) K₂ T) ε (σ N) (τ N)) :
+    IsPolylogAsymptoticBy fun N T ε ↦
+      IsApproxConversionBy (IsControlProtocol N (max B₁ B₂) (F N (max B₁ B₂)) (K₁ + K₂) T) ε
+        (ρ N) (τ N) :=
+  h₁.trans_add h₂ fun _ _ _ _ _ h₁ h₂ ↦
+    IsApproxConversionBy.trans
+      (fun hΦ₁ hΦ₂ ↦ (hΦ₁.mono hF (le_max_left B₁ B₂) le_rfl le_rfl).comp
+        (hΦ₂.mono hF (le_max_right B₁ B₂) le_rfl le_rfl))
+      (fun hΦ₂ ↦ (hΦ₂.isAdaptiveProtocol hF).traceNorm_map_le) h₁ h₂
+
+/-- Uniformly bounded asymptotic conversions compose. -/
+theorem IsControlAsymptoticConversion.trans (hF : IsControlFamily F)
+    (h₁ : IsControlAsymptoticConversion F ρ σ) (h₂ : IsControlAsymptoticConversion F σ τ) :
+    IsControlAsymptoticConversion F ρ τ :=
+  let ⟨_, _, h₁⟩ := h₁
+  let ⟨_, _, h₂⟩ := h₂
+  ⟨_, _, hF.isPolylogAsymptoticBy_trans h₁ h₂⟩
 
 /-- **Uniform-`(B, K)` bounded adaptive asymptotic conversion on the ring.** Both `B` and `K` are
 quantified strictly before `N`, matching arXiv:2103.13367, paragraph "Phases of matter". -/
-def IsBoundedAdaptiveAsymptoticConversion
-    {X Z : ∀ N, Fin N → Type} [∀ N s, Fintype (X N s)] [∀ N s, DecidableEq (X N s)]
-    [∀ N s, Fintype (Z N s)] [∀ N s, DecidableEq (Z N s)]
+abbrev IsBoundedAdaptiveAsymptoticConversion
     (ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ)
-    (σ : ∀ N, Matrix (Config (Z N)) (Config (Z N)) ℂ) : Prop :=
-  ∃ (B K p : ℕ) (C : ℝ) (ε : ℕ → ℝ), 0 ≤ C ∧ Tendsto ε atTop (𝓝 0) ∧
-    ∀ᶠ N : ℕ in atTop, ∃ T : ℕ, (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧
-      IsBoundedAdaptiveApproxConversion N B K T (ε N) (ρ N) (σ N)
+    (σ : ∀ N, Matrix (Config (Y N)) (Config (Y N)) ℂ) : Prop :=
+  IsControlAsymptoticConversion boundedControl ρ σ
 
-/-- Uniform-`(B, K)` bounded adaptive asymptotic conversions compose with `max B₁ B₂` and
-`K₁ + K₂`. -/
-theorem IsBoundedAdaptiveAsymptoticConversion.trans
-    {X Y Z : ∀ N, Fin N → Type} [∀ N s, Fintype (X N s)] [∀ N s, DecidableEq (X N s)]
-    [∀ N s, Fintype (Y N s)] [∀ N s, DecidableEq (Y N s)]
-    [∀ N s, Fintype (Z N s)] [∀ N s, DecidableEq (Z N s)]
-    {ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ}
-    {σ : ∀ N, Matrix (Config (Y N)) (Config (Y N)) ℂ}
-    {τ : ∀ N, Matrix (Config (Z N)) (Config (Z N)) ℂ}
-    (h₁ : IsBoundedAdaptiveAsymptoticConversion ρ σ)
-    (h₂ : IsBoundedAdaptiveAsymptoticConversion σ τ) :
-    IsBoundedAdaptiveAsymptoticConversion ρ τ := by
-  obtain ⟨B₁, K₁, p₁, C₁, ε₁, hC₁, hε₁, hN₁⟩ := h₁
-  obtain ⟨B₂, K₂, p₂, C₂, ε₂, hC₂, hε₂, hN₂⟩ := h₂
-  refine ⟨max B₁ B₂, K₁ + K₂, max p₁ p₂, C₁ + C₂, ε₁ + ε₂, add_nonneg hC₁ hC₂,
-    by rw [← add_zero (0 : ℝ)]; exact hε₁.add hε₂, ?_⟩
-  filter_upwards [hN₁, hN₂] with N ⟨T₁, hT₁, Φ₁, hΦ₁, herr₁⟩ ⟨T₂, hT₂, Φ₂, hΦ₂, herr₂⟩
-  refine ⟨T₁ + T₂, ?_, Φ₂ ∘ₗ Φ₁, (hΦ₁.mono (le_max_left B₁ B₂) le_rfl le_rfl).comp
-      (hΦ₂.mono (le_max_right B₁ B₂) le_rfl le_rfl), ?_⟩
-  · have hL : 1 ≤ 1 + Real.log ((N : ℝ) + 1) :=
-      le_add_of_nonneg_right (Real.log_nonneg (by linarith [N.cast_nonneg (α := ℝ)]))
-    push_cast; nlinarith [mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL (le_max_left p₁ p₂)) hC₁,
-      mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL (le_max_right p₁ p₂)) hC₂]
-  · obtain ⟨c₂, hc₂, -, rfl⟩ := hΦ₂.isAdaptiveProtocol
-    rw [LinearMap.comp_apply,
-      show c₂.map KrausGate.ev (Φ₁ (ρ N)) - τ N =
-        c₂.map KrausGate.ev (Φ₁ (ρ N) - σ N) + (c₂.map KrausGate.ev (σ N) - τ N) by
-          rw [map_sub]; abel]
-    exact (rectangularTraceNorm_add_le _ _).trans (add_le_add
-      (((c₂.isTP_krausFamily KrausGate.ev hc₂).rectangularTraceNorm_map_le _).trans herr₁) herr₂)
+end Asymptotic
 
 /-- **Uniform-`(B, K)` bounded adaptive asymptotic conversions compile to `portRing` on the
-original physical ports.** Both `B` (hence `k = ⌈log_d B⌉`) and `K` are independent of `N`,
-yielding `K`-block fixed-physical-qudit `portRing` adaptive protocols of quantum depth
-`2 * ⌈log_d B⌉ * T(N)` and trace-norm error at most `ε(N) → 0`. Source: arXiv:2103.13367,
+original physical ports.** The bounds `B` and `K` of the conversion are the same for all `N`, and
+with `k = ⌈log_d B⌉` for this `B` it compiles to `K`-block fixed-physical-qudit `portRing`
+adaptive protocols of quantum depth `2 * ⌈log_d B⌉ * T(N)` and trace-norm error at most
+`ε(N) → 0`. Source: arXiv:2103.13367,
 "Phases of matter" and Supplement, Prop. 2, p. 8. -/
 theorem IsBoundedAdaptiveAsymptoticConversion.exists_portRing {d : ℕ} [NeZero d] (hd : 2 ≤ d)
-    {ρ σ : ∀ N, Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ}
-    (h : IsBoundedAdaptiveAsymptoticConversion ρ σ) :
-    ∃ (B K p : ℕ) (C : ℝ) (ε : ℕ → ℝ),
-      1 ≤ Nat.clog d B ∧ B ≤ d ^ Nat.clog d B ∧ 0 ≤ C ∧ Tendsto ε atTop (𝓝 0) ∧
-      ∀ᶠ N : ℕ in atTop, ∃ (T : ℕ) (Φ' : _),
-        (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧
+    {B K : ℕ} {ρ σ : ∀ N, Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ}
+    (h : IsPolylogAsymptoticBy fun N T ε ↦
+      IsApproxConversionBy (IsBoundedAdaptiveProtocol N B K T) ε (ρ N) (σ N)) :
+    1 ≤ Nat.clog d B ∧
+      IsPolylogAsymptoticBy fun N T ε ↦ ∃ Φ' : _,
         IsPortAdaptiveProtocol N (Nat.clog d B) d (nonPortWires N (2 * Nat.clog d B + 1)) K
           (2 * Nat.clog d B * T) Φ' ∧
-        rectangularTraceNorm
+        traceNorm
           (Φ' ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst
                 (Qudits (Fin N × Fin (2 * Nat.clog d B + 1)) d)))
               ((encodeCircuit (Geometry.ring N)
@@ -853,21 +924,21 @@ theorem IsBoundedAdaptiveAsymptoticConversion.exists_portRing {d : ℕ} [NeZero 
             (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst
                 (Qudits (Fin N × Fin (2 * Nat.clog d B + 1)) d)))
               ((encodeCircuit (Geometry.ring N)
-                (portWireEmbedding N (Nat.clog d B) d)).map KrausGate.ev (σ N))) ≤ ε N := by
-  obtain ⟨B, K, p, C, ε, hC, hε, hev⟩ := h
+                (portWireEmbedding N (Nat.clog d B) d)).map KrausGate.ev (σ N))) ≤ ε := by
+  obtain ⟨p, C, ε, hC, hε, hev⟩ := h
   obtain ⟨N₀, ⟨_, _, _, hΦ₀, _⟩, hN₀⟩ := (hev.and (eventually_ge_atTop 2)).exists
   obtain ⟨hk1, hBk⟩ := one_le_clog_and_le_pow_clog hd (hΦ₀.dimension_bounds.1 ⟨0, by omega⟩).2
   set k := Nat.clog d B
-  refine ⟨B, K, p, C, ε, hk1, hBk, hC, hε, ?_⟩
+  refine ⟨hk1, p, C, ε, hC, hε, ?_⟩
   filter_upwards [hev, eventually_ge_atTop 2] with N ⟨T, hT, Φ, hΦ, herr⟩ hN2
-  obtain ⟨Φ', hΦ', hm⟩ := hΦ.exists_portRing_of_code (k := k) hN2 hBk
+  obtain ⟨Φ', hΦ', hm⟩ := IsBoundedAdaptiveProtocol.exists_portRing_of_code (k := k) hN2 hBk hΦ
     (portWireEmbedding N k d) (portWireEmbedding N k d)
     (nonPortWires N (2 * k + 1)) (exists_mem_nonPortWires (by omega))
-  refine ⟨T, Φ', hT, hΦ', ?_⟩
+  refine ⟨T, hT, Φ', hΦ', ?_⟩
   have hact := LinearMap.congr_fun hm (ρ N)
   simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply] at hact
   rw [hact, reindex_map_encodeCircuit, reindex_map_encodeCircuit, ← Matrix.sub_mul,
-    ← Matrix.mul_sub, rectangularTraceNorm_isometry_sandwich _ _ _
+    ← Matrix.mul_sub, traceNorm_isometry_sandwich _ _ _
       (basisInclusion_isIsometry _) (basisInclusion_isIsometry _)]
   exact herr
 

@@ -1,38 +1,5 @@
 \section{Corner transport and commuting-overlap decompositions}
 
-\begin{theorem}[Transport between spatial compressions]%
-    \label{thm:corner_compression_partial_isometry_transport}
-    \lean{Matrix.exists_partial_isometry_transporting_compressions}
-    \leanok
-    Let $P,Q\in\MN D$ be matrices, and suppose that
-    $V_P,V_Q:\mathbb C^n\to\mathbb C^D$ satisfy
-    \[
-        V_P^*V_P=I,\qquad V_PV_P^*=P,\qquad
-        V_Q^*V_Q=I,\qquad V_QV_Q^*=Q.
-    \]
-    Write $\Phi_P(X)=V_PXV_P^*$ and $\Phi_Q(X)=V_QXV_Q^*$ for the
-    corresponding linear isomorphisms onto the two corners. For every unitary
-    $W\in\MN n$, there is a matrix $U\in\MN D$ such that
-    \[
-        U=PUQ,\qquad U^*U=Q,\qquad UU^*=P,
-    \]
-    and, for every $X\in\MN n$,
-    \[
-        \Phi_P(WXW^*)=U\Phi_Q(X)U^*.
-    \]
-\end{theorem}
-
-\begin{proof}\leanok
-    Take $U=V_PWV_Q^*$. The four isometry identities give the three support
-    identities by direct multiplication. Substitution of the two formulas
-    for $\Phi_P$ and $\Phi_Q$ gives
-    \[
-        U\Phi_Q(X)U^*
-        =V_PW(V_Q^*V_Q)X(V_Q^*V_Q)W^*V_P^*
-        =\Phi_P(WXW^*).
-    \]
-\end{proof}
-
 \begin{theorem}[Spatial implementation of an isomorphism between corners]%
     \label{thm:corner_star_isomorphism_partial_isometry}
     \lean{Matrix.exists_partial_isometry_implementing_corner_linearEquiv}
@@ -54,28 +21,31 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:corner_compression_partial_isometry_transport}
-    Choose spatial compressions
+    Choose isometries $V_P:\mathbb C^{n_P}\to\mathbb C^D$ and
+    $V_Q:\mathbb C^{n_Q}\to\mathbb C^D$ with $V_PV_P^*=P$ and $V_QV_Q^*=Q$.
+    Then $\Phi_P(X)=V_PXV_P^*$ and $\Phi_Q(X)=V_QXV_Q^*$ are linear
+    isomorphisms from $\MN{n_P}$ and $\MN{n_Q}$ onto the two corners which
+    preserve multiplication and the adjoint, with inverses
+    $Y\mapsto V_P^*YV_P$ and $Y\mapsto V_Q^*YV_Q$. The composite
+    $\Phi_P^{-1}\Psi\Phi_Q$ is a linear isomorphism, so equality of dimensions
+    gives $n_Q^2=n_P^2$, and hence $n_Q=n_P$. It is a star-algebra automorphism
+    of $\MN{n_Q}$, so the unitary Skolem--Noether theorem writes it as
+    $X\mapsto WXW^*$ for a unitary $W$; if $n_Q=0$ there is nothing to prove.
+    Take $U=V_PWV_Q^*$. The identities $V_P^*V_P=I$, $V_Q^*V_Q=I$ and
+    $W^*W=WW^*=I$ give the three support identities, and for
+    $X\in Q\MN DQ$
     \[
-        \Phi_Q:\MN{n_Q}\simeq Q\MN DQ,\qquad
-        \Phi_P:\MN{n_P}\simeq P\MN DP.
+        \Psi(X)=\Phi_P\bigl(W(V_Q^*XV_Q)W^*\bigr)=UXU^*.
     \]
-    The composite $\Phi_P^{-1}\Psi\Phi_Q$ is a linear isomorphism, so equality
-    of dimensions gives $n_Q^2=n_P^2$, and hence $n_Q=n_P$. If this common
-    rank is zero, both projections vanish and the conclusion holds with
-    $U=0$. Otherwise the composite is a star-algebra automorphism of
-    $\MN{n_Q}$. The unitary Skolem--Noether theorem writes it as
-    $X\mapsto WXW^*$ for a unitary $W$. Applying
-    Theorem~\ref{thm:corner_compression_partial_isometry_transport} to $W$
-    gives the required matrix $U$.
 \end{proof}
+
 \begin{theorem}[Middle-factor coefficients of commuting overlapping operators]%
     \label{thm:commuting_overlapping_middle_coefficients}
     \lean{Matrix.middleSlices_commute_of_overlappingLifts_commute}
     \lean{Matrix.leftOverlappingLift}
     \lean{Matrix.rightOverlappingLift}
     \lean{Matrix.operatorBlock}
-    \lean{Matrix.rightMiddleSlice}
+    \lean{Matrix.bipartiteSlice}
     \leanok
     Let $X_{AB}\in\mathbf L(H_A\otimes H_B)$ and
     $Y_{BC}\in\mathbf L(H_B\otimes H_C)$. For fixed outer indices, define
@@ -151,7 +121,7 @@
 \begin{theorem}[Coefficient form of the commuting-overlap spatial decomposition]%
     \label{thm:commuting_overlapping_coefficient_spatial_decomposition}
     \lean{Matrix.exists_middle_spatial_decomposition_of_overlappingLifts_commute}
-    \lean{Matrix.star_rightMiddleSlice}
+    \lean{Matrix.star_bipartiteSlice_of_isHermitian}
     \leanok
     Let $X_{AB}\in\mathbf L(H_A\otimes H_B)$ and
     $Y_{BC}\in\mathbf L(H_B\otimes H_C)$, with $Y_{BC}$ Hermitian, and

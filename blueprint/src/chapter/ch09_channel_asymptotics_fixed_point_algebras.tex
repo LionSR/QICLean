@@ -3,14 +3,6 @@
 \label{sec:fixed_point_algebra}
 %% =========================================================
 
-\begin{definition}[Kraus fixed points]\label{def:kraus_fixed_points}
-    \lean{Kraus.fixedPoints}\leanok
-    \uses{def:kraus_map}
-    The \emph{fixed-point set} of a Kraus map
-    $E(X)=\sum_iK_iXK_i^\dagger$ is
-    $\Fix(E)=\{X\in\MN{D}:E(X)=X\}$.
-\end{definition}
-
 \begin{definition}[Fixed points of a linear map]\label{def:abstract_fixed_points}
     \lean{SchwarzMap.fixedPoints}\leanok
     The fixed-point set of a complex-linear map
@@ -19,20 +11,38 @@
 
 \begin{theorem}[Fixed points lie in the multiplicative domain]
     \label{thm:fixedPoints_in_multiplicativeDomain}
-    \lean{Kraus.fixedPoints_in_multiplicativeDomain}
+    \lean{SchwarzMap.mem_multiplicativeDomain_of_mem_fixedPoints}
     \leanok
-    \uses{def:kraus_fixed_points, def:kraus_adjoint_map, def:tp_kraus,
+    \uses{def:abstract_fixed_points, def:abstract_schwarz_inequality,
         def:abstract_one_sided_multiplicative_domains}
-    Let $E$ be a trace-preserving Kraus map whose Schr{\"o}dinger-picture map has a
-    positive definite fixed point $\rho>0$.
-    Then every adjoint fixed point belongs to the multiplicative domain of the
-    adjoint Kraus family.
+    Let $E:\MN{D}\to\MN{D}$ be a positive linear map satisfying the Schwarz
+    inequality whose trace-pairing adjoint $E^*$ has a positive definite fixed
+    point $\rho>0$.
+    Then every fixed point of $E$ belongs to the multiplicative domain of $E$.
 \end{theorem}
 
 \begin{proof}\leanok
-    The Kadison--Schwarz equality for fixed points forces both one-sided
-    multiplicative identities, so the fixed point lies in the full
-    multiplicative domain.
+    \uses{lem:posDef_weighted_trace_faithful, thm:abstract_md_characterization}
+    Positivity gives $E(X^\dagger)=E(X)^\dagger=X^\dagger$ for every fixed
+    point $X$, and the Schwarz inequality makes the gap
+    $\Delta_X=E(X^\dagger X)-E(X^\dagger)E(X)=E(X^\dagger X)-X^\dagger X$
+    positive semidefinite. Since $E^*(\rho)=\rho$, the trace-pairing
+    identity gives
+    \begin{align}
+        \tr(\rho\,\Delta_X)
+         & = \tr\!\left(\rho\,E(X^\dagger X)\right)
+             - \tr\!\left(\rho\,X^\dagger X\right)
+           = \tr\!\left(E^*(\rho)\,X^\dagger X\right)
+             - \tr\!\left(\rho\,X^\dagger X\right)
+           = 0.
+        \notag
+    \end{align}
+    Lemma~\ref{lem:posDef_weighted_trace_faithful} therefore forces
+    $\Delta_X=0$, i.e., $E(X^\dagger X)=E(X)^\dagger E(X)$. Replacing $X$
+    by the fixed point $X^\dagger$ gives the symmetric equality
+    $E(XX^\dagger)=E(X)E(X)^\dagger$, so
+    Theorem~\ref{thm:abstract_md_characterization} places $X$ in the
+    multiplicative domain of $E$.
 \end{proof}
 
 \begin{theorem}[Fixed-point algebra after choosing a faithful invariant weight]
@@ -123,47 +133,34 @@
     $*$-subalgebra.
 \end{proof}
 
-\begin{remark}[Kraus specialization]
-    \lean{Kraus.fixedPointsStarSubalgebra}\leanok
-    For a unital Kraus map whose adjoint has a positive definite fixed point,
-    the weighted Kadison--Schwarz equality gives directly that its fixed
-    points form a $*$-subalgebra.
-\end{remark}
-
 \begin{remark}\leanok
-    Theorem~\ref{thm:fixedPoints_in_multiplicativeDomain} is the
-    trace-preserving Heisenberg-picture counterpart of the same
-    multiplicative-domain argument.
+    In the trace-preserving Heisenberg picture, applying
+    Theorem~\ref{thm:fixedPoints_in_multiplicativeDomain} to the unital
+    adjoint map places every adjoint fixed point in its multiplicative domain.
 \end{remark}
 
 \begin{theorem}[Projected elements lie in the multiplicative domain]
     \label{thm:map_mem_multiplicativeDomain_of_idempotent}
-    \lean{Kraus.map_mem_multiplicativeDomain_of_idempotent}\leanok
-    \uses{def:kraus_fixed_points, def:kraus_adjoint_map, def:unital_kraus,
+    \lean{SchwarzMap.map_mem_multiplicativeDomain_of_idempotent}\leanok
+    \uses{def:abstract_fixed_points, def:abstract_schwarz_inequality,
         def:abstract_one_sided_multiplicative_domains}
-    Let $E$ be a unital Kraus map whose adjoint map has a positive definite
-    fixed point, and suppose $E^2=E$. Then $E(X)$ lies in the multiplicative
-    domain of $E$ for every $X\in\MN{D}$.
+    Let $E:\MN{D}\to\MN{D}$ be a positive linear map satisfying the Schwarz
+    inequality whose trace-pairing adjoint $E^*$ has a positive definite fixed
+    point, and suppose $E^2=E$. Then $E(X)$ lies in the multiplicative domain
+    of $E$ for every $X\in\MN{D}$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:fixedPointsStarSubalgebra}
+    \uses{thm:fixedPoints_in_multiplicativeDomain}
     Idempotence gives $E(E(X))=E(X)$, so $E(X)$ is a fixed point.
-    By the argument in Theorem~\ref{thm:fixedPointsStarSubalgebra}, the
-    Kadison--Schwarz gap for the fixed point $E(X)$ vanishes, hence
-    $E(E(X)^\dagger E(X))=E(X)^\dagger E(X)$.
-    Fixed points are closed under adjoints, so the same argument applied to
-    $E(X)^\dagger$ gives
-    $E(E(X)E(X)^\dagger)=E(X)E(X)^\dagger$.
-    The vanishing of both Kadison--Schwarz gaps, again by the argument of
-    Theorem~\ref{thm:fixedPointsStarSubalgebra}, places $E(X)$ in the
-    multiplicative domain.
+    Theorem~\ref{thm:fixedPoints_in_multiplicativeDomain} therefore places
+    $E(X)$ in the multiplicative domain of $E$.
 \end{proof}
 
 \begin{theorem}[Choi--Effros projected product]
     \label{thm:choi_effros_sandwich}
-    \lean{Kraus.choi_effros_sandwich}\leanok
-    \uses{def:kraus_fixed_points, def:kraus_map}
+    \lean{SchwarzMap.choi_effros_sandwich}\leanok
+    \uses{def:abstract_fixed_points, def:abstract_schwarz_inequality}
     Under the same hypotheses, for all $X,Y\in\MN{D}$,
     $E(E(X)E(Y))=E(X)E(Y)$.
 \end{theorem}
@@ -189,7 +186,7 @@ Theorems~\ref{thm:choi_effros_left}, \ref{thm:choi_effros_right}, and
 
 \begin{theorem}[Fixed points form a $*$-subalgebra in the Heisenberg picture]
     \label{thm:adjointFixedPointsStarSubalgebra}
-    \lean{Kraus.adjointFixedPointsStarSubalgebra, Kraus.fixedPoints_starSubalgebra}\leanok
+    \lean{Kraus.adjointFixedPointsStarSubalgebra}\leanok
     \uses{def:adjoint_fixed_points, def:tp_kraus}
     If the Kraus map is trace-preserving and has a positive definite
     fixed point $\rho>0$ with $E(\rho)=\rho$, then $\Fix(E^*)$ is a

@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
+public import Mathlib.LinearAlgebra.Matrix.Stochastic
+public import QICLean.Init.EmptyIndex
 import QICLean.Algebra.Combinatorics.FinSum
 import QICLean.Algebra.PerronFrobenius.Idempotent
-import QICLean.Algebra.PerronFrobenius.Substochastic
 
 /-!
 # Perron eigenvector for a primitive matrix with `T² = T³`
@@ -16,12 +20,12 @@ primitive real matrix `T` satisfying `T² = T³`, and the induced diagonal conju
 Case-I singleton-sector route:
 the paper's own citation-based step from primitivity and constant positive-power traces to
 a rank-one factorization is not valid in general (a counterexample is recorded in
-`QICLean/Archive/PerronFrobeniusRankOneCounterexample.lean` and
+TNLean, `TNLean/Archive/PerronFrobeniusRankOneCounterexample.lean`, and
 `docs/paper-gaps/cpgsv17_pf_rank_one.tex`); this file supplies the correct Perron-vector
 ingredient consumed by `trace_pow_similarity_diagonal`
-(`QICLean/MPS/MPDO/LemmaC5CaseI.lean`) for the corrected, source-faithful replacement
-argument, which instead exploits the tensor's normality hypothesis through the
-asymptotic overlap route.
+(TNLean, `TNLean/MPS/MPDO/CyclicActiveSector/LemmaC5CaseI.lean`) for the corrected,
+source-faithful replacement argument, which instead exploits the tensor's normality
+hypothesis through the asymptotic overlap route.
 
 The construction is elementary: `T² = T³` and primitivity already give (via
 `IsPrimitive.exists_pos_pow_two_eq_vecMulVec_of_pow_two_eq_pow_three`) a positive rank-one
@@ -37,6 +41,8 @@ on the probability simplex) is needed for this specialized case.
 * `Matrix.IsPrimitive.exists_rowStochastic_diagonal_conj_of_pow_two_eq_pow_three`: the
   diagonal conjugate of `T` by this eigenvector is row-stochastic and primitive.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

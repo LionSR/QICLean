@@ -3,17 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+module
+
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.ManyBody.Sites.Config
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Sites.Lattice.Plane
 import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.ManyBody.Sites.Lattice.SupportCounting
-import QICLean.ManyBody.Sites.Config
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Sites.Lattice.Plane
-import QICLean.ManyBody.Sites.PlacedConfiguration
 
 /-!
 # Regional entropy and the boundary of a cut in a planar domain
@@ -69,6 +67,8 @@ endpoint-boundary forms, with factors four and two:
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
 
+@[expose] public section
+
 section ZeroBoundary
 
 open Matrix
@@ -118,7 +118,8 @@ theorem regionEntropy_eq_zero_of_edgeBoundary_eq_empty (h : PlaneInteraction Λ 
     (hA : edgeBoundary (planeDomainGraph Λ) A = ∅) : ManyBody.regionEntropy Ω A = 0 :=
   Interaction.entropy_eq_zero_of_forall_subset_or_disjoint (Φ := h) hh hΔ hΩ hgap hspan (B := A)
     fun X ↦
-    ManyBody.subset_or_disjoint_of_edgeBoundary_eq_empty hA fun _ hx _ hy ↦ X.2.reachable hx hy
+    ManyBody.subset_or_disjoint_of_edgeBoundary_eq_empty hA fun _ hx _ hy ↦
+      X.property.reachable hx hy
 
 /-- **Range zero** (area-law preprint, `01-preliminaries.tex` lines 118–120). For
 `R = 0` the Hamiltonian is a sum of on-site terms and every regional entropy of
@@ -131,7 +132,7 @@ theorem regionEntropy_eq_zero_of_range_eq_zero (h : PlaneInteraction Λ q 0)
     ManyBody.regionEntropy Ω A = 0 := by
   refine Interaction.entropy_eq_zero_of_forall_subset_or_disjoint (Φ := h) hh hΔ hΩ hgap hspan
     (B := A) fun X ↦ ?_
-  obtain ⟨x, hx⟩ := Finset.card_eq_one.mp ((isAdmissibleSupport_zero_iff Λ X.1).mp X.2)
+  obtain ⟨x, hx⟩ := Finset.card_eq_one.mp ((isAdmissibleSupport_zero_iff Λ X.val).mp X.property)
   rw [hx]
   by_cases hxA : x ∈ A
   · exact Or.inl (Finset.singleton_subset_iff.mpr hxA)

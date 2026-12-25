@@ -3,23 +3,25 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Algebra.Bilinear
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Algebra.FreeMonoid.Basic
-import Mathlib.Algebra.MonoidAlgebra.Basic
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.LinearAlgebra.Quotient.Basic
+module
+
+public import Mathlib.Algebra.Algebra.Bilinear
+public import Mathlib.Algebra.FreeMonoid.Basic
+public import Mathlib.Algebra.MonoidAlgebra.Basic
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.Quotient.Basic
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.RingTheory.Noetherian.Basic
+public import Mathlib.RingTheory.SimpleModule.Basic
+public import QICLean.Algebra.Module.Subquotient
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.RepresentationTheory.AlgebraRepresentation.Basic
 import Mathlib.RingTheory.SimpleModule.Rank
 import QICLean.Algebra.Nilpotent.NilMatrixSubalgebra
 import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
-import Mathlib.RepresentationTheory.AlgebraRepresentation.Basic
-import Mathlib.RingTheory.SimpleModule.Basic
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.RingTheory.Noetherian.Basic
-import QICLean.Algebra.Module.Subquotient
 
 /-!
 # The word algebra of an alphabet
@@ -71,6 +73,8 @@ Moved from TNLean, `TNLean/MPS/FundamentalTheorem/WordModule/SimpleSeparation.le
 `TNLean/MPS/FundamentalTheorem/Compression/LabelledFlag.lean`,
 `TNLean/MPS/FundamentalTheorem/Arbitrary/Basic.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 /-- The word algebra on the alphabet `ι`: the monoid algebra of the free monoid, i.e. the
 free unital associative `ℂ`-algebra with one generator for each letter of `ι` and the words as a
@@ -185,7 +189,7 @@ lemma smul_eq_aug_smul (h0 : ∀ (i : ι) (m : M), (ofWord [i] : WordAlgebra ι)
     | cons i w =>
       simp only [reduceCtorEq, ite_false, map_zero]
       ext m
-      rw [ofWord_cons, map_mul, Module.End.mul_apply, Algebra.lsmul_apply, Algebra.lsmul_apply, h0]
+      rw [ofWord_cons, map_mul, mul_apply_eq_comp, Algebra.lsmul_apply, Algebra.lsmul_apply, h0]
       simp
   have := congrArg (fun f : WordAlgebra ι →ₐ[ℂ] Module.End ℂ M => f p m) key
   simpa [Algebra.ofId_apply] using this
@@ -370,7 +374,6 @@ theorem exists_smul_eq_of_isSimpleModule (g : Q →ₗ[ℂ] Q) :
     IsSimpleModule.algebraMap_end_bijective_of_isAlgClosed (k := ℂ) (A := R) (V := Q)
   -- `Q` is finite over its commutant, which consists of scalars.
   have : Module.Finite (Module.End R Q) Q := by
-    have : RingHomSurjective (algebraMap ℂ (Module.End R Q)) := ⟨hSchur.2⟩
     let f : Q →ₛₗ[algebraMap ℂ (Module.End R Q)] Q :=
       LinearMap.mk (toAddHom := AddMonoidHom.id Q) (map_smul' := by
         intro c v

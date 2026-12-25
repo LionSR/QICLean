@@ -3,14 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Pi
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Basis.Defs
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.Analysis.InnerProductSpace.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.DirectSum.LinearMap
+import Mathlib.LinearAlgebra.FreeModule.PID
 import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
@@ -19,8 +23,15 @@ import Mathlib.Analysis.InnerProductSpace.Basic
 A subspace of dimension at most `D` is contained in the span of a family of `D` of its own
 vectors. Applied to the slices of a bipartite vector, whose span has dimension at most the
 Schmidt rank across the cut, it gives `D` slices, indexed by `Fin D`, that span all of them.
+Conversely, a linearly independent family of vectors of a subspace bounds its dimension from
+below, and spans it when the dimension is at most the size of the family.
 
-Moved from TNLean, `TNLean/Algebra/FinSpanOfFinrank.lean` at commit `49b78ed821` (Apache-2.0).
+This module also collects split-coordinate block-diagonalization for an internal direct sum
+of invariant subspaces (`LinearMap.toMatrix_ofEquivFun` and
+`exists_linearEquiv_blockDiagonal_of_isInternal`).
+
+Moved from TNLean, `TNLean/Algebra/FinSpanOfFinrank.lean` and
+`TNLean/Algebra/BlockDiagonalGauge.lean` at commit `49b78ed821` (Apache-2.0).
 
 Moved from TNLean, `TNLean/MPS/FundamentalTheorem/WordModule/FiniteTraceTest.lean` at commit
 `021ba0bd19` (Apache-2.0).
@@ -29,6 +40,8 @@ Moved from TNLean,
 `TNLean/MPS/AreaLaw/LowEnergyAlgorithm/ImprovingFamily/NestedChebyshevWordViability.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Module
 
@@ -49,6 +62,44 @@ theorem Submodule.exists_fin_span_of_finrank_le {K M : Type*} [Field K] [AddComm
   refine Eq.trans ?_ hgw
   rw [LinearMap.pi_apply_eq_sum_univ g]
   simp
+
+/-- A subspace containing a linearly independent family has at least the dimension of its
+size. -/
+theorem LinearIndependent.card_le_finrank_of_mem {K V ι : Type*} [DivisionRing K]
+    [AddCommGroup V] [Module K V] [FiniteDimensional K V] [Fintype ι] {v : ι → V}
+    (hv : LinearIndependent K v) {T : Submodule K V} (hvT : ∀ i, v i ∈ T) :
+    Fintype.card ι ≤ finrank K T := by
+  rw [← finrank_span_eq_card hv]
+  exact Submodule.finrank_mono (Submodule.span_le.2 (Set.range_subset_iff.2 hvT))
+
+/-- A linearly independent family of vectors of a subspace spans it when the dimension of the
+subspace is at most the size of the family. -/
+theorem LinearIndependent.span_range_eq_of_finrank_le {K V ι : Type*} [DivisionRing K]
+    [AddCommGroup V] [Module K V] [FiniteDimensional K V] [Fintype ι] {v : ι → V}
+    (hv : LinearIndependent K v) {T : Submodule K V} (hvT : ∀ i, v i ∈ T)
+    (hT : finrank K T ≤ Fintype.card ι) : Submodule.span K (Set.range v) = T :=
+  Submodule.eq_of_le_of_finrank_le (Submodule.span_le.2 (Set.range_subset_iff.2 hvT))
+    (hT.trans_eq (finrank_span_eq_card hv).symm)
+
+/-- A subspace of dimension larger than the size of a family of vectors has an element outside the
+span of the family. -/
+theorem Submodule.exists_mem_notMem_span_range {K V ι : Type*} [DivisionRing K]
+    [AddCommGroup V] [Module K V] [Fintype ι] (T : Submodule K V) (v : ι → V)
+    (h : Fintype.card ι < finrank K T) : ∃ x ∈ T, x ∉ Submodule.span K (Set.range v) := by
+  by_contra! hle
+  have : FiniteDimensional K (Submodule.span K (Set.range v)) :=
+    FiniteDimensional.span_of_finite K (Set.finite_range v)
+  have h1 := Submodule.finrank_mono (show T ≤ Submodule.span K (Set.range v) from hle)
+  have h2 : finrank K (Submodule.span K (Set.range v)) ≤ Fintype.card ι := finrank_range_le_card v
+  omega
+
+/-- A linearly independent family is extended by a vector of any subspace whose dimension is larger
+than the size of the family. -/
+theorem LinearIndependent.exists_snoc_mem {K V : Type*} [DivisionRing K] [AddCommGroup V]
+    [Module K V] {n : ℕ} {v : Fin n → V} (hv : LinearIndependent K v) {T : Submodule K V}
+    (h : n < finrank K T) : ∃ x ∈ T, LinearIndependent K (Fin.snoc v x : Fin (n + 1) → V) := by
+  obtain ⟨x, hx, hxv⟩ := T.exists_mem_notMem_span_range v (by simpa using h)
+  exact ⟨x, hx, linearIndependent_finSnoc.mpr ⟨hv, hxv⟩⟩
 
 section
 
@@ -183,3 +234,38 @@ theorem Submodule.iSup_map_ofFn_prod_fin_one {M ι : Type*} [NormedAddCommGroup 
 end
 
 end
+
+section DirectSumBlockDiagonal
+
+open scoped Matrix
+
+/-- The matrix of an endomorphism in the basis attached to a coordinate isomorphism `e` is the
+standard matrix of the endomorphism conjugated by `e`. -/
+theorem LinearMap.toMatrix_ofEquivFun {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    [Fintype ι] [DecidableEq ι] (e : M ≃ₗ[R] (ι → R)) (g : M →ₗ[R] M) :
+    LinearMap.toMatrix (Module.Basis.ofEquivFun e) (Module.Basis.ofEquivFun e) g =
+      LinearMap.toMatrix' (e.conj g) := by
+  ext i j
+  rw [LinearMap.toMatrix_apply, LinearMap.toMatrix'_apply, Module.Basis.ofEquivFun_repr_apply,
+    Module.Basis.coe_ofEquivFun, LinearEquiv.conj_apply_apply]
+
+/-- **Block-diagonal coordinates**. If `V` is the internal direct sum of subspaces `W k`
+preserved by every endomorphism `f i`, then the coordinates assembled from coordinates `ψ k` on
+the summands turn every `f i` into a block-diagonal matrix whose `k`-th diagonal block is the
+matrix of the restriction of `f i` to `W k`. -/
+theorem exists_linearEquiv_blockDiagonal_of_isInternal {K V γ ι : Type*} [Field K]
+    [AddCommGroup V] [Module K V] [Fintype ι] [DecidableEq ι] {W : ι → Submodule K V}
+    (hW : DirectSum.IsInternal W) (n : ι → ℕ) (ψ : ∀ k, W k ≃ₗ[K] (Fin (n k) → K))
+    (f : γ → Module.End K V) (hf : ∀ (i : γ) (k : ι), Set.MapsTo (f i) (W k) (W k)) :
+    ∃ e : V ≃ₗ[K] ((Σ k : ι, Fin (n k)) → K), ∀ i : γ,
+      LinearMap.toMatrix' (e.conj (f i)) =
+        Matrix.blockDiagonal' fun k =>
+          LinearMap.toMatrix' ((ψ k).conj ((f i).restrict (hf i k))) := by
+  classical
+  set b : ∀ k, Module.Basis (Fin (n k)) K (W k) := fun k => Module.Basis.ofEquivFun (ψ k) with hb
+  refine ⟨(hW.collectedBasis b).equivFun, fun i => ?_⟩
+  rw [← LinearMap.toMatrix_ofEquivFun, Module.Basis.ofEquivFun_equivFun,
+    LinearMap.toMatrix_directSum_collectedBasis_eq_blockDiagonal' hW hW b b (hf i)]
+  exact congrArg Matrix.blockDiagonal' (funext fun k => by rw [hb, LinearMap.toMatrix_ofEquivFun])
+
+end DirectSumBlockDiagonal

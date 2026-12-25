@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
-import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Combinatorics.SimpleGraph.Walk.Decomp
-import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Decomp
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
-import Mathlib.Combinatorics.SimpleGraph.Finite
 
 /-!
 # Connected vertex sets of a graph of bounded degree
@@ -34,6 +36,8 @@ the namespace `SimpleGraph`.
 * `SimpleGraph.exists_coloring_list_of_forall_degree_le`,
   `SimpleGraph.colorable_succ_of_forall_degree_le`: greedy colouring of a graph of bounded degree.
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 
@@ -207,7 +211,7 @@ way, so that one sweep is a product of at most `d + 1` layers of terms with disj
 ### References
 
 * Reading note *Entanglement across a cut in two-dimensional frustration-free ground states*,
-  November 18, 2026, `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`,
+  November 18, 2026, TNLean `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`,
   paragraph "Contraction in one sweep": "Color it in `χ ≤ d + 1` colors".
 
 Moved from TNLean, `TNLean/Algebra/GreedyColoring.lean` at commit `49b78ed821` (Apache-2.0).
@@ -246,7 +250,7 @@ theorem exists_coloring_list_of_forall_degree_le {d : ℕ} (hd : ∀ v, G.degree
       ((List.mem_cons.mp hw).resolve_left hwv) huw
 
 /-- **Greedy colouring.** A finite graph of maximum degree at most `d` is `d + 1` colourable.
-Source: `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, paragraph
+Source: TNLean `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, paragraph
 "Contraction in one sweep". -/
 theorem colorable_succ_of_forall_degree_le {d : ℕ} (hd : ∀ v, G.degree v ≤ d) :
     G.Colorable (d + 1) := by

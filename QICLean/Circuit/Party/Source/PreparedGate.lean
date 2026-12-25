@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Source.PreparedSourceGate
+module
+
+public import QICLean.Circuit.Party.Source.PreparedSourceGate
+public import QICLean.Circuit.Party.Syntax.OnCell
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Chronological compositions of source-prepared gates
@@ -21,10 +25,8 @@ touched gate is a label of the gate, and there is one choice elsewhere. Their co
 on `done`, `gate`, `localOp`, `localOps` and `comp` hold by `rfl`. A framed source circuit has
 the choices and coefficients of the circuit, and its branches are `1 ⊗` the branches
 (`SourceCircuit.op_partialWord_frame`). The branches weighted by their coefficients sum to the
-operator of the circuit read on the blocks (`SourceCircuit.sum_coefficient_smul_op_partialWord`):
-at a touched gate the sum over the labels is the weighted sum of the branches of the prepared
-gate, at an untouched gate there is one branch, the whole gate, and a composition multiplies the
-two sums.
+operator of the circuit read on the blocks (`SourceCircuit.sum_coefficient_smul_op_partialWord`
+in `Compression/PartialExpansion/Substitution`).
 
 ## Main definitions
 
@@ -40,8 +42,6 @@ two sums.
 * `QuantumCircuit.Party.SourceCircuit.op_partialWord_gate_of_isTouched`,
   `QuantumCircuit.Party.SourceCircuit.op_partialWord_gate_of_not_isTouched` — the branch at a
   gate.
-* `QuantumCircuit.Party.SourceCircuit.sum_coefficient_smul_op_partialWord` — the partial expansion
-  sums to the circuit.
 * `QuantumCircuit.Party.SourceCircuit.op_frame`,
   `QuantumCircuit.Party.SourceCircuit.coefficient_frame`,
   `QuantumCircuit.Party.SourceCircuit.op_partialWord_frame` — framing.
@@ -51,6 +51,8 @@ two sums.
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 21–36, 133–151, 233–267 and 351–417 (equation `eq:compression-choice-cost`).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator
@@ -199,54 +201,16 @@ noncomputable def partialWord [Fintype P] (A : P → Bool) : {X Y : P → Type} 
 
 variable (A : P → Bool) {X Y Z : P → Type} [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
 
-omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- The empty circuit has one choice. -/
-@[simp] theorem choices_done : Choices A (PartyCircuit.done X : SourceCircuit X X) = Unit :=
-  rfl
-
-/-- A choice of a composition is a choice of each part. -/
-@[simp] theorem choices_comp (w : SourceCircuit X Y) (w' : SourceCircuit Y Z) :
-    Choices A (PartyCircuit.comp w w') = (Choices A w × Choices A w') :=
-  rfl
-
-/-- A local operation has one choice. -/
-@[simp] theorem choices_localOp (p : P) (hY : ∀ s ≠ p, Y s = X s) (U : Matrix (Y p) (X p) ℂ) :
-    Choices A (PartyCircuit.localOp p hY U : SourceCircuit X Y) = Unit :=
-  rfl
-
-/-- Local operations at every party have one choice. -/
-@[simp] theorem choices_localOps (U : ∀ p, Matrix (Y p) (X p) ℂ) :
-    Choices A (PartyCircuit.localOps U : SourceCircuit X Y) = Unit :=
-  rfl
-
 /-- The choices at one gate: its labels when the gate is touched, one choice otherwise. -/
 @[simp] theorem choices_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : PreparedGate D X Y) :
     Choices A (PartyCircuit.gate D hY g : SourceCircuit X Y) =
       if PreparedGate.IsTouched A D then g.ι else Unit :=
   rfl
 
-omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- The coefficient of the empty circuit is `1`. -/
-@[simp] theorem coefficient_done (ξ : Choices A (PartyCircuit.done X : SourceCircuit X X)) :
-    coefficient A (PartyCircuit.done X : SourceCircuit X X) ξ = 1 :=
-  rfl
-
 /-- The coefficient of a composition is the product of the coefficients of its parts. -/
 @[simp] theorem coefficient_comp (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
     (ξ : Choices A (PartyCircuit.comp w w')) :
     coefficient A (PartyCircuit.comp w w') ξ = coefficient A w ξ.1 * coefficient A w' ξ.2 :=
-  rfl
-
-/-- The coefficient of a local operation is `1`. -/
-@[simp] theorem coefficient_localOp (p : P) (hY : ∀ s ≠ p, Y s = X s)
-    (U : Matrix (Y p) (X p) ℂ) (ξ : Choices A (PartyCircuit.localOp p hY U : SourceCircuit X Y)) :
-    coefficient A (PartyCircuit.localOp p hY U : SourceCircuit X Y) ξ = 1 :=
-  rfl
-
-/-- The coefficient of local operations at every party is `1`. -/
-@[simp] theorem coefficient_localOps (U : ∀ p, Matrix (Y p) (X p) ℂ)
-    (ξ : Choices A (PartyCircuit.localOps U : SourceCircuit X Y)) :
-    coefficient A (PartyCircuit.localOps U : SourceCircuit X Y) ξ = 1 :=
   rfl
 
 /-- The coefficient at a gate: the coefficient of the chosen label when the gate is touched. -/
@@ -259,12 +223,6 @@ theorem coefficient_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : Prepa
 section PartialWord
 
 variable [Fintype P] [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)]
-
-omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- The branch of the empty circuit is the empty word. -/
-@[simp] theorem partialWord_done (ξ : Choices A (PartyCircuit.done X : SourceCircuit X X)) :
-    partialWord A (PartyCircuit.done X : SourceCircuit X X) ξ = PartyCircuit.done _ :=
-  rfl
 
 /-- The branch of a composition is the composition of the branches of its parts. -/
 @[simp] theorem partialWord_comp (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
@@ -432,74 +390,6 @@ theorem op_partialWord_frame [Fintype P] : {X Y : P → Type} → [∀ p, Fintyp
     rfl
 
 end Frame
-
-end SourceCircuit
-
-/-! ### The sum of a partial expansion -/
-
-namespace SourceCircuit
-
-/-- **The partial expansion sums to the circuit.** The weighted sum, over the choices of branch
-labels at the gates meeting the affected parties `A`, of the branches of the partial expansion is
-the operator of the source circuit, read on the affected parties and the exterior party along
-`blockConfigEquiv`. Source: Theorem 5.2, `04-compression.tex`, lines 353–361 and 415–417. -/
-theorem sum_coefficient_smul_op_partialWord [Fintype P] (A : P → Bool) :
-    {X Y : P → Type} → [∀ s, Fintype (X s)] → [∀ s, DecidableEq (X s)] →
-    (w : SourceCircuit X Y) →
-      ∑ ξ, coefficient A w ξ • Word.op (partialWord A w ξ) =
-        reindex (blockConfigEquiv (affectedOwner A) Y).symm
-          (blockConfigEquiv (affectedOwner A) X).symm w.op
-  | _, _, _, _, PartyCircuit.done X => by
-    change ∑ _ξ : Unit, (1 : ℂ) • Word.op (PartyCircuit.done _) = _
-    rw [Fintype.sum_unique, one_smul, Word.op, PartyCircuit.op_done, SourceCircuit.op,
-      PartyCircuit.op_done]
-    ext
-    simp [Matrix.one_apply]
-  | _, _, _, _, PartyCircuit.gate D hY g => by
-    rw [SourceCircuit.op_gate]
-    by_cases h : PreparedGate.IsTouched A D
-    · let e : Choices A (PartyCircuit.gate D hY g : SourceCircuit _ _) ≃ g.ι :=
-        Equiv.cast (ite_eq_left h)
-      simp only [coefficient_gate, dite_eq_left h, op_partialWord_gate_of_isTouched A D hY g h]
-      refine (Fintype.sum_equiv e _
-        (fun i ↦ g.coeff i • reindex (blockConfigEquiv (affectedOwner A) _).symm
-          (blockConfigEquiv (affectedOwner A) _).symm
-          (placeBetween D hY (g.gate.branchWord i).op)) fun _ ↦ rfl).trans ?_
-      rw [show g.gate.eval = ∑ i, g.coeff i • (g.gate.branchWord i).op from rfl,
-        placeBetween_sum]
-      simp only [placeBetween_smul, reindex_apply, submatrix_sum, submatrix_smul, Pi.smul_apply]
-    · let e : Choices A (PartyCircuit.gate D hY g : SourceCircuit _ _) ≃ Unit :=
-        Equiv.cast (ite_eq_right h)
-      refine (Fintype.sum_equiv e _
-        (fun _ ↦ reindex (blockConfigEquiv (affectedOwner A) _).symm
-          (blockConfigEquiv (affectedOwner A) _).symm (placeBetween D hY g.gate.eval))
-        fun ξ ↦ by
-          rw [coefficient_gate, dite_eq_right h, one_smul,
-            op_partialWord_gate_of_not_isTouched A D hY g h]).trans ?_
-      exact Fintype.sum_unique _
-  | _, _, _, _, PartyCircuit.localOp p hY U => by
-    change ∑ _ξ : Unit, (1 : ℂ) • Word.op (Word.coarsen (affectedOwner A)
-      (PartyCircuit.localOp p hY U : Word _ _)) = _
-    rw [Fintype.sum_unique, one_smul, Word.op_coarsen, Word.op, PartyCircuit.op_localOp,
-      SourceCircuit.op, PartyCircuit.op_localOp]
-  | _, _, _, _, PartyCircuit.localOps U => by
-    change ∑ _ξ : Unit, (1 : ℂ) • Word.op (Word.coarsen (affectedOwner A)
-      (PartyCircuit.localOps U : Word _ _)) = _
-    rw [Fintype.sum_unique, one_smul, Word.op_coarsen, Word.op, PartyCircuit.op_localOps,
-      SourceCircuit.op, PartyCircuit.op_localOps]
-  | _, _, _, _, PartyCircuit.comp c c' => by
-    have key : ∑ ξ, coefficient A (PartyCircuit.comp c c') ξ •
-          Word.op (partialWord A (PartyCircuit.comp c c') ξ) =
-        (∑ ξ', coefficient A c' ξ' • Word.op (partialWord A c' ξ')) *
-          ∑ ξ, coefficient A c ξ • Word.op (partialWord A c ξ) := by
-      simp only [Matrix.sum_mul, Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul,
-        Finset.smul_sum, smul_smul]
-      refine (Fintype.sum_prod_type _).trans
-        (Finset.sum_congr rfl fun ξ _ ↦ Finset.sum_congr rfl fun ξ' _ ↦ ?_)
-      exact congrArg ((coefficient A c ξ * coefficient A c' ξ') • ·) (Word.op_comp _ _)
-    rw [key, sum_coefficient_smul_op_partialWord A c, sum_coefficient_smul_op_partialWord A c',
-      reindex_apply, reindex_apply, submatrix_mul_equiv, reindex_apply]
-    simp only [SourceCircuit.op, PartyCircuit.op_comp]
 
 end SourceCircuit
 

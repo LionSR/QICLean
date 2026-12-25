@@ -3,11 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Peripheral.Projection.SpectralProjection
 import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
 import QICLean.Channel.Irreducible.Ergodicity
 import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
 import QICLean.Channel.Schwarz.Closure
 import Mathlib.LinearAlgebra.Eigenspace.Zero
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
 
 /-!
 # Primitive positive maps: Wolf Theorem 6.7
@@ -24,7 +31,9 @@ dimension conventions are documented in
 `docs/paper-gaps/wolf_theorem67_positive_iterates.tex`.
 -/
 
-open Filter Matrix TNLean
+@[expose] public section
+
+open Filter Matrix
 open scoped Topology Matrix ComplexOrder MatrixOrder Matrix.Norms.Frobenius
 
 noncomputable section
@@ -38,7 +47,7 @@ attribute [local instance]
 
 namespace WolfTheorem67
 
-variable {D : ℕ} [NeZero D]
+variable {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 local notation "End" => Module.End ℂ Mat
@@ -67,7 +76,6 @@ def HasSimpleFaithfulPeripheralSpectrum (T : End) : Prop :=
   ∃ σ ∈ densityMatrices D, σ.PosDef ∧ T σ = σ ∧
     T.peripheralSubspace = ℂ ∙ σ
 
-omit [NeZero D] in
 /-- The generalized peripheral-line condition is exactly the literal spectral
 clause of Wolf Theorem 6.7(4): the peripheral set is `{1}`, the root `1` of
 the characteristic polynomial has multiplicity one, and its eigenvector can
@@ -117,34 +125,6 @@ theorem simpleFaithfulPeripheralSpectrum_iff
           (Module.End.mem_eigenspace_iff.mpr (by simpa using hσfix)))
     · rw [finrank_span_singleton hσne, LinearMap.finrank_maxGenEigenspace_eq, hmult]
 
-omit [NeZero D] in
-private theorem irreducible_of_fixed_density_posDef
-    (T : End) (hT : IsPositiveMap T) (hTP : IsTracePreservingMap T)
-    (hfixed : ∀ ρ ∈ densityMatrices D, T ρ = ρ → ρ.PosDef) :
-    IsIrreducibleMap T := by
-  intro P hP hpres
-  by_cases hP0 : P = 0
-  · exact Or.inl hP0
-  right
-  obtain ⟨ρ, hρ, hcorner, hfix⟩ :=
-    IsPositiveMap.exists_fixed_density_of_preserves_compression
-      T hT hTP hP hP0 hpres
-  have hρunit := (hfixed ρ hρ hfix).isUnit
-  have hdet : Matrix.det P ≠ 0 := by
-    intro hz
-    have heq := congrArg Matrix.det hcorner
-    simp only [Matrix.det_mul, hz, zero_mul] at heq
-    exact ((Matrix.isUnit_iff_isUnit_det ρ).mp hρunit).ne_zero heq.symm
-  exact (IsIdempotentElem.iff_eq_one_of_isUnit
-    ((Matrix.isUnit_iff_isUnit_det P).mpr (isUnit_iff_ne_zero.mpr hdet))).mp hP.2
-
-omit [NeZero D] in
-private theorem pow_apply_fixed {T : End} {ρ : Mat} (hρ : T ρ = ρ) (n : ℕ) :
-    (T ^ n) ρ = ρ := by
-  induction n with
-  | zero => simp
-  | succ n ih => simpa only [pow_succ', Module.End.mul_apply, ih] using hρ
-
 /-- Wolf Theorem 6.7, (1) implies (2). Compactness of the density matrices
 passes the strict-positivity conclusion through the recurrent subsequence. -/
 theorem irreduciblePowers_of_strictlyPositivePower
@@ -156,17 +136,17 @@ theorem irreduciblePowers_of_strictlyPositivePower
     ⟨hT.pow m ρ hρ.1, (hTP.pow m ρ).trans hρ.2⟩
   constructor
   · intro k hk
-    apply irreducible_of_fixed_density_posDef (T ^ k) (hT.pow k) (hTP.pow k)
+    refine (hT.pow k).isIrreducibleMap_of_forall_fixed_density_posDef (hTP.pow k) ?_
     intro ρ hρ hfix
-    have hkn : n ≤ k * n := by nlinarith
+    have hkn : n ≤ k * n := by nlinarith only [hk]
     have heq : (T ^ n) ((T ^ (k * n - n)) ρ) = ρ := by
-      rw [← Module.End.mul_apply, ← pow_add, Nat.add_sub_of_le hkn, pow_mul]
-      exact pow_apply_fixed hfix n
+      rw [← mul_apply_eq_comp, ← pow_add, Nat.add_sub_of_le hkn, pow_mul]
+      rw [pow_apply_eq_iterate, Function.iterate_fixed hfix]
     rw [← heq]
     exact hn _ (hmem _ hρ)
-  · apply irreducible_of_fixed_density_posDef T.peripheralProjection
-      (hT.peripheralProjection_isPositiveMap hTP)
-      (hT.peripheralProjection_isTracePreservingMap hTP)
+  · refine (hT.peripheralProjection_isPositiveMap
+      hTP).isIrreducibleMap_of_forall_fixed_density_posDef
+        (hT.peripheralProjection_isTracePreservingMap hTP) ?_
     intro ρ hρ hfix
     obtain ⟨s, hs, _, hlim⟩ := hT.exists_strictMono_tendsto_pow_peripheralProjection hTP
     have hclosed : IsClosed ((T ^ n) '' densityMatrices D) :=
@@ -175,13 +155,13 @@ theorem irreduciblePowers_of_strictlyPositivePower
       apply hclosed.mem_of_tendsto (by simpa only [hfix] using hlim ρ)
       filter_upwards [hs.tendsto_atTop.eventually (eventually_ge_atTop n)] with i hi
       refine ⟨(T ^ (s i - n)) ρ, hmem _ hρ, ?_⟩
-      rw [← Module.End.mul_apply, ← pow_add, Nat.add_sub_of_le hi]
+      rw [← mul_apply_eq_comp, ← pow_add, Nat.add_sub_of_le hi]
     obtain ⟨τ, hτ, rfl⟩ := hin
     exact hn τ hτ
 
 /-- Wolf Theorem 6.7, (2) implies (4). Irreducibility of the peripheral
 projection makes its entire range a faithful stationary line. -/
-theorem simpleFaithfulPeripheralSpectrum_of_irreduciblePowers
+theorem simpleFaithfulPeripheralSpectrum_of_irreduciblePowers [NeZero D]
     (T : End) (hT : IsPositiveMap T) (hTP : IsTracePreservingMap T)
     (h : HasIrreduciblePowers T) : HasSimpleFaithfulPeripheralSpectrum T := by
   let P := T.peripheralProjection
@@ -192,7 +172,7 @@ theorem simpleFaithfulPeripheralSpectrum_of_irreduciblePowers
   have hTσ : T σ = σ := by
     apply huniq (T σ) ⟨hT σ hσ.1, (hTP σ).trans hσ.2⟩
     have hc := LinearMap.congr_fun (T.commute_peripheralProjection.eq) σ
-    simpa only [Module.End.mul_apply, P, hσfix] using hc
+    simpa only [mul_apply_eq_comp, P, hσfix] using hc
   refine ⟨σ, hσ, hσpd, hTσ, ?_⟩
   apply le_antisymm
   · intro X hX
@@ -222,7 +202,7 @@ theorem convergesToFaithfulDensity_of_simpleFaithfulPeripheralSpectrum
     hbound (T.sub_peripheralProjection_mem ρ)
   have heq (n : ℕ) : (T ^ n) ρ = (T ^ n) (ρ - T.peripheralProjection ρ) + σ := by
     have hPρ : T.peripheralProjection ρ = σ := by simp only [hproj, hρ.2, one_smul]
-    rw [hPρ, map_sub, pow_apply_fixed hσfix n, sub_add_cancel]
+    rw [hPρ, map_sub, pow_apply_eq_iterate _ n σ, Function.iterate_fixed hσfix, sub_add_cancel]
   have hadd : Tendsto (fun n : ℕ ↦ (T ^ n) (ρ - T.peripheralProjection ρ) + σ)
       atTop (𝓝 σ) := by
     convert hz.add_const σ using 1
@@ -230,7 +210,7 @@ theorem convergesToFaithfulDensity_of_simpleFaithfulPeripheralSpectrum
     rfl
   exact hadd.congr (fun n ↦ (heq n).symm)
 
-private theorem tendsto_apply_of_density_convergence
+private theorem tendsto_apply_of_density_convergence [NeZero D]
     (T : End) {σ : Mat}
     (hconv : ∀ ρ ∈ densityMatrices D,
       Tendsto (fun n : ℕ ↦ (T ^ n) ρ) atTop (𝓝 σ)) (X : Mat) :
@@ -265,7 +245,7 @@ private theorem tendsto_apply_of_density_convergence
 
 /-- Wolf Theorem 6.7, (3) implies (1). Finite-dimensional operator-norm
 convergence and compactness give one exponent for all density matrices. -/
-theorem strictlyPositivePower_of_convergesToFaithfulDensity
+theorem strictlyPositivePower_of_convergesToFaithfulDensity [NeZero D]
     (T : End) (hT : IsPositiveMap T)
     (h : ConvergesToFaithfulDensity T) : HasStrictlyPositivePower T := by
   obtain ⟨σ, hσ, hσpd, hconv⟩ := h
@@ -303,7 +283,6 @@ theorem strictlyPositivePower_of_convergesToFaithfulDensity
   exact (hT.pow N ρ hρ.1).posDef_iff_det_ne_zero.mpr
     (hball (by simpa only [Metric.mem_ball, dist_eq_norm] using hsmall))
 
-omit [NeZero D] in
 /-- Wolf Theorem 6.7(1) is equivalent to uniform eventual strict positivity:
 one threshold works for every later iterate and every density matrix. -/
 theorem strictlyPositivePower_iff_uniform_eventual
@@ -316,7 +295,7 @@ theorem strictlyPositivePower_iff_uniform_eventual
     have hmem : (T ^ (m - n)) ρ ∈ densityMatrices D :=
       ⟨hT.pow (m - n) ρ hρ.1, (hTP.pow (m - n) ρ).trans hρ.2⟩
     have hpos := hn _ hmem
-    rwa [← Module.End.mul_apply, ← pow_add, Nat.add_sub_of_le hm] at hpos
+    rwa [← mul_apply_eq_comp, ← pow_add, Nat.add_sub_of_le hm] at hpos
   · rintro ⟨n, hn⟩
     exact ⟨n, hn n le_rfl⟩
 
@@ -324,7 +303,7 @@ theorem strictlyPositivePower_iff_uniform_eventual
 trace-preserving maps. Clause (2) quantifies over positive iterates, and
 clause (4) explicitly requires characteristic-polynomial multiplicity one.
 Source: Wolf Chapter 6, lines 835--890. -/
-theorem wolf_theorem_6_7_tfae
+theorem wolf_theorem_6_7_tfae [NeZero D]
     (T : End) (hT : IsPositiveMap T) (hTP : IsTracePreservingMap T) :
     List.TFAE [
       ∃ n : ℕ, ∀ ρ ∈ densityMatrices D, ((T ^ n) ρ).PosDef,

@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Jordan.BlockDirectSum
+module
+
+public import QICLean.Spectral.Jordan.BlockDirectSum
 import QICLean.Spectral.Jordan.Similarity
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # The Jordan condition number
@@ -21,6 +24,8 @@ normal form for an arbitrary complex matrix.
 Source: Wolf (2012), Chapter 8, lines 1221--1224 and Eq. (8.108),
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

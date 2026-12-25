@@ -356,7 +356,7 @@ statement nor the proof route of Theorem~2.3 \cite{Wolf2012Quantum}.
 
 \paragraph{Formalization trigger.}
 The source-facing theorem
-\leanid{IsKrausCP.radon_nikodym_of_stinespring} assumes that the finite index
+\leanid{IsCPMap.radon_nikodym_of_stinespring} assumes that the finite index
 type is nonempty. It uses Wolf's rectangular Heisenberg dimensions
 $T_i,T:\mathcal M_{d'}\to\mathcal M_d$ and
 $V:\mathbb C^d\to\mathbb C^{d'}\otimes\mathbb C^r$. The boundary is
@@ -811,11 +811,9 @@ follows from the preceding source argument once $A\leq B$ is retained.
 \label{sec:cor52-log}
 
 \paragraph{Formalization trigger.}
-The logarithmic Jensen declarations
-\leanid{posMap_log_concave_jensen} and
-\leanid{IsPositiveMap.log_concave_jensen}, in
-\doclink{QICLean/Channel/Convexity/LiebConcavity} and
-\doclink{QICLean/Channel/Schwarz/OperatorConvexity}, assume that the positive
+The logarithmic Jensen inequality
+\leanid{posMap_log_concave_jensen}, in
+\doclink{QICLean/Channel/Convexity/LiebConcavity}, assumes that the positive
 map is unital. The discrepancy is documented in
 \path{docs/paper-gaps/wolf_ch5_operator_jensen_lieb.tex}.
 

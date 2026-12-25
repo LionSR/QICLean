@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import Mathlib.Algebra.Star.StarAlgHom
-import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
-import Mathlib.LinearAlgebra.Matrix.Reindex
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import Mathlib.Algebra.Star.StarAlgHom
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Normed.Operator.ContinuousAlgEquiv
 
 /-!
 # Star-algebra equivalences of full matrix algebras and rectangular unitaries
@@ -15,7 +18,7 @@ A matrix unitary between two finite coordinate spaces induces a
 star-algebra equivalence of their full matrix algebras by conjugation
 (`Matrix.IsUnitaryBetween.conjStarAlgEquiv`); the index types need not be equal.
 Conversely, every star-algebra equivalence between full complex matrix algebras on two
-nonempty finite coordinate types is conjugation by such a unitary
+finite coordinate types is conjugation by such a unitary
 (`Matrix.exists_unitary_conj_of_starAlgEquiv_matrix_between`).
 
 Moved from TNLean, `TNLean/Algebra/RectangularUnitaryConjugation.lean` and
@@ -24,6 +27,8 @@ merged into one file.
 
 ## Conjugation by a rectangular unitary
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -66,10 +71,9 @@ end Matrix.IsUnitaryBetween
 ## Spatial implementation between finite full matrix algebras
 
 A star-algebra equivalence between full complex matrix algebras on two
-nonempty finite coordinate types is conjugation by a unitary between the
-two coordinate spaces. Equality of their dimensions is derived from the
-algebra equivalence. The same-index Skolem--Noether theorem is reused
-after an explicit coordinate equivalence.
+finite coordinate types is conjugation by a unitary between the two
+coordinate spaces, by the corresponding theorem of Mathlib for bounded
+operators on Hilbert spaces. Equality of the dimensions follows.
 
 This is the finite spatial step in Schumacher--Werner,
 arXiv:quant-ph/0405174, equations bruleU and bruleV, lines 980--1001.
@@ -82,63 +86,35 @@ namespace Matrix
 
 variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
 
-omit [DecidableEq m] [DecidableEq n] in
-private theorem reindexed_conjugation (e : m ≃ n) (U : Matrix n n ℂ)
-    (A : Matrix m m ℂ) :
-    let W := Matrix.reindex (Equiv.refl n) e.symm U
-    W * A * Wᴴ = U * Matrix.reindex e e A * Uᴴ := by
-  intro W
-  let B := Matrix.reindex e e A
-  have hA : A = Matrix.reindexLinearEquiv ℂ ℂ e.symm e.symm B := by
-    ext i j
-    simp [B]
-  have hstar : Wᴴ = Matrix.reindexLinearEquiv ℂ ℂ e.symm (Equiv.refl n) Uᴴ := by
-    simp only [W, Matrix.conjTranspose_reindex]
-    rfl
-  calc
-    W * A * Wᴴ =
-        Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl n) e.symm U *
-          Matrix.reindexLinearEquiv ℂ ℂ e.symm e.symm B *
-            Matrix.reindexLinearEquiv ℂ ℂ e.symm (Equiv.refl n) Uᴴ := by
-      rw [hstar, hA]
-      rfl
-    _ = Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl n) (Equiv.refl n) (U * B * Uᴴ) := by
-      rw [Matrix.reindexLinearEquiv_mul (R := ℂ) (A := ℂ)
-        (Equiv.refl n) e.symm e.symm,
-        Matrix.reindexLinearEquiv_mul (R := ℂ) (A := ℂ)
-          (Equiv.refl n) e.symm (Equiv.refl n)]
-    _ = U * Matrix.reindex e e A * Uᴴ := rfl
-
-/-- Every star-algebra equivalence of two nonzero finite full complex
+/-- Every star-algebra equivalence of two finite full complex
 matrix algebras is implemented by an actual rectangular unitary.
 Its coordinate spaces need not have the same index type. Their equal
 cardinalities and the implementing unitary are both derived.
 Source: Schumacher--Werner, bruleU and bruleV, lines 980--1001;
 Skolem--Noether in CPSV16, Appendix C.4. -/
-theorem exists_unitary_conj_of_starAlgEquiv_matrix_between [Nonempty m] [Nonempty n]
+theorem exists_unitary_conj_of_starAlgEquiv_matrix_between
     (f : Matrix m m ℂ ≃⋆ₐ[ℂ] Matrix n n ℂ) :
     ∃ U : Matrix n m ℂ, U.IsUnitaryBetween ∧
       ∀ A : Matrix m m ℂ, f A = U * A * Uᴴ := by
-  classical
-  have hdim : Fintype.card m * Fintype.card m = Fintype.card n * Fintype.card n := by
-    simpa only [Module.finrank_matrix, Module.finrank_self, mul_one] using
-      f.toAlgEquiv.toLinearEquiv.finrank_eq
-  have hcard : Fintype.card m = Fintype.card n := by nlinarith
-  let e : m ≃ n := Fintype.equivOfCardEq hcard
-  let E := Matrix.matrixReindexStarAlgEquiv e
-  let g := E.symm.trans f
-  obtain ⟨V, hV⟩ := Matrix.exists_unitary_conj_of_starAlgEquiv_matrix g
-  let W : Matrix n m ℂ := Matrix.reindex (Equiv.refl n) e.symm (V : Matrix n n ℂ)
-  have hW : W.IsUnitaryBetween :=
-    ((Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr V.prop).reindex _
-      (Equiv.refl n) e.symm
-  refine ⟨W, hW, ?_⟩
-  intro A
-  calc
-    f A = g (E A) := by
-      change f A = f (E.symm (E A))
-      rw [StarAlgEquiv.symm_apply_apply]
-    _ = (V : Matrix n n ℂ) * E A * (V : Matrix n n ℂ)ᴴ := hV (E A)
-    _ = W * A * Wᴴ := (reindexed_conjugation e (V : Matrix n n ℂ) A).symm
+  let F := (toEuclideanCLM (n := m) (𝕜 := ℂ)).symm.trans
+    (f.trans (toEuclideanCLM (n := n) (𝕜 := ℂ)))
+  obtain ⟨V, hV⟩ := F.eq_linearIsometryEquivConjStarAlgEquiv
+    F.toAlgEquiv.toLinearMap.continuous_of_finiteDimensional
+  let U : Matrix n m ℂ := toEuclideanLin.symm V.toLinearEquiv.toLinearMap
+  have hU : toEuclideanLin U = V.toLinearEquiv.toLinearMap := toEuclideanLin.apply_symm_apply _
+  have hUstar : toEuclideanLin Uᴴ = V.symm.toLinearEquiv.toLinearMap := by
+    rw [toEuclideanLin_conjTranspose_eq_adjoint, hU]
+    exact V.adjoint_toLinearMap_eq_symm
+  refine ⟨U, ⟨toEuclideanLin.injective ?_, toEuclideanLin.injective ?_⟩,
+    fun A ↦ toEuclideanLin.injective ?_⟩
+  · rw [toLpLin_mul_same, hUstar, hU, toLpLin_one]
+    exact LinearMap.ext fun x ↦ V.symm_apply_apply x
+  · rw [toLpLin_mul_same, hUstar, hU, toLpLin_one]
+    exact LinearMap.ext fun x ↦ V.apply_symm_apply x
+  · rw [toLpLin_mul_same, toLpLin_mul_same, hUstar, hU]
+    have h : toEuclideanCLM (𝕜 := ℂ) (f A) = V.conjStarAlgEquiv (toEuclideanCLM (𝕜 := ℂ) A) := by
+      rw [← hV]
+      simp [F]
+    exact congrArg ContinuousLinearMap.toLinearMap h
 
 end Matrix

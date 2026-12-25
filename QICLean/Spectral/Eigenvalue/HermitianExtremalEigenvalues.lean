@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Matrix.PosDef
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import Mathlib.Analysis.Matrix.Spectrum
 import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.Order.LowEnergyPerturbation
 
 /-!
 # Hermitian matrix extremal eigenvalues
@@ -25,9 +27,11 @@ It also contains the following results.
   spectrum.
 -/
 
+@[expose] public section
+
 section HermitianExtremalEigenvalues
 
-open scoped Matrix ComplexOrder InnerProductSpace MatrixOrder
+open scoped Matrix ComplexOrder ComplexStarModule InnerProductSpace MatrixOrder
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
@@ -48,26 +52,10 @@ theorem exists_isHermitian_decomposition (X : Matrix n n ℂ) :
       H₁ = X + Xᴴ ∧ H₂ = Complex.I • (X - Xᴴ) ∧
       H₁.IsHermitian ∧ H₂.IsHermitian ∧
       X = (2⁻¹ : ℂ) • H₁ - ((2⁻¹ : ℂ) * Complex.I) • H₂ := by
-  let H₁ : Matrix n n ℂ := X + Xᴴ
-  let H₂ : Matrix n n ℂ := Complex.I • (X - Xᴴ)
-  have hH₁ : H₁.IsHermitian := by
-    change (X + Xᴴ)ᴴ = X + Xᴴ
-    rw [Matrix.conjTranspose_add, Matrix.conjTranspose_conjTranspose]
-    exact add_comm _ _
-  have hH₂ : H₂.IsHermitian := by
-    change (Complex.I • (X - Xᴴ))ᴴ = Complex.I • (X - Xᴴ)
-    rw [Matrix.conjTranspose_smul, Matrix.conjTranspose_sub,
-      Matrix.conjTranspose_conjTranspose]
-    rw [show star Complex.I = -Complex.I by simp]
-    rw [neg_smul, ← smul_neg, neg_sub]
-  refine ⟨H₁, H₂, rfl, rfl, hH₁, hH₂, ?_⟩
-  change X = (2⁻¹ : ℂ) • (X + Xᴴ) -
-    ((2⁻¹ : ℂ) * Complex.I) • (Complex.I • (X - Xᴴ))
-  rw [smul_smul,
-    show ((2⁻¹ : ℂ) * Complex.I) * Complex.I = -(2⁻¹ : ℂ) by
-      rw [mul_assoc, Complex.I_mul_I]
-      ring]
-  module
+  refine ⟨_, _, rfl, rfl, isHermitian_add_transpose_self X, ?_, ?_⟩
+  · simp [IsHermitian, ← smul_neg]
+  · simp only [smul_smul, mul_assoc, Complex.I_mul_I]
+    module
 
 omit [Fintype n] [DecidableEq n] in
 /-- **Hermitian and anti-Hermitian parts**: every square complex matrix is
@@ -77,14 +65,8 @@ rescaled so that the witnesses are Wolf's, `H₁ = (τ + τ†)/2` and
 line 144. -/
 theorem exists_isHermitian_eq_add_smul_I (τ : Matrix n n ℂ) :
     ∃ H₁ H₂ : Matrix n n ℂ, H₁.IsHermitian ∧ H₂.IsHermitian ∧
-      τ = H₁ + Complex.I • H₂ := by
-  obtain ⟨H₁, H₂, -, -, hH₁, hH₂, hτ⟩ := exists_isHermitian_decomposition τ
-  have hhalf : IsSelfAdjoint ((2⁻¹ : ℂ)) := by
-    rw [isSelfAdjoint_iff]
-    norm_num
-  refine ⟨(2⁻¹ : ℂ) • H₁, (-2⁻¹ : ℂ) • H₂, hH₁.smul hhalf, hH₂.smul hhalf.neg, ?_⟩
-  rw [hτ]
-  module
+      τ = H₁ + Complex.I • H₂ :=
+  ⟨ℜ τ, ℑ τ, (ℜ τ).property, (ℑ τ).property, (realPart_add_I_smul_imaginaryPart τ).symm⟩
 
 omit [Fintype n] [DecidableEq n] in
 /-- **Jordan decomposition**: a Hermitian matrix is the difference of two
@@ -141,7 +123,7 @@ theorem one_sub_vecMulVec_posSemidef_of_sum_normSq_le_one (v : ι → ℂ)
       have hCS := norm_inner_le_norm (𝕜 := ℂ) V W
       have hsq : ‖⟪V, W⟫_ℂ‖ ^ 2 ≤ (‖V‖ * ‖W‖) ^ 2 :=
         pow_le_pow_left₀ (norm_nonneg _) hCS 2
-      nlinarith [hVVnorm, hsq, norm_nonneg V, norm_nonneg W]
+      nlinarith only [hVVnorm, hsq]
     have hWWreal : ⟪W, W⟫_ℂ = ((‖W‖ ^ 2 : ℝ) : ℂ) := by
       rw [inner_self_eq_norm_sq_to_K (𝕜 := ℂ) W]
       norm_cast
@@ -426,26 +408,6 @@ theorem maxEigenvalue_smul_one_sub_posSemidef [Nonempty n]
   rw [smul_one_sub_hermitian_spectral hM (maxEigenvalue hM)]
   simpa [U, Λ] using hconj
 
-/-- The opposite corner vanishes for a one-sided invariant Hermitian matrix.
-
-More precisely, if `P * H = P * H * P`, then Hermiticity of `H` and `P` gives
-`H * P = P * H * P` by taking adjoints. Thus `(1 - P) * H * P = 0`.
-This is the finite-dimensional operator identity used in arXiv:1606.00608,
-Proposition 4.13, lines 1873--1887 (equation `eq1:proof.IV.12`). -/
-theorem Matrix.IsHermitian.opposite_corner_eq_zero {H P : Matrix n n ℂ}
-    (hH : H.IsHermitian)
-    (hP : P.IsHermitian) (hInv : P * H = P * H * P) :
-    (1 - P) * H * P = 0 := by
-  have hRight : H * P = P * H * P := by
-    calc
-      H * P = (P * H)ᴴ := by
-        rw [Matrix.conjTranspose_mul, hP.eq, hH.eq]
-      _ = (P * H * P)ᴴ := congrArg Matrix.conjTranspose hInv
-      _ = P * H * P := by
-        rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, hP.eq,
-          hH.eq, Matrix.mul_assoc]
-  rw [Matrix.sub_mul, Matrix.one_mul, Matrix.sub_mul, hRight, sub_self]
-
 namespace Matrix.PosSemidef
 
 /-- The largest eigenvalue of a positive semidefinite matrix is bounded by its
@@ -468,10 +430,13 @@ theorem maxEigenvalue_le_trace_re [Nonempty n]
 
 This is the matrix inequality behind the reduction criterion in Wolf Chapter 3,
 Example 3.1. -/
-theorem trace_smul_one_sub_self_posSemidef [Nonempty n]
+theorem trace_smul_one_sub_self_posSemidef
     {M : Matrix n n ℂ} (hM : M.PosSemidef) :
     (Matrix.trace M • (1 : Matrix n n ℂ) - M).PosSemidef := by
   classical
+  cases isEmpty_or_nonempty n
+  · rw [Subsingleton.elim (Matrix.trace M • (1 : Matrix n n ℂ) - M) 0]
+    exact PosSemidef.zero
   let c : ℝ := (Matrix.trace M).re
   have htrace_eq : Matrix.trace M = (c : ℂ) := by
     have h := hM.isHermitian.trace_eq_sum_eigenvalues

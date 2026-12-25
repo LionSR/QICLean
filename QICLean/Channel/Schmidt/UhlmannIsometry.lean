@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixGramUnitary
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Analysis.TraceInequality.RootFidelity
+module
+
+public import QICLean.Algebra.Unitary.MatrixGramUnitary
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.TraceInequality.RootFidelity
+public import QICLean.Algebra.PartialTrace
 import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
@@ -29,9 +31,8 @@ of the trace norm by a unitary, `Matrix.exists_mem_unitaryGroup_trace_eq_rootFid
 
 ## Main results
 
-* `Matrix.exists_isIsometry_mul_eq_of_conjTranspose_mul_eq` — equal Gram matrices
-  $B^\dagger B=A^\dagger A$ give $B=TA$ for an isometry `T`, when the target of `T`
-  is at least as large as its source.
+* `Matrix.exists_isIsometry_eq_mul_conjTranspose_of_mul_conjTranspose_eq` — the
+  comparison of coefficient matrices above.
 * `Matrix.exists_isIsometry_star_dotProduct_eq_rootFidelity` — Uhlmann's isometry
   for prescribed purifications, under the room conditions on `S`.
 * `Matrix.exists_isIsometry_star_dotProduct_padPurification_eq_rootFidelity` — the
@@ -45,33 +46,11 @@ of the trace norm by a unitary, `Matrix.exists_mem_unitaryGroup_trace_eq_rootFid
   Rep. Math. Phys. 9 (1976), Sections 2 and 5.
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder Kronecker Matrix.Norms.L2Operator
 
 namespace Matrix
-
-/-- **Equal Gram matrices differ by an isometry.**  If $B^\dagger B=A^\dagger A$ for
-`B : Matrix m k ℂ` and `A : Matrix m' k ℂ` with `card m' ≤ card m`, then $B=TA$ for an
-isometry `T : Matrix m m' ℂ`. -/
-theorem exists_isIsometry_mul_eq_of_conjTranspose_mul_eq
-    {m m' k : Type*} [Fintype m] [Fintype m'] [DecidableEq m'] [Finite k]
-    (B : Matrix m k ℂ) (A : Matrix m' k ℂ) (hGram : Bᴴ * B = Aᴴ * A)
-    (hcard : Fintype.card m' ≤ Fintype.card m) :
-    ∃ T : Matrix m m' ℂ, T.IsIsometry ∧ B = T * A := by
-  classical
-  obtain ⟨ι⟩ : Nonempty (m' ↪ m) := Function.Embedding.nonempty_of_card_le hcard
-  set E : Matrix m m' ℂ := (1 : Matrix m m ℂ).submatrix id ι with hEdef
-  have hE : Eᴴ * E = 1 := by
-    ext i j
-    simp [hEdef, Matrix.mul_apply, Matrix.one_apply, ι.injective.eq_iff]
-  obtain ⟨U, hU⟩ := exists_unitary_mul_eq_of_conjTranspose_mul_eq B (E * A)
-    (by rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Eᴴ, hE, Matrix.one_mul,
-      hGram])
-  refine ⟨(U : Matrix m m ℂ) * E, ?_, by rw [hU, Matrix.mul_assoc]⟩
-  have hUU : (U : Matrix m m ℂ)ᴴ * U = 1 := by
-    rw [← star_eq_conjTranspose]; exact mem_unitaryGroup_iff'.1 U.2
-  unfold IsIsometry
-  rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (U : Matrix m m ℂ)ᴴ, hUU,
-    Matrix.one_mul, hE]
 
 /-- **Equal Gram matrices, row form.**  If $XX^\dagger=YY^\dagger$ for
 `X : Matrix a m ℂ` and `Y : Matrix a m' ℂ` with `card m' ≤ card m`, then $X=YT^\dagger$

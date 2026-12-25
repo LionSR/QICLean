@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Circuit
+module
+
+public import QICLean.Circuit.Core.Circuit
 
 /-!
 # Local properties of circuits and trace preservation
@@ -33,12 +35,14 @@ outcomes. This is proved by induction from the trace preservation of a layer.
 * `QuantumCircuit.Circuit.isTraceNonincreasing_krausFamily`,
   `QuantumCircuit.Circuit.dual_one_le_of_forall`, `QuantumCircuit.Circuit.trace_map_le` —
   local trace nonincrease gives trace nonincrease and a sub-unital Heisenberg dual.
-* `QuantumCircuit.Circuit.isKrausCPTP_map` — such a circuit is a quantum channel.
+* `QuantumCircuit.Circuit.isChannel_map` — such a circuit is a quantum channel.
 * `QuantumCircuit.Circuit.trace_map` — such a circuit preserves the trace.
 * `QuantumCircuit.Circuit.nonempty_unique_index`,
   `QuantumCircuit.Circuit.dual_eq_of_subsingleton` — a circuit of local families with one index
   each has one branch, and its Heisenberg picture is conjugation by its Kraus operator.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 
@@ -203,9 +207,9 @@ theorem isTP_krausFamily (ev : Interpretation G) (c : Circuit Γ G X Z)
   exact c.dual_one_of_forall ev h
 
 /-- A circuit whose gates and onsite families are trace-preserving is a quantum channel. -/
-theorem isKrausCPTP_map [∀ s, DecidableEq (Z s)] (ev : Interpretation G) (c : Circuit Γ G X Z)
-    (h : c.Forall ev KrausFamily.IsTP) : IsKrausCPTP (c.map ev) :=
-  KrausFamily.isKrausCPTP_map (c.isTP_krausFamily ev h)
+theorem isChannel_map (ev : Interpretation G) (c : Circuit Γ G X Z)
+    (h : c.Forall ev KrausFamily.IsTP) : IsChannel (c.map ev) :=
+  KrausFamily.isChannel_map (c.isTP_krausFamily ev h)
 
 /-- A circuit whose gates and onsite families are trace-preserving preserves the trace. -/
 theorem trace_map (ev : Interpretation G) (c : Circuit Γ G X Z)

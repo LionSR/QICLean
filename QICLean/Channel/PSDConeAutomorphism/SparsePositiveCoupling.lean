@@ -3,12 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Convex.Caratheodory
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Basic.Real.Basic
-import Mathlib.Basic.Complex.BigOperators
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
@@ -30,6 +34,8 @@ Adapted and consolidated from TNLean:
 * `TNLean/Algebra/SparsePositiveCoupling.lean` at commit `fafb429332` (Apache-2.0)
 * `TNLean/Algebra/KrausMarginalCoupling.lean` at commit `fafb429332` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 
@@ -62,7 +68,7 @@ private theorem atom_colTotal (ij : α × β) :
 `card α + card β - 1` weighted pairs. The finite index allows direct use
 as a Kraus index in the cyclic root-selection argument for
 arXiv:1708.00029, Theorem 4.1. -/
-theorem exists_probability_coupling [Nonempty α] [Nonempty β]
+theorem exists_probability_coupling [Nonempty α]
     (a : α → ℝ) (b : β → ℝ) (ha : ∀ i, 0 ≤ a i) (hb : ∀ j, 0 ≤ b j)
     (haSum : ∑ i, a i = 1) (hbSum : ∑ j, b j = 1) :
     ∃ (r : ℕ) (row : Fin r → α) (col : Fin r → β) (w : Fin r → ℝ),
@@ -152,7 +158,7 @@ coupling on at most the sum of their lengths minus one weighted pairs.
 This supplies the sparse classical transport used to preserve a residual
 map's trace functional and prepared-state output in the cyclic case of
 arXiv:1708.00029, Theorem 4.1. -/
-theorem exists_positive_mass_coupling [Nonempty α] [Nonempty β]
+theorem exists_positive_mass_coupling [Nonempty α]
     (a : α → ℝ) (b : β → ℝ) (ha : ∀ i, 0 ≤ a i) (hb : ∀ j, 0 ≤ b j)
     (hMass : ∑ i, a i = ∑ j, b j) (hPos : 0 < ∑ i, a i) :
     ∃ (r : ℕ) (row : Fin r → α) (col : Fin r → β) (w : Fin r → ℝ),

@@ -1,12 +1,20 @@
 /-
 Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Sirui Lu, QICLean contributors
 -/
-import QICLean.Algebra.PartialTrace
+module
+
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Channel.Positive.TraceMemoryCoefficient
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
 import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Analysis.TraceNorm.UnitDyadTesting
-import QICLean.Channel.Positive.TraceMemoryCoefficient
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.TraceNorm.Variational
+import QICLean.Channel.Choi.TraceNormNet
 
 /-!
 # Trace-memory coefficient and replacement
@@ -19,6 +27,8 @@ the coefficient on Hermitian inputs.
 See Pathirana, *Asymptotic Replacement for Quantum Channel Products*,
 Proposition 3.2 and Remark 3.3.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 
@@ -38,13 +48,6 @@ def inducedTraceNormRatios (T : Mat a →ₗ[ℂ] Mat b) : Set ℝ :=
 def inducedTraceNorm (T : Mat a →ₗ[ℂ] Mat b) : ℝ :=
   sSup (inducedTraceNormRatios T)
 
-open scoped Matrix.Norms.Frobenius in
-private theorem norm_entry_le_traceNorm (X : Mat a) (i j : Fin a) :
-    ‖X i j‖ ≤ traceNorm X := by
-  apply le_trans _ (frobenius_norm_le_traceNorm X)
-  exact (PiLp.norm_apply_le (WithLp.toLp 2 (X i)) j).trans
-    (PiLp.norm_apply_le (WithLp.toLp 2 (fun k => WithLp.toLp 2 (X k))) i)
-
 private theorem inducedTraceNormRatios_bddAbove (T : Mat a →ₗ[ℂ] Mat b) :
     BddAbove (inducedTraceNormRatios T) := by
   refine ⟨∑ ij : Fin a × Fin a, traceNorm (T (Matrix.single ij.1 ij.2 1)), ?_⟩
@@ -53,7 +56,7 @@ private theorem inducedTraceNormRatios_bddAbove (T : Mat a →ₗ[ℂ] Mat b) :
   rw [mul_comm, Finset.mul_sum]
   exact (traceNorm_linearMap_le_sum_entry T X).trans
     (Finset.sum_le_sum fun ij _ => mul_le_mul_of_nonneg_right
-      (norm_entry_le_traceNorm X ij.1 ij.2) (traceNorm_nonneg _))
+      (norm_apply_le_traceNorm X ij.1 ij.2) (traceNorm_nonneg _))
 
 /-- The induced trace norm is nonnegative, also on the zero-dimensional domain. -/
 theorem inducedTraceNorm_nonneg (T : Mat a →ₗ[ℂ] Mat b) :
@@ -91,12 +94,10 @@ theorem exists_unit_dyad_inducedTraceNorm_eq [Nonempty (Fin a)]
     ∃ (u v : EuclideanSpace ℂ (Fin a)), ‖u‖ = 1 ∧ ‖v‖ = 1 ∧
       inducedTraceNorm T = traceNorm (T (euclideanOuterProduct u v)) := by
   obtain ⟨u, v, hu, hv, hopt⟩ := exists_unit_dyad_traceNorm_bound T
-  have hn : traceNorm (euclideanOuterProduct u v) = 1 := by
-    simpa only [rectangularTraceNorm_square] using
-      rectangularTraceNorm_euclideanOuterProduct_of_unit u v hu hv
+  have hn : traceNorm (euclideanOuterProduct u v) = 1 :=
+    traceNorm_euclideanOuterProduct_of_unit u v hu hv
   refine ⟨u, v, hu, hv, le_antisymm ?_ ?_⟩
-  · exact inducedTraceNorm_le T (traceNorm_nonneg _) (by
-      simpa only [rectangularTraceNorm_square] using hopt)
+  · exact inducedTraceNorm_le T (traceNorm_nonneg _) hopt
   · simpa only [hn, mul_one] using traceNorm_map_le_inducedTraceNorm T
       (euclideanOuterProduct u v)
 
@@ -110,9 +111,6 @@ theorem inducedTraceNorm_add_le (S T : Mat a →ₗ[ℂ] Mat b) :
   exact (traceNorm_add_le (S X) (T X)).trans
     (add_le_add (traceNorm_map_le_inducedTraceNorm S X)
       (traceNorm_map_le_inducedTraceNorm T X))
-
-private theorem norm_trace_le_traceNorm (X : Mat a) : ‖X.trace‖ ≤ traceNorm X := by
-  simpa only [rectangularTraceNorm_square] using norm_trace_le_rectangularTraceNorm X
 
 /-- Any replacement map vanishes on the traceless subspace, where subtracting
 it cannot reduce the trace-memory coefficient. -/
@@ -161,32 +159,12 @@ theorem inducedTraceNorm_sub_tracePrepare_le_four_mul_traceMemoryCoefficient
   have hk : 0 ≤ k := traceMemoryCoefficient_nonneg T
   apply inducedTraceNorm_le R (mul_nonneg (by norm_num) hk)
   intro X
-  let H := matrixHermitianPart X
-  let K := matrixHermitianPart (-Complex.I • X)
-  have heq : X = H + Complex.I • K := eq_matrixHermitianPart_add_I_smul X
-  have hH : traceNorm H ≤ traceNorm X := by
-    simpa only [rectangularTraceNorm_square] using rectangularTraceNorm_matrixHermitianPart_le X
-  have hK : traceNorm K ≤ traceNorm X := by
-    simpa only [rectangularTraceNorm_square, traceNorm_smul, norm_neg, Complex.norm_I, one_mul]
-      using rectangularTraceNorm_matrixHermitianPart_le (-Complex.I • X)
-  calc
-    traceNorm (R X) = traceNorm (R H + Complex.I • R K) := by
-      rw [← R.map_smul, ← R.map_add, ← heq]
-    _ ≤ traceNorm (R H) + traceNorm (R K) := by
-      simpa only [traceNorm_smul, Complex.norm_I, one_mul] using
-        traceNorm_add_le (R H) (Complex.I • R K)
-    _ ≤ (2 * k) * traceNorm H + (2 * k) * traceNorm K :=
-      add_le_add
-        (traceNorm_sub_tracePrepare_le_two_mul_traceMemoryCoefficient T hτ
-          (matrixHermitianPart_isHermitian X))
-        (traceNorm_sub_tracePrepare_le_two_mul_traceMemoryCoefficient T hτ
-          (matrixHermitianPart_isHermitian (-Complex.I • X)))
-    _ ≤ 4 * k * traceNorm X := by
-      have h2k : 0 ≤ 2 * k := mul_nonneg (by norm_num) hk
-      calc
-        _ ≤ (2 * k) * traceNorm X + (2 * k) * traceNorm X :=
-          add_le_add (mul_le_mul_of_nonneg_left hH h2k) (mul_le_mul_of_nonneg_left hK h2k)
-        _ = _ := by ring
+  refine (traceNorm_map_le_two_mul_of_matrixHermitianPart R (mul_nonneg zero_le_two hk)
+    (traceNorm_sub_tracePrepare_le_two_mul_traceMemoryCoefficient T hτ
+      (matrixHermitianPart_isHermitian X))
+    (traceNorm_sub_tracePrepare_le_two_mul_traceMemoryCoefficient T hτ
+      (matrixHermitianPart_isHermitian (-Complex.I • X)))).trans_eq ?_
+  ring
 
 /-- The best induced trace-norm error among all replacement states. -/
 def bestReplacementError (T : Mat a →ₗ[ℂ] Mat b) : ℝ :=

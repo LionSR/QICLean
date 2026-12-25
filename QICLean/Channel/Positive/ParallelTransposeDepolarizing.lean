@@ -3,11 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Channel.Positive.ProjectiveTraceContraction
+public import QICLean.Channel.Positive.TransposeDepolarizing
 import QICLean.Algebra.Matrix.InvariantBlocks
-import QICLean.Algebra.PartialTrace
 import QICLean.Analysis.Order.FiniteKroneckerOrder
 import QICLean.Channel.KrausMap.LocalizedKrausCPTP
-import QICLean.Channel.Positive.TransposeDepolarizingProjective
+import QICLean.Analysis.Real.BirkhoffContractionScalar
+import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Channel.Positive.DepolarizingProjective
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Parallel symmetric transpose-depolarizing maps
@@ -16,6 +23,8 @@ The tensor product of two symmetric transpose-depolarizing maps has an
 order sandwich on all joint density inputs, not only product inputs.
 The expansion uses the two transposed marginals and the full transpose.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder ENNReal Kronecker MatrixOrder
 
@@ -55,7 +64,7 @@ theorem symmetricTransposeDepolarizing_tensor_apply (X : Joint) :
 /-- For trace-one positive semidefinite joint inputs the output is bounded
 below by the product of the one-copy floors and above by four times that
 floor. No product or separability hypothesis on the input is needed. -/
-theorem symmetricTransposeDepolarizing_tensor_order [NeZero a] [NeZero b]
+theorem symmetricTransposeDepolarizing_tensor_order
     {X : Joint} (hX : X.PosSemidef) (ht : X.trace = 1) :
     let Y : Joint := idTensorMap (symmetricTransposeDepolarizing b)
           (tensorMapId (symmetricTransposeDepolarizing a) X)
@@ -127,18 +136,18 @@ private theorem parallel_apply (X : Joint) :
   rfl
 
 /-- The parallel product is a completely positive trace-preserving map. -/
-theorem parallelSymmetricTransposeDepolarizing_isKrausCPTP [NeZero a] [NeZero b] :
-    IsKrausCPTP P := by
+theorem parallelSymmetricTransposeDepolarizing_isChannel :
+    IsChannel P := by
   let e : Fin a × Fin b ≃ Fin (a * b) := finProdFinEquiv
-  exact isKrausCPTP_comp
-    (isKrausCPTP_comp
-      (isKrausCPTP_comp (equivReindexMap_isKrausCPTP e.symm)
-        (tensorMapIdLM_isKrausCPTP symmetricTransposeDepolarizing_isKrausCPTP))
-      (idTensorMapLM_isKrausCPTP symmetricTransposeDepolarizing_isKrausCPTP))
-    (equivReindexMap_isKrausCPTP e)
+  exact isChannel_comp
+    (isChannel_comp
+      (isChannel_comp (equivReindexMap_isChannel e.symm)
+        (tensorMapIdLM_isChannel symmetricTransposeDepolarizing_isChannel))
+      (idTensorMapLM_isChannel symmetricTransposeDepolarizing_isChannel))
+    (equivReindexMap_isChannel e)
 
 /-- The order bounds for the parallel channel in the enumerated product basis. -/
-theorem parallelSymmetricTransposeDepolarizing_density_order [NeZero a] [NeZero b]
+theorem parallelSymmetricTransposeDepolarizing_density_order
     {A : Mat[a * b]} (hA : A ∈ densityMatrices (a * b)) :
     (qA * qB) • (1 : Mat[a * b]) ≤ P A ∧ P A ≤ (4 * (qA * qB)) • (1 : Mat[a * b]) := by
   let e : Fin a × Fin b ≃ Fin (a * b) := finProdFinEquiv
@@ -191,7 +200,7 @@ theorem positiveMapProjectiveDiameter_parallelSymmetricTransposeDepolarizing
   let : NeZero b := ⟨by omega⟩
   let : NeZero (a * b) := ⟨Nat.mul_ne_zero (by omega) (by omega)⟩
   let e : Fin a × Fin b ≃ Fin (a * b) := finProdFinEquiv
-  have ht := (parallelSymmetricTransposeDepolarizing_isKrausCPTP (a := a) (b := b)).trace_map
+  have ht := (parallelSymmetricTransposeDepolarizing_isChannel (a := a) (b := b)).tp
   have hub := positiveMapProjectiveDiameter_le_of_uniform_output_order hT ht
     (c := 1 / 4) (by norm_num) (fun A hA B hB ↦ by
       apply Matrix.le_iff.mpr

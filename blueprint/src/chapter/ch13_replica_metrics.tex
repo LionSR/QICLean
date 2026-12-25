@@ -234,8 +234,8 @@ rows.
     \leanok
     \uses{lem:replica_weight_entropy, lem:hook_formula_entropy,
         lem:subsystem_label_transport, lem:orthogonal_resolution_cfc}
-    Let $t>0$. There is $C$, depending only on $d$ and $t$, such that for every
-    subsystem $Q$ and every $k$,
+    Let $t>0$. There is $C$, depending only on the local spaces and $t$, such that
+    for every subsystem $Q$ and every $k$,
     \[
         (k+2)^{-C}e^{-tF_{Q,k}}\le W_{Q,k}\le(k+2)^Ce^{-tF_{Q,k}}.
     \]
@@ -249,13 +249,41 @@ rows.
     $|\log w_k(\lambda)+t\log d_\lambda|\le C\log(k+2)$.
 \end{proof}
 
+\begin{theorem}[Three regions with commuting labels]
+    \label{thm:replica_metric_three_regions}
+    \lean{TensorPower.exists_replicaMetric_square_and_inv_le_exp}
+    \leanok
+    \uses{thm:replica_metric_basic, thm:replica_metric_comparison,
+        lem:orthogonal_resolution, lem:orthogonal_resolution_cfc}
+    Fix a finite family of nonzero finite-dimensional local Hilbert spaces
+    and $t>0$. There is $C\ge0$ such that, for every $k\ge0$ and every three
+    regions $A,B,D$ whose label projections commute, the matrices
+    $M=(W_{A,k}^{-1}W_{B,k}^{-1}W_{D,k})^2$ and
+    $L=F_{A,k}+F_{B,k}-F_{D,k}$ satisfy
+    \begin{align}
+        M\le (k+2)^Ce^{2tL},\qquad M^{-1}\le (k+2)^Ce^{-2tL}.
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    The products of the label projections of $A,B,D$ form an orthogonal
+    resolution of the identity, and $M$, $M^{-1}$ and $L$ are functions of the
+    three labels. On a nonzero product with labels $\alpha,\beta,\gamma$, the
+    coefficient of $M$ is $q=(w_k(\gamma)/(w_k(\alpha)w_k(\beta)))^2$.
+    If $C_0$ is the constant in Theorem~\ref{thm:replica_metric_comparison},
+    then
+    \begin{align}
+        \bigl|\log q-2t(\log d_\alpha+\log d_\beta-\log d_\gamma)\bigr|
+        \le 6C_0\log(k+2).
+    \end{align}
+    The two signs of this estimate, exponentiated on every triple of labels,
+    are the two assertions with $C=6C_0$.
+\end{proof}
+
 \begin{theorem}[Inverse metric for three disjoint regions]
     \label{thm:replica_metric_whole_inverse}
     \lean{TensorPower.exists_replicaMetric_inv_square_le_exp}
     \leanok
-    \uses{thm:replica_metric_basic, thm:replica_metric_comparison,
-        thm:schur_label_commutation, lem:orthogonal_resolution,
-        lem:orthogonal_resolution_cfc}
+    \uses{thm:replica_metric_basic}
     Fix a finite family of nonzero finite-dimensional local Hilbert spaces
     and $t>0$. There is $C\ge0$ such that, for every number of copies $k\ge0$
     and every three pairwise disjoint regions $P,Y,F$,
@@ -268,20 +296,9 @@ rows.
     Empty regions and zero copies are included.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:replica_metric_basic, thm:replica_metric_comparison,
-        thm:schur_label_commutation, lem:orthogonal_resolution,
-        lem:orthogonal_resolution_cfc}
-    The label projections of disjoint regions commute. Their products form
-    a common orthogonal resolution. On a nonzero product with labels
-    $\alpha,\beta,\gamma$ for $P,F,Y$, respectively, the inverse metric has
-    coefficient $(w_k(\alpha)w_k(\beta)/w_k(\gamma))^2$.
-    If $C_0$ is the constant in Theorem~\ref{thm:replica_metric_comparison},
-    the logarithm of this coefficient is at most
-    \begin{align}
-        6C_0\log(k+2)-2t(\log d_\alpha+\log d_\beta-\log d_\gamma).
-    \end{align}
-    Exponentiating and summing over the common orthogonal resolution proves
-    the assertion with $C=6C_0$.
+    \uses{thm:replica_metric_three_regions, thm:schur_label_commutation}
+    The label projections of disjoint regions commute, so this is the second
+    bound of Theorem~\ref{thm:replica_metric_three_regions} for $P,F,Y$.
 \end{proof}
 
 % Source: OpenAI/math revision adc7f1241b42e322a6451854ab7e4b4c146bf78a,
@@ -397,13 +414,13 @@ $O_k=A_k^{-1/2}\bar hA_k^{1/2}$.
 
 \begin{lemma}[One-copy operators on replicas]
     \label{lem:replica_site_operators}
-    \lean{PermutationRepresentation.commute_permOp_of_apply_eq,
-        TensorPower.siteOp_apply_of_isSupportedOn,
+    \lean{TensorPower.siteOp_apply_of_isSupportedOn,
         TensorPower.commute_permOp_subsystemPerm_siteOp_of_disjoint,
         TensorPower.commute_permOp_subsystemPerm_siteOp_of_fix,
         TensorPower.permOp_copyPerm_mul_siteOp, TensorPower.siteOp_eq_reindex,
         TensorPower.l2_opNorm_siteOp_le, ManyBody.IsSupportedOn.exists_sum_mul}
     \leanok
+    \uses{lem:pair_orbit_commutant}
     The operator $h^{(j)}$ commutes with the copy permutations of every subsystem
     disjoint from the support of $h$, and with every copy permutation of a subsystem
     that fixes the copy $j$. A permutation $\tau$ of entire copies conjugates $h^{(j)}$
@@ -469,10 +486,14 @@ eigenbasis. The following statements show that such averages are central label f
 \end{lemma}
 
 \begin{proof}\leanok
-    On the corner of the matrix unit $E^\lambda_{00}$ the operator commutes with every
-    compressed matrix, because the averages $\sum_jE^\lambda_{j0}BE^\lambda_{0j}$ lie in
-    the commutant; hence it is a multiple of the corner projection there. The matrix
-    units $E^\lambda_{i0}$ carry this multiple to the whole block.
+    By the double commutant theorem the operator is the image $\rho(a)$ of some $a$ in
+    the group algebra. Since it commutes with every permutation operator, the average
+    $z=|G|^{-1}\sum_hhah^{-1}$ has the same image, and $z$ is central. A central element
+    acts on each Wedderburn factor as a scalar $c_\lambda$, so $z=\sum_\lambda
+    c_\lambda e_\lambda$ with the central idempotents $e_\lambda$, and its image is
+    $\sum_\lambda c_\lambda\pi^\lambda$. (The same conclusion also follows on the corner of
+    each matrix unit $E^\lambda_{00}$: there the operator commutes with every compressed
+    matrix, hence is a multiple of the corner projection.)
 \end{proof}
 
 \begin{lemma}[The differentiated unitary action]
@@ -954,7 +975,7 @@ eigenbasis. The following statements show that such averages are central label f
 
 \begin{lemma}[Continuity of the entropy]
     \label{lem:entropy_continuity}
-    \lean{Matrix.vonNeumannEntropy_eq_re_trace_cfc, Matrix.continuousOn_vonNeumannEntropy,
+    \lean{vonNeumannEntropy_eq_re_trace_cfc, Matrix.continuousOn_vonNeumannEntropy,
         TensorPower.continuousOn_condMutualInfo,
         TensorPower.SkewPartition.continuousOn_skewEta_transport}
     \leanok
@@ -982,7 +1003,8 @@ eigenbasis. The following statements show that such averages are central label f
         lem:movement_eta_regional}
     Let $P=P_0P_1$, let $h$ be supported on $P_0x$ with $0\le h\le I$, $d_h=(\dim P_0)(\dim x)$,
     $\eta_\theta=S_\theta(x|P)+S_\theta(x|U)=I_\theta(x:F|U)$, and let $0<a$ with
-    $a\log(ed_h)\le1/8$ and $t=a/2$. Then
+    $a\log(ed_h)\le1/8$ and $t=a/2$. Then, with the universal constant $C$ of
+    Theorem~\ref{thm:conditional_skew},
     $|f_\theta|-\operatorname{Re}f_\theta\le Ca^2\log^4(ed_h)\eta_\theta^{1/8}$ on unit vectors,
     and uniformly in symmetric density matrices $\sigma$,
     \[
@@ -1110,9 +1132,9 @@ weight $(\sum_ix_i)^{-a}e^{-\sum_ix_i}$; the quotients of gamma values are the s
 
 \begin{lemma}[Powers of compressions]
     \label{lem:trace_compression}
-    \lean{Matrix.embedMatrix, Matrix.conjTranspose_mul_mul_embedMatrix,
-        Matrix.re_trace_rpow_submatrix_le}
+    \lean{Matrix.re_trace_rpow_submatrix_le}
     \leanok
+    \uses{lem:coordinate_inclusion}
     For $A\ge0$ on $\C^n$, an isometry $E:\C^m\to\C^n$ given by an injection of basis
     vectors, and $p\ge1$, $\Tr(E^\ast AE)^p\le\Tr A^p$.
 \end{lemma}

@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Stationarity
 import QICLean.ManyBody.Entropy.Filter.Clipping
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.ManyBody.Sites.RegionUnion
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Stationary filters are clipped
@@ -35,6 +38,8 @@ output, and in a common eigenbasis its eigenvalue ratios are clipped:
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
 
+@[expose] public section
+
 section Optimizer
 
 open Complex Matrix
@@ -60,9 +65,6 @@ theorem IsFeasibleFilter.conj {f a : ℝ} {K V : Matrix m m ℂ} (hK : IsFeasibl
   · rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Vᴴ, hV, Matrix.one_mul, hU]
   · rw [conjTranspose_mul]; simp only [Matrix.mul_assoc]
 
-theorem unitary_mul_conjTranspose {U : Matrix m m ℂ} (hU : Uᴴ * U = 1) : U * Uᴴ = 1 :=
-  mul_eq_one_comm.mp hU
-
 /-- A feasible filter at a positive floor is positive definite. -/
 theorem IsFeasibleFilter.posDef {f a : ℝ} (hf : 0 < f) {K : Matrix m m ℂ}
     (hK : IsFeasibleFilter f a K) : K.PosDef := by
@@ -71,7 +73,7 @@ theorem IsFeasibleFilter.posDef {f a : ℝ} (hf : 0 < f) {K : Matrix m m ℂ}
     posDef_diagonal_iff.mpr fun i ↦ by
       have := Real.rpow_pos_of_pos (hf.trans_le (hy i)) (a / 2)
       exact_mod_cast this
-  have hU' := unitary_mul_conjTranspose hU
+  have hU' := mul_eq_one_comm.mp hU
   have h := hD.conjTranspose_mul_mul_same (B := Uᴴ) (fun v w hvw ↦ by
     have := congrArg (U *ᵥ ·) hvw
     simpa [mulVec_mulVec, hU'] using this)
@@ -81,7 +83,7 @@ theorem IsFeasibleFilter.posDef {f a : ℝ} (hf : 0 < f) {K : Matrix m m ℂ}
 theorem trace_cfc_conj_diagonal {U : Matrix m m ℂ} (hU : Uᴴ * U = 1) (d : m → ℝ)
     (g : ℝ → ℝ) :
     (cfc g (U * diagonal (fun i ↦ (d i : ℂ)) * Uᴴ)).trace = ∑ i, (g (d i) : ℂ) := by
-  have hU' := unitary_mul_conjTranspose hU
+  have hU' := mul_eq_one_comm.mp hU
   set Uu : unitary (Matrix m m ℂ) := ⟨U, by
     rw [Unitary.mem_iff, star_eq_conjTranspose]; exact ⟨hU, hU'⟩⟩
   have h := cfc_conj_unitary (A := diagonal (fun i ↦ (d i : ℂ)))
@@ -97,8 +99,7 @@ theorem IsFeasibleFilter.of_common_basis {f a : ℝ} (hf : 0 < f) (ha : 0 < a)
     (hKW : K = W * diagonal (fun i ↦ (k i : ℂ)) * Wᴴ) :
     ∃ x : m → ℝ, (∀ i, f ≤ x i) ∧ ∑ i, x i = 1 ∧ ∀ i, k i = x i ^ (a / 2) := by
   obtain ⟨U, y, hU, hy, hs, hKU⟩ := hK
-  have hW' := unitary_mul_conjTranspose hW
-  have hU' := unitary_mul_conjTranspose hU
+  have hU' := mul_eq_one_comm.mp hU
   have hypos : ∀ i, 0 < y i := fun i ↦ hf.trans_le (hy i)
   -- every `k i` is some `y j ^ (a/2)`
   have hk : ∀ i, ∃ j, k i = y j ^ (a / 2) := by
@@ -160,6 +161,22 @@ section Max
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {n : V → ℕ}
 
+/-- A filter `K` on a region `D` is *clipped with weight `a`* relative to the vector `ψ` when it
+commutes with the regional state `ρ_{ψ,D}` and, in a common eigenbasis `K = W diag(l) W*`,
+`ρ_{ψ,D} = W diag(q) W*`, has positive eigenvalues with
+`|log l_i - log l_k| ≤ (a/2) |log q_i - log q_k|` whenever `q_i, q_k > 0`.
+Area-law manuscript, `02-initial.tex`, lines 383–405, `eq:initial-filter-clipping`. -/
+def IsClippedFilter (ψ : EuclideanSpace ℂ (∀ v, Fin (n v))) (D : Finset V) (a : ℝ)
+    (K : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
+      (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ) : Prop :=
+  K * ManyBody.regionState ψ D = ManyBody.regionState ψ D * K ∧
+    ∃ (W : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
+        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ)
+      (l q : ManyBody.RegionConfig (fun v ↦ Fin (n v)) D → ℝ),
+      Wᴴ * W = 1 ∧ (∀ i, 0 < l i) ∧ K = W * diagonal (fun i ↦ (l i : ℂ)) * Wᴴ ∧
+      ManyBody.regionState ψ D = W * diagonal (fun i ↦ (q i : ℂ)) * Wᴴ ∧
+      ∀ i k, 0 < q i → 0 < q k →
+        |Real.log (l i) - Real.log (l k)| ≤ a / 2 * |Real.log (q i) - Real.log (q k)|
 
 /-- **Stationary filters are clipped.** Let a feasible filter `K` on a region `D` maximize
 the output norm `‖A (K ⊗ 1) C w‖` among feasible filters, where `A` is a descending chain for
@@ -172,7 +189,8 @@ theorem exists_clipped_of_max_feasible {D : Finset V}
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ} {f a : ℝ} (hf : 0 < f) (ha : 0 < a)
     (hcard : Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) * f < 1)
         (hK : IsFeasibleFilter f a K)
-    {outer : List (RegionFilter n)} (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
+    {outer : List (RegionFilter fun v ↦ Fin (n v))}
+    (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
     (w : EuclideanSpace ℂ (∀ v, Fin (n v))) (σ₀ : (∀ v, Fin (n v)))
     (hmax : ∀ K', IsFeasibleFilter f a K' →
       ‖toEuclideanLin (liftProd outer * ManyBody.place D K' * C) w‖ ≤
@@ -180,17 +198,7 @@ theorem exists_clipped_of_max_feasible {D : Finset V}
     (hchain : IsDescendingChain (toEuclideanLin (liftProd outer * ManyBody.place D K * C) w) outer)
     (hsub : ∀ p ∈ outer, D ⊆ p.1)
     (hψ : toEuclideanLin (liftProd outer * ManyBody.place D K * C) w ≠ 0) :
-    K * ManyBody.regionState (toEuclideanLin (liftProd outer * ManyBody.place D K * C) w) D =
-        ManyBody.regionState (toEuclideanLin (liftProd outer * ManyBody.place D K * C) w) D * K ∧
-      ∃
-          (W : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
-          (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ)
-          (l q : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) → ℝ),
-        Wᴴ * W = 1 ∧ (∀ i, 0 < l i) ∧ K = W * diagonal (fun i ↦ (l i : ℂ)) * Wᴴ ∧
-        ManyBody.regionState (toEuclideanLin (liftProd outer * ManyBody.place D K * C) w) D =
-          W * diagonal (fun i ↦ (q i : ℂ)) * Wᴴ ∧
-        ∀ i k, 0 < q i → 0 < q k →
-          |Real.log (l i) - Real.log (l k)| ≤ a / 2 * |Real.log (q i) - Real.log (q k)| := by
+    IsClippedFilter (toEuclideanLin (liftProd outer * ManyBody.place D K * C) w) D a K := by
   have hpd := hK.posDef hf
   have hcomm := commute_regionState_of_unitary_max hpd C w σ₀
     (fun U hU ↦ hmax _ (hK.conj hU)) hchain hsub

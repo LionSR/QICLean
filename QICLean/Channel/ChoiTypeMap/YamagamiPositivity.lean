@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.CyclicInequality.CyclicReciprocal
+public import QICLean.Channel.ChoiTypeMap.Basic
 import QICLean.Analysis.CyclicInequality.SingularBoundary
 import QICLean.Analysis.CyclicInequality.ForwardMatrix
-import QICLean.Analysis.CyclicInequality.CyclicReciprocal
 import QICLean.Channel.ChoiTypeMap.Positivity
-import Mathlib.Topology.Sequences
+import QICLean.Analysis.Optimization.ProbabilitySimplex
 
 /-!
 # Yamagami's cyclic inequality at the cardinal parameter
@@ -15,7 +18,7 @@ import Mathlib.Topology.Sequences
 This file proves the scalar cyclic inequality used in the middle range of
 Wolf's Choi-type maps.  The argument follows Yamagami's variational route:
 strong induction handles regular boundary points, the simultaneous-singularity
-estimate excludes singular points from a compact superlevel closure, and the
+estimate excludes singular limits of a maximizing sequence, and the
 Fourier--Hessian package together with the finite-coordinate Nowosad theorem
 identifies the remaining positive maximizer.
 
@@ -25,13 +28,15 @@ identifies the remaining positive maximizer.
   521--527.
 -/
 
+@[expose] public section
+
 open scoped BigOperators ComplexOrder Matrix Topology
 open Filter Finset Nowosad
 
 namespace Yamagami
 
 private theorem forwardDenominator_comp_add
-    (N m : ℕ) [NeZero N] (s : ℝ) (x : ZMod N → ℝ) (a i : ZMod N) :
+    (N m : ℕ) (s : ℝ) (x : ZMod N → ℝ) (a i : ZMod N) :
     forwardDenominator N m s (fun j ↦ x (j + a)) i =
       forwardDenominator N m s x (i + a) := by
   unfold forwardDenominator
@@ -58,24 +63,6 @@ private theorem tendsto_functional_of_denominators_ne
   unfold functional
   exact tendsto_finsetSum Finset.univ fun i _ ↦
     tendsto_summand_of_denominator_ne m s x a hx i (hden i)
-
-private theorem forwardDenominator_pos_of_positive
-    (N m : ℕ) [NeZero N] (hmN : m < N) (x : ZMod N → ℝ)
-    (hx : ∀ i, 0 < x i) (i : ZMod N) :
-    0 < forwardDenominator N m (N : ℝ) x i := by
-  have hcoeff : 0 < (N : ℝ) - (m : ℝ) := by
-    have hmNR : (m : ℝ) < (N : ℝ) := by exact_mod_cast hmN
-    linarith
-  unfold forwardDenominator
-  exact add_pos_of_pos_of_nonneg (mul_pos hcoeff (hx i))
-    (Finset.sum_nonneg fun k _ ↦ (hx _).le)
-
-private theorem continuousAt_functional_of_positive
-    (N m : ℕ) [NeZero N] (hmN : m < N) (x : ZMod N → ℝ)
-    (hx : ∀ i, 0 < x i) :
-    ContinuousAt (functional N m (N : ℝ)) x := by
-  exact tendsto_functional_of_denominators_ne N m (N : ℝ)
-    id x tendsto_id fun i ↦ (forwardDenominator_pos_of_positive N m hmN x hx i).ne'
 
 private theorem functional_le_uniformBound_of_positive
     (N m : ℕ) [NeZero N] (hmN : m < N) (x : ZMod N → ℝ)
@@ -152,21 +139,6 @@ private theorem functional_card_le_one_of_has_zero
       simpa [hcast] using hrecurrence
     _ ≤ 1 := hind (deleteLastCoordinate N y) hdeleted
 
-/-- The probability vectors on a finite type form a closed set. -/
-private theorem isClosed_setOf_nonneg_sum_eq_one {ι : Type*} [Fintype ι] :
-    IsClosed {w : ι → ℝ | (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1} := by
-  simp only [Set.ofPred_and, Set.ofPred_forall]
-  exact (isClosed_iInter fun i ↦ isClosed_le continuous_const (continuous_apply i)).inter
-    (isClosed_eq (by fun_prop) continuous_const)
-
-/-- The probability vectors on a finite type form a compact set. -/
-private theorem isCompact_setOf_nonneg_sum_eq_one {ι : Type*} [Fintype ι] :
-    IsCompact {w : ι → ℝ | (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1} := by
-  refine (isCompact_Icc (a := (0 : ι → ℝ)) (b := 1)).of_isClosed_subset
-    isClosed_setOf_nonneg_sum_eq_one ?_
-  rintro w ⟨h0, h1⟩
-  exact ⟨h0, fun i ↦ (Finset.single_le_sum (fun j _ ↦ h0 j) (Finset.mem_univ i)).trans_eq h1⟩
-
 private theorem functional_card_le_one_of_positive
     (N m : ℕ) [NeZero N] (hN : 3 ≤ N) (hm₁ : 1 ≤ m)
     (hm₂ : m ≤ N - 2) (x : ZMod N → ℝ) (hx : ∀ i, 0 < x i)
@@ -175,128 +147,48 @@ private theorem functional_card_le_one_of_positive
     functional N m (N : ℝ) x ≤ 1 := by
   by_contra hle
   have hxValue : 1 < functional N m (N : ℝ) x := lt_of_not_ge hle
-  have hxsum : 0 < ∑ i, x i :=
-    Finset.sum_pos (fun i _ ↦ hx i) Finset.univ_nonempty
-  let x₀ : ZMod N → ℝ := normalize N x
-  have hx₀Simplex : (∀ i, 0 ≤ x₀ i) ∧ ∑ i, x₀ i = 1 :=
-    normalize_mem_stdSimplex N x (fun i ↦ (hx i).le) hxsum
-  have hx₀Positive : x₀ ∈ positiveInvertibles := by
-    rw [mem_positiveInvertibles]
-    exact fun i ↦ div_pos (hx i) hxsum
-  have hx₀Value :
-      functional N m (N : ℝ) x₀ = functional N m (N : ℝ) x :=
-    functional_normalize N m (N : ℝ) x hxsum.ne'
-  let A : Set (ZMod N → ℝ) :=
-    {y | ((∀ i, 0 ≤ y i) ∧ ∑ i, y i = 1) ∧ y ∈ positiveInvertibles ∧
-      functional N m (N : ℝ) x ≤ functional N m (N : ℝ) y}
-  let K : Set (ZMod N → ℝ) := closure A
-  have hx₀A : x₀ ∈ A := by
-    exact ⟨hx₀Simplex, hx₀Positive, hx₀Value.ge⟩
-  have hKNonempty : K.Nonempty := ⟨x₀, subset_closure hx₀A⟩
-  have hKSimplex : K ⊆ {y : ZMod N → ℝ | (∀ i, 0 ≤ y i) ∧ ∑ i, y i = 1} := by
-    exact closure_minimal (fun y hy ↦ hy.1) isClosed_setOf_nonneg_sum_eq_one
-  have hKCompact : IsCompact K :=
-    isCompact_setOf_nonneg_sum_eq_one.of_isClosed_subset
-      isClosed_closure hKSimplex
   have hmN : m < N := by omega
   have hmNR : (m : ℝ) < (N : ℝ) := by exact_mod_cast hmN
-  have hKPositive : K ⊆ positiveInvertibles := by
-    intro a haK
-    have haSimplex := hKSimplex haK
+  -- A maximizing sequence of positive vectors, normalized to the simplex.
+  let A : Set ℝ := functional N m (N : ℝ) '' {y | ∀ i, 0 < y i}
+  have hAbdd : BddAbove A := ⟨_, by
+    rintro _ ⟨y, hy, rfl⟩
+    exact functional_le_uniformBound_of_positive N m hmN y hy⟩
+  have hxA : functional N m (N : ℝ) x ∈ A := ⟨x, hx, rfl⟩
+  obtain ⟨v, -, hv, hvA⟩ := exists_seq_tendsto_sSup ⟨_, hxA⟩ hAbdd
+  choose y hy hyv using hvA
+  have hysum (n : ℕ) : 0 < ∑ i, y n i :=
+    Finset.sum_pos (fun i _ ↦ hy n i) Finset.univ_nonempty
+  obtain ⟨b, hb, φ, hφ, hlim⟩ := isCompact_probabilitySimplex.tendsto_subseq
+    (x := fun n ↦ normalize N (y n))
+    fun n ↦ normalize_mem_stdSimplex N (y n) (fun i ↦ (hy n i).le) (hysum n)
+  have hpos (n : ℕ) (i : ZMod N) : 0 < normalize N (y (φ n)) i := div_pos (hy _ i) (hysum _)
+  have hval : Tendsto (fun n ↦ functional N m (N : ℝ) (normalize N (y (φ n)))) atTop
+      (𝓝 (sSup A)) := by
+    simp only [functional_normalize N m (N : ℝ) _ (hysum _).ne', hyv]
+    exact hv.comp hφ.tendsto_atTop
+  have hsup : 1 < sSup A := hxValue.trans_le (le_csSup hAbdd hxA)
+  have hb0 : b ≠ 0 := by
+    rintro rfl
+    simpa using hb.2
+  -- The limit is a regular point, it attains the supremum, and it is positive.
+  have hbRegular : ∀ j, forwardDenominator N m (N : ℝ) b j ≠ 0 := by
+    intro j hj
+    have hlimsup := limsup_functional_le_card_ratio_of_singularDenominator
+      m (N : ℝ) _ b hmN hmNR le_rfl hlim (Eventually.of_forall hpos) hb.1 hb0 ⟨j, hj⟩
+    rw [div_self (Nat.cast_ne_zero.mpr (NeZero.ne N))] at hlimsup
+    exact hsup.not_ge (hval.limsup_eq ▸ hlimsup)
+  have hbValue : functional N m (N : ℝ) b = sSup A :=
+    tendsto_nhds_unique
+      (tendsto_functional_of_denominators_ne N m (N : ℝ) _ b hlim hbRegular) hval
+  have hbPositive : b ∈ positiveInvertibles := by
     rw [mem_positiveInvertibles]
-    intro i
-    have haiNonnegative : 0 ≤ a i := haSimplex.1 i
-    by_contra hai
-    have haiZero : a i = 0 :=
-      le_antisymm (not_lt.mp hai) haiNonnegative
-    have haSequence : a ∈ seqClosure A := by
-      rw [seqClosure_eq_closure]
-      exact haK
-    obtain ⟨u, huA, huTendsto⟩ := haSequence
-    have huPositive : ∀ n j, 0 < u n j := by
-      intro n
-      exact mem_positiveInvertibles.mp (huA n).2.1
-    have huLevel : ∀ n,
-        functional N m (N : ℝ) x ≤ functional N m (N : ℝ) (u n) :=
-      fun n ↦ (huA n).2.2
-    have haNonzero : a ≠ 0 := by
-      intro haZero
-      have hone : (0 : ℝ) = 1 := by
-        simpa [haZero] using haSimplex.2
-      norm_num at hone
-    by_cases haSingular : ∃ j, forwardDenominator N m (N : ℝ) a j = 0
-    · have hlimsup := limsup_functional_le_card_ratio_of_singularDenominator
-        m (N : ℝ) u a hmN hmNR le_rfl huTendsto
-          (Eventually.of_forall huPositive) haSimplex.1 haNonzero haSingular
-      have hlimsupOne :
-          limsup (fun n ↦ functional N m (N : ℝ) (u n)) atTop ≤ 1 := by
-        have hNcast : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N)
-        simpa [hNcast] using hlimsup
-      have huBounded : IsBoundedUnder (· ≤ ·) atTop
-          (fun n ↦ functional N m (N : ℝ) (u n)) :=
-        Filter.isBoundedUnder_of_eventually_le <|
-          Eventually.of_forall fun n ↦
-            functional_le_uniformBound_of_positive N m hmN (u n) (huPositive n)
-      have hxLimsup : functional N m (N : ℝ) x ≤
-          limsup (fun n ↦ functional N m (N : ℝ) (u n)) atTop :=
-        Filter.le_limsup_of_frequently_le
-          (Eventually.frequently (Eventually.of_forall huLevel)) huBounded
-      exact (not_lt_of_ge (hxLimsup.trans hlimsupOne)) hxValue
-    · have haRegular : ∀ j, forwardDenominator N m (N : ℝ) a j ≠ 0 := by
-        intro j hj
-        exact haSingular ⟨j, hj⟩
-      have hfunctionalTendsto := tendsto_functional_of_denominators_ne
-        N m (N : ℝ) u a huTendsto haRegular
-      have hxBoundary : functional N m (N : ℝ) x ≤
-          functional N m (N : ℝ) a :=
-        ge_of_tendsto' hfunctionalTendsto huLevel
-      have haBound := hboundary a haSimplex.1 ⟨i, haiZero⟩
-      exact (not_lt_of_ge (hxBoundary.trans haBound)) hxValue
-  have hKContinuous : ContinuousOn (functional N m (N : ℝ)) K := by
-    intro a haK
-    exact (continuousAt_functional_of_positive N m hmN a
-      (mem_positiveInvertibles.mp (hKPositive haK))).continuousWithinAt
-  obtain ⟨b, hbK, hbMaximum⟩ :=
-    hKCompact.exists_isMaxOn hKNonempty hKContinuous
-  have hbPositive : b ∈ positiveInvertibles := hKPositive hbK
-  have hxb : functional N m (N : ℝ) x ≤
-      functional N m (N : ℝ) b := by
-    calc
-      functional N m (N : ℝ) x = functional N m (N : ℝ) x₀ :=
-        hx₀Value.symm
-      _ ≤ functional N m (N : ℝ) b :=
-        isMaxOn_iff.mp hbMaximum x₀ (subset_closure hx₀A)
-  have hbGlobal :
-      IsMaxOn (functional N m (N : ℝ)) positiveInvertibles b := by
-    rw [isMaxOn_iff]
-    intro y hyPositive
-    by_cases hyLevel : functional N m (N : ℝ) x ≤
-        functional N m (N : ℝ) y
-    · have hy : ∀ i, 0 < y i := mem_positiveInvertibles.mp hyPositive
-      have hysum : 0 < ∑ i, y i :=
-        Finset.sum_pos (fun i _ ↦ hy i) Finset.univ_nonempty
-      have hyNormalizeSimplex :
-          (∀ i, 0 ≤ normalize N y i) ∧ ∑ i, normalize N y i = 1 :=
-        normalize_mem_stdSimplex N y (fun i ↦ (hy i).le) hysum
-      have hyNormalizePositive : normalize N y ∈ positiveInvertibles := by
-        rw [mem_positiveInvertibles]
-        exact fun i ↦ div_pos (hy i) hysum
-      have hyNormalizeValue : functional N m (N : ℝ) (normalize N y) =
-          functional N m (N : ℝ) y :=
-        functional_normalize N m (N : ℝ) y hysum.ne'
-      have hyNormalizeA : normalize N y ∈ A :=
-        ⟨hyNormalizeSimplex, hyNormalizePositive,
-          hyLevel.trans hyNormalizeValue.ge⟩
-      calc
-        functional N m (N : ℝ) y =
-            functional N m (N : ℝ) (normalize N y) := hyNormalizeValue.symm
-        _ ≤ functional N m (N : ℝ) b :=
-          isMaxOn_iff.mp hbMaximum _ (subset_closure hyNormalizeA)
-    · exact (lt_of_not_ge hyLevel).le.trans hxb
+    refine fun i ↦ (hb.1 i).lt_of_ne' fun hi ↦ hsup.not_ge ?_
+    exact hbValue ▸ hboundary b hb.1 ⟨i, hi⟩
   have hlocalFunctional :
       IsLocalMaxOn (functional N m (N : ℝ)) positiveInvertibles b :=
-    (hbGlobal.isLocalMax
-      (isOpen_positiveInvertibles.mem_nhds hbPositive)).isLocalMaxOn positiveInvertibles
+    IsMaxOn.isLocalMaxOn <| isMaxOn_iff.mpr fun z hz ↦
+      hbValue ▸ le_csSup hAbdd ⟨z, mem_positiveInvertibles.mp hz, rfl⟩
   have hS := forwardMatrix_isUnit_det N m hN hm₁ hm₂ (N : ℝ) le_rfl
   have hlocalLambda : IsLocalMaxOn
       (fun z ↦ lambdaT (inverseOperator (forwardMatrix N m (N : ℝ)))
@@ -316,18 +208,48 @@ private theorem functional_card_le_one_of_positive
         (hessianMatrix_forwardMatrix_mulVec_eq_zero_iff_isScalarVector
           N m hN hm₁ hm₂ (N : ℝ) le_rfl z).mp hz)
       hbPositive hlocalLambda
-  have hbValue : 1 < functional N m (N : ℝ) b := hxValue.trans_le hxb
-  rw [functional_eq_one_of_isScalarVector N m b
-    (mem_positiveInvertibles.mp hbPositive) hbScalar] at hbValue
-  exact lt_irrefl 1 hbValue
+  rw [← hbValue, functional_eq_one_of_isScalarVector N m b
+    (mem_positiveInvertibles.mp hbPositive) hbScalar] at hsup
+  exact lt_irrefl 1 hsup
 
-/-- Yamagami's cyclic reciprocal inequality at the cardinal parameter.  In
-the corrected middle range, every nonnegative cyclic vector satisfies
-`f_{N,m,N}(x) ≤ 1`, with Lean's totalized value for singular summands. -/
+/-- At the stride-one endpoint `m = N - 1` with `s = N`, every forward
+denominator is the total mass `∑ j, x j`. -/
+private theorem forwardDenominator_card_pred (n : ℕ) (x : ZMod (n + 1) → ℝ)
+    (i : ZMod (n + 1)) :
+    forwardDenominator (n + 1) n ((n + 1 : ℕ) : ℝ) x i = ∑ j, x j := by
+  have hsum : ∑ j, x j =
+      ∑ k : Fin (n + 1), x (i + ((k.val : ℕ) : ZMod (n + 1))) := by
+    rw [← Equiv.sum_comp (Equiv.addLeft i) x]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    exact congrArg (fun j ↦ x (i + j)) (ZMod.natCast_zmod_val (n := n + 1) k).symm
+  rw [hsum, Fin.sum_univ_succ, forwardDenominator]
+  push_cast
+  simp
+
+/-- The endpoint `m = N - 1` of Yamagami's cardinal inequality: there
+`f_{N,N-1,N}(x) = (∑ x_i) / (∑ x_j)`, which is `1` unless `x = 0`.  No
+nonnegativity is needed. -/
+private theorem functional_card_pred_le_one (n : ℕ) (x : ZMod (n + 1) → ℝ) :
+    functional (n + 1) n ((n + 1 : ℕ) : ℝ) x ≤ 1 := by
+  simp only [functional, forwardDenominator_card_pred, ← Finset.sum_div]
+  exact div_self_le_one _
+
+/-- Yamagami's cyclic reciprocal inequality at the cardinal parameter
+(Yamagami 1993, stride `l = 1`, `s = n`, `1 ≤ m ≤ n - 1`): every nonnegative
+cyclic vector satisfies `f_{N,m,N}(x) ≤ 1`, with Lean's totalized value for
+singular summands.  The middle range `m ≤ N - 2` is the variational argument;
+the endpoint `m = N - 1`, where Lemma 6's open-disc condition fails, holds
+because every denominator is the total mass.  See
+`docs/paper-gaps/yamagami93_lemma6_endpoint.tex`. -/
 theorem functional_card_le_one
-    (N m : ℕ) [NeZero N] (hN : 3 ≤ N) (hm₁ : 1 ≤ m)
-    (hm₂ : m ≤ N - 2) (x : ZMod N → ℝ) (hx : ∀ i, 0 ≤ x i) :
+    (N m : ℕ) [NeZero N] (hm₁ : 1 ≤ m)
+    (hm₂ : m ≤ N - 1) (x : ZMod N → ℝ) (hx : ∀ i, 0 ≤ x i) :
     functional N m (N : ℝ) x ≤ 1 := by
+  rcases (show m = N - 1 ∨ m ≤ N - 2 by omega) with hm | hm₂
+  · obtain ⟨n, rfl⟩ : ∃ n, N = n + 1 := ⟨N - 1, by omega⟩
+    obtain rfl : m = n := by omega
+    exact functional_card_pred_le_one m x
+  have hN : 3 ≤ N := by omega
   suffices hAll :
       ∀ d : ℕ, (hd : 3 ≤ d) →
         let _ : NeZero d := ⟨by omega⟩
@@ -368,23 +290,23 @@ end Yamagami
 
 namespace Matrix
 
-variable {d n : ℕ} [NeZero d]
+variable {d n : ℕ}
 
 /-- In the middle of Wolf's range, the reciprocal sum of the Choi rank-one
 weights is at most one.  Negating the cyclic index converts Yamagami's forward
 window into the backward window in `choiTypeRankOneWeight`. -/
-theorem choiTypeRankOneWeight_reciprocal_sum_middle
+theorem choiTypeRankOneWeight_reciprocal_sum_middle [NeZero d]
     (hd : 3 ≤ d) (hn₁ : 2 ≤ n) (hn₂ : n ≤ d - 3) (v : ZMod d → ℂ) :
     ∑ i, ‖v i‖ ^ 2 / choiTypeRankOneWeight d n v i ≤ 1 := by
   let x : ZMod d → ℝ := fun i ↦ ‖v i‖ ^ 2
-  have hbound := Yamagami.functional_card_le_one d n hd (by omega) (by omega)
+  have hbound := Yamagami.functional_card_le_one d n (by omega) (by omega)
     (fun i ↦ x (-i)) fun i ↦ sq_nonneg _
   rw [Yamagami.functional_comp_neg d n (d : ℝ) x] at hbound
   simpa only [x, choiTypeRankOneWeight] using hbound
 
 /-- Rank-one positivity for the Choi-type map in the middle range
 `2 ≤ n ≤ d - 3`. -/
-theorem choiTypeMap_vecMulVec_posSemidef_middle
+theorem choiTypeMap_vecMulVec_posSemidef_middle [NeZero d]
     (hd : 3 ≤ d) (hn₁ : 2 ≤ n) (hn₂ : n ≤ d - 3) (v : ZMod d → ℂ) :
     (choiTypeMap d n (vecMulVec v (star v))).PosSemidef := by
   refine choiTypeMap_vecMulVec_posSemidef_of_weight_sum_le_one n v (by omega) ?_
@@ -393,7 +315,7 @@ theorem choiTypeMap_vecMulVec_posSemidef_middle
 /-- Positivity of the Choi-type map throughout Wolf's range
 `1 ≤ n ≤ d - 2`.  The two endpoints use their direct proofs; the remaining
 case is Yamagami's cyclic inequality followed by the rank-one criterion. -/
-theorem choiTypeMap_isPositiveMap
+theorem choiTypeMap_isPositiveMap [NeZero d]
     (hd : 3 ≤ d) (hn₁ : 1 ≤ n) (hn₂ : n ≤ d - 2) :
     IsPositiveMap (choiTypeMap d n) := by
   by_cases hnBottom : n = 1

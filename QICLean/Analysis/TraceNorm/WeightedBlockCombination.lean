@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Data.Matrix.Composition
-import QICLean.Analysis.TraceNorm.WeightedRectangular
+module
+
+public import Mathlib.Data.Matrix.Composition
+public import QICLean.Analysis.TraceNorm.WeightedRectangular
 
 /-!
 # Weighted combinations of the blocks of a rectangular contraction
@@ -24,7 +26,7 @@ transpose, not the adjoint, appears, so complex coefficients keep their phases.
 
 ## Main results
 
-* `Matrix.rectangularTraceNorm_halfWeightedBlockCombination_le`
+* `Matrix.traceNorm_halfWeightedBlockCombination_le`
 * `Matrix.sum_sqrt_mul_frobeniusNormSq_quarterWeighted_block_le_one`
 
 ## References
@@ -35,6 +37,8 @@ transpose, not the adjoint, appears, so complex coefficients keep their phases.
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`. These are original proofs. No OpenAI Lean code is
   copied or adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder ComplexConjugate
 
@@ -89,14 +93,14 @@ omit [DecidableEq I] [DecidableEq L] in
 /-- The trace norm of the square-root weighted combination is at most the Hilbert--Schmidt
 norm of the quarter-weighted combination, with no dimension factor.
 Source: `eq:compression-quarter-powers`. -/
-theorem rectangularTraceNorm_halfWeightedBlockCombination_le
+theorem traceNorm_halfWeightedBlockCombination_le
     (tau : T → ℝ) (tau' : U → ℝ) (O : Matrix (L × U) (I × T) ℂ) (z : I × L → ℂ)
     (htau : ∀ t, 0 ≤ tau t) (htau' : ∀ u, 0 ≤ tau' u)
     (htausum : ∑ t, tau t = 1) (htau'sum : ∑ u, tau' u = 1) :
-    Matrix.rectangularTraceNorm (halfWeightedBlockCombination tau tau' O z) ≤
+    Matrix.traceNorm (halfWeightedBlockCombination tau tau' O z) ≤
       Real.sqrt (Matrix.frobeniusNormSq (quarterWeightedBlockCombination tau tau' O z)) := by
   rw [halfWeightedBlockCombination_eq_halfWeighted]
-  have h := Matrix.rectangularTraceNorm_halfWeighted_le tau tau'
+  have h := Matrix.traceNorm_halfWeighted_le tau tau'
     (∑ b, z b • ((Matrix.comp _ _ _ _ ℂ).symm O b.2 b.1)ᵀ) htau htau' htausum htau'sum
   rw [quarterWeighted_sum_eq_transpose_quarterWeightedBlockCombination] at h
   simpa only [Matrix.frobeniusNormSq, Matrix.frobenius_norm_transpose] using h

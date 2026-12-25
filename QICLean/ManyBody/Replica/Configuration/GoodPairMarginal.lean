@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Configuration.JointDensity
+module
+
+public import QICLean.ManyBody.Replica.Configuration.JointDensity
 
 /-!
 # The common density on both good physical and auxiliary regions
@@ -26,12 +28,15 @@ the good copies; no ordering property is used.
 Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
+
+@[expose] public section
+
 open scoped BigOperators Matrix Kronecker
 namespace Matrix
 
 /-- A change of one-copy coordinates transports the literal excitation operator.
 OpenAI area-law manuscript, `07-comparators.tex`, lines 23, 103–110 and 524–549. -/
-private theorem excitation_reindex {A A' : Type*} [DecidableEq A]
+theorem excitation_reindex {A A' : Type*} [DecidableEq A]
     [DecidableEq A'] (e : A ≃ A') (Ω : A → ℂ)
     (k : ℕ) (B : Finset (Fin k)) :
     replicaExcitationProjection (fun x => Ω (e.symm x)) k B =
@@ -106,7 +111,7 @@ noncomputable def replicaGoodPairMarginal
 
 /-- Exchange the exterior physical regions while preserving the independent middle region.
 OpenAI area-law manuscript, `07-comparators.tex`, lines 23, 103–110 and 524–549. -/
-private def physicalRegionExchange (Q Y V : Type*) : Q × (Y × V) ≃ V × (Y × Q) where
+def physicalRegionExchange (Q Y V : Type*) : Q × (Y × V) ≃ V × (Y × Q) where
   toFun x := (x.2.2, (x.2.1, x.1))
   invFun x := (x.2.2, (x.2.1, x.1))
   left_inv _ := rfl

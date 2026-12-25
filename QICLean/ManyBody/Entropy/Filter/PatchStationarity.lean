@@ -3,14 +3,24 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Stationarity
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Analysis.TraceInequality.PatchRegulator
-import QICLean.Analysis.Order.PosSemidefCommute
 import QICLean.Analysis.FunctionalCalculus.ShiftedDensityCommutation
+import QICLean.Analysis.Order.PosSemidefCommute
+import QICLean.Analysis.TraceInequality.PatchRegulator
 import QICLean.ManyBody.Entropy.Filter.ChainEnergy
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Entropy.RegionEntropy
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
+import QICLean.Entropy.Surprisal.MarginalTails
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 
 /-!
 # Stationarity of the ordered patch objective
@@ -54,11 +64,13 @@ OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states*, Sep
 2026, `03-patches.tex`, lines 130–205: `eq:patch-stationarity-commutation`,
 `eq:patch-trace-stripping`, `eq:patch-simplex-derivative`, `eq:patch-kkt`,
 `eq:patch-clipped-eigenvalues`; source commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
-This closes the continuation recorded in
+The comparison of the two forms of the conditions is in
 `docs/paper-gaps/oai26_peps_patch_stationarity_gap.tex`.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms.L2Operator
@@ -67,21 +79,6 @@ open Filter Topology
 namespace Matrix
 
 variable {k : Type*} [Fintype k] [DecidableEq k]
-
-/-- Real powers of a unitarily diagonalized matrix with nonnegative eigenvalues act on the
-eigenvalues. -/
-theorem rpow_unitary_mul_diagonal_mul {U : Matrix k k ℂ} (hU : Uᴴ * U = 1) (hU' : U * Uᴴ = 1)
-    {d : k → ℝ} (hd : ∀ i, 0 ≤ d i) (r : ℝ) :
-    (U * diagonal (fun i ↦ (d i : ℂ)) * Uᴴ) ^ r =
-      U * diagonal (fun i ↦ ((d i ^ r : ℝ) : ℂ)) * Uᴴ := by
-  have hUu : U ∈ unitary (Matrix k k ℂ) := Unitary.mem_iff.mpr
-    ⟨by simpa [star_eq_conjTranspose] using hU, by simpa [star_eq_conjTranspose] using hU'⟩
-  have hD : (diagonal (fun i ↦ (d i : ℂ))).PosSemidef :=
-    posSemidef_diagonal_iff.mpr fun i ↦ Complex.zero_le_real.mpr (hd i)
-  have h := rpow_conj_unitary hD r ⟨U, hUu⟩
-  simp only [star_eq_conjTranspose] at h
-  rw [h, CFC.rpow_eq_cfc_real hD.nonneg,
-    cfc_diagonal d (fun t : ℝ ↦ t ^ r) ((Set.finite_range d).continuousOn _)]
 
 /-- **Derivative of a shifted power along a commuting direction.** For a positive semidefinite
 `x`, a Hermitian `h` commuting with `x`, and `b > 0`,
@@ -189,48 +186,37 @@ theorem PosSemidef.le_trace_smul_add_smul_one_of_forall_density {x ρ : Matrix k
   have hGx : Commute G x := hxρ.symm.mul_left hKix
   have hGK : Commute G K :=
     hGx.add_right ((Commute.one_right G).smul_right b)
-  obtain ⟨U, g, c, hU, hU', hGU, hxU⟩ :=
-    exists_unitary_diagonal_of_commute hG.isHermitian hx.isHermitian hGx.eq
-  have hconj : ∀ f₁ f₂ : k → ℂ, U * diagonal f₁ * Uᴴ * (U * diagonal f₂ * Uᴴ) =
-      U * diagonal (f₁ * f₂) * Uᴴ := by
-    intro f₁ f₂
-    rw [show U * diagonal f₁ * Uᴴ * (U * diagonal f₂ * Uᴴ) =
-        U * (diagonal f₁ * (Uᴴ * U) * diagonal f₂) * Uᴴ by simp only [Matrix.mul_assoc], hU,
-      Matrix.mul_one, diagonal_mul_diagonal]
-    rfl
-  have htr : ∀ f : k → ℂ, (U * diagonal f * Uᴴ).trace = ∑ i, f i := by
-    intro f
-    rw [trace_mul_comm, ← Matrix.mul_assoc, hU, Matrix.one_mul, trace_diagonal]
-  have hpsd : ∀ f : k → ℝ, (∀ i, 0 ≤ f i) →
-      (U * diagonal (fun i ↦ (f i : ℂ)) * Uᴴ).PosSemidef := fun f hf ↦
-    (posSemidef_diagonal_iff.mpr fun i ↦
-      Complex.zero_le_real.mpr (hf i)).mul_mul_conjTranspose_same U
   set lam := (G * x).trace.re with hlam
-  -- every eigenvalue of `G` is at most `lam`
-  have hgle : ∀ i, g i ≤ lam := by
-    intro i
-    set e : k → ℝ := fun j ↦ if j = i then 1 else 0
-    have he : ∀ j, 0 ≤ e j := fun j ↦ by simp only [e]; split_ifs <;> norm_num
-    have hy := hvar (U * diagonal (fun j ↦ (e j : ℂ)) * Uᴴ) (hpsd e he)
-      (by rw [htr]; simp [e, apply_ite]) (by
-        rw [commute_iff_eq, hxU, hconj, hconj]
-        congr 3
-        exact mul_comm _ _)
-    rw [hGU, hconj, htr] at hy
-    simpa [e, Pi.mul_apply, ← hGU] using hy
-  -- hence `G ≤ lam`
+  -- `G ≤ lam`: otherwise the normalized positive part of `G - lam` would violate `hvar`
   have hGle : (lam • (1 : Matrix k k ℂ) - G).PosSemidef := by
-    have h := hpsd (fun i ↦ lam - g i) fun i ↦ sub_nonneg.mpr (hgle i)
-    convert h using 1
-    rw [hGU]
-    have hdiag : diagonal (fun i ↦ ((lam - g i : ℝ) : ℂ)) =
-        lam • (1 : Matrix k k ℂ) - diagonal (fun i ↦ (g i : ℂ)) := by
-      ext i j
-      by_cases hij : i = j
-      · subst hij; simp
-      · simp [hij]
-    rw [hdiag, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
-      hU']
+    set L := G - lam • (1 : Matrix k k ℂ) with hL
+    have hLs : IsSelfAdjoint L := hG.isHermitian.isSelfAdjoint.sub <| by
+      rw [isSelfAdjoint_iff, star_eq_conjTranspose, conjTranspose_smul, star_trivial,
+        conjTranspose_one]
+    have hN : (L⁺).PosSemidef := nonneg_iff_posSemidef.mp (CFC.posPart_nonneg L)
+    have hNx : Commute x L⁺ :=
+      (Commute.cfcₙ_real (hGx.sub_left ((Commute.one_left x).smul_left lam)) _).symm
+    have hLN : L * L⁺ = L⁺ * L⁺ := by
+      have h : (L⁺ - L⁻) * L⁺ = L⁺ * L⁺ := by rw [sub_mul, CFC.negPart_mul_posPart, sub_zero]
+      rwa [CFC.posPart_sub_negPart L hLs] at h
+    have hN0 : L⁺ = 0 := by
+      by_contra h0
+      obtain ⟨hre, him⟩ := Complex.nonneg_iff.mp hN.trace_nonneg
+      have htr : 0 < (L⁺).trace.re := hre.lt_of_ne fun h ↦
+        h0 (hN.trace_eq_zero_iff.mp (Complex.ext h.symm him.symm))
+      have hy := hvar ((L⁺).trace.re⁻¹ • L⁺) (hN.smul (inv_pos.mpr htr).le)
+        (Complex.ext (by simp [htr.ne']) (by simp [← him])) (hNx.smul_right _)
+      rw [Matrix.mul_smul, trace_smul, Complex.smul_re, smul_eq_mul, inv_mul_le_iff₀ htr,
+        show G * L⁺ = L⁺ * L⁺ + lam • L⁺ by rw [← hLN, hL, sub_mul, smul_mul_assoc, one_mul]; abel,
+        trace_add, trace_smul, Complex.add_re, Complex.smul_re, smul_eq_mul] at hy
+      have hsq := posSemidef_conjTranspose_mul_self L⁺
+      rw [hN.isHermitian.eq] at hsq
+      obtain ⟨hre', him'⟩ := Complex.nonneg_iff.mp hsq.trace_nonneg
+      refine h0 (trace_conjTranspose_mul_self_eq_zero_iff.mp ?_)
+      rw [hN.isHermitian.eq]
+      exact Complex.ext (le_antisymm (by rw [Complex.zero_re]; linarith) hre') him'.symm
+    rw [← neg_sub, ← hL]
+    exact nonneg_iff_posSemidef.mp (neg_nonneg.mpr ((CFC.posPart_eq_zero_iff L hLs).mp hN0))
   -- `ρ = G K`
   have hρGK : G * K = ρ := by rw [hGdef, Matrix.mul_assoc, hKiK, Matrix.mul_one]
   have hlamK : (lam • K - ρ).PosSemidef := by
@@ -244,7 +230,7 @@ theorem PosSemidef.le_trace_smul_add_smul_one_of_forall_density {x ρ : Matrix k
     have : lam = ρ.trace.re - b * G.trace.re := by
       rw [hlam, hx', Matrix.mul_sub, hρGK, Matrix.mul_smul, Matrix.mul_one, trace_sub,
         trace_smul, Complex.sub_re, Complex.smul_re, smul_eq_mul]
-    nlinarith
+    nlinarith only [hb, hGtr, this]
   rw [Matrix.le_iff]
   have h := hlamK.add (hK.posSemidef.smul (sub_nonneg.mpr hlam_le))
   convert h using 1
@@ -292,7 +278,8 @@ PEPS manuscript, `03-patches.tex`, lines 138–160, `eq:patch-trace-stripping`. 
 theorem inner_mulLocalLift_eq_trace {D : Finset V}
     {L : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ} (hL : IsUnit L.det)
-    {outer : List (RegionFilter n)} (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
+    {outer : List (RegionFilter fun v ↦ Fin (n v))}
+    (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
     (w : EuclideanSpace ℂ (∀ v, Fin (n v))) (σ₀ : (∀ v, Fin (n v)))
     (hchain : IsDescendingChain (toEuclideanLin (liftProd outer * ManyBody.place D L * C) w) outer)
     (hsub : ∀ p ∈ outer, D ⊆ p.1)
@@ -307,7 +294,7 @@ theorem inner_mulLocalLift_eq_trace {D : Finset V}
   have hvec : toEuclideanLin (liftProd outer * ManyBody.place D M * C) w =
       toEuclideanLin (liftProd outer * ManyBody.place D (M * L⁻¹) * liftProdInv outer)
         (toEuclideanLin (liftProd outer * ManyBody.place D L * C) w) := by
-    rw [hM, ← toEuclideanLin_mul_apply', show liftProd outer * ManyBody.place D (M * L⁻¹) *
+    rw [hM, ← toEuclideanLin_mul_apply, show liftProd outer * ManyBody.place D (M * L⁻¹) *
         liftProdInv outer * (liftProd outer * ManyBody.place D L * C) =
         liftProd outer * ManyBody.place D (M * L⁻¹) * (liftProdInv outer * liftProd outer) *
           ManyBody.place D L * C by simp only [Matrix.mul_assoc],
@@ -326,7 +313,8 @@ theorem patchFilter_commute_regionState {D : Finset V}
     {x : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ} (hx : x.PosSemidef) (hxt : x.trace = 1)
     {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
-    {outer : List (RegionFilter n)} (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
+    {outer : List (RegionFilter fun v ↦ Fin (n v))}
+    (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
     (w : EuclideanSpace ℂ (∀ v, Fin (n v))) (σ₀ : (∀ v, Fin (n v)))
     (hmin : ∀ y : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ, y.PosSemidef → y.trace = 1 →
@@ -377,7 +365,8 @@ theorem re_trace_variation_le_of_patch_min {D : Finset V}
     {x : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ} (hx : x.PosSemidef) (hxt : x.trace = 1)
     {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
-    {outer : List (RegionFilter n)} (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
+    {outer : List (RegionFilter fun v ↦ Fin (n v))}
+    (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
     (w : EuclideanSpace ℂ (∀ v, Fin (n v))) (σ₀ : (∀ v, Fin (n v)))
     (hmin : ∀ y : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ, y.PosSemidef → y.trace = 1 →
@@ -397,19 +386,19 @@ theorem re_trace_variation_le_of_patch_min {D : Finset V}
               (-1 : ℝ) * x).trace.re := by
   set K := x + b •
       (1 : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
-      (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ) with hKdef
+      (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ)
   set r : ℝ := -a / 2 with hr
   have hr0 : r < 0 := by rw [hr]; linarith
   have hK : K.PosDef := hx.add_smul_one_posDef hb
-  set ψ := toEuclideanLin (liftProd outer * ManyBody.place D (K ^ r) * C) w with hψ
-  set ρ := ManyBody.regionState ψ D with hρ
+  set ψ := toEuclideanLin (liftProd outer * ManyBody.place D (K ^ r) * C) w
+  set ρ := ManyBody.regionState ψ D
   set h := y - x with hhdef
   have hh : h.IsHermitian := hy.isHermitian.sub hx.isHermitian
   have hxh : x * h = h * x := by rw [hhdef, Matrix.mul_sub, Matrix.sub_mul, hxy.eq]
   have hg := hx.hasDerivAt_add_smul_add_smul_one_rpow_of_commute hh hxh hb r
-  set Φ := (LinearMap.mulRight ℂ C) ∘ₗ localLiftₗ (n := n) D
+  set Φ := (LinearMap.mulRight ℂ C) ∘ₗ (ManyBody.placeHom (X := fun v ↦ Fin (n v)) D).toLinearMap
   have hΦ : ∀ M, liftProd outer * Φ M = liftProd outer * ManyBody.place D M * C := fun M ↦ by
-    simp [Φ, localLiftₗ, Matrix.mul_assoc]
+    simp [Φ, Matrix.mul_assoc]
   have hF := hasDerivAt_norm_sq_mulApply Φ (liftProd outer) w hg
   simp only [zero_smul, add_zero, hΦ] at hF
   -- the segment toward `y` stays among density matrices
@@ -451,13 +440,13 @@ theorem re_trace_variation_le_of_patch_min {D : Finset V}
   rw [hM, Matrix.mul_smul, trace_smul, Complex.smul_re, smul_eq_mul, hhdef, Matrix.mul_sub,
     Matrix.mul_sub, trace_sub, Complex.sub_re] at h0
   simp only [← Matrix.mul_assoc] at h0
-  nlinarith
+  nlinarith only [ha, hr, h0]
 
 /-- `IsDescendingChain` grows by a filter at the inner end. -/
 theorem isDescendingChain_append_singleton {φ : EuclideanSpace ℂ (∀ v, Fin (n v))}
-    {p : RegionFilter n} (hu : IsUnit p.2.det)
+    {p : RegionFilter fun v ↦ Fin (n v)} (hu : IsUnit p.2.det)
     (hc : p.2 * ManyBody.regionState φ p.1 = ManyBody.regionState φ p.1 * p.2) :
-    ∀ {l : List (RegionFilter n)}, IsDescendingChain φ l → (∀ q ∈ l, p.1 ⊆ q.1) →
+    ∀ {l : List (RegionFilter fun v ↦ Fin (n v))}, IsDescendingChain φ l → (∀ q ∈ l, p.1 ⊆ q.1) →
       IsDescendingChain φ (l ++ [p])
   | [], _, _ => ⟨hu, hc, by simp, trivial⟩
   | q :: l, ⟨hqu, hqc, hqs, hl⟩, hsub => by
@@ -481,7 +470,8 @@ structure PatchFactor (n : V → ℕ) where
       (ManyBody.RegionConfig (fun v ↦ Fin (n v)) region) ℂ
 
 /-- The regularized filter `L_j = (x_j + b 1)^{-a_j/2}` of a factor, as a regional filter. -/
-noncomputable def PatchFactor.filter (b : ℝ) (f : PatchFactor n) : RegionFilter n :=
+noncomputable def PatchFactor.filter (b : ℝ) (f : PatchFactor n) :
+    RegionFilter fun v ↦ Fin (n v) :=
   ⟨f.region, (f.density + b • 1) ^ (-f.exponent / 2)⟩
 
 /-- The output `L_m ⋯ L_1 Ω` of an ordered list of factors; the head of the list is applied

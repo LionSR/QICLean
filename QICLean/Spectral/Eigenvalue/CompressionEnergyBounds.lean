@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Spectral.Eigenvalue.RitzCompression
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-import QICLean.Spectral.Eigenvalue.RitzCompression
 import QICLean.Analysis.TensorProduct.Weights
 import QICLean.Analysis.Subspace.FamilyImage
 
@@ -27,6 +32,8 @@ It also contains the following results.
   `Submodule.exists_compression_min_eigenvalue_le_of_tensor_energy`: a local energy bound from a
   tensor vector.
 -/
+
+@[expose] public section
 
 section CompressionEnergyBounds
 

@@ -26,26 +26,6 @@ rank-$k$ projection forms of the same condition.
     A linear map is \emph{two-positive} if it is $2$-positive.
 \end{definition}
 
-\begin{theorem}[Completely positive implies two-positive]
-    \label{thm:cp_implies_two_positive}
-    \lean{IsCPMap.is2PositiveMap}
-    \leanok
-    \uses{def:cp_map, def:k_positive_map}
-    Every completely positive map is two-positive.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    Let $E(X)=\sum_i K_iXK_i^\dagger$ be a Kraus representation. For every
-    $Y\geq0$ in $\MN{D}\otimes\MN{2}$,
-    \[
-        (E\otimes\id_2)(Y)
-        =\sum_i (K_i\otimes\Id_2)Y(K_i\otimes\Id_2)^\dagger\geq0,
-    \]
-    because each summand is positive semidefinite. Thus
-    $E\otimes\id_2$ is positive, so $E$ is two-positive.
-\end{proof}
-
 \begin{theorem}[Two-positive implies positive]
     \label{thm:two_positive_implies_positive}
     \lean{Is2PositiveMap.isPositiveMap}
@@ -65,17 +45,11 @@ rank-$k$ projection forms of the same condition.
     positive.
 \end{proof}
 
-\begin{definition}[Unital linear map]\label{def:unital_linear_map}
-    \lean{KadisonSchwarz.IsUnitalMap}
-    \leanok
-    A linear map $E$ is unital if $E(\Id)=\Id$.
-\end{definition}
-
 \begin{theorem}[Kadison--Schwarz for unital two-positive maps]\label{thm:kadison_schwarz_2positive}
     \lean{kadison_schwarz_2positive}
     \leanok
-    \uses{def:k_positive_map, def:unital_linear_map}
-    If $E$ is unital and two-positive, then for all $X\in\MN{D}$,
+    \uses{def:k_positive_map}
+    If $E$ is unital ($E(\Id)=\Id$) and two-positive, then for all $X\in\MN{D}$,
     $E(X^\dagger X)\ge E(X)^\dagger E(X)$.
 \end{theorem}
 
@@ -88,31 +62,18 @@ rank-$k$ projection forms of the same condition.
     $E(X^\dagger X)-E(X)^\dagger E(X)\ge0$.
 \end{proof}
 
-\begin{definition}[Blockwise ampliation]\label{def:blockwise_ampliation}
-    \lean{nPositiveAmpliation}
-    \leanok
-    For a linear map
-    $E : \MN{D_{\rm in}}\to\MN{D_{\rm out}}$, its $k$-fold ampliation acts
-    between the corresponding block-matrix algebras by
-    \begin{align}
-        E^{(k)}(X)_{(i,p),(j,q)}
-         & =E((X_{(a,p),(b,q)})_{a,b})_{i,j},
-        \qquad i,j<D_{\rm out},\quad a,b<D_{\rm in}.
-        \label{eq:schwarz_blockwise_ampliation}
-    \end{align}
-\end{definition}
-
 \begin{theorem}[$k$-positivity as positivity of the ampliation]
-    \lean{isNPositiveMap_iff_isPositiveMap_nPositiveAmpliation}
+    \lean{isNPositiveMap_iff_isPositiveMap_tensorMapIdLM}
     \leanok
-    \uses{def:k_positive_map, def:blockwise_ampliation}
-    A linear map is $k$-positive if and only if its blockwise ampliation is
-    positive on $\MN{D}\otimes\MN{k}$.
+    \uses{def:k_positive_map, def:tensor_map_id}
+    A linear map is $k$-positive if and only if its $k$-fold tensor extension
+    $E\otimes\id_k$ is positive on $\MN{D}\otimes\MN{k}$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    This is precisely the preceding definition of the ampliation.
+    This is precisely the definition of the tensor extension
+    Definition~\ref{def:tensor_map_id}.
 \end{proof}
 
 \begin{definition}[Schmidt rank]\label{def:schmidt_rank}
@@ -241,7 +202,7 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     \lean{Matrix.IsHermitian.kyFanNorm_eq_sup_trace}
     \leanok
     \uses{def:ky_fan_norm, thm:ky_fan_achievability, thm:ky_fan_upper_bound}
-    Let $A\in\MN{D}$ be Hermitian and $0\le k<D$. Then the sum of its $k$
+    Let $A\in\MN{D}$ be Hermitian and $0\le k\le D$. Then the sum of its $k$
     largest eigenvalues is the largest value of $\re\tr(PA)$ attained by an
     orthogonal projection $P$ of rank $k$:
     \begin{align}
@@ -287,10 +248,11 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
 \begin{theorem}[Homogeneous overlap bound]
     \label{thm:homogeneous_overlap_ky_fan}
     \lean{Matrix.normSq_trace_conjTranspose_mul_le_kyFanNorm_mul_trace,
-        Matrix.normSq_inner_le_kyFanNorm_mul_normSq}
+        Matrix.normSq_inner_le_kyFanNorm_mul,
+        Matrix.normSq_inner_le_kyFanNorm}
     \leanok
     \uses{def:ky_fan_norm,def:schmidt_rank}
-    Let $C,B\in\C^{d\times e}$ and $0\le k<d$ be an integer.
+    Let $C,B\in\C^{d\times e}$ and let $k\ge0$ be an integer.
     If $\rank B\le k$, then
     \begin{align}
         |\tr(C^\dagger B)|^2
@@ -306,9 +268,12 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
          & \le\|C_\Gamma C_\Gamma^\dagger\|_{(k)}\,\|\chi\|^2.
         \notag
     \end{align}
+    Here $C_\Gamma C_\Gamma^\dagger=\tr_2\ketbra{\Gamma}{\Gamma}$. For $k\ge d$
+    the first factor is $\|\Gamma\|^2$, and the bound is the Cauchy--Schwarz
+    inequality.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:ky_fan_maximum_principle}
+    \uses{thm:ky_fan_upper_bound}
     Let $P$ be the orthogonal projection onto the column space of $B$.
     Then $PB=B$ and $\rank P=\rank B\le k$. Cauchy--Schwarz gives
     \begin{align}
@@ -331,10 +296,10 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     \label{thm:maximal_overlap_schmidt_rank}
     \lean{Matrix.maximalSchmidtOverlap_eq_kyFanNorm}
     \leanok
-    \uses{def:schmidt_rank, def:ky_fan_norm, thm:ky_fan_maximum_principle}
+    \uses{def:schmidt_rank, def:ky_fan_norm}
     Let $\phi\in\C^{D}\otimes\C^k$ be a normalized vector with reduced density
     matrix $\rho=\tr_2\ketbra{\phi}{\phi}$ on the first factor, and let
-    $1\le n<D$. The largest squared overlap $|\braket{\phi}{\psi}|^2$ attained
+    $n\ge1$. The largest squared overlap $|\braket{\phi}{\psi}|^2$ attained
     by a normalized vector $\psi$ of Schmidt rank at most $n$ is the Ky-Fan
     $n$-norm of $\rho$:
     \begin{align}
@@ -345,14 +310,13 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     \end{align}
     Because $\rho$ is positive semidefinite, this norm is the sum of its $n$
     largest eigenvalues, which coincide there with its singular values. This is
-    \cite[Lemma~3.1]{Wolf2012Quantum} for $1\le n<D$; the top index $n=D$,
-    where the value is $\tr\rho=1$, is
-    Theorem~\ref{thm:maximal_overlap_schmidt_rank_top}.
+    \cite[Lemma~3.1]{Wolf2012Quantum}. For $n\ge D$ the Schmidt-rank constraint
+    is vacuous and the value is $\tr\rho=1$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{thm:ky_fan_maximum_principle}
+    \uses{thm:ky_fan_achievability, thm:homogeneous_overlap_ky_fan}
     Write $C$ for the coefficient matrix of $\phi$, so that
     $\rho=CC^\dagger$ and the overlap with a vector $\psi$ of coefficient
     matrix $B$ is the Frobenius pairing
@@ -360,21 +324,8 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     $\tr(B^\dagger B)=1$ and the Schmidt-rank constraint reads
     $\rank(B)\le n$.
 
-    For the upper bound, let $P$ be the orthogonal projection onto the column
-    space of $B$, so $\rank(P)\le n$ and $PB=B$. The Cauchy--Schwarz inequality
-    for the Frobenius pairing gives
-    \begin{align}
-        |\tr(C^\dagger B)|^2
-         & =|\tr((PC)^\dagger B)|^2
-        \le \tr\!((PC)^\dagger(PC))\tr(B^\dagger B)
-        =\tr(P\rho).
-        \notag
-    \end{align}
-    Since $P$ has rank at most $n$ and $\rho$ is positive semidefinite, the
-    positive-semidefinite form of Ky Fan's maximum principle
-    (Theorem~\ref{thm:ky_fan_maximum_principle}) gives
-    $\tr(P\rho)\le \|\rho\|_{(n)}$. Thus
-    $|\braket{\phi}{\psi}|^2\le\|\rho\|_{(n)}$ for every admissible $\psi$.
+    The upper bound is Theorem~\ref{thm:homogeneous_overlap_ky_fan} for
+    $\tr(B^\dagger B)=1$.
 
     For the converse, let $P_n$ be the eigenprojection of $\rho$ onto its $n$
     largest eigenvalues, so $\tr(P_n\rho)=\|\rho\|_{(n)}$, and set
@@ -383,7 +334,7 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
          & =\|\rho\|_{(n)}^{-1/2}P_nC.
         \label{eq:schwarz_schmidt_overlap_witness}
     \end{align}
-    Then $\rank(B)\le\rank(P_n)=n$ and
+    Then $\rank(B)\le\rank(P_n)\le n$ and
     $\tr(B^\dagger B)=\|\rho\|_{(n)}^{-1}\tr(P_n\rho)=1$, while
     \begin{align}
         |\tr(C^\dagger B)|^2
@@ -395,70 +346,6 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     has $\|\rho\|_{(n)}\ge\|\rho\|_{(1)}>0$, since $\tr\rho=1$, which
     justifies the normalization in
     (\ref{eq:schwarz_schmidt_overlap_witness}).
-\end{proof}
-
-\begin{theorem}[Maximal overlap at the top Schmidt rank]
-    \label{thm:maximal_overlap_schmidt_rank_top}
-    \lean{Matrix.maximalSchmidtOverlap_eq_kyFanNorm_top}
-    \leanok
-    \uses{def:schmidt_rank, def:ky_fan_norm}
-    At the top index $n=D$, the Schmidt-rank constraint $\SR(\psi)\le D$
-    is vacuous, so the largest squared overlap is the Ky-Fan $D$-norm of
-    $\rho$:
-    \begin{align}
-        \max_{\|\psi\|=1}|\braket{\phi}{\psi}|^2
-         & =\|\rho\|_{(D)}.
-        \label{eq:schwarz_maximal_overlap_top}
-    \end{align}
-    The maximum is attained at $\psi=\phi$. The Ky-Fan $D$-norm sums all
-    eigenvalues, so for a normalized $\phi$ it reduces to
-    $\|\rho\|_{(D)}=\tr\rho=1$. Together with
-    Theorem~\ref{thm:maximal_overlap_schmidt_rank}, this covers the full range
-    $1\le n\le D$ of \cite[Lemma~3.1]{Wolf2012Quantum}.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    The Ky-Fan $D$-norm sums all eigenvalues of $\rho$, so
-    $\|\rho\|_{(D)}=\tr\rho=\|\phi\|^2=1$. The bound $1$ is attained at
-    $\psi=\phi$, whose Schmidt rank is at most $D$; for any normalized
-    $\psi$, the Cauchy--Schwarz inequality gives
-    $|\braket{\phi}{\psi}|^2\le\|\phi\|^2\|\psi\|^2=1$.
-\end{proof}
-
-\begin{theorem}[Homogeneous Schmidt overlap bound]
-    \label{thm:homogeneous_schmidt_overlap_bound}
-    \lean{Matrix.normSq_inner_le_kyFanNorm}
-    \leanok
-    \uses{def:schmidt_rank, def:ky_fan_norm}
-    Let $\Psi,\Phi\in\mathbb C^m\otimes\mathbb C^n$, with
-    $\|\Phi\|=1$ and $\SR(\Phi)\le D$, where $D\ge0$ is an integer.
-    Set $\rho=\tr_2|\Psi\rangle\langle\Psi|$. Then
-    \begin{align}
-        |\langle\Psi,\Phi\rangle|^2 & \le\|\rho\|_{(D)}.
-        \label{eq:homogeneous_schmidt_overlap_bound}
-    \end{align}
-    No normalization of $\Psi$ is required. If $D\ge m$, the right-hand
-    side is $\tr\rho=\|\Psi\|^2$. This is the homogeneous upper bound
-    underlying \cite[Lemma~3.1]{Wolf2012Quantum}.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:ky_fan_upper_bound}
-    Write $C$ and $B$ for the coefficient matrices of $\Psi$ and $\Phi$.
-    The support projection $P$ of $BB^\dagger$ has rank at most $D$.
-    Since $PB=B$ and $\tr(B^\dagger B)=1$, the Hilbert--Schmidt
-    Cauchy--Schwarz inequality gives
-    \begin{align}
-        |\tr(C^\dagger B)|^2 & \le\tr(PCC^\dagger).
-        \label{eq:homogeneous_schmidt_overlap_support}
-    \end{align}
-    For $D<m$, applying the Ky Fan variational bound to
-    (\ref{eq:homogeneous_schmidt_overlap_support}) proves
-    (\ref{eq:homogeneous_schmidt_overlap_bound}).
-    For $D\ge m$, ordinary Cauchy--Schwarz gives the bound
-    $\|\Psi\|^2=\tr\rho$.
 \end{proof}
 
 \begin{definition}[Trimming projection]
@@ -483,7 +370,7 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     \lean{Matrix.IsTrimmingProjection.norm_inner_le_re_inner_normalized,
         Matrix.IsTrimmingProjection.inner_normalized_eq_sqrt}
     \leanok
-    \uses{def:trimming_projection, thm:homogeneous_schmidt_overlap_bound}
+    \uses{def:trimming_projection, thm:homogeneous_overlap_ky_fan}
     Let $P$ be a trimming projection of $\psi$ at $D$, and put
     $\psi'=\operatorname{trim}_D\psi/\|\operatorname{trim}_D\psi\|$, read as
     $0$ when the trimmed vector vanishes. Then
@@ -502,7 +389,7 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     squared norm $\|\operatorname{trim}_D\psi\|^2$ both equal
     $\tr(C^\dagger PC)=\tr(P\rho)=\|\rho\|_{(D)}$, which gives the equality
     in (\ref{eq:eckart_young_trimming}). The inequality is
-    Theorem~\ref{thm:homogeneous_schmidt_overlap_bound}.
+    Theorem~\ref{thm:homogeneous_overlap_ky_fan}.
 \end{proof}
 
 \begin{theorem}[Trimming error against a vector of bounded Schmidt rank]
@@ -828,7 +715,7 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     Let $\tau$ be a Hermitian operator on $\C^{D'}\otimes\C^{D}$ with
     eigenvalues $\nu_i$ and normalized eigenvectors $\phi_i$, and write
     $\rho_i=\tr_2\ketbra{\phi_i}{\phi_i}$ for the reduced density operator of
-    $\phi_i$ on the first factor. Let $1\le n<D'$ and let $\nu_0\ge 0$ be a
+    $\phi_i$ on the first factor. Let $n\ge1$ and let $\nu_0\ge 0$ be a
     lower bound for the positive eigenvalues (the smallest positive
     eigenvalue). Then every normalized vector $\psi$ of Schmidt rank at most
     $n$ satisfies
@@ -839,9 +726,7 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
         \label{eq:schwarz_spectral_schmidt_lower}
     \end{align}
     Hence the same bound holds for the infimum over such vectors. This is the
-    lower bound of \cite[Chapter~3, Proposition~3.2]{Wolf2012Quantum} for
-    $n<D'$; the top index $n=D'$ is
-    Theorem~\ref{thm:spectral_bound_schmidt_rank_top}.
+    lower bound of \cite[Chapter~3, Proposition~3.2]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
@@ -875,7 +760,7 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     \leanok
     \uses{def:schmidt_rank, def:ky_fan_norm, def:reduced_eig_density,
         lem:reduced_eig_density_posSemidef, thm:maximal_overlap_schmidt_rank}
-    With $\tau$, $\phi_i$, and $\rho_i$ as above, let $1\le n<D'$ and suppose
+    With $\tau$, $\phi_i$, and $\rho_i$ as above, let $n\ge1$ and suppose
     every eigenvalue of $\tau$ is at most $\nu$. For any eigenvector index $j$,
     there is a normalized vector $\psi$ of Schmidt rank at most $n$ with
     \begin{align}
@@ -887,9 +772,7 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     to be the largest positive eigenvalue and $j$ the index of the unique
     non-positive eigenvalue $\nu_-$ recovers the upper bound
     $\nu+(\nu_--\nu)\|\rho_-\|_{(n)}$ of
-    \cite[Chapter~3, Proposition~3.2]{Wolf2012Quantum}. The statement is for
-    $n<D'$; the top index $n=D'$ is
-    Theorem~\ref{thm:spectral_bound_schmidt_rank_top}.
+    \cite[Chapter~3, Proposition~3.2]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
@@ -914,55 +797,35 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     (\ref{eq:schwarz_spectral_schmidt_upper}).
 \end{proof}
 
-\begin{theorem}[Spectral criterion at the top Schmidt rank]
+\begin{theorem}[Least eigenvalue as the minimal expectation]
     \label{thm:spectral_bound_schmidt_rank_top}
     \lean{Matrix.IsHermitian.spectral_lower_bound_top,
         Matrix.IsHermitian.exists_spectral_lower_bound_top}
     \leanok
     \uses{lem:eigenbasis_rayleigh, lem:eigenbasis_parseval}
-    At the top index $n=D'$, the Schmidt-rank constraint is vacuous and each
-    Ky-Fan $D'$-norm reduces to $\|\rho_i\|_{(D')}=\tr\rho_i=1$. The Rayleigh
-    characterization of the least eigenvalue then applies: every normalized
-    $\psi$ satisfies $\nu_{\min}\le\bra{\psi}\tau\ket{\psi}$, and a
-    least-eigenvalue eigenvector attains
-    $\bra{\psi}\tau\ket{\psi}=\nu_{\min}$. Together they give
+    Every normalized $\psi$ satisfies
+    $\nu_{\min}\le\bra{\psi}\tau\ket{\psi}$, and a normalized eigenvector for the
+    least eigenvalue attains equality:
     \begin{align}
-        \inf_{\|\psi\|=1}\bra{\psi}\tau\ket{\psi}
+        \min_{\|\psi\|=1}\bra{\psi}\tau\ket{\psi}
          & =\nu_{\min}.
         \label{eq:schwarz_spectral_schmidt_top}
     \end{align}
-    There is no Schmidt-rank restriction. At $n=D'$ the right-hand side of the
-    upper bound of \cite[Chapter~3, Proposition~3.2]{Wolf2012Quantum} reads
-    $\nu+(\nu_--\nu)\|\rho_-\|_{(D')}=\nu_-=\nu_{\min}$, so the display is that
-    bound at that index. The positivity index of
-    \cite[Chapter~3, Proposition~3.1]{Wolf2012Quantum} runs over $1\le n\le D$
-    with $D$ the dimension of the second factor, so $n=D'$ is an index the
-    source speaks about when $D'\le D$, and lies beyond its range when $D'>D$.
-    The lower bound of the same proposition reads, at that index,
-    $\nu_0+\sum_{i:\nu_i\le0}(\nu_i-\nu_0)$, an inequality no stronger than
-    (\ref{eq:schwarz_spectral_schmidt_top}), and
-    Theorem~\ref{thm:spectral_infimum_top} establishes it. With
-    Theorems~\ref{thm:spectral_lower_bound_schmidt_rank}
-    and~\ref{thm:spectral_upper_bound_schmidt_rank}, both bounds then hold at
-    every $n\ge1$.
 \end{theorem}
 
 \begin{proof}
     \leanok
     \uses{lem:eigenbasis_rayleigh, lem:eigenbasis_parseval}
-    The eigenbasis expansion (\ref{eq:schwarz_eigenbasis_rayleigh}), together
-    with Parseval's identity (\ref{eq:schwarz_eigenbasis_parseval}), bounds
-    each weight $\nu_i$ below by $\nu_{\min}$, giving
-    $\nu_{\min}\le\bra{\psi}\tau\ket{\psi}$. Evaluating at the eigenvector
-    $\phi_j$ for a least-eigenvalue index $j$ gives
-    $\bra{\phi_j}\tau\ket{\phi_j}=\nu_j=\nu_{\min}$, so the lower bound is
-    attained and the infimum is (\ref{eq:schwarz_spectral_schmidt_top}).
+    In the expansion (\ref{eq:schwarz_eigenbasis_rayleigh}) bound each $\nu_i$
+    below by $\nu_{\min}$ and use Parseval's
+    identity (\ref{eq:schwarz_eigenbasis_parseval}). At the eigenvector $\phi_j$
+    for a least-eigenvalue index $j$ the expectation is $\nu_j=\nu_{\min}$.
 \end{proof}
 
 \begin{theorem}[Rank-one test for $k$-positivity]\label{thm:k_positive_rank_one_test}
     \lean{isNPositiveMap_iff_forall_ampliation_rank_one_posSemidef}
     \leanok
-    \uses{def:k_positive_map, def:blockwise_ampliation}
+    \uses{def:k_positive_map, def:tensor_map_id}
     A linear map $E:\MN{d}\to\MN{d'}$ is $k$-positive if and only if, for
     every vector $\phi\in\C^d\otimes\C^k$,
     $E^{(k)}(\ketbra{\phi}{\phi})\ge0$.
@@ -1001,7 +864,7 @@ $k$; the source wording is analyzed in
         ChoiJamiolkowski.rightCompression_apply,
         ChoiJamiolkowski.compressedOmegaVector}
     \leanok
-    \uses{def:blockwise_ampliation}
+    \uses{def:tensor_map_id}
     Let $T:\MN{d}\to\MN{d'}$ have Choi matrix $\tau$ on
     $\C^{d'}\otimes\C^d$. For $X\in M_{d\times k}(\C)$, the right-factor
     compression is the matrix on $\C^{d'}\otimes\C^k$ with entries
@@ -1229,9 +1092,9 @@ Section~\ref{sec:app_positive_not_cp_k_positive_closure}.
 
 \begin{theorem}[Trace-pairing adjoint of an ampliation]
     \label{thm:trace_pairing_adjoint_ampliation}
-    \lean{nPositiveAmpliation_traceAdjointMap}
+    \lean{tensorMapIdLM_traceAdjointMap}
     \leanok
-    \uses{def:blockwise_ampliation, def:trace_pairing_adjoint,
+    \uses{def:tensor_map_id, def:trace_pairing_adjoint,
         thm:trace_pairing_adjoint_identity}
     For every linear map $E : \MN{D}\to\MN{D}$, the trace-pairing adjoint
     commutes with ampliation:
@@ -1298,13 +1161,14 @@ Section~\ref{sec:app_positive_not_cp_k_positive_closure}.
     \lean{IsCPMap.isNPositiveMap}
     \leanok
     \uses{def:cp_map}
-    Every completely positive map is $k$-positive for all $k \ge 1$.
+    Every completely positive map $E\colon\MN{n}\to\MN{m}$ is $k$-positive for
+    all $k \ge 0$.
 \end{theorem}
 
 \begin{proof}
     \leanok
     Choose a Kraus representation $E(X)=\sum_i K_iXK_i^\dagger$. For every
-    $Y\succeq0$ in $\MN{D}\otimes\MN{k}$,
+    $Y\succeq0$ in $\MN{n}\otimes\MN{k}$,
     \begin{align}
         (E\otimes\id_k)(Y)
          & =\sum_i (K_i\otimes\Id_k)Y(K_i\otimes\Id_k)^\dagger
@@ -1333,7 +1197,7 @@ Section~\ref{sec:app_positive_not_cp_k_positive_closure}.
     \label{thm:d_positive_iff_completely_positive}
     \lean{isCPMap_iff_isNPositiveMap_card}
     \leanok
-    \uses{def:k_positive_map, def:cp_map, thm:cp_iff_choi_posSemidef}
+    \uses{def:k_positive_map, def:cp_map, thm:choi_rect_cp}
     For maps $E:\MN{D}\to\MN{D}$ with $D\ge 1$, complete positivity is
     equivalent to $D$-positivity.
 \end{theorem}

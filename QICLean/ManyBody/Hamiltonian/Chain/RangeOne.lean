@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Hamiltonian.Models
+module
+
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.Models
 import QICLean.Spectral.Perturbation.GapPerturbation
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Range-one Hamiltonians on the chain
@@ -33,7 +36,7 @@ recorded in `docs/paper-gaps/lvv13_witness_energy.tex`.
 ## Main results
 
 * `ManyBody.ChainInteraction.norm_hamiltonian_le_of_range_one` — `‖H‖ ≤ 2LJ`.
-* `ManyBody.ChainInteraction.re_inner_sub_le_of_overlap_of_range_one` — the energy of a unit
+* `ManyBody.ChainInteraction.re_inner_sub_le_of_overlap_of_mem_groundSpace` — the energy of a unit
   vector from its overlap with a ground vector.
 * `ManyBody.ChainInteraction.exists_gluing_decomposition_of_range_one` — `H = H_L + B` with
   `B` supported from the boundary site onward and `‖B‖ ≤ 2L`.
@@ -46,6 +49,8 @@ recorded in `docs/paper-gaps/lvv13_witness_energy.tex`.
   gapped local Hamiltonians*, arXiv:1307.5143v1, `algo53.tex`, lines 283 and 409–410 (the
   decompositions) and Lemma `l:within`, lines 509–515 (the energy from the overlap).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms.L2Operator
@@ -66,7 +71,7 @@ theorem ChainInteraction.norm_hamiltonian_le_of_range_one {L q : ℕ} {J : ℝ}
       have := card_chainSupport_range_one_le 0
       omega
     let := Fintype.card_eq_zero_iff.mp hcard
-    simp [Interaction.hamiltonian]
+    simp [LocalInteraction.hamiltonian]
   · have hJ := h.norm_bound_nonneg hhJ ⟨0, by omega⟩
     calc
       ‖h.hamiltonian‖ ≤ ∑ X, ‖h.term X‖ := norm_sum_le _ _
@@ -81,14 +86,15 @@ section Overlap
 
 variable {L q : ℕ} {E₀ δ c : ℝ} {Ω v : EuclideanSpace ℂ (Fin L → Fin q)}
 
-/-- Ground-state overlap controls the energy of a unit vector for a range-one Hamiltonian
-with interaction norms at most one. This is the general norm variant of the auxiliary
-energy inference in Landau–Vazirani–Vidick, arXiv:1307.5143v1, `algo53.tex`, proof of
-Lemma `l:within`, lines 509–515. -/
-theorem ChainInteraction.re_inner_sub_le_of_overlap_of_range_one
+/-- Overlap with a unit eigenvector `Ω` controls the energy of a unit vector for a range-one
+Hamiltonian with interaction norms at most one: neither a gap nor a unique ground state is
+assumed. This is the general norm variant of the auxiliary energy inference in
+Landau–Vazirani–Vidick, arXiv:1307.5143v1, `algo53.tex`, proof of Lemma `l:within`,
+lines 509–515, where `Ω` is the ground vector. -/
+theorem ChainInteraction.re_inner_sub_le_of_overlap_of_mem_groundSpace
     (h : ChainInteraction L q 1) (hh : ∀ X, (h.term X).IsHermitian)
         (hhJ : ∀ X, ‖h.term X‖ ≤ 1) (hΩ : ‖Ω‖ = 1)
-    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
+    (hmem : Ω ∈ groundSpace h.hamiltonian E₀)
     (hv : ‖v‖ = 1) (hover : 1 - δ ≤ ‖⟪Ω, v⟫_ℂ‖) :
     (⟪v, toEuclideanLin h.hamiltonian v⟫_ℂ).re - E₀ ≤ 8 * L * δ := by
   let B := toEuclideanCLM (𝕜 := ℂ) h.hamiltonian
@@ -96,7 +102,7 @@ theorem ChainInteraction.re_inner_sub_le_of_overlap_of_range_one
     simpa only [B, l2_opNorm_toEuclideanCLM, mul_one] using
         h.norm_hamiltonian_le_of_range_one hhJ
   have heig : B Ω = (E₀ : ℂ) • Ω :=
-    mem_groundSpace_iff.mp (hspan ▸ Submodule.mem_span_singleton_self _)
+    mem_groundSpace_iff.mp hmem
   have hE₀ : ‖(E₀ : ℂ)‖ ≤ ‖B‖ := by
     simpa only [heig, norm_smul, hΩ, mul_one] using B.le_opNorm Ω
   have hshift : ‖B - (E₀ : ℂ) • ContinuousLinearMap.id ℂ _‖ ≤ 4 * L := by
@@ -117,6 +123,17 @@ theorem ChainInteraction.re_inner_sub_le_of_overlap_of_range_one
       hsymm.re_inner_sub_eigenvalue_le_of_overlap (B := B) (e := E₀)
         (M := 4 * L) (δ := δ) hΩ hv heig hshift hover
     _ = 8 * L * δ := by ring
+
+/-- The energy bound `ChainInteraction.re_inner_sub_le_of_overlap_of_mem_groundSpace` for the
+vector spanning a one-dimensional ground space. -/
+theorem ChainInteraction.re_inner_sub_le_of_overlap_of_range_one
+    (h : ChainInteraction L q 1) (hh : ∀ X, (h.term X).IsHermitian)
+        (hhJ : ∀ X, ‖h.term X‖ ≤ 1) (hΩ : ‖Ω‖ = 1)
+    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
+    (hv : ‖v‖ = 1) (hover : 1 - δ ≤ ‖⟪Ω, v⟫_ℂ‖) :
+    (⟪v, toEuclideanLin h.hamiltonian v⟫_ℂ).re - E₀ ≤ 8 * L * δ :=
+  h.re_inner_sub_le_of_overlap_of_mem_groundSpace hh hhJ hΩ
+    (hspan ▸ Submodule.mem_span_singleton_self _) hv hover
 
 /-- At overlap tolerance `c/L`, the preceding general norm estimate gives excess energy
 at most `8c`. This is an auxiliary bound for Landau–Vazirani–Vidick, arXiv:1307.5143v1,
@@ -147,7 +164,7 @@ theorem ChainInteraction.isSupportedOn_partialHamiltonian_not_subset
     (h : ChainInteraction L q 1) (k : ℕ) :
     IsSupportedOn (X := fun _ ↦ Fin q)
       (h.partialHamiltonian (Finset.univ.filter fun X : ChainSupport L 1 ↦
-        ¬ X.1 ⊆ interval L 0 k))
+        ¬ X.val ⊆ interval L 0 k))
       (interval L 0 (k - 1))ᶜ := by
   change _ ∈ supportedOperators _ _
   refine h.partialHamiltonian_mem_supportedOperators fun X hX ↦ ?_
@@ -155,7 +172,7 @@ theorem ChainInteraction.isSupportedOn_partialHamiltonian_not_subset
   obtain ⟨y, hy, hyA⟩ := Finset.not_subset.mp hX'
   have hyk : k ≤ y.val := by simpa [mem_interval, not_lt] using hyA
   intro x hx
-  have hxk : k - 1 ≤ x.val := Nat.sub_le_iff_le_add.mpr (hyk.trans (X.2.2 x hx y hy))
+  have hxk : k - 1 ≤ x.val := Nat.sub_le_iff_le_add.mpr (hyk.trans (X.property.2 x hx y hy))
   simpa [mem_interval, not_lt] using hxk
 
 /-- The sum of the interactions not wholly inside the first `k` sites has norm at most `2L`
@@ -163,9 +180,9 @@ when every term has norm at most one. -/
 theorem ChainInteraction.norm_partialHamiltonian_not_subset_le
     (h : ChainInteraction L q 1) (hhJ : ∀ X, ‖h.term X‖ ≤ 1) (k : ℕ) :
     ‖h.partialHamiltonian (Finset.univ.filter fun X : ChainSupport L 1 ↦
-        ¬ X.1 ⊆ interval L 0 k)‖ ≤ 2 * (L : ℝ) := by
+        ¬ X.val ⊆ interval L 0 k)‖ ≤ 2 * (L : ℝ) := by
   classical
-  set U := Finset.univ.filter (fun X : ChainSupport L 1 ↦ ¬ X.1 ⊆ interval L 0 k)
+  set U := Finset.univ.filter (fun X : ChainSupport L 1 ↦ ¬ X.val ⊆ interval L 0 k)
   have hcard : U.card ≤ 2 * L :=
     (Finset.card_le_univ U).trans (card_chainSupport_range_one_le L)
   calc
@@ -184,10 +201,10 @@ theorem ChainInteraction.exists_gluing_decomposition_of_range_one
       IsSupportedOn (X := fun _ ↦ Fin q) HL (interval L 0 k) ∧
       IsSupportedOn (X := fun _ ↦ Fin q) B (interval L 0 (k - 1))ᶜ ∧
       ‖B‖ ≤ 2 * (L : ℝ) :=
-  ⟨h.partialHamiltonian (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.1 ⊆ interval L 0 k),
-    h.partialHamiltonian (Finset.univ.filter fun X : ChainSupport L 1 ↦ ¬ X.1 ⊆ interval L 0 k),
+  ⟨h.partialHamiltonian (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.val ⊆ interval L 0 k),
+    h.partialHamiltonian (Finset.univ.filter fun X : ChainSupport L 1 ↦ ¬ X.val ⊆ interval L 0 k),
     (h.partialHamiltonian_filter_add_filter_not fun X : ChainSupport L 1 ↦
-      X.1 ⊆ interval L 0 k).symm,
+      X.val ⊆ interval L 0 k).symm,
     h.partialHamiltonian_mem_supportedOperators fun _ hX ↦ (Finset.mem_filter.mp hX).2,
     h.isSupportedOn_partialHamiltonian_not_subset k,
     h.norm_partialHamiltonian_not_subset_le hhJ k⟩
@@ -210,15 +227,15 @@ theorem ChainInteraction.exists_cut_decomposition_of_range_one {L q : ℕ}
       K.PosSemidef ∧ (1 - K).PosSemidef := by
   classical
   let A := interval L 0 k
-  let S := Finset.univ.filter fun X : ChainSupport L 1 ↦ X.1 ⊆ A
-  let U := Finset.univ.filter fun X : ChainSupport L 1 ↦ ¬X.1 ⊆ A
-  let T := U.filter fun X ↦ X.1 ⊆ Aᶜ
-  let C := U.filter fun X ↦ ¬X.1 ⊆ Aᶜ
+  let S := Finset.univ.filter fun X : ChainSupport L 1 ↦ X.val ⊆ A
+  let U := Finset.univ.filter fun X : ChainSupport L 1 ↦ ¬X.val ⊆ A
+  let T := U.filter fun X ↦ X.val ⊆ Aᶜ
+  let C := U.filter fun X ↦ ¬X.val ⊆ Aᶜ
   have hcross (X : ChainSupport L 1) (hXC : X ∈ C) :
-      X.1 = interval L (k - 1) (k + 1) := by
+      X.val = interval L (k - 1) (k + 1) := by
     have hnotL := (Finset.mem_filter.mp (Finset.mem_filter.mp hXC).1).2
     have hnotR := (Finset.mem_filter.mp hXC).2
-    apply X.2.eq_interval_of_splits_of_range_one
+    apply X.property.eq_interval_of_splits_of_range_one
     constructor
     · obtain ⟨x, hx, hxA⟩ := Finset.not_subset.mp hnotR
       exact ⟨x, hx, by simpa [A, mem_interval] using hxA⟩
@@ -241,9 +258,9 @@ theorem ChainInteraction.exists_cut_decomposition_of_range_one {L q : ℕ}
   refine ⟨HL, HR, K, ?_, ?_, ?_, hK, hK1⟩
   · have hSU : h.hamiltonian = HL + ∑ X ∈ U, h.term X :=
       (Finset.sum_filter_add_sum_filter_not Finset.univ
-        (fun X : ChainSupport L 1 ↦ X.1 ⊆ A) h.term).symm
+        (fun X : ChainSupport L 1 ↦ X.val ⊆ A) h.term).symm
     have hTC : (∑ X ∈ U, h.term X) = HR + K :=
-      (Finset.sum_filter_add_sum_filter_not U (fun X ↦ X.1 ⊆ Aᶜ) h.term).symm
+      (Finset.sum_filter_add_sum_filter_not U (fun X ↦ X.val ⊆ Aᶜ) h.term).symm
     rw [hSU, hTC, add_assoc]
   · change _ ∈ supportedOperators _ _
     exact sum_mem fun X hX ↦ IsSupportedOn.mono (h.mem X) (Finset.mem_filter.mp hX).2

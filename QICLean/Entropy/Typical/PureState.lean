@@ -3,11 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Typical.Density
+module
+
+public import QICLean.Entropy.Typical.Density
+public import QICLean.Entropy.Typical.TypicalSet
+public import QICLean.Channel.Schmidt.Rank
 import QICLean.Entropy.Conditional.ConditionalEntropy
-import QICLean.Entropy.MutualInformation.PurificationSplitting
+import QICLean.Entropy.MutualInformation.ProductMarginals
 import QICLean.Entropy.VonNeumann.Bipartite
-import QICLean.Entropy.Typical.TypicalSet
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
+import QICLean.Entropy.VonNeumann.EntropySubadditivity
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Exponential.AlmostInvariantProjection
 
 /-!
 # Typical spectral restrictions of bipartite pure states
@@ -26,6 +35,8 @@ Independently formalized from the manuscript; no upstream Lean proof text reused
 * `Matrix.PosSemidef.typicalSet_normalizedSpectralRestriction_bounds`,
   `Matrix.typicalPureState_typicalSet_bounds`: typical spectral states from a surprisal tail.
 -/
+
+@[expose] public section
 
 section PureState
 
@@ -111,7 +122,7 @@ private theorem entropy_sub_negMulLog_trace_nonneg {R : Matrix B B ℂ} (hR : R.
     have hσ : σ.PosSemidef := hR.smul (inv_nonneg.mpr htpos.le)
     have hσtr : σ.trace = 1 := by
       rw [show σ.trace = (R.trace.re⁻¹ : ℂ) * R.trace from by simp [σ, trace_smul]]
-      rw [hR.trace_eq_ofReal_re, Complex.ofReal_re,
+      rw [hR.isHermitian.trace_eq_ofReal_re, Complex.ofReal_re,
         inv_mul_cancel₀ (by exact_mod_cast ht)]
     have hback : R.trace.re • σ = R := by simp [σ, smul_smul, ht]
     have hs := vonNeumannEntropy_real_smul R.trace.re hσ.isHermitian
@@ -133,7 +144,7 @@ private theorem normalized_entropy_le_of_sum {M R : Matrix B B ℂ}
   have hσ : σ.PosSemidef := hM.smul (inv_nonneg.mpr hz.le)
   have hσtr : σ.trace = 1 := by
     rw [show σ.trace = (M.trace.re⁻¹ : ℂ) * M.trace from by simp [σ, trace_smul]]
-    rw [hM.trace_eq_ofReal_re, Complex.ofReal_re,
+    rw [hM.isHermitian.trace_eq_ofReal_re, Complex.ofReal_re,
       inv_mul_cancel₀ (by exact_mod_cast hz.ne')]
   have hback : M.trace.re • σ = M := by simp [σ, smul_smul, hz.ne']
   have hs := vonNeumannEntropy_real_smul M.trace.re hσ.isHermitian (hσ.smul hz.le).isHermitian
@@ -197,7 +208,7 @@ omit [DecidableEq B] in
 OpenAI area-law manuscript, `07-comparators.tex`, lines 240–247. -/
 theorem norm_typicalPureState (hz : 0 < zE) : ‖typicalPureState ψ E‖ = 1 := by
   have ht := (hρA).isHermitian.trace_normalizedSpectralRestriction E hz.ne'
-  have hs := norm_toLp_sq (typicalPureState ψ E : A × B → ℂ)
+  have hs := EuclideanSpace.norm_toLp_sq_eq_re (typicalPureState ψ E : A × B → ℂ)
   rw [WithLp.toLp_ofLp, ← trace_partialTraceRight_vecMulVec,
     partialTraceRight_typicalPureState ψ E hz, ht, Complex.one_re] at hs
   nlinarith [norm_nonneg (typicalPureState ψ E)]
@@ -231,29 +242,16 @@ theorem norm_sub_typicalPureState_sq (hψ : ‖ψ‖ = 1) (hz : 0 < zE) :
     inner_typicalPureState ψ E hz, RCLike.re_eq_complex_re, Complex.ofReal_re]
   ring
 
-omit [DecidableEq A] [DecidableEq B] in
-private theorem trace_pure_of_norm_one (hψ : ‖ψ‖ = 1) :
-    (vecMulVec ψ (star ψ)).trace = 1 := by
-  change ⟪ψ, ψ⟫_ℂ = 1
-  simp [hψ]
-
 omit [DecidableEq B] in
 /-- The squared vector error is at most twice the discarded mass.
 OpenAI area-law manuscript, `07-comparators.tex`, lines 240–247. -/
 theorem norm_sub_typicalPureState_sq_le (hψ : ‖ψ‖ = 1) (hz : 0 < zE) :
     ‖ψ - typicalPureState ψ E‖ ^ 2 ≤ 2 * (1 - zE) := by
   have hz1 := (hρA).spectralRestrictionMass_le_one
-    (by rw [trace_partialTraceRight, trace_pure_of_norm_one ψ hψ]) E
+    (by rw [trace_partialTraceRight, trace_vecMulVec_star_self hψ]) E
   have hs : zE ≤ Real.sqrt zE :=
     (Real.le_sqrt hz.le hz.le).mpr (by nlinarith)
   linarith [norm_sub_typicalPureState_sq ψ E hψ hz]
-
-omit [Fintype B] [DecidableEq A] [DecidableEq B] in
-private theorem partialTraceLeft_complex_smul (c : ℂ)
-    (X : Matrix (A × B) (A × B) ℂ) :
-    partialTraceLeft (c • X) = c • partialTraceLeft X := by
-  ext i j
-  simp [partialTraceLeft_apply, Matrix.smul_apply, Finset.mul_sum]
 
 local notation "ρB" => partialTraceLeft (vecMulVec ψ (star ψ))
 local notation "σB" => partialTraceLeft
@@ -268,7 +266,7 @@ omit [DecidableEq B] in
 unnormalized vector. OpenAI area-law manuscript, `comparator:post-marginal`. -/
 theorem partialTraceLeft_typicalPureState (hz : 0 < zE) : σB = zE⁻¹ • MB := by
   change σB = ((zE⁻¹ : ℝ) : ℂ) • MB
-  rw [Complex.ofReal_inv, pureMatrix_typicalPureState ψ E hz, partialTraceLeft_complex_smul]
+  rw [Complex.ofReal_inv, pureMatrix_typicalPureState ψ E hz, partialTraceLeft_smul]
 
 omit [DecidableEq B] in
 /-- The actual complementary marginal is the sum of the selected and discarded
@@ -279,7 +277,7 @@ theorem partialTraceLeft_typicalPureState_decomposition (hz : 0 < zE) :
   change ρB = (zE : ℂ) • σB + RB
   rw [partialTraceLeft_projection_split ψ
     ((hρA).isHermitian.isStarProjection_spectralSelection E),
-    pureMatrix_typicalPureState ψ E hz, partialTraceLeft_complex_smul,
+    pureMatrix_typicalPureState ψ E hz, partialTraceLeft_smul,
     smul_smul, mul_inv_cancel₀ (show (zE : ℂ) ≠ 0 from by exact_mod_cast hz.ne'), one_smul]
 
 omit [DecidableEq B] in
@@ -309,7 +307,7 @@ theorem entropy_partialTraceLeft_typicalPureState_le (hψ : ‖ψ‖ = 1) (hz : 
   have hc := normalized_entropy_le_of_sum
     (posSemidef_vecMulVec_self_star (leftFilteredVector PE ψ)).partialTraceLeft
     (posSemidef_vecMulVec_self_star (leftFilteredVector (1 - PE) ψ)).partialTraceLeft
-    (by rw [← hsplit, trace_partialTraceLeft, trace_pure_of_norm_one ψ hψ])
+    (by rw [← hsplit, trace_partialTraceLeft, trace_vecMulVec_star_self hψ])
     (by simpa only [ht] using hz)
   simp only [ht] at hc
   apply (le_div_iff₀ hz).mpr
@@ -379,7 +377,7 @@ theorem entropy_partialTraceRight_partialTraceLeft_typicalPureState_le
     (posSemidef_vecMulVec_self_star
       (leftFilteredVector (1 - PE) ψ)).partialTraceLeft.partialTraceRight
     (by rw [← hsplit, trace_partialTraceRight, trace_partialTraceLeft,
-      trace_pure_of_norm_one ψ hψ])
+      trace_vecMulVec_star_self hψ])
     (by simpa only [ht] using hz)
   have hn : σB = zE⁻¹ • MB := by
     have hs := congrArg partialTraceRight (partialTraceLeft_typicalPureState ψ E hz)
@@ -456,7 +454,7 @@ private theorem typicalSet_mass_bounds (htr : ρ.trace = 1)
     (htail : Entropy.surprisalTail p S w ≤ δ) (hδ : δ < 1) :
     1 - δ ≤ z ∧ 0 < z ∧ z ≤ 1 := by
   have hm := Entropy.one_sub_surprisalTail_le_typicalMass hρ.eigenvalues_nonneg
-    (posSemidef_trace_one_eigenvalues_sum_one hρ htr) S w
+    (hρ.isHermitian.sum_eigenvalues_eq_one htr) S w
   have hzδ : 1 - δ ≤ z := (sub_le_sub_left htail 1).trans hm
   exact ⟨hzδ, (sub_pos.mpr hδ).trans_le hzδ, hρ.spectralRestrictionMass_le_one htr E⟩
 

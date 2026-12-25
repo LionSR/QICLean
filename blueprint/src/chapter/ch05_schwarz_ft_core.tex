@@ -8,14 +8,14 @@ Kraus map of the same matrix family, so these results apply directly to transfer
 maps.
 
 \begin{definition}[Kraus map]\label{def:kraus_map}
-    \lean{KadisonSchwarz.krausMap}
+    \lean{Kraus.map}
     \leanok
     \uses{def:cp_map}
-    Given operators $\{K_i\}_{i=0}^{d-1}$ with $K_i \in \MN{D}$,
-    the \emph{Kraus map} is
+    Given a finite family of operators $\{K_i\}_{i \in I}$ with
+    $K_i \in \MN{n}$, the \emph{Kraus map} is
     \begin{align}
         E(X)
-        &= \sum_{i=0}^{d-1} K_i X K_i^\dagger.
+        &= \sum_{i \in I} K_i X K_i^\dagger.
         \label{eq:schwarz_kraus_map}
     \end{align}
     A linear map is completely positive
@@ -24,26 +24,23 @@ maps.
 \end{definition}
 
 \begin{definition}[Adjoint Kraus map]\label{def:kraus_adjoint_map}
-    \lean{KadisonSchwarz.krausAdjointMap}
+    \lean{Kraus.adjointMap}
     \leanok
     \uses{def:kraus_map}
     The \emph{adjoint Kraus map} is
     \begin{align}
         E^*(X)
-        &= \sum_{i=0}^{d-1} K_i^\dagger X K_i.
+        &= \sum_{i \in I} K_i^\dagger X K_i.
         \label{eq:schwarz_kraus_adjoint}
     \end{align}
-    When the $\{K_i\}$ are the matrices of an MPS tensor~$A$,
-    this is the transfer map of the conjugate-transposed family
-    $i \mapsto (A^i)^\dagger$.
 \end{definition}
 
 \begin{definition}[Unital Kraus map]\label{def:unital_kraus}
-    \lean{KadisonSchwarz.IsUnitalKraus}
+    \lean{Kraus.IsUnital}
     \leanok
     \uses{def:kraus_map}
     A Kraus map is \emph{unital} if
-    $\sum_{i=0}^{d-1} K_i K_i^\dagger = \Id$.
+    $\sum_{i \in I} K_i K_i^\dagger = \Id$.
     Equivalently, $E(\Id) = \Id$.
 \end{definition}
 
@@ -61,8 +58,8 @@ maps.
 \end{definition}
 
 \begin{theorem}[Kadison--Schwarz inequality]\label{thm:kadison_schwarz}
-    \lean{KadisonSchwarz.kadison_schwarz}
-    \lean{IsKrausCP.kadison_schwarz_of_map_one_eq_one}
+    \lean{Kraus.kadison_schwarz}
+    \lean{IsCPMap.kadison_schwarz_of_map_one_eq_one}
     \leanok
     \uses{def:unital_kraus}
     Let $E(X) = \sum_i K_i X K_i^\dagger$ be a \emph{unital}
@@ -104,7 +101,7 @@ maps.
 
 \begin{theorem}[Operator-norm contraction of a unital Kraus map]
     \label{thm:unital_kraus_operator_norm_contraction}
-    \lean{IsKrausCP.norm_apply_le_of_map_one_eq_one}
+    \lean{IsCPMap.norm_apply_le_of_map_one_eq_one}
     \leanok
     \uses{def:kraus_map, def:unital_kraus}
     Let $E:\MN{D}\to\MN{D}$ be a Kraus map satisfying $E(\Id)=\Id$.
@@ -137,7 +134,7 @@ maps.
 
 \begin{theorem}[Eigenvalue bound for a unital Kraus map]
     \label{thm:unital_kraus_eigenvalue_bound}
-    \lean{IsKrausCP.eigenvalue_norm_le_one_of_map_one_eq_one}
+    \lean{IsCPMap.eigenvalue_norm_le_one_of_map_one_eq_one}
     \leanok
     \uses{def:kraus_map, def:unital_kraus}
     Let $E:\MN{D}\to\MN{D}$ be a Kraus map satisfying $E(\Id)=\Id$.
@@ -161,48 +158,10 @@ maps.
     (\ref{eq:schwarz_unital_eigenvalue_bound}).
 \end{proof}
 
-\begin{theorem}[Kadison--Schwarz for the adjoint channel]\label{thm:kadison_schwarz_adjoint}
-    \lean{KadisonSchwarz.kadison_schwarz_adjoint}
-    \leanok
-    \uses{def:tp_kraus, def:kraus_adjoint_map}
-    If $\sum_i K_i^\dagger K_i = \Id$, then the adjoint Kraus map satisfies,
-    for every $X \in \MN{D}$,
-    \begin{align}
-        E^*(X^\dagger X)
-        &\geq E^*(X)^\dagger E^*(X).
-        \label{eq:schwarz_adjoint_kadison}
-    \end{align}
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:kadison_schwarz}
-    The adjoint operators $\{K_i^\dagger\}$ satisfy
-    $\sum_i K_i^\dagger (K_i^\dagger)^\dagger
-    = \sum_i K_i^\dagger K_i = \Id$, so they form a unital family.
-    Apply Theorem~\ref{thm:kadison_schwarz} to $\{K_i^\dagger\}$.
-\end{proof}
-
-\begin{theorem}[Hilbert--Schmidt contraction]\label{thm:hs_contraction}
-    \lean{KadisonSchwarz.hilbertSchmidt_contraction}
-    \leanok
-    \uses{def:unital_kraus, def:tp_kraus}
-    If a Kraus map is both unital and trace-preserving, then
-    $\tr(E(X)^\dagger E(X)) \le \tr(X^\dagger X)$
-    for all $X \in \MN{D}$.
-\end{theorem}
-
-\begin{proof}\leanok\uses{thm:kadison_schwarz}
-    By (\ref{eq:schwarz_kadison}),
-    $E(X^\dagger X) - E(X)^\dagger E(X) \ge 0$, so
-    $\tr(E(X^\dagger X)) \ge \tr(E(X)^\dagger E(X))$.
-    Trace preservation gives $\tr(E(X^\dagger X)) = \tr(X^\dagger X)$.
-\end{proof}
-
 \section{Multiplicative domain}
 
 \begin{theorem}[KS gap decomposition]\label{thm:ks_gap_decomp}
-    \lean{KadisonSchwarz.ks_gap_eq_sum_squares}
+    \lean{Kraus.ks_gap_eq_sum_squares}
     \leanok
     \uses{def:unital_kraus, def:kraus_map}
     For a unital Kraus map $E$, the Kadison--Schwarz gap decomposes as
@@ -226,7 +185,7 @@ maps.
 \end{proof}
 
 \begin{theorem}[KS equality implies Kraus commutation]\label{thm:kraus_commute}
-    \lean{KadisonSchwarz.kraus_commute_of_ks_equality}
+    \lean{Kraus.kraus_commute_of_ks_equality}
     \leanok
     \uses{def:unital_kraus}
     Let $E$ be a unital Kraus map.
@@ -243,94 +202,4 @@ maps.
     $\sum_i R_i^\dagger R_i=0$, with $R_i$ given by
     (\ref{eq:schwarz_ks_remainder}). Each summand is positive semidefinite, so
     each $R_i$ vanishes. This gives (\ref{eq:schwarz_kraus_relation}).
-\end{proof}
-
-\begin{theorem}[KS equality for peripheral eigenvectors]\label{thm:ks_peripheral}
-    \lean{KadisonSchwarz.ks_equality_of_peripheral_eigenvector}
-    \leanok
-    \uses{def:unital_kraus, def:tp_kraus}
-    Let $E$ be a Kraus map that is both unital and trace-preserving.
-    If $E(X) = \mu X$ with $|\mu| = 1$, then the Kadison--Schwarz gap
-    vanishes:
-    \begin{align}
-        E(X^\dagger X)
-        &= E(X)^\dagger E(X).
-        \label{eq:schwarz_peripheral_equality}
-    \end{align}
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:kadison_schwarz}
-    Set $G:=E(X^\dagger X)-E(X)^\dagger E(X)$. By
-    (\ref{eq:schwarz_kadison}), $G\geq0$. Trace preservation,
-    $E(X)=\mu X$, and $|\mu|=1$ give
-    \begin{align}
-        \tr(G)
-        &= \tr(E(X^\dagger X))-\tr(E(X)^\dagger E(X))
-        \notag\\
-        &= \tr(X^\dagger X)-|\mu|^2\tr(X^\dagger X)
-        =0.
-        \notag
-    \end{align}
-    A positive semidefinite matrix with zero trace vanishes, which proves
-    (\ref{eq:schwarz_peripheral_equality}).
-\end{proof}
-
-\begin{theorem}[Left multiplicative identity from KS equality]\label{thm:left_multiplicative_identity}
-    \lean{KadisonSchwarz.multiplicative_domain_left}
-    \leanok
-    \uses{def:unital_kraus}
-    Let $E$ be a unital Kraus map.
-    If $E(X^\dagger X) = E(X)^\dagger E(X)$, then, for every
-    $Y \in \MN{D}$,
-    \begin{align}
-        E(X^\dagger Y)
-        &= E(X)^\dagger E(Y).
-        \label{eq:schwarz_left_multiplicative}
-    \end{align}
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:kraus_commute}
-    By (\ref{eq:schwarz_kraus_relation}),
-    $X K_i^\dagger=K_i^\dagger E(X)$ for every~$i$. Taking conjugate
-    transposes gives $K_iX^\dagger=E(X)^\dagger K_i$. Therefore,
-    \begin{align}
-        E(X^\dagger Y)
-        &= \sum_i K_iX^\dagger YK_i^\dagger
-        = \sum_i E(X)^\dagger K_iYK_i^\dagger
-        = E(X)^\dagger E(Y).
-        \notag
-    \end{align}
-\end{proof}
-
-\begin{theorem}[Right multiplicative identity from KS equality]
-    \label{thm:right_multiplicative_identity}
-    \lean{KadisonSchwarz.multiplicative_domain_right}
-    \leanok
-    \uses{def:unital_kraus}
-    Let $E$ be a unital Kraus map.
-    If $E(X^\dagger X) = E(X)^\dagger E(X)$, then, for every
-    $Y \in \MN{D}$,
-    \begin{align}
-        E(YX)
-        &= E(Y)E(X).
-        \label{eq:schwarz_right_multiplicative}
-    \end{align}
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:kraus_commute}
-    By (\ref{eq:schwarz_kraus_relation}),
-    $X K_i^\dagger=K_i^\dagger E(X)$ for every~$i$. Hence
-    \begin{align}
-        E(YX)
-        &= \sum_i K_iYXK_i^\dagger
-        = \sum_i K_iYK_i^\dagger E(X)
-        = E(Y)E(X).
-        \notag
-    \end{align}
 \end{proof}

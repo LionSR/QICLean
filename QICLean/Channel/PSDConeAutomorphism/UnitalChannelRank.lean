@@ -3,7 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.KrausMap.KrausRank
 import QICLean.Channel.PSDConeAutomorphism.InjectivePositiveMapRank
+import QICLean.Analysis.Support.PSDConeFace
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 
 /-!
 # Rank under identity- and trace-preserving positive maps
@@ -19,15 +25,11 @@ Adapted from TNLean, `TNLean/Algebra/UnitalChannelRank.lean` at commit
 `169bdf72b9` (Apache-2.0; imports updated for QICLean).
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 
 namespace Matrix
-
-private theorem posSemidef_of_hermitian_idempotent {D : ℕ}
-    {P : Matrix (Fin D) (Fin D) ℂ} (hP : P.IsHermitian) (hIdem : P * P = P) :
-    P.PosSemidef := by
-  simpa only [hP.eq, Matrix.mul_one, hIdem] using
-    (Matrix.PosSemidef.one.conjTranspose_mul_mul_same P)
 
 private theorem rank_le_rank_map_of_unital_tracePreserving_fin {D : ℕ}
     {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
@@ -36,10 +38,10 @@ private theorem rank_le_rank_map_of_unital_tracePreserving_fin {D : ℕ}
   classical
   let P := hX.supportProj
   have hP : P.PosSemidef :=
-    posSemidef_of_hermitian_idempotent hX.supportProj_isHermitian hX.supportProj_idem
+    isOrthogonalProjection_posSemidef ⟨hX.supportProj_isHermitian, hX.supportProj_idem⟩
   have hComp : (1 - P).PosSemidef :=
-    posSemidef_of_hermitian_idempotent hX.isHermitian.one_sub_supportProj_isHermitian
-      hX.isHermitian.one_sub_supportProj_idem
+    isOrthogonalProjection_posSemidef
+      ⟨hX.isHermitian.one_sub_supportProj_isHermitian, hX.isHermitian.one_sub_supportProj_idem⟩
   have hFace : P ∈ psdConeFace X := by
     apply (mem_psdConeFace_iff X P hX).mpr
     refine ⟨hP, ?_⟩
@@ -113,15 +115,13 @@ theorem choiRank_le_comp_of_unital {D : ℕ}
     have hright : ChoiRectangular.choiMatrix (F ∘ₗ G) = 0 := Subsingleton.elim _ _
     simp [choiRank, hleft, hright]
   let : NeZero D := ⟨hD⟩
-  have hGChoi : (ChoiJamiolkowski.choiMatrix G).PosSemidef :=
-    (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef (T := G)).mp hG
-  have hFCPTP : IsKrausCPTP F :=
-    isKrausCPTP_of_isKrausCP_trace_preserving hF.cp hF.tp
-  have hAmp := Matrix.tensorMapIdLM_isKrausCPTP (δ := Fin D) hFCPTP
+  have hGChoi : (ChoiRectangular.choiMatrix G).PosSemidef :=
+    (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef (T := G)).mp hG
+  have hAmp := Matrix.tensorMapIdLM_isChannel (δ := Fin D) hF
   have hRank := Matrix.rank_le_rank_map_of_unital_tracePreserving
-    hAmp.isKrausCP.isPositiveMap hAmp.trace_map (tensorMapIdLM_one hOne) hGChoi
-  change (ChoiJamiolkowski.choiMatrix G).rank ≤
-    (ChoiJamiolkowski.choiMatrix (F ∘ₗ G)).rank
+    hAmp.pos hAmp.tp (tensorMapIdLM_one hOne) hGChoi
+  change (ChoiRectangular.choiMatrix G).rank ≤
+    (ChoiRectangular.choiMatrix (F ∘ₗ G)).rank
   exact hRank
 
 /-- Every unital channel has Choi rank at most that of each positive

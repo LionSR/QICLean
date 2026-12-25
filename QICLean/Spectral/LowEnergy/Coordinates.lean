@@ -3,11 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Data.Fin.Basic
-import Mathlib.Tactic
-import QICLean.Analysis.Order.LowEnergyPerturbation
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Data.Fin.Basic
+public import QICLean.Analysis.Order.LowEnergyPerturbation
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
@@ -22,6 +23,8 @@ quadratic form below by `μ + γ` on the orthogonal complement of the spectral s
 These results support ALVV, arXiv:1602.08828v2,
 `def:hard-trunc`, lines 873–886, and Theorem `t:ais`, lines 1010–1024.
 -/
+
+@[expose] public section
 
 section
 

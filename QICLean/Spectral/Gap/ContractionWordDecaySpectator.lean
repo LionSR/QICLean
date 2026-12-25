@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Gap.ContractionWordDecay
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import QICLean.Spectral.Gap.ContractionWordDecay
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+import QICLean.Algebra.Matrix.KroneckerEmbed
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Norm.MinimumGain
 
 /-!
 # Contraction-word decay with finite spectators
@@ -20,18 +25,13 @@ manuscript, `09-amplification.tex`, lines 237–253, source revision
 with independent clocks or assert locality of the products.
 -/
 
+@[expose] public section
+
 open scoped InnerProductSpace MatrixOrder ComplexOrder Kronecker
 
 namespace Matrix
 
 variable {n a : Type*} [Fintype n] [DecidableEq n] [Fintype a] [DecidableEq a]
-
-omit [DecidableEq n] [DecidableEq a] in
-/-- The squared Euclidean norm is the sum of the squared norms of all spectator slices. -/
-theorem norm_sq_eq_sum_spectator_slices (ξ : EuclideanSpace ℂ (n × a)) :
-    ‖ξ‖ ^ 2 = ∑ r : a, ‖WithLp.toLp 2 (fun i => ξ (i, r))‖ ^ 2 := by
-  simp only [EuclideanSpace.norm_sq_eq, Fintype.sum_prod_type]
-  exact Finset.sum_comm
 
 /-- The output energy of an amplified matrix is exactly the sum of the output energies
 on the physical slices. -/
@@ -78,7 +78,7 @@ theorem contractionWordSpectatorSum_eq_sum_slices (k : ι → Matrix n n ℂ) (m
     (ξ : EuclideanSpace ℂ (n × a)) : contractionWordSpectatorSum k 0 ξ = ‖ξ‖ ^ 2 := by
   rw [contractionWordSpectatorSum_eq_sum_slices]
   simp_rw [contractionWordSum_zero]
-  exact (norm_sq_eq_sum_spectator_slices ξ).symm
+  exact (norm_sq_eq_sum_snd_slices ξ).symm
 
 @[simp] theorem contractionWordSpectatorSum_zero_vector (k : ι → Matrix n n ℂ) (m : ℕ) :
     contractionWordSpectatorSum k m (0 : EuclideanSpace ℂ (n × a)) = 0 := by
@@ -93,7 +93,7 @@ theorem contractionWordSpectatorSum_le_pow (k : ι → Matrix n n ℂ)
     (hg : g ≤ Fintype.card ι)
     (hξ : ∀ r : a, ⟪Ω, WithLp.toLp 2 (fun i => ξ (i, r))⟫_ℂ = 0) (m : ℕ) :
     contractionWordSpectatorSum k m ξ ≤ (Fintype.card ι - g) ^ m * ‖ξ‖ ^ 2 := by
-  rw [contractionWordSpectatorSum_eq_sum_slices, norm_sq_eq_sum_spectator_slices,
+  rw [contractionWordSpectatorSum_eq_sum_slices, norm_sq_eq_sum_snd_slices,
     Finset.mul_sum]
   exact Finset.sum_le_sum fun r _ => contractionWordSum_le_pow k hk hΩ hgap hg (hξ r) m
 

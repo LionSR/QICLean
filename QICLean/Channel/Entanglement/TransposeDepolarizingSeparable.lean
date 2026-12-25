@@ -1,10 +1,14 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.EntanglementBreaking
-import QICLean.Channel.Positive.TransposeDepolarizingReference
-import Mathlib.Logic.Equiv.Fin.Rotate
+module
+
+public import QICLean.Channel.Entanglement.EntanglementBreaking
+public import QICLean.Channel.Positive.TransposeDepolarizingReference
+public import Mathlib.Logic.Equiv.Fin.Rotate
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Finite separability certificate for the symmetric Werner–Holevo channel
@@ -16,6 +20,8 @@ assertion at the symmetric endpoint in Pandey, Paulsen, Prakash and Rahaman,
 Theorem II.9, and preserves the reference-replacement obstruction even among
 entanglement-breaking channels.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped BigOperators ComplexOrder Kronecker Topology
@@ -30,7 +36,8 @@ local notation "Mat" => Matrix (Fin d) (Fin d) ℂ
 local notation "Joint" => Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ
 local notation "Phase" => Fin d → Fin 4
 
-private def fourthPhase (u : Fin 4) : ℂ := ![1, Complex.I, -1, -Complex.I] u
+/-- The four fourth roots of unity `1, i, -1, -i`. -/
+def fourthPhase (u : Fin 4) : ℂ := ![1, Complex.I, -1, -Complex.I] u
 
 private theorem fourthPhase_add_one (u : Fin 4) :
     fourthPhase (u + 1) = Complex.I * fourthPhase u := by
@@ -232,7 +239,7 @@ theorem isSeparable_one_add_swapMatrix :
       hphase.smul (c := (Fintype.card Phase : ℝ)⁻¹) (by positivity) : IsSeparable _).add hc
 
 /-- The normalized Choi state of the symmetric Werner–Holevo channel is separable. -/
-theorem isSeparable_choiMatrix_symmetricTransposeDepolarizing [NeZero d] :
+theorem isSeparable_choiMatrix_symmetricTransposeDepolarizing :
     IsSeparable (ChoiRectangular.choiMatrix (symmetricTransposeDepolarizing d)) := by
   rw [choiMatrix_symmetricTransposeDepolarizing]
   simpa only [Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_natCast] using
@@ -250,7 +257,7 @@ theorem IsSeparable.trace_swapMatrix_mul_nonneg {X : Joint} (hX : IsSeparable X)
     exact (hAB i).1.trace_mul_nonneg (hAB i).2
 
 /-- The symmetric Werner–Holevo channel breaks entanglement for every reference. -/
-theorem symmetricTransposeDepolarizing_isEntanglementBreaking [NeZero d] :
+theorem symmetricTransposeDepolarizing_isEntanglementBreaking :
     IsEntanglementBreaking (symmetricTransposeDepolarizing d) :=
   isEntanglementBreaking_of_isSeparable_choiMatrix
     isSeparable_choiMatrix_symmetricTransposeDepolarizing
@@ -260,13 +267,13 @@ reference-extended replacement modulus tending to zero with trace memory. -/
 theorem not_exists_referenceReplacementBound_modulus_entanglementBreaking :
     ¬ ∃ f : ℝ → ℝ, Tendsto f (𝓝 0) (𝓝 0) ∧
       ∀ (d : ℕ) (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ),
-        IsKrausCPTP T → IsEntanglementBreaking T →
+        IsChannel T → IsEntanglementBreaking T →
           IsReferenceReplacementBound T (f (traceMemoryCoefficient T)) := by
   rintro ⟨f, hf, hbound⟩
   apply not_exists_referenceReplacementBound_modulus
   refine ⟨f, hf, fun n hn => ?_⟩
   let : NeZero n := ⟨by omega⟩
-  exact hbound n _ symmetricTransposeDepolarizing_isKrausCPTP
+  exact hbound n _ symmetricTransposeDepolarizing_isChannel
     symmetricTransposeDepolarizing_isEntanglementBreaking
 
 end Matrix

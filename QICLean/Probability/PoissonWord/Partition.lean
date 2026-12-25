@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.PoissonWord.Relabel
-import QICLean.Probability.PoissonWord.Thinning
-import Mathlib.Logic.Equiv.Sum
-import QICLean.Probability.PoissonWord.PoissonWordAppend
-import Mathlib.Algebra.Module.LinearMap.Defs
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.TakeDrop
-import Mathlib.Analysis.Normed.Group.Basic
+module
+
+public import QICLean.Probability.PoissonWord.Relabel
+public import QICLean.Probability.PoissonWord.Thinning
+public import Mathlib.Logic.Equiv.Sum
+public import QICLean.Probability.PoissonWord.PoissonWordAppend
+public import Mathlib.Algebra.Module.LinearMap.Defs
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.TakeDrop
+public import Mathlib.Analysis.Normed.Group.Basic
 
 /-!
 # Splitting actual Poisson words by a predicate
@@ -31,6 +33,8 @@ It also contains the following results.
 * `PoissonWord.norm_foldl_sub_partitionWords_fst_le_sum`: A norm bound for omitted chronological
   maps.
 -/
+
+@[expose] public section
 
 section Partition
 

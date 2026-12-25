@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Channel.KrausMap.KrausFamily
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Channel.KrausMap.KrausFamily
+public import QICLean.Algebra.PartialTrace
 
 /-!
 # Tensor products of Kraus families and the partial trace
@@ -31,6 +34,8 @@ its map is `partialTraceRight`.
 * `KrausFamily.map_traceRight`, `KrausFamily.isTP_traceRight` — the partial trace.
 * `KrausFamily.IsTP.tensorRight`, `KrausFamily.IsUnitary.tensorRight`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker

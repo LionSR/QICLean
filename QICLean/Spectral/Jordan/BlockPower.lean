@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.Matrix.Basic
-import Mathlib.Data.Nat.Choose.Sum
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Data.Nat.Choose.Sum
+public import QICLean.Init.EmptyIndex
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Jordan block: powers, nilpotent shift, and the two-sided norm estimate
@@ -57,6 +59,8 @@ Source: Wolf (2012), Chapter 8, Eq. (8.104), lines 1197--1215.
 * `l2_opNorm_jordanBlock_pow_bounds` -- Wolf Eq. (8.104).
 -/
 
+@[expose] public section
+
 namespace Matrix
 
 open scoped BigOperators
@@ -91,7 +95,6 @@ lemma nilpotentShift_pow_apply {k : ℕ} {i j : Fin D} :
     simp_rw [ih, nilpotentShift_apply D]
     by_cases h_target : (j : ℕ) = (i : ℕ) + (k + 1)
     · have hpos : (i : ℕ) + k < D := by
-        have j_lt : (j : ℕ) < D := j.is_lt
         omega
       let ℓ : Fin D := ⟨(i : ℕ) + k, hpos⟩
       have hℓ_val : (ℓ : ℕ) = (i : ℕ) + k := rfl
@@ -145,19 +148,17 @@ lemma nilpotentShift_pow_apply {k : ℕ} {i j : Fin D} :
 
 /-- $N^D = 0$; the nilpotent index is at most $D$.  Requires $D \ge 1$.
 Source: Wolf (2012), Chapter 8, line 1211. -/
-lemma nilpotentShift_pow_D_eq_zero [NeZero D] :
+lemma nilpotentShift_pow_D_eq_zero :
     nilpotentShift D ^ D = (0 : Matrix (Fin D) (Fin D) ℂ) := by
   ext i j
   rw [nilpotentShift_pow_apply D]
   split
   · rename_i h
-    have hi : (i : ℕ) < D := i.is_lt
-    have hj : (j : ℕ) < D := j.is_lt
     omega
   · rfl
 
 /-- $N^k = 0$ whenever $k \ge D$. -/
-lemma nilpotentShift_pow_eq_zero_of_ge_D [NeZero D] {k : ℕ} (hk : D ≤ k) :
+lemma nilpotentShift_pow_eq_zero_of_ge_D {k : ℕ} (hk : D ≤ k) :
     nilpotentShift D ^ k = (0 : Matrix (Fin D) (Fin D) ℂ) := by
   have : k = D + (k - D) := (Nat.add_sub_cancel' hk).symm
   rw [this, pow_add, nilpotentShift_pow_D_eq_zero D, zero_mul]
@@ -233,7 +234,7 @@ J_D(a)^n = \sum_{k=0}^{\min\{n,\,D-1\}}
 $$
 Terms with $k \ge D$ vanish because $N^D = 0$.
 Source: Wolf (2012), Chapter 8, lines 1211--1212. -/
-lemma jordanBlock_pow (a : ℂ) (n : ℕ) [NeZero D] :
+lemma jordanBlock_pow (a : ℂ) (n : ℕ) :
     jordanBlock D a ^ n = ∑ k ∈ Finset.range (min n (D - 1) + 1),
       ((n.choose k : ℂ) * a ^ (n - k)) • (nilpotentShift D ^ k) := by
   have h_comm := jordanBlock_commute D a
@@ -296,7 +297,6 @@ lemma jordanBlock_pow (a : ℂ) (n : ℕ) [NeZero D] :
       intro k hk hk'
       rw [Finset.mem_range] at hk hk'
       have hkD : D ≤ k := by
-        have : min n (D - 1) + 1 ≤ k := by omega
         omega
       rw [nilpotentShift_pow_eq_zero_of_ge_D D hkD, smul_zero]
     rw [← Finset.sum_subset h_subset h_zero]
@@ -379,7 +379,7 @@ lemma l2_opNorm_nilpotentShift_pow_le_one (D : ℕ) (k : ℕ) :
 /-- Right inequality of Wolf Eq. (8.104):
 $\|J_D(\lambda)^n\|_\infty \le \sum_{k=0}^{\min\{n,D-1\}}|\lambda|^{n-k}\binom{n}{k}$.
 Source: Wolf (2012), Chapter 8, Eq. (8.104), lines 1197--1215. -/
-theorem l2_opNorm_jordanBlock_pow_le (D : ℕ) [NeZero D] (a : ℂ) (n : ℕ) :
+theorem l2_opNorm_jordanBlock_pow_le (D : ℕ) (a : ℂ) (n : ℕ) :
     ‖jordanBlock D a ^ n‖ ≤
       ∑ k ∈ Finset.range (min n (D - 1) + 1), ‖a‖ ^ (n - k) * (n.choose k : ℝ) := by
   rw [jordanBlock_pow]

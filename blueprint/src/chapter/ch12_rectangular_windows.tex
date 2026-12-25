@@ -26,15 +26,15 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
     \lean{Matrix.channelInterval_self,Matrix.channelInterval_succ,
         Matrix.channelInterval_single,Matrix.channelInterval_succ_left,
         Matrix.channelInterval_comp,Matrix.channelInterval_shift,
-        Matrix.channelInterval_isKrausCP,Matrix.channelInterval_isKrausCPTP,
+        Matrix.channelInterval_isCPMap,Matrix.channelInterval_isChannel,
         Kraus.Chain.eval_zero,Kraus.Chain.eval_succ,Kraus.Chain.eval_succ',
         Kraus.Chain.eval_add,Kraus.Chain.eval_append,
         Kraus.Chain.eval_const_eq_evalWord,Kraus.Chain.eval_congr,
         Kraus.Chain.eval_smul,Kraus.Chain.eval_constBond_eq_prod_ofFn,
         Kraus.Chain.eval_constBond_eq_finProd,Kraus.Chain.transfer_apply,
-        Kraus.Chain.rectangularKrausMap_eval,Kraus.Chain.transfer_constBond_eq_prod_ofFn,
+        Kraus.Chain.mapLM_eval,Kraus.Chain.transfer_constBond_eq_prod_ofFn,
         Kraus.Chain.eval_row_isometry,Kraus.Chain.transfer_eq_channelInterval,
-        Matrix.isKrausCPTP_rectangularKrausMap_finCast}
+        Kraus.isChannel_mapLM_finCast}
     \leanok
     \uses{def:rectangular_channel_interval}
     For $a\le b\le c$, one has $F_{a:c}=F_{a:b}\circ F_{b:c}$.
@@ -131,8 +131,8 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
 \begin{theorem}[Rectangular scaled-trace bound]
     \label{thm:rectangular_scaled_trace_bound}
     \lean{Matrix.rectangularChoi_eq_smul_choiMatrix_swap,
-        Matrix.rectangularChoi_posSemidef,Matrix.trace_rectangularChoi_of_scaledTrace,
-        Matrix.norm_linearMapMatrix_le_of_isKrausCP_scaledTrace,
+        Matrix.trace_rectangularChoi_of_scaledTrace,
+        Matrix.norm_linearMapMatrix_le_of_isCPMap_scaledTrace,
         Matrix.linearMapMatrix_sub,Matrix.norm_linearMapMatrix_sub_tracePrepareMap_finCast}
     \leanok
     Let $Q:\MN{b}\to\MN{a}$ be completely positive, with $b>0$, and suppose
@@ -151,7 +151,7 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
 
 \begin{theorem}[Completely positive residual]
     \label{thm:rectangular_choi_residual}
-    \lean{Matrix.isKrausCP_sub_smul_tracePrepareMap_of_choi_domination,
+    \lean{Matrix.isCPMap_sub_smul_tracePrepareMap_of_choi_domination,
         Matrix.trace_sub_smul_tracePrepareMap,Matrix.le_one_of_choi_domination,
         Matrix.norm_linearMapMatrix_sub_tracePrepareMap_le_of_residual}
     \leanok

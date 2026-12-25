@@ -67,8 +67,9 @@ convex domain and the limit argument used for channel fixed points.
 
 \begin{theorem}[Brouwer fixed point on compact retracts]%
     \label{thm:brouwer_compact_retract}
-    \lean{fixedPoint_of_compact_retract, fixedPoint_of_compact_retract_fin}
+    \lean{fixedPoint_of_compact_retract}
     \lean{exists_fixedPoint_closedCube, exists_fixedPoint_unitCube}
+    \lean{Brouwer.exists_fixedPoint_of_uniformContinuous}
     \leanok
     Let $K$ be a compact subset of a finite-dimensional real normed space
     $E$. If there is a continuous retraction $r\colon E\to K$, then every
@@ -77,8 +78,18 @@ convex domain and the limit argument used for channel fixed points.
 
 \begin{proof}
     \leanok
-    Brouwer's theorem for finite products of simplices transfers to closed
-    cubes. After choosing linear coordinates on $E$, apply the fixed-point
+    A bounded uniformly continuous self-map $f$ of a Euclidean space has a
+    fixed point. Otherwise a smooth approximation $h$ of $f$ has no fixed
+    point either, and multiplying $h$ by a cutoff function $\chi$ and
+    normalizing $x-\chi(x)h(x)$ to norm $R$ gives a smooth map $x+g(x)$ of
+    constant norm $R$ with $g=0$ on the sphere of radius $R$. Let $B$ be the
+    ball of radius $R$. For small $t>0$ the map $x\mapsto x+t\,g(x)$ is a
+    bijection of $B$ onto itself, so that $\int_B\det(\Id+t\,g'(x))\,dx$ is
+    the volume of $B$. The integral is a polynomial in $t$, hence it has this
+    value at $t=1$ too, where the integrand vanishes because $x+g(x)$ has
+    constant norm; this is a contradiction. Composition with the
+    coordinatewise projection onto a closed cube transfers the theorem to
+    closed cubes. After choosing linear coordinates on $E$, apply the fixed-point
     theorem on a cube containing $K$ to the composite of the self-map with
     the retraction. The zero-dimensional case is immediate.
 \end{proof}
@@ -102,8 +113,7 @@ convex domain and the limit argument used for channel fixed points.
 
 \begin{lemma}[Ces\`aro means remain density matrices]
     \label{lem:cesaro_mean_density}
-    \lean{IsPositiveMap.cesaroMean_mem_densityMatrices,
-        IsChannel.cesaroMean_mem_densityMatrices}
+    \lean{IsPositiveMap.cesaroMean_mem_densityMatrices}
     \leanok
     \uses{def:cesaro_mean, def:positive_map, def:trace_preserving,
         thm:density_convex}
@@ -126,8 +136,7 @@ convex domain and the limit argument used for channel fixed points.
 
 \begin{lemma}[Subsequential Ces\`aro limits are fixed points]
     \label{lem:cesaro_subseq_fixed}
-    \lean{IsPositiveMap.cesaroMean_subseq_limit_fixedPoint,
-        IsChannel.cesaroMean_subseq_limit_fixedPoint}
+    \lean{IsPositiveMap.cesaroMean_subseq_limit_fixedPoint}
     \leanok
     \uses{lem:cesaro_mean_density, thm:density_compact,
         thm:cesaro_telescope}
@@ -347,9 +356,9 @@ outer square-root factors yields
     \label{thm:kraus_map_cp}
     \lean{Kraus.isCPMap_mapLM}
     \leanok
-    \uses{def:kraus_map}
-    The Kraus map of a finite matrix family $\{K_i\}_{i=0}^{d-1}$ is
-    completely positive.
+    \uses{def:transfer_map}
+    The Kraus map of any finite rectangular matrix family $\{K_i\}_{i\in I}$
+    is completely positive.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -376,67 +385,13 @@ outer square-root factors yields
     $P \in \{0,\Id\}$, so the Kraus map of $\{K_i^\dagger\}$ is irreducible.
 \end{proof}
 
-\begin{theorem}[Positive-definite adjoint eigenvector for irreducible Kraus families]%
-    \label{thm:kraus_posdef_adjoint_eigenvector}
-    \lean{Kraus.exists_posDef_adjoint_eigenvector}
-    \leanok
-    \uses{def:kraus_map, def:irreducible_cp}
-    Let $\{K_i\}_{i=0}^{d-1}$ be a family with $D > 0$ and some
-    $K_i \neq 0$, whose Kraus map $\mathcal K_K$ is irreducible. Then there
-    exist a positive definite matrix~$\sigma$ and a positive real $r > 0$
-    such that
-    \begin{align}
-        \sum_i K_i^\dagger \sigma K_i
-         & = r\sigma.
-        \notag
-    \end{align}
-
-    This combines the eigenvector-existence part of
-    \cite[Theorem~6.5]{Wolf2012Quantum} with the irreducible upgrade to
-    positive definiteness (\cite[Theorem~6.3(2)]{Wolf2012Quantum}).
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:pf_eigenvector_existence, thm:adjoint_transfer_ne_zero,
-        thm:psd_eigenvector_pd_irred, thm:kraus_conjTranspose_irreducible,
-        thm:kraus_map_cp}
-    The conjugate-transposed family $\{K_i^\dagger\}$ has the same Kraus map
-    as the adjoint of $\mathcal K_K$, so it is completely positive
-    (Theorem~\ref{thm:kraus_map_cp}), and by
-    Theorem~\ref{thm:adjoint_transfer_ne_zero} it is nonzero. By
-    Theorem~\ref{thm:kraus_conjTranspose_irreducible}, its Kraus map is
-    irreducible, so it does not annihilate any nonzero positive semidefinite
-    matrix, and
-    Theorem~\ref{thm:pf_eigenvector_existence} applies, giving
-    $\sigma \ge 0$, $\sigma \neq 0$, and $r > 0$ with
-    $\sum_i K_i^\dagger \sigma K_i = r\sigma$.
-    Theorem~\ref{thm:psd_eigenvector_pd_irred} then gives that $\sigma$ is
-    positive definite.
-\end{proof}
-
-\begin{theorem}[Real spectral-radius identity]
-    \label{thm:spectral_radius_real_pf_irred}
-    \lean{spectralRadius_toReal_eq_of_posDef_eigenvector_of_irreducible_cp}
-    \leanok
-    \uses{thm:spectral_radius_pf_irred}
-    Under the hypotheses of Theorem~\ref{thm:spectral_radius_pf_irred}, the
-    real-valued spectral radius of $E$ is also equal to~$r$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    This is the real-valued reformulation of
-    Theorem~\ref{thm:spectral_radius_pf_irred}.
-\end{proof}
-
 \section{Exponential truncation and scalar reformulations}
 \label{sec:app_qpf_exponential}
 
 \begin{theorem}[Exponential truncation is positive definite]
     \label{thm:exp_truncation_pd_irred}
     \lean{exp_truncation_posDef_of_growth,
-        exp_truncation_posDef_of_irreducible,
-        exp_truncation_posDef_of_irreducible_cp}
+        exp_truncation_posDef_of_irreducible}
     \leanok
     \uses{def:positive_map, def:irreducible_cp, thm:growth_pd_irred}
     Let $E$ be an irreducible positive map on $\MN{D}$,
@@ -448,9 +403,7 @@ outer square-root factors yields
         \label{eq:qpf_exp_truncation}
     \end{align}
     This is the finite-sum core of
-    \cite[Theorem~6.2(3)]{Wolf2012Quantum}. Complete positivity is not used;
-    the former completely positive declaration is retained as a direct
-    specialization.
+    \cite[Theorem~6.2(3)]{Wolf2012Quantum}. Complete positivity is not used.
 \end{theorem}
 
 \begin{proof}

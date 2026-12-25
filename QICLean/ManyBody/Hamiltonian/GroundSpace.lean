@@ -3,11 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.Spectrum
+public import QICLean.Init.EmptyIndex
 import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 import QICLean.Spectral.Gap.PositiveGapUniqueness
-import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.Analysis.Matrix.Order
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!
 # Ground spaces and spectral gaps
@@ -71,6 +77,8 @@ Mathlib's `Matrix.IsHermitian.mulVec_eigenvectorBasis`.
   September 24, 2026, `00-introduction.tex`, lines 47–50 (`eq:global-gap`).
 -/
 
+@[expose] public section
+
 open Matrix
 open scoped InnerProductSpace ComplexOrder
 
@@ -123,6 +131,14 @@ theorem mem_groundSpace_iff_mulVec {H : Matrix n n ℂ} {E₀ : ℝ} {ψ : Eucli
     ψ ∈ groundSpace H E₀ ↔ H *ᵥ WithLp.ofLp ψ = (E₀ : ℂ) • WithLp.ofLp ψ := by
   rw [mem_groundSpace_iff, ← (WithLp.ofLp_injective 2).eq_iff]
   simp [toLpLin_apply]
+
+/-- The ground space as the kernel of `H - E`. -/
+theorem groundSpace_eq_ker (H : Matrix n n ℂ) (E : ℝ) :
+    groundSpace H E = LinearMap.ker (toEuclideanLin (H - (E : ℂ) • 1)) := by
+  ext ψ
+  rw [mem_groundSpace_iff, LinearMap.mem_ker, map_sub, map_smul, LinearMap.sub_apply,
+    LinearMap.smul_apply, sub_eq_zero]
+  simp
 
 /-- `H` is gapped at `E₀` with gap `Δ`: its ground space at `E₀` is nonzero, and every other
 eigenvalue is real and at least `E₀ + Δ`. For `0 < Δ` this makes `E₀` the ground energy and
@@ -280,7 +296,7 @@ theorem isGapped_and_groundSpace_eq_span_iff {H : Matrix n n ℂ} {E₀ Δ : ℝ
     rw [Complex.le_def]
     refine ⟨?_, by simp [hreal]⟩
     simp only [Complex.ofReal_re]
-    nlinarith
+    nlinarith only [hg, hpos]
   · rintro ⟨hH, hΩ, hgap, hspan⟩
     exact ⟨hΩ, mem_groundSpace_iff.mp (hspan ▸ Submodule.mem_span_singleton_self Ω),
       hgap.posSemidef_sub_smul_one hH hΩ hspan⟩

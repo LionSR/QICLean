@@ -3,10 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import Mathlib.LinearAlgebra.Matrix.Rank
 import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
-import QICLean.Analysis.Order.HermitianTracePower
-import QICLean.Algebra.Hermitian.OrthogonalProjection
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Analysis.Projection.PosSemidefSupport
+import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Matrix.PosDef
+import QICLean.Algebra.Hermitian.EigenvalueTracePower
 
 /-!
 # Trace-square and purity equality criteria
@@ -30,6 +37,8 @@ equality precisely for rank-one orthogonal projections.
   equations (2.31)--(2.32); `Notes/WolfNoteTexSource/ch02_representations.tex`,
   lines 802--815
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 
@@ -179,7 +188,7 @@ theorem PosSemidef.trace_re_eq_one_iff_isRankOneOrthogonalProjection
       have hi := congrFun
         (Fintype.sum_eq_zero_iff_of_nonneg hterm_nonneg |>.mp hsum_term) i
       have hi' : lam i * (1 - lam i) = 0 := by simpa using hi
-      nlinarith
+      linarith
     have hidem : P * P = P := by
       let U := hP.isHermitian.eigenvectorUnitary
       let Δ : Matrix (Fin D) (Fin D) ℂ :=

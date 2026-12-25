@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Bell.PinnedSharpTree
+module
+
+public import QICLean.ManyBody.Replica.Bell.PinnedSharpTree
 import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalLabelMass
 import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
 
 /-!
 # The literal auxiliary-sector mass after selected Bell insertion
@@ -20,6 +23,8 @@ Source: OpenAI area-law manuscript, `07-comparators.tex`, lines 255--290
 and 383--404, revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 open Matrix PermutationRepresentation
 open scoped BigOperators Matrix Kronecker ComplexOrder
 
@@ -28,9 +33,6 @@ noncomputable section
 namespace TensorPower
 
 -- Match the finite-Pi decision procedures before both generic and selected states.
-attribute [local instance] sharpTreeRegionDecidableEq sharpTreeSiteDecidableEq
-  sharpTreeConfigDecidableEq
-
 private theorem norm_label_intertwine_of_isometry
     {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
     (J : Matrix m n ℂ) (P : Matrix m m ℂ) (Q : Matrix n n ℂ)

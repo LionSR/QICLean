@@ -3,9 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.Product.ProductForm
+public import QICLean.Analysis.ClusterExpansion.Factorization
+public import QICLean.Analysis.ClusterExpansion.Percolation
+public import QICLean.ManyBody.Dynamics.Interaction
 import QICLean.Analysis.ClusterExpansion.Temperature
 import QICLean.ManyBody.Hamiltonian.ClusterExpansion.Factorization
-import QICLean.ManyBody.Sites.Product.ProductForm
 
 /-!
 # The truncated operator of an interaction in matrix product form
@@ -41,6 +46,8 @@ on any finite basis types; the coefficient `clusterCoeff` takes the reference co
 the labels off the cluster instead of reusing the label at the anchor site, which needed a
 common dimension; `piKronecker` is `Matrix.piKronecker`.
 -/
+
+@[expose] public section
 
 universe u
 

@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Projection.DetectabilityLemma
+module
+
+public import QICLean.Analysis.Projection.DetectabilityLemma
+public import Mathlib.Analysis.InnerProductSpace.Positive
+import Mathlib.Algebra.Order.Star.Real
 import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
@@ -36,6 +40,8 @@ norms in the detectability inequalities.
 Moved from TNLean, `TNLean/MPS/AreaLaw/LowEnergyAlgorithm/FrustrationFree/{FrustrationFree,
 FrustrationFreeGap,FrustrationFreeThreeRegion}.lean` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 
@@ -453,7 +459,7 @@ theorem collapsedLayer_gap {e o : ℕ → E →L[𝕜] E}
   rw [hx, one_pow] at hDL
   have hden : 0 < γ + (g : ℝ) ^ 2 := by positivity
   apply (div_le_iff₀ (mul_pos (by norm_num) hden)).mpr
-  nlinarith [sq_nonneg (g : ℝ)]
+  nlinarith only [hγ, hDL, hy, hconv]
 
 /-- For `0 < γ ≤ 1` and commutation degree two, `γ / 15 ≤ γ / (3 (γ + 4))`.
 ALVV, arXiv:1602.08828v2, Theorem 5.14(3). -/

@@ -3,9 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Init.EmptyIndex
 import QICLean.Analysis.Projection.OverlapMatrix
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Sums of block ground-space projectors
@@ -27,6 +32,8 @@ Moved from TNLean, `TNLean/MPS/ParentHamiltonian/BoundaryMap/BlockProjectorSum.l
 `TNLean/MPS/ParentHamiltonian/BulkObservable/BlockObservableSectorDecomposition.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 section BlockProjectorSum
 
@@ -138,7 +145,7 @@ theorem norm_sum_starProjection_sub_iSup_le
   have h := norm_sum_starProjection_sub_iSup_le_mul V B hdiag hB₁ hpair
   change ‖X - P‖ ≤ δ / (1 - δ)
   apply (le_div_iff₀ (sub_pos.mpr hδ₁)).mpr
-  nlinarith [mul_le_mul_of_nonneg_left hnorm hδ]
+  linarith [mul_le_mul_of_nonneg_left hnorm hδ]
 
 /-- The norm of the sum of block projectors is at most \((1-\delta)^{-1}\).
 This is the consequence of `boundXm` used in Nachtergaele,

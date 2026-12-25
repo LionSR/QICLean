@@ -3,11 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
-import QICLean.Kraus.MixedMap.Basic
+module
 
-import Mathlib.Data.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.Reindex
+public import QICLean.Kraus.MixedMap.Basic
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Channel.Determinant.Bound
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Spectral.Radius.SpectralRadius
 
 /-!
 # Spectral radius of mixed finite-family maps
@@ -27,6 +34,8 @@ trace-preserving Kraus maps.
 
 * M. M. Wolf, *Quantum Channels & Operations*, Proposition 6.1.
 -/
+
+@[expose] public section
 
 open scoped Matrix TNOperatorSpace
 
@@ -173,8 +182,12 @@ theorem eigenvalue_norm_le_one_mixedMapLM_of_isTP
     rw [(fromBlocksUpperRightLM (D₁ := D₁) (D₂ := D₂)).map_smul]
     exact (sumFinReindexAlgEquiv (D₁ := D₁) (D₂ := D₂)).toLinearMap.map_smul μ
       (fromBlocksUpperRightLM X)
-  exact eigenvalue_norm_le_one_of_isTP (blockDiagonalFamily A B)
-    (blockDiagonalFamily_isTP A B hA hB) μ
+  have : NeZero (D₁ + D₂) := ⟨fun h0 ↦ by
+    have h1 : D₁ = 0 := by omega
+    subst h1
+    exact hX.2 (Subsingleton.elim X 0)⟩
+  exact (isPositiveMap_mapLM (blockDiagonalFamily A B)).eigenvalue_norm_le_one_of_tracePreserving
+    (isTracePreservingMap_mapLM_of_isTP _ (blockDiagonalFamily_isTP A B hA hB)) μ
     (Module.End.hasEigenvalue_of_hasEigenvector hLift)
 
 /-- The mixed map of two trace-preserving finite matrix families has spectral radius at most one. -/

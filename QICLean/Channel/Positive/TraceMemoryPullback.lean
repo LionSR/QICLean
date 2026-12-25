@@ -1,8 +1,12 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.TraceMemoryReplacement
+module
+
+public import QICLean.Channel.Positive.TraceMemoryReplacement
+import QICLean.Analysis.TraceNorm.Variational
 
 /-!
 # Pullback replacement for two-sided channel products
@@ -16,6 +20,8 @@ See Pathirana, *Asymptotic Replacement for Quantum Channel Products*,
 Theorem 2. Pullback limits are indexed by the natural length of the window:
 at terminal time `t`, length `n` starts at `t - n`.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Matrix Matrix.Norms.Frobenius Topology
@@ -143,8 +149,8 @@ private theorem tendsto_traceNorm_sub_zero {u : ℕ → Mat} {A : Mat}
     (h : Tendsto u atTop (nhds A)) :
     Tendsto (fun n => traceNorm (u n - A)) atTop (nhds 0) := by
   have hn := tendsto_iff_norm_sub_tendsto_zero.1 h
-  apply squeeze_zero (fun _ => traceNorm_nonneg _) (fun n =>
-    traceNorm_le_sqrt_dim_mul_frobenius_norm (u n - A))
+  apply squeeze_zero (fun _ => traceNorm_nonneg _) (fun n => by
+    simpa only [Fintype.card_fin] using traceNorm_le_sqrt_dim_mul_frobenius_norm (u n - A))
   simpa only [mul_zero] using hn.const_mul (Real.sqrt d)
 
 /-- At fixed terminal time, trace-memory loss produces a unique state

@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.Wigner.ProjectivePureState
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.Channel.Wigner.ProjectivePureState
+import Mathlib.Tactic.NormNum.BigOperators
 
 /-!
 # Characteristic polynomial of two pure states
@@ -19,12 +22,17 @@ Wolf's spectrum shorthand lists the two possibly nonzero eigenvalues but omits t
 eigenvalues and their multiplicities. The characteristic-polynomial statement below restores them;
 see `docs/paper-gaps/wolf_ch01_two_pure_state_zero_multiplicities.tex` for the source audit.
 
+The classification of spectrum-preserving maps in `QICLean.Channel.Wigner.Rigidity` does not use
+this calculation: it needs only the trace of the square of `P_p + P_q`.
+
 ## Main results
 
 * `Projectivization.charpoly_add_pureStateMatrix_of_two_le`
 * `Projectivization.charpoly_add_pureStateMatrix_fin_one`
 * `Projectivization.trace_pureStateMatrix_mul_eq_of_charpoly_add_eq`
 -/
+
+@[expose] public section
 
 open scoped LinearAlgebra.Projectivization Matrix
 open Polynomial
@@ -37,7 +45,7 @@ variable {d : ℕ}
 theorem isEmpty_projectivization_fin_zero : IsEmpty (ℙ ℂ (Fin 0 → ℂ)) := by
   constructor
   intro p
-  exact p.rep_nonzero (Subsingleton.elim p.rep 0)
+  exact p.rep_ne_zero (Subsingleton.elim p.rep 0)
 
 /-- In complex dimension one, every normalized pure-state matrix is the identity. -/
 theorem pureStateMatrix_fin_one (p : ℙ ℂ (Fin 1 → ℂ)) : pureStateMatrix p = 1 := by
@@ -74,8 +82,8 @@ theorem charpoly_add_pureStateMatrix_of_two_le (hd : 2 ≤ d)
   let vq := q.rep
   let ap : ℂ := star vp ⬝ᵥ vp
   let aq : ℂ := star vq ⬝ᵥ vq
-  have hap : ap ≠ 0 := star_dot_self_ne_zero vp p.rep_nonzero
-  have haq : aq ≠ 0 := star_dot_self_ne_zero vq q.rep_nonzero
+  have hap : ap ≠ 0 := star_dot_self_ne_zero vp p.rep_ne_zero
+  have haq : aq ≠ 0 := star_dot_self_ne_zero vq q.rep_ne_zero
   let A : Matrix (Fin d) (Fin 2) ℂ := fun i j ↦ ![vp i, vq i] j
   let B : Matrix (Fin 2) (Fin d) ℂ :=
     fun j i ↦ ![ap⁻¹ * star (vp i), aq⁻¹ * star (vq i)] j

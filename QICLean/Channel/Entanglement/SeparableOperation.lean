@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausFamily
+module
+
+public import QICLean.Channel.KrausMap.KrausFamily
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Finite product-Kraus operations
@@ -23,6 +26,8 @@ output is not asserted to be a probability.
 The input and output coordinates are party-major product bases. No identification with
 LOCC (finite-round or otherwise) is made here.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker
@@ -97,11 +102,11 @@ theorem map_kronecker (S : SeparableOperation A B Aout Bout)
     (ρ : Matrix (A × B) (A × B) ℂ) : (id A B).map ρ = ρ := by
   simp [id, map_single]
 
+omit [Fintype Aout] [Fintype Bout] in
 /-- Complete positivity does not require any normalization hypothesis. -/
-theorem isKrausCP_map [DecidableEq A] [DecidableEq B]
-    [DecidableEq Aout] [DecidableEq Bout] (S : SeparableOperation A B Aout Bout) :
-    IsKrausCP S.map :=
-  Matrix.rectangularKrausMap_isKrausCP S.toKrausFamily.op
+theorem isCPMap_map (S : SeparableOperation A B Aout Bout) :
+    IsCPMap S.map :=
+  Kraus.isCPMap_mapLM S.toKrausFamily.op
 
 variable [DecidableEq A] [DecidableEq B]
 
@@ -143,15 +148,6 @@ theorem map_comp (T : SeparableOperation Amid Bmid Aout Bout)
   simp only [map, KrausFamily.map_apply, toKrausFamily_comp_op,
     Matrix.conjTranspose_mul, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_assoc]
   rfl
-
-omit [Fintype Aout] [Fintype Bout] in
-/-- Composition closure as an equality of linear maps. -/
-theorem map_comp_eq (T : SeparableOperation Amid Bmid Aout Bout)
-    (S : SeparableOperation A B Amid Bmid) :
-    (T.comp S).map = T.map.comp S.map := by
-  apply LinearMap.ext
-  intro ρ
-  exact map_comp T S ρ
 
 end Composition
 

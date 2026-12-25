@@ -3,13 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Sum.Basic
+public import Mathlib.Algebra.Algebra.Defs
+public import Mathlib.LinearAlgebra.Span.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.LinearAlgebra.Basis.VectorSpace
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Algebra.Algebra.Bilinear
 import Mathlib.Algebra.Module.Projective
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import Mathlib.LinearAlgebra.Span.Basic
 
 /-!
 # Word values of a functional under two spanning letter families
@@ -26,7 +32,13 @@ arXiv:1010.3732, lines 655--657 and 2590--2593.
 
 Moved from TNLean, `TNLean/Algebra/FunctionalWordComparison.lean` at commit `49b78ed821`
 (Apache-2.0). Changes: docstrings only.
+
+The module also treats: Tagged interleavings of two words.
 -/
+
+@[expose] public section
+
+section FunctionalWordComparisonSection
 
 open scoped BigOperators
 
@@ -110,48 +122,17 @@ theorem map_list_prod_eq_pow_mul_of_length_three
     have h := LinearMap.ext_on_range hx (f := φ ∘ₗ L) (g := c₁ • φ)
       (fun i => by simp [hLx, h₁])
     simpa using LinearMap.congr_fun h X
+  let P₂ := (LinearMap.mul ℂ 𝔄).compr₂ φ
+  let P₃ := (LinearMap.mul ℂ 𝔄).compr₂ P₂
   have m₂ : ∀ X Y, φ (L X * L Y) = c₂ * φ (X * Y) := by
-    have hi : ∀ i Y, φ (y i * L Y) = c₂ * φ (x i * Y) := by
-      intro i Y
-      have h := LinearMap.ext_on_range hx (f := φ ∘ₗ LinearMap.mulLeft ℂ (y i) ∘ₗ L)
-        (g := c₂ • (φ ∘ₗ LinearMap.mulLeft ℂ (x i))) (fun j => by simp [hLx, h₂])
-      simpa using LinearMap.congr_fun h Y
-    intro X Y
-    have h := LinearMap.ext_on_range hx (f := φ ∘ₗ LinearMap.mulRight ℂ (L Y) ∘ₗ L)
-      (g := c₂ • (φ ∘ₗ LinearMap.mulRight ℂ Y)) (fun i => by simp [hLx, hi])
-    simpa using LinearMap.congr_fun h X
+    have h : P₂.compl₁₂ L L = c₂ • P₂ := LinearMap.ext_on_range hx fun i =>
+      LinearMap.ext_on_range hx fun j => by simp [P₂, hLx, h₂]
+    exact fun X Y => LinearMap.congr_fun₂ h X Y
   have m₃ : ∀ X Y Z, φ (L X * L Y * L Z) = c₃ * φ (X * Y * Z) := by
-    have hij : ∀ i j Z, φ (y i * y j * L Z) = c₃ * φ (x i * x j * Z) := by
-      intro i j Z
-      have h := LinearMap.ext_on_range hx
-        (f := φ ∘ₗ LinearMap.mulLeft ℂ (y i * y j) ∘ₗ L)
-        (g := c₃ • (φ ∘ₗ LinearMap.mulLeft ℂ (x i * x j))) (fun k => by
-          simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearMap.smul_apply,
-            smul_eq_mul, hLx]
-          exact h₃ i j k)
-      simpa only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearMap.smul_apply,
-        smul_eq_mul] using LinearMap.congr_fun h Z
-    have hi : ∀ i Y Z, φ (y i * L Y * L Z) = c₃ * φ (x i * Y * Z) := by
-      intro i Y Z
-      have h := LinearMap.ext_on_range hx
-        (f := φ ∘ₗ LinearMap.mulRight ℂ (L Z) ∘ₗ LinearMap.mulLeft ℂ (y i) ∘ₗ L)
-        (g := c₃ • (φ ∘ₗ LinearMap.mulRight ℂ Z ∘ₗ LinearMap.mulLeft ℂ (x i)))
-        (fun j => by
-          simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearMap.mulRight_apply,
-            LinearMap.smul_apply, smul_eq_mul, hLx]
-          exact hij i j Z)
-      simpa only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearMap.mulRight_apply,
-        LinearMap.smul_apply, smul_eq_mul] using LinearMap.congr_fun h Y
-    intro X Y Z
-    have h := LinearMap.ext_on_range hx
-      (f := φ ∘ₗ LinearMap.mulRight ℂ (L Y * L Z) ∘ₗ L)
-      (g := c₃ • (φ ∘ₗ LinearMap.mulRight ℂ (Y * Z)))
-      (fun i => by
-        simp only [LinearMap.comp_apply, LinearMap.mulRight_apply, LinearMap.smul_apply,
-          smul_eq_mul, hLx, ← mul_assoc]
-        exact hi i Y Z)
-    simpa only [LinearMap.comp_apply, LinearMap.mulRight_apply, LinearMap.smul_apply,
-      smul_eq_mul, mul_assoc] using LinearMap.congr_fun h X
+    have h : (P₃.compl₁₂ L L).compr₂ (LinearMap.lcomp ℂ ℂ L) = c₃ • P₃ :=
+      LinearMap.ext_on_range hx fun i => LinearMap.ext_on_range hx fun j =>
+        LinearMap.ext_on_range hx fun k => by simp [P₃, P₂, hLx, h₃]
+    exact fun X Y Z => LinearMap.congr_fun (LinearMap.congr_fun₂ h X Y) Z
   -- the image of the identity is the scalar \(c_1\)
   have hc₁ : c₁ ≠ 0 := by
     obtain ⟨Z, hZ⟩ := hLsurj 1
@@ -197,3 +178,109 @@ theorem map_list_prod_eq_pow_mul_of_length_three
   rw [h]; ring
 
 end LinearMap
+
+end FunctionalWordComparisonSection
+
+section TaggedInterleavingsSection
+
+namespace TaggedInterleavings
+
+variable {ι κ : Type*}
+
+/-- All order-preserving interleavings, retaining the origin of every letter. -/
+def taggedInterleavings : List ι → List κ → List (List (ι ⊕ κ))
+  | [], ys => [ys.map Sum.inr]
+  | xs, [] => [xs.map Sum.inl]
+  | x :: xs, y :: ys =>
+      (taggedInterleavings xs (y :: ys)).map (Sum.inl x :: ·) ++
+        (taggedInterleavings (x :: xs) ys).map (Sum.inr y :: ·)
+termination_by xs ys => xs.length + ys.length
+
+private lemma filters_eq_nil_left (w : List (ι ⊕ κ)) (ys : List κ) :
+    (w.filterMap Sum.getLeft? = [] ∧ w.filterMap Sum.getRight? = ys) ↔
+      w = ys.map Sum.inr := by
+  induction w generalizing ys with
+  | nil => cases ys <;> simp
+  | cons a w ih =>
+      cases a with
+      | inl a => cases ys <;> simp
+      | inr a => cases ys <;> simp_all [and_left_comm]
+
+private lemma filters_eq_nil_right (w : List (ι ⊕ κ)) (xs : List ι) :
+    (w.filterMap Sum.getLeft? = xs ∧ w.filterMap Sum.getRight? = []) ↔
+      w = xs.map Sum.inl := by
+  induction w generalizing xs with
+  | nil => cases xs <;> simp
+  | cons a w ih =>
+      cases a with
+      | inl a => cases xs <;> simp_all [and_assoc]
+      | inr a => cases xs <;> simp
+
+/-- Membership is characterized by the two filtered words. -/
+lemma mem_taggedInterleavings_iff (xs : List ι) (ys : List κ) (w : List (ι ⊕ κ)) :
+    w ∈ taggedInterleavings xs ys ↔
+      w.filterMap Sum.getLeft? = xs ∧ w.filterMap Sum.getRight? = ys := by
+  induction xs generalizing ys w with
+  | nil => rw [filters_eq_nil_left]; simp only [taggedInterleavings, List.mem_singleton]
+  | cons x xs ihx =>
+      induction ys generalizing w with
+      | nil => rw [filters_eq_nil_right]; simp only [taggedInterleavings, List.mem_singleton]
+      | cons y ys ihy =>
+          rw [taggedInterleavings]
+          cases w with
+          | nil => simp
+          | cons a w =>
+              cases a <;>
+                simp [List.filterMap_cons, Sum.getLeft?, Sum.getRight?, ihx, ihy, and_assoc,
+                  and_comm, and_left_comm, eq_comm]
+
+/-- The enumeration has no repetitions, even when the prescribed words do. -/
+lemma nodup_taggedInterleavings (xs : List ι) (ys : List κ) :
+    (taggedInterleavings xs ys).Nodup := by
+  induction xs generalizing ys with
+  | nil => simp [taggedInterleavings]
+  | cons x xs ihx =>
+      induction ys with
+      | nil => simp [taggedInterleavings]
+      | cons y ys ihy =>
+          rw [taggedInterleavings]
+          apply List.Nodup.append
+          · exact (ihx (y :: ys)).map (fun _ _ h ↦ (List.cons.inj h).2)
+          · exact ihy.map (fun _ _ h ↦ (List.cons.inj h).2)
+          · simp [List.disjoint_left]
+
+/-- Choosing the positions occupied by the left word counts the interleavings. -/
+lemma length_taggedInterleavings (xs : List ι) (ys : List κ) :
+    (taggedInterleavings xs ys).length =
+      Nat.choose (xs.length + ys.length) xs.length := by
+  induction xs generalizing ys with
+  | nil => simp [taggedInterleavings]
+  | cons x xs ihx =>
+      induction ys with
+      | nil => simp [taggedInterleavings]
+      | cons y ys ihy =>
+          simp only [taggedInterleavings, List.length_append, List.length_map]
+          rw [ihx, ihy]
+          simp only [List.length_cons]
+          simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using
+            (Nat.choose_succ_succ (xs.length + ys.length + 1) xs.length).symm
+
+/-- Filtering by the two tags partitions the positions of a word. -/
+lemma length_filterMap_add (w : List (ι ⊕ κ)) :
+    (w.filterMap Sum.getLeft?).length + (w.filterMap Sum.getRight?).length = w.length := by
+  induction w with
+  | nil => rfl
+  | cons a w ih =>
+      cases a <;>
+        simp [List.filterMap_cons, Sum.getLeft?, Sum.getRight?, ← ih, Nat.add_assoc,
+          Nat.add_comm, Nat.add_left_comm]
+
+/-- Every interleaving has the sum of the two prescribed lengths. -/
+lemma length_of_mem_taggedInterleavings {xs : List ι} {ys : List κ} {w : List (ι ⊕ κ)}
+    (h : w ∈ taggedInterleavings xs ys) : w.length = xs.length + ys.length := by
+  obtain ⟨hl, hr⟩ := (mem_taggedInterleavings_iff xs ys w).mp h
+  rw [← length_filterMap_add w, hl, hr]
+
+end TaggedInterleavings
+
+end TaggedInterleavingsSection

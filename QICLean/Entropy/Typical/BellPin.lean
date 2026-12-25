@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Typical.PureCompression
-import QICLean.Algebra.Kronecker.MaximallyEntangled
+module
+
+public import QICLean.Entropy.Typical.PureCompression
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # A Bell projection onto a selected spectral subspace
@@ -24,6 +28,8 @@ projections are separate consequences.
 Independently formalized; no upstream Lean proof text reused.
 -/
 
+@[expose] public section
+
 /-
 Source: September 24, 2026.
 Independently formalized; no upstream Lean proof text reused.
@@ -40,7 +46,8 @@ namespace Matrix
 
 variable {A B : Type*} [Fintype A] [Fintype B] [DecidableEq A] [DecidableEq B]
 
-private def selectedUniformPair (E : Finset A) : EuclideanSpace ℂ (E × E) :=
+/-- The maximally entangled vector on two copies of the finite set `E`. -/
+def selectedUniformPair (E : Finset A) : EuclideanSpace ℂ (E × E) :=
   WithLp.toLp 2 (fun x ↦ omegaVec (Fintype.card E)
     ((Fintype.equivFin E) x.1, (Fintype.equivFin E) x.2))
 
@@ -58,11 +65,7 @@ private theorem selectedUniformPair_star_dotProduct_self (E : Finset A) (hE : 0 
     Finset.univ_eq_attach, selectedUniformPair_apply, mul_ite, mul_zero, Finset.sum_ite_eq,
     Finset.mem_attach, ↓reduceIte, map_inv₀, Complex.conj_ofReal, Finset.sum_const,
     Finset.card_attach, nsmul_eq_mul]
-  have ht : (Real.sqrt (E.card : ℝ) : ℂ)⁻¹ * (Real.sqrt (E.card : ℝ) : ℂ)⁻¹ =
-      (E.card : ℂ)⁻¹ := by
-    simpa only [one_div, star_inv₀, Complex.star_def, Complex.conj_ofReal] using
-      MaximallyEntangled.omegaCoeff_eq_inv hE
-  simpa only [ht] using mul_inv_cancel₀ (Nat.cast_ne_zero.mpr hE.ne')
+  rw [MaximallyEntangled.inv_sqrt_mul_inv_sqrt, mul_inv_cancel₀ (Nat.cast_ne_zero.mpr hE.ne')]
 
 variable (ψ : EuclideanSpace ℂ (A × B)) (E : Finset A)
 
@@ -103,7 +106,7 @@ theorem norm_selectedBellVector (hz : 0 < zE) : ‖selectedBellVector ψ E‖ = 
   have hβ := selectedBellVector_star_dotProduct_self ψ E hz
   have hn : ‖selectedBellVector ψ E‖ ^ 2 = 1 := by
     simpa only [WithLp.toLp_ofLp, hβ, Complex.one_re] using
-      norm_toLp_sq (selectedBellVector ψ E)
+      EuclideanSpace.norm_toLp_sq_eq_re (selectedBellVector ψ E)
   nlinarith [norm_nonneg (selectedBellVector ψ E)]
 
 /-- Orthogonal projection onto the selected Bell vector when the selected mass is positive.
@@ -155,9 +158,7 @@ theorem selectedBellProjection_bellPinPrevector (hz : 0 < zE) :
     ↓reduceIte, Finset.sum_const_zero, Finset.mem_attach]
   have hzs : (Real.sqrt zE : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hz).ne'
-  have ht := MaximallyEntangled.omegaCoeff_eq_inv (E.card_pos.mpr ⟨c, c.property⟩)
-  simp only [one_div, star_inv₀, Complex.star_def, Complex.conj_ofReal] at ht
-  rw [div_eq_mul_inv, ← ht]
+  rw [div_eq_mul_inv, ← MaximallyEntangled.inv_sqrt_mul_inv_sqrt]
   simp only [Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   generalize JE a c = u, (starRingEnd ℂ) (JE i r) = v, ψ (i, b) = w,

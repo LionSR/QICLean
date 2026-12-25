@@ -11,20 +11,19 @@ the ambient fixed-point space a zero-block representation.
 
 \begin{theorem}[Block form of the corner-restricted fixed points]%
     \label{thm:cornerFixedPoints_block_form}
-    \lean{Kraus.cornerFixedPoints_blockDiagonal_iff}
+    \lean{IsPositiveMap.stationaryCornerAdjointFixedPoints_blockDiagonal_iff}
     \leanok
-    \uses{def:support_proj, def:kraus_map, def:kraus_adjoint_map,
-        def:tp_kraus}
-    Let $E(X)=\sum_iK_iXK_i^\dagger$ be a trace-preserving Kraus map on
-    $\MN{D}$, with Heisenberg-picture adjoint
-    $E^*(Y)=\sum_iK_i^\dagger YK_i$, let $\rho\succeq0$ satisfy
-    $E(\rho)=\rho$, and let $Q$ be the support projection of $\rho$. There
-    are a sector dimension $r\leq D$, a number $n$ of blocks, positive
-    dimensions $d_0,\ldots,d_{n-1}$ and multiplicities
-    $m_0,\ldots,m_{n-1}$ with $\sum_kd_km_k=r$, realized by an explicit
-    identification of the index sets, and an isometry
+    \uses{def:support_proj, def:positive_map, def:trace_preserving,
+        def:abstract_schwarz_inequality}
+    Let $T:\MN{D}\to\MN{D}$ be a positive trace-preserving linear map whose
+    trace-pairing adjoint $T^*$ satisfies the Schwarz inequality, let
+    $\rho\succeq0$ satisfy $T(\rho)=\rho$, and let $Q$ be the support
+    projection of $\rho$. There are a sector dimension $r\leq D$, a number
+    $n$ of blocks, positive dimensions $d_0,\ldots,d_{n-1}$ and
+    multiplicities $m_0,\ldots,m_{n-1}$ with $\sum_kd_km_k=r$, realized by
+    an explicit identification of the index sets, and an isometry
     $W:\C^r\to\C^D$ with $W^\dagger W=\Id_r$ and $WW^\dagger=Q$, such that
-    a matrix $Y\in\MN{D}$ satisfies $QYQ=Y$ and $QE^*(Y)Q=Y$ exactly when
+    a matrix $Y\in\MN{D}$ satisfies $QYQ=Y$ and $QT^*(Y)Q=Y$ exactly when
     \begin{align}
         Y
          & =W\left(\bigoplus_{k=0}^{n-1}
@@ -34,7 +33,7 @@ the ambient fixed-point space a zero-block representation.
     for some matrices $B_k\in\MN{d_k}$; that is, up to reordering the two
     tensor factors of each block,
     \begin{align}
-        \{Y\in Q\MN{D}Q\mid QE^*(Y)Q=Y\}
+        \{Y\in Q\MN{D}Q\mid QT^*(Y)Q=Y\}
          & =W\left(\bigoplus_{k=0}^{n-1}
         \Id_{m_k}\otimes\MN{d_k}\right)W^\dagger.
         \label{eq:spectral_ds_corner_blocks}
@@ -46,222 +45,29 @@ the ambient fixed-point space a zero-block representation.
 
 \begin{proof}
     \leanok
-    \uses{thm:support_proj_fixed, thm:supported_kraus_corner_compression,
-        thm:compression_on_support_posDef, thm:adjointFixedPoints_block_form}
-    Since $\rho$ is a fixed point of $E$, the support projection satisfies
-    $(\Id-Q)K_iQ=0$ by Theorem~\ref{thm:support_proj_fixed}, so the
-    compressed family $QK_iQ$ is supported on the corner and
-    trace-preserving there. Theorem~\ref{thm:supported_kraus_corner_compression}
-    gives a support isometry $V:\C^r\to\C^D$ with
-    $V^\dagger V=\Id_r$ and $VV^\dagger=Q$, together with a compressed family
-    $C$ that is trace-preserving on $\C^r$. Moreover,
-    $\sigma=V^\dagger\rho V$ is a positive definite fixed point of the
-    compressed Schr\"odinger map by
-    Theorem~\ref{thm:compression_on_support_posDef}. The block form of the
-    Heisenberg-picture fixed points of $C$ from
-    Theorem~\ref{thm:adjointFixedPoints_block_form} yields a unitary
-    $U\in\MN{r}$, dimensions $d_k$, and multiplicities $m_k$ with
-    $\sum_kd_km_k=r$.
-
-    Write $\Phi(X):=VXV^\dagger$ for the compression isomorphism onto the
-    corner and $C^*$ for the Heisenberg-picture adjoint of the compressed
-    family. The corner-restricted fixed-point condition corresponds to the
-    fixed-point equation of the compressed map:
+    \uses{thm:cornerFixedPointsStarSubalgebra,
+        thm:starSubalgebra_unitary_block_diagonal_iff}
+    Choose a support isometry $V:\C^r\to\C^D$ with $V^\dagger V=\Id_r$ and
+    $VV^\dagger=Q$. The map $X\mapsto VXV^\dagger$ is an isomorphism of
+    $*$-algebras from $\MN{r}$ onto the corner $Q\MN{D}Q$, so by
+    Theorem~\ref{thm:cornerFixedPointsStarSubalgebra}
     \begin{align}
-        QE^*\!(\Phi(X))Q=\Phi(X)
-         & \quad\Longleftrightarrow\quad C^*(X)=X.
+        \mathcal A
+         & =\{X\in\MN{r}\mid QT^*(VXV^\dagger)Q=VXV^\dagger\}
         \notag
     \end{align}
-    With $W:=VU$, which satisfies $W^\dagger W=\Id_r$ and
-    $WW^\dagger=Q$, this equivalence gives
+    is a unital $*$-subalgebra of $\MN{r}$.
+    Theorem~\ref{thm:starSubalgebra_unitary_block_diagonal_iff} yields a
+    unitary $U\in\MN{r}$, dimensions $d_k$, and multiplicities $m_k$ with
+    $\sum_kd_km_k=r$ such that $X\in\mathcal A$ exactly when
+    $U^\dagger XU=\bigoplus_k\Id_{m_k}\otimes B_k$ for some $B_k$. With
+    $W:=VU$, which satisfies $W^\dagger W=\Id_r$ and $WW^\dagger=Q$, this is
     (\ref{eq:spectral_ds_corner_element}) and
     (\ref{eq:spectral_ds_corner_blocks}). Finally, $r\leq D$ because the
     isometry $V$ embeds $\C^r$ into $\C^D$.
 \end{proof}
 
-\begin{theorem}[Weighted fixed points form a $*$-subalgebra]%
-    \label{thm:weightedFixedPointsStarSubalgebra}
-    \lean{Kraus.weightedFixedPointsStarSubalgebra}
-    \leanok
-    \uses{def:tp_kraus, thm:fixedPointsStarSubalgebra}
-    Let $T(X)=\sum_iK_iXK_i^\dagger$ be trace-preserving, and let
-    $\rho>0$ satisfy $T(\rho)=\rho$. If
-    $F_T:=\{X\in\MN{D}\mid T(X)=X\}$, then
-    $\rho^{-1/2}F_T\rho^{-1/2}$ is a $*$-subalgebra of $\MN{D}$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:fixedPointsStarSubalgebra}
-    Set $B_i=\rho^{-1/2}K_i\rho^{1/2}$. The equation $T(\rho)=\rho$
-    implies that the family $\{B_i\}$ is unital, and trace preservation of
-    $T$ implies that $\rho$ is a positive-definite fixed point of the
-    adjoint map of the gauged family. Apply
-    Theorem~\ref{thm:fixedPointsStarSubalgebra} to $B$. The equivalence
-    \begin{align}
-        \sum_iB_iXB_i^\dagger=X
-         & \quad\Longleftrightarrow\quad
-        T(\rho^{1/2}X\rho^{1/2})=\rho^{1/2}X\rho^{1/2}
-        \notag
-    \end{align}
-    identifies the fixed points of the gauged map with
-    $\rho^{-1/2}F_T\rho^{-1/2}$.
-\end{proof}
-
-For a singular fixed point the conjugation is taken with the inverse square
-root on the support of $\rho$, and the conjugated set lives in the corner
-algebra of the support projection. The corollary in~\cite{Wolf2012Quantum}
-takes a maximum-rank fixed point, for which every fixed point of $T$ is
-supported on the support of $\rho$; the following two statements take an
-arbitrary positive semidefinite fixed point and restrict to the fixed points
-supported on the support of $\rho$.
-Theorem~\ref{thm:maximalSupport_fixedPoint} below supplies a fixed point
-whose support carries every fixed point, and at such a fixed point the
-restriction disappears
-(Theorem~\ref{thm:maximalSupport_weightedCorner}).
-% Maintainer note: the restriction history is recorded in
-% docs/paper-gaps/wolf_cor67_maximal_support_restriction.tex.
-
-\begin{theorem}[Weighted corner fixed points form a $*$-subalgebra]%
-    \label{thm:weightedCornerFixedPointsStarSubalgebra}
-    \lean{Kraus.weightedCornerFixedPointsStarSubalgebra}
-    \leanok
-    \uses{def:tp_kraus, def:support_proj, rem:corner_algebra_star_instances}
-    Let $T(X)=\sum_iK_iXK_i^\dagger$ be trace-preserving, let
-    $\rho\succeq0$ satisfy $T(\rho)=\rho$, and let $Q$ be the support
-    projection of $\rho$. The corner elements $Y\in Q\MN{D}Q$ such that
-    $\sqrt{\rho}\,Y\sqrt{\rho}$ is a fixed point of $T$ form a
-    $*$-subalgebra of the corner algebra $Q\MN{D}Q$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:weightedFixedPointsStarSubalgebra,
-        thm:supported_kraus_corner_compression,
-        thm:compression_on_support_posDef, thm:support_proj_fixed}
-    Closure under addition, scalars, and conjugation is linearity together
-    with the stability of fixed points under conjugate transposition. The
-    corner unit $Q$ belongs to the set because
-    $\sqrt{\rho}\,Q\sqrt{\rho}=\rho$ is a fixed point. The support projection
-    absorbs the square root, $Q\sqrt{\rho}=\sqrt{\rho}=\sqrt{\rho}\,Q$,
-    since
-    \begin{align}
-        (\Id-Q)\sqrt{\rho}
-        ((\Id-Q)\sqrt{\rho})^\dagger
-         & =(\Id-Q)\rho(\Id-Q)=0.
-        \notag
-    \end{align}
-
-    For closure under multiplication, compress to the support sector. Since
-    $\rho$ is a fixed point of $T$, the support projection satisfies
-    $(\Id-Q)K_iQ=0$ by Theorem~\ref{thm:support_proj_fixed}. The compressed
-    family $QK_iQ$ is trace-preserving on the corner.
-    Theorem~\ref{thm:supported_kraus_corner_compression} gives a support
-    isometry $V:\C^r\to\C^D$ with $V^\dagger V=\Id_r$ and
-    $VV^\dagger=Q$, together with a trace-preserving compressed
-    family $C$ on $\C^r$ whose Schr\"odinger map has the positive definite
-    fixed point $\sigma=V^\dagger\rho V$ by
-    Theorem~\ref{thm:compression_on_support_posDef}. The square root
-    compresses along the isometry:
-    \begin{align}
-        \sqrt{\sigma}
-         & =V^\dagger\sqrt{\rho}\,V,
-        \label{eq:spectral_ds_sqrt_compression}
-    \end{align}
-    by uniqueness of the positive square root, since
-    $(V^\dagger\sqrt{\rho}V)^2
-        =V^\dagger\sqrt{\rho}\,Q\sqrt{\rho}V=\sigma$.
-    Hence, for corner-supported $Y$,
-    \begin{align}
-        \sqrt{\sigma}\,(V^\dagger YV)\sqrt{\sigma}
-         & =V^\dagger(\sqrt{\rho}\,Y\sqrt{\rho})V.
-        \label{eq:spectral_ds_weighted_transport}
-    \end{align}
-    For corner-supported $W$, the compressed map satisfies
-    \begin{align}
-        C(V^\dagger WV)
-         & =V^\dagger QT(W)QV
-        =V^\dagger T(W)V,
-        \notag
-    \end{align}
-    since $T(W)$ is again corner-supported. Thus $T(W)=W$ exactly when the
-    compressed map fixes $V^\dagger WV$. The set therefore corresponds,
-    element by element, to the weighted fixed points of the compressed
-    family with respect to the positive definite fixed point $\sigma$,
-    which form a $*$-subalgebra by
-    Theorem~\ref{thm:weightedFixedPointsStarSubalgebra}.
-
-    Closure under multiplication transports back through the correspondence.
-    A corner-supported $Y_j$ satisfies $Y_jQ=Y_j$, so
-    \begin{align}
-        (V^\dagger Y_1V)(V^\dagger Y_2V)
-         & =V^\dagger Y_1(VV^\dagger)Y_2V
-        =V^\dagger(Y_1Q)Y_2V
-        =V^\dagger(Y_1Y_2)V.
-        \notag
-    \end{align}
-    The product of two members therefore corresponds to the product of
-    their compressed images, which lies in the compressed
-    $*$-subalgebra.
-\end{proof}
-
-Combined with the conjugation correspondence of
-Theorem~\ref{thm:weightedCorner_sqrt_surjective}, the carrier of this
-$*$-subalgebra realizes
-\begin{align}
-    \rho^{-1/2}
-    \{X\in\MN{D}\mid T(X)=X,\ QXQ=X\}
-    \rho^{-1/2},
-    \notag
-\end{align}
-with the inverse square root taken on the support of $\rho$: the singular
-case of Corollary~6.7 of~\cite{Wolf2012Quantum}, restricted to the fixed
-points supported on the support of $\rho$.
-
-\begin{theorem}[Conjugation by the square root is onto the corner-supported fixed
-        points]%
-    \label{thm:weightedCorner_sqrt_surjective}
-    \lean{Kraus.exists_weightedCorner_sqrt_eq_of_fixedPoint}
-    \leanok
-    \uses{def:tp_kraus, def:support_proj}
-    In the setting of
-    Theorem~\ref{thm:weightedCornerFixedPointsStarSubalgebra}, every fixed
-    point $X$ of $T$ with $QXQ=X$ arises as
-    $X=\sqrt{\rho}\,Y\sqrt{\rho}$ for a corner-supported $Y$ with
-    $\sqrt{\rho}\,Y\sqrt{\rho}$ fixed by $T$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:supported_kraus_corner_compression,
-        thm:compression_on_support_posDef, thm:support_proj_fixed}
-    Use Theorem~\ref{thm:supported_kraus_corner_compression} to compress to
-    the support sector as in the proof of
-    Theorem~\ref{thm:weightedCornerFixedPointsStarSubalgebra}, and set
-    \begin{align}
-        Y
-         & =V\left(\sqrt{\sigma}^{-1}(V^\dagger XV)
-        \sqrt{\sigma}^{-1}\right)V^\dagger,
-        \label{eq:spectral_ds_weighted_preimage}
-    \end{align}
-    where $\sigma=V^\dagger\rho V$ is positive definite, so
-    $\sqrt{\sigma}$ is invertible. Then $Y$ is corner-supported. Writing
-    $Z=\sqrt{\sigma}^{-1}(V^\dagger XV)\sqrt{\sigma}^{-1}$ for the
-    compressed middle factor, (\ref{eq:spectral_ds_weighted_transport})
-    gives
-    \begin{align}
-        V^\dagger(\sqrt{\rho}\,Y\sqrt{\rho})V
-         & =\sqrt{\sigma}\,(V^\dagger YV)\sqrt{\sigma}
-        =\sqrt{\sigma}\,Z\sqrt{\sigma}
-        =V^\dagger XV.
-        \notag
-    \end{align}
-    Hence $\sqrt{\rho}\,Y\sqrt{\rho}=QXQ=X$, since both sides are
-    corner-supported. In particular, $\sqrt{\rho}\,Y\sqrt{\rho}$ is fixed
-    by $T$.
-\end{proof}
-
-The support hypothesis on the fixed points is discharged by exhibiting a
+To apply the support-corner structure to the full fixed-point set, one exhibits a
 fixed point whose support carries every fixed point. The first ingredient is
 that Loewner domination transfers the support.
 
@@ -284,7 +90,7 @@ that Loewner domination transfers the support.
 
 \begin{lemma}[Scalar Loewner domination transfers the support]%
     \label{lem:stationaryProj_absorb_of_le}
-    \lean{Kraus.stationaryProj_absorb_of_le_smul}
+    \lean{Matrix.PosSemidef.supportProj_absorb_of_le_smul}
     \leanok
     \uses{def:support_proj}
     Let $\rho,P\succeq0$ and $c\in\C$ with $P\preceq c\rho$, and let $Q$
@@ -294,24 +100,10 @@ that Loewner domination transfers the support.
 \begin{proof}
     \leanok
     \uses{def:support_proj}
-    The support projection absorbs $\rho$, so $(\Id-Q)\rho=0$ and
-    \begin{align}
-        0
-         & \preceq(\Id-Q)P(\Id-Q)
-        \preceq(\Id-Q)(c\rho)(\Id-Q)
-        =0,
-        \notag
-    \end{align}
-    because conjugation by $\Id-Q$ preserves the Loewner order. Hence
-    \begin{align}
-        ((\Id-Q)\sqrt{P})
-        ((\Id-Q)\sqrt{P})^\dagger
-         & =(\Id-Q)P(\Id-Q)=0,
-        \notag
-    \end{align}
-    so $(\Id-Q)\sqrt{P}=0$ and
-    $(\Id-Q)P=((\Id-Q)\sqrt{P})\sqrt{P}=0$. Thus $QP=P$; taking conjugate
-    transposes gives $PQ=P$ since $P$ and $Q$ are Hermitian.
+    If $\rho v=0$, then
+    $0\leq v^\dagger Pv\leq c\,v^\dagger\rho v=0$, so $Pv=0$ because
+    $P\succeq0$. The range of $\Id-Q$ is the kernel of $\rho$; hence
+    $P(\Id-Q)=0$, that is $PQ=P$, and the conjugate transpose is $QP=P$.
 \end{proof}
 
 \begin{theorem}[A fixed point of maximal support from bounded orbits]%
@@ -401,30 +193,21 @@ that Loewner domination transfers the support.
 \begin{proof}
     \leanok
     \uses{lem:stationaryProj_absorb_of_le}
-    First suppose $A\succeq0$ and $QAQ=A$. On the support of $\rho$, the
-    matrix $\rho$ is positive definite, so $Q\preceq c\rho$ for some
-    positive scalar $c$. Moreover, $A\preceq\tr(A)Q$, because this follows
-    by compressing $\tr(A)\Id-A\succeq0$ with $Q$. Positivity and
+    First suppose $A\succeq0$ and $QAQ=A$. With $\rho^+$ the inverse of
+    $\rho$ on its support, compression of $\rho^+\preceq\tr(\rho^+)\Id$ by
+    $\sqrt{\rho}$ gives $Q\preceq\tr(\rho^+)\rho$, while compression of
+    $A\preceq\tr(A)\Id$ by $Q$ gives $A\preceq\tr(A)Q$. Positivity and
     $T(\rho)=\rho$ therefore give
     \begin{align}
         0
-         & \preceq T(A)\preceq c\tr(A)\rho.
+         & \preceq T(A)\preceq \tr(A)\tr(\rho^+)\rho.
         \notag
     \end{align}
     Scalar domination transfers the support, hence $QT(A)Q=T(A)$.
 
-    Write $H_1=X+X^*$ and $H_2=\mathrm{i}(X-X^*)$, so that both matrices
-    are Hermitian and $X=\tfrac12H_1-\tfrac{\mathrm{i}}2H_2$. Setting
-    $A_j^\pm=QH_j^\pm Q$ gives positive matrices with
-    $QA_j^\pm Q=A_j^\pm$ and
-    \begin{align}
-        X
-         & =\tfrac12(A_1^+-A_1^-)
-        -\tfrac{\mathrm{i}}2(A_2^+-A_2^-).
-        \notag
-    \end{align}
-    Applying the positive-input conclusion to these four matrices and using
-    linearity of $T$ gives (\ref{eq:spectral_ds_support_invariance}).
+    The two linear maps $B\mapsto QT(QBQ)Q$ and $B\mapsto T(QBQ)$ thus agree
+    on the positive semidefinite matrices, which span $\MN{D}$, so they are
+    equal. For $QXQ=X$ this is (\ref{eq:spectral_ds_support_invariance}).
 \end{proof}
 
 \begin{theorem}[Stationary subspaces]%

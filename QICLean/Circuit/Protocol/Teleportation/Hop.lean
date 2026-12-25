@@ -3,12 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import QICLean.Circuit.Core.Qudit
-import QICLean.Circuit.Core.LocalGate
-import QICLean.Circuit.Core.SiteControlled
-import QICLean.Circuit.Model.Measurement
-import QICLean.ManyBody.Sites.Relabel
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import QICLean.Circuit.Core.Qudit
+public import QICLean.Circuit.Core.LocalGate
+public import QICLean.ManyBody.Sites.Relabel
+public import QICLean.ManyBody.Sites.RegionUnion
+import QICLean.ManyBody.Sites.Placement.PlaceAlong
+import QICLean.Algebra.Kronecker.PiKroneckerRange
 
 /-!
 # One teleportation hop for qudits
@@ -50,7 +53,6 @@ correction.
 
 * `QuantumCircuit.place_single_self_mulVec_apply` — a placed matrix unit `|m⟩⟨m|` is the
   projection onto the configurations restricting to `m`.
-* `QuantumCircuit.piKronecker_update_one_mulVec_apply` — a one-site operator on a vector.
 * `QuantumCircuit.IsZeroOn.mulVec_of_mem_supportedOperators`,
   `QuantumCircuit.IsZeroOn.sitePermOp_mulVec_image`,
   `QuantumCircuit.IsZeroOn.sitePermOp_mulVec_of_mapsTo`.
@@ -70,6 +72,8 @@ the frame.
 * arXiv:2103.13367 (Piroli, Styliaris, Cirac), Example 2 ("Fixed points in 1D": an ancilla is
   teleported through entangled pairs between neighbouring sites, "which can be done via LOCC").
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker
@@ -116,14 +120,6 @@ theorem commute_place_single (D D' : Finset S) (z : Config X) :
     Commute (place D (single (fun i ↦ z i) (fun i ↦ z i) (1 : ℂ)))
       (place D' (single (fun i ↦ z i) (fun i ↦ z i) 1)) := by
   rw [Commute, SemiconjBy, ← place_single_union, ← place_single_union, Finset.union_comm]
-
-/-- **A one-site operator on a vector.** The operator `u` at the site `t` and the identity
-elsewhere maps `v` to `y ↦ ∑ⱼ u_{y_t, j} v(y[t ↦ j])`. -/
-theorem piKronecker_update_one_mulVec_apply (t : S) (u : Matrix (X t) (X t) ℂ) (v : Config X → ℂ)
-    (y : Config X) :
-    (piKronecker (Function.update (fun s ↦ (1 : Matrix (X s) (X s) ℂ)) t u) *ᵥ v) y =
-      ∑ j, u (y t) j * v (Function.update y t j) := by
-  rw [← placeAt_eq_piKronecker t u, placeAt_mulVec_apply]
 
 end Projection
 

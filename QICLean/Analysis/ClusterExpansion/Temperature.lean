@@ -3,10 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.ClusterExpansion.ClusterPart
-import QICLean.Analysis.ClusterExpansion.Percolation
-import QICLean.Analysis.TraceNorm.Variational
+module
+
+public import QICLean.Analysis.ClusterExpansion.ClusterPart
+public import QICLean.Analysis.ClusterExpansion.Percolation
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.Matrix.Order
+import QICLean.Algebra.Word.OrderedProduct
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.Variational
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+import QICLean.Algebra.Combinatorics.ConnectedSetCount
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # The truncated expansion at every temperature
@@ -61,6 +72,8 @@ Documented in `docs/paper-gaps/hastings05_mplt_positivity.tex`.
   arXiv:cond-mat/0508554v3, Section IV, eq. `mplt`, lines 1303–1320.
 -/
 
+@[expose] public section
+
 open Matrix
 open scoped MatrixOrder ComplexOrder
 
@@ -104,15 +117,15 @@ theorem evenTemperatureFactors_spec {β β₀ : ℝ} (hβ : 0 < β) (hβ₀ : 0 
     have := Nat.le_ceil ((β / β₀) / 2)
     unfold evenTemperatureFactors
     push_cast
-    nlinarith
+    linarith
   refine ⟨even_two_mul _, hm, ?_, hlo, ?_⟩
   · rw [div_le_iff₀ hmreal]
     have := (div_le_iff₀ hβ₀).mp hlo
-    nlinarith
+    linarith
   · have := Nat.ceil_lt_add_one hhalf.le
     unfold evenTemperatureFactors
     push_cast
-    nlinarith
+    linarith
 
 /-- The canonical factor count is minimal among positive even choices that enter the
 high-temperature regime. Hastings, arXiv:cond-mat/0508554v3, lines 1307–1312. -/
@@ -125,7 +138,7 @@ theorem evenTemperatureFactors_le {β β₀ : ℝ} (hβ₀ : 0 < β₀) {m : ℕ
     apply Nat.ceil_le.mpr
     rw [div_le_iff₀ (by norm_num : (0 : ℝ) < 2), div_le_iff₀ hβ₀]
     push_cast at hbound
-    nlinarith
+    linarith
   unfold evenTemperatureFactors
   omega
 
@@ -295,17 +308,6 @@ open scoped Matrix.Norms.L2Operator
 
 namespace ClusterExpansion
 
-/-- Scalars extract from an ordered product as their commutative product. -/
-private theorem prod_ofFn_smul {𝕜 R : Type*} [CommSemiring 𝕜] [Semiring R] [Algebra 𝕜 R]
-    {N : ℕ} (c : Fin N → 𝕜) (A : Fin N → R) :
-    (List.ofFn fun n : Fin N ↦ c n • A n).prod =
-      (∏ n : Fin N, c n) • (List.ofFn A).prod := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-      rw [List.ofFn_succ, List.prod_cons, ih (fun n ↦ c n.succ) (fun n ↦ A n.succ),
-        smul_mul_smul_comm, Fin.prod_univ_succ, List.ofFn_succ, List.prod_cons]
-
 /-- **Families of subsets.** For nonnegative weights `a` on a finite set `T` and any collection
 `𝒜` of subsets of `T`, `∑_{U ∈ 𝒜} ∏_{i ∈ U} a_i ≤ exp(∑_{i ∈ T} a_i)`. The empty family
 contributes `1` and the nonempty ones at most `exp(∑_{i ∈ T} a_i) - 1`
@@ -400,7 +402,7 @@ theorem norm_trace_mul_exp_sub_truncatedExp_pow_le {H : Matrix ι ι ℂ} (hHerm
     intro w hw
     have hwA : ∀ j, w j ∈ 𝒜 := Fintype.mem_piFinset.1 hw
     simp only [hterm_def]
-    rw [prod_ofFn_smul, Matrix.mul_smul, trace_smul, norm_smul, norm_prod]
+    rw [List.prod_ofFn_smul, Matrix.mul_smul, trace_smul, norm_smul, norm_prod]
     simp only [norm_pow, norm_neg, norm_one, one_pow, prod_const_one, one_mul]
     refine (norm_trace_mul_list_prod_clusterPart_le_pow hHerm hn
       (B := fun j ↦ (w j).biUnion (boundary G)) (C := fun j ↦ (w j).biUnion id)
@@ -689,12 +691,12 @@ theorem norm_trace_sub_le_of_re_trace_sqrt_sub_le {ρ σ : Matrix n n ℂ} {ε :
   calc ‖σ.trace - ρ.trace‖ = ‖(ρ - σ).trace‖ := by
         rw [← norm_neg, neg_sub, Matrix.trace_sub]
     _ = ‖((ρ - σ) * 1).trace‖ := by rw [Matrix.mul_one]
-    _ ≤ ‖(1 : Matrix n n ℂ)‖ * rectangularTraceNorm (ρ - σ) :=
-        norm_trace_mul_le_l2_opNorm_mul_rectangularTraceNorm (ρ - σ) 1
-    _ ≤ 1 * rectangularTraceNorm (ρ - σ) :=
-        mul_le_mul_of_nonneg_right h1 (rectangularTraceNorm_nonneg _)
+    _ ≤ ‖(1 : Matrix n n ℂ)‖ * traceNorm (ρ - σ) :=
+        norm_trace_mul_le_l2_opNorm_mul_traceNorm (ρ - σ) 1
+    _ ≤ 1 * traceNorm (ρ - σ) :=
+        mul_le_mul_of_nonneg_right h1 (traceNorm_nonneg _)
     _ = (CFC.sqrt ((ρ - σ)ᴴ * (ρ - σ))).trace.re := by
-        rw [one_mul, rectangularTraceNorm_eq_re_trace_abs]; rfl
+        rw [one_mul, traceNorm_eq_re_trace_abs]; rfl
     _ ≤ ε * ρ.trace.re := h
 
 -- The matrix functional calculus behind `CFC.sqrt` needs `DecidableEq n`.
@@ -762,27 +764,27 @@ theorem re_trace_sqrt_normalized_sub_le {ρ σ : Matrix n n ℂ} {ε : ℝ}
       field_simp [hρne, hσne]
     rw [← hc, smul_sub, sub_smul]
     abel
-  have htrσ : rectangularTraceNorm σ = σ.trace.re := by
-    rw [rectangularTraceNorm_eq_re_trace_abs, CFC.abs_of_nonneg σ hσ.nonneg]
+  have htrσ : traceNorm σ = σ.trace.re := by
+    rw [traceNorm_eq_re_trace_abs, CFC.abs_of_nonneg σ hσ.nonneg]
   have hdiff_tr : ‖σ.trace - ρ.trace‖ ≤ ε * ρ.trace.re :=
     norm_trace_sub_le_of_re_trace_sqrt_sub_le h
   have htn : (CFC.sqrt ((ρ.trace⁻¹ • ρ - σ.trace⁻¹ • σ)ᴴ *
       (ρ.trace⁻¹ • ρ - σ.trace⁻¹ • σ))).trace.re =
-      rectangularTraceNorm (ρ.trace⁻¹ • ρ - σ.trace⁻¹ • σ) := by
-    rw [rectangularTraceNorm_eq_re_trace_abs]; rfl
+      traceNorm (ρ.trace⁻¹ • ρ - σ.trace⁻¹ • σ) := by
+    rw [traceNorm_eq_re_trace_abs]; rfl
   rw [htn, hsplit]
-  calc rectangularTraceNorm
+  calc traceNorm
         (ρ.trace⁻¹ • (ρ - σ) + ((σ.trace - ρ.trace) / (ρ.trace * σ.trace)) • σ)
-      ≤ rectangularTraceNorm (ρ.trace⁻¹ • (ρ - σ)) +
-          rectangularTraceNorm (((σ.trace - ρ.trace) / (ρ.trace * σ.trace)) • σ) :=
-        rectangularTraceNorm_add_le _ _
-    _ = ‖ρ.trace⁻¹‖ * rectangularTraceNorm (ρ - σ) +
-          ‖(σ.trace - ρ.trace) / (ρ.trace * σ.trace)‖ * rectangularTraceNorm σ := by
-        rw [rectangularTraceNorm_smul, rectangularTraceNorm_smul]
+      ≤ traceNorm (ρ.trace⁻¹ • (ρ - σ)) +
+          traceNorm (((σ.trace - ρ.trace) / (ρ.trace * σ.trace)) • σ) :=
+        traceNorm_add_le _ _
+    _ = ‖ρ.trace⁻¹‖ * traceNorm (ρ - σ) +
+          ‖(σ.trace - ρ.trace) / (ρ.trace * σ.trace)‖ * traceNorm σ := by
+        rw [traceNorm_smul, traceNorm_smul]
     _ = ρ.trace.re⁻¹ * (CFC.sqrt ((ρ - σ)ᴴ * (ρ - σ))).trace.re +
           (‖σ.trace - ρ.trace‖ / (ρ.trace.re * σ.trace.re)) * σ.trace.re := by
         rw [norm_inv, norm_div, norm_mul, hρnorm, hσnorm, htrσ,
-          rectangularTraceNorm_eq_re_trace_abs]
+          traceNorm_eq_re_trace_abs]
         rfl
     _ ≤ ρ.trace.re⁻¹ * (ε * ρ.trace.re) +
           ((ε * ρ.trace.re) / (ρ.trace.re * σ.trace.re)) * σ.trace.re := by

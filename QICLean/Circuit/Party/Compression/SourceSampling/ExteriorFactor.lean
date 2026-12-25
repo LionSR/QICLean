@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.PartialExpansion.ExteriorScalar
-import QICLean.Circuit.Party.Compression.SourceSampling.PhysicalDensity
+module
+
+public import QICLean.Circuit.Party.Compression.PartialExpansion.ExteriorScalar
+public import QICLean.Circuit.Party.Compression.SourceReplacement.Columns
+public import QICLean.Circuit.Party.Compression.SourceSampling.EndpointWord
+public import QICLean.Circuit.Party.Compression.SourceSampling.Samples
+import QICLean.Circuit.Party.Compression.SourceSampling.PhysicalSum
 
 /-!
 # The exterior factor of the sampled physical sum
@@ -23,8 +28,7 @@ trace of its readout. No scalar is divided out; the scalar may vanish.
 
 In the namespace `QuantumCircuit.Party.SourceCircuit`:
 
-* `partialSourceWord_sampled_none_partialTrace_eq_scalar`,
-  `partialSourceWord_sampled_none_partialTrace_eq_scalar_smul_one`.
+* `partialSourceWord_sampled_none_partialTrace_eq_scalar`.
 * `partialSourceGlobalMatrix_sampled_partialTrace_eq_scalar_smul_physicalSum`.
 * `physicalSourceReplacedDensity_pure_sampled_eq_scalar_smul_physicalSum`.
 
@@ -33,6 +37,8 @@ In the namespace `QuantumCircuit.Party.SourceCircuit`:
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 137–139, 246–267, 279–355, 409–434 and 565–588 (especially 574–579).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker ComplexConjugate
@@ -52,6 +58,19 @@ local notation "Parties" => Option {_p : P // true = true}
 local notation "R" => partialSlots A w
 local notation "B" => partialSlotBases A w
 local notation "Z" => blockSystem (affectedOwner A) (fun _ ↦ Unit)
+
+/-- A sandwich of reindexed factors is the reindexing of the sandwich. -/
+private theorem submatrix_sandwich {C C' D H H' : Type} [Fintype C] [Fintype C'] [Fintype D]
+    (e : H' ≃ H) (b : C' ≃ C) (K : Matrix H C ℂ) (L N : Matrix C D ℂ) (M : Matrix D D ℂ) :
+    K.submatrix e b * L.submatrix b id * M * (K.submatrix e b * N.submatrix b id)ᴴ =
+      (K * (L * M * Nᴴ) * Kᴴ).submatrix e e := by
+  rw [submatrix_mul_equiv K L e b id, submatrix_mul_equiv K N e b id, conjTranspose_submatrix]
+  have h : (K * L).submatrix e id * M = (K * L * M).submatrix e id :=
+    submatrix_mul_equiv (K * L) M e (Equiv.refl D) id
+  rw [h]
+  refine (submatrix_mul_equiv (K * L * M) (K * N)ᴴ e (Equiv.refl D) e).trans ?_
+  rw [conjTranspose_mul]
+  simp only [Matrix.mul_assoc]
 
 /-- **The exterior factor of a sampled local trace is the squared modulus of the exterior
 scalar times the partial trace of the exterior readout.** The ket and bra branches, the endpoint
@@ -87,29 +106,6 @@ theorem partialSourceWord_sampled_none_partialTrace_eq_scalar
   rw [hE, Matrix.mul_one, hmid, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
     partialTraceRight_smul]
 
-/-- The exterior factor for an isometric readout into a one-element physical basis: the
-squared modulus of the exterior scalar. This is the case of an orthonormal basis of the
-exterior output, and the value does not depend on the isometry. Source: Theorem 5.2,
-`04-compression.tex`, lines 137–139, 246–267 and 565–588. -/
-theorem partialSourceWord_sampled_none_partialTrace_eq_scalar_smul_one
-    (φ : ∀ p, EuclideanSpace ℂ (X p)) (ξ ζ : Choices A w)
-    (L : ∀ i, Matrix ((B).left i) ((B).left i) ℂ) (M : ∀ i, Matrix ((B).right i) ((B).right i) ℂ)
-    {Phys Env : Type} [Unique Phys] [DecidableEq Phys] [Fintype Env]
-    (K : Matrix (Phys × Env) (blockSystem (affectedOwner A) Y none) ℂ) (hK : Kᴴ * K = 1) :
-    partialTraceRight (K * (PartyCircuit.partyOp (partialSourceWord w φ ξ) none *
-        PartyCircuit.partyOp (SourceInventory.endpointWord Z R B L M) none *
-        (PartyCircuit.partyOp (partialSourceWord w φ ζ) none)ᴴ) * Kᴴ) =
-      (w.emptyGateScalar * conj w.emptyGateScalar) • (1 : Matrix Phys Phys ℂ) := by
-  rw [partialSourceWord_sampled_none_partialTrace_eq_scalar]
-  congr 1
-  let _ : Unique (blockSystem (affectedOwner A) Y none) := uniqueBlockSystemNone Y
-  ext i j
-  have ht : (partialTraceRight (K * Kᴴ)).trace = 1 := by
-    rw [trace_partialTraceRight, Matrix.trace_mul_comm, hK, Matrix.trace_one,
-      Fintype.card_unique, Nat.cast_one]
-  rw [Matrix.trace, Fintype.sum_unique, Matrix.diag_apply] at ht
-  rw [Subsingleton.elim i default, Subsingleton.elim j default, ht, one_apply_eq]
-
 /-- A product of local matrices whose exterior factor is the exterior scalar factor: the
 scalar leaves the product, the partial trace of the exterior readout stays. -/
 private theorem piKronecker_sampledFactors_eq_smul
@@ -132,8 +128,6 @@ private theorem piKronecker_sampledFactors_eq_smul
     ← partialSourceWord_sampled_none_partialTrace_eq_scalar w φ ξ ζ L M (K none),
     Function.update_eq_self]
 
-set_option maxHeartbeats 500000 in
--- Matching the sampled factors with the dependent slot bases takes additional elaboration.
 /-- **The sampled column contraction is the exterior scalar factor times the sum of the
 products of the local physical matrices.** At one ket and one bra branch, the common factor
 `(1/k)^n |emptyGateScalar|²` stands outside the sum over the sample choices; in each product the
@@ -214,17 +208,16 @@ theorem physicalSourceReplacedDensity_pure_sampled_eq_scalar_smul_physicalSum
                   (PartyCircuit.partyOp (partialSourceWord w φ ζ) p)ᴴ) * (K p)ᴴ)) none
                 (partialTraceRight (K none * (K none)ᴴ))) := by
   intro e b ψ s
-  refine (physicalSourceReplacedDensity_sampled_eq_sum w K φ k lam E F ω).trans ?_
-  rw [← smul_smul]
-  refine congrArg (((k : ℂ)⁻¹ ^ (R).length) • ·) ?_
-  rw [Finset.smul_sum]
+  dsimp only [ψ]
+  rw [physicalSourceReplacedDensity_pure_eq_sum_actualColumnTraces, Finset.smul_sum]
   refine Finset.sum_congr rfl fun ξ _ ↦ ?_
   rw [Finset.smul_sum]
   refine Finset.sum_congr rfl fun ζ _ ↦ ?_
-  rw [smul_comm, Finset.smul_sum (r := w.emptyGateScalar * conj w.emptyGateScalar)]
-  refine congrArg ((coefficient A w ξ * conj (coefficient A w ζ)) • ·)
-    (Finset.sum_congr rfl fun a _ ↦ ?_)
-  exact piKronecker_sampledFactors_eq_smul w K φ ξ ζ _ _
+  rw [submatrix_sandwich]
+  have h := partialSourceGlobalMatrix_sampled_partialTrace_eq_scalar_smul_physicalSum
+    w K φ ξ ζ k lam E F ω
+  exact (congrArg ((coefficient A w ξ * conj (coefficient A w ζ)) • ·) h).trans
+    (smul_comm _ _ _)
 
 end SourceCircuit
 

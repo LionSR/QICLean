@@ -3,7 +3,14 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Spectral.Jordan.UnitarySchurTriangularization
+module
+
+public import QICLean.Channel.Peripheral.Projection.SpectralProjection
+public import QICLean.Channel.TransferMatrix.Basic
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import QICLean.Spectral.Radius.SubperipheralSpectrum
+import QICLean.Spectral.Jordan.Similarity
 import QICLean.Spectral.Radius.UpperTriangularBound
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Channel.TraceNormContractivity
@@ -11,8 +18,6 @@ import QICLean.Analysis.TraceNorm.Variational
 import QICLean.Channel.Determinant.Bound
 import QICLean.Channel.FixedPoint.Stationary.StationaryStates
 import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
-import QICLean.Channel.Peripheral.Projection.SpectralProjection
-import QICLean.Channel.TransferMatrix.Basic
 import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
@@ -36,6 +41,8 @@ Michael M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 8,
 Theorem "Asymptotic convergence II", Equation (8.111); local source
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 1295--1316.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -196,14 +203,6 @@ section FrobeniusNorm
 
 open scoped InnerProductSpace RealInnerProductSpace Matrix.Norms.Frobenius
 
-private theorem real_inner_frobenius_eq_complex_re
-    (X Y : Matrix (Fin D) (Fin D) ℂ) :
-    inner ℝ (frobeniusEquivEuclidean (Fin D) (Fin D) X)
-        (frobeniusEquivEuclidean (Fin D) (Fin D) Y) =
-      (inner ℂ (frobeniusEquivEuclidean (Fin D) (Fin D) X)
-        (frobeniusEquivEuclidean (Fin D) (Fin D) Y)).re := by
-  simp [PiLp.inner_apply, RCLike.inner_apply, Complex.inner]
-
 private theorem frobenius_norm_sq_add_smul_I_of_isHermitian
     {H K : Matrix (Fin D) (Fin D) ℂ}
     (hH : H.IsHermitian) (hK : K.IsHermitian) :
@@ -214,7 +213,7 @@ private theorem frobenius_norm_sq_add_smul_I_of_isHermitian
       Matrix.conjTranspose_mul, hH.eq, hK.eq, Matrix.trace_mul_comm]
   have horth : inner ℝ (frobeniusEquivEuclidean (Fin D) (Fin D) H)
       (frobeniusEquivEuclidean (Fin D) (Fin D) (Complex.I • K)) = 0 := by
-    rw [real_inner_frobenius_eq_complex_re,
+    rw [EuclideanSpace.real_inner_eq_re_inner,
       Matrix.inner_frobeniusEquivEuclidean, hH.eq, Matrix.mul_smul,
       Matrix.trace_smul, smul_eq_mul, Complex.mul_re, htrace_im]
     norm_num
@@ -243,8 +242,8 @@ private theorem frobenius_norm_map_le_sqrt_dim_of_isHermitian
       Matrix.frobenius_norm_le_traceNorm (T H)
     _ ≤ Matrix.traceNorm H :=
       Matrix.traceNorm_map_le_of_positive_of_tracePreserving hPos hTP hH
-    _ ≤ Real.sqrt D * ‖H‖ :=
-      Matrix.traceNorm_le_sqrt_dim_mul_frobenius_norm H
+    _ ≤ Real.sqrt D * ‖H‖ := by
+      simpa only [Fintype.card_fin] using Matrix.traceNorm_le_sqrt_dim_mul_frobenius_norm H
 
 /-- A positive trace-preserving map on `D × D` matrices has induced
 Hilbert--Schmidt norm at most `√D`.
@@ -276,8 +275,8 @@ theorem IsPositiveMap.hilbertSchmidtOperatorNorm_le_sqrt_dim
     frobenius_norm_sq_add_smul_I_of_isHermitian hH hK]
   have hH_bound := frobenius_norm_map_le_sqrt_dim_of_isHermitian hPos hTP hH
   have hK_bound := frobenius_norm_map_le_sqrt_dim_of_isHermitian hPos hTP hK
-  nlinarith [norm_nonneg (T H), norm_nonneg (T K), norm_nonneg H, norm_nonneg K,
-    Real.sqrt_nonneg (D : ℝ), Real.sq_sqrt (Nat.cast_nonneg D)]
+  nlinarith only [hH_bound, hK_bound, norm_nonneg (T H), norm_nonneg (T K),
+    Real.sq_sqrt (Nat.cast_nonneg D)]
 
 end FrobeniusNorm
 
@@ -408,7 +407,7 @@ theorem IsPositiveMap.exists_wolf_eq_111_schur_data_with_bound
     calc
       ‖transferMatrixFin (T - T.peripheralWeightedProjection)‖ =
           ‖transferMatrix (T - T.peripheralWeightedProjection)‖ := by
-        rw [transferMatrixFin, Matrix.l2_opNorm_reindex_equiv]
+        rw [transferMatrixFin, Matrix.l2_opNorm_reindex]
       _ = ‖transferMatrix T -
           transferMatrix T.peripheralWeightedProjection‖ := by
         rw [show transferMatrix (T - T.peripheralWeightedProjection) =
@@ -492,7 +491,7 @@ theorem IsPositiveMap.exists_wolf_eq_111
     calc
       ‖transferMatrix (T - T.peripheralWeightedProjection) ^ n‖ =
           ‖transferMatrixFin (T - T.peripheralWeightedProjection) ^ n‖ := by
-        rw [transferMatrixFin_pow, Matrix.l2_opNorm_reindex_equiv]
+        rw [transferMatrixFin_pow, Matrix.l2_opNorm_reindex]
       _ = ‖(Λ + N) ^ n‖ := by
         have hconj : transferMatrixFin (T - T.peripheralWeightedProjection) =
             Unitary.conjStarAlgAut ℂ
@@ -551,7 +550,7 @@ theorem IsPositiveMap.exists_wolf_eq_111_refined
     calc
       ‖transferMatrix (T - T.peripheralWeightedProjection) ^ n‖ =
           ‖transferMatrixFin (T - T.peripheralWeightedProjection) ^ n‖ := by
-        rw [transferMatrixFin_pow, Matrix.l2_opNorm_reindex_equiv]
+        rw [transferMatrixFin_pow, Matrix.l2_opNorm_reindex]
       _ = ‖(Λ + N) ^ n‖ := by
         have hconj : transferMatrixFin (T - T.peripheralWeightedProjection) =
             Unitary.conjStarAlgAut ℂ

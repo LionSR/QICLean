@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Map
-import QICLean.Circuit.Core.SingleBranch
+module
+
+public import QICLean.Circuit.Core.Map
+public import QICLean.Circuit.Core.SingleBranch
 
 /-!
 # Moving the layers of a circuit that have a given shape
@@ -43,6 +45,8 @@ all layers.
 * `QuantumCircuit.Circuit.mapLayersOn_toLayerMapOn` — on the domain of all layers it is
   `Circuit.mapLayers`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

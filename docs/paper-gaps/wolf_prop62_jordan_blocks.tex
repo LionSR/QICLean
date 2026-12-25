@@ -39,7 +39,7 @@ Proposition~6.2 of Ref.~\cite{Wolf2012Quantum}.\footnote{Formal declarations:
     \doclink{QICLean/Channel/Peripheral/Projection/JordanBlocks}.}
 Both proofs reduce an arbitrary matrix to the positive-semidefinite case using
 the same lemma.\footnote{Formal declaration:
-    \leanid{IsPositiveMap.hasBoundedOrbits_of_posSemidef_orbit_bounded} in
+    \leanid{LinearMap.hasBoundedOrbits_of_posSemidef_orbit_bounded} in
     \doclink{QICLean/Channel/FixedPoint/MeanErgodic/MeanErgodicProjection}.}
 
 For a positive semidefinite input, trace preservation fixes the trace of every
@@ -116,10 +116,8 @@ rank-two case by induction on the length of the generalized-eigenvector chain.
 
 Both alternatives in Proposition~6.2 of Ref.~\cite{Wolf2012Quantum} are
 formalized. The shared binomial expansion is
-\leanid{IsPositiveMap.pow_apply_rank_two_genEig}; the rank-two prohibitions and
-the full generalized-eigenvector reductions are
-\leanid{IsPositiveMap.no_rank_two_genEigenvector_of_tracePreserving},
-\leanid{IsPositiveMap.no_rank_two_genEigenvector_of_unital},
+\leanid{IsPositiveMap.pow_apply_rank_two_genEig}; the generalized-eigenvector
+reductions, which contain the rank-two prohibitions, are
 \leanid{IsPositiveMap.peripheral_Jordan_trivial_of_tracePreserving}, and
 \leanid{IsPositiveMap.peripheral_Jordan_trivial_of_unital}, all in
 \doclink{QICLean/Channel/Peripheral/Projection/JordanBlocks}.

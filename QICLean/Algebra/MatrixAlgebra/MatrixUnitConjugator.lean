@@ -3,10 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.Tactic.Ring
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.Tactic.Ring
 
 /-!
 # Matrix-unit conjugators
@@ -14,6 +18,8 @@ import Mathlib.Tactic.Ring
 A column obtained from the images of matrix units intertwines an inner action.
 The construction requires no choice of a continuous family of conjugating matrices.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

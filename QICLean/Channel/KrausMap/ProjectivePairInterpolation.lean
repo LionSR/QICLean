@@ -3,8 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.KrausMap.ProjectivePairCompletion
+public import QICLean.Analysis.Optimization.HermitianMatrixCone
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
 import QICLean.Analysis.Optimization.MatrixProjectiveDistance
-import QICLean.Channel.KrausMap.ProjectivePairCompletion
+import QICLean.Analysis.Support.InverseSandwich
+import QICLean.Analysis.Support.ProjectiveUpperScale
 
 /-!
 # Completely positive interpolation of two states
@@ -14,6 +20,8 @@ sends two density matrices to positive multiples of a target pair.
 Normalization with a completely positive recovery map reduces the
 common-support case to the full-rank unital condition-number lemma.
 -/
+
+@[expose] public section
 
 open SemidefiniteProgram
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator ENNReal
@@ -104,7 +112,7 @@ private theorem kernel_eq_of_distance_ne_top {A B : Mat[d]}
   have hf := psdProjectiveEDist_eq_log_conditionNumber_or_top hA hB ha hb
   rwa [ite_eq_right hk] at hf
 
-private theorem kernel_le_of_cp_maps {T : Mat[d] →ₗ[ℂ] Mat[d']} (hT : IsKrausCP T)
+private theorem kernel_le_of_cp_maps {T : Mat[d] →ₗ[ℂ] Mat[d']} (hT : IsCPMap T)
     {A B : Mat[d]} {A' B' : Mat[d']} (hA : A.PosSemidef) (hB : B.PosSemidef)
     (hB' : B'.PosSemidef) (hk : ∀ v : Fin d → ℂ, A *ᵥ v = 0 → B *ᵥ v = 0)
     {a b : ℝ} (hb : 0 < b) (hTA : T A = a • A') (hTB : T B = b • B') :
@@ -122,12 +130,12 @@ input matrices on a common support, there is a completely positive map
 sending them to positive multiples of two target density matrices exactly
 when the target pair has no greater projective distance. Input and output
 dimensions may differ; no trace-preserving hypothesis is imposed. -/
-theorem exists_isKrausCP_map_pair_smul_iff_projectiveEDist_le
+theorem exists_isCPMap_map_pair_smul_iff_projectiveEDist_le
     {A B : Mat[d]} {A' B' : Mat[d']}
     (hA : A.PosSemidef) (hB : B.PosSemidef) (hA' : A'.PosSemidef) (hB' : B'.PosSemidef)
     (ha : A.trace = 1) (hb : B.trace = 1) (ha' : A'.trace = 1) (hb' : B'.trace = 1)
     (hk : ∀ v : Fin d → ℂ, A *ᵥ v = 0 ↔ B *ᵥ v = 0) :
-    (∃ T : Mat[d] →ₗ[ℂ] Mat[d'], IsKrausCP T ∧
+    (∃ T : Mat[d] →ₗ[ℂ] Mat[d'], IsCPMap T ∧
         ∃ a b : ℝ, 0 < a ∧ 0 < b ∧ T A = a • A' ∧ T B = b • B') ↔
       psdProjectiveEDist A' B' hA' hB' ≤ psdProjectiveEDist A B hA hB := by
   let E := projectivePairNormalize hA B
@@ -153,8 +161,8 @@ theorem exists_isKrausCP_map_pair_smul_iff_projectiveEDist_le
       simp only [U, LinearMap.smul_apply, LinearMap.comp_apply, Complex.coe_smul]
     have hUpos X (hX : X.PosSemidef) : (U X).PosSemidef := by
       rw [hU]
-      exact ((projectivePairNormalize_isKrausCP hA').map_posSemidef
-        (hT.map_posSemidef ((singleKrausMap_isKrausCP _).map_posSemidef hX))).smul
+      exact ((projectivePairNormalize_isCPMap hA').map_posSemidef
+        (hT.map_posSemidef ((singleKrausMap_isCPMap _).map_posSemidef hX))).smul
           (inv_nonneg.mpr ha₀.le)
     have hF1 : F A' = 1 := projectivePairNormalize_apply_reference hA' ha'
     have hU1 : U 1 = 1 := by
@@ -176,12 +184,12 @@ theorem exists_isKrausCP_map_pair_smul_iff_projectiveEDist_le
       (Real.log_le_log_iff (zero_lt_one.trans_le hκ') (zero_lt_one.trans_le hκ)).1
         ((ENNReal.ofReal_le_ofReal_iff (Real.log_nonneg hκ)).1 hle)
     obtain ⟨U, hU, hU1, b, hb₀, hUE⟩ :=
-      (exists_isKrausCP_unital_map_smul_iff_conditionNumber_le hE hE').2 hκle
+      (exists_isCPMap_unital_map_smul_iff_conditionNumber_le hE hE').2 hκle
     have hG'E' : G' E' = B' := singleKrausMap_cfc_sqrt_projectivePairNormalize hA' hB'
       (fun v ↦ (hk' v).1)
     let T := G'.comp (U.comp (projectivePairNormalize hA))
-    refine ⟨T, isKrausCP_comp (isKrausCP_comp (projectivePairNormalize_isKrausCP hA) hU)
-      (singleKrausMap_isKrausCP _), 1, b, one_pos, hb₀, ?_, ?_⟩
+    refine ⟨T, (singleKrausMap_isCPMap _).comp (hU.comp (projectivePairNormalize_isCPMap hA)),
+      1, b, one_pos, hb₀, ?_, ?_⟩
     · change G' (U (projectivePairNormalize hA A)) = (1 : ℝ) • A'
       rw [projectivePairNormalize_apply_reference hA ha, hU1, hG'1, one_smul]
     · change G' (U E) = b • B'

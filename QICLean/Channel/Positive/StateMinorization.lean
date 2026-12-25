@@ -1,11 +1,17 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
-import QICLean.Algebra.PartialTrace
-import QICLean.Channel.Positive.TraceMemoryCoefficient
+module
+
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Channel.Positive.TraceMemoryCoefficient
 import QICLean.Channel.Schmidt.MaximalOverlap
 import QICLean.Channel.TraceNormContractivity
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # State-level Markov–Dobrushin minorization
@@ -20,6 +26,8 @@ Definition 2.5 and Proposition 2.6. State-level order corresponds to positivity
 of the residual map; complete positivity of the residual is a stronger
 condition and is not imposed here.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.Frobenius
 open Finset
@@ -188,7 +196,7 @@ theorem traceMemoryCoefficient_le_one_sub_minorant_trace {T : Mat a →ₗ[ℂ] 
   refine ⟨hc, fun H hH htrH => ?_⟩
   have heq : R H = T H := by simp [R, tracePrepareMap_apply, htrH]
   rw [← heq]
-  exact traceNorm_map_le_of_positive_of_scaledTrace hR hscale hc hH
+  exact traceNorm_map_le_of_positive_of_scaledTrace hR hscale hH
 
 /-- The optimal state-level Markov–Dobrushin bound on trace memory
 (Pathirana, Proposition 2.6). -/
@@ -202,9 +210,9 @@ theorem traceMemoryCoefficient_le_one_sub_stateMinorizationMass {T : Mat a →�
 
 /-- Completely positive domination by a trace-and-prepare map implies
 state-level feasibility of its prepared matrix. -/
-theorem mem_stateMinorants_of_isKrausCP_residual {T : Mat a →ₗ[ℂ] Mat b}
+theorem mem_stateMinorants_of_isCPMap_residual {T : Mat a →ₗ[ℂ] Mat b}
     {B : Mat b} (hB : B.PosSemidef)
-    (h : IsKrausCP (T - tracePrepareMap (α := Fin a) B)) :
+    (h : IsCPMap (T - tracePrepareMap (α := Fin a) B)) :
     B ∈ stateMinorants T :=
   mem_stateMinorants_iff_positive_residual.2 ⟨hB, h.isPositiveMap⟩
 
@@ -249,7 +257,7 @@ theorem one_sub_stateMinorizationMass_comp_le
     (comp_stateMinorant hTtr hS hτ hB hC)
   rw [trace_add, Complex.add_re, hStr, trace_smul, smul_eq_mul, Complex.re_ofReal_mul,
     hBmass, hCmass] at hbound
-  nlinarith only [hbound]
+  linarith only [hbound]
 
 /-- A diagonal matrix unit with entry `1` is a pure coordinate density matrix. -/
 theorem single_mem_densityMatrices {d : ℕ} (i : Fin d) :

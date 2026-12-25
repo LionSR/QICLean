@@ -3,10 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.GroupTheory.GroupAction.Quotient
+module
+
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicExamples
+public import QICLean.Algebra.Cohomology.LSymbol
 import QICLean.Algebra.Combinatorics.HypercubePhasePotential
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicExamples
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+import Mathlib.Algebra.Order.Algebra
+import QICLean.Algebra.Combinatorics.BinaryCharacterSum
 
 /-!
 # The eight Klein-four cocycle representatives
@@ -44,6 +49,8 @@ is the all-ones cocycle force each orbit of the action to have four elements.
 
 * Garre-Rubio, Lootens, Molnár, arXiv:2203.12563, Section 6.
 -/
+
+@[expose] public section
 
 namespace ScalarCohomology
 

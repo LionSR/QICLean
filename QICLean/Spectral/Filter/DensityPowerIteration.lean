@@ -3,12 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.Rayleigh
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Init.EmptyIndex
 import QICLean.Analysis.Projection.DetectabilityLemma
-import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
 import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
-import QICLean.Analysis.Projection.PerpendicularShrinking
+import QICLean.Analysis.Projection.ProductOverlapReplacement
 import QICLean.Spectral.Eigenvalue.GlobalGap
+import Mathlib.Analysis.InnerProductSpace.Positive
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Order.DensityMatrix
+import QICLean.Analysis.Norm.ExpectationOverlap
 
 /-!
 # Power iteration for a density matrix with a dominant eigenvalue
@@ -31,6 +37,8 @@ It also contains the following results.
 
 * `Matrix.exists_phase_normalized_filter_output`: phase-aligned normalization of a filtered vector.
 -/
+
+@[expose] public section
 
 section PhaseNormalization
 
@@ -379,7 +387,7 @@ theorem Matrix.PosSemidef.inv_eigenvalue_scaled_action
       _ ≤ (24 / 23 : ℝ) * ((1 / 24 : ℝ) * ‖w‖) := by
         gcongr
         rw [inv_eq_one_div, div_le_iff₀ hμpos]
-        nlinarith only [hμ]
+        linarith only [hμ]
       _ = (1 / 23 : ℝ) * ‖w‖ := by ring
 
 /-- The scaled LVV power fixes the leading vector and contracts every orthogonal vector
@@ -497,21 +505,6 @@ theorem Matrix.PosSemidef.exists_basisVector_phase_normalized_scaled_power
   exact Matrix.PosSemidef.exists_phase_normalized_inv_eigenvalue_scaled_power
     hσ htr hu huσ hμ e hie t
 
-/-- Removing the component parallel to a unit vector cannot increase the norm. -/
-theorem norm_sub_inner_smul_le_of_norm_eq_one
-    {n : Type*} [Fintype n] {u x : EuclideanSpace ℂ n} (hu : ‖u‖ = 1) :
-    ‖x - ⟪u, x⟫_ℂ • u‖ ≤ ‖x‖ := by
-  have horth : ⟪x - ⟪u, x⟫_ℂ • u, ⟪u, x⟫_ℂ • u⟫_ℂ = 0 := by
-    have hucomp : ⟪u, x - ⟪u, x⟫_ℂ • u⟫_ℂ = 0 := by
-      rw [inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K, hu]
-      simp
-    rw [inner_smul_right, inner_eq_zero_symm.mpr hucomp, mul_zero]
-  have hpyth := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero
-    (𝕜 := ℂ) (x - ⟪u, x⟫_ℂ • u) (⟪u, x⟫_ℂ • u) horth
-  rw [sub_add_cancel] at hpyth
-  nlinarith [norm_nonneg (x - ⟪u, x⟫_ℂ • u), norm_nonneg x,
-    sq_nonneg ‖⟪u, x⟫_ℂ • u‖]
-
 /-- One of the `n` normalized coordinate-start power sequences has squared phase-aligned
 error at most `2 n / 23^(2t)`. -/
 theorem Matrix.PosSemidef.exists_basisVector_scaled_power_sq_distance_le
@@ -532,9 +525,9 @@ theorem Matrix.PosSemidef.exists_basisVector_scaled_power_sq_distance_le
   let e := EuclideanSpace.basisFun (Fin n) ℂ i
   have he : ‖e‖ = 1 := (EuclideanSpace.basisFun (Fin n) ℂ).orthonormal.1 i
   have hperp : ‖e - ⟪u, e⟫_ℂ • u‖ ^ 2 ≤ 1 := by
-    have hh := norm_sub_inner_smul_le_of_norm_eq_one hu (x := e)
+    have hh := norm_sub_inner_smul_le hu e
     rw [he] at hh
-    nlinarith [norm_nonneg (e - ⟪u, e⟫_ℂ • u)]
+    nlinarith only [hh, norm_nonneg (e - ⟪u, e⟫_ℂ • u)]
   have hden : 1 / (n : ℝ) ≤ ‖⟪u, e⟫_ℂ‖ ^ 2 := by
     simpa only [e, norm_inner_symm] using hi
   have hnreal : 0 < (n : ℝ) := by exact_mod_cast hn
@@ -563,7 +556,7 @@ theorem scaledPower_error_le_of_ceil_iterationCount
     | succ t ih =>
         rw [Nat.cast_succ, Nat.mul_succ, pow_add]
         norm_num
-        nlinarith [show 0 ≤ (t : ℝ) by positivity]
+        linarith [show 0 ≤ (t : ℝ) by positivity]
   have htden : 0 < 2 * (t : ℝ) + 1 := by positivity
   have hpow : (1 / 23 : ℝ) ^ (2 * t) ≤ 1 / (2 * (t : ℝ) + 1) := by
     rw [_root_.one_div_pow]
@@ -572,7 +565,7 @@ theorem scaledPower_error_le_of_ceil_iterationCount
     2 * (n : ℝ) * (1 / 23 : ℝ) ^ (2 * t)
         ≤ 2 * (n : ℝ) * (1 / (2 * (t : ℝ) + 1)) := by gcongr
     _ = (2 * (n : ℝ)) / (2 * (t : ℝ) + 1) := by ring
-    _ ≤ ζ ^ 2 := (div_le_iff₀ htden).mpr (by nlinarith)
+    _ ≤ ζ ^ 2 := (div_le_iff₀ htden).mpr (by linarith)
 
 /-- With `ceil (n / ζ²)` iterations, one of the `n` normalized coordinate-start power
 sequences lies within distance `ζ` of the leading eigenvector, up to a unit phase. -/
@@ -600,10 +593,7 @@ theorem Matrix.PosSemidef.exists_basisVector_scaled_power_distance_le
       toEuclideanLin (((μ : ℂ)⁻¹ • σ) ^ t)
         (EuclideanSpace.basisFun (Fin n) ℂ i) - u‖ ≤ ζ
   change 2 * (n : ℝ) * (1 / 23 : ℝ) ^ (2 * t) ≤ ζ ^ 2 at htarget
-  nlinarith [norm_nonneg (c • (‖toEuclideanLin (((μ : ℂ)⁻¹ • σ) ^ t)
-    (EuclideanSpace.basisFun (Fin n) ℂ i)‖⁻¹ : ℂ) •
-      toEuclideanLin (((μ : ℂ)⁻¹ • σ) ^ t)
-        (EuclideanSpace.basisFun (Fin n) ℂ i) - u)]
+  nlinarith only [hζ, hsq, htarget]
 
 /-- For a trace-one positive matrix, distance from an exact eigenvector controls the
 residual with factor two. -/

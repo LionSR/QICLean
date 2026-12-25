@@ -1,422 +1,49 @@
 name: PR CI
 
-# The pull-request pipeline, kept light: every push to a pull request
-# compiles the Lean modules it changed (within a time budget), runs the style
-# linters and the source-level policy and blueprint checks, and nothing else.
-# The full library build, the test files, the compiled declaration check and
-# the blueprint web and PDF builds run once a night in nightly.yml, and
-# nightly-fix.yml repairs what they find. Adapted from TNLean's pr-ci.yml.
+# Checks the sources and compiles the Lean modules a pull request changes. The
+# full build, the compiled declaration check and the blueprint run at night
+# (nightly.yml). See docs/getting_started.md.
 
-on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-  workflow_dispatch:
+on: pull_request
 
-# A newer push to a pull request cancels the superseded run.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# Build-cache policy: the cache is saved only by the nightly build of main
-# (nightly.yml) and restored everywhere. Per-PR caches saved on every run
-# evict a shared repository cache budget within minutes, so main's entry
-# never survives. Mathlib and its dependencies are intentionally excluded
-# from the cache: `lake exe cache get` (run inside lean-action) restores them
-# faster than a GitHub cache of that size could.
-env:
-  BUILD_CACHE_PATHS: |
-    .lake/build
-    .lake/packages/Gametheory/.lake/build
-    .lake/packages/checkdecls/.lake/build
+permissions:
+  contents: read
 
 jobs:
-  # Change gating. Dispatch runs skip this and run every job. The lists are
-  # deliberately coarse: every job here is cheap, so a needless run costs
-  # less than keeping per-script path lists in step with the scripts.
-  changes:
-    if: github.event_name == 'pull_request'
+  check:
+    name: Check sources and changed modules
     runs-on: ubuntu-latest
-    permissions:
-      pull-requests: read
-    outputs:
-      lean: ${{ steps.filter.outputs.lean }}
-      blueprint: ${{ steps.filter.outputs.blueprint }}
-    steps:
-      - uses: dorny/paths-filter@v3
-        id: filter
-        with:
-          filters: |
-            lean:
-              - '**.lean'
-              - 'lakefile.*'
-              - 'lean-toolchain'
-              - 'lake-manifest.json'
-              - 'scripts/**'
-              - '.github/workflows/**'
-            blueprint:
-              - 'blueprint/**'
-              - 'tenkz.toml'
-              - 'scripts/**'
-              - '.github/workflows/**'
-
-  build:
-    needs: changes
-    if: |
-      !cancelled() && (
-        github.event_name != 'pull_request' ||
-        needs.changes.outputs.lean == 'true'
-      )
-    runs-on: ubuntu-latest
-    # The early build stops itself at its budget; this bound only catches a
-    # hung setup.
     timeout-minutes: 60
-
     steps:
-      - uses: actions/checkout@v6
+      # GitHub's merge of the pull request; its first parent is the base.
+      - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          fetch-depth: 2
 
-      # Read only: the nightly build of main saves this cache (nightly.yml).
-      - name: Restore Lean build cache
-        uses: actions/cache/restore@v4
-        with:
-          path: ${{ env.BUILD_CACHE_PATHS }}
-          key: qiclean-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ github.sha }}
-          restore-keys: |
-            qiclean-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
+      - name: Check source policies
+        run: scripts/check_policies.sh
 
-      - uses: leanprover/lean-action@v1
-        with:
-          build: false
-          use-mathlib-cache: true
-          use-github-cache: false
+      - name: Check cited declarations
+        run: python3 scripts/blueprint_decls.py
 
-      - name: Require prebuilt Mathlib artifacts
-        run: test -f .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean
-
-      # Build the changed production modules, logging the timings that the
-      # compilation-time gate below reads. Past its 15-minute budget (a cold
-      # cache after a pin change, or a change near the bottom of the import
-      # graph) the build stops with a warning and the nightly build covers
-      # the rest. Modules that import the changed ones are not rebuilt here
-      # at all: the nightly root build is their check. Selection:
-      # scripts/ci_lean_checks.py.
-      - name: Build changed Lean modules early
-        id: early
-        if: github.event_name == 'pull_request'
-        timeout-minutes: 20
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      # The check needs none of the package's dependencies.
+      - name: Check paper-gap notes
         run: |
-          set -eo pipefail
-          if ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
-            git fetch --no-tags origin "$BASE_SHA" || BASE_SHA=""
-          fi
-          python3 scripts/ci_lean_checks.py early --budget 900 --log "$RUNNER_TEMP/lake-build.log" \
-            | tee "$RUNNER_TEMP/early-build.out"
-          if grep -q '^::warning::Early build stopped' "$RUNNER_TEMP/early-build.out"; then
-            echo "complete=false" >> "$GITHUB_OUTPUT"
-          fi
+          python3 -m venv "$RUNNER_TEMP/texra"
+          "$RUNNER_TEMP/texra/bin/pip" install --no-deps \
+            'git+https://github.com/LionSR/texra-blueprint@v0.3.8'
+          "$RUNNER_TEMP/texra/bin/texra-blueprint" paper-gaps check
 
-      # Elaborate the changed production files with warnings as errors. The
-      # early build has compiled their imports; when it stopped at its budget
-      # this step is skipped and the nightly run checks the files. Selection:
-      # scripts/ci_lean_checks.py.
-      - name: Check changed Lean files strictly
-        if: github.event_name == 'pull_request' && steps.early.outputs.complete != 'false'
-        timeout-minutes: 30
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      - uses: ./.github/actions/setup-lean
+
+      # A cold cache can need hours; the nightly build is the check then.
+      - name: Build changed modules
         run: |
-          set -eo pipefail
-          if ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
-            git fetch --no-tags origin "$BASE_SHA" || BASE_SHA=""
-          fi
-          python3 scripts/ci_lean_checks.py strict --jobs 3
-
-      - name: Check changed Lean compilation times
-        id: compilation-time
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_REF_NAME: ${{ github.event.pull_request.base.ref }}
-          BASE_REF: origin/${{ github.event.pull_request.base.ref }}
-        run: |
-          set -o pipefail
-          # The default shell runs with -e: capture failures so this step
-          # always succeeds and the enforcement step below reports them.
-          timing_status=0
-          # No changed production module means no build log yet.
-          touch "$RUNNER_TEMP/lake-build.log"
-          git fetch --no-tags origin \
-            "+refs/heads/$BASE_REF_NAME:refs/remotes/origin/$BASE_REF_NAME" \
-            || timing_status=$?
-          if [ "$timing_status" -eq 0 ]; then
-            git -c core.quotePath=false diff \
-              --merge-base --name-only --diff-filter=AMR "$BASE_REF" -- '*.lean' \
-              > "$RUNNER_TEMP/changed-lean-files.txt" || timing_status=$?
-          fi
-          if [ "$timing_status" -eq 0 ]; then
-            python3 scripts/lake_build_hotspots.py \
-              "$RUNNER_TEMP/lake-build.log" \
-              --changed-files-from "$RUNNER_TEMP/changed-lean-files.txt" \
-              || timing_status=$?
-          fi
-          case "$timing_status" in
-            0) echo "result=success" >> "$GITHUB_OUTPUT" ;;
-            50) echo "result=limit" >> "$GITHUB_OUTPUT" ;;
-            *) echo "result=error" >> "$GITHUB_OUTPUT" ;;
-          esac
-
-      # The text-based linter reads sources only, so it needs its own small
-      # executable and no build of the library.
-      - name: Run text-based style linter
-        run: |
-          lake build lint_style
-          lake exe lint_style --github
-
-      # Enforced last, so a timing failure still reports the lint above. Formerly a separate job that spent a
-      # runner on reading this step's output.
-      - name: Enforce changed-module timing limit
-        if: github.event_name == 'pull_request'
-        env:
-          TIMING_RESULT: ${{ steps.compilation-time.outputs.result }}
-        run: |
-          case "$TIMING_RESULT" in
-            success) ;;
-            limit)
-              echo "::error::A changed Lean module reached the 50-second compilation limit"
-              exit 1
-              ;;
-            *)
-              echo "::error::The changed-module compilation-time checker failed"
-              exit 1
-              ;;
-          esac
-
-  file-length:
-    name: Check Lean module policies
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-
-      - name: Test Lean module-policy checkers
-        run: PYTHONPATH=scripts python3 scripts/test_lean_file_policies.py -v
-
-      - name: Test architecture ratchets
-        run: PYTHONPATH=scripts python3 scripts/test_architecture_policies.py -v
-
-      - name: Set up Node for tracking automation regression tests
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      - name: Test tracking automation without network access
-        run: node --test scripts/test_issue_automation.cjs
-
-      # The repository keeps no Lean test fixtures (per-theorem axiom
-      # printouts and the like) under QICLeanTest/ or scripts/Tests/; see
-      # docs/project_conventions.md.
-      - name: Reject test fixture files
-        run: |
-          mapfile -t files < <(git ls-files -- QICLeanTest scripts/Tests)
-          if [ "${#files[@]}" -gt 0 ]; then
-            printf '::error file=%s::No test fixtures; see docs/project_conventions.md.\n' "${files[@]}"
-            exit 1
-          fi
-
-      - name: Enforce architecture ratchets
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          args=()
-          # Only dispatch and a new-branch push may omit historical comparison.
-          if [ "$EVENT_NAME" != workflow_dispatch ]; then
-            if [[ ! "$BASE_SHA" =~ ^[0-9a-fA-F]{40}$ ]]; then
-              echo "::error::Missing or invalid architecture ratchet base SHA"
-              exit 1
-            fi
-            if [[ "$BASE_SHA" =~ ^0+$ ]]; then
-              if [ "$EVENT_NAME" != push ]; then
-                echo "::error::A pull request must have a nonzero base SHA"
-                exit 1
-              fi
-            else
-              git cat-file -e "$BASE_SHA^{commit}" || git fetch --no-tags origin "$BASE_SHA"
-              args=(--base-revision "$BASE_SHA")
-            fi
-          fi
-          python3 scripts/check_import_layers.py "${args[@]}"
-          python3 scripts/check_pass_through_declarations.py "${args[@]}"
-          python3 scripts/check_small_lean_modules.py --root . "${args[@]}"
-
-      - name: Test Lean compilation-time checker
-        run: python3 scripts/test_lake_build_hotspots.py
-
-      - name: Test changed-file Lean check selection
-        run: python3 scripts/test_ci_lean_checks.py
-
-      # Formerly the separate import-completeness.yml workflow, which spent
-      # a runner on two Python commands.
-      - name: Test import-aggregator generator
-        run: PYTHONPATH=scripts python3 scripts/test_generate_import_aggregators.py -v
-
-      - name: Check generated import aggregators
-        run: PYTHONPATH=scripts python3 scripts/generate_import_aggregators.py --check
-
-      # Ordinary Lean modules over 1000 lines fail. The exact root aggregator
-      # exemption is accepted only while its uncommented content is import-only.
-      - name: Run oversized-file guard
-        run: >
-          PYTHONPATH=scripts python3 scripts/check_oversized_lean_files.py
-          --root .
-          --import-only-aggregator QICLean.lean
-
-      - name: Fetch pull-request base for the debt ratchet
-        if: github.event_name == 'pull_request'
-        run: |
-          git fetch --no-tags origin \
-            "+refs/heads/${{ github.event.pull_request.base.ref }}:refs/remotes/origin/${{ github.event.pull_request.base.ref }}"
-
-      - name: Reject new numbered-sequel modules
-        if: github.event_name == 'pull_request'
-        run: >
-          python3 scripts/check_numbered_lean_files.py
-          --root .
-          --base-ref "origin/${{ github.event.pull_request.base.ref }}"
-
-  blueprint:
-    # Source-level checks only: prose patterns, LaTeX lint, the paper-gap
-    # references, and the agreement of the blueprint's declaration tags with
-    # the Lean sources. Nothing here compiles TeX; the web and PDF builds, the
-    # picture pipeline and the page tests run in nightly.yml.
-    name: Check blueprint sources
-    needs: changes
-    if: "!cancelled() && (github.event_name != 'pull_request' || needs.changes.result == 'success')"
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    env:
-      TEX_CHANGED: ${{ github.event_name != 'pull_request' || needs.changes.outputs.blueprint == 'true' }}
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-
-      - name: Check reader-facing prose patterns
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_REF: origin/${{ github.event.pull_request.base.ref }}
-        run: |
-          git fetch --no-tags origin "+refs/heads/${{ github.event.pull_request.base.ref }}:refs/remotes/origin/${{ github.event.pull_request.base.ref }}"
-          python3 scripts/check_reader_facing_prose.py --root . --diff-base "$BASE_REF" --ci
-
-      - name: Detect changed Lean files
-        id: changed-lean-files
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_REF: origin/${{ github.event.pull_request.base.ref }}
-        run: |
-          git fetch --no-tags origin "+refs/heads/${{ github.event.pull_request.base.ref }}:refs/remotes/origin/${{ github.event.pull_request.base.ref }}"
-          changed_lean_paths="$(git diff --merge-base --name-only "$BASE_REF" -- \
-            QICLean.lean 'QICLean/**/*.lean' lakefile.* lean-toolchain lake-manifest.json)"
-          if [ -n "$changed_lean_paths" ]; then
-            has_changed_lean=true
-          else
-            has_changed_lean=false
-            while IFS= read -r tex_file; do
-              if [ -f "$tex_file" ] && grep -Eq '\\lean\{|\\uses\{|\\leanok|\\notready' "$tex_file"; then
-                has_changed_lean=true
-                break
-              fi
-            done < <(git diff --merge-base --name-only "$BASE_REF" -- \
-              'blueprint/src/**/*.tex' 'blueprint/src/*.tex')
-          fi
-          echo "has_changed_lean=$has_changed_lean" >> "$GITHUB_OUTPUT"
-
-      # chktex alone, not the TeX distribution the nightly builds install.
-      - name: Install chktex
-        if: env.TEX_CHANGED == 'true'
-        timeout-minutes: 5
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends chktex
-
-      # The paper-gap reference check scans Lean, blueprint and Markdown
-      # sources, so it runs on every pull request; it needs only this pip
-      # install of the texra-blueprint CLI.
-      - name: Install blueprint Python dependencies
-        uses: texra-ai/lean-env-action/leanblueprint@v1
-        with:
-          extra-pip-packages: 'git+https://github.com/LionSR/texra-blueprint@v0.3.8'
-
-      - name: Check paper-gap references resolve
-        run: texra-blueprint paper-gaps check
-
-      - name: Lint LaTeX (chktex)
-        if: env.TEX_CHANGED == 'true'
-        working-directory: blueprint/src
-        run: |
-          find . -name '*.tex' -not -path '*/Packages/*' -print0 \
-            | xargs -0 -r chktex -q -l ../.chktexrc
-
-      - name: Test Blueprint declaration scanner
-        run: python3 scripts/test_blueprint_lean_sync.py
-
-      # This TeX-only job has no Mathlib artifacts. Fetch only sources at the
-      # manifest SHA when an external citation needs them; the scanner verifies
-      # HEAD and source cleanliness. Compiled checkdecls stays in the Lean job.
-      - name: Generate lean_decls from blueprint .tex files
-        id: lean-decls
-        env:
-          BLUEPRINT_SYNC_FETCH_DEPS: '1'
-        run: python3 scripts/blueprint_lean_sync.py --root . --update-lean-decls
-
-      # Each Lean declaration is tagged in exactly one blueprint entry; any other
-      # entry about the same declaration cites the owner through \uses.
-      - name: Check blueprint and Lean source stay in sync
-        if: steps.lean-decls.outcome == 'success'
-        run: python3 scripts/blueprint_lean_sync.py --root . --ci --report-duplicate-tags
-
-      - name: Fetch PR base ref for diff
-        id: fetch-base-ref
-        if: github.event_name == 'pull_request' && steps.changed-lean-files.outputs.has_changed_lean == 'true'
-        env:
-          BASE_REF: ${{ github.event.pull_request.base.ref }}
-        run: git fetch --no-tags origin "$BASE_REF"
-
-      - name: Error on changed Lean declarations missing blueprint entries
-        if: github.event_name == 'pull_request' && steps.changed-lean-files.outputs.has_changed_lean == 'true'
-        env:
-          BASE_REF: origin/${{ github.event.pull_request.base.ref }}
-        run: |
-          python3 - <<'PY'
-          import os
-          import subprocess
-
-          base_ref = os.environ["BASE_REF"]
-          changed = subprocess.check_output(
-              ["git", "diff", "--merge-base", "--name-only", "--diff-filter=AMR",
-               base_ref, "--", "QICLean.lean", "QICLean/**/*.lean"],
-              text=True,
-          )
-          changed_lean_files = [line for line in changed.splitlines() if line.endswith(".lean")]
-          if not changed_lean_files:
-              print("No changed QICLean/*.lean files in this pull request.")
-              raise SystemExit(0)
-          subprocess.run(
-              ["python3", "scripts/blueprint_lean_sync.py", "--root", ".",
-               "--warn-missing-blueprint", "--diff-base", base_ref,
-               "--changed-files", *changed_lean_files],
-              check=True,
-          )
-          PY
+          timeout 25m scripts/build_changed.sh HEAD^1 || {
+            [ $? = 124 ] || exit 1
+            echo "::warning::Stopped after 25 minutes. Build the changed modules locally before merging."
+          }

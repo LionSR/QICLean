@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Ring.Basic
+module
+
+public import Mathlib.Algebra.Ring.Basic
+public import QICLean.Channel.Basic
+public import QICLean.Analysis.Isometry.IsometricCompression
 import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
@@ -24,6 +28,8 @@ Adapted and consolidated from TNLean:
 * `TNLean/Algebra/AnnihilatingPowerPerturbation.lean` at commit `fafb429332` (Apache-2.0)
 * `TNLean/Algebra/CyclicCornerPerturbation.lean` at commit `fafb429332` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -186,14 +192,6 @@ theorem exists_nonzero_trace_zero_map_killing_hermitian {m n : ℕ}
   · intro Y hY
     exact hAherm.smul (hφherm Y hY)
 
-private theorem recover_isometric_corner {D r : ℕ}
-    (V : Matrix (Fin D) (Fin r) ℂ) (hV : Vᴴ * V = 1)
-    (Y : Matrix (Fin r) (Fin r) ℂ) : Vᴴ * (V * Y * Vᴴ) * V = Y := by
-  calc
-    Vᴴ * (V * Y * Vᴴ) * V = (Vᴴ * V) * Y * (Vᴴ * V) := by
-      simp only [Matrix.mul_assoc]
-    _ = Y := by rw [hV, Matrix.one_mul, Matrix.mul_one]
-
 private theorem extract_orthogonal_corner_zero {D m n : ℕ}
     (V : Matrix (Fin D) (Fin m) ℂ) (W : Matrix (Fin D) (Fin n) ℂ)
     (hOrth : Vᴴ * W = 0) (Y : Matrix (Fin n) (Fin n) ℂ) :
@@ -243,9 +241,11 @@ theorem exists_annihilating_corner_perturbation {D m n : ℕ}
     have hEval : W * L Y * Wᴴ = 0 := by
       have h := congrArg
         (fun T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) => T (V * Y * Vᴴ)) hZero
-      simpa only [hK, recover_isometric_corner V hV, LinearMap.zero_apply] using h
+      simpa only [hK, conjTranspose_mul_mul_mul_conjTranspose_mul_of_isometry V hV,
+        LinearMap.zero_apply] using h
     have h := congrArg (fun Z => Wᴴ * Z * W) hEval
-    simpa only [recover_isometric_corner W hW, Matrix.mul_zero, Matrix.zero_mul] using h
+    simpa only [conjTranspose_mul_mul_mul_conjTranspose_mul_of_isometry W hW, Matrix.mul_zero,
+      Matrix.zero_mul] using h
   have hFK : F * K = 0 := by
     ext X : 1
     change F (K X) = 0
@@ -352,8 +352,8 @@ theorem exists_anticommuting_two_corner_perturbation {D a b c : ℕ}
     rw [hK, Matrix.mul_sub, Matrix.sub_mul, hVWK, hVUK, sub_self]
   have hExtractW (X : Matrix (Fin D) (Fin D) ℂ) :
       Wᴴ * K X * W = H (P (Vᴴ * X * V)) := by
-    rw [hK, Matrix.mul_sub, Matrix.sub_mul, recover_isometric_corner W hW,
-      hWUK, sub_zero]
+    rw [hK, Matrix.mul_sub, Matrix.sub_mul,
+      conjTranspose_mul_mul_mul_conjTranspose_mul_of_isometry W hW, hWUK, sub_zero]
   have hKne : K ≠ 0 := by
     intro hZero
     apply hQH
@@ -362,11 +362,12 @@ theorem exists_anticommuting_two_corner_perturbation {D a b c : ℕ}
     have hLift : U * Q (H Y) * Uᴴ = 0 := by
       have h := congrArg
         (fun T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) => T (W * Y * Wᴴ)) hZero
-      simpa only [hK, hVWK, recover_isometric_corner W hW, map_zero,
+      simpa only [hK, hVWK, conjTranspose_mul_mul_mul_conjTranspose_mul_of_isometry W hW, map_zero,
         Matrix.mul_zero, Matrix.zero_mul, zero_sub, LinearMap.zero_apply,
         neg_eq_zero] using h
     have h := congrArg (fun Z => Uᴴ * Z * U) hLift
-    simpa only [recover_isometric_corner U hU, Matrix.mul_zero, Matrix.zero_mul] using h
+    simpa only [conjTranspose_mul_mul_mul_conjTranspose_mul_of_isometry U hU, Matrix.mul_zero,
+      Matrix.zero_mul] using h
   have hFK (X : Matrix (Fin D) (Fin D) ℂ) :
       F (K X) = U * Q (H (P (Vᴴ * X * V))) * Uᴴ := by
     rw [hK, map_sub, hOutW, hOutU, hQTrace, hHTrace, zero_smul, sub_zero]

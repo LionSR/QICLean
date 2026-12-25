@@ -3,8 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Entropy.ConditionalMovementRegional
+public import QICLean.ManyBody.Replica.Metric.RelativePinAlgebra
+public import QICLean.Representation.Coherent.Resolution
 import QICLean.ManyBody.Replica.RelativePinCommute
-import QICLean.ManyBody.Entropy.ConditionalMovementRegional
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import QICLean.ManyBody.Replica.Metric.Lift
+import QICLean.ManyBody.Replica.RelativePinCompensator
+import Mathlib.MeasureTheory.Function.L1Space.Integrable
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The relative coherent pin (Lemma 6.3)
@@ -45,6 +54,8 @@ The proofs are written from the paper; no Lean source was adapted.
   named constants `relativePinConst` and `Entropy.conditionalMovementThreshold`.
 -/
 
+@[expose] public section
+
 open MeasureTheory Matrix PermutationRepresentation Entropy
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
@@ -62,25 +73,17 @@ theorem frameMarginalY_posSemidef (h : FourPartition P x Y F)
     (θ : EuclideanSpace ℂ (∀ v, Fin (n v))) : (frameMarginalY h θ).PosSemidef :=
   (movementMarginalXU_posSemidef _).partialTraceLeft
 
-theorem trace_vecMulVec_star_eq {ι : Type*} [Fintype ι] (u : ι → ℂ) :
-    (vecMulVec u (star u)).trace = ((‖(WithLp.toLp 2 u : EuclideanSpace ℂ ι)‖ ^ 2 : ℝ) : ℂ) := by
-  rw [trace_vecMulVec, EuclideanSpace.norm_sq_eq]
-  simp only [dotProduct, Pi.star_apply, RCLike.star_def]
-  push_cast
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [RCLike.mul_conj]
-  rfl
-
 theorem trace_frameMarginalP (h : FourPartition P x Y F) {θ : EuclideanSpace ℂ (∀ v, Fin (n v))}
     (hθ : ‖θ‖ = 1) : (frameMarginalP h θ).trace = 1 := by
   rw [frameMarginalP, trace_partialTraceLeft, movementMarginalXP, trace_partialTraceRight,
-    trace_vecMulVec_star_eq, norm_toLp_comp_equiv, frameVector, norm_toLp_comp_equiv]
+    trace_vecMulVec_self_star (WithLp.toLp 2 _), EuclideanSpace.norm_toLp_comp_equiv, frameVector,
+    EuclideanSpace.norm_toLp_comp_equiv]
   simp [hθ]
 
 theorem trace_frameMarginalY (h : FourPartition P x Y F) {θ : EuclideanSpace ℂ (∀ v, Fin (n v))}
     (hθ : ‖θ‖ = 1) : (frameMarginalY h θ).trace = 1 := by
   rw [frameMarginalY, trace_partialTraceLeft, movementMarginalXU, trace_partialTraceRight,
-    trace_vecMulVec_star_eq, frameVector, norm_toLp_comp_equiv]
+    trace_vecMulVec_self_star (WithLp.toLp 2 _), frameVector, EuclideanSpace.norm_toLp_comp_equiv]
   simp [hθ]
 
 end Entropy
@@ -209,7 +212,6 @@ theorem relativePin_explicit :
     have hYx : Y ⊆ x ∪ Y := Finset.subset_union_right
     have hPxY : Disjoint P (x ∪ Y) := Finset.disjoint_union_right.mpr ⟨h.Px, h.PY⟩
     have hYPx : Disjoint Y (P ∪ x) := Finset.disjoint_union_right.mpr ⟨h.PY.symm, h.xY.symm⟩
-    have hWp := replicaMetric_inv_eq (n := n) ht0.le k P
     have hWy := replicaMetric_inv_eq (n := n) ht0.le k Y
     have LWa := isLabelFunctionOn_replicaMetric (ι := fun v => Fin (n v)) (k := k) t (P ∪ x)
     have LWb := isLabelFunctionOn_replicaMetric (ι := fun v => Fin (n v)) (k := k) t (x ∪ Y)
@@ -277,7 +279,7 @@ theorem relativePin_explicit :
         ≤ Real.exp (-(2 * t / 2) * η + C₀ * (2 * t) ^ (5 / 4 : ℝ) * ℓ ^ 2) ^ k :=
           pow_le_pow_left₀ (norm_nonneg _) hone k
       _ = E := by
-          rw [← Real.exp_nat_mul]
+          rw [← Real.exp_natCast_mul]
           congr 1
           ring
   have hTP : ‖Wp⁻¹ * tP‖ ≤ ((k : ℝ) + 2) ^ Cc :=

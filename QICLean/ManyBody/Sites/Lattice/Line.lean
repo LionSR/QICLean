@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.ManyBody.Sites.Lattice.ChainCut
-import QICLean.ManyBody.Sites.GraphBall
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Lattice.ChainCut
+public import QICLean.ManyBody.Sites.GraphBall
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Order.Interval.Set.OrdConnected
 import QICLean.Algebra.Combinatorics.IntegerHasseGraph
-import QICLean.Algebra.Combinatorics.GraphDistanceTransport
-import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Data.Finset.Sort
-import Mathlib.Order.Interval.Set.OrdConnected
+import QICLean.Algebra.Combinatorics.ConnectedSetCount
 
 /-!
 # Finite domains of the integers
@@ -57,6 +59,8 @@ Changes: namespace `ManyBody` in place of `TNLean.MPS.AreaLaw`; `domainGraph` is
   global gap*, `part0_preamble.tex`, the setting and `eq:ham`.
 -/
 
+@[expose] public section
+
 namespace ManyBody
 
 variable {Λ : Finset ℤ} {R : ℕ}
@@ -90,7 +94,7 @@ theorem sub_le_sitePos_sub {i j : Fin Λ.card} (hij : i ≤ j) :
     subst this
     simp
   | succ k ih =>
-    have hlt : i.val + k < Λ.card := by have := j.2; omega
+    have hlt : i.val + k < Λ.card := by omega
     have h1 := ih (j := ⟨i.val + k, hlt⟩) (Fin.mk_le_mk.mpr (by omega)) (by simp) rfl
     have h2 : sitePos Λ ⟨i.val + k, hlt⟩ < sitePos Λ j :=
       (sitePos Λ).strictMono (Fin.mk_lt_of_lt_val (by omega))
@@ -164,13 +168,13 @@ theorem IsDomainSupport.isChainSupport {X : Finset (Fin Λ.card)} (hX : IsDomain
 /-- Regard an admissible domain support as a chain support on the same labelled
 sites. Source: TNLean note, part0_preamble.tex, eq:ham, lines 191–201. -/
 def DomainSupport.toChainSupport (X : DomainSupport Λ R) : ChainSupport Λ.card R :=
-  ⟨X.1, X.2.isChainSupport⟩
+  ⟨X.val, X.property.isChainSupport⟩
 
 /-- Increasing labels do not identify distinct interaction supports.
 Source: TNLean note, part0_preamble.tex, eq:ham, lines 191–201. -/
 theorem DomainSupport.toChainSupport_injective :
     Function.Injective (DomainSupport.toChainSupport (Λ := Λ) (R := R)) := by
-  exact fun X Y h ↦ Subtype.ext (congrArg (fun Z : ChainSupport Λ.card R ↦ Z.1) h)
+  exact fun X Y h ↦ Subtype.ext (congrArg (fun Z : ChainSupport Λ.card R ↦ Z.val) h)
 
 /-- A support of range `R` does not straddle a gap of `Λ`: if the sites `p` and `p + 1` are
 not at consecutive integers, every support lies in the prefix `[0, p + 1)` or avoids it. -/
@@ -203,7 +207,7 @@ chain of `|Λ|` sites crossing it, so at most `2^{2R} |∂D|` of them cross it, 
 boundary of `D` in the chain. -/
 theorem card_domain_crossingTerms_le_mul_card_boundaryEdges (Λ : Finset ℤ) (R : ℕ)
     (D : Finset (Fin Λ.card)) :
-    (crossingTerms (fun X : DomainSupport Λ R ↦ X.1) D).card ≤
+    (crossingTerms (fun X : DomainSupport Λ R ↦ X.val) D).card ≤
       2 ^ (2 * R) * (boundaryEdges Λ.card D).card := by
   refine (Finset.card_le_card_of_injOn
     DomainSupport.toChainSupport ?_
@@ -217,7 +221,7 @@ theorem card_domain_crossingTerms_le_mul_card_boundaryEdges (Λ : Finset ℤ) (R
 `N_R = chainCrossConst R`. -/
 theorem card_domain_crossingTerms_mul_two_le (Λ : Finset ℤ) (R : ℕ)
     (D : Finset (Fin Λ.card)) :
-    (crossingTerms (fun X : DomainSupport Λ R ↦ X.1) D).card * 2 ≤
+    (crossingTerms (fun X : DomainSupport Λ R ↦ X.val) D).card * 2 ≤
       chainCrossConst R * Λ.card := by
   have hb : (boundaryEdges Λ.card D).card ≤ Λ.card :=
     (Finset.card_le_card fun p hp ↦ Finset.mem_range.mpr
@@ -434,7 +438,7 @@ theorem card_domainBoundaryEdges [DecidablePred (IsDomainEdge Λ)] (A : Finset �
     obtain ⟨i, rfl⟩ := exists_sitePos_eq hxΛ
     obtain ⟨j, hj⟩ := exists_sitePos_eq hx1
     have hji := val_eq_add_one_of_sitePos_eq_add_one hj
-    have hpL : i.val + 1 < Λ.card := hji ▸ j.2
+    have hpL : i.val + 1 < Λ.card := hji ▸ j.isLt
     have hjeq : j = ⟨i.val + 1, hpL⟩ := Fin.ext hji
     subst hjeq
     refine ⟨i.val, Finset.mem_filter.mpr ⟨mem_boundaryEdges.mpr ⟨hpL, ?_⟩, hpL, hj⟩, rfl⟩

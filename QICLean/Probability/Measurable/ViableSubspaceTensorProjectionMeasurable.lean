@@ -3,7 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+module
+
+public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
 import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
 import QICLean.Analysis.Subspace.ViableSubspaceMeasurable
 
@@ -20,6 +25,8 @@ Source: ALVV, arXiv:1602.08828v2, Definition `d:vs`, lines 433–440, and
 Lemma `l:t`, lines 500–523. These are geometric and measurability
 auxiliaries, not an adaptive probability theorem.
 -/
+
+@[expose] public section
 
 section ViableSubspaceProjectionEvent
 

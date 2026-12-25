@@ -3,8 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Chain
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.ManyBody.Entropy.Filter.Prefix
 import Mathlib.Analysis.Complex.Hadamard
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import QICLean.Analysis.Optimization.DensitySimplex
+import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Complex powers of filters and the vector three-lines argument
@@ -37,6 +47,8 @@ rewrites `F(1 + iy)` as a unitary applied to a nested product of unitary conjuga
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Complex Matrix Filter Topology
 open scoped InnerProductSpace ComplexOrder ComplexConjugate Matrix.Norms.L2Operator
@@ -143,29 +155,6 @@ section Chain
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {n : V → ℕ}
 
-/-- The local lift is injective when some global configuration exists. -/
-theorem localLift_injective (D : Finset V) (σ₀ : (∀ v, Fin (n v))) :
-    Function.Injective (ManyBody.place (X := fun v ↦ Fin (n v)) D) := by
-  intro K K' h
-  have h' := congrArg (ManyBody.cutOperator D) h
-  rw [ManyBody.cutOperator_place, ManyBody.cutOperator_place] at h'
-  ext x x'
-  have := congrFun (congrFun h' (x, (ManyBody.cutEquiv (fun v ↦ Fin (n v)) D σ₀).2))
-      (x', (ManyBody.cutEquiv (fun v ↦ Fin (n v)) D σ₀).2)
-  simpa [kroneckerMap_apply] using this
-
-/-- The local lift as a continuous linear map. -/
-noncomputable def localLiftCLM (D : Finset V) :
-    Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ →L[ℂ]
-      Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ :=
-  LinearMap.toContinuousLinearMap (localLiftₗ D)
-
-@[simp] theorem localLiftCLM_apply (D : Finset V)
-    (K : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ) : localLiftCLM D K = ManyBody.place D K :=
-  rfl
-
 variable (T : ℕ → Finset V)
     (W : ∀ j, Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (T j))
     (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (T j)) ℂ)
@@ -219,8 +208,9 @@ theorem differentiable_chainPow (k : ℕ) : Differentiable ℂ (chainPow T W l k
     rw [this]
     exact differentiable_const _
   | succ k ih =>
+    let φ := (ManyBody.placeHom (X := fun v ↦ Fin (n v)) (T k)).toLinearMap.toContinuousLinearMap
     have h1 : Differentiable ℂ fun z ↦ ManyBody.place (T k) (specPow (W k) (l k) z) :=
-      (localLiftCLM (T k)).differentiable.comp (differentiable_specPow (W k) (l k))
+      φ.differentiable.comp (differentiable_specPow (W k) (l k))
     have : chainPow T W l (k + 1) = fun z ↦
         ManyBody.place (T k) (specPow (W k) (l k) z) * chainPow T W l k z :=
       funext fun z ↦ chainPow_succ T W l k z
@@ -230,18 +220,15 @@ theorem differentiable_chainPow (k : ℕ) : Differentiable ℂ (chainPow T W l k
 /-- The nested product of complex powers is bounded on the strip `0 ≤ Re z ≤ 1`. -/
 theorem norm_chainPow_le (hW : ∀ j, (W j)ᴴ * W j = 1) (k : ℕ) {z : ℂ} (hz0 : 0 ≤ z.re)
     (hz1 : z.re ≤ 1) :
-    ‖chainPow T W l k z‖ ≤ ∏ i ∈ Finset.range k,
-      ‖localLiftCLM (n := n) (T i)‖ * Real.exp ‖fun x ↦ Real.log (l i x)‖ := by
+    ‖chainPow T W l k z‖ ≤ ∏ i ∈ Finset.range k, Real.exp ‖fun x ↦ Real.log (l i x)‖ := by
   induction k with
   | zero =>
     rw [chainPow_zero_length, Finset.prod_range_zero]
-    exact norm_le_one_of_conjTranspose_mul_self (by simp)
+    exact l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one (by simp)
   | succ k ih =>
     rw [chainPow_succ, Finset.prod_range_succ, mul_comm (∏ i ∈ Finset.range k, _)]
     refine (norm_mul_le _ _).trans (mul_le_mul ?_ ih (norm_nonneg _) (by positivity))
-    rw [← localLiftCLM_apply]
-    exact ((localLiftCLM (T k)).le_opNorm _).trans
-      (mul_le_mul_of_nonneg_left (norm_specPow_le (hW k) (l k) hz0 hz1) (norm_nonneg _))
+    exact (ManyBody.norm_place_le _).trans (norm_specPow_le (hW k) (l k) hz0 hz1)
 
 /-- The derivative at zero of the nested product is `∑_j log M_j`. -/
 theorem hasDerivAt_chainPow_zero (hW' : ∀ j, W j * (W j)ᴴ = 1) (k : ℕ) :
@@ -255,11 +242,11 @@ theorem hasDerivAt_chainPow_zero (hW' : ∀ j, W j * (W j)ᴴ = 1) (k : ℕ) :
   | succ k ih =>
     have h1 : HasDerivAt (fun z ↦ ManyBody.place (T k) (specPow (W k) (l k) z))
         (ManyBody.place (T k) (W k * diagonal (fun x ↦ (Real.log (l k x) : ℂ)) * (W k)ᴴ)) 0 := by
-      have := (localLiftCLM (T k)).hasFDerivAt.comp_hasDerivAt (0 : ℂ)
-        (hasDerivAt_specPow (W k) (l k) 0)
+      let φ := (ManyBody.placeHom (X := fun v ↦ Fin (n v)) (T k)).toLinearMap.toContinuousLinearMap
+      have := φ.hasFDerivAt.comp_hasDerivAt (0 : ℂ) (hasDerivAt_specPow (W k) (l k) 0)
       convert this using 1
       · rfl
-      · simp
+      · simp [φ]
     have : chainPow T W l (k + 1) = fun z ↦
         ManyBody.place (T k) (specPow (W k) (l k) z) * chainPow T W l k z :=
       funext fun z ↦ chainPow_succ T W l k z
@@ -290,7 +277,8 @@ theorem chainPow_one_add (σ₀ : (∀ v, Fin (n v))) (hT : ∀ i j, i ≤ j →
     exact hT i j i.isLt.le
   choose Vt hVt using fun j ↦ ManyBody.exists_eq_place_of_mem_supportedOperators (hsupp j)
   have hVu : ∀ j, (Vt j)ᴴ * Vt j = 1 := fun j ↦ by
-    refine localLift_injective (T j) σ₀ ?_
+    have : ∀ v, Nonempty (Fin (n v)) := fun v ↦ ⟨σ₀ v⟩
+    refine ManyBody.place_injective (T j) ?_
     rw [ManyBody.place_mul, ManyBody.place_conjTranspose, ← hVt, ManyBody.place_one,
       chainPow_conjTranspose_mul_self hW hW' y j]
   refine ⟨fun j ↦ (Vt j)ᴴ * (W j * diagonal (fun x ↦ (l j x : ℂ)) * (W j)ᴴ) * Vt j,
@@ -348,13 +336,12 @@ theorem norm_toEuclideanLin_chainPow_le_rpow (σ₀ : (∀ v, Fin (n v)))
     ‖toEuclideanLin (chainPow T W l k x) ξ‖ ≤ B ^ x := by
   set f : ℂ → EuclideanSpace ℂ (∀ v, Fin (n v)) := fun z ↦ toEuclideanLin (chainPow T W l k z) ξ
   have hf : Differentiable ℂ f := (applyCLM ξ).differentiable.comp (differentiable_chainPow k)
-  set C := ∏ i ∈ Finset.range k,
-    ‖localLiftCLM (n := n) (T i)‖ * Real.exp ‖fun x ↦ Real.log (l i x)‖
+  set C := ∏ i ∈ Finset.range k, Real.exp ‖fun x ↦ Real.log (l i x)‖
   have hbdd : BddAbove ((norm ∘ f) '' HadamardThreeLines.verticalClosedStrip 0 1) := by
     refine ⟨C, ?_⟩
     rintro _ ⟨z, hz, rfl⟩
     simp only [HadamardThreeLines.verticalClosedStrip, Set.mem_preimage, Set.mem_Icc] at hz
-    calc ‖f z‖ ≤ ‖chainPow T W l k z‖ * ‖ξ‖ := norm_toEuclideanLin_le _ _
+    calc ‖f z‖ ≤ ‖chainPow T W l k z‖ * ‖ξ‖ := Matrix.norm_toEuclideanLin_apply_le _ _
       _ ≤ C * 1 := by rw [hξ]; gcongr; exact norm_chainPow_le hW k hz.1 hz.2
       _ = C := mul_one C
   have h0 : ∀ z ∈ re ⁻¹' {0}, ‖f z‖ ≤ 1 := by
@@ -443,7 +430,7 @@ theorem sum_re_inner_log_le (σ₀ : (∀ v, Fin (n v))) (hT : ∀ i j, i ≤ j 
       simp only [g]
       exact pow_le_pow_left₀ (norm_nonneg _) h3 2
     have h5 : (B ^ x) ^ 2 = Real.exp (2 * x * Real.log B) := by
-      rw [Real.rpow_def_of_pos hB0, ← Real.exp_nat_mul]
+      rw [Real.rpow_def_of_pos hB0, ← Real.exp_natCast_mul]
       ring_nf
     linarith
   have hd := deriv_nonpos_of_le_right (hg.sub he) one_pos hle

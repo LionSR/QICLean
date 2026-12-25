@@ -3,8 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import QICLean.Entropy.Typical.BellPin
+public import QICLean.ManyBody.Replica.Bell.InsertionCoordinates
+public import QICLean.ManyBody.Replica.Metric.Metric
+public import QICLean.ManyBody.Sites.RegionState
 import QICLean.ManyBody.Replica.Bell.PinnedSharpLeaf
 import QICLean.Analysis.OperatorMean.MeanTreeProjectionUpper
+import QICLean.ManyBody.Replica.Metric.LaminarBandMetrics
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # Terminal-weighted sharp bounds for the actual selected Bell postvector
@@ -27,40 +36,14 @@ September 24, 2026, `07-comparators.tex`, lines 383–418, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 open Matrix PermutationRepresentation
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
 noncomputable section
 
 namespace TensorPower
-
-local instance sharpTreeRegionDecidableEq
-    {V : Type} [Fintype V] [DecidableEq V]
-    (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
-    (X : Finset V) : DecidableEq (ManyBody.RegionConfig β X) :=
-  Fintype.decidablePiFintype
-
-local instance sharpTreeSiteDecidableEq
-    {V : Type} [Fintype V] [DecidableEq V]
-    (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
-    (X : Finset V) (E : Finset (ManyBody.RegionConfig β X)) (f : Option (Option V)) :
-    DecidableEq (addedSiteSpace (addedSiteSpace β E) (Fin E.card) f) := by
-  cases f with
-  | none => exact (inferInstance : DecidableEq (Fin E.card))
-  | some f =>
-    cases f with
-    | none => exact (inferInstance : DecidableEq E)
-    | some v => exact (inferInstance : DecidableEq (β v))
-
-local instance sharpTreeConfigDecidableEq
-    {V : Type} [Fintype V] [DecidableEq V]
-    (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
-    (X : Finset V) (E : Finset (ManyBody.RegionConfig β X)) (k : ℕ) :
-    DecidableEq (Config k (addedSiteSpace (addedSiteSpace β E) (Fin E.card))) := by
-  let instCopy : DecidableEq ((f : Option (Option V)) →
-      addedSiteSpace (addedSiteSpace β E) (Fin E.card) f) :=
-    @Fintype.decidablePiFintype _ _ (sharpTreeSiteDecidableEq β X E) inferInstance
-  exact @Fintype.decidablePiFintype _ _ (fun _ ↦ instCopy) inferInstance
 
 variable {V : Type} [Fintype V] [DecidableEq V]
   (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
@@ -150,44 +133,20 @@ theorem exists_selectedBellPost_sharp_tree_bounds
   have hd : 0 ≤ d := Finset.sum_nonneg fun _ _ ↦ by positivity
   refine ⟨C₀ + d, add_nonneg hC₀ hd, ?_⟩
   intro k G ι _ _ U Y hXU hXY hUY hnest hmoment T ell ι₀ p P q hq W ext D M φ S L
-  obtain ⟨x, _⟩ : ∃ x, Ω x ≠ 0 := by
-    by_contra! h
-    have hzero : Ω = 0 := by
-      ext x
-      exact h x
-    simp only [hzero, norm_zero, zero_ne_one] at hΩ
+  obtain ⟨x⟩ := ManyBody.nonempty_config_of_norm_eq_one hΩ
   let : ∀ v, Nonempty (β v) := fun v ↦ ⟨x v⟩
-  have hE : E.Nonempty := Finset.nonempty_iff_ne_empty.mpr fun he ↦ by
-    simp [he, Matrix.IsHermitian.spectralRestrictionMass] at hz
-  let : Nonempty E := ⟨⟨Classical.choose hE, Classical.choose_spec hE⟩⟩
+  have hE : E.Nonempty := Matrix.IsHermitian.nonempty_of_spectralRestrictionMass_pos hz
+  let : Nonempty E := hE.coe_sort
   let : Nonempty (Fin E.card) := ⟨⟨0, Finset.card_pos.mpr hE⟩⟩
-  let : ∀ v, Nonempty (ι₀ v) := fun v ↦ by
-    cases v with
-    | none => exact (inferInstance : Nonempty (Fin E.card))
-    | some v =>
-      cases v with
-      | none => exact (inferInstance : Nonempty E)
-      | some v => exact (inferInstance : Nonempty (β v))
   have hextunion (A B : Finset V) : ext (A ∪ B) = ext A ∪ ext B := by
     simp only [ext, Finset.union_sdiff_distrib, Finset.image_union]
-  have hextmono {A B : Finset V} (hAB : A ⊆ B) : ext A ⊆ ext B := by
-    intro v hv
-    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hv
-    exact Finset.mem_image.mpr ⟨u,
-      Finset.mem_sdiff.mpr ⟨hAB (Finset.mem_sdiff.mp hu).1, (Finset.mem_sdiff.mp hu).2⟩, rfl⟩
-  have hextdisj (j : ι) (g : Fin G) : Disjoint (ext (U j g)) (ext (Y j g)) := by
-    apply Finset.disjoint_left.mpr
-    intro v hvU hvY
-    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hvU
-    obtain ⟨y, hy, hyu⟩ := Finset.mem_image.mp hvY
-    have hyu' : y = u := Option.some.inj (Option.some.inj hyu)
-    subst y
-    exact Finset.disjoint_left.mp (hUY j g) (Finset.mem_sdiff.mp hu).1
-      (Finset.mem_sdiff.mp hy).1
+  have hextdisj (j : ι) (g : Fin G) : Disjoint (ext (U j g)) (ext (Y j g)) :=
+    (Finset.disjoint_image ((Option.some_injective _).comp (Option.some_injective _))).2
+      ((hUY j g).mono Finset.sdiff_subset Finset.sdiff_subset)
   have hextnest (j j' : ι) (g h : Fin G) (hgh : g < h) :
       ext (U j g) ∪ ext (Y j g) ⊆ ext (U j' h) := by
     rw [← hextunion]
-    exact hextmono (hnest j j' g h hgh)
+    exact Finset.image_subset_image (Finset.sdiff_subset_sdiff (hnest j j' g h hgh) le_rfl)
   have ht : 0 ≤ a / 2 := div_nonneg ha.le (by norm_num)
   have hbands := replicaPinnedBands_posDef_commute ι₀ ht k G
     (fun j g ↦ ext (U j g)) (fun j g ↦ ext (Y j g)) hextdisj hextnest
@@ -236,7 +195,7 @@ theorem exists_selectedBellPost_sharp_tree_bounds
     have hdimlog := (mul_le_mul_of_nonneg_right hdim hlog1).trans
       (mul_le_mul_of_nonneg_left hlog12 hd)
     dsimp only [c]
-    nlinarith only [hb, hdimlog]
+    linarith only [hb, hdimlog]
   have hsum : (∑ g, ∑ j, T.weight j *
       Real.log (inner ℂ p (toEuclideanLin (D j g) p)).re) ≤ L := by
     calc

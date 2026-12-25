@@ -3,11 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Topology.MetricSpace.CoveringNumbers
+public import Mathlib.Analysis.Convex.Segment
+public import Mathlib.Analysis.Normed.Group.AddTorsor
+public import Mathlib.Analysis.Normed.Module.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import QICLean.Init.EmptyIndex
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.Topology.MetricSpace.CoveringNumbers
-import Mathlib.Analysis.Convex.Segment
 import Mathlib.Analysis.Normed.Affine.AddTorsor
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Nets of subsets of the unit ball by a volume argument
@@ -30,6 +36,8 @@ itself, so a net of the unit sphere consists of unit vectors.
 * `Metric.exists_finset_net_of_subset_closedBall`: an `ε`-net of `A ⊆ closedBall 0 1` inside `A`
   with at most `(1 + 2/ε) ^ n` points.
 -/
+
+@[expose] public section
 
 open MeasureTheory Module
 open scoped NNReal ENNReal

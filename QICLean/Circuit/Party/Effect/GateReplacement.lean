@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Source.PreparedSourceGate
-import QICLean.Circuit.Party.Monomial.WeightedGate
+module
+
+public import QICLean.Circuit.Party.Source.PreparedSourceGate
+public import QICLean.Circuit.Party.Monomial.WeightedGate
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # The source-only replacement of one gate
@@ -35,6 +38,8 @@ configurations are the inventory of the replaced gate (`auxFactorConfigEquiv`).
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 199–212; Lemma 5.1, lines 53–127.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -184,7 +189,6 @@ theorem gateEquiv_apply : (L : List (ℂ × Monomial D A B)) → (u : Config (ga
     rw [h, hA]
     rfl
 
-
 /-! #### One replaced gate -/
 
 variable {m}
@@ -227,7 +231,7 @@ private theorem wordSum_spec {r : ℕ} (hm : m ≠ 0) (L : List (ℂ × Monomial
     fun N ↦ by ext; simp
   refine ⟨he, ?_, herror, ?_⟩
   · rw [hback M, he]
-    exact (l2_opNorm_reindex_le _ _ _).trans hnorm
+    exact (l2_opNorm_reindex _ _ _).le.trans hnorm
   · have hmul : (prepGate m L).op * gate (toGate L) = reindex (gateEquiv m L).symm (Equiv.refl _)
         (prepMatrix (Equiv.prodComm (Config B) _) (inventoryVector m (toGate L)) *
           gate (toGate L)) := by
@@ -240,7 +244,7 @@ private theorem wordSum_spec {r : ℕ} (hm : m ≠ 0) (L : List (ℂ × Monomial
             reindex (gateEquiv m L).symm (Equiv.refl _) (U - V) :=
       fun U V ↦ by ext; simp
     rw [hmul, hback M, he, hsub]
-    exact (l2_opNorm_reindex_le _ _ _).trans herror
+    exact (l2_opNorm_reindex _ _ _).le.trans herror
 
 /-- **The prepared gate of one effect expansion**: read along `gateEquiv`, it is the rescaled
 replaced gate `(1 + δ)⁻¹ G'_m`, within `2δ` of the gate `G` followed by the preparation of `Γ_m`.
@@ -330,7 +334,7 @@ theorem exists_prepared_effectReplacement_relabel {r : ℕ} {S δ : ℝ} (hδ : 
     PartyCircuit.op_relabel_mul _ e M
   have hnM : ‖Word.op (PartyCircuit.relabel e) * M‖ ≤ 1 := by
     rw [hrel]
-    exact (l2_opNorm_reindex_le (Equiv.piCongrRight e).symm (Equiv.refl _) M).trans hn
+    exact (l2_opNorm_reindex (Equiv.piCongrRight e).symm (Equiv.refl _) M).le.trans hn
   have hsumrel : ∑ i, replacementCoefficients (stackLength r S δ) δ L i •
       Word.op (((wordList (stackLength r S δ) L).get i).2.comp (PartyCircuit.relabel e)) =
         Word.op (PartyCircuit.relabel e) * M := by

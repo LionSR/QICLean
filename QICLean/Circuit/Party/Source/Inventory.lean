@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Source.InventoryExpansion
+module
+
+public import QICLean.Circuit.Party.Source.InventoryExpansion
 
 /-!
 # Source inventories: grouping, ordering and completion
@@ -39,6 +41,8 @@ parties (`SourceInventory.exists_complete`).
   lines 68–70 and 125–127; equation `eq:compression-source-gate`, lines 233–267 (scalar sources
   on unused pairs at lines 243–245).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator
@@ -194,12 +198,6 @@ theorem ofSlots_cons (r : PairSource P) (R : SourceInventory P) (B : SlotBases (
         rightBasis := B.right 0, vector := η 0 } ::
         ofSlots R B.tail (fun i ↦ η i.succ) := by
   simp [ofSlots, List.ofFn_succ, SlotBases.tail]
-
-omit [Fintype P] [DecidableEq P] [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)] in
-/-- The inventory is its own slots. -/
-theorem ofSlots_bases (R : SourceInventory P) :
-    ofSlots R R.bases (fun i ↦ (R.get i).vector) = R :=
-  (congrArg List.ofFn (funext fun _ ↦ rfl)).trans (List.ofFn_get R)
 
 omit [Fintype P] [DecidableEq P] [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)] in
 /-- Normalized vectors give a normalized source inventory. -/

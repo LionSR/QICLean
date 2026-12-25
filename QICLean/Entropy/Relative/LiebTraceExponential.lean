@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.Relative.KleinInequality
-import QICLean.Entropy.Relative.ResolventIntegral
+import QICLean.Entropy.Relative.SupportIntegral
 import QICLean.Entropy.Relative.RelativeEntropyDataProcessing
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
@@ -40,6 +43,8 @@ convex combination of the two maximizers yields concavity without taking a supre
   Lieb*, Proc. Amer. Math. Soc. 140 (2012) 1757–1760.
 -/
 
+@[expose] public section
+
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
@@ -67,14 +72,14 @@ theorem re_trace_sub_re_trace_le_quantumRelativeEntropy {X Y : Matrix n n ℂ}
     (X.trace).re - (Y.trace).re ≤ quantumRelativeEntropy X Y := by
   rcases isEmpty_or_nonempty n with hn | hn
   · simp [quantumRelativeEntropy, Matrix.trace]
-  set a := (X.trace).re with ha_def
-  set b := (Y.trace).re with hb_def
+  set a := (X.trace).re
+  set b := (Y.trace).re
   have hXtr := Complex.pos_iff.mp hX.trace_pos
   have hYtr := Complex.pos_iff.mp hY.trace_pos
-  have ha : 0 < a := hXtr.1
-  have hb : 0 < b := hYtr.1
-  have hXa : X.trace = (a : ℂ) := Complex.ext (by simp [a]) (by simp [hXtr.2])
-  have hYb : Y.trace = (b : ℂ) := Complex.ext (by simp [b]) (by simp [hYtr.2])
+  have ha : 0 < a := hXtr.left
+  have hb : 0 < b := hYtr.left
+  have hXa : X.trace = (a : ℂ) := Complex.ext (by simp [a]) (by simp [hXtr.right])
+  have hYb : Y.trace = (b : ℂ) := Complex.ext (by simp [b]) (by simp [hYtr.right])
   set ρ := a⁻¹ • X with hρ
   set σ := b⁻¹ • Y with hσ
   have hρ_pd : ρ.PosDef := hX.smul (inv_pos.mpr ha)
@@ -94,7 +99,10 @@ theorem re_trace_sub_re_trace_le_quantumRelativeEntropy {X Y : Matrix n n ℂ}
   have hY_eq : Y = (b / a) • ((a / b) • Y) := by
     rw [smul_smul, show b / a * (a / b) = 1 by field_simp, one_smul]
   have hscale : quantumRelativeEntropy X ((a / b) • Y) = a * quantumRelativeEntropy ρ σ := by
-    rw [hYσ, hXρ, Matrix.quantumRelativeEntropy_smul_posDef hρ_pd hσ_pd ha]
+    rw [hYσ, hXρ, Matrix.quantumRelativeEntropy_smul_support hρ_pd.posSemidef hσ_pd.posSemidef
+      (fun v hv ↦ by
+        have hv0 : v = 0 := Matrix.mulVec_injective_of_isUnit hσ_pd.isUnit (by simpa using hv)
+        simp [hv0]) ha]
   have hD : quantumRelativeEntropy X Y =
       a * quantumRelativeEntropy ρ σ - Real.log (b / a) * a := by
     conv_lhs => rw [hY_eq]
@@ -104,7 +112,7 @@ theorem re_trace_sub_re_trace_le_quantumRelativeEntropy {X Y : Matrix n n ℂ}
     have := mul_le_mul_of_nonneg_right hlog ha.le
     rwa [sub_mul, div_mul_cancel₀ _ ha.ne', one_mul] at this
   rw [hD]
-  nlinarith [mul_nonneg ha.le hklein]
+  linarith [mul_nonneg ha.le hklein]
 
 /-- The exponential of a Hermitian matrix is positive definite. -/
 theorem Matrix.IsHermitian.posDef_exp {M : Matrix n n ℂ} (hM : M.IsHermitian) :
@@ -191,8 +199,9 @@ theorem concaveOn_re_trace_exp_add_log {H : Matrix n n ℂ} (hH : H.IsHermitian)
   have hX₂ : X₂.PosDef := (hH.add (IsSelfAdjoint.log (a := A₂)).isHermitian).posDef_exp
   have hX : (a • X₁ + b • X₂).PosDef := convex_setOf_posDef hX₁ hX₂ ha hb hab
   -- Joint convexity of relative entropy at the two maximizers.
-  have hjoint := (TNLean.RelativeEntropyConvexity.convexOn_quantumRelativeEntropy_index (N := n)).2
-    (x := (X₁, A₁)) (y := (X₂, A₂)) ⟨hX₁, hA₁⟩ ⟨hX₂, hA₂⟩ ha hb hab
+  have hjoint :=
+    (RelativeEntropyConvexity.convexOn_quantumRelativeEntropy_index (N := n)).right
+      (x := (X₁, A₁)) (y := (X₂, A₂)) ⟨hX₁, hA₁⟩ ⟨hX₂, hA₂⟩ ha hb hab
   simp only [Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul] at hjoint
   -- The variational inequality at the convex combination.
   have hvar :=

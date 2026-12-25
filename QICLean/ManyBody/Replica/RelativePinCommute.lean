@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.RelativePinCompensator
-import QICLean.ManyBody.Replica.Metric.RelativePinAlgebra
+module
+
+public import QICLean.ManyBody.Replica.Label.SubsystemTransport
+public import QICLean.ManyBody.Sites.Placement.Basic
 import QICLean.Representation.TensorPower.MergeMoment
-import QICLean.ManyBody.Entropy.Filter.Stationarity
+import QICLean.Algebra.Matrix.MatrixReindex
+import QICLean.ManyBody.Replica.Metric.Lift
 
 /-!
 # Label functions commute with tensor powers of local operators
@@ -28,7 +31,9 @@ The proofs are written from the paper; no Lean source was adapted.
   `TensorPower.commute_labelObservable_tensorPow_of_disjoint`.
 -/
 
-open Matrix PermutationRepresentation Entropy
+@[expose] public section
+
+open Matrix PermutationRepresentation
 open scoped Kronecker MatrixOrder ComplexOrder
 
 namespace TensorPower
@@ -75,7 +80,6 @@ theorem commute_permOp_subsystemPerm_tensorPow_of_disjoint {k : ℕ} {Q R : Fins
     Commute (permOp (subsystemPerm k (fun v => Fin (n v)) Q) π)
       (tensorPow (k := k) (ManyBody.place R M)) := by
   have hsub : R ⊆ Qᶜ := fun v hv => Finset.mem_compl.mpr (Finset.disjoint_left.mp hRQ hv)
-  have hc := commute_permOp_subsystemPerm_tensorPow_of_subset hsub M π (k := k)
   have hfull := commute_permOp_copyPerm_tensorPow (k := k) (ManyBody.place R M) π
   have hsplit : permOp (copyPerm (∀ v, Fin (n v)) k) π =
       permOp (subsystemPerm k (fun v => Fin (n v)) Q) π *

@@ -3,14 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.UnitaryGroup
+module
+
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Init.EmptyIndex
 import QICLean.Channel.KrausMap.KrausFreedom
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Channel.KrausMap.KrausRepresentation
 
 /-!
 # Unitary freedom of Kraus representations (Wolf Theorem 2.1(4) / Eq. (2.10))
 
 This file restates the directional Kraus-freedom lemmas already proved in
-`TNLean.Channel.KrausRepresentation` and `TNLean.Channel.KrausFreedom` as
+`QICLean.Channel.KrausMap.KrausRepresentation` and `QICLean.Channel.KrausMap.KrausFreedom` as
 iff statements matching Wolf Theorem 2.1(4) (ensemble equivalence, Eq. (2.10)).
 
 ## Main results
@@ -29,6 +35,8 @@ iff statements matching Wolf Theorem 2.1(4) (ensemble equivalence, Eq. (2.10)).
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 2.1(4) and
   Equation (2.10)][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open Matrix Finset BigOperators

@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Cut.RegionTensorSplitting
+module
+
+public import QICLean.ManyBody.Entropy.Cut.SupportedOperatorSchmidtWords
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
 import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
+import QICLean.Analysis.Subspace.ViableSubspaceTensorTransport
 
 /-!
 # Merging viable spaces on actual disjoint regions
@@ -20,6 +25,8 @@ It also contains the following results.
 * `Entropy.measurable_projectionMatrix_regionTensorMerge`: Borel projection of the actual regional
   tensor merge.
 -/
+
+@[expose] public section
 
 section RegionalTensorMerge
 

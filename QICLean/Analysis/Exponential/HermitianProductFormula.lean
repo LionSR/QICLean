@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Exponential.ProductFormula
+module
+
+public import QICLean.Analysis.Exponential.ProductFormula
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Exponential.HermitianUnitaryPath
 import QICLean.Analysis.Exponential.MatrixFilter
 
 /-!
@@ -32,6 +36,8 @@ and conjugating an operator `A` at most doubles the error, times `‖A‖`.
 * `ProductFormula.norm_lieEvolution_sub_le`, `ProductFormula.norm_strangEvolution_sub_le`.
 * `ProductFormula.norm_lieEvolution_conj_sub_le`, `ProductFormula.norm_strangEvolution_conj_sub_le`.
 -/
+
+@[expose] public section
 
 open Matrix SpectralFilter
 open scoped Matrix.Norms.L2Operator

@@ -177,7 +177,7 @@
     \lean{PauliDissipation.q3_exp_threshold_of_logarithmic_time}
     \leanok
     \uses{def:trace_norm, def:quantum_relative_entropy}
-    Let $N\in\N$ with $N\ge1$, let $p\ge0$ and $\gamma_*>0$, and let
+    Let $N\in\N$ with $N\ge1$, let $p\in\R$ and $\gamma_*>0$, and let
     $\rho_t=\Phi_t(\rho)$ for matrices $\rho,\omega\in\MN{2^N}$.
     Assume at the time under consideration that
     \begin{align}
@@ -222,8 +222,6 @@
 %% ---------------------------------------------------------
 
 %% Source: \cite[Section~7.1, Proposition~7.5]{Wolf2012Quantum}.
-\subsection{Auxiliary spectral and semigroup lemmas}
-
 \begin{definition}[Quantum dynamical semigroup]
     \label{def:is_quantum_dyn_semigroup_ch12}
     \lean{IsQuantumDynSemigroup}\leanok
@@ -232,24 +230,7 @@
     time slices are quantum channels for every $t \ge 0$.
 \end{definition}
 
-\begin{theorem}[Semigroup power identity]
-    \lean{semigroup_pow}\leanok
-    \uses{def:exp_semigroup_ch12}
-    For $t\ge 0$ and $n\in\N$, one has $T_{nt}=(T_t)^n$.
-\end{theorem}
-
-\begin{proof}\leanok
-    Induct on $n$, using $T_0=\Id$ and $T_{(n+1)t}=T_{nt}T_t$.
-\end{proof}
-
-\begin{lemma}[Density matrices are nonzero]
-    \lean{ne_zero_of_mem_densityMatrices'}\leanok
-    Every density matrix is nonzero.
-\end{lemma}
-
-\begin{proof}\leanok
-    A density matrix has trace one, whereas the zero matrix has trace zero.
-\end{proof}
+\subsection{Spectral mapping}
 
 \begin{theorem}[Generator eigenvectors along the exponential semigroup]
     \lean{expSemigroup_apply_eigenvector}\leanok
@@ -261,233 +242,12 @@
     into the exponential series gives $e^{tL}(X)=e^{t\mu}X$.
 \end{proof}
 
-\begin{theorem}[Spectral mapping for semigroup generators]
-    \lean{eigenvalue_exp_of_eigenvalue_generator}\leanok
-    If $\mu$ is in the spectrum of $L$, then $e^{t\mu}$ is in the spectrum
-    of $e^{tL}$.
-\end{theorem}
-
-\begin{proof}\leanok
-    In finite dimensions a spectral value has a nonzero eigenvector.
-    The exponential acts on its eigenline by $e^{t\mu}$.
-\end{proof}
-
-\begin{theorem}[Root-of-unity rigidity at irrationally related times]
-    \label{thm:root_of_unity_irrational_rescaling_ch12}
-    \lean{eq_zero_of_exp_mul_I_isRootOfUnity_of_irrational_rescaling,
-        eq_zero_of_exp_mul_I_isRootOfUnity_one_pi}\leanok
-    More generally, if $\alpha$ is irrational and both $e^{i\theta}$ and
-    $e^{i\alpha\theta}$ are roots of unity, then $\theta=0$.  In particular,
-    if both $e^{i\theta}$ and $e^{i\pi\theta}$ are roots of unity, then
-    $\theta=0$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    The two root relations give $p_1\theta=2\pi k_1$ and
-    $p_2\alpha\theta=2\pi k_2$.  If $\theta\ne0$, their quotient expresses
-    $\alpha$ as a rational number.  The specialization $\alpha=\pi$ is the
-    irrational rescaling used by Wolf.
-\end{proof}
-
-\begin{theorem}[Peripheral generator eigenvalues are purely imaginary]
-    \lean{re_eq_zero_of_peripheral_generator}\leanok
-    If $\mu\in\C$ satisfies $|e^{t_0\mu}|=1$ for some $t_0>0$, then
-    $\operatorname{Re}\mu=0$.
-\end{theorem}
-
-\begin{proof}\leanok
-    The equality $|e^{t_0\mu}|=1$ gives $e^{t_0\operatorname{Re}\mu}=1$.
-    Injectivity of the real exponential and $t_0>0$ imply
-    $\operatorname{Re}\mu=0$.
-\end{proof}
-
-\begin{theorem}[Peripheral cardinality bound]
-    \lean{peripheral_card_le_finrank}\leanok
-    The number of peripheral eigenvalues is bounded by $\dim(\MN{D})$.
-\end{theorem}
-
-\begin{proof}\leanok
-    Choose one eigenvector for each distinct peripheral eigenvalue.
-    Eigenvectors with distinct eigenvalues are linearly independent,
-    so their number is at most the dimension.
-\end{proof}
-
-\begin{theorem}[Bounded order under peripheral power-closure]
-    \lean{bounded_root_of_peripheral_closed_powers}\leanok
-    If all powers of a peripheral eigenvalue remain peripheral, then some
-    positive power not exceeding $\dim(\MN{D})$ equals $1$.
-\end{theorem}
-
-\begin{proof}\leanok
-    With $m=\dim\bigl(\MN{D}\bigr)$, the $m+1$ powers $1,\mu,\ldots,\mu^m$ all
-    lie in a set of at most $m$ elements. If $\mu^i=\mu^j$ with $i<j$,
-    cancellation gives $\mu^{j-i}=1$.
-\end{proof}
-
-\begin{theorem}[Peripheral powers stay peripheral under irreducibility]
-    \lean{peripheral_powers_closed_of_irreducible_channel_with_fixed}\leanok
-    For an irreducible channel with faithful fixed point, every power of a
-    peripheral eigenvalue is again peripheral.
-\end{theorem}
-
-\begin{proof}\leanok
-    Conjugating by the invertible $\sigma^{1/2}$ produces a similar unital
-    Kraus map whose adjoint fixes $\sigma$. A peripheral eigenmatrix lies
-    in its multiplicative domain by the faithful fixed-point Schwarz
-    equality, and irreducibility makes the eigenmatrix invertible. Its
-    powers therefore give nonzero eigenmatrices for the powers of the
-    eigenvalue. Similarity preserves the spectrum.
-\end{proof}
-
-\begin{theorem}[Primitive powers annihilate trace-zero matrices]
-    \label{thm:primitive_channel_pow_tendsto_zero_ch12}
-    \lean{primitive_channel_pow_tendsto_zero_of_trace_zero}\leanok
-    If $E$ is an irreducible primitive channel with faithful fixed density $\sigma$,
-    then $E^n(X)\to 0$ for every matrix $X$ with $\tr(X)=0$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    Decompose $E^n$ into the fixed-point projection and its complementary part.
-    On the complement, every eigenvalue has modulus $<1$, so the complementary powers
-    tend to $0$; the trace-zero hypothesis removes the fixed-point component.
-\end{proof}
-
-\begin{theorem}[Fixed points of an irreducible channel are trace multiples]
-    \label{thm:fixedPoint_eq_trace_smul_irreducible_channel_ch12}
-    \lean{fixedPoint_eq_trace_smul_of_irreducible_channel}\leanok
-    If $E$ is an irreducible channel with faithful fixed density $\sigma$, then every
-    nonzero fixed point $V$ of $E$ satisfies $V=\tr(V)\sigma$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    Subtract the trace multiple $\tr(V)\sigma$ and apply the vanishing theorem for
-    trace-zero fixed points of an irreducible channel.
-\end{proof}
-
-\begin{corollary}[Nonzero fixed points have nonzero trace]
-    \label{cor:trace_ne_zero_fixedpoint_irreducible_channel_ch12}
-    \lean{trace_ne_zero_of_nonzero_fixedPoint_of_irreducible_channel}\leanok
-    Every nonzero fixed point of an irreducible channel has nonzero trace.
-\end{corollary}
-
-\begin{proof}
-    \leanok
-    Otherwise the preceding theorem would force the fixed point to vanish.
-\end{proof}
-
-\begin{theorem}[Peripheral eigenvectors become periodic fixed points]
-    \label{thm:peripheral_power_fixed_eigenvector_ch12}
-    \lean{exists_power_fixed_eigenvector_of_peripheral}\leanok
-    For every positive time $t$, a quantum dynamical semigroup irreducible at every
-    positive time has the following property: every peripheral eigenvalue $\mu$ of $T_t$
-    admits a nonzero eigenvector $V$ and a positive integer $p$ such that
-    $T_t(V)=\mu V$ and $T_{pt}(V)=V$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    Peripheral powers remain peripheral for an irreducible channel with faithful fixed point.
-    The bounded-order lemma then gives $\mu^p=1$, and the semigroup power identity turns the
-    eigenvector equation for $T_t$ into a fixed-point equation for $T_{pt}$.
-\end{proof}
-
-\begin{theorem}[Peripheral eigenvectors with nonzero trace]
-    \label{thm:peripheral_trace_ne_zero_eigenvector_ch12}
-    \lean{exists_trace_ne_zero_eigenvector_of_peripheral}\leanok
-    For every positive time $t$, under the same hypotheses every peripheral eigenvalue
-    of $T_t$ has a nonzero eigenvector with nonzero trace.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:peripheral_power_fixed_eigenvector_ch12}
-    Apply Theorem~\ref{thm:peripheral_power_fixed_eigenvector_ch12} and then use the previous
-    corollary at the irreducible time $pt$.
-\end{proof}
-
-\begin{theorem}[Trace-preserving eigenvectors force eigenvalue $1$]
-    \label{thm:eigenvalue_eq_one_trace_preserving_eigenvector_ch12}
-    \lean{eigenvalue_eq_one_of_trace_preserving_eigenvector}\leanok
-    If $E$ is trace-preserving, $E(V)=\mu V$, and $\tr(V)\ne 0$, then $\mu=1$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    Take traces in $E(V)=\mu V$ and use trace preservation.
-\end{proof}
-
-\begin{theorem}[Peripheral collapse under irreducibility at all times]
-    \label{thm:peripheral_eq_one_irreducible_all_ch12}
-    \lean{peripheral_eq_one_of_irreducible_all}\leanok
-    If a quantum dynamical semigroup is irreducible at every positive time, then every
-    peripheral eigenvalue of every positive-time slice equals $1$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:eigenvalue_eq_one_trace_preserving_eigenvector_ch12,
-        thm:peripheral_trace_ne_zero_eigenvector_ch12}
-    Combine Theorem~\ref{thm:peripheral_trace_ne_zero_eigenvector_ch12} with
-    Theorem~\ref{thm:eigenvalue_eq_one_trace_preserving_eigenvector_ch12}.
-\end{proof}
-
-\begin{theorem}[Primitivity from irreducibility at all times]
-    \label{thm:primitive_of_irreducible_all_ch12}
-    \lean{primitive_of_irreducible_all}\leanok
-    If a quantum dynamical semigroup is irreducible at every positive time, then every
-    positive-time slice is primitive.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:peripheral_eq_one_irreducible_all_ch12}
-    The unique faithful fixed density gives the one-dimensional peripheral spectrum criterion,
-    and Theorem~\ref{thm:peripheral_eq_one_irreducible_all_ch12} collapses the peripheral set
-    to $\{1\}$.
-\end{proof}
-
-\begin{remark}[Semigroup irreducible/primitive equivalence]\leanok
-    The semigroup analog of the irreducible/primitive equivalence
-    starts from one irreducible time slice, identifies the generator kernel,
-    and uses roots of unity at two irrationally related small times to lift
-    irreducibility to the full semigroup
-    (Theorems~\ref{thm:irreducible_semigroup_implies_primitive}
-    and~\ref{thm:qds_irreducible_iff_primitive}).
-\end{remark}
-
-\begin{theorem}[The stationary density is fixed for all times]
-    \label{thm:fixed_density_fixed_for_all_times_ch12}
-    \lean{fixed_density_fixed_for_all_times_of_irreducible_time}\leanok
-    If $t_0>0$, $T_{t_0}$ is irreducible, and $\sigma$ is its unique fixed density
-    matrix, then $T_u(\sigma)=\sigma$ for every $u\ge0$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    By semigroup commutativity,
-    $T_{t_0}(T_u(\sigma))=T_u(T_{t_0}(\sigma))=T_u(\sigma)$,
-    and uniqueness of the fixed density at time $t_0$ identifies
-    $T_u(\sigma)$ with $\sigma$.
-\end{proof}
-
-\begin{theorem}[Fixed points at the irreducible time are trace multiples]
-    \label{thm:fixedPoint_eq_trace_smul_at_irreducible_time_ch12}
-    \lean{fixedPoint_eq_trace_smul_at_irreducible_time}\leanok
-    If $T_{t_0}$ is irreducible with faithful fixed density $\sigma$, then every fixed point
-    $V$ of $T_{t_0}$ satisfies $V=\tr(V)\sigma$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    This is the fixed-point trace-scalar theorem for the irreducible channel $T_{t_0}$.
-\end{proof}
-
 \begin{theorem}[Fixed spaces at sufficiently small times]
     \label{thm:small_time_fixed_space_eq_generator_kernel_ch12}
-    \lean{exists_pos_forall_lt_expSemigroup_fixedPoint_iff_generator_apply_eq_zero}\leanok
+    \lean{exists_pos_forall_lt_expSemigroup_fixedPoint_iff_generator_apply_eq_zero,
+        exists_pos_expSemigroup_fixedPoint_iff_generator_apply_eq_zero,
+        expSemigroupCLM_sub_one_eq_intervalIntegral_mul,
+        exists_pos_forall_lt_intervalIntegral_isUnit_of_continuous_zero_eq_one}\leanok
     \uses{def:exp_semigroup_ch12}
     For every finite-dimensional generator $L$, there is a $\delta>0$ such
     that, for all $0<t<\delta$,
@@ -536,79 +296,33 @@
     $\ker L$.
 \end{proof}
 
+\begin{theorem}[Rational phases are not roots of unity]
+    \label{thm:rational_phase_not_root_of_unity_ch12}
+    \lean{Complex.exp_ofReal_mul_I_pow_ne_one}\leanok
+    If $x\in\R$ and $|x|$ is a positive rational number, then $e^{ix}$ is not a
+    root of unity.
+\end{theorem}
 
-\begin{theorem}[Irreducibility propagates to all positive times]
-    \label{thm:irreducible_all_of_irreducible_time_ch12}
-    \lean{irreducible_all_of_irreducible_time}\leanok
-    \uses{def:is_quantum_dyn_semigroup_ch12}
-    If $T_{t_0}$ is irreducible for some $t_0>0$, then every positive-time slice $T_s$ is
-    irreducible.
+\begin{proof}\leanok
+    A relation $e^{ipx}=1$ with $p\ge1$ gives $p|x|=2\pi k$ for a positive
+    integer $k$, so $\pi$ would be rational.
+\end{proof}
+
+\begin{theorem}[Primitive powers annihilate trace-zero matrices]
+    \label{thm:primitive_channel_pow_tendsto_zero_ch12}
+    \lean{primitive_channel_pow_tendsto_zero_of_trace_zero}\leanok
+    If $E$ is an irreducible primitive channel, then $E^n(X)\to 0$ for every
+    matrix $X$ with $\tr(X)=0$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{thm:fixed_density_fixed_for_all_times_ch12,
-        thm:fixedPoint_eq_trace_smul_at_irreducible_time_ch12,
-        thm:small_time_fixed_space_eq_generator_kernel_ch12,
-        thm:reverse_fixed_space_resonance_ch12,
-        thm:root_of_unity_irrational_rescaling_ch12,
-        thm:peripheral_roots_irreducible_channel}
-    Let $\sigma$ be the unique faithful fixed density of $T_{t_0}$. By
-    Theorem~\ref{thm:fixed_density_fixed_for_all_times_ch12}, it is fixed for all times, and
-    Theorem~\ref{thm:fixedPoint_eq_trace_smul_at_irreducible_time_ch12} makes the fixed-point
-    space of $T_{t_0}$ one-dimensional; hence $\ker L=\C\sigma$.
-    Theorem~\ref{thm:small_time_fixed_space_eq_generator_kernel_ch12} makes
-    $T_u$ irreducible for every sufficiently small $u>0$.  Choose such a $u$
-    for which $\pi u$ is also in this interval.  A purely imaginary generator
-    eigenvalue $\mu$ produces peripheral eigenvalues at both times.  Their
-    roots-of-unity relations and
-    Theorem~\ref{thm:root_of_unity_irrational_rescaling_ch12} force $\mu=0$.
-    Finally, if an arbitrary $T_s$ had a fixed point outside $\ker L$,
-    Theorem~\ref{thm:reverse_fixed_space_resonance_ch12} would produce a
-    nonzero eigenvalue $\mu$ with $e^{s\mu}=1$.  Such a $\mu$ is purely
-    imaginary and has just been excluded.  Thus every fixed point is a scalar
-    multiple of $\sigma$, which gives irreducibility of every $T_s$, $s>0$.
+    Let $\sigma$ be the faithful fixed density and $P(X)=\tr(X)\sigma$. Every
+    eigenvalue of $E-P$ has modulus $<1$, and $E^n=P+(E-P)^n$ for $n\ge1$.
+    Hence $E^n(X)=(E-P)^n(X)\to0$ when $\tr(X)=0$.
 \end{proof}
 
-\begin{theorem}[An irreducible semigroup is primitive]
-    \label{thm:irreducible_semigroup_implies_primitive}
-    \lean{irreducible_semigroup_implies_primitive}\leanok
-    \uses{def:is_quantum_dyn_semigroup_ch12}
-    Let $T_t=e^{tL}$ be a quantum dynamical semigroup.
-    If $T_{t_0}$ is irreducible for some $t_0>0$, then
-    $T_t$ is primitive (and irreducible) for every $t>0$.
-    This is \cite[Proposition~7.5]{Wolf2012Quantum}.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:irreducible_all_of_irreducible_time_ch12,
-        thm:primitive_of_irreducible_all_ch12}
-    First apply Theorem~\ref{thm:irreducible_all_of_irreducible_time_ch12} to propagate
-    irreducibility from the single time $t_0$ to every positive time. Then apply
-    Theorem~\ref{thm:primitive_of_irreducible_all_ch12} to conclude primitivity of every
-    positive-time slice.
-\end{proof}
-
-\begin{theorem}[Irreducibility iff primitivity for a quantum dynamical semigroup]
-    \label{thm:qds_irreducible_iff_primitive}
-    \lean{qds_irreducible_iff_primitive}\leanok
-    \uses{def:is_quantum_dyn_semigroup_ch12}
-    For a quantum dynamical semigroup $T_t=e^{tL}$,
-    \begin{align}
-        (\exists\, t_0>0,\ T_{t_0}\ \text{irreducible})
-        &\iff
-        (\forall\, t>0,\ T_t\ \text{primitive and irreducible}).
-        \label{eq:semigroup_qds_equiv}
-    \end{align}
-    This is \cite[Proposition~7.5]{Wolf2012Quantum}.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:irreducible_semigroup_implies_primitive}
-    Forward: apply Theorem~\ref{thm:irreducible_semigroup_implies_primitive}.
-    Reverse: take $t_0=1$ (or any positive time); the right-hand side
-    already includes irreducibility of $T_t$ for every $t>0$.
-\end{proof}
+\subsection{The generator kernel and its consequences}
 
 \begin{definition}[Faithful relaxation and a simple faithful kernel]
     \label{def:qds_faithful_relaxation}
@@ -625,16 +339,89 @@
     of a positive-definite density matrix.
 \end{definition}
 
+\begin{theorem}[An irreducible slice determines the generator kernel]
+    \label{thm:simple_kernel_of_irreducible_time_ch12}
+    \lean{exists_hasSimpleKernel_of_irreducible_time}\leanok
+    \uses{def:is_quantum_dyn_semigroup_ch12, def:qds_faithful_relaxation}
+    Let $T_t=e^{tL}$ be a quantum dynamical semigroup and let $T_{t_0}$ be
+    irreducible for some $t_0>0$. Then $L$ has a simple faithful kernel.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Let $\sigma$ be the unique fixed density of $T_{t_0}$; it is positive
+    definite. By commutativity, $T_u(\sigma)$ is a fixed density of $T_{t_0}$
+    for every $u\ge0$, hence $T_u(\sigma)=\sigma$, and therefore
+    $L(\sigma)=0$. Conversely, every element of $\ker L$ is a fixed point of the
+    irreducible channel $T_{t_0}$, hence a multiple of $\sigma$.
+\end{proof}
+
+\begin{theorem}[No imaginary generator eigenvalues]
+    \label{thm:no_imaginary_eigenvalue_simple_kernel_ch12}
+    \lean{HasSimpleKernel.eq_zero_of_hasEigenvalue_of_re_eq_zero,
+        HasSimpleKernel.isIrreducibleMap_of_forall_fixedPoint}\leanok
+    \uses{def:is_quantum_dyn_semigroup_ch12, def:qds_faithful_relaxation}
+    Let $T_t=e^{tL}$ be a quantum dynamical semigroup and let a
+    positive-definite matrix $\sigma$ span $\ker L$.
+    \begin{enumerate}
+        \item If $t>0$ and every fixed point of $T_t$ lies in $\ker L$, then
+              $T_t$ is irreducible.
+        \item If $\mu$ is an eigenvalue of $L$ and $\operatorname{Re}\mu=0$,
+              then $\mu=0$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:small_time_fixed_space_eq_generator_kernel_ch12,
+        thm:rational_phase_not_root_of_unity_ch12,
+        thm:peripheral_roots_irreducible_channel}
+    In the first statement $\sigma$ is a positive-definite fixed point of $T_t$
+    and every fixed point is a multiple of it, so $T_t$ is irreducible.
+
+    For the second, let $\mu=i\theta$ with $\theta\ne0$. By
+    Theorem~\ref{thm:small_time_fixed_space_eq_generator_kernel_ch12} the first
+    statement applies to $T_u$ for all sufficiently small $u>0$. Choose such a
+    $u$ for which $u|\theta|$ is rational. Then $e^{iu\theta}$ is a peripheral
+    eigenvalue of the irreducible channel $T_u$, hence a root of unity by
+    Theorem~\ref{thm:peripheral_roots_irreducible_channel}. This contradicts
+    Theorem~\ref{thm:rational_phase_not_root_of_unity_ch12}. Wolf compares two
+    small times with irrational ratio instead.
+\end{proof}
+
+\begin{theorem}[An irreducible semigroup is primitive]
+    \label{thm:irreducible_semigroup_implies_primitive}
+    \lean{HasSimpleKernel.isPrimitive_and_isIrreducibleMap,
+        irreducible_semigroup_implies_primitive}\leanok
+    \uses{def:is_quantum_dyn_semigroup_ch12, def:qds_faithful_relaxation}
+    Let $T_t=e^{tL}$ be a quantum dynamical semigroup. If a positive-definite
+    matrix spans $\ker L$, or if $T_{t_0}$ is irreducible for some $t_0>0$, then
+    $T_t$ is primitive and irreducible for every $t>0$.
+    This is part of \cite[Proposition~7.5]{Wolf2012Quantum}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:simple_kernel_of_irreducible_time_ch12,
+        thm:no_imaginary_eigenvalue_simple_kernel_ch12,
+        thm:reverse_spectral_mapping_exp_ch12,
+        thm:reverse_fixed_space_resonance_ch12}
+    By Theorem~\ref{thm:simple_kernel_of_irreducible_time_ch12} it suffices to
+    treat the first case. Let $t>0$. An eigenvalue of $T_t$ of modulus one has the
+    form $e^{t\mu}$ with $\mu$ an eigenvalue of $L$
+    (Theorem~\ref{thm:reverse_spectral_mapping_exp_ch12}), and
+    $|e^{t\mu}|=1$ gives $\operatorname{Re}\mu=0$, so $\mu=0$ by
+    Theorem~\ref{thm:no_imaginary_eigenvalue_simple_kernel_ch12}. Hence $1$ is the
+    only peripheral eigenvalue of $T_t$. A fixed point of $T_t$ outside $\ker L$
+    would give, by Theorem~\ref{thm:reverse_fixed_space_resonance_ch12}, a nonzero
+    eigenvalue $\mu$ of $L$ with $e^{t\mu}=1$, which is again excluded. Thus all
+    fixed points of $T_t$ lie in $\ker L$, and $T_t$ is irreducible.
+\end{proof}
+
 \begin{theorem}[Irreducibility implies primitivity]
     \label{thm:wolf_prop_7_5_full_equivalence}
     \lean{wolf_prop_7_5_full_equivalence,
-        trace_zero_tendsto_zero_of_primitive_unit_slice,
-        relaxation_and_simple_kernel_of_irreducible_time,
-        irreducible_unit_of_relaxesTo,
-        exists_irreducible_time_of_simple_kernel,
-        exists_pos_expSemigroup_fixedPoint_iff_generator_apply_eq_zero,
-        expSemigroupCLM_sub_one_eq_intervalIntegral_mul,
-        exists_pos_intervalIntegral_isUnit_of_continuous_zero_eq_one}\leanok
+        HasSimpleKernel.relaxesTo,
+        irreducible_unit_of_relaxesTo}\leanok
     \uses{def:qds_faithful_relaxation,
         def:is_quantum_dyn_semigroup_ch12}
     Let $T_t=e^{tL}$, $t\in\R_+$, be a norm-continuous dynamical semigroup
@@ -654,31 +441,26 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:qds_irreducible_iff_primitive}
-    Conditions~1--3 follow from
-    Theorem~\ref{thm:qds_irreducible_iff_primitive}.  For condition~4, fix the
-    faithful stationary density $\rho_\infty$ of an irreducible slice.  The
-    powers of the primitive unit-time slice send every trace-zero matrix to
-    zero.  Writing $t=\lfloor t\rfloor+(t-\lfloor t\rfloor)$ and using the
-    uniform bound on the residual interval $[0,1]$ gives the continuous-time
-    limit.
+    \uses{thm:simple_kernel_of_irreducible_time_ch12,
+        thm:irreducible_semigroup_implies_primitive,
+        thm:primitive_channel_pow_tendsto_zero_ch12,
+        thm:isIrreducibleMap_fixed_density_posDef}
+    Condition~1 implies condition~5 by
+    Theorem~\ref{thm:simple_kernel_of_irreducible_time_ch12}, and condition~5
+    implies conditions~2 and~3 by
+    Theorem~\ref{thm:irreducible_semigroup_implies_primitive}; each of these
+    contains condition~1.
 
-    Relaxation excludes a proper invariant compression: such a compression
-    would contain a density matrix fixed at every integer time, which would
-    have to equal the positive-definite limit.
+    Let condition~5 hold and let $\rho$ be a density matrix. The powers of the
+    primitive channel $T_1$ send $\rho-\rho_\infty$ to zero
+    (Theorem~\ref{thm:primitive_channel_pow_tendsto_zero_ch12}). Writing
+    $t=\lfloor t\rfloor+(t-\lfloor t\rfloor)$ and using the uniform bound on
+    $T_s$ for $s\in[0,1]$ gives condition~4.
 
-    For the implication from condition~5 to condition~1, choose $t_0>0$ so
-    that the fixed-point space of $e^{t_0L}$ is precisely $\ker L$.  Such a
-    time exists because
-    \begin{align}
-        e^{tL}-\Id
-        &=\left(\int_0^t e^{sL}\,ds\right)L,
-    \end{align}
-    and the integral factor is invertible for all sufficiently small positive
-    $t$.  Thus $e^{t_0L}$ has the unique fixed direction
-    $\C\rho_\infty$, with $\rho_\infty>0$, and is irreducible by
-    Theorem~6.4.  Conversely, $\ker L$ is contained in the fixed-point space
-    of every $e^{tL}$, so an irreducible slice forces condition~5.
+    Let condition~4 hold. A fixed density of $T_1$ is fixed at every integer time,
+    so it equals the positive-definite limit $\rho_\infty$. By
+    Theorem~\ref{thm:isIrreducibleMap_fixed_density_posDef} the channel $T_1$ is
+    irreducible, which is condition~1.
 \end{proof}
 
 %% ---------------------------------------------------------

@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
 import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-import QICLean.Analysis.Subspace.ViableSubspace
 import QICLean.Probability.Sampling.ViableSubspaceRandomSampling
-import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
+import QICLean.Analysis.Subspace.FamilyImage
 
 /-!
 # The bootstrapping step for viable subspaces
@@ -41,6 +44,8 @@ is `e^{Õ(γ⁻¹ log³ d)} ≥ 2`. Documented in `docs/paper-gaps/alvv16_bootst
 * `Submodule.exists_isViable_finrank_le_half`: one bootstrapping step.
 * `Submodule.exists_isViable_finrank_lt_of_bootstrap`: Proposition `prop:albootstrap-dg`.
 -/
+
+@[expose] public section
 
 open scoped TensorProduct InnerProductSpace
 open TensorProduct Module
@@ -91,10 +96,10 @@ theorem exists_isViable_finrank_le_half {D : ℕ} {Δ : ℝ} {T T' : Submodule �
     {W : Submodule ℂ M} (hW : IsViable 0.015 W T) (hq : 4 * D ^ 2 ≤ finrank ℂ W)
     (hη : bootstrapFailure D (finrank ℂ W) (finrank ℂ T') < 1) :
     ∃ S : Submodule ℂ M, finrank ℂ S ≤ finrank ℂ W / 2 ∧ IsViable 0.015 S T := by
-  set q := finrank ℂ W with hq_def
+  set q := finrank ℂ W
   set s := q / (2 * D ^ 2) with hs_def
   have hD2 : 0 < 2 * D ^ 2 := by positivity
-  have hs1 : 1 ≤ s := (Nat.le_div_iff_mul_le hD2).mpr (by nlinarith)
+  have hs1 : 1 ≤ s := (Nat.le_div_iff_mul_le hD2).mpr (by linarith)
   have hsq : s ≤ q := Nat.div_le_self _ _
   -- `W` is `0.04`-viable for `T'`.
   have hW' : IsViable 0.04 W T' :=
@@ -125,7 +130,7 @@ theorem exists_isViable_finrank_le_half {D : ℕ} {Δ : ℝ} {T T' : Submodule �
     have h2 := Nat.mod_lt q hD2
     have h3 : q ≤ 4 * D ^ 2 * s := by
       rw [← hs_def] at h1
-      nlinarith
+      linarith
     exact_mod_cast h3
   have hDpos : (0 : ℝ) < D := by
     have : 0 < D := by omega
@@ -136,7 +141,7 @@ theorem exists_isViable_finrank_le_half {D : ℕ} {Δ : ℝ} {T T' : Submodule �
       _ ≤ (D : ℝ) ^ 8 := by gcongr
   have hδ'lb : 0.03 / (D : ℝ) ^ 2 ≤ δ' := by
     rw [hδ'_def, div_le_div_iff₀ (by positivity) (by positivity)]
-    nlinarith
+    linarith
   have hbound : Δ / δ' ^ 2 ≤ 0.0025 := by
     rcases le_or_gt Δ 0 with hΔ0 | hΔ0
     · exact (div_nonpos_of_nonpos_of_nonneg hΔ0 (sq_nonneg _)).trans (by norm_num)
@@ -146,12 +151,11 @@ theorem exists_isViable_finrank_le_half {D : ℕ} {Δ : ℝ} {T T' : Submodule �
         field_simp
         ring
       have h3 : Δ * (D : ℝ) ^ 4 * 256 ≤ 0.00001 := by
-        have : Δ * (D : ℝ) ^ 4 * (D : ℝ) ^ 8 = (D : ℝ) ^ 12 * Δ := by ring
-        nlinarith [mul_pos hΔ0 (pow_pos hDpos 4)]
+        nlinarith only [hΔ, hD8]
       rw [h2] at h1
       refine h1.trans ?_
       rw [div_le_iff₀ (by norm_num)]
-      nlinarith
+      linarith
   -- back to `T`
   have hST : IsViable 0.015 (⨆ i, W'.map (A i : M →ₗ[ℂ] M)) T :=
     (IsCloseTo.trans (hS.of_le hbound) hT'T (by norm_num)).of_le (by norm_num)
@@ -168,7 +172,7 @@ theorem exists_isViable_finrank_le_half {D : ℕ} {Δ : ℝ} {T T' : Submodule �
         rw [Nat.le_div_iff_mul_le (by norm_num)]
         have := Nat.div_mul_le_self q (2 * D ^ 2)
         rw [← hs_def] at this
-        nlinarith
+        linarith
 
 /-- **Proposition `prop:albootstrap-dg`** (abstract form; arXiv:1602.08828v2, lines 1062–1075).
 Under the data of Theorem `t:ais` (`D ≥ 2` operators improving viability for `T'`, `T'` mutually
@@ -196,7 +200,7 @@ theorem exists_isViable_finrank_lt_of_bootstrap {D : ℕ} {Δ : ℝ}
     · obtain ⟨S, hSdim, hS⟩ := exists_isViable_finrank_le_half hTT' hT'T A hA hD hΔ hW
         (hWn ▸ hq₁.trans hn) (hWn ▸ hcond n hn)
       have hn1 : 1 ≤ n := by
-        have : 1 ≤ 4 * D ^ 2 := by nlinarith
+        have : 1 ≤ 4 * D ^ 2 := by nlinarith only [hD]
         omega
       exact ih _ (by rw [hWn] at hSdim; omega) S rfl hS
 
@@ -233,7 +237,7 @@ theorem bootstrap_sample_floor_lower_bound (D q : ℕ)
   have hdenR : 0 < 4 * (D : ℝ) ^ 2 :=
     mul_pos (by norm_num) (pow_pos hDR 2)
   change (q : ℝ) / (4 * (D : ℝ) ^ 2) ≤ (s : ℝ)
-  exact (div_le_iff₀ hdenR).mpr (by nlinarith only [hcast])
+  exact (div_le_iff₀ hdenR).mpr (by linarith only [hcast])
 
 /-- The covering-net base in the ALVV bootstrap is at most linear in the
 operator-family parameter. This is an auxiliary numerical estimate for
@@ -259,13 +263,13 @@ private theorem bootstrap_net_base_le (D q : ℕ)
   have hsample : (q : ℝ) ≤ 4 * (D : ℝ) ^ 2 * s := by
     have h := (div_le_iff₀ hD4).mp (bootstrap_sample_floor_lower_bound D q hD hq)
     change (q : ℝ) ≤ s * (4 * (D : ℝ) ^ 2) at h
-    nlinarith only [h]
+    linarith only [h]
   have hx : 1 / (100 * (D : ℝ) ^ 2) ≤ x := by
     dsimp only [x]
     apply (le_div_iff₀ hq8).mpr
     rw [one_div_mul_eq_div]
     apply (div_le_iff₀ hD100).mpr
-    nlinarith only [hsample, hqR.le]
+    linarith only [hsample, hqR.le]
   have hsqrt : 1 / (10 * (D : ℝ)) ≤ Real.sqrt x := by
     apply Real.le_sqrt_of_sq_le
     calc
@@ -344,7 +348,7 @@ private theorem bootstrap_logarithmic_budget_mul (d r q : ℝ)
           (mul_nonneg (by norm_num) (sq_nonneg d))
       _ = 10752 * r * d ^ 3 := by ring
       _ ≤ q := hpolynomial
-  nlinarith only [hlogq, hlognet]
+  linarith only [hlogq, hlognet]
 
 /-- Above a sufficient polynomial dimension threshold, the corrected bootstrap
 failure decays exponentially in the dimension. The estimate includes a
@@ -380,7 +384,7 @@ theorem bootstrapFailure_le_exp_neg_of_ge_mul_pow (D r q : ℕ)
       (mul_pos (by norm_num : (0 : ℝ) < 4) (pow_pos hDR 2))).mp
       (bootstrap_sample_floor_lower_bound D q hD hq4)
     change (q : ℝ) ≤ s * (4 * (D : ℝ) ^ 2) at h
-    nlinarith only [h]
+    linarith only [h]
   have hqcast : ((max 1 r : ℕ) : ℝ) * (D : ℝ) ^ 24 ≤ (q : ℝ) := by
     have h : ((max 1 r * D ^ 24 : ℕ) : ℝ) ≤ (q : ℝ) := Nat.cast_le.mpr hq
     norm_num only [Nat.cast_mul, Nat.cast_pow] at h
@@ -389,12 +393,12 @@ theorem bootstrapFailure_le_exp_neg_of_ge_mul_pow (D r q : ℕ)
     (Nat.ofNat_le_cast.mpr hD) (Nat.one_le_cast.mpr hr) hqcast
   have hD2R : (2 : ℝ) ≤ D := Nat.ofNat_le_cast.mpr hD
   have hlogbase : 0 ≤ Real.log (21 * (D : ℝ)) :=
-    Real.log_nonneg (by nlinarith only [hD2R])
+    Real.log_nonneg (by linarith only [hD2R])
   have hrle : (r : ℝ) ≤ ((max 1 r : ℕ) : ℝ) :=
     Nat.cast_le.mpr (le_max_right _ _)
   have hcost : 2 * (r : ℝ) * Real.log (21 * (D : ℝ)) + Real.log (q : ℝ) ≤
       2 * ((max 1 r : ℕ) : ℝ) * Real.log (21 * (D : ℝ)) + Real.log (q : ℝ) := by
-    nlinarith only [mul_le_mul_of_nonneg_right hrle hlogbase]
+    linarith only [mul_le_mul_of_nonneg_right hrle hlogbase]
   have hbudget' : (2 * (r : ℝ) * Real.log (21 * (D : ℝ)) + Real.log (q : ℝ)) *
       (256 * (D : ℝ) ^ 2) ≤ 2 * q :=
     (mul_le_mul_of_nonneg_right hcost hden.le).trans hbudget
@@ -407,7 +411,7 @@ theorem bootstrapFailure_le_exp_neg_of_ge_mul_pow (D r q : ℕ)
       field_simp [hDR.ne']
       ring
     rw [hcancel]
-    nlinarith only [hbudget', hsample]
+    linarith only [hbudget', hsample]
   have hnet : net ≤ 21 * (D : ℝ) := bootstrap_net_base_le D q hD hq4
   have hnet0 : 0 ≤ net :=
     add_nonneg zero_le_one (div_nonneg (by norm_num) (Real.sqrt_nonneg _))
@@ -415,7 +419,7 @@ theorem bootstrapFailure_le_exp_neg_of_ge_mul_pow (D r q : ℕ)
   have hexp : (21 * (D : ℝ)) ^ (2 * r) * (q : ℝ) * Real.exp (-(s / 16)) =
       Real.exp (((2 * r : ℕ) : ℝ) * Real.log (21 * (D : ℝ)) +
         Real.log (q : ℝ) - s / 16) := by
-    rw [sub_eq_add_neg, Real.exp_add, Real.exp_add, Real.exp_nat_mul,
+    rw [sub_eq_add_neg, Real.exp_add, Real.exp_add, Real.exp_natCast_mul,
       Real.exp_log (mul_pos (by norm_num : (0 : ℝ) < 21) hDR), Real.exp_log hqR]
   change net ^ (2 * r) * (q : ℝ) * Real.exp (-(s / 16)) ≤ _
   calc
@@ -503,11 +507,11 @@ theorem improving_error_le_inverse_scale (m D : ℕ) (Delta : ℝ)
   · have hDelta0 : 0 < Delta := lt_of_not_ge hDelta
     have hcross : Delta * (m : ℝ) ≤ 0.00001 := by
       have h := mul_le_mul_of_nonneg_right hcast hDelta0.le
-      nlinarith only [h, hbudget]
+      linarith only [h, hbudget]
     apply (div_le_iff₀ (by norm_num : 0 < (1 - (0.04 : ℝ)) ^ 2)).mpr
     rw [one_div_mul_eq_div]
     apply (le_div_iff₀ (mul_pos (by norm_num : (0 : ℝ) < 8) hm0)).mpr
-    nlinarith only [hcross]
+    linarith only [hcross]
 
 section
 
@@ -544,7 +548,7 @@ theorem viable_enlargement_of_close_improving_target
   have hm0 : 0 < (m : ℝ) := lt_of_lt_of_le zero_lt_one hm1
   have heps : 1 / (200 * (m : ℝ)) ≤ 0.005 := by
     apply (div_le_iff₀ (mul_pos (by norm_num : (0 : ℝ) < 200) hm0)).mpr
-    nlinarith only [hm1]
+    linarith only [hm1]
   have hGTmap := (isCloseTo_map_iff u).mpr hGT
   have hTGmap := (isCloseTo_map_iff u).mpr hTG
   have hstart : IsViable (F := E) 0.04 W0 (T.map u.toLinearEquiv.toLinearMap) :=
@@ -656,9 +660,9 @@ theorem exists_bootstrapFailure_polynomial_threshold
   have hNR : 0 ≤ (N : ℝ) := Nat.cast_nonneg N
   have hX : 2 ≤ X := by dsimp only [X]; linarith only [hNR]
   have hX0 : 0 < X := by linarith only [hX]
-  have hXsq : 1 ≤ X ^ 2 := by nlinarith only [hX, sq_nonneg (X - 1)]
+  have hXsq : 1 ≤ X ^ 2 := by linarith only [hX, sq_nonneg (X - 1)]
   have hlogX : Real.log X ≤ X ^ 2 := by
-    nlinarith only [Real.log_le_sub_one_of_pos hX0, hX, sq_nonneg (X - 1)]
+    linarith only [Real.log_le_sub_one_of_pos hX0, hX, sq_nonneg (X - 1)]
   have hQreal : (K : ℝ) * ((r : ℝ) + 1) * X ^ 2 ≤ (Q : ℝ) := by
     change (K : ℝ) * ((r : ℝ) + 1) * ((N : ℝ) + 2) ^ 2 ≤ (Q : ℝ)
     exact_mod_cast hQ
@@ -674,7 +678,7 @@ theorem exists_bootstrapFailure_polynomial_threshold
       ((a : ℝ) + |Real.log eta| + 1) * X ^ 2 := by
     have ha := mul_le_mul_of_nonneg_left hlogX (Nat.cast_nonneg a)
     have he := mul_le_mul_of_nonneg_left hXsq (abs_nonneg (Real.log eta))
-    nlinarith only [ha, he, sq_nonneg X]
+    linarith only [ha, he, sq_nonneg X]
   have hbudget : (a : ℝ) * Real.log X + |Real.log eta| ≤
       (Q : ℝ) / (128 * (D : ℝ) ^ 2) := by
     apply (le_div_iff₀ hden).mpr
@@ -695,7 +699,7 @@ theorem exists_bootstrapFailure_polynomial_threshold
       rw [neg_div]
       linarith only [hbudget, neg_le_abs (Real.log eta)]
     _ = eta / X ^ a := by
-      rw [Real.exp_sub, Real.exp_log heta, Real.exp_nat_mul, Real.exp_log hX0]
+      rw [Real.exp_sub, Real.exp_log heta, Real.exp_natCast_mul, Real.exp_log hX0]
 
 end Submodule
 

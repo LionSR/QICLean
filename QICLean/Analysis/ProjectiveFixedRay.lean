@@ -3,10 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Real.ProjectiveDiameterConventions
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import QICLean.Analysis.FixedPoint.CompactConvexFixedPoint
 import QICLean.Analysis.Order.ConePairInterpolation
 import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
-import QICLean.Analysis.Real.ProjectiveDiameterConventions
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
 
 /-!
 # Positive eigenrays at finite interior projective diameter
@@ -15,6 +20,8 @@ Birkhoff's contraction gives uniqueness of a positive eigenray even when the ray
 lies on the boundary. Existence for the interior-pair diameter additionally
 requires that the square of the map is nonzero.
 -/
+
+@[expose] public section
 
 open Set
 open scoped ENNReal
@@ -106,7 +113,7 @@ theorem exists_pos_eigenvector_of_subinvariant [FiniteDimensional ℝ E]
     rw [map_sub, map_smul] at h
     exact h
   obtain ⟨x, hx, hfixed⟩ :=
-    brouwer_fixedPoint_compactConvex_of_finiteDimensional hne hcomp hconv hcont hmaps
+    brouwer_fixedPoint_compactConvex hne hcomp hconv hcont hmaps
   refine ⟨x, hx.1.1, hx₀ hx, e (T x), hp x hx, ?_⟩
   calc
     T x = e (T x) • f x := by simp [f, smul_smul, (hp x hx).ne']
@@ -178,9 +185,8 @@ theorem exists_pos_smul_of_pos_eigenvectors
   have hc := projectiveEDist_map_le_diameter_factor_of_cone_finite
     hs hs hT hu hx hx₀ hy hy₀ hfin
   rw [heq] at hc
-  have hk : projectiveContractionFactor (C.projectiveDiameter C T.toLinearMap) < 1 := by
-    rw [projectiveContractionFactor, ite_eq_right hd, ← ENNReal.ofReal_one]
-    exact (ENNReal.ofReal_lt_ofReal_iff zero_lt_one).2 (Real.tanh_lt_one _)
+  have hk : projectiveContractionFactor (C.projectiveDiameter C T.toLinearMap) < 1 :=
+    projectiveContractionFactor_lt_one hd
   apply (projectiveEDist_eq_zero_iff_exists_pos_smul hs hx hy hx₀ hy₀).1
   by_contra hn
   have hl := ENNReal.mul_lt_mul_right hn hfin hk

@@ -3,19 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.Cut
+public import QICLean.ManyBody.Sites.Support
+public import QICLean.ManyBody.Sites.RegionState
+public import Mathlib.Analysis.Convex.Jensen
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Lattice.ChainCut
 import QICLean.Entropy.Surprisal.MarginalTails
 import QICLean.ManyBody.Sites.SupportedDecomposition
 import QICLean.Analysis.Norm.L2OpNormReindex
-import QICLean.ManyBody.Sites.Cut
-import QICLean.ManyBody.Sites.Support
-import QICLean.ManyBody.Sites.RegionState
-import Mathlib.Analysis.Convex.Jensen
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.ManyBody.Sites.Lattice.ChainCut
 
 /-!
 # Marginal tails for interactions with designated supports
@@ -51,6 +53,8 @@ Independently written from the manuscript; no upstream Lean proof text is reused
 Moved from TNLean, `TNLean/MPS/AreaLaw/Entropy/RenyiEntropy.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexOrder Kronecker Matrix.Norms.L2Operator
@@ -105,7 +109,7 @@ private theorem cut_transport (hsupp : ∀ i, ManyBody.IsSupportedOn (h i) (D i)
     ext a b
     simp [Matrix.sum_apply]
   refine ⟨fun i ↦ (hherm i).submatrix _, fun i ↦ by
-    rw [Matrix.l2_opNorm_reindex_equiv]; exact hnorm i, fun i hi ↦ ?_, fun i _ ↦ ?_,
+    rw [Matrix.l2_opNorm_reindex]; exact hnorm i, fun i hi ↦ ?_, fun i _ ↦ ?_,
     fun i _ ↦ (hsupp i).hasProductDecomposition σ₀ (fun v _ ↦ hn v) (hnorm i),
     by rw [norm_cutVector, hΨ], ?_, ?_⟩
   · simp only [ManyBody.crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and, not_and,
@@ -287,7 +291,7 @@ theorem ManyBody.ChainInteraction.near_one_renyi_entropy_interval_bounds
   have hθ : 0 ≤ J / Δ := div_nonneg hJ hΔ.le
   have hB := ManyBody.one_le_chainBudgetConst q R
   have hs : 1 ≤ Real.sqrt ((1 + J / Δ) * ManyBody.chainBudgetConst q R) :=
-    Real.one_le_sqrt.mpr (by nlinarith [mul_nonneg hθ (zero_le_one.trans hB)])
+    Real.one_le_sqrt.mpr (by linarith [mul_nonneg hθ (zero_le_one.trans hB)])
   have hrad : Entropy.tailRadius (J / Δ) (ManyBody.chainBudgetConst q R) ≤ 1 / 32 := by
     simpa only [Entropy.tailRadius, mul_one] using
       one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 32 * 1)
@@ -326,14 +330,14 @@ theorem ManyBody.ChainInteraction.near_one_renyi_entropy_interval_bounds
       hmoment.trans (by gcongr)
     have hupper : Real.log (Entropy.surprisalMoment p u) / u ≤ S +
         512 * Real.exp 1 * (J / Δ) * ManyBody.chainBudgetConst q R * u :=
-      (div_le_iff₀ hu0).mpr (by nlinarith only [hlog])
+      (div_le_iff₀ hu0).mpr (by linarith only [hlog])
     set s := Real.sqrt ((1 + J / Δ) * ManyBody.chainBudgetConst q R)
     have hu' : u * (32 * s) ≤ 1 :=
       (le_div_iff₀ (by positivity : (0 : ℝ) < 32 * s)).mp hu
     have hs_sq : s ^ 2 = (1 + J / Δ) * ManyBody.chainBudgetConst q R :=
       Real.sq_sqrt (by positivity)
     have hθB : (J / Δ) * ManyBody.chainBudgetConst q R ≤ s ^ 2 := by
-      nlinarith only [hs_sq, hB]
+      linarith only [hs_sq, hB]
     have hc1 : 512 * Real.exp 1 * (J / Δ) * ManyBody.chainBudgetConst q R * u * s ≤
         16 * Real.exp 1 * (J / Δ) * ManyBody.chainBudgetConst q R := by
       nlinarith only [mul_le_mul_of_nonneg_left hu'
@@ -341,7 +345,7 @@ theorem ManyBody.ChainInteraction.near_one_renyi_entropy_interval_bounds
     have hc : 512 * Real.exp 1 * (J / Δ) * ManyBody.chainBudgetConst q R * u ≤
         16 * Real.exp 1 * s :=
       (mul_le_mul_iff_right₀ (zero_lt_one.trans_le hs)).mp (by
-        nlinarith only [hc1, mul_le_mul_of_nonneg_left hθB
+        linarith only [hc1, mul_le_mul_of_nonneg_left hθB
           (by positivity : 0 ≤ 16 * Real.exp 1)])
     have hu1 : u ≠ 1 := ne_of_lt ((hu.trans hrad).trans_lt (by norm_num))
     refine ⟨hlo, hupper, ?_, ?_⟩

@@ -3,15 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.EuclideanDomain.Basic
+import Mathlib.Algebra.EuclideanDomain.Field
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 /-!
 # Explicit parameters for a regional soft-energy estimate
@@ -33,6 +39,8 @@ Figure `fig:generate`, lines 1348–1361, or assert a running time.
 * `Real.exists_soft_truncation_residual_parameters`, `Real.exists_soft_cluster_parameters`:
   existence of soft-truncation residual parameters.
 -/
+
+@[expose] public section
 
 namespace Real
 
@@ -73,7 +81,7 @@ theorem soft_regional_fixed_norm_bound (ell D : ℕ)
   have hlog0 : 0 ≤ log (12 : ℝ) := log_nonneg (by norm_num)
   refine ⟨by dsimp only [A]; positivity, ?_⟩
   dsimp only [A]
-  nlinarith only [hbounds.1, hbounds.2, sq_nonneg ((ell : ℝ) - 21),
+  linarith only [hbounds.1, hbounds.2, sq_nonneg ((ell : ℝ) - 21),
     log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 12)]
 
 /-- The prescribed target accuracy and the literal one-word viability
@@ -103,16 +111,16 @@ theorem soft_regional_filter_precision_bounds (D s : ℕ)
   have ha : a ≤ 3 / (32 * (D : ℝ)) := by
     dsimp only [a]
     exact div_le_div_of_nonneg_left (by norm_num) (by positivity)
-      (by nlinarith only [hpow])
+      (by linarith only [hpow])
   have hsmall : (3 / (32 * (D : ℝ))) ^ 2 / 1048576 ≤
       1 / (1024 * ((D : ℝ) + 1)) := by
     field_simp
-    nlinarith only [hDR, sq_nonneg ((D : ℝ) - 1)]
+    linarith only [hDR, sq_nonneg ((D : ℝ) - 1)]
   have hword : Delta / (1 - (1 / 4 : ℝ)) ^ 2 ≤
       1 / (100 * ((D : ℝ) + 1)) := by
     dsimp only [Delta]
     field_simp
-    nlinarith only [hDR, hDpow]
+    linarith only [hDR, hDpow]
   have ha0 : 0 < a := by dsimp only [a]; positivity
   refine ⟨by dsimp only [tau]; positivity, ?_,
     by dsimp only [Delta]; norm_num; positivity, hword⟩
@@ -150,7 +158,7 @@ theorem exists_soft_truncation_residual_parameters {B epsilon : ℝ}
   let T := B + 8 * log X
   have hBT : B ≤ T := by
     dsimp only [T]
-    nlinarith only [log_nonneg hX1]
+    linarith only [log_nonneg hX1]
   have hT : 0 ≤ T := hB.trans hBT
   obtain ⟨k, hk⟩ := exists_pow_lt_of_lt_one
     (by positivity : 0 < epsilon / 18) (by norm_num : (1 / 2 : ℝ) < 1)
@@ -186,7 +194,7 @@ theorem exists_soft_truncation_residual_parameters {B epsilon : ℝ}
     (mul_le_mul_of_nonneg_left hExp (by norm_num)).trans (by
       simpa only [mul_one_div] using hsmall)
   rw [mul_div_cancel_right₀ 3 hm.ne']
-  nlinarith only [hExpSmall, hpower]
+  linarith only [hExpSmall, hpower]
 
 /-- One common cutoff and one Taylor order satisfy both three-region
 residual budgets for every positive gap and requested error. This is an

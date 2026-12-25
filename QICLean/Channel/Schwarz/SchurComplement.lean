@@ -3,9 +3,13 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Schwarz.Douglas
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import Mathlib.Data.Matrix.Block
+module
+
+public import Mathlib.Data.Matrix.Block
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Channel.Schwarz.Douglas
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Block Schur complements
@@ -61,6 +65,8 @@ as `√R * √R` and using the support absorption `supportProj R * √R = √R`.
 
 * [M. Wolf, *Quantum Channels & Operations*, Theorem 5.2][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder Matrix.Norms.L2Operator
 open Matrix
@@ -251,9 +257,8 @@ theorem schur_complement_quadratic_form
   classical
   have hQ : Q * hR.supportProj = Q :=
     hR.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker
-  have hQH : hR.supportProj * Qᴴ = Qᴴ := by
-    have h := congrArg Matrix.conjTranspose hQ
-    simpa [Matrix.conjTranspose_mul, hR.supportProj_isHermitian.eq] using h
+  have hQH : hR.supportProj * Qᴴ = Qᴴ :=
+    hR.isHermitian.supportProj_mul_conjTranspose_eq_self_of_mulVec_kernel_le hker
   have hKR : Douglas.pinv R * R = hR.supportProj :=
     pinv_mul_self_eq_supportProj R hR
   have hRK : R * Douglas.pinv R = hR.supportProj :=
@@ -384,7 +389,7 @@ Operations*, Theorem 5.2, but is absent from the printed condition (3); see
 `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 114--116. -/
 theorem ker_conjTranspose_subset_of_schurComplement_posSemidef
     (P : Matrix (Fin D₁) (Fin D₁) ℂ) (Q : Matrix (Fin D₁) (Fin D₂) ℂ)
-    (R : Matrix (Fin D₂) (Fin D₂) ℂ) (_hP : P.PosSemidef) (hR : R.PosSemidef)
+    (R : Matrix (Fin D₂) (Fin D₂) ℂ) (hR : R.PosSemidef)
     (hkerR : ∀ v : Fin D₂ → ℂ, R *ᵥ v = 0 → Q *ᵥ v = 0)
     (hS : (schurComplement P Q R).PosSemidef) :
     ∀ v : Fin D₁ → ℂ, P *ᵥ v = 0 → Qᴴ *ᵥ v = 0 := by
@@ -395,9 +400,8 @@ theorem ker_conjTranspose_subset_of_schurComplement_posSemidef
     abel
   have hQ : Q * hR.supportProj = Q :=
     hR.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hkerR
-  have hQH : hR.supportProj * Qᴴ = Qᴴ := by
-    have h := congrArg Matrix.conjTranspose hQ
-    simpa [Matrix.conjTranspose_mul, hR.supportProj_isHermitian.eq] using h
+  have hQH : hR.supportProj * Qᴴ = Qᴴ :=
+    hR.isHermitian.supportProj_mul_conjTranspose_eq_self_of_mulVec_kernel_le hkerR
   intro v hv
   have hvB : B *ᵥ v = 0 := by
     apply hB.mulVec_eq_zero_left hS v
@@ -448,7 +452,7 @@ theorem schurComplement_posSemidef_iff_contraction
   constructor
   · intro hS
     have hkerP := ker_conjTranspose_subset_of_schurComplement_posSemidef
-      P Q R hP hR hkerR hS
+      P Q R hR hkerR hS
     have hkerB : ∀ v : Fin D₁ → ℂ, P *ᵥ v = 0 → B *ᵥ v = 0 := by
       intro v hv
       dsimp only [B]

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Original.Frame
-import QICLean.Circuit.Party.Syntax.Local
+module
+
+public import QICLean.Circuit.Party.Original.Frame
+public import QICLean.Circuit.Party.Syntax.Local
 import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 
 /-!
@@ -24,7 +26,7 @@ import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
   occurrence (`numGates_castSystems`, `nonprivateCount_castSystems`,
   `participation_castSystems`, `participationCount_castSystems`, `gates_castSystems`,
   `castSystemsLocationsEquiv`), and the operator of a stage is the operator of its circuit read
-  along the identification of the configurations (`op_castSystems`, `op_chainStep_succ_of_lt`).
+  along the identification of the configurations (`op_castSystems`).
 
 Original circuits beside spectator factors are in `Original/Frame`.
 
@@ -45,7 +47,7 @@ Original circuits beside spectator factors are in `Original/Frame`.
   `gateCount_castSystems`, `nonprivateCount_castSystems`, `participation_castSystems`,
   `participationCount_castSystems`, `gates_castSystems`, `participants_castSystemsLocationsEquiv`
   — the stage boundaries.
-* `QuantumCircuit.Party.OriginalCircuit.chainStep_induction`, `op_chainStep_succ_of_lt`,
+* `QuantumCircuit.Party.OriginalCircuit.chainStep_induction`,
   `toEuclideanLin_op_chainStep_succ_of_gt`,
   `QuantumCircuit.Party.OriginalCircuit.norm_chainStep_op_sub_le`.
 
@@ -56,6 +58,8 @@ Original circuits beside spectator factors are in `Original/Frame`.
   lines 29–36.
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator
 
@@ -64,7 +68,6 @@ namespace QuantumCircuit.Party
 variable {P : Type} [DecidableEq P]
 
 namespace OriginalCircuit
-
 
 /-! ### Relabellings and identifications of systems
 
@@ -416,41 +419,6 @@ theorem chainStep_succ_of_gt {t : ℕ} (h : n < t) :
         (chainSystem_succ_of_lt (h.trans (Nat.lt_succ_self t))).symm := by
   rw [chainStep, dite_eq_right (by omega), dite_eq_right (by omega)]
 
-/-- The first stage is the first circuit, its operator read along the identification of its output
-system. -/
-theorem op_chainStep_zero [Fintype P] :
-    (chainStep c₀ c e 0).op =
-      reindex (Equiv.piCongrRight fun s ↦ Equiv.cast
-          (congrFun (chainSystem_succ_of_le (A := A) (Z := Z) (Nat.zero_le n)).symm s))
-        (Equiv.refl _) c₀.op :=
-  op_castSystems c₀ rfl (chainSystem_succ_of_le (Nat.zero_le n)).symm
-
-/-- A middle stage is the middle circuit, its operator read along the identifications of its
-systems. -/
-theorem op_chainStep_succ_of_lt [Fintype P] {t : ℕ} (h : t < n) :
-    (chainStep c₀ c e (t + 1)).op =
-      reindex (Equiv.piCongrRight fun s ↦ Equiv.cast
-          (congrFun (chainSystem_succ_of_le (A := A) (Z := Z) h).symm s))
-        (Equiv.piCongrRight fun s ↦ Equiv.cast
-          (congrFun (chainSystem_succ_of_le (A := A) (Z := Z) h.le).symm s)) (c t).op := by
-  rw [chainStep_succ_of_lt c₀ c e h, op_castSystems]
-
-/-- The stage after the middle circuits is the last circuit, its operator read along the
-identifications of its systems. -/
-theorem op_chainStep_succ_self [Fintype P] :
-    (chainStep c₀ c e (n + 1)).op =
-      reindex (Equiv.piCongrRight fun s ↦ Equiv.cast
-          (congrFun (chainSystem_succ_of_lt (A := A) (B := B) (Nat.lt_succ_self n)).symm s))
-        (Equiv.piCongrRight fun s ↦ Equiv.cast
-          (congrFun (chainSystem_succ_of_le (A := A) (Z := Z) (le_refl n)).symm s)) e.op := by
-  rw [chainStep_succ_self, op_castSystems]
-
-/-- The stages after the last circuit have no gate. -/
-theorem isLocal_chainStep_succ_of_gt {t : ℕ} (h : n < t) :
-    (chainStep c₀ c e (t + 1)).toPartyCircuit.IsLocal := by
-  rw [chainStep_succ_of_gt c₀ c e h]
-  exact (isLocal_castSystems_iff _ _ _).mpr trivial
-
 end Equations
 
 /-- **Properties of the sequence.** A property, possibly depending on the position, that holds for
@@ -505,11 +473,6 @@ section Vectors
 
 variable [Fintype P] (x₀ : EuclideanSpace ℂ (Config A)) (y : ∀ t, EuclideanSpace ℂ (Config (B t)))
   (z : EuclideanSpace ℂ (Config Z))
-
-omit [∀ p, DecidableEq (A p)] [∀ t p, DecidableEq (B t p)] [∀ p, DecidableEq (Z p)] in
-/-- The vector of the first stage is `x₀`. -/
-theorem chainVec_zero : chainVec (n := n) x₀ y z 0 = x₀ :=
-  rfl
 
 omit [∀ p, DecidableEq (A p)] [∀ t p, DecidableEq (B t p)] [∀ p, DecidableEq (Z p)] in
 /-- Up to the last circuit, the vector after stage `t` is `y t`. -/

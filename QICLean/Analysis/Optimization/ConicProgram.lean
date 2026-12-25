@@ -3,12 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Convex.Cone.InnerDual
-import Mathlib.Analysis.InnerProductSpace.Dual
+module
+
+public import Mathlib.Analysis.Convex.Cone.InnerDual
+public import Mathlib.Analysis.InnerProductSpace.Dual
+public import Mathlib.Analysis.LocallyConvex.Separation
+public import Mathlib.Data.EReal.Basic
+import Mathlib.Algebra.Order.Group.Pointwise.Bounds
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.InnerProductSpace.ProdL2
-import Mathlib.Analysis.LocallyConvex.Separation
-import Mathlib.Data.EReal.Basic
+import Mathlib.RingTheory.Finiteness.Prod
 
 /-!
 # Conic programs and corrected Slater duality
@@ -28,6 +32,8 @@ Wolf's claim at lines 72--78 is false without a finiteness or opposite-feasibili
 theorems below restore the missing hypothesis: primal strict feasibility together with a finite
 primal value gives dual attainment and equality of values, and the dual statement is analogous.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -234,184 +240,76 @@ private theorem exists_dual_of_strictlyFeasible_of_isGLB
     (hp : IsGLB ((fun x : W ↦ inner ℝ d x) '' {x | x ∈ C ∧ A x = r}) p) :
     ∃ y : Z, (∀ x ∈ C, inner ℝ (A x) y ≤ inner ℝ d x) ∧ inner ℝ r y = p := by
   obtain ⟨x₀, hx₀, hAx₀⟩ := hstrict
-  let D : Set (A.range × ℝ) :=
-    slaterLift A d '' ((C : Set W) ×ˢ Set.Ici 0)
-  have hD_convex : Convex ℝ D := by
-    exact (C.convex.prod (convex_Ici (0 : ℝ))).linear_image (slaterLift A d)
-  have hL_open : IsOpenMap (slaterLift A d) :=
-    LinearMap.isOpenMap_of_finiteDimensional _ (slaterLift_surjective A d)
-  have hx₀_one : (x₀, (1 : ℝ)) ∈ interior ((C : Set W) ×ˢ Set.Ici 0) := by
+  let D : Set (A.range × ℝ) := slaterLift A d '' ((C : Set W) ×ˢ Set.Ici 0)
+  have hD_convex : Convex ℝ D := (C.convex.prod (convex_Ici (0 : ℝ))).linear_image _
+  let rA : A.range := ⟨r, ⟨x₀, hAx₀⟩⟩
+  have hlift {x : W} (hx : A x = r) (s : ℝ) : slaterLift A d (x, s) = (rA, inner ℝ d x + s) :=
+    Prod.ext (Subtype.ext hx) rfl
+  have ha₀ : (rA, inner ℝ d x₀ + 1) ∈ interior D := by
+    rw [← hlift hAx₀]
+    refine (LinearMap.isOpenMap_of_finiteDimensional _
+      (slaterLift_surjective A d)).image_interior_subset _ ⟨_, ?_, rfl⟩
     rw [interior_prod_eq, interior_Ici]
     exact ⟨hx₀, by simp⟩
-  have ha₀ : slaterLift A d (x₀, 1) ∈ interior D :=
-    hL_open.image_interior_subset _ ⟨_, hx₀_one, rfl⟩
-  have hD_interior : (interior D).Nonempty := ⟨_, ha₀⟩
-  let rA : A.range := ⟨r, ⟨x₀, hAx₀⟩⟩
-  let q : A.range × ℝ := (rA, p)
-  have hq_not_interior : q ∉ interior D := by
+  -- No point `(r, t)` with `t < p` lies in `D`, so `(r, p)` is not an interior point.
+  have hq : (rA, p) ∉ interior D := by
     intro hq
-    obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp isOpen_interior q hq
-    have hnear : (rA, p - ε / 2) ∈ Metric.ball q ε := by
-      rw [Metric.mem_ball, dist_prod_same_left, Real.dist_eq]
-      have hdiff : p - ε / 2 - p = -(ε / 2) := by ring
-      rw [hdiff, abs_neg, abs_of_pos (by positivity)]
-      linarith
-    have hbelow : (rA, p - ε / 2) ∈ D := interior_subset (hball hnear)
-    obtain ⟨⟨x, s⟩, ⟨hxC, hs⟩, hxs⟩ := hbelow
-    have hAx : A x = r := by
-      have := congr_arg (fun z : A.range × ℝ ↦ (z.1 : Z)) hxs
-      simpa [rA] using this
-    have hobj : inner ℝ d x + s = p - ε / 2 := by
-      have := congr_arg Prod.snd hxs
-      simpa using this
-    have hp_le : p ≤ inner ℝ d x :=
-      hp.1 ⟨x, ⟨hxC, hAx⟩, rfl⟩
-    change 0 ≤ s at hs
-    have hx_le : inner ℝ d x ≤ p - ε / 2 := by linarith
+    have hev : ∀ᶠ t in nhdsWithin p (Iio p), (rA, t) ∈ D :=
+      ((Continuous.prodMk_right rA).tendsto p).mono_left nhdsWithin_le_nhds
+        (mem_interior_iff_mem_nhds.1 hq)
+    obtain ⟨t, ⟨⟨x, s⟩, ⟨hxC, hs⟩, hxs⟩, ht⟩ := (hev.and self_mem_nhdsWithin).exists
+    have hle : p ≤ inner ℝ d x := hp.1 ⟨x, ⟨hxC, congrArg (fun z ↦ (z.1 : Z)) hxs⟩, rfl⟩
+    have hobj : inner ℝ d x + s = t := congrArg Prod.snd hxs
+    have ht' : t < p := ht
+    have hs' : 0 ≤ s := hs
     linarith
-  let S : Set ℝ := (fun x : W ↦ inner ℝ d x) '' {x | x ∈ C ∧ A x = r}
-  change IsGLB S p at hp
-  have hS_nonempty : S.Nonempty := by
-    exact ⟨inner ℝ d x₀, ⟨x₀, ⟨interior_subset hx₀, hAx₀⟩, rfl⟩⟩
-  have hp_closure : p ∈ closure S := hp.mem_closure hS_nonempty
-  let g : ℝ → A.range × ℝ := fun t ↦ (rA, t)
-  have hg_continuous : Continuous g := by fun_prop
-  have hg_mapsTo : MapsTo g S D := by
-    rintro t ⟨x, ⟨hxC, hAx⟩, rfl⟩
-    refine ⟨(x, 0), ⟨hxC, by simp⟩, ?_⟩
-    ext
-    · exact hAx
-    · simp [g, slaterLift]
-  have hq_closure : q ∈ closure D := by
-    exact map_mem_closure hg_continuous hp_closure hg_mapsTo
-  obtain ⟨f, hf_ne, hfD⟩ :=
-    geometric_hahn_banach_of_nonempty_interior_point hD_convex hq_not_interior hD_interior
-  have hzero_D : (0 : A.range × ℝ) ∈ D := by
-    refine ⟨(0, 0), ⟨by simp, by simp⟩, ?_⟩
-    exact (slaterLift A d).map_zero
+  obtain ⟨f, hf⟩ := geometric_hahn_banach_open_point hD_convex.interior isOpen_interior hq
+  have hfD : ∀ z ∈ closure D, f z ≤ f (rA, p) := by
+    rw [← hD_convex.closure_interior_eq_closure_of_nonempty_interior ⟨_, ha₀⟩]
+    exact closure_minimal (fun z hz ↦ (hf z hz).le) (isClosed_Iic.preimage f.continuous)
+  -- `D` is a cone and `(r, p)` lies in its closure, so `f` vanishes at `(r, p)`.
   have hD_smul {t : ℝ} (ht : 0 ≤ t) {z : A.range × ℝ} (hz : z ∈ D) : t • z ∈ D := by
     obtain ⟨⟨x, s⟩, ⟨hxC, hs⟩, rfl⟩ := hz
-    refine ⟨t • (x, s), ?_, ?_⟩
-    · refine ⟨C.smul_mem ht hxC, ?_⟩
-      change 0 ≤ t * s
-      exact mul_nonneg ht hs
-    · exact (slaterLift A d).map_smul t (x, s)
-  have hfD_closure : ∀ z ∈ closure D, f z ≤ f q := by
-    have hD_le : D ⊆ {z | f z ≤ f q} := fun z hz ↦ hfD z hz
-    exact closure_minimal hD_le (isClosed_Iic.preimage f.continuous)
-  have htwo_q : (2 : ℝ) • q ∈ closure D := by
-    exact map_mem_closure (continuous_const_smul (2 : ℝ)) hq_closure
-      (fun _ hz ↦ hD_smul (by norm_num) hz)
-  have hfq_nonneg : 0 ≤ f q := by simpa using hfD 0 hzero_D
-  have hfq_nonpos : f q ≤ 0 := by
-    have := hfD_closure _ htwo_q
-    simp only [map_smul] at this
-    change 2 * f q ≤ f q at this
+    exact ⟨t • (x, s), ⟨C.smul_mem ht hxC, mul_nonneg ht hs⟩, map_smul _ t (x, s)⟩
+  have hq_closure : (rA, p) ∈ closure D := by
+    refine map_mem_closure (Continuous.prodMk_right rA)
+      (hp.mem_closure ⟨_, ⟨x₀, ⟨interior_subset hx₀, hAx₀⟩, rfl⟩⟩) ?_
+    rintro t ⟨x, ⟨hxC, hAx⟩, rfl⟩
+    exact ⟨(x, 0), ⟨hxC, le_rfl⟩, by rw [hlift hAx, add_zero]⟩
+  have hfq : f (rA, p) = 0 := by
+    have h0 := hfD _ (map_mem_closure (continuous_const_smul (0 : ℝ)) hq_closure
+      fun _ ↦ hD_smul le_rfl)
+    have h2 := hfD _ (map_mem_closure (continuous_const_smul (2 : ℝ)) hq_closure
+      fun _ ↦ hD_smul zero_le_two)
+    rw [map_smul, smul_eq_mul] at h0 h2
     linarith
-  have hfq : f q = 0 := le_antisymm hfq_nonpos hfq_nonneg
-  have hfD_nonpos : ∀ z ∈ D, f z ≤ 0 := by
-    intro z hz
-    simpa [hfq] using hfD z hz
+  -- Write `f (z, t) = ⟨u, z⟩ + α t`; the interior point above `(r, p)` gives `α < 0`.
   let α : ℝ := f (0, 1)
-  have hvertical : (0, 1) ∈ D := by
-    refine ⟨(0, 1), ⟨by simp, by simp⟩, ?_⟩
-    rw [slaterLift_apply]
-    ext <;> simp
-  have hα_nonpos : α ≤ 0 := hfD_nonpos _ hvertical
-  have hα_ne : α ≠ 0 := by
-    intro hα
-    have hf_eq_of_fst_eq {z w : A.range × ℝ} (hzw : z.1 = w.1) : f z = f w := by
-      calc
-        f z = f (z.1, 0) + f (0, z.2) := by
-          rw [← map_add]
-          congr 1
-          ext <;> simp
-        _ = f (z.1, 0) := by
-          have hz : (0, z.2) = z.2 • ((0, 1) : A.range × ℝ) := by ext <;> simp
-          rw [hz, map_smul, show f (0, 1) = 0 by exact hα]
-          simp
-        _ = f (w.1, 0) := by rw [hzw]
-        _ = f (w.1, 0) + f (0, w.2) := by
-          have hw : (0, w.2) = w.2 • ((0, 1) : A.range × ℝ) := by ext <;> simp
-          rw [hw, map_smul, show f (0, 1) = 0 by exact hα]
-          simp
-        _ = f w := by
-          rw [← map_add]
-          congr 1
-          ext <;> simp
-    have hfirst : (slaterLift A d (x₀, 1)).1 = q.1 := by
-      ext
-      simpa [q, rA] using hAx₀
-    have hfa₀ : f (slaterLift A d (x₀, 1)) = 0 :=
-      (hf_eq_of_fst_eq hfirst).trans hfq
-    have himage_open : IsOpen (f '' interior D) :=
-      f.isOpenMap_of_ne_zero hf_ne _ isOpen_interior
-    have himage_subset : f '' interior D ⊆ Set.Iic 0 := by
-      rintro _ ⟨z, hz, rfl⟩
-      exact hfD_nonpos z (interior_subset hz)
-    have hzero_interior : (0 : ℝ) ∈ interior (Set.Iic 0) :=
-      interior_maximal himage_subset himage_open ⟨_, ha₀, hfa₀⟩
-    rw [interior_Iic] at hzero_interior
-    change (0 : ℝ) < 0 at hzero_interior
-    exact (lt_irrefl 0) hzero_interior
-  have hα_neg : α < 0 := lt_of_le_of_ne hα_nonpos hα_ne
-  let fA : StrongDual ℝ A.range :=
-    f.comp (ContinuousLinearMap.inl ℝ A.range ℝ)
   let _ : CompleteSpace A.range := FiniteDimensional.completeSpace ℝ A.range
-  let u : A.range := (InnerProductSpace.toDual ℝ A.range).symm fA
-  have hf_decomp (z : A.range) (t : ℝ) : f (z, t) = inner ℝ u z + α * t := by
-    calc
-      f (z, t) = f (z, 0) + f (0, t) := by
-        rw [← map_add]
-        congr 1
-        ext <;> simp
-      _ = fA z + t • f (0, 1) := by
-        change f (z, 0) + f (0, t) = f (z, 0) + t • f (0, 1)
-        congr 1
-        have ht : (0, t) = t • ((0, 1) : A.range × ℝ) := by ext <;> simp
-        rw [ht, map_smul]
-      _ = inner ℝ u z + α * t := by
-        rw [← InnerProductSpace.toDual_symm_apply]
-        simp [u, fA, α, mul_comm]
-  let scale : ℝ := -α
-  have hscale_pos : 0 < scale := by simp [scale, hα_neg]
-  have hscale_ne : scale ≠ 0 := ne_of_gt hscale_pos
-  let y : Z := scale⁻¹ • (u : Z)
-  refine ⟨y, ?_, ?_⟩
-  · intro x hxC
-    have hxD : slaterLift A d (x, 0) ∈ D := by
-      exact ⟨(x, 0), ⟨hxC, by simp⟩, rfl⟩
-    have hsep := hfD_nonpos _ hxD
-    rw [slaterLift_apply, hf_decomp] at hsep
-    simp only [add_zero] at hsep
-    let Ax : A.range := ⟨A x, LinearMap.mem_range_self A x⟩
-    have hraw : inner ℝ (u : Z) (A x) ≤ scale * inner ℝ d x := by
-      change inner ℝ (u : Z) (A x) + α * inner ℝ d x ≤ 0 at hsep
-      dsimp [scale]
-      linarith
-    have hinner : inner ℝ (A x) (u : Z) = inner ℝ u Ax := by
+  let u : A.range :=
+    (InnerProductSpace.toDual ℝ A.range).symm (f.comp (ContinuousLinearMap.inl ℝ A.range ℝ))
+  have hf_decomp (z : A.range) (t : ℝ) : f (z, t) = inner ℝ (z : Z) (u : Z) + α * t := by
+    have hu : inner ℝ (z : Z) (u : Z) = f (z, 0) := by
       rw [real_inner_comm]
-      rfl
-    calc
-      inner ℝ (A x) y = scale⁻¹ * inner ℝ (A x) (u : Z) := by
-        simp [y, inner_smul_right]
-      _ = scale⁻¹ * inner ℝ u Ax := by rw [hinner]
-      _ ≤ inner ℝ d x := (inv_mul_le_iff₀ hscale_pos).2 (by simpa [Ax] using hraw)
-  · have hq_eq : inner ℝ u rA + α * p = 0 := by
-      have h := hfq
-      change f (rA, p) = 0 at h
-      rwa [hf_decomp] at h
-    have hraw : inner ℝ (u : Z) r = scale * p := by
-      change inner ℝ (u : Z) r + α * p = 0 at hq_eq
-      dsimp [scale]
-      linarith
-    have hinner : inner ℝ r (u : Z) = inner ℝ (u : Z) r := real_inner_comm _ _
-    calc
-      inner ℝ r y = scale⁻¹ * inner ℝ r (u : Z) := by
-        simp [y, inner_smul_right]
-      _ = scale⁻¹ * inner ℝ (u : Z) r := by rw [hinner]
-      _ = p := by
-        rw [hraw, ← mul_assoc, inv_mul_cancel₀ hscale_ne, one_mul]
+      exact InnerProductSpace.toDual_symm_apply (𝕜 := ℝ) (x := z)
+        (y := f.comp (ContinuousLinearMap.inl ℝ A.range ℝ))
+    rw [hu, mul_comm, ← smul_eq_mul, ← map_smul, ← map_add]
+    simp
+  have hα : 0 < -α := by
+    have hlt := hf _ ha₀
+    have hle : p ≤ inner ℝ d x₀ := hp.1 ⟨x₀, ⟨interior_subset hx₀, hAx₀⟩, rfl⟩
+    rw [hf_decomp, hf_decomp, add_lt_add_iff_left] at hlt
+    by_contra! hneg
+    linarith [mul_le_mul_of_nonneg_left (hle.trans (le_add_of_nonneg_right zero_le_one))
+      (neg_nonpos.1 hneg)]
+  refine ⟨(-α)⁻¹ • (u : Z), fun x hxC ↦ ?_, ?_⟩
+  · have h := hfD _ (subset_closure ⟨(x, 0), ⟨hxC, le_rfl⟩, rfl⟩)
+    rw [slaterLift_apply, hf_decomp, hfq, add_zero] at h
+    rw [inner_smul_right, inv_mul_le_iff₀ hα]
+    linarith
+  · rw [hf_decomp] at hfq
+    rw [inner_smul_right, inv_mul_eq_iff_eq_mul₀ hα.ne']
+    linarith
 
 end SlaterSeparation
 
@@ -456,7 +354,7 @@ private theorem ereal_iSup_eq_of_isLUB {I : Type*} [Nonempty I] (f : I → ℝ) 
 
 omit [FiniteDimensional ℝ V] [FiniteDimensional ℝ V'] in
 /-- A finite extended-real infimum of a nonempty real family is its real greatest lower bound. -/
-private theorem isGLB_of_ereal_iInf_eq {I : Type*} [Nonempty I] (f : I → ℝ) (p : ℝ)
+private theorem isGLB_of_ereal_iInf_eq {I : Type*} (f : I → ℝ) (p : ℝ)
     (hp : (⨅ i, (f i : EReal)) = (p : EReal)) : IsGLB (Set.range f) p := by
   constructor
   · rintro _ ⟨i, rfl⟩
@@ -471,7 +369,7 @@ private theorem isGLB_of_ereal_iInf_eq {I : Type*} [Nonempty I] (f : I → ℝ) 
 
 omit [FiniteDimensional ℝ V] [FiniteDimensional ℝ V'] in
 /-- A finite extended-real supremum of a nonempty real family is its real least upper bound. -/
-private theorem isLUB_of_ereal_iSup_eq {I : Type*} [Nonempty I] (f : I → ℝ) (p : ℝ)
+private theorem isLUB_of_ereal_iSup_eq {I : Type*} (f : I → ℝ) (p : ℝ)
     (hp : (⨆ i, (f i : EReal)) = (p : EReal)) : IsLUB (Set.range f) p := by
   constructor
   · rintro _ ⟨i, rfl⟩
@@ -653,6 +551,7 @@ theorem values_eq_of_isPrimalStrictlyFeasible_of_isGLB
     exists_isDualOptimizer_of_isPrimalStrictlyFeasible_of_isGLB hstrict hp
   rw [primalValue_eq_coe_of_isGLB hp, dualValue_eq_of_isDualOptimizer hyopt, hyobj]
 
+open scoped Pointwise in
 /-- **Dual Slater attainment, corrected.** If Wolf's dual problem is strictly feasible and has
 the finite real optimum `p`, then the primal infimum is attained at objective value `p`.
 
@@ -675,63 +574,32 @@ theorem exists_isPrimalOptimizer_of_isDualStrictlyFeasible_of_isLUB
       have hC : (C : Set (WithLp 2 (V' × V))) =
           e ⁻¹' (Set.univ ×ˢ (ProperCone.innerDual (K : Set V) : Set V)) := by
         ext w
-        constructor
-        · intro hw
-          change w.snd ∈ ProperCone.innerDual (K : Set V) at hw
-          change e w ∈ Set.univ ×ˢ (ProperCone.innerDual (K : Set V) : Set V)
-          exact ⟨Set.mem_univ _, hw⟩
-        · intro hw
-          have hw' : e w ∈
-              Set.univ ×ˢ (ProperCone.innerDual (K : Set V) : Set V) := hw
-          change w.snd ∈ ProperCone.innerDual (K : Set V)
-          exact hw'.2
+        exact ⟨fun hw ↦ ⟨Set.mem_univ _, hw⟩, fun hw ↦ hw.2⟩
       rw [hC, ← e.preimage_interior, interior_prod_eq, interior_univ]
       exact ⟨Set.mem_univ _, hy₀⟩
     · simp [A, z₀, dualAsPrimalMap]
   have hGLB :
       IsGLB ((fun w : WithLp 2 (V' × V) ↦ inner ℝ d w) ''
         {w | w ∈ C ∧ A w = c}) (-p) := by
+    have hd (w : WithLp 2 (V' × V)) : inner ℝ d w = -inner ℝ b w.fst := by
+      rw [WithLp.prod_inner_apply]
+      simp [d]
+    rw [show (fun w : WithLp 2 (V' × V) ↦ inner ℝ d w) '' {w | w ∈ C ∧ A w = c} =
+        -((fun y : V' ↦ inner ℝ b y) '' dualFeasible K T c) from ?_]
+    · exact isGLB_neg.2 (by rwa [neg_neg])
+    ext r
+    rw [Set.mem_neg]
     constructor
-    · rintro _ ⟨w, ⟨hwC, hAw⟩, rfl⟩
-      have hz : w.snd ∈ ProperCone.innerDual (K : Set V) := by
-        exact hwC
-      have hy : w.fst ∈ dualFeasible K T c := by
-        change c - T.toContinuousLinearMap.adjoint w.fst ∈
-          ProperCone.innerDual (K : Set V)
-        have heq : c - T.toContinuousLinearMap.adjoint w.fst = w.snd := by
-          change T.toContinuousLinearMap.adjoint w.fst + w.snd = c at hAw
-          rw [← hAw]
-          abel
-        rw [heq]
-        exact hz
-      have hle := hp.1 ⟨w.fst, hy, rfl⟩
-      have hdw : inner ℝ d w = -inner ℝ b w.fst := by
-        rw [WithLp.prod_inner_apply]
-        simp [d]
-      change -p ≤ inner ℝ d w
-      rw [hdw]
-      linarith
-    · intro a ha
-      have hupper : p ≤ -a := by
-        apply hp.2
-        rintro _ ⟨y, hy, rfl⟩
-        let z : V := c - T.toContinuousLinearMap.adjoint y
-        let w : WithLp 2 (V' × V) := WithLp.toLp 2 (y, z)
-        have hwC : w ∈ C := by
-          change z ∈ ProperCone.innerDual (K : Set V)
-          change c - T.toContinuousLinearMap.adjoint y ∈
-            ProperCone.innerDual (K : Set V) at hy
-          exact hy
-        have hAw : A w = c := by
-          simp [A, w, z, dualAsPrimalMap]
-        have hle := ha ⟨w, ⟨hwC, hAw⟩, rfl⟩
-        have hdw : inner ℝ d w = -inner ℝ b y := by
-          rw [WithLp.prod_inner_apply]
-          simp [d, w]
-        change a ≤ inner ℝ d w at hle
-        rw [hdw] at hle
-        linarith
-      linarith
+    · rintro ⟨w, ⟨hwC, hAw⟩, rfl⟩
+      refine ⟨w.fst, ?_, by simp [hd]⟩
+      change c - T.toContinuousLinearMap.adjoint w.fst ∈ ProperCone.innerDual (K : Set V)
+      rw [← hAw]
+      change T.toContinuousLinearMap.adjoint w.fst + w.snd - _ ∈ _
+      rwa [add_sub_cancel_left]
+    · rintro ⟨y, hy, hr⟩
+      refine ⟨WithLp.toLp 2 (y, c - T.toContinuousLinearMap.adjoint y), ⟨hy, ?_⟩, ?_⟩
+      · simp [A, dualAsPrimalMap]
+      · simpa [hd] using congrArg Neg.neg hr
   obtain ⟨x, hxbound, hxobj⟩ :=
     exists_dual_of_strictlyFeasible_of_isGLB C A d c (-p) hstrict' hGLB
   have hTx : T (-x) = b := by

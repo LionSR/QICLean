@@ -328,7 +328,7 @@
     \label{lem:cp_maps_closed}
     \lean{isClosed_setOf_isCPMap, IsCPMap.of_tendsto_toCLM}
     \leanok
-    \uses{def:cp_map, thm:cp_iff_choi_posSemidef}
+    \uses{def:cp_map, thm:choi_rect_cp}
     Let $D>0$. The completely positive maps form a closed subset of the
     endomorphisms of $\MN{D}$ in the operator norm. In particular, if every
     $S_N:\MN{D}\to\MN{D}$ is completely positive and $S_N\to P$ in the
@@ -336,8 +336,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:cp_map, def:choi_matrix, thm:cp_iff_choi_posSemidef}
-    By Theorem~\ref{thm:cp_iff_choi_posSemidef} a map is completely positive
+    \uses{def:cp_map, def:choi_matrix_rect, thm:choi_rect_cp}
+    By Theorem~\ref{thm:choi_rect_cp} a map is completely positive
     precisely when its Choi matrix is positive semidefinite. The Choi matrix
     depends linearly, hence continuously, on the map, and the positive
     semidefinite matrices are closed. The set of completely positive maps is
@@ -498,12 +498,12 @@
 \end{proof}
 
 \begin{theorem}[Ces\`aro fixed-point theorem]\label{thm:cesaro_fixedpoint}
-    \lean{IsChannel.exists_posSemidef_fixedPoint}
+    \lean{IsPositiveMap.exists_posSemidef_fixedPoint}
     \leanok
-    \uses{def:channel, def:density_matrices, def:cesaro_mean}
-    Every quantum channel $E:\MN{D}\to\MN{D}$, with $D\geq1$, has a nonzero
-    positive semidefinite fixed point: there exists $\rho\geq0$, $\rho\neq0$,
-    with $E(\rho)=\rho$.
+    \uses{def:positive_map, def:trace_preserving, def:density_matrices, def:cesaro_mean}
+    Every positive trace-preserving linear map $E:\MN{D}\to\MN{D}$, with
+    $D\geq1$, has a nonzero positive semidefinite fixed point: there exists
+    $\rho\geq0$, $\rho\neq0$, with $E(\rho)=\rho$.
 \end{theorem}
 
 \begin{proof}

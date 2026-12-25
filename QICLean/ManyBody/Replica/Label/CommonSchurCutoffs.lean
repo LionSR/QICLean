@@ -3,12 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Permutation.SchurSurprisal
+module
+
+public import QICLean.Representation.Permutation.SchurSurprisal
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Entropy.Typical.BellPin
+public import QICLean.Representation.TensorPower.Action
 import QICLean.Representation.TensorPower.SchurLabelCommutation
 import QICLean.ManyBody.Entropy.Filter.SchmidtPinning
 import QICLean.Entropy.Typical.BellPinPowers
 import Mathlib.Analysis.InnerProductSpace.TensorProduct
 import Mathlib.LinearAlgebra.TensorProduct.Matrix
+import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-! # A common Schur cutoff on the symmetric subspace
 
@@ -29,6 +36,8 @@ subsequent comparison with inverse-polynomial mass are separate inputs.
 * OpenAI area-law manuscript, `comparator:rough-overlap`,
   `07-comparators.tex`, lines 332–354.
 -/
+
+@[expose] public section
 
 section CommonSchurCutoffs
 
@@ -98,14 +107,14 @@ private theorem projection_union_bound (l : List (Matrix n n ℂ))
       (Commute.one_left _).sub_left hPprod
     have hnorm : ‖toEuclideanLin (1 - P) (toEuclideanLin (l.prod * Q) ψ)‖ ≤
         ‖toEuclideanLin (1 - P) ψ‖ := by
-      rw [← Entropy.toEuclideanLin_mul_apply, hcomp.eq, Entropy.toEuclideanLin_mul_apply]
+      rw [← Matrix.toEuclideanLin_mul_apply, hcomp.eq, Matrix.toEuclideanLin_mul_apply]
       exact Entropy.norm_toEuclideanLin_le_of_proj hprodQ.isSelfAdjoint.star_eq
         hprodQ.isIdempotentElem.eq _
     have hsplit := projection_norm_split hP (toEuclideanLin (l.prod * Q) ψ)
     have hnormsq := pow_le_pow_left₀ (norm_nonneg _) hnorm 2
     simp only [List.map_cons, List.sum_cons, List.prod_cons, mul_assoc]
-    rw [Entropy.toEuclideanLin_mul_apply]
-    nlinarith
+    rw [Matrix.toEuclideanLin_mul_apply]
+    linarith
 
 end Matrix
 
@@ -230,17 +239,17 @@ theorem exists_commonLabelCutoff_vector (regions : List (Finset F))
   have hvnorm : ‖v‖ ≠ 0 := norm_ne_zero_iff.mpr hv
   have hQv : toEuclideanLin Q v = v := by
     dsimp only [v]
-    rw [← Entropy.toEuclideanLin_mul_apply, ← mul_assoc, hPQ.symm.eq, mul_assoc,
+    rw [← Matrix.toEuclideanLin_mul_apply, ← mul_assoc, hPQ.symm.eq, mul_assoc,
       hQ.isIdempotentElem.eq]
   have hPv : toEuclideanLin P v = v := by
     dsimp only [v]
-    rw [← Entropy.toEuclideanLin_mul_apply, ← mul_assoc, hprod.1.isIdempotentElem.eq]
+    rw [← Matrix.toEuclideanLin_mul_apply, ← mul_assoc, hprod.1.isIdempotentElem.eq]
   have hcutv (B : Finset F) (hB : B ∈ regions) :
       toEuclideanLin (labelCutoff (subsystemPerm k ι B) (a B)) v = v := by
     have hm : labelCutoff (subsystemPerm k ι B) (a B) ∈ l :=
       List.mem_map.mpr ⟨B, hB, rfl⟩
     dsimp only [v]
-    rw [← Entropy.toEuclideanLin_mul_apply, ← mul_assoc, hprod.2 _ hm]
+    rw [← Matrix.toEuclideanLin_mul_apply, ← mul_assoc, hprod.2 _ hm]
   have hfull (σ : Equiv.Perm (Fin k)) :
       Commute (P * Q) (permOp (copyPerm ((f : F) → ι f) k) σ) := by
     have hcut : ∀ T ∈ l, Commute T (permOp (copyPerm ((f : F) → ι f) k) σ) := by
@@ -264,7 +273,7 @@ theorem exists_commonLabelCutoff_vector (regions : List (Finset F))
   · intro B hB
     simp only [φ, map_smul, hcutv B hB]
   · have hrep : toEuclideanLin P (toEuclideanLin Q ψ) = v := by
-      rw [← Entropy.toEuclideanLin_mul_apply]
+      rw [← Matrix.toEuclideanLin_mul_apply]
     have hi := LinearMap.adjoint_inner_left (toEuclideanLin P) (toEuclideanLin Q ψ) v
     rw [← toEuclideanLin_conjTranspose_eq_adjoint, ← star_eq_conjTranspose,
       hprod.1.isSelfAdjoint.star_eq,
@@ -426,7 +435,7 @@ theorem exists_commonLabelCutoff_bell_vector (hz : 0 < zE)
       rw [@norm_sq_eq_re_inner ℂ, Matrix.inner_productVector,
         inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K, hb, hφnorm]
       norm_num
-    nlinarith [norm_nonneg (Matrix.productVector b φ₀)]
+    nlinarith only [hn, norm_nonneg (Matrix.productVector b φ₀)]
   · intro σ
     rw [permOp_mulVec]
     funext x

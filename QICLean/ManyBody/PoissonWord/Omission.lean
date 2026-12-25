@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Dynamics.ChannelWord.Observables
+public import QICLean.Probability.PoissonWord.PoissonWordAppend
 import QICLean.Probability.PoissonWord.Jump
-import QICLean.ManyBody.PoissonWord.Thinning
+public import QICLean.Probability.PoissonWord.Partition
+import QICLean.Probability.PoissonWord.RealOccupation
 
 /-!
 # Omitting events from physical channel words
@@ -21,10 +26,9 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 open QuantumCircuit Matrix MeasureTheory
 open scoped BigOperators NNReal Matrix.Norms.L2Operator MatrixOrder ComplexOrder
@@ -33,6 +37,19 @@ namespace ManyBody
 
 variable {q : ℕ} {ι κ Aux : Type*} [Fintype ι] [DecidableEq ι]
   [Fintype Aux] [DecidableEq Aux]
+
+/-- Keeping precisely the retained letters in their original order evaluates
+the same physical channels as the selected subtype word, with all repeated
+labels preserved. Source: area law, `09-amplification.tex`, lines 161–173. -/
+theorem spectatorRootChannelWord_filter
+    (P : κ → Prop) [DecidablePred P]
+    (k : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ) (w : PoissonWord.Word κ)
+    (B : Matrix ((ι → Fin q) × Aux) ((ι → Fin q) × Aux) ℂ) :
+    spectatorRootChannelWord k ((List.ofFn w.2).filter (fun i => decide (P i))) B =
+      spectatorRootChannelWord (fun i : {i // P i} => k i)
+        (List.ofFn (PoissonWord.partitionWords P w).1.2) B := by
+  rw [← PoissonWord.ofFn_partitionWords_fst P w, spectatorRootChannelWord_map]
+  rfl
 
 /-- The chronological channel words preserve subtraction. -/
 theorem spectatorRootChannelWord_sub

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 # Products of commuting positive-semidefinite matrices
@@ -33,6 +35,8 @@ Moved from TNLean, `TNLean/MPS/ParentHamiltonian/QuasiLocalState/PositiveFunctio
 `TNLean/MPS/ParentHamiltonian/QuasiLocalState/QuasiLocalGroundStateSupport.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder MatrixOrder
 
@@ -262,7 +266,7 @@ theorem apply_projection_eq_one_of_le_of_apply_eq_zero
   have hqzero : f (1 - p) = 0 := by
     apply Complex.ext
     · change (f (1 - p)).re = 0
-      nlinarith [(Complex.nonneg_iff.mp hq).1]
+      nlinarith only [hκ, hreal, (Complex.nonneg_iff.mp hq).1]
     · exact (Complex.nonneg_iff.mp hq).2.symm
   exact (sub_eq_zero.mp (by simpa only [map_sub, hf1] using hqzero)).symm
 

@@ -3,10 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Kraus.Wielandt.Shitov.ColumnSpaces
+public import Mathlib.LinearAlgebra.Quotient.Defs
 import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.LinearAlgebra.Quotient.Basic
-import QICLean.Kraus.Wielandt.Shitov.ColumnSpaces
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
+import Mathlib.RingTheory.LocalRing.Basic
 
 /-!
 # Shortening powers on an orbit quotient
@@ -20,6 +25,8 @@ Adapted from TNLean, `TNLean/Wielandt/Shitov/OrbitQuotient.lean`, at commit
 `314cfa264f6e8cb7ec1cc4d99526c266e83267fd` (Apache-2.0); the two basic
 `postcomp` lemmas moved to `QICLean.Kraus.Wielandt.Shitov.ColumnSpaces`.
 -/
+
+@[expose] public section
 
 namespace Wielandt
 

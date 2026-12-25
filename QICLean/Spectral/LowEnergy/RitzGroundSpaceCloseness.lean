@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Spectral.Eigenvalue.RitzCompression
+public import QICLean.Analysis.Subspace.ViableSubspace
 import QICLean.Analysis.Projection.ProjectedPositiveEnergy
-import QICLean.Analysis.Order.LowEnergyPerturbation
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-import Mathlib.Analysis.Matrix.Order
 import QICLean.Spectral.Perturbation.GroundEnergyResidual
-import QICLean.Spectral.Eigenvalue.RitzCompression
-import QICLean.Analysis.Subspace.ViableSubspace
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
@@ -29,6 +31,8 @@ It also contains the following results.
 * `Matrix.IsHermitian.ritzSubspace_isCloseTo_ground_of_trial_energy`: ground-space accuracy of the
   actual Ritz extraction.
 -/
+
+@[expose] public section
 
 section CenteredGroundOperator
 
@@ -131,16 +135,16 @@ private theorem isCloseTo_low_of_quadraticForm_le
     · simp only [heq, lt_self_iff_false, ite_false, mul_zero, sub_self, le_refl]
     · have hgt : mu < a j := by linarith only [hge, hgamma]
       simp only [hgt, ite_true]
-      nlinarith only [mul_le_mul_of_nonneg_right hge (sq_nonneg ‖b.repr x j‖)]
+      linarith only [mul_le_mul_of_nonneg_right hge (sq_nonneg ‖b.repr x j‖)]
   have hperp : gamma * ‖Gᗮ.starProjection x‖ ^ 2 ≤ epsilon * ‖x‖ ^ 2 := by
-    nlinarith only [hgapEnergy, hR x hx]
+    linarith only [hgapEnergy, hR x hx]
   have hpy := congrArg (fun t : ℝ ↦ gamma * t)
     (Submodule.norm_sq_eq_add_norm_sq_starProjection x G)
   have hscale : gamma * (1 - epsilon / gamma) = gamma - epsilon := by
     field_simp
   apply _root_.le_of_mul_le_mul_left (a := gamma) ?_ hgamma
   rw [← mul_assoc, hscale]
-  nlinarith only [hpy, hperp]
+  linarith only [hpy, hperp]
 
 namespace Matrix.IsHermitian
 
@@ -154,7 +158,7 @@ The trial-space energy estimate is an explicit auxiliary premise. -/
 theorem ritzSubspace_isCloseTo_ground_of_trial_energy
     {σ : Type*} [Fintype σ] [DecidableEq σ] {H : Matrix σ σ ℂ}
     (hH : H.IsHermitian) (W : Submodule ℂ (EuclideanSpace ℂ σ))
-    (mu gamma epsilon : ℝ) (hgamma : 0 < gamma) (_hmu : mu ∈ spectrum ℝ H)
+    (mu gamma epsilon : ℝ) (hgamma : 0 < gamma)
     (hgap : ∀ z ∈ spectrum ℝ H, z = mu ∨ mu + gamma ≤ z) :
     let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
     let r := Module.finrank ℂ G
@@ -248,7 +252,7 @@ theorem ritzSubspace_isCloseTo_ground_of_isCloseTo
     rw [← Submodule.finrank_map_subtype_eq W V, hmapV]
     exact hVdim
   refine hH.ritzSubspace_isCloseTo_ground_of_trial_energy W mu gamma
-    ((‖H‖ - mu) * rho / (1 - rho)) hgamma hmu hgap V hdim ?_
+    ((‖H‖ - mu) * rho / (1 - rho)) hgamma hgap V hdim ?_
   intro x hx
   have hh := hVenergy (x : EuclideanSpace ℂ σ) hx
   have hshift : toEuclideanCLM (n := σ) (𝕜 := ℂ) (H - mu • 1) x =
@@ -264,7 +268,7 @@ theorem ritzSubspace_isCloseTo_ground_of_isCloseTo
   change (inner ℂ (H.toEuclideanLin (x : EuclideanSpace ℂ σ))
     (x : EuclideanSpace ℂ σ)).re - mu * ‖(x : EuclideanSpace ℂ σ)‖ ^ 2 ≤
       (‖H‖ - mu) * rho / (1 - rho) * ‖(x : EuclideanSpace ℂ σ)‖ ^ 2 at hh
-  nlinarith only [hh]
+  linarith only [hh]
 
 /-- For a matrix whose kernel is the line spanned by `Γ`, the kernel of its Euclidean operator
 is that line. Arad, Landau, Vazirani and Vidick, arXiv:1602.08828v2, Theorem `t:unique`,

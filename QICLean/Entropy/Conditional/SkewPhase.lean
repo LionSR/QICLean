@@ -3,10 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Entropy.Conditional.MarginalPhaseSingular
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Channel.PartialTrace.ConditionalSkewSetup
 import QICLean.Channel.PartialTrace.ConditionalSkewStrip
-import QICLean.Entropy.Conditional.MarginalPhaseSingular
 import QICLean.Analysis.Complex.SkewFromPhases
-import QICLean.Channel.Schmidt.Rank
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Order.ProjectionQuadraticBound
+import QICLean.Entropy.Conditional.ConditionalEntropy
+import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The conditional skew estimate
@@ -34,6 +45,8 @@ yields the lemma.
   `04-conditional.tex`, lines 487–600.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker ComplexOrder MatrixOrder
 
 noncomputable section
@@ -42,16 +55,9 @@ namespace Entropy.ConditionalSkew
 
 open _root_.Matrix Entropy.MarginalPhase
 
-/-- The kernel-completed phase function `t ↦ t^{iu}` for `t ≠ 0` and `1` at `0`. -/
-def hatFun (u : ℝ) (t : ℝ) : ℂ := if t = 0 then 1 else ((t : ℝ) : ℂ) ^ ((u : ℂ) * Complex.I)
-
 section Generic
 
 variable {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
-
-theorem hatPhase_eq_cfcC {M : Matrix n n ℂ} (hM : M.IsHermitian) (u : ℝ) :
-    hatPhase hM u = cfcC M (hatFun u) := by
-  rw [cfcC_eq_spectralFun hM]; rfl
 
 theorem hatFun_neg_mul (u t : ℝ) : hatFun (-u) t * hatFun u t = 1 := by
   unfold hatFun
@@ -91,12 +97,6 @@ theorem conjTranspose_cfcC_hat {M : Matrix n n ℂ} (hM : M.PosSemidef) (u : ℝ
     congr 1
     simp [Complex.conj_ofReal]
 
-omit [Fintype n] [DecidableEq n] [DecidableEq m] in
-theorem partialTraceRight_vecMulVec (θ : n × m → ℂ) :
-    partialTraceRight (vecMulVec θ (star θ)) =
-      schmidtCoeffMatrix θ * (schmidtCoeffMatrix θ)ᴴ := by
-  ext i j; simp [vecMulVec, Matrix.mul_apply]
-
 omit [DecidableEq n] [Fintype m] [DecidableEq m] in
 theorem partialTraceLeft_vecMulVec (θ : n × m → ℂ) :
     partialTraceLeft (vecMulVec θ (star θ)) =
@@ -122,24 +122,7 @@ theorem cfcC_kronecker_one_mulVec (θ : n × m → ℂ) (g : ℝ → ℂ) :
   have hR := congrFun (congrFun (schmidtCoeffMatrix_one_kronecker_mulVec
     (cfcC (partialTraceLeft (vecMulVec θ (star θ))) g) θ) a) b
   rw [schmidtCoeffMatrix_apply] at hL hR
-  rw [hL, hR, partialTraceRight_vecMulVec, partialTraceLeft_vecMulVec, htr, key]
-
-omit [DecidableEq n] in
-theorem norm_toLp_comp_equiv_symm {l : Type*} [Fintype l] (e : n ≃ l) (v : n → ℂ) :
-    ‖(WithLp.toLp 2 (v ∘ e.symm) : EuclideanSpace ℂ l)‖ =
-      ‖(WithLp.toLp 2 v : EuclideanSpace ℂ n)‖ := by
-  refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
-  rw [norm_toLp_sq_eq_re', norm_toLp_sq_eq_re']
-  congr 1
-  change (star v ∘ e.symm) ⬝ᵥ (v ∘ e.symm) = star v ⬝ᵥ v
-  rw [dotProduct_comp_equiv_symm]
-  congr 1; funext i; simp
-
-theorem norm_toLp_mulVec_of_unitary {R : Matrix n n ℂ} (hR : Rᴴ * R = 1) (v : n → ℂ) :
-    ‖(WithLp.toLp 2 (R *ᵥ v) : EuclideanSpace ℂ n)‖ = ‖(WithLp.toLp 2 v : EuclideanSpace ℂ n)‖ := by
-  refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
-  rw [norm_toLp_sq_eq_re', norm_toLp_sq_eq_re', star_mulVec_dotProduct, mulVec_mulVec, hR,
-    one_mulVec]
+  rw [hL, hR, Matrix.partialTraceRight_vecMulVec_eq, partialTraceLeft_vecMulVec, htr, key]
 
 theorem dotProduct_mulVec_conj_unitary {R H : Matrix n n ℂ} (hR : Rᴴ * R = 1)
     (hc : R * H = H * R) (v : n → ℂ) :
@@ -161,12 +144,12 @@ theorem norm_quadForm_sub_le {H : Matrix n n ℂ} (h0 : 0 ≤ H) (h1 : H ≤ 1) 
   have hBsq : ∀ x : n → ℂ, ‖(WithLp.toLp 2 (B *ᵥ x) : EuclideanSpace ℂ n)‖ =
       √((star x ⬝ᵥ (H *ᵥ x)).re) := by
     intro x
-    rw [hform, ← norm_toLp_sq_eq_re', Real.sqrt_sq (norm_nonneg _)]
+    rw [hform, ← EuclideanSpace.norm_toLp_sq_eq_re, Real.sqrt_sq (norm_nonneg _)]
   have hBle : ∀ x : n → ℂ, ‖(WithLp.toLp 2 (B *ᵥ x) : EuclideanSpace ℂ n)‖ ≤
       ‖(WithLp.toLp 2 x : EuclideanSpace ℂ n)‖ := by
     intro x
     refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
-    rw [norm_toLp_sq_eq_re', norm_toLp_sq_eq_re', ← hform]
+    rw [EuclideanSpace.norm_toLp_sq_eq_re, EuclideanSpace.norm_toLp_sq_eq_re, ← hform]
     simpa only [one_mulVec] using Matrix.re_dotProduct_mulVec_le_of_le h1 x
   set e := w - w₀
   have hw : w = w₀ + e := by simp [e]
@@ -475,8 +458,8 @@ theorem kronecker_one_mulVec_thetaR (θ : (P₀ × P₁) × ((X × U) × F) → 
 omit [DecidableEq P₀] [DecidableEq P₁] [DecidableEq X] [DecidableEq U] [DecidableEq F] in
 theorem norm_thetaR {θ : (P₀ × P₁) × ((X × U) × F) → ℂ} (hθ : star θ ⬝ᵥ θ = 1) :
     ‖thetaR θ‖ = 1 := by
-  rw [thetaR, norm_toLp_comp_equiv_symm]
-  have h := norm_toLp_sq_eq_re' θ
+  rw [thetaR, EuclideanSpace.norm_toLp_comp_equiv]
+  have h := EuclideanSpace.norm_toLp_sq_eq_re θ
   rw [hθ, Complex.one_re] at h
   nlinarith [norm_nonneg (WithLp.toLp 2 θ : EuclideanSpace ℂ ((P₀ × P₁) × ((X × U) × F)))]
 
@@ -489,9 +472,9 @@ theorem partialTraceRight_thetaR (θ : (P₀ × P₁) × ((X × U) × F) → ℂ
 
 omit [DecidableEq P₀] [DecidableEq P₁] in
 theorem phaseDifference_thetaR (θ : (P₀ × P₁) × ((X × U) × F) → ℂ) (u : ℝ) :
-    phaseDifference (posSemidef_vecMulVec_self_star (thetaR θ).ofLp).partialTraceRight u =
+    phaseDifference (partialTraceRight (vecMulVec (thetaR θ).ofLp (star (thetaR θ).ofLp))) u =
       phaseDiffW θ u := by
-  simp only [phaseDifference, hatPhase_eq_cfcC]
+  simp only [phaseDifference]
   rw [partialTraceRight_thetaR, marginalXU_rhoW]
   rfl
 
@@ -511,7 +494,7 @@ theorem norm_liftR_phaseDiffW_le {θ : (P₀ × P₁) × ((X × U) × F) → ℂ
     ‖(WithLp.toLp 2 (liftR (phaseDiffW θ u) *ᵥ θ) : EuclideanSpace ℂ _)‖ ≤
       2 * |Real.sinh (Real.pi * u)| * phaseRate (Fintype.card X) (skewEta θ) := by
   have h := norm_phaseDifference_mulVec_le (thetaR θ) (norm_thetaR hθ) u
-  rw [phaseDifference_thetaR, kronecker_one_mulVec_thetaR, norm_toLp_comp_equiv_symm,
+  rw [phaseDifference_thetaR, kronecker_one_mulVec_thetaR, EuclideanSpace.norm_toLp_comp_equiv,
     condMutualInfo_congr (partialTraceRight_thetaR θ) _ (posSemidef_rhoW θ)] at h
   exact h
 
@@ -533,14 +516,15 @@ theorem norm_skewFun_imag_sub_le {θ : (P₀ × P₁) × ((X × U) × F) → ℂ
   have hE := norm_liftR_phaseDiffW_le hθ u
   rw [skewFun_imag, imag_vector_eq, skewFun_zero, ← comparison_vector_quadForm θ h u]
   refine (norm_quadForm_sub_le hH0 hH1 _ _).trans ?_
-  rw [imag_vector_sub_eq, norm_toLp_mulVec_of_unitary (relUnitary_unitary θ u),
+  rw [imag_vector_sub_eq,
+    Matrix.norm_toLp_mulVec_of_isometry _ (relUnitary_unitary θ u),
     comparison_vector_quadForm]
   set E := ‖(WithLp.toLp 2 (liftR (phaseDiffW θ u) *ᵥ θ) : EuclideanSpace ℂ _)‖
   have hE0 : 0 ≤ E := norm_nonneg _
   have hs : Real.sinh (Real.pi * u) ^ 2 = s ^ 2 := (sq_abs _).symm
   rw [hs]
   have hp := Real.sqrt_nonneg ((star θ ⬝ᵥ (liftH (P₁ := P₁) (U := U) (F := F) h *ᵥ θ)).re)
-  nlinarith [mul_le_mul_of_nonneg_left hE hp, mul_le_mul hE hE hE0 (le_trans hE0 hE)]
+  linarith [mul_le_mul_of_nonneg_left hE hp, mul_le_mul hE hE hE0 (le_trans hE0 hE)]
 
 end Skew
 
@@ -597,8 +581,8 @@ theorem phaseRate_le {D ℓ η : ℝ} (hD : 1 ≤ D) (hDℓ : Real.log (Real.exp
           _ ≤ 2 * ℓ * √√η := by
               gcongr
               rw [Real.sqrt_le_left (by linarith)]
-              nlinarith
-      nlinarith [Real.sqrt_nonneg √η]
+              nlinarith only [hDℓ, hL]
+      nlinarith only [hDℓ, hL, h0, hηs, hss, h3]
     · push Not at h1
       rw [min_eq_left h1.le, div_one, Real.sqrt_one, Real.sqrt_one, mul_one]
       have h3 : √(η * Real.log (Real.exp 1 * D)) ≤ 3 / 2 * ℓ := by
@@ -652,12 +636,12 @@ theorem conditionalSkew_le {θ : (P₀ × P₁) × ((X × U) × F) → ℂ} (hθ
   obtain ⟨⟨⟨p0, _⟩, ⟨⟨x0, _⟩, _⟩⟩⟩ := hne
   set d : ℝ := (Fintype.card (P₀ × X) : ℝ) with hd
   set ℓ := Real.log (Real.exp 1 * d) with hℓdef
-  set η := skewEta θ with hηdef
+  set η := skewEta θ
   set R := phaseRate (Fintype.card X) η with hRdef
   have hP0 : (1 : ℝ) ≤ Fintype.card P₀ := by exact_mod_cast Fintype.card_pos_iff.2 ⟨p0⟩
   have hX1 : (1 : ℝ) ≤ Fintype.card X := by exact_mod_cast Fintype.card_pos_iff.2 ⟨x0⟩
   have hXd : (Fintype.card X : ℝ) ≤ d := by
-    rw [hd, Fintype.card_prod, Nat.cast_mul]; nlinarith
+    rw [hd, Fintype.card_prod, Nat.cast_mul]; nlinarith only [hP0]
   have hd1 : 1 ≤ d := hX1.trans hXd
   have hℓ1 : 1 ≤ ℓ := one_le_log_exp_mul hd1
   have hlogX : Real.log (Real.exp 1 * Fintype.card X) ≤ ℓ :=
@@ -684,7 +668,7 @@ theorem conditionalSkew_le {θ : (P₀ × P₁) × ((X × U) × F) → ℂ} (hθ
     (norm_skewFun_imag_sub_le hθ hh0 hh1) (t := a / 2)
     (by
       rw [abs_of_pos (by positivity), le_div_iff₀ (by positivity)]
-      nlinarith)
+      linarith)
   refine main.trans ?_
   -- the rate estimates
   set μ := min 1 η with hμ
@@ -705,15 +689,15 @@ theorem conditionalSkew_le {θ : (P₀ × P₁) × ((X × U) × F) → ℂ} (hθ
     exact Real.rpow_le_rpow hμ0 (min_le_right _ _) (by norm_num)
   have hR2 : R ^ 2 ≤ 9 * ℓ ^ 2 * r := by
     have : R ^ 2 ≤ (3 * ℓ * q) ^ 2 := pow_le_pow_left₀ hR0 hR 2
-    have hq2 : q ^ 2 ≤ r := by nlinarith
-    nlinarith
+    have hq2 : q ^ 2 ≤ r := by nlinarith only [hℓ1, hR0, hR, hq1, hqr]
+    nlinarith only [this, hq2]
   have hsq : √(min 1 R) ≤ 2 * ℓ * r := by
     calc √(min 1 R) ≤ √(3 * ℓ * q) := Real.sqrt_le_sqrt ((min_le_right _ _).trans hR)
       _ = √(3 * ℓ) * r := Real.sqrt_mul (by linarith) _
       _ ≤ 2 * ℓ * r := by
           gcongr
           rw [Real.sqrt_le_left (by linarith)]
-          nlinarith
+          nlinarith only [hℓ1]
   have hE : 0 ≤ Real.exp (Real.pi ^ 2 + 1) := (Real.exp_pos _).le
   have hℓ2 : ℓ ^ 2 ≤ ℓ ^ 4 := pow_le_pow_right₀ hℓ1 (by norm_num)
   have hℓ3 : ℓ ^ 3 ≤ ℓ ^ 4 := pow_le_pow_right₀ hℓ1 (by norm_num)
@@ -723,7 +707,7 @@ theorem conditionalSkew_le {θ : (P₀ × P₁) × ((X × U) × F) → ℂ} (hθ
     have := mul_le_mul_of_nonneg_left hR2 (by positivity : (0 : ℝ) ≤ 8 * Real.pi ^ 2)
     have h9 : 9 * ℓ ^ 2 * r ≤ 9 * ℓ ^ 4 * η ^ (1 / 8 : ℝ) := by
       gcongr
-    nlinarith
+    nlinarith only [this, h9]
   have hB : 12288 * Real.exp (Real.pi ^ 2 + 1) * ℓ ^ 2 * √(min 1 R) ≤
       24576 * Real.exp (Real.pi ^ 2 + 1) * ℓ ^ 4 * η ^ (1 / 8 : ℝ) := by
     have h1 : ℓ ^ 2 * √(min 1 R) ≤ 2 * ℓ ^ 4 * η ^ (1 / 8 : ℝ) := by

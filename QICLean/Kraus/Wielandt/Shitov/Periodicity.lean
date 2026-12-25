@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Logic.Function.Iterate
-import QICLean.Kraus.Wielandt.Shitov.WordLanguage
+module
+
+public import Mathlib.Logic.Function.Iterate
+public import QICLean.Kraus.Wielandt.Shitov.WordLanguage
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Periodic continuations of persistent words
@@ -17,6 +20,8 @@ bounds the sum of the lengths of the transient and of the period.
 Adapted from TNLean, `TNLean/Wielandt/Shitov/Periodicity.lean`, at commit
 `314cfa264f6e8cb7ec1cc4d99526c266e83267fd` (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace Wielandt.WordLanguage
 

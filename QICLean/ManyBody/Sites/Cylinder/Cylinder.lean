@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Placement.RegionPlacement
-import QICLean.Analysis.Projection.CoordinateRangeProjector
+module
+
+public import QICLean.ManyBody.Sites.Placement.RegionPlacement
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import QICLean.ManyBody.Sites.Subregion
 
 /-!
 # Subspaces supported on a region
@@ -18,6 +21,8 @@ PEPS approximation manuscript, `03-patches.tex`, lines 563–603 at revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 open Matrix (coordinateRangeProjector coordinateRangeProjector_isStarProjection
   eq_coordinateRangeProjector_of_range range_coordinateRangeProjector)
 
@@ -30,7 +35,7 @@ variable {Out : V → Type*} [∀ v, DecidableEq (Out v)]
 
 /-- The cylinder over a regional subspace: every complementary slice belongs to it. -/
 def dependentRegionCylinder (R : Finset V)
-    (S : Submodule ℂ (((w : {w : V // w ∈ R}) → Out w.1) → ℂ)) :
+    (S : Submodule ℂ (((w : {w : V // w ∈ R}) → Out w.val) → ℂ)) :
     Submodule ℂ (((v : V) → Out v) → ℂ) :=
   ⨅ τ, S.comap (placeSlice R τ)
 
@@ -38,7 +43,7 @@ omit [Fintype V] [∀ v, DecidableEq (Out v)] in
 /-- Cylinder membership is membership of every complementary slice. -/
 @[simp]
 theorem mem_dependentRegionCylinder (R : Finset V)
-    (S : Submodule ℂ (((w : {w : V // w ∈ R}) → Out w.1) → ℂ))
+    (S : Submodule ℂ (((w : {w : V // w ∈ R}) → Out w.val) → ℂ))
     (x : ((v : V) → Out v) → ℂ) :
     x ∈ dependentRegionCylinder R S ↔ ∀ τ, placeSlice R τ x ∈ S := by
   simp [dependentRegionCylinder]
@@ -57,7 +62,7 @@ omit [Fintype V] [∀ v, DecidableEq (Out v)] in
 the slice family of one global vector. -/
 private theorem exists_placeSlice_eq (R : Finset V)
     (y : (ManyBody.ComplConfig Out R) →
-      ((w : {w : V // w ∈ R}) → Out w.1) → ℂ) :
+      ((w : {w : V // w ∈ R}) → Out w.val) → ℂ) :
     ∃ z, ∀ τ, placeSlice R τ z = y τ := by
   refine ⟨fun η ↦ y (ManyBody.cutEquiv Out R η).2 (ManyBody.cutEquiv Out R η).1,
     fun τ ↦ ?_⟩
@@ -66,8 +71,8 @@ private theorem exists_placeSlice_eq (R : Finset V)
 
 /-- Extending a regional linear map by the identity extends its range to a cylinder. -/
 theorem range_place [∀ v, Fintype (Out v)] (R : Finset V)
-    (K : Matrix ((w : {w : V // w ∈ R}) → Out w.1)
-      ((w : {w : V // w ∈ R}) → Out w.1) ℂ) :
+    (K : Matrix ((w : {w : V // w ∈ R}) → Out w.val)
+      ((w : {w : V // w ∈ R}) → Out w.val) ℂ) :
     (ManyBody.place R K).mulVecLin.range =
       dependentRegionCylinder R K.mulVecLin.range := by
   classical
@@ -87,7 +92,7 @@ theorem range_place [∀ v, Fintype (Out v)] (R : Finset V)
 /-- The cylinder projector is the identity extension of the inside projector. -/
 theorem coordinateRangeProjector_dependentRegionCylinder [∀ v, Fintype (Out v)]
     (R : Finset V)
-    (S : Submodule ℂ (((w : {w : V // w ∈ R}) → Out w.1) → ℂ)) :
+    (S : Submodule ℂ (((w : {w : V // w ∈ R}) → Out w.val) → ℂ)) :
     coordinateRangeProjector (dependentRegionCylinder R S) =
       ManyBody.place R (coordinateRangeProjector S) := by
   symm
@@ -110,7 +115,7 @@ theorem dependentRegionCylinder_bot (R : Finset V) :
 omit [Fintype V] [∀ v, DecidableEq (Out v)] in
 /-- Cylinders preserve sums of inside subspaces. -/
 theorem dependentRegionCylinder_sup (R : Finset V)
-    (S T : Submodule ℂ (((w : {w : V // w ∈ R}) → Out w.1) → ℂ)) :
+    (S T : Submodule ℂ (((w : {w : V // w ∈ R}) → Out w.val) → ℂ)) :
     dependentRegionCylinder R (S ⊔ T) =
       dependentRegionCylinder R S ⊔ dependentRegionCylinder R T := by
   classical
@@ -137,10 +142,10 @@ theorem dependentRegionCylinder_sup (R : Finset V)
 omit [Fintype V] [∀ v, DecidableEq (Out v)] in
 /-- Cylinders preserve finite suprema of inside subspaces. -/
 theorem dependentRegionCylinder_iSup {ι : Type*} [Finite ι] (R : Finset V)
-    (S : ι → Submodule ℂ (((w : {w : V // w ∈ R}) → Out w.1) → ℂ)) :
+    (S : ι → Submodule ℂ (((w : {w : V // w ∈ R}) → Out w.val) → ℂ)) :
     dependentRegionCylinder R (⨆ i, S i) = ⨆ i, dependentRegionCylinder R (S i) := by
   let := Fintype.ofFinite ι
-  let f : SupBotHom (Submodule ℂ (((w : {w : V // w ∈ R}) → Out w.1) → ℂ))
+  let f : SupBotHom (Submodule ℂ (((w : {w : V // w ∈ R}) → Out w.val) → ℂ))
       (Submodule ℂ (((v : V) → Out v) → ℂ)) :=
     { toFun := dependentRegionCylinder R
       map_bot' := dependentRegionCylinder_bot R
@@ -153,7 +158,7 @@ omit [Fintype V] in
 /-- A cylinder over a smaller region is also a cylinder over any containing region. -/
 theorem dependentRegionCylinder_subregion [Finite V] [∀ v, Fintype (Out v)]
     (R U : Finset V) (hRU : R ⊆ U)
-    (S : Submodule ℂ (((w : {w : V // w ∈ R}) → Out w.1) → ℂ)) :
+    (S : Submodule ℂ (((w : {w : V // w ∈ R}) → Out w.val) → ℂ)) :
     dependentRegionCylinder U
         (ManyBody.subregionPlace hRU (coordinateRangeProjector S)).mulVecLin.range =
       dependentRegionCylinder R S := by
@@ -163,9 +168,9 @@ theorem dependentRegionCylinder_subregion [Finite V] [∀ v, Fintype (Out v)]
 
 /-- The cylinder of a projected image is the corresponding image of the cylinder. -/
 theorem dependentRegionCylinder_map [∀ v, Fintype (Out v)] (R : Finset V)
-    (S : Submodule ℂ (((w : {w : V // w ∈ R}) → Out w.1) → ℂ))
-    (K : Matrix ((w : {w : V // w ∈ R}) → Out w.1)
-      ((w : {w : V // w ∈ R}) → Out w.1) ℂ) :
+    (S : Submodule ℂ (((w : {w : V // w ∈ R}) → Out w.val) → ℂ))
+    (K : Matrix ((w : {w : V // w ∈ R}) → Out w.val)
+      ((w : {w : V // w ∈ R}) → Out w.val) ℂ) :
     dependentRegionCylinder R (S.map K.mulVecLin) =
       (dependentRegionCylinder R S).map (ManyBody.place R K).mulVecLin := by
   nth_rw 1 [← range_coordinateRangeProjector S]

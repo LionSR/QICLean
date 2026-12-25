@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.DependentBlockDiagonal
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.CStarAlgebra.Hom
 
 /-!
@@ -15,6 +17,8 @@ finite supremum in `ℝ≥0` also handles the empty family, whose norm is zero.
 This supplies the direct-sum step in Wolf, Chapter 8, lines 1252--1267 of
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 
@@ -41,7 +45,7 @@ theorem l2_opNorm_blockDiagonal' (B : ∀ i, Matrix (dim i) (dim i) ℂ) :
 theorem l2_opNNNorm_blockDiagonal' (B : ∀ i, Matrix (dim i) (dim i) ℂ) :
     ‖blockDiagonal' B‖₊ = Finset.univ.sup (fun i ↦ ‖B i‖₊) := by
   have h : ‖blockDiagonal' B‖₊ = ‖B‖₊ := NNReal.eq (l2_opNorm_blockDiagonal' B)
-  rw [h, Pi.nnnorm_def]
+  rw [h, Pi.nnNorm_def]
 
 /-- Every block norm is bounded by the norm of the direct sum. -/
 theorem l2_opNorm_block_le_blockDiagonal'
@@ -66,11 +70,5 @@ theorem exists_l2_opNorm_blockDiagonal'_eq [Nonempty ι]
   obtain ⟨i, _, hi⟩ := Finset.exists_max_image Finset.univ (fun i ↦ ‖B i‖)
     Finset.univ_nonempty
   exact ⟨i, l2_opNorm_blockDiagonal'_eq_of_max B i (fun j ↦ hi j (Finset.mem_univ j))⟩
-
-/-- An empty family has norm zero; there is no selected maximizing block. -/
-theorem l2_opNorm_blockDiagonal'_of_isEmpty [IsEmpty ι]
-    (B : ∀ i, Matrix (dim i) (dim i) ℂ) : ‖blockDiagonal' B‖ = 0 := by
-  rw [l2_opNorm_blockDiagonal', Pi.norm_def]
-  simp
 
 end Matrix

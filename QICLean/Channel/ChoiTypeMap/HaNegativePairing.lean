@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.ChoiTypeMap.HaBlockTranspose
-import QICLean.Algebra.Kronecker.MaximallyEntangled
+module
+
+public import QICLean.Channel.ChoiTypeMap.HaBlockTranspose
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import QICLean.Channel.ChoiTypeMap.Basic
 
 /-!
 # Ha's negative pairing
@@ -29,6 +32,8 @@ No positivity, indecomposability, or atomicity assertion is made here.
   algebras*, pp. 137--139: equations (12)--(13) on p. 137, and Theorem 3.3
   with the concluding shuffled pairing on pp. 138--139][EomKye2000Duality]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 open Finset
@@ -144,42 +149,14 @@ theorem eomKyeJPairing_eq_omegaVec_quadraticForm {d : ℕ} (hd : 0 < d)
     (X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
     eomKyeJPairing X =
       (d : ℂ) * (star (omegaVec d) ⬝ᵥ (X *ᵥ omegaVec d)) := by
-  classical
-  have hstar (i j : Fin d) :
-      star (if i = j then (1 : ℂ) / ((d : ℝ).sqrt : ℂ) else 0) =
-        if i = j then star ((1 : ℂ) / ((d : ℝ).sqrt : ℂ)) else 0 := by
-    by_cases hij : i = j <;> simp [hij]
-  rw [eomKyeJPairing]
-  simp only [dotProduct, Matrix.mulVec, Pi.star_apply, Fintype.sum_prod_type,
-    omegaVec_apply]
-  simp_rw [mul_ite, mul_zero]
-  simp_rw [hstar]
-  simp only [one_div, star_inv₀, RCLike.star_def, Complex.conj_ofReal,
-    Finset.sum_ite_eq, Finset.mem_univ, ite_true, ite_mul, zero_mul]
-  let c : ℂ := ((d : ℝ).sqrt : ℂ)⁻¹
-  change (∑ i : Fin d, ∑ j : Fin d, X (i, i) (j, j)) =
-    (d : ℂ) * ∑ i : Fin d, c * ∑ j : Fin d, X (i, i) (j, j) * c
-  have hc : c * c = 1 / (d : ℂ) := by
-    dsimp [c]
-    simpa [div_eq_mul_inv, Complex.conj_ofReal] using
-      (MaximallyEntangled.omegaCoeff_eq_inv hd)
-  have hdne : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hdc : (d : ℂ) * c * c = 1 := by
-    rw [mul_assoc, hc]
-    field_simp
-  symm
-  calc
-    (d : ℂ) * ∑ i : Fin d, c * ∑ j : Fin d, X (i, i) (j, j) * c =
-        ∑ i : Fin d, (d : ℂ) *
-          (c * ∑ j : Fin d, X (i, i) (j, j) * c) := by
-            rw [Finset.mul_sum]
-    _ = ∑ i : Fin d, ∑ j : Fin d, X (i, i) (j, j) := by
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [← Finset.sum_mul]
-      calc
-        (d : ℂ) * (c * ((∑ j : Fin d, X (i, i) (j, j)) * c)) =
-            ((d : ℂ) * c * c) * ∑ j : Fin d, X (i, i) (j, j) := by ring
-        _ = ∑ j : Fin d, X (i, i) (j, j) := by rw [hdc, one_mul]
+  have hc : (d : ℂ) * (((d : ℝ).sqrt : ℂ)⁻¹ * ((d : ℝ).sqrt : ℂ)⁻¹) = 1 := by
+    rw [MaximallyEntangled.inv_sqrt_mul_inv_sqrt, mul_inv_cancel₀ (Nat.cast_ne_zero.2 hd.ne')]
+  rw [star_omegaVec, eomKyeJPairing]
+  simp only [dotProduct, Matrix.mulVec, Fintype.sum_prod_type, omegaVec_apply, one_div, ite_mul,
+    mul_ite, zero_mul, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+  simp only [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+  linear_combination -X (i, i) (j, j) * hc
 
 /-- Eom--Kye's factor-swapped pairing identity in the repository's normalized
 maximally entangled convention. -/
@@ -312,8 +289,8 @@ theorem eomKyePairing_choiTypeMap_eq_coordinate_sums
       ((d : ℂ) - (n : ℂ)) * ∑ i : ZMod d, A (i, i) (i, i) -
         ∑ i : ZMod d, ∑ j : ZMod d, A (i, i) (j, j) +
           ∑ k : Fin n, ∑ i : ZMod d,
-            A (i, i - ((k.1 + 1 : ℕ) : ZMod d))
-              (i, i - ((k.1 + 1 : ℕ) : ZMod d)) := by
+            A (i, i - ((k.val + 1 : ℕ) : ZMod d))
+              (i, i - ((k.val + 1 : ℕ) : ZMod d)) := by
   classical
   have hslice (a b i j : ZMod d) :
       bipartiteSlice (tensorFactorSwap A) a b i j = A (a, i) (b, j) :=
@@ -337,12 +314,12 @@ theorem eomKyePairing_choiTypeMap_eq_coordinate_sums
   have hshift :
       (∑ x : ZMod d, ∑ y : ZMod d, ∑ k : Fin n,
           if x = y then
-            A (x, x - ((k.1 + 1 : ℕ) : ZMod d))
-              (y, x - ((k.1 + 1 : ℕ) : ZMod d))
+            A (x, x - ((k.val + 1 : ℕ) : ZMod d))
+              (y, x - ((k.val + 1 : ℕ) : ZMod d))
           else 0) =
         ∑ k : Fin n, ∑ x : ZMod d,
-          A (x, x - ((k.1 + 1 : ℕ) : ZMod d))
-            (x, x - ((k.1 + 1 : ℕ) : ZMod d)) := by
+          A (x, x - ((k.val + 1 : ℕ) : ZMod d))
+            (x, x - ((k.val + 1 : ℕ) : ZMod d)) := by
     simp only [Nat.cast_add, Nat.cast_one, Finset.sum_ite_irrel,
       Finset.sum_const_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
     exact Finset.sum_comm
@@ -474,7 +451,7 @@ the Choi-type map is exactly `γ² - 1`.  The theorem is stated below after the
 cyclic-coordinate calculation has been exposed as a separate lemma. -/
 theorem eomKyePairing_haAGamma_choiTypeMap
     (hd : 3 ≤ d) {n : ℕ} (hn1 : 1 ≤ n) (hnd : n ≤ d - 2)
-    {γ : ℝ} (_hγ : 0 < γ) :
+    {γ : ℝ} :
     eomKyePairing (haAGammaCyclic d γ) (choiTypeMap d n) =
       ((γ ^ 2 - 1 : ℝ) : ℂ) := by
   classical
@@ -482,9 +459,9 @@ theorem eomKyePairing_haAGamma_choiTypeMap
   | zero => omega
   | succ m =>
     have hshift (k : Fin (m + 1)) (i : ZMod d) :
-        haAGammaCyclic d γ (i, i - ((k.1 + 1 : ℕ) : ZMod d))
-            (i, i - ((k.1 + 1 : ℕ) : ZMod d)) =
-          if k.1 + 1 = 1 then
+        haAGammaCyclic d γ (i, i - ((k.val + 1 : ℕ) : ZMod d))
+            (i, i - ((k.val + 1 : ℕ) : ZMod d)) =
+          if k.val + 1 = 1 then
             (d : ℂ)⁻¹ * ((γ : ℂ) ^ 2 + (d - 1 : ℕ))
           else 1 :=
       haAGammaCyclic_shifted_diag_entry hd γ (by omega) (by omega) i
@@ -501,7 +478,7 @@ theorem eomKyePairing_haAGamma_choiTypeMap
 /-- The same scalar pairing in Ha's `Fin d` basis. -/
 theorem eomKyePairing_haAGamma_choiTypeMapFin
     (hd : 3 ≤ d) {n : ℕ} (hn1 : 1 ≤ n) (hnd : n ≤ d - 2)
-    {γ : ℝ} (hγ : 0 < γ) :
+    {γ : ℝ} :
     eomKyePairing (haAGamma d γ) (choiTypeMapFin d n) =
       ((γ ^ 2 - 1 : ℝ) : ℂ) := by
   calc
@@ -511,14 +488,14 @@ theorem eomKyePairing_haAGamma_choiTypeMapFin
             (eomKyePairing_reindex (ZMod.finEquiv d) (haAGamma d γ)
               (choiTypeMap d n)).symm
     _ = ((γ ^ 2 - 1 : ℝ) : ℂ) :=
-      eomKyePairing_haAGamma_choiTypeMap hd hn1 hnd hγ
+      eomKyePairing_haAGamma_choiTypeMap hd hn1 hnd
 
 /-- Ha's scalar identity as the normalized maximally entangled quadratic
 form.  The factor `d` is absent in the source only because its vectorized
 identity is unnormalized. -/
 theorem choiTypeMapFin_haAGamma_omegaVec_quadraticForm
     (hd : 3 ≤ d) {n : ℕ} (hn1 : 1 ≤ n) (hnd : n ≤ d - 2)
-    {γ : ℝ} (hγ : 0 < γ) :
+    {γ : ℝ} :
     (d : ℂ) *
         (star (omegaVec d) ⬝ᵥ
           (tensorMapId (choiTypeMapFin d n) (tensorFactorSwap (haAGamma d γ)) *ᵥ
@@ -533,7 +510,7 @@ theorem choiTypeMapFin_haAGamma_omegaVec_quadraticForm
       (eomKyePairing_eq_omegaVec_quadraticForm_factorSwap (by omega)
         (haAGamma d γ) (choiTypeMapFin d n)).symm
     _ = ((γ ^ 2 - 1 : ℝ) : ℂ) :=
-      eomKyePairing_haAGamma_choiTypeMapFin hd hn1 hnd hγ
+      eomKyePairing_haAGamma_choiTypeMapFin hd hn1 hnd
 
 /-- **Ha 1998, p. 595, negative pairing.**  For `0 < γ < 1`, the real
 pairing of `A_γ` with the Choi-type map is strictly negative.  This is an
@@ -542,9 +519,9 @@ theorem eomKyePairing_haAGamma_choiTypeMap_re_neg
     (hd : 3 ≤ d) {n : ℕ} (hn1 : 1 ≤ n) (hnd : n ≤ d - 2)
     {γ : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1) :
     (eomKyePairing (haAGammaCyclic d γ) (choiTypeMap d n)).re < 0 := by
-  rw [eomKyePairing_haAGamma_choiTypeMap hd hn1 hnd hγ0]
+  rw [eomKyePairing_haAGamma_choiTypeMap hd hn1 hnd]
   change γ ^ 2 - 1 < 0
-  nlinarith
+  nlinarith only [hγ0, hγ1]
 
 /-- The normalized factor-swapped quadratic form is negative in Ha's source
 range.  This is the same negative pairing with its basis normalization made
@@ -556,8 +533,8 @@ theorem choiTypeMapFin_haAGamma_omegaVec_quadraticForm_re_neg
       (star (omegaVec d) ⬝ᵥ
         (tensorMapId (choiTypeMapFin d n) (tensorFactorSwap (haAGamma d γ)) *ᵥ
           omegaVec d))).re < 0 := by
-  rw [choiTypeMapFin_haAGamma_omegaVec_quadraticForm hd hn1 hnd hγ0]
+  rw [choiTypeMapFin_haAGamma_omegaVec_quadraticForm hd hn1 hnd]
   change γ ^ 2 - 1 < 0
-  nlinarith
+  nlinarith only [hγ0, hγ1]
 
 end Matrix

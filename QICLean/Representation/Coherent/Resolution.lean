@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Twirl.UnitaryTwirl
+module
+
+public import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
 import QICLean.Representation.Permutation.TrivialLabel
+import QICLean.Representation.Permutation.IsotypicDimension
 
 /-!
 # The coherent-state resolution of the symmetric projector
@@ -28,6 +31,8 @@ the symmetric vector `e_a^{⊗k}`.
 * `TensorPower.coherentProj`.
 * `TensorPower.unitaryTwirl_coherentProj` — `∫ P_{U e_a, k} dU = (Tr Π_k)^{-1} Π_k`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation MeasureTheory Finset
 open scoped ComplexOrder
@@ -70,12 +75,6 @@ theorem commute_permOp_coherentProj (θ : Ω → ℂ) (σ : Equiv.Perm (Fin k)) 
     rw [← conjTranspose_conjTranspose (permOp (copyPerm Ω k) σ), ← star_mulVec,
       conjTranspose_permOp, (tensorVec_mem_symmetricSubspace θ : tensorVec k θ ∈ _) σ⁻¹]
   rw [Commute, SemiconjBy, coherentProj, mul_vecMulVec, vecMulVec_mul, hv, hw]
-
-/-- An idempotent Hermitian matrix with zero trace vanishes. -/
-theorem eq_zero_of_isHermitian_of_mul_self_of_trace {X : Type*} [Fintype X]
-    {P : Matrix X X ℂ} (hH : P.IsHermitian) (hP : P * P = P) (htr : P.trace = 0) : P = 0 := by
-  have : (Pᴴ * P).trace = 0 := by rw [hH.eq, hP, htr]
-  exact (trace_conjTranspose_mul_self_eq_zero_iff).mp this
 
 /-- **Coherent-state resolution** (`05-replicas.tex`, equation `replicas:resolution`): for a
 basis vector `e_a`, `∫ P_{U e_a, k} dU = (Tr Π_k)^{-1} Π_k`, where `Π_k` is the projector onto the
@@ -127,8 +126,7 @@ theorem unitaryTwirl_coherentProj (a : Ω) :
     rw [hweight, ite_eq_right hl] at this
     rcases mul_eq_zero.mp this with h | h
     · rw [h, zero_smul]
-    · rw [eq_zero_of_isHermitian_of_mul_self_of_trace (isHermitian_labelProj _ l)
-        (labelProj_mul_self _ l) h, smul_zero]
+    · rw [eq_zero_of_mul_self_of_trace_eq_zero (labelProj_mul_self _ l) h, smul_zero]
   · simp
 
 end TensorPower

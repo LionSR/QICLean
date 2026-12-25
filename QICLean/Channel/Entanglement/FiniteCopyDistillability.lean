@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.BipartiteCopies
-import QICLean.Algebra.Kronecker.PartialTranspose
-import QICLean.Algebra.Kronecker.Vectors
-import QICLean.Channel.Schmidt.Rank
+module
+
+public import QICLean.Channel.Entanglement.BipartiteCopies
+public import QICLean.Algebra.Kronecker.PartialTranspose
+public import QICLean.Algebra.Kronecker.Vectors
+public import QICLean.Channel.Schmidt.Rank
+import QICLean.Channel.Schmidt.Decomposition
 
 /-!
 Adapted from QICLean/Channel/Entanglement/FiniteCopyDistillability.lean in the
@@ -28,7 +31,7 @@ Equations (2)–(4).
 
 * `N` copies of a bipartite operator `ρ : Matrix (A × B) (A × B) ℂ` are regrouped into
   party-major form `QuantumInfo.bipartiteCopies N ρ` on `(Fin N → A) × (Fin N → B)`.
-* The partial transpose over Alice's subsystem is `Matrix.partialTransposeFst`
+* The partial transpose over Alice's subsystem is `Matrix.partialTransposeLeft`
   in `QICLean.Algebra.Kronecker.PartialTranspose`.
 * `IsNDistillable N ρ` requires `0 < N` and a bipartite vector `ψ` of Schmidt rank at most `2`
   (reusing `Matrix.HasSchmidtRankLE 2 ψ`) with `Re ⟨ψ | (ρ^{⊗ N})^{T_A} | ψ⟩ < 0`.
@@ -53,9 +56,10 @@ Equations (2)–(4).
 
 ## Main results
 
-* `QuantumInfo.partialTransposeFst_bipartiteCopies` — partial transpose commutes with
+* `QuantumInfo.partialTransposeLeft_bipartiteCopies` — partial transpose commutes with
   party-major `bipartiteCopies`.
-* `QuantumInfo.partialTransposeFst_product_sandwich` — generic rectangular local sandwich rule.
+* `Matrix.partialTransposeLeft_product_sandwich` (in `Algebra.Kronecker.PartialTranspose`) —
+  generic rectangular local sandwich rule.
 * `QuantumInfo.hasDCLBTwoTermForm_of_schmidtRank_eq_two` — every Schmidt-rank-2 vector admits
   the DCLB Eq. (3) orthonormal two-term representation (with positive real coefficients).
 * `QuantumInfo.isNDistillable_iff_unit_witness` — normalization independence of witnesses.
@@ -64,23 +68,25 @@ Equations (2)–(4).
   2D-subspace (co-isometric) `2 × 2` NPPT projection for PSD `ρ`, handling dimensions `< 2`.
 * `QuantumInfo.isNDistillable_iff_exists_filter_twoQubit_nppt` — equivalence with an arbitrary
   local `2 × 2` NPPT filter for Hermitian `ρ`.
-* `QuantumInfo.isFiniteCopyUndistillable_of_partialTransposeFst_posSemidef` — PPT implies
+* `QuantumInfo.isFiniteCopyUndistillable_of_partialTransposeLeft_posSemidef` — PPT implies
   `N`-undistillable for all `N`.
 * `QuantumInfo.isNDistillable_mono` — monotonicity of `N`-distillability in `N` for nonzero
   PSD `ρ`.
-* `QuantumInfo.isFiniteCopyDistillable_iff_not_partialTransposeFst_posSemidef_of_card_le_two` —
+* `QuantumInfo.isFiniteCopyDistillable_iff_not_partialTransposeLeft_posSemidef_of_card_le_two` —
   DCLB Section II.3: for `|A| ≤ 2` or `|B| ≤ 2`, NPPT is equivalent to `1`-distillability and
   to finite-copy distillability.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker
 
 namespace QuantumInfo
 
-/-! ## Section 1: Generic `partialTransposeFst` identities and rank-one positivity -/
+/-! ## Section 1: Generic `partialTransposeLeft` identities and rank-one positivity -/
 
-section PartialTransposeFstAux
+section PartialTransposeLeftAux
 
 variable {X Y X' Y' : Type*}
 
@@ -106,46 +112,16 @@ theorem quadForm_im_eq_zero_of_isHermitian [Fintype X]
     ring
   exact Complex.conj_eq_iff_im.mp hconj
 
-/-- The first-factor partial transpose of a Hermitian matrix is Hermitian. -/
-theorem partialTransposeFst_isHermitian {σ : Matrix (X × Y) (X × Y) ℂ}
-    (hσ : σ.IsHermitian) : (Matrix.partialTransposeFst σ).IsHermitian := by
-  apply Matrix.IsHermitian.ext
-  intro p q
-  rw [Matrix.partialTransposeFst_apply, Matrix.partialTransposeFst_apply]
-  exact hσ.apply (q.1, p.2) (p.1, q.2)
-
-/-- Generic rectangular local-sandwich intertwining for `Matrix.partialTransposeFst`:
-`((A ⊗ B) σ (A ⊗ B)ᴴ)^{T_A} = (conj(A) ⊗ B) σ^{T_A} (conj(A) ⊗ B)ᴴ`. -/
-theorem partialTransposeFst_product_sandwich
-    [Fintype X] [Fintype Y]
-    (A : Matrix X' X ℂ) (B : Matrix Y' Y ℂ)
-    (σ : Matrix (X × Y) (X × Y) ℂ) :
-    Matrix.partialTransposeFst ((A ⊗ₖ B) * σ * (A ⊗ₖ B)ᴴ) =
-      (A.map star ⊗ₖ B) * Matrix.partialTransposeFst σ * (A.map star ⊗ₖ B)ᴴ := by
-  ext ⟨i, k⟩ ⟨j, l⟩
-  simp only [Matrix.partialTransposeFst_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-    Matrix.kroneckerMap_apply, Matrix.map_apply, star_mul, star_star,
-    Fintype.sum_prod_type, Finset.sum_mul]
-  conv_lhs =>
-    rw [Finset.sum_comm]
-    arg 2
-    ext b
-    rw [Finset.sum_comm]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ =>
-    Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => ?_
-  ring
-
 /-- On a product vector `u ⊗ v`, the quadratic form of `σ^{T_A}` equals the quadratic form of
 `σ` on `conj(u) ⊗ v`. -/
-theorem quadForm_partialTransposeFst_vecKronecker
+theorem quadForm_partialTransposeLeft_vecKronecker
     [Fintype X] [Fintype Y]
     (σ : Matrix (X × Y) (X × Y) ℂ) (u : X → ℂ) (v : Y → ℂ) :
     star (Matrix.vecKronecker u v) ⬝ᵥ
-        Matrix.partialTransposeFst σ *ᵥ Matrix.vecKronecker u v =
+        Matrix.partialTransposeLeft σ *ᵥ Matrix.vecKronecker u v =
       star (Matrix.vecKronecker (star u) v) ⬝ᵥ
         σ *ᵥ Matrix.vecKronecker (star u) v := by
-  simp only [dotProduct, Matrix.mulVec, Fintype.sum_prod_type, Matrix.partialTransposeFst_apply,
+  simp only [dotProduct, Matrix.mulVec, Fintype.sum_prod_type, Matrix.partialTransposeLeft_apply,
     Matrix.vecKronecker_apply, Pi.star_apply, star_mul', star_star, Finset.mul_sum]
   -- Swap the two X-indices (outer 1st and inner 1st) while keeping Y-indices in place.
   conv_lhs =>
@@ -161,28 +137,20 @@ theorem quadForm_partialTransposeFst_vecKronecker
 
 /-- Partial transpose commutes with party-major `bipartiteCopies`. -/
 @[simp]
-theorem partialTransposeFst_bipartiteCopies {A B : Type} (N : ℕ)
+theorem partialTransposeLeft_bipartiteCopies {A B : Type} (N : ℕ)
     (ρ : Matrix (A × B) (A × B) ℂ) :
-    Matrix.partialTransposeFst (bipartiteCopies N ρ) =
-      bipartiteCopies N (Matrix.partialTransposeFst ρ) := by
+    Matrix.partialTransposeLeft (bipartiteCopies N ρ) =
+      bipartiteCopies N (Matrix.partialTransposeLeft ρ) := by
   ext ⟨xA, xB⟩ ⟨yA, yB⟩
-  simp [Matrix.partialTransposeFst_apply, bipartiteCopies_apply]
+  simp [Matrix.partialTransposeLeft_apply, bipartiteCopies_apply]
 
 /-- Party-major copies of a PPT matrix remain PPT. -/
-theorem partialTransposeFst_bipartiteCopies_posSemidef {A B : Type} [Finite A] [Finite B]
+theorem partialTransposeLeft_bipartiteCopies_posSemidef {A B : Type} [Finite A] [Finite B]
     (N : ℕ) {ρ : Matrix (A × B) (A × B) ℂ}
-    (hρ : (Matrix.partialTransposeFst ρ).PosSemidef) :
-    (Matrix.partialTransposeFst (bipartiteCopies N ρ)).PosSemidef := by
-  rw [partialTransposeFst_bipartiteCopies]
+    (hρ : (Matrix.partialTransposeLeft ρ).PosSemidef) :
+    (Matrix.partialTransposeLeft (bipartiteCopies N ρ)).PosSemidef := by
+  rw [partialTransposeLeft_bipartiteCopies]
   exact bipartiteCopies_posSemidef N hρ
-
-/-- For a Hermitian matrix `M`, `Re ⟨ψ | M | ψ⟩ < 0` is equivalent to `⟨ψ | M | ψ⟩ < 0` in the
-complex partial order. -/
-theorem quadForm_re_neg_iff_complexOrder_neg [Fintype X]
-    {M : Matrix X X ℂ} (hM : M.IsHermitian) (ψ : X → ℂ) :
-    (star ψ ⬝ᵥ M *ᵥ ψ).re < 0 ↔ star ψ ⬝ᵥ M *ᵥ ψ < 0 := by
-  rw [Complex.lt_def]
-  simp [quadForm_im_eq_zero_of_isHermitian hM ψ]
 
 /-- For a Hermitian matrix `M`, `¬ M.PosSemidef` is equivalent to the existence of a vector
 `ψ` with `Re ⟨ψ | M | ψ⟩ < 0`. -/
@@ -204,38 +172,38 @@ theorem not_posSemidef_iff_exists_quadForm_re_neg [Fintype X]
 
 /-- For a positive semidefinite matrix `σ`, every vector of Schmidt rank at most `1` has
 nonnegative expectation on `σ^{T_A}`. -/
-theorem quadForm_partialTransposeFst_nonneg_of_hasSchmidtRankLE_one
+theorem quadForm_partialTransposeLeft_nonneg_of_hasSchmidtRankLE_one
     [Fintype X] [Fintype Y]
     {σ : Matrix (X × Y) (X × Y) ℂ} (hσ : σ.PosSemidef)
     {ψ : X × Y → ℂ} (hψ : Matrix.HasSchmidtRankLE 1 ψ) :
-    0 ≤ (star ψ ⬝ᵥ Matrix.partialTransposeFst σ *ᵥ ψ).re := by
+    0 ≤ (star ψ ⬝ᵥ Matrix.partialTransposeLeft σ *ᵥ ψ).re := by
   obtain ⟨P, Q, hPQ⟩ := Matrix.exists_mul_eq_of_rank_le (Matrix.schmidtCoeffMatrix ψ) hψ
   have hprod : ψ = Matrix.vecKronecker (fun x => P x 0) (fun y => Q 0 y) := by
     ext ⟨x, y⟩
     have hxy := congrFun (congrFun hPQ x) y
     simpa [Matrix.schmidtCoeffMatrix_apply, Matrix.mul_apply, Matrix.vecKronecker_apply]
       using hxy.symm
-  rw [hprod, quadForm_partialTransposeFst_vecKronecker]
+  rw [hprod, quadForm_partialTransposeLeft_vecKronecker]
   have hge := (Matrix.posSemidef_iff_dotProduct_mulVec.mp hσ).2
     (Matrix.vecKronecker (star (fun x => P x 0)) (fun y => Q 0 y))
   exact (Complex.le_def.mp hge).1
 
 /-- For a positive semidefinite matrix `σ`, any Schmidt-rank-`≤ 2` negative witness for `σ^{T_A}`
 necessarily has exact Schmidt rank `2`. -/
-theorem schmidtRank_eq_two_of_neg_partialTransposeFst
+theorem schmidtRank_eq_two_of_neg_partialTransposeLeft
     [Fintype X] [Fintype Y]
     {σ : Matrix (X × Y) (X × Y) ℂ} (hσ : σ.PosSemidef)
     {ψ : X × Y → ℂ} (hψ : Matrix.HasSchmidtRankLE 2 ψ)
-    (hneg : (star ψ ⬝ᵥ Matrix.partialTransposeFst σ *ᵥ ψ).re < 0) :
+    (hneg : (star ψ ⬝ᵥ Matrix.partialTransposeLeft σ *ᵥ ψ).re < 0) :
     Matrix.schmidtRank ψ = 2 := by
   have hle : Matrix.schmidtRank ψ ≤ 2 := hψ
   have hnot1 : ¬ Matrix.schmidtRank ψ ≤ 1 := by
     intro h1
-    have hge := quadForm_partialTransposeFst_nonneg_of_hasSchmidtRankLE_one hσ h1
+    have hge := quadForm_partialTransposeLeft_nonneg_of_hasSchmidtRankLE_one hσ h1
     linarith
   omega
 
-end PartialTransposeFstAux
+end PartialTransposeLeftAux
 
 /-! ## Section 2: DCLB Eq. (3) orthonormal two-term Schmidt form -/
 
@@ -271,6 +239,21 @@ theorem hasSchmidtRankLE_two_of_hasDCLBTwoTermForm [Fintype X] [Fintype Y]
   rw [Matrix.HasSchmidtRankLE, Matrix.schmidtRank, hfac]
   exact (Matrix.rank_mul_le_left P Q).trans (by simpa using Matrix.rank_le_card_width P)
 
+/-- Two distinct vectors of an orthonormal basis of `ℂⁿ`, read on a relabelling of the basis,
+form an orthonormal pair. -/
+private theorem isOrthonormalPair_of_orthonormalBasis {Z : Type*} [Fintype Z] {n : ℕ}
+    (b : OrthonormalBasis (Fin n) ℂ (EuclideanSpace ℂ (Fin n))) (eZ : Z ≃ Fin n)
+    (k : Fin 2 → Fin n) (hk : k 0 ≠ k 1) :
+    IsOrthonormalPair (fun i (z : Z) ↦ b (k i) (eZ z)) := by
+  intro i i'
+  have h := orthonormal_iff_ite.mp b.orthonormal (k i) (k i')
+  have hkk : (k i = k i') ↔ (i = i') := by
+    fin_cases i <;> fin_cases i' <;> simp [hk, hk.symm]
+  simp only [hkk] at h
+  rw [← h, EuclideanSpace.inner_eq_star_dotProduct]
+  simp only [dotProduct, Pi.star_apply]
+  exact (Fintype.sum_equiv eZ _ _ fun z ↦ mul_comm _ _)
+
 /-- Every bipartite vector of exact Schmidt rank `2` admits a DCLB Eq. (3) orthonormal two-term
 decomposition (with positive real Schmidt coefficients). -/
 theorem hasDCLBTwoTermForm_of_schmidtRank_eq_two
@@ -278,163 +261,37 @@ theorem hasDCLBTwoTermForm_of_schmidtRank_eq_two
     {ψ : X × Y → ℂ} (hψ : Matrix.schmidtRank ψ = 2) :
     HasDCLBTwoTermForm ψ := by
   classical
-  let M : Matrix X Y ℂ := Matrix.schmidtCoeffMatrix ψ
-  have hMrank : M.rank = 2 := hψ
-  let H : Matrix X X ℂ := M * Mᴴ
-  have hHpsd : H.PosSemidef := by
-    simpa [H] using Matrix.posSemidef_conjTranspose_mul_self Mᴴ
-  have hH : H.IsHermitian := hHpsd.1
-  let b := hH.eigenvectorBasis
-  let μ : X → ℝ := hH.eigenvalues
-  have hμ_nonneg : ∀ i, 0 ≤ μ i := hHpsd.eigenvalues_nonneg
-  have hmul : ∀ i : X, H *ᵥ (b i : X → ℂ) = (μ i : ℂ) • (b i : X → ℂ) := by
-    intro i
-    simpa only [b, μ, RCLike.real_smul_eq_coe_smul (K := ℂ)] using! hH.mulVec_eigenvectorBasis i
-  have horth : ∀ i j : X, star (b i : X → ℂ) ⬝ᵥ (b j : X → ℂ) = if i = j then 1 else 0 := by
-    intro i j
-    have h := orthonormal_iff_ite.mp b.orthonormal i j
-    simpa [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] using h
-  let S : Finset X := Finset.univ.filter fun i => μ i ≠ 0
-  have hker : ∀ i : X, i ∉ S → Mᴴ *ᵥ (b i : X → ℂ) = 0 := by
-    intro i hi
-    have hμ0 : μ i = 0 := by simpa [S] using hi
-    have hnorm0 : star (Mᴴ *ᵥ (b i : X → ℂ)) ⬝ᵥ (Mᴴ *ᵥ (b i : X → ℂ)) = 0 := by
-      have h1 : star (Mᴴ *ᵥ (b i : X → ℂ)) ⬝ᵥ (Mᴴ *ᵥ (b i : X → ℂ)) =
-          star (b i : X → ℂ) ⬝ᵥ (H *ᵥ (b i : X → ℂ)) := by
-        simpa [H] using quadForm_conjTranspose_mulVec M (1 : Matrix Y Y ℂ) (b i : X → ℂ)
-      rw [h1, hmul i, hμ0]
-      simp
-    ext y
-    have hre : ∑ y' : Y, Complex.normSq ((Mᴴ *ᵥ (b i : X → ℂ)) y') = 0 := by
-      have hre0 := congrArg Complex.re hnorm0
-      simpa [dotProduct, Complex.mul_re, Complex.normSq_apply, mul_comm] using hre0
-    have hterm : Complex.normSq ((Mᴴ *ᵥ (b i : X → ℂ)) y) = 0 :=
-      (Finset.sum_eq_zero_iff_of_nonneg (fun y' _ => Complex.normSq_nonneg _)).mp hre y
-        (Finset.mem_univ y)
-    exact Complex.normSq_eq_zero.mp hterm
-  have hM_expand : ∀ x y, M x y = ∑ i ∈ S, (b i : X → ℂ) x * (Mᵀ *ᵥ star (b i : X → ℂ)) y := by
-    intro x y
-    have hcol : (WithLp.toLp 2 (M.col y) : EuclideanSpace ℂ X) =
-        ∑ i : X, inner ℂ (b i) (WithLp.toLp 2 (M.col y)) • b i := by
-      simpa using (b.sum_repr' (WithLp.toLp 2 (M.col y))).symm
-    have hx := congrFun (congrArg WithLp.ofLp hcol) x
-    simp only [WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply,
-      smul_eq_mul, EuclideanSpace.inner_eq_star_dotProduct] at hx
-    have hinner : ∀ i : X, M.col y ⬝ᵥ star (b i : X → ℂ) = (Mᵀ *ᵥ star (b i : X → ℂ)) y := by
-      intro i
-      simp [dotProduct, Matrix.mulVec, Matrix.col_apply, Matrix.transpose_apply]
-    calc
-      M x y = (WithLp.ofLp (WithLp.toLp 2 (M.col y))) x := rfl
-      _ = ∑ i : X, (Mᵀ *ᵥ star (b i : X → ℂ)) y * (b i : X → ℂ) x := by
-        simpa [hinner] using hx
-      _ = ∑ i : X, (b i : X → ℂ) x * (Mᵀ *ᵥ star (b i : X → ℂ)) y :=
-        Finset.sum_congr rfl fun i _ => mul_comm _ _
-      _ = ∑ i ∈ S, (b i : X → ℂ) x * (Mᵀ *ᵥ star (b i : X → ℂ)) y := by
-        symm
-        refine Finset.sum_subset (Finset.subset_univ S) fun i _ hi => ?_
-        have h0 := congrFun (hker i hi) y
-        have hstar0 : (Mᵀ *ᵥ star (b i : X → ℂ)) y = star ((Mᴴ *ᵥ (b i : X → ℂ)) y) := by
-          simp [Matrix.mulVec, dotProduct, Matrix.conjTranspose_apply, Matrix.transpose_apply,
-            mul_comm]
-        simp [hstar0, h0]
-  have hMleS : M.rank ≤ S.card := by
-    let P : Matrix X S ℂ := Matrix.of fun x i => (b i.val : X → ℂ) x
-    let Q : Matrix S Y ℂ := Matrix.of fun i y => (Mᵀ *ᵥ star (b i.val : X → ℂ)) y
-    have hPQ : M = P * Q := by
-      ext x y
-      rw [hM_expand x y, Matrix.mul_apply]
-      simpa [P, Q, Matrix.of_apply] using (Finset.sum_coe_sort S
-        (fun i => (b i : X → ℂ) x * (Mᵀ *ᵥ star (b i : X → ℂ)) y)).symm
-    rw [hPQ]
-    exact (Matrix.rank_mul_le_left P Q).trans (by simpa using Matrix.rank_le_card_width P)
-  have hSleM : S.card ≤ M.rank := by
-    have hsub : Submodule.span ℂ ((fun i : X => (b i : X → ℂ)) '' (S : Set X)) ≤
-        LinearMap.range M.mulVecLin := by
-      refine Submodule.span_le.mpr ?_
-      rintro _ ⟨i, hi, rfl⟩
-      have hμne : (μ i : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by simpa [S] using hi)
-      refine ⟨(μ i : ℂ)⁻¹ • (Mᴴ *ᵥ (b i : X → ℂ)), ?_⟩
-      change M *ᵥ ((μ i : ℂ)⁻¹ • (Mᴴ *ᵥ (b i : X → ℂ))) = (b i : X → ℂ)
-      rw [Matrix.mulVec_smul, Matrix.mulVec_mulVec]
-      change (μ i : ℂ)⁻¹ • (H *ᵥ (b i : X → ℂ)) = (b i : X → ℂ)
-      rw [hmul i, smul_smul, inv_mul_cancel₀ hμne, one_smul]
-    have hli : LinearIndependent ℂ (fun i : S => (b i.val : X → ℂ)) := by
-      have hli_all : LinearIndependent ℂ (fun i : X => (b i : X → ℂ)) :=
-        b.orthonormal.linearIndependent.map' (WithLp.linearEquiv 2 ℂ (X → ℂ)).toLinearMap
-          (LinearEquiv.ker _)
-      exact hli_all.comp (fun i : S => i.val) Subtype.val_injective
-    have hcard_eq : Module.finrank ℂ
-        (Submodule.span ℂ ((fun i : X => (b i : X → ℂ)) '' (S : Set X))) = S.card := by
-      rw [Set.image_eq_range]
-      simpa [Fintype.card_coe] using finrank_span_eq_card hli
-    rw [← hcard_eq, ← Matrix.finrank_range_mulVecLin]
-    exact Submodule.finrank_mono hsub
-  have hScard : S.card = 2 := by omega
-  obtain ⟨i₀, i₁, hne, hS_eq⟩ := Finset.card_eq_two.mp hScard
-  have hi₀ : i₀ ∈ S := by rw [hS_eq]; simp
-  have hi₁ : i₁ ∈ S := by rw [hS_eq]; simp
-  have hμ₀_pos : 0 < μ i₀ := lt_of_le_of_ne (hμ_nonneg i₀) (Ne.symm (by simpa [S] using hi₀))
-  have hμ₁_pos : 0 < μ i₁ := lt_of_le_of_ne (hμ_nonneg i₁) (Ne.symm (by simpa [S] using hi₁))
-  let idx : Fin 2 → X := fun k => if k = 0 then i₀ else i₁
-  let e : Fin 2 → X → ℂ := fun k => (b (idx k) : X → ℂ)
-  let s : Fin 2 → ℝ := fun k => Real.sqrt (μ (idx k))
-  have hs_pos : ∀ k : Fin 2, 0 < s k := by
-    intro k; fin_cases k
-    · exact Real.sqrt_pos.mpr hμ₀_pos
-    · exact Real.sqrt_pos.mpr hμ₁_pos
-  let f : Fin 2 → Y → ℂ := fun k => ((s k : ℂ)⁻¹) • (Mᵀ *ᵥ star (e k))
-  refine ⟨e, f, (s 0 : ℂ), (s 1 : ℂ), ?_, ?_, ?_⟩
-  · intro k l
-    have hidx : idx k = idx l ↔ k = l := by
-      fin_cases k <;> fin_cases l <;> simp [idx, hne, hne.symm]
-    simpa [e, hidx] using horth (idx k) (idx l)
-  · intro k l
-    have hdot_raw : star (Mᵀ *ᵥ star (e k)) ⬝ᵥ (Mᵀ *ᵥ star (e l)) =
-        (μ (idx k) : ℂ) * (star (e l) ⬝ᵥ e k) := by
-      have h1 : star (Mᵀ *ᵥ star (e k)) = Mᴴ *ᵥ e k := by
-        ext y
-        simp [Matrix.mulVec, dotProduct, Matrix.conjTranspose_apply, Matrix.transpose_apply,
-          mul_comm]
-      have h2 : Mᵀ *ᵥ star (e l) = star (Mᴴ *ᵥ e l) := by
-        ext y
-        simp [Matrix.mulVec, dotProduct, Matrix.conjTranspose_apply, Matrix.transpose_apply,
-          mul_comm]
-      rw [h1, h2, dotProduct_comm, Matrix.star_mulVec, Matrix.conjTranspose_conjTranspose,
-        ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec]
-      change star (e l) ⬝ᵥ H *ᵥ e k = _
-      rw [hmul (idx k), dotProduct_smul, smul_eq_mul]
-    have hsk_ne : (s k : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hs_pos k).ne'
-    have hstar_sk : star ((s k : ℂ)⁻¹) = (s k : ℂ)⁻¹ := by simp [Complex.conj_ofReal]
-    calc
-      star (f k) ⬝ᵥ f l
-          = ((s k : ℂ)⁻¹ * (s l : ℂ)⁻¹) * (star (Mᵀ *ᵥ star (e k)) ⬝ᵥ (Mᵀ *ᵥ star (e l))) := by
-        simp only [f, star_smul, hstar_sk, smul_dotProduct, dotProduct_smul, smul_eq_mul]
-        ring
-      _ = ((s k : ℂ)⁻¹ * (s l : ℂ)⁻¹) * ((μ (idx k) : ℂ) * (star (e l) ⬝ᵥ e k)) := by
-        rw [hdot_raw]
-      _ = if k = l then 1 else 0 := by
-        have hidx : idx l = idx k ↔ k = l := by
-          fin_cases k <;> fin_cases l <;> simp [idx, hne, hne.symm]
-        rw [show star (e l) ⬝ᵥ e k = if k = l then 1 else 0 by
-          simpa [e, hidx] using horth (idx l) (idx k)]
-        by_cases hkl : k = l
-        · subst hkl
-          simp only [↓reduceIte, mul_one]
-          have hsq : (s k : ℂ) * (s k : ℂ) = (μ (idx k) : ℂ) := by
-            rw [← Complex.ofReal_mul, Real.mul_self_sqrt (hμ_nonneg (idx k))]
-          rw [← hsq]
-          field_simp [hsk_ne]
-        · simp [hkl]
-  · ext ⟨x, y⟩
-    have hxy := hM_expand x y
-    rw [hS_eq, Finset.sum_pair hne] at hxy
-    have hs0_ne : (s 0 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hs_pos 0).ne'
-    have hs1_ne : (s 1 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hs_pos 1).ne'
-    change M x y = _
-    rw [hxy]
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Matrix.vecKronecker_apply, f, e, idx,
-      ↓reduceIte, Fin.one_eq_zero_iff, Nat.reduceEqDiff]
-    field_simp [hs0_ne, hs1_ne]
+  set eX := Fintype.equivFin X
+  set eY := Fintype.equivFin Y
+  set φ : Fin (Fintype.card X) × Fin (Fintype.card Y) → ℂ :=
+    fun p ↦ ψ (eX.symm p.1, eY.symm p.2)
+  obtain ⟨e, f, lam, hdec⟩ := Matrix.exists_isSchmidtDecomposition φ
+  have hcard : Nat.card {j // lam j ≠ 0} = 2 := by
+    rw [Nat.card_eq_fintype_card, ← hdec.schmidtRank_eq_card_ne_zero, ← hψ]
+    exact Matrix.rank_submatrix (Matrix.schmidtCoeffMatrix ψ) eX.symm eY.symm
+  obtain ⟨j₀, j₁, hne, huniv⟩ := Nat.card_eq_two_iff.mp hcard
+  have hzero (j) (h₀ : j ≠ j₀.val) (h₁ : j ≠ j₁.val) : lam j = 0 := by
+    by_contra hj
+    have : (⟨j, hj⟩ : {j // lam j ≠ 0}) ∈ ({j₀, j₁} : Set _) := huniv ▸ Set.mem_univ _
+    rcases this with h | h
+    exacts [h₀ (congrArg Subtype.val h), h₁ (congrArg Subtype.val h)]
+  have hne' : j₀.val ≠ j₁.val := fun h ↦ hne (Subtype.ext h)
+  let iA (j : Fin (min _ _)) := j.castLE (min_le_left (Fintype.card X) (Fintype.card Y))
+  let iB (j : Fin (min _ _)) := j.castLE (min_le_right (Fintype.card X) (Fintype.card Y))
+  let E : Fin 2 → X → ℂ := ![fun x ↦ e (iA j₀) (eX x), fun x ↦ e (iA j₁) (eX x)]
+  let F : Fin 2 → Y → ℂ := ![fun y ↦ f (iB j₀) (eY y), fun y ↦ f (iB j₁) (eY y)]
+  refine ⟨E, F, (Real.sqrt (lam j₀) : ℂ), (Real.sqrt (lam j₁) : ℂ), ?_, ?_, ?_⟩
+  · convert isOrthonormalPair_of_orthonormalBasis e eX ![iA j₀, iA j₁]
+      (by simpa [iA, Fin.ext_iff] using hne') using 2 with i
+    fin_cases i <;> rfl
+  · convert isOrthonormalPair_of_orthonormalBasis f eY ![iB j₀, iB j₁]
+      (by simpa [iB, Fin.ext_iff] using hne') using 2 with i
+    fin_cases i <;> rfl
+  · funext ⟨x, y⟩
+    have h := hdec.2.1 (eX x) (eY y)
+    simp only [φ, Equiv.symm_apply_apply] at h
+    rw [h, Fintype.sum_eq_add j₀.val j₁.val hne' fun j ⟨h₀, h₁⟩ ↦ by simp [hzero j h₀ h₁]]
+    simp [E, F, vecKronecker_apply, iA, iB, mul_assoc]
 
 end DCLBTwoTermForm
 
@@ -492,13 +349,13 @@ for `σ^{T_A}` is equivalent to existence of a DCLB Eq. (3) orthonormal two-term
 theorem exists_schmidtRankLE_two_neg_iff_exists_dclbTwoTermForm_neg
     {σ : Matrix (X × Y) (X × Y) ℂ} (hσ : σ.PosSemidef) :
     (∃ ψ : X × Y → ℂ, Matrix.HasSchmidtRankLE 2 ψ ∧
-        (star ψ ⬝ᵥ Matrix.partialTransposeFst σ *ᵥ ψ).re < 0) ↔
+        (star ψ ⬝ᵥ Matrix.partialTransposeLeft σ *ᵥ ψ).re < 0) ↔
       (∃ ψ : X × Y → ℂ, HasDCLBTwoTermForm ψ ∧
-        (star ψ ⬝ᵥ Matrix.partialTransposeFst σ *ᵥ ψ).re < 0) := by
+        (star ψ ⬝ᵥ Matrix.partialTransposeLeft σ *ᵥ ψ).re < 0) := by
   constructor
   · rintro ⟨ψ, hsr, hneg⟩
     exact ⟨ψ, hasDCLBTwoTermForm_of_schmidtRank_eq_two
-      (schmidtRank_eq_two_of_neg_partialTransposeFst hσ hsr hneg), hneg⟩
+      (schmidtRank_eq_two_of_neg_partialTransposeLeft hσ hsr hneg), hneg⟩
   · rintro ⟨ψ, hdclb, hneg⟩
     exact ⟨ψ, hasSchmidtRankLE_two_of_hasDCLBTwoTermForm hdclb, hneg⟩
 
@@ -509,7 +366,7 @@ NPPT two-qubit matrix `(A ⊗ B) σ (A ⊗ B)ᴴ`. Works for arbitrary finite di
 theorem exists_schmidtRankLE_two_neg_iff_exists_filter_twoQubit_nppt
     {σ : Matrix (X × Y) (X × Y) ℂ} (hσ : σ.IsHermitian) :
     (∃ ψ : X × Y → ℂ, Matrix.HasSchmidtRankLE 2 ψ ∧
-        (star ψ ⬝ᵥ Matrix.partialTransposeFst σ *ᵥ ψ).re < 0) ↔
+        (star ψ ⬝ᵥ Matrix.partialTransposeLeft σ *ᵥ ψ).re < 0) ↔
       (∃ (A : Matrix (Fin 2) X ℂ) (B : Matrix (Fin 2) Y ℂ),
         ¬ Matrix.IsPPT ((A ⊗ₖ B) * σ * (A ⊗ₖ B)ᴴ)) := by
   constructor
@@ -518,8 +375,7 @@ theorem exists_schmidtRankLE_two_neg_iff_exists_filter_twoQubit_nppt
     let A : Matrix (Fin 2) X ℂ := Pᵀ
     let B : Matrix (Fin 2) Y ℂ := Q.map star
     refine ⟨A, B, ?_⟩
-    rw [Matrix.IsPPT, ← Matrix.partialTransposeFst_eq_partialTransposeLeft,
-      partialTransposeFst_product_sandwich]
+    rw [Matrix.IsPPT, Matrix.partialTransposeLeft_product_sandwich]
     intro hpsd
     let φ : Fin 2 × Fin 2 → ℂ := fun p => if p.1 = p.2 then 1 else 0
     have hpull : (A.map star ⊗ₖ B)ᴴ *ᵥ φ = ψ := by
@@ -530,7 +386,7 @@ theorem exists_schmidtRankLE_two_neg_iff_exists_filter_twoQubit_nppt
         Matrix.transpose_apply, φ]
       rw [← hxy, Matrix.mul_apply]
       simp
-    have hge : 0 ≤ (star φ ⬝ᵥ ((A.map star ⊗ₖ B) * Matrix.partialTransposeFst σ *
+    have hge : 0 ≤ (star φ ⬝ᵥ ((A.map star ⊗ₖ B) * Matrix.partialTransposeLeft σ *
         (A.map star ⊗ₖ B)ᴴ) *ᵥ φ).re :=
       (Complex.le_def.mp ((Matrix.posSemidef_iff_dotProduct_mulVec.mp hpsd).2 φ)).1
     rw [← quadForm_conjTranspose_mulVec, hpull] at hge
@@ -543,8 +399,7 @@ theorem exists_schmidtRankLE_two_neg_iff_exists_filter_twoQubit_nppt
       hτ_herm.partialTransposeLeft
     rw [Matrix.IsPPT, not_posSemidef_iff_exists_quadForm_re_neg hpt_herm] at hnppt
     obtain ⟨φ, hφ⟩ := hnppt
-    rw [← Matrix.partialTransposeFst_eq_partialTransposeLeft,
-      partialTransposeFst_product_sandwich] at hφ
+    rw [Matrix.partialTransposeLeft_product_sandwich] at hφ
     let ψ : X × Y → ℂ := (A.map star ⊗ₖ B)ᴴ *ᵥ φ
     refine ⟨ψ, ?_, ?_⟩
     · have hcoeff : Matrix.schmidtCoeffMatrix ψ =
@@ -570,7 +425,7 @@ NPPT. Handles dimensions `< 2` cleanly: when `|X| < 2` or `|Y| < 2`, both sides 
 theorem exists_schmidtRankLE_two_neg_iff_exists_coisometry_twoQubit_nppt
     {σ : Matrix (X × Y) (X × Y) ℂ} (hσ : σ.PosSemidef) :
     (∃ ψ : X × Y → ℂ, Matrix.HasSchmidtRankLE 2 ψ ∧
-        (star ψ ⬝ᵥ Matrix.partialTransposeFst σ *ᵥ ψ).re < 0) ↔
+        (star ψ ⬝ᵥ Matrix.partialTransposeLeft σ *ᵥ ψ).re < 0) ↔
       (∃ (A : Matrix (Fin 2) X ℂ) (B : Matrix (Fin 2) Y ℂ),
         A * Aᴴ = 1 ∧ B * Bᴴ = 1 ∧ ¬ Matrix.IsPPT ((A ⊗ₖ B) * σ * (A ⊗ₖ B)ᴴ)) := by
   constructor
@@ -592,8 +447,7 @@ theorem exists_schmidtRankLE_two_neg_iff_exists_coisometry_twoQubit_nppt
         Matrix.one_apply, star_star]
       simpa [dotProduct] using hf i j
     refine ⟨A, B, hA, hB, ?_⟩
-    rw [Matrix.IsPPT, ← Matrix.partialTransposeFst_eq_partialTransposeLeft,
-      partialTransposeFst_product_sandwich]
+    rw [Matrix.IsPPT, Matrix.partialTransposeLeft_product_sandwich]
     intro hpsd
     let φ : Fin 2 × Fin 2 → ℂ := fun p =>
       if p = (0, 0) then a else if p = (1, 1) then b else 0
@@ -606,7 +460,7 @@ theorem exists_schmidtRankLE_two_neg_iff_exists_coisometry_twoQubit_nppt
         smul_eq_mul, Matrix.vecKronecker_apply]
       norm_num
       ring
-    have hge : 0 ≤ (star φ ⬝ᵥ ((A.map star ⊗ₖ B) * Matrix.partialTransposeFst σ *
+    have hge : 0 ≤ (star φ ⬝ᵥ ((A.map star ⊗ₖ B) * Matrix.partialTransposeLeft σ *
         (A.map star ⊗ₖ B)ᴴ) *ᵥ φ).re :=
       (Complex.le_def.mp ((Matrix.posSemidef_iff_dotProduct_mulVec.mp hpsd).2 φ)).1
     rw [← quadForm_conjTranspose_mulVec, hpull] at hge
@@ -629,14 +483,14 @@ def IsNDistillable (N : ℕ) (ρ : Matrix (A × B) (A × B) ℂ) : Prop :=
   0 < N ∧
     ∃ ψ : (Fin N → A) × (Fin N → B) → ℂ,
       Matrix.HasSchmidtRankLE 2 ψ ∧
-        (star ψ ⬝ᵥ Matrix.partialTransposeFst (bipartiteCopies N ρ) *ᵥ ψ).re < 0
+        (star ψ ⬝ᵥ Matrix.partialTransposeLeft (bipartiteCopies N ρ) *ᵥ ψ).re < 0
 
 /-- **`N`-undistillability** (DCLB Sec. II.2): every party-major `N`-copy vector of Schmidt
 rank at most `2` has nonnegative expectation on `(ρ^{⊗ N})^{T_A}`. -/
 def IsNUndistillable (N : ℕ) (ρ : Matrix (A × B) (A × B) ℂ) : Prop :=
   ∀ ψ : (Fin N → A) × (Fin N → B) → ℂ,
     Matrix.HasSchmidtRankLE 2 ψ →
-      0 ≤ (star ψ ⬝ᵥ Matrix.partialTransposeFst (bipartiteCopies N ρ) *ᵥ ψ).re
+      0 ≤ (star ψ ⬝ᵥ Matrix.partialTransposeLeft (bipartiteCopies N ρ) *ᵥ ψ).re
 
 /-- **Finite-copy distillability** (DCLB Sec. II.2): `ρ` is `N`-distillable for some `N > 0`.
 Kept strictly separate from asymptotic operational rate `E_D^P(ρ) > 0`. -/
@@ -651,12 +505,12 @@ def IsFiniteCopyUndistillable (ρ : Matrix (A × B) (A × B) ℂ) : Prop :=
 theorem isNUndistillable_zero (ρ : Matrix (A × B) (A × B) ℂ) :
     IsNUndistillable 0 ρ := by
   intro ψ _
-  have h1 : Matrix.partialTransposeFst (bipartiteCopies 0 ρ) = 1 := by
+  have h1 : Matrix.partialTransposeLeft (bipartiteCopies 0 ρ) = 1 := by
     ext ⟨xA, xB⟩ ⟨yA, yB⟩
     have hx : xA = yA := Subsingleton.elim _ _
     have hy : xB = yB := Subsingleton.elim _ _
     subst hx hy
-    simp [Matrix.partialTransposeFst_apply, bipartiteCopies_apply]
+    simp [Matrix.partialTransposeLeft_apply, bipartiteCopies_apply]
   rw [h1, Matrix.one_mulVec]
   have hre : (star ψ ⬝ᵥ ψ).re = ∑ p, Complex.normSq (ψ p) := by
     simp [dotProduct, Complex.mul_re, Complex.normSq_apply, mul_comm]
@@ -677,22 +531,12 @@ theorem isFiniteCopyUndistillable_iff_not_isFiniteCopyDistillable
   simp [IsFiniteCopyUndistillable, IsFiniteCopyDistillable,
     isNUndistillable_iff_not_isNDistillable]
 
-/-- Quantifying over all `N : ℕ` is equivalent to quantifying over all positive `N > 0`. -/
-theorem isFiniteCopyUndistillable_iff_forall_pos (ρ : Matrix (A × B) (A × B) ℂ) :
-    IsFiniteCopyUndistillable ρ ↔ ∀ N : ℕ, 0 < N → IsNUndistillable N ρ := by
-  constructor
-  · intro h N _; exact h N
-  · intro h N
-    rcases Nat.eq_zero_or_pos N with rfl | hN
-    · exact isNUndistillable_zero ρ
-    · exact h N hN
-
 /-- Normalization independence for `IsNDistillable`: a witness may always be chosen unit-norm. -/
 theorem isNDistillable_iff_unit_witness (N : ℕ) (ρ : Matrix (A × B) (A × B) ℂ) :
     IsNDistillable N ρ ↔
       0 < N ∧ ∃ ψ : (Fin N → A) × (Fin N → B) → ℂ,
         star ψ ⬝ᵥ ψ = 1 ∧ Matrix.HasSchmidtRankLE 2 ψ ∧
-          (star ψ ⬝ᵥ Matrix.partialTransposeFst (bipartiteCopies N ρ) *ᵥ ψ).re < 0 := by
+          (star ψ ⬝ᵥ Matrix.partialTransposeLeft (bipartiteCopies N ρ) *ᵥ ψ).re < 0 := by
   rw [IsNDistillable, exists_unit_schmidtRankLE_two_neg_iff]
 
 /-- Equivalence of `IsNDistillable` with DCLB Eq. (3) orthonormal two-term witnesses for PSD
@@ -702,7 +546,7 @@ theorem isNDistillable_iff_dclbTwoTermForm
     IsNDistillable N ρ ↔
       0 < N ∧ ∃ ψ : (Fin N → A) × (Fin N → B) → ℂ,
         HasDCLBTwoTermForm ψ ∧
-          (star ψ ⬝ᵥ Matrix.partialTransposeFst (bipartiteCopies N ρ) *ᵥ ψ).re < 0 := by
+          (star ψ ⬝ᵥ Matrix.partialTransposeLeft (bipartiteCopies N ρ) *ᵥ ψ).re < 0 := by
   rw [IsNDistillable,
     exists_schmidtRankLE_two_neg_iff_exists_dclbTwoTermForm_neg (bipartiteCopies_posSemidef N hρ)]
 
@@ -730,20 +574,20 @@ theorem isNDistillable_iff_exists_coisometry_twoQubit_nppt
 
 /-- **PPT implies `N`-undistillable** (DCLB Sec. II.1): if `ρ^{T_A} ≥ 0`, then `ρ` is
 `N`-undistillable for every `N`. -/
-theorem isNUndistillable_of_partialTransposeFst_posSemidef (N : ℕ)
-    {ρ : Matrix (A × B) (A × B) ℂ} (hρ : (Matrix.partialTransposeFst ρ).PosSemidef) :
+theorem isNUndistillable_of_partialTransposeLeft_posSemidef (N : ℕ)
+    {ρ : Matrix (A × B) (A × B) ℂ} (hρ : (Matrix.partialTransposeLeft ρ).PosSemidef) :
     IsNUndistillable N ρ := by
   intro ψ _
   have hge := (Matrix.posSemidef_iff_dotProduct_mulVec.mp
-    (partialTransposeFst_bipartiteCopies_posSemidef N hρ)).2 ψ
+    (partialTransposeLeft_bipartiteCopies_posSemidef N hρ)).2 ψ
   exact (Complex.le_def.mp hge).1
 
 /-- **PPT implies finite-copy undistillable** (DCLB Sec. II.1): every PPT operator is
 `N`-undistillable for all `N`. -/
-theorem isFiniteCopyUndistillable_of_partialTransposeFst_posSemidef
-    {ρ : Matrix (A × B) (A × B) ℂ} (hρ : (Matrix.partialTransposeFst ρ).PosSemidef) :
+theorem isFiniteCopyUndistillable_of_partialTransposeLeft_posSemidef
+    {ρ : Matrix (A × B) (A × B) ℂ} (hρ : (Matrix.partialTransposeLeft ρ).PosSemidef) :
     IsFiniteCopyUndistillable ρ :=
-  fun N => isNUndistillable_of_partialTransposeFst_posSemidef N hρ
+  fun N => isNUndistillable_of_partialTransposeLeft_posSemidef N hρ
 
 /-- **Sub-qubit edge case**: if `|A| ≤ 1` or `|B| ≤ 1`, every PSD operator is PPT and hence
 finite-copy undistillable. -/
@@ -751,17 +595,17 @@ theorem isFiniteCopyUndistillable_of_card_le_one
     {ρ : Matrix (A × B) (A × B) ℂ} (hρ : ρ.PosSemidef)
     (hdim : Fintype.card A ≤ 1 ∨ Fintype.card B ≤ 1) :
     IsFiniteCopyUndistillable ρ := by
-  apply isFiniteCopyUndistillable_of_partialTransposeFst_posSemidef
+  apply isFiniteCopyUndistillable_of_partialTransposeLeft_posSemidef
   rcases hdim with hA | hB
   · have : Subsingleton A := Fintype.card_le_one_iff_subsingleton.mp hA
-    have hpt : Matrix.partialTransposeFst ρ = ρ := by
+    have hpt : Matrix.partialTransposeLeft ρ = ρ := by
       ext ⟨a₁, b₁⟩ ⟨a₂, b₂⟩
-      rw [Matrix.partialTransposeFst_apply, Subsingleton.elim a₂ a₁]
+      rw [Matrix.partialTransposeLeft_apply, Subsingleton.elim a₂ a₁]
     rwa [hpt]
   · have : Subsingleton B := Fintype.card_le_one_iff_subsingleton.mp hB
-    have hpt : Matrix.partialTransposeFst ρ = ρᵀ := by
+    have hpt : Matrix.partialTransposeLeft ρ = ρᵀ := by
       ext ⟨a₁, b₁⟩ ⟨a₂, b₂⟩
-      rw [Matrix.partialTransposeFst_apply, Matrix.transpose_apply, Subsingleton.elim b₁ b₂]
+      rw [Matrix.partialTransposeLeft_apply, Matrix.transpose_apply, Subsingleton.elim b₁ b₂]
     rw [hpt]
     exact hρ.transpose
 
@@ -825,9 +669,9 @@ theorem isNDistillable_succ {N : ℕ}
         · ext j; refine Fin.lastCases (by simp [emb, embA, hx]) (fun i => by simp [emb, embA]) j
         · ext j; refine Fin.lastCases (by simp [emb, embB, hy]) (fun i => by simp [emb, embB]) j
       simp [ψ', hnot]
-    have hquad : star ψ' ⬝ᵥ Matrix.partialTransposeFst (bipartiteCopies (N + 1) ρ) *ᵥ ψ' =
+    have hquad : star ψ' ⬝ᵥ Matrix.partialTransposeLeft (bipartiteCopies (N + 1) ρ) *ᵥ ψ' =
         ρ (a₀, b₀) (a₀, b₀) *
-          (star ψ ⬝ᵥ Matrix.partialTransposeFst (bipartiteCopies N ρ) *ᵥ ψ) := by
+          (star ψ ⬝ᵥ Matrix.partialTransposeLeft (bipartiteCopies N ρ) *ᵥ ψ) := by
       simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
       rw [← Finset.sum_subset (Finset.subset_univ (Finset.univ.image emb))
         (fun p _ hp => by simp [hvanish p hp]),
@@ -839,9 +683,10 @@ theorem isNDistillable_succ {N : ℕ}
       refine Finset.sum_congr rfl fun q _ => ?_
       have hψ'p : ψ' (emb p) = ψ p := by simp [ψ', emb, embA, embB]
       have hψ'q : ψ' (emb q) = ψ q := by simp [ψ', emb, embA, embB]
-      have hpt : Matrix.partialTransposeFst (bipartiteCopies (N + 1) ρ) (emb p) (emb q) =
-          Matrix.partialTransposeFst (bipartiteCopies N ρ) p q * ρ (a₀, b₀) (a₀, b₀) := by
-        simp only [Matrix.partialTransposeFst_apply, bipartiteCopies_apply, emb, embA, embB,
+      have hpt : Matrix.partialTransposeLeft (bipartiteCopies (N + 1) ρ) (emb p) (emb q) =
+          Matrix.partialTransposeLeft (bipartiteCopies N ρ) p q *
+            ρ (a₀, b₀) (a₀, b₀) := by
+        simp only [Matrix.partialTransposeLeft_apply, bipartiteCopies_apply, emb, embA, embB,
           Fin.prod_univ_castSucc, Fin.snoc_castSucc, Fin.snoc_last]
       rw [Pi.star_apply, Pi.star_apply, hψ'p, hψ'q, hpt]
       ring
@@ -869,16 +714,16 @@ theorem isNUndistillable_anti {N M : ℕ}
 
 /-- **DCLB Section II.3 (`ℂ² ⊗ ℂᵈ`)**: when `|A| ≤ 2` or `|B| ≤ 2`, a Hermitian operator `ρ`
 is `1`-distillable iff it has a non-positive partial transpose. -/
-theorem isNDistillable_one_iff_not_partialTransposeFst_posSemidef_of_card_le_two
+theorem isNDistillable_one_iff_not_partialTransposeLeft_posSemidef_of_card_le_two
     {ρ : Matrix (A × B) (A × B) ℂ} (hρ : ρ.IsHermitian)
     (hdim : Fintype.card A ≤ 2 ∨ Fintype.card B ≤ 2) :
-    IsNDistillable 1 ρ ↔ ¬ (Matrix.partialTransposeFst ρ).PosSemidef := by
+    IsNDistillable 1 ρ ↔ ¬ (Matrix.partialTransposeLeft ρ).PosSemidef := by
   constructor
   · intro h1 hpt
     exact (isNUndistillable_iff_not_isNDistillable 1 ρ).mp
-      (isNUndistillable_of_partialTransposeFst_posSemidef 1 hpt) h1
+      (isNUndistillable_of_partialTransposeLeft_posSemidef 1 hpt) h1
   · intro hnppt
-    rw [not_posSemidef_iff_exists_quadForm_re_neg (partialTransposeFst_isHermitian hρ)] at hnppt
+    rw [not_posSemidef_iff_exists_quadForm_re_neg (hρ.partialTransposeLeft)] at hnppt
     obtain ⟨ψ, hψ⟩ := hnppt
     let ψ1 : (Fin 1 → A) × (Fin 1 → B) → ℂ := fun p => ψ (p.1 0, p.2 0)
     refine ⟨Nat.one_pos, ψ1, ?_, ?_⟩
@@ -889,28 +734,28 @@ theorem isNDistillable_one_iff_not_partialTransposeFst_posSemidef_of_card_le_two
     · let eA : (Fin 1 → A) ≃ A := Equiv.funUnique (Fin 1) A
       let eB : (Fin 1 → B) ≃ B := Equiv.funUnique (Fin 1) B
       let e : (Fin 1 → A) × (Fin 1 → B) ≃ A × B := Equiv.prodCongr eA eB
-      have heq : star ψ1 ⬝ᵥ Matrix.partialTransposeFst (bipartiteCopies 1 ρ) *ᵥ ψ1 =
-          star ψ ⬝ᵥ Matrix.partialTransposeFst ρ *ᵥ ψ := by
+      have heq : star ψ1 ⬝ᵥ Matrix.partialTransposeLeft (bipartiteCopies 1 ρ) *ᵥ ψ1 =
+          star ψ ⬝ᵥ Matrix.partialTransposeLeft ρ *ᵥ ψ := by
         simp only [dotProduct, Matrix.mulVec]
         refine Fintype.sum_equiv e _ _ fun p => ?_
         congr 1
         refine Fintype.sum_equiv e _ _ fun q => ?_
-        simp [e, eA, eB, ψ1, Prod.map, Matrix.partialTransposeFst_apply, bipartiteCopies_apply]
+        simp [e, eA, eB, ψ1, Prod.map, Matrix.partialTransposeLeft_apply, bipartiteCopies_apply]
       rw [heq]
       exact hψ
 
 /-- **DCLB Section II.3 (`ℂ² ⊗ ℂᵈ`)**: when `|A| ≤ 2` or `|B| ≤ 2`, a Hermitian operator `ρ`
 is finite-copy distillable iff it has a non-positive partial transpose. -/
-theorem isFiniteCopyDistillable_iff_not_partialTransposeFst_posSemidef_of_card_le_two
+theorem isFiniteCopyDistillable_iff_not_partialTransposeLeft_posSemidef_of_card_le_two
     {ρ : Matrix (A × B) (A × B) ℂ} (hρ : ρ.IsHermitian)
     (hdim : Fintype.card A ≤ 2 ∨ Fintype.card B ≤ 2) :
-    IsFiniteCopyDistillable ρ ↔ ¬ (Matrix.partialTransposeFst ρ).PosSemidef := by
+    IsFiniteCopyDistillable ρ ↔ ¬ (Matrix.partialTransposeLeft ρ).PosSemidef := by
   constructor
   · intro hdist hpt
     exact (isFiniteCopyUndistillable_iff_not_isFiniteCopyDistillable ρ).mp
-      (isFiniteCopyUndistillable_of_partialTransposeFst_posSemidef hpt) hdist
+      (isFiniteCopyUndistillable_of_partialTransposeLeft_posSemidef hpt) hdist
   · intro hnppt
-    exact ⟨1, (isNDistillable_one_iff_not_partialTransposeFst_posSemidef_of_card_le_two
+    exact ⟨1, (isNDistillable_one_iff_not_partialTransposeLeft_posSemidef_of_card_le_two
       hρ hdim).mpr hnppt⟩
 
 end FiniteCopyDistillability

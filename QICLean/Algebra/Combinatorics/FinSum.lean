@@ -3,18 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
+public import Mathlib.Order.Fin.Tuple
+public import Mathlib.Order.Fin.Basic
+public import Mathlib.Data.Finset.BooleanAlgebra
+public import Mathlib.Logic.Equiv.Basic
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.LinearAlgebra.Matrix.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Algebra.Module.BigOperators
-import Mathlib.Basic.Complex.Basic
 import Mathlib.Data.Matrix.Basic
-import Mathlib.LinearAlgebra.LinearIndependent.Defs
-import Mathlib.Order.Fin.Tuple
-import Mathlib.Order.Fin.Basic
-import Mathlib.Data.Finset.BooleanAlgebra
-import Mathlib.Logic.Equiv.Basic
-import Mathlib.Order.Interval.Finset.Nat
 
 /-!
 # Finite initial-segment sums
@@ -34,6 +38,8 @@ scalar left outside (`Fintype.smul_sum_sum_pi_eq_smul_sum_pi_prod`).
   (September 24, 2026), Theorem 5.2, `04-compression.tex`, lines 565–588 (the sums over pairs
   of choice functions).
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -58,14 +64,6 @@ theorem sum_mul_mul_eq_mul_sum_mul {ι R : Type*} [Fintype ι] [NonUnitalSemirin
     (∑ i, a * f i * g i) = a * ∑ i, f i * g i := by
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => mul_assoc a (f i) (g i)
-
-/-- Reindex a sum over a finite dependent pair by `finSigmaFinEquiv`. -/
-theorem sum_finSigmaFinEquiv {g : ℕ} {mult : Fin g → ℕ} {β : Type*}
-    [AddCommMonoid β] (f : ((j : Fin g) × Fin (mult j)) → β) :
-    ∑ q : Fin (∑ j, mult j), f (finSigmaFinEquiv.symm q) =
-      ∑ j, ∑ q, f ⟨j, q⟩ := by
-  rw [Equiv.sum_comp finSigmaFinEquiv.symm f, ← Finset.univ_sigma_univ,
-    Finset.sum_sigma]
 
 /-- A sum over dependent finite coordinates can be rewritten over coordinatewise
 larger finite types by extending the summand by zero outside the original box. -/
@@ -424,8 +422,6 @@ theorem sum_eq_five_internal_add_crossings
   simp only [← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro i _
-  have hi := i.isLt
-  have hclass := four_cut_crossing_iff_not_internal h12 h23 h34 i
   have hcover :
       (0 ≤ i.val ∧ i.val + 1 < k1) ∨
       (k1 ≤ i.val ∧ i.val + 1 < k2) ∨

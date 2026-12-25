@@ -3,6 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.Template.Rows
 import QICLean.ManyBody.Sites.Template.RowBounds
 
 /-!
@@ -16,6 +19,8 @@ by at most two sites each.
 Original formalization of manuscript Lemma 9.4; no upstream Lean proof text
 is reused. The template model has no additional regularity fields.
 -/
+
+@[expose] public section
 
 open ManyBody (ambientDilation mem_ambientDilation_iff)
 
@@ -78,7 +83,7 @@ theorem Template.latticeRow_dilation_succ_bounds {Ctpl : ℝ} {n s₀ : ℕ}
     · exact T.latticeRow_nonempty_between i ⟨ao, hao⟩ ⟨an, han⟩
         hbetween.1 hbetween.2
   obtain ⟨a', ha', hna₀, hna₁⟩ :=
-    T.exists_nearby_sample_in_row i (mem_latticeRow.mp han) hnear hzrow
+    T.exists_sample_in_row_within i (mem_latticeRow.mp han) hnear hzrow
   have hl : a' - r ∈ latticeRow (ambientDilation (T.sample i) r) y := by
     apply mem_latticeRow_ambientDilation.mpr
     exact ⟨z, Finset.mem_Icc.mpr hz, a', mem_latticeRow.mpr ha',
@@ -265,12 +270,12 @@ theorem template_layer_card_le {Ctpl : ℝ} {n s₀ : ℕ}
   have hscale : (24 : ℝ) * T.pieceCount * (s₀ + 1) ≤ n := by
     calc
       (24 : ℝ) * T.pieceCount * (s₀ + 1) ≤ Ctpl * T.pieceCount * (s₀ + 1) := by
-        nlinarith [mul_nonneg (sub_nonneg.mpr hC)
+        linarith [mul_nonneg (sub_nonneg.mpr hC)
           (show 0 ≤ (T.pieceCount : ℝ) * (s₀ + 1) by positivity)]
       _ ≤ n := T.scale
   have hn : T.pieceCount * (24 * (s₀ + 1)) ≤ n := by
     have hn' : 24 * T.pieceCount * (s₀ + 1) ≤ n := by exact_mod_cast hscale
-    nlinarith
+    linarith
   rw [T.cover]
   calc
     (ambientDilation (Finset.univ.biUnion T.sample) j \

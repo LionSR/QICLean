@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.PoissonWord.Basic
+module
+
+public import QICLean.Probability.PoissonWord.Basic
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
@@ -14,6 +16,8 @@ over the insertion time gives the mass of one word of length `m + n + 1`.
 The statements include time zero and an empty alphabet. They concern finite
 word weights and do not assert a construction from independent clocks.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 open scoped ENNReal NNReal Nat

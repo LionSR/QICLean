@@ -3,11 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Tactic.FinCases
+public import QICLean.Algebra.Cohomology.LSymbol
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleInversion
+public import Mathlib.Analysis.Complex.Norm
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Analysis.Complex.Basic
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic.FinCases
-import QICLean.Algebra.Cohomology.LSymbol
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleInversion
+import QICLean.Algebra.MonoidAux
 
 /-!
 # Scalar three-cocycles for Z₂
@@ -28,6 +33,8 @@ elements can carry a value other than one.
 * arXiv:2502.20257, Appendix `app:Z2`, lines 5327--5341.
 * arXiv:2405.00439, lines 1676--1778, equation `3cocycleeq` and the coboundary convention.
 -/
+
+@[expose] public section
 
 variable {G : Type} {X : Type*} [Group G] [MulAction G X]
 
@@ -54,10 +61,6 @@ end PermutationCochains
 namespace ScalarCohomology
 
 local notation "s₂" => (Multiplicative.ofAdd 1 : Multiplicative (ZMod 2))
-
-private lemma z2_cases (g : Multiplicative (ZMod 2)) : g = 1 ∨ g = s₂ := by
-  revert g
-  decide
 
 private lemma z2_generator_inv : s₂⁻¹ = s₂ := by
   decide
@@ -102,9 +105,9 @@ theorem isMulCoboundary₃_iff_sigma_generator_eq_one
     simp only [sigma, z2_generator_inv] at hsigma
     have hω : ω = 1 := by
       funext ⟨g, h, k⟩
-      rcases z2_cases g with rfl | rfl <;>
-        rcases z2_cases h with rfl | rfl <;>
-          rcases z2_cases k with rfl | rfl
+      rcases Multiplicative.zmod2_cases g with rfl | rfl <;>
+        rcases Multiplicative.zmod2_cases h with rfl | rfl <;>
+          rcases Multiplicative.zmod2_cases k with rfl | rfl
       all_goals simp only [Pi.one_apply, hωn.1, hωn.2.1, hωn.2.2, hsigma]
     rw [hω]
     simpa only [div_self'] using
@@ -172,10 +175,10 @@ theorem cyclicTwoCocycle_isMulCocycle₃ (p : Fin 2) :
   have hs : s₂ * s₂ = 1 := by decide
   have hn : (1 : Multiplicative (ZMod 2)) ≠ s₂ := by decide
   intro a b c d
-  rcases z2_cases a with rfl | rfl <;>
-    rcases z2_cases b with rfl | rfl <;>
-      rcases z2_cases c with rfl | rfl <;>
-        rcases z2_cases d with rfl | rfl <;>
+  rcases Multiplicative.zmod2_cases a with rfl | rfl <;>
+    rcases Multiplicative.zmod2_cases b with rfl | rfl <;>
+      rcases Multiplicative.zmod2_cases c with rfl | rfl <;>
+        rcases Multiplicative.zmod2_cases d with rfl | rfl <;>
           fin_cases p <;> simp [cyclicTwoCocycle, hs, hn]
 
 /-- All values of the representatives are phases. -/

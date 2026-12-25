@@ -3,19 +3,24 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.ManyBody.Sites.ReplicaSwap
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.ManyBody.Entropy.SumSitesProduct
+public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
 import QICLean.ManyBody.Hamiltonian.Chain.RelativeGenerator
-import QICLean.ManyBody.Sites.GraphBall
 import QICLean.ManyBody.Entropy.RegionalReset
-import QICLean.ManyBody.Sites.ReplicaSwap
 import QICLean.ManyBody.Entropy.MutualInformationPerturbation
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.Analysis.Norm.MatrixKroneckerContraction
 import QICLean.Analysis.Parameter.LocalizationParameters
 import QICLean.ManyBody.Sites.SupportedUnitary
 import QICLean.Analysis.Real.InformationResetScalar
 import QICLean.Spectral.Perturbation.ResidualComparison
-import QICLean.ManyBody.Entropy.ReplicaSwap
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Spectral.Filter.Gaussian.Reindex
 
 /-!
 # Information reset
@@ -51,6 +56,8 @@ Source: TNLean one-dimensional note, Lemma `lem:reset`,
 * `ManyBody.regionMutualInformation_cores_le_of_reset_unitary`: the entropy comparison of the
   information reset.
 -/
+
+@[expose] public section
 
 section RegionalResetEntropy
 
@@ -131,7 +138,7 @@ theorem regionMutualInformation_cores_le_of_reset_unitary
       (X := fun _ : V ⊕ V ↦ α) hΩ hΩ R₀ C₀] at hent
   have hpos : (1 : ℝ) ≤ Fintype.card (RegionConfig (fun _ : V ⊕ V ↦ α) (R₀.disjSum ∅)) :=
     Nat.one_le_cast.mpr (Fintype.card_pos_iff.mpr
-      (Entropy.Matrix.PosSemidef.nonempty_of_trace_eq_one
+      (Matrix.nonempty_of_trace_eq_one _
           (trace_regionState_eq_one hΨ (D := _))))
   have hcard : Fintype.card (RegionConfig (fun _ : V ⊕ V ↦ α) (R₀.disjSum ∅)) =
       Fintype.card α ^ R₀.card := by
@@ -154,6 +161,59 @@ open Matrix MeasureTheory ProbabilityTheory
 open scoped Kronecker Matrix.Norms.L2Operator NNReal
 
 namespace ManyBody
+
+private theorem local_error_le_exp_mul_rpow {Cint v T₀ r b L : ℝ}
+    (hCint : 0 < Cint) (hv : 0 < v) (hT₀ : 0 < T₀) (hr : 0 ≤ r) (hb : 0 ≤ b) (hL1 : 1 ≤ L)
+    (hB : 1 ≤ 1 + b + Real.log L) :
+    let B := 1 + b + Real.log L
+    let ℓ := Nat.ceil (4 * (v * T₀ + 15 + r + Cint * (1 + T₀)) * B)
+    Cint * L ^ 2 * (1 + T₀ * B) * Real.exp (v * (T₀ * B) - (ℓ : ℝ) / 2) ≤
+      Real.exp (-10 * b) * L ^ (-r) := by
+  intro B ℓ
+  let P := Cint * (1 + T₀)
+  let Kloc := 4 * (v * T₀ + 15 + r + P)
+  let ε := Real.exp (-10 * b) * L ^ (-r)
+  have hP : 0 < P := by positivity
+  have hε : 0 ≤ ε := by positivity
+  have hKloc : 0 < Kloc := by positivity
+  have hround : Kloc * B ≤ (ℓ : ℝ) := Nat.le_ceil _
+  have hcoef : v * T₀ + 15 + r ≤ (1 / 4 : ℝ) * Kloc := by dsimp [Kloc]; linarith
+  have hreserve : P ≤ (ℓ : ℝ) / 4 := by
+    have hKR : 4 * P ≤ Kloc := by dsimp [Kloc]; linarith [mul_pos hv hT₀]
+    have hKB := mul_le_mul_of_nonneg_left hB hKloc.le
+    linarith
+  have hbase : Cint * L ^ 4 * (1 + T₀ * B) * Real.exp (v * T₀ * B - (ℓ : ℝ) / 4) ≤ P * ε := by
+    have hnum := GaussianFilter.localization_error_bound_of_parameter_constant
+      hT₀.le (show 0 ≤ (1 / 4 : ℝ) by norm_num) hr hcoef hb hL1 hCint.le
+    change Cint * L ^ 4 * (1 + T₀ * B) *
+      Real.exp (v * T₀ * B - (1 / 4 : ℝ) * ℓ) ≤
+        Cint * (1 + T₀) * Real.exp (-10 * b) * L ^ (-r) at hnum
+    simpa only [P, ε, mul_assoc, show (1 / 4 : ℝ) * (ℓ : ℝ) = (ℓ : ℝ) / 4 by ring] using hnum
+  have hsmall : Real.exp (-(ℓ : ℝ) / 4) * P ≤ 1 := by
+    calc
+      _ ≤ Real.exp (-P) * P :=
+        mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr (by linarith)) hP.le
+      _ = P * Real.exp (-P) := mul_comm _ _
+      _ ≤ Real.exp (-1) := Real.mul_exp_neg_le_exp_neg_one P
+      _ ≤ 1 := Real.exp_le_one_iff.mpr (by norm_num)
+  have hLpow : L ^ 2 ≤ L ^ 4 := pow_le_pow_right₀ hL1 (by decide)
+  have hexp : Real.exp (v * (T₀ * B) - (ℓ : ℝ) / 2) =
+      Real.exp (-(ℓ : ℝ) / 4) * Real.exp (v * T₀ * B - (ℓ : ℝ) / 4) := by
+    rw [← Real.exp_add]; congr 1; ring
+  calc
+    _ = Real.exp (-(ℓ : ℝ) / 4) *
+        (Cint * L ^ 2 * (1 + T₀ * B) * Real.exp (v * T₀ * B - (ℓ : ℝ) / 4)) := by
+      rw [hexp]; ring
+    _ ≤ Real.exp (-(ℓ : ℝ) / 4) *
+        (Cint * L ^ 4 * (1 + T₀ * B) * Real.exp (v * T₀ * B - (ℓ : ℝ) / 4)) := by
+      apply mul_le_mul_of_nonneg_left _ (Real.exp_pos _).le
+      apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
+      apply mul_le_mul_of_nonneg_right _ (by positivity)
+      exact mul_le_mul_of_nonneg_left hLpow hCint.le
+    _ ≤ Real.exp (-(ℓ : ℝ) / 4) * (P * ε) := mul_le_mul_of_nonneg_left hbase (Real.exp_pos _).le
+    _ = (Real.exp (-(ℓ : ℝ) / 4) * P) * ε := by ring
+    _ ≤ 1 * ε := mul_le_mul_of_nonneg_right hsmall hε
+    _ = ε := one_mul _
 
 /-- Information reset from a supported localization of the truncated Gaussian filter and a
 separation of its support from the cores. For the doubled Hamiltonian `K` of `H` and its
@@ -209,7 +269,7 @@ theorem information_reset_of_supported_localization (q : ℕ) (hq : 1 ≤ q)
   let L₀ := max 1 ⌈8 * Real.sqrt 8 * (1 + Real.log (q : ℝ))⌉₊
   refine ⟨Cp, L₀, hCp, le_max_left _ _, ?_⟩
   intro ι _ _ hL H Ω E₀ hH hΩ hgap hspan D C R₀ C₀ hDC hR₀ hC₀ b hI w pr e F K K' N Z hlocal hsep
-  set L := Fintype.card ι with hLdef
+  set L := Fintype.card ι
   have hLn : 1 ≤ L := (le_max_left _ _).trans hL
   have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast hLn
   have hLthreshold : 8 * Real.sqrt 8 * (1 + Real.log (q : ℝ)) ≤ (L : ℝ) :=
@@ -224,57 +284,11 @@ theorem information_reset_of_supported_localization (q : ℕ) (hq : 1 ≤ q)
   have hsepRadius : (ℓ : ℝ) + R < w := by
     change (ℓ : ℝ) + R < (Kloc + (R : ℝ) + 4) * B
     have hBR := mul_le_mul_of_nonneg_right hB (show 0 ≤ (R : ℝ) + 4 by positivity)
-    nlinarith
-  let ε := Real.exp (-10 * b) * (L : ℝ) ^ (-r)
-  have hε : 0 ≤ ε := by positivity
-  have hcoef : v * T₀ + 15 + r ≤ (1 / 4 : ℝ) * Kloc := by
-    dsimp [Kloc]
     linarith
-  have hreserve : P ≤ (ℓ : ℝ) / 4 := by
-    have hKR : 4 * P ≤ Kloc := by dsimp [Kloc]; nlinarith [mul_pos hv hT₀]
-    have hKB := mul_le_mul_of_nonneg_left hB hKloc.le
-    nlinarith
-  have hbase : Cint * (L : ℝ) ^ 4 * (1 + T₀ * B) *
-      Real.exp (v * T₀ * B - (ℓ : ℝ) / 4) ≤ P * ε := by
-    have hnum := GaussianFilter.localization_error_bound_of_parameter_constant
-      hT₀.le (show 0 ≤ (1 / 4 : ℝ) by norm_num) hr hcoef hb hL1 hCint.le
-    change Cint * (L : ℝ) ^ 4 * (1 + T₀ * B) *
-      Real.exp (v * T₀ * B - (1 / 4 : ℝ) * ℓ) ≤
-        Cint * (1 + T₀) * Real.exp (-10 * b) * (L : ℝ) ^ (-r) at hnum
-    simpa only [P, ε, mul_assoc,
-      show (1 / 4 : ℝ) * (ℓ : ℝ) = (ℓ : ℝ) / 4 by ring] using hnum
-  have hsmall : Real.exp (-(ℓ : ℝ) / 4) * P ≤ 1 := by
-    calc
-      _ ≤ Real.exp (-P) * P :=
-        mul_le_mul_of_nonneg_right
-          (Real.exp_le_exp.mpr (by linarith)) hP.le
-      _ = P * Real.exp (-P) := mul_comm _ _
-      _ ≤ Real.exp (-1) := Real.mul_exp_neg_le_exp_neg_one P
-      _ ≤ 1 := Real.exp_le_one_iff.mpr (by norm_num)
+  let ε := Real.exp (-10 * b) * (L : ℝ) ^ (-r)
   have hlocalError : Cint * (L : ℝ) ^ 2 * (1 + T₀ * B) *
-      Real.exp (v * (T₀ * B) - (ℓ : ℝ) / 2) ≤ ε := by
-    have hLpow : (L : ℝ) ^ 2 ≤ (L : ℝ) ^ 4 := pow_le_pow_right₀ hL1 (by decide)
-    have hexp : Real.exp (v * (T₀ * B) - (ℓ : ℝ) / 2) =
-        Real.exp (-(ℓ : ℝ) / 4) * Real.exp (v * T₀ * B - (ℓ : ℝ) / 4) := by
-      rw [← Real.exp_add]
-      congr 1
-      ring
-    calc
-      _ = Real.exp (-(ℓ : ℝ) / 4) *
-          (Cint * (L : ℝ) ^ 2 * (1 + T₀ * B) *
-            Real.exp (v * T₀ * B - (ℓ : ℝ) / 4)) := by rw [hexp]; ring
-      _ ≤ Real.exp (-(ℓ : ℝ) / 4) *
-          (Cint * (L : ℝ) ^ 4 * (1 + T₀ * B) *
-            Real.exp (v * T₀ * B - (ℓ : ℝ) / 4)) := by
-        apply mul_le_mul_of_nonneg_left _ (Real.exp_pos _).le
-        apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
-        apply mul_le_mul_of_nonneg_right _ (by positivity)
-        exact mul_le_mul_of_nonneg_left hLpow hCint.le
-      _ ≤ Real.exp (-(ℓ : ℝ) / 4) * (P * ε) :=
-        mul_le_mul_of_nonneg_left hbase (Real.exp_pos _).le
-      _ = (Real.exp (-(ℓ : ℝ) / 4) * P) * ε := by ring
-      _ ≤ 1 * ε := mul_le_mul_of_nonneg_right hsmall hε
-      _ = ε := one_mul _
+      Real.exp (v * (T₀ * B) - (ℓ : ℝ) / 2) ≤ ε :=
+    local_error_le_exp_mul_rpow hCint hv hT₀ hr hb hL1 hB
   let Q := (D ∪ C)ᶜ
   -- The filter is constructed on the sites `ι ⊕ ι` of two replicas; `φ` pairs the two copies of
   -- every site and encodes each pair along `finProdFinEquiv`, giving the coordinates of `F`, `K`.
@@ -302,7 +316,7 @@ theorem information_reset_of_supported_localization (q : ℕ) (hq : 1 ≤ q)
     ext x y
     rfl
   have hV : ‖V‖ ≤ 1 :=
-    (Matrix.l2_opNorm_reindex_equiv φ _).trans_le ((ManyBody.norm_place_le W).trans hW)
+    (Matrix.l2_opNorm_reindex φ φ _).trans_le ((ManyBody.norm_place_le W).trans hW)
   let η := Real.toNNReal (A * B)
   let M₀V := GaussianFilter.gaussianIntertwinerTruncated η (T₀ * B) (FV * KV * FVᴴ) KV
     (ManyBody.place (Q.disjSum Q) W)
@@ -339,7 +353,7 @@ theorem information_reset_of_supported_localization (q : ℕ) (hq : 1 ≤ q)
     have h : MV - M₀V = Matrix.reindex φ.symm φ.symm (M - M₀) := by
       ext i j
       simp [MV, hM₀]
-    rw [h, Matrix.l2_opNorm_reindex_equiv]
+    rw [h, Matrix.l2_opNorm_reindex]
     exact hMclose
   have hΨ : ‖Ψ‖ = 1 := by
     rw [ManyBody.norm_sumSitesProduct, hΩ, mul_one]
@@ -379,7 +393,6 @@ theorem information_reset_of_supported_localization (q : ℕ) (hq : 1 ≤ q)
     rw [Real.log_mul (Real.exp_pos 1).ne' (by positivity), Real.log_exp, Real.log_pow]
     exact add_le_add (le_refl (1 : ℝ)) (mul_le_mul_of_nonneg_right hcard hlogq)
 
-
 /-- Contiguous-chain information reset from the original full-system gap.
 Source: TNLean note, Lemma `lem:reset`, `part2a_mps_information.tex`, lines 319–435. -/
 theorem ChainInteraction.information_reset (q : ℕ) (hq : 1 ≤ q)
@@ -413,7 +426,7 @@ theorem ChainInteraction.information_reset (q : ℕ) (hq : 1 ≤ q)
           (Equiv.arrowCongr (Equiv.refl (Fin L)) finProdFinEquiv))
           (doubledHamiltonian h.hamiltonian) =
         h.doubledFin.hamiltonian := h.hamiltonian_doubledFin.symm
-  let Z := (ManyBody.crossingTerms (fun X : ChainSupport L R ↦ X.1) D).biUnion (fun X ↦ X.1)
+  let Z := (ManyBody.crossingTerms (fun X : ChainSupport L R ↦ X.val) D).biUnion (fun X ↦ X.val)
   have hreset' := hreset (Fin L) (by simpa only [Fintype.card_fin] using hL)
   simp only [Fintype.card_fin] at hreset'
   refine hreset' h.hamiltonian Ω E₀ (ManyBody.Interaction.isHermitian_hamiltonian hh) hΩ hgap hspan
@@ -437,7 +450,7 @@ theorem ChainInteraction.information_reset (q : ℕ) (hq : 1 ≤ q)
       rw [← hd]
       exact hE x hx y hy
     exact ManyBody.reset_graphNeighborhood_disjoint_cores (SimpleGraph.pathGraph L)
-      (fun X : ChainSupport L R ↦ X.1) R ℓ (fun X ↦ ManyBody.ChainSupport.edist_le X)
+      (fun X : ChainSupport L R ↦ X.val) R ℓ (fun X ↦ ManyBody.ChainSupport.edist_le X)
       D C R₀ C₀ hDC (hmargin hRw) (hmargin hCw)
 
 /-- Information reset on an actual finite induced integer domain, using its
@@ -477,7 +490,7 @@ theorem DomainInteraction.information_reset (q : ℕ) (hq : 1 ≤ q)
           (Equiv.arrowCongr (Equiv.refl (Fin Λ.card)) finProdFinEquiv))
           (doubledHamiltonian h.hamiltonian) =
         h.doubledFin.hamiltonian := h.hamiltonian_doubledFin.symm
-  let Z := (ManyBody.crossingTerms (fun X : DomainSupport Λ R ↦ X.1) D).biUnion (fun X ↦ X.1)
+  let Z := (ManyBody.crossingTerms (fun X : DomainSupport Λ R ↦ X.val) D).biUnion (fun X ↦ X.val)
   have hreset' := hreset (Fin Λ.card) (by simpa only [Fintype.card_fin] using hL)
   simp only [Fintype.card_fin] at hreset'
   refine hreset' h.hamiltonian Ω E₀ (ManyBody.Interaction.isHermitian_hamiltonian hh) hΩ hgap hspan
@@ -491,8 +504,8 @@ theorem DomainInteraction.information_reset (q : ℕ) (hq : 1 ≤ q)
     exact ⟨hs, herr⟩
   · have hrad : ((ℓ + R : ℕ) : ℝ) ≤ w := by simpa only [Nat.cast_add] using hℓ
     exact ManyBody.reset_graphNeighborhood_disjoint_cores (lineDomainGraph Λ)
-      (fun X : DomainSupport Λ R ↦ X.1) R ℓ
-      (fun X x hx y hy ↦ X.2.2 x hx y hy) D C R₀ C₀ hDC
+      (fun X : DomainSupport Λ R ↦ X.val) R ℓ
+      (fun X x hx y hy ↦ X.property.2 x hx y hy) D C R₀ C₀ hDC
       (fun x hx ↦ ManyBody.graphBall_subset_of_finite_distance_margin
         (lineDomainGraph Λ) D x w (ℓ + R) hrad (hRw x hx))
       (fun x hx ↦ ManyBody.graphBall_subset_of_finite_distance_margin

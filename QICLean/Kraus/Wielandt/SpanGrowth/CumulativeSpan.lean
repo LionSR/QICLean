@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.WordSpan
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+module
+
+public import QICLean.Kraus.WordSpan
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Cumulative spans of words in a finite Kraus family
@@ -21,26 +24,13 @@ Sanz, Pérez-García, Wolf, and Cirac, arXiv:0909.5347, equation (1). The spaces
 Lemma 1.
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace Kraus
 
 variable {ι : Type*} {D : ℕ}
-
-/-- Evaluation of a nonempty word splits into its first letter and remaining suffix. -/
-theorem evalWord_ofFn_succ (K : ι → Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
-    (σ : Fin (n + 1) → ι) :
-    Kraus.evalWord K (List.ofFn σ) =
-      K (σ 0) * Kraus.evalWord K (List.ofFn (σ ∘ Fin.succ)) := by
-  rw [List.ofFn_succ]
-  rfl
-
-/-- Every word of length `n + 1` belongs to the product of the one-letter span
-and the length-`n` word span. -/
-theorem wordSpan_succ_le_mul (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
-    wordSpan K (n + 1) ≤
-      Submodule.span ℂ (Set.range K) * wordSpan K n := by
-  rw [← wordSpan_one K, ← wordSpan_add K 1 n, Nat.one_add]
 
 /-- The length-`n + 1` word span factors by its first letter. -/
 theorem wordSpan_succ_eq_mul_left
@@ -158,16 +148,6 @@ theorem cumulativeSpan_finrank_le
     _ = D ^ 2 := by
       rw [Module.finrank_matrix, Fintype.card_fin, Module.finrank_self, mul_one]
       ring
-
-/-- Strict growth of cumulative word spans gives strict growth of dimensions. -/
-theorem cumulativeSpan_finrank_strict_mono
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
-    (h : cumulativeSpan K n < cumulativeSpan K (n + 1)) :
-    Module.finrank ℂ (cumulativeSpan K n) <
-      Module.finrank ℂ (cumulativeSpan K (n + 1)) := by
-  let _ : FiniteDimensional ℂ ↥(cumulativeSpan K (n + 1)) :=
-    FiniteDimensional.finiteDimensional_submodule _
-  exact Submodule.finrank_lt_finrank_of_lt h
 
 /-- The identity matrix belongs to every cumulative word span. -/
 theorem one_mem_cumulativeSpan

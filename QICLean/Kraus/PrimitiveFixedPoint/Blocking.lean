@@ -3,10 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Kraus.Blocking
+public import QICLean.Kraus.PrimitiveFixedPoint.Basic
 import QICLean.Kraus.BlockingTransfer
 import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
 import QICLean.Kraus.PrimitiveFixedPoint.Irreducible
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Primitive fixed points under blocking and relabelling
@@ -40,6 +47,8 @@ point $\rho$, rather than another representative of its ray.
   and Appendix A.
 -/
 
+@[expose] public section
+
 open scoped Matrix Matrix.Norms.Operator ComplexOrder BigOperators
 open Matrix
 
@@ -60,21 +69,21 @@ since `E ^ n = P_ρ + (E - P_ρ) ^ n` for `n ≥ 1`. The powers of `E - P_ρ` te
 Source: arXiv:1606.00608, Section 2.3 and Appendix A. -/
 theorem isIrreducibleFamily_block_of_tp_primitive_irr
     (A : ι → Matrix (Fin D) (Fin D) ℂ) (hTP : IsTP A)
-    (hPrim : _root_.IsPrimitive (transferMap A)) (hIrr : IsIrreducibleFamily A)
+    (hPrim : _root_.IsPrimitive (mapLM A)) (hIrr : IsIrreducibleFamily A)
     {P : ℕ} (hP : 0 < P) :
     IsIrreducibleFamily (block A P) := by
   obtain ⟨ρ, hρ⟩ :=
     hasPrimitiveFixedPoint_of_peripheralPrimitive_of_irreducible A hIrr hTP hPrim
   have hPD : ρ.PosDef := hρ.posDef_of_isIrreducibleFamily hIrr
-  have hCh : IsChannel (transferMap (block A P)) :=
+  have hCh : IsChannel (mapLM (block A P)) :=
     isChannel_mapLM (block A P) (hTP.block P)
-  have hρ_fix_blocked : transferMap (block A P) ρ = ρ := by
-    rw [transferMap_block, Module.End.pow_apply, Function.iterate_fixed hρ.fixedPoint_is_fixed]
+  have hρ_fix_blocked : mapLM (block A P) ρ = ρ := by
+    rw [transferMap_block, pow_apply_eq_iterate, Function.iterate_fixed hρ.fixedPoint_is_fixed]
   have huniq : ∀ σ : Matrix (Fin D) (Fin D) ℂ, σ.PosSemidef →
-      transferMap (block A P) σ = σ → ∃ c : ℂ, σ = c • ρ := by
+      mapLM (block A P) σ = σ → ∃ c : ℂ, σ = c • ρ := by
     intro σ _ hσ_fix
     rw [transferMap_block] at hσ_fix hρ_fix_blocked
-    set E := transferMap A
+    set E := mapLM A
     set Pρ := fixedPointProj (D := D) ρ hρ.trace_ne_zero
     set N := E - Pρ
     refine ⟨trace σ / trace ρ, eq_of_sub_eq_zero ?_⟩
@@ -93,7 +102,7 @@ theorem isIrreducibleFamily_block_of_tp_primitive_irr
         rfl
       have hPσ : Pρ σ' = 0 := by simp [Pρ, fixedPointProj, htr]
       have hE : (E ^ (P * (k + 1))) σ' = σ' := by
-        rw [pow_mul, Module.End.pow_apply, Function.iterate_fixed hEP]
+        rw [pow_mul, pow_apply_eq_iterate, Function.iterate_fixed hEP]
       rw [hE, hPσ, zero_add] at hdecomp
       exact hdecomp.symm
     -- The powers of `N` tend to zero, so the constant sequence `σ'` tends to zero.
@@ -118,16 +127,17 @@ theorem isIrreducibleFamily_block_of_tp_primitive_irr
       funext hN] at hconst
     exact tendsto_nhds_unique tendsto_const_nhds hconst
   exact isIrreducibleFamily_of_isIrreducibleMap_mapLM (block A P)
-    (isIrreducibleMap_of_channel_posDef_fixedPoint_unique _ hCh ρ hPD hρ_fix_blocked huniq)
+    (isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique
+      _ hCh.pos hCh.tp ρ hPD hρ_fix_blocked huniq)
 
 /-- Blocking a trace-preserving family with primitive transfer map that is irreducible
 at a positive length `k` keeps all three properties: trace preservation, primitivity of
 the transfer map, and irreducibility. -/
 theorem tp_primitive_irreducible_extra_blocking
     (A : ι → Matrix (Fin D) (Fin D) ℂ) (hTP : IsTP A)
-    (hPrim : _root_.IsPrimitive (transferMap A)) (hIrr : IsIrreducibleFamily A)
+    (hPrim : _root_.IsPrimitive (mapLM A)) (hIrr : IsIrreducibleFamily A)
     {k : ℕ} (hk : 0 < k) :
-    IsTP (block A k) ∧ _root_.IsPrimitive (transferMap (block A k)) ∧
+    IsTP (block A k) ∧ _root_.IsPrimitive (mapLM (block A k)) ∧
       IsIrreducibleFamily (block A k) := by
   refine ⟨hTP.block k, ?_, isIrreducibleFamily_block_of_tp_primitive_irr A hTP hPrim hIrr hk⟩
   rw [transferMap_block]
@@ -143,16 +153,17 @@ theorem HasComplementaryFixedPointGap.block {A : ι → Matrix (Fin D) (Fin D) �
     HasComplementaryFixedPointGap (Kraus.block A q) ρ := by
   obtain ⟨hTP, hPrim, hIrr⟩ := tp_primitive_irreducible_extra_blocking A
     hP.norm hP.isPrimitive (hP.isIrreducibleFamily_of_posDef hρ) hq
-  have hFix : transferMap (Kraus.block A q) ρ = ρ := by
-    rw [transferMap_block, Module.End.pow_apply,
+  have hFix : mapLM (Kraus.block A q) ρ = ρ := by
+    rw [transferMap_block, pow_apply_eq_iterate,
       Function.iterate_fixed hP.fixedPoint_is_fixed]
   obtain ⟨_, hGap⟩ :=
     spectralRadius_compl_lt_one_of_primitive_fixedPoint_of_irreducible_channel
-      (transferMap (Kraus.block A q)) (isChannel_mapLM _ hTP)
+      (mapLM (Kraus.block A q)) (isChannel_mapLM _ hTP)
       (isIrreducibleMap_mapLM_of_isIrreducibleFamily _ hIrr)
       hPrim ρ hP.fixedPoint_psd hP.fixedPoint_ne_zero hFix
   exact ⟨hTP, hP.fixedPoint_ne_zero, hP.fixedPoint_psd, hFix, hGap⟩
 
+omit [NeZero D] in
 /-- A bijective relabelling of the index set keeps a complementary fixed-point gap with
 the same fixed point, since the normalization and the transfer map are unchanged.
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b),

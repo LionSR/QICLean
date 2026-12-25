@@ -3,19 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import Mathlib.Algebra.BigOperators.Fin
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
-# Block and orbit positive-semidefiniteness reduction
+# Block positive-semidefiniteness reduction
 
 This file provides elementary, ring-polymorphic reduction lemmas for proving
 positive semidefiniteness of a finite matrix that decomposes into blocks along
-the fibers of a key map and whose fiber blocks are transported by explicit
-equivalences to a smaller family of canonical representative matrices.
+the fibers of a key map.
 
 ## Main results
 
@@ -29,14 +31,9 @@ equivalences to a smaller family of canonical representative matrices.
   `Equiv.sigmaFiberEquiv key`.
 - `Matrix.posSemidef_iff_forall_fiberBlock`: positive semidefiniteness of a
   fiber-supported matrix is equivalent to positive semidefiniteness of every fiber block.
-- `Matrix.posSemidef_of_fiber_transport`: if every fiber block of a fiber-supported
-  matrix is transported by an explicit equivalence to a positive-semidefinite
-  representative matrix, the global matrix is positive semidefinite.
-- `Matrix.posSemidef_of_global_orbit_transport`: specialization where fiber
-  equivalences are induced by global index permutations preserving the matrix.
-- `Matrix.posSemidef_of_mul_blockDiagonal'_conjTranspose`: positive semidefiniteness
-  from an explicit block-diagonal congruence `V * blockDiagonal' B * Vᴴ`.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -49,26 +46,6 @@ theorem posSemidef_reindex_iff {m n R : Type*} [Ring R] [PartialOrder R] [StarRi
     (e : m ≃ n) (M : Matrix m m R) :
     (Matrix.reindex e e M).PosSemidef ↔ M.PosSemidef := by
   simp [Matrix.reindex_apply]
-
-/-- A dependent block-diagonal matrix is Hermitian iff every diagonal block is Hermitian. -/
-theorem isHermitian_blockDiagonal'_iff' {ι R : Type*} [DecidableEq ι]
-    [Ring R] [StarRing R] {m : ι → Type*}
-    (B : ∀ k, Matrix (m k) (m k) R) :
-    (Matrix.blockDiagonal' B).IsHermitian ↔ ∀ k, (B k).IsHermitian := by
-  constructor
-  · intro h k
-    ext a b
-    have hk := congrFun (congrFun h ⟨k, a⟩) ⟨k, b⟩
-    simpa [Matrix.conjTranspose_apply, Matrix.blockDiagonal'_apply_eq] using hk
-  · intro h
-    ext ⟨k, a⟩ ⟨l, b⟩
-    by_cases hkl : k = l
-    · subst hkl
-      have hk := congrFun (congrFun (h k) a) b
-      simpa [Matrix.conjTranspose_apply, Matrix.blockDiagonal'_apply_eq] using hk
-    · have hlk : l ≠ k := Ne.symm hkl
-      simp [Matrix.conjTranspose_apply, Matrix.blockDiagonal'_apply_ne _ _ _ hkl,
-        Matrix.blockDiagonal'_apply_ne _ _ _ hlk]
 
 /-- The quadratic form of a dependent block-diagonal matrix splits as the sum of the
 quadratic forms of its diagonal blocks. -/
@@ -114,7 +91,7 @@ theorem posSemidef_blockDiagonal'_iff {ι R : Type*} [Finite ι] [DecidableEq ι
     exact hB.submatrix (fun a : m k ↦ (⟨k, a⟩ : Σ l, m l))
   · intro hB
     refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg
-      ((isHermitian_blockDiagonal'_iff' B).mpr fun k ↦ (hB k).isHermitian) ?_
+      (isHermitian_blockDiagonal'_iff.mpr fun k ↦ (hB k).isHermitian) ?_
     intro x
     rw [dotProduct_mulVec_blockDiagonal']
     exact Finset.sum_nonneg fun k _ ↦ (hB k).dotProduct_mulVec_nonneg (fun a ↦ x ⟨k, a⟩)
@@ -168,15 +145,6 @@ theorem submatrix_sigmaFiberEquiv_eq_blockDiagonal'
       exact hkl
     simp [Matrix.blockDiagonal'_apply_ne _ _ _ hkl, hsupp a.val b.val hne]
 
-/-- Reindexing a fiber-supported matrix by `(Equiv.sigmaFiberEquiv key).symm` yields
-the dependent block-diagonal matrix of its fiber blocks. -/
-theorem reindex_sigmaFiberEquiv_symm_eq_blockDiagonal'
-    [DecidableEq κ] [Zero R] (key : α → κ) (M : Matrix α α R)
-    (hsupp : ∀ i j, key i ≠ key j → M i j = 0) :
-    Matrix.reindex (Equiv.sigmaFiberEquiv key).symm (Equiv.sigmaFiberEquiv key).symm M =
-      Matrix.blockDiagonal' (fiberBlock key M) := by
-  simpa [Matrix.reindex_apply] using submatrix_sigmaFiberEquiv_eq_blockDiagonal' key M hsupp
-
 /-- A matrix supported inside the fibers of a finite key map is positive semidefinite
 iff every fiber block is positive semidefinite. -/
 theorem posSemidef_iff_forall_fiberBlock
@@ -189,47 +157,6 @@ theorem posSemidef_iff_forall_fiberBlock
   rw [← Matrix.posSemidef_submatrix_equiv (Equiv.sigmaFiberEquiv key),
     submatrix_sigmaFiberEquiv_eq_blockDiagonal' key M hsupp,
     posSemidef_blockDiagonal'_iff]
-
-/-- If `M` vanishes outside the fibers of `key : α → κ` and each fiber block is
-transported entrywise by an explicit equivalence `transport k` to a representative
-matrix `rep (repIdx k)`, then `M` is positive semidefinite iff every reached
-representative matrix is positive semidefinite. -/
-theorem posSemidef_iff_forall_fiber_transport
-    {τ : Type*} [Finite α] [Finite κ]
-    [Ring R] [PartialOrder R] [StarRing R] [AddLeftMono R]
-    (key : α → κ) (M : Matrix α α R)
-    (hsupp : ∀ i j, key i ≠ key j → M i j = 0)
-    (repIdx : κ → τ) (repDim : τ → Type*)
-    (rep : ∀ t, Matrix (repDim t) (repDim t) R)
-    (transport : ∀ k : κ, {i : α // key i = k} ≃ repDim (repIdx k))
-    (htransport : ∀ k (a b : {i : α // key i = k}),
-      M a.val b.val = rep (repIdx k) (transport k a) (transport k b)) :
-    M.PosSemidef ↔ ∀ k : κ, (rep (repIdx k)).PosSemidef := by
-  rw [posSemidef_iff_forall_fiberBlock key M hsupp]
-  refine forall_congr' fun k ↦ ?_
-  have hblk : fiberBlock key M k = (rep (repIdx k)).submatrix (transport k) (transport k) := by
-    ext a b
-    exact htransport k a b
-  rw [hblk, Matrix.posSemidef_submatrix_equiv]
-
-/-- Generic block/orbit PSD reduction: if `M` has entries only inside fibers of a
-finite key map `key : α → κ` and each fiber is transported by an explicit equivalence
-to one of a family of positive-semidefinite representative matrices `rep t`, then `M`
-is positive semidefinite globally. -/
-theorem posSemidef_of_fiber_transport
-    {τ : Type*} [Finite α] [Finite κ]
-    [Ring R] [PartialOrder R] [StarRing R] [AddLeftMono R]
-    (key : α → κ) (M : Matrix α α R)
-    (hsupp : ∀ i j, key i ≠ key j → M i j = 0)
-    (repIdx : κ → τ) (repDim : τ → Type*)
-    (rep : ∀ t, Matrix (repDim t) (repDim t) R)
-    (transport : ∀ k : κ, {i : α // key i = k} ≃ repDim (repIdx k))
-    (htransport : ∀ k (a b : {i : α // key i = k}),
-      M a.val b.val = rep (repIdx k) (transport k a) (transport k b))
-    (hrep : ∀ t : τ, (rep t).PosSemidef) :
-    M.PosSemidef :=
-  (posSemidef_iff_forall_fiber_transport key M hsupp repIdx repDim rep transport htransport).mpr
-    fun k ↦ hrep (repIdx k)
 
 /-- Restrict a global index equivalence `g : α ≃ α` to an equivalence between two
 fibers of `key : α → κ`. -/
@@ -247,46 +174,6 @@ theorem fiberEquivOfGlobalEquiv_apply (key : α → κ) {k k' : κ} (g : α ≃ 
     (fiberEquivOfGlobalEquiv key g hg a).val = g a.val :=
   rfl
 
-/-- Orbit PSD reduction from global index symmetries: if `M` is supported inside
-fibers of `key : α → κ`, each fiber `k` is mapped onto a canonical fiber
-`canonKey (repIdx k)` by a global equivalence `g k : α ≃ α` that preserves the
-entries of `M` on that fiber, and each canonical fiber block is positive
-semidefinite, then `M` is positive semidefinite. -/
-theorem posSemidef_of_global_orbit_transport
-    {τ : Type*} [Finite α] [Finite κ]
-    [Ring R] [PartialOrder R] [StarRing R] [AddLeftMono R]
-    (key : α → κ) (M : Matrix α α R)
-    (hsupp : ∀ i j, key i ≠ key j → M i j = 0)
-    (repIdx : κ → τ) (canonKey : τ → κ)
-    (g : κ → (α ≃ α))
-    (hg_fiber : ∀ k i, key (g k i) = canonKey (repIdx k) ↔ key i = k)
-    (hg_inv : ∀ k i j, key i = k → key j = k → M i j = M (g k i) (g k j))
-    (hrep : ∀ t : τ, (fiberBlock key M (canonKey t)).PosSemidef) :
-    M.PosSemidef := by
-  refine posSemidef_of_fiber_transport key M hsupp repIdx
-    (fun t ↦ {i : α // key i = canonKey t})
-    (fun t ↦ fiberBlock key M (canonKey t))
-    (fun k ↦ fiberEquivOfGlobalEquiv key (g k) (hg_fiber k))
-    (fun k a b ↦ ?_) hrep
-  exact hg_inv k a.val b.val a.property b.property
-
 end FiberBlocks
-
-section Congruence
-
-/-- If a matrix factors as a congruence `V * blockDiagonal' B * Vᴴ` of a finite
-dependent block-diagonal matrix whose blocks are positive semidefinite, then it is
-positive semidefinite. -/
-theorem posSemidef_of_mul_blockDiagonal'_conjTranspose
-    {ι n R : Type*} [Fintype ι] [DecidableEq ι] [Finite n]
-    {m : ι → Type*} [∀ k, Fintype (m k)]
-    [CommRing R] [PartialOrder R] [StarRing R] [AddLeftMono R]
-    (B : ∀ k, Matrix (m k) (m k) R)
-    (V : Matrix n (Σ k, m k) R)
-    (hB : ∀ k, (B k).PosSemidef) :
-    (V * Matrix.blockDiagonal' B * Vᴴ).PosSemidef :=
-  ((posSemidef_blockDiagonal'_iff B).mpr hB).mul_mul_conjTranspose_same V
-
-end Congruence
 
 end Matrix

@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.OrthogonalProjection
+module
+
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Analysis.Projection.TwoProjectionReducedProjection
+public import QICLean.Analysis.Projection.PosSemidefSupport
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Algebra.Hermitian.ProjectionMatrixRange
-import QICLean.Analysis.Projection.TwoProjectionReducedProjection
 
 /-!
 # Matrix coordinates for the reduced projection
@@ -16,6 +19,8 @@ standard finite-dimensional complex Euclidean space as a square matrix. For orth
 projection matrices, it transfers the projection identities, transversality, and invertible
 right factor from `LinearMap.IsSymmetricProjection.reducedProjection`.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 
@@ -28,7 +33,7 @@ private theorem isSymmetricProjection_toEuclideanLin
     (Matrix.toEuclideanLin P).IsSymmetricProjection := by
   constructor
   · change Matrix.toEuclideanLin P * Matrix.toEuclideanLin P = Matrix.toEuclideanLin P
-    rw [Module.End.mul_eq_comp, ← toEuclideanLin_mul, hP.2]
+    rw [Module.End.mul_eq_comp, ← toLpLin_mul_same, hP.2]
   · exact (Matrix.isSymmetric_toEuclideanLin_iff (A := P)).mpr hP.1
 
 /-- The matrix of the coordinate-free reduced projection in the standard Euclidean basis. -/
@@ -57,7 +62,7 @@ theorem reducedProjection_isOrthogonalProjection
   · exact (Matrix.isSymmetric_toEuclideanLin_iff
       (A := reducedProjection P Q)).mp (by simpa using hT.isSymmetric)
   · apply Matrix.toEuclideanLin.injective
-    rw [toEuclideanLin_mul]
+    rw [toLpLin_mul_same]
     simpa [Module.End.mul_eq_comp] using hT.isIdempotentElem.eq
 
 /-- Matrix form of property (i): `P * reducedProjection P Q = reducedProjection P Q`. -/
@@ -65,7 +70,7 @@ theorem mul_reducedProjection {P Q : Matrix (Fin D) (Fin D) ℂ}
     (hP : IsOrthogonalProjection P) :
     P * reducedProjection P Q = reducedProjection P Q := by
   apply Matrix.toEuclideanLin.injective
-  rw [toEuclideanLin_mul]
+  rw [toLpLin_mul_same]
   simpa using LinearMap.IsSymmetricProjection.comp_reducedProjection
     (isSymmetricProjection_toEuclideanLin hP)
 
@@ -82,7 +87,7 @@ theorem reducedProjection_mul_second {P Q : Matrix (Fin D) (Fin D) ℂ}
     (hP : IsOrthogonalProjection P) :
     reducedProjection P Q * Q = P * Q := by
   apply Matrix.toEuclideanLin.injective
-  rw [toEuclideanLin_mul, toEuclideanLin_mul]
+  rw [toLpLin_mul_same, toLpLin_mul_same]
   simpa using LinearMap.IsSymmetricProjection.reducedProjection_comp
     (isSymmetricProjection_toEuclideanLin hP)
 
@@ -91,7 +96,7 @@ theorem second_mul_reducedProjection {P Q : Matrix (Fin D) (Fin D) ℂ}
     (hP : IsOrthogonalProjection P) (hQ : IsOrthogonalProjection Q) :
     Q * P = Q * reducedProjection P Q := by
   apply Matrix.toEuclideanLin.injective
-  rw [toEuclideanLin_mul, toEuclideanLin_mul]
+  rw [toLpLin_mul_same, toLpLin_mul_same]
   simpa using LinearMap.IsSymmetricProjection.comp_reducedProjection_left
     (isSymmetricProjection_toEuclideanLin hP) (isSymmetricProjection_toEuclideanLin hQ)
 
@@ -119,10 +124,10 @@ theorem exists_reducedProjection_rightFactor
   refine ⟨Y, ?_, ?_⟩
   · rw [isUnit_iff_exists_inv]
     refine ⟨Z, Matrix.toEuclideanLin.injective ?_⟩
-    rw [toEuclideanLin_mul]
+    rw [toLpLin_mul_same]
     simp [Y, Z]
   · apply Matrix.toEuclideanLin.injective
-    rw [toEuclideanLin_mul, toEuclideanLin_mul]
+    rw [toLpLin_mul_same, toLpLin_mul_same]
     simpa [T, Y] using he
 
 /-- Positive-semidefinite matrices supply invertible support-inverse extensions and an

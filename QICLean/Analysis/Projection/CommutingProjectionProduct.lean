@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+public import QICLean.Init.EmptyIndex
 import QICLean.Analysis.Projection.Geometry
 import Mathlib.Analysis.InnerProductSpace.Semisimple
 
@@ -23,6 +26,8 @@ with no change to the statements.
 Moved from TNLean, `TNLean/MPS/ParentHamiltonian/Gap/Filtration/FixedAmbient.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

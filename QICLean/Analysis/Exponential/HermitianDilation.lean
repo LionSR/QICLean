@@ -3,7 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.Hermitian.HermitianDilation
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Normed.Algebra.Exponential
 import QICLean.Analysis.Exponential.MatrixBernsteinInputs
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # The Hermitian dilation
@@ -35,6 +41,8 @@ Rayleigh quotient `‖Z‖` for `𝒟(Z)`.
 * J. A. Tropp, *An Introduction to Matrix Concentration Inequalities*,
   Found. Trends Mach. Learn. 8 (2015), Definition 2.1.5, equations (2.1.26)–(2.1.28).
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder
 
@@ -92,56 +100,6 @@ end BlockNorm
 section Dilation
 
 variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
-
-/-- The **Hermitian dilation** `𝒟(Z) = [[0, Z], [Z*, 0]]` of a rectangular matrix `Z`
-(Tropp 2012, equation (2.10); Tropp 2015, Definition 2.1.5). -/
-def hermitianDilation (Z : Matrix m n ℂ) : Matrix (m ⊕ n) (m ⊕ n) ℂ :=
-  fromBlocks 0 Z Zᴴ 0
-
-omit [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n] in
-/-- The Hermitian dilation is Hermitian (Tropp 2012, §2.6). -/
-theorem isHermitian_hermitianDilation (Z : Matrix m n ℂ) : (hermitianDilation Z).IsHermitian := by
-  rw [hermitianDilation, isHermitian_fromBlocks_iff]
-  simp [IsHermitian]
-
-omit [DecidableEq m] [DecidableEq n] in
-/-- The square of the Hermitian dilation is block diagonal with blocks `Z Z*` and `Z* Z`
-(Tropp 2012, equation (2.11); Tropp 2015, equation (2.1.27)). -/
-theorem hermitianDilation_mul_self (Z : Matrix m n ℂ) :
-    hermitianDilation Z * hermitianDilation Z = fromBlocks (Z * Zᴴ) 0 0 (Zᴴ * Z) := by
-  simp [hermitianDilation, fromBlocks_multiply]
-
-/-- The square of the Hermitian dilation, as a power (Tropp 2012, equation (2.11)). -/
-theorem hermitianDilation_sq (Z : Matrix m n ℂ) :
-    hermitianDilation Z ^ 2 = fromBlocks (Z * Zᴴ) 0 0 (Zᴴ * Z) := by
-  rw [sq, hermitianDilation_mul_self]
-
-omit [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n] in
-/-- The dilation of zero is zero. -/
-@[simp]
-theorem hermitianDilation_zero : hermitianDilation (0 : Matrix m n ℂ) = 0 := by
-  simp [hermitianDilation]
-
-omit [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n] in
-/-- The Hermitian dilation is additive (Tropp 2015, §2.1.16). -/
-theorem hermitianDilation_add (Z W : Matrix m n ℂ) :
-    hermitianDilation (Z + W) = hermitianDilation Z + hermitianDilation W := by
-  simp [hermitianDilation, fromBlocks_add]
-
-omit [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n] in
-/-- The Hermitian dilation commutes with real scalar multiplication (Tropp 2015, §2.1.16). -/
-theorem hermitianDilation_smul (r : ℝ) (Z : Matrix m n ℂ) :
-    hermitianDilation (r • Z) = r • hermitianDilation Z := by
-  simp [hermitianDilation, fromBlocks_smul, conjTranspose_smul]
-
-omit [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n] in
-/-- The Hermitian dilation of a finite sum is the sum of the dilations. -/
-theorem hermitianDilation_sum {ι : Type*} (s : Finset ι) (Z : ι → Matrix m n ℂ) :
-    hermitianDilation (∑ k ∈ s, Z k) = ∑ k ∈ s, hermitianDilation (Z k) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert k s hk ih => rw [Finset.sum_insert hk, Finset.sum_insert hk, hermitianDilation_add, ih]
 
 /-- The Hermitian dilation preserves the operator norm, `‖𝒟(Z)‖ = ‖Z‖` (Tropp 2012,
 equation (2.12); Tropp 2015, equation (2.1.28)). The proof uses the C*-identity

@@ -3,18 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.FrobeniusHilbert
+module
+
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import QICLean.Channel.Choi.RectangularChoi
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.Rayleigh
+public import QICLean.Channel.KrausMap.KrausCPTP
 import QICLean.Analysis.Support.MatrixFamilySupportProjection
 import QICLean.Algebra.Matrix.MatrixCongruence
-import QICLean.Channel.Choi.RectangularChoi
 import QICLean.Analysis.Isometry.CoisometricCompression
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Channel.Schwarz.RussoDye
 import QICLean.Channel.KrausMap.SingleKrausPositivity
 import QICLean.Analysis.Support.Compression
-
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.Rayleigh
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Weighted Hilbert--Schmidt channel maps
@@ -42,6 +46,8 @@ Kraus map with its Hilbert-space adjoint after Frobenius vectorization.
   Theorem 6 and equation (18).
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.Frobenius NNReal ENNReal
 
 namespace Matrix
@@ -58,10 +64,11 @@ Kraus map is its trace-pairing adjoint.
 This is the adjoint identity used in the direct `p = 2` proof of Beigi,
 arXiv:1306.5920, Theorem 6, equation (18). -/
 theorem adjoint_frobeniusEuclideanMap_eq
-    {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
-    (E : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ) (hE : IsKrausCP E) :
+    {α β : Type*} [Fintype α] [Fintype β]
+    (E : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ) (hE : IsCPMap E) :
     (frobeniusEuclideanMap E).adjoint =
       frobeniusEuclideanMap (traceAdjointMap E) := by
+  classical
   symm
   apply (LinearMap.eq_adjoint_iff _ _).2
   intro X Y
@@ -117,12 +124,12 @@ contraction in Beigi, arXiv:1306.5920, Theorem 6, equation (18).
 **Scope restriction (full output support):** The output weight is assumed
 positive definite. The support-compressed form needed for arbitrary output
 support is recorded in
-`https://sirui-lu.com/TNLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf`. -/
+`https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf`. -/
 theorem weightedHilbertSchmidtMap_norm_le
     {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
     {Φ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ}
     {σ : Matrix α α ℂ} {τ : Matrix β β ℂ}
-    (hΦ : IsKrausCPTP Φ) (hσ : σ.PosDef) (hτ : τ.PosDef)
+    (hΦ : IsChannel Φ) (hσ : σ.PosDef) (hτ : τ.PosDef)
     (hmap : Φ σ = τ) (X : Matrix α α ℂ) :
     ‖weightedHilbertSchmidtMap Φ σ τ X‖ ≤ ‖X‖ := by
   let sσ := CFC.sqrt σ
@@ -178,12 +185,10 @@ theorem weightedHilbertSchmidtMap_norm_le
       _ = 1 := mul_one 1
   let E := (traceAdjointMap Φ).comp
     ((singleKrausMap sτ⁻¹).comp (Φ.comp (singleKrausMap sσ)))
-  have hEcp : IsKrausCP E := by
-    exact isKrausCP_comp
-      (isKrausCP_comp
-        (isKrausCP_comp (singleKrausMap_isKrausCP sσ) hΦ.isKrausCP)
-        (singleKrausMap_isKrausCP sτ⁻¹))
-      hΦ.isKrausCP.traceAdjointMap
+  have hEcp : IsCPMap E :=
+    hΦ.cp.traceAdjointMap.comp
+      ((singleKrausMap_isCPMap sτ⁻¹).comp
+        (hΦ.cp.comp (singleKrausMap_isCPMap sσ)))
   have hEone : E 1 = 1 := by
     simp only [E, LinearMap.comp_apply, hsigma_one, hmap, htau_inv]
     exact hΦ.traceAdjointMap_one
@@ -229,10 +234,9 @@ theorem weightedHilbertSchmidtMap_norm_le
       noncomm_ring
     rw [hInput, hOutput]
     rw [hsτ_inv_star]
-  have hLcp : IsKrausCP L := by
-    exact isKrausCP_comp
-      (isKrausCP_comp (singleKrausMap_isKrausCP qσ) hΦ.isKrausCP)
-      (singleKrausMap_isKrausCP qτ⁻¹)
+  have hLcp : IsCPMap L :=
+    (singleKrausMap_isCPMap qτ⁻¹).comp
+      (hΦ.cp.comp (singleKrausMap_isCPMap qσ))
   let A := frobeniusEuclideanMap L
   let T := frobeniusEuclideanLinearEquiv S
   have hGramFrob : A.adjoint.comp A = T.conj (frobeniusEuclideanMap E) := by
@@ -283,14 +287,14 @@ theorem weightedHilbertSchmidtMap_isHilbertSchmidtContraction
     {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
     {Φ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ}
     {σ : Matrix α α ℂ} {τ : Matrix β β ℂ}
-    (hΦ : IsKrausCPTP Φ) (hσ : σ.PosDef) (hτ : τ.PosDef)
+    (hΦ : IsChannel Φ) (hσ : σ.PosDef) (hτ : τ.PosDef)
     (hmap : Φ σ = τ) :
     IsHilbertSchmidtContraction (weightedHilbertSchmidtMap Φ σ τ) := by
   intro X
   rw [trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq,
     trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq]
   have hNorm := weightedHilbertSchmidtMap_norm_le hΦ hσ hτ hmap X
-  nlinarith [norm_nonneg (weightedHilbertSchmidtMap Φ σ τ X), norm_nonneg X]
+  nlinarith only [hNorm, norm_nonneg (weightedHilbertSchmidtMap Φ σ τ X)]
 
 /-! ### Singular output support -/
 
@@ -299,13 +303,13 @@ channel is supported on the support projection of `τ`.
 
 This is the support statement underlying the singular-output specialization of
 Beigi, arXiv:1306.5920, Theorem 6 and equation (18). -/
-theorem IsKrausCPTP.supportProj_mul_map
+theorem IsChannel.supportProj_mul_map
     {r p : ℕ} {Φ : Matrix (Fin r) (Fin r) ℂ →ₗ[ℂ] Matrix (Fin p) (Fin p) ℂ}
     {σ : Matrix (Fin r) (Fin r) ℂ} {τ : Matrix (Fin p) (Fin p) ℂ}
-    (hΦ : IsKrausCPTP Φ) (hσ : σ.PosDef) (hmap : Φ σ = τ)
+    (hΦ : IsChannel Φ) (hσ : σ.PosDef) (hmap : Φ σ = τ)
     (X : Matrix (Fin r) (Fin r) ℂ) :
     (hΦ.map_posSemidef hσ.posSemidef).supportProj * Φ X = Φ X := by
-  obtain ⟨d, A, hA⟩ := hΦ.isKrausCP
+  obtain ⟨d, A, hA⟩ := hΦ.cp
   let sσ := CFC.sqrt σ
   let B : Fin d → Matrix (Fin p) (Fin r) ℂ := fun i ↦ A i * sσ
   have hsσ_psd : sσ.PosSemidef :=
@@ -351,15 +355,15 @@ theorem IsKrausCPTP.supportProj_mul_map
       _ = A i := by rw [Matrix.mul_nonsing_inv sσ (Ne.isUnit hsσ_det), Matrix.mul_one]
   simp only [← Matrix.mul_assoc, hPA]
 
-/-- Under the hypotheses of `IsKrausCPTP.supportProj_mul_map`, every channel
+/-- Under the hypotheses of `IsChannel.supportProj_mul_map`, every channel
 output is also supported on the right. -/
-theorem IsKrausCPTP.map_mul_supportProj
+theorem IsChannel.map_mul_supportProj
     {r p : ℕ} {Φ : Matrix (Fin r) (Fin r) ℂ →ₗ[ℂ] Matrix (Fin p) (Fin p) ℂ}
     {σ : Matrix (Fin r) (Fin r) ℂ} {τ : Matrix (Fin p) (Fin p) ℂ}
-    (hΦ : IsKrausCPTP Φ) (hσ : σ.PosDef) (hmap : Φ σ = τ)
+    (hΦ : IsChannel Φ) (hσ : σ.PosDef) (hmap : Φ σ = τ)
     (X : Matrix (Fin r) (Fin r) ℂ) :
     Φ X * (hΦ.map_posSemidef hσ.posSemidef).supportProj = Φ X := by
-  have hleft := Matrix.IsKrausCPTP.supportProj_mul_map hΦ hσ hmap Xᴴ
+  have hleft := Matrix.IsChannel.supportProj_mul_map hΦ hσ hmap Xᴴ
   have hΦpos : IsPositiveMap Φ := fun Y hY ↦ hΦ.map_posSemidef hY
   have hstar := congrArg Matrix.conjTranspose hleft
   simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
@@ -375,15 +379,15 @@ noncomputable def outputSupportCompressedMap
 
 /-- Compression of a channel to the support of the image of a faithful weight
 is again trace preserving and completely positive. -/
-theorem outputSupportCompressedMap_isKrausCPTP
+theorem outputSupportCompressedMap_isChannel
     {r p s : ℕ} {Φ : Matrix (Fin r) (Fin r) ℂ →ₗ[ℂ] Matrix (Fin p) (Fin p) ℂ}
     {σ : Matrix (Fin r) (Fin r) ℂ} {τ : Matrix (Fin p) (Fin p) ℂ}
-    (hΦ : IsKrausCPTP Φ) (hσ : σ.PosDef) (hmap : Φ σ = τ)
+    (hΦ : IsChannel Φ) (hσ : σ.PosDef) (hmap : Φ σ = τ)
     (V : Matrix (Fin p) (Fin s) ℂ)
     (hVVt : V * Vᴴ = (hΦ.map_posSemidef hσ.posSemidef).supportProj) :
-    IsKrausCPTP (outputSupportCompressedMap Φ V) := by
-  apply isKrausCPTP_of_isKrausCP_trace_preserving
-  · exact isKrausCP_comp hΦ.isKrausCP (singleKrausMap_isKrausCP Vᴴ)
+    IsChannel (outputSupportCompressedMap Φ V) := by
+  constructor
+  · exact (singleKrausMap_isCPMap Vᴴ).comp hΦ.cp
   · intro X
     rw [outputSupportCompressedMap, LinearMap.comp_apply, singleKrausMap_apply,
       Matrix.conjTranspose_conjTranspose]
@@ -392,8 +396,8 @@ theorem outputSupportCompressedMap_isKrausCPTP
         rw [Matrix.trace_mul_cycle]
       _ = Matrix.trace
           ((hΦ.map_posSemidef hσ.posSemidef).supportProj * Φ X) := by rw [hVVt]
-      _ = Matrix.trace (Φ X) := by rw [Matrix.IsKrausCPTP.supportProj_mul_map hΦ hσ hmap]
-      _ = Matrix.trace X := hΦ.trace_map X
+      _ = Matrix.trace (Φ X) := by rw [Matrix.IsChannel.supportProj_mul_map hΦ hσ hmap]
+      _ = Matrix.trace X := hΦ.tp X
 
 /-- The support-weighted map
 `X ↦ τ⁻¹⁄⁴ Φ(σ¹⁄⁴ X σ¹⁄⁴) τ⁻¹⁄⁴`, with the negative power
@@ -411,7 +415,7 @@ weight and an explicit proof of its positivity. -/
 private theorem supportedWeightedHilbertSchmidtMap_norm_le_aux
     {r p : ℕ} {Φ : Matrix (Fin r) (Fin r) ℂ →ₗ[ℂ] Matrix (Fin p) (Fin p) ℂ}
     {σ : Matrix (Fin r) (Fin r) ℂ} {τ : Matrix (Fin p) (Fin p) ℂ}
-    (hΦ : IsKrausCPTP Φ) (hσ : σ.PosDef) (hτ : τ.PosSemidef)
+    (hΦ : IsChannel Φ) (hσ : σ.PosDef) (hτ : τ.PosSemidef)
     (hmap : Φ σ = τ) (X : Matrix (Fin r) (Fin r) ℂ) :
     ‖supportedWeightedHilbertSchmidtMap Φ σ hτ X‖ ≤ ‖X‖ := by
   obtain ⟨s, V, hV, hVrange⟩ :=
@@ -421,8 +425,8 @@ private theorem supportedWeightedHilbertSchmidtMap_norm_le_aux
     exact (hΦ.map_posSemidef hσ.posSemidef).supportProj_congr hτ hmap
   let Ψ := outputSupportCompressedMap Φ V
   let τc := Vᴴ * τ * V
-  have hΨ : IsKrausCPTP Ψ := by
-    apply outputSupportCompressedMap_isKrausCPTP hΦ hσ hmap V
+  have hΨ : IsChannel Ψ := by
+    apply outputSupportCompressedMap_isChannel hΦ hσ hmap V
     exact hVrange.trans hSupport.symm
   have hτc : τc.PosDef := by
     have h := hτ.compression_on_support_posDef (V := Vᴴ)
@@ -456,10 +460,10 @@ private theorem supportedWeightedHilbertSchmidtMap_norm_le_aux
   let Y := Φ (qσ * X * qσ)
   have hPY : hτ.supportProj * Y = Y := by
     rw [← hSupport]
-    exact Matrix.IsKrausCPTP.supportProj_mul_map hΦ hσ hmap (qσ * X * qσ)
+    exact Matrix.IsChannel.supportProj_mul_map hΦ hσ hmap (qσ * X * qσ)
   have hYP : Y * hτ.supportProj = Y := by
     rw [← hSupport]
-    exact Matrix.IsKrausCPTP.map_mul_supportProj hΦ hσ hmap (qσ * X * qσ)
+    exact Matrix.IsChannel.map_mul_supportProj hΦ hσ hmap (qσ * X * qσ)
   let Z := weightedHilbertSchmidtMap Ψ σ τc X
   have hZnorm : ‖Z‖ ≤ ‖X‖ :=
     weightedHilbertSchmidtMap_norm_le hΨ hσ hτc hmapc X
@@ -499,7 +503,7 @@ quarter power vanishes on the kernel. -/
 theorem supportedWeightedHilbertSchmidtMap_norm_le
     {r p : ℕ} {Φ : Matrix (Fin r) (Fin r) ℂ →ₗ[ℂ] Matrix (Fin p) (Fin p) ℂ}
     {σ : Matrix (Fin r) (Fin r) ℂ}
-    (hΦ : IsKrausCPTP Φ) (hσ : σ.PosDef) (X : Matrix (Fin r) (Fin r) ℂ) :
+    (hΦ : IsChannel Φ) (hσ : σ.PosDef) (X : Matrix (Fin r) (Fin r) ℂ) :
     ‖supportedWeightedHilbertSchmidtMap Φ σ
       (hΦ.map_posSemidef hσ.posSemidef) X‖ ≤ ‖X‖ := by
   exact supportedWeightedHilbertSchmidtMap_norm_le_aux hΦ hσ
@@ -510,7 +514,7 @@ a full-support assumption on the output weight. -/
 theorem supportedWeightedHilbertSchmidtMap_isHilbertSchmidtContraction
     {r p : ℕ} {Φ : Matrix (Fin r) (Fin r) ℂ →ₗ[ℂ] Matrix (Fin p) (Fin p) ℂ}
     {σ : Matrix (Fin r) (Fin r) ℂ}
-    (hΦ : IsKrausCPTP Φ) (hσ : σ.PosDef) :
+    (hΦ : IsChannel Φ) (hσ : σ.PosDef) :
     IsHilbertSchmidtContraction
       (supportedWeightedHilbertSchmidtMap Φ σ
         (hΦ.map_posSemidef hσ.posSemidef)) := by

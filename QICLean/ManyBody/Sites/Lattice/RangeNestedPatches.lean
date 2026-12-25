@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.NestedPatches
+module
+
+public import QICLean.ManyBody.Sites.Lattice.NestedPatches
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Nested square patches for interactions of range `R`
@@ -39,6 +42,8 @@ involved.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (IsAdmissibleSupport planeDomainGraph)
 
@@ -142,7 +147,7 @@ theorem rangeNestedPatchRadius_mono (R : ℕ) (u : ℝ) : Monotone (rangeNestedP
   unfold rangeNestedPatchRadius
   have h : (i : ℝ) ≤ j := by exact_mod_cast hij
   have hs : (0 : ℝ) ≤ rangePatchSpacing R := Nat.cast_nonneg _
-  nlinarith
+  nlinarith only [h]
 
 /-- Selected patches are nested, even when clipping makes some of them equal. -/
 theorem rangeNestedPatch_mono (Λ : Finset (ℤ × ℤ)) (c : ℝ × ℝ) (R : ℕ) (u : ℝ)
@@ -153,7 +158,7 @@ theorem rangeNestedPatch_mono (Λ : Finset (ℤ × ℤ)) (c : ℝ × ℝ) (R : �
 Source: polynomial-PEPS `03-patches.tex`, lines 215–217, iterated along a walk. -/
 theorem abs_squareRadius_sub_le_length {Λ : Finset (ℤ × ℤ)} (c : ℝ × ℝ) {x y : ↥Λ}
     (p : (planeDomainGraph Λ).Walk x y) :
-    |squareRadius c x.1 - squareRadius c y.1| ≤ p.length := by
+    |squareRadius c x.val - squareRadius c y.val| ≤ p.length := by
   induction p with
   | nil => simp
   | cons hadj p ih =>
@@ -167,7 +172,7 @@ theorem abs_squareRadius_sub_le_length {Λ : Finset (ℤ × ℤ)} (c : ℝ × �
 /-- Radial distances within a support of graph range `R` differ by at most `R`. -/
 theorem abs_squareRadius_sub_le_of_isAdmissibleSupport {Λ : Finset (ℤ × ℤ)} (c : ℝ × ℝ)
     {R : ℕ} {X : Finset ↥Λ} (hX : IsAdmissibleSupport Λ R X) {x y : ↥Λ}
-    (hx : x ∈ X) (hy : y ∈ X) : |squareRadius c x.1 - squareRadius c y.1| ≤ R := by
+    (hx : x ∈ X) (hy : y ∈ X) : |squareRadius c x.val - squareRadius c y.val| ≤ R := by
   obtain ⟨p, hp⟩ := hX.2 x hx y hy
   exact (abs_squareRadius_sub_le_length c p).trans (by exact_mod_cast hp)
 
@@ -175,7 +180,7 @@ theorem abs_squareRadius_sub_le_of_isAdmissibleSupport {Λ : Finset (ℤ × ℤ)
 selected square: it cannot both meet a smaller square and leave a larger one. -/
 theorem rangeNestedPatch_split_unique {Λ : Finset (ℤ × ℤ)} {c : ℝ × ℝ} {R : ℕ} {u : ℝ}
     {X : Finset ↥Λ}
-    (hX : ∀ x ∈ X, ∀ y ∈ X, |squareRadius c x.1 - squareRadius c y.1| ≤ R) {i j : ℕ}
+    (hX : ∀ x ∈ X, ∀ y ∈ X, |squareRadius c x.val - squareRadius c y.val| ≤ R) {i j : ℕ}
     (hi : (∃ v ∈ X, v ∈ rangeNestedPatch Λ c R u i) ∧
       ∃ v ∈ X, v ∉ rangeNestedPatch Λ c R u i)
     (hj : (∃ v ∈ X, v ∈ rangeNestedPatch Λ c R u j) ∧
@@ -198,11 +203,11 @@ square. -/
 noncomputable def squareLayer (Λ : Finset (ℤ × ℤ)) (c : ℝ × ℝ) (r : ℝ) (R : ℕ) :
     Finset ↥Λ := by
   classical
-  exact Finset.univ.filter fun x ↦ r - R < squareRadius c x.1 ∧ squareRadius c x.1 ≤ r
+  exact Finset.univ.filter fun x ↦ r - R < squareRadius c x.val ∧ squareRadius c x.val ≤ r
 
 @[simp] theorem mem_squareLayer {Λ : Finset (ℤ × ℤ)} {c : ℝ × ℝ} {r : ℝ} {R : ℕ}
     {x : ↥Λ} :
-    x ∈ squareLayer Λ c r R ↔ r - R < squareRadius c x.1 ∧ squareRadius c x.1 ≤ r := by
+    x ∈ squareLayer Λ c r R ↔ r - R < squareRadius c x.val ∧ squareRadius c x.val ≤ r := by
   classical
   simp [squareLayer]
 
@@ -210,7 +215,7 @@ noncomputable def squareLayer (Λ : Finset (ℤ × ℤ)) (c : ℝ × ℝ) (r : �
 each of its sites inside the square in the inner layer of width `R`. -/
 theorem mem_squareLayer_of_split {Λ : Finset (ℤ × ℤ)} {c : ℝ × ℝ} {r : ℝ} {R : ℕ}
     {X : Finset ↥Λ}
-    (hX : ∀ x ∈ X, ∀ y ∈ X, |squareRadius c x.1 - squareRadius c y.1| ≤ R)
+    (hX : ∀ x ∈ X, ∀ y ∈ X, |squareRadius c x.val - squareRadius c y.val| ≤ R)
     {x y : ↥Λ} (hxX : x ∈ X) (hx : x ∈ closedSquareSample Λ c r) (hyX : y ∈ X)
     (hy : y ∉ closedSquareSample Λ c r) : x ∈ squareLayer Λ c r R := by
   rw [mem_closedSquareSample_iff_radius] at hx hy
@@ -246,8 +251,8 @@ theorem card_squareLayer_le (Λ : Finset (ℤ × ℤ)) (c : ℝ × ℝ) {r : ℝ
     obtain ⟨hlo, hhi⟩ := mem_squareLayer.mp hx
     have hsq : x ∈ closedSquareSample Λ c r := mem_closedSquareSample_iff_radius.mpr hhi
     obtain ⟨h₁, h₂⟩ := mem_closedSquareSample.mp hsq
-    have hI₁ : x.1.1 ∈ I₁ := (mem_closedSquareSample_iff_int.mp hsq).1
-    have hI₂ : x.1.2 ∈ I₂ := (mem_closedSquareSample_iff_int.mp hsq).2
+    have hI₁ : x.val.1 ∈ I₁ := (mem_closedSquareSample_iff_int.mp hsq).1
+    have hI₂ : x.val.2 ∈ I₂ := (mem_closedSquareSample_iff_int.mp hsq).2
     rw [abs_le] at h₁ h₂
     simp only [squareRadius, lt_max_iff, lt_abs] at hlo
     simp only [Finset.coe_union, Finset.coe_product, Set.mem_union, Set.mem_prod,
@@ -309,7 +314,7 @@ theorem rangeNestedPatch_quadratic_budget {R : ℕ} (hR : 1 ≤ R) (u κ : ℝ) 
   have hu' : u < s * m := by
     rw [div_lt_iff₀ (by linarith)] at hlt
     linarith
-  have hbound : 16 * u + 4 ≤ 18 * s * m := by nlinarith
+  have hbound : 16 * u + 4 ≤ 18 * s * m := by nlinarith only [hm1, hs, hu']
   have hsum : (∑ _j : Fin m, (κ / (m : ℝ)) ^ 2) = κ ^ 2 / (m : ℝ) := by
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     field_simp

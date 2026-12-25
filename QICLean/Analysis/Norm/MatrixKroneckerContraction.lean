@@ -3,9 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Data.Matrix.PEquiv
+module
+
+public import Mathlib.Data.Matrix.PEquiv
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Init.EmptyIndex
 import QICLean.Analysis.Norm.MatrixL2Contraction
 import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Kronecker products, relabellings and the `L²` operator norm
@@ -18,7 +24,7 @@ their coordinates along equivalences, used when two copies of a system are rearr
 * `Matrix.kronecker_kronecker_eq_submatrix`: `(A₁ ⊗ B₁) ⊗ (A₂ ⊗ B₂)` is `(A₁ ⊗ A₂) ⊗ (B₁ ⊗ B₂)`
   in the coordinates `Equiv.prodProdProdComm`.
 * `Matrix.l2_opNorm_kronecker_le_one`: the Kronecker product of two contractions is a
-  contraction, from `Matrix.l2_opNorm_kronecker_le`.
+  contraction, from `Matrix.l2_opNorm_kronecker`.
 * `Matrix.l2_opNorm_toMatrix_toPEquiv_le`: the matrix of a bijection of coordinates is a
   contraction.
 * `Matrix.conjTranspose_toMatrix_toPEquiv_mul_self`,
@@ -37,6 +43,8 @@ Moved from TNLean, `TNLean/Algebra/MatrixKroneckerContraction.lean` at commit
 `49b78ed821` (Apache-2.0).
 * `Matrix.norm_reindex_mulVec_sub`: distances of images under a change of coordinates.
 -/
+
+@[expose] public section
 
 section MatrixKroneckerContraction
 
@@ -68,8 +76,9 @@ variable {m n m' n' : Type*} [Fintype m] [Fintype n] [Fintype m'] [Fintype n'] [
 omit [DecidableEq m'] [DecidableEq n'] in
 /-- The Kronecker product of two contractions is a contraction. -/
 theorem l2_opNorm_kronecker_le_one {A : Matrix m' m ℂ} {B : Matrix n' n ℂ} (hA : ‖A‖ ≤ 1)
-    (hB : ‖B‖ ≤ 1) : ‖A ⊗ₖ B‖ ≤ 1 :=
-  (l2_opNorm_kronecker_le A B).trans (by nlinarith [norm_nonneg A, norm_nonneg B])
+    (hB : ‖B‖ ≤ 1) : ‖A ⊗ₖ B‖ ≤ 1 := by
+  rw [l2_opNorm_kronecker]
+  nlinarith only [hA, hB, norm_nonneg B]
 
 omit [DecidableEq m] in
 /-- The matrix of a bijection of coordinates is a contraction. -/
@@ -79,12 +88,12 @@ theorem l2_opNorm_toMatrix_toPEquiv_le (f : m ≃ n) :
     rw [← Matrix.mul_one (f.toPEquiv.toMatrix : Matrix m n ℂ), PEquiv.toMatrix_toPEquiv_mul]
     rfl
   rw [h]
-  exact (l2_opNorm_reindex_le _ _ _).trans (IsStarProjection.one _).norm_le
+  exact (l2_opNorm_reindex _ _ _).le.trans (IsStarProjection.one _).norm_le
 
 /-- Relabelling both coordinates of a square matrix along one equivalence does not increase
 the operator norm. -/
 theorem norm_submatrix_equiv_le (M : Matrix n n ℂ) (e : m ≃ n) : ‖M.submatrix e e‖ ≤ ‖M‖ :=
-  l2_opNorm_reindex_le e.symm e.symm M
+  (l2_opNorm_reindex e.symm e.symm M).le
 
 end Norms
 
@@ -208,7 +217,6 @@ theorem norm_pairMap_le [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq 
 end Pair
 
 end EuclideanSpace
-
 
 /-! ### Bijections and injections of coordinates -/
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import QICLean.Entropy.Classical.ProbabilityEntropy
 import QICLean.Algebra.Combinatorics.FinSum
 import Mathlib.Algebra.BigOperators.Field
-import Mathlib.LinearAlgebra.Matrix.Rank
-import QICLean.Entropy.Classical.ProbabilityEntropy
 
 /-!
 # Mutual information of a finite joint distribution
@@ -53,6 +55,8 @@ $2^{I(X:Y)}\leq\operatorname{rank}_{\mathbb{R}}P$ in the source.
 * A. Riazanov and M. Vyalyi, *Exploring the bounds on the positive semidefinite rank*,
   arXiv:1704.06507, Theorem 4.1.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -266,7 +270,7 @@ marginal.
 row factor `1 + ε * β x` inside a quotient and then evaluates at an endpoint where that
 factor can vanish. Here `Real.negMulLog_mul`, which remains valid at zero, replaces that
 undefined quotient cancellation. The correction is documented in
-`https://sirui-lu.com/TNLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf`. -/
+`https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf`. -/
 private theorem classicalMutualInformation_rowPerturbation
     (P : Matrix X Y ℝ) (β : X → ℝ) (ε : ℝ)
     (hrel : ∀ y, ∑ x, β x * P x y = 0) :
@@ -638,7 +642,7 @@ matrix rank.
 
 This is Theorem 4.1 of arXiv:1704.06507. The source uses base-two logarithms and states
 the equivalent inequality $2^{I(X:Y)}\leq\operatorname{rank}_{\mathbb{R}}P$; the present
-statement uses the natural logarithm, as does the entropy theory in TNLean. -/
+statement uses the natural logarithm, as does the entropy theory in QICLean. -/
 theorem classicalMutualInformation_le_log_rank
     (P : Matrix X Y ℝ) (hP : P.IsJointDistribution) :
     classicalMutualInformation P ≤ Real.log P.rank := by

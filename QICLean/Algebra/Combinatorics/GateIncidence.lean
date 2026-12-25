@@ -3,10 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Basic.NNReal.Defs
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Union
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Basic.NNReal.Basic
-import Mathlib.Basic.Real.Basic
 
 /-!
 # Incidence of gates, parties and positions with two endpoints
@@ -52,6 +59,8 @@ point of `S`.
 * Arad, Kuwahara and Landau, arXiv:1406.3898, proof of Lemma `lem:Hadamard-bound`,
   `low70.tex`, lines 860–868.
 -/
+
+@[expose] public section
 
 open scoped BigOperators NNReal
 

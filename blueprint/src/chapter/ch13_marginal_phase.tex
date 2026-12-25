@@ -119,8 +119,9 @@ $\delta_v=(A+v)^{-1}a_0-V(B+v)^{-1}b_0$.
     \[
       \bigl\lVert\bigl((\rho_U^{-iu}\rho_{xU}^{iu})\otimes I_F
         -\rho_{UF}^{-iu}\rho_{xUF}^{iu}\bigr)\sqrt\rho\bigr\rVert_2
-      \le2|\sinh\pi u|\,\mathcal R_\eta .
+      \le2|\sinh\pi u|\,\mathcal R_\eta ,
     \]
+    where $\mathcal R_\eta$ is taken with $D=d$.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -142,9 +143,9 @@ the identity on its kernel.
 
 \begin{lemma}[Support inclusions]
     \label{lem:marginal_phase_support}
-    \lean{Entropy.MarginalPhase.one_kronecker_kerProj_mul_sqrtSpec,
-        Entropy.MarginalPhase.embedF_kerProj_mul_sqrtSpec,
-        Entropy.MarginalPhase.embedF_kerProj_hatPhase_mul_sqrtSpec}
+    \lean{Entropy.MarginalPhase.one_kronecker_one_sub_supportProj_mul_cfc_sqrt,
+        Entropy.MarginalPhase.embedF_one_sub_supportProj_mul_cfc_sqrt,
+        Entropy.MarginalPhase.embedF_one_sub_supportProj_hatFun_mul_cfc_sqrt}
     \leanok
     For a positive semidefinite $\rho$ on $xUF$,
     $(I_x\otimes\Pi_{\ker\rho_{UF}})\sqrt\rho=0$,
@@ -173,9 +174,10 @@ the identity on its kernel.
     \[
       \bigl\lVert\bigl(\widehat\rho_U^{\,-iu}\widehat\rho_{xU}^{\,iu}
         -\widehat\rho_{UF}^{\,-iu}\widehat\rho_{xUF}^{\,iu}\bigr)\theta\bigr\rVert
-      \le2|\sinh\pi u|\,\mathcal R_\eta .
+      \le2|\sinh\pi u|\,\mathcal R_\eta ,
     \]
-    In particular the two phase products agree on $\theta$ if $\eta=0$. The
+    where $\mathcal R_\eta$ is taken with $D=d$. In particular the two phase products
+    agree on $\theta$ if $\eta=0$. The
     constant does not depend on $\dim P$, $\dim U$ or $\dim F$.
 \end{theorem}
 

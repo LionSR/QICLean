@@ -3,11 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.POVM.ProjectiveDiameter
-import QICLean.Channel.Positive.BasisMeasurePrepareReplacement
-import QICLean.Channel.Positive.TransposeDepolarizingReference
+module
+
+public import QICLean.Channel.POVM.ProjectiveDiameter
+public import QICLean.Channel.Positive.BasisMeasurePrepareReplacement
+public import QICLean.Channel.Positive.TransposeDepolarizingReference
+public import QICLean.Channel.KrausMap.KrausCPTP
 import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Commuting measurement readout with a reference
@@ -18,6 +23,8 @@ a basis measurement followed by preparation of classical output distributions.
 This argument permits an arbitrary complex replacement matrix and also applies to
 signed commuting Hermitian effect families.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators ComplexOrder Kronecker Matrix
@@ -34,23 +41,23 @@ variable {a b d n r : ℕ}
 /-- The uniform replacement error bound over joint states with reference dimension `r`. -/
 def ReferenceReplacementBound (r : ℕ) (T : Mat a →ₗ[ℂ] Mat b) (ζ : Mat b) (C : ℝ) : Prop :=
   ∀ X : Joint a r, X.PosSemidef → X.trace = 1 →
-    rectangularTraceNorm (tensorMapId T X - tensorMapId (tracePrepareMap (α := Fin a) ζ) X) ≤ C
+    traceNorm (tensorMapId T X - tensorMapId (tracePrepareMap (α := Fin a) ζ) X) ≤ C
 
 /-- Preprocessing by a channel preserves a uniform reference replacement bound. -/
-theorem ReferenceReplacementBound.comp_krausCPTP
+theorem ReferenceReplacementBound.comp_channel
     {T : Mat a →ₗ[ℂ] Mat b} {ζ : Mat b} {C : ℝ}
     (h : ReferenceReplacementBound r T ζ C) {S : Mat d →ₗ[ℂ] Mat a}
-    (hS : IsKrausCPTP S) : ReferenceReplacementBound r (T.comp S) ζ C := by
+    (hS : IsChannel S) : ReferenceReplacementBound r (T.comp S) ζ C := by
   intro X hX htr
   let Y : Joint a r := tensorMapId S X
-  have hSY := tensorMapIdLM_isKrausCPTP (δ := Fin r) hS
+  have hSY := tensorMapIdLM_isChannel (δ := Fin r) hS
   have hy : Y.PosSemidef :=
-    tensorMapId_posSemidef_of_isKrausCP hS.isKrausCP hX
-  have hyt : Y.trace = 1 := (hSY.trace_map X).trans htr
+    tensorMapId_posSemidef_of_isCPMap hS.cp hX
+  have hyt : Y.trace = 1 := (hSY.tp X).trans htr
   have hrep : (tracePrepareMap (α := Fin a) ζ).comp S =
       tracePrepareMap (α := Fin d) ζ := by
     ext1 Z
-    simp only [LinearMap.comp_apply, tracePrepareMap_apply, hS.trace_map Z]
+    simp only [LinearMap.comp_apply, tracePrepareMap_apply, hS.tp Z]
   have hcomp (F : Mat a →ₗ[ℂ] Mat b) :
       tensorMapId (F.comp S) X = tensorMapId F Y :=
     DFunLike.congr_fun (tensorMapIdLM_comp (δ := Fin r) S F) X
@@ -63,8 +70,8 @@ theorem referenceReplacementBound_comp_unitary_iff
     (hU : Uᴴ * U = 1) (hV : U * Uᴴ = 1) :
     ReferenceReplacementBound r (T.comp (singleKrausMap U)) ζ C ↔
       ReferenceReplacementBound r T ζ C := by
-  refine ⟨fun h ↦ ?_, fun h ↦ h.comp_krausCPTP (singleKrausMap_isKrausCPTP U hU)⟩
-  have hh := h.comp_krausCPTP (singleKrausMap_isKrausCPTP Uᴴ
+  refine ⟨fun h ↦ ?_, fun h ↦ h.comp_channel (singleKrausMap_isChannel U hU)⟩
+  have hh := h.comp_channel (singleKrausMap_isChannel Uᴴ
     (show (Uᴴ)ᴴ * Uᴴ = 1 by simpa only [conjTranspose_conjTranspose] using hV))
   have heq : (T.comp (singleKrausMap U)).comp (singleKrausMap Uᴴ) = T := by
     apply LinearMap.ext
@@ -144,8 +151,8 @@ theorem traceNorm_sub_replacement_le_of_referenceReplacementBound [NeZero r]
     show T P ⊗ₖ R - ζ ⊗ₖ R = (T P - ζ) ⊗ₖ R from by
       ext x y
       simp only [kroneckerMap_apply, Matrix.sub_apply, sub_mul],
-    rectangularTraceNorm_kronecker, rectangularTraceNorm_square,
-    rectangularTraceNorm_eq_re_trace_of_posSemidef hR.1, hR.2, Complex.one_re, mul_one] at hh
+    traceNorm_kronecker,
+    traceNorm_eq_re_trace_of_posSemidef hR.1, hR.2, Complex.one_re, mul_one] at hh
   exact hh
 
 /-- A measure-and-prepare map with commuting Hermitian effects has the same
@@ -165,9 +172,9 @@ theorem referenceReplacementBound_finiteMeasurePrepare_iff_of_commute [NeZero r]
     let P : Mat d := single j j 1
     let Q := singleKrausMap U P
     have hp : P ∈ densityMatrices d := single_mem_densityMatrices j
-    have hu := singleKrausMap_isKrausCPTP U hU
+    have hu := singleKrausMap_isChannel U hU
     have hq : Q ∈ densityMatrices d :=
-      ⟨hu.isKrausCP.map_posSemidef hp.1, (hu.trace_map P).trans hp.2⟩
+      ⟨hu.cp.map_posSemidef hp.1, (hu.tp P).trans hp.2⟩
     have hq' : singleKrausMap Uᴴ Q = P := by
       simp only [Q, singleKrausMap_apply, conjTranspose_conjTranspose]
       calc

@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.Stationary.StationaryProjection
-import QICLean.Channel.Schwarz.Basic
-import QICLean.Channel.Basic
+module
+
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Channel.Basic
+public import QICLean.Channel.KrausMap.KrausAction
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Support invariance for Kraus maps
@@ -29,6 +32,8 @@ channel layer. They specialize directly to MPS transfer maps.
 * `Kraus.invariantCompression_of_supportProj_fixed_by_cpMap`: invariant support
   compression for a completely positive map.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 open Matrix
@@ -79,17 +84,17 @@ is invariant under every Kraus operator. -/
 theorem lowerZero_of_posSemidef_fixedPoint
     (K : ι → Mat) (ρ : Mat) (hρ_psd : ρ.PosSemidef)
     (hρ_fix : map K ρ = ρ) :
-    let P := stationaryProj hρ_psd
+    let P := hρ_psd.supportProj
     IsOrthogonalProjection P ∧ (∀ i : ι, (1 - P) * K i * P = 0) := by
   classical
-  let P : Mat := stationaryProj hρ_psd
+  let P : Mat := hρ_psd.supportProj
   have hP_proj : IsOrthogonalProjection P :=
-    isOrthogonalProjection_stationaryProj hρ_psd
+    hρ_psd.isOrthogonalProjection_supportProj
   have hP_herm : P.IsHermitian := hP_proj.1
   have hP_idem : P * P = P := hP_proj.2
   have hP1P : P * (1 - P) = 0 := IsIdempotentElem.mul_one_sub_self hP_idem
-  have hPρ : P * ρ = ρ := stationaryProj_mul hρ_psd
-  have hρP : ρ * P = ρ := mul_stationaryProj hρ_psd
+  have hPρ : P * ρ = ρ := hρ_psd.supportProj_mul_self
+  have hρP : ρ * P = ρ := hρ_psd.mul_supportProj_self
   have hPρP : P * ρ * P = ρ := by simp [hPρ, hρP]
   have ker_P_sub_ker_ρ : ∀ v, P *ᵥ v = 0 → ρ *ᵥ v = 0 := by
     intro v hv
@@ -200,11 +205,11 @@ positive map defines an invariant compression. -/
 theorem invariantCompression_of_supportProj_fixed_by_cpMap
     {E : Mat →ₗ[ℂ] Mat} (hE : IsCPMap E) {ρ : Mat}
     (hρ_psd : ρ.PosSemidef) (hρ_fix : E ρ = ρ) :
-    let P := stationaryProj hρ_psd
+    let P := hρ_psd.supportProj
     IsOrthogonalProjection P ∧
       ∀ X : Mat, P * E (P * X * P) * P = E (P * X * P) := by
   obtain ⟨r, K, hK⟩ := hE
-  let P := stationaryProj hρ_psd
+  let P := hρ_psd.supportProj
   have hρ_fix' : map K ρ = ρ := by
     calc
       map K ρ = E ρ := (hK ρ).symm

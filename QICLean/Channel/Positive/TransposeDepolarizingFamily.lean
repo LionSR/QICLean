@@ -1,10 +1,18 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.AntisymmetricTransposeDepolarizing
+module
+
+public import QICLean.Channel.Positive.AntisymmetricTransposeDepolarizing
+public import QICLean.Channel.Positive.TransposeDepolarizing
 import QICLean.Channel.Positive.DepolarizingProjective
-import QICLean.Channel.Positive.TransposeDepolarizing
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.Choi.Jamiolkowski
+import QICLean.Channel.Choi.JamiolkowskiSpectrum
+import QICLean.Channel.TraceNormContractivity
 
 /-!
 # The transpose-depolarizing line
@@ -14,6 +22,8 @@ of Datta, Holevo and Suhov, equations (1)–(6). On this line the trace-memory
 coefficient and the best minorants in state order and completely positive
 order have exact, piecewise-linear formulas.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder MatrixOrder Kronecker BigOperators
 
@@ -82,7 +92,7 @@ theorem transposeDepolarizing_lowerEndpoint (hd : 2 ≤ d) :
 
 /-- With the normalized Choi convention, the residual has the swap term
 and the trace-and-prepare subtraction both divided by the input dimension. -/
-theorem choiMatrix_transposeDepolarizing_sub_tracePrepare [NeZero d]
+theorem choiMatrix_transposeDepolarizing_sub_tracePrepare
     (t : ℝ) (B : Mat) :
     ChoiRectangular.choiMatrix (transposeDepolarizing d t - tracePrepareMap B) =
       (1 / (d : ℂ)) •
@@ -97,17 +107,16 @@ theorem choiMatrix_transposeDepolarizing_sub_tracePrepare [NeZero d]
     ChoiRectangular.choiMatrix_smul, ChoiRectangular.choiMatrix_smul,
     choiMatrix_tracePrepareMap, choiMatrix_tracePrepareMap,
     one_kronecker_one]
-  have h := ChoiJamiolkowski.choiMatrix_transposeLinearMapComplex_eq_swap
-    (Nat.pos_of_ne_zero (NeZero.ne d))
+  have h := ChoiJamiolkowski.choiMatrix_transposeLinearMapComplex_eq_swap (D := d)
   change ChoiRectangular.choiMatrix (transposeLinearMapComplex (Fin d)) = _ at h
   rw [h, smul_sub, smul_add]
   module
 
 private theorem transposeDepolarizing_choi_order [NeZero d] (t : ℝ) (B : Mat) :
-    IsKrausCP (transposeDepolarizing d t - tracePrepareMap B) ↔
+    IsCPMap (transposeDepolarizing d t - tracePrepareMap B) ↔
       (Complex.ofReal (a t) • (1 : Joint) + Complex.ofReal t • swapMatrix d -
         B ⊗ₖ (1 : Mat)).PosSemidef := by
-  rw [ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef,
+  rw [ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef,
     choiMatrix_transposeDepolarizing_sub_tracePrepare]
   set C : Joint := Complex.ofReal (a t) • (1 : Joint) + Complex.ofReal t • swapMatrix d -
       B ⊗ₖ (1 : Mat)
@@ -120,7 +129,7 @@ private theorem transposeDepolarizing_choi_order [NeZero d] (t : ℝ) (B : Mat) 
     exact h.smul (by positivity)
 
 private theorem transposeDepolarizing_cp_trace_caps (hDim : 2 ≤ d) (t : ℝ) (B : Mat)
-    (h : IsKrausCP (transposeDepolarizing d t - tracePrepareMap B)) :
+    (h : IsCPMap (transposeDepolarizing d t - tracePrepareMap B)) :
     B.trace.re ≤ (d : ℝ) * (a t + t) ∧ B.trace.re ≤ (d : ℝ) * (a t - t) := by
   let : NeZero d := ⟨by omega⟩
   let F := swapMatrix d
@@ -159,13 +168,13 @@ private theorem transposeDepolarizing_cp_trace_caps (hDim : 2 ≤ d) (t : ℝ) (
   have hdR : (2 : ℝ) ≤ d := by exact_mod_cast hDim
   constructor
   · apply le_of_mul_le_mul_left _ (show (0 : ℝ) < d + 1 by linarith)
-    nlinarith only [hpR]
+    linarith only [hpR]
   · apply le_of_mul_le_mul_left _ (show (0 : ℝ) < d - 1 by linarith)
-    nlinarith only [hmR]
+    linarith only [hmR]
 
 private theorem transposeDepolarizing_cp_scalar_minorant [NeZero d]
     (t c : ℝ) (hc : c ≤ a t - |t|) :
-    IsKrausCP (transposeDepolarizing d t -
+    IsCPMap (transposeDepolarizing d t -
       tracePrepareMap (Complex.ofReal c • (1 : Mat))) := by
   apply (transposeDepolarizing_choi_order _ _).2
   rw [smul_kronecker, one_kronecker_one]
@@ -192,16 +201,16 @@ private theorem transposeDepolarizing_cp_scalar_minorant [NeZero d]
 
 /-- Complete positivity holds precisely when the isotropic part dominates
 the absolute transpose weight. -/
-theorem transposeDepolarizing_isKrausCPTP_iff (hd : 2 ≤ d) (t : ℝ) :
-    IsKrausCPTP (transposeDepolarizing d t) ↔ |t| ≤ a t := by
+theorem transposeDepolarizing_isChannel_iff (hd : 2 ≤ d) (t : ℝ) :
+    IsChannel (transposeDepolarizing d t) ↔ |t| ≤ a t := by
   let : NeZero d := ⟨by omega⟩
   have hzero : tracePrepareMap (α := Fin d) (0 : Mat) = 0 := by
     ext X i j
     simp
   constructor
   · intro h
-    have hCP : IsKrausCP (transposeDepolarizing d t - tracePrepareMap (0 : Mat)) := by
-      simpa [hzero] using h.isKrausCP
+    have hCP : IsCPMap (transposeDepolarizing d t - tracePrepareMap (0 : Mat)) := by
+      simpa [hzero] using h.cp
     obtain ⟨hp, hm⟩ := transposeDepolarizing_cp_trace_caps hd t 0 hCP
     simp only [trace_zero, Complex.zero_re] at hp hm
     have hdR : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
@@ -210,19 +219,19 @@ theorem transposeDepolarizing_isKrausCPTP_iff (hd : 2 ≤ d) (t : ℝ) :
     · linarith only [nonneg_of_mul_nonneg_right hp hdR]
     · linarith only [nonneg_of_mul_nonneg_right hm hdR]
   · intro h
-    apply isKrausCPTP_of_isKrausCP_trace_preserving _ (trace_transposeDepolarizing t)
+    refine ⟨?_, trace_transposeDepolarizing t⟩
     have hCP := transposeDepolarizing_cp_scalar_minorant (d := d) t 0 (sub_nonneg.mpr h)
     simpa [hzero] using hCP
 
 /-- The allowed parameter interval in the usual affine coordinates. -/
-theorem transposeDepolarizing_isKrausCPTP_iff_mem_interval (hd : 2 ≤ d) (t : ℝ) :
-    IsKrausCPTP (transposeDepolarizing d t) ↔
+theorem transposeDepolarizing_isChannel_iff_mem_interval (hd : 2 ≤ d) (t : ℝ) :
+    IsChannel (transposeDepolarizing d t) ↔
       t ∈ Set.Icc (-(1 / ((d : ℝ) - 1))) (1 / ((d : ℝ) + 1)) := by
   have hdR : (2 : ℝ) ≤ d := by exact_mod_cast hd
   have h0 : (0 : ℝ) < d := by linarith
   have hm : (0 : ℝ) < d - 1 := by linarith
   have hp : (0 : ℝ) < d + 1 := by linarith
-  rw [transposeDepolarizing_isKrausCPTP_iff hd, abs_le, Set.mem_Icc,
+  rw [transposeDepolarizing_isChannel_iff hd, abs_le, Set.mem_Icc,
     ← neg_div ((d : ℝ) - 1) (1 : ℝ), div_le_iff₀ hm, le_div_iff₀ hp]
   constructor
   · rintro ⟨hl, hu⟩
@@ -239,7 +248,7 @@ scalar matrix, even though arbitrary positive matrices are allowed. -/
 theorem transposeDepolarizing_isGreatest_cp_minorant_trace (hd : 2 ≤ d) (t : ℝ)
     (ht : |t| ≤ a t) :
     IsGreatest {m : ℝ | ∃ B : Mat, B.PosSemidef ∧
-        IsKrausCP (transposeDepolarizing d t - tracePrepareMap B) ∧ m = B.trace.re}
+        IsCPMap (transposeDepolarizing d t - tracePrepareMap B) ∧ m = B.trace.re}
       ((d : ℝ) * (a t - |t|)) := by
   let : NeZero d := ⟨by omega⟩
   refine ⟨⟨Complex.ofReal (a t - |t|) • 1,
@@ -328,7 +337,7 @@ theorem stateMinorizationMass_transposeDepolarizing (hd : 2 ≤ d) (t : ℝ) (ht
   have hτ : (maximallyMixedOn : Mat) ∈ densityMatrices d :=
     ⟨maximallyMixedOn_posSemidef, maximallyMixedOn_trace⟩
   let T := transposeDepolarizing d t
-  have hT := (transposeDepolarizing_isKrausCPTP_iff hd t).2 ht
+  have hT := (transposeDepolarizing_isChannel_iff hd t).2 ht
   have hLT : (Complex.ofReal L • (1 : Mat)) ∈ stateMinorants T :=
     mem_stateMinorants_iff_le_density_outputs.2
       ⟨PosSemidef.one.smul (Complex.zero_le_real.mpr hL),
@@ -337,7 +346,7 @@ theorem stateMinorizationMass_transposeDepolarizing (hd : 2 ≤ d) (t : ℝ) (ht
   rw [trace_smul, trace_one, Fintype.card_fin, smul_eq_mul, Complex.re_ofReal_mul,
     Complex.natCast_re, mul_comm] at hlo
   apply le_antisymm _ hlo
-  obtain ⟨B, hB, htr⟩ := exists_stateMinorant_trace_eq_mass hT.isKrausCP.isPositiveMap
+  obtain ⟨B, hB, htr⟩ := exists_stateMinorant_trace_eq_mass hT.cp.isPositiveMap
     (trace_transposeDepolarizing t) hτ
   obtain ⟨_, hB⟩ := mem_stateMinorants_iff_le_density_outputs.1 hB
   have hdiag (j : Fin d) : (B j j).re ≤ L := by

@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.Schwarz.Douglas
+public import QICLean.Channel.Schwarz.TwoPositive
 import QICLean.Channel.Schwarz.TwoVariable
 import QICLean.Channel.Schwarz.SchurComplement
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # The unconditional two-variable operator Schwarz inequality
@@ -48,6 +54,8 @@ than the `EuclideanSpace`/`PiLp` range-ker duality route that caused
   lines 180--190.
 * `docs/paper-gaps/wolf_ch5_two_variable_unconditional.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix
@@ -99,11 +107,8 @@ theorem EBB_mul_pinv_mul_EBA_eq
   have hker : ∀ y : n → ℂ,
       (E (Bᴴ * B)).mulVec y = 0 → (E (Aᴴ * B)).mulVec y = 0 :=
     ker_EBB_le_ker_EAB E h2pos A B
-  have habsorb : (E (Aᴴ * B)) * hR.isHermitian.supportProj = E (Aᴴ * B) :=
-    hR.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker
-  have habsorb' : hR.isHermitian.supportProj * (E (Aᴴ * B))ᴴ = (E (Aᴴ * B))ᴴ := by
-    have h := congrArg Matrix.conjTranspose habsorb
-    rwa [Matrix.conjTranspose_mul, hR.isHermitian.supportProj_isHermitian.eq] at h
+  have habsorb' : hR.isHermitian.supportProj * (E (Aᴴ * B))ᴴ = (E (Aᴴ * B))ᴴ :=
+    hR.isHermitian.supportProj_mul_conjTranspose_eq_self_of_mulVec_kernel_le hker
   have hpinv_eq : (E (Bᴴ * B)) * Douglas.pinv (E (Bᴴ * B)) = hR.isHermitian.supportProj :=
     SchurComplement.R_mul_pinv_eq_supportProj (E (Bᴴ * B)) hR
   rw [map_EBA_eq_conjTranspose_EAB E h2pos A B]
@@ -132,7 +137,7 @@ theorem schwarz_two_variable_unconditional
     (E : MatIn →ₗ[ℂ] MatOut) (h2pos : Is2PositiveMap E) (A B : MatIn) :
     E (Aᴴ * B) * Douglas.pinv (E (Bᴴ * B)) * E (Bᴴ * A) ≤ E (Aᴴ * A) := by
   rw [Matrix.le_iff]
-  refine Matrix.posSemidef_of_forall_star_dotProduct_mulVec_nonneg (fun v => ?_)
+  refine Matrix.posSemidef_iff_dotProduct_mulVec_of_complex.mpr (fun v => ?_)
   set w : n → ℂ := (Douglas.pinv (E (Bᴴ * B)) * E (Bᴴ * A)).mulVec v with hw_def
   have hw : (E (Bᴴ * B)).mulVec w = (E (Bᴴ * A)).mulVec v := by
     rw [hw_def, Matrix.mulVec_mulVec, EBB_mul_pinv_mul_EBA_eq E h2pos A B]

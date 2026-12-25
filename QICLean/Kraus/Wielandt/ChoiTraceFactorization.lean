@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Choi.Jamiolkowski
+module
+
+public import QICLean.Kraus.Injectivity
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Channel.Choi.Rectangular
 import QICLean.Kraus.Wielandt.KrausIterateChoi
-import QICLean.Kraus.Injectivity
-import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Choi matrices of trace-factorized maps
@@ -21,22 +23,25 @@ Cirac–Pérez-García–Schuch–Verstraete, arXiv:1703.09188, Proposition IV.5
 lines 775–783. It requires neither trace preservation nor idempotence.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker ComplexOrder
 
 namespace ChoiJamiolkowski
 
+open ChoiRectangular (choiMatrix choiMatrix_apply_single)
+
 /-- The normalized Choi matrix of a trace-factorized map is the tensor product
 of its output matrix and the transpose of its input matrix, divided by the
 matrix dimension. No positivity hypothesis is needed. -/
-theorem choiMatrix_eq_kronecker_of_eq_trace_smul {D : ℕ} [NeZero D]
+theorem choiMatrix_eq_kronecker_of_eq_trace_smul {D : ℕ}
     (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     (L R : Matrix (Fin D) (Fin D) ℂ)
     (hT : ∀ X, T X = Matrix.trace (L * X) • R) :
     choiMatrix T = (D : ℂ)⁻¹ • (R ⊗ₖ Lᵀ) := by
   ext ⟨i, j⟩ ⟨k, l⟩
-  rw [choiMatrix_apply, omegaSlice_eq_single, omegaCoeff_eq_inv (NeZero.pos D), hT]
-  simp [Matrix.trace_mul_single, Matrix.kroneckerMap_apply, mul_comm, mul_left_comm,
-    mul_assoc]
+  rw [choiMatrix_apply_single, hT]
+  simp [Matrix.trace_mul_single, Matrix.kroneckerMap_apply, mul_comm, mul_assoc]
 
 /-- Positive-definite trace factors give a positive-definite Choi matrix. -/
 theorem choiMatrix_posDef_of_eq_trace_smul {D : ℕ} [NeZero D]

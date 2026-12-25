@@ -3,10 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Block
-import QICLean.ManyBody.Sites.Subregion
+module
+
+public import QICLean.ManyBody.Sites.Block
+public import QICLean.ManyBody.Sites.Subregion
 import QICLean.Analysis.Norm.MatrixKroneckerContraction
 import QICLean.Algebra.Combinatorics.TupleEquiv
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Systems changed on a region, and placement between two systems
@@ -54,6 +58,8 @@ equivalence `complCast hXY`.
   sites, the placement on the preimage of the region.
 -/
 
+@[expose] public section
+
 open Matrix
 open scoped Kronecker Matrix.Norms.L2Operator
 
@@ -80,10 +86,6 @@ theorem updateOn_of_mem {v : V} (hv : v ∈ D) : updateOn X D Z v = Z ⟨v, hv�
 
 theorem updateOn_of_notMem {v : V} (hv : v ∉ D) : updateOn X D Z v = X v := by
   simp [updateOn, hv]
-
-/-- The updated system agrees with `X` outside the region, in the form `placeBetween` takes. -/
-theorem updateOn_eq_of_notMem : ∀ v ∉ D, updateOn X D Z v = X v :=
-  fun _ hv ↦ updateOn_of_notMem hv
 
 instance [∀ v, Fintype (X v)] [∀ v, Fintype (Z v)] (v : V) : Fintype (updateOn X D Z v) := by
   unfold updateOn; split <;> infer_instance
@@ -337,8 +339,9 @@ theorem norm_placeBetween_le [∀ v, Fintype (X v)] [∀ v, Fintype (Y v)]
     (hXY : ∀ v ∉ D, Y v = X v) (K : Matrix (RegionConfig Y D) (RegionConfig X D) ℂ) :
     ‖placeBetween D hXY K‖ ≤ ‖K‖ := by
   classical
-  refine (l2_opNorm_reindex_le _ _ _).trans ((l2_opNorm_kronecker_le _ _).trans ?_)
-  exact (mul_le_of_le_one_right (norm_nonneg K) (l2_opNorm_toMatrix_toPEquiv_le _))
+  refine (l2_opNorm_reindex _ _ _).le.trans ?_
+  rw [l2_opNorm_kronecker]
+  exact mul_le_of_le_one_right (norm_nonneg K) (l2_opNorm_toMatrix_toPEquiv_le _)
 
 omit [Fintype V] [∀ v, DecidableEq (X v)] in
 /-- A matrix read through the evaluation at the one site of a one-site region does not change its
@@ -354,7 +357,7 @@ theorem norm_submatrix_singleton_le [∀ v, Fintype (X v)] [∀ v, Fintype (Y v)
         Subtype.ext (Finset.mem_singleton.mp v.property)
       exact h,
     fun a ↦ ⟨fun v ↦ cast (congrArg T (Finset.mem_singleton.mp v.property).symm) a, rfl⟩⟩
-  exact l2_opNorm_reindex_le (Equiv.ofBijective _ (hb Y)).symm (Equiv.ofBijective _ (hb X)).symm A
+  exact (l2_opNorm_reindex (Equiv.ofBijective _ (hb Y)).symm (Equiv.ofBijective _ (hb X)).symm A).le
 
 /-- **A placed product operator is a product operator**: placing `⊗_{w ∈ D} K w` between two
 systems is the product of the `K w` on `D` and of the identifications of the equal bases outside
@@ -436,7 +439,7 @@ theorem norm_subregionPlaceBetween_le [∀ v, Fintype (X v)] [∀ v, Fintype (Y 
     (K : Matrix (RegionConfig Y D) (RegionConfig X D) ℂ) :
     ‖subregionPlaceBetween hDU hXY K‖ ≤ ‖K‖ := by
   classical
-  exact (norm_placeBetween_le _ _).trans (l2_opNorm_reindex_le _ _ K)
+  exact (norm_placeBetween_le _ _).trans (l2_opNorm_reindex _ _ K).le
 
 /-- **Nested placement between two systems.** Placing the extension of `K` from `D` to `U`
 gives the placement of `K`. -/

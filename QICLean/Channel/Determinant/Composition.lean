@@ -3,6 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.Basic
+public import QICLean.Channel.Determinant.Basic
 import QICLean.Channel.Determinant.Bound
 
 /-!
@@ -33,11 +37,12 @@ claimed here.
 
 quantum channel, determinant, composition, monotonicity
 -/
+
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder
 
 variable {d : ℕ}
-
-local notation "MatrixEnd" => ChannelDeterminant.Internal.MatrixEnd
 
 /-- Wolf Equation (6.22): the channel determinant is multiplicative under
 composition.  Lean's `T₁.comp T₂` has the same order as Wolf's `T₁ T₂`.

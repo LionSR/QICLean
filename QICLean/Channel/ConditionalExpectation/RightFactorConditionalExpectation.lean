@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.CfcKronecker
-import QICLean.Channel.FixedPoint.Algebra.ConditionalExpectation
+module
+
+public import QICLean.Channel.FixedPoint.Algebra.ConditionalExpectation
+public import QICLean.Algebra.Hermitian.FrameOperator
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+public import QICLean.Algebra.PartialTrace
 import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Algebra.Hermitian.MaximallyMixed
 
 /-!
 # Conditional expectation onto one right matrix factor
@@ -31,7 +34,7 @@ left state, and interchange the factors back.
 ## Main results
 
 * `Matrix.rightFactorConditionalExpectation_apply`: the explicit evaluation formula.
-* `Matrix.rightFactorConditionalExpectation_isKrausCPTP`: the map is trace-preserving
+* `Matrix.rightFactorConditionalExpectation_isChannel`: the map is trace-preserving
   and completely positive.
 * `Matrix.rightFactorConditionalExpectation_fixes`: the map fixes the right factor.
 * `Matrix.rightFactorConditionalExpectation_range_subset`: its range lies in the
@@ -40,7 +43,7 @@ left state, and interchange the factors back.
 * `Matrix.rightFactorConditionalExpectation_unital`: the map is unital.
 * `Matrix.rightFactorConditionalExpectation_isConditionalExpectation`: the map is a
   conditional expectation in the sense of `Kraus.IsConditionalExpectation`.
-* `Matrix.rightFactorConditionalExpectation_isKrausCPTP_and_isConditionalExpectation`:
+* `Matrix.rightFactorConditionalExpectation_isChannel_and_isConditionalExpectation`:
   the combined interface used by the operator-system extension argument.
 
 ## References
@@ -50,6 +53,8 @@ left state, and interchange the factors back.
   `Notes/WolfNoteTexSource/ch01_deconstructing_quantum.tex`, lines 536--570
   and 616--626.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Kronecker
 open Matrix
@@ -94,24 +99,24 @@ theorem rightFactorConditionalExpectation_apply
 /-- The normalized partial-trace expectation is trace-preserving and completely
 positive. The proof composes the existing CPTP reindexing and partial-trace
 maps with preparation of the maximally mixed state. -/
-theorem rightFactorConditionalExpectation_isKrausCPTP [NeZero m] :
-    IsKrausCPTP (rightFactorConditionalExpectation (m := m) (d := d)) := by
+theorem rightFactorConditionalExpectation_isChannel [NeZero m] :
+    IsChannel (rightFactorConditionalExpectation (m := m) (d := d)) := by
   have hReindexIn :=
-    equivReindexMap_isKrausCPTP (Equiv.prodComm (Fin m) (Fin d))
-  have hTrace := partialTraceRightLM_isKrausCPTP (α := Fin d) (β := Fin m)
-  have hTraceReindex := isKrausCPTP_comp hReindexIn hTrace
-  have hPrepare := preparationMap_isKrausCPTP (α := Fin d)
+    equivReindexMap_isChannel (Equiv.prodComm (Fin m) (Fin d))
+  have hTrace := partialTraceRightLM_isChannel (α := Fin d) (β := Fin m)
+  have hTraceReindex := isChannel_comp hReindexIn hTrace
+  have hPrepare := preparationMap_isChannel (α := Fin d)
     (maximallyMixedOn (dA := m)) maximallyMixedOn_posSemidef
     maximallyMixedOn_trace
-  have hPrepareTrace := isKrausCPTP_comp hTraceReindex hPrepare
+  have hPrepareTrace := isChannel_comp hTraceReindex hPrepare
   have hReindexOut :=
-    equivReindexMap_isKrausCPTP (Equiv.prodComm (Fin d) (Fin m))
-  exact isKrausCPTP_comp hPrepareTrace hReindexOut
+    equivReindexMap_isChannel (Equiv.prodComm (Fin d) (Fin m))
+  exact isChannel_comp hPrepareTrace hReindexOut
 
 /-- The normalized partial-trace expectation is completely positive. -/
-theorem rightFactorConditionalExpectation_isKrausCP [NeZero m] :
-    IsKrausCP (rightFactorConditionalExpectation (m := m) (d := d)) :=
-  rightFactorConditionalExpectation_isKrausCPTP.isKrausCP
+theorem rightFactorConditionalExpectation_isCPMap [NeZero m] :
+    IsCPMap (rightFactorConditionalExpectation (m := m) (d := d)) :=
+  rightFactorConditionalExpectation_isChannel.cp
 
 /-- The unital star subalgebra `1_m ⊗ M_d(ℂ)` inside
 `M_m(ℂ) ⊗ M_d(ℂ)`. -/
@@ -177,7 +182,7 @@ theorem rightFactorConditionalExpectation_isConditionalExpectation [NeZero m] :
       (rightFactorConditionalExpectation (m := m) (d := d))
       (rightFactorStarSubalgebra (m := m) (d := d)) where
   positive :=
-    (isKrausCP_iff_isCPMap.mp rightFactorConditionalExpectation_isKrausCP).isPositiveMap
+    rightFactorConditionalExpectation_isCPMap.isPositiveMap
   idempotent := rightFactorConditionalExpectation_idempotent
   unital := rightFactorConditionalExpectation_unital
   range_subset := rightFactorConditionalExpectation_range_subset
@@ -190,13 +195,13 @@ theorem rightFactorConditionalExpectation_isConditionalExpectation [NeZero m] :
 positive and a conditional expectation onto the right-factor star subalgebra.
 This is the full one-block interface used by the operator-system extension
 argument. -/
-theorem rightFactorConditionalExpectation_isKrausCPTP_and_isConditionalExpectation
+theorem rightFactorConditionalExpectation_isChannel_and_isConditionalExpectation
     [NeZero m] :
-    IsKrausCPTP (rightFactorConditionalExpectation (m := m) (d := d)) ∧
+    IsChannel (rightFactorConditionalExpectation (m := m) (d := d)) ∧
       Kraus.IsConditionalExpectation
         (rightFactorConditionalExpectation (m := m) (d := d))
         (rightFactorStarSubalgebra (m := m) (d := d)) :=
-  ⟨rightFactorConditionalExpectation_isKrausCPTP,
+  ⟨rightFactorConditionalExpectation_isChannel,
     rightFactorConditionalExpectation_isConditionalExpectation⟩
 
 end Matrix

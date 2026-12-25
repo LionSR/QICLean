@@ -627,10 +627,10 @@ and each Kraus operator is a product of local entries over the blocks.
 \begin{theorem}[Trace preservation of a circuit]
     \label{thm:circuits_tp}
     \lean{QuantumCircuit.Circuit.dual_one_of_forall,
-        QuantumCircuit.Circuit.isTP_krausFamily, QuantumCircuit.Circuit.isKrausCPTP_map,
+        QuantumCircuit.Circuit.isTP_krausFamily, QuantumCircuit.Circuit.isChannel_map,
         QuantumCircuit.Circuit.trace_map}
     \leanok
-    \uses{def:circuits_local, def:kraus_family, def:is_kraus_cptp}
+    \uses{def:circuits_local, def:kraus_family, def:channel}
     A circuit whose gates and onsite families are trace-preserving is
     trace-preserving, hence a quantum channel, whether or not it branches.
 \end{theorem}
@@ -1086,9 +1086,10 @@ are embedded.
     the image of every layer on which it holds holds on the image of every circuit
     on which it holds. A cost of layers that does not grow from a layer to its
     image does not grow from a circuit to its image, and one that does not change from a
-    layer to its image does not change from a circuit to its image. If a map $\Phi$ of matrices between the
-    configurations of $X$ and of $X'$ sends $1$ to $1$ and products to products, and
-    every Kraus operator of the image of a layer is $\Phi$ of the corresponding Kraus
+    layer to its image does not change from a circuit to its image. For any two
+    systems $X$ and $Z$ with images $X'$ and $Z'$, let $\Phi$ send the matrices from the
+    configurations of $X$ to those of $Z$ to matrices from the configurations of $X'$ to those
+    of $Z'$, with $\Phi(1)=1$ and $\Phi(AB)=\Phi(A)\Phi(B)$. If every Kraus operator of the image of a layer is $\Phi$ of the corresponding Kraus
     operator of the layer, the same holds for circuits. The image of a composition is
     the composition of the images.
 \end{theorem}
@@ -1471,9 +1472,9 @@ are embedded.
     $\lvert b\rangle\langle b\rvert$, $b\in B$. The measurement of a region $D$ is
     the layer with no cells, the measurement of the basis at the sites of $D$ and the
     identity elsewhere; its outcomes are the configurations of $D$. The
-    probability of a branch $p$ of a circuit on an input $\rho$ is
-    $\operatorname{tr}(K_p\rho K_p^\dagger)$; for a state $\rho$ and a circuit with
-    trace-preserving gates and onsite families these are probabilities. A readout of a
+    probability of a branch $p$ of a circuit on an input $\rho$ is the number
+    $\re\operatorname{tr}(K_p\rho K_p^\dagger)$, for any circuit and any matrix $\rho$; the trace is
+    real and nonnegative when $\rho\ge0$. A readout of a
     circuit is a map $r$ from its branches to a finite set $\Omega$, and the probability of a value
     $\omega$ is the sum of the probabilities of the branches $p$ with $r(p)=\omega$.
 \end{definition}
@@ -1760,7 +1761,8 @@ The product-formula contribution also depends on $c_L(o)$ and the step count $n$
     $nm$-fold neighbourhood of $R$ in the support geometry, and let
     $M_\partial=\sum_k\|\Phi_k\|$ over the $k$ with $T_k$ meeting $L$ without lying in it.
     Then~(\ref{eq:circuits_restricted_trotter_error}) holds for the full Trotter propagator
-    $U_n(t)$ with $M_\partial$ in place of $M_L$. Here $M_\partial\leq b|\partial L|$, where
+    $U_n(t)$ with $M_\partial$ in place of $M_L$. By
+    Theorem~\ref{thm:dynamics_spatial_truncation_boundary}, $M_\partial\leq b|\partial L|$, where
     $\partial L$ is the set of sites of $L$ lying in such a term, so the truncation
     contribution is controlled independently of the sites outside $L$.
 \end{theorem}

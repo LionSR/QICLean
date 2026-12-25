@@ -3,8 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.SchurWeyl.ExteriorPieri
+module
+
+public import QICLean.Representation.SchurWeyl.ExteriorPieri
+public import QICLean.Representation.SchurWeyl.HookDimension
 import QICLean.Representation.SchurWeyl.WeylDimension
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Representation.Partition.WeylRecursion
+import QICLean.Representation.SchurWeyl.BranchProbability
+import QICLean.Representation.SchurWeyl.Lift
 
 /-!
 # The Weyl character formula for the multiplicity spaces
@@ -42,6 +49,8 @@ The proofs are written from the standard theory; no Lean source was adapted.
 * `TensorPower.trace_labelProj_mul_tensorPow` — `Tr(π^λ diag(y)^{⊗k}) = d_λ χ_λ(y)`.
 -/
 
+@[expose] public section
+
 open Finset Matrix PermutationRepresentation MonoidAlgebra
 
 namespace TensorPower
@@ -67,7 +76,7 @@ theorem multSpace_ne_bot_iff_hasRows (l : IrrepLabel (Equiv.Perm (Fin k))) :
     · rfl
   · intro h i hi
     have := h i hi
-    simpa [labelPart, i.2] using this
+    simpa [labelPart, i.isLt] using this
 
 theorem unitOp_eq_zero_of_not_hasRows {l : IrrepLabel (Equiv.Perm (Fin k))}
     (hl : ¬HasRows q l) : unitOp q l = 0 := by
@@ -214,7 +223,7 @@ theorem exists_part_eq {p : Fin q → ℕ} (hp : Antitone p) (hsum : ∑ a, p a 
     · exact (hzero ⟨a, haq⟩ (not_lt.mp hak)).symm
     · rfl
   refine ⟨l, fun a ha => by rw [hpart, dite_eq_right (not_lt.mpr ha)], funext fun a => ?_⟩
-  simp only [part, hpart, a.2, dite_eq_left]
+  simp only [part, hpart, a.isLt, dite_eq_left]
 
 /-! ### Vertical strips -/
 
@@ -386,7 +395,7 @@ theorem pieriRank_eq_one {μ : IrrepLabel (Equiv.Perm (Fin m))} (hμ : HasRows q
     intro l' hl'
     have h1 := (pieriRank_hasRows_eq_zero_or_mem hμ (mem_pieriSet.mp hl').1).1
     have h1' : (pieriRank μ l' : ℝ) ≤ 1 := by exact_mod_cast h1
-    nlinarith [(multiplicity (copyPerm (Fin q) (m + r)) l').cast_nonneg (α := ℝ)]
+    nlinarith only [h1']
   have heq := (sum_eq_sum_iff_of_le hle).mp hsplit l hl
   have hpos : (0 : ℝ) < multiplicity (copyPerm (Fin q) (m + r)) l := by
     exact_mod_cast multiplicity_pos (mem_pieriSet.mp hl).1

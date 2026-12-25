@@ -3,21 +3,25 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Data.Nat.Factorial.Basic
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import QICLean.Analysis.Exponential.MatrixCommutator
-import Mathlib.Analysis.Normed.Algebra.Exponential
-import Mathlib.Analysis.Normed.Operator.Bilinear
-import Mathlib.Topology.Algebra.InfiniteSum.Module
-import Mathlib.Algebra.Group.IsApply
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Normed.Group.InfiniteSum
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Abel
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Exponential.MatrixCommutator
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import Mathlib.Analysis.Normed.Operator.Bilinear
+public import Mathlib.Topology.Algebra.InfiniteSum.Module
+public import Mathlib.Algebra.Group.IsApply
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Normed.Group.InfiniteSum
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Abel
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.Analytic.Binomial
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
@@ -44,6 +48,8 @@ positive `h` instead of a positive contraction, are added here.
 * `Matrix.norm_exp_conjugation_le_of_growth` — the conjugation bound `(1 - as)^{-R/a}` from
   the growth `∏_{j < m} (R + j a)`.
 * `Matrix.norm_exp_conjugation_le_two_of_growth` — the conjugation bound from factorial growth.
+* `Matrix.hasDerivAt_exp_mul_mul_exp`, `Matrix.hasDerivAt_star_exp_mul_mul_exp` — the derivatives of
+  `t ↦ e^{tX} P e^{tY}` and `t ↦ (e^{tX})† P e^{tX}` at zero.
 * `Matrix.norm_commutator_le_of_nonneg` — commutators with a positive matrix.
 
 ## References
@@ -53,12 +59,14 @@ positive `h` instead of a positive contraction, are added here.
   positive term, and the binomial series).
 -/
 
-open scoped Matrix.Norms.L2Operator BigOperators
+@[expose] public section
+
+open scoped Matrix Matrix.Norms.L2Operator BigOperators
 
 namespace ContinuousLinearMap
 
 /-- The exponential series of `s T`, evaluated at a vector. -/
-private theorem hasSum_exp_smul_apply_pow {E : Type*}
+theorem hasSum_exp_smul_apply_pow {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
     (T : E →L[ℂ] E) (s : ℂ) (O : E) :
     HasSum (fun m : ℕ ↦ (s ^ m / (m.factorial : ℂ)) • (T ^ m) O)
@@ -91,7 +99,7 @@ private theorem hasSum_prod_range_div_factorial_mul_pow (r : ℝ) {x : ℝ} (hx 
     HasSum (fun m : ℕ ↦ (∏ j ∈ Finset.range m, (r + j)) / m.factorial * x ^ m)
       ((1 - x) ^ (-r)) := by
   have h := (one_div_one_sub_rpow_hasFPowerSeriesOnBall_zero r).hasSum (y := x)
-    (by simpa [Metric.mem_eball, edist_zero_right, enorm_eq_nnnorm, ← NNReal.coe_lt_coe]
+    (by simpa [Metric.mem_eball, edist_zero_right, eNorm_eq_nnNorm, ← NNReal.coe_lt_coe]
       using hx)
   simp only [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, zero_add] at h
   rw [rpow_neg (by linarith [(abs_lt.mp hx).2]), ← one_div]
@@ -181,6 +189,24 @@ theorem norm_exp_conjugation_le_two_of_growth {n : Type*} [Fintype n] [Decidable
 open scoped ComplexOrder MatrixOrder
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
+
+/-- The derivative at zero of `t ↦ e^{tX} P e^{tY}` is `XP + PY`. -/
+theorem hasDerivAt_exp_mul_mul_exp {𝕂 : Type*} [RCLike 𝕂] [NormedAlgebra 𝕂 (Matrix n n ℂ)]
+    (X P Y : Matrix n n ℂ) :
+    HasDerivAt (fun t : 𝕂 ↦ NormedSpace.exp (t • X) * P * NormedSpace.exp (t • Y))
+      (X * P + P * Y) 0 := by
+  have hexp (Z : Matrix n n ℂ) : HasDerivAt (fun t : 𝕂 ↦ NormedSpace.exp (t • Z)) Z 0 := by
+    simpa using hasDerivAt_exp_smul_const (𝕂 := 𝕂) Z 0
+  have h := ((hexp X).mul_const P).mul (hexp Y)
+  simp only [zero_smul, NormedSpace.exp_zero, Matrix.mul_one, Matrix.one_mul] at h
+  exact h
+
+/-- The derivative at zero of the congruence `t ↦ (e^{tX})ᴴ P e^{tX}` is `XᴴP + PX`. -/
+theorem hasDerivAt_star_exp_mul_mul_exp (X P : Matrix n n ℂ) :
+    HasDerivAt (fun t : ℝ ↦ star (NormedSpace.exp (t • X)) * P * NormedSpace.exp (t • X))
+      (Xᴴ * P + P * X) 0 := by
+  simpa only [star_eq_conjTranspose, ← Matrix.exp_conjTranspose, conjTranspose_smul,
+    star_trivial] using hasDerivAt_exp_mul_mul_exp (𝕂 := ℝ) Xᴴ P X
 
 /-- If `0 ≤ h`, then `‖hO - Oh‖ ≤ ‖h‖ ‖O‖` for every `O`: the matrix `h - ‖h‖/2` has norm at
 most `‖h‖/2`. AKL14, arXiv:1406.3898, proof of `lem:Hadamard-bound`, `low70.tex`,

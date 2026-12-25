@@ -3,8 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Effect.Resources
-import QICLean.Circuit.Party.Effect.Error
+module
+
+public import QICLean.Circuit.Party.Monomial.WeightedGate
+public import QICLean.Circuit.Party.Syntax.OriginalCircuit
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.ContractionChain
+import QICLean.Analysis.Norm.ExpectationOverlap
+import QICLean.Analysis.Norm.PiKroneckerNorm
 
 /-!
 # Approximate gate expansions and the rescaled original circuit
@@ -28,7 +34,7 @@ expansion bounds, and within `2 δ N` of the circuit of the gates `M`, `N` its n
 * `QuantumCircuit.Party.EffectCircuit.norm_evalWithGateMaps_le_one`.
 * `nonprivateCount_rescaledOriginal`, `participants_rescaledOriginal`,
   `participation_rescaledOriginal`, `isExpansionBounded_rescaledOriginal`,
-  `isMonomialBounded_rescaledOriginal`, `isSourceBounded_rescaledOriginal`.
+  `isMonomialBounded_rescaledOriginal`.
 * `QuantumCircuit.Party.EffectCircuit.norm_rescaledOriginal_sub_evalWithGateMaps_le`.
 
 ## References
@@ -36,6 +42,8 @@ expansion bounds, and within `2 δ N` of the circuit of the gates `M`, `N` its n
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2 `thm:compression` and its proof,
   `04-compression.tex`, lines 132–171 (the last assertion, lines 167–170) and 590–598.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -76,25 +84,6 @@ section EvalRules
 
 variable [Fintype P] {X Y Z : P → Type} [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)]
   [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
-
-omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- The empty circuit of gate maps is the identity. -/
-@[simp] theorem evalWithGateMaps_done (G : GateMaps (PartyCircuit.done X : EffectCircuit X X)) :
-    evalWithGateMaps (PartyCircuit.done X : EffectCircuit X X) G = 1 :=
-  rfl
-
-/-- One gate map is placed on its cell. -/
-@[simp] theorem evalWithGateMaps_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s)
-    (g : WeightedGate D X Y) (G : Matrix (RegionConfig Y D) (RegionConfig X D) ℂ) :
-    evalWithGateMaps (PartyCircuit.gate D hY g : EffectCircuit X Y) G = placeBetween D hY G :=
-  rfl
-
-/-- The gate maps of a composition act one after the other, the later on the left. -/
-@[simp] theorem evalWithGateMaps_comp (c : EffectCircuit X Y) (c' : EffectCircuit Y Z)
-    (G : GateMaps (PartyCircuit.comp c c')) :
-    evalWithGateMaps (PartyCircuit.comp c c') G =
-      evalWithGateMaps c' G.2 * evalWithGateMaps c G.1 :=
-  rfl
 
 end EvalRules
 
@@ -154,15 +143,6 @@ def rescaledOriginal {δ : ℝ} (hδ : 0 ≤ δ) : {X Y : P → Type} → [∀ p
     (rescaledOriginal hδ c G.1 h.1).comp (rescaledOriginal hδ c' G.2 h.2)
 
 variable {δ : ℝ} (hδ : 0 ≤ δ)
-
-/-- The rescaled circuit of a composition is the composition of the rescaled circuits. -/
-@[simp] theorem rescaledOriginal_comp {X Y Z : P → Type} [∀ p, Fintype (X p)]
-    [∀ p, DecidableEq (X p)] [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
-    (c : EffectCircuit X Y) (c' : EffectCircuit Y Z) (G : GateMaps (PartyCircuit.comp c c'))
-    (h : IsGateApproximation δ (PartyCircuit.comp c c') G) :
-    rescaledOriginal hδ (PartyCircuit.comp c c') G h =
-      (rescaledOriginal hδ c G.1 h.1).comp (rescaledOriginal hδ c' G.2 h.2) :=
-  rfl
 
 /-- The rescaled circuit has the gate occurrences of the circuit. -/
 def rescaledLocationsEquiv : {X Y : P → Type} → [∀ p, Fintype (X p)] →
@@ -238,38 +218,6 @@ theorem isMonomialBounded_rescaledOriginal {K : ℕ} : {X Y : P → Type} →
   | _, _, _, _, PartyCircuit.comp c c', G, h, hK =>
     ⟨isMonomialBounded_rescaledOriginal c G.1 h.1 fun g ↦ hK (Sum.inl g),
       isMonomialBounded_rescaledOriginal c' G.2 h.2 fun g ↦ hK (Sum.inr g)⟩
-
-/-- The rescaled circuit keeps the pair-source bound. -/
-theorem isSourceBounded_rescaledOriginal {r : ℕ} : {X Y : P → Type} →
-    [∀ p, Fintype (X p)] → [∀ p, DecidableEq (X p)] → (c : EffectCircuit X Y) →
-    (G : c.GateMaps) → (h : c.IsGateApproximation δ G) → c.IsSourceBounded r →
-      (c.rescaledOriginal hδ G h).IsSourceBounded r
-  | _, _, _, _, PartyCircuit.done _, _, _, _ => trivial
-  | _, _, _, _, PartyCircuit.gate _ _ _, _, _, hr => fun t ht ↦ by
-    obtain ⟨t', ht', rfl⟩ := List.mem_map.mp ht
-    exact hr t' ht'
-  | _, _, _, _, PartyCircuit.localOp _ _ _, _, _, _ => trivial
-  | _, _, _, _, PartyCircuit.localOps _, _, _, _ => trivial
-  | _, _, _, _, PartyCircuit.comp c c', G, h, hr =>
-    ⟨isSourceBounded_rescaledOriginal c G.1 h.1 hr.1,
-      isSourceBounded_rescaledOriginal c' G.2 h.2 hr.2⟩
-
-/-- The number of monomials at an occurrence is unchanged by the rescaling. -/
-theorem monomialCount_rescaledOriginal : {X Y : P → Type} → [∀ p, Fintype (X p)] →
-    [∀ p, DecidableEq (X p)] → (c : EffectCircuit X Y) → (G : c.GateMaps) →
-      (h : c.IsGateApproximation δ G) →
-      (g : (c.rescaledOriginal hδ G h).toEffectCircuit.gateLocations) →
-        (c.rescaledOriginal hδ G h).toEffectCircuit.monomialCount g =
-          c.monomialCount (c.rescaledLocationsEquiv hδ G h
-            ((c.rescaledOriginal hδ G h).toEffectCircuitLocationsEquiv.symm g))
-  | _, _, _, _, PartyCircuit.done _, _, _, g => g.elim
-  | _, _, _, _, PartyCircuit.gate _ _ _, _, _, _ => List.length_map _
-  | _, _, _, _, PartyCircuit.localOp _ _ _, _, _, g => g.elim
-  | _, _, _, _, PartyCircuit.localOps _, _, _, g => g.elim
-  | _, _, _, _, PartyCircuit.comp c c', G, h, g => by
-    rcases g with g | g
-    · exact monomialCount_rescaledOriginal c G.1 h.1 g
-    · exact monomialCount_rescaledOriginal c' G.2 h.2 g
 
 /-- **The rescaled circuit is within `2 δ` per gate of the circuit of the gate maps**, every gate
 counted (`numGates`). Source: Theorem 5.2, `04-compression.tex`, lines 210–216 and 590–598. -/

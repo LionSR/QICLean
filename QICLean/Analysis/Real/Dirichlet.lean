@@ -3,15 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Fintype.Pigeonhole
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Analysis.Complex.Exponential
+module
+
+public import Mathlib.Data.Fintype.Pigeonhole
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Analysis.Complex.Basic
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Dirichlet's simultaneous approximation theorem
@@ -38,6 +38,8 @@ tends to one.  This is the Diophantine input to Wolf's Proposition 6.3(i).
 * `exists_strictMono_pow_tendsto_one`: the recurrent (Dirichlet) subsequence
   for finitely many unit phases.
 -/
+
+@[expose] public section
 
 namespace Dirichlet
 
@@ -125,7 +127,7 @@ theorem exists_int_near_mul_simultaneous (x : Fin m → ℝ) (q : ℕ) (hq1 : 1 
   -- Floor cell index: ⌊q·{n·xₖ}⌋
   let z (n : ℕ) (k : Fin m) : ℤ := ⌊(q : ℝ) * Int.fract ((x k) * (n : ℝ))⌋
   have hz_nonneg (n : ℕ) (k : Fin m) : 0 ≤ z n k :=
-    Int.floor_nonneg.mpr (by nlinarith [Int.fract_nonneg ((x k) * (n : ℝ))])
+    Int.floor_nonneg.mpr (by nlinarith only [Int.fract_nonneg ((x k) * (n : ℝ))])
   have hz_lt (n : ℕ) (k : Fin m) : z n k < (q : ℤ) := by
     dsimp [z]
     have h : (⌊(q : ℝ) * Int.fract ((x k) * (n : ℝ))⌋ : ℝ) < (q : ℝ) := by

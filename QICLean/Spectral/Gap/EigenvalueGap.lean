@@ -3,16 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Orthogonal
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Mathlib.Analysis.Normed.Group.Basic
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Star.Real
 import QICLean.Analysis.Order.LowEnergyPerturbation
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.Analysis.Normed.Group.Basic
-import QICLean.Analysis.Topology.CompactUniformBounds
+import QICLean.Analysis.Topology.MatrixRankClosed
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 import QICLean.Spectral.Perturbation.KernelGapPerturbation
-import Mathlib.Analysis.InnerProductSpace.Orthogonal
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.InnerProductSpace.Spectrum
 
 /-!
 # The gap above the kernel in eigenvalue, quadratic and norm form
@@ -72,6 +77,8 @@ with the converse added.
 * `LinearMap.IsPositive.re_inner_ge_of_norm_gap`, `LinearMap.IsPositive.norm_gap_of_le_of_ker_eq`:
   transfer of gaps through positive-operator comparison.
 -/
+
+@[expose] public section
 
 section OrthogonalKernelGap
 
@@ -480,7 +487,7 @@ theorem exists_pos_le_smul_orthogonal_ker_projection {H : E →ₗ[ℂ] E} (hH :
       _ ≤ ‖H w‖ * ‖w‖ := re_inner_le_norm (𝕜 := ℂ) _ _
       _ ≤ (‖H.toContinuousLinearMap‖ * ‖w‖) * ‖w‖ :=
         mul_le_mul_of_nonneg_right (H.toContinuousLinearMap.le_opNorm w) (norm_nonneg _)
-      _ ≤ C * ‖w‖ ^ 2 := by dsimp [C]; nlinarith [sq_nonneg ‖w‖]
+      _ ≤ C * ‖w‖ ^ 2 := by dsimp [C]; linarith [sq_nonneg ‖w‖]
   have hnorm : (⟪(LinearMap.ker H)ᗮ.starProjection v, v⟫_ℂ).re =
       ‖(LinearMap.ker H)ᗮ.starProjection v‖ ^ 2 :=
     Submodule.re_inner_starProjection_eq_normSq (𝕜 := ℂ) (LinearMap.ker H)ᗮ v

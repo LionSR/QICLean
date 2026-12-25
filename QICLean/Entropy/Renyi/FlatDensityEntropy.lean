@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.VonNeumann.Entropy
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Entropy.Renyi.VonNeumannBound
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import QICLean.Entropy.Renyi.Defs
 
 /-!
 # Entropies of a density operator with flat spectrum
@@ -37,6 +39,8 @@ Moved from TNLean, `TNLean/Algebra/FlatDensityEntropy.lean` and
 `TNLean/Algebra/FlatDensityRenyiEntropy.lean` at commit `49b78ed821` (Apache-2.0).
 -/
 
+@[expose] public section
+
 open scoped BigOperators Matrix ComplexOrder
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -60,7 +64,7 @@ theorem Matrix.IsHermitian.eigenvalues_eq_zero_or_inv_of_mul_self_eq_inv_smul
     apply Complex.ofReal_injective
     simpa only [Complex.ofReal_mul, Complex.ofReal_inv] using hscalar
   have hz : hρ.eigenvalues i * (hρ.eigenvalues i - r⁻¹) = 0 := by
-    nlinarith
+    linarith
   rcases mul_eq_zero.mp hz with hz | hz
   · exact Or.inl hz
   · exact Or.inr (sub_eq_zero.mp hz)
@@ -71,7 +75,7 @@ lines 2062–2072. -/
 theorem vonNeumannEntropy_of_mul_self_eq_inv_smul {ρ : Matrix ι ι ℂ}
     (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) {r : ℝ}
     (hflat : ρ * ρ = (r : ℂ)⁻¹ • ρ) : vonNeumannEntropy ρ hρ.isHermitian = Real.log r := by
-  have hsum := posSemidef_trace_one_eigenvalues_sum_one hρ htr
+  have hsum := hρ.isHermitian.sum_eigenvalues_eq_one htr
   have hterm (i : ι) :
       Real.negMulLog (hρ.isHermitian.eigenvalues i) =
         hρ.isHermitian.eigenvalues i * Real.log r := by
@@ -91,7 +95,7 @@ theorem trace_cfc_rpow_of_mul_self_eq_inv_smul {ρ : Matrix ι ι ℂ}
     (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) {r α : ℝ} (hr : 0 < r) (hα : 0 < α)
     (hflat : ρ * ρ = (r : ℂ)⁻¹ • ρ) :
     (hρ.isHermitian.cfc (fun x => x ^ α)).trace.re = r ^ (1 - α) := by
-  have hsum := posSemidef_trace_one_eigenvalues_sum_one hρ htr
+  have hsum := hρ.isHermitian.sum_eigenvalues_eq_one htr
   have hterm i : hρ.isHermitian.eigenvalues i ^ α =
       hρ.isHermitian.eigenvalues i * r ^ (1 - α) := by
     rcases hρ.isHermitian.eigenvalues_eq_zero_or_inv_of_mul_self_eq_inv_smul hflat i with hi | hi

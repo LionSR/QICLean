@@ -3,23 +3,24 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Exponential.HermitianUnitaryPath
-import Mathlib.Analysis.CStarAlgebra.Basic
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Calculus.Deriv.Mul
+module
+
+public import QICLean.Analysis.Exponential.HermitianUnitaryPath
+public import Mathlib.Analysis.CStarAlgebra.Basic
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import Mathlib.Tactic.Abel
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Tactic.Convert
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Calculus.Deriv.Star
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.LinearAlgebra.Matrix.Hermitian
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Tactic.Abel
-import Mathlib.Data.List.OfFn
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Geometry.Manifold.IntegralCurve.UniformTime
-import Mathlib.Tactic.Convert
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
 
 /-!
 # Unitary preservation and comparison for matrix evolutions
@@ -48,6 +49,8 @@ Polynomial-PEPS, September 24, 2026, Section 2, lines 513–536.
 <https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/02-information.tex>
 Independently formalized; no upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 section
 
@@ -113,7 +116,7 @@ private theorem exists_local_solution
         ‖A (s + t) * X‖ ≤ ‖A (s + t)‖ * ‖X‖ := norm_mul_le _ _
         _ ≤ (M : ℝ) * (2 * (a : ℝ)) :=
           mul_le_mul (hbound (s + t)) hXnorm (norm_nonneg _) M.coe_nonneg
-        _ ≤ 2 * ((M : ℝ) + 1) * (a : ℝ) := by nlinarith [a.coe_nonneg]
+        _ ≤ 2 * ((M : ℝ) + 1) * (a : ℝ) := by linarith [a.coe_nonneg]
     · change (2 * ((M : ℝ) + 1) * (a : ℝ)) * max (ε - 0) (0 - -ε) ≤
         (a : ℝ) - 0
       simp only [sub_zero, zero_sub, neg_neg, max_self]

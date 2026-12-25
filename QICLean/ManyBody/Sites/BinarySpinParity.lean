@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Support
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Logic.Function.DependsOn
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.ManyBody.Sites.Support
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Logic.Function.DependsOn
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Parity coefficients and even-orbit expectations on binary spins
@@ -19,6 +21,8 @@ depends only on the spins in that subset.
 Moved from TNLean, `TNLean/Algebra/BinarySpinParity.lean` at commit `3929edf5ee`
 (Apache-2.0). Changes: placed in `namespace ManyBody`.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

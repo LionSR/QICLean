@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.Combinatorics.GateIncidence
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Choices
 import QICLean.Circuit.Party.Compression.PartialExpansion.Coefficients
-import QICLean.Algebra.Combinatorics.GateIncidence
 
 /-!
 # The coefficient cost of corrected source positions
@@ -40,6 +43,8 @@ Adapted from TNLean, `TNLean/Lattice/Compression/SourceCircuitLifetime.lean` and
 (Apache-2.0). Changes: the participation count is the one of `PartyCircuit` (one-party gates
 included, as before).
 -/
+
+@[expose] public section
 
 open scoped NNReal
 
@@ -126,7 +131,7 @@ theorem coefficient_physical_cost_eq (w : SourceCircuit X Y) (S : Finset w.sourc
   rw [sum_norm_coefficient_mul_conj_eq_prod_sq]
   have h := filter_isTouched_correctedMask w S
   simp only [correctedPositionChoiceCost, ketBraCoefficientCost, NNReal.coe_mul,
-    NNReal.coe_prod, NNReal.coe_pow, NNReal.coe_sum, coe_nnnorm, NNReal.coe_natCast,
+    NNReal.coe_prod, NNReal.coe_pow, NNReal.coe_sum, coe_nnNorm, NNReal.coe_natCast,
     ← Finset.prod_pow]
   congr 2
 

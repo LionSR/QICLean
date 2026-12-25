@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausRepresentation
-import QICLean.Channel.TransferMatrix.Basic
+module
+
+public import QICLean.Channel.TransferMatrix.Basic
+public import QICLean.Channel.Schwarz.PositiveMapProperties
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Self-dual channels (Wolf §2.3, Proposition 2.6)
@@ -48,7 +51,7 @@ two pairings \(\operatorname{tr}[\sigma_\alpha^\dagger X]\) and
 * `self_dual_tfae` — Wolf Proposition 2.6: the three-way equivalence
 * `transferMatrixOfBasis_isHermitian_iff` — condition 1 versus condition 2
 * `transferMatrix_isHermitian_iff_traceAdjointMap_eq_self` — condition 2 for the
-  matrix-unit transfer matrix of `TNLean.Channel.TransferMatrix`
+  matrix-unit transfer matrix of `QICLean.Channel.TransferMatrix.Basic`
 
 ## References
 
@@ -56,7 +59,10 @@ two pairings \(\operatorname{tr}[\sigma_\alpha^\dagger X]\) and
   Proposition 2.6][Wolf2012Quantum]
 -/
 
-open scoped Matrix BigOperators Kronecker
+@[expose] public section
+
+open Matrix
+open scoped ComplexStarModule
 
 variable {D : ℕ}
 
@@ -169,46 +175,13 @@ theorem transferMatrixOfBasis_isHermitian_iff {ι : Type*} [Finite ι] [Decidabl
 
 /-! ### Kraus families and the dual map -/
 
-/-- The dual map of \(T(X) = \sum_i K_i X K_i^\dagger\) is
-\(T^*(X) = \sum_i K_i^\dagger X K_i\): the Kraus operators of $T$ and $T^*$ differ
-by Hermitian conjugation (Wolf §2.2, remark following Proposition 2.4). -/
-theorem traceAdjointMap_of_kraus {r : ℕ} (K : Fin r → Matrix (Fin D) (Fin D) ℂ)
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (hK : ∀ X, T X = ∑ i : Fin r, K i * X * (K i)ᴴ)
-    (X : Matrix (Fin D) (Fin D) ℂ) :
-    Matrix.traceAdjointMap T X = ∑ i : Fin r, (K i)ᴴ * X * K i := by
-  refine Matrix.ext_iff_trace_mul_right.mpr fun N => ?_
-  rw [Matrix.trace_traceAdjointMap_mul, hK, Finset.sum_mul, Matrix.trace_sum,
-    Matrix.mul_sum, Matrix.trace_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have hleft : X * (K i * N * (K i)ᴴ) = X * K i * N * (K i)ᴴ := by
-    simp [Matrix.mul_assoc]
-  have hright : (K i)ᴴ * X * K i * N = (K i)ᴴ * (X * K i * N) := by
-    simp [Matrix.mul_assoc]
-  rw [hleft, hright, Matrix.trace_mul_comm]
-
-/-- A map with a Kraus representation preserves Hermiticity. -/
-theorem map_conjTranspose_of_kraus {r : ℕ} (K : Fin r → Matrix (Fin D) (Fin D) ℂ)
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (hK : ∀ X, T X = ∑ i : Fin r, K i * X * (K i)ᴴ)
-    (X : Matrix (Fin D) (Fin D) ℂ) :
-    T Xᴴ = (T X)ᴴ := by
-  simp [hK, Matrix.conjTranspose_sum, Matrix.conjTranspose_mul, Matrix.mul_assoc]
-
-/-- A completely positive map preserves Hermiticity. -/
-theorem IsCPMap.map_conjTranspose
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hT : IsCPMap T) (X : Matrix (Fin D) (Fin D) ℂ) : T Xᴴ = (T X)ᴴ := by
-  obtain ⟨r, K, hK⟩ := hT
-  exact map_conjTranspose_of_kraus K T hK X
-
 /-- **Wolf Proposition 2.6, direction \(1 \to 3\)**: a map with the two Kraus
 representations \(T(X) = \sum_j K_j X K_j^\dagger\) and
 \(T(X) = \sum_j K_j^\dagger X K_j\) is written as
-\(T(X) = \frac{1}{2} \sum_j (K_j X K_j^\dagger + K_j^\dagger X K_j)\), and the
-unitary recombination \((a, b) \mapsto ((a + b)/\sqrt{2},\ i(a - b)/\sqrt{2})\)
-turns every pair \((K_j, K_j^\dagger)/\sqrt{2}\) into the Hermitian pair
-\((K_j + K_j^\dagger)/2\), \(i(K_j - K_j^\dagger)/2\). -/
+\(T(X) = \frac{1}{2} \sum_j (K_j X K_j^\dagger + K_j^\dagger X K_j)\). With the Hermitian parts
+\(A_j = (K_j + K_j^\dagger)/2\) and \(B_j = i(K_j^\dagger - K_j)/2\) of \(K_j = A_j + i B_j\),
+each summand is \(2 (A_j X A_j + B_j X B_j)\), so the \(A_j\) and \(B_j\) are Kraus operators
+of \(T\). -/
 theorem exists_hermitian_kraus_of_self_dual {r : ℕ}
     (K : Fin r → Matrix (Fin D) (Fin D) ℂ)
     (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
@@ -216,103 +189,28 @@ theorem exists_hermitian_kraus_of_self_dual {r : ℕ}
     (hKdual : ∀ X, T X = ∑ i : Fin r, (K i)ᴴ * X * K i) :
     ∃ (s : ℕ) (L : Fin s → Matrix (Fin D) (Fin D) ℂ),
       (∀ j, (L j)ᴴ = L j) ∧ ∀ X, T X = ∑ j : Fin s, L j * X * (L j)ᴴ := by
-  classical
-  set c : ℂ := ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ with hc
-  have hcstar : star c = c := by
-    rw [hc, star_inv₀, Complex.star_def, Complex.conj_ofReal]
-  have hcc : c * c = (2 : ℂ)⁻¹ := by
-    rw [hc, ← mul_inv, ← Complex.ofReal_mul,
-      Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-    norm_num
-  -- the symmetrized Kraus family `(Kⱼ, Kⱼ†)/√2`
-  set A : Fin r × Bool → Matrix (Fin D) (Fin D) ℂ :=
-    fun p => c • (if p.2 then (K p.1)ᴴ else K p.1) with hA
-  -- the recombination `(a, b) ↦ ((a + b)/√2, i(a - b)/√2)`
-  set W : Matrix Bool Bool ℂ :=
-    fun b b' => if b then (if b' then -Complex.I else Complex.I) else 1 with hW
-  have hWunit : Wᴴ * W = (2 : ℂ) • (1 : Matrix Bool Bool ℂ) := by
-    ext b b'
-    change (∑ x : Bool, star (W x b) * W x b') =
-      (2 : ℂ) * (if b = b' then 1 else 0)
-    cases b <;> cases b' <;>
-      simp [hW, Complex.I_mul_I] <;>
-      norm_num
-  set U : Matrix (Fin r × Bool) (Fin r × Bool) ℂ :=
-    (1 : Matrix (Fin r) (Fin r) ℂ) ⊗ₖ (c • W) with hU
-  have hUunit : Uᴴ * U = 1 := by
-    have hV : (c • W)ᴴ * (c • W) = 1 := by
-      rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, hWunit,
-        smul_smul, smul_smul, hcstar, hcc]
-      norm_num
-    rw [hU, Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
-      Matrix.conjTranspose_one, Matrix.one_mul, hV, Matrix.one_kronecker_one]
-  set B : Fin r × Bool → Matrix (Fin D) (Fin D) ℂ :=
-    fun p => ∑ q : Fin r × Bool, U p q • A q with hB
-  have hAtrue : ∀ i : Fin r, A (i, true) = c • (K i)ᴴ := by intro i; simp [hA]
-  have hAfalse : ∀ i : Fin r, A (i, false) = c • K i := by intro i; simp [hA]
-  have hexp : ∀ (i : Fin r) (b : Bool),
-      B (i, b) = (c * W b true) • A (i, true) + (c * W b false) • A (i, false) := by
-    intro i b
-    rw [hB]
-    simp only [hU, Matrix.kroneckerMap_apply, Matrix.one_apply, Matrix.smul_apply,
-      smul_eq_mul, ite_mul, one_mul, zero_mul, ite_smul, zero_smul,
-      Fintype.sum_prod_type, Fintype.sum_bool, Finset.sum_add_distrib,
-      Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-  have hBfalse : ∀ i : Fin r, B (i, false) = ((2 : ℂ)⁻¹) • (K i + (K i)ᴴ) := by
-    intro i
-    have hW1 : W false true = 1 := by simp [hW]
-    have hW2 : W false false = 1 := by simp [hW]
-    rw [hexp i false, hW1, hW2, hAtrue i, hAfalse i]
-    simp only [mul_one, smul_smul, hcc]
+  let L : Fin r ⊕ Fin r → Matrix (Fin D) (Fin D) ℂ :=
+    Sum.elim (fun i ↦ (ℜ (K i) : Matrix (Fin D) (Fin D) ℂ)) fun i ↦ ℑ (K i)
+  have hL (p : Fin r ⊕ Fin r) : (L p)ᴴ = L p := by
+    rcases p with i | i
+    exacts [(ℜ (K i)).property, (ℑ (K i)).property]
+  refine ⟨r + r, L ∘ finSumFinEquiv.symm, fun j ↦ hL _, fun X ↦ ?_⟩
+  have hterm (i : Fin r) : K i * X * (K i)ᴴ + (K i)ᴴ * X * K i =
+      (2 : ℂ) • (L (.inl i) * X * L (.inl i) + L (.inr i) * X * L (.inr i)) := by
+    have hK : K i = L (.inl i) + Complex.I • L (.inr i) :=
+      (realPart_add_I_smul_imaginaryPart (K i)).symm
+    rw [hK, conjTranspose_add, conjTranspose_smul, hL, hL, Complex.star_def, Complex.conj_I]
+    simp only [Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul, smul_add,
+      neg_smul, smul_neg, Matrix.neg_mul, Matrix.mul_neg, smul_smul, Complex.I_mul_I]
     module
-  have hBtrue : ∀ i : Fin r, B (i, true) = (Complex.I / 2) • (K i - (K i)ᴴ) := by
-    intro i
-    have hW1 : W true true = -Complex.I := by simp [hW]
-    have hW2 : W true false = Complex.I := by simp [hW]
-    rw [hexp i true, hW1, hW2, hAtrue i, hAfalse i]
-    simp only [smul_smul]
-    rw [show c * -Complex.I * c = -(Complex.I * (c * c)) by ring,
-      show c * Complex.I * c = Complex.I * (c * c) by ring, hcc]
-    module
-  have hBherm : ∀ p : Fin r × Bool, (B p)ᴴ = B p := by
-    rintro ⟨i, b⟩
-    cases b with
-    | false =>
-        rw [hBfalse i, Matrix.conjTranspose_smul, Matrix.conjTranspose_add,
-          Matrix.conjTranspose_conjTranspose,
-          show star ((2 : ℂ)⁻¹) = (2 : ℂ)⁻¹ by norm_num, add_comm]
-    | true =>
-        rw [hBtrue i, Matrix.conjTranspose_smul, Matrix.conjTranspose_sub,
-          Matrix.conjTranspose_conjTranspose,
-          show star (Complex.I / 2) = -(Complex.I / 2) by
-            simp [Complex.conj_I, neg_div], neg_smul, ← smul_neg,
-          neg_sub]
-  have hAB : ∀ X : Matrix (Fin D) (Fin D) ℂ,
-      ∑ p : Fin r × Bool, B p * X * (B p)ᴴ =
-        ∑ q : Fin r × Bool, A q * X * (A q)ᴴ :=
-    kraus_same_map_of_unitary_combination B A U hUunit fun p => rfl
-  have hAT : ∀ X : Matrix (Fin D) (Fin D) ℂ,
-      ∑ q : Fin r × Bool, A q * X * (A q)ᴴ = T X := by
-    intro X
-    have hterm : ∀ i : Fin r,
-        A (i, true) * X * (A (i, true))ᴴ + A (i, false) * X * (A (i, false))ᴴ =
-          ((2 : ℂ)⁻¹) • ((K i)ᴴ * X * K i) + ((2 : ℂ)⁻¹) • (K i * X * (K i)ᴴ) := by
-      intro i
-      rw [hAtrue i, hAfalse i]
-      simp only [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-        Matrix.conjTranspose_conjTranspose, hcstar, hcc]
-    rw [Fintype.sum_prod_type]
-    simp only [Fintype.sum_bool, hterm]
-    rw [Finset.sum_add_distrib, ← Finset.smul_sum, ← Finset.smul_sum, ← hK X,
-      ← hKdual X, ← add_smul]
-    norm_num
-  refine ⟨r * 2, fun m =>
-    B (((Equiv.prodCongr (Equiv.refl (Fin r)) finTwoEquiv.symm).trans
-      finProdFinEquiv).symm m), fun m => hBherm _, fun X => ?_⟩
-  rw [← hAT X, ← hAB X]
-  exact (Equiv.sum_comp
-    ((Equiv.prodCongr (Equiv.refl (Fin r)) finTwoEquiv.symm).trans finProdFinEquiv).symm
-    fun p => B p * X * (B p)ᴴ).symm
+  have h2 : (2 : ℂ) • T X = (2 : ℂ) • ∑ p, L p * X * (L p)ᴴ := by
+    rw [two_smul]
+    nth_rw 2 [hKdual X]
+    rw [hK X, ← Finset.sum_add_distrib, Fintype.sum_sum_type, ← Finset.sum_add_distrib,
+      Finset.smul_sum]
+    exact Finset.sum_congr rfl fun i _ ↦ by rw [hterm, hL, hL]
+  rw [smul_right_injective _ (two_ne_zero' ℂ) h2]
+  exact (Equiv.sum_comp finSumFinEquiv.symm fun p ↦ L p * X * (L p)ᴴ).symm
 
 /-! ### The self-dual channel proposition -/
 
@@ -337,19 +235,22 @@ theorem self_dual_tfae {ι : Type*} [Finite ι] [DecidableEq ι]
         (∀ j, (K j)ᴴ = K j) ∧ ∀ X, T X = ∑ j : Fin r, K j * X * (K j)ᴴ
     ] := by
   tfae_have h21 : 2 ↔ 1 :=
-    transferMatrixOfBasis_isHermitian_iff hσ hT.map_conjTranspose
+    transferMatrixOfBasis_isHermitian_iff hσ (IsPositiveMap.map_conjTranspose hT.isPositiveMap)
   tfae_have h31 : 3 → 1 := by
     rintro ⟨r, K, hherm, hK⟩
+    have hTeq : T = Kraus.mapLM K := LinearMap.ext hK
     refine LinearMap.ext fun X => ?_
-    rw [traceAdjointMap_of_kraus K T hK X, hK X]
+    rw [hTeq, Kraus.traceAdjointMap_mapLM, Kraus.adjointMapLM_apply, Kraus.adjointMap_apply,
+      Kraus.mapLM_apply, Kraus.map_apply]
     exact Finset.sum_congr rfl fun i _ => by rw [hherm i]
   tfae_have h13 : 1 → 3 := by
     intro h1
     obtain ⟨r, K, hK⟩ := hT
+    have hTeq : T = Kraus.mapLM K := LinearMap.ext hK
     have hKdual : ∀ X, T X = ∑ i : Fin r, (K i)ᴴ * X * K i := by
       intro X
       conv_lhs => rw [← h1]
-      exact traceAdjointMap_of_kraus K T hK X
+      rw [hTeq, Kraus.traceAdjointMap_mapLM, Kraus.adjointMapLM_apply, Kraus.adjointMap_apply]
     exact exists_hermitian_kraus_of_self_dual K T hK hKdual
   tfae_finish
 
@@ -377,5 +278,6 @@ theorem transferMatrix_isHermitian_iff_traceAdjointMap_eq_self
     (hT : IsCPMap T) :
     (transferMatrix T).IsHermitian ↔ Matrix.traceAdjointMap T = T := by
   change (transferMatrix T)ᴴ = transferMatrix T ↔ _
-  rw [transferMatrix_conjTranspose_eq_traceAdjointMap T hT.map_conjTranspose]
+  rw [transferMatrix_conjTranspose_eq_traceAdjointMap T
+    (IsPositiveMap.map_conjTranspose hT.isPositiveMap)]
   exact ⟨fun h => transferMatrix_injective h, fun h => by rw [h]⟩

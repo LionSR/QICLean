@@ -52,7 +52,7 @@ import QICLean
 
 ### States, channels, and entanglement (Wolf Ch. 1–4)
 
-- **Foundations of finite-dimensional quantum mechanics:** density matrices, partial traces, POVMs and measurements, the Schmidt decomposition, purification and steering, and Wigner's theorem (`wigner_rigidity`, `wolf_wigner_pureStateMatrix`).
+- **Foundations of finite-dimensional quantum mechanics:** density matrices, partial traces, POVMs and measurements, the Schmidt decomposition, purification and steering, and Wigner's theorem (`wigner_rigidity_fin`, `wolf_wigner_pureStateMatrix`).
 - **Channel representations and normal forms:** positive and completely positive maps (`IsPositiveMap`, `IsCPMap`, `IsChannel`), the Choi–Jamiołkowski correspondence, Kraus representation and freedom, Stinespring dilation (`stinespring_schrodinger_representation`, `stinespring_dual_representation`), Lorentz normal form, and Koashi–Imoto decompositions.
 - **Entanglement and conic structure:** positive-but-not-completely-positive maps, entanglement witnesses, Schmidt number, separability, partial transpose and reduction criteria, operator systems, and duality for conic and semidefinite programs.
 
@@ -82,12 +82,12 @@ theorem strongSubadditivity
     (ρ_ABC : Matrix (Fin dA × Fin dB × Fin dC)
       (Fin dA × Fin dB × Fin dC) ℂ)
     (hρ_dm : ρ_ABC.PosSemidef ∧ ρ_ABC.trace = 1) :
-    Entropy.vonNeumannEntropy ρ_ABC hρ_dm.1.isHermitian
-      + Entropy.vonNeumannEntropy (traceAC_ABC ρ_ABC)
+    vonNeumannEntropy ρ_ABC hρ_dm.1.isHermitian
+      + vonNeumannEntropy (traceAC_ABC ρ_ABC)
           (traceAC_ABC_isHermitian hρ_dm.1.isHermitian)
-      ≤ Entropy.vonNeumannEntropy (traceC_ABC ρ_ABC)
+      ≤ vonNeumannEntropy (traceC_ABC ρ_ABC)
           (traceC_ABC_isHermitian hρ_dm.1.isHermitian)
-        + Entropy.vonNeumannEntropy (traceA_ABC ρ_ABC)
+        + vonNeumannEntropy (traceA_ABC ρ_ABC)
             (traceA_ABC_isHermitian hρ_dm.1.isHermitian)
 ```
 
@@ -118,12 +118,7 @@ QICLean is organized into strict acyclic layers enforced by `scripts/check_impor
 | [`QICLean/Circuit`](QICLean/Circuit) | Unitary gates, Kraus and measurement circuits, geometry placement, QFT, phase estimation, and channel protocols. |
 | [`blueprint/`](blueprint), [`docs/`](docs) | Companion mathematical blueprint, layer architecture, getting-started guide, and paper-gap notes (`docs/paper-gaps/`). |
 
-The top-level file `QICLean.lean` and directory aggregators are generated. After adding, moving, or removing a production `.lean` file, regenerate and verify them with:
-
-```bash
-python3 scripts/generate_import_aggregators.py
-python3 scripts/generate_import_aggregators.py --check
-```
+`QICLean.lean` imports every module. After adding, moving, or removing a `.lean` file, run `scripts/check_policies.sh --fix` to update it.
 
 ## Building and using QICLean
 
@@ -188,6 +183,16 @@ leanblueprint web   # or: leanblueprint pdf
 - I. Arad, A. Kitaev, Z. Landau, U. Vazirani, *An area law and sub-exponential algorithm for 1D systems*, [arXiv:1301.1162](https://arxiv.org/abs/1301.1162) (2013).
 - S. Lu, E. Tjoa, J. I. Cirac, *Multi-agent Autoformalization of Tensor Network Theory*, [arXiv:2607.07857](https://arxiv.org/abs/2607.07857) (2026).
 - [Mathlib4](https://github.com/leanprover-community/mathlib4), the Lean 4 mathematics library.
+
+## Citations & Downstream Use
+
+If you use QICLean in your formalization or research, use GitHub's **Cite this repository** button (backed by [`CITATION.cff`](CITATION.cff)) or cite S. Lu, E. Tjoa, and J. I. Cirac ([arXiv:2607.07857](https://arxiv.org/abs/2607.07857)).
+
+- **Axiom Math ([`AxiomMath/AreaLaw2D`](https://github.com/AxiomMath/AreaLaw2D)):** ports 170 of 335 Lean files (48.9k LoC) from QICLean and TNLean (including Schur–Weyl duality, replica, and matrix functional calculus subtrees) with full Apache-2.0 attribution in `NOTICE`.
+- **Conditional information fluctuations ([`certXiv:2612.00093`](https://certxiv.org/abs/certxiv:2612.00093)):** W. Nilsson vendors 50 QICLean modules (including `LiebTraceExponential` and `StrongSubadditivityPosDef`) as a local Lake dependency ([`WillyNilsson/conditional-information-fluctuations`](https://github.com/WillyNilsson/conditional-information-fluctuations)), earning TCB-0 verification on certXiv.
+- **Downstream libraries:** imported as a one-way Lake dependency by [TNLean](https://github.com/LionSR/TNLean), [NPTEnt](https://github.com/LionSR/NPTEnt), [RigorousNN](https://github.com/LionSR/RigorousNN), [LGTLean](https://github.com/LionSR/LGTLean), and [FTQCLean](https://github.com/LionSR/FTQCLean).
+
+See the full impact and source catalog at [sirui-lu.com/projects/qiclean/impact/](https://sirui-lu.com/projects/qiclean/impact/).
 
 ## License
 

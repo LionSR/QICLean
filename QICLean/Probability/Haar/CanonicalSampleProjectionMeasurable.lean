@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.Measurable.MatrixRangeFrameMeasurable
-import QICLean.Probability.Haar.Projection
+module
+
+public import QICLean.Probability.Measurable.MatrixRangeFrameMeasurable
+public import QICLean.Probability.Haar.Projection
 
 /-!
 # A joint Borel projector for the existing canonical-frame sampler
@@ -16,6 +18,8 @@ jointly in the input matrix and the unitary. No parallel sampler is defined.
 This supports ALVV, arXiv:1602.08828v2, `l:rs`, lines 530–558, without
 asserting a varying arbitrary-basis map, Haar-law comparison or adaptive law.
 -/
+
+@[expose] public section
 
 open MeasureTheory QICLean.HaarProjection
 open scoped Matrix.Norms.L2Operator
@@ -82,7 +86,7 @@ theorem measurable_rotatedRangeFrame :
   have hunitary : Measurable (fun p : {P : Matrix (Fin d) (Fin d) ℂ // P.rank = r} ×
       unitaryGroup (Fin r) ℂ ↦ (p.2 : Matrix (Fin r) (Fin r) ℂ)) :=
     (show Continuous (fun U : unitaryGroup (Fin r) ℂ ↦
-      (U : Matrix (Fin r) (Fin r) ℂ)) from continuous_subtype_val).measurable.comp measurable_snd
+      (U : Matrix (Fin r) (Fin r) ℂ)) from continuous_subtypeVal).measurable.comp measurable_snd
   exact hunitary.eval_matrix.smul hframe
 
 /-- The actual existing canonical-range-basis sampler has a Borel ambient

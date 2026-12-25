@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.ChoiTypeMap.HaNegativePairing
+module
+
+public import QICLean.Channel.ChoiTypeMap.HaNegativePairing
 import QICLean.Channel.ChoiTypeMap.YamagamiPositivity
-import QICLean.Channel.Positive.DecomposablePPT
+import QICLean.Channel.Positive.PositiveSkolemNoether
 
 /-!
 # Indecomposability of Choi-type positive maps
@@ -30,15 +32,17 @@ stronger atomicity theorem is proved in `QICLean.Channel.ChoiTypeMap.Atomic`.
   Theorem 2.1, pp. 593--595][Ha1998AtomicPositiveMaps]
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder
 
 namespace Matrix
 
-variable {d : ℕ} [NeZero d]
+variable {d : ℕ}
 
 /-- **Ha, Theorem 2.1, pp. 593--595.** The factor-swapped PPT witness
 rules out decomposability in the standard-coordinate realization. -/
-theorem choiTypeMapFin_not_isDecomposablePositiveMap
+theorem choiTypeMapFin_not_isDecomposablePositiveMap [NeZero d]
     (hd : 3 ≤ d) {n : ℕ} (hn₁ : 1 ≤ n) (hn₂ : n ≤ d - 2) :
     ¬ IsDecomposablePositiveMap (choiTypeMapFin d n) := by
   have hγ₀ : (0 : ℝ) < 1 / 2 := by norm_num
@@ -56,10 +60,10 @@ theorem choiTypeMapFin_not_isDecomposablePositiveMap
   exact (not_lt_of_ge (Complex.nonneg_iff.mp hscaled).1)
     (choiTypeMapFin_haAGamma_omegaVec_quadraticForm_re_neg hd hn₁ hn₂ hγ₀ hγ₁)
 
-private theorem isKrausCP_reindex {I J : Type*}
-    [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J]
-    (e : I ≃ J) {E : Matrix J J ℂ →ₗ[ℂ] Matrix J J ℂ} (hE : IsKrausCP E) :
-    IsKrausCP ((reindexLinearEquiv ℂ ℂ e e).symm.toLinearMap ∘ₗ E ∘ₗ
+private theorem isCPMap_reindex {I J : Type*}
+    [Fintype I] [Fintype J]
+    (e : I ≃ J) {E : Matrix J J ℂ →ₗ[ℂ] Matrix J J ℂ} (hE : IsCPMap E) :
+    IsCPMap ((reindexLinearEquiv ℂ ℂ e e).symm.toLinearMap ∘ₗ E ∘ₗ
       (reindexLinearEquiv ℂ ℂ e e).toLinearMap) := by
   obtain ⟨r, K, hK⟩ := hE
   refine ⟨r, fun i ↦ reindex e.symm e.symm (K i), fun X ↦ ?_⟩
@@ -84,7 +88,7 @@ private theorem isKrausCP_reindex {I J : Type*}
 The Choi-type map is not decomposable for every source parameter.
 Reindexing a hypothetical CP plus completely copositive decomposition
 would give one for the standard-coordinate map detected above. -/
-theorem choiTypeMap_not_isDecomposablePositiveMap
+theorem choiTypeMap_not_isDecomposablePositiveMap [NeZero d]
     (hd : 3 ≤ d) {n : ℕ} (hn₁ : 1 ≤ n) (hn₂ : n ≤ d - 2) :
     ¬ IsDecomposablePositiveMap (choiTypeMap d n) := by
   intro h
@@ -94,22 +98,22 @@ theorem choiTypeMap_not_isDecomposablePositiveMap
   apply choiTypeMapFin_not_isDecomposablePositiveMap hd hn₁ hn₂
   refine ⟨R.symm.toLinearMap ∘ₗ Ecp ∘ₗ R.toLinearMap,
     R.symm.toLinearMap ∘ₗ Eccp ∘ₗ R.toLinearMap,
-    isKrausCP_reindex e hcp, ?_, ?_⟩
+    isCPMap_reindex e hcp, ?_, ?_⟩
   · have hcomm : (R.symm.toLinearMap ∘ₗ Eccp ∘ₗ R.toLinearMap).comp
         (transposeLinearMapComplex (Fin d)) =
         R.symm.toLinearMap ∘ₗ (Eccp.comp (transposeLinearMapComplex (ZMod d))) ∘ₗ
           R.toLinearMap := by
       ext X i j
       rfl
-    change IsKrausCP _
+    change IsCPMap _
     rw [hcomm]
-    exact isKrausCP_reindex e hccp
+    exact isCPMap_reindex e hccp
   · ext X i j
     simp [choiTypeMapFin, hsum, R, e]
 
 /-- **Wolf, Example 3.1, Equation (3.20).** For `d ≥ 3` and
 `1 ≤ n ≤ d - 2`, the Choi-type map is positive and indecomposable. -/
-theorem choiTypeMap_isIndecomposable
+theorem choiTypeMap_isIndecomposable [NeZero d]
     (hd : 3 ≤ d) {n : ℕ} (hn₁ : 1 ≤ n) (hn₂ : n ≤ d - 2) :
     IsIndecomposablePositiveMap (choiTypeMap d n) :=
   ⟨choiTypeMap_isPositiveMap hd hn₁ hn₂,

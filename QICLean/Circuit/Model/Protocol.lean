@@ -3,8 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core
-import QICLean.ManyBody.Sites.Block
+module
+
+public import QICLean.Circuit.Core.Channel
+public import QICLean.Circuit.Core.Circuit
+public import QICLean.Circuit.Core.Cost
+public import QICLean.Circuit.Core.Dimension
+public import QICLean.Circuit.Core.Layer
+public import QICLean.Circuit.Core.LayerDual
+public import QICLean.ManyBody.Sites.Block
+public import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Circuit.Core.LightCone
 
 /-!
 # Protocols
@@ -35,7 +44,7 @@ blocks of a map of sites, read on the sites.
   `QuantumCircuit.IsBoundedProtocol.comp` — composition, with additive depth.
 * `QuantumCircuit.IsAdaptiveProtocol.step` — classical feedforward: a layer followed by
   adaptive protocols depending on its outcome.
-* `QuantumCircuit.IsAdaptiveProtocol.isKrausCPTP`, `QuantumCircuit.IsProtocol.isKrausCPTP` —
+* `QuantumCircuit.IsAdaptiveProtocol.isChannel`, `QuantumCircuit.IsProtocol.isChannel` —
   protocols realise channels.
 * `QuantumCircuit.IsConversion.trans`, `QuantumCircuit.IsConversion.density`,
   `QuantumCircuit.IsAdaptiveConversion.trans`, `QuantumCircuit.IsAdaptiveConversion.density` —
@@ -63,6 +72,8 @@ the light-cone statements take positivity of the costs of the cells for the ring
 `1`; `IsBlockedLocalChannelConversion` and `IsBondChannelPreparedInDepth` are not carried (the
 blocked state is written out, and the second is a conversion of a product input).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped ComplexOrder
@@ -218,17 +229,17 @@ theorem IsAdaptiveProtocol.step {T : ℕ}
     simp [Circuit.map_step, hm]
 
 /-- An adaptive protocol is trace-preserving and completely positive. -/
-theorem IsAdaptiveProtocol.isKrausCPTP [∀ s, DecidableEq (Z s)] {T : ℕ}
+theorem IsAdaptiveProtocol.isChannel {T : ℕ}
     {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (h : IsAdaptiveProtocol Γ T Φ) : IsKrausCPTP Φ := by
+    (h : IsAdaptiveProtocol Γ T Φ) : IsChannel Φ := by
   obtain ⟨c, hTP, -, rfl⟩ := h
-  exact c.isKrausCPTP_map _ hTP
+  exact c.isChannel_map _ hTP
 
 /-- A protocol is trace-preserving and completely positive. -/
-theorem IsProtocol.isKrausCPTP [∀ s, DecidableEq (Z s)] {T : ℕ}
+theorem IsProtocol.isChannel {T : ℕ}
     {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (h : IsProtocol Γ T Φ) : IsKrausCPTP Φ :=
-  h.adaptive.isKrausCPTP
+    (h : IsProtocol Γ T Φ) : IsChannel Φ :=
+  h.adaptive.isChannel
 
 /-! ### Conversions -/
 
@@ -269,7 +280,7 @@ theorem IsAdaptiveConversion.density {T : ℕ}
     σ.PosSemidef ∧ σ.trace = 1 := by
   classical
   obtain ⟨Φ, hΦ, rfl⟩ := h
-  exact ⟨hΦ.isKrausCPTP.map_posSemidef hρ.1, (hΦ.isKrausCPTP.trace_map ρ).trans hρ.2⟩
+  exact ⟨hΦ.isChannel.map_posSemidef hρ.1, (hΦ.isChannel.tp ρ).trans hρ.2⟩
 
 /-- A conversion maps density matrices to density matrices. -/
 theorem IsConversion.density {T : ℕ}

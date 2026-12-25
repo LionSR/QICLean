@@ -3,11 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Coherent.MarkedSymbol
-import QICLean.Representation.SchurWeyl.StarOperator
-import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Sites.RegionState
+module
+
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.Representation.Coherent.MarkedSymbol
+public import QICLean.Representation.SchurWeyl.StarOperator
+import Mathlib.Data.Fintype.CardEmbedding
 
 /-!
 # The marked symbol of a star operator
@@ -37,6 +38,8 @@ and deduces that the star operator `J_{Q,k} = k⁻¹ ∑_{j<k-1} U_Q((j, k-1))` 
   Lemma 6.4 (`lem:symbol`), section file `05-replicas.tex`, lines 776–796.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation Finset Entropy
 open scoped Kronecker Matrix.Norms.L2Operator InnerProductSpace

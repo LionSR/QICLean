@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Order.DensityMatrix
+public import QICLean.Channel.KrausMap.KrausCPTP
 import QICLean.Analysis.Order.ProjectionQuadraticBound
-import QICLean.Analysis.Order.DensityMatrix
 import QICLean.Channel.KrausMap.SupportCompletion
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
@@ -45,7 +48,7 @@ works.
 ## Main results
 
 * `Matrix.conditionNumber` — Wolf's $\kappa(X) = \|X\|_\infty\|X^{-1}\|_\infty$.
-* `Matrix.exists_isKrausCP_unital_map_smul_iff_conditionNumber_le` — Wolf's
+* `Matrix.exists_isCPMap_unital_map_smul_iff_conditionNumber_le` — Wolf's
   Lemma (8.93).
 
 ## References
@@ -54,6 +57,8 @@ Michael M. Wolf, *Quantum Channels & Operations: Guided Tour* (July 5, 2012),
 Chapter 8, Lemma before Eq. (8.93) and its proof, Eqs. (8.93)–(8.95);
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 1045–1072.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
@@ -172,16 +177,8 @@ lemma PosDef.inv_norm_inv_spec [NeZero d] {A : Matrix (Fin d) (Fin d) ℂ} (hA :
 lemma trace_singleKrausMap_pureStateProj {ψ : Fin d → ℂ} (hψ : IsUnitVector ψ)
     (X : Matrix (Fin d) (Fin d) ℂ) :
     (singleKrausMap (pureStateProj ψ) X).trace = star ψ ⬝ᵥ (X *ᵥ ψ) := by
-  have hunit : star ψ ⬝ᵥ ψ = 1 := hψ
-  have hherm : (pureStateProj ψ)ᴴ = pureStateProj ψ := by
-    rw [pureStateProj, conjTranspose_vecMulVec]
-    congr 1
-    ext p
-    simp
-  have hidem : pureStateProj ψ * pureStateProj ψ = pureStateProj ψ := by
-    rw [pureStateProj, vecMulVec_mul_vecMulVec,
-      show (fun p => star (ψ p)) ⬝ᵥ ψ = 1 from hunit, one_smul]
-  rw [singleKrausMap_apply, hherm, Matrix.trace_mul_cycle, hidem, pureStateProj,
+  rw [singleKrausMap_apply, (pureStateProj_mem_densityMatrices hψ).1.isHermitian.eq,
+    Matrix.trace_mul_cycle, hψ.pureStateProj_mul_self, pureStateProj,
     vecMulVec_mul, trace_vecMulVec, dotProduct_comm, ← dotProduct_mulVec]
   rfl
 
@@ -199,9 +196,9 @@ lemma measurePrepareMap_apply {ψ : Fin d → ℂ} (hψ : IsUnitVector ψ)
 
 /-- Measure-and-prepare is completely positive when the prepared matrix is
 positive semidefinite. -/
-lemma measurePrepareMap_isKrausCP (ψ : Fin d → ℂ) {Q : Matrix (Fin d') (Fin d') ℂ}
-    (hQ : Q.PosSemidef) : IsKrausCP (measurePrepareMap ψ Q) :=
-  isKrausCP_comp (singleKrausMap_isKrausCP _) (tracePrepareMap_isKrausCP Q hQ)
+lemma measurePrepareMap_isCPMap (ψ : Fin d → ℂ) {Q : Matrix (Fin d') (Fin d') ℂ}
+    (hQ : Q.PosSemidef) : IsCPMap (measurePrepareMap ψ Q) :=
+  (tracePrepareMap_isCPMap Q hQ).comp (singleKrausMap_isCPMap _)
 
 /-! ### Wolf's Lemma (8.93) -/
 
@@ -301,11 +298,11 @@ $T(P) = \lambda P'$ for some $\lambda > 0$ if and only if
 $\kappa(P) \ge \kappa(P')$, where $\kappa(X) = \|X\|_\infty \|X^{-1}\|_\infty$.
 
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 1045–1072. -/
-theorem exists_isKrausCP_unital_map_smul_iff_conditionNumber_le
+theorem exists_isCPMap_unital_map_smul_iff_conditionNumber_le
     {P : Matrix (Fin d) (Fin d) ℂ} {P' : Matrix (Fin d') (Fin d') ℂ}
     (hP : P.PosDef) (hP' : P'.PosDef) :
     (∃ T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ,
-        IsKrausCP T ∧ T 1 = 1 ∧ ∃ lam : ℝ, 0 < lam ∧ T P = lam • P') ↔
+        IsCPMap T ∧ T 1 = 1 ∧ ∃ lam : ℝ, 0 < lam ∧ T P = lam • P') ↔
       conditionNumber P' ≤ conditionNumber P := by
   constructor
   · rintro ⟨T, hT, hunital, lam, hlam, hTP⟩
@@ -373,7 +370,7 @@ theorem exists_isKrausCP_unital_map_smul_iff_conditionNumber_le
         _ = lam • (m' • 1) := by rw [smul_smul]
         _ ≤ lam • P' := smul_le_smul_of_nonneg_left hm'P' hlam.le
     refine ⟨measurePrepareMap ψ₁ Q₁ + measurePrepareMap ψ₂ Q₂,
-      (measurePrepareMap_isKrausCP ψ₁ hQ₁).add (measurePrepareMap_isKrausCP ψ₂ hQ₂),
+      (measurePrepareMap_isCPMap ψ₁ hQ₁).add (measurePrepareMap_isCPMap ψ₂ hQ₂),
       ?_, lam, hlam, ?_⟩
     · rw [LinearMap.add_apply, measurePrepareMap_apply hψ₁, measurePrepareMap_apply hψ₂,
         one_mulVec, one_mulVec, show star ψ₁ ⬝ᵥ ψ₁ = 1 from hψ₁,
@@ -394,11 +391,11 @@ theorem exists_isKrausCP_unital_map_smul_iff_conditionNumber_le
       le_antisymm hPM (heq ▸ hmP)
     have hM'm' : M' ≤ m' := by
       rw [heq] at hκ
-      nlinarith
+      nlinarith only [hκ, hm, hmM]
     have hP'eq : P' = M' • (1 : Matrix (Fin d') (Fin d') ℂ) :=
       le_antisymm hP'M' ((le_antisymm hm'M' hM'm') ▸ hm'P')
     refine ⟨measurePrepareMap ψ₂ 1,
-      measurePrepareMap_isKrausCP ψ₂ Matrix.PosSemidef.one, ?_, lam, hlam, ?_⟩
+      measurePrepareMap_isCPMap ψ₂ Matrix.PosSemidef.one, ?_, lam, hlam, ?_⟩
     · rw [measurePrepareMap_apply hψ₂, one_mulVec, show star ψ₂ ⬝ᵥ ψ₂ = 1 from hψ₂,
         one_smul]
     · rw [measurePrepareMap_apply hψ₂, dotProduct_mulVec_of_mulVec_eq hψ₂ hPψ₂, hP'eq,

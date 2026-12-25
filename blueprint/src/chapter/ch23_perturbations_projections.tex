@@ -30,6 +30,24 @@ map $T$.
     standard basis vectors.
 \end{proof}
 
+\begin{lemma}[Differentiability of injective range projectors]
+    \label{lem:smooth_injective_range_projector}
+    \lean{ContinuousLinearMap.contDiffOn_range_starProjection_of_injective}
+    \leanok
+    Let $E$ be a finite-dimensional Hilbert space, $F$ a Hilbert space, $S$ a
+    subset of a real normed space, and $T_x\colon E\to F$, $x\in S$, a family of
+    injective bounded maps that is $n$ times continuously differentiable on $S$,
+    for $n\le\infty$. Then $x\mapsto P_{T_x}$ is $n$ times continuously
+    differentiable on $S$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    On $S$ the projection is $T_x(T_x^\dagger T_x)^{-1}T_x^\dagger$. The adjoint
+    is a bounded real-linear map, the composition of bounded maps is a bounded
+    bilinear map, and inversion is infinitely differentiable at the invertible
+    elements of a Banach algebra.
+\end{proof}
+
 \begin{lemma}[Supported Gram inverses and range projections]
     \label{thm:supported_gram_projector_cancellation}
     \lean{ContinuousLinearMap.comp_supportedGramInverse_adjoint_eq_starProjection,
@@ -209,32 +227,52 @@ map $T$.
     Let $\Psi$ be a unit vector in a finite-dimensional complex Euclidean
     space and set $P_\Psi=\ketbra{\Psi}{\Psi}$.
     \begin{enumerate}
-        \item If $O$ is self-adjoint with $\|(I-P_\Psi)O\Psi\|\le\delta$,
-              then $\|P_\Psi O-\langle\Psi,O\Psi\rangle P_\Psi\|\le\delta$.
+        \item If $O$ is self-adjoint, then
+              $\|P_\Psi O-P_\Psi\|\le\|\Psi-O\Psi\|$.
         \item If $\|O_B Z-P_\Psi\|\le\varepsilon$ with $\|O_B\|\le1$, then
               $\|O_B Z\Psi-\Psi\|\le\varepsilon$ and $\|Z\Psi\|\ge1-\varepsilon$.
               When $Z$ is an orthogonal projection, $\|(I-Z)\Psi\|\le\varepsilon$,
               $\|O_B\Psi\|\ge1-2\varepsilon$, and
               $\operatorname{Re}\langle\Psi,O_B^\dagger O_B\Psi\rangle\ge(1-2\varepsilon)^2$
               (for $2\varepsilon\le1$).
-        \item When $Z=O_LO_R$ for commuting orthogonal projections $O_L,O_R$,
-              $\|O_LO_R\Psi\|^2\ge1-\varepsilon^2$ implies both
-              $\operatorname{Re}\langle\Psi,O_L\Psi\rangle\ge1-\varepsilon^2$
-              and $\operatorname{Re}\langle\Psi,O_R\Psi\rangle\ge1-\varepsilon^2$.
-        \item For a factored approximation of $P_\Psi$ by a middle contraction
-              and commuting positive outer contractions, inner products against
-              $\Psi$ are perturbed by the operator-norm factorization defect
-              plus the outer expectation defects~\cite{Hastings2007AreaLaw}.
+        \item For commuting orthogonal projections $O_L,O_R$,
+              $\|O_LO_R\Psi\|^2$ is at most
+              $\operatorname{Re}\langle\Psi,O_L\Psi\rangle$ and at most
+              $\operatorname{Re}\langle\Psi,O_R\Psi\rangle$. If moreover
+              $\|O_BO_LO_R-P_\Psi\|\le\varepsilon$ for some matrix $O_B$,
+              both expectations are at least $1-\varepsilon^2$.
+        \item Let $O_B,O_L,O_R$ be positive semidefinite contractions with
+              $\|O_BO_LO_R-P_\Psi\|\le\varepsilon$, and let $A,B_L,B_R$ be
+              contractions with $B_L\Psi=B_R\Psi$. Suppose that $O_B$ commutes
+              with $A$, $O_R$ with $B_L$, $O_L$ with $B_R$, and $O_L$ with
+              $O_R$. Then
+              \begin{align}
+                  \bigl|\langle\Psi,AB_L\Psi\rangle
+                  -\langle\Psi,A\Psi\rangle\langle\Psi,B_L\Psi\rangle\bigr|
+                   & \le3\sqrt{2\varepsilon}+\varepsilon, \notag
+              \end{align}
+              the estimate in the proof of
+              \cite[Lemma~3]{Hastings2007AreaLaw}.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
     For the first statement, self-adjointness gives
-    $(P_\Psi O-\langle\Psi,O\Psi\rangle P_\Psi)^\dagger=(I-P_\Psi)OP_\Psi$,
-    whose norm is $\|(I-P_\Psi)O\Psi\|$. For the second, apply
+    $(P_\Psi O-P_\Psi)^\dagger=(O-I)P_\Psi=\ketbra{(O-I)\Psi}{\Psi}$, whose
+    norm is $\|O\Psi-\Psi\|$. For the second, apply
     $O_BZ-P_\Psi$ to $\Psi$, use the triangle inequality and contractivity of
     $O_B$, and note that for an orthogonal projection $Z$ one has
-    $\|(I-Z)\Psi\|^2=1-\|Z\Psi\|^2$. For commuting orthogonal projections
-    $O_L,O_R$, both $O_L-O_LO_R$ and $O_R-O_LO_R$ are positive semidefinite.
-    The factored inner-product estimate follows by inserting intermediate
-    contractions and applying the triangle and Cauchy--Schwarz inequalities.
+    $(O_BZ-P_\Psi)(I-Z)=-P_\Psi(I-Z)$, of norm $\|(I-Z)\Psi\|$, and
+    $\|Z\Psi\|^2=1-\|(I-Z)\Psi\|^2$. For commuting orthogonal projections
+    $O_L,O_R$, both $O_L-O_LO_R$ and $O_R-O_LO_R$ are positive semidefinite,
+    and the second statement applies to $Z=O_LO_R$.
+
+    For the last statement, each of the three positive contractions $O$ has
+    $\|O\Psi\|\ge1-\varepsilon$, hence
+    $\|O\Psi-\Psi\|\le\sqrt{2\varepsilon}$. Inserting $O_R$ on the right and
+    $O_B$ on the left of $AB_L$ therefore changes the expectation by at most
+    $\sqrt{2\varepsilon}$ each. The commutation relations and
+    $B_L\Psi=B_R\Psi$ turn the result into the expectation of
+    $AO_BO_RB_R$, and inserting $O_L$ on the right costs a third
+    $\sqrt{2\varepsilon}$ and gives $A(O_BO_LO_R)B_R$. Replacing the middle
+    product by $P_\Psi$ costs $\varepsilon$.
 \end{proof}

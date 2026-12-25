@@ -3,10 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Majorization.VectorSubmajorization
+module
+
+public import QICLean.Analysis.Majorization.VectorSubmajorization
+public import Mathlib.Analysis.Convex.Jensen
+public import Mathlib.Analysis.Matrix.Spectrum
 import QICLean.Analysis.Isometry.PolarUnitaryCorrection
 import QICLean.Analysis.TraceNorm.TraceNormAbs
-import Mathlib.Analysis.Convex.Jensen
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Unitarily invariant norms and Ky Fan dominance
@@ -44,6 +48,8 @@ which bounds `N B = N (diag s(B))` by `N (diag z)`.
   (Ky Fan dominance), lines 133--134.
 -/
 
+@[expose] public section
+
 open Finset
 open scoped BigOperators ComplexOrder
 
@@ -73,7 +79,7 @@ theorem singularValues_nonneg (A : Matrix (Fin d) (Fin d) ℂ) (i : Fin d) :
 /-- The **Ky Fan `k`-norm** `‖A‖_(k)`: the sum of the `k` largest singular values of `A`,
 counted with multiplicity. Wolf §8.1, `ch08_distance_measures.tex` lines 70--74. -/
 noncomputable def kyFanNorm (A : Matrix (Fin d) (Fin d) ℂ) (k : ℕ) : ℝ :=
-  TNLean.vectorPrefix (TNLean.decreasingSort (singularValues A)) k
+  Majorization.vectorPrefix (Majorization.decreasingSort (singularValues A)) k
 
 /-- Singular value decomposition `A = U diag(s(A)) V` with unitary `U, V`, from the polar
 decomposition `A = W √(A†A)` and the spectral decomposition of `A†A`. -/
@@ -89,6 +95,18 @@ theorem exists_unitary_mul_diagonal_singularValues_mul (A : Matrix (Fin d) (Fin 
   rw [IsHermitian.cfc, Unitary.conjStarAlgAut_apply]
   simp only [Matrix.mul_assoc]
   rfl
+
+open scoped Matrix.Norms.L2Operator in
+/-- Every singular value is at most the operator norm. -/
+theorem singularValues_le_l2_opNorm (A : Matrix (Fin d) (Fin d) ℂ) (i : Fin d) :
+    singularValues A i ≤ ‖A‖ := by
+  obtain ⟨U, hU, V, hV, hSVD⟩ := exists_unitary_mul_diagonal_singularValues_mul A
+  have hnorm : ‖A‖ = ‖fun j ↦ (singularValues A j : ℂ)‖ := by
+    conv_lhs => rw [hSVD]
+    rw [CStarRing.norm_mul_mem_unitary _ hV, CStarRing.norm_mem_unitary_mul _ hU,
+      l2_opNorm_diagonal]
+  simpa [hnorm, abs_of_nonneg (singularValues_nonneg A i)] using
+    norm_le_pi_norm (fun j ↦ (singularValues A j : ℂ)) i
 
 namespace IsUnitarilyInvariantNorm
 
@@ -222,7 +240,7 @@ theorem diagonal_le_of_abs_le {x z : Fin d → ℝ} (h : ∀ i, |x i| ≤ |z i|)
 /-- **Ky Fan dominance for vectors.** If `x ≥ 0` is weakly submajorized by `y`, then
 `N (diag x) ≤ N (diag y)`. -/
 theorem diagonal_le_of_vectorSubmajorized {x y : Fin d → ℝ} (hx : ∀ i, 0 ≤ x i)
-    (hxy : TNLean.VectorSubmajorized x y) : N (diagR x) ≤ N (diagR y) := by
+    (hxy : Majorization.VectorSubmajorized x y) : N (diagR x) ≤ N (diagR y) := by
   obtain ⟨z, hz, hle⟩ := hxy.exists_majorized_ge
   obtain ⟨_, ⟨σ, rfl⟩, hσ⟩ := (hN.convexOn_diagonal).exists_ge_of_mem_convexHull
     (Set.subset_univ _) hz.mem_convexHull_permutations

@@ -3,11 +3,15 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.Norm.FrobeniusHilbert
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import Mathlib.Analysis.CStarAlgebra.Matrix
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Dimension-independent rectangular probability weights
@@ -23,6 +27,8 @@ approximation of gapped square-grid ground states*, Theorem 5.2,
 `04-compression.tex:383–538`, especially `eq:compression-dimension-free`.
 No OpenAI Lean code is copied or adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder
 
@@ -135,7 +141,7 @@ theorem sum_sqrt_probability_mul_le_one
   have ham : ∀ i j, Real.sqrt (p i) * Real.sqrt (q j) ≤ (p i + q j) / 2 := by
     intro i j
     have hs := sq_nonneg (Real.sqrt (p i) - Real.sqrt (q j))
-    nlinarith [Real.sq_sqrt (hp i), Real.sq_sqrt (hq j)]
+    linarith [Real.sq_sqrt (hp i), Real.sq_sqrt (hq j)]
   calc
     (∑ i, ∑ j, Real.sqrt (p i) * Real.sqrt (q j) * a i j) ≤
         ∑ i, ∑ j, ((p i + q j) / 2) * a i j :=
@@ -210,13 +216,13 @@ theorem norm_trace_conjTranspose_mul_sq_le_frobeniusNormSq
 /-- The independent two-weight rectangular trace/Hilbert--Schmidt estimate.
 Theorem 5.2, `eq:compression-quarter-powers`: trace-one nonnegative diagonal
 weights, arbitrary rectangular complex matrix, zeros allowed, no rank factor. -/
-theorem rectangularTraceNorm_halfWeighted_le
+theorem traceNorm_halfWeighted_le
     (p : m → ℝ) (q : n → ℝ) (W : Matrix m n ℂ)
     (hp : ∀ i, 0 ≤ p i) (hq : ∀ j, 0 ≤ q j)
     (hpsum : ∑ i, p i = 1) (hqsum : ∑ j, q j = 1) :
-    rectangularTraceNorm (halfWeighted p q W) ≤
+    traceNorm (halfWeighted p q W) ≤
       Real.sqrt (frobeniusNormSq (quarterWeighted p q W)) := by
-  apply rectangularTraceNorm_le_of_forall_contraction
+  apply traceNorm_le_of_forall_contraction
   intro U hU
   rw [trace_halfWeighted_conjTranspose_mul]
   have hcs := norm_trace_conjTranspose_mul_sq_le_frobeniusNormSq
@@ -228,36 +234,6 @@ theorem rectangularTraceNorm_halfWeighted_le
     hcs.trans (by simpa using mul_le_mul_of_nonneg_left hweight hnonneg)
   exact (sq_le_sq₀ (norm_nonneg _) (Real.sqrt_nonneg _)).mp
     (by rwa [Real.sq_sqrt hnonneg])
-
-/-- Hilbert--Schmidt norm form of the dimension-independent contraction
-estimate. Theorem 5.2, `eq:compression-dimension-free`. -/
-theorem sqrt_frobeniusNormSq_quarterWeighted_le_one
-    (p : m → ℝ) (q : n → ℝ) (O : Matrix m n ℂ)
-    (hp : ∀ i, 0 ≤ p i) (hq : ∀ j, 0 ≤ q j)
-    (hpsum : ∑ i, p i = 1) (hqsum : ∑ j, q j = 1) (hO : ‖O‖ ≤ 1) :
-    Real.sqrt (frobeniusNormSq (quarterWeighted p q O)) ≤ 1 := by
-  simpa using Real.sqrt_le_sqrt
-    (frobeniusNormSq_quarterWeighted_le_one p q O hp hq hpsum hqsum hO)
-
-/-- Ordinary full transpose swaps the two quarter weights. It does not
-conjugate scalar coefficients. Theorem 5.2, the transpose step after
-`eq:compression-quarter-powers`. -/
-theorem quarterWeighted_transpose (p : m → ℝ) (q : n → ℝ) (W : Matrix m n ℂ) :
-    quarterWeighted q p Wᵀ = (quarterWeighted p q W)ᵀ := by
-  ext i j
-  simp only [quarterWeighted_apply, transpose_apply]
-  ring
-
-/-- The Hilbert--Schmidt square is invariant under ordinary full rectangular
-transpose. Theorem 5.2, the transpose step after
-`eq:compression-quarter-powers`. -/
-theorem frobeniusNormSq_quarterWeighted_transpose
-    (p : m → ℝ) (q : n → ℝ) (W : Matrix m n ℂ) :
-    frobeniusNormSq (quarterWeighted q p Wᵀ) =
-      frobeniusNormSq (quarterWeighted p q W) := by
-  rw [quarterWeighted_transpose]
-  unfold frobeniusNormSq
-  rw [frobenius_norm_transpose]
 
 /-- The spectral quarter power of a positive-semidefinite matrix, with zero
 eigenvalues permitted, is the diagonal probability quarter power in its

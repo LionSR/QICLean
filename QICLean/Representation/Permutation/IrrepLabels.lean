@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Permutation.PermutationRepresentation
+module
 
+public import QICLean.Representation.Permutation.PermutationRepresentation
+public import Mathlib.LinearAlgebra.Matrix.DotProduct
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.LinearAlgebra.Matrix.DotProduct
 import Mathlib.RepresentationTheory.Maschke
 import Mathlib.RingTheory.SimpleModule.IsAlgClosed
 
@@ -37,6 +38,8 @@ of the labels of `S_k` with partitions.
 * `IrrepLabel.matrixUnit l i j` — the matrix units of the `λ` factor.
 * `IrrepLabel.invStar_centralIdem` — `e_λ` is fixed by the involution `g ↦ g⁻¹`.
 -/
+
+@[expose] public section
 
 open MonoidAlgebra Matrix PermutationRepresentation
 open scoped ComplexOrder

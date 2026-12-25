@@ -3,16 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.ManyBody.Sites.Relabel
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
 import QICLean.Entropy.VonNeumann.SpectralTail
-import QICLean.ManyBody.Entropy.Filter.SchmidtPinning
-import QICLean.Entropy.Conditional.ConditionalEntropy
 import QICLean.Entropy.VonNeumann.Bipartite
 import QICLean.Entropy.StrongSubadditivity.Basic
-import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Sites.Relabel
-import QICLean.ManyBody.Dynamics.Interaction
 import QICLean.ManyBody.Hamiltonian.KroneckerSum
-import QICLean.ManyBody.Hamiltonian.Models
 
 /-!
 # Entropies of regions and strong subadditivity
@@ -56,6 +59,8 @@ Independently written from the manuscript; no upstream Lean proof text is reused
 Moved from TNLean, `TNLean/MPS/AreaLaw/Entropy/LogarithmicAreaLaw.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 section RegionEntropy
 
@@ -240,17 +245,12 @@ section Triple
 
 variable {A B C : Finset V} (hAB : Disjoint A B) (hAC : Disjoint A C) (hBC : Disjoint B C)
 
-omit [Fintype V] in
-/-- `A` is disjoint from `B ∪ C`. -/
-theorem disjoint_union_of_disjoint (hAB : Disjoint A B) (hAC : Disjoint A C) :
-    Disjoint A (B ∪ C) := Finset.disjoint_union_right.mpr ⟨hAB, hAC⟩
-
 /-- The configurations of `A ∪ (B ∪ C)` as triples. -/
 def tripleEquiv : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (A ∪ (B ∪ C))) ≃
     (ManyBody.RegionConfig (fun v ↦ Fin (n v)) A) ×
         ((ManyBody.RegionConfig (fun v ↦ Fin (n v)) B) ×
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) C)) :=
-  (regionUnionEquiv (disjoint_union_of_disjoint hAB hAC)).trans
+  (regionUnionEquiv (Finset.disjoint_union_right.mpr ⟨hAB, hAC⟩)).trans
     (Equiv.prodCongr (Equiv.refl _) (regionUnionEquiv hBC))
 
 omit [Fintype V] in
@@ -324,15 +324,15 @@ theorem partialTraceLeft_tripleState (Ω : EuclideanSpace ℂ (∀ v, Fin (n v))
     partialTraceLeft (tripleState hAB hAC hBC Ω) =
       (ManyBody.regionState Ω (B ∪ C)).submatrix (regionUnionEquiv hBC).symm
         (regionUnionEquiv hBC).symm := by
-  refine eq_of_forall_trace_mul_eq fun N ↦ ?_
+  refine Matrix.ext_iff_trace_mul_right.mpr fun N ↦ ?_
   rw [tripleState, trace_partialTraceLeft_mul, trace_regionState_submatrix_mul,
     trace_regionState_submatrix_mul]
   have h :
       ((1 : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) A)
       (ManyBody.RegionConfig (fun v ↦ Fin (n v)) A) ℂ) ⊗ₖ N).submatrix
       (tripleEquiv hAB hAC hBC) (tripleEquiv hAB hAC hBC) =
-      reindex (regionUnionEquiv (disjoint_union_of_disjoint hAB hAC)).symm
-        (regionUnionEquiv (disjoint_union_of_disjoint hAB hAC)).symm
+      reindex (regionUnionEquiv (Finset.disjoint_union_right.mpr ⟨hAB, hAC⟩)).symm
+        (regionUnionEquiv (Finset.disjoint_union_right.mpr ⟨hAB, hAC⟩)).symm
         ((1 : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) A)
             (ManyBody.RegionConfig (fun v ↦ Fin (n v)) A) ℂ) ⊗ₖ
           N.submatrix (regionUnionEquiv hBC) (regionUnionEquiv hBC)) := by
@@ -347,7 +347,7 @@ theorem partialTraceRight_reassoc_tripleState (Ω : EuclideanSpace ℂ (∀ v, F
     partialTraceRight (reassoc (tripleState hAB hAC hBC Ω)) =
       (ManyBody.regionState Ω (A ∪ B)).submatrix (regionUnionEquiv hAB).symm
         (regionUnionEquiv hAB).symm := by
-  refine eq_of_forall_trace_mul_eq fun M ↦ ?_
+  refine Matrix.ext_iff_trace_mul_right.mpr fun M ↦ ?_
   have hre : reassoc (tripleState hAB hAC hBC Ω) =
       (ManyBody.regionState Ω (A ∪ (B ∪ C))).submatrix
         ((tripleEquiv hAB hAC hBC).trans (Equiv.prodAssoc _ _ _).symm).symm
@@ -405,7 +405,6 @@ theorem regionEntropy_cond_anti {X T' T : Finset V} (hXT : Disjoint X T) (hT' : 
   linarith
 
 end Entropy
-
 
 namespace ManyBody
 
@@ -584,21 +583,14 @@ Hermitian and each supported inside the region `B` or outside it, and let its Ha
 gapped at `E₀` with positive gap and ground space the line through the unit vector `Ω`. Then
 `S_Ω(B) = 0`. Two-dimensional area law, `01-preliminaries.tex`, lines 116–134 (Lemma 2.2). -/
 theorem entropy_eq_zero_of_forall_subset_or_disjoint {Φ : Interaction X S}
-    (hherm : ∀ i, (Φ.term i).IsHermitian) {E₀ Δ : ℝ} (hΔ : 0 < Δ)
+    (hherm : ∀ i, (Φ.term i).IsHermitian) {E₀ Δ : ℝ} (_hΔ : 0 < Δ)
     {Ω : EuclideanSpace ℂ (Config X)} (hΩ : ‖Ω‖ = 1) (hgs : IsGapped Φ.hamiltonian E₀ Δ)
     (hspan : groundSpace Φ.hamiltonian E₀ = Submodule.span ℂ {Ω}) {B : Finset V}
     (hsplit : ∀ i, S i ⊆ B ∨ Disjoint (S i) B) :
     ManyBody.regionEntropy Ω B = 0 := by
   classical
   set c := cutEquiv X B
-  obtain ⟨x₀⟩ : Nonempty (Config X) := by
-    by_contra h
-    rw [not_nonempty_iff] at h
-    have : Ω = 0 := by
-      apply WithLp.ofLp_injective 2
-      funext x
-      exact isEmptyElim x
-    simp [this] at hΩ
+  obtain ⟨x₀⟩ := nonempty_config_of_norm_eq_one hΩ
   set s := Finset.univ.filter fun i ↦ S i ⊆ B
   set Hin := ∑ i ∈ s, Φ.term i
   set Hout := ∑ i ∈ Finset.univ.filter (fun i ↦ ¬ S i ⊆ B), Φ.term i
@@ -617,21 +609,13 @@ theorem entropy_eq_zero_of_forall_subset_or_disjoint {Φ : Interaction X S}
   have hA : Hin = (K ⊗ₖ (1 : Matrix (ComplConfig X B) (ComplConfig X B) ℂ)).submatrix c c := by
     simp [hK, place, reindex_apply, c]
   have hKherm : K.IsHermitian := by
-    have hK' : (K ⊗ₖ (1 : Matrix (ComplConfig X B) (ComplConfig X B) ℂ)).IsHermitian := by
-      have := (hsumH s).submatrix c.symm
-      rwa [show ∑ i ∈ s, Φ.term i = Hin from rfl, hA, submatrix_submatrix,
-        Equiv.self_comp_symm, submatrix_id_id] at this
-    refine IsHermitian.ext fun i j ↦ ?_
-    simpa only [kroneckerMap_apply, one_apply_eq, mul_one] using
-      hK'.apply (i, (c x₀).2) (j, (c x₀).2)
+    rw [show K = Hin.submatrix (fun a ↦ c.symm (a, (c x₀).2)) fun a ↦ c.symm (a, (c x₀).2) by
+      ext; simp [hA]]
+    exact (hsumH s).submatrix _
   have hLherm : L.IsHermitian := by
-    have hL' : ((1 : Matrix (RegionConfig X B) (RegionConfig X B) ℂ) ⊗ₖ L).IsHermitian := by
-      have := (hsumH (Finset.univ.filter fun i ↦ ¬ S i ⊆ B)).submatrix c.symm
-      rwa [show ∑ i ∈ Finset.univ.filter (fun i ↦ ¬ S i ⊆ B), Φ.term i = Hout from rfl, hL,
-        submatrix_submatrix, Equiv.self_comp_symm, submatrix_id_id] at this
-    refine IsHermitian.ext fun i j ↦ ?_
-    simpa only [kroneckerMap_apply, one_apply_eq, one_mul] using
-      hL'.apply ((c x₀).1, i) ((c x₀).1, j)
+    rw [show L = Hout.submatrix (fun b ↦ c.symm ((c x₀).1, b)) fun b ↦ c.symm ((c x₀).1, b) by
+      ext; simp [hL, c]]
+    exact (hsumH _).submatrix _
   have hcut : Φ.hamiltonian.submatrix c.symm c.symm =
       K ⊗ₖ (1 : Matrix (ComplConfig X B) (ComplConfig X B) ℂ) +
         (1 : Matrix (RegionConfig X B) (RegionConfig X B) ℂ) ⊗ₖ L := by
@@ -644,7 +628,7 @@ theorem entropy_eq_zero_of_forall_subset_or_disjoint {Φ : Interaction X S}
   have hn' : ‖LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ c.symm.symm Ω‖ = 1 :=
     (LinearIsometryEquiv.norm_map _ _).trans hΩ
   obtain ⟨-, -, u, w, -, hprod, -, -⟩ :=
-    exists_isGapped_factors_of_kronecker_sum hKherm hLherm hΔ hn' hgs' hspan'
+    exists_isGapped_factors_of_kronecker_sum hKherm hLherm hn' hgs' hspan'
   have hΩc : ∀ p, Ω (c.symm p) = u p.1 * w p.2 := fun p ↦ by
     simpa [LinearIsometryEquiv.piLpCongrLeft_apply, Equiv.piCongrLeft'] using hprod p
   have hρ : regionState Ω B =
@@ -674,7 +658,6 @@ open ManyBody (ChainSupport DomainSupport DomainSupport.toChainSupport
   ChainInteraction DomainInteraction)
 
 open ManyBody (IsGapped groundSpace)
-
 
 section
 

@@ -3,24 +3,27 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Radius.SubperipheralSpectrum
-import Mathlib.Data.Matrix.Basic
-import Mathlib.LinearAlgebra.Matrix.IsDiag
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Fintype.Card
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Lean.Elab.Tactic.Omega
+module
+
+public import QICLean.Spectral.Radius.SubperipheralSpectrum
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Tactic.Cases
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
-import Mathlib.Analysis.CStarAlgebra.Matrix
+
 /-!
 # Upper-triangular power bound — Wolf Eqs. (8.103) and (8.105)
 
@@ -41,6 +44,9 @@ bound on the binomial coefficients, which stays private to this file.
 
 * Wolf (2012), *Quantum Channels & Operations*, Chapter 8
 -/
+
+@[expose] public section
+
 open Matrix
 open scoped BigOperators
 
@@ -277,7 +283,7 @@ lemma countN_snoc_true {n : ℕ} (w : Fin n → Bool) :
     exact Fin.castSucc_ne_last j h
   rw [Finset.card_union_of_disjoint h_disjoint, Finset.card_map, Finset.card_singleton]
 
-lemma wordProd_apply_eq_zero_of_shift [NeZero D] (Λ N : Matrix (Fin D) (Fin D) R)
+lemma wordProd_apply_eq_zero_of_shift (Λ N : Matrix (Fin D) (Fin D) R)
     (hΛ_diag : IsDiag Λ) (hN_sut : IsStrictlyUpperTriangular N)
     {n : ℕ} (w : Fin n → Bool) (i j : Fin D)
     (hshift : (j : ℕ) < (i : ℕ) + countN w) :
@@ -290,7 +296,6 @@ lemma wordProd_apply_eq_zero_of_shift [NeZero D] (Λ N : Matrix (Fin D) (Fin D) 
       simpa [h_countN_zero] using hshift
     have hij : i ≠ j := by
       intro h_eq
-      have : (i : ℕ) = (j : ℕ) := congrArg Fin.val h_eq
       omega
     rw [show w = fun i => False.elim (i.elim0) from Subsingleton.elim _ _]
     simp only [wordProd_zero, Matrix.one_apply, hij, ↓reduceIte]
@@ -318,7 +323,7 @@ lemma wordProd_apply_eq_zero_of_shift [NeZero D] (Λ N : Matrix (Fin D) (Fin D) 
         omega
       rw [ih w' i k hk_shift, zero_mul]
 
-lemma wordProd_eq_zero_of_N_count_ge_D [NeZero D] (Λ N : Matrix (Fin D) (Fin D) R)
+lemma wordProd_eq_zero_of_N_count_ge_D (Λ N : Matrix (Fin D) (Fin D) R)
     (hΛ_diag : IsDiag Λ) (hN_sut : IsStrictlyUpperTriangular N)
     {n : ℕ} (w : Fin n → Bool)
     (hcount : D ≤ countN w) :
@@ -709,7 +714,7 @@ private lemma wolf_eq_103_of_choose_le (ν : RingSeminorm (Matrix (Fin D) (Fin D
     have h_nonneg_extra : 0 ≤ (((D-1 : ℕ) * C : ℕ) : ℝ)
         * (ν Λ) ^ (n - (D-1)) *
       max (ν N) ((ν N) ^ (D-1)) := by positivity
-    nlinarith
+    linarith
   · have h_Dm1_pos : 1 ≤ D - 1 := by
       contrapose! hIcc_empty
       exact Finset.Icc_eq_empty_of_lt (by omega)
@@ -757,7 +762,7 @@ private lemma wolf_eq_103_of_choose_le (ν : RingSeminorm (Matrix (Fin D) (Fin D
               * max (ν N) ((ν N) ^ (D-1)) := by
           rw [Nat.cast_mul, Nat.cast_sub hD1, Nat.cast_one]
           ring
-    nlinarith
+    linarith
 
 end WolfEq103Sum
 

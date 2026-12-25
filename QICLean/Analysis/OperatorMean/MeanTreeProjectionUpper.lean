@@ -3,9 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.OperatorMean.FiniteTree
+module
+
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 import QICLean.Analysis.Logarithm.InversePowerLogJensen
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
 
 /-!
 # A terminal-weighted upper bound in a supplied projection sector
@@ -30,6 +37,8 @@ It also contains the following results.
   `Matrix.MeanTree.mass_rpow_mul_exp_le_norm_rpow_neg_eval_prod_projection_sq`: one supplied
   projection sector across commuting mean-tree bands.
 -/
+
+@[expose] public section
 
 section MeanTreeProjectionUpper
 
@@ -69,12 +78,6 @@ theorem PosSemidef.re_dotProduct_projection_mulVec_le
   rw [hP.isSelfAdjoint.isHermitian.star_mulVec_dotProduct,
     Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
   exact sub_nonneg.mp hreal
-
-private theorem re_inner_toEuclideanLin_eq_dotProduct (A : Matrix n n ℂ)
-    (p : EuclideanSpace ℂ n) :
-    (inner ℂ p (toEuclideanLin A p)).re =
-      (star (WithLp.ofLp p) ⬝ᵥ (A *ᵥ WithLp.ofLp p)).re := by
-  rw [EuclideanSpace.inner_eq_star_dotProduct, Matrix.toLpLin_apply, dotProduct_comm]
 
 private theorem re_inner_normalized (A : Matrix n n ℂ) (v : EuclideanSpace ℂ n) :
     (inner ℂ ((‖v‖⁻¹ : ℂ) • v) (toEuclideanLin A ((‖v‖⁻¹ : ℂ) • v))).re =
@@ -224,12 +227,6 @@ namespace Matrix.MeanTree
 
 variable {n ι : Type*} [Fintype n] [DecidableEq n] [Fintype ι] [DecidableEq ι]
 
-private theorem re_inner_matrix_eq_dotProduct (A : Matrix n n ℂ)
-    (p : EuclideanSpace ℂ n) :
-    (inner ℂ p (toEuclideanLin A p)).re =
-      (star (WithLp.ofLp p) ⬝ᵥ (A *ᵥ WithLp.ofLp p)).re := by
-  rw [EuclideanSpace.inner_eq_star_dotProduct, Matrix.toLpLin_apply, dotProduct_comm]
-
 /-- The logarithmic expectation of an ordered product of commuting band
 roots costs exactly one negative log mass per band. The projection and
 normalized projected vector are common to all bands.
@@ -253,7 +250,7 @@ theorem re_inner_log_eval_prod_le_of_projection
     fun g ↦ (T g).posDef_eval (fun j ↦ hA j g)
   have hsplit : (inner ℂ φ (toEuclideanLin (CFC.log M) φ)).re =
       ∑ g, (inner ℂ φ (toEuclideanLin (CFC.log ((T g).eval (A · g))) φ)).re := by
-    simp only [re_inner_matrix_eq_dotProduct]
+    simp only [re_inner_toEuclideanLin_eq_dotProduct]
     rw [cfc_log_listProd_ofFn hpos hroots, sum_mulVec, dotProduct_sum, Complex.re_sum]
   rw [hsplit]
   calc

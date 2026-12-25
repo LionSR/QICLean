@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
-import Mathlib.Data.Finset.Lattice.Basic
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+public import Mathlib.Data.Finset.Lattice.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # The overlap graph of a family of supports
@@ -24,6 +27,8 @@ colouring of it.
 * `SimpleGraph.Coloring.disjoint_of_overlapGraph` — distinct indices of one colour have disjoint
   supports.
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 

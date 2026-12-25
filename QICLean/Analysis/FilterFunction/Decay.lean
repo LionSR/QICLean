@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FilterFunction.Kernel
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Analysis.FilterFunction.Kernel
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Stretched-exponential decay of the spectral-filter kernel
@@ -23,6 +26,8 @@ paper's `m = ⌊η |t|^{p/(p+1)}⌋` we integrate by parts `m = p k` times with
 `k = ⌊κ_p (δ |t|)^α⌋`, which keeps all exponents integral until the last step; bounded `t`
 is covered by the case `k = 0`, so one formula holds for every `t`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Real
 open scoped Nat
@@ -43,7 +48,6 @@ noncomputable def kernelDecayRate (p : ℕ) (δ : ℝ) : ℝ :=
   Real.log 2 * decayFactor p * δ ^ ((p : ℝ) / (p + 1))
 
 theorem decayBase_pos {p : ℕ} (hp : 1 ≤ p) : 0 < decayBase p := by
-  have : (0 : ℝ) < p := by exact_mod_cast hp
   unfold decayBase; positivity
 
 theorem decayFactor_pos {p : ℕ} (hp : 1 ≤ p) : 0 < decayFactor p := by
@@ -158,7 +162,7 @@ theorem abs_spectralKernel_le_exp {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 <
       Real.log_pow, ← Real.exp_log (show (0 : ℝ) < 2 by norm_num), ← Real.exp_add,
       Real.exp_log (show (0 : ℝ) < 2 by norm_num)]
     apply Real.exp_le_exp.mpr
-    nlinarith
+    nlinarith only [hlt, hl2]
   have hTα : T ^ α = δ ^ α * |t| ^ α := Real.mul_rpow hδ.le (abs_nonneg t)
   calc |spectralKernel p δ t| ≤ δ * Real.exp 1 / π * (1 / 2) ^ k := hstep
     _ ≤ δ * Real.exp 1 / π * (2 * Real.exp (-(Real.log 2 * y))) := by gcongr

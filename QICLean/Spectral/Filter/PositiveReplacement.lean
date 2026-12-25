@@ -3,10 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Exponential.MatrixFilter
+module
+
+public import QICLean.Analysis.Exponential.MatrixFilter
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 import QICLean.Spectral.Eigenvalue.GlobalGap
 import QICLean.Analysis.Norm.RootChannel
 import QICLean.Analysis.Norm.MatrixToEuclidean
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.FunctionalCalculus.SqrtHolder
 
 /-!
 # Positive replacement of a gapped Hamiltonian
@@ -48,6 +54,8 @@ proposition depend on the lattice and belong to the consumer library.
   *Anyons in an exactly solved model and beyond*, Appendix D.1.2, Proposition D.1, as
   cited there. Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Complex
 open scoped Matrix Matrix.Norms.L2Operator MatrixOrder ComplexOrder InnerProductSpace
@@ -103,7 +111,7 @@ theorem filterIntegral_mulVec_of_posSemidef_gap {p : ℕ} (hp : 1 ≤ p) {δ Δ 
     (A : Matrix n n ℂ) :
     filterIntegral p δ H A *ᵥ WithLp.ofLp Ω =
       (star (WithLp.ofLp Ω) ⬝ᵥ (A *ᵥ WithLp.ofLp Ω)) • WithLp.ofLp Ω := by
-  set ω := WithLp.ofLp Ω with hω
+  set ω := WithLp.ofLp Ω
   set c := star ω ⬝ᵥ (A *ᵥ ω) with hc
   set b := hH.eigenvectorBasis
   have hωω : star ω ⬝ᵥ ω = 1 := EuclideanSpace.star_dotProduct_self_eq_one_of_norm_eq_one hΩ
@@ -144,7 +152,6 @@ theorem filterIntegral_mulVec_of_posSemidef_gap {p : ℕ} (hp : 1 ≤ p) {δ Δ 
     rw [hlam, sub_self, spectralCutoff_zero p hδ, Complex.ofReal_one, one_mul]
     set a := ⟪Ω, b k⟫_ℂ with ha
     have ha1 : 1 ≤ ‖a‖ ^ 2 := by
-      have : Δ * (1 - ‖a‖ ^ 2) ≤ 0 := by linarith
       by_contra hlt
       push Not at hlt
       have : 0 < Δ * (1 - ‖a‖ ^ 2) := mul_pos hΔ (by linarith)
@@ -158,7 +165,7 @@ theorem filterIntegral_mulVec_of_posSemidef_gap {p : ℕ} (hp : 1 ≤ p) {δ Δ 
     have hzero : b k = a • Ω := by
       have : ‖b k - a • Ω‖ ^ 2 ≤ 0 := by rw [hsq]; linarith
       have h0 : ‖b k - a • Ω‖ = 0 := by
-        nlinarith [norm_nonneg (b k - a • Ω)]
+        nlinarith only [ha1, hsq]
       exact sub_eq_zero.mp (norm_eq_zero.mp h0)
     have hu' : u = a • ω := by rw [hu, hzero]; rfl
     rw [hu', star_smul, smul_dotProduct, smul_dotProduct, hωω, ← hc]
@@ -268,7 +275,7 @@ theorem positiveConstraint_mulVec_eq_zero (c : ℝ) {M : Matrix n n ℂ} (hM : M
     {v : n → ℂ} (hv : M *ᵥ v = 0) : positiveConstraint c M *ᵥ v = 0 := by
   have habs : CFC.abs M = CFC.sqrt (M * M) := by
     rw [CFC.abs]; congr 1; rw [star_eq_conjTranspose, hM.eq]
-  have hMM : 0 ≤ M * M := CFC.mul_self_nonneg_of_isSelfAdjoint hM
+  have hMM : 0 ≤ M * M := hM.isSelfAdjoint.mul_self_nonneg
   rw [positiveConstraint, Matrix.smul_mulVec, habs,
     sqrt_mulVec_eq_zero hMM (by rw [← Matrix.mulVec_mulVec, hv, Matrix.mulVec_zero]),
     smul_zero]

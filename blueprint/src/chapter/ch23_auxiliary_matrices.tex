@@ -630,7 +630,6 @@
 \begin{theorem}[Weak Perron--Frobenius theorem]
     \label{thm:weak_perron_frobenius}
     \lean{Matrix.exists_nonneg_mulVec_eq_spectralRadius_smul,
-        Matrix.exists_fixedPoint_of_compact_convex_pi,
         Matrix.exists_eigenvector_of_mem_spectrum,
         Matrix.norm_mul_norm_le_of_eigenvector,
         Matrix.ofReal_mem_spectrum_of_mulVec_eq,
@@ -726,7 +725,7 @@
 
 \begin{theorem}[Positivity after removing a paired kernel Gram lift]
     \label{thm:pos_semidef_paired_kernel_lift}
-    \lean{Matrix.posSemidef_of_paired_kernel_lift, Matrix.posSemidef_of_kernel_lift}
+    \lean{Matrix.posSemidef_of_paired_kernel_lift}
     \leanok
     Let $I$ and $J$ be finite index sets, let $M\in\C^{I\times I}$ and
     $U,V\in\C^{I\times J}$, and let $c,t\in\C$ satisfy $c\ne0$ and

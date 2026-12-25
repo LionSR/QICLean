@@ -3,19 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Order.ComplexPhasePositivity
-import QICLean.Algebra.Matrix.MatrixKernelRigidity
-import QICLean.Channel.FixedPoint.Weighted.CanonicalGauge
-import QICLean.Channel.Schwarz.Basic
-import QICLean.Kraus.Injectivity
-import QICLean.Kraus.MixedMap.Gap
-import QICLean.Kraus.MixedMap.GaugeRigidity
+module
 
-import Mathlib.Data.Matrix.Block
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.Matrix.ToLin
+public import QICLean.Kraus.Injectivity
+public import QICLean.Kraus.MixedMap.GaugeRigidity
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+import QICLean.Algebra.Matrix.MatrixKernelRigidity
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Gauge construction for transfer-operator gap rigidity
@@ -29,6 +26,8 @@ gauged Kraus operators.  This is the common argument in Wolf Theorem 6.6
 Lemma 5 (strict mixed-transfer-operator gap for distinct MPS blocks).
 -/
 
+@[expose] public section
+
 open scoped Matrix Matrix.Norms.Operator MatrixOrder ComplexOrder BigOperators
 
 attribute [local instance] Matrix.linftyOpNormedAddCommGroup Matrix.linftyOpNormedSpace
@@ -36,20 +35,6 @@ attribute [local instance] Matrix.linftyOpNormedAddCommGroup Matrix.linftyOpNorm
 namespace Kraus
 
 variable {ι : Type*} [Fintype ι] {D D₁ D₂ : ℕ}
-
-/-- Gauge a tensor by `S`, in MPS notation. -/
-noncomputable def gaugeTensor
-    {ι : Type*} [Fintype ι] {D : ℕ} (S : Matrix (Fin D) (Fin D) ℂ)
-    (A : ι → Matrix (Fin D) (Fin D) ℂ) :
-    ι → Matrix (Fin D) (Fin D) ℂ :=
-  Kraus.gaugeFamily S A
-
-@[simp] lemma gaugeTensor_apply
-    {ι : Type*} [Fintype ι] {D : ℕ} (S : Matrix (Fin D) (Fin D) ℂ)
-    (A : ι → Matrix (Fin D) (Fin D) ℂ)
-    (i : ι) :
-    gaugeTensor S A i = S⁻¹ * A i * S :=
-  rfl
 
 omit [Fintype ι] in
 /-- If `ker X` is invariant under all generators `(B k)ᴴ` and `B` is injective, then `ker X`
@@ -62,130 +47,35 @@ theorem ker_all_of_inj {D₁ D₂ : ℕ}
       X *ᵥ v = 0 → X *ᵥ (M *ᵥ v) = 0 :=
   Matrix.ker_all_of_span_eq_top B hB.span_eq_top X h
 
+omit [Fintype ι] in
 /-- Conjugation by an invertible matrix preserves injectivity (spanning). -/
 theorem isInjective_conjugate {D : ℕ}
     (T : ι → Matrix (Fin D) (Fin D) ℂ) (hT : IsInjective T)
     (S : Matrix (Fin D) (Fin D) ℂ) (hS : S.det ≠ 0) :
-    IsInjective (gaugeTensor S T) :=
+    IsInjective (gaugeFamily S T) :=
   Matrix.span_range_gauge_eq_top T hT.span_eq_top S hS
 
-/-- Shared block-KS core: transporting a modulus-one mixed-transfer eigenvector to canonical
-gauges produces Kraus-level intertwining relations for the gauged tensors. -/
-theorem gauged_intertwining_core
+omit [Fintype ι] in
+/-- If a nonzero matrix `X` satisfies `X * (B k)ᴴ = μ • ((A k)ᴴ * X)` for an injective family `B`,
+then `X` has trivial kernel, so the source dimension is at most the target dimension. -/
+theorem dim_le_of_gauged_intertwining
     (A : ι → Matrix (Fin D₁) (Fin D₁) ℂ)
     (B : ι → Matrix (Fin D₂) (Fin D₂) ℂ)
-    (SA : Matrix (Fin D₁) (Fin D₁) ℂ) (SB : Matrix (Fin D₂) (Fin D₂) ℂ)
-    (ρA : Matrix (Fin D₁) (Fin D₁) ℂ) (ρB : Matrix (Fin D₂) (Fin D₂) ℂ)
-    (hSA_det : SA.det ≠ 0) (hSB_det : SB.det ≠ 0)
-    (hSA_mul : SA * SAᴴ = ρA) (hSB_mul : SB * SBᴴ = ρB)
-    (hρA_fix : mapLM A ρA = ρA)
-    (hρB_fix : mapLM B ρB = ρB)
-    (hA_norm : ∑ i : ι, (A i)ᴴ * A i = 1)
-    (hB_norm : ∑ i : ι, (B i)ᴴ * B i = 1)
     (X : Matrix (Fin D₁) (Fin D₂) ℂ) (μ : ℂ)
-    (hFX : mixedMapLM A B X = μ • X)
-    (hμ : ‖μ‖ = 1) (hX : X ≠ 0) :
-    (∑ i : ι, gaugeTensor SA A i * (gaugeTensor SA A i)ᴴ = 1) ∧
-      (∑ i : ι, gaugeTensor SB B i * (gaugeTensor SB B i)ᴴ = 1) ∧
-      gaugeMixedEigenvector SA SB X ≠ 0 ∧
-      (∀ i : ι,
-        gaugeMixedEigenvector SA SB X * (gaugeTensor SB B i)ᴴ =
-          μ • ((gaugeTensor SA A i)ᴴ * gaugeMixedEigenvector SA SB X)) ∧
-      (∀ i : ι,
-        gaugeTensor SA A i * gaugeMixedEigenvector SA SB X =
-          μ • gaugeMixedEigenvector SA SB X * gaugeTensor SB B i) := by
-  simpa only [gaugeTensor, Kraus.IsUnital] using
-    Kraus.gauged_intertwining_of_mixedMapLM_eigenvector A B SA SB ρA ρB
-      hSA_det hSB_det hSA_mul hSB_mul hρA_fix hρB_fix hA_norm hB_norm X μ hFX hμ hX
-
-/-- Generic square gauge construction: once the gauged intertwiner is invertible, it upgrades to
-gauge-phase equivalence for the original tensors. -/
-theorem gaugePhaseEquiv_of_gauged_intertwining [NeZero D]
-    (A B : ι → Matrix (Fin D) (Fin D) ℂ)
-    (SA SB X' : Matrix (Fin D) (Fin D) ℂ) (μ : ℂ)
-    (hSA_det : SA.det ≠ 0) (hSB_det : SB.det ≠ 0)
-    (hX'_u : IsUnit X'.det) (hμ : ‖μ‖ = 1)
-    (hInter :
-      ∀ i : ι, gaugeTensor SA A i * X' = μ • X' * gaugeTensor SB B i) :
-    GaugePhaseEquiv A B := by
-  let A' : ι → Matrix (Fin D) (Fin D) ℂ := gaugeTensor SA A
-  let B' : ι → Matrix (Fin D) (Fin D) ℂ := gaugeTensor SB B
-  have hSA_u : IsUnit SA.det := Ne.isUnit hSA_det
-  have hSB_u : IsUnit SB.det := Ne.isUnit hSB_det
-  have hμ_ne0 : μ ≠ 0 := Complex.ne_zero_of_norm_eq_one hμ
-  have hper : ∀ i : ι, B' i = μ⁻¹ • (X'⁻¹ * A' i * X') := by
-    intro i
-    have hAX : A' i * X' = μ • X' * B' i := by
-      simpa [A', B', gaugeTensor] using hInter i
-    have : X'⁻¹ * (A' i * X') = X'⁻¹ * (μ • X' * B' i) := by
-      rw [hAX]
-    have : X'⁻¹ * A' i * X' = μ • B' i := by
-      rw [← Matrix.mul_assoc] at this
-      rw [this, smul_mul_assoc, mul_smul_comm,
-        Matrix.nonsing_inv_mul_cancel_left _ _ hX'_u]
-    have hμinv : μ⁻¹ * μ = (1 : ℂ) := by
-      exact inv_mul_cancel₀ hμ_ne0
-    calc
-      B' i = μ⁻¹ • (μ • B' i) := by
-        simp only [smul_smul, hμinv, one_smul]
-      _ = μ⁻¹ • (X'⁻¹ * A' i * X') := by
-        rw [this]
-  let Ymat : Matrix (Fin D) (Fin D) ℂ := SB * X'⁻¹ * SA⁻¹
-  let Yinv : Matrix (Fin D) (Fin D) ℂ := SA * X' * SB⁻¹
-  have hYmul : Ymat * Yinv = 1 := by
-    have h1 : SA⁻¹ * (SA * X' * SB⁻¹) = X' * SB⁻¹ := by
-      rw [Matrix.mul_assoc SA X' SB⁻¹, Matrix.nonsing_inv_mul_cancel_left _ _ hSA_u]
-    have h2 : X'⁻¹ * (X' * SB⁻¹) = SB⁻¹ := by
-      rw [Matrix.nonsing_inv_mul_cancel_left _ _ hX'_u]
-    have h3 : SB * SB⁻¹ = 1 := Matrix.mul_nonsing_inv _ hSB_u
-    calc
-      Ymat * Yinv = SB * X'⁻¹ * SA⁻¹ * (SA * X' * SB⁻¹) := rfl
-      _ = SB * X'⁻¹ * (SA⁻¹ * (SA * X' * SB⁻¹)) := by rw [Matrix.mul_assoc]
-      _ = SB * X'⁻¹ * (X' * SB⁻¹) := by rw [h1]
-      _ = SB * (X'⁻¹ * (X' * SB⁻¹)) := by rw [Matrix.mul_assoc]
-      _ = SB * SB⁻¹ := by rw [h2]
-      _ = 1 := h3
-  have hYinv_mul : Yinv * Ymat = 1 := by
-    have h1 : SB⁻¹ * (SB * X'⁻¹ * SA⁻¹) = X'⁻¹ * SA⁻¹ := by
-      rw [Matrix.mul_assoc SB X'⁻¹ SA⁻¹, Matrix.nonsing_inv_mul_cancel_left _ _ hSB_u]
-    have h2 : X' * (X'⁻¹ * SA⁻¹) = SA⁻¹ := by
-      rw [Matrix.mul_nonsing_inv_cancel_left _ _ hX'_u]
-    have h3 : SA * SA⁻¹ = 1 := Matrix.mul_nonsing_inv _ hSA_u
-    calc
-      Yinv * Ymat = SA * X' * SB⁻¹ * (SB * X'⁻¹ * SA⁻¹) := rfl
-      _ = SA * X' * (SB⁻¹ * (SB * X'⁻¹ * SA⁻¹)) := by rw [Matrix.mul_assoc]
-      _ = SA * X' * (X'⁻¹ * SA⁻¹) := by rw [h1]
-      _ = SA * (X' * (X'⁻¹ * SA⁻¹)) := by rw [Matrix.mul_assoc]
-      _ = SA * SA⁻¹ := by rw [h2]
-      _ = 1 := h3
-  refine ⟨Yinv, Ymat, μ, hYinv_mul, hYmul, hμ, ?_⟩
-  intro i
-  have hBi : B i = μ⁻¹ • (Ymat * A i * Yinv) := by
-    have hBi' : B i = SB * B' i * SB⁻¹ := by
-      have : SB * (SB⁻¹ * B i * SB) * SB⁻¹ = B i := by
-        simp only [Matrix.mul_assoc]
-        rw [Matrix.mul_nonsing_inv _ hSB_u, mul_one,
-          Matrix.mul_nonsing_inv_cancel_left _ _ hSB_u]
-      simpa [B', gaugeTensor] using this.symm
-    rw [hBi', hper i]
-    simp only [smul_mul_assoc, mul_smul_comm]
-    apply congrArg (fun M : Matrix (Fin D) (Fin D) ℂ ↦ μ⁻¹ • M)
-    simp only [A', gaugeTensor, Kraus.gaugeFamily, Ymat, Yinv, Matrix.mul_assoc]
-  have hYinvB : Yinv * B i = μ⁻¹ • (A i * Yinv) := by
-    rw [hBi, mul_smul_comm]
-    apply congrArg (fun M : Matrix (Fin D) (Fin D) ℂ ↦ μ⁻¹ • M)
-    simp only [← Matrix.mul_assoc, hYinv_mul, Matrix.one_mul]
-  calc
-    A i * Yinv = (1 : ℂ) • (A i * Yinv) := (one_smul _ _).symm
-    _ = (μ * μ⁻¹) • (A i * Yinv) := by rw [mul_inv_cancel₀ hμ_ne0]
-    _ = μ • (μ⁻¹ • (A i * Yinv)) := by rw [smul_smul]
-    _ = μ • (Yinv * B i) := by rw [← hYinvB]
-    _ = μ • Yinv * B i := (smul_mul_assoc μ Yinv (B i)).symm
+    (hB : IsInjective B) (hX : X ≠ 0)
+    (hInter : ∀ k : ι, X * (B k)ᴴ = μ • ((A k)ᴴ * X)) :
+    D₂ ≤ D₁ := by
+  have hker (k : ι) (v : Fin D₂ → ℂ) (hv : X *ᵥ v = 0) : X *ᵥ ((B k)ᴴ *ᵥ v) = 0 := by
+    rw [Matrix.mulVec_mulVec, hInter k, Matrix.smul_mulVec, ← Matrix.mulVec_mulVec,
+      hv, Matrix.mulVec_zero, smul_zero]
+  have hinj : Function.Injective X.mulVecLin :=
+    (injective_iff_map_eq_zero _).2 (Matrix.injective_of_ker_all X hX (ker_all_of_inj B hB X hker))
+  simpa using LinearMap.finrank_le_finrank_of_injective hinj
 
 omit [Fintype ι] in
 /-- Generic rectangular dimension comparison: the two intertwining relations force equality of
 dimensions once both gauged tensor families are injective. -/
-theorem dim_eq_of_gauged_intertwining [Finite ι] [NeZero D₁] [NeZero D₂]
+theorem dim_eq_of_gauged_intertwining
     (A : ι → Matrix (Fin D₁) (Fin D₁) ℂ)
     (B : ι → Matrix (Fin D₂) (Fin D₂) ℂ)
     (X : Matrix (Fin D₁) (Fin D₂) ℂ) (μ : ℂ)
@@ -194,55 +84,10 @@ theorem dim_eq_of_gauged_intertwining [Finite ι] [NeZero D₁] [NeZero D₂]
     (hInter1 : ∀ k : ι, X * (B k)ᴴ = μ • ((A k)ᴴ * X))
     (hInter2 : ∀ k : ι, A k * X = μ • X * B k) :
     D₁ = D₂ := by
-  have : Fintype ι := Fintype.ofFinite ι
-  have hker_X : ∀ k : ι, ∀ v, X *ᵥ v = 0 → X *ᵥ ((B k)ᴴ *ᵥ v) = 0 := by
-    intro k v hv
-    have : X *ᵥ ((B k)ᴴ *ᵥ v) = (X * (B k)ᴴ) *ᵥ v := by
-      simp only [Matrix.mulVec_mulVec]
-    rw [this, hInter1 k, Matrix.smul_mulVec, ← Matrix.mulVec_mulVec,
-      hv, Matrix.mulVec_zero, smul_zero]
-  have h_D₂_le : D₂ ≤ D₁ := by
-    have hXinj : ∀ v : Fin D₂ → ℂ, X *ᵥ v = 0 → v = 0 :=
-      Matrix.injective_of_ker_all X hX (ker_all_of_inj B hB X hker_X)
-    let f : (Fin D₂ → ℂ) →ₗ[ℂ] (Fin D₁ → ℂ) := Matrix.mulVecLin X
-    have hf_inj : Function.Injective f := by
-      intro u v huv
-      have hsub : f (u - v) = 0 := by
-        rw [map_sub, huv, sub_self]
-      exact sub_eq_zero.mp <| hXinj (u - v) (by simpa [f, Matrix.mulVecLin_apply] using hsub)
-    have hfinrank :
-        Module.finrank ℂ (Fin D₂ → ℂ) ≤ Module.finrank ℂ (Fin D₁ → ℂ) :=
-      LinearMap.finrank_le_finrank_of_injective hf_inj
-    simpa [Module.finrank_fintype_fun_eq_card, Fintype.card_fin] using hfinrank
-  have hXh_ne : Xᴴ ≠ 0 := by
-    intro h
-    apply hX
-    exact Matrix.conjTranspose_eq_zero.mp h
-  have hInter2h :
-      ∀ k : ι, Xᴴ * (A k)ᴴ = (starRingEnd ℂ μ) • ((B k)ᴴ * Xᴴ) := by
-    intro k
-    have h22 := congrArg Matrix.conjTranspose (hInter2 k)
-    simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_smul] at h22
-    simpa [smul_mul_assoc] using h22
-  have hker_Xh : ∀ k : ι, ∀ v, Xᴴ *ᵥ v = 0 → Xᴴ *ᵥ ((A k)ᴴ *ᵥ v) = 0 := by
-    intro k v hv
-    have : Xᴴ *ᵥ ((A k)ᴴ *ᵥ v) = (Xᴴ * (A k)ᴴ) *ᵥ v := by
-      simp only [Matrix.mulVec_mulVec]
-    rw [this, hInter2h k, Matrix.smul_mulVec, ← Matrix.mulVec_mulVec,
-      hv, Matrix.mulVec_zero, smul_zero]
-  have h_D₁_le : D₁ ≤ D₂ := by
-    have hXhinj : ∀ v : Fin D₁ → ℂ, Xᴴ *ᵥ v = 0 → v = 0 :=
-      Matrix.injective_of_ker_all Xᴴ hXh_ne (ker_all_of_inj A hA Xᴴ hker_Xh)
-    let f : (Fin D₁ → ℂ) →ₗ[ℂ] (Fin D₂ → ℂ) := Matrix.mulVecLin Xᴴ
-    have hf_inj : Function.Injective f := by
-      intro u v huv
-      have hsub : f (u - v) = 0 := by
-        rw [map_sub, huv, sub_self]
-      exact sub_eq_zero.mp <| hXhinj (u - v) (by simpa [f, Matrix.mulVecLin_apply] using hsub)
-    have hfinrank :
-        Module.finrank ℂ (Fin D₁ → ℂ) ≤ Module.finrank ℂ (Fin D₂ → ℂ) :=
-      LinearMap.finrank_le_finrank_of_injective hf_inj
-    simpa [Module.finrank_fintype_fun_eq_card, Fintype.card_fin] using hfinrank
-  exact le_antisymm h_D₁_le h_D₂_le
+  refine le_antisymm (dim_le_of_gauged_intertwining B A Xᴴ (star μ) hA
+    (Matrix.conjTranspose_eq_zero.not.2 hX) fun k ↦ ?_)
+      (dim_le_of_gauged_intertwining A B X μ hB hX hInter1)
+  simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_smul, Matrix.smul_mul,
+    Matrix.mul_smul] using congrArg Matrix.conjTranspose (hInter2 k)
 
 end Kraus

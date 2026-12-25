@@ -3,28 +3,28 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.Matrix.Basis
-import Mathlib.LinearAlgebra.BilinearForm.Properties
-import Mathlib.LinearAlgebra.Dimension.Finite
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.LinearAlgebra.BilinearForm.Properties
+public import Mathlib.LinearAlgebra.Dimension.Finite
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.Matrix.StdBasis
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import Mathlib.LinearAlgebra.Matrix.Vec
+public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.LinearAlgebra.Span.Basic
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.Algebra.NonUnitalHom
+public import Mathlib.LinearAlgebra.Charpoly.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Charpoly
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Matrix.StdBasis
-import Mathlib.LinearAlgebra.Matrix.Trace
-import QICLean.Algebra.Matrix.MatrixReindex
-import Mathlib.LinearAlgebra.Matrix.Vec
-import Mathlib.LinearAlgebra.Pi
-import Mathlib.LinearAlgebra.Span.Basic
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Matrix.Hermitian
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.Algebra.NonUnitalHom
-
-
-
-
 
 /-!
 # Trace pairing tools for finite matrix algebras
@@ -68,6 +68,8 @@ Moved from TNLean, `TNLean/MPS/Tensor/DirectSum/BoundaryDecomposition.lean`,
 `TNLean/MPS/Operator/Boundary/BoundaryDecompositionComparison.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -269,7 +271,7 @@ theorem exists_identity_traceless_basis {d : ℕ} [NeZero d] :
     simpa [b', tr, traceLinearMap_apply] using h
 
 /-- Projection of a finite matrix onto the traceless hyperplane along the identity. -/
-noncomputable def tracelessPart {d : ℕ} [NeZero d]
+noncomputable def tracelessPart {d : ℕ}
     (X : Matrix (Fin d) (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ :=
   X - ((d : ℂ)⁻¹ * trace X) • 1
 
@@ -561,17 +563,7 @@ theorem inner_toEuclideanLin_eq_trace {m : Type*} [Fintype m] [DecidableEq m]
   simp only [star_def]
   ring
 
-/-- Matrices with the same trace pairing against every matrix are equal. -/
-theorem eq_of_forall_trace_mul_eq {m : Type*} [Fintype m] {M N : Matrix m m ℂ}
-    (h : ∀ A : Matrix m m ℂ, (M * A).trace = (N * A).trace) : M = N := by
-  classical
-  ext i j
-  have hM : ∀ Y : Matrix m m ℂ, (Y * single j i (1 : ℂ)).trace = Y i j := fun Y ↦ by
-    simp [trace, Matrix.mul_apply, single_apply, ite_and, Finset.sum_ite_eq]
-  rw [← hM M, ← hM N, h]
-
 end Matrix
-
 
 end
 
@@ -689,3 +681,11 @@ theorem Matrix.trace_vecMulVec_mul {β : Type*} [Fintype β]
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   ring
+
+/-- The Hilbert–Schmidt pairing of two rank-one projections: `tr(|x⟩⟨x| |y⟩⟨y|) = |⟨x, y⟩|²`. -/
+theorem Matrix.trace_vecMulVec_mul_vecMulVec {β : Type*} [Fintype β] (x y : β → ℂ) :
+    (Matrix.vecMulVec x (star x) * Matrix.vecMulVec y (star y)).trace =
+      ((‖star x ⬝ᵥ y‖ ^ 2 : ℝ) : ℂ) := by
+  rw [Matrix.trace_vecMulVec_mul, Matrix.vecMulVec_mulVec, dotProduct_smul,
+    MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op, Matrix.star_dotProduct y x, Complex.star_def,
+    Complex.mul_conj, Complex.normSq_eq_norm_sq]

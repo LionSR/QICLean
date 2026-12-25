@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.OperatorMean.Defs
+module
+
+public import QICLean.Channel.OperatorMean.Defs
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 import QICLean.Algebra.Matrix.MatrixAux
 
@@ -21,6 +23,8 @@ zero-vector case; a unit-norm assertion requires a nonzero denominator.
   24, 2026, 06-transport.tex, transport:filtered-vector, lines 388–392,
   revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 

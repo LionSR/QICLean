@@ -1,24 +1,23 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: QICLean contributors
+Authors: TNLean contributors, QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Isometry.FramePerturbation
 import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
-# Minimum gain of rectangular Kronecker products
+# Minimum gain of rectangular matrices
 
-The minimum gain of a complex rectangular matrix on a nonzero input space
-is the least norm of an output obtained from a unit vector. Unlike the
-smallest nonzero singular value, it vanishes whenever the matrix has a kernel.
-It is multiplicative for Kronecker products. The lower bound acts on arbitrary
-vectors, not only product vectors; the upper bound is attained by a product
-of minimizing unit vectors.
-
-The norm of a vector in a product index space can be computed by summing
-the squared norms of slices, in either index order. This extends lower
-bounds for the action of a matrix to its identity amplifications.
+The minimum gain of a rectangular complex matrix is the least norm of its value on the unit
+sphere. The minimum gain of a Kronecker product is the product of the minimum gains.
 -/
+
+@[expose] public section
 
 open scoped Kronecker Matrix.Norms.L2Operator
 

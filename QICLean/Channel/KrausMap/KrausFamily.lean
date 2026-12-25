@@ -3,15 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Channel.KrausMap.KrausAction
+module
+
+public import QICLean.Channel.KrausMap.KrausAction
+public import Aesop
+public import QICLean.Channel.Basic
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Finite Kraus families
 
 A finite Kraus family from `ℂ^α` to `ℂ^β` is a finite family of matrices `K_i : ℂ^α → ℂ^β`
 indexed by a type of its own. No normalization is imposed. The family determines the map
-`ρ ↦ ∑ᵢ Kᵢ ρ Kᵢᴴ`, which is `rectangularKrausMap`, and its effect `E = ∑ᵢ Kᵢᴴ Kᵢ`. The family is
+`ρ ↦ ∑ᵢ Kᵢ ρ Kᵢᴴ` (`Kraus.mapLM`), and its effect `E = ∑ᵢ Kᵢᴴ Kᵢ`. The family is
 trace-preserving when `E = 1` and trace-nonincreasing when `E ≤ 1`; a single operator is a
 contraction exactly when it is trace-nonincreasing, and it is unitary when `VᴴV = 1` and
 `VVᴴ = 1`.
@@ -35,8 +40,8 @@ family.
 
 ## Main results
 
-* `KrausFamily.isKrausCPTP_map` — a trace-preserving family gives a quantum channel in the
-  sense of `IsKrausCPTP` (Wolf, Thm. 2.1 and §2.1).
+* `KrausFamily.isChannel_map` — a trace-preserving family gives a quantum channel in the
+  sense of `IsChannel` (Wolf, Thm. 2.1 and §2.1).
 * `KrausFamily.trace_map` — a trace-preserving family preserves the trace.
 * `KrausFamily.trace_map_le` — a trace-nonincreasing family decreases the trace of
   positive semidefinite inputs.
@@ -46,6 +51,8 @@ family.
 * `KrausFamily.IsTP.nonempty_index`, `KrausFamily.IsTP.nonempty_target` — a trace-preserving
   family on a nonempty basis has an operator, and its target basis is nonempty.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder MatrixOrder
@@ -80,7 +87,7 @@ variable [Fintype α] [Fintype β]
 
 /-- The map `ρ ↦ ∑ᵢ Kᵢ ρ Kᵢᴴ` of a Kraus family. -/
 noncomputable def map (K : KrausFamily α β) : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ :=
-  rectangularKrausMap K.op
+  Kraus.mapLM K.op
 
 omit [Fintype β] in
 theorem map_apply (K : KrausFamily α β) (ρ : Matrix α α ℂ) :
@@ -160,9 +167,9 @@ theorem isUnitary_single {V : Matrix α α ℂ} (hV : V ∈ Matrix.unitaryGroup 
     ⟨Matrix.mem_unitaryGroup_iff'.mp hV, Matrix.mem_unitaryGroup_iff.mp hV⟩⟩
 
 /-- A trace-preserving Kraus family is a quantum channel. -/
-theorem isKrausCPTP_map [DecidableEq β] {K : KrausFamily α β} (h : K.IsTP) :
-    IsKrausCPTP K.map :=
-  Matrix.rectangularKrausMap_isKrausCPTP K.op h
+theorem isChannel_map {K : KrausFamily α β} (h : K.IsTP) :
+    IsChannel K.map :=
+  Kraus.isChannel_mapLM K.op h
 
 omit [DecidableEq α] in
 /-- The map of a family and the map of its adjoint family are dual for the trace pairing:

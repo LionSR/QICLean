@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Sites.Config
-import QICLean.Algebra.PartialTrace
+module
+
+public import QICLean.ManyBody.Sites.Config
+public import QICLean.Algebra.PartialTrace
+public import Mathlib.Logic.Equiv.Prod
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Logic.Equiv.Prod
 
 /-!
 # Regional matrices of a system of sites
@@ -40,6 +43,8 @@ The section `Linear` is moved from FTQCLean, `FTQCLean/Quantum/Register/RegionMa
 `Singleton.lean` move from the namespace `QCode` to `ManyBody`, and `piecewise_cut_symm` is
 renamed `piecewise_cutEquiv_symm`.
 -/
+
+@[expose] public section
 
 /-
 Source: September 24, 2026.

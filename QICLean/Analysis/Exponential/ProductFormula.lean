@@ -3,10 +3,22 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import QICLean.Init.EmptyIndex
+public import QICLean.Analysis.Exponential.ExponentialSeries
+import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Algebra.EuclideanDomain.Basic
+import Mathlib.Algebra.EuclideanDomain.Field
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Tactic.Linter.Style
+import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Product formulas in a Banach algebra
@@ -58,38 +70,11 @@ The one-step estimates for two elements, `norm_exp_mul_exp_sub_exp_add_le` and
 * `ProductFormula.norm_step_sub_exp_le`, `ProductFormula.norm_lie_sub_exp_le` — first order.
 * `ProductFormula.norm_symmStep_sub_exp_le`, `ProductFormula.norm_strang_sub_exp_le` — second
   order.
-* `norm_exp_le_real_exp_norm` — `‖exp x‖ ≤ exp ‖x‖`.
 -/
 
-open NormedSpace Set
+@[expose] public section
 
-/-- The norm of an exponential is bounded by the scalar exponential of the norm. -/
-theorem norm_exp_le_real_exp_norm {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
-    [CompleteSpace A] [NormOneClass A] (x : A) :
-    ‖NormedSpace.exp x‖ ≤ Real.exp ‖x‖ := by
-  have hsumx : HasSum (fun n : ℕ => ((Nat.factorial n : ℂ)⁻¹) • x ^ n) (NormedSpace.exp x) :=
-    NormedSpace.exp_series_hasSum_exp' (𝕂 := ℂ) x
-  rw [← hsumx.tsum_eq]
-  have hsum : Summable (fun n : ℕ => ‖((Nat.factorial n : ℂ)⁻¹) • x ^ n‖) := by
-    simpa using (NormedSpace.norm_expSeries_summable' (𝕂 := ℂ) x)
-  calc
-    ‖∑' n : ℕ, ((Nat.factorial n : ℂ)⁻¹) • x ^ n‖
-        ≤ ∑' n : ℕ, ‖((Nat.factorial n : ℂ)⁻¹) • x ^ n‖ :=
-          norm_tsum_le_tsum_norm hsum
-    _ ≤ ∑' n : ℕ, ‖x‖ ^ n / Nat.factorial n := by
-          exact Summable.tsum_le_tsum (fun n => by
-            calc
-              ‖((Nat.factorial n : ℂ)⁻¹) • x ^ n‖
-                  = ‖((Nat.factorial n : ℂ)⁻¹)‖ * ‖x ^ n‖ := norm_smul _ _
-              _ ≤ ‖((Nat.factorial n : ℂ)⁻¹)‖ * ‖x‖ ^ n := by
-                    gcongr
-                    exact norm_pow_le _ _
-              _ = ‖x‖ ^ n / Nat.factorial n := by
-                    simp [div_eq_mul_inv, mul_comm])
-            hsum (Real.summable_pow_div_factorial ‖x‖)
-    _ = Real.exp ‖x‖ := by
-          simpa [Real.exp_eq_exp_ℝ] using
-            (congrFun (NormedSpace.exp_eq_tsum_div (𝔸 := ℝ)) ‖x‖).symm
+open NormedSpace Set
 
 namespace ProductFormula
 
@@ -128,23 +113,15 @@ variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸] [CompleteSpac
 
 /-! ### Derivatives of exponentials along a real parameter -/
 
-private theorem hasDerivAt_exp_smul (x : 𝔸) (t : ℝ) :
-    HasDerivAt (fun u : ℝ ↦ exp (u • x)) (exp (t • x) * x) t :=
-  hasDerivAt_exp_smul_const (𝕂 := ℝ) x t
-
-private theorem hasDerivAt_exp_smul' (x : 𝔸) (t : ℝ) :
-    HasDerivAt (fun u : ℝ ↦ exp (u • x)) (x * exp (t • x)) t :=
-  hasDerivAt_exp_smul_const' (𝕂 := ℝ) x t
-
 private theorem hasDerivAt_exp_sub_smul (x : 𝔸) (c t : ℝ) :
     HasDerivAt (fun u : ℝ ↦ exp ((c - u) • x)) (-(exp ((c - t) • x) * x)) t := by
   simpa only [Function.comp_def, neg_smul, one_smul] using
-    (hasDerivAt_exp_smul x (c - t)).scomp t ((hasDerivAt_id' t).const_sub c)
+    (hasDerivAt_exp_smul_const x (c - t)).scomp t ((hasDerivAt_id' t).const_sub c)
 
 private theorem hasDerivAt_exp_sub_smul' (x : 𝔸) (c t : ℝ) :
     HasDerivAt (fun u : ℝ ↦ exp ((c - u) • x)) (-(x * exp ((c - t) • x))) t := by
   simpa only [Function.comp_def, neg_smul, one_smul] using
-    (hasDerivAt_exp_smul' x (c - t)).scomp t ((hasDerivAt_id' t).const_sub c)
+    (hasDerivAt_exp_smul_const' x (c - t)).scomp t ((hasDerivAt_id' t).const_sub c)
 
 /-- `exp(z x / n)^n = exp(z x)` for `n ≠ 0`. -/
 theorem exp_smul_div_pow {n : ℕ} (hn : n ≠ 0) (z : ℂ) (x : 𝔸) :
@@ -161,7 +138,7 @@ theorem norm_exp_smul_sub_one_le {x : 𝔸} {M : ℝ}
     ‖exp (s • x) - 1‖ ≤ M * ‖x‖ * s := by
   have h := norm_image_sub_le_of_norm_deriv_le_segment' (f := fun u : ℝ ↦ exp (u • x))
     (f' := fun u ↦ exp (u • x) * x) (a := 0) (b := s) (C := M * ‖x‖)
-    (fun u _ ↦ (hasDerivAt_exp_smul x u).hasDerivWithinAt)
+    (fun u _ ↦ (hasDerivAt_exp_smul_const x u).hasDerivWithinAt)
     (fun u hu ↦ (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right
       (hx u ⟨hu.1, hu.2.le.trans hs.2⟩) (norm_nonneg _))) s ⟨hs.1, le_rfl⟩
   simpa using h
@@ -172,7 +149,7 @@ theorem norm_mul_exp_sub_exp_mul_le (x : 𝔸) {y : 𝔸} {M : ℝ}
     ‖x * exp (s • y) - exp (s • y) * x‖ ≤ M ^ 2 * ‖x * y - y * x‖ * s := by
   have hG : ∀ u, HasDerivAt (fun u : ℝ ↦ exp ((s - u) • y) * x * exp (u • y))
       (exp ((s - u) • y) * (x * y - y * x) * exp (u • y)) u := fun u ↦
-    (((hasDerivAt_exp_sub_smul y s u).mul_const x).mul (hasDerivAt_exp_smul' y u)).congr_deriv
+    (((hasDerivAt_exp_sub_smul y s u).mul_const x).mul (hasDerivAt_exp_smul_const' y u)).congr_deriv
       (by noncomm_ring)
   have hbound : ∀ u ∈ Ico (0 : ℝ) s,
       ‖exp ((s - u) • y) * (x * y - y * x) * exp (u • y)‖ ≤ M ^ 2 * ‖x * y - y * x‖ := by
@@ -201,7 +178,7 @@ theorem norm_mul_exp_sub_exp_mul_sub_smul_le (x : 𝔸) {y : 𝔸} {M : ℝ}
       (exp ((s - u) • y) * c * exp (u • y) - c) u := by
     intro u
     refine ((((hasDerivAt_exp_sub_smul y s u).mul_const x).mul
-      (hasDerivAt_exp_smul' y u)).sub ((hasDerivAt_id' u).smul_const c)).congr_deriv ?_
+      (hasDerivAt_exp_smul_const' y u)).sub ((hasDerivAt_id' u).smul_const c)).congr_deriv ?_
     subst hc
     rw [one_smul]
     noncomm_ring
@@ -230,7 +207,7 @@ theorem norm_mul_exp_sub_exp_mul_sub_smul_le (x : 𝔸) {y : 𝔸} {M : ℝ}
             (mul_nonneg (mul_nonneg (mul_nonneg hM hy0) (by linarith [hu.2])) hc0))
             (mul_le_mul_of_nonneg_left e2 hc0)
       _ ≤ (M ^ 2 + M) * ‖y‖ * ‖c‖ * s := by
-          nlinarith [mul_nonneg (mul_nonneg (mul_nonneg hM hM) hyc) hu.1,
+          linarith [mul_nonneg (mul_nonneg (mul_nonneg hM hM) hyc) hu.1,
             mul_nonneg (mul_nonneg hM hyc) (sub_nonneg.2 hu.2.le)]
   have h := norm_image_sub_le_of_norm_deriv_le_segment' (a := 0) (b := s)
     (fun u _ ↦ (hH u).hasDerivWithinAt) hbound s ⟨hs.1, le_rfl⟩
@@ -249,7 +226,7 @@ theorem norm_exp_mul_exp_sub_exp_add_le {x y : 𝔸} {M : ℝ}
     ‖exp x * exp y - exp (x + y)‖ ≤ M ^ 4 / 2 * ‖x * y - y * x‖ := by
   have hF : ∀ s : ℝ, HasDerivAt (fun s : ℝ ↦ exp (s • x) * exp (s • y) * exp ((1 - s) • (x + y)))
       (exp (s • x) * (x * exp (s • y) - exp (s • y) * x) * exp ((1 - s) • (x + y))) s :=
-    fun s ↦ (((hasDerivAt_exp_smul x s).mul (hasDerivAt_exp_smul y s)).mul
+    fun s ↦ (((hasDerivAt_exp_smul_const x s).mul (hasDerivAt_exp_smul_const y s)).mul
       (hasDerivAt_exp_sub_smul' (x + y) 1 s)).congr_deriv
         (by simp only [Pi.mul_apply]; noncomm_ring)
   have hM : 0 ≤ M := (norm_nonneg _).trans (hx 0 ⟨le_rfl, zero_le_one⟩)
@@ -292,8 +269,9 @@ private theorem norm_exp_mul_exp_mul_exp_sub_exp_le {h y : 𝔸} {M : ℝ} (hM1 
         exp (s • y) * (y * exp (s • h) - exp (s • h) * y)) * exp ((1 - s) • (h + h + y))) s := by
     intro s
     have key : exp (s • h) * h = h * exp (s • h) := (((Commute.refl h).smul_left s).exp_left).eq
-    refine (((hasDerivAt_exp_smul h s).mul ((hasDerivAt_exp_smul y s).mul
-      (hasDerivAt_exp_smul h s))).mul (hasDerivAt_exp_sub_smul' (h + h + y) 1 s)).congr_deriv ?_
+    refine (((hasDerivAt_exp_smul_const h s).mul ((hasDerivAt_exp_smul_const y s).mul
+      (hasDerivAt_exp_smul_const h s))).mul (hasDerivAt_exp_sub_smul' (h + h + y) 1 s)).congr_deriv
+      ?_
     simp only [Pi.mul_apply, mul_add, add_mul, mul_sub, sub_mul, mul_neg, mul_assoc]
     rw [← mul_assoc (exp (s • h)) h (exp ((1 - s) • (h + h + y))), key, mul_assoc]
     noncomm_ring
@@ -342,8 +320,8 @@ private theorem norm_exp_mul_exp_mul_exp_sub_exp_le {h y : 𝔸} {M : ℝ} (hM1 
       rw [norm_sub_rev]
       exact e2
     rw [hsplit]
-    have hM2 : M ≤ M ^ 3 := by nlinarith
-    have hM3 : M ^ 2 ≤ M ^ 3 := by nlinarith
+    have hM2 : M ≤ M ^ 3 := by nlinarith only [hM1, hT2]
+    have hM3 : M ^ 2 ≤ M ^ 3 := by nlinarith only [hM1]
     have hP : 0 ≤ ‖c‖ * (‖h‖ + ‖y‖) * s ^ 2 := by positivity
     calc _ ≤ (M ^ 2 + M) * ‖y‖ * ‖c‖ * s ^ 2 * M + M * ((M ^ 2 + M) * ‖h‖ * ‖c‖ * s ^ 2) +
           s * (‖c‖ * (M * ‖h‖ * s)) + s * (M * ‖y‖ * s * ‖c‖) :=
@@ -403,7 +381,7 @@ theorem norm_exp_half_mul_exp_mul_exp_half_sub_exp_add_le {x y : 𝔸} {M : ℝ}
   have hY := norm_nonneg y
   have hC := norm_nonneg (x * y - y * x)
   have hM5 : 0 ≤ M ^ 5 := by positivity
-  nlinarith [mul_nonneg (mul_nonneg hM5 hC) hX]
+  linarith [mul_nonneg (mul_nonneg hM5 hC) hX]
 
 end TwoElements
 
@@ -612,7 +590,6 @@ theorem norm_step_sub_exp_le {order : List κ} {z : ℂ} {M : ℝ} (hM : ExpBoun
       rw [step_cons, gen_cons, smul_add, add_comm (z • A a)]
       noncomm_ring
     rw [hsplit]
-    have hM0 : 0 ≤ M := zero_le_one.trans hM1
     have hS := commSum_nonneg A l
     have hT : 0 ≤ (l.map fun b ↦ ‖A a * A b - A b * A a‖).sum :=
       List.sum_nonneg fun _ h ↦ by obtain ⟨k, -, rfl⟩ := List.mem_map.mp h; exact norm_nonneg _
@@ -741,7 +718,6 @@ theorem norm_symmStep_sub_exp_le {order : List κ} {z : ℂ} {M : ℝ} (hM : Exp
       rw [symmStep_cons, gen_cons, smul_add]
       noncomm_ring
     rw [hsplit]
-    have hM0 : 0 ≤ M := zero_le_one.trans hM1
     have hS := commSum_nonneg A l
     have hN := normSum_nonneg A (a :: l)
     have hNl : normSum A l ≤ normSum A (a :: l) := by

@@ -3,6 +3,10 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Init.EmptyIndex
 import QICLean.Analysis.Order.WeylMonotonicity
 
 /-!
@@ -35,6 +39,8 @@ statement of the proposition containing Equation (5.57).
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 5,
   Equations (5.56)--(5.57)][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder MatrixOrder
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausCPTP
+module
+
+public import QICLean.Channel.Dilation.Stinespring
+public import QICLean.Channel.KrausMap.KrausRank
 import QICLean.Channel.KrausMap.KrausRectangular
-import QICLean.Channel.Dilation.Stinespring
 
 /-!
 # Stinespring representation for rectangular completely positive maps
@@ -30,15 +32,15 @@ the lower bound on the ancilla dimension.
 
 ## Main results
 
-* `ChoiRectangular.exists_stinespringV_of_isKrausCP` — Wolf's theorem: for every
+* `ChoiRectangular.exists_stinespringV_of_isCPMap` — Wolf's theorem: for every
   ancilla dimension \(r\) at least the Choi rank there is a single \(V\)
   realizing the Heisenberg identity \(T^*(A) = V^\dagger(A \otimes \mathbb 1_r)V\)
   for every observable \(A\), and this \(V\) is an isometry exactly when \(T\)
   is trace preserving.
-* `ChoiRectangular.exists_stinespringV_choiRank_of_isKrausCP` — the case
+* `ChoiRectangular.exists_stinespringV_choiRank_of_isCPMap` — the case
   \(r = \operatorname{rank}(\tau)\) of the same statement.
-* `ChoiRectangular.exists_stinespringV_pairing_of_isKrausCP` and
-  `ChoiRectangular.exists_stinespringV_pairing_choiRank_of_isKrausCP` — the
+* `ChoiRectangular.exists_stinespringV_pairing_of_isCPMap` and
+  `ChoiRectangular.exists_stinespringV_pairing_choiRank_of_isCPMap` — the
   same two statements for a dual map supplied through the trace pairing that
   characterizes it.
 * `ChoiRectangular.choiRank_le_of_stinespring_dual_representation` — the
@@ -70,6 +72,8 @@ Choi rank.
   Theorem 2.2][Wolf2012QChannels]
 -/
 
+@[expose] public section
+
 open scoped Matrix
 open BigOperators
 
@@ -91,9 +95,9 @@ and only if \(T\) is trace preserving.
 The dilation matrix is \(V = \sum_j K_j \otimes |j\rangle\) for a Kraus family
 \(\{K_j\}_{j=0}^{r-1}\) of \(T\) with exactly \(r\) operators, and
 \(\pi(A) = A \otimes \mathbb 1_r\) is `stinespringPi`. -/
-theorem exists_stinespringV_of_isKrausCP
+theorem exists_stinespringV_of_isCPMap
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
-    (hT : IsKrausCP T) {r : ℕ} (hr : Channel.choiRank T ≤ r) :
+    (hT : IsCPMap T) {r : ℕ} (hr : Channel.choiRank T ≤ r) :
     ∃ V : Matrix (Fin d' × Fin r) (Fin d) ℂ,
       (∀ A : Matrix (Fin d') (Fin d') ℂ,
         Matrix.traceAdjointMap T A = Vᴴ * stinespringPi (r := r) A * V) ∧
@@ -123,12 +127,12 @@ Chapter 2, Theorem 2.2). Whenever the dimension of the dilation space is at
 least the Choi rank, a completely positive map has a Stinespring matrix whose
 right partial trace is the map itself. The matrix is an isometry exactly when
 the map preserves trace. -/
-theorem exists_stinespringV_schrodinger_of_isKrausCP
+theorem exists_stinespringV_schrodinger_of_isCPMap
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
-    (hT : IsKrausCP T) {r : ℕ} (hr : Channel.choiRank T ≤ r) :
+    (hT : IsCPMap T) {r : ℕ} (hr : Channel.choiRank T ≤ r) :
     ∃ V : Matrix (Fin d' × Fin r) (Fin d) ℂ,
       (∀ X : Matrix (Fin d) (Fin d) ℂ,
-        T X = Matrix.traceRight (V * X * Vᴴ)) ∧
+        T X = Matrix.partialTraceRight (V * X * Vᴴ)) ∧
       (Vᴴ * V = 1 ↔ IsTracePreservingMap T) := by
   obtain ⟨K, hK⟩ :=
     Channel.hasKrausCard_mono (Channel.hasKrausCard_choiRank_of_cp hT) hr
@@ -141,34 +145,34 @@ theorem exists_stinespringV_schrodinger_of_isKrausCP
     exact (kraus_tp_iff_sum_conjTranspose_mul K T hK).symm
 
 /-- **Rectangular isometric Stinespring representation for CPTP maps.** -/
-theorem exists_stinespringV_schrodinger_of_isKrausCPTP
+theorem exists_stinespringV_schrodinger_of_isChannel
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
-    (hT : IsKrausCPTP T) {r : ℕ} (hr : Channel.choiRank T ≤ r) :
+    (hT : IsChannel T) {r : ℕ} (hr : Channel.choiRank T ≤ r) :
     ∃ V : Matrix (Fin d' × Fin r) (Fin d) ℂ,
       Vᴴ * V = 1 ∧
       ∀ X : Matrix (Fin d) (Fin d) ℂ,
-        T X = Matrix.traceRight (V * X * Vᴴ) := by
+        T X = Matrix.partialTraceRight (V * X * Vᴴ) := by
   obtain ⟨V, hschrodinger, hV⟩ :=
-    exists_stinespringV_schrodinger_of_isKrausCP hT.isKrausCP hr
-  exact ⟨V, hV.mpr hT.trace_map, hschrodinger⟩
+    exists_stinespringV_schrodinger_of_isCPMap hT.cp hr
+  exact ⟨V, hV.mpr hT.tp, hschrodinger⟩
 
 /-- **Stinespring dilation at the Choi-rank ancilla dimension** (Wolf,
 Chapter 2, Theorem 2.2): the case \(r = \operatorname{rank}(\tau)\) of
-`exists_stinespringV_of_isKrausCP`, so that complete positivity of \(T\) is the
+`exists_stinespringV_of_isCPMap`, so that complete positivity of \(T\) is the
 only hypothesis.
 
 A dilation with this ancilla dimension is called minimal, and by
 `choiRank_le_of_stinespring_dual_representation` the Choi rank is the least
 admissible ancilla dimension. -/
-theorem exists_stinespringV_choiRank_of_isKrausCP
+theorem exists_stinespringV_choiRank_of_isCPMap
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
-    (hT : IsKrausCP T) :
+    (hT : IsCPMap T) :
     ∃ V : Matrix (Fin d' × Fin (Channel.choiRank T)) (Fin d) ℂ,
       (∀ A : Matrix (Fin d') (Fin d') ℂ,
         Matrix.traceAdjointMap T A =
           Vᴴ * stinespringPi (r := Channel.choiRank T) A * V) ∧
       (Vᴴ * V = 1 ↔ IsTracePreservingMap T) :=
-  exists_stinespringV_of_isKrausCP hT le_rfl
+  exists_stinespringV_of_isCPMap hT le_rfl
 
 /-- **Least dilation dimension** (Wolf, Chapter 2, discussion after Theorem 2.2,
 `Notes/WolfNoteTexSource/ch02_representations.tex`, lines 346–351): in the same
@@ -216,22 +220,22 @@ theorem choiRank_le_of_stinespring_dual_representation
 
 /-- **Stinespring representation for a dual supplied by the trace pairing**
 (Wolf, Chapter 2, Theorem 2.2; `Notes/WolfNoteTexSource/ch02_representations.tex`,
-line 322): the variant of `exists_stinespringV_of_isKrausCP` in which the dual
+line 322): the variant of `exists_stinespringV_of_isCPMap` in which the dual
 map is an arbitrary linear map satisfying the trace pairing
 \(\operatorname{tr}[T^*(A)X] = \operatorname{tr}[A\,T(X)]\) that characterizes
 the dual (Wolf, Equation (2.3)). The pairing determines the dual uniquely, so
 this is the same theorem, made usable when a dual map is already in hand. -/
-theorem exists_stinespringV_pairing_of_isKrausCP
+theorem exists_stinespringV_pairing_of_isCPMap
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
     {Tstar : Matrix (Fin d') (Fin d') ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ}
-    (hT : IsKrausCP T)
+    (hT : IsCPMap T)
     (hTstar : ∀ (A : Matrix (Fin d') (Fin d') ℂ) (X : Matrix (Fin d) (Fin d) ℂ),
       (Tstar A * X).trace = (A * T X).trace)
     {r : ℕ} (hr : Channel.choiRank T ≤ r) :
     ∃ V : Matrix (Fin d' × Fin r) (Fin d) ℂ,
       (∀ A : Matrix (Fin d') (Fin d') ℂ, Tstar A = Vᴴ * stinespringPi (r := r) A * V) ∧
       (Vᴴ * V = 1 ↔ IsTracePreservingMap T) := by
-  obtain ⟨V, hV, hViso⟩ := exists_stinespringV_of_isKrausCP hT hr
+  obtain ⟨V, hV, hViso⟩ := exists_stinespringV_of_isCPMap hT hr
   refine ⟨V, fun A => ?_, hViso⟩
   -- The trace pairing determines the dual map uniquely.
   have hdual : Tstar A = Matrix.traceAdjointMap T A :=
@@ -242,17 +246,17 @@ theorem exists_stinespringV_pairing_of_isKrausCP
 
 /-- **Stinespring dilation at the Choi-rank ancilla dimension for a dual
 supplied by the trace pairing** (Wolf, Chapter 2, Theorem 2.2): the case
-\(r = \operatorname{rank}(\tau)\) of `exists_stinespringV_pairing_of_isKrausCP`. -/
-theorem exists_stinespringV_pairing_choiRank_of_isKrausCP
+\(r = \operatorname{rank}(\tau)\) of `exists_stinespringV_pairing_of_isCPMap`. -/
+theorem exists_stinespringV_pairing_choiRank_of_isCPMap
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
     {Tstar : Matrix (Fin d') (Fin d') ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ}
-    (hT : IsKrausCP T)
+    (hT : IsCPMap T)
     (hTstar : ∀ (A : Matrix (Fin d') (Fin d') ℂ) (X : Matrix (Fin d) (Fin d) ℂ),
       (Tstar A * X).trace = (A * T X).trace) :
     ∃ V : Matrix (Fin d' × Fin (Channel.choiRank T)) (Fin d) ℂ,
       (∀ A : Matrix (Fin d') (Fin d') ℂ,
         Tstar A = Vᴴ * stinespringPi (r := Channel.choiRank T) A * V) ∧
       (Vᴴ * V = 1 ↔ IsTracePreservingMap T) :=
-  exists_stinespringV_pairing_of_isKrausCP hT hTstar le_rfl
+  exists_stinespringV_pairing_of_isCPMap hT hTstar le_rfl
 
 end ChoiRectangular

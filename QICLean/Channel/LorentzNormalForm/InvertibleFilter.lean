@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausRank
-import QICLean.Channel.LorentzNormalForm.Basic
+module
+
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import QICLean.Channel.KrausMap.KrausRank
+public import QICLean.Channel.LorentzNormalForm.Basic
+import Mathlib.Analysis.Complex.Polynomial.Basic
 import QICLean.Channel.KrausMap.SingleKrausPositivity
-import Mathlib.FieldTheory.IsAlgClosed.Basic
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
 
 /-!
@@ -40,6 +43,8 @@ positive map is a positive real number.
   Equation (2.35) and Proposition 2.11][Wolf2012QChannels]
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder
 
 namespace Wolf
@@ -65,17 +70,9 @@ theorem map_apply {D : ℕ} (Phi : InvertibleFilter D)
       (Phi.X : Matrix (Fin D) (Fin D) ℂ)ᴴ :=
   rfl
 
-/-- The general filtering map agrees with the conjugation map used by the
-existing determinant-one filtering API. -/
-theorem map_eq_unitaryConjLM {D : ℕ} (Phi : InvertibleFilter D) :
-    Phi.map = unitaryConjLM (Phi.X : Matrix (Fin D) (Fin D) ℂ) := by
-  ext A
-  rfl
-
 /-- Every invertible filtering operation is completely positive. -/
 theorem cp {D : ℕ} (Phi : InvertibleFilter D) : IsCPMap Phi.map := by
-  exact isKrausCP_iff_isCPMap.mp
-    (singleKrausMap_isKrausCP (Phi.X : Matrix (Fin D) (Fin D) ℂ))
+  exact singleKrausMap_isCPMap (Phi.X : Matrix (Fin D) (Fin D) ℂ)
 
 /-- The identity filtering operation. -/
 def id (D : ℕ) : InvertibleFilter D where
@@ -164,8 +161,7 @@ theorem choiRank_eq_one {D : ℕ} [NeZero D] (Phi : InvertibleFilter D) :
     Channel.choiRank_le_of_hasKrausCard Phi.hasKrausCard_one
   have hne : Channel.choiRank Phi.map ≠ 0 := by
     intro hzero
-    have hcard := Channel.hasKrausCard_choiRank_of_cp
-      (isKrausCP_iff_isCPMap.mpr Phi.cp)
+    have hcard := Channel.hasKrausCard_choiRank_of_cp Phi.cp
     rw [hzero] at hcard
     rcases hcard with ⟨K, hK⟩
     have heqzero : Phi.map = 0 := by
@@ -256,9 +252,9 @@ theorem exists_scalar_slFiltering {D : ℕ} [NeZero D]
   let Psi : SLFiltering D :=
     { S := S
       det_eq_one := hSdet
-      map := unitaryConjLM S
+      map := singleKrausMap S
       map_eq := rfl
-      cp := unitaryConjLM_isCPMap S }
+      cp := singleKrausMap_isCPMap S }
   have hX : (Phi.X : Matrix (Fin D) (Fin D) ℂ) = c • S := by
     dsimp only [S]
     rw [smul_smul, mul_inv_cancel₀ hc]
@@ -266,7 +262,6 @@ theorem exists_scalar_slFiltering {D : ℕ} [NeZero D]
   have hmap : Phi.map = ((Complex.normSq c : ℝ) : ℂ) • Psi.map := by
     rw [show Phi.map = singleKrausMap (Phi.X : Matrix (Fin D) (Fin D) ℂ) from rfl,
       hX, singleKrausMap_smul]
-    congr 1
   refine ⟨c, hc, hcD, Complex.normSq_pos.mpr hc, Psi, ?_, hmap⟩
   exact hX
 
@@ -292,8 +287,8 @@ theorem toInvertibleFilter_X {D : ℕ} (Phi : SLFiltering D) :
 associated completely positive map. -/
 theorem toInvertibleFilter_map {D : ℕ} (Phi : SLFiltering D) :
     Phi.toInvertibleFilter.map = Phi.map := by
-  rw [Phi.map_eq, Phi.toInvertibleFilter.map_eq_unitaryConjLM,
-    toInvertibleFilter_X]
+  rw [Phi.map_eq]
+  rfl
 
 end SLFiltering
 

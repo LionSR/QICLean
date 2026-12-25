@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.ConditionalMovementRegional
-import QICLean.ManyBody.Entropy.RegionConditionalInformation
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.ManyBody.Entropy.Cut.RegionSplit
+module
+
+public import QICLean.ManyBody.Entropy.ConditionalMovementRegional
+public import QICLean.ManyBody.Entropy.RegionConditionalInformation
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.ManyBody.Entropy.Cut.RegionSplit
 
 /-!
 # The movement entropy in region form
@@ -35,6 +37,8 @@ The proofs are written from the paper; no Lean source was adapted.
 * `Entropy.regionalMovementEta_nonneg` — `η_θ ≥ 0`.
 -/
 
+@[expose] public section
+
 open Matrix
 open scoped Kronecker ComplexOrder
 open ManyBody (regionUnionEquiv)
@@ -48,7 +52,7 @@ theorem partialTraceLeft_regionState_union {B C : Finset V} (hBC : Disjoint B C)
     (Ω : EuclideanSpace ℂ (∀ v, Fin (n v))) :
     partialTraceLeft ((ManyBody.regionState Ω (B ∪ C)).submatrix (regionUnionEquiv hBC).symm
       (regionUnionEquiv hBC).symm) = ManyBody.regionState Ω C := by
-  refine eq_of_forall_trace_mul_eq fun N ↦ ?_
+  refine Matrix.ext_iff_trace_mul_right.mpr fun N ↦ ?_
   rw [trace_partialTraceLeft_mul, trace_regionState_submatrix_mul, ← ManyBody.inner_place]
   have h :
       ((1 : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) B)

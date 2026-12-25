@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
-import QICLean.Channel.FixedPoint.Algebra.Algebra
-import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
+public import QICLean.Channel.FixedPoint.Algebra.Algebra
+public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Channel.Schwarz.TwoPositive
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 
 /-!
 # Conditional expectations onto fixed-point algebras
@@ -42,10 +46,10 @@ Theorem 6.14.
 ## Cross-references
 
 * Wolf Proposition 6.6 (Similarity preserving irreducibility):
-  `TNLean.Channel.Irreducible.Similarity`.
+  `QICLean.Channel.Irreducible.Similarity`.
 * Wolf Proposition 6.8 (Hermitian fixed-point decomposition):
   `QICLean.Channel.FixedPoint.MeanErgodic.Cesaro`,
-  `IsChannel.posSemidef_parts_of_hermitian_fixedPoint`.
+  `IsPositiveMap.posSemidef_parts_of_hermitian_fixedPoint`.
 * Wolf Theorems 6.12-6.13 (fixed-point *-algebra and Kraus commutant):
   `QICLean.Channel.FixedPoint.Algebra.Algebra`.
 
@@ -54,6 +58,8 @@ Theorem 6.14.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Proposition 1.5,
   Equation (1.40), and the proof of Theorem 6.14]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.Frobenius BigOperators
 open Matrix Finset Complex
@@ -263,7 +269,7 @@ theorem scalarConditionalExpectation_isCPMap
               _ = Matrix.trace (X * σ) := by rw [hSS]
               _ = Matrix.trace (σ * X) := Matrix.trace_mul_comm _ _
   -- The Kraus family yields a CP map.
-  have hcpK : IsCPMap (Kraus.mapLM K) := isCPMap_of_krausMapLM K
+  have hcpK : IsCPMap (Kraus.mapLM K) := Kraus.isCPMap_mapLM K
   -- Rewrite `scalarConditionalExpectation σ` as `(σ.trace.re)⁻¹ • Kraus.mapLM K`.
   have htr_nn : (0 : ℂ) ≤ σ.trace := Matrix.PosSemidef.trace_nonneg hσ
   have htr_re_nn : (0 : ℝ) ≤ σ.trace.re := (RCLike.nonneg_iff.mp htr_nn).1
@@ -361,7 +367,6 @@ proof of Theorem 6.14; local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`,
 lines 226–269 and 1488–1492. -/
 theorem meanErgodicAdjoint_isConditionalExpectation
-    [NeZero D]
     (T : Mat →ₗ[ℂ] Mat) (hT_pos : IsPositiveMap T) (hT_tp : IsTracePreservingMap T)
     (hTstar_schwarz : IsSchwarzMap (Matrix.traceAdjointMap T))
     {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : T ρ = ρ) :

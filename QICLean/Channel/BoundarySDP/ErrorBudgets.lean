@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.BoundarySDP.ApproximateCertificates
+module
+
+public import QICLean.Channel.BoundarySDP.ApproximateCertificates
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Density repair for all-spectral approximate boundary SDP certificates
@@ -14,6 +18,8 @@ Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 Moved from TNLean,
 `TNLean/MPS/AreaLaw/GroundStateAlgorithm/BoundarySDP/ErrorBudgets.lean` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
@@ -52,7 +58,7 @@ theorem IsCompressedBoundarySDPFeasibleAtEnergy.toAllSpectralApprox
   · simpa only [neg_zero] using hAmin
   · simpa only [neg_zero] using hPmin
   · simpa only [neg_zero] using hNmin
-  · rw [hsub, sub_self, rectangularTraceNorm_zero]
+  · rw [hsub, sub_self, traceNorm_zero]
 
 /-- An exact feasible density produces auxiliary matrices satisfying the unified
 finite-precision feasibility statement with every error parameter equal to zero. -/
@@ -64,13 +70,13 @@ theorem exists_allSpectralApproxCompressedBoundarySDPFeasibleAtEnergy_zero
     (K : Matrix (Fin n) (Fin n) ℂ) (X : Matrix (s × b) (s × b) ℂ)
     (hX : X.IsHermitian) {η E : ℝ} {A : Matrix (Fin n) (Fin n) ℂ}
     (hA : A.PosSemidef) (hAtrace : A.trace = 1)
-    (hAboundary : rectangularTraceNorm (compressedBoundaryLM Z A - X) ≤ η)
+    (hAboundary : traceNorm (compressedBoundaryLM Z A - X) ≤ η)
     (hAenergy : (A * K).trace.re ≤ E) :
     ∃ P N : Matrix (s × b) (s × b) ℂ,
       IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy
         Z K X η E 0 0 0 0 A P N := by
   obtain ⟨P, N, hP, hN, hsub, htraces⟩ :=
-    (compressedBoundary_rectangularTraceNorm_le_iff_exists_posSemidef_sub
+    (compressedBoundary_traceNorm_le_iff_exists_posSemidef_sub
       Z hA.isHermitian X hX η).mp hAboundary
   exact ⟨P, N,
     IsCompressedBoundarySDPFeasibleAtEnergy.toAllSpectralApprox
@@ -91,20 +97,20 @@ theorem exists_density_of_all_spectral_approx_sdp_certificate
     (hε : 0 ≤ ε) (hmin : -ε ≤ minEigenvalue hA)
     (hPmin : -εb ≤ minEigenvalue hP)
     (hNmin : -εb ≤ minEigenvalue hN)
-    (hresidual : rectangularTraceNorm
+    (hresidual : traceNorm
       ((compressedBoundaryLM Z A - X) - (P - N)) ≤ δ)
     (htraces : P.trace.re + N.trace.re ≤ η)
     (henergy : (A * K).trace.re ≤ E) :
     ∃ A₀ : Matrix (Fin n) (Fin n) ℂ,
       A₀.PosSemidef ∧ A₀.trace = 1 ∧
-      rectangularTraceNorm (A₀ - A) ≤ κ + 2 * n * ε ∧
-      rectangularTraceNorm (compressedBoundaryLM Z A₀ - X) ≤
+      traceNorm (A₀ - A) ≤ κ + 2 * n * ε ∧
+      traceNorm (compressedBoundaryLM Z A₀ - X) ≤
         (η + 2 * Fintype.card (s × b) * εb) + δ + (κ + 2 * n * ε) ∧
       (A₀ * K).trace.re ≤ E + ‖K‖ * (κ + 2 * n * ε) := by
   obtain ⟨P₀, N₀, hP₀, hN₀, hsub, htrace₀⟩ :=
     exists_posSemidef_pair_same_sub_of_neg_le_minEigenvalue
       hP hN hPmin hNmin
-  have hresidual₀ : rectangularTraceNorm
+  have hresidual₀ : traceNorm
       ((compressedBoundaryLM Z A - X) - (P₀ - N₀)) ≤ δ := by
     rwa [hsub]
   have htraces₀ : P₀.trace.re + N₀.trace.re ≤
@@ -128,8 +134,8 @@ theorem IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_density
       Z K X η E κ ε εb δ A P N) :
     ∃ A₀ : Matrix (Fin n) (Fin n) ℂ,
       A₀.PosSemidef ∧ A₀.trace = 1 ∧
-      rectangularTraceNorm (A₀ - A) ≤ κ + 2 * n * ε ∧
-      rectangularTraceNorm (compressedBoundaryLM Z A₀ - X) ≤
+      traceNorm (A₀ - A) ≤ κ + 2 * n * ε ∧
+      traceNorm (compressedBoundaryLM Z A₀ - X) ≤
         (η + 2 * Fintype.card (s × b) * εb) + δ + (κ + 2 * n * ε) ∧
       (A₀ * K).trace.re ≤ E + ‖K‖ * (κ + 2 * n * ε) := by
   rcases h with ⟨hA, hP, hN, htrace, hε, hmin, _hεb, hPmin, hNmin,

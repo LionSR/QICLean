@@ -3,7 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+public import QICLean.Init.EmptyIndex
 import QICLean.Analysis.FunctionalCalculus.SqrtHolder
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
 
 /-!
 # Square roots in a C⋆-algebra are Lipschitz away from zero
@@ -38,6 +45,8 @@ files are merged; `IsSelfAdjoint.norm_le_of_le_algebraMap` is replaced by
 * `IsStrictlyPositive.exists_norm_sqrt_sub_sqrt_le` — a Lipschitz constant for the square root
   at a strictly positive element.
 -/
+
+@[expose] public section
 
 namespace CFC
 
@@ -136,7 +145,7 @@ theorem norm_sqrt_sub_sqrt_le_div {a b : A} (ha : 0 ≤ a) {c : ℝ} (hc : 0 < c
     ‖CFC.sqrt a - CFC.sqrt b‖ ≤ ‖a - b‖ / Real.sqrt c := by
   have hb : 0 ≤ b := by simpa using (algebraMap_mono A hc.le).trans hcb
   have hsc : 0 < Real.sqrt c := Real.sqrt_pos.2 hc
-  set ε := ‖a - b‖ with hε_def
+  set ε := ‖a - b‖
   have hε : 0 ≤ ε := norm_nonneg _
   rcases le_or_gt ε c with hεc | hεc
   · set s := ε / Real.sqrt c
@@ -148,9 +157,9 @@ theorem norm_sqrt_sub_sqrt_le_div {a b : A} (ha : 0 ≤ a) {c : ℝ} (hc : 0 < c
       calc s * s ≤ s * Real.sqrt c := mul_le_mul_of_nonneg_left hsc' hs
         _ = ε := hss
     refine norm_le_of_neg_algebraMap_le_of_le_algebraMap hs ?_
-      (sqrt_sub_sqrt_le_algebraMap_of_le ha hb hc.le hcb hs (by nlinarith))
+      (sqrt_sub_sqrt_le_algebraMap_of_le ha hb hc.le hcb hs (by nlinarith only [hε, hss]))
     rw [neg_le, neg_sub]
-    exact sqrt_sub_sqrt_le_algebraMap_of_le' ha hb hc.le hcb hs hsc' (by nlinarith)
+    exact sqrt_sub_sqrt_le_algebraMap_of_le' ha hb hc.le hcb hs hsc' (by linarith)
   · refine (CFC.norm_sqrt_sub_sqrt_le ha hb).trans ?_
     rw [le_div_iff₀ hsc]
     calc Real.sqrt ε * Real.sqrt c ≤ Real.sqrt ε * Real.sqrt ε :=

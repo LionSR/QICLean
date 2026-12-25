@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+public import QICLean.Representation.Permutation.LabelProjectors
+public import QICLean.Representation.TensorPower.Action
 import QICLean.Representation.Permutation.MergeExponential
 import QICLean.Representation.TensorPower.SchurLabelCommutation
-import QICLean.Spectral.Projection.ProjectionIntertwiner
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 import QICLean.Analysis.TraceInequality.WeightedTraceHolder
 
@@ -43,6 +47,8 @@ It also contains the following results.
 * `TensorPower.re_trace_mul_exp_mergeDeficits_sub_physicalMergeDeficit_le`: five-factor trace Hölder
   for the actual merge deficits.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation
 

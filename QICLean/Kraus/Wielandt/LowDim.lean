@@ -3,12 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Kraus.Wielandt.QuantumWielandt
+public import QICLean.Kraus.Wielandt.PrimitiveCriterion
+public import QICLean.Algebra.Module.PencilKernel
 import QICLean.Algebra.Nilpotent.SubspaceThree
 import QICLean.Algebra.Nilpotent.SubspaceThreeGrading
 import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Kraus.Wielandt.QuantumWielandt
 import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
-import QICLean.Kraus.Wielandt.PrimitiveCriterion
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.LinearAlgebra.Eigenspace.Zero
+import QICLean.Algebra.Nilpotent.SubspaceTwo
 
 /-!
 # Low-dimensional obstructions for the quantum Wielandt corollary
@@ -29,6 +36,8 @@ needed here in `QICLean.Algebra.Nilpotent.SubspaceThree` and
 `QICLean.Algebra.Nilpotent.SubspaceThreeGrading`.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators
 
 namespace Kraus
@@ -43,46 +52,36 @@ theorem eq_zero_of_isTP_of_forall_mulVec_eq_zero [Fintype ι]
   simp_rw [Matrix.sum_mulVec, ← Matrix.mulVec_mulVec, hv, Matrix.mulVec_zero] at h
   simpa using h.symm
 
-/-- For a `2 × 2` matrix, vanishing trace and determinant imply square-zero. -/
-theorem isNilpotent_fin_two_of_trace_eq_zero_of_det_eq_zero
-    {M : Matrix (Fin 2) (Fin 2) ℂ} (htr : M.trace = 0) (hdet : M.det = 0) :
-    IsNilpotent M := by
-  rw [Matrix.trace_fin_two] at htr
-  rw [Matrix.det_fin_two] at hdet
-  have h11 : M 1 1 = -M 0 0 := by linear_combination htr
-  have hdiag : M 0 0 ^ 2 + M 0 1 * M 1 0 = 0 := by
-    rw [h11] at hdet
-    linear_combination -hdet
-  refine ⟨2, ?_⟩
-  rw [pow_two]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, h11]
-  · simpa [pow_two] using hdiag
-  · ring
-  · ring
-  · simpa [pow_two, add_comm, mul_comm] using hdiag
-
-/-- A nonnilpotent `2 × 2` complex matrix has a nonzero eigenvalue and a
-corresponding nonzero eigenvector. -/
-theorem exists_nonzero_eigenvector_fin_two_of_not_isNilpotent
-    (M : Matrix (Fin 2) (Fin 2) ℂ) (hM : ¬ IsNilpotent M) :
-    ∃ (μ : ℂ) (φ : Fin 2 → ℂ), μ ≠ 0 ∧ φ ≠ 0 ∧ M *ᵥ φ = μ • φ := by
-  by_cases htr : M.trace = 0
-  · have hdet : M.det ≠ 0 := by
-      intro hdet
-      exact hM (isNilpotent_fin_two_of_trace_eq_zero_of_det_eq_zero htr hdet)
-    obtain ⟨μ, hμ⟩ := Module.End.exists_eigenvalue (Matrix.toLin' M)
-    obtain ⟨φ, hφ⟩ := hμ.exists_hasEigenvector
-    have heig : M *ᵥ φ = μ • φ := by
-      simpa [Matrix.toLin'_apply'] using hφ.apply_eq_smul
-    have hμ0 : μ ≠ 0 := by
-      intro hzero
-      subst μ
-      have hker : M *ᵥ φ = 0 := by simpa using heig
-      exact hdet (Matrix.exists_mulVec_eq_zero_iff.mp ⟨φ, hφ.2, hker⟩)
-    exact ⟨μ, φ, hμ0, hφ.2, heig⟩
-  · exact exists_eigenvector_of_trace_ne_zero M htr
+/-- A complex matrix that is not nilpotent has a nonzero eigenvalue with a nonzero eigenvector:
+otherwise every root of its split characteristic polynomial vanishes, the characteristic
+polynomial is `X^D`, and the matrix is nilpotent by the Cayley--Hamilton theorem. -/
+theorem exists_nonzero_eigenvector_of_not_isNilpotent {D : ℕ}
+    (M : Matrix (Fin D) (Fin D) ℂ) (hM : ¬ IsNilpotent M) :
+    ∃ (μ : ℂ) (φ : Fin D → ℂ), μ ≠ 0 ∧ φ ≠ 0 ∧ M *ᵥ φ = μ • φ := by
+  by_contra h
+  push Not at h
+  apply hM
+  let f := Matrix.toLin' M
+  have hroots : ∀ μ ∈ f.charpoly.roots, μ = 0 := by
+    intro μ hμ
+    have hev : Module.End.HasEigenvalue f μ :=
+      Module.End.hasEigenvalue_iff_isRoot_charpoly f μ |>.mpr
+        (Polynomial.isRoot_of_mem_roots hμ)
+    obtain ⟨φ, hφ⟩ := hev.exists_hasEigenvector
+    by_contra hμ0
+    exact h μ φ hμ0 hφ.2 (by simpa [f, Matrix.toLin'_apply'] using hφ.apply_eq_smul)
+  have hsplit := IsAlgClosed.splits f.charpoly
+  have hchar : f.charpoly = Polynomial.X ^ Module.finrank ℂ (Fin D → ℂ) := by
+    rw [hsplit.eq_prod_roots_of_monic (LinearMap.charpoly_monic f),
+      Multiset.eq_replicate_of_mem hroots]
+    simp only [Multiset.map_replicate, map_zero, sub_zero, Multiset.prod_replicate]
+    congr 1
+    rw [← hsplit.natDegree_eq_card_roots, LinearMap.charpoly_natDegree]
+  have hf : IsNilpotent f := (LinearMap.isNilpotent_iff_charpoly f).mpr hchar
+  have h' := hf.map (Matrix.toLinAlgEquiv' (R := ℂ) (n := Fin D)).symm.toRingHom
+  have heq : (Matrix.toLinAlgEquiv' (R := ℂ) (n := Fin D)).symm.toRingHom f = M :=
+    (Matrix.toLinAlgEquiv' (R := ℂ) (n := Fin D)).symm_apply_apply M
+  rwa [heq] at h'
 
 /-- **Wolf's low-dimensional Kraus-span conclusion in dimension two.**
 
@@ -104,7 +103,7 @@ theorem exists_nonzero_eigenvector_mem_wordSpan_one_fin_two [Fintype ι]
     intro M hM
     by_contra hMnil
     obtain ⟨μ, φ, hμ, hφ, heig⟩ :=
-      exists_nonzero_eigenvector_fin_two_of_not_isNilpotent M hMnil
+      exists_nonzero_eigenvector_of_not_isNilpotent M hMnil
     exact h M μ φ hM hμ hφ heig
   obtain ⟨v, hv, hcommon⟩ :=
     QICLean.exists_common_ker_of_isNilpotent_submodule_fin_two (wordSpan K 1) hnil
@@ -183,37 +182,6 @@ theorem exists_not_isNilpotent_mem_wordSpan_one_fin_three [Fintype ι]
   by_contra h
   push Not at h
   exact not_isPrimitive_of_isTP_of_forall_isNilpotent_fin_three K hTP h hPrim
-
-/-- A complex matrix that is not nilpotent has a nonzero eigenvalue with a nonzero eigenvector:
-otherwise every root of its split characteristic polynomial vanishes, the characteristic
-polynomial is `X^D`, and the matrix is nilpotent by the Cayley--Hamilton theorem. -/
-theorem exists_nonzero_eigenvector_of_not_isNilpotent {D : ℕ}
-    (M : Matrix (Fin D) (Fin D) ℂ) (hM : ¬ IsNilpotent M) :
-    ∃ (μ : ℂ) (φ : Fin D → ℂ), μ ≠ 0 ∧ φ ≠ 0 ∧ M *ᵥ φ = μ • φ := by
-  by_contra h
-  push Not at h
-  apply hM
-  let f := Matrix.toLin' M
-  have hroots : ∀ μ ∈ f.charpoly.roots, μ = 0 := by
-    intro μ hμ
-    have hev : Module.End.HasEigenvalue f μ :=
-      Module.End.hasEigenvalue_iff_isRoot_charpoly f μ |>.mpr
-        (Polynomial.isRoot_of_mem_roots hμ)
-    obtain ⟨φ, hφ⟩ := hev.exists_hasEigenvector
-    by_contra hμ0
-    exact h μ φ hμ0 hφ.2 (by simpa [f, Matrix.toLin'_apply'] using hφ.apply_eq_smul)
-  have hsplit := IsAlgClosed.splits f.charpoly
-  have hchar : f.charpoly = Polynomial.X ^ Module.finrank ℂ (Fin D → ℂ) := by
-    rw [hsplit.eq_prod_roots_of_monic (LinearMap.charpoly_monic f),
-      Multiset.eq_replicate_of_mem hroots]
-    simp only [Multiset.map_replicate, map_zero, sub_zero, Multiset.prod_replicate]
-    congr 1
-    rw [← hsplit.natDegree_eq_card_roots, LinearMap.charpoly_natDegree]
-  have hf : IsNilpotent f := (LinearMap.isNilpotent_iff_charpoly f).mpr hchar
-  have h' := hf.map (Matrix.toLinAlgEquiv' (R := ℂ) (n := Fin D)).symm.toRingHom
-  have heq : (Matrix.toLinAlgEquiv' (R := ℂ) (n := Fin D)).symm.toRingHom f = M :=
-    (Matrix.toLinAlgEquiv' (R := ℂ) (n := Fin D)).symm_apply_apply M
-  rwa [heq] at h'
 
 /-- **Wolf's low-dimensional quantum Wielandt corollary in dimension three.** For an irreducible
 primitive trace-preserving Kraus family on `M₃(ℂ)`, the one-step span contains a matrix with a

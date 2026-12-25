@@ -42,15 +42,16 @@ support and range contained in the support of a maximum-rank fixed point.
 Consequently, conjugation by $\rho^{-1/2}$ discards no part of
 $\mathcal F_T$.
 
-\section{The formalization}
+\section{Resolution}
 
-The source-general implementation is in
-\path{QICLean/Channel/FixedPoint/Weighted/AbstractWeightedFixedPoints.lean}. It assumes
-exactly that $T$ is positive and trace preserving and that its trace adjoint is
-Schwarz. It assumes neither a Kraus representation nor complete positivity.
+An earlier version of the formalization assumed a Kraus representation. The
+present statement, \leanid{IsPositiveMap.wolfCorollary67} in
+\path{QICLean/Channel/FixedPoint/Weighted/AbstractWeightedFixedPoints.lean},
+has exactly the hypotheses of the source and holds for every maximum-rank
+stationary density matrix.
 
-For an arbitrary positive semidefinite fixed point $\rho$, let $Q$ be its
-support projection. The declaration
+For an arbitrary positive semidefinite fixed point $\rho$ with support
+projection $Q$, the declaration
 \leanid{IsPositiveMap.weightedCornerFixedPointsStarSubalgebra} proves that
 \begin{align}
     \mathcal W_{\rho,T}
@@ -61,73 +62,29 @@ support projection. The declaration
                 =\sqrt{\rho}\,Y\sqrt{\rho}\right\}
     \label{eq:wolf_cor67_maximal_support_restriction_weighted_corner_carrier}
 \end{align}
-is a $*$-subalgebra of $Q\MN{d}Q$.
-
-Its multiplication proof follows the density-block decomposition in
-Wolf's Theorem~6.14 \cite{Wolf2012Quantum}. On each support sector, fixed
-blocks have the form $\sigma_k\otimes X_k$, while $\rho$ has blocks
-$\sigma_k\otimes R_k$, with both density factors positive definite. The
-weighted product remains fixed because
+is a $*$-subalgebra of $Q\MN{d}Q$. By Theorem~6.14 of
+Ref.~\cite{Wolf2012Quantum}, the fixed points of $T$ are block matrices
+$\bigoplus_k\sigma_k\otimes X_k$ in suitable coordinates, with fixed density
+matrices $\sigma_k$. If $\sqrt{\rho}\,Y\sqrt{\rho}$,
+$\sqrt{\rho}\,Z\sqrt{\rho}$ and $\rho$ have the blocks
+$\sigma_k\otimes X_k$, $\sigma_k\otimes Z_k$ and $\sigma_k\otimes R_k$, then
+$\sqrt{\rho}\,YZ\sqrt{\rho}$ has the blocks
 \begin{align}
-    &(\sigma_k\otimes X_k)
-      (\sigma_k^{-1}\otimes R_k^{-1})
-      (\sigma_k\otimes Z_k)\nonumber\\
-        &\qquad
-        =\sigma_k\otimes(X_kR_k^{-1}Z_k).
+    &\sigma_k\otimes(X_kR_k^{+}Z_k),
     \label{eq:wolf_cor67_maximal_support_restriction_weighted_block_product}
 \end{align}
-This is the factor-swapped form of the
-$\mathcal M_{d_k}\otimes\rho_k$ notation in
-Ref.~\cite{Wolf2012Quantum}, as already recorded for the formalization of
-Theorem~6.14.
+where $R_k^+$ is the inverse of $R_k$ on its support, and is therefore fixed.
+(In Ref.~\cite{Wolf2012Quantum} the two tensor factors are in the opposite
+order.)
 
-The maximum-rank step is also source-general. The declaration
-\leanid{IsPositiveMap.maximalSupport\_of\_maximalRank} in
-\path{QICLean/Channel/FixedPoint/Stationary/MaximalSupportBasic.lean} accepts any
-positive semidefinite fixed point whose rank is at least the rank of every
-stationary density. It proves
-\begin{align}
-    QXQ
-        &=X
-        \qquad\text{for every }X\in\mathcal F_T.
-    \label{eq:wolf_cor67_maximal_support_restriction_maximal_support_identity}
-\end{align}
-The proof compares the arbitrary maximum-rank choice with
-$T_\infty(\mathbf 1)$; it does not replace the source quantifier by a
-canonical witness.
-
-Finally,
-\leanid{IsPositiveMap.mem\_weightedCornerFixedPointsStarSubalgebra\_iff\_inverseSandwich}
-identifies the carrier
-(\ref{eq:wolf_cor67_maximal_support_restriction_weighted_corner_carrier}) in
-both directions with
-(\ref{eq:wolf_cor67_maximal_support_restriction_inverse_sandwich_set}). The
-support identities are
-\begin{align}
-    \sqrt{\rho} \rho^{-1/2}
-        &=Q,
-    \label{eq:wolf_cor67_maximal_support_restriction_left_support_identity}\\
-    \rho^{-1/2}\sqrt{\rho}
-        &=Q.
-    \label{eq:wolf_cor67_maximal_support_restriction_right_support_identity}
-\end{align}
-They establish the carrier equality without assuming that $\rho$ is
-invertible on the ambient space. The generic construction also includes the
-zero-support case as the zero corner algebra. The density-matrix hypothesis
-in Corollary~6.7 of Ref.~\cite{Wolf2012Quantum} has trace one and therefore
-excludes that case.
-
-\section{Conclusion}
-
-The former Kraus-only scope restriction is eliminated.
-\leanid{IsPositiveMap.wolfCorollary67} states Corollary~6.7 of
-Ref.~\cite{Wolf2012Quantum} for a positive trace-preserving linear map with
-Schwarz trace adjoint and for every maximum-rank stationary density matrix.
-It returns a $*$-algebra whose carrier is exactly the inverse-square-root set
-(\ref{eq:wolf_cor67_maximal_support_restriction_inverse_sandwich_set}). The
-older declarations in the \leanid{Kraus} namespace remain compatibility
-specializations. The maximum-rank and surjectivity declarations delegate to
-the source-general proofs rather than providing a separate route.
+If $\rho$ has maximum rank, then $QXQ=X$ for every $X\in\mathcal F_T$
+(\leanid{IsPositiveMap.maximalSupport\_of\_maximalRank}). Together with
+$\sqrt{\rho}\,\rho^{-1/2}=\rho^{-1/2}\sqrt{\rho}=Q$ this shows that
+(\ref{eq:wolf_cor67_maximal_support_restriction_weighted_corner_carrier})
+equals
+(\ref{eq:wolf_cor67_maximal_support_restriction_inverse_sandwich_set})
+(\leanid{IsPositiveMap.mem\_weightedCornerFixedPointsStarSubalgebra\_iff\_inverseSandwich}).
+No invertibility of $\rho$ on the ambient space is assumed.
 
 \bibliographystyle{alpha}
 \bibliography{references}

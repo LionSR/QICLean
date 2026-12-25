@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Projection.DetectabilityLemma
+module
+
+public import QICLean.Analysis.Projection.DetectabilityLemma
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Contraction of one sweep of projections
@@ -37,6 +40,8 @@ uses, as in the source, which speaks of a finite family `h_0, …, h_{m-1}`.
 * A. Anshu, I. Arad and T. Vidick, *Simple proof of the detectability lemma and spectral gap
   amplification*, Phys. Rev. B 93, 205142 (2016).
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 
@@ -115,7 +120,7 @@ theorem norm_sq_complementProd_le_of_gap {m d : ℕ} (hh : ∀ k < m, IsStarProj
     rw [hD]
     linarith
   have hd0 : (0 : ℝ) ≤ 2 * d + 1 := by positivity
-  nlinarith [mul_le_mul_of_nonneg_left hmass hd0]
+  linarith [mul_le_mul_of_nonneg_left hmass hd0]
 
 open scoped Classical in
 /-- **Repeated sweeps contract geometrically.** Under the hypotheses of

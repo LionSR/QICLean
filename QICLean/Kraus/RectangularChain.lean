@@ -3,11 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Algebra.Word.OrderedProduct
-import QICLean.Channel.KrausMap.OrderedRectangular
-import QICLean.Kraus.Transfer
-import QICLean.Kraus.Word
+module
+
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.Channel.KrausMap.OrderedRectangular
+public import QICLean.Kraus.Word
+public import QICLean.Channel.KrausMap.KrausAction
 
 /-!
 # Ordered rectangular Kraus products
@@ -21,26 +22,24 @@ The transfer of the product equals the composition of the successive site transf
 * Wolf, *Quantum Channels & Operations*, Chapter 2, composition of Kraus representations.
 -/
 
+@[expose] public section
+
 open Matrix
 open scoped BigOperators
 
-namespace Matrix
+namespace Kraus
 
 /-- Relabeling the input and output of a rectangular Kraus family by equal dimensions
 preserves its channel property. No ambient-space extension is involved. -/
-theorem isKrausCPTP_rectangularKrausMap_finCast {d a b a' b' : ℕ}
+theorem isChannel_mapLM_finCast {d a b a' b' : ℕ}
     (ha : a = a') (hb : b = b')
     (A : Fin d → Matrix (Fin a') (Fin b') ℂ)
-    (hA : IsKrausCPTP (rectangularKrausMap A)) :
-    IsKrausCPTP (rectangularKrausMap
+    (hA : IsChannel (Kraus.mapLM A)) :
+    IsChannel (Kraus.mapLM
       (fun i => (A i).submatrix (Fin.cast ha) (Fin.cast hb))) := by
   subst a'
   subst b'
   exact hA
-
-end Matrix
-
-namespace Kraus
 
 namespace Chain
 
@@ -125,7 +124,7 @@ noncomputable def transfer : {n : ℕ} → (α : ℕ → Type u) → (β : ℕ �
     (Matrix (β n) (β n) ℂ →ₗ[ℂ] Matrix (β 0) (β 0) ℂ)
   | 0, _, _, _, _, _ => LinearMap.id
   | _n + 1, α, β, _, _, A =>
-      (Matrix.rectangularKrausMap (A ⟨0, Nat.succ_pos _⟩)).comp
+      (Kraus.mapLM (A ⟨0, Nat.succ_pos _⟩)).comp
         (transfer (fun i => α (i + 1)) (fun i => β (i + 1)) (fun i => A i.succ))
 
 /-- The ordered chain transfer map expands as a Kraus sum over all chain configurations. -/
@@ -138,7 +137,7 @@ theorem transfer_apply {n : ℕ} (α : ℕ → Type u) (β : ℕ → Type v)
   | zero => simp [transfer, eval, Finset.univ_unique]
   | succ n ih =>
     rw [transfer, LinearMap.comp_apply, ih]
-    simp only [map_sum, Matrix.rectangularKrausMap, LinearMap.coe_mk, AddHom.coe_mk]
+    simp only [map_sum, Kraus.mapLM_apply, Kraus.map_apply]
     rw [Finset.sum_comm, ← (Fin.consEquiv (fun i : Fin (n + 1) => α i.val)).sum_comp,
       Fintype.sum_prod_type]
     congr 1
@@ -214,108 +213,27 @@ theorem eval_apply_eq_sum_path {n : ℕ} (α : ℕ → Type u) (β : ℕ → Typ
         else 0 := by
   induction n generalizing α β with
   | zero =>
-    rw [eval_zero]
-    have h0 : (1 : Matrix (β 0) (β 0) ℂ) a b =
-        ∑ x : β 0, if x = a ∧ x = b then (1 : ℂ) else 0 := by
-      simp_rw [ite_and]
-      rw [Finset.sum_ite_eq' Finset.univ a (fun x => if x = b then (1 : ℂ) else 0)]
-      simp [Matrix.one_apply]
-    rw [h0]
-    let e : ((k : Fin 1) → β k.val) ≃ β 0 :=
-      { toFun := fun g => g ⟨0, Nat.succ_pos 0⟩
-        invFun := fun x k => Subsingleton.elim ⟨0, Nat.succ_pos 0⟩ k ▸ x
-        left_inv := fun g => funext fun k => by
-          have hk : k = ⟨0, Nat.succ_pos 0⟩ := Subsingleton.elim k _
-          subst hk; rfl
-        right_inv := fun _ => rfl }
-    rw [← Equiv.sum_comp e.symm]
-    refine Finset.sum_congr rfl fun x _ => ?_
-    change (if x = a ∧ x = b then (1 : ℂ) else 0) =
-      if e.symm x ⟨0, Nat.succ_pos 0⟩ = a ∧ e.symm x ⟨0, Nat.lt_succ_self 0⟩ = b then
-        ∏ _ : Fin 0, _ else 0
-    have h1 : e.symm x ⟨0, Nat.succ_pos 0⟩ = x := rfl
-    rw [h1, Fin.prod_univ_zero]
+    have e (x : β 0) : Fin.cons (α := fun k : Fin 1 ↦ β k.val) x (fun k ↦ k.elim0) 0 = x := rfl
+    rw [eval_zero, ← Equiv.sum_comp (Fin.consEquiv fun k : Fin 1 ↦ β k.val),
+      Fintype.sum_prod_type, Finset.sum_comm, Fintype.sum_unique]
+    change (1 : Matrix (β 0) (β 0) ℂ) a b = ∑ x : β 0, if x = a ∧ x = b then 1 else 0
+    simp [ite_and, Matrix.one_apply]
   | succ n ih =>
-    have hmid : eval α β A s a b =
-        ∑ g' : (k : Fin (n + 1)) → β (k.val + 1),
-          if g' ⟨n, Nat.lt_succ_self n⟩ = b then
-            A ⟨0, Nat.succ_pos n⟩ (s ⟨0, Nat.succ_pos n⟩) a (g' ⟨0, Nat.succ_pos n⟩) *
-              ∏ k : Fin n, A k.succ (s k.succ) (g' k.castSucc) (g' k.succ)
-          else 0 := by
-      rw [eval_succ, Matrix.mul_apply]
-      calc ∑ x : β 1, A ⟨0, Nat.succ_pos n⟩ (s ⟨0, Nat.succ_pos n⟩) a x *
-              eval (fun i => α (i + 1)) (fun i => β (i + 1))
-                (fun i => A i.succ) (fun i => s i.succ) x b
-          = ∑ x : β 1, ∑ g' : (k : Fin (n + 1)) → β (k.val + 1),
-              if g' ⟨0, Nat.succ_pos n⟩ = x ∧ g' ⟨n, Nat.lt_succ_self n⟩ = b then
-                A ⟨0, Nat.succ_pos n⟩ (s ⟨0, Nat.succ_pos n⟩) a x *
-                  ∏ k : Fin n, A k.succ (s k.succ) (g' k.castSucc) (g' k.succ)
-              else 0 := by
-            refine Finset.sum_congr rfl fun x _ => ?_
-            rw [ih (fun i => α (i + 1)) (fun i => β (i + 1))
-              (fun i => A i.succ) (fun i => s i.succ) x b, Finset.mul_sum]
-            exact Finset.sum_congr rfl fun g' _ => by rw [mul_ite, mul_zero]
-        _ = ∑ g' : (k : Fin (n + 1)) → β (k.val + 1), ∑ x : β 1,
-              if g' ⟨0, Nat.succ_pos n⟩ = x ∧ g' ⟨n, Nat.lt_succ_self n⟩ = b then
-                A ⟨0, Nat.succ_pos n⟩ (s ⟨0, Nat.succ_pos n⟩) a x *
-                  ∏ k : Fin n, A k.succ (s k.succ) (g' k.castSucc) (g' k.succ)
-              else 0 := Finset.sum_comm
-        _ = ∑ g' : (k : Fin (n + 1)) → β (k.val + 1),
-              if g' ⟨n, Nat.lt_succ_self n⟩ = b then
-                A ⟨0, Nat.succ_pos n⟩ (s ⟨0, Nat.succ_pos n⟩) a (g' ⟨0, Nat.succ_pos n⟩) *
-                  ∏ k : Fin n, A k.succ (s k.succ) (g' k.castSucc) (g' k.succ)
-              else 0 := by
-            refine Finset.sum_congr rfl fun g' _ => ?_
-            simp_rw [ite_and]
-            rw [Finset.sum_ite_eq Finset.univ (g' ⟨0, Nat.succ_pos n⟩)]
-            exact ite_eq_left (Finset.mem_univ _)
-    rw [hmid]
-    rw [← Equiv.sum_comp (Fin.consEquiv (fun k : Fin (n + 2) => β k.val)),
+    rw [eval_succ, Matrix.mul_apply, ← Equiv.sum_comp (Fin.consEquiv fun k : Fin (n + 2) ↦ β k.val),
       Fintype.sum_prod_type, Finset.sum_comm]
-    refine Finset.sum_congr rfl fun g' _ => ?_
-    have hcons : ∀ x : β 0,
-        (if Fin.cons (α := fun k : Fin (n + 2) => β k.val) x g' ⟨0, Nat.succ_pos (n + 1)⟩ = a ∧
-            Fin.cons (α := fun k : Fin (n + 2) => β k.val) x g'
-              ⟨n + 1, Nat.lt_succ_self (n + 1)⟩ = b then
-          ∏ k : Fin (n + 1), A k (s k)
-            (Fin.cons (α := fun k : Fin (n + 2) => β k.val) x g' k.castSucc)
-            (Fin.cons (α := fun k : Fin (n + 2) => β k.val) x g' k.succ)
-        else 0) =
-        if x = a then
-          (if g' ⟨n, Nat.lt_succ_self n⟩ = b then
-            A ⟨0, Nat.succ_pos n⟩ (s ⟨0, Nat.succ_pos n⟩) x (g' ⟨0, Nat.succ_pos n⟩) *
-              ∏ k : Fin n, A k.succ (s k.succ) (g' k.castSucc) (g' k.succ)
-          else 0)
-        else 0 := by
-      intro x
-      have hlast : Fin.cons (α := fun k : Fin (n + 2) => β k.val) x g'
-          ⟨n + 1, Nat.lt_succ_self (n + 1)⟩ = g' ⟨n, Nat.lt_succ_self n⟩ :=
-        Fin.cons_succ (α := fun k : Fin (n + 2) => β k.val) x g' ⟨n, Nat.lt_succ_self n⟩
-      have hfirst : Fin.cons (α := fun k : Fin (n + 2) => β k.val) x g'
-          ⟨0, Nat.succ_pos (n + 1)⟩ = x := rfl
-      rw [hfirst, hlast, ite_and]
-      refine if_congr Iff.rfl (if_congr Iff.rfl ?_ rfl) rfl
-      rw [Fin.prod_univ_succ]
-      refine congrArg₂ (· * ·) ?_ (Finset.prod_congr rfl fun k _ => ?_)
-      · have h0' : Fin.cons (α := fun k : Fin (n + 2) => β k.val) x g'
-            (⟨0, Nat.succ_pos n⟩ : Fin (n + 1)).succ = g' ⟨0, Nat.succ_pos n⟩ :=
-          Fin.cons_succ (α := fun k : Fin (n + 2) => β k.val) x g' ⟨0, Nat.succ_pos n⟩
-        exact congrArg (A ⟨0, Nat.succ_pos n⟩ (s ⟨0, Nat.succ_pos n⟩) x) h0'
-      · have hc1 : Fin.cons (α := fun k : Fin (n + 2) => β k.val) x g' k.succ.castSucc =
-            g' k.castSucc :=
-          Fin.cons_succ (α := fun k : Fin (n + 2) => β k.val) x g' k.castSucc
-        have hc2 : Fin.cons (α := fun k : Fin (n + 2) => β k.val) x g' k.succ.succ =
-            g' k.succ :=
-          Fin.cons_succ (α := fun k : Fin (n + 2) => β k.val) x g' k.succ
-        rw [hc1, hc2]
-    refine Eq.trans ?_ (Finset.sum_congr rfl fun x _ => (hcons x).symm)
-    symm
-    refine (Finset.sum_ite_eq' Finset.univ a (fun x =>
-      if g' ⟨n, Nat.lt_succ_self n⟩ = b then
-        A ⟨0, Nat.succ_pos n⟩ (s ⟨0, Nat.succ_pos n⟩) x (g' ⟨0, Nat.succ_pos n⟩) *
-          ∏ k : Fin n, A k.succ (s k.succ) (g' k.castSucc) (g' k.succ)
-      else 0)).trans ?_
-    exact ite_eq_left (Finset.mem_univ _)
+    simp only [ih (fun i ↦ α (i + 1)) (fun i ↦ β (i + 1)) (fun i ↦ A i.succ) (fun i ↦ s i.succ),
+      Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun g _ ↦ ?_
+    trans if g ⟨n, Nat.lt_succ_self n⟩ = b then
+        A 0 (s 0) a (g 0) * ∏ k : Fin n, A k.succ (s k.succ) (g k.castSucc) (g k.succ) else 0
+    · refine (Fintype.sum_eq_single (g 0) fun x hx ↦ ?_).trans ?_
+      · rw [ite_eq_right fun h ↦ hx h.1.symm, mul_zero]
+      · rw [ite_and, ite_eq_left (show g ⟨0, Nat.succ_pos n⟩ = g 0 from rfl), mul_ite, mul_zero]
+        rfl
+    · refine ((Fintype.sum_eq_single a fun x hx ↦ ite_eq_right fun h ↦ hx h.1).trans ?_).symm
+      rw [ite_and, ite_eq_left (by rfl), Fin.prod_univ_succ]
+      rfl
 
 /-- When both endpoint bond spaces are subsingletons, any entry of the chain product
 is the unconstrained sum over all virtual paths. -/
@@ -451,19 +369,19 @@ theorem eval_constBond_eq_finProd {n : ℕ} (α : ℕ → Type u) {γ : Type v}
   rw [eval_constBond_eq_prod_ofFn, Fin.prod_eq_prod_map_finRange, ← List.ofFn_eq_map]
 
 /-- The rectangular Kraus map of the chain product equals the chain transfer map. -/
-theorem rectangularKrausMap_eval {n : ℕ} (α : ℕ → Type u) (β : ℕ → Type v)
+theorem mapLM_eval {n : ℕ} (α : ℕ → Type u) (β : ℕ → Type v)
     [∀ i, Fintype (α i)] [∀ i, Fintype (β i)] [∀ i, DecidableEq (β i)]
     (A : ∀ i : Fin n, α i.val → Matrix (β i.val) (β (i.val + 1)) ℂ) :
-    Matrix.rectangularKrausMap (eval α β A) = transfer α β A := by
+    Kraus.mapLM (eval α β A) = transfer α β A := by
   ext1 X
   exact (transfer_apply α β A X).symm
 
 /-- For a constant bond space `γ`, the chain transfer map is the ordered product of the
 site transfer maps in `Module.End`. -/
 theorem transfer_constBond_eq_prod_ofFn {n : ℕ} (α : ℕ → Type u) {γ : Type v}
-    [∀ i, Fintype (α i)] [Fintype γ] [DecidableEq γ]
+    [∀ i, Fintype (α i)] [Fintype γ]
     (A : ∀ i : Fin n, α i.val → Matrix γ γ ℂ) :
-    transfer α (fun _ => γ) A = (List.ofFn fun i => Kraus.transferMap (A i)).prod := by
+    transfer α (fun _ => γ) A = (List.ofFn fun i => Kraus.mapLM (A i)).prod := by
   induction n generalizing α with
   | zero =>
     rw [transfer, List.ofFn_zero, List.prod_nil]
@@ -486,7 +404,7 @@ theorem eval_row_isometry {n : ℕ} (α : ℕ → Type u) (β : ℕ → Type v)
     | succ n ih =>
       rw [transfer, LinearMap.comp_apply,
         ih (fun i => α (i + 1)) (fun i => β (i + 1)) (fun i => A i.succ) (fun i => hA i.succ)]
-      simp only [Matrix.rectangularKrausMap, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mul_one]
+      simp only [Kraus.mapLM_apply, Kraus.map_apply, Matrix.mul_one]
       exact hA ⟨0, Nat.succ_pos n⟩
   simpa [Matrix.mul_one] using (transfer_apply α β A 1).symm.trans htr
 
@@ -497,7 +415,7 @@ theorem transfer_eq_channelInterval {n : ℕ} (α : ℕ → Type u) [∀ i, Fint
     (A : ∀ i : Fin n, α i.val → Matrix (Fin (b i.val)) (Fin (b (i.val + 1))) ℂ)
     (E : ∀ i, Matrix (Fin (b (i + 1))) (Fin (b (i + 1))) ℂ →ₗ[ℂ]
       Matrix (Fin (b i)) (Fin (b i)) ℂ)
-    (hE : ∀ i : Fin n, E i.val = Matrix.rectangularKrausMap (A i)) :
+    (hE : ∀ i : Fin n, E i.val = Kraus.mapLM (A i)) :
     transfer α (fun i => Fin (b i)) A = Matrix.channelInterval E 0 n (Nat.zero_le n) := by
   induction n generalizing α b with
   | zero => simp [transfer]

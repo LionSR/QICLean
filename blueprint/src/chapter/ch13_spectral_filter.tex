@@ -420,32 +420,40 @@ $\tau_t(A)=e^{itH}Ae^{-itH}$ and $\alpha=p/(p+1)$.
 
 \begin{lemma}[Kernel tail]
     \label{lem:spectral_kernel_tail}
-    \lean{SpectralFilter.abs_spectralKernel_le_tail,
+    \lean{SpectralFilter.kernelTailConst, SpectralFilter.kernelTailConst_pos,
         SpectralFilter.abs_spectralKernel_le_kernelTailConst,
         SpectralFilter.integrable_inv_one_add_abs_sq}
     \leanok
-    \uses{thm:spectral_kernel_decay}
-    There is $K_0>0$ with
-    $|f(t)|\le K_0(1+|t|)^{-2}e^{-(c/2)T^\alpha}$ whenever $0\le T\le|t|$,
-    where $c$ is the decay rate of the kernel.
+    \uses{thm:spectral_kernel_decay, lem:spectral_kernel_moments}
+    Let $K$ and $c_f$ be the constants $C$ and $c$ of
+    Theorem~\ref{thm:spectral_kernel_decay}, so that
+    $|f(t)|\le Ke^{-c_f|t|^\alpha}$, and let $A\ge1$ be the maximum of $1$ and the
+    bound on $(1+|t|)^4|f(t)|$ given by Lemma~\ref{lem:spectral_kernel_moments},
+    so that $|f(t)|\le A(1+|t|)^{-4}$. With $K_0=(AK)^{1/2}$,
+    $|f(t)|\le K_0(1+|t|)^{-2}e^{-(c_f/2)T^\alpha}$ whenever $0\le T\le|t|$.
 \end{lemma}
 \begin{proof}\leanok
-    Multiply the bounds $|f(t)|\le A(1+|t|)^{-4}$ and
-    $|f(t)|\le Ke^{-c|t|^\alpha}$ and take square roots.
+    Multiply the two bounds and take square roots.
 \end{proof}
 
 \begin{theorem}[Localization of filtered operators]
     \label{thm:filter_localization}
-    \lean{SpectralFilter.exists_norm_filterIntegral_sub_map_le',
-        SpectralFilter.exists_norm_filterIntegral_sub_map_le,
+    \lean{SpectralFilter.filterLocalityConst, SpectralFilter.filterLocalityRate,
+        SpectralFilter.filterLocalityConst_nonneg, SpectralFilter.filterLocalityRate_pos,
         SpectralFilter.norm_filterIntegral_sub_map_le,
         SpectralFilter.norm_filterIntegral_sub_map_le_filterLocalityConst_mul}
     \leanok
     \uses{lem:spectral_kernel_tail, def:filter_integral}
-    Let $C\ge0$ and $v,c>0$. There are $C',c'>0$, depending only on
-    $p,\delta,C,v,c$, such that
-    $\|\tau_t(A)-L\tau_t(A)\|\le\|A\|\min\{2,Ce^{v|t|-cl}\}$ for all $t$
-    implies $\|\mathcal F_H(A)-L\mathcal F_H(A)\|\le C'e^{-c'l^\alpha}\|A\|$.
+    Let $C\ge0$ and $v,c>0$, and let $K_0,c_f$ be the constants of
+    Lemma~\ref{lem:spectral_kernel_tail}. Set
+    \[
+        C'=Ce^{c/2}\|f\|_1+2K_0\int_{\R}\frac{dt}{(1+|t|)^2},
+        \qquad
+        c'=\min\Bigl\{\frac c2,\frac{c_f}2\Bigl(\frac c{2v}\Bigr)^\alpha\Bigr\}.
+    \]
+    If $l\ge0$ and
+    $\|\tau_t(A)-L\tau_t(A)\|\le\|A\|\min\{2,Ce^{v|t|-cl}\}$ for all $t$,
+    then $\|\mathcal F_H(A)-L\mathcal F_H(A)\|\le C'e^{-c'l^\alpha}\|A\|$.
 \end{theorem}
 \begin{proof}\leanok
     The linear map $L$ passes through the integral. For $|t|\le cl/(2v)$ the
@@ -457,7 +465,6 @@ $\tau_t(A)=e^{itH}Ae^{-itH}$ and $\alpha=p/(p+1)$.
 \begin{theorem}[Tail of the positive constraints]
     \label{thm:positive_constraint_tail}
     \lean{SpectralFilter.norm_abs_sub_map_abs_le,
-        SpectralFilter.exists_norm_positiveConstraint_sub_map_le,
         SpectralFilter.norm_positiveConstraint_sub_map_le}
     \leanok
     \uses{thm:filter_localization, thm:positive_replacement, lem:sqrt_holder}

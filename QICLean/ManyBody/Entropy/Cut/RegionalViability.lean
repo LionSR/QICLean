@@ -3,10 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Cut.SubregionCut
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+module
+
+public import QICLean.ManyBody.Entropy.Cut.RightLocalLift
+public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
 import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
-import QICLean.ManyBody.Entropy.Filter.Optimizer
 
 /-!
 # Actual tensor coordinates for regional viable spaces
@@ -25,6 +26,8 @@ It also contains the following results.
   `Entropy.regionTensorCoordinates_conjugation_localLift`: regional operator matrices in tensor
   coordinates.
 -/
+
+@[expose] public section
 
 section RegionalViability
 

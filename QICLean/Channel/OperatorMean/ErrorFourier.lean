@@ -3,9 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.OperatorMean.Defs
+module
+
+public import QICLean.Channel.OperatorMean.Defs
 import QICLean.Channel.Schwarz.TwoVariable
 import QICLean.Channel.Schwarz.PositiveMapProperties
+import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
+import QICLean.Analysis.Calculus.SinhRatioShift
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Channel.OperatorMean.BlockDiagonal
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import QICLean.Channel.OperatorMean.Derivative
 
 /-!
 # Fourier form of the transported square
@@ -30,6 +38,8 @@ in `QICLean.Channel.OperatorMean.EnergyBlock`.
 The proofs are written from the paper; no Lean source was adapted.
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator unitInterval
 open MeasureTheory
 
@@ -48,75 +58,6 @@ theorem star_mulVec_dotProduct_mulVec (X Y : Matrix n n ℂ) (v w : n → ℂ) :
 section Fourier
 
 variable {m : Type*} [Fintype m] [DecidableEq m] {R : Matrix m m ℂ}
-
-/-- Conjugation `U X U^*` by the eigenvector unitary of a Hermitian matrix. -/
-noncomputable def eigConj (hR : R.IsHermitian) (X : Matrix m m ℂ) : Matrix m m ℂ :=
-  (hR.eigenvectorUnitary : Matrix m m ℂ) * X * star (hR.eigenvectorUnitary : Matrix m m ℂ)
-
-theorem star_eigU_mul_eigU (hR : R.IsHermitian) :
-    star (hR.eigenvectorUnitary : Matrix m m ℂ) * (hR.eigenvectorUnitary : Matrix m m ℂ) = 1 :=
-  Unitary.coe_star_mul_self _
-
-theorem eigU_mul_star_eigU (hR : R.IsHermitian) :
-    (hR.eigenvectorUnitary : Matrix m m ℂ) * star (hR.eigenvectorUnitary : Matrix m m ℂ) = 1 :=
-  Unitary.coe_mul_star_self _
-
-theorem eigConj_mul_eigConj (hR : R.IsHermitian) (X Y : Matrix m m ℂ) :
-    eigConj hR X * eigConj hR Y = eigConj hR (X * Y) := by
-  simp only [eigConj]
-  calc _ = (hR.eigenvectorUnitary : Matrix m m ℂ) * X *
-        (star (hR.eigenvectorUnitary : Matrix m m ℂ) * (hR.eigenvectorUnitary : Matrix m m ℂ)) *
-        Y * star (hR.eigenvectorUnitary : Matrix m m ℂ) := by noncomm_ring
-    _ = _ := by rw [star_eigU_mul_eigU, Matrix.mul_one, Matrix.mul_assoc _ X Y]
-
-theorem eigConj_unconj (hR : R.IsHermitian) (X : Matrix m m ℂ) :
-    eigConj hR (star (hR.eigenvectorUnitary : Matrix m m ℂ) * X *
-      (hR.eigenvectorUnitary : Matrix m m ℂ)) = X := by
-  simp only [eigConj]
-  calc _ = ((hR.eigenvectorUnitary : Matrix m m ℂ) * star (hR.eigenvectorUnitary : Matrix m m ℂ)) *
-        X * ((hR.eigenvectorUnitary : Matrix m m ℂ) *
-          star (hR.eigenvectorUnitary : Matrix m m ℂ)) := by noncomm_ring
-    _ = X := by rw [eigU_mul_star_eigU, Matrix.one_mul, Matrix.mul_one]
-
-theorem conjTranspose_eigConj (hR : R.IsHermitian) (X : Matrix m m ℂ) :
-    (eigConj hR X)ᴴ = eigConj hR Xᴴ := by
-  simp only [eigConj, conjTranspose_mul, star_eq_conjTranspose, conjTranspose_conjTranspose,
-    Matrix.mul_assoc]
-
-theorem cfc_eq_eigConj (hR : R.IsHermitian) (f : ℝ → ℝ) :
-    cfc f R = eigConj hR (diagonal fun a => (f (hR.eigenvalues a) : ℂ)) := by
-  rw [hR.cfc_eq, IsHermitian.cfc, Unitary.conjStarAlgAut_apply]; rfl
-
-theorem rpow_eq_eigConj (hR : R.PosDef) (r : ℝ) :
-    R ^ r = eigConj hR.isHermitian
-      (diagonal fun a => (Real.exp (r * Real.log (hR.isHermitian.eigenvalues a)) : ℂ)) := by
-  rw [CFC.rpow_eq_cfc_real hR.posSemidef.nonneg, cfc_eq_eigConj hR.isHermitian]
-  congr 2; funext a
-  rw [Real.rpow_def_of_pos (hR.eigenvalues_pos a), mul_comm]
-
-theorem imagPow_eq_eigConj (hR : R.PosDef) (u : ℝ) :
-    imagPow R u = eigConj hR.isHermitian
-      (diagonal fun a => Complex.exp (-(u : ℂ) * Complex.I *
-        (Real.log (hR.isHermitian.eigenvalues a) : ℂ))) := by
-  have hU : IsUnit (hR.isHermitian.eigenvectorUnitary : Matrix m m ℂ) :=
-    (Unitary.isUnit_coe (U := hR.isHermitian.eigenvectorUnitary))
-  have hinv : (hR.isHermitian.eigenvectorUnitary : Matrix m m ℂ)⁻¹ =
-      star (hR.isHermitian.eigenvectorUnitary : Matrix m m ℂ) :=
-    Matrix.inv_eq_left_inv (star_eigU_mul_eigU hR.isHermitian)
-  unfold imagPow hermitianUnitaryPath
-  set U := (hR.isHermitian.eigenvectorUnitary : Matrix m m ℂ)
-  have harg : (-u) • (Complex.I • eigConj hR.isHermitian
-      (diagonal fun a => ((Real.log (hR.isHermitian.eigenvalues a) : ℝ) : ℂ))) =
-      U * diagonal (fun a => -(u : ℂ) * Complex.I *
-        (Real.log (hR.isHermitian.eigenvalues a) : ℂ)) * U⁻¹ := by
-    rw [hinv, ← Complex.coe_smul, smul_smul, eigConj, ← smul_mul_assoc, ← mul_smul_comm]
-    congr 2
-    ext i j
-    by_cases h : i = j <;> simp [h, diagonal]
-  rw [CFC.log, cfc_eq_eigConj hR.isHermitian, harg, Matrix.exp_conj _ _ hU, Matrix.exp_diagonal,
-    Pi.exp_def, hinv, eigConj]
-  simp only [← Complex.exp_eq_exp_ℂ]
-  rfl
 
 /-! ### The Fourier densities `q_±` -/
 
@@ -205,18 +146,15 @@ theorem integral_qDensity_mul_cexp_mul (sign : Bool) (z : ℝ) :
     rw [h, hsinh, ← Complex.ofReal_mul, div_mul_cancel₀ _ (by positivity)]
     push_cast; simp only [signExp]; push_cast; ring_nf
 
-theorem eigConj_sub (hR : R.IsHermitian) (X Y : Matrix m m ℂ) :
-    eigConj hR (X - Y) = eigConj hR X - eigConj hR Y := by
-  simp only [eigConj, Matrix.mul_sub, Matrix.sub_mul]
-
-theorem star_dotProduct_eigConj_mulVec (hR : R.IsHermitian) (Z : Matrix m m ℂ) (x y : m → ℂ) :
-    star y ⬝ᵥ (eigConj hR Z *ᵥ x) =
+theorem star_dotProduct_conjStarAlgAut_mulVec (hR : R.IsHermitian) (Z : Matrix m m ℂ)
+    (x y : m → ℂ) :
+    star y ⬝ᵥ (Unitary.conjStarAlgAut ℂ (Matrix m m ℂ) hR.eigenvectorUnitary Z *ᵥ x) =
       ∑ a, ∑ b, star ((star (hR.eigenvectorUnitary : Matrix m m ℂ) *ᵥ y) a) * Z a b *
         (star (hR.eigenvectorUnitary : Matrix m m ℂ) *ᵥ x) b := by
   set U := (hR.eigenvectorUnitary : Matrix m m ℂ)
   have h := star_mulVec_dotProduct_mulVec (star U) Z y (star U *ᵥ x)
   rw [star_eq_conjTranspose U, conjTranspose_conjTranspose, ← star_eq_conjTranspose U] at h
-  rw [eigConj, ← mulVec_mulVec, ← h]
+  rw [Unitary.conjStarAlgAut_apply, ← mulVec_mulVec, ← h]
   generalize star U *ᵥ x = x'
   generalize star U *ᵥ y = y'
   simp only [dotProduct, mulVec, Finset.mul_sum, Pi.star_apply]
@@ -246,13 +184,23 @@ theorem integral_qDensity_mul_inner (hR : R.PosDef) (L : Matrix m m ℂ) (sign :
       star y ⬝ᵥ ((R ^ signExp sign * L * R ^ (-signExp sign) - L) *ᵥ x) := by
   set hH := hR.isHermitian
   set U := (hH.eigenvectorUnitary : Matrix m m ℂ)
+  set Φ := Unitary.conjStarAlgAut ℂ (Matrix m m ℂ) hH.eigenvectorUnitary
   set ℓ : m → ℝ := fun a => Real.log (hH.eigenvalues a)
   set ex : ℝ → m → ℂ := fun r a => (Real.exp (r * ℓ a) : ℂ)
   set L' := star U * L * U
-  have hL : L = eigConj hH L' := (eigConj_unconj hH L).symm
-  have hpow : ∀ r : ℝ, R ^ r = eigConj hH (diagonal (ex r)) := rpow_eq_eigConj hR
+  have hUU' : U * star U = 1 := Unitary.coe_mul_star_self _
+  have hL : L = Φ L' := by
+    rw [Unitary.conjStarAlgAut_apply]
+    calc L = (U * star U) * L * (U * star U) := by
+          rw [hUU', Matrix.one_mul, Matrix.mul_one]
+      _ = U * L' * star U := by simp only [L', Matrix.mul_assoc]
+  have hpow : ∀ r : ℝ, R ^ r = Φ (diagonal (ex r)) := fun r => by
+    rw [CFC.rpow_eq_cfc_real hR.posSemidef.nonneg, hH.cfc_eq]
+    change Φ (diagonal fun a => ((hH.eigenvalues a ^ r : ℝ) : ℂ)) = Φ (diagonal (ex r))
+    congr 2; funext a
+    rw [Real.rpow_def_of_pos (hR.eigenvalues_pos a), mul_comm]
   set ph : ℝ → m → ℂ := fun u a => Complex.exp (-(u : ℂ) * Complex.I * (ℓ a : ℂ))
-  have hW : ∀ u, imagPow R u = eigConj hH (diagonal (ph u)) := imagPow_eq_eigConj hR
+  have hW : ∀ u, imagPow R u = Φ (diagonal (ph u)) := imagPow_eq_conjStarAlgAut hH
   set c : m → m → ℂ := fun a b => star ((star U *ᵥ y) a) * L' a b * (star U *ᵥ x) b
   -- the integrand in the eigenbasis
   have hint : ∀ u, star (imagPow R u *ᵥ y) ⬝ᵥ
@@ -260,23 +208,23 @@ theorem integral_qDensity_mul_inner (hR : R.PosDef) (L : Matrix m m ℂ) (sign :
         (imagPow R u *ᵥ x)) = ∑ a, ∑ b, Complex.exp (Complex.I * u * ((ℓ a - ℓ b : ℝ) : ℂ)) *
           ((ex (1 / 2) a * ex (-(1 / 2)) b - ex (-(1 / 2)) a * ex (1 / 2) b) * c a b) := by
     intro u
-    rw [star_mulVec_dotProduct_mulVec, mulVec_mulVec, hW, hpow, hpow, hL, conjTranspose_eigConj,
-      eigConj_mul_eigConj, eigConj_mul_eigConj, eigConj_mul_eigConj, eigConj_mul_eigConj,
-      ← eigConj_sub, eigConj_mul_eigConj, eigConj_mul_eigConj, star_dotProduct_eigConj_mulVec]
+    rw [star_mulVec_dotProduct_mulVec, mulVec_mulVec, hW, hpow, hpow, hL, ← star_eq_conjTranspose,
+      ← map_star, ← map_mul, ← map_mul, ← map_mul, ← map_mul, ← map_sub, ← map_mul, ← map_mul,
+      star_dotProduct_conjStarAlgAut_mulVec]
     refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
     have hph : star (ph u a) * ph u b = Complex.exp (Complex.I * u * ((ℓ a - ℓ b : ℝ) : ℂ)) := by
       simp only [ph, ← Complex.exp_conj, Complex.star_def, map_mul, map_neg, Complex.conj_ofReal,
         Complex.conj_I, ← Complex.exp_add]
       congr 1; push_cast; ring
-    simp only [diagonal_conjTranspose, Matrix.sub_apply, diagonal_mul, mul_diagonal,
-      Pi.star_apply, c]
+    rw [star_eq_conjTranspose (diagonal _)]
+    simp only [diagonal_conjTranspose, Matrix.sub_apply, diagonal_mul,
+      mul_diagonal, Pi.star_apply, c]
     calc _ = (star (ph u a) * ph u b) * ((ex (1 / 2) a * ex (-(1 / 2)) b -
           ex (-(1 / 2)) a * ex (1 / 2) b) * (star ((star U *ᵥ y) a) * L' a b *
             (star U *ᵥ x) b)) := by ring
       _ = _ := by rw [hph]
   simp_rw [hint]
-  rw [hpow, hpow, hL, eigConj_mul_eigConj, eigConj_mul_eigConj, ← eigConj_sub,
-    star_dotProduct_eigConj_mulVec]
+  rw [hpow, hpow, hL, ← map_mul, ← map_mul, ← map_sub, star_dotProduct_conjStarAlgAut_mulVec]
   simp_rw [Finset.mul_sum]
   rw [integral_finsetSum _ fun a _ => ?_]
   · refine Finset.sum_congr rfl fun a _ => ?_
@@ -333,17 +281,24 @@ theorem inner_imagPow_eq_sum (hR : R.PosDef) (Z : Matrix m m ℂ) (x y : m → �
           (star (hR.isHermitian.eigenvectorUnitary : Matrix m m ℂ) *ᵥ x) b) := by
   set hH := hR.isHermitian
   set U := (hH.eigenvectorUnitary : Matrix m m ℂ)
+  set Φ := Unitary.conjStarAlgAut ℂ (Matrix m m ℂ) hH.eigenvectorUnitary
   set ℓ : m → ℝ := fun a => Real.log (hH.eigenvalues a)
   set ph : ℝ → m → ℂ := fun u a => Complex.exp (-(u : ℂ) * Complex.I * (ℓ a : ℂ))
-  have hZ : Z = eigConj hH (star U * Z * U) := (eigConj_unconj hH Z).symm
-  rw [star_mulVec_dotProduct_mulVec, mulVec_mulVec, imagPow_eq_eigConj hR, hZ,
-    conjTranspose_eigConj, eigConj_mul_eigConj, eigConj_mul_eigConj,
-    star_dotProduct_eigConj_mulVec, ← hZ]
+  have hUU' : U * star U = 1 := Unitary.coe_mul_star_self _
+  have hZ : Z = Φ (star U * Z * U) := by
+    rw [Unitary.conjStarAlgAut_apply]
+    calc Z = (U * star U) * Z * (U * star U) := by
+          rw [hUU', Matrix.one_mul, Matrix.mul_one]
+      _ = U * (star U * Z * U) * star U := by simp only [Matrix.mul_assoc]
+  rw [star_mulVec_dotProduct_mulVec, mulVec_mulVec, imagPow_eq_conjStarAlgAut hH, hZ,
+    ← star_eq_conjTranspose, ← map_star, ← map_mul, ← map_mul,
+    star_dotProduct_conjStarAlgAut_mulVec, ← hZ]
   refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
   have hph : star (ph u a) * ph u b = Complex.exp (Complex.I * u * ((ℓ a - ℓ b : ℝ) : ℂ)) := by
     simp only [ph, ← Complex.exp_conj, Complex.star_def, map_mul, map_neg, Complex.conj_ofReal,
       Complex.conj_I, ← Complex.exp_add]
     congr 1; push_cast; ring
+  rw [star_eq_conjTranspose (diagonal _)]
   simp only [diagonal_conjTranspose, diagonal_mul, mul_diagonal, Pi.star_apply]
   calc _ = (star (ph u a) * ph u b) * (star ((star U *ᵥ y) a) * (star U * Z * U) a b *
         (star U *ᵥ x) b) := by ring
@@ -369,30 +324,16 @@ theorem norm_inner_imagPow_le (hR : R.PosDef) (Z : Matrix m m ℂ) (x y : m → 
     Real.log (hR.isHermitian.eigenvalues b)) : ℝ) : ℂ) * Complex.I by push_cast; ring,
     Complex.norm_exp_ofReal_mul_I, one_mul]
 
-theorem conjTranspose_imagPow_mul_self (hR : R.PosDef) (u : ℝ) :
-    (imagPow R u)ᴴ * imagPow R u = 1 := by
-  rw [imagPow_eq_eigConj hR, conjTranspose_eigConj, eigConj_mul_eigConj, diagonal_conjTranspose,
-    diagonal_mul_diagonal]
-  have : (fun a => star (Complex.exp (-(u : ℂ) * Complex.I *
-      (Real.log (hR.isHermitian.eigenvalues a) : ℂ))) * Complex.exp (-(u : ℂ) * Complex.I *
-      (Real.log (hR.isHermitian.eigenvalues a) : ℂ))) = fun _ => 1 := by
-    funext a
-    rw [Complex.star_def, ← Complex.exp_conj, ← Complex.exp_add]
-    simp only [map_mul, map_neg, Complex.conj_ofReal, Complex.conj_I]
-    rw [← Complex.exp_zero]; congr 1; ring
-  simp only [Pi.star_apply] at this ⊢
-  rw [this, diagonal_one, eigConj, Matrix.mul_one, eigU_mul_star_eigU]
-
-theorem nsq_imagPow_mulVec (hR : R.PosDef) (u : ℝ) (y : m → ℂ) :
+theorem nsq_imagPow_mulVec (u : ℝ) (y : m → ℂ) :
     star (imagPow R u *ᵥ y) ⬝ᵥ (imagPow R u *ᵥ y) = star y ⬝ᵥ y := by
-  rw [star_mulVec_dotProduct_mulVec, conjTranspose_imagPow_mul_self hR, one_mulVec]
+  rw [star_mulVec_dotProduct_mulVec, conjTranspose_imagPow_mul_imagPow, one_mulVec]
 
 omit [Fintype m] [DecidableEq m] in
 theorem nsq_nonneg' [Fintype m] (y : m → ℂ) : 0 ≤ (star y ⬝ᵥ y).re := by
   simp only [dotProduct, Pi.star_apply, Complex.re_sum]
   exact Finset.sum_nonneg fun i _ => by
     rw [Complex.star_def, Complex.mul_re, Complex.conj_re, Complex.conj_im]
-    nlinarith [sq_nonneg (y i).re, sq_nonneg (y i).im]
+    linarith [sq_nonneg (y i).re, sq_nonneg (y i).im]
 
 omit [DecidableEq m] in
 /-- `Re(q ⟨p, g⟩) ≤ |q| (c/2 ‖p‖² + ‖g‖²/(2c))` for `c > 0`. -/
@@ -413,10 +354,10 @@ theorem re_mul_dotProduct_le (q : ℂ) (p g : m → ℂ) {c : ℝ} (hc : 0 < c) 
       gcongr
       have key : c / 2 * ‖p i‖ ^ 2 + 1 / (2 * c) * ‖g i‖ ^ 2 - ‖p i‖ * ‖g i‖ =
           (c * ‖p i‖ - ‖g i‖) ^ 2 / (2 * c) := by field_simp; ring
-      nlinarith [key, div_nonneg (sq_nonneg (c * ‖p i‖ - ‖g i‖)) (by positivity : (0 : ℝ) ≤ 2 * c)]
+      linarith [key, div_nonneg (sq_nonneg (c * ‖p i‖ - ‖g i‖)) (by positivity : (0 : ℝ) ≤ 2 * c)]
 
 /-- The closing scalar step of the transported-square estimate. -/
-theorem le_of_forall_pos_le_aux {N A W S' : ℝ} (hN : 0 ≤ N) (hA0 : 0 ≤ A)
+theorem le_of_forall_pos_le_aux {N A W S' : ℝ} (_hN : 0 ≤ N) (hA0 : 0 ≤ A)
     (hA : A ≤ 1 / 2 / √2) (hW : 0 ≤ W) (hS0 : 0 ≤ S')
     (h : ∀ c : ℝ, 0 < c → N ≤ c / 2 * N * (A * W) + 1 / (2 * c) * (S' / √2)) :
     N ≤ 1 / 4 * W * S' := by
@@ -432,8 +373,8 @@ theorem le_of_forall_pos_le_aux {N A W S' : ℝ} (hN : 0 ≤ N) (hA0 : 0 ≤ A)
       have e : 1 / (2 * ((S' / √2 + 1) / N)) * (S' / √2) =
           N * (S' / √2) / (2 * (S' / √2 + 1)) := by field_simp
       rw [e, le_div_iff₀ (by positivity)] at this
-      nlinarith
-    nlinarith
+      nlinarith only [ha, hpos, this]
+    nlinarith only [hW, hS0, hN0]
   · have hP0 : P ≠ 0 := hAW.ne'
     have := h (1 / P) (by positivity)
     have e1 : 1 / P / 2 * N * P = N / 2 := by field_simp
@@ -513,12 +454,12 @@ theorem nsq_conj_sub_le {J : Type*} (hR : R.PosDef) (L : Matrix m m ℂ) (sign :
               ((hint_qt j).const_mul _)) fun u => ?_
             have h1 := re_mul_dotProduct_le (qDensity sign u) (imagPow R u *ᵥ y)
               (G j *ᵥ (imagPow R u *ᵥ x)) hc
-            rw [nsq_imagPow_mulVec hR] at h1
+            rw [nsq_imagPow_mulVec] at h1
             have h2 := mul_le_mul_of_nonneg_left (ht j u) (norm_nonneg (qDensity sign u))
             have hNy : (star y ⬝ᵥ y).re = N := rfl
             rw [hNy] at h1
             have h3 := mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ 1 / (2 * c))
-            nlinarith [h1, h3]
+            linarith [h1, h3]
         _ = c / 2 * N * A + 1 / (2 * c) * ∫ u, ‖qDensity sign u‖ * t j u := by
             rw [integral_add ((integrable_qDensity sign).norm.const_mul _)
               ((hint_qt j).const_mul _), integral_const_mul, integral_const_mul]
@@ -565,7 +506,10 @@ theorem fromBlocks_sub' (A₁ B₁ C₁ D₁ A₂ B₂ C₂ D₂ : Matrix m m �
 theorem imagPow_eq_cfc {R : Matrix m m ℂ} (hR : R.PosDef) (u : ℝ) :
     imagPow R u = cfc (fun x => Real.cos (u * Real.log x)) R -
       Complex.I • cfc (fun x => Real.sin (u * Real.log x)) R := by
-  rw [imagPow_eq_eigConj hR, cfc_eq_eigConj hR.isHermitian, cfc_eq_eigConj hR.isHermitian]
+  rw [imagPow_eq_conjStarAlgAut hR.isHermitian, hR.isHermitian.cfc_eq, hR.isHermitian.cfc_eq]
+  change Unitary.conjStarAlgAut ℂ (Matrix m m ℂ) hR.isHermitian.eigenvectorUnitary _ =
+    Unitary.conjStarAlgAut ℂ (Matrix m m ℂ) hR.isHermitian.eigenvectorUnitary _ -
+      Complex.I • Unitary.conjStarAlgAut ℂ (Matrix m m ℂ) hR.isHermitian.eigenvectorUnitary _
   have hd : (diagonal fun a => Complex.exp (-(u : ℂ) * Complex.I *
       (Real.log (hR.isHermitian.eigenvalues a) : ℂ))) =
       (diagonal fun a => ((Real.cos (u * Real.log (hR.isHermitian.eigenvalues a)) : ℝ) : ℂ)) -
@@ -581,8 +525,7 @@ theorem imagPow_eq_cfc {R : Matrix m m ℂ} (hR : R.PosDef) (u : ℝ) :
       push_cast
       rw [Complex.cos_neg, Complex.sin_neg]; ring
     · simp [diagonal_apply_ne _ hab]
-  rw [hd, eigConj_sub]
-  simp only [eigConj, Matrix.mul_smul, Matrix.smul_mul]
+  rw [hd, map_sub, map_smul]; rfl
 
 /-- `M^{-iu}` of a block-diagonal positive definite matrix acts blockwise. -/
 theorem imagPow_fromBlocks_diag {X Y : Matrix m m ℂ} (hX : X.PosDef) (hY : Y.PosDef) (u : ℝ) :

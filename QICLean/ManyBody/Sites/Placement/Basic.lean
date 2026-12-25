@@ -3,18 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Support
-import QICLean.ManyBody.Sites.RegionMatrix
+module
+
+public import QICLean.ManyBody.Sites.Support
+public import QICLean.ManyBody.Sites.RegionMatrix
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import QICLean.Analysis.Exponential.HermitianUnitaryPath
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Algebra.Kronecker.PiKronecker
 import Mathlib.Analysis.CStarAlgebra.Hom
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Normed.Algebra.Exponential
-import QICLean.Analysis.Exponential.HermitianUnitaryPath
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Placement of a regional matrix
@@ -78,6 +80,8 @@ commit `951350f2a7` (Apache-2.0); unchanged. `ManyBody.trace_place_mul` and
 `FTQCLean/Quantum/Register/RegionMatrix.lean` at commit `951350f2a7` (Apache-2.0); their
 statements are unchanged.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder

@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Data.Nat.Log
+module
+
+public import Mathlib.Data.Nat.Log
+public import QICLean.Circuit.Compile.Port
+public import QICLean.Circuit.Model.Approximate
 import QICLean.Analysis.Isometry.IsometricDomainExtension
 import QICLean.Circuit.Compile.DilationOutput
-import QICLean.Circuit.Compile.Port
-import QICLean.Circuit.Model.Approximate
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Codes on the wires of the ring with ports
@@ -35,6 +38,9 @@ at `ε = 0` the output is exactly a product.
 
 * `QuantumCircuit.portWireEmbedding` — the logical qudit of a site on its physical port, the
   other wires in `0`.
+* `QuantumCircuit.portZeroEmbedding`, `QuantumCircuit.portZeroEncode` — global configuration
+  embedding and isometric channel placing each site's `d`-level register on port wire `0` of
+  `Fin N × Fin W` (`W ≥ 1`) with all non-port wires initialized to `0`.
 
 ## Main results
 
@@ -64,6 +70,8 @@ site, in place of appended qudits.
   Proposition 2, p. 8 (intersite gates on the physical qudits only), and paragraph "Phases of
   matter" (the trace-norm criterion).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 
@@ -211,21 +219,35 @@ def portWireEmbedding (i : Fin N) :
     simpa using this
 
 omit [NeZero d] in
-/-- A code of the sites, read on the wires, is the conjugation by the isometry of the composite
-embedding. -/
-theorem reindex_map_encodeCircuit {α : Fin N → Type} [∀ i, Fintype (α i)]
-    [∀ i, DecidableEq (α i)] {Γ : Geometry (Fin N)}
-    (a : ∀ i, α i ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) i)
-    (ρ : Matrix (Config α) (Config α) ℂ) :
-    (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)))
-        ((encodeCircuit Γ a).map KrausGate.ev ρ) =
-      basisInclusion ((Function.Embedding.piCongrRight a).trans
-          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding) * ρ *
-        (basisInclusion ((Function.Embedding.piCongrRight a).trans
-          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding))ᴴ := by
-  rw [map_encodeCircuit, reindexAlgEquiv_eq_basisInclusion_mul,
-    ← basisInclusion_mul_basisInclusion]
-  simp only [conjTranspose_mul, Matrix.mul_assoc]
+/-- **Coding the sites keeps the error of a conversion.** If `Φ'` acts on coded states as `Φ`
+acts on the states, then it converts the code of `ρ` into the code of `σ` with the error with which
+`Φ` converts `ρ` into `σ`: the code is an isometry. -/
+theorem traceNorm_map_encode_sub_encode {α β : Fin N → Type} [∀ i, Fintype (α i)]
+    [∀ i, DecidableEq (α i)] [∀ i, Fintype (β i)] [∀ i, DecidableEq (β i)] {Γ : Geometry (Fin N)}
+    {a : ∀ i, α i ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) i}
+    {b : ∀ i, β i ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) i}
+    {Φ : Matrix (Config α) (Config α) ℂ →ₗ[ℂ] Matrix (Config β) (Config β) ℂ}
+    {Φ' : Matrix (Config (Qudits (Fin N × Fin (2 * k + 1)) d))
+        (Config (Qudits (Fin N × Fin (2 * k + 1)) d)) ℂ →ₗ[ℂ]
+      Matrix (Config (Qudits (Fin N × Fin (2 * k + 1)) d))
+        (Config (Qudits (Fin N × Fin (2 * k + 1)) d)) ℂ}
+    (h : Φ' ∘ₗ (reindexAlgEquiv ℂ ℂ
+          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d))).toLinearMap ∘ₗ
+          (encodeCircuit Γ a).map KrausGate.ev =
+        (reindexAlgEquiv ℂ ℂ
+          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d))).toLinearMap ∘ₗ
+          (encodeCircuit Γ b).map KrausGate.ev ∘ₗ Φ)
+    (ρ : Matrix (Config α) (Config α) ℂ) (σ : Matrix (Config β) (Config β) ℂ) :
+    traceNorm (Φ' (reindexAlgEquiv ℂ ℂ
+          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d))
+          ((encodeCircuit Γ a).map KrausGate.ev ρ)) -
+        reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d))
+          ((encodeCircuit Γ b).map KrausGate.ev σ)) = traceNorm (Φ ρ - σ) := by
+  have hact := LinearMap.congr_fun h ρ
+  simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply] at hact
+  rw [hact, reindex_map_encodeCircuit, reindex_map_encodeCircuit, ← Matrix.sub_mul,
+    ← Matrix.mul_sub, traceNorm_isometry_sandwich _ _ _
+      (basisInclusion_isIsometry _) (basisInclusion_isIsometry _)]
 
 /-- **Changing the code of the sites is free on the ring with ports.** For any two codes `a`
 and `a'` of a nonempty basis at every site into the wires of the site, some map with a unitary
@@ -343,7 +365,7 @@ theorem IsBoundedProtocol.exists_portRing_unit_product_approx {X Z : Fin N → T
     (D : Finset (Fin N × Fin (2 * k + 1))) (hD : ∀ i, ∃ w, (i, w) ∈ D)
     (ψ : EuclideanSpace ℂ (Config X)) (φ : EuclideanSpace ℂ (Config Z)) (hψ : ‖ψ‖ = 1)
     (hφ : ‖φ‖ = 1) {ε : ℝ}
-    (herror : rectangularTraceNorm
+    (herror : traceNorm
       (Φ (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))) -
         vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ))) ≤ ε) :
     ∃ (E F : Fin N × Fin (2 * k + 1) → Type) (_ : ∀ s, Fintype (E s))
@@ -397,76 +419,16 @@ theorem IsBoundedProtocol.exists_portRing_unit_product_approx {X Z : Fin N → T
     simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply] at h₁
     rw [reindex_map_encodeCircuit, reindex_map_encodeCircuit, hvec] at h₁
     exact h₁
-  have herror' : rectangularTraceNorm (Φ' (vecMulVec (WithLp.ofLp ψ') (star (WithLp.ofLp ψ'))) -
+  have herror' : traceNorm (Φ' (vecMulVec (WithLp.ofLp ψ') (star (WithLp.ofLp ψ'))) -
       vecMulVec (WithLp.ofLp φ') (star (WithLp.ofLp φ'))) ≤ ε := by
     rw [hout, show vecMulVec (WithLp.ofLp φ') (star (WithLp.ofLp φ')) =
         Jb * vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ)) * Jbᴴ from (hvec Jb _).symm,
-      ← Matrix.sub_mul, ← Matrix.mul_sub, rectangularTraceNorm_isometry_sandwich _ _ _ hJb hJb]
+      ← Matrix.sub_mul, ← Matrix.mul_sub, traceNorm_isometry_sandwich _ _ _ hJb hJb]
     exact herror
   obtain ⟨E, F, i₁, i₂, i₃, i₄, e₀, c, hD', hB', hu, hb, hd, hΦc, hη⟩ :=
     hΦ'.exists_unit_product_approx ψ' φ' (norm_toLp_mulVec_of_isometry Ja hJa ψ ▸ hψ)
       (norm_toLp_mulVec_of_isometry Jb hJb φ ▸ hφ) herror'
   exact ⟨E, F, i₁, i₂, i₃, i₄, e₀, c, hD', hB', hu, hb, hd, hΦc ▸ hm, hη⟩
-
-/-- **Exact pure outputs on the ring with ports.** Specialization of
-`IsBoundedProtocol.exists_portRing_unit_product_approx` to `ε = 0`, returning the exact vector
-factorization `U (J_a ψ ⊗ e₀) = J_b φ ⊗ η` with `‖η‖ = 1` alongside the full encoded channel
-identity and depth bound `2kT`.
-
-Source: arXiv:2103.13367, main text, paragraph "State transformations with QC and LOCC", with the
-port convention of the Supplement, proof of Proposition 2, p. 8. -/
-theorem IsBoundedProtocol.exists_portRing_unit_product_exact {X Z : Fin N → Type}
-    [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
-    {B T : ℕ} (hN : 2 ≤ N) (hB : B ≤ d ^ k)
-    {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (h : IsBoundedProtocol (Geometry.ring N) B T Φ)
-    (a : ∀ s, X s ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) s)
-    (b : ∀ s, Z s ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) s)
-    (D : Finset (Fin N × Fin (2 * k + 1))) (hD : ∀ i, ∃ w, (i, w) ∈ D)
-    (ψ : EuclideanSpace ℂ (Config X)) (φ : EuclideanSpace ℂ (Config Z)) (hψ : ‖ψ‖ = 1)
-    (hφ : ‖φ‖ = 1)
-    (hexact : Φ (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))) =
-      vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ))) :
-    ∃ (E F : Fin N × Fin (2 * k + 1) → Type) (_ : ∀ s, Fintype (E s))
-      (_ : ∀ s, DecidableEq (E s)) (_ : ∀ s, Fintype (F s)) (_ : ∀ s, DecidableEq (F s))
-      (e₀ : ∀ s, E s)
-      (c : Circuit (Geometry.portRing N (2 * k + 1)) KrausGate
-        (fun s ↦ Qudits (Fin N × Fin (2 * k + 1)) d s × E s)
-        (fun s ↦ Qudits (Fin N × Fin (2 * k + 1)) d s × F s)),
-      (∀ s ∉ D, Subsingleton (E s) ∧ Subsingleton (F s)) ∧ c.IsDimBounded Dᶜ d ∧
-      c.Forall KrausGate.ev KrausFamily.IsUnitary ∧ c.IsUnbranched ∧ c.depth ≤ 2 * k * T ∧
-      ((traceCircuit (Geometry.portRing N (2 * k + 1)) (Qudits (Fin N × Fin (2 * k + 1)) d)
-          F).map KrausGate.ev ∘ₗ c.map KrausGate.ev ∘ₗ
-          (prepareCircuit (Geometry.portRing N (2 * k + 1)) e₀).map KrausGate.ev) ∘ₗ
-          (reindexAlgEquiv ℂ ℂ
-            (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d))).toLinearMap ∘ₗ
-          (encodeCircuit (Geometry.ring N) a).map KrausGate.ev =
-        (reindexAlgEquiv ℂ ℂ
-          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d))).toLinearMap ∘ₗ
-          (encodeCircuit (Geometry.ring N) b).map KrausGate.ev ∘ₗ Φ ∧
-      ∀ p : c.Index, ∃ η : EuclideanSpace ℂ (Config F), ‖η‖ = 1 ∧
-        (c.kraus KrausGate.ev p *ᵥ fun w ↦
-            if (fun s ↦ (w s).2) = e₀ then
-              (basisInclusion ((Function.Embedding.piCongrRight a).trans
-                (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding) *ᵥ
-                  WithLp.ofLp ψ) (fun s ↦ (w s).1)
-            else 0) =
-          fun w ↦
-            (basisInclusion ((Function.Embedding.piCongrRight b).trans
-              (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding) *ᵥ
-                WithLp.ofLp φ) (fun s ↦ (w s).1) * η (fun s ↦ (w s).2) := by
-  have herror : rectangularTraceNorm
-      (Φ (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))) -
-        vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ))) ≤ 0 := by
-    rw [hexact, sub_self, rectangularTraceNorm_zero]
-  obtain ⟨E, F, i₁, i₂, i₃, i₄, e₀, c, hD', hB', hu, hb, hd, hΦc, hη⟩ :=
-    h.exists_portRing_unit_product_approx hN hB a b D hD ψ φ hψ hφ herror
-  refine ⟨E, F, i₁, i₂, i₃, i₄, e₀, c, hD', hB', hu, hb, hd, hΦc, fun p ↦ ?_⟩
-  obtain ⟨η, hη1, hdist⟩ := hη p
-  rw [mul_zero, Real.sqrt_zero] at hdist
-  exact ⟨η, hη1, congrArg WithLp.ofLp (sub_eq_zero.mp (norm_le_zero_iff.mp hdist))⟩
-
-
 
 end PortCode
 
@@ -498,9 +460,9 @@ theorem one_le_clog_and_le_pow_clog {d B : ℕ} (hd : 2 ≤ d) (hB : Nat.card (F
   exact ⟨Nat.clog_pos (by omega) (by omega), Nat.le_pow_clog (by omega) B⟩
 
 /-- **Uniform-`B` bounded asymptotic conversion compiles to `portRing` on the original physical
-ports.** If `ρ N` converts asymptotically to `σ N` on `Geometry.ring N` with a **uniform** local
-dimension bound `B` quantified strictly before `N` and constant physical qudits `Fin d` (`2 ≤ d`),
-then setting `k = ⌈log_d B⌉` uniformly in `N`, the conversion is realised asymptotically by
+ports.** Let `ρ N` convert asymptotically to `σ N` on `Geometry.ring N` with the local dimension
+bound `B`, the same for all `N`, on constant physical qudits `Fin d` (`2 ≤ d`). With
+`k = ⌈log_d B⌉` for this `B`, the conversion is realised asymptotically by
 fixed-physical-qudit unitary dilations on `portRing N (2 * k + 1)` with environments on
 `nonPortWires N (2 * k + 1)`, explicit intersite depth `2 * ⌈log_d B⌉ * T(N)` (still
 `O(polylog N)`), and trace-norm error at most `ε(N)` on the `portWireEmbedding`-encoded states.
@@ -508,15 +470,14 @@ fixed-physical-qudit unitary dilations on `portRing N (2 * k + 1)` with environm
 Source: arXiv:2103.13367, paragraph "Phases of matter" and Supplement, proof of Proposition 2,
 p. 8. -/
 theorem IsBoundedAsymptoticConversion.exists_portRing {d : ℕ} [NeZero d] (hd : 2 ≤ d)
-    {ρ σ : ∀ N, Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ}
-    (h : IsBoundedAsymptoticConversion (fun N ↦ Geometry.ring N) ρ σ) :
-    ∃ (B p : ℕ) (C : ℝ) (ε : ℕ → ℝ),
-      1 ≤ Nat.clog d B ∧ B ≤ d ^ Nat.clog d B ∧ 0 ≤ C ∧ Tendsto ε atTop (𝓝 0) ∧
-      ∀ᶠ N : ℕ in atTop, ∃ (T : ℕ) (Φ' : _),
-        (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧
+    {B : ℕ} {ρ σ : ∀ N, Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ}
+    (h : IsPolylogAsymptoticBy fun N T ε ↦
+      IsBoundedApproxConversion (Geometry.ring N) B T ε (ρ N) (σ N)) :
+    1 ≤ Nat.clog d B ∧
+      IsPolylogAsymptoticBy fun N T ε ↦ ∃ Φ' : _,
         IsUnitaryDilation (Geometry.portRing N (2 * Nat.clog d B + 1))
           (nonPortWires N (2 * Nat.clog d B + 1)) d (2 * Nat.clog d B * T) Φ' ∧
-        rectangularTraceNorm
+        traceNorm
           (Φ' ((reindexAlgEquiv ℂ ℂ
               (blockConfigEquiv Prod.fst
                 (Qudits (Fin N × Fin (2 * Nat.clog d B + 1)) d)))
@@ -526,45 +487,37 @@ theorem IsBoundedAsymptoticConversion.exists_portRing {d : ℕ} [NeZero d] (hd :
               (blockConfigEquiv Prod.fst
                 (Qudits (Fin N × Fin (2 * Nat.clog d B + 1)) d)))
             ((encodeCircuit (Geometry.ring N)
-              (portWireEmbedding N (Nat.clog d B) d)).map KrausGate.ev (σ N))) ≤ ε N := by
-  obtain ⟨B, p, C, ε, hC, hε, hev⟩ := h
+              (portWireEmbedding N (Nat.clog d B) d)).map KrausGate.ev (σ N))) ≤ ε := by
+  obtain ⟨p, C, ε, hC, hε, hev⟩ := h
   obtain ⟨N₀, ⟨_, _, _, hΦ₀, _⟩, hN₀⟩ := (hev.and (eventually_ge_atTop 2)).exists
   obtain ⟨hk1, hBk⟩ := one_le_clog_and_le_pow_clog hd (hΦ₀.dimension_bounds.1 ⟨0, by omega⟩).2
   set k := Nat.clog d B
-  refine ⟨B, p, C, ε, hk1, hBk, hC, hε, ?_⟩
+  refine ⟨hk1, p, C, ε, hC, hε, ?_⟩
   filter_upwards [hev, eventually_ge_atTop 2] with N ⟨T, hT, Φ, hΦ, herr⟩ hN2
   obtain ⟨Φ', hΦ', hm⟩ := hΦ.exists_portRing_of_code (k := k) hN2 hBk
     (portWireEmbedding N k d) (portWireEmbedding N k d)
     (nonPortWires N (2 * k + 1)) (exists_mem_nonPortWires (by omega))
-  refine ⟨T, Φ', hT, hΦ', ?_⟩
-  have hact := LinearMap.congr_fun hm (ρ N)
-  simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply] at hact
-  rw [hact, reindex_map_encodeCircuit, reindex_map_encodeCircuit, ← Matrix.sub_mul,
-    ← Matrix.mul_sub, rectangularTraceNorm_isometry_sandwich _ _ _
-      (basisInclusion_isIsometry _) (basisInclusion_isIsometry _)]
-  exact herr
+  exact ⟨T, hT, Φ', hΦ', (traceNorm_map_encode_sub_encode hm _ _).trans_le herr⟩
 
 /-- **Pure unit-product form of uniform-`B` asymptotic compilation to `portRing`.** For unit pure
-states `ψ N` and `φ N` on `Qudits (Fin N) d` (`2 ≤ d`), a uniform-`B` bounded asymptotic
-conversion on the ring compiles with `k = ⌈log_d B⌉` (independent of `N`) to polylog-depth
+states `ψ N` and `φ N` on `Qudits (Fin N) d` (`2 ≤ d`), an asymptotic conversion on the ring with
+the local dimension bound `B`, the same for all `N`, compiles with `k = ⌈log_d B⌉` to polylog-depth
 fixed-physical-qudit unitary circuits on `portRing N (2 * k + 1)` of depth `≤ 2 * k * T(N)` with
 local ancillas only on `nonPortWires N (2 * k + 1)`, mapping `J_{port}(ψ N) ⊗ e₀` to within
-Euclidean distance `√(2 * ε(N)) → 0` of `J_{port}(φ N) ⊗ η` for a unit environment vector `η`.
+Euclidean distance `√(2 * ε(N))` of `J_{port}(φ N) ⊗ η` for a unit environment vector `η`,
+where `ε(N) → 0`.
 
 Source: arXiv:2103.13367, paragraphs "State transformations with QC and LOCC" and "Phases of
 matter", and Supplement, proof of Proposition 2, p. 8. -/
 theorem IsBoundedAsymptoticConversion.exists_portRing_unit_product_approx {d : ℕ} [NeZero d]
-    (hd : 2 ≤ d)
+    (hd : 2 ≤ d) {B : ℕ}
     {ψ φ : ∀ N, EuclideanSpace ℂ (Config (Qudits (Fin N) d))}
     (hψ : ∀ N, ‖ψ N‖ = 1) (hφ : ∀ N, ‖φ N‖ = 1)
-    (h : IsBoundedAsymptoticConversion (fun N ↦ Geometry.ring N)
-      (fun N ↦ vecMulVec (WithLp.ofLp (ψ N)) (star (WithLp.ofLp (ψ N))))
-      (fun N ↦ vecMulVec (WithLp.ofLp (φ N)) (star (WithLp.ofLp (φ N))))) :
-    ∃ (B p : ℕ) (C : ℝ) (ε : ℕ → ℝ),
-      1 ≤ Nat.clog d B ∧ B ≤ d ^ Nat.clog d B ∧ 0 ≤ C ∧
-      Tendsto (fun N ↦ Real.sqrt (2 * ε N)) atTop (𝓝 0) ∧
-      ∀ᶠ N : ℕ in atTop, ∃ (T : ℕ),
-        (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧
+    (h : IsPolylogAsymptoticBy fun N T ε ↦ IsBoundedApproxConversion (Geometry.ring N) B T ε
+      (vecMulVec (WithLp.ofLp (ψ N)) (star (WithLp.ofLp (ψ N))))
+      (vecMulVec (WithLp.ofLp (φ N)) (star (WithLp.ofLp (φ N))))) :
+    1 ≤ Nat.clog d B ∧
+      IsPolylogAsymptoticBy fun N T ε ↦
         ∃ (E F : Fin N × Fin (2 * Nat.clog d B + 1) → Type) (_ : ∀ s, Fintype (E s))
           (_ : ∀ s, DecidableEq (E s)) (_ : ∀ s, Fintype (F s)) (_ : ∀ s, DecidableEq (F s))
           (e₀ : ∀ s, E s)
@@ -593,15 +546,12 @@ theorem IsBoundedAsymptoticConversion.exists_portRing_unit_product_approx {d : �
                     WithLp.ofLp (φ N)) (fun s ↦ (w s).1) * η (fun s ↦ (w s).2)) :
                 EuclideanSpace ℂ (Config fun s ↦
                   Qudits (Fin N × Fin (2 * Nat.clog d B + 1)) d s × F s))‖ ≤
-              Real.sqrt (2 * ε N) := by
-  obtain ⟨B, p, C, ε, hC, hε, hev⟩ := h
+              Real.sqrt (2 * ε) := by
+  obtain ⟨p, C, ε, hC, hε, hev⟩ := h
   obtain ⟨N₀, ⟨_, _, _, hΦ₀, _⟩, hN₀⟩ := (hev.and (eventually_ge_atTop 2)).exists
   obtain ⟨hk1, hBk⟩ := one_le_clog_and_le_pow_clog hd (hΦ₀.dimension_bounds.1 ⟨0, by omega⟩).2
   set k := Nat.clog d B
-  have hsqrt : Tendsto (fun N ↦ Real.sqrt (2 * ε N)) atTop (𝓝 0) := by
-    simpa only [Real.sqrt_zero, Function.comp_def] using
-      (Real.continuous_sqrt.tendsto 0).comp (by simpa using hε.const_mul 2)
-  refine ⟨B, p, C, ε, hk1, hBk, hC, hsqrt, ?_⟩
+  refine ⟨hk1, p, C, ε, hC, hε, ?_⟩
   filter_upwards [hev, eventually_ge_atTop 2] with N ⟨T, hT, Φ, hΦ, herr⟩ hN2
   obtain ⟨E, F, i₁, i₂, i₃, i₄, e₀, c, hD', hB', hu, hb, hd', -, hη⟩ :=
     hΦ.exists_portRing_unit_product_approx (k := k) hN2 hBk
@@ -611,5 +561,110 @@ theorem IsBoundedAsymptoticConversion.exists_portRing_unit_product_approx {d : �
   exact ⟨T, hT, E, F, i₁, i₂, i₃, i₄, e₀, c, hD', hB', hu, hb, hd', hη⟩
 
 end BoundedAsymptoticPort
+
+section PortZeroEncode
+
+/-- Configuration embedding placing each `d`-level logical qudit of `Fin N` on port wire `0` of
+`Fin N × Fin W` (`W ≥ 1`) and initializing every non-port wire to `0`. -/
+def portZeroEmbedding (N W d : ℕ) [NeZero W] [NeZero d] :
+    Config (Qudits (Fin N) d) ↪ Config (Qudits (Fin N × Fin W) d) where
+  toFun x p := if p.2 = 0 then x p.1 else 0
+  inj' x x' h := funext fun i ↦ by simpa using congrFun h (i, 0)
+
+/-- Pointwise evaluation of `portZeroEmbedding N W d x` on wire `p`: equals `x p.1` on port
+wire `0` and `0` on all non-port wires. -/
+theorem portZeroEmbedding_apply (N W d : ℕ) [NeZero W] [NeZero d]
+    (x : Config (Qudits (Fin N) d)) (p : Fin N × Fin W) :
+    portZeroEmbedding N W d x p = if p.2 = 0 then x p.1 else 0 := rfl
+
+/-- Isometric encoding channel placing a matrix on `Fin N` `d`-level qudits onto port wires `0` of
+`Fin N × Fin W` (`W ≥ 1`) with all non-port wires initialized in `|0⟩⟨0|`. -/
+noncomputable def portZeroEncode (N W d : ℕ) [NeZero W] [NeZero d] :
+    Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ →ₗ[ℂ]
+      Matrix (Config (Qudits (Fin N × Fin W) d)) (Config (Qudits (Fin N × Fin W) d)) ℂ :=
+  (KrausFamily.embed (portZeroEmbedding N W d)).map
+
+/-- Action of `portZeroEncode N W d` on a computational-basis matrix unit. -/
+theorem portZeroEncode_single (N W d : ℕ) [NeZero W] [NeZero d]
+    (x x' : Config (Qudits (Fin N) d)) :
+    portZeroEncode N W d (Matrix.single x x' 1) =
+      Matrix.single (portZeroEmbedding N W d x) (portZeroEmbedding N W d x') 1 := by
+  rw [portZeroEncode, KrausFamily.map_embed_apply, basisInclusion_mul_single_mul_conjTranspose]
+
+/-- Explicit matrix-entry evaluation of `portZeroEncode N W d A`: vanishes unless all non-port
+wires equal `0` in both indices, in which case it restricts to the port wires. -/
+theorem portZeroEncode_apply (N W d : ℕ) [NeZero W] [NeZero d]
+    (A : Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ)
+    (y y' : Config (Qudits (Fin N × Fin W) d)) :
+    portZeroEncode N W d A y y' =
+      if ∀ w : Fin N × Fin W, w.2 ≠ 0 → y w = 0 ∧ y' w = 0 then
+        A (fun s ↦ y (s, 0)) (fun s ↦ y' (s, 0)) else 0 := by
+  rw [portZeroEncode, KrausFamily.map_embed_apply]
+  have hm (z u) : basisInclusion (portZeroEmbedding N W d) z u =
+      if z = portZeroEmbedding N W d u then 1 else 0 := by
+    simp [basisInclusion, Matrix.one_apply]
+  simp only [Matrix.mul_apply, conjTranspose_apply, hm]
+  by_cases hall : ∀ w : Fin N × Fin W, w.2 ≠ 0 → y w = 0 ∧ y' w = 0
+  · rw [ite_eq_left hall]
+    have hy : y = portZeroEmbedding N W d (fun s ↦ y (s, 0)) := funext fun w ↦ by
+      rw [portZeroEmbedding_apply]
+      split_ifs with h0
+      · exact congrArg y (Prod.ext rfl h0)
+      · exact (hall w h0).1
+    have hy' : y' = portZeroEmbedding N W d (fun s ↦ y' (s, 0)) := funext fun w ↦ by
+      rw [portZeroEmbedding_apply]
+      split_ifs with h0
+      · exact congrArg y' (Prod.ext rfl h0)
+      · exact (hall w h0).2
+    rw [Finset.sum_eq_single (fun s ↦ y' (s, 0)) (fun u _ hu ↦ by
+      have hne : y' ≠ portZeroEmbedding N W d u :=
+        fun h ↦ hu ((portZeroEmbedding N W d).injective (h.symm.trans hy'))
+      simp only [hne, ↓reduceIte, star_zero, mul_zero]) (by simp),
+      Finset.sum_eq_single (fun s ↦ y (s, 0)) (fun u _ hu ↦ by
+      have hne : y ≠ portZeroEmbedding N W d u :=
+        fun h ↦ hu ((portZeroEmbedding N W d).injective (h.symm.trans hy))
+      simp only [hne, ↓reduceIte, zero_mul]) (by simp)]
+    simp only [← hy, ← hy', ↓reduceIte, star_one, mul_one, one_mul]
+  · rw [ite_eq_right hall]; refine Finset.sum_eq_zero fun u' _ ↦ ?_
+    by_cases hy' : y' = portZeroEmbedding N W d u'
+    · refine mul_eq_zero_of_left (Finset.sum_eq_zero fun u _ ↦ ?_) _
+      by_cases hy : y = portZeroEmbedding N W d u
+      · exact (hall fun w hw ↦ ⟨by rw [hy, portZeroEmbedding_apply, ite_eq_right hw],
+          by rw [hy', portZeroEmbedding_apply, ite_eq_right hw]⟩).elim
+      · simp [hy]
+    · simp [hy']
+
+/-- For `W = 2 * k + 1`, `portZeroEncode N (2 * k + 1) d` coincides with the `portWireEmbedding`
+encoding of `PortCode`. -/
+theorem portZeroEncode_eq_portWireEmbedding (N k d : ℕ) [NeZero d] :
+    portZeroEncode N (2 * k + 1) d =
+      (reindexAlgEquiv ℂ ℂ
+        (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d))).toLinearMap ∘ₗ
+        (encodeCircuit (Geometry.ring N) (portWireEmbedding N k d)).map KrausGate.ev := by
+  ext1 ρ
+  change _ = reindexAlgEquiv ℂ ℂ _ ((encodeCircuit _ _).map KrausGate.ev ρ)
+  rw [reindex_map_encodeCircuit, portZeroEncode, KrausFamily.map_embed_apply]
+  rfl
+
+/-- `portZeroEncode` sends `|0⋯0⟩⟨0⋯0|` on `Fin N` to `|0⋯0⟩⟨0⋯0|` on
+`Fin N × Fin W`. -/
+theorem portZeroEncode_single_zero (N W d : ℕ) [NeZero W] [NeZero d] :
+    portZeroEncode N W d
+        (vecMulVec (Pi.single (0 : Config (Qudits (Fin N) d)) (1 : ℂ))
+          (star (Pi.single (0 : Config (Qudits (Fin N) d)) (1 : ℂ)))) =
+      vecMulVec (Pi.single (0 : Config (Qudits (Fin N × Fin W) d)) (1 : ℂ))
+        (star (Pi.single (0 : Config (Qudits (Fin N × Fin W) d)) (1 : ℂ))) := by
+  rw [portZeroEncode, KrausFamily.map_embed_apply, mul_vecMulVec, vecMulVec_mul, ← star_mulVec]
+  have hv : basisInclusion (portZeroEmbedding N W d) *ᵥ
+      Pi.single (0 : Config (Qudits (Fin N) d)) (1 : ℂ) =
+      Pi.single (0 : Config (Qudits (Fin N × Fin W) d)) (1 : ℂ) := by
+    ext y
+    have h0 : portZeroEmbedding N W d 0 = 0 := funext fun ⟨i, w⟩ ↦ by
+      simp [portZeroEmbedding_apply]
+    rw [mulVec_single_one, col_apply, basisInclusion, submatrix_apply, id, Matrix.one_apply,
+      Pi.single_apply, ← h0]
+  rw [hv]
+
+end PortZeroEncode
 
 end QuantumCircuit

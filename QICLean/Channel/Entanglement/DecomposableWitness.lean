@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Choi.Rectangular
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Algebra.Kronecker.PartialTranspose
+module
+
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Algebra.Kronecker.PartialTranspose
+public import QICLean.Channel.Entanglement.SchmidtNumber
 import QICLean.Channel.Entanglement.SchmidtNumberCompact
 import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
 
 /-!
 # Decomposable witnesses and the trace-adjoint Choi bridge
@@ -55,6 +59,8 @@ here; those are separate ingredients in Wolf Proposition 3.5.
   arXiv:quant-ph/0005014.
 -/
 
+@[expose] public section
+
 open scoped BigOperators Matrix ComplexOrder MatrixOrder
 
 namespace Matrix
@@ -85,14 +91,6 @@ theorem convex_setOf_isDecomposableWitness :
   ring
 
 /-! ## The normalized compact base -/
-
-/-- Partial transpose commutes with complex scalar multiplication. -/
-@[simp]
-theorem partialTransposeLeft_smul (c : ℂ)
-    (X : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :
-    partialTransposeLeft (c • X) = c • partialTransposeLeft X := by
-  ext p q
-  simp [partialTransposeLeft_apply]
 
 /-- First-factor partial transpose is continuous on the finite-dimensional
 matrix space. -/
@@ -157,27 +155,6 @@ theorem PosSemidef.hasSchmidtNumberLE_left
   intro i
   simpa [HasSchmidtRankLE] using schmidtRank_le_left (u i)
 
-/-- Positive semidefinite trace-one matrices on a rectangular bipartite index
-space form a compact set. This is the full Schmidt-number section
-`S_d`, since every vector has Schmidt rank at most `d`. -/
-theorem isCompact_setOf_posSemidef_trace_one :
-    IsCompact
-      {X : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ |
-        X.PosSemidef ∧ X.trace = 1} := by
-  have heq :
-      {X : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ |
-          X.PosSemidef ∧ X.trace = 1} =
-        {X : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ |
-          HasSchmidtNumberLE d X ∧ X.trace = 1} := by
-    ext X
-    constructor
-    · intro h
-      exact ⟨h.1.hasSchmidtNumberLE_left, h.2⟩
-    · intro h
-      exact ⟨h.1.posSemidef, h.2⟩
-  rw [heq]
-  exact isCompact_setOf_hasSchmidtNumberLE_trace_one d
-
 /-- A normalized decomposable witness in the form used by
 Lewenstein--Kraus--Cirac--Horodecki, Theorem 3:
 
@@ -209,7 +186,7 @@ theorem isCompact_setOf_isNormalizedDecomposableWitness :
       partialTransposeLeft z.2
   have hD : IsCompact D := by
     simpa only [D] using
-      (isCompact_setOf_posSemidef_trace_one (d := d) (d' := d'))
+      isCompact_setOf_posSemidef_trace_eq_one
   have hK : IsCompact K := (isCompact_Icc.prod hD).prod hD
   have hf : Continuous f := by
     dsimp only [f]
@@ -352,19 +329,18 @@ Only the witness-side input dimension `d'` must be nonzero, as required for
 injectivity and positive surjectivity of the normalized rectangular Choi
 assignment. -/
 theorem isDecomposablePositiveMap_iff_choiMatrix_traceAdjointMap_isDecomposableWitness
-    [NeZero d']
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) :
     IsDecomposablePositiveMap T ↔
       Matrix.IsDecomposableWitness (choiMatrix (Matrix.traceAdjointMap T)) := by
   constructor
   · rintro ⟨T₁, Tccp, hT₁, hTccp, hT⟩
     have hT₂ :
-        IsKrausCP (Tccp.comp (Matrix.transposeLinearMapComplex (Fin d))) := hTccp
+        IsCPMap (Tccp.comp (Matrix.transposeLinearMapComplex (Fin d))) := hTccp
     refine ⟨choiMatrix (Matrix.traceAdjointMap T₁),
       choiMatrix (Matrix.traceAdjointMap
         (Tccp.comp (Matrix.transposeLinearMapComplex (Fin d)))),
-      (isKrausCP_iff_choiMatrix_posSemidef _).mp hT₁.traceAdjointMap,
-      (isKrausCP_iff_choiMatrix_posSemidef _).mp hT₂.traceAdjointMap, ?_⟩
+      (isCPMap_iff_choiMatrix_posSemidef _).mp hT₁.traceAdjointMap,
+      (isCPMap_iff_choiMatrix_posSemidef _).mp hT₂.traceAdjointMap, ?_⟩
     have hccpAdj :
         Matrix.traceAdjointMap Tccp =
           (Matrix.transposeLinearMapComplex (Fin d)).comp
@@ -386,9 +362,9 @@ theorem isDecomposablePositiveMap_iff_choiMatrix_traceAdjointMap_isDecomposableW
               rw [hccpAdj, choiMatrix_transposeLinearMapComplex_comp]
   · rintro ⟨P₁, P₂, hP₁, hP₂, hW⟩
     obtain ⟨Q₁, hQ₁, hQ₁choi⟩ :=
-      exists_isKrausCP_of_posSemidef (d := d') (d' := d) hP₁
+      exists_isCPMap_of_posSemidef (d := d') (d' := d) hP₁
     obtain ⟨Q₂, hQ₂, hQ₂choi⟩ :=
-      exists_isKrausCP_of_posSemidef (d := d') (d' := d) hP₂
+      exists_isCPMap_of_posSemidef (d := d') (d' := d) hP₂
     have hadjChoi :
         choiMatrix (Matrix.traceAdjointMap T) =
           choiMatrix (Q₁ + (Matrix.transposeLinearMapComplex (Fin d)).comp Q₂) := by

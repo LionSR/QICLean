@@ -3,12 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.TraceNorm.TraceDistance
+module
+
+public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.Entropy.Conditional.ConditionalEntropy
+public import QICLean.Entropy.VonNeumann.Entropy
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+public import QICLean.Analysis.Norm.FrobeniusHilbert
 import QICLean.Analysis.TraceNorm.PureStateTraceDistance
-import QICLean.Entropy.Conditional.ConditionalEntropy
-import QICLean.Entropy.VonNeumann.Entropy
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-import QICLean.Entropy.MutualInformation.Basic
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
 
 /-!
 # Continuity of conditional entropy with a controlled system
@@ -66,6 +70,8 @@ upstream form `η(δ) - η(1 + δ)`; the square-root consequence, the bound for
   Commun. Math. Phys. 347 (2016), Lemma 2.
 -/
 
+@[expose] public section
+
 /-
 Adapted from OpenAI's openai/math repository (Apache-2.0).
 Upstream commit: adc7f1241b42e322a6451854ab7e4b4c146bf78a
@@ -116,7 +122,11 @@ theorem one_add_mul_binEntropy_div_one_add {δ : ℝ} (hδ : 0 ≤ δ) :
     (1 + δ) * binEntropy (δ / (1 + δ)) = negMulLog δ - negMulLog (1 + δ) := by
   have hp : 0 < 1 + δ := by linarith
   have h1 : 1 - δ / (1 + δ) = (1 + δ)⁻¹ := by field_simp; ring
-  rw [binEntropy, h1, inv_inv, div_eq_mul_inv, mul_inv, inv_inv]
+  have hb (p : ℝ) : binEntropy p = p * Real.log p⁻¹ + (1 - p) * Real.log (1 - p)⁻¹ := by
+    rw [binEntropy_eq_negMulLog_add_negMulLog_one_sub, negMulLog, negMulLog, Real.log_inv,
+      Real.log_inv]
+    ring
+  rw [hb, h1, inv_inv, div_eq_mul_inv, mul_inv, inv_inv]
   rcases hδ.eq_or_lt with rfl | hδ
   · simp
   rw [Real.log_mul (inv_ne_zero hδ.ne') hp.ne', Real.log_inv]
@@ -132,7 +142,7 @@ theorem log_one_add_le_two_mul_sqrt {x : ℝ} (hx : 0 ≤ x) : log (1 + x) ≤ 2
   have hs : √(1 + x) ≤ 1 + √x := by
     have h1 := sq_sqrt hp.le
     have h2 := sq_sqrt hx
-    nlinarith [sqrt_nonneg (1 + x), sqrt_nonneg x]
+    nlinarith only [h1, h2, sqrt_nonneg x]
   linarith
 
 /-- The mixing modulus is at most `4√δ`: `η(δ) - η(1 + δ) ≤ 4√δ`. -/
@@ -154,7 +164,7 @@ theorem negMulLog_sub_negMulLog_one_add_le {x : ℝ} (hx : 0 ≤ x) :
     have hs := sq_sqrt hx.le
     have hn := (sqrt_pos.mpr hx).ne'
     field_simp
-    nlinarith
+    linarith
   rw [hroot] at hc
   linarith
 
@@ -170,7 +180,7 @@ theorem winterModulus_le_sqrt {δ d : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) (
     calc δ = √δ * √δ := (mul_self_sqrt hδ0).symm
       _ ≤ √δ * 1 := mul_le_mul_of_nonneg_left h1 (sqrt_nonneg _)
       _ = √δ := mul_one _
-  nlinarith [sqrt_nonneg δ]
+  nlinarith only [hδ0, hm, hlog, hsq]
 
 /-! ### Unnormalized two-summand bounds -/
 
@@ -207,7 +217,7 @@ theorem abs_conditionalEntropy_le_re_trace_mul_log_card {A : Matrix (m × n) (m 
   set t := A.trace.re
   have hB : (t⁻¹ • A).PosSemidef := hA.smul (inv_nonneg.mpr htpos.le)
   have hB1 : (t⁻¹ • A).trace = 1 := by
-    rw [trace_smul, hA.trace_eq_ofReal_re]
+    rw [trace_smul, hA.isHermitian.trace_eq_ofReal_re]
     simp [Complex.ext_iff, t, inv_mul_cancel₀ htpos.ne']
   have hd := abs_conditionalEntropy_le_log_card hB hB1
   have hAeq : A = t • (t⁻¹ • A) := by rw [smul_smul, mul_inv_cancel₀ htpos.ne', one_smul]
@@ -235,7 +245,7 @@ theorem abs_conditionalEntropy_sub_le {ρ σ : Matrix (m × n) (m × n) ℂ} (h�
     |conditionalEntropy ρ hρ.isHermitian - conditionalEntropy σ hσ.isHermitian| ≤
       2 * traceDistance ρ σ * Real.log (Fintype.card m) +
         (1 + traceDistance ρ σ) * binEntropy (traceDistance ρ σ / (1 + traceDistance ρ σ)) := by
-  set δ := traceDistance ρ σ with hδ
+  set δ := traceDistance ρ σ
   rw [one_add_mul_binEntropy_div_one_add (traceDistance_nonneg ρ σ)]
   let P : Matrix (m × n) (m × n) ℂ := (ρ - σ)⁺
   let N : Matrix (m × n) (m × n) ℂ := (ρ - σ)⁻
@@ -276,7 +286,7 @@ theorem abs_conditionalEntropy_sub_le_sqrt {ρ σ : Matrix (m × n) (m × n) ℂ
     (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) (hρ1 : ρ.trace = 1) (hσ1 : σ.trace = 1) :
     |conditionalEntropy ρ hρ.isHermitian - conditionalEntropy σ hσ.isHermitian| ≤
       4 * √(traceDistance ρ σ) * Real.log (exp 1 * Fintype.card m) := by
-  have : Nonempty (m × n) := Matrix.PosSemidef.nonempty_of_trace_eq_one hρ1
+  have : Nonempty (m × n) := Matrix.nonempty_of_trace_eq_one _ hρ1
   have : Nonempty m := ⟨(Classical.arbitrary (m × n)).1⟩
   refine (abs_conditionalEntropy_sub_le hρ hσ hρ1 hσ1).trans
     (winterModulus_le_sqrt (traceDistance_nonneg ρ σ) (traceDistance_le_one hρ hσ hρ1 hσ1) ?_)
@@ -314,7 +324,7 @@ theorem abs_vonNeumannEntropy_sub_le_sqrt {ρ σ : Matrix m m ℂ} (hρ : ρ.Pos
     (hσ : σ.PosSemidef) (hρ1 : ρ.trace = 1) (hσ1 : σ.trace = 1) :
     |vonNeumannEntropy ρ hρ.isHermitian - vonNeumannEntropy σ hσ.isHermitian| ≤
       4 * √(traceDistance ρ σ) * Real.log (exp 1 * Fintype.card m) := by
-  have : Nonempty m := Matrix.PosSemidef.nonempty_of_trace_eq_one hρ1
+  have : Nonempty m := Matrix.nonempty_of_trace_eq_one _ hρ1
   refine (abs_vonNeumannEntropy_sub_le hρ hσ hρ1 hσ1).trans
     (winterModulus_le_sqrt (traceDistance_nonneg ρ σ) (traceDistance_le_one hρ hσ hρ1 hσ1) ?_)
   exact_mod_cast Fintype.card_pos
@@ -371,7 +381,7 @@ theorem abs_mutualInformation_sub_le_sqrt {ρ σ : Matrix (m × n) (m × n) ℂ}
           vonNeumannEntropy (partialTraceLeft σ) (partialTraceLeft_isHermitian hσ.isHermitian) -
           vonNeumannEntropy σ hσ.isHermitian)| ≤
       8 * √(traceDistance ρ σ) * Real.log (exp 1 * Fintype.card m) := by
-  have : Nonempty (m × n) := Matrix.PosSemidef.nonempty_of_trace_eq_one hρ1
+  have : Nonempty (m × n) := Matrix.nonempty_of_trace_eq_one _ hρ1
   have : Nonempty m := ⟨(Classical.arbitrary (m × n)).1⟩
   have hD := abs_vonNeumannEntropy_sub_le_sqrt hρ.partialTraceRight hσ.partialTraceRight
     (by rw [trace_partialTraceRight, hρ1]) (by rw [trace_partialTraceRight, hσ1])
@@ -392,7 +402,7 @@ theorem abs_mutualInformation_sub_le_sqrt {ρ σ : Matrix (m × n) (m × n) ℂ}
   rw [abs_le] at hD hC ⊢
   constructor <;> linarith [hD.1, hD.2, hC.1, hC.2]
 
-/-- **Continuity of `Entropy.mutualInformation`** on `Fin dA ⊗ Fin dB`, the
+/-- **Continuity of `mutualInformation`** on `Fin dA ⊗ Fin dB`, the
 square-root form of `abs_mutualInformation_sub_le_sqrt`: the bound
 `8√δ log(e dA)` does not involve `dB`. -/
 theorem abs_mutualInformation_sub_le_sqrt_fin {dA dB : ℕ}
@@ -406,7 +416,7 @@ theorem abs_mutualInformation_sub_le_sqrt_fin {dA dB : ℕ}
 
 /-- Continuity of conditional entropy for normalized Gram matrices `X Xᴴ` and `Y Yᴴ` in terms of
 the squared Frobenius distance `‖X - Y‖_F²`. -/
-theorem conditional_gram_modulus {k : Type*} [Fintype k] [Nonempty m] [Nonempty n]
+theorem conditional_gram_modulus {k : Type*} [Fintype k] [Nonempty m]
     (X Y : Matrix (m × n) k ℂ) (hX : frobeniusNormSq X = 1) (hY : frobeniusNormSq Y = 1) :
     |conditionalEntropy (X * Xᴴ) (isHermitian_mul_conjTranspose_self X) -
         conditionalEntropy (Y * Yᴴ) (isHermitian_mul_conjTranspose_self Y)| ≤
@@ -439,7 +449,7 @@ theorem conditional_gram_modulus {k : Type*} [Fintype k] [Nonempty m] [Nonempty 
       have hs := Real.sq_sqrt hx.le
       have hn := (Real.sqrt_pos.mpr hx).ne'
       field_simp
-      nlinarith only [hs]
+      linarith only [hs]
     rw [hroot] at hc
     linarith only [hb, hc]
   let e := traceDistance (X * Xᴴ) (Y * Yᴴ)
@@ -454,11 +464,11 @@ theorem conditional_gram_modulus {k : Type*} [Fintype k] [Nonempty m] [Nonempty 
     (by exact_mod_cast Fintype.card_pos_iff.mpr inferInstance)
   have hXtr : (X * Xᴴ).trace = 1 := by
     have hpsd := posSemidef_self_mul_conjTranspose X
-    rw [hpsd.trace_eq_ofReal_re, ← frobeniusNormSq_eq_re_trace_mul_conjTranspose, hX,
+    rw [hpsd.isHermitian.trace_eq_ofReal_re, ← frobeniusNormSq_eq_re_trace_mul_conjTranspose, hX,
       Complex.ofReal_one]
   have hYtr : (Y * Yᴴ).trace = 1 := by
     have hpsd := posSemidef_self_mul_conjTranspose Y
-    rw [hpsd.trace_eq_ofReal_re, ← frobeniusNormSq_eq_re_trace_mul_conjTranspose, hY,
+    rw [hpsd.isHermitian.trace_eq_ofReal_re, ← frobeniusNormSq_eq_re_trace_mul_conjTranspose, hY,
       Complex.ofReal_one]
   have hc := abs_conditionalEntropy_sub_le
     (posSemidef_self_mul_conjTranspose X) (posSemidef_self_mul_conjTranspose Y) hXtr hYtr
@@ -466,7 +476,7 @@ theorem conditional_gram_modulus {k : Type*} [Fintype k] [Nonempty m] [Nonempty 
   change _ ≤ 2 * e * Real.log (Fintype.card m : ℝ) +
     (Real.negMulLog e - Real.negMulLog (1 + e)) at hc
   have hmul := mul_le_mul_of_nonneg_right hle hlog
-  nlinarith only [hc, hm, hs, hmul]
+  linarith only [hc, hm, hs, hmul]
 
 end Continuity
 

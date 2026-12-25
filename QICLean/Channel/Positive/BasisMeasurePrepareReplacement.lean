@@ -1,12 +1,20 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Channel.Positive.TraceMemoryCoefficient
 import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
 import QICLean.Channel.Choi.Rectangular
-import QICLean.Channel.KrausMap.KrausCPTP
 import QICLean.Channel.Positive.StateMinorization
-import QICLean.Channel.Positive.TraceMemoryReplacement
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.TraceNorm.Variational
 
 /-!
 # Replacement error for basis-measure-and-prepare channels
@@ -19,6 +27,8 @@ writes the joint output as a sum over the positive diagonal reference blocks.
 See Watrous, *The Theory of Quantum Information*, Section 2.3, for the
 measurement and preparation channel conventions.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Kronecker Matrix
 open Finset
@@ -78,10 +88,10 @@ theorem tensorMapId_basisMeasurePrepare (σ : Fin a → Mat b) (X : BiMat a r) :
     Matrix.submatrix_apply, mul_comm]
 
 /-- With density preparations the map is a trace-preserving Kraus channel. -/
-theorem basisMeasurePrepare_isKrausCPTP [NeZero a] (σ : Fin a → Mat b)
-    (hσ : ∀ i, σ i ∈ densityMatrices b) : IsKrausCPTP (basisMeasurePrepare σ) := by
-  apply isKrausCPTP_of_isKrausCP_trace_preserving
-  · apply (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef _).2
+theorem basisMeasurePrepare_isChannel (σ : Fin a → Mat b)
+    (hσ : ∀ i, σ i ∈ densityMatrices b) : IsChannel (basisMeasurePrepare σ) := by
+  constructor
+  · apply (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef _).2
     rw [ChoiRectangular.choiMatrix, tensorMapId_basisMeasurePrepare]
     exact posSemidef_sum _ fun i _ =>
       (hσ i).1.kronecker (basisReferenceBlock_posSemidef
@@ -114,24 +124,24 @@ theorem tensorMapId_basisMeasurePrepare_sub_replacement
 /-- A bound for the individual preparations remains valid with any
 finite untouched reference. No positivity assumption on the center or
 preparations is needed for this comparison of linear maps. -/
-theorem rectangularTraceNorm_basisMeasurePrepare_replacement_le
+theorem traceNorm_basisMeasurePrepare_replacement_le
     (σ : Fin a → Mat b) (ζ : Mat b) {C : ℝ} (hC : ∀ i, traceNorm (σ i - ζ) ≤ C)
     (X : BiMat a r) (hX : X.PosSemidef) (htr : X.trace = 1) :
-    rectangularTraceNorm (tensorMapId (basisMeasurePrepare σ) X -
+    traceNorm (tensorMapId (basisMeasurePrepare σ) X -
       tensorMapId (tracePrepareMap (α := Fin a) ζ) X) ≤ C := by
   rw [tensorMapId_basisMeasurePrepare_sub_replacement]
   have hw (i : Fin a) : 0 ≤ (basisReferenceBlock X i).trace.re := by
-    rw [← rectangularTraceNorm_eq_re_trace_of_posSemidef (basisReferenceBlock_posSemidef hX i)]
-    exact rectangularTraceNorm_nonneg _
+    rw [← traceNorm_eq_re_trace_of_posSemidef (basisReferenceBlock_posSemidef hX i)]
+    exact traceNorm_nonneg _
   have hs : (∑ i, (basisReferenceBlock X i).trace.re) = 1 := by
     rw [← Complex.re_sum, sum_trace_basisReferenceBlock, htr, Complex.one_re]
   calc
-    _ ≤ ∑ i, rectangularTraceNorm ((σ i - ζ) ⊗ₖ basisReferenceBlock X i) :=
-      rectangularTraceNorm_sum_le _ _
+    _ ≤ ∑ i, traceNorm ((σ i - ζ) ⊗ₖ basisReferenceBlock X i) :=
+      traceNorm_sum_le _ _
     _ = ∑ i, traceNorm (σ i - ζ) * (basisReferenceBlock X i).trace.re := by
       exact sum_congr rfl fun i _ => by
-        rw [rectangularTraceNorm_kronecker, rectangularTraceNorm_square,
-          rectangularTraceNorm_eq_re_trace_of_posSemidef (basisReferenceBlock_posSemidef hX i)]
+        rw [traceNorm_kronecker,
+          traceNorm_eq_re_trace_of_posSemidef (basisReferenceBlock_posSemidef hX i)]
     _ ≤ ∑ i, C * (basisReferenceBlock X i).trace.re :=
       sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (hC i) (hw i)
     _ = C := by rw [← mul_sum, hs, mul_one]
@@ -142,7 +152,7 @@ theorem basisMeasurePrepare_replacement_on_basis_input
     (σ : Fin a → Mat b) (ζ : Mat b) (i : Fin a) (j : Fin r) :
     let X : BiMat a r := single i i 1 ⊗ₖ single j j 1
     X.PosSemidef ∧ X.trace = 1 ∧
-      rectangularTraceNorm (tensorMapId (basisMeasurePrepare σ) X -
+      traceNorm (tensorMapId (basisMeasurePrepare σ) X -
         tensorMapId (tracePrepareMap (α := Fin a) ζ) X) = traceNorm (σ i - ζ) := by
   dsimp only
   refine ⟨(single_mem_densityMatrices i).1.kronecker (single_mem_densityMatrices j).1, ?_, ?_⟩
@@ -154,8 +164,8 @@ theorem basisMeasurePrepare_replacement_on_basis_input
       (σ i - ζ) ⊗ₖ single j j 1 by
         ext x y
         simp only [Matrix.sub_apply, kroneckerMap_apply, sub_mul]]
-    rw [rectangularTraceNorm_kronecker, rectangularTraceNorm_square,
-      rectangularTraceNorm_eq_re_trace_of_posSemidef (single_mem_densityMatrices j).1]
+    rw [traceNorm_kronecker,
+      traceNorm_eq_re_trace_of_posSemidef (single_mem_densityMatrices j).1]
     simp
 
 /-- For any nonempty reference, the set of uniform error bounds is
@@ -164,11 +174,11 @@ error is their maximum and is attained by a product basis input. -/
 theorem basisMeasurePrepare_reference_replacement_le_iff [NeZero r]
     (σ : Fin a → Mat b) (ζ : Mat b) (C : ℝ) :
     (∀ X : BiMat a r, X.PosSemidef → X.trace = 1 →
-      rectangularTraceNorm (tensorMapId (basisMeasurePrepare σ) X -
+      traceNorm (tensorMapId (basisMeasurePrepare σ) X -
         tensorMapId (tracePrepareMap (α := Fin a) ζ) X) ≤ C) ↔
       ∀ i, traceNorm (σ i - ζ) ≤ C := by
   refine ⟨?_, fun h X hX htr =>
-    rectangularTraceNorm_basisMeasurePrepare_replacement_le σ ζ h X hX htr⟩
+    traceNorm_basisMeasurePrepare_replacement_le σ ζ h X hX htr⟩
   intro h i
   obtain ⟨hpos, htr, he⟩ := basisMeasurePrepare_replacement_on_basis_input σ ζ i (0 : Fin r)
   exact he ▸ h _ hpos htr
@@ -179,7 +189,7 @@ theorem basisMeasurePrepare_reference_replacement_isGreatest [NeZero a] [NeZero 
     (σ : Fin a → Mat b) (ζ : Mat b) :
     IsGreatest
       {e : ℝ | ∃ X : BiMat a r, X.PosSemidef ∧ X.trace = 1 ∧
-        e = rectangularTraceNorm (tensorMapId (basisMeasurePrepare σ) X -
+        e = traceNorm (tensorMapId (basisMeasurePrepare σ) X -
           tensorMapId (tracePrepareMap (α := Fin a) ζ) X)}
       (univ.sup' ⟨(0 : Fin a), mem_univ _⟩ (fun i => traceNorm (σ i - ζ))) := by
   let h : (univ : Finset (Fin a)).Nonempty := ⟨0, mem_univ _⟩
@@ -189,7 +199,7 @@ theorem basisMeasurePrepare_reference_replacement_isGreatest [NeZero a] [NeZero 
   · obtain ⟨hp, ht, he⟩ := basisMeasurePrepare_replacement_on_basis_input σ ζ i (0 : Fin r)
     exact ⟨_, hp, ht, hi.trans he.symm⟩
   · rintro e ⟨X, hp, ht, rfl⟩
-    exact rectangularTraceNorm_basisMeasurePrepare_replacement_le σ ζ
+    exact traceNorm_basisMeasurePrepare_replacement_le σ ζ
       (fun i => Finset.le_sup' f (mem_univ i)) X hp ht
 
 /-- The uniform mean of the preparations, used as a single replacement
@@ -243,9 +253,7 @@ theorem traceNorm_sub_basisPreparationMean_le [NeZero a]
   calc
     _ ≤ (a : ℝ)⁻¹ * ∑ j ∈ univ.erase i, traceNorm (σ i - σ j) := by
       apply mul_le_mul_of_nonneg_left _ (inv_nonneg.mpr ha.le)
-      rw [← rectangularTraceNorm_square]
-      simpa only [rectangularTraceNorm_square] using
-        rectangularTraceNorm_sum_le (univ.erase i) (fun j => σ i - σ j)
+      exact traceNorm_sum_le (univ.erase i) (fun j => σ i - σ j)
     _ ≤ (a : ℝ)⁻¹ * ∑ _j ∈ univ.erase i, 2 * traceMemoryCoefficient T :=
       mul_le_mul_of_nonneg_left (sum_le_sum fun j _ => hdist j) (inv_nonneg.mpr ha.le)
     _ = _ := by
@@ -257,12 +265,12 @@ theorem traceNorm_sub_basisPreparationMean_le [NeZero a]
 
 /-- The same improved bound holds for every finite untouched reference
 when the replacement center is the uniform preparation mean. -/
-theorem rectangularTraceNorm_basisMeasurePrepare_mean_replacement_le [NeZero a]
+theorem traceNorm_basisMeasurePrepare_mean_replacement_le [NeZero a]
     (σ : Fin a → Mat b) (X : BiMat a r) (hX : X.PosSemidef) (htr : X.trace = 1) :
-    rectangularTraceNorm (tensorMapId (basisMeasurePrepare σ) X -
+    traceNorm (tensorMapId (basisMeasurePrepare σ) X -
       tensorMapId (tracePrepareMap (α := Fin a) (basisPreparationMean σ)) X) ≤
         2 * (1 - 1 / (a : ℝ)) * traceMemoryCoefficient (basisMeasurePrepare σ) :=
-  rectangularTraceNorm_basisMeasurePrepare_replacement_le σ _
+  traceNorm_basisMeasurePrepare_replacement_le σ _
     (traceNorm_sub_basisPreparationMean_le σ) X hX htr
 
 private theorem two_mul_one_sub_re_diag_le_traceNorm_sub_single
@@ -306,7 +314,7 @@ can have a uniform reference-extended error smaller than `2(1 - 1/a)`. -/
 theorem basisMeasurePrepare_orthogonal_replacement_lower [NeZero a] [NeZero r]
     (ζ : Mat a) (hζ : ζ ∈ densityMatrices a) {C : ℝ}
     (hC : ∀ X : BiMat a r, X.PosSemidef → X.trace = 1 →
-      rectangularTraceNorm (tensorMapId (basisMeasurePrepare (fun i => single i i 1)) X -
+      traceNorm (tensorMapId (basisMeasurePrepare (fun i => single i i 1)) X -
         tensorMapId (tracePrepareMap (α := Fin a) ζ) X) ≤ C) :
     2 * (1 - 1 / (a : ℝ)) ≤ C := by
   let σ : Fin a → Mat a := fun i => single i i 1
@@ -332,9 +340,9 @@ theorem traceMemoryCoefficient_basisMeasurePrepare_orthogonal (ha : 2 ≤ a) :
   let σ : Fin a → Mat a := fun i => single i i 1
   have hσ (i : Fin a) : σ i ∈ densityMatrices a :=
     single_mem_densityMatrices i
-  have hK := basisMeasurePrepare_isKrausCPTP σ hσ
+  have hK := basisMeasurePrepare_isChannel σ hσ
   refine le_antisymm (traceMemoryCoefficient_le_one (fun _ hP => hK.map_posSemidef hP)
-    hK.trace_map) ?_
+    hK.tp) ?_
   let i : Fin a := ⟨0, by omega⟩
   let j : Fin a := ⟨1, by omega⟩
   have hne : j ≠ i := by
@@ -354,7 +362,7 @@ replacement error `2(1 - 1/a)` over all finite reference dimensions. -/
 theorem isLeast_basisMeasurePrepare_orthogonal_replacement (ha : 2 ≤ a) :
     IsLeast
       {C : ℝ | ∃ ζ ∈ densityMatrices a, ∀ (r : ℕ) (X : BiMat a r), X.PosSemidef → X.trace = 1 →
-        rectangularTraceNorm (tensorMapId (basisMeasurePrepare (fun i => single i i 1)) X -
+        traceNorm (tensorMapId (basisMeasurePrepare (fun i => single i i 1)) X -
           tensorMapId (tracePrepareMap (α := Fin a) ζ) X) ≤ C}
       (2 * (1 - 1 / (a : ℝ))) := by
   let : NeZero a := ⟨by omega⟩
@@ -364,7 +372,7 @@ theorem isLeast_basisMeasurePrepare_orthogonal_replacement (ha : 2 ≤ a) :
   refine ⟨⟨basisPreparationMean σ, basisPreparationMean_mem_densityMatrices σ hσ, ?_⟩, ?_⟩
   · intro r X hp ht
     simpa only [σ, traceMemoryCoefficient_basisMeasurePrepare_orthogonal ha, mul_one] using
-      rectangularTraceNorm_basisMeasurePrepare_mean_replacement_le σ X hp ht
+      traceNorm_basisMeasurePrepare_mean_replacement_le σ X hp ht
   · rintro C ⟨ζ, hζ, hC⟩
     exact basisMeasurePrepare_orthogonal_replacement_lower (r := 1) ζ hζ (hC 1)
 

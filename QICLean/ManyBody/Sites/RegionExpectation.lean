@@ -3,9 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Placement.Basic
+module
+
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.Channel.Basic
+import QICLean.Algebra.Kronecker.MaximallyEntangled
 import QICLean.Analysis.Norm.RootChannel
 import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # The expectation onto a region
@@ -36,7 +41,7 @@ in the proofs of `ManyBody.regionExpectation_one` and `ManyBody.trace_regionExpe
 ## Main results
 
 * `ManyBody.regionExpectation_apply` — the entries of the region expectation.
-* `ManyBody.regionExpectationLM_isKrausCPTP` — it is a trace-preserving completely positive map.
+* `ManyBody.regionExpectationLM_isChannel` — it is a trace-preserving completely positive map.
 * `ManyBody.norm_sub_regionExpectation_le_two_mul_norm_sub` — `‖A - E_D A‖ ≤ 2 ‖A - A₀‖` for
   `A₀` supported on `D`.
 * `ManyBody.regionExpectation_mem_supportedOperators` — its values are supported on the
@@ -58,6 +63,8 @@ in the proofs of `ManyBody.regionExpectation_one` and `ManyBody.trace_regionExpe
   there for one local dimension `q`; its properties as a conditional expectation are stated
   in lines 27–29.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder
@@ -124,11 +131,6 @@ private theorem conjOp_conjTranspose (p : ComplConfig X D × ComplConfig X D) :
     reindex_apply, conjTranspose_submatrix, conjTranspose_kronecker, conjTranspose_one,
     conjTranspose_single, star_one, reindex_apply]
 
-private theorem sqrt_inv_mul_sqrt_inv (c : ℕ) :
-    ((Real.sqrt c : ℂ))⁻¹ * ((Real.sqrt c : ℂ))⁻¹ = (c : ℂ)⁻¹ := by
-  rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (Nat.cast_nonneg c),
-    Complex.ofReal_natCast]
-
 /-- **The conjugation formula.** `E_D(A) = ∑_p W_pᴴ A W_p`. -/
 private theorem regionExpectation_eq_sum_conj (A : Matrix (Config X) (Config X) ℂ) :
     regionExpectation D A = ∑ p, (conjOp D p)ᴴ * A * conjOp D p := by
@@ -150,7 +152,8 @@ private theorem regionExpectation_eq_sum_conj (A : Matrix (Config X) (Config X) 
           reindex e e A *
             ((1 : Matrix (RegionConfig X D) (RegionConfig X D) ℂ) ⊗ₖ single p.1 p.2 (1 : ℂ))) := by
     intro p
-    rw [conjOp_conjTranspose, conjOp, conjOp, hmul, hmul, hA, ← sqrt_inv_mul_sqrt_inv]
+    rw [conjOp_conjTranspose, conjOp, conjOp, hmul, hmul, hA,
+      ← MaximallyEntangled.inv_sqrt_mul_inv_sqrt]
     simp only [smul_mul_assoc, mul_smul_comm, smul_smul]
     rfl
   rw [Finset.sum_congr rfl fun p _ ↦ hterm p, ← Finset.smul_sum, ← hsum]
@@ -340,9 +343,10 @@ theorem norm_sub_regionExpectation_le_two_mul_norm_sub (D : Finset V)
 /-- **The region expectation is a trace-preserving completely positive map.** Its Kraus
 operators are the adjoints of the operators `c^{-1/2} (1 ⊗ |y⟩⟨y'|)` of the conjugation formula,
 for the configurations `y, y'` outside the region. -/
-theorem regionExpectationLM_isKrausCPTP (D : Finset V) :
-    IsKrausCPTP (regionExpectationLM (X := X) D) := by
+theorem regionExpectationLM_isChannel (D : Finset V) :
+    IsChannel (regionExpectationLM (X := X) D) := by
   classical
+  rw [isChannel_iff_exists_kraus_normalized]
   let e := Fintype.equivFin (ComplConfig X D × ComplConfig X D)
   refine ⟨Fintype.card (ComplConfig X D × ComplConfig X D), fun i ↦ (conjOp D (e.symm i))ᴴ,
     fun A ↦ ?_, ?_⟩

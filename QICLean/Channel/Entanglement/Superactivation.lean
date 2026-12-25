@@ -3,7 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.DistillationWitness
+module
+
+public import QICLean.Channel.Entanglement.DistillationWitness
+public import QICLean.Channel.Entanglement.CompletelyPPTPreserving
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Entanglement.PPTIndecomposable
+import QICLean.Channel.Entanglement.SeparableOperationTensor
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # PPT-entangled activation and superactivation via the KLC witness (KLC 2002 / EVWW 2001)
@@ -40,6 +47,8 @@ and `Matrix.exists_posSemidef_isPPT_negative_separator_of_not_isDecomposableWitn
   `bipartiteTensor (bipartiteCopies N ρ) σ` is `1`-distillable.
 -/
 
+@[expose] public section
+
 open Matrix Finset
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker
 
@@ -73,9 +82,9 @@ private noncomputable def tensorRightLM {dA dB dC dD : ℕ}
     ext ⟨k, l⟩ ⟨k', l'⟩
     simp [bipartiteTensorFin, bipartiteTensor, mul_assoc]
 
-private theorem isKrausCP_tensorRightLM {dA dB dC dD : ℕ}
+private theorem isCPMap_tensorRightLM {dA dB dC dD : ℕ}
     {σ : Matrix (Fin dC × Fin dD) (Fin dC × Fin dD) ℂ} (hσ : σ.PosSemidef) :
-    IsKrausCP (tensorRightLM (dA := dA) (dB := dB) σ) := by
+    IsCPMap (tensorRightLM (dA := dA) (dB := dB) σ) := by
   obtain ⟨m, u, rfl⟩ := Matrix.posSemidef_iff_eq_sum_vecMulVec.mp hσ
   refine ⟨m, fun r => Matrix.of fun p q =>
       let pA := finProdFinEquiv.symm p.1
@@ -122,7 +131,7 @@ private theorem isCompletelyPPTPreserving_filterTensorRightLM {dA dB dC dD dAout
       (R : Matrix (Fin dBout) (Fin (dB * dD)) ℂ)
       {Φ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ →ₗ[ℂ]
         Matrix (Fin (dA * dC) × Fin (dB * dD)) (Fin (dA * dC) × Fin (dB * dD)) ℂ},
-      IsKrausCP Φ → IsKrausCP ((SeparableOperation.single L R).map ∘ₗ Φ) := by
+      IsCPMap Φ → IsCPMap ((SeparableOperation.single L R).map ∘ₗ Φ) := by
     intro L R Φ ⟨r, A, hΦ⟩
     refine ⟨r, fun i => (L ⊗ₖ R) * A i, fun X => ?_⟩
     simp only [LinearMap.comp_apply, SeparableOperation.map_single, hΦ X,
@@ -131,7 +140,7 @@ private theorem isCompletelyPPTPreserving_filterTensorRightLM {dA dB dC dD dAout
     rw [Matrix.conjTranspose_mul]
     simp only [Matrix.mul_assoc]
   constructor
-  · exact hcomp_single K_A K_B (isKrausCP_tensorRightLM hσ)
+  · exact hcomp_single K_A K_B (isCPMap_tensorRightLM hσ)
   · have hconj :
         (partialTransposeLeftLM dAout dBout) ∘ₗ filterTensorRightLM σ K_A K_B ∘ₗ
             (partialTransposeLeftLM dA dB) =
@@ -143,7 +152,7 @@ private theorem isCompletelyPPTPreserving_filterTensorRightLM {dA dB dC dD dAout
       rw [Matrix.partialTransposeLeft_product_sandwich, partialTransposeLeft_bipartiteTensorFin,
         partialTransposeLeft_partialTransposeLeft]
     rw [hconj]
-    exact hcomp_single (K_A.map star) K_B (isKrausCP_tensorRightLM hσppt)
+    exact hcomp_single (K_A.map star) K_B (isCPMap_tensorRightLM hσppt)
 
 /-- Helper equivalence identifying `((Fin N → Fin d) × Fin dC)` with `Fin (d ^ N * dC)`. -/
 private noncomputable def copiesTensorFinEquiv (N d dC : ℕ) :
@@ -364,7 +373,7 @@ theorem not_isNDistillable_and_not_isNActivable_iff_isDecomposableWitness_klcWit
     have hppt : Matrix.IsPPT ρ :=
       (klcWitnessCopies_posSemidef_iff_isPPT hN hρ (by rw [hρtr]; norm_num)).mp hpsd
     exact ⟨(isNUndistillable_iff_not_isNDistillable N ρ).mp
-      (isNUndistillable_of_partialTransposeFst_posSemidef N hppt), hdec⟩
+      (isNUndistillable_of_partialTransposeLeft_posSemidef N hppt), hdec⟩
 
 /-- **KLC Sec. IV.A / Eggeling–Vollbrecht–Werner–Wolf (PRL 87, 257902, 2001):**
 Every bipartite NPT density matrix `ρ` is either `N`-distillable or `N`-activable

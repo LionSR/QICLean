@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.OperatorMean.TreeDerivative
-import QICLean.Channel.OperatorMean.BlockDiagonal
-import QICLean.Analysis.Calculus.SinhRatioShift
-import QICLean.Analysis.Exponential.HermitianUnitaryPath
+module
+
+public import QICLean.Channel.OperatorMean.TreeDerivative
+public import QICLean.Analysis.Exponential.HermitianUnitaryPath
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import QICLean.Analysis.Calculus.SinhRatioDensity
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # Interpolated mean trees and their transport states
@@ -36,9 +39,12 @@ The proofs in this directory are written from the paper; no Lean source was adap
 * `Matrix.Transport.choiceRoot`, `Matrix.Transport.relRatio` — `B_h`, `C_h`.
 * `Matrix.Transport.filteredNormSq`, `Matrix.Transport.filteredVector` — `N(p)²`, `v(p)`.
 * `Matrix.Transport.imagPow` — the unitary `M^{-iu}`.
+* `Matrix.Transport.imagPow_eq_conjStarAlgAut` — spectral form of `M^{-iu}` in the eigenbasis.
 * `Matrix.Transport.transportState` — `σ_{j,u}`.
 * `Matrix.Transport.skewSquare` — `|O^*| + |O| - O - O^*` for `O = A^{-1/2} h A^{1/2}`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator unitInterval
 
@@ -125,6 +131,30 @@ noncomputable def filteredVector (M : Matrix n n ℂ) (pre : n → ℂ) : n → 
 /-- The unitary `M^{-iu} = exp(-iu log M)`. -/
 noncomputable def imagPow (M : Matrix n n ℂ) (u : ℝ) : Matrix n n ℂ :=
   hermitianUnitaryPath (CFC.log M) (-u)
+
+/-- Spectral form of `M^{-iu} = exp(-iu log M)` in the eigenbasis of a Hermitian matrix `M`. -/
+theorem imagPow_eq_conjStarAlgAut {M : Matrix n n ℂ} (hM : M.IsHermitian) (u : ℝ) :
+    imagPow M u = Unitary.conjStarAlgAut ℂ (Matrix n n ℂ) hM.eigenvectorUnitary
+      (diagonal fun i => Complex.exp (-(u : ℂ) * Complex.I *
+        (Real.log (hM.eigenvalues i) : ℂ))) := by
+  set U := (hM.eigenvectorUnitary : Matrix n n ℂ)
+  have hU : IsUnit U := Unitary.isUnit_coe (U := hM.eigenvectorUnitary)
+  have hinv : U⁻¹ = star U := Matrix.inv_eq_left_inv (Unitary.coe_star_mul_self _)
+  unfold imagPow hermitianUnitaryPath
+  have hlog : CFC.log M =
+      U * diagonal (fun i => ((Real.log (hM.eigenvalues i) : ℝ) : ℂ)) * star U := by
+    rw [CFC.log, hM.cfc_eq]; rfl
+  have harg : (-u) • (Complex.I • (U *
+      diagonal (fun i => ((Real.log (hM.eigenvalues i) : ℝ) : ℂ)) * star U)) =
+      U * diagonal (fun i => -(u : ℂ) * Complex.I *
+        (Real.log (hM.eigenvalues i) : ℂ)) * U⁻¹ := by
+    rw [hinv, ← Complex.coe_smul, smul_smul, ← smul_mul_assoc, ← mul_smul_comm]
+    congr 2
+    ext i j
+    by_cases h : i = j <;> simp [h, diagonal]
+  rw [hlog, harg, Matrix.exp_conj _ _ hU, Matrix.exp_diagonal, Pi.exp_def, hinv]
+  simp only [← Complex.exp_eq_exp_ℂ]
+  rfl
 
 /-- The transport state `σ_{j,u} = Φ_j^*(|M^{-iu} v⟩⟨M^{-iu} v|)` of a leaf `j` of a tree
 `T'` with inputs `A`, for a vector `v` at the root (`06-transport.tex`, display

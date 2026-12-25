@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.OperatorMean.Defs
+module
+
+public import QICLean.Channel.OperatorMean.Defs
 import QICLean.Analysis.Isometry.CoisometricCompression
 import QICLean.Channel.OperatorMean.MeanTreeDerivativeIntertwine
 import QICLean.Channel.KrausMap.SingleKrausPositivity
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Rectangular transport of the mean-tree states
@@ -26,6 +29,8 @@ It also contains the following results.
   24, 2026, 06-transport.tex, transport:states, lines 393–401, revision
   adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 

@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.Multilinear.Basic
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Algebra.Kronecker.PiKronecker
+module
+
+public import Mathlib.LinearAlgebra.Multilinear.Basic
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 
 /-!
 # Corrected-position expansion of a finite source contraction
@@ -22,6 +25,8 @@ obligations. No norm bound on that array is assumed or asserted here.
 Mathematical source: polynomial PEPS manuscript, September 24, 2026, Theorem 5.2,
 the corrected-position expansion in Section 5. No upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -64,24 +69,6 @@ theorem sourceContraction_apply_apply
     coeff x a b * (∏ p, X p (x p).1 (x p).2)
   exact mul_comm _ _
 
-/-- Expand corrections at a specified finite set of positions, leaving every other
-source exact. This is an identity of actual matrix contractions. -/
-theorem sourceContraction_piecewise_add
-    (coeff : ((p : P) → R p × C p) → Matrix m n ℂ)
-    (X E : (p : P) → Matrix (R p) (C p) ℂ) (T : Finset P) :
-    sourceContraction coeff (T.piecewise (E + X) X) =
-      ∑ S ∈ T.powerset, sourceContraction coeff (S.piecewise E X) :=
-  (sourceContraction coeff).map_piecewise_add E X T
-
-/-- Replacing every source by an exact source plus a correction expands over the
-subsets of positions, independently of the number of branch labels. -/
-theorem sourceContraction_add
-    (coeff : ((p : P) → R p × C p) → Matrix m n ℂ)
-    (X E : (p : P) → Matrix (R p) (C p) ℂ) :
-    sourceContraction coeff (E + X) =
-      ∑ S : Finset P, sourceContraction coeff (S.piecewise E X) :=
-  (sourceContraction coeff).map_add_univ E X
-
 /-- Subtracting the exact contraction removes exactly the empty correction subset. -/
 theorem sourceContraction_piecewise_sub
     (coeff : ((p : P) → R p × C p) → Matrix m n ℂ)
@@ -89,7 +76,7 @@ theorem sourceContraction_piecewise_sub
     sourceContraction coeff (T.piecewise (E + X) X) - sourceContraction coeff X =
       ∑ S ∈ T.powerset.erase ∅, sourceContraction coeff (S.piecewise E X) := by
   classical
-  rw [sourceContraction_piecewise_add]
+  rw [(sourceContraction coeff).map_piecewise_add E X T]
   simp
 
 /-- The complete sampled-minus-exact contraction is its nonempty-position expansion. -/
@@ -105,14 +92,14 @@ variable [Fintype m] [Fintype n] [DecidableEq n]
 
 /-- Bound the actual error by the nuclear errors of its nonempty-position terms;
 the matrices may be rectangular, non-Hermitian and nonpositive. -/
-theorem rectangularTraceNorm_sourceContraction_sub_le
+theorem traceNorm_sourceContraction_sub_le
     (coeff : ((p : P) → R p × C p) → Matrix m n ℂ)
     (X E : (p : P) → Matrix (R p) (C p) ℂ) :
-    rectangularTraceNorm (sourceContraction coeff (E + X) - sourceContraction coeff X) ≤
+    traceNorm (sourceContraction coeff (E + X) - sourceContraction coeff X) ≤
       ∑ S ∈ (Finset.univ : Finset (Finset P)).erase ∅,
-        rectangularTraceNorm (sourceContraction coeff (S.piecewise E X)) := by
+        traceNorm (sourceContraction coeff (S.piecewise E X)) := by
   rw [sourceContraction_sub]
-  exact rectangularTraceNorm_sum_le _ _
+  exact traceNorm_sum_le _ _
 
 end Matrix
 

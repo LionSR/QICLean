@@ -3,9 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Replica.BandMetric.Setup
 import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
 import QICLean.Channel.OperatorMean.Derivative
 import QICLean.Channel.OperatorMean.Commutant
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Channel.OperatorMean.NormDerivative
 
 /-!
 # Metrics, transport states and the exact derivative for replica histories
@@ -19,6 +24,8 @@ replica root `M(p)`.
 
 The proofs are written from the paper; no Lean source was adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator unitInterval
 open Matrix Set PermutationRepresentation Entropy
@@ -144,7 +151,7 @@ theorem posSemidef_state (hD : D.IsAdmissible) {t : ℝ} (ht : 0 ≤ t) {k : ℕ
 
 omit [Fintype H] [∀ h, Fintype (C h)] in
 /-- The transport state of the zero vector vanishes at every leaf and every parameter. -/
-@[simp] theorem state_zero_pre (n : V → ℕ) [∀ v, NeZero (n v)] (t : ℝ) (k : ℕ) (p : ℝ)
+@[simp] theorem state_zero_pre (n : V → ℕ) (t : ℝ) (k : ℕ) (p : ℝ)
     (j : Σ h, Option (C h)) (u : ℝ) : D.state n t k 0 p j u = 0 := by
   simp [state, Transport.transportState, Transport.filteredVector, Transport.filteredRaw]
 

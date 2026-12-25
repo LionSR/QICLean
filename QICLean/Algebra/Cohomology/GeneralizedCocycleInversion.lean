@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Cohomology.GeneralizedCocycle
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Algebra.Cohomology.PermutationCochains
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Inversion of permutation-coefficient cochains
@@ -20,6 +24,8 @@ and
 
 Both operations are additive involutions and commute with Mathlib's differential `d₁₂`.
 -/
+
+@[expose] public section
 
 namespace PermutationCochains
 

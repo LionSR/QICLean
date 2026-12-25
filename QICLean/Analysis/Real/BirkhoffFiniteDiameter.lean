@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Order.ConeNormBound
+module
+
+public import QICLean.Analysis.Order.ConeNormBound
 import QICLean.Analysis.Real.BirkhoffOrderTransport
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.LocallyConvex.WithSeminorms
 
 /-!
 # Birkhoff contraction with an interior finite diameter bound
@@ -18,6 +22,8 @@ limit; the optimal scales of the varying residuals need not converge.
 Wolf, *Quantum Channels & Operations*, Eqs. (8.62), (8.88)–(8.89);
 Reeb, Kastoryano and Wolf, arXiv:1102.5170, Theorem 4.
 -/
+
+@[expose] public section
 
 open Filter Set
 open scoped Topology

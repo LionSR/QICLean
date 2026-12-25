@@ -3,10 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Choi.RectangularChoi
+module
+
+public import QICLean.Channel.Choi.RectangularChoi
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Channel.KrausMap.KrausAction
 import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
 import QICLean.Channel.Choi.JamiolkowskiSpectrum
 import QICLean.Channel.KrausMap.SupportCompletion
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Rectangular Choi residual estimates
@@ -21,6 +26,8 @@ Choi positivity and the existing Frobenius Parseval identity, without padding ei
 * Wolf, *Quantum Channels & Operations*, Proposition 2.1 and Theorem 8.17, Eq. (8.86).
 -/
 
+@[expose] public section
+
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker Matrix.Norms.L2Operator
 
 namespace Matrix
@@ -32,38 +39,24 @@ Hilbert--Schmidt induced error from a trace-prepare reference. -/
 theorem norm_linearMapMatrix_sub_tracePrepareMap_finCast {ι : Type*} [Fintype ι] {a' b' : ℕ}
     (ha : a = a') (hb : b = b')
     (A : ι → Matrix (Fin a') (Fin b') ℂ) (σ : Matrix (Fin a') (Fin a') ℂ) :
-    ‖linearMapMatrix (rectangularKrausMap
+    ‖linearMapMatrix (Kraus.mapLM
         (fun i => (A i).submatrix (Fin.cast ha) (Fin.cast hb)) -
       tracePrepareMap (α := Fin b) (σ.submatrix (Fin.cast ha) (Fin.cast ha)))‖ =
-    ‖linearMapMatrix (rectangularKrausMap A - tracePrepareMap (α := Fin b') σ)‖ := by
+    ‖linearMapMatrix (Kraus.mapLM A - tracePrepareMap (α := Fin b') σ)‖ := by
   subst a'
   subst b'
   rfl
 
 /-- The input-first unnormalized Choi matrix is the input dimension times the normalized,
 output-first Choi matrix with its tensor factors interchanged. -/
-theorem rectangularChoi_eq_smul_choiMatrix_swap [NeZero b]
+theorem rectangularChoi_eq_smul_choiMatrix_swap
     (T : Matrix (Fin b) (Fin b) ℂ →ₗ[ℂ] Matrix (Fin a) (Fin a) ℂ) :
     rectangularChoi T = (b : ℂ) •
       (ChoiRectangular.choiMatrix T).submatrix Prod.swap Prod.swap := by
   ext ⟨i, x⟩ ⟨j, y⟩
-  rw [rectangularChoi_apply, Matrix.smul_apply, Matrix.submatrix_apply]
-  rw [ChoiRectangular.choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
-    MaximallyEntangled.omegaCoeff_eq_inv (Nat.pos_of_ne_zero (NeZero.ne b))]
-  change T (Matrix.single i j 1) x y =
-    (b : ℂ) • T (Matrix.single i j (1 / (b : ℂ))) x y
-  rw [show Matrix.single i j (1 / (b : ℂ)) =
-    (1 / (b : ℂ)) • Matrix.single i j 1 by simp, map_smul, Matrix.smul_apply]
-  simp only [smul_eq_mul]
-  field_simp [NeZero.ne b]
-
-/-- Rectangular complete positivity also makes the unnormalized Choi matrix positive. -/
-theorem rectangularChoi_posSemidef [NeZero b]
-    {T : Matrix (Fin b) (Fin b) ℂ →ₗ[ℂ] Matrix (Fin a) (Fin a) ℂ}
-    (hT : IsKrausCP T) : (rectangularChoi T).PosSemidef := by
-  rw [rectangularChoi_eq_smul_choiMatrix_swap]
-  exact (((ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef T).1 hT).submatrix
-    Prod.swap).smul (by positivity)
+  rw [rectangularChoi_apply, Matrix.smul_apply, Matrix.submatrix_apply, Prod.swap_prod_mk,
+    Prod.swap_prod_mk, ChoiRectangular.choiMatrix_apply_single, smul_eq_mul,
+    mul_inv_cancel_left₀ (Nat.cast_ne_zero.2 (Fin.pos i).ne')]
 
 /-- The trace of the unnormalized Choi matrix records the input dimension and trace scale. -/
 theorem trace_rectangularChoi_of_scaledTrace
@@ -77,12 +70,12 @@ theorem trace_rectangularChoi_of_scaledTrace
 /-- A completely positive rectangular map of nonnegative trace scale `t` has
 Hilbert--Schmidt induced operator norm at most `b * t`, where `b` is its input dimension.
 The norm is the L2 operator norm of its coefficient matrix in the matrix-unit bases. -/
-theorem norm_linearMapMatrix_le_of_isKrausCP_scaledTrace [NeZero b]
+theorem norm_linearMapMatrix_le_of_isCPMap_scaledTrace
     (T : Matrix (Fin b) (Fin b) ℂ →ₗ[ℂ] Matrix (Fin a) (Fin a) ℂ)
-    (hT : IsKrausCP T) (t : ℝ) (ht : 0 ≤ t)
+    (hT : IsCPMap T) (t : ℝ) (ht : 0 ≤ t)
     (htr : ∀ X, (T X).trace = (t : ℂ) * X.trace) :
     ‖linearMapMatrix T‖ ≤ b * t := by
-  have hC := rectangularChoi_posSemidef hT
+  have hC := (isCPMap_iff_rectangularChoi_posSemidef T).1 hT
   apply (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (Nat.cast_nonneg b) ht)).mp
   calc ‖linearMapMatrix T‖ ^ 2
       ≤ ((linearMapMatrix T)ᴴ * linearMapMatrix T).trace.re :=
@@ -95,13 +88,13 @@ theorem norm_linearMapMatrix_le_of_isKrausCP_scaledTrace [NeZero b]
 
 /-- A local Choi minorization leaves a completely positive rectangular residual.
 The normalized Choi denominator is the actual input dimension. -/
-theorem isKrausCP_sub_smul_tracePrepareMap_of_choi_domination [NeZero b]
+theorem isCPMap_sub_smul_tracePrepareMap_of_choi_domination
     (T : Matrix (Fin b) (Fin b) ℂ →ₗ[ℂ] Matrix (Fin a) (Fin a) ℂ)
     (τ : Matrix (Fin a) (Fin a) ℂ) (η : ℝ)
     (hchoi : ChoiRectangular.choiMatrix T ≥
       ((η : ℂ) / b) • (τ ⊗ₖ (1 : Matrix (Fin b) (Fin b) ℂ))) :
-    IsKrausCP (T - (η : ℂ) • tracePrepareMap (α := Fin b) τ) := by
-  apply (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef _).2
+    IsCPMap (T - (η : ℂ) • tracePrepareMap (α := Fin b) τ) := by
+  apply (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef _).2
   have hC : ChoiRectangular.choiMatrix
         (T - (η : ℂ) • tracePrepareMap (α := Fin b) τ) =
       ChoiRectangular.choiMatrix T -
@@ -139,7 +132,7 @@ theorem le_one_of_choi_domination [NeZero b]
     (τ : Matrix (Fin a) (Fin a) ℂ) (hτ : τ.trace = 1) (η : ℝ)
     (hchoi : ChoiRectangular.choiMatrix T ≥
       ((η : ℂ) / b) • (τ ⊗ₖ (1 : Matrix (Fin b) (Fin b) ℂ))) : η ≤ 1 := by
-  have hR := isKrausCP_sub_smul_tracePrepareMap_of_choi_domination T τ η hchoi
+  have hR := isCPMap_sub_smul_tracePrepareMap_of_choi_domination T τ η hchoi
   have hp := (hR.map_posSemidef ((faithfulDensity_posDef (Fin b)).posSemidef)).trace_nonneg
   rw [trace_sub_smul_tracePrepareMap T hT τ hτ η,
     faithfulDensity_trace, mul_one] at hp
@@ -149,9 +142,9 @@ theorem le_one_of_choi_domination [NeZero b]
 /-- A completely positive scaled-trace residual agreeing with `F` on traceless inputs
 bounds the distance of `F` from the density reset obtained by transporting any input density.
 The reference can be singular. No stationary reference is assumed. -/
-theorem norm_linearMapMatrix_sub_tracePrepareMap_le_of_residual [NeZero b]
+theorem norm_linearMapMatrix_sub_tracePrepareMap_le_of_residual
     (F Q : Matrix (Fin b) (Fin b) ℂ →ₗ[ℂ] Matrix (Fin a) (Fin a) ℂ)
-    (hQ : IsKrausCP Q) (t : ℝ) (ht : 0 ≤ t)
+    (hQ : IsCPMap Q) (t : ℝ) (ht : 0 ≤ t)
     (htr : ∀ X, (Q X).trace = (t : ℂ) * X.trace)
     (hzero : ∀ X, X.trace = 0 → Q X = F X)
     (ρ : Matrix (Fin b) (Fin b) ℂ) (hρ : ρ.PosSemidef) (hρtr : ρ.trace = 1) :
@@ -161,14 +154,14 @@ theorem norm_linearMapMatrix_sub_tracePrepareMap_le_of_residual [NeZero b]
     ext X : 1
     have h := hzero (X - X.trace • ρ) (by simp [hρtr])
     simpa only [map_sub, map_smul, LinearMap.sub_apply, tracePrepareMap_apply] using h.symm
-  have hP : IsKrausCP (tracePrepareMap (α := Fin b) (Q ρ)) :=
-    tracePrepareMap_isKrausCP _ (hQ.map_posSemidef hρ)
+  have hP : IsCPMap (tracePrepareMap (α := Fin b) (Q ρ)) :=
+    tracePrepareMap_isCPMap _ (hQ.map_posSemidef hρ)
   have hPtr (X : Matrix (Fin b) (Fin b) ℂ) :
       (tracePrepareMap (α := Fin b) (Q ρ) X).trace = (t : ℂ) * X.trace := by
     simp [htr, hρtr, mul_comm]
   rw [hmaps, linearMapMatrix_sub]
-  have hQnorm := norm_linearMapMatrix_le_of_isKrausCP_scaledTrace Q hQ t ht htr
-  have hPnorm := norm_linearMapMatrix_le_of_isKrausCP_scaledTrace _ hP t ht hPtr
+  have hQnorm := norm_linearMapMatrix_le_of_isCPMap_scaledTrace Q hQ t ht htr
+  have hPnorm := norm_linearMapMatrix_le_of_isCPMap_scaledTrace _ hP t ht hPtr
   exact (norm_sub_le _ _).trans (by linarith)
 
 end Matrix

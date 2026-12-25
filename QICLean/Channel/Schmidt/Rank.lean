@@ -3,13 +3,15 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.SingularValues
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.Rank
-import QICLean.Algebra.OperatorSchmidt.Basic
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.SingularValues
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import QICLean.Algebra.OperatorSchmidt.Basic
 
 /-!
 # Schmidt rank of bipartite vectors
@@ -52,6 +54,8 @@ bounded Schmidt rank.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 3,
   Proposition 3.1 and Lemma 3.1][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 section Rank
 

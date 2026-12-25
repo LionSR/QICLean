@@ -3,7 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.BoundarySDP.ApproximateCertificates
+public import QICLean.Channel.BoundarySDP.CertificateSearch
 import QICLean.Channel.BoundarySDP.SearchCompleteness
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Soundness of rational certificate search
@@ -14,6 +19,8 @@ Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 Moved from TNLean,
 `TNLean/MPS/AreaLaw/GroundStateAlgorithm/BoundarySDP/SearchSoundness.lean` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
@@ -42,7 +49,7 @@ theorem IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.of_entrywise_re
     IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy
       Z K X η E κ ε εb δ A P N := by
   exact ⟨hA, hP, hN, htrace, hε, hmin, hεb, hPmin, hNmin,
-    rectangularTraceNorm_le_of_entry_norm_le _ hresidual hscale, htraces, henergy⟩
+    traceNorm_le_of_entry_norm_le _ hresidual hscale, htraces, henergy⟩
 
 /-- Gershgorin row inequalities for all three cone variables, together with entrywise
 control of the boundary residual, certify the complete unified feasibility predicate.

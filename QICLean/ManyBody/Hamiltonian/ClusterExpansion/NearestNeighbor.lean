@@ -3,11 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.Analysis.ClusterExpansion.Factorization
+public import QICLean.ManyBody.Dynamics.Interaction
 import QICLean.Analysis.ClusterExpansion.Path
 import QICLean.Algebra.OperatorSchmidt.Bounds
 import QICLean.ManyBody.Sites.OperatorSchmidtRank
 import QICLean.ManyBody.Hamiltonian.ClusterExpansion.Factorization
-import QICLean.ManyBody.Sites.Lattice.Chain
 
 /-!
 # The cluster expansion of a nearest-neighbour chain
@@ -41,6 +45,8 @@ basis types and are stated as membership in `supportedOperators` (renamed from
 `isSupportedOn_retained_…`); the rank statements are on `Fin q` sites and state the cut
 through `ManyBody.cutEquiv`.
 -/
+
+@[expose] public section
 
 open Finset SimpleGraph Matrix _root_.ClusterExpansion
 
@@ -221,7 +227,7 @@ theorem operatorSchmidtRank_truncatedExp_nearestNeighbor_le {r : ℕ} (hq : 1 �
     simp only [Nat.add_sub_cancel]
     nlinarith
   calc
-    1 + (r - 1) ^ 2 * q ^ r ≤ (1 + (r - 1) ^ 2) * q ^ r := by nlinarith
+    1 + (r - 1) ^ 2 * q ^ r ≤ (1 + (r - 1) ^ 2) * q ^ r := by linarith
     _ ≤ r ^ 2 * q ^ r := Nat.mul_le_mul_right _ hsq
 
 end Rank

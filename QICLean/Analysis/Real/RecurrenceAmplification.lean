@@ -3,14 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.Order.Ring.Archimedean
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Basic.Real.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Order.Archimedean.Defs
+import Mathlib.Algebra.Order.Ring.Pow
+import Mathlib.Algebra.Order.Ring.Archimedean
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Tactic.Positivity
 
 /-!
 # Finite amplification of the two-qubit recurrence map
@@ -36,6 +42,8 @@ governs two-qubit isotropic recurrence purification (Bennett et al. 1996; Horode
   there exists `n : ℕ` with `c < qubitRecurrence^[n] f`.
 -/
 
+@[expose] public section
+
 namespace QuantumInfo
 
 /-- Denominator `D(f) = 8 f^2 - 4 f + 5` of the two-qubit isotropic recurrence map. -/
@@ -49,7 +57,7 @@ noncomputable def qubitRecurrence (f : ℝ) : ℝ :=
 /-- The recurrence denominator `8 f^2 - 4 f + 5` is strictly positive for all real `f`. -/
 theorem qubitRecurrenceDenom_pos (f : ℝ) : 0 < qubitRecurrenceDenom f := by
   unfold qubitRecurrenceDenom
-  nlinarith [sq_nonneg (f - 1 / 4)]
+  linarith [sq_nonneg (f - 1 / 4)]
 
 /-- Fixed point at `f = 1`. -/
 @[simp] theorem qubitRecurrence_one : qubitRecurrence 1 = 1 := by
@@ -96,13 +104,6 @@ theorem qubitRecurrence_lt_one {f : ℝ} (hf1 : 1 / 2 < f) (hf2 : f < 1) :
     rw [one_sub_qubitRecurrence]
     exact div_pos (by nlinarith) (qubitRecurrenceDenom_pos f)
   linarith
-
-/-- `g` maps `(1/2, 1]` into `(1/2, 1]`. -/
-theorem qubitRecurrence_le_one {f : ℝ} (hf1 : 1 / 2 < f) (hf2 : f ≤ 1) :
-    qubitRecurrence f ≤ 1 := by
-  rcases eq_or_lt_of_le hf2 with rfl | hlt
-  · simp
-  · exact (qubitRecurrence_lt_one hf1 hlt).le
 
 /-- One-step geometric amplification of the odds ratio `(f - 1/2) / (1 - f)` by at least `6 / 5`
 on the open interval `(1/2, 1)`. -/
@@ -196,6 +197,6 @@ theorem exists_iterate_qubitRecurrence_gt {f c : ℝ}
       have h1fn : 0 < 1 - qubitRecurrence^[n] f := sub_pos.mpr hb.2
       have h1c : 0 < 1 - c := sub_pos.mpr hc
       rw [show b = (c - 1 / 2) / (1 - c) from rfl, div_lt_div_iff₀ h1c h1fn] at hodds
-      nlinarith
+      linarith
 
 end QuantumInfo

@@ -3,10 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Data.Finset.Card
-import QICLean.Analysis.Order.HermitianTracePower
-import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Algebra.Hermitian.EigenvalueTracePower
 
 /-!
 # Recovering spectral multiplicities from simple spectrum
@@ -25,6 +34,8 @@ is needed.
 * `Matrix.IsHermitian.trace_pow_eq_of_spectrum_eq_of_roots_nodup`: the
   resulting equality of all trace powers for Hermitian matrices.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

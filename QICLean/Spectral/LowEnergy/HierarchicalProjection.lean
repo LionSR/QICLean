@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Projection.SpectralCutoff
-import QICLean.Spectral.LowEnergy.StateCount
-import QICLean.Analysis.Norm.UnitNormalizationDistance
+module
+
+public import QICLean.Spectral.Projection.SpectralCutoff
+import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
 import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # One level of Hastings' hierarchical projection
@@ -93,6 +95,8 @@ show", and the extensions to higher dimensions (lines 745–756).
   `Real.levelDeficiency_exp_le`, `Real.levelDeficiency_le_rpow_quarter`: the recursion.
 -/
 
+@[expose] public section
+
 open Matrix
 open scoped Matrix.Norms.L2Operator ComplexOrder InnerProductSpace
 
@@ -164,12 +168,12 @@ theorem norm_sub_mul_sq_le_of_isStarProjection {P : Matrix ι ι ℂ} (hP : IsSt
     rw [← LinearMap.adjoint_inner_left, ← toEuclideanLin_conjTranspose_eq_adjoint, hH, map_sub,
       ← toEuclideanLin_mul_apply, hP.isIdempotentElem.eq, sub_self, inner_zero_left]
   have hcontr : ‖toEuclideanLin P w‖ ≤ ‖w‖ :=
-    (Entropy.norm_toEuclideanLin_le P w).trans
+    (Matrix.norm_toEuclideanLin_apply_le P w).trans
       (mul_le_of_le_one_left (norm_nonneg _) (IsStarProjection.norm_le P hP))
   rw [hsplit, ← sq_abs, abs_norm, sq, norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _
     horth]
   have := pow_le_pow_left₀ (norm_nonneg _) hcontr 2
-  nlinarith
+  linarith
 
 end Projection
 
@@ -203,7 +207,7 @@ theorem norm_inv_norm_smul_toEuclideanLin_sub_sq_le {Q : Matrix ι ι ℂ}
         Complex.conj_re, hre]
       field_simp
     rw [norm_sub_sq (𝕜 := ℂ), RCLike.re_to_complex, hu, hinner, hψ]
-    nlinarith
+    nlinarith only [hsplit, ht0]
 
 /-- **The normalized image under two projections**, arXiv:cond-mat/0508554v3, `proj3new.tex`,
 lines 686–689. If `P`, `P'` are commuting orthogonal projections that each move the unit
@@ -221,7 +225,7 @@ theorem norm_inv_norm_smul_toEuclideanLin_mul_sub_le_two_mul {P P' : Matrix ι �
   have h3 := pow_le_pow_left₀ (norm_nonneg _) h 2
   have h4 := pow_le_pow_left₀ (norm_nonneg _) h' 2
   refine (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp ?_
-  nlinarith
+  linarith
 
 /-- **Nested projections.** Let `P ≤ Q` be orthogonal projections, `P Q = P`, let `ψ` be a unit
 vector and `ψ' = Q ψ / ‖Q ψ‖`. Then
@@ -261,9 +265,9 @@ theorem norm_sub_sq_le_of_mul_eq {P Q : Matrix ι ι ℂ} (hP : IsStarProjection
     have hPv : ‖toEuclideanLin P ψ‖ = ‖v‖ * ‖toEuclideanLin P u‖ := by
       rw [hPψ, hPvu, norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_norm]
     rw [hPv] at hsP
-    have hs1 : ‖toEuclideanLin P u‖ ^ 2 ≤ 1 := by nlinarith [sq_nonneg ‖u - toEuclideanLin P u‖]
-    have ht1 : ‖v‖ ^ 2 ≤ 1 := by nlinarith [sq_nonneg ‖ψ - v‖]
-    nlinarith [mul_nonneg (sub_nonneg.mpr hs1) (sub_nonneg.mpr ht1)]
+    have hs1 : ‖toEuclideanLin P u‖ ^ 2 ≤ 1 := by linarith [sq_nonneg ‖u - toEuclideanLin P u‖]
+    have ht1 : ‖v‖ ^ 2 ≤ 1 := by linarith [sq_nonneg ‖ψ - v‖]
+    linarith [mul_nonneg (sub_nonneg.mpr hs1) (sub_nonneg.mpr ht1)]
 
 end Normalization
 
@@ -276,12 +280,6 @@ theorem ofReal_smul_one_eq_algebraMap (c : ℝ) :
   rw [Algebra.algebraMap_eq_smul_one, ← Complex.coe_smul]
 
 omit [Fintype ι] in
-/-- `M - c` is Hermitian for a Hermitian `M` and a real `c`. -/
-theorem isHermitian_sub_ofReal_smul_one {M : Matrix ι ι ℂ} (hM : M.IsHermitian) (c : ℝ) :
-    (M - (c : ℂ) • 1).IsHermitian := by
-  rw [IsHermitian, conjTranspose_sub, conjTranspose_smul, conjTranspose_one, hM.eq,
-    Complex.star_def, Complex.conj_ofReal]
-
 /-- The window projection `P^1` of arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 640–642:
 the spectral projection of `M` onto its eigenvalues `λ` with `|λ - c| ≤ x`. In the source
 `c = ⟨Ψ_a, M Ψ_a⟩`. -/
@@ -291,7 +289,7 @@ noncomputable def windowProjection (M : Matrix ι ι ℂ) (c x : ℝ) : Matrix �
 /-- The window projection of a Hermitian matrix is an orthogonal projection. -/
 theorem isStarProjection_windowProjection {M : Matrix ι ι ℂ} (hM : M.IsHermitian) (c x : ℝ) :
     IsStarProjection (windowProjection M c x) :=
-  isStarProjection_spectralCutoff (isHermitian_sub_ofReal_smul_one hM c) x
+  isStarProjection_spectralCutoff (hM.sub_smul_one (Complex.conj_ofReal c)) x
 
 /-- The later-level window projection inside the range of `Q`, rather than on the whole
 ambient space. Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 673–685. -/
@@ -365,7 +363,7 @@ theorem norm_sub_windowProjection_le {M : Matrix ι ι ℂ} (hM : M.IsHermitian)
     (hx : 0 < x) (ψ : EuclideanSpace ℂ ι) :
     ‖ψ - toEuclideanLin (windowProjection M c x) ψ‖ ≤
       ‖toEuclideanLin (M - (c : ℂ) • 1) ψ‖ / x :=
-  norm_sub_spectralCutoff_le (isHermitian_sub_ofReal_smul_one hM c) hx ψ
+  norm_sub_spectralCutoff_le (hM.sub_smul_one (Complex.conj_ofReal c)) hx ψ
 
 /-- **The expectation bound of the first level**, arXiv:cond-mat/0508554v3, `proj3new.tex`,
 lines 645–657: for a unit vector `ψ`, `⟨ψ, P ψ⟩ ≥ 1 - ‖(M - c) ψ‖ / x`. With
@@ -399,13 +397,14 @@ theorem windowProjection_eq_zero {M : Matrix ι ι ℂ} {c x : ℝ}
   simp [not_le.mpr (h μ hμ)]
 
 /-- **An eigenvalue in the window**, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 658–667.
-For a Hermitian `M`, `x > 0` and a nonzero vector `ψ` with `‖(M - c) ψ‖ < x ‖ψ‖`, the spectrum
+For a Hermitian `M` and a vector `ψ` with `‖(M - c) ψ‖ < x ‖ψ‖`, the spectrum
 of `M` has a point within `x` of `c`; otherwise the window projection would vanish and move `ψ`
 by `‖ψ‖`. -/
 theorem exists_mem_spectrum_abs_sub_le {M : Matrix ι ι ℂ} (hM : M.IsHermitian) {c x : ℝ}
-    (hx : 0 < x) {ψ : EuclideanSpace ℂ ι}
+    {ψ : EuclideanSpace ℂ ι}
     (h : ‖toEuclideanLin (M - (c : ℂ) • 1) ψ‖ < x * ‖ψ‖) :
     ∃ μ ∈ spectrum ℝ M, |μ - c| ≤ x := by
+  have hx : 0 < x := pos_of_mul_pos_left ((norm_nonneg _).trans_lt h) (norm_nonneg ψ)
   by_contra hne
   simp only [not_exists, not_and, not_le] at hne
   have hle := norm_sub_windowProjection_le hM c hx ψ
@@ -426,7 +425,7 @@ theorem norm_toEuclideanLin_le_add (N : Matrix ι ι ℂ) (φ ψ : EuclideanSpac
     rw [map_sub]
     abel
   rw [e]
-  exact (norm_add_le _ _).trans (add_le_add_right (Entropy.norm_toEuclideanLin_le N _) _)
+  exact (norm_add_le _ _).trans (add_le_add_right (Matrix.norm_toEuclideanLin_apply_le N _) _)
 
 /-- `‖M - c‖ ≤ ‖M‖ + |c|`. -/
 theorem norm_sub_ofReal_smul_one_le (M : Matrix ι ι ℂ) (c : ℝ) :
@@ -448,7 +447,7 @@ theorem abs_re_inner_toEuclideanLin_le (M : Matrix ι ι ℂ) {ψ : EuclideanSpa
     (hψ : ‖ψ‖ = 1) : |(⟪ψ, toEuclideanLin M ψ⟫_ℂ).re| ≤ ‖M‖ := by
   refine (Complex.abs_re_le_norm _).trans ((norm_inner_le_norm (𝕜 := ℂ) _ _).trans ?_)
   rw [hψ, one_mul]
-  simpa [hψ] using Entropy.norm_toEuclideanLin_le M ψ
+  simpa [hψ] using Matrix.norm_toEuclideanLin_apply_le M ψ
 
 /-- **One level combined.** If `‖(M - c) ψ‖ ≤ ε`, `‖φ - ψ‖ ≤ η` and `x > 0`, the window
 projection of `M` at `c` and `x` moves `φ` by at most `(ε + ‖M - c‖ η) / x`. With `ψ = Ψ_a`,
@@ -477,7 +476,7 @@ theorem norm_toEuclideanLin_compress_sub_le {Q : Matrix ι ι ℂ} (hQ : IsStarP
     simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
       toEuclideanLin_mul_apply, toEuclideanLin_one_apply, hφ]
   rw [h]
-  exact (Entropy.norm_toEuclideanLin_le Q _).trans
+  exact (Matrix.norm_toEuclideanLin_apply_le Q _).trans
     (mul_le_of_le_one_left (norm_nonneg _) (IsStarProjection.norm_le Q hQ))
 
 /-- The spectral window inside the preceding subspace moves a vector in that subspace by
@@ -556,8 +555,8 @@ theorem levelDeficiency_le {ε a s : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) (ha 
     have hb := levelDeficiency_nonneg hε0.le ha s m
     have hstep : ε + a * levelDeficiency ε a s m ≤
         (1 + a * ∑ j ∈ Finset.range m, a ^ j) * ε ^ (s ^ m) := by
-      nlinarith [mul_le_mul_of_nonneg_left ih ha]
-    have hC1 : 1 ≤ 1 + a * ∑ j ∈ Finset.range m, a ^ j := by nlinarith
+      linarith [mul_le_mul_of_nonneg_left ih ha]
+    have hC1 : 1 ≤ 1 + a * ∑ j ∈ Finset.range m, a ^ j := by nlinarith only [ha, hC]
     rw [levelDeficiency_succ, hsum]
     calc (ε + a * levelDeficiency ε a s m) ^ s
         ≤ ((1 + a * ∑ j ∈ Finset.range m, a ^ j) * ε ^ (s ^ m)) ^ s :=
@@ -595,7 +594,7 @@ theorem quarter_le_one_sub_inv_pow {h : ℕ} (hh : 2 ≤ h) :
     exact inv_anti₀ (by positivity) (Real.add_one_le_exp _)
   have hpow : Real.exp (-1) ≤ (1 - 1 / ((n : ℝ) + 1)) ^ n := by
     have e : Real.exp (-1) = Real.exp (-(1 / (n : ℝ))) ^ n := by
-      rw [← Real.exp_nat_mul]
+      rw [← Real.exp_natCast_mul]
       congr 1
       field_simp
     rw [e]
@@ -608,7 +607,7 @@ theorem quarter_le_one_sub_inv_pow {h : ℕ} (hh : 2 ≤ h) :
       one_div_le_one_div_of_le (by norm_num) (by linarith)
     linarith
   rw [pow_succ]
-  nlinarith [hexp.trans hpow]
+  nlinarith only [hpow, hexp, hlast]
 
 /-- **The bound after `h` levels**, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 705–707:
 with `s = 1 - 1/h`, `b_h ≤ (2ʰ - 1) ε^{(1 - 1/h)^h}`. For `N = 2ʰ` sites this is below

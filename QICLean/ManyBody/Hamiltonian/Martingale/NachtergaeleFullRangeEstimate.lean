@@ -3,11 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Topology.Algebra.Module.FiniteDimension
+module
+
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Analysis.InnerProductSpace.Symmetric
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import QICLean.ManyBody.Hamiltonian.Martingale.DifferenceProjections
 import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
 import QICLean.ManyBody.Hamiltonian.Martingale.MovingWindowCount
 import QICLean.ManyBody.Hamiltonian.Martingale.ProjectionCancellation
-import Mathlib.Analysis.InnerProductSpace.Symmetric
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Nachtergaele's C1--C3 energy estimate
@@ -46,10 +52,10 @@ version with the source coefficient, not a formalization of the unrestricted
 source theorem.
 
 **Local fix (zero C3 constant):** The source chooses
-\(c_2=\epsilon_l/\sqrt{l+1}\) after requiring \(c_2>0\). When
-\(\epsilon_l=0\), the proof below instead uses \(Q_nE_n=0\) and omits the
-second weighted estimate. This zero-constant repair is recorded in the same
-paper-gap note.
+\(c_2=\epsilon_l/\sqrt{l+1}\) after requiring \(c_2>0\), which excludes
+\(\epsilon_l=0\). The proof below takes \(\epsilon_l\) out of the second inner
+product first and uses the weight \(\sqrt{l+1}\), which is positive in every
+case. This repair is recorded in the same paper-gap note.
 
 Moved from TNLean, `TNLean/MPS/ParentHamiltonian/Martingale/NachtergaeleFullRangeEstimate.lean` at
 commit `414a18fb88`, with no change to the statements.
@@ -60,6 +66,8 @@ It also contains the following results.
   `FrustrationFree.norm_sq_apply_projection_le_of_norm_comp_le`: analytic bounds for Nachtergaele's
   martingale summation.
 -/
+
+@[expose] public section
 
 section AnalyticBounds
 
@@ -86,7 +94,7 @@ namespace FrustrationFree
 variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
   [NormedAddCommGroup F] [NormedSpace ℂ F]
 
-/-- The real-part form of the weighted inner-product estimate used twice in
+/-- The real-part form of the weighted inner-product estimate used in
 Nachtergaele's display `Enpsi2` (cond-mat/9410110, lines 1223--1239). -/
 theorem re_inner_le_weighted_norm_sq (x y : E) {c : ℝ} (hc : 0 < c) :
     (⟪x, y⟫_ℂ).re ≤ (1 / (2 * c)) * ‖x‖ ^ 2 + (c / 2) * ‖y‖ ^ 2 := by
@@ -255,44 +263,10 @@ private theorem enpsi_identity
   dsimp only [En, T, q, w] at hself hsplit ⊢
   exact hself ▸ hsplit
 
-private theorem enpsi2
-    (G : NestedGroundProjections (E := E)) (Q : ℕ → E →ₗ[ℂ] E)
-    (N n l : ℕ) (hn : n < N) (v : E)
-    (hzero : G.projection 0 = LinearMap.id)
-    (hv : v ∈ (LinearMap.range (G.projection N))ᗮ)
-    (hQ : (Q n).IsSymmetricProjection)
-    (hcomm : ∀ m, m < n - l ∨ n < m →
-      (G.martingaleDifference m).comp (Q n) =
-        (Q n).comp (G.martingaleDifference m))
-    {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) :
-    ‖G.martingaleDifference n v‖ ^ 2 ≤
-      (1 / (2 * c₁)) * ‖((LinearMap.id : E →ₗ[ℂ] E) - Q n) v‖ ^ 2 +
-        (c₁ / 2) * ‖G.martingaleDifference n v‖ ^ 2 +
-      (1 / (2 * c₂)) * ‖Q n (G.martingaleDifference n v)‖ ^ 2 +
-        (c₂ / 2) *
-          ‖∑ m ∈ Finset.Icc (n - l) n, G.martingaleDifference m v‖ ^ 2 := by
-  have hid := enpsi_identity G Q N n l hn v hzero hv hQ hcomm
-  have hfirst := re_inner_le_weighted_norm_sq
-    (((LinearMap.id : E →ₗ[ℂ] E) - Q n) v)
-    (G.martingaleDifference n v) hc₁
-  have hsecond := re_inner_le_weighted_norm_sq
-    (Q n (G.martingaleDifference n v))
-    (∑ m ∈ Finset.Icc (n - l) n, G.martingaleDifference m v) hc₂
-  have hre :
-      (⟪Q n (G.martingaleDifference n v),
-        ∑ m ∈ Finset.Icc (n - l) n, G.martingaleDifference m v⟫_ℂ).re =
-      (⟪∑ m ∈ Finset.Icc (n - l) n, G.martingaleDifference m v,
-        Q n (G.martingaleDifference n v)⟫_ℂ).re :=
-    inner_re_symm (𝕜 := ℂ) _ _
-  rw [hre] at hsecond
-  linarith
-
-/-- Dividing the condition \(\gamma x\le y\) by \(2c\gamma\). -/
-private theorem one_div_two_mul_le_of_mul_le {γ c x y : ℝ} (hγ : 0 < γ) (hc : 0 < c)
-    (h : γ * x ≤ y) : 1 / (2 * c) * x ≤ 1 / (2 * c * γ) * y :=
-  calc 1 / (2 * c) * x = 1 / (2 * c * γ) * (γ * x) := by field_simp
-    _ ≤ 1 / (2 * c * γ) * y := mul_le_mul_of_nonneg_left h (by positivity)
-
+/-- The estimate `Enpsi2` with C2 and C3 inserted. The second inner product of `Enpsi` is at most
+\(\epsilon\lVert w\rVert\lVert E_nv\rVert\), where \(w\) is the window sum, and the weighted
+estimate with weight \(s\) is applied after \(\epsilon\) is taken out, so \(\epsilon=0\) is
+allowed. -/
 private theorem enpsi2_of_c2_c3
     (G : NestedGroundProjections (E := E)) (Q : ℕ → E →ₗ[ℂ] E)
     (localHamiltonian : ℕ → E →ₗ[ℂ] E)
@@ -303,52 +277,38 @@ private theorem enpsi2_of_c2_c3
     (hcomm : ∀ m, m < n - l ∨ n < m →
       (G.martingaleDifference m).comp (Q n) =
         (Q n).comp (G.martingaleDifference m))
-    {γ ε c₁ c₂ : ℝ} (hγ : 0 < γ) (hc₁ : 0 < c₁) (hc₂ : 0 < c₂)
+    {γ ε c s : ℝ} (hγ : 0 < γ) (hε : 0 ≤ ε) (hc : 0 < c) (hs : 0 < s)
     (hC2 : γ * ‖((LinearMap.id : E →ₗ[ℂ] E) - Q n) v‖ ^ 2 ≤
       (⟪localHamiltonian n v, v⟫_ℂ).re)
     (hC3 : ‖Q n (G.martingaleDifference n v)‖ ^ 2 ≤
       ε ^ 2 * ‖G.martingaleDifference n v‖ ^ 2) :
     ‖G.martingaleDifference n v‖ ^ 2 ≤
-      (1 / (2 * c₁ * γ)) * (⟪localHamiltonian n v, v⟫_ℂ).re +
-      (c₁ / 2 + ε ^ 2 / (2 * c₂)) *
-        ‖G.martingaleDifference n v‖ ^ 2 +
-      (c₂ / 2) *
+      (1 / (2 * c * γ)) * (⟪localHamiltonian n v, v⟫_ℂ).re +
+      (c / 2 + ε * (s / 2)) * ‖G.martingaleDifference n v‖ ^ 2 +
+      (ε * (1 / (2 * s))) *
         ‖∑ m ∈ Finset.Icc (n - l) n, G.martingaleDifference m v‖ ^ 2 := by
-  have hbase := enpsi2 G Q N n l hn v hzero hv hQ hcomm hc₁ hc₂
-  have hC2' := one_div_two_mul_le_of_mul_le hγ hc₁ hC2
-  have hC3' :
-      (1 / (2 * c₂)) * ‖Q n (G.martingaleDifference n v)‖ ^ 2 ≤
-        (1 / (2 * c₂)) *
-          (ε ^ 2 * ‖G.martingaleDifference n v‖ ^ 2) :=
-    mul_le_mul_of_nonneg_left hC3 (by positivity)
-  have hsplit : (c₁ / 2 + ε ^ 2 / (2 * c₂)) * ‖G.martingaleDifference n v‖ ^ 2 =
-      (c₁ / 2) * ‖G.martingaleDifference n v‖ ^ 2 +
-        (1 / (2 * c₂)) * (ε ^ 2 * ‖G.martingaleDifference n v‖ ^ 2) := by ring
-  linarith
-
-private theorem enpsi_of_c2_c3_zero
-    (G : NestedGroundProjections (E := E)) (Q : ℕ → E →ₗ[ℂ] E)
-    (localHamiltonian : ℕ → E →ₗ[ℂ] E)
-    (N n l : ℕ) (hn : n < N) (v : E)
-    (hzero : G.projection 0 = LinearMap.id)
-    (hv : v ∈ (LinearMap.range (G.projection N))ᗮ)
-    (hQ : (Q n).IsSymmetricProjection)
-    (hcomm : ∀ m, m < n - l ∨ n < m →
-      (G.martingaleDifference m).comp (Q n) =
-        (Q n).comp (G.martingaleDifference m))
-    {γ c₁ : ℝ} (hγ : 0 < γ) (hc₁ : 0 < c₁)
-    (hC2 : γ * ‖((LinearMap.id : E →ₗ[ℂ] E) - Q n) v‖ ^ 2 ≤
-      (⟪localHamiltonian n v, v⟫_ℂ).re)
-    (hqzero : Q n (G.martingaleDifference n v) = 0) :
-    ‖G.martingaleDifference n v‖ ^ 2 ≤
-      (1 / (2 * c₁ * γ)) * (⟪localHamiltonian n v, v⟫_ℂ).re +
-      (c₁ / 2) * ‖G.martingaleDifference n v‖ ^ 2 := by
   have hid := enpsi_identity G Q N n l hn v hzero hv hQ hcomm
-  rw [hqzero, inner_zero_right, Complex.zero_re, add_zero] at hid
-  have hfirst := re_inner_le_weighted_norm_sq
-    (((LinearMap.id : E →ₗ[ℂ] E) - Q n) v)
-    (G.martingaleDifference n v) hc₁
-  have hC2' := one_div_two_mul_le_of_mul_le hγ hc₁ hC2
+  set e := G.martingaleDifference n v
+  set w := ∑ m ∈ Finset.Icc (n - l) n, G.martingaleDifference m v
+  have hfirst := re_inner_le_weighted_norm_sq (((LinearMap.id : E →ₗ[ℂ] E) - Q n) v) e hc
+  have hC2' : 1 / (2 * c) * ‖((LinearMap.id : E →ₗ[ℂ] E) - Q n) v‖ ^ 2 ≤
+      1 / (2 * c * γ) * (⟪localHamiltonian n v, v⟫_ℂ).re :=
+    calc _ = 1 / (2 * c * γ) * (γ * ‖((LinearMap.id : E →ₗ[ℂ] E) - Q n) v‖ ^ 2) := by
+          field_simp
+      _ ≤ _ := mul_le_mul_of_nonneg_left hC2 (by positivity)
+  have hQe : ‖Q n e‖ ≤ ε * ‖e‖ :=
+    (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp (by rwa [mul_pow])
+  have hamgm : ‖w‖ * ‖e‖ ≤ 1 / (2 * s) * ‖w‖ ^ 2 + s / 2 * ‖e‖ ^ 2 := by
+    have h : 0 ≤ (‖w‖ - s * ‖e‖) ^ 2 / (2 * s) := by positivity
+    have h' : (‖w‖ - s * ‖e‖) ^ 2 / (2 * s) =
+        1 / (2 * s) * ‖w‖ ^ 2 + s / 2 * ‖e‖ ^ 2 - ‖w‖ * ‖e‖ := by field_simp; ring
+    linarith
+  have hsecond : (⟪w, Q n e⟫_ℂ).re ≤
+      ε * (1 / (2 * s) * ‖w‖ ^ 2 + s / 2 * ‖e‖ ^ 2) :=
+    calc _ ≤ ‖w‖ * ‖Q n e‖ := re_inner_le_norm (𝕜 := ℂ) _ _
+      _ ≤ ‖w‖ * (ε * ‖e‖) := mul_le_mul_of_nonneg_left hQe (norm_nonneg _)
+      _ = ε * (‖w‖ * ‖e‖) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left hamgm hε
   linarith
 
 /-- Threshold form of the summation in the proof of Nachtergaele's Theorem
@@ -373,9 +333,10 @@ the correction uses the uniform multiplicity bound \(l+1\). The correction
 vanishes when \(n_0=0\), and then the conclusion is the printed estimate on
 \(\lVert\psi\rVert^2\).
 
-The case \(\epsilon_l=0\) is treated separately, since the printed choice
-\(c_2=\epsilon_l/\sqrt{l+1}\) is then not positive; C3 gives \(Q_nE_n=0\)
-instead.
+The printed choice \(c_2=\epsilon_l/\sqrt{l+1}\) is not positive when
+\(\epsilon_l=0\). The proof bounds the second inner product by
+\(\epsilon_l\lVert w\rVert\lVert E_n\psi\rVert\), with \(w\) the window sum, and
+uses the weight \(\sqrt{l+1}\), which covers every \(\epsilon_l\geq0\).
 
 **Scope restriction (martingale mass above the threshold):** The source
 concludes the same coefficient on \(\lVert\psi\rVert^2\). The two conclusions
@@ -455,7 +416,7 @@ theorem energy_lower_bound_of_nachtergaele_c1_c3_threshold
           ∑ n ∈ Finset.Ico n₀ N, ∑ m ∈ Finset.Icc (n - l) n,
             ‖G.martingaleDifference m v‖ ^ 2 :=
         Finset.sum_congr rfl fun n _ ↦
-          G.norm_sq_sum_martingaleDifference_finset (Finset.Icc (n - l) n) v
+          G.norm_sq_sum_martingaleDifference (Finset.Icc (n - l) n) v
       _ ≤ ((l : ℝ) + 1) *
             ∑ m ∈ Finset.Ico (n₀ - l) N,
               ‖G.martingaleDifference m v‖ ^ 2 :=
@@ -465,77 +426,17 @@ theorem energy_lower_bound_of_nachtergaele_c1_c3_threshold
       _ = ((l : ℝ) + 1) * (S + P) := by rw [hS, hP, hsplit]
   have key : ((1 - ε * s) / 2) * P ≤
       (1 / (2 * (1 - ε * s) * γ)) * (d * A) + (ε * s / 2) * S := by
-    rcases hε.eq_or_lt with hεzero | hεpos
-    · subst ε
-      have hpoint : ∀ n ∈ Finset.Ico n₀ N,
-          ‖G.martingaleDifference n v‖ ^ 2 ≤
-            (1 / (2 * γ)) * (⟪localHamiltonian n v, v⟫_ℂ).re +
-              (1 / 2) * ‖G.martingaleDifference n v‖ ^ 2 := by
-        intro n hn
-        have hnN : n < N := (Finset.mem_Ico.mp hn).2
-        have hqzero : Q n (G.martingaleDifference n v) = 0 := by
-          have hb : ‖Q n (G.martingaleDifference n v)‖ ^ 2 ≤ 0 := by
-            simpa using hC3point n hn v
-          have hnorm : ‖Q n (G.martingaleDifference n v)‖ = 0 := by
-            nlinarith [norm_nonneg (Q n (G.martingaleDifference n v))]
-          exact norm_eq_zero.mp hnorm
-        simpa using enpsi_of_c2_c3_zero G Q localHamiltonian N n l hnN v
-          hzero hv (hQ n hn) (hcomm n hn) hγ (by norm_num : (0 : ℝ) < 1)
-          (hC2 n hn v) hqzero
-      have hsum := Finset.sum_le_sum hpoint
-      rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
-        ← hP] at hsum
-      have hbudget :
-          (1 / (2 * γ)) *
-              (∑ n ∈ Finset.Ico n₀ N, (⟪localHamiltonian n v, v⟫_ℂ).re) ≤
-            (1 / (2 * γ)) * (d * A) :=
-        mul_le_mul_of_nonneg_left hC1' (by positivity)
-      have hgoal : (1 / 2 : ℝ) * P ≤ (1 / (2 * γ)) * (d * A) := by linarith
-      calc
-        ((1 - 0 * s) / 2) * P = (1 / 2 : ℝ) * P := by ring
-        _ ≤ (1 / (2 * γ)) * (d * A) := hgoal
-        _ = (1 / (2 * (1 - 0 * s) * γ)) * (d * A) + (0 * s / 2) * S := by
-          norm_num
-    · have hc₂ : (0 : ℝ) < ε / s := div_pos hεpos hs
-      have hεc₂ : ε ^ 2 / (2 * (ε / s)) = ε * s / 2 := by
-        field_simp [hεpos.ne', hs.ne']
-      have hpoint : ∀ n ∈ Finset.Ico n₀ N,
-          ‖G.martingaleDifference n v‖ ^ 2 ≤
-            (1 / (2 * (1 - ε * s) * γ)) *
-                (⟪localHamiltonian n v, v⟫_ℂ).re +
-              ((1 - ε * s) / 2 + ε * s / 2) *
-                ‖G.martingaleDifference n v‖ ^ 2 +
-              ((ε / s) / 2) *
-                ‖∑ m ∈ Finset.Icc (n - l) n,
-                  G.martingaleDifference m v‖ ^ 2 := by
-        intro n hn
-        have hnN : n < N := (Finset.mem_Ico.mp hn).2
-        simpa only [hεc₂] using
-          enpsi2_of_c2_c3 G Q localHamiltonian N n l hnN v hzero hv
-            (hQ n hn) (hcomm n hn) hγ hδ hc₂ (hC2 n hn v) (hC3point n hn v)
-      have hsum := Finset.sum_le_sum hpoint
-      rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
-        ← Finset.mul_sum, ← Finset.mul_sum, ← hP] at hsum
-      have hbudget :
-          (1 / (2 * (1 - ε * s) * γ)) *
-              (∑ n ∈ Finset.Ico n₀ N, (⟪localHamiltonian n v, v⟫_ℂ).re) ≤
-            (1 / (2 * (1 - ε * s) * γ)) * (d * A) :=
-        mul_le_mul_of_nonneg_left hC1' hinv
-      have hcoef : ((ε / s) / 2) * ((l : ℝ) + 1) = ε * s / 2 := by
-        rw [show ((l : ℝ) + 1) = s ^ 2 by rw [hsquare]; push_cast; ring]
-        field_simp [hs.ne']
-      have hwin :
-          ((ε / s) / 2) *
-              (∑ n ∈ Finset.Ico n₀ N,
-                ‖∑ m ∈ Finset.Icc (n - l) n,
-                  G.martingaleDifference m v‖ ^ 2) ≤
-            (ε * s / 2) * (S + P) := by
-        calc
-          _ ≤ ((ε / s) / 2) * (((l : ℝ) + 1) * (S + P)) :=
-            mul_le_mul_of_nonneg_left hwindow (by positivity)
-          _ = (((ε / s) / 2) * ((l : ℝ) + 1)) * (S + P) := by ring
-          _ = (ε * s / 2) * (S + P) := by rw [hcoef]
-      linarith
+    have hsum := Finset.sum_le_sum fun n hn ↦
+      enpsi2_of_c2_c3 G Q localHamiltonian N n l (Finset.mem_Ico.mp hn).2 v hzero hv
+        (hQ n hn) (hcomm n hn) hγ hε hδ hs (hC2 n hn v) (hC3point n hn v)
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
+      ← Finset.mul_sum, ← Finset.mul_sum, ← hP] at hsum
+    have hbudget := mul_le_mul_of_nonneg_left hC1' hinv
+    have hwin := mul_le_mul_of_nonneg_left hwindow (show 0 ≤ ε * (1 / (2 * s)) by positivity)
+    have hcoef : ε * (1 / (2 * s)) * (((l : ℝ) + 1) * (S + P)) = (ε * s / 2) * (S + P) := by
+      rw [show ((l : ℝ) + 1) = s ^ 2 by rw [hsquare]; push_cast; ring]
+      field_simp
+    linarith
   have hmulpos : 0 < 2 * (1 - ε * s) * γ / d := div_pos hc₁γ hd
   calc
     (γ / d) * (1 - ε * s) ^ 2 * P =

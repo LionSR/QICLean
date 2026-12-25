@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 import QICLean.Channel.Dilation.Stinespring
-import QICLean.Algebra.Kronecker.TensorMap
-import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.StrongSubadditivity.Basic
-import QICLean.Entropy.MutualInformation.Basic
+import QICLean.Entropy.StrongSubadditivity.StrongSubadditivityPosDef
 
 /-!
 # Data processing for bipartite mutual information
@@ -22,11 +24,11 @@ subadditivity.
 
 ## Main results
 
-* `IsKrausCPTP.mutualInformation_tensorMapId_le`: mutual-information data
+* `IsChannel.mutualInformation_tensorMapId_le`: mutual-information data
   processing for a local rectangular channel on the first tensor factor.
-* `IsKrausCPTP.mutualInformation_idTensorMap_le`: mutual-information data
+* `IsChannel.mutualInformation_idTensorMap_le`: mutual-information data
   processing for a local rectangular channel on the second tensor factor.
-* `IsKrausCPTP.mutualInformation_tensorMapBoth_le`: mutual-information data
+* `IsChannel.mutualInformation_tensorMapBoth_le`: mutual-information data
   processing for independent local rectangular channels on both factors.
 * `Entropy.mutualInformation_ssa_trivial_B_nonneg`, `Entropy.mutualInformation_monotone_tripartite`:
   mutual information from strong subadditivity.
@@ -38,6 +40,8 @@ subadditivity.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C, lines 1338--1340
 -/
+
+@[expose] public section
 
 section MutualInformationMonotone
 
@@ -108,11 +112,11 @@ theorem mutualInformation_ssa_trivial_B_nonneg
     (ρ_ABC : Matrix (Fin dA × Fin 1 × Fin dC)
       (Fin dA × Fin 1 × Fin dC) ℂ)
     (hρ_dm : ρ_ABC.PosSemidef ∧ ρ_ABC.trace = 1) :
-    0 ≤ Entropy.vonNeumannEntropy (traceC_ABC ρ_ABC)
+    0 ≤ vonNeumannEntropy (traceC_ABC ρ_ABC)
           (traceC_ABC_isHermitian hρ_dm.1.isHermitian)
-        + Entropy.vonNeumannEntropy (traceA_ABC ρ_ABC)
+        + vonNeumannEntropy (traceA_ABC ρ_ABC)
             (traceA_ABC_isHermitian hρ_dm.1.isHermitian)
-        - Entropy.vonNeumannEntropy ρ_ABC hρ_dm.1.isHermitian := by
+        - vonNeumannEntropy ρ_ABC hρ_dm.1.isHermitian := by
   have h := subadditivity_ssa_trivial_B ρ_ABC hρ_dm
   linarith
 
@@ -137,10 +141,10 @@ state: for any `ρ_ABC` on `A ⊗ B ⊗ C`,
 private theorem traceLeft_traceC_ABC_eq_traceAC_ABC
     (ρ_ABC : Matrix (Fin dA × Fin dB × Fin dC)
       (Fin dA × Fin dB × Fin dC) ℂ) :
-    Matrix.traceLeft (traceC_ABC (dA := dA) (dB := dB) (dC := dC) ρ_ABC)
+    Matrix.partialTraceLeft (traceC_ABC (dA := dA) (dB := dB) (dC := dC) ρ_ABC)
       = traceAC_ABC ρ_ABC := by
   ext b₁ b₂
-  simp only [Matrix.traceLeft_apply, traceC_ABC, traceAC_ABC]
+  simp only [Matrix.partialTraceLeft_apply, traceC_ABC, traceAC_ABC]
 
 /-- **Mutual information is monotone under enlargement of a subsystem**
 (tripartite form). For a tripartite density matrix `ρ_ABC` on
@@ -168,52 +172,52 @@ theorem mutualInformation_monotone_tripartite
     (ρ_ABC : Matrix (Fin dA × Fin dB × Fin dC)
       (Fin dA × Fin dB × Fin dC) ℂ)
     (hρ_dm : ρ_ABC.PosSemidef ∧ ρ_ABC.trace = 1) :
-    Entropy.mutualInformation (traceC_ABC ρ_ABC)
+    _root_.mutualInformation (traceC_ABC ρ_ABC)
         (traceC_ABC_isHermitian hρ_dm.1.isHermitian)
-      ≤ Entropy.vonNeumannEntropy
-            (Matrix.traceRight (traceC_ABC ρ_ABC))
-            (Matrix.traceRight_isHermitian
+      ≤ vonNeumannEntropy
+            (Matrix.partialTraceRight (traceC_ABC ρ_ABC))
+            (Matrix.partialTraceRight_isHermitian
               (traceC_ABC_isHermitian hρ_dm.1.isHermitian))
-        + Entropy.vonNeumannEntropy (traceA_ABC ρ_ABC)
+        + vonNeumannEntropy (traceA_ABC ρ_ABC)
             (traceA_ABC_isHermitian hρ_dm.1.isHermitian)
-        - Entropy.vonNeumannEntropy ρ_ABC hρ_dm.1.isHermitian := by
+        - vonNeumannEntropy ρ_ABC hρ_dm.1.isHermitian := by
   have h_SSA :
-      Entropy.vonNeumannEntropy ρ_ABC hρ_dm.1.isHermitian
-        + Entropy.vonNeumannEntropy (traceAC_ABC ρ_ABC)
+      vonNeumannEntropy ρ_ABC hρ_dm.1.isHermitian
+        + vonNeumannEntropy (traceAC_ABC ρ_ABC)
             (traceAC_ABC_isHermitian hρ_dm.1.isHermitian)
-      ≤ Entropy.vonNeumannEntropy (traceC_ABC ρ_ABC)
+      ≤ vonNeumannEntropy (traceC_ABC ρ_ABC)
             (traceC_ABC_isHermitian hρ_dm.1.isHermitian)
-        + Entropy.vonNeumannEntropy (traceA_ABC ρ_ABC)
+        + vonNeumannEntropy (traceA_ABC ρ_ABC)
             (traceA_ABC_isHermitian hρ_dm.1.isHermitian) :=
-    Entropy.strongSubadditivity ρ_ABC hρ_dm
+    strong_subadditivity_general ρ_ABC hρ_dm
   have h_rhoB_eq :=
     traceLeft_traceC_ABC_eq_traceAC_ABC (dA := dA) (dB := dB) (dC := dC) ρ_ABC
   have h_rhoB_entropy :
-      Entropy.vonNeumannEntropy
-          (Matrix.traceLeft (traceC_ABC ρ_ABC))
-          (Matrix.traceLeft_isHermitian
+      vonNeumannEntropy
+          (Matrix.partialTraceLeft (traceC_ABC ρ_ABC))
+          (Matrix.partialTraceLeft_isHermitian
             (traceC_ABC_isHermitian hρ_dm.1.isHermitian))
-        = Entropy.vonNeumannEntropy (traceAC_ABC ρ_ABC)
+        = vonNeumannEntropy (traceAC_ABC ρ_ABC)
             (traceAC_ABC_isHermitian hρ_dm.1.isHermitian) := by
     cases h_rhoB_eq
     rfl
-  change Entropy.vonNeumannEntropy
-          (Matrix.traceRight (traceC_ABC ρ_ABC))
-          (Matrix.traceRight_isHermitian
+  change vonNeumannEntropy
+          (Matrix.partialTraceRight (traceC_ABC ρ_ABC))
+          (Matrix.partialTraceRight_isHermitian
             (traceC_ABC_isHermitian hρ_dm.1.isHermitian))
-        + Entropy.vonNeumannEntropy
-            (Matrix.traceLeft (traceC_ABC ρ_ABC))
-            (Matrix.traceLeft_isHermitian
+        + vonNeumannEntropy
+            (Matrix.partialTraceLeft (traceC_ABC ρ_ABC))
+            (Matrix.partialTraceLeft_isHermitian
               (traceC_ABC_isHermitian hρ_dm.1.isHermitian))
-        - Entropy.vonNeumannEntropy (traceC_ABC ρ_ABC)
+        - vonNeumannEntropy (traceC_ABC ρ_ABC)
             (traceC_ABC_isHermitian hρ_dm.1.isHermitian)
-      ≤ Entropy.vonNeumannEntropy
-            (Matrix.traceRight (traceC_ABC ρ_ABC))
-            (Matrix.traceRight_isHermitian
+      ≤ vonNeumannEntropy
+            (Matrix.partialTraceRight (traceC_ABC ρ_ABC))
+            (Matrix.partialTraceRight_isHermitian
               (traceC_ABC_isHermitian hρ_dm.1.isHermitian))
-        + Entropy.vonNeumannEntropy (traceA_ABC ρ_ABC)
+        + vonNeumannEntropy (traceA_ABC ρ_ABC)
             (traceA_ABC_isHermitian hρ_dm.1.isHermitian)
-        - Entropy.vonNeumannEntropy ρ_ABC hρ_dm.1.isHermitian
+        - vonNeumannEntropy ρ_ABC hρ_dm.1.isHermitian
   rw [h_rhoB_entropy]
   linarith
 
@@ -308,13 +312,13 @@ private theorem traceA_localStinespring_eq_sandwich
             (localStinespringV (δ := Fin dR) V)ᴴ).submatrix
           (Equiv.prodComm (Fin dOut × Fin r) (Fin dR)).symm
           (Equiv.prodComm (Fin dOut × Fin r) (Fin dR)).symm) =
-      V * Matrix.traceRight ρ * Vᴴ := by
+      V * Matrix.partialTraceRight ρ * Vᴴ := by
   ext p q
   rcases p with ⟨b, i⟩
   rcases q with ⟨c, j⟩
   simp only [Matrix.traceA_ABC, Matrix.submatrix_apply, localStinespringV,
     Matrix.kroneckerMap_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-    Matrix.traceRight_apply, Matrix.one_apply, Fintype.sum_prod_type]
+    Matrix.partialTraceRight_apply, Matrix.one_apply, Fintype.sum_prod_type]
   simp only [Equiv.prodComm_symm, Equiv.prodComm_apply, Prod.swap_prod_mk]
   have hinner (a' a : Fin dIn) (x z : Fin dR) :
       (∑ x' : Fin dR, (V (b, i) a' * if x = x' then 1 else 0) *
@@ -363,42 +367,42 @@ unchanged. -/
 private theorem traceLeft_tensorMapId
     {dIn dOut dR : ℕ}
     {S : Matrix (Fin dIn) (Fin dIn) ℂ →ₗ[ℂ]
-      Matrix (Fin dOut) (Fin dOut) ℂ} (hS : IsKrausCPTP S)
+      Matrix (Fin dOut) (Fin dOut) ℂ} (hS : IsChannel S)
     (ρ : Matrix (Fin dIn × Fin dR) (Fin dIn × Fin dR) ℂ) :
-    Matrix.traceLeft (Matrix.tensorMapId S ρ) = Matrix.traceLeft ρ := by
+    Matrix.partialTraceLeft (Matrix.tensorMapId S ρ) = Matrix.partialTraceLeft ρ := by
   ext x y
-  have htrace := hS.trace_map (Matrix.bipartiteSlice ρ x y)
-  simpa only [Matrix.traceLeft_apply, Matrix.tensorMapId_apply, Matrix.trace,
+  have htrace := hS.tp (Matrix.bipartiteSlice ρ x y)
+  simpa only [Matrix.partialTraceLeft_apply, Matrix.tensorMapId_apply, Matrix.trace,
     Matrix.diag, Matrix.bipartiteSlice_apply] using htrace
 
 /-- A completely positive map on the first factor preserves positive
 semidefiniteness of a bipartite matrix. -/
-theorem IsKrausCPTP.tensorMapId_posSemidef
+theorem IsChannel.tensorMapId_posSemidef
     {dIn dOut dR : ℕ}
     {S : Matrix (Fin dIn) (Fin dIn) ℂ →ₗ[ℂ]
-      Matrix (Fin dOut) (Fin dOut) ℂ} (hS : IsKrausCPTP S)
+      Matrix (Fin dOut) (Fin dOut) ℂ} (hS : IsChannel S)
     {ρ : Matrix (Fin dIn × Fin dR) (Fin dIn × Fin dR) ℂ}
     (hρ : ρ.PosSemidef) : (Matrix.tensorMapId S ρ).PosSemidef :=
-  (Matrix.tensorMapIdLM_isKrausCPTP hS).map_posSemidef hρ
+  (Matrix.tensorMapIdLM_isChannel hS).map_posSemidef hρ
 
 /-- Swapping the tensor factors exchanges the right and left partial traces. -/
 private theorem traceRight_submatrix_swap
     {dA dB : ℕ}
     (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) :
-    Matrix.traceRight (ρ.submatrix Prod.swap Prod.swap) =
-      Matrix.traceLeft ρ := by
+    Matrix.partialTraceRight (ρ.submatrix Prod.swap Prod.swap) =
+      Matrix.partialTraceLeft ρ := by
   ext i j
-  simp only [Matrix.traceRight_apply, Matrix.traceLeft_apply,
+  simp only [Matrix.partialTraceRight_apply, Matrix.partialTraceLeft_apply,
     Matrix.submatrix_apply, Prod.swap_prod_mk]
 
 /-- Swapping the tensor factors exchanges the left and right partial traces. -/
 private theorem traceLeft_submatrix_swap
     {dA dB : ℕ}
     (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) :
-    Matrix.traceLeft (ρ.submatrix Prod.swap Prod.swap) =
-      Matrix.traceRight ρ := by
+    Matrix.partialTraceLeft (ρ.submatrix Prod.swap Prod.swap) =
+      Matrix.partialTraceRight ρ := by
   ext i j
-  simp only [Matrix.traceLeft_apply, Matrix.traceRight_apply,
+  simp only [Matrix.partialTraceLeft_apply, Matrix.partialTraceRight_apply,
     Matrix.submatrix_apply, Prod.swap_prod_mk]
 
 /-- Bipartite mutual information is invariant under exchanging the two tensor
@@ -407,24 +411,24 @@ private theorem mutualInformation_submatrix_swap
     {dA dB : ℕ}
     (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ)
     (hρ : ρ.IsHermitian) :
-    Entropy.mutualInformation (ρ.submatrix Prod.swap Prod.swap)
+    _root_.mutualInformation (ρ.submatrix Prod.swap Prod.swap)
         (hρ.submatrix Prod.swap) =
-      Entropy.mutualInformation ρ hρ := by
+      _root_.mutualInformation ρ hρ := by
   have hright := traceRight_submatrix_swap ρ
   have hleft := traceLeft_submatrix_swap ρ
   have eright :
       vonNeumannEntropy
-          (Matrix.traceRight (ρ.submatrix Prod.swap Prod.swap))
-          (Matrix.traceRight_isHermitian (hρ.submatrix Prod.swap)) =
-        vonNeumannEntropy (Matrix.traceLeft ρ)
-          (Matrix.traceLeft_isHermitian hρ) :=
+          (Matrix.partialTraceRight (ρ.submatrix Prod.swap Prod.swap))
+          (Matrix.partialTraceRight_isHermitian (hρ.submatrix Prod.swap)) =
+        vonNeumannEntropy (Matrix.partialTraceLeft ρ)
+          (Matrix.partialTraceLeft_isHermitian hρ) :=
     vonNeumannEntropy_congr hright _ _
   have eleft :
       vonNeumannEntropy
-          (Matrix.traceLeft (ρ.submatrix Prod.swap Prod.swap))
-          (Matrix.traceLeft_isHermitian (hρ.submatrix Prod.swap)) =
-        vonNeumannEntropy (Matrix.traceRight ρ)
-          (Matrix.traceRight_isHermitian hρ) :=
+          (Matrix.partialTraceLeft (ρ.submatrix Prod.swap Prod.swap))
+          (Matrix.partialTraceLeft_isHermitian (hρ.submatrix Prod.swap)) =
+        vonNeumannEntropy (Matrix.partialTraceRight ρ)
+          (Matrix.partialTraceRight_isHermitian hρ) :=
     vonNeumannEntropy_congr hleft _ _
   have ejoint :
       vonNeumannEntropy (ρ.submatrix Prod.swap Prod.swap)
@@ -444,17 +448,17 @@ private theorem mutualInformation_submatrix_swap
         vonNeumannEntropy_submatrix_equiv e ρ hρ
   change
     vonNeumannEntropy
-          (Matrix.traceRight (ρ.submatrix Prod.swap Prod.swap))
-          (Matrix.traceRight_isHermitian (hρ.submatrix Prod.swap)) +
+          (Matrix.partialTraceRight (ρ.submatrix Prod.swap Prod.swap))
+          (Matrix.partialTraceRight_isHermitian (hρ.submatrix Prod.swap)) +
         vonNeumannEntropy
-          (Matrix.traceLeft (ρ.submatrix Prod.swap Prod.swap))
-          (Matrix.traceLeft_isHermitian (hρ.submatrix Prod.swap)) -
+          (Matrix.partialTraceLeft (ρ.submatrix Prod.swap Prod.swap))
+          (Matrix.partialTraceLeft_isHermitian (hρ.submatrix Prod.swap)) -
         vonNeumannEntropy (ρ.submatrix Prod.swap Prod.swap)
           (hρ.submatrix Prod.swap) =
-      vonNeumannEntropy (Matrix.traceRight ρ)
-          (Matrix.traceRight_isHermitian hρ) +
-        vonNeumannEntropy (Matrix.traceLeft ρ)
-          (Matrix.traceLeft_isHermitian hρ) -
+      vonNeumannEntropy (Matrix.partialTraceRight ρ)
+          (Matrix.partialTraceRight_isHermitian hρ) +
+        vonNeumannEntropy (Matrix.partialTraceLeft ρ)
+          (Matrix.partialTraceLeft_isHermitian hρ) -
         vonNeumannEntropy ρ hρ
   rw [eright, eleft, ejoint]
   ring
@@ -465,17 +469,17 @@ bipartite density matrix cannot increase its mutual information.
 
 This is the local-channel inequality used in arXiv:1606.00608, Appendix C,
 lines 1338--1340. -/
-theorem IsKrausCPTP.mutualInformation_tensorMapId_le
+theorem IsChannel.mutualInformation_tensorMapId_le
     {dIn dOut dR : ℕ}
     {S : Matrix (Fin dIn) (Fin dIn) ℂ →ₗ[ℂ]
-      Matrix (Fin dOut) (Fin dOut) ℂ} (hS : IsKrausCPTP S)
+      Matrix (Fin dOut) (Fin dOut) ℂ} (hS : IsChannel S)
     (ρ : Matrix (Fin dIn × Fin dR) (Fin dIn × Fin dR) ℂ)
     (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) :
-    Entropy.mutualInformation (Matrix.tensorMapId S ρ)
+    _root_.mutualInformation (Matrix.tensorMapId S ρ)
         (hS.tensorMapId_posSemidef hρ).isHermitian ≤
-      Entropy.mutualInformation ρ hρ.isHermitian := by
+      _root_.mutualInformation ρ hρ.isHermitian := by
   have hS' := hS
-  obtain ⟨r, A, hA, hAres⟩ := hS
+  obtain ⟨r, A, hA, hAres⟩ := hS.exists_kraus_normalized
   let V : Matrix (Fin dOut × Fin r) (Fin dIn) ℂ := stinespringV A
   have hV : Vᴴ * V = 1 := by
     change (stinespringV A)ᴴ * stinespringV A = 1
@@ -511,16 +515,16 @@ theorem IsKrausCPTP.mutualInformation_tensorMapId_le
           (Equiv.prodComm (Fin dOut × Fin r) (Fin dR)).symm
           (Equiv.prodComm (Fin dOut × Fin r) (Fin dR)).symm) = _
     exact traceC_stinespring_eq_tensorMapId_swap S A hA ρ
-  have hδ : Matrix.traceRight (Matrix.traceC_ABC τ) = Matrix.traceLeft ρ := by
+  have hδ : Matrix.partialTraceRight (Matrix.traceC_ABC τ) = Matrix.partialTraceLeft ρ := by
     calc
-      Matrix.traceRight (Matrix.traceC_ABC τ) =
-          Matrix.traceRight
+      Matrix.partialTraceRight (Matrix.traceC_ABC τ) =
+          Matrix.partialTraceRight
             ((Matrix.tensorMapId S ρ).submatrix Prod.swap Prod.swap) :=
-        congrArg Matrix.traceRight hC
-      _ = Matrix.traceLeft (Matrix.tensorMapId S ρ) :=
+        congrArg Matrix.partialTraceRight hC
+      _ = Matrix.partialTraceLeft (Matrix.tensorMapId S ρ) :=
         traceRight_submatrix_swap (Matrix.tensorMapId S ρ)
-      _ = Matrix.traceLeft ρ := traceLeft_tensorMapId hS' ρ
-  have hAτ : Matrix.traceA_ABC τ = V * Matrix.traceRight ρ * Vᴴ := by
+      _ = Matrix.partialTraceLeft ρ := traceLeft_tensorMapId hS' ρ
+  have hAτ : Matrix.traceA_ABC τ = V * Matrix.partialTraceRight ρ * Vᴴ := by
     change Matrix.traceA_ABC
         ((localStinespringV (δ := Fin dR) V * ρ *
             (localStinespringV (δ := Fin dR) V)ᴴ).submatrix
@@ -528,98 +532,98 @@ theorem IsKrausCPTP.mutualInformation_tensorMapId_le
           (Equiv.prodComm (Fin dOut × Fin r) (Fin dR)).symm) = _
     exact traceA_localStinespring_eq_sandwich V ρ
   have eδ :
-      Entropy.vonNeumannEntropy
-          (Matrix.traceRight (Matrix.traceC_ABC τ))
-          (Matrix.traceRight_isHermitian
+      vonNeumannEntropy
+          (Matrix.partialTraceRight (Matrix.traceC_ABC τ))
+          (Matrix.partialTraceRight_isHermitian
             (Matrix.traceC_ABC_isHermitian hτ.isHermitian)) =
-        Entropy.vonNeumannEntropy (Matrix.traceLeft ρ)
-          (Matrix.traceLeft_isHermitian hρ.isHermitian) :=
+        vonNeumannEntropy (Matrix.partialTraceLeft ρ)
+          (Matrix.partialTraceLeft_isHermitian hρ.isHermitian) :=
     vonNeumannEntropy_congr hδ _ _
   have eA :
-      Entropy.vonNeumannEntropy (Matrix.traceA_ABC τ)
+      vonNeumannEntropy (Matrix.traceA_ABC τ)
           (Matrix.traceA_ABC_isHermitian hτ.isHermitian) =
-        Entropy.vonNeumannEntropy (Matrix.traceRight ρ)
-          (Matrix.traceRight_isHermitian hρ.isHermitian) := by
+        vonNeumannEntropy (Matrix.partialTraceRight ρ)
+          (Matrix.partialTraceRight_isHermitian hρ.isHermitian) := by
     calc
-      Entropy.vonNeumannEntropy (Matrix.traceA_ABC τ)
+      vonNeumannEntropy (Matrix.traceA_ABC τ)
           (Matrix.traceA_ABC_isHermitian hτ.isHermitian) =
-          vonNeumannEntropy (V * Matrix.traceRight ρ * Vᴴ)
+          vonNeumannEntropy (V * Matrix.partialTraceRight ρ * Vᴴ)
             (Matrix.isHermitian_mul_mul_conjTranspose V
-              (Matrix.traceRight_isHermitian hρ.isHermitian)) :=
+              (Matrix.partialTraceRight_isHermitian hρ.isHermitian)) :=
         vonNeumannEntropy_congr hAτ _ _
-      _ = Entropy.vonNeumannEntropy (Matrix.traceRight ρ)
-          (Matrix.traceRight_isHermitian hρ.isHermitian) :=
-        vonNeumannEntropy_sandwich_isometry V hV (Matrix.traceRight ρ)
-          (Matrix.traceRight_isHermitian hρ.isHermitian)
+      _ = vonNeumannEntropy (Matrix.partialTraceRight ρ)
+          (Matrix.partialTraceRight_isHermitian hρ.isHermitian) :=
+        vonNeumannEntropy_sandwich_isometry V hV (Matrix.partialTraceRight ρ)
+          (Matrix.partialTraceRight_isHermitian hρ.isHermitian)
   have eτ :
-      Entropy.vonNeumannEntropy τ hτ.isHermitian =
-        Entropy.vonNeumannEntropy ρ hρ.isHermitian := by
+      vonNeumannEntropy τ hτ.isHermitian =
+        vonNeumannEntropy ρ hρ.isHermitian := by
     calc
-      Entropy.vonNeumannEntropy τ hτ.isHermitian =
+      vonNeumannEntropy τ hτ.isHermitian =
           vonNeumannEntropy ω hω.isHermitian := by
         change vonNeumannEntropy (ω.submatrix e.symm e.symm) _ = _
         simpa only using
           vonNeumannEntropy_submatrix_equiv e.symm ω hω.isHermitian
-      _ = Entropy.vonNeumannEntropy ρ hρ.isHermitian := by
+      _ = vonNeumannEntropy ρ hρ.isHermitian := by
         change vonNeumannEntropy (W * ρ * Wᴴ) _ = _
         exact vonNeumannEntropy_sandwich_isometry W hW ρ hρ.isHermitian
   have hσ : (Matrix.tensorMapId S ρ).PosSemidef :=
     hS'.tensorMapId_posSemidef hρ
   have hleft :
-      Entropy.mutualInformation (Matrix.traceC_ABC τ)
+      _root_.mutualInformation (Matrix.traceC_ABC τ)
           (Matrix.traceC_ABC_isHermitian hτ.isHermitian) =
-        Entropy.mutualInformation (Matrix.tensorMapId S ρ)
+        _root_.mutualInformation (Matrix.tensorMapId S ρ)
           hσ.isHermitian := by
     calc
-      Entropy.mutualInformation (Matrix.traceC_ABC τ)
+      _root_.mutualInformation (Matrix.traceC_ABC τ)
           (Matrix.traceC_ABC_isHermitian hτ.isHermitian) =
-          Entropy.mutualInformation
+          _root_.mutualInformation
             ((Matrix.tensorMapId S ρ).submatrix Prod.swap Prod.swap)
             (hσ.isHermitian.submatrix Prod.swap) := by
-        exact Entropy.mutualInformation_congr hC _ _
-      _ = Entropy.mutualInformation (Matrix.tensorMapId S ρ)
+        simp only [hC]
+      _ = _root_.mutualInformation (Matrix.tensorMapId S ρ)
           hσ.isHermitian :=
         mutualInformation_submatrix_swap
           (Matrix.tensorMapId S ρ) hσ.isHermitian
   have hright :
-      Entropy.vonNeumannEntropy
-            (Matrix.traceRight (Matrix.traceC_ABC τ))
-            (Matrix.traceRight_isHermitian
+      vonNeumannEntropy
+            (Matrix.partialTraceRight (Matrix.traceC_ABC τ))
+            (Matrix.partialTraceRight_isHermitian
               (Matrix.traceC_ABC_isHermitian hτ.isHermitian)) +
-          Entropy.vonNeumannEntropy (Matrix.traceA_ABC τ)
+          vonNeumannEntropy (Matrix.traceA_ABC τ)
             (Matrix.traceA_ABC_isHermitian hτ.isHermitian) -
-          Entropy.vonNeumannEntropy τ hτ.isHermitian =
-        Entropy.mutualInformation ρ hρ.isHermitian := by
+          vonNeumannEntropy τ hτ.isHermitian =
+        _root_.mutualInformation ρ hρ.isHermitian := by
     change
-      Entropy.vonNeumannEntropy
-            (Matrix.traceRight (Matrix.traceC_ABC τ))
-            (Matrix.traceRight_isHermitian
+      vonNeumannEntropy
+            (Matrix.partialTraceRight (Matrix.traceC_ABC τ))
+            (Matrix.partialTraceRight_isHermitian
               (Matrix.traceC_ABC_isHermitian hτ.isHermitian)) +
-          Entropy.vonNeumannEntropy (Matrix.traceA_ABC τ)
+          vonNeumannEntropy (Matrix.traceA_ABC τ)
             (Matrix.traceA_ABC_isHermitian hτ.isHermitian) -
-          Entropy.vonNeumannEntropy τ hτ.isHermitian =
-        Entropy.vonNeumannEntropy (Matrix.traceRight ρ)
-            (Matrix.traceRight_isHermitian hρ.isHermitian) +
-          Entropy.vonNeumannEntropy (Matrix.traceLeft ρ)
-            (Matrix.traceLeft_isHermitian hρ.isHermitian) -
-          Entropy.vonNeumannEntropy ρ hρ.isHermitian
+          vonNeumannEntropy τ hτ.isHermitian =
+        vonNeumannEntropy (Matrix.partialTraceRight ρ)
+            (Matrix.partialTraceRight_isHermitian hρ.isHermitian) +
+          vonNeumannEntropy (Matrix.partialTraceLeft ρ)
+            (Matrix.partialTraceLeft_isHermitian hρ.isHermitian) -
+          vonNeumannEntropy ρ hρ.isHermitian
     rw [eδ, eA, eτ]
     ring
   calc
-    Entropy.mutualInformation (Matrix.tensorMapId S ρ)
+    _root_.mutualInformation (Matrix.tensorMapId S ρ)
         (hS'.tensorMapId_posSemidef hρ).isHermitian =
-        Entropy.mutualInformation (Matrix.tensorMapId S ρ)
+        _root_.mutualInformation (Matrix.tensorMapId S ρ)
           hσ.isHermitian := rfl
-    _ = Entropy.mutualInformation (Matrix.traceC_ABC τ)
+    _ = _root_.mutualInformation (Matrix.traceC_ABC τ)
           (Matrix.traceC_ABC_isHermitian hτ.isHermitian) := hleft.symm
-    _ ≤ Entropy.vonNeumannEntropy
-            (Matrix.traceRight (Matrix.traceC_ABC τ))
-            (Matrix.traceRight_isHermitian
+    _ ≤ vonNeumannEntropy
+            (Matrix.partialTraceRight (Matrix.traceC_ABC τ))
+            (Matrix.partialTraceRight_isHermitian
               (Matrix.traceC_ABC_isHermitian hτ.isHermitian)) +
-          Entropy.vonNeumannEntropy (Matrix.traceA_ABC τ)
+          vonNeumannEntropy (Matrix.traceA_ABC τ)
             (Matrix.traceA_ABC_isHermitian hτ.isHermitian) -
-          Entropy.vonNeumannEntropy τ hτ.isHermitian := hmono
-    _ = Entropy.mutualInformation ρ hρ.isHermitian := hright
+          vonNeumannEntropy τ hτ.isHermitian := hmono
+    _ = _root_.mutualInformation ρ hρ.isHermitian := hright
 
 namespace Matrix
 
@@ -638,10 +642,10 @@ end Matrix
 
 /-- A completely positive map on the second factor preserves positive
 semidefiniteness of a bipartite matrix. -/
-theorem IsKrausCPTP.idTensorMap_posSemidef
+theorem IsChannel.idTensorMap_posSemidef
     {dL dIn dOut : ℕ}
     {S : Matrix (Fin dIn) (Fin dIn) ℂ →ₗ[ℂ]
-      Matrix (Fin dOut) (Fin dOut) ℂ} (hS : IsKrausCPTP S)
+      Matrix (Fin dOut) (Fin dOut) ℂ} (hS : IsChannel S)
     {ρ : Matrix (Fin dL × Fin dIn) (Fin dL × Fin dIn) ℂ}
     (hρ : ρ.PosSemidef) : (Matrix.idTensorMap S ρ).PosSemidef := by
   have h := (hS.tensorMapId_posSemidef
@@ -656,28 +660,28 @@ theorem IsKrausCPTP.idTensorMap_posSemidef
 
 /-- Applying completely positive maps to both factors preserves positive
 semidefiniteness. -/
-theorem IsKrausCPTP.tensorMapBoth_posSemidef
+theorem IsChannel.tensorMapBoth_posSemidef
     {dA dA' dB dB' : ℕ}
     {S : Matrix (Fin dA) (Fin dA) ℂ →ₗ[ℂ]
       Matrix (Fin dA') (Fin dA') ℂ}
     {T : Matrix (Fin dB) (Fin dB) ℂ →ₗ[ℂ]
       Matrix (Fin dB') (Fin dB') ℂ}
-    (hS : IsKrausCPTP S) (hT : IsKrausCPTP T)
+    (hS : IsChannel S) (hT : IsChannel T)
     {ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ}
     (hρ : ρ.PosSemidef) : (Matrix.tensorMapBoth S T ρ).PosSemidef :=
   hT.idTensorMap_posSemidef (hS.tensorMapId_posSemidef hρ)
 
 /-- Data processing for a rectangular trace-preserving completely positive
 map acting on the second factor of a bipartite density matrix. -/
-theorem IsKrausCPTP.mutualInformation_idTensorMap_le
+theorem IsChannel.mutualInformation_idTensorMap_le
     {dL dIn dOut : ℕ}
     {S : Matrix (Fin dIn) (Fin dIn) ℂ →ₗ[ℂ]
-      Matrix (Fin dOut) (Fin dOut) ℂ} (hS : IsKrausCPTP S)
+      Matrix (Fin dOut) (Fin dOut) ℂ} (hS : IsChannel S)
     (ρ : Matrix (Fin dL × Fin dIn) (Fin dL × Fin dIn) ℂ)
     (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) :
-    Entropy.mutualInformation (Matrix.idTensorMap S ρ)
+    _root_.mutualInformation (Matrix.idTensorMap S ρ)
         (hS.idTensorMap_posSemidef hρ).isHermitian ≤
-      Entropy.mutualInformation ρ hρ.isHermitian := by
+      _root_.mutualInformation ρ hρ.isHermitian := by
   let ρ' := ρ.submatrix Prod.swap Prod.swap
   have hρ' : ρ'.PosSemidef := hρ.submatrix Prod.swap
   have htr' : ρ'.trace = 1 := by
@@ -690,54 +694,54 @@ theorem IsKrausCPTP.mutualInformation_idTensorMap_le
   have hσ : (Matrix.tensorMapId S ρ').PosSemidef :=
     hS.tensorMapId_posSemidef hρ'
   calc
-    Entropy.mutualInformation (Matrix.idTensorMap S ρ)
+    _root_.mutualInformation (Matrix.idTensorMap S ρ)
         (hS.idTensorMap_posSemidef hρ).isHermitian =
-        Entropy.mutualInformation
+        _root_.mutualInformation
           ((Matrix.tensorMapId S ρ').submatrix Prod.swap Prod.swap)
           (hσ.isHermitian.submatrix Prod.swap) := rfl
-    _ = Entropy.mutualInformation (Matrix.tensorMapId S ρ')
+    _ = _root_.mutualInformation (Matrix.tensorMapId S ρ')
           hσ.isHermitian :=
       mutualInformation_submatrix_swap
         (Matrix.tensorMapId S ρ') hσ.isHermitian
-    _ ≤ Entropy.mutualInformation ρ' hρ'.isHermitian :=
+    _ ≤ _root_.mutualInformation ρ' hρ'.isHermitian :=
       hS.mutualInformation_tensorMapId_le ρ' hρ' htr'
-    _ = Entropy.mutualInformation ρ hρ.isHermitian :=
+    _ = _root_.mutualInformation ρ hρ.isHermitian :=
       mutualInformation_submatrix_swap ρ hρ.isHermitian
 
 /-- Data processing for independent rectangular trace-preserving completely
 positive maps acting on the two factors of a bipartite density matrix.  This
 is the two-channel form used in arXiv:1606.00608, Appendix C, lines
 1338--1340. -/
-theorem IsKrausCPTP.mutualInformation_tensorMapBoth_le
+theorem IsChannel.mutualInformation_tensorMapBoth_le
     {dA dA' dB dB' : ℕ}
     {S : Matrix (Fin dA) (Fin dA) ℂ →ₗ[ℂ]
       Matrix (Fin dA') (Fin dA') ℂ}
     {T : Matrix (Fin dB) (Fin dB) ℂ →ₗ[ℂ]
       Matrix (Fin dB') (Fin dB') ℂ}
-    (hS : IsKrausCPTP S) (hT : IsKrausCPTP T)
+    (hS : IsChannel S) (hT : IsChannel T)
     (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ)
     (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) :
-    Entropy.mutualInformation (Matrix.tensorMapBoth S T ρ)
+    _root_.mutualInformation (Matrix.tensorMapBoth S T ρ)
         (hS.tensorMapBoth_posSemidef hT hρ).isHermitian ≤
-      Entropy.mutualInformation ρ hρ.isHermitian := by
+      _root_.mutualInformation ρ hρ.isHermitian := by
   have hσ : (Matrix.tensorMapId S ρ).PosSemidef :=
     hS.tensorMapId_posSemidef hρ
   have hσtr : (Matrix.tensorMapId S ρ).trace = 1 := by
     calc
       (Matrix.tensorMapId S ρ).trace = ρ.trace :=
-        (Matrix.tensorMapIdLM_isKrausCPTP hS).trace_map ρ
+        (Matrix.tensorMapIdLM_isChannel hS).tp ρ
       _ = 1 := htr
   calc
-    Entropy.mutualInformation (Matrix.tensorMapBoth S T ρ)
+    _root_.mutualInformation (Matrix.tensorMapBoth S T ρ)
         (hS.tensorMapBoth_posSemidef hT hρ).isHermitian =
-        Entropy.mutualInformation
+        _root_.mutualInformation
           (Matrix.idTensorMap T (Matrix.tensorMapId S ρ))
           (hT.idTensorMap_posSemidef hσ).isHermitian := rfl
-    _ ≤ Entropy.mutualInformation (Matrix.tensorMapId S ρ)
+    _ ≤ _root_.mutualInformation (Matrix.tensorMapId S ρ)
           hσ.isHermitian :=
       hT.mutualInformation_idTensorMap_le
         (Matrix.tensorMapId S ρ) hσ hσtr
-    _ ≤ Entropy.mutualInformation ρ hρ.isHermitian :=
+    _ ≤ _root_.mutualInformation ρ hρ.isHermitian :=
       hS.mutualInformation_tensorMapId_le ρ hρ htr
 
 end MutualInformationDataProcessing

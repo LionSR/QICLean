@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Original.Basic
-import QICLean.Circuit.Party.Source.Locations
-import QICLean.Circuit.Party.Effect.GateReplacement
+module
+
+public import QICLean.Circuit.Party.Syntax.OriginalCircuit
+public import QICLean.Circuit.Party.Effect.GateReplacement
+public import QICLean.Circuit.Party.Source.PreparedGate
 
 /-!
 # Source-only replacement of an effect circuit, with retained auxiliary registers
@@ -44,10 +46,8 @@ gates (`GateExpansion.inventoryVector`), read on the configurations of `auxiliar
 
 ## Main results
 
-* `QuantumCircuit.Party.EffectCircuit.replacement_gate`, `replacement_comp`, … — the
-  computation rules (`rfl`).
 * `QuantumCircuit.Party.EffectCircuit.isAllowed_replacement`, `norm_auxiliaryVector`.
-* `QuantumCircuit.Party.EffectCircuit.gatePrepared_eval`, `gatePrepared_spec` — the prepared
+* `QuantumCircuit.Party.EffectCircuit.gatePrepared_spec` — the prepared
   gate of one gate is the rescaled replaced gate, within `2δ` of the gate followed by the
   preparation of its stacks.
 
@@ -56,6 +56,8 @@ gates (`GateExpansion.inventoryVector`), read on the configurations of `auxiliar
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2 `thm:compression`,
   `04-compression.tex`, lines 137–151 and 199–229; Lemma 5.1, lines 53–127.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -116,33 +118,6 @@ section Rules
 
 variable (m : ℕ) {X Y Z : P → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
   [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-
-/-- The empty circuit has trivial auxiliary registers. -/
-@[simp] theorem auxiliary_done : auxiliary m (PartyCircuit.done X : EffectCircuit X X) =
-    fun _ ↦ Unit :=
-  rfl
-
-/-- The auxiliary registers of one gate are its stack factors on its cell. -/
-@[simp] theorem auxiliary_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s)
-    (g : WeightedGate D X Y) :
-    auxiliary m (PartyCircuit.gate D hY g : EffectCircuit X Y) =
-      updateOn (fun _ ↦ PUnit) D (WeightedGate.auxFactor m g.terms) :=
-  rfl
-
-/-- A local operation has trivial auxiliary registers. -/
-@[simp] theorem auxiliary_localOp (p : P) (hY : ∀ s ≠ p, Y s = X s) (A : Matrix (Y p) (X p) ℂ) :
-    auxiliary m (PartyCircuit.localOp p hY A : EffectCircuit X Y) = fun _ ↦ Unit :=
-  rfl
-
-/-- Local operations at every party have trivial auxiliary registers. -/
-@[simp] theorem auxiliary_localOps (A : ∀ p, Matrix (Y p) (X p) ℂ) :
-    auxiliary m (PartyCircuit.localOps A : EffectCircuit X Y) = fun _ ↦ Unit :=
-  rfl
-
-/-- The auxiliary registers of a composition are those of both parts, the first in front. -/
-@[simp] theorem auxiliary_comp (c : EffectCircuit X Y) (c' : EffectCircuit Y Z) :
-    auxiliary m (PartyCircuit.comp c c') = fun p ↦ auxiliary m c p × auxiliary m c' p :=
-  rfl
 
 end Rules
 
@@ -226,10 +201,10 @@ def gateRelabelEquiv (m : ℕ) (g : WeightedGate D X Y) (s : P) :
 basis of the gate as the output of the replaced gate. -/
 theorem cast_gateRelabelEquiv_of_mem (m : ℕ) (g : WeightedGate D X Y) (s : ↥D)
     (w : updateOn (fun _ ↦ PUnit) D (WeightedGate.auxFactor m g.terms) s × Y s) :
-    Equiv.cast (updateOn_of_mem s.2) (gateRelabelEquiv m g s w) =
+    Equiv.cast (updateOn_of_mem s.property) (gateRelabelEquiv m g s w) =
       (WeightedGate.auxFactorEquiv m g.terms s).symm
-        (Equiv.cast (updateOn_of_mem s.2) w.1, w.2) := by
-  simp [gateRelabelEquiv, s.2]
+        (Equiv.cast (updateOn_of_mem s.property) w.1, w.2) := by
+  simp [gateRelabelEquiv, s.property]
   rfl
 
 /-- Outside the cell, the relabelling of the replaced gate drops the trivial auxiliary factor. -/
@@ -253,31 +228,15 @@ def gatePrepared (hδ : 0 < δ) (g : WeightedGate D X Y)
       (fun t ht ↦ ⟨hw.2 t ht, hb.1 t ht⟩)
       ((congrArg norm (WeightedGate.ev_eq_gate_toGate g _)).symm.trans_le hw.1) hb.2
       (B' := fun s : ↥D ↦ gateOutSystem (stackLength r S δ) g s)
-      fun s ↦ Equiv.cast (updateOn_of_mem s.2))
-
-/-- **The matrix of the prepared gate of a gate**, read back on the cell along the identifications
-of the output bases and along `gateEquiv`, is the rescaled replaced gate `(1 + δ)⁻¹ G'_m`. Source:
-`04-compression.tex`, lines 210–212. -/
-theorem gatePrepared_eval (hδ : 0 < δ) (g : WeightedGate D X Y)
-    (hw : ‖WeightedGate.ev g (GateFamily.UniqueOutcome.outcome g)‖ ≤ 1 ∧ WeightedGate.IsAllowed g)
-    (hb : (∀ t ∈ g.terms, t.2.effectCount ≤ r) ∧ (g.terms.map fun t ↦ ‖t.1‖).sum ≤ S) :
-    reindex (WeightedGate.gateEquiv (stackLength r S δ) g.terms) (Equiv.refl _)
-        (reindex (Equiv.piCongrRight fun s : ↥D ↦ Equiv.cast (updateOn_of_mem s.2)) (Equiv.refl _)
-          (gatePrepared hδ g hw hb).gate.eval) =
-      (((1 + δ)⁻¹ : ℝ) : ℂ) • replaceGate (stackLength r S δ) (WeightedGate.toGate g.terms) :=
-  (Classical.choose_spec
-    (WeightedGate.exists_prepared_effectReplacement_relabel hδ g.terms
-      (fun t ht ↦ ⟨hw.2 t ht, hb.1 t ht⟩)
-      ((congrArg norm (WeightedGate.ev_eq_gate_toGate g _)).symm.trans_le hw.1) hb.2
-      (B' := fun s : ↥D ↦ gateOutSystem (stackLength r S δ) g s)
-      fun s ↦ Equiv.cast (updateOn_of_mem s.2))).2.1
+      fun s ↦ Equiv.cast (updateOn_of_mem s.property))
 
 /-- The prepared gate of a gate is within `2 δ` of the gate followed by the preparation of its
 stacks, read on the cell. Source: `04-compression.tex`, lines 210–212. -/
 theorem gatePrepared_spec (hδ : 0 < δ) (g : WeightedGate D X Y)
     (hw : ‖WeightedGate.ev g (GateFamily.UniqueOutcome.outcome g)‖ ≤ 1 ∧ WeightedGate.IsAllowed g)
     (hb : (∀ t ∈ g.terms, t.2.effectCount ≤ r) ∧ (g.terms.map fun t ↦ ‖t.1‖).sum ≤ S) :
-    ‖reindex (Equiv.piCongrRight fun s : ↥D ↦ Equiv.cast (updateOn_of_mem s.2)) (Equiv.refl _)
+    ‖reindex (Equiv.piCongrRight fun s : ↥D ↦ Equiv.cast (updateOn_of_mem s.property))
+        (Equiv.refl _)
         (gatePrepared hδ g hw hb).gate.eval -
       (WeightedGate.prepGate (stackLength r S δ) g.terms).op *
         gate (WeightedGate.toGate g.terms)‖ ≤ 2 * δ :=
@@ -286,7 +245,7 @@ theorem gatePrepared_spec (hδ : 0 < δ) (g : WeightedGate D X Y)
       (fun t ht ↦ ⟨hw.2 t ht, hb.1 t ht⟩)
       ((congrArg norm (WeightedGate.ev_eq_gate_toGate g _)).symm.trans_le hw.1) hb.2
       (B' := fun s : ↥D ↦ gateOutSystem (stackLength r S δ) g s)
-      fun s ↦ Equiv.cast (updateOn_of_mem s.2))).2.2
+      fun s ↦ Equiv.cast (updateOn_of_mem s.property))).2.2
 
 end Gate
 
@@ -317,65 +276,6 @@ def replacement {r : ℕ} {S δ : ℝ} (hδ : 0 < δ) : {X Y : P → Type} →
     (replacement hδ c hw.1 hb.1).comp
       ((SourceCircuit.frame (auxiliary (stackLength r S δ) c) (replacement hδ c' hw.2 hb.2)).comp
         (PartyCircuit.relabel fun _ ↦ Equiv.prodAssoc _ _ _))
-
-section ReplacementRules
-
-variable {r : ℕ} {S δ : ℝ} (hδ : 0 < δ) {X Y Z : P → Type} [∀ p, Fintype (X p)]
-  [∀ p, DecidableEq (X p)] [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
-
-omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- The replacement of the empty circuit adds the trivial auxiliary factor. -/
-theorem replacement_done
-    (hw : (PartyCircuit.done X : EffectCircuit X X).IsAllowed WeightedGate.ev
-      WeightedGate.IsAllowed)
-    (hb : IsExpansionBounded r S (PartyCircuit.done X : EffectCircuit X X)) :
-    replacement hδ (PartyCircuit.done X : EffectCircuit X X) hw hb =
-      PartyCircuit.relabel fun s ↦ Equiv.punitProd (X s) :=
-  rfl
-
-/-- The replacement of one gate: its prepared gate, then the relabelling that reads its stacks as
-its auxiliary factor. -/
-theorem replacement_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : WeightedGate D X Y)
-    (hw : ‖WeightedGate.ev g (GateFamily.UniqueOutcome.outcome g)‖ ≤ 1 ∧
-      WeightedGate.IsAllowed g)
-    (hb : (∀ t ∈ g.terms, t.2.effectCount ≤ r) ∧ (g.terms.map fun t ↦ ‖t.1‖).sum ≤ S) :
-    replacement hδ (PartyCircuit.gate D hY g : EffectCircuit X Y) hw hb =
-      (PartyCircuit.gate D (gateOutSystem_of_notMem _ hY g) (gatePrepared hδ g hw hb)).comp
-        (PartyCircuit.relabel (gateRelabelEquiv (stackLength r S δ) g)) :=
-  rfl
-
-/-- The replacement of a local operation is the operation, then the trivial auxiliary factor. -/
-theorem replacement_localOp (p : P) (hY : ∀ s ≠ p, Y s = X s) (A : Matrix (Y p) (X p) ℂ)
-    (hw : (PartyCircuit.localOp p hY A : EffectCircuit X Y).IsAllowed WeightedGate.ev
-      WeightedGate.IsAllowed)
-    (hb : IsExpansionBounded r S (PartyCircuit.localOp p hY A : EffectCircuit X Y)) :
-    replacement hδ (PartyCircuit.localOp p hY A : EffectCircuit X Y) hw hb =
-      (PartyCircuit.localOp p hY A).comp (PartyCircuit.relabel fun s ↦ Equiv.punitProd (Y s)) :=
-  rfl
-
-/-- The replacement of local operations at every party is the operations, then the trivial auxiliary
-factor. -/
-theorem replacement_localOps (A : ∀ p, Matrix (Y p) (X p) ℂ)
-    (hw : (PartyCircuit.localOps A : EffectCircuit X Y).IsAllowed WeightedGate.ev
-      WeightedGate.IsAllowed)
-    (hb : IsExpansionBounded r S (PartyCircuit.localOps A : EffectCircuit X Y)) :
-    replacement hδ (PartyCircuit.localOps A : EffectCircuit X Y) hw hb =
-      (PartyCircuit.localOps A).comp (PartyCircuit.relabel fun s ↦ Equiv.punitProd (Y s)) :=
-  rfl
-
-/-- The replacement of a composition: the first replacement, then the second beside the auxiliary
-registers of the first, then the regrouping of the auxiliary registers. -/
-theorem replacement_comp [∀ p, Fintype (Z p)] [∀ p, DecidableEq (Z p)] (c : EffectCircuit X Y)
-    (c' : EffectCircuit Y Z) (hw : (PartyCircuit.comp c c').IsAllowed WeightedGate.ev
-      WeightedGate.IsAllowed) (hb : IsExpansionBounded r S (PartyCircuit.comp c c')) :
-    replacement hδ (PartyCircuit.comp c c') hw hb =
-      (replacement hδ c hw.1 hb.1).comp
-        ((SourceCircuit.frame (auxiliary (stackLength r S δ) c)
-          (replacement hδ c' hw.2 hb.2)).comp
-          (PartyCircuit.relabel fun _ ↦ Equiv.prodAssoc _ _ _)) :=
-  rfl
-
-end ReplacementRules
 
 /-- **The replacement is allowed**: its local operations are contractions (the prepared gates carry
 their bounds). Source: `04-compression.tex`, lines 199–217. -/

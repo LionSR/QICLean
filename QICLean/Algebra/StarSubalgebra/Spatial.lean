@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
-import Mathlib.Algebra.Module.Submodule.Invariant
-import Mathlib.Algebra.Star.Subalgebra
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
+public import Mathlib.Algebra.Module.Submodule.Invariant
+public import Mathlib.Algebra.Star.Subalgebra
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Orthogonal reducibility for a star-subalgebra of complex matrices
@@ -23,9 +25,6 @@ by a single unitary change of basis.
 
 ## Main results
 
-* `orthogonal_mem_invtSubmodule_of_adjoint` -- for an operator on a
-  finite-dimensional inner product space, the orthogonal complement of a submodule
-  invariant under the adjoint is invariant under the operator itself.
 * `Matrix.orthogonal_mem_invtSubmodule_toEuclideanLin` -- the matrix form: if a
   subspace of Euclidean space is invariant under the conjugate transpose, its
   orthogonal complement is invariant under the matrix.
@@ -48,29 +47,12 @@ a single unitary. That tensor identification and the unitary assembly are not
 formalized here; they remain the open steps towards Wolf Thm 6.14.
 -/
 
+@[expose] public section
+
 open scoped Matrix
 open scoped InnerProductSpace
 
-namespace StarSubalgebraSpatial
-
-variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
-  [FiniteDimensional 𝕜 E]
-
-/-- The orthogonal complement of a submodule invariant under the adjoint of an
-operator is invariant under the operator. If `p` is mapped into itself by the
-adjoint of `f`, then for `x` orthogonal to `p` and `y` in `p` one has
-`inner y (f x) = inner (adjoint f y) x = 0`, so `f x` is orthogonal to `p`. -/
-theorem orthogonal_mem_invtSubmodule_of_adjoint
-    {f : Module.End 𝕜 E} {p : Submodule 𝕜 E}
-    (hp : p ∈ Module.End.invtSubmodule (LinearMap.adjoint f)) :
-    pᗮ ∈ Module.End.invtSubmodule f :=
-  fun _ hx y hy ↦ LinearMap.adjoint_inner_left f _ y ▸ hx (LinearMap.adjoint f y) (hp hy)
-
-end StarSubalgebraSpatial
-
 namespace Matrix
-
-open StarSubalgebraSpatial
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
@@ -81,7 +63,7 @@ theorem orthogonal_mem_invtSubmodule_toEuclideanLin {A : Matrix n n ℂ}
     {p : Submodule ℂ (EuclideanSpace ℂ n)}
     (hp : p ∈ Module.End.invtSubmodule (Matrix.toEuclideanLin Aᴴ)) :
     pᗮ ∈ Module.End.invtSubmodule (Matrix.toEuclideanLin A) := by
-  refine orthogonal_mem_invtSubmodule_of_adjoint ?_
+  rw [← Module.End.mem_invtSubmodule_adjoint_iff]
   rwa [Matrix.toEuclideanLin_conjTranspose_eq_adjoint] at hp
 
 end Matrix

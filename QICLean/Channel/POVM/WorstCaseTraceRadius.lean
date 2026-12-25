@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.POVM.TraceMemory
 import QICLean.Analysis.Optimization.MixedStrategyMinimax
-import QICLean.Channel.POVM.TraceMemory
+import QICLean.Channel.Positive.MeasurePrepareBinary
 
 /-!
 # Dual certificates for the ordinary POVM trace radius
@@ -14,6 +17,8 @@ Its half-radius equals the maximum, over probability distributions on events, of
 the mean largest event eigenvalue minus the greatest outcome inclusion probability.
 The proof gives both optimizers and a finite certificate for the exact radius.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators ComplexOrder Matrix MatrixOrder

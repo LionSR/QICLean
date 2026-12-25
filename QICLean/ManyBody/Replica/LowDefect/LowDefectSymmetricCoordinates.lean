@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Replica.LowDefectProjection
-import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
+module
+
+public import QICLean.Representation.Replica.LowDefectProjection
+public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
 import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.ManyBody.Replica.Label.SubsystemTransport
+import QICLean.Representation.Permutation.TrivialLabel
 
 /-!
 # The actual low-defect projection in symmetric coordinates
@@ -23,6 +26,8 @@ Source: *A two-dimensional area law from a global spectral gap*, September 24,
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 noncomputable section
 open TensorPower PermutationRepresentation
 open scoped BigOperators Matrix ComplexOrder MatrixOrder
@@ -30,9 +35,6 @@ open scoped BigOperators Matrix ComplexOrder MatrixOrder
 namespace TensorPower
 
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
-
-local instance replicaLowDefectSymmetricCoordinates_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 /-- Literal five-factor coordinates identify the joint physical/auxiliary
 symmetry projection with the full configuration symmetry projection.

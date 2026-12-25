@@ -3,8 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Schwarz.TwoPositive
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import QICLean.Channel.Schwarz.TwoPositive
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.MeasurableSpace.Defs
+public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
@@ -27,6 +35,8 @@ power.
 * `IsNPositiveMap.integral` — an integral of almost everywhere `k`-positive continuous
   linear maps is `k`-positive.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open MeasureTheory

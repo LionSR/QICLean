@@ -3,20 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Gluing.CompressedBoundary
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Analysis.TraceInequality.TraceCompression
-import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
-import QICLean.Analysis.TraceNorm.JordanSupport
+module
+
+public import QICLean.Channel.Gluing.CompressedBoundary
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import Mathlib.Basic.Complex.BigOperators
+public import Mathlib.Data.Nat.Log
 import QICLean.Channel.Choi.TraceNormNet
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import Mathlib.Basic.Complex.BigOperators
 import Mathlib.LinearAlgebra.Matrix.Gershgorin
-import Mathlib.Data.NNRat.Floor
-import Mathlib.NumberTheory.Height.NumberField
-import Mathlib.Data.Nat.Log
-
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Semidefinite boundary constraints and matrix perturbation bounds
@@ -28,6 +27,8 @@ Moved from TNLean,
 `TNLean/MPS/AreaLaw/GroundStateAlgorithm/BoundarySDP/Basic.lean` (Apache-2.0).
 -/
 
+@[expose] public section
+
 open Matrix
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
 
@@ -37,13 +38,13 @@ namespace BoundarySDP
 the matrix order as dimension factor.  This is the elementary certification step for
 turning entrywise numerical residual estimates into the trace-norm residual required by
 the compressed LVV semidefinite program. -/
-theorem rectangularTraceNorm_le_card_sq_mul_of_entry_norm_le
+theorem traceNorm_le_card_sq_mul_of_entry_norm_le
     {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ) {ε : ℝ}
     (hentry : ∀ i j, ‖A i j‖ ≤ ε) :
-    rectangularTraceNorm A ≤ (Fintype.card n : ℝ) ^ 2 * ε := by
+    traceNorm A ≤ (Fintype.card n : ℝ) ^ 2 * ε := by
   calc
-    rectangularTraceNorm A ≤ ∑ i, ∑ j, ‖A i j‖ :=
-      rectangularTraceNorm_le_sum_norm_apply A
+    traceNorm A ≤ ∑ i, ∑ j, ‖A i j‖ :=
+      traceNorm_le_sum_norm_apply A
     _ ≤ ∑ _i : n, ∑ _j : n, ε := by
       exact Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ hentry i j
     _ = (Fintype.card n : ℝ) ^ 2 * ε := by
@@ -52,12 +53,12 @@ theorem rectangularTraceNorm_le_card_sq_mul_of_entry_norm_le
 
 /-- An entrywise residual tolerance certifies any prescribed trace-norm tolerance once
 the square-order scaling inequality is checked. -/
-theorem rectangularTraceNorm_le_of_entry_norm_le
+theorem traceNorm_le_of_entry_norm_le
     {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ) {ε δ : ℝ}
     (hentry : ∀ i j, ‖A i j‖ ≤ ε)
     (hscale : (Fintype.card n : ℝ) ^ 2 * ε ≤ δ) :
-    rectangularTraceNorm A ≤ δ :=
-  (rectangularTraceNorm_le_card_sq_mul_of_entry_norm_le A hentry).trans hscale
+    traceNorm A ≤ δ :=
+  (traceNorm_le_card_sq_mul_of_entry_norm_le A hentry).trans hscale
 
 /-- Each squared entry of a Gram factor is bounded by the real trace of its Gram
 matrix.  This supplies bounded search regions for factor certificates. -/
@@ -70,27 +71,9 @@ theorem norm_sq_apply_le_re_trace_mul_conjTranspose
       (Finset.single_le_sum (f := fun j' ↦ ∑ i', ‖R i' j'‖ ^ 2)
         (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Finset.mem_univ j))
 
-/-- Entrywise bounds on two square matrices give the corresponding elementary bound
-on every entry of their product. -/
-theorem norm_mul_apply_le_card_mul_of_entry_norm_le
-    {n : Type*} [Fintype n] (A B : Matrix n n ℂ) {α β : ℝ}
-    (hA : ∀ i j, ‖A i j‖ ≤ α) (hB : ∀ i j, ‖B i j‖ ≤ β)
-    (hα : 0 ≤ α) (i j : n) :
-    ‖(A * B) i j‖ ≤ Fintype.card n * α * β := by
-  rw [Matrix.mul_apply]
-  calc
-    ‖∑ k, A i k * B k j‖ ≤ ∑ k, ‖A i k * B k j‖ := norm_sum_le _ _
-    _ ≤ ∑ _k : n, α * β := by
-      exact Finset.sum_le_sum fun k _ ↦ by
-        rw [norm_mul]
-        exact mul_le_mul (hA i k) (hB k j) (norm_nonneg _) hα
-    _ = Fintype.card n * α * β := by
-      simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-      ring
-
 /-- Entrywise bounds on rectangular matrices give the elementary bound on every
 entry of their product. -/
-theorem norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le
+theorem norm_mul_apply_le_card_mul_of_entry_norm_le
     {m n p : Type*} [Fintype n] (A : Matrix m n ℂ) (B : Matrix n p ℂ) {α β : ℝ}
     (hA : ∀ i j, ‖A i j‖ ≤ α) (hB : ∀ i j, ‖B i j‖ ≤ β)
     (hα : 0 ≤ α) (i : m) (j : p) :
@@ -118,7 +101,7 @@ theorem norm_trace_mul_le_card_sq_mul_of_entry_norm_le
     ‖∑ i, (A * B) i i‖ ≤ ∑ i, ‖(A * B) i i‖ := norm_sum_le _ _
     _ ≤ ∑ _i : n, Fintype.card n * C * θ := by
       exact Finset.sum_le_sum fun i _ ↦
-        norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le A B hA hB hC i i
+        norm_mul_apply_le_card_mul_of_entry_norm_le A B hA hB hC i i
     _ = (Fintype.card n : ℝ) ^ 2 * C * θ := by
       simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       ring
@@ -146,7 +129,7 @@ theorem norm_mul_conjTranspose_apply_le_card_mul_of_sq_entry_norm_le
     ‖(R * Rᴴ) i j‖ ≤ Fintype.card n * C := by
   have hentry : ∀ i j, ‖R i j‖ ≤ √C := by
     intro i j
-    nlinarith [hR i j, Real.sq_sqrt hC, norm_nonneg (R i j), Real.sqrt_nonneg C]
+    nlinarith only [hR i j, Real.sq_sqrt hC, Real.sqrt_nonneg C]
   have hstar : ∀ i j, ‖Rᴴ i j‖ ≤ √C := by
     intro i j
     rw [Matrix.conjTranspose_apply, norm_star]
@@ -343,19 +326,19 @@ theorem norm_compressedBoundaryLM_sub_apply_le_of_entry_norm_le
         · have hleft : ∀ k l, ‖((Z - Q) * A) k l‖ ≤ n * θ * C := by
             intro k l
             simpa only [Fintype.card_fin] using
-              norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le
+              norm_mul_apply_le_card_mul_of_entry_norm_le
                 (Z - Q) A hclose hA hθ k l
           simpa only [Fintype.card_fin] using
-            norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le
+            norm_mul_apply_le_card_mul_of_entry_norm_le
               ((Z - Q) * A) Zᴴ hleft hstarZ
                 (mul_nonneg (mul_nonneg (Nat.cast_nonneg n) hθ) hC) i j
         · have hleft : ∀ k l, ‖(Q * A) k l‖ ≤ n * (M + θ) * C := by
             intro k l
             simpa only [Fintype.card_fin] using
-              norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le
+              norm_mul_apply_le_card_mul_of_entry_norm_le
                 Q A hQ hA (add_nonneg hM hθ) k l
           simpa only [Fintype.card_fin] using
-            norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le
+            norm_mul_apply_le_card_mul_of_entry_norm_le
               (Q * A) (Z - Q)ᴴ hleft hstarDiff
                 (mul_nonneg (mul_nonneg (Nat.cast_nonneg n) (add_nonneg hM hθ)) hC) i j
   rw [compressedBoundaryLM_apply, compressedBoundaryLM_apply]
@@ -419,23 +402,23 @@ theorem compressedBoundaryResidual_entry_norm_le_of_coordinate_approximation
 
 /-- The entrywise coordinate-map estimate gives a trace-norm estimate on the
 compressed boundary marginal. -/
-theorem rectangularTraceNorm_compressedBoundaryLM_sub_le_of_entry_norm_le
+theorem traceNorm_compressedBoundaryLM_sub_le_of_entry_norm_le
     {a s b : Type*} [Fintype a] [Fintype s] [Fintype b]
     [DecidableEq s] [DecidableEq b] {n : ℕ}
     (Z Q : Matrix ((a × s) × b) (Fin n) ℂ) (A : Matrix (Fin n) (Fin n) ℂ)
     {M C θ : ℝ} (hM : 0 ≤ M) (hC : 0 ≤ C) (hθ : 0 ≤ θ)
     (hZ : ∀ i j, ‖Z i j‖ ≤ M) (hA : ∀ i j, ‖A i j‖ ≤ C)
     (hclose : ∀ i j, ‖(Z - Q) i j‖ ≤ θ) :
-    rectangularTraceNorm (compressedBoundaryLM Z A - compressedBoundaryLM Q A) ≤
+    traceNorm (compressedBoundaryLM Z A - compressedBoundaryLM Q A) ≤
       (Fintype.card (s × b) : ℝ) ^ 2 *
         (Fintype.card a * (n : ℝ) ^ 2 * θ * C * (2 * M + θ)) := by
-  exact rectangularTraceNorm_le_card_sq_mul_of_entry_norm_le _
+  exact traceNorm_le_card_sq_mul_of_entry_norm_le _
     (norm_compressedBoundaryLM_sub_apply_le_of_entry_norm_le'
       Z Q A hM hC hθ hZ hA hclose)
 
 /-- Replacing the coordinate map enlarges a trace-norm boundary residual by at most
 the trace-norm perturbation of the compressed boundary marginal. -/
-theorem compressedBoundaryResidual_rectangularTraceNorm_le_of_coordinate_approximation
+theorem compressedBoundaryResidual_traceNorm_le_of_coordinate_approximation
     {a s b : Type*} [Fintype a] [Fintype s] [Fintype b]
     [DecidableEq s] [DecidableEq b] {n : ℕ}
     (Z Q : Matrix ((a × s) × b) (Fin n) ℂ) (A : Matrix (Fin n) (Fin n) ℂ)
@@ -443,39 +426,23 @@ theorem compressedBoundaryResidual_rectangularTraceNorm_le_of_coordinate_approxi
     (hM : 0 ≤ M) (hC : 0 ≤ C) (hθ : 0 ≤ θ)
     (hZ : ∀ i j, ‖Z i j‖ ≤ M) (hA : ∀ i j, ‖A i j‖ ≤ C)
     (hclose : ∀ i j, ‖(Z - Q) i j‖ ≤ θ)
-    (hresidual : rectangularTraceNorm
+    (hresidual : traceNorm
       ((compressedBoundaryLM Z A - X) - (P - N)) ≤ ζ) :
-    rectangularTraceNorm ((compressedBoundaryLM Q A - X) - (P - N)) ≤
+    traceNorm ((compressedBoundaryLM Q A - X) - (P - N)) ≤
       ζ + (Fintype.card (s × b) : ℝ) ^ 2 *
         (Fintype.card a * (n : ℝ) ^ 2 * θ * C * (2 * M + θ)) := by
-  have hperturb := rectangularTraceNorm_compressedBoundaryLM_sub_le_of_entry_norm_le
+  have hperturb := traceNorm_compressedBoundaryLM_sub_le_of_entry_norm_le
     Z Q A hM hC hθ hZ hA hclose
-  have hid : (compressedBoundaryLM Q A - X) - (P - N) =
-      ((compressedBoundaryLM Z A - X) - (P - N)) -
-        (compressedBoundaryLM Z A - compressedBoundaryLM Q A) := by
-    module
-  rw [hid, sub_eq_add_neg]
-  calc
-    rectangularTraceNorm
-        (((compressedBoundaryLM Z A - X) - (P - N)) +
-          -(compressedBoundaryLM Z A - compressedBoundaryLM Q A)) ≤
-        rectangularTraceNorm ((compressedBoundaryLM Z A - X) - (P - N)) +
-          rectangularTraceNorm (-(compressedBoundaryLM Z A - compressedBoundaryLM Q A)) :=
-      rectangularTraceNorm_add_le _ _
-    _ = rectangularTraceNorm ((compressedBoundaryLM Z A - X) - (P - N)) +
-        rectangularTraceNorm (compressedBoundaryLM Z A - compressedBoundaryLM Q A) := by
-      rw [show -(compressedBoundaryLM Z A - compressedBoundaryLM Q A) =
-        (-1 : ℂ) • (compressedBoundaryLM Z A - compressedBoundaryLM Q A) by module,
-        rectangularTraceNorm_smul]
-      norm_num
-    _ ≤ ζ + (Fintype.card (s × b) : ℝ) ^ 2 *
-        (Fintype.card a * (n : ℝ) ^ 2 * θ * C * (2 * M + θ)) :=
-      add_le_add hresidual hperturb
+  have htri := traceNorm_sub_le (compressedBoundaryLM Q A) (compressedBoundaryLM Z A)
+    (X + (P - N))
+  rw [traceNorm_sub_comm (compressedBoundaryLM Q A) (compressedBoundaryLM Z A)] at htri
+  rw [sub_sub] at hresidual ⊢
+  linarith
 
 /-- The reverse residual transfer has the same cost: a certificate tested with the
 approximating coordinate map is sound for the exact isometry after adding the same
 trace-norm perturbation. -/
-theorem compressedBoundaryResidual_rectangularTraceNorm_le_of_coordinate_approximation_rev
+theorem compressedBoundaryResidual_traceNorm_le_of_coordinate_approximation_rev
     {a s b : Type*} [Fintype a] [Fintype s] [Fintype b]
     [DecidableEq s] [DecidableEq b] {n : ℕ}
     (Z Q : Matrix ((a × s) × b) (Fin n) ℂ) (A : Matrix (Fin n) (Fin n) ℂ)
@@ -483,65 +450,54 @@ theorem compressedBoundaryResidual_rectangularTraceNorm_le_of_coordinate_approxi
     (hM : 0 ≤ M) (hC : 0 ≤ C) (hθ : 0 ≤ θ)
     (hZ : ∀ i j, ‖Z i j‖ ≤ M) (hA : ∀ i j, ‖A i j‖ ≤ C)
     (hclose : ∀ i j, ‖(Z - Q) i j‖ ≤ θ)
-    (hresidual : rectangularTraceNorm
+    (hresidual : traceNorm
       ((compressedBoundaryLM Q A - X) - (P - N)) ≤ ζ) :
-    rectangularTraceNorm ((compressedBoundaryLM Z A - X) - (P - N)) ≤
+    traceNorm ((compressedBoundaryLM Z A - X) - (P - N)) ≤
       ζ + (Fintype.card (s × b) : ℝ) ^ 2 *
         (Fintype.card a * (n : ℝ) ^ 2 * θ * C * (2 * M + θ)) := by
-  have hperturb := rectangularTraceNorm_compressedBoundaryLM_sub_le_of_entry_norm_le
+  have hperturb := traceNorm_compressedBoundaryLM_sub_le_of_entry_norm_le
     Z Q A hM hC hθ hZ hA hclose
   have hid : (compressedBoundaryLM Z A - X) - (P - N) =
       ((compressedBoundaryLM Q A - X) - (P - N)) +
         (compressedBoundaryLM Z A - compressedBoundaryLM Q A) := by
     module
   rw [hid]
-  exact (rectangularTraceNorm_add_le _ _).trans (add_le_add hresidual hperturb)
+  exact (traceNorm_add_le _ _).trans (add_le_add hresidual hperturb)
 
 /-- A certificate tested with an approximate boundary center is sound for the exact
 center after adding the trace norm of the center perturbation. -/
-theorem compressedBoundaryResidual_rectangularTraceNorm_le_of_boundary_center_approximation
+theorem compressedBoundaryResidual_traceNorm_le_of_boundary_center_approximation
     {a s b : Type*} [Fintype a] [Fintype s] [Fintype b]
     [DecidableEq s] [DecidableEq b] {n : ℕ}
     (Z : Matrix ((a × s) × b) (Fin n) ℂ) (A : Matrix (Fin n) (Fin n) ℂ)
     (X Q P N : Matrix (s × b) (s × b) ℂ) {θ ζ : ℝ}
     (hclose : ∀ i j, ‖(X - Q) i j‖ ≤ θ)
-    (hresidual : rectangularTraceNorm
+    (hresidual : traceNorm
       ((compressedBoundaryLM Z A - Q) - (P - N)) ≤ ζ) :
-    rectangularTraceNorm ((compressedBoundaryLM Z A - X) - (P - N)) ≤
+    traceNorm ((compressedBoundaryLM Z A - X) - (P - N)) ≤
       ζ + (Fintype.card (s × b) : ℝ) ^ 2 * θ := by
-  have hcenter : rectangularTraceNorm (X - Q) ≤
+  have hcenter : traceNorm (X - Q) ≤
       (Fintype.card (s × b) : ℝ) ^ 2 * θ :=
-    rectangularTraceNorm_le_card_sq_mul_of_entry_norm_le (X - Q) hclose
-  have hid : (compressedBoundaryLM Z A - X) - (P - N) =
-      ((compressedBoundaryLM Z A - Q) - (P - N)) - (X - Q) := by
-    module
-  rw [hid, sub_eq_add_neg]
-  calc
-    rectangularTraceNorm
-        (((compressedBoundaryLM Z A - Q) - (P - N)) + -(X - Q)) ≤
-      rectangularTraceNorm ((compressedBoundaryLM Z A - Q) - (P - N)) +
-        rectangularTraceNorm (-(X - Q)) := rectangularTraceNorm_add_le _ _
-    _ = rectangularTraceNorm ((compressedBoundaryLM Z A - Q) - (P - N)) +
-        rectangularTraceNorm (X - Q) := by
-      rw [show -(X - Q) = (-1 : ℂ) • (X - Q) by module, rectangularTraceNorm_smul]
-      norm_num
-    _ ≤ ζ + (Fintype.card (s × b) : ℝ) ^ 2 * θ :=
-      add_le_add hresidual hcenter
+    traceNorm_le_card_sq_mul_of_entry_norm_le (X - Q) hclose
+  have htri := traceNorm_sub_le (compressedBoundaryLM Z A - (P - N)) Q X
+  rw [traceNorm_sub_comm Q X] at htri
+  rw [sub_right_comm] at hresidual ⊢
+  linarith
 
 /-- With a Hermitian boundary-net center, the compressed LVV boundary constraint is
 equivalent to an explicit semidefinite feasibility condition.  This is the constraint in
 LVV13, equation `eq:conv`, `algo53.tex`, lines 472--476, after support compression. -/
-theorem compressedBoundary_rectangularTraceNorm_le_iff_exists_posSemidef_sub
+theorem compressedBoundary_traceNorm_le_iff_exists_posSemidef_sub
     {a s b : Type*} [Fintype a] [Fintype s] [Fintype b]
     [DecidableEq s] [DecidableEq b] {n : ℕ}
     (Z : Matrix ((a × s) × b) (Fin n) ℂ) {σ : Matrix (Fin n) (Fin n) ℂ}
     (hσ : σ.IsHermitian) (X : Matrix (s × b) (s × b) ℂ) (hX : X.IsHermitian)
     (η : ℝ) :
-    rectangularTraceNorm (compressedBoundaryLM Z σ - X) ≤ η ↔
+    traceNorm (compressedBoundaryLM Z σ - X) ≤ η ↔
       ∃ P N : Matrix (s × b) (s × b) ℂ,
         P.PosSemidef ∧ N.PosSemidef ∧ compressedBoundaryLM Z σ - X = P - N ∧
           P.trace.re + N.trace.re ≤ η :=
-  hermitian_rectangularTraceNorm_le_iff_exists_posSemidef_sub
+  hermitian_traceNorm_le_iff_exists_posSemidef_sub
     ((compressedBoundaryLM_isHermitian Z hσ).sub hX) η
 
 /-- The explicit semidefinite system for the compressed LVV boundary problem at an
@@ -563,7 +519,7 @@ def IsCompressedBoundarySDPFeasibleAtEnergy
 The density variable has trace norm one, while each auxiliary positive-semidefinite
 variable has trace norm at most the boundary budget.  Feasibility itself forces this
 budget to be nonnegative. -/
-theorem IsCompressedBoundarySDPFeasibleAtEnergy.rectangularTraceNorm_bounds
+theorem IsCompressedBoundarySDPFeasibleAtEnergy.traceNorm_bounds
     {a s b : Type*} [Fintype a] [Fintype s] [Fintype b]
     [DecidableEq s] [DecidableEq b] {n : ℕ}
     {Z : Matrix ((a × s) × b) (Fin n) ℂ}
@@ -571,14 +527,14 @@ theorem IsCompressedBoundarySDPFeasibleAtEnergy.rectangularTraceNorm_bounds
     {η E : ℝ} {σ : Matrix (Fin n) (Fin n) ℂ}
     {P N : Matrix (s × b) (s × b) ℂ}
     (h : IsCompressedBoundarySDPFeasibleAtEnergy Z K X η E σ P N) :
-    0 ≤ η ∧ rectangularTraceNorm σ = 1 ∧
-      rectangularTraceNorm P ≤ η ∧ rectangularTraceNorm N ≤ η := by
+    0 ≤ η ∧ traceNorm σ = 1 ∧
+      traceNorm P ≤ η ∧ traceNorm N ≤ η := by
   rcases h with ⟨hσ, hσtrace, hP, hN, _hresidual, hbudget, _henergy⟩
   have hPtrace : 0 ≤ P.trace.re := (Complex.nonneg_iff.mp hP.trace_nonneg).1
   have hNtrace : 0 ≤ N.trace.re := (Complex.nonneg_iff.mp hN.trace_nonneg).1
-  rw [rectangularTraceNorm_eq_re_trace_of_posSemidef hσ,
-    rectangularTraceNorm_eq_re_trace_of_posSemidef hP,
-    rectangularTraceNorm_eq_re_trace_of_posSemidef hN, hσtrace]
+  rw [traceNorm_eq_re_trace_of_posSemidef hσ,
+    traceNorm_eq_re_trace_of_posSemidef hP,
+    traceNorm_eq_re_trace_of_posSemidef hN, hσtrace]
   norm_num
   constructor
   · linarith
@@ -598,9 +554,9 @@ theorem IsCompressedBoundarySDPFeasibleAtEnergy.entry_norm_bounds
     (∀ i j, ‖σ i j‖ ≤ 1) ∧
       (∀ i j, ‖P i j‖ ≤ η) ∧ ∀ i j, ‖N i j‖ ≤ η := by
   classical
-  obtain ⟨_hη, hσ, hP, hN⟩ := h.rectangularTraceNorm_bounds
-  exact ⟨fun i j ↦ (norm_apply_le_rectangularTraceNorm σ i j).trans_eq hσ,
-    fun i j ↦ (norm_apply_le_rectangularTraceNorm P i j).trans hP,
-    fun i j ↦ (norm_apply_le_rectangularTraceNorm N i j).trans hN⟩
+  obtain ⟨_hη, hσ, hP, hN⟩ := h.traceNorm_bounds
+  exact ⟨fun i j ↦ (norm_apply_le_traceNorm σ i j).trans_eq hσ,
+    fun i j ↦ (norm_apply_le_traceNorm P i j).trans hP,
+    fun i j ↦ (norm_apply_le_traceNorm N i j).trans hN⟩
 
 end BoundarySDP

@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.KrausMap.KrausAction
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Channel.KrausMap.KrausAction
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Gauge normalizations for finite Kraus families
@@ -30,6 +32,8 @@ trace-preserving and unital gauge normalizations.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 6.2][Wolf2012QChannels]
 -/
 
+@[expose] public section
+
 section GaugeConjugation
 
 /-!
@@ -38,7 +42,7 @@ section GaugeConjugation
 The general trace-preserving normalisation: conjugating a Kraus family by an
 invertible gauge whose Gram matrix is a fixed point of the conjugate-transposed
 Kraus map yields a trace-preserving family. The `ρ^{1/2}` specialization lives
-in `TNLean.Channel.KrausGauge`.
+in `QICLean.Channel.Irreducible.KrausGauge`.
 -/
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
@@ -77,6 +81,30 @@ theorem gauged_isTP_of_map_conjTranspose_fixedPoint
   simp_rw [h_term]
   rw [← Finset.sum_mul, ← Finset.mul_sum, h_sum_eq, ← hStS]
   simp [Matrix.mul_assoc, hStinv_mul, hSmul_inv]
+
+/-- **Unital normalisation from a Kraus-map fixed point, general gauge.**
+
+If `S` is invertible with `S * Sᴴ = ρ` and `ρ` is fixed by the Kraus map
+`X ↦ ∑ i, K i * X * (K i)ᴴ`, then the gauged family `i ↦ S⁻¹ * K i * S` is
+unital. This is the right-canonical analogue of
+`gauged_isTP_of_map_conjTranspose_fixedPoint`. -/
+theorem gauged_isUnital_of_map_fixedPoint
+    (K : ι → Matrix n n ℂ) (S ρ : Matrix n n ℂ)
+    (hS_det : IsUnit S.det)
+    (hSS : S * Sᴴ = ρ)
+    (hfix : map K ρ = ρ) :
+    IsUnital (fun i => S⁻¹ * K i * S) := by
+  have hSh_det : IsUnit (Sᴴ).det := by
+    simpa only [Matrix.det_conjTranspose] using IsUnit.star hS_det
+  have htp := gauged_isTP_of_map_conjTranspose_fixedPoint (fun i => (K i)ᴴ) Sᴴ ρ hSh_det
+    (by simpa only [Matrix.conjTranspose_conjTranspose] using hSS)
+    (by simpa only [Matrix.conjTranspose_conjTranspose] using hfix)
+  have hterm : ∀ i : ι,
+      (Sᴴ * (K i)ᴴ * (Sᴴ)⁻¹)ᴴ * (Sᴴ * (K i)ᴴ * (Sᴴ)⁻¹) =
+        (S⁻¹ * K i * S) * (S⁻¹ * K i * S)ᴴ := fun i => by
+    simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_nonsing_inv,
+      Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+  simpa only [IsTP, IsUnital, hterm] using htp
 
 end Kraus
 
@@ -244,5 +272,29 @@ theorem unitalGauge_isUnital_of_map_fixedPoint
   change ∑ i : ι,
     spectralUnitalGauge K 1 ρ i * (spectralUnitalGauge K 1 ρ i)ᴴ = 1 at h
   simpa [spectralUnitalGauge] using h
+
+/-- A normalized trace factor is fixed by the adjoint Kraus map.
+This is the left fixed-point equation used in CPSV17, Proposition IV.5,
+lines 747–752 and 798–802. -/
+theorem mapLM_conjTranspose_eq_self_of_eq_trace_smul {ι : Type*} [Fintype ι] {D : ℕ}
+    (A : ι → Matrix (Fin D) (Fin D) ℂ)
+    (L R : Matrix (Fin D) (Fin D) ℂ)
+    (htr : Matrix.trace (L * R) = 1)
+    (hmap : ∀ X, Kraus.mapLM A X = Matrix.trace (L * X) • R) :
+    Kraus.mapLM (fun i ↦ (A i)ᴴ) L = L := by
+  apply Matrix.ext_iff_trace_mul_right.mpr
+  exact fun X ↦ (Kraus.trace_mul_mapLM_adjoint A rfl L X).symm.trans (by
+    simp only [hmap, Matrix.mul_smul, Matrix.trace_smul, htr, smul_eq_mul, mul_one])
+
+/-- The square-root gauge of the left trace factor is trace preserving.
+Source: CPSV17, Proposition IV.5, lines 798–802. -/
+theorem tpGauge_isTP_of_mapLM_eq_trace_smul {ι : Type*} [Fintype ι] {D : ℕ}
+    (A : ι → Matrix (Fin D) (Fin D) ℂ)
+    (L R : Matrix (Fin D) (Fin D) ℂ) (hL : L.PosDef)
+    (htr : Matrix.trace (L * R) = 1)
+    (hmap : ∀ X, Kraus.mapLM A X = Matrix.trace (L * X) • R) :
+    Kraus.IsTP (Kraus.tpGauge A L) := by
+  exact Kraus.tpGauge_isTP_of_map_conjTranspose_fixedPoint A L hL
+    (mapLM_conjTranspose_eq_self_of_eq_trace_smul A L R htr hmap)
 
 end Kraus

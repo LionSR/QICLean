@@ -3,8 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.Semigroup.RelaxationConditions
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Semigroup.Kernel
 import QICLean.Channel.Semigroup.Primitivity.MainTheorem
-import QICLean.Channel.Semigroup.RelaxationConditions
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+import QICLean.Channel.Semigroup.ReducibleQDS.Equivalence
 
 /-!
 # Wolf Corollary 7.2 — Necessary conditions for relaxation
@@ -13,6 +19,8 @@ This file packages the three algebraic criteria of Wolf, Corollary 7.2, with
 the faithful stationary state and global relaxation conclusion obtained from
 Propositions 7.5 and 7.6.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
 open Matrix Finset Module
@@ -36,22 +44,14 @@ theorem not_isReducibleQDS_iff_exists_irreducible_time
   · intro hNotReducible
     obtain ⟨t₀, ht₀, hfixed⟩ :=
       exists_pos_expSemigroup_fixedPoint_iff_generator_apply_eq_zero L
-    refine ⟨t₀, ht₀, ?_⟩
-    intro P hP hP_pres
-    by_cases hP_zero : P = 0
-    · exact Or.inl hP_zero
-    by_cases hP_one : P = 1
-    · exact Or.inr hP_one
-    exfalso
+    refine ⟨t₀, ht₀, fun P hP hP_pres ↦ by_contra fun h ↦ hNotReducible ?_⟩
+    obtain ⟨hP_zero, hP_one⟩ := not_or.1 h
+    have hCh := hGKSL t₀ ht₀.le
     obtain ⟨ρ, hρ_density, hρ_corner, hρ_fixed⟩ :=
-      IsChannel.exists_fixed_density_of_preserves_compression
-        (E := expSemigroup L t₀) (hGKSL t₀ ht₀.le) hP hP_zero hP_pres
-    have hKernel : HasRankDeficientKernelElement L :=
-      ⟨ρ, hρ_density, ⟨P, ⟨hP, hP_zero, hP_one⟩, hρ_corner⟩,
-        (hfixed ρ).1 hρ_fixed⟩
-    have hInvariant : HasInvariantCompression L :=
-      (wolf_prop_7_6_full_equivalence hGKSL).2.1.mp hKernel
-    exact hNotReducible hInvariant
+      IsPositiveMap.exists_fixed_density_of_preserves_compression
+        (expSemigroup L t₀) hCh.pos hCh.tp hP hP_zero hP_pres
+    exact (wolf_prop_7_6_full_equivalence hGKSL).2.1.mp
+      ⟨ρ, hρ_density, ⟨P, ⟨hP, hP_zero, hP_one⟩, hρ_corner⟩, (hfixed ρ).1 hρ_fixed⟩
   · rintro ⟨t₀, ht₀, hirreducible⟩ hReducible
     obtain ⟨P, hP, hP_pres⟩ := hReducible
     rcases hirreducible P hP.1 (hP_pres t₀ ht₀.le) with hP_zero | hP_one
@@ -70,13 +70,11 @@ theorem relaxation_and_simple_kernel_of_not_isReducibleQDS
       RelaxesTo (expSemigroup L) ρInf ∧ HasSimpleKernel L ρInf := by
   obtain ⟨t₀, ht₀, hirreducible⟩ :=
     (not_isReducibleQDS_iff_exists_irreducible_time hGKSL).1 hNotReducible
-  apply relaxation_and_simple_kernel_of_irreducible_time
-    L (expSemigroup L)
-  · exact ⟨expSemigroup_isContinuousDynSemigroup L, hGKSL⟩
-  · intro _ _
-    rfl
-  · exact ht₀
-  · exact hirreducible
+  have hT : IsQuantumDynSemigroup (expSemigroup L) :=
+    ⟨expSemigroup_isContinuousDynSemigroup L, hGKSL⟩
+  obtain ⟨σ, hσ_mem, hσ⟩ :=
+    exists_hasSimpleKernel_of_irreducible_time hT (fun _ _ ↦ rfl) ht₀ hirreducible
+  exact ⟨σ, hσ.relaxesTo hσ_mem hT fun _ _ ↦ rfl, hσ⟩
 
 /-- Wolf, Corollary 7.2(1): if the Lindblad operators together with `κ`
 generate the full matrix algebra, the semigroup relaxes to a faithful

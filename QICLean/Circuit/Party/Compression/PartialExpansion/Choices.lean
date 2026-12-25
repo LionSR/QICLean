@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Source.Locations
+module
+
+public import QICLean.Circuit.Party.Source.Locations
 
 /-!
 # Choices of a partial expansion as labels at touched gate occurrences
@@ -50,6 +52,8 @@ Adapted from TNLean, `TNLean/Lattice/Compression/TouchedLabels.lean`,
 `TNLean/Lattice/Compression/SourceCircuitChoiceAt.lean` at commit `a05f5d6d0a` (Apache-2.0).
 -/
 
+@[expose] public section
+
 namespace QuantumCircuit.Party
 
 variable {P : Type} [DecidableEq P]
@@ -73,30 +77,6 @@ def choiceAt : {X Y : P → Type} → (w : SourceCircuit X Y) → Choices A w �
     | Sum.inr g => choiceAt c' ξ.2 g
 
 variable {X Y Z : P → Type}
-
-/-- At a gate, the selected label is the label chosen at the gate. -/
-theorem choiceAt_gate [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] (D : Finset P)
-    (hY : ∀ s ∉ D, Y s = X s) (g : PreparedGate D X Y)
-    (ξ : Choices A (PartyCircuit.gate D hY g : SourceCircuit X Y)) (o : Unit)
-    (h : IsTouched A (PartyCircuit.gate D hY g : SourceCircuit X Y) o) :
-    choiceAt A (PartyCircuit.gate D hY g : SourceCircuit X Y) ξ o h = choiceLabel A hY g h ξ :=
-  rfl
-
-/-- An occurrence of the first part of a composition keeps its selected label. -/
-@[simp] theorem choiceAt_comp_inl [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
-    (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
-    (ξ : Choices A (PartyCircuit.comp w w')) (g : w.gateLocations)
-    (h : IsTouched A (PartyCircuit.comp w w') (Sum.inl g)) :
-    choiceAt A (PartyCircuit.comp w w') ξ (Sum.inl g) h = choiceAt A w ξ.1 g h :=
-  rfl
-
-/-- An occurrence of the second part of a composition keeps its selected label. -/
-@[simp] theorem choiceAt_comp_inr [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
-    (w : SourceCircuit X Y) (w' : SourceCircuit Y Z)
-    (ξ : Choices A (PartyCircuit.comp w w')) (g : w'.gateLocations)
-    (h : IsTouched A (PartyCircuit.comp w w') (Sum.inr g)) :
-    choiceAt A (PartyCircuit.comp w w') ξ (Sum.inr g) h = choiceAt A w' ξ.2 g h :=
-  rfl
 
 /-- Whether an occurrence is touched is decidable. -/
 instance instDecidablePredIsTouched (w : SourceCircuit X Y) : DecidablePred (IsTouched A w) :=
@@ -212,9 +192,9 @@ instance instFintypeNonemptyGateLocations (w : SourceCircuit X Y) :
 nonempty cell; no label is requested at an empty cell. Source: `04-compression.tex`,
 lines 351–381 and 565–573. -/
 def allChoicesNonemptyLabelsEquiv (w : SourceCircuit X Y) :
-    Choices (fun _ ↦ true) w ≃ ((g : w.nonemptyGateLocations) → w.branchLabels g.1) :=
+    Choices (fun _ ↦ true) w ≃ ((g : w.nonemptyGateLocations) → w.branchLabels g.val) :=
   (choicesTouchedLabelsEquiv (fun _ ↦ true) w).trans
-    { toFun := fun ξ g ↦ ξ g.1 ((isTouched_all_iff w g.1).mpr g.2)
+    { toFun := fun ξ g ↦ ξ g.val ((isTouched_all_iff w g.val).mpr g.property)
       invFun := fun ξ g hg ↦ ξ ⟨g, (isTouched_all_iff w g).mp hg⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
@@ -224,19 +204,19 @@ lines 351–381. -/
 theorem allChoicesNonemptyLabelsEquiv_apply (w : SourceCircuit X Y)
     (ξ : Choices (fun _ ↦ true) w) (g : w.nonemptyGateLocations) :
     allChoicesNonemptyLabelsEquiv w ξ g =
-      choiceAt (fun _ ↦ true) w ξ g.1 ((isTouched_all_iff w g.1).mpr g.2) :=
+      choiceAt (fun _ ↦ true) w ξ g.val ((isTouched_all_iff w g.val).mpr g.property) :=
   rfl
 
 /-- A chosen party of the cell of an occurrence with a nonempty cell. Source: Theorem 5.2,
 `04-compression.tex`, lines 565–579. -/
 noncomputable def sourceGateRoot (w : SourceCircuit X Y) (g : w.nonemptyGateLocations) : P :=
-  g.2.choose
+  g.property.choose
 
 /-- The chosen party lies in the cell of the occurrence. Source: Theorem 5.2,
 `04-compression.tex`, lines 565–579. -/
 theorem sourceGateRoot_mem (w : SourceCircuit X Y) (g : w.nonemptyGateLocations) :
-    sourceGateRoot w g ∈ w.participants g.1 :=
-  g.2.choose_spec
+    sourceGateRoot w g ∈ w.participants g.val :=
+  g.property.choose_spec
 
 end SourceCircuit
 

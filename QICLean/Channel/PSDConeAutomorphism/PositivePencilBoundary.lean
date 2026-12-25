@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.KrausMap.KrausRank
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.Topology.Order.Compact
+public import QICLean.Algebra.Matrix.MatrixRankBaseChange
 import QICLean.Analysis.Optimization.HermitianMatrixCone
-import QICLean.Channel.Choi.Jamiolkowski
-import QICLean.Channel.KrausMap.KrausRank
 import QICLean.Channel.PSDConeAutomorphism.CyclicCornerPerturbation
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Topology.Order.Compact
 
 /-!
 # Rank reduction at the boundary of a positive matrix pencil
@@ -26,6 +28,8 @@ its Choi-face coordinates remain explicit hypotheses.
 Adapted from TNLean, `TNLean/Algebra/PositivePencilBoundary.lean` at commit
 `841877a27d` (Apache-2.0; imports updated for QICLean).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Matrix.Norms.Frobenius Topology
 open SemidefiniteProgram Topology
@@ -123,22 +127,6 @@ theorem exists_posSemidef_rank_lt_on_trace_zero_line {D : ℕ}
   change (F t).rank < A.rank
   omega
 
-private theorem rank_isometric_congruence {α : Type*} [Fintype α]
-    {r : ℕ} (V : Matrix α (Fin r) ℂ) (hV : Vᴴ * V = 1)
-    (B : Matrix (Fin r) (Fin r) ℂ) : (V * B * Vᴴ).rank = B.rank := by
-  have hRecover : Vᴴ * (V * B * Vᴴ) * V = B := by
-    calc
-      Vᴴ * (V * B * Vᴴ) * V = (Vᴴ * V) * B * (Vᴴ * V) := by
-        simp only [Matrix.mul_assoc]
-      _ = B := by rw [hV, Matrix.one_mul, Matrix.mul_one]
-  apply le_antisymm
-  · exact (Matrix.rank_mul_le_left (V * B) Vᴴ).trans (Matrix.rank_mul_le_right V B)
-  · calc
-      B.rank = (Vᴴ * (V * B * Vᴴ) * V).rank := congrArg Matrix.rank hRecover.symm
-      _ ≤ (V * B * Vᴴ).rank :=
-        (Matrix.rank_mul_le_left (Vᴴ * (V * B * Vᴴ)) V).trans
-          (Matrix.rank_mul_le_right Vᴴ (V * B * Vᴴ))
-
 /-- A trace-zero Hermitian direction inside an isometrically represented
 positive face reaches a matrix of smaller rank. The ambient matrix may
 be singular. The isometry and face coordinates are supplied explicitly;
@@ -161,9 +149,9 @@ theorem exists_posSemidef_rank_lt_on_isometric_face {D r : ℕ}
   · calc
       (V * G * Vᴴ + t • (V * J * Vᴴ)).rank = (G + t • J).rank := by
         rw [← hExpand]
-        exact rank_isometric_congruence V hV _
+        exact Matrix.rank_mul_mul_eq_of_mul_eq_one hV hV _
       _ < G.rank := hRank
-      _ = (V * G * Vᴴ).rank := (rank_isometric_congruence V hV G).symm
+      _ = (V * G * Vᴴ).rank := (Matrix.rank_mul_mul_eq_of_mul_eq_one hV hV G).symm
 
 end Matrix
 
@@ -176,8 +164,8 @@ private theorem exists_channel_choiRank_lt_on_supported_line
     (V : Matrix (Fin D × Fin D) (Fin r) ℂ) (hV : Vᴴ * V = 1)
     (G J : Matrix (Fin r) (Fin r) ℂ) (hG : G.PosDef)
     (hJ : J.IsHermitian) (hJne : J ≠ 0)
-    (hChoiF : ChoiJamiolkowski.choiMatrix F = V * G * Vᴴ)
-    (hChoiK : ChoiJamiolkowski.choiMatrix K = V * J * Vᴴ) :
+    (hChoiF : ChoiRectangular.choiMatrix F = V * G * Vᴴ)
+    (hChoiK : ChoiRectangular.choiMatrix K = V * J * Vᴴ) :
     ∃ t : ℝ, t ≠ 0 ∧ IsChannel (F + (t : ℂ) • K) ∧
       choiRank (F + (t : ℂ) • K) < choiRank F := by
   have hTP (c : ℂ) : IsTracePreservingMap (F + c • K) := by
@@ -185,29 +173,30 @@ private theorem exists_channel_choiRank_lt_on_supported_line
     simp only [LinearMap.add_apply, LinearMap.smul_apply, Matrix.trace_add,
       Matrix.trace_smul, hF.tp X, hTrace X, smul_zero, add_zero]
   have hTraceJ : J.trace = 0 := by
-    have h := ChoiJamiolkowski.trace_choiMatrix_of_tp (NeZero.pos D)
+    have h := ChoiRectangular.trace_choiMatrix_of_tracePreserving
       (F + (1 : ℂ) • K) (hTP 1)
-    rw [one_smul, ChoiJamiolkowski.choiMatrix_add, Matrix.trace_add,
-      ChoiJamiolkowski.trace_choiMatrix_of_tp (NeZero.pos D) F hF.tp,
-      hChoiK, Matrix.trace_mul_cycle, hV, Matrix.one_mul] at h
+    rw [one_smul, ChoiRectangular.choiMatrix_add, Matrix.trace_add,
+      ChoiRectangular.trace_choiMatrix_of_tracePreserving F hF.tp] at h
+    change (1 : ℂ) + (ChoiRectangular.choiMatrix K).trace = 1 at h
+    rw [hChoiK, Matrix.trace_mul_cycle, hV, Matrix.one_mul] at h
     exact add_left_cancel (h.trans (add_zero (1 : ℂ)).symm)
   obtain ⟨t, ht, hPSD, hRank⟩ :=
     Matrix.exists_posSemidef_rank_lt_on_trace_zero_line hG hJ hJne hTraceJ
-  have hChoi : ChoiJamiolkowski.choiMatrix (F + (t : ℂ) • K) =
+  have hChoi : ChoiRectangular.choiMatrix (F + (t : ℂ) • K) =
       V * (G + t • J) * Vᴴ := by
-    rw [ChoiJamiolkowski.choiMatrix_add, ChoiJamiolkowski.choiMatrix_smul,
+    rw [ChoiRectangular.choiMatrix_add, ChoiRectangular.choiMatrix_smul,
       hChoiF, hChoiK]
     simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul,
       Complex.coe_smul]
   have hChannel : IsChannel (F + (t : ℂ) • K) := by
-    refine ⟨(ChoiJamiolkowski.cp_iff_choi_posSemidef _).mpr ?_, hTP _⟩
+    refine ⟨(ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef _).mpr ?_, hTP _⟩
     rw [hChoi]
     exact hPSD.mul_mul_conjTranspose_same V
   refine ⟨t, ht, hChannel, ?_⟩
-  change (ChoiJamiolkowski.choiMatrix (F + (t : ℂ) • K)).rank <
-    (ChoiJamiolkowski.choiMatrix F).rank
-  rw [hChoi, hChoiF, Matrix.rank_isometric_congruence V hV,
-    Matrix.rank_isometric_congruence V hV]
+  change (ChoiRectangular.choiMatrix (F + (t : ℂ) • K)).rank <
+    (ChoiRectangular.choiMatrix F).rank
+  rw [hChoi, hChoiF, Matrix.rank_mul_mul_eq_of_mul_eq_one hV hV,
+    Matrix.rank_mul_mul_eq_of_mul_eq_one hV hV]
   exact hRank
 
 /-- An annihilating direction supported inside a channel's Choi face gives
@@ -225,8 +214,8 @@ theorem exists_channel_choiRank_lt_of_supported_annihilating_direction
     (V : Matrix (Fin D × Fin D) (Fin r) ℂ) (hV : Vᴴ * V = 1)
     (G J : Matrix (Fin r) (Fin r) ℂ) (hG : G.PosDef)
     (hJ : J.IsHermitian) (hJne : J ≠ 0)
-    (hChoiF : ChoiJamiolkowski.choiMatrix F = V * G * Vᴴ)
-    (hChoiK : ChoiJamiolkowski.choiMatrix K = V * J * Vᴴ) :
+    (hChoiF : ChoiRectangular.choiMatrix F = V * G * Vᴴ)
+    (hChoiK : ChoiRectangular.choiMatrix K = V * J * Vᴴ) :
     ∃ t : ℝ, t ≠ 0 ∧ IsChannel (F + (t : ℂ) • K) ∧
       choiRank (F + (t : ℂ) • K) < choiRank F ∧
       (∀ p : ℕ, 2 ≤ p → (F + (t : ℂ) • K) ^ p = F ^ p) := by
@@ -255,8 +244,8 @@ theorem exists_channel_choiRank_lt_of_supported_anticommuting_direction
     (V : Matrix (Fin D × Fin D) (Fin r) ℂ) (hV : Vᴴ * V = 1)
     (G J : Matrix (Fin r) (Fin r) ℂ) (hG : G.PosDef)
     (hJ : J.IsHermitian) (hJne : J ≠ 0)
-    (hChoiF : ChoiJamiolkowski.choiMatrix F = V * G * Vᴴ)
-    (hChoiK : ChoiJamiolkowski.choiMatrix K = V * J * Vᴴ) :
+    (hChoiF : ChoiRectangular.choiMatrix F = V * G * Vᴴ)
+    (hChoiK : ChoiRectangular.choiMatrix K = V * J * Vᴴ) :
     ∃ t : ℝ, t ≠ 0 ∧ IsChannel (F + (t : ℂ) • K) ∧
       choiRank (F + (t : ℂ) • K) < choiRank F ∧
       (∀ p : ℕ, 2 ≤ p → (F + (t : ℂ) • K) ^ p = F ^ p) := by

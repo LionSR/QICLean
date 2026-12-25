@@ -3,19 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Word.WordMultiplicity
-import Mathlib.Algebra.Polynomial.Coeff
-import Mathlib.Algebra.Order.Antidiag.Pi
-import Mathlib.Algebra.BigOperators.Finsupp.Basic
+module
+
+public import QICLean.Algebra.Word.WordMultiplicity
+public import Mathlib.Algebra.Order.Antidiag.Pi
+public import Mathlib.Algebra.BigOperators.Finsupp.Basic
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Logic.Equiv.Set
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Algebra.MvPolynomial.Basic
 import QICLean.Algebra.Polynomial.FiniteMonomialInterpolation
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Logic.Equiv.Fin.Basic
 import QICLean.Algebra.Polynomial.IntegerGridInterpolation
-import Mathlib.Algebra.MvPolynomial.Eval
-import Mathlib.Logic.Equiv.Set
-import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Two distinguished frequencies in the original coefficient family
@@ -32,6 +34,8 @@ It also contains the following results.
 * `MvPolynomial.twoMarkerOrdinaryLabels`, `Polynomial.exists_twoWindow_wordCoefficient_recovery`:
   common scalar recovery of two marked word coefficients.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

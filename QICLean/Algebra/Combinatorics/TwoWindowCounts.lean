@@ -3,18 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Finsupp.Multiset
+module
+
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Algebra.Group.Nat.Defs
+public import Mathlib.Data.Nat.Basic
+public import Mathlib.Data.Nat.Dist
+public import Mathlib.Data.Nat.Sqrt
+public import Mathlib.Data.Fintype.Prod
+public import QICLean.Init.EmptyIndex
 import Mathlib.Data.Nat.Choose.Bounds
 import Mathlib.Data.Sym.Card
-import Mathlib.SetTheory.Cardinal.Finite
-import Mathlib.Algebra.Group.Nat.Defs
-import Mathlib.Data.Nat.Basic
-import Mathlib.Data.Nat.Dist
-import Mathlib.Data.Nat.Sqrt
-import Mathlib.Data.Fintype.Prod
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Tactic.Linarith
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Finsupp.Multiset
 
 /-!
 # Counting frequency vectors with two prescribed coordinates
@@ -54,6 +57,8 @@ Proposition 5.7 (`prop:Cheby-AGSP-eff`), lines 1324–1332.
 Moved from TNLean, `TNLean/Algebra/FrequencyCounts.lean` and
 `TNLean/Algebra/TwoWindowRankBounds.lean` at commit `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -293,8 +298,8 @@ private theorem aklv_frequency_term_le {q ell s r u k : ℕ}
         q ^ (2 * k + 2 * Nat.dist (u + 1) (s / 2)) ≤
       (q * (ell + 1)) ^ (3 * s + 6 * (ell / s) + 2) := by
   let B := q * (ell + 1)
-  have hbase : ell + 1 ≤ B := by dsimp [B]; nlinarith
-  have hqB : q ≤ B := by dsimp [B]; nlinarith
+  have hbase : ell + 1 ≤ B := by dsimp [B]; nlinarith only [hq]
+  have hqB : q ≤ B := by dsimp [B]; nlinarith only
   have hB : 1 ≤ B := le_trans hq hqB
   have hkell : k ≤ ell := hk.trans ((Nat.div_le_self r s).trans hr)
   have hkdiv : k ≤ ell / s := hk.trans (Nat.div_le_div_right hr)
@@ -309,7 +314,7 @@ private theorem aklv_frequency_term_le {q ell s r u k : ℕ}
     calc
       _ ≤ (r + k + 1) ^ (2 * k + 1) := Nat.choose_le_pow _ _
       _ ≤ ((ell + 1) ^ 2) ^ (2 * k + 1) :=
-        Nat.pow_le_pow_left (by nlinarith) _
+        Nat.pow_le_pow_left (by nlinarith only [hr, hkell]) _
       _ ≤ (B ^ 2) ^ (2 * k + 1) :=
         Nat.pow_le_pow_left (Nat.pow_le_pow_left hbase 2) _
       _ = B ^ (4 * k + 2) := by rw [← pow_mul]; congr 1; omega
@@ -332,10 +337,10 @@ theorem aklv_frequency_sum_le {q ell s r : ℕ} (hq : 1 ≤ q)
       (q * (ell + 1)) ^ (3 * s + 6 * (ell / s) + 4) := by
   let B := q * (ell + 1)
   let e := 3 * s + 6 * (ell / s) + 2
-  have hbase : ell + 1 ≤ B := by dsimp [B]; nlinarith
+  have hbase : ell + 1 ≤ B := by dsimp [B]; nlinarith only [hq]
   have hcount : s * (r / s + 1) ≤ B ^ 2 := by
     have := (Nat.div_le_self r s).trans hr
-    have hsmall : s * (r / s + 1) ≤ (ell + 1) ^ 2 := by nlinarith
+    have hsmall : s * (r / s + 1) ≤ (ell + 1) ^ 2 := by nlinarith only [hwidth, this]
     exact hsmall.trans (Nat.pow_le_pow_left hbase 2)
   calc
     _ ≤ ∑ _b : Fin s × Fin (r / s + 1), B ^ e := by
@@ -356,7 +361,7 @@ theorem aklv_effective_width_bounds {ell s : ℕ} (hell : 1 ≤ ell) (hs : 1 ≤
   have hn : 1 ≤ Nat.sqrt ell := Nat.sqrt_pos.mpr (by omega)
   have hsq := Nat.sqrt_le' ell
   have htwo := two_mul_le_add_sq (Nat.sqrt ell) (1 : ℕ)
-  have hwidth : 2 * Nat.sqrt ell ≤ ell + 1 := by nlinarith
+  have hwidth : 2 * Nat.sqrt ell ≤ ell + 1 := by linarith
   dsimp only
   refine ⟨le_min hs (by omega), (min_le_right _ _).trans hwidth, ?_⟩
   by_cases h : s ≤ 2 * Nat.sqrt ell
@@ -364,7 +369,7 @@ theorem aklv_effective_width_bounds {ell s : ℕ} (hell : 1 ≤ ell) (hs : 1 ≤
     omega
   · rw [min_eq_right (by omega : 2 * Nat.sqrt ell ≤ s)]
     have hdiv : ell / (2 * Nat.sqrt ell) ≤ Nat.sqrt ell + 1 :=
-      Nat.div_le_of_le_mul (by nlinarith [Nat.sqrt_le_add ell])
+      Nat.div_le_of_le_mul (by linarith [Nat.sqrt_le_add ell])
     calc
       _ ≤ 3 * (2 * Nat.sqrt ell) + 6 * (Nat.sqrt ell + 1) + 5 :=
         Nat.add_le_add_right

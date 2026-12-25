@@ -3,6 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Spectral.LowEnergy.Coordinates
 import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
@@ -20,6 +24,8 @@ These identities support ALVV, arXiv:1602.08828v2, Theorem `t:aisgapless`,
 lines 1027–1041, and Proposition `prop:albootstrap-ld`, lines 1112–1128.
 No spectral gap, simple spectrum or bound on a perturbation is required.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 

@@ -381,13 +381,12 @@ the product positive operators, which is the form used below.
 
 \begin{theorem}[Reduction map at the first level on a separable state]
     \label{thm:is_separable_reduction_one}
-    \lean{Matrix.IsSeparable.tensorMapId_tEta_one,Matrix.IsSeparable.idTensorMap_tEta_one,
+    \lean{Matrix.IsSeparable.tensorMapId_reductionMap_one,
+        Matrix.IsSeparable.idTensorMap_reductionMap_one,
         Matrix.IsSeparable.one_kronecker_traceLeft_sub,
-        Matrix.IsSeparable.traceRight_kronecker_one_sub,
-        Matrix.IsSeparable.tensorMapId_tEta_one_posSemidef,
-        Matrix.IsSeparable.idTensorMap_tEta_one_posSemidef}
+        Matrix.IsSeparable.traceRight_kronecker_one_sub}
     \leanok
-    \uses{def:is_separable,def:t_eta,thm:reduction_map_one_positive}
+    \uses{def:is_separable,def:reduction_map,thm:reduction_map_one_positive}
     Applying the first-level reduction $T_1(X)=\tr(X) I-X$ to either
     nonzero factor of a separable matrix preserves separability. In
     particular, the residuals in \cite[Eqs.~(9)--(10)]{Horodecki1999Reduction},
@@ -395,8 +394,8 @@ the product positive operators, which is the form used below.
     $\rho_1\otimes I-\rho$ are separable, hence positive semidefinite.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:local_positive_preserves_separable,thm:tensor_map_id_t_eta,
-        lem:id_tensor_map_t_eta,thm:is_separable_pos_semidef}
+    \uses{thm:local_positive_preserves_separable,thm:tensor_map_id_reduction,
+        lem:id_tensor_map_reduction,thm:is_separable_pos_semidef}
     Apply local preservation for the positive map $T_1$ on each factor.
     The marginal identities give
     \[
@@ -528,8 +527,7 @@ the product positive operators, which is the form used below.
         Matrix.symmetricTransposeDepolarizing_isEntanglementBreaking,
         Matrix.not_exists_referenceReplacementBound_modulus_entanglementBreaking}
     \leanok
-    \uses{def:entanglement_breaking_map,def:symmetric_transpose_depolarizing,
-        def:reference_replacement_bound,def:trace_memory_coefficient,def:is_kraus_cptp}
+    \uses{def:entanglement_breaking_map, def:symmetric_transpose_depolarizing, def:reference_replacement_bound, def:trace_memory_coefficient, def:channel}
     The symmetric Werner--Holevo channel breaks entanglement, as at the
     symmetric endpoint of
     \cite[Theorem~II.9]{PandeyPaulsenPrakashRahaman2018EBRank}.

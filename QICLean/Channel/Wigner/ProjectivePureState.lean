@@ -3,11 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.LinearAlgebra.Projectivization.Basic
+module
+
+public import Mathlib.LinearAlgebra.Projectivization.Basic
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import Mathlib.LinearAlgebra.UnitaryGroup
 import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Channel.KrausMap.WolfProps
 import QICLean.Spectral.Eigenvalue.HermitianSpectrumMultiplicity
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Projective rays as normalized pure-state matrices
@@ -16,13 +22,8 @@ This module identifies a ray in a finite-dimensional complex Hilbert space with
 its normalized rank-one matrix. This is the pure-state model and transition
 probability used in Wolf, Chapter 1, lines 277--285.
 
-The pinned Mathlib provides `Projectivization.Basic`, `Projectivization.Action`,
-and semilinear `Projectivization.map`, but it does not yet provide the
-`TransitionProbability`, projective unitary, coordinate-conjugation, or Wigner
-rigidity modules available in the separately staged `zblore/csd-lean4`
-development. Accordingly, this module supplies only the finite-coordinate
-ray-to-matrix identification and its two elementary actions; it does not restate or prove
-Wigner rigidity.
+It also defines the action of unitaries and of coordinatewise conjugation on rays. Wigner's theorem
+is in `QICLean.Channel.Wigner.Rigidity`.
 
 ## Main declarations
 
@@ -39,6 +40,8 @@ Wigner rigidity.
 * `Projectivization.exists_pureStateMatrix_eq_of_isHermitian_charpoly_eq`: pure-state matrices from
   characteristic polynomials.
 -/
+
+@[expose] public section
 
 open scoped LinearAlgebra.Projectivization Matrix
 
@@ -185,7 +188,7 @@ theorem trace_pureStateMatrix_mul_pureStateMatrix
     pureStateMatrix_eq_normalizedPureStateMatrix_rep]
   simpa only [transitionProbability] using
     trace_normalizedPureStateMatrix_mul_normalizedPureStateMatrix
-      p.rep q.rep p.rep_nonzero q.rep_nonzero
+      p.rep q.rep p.rep_ne_zero q.rep_ne_zero
 
 /-- The transition probability evaluated on arbitrary nonzero representatives.
 This is the representative-invariance formula underlying the projective
@@ -221,7 +224,7 @@ theorem pureStateMatrix_injective :
     simpa only [pureStateMatrix_eq_normalizedPureStateMatrix_rep] using hpq.symm
   have hfix : normalizedPureStateMatrix q.rep *ᵥ p.rep = p.rep := by
     rw [hmatrix]
-    exact normalizedPureStateMatrix_mulVec_self p.rep p.rep_nonzero
+    exact normalizedPureStateMatrix_mulVec_self p.rep p.rep_ne_zero
   ext i
   have hi := congrFun hfix i
   simpa only [normalizedPureStateMatrix, Matrix.smul_mulVec, Matrix.vecMulVec_mulVec,

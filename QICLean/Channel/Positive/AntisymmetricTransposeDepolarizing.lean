@@ -1,11 +1,15 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
-import QICLean.Algebra.Hermitian.MaximallyMixed
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Channel.Positive.Examples
-import QICLean.Channel.Positive.StateMinorization
+module
+
+public import QICLean.Algebra.Hermitian.FrameOperator
+public import QICLean.Channel.Positive.Examples
+public import QICLean.Channel.Positive.StateMinorization
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.TraceNormContractivity
 
 /-!
 # Strict contraction without state minorization
@@ -18,6 +22,8 @@ coordinate pure states, including after any number of iterations.
 The channel is the negative endpoint in Datta, Holevo and Suhov,
 *Additivity for transpose depolarizing channels*, equations (5) and (6).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 
@@ -59,13 +65,13 @@ private theorem inv_dimension_sub_one_nonneg (hd : 2 ≤ d) : 0 ≤ q := by
 
 /-- Complete copositivity of the reduction map gives complete positivity
 of the endpoint. -/
-theorem antisymmetricTransposeDepolarizing_isKrausCPTP (hd : 2 ≤ d) :
-    IsKrausCPTP (antisymmetricTransposeDepolarizing d) := by
+theorem antisymmetricTransposeDepolarizing_isChannel (hd : 2 ≤ d) :
+    IsChannel (antisymmetricTransposeDepolarizing d) := by
   have : NeZero d := ⟨by omega⟩
   have hcp : IsCPMap ((reductionMap d 1).comp (transposeLinearMapComplex (Fin d))) :=
     reductionMap_one_isCompletelyCopositiveMap
-  exact isKrausCPTP_of_isKrausCP_trace_preserving
-    ((isKrausCP_iff_isCPMap.mpr hcp).nonneg_smul (inv_dimension_sub_one_nonneg hd))
+  exact IsChannel.mk
+    (hcp.smul_nonneg (inv_dimension_sub_one_nonneg hd))
     (trace_antisymmetricTransposeDepolarizing hd)
 
 private theorem transpose_isometry_on_density_differences {P Q : Mat}
@@ -126,7 +132,7 @@ theorem stateMinorizationMass_antisymmetricTransposeDepolarizing (hd : 2 ≤ d) 
     stateMinorizationMass (antisymmetricTransposeDepolarizing d) = 0 := by
   have : NeZero d := ⟨by omega⟩
   obtain ⟨B, hB, hmax⟩ := exists_stateMinorant_trace_eq_mass
-    (antisymmetricTransposeDepolarizing_isKrausCPTP hd).isKrausCP.isPositiveMap
+    (antisymmetricTransposeDepolarizing_isChannel hd).cp.isPositiveMap
     (trace_antisymmetricTransposeDepolarizing hd)
     (τ := (maximallyMixedOn : Mat)) ⟨maximallyMixedOn_posSemidef, maximallyMixedOn_trace⟩
   rw [eq_zero_of_mem_stateMinorants_antisymmetricTransposeDepolarizing hB,
@@ -136,7 +142,7 @@ theorem stateMinorizationMass_antisymmetricTransposeDepolarizing (hd : 2 ≤ d) 
 private theorem antisymmetricTransposeDepolarizing_mapsTo (hd : 2 ≤ d) :
     Set.MapsTo (antisymmetricTransposeDepolarizing d) (densityMatrices d) (densityMatrices d) := by
   intro P hP
-  exact ⟨(antisymmetricTransposeDepolarizing_isKrausCPTP hd).isKrausCP.map_posSemidef hP.1,
+  exact ⟨(antisymmetricTransposeDepolarizing_isChannel hd).cp.map_posSemidef hP.1,
     (trace_antisymmetricTransposeDepolarizing hd P).trans hP.2⟩
 
 private theorem antisymmetricTransposeDepolarizing_pow_mapsTo (hd : 2 ≤ d) (n : ℕ) :
@@ -223,8 +229,8 @@ private theorem inv_dimension_sub_one_le_one (hd : 2 ≤ d) : q ≤ 1 := by
 
 /-- The replacement term in the two-step formula is a CP minorant:
 the residual is the identity channel times a nonnegative scalar. -/
-theorem isKrausCP_antisymmetricTransposeDepolarizing_sq_residual (hd : 2 ≤ d) :
-    IsKrausCP ((antisymmetricTransposeDepolarizing d) ^ 2 -
+theorem isCPMap_antisymmetricTransposeDepolarizing_sq_residual (hd : 2 ≤ d) :
+    IsCPMap ((antisymmetricTransposeDepolarizing d) ^ 2 -
       tracePrepareMap (α := Fin d) (((1 - q ^ 2 : ℝ) : ℂ) • (maximallyMixedOn : Mat))) := by
   have he : (antisymmetricTransposeDepolarizing d) ^ 2 -
       tracePrepareMap (α := Fin d) (((1 - q ^ 2 : ℝ) : ℂ) • (maximallyMixedOn : Mat)) =
@@ -232,7 +238,7 @@ theorem isKrausCP_antisymmetricTransposeDepolarizing_sq_residual (hd : 2 ≤ d) 
     ext A
     simp [antisymmetricTransposeDepolarizing_sq_apply hd, tracePrepareMap_apply]
   rw [he]
-  exact isKrausCPTP_id.isKrausCP.nonneg_smul (sq_nonneg _)
+  exact isChannel_id.cp.smul_nonneg (sq_nonneg _)
 
 /-- The two-step minorant is optimal even among all state minorants.
 For `d ≥ 3` this shows that one step has zero minorization mass but two
@@ -250,8 +256,8 @@ theorem stateMinorizationMass_antisymmetricTransposeDepolarizing_sq (hd : 2 ≤ 
   have hB : B.PosSemidef := maximallyMixedOn_posSemidef.smul
     (by exact_mod_cast sub_nonneg.mpr hq)
   have hminor : B ∈ stateMinorants (T ^ 2) :=
-    mem_stateMinorants_of_isKrausCP_residual hB
-      (isKrausCP_antisymmetricTransposeDepolarizing_sq_residual hd)
+    mem_stateMinorants_of_isCPMap_residual hB
+      (isCPMap_antisymmetricTransposeDepolarizing_sq_residual hd)
   have htr (A : Mat) : ((T ^ 2) A).trace = A.trace := by
     rw [pow_two]
     change (T (T A)).trace = A.trace
@@ -260,7 +266,7 @@ theorem stateMinorizationMass_antisymmetricTransposeDepolarizing_sq (hd : 2 ≤ 
     simp only [B, trace_smul, maximallyMixedOn_trace, smul_eq_mul, mul_one, Complex.ofReal_re]
   have hlow := trace_le_stateMinorizationMass htr hτ hminor
   rw [hmass] at hlow
-  have hpos := (antisymmetricTransposeDepolarizing_isKrausCPTP hd).isKrausCP.isPositiveMap
+  have hpos := (antisymmetricTransposeDepolarizing_isChannel hd).cp.isPositiveMap
   have hpos₂ : IsPositiveMap (T ^ 2) := by
     rw [pow_two]
     exact fun A hA => hpos (T A) (hpos A hA)

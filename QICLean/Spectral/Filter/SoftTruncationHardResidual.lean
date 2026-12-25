@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Spectral.Filter.EnergyTruncation
+public import QICLean.Analysis.Real.SoftTruncation
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.Spectral.Filter.EnergyTruncation
-import QICLean.Analysis.Real.SoftTruncation
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 
 /-!
 # Soft residuals controlled by hard residuals of the same matrix
@@ -17,6 +20,8 @@ This is a one-direction auxiliary for ALVV, arXiv:1602.08828v2, `lem:exp-approx`
 lines 1195–1255. It does not assert the printed uniform energy estimate, a reverse
 spectral comparison, or the final efficient-filter theorem.
 -/
+
+@[expose] public section
 
 namespace Real
 

@@ -3,17 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.FrobeniusHilbert
+module
+
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
+public import Mathlib.Analysis.Normed.Operator.NormedSpace
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import QICLean.Channel.Basic
 import QICLean.Analysis.Norm.MatrixOperatorSpace
 import QICLean.Channel.KrausMap.KrausCPTP
 import QICLean.Channel.Schwarz.PositiveMapProperties
 import QICLean.Channel.Schwarz.SchwarzSubnormal
 import QICLean.Spectral.Radius.SpectralRadius
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-import Mathlib.Analysis.Normed.Algebra.Spectrum
-import Mathlib.Analysis.Normed.Operator.NormedSpace
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Russo--Dye estimate and operator-norm bounds for unital maps
@@ -49,9 +52,9 @@ $\|\cdot\|_\infty$), not the Frobenius norm or Mathlib's row-sum norm.
 * `eigenvalue_one_of_map_one_eq_one`,
   `IsPositiveMap.eigenvalue_norm_le_one_of_map_one_eq_one`, and
   `IsPositiveMap.spectralRadius_eq_one_of_map_one_eq_one`: the unital case.
-* `IsKrausCP.norm_apply_le_of_map_one_eq_one`: operator-norm contractivity of a unital Kraus map.
-* `IsKrausCP.eigenvalue_norm_le_one_of_map_one_eq_one`: the spectral bound for a unital Kraus map.
-* `IsKrausCP.spectralRadius_frobeniusEuclideanMap_le_one_of_map_one_eq_one`:
+* `IsCPMap.norm_apply_le_of_map_one_eq_one`: operator-norm contractivity of a unital Kraus map.
+* `IsCPMap.eigenvalue_norm_le_one_of_map_one_eq_one`: the spectral bound for a unital Kraus map.
+* `IsCPMap.spectralRadius_frobeniusEuclideanMap_le_one_of_map_one_eq_one`:
   the corresponding bound after Frobenius vectorization.
 
 ## References
@@ -59,6 +62,8 @@ $\|\cdot\|_\infty$), not the Frobenius norm or Mathlib's row-sum norm.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 6.1,
   Proposition 6.1][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 section RussoDyeEstimate
 
@@ -73,15 +78,6 @@ section RussoDye
 
 open scoped MatrixOrder Matrix.Norms.L2Operator
 
-/-- A nonnegative real multiple of a positive matrix map is positive. -/
-private theorem smul_nonneg
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hT : IsPositiveMap T) {c : ℝ} (hc : 0 ≤ c) :
-    IsPositiveMap ((c : ℂ) • T) := by
-  intro X hX
-  have hcC : 0 ≤ (c : ℂ) := by exact_mod_cast hc
-  simpa only [LinearMap.smul_apply, Complex.coe_smul] using (hT X hX).smul hcC
-
 /-- The sharp matrix Russo--Dye estimate for a contraction: if `T` is positive and
 `‖A‖∞ ≤ 1`, then `‖T A‖∞ ≤ ‖T 1‖∞`.
 
@@ -89,7 +85,6 @@ Here `‖·‖∞` is the matrix C*-algebra (spectral/operator) norm, not the
 Frobenius norm.  The proof derives the estimate from Wolf's Theorem 5.6 for a
 positive subunital map, after normalizing by `‖T 1‖∞`. -/
 theorem norm_apply_le_norm_map_one_of_norm_le_one
-    [NeZero D]
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hT : IsPositiveMap T) {A : Matrix (Fin D) (Fin D) ℂ}
     (hA : ‖A‖ ≤ 1) :
@@ -123,7 +118,7 @@ theorem norm_apply_le_norm_map_one_of_norm_le_one
     let S : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ :=
       ((c⁻¹ : ℝ) : ℂ) • T
     have hSPos : IsPositiveMap S := by
-      exact smul_nonneg hT (inv_nonneg.mpr hc)
+      exact hT.nonneg_smul (inv_nonneg.mpr hc)
     have hS1nonneg : 0 ≤ S 1 := by
       exact (hSPos 1 Matrix.PosSemidef.one).nonneg
     have hS1norm : ‖S 1‖ ≤ 1 := by
@@ -158,7 +153,6 @@ The norm is the C*-operator norm.  This formalization obtains the estimate as
 a consequence of Wolf's Theorem 5.6 with dominant operator `Dom = 1`; it does
 not pass through the four-positive-parts bound. -/
 theorem norm_apply_le_norm_map_one_mul_norm
-    [NeZero D]
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hT : IsPositiveMap T) (A : Matrix (Fin D) (Fin D) ℂ) :
     ‖T A‖ ≤ ‖T 1‖ * ‖A‖ := by
@@ -179,7 +173,6 @@ theorem norm_apply_le_norm_map_one_mul_norm
 /-- **Wolf Equation (6.3)**: every eigenvalue `μ` of a positive matrix map
 satisfies `|μ| ≤ ‖T 1‖∞`. -/
 theorem eigenvalue_norm_le_norm_map_one
-    [NeZero D]
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hT : IsPositiveMap T) (μ : ℂ) (hμ : Module.End.HasEigenvalue T μ) :
     ‖μ‖ ≤ ‖T 1‖ := by
@@ -236,7 +229,6 @@ matrix map is at most `‖T 1‖∞`.
 The spectral radius is computed for the continuous endomorphism induced by
 `T`, using the matrix C*-operator norm. -/
 theorem spectralRadius_le_nnnorm_map_one
-    [NeZero D]
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hT : IsPositiveMap T) :
     spectralRadius ℂ
@@ -287,10 +279,10 @@ attribute [local instance 1001]
 
 /-- A unital Kraus completely positive endomorphism is a contraction for the matrix operator norm.
 -/
-theorem IsKrausCP.norm_apply_le_of_map_one_eq_one
+theorem IsCPMap.norm_apply_le_of_map_one_eq_one
     {α : Type*} [Fintype α] [DecidableEq α]
     {E : Matrix α α ℂ →ₗ[ℂ] Matrix α α ℂ}
-    (hE : IsKrausCP E) (hOne : E 1 = 1) (X : Matrix α α ℂ) :
+    (hE : IsCPMap E) (hOne : E 1 = 1) (X : Matrix α α ℂ) :
     ‖E X‖ ≤ ‖X‖ := by
   have hPos : IsPositiveMap E := fun _ hA ↦ hE.map_posSemidef hA
   have hXX :
@@ -321,10 +313,10 @@ theorem IsKrausCP.norm_apply_le_of_map_one_eq_one
 /-- Every eigenvalue of a unital Kraus completely positive endomorphism has modulus at most one.
 
 This is the unital form of the spectral bound in Wolf, Proposition 6.1. -/
-theorem IsKrausCP.eigenvalue_norm_le_one_of_map_one_eq_one
+theorem IsCPMap.eigenvalue_norm_le_one_of_map_one_eq_one
     {α : Type*} [Fintype α] [DecidableEq α]
     {E : Matrix α α ℂ →ₗ[ℂ] Matrix α α ℂ}
-    (hE : IsKrausCP E) (hOne : E 1 = 1)
+    (hE : IsCPMap E) (hOne : E 1 = 1)
     (μ : ℂ) (hμ : Module.End.HasEigenvalue E μ) :
     ‖μ‖ ≤ 1 := by
   obtain ⟨X, hXmem, hXne⟩ := hμ.exists_hasEigenvector
@@ -338,10 +330,10 @@ open scoped Matrix.Norms.Frobenius in
 /-- The Frobenius-vectorized form of a unital Kraus completely positive
 endomorphism has spectral radius at most one. This statement also covers the
 zero-dimensional matrix algebra. -/
-theorem IsKrausCP.spectralRadius_frobeniusEuclideanMap_le_one_of_map_one_eq_one
+theorem IsCPMap.spectralRadius_frobeniusEuclideanMap_le_one_of_map_one_eq_one
     {α : Type*} [Fintype α] [DecidableEq α]
     {E : Matrix α α ℂ →ₗ[ℂ] Matrix α α ℂ}
-    (hE : IsKrausCP E) (hOne : E 1 = 1) :
+    (hE : IsCPMap E) (hOne : E 1 = 1) :
     spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (EuclideanSpace ℂ (α × α)))
         (Matrix.frobeniusEuclideanMap E)) ≤ 1 := by

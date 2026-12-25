@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Permutation.IrrepLabels
+module
 
-import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import QICLean.Representation.Permutation.IrrepLabels
+
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
 
 /-!
 # Label projectors of a permutation representation
@@ -26,6 +28,8 @@ lines 73–80), and the label observable `F = ∑_λ (log d_λ) π^λ` is equati
 * `PermutationRepresentation.labelEntropy φ` — the label observable
   `F = ∑_λ (log d_λ) π^λ`.
 -/
+
+@[expose] public section
 
 open MonoidAlgebra Matrix
 
@@ -101,5 +105,47 @@ theorem commute_labelObservable_of_forall_commute {M : Matrix X X ℂ}
     Commute (labelObservable φ f) M :=
   Commute.sum_left _ _ _ fun l _ =>
     (commute_labelProj_of_forall_commute φ hM l).smul_left _
+
+/-- A label observable is the image of a central element of the group algebra. -/
+theorem labelObservable_eq_groupAlgebraRep (f : IrrepLabel G → ℝ) :
+    labelObservable φ f = groupAlgebraRep φ (∑ l, (f l : ℂ) • IrrepLabel.centralIdem l) := by
+  rw [labelObservable, map_sum]
+  simp only [map_smul, labelProj]
+
+omit [Fintype X] [DecidableEq X] in
+theorem sum_smul_centralIdem_mem_center (f : IrrepLabel G → ℝ) :
+    ∑ l, (f l : ℂ) • IrrepLabel.centralIdem l ∈
+      Subalgebra.center ℂ (MonoidAlgebra ℂ G) :=
+  Subalgebra.sum_mem _ fun l _ =>
+    Subalgebra.smul_mem _ (IrrepLabel.centralIdem_mem_center l) _
+
+/-- Label observables of pointwise-commuting actions commute. -/
+theorem commute_labelObservable_of_commute {H : Type*} [Group H] [Fintype H]
+    (ψ : H →* Equiv.Perm X) (h : ∀ g g', Commute (φ g) (ψ g'))
+    (f : IrrepLabel G → ℝ) (f' : IrrepLabel H → ℝ) :
+    Commute (labelObservable φ f) (labelObservable ψ f') := by
+  rw [labelObservable_eq_groupAlgebraRep, labelObservable_eq_groupAlgebraRep]
+  exact commute_groupAlgebraRep_of_commute φ ψ h _ _
+
+section ProductAction
+
+variable {φ} {χ ψ : G →* Equiv.Perm X} (hψ : ∀ g, ψ g = φ g * χ g)
+  (hcomm : ∀ g h, Commute (φ g) (χ h))
+include hψ hcomm
+
+/-- If `ψ = φ · χ` pointwise for commuting actions, the label projectors of `φ` commute with
+the group algebra of `ψ`. -/
+theorem commute_labelProj_left_of_eq_mul (l : IrrepLabel G) (b : MonoidAlgebra ℂ G) :
+    Commute (labelProj φ l) (groupAlgebraRep ψ b) :=
+  commute_groupAlgebraRep_of_eq_mul φ χ ψ hψ hcomm (IrrepLabel.centralIdem_mem_center l) b
+
+/-- If `ψ = φ · χ` pointwise for commuting actions, the label projectors of `χ` commute with
+the group algebra of `ψ`. -/
+theorem commute_labelProj_right_of_eq_mul (l : IrrepLabel G) (b : MonoidAlgebra ℂ G) :
+    Commute (labelProj χ l) (groupAlgebraRep ψ b) :=
+  commute_groupAlgebraRep_of_eq_mul χ φ ψ (fun g => by rw [hψ, (hcomm g g).eq])
+    (fun g h => (hcomm h g).symm) (IrrepLabel.centralIdem_mem_center l) b
+
+end ProductAction
 
 end PermutationRepresentation

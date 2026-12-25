@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Hamiltonian.NegativeFrequency
+module
+
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Hamiltonian.NegativeFrequency
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
 
 /-!
 # The three-way splitting of a chain Hamiltonian at a cut
@@ -60,6 +63,8 @@ Moved from TNLean, `TNLean/MPS/AreaLaw/ProjectorFactorization/ChainLocalizedPart
 `TNLean/MPS/AreaLaw/ProjectorFactorization/CutoffPair.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
 
+@[expose] public section
+
 open Matrix
 open scoped ComplexOrder Matrix.Norms.L2Operator InnerProductSpace
 
@@ -74,17 +79,17 @@ variable {L R : ℕ}
 /-- The left supports: those contained in the sites `i < j - m`.
 Hastings, arXiv:0705.2024v4, `law16.tex`, line 776 (`H_L`). -/
 noncomputable def cutLeftSupports (L R j m : ℕ) : Finset (ChainSupport L R) :=
-  Finset.univ.filter fun X ↦ X.1 ⊆ interval L 0 (j - m)
+  Finset.univ.filter fun X ↦ X.val ⊆ interval L 0 (j - m)
 
 /-- The right supports: those contained in the sites `i ≥ j + m`.
 Hastings, arXiv:0705.2024v4, `law16.tex`, line 778 (`H_R`). -/
 noncomputable def cutRightSupports (L R j m : ℕ) : Finset (ChainSupport L R) :=
-  Finset.univ.filter fun X ↦ X.1 ⊆ interval L (j + m) L
+  Finset.univ.filter fun X ↦ X.val ⊆ interval L (j + m) L
 
 /-- The buffer supports: all supports that are neither left nor right.
 Hastings, arXiv:0705.2024v4, `law16.tex`, line 777 (`H_B`). -/
 noncomputable def cutBufferSupports (L R j m : ℕ) : Finset (ChainSupport L R) :=
-  Finset.univ.filter fun X ↦ ¬X.1 ⊆ interval L 0 (j - m) ∧ ¬X.1 ⊆ interval L (j + m) L
+  Finset.univ.filter fun X ↦ ¬X.val ⊆ interval L 0 (j - m) ∧ ¬X.val ⊆ interval L (j + m) L
 
 /-- Every sum over the supports splits into the left, buffer and right sums.
 Hastings, arXiv:0705.2024v4, `law16.tex`, lines 775–779. -/
@@ -94,19 +99,19 @@ theorem sum_eq_cutLeftSupports_add_cutBufferSupports_add_cutRightSupports {M : T
       ∑ X ∈ cutRightSupports L R j m, f X := by
   classical
   have hright : cutRightSupports L R j m =
-      (Finset.univ.filter fun X : ChainSupport L R ↦ ¬X.1 ⊆ interval L 0 (j - m)).filter
-        fun X ↦ X.1 ⊆ interval L (j + m) L := by
+      (Finset.univ.filter fun X : ChainSupport L R ↦ ¬X.val ⊆ interval L 0 (j - m)).filter
+        fun X ↦ X.val ⊆ interval L (j + m) L := by
     ext X
     simp only [cutRightSupports, Finset.filter_filter, Finset.mem_filter, Finset.mem_univ,
       true_and]
     refine ⟨fun hR ↦ ⟨fun hL ↦ ?_, hR⟩, fun h ↦ h.2⟩
-    obtain ⟨x, hx⟩ := X.2.1
+    obtain ⟨x, hx⟩ := X.property.1
     have h1 := mem_interval.mp (hL hx)
     have h2 := mem_interval.mp (hR hx)
     omega
   have hbuffer : cutBufferSupports L R j m =
-      (Finset.univ.filter fun X : ChainSupport L R ↦ ¬X.1 ⊆ interval L 0 (j - m)).filter
-        fun X ↦ ¬X.1 ⊆ interval L (j + m) L := by
+      (Finset.univ.filter fun X : ChainSupport L R ↦ ¬X.val ⊆ interval L 0 (j - m)).filter
+        fun X ↦ ¬X.val ⊆ interval L (j + m) L := by
     simp [cutBufferSupports, Finset.filter_filter]
   rw [hright, hbuffer, add_assoc, add_comm (∑ X ∈ Finset.filter _ _ with ¬_, f X),
     Finset.sum_filter_add_sum_filter_not, cutLeftSupports, Finset.sum_filter_add_sum_filter_not]
@@ -114,18 +119,15 @@ theorem sum_eq_cutLeftSupports_add_cutBufferSupports_add_cutRightSupports {M : T
 /-- A buffer support lies in the window `[j - m - R, j + m + R)`.
 Hastings, arXiv:0705.2024v4, `law16.tex`, line 777. -/
 theorem subset_window_of_mem_cutBufferSupports {j m : ℕ} {X : ChainSupport L R}
-    (hX : X ∈ cutBufferSupports L R j m) : X.1 ⊆ interval L (j - m - R) (j + m + R) := by
+    (hX : X ∈ cutBufferSupports L R j m) : X.val ⊆ interval L (j - m - R) (j + m + R) := by
   obtain ⟨hL, hR⟩ := (Finset.mem_filter.mp hX).2
   obtain ⟨x, hxX, hx⟩ := Finset.not_subset.mp hL
   obtain ⟨y, hyX, hy⟩ := Finset.not_subset.mp hR
   rw [mem_interval] at hx hy
   intro z hz
-  have hzy := X.2.2 z hz y hyX
-  have hxz := X.2.2 x hxX z hz
-  have hyz := X.2.2 y hyX z hz
-  have hzx := X.2.2 z hz x hxX
+  have hyz := X.property.2 y hyX z hz
+  have hzx := X.property.2 z hz x hxX
   rw [mem_interval]
-  have := y.isLt
   omega
 
 /-- There are at most `2 (m + R) 2^{2R+1}` buffer supports, linearly many in the buffer
@@ -135,14 +137,14 @@ theorem card_cutBufferSupports_le (j m : ℕ) :
   classical
   let W := interval L (j - m - R) (j + m + R)
   have hcover : cutBufferSupports L R j m ⊆
-      W.biUnion fun x ↦ Finset.univ.filter fun X : ChainSupport L R ↦ x ∈ X.1 := by
+      W.biUnion fun x ↦ Finset.univ.filter fun X : ChainSupport L R ↦ x ∈ X.val := by
     intro X hX
-    obtain ⟨x, hx⟩ := X.2.1
+    obtain ⟨x, hx⟩ := X.property.1
     exact Finset.mem_biUnion.mpr ⟨x, subset_window_of_mem_cutBufferSupports hX hx,
       Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩⟩
   have hW : W.card ≤ 2 * (m + R) := (card_interval_le _ _).trans (by omega)
   calc (cutBufferSupports L R j m).card
-      ≤ ∑ x ∈ W, (Finset.univ.filter fun X : ChainSupport L R ↦ x ∈ X.1).card :=
+      ≤ ∑ x ∈ W, (Finset.univ.filter fun X : ChainSupport L R ↦ x ∈ X.val).card :=
         (Finset.card_le_card hcover).trans Finset.card_biUnion_le
     _ ≤ W.card * 2 ^ (2 * R + 1) := by
         simpa using Finset.sum_le_card_nsmul W _ _ fun x _ ↦ ChainSupport.card_filter_mem_le x
@@ -301,7 +303,7 @@ theorem ManyBody.ChainInteraction.partialHamiltonian_cutLeftSupports_eq_zero_of_
     (hjm : j ≤ m) : h.partialHamiltonian (cutLeftSupports L R j m) = 0 := by
   change ∑ X ∈ cutLeftSupports L R j m, h.term X = 0
   refine Finset.sum_eq_zero fun X hX ↦ ?_
-  obtain ⟨x, hx⟩ := X.2.1
+  obtain ⟨x, hx⟩ := X.property.1
   have := mem_interval.mp ((Finset.mem_filter.mp hX).2 hx)
   omega
 

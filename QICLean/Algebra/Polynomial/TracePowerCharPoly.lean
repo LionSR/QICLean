@@ -3,10 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import QICLean.Init.EmptyIndex
 import QICLean.Algebra.Polynomial.NewtonGirard
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.Matrix.Basic
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Tactic.NormNum.BigOperators
 
 /-!
 # Trace-Power Lemma: All Positive Traces Equal to One
@@ -29,7 +35,7 @@ The proof is purely algebraic: no spectral radius, positivity, normality, or
 diagonalizability is required.  We construct an explicit rank-one diagonal
 idempotent whose positive powers all have trace one, then invoke the
 Newton--Girard lemma `Matrix.charpoly_eq_of_trace_pow_eq_of_le_card` from
-`TNLean.Algebra.NewtonGirard`.
+`QICLean.Algebra.Polynomial.NewtonGirard`.
 
 ## Main results
 
@@ -54,7 +60,7 @@ Newton--Girard lemma `Matrix.charpoly_eq_of_trace_pow_eq_of_le_card` from
 
 3. Compare `A` with the reference matrix using the Newton--Girard lemma
    `Matrix.charpoly_eq_of_trace_pow_eq_of_le_card` from
-   `TNLean.Algebra.NewtonGirard`: equality of traces through `card n`
+   `QICLean.Algebra.Polynomial.NewtonGirard`: equality of traces through `card n`
    forces equality of characteristic polynomials.
 
 ## References
@@ -69,6 +75,8 @@ Newton--Girard lemma `Matrix.charpoly_eq_of_trace_pow_eq_of_le_card` from
 trace, characteristic polynomial, Newton-Girard, matrix product unitary,
 transfer matrix
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Polynomial Finset Matrix

@@ -3,10 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Topology.NearestKronecker
+public import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-import QICLean.Analysis.Topology.NearestKronecker
-import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+import Aesop.Main
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
 
 /-!
 # A local section for the action of local unitaries
@@ -43,6 +48,8 @@ at commit `49b78ed821` (Apache-2.0).
 * `exists_continuousOn_Icc_lift`, `Matrix.exists_continuous_lift_of_continuous_mod_localUnitary`:
   lifting paths that are continuous modulo local unitaries.
 -/
+
+@[expose] public section
 
 section KroneckerLocalSection
 
@@ -245,7 +252,7 @@ variable (x : unitary (Matrix m m ℂ)) (y : unitary (Matrix n n ℂ))
 
 private theorem kronecker_mem_unitaryGroup :
     (x : Matrix m m ℂ) ⊗ₖ (y : Matrix n n ℂ) ∈ unitaryGroup (m × n) ℂ :=
-  kronecker_mem_unitary x.2 y.2
+  kronecker_mem_unitary x.property y.property
 
 /-- **Invariance of the local section.** `σ((x ⊗ y) u) = σ(u)` for unitaries `x`
 and `y`.
@@ -511,7 +518,7 @@ private theorem eventually_mem_and_continuousAt {u₀ : Matrix (m × n) (m × n)
     obtain ⟨δ, hδ, hfδ⟩ := hf q₀ η hη
     refine ⟨δ, hδ, fun s hs ↦ ?_⟩
     obtain ⟨x, y, hxy⟩ := hfδ s hs
-    have hV := kronecker_mem_unitary x.2 y.2
+    have hV := kronecker_mem_unitary x.property y.property
     have hstar : ((star x : unitary (Matrix m m ℂ)) ⊗ₖ (star y : unitary (Matrix n n ℂ)) :
         Matrix (m × n) (m × n) ℂ) = star ((x : Matrix m m ℂ) ⊗ₖ (y : Matrix n n ℂ)) := by
       rw [star_eq_conjTranspose, conjTranspose_kronecker]
@@ -587,8 +594,8 @@ private theorem exists_continuous_lift_aux
     obtain ⟨x, y, hxy⟩ := exists_localSection_eq_kronecker_mul a b (f p) hapos hab hq
     exact ⟨(x, y), hxy⟩
   obtain ⟨L, hL, hLf⟩ := exists_continuousOn_Icc_lift hloc
-  refine ⟨fun p ↦ L p, hL.comp_continuous continuous_subtype_val fun p ↦ p.2, fun p ↦ ?_⟩
-  obtain ⟨g, hg⟩ := hLf p p.2
+  refine ⟨fun p ↦ L p, hL.comp_continuous continuous_subtypeVal fun p ↦ p.property, fun p ↦ ?_⟩
+  obtain ⟨g, hg⟩ := hLf p p.property
   refine ⟨g.1, g.2, ?_⟩
   change L p = ((g.1 : Matrix m m ℂ) ⊗ₖ (g.2 : Matrix n n ℂ)) * u p
   rw [hg]

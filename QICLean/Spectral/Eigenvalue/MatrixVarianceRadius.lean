@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Order.DensityMatrix
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Analysis.Optimization.SemidefiniteProgram
-import QICLean.Analysis.Order.DensityMatrix
 import QICLean.Analysis.TraceNorm.JordanSupport
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Right matrix variance and best scalar approximation
@@ -22,6 +25,8 @@ The proof uses the variation toward a second density matrix and does not
 require normality or a pre-existing minimax theorem. It does not assert pure-state
 attainment of the variance optimum.
 -/
+
+@[expose] public section
 
 namespace Matrix
 
@@ -110,7 +115,7 @@ theorem exists_pureState_rightEnergy_eq_sq_l2_opNorm [Nonempty (Fin d)] (A : Mat
     simpa [v, Complex.coe_smul] using hA.isHermitian.mulVec_eigenvectorBasis i
   change (fun j => star (v j)) ⬝ᵥ v = 1 at hv
   refine ⟨v, hv,
-    ⟨Matrix.posSemidef_vecMulVec_self_star v, by rw [trace_pureStateProj, dotProduct_comm, hv]⟩,
+    pureStateProj_mem_densityMatrices hv,
     ?_⟩
   rw [rightEnergy, pureStateProj, mul_vecMulVec, trace_vecMulVec, he, dotProduct_comm,
     dotProduct_smul, hv, smul_eq_mul, mul_one, Complex.ofReal_re, hi,
@@ -176,7 +181,7 @@ theorem rightEnergy_centered_le_rightVariance_of_maximizer (A : Mat) {ρ : Mat}
   have ht' : t ≤ 1 := (div_le_iff₀ hden).mpr (by linarith)
   have hrelation : t * (2 * (a + b)) = a := div_mul_cancel₀ _ hden.ne'
   have htb : t * b < a := by
-    nlinarith only [hrelation, mul_pos ht ha, mul_nonneg ht.le hb]
+    linarith only [hrelation, mul_pos ht ha, mul_nonneg ht.le hb]
   have hlt : 0 < t * (a - t * b) := mul_pos ht (sub_pos.mpr htb)
   have hq := hmax ((1 - t) • ρ + t • σ) (density_mix hρ hσ ht.le ht')
   rw [rightVariance_density_mix_centered A hρ hσ ht.le ht'] at hq
@@ -276,11 +281,11 @@ theorem existsUnique_min_rightVariance_scalar (hd : 0 < d) (A : Mat) :
   · have hb := hs z
     rw [← heq] at hb
     exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
-      (by nlinarith [sq_nonneg ‖(A * ρ).trace - z‖])
+      (by linarith [sq_nonneg ‖(A * ρ).trace - z‖])
   · have hb := hs z
     rw [← heq] at hb
     have hu := pow_le_pow_left₀ (norm_nonneg _) (hz (A * ρ).trace) 2
-    have hzero : ‖(A * ρ).trace - z‖ = 0 := by nlinarith [norm_nonneg ((A * ρ).trace - z)]
+    have hzero : ‖(A * ρ).trace - z‖ = 0 := by nlinarith only [hb, hu]
     exact (sub_eq_zero.mp (norm_eq_zero.mp hzero)).symm
 
 end Matrix

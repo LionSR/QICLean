@@ -3,8 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Symmetric
+public import QICLean.Init.EmptyIndex
 import QICLean.Algebra.Combinatorics.ZModCyclicSums
 import QICLean.Analysis.Projection.Geometry
+import QICLean.Algebra.Hermitian.OrthogonalProjection
+import Mathlib.Tactic.NormNum.BigOperators
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Finite-range Knabe inequality for cyclic families of projections
@@ -38,7 +45,7 @@ The nearest-neighbor threshold `γ > 1 / m` goes back to Knabe, J. Stat. Phys.
 Pérez-García et al., arXiv:quant-ph/0608197, lines 1483-1489, and in
 Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:2011.12127, lines 2194-2197
 (paragraph "The Knabe bound").  The finite-range coefficient above is a
-TNLean derivation obtained by running Knabe's window argument with a general
+project derivation obtained by running Knabe's window argument with a general
 range; it is recorded in the note
 `https://sirui-lu.com/TNLean/paper-gaps/knabe88_finite_range_coefficient.pdf`, is not stated in any of
 the cited sources, and is not attributed to any of them.
@@ -53,6 +60,8 @@ the cited sources, and is not attributed to any of them.
 * `ProjectionGeometry.quadraticForm_sum_projections_of_cyclic_knabe_nearest_neighbor`:
   the nearest-neighbor specialization `R = 2`.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 
@@ -336,7 +345,6 @@ theorem re_inner_sum_two_ge_sum_cyclicCrossTerms (h : ZMod N → E →ₗ[𝕜] 
     _ ≤ (∑ i : ZMod N, T i i) +
         (∑ e ∈ Finset.Ico 1 m, reInnerCyclicCrossTerms h e v +
           ∑ k ∈ Finset.Ico m (N - m + 1), F k) := by
-        have hle := hMidNonneg
         linarith
     _ = RCLike.re ⟪(∑ i, h i) v, (∑ i, h i) v⟫_𝕜 := by
         have hCrossSum : (∑ e ∈ Finset.Ico 1 m, reInnerCyclicCrossTerms h e v) =
@@ -363,14 +371,14 @@ Writing `H = ∑ i, h i`, the total term satisfies the quadratic-form gap
 
 `δ * Re ⟪H v, v⟫ ≤ Re ⟪H v, H v⟫,  δ = (m * γ - (R - 1) ^ 2) / (m - R + 1),`
 
-whenever the numerator is positive, `(R - 1) ^ 2 < m * γ`.  For `R = 2` this
+which is a gap estimate when `(R - 1) ^ 2 < m * γ`.  For `R = 2` this
 is Knabe's nearest-neighbor coefficient `(m * γ - 1) / (m - 1)`.
 
 The nearest-neighbor threshold `γ > 1 / m` goes back to Knabe, J. Stat. Phys.
 52, 627 (1988); it is stated in this form in Pérez-García et al.,
 arXiv:quant-ph/0608197, lines 1483-1489, and Cirac--Perez-Garcia--Schuch--
 Verstraete, arXiv:2011.12127, lines 2194-2197.  The finite-range coefficient
-is a TNLean derivation obtained by running Knabe's window argument with a
+is a project derivation obtained by running Knabe's window argument with a
 general range; see the paper-gap note
 `https://sirui-lu.com/TNLean/paper-gaps/knabe88_finite_range_coefficient.pdf`. -/
 theorem quadraticForm_sum_projections_of_cyclic_knabe
@@ -380,7 +388,6 @@ theorem quadraticForm_sum_projections_of_cyclic_knabe
     (hcomm : ∀ d : ℕ, R ≤ d → d + R ≤ N → ∀ i : ZMod N, ∀ v : E,
       h i (h ((i + (d : ZMod N))) v) = h ((i + (d : ZMod N))) (h i v))
     {γ δ : ℝ} (hδ : δ = (m * γ - (R - 1) ^ 2) / (m - R + 1))
-    (hnum : (R - 1) ^ 2 < m * γ)
     (hgap : ∀ s : ZMod N, ∀ v : E,
       γ * RCLike.re ⟪cyclicWindowSum h m s v, v⟫_𝕜 ≤
         RCLike.re ⟪cyclicWindowSum h m s v, cyclicWindowSum h m s v⟫_𝕜)
@@ -510,7 +517,6 @@ theorem quadraticForm_sum_projections_of_cyclic_knabe
         ((R : ℝ) - 1) ^ 2 * RCLike.re ⟪(∑ i, h i) v, v⟫_𝕜) := by
     have hCrossSumLe : (∑ e ∈ Finset.Ico 1 m, reInnerCyclicCrossTerms h e v) ≤
         RCLike.re ⟪(∑ i, h i) v, (∑ i, h i) v⟫_𝕜 - RCLike.re ⟪(∑ i, h i) v, v⟫_𝕜 := by
-      have h1 := hv
       linarith
     rw [hii, hSplit]
     have hMidLe : (((m - R + 1 : ℕ) : ℝ) *
@@ -553,9 +559,6 @@ theorem quadraticForm_sum_projections_of_cyclic_knabe
     rw [← hCastC]
     refine (div_le_iff₀' hc).2 ?_
     linarith
-  have _hδpos : 0 < δ := by
-    rw [hδ]
-    exact div_pos (sub_pos.mpr hnum) (by rw [← hCastC]; exact hc)
   rw [hδ, div_mul_eq_mul_div]
   exact hDiv
 
@@ -574,7 +577,7 @@ theorem quadraticForm_sum_projections_of_cyclic_knabe_nearest_neighbor
     (hN : 2 * m ≤ N) (hm : 2 ≤ m)
     (hcomm : ∀ d : ℕ, 2 ≤ d → d + 2 ≤ N → ∀ i : ZMod N, ∀ v : E,
       h i (h ((i + (d : ZMod N))) v) = h ((i + (d : ZMod N))) (h i v))
-    {γ : ℝ} (hnum : 1 < m * γ)
+    {γ : ℝ}
     (hgap : ∀ s : ZMod N, ∀ v : E,
       γ * RCLike.re ⟪cyclicWindowSum h m s v, v⟫_𝕜 ≤
         RCLike.re ⟪cyclicWindowSum h m s v, cyclicWindowSum h m s v⟫_𝕜)
@@ -584,8 +587,6 @@ theorem quadraticForm_sum_projections_of_cyclic_knabe_nearest_neighbor
   apply quadraticForm_sum_projections_of_cyclic_knabe h hh hN (R := 2)
     (by norm_num) hm hcomm (γ := γ) (δ := (m * γ - 1) / (m - 1))
   · ring
-  · norm_num
-    exact hnum
   · exact hgap
 
 end CyclicFamily

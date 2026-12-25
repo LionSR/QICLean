@@ -3,6 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Entanglement.BipartiteChoi
+public import QICLean.Circuit.Model.Distillation
 import QICLean.Circuit.Model.OperationalDistillability
 
 /-!
@@ -10,12 +14,14 @@ import QICLean.Circuit.Model.OperationalDistillability
 
 PPT states have zero distillable entanglement for every protocol class contained in the
 closure of separable trace-preserving channels. For arbitrary finite local bases, PPT
-is expressed as positivity of `Matrix.partialTransposeFst`.
+is expressed as positivity of `Matrix.partialTransposeLeft`.
 
 Positivity of distillable entanglement is equivalent to the existence of a positive
 achievable rate. The final criterion is conditional on such a rate for a joint state;
 it supplies neither a rate bridge from finite-copy distillability nor a flag protocol.
 -/
+
+@[expose] public section
 
 open Matrix QuantumInfo
 open scoped ENNReal NNReal ComplexOrder
@@ -36,14 +42,14 @@ theorem distillableEntanglement_pos_iff
 
 /-- PPT implies zero asymptotic distillable entanglement on arbitrary finite local bases.
 State positivity and normalization are separate from the PPT hypothesis. -/
-theorem distillableEntanglement_eq_zero_of_partialTransposeFst_posSemidef
+theorem distillableEntanglement_eq_zero_of_partialTransposeLeft_posSemidef
     {P : BipartiteProtocolClass} (hP : ClassLe P IsSeparableTPChannelClosure)
     {ρ : Matrix (A × B) (A × B) ℂ}
     (hρ : ρ.PosSemidef) (htr : ρ.trace = 1)
-    (hppt : (Matrix.partialTransposeFst ρ).PosSemidef) :
+    (hppt : (Matrix.partialTransposeLeft ρ).PosSemidef) :
     distillableEntanglement P ρ = 0 :=
   distillableEntanglement_eq_zero_of_isFiniteCopyUndistillable hP hρ htr
-    (isFiniteCopyUndistillable_of_partialTransposeFst_posSemidef hppt)
+    (isFiniteCopyUndistillable_of_partialTransposeLeft_posSemidef hppt)
 
 /-- A positive achievable rate on the tensor product of two zero-rate factors
 violates additivity. The achievable-rate hypothesis must be discharged separately;

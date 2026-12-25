@@ -3,15 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Algebra.EuclideanDomain.Basic
+import Mathlib.Algebra.EuclideanDomain.Field
+import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
 
 /-!
 # A simultaneous soft-family calibration before the volume
@@ -27,9 +32,6 @@ This is a scalar auxiliary for ALVV, arXiv:1602.08828v2,
 half-dimension resampling followed by original-target trimming. It does
 not establish the sample-once iteration, the printed fourth-order
 parameter choice, the Generate algorithm or a quasi-polynomial running-time bound.
-For gap width `0 < w ≤ 1`, gap `w²/2` and budgets `(24,10,10)`, the natural
-scale in this corrected calibration is bounded by a constant depending only
-on the local dimension times `(1 + w⁻¹)^4`.
 
 This is a new sufficient scalar calibration; it replaces no step of the
 source. The source specifies the window and filter scales of its
@@ -40,6 +42,8 @@ natural scale `u` fixes `ℓ = u^8`, `m = u^10`, `t = 3m`, `k = u^16` and
 repeated-resampling variant in which such a calibration can be used is
 described in `docs/paper-gaps/alvv16_bootstrap_constants.tex`.
 -/
+
+@[expose] public section
 
 open Filter Topology
 
@@ -56,7 +60,7 @@ theorem affine_log_le_nat_pow_of_threshold (a b : ℝ) {ε x : ℝ} {p : ℕ}
   have hl := log_le_sub_one_of_pos (zero_lt_one.trans_le hs1)
   rw [log_sqrt (zero_le_one.trans hx)] at hl
   have hc : (|a| + 2 * |b|) / ε ≤ sqrt x := by
-    nlinarith only [h, hs, sqrt_nonneg x, sq_nonneg ((|a| + 2 * |b|) / ε - sqrt x)]
+    nlinarith only [h, hs, sqrt_nonneg x]
   have hcoef := (div_le_iff₀ hε).mp hc
   calc
     a + b * log x ≤ |a| * sqrt x + |b| * (2 * sqrt x) := by
@@ -91,7 +95,7 @@ private theorem soft_family_sqrt_gain {u g H : ℝ}
     _ ≤ u ^ 18 * u ^ 12 := mul_le_mul_of_nonneg_left hbound (pow_nonneg hu _)
     _ = u ^ 30 := by ring
     _ ≤ g * u ^ 32 := hscaled
-    _ ≤ 8 * g * u ^ 32 := by nlinarith only [mul_nonneg hg.le (pow_nonneg hu 32)]
+    _ ≤ 8 * g * u ^ 32 := by linarith only [mul_nonneg hg.le (pow_nonneg hu 32)]
 
 private theorem exp_le_inv_powers_of_log_budget {D M eta x : ℝ} {a b : ℕ}
     (hD : 0 < D) (hM : 0 < M) (heta : 0 < eta)
@@ -127,7 +131,7 @@ private theorem soft_family_budgets_of_log_bound
   have hmp : 0 < (m : ℝ) := by rw [hm]; positivity
   have hcost : (a : ℝ) * log D + (b : ℝ) * log M +
       (200 + g + |log (g / 2000000)|) ≤ u ^ 9 / 64 := by
-    nlinarith only [hbudget, hlogD, mul_nonneg (Nat.cast_nonneg c) hlogM]
+    linarith only [hbudget, hlogD, mul_nonneg (Nat.cast_nonneg c) hlogM]
   have hconstExp : log 96 + (156 + 2 * g) / 8 - log (g / 2000000) ≤
       200 + g + |log (g / 2000000)| := by
     have hlog96 := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 96)
@@ -179,7 +183,7 @@ private theorem soft_family_budgets_of_log_bound
     linarith only [hg]
   have hcostCheby : 12 * log D + (c : ℝ) * log M + log 4 ≤ u ^ 9 / 64 := by
     have hlog4 := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 4)
-    nlinarith only [hbudget, hlog4, hg, abs_nonneg (log (g / 2000000)),
+    linarith only [hbudget, hlog4, hg, abs_nonneg (log (g / 2000000)),
       mul_nonneg (Nat.cast_nonneg a) hlogD, mul_nonneg (Nat.cast_nonneg b) hlogM]
   have hgain : u ^ 9 ≤ 4 * u ^ 16 * sqrt ((g / 2) / (M + xi + 4 + g)) :=
     soft_family_sqrt_gain hu0.le hg (by positivity) hupper hgu
@@ -236,7 +240,6 @@ private theorem soft_family_log_bounds {q u : ℕ} (hq : 2 ≤ q) (hu : 1 ≤ u)
       push_cast
       ring
     rw [hlogD]
-    have hlog2 : 0 ≤ log (2 : ℝ) := log_nonneg (by norm_num)
     have hextend := mul_le_mul_of_nonneg_right (one_le_pow₀ hv (n := 8))
       (by positivity : 0 ≤ log 2 + 26 * log v)
     nlinarith only [hfirst, hextend]
@@ -254,60 +257,6 @@ noncomputable def softFamilyThreshold (q : ℕ) (g : ℝ) (a b c : ℕ) : ℝ :=
   max (((|52 + g| + 2 * |90|) / 1) ^ 2)
     (max (((|A| + 2 * |B|) / (1 / 64)) ^ 2)
       (max (exp 1) (max (156 + 2 * g) (max (g / 40 + 24) (1 / g)))))
-
-/-- At gap `w²/2` and budgets `(24,10,10)`, the sufficient threshold grows at
-most quartically in inverse width. The constant is deliberately coarse. -/
-theorem softFamilyThreshold_half_sq_le (q : ℕ) (hq : 2 ≤ q) {w : ℝ}
-    (hw : 0 < w) (hw' : w ≤ 1) :
-    softFamilyThreshold q (w ^ 2 / 2) 24 10 10 ≤
-      (64 * (5000000 + 1440 * (q : ℝ))) ^ 2 * (1 + w⁻¹) ^ 4 := by
-  let z := (1 + w⁻¹) ^ 2
-  let K := 64 * (5000000 + 1440 * (q : ℝ))
-  have hz : 1 ≤ z := one_le_pow₀ (by linarith only [inv_pos.mpr hw])
-  have hg : w ^ 2 / 2 ≤ 1 := by nlinarith only [mul_nonneg hw.le (sub_nonneg.mpr hw'), hw']
-  have hlog : |log (w ^ 2 / 2 / 2000000)| ≤ 4000000 * z := by
-    rw [abs_of_nonpos (log_nonpos (by positivity) (by linarith only [hg]))]
-    rw [← log_inv]
-    have hi : (w ^ 2 / 2 / 2000000)⁻¹ = 4000000 * (w⁻¹)^2 := by
-      field_simp
-      ring
-    rw [hi]
-    have hl := log_le_sub_one_of_pos (by positivity : 0 < 4000000 * (w⁻¹)^2)
-    dsimp [z]
-    nlinarith only [hl, inv_pos.mpr hw]
-  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast (by omega : 1 ≤ q)
-  have hA := log_le_sub_one_of_pos (zero_lt_one.trans_le hq1)
-  have h2 := log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2)
-  have hK : 1000000 ≤ K := by dsimp [K]; linarith only [Nat.cast_nonneg (α := ℝ) q]
-  have hK0 : 0 ≤ K := by linarith only [hK]
-  have hKz : K ≤ K * z := le_mul_of_one_le_right hK0 hz
-  have hlarge : 1000000 * z ≤ (K * z)^2 := by
-    have h := mul_le_mul_of_nonneg_right hK (by linarith only [hz] : 0 ≤ z)
-    nlinarith only [h, hKz, hK, mul_nonneg (show 0 ≤ K*z by positivity)
-      (show 0 ≤ K*z-1 by linarith only [hKz, hK])]
-  have he : exp 1 ≤ 3 := exp_one_lt_three.le
-  have hi : 1 / (w ^ 2 / 2) = 2 * (w⁻¹)^2 := by field_simp
-  have hiz : 1 / (w ^ 2 / 2) ≤ 2*z := by rw [hi]; dsimp [z]; nlinarith only [inv_pos.mpr hw]
-  have hsq : K^2 * (1 + w⁻¹)^4 = (K*z)^2 := by dsimp [z]; ring
-  change _ ≤ K^2 * (1+w⁻¹)^4
-  rw [hsq]
-  unfold softFamilyThreshold
-  simp only [max_le_iff]
-  norm_num only [Nat.cast_ofNat]
-  rw [abs_of_nonneg (by positivity : 0 ≤ 52 + w^2/2),
-    abs_of_nonneg (by have := log_nonneg hq1; positivity : 0 ≤ (36:ℝ)*(log 2+40*log (q:ℝ)) +
-      (200+w^2/2+|log (w^2/2/2000000)|))]
-  refine ⟨?_, ?_, by linarith only [he, hlarge, hz],
-    by linarith only [hg, hlarge, hz], by linarith only [hg, hlarge, hz],
-    by linarith only [hiz, hlarge, hz]⟩
-  · norm_num
-    apply pow_le_pow_left₀ (by positivity)
-    linarith only [hg, hKz, hK]
-  · apply pow_le_pow_left₀ (by positivity)
-    dsimp [K]
-    have hmul := mul_le_mul_of_nonneg_left hz
-      (show 0 ≤ 500000 + 1440*(q:ℝ) by positivity)
-    nlinarith only [hlog, hg, hA, h2, hmul, hz]
 
 /-- The calibrated scale bounds the logarithmic costs of the dimension and energy budgets. -/
 theorem soft_family_log_budgets_of_threshold (q : ℕ) (hq : 2 ≤ q)
@@ -347,7 +296,7 @@ theorem soft_family_log_budgets_of_threshold (q : ℕ) (hq : 2 ≤ q)
   have hgu' : 1 ≤ g * v := by simpa only [v, mul_comm] using (div_le_iff₀ hg).mp hgu
   have hgu2 : 1 ≤ g * v ^ 2 := by
     have hmul := mul_le_mul_of_nonneg_left huv (by positivity : 0 ≤ g * v)
-    nlinarith only [hgu', hmul]
+    linarith only [hgu', hmul]
   obtain ⟨hD, hM, hlogD, hMcoarse⟩ :=
     soft_family_log_bounds hq (le_trans (by decide : 1 ≤ 2) hu)
   have hMb' : 47 + (5 + g) + 90 * log v ≤ v ^ 2 := by
@@ -377,7 +326,7 @@ theorem soft_family_log_budgets_of_threshold (q : ℕ) (hq : 2 ≤ q)
         v ^ 8 * (((a : ℝ) + 12) * (log 2 + 40 * log (q : ℝ)) +
           (200 + g + |log (g / 2000000)|) +
           (((a : ℝ) + 12) * 666 + 12 * ((b : ℝ) + c)) * log v) := by
-            nlinarith only [hcost, hextend]
+            linarith only [hcost, hextend]
       _ ≤ v ^ 8 * ((1 / 64) * v) :=
         mul_le_mul_of_nonneg_left (by simpa only [pow_one] using hbud) (pow_nonneg hv0.le _)
       _ = v ^ 9 / 64 := by ring
@@ -491,25 +440,5 @@ theorem exists_soft_family_calibration (q : ℕ) (hq : 2 ≤ q)
   have h : softFamilyThreshold q g a b c ≤ (u : ℝ) :=
     (Nat.le_ceil _).trans (Nat.cast_le.mpr (le_max_right ..))
   exact ⟨u, hu, soft_family_calibration_of_threshold q hq g hg a b c u hu h⟩
-
-/-- For inverse-width estimates, a polynomially bounded natural scale meets the
-threshold of `soft_family_calibration_of_threshold` for the budgets `(24,10,10)`. -/
-theorem exists_soft_family_scale_half_sq (q : ℕ) (hq : 2 ≤ q) {w : ℝ}
-    (hw : 0 < w) (hw' : w ≤ 1) :
-    ∃ u : ℕ, 2 ≤ u ∧ softFamilyThreshold q (w^2 / 2) 24 10 10 ≤ u ∧
-      (u : ℝ) ≤ ((64 * (5000000 + 1440 * (q : ℝ))) ^ 2 + 2) * (1 + w⁻¹) ^ 4 := by
-  let K := 64 * (5000000 + 1440 * (q : ℝ))
-  let z := (1 + w⁻¹) ^ 4
-  have hz : 1 ≤ z := one_le_pow₀ (by linarith only [inv_pos.mpr hw])
-  let u := max 2 ⌈K^2*z⌉₊
-  refine ⟨u, le_max_left .., (softFamilyThreshold_half_sq_le q hq hw hw').trans
-    ((Nat.le_ceil _).trans (Nat.cast_le.mpr (le_max_right ..))), ?_⟩
-  change (↑(max 2 ⌈K^2*z⌉₊) : ℝ) ≤ (K^2 + 2)*z
-  rw [Nat.cast_max, max_le_iff]
-  have hpos : 0 ≤ K^2*z := mul_nonneg (sq_nonneg _) (by linarith only [hz])
-  constructor
-  · norm_num
-    nlinarith only [hpos, hz]
-  · nlinarith only [Nat.ceil_lt_add_one hpos, hz]
 
 end Real

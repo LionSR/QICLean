@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Analysis.InnerProductSpace.Defs
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
 /-!
 # Phase-minimized distance between vectors
@@ -21,8 +24,6 @@ polynomial PEPS manuscripts.
 * `norm_sub_exp_smul_sq` expands `‖x - e^{iθ} y‖²`.
 * `exists_isMinOn_norm_sub_exp_smul` produces a minimizing phase together with
   the minimal value `‖x‖² + ‖y‖² - 2 |⟨x, y⟩|`.
-* `iInf_norm_sub_exp_smul_sq` states the same minimal value as an infimum over
-  all phases.
 * `norm_inner_ge_mul_sub_sqrt`, `one_sub_two_mul_add_le_norm_inner`: overlaps of unit vectors close
   to a common vector.
 
@@ -40,6 +41,8 @@ changes: the phase `e^{iθ}` is written with `Complex.exp` directly rather than
 through an auxiliary definition, minimality is stated with `IsMinOn`, and the
 infimum form is added.
 -/
+
+@[expose] public section
 
 section PhaseError
 
@@ -88,13 +91,6 @@ theorem exists_isMinOn_norm_sub_exp_smul (x y : E) :
   have h := norm_sq_add_norm_sq_sub_le_norm_sub_exp_smul_sq x y φ
   rw [← norm_sub_exp_neg_arg_smul_sq] at h
   exact pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero |>.mp h
-
-/-- The minimum over all phases of `‖x - e^{iθ} y‖²` is `‖x‖² + ‖y‖² - 2 |⟨x, y⟩|`. -/
-theorem iInf_norm_sub_exp_smul_sq (x y : E) :
-    ⨅ θ : ℝ, ‖x - exp (θ * I) • y‖ ^ 2 = ‖x‖ ^ 2 + ‖y‖ ^ 2 - 2 * ‖⟪x, y⟫_ℂ‖ := by
-  refine le_antisymm ?_ (le_ciInf (norm_sq_add_norm_sq_sub_le_norm_sub_exp_smul_sq x y))
-  rw [← norm_sub_exp_neg_arg_smul_sq]
-  exact ciInf_le ⟨0, by rintro _ ⟨θ, rfl⟩; positivity⟩ _
 
 end PhaseError
 
@@ -186,16 +182,16 @@ theorem one_sub_two_mul_add_le_norm_inner {v v' w : E} (hv : ‖v‖ = 1) (hv' :
   set a := ‖⟪v, w⟫_𝕜‖
   set b := ‖⟪v', w⟫_𝕜‖
   -- `1 - a² ≤ 2δ` and `1 - b² ≤ 2δ'`, since `a ≥ 1 - δ ≥ 0`.
-  have ha : 1 - a ^ 2 ≤ 2 * δ := by nlinarith
-  have hb : 1 - b ^ 2 ≤ 2 * δ' := by nlinarith
+  have ha : 1 - a ^ 2 ≤ 2 * δ := by nlinarith only [hδ0, h]
+  have hb : 1 - b ^ 2 ≤ 2 * δ' := by nlinarith only [hδ0', h']
   have ha1 : a ^ 2 ≤ 1 := by
     have := norm_inner_le_norm (𝕜 := 𝕜) v w
     rw [hv, hw, one_mul] at this
-    nlinarith [norm_nonneg ⟪v, w⟫_𝕜]
+    nlinarith only [hδ1, h, this]
   have hb1 : b ^ 2 ≤ 1 := by
     have := norm_inner_le_norm (𝕜 := 𝕜) v' w
     rw [hv', hw, one_mul] at this
-    nlinarith [norm_nonneg ⟪v', w⟫_𝕜]
+    nlinarith only [hδ1', h', this]
   -- `√((1 - a²)(1 - b²)) ≤ 2 √δ √δ' ≤ δ + δ'`.
   have hsq : √((1 - a ^ 2) * (1 - b ^ 2)) ≤ δ + δ' := by
     calc √((1 - a ^ 2) * (1 - b ^ 2)) ≤ √((2 * δ) * (2 * δ')) :=
@@ -204,10 +200,10 @@ theorem one_sub_two_mul_add_le_norm_inner {v v' w : E} (hv : ‖v‖ = 1) (hv' :
           rw [show (2 * δ) * (2 * δ') = 2 ^ 2 * (δ * δ') by ring, Real.sqrt_mul (by positivity),
             Real.sqrt_sq (by norm_num), Real.sqrt_mul hδ0]
       _ ≤ δ + δ' := by
-          nlinarith [sq_nonneg (√δ - √δ'), Real.sq_sqrt hδ0, Real.sq_sqrt hδ0']
+          linarith [sq_nonneg (√δ - √δ'), Real.sq_sqrt hδ0, Real.sq_sqrt hδ0']
   -- `a b ≥ (1 - δ)(1 - δ') ≥ 1 - δ - δ'`.
   have hab : 1 - δ - δ' ≤ a * b := by
-    nlinarith [mul_le_mul h h' (by linarith) (norm_nonneg _), mul_nonneg hδ0 hδ0']
+    linarith [mul_le_mul h h' (by linarith) (norm_nonneg _), mul_nonneg hδ0 hδ0']
   linarith
 
 end OverlapTriangle

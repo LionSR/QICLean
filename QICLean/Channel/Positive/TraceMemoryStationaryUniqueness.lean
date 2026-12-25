@@ -3,7 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Positive.TraceMemoryMeasurability
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import QICLean.Channel.Positive.TraceMemoryStationaryState
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.Variational
+import QICLean.Channel.Positive.TraceMemoryErgodicBlocks
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 
 /-!
 # Uniqueness and pullback error for measurable stationary states
@@ -19,6 +27,8 @@ Section 4.3 (arXiv:2605.00157). The noninvertible pullback estimates here
 use a two-sided covariant family and transfer measurable inequalities
 through a measure-preserving map instead of iterating an inverse.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory
 open scoped Matrix Matrix.Norms.Frobenius Topology
@@ -55,7 +65,8 @@ private theorem continuous_traceNorm_frobenius :
       traceNorm A = traceNorm (B + (A - B)) := by rw [add_comm, sub_add_cancel]
       _ ≤ traceNorm B + traceNorm (A - B) := traceNorm_add_le _ _
       _ ≤ traceNorm B + Real.sqrt d * ‖A - B‖ :=
-        add_le_add (le_refl (traceNorm B)) (traceNorm_le_sqrt_dim_mul_frobenius_norm (A - B))
+        add_le_add (le_refl (traceNorm B))
+          (by simpa only [Fintype.card_fin] using traceNorm_le_sqrt_dim_mul_frobenius_norm (A - B))
   refine abs_le.2 ⟨?_, ?_⟩
   · have hh := h Y X
     rw [norm_sub_rev] at hh

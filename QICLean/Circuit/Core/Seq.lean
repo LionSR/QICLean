@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Channel
-import QICLean.Circuit.Core.Cost
+module
+
+public import QICLean.Circuit.Core.Channel
+public import QICLean.Circuit.Core.Cost
 
 /-!
 # Sequences of layers
@@ -42,6 +44,8 @@ cannot hold.
 * `QuantumCircuit.Layer.kraus_adjoint`, `QuantumCircuit.Circuit.kraus_seqAdjoint` — the Kraus
   operators of the adjoints.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 
@@ -150,6 +154,14 @@ theorem kraus_adjoint [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s, 
   ext y x
   simp only [kraus, conjTranspose_apply, star_mul', star_prod]
   rfl
+
+omit [Fintype S] in
+/-- The adjoint of a unitary layer is unitary. -/
+theorem forall_isUnitary_adjoint [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] {L : Layer Γ KrausGate X Y}
+    (h : L.Forall KrausGate.ev KrausFamily.IsUnitary) :
+    L.adjoint.Forall KrausGate.ev KrausFamily.IsUnitary :=
+  ⟨fun b ↦ (h.1 b).adjoint, fun s ↦ (h.2 s).adjoint⟩
 
 end Layer
 

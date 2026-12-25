@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.QCccAdaptiveLOCCBase
+module
+
+public import QICLean.Circuit.Compile.QCccAdaptiveLOCCBase
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Fixed-order sitewise LOCC obstruction theorem
@@ -23,6 +26,8 @@ duplicate-free list `sHead :: tail` (with output site `out ∉ sHead :: tail`) u
   "State transformations with QC and LOCC").
 -/
 
+@[expose] public section
+
 open Matrix ManyBody Complex
 open scoped BigOperators Kronecker
 
@@ -37,58 +42,26 @@ theorem not_realizesChain_id {N : ℕ} {Y : Fin N → Type}
     (hR : RealizesChain (LinearMap.id : Matrix (Config Y) (Config Y) ℂ →ₗ[ℂ] _)
       out zbit sHead tail) : False := by
   have hmarg : ∀ (v : ∀ s : Fin N, Y s → ℂ) (hv : ∀ s, star (v s) ⬝ᵥ v s = 1)
-      (b : Fin 2), OutputsAt LinearMap.id (ketProd v) out (zbit out b) →
+      (b : Fin 2), OutputsAt LinearMap.id (productVector v) out (zbit out b) →
       Complex.normSq (v out (zbit out b)) = 1 := fun v hv b hout ↦ by
-    have htot : ∑ z : Config Y, (vecMulVec (ketProd v) (star (ketProd v))) z z = 1 := by
-      have h : ∑ z : Config Y, (vecMulVec (ketProd v) (star (ketProd v))) z z =
-          star (ketProd v) ⬝ᵥ ketProd v :=
-        Finset.sum_congr rfl fun z _ ↦ by simp [vecMulVec_apply, mul_comm]
-      rw [h, star_ketProd_dotProduct]
-      exact Finset.prod_eq_one fun s _ ↦ hv s
-    have hsplit : ∑ z : Config Y, (vecMulVec (ketProd v) (star (ketProd v))) z z =
-        (v out (zbit out b) * star (v out (zbit out b))) *
-          ∏ s ∈ Finset.univ.erase out, (star (v s) ⬝ᵥ v s) := by
-      rw [← Finset.sum_filter_add_sum_filter_not (p := fun z : Config Y ↦ z out = zbit out b)]
-      have hflt0 : ∑ z ∈ Finset.univ.filter (fun z : Config Y ↦ ¬ z out = zbit out b),
-          vecMulVec (ketProd v) (star (ketProd v)) z z = 0 :=
-        Finset.sum_eq_zero fun z hz ↦ by
-          simpa only [LinearMap.id_apply] using hout z (Finset.mem_filter.mp hz).2
-      rw [hflt0, add_zero]
-      let e := Equiv.piSplitAt out Y
-      let eSub : {x // x ∈ Finset.univ.erase out} ≃ {j // j ≠ out} :=
-        { toFun := fun x ↦ ⟨x.val, (Finset.mem_erase.mp x.property).1⟩
-          invFun := fun x ↦ ⟨x.val, Finset.mem_erase.mpr ⟨x.property, Finset.mem_univ _⟩⟩
-          left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl }
-      let emb : ((s : {j // j ≠ out}) → Y s.val) ↪ Config Y :=
-        ⟨fun rest ↦ e.symm (zbit out b, rest),
-          fun r₁ r₂ h ↦ (Prod.mk.inj (e.symm.injective h)).2⟩
-      have hemb_eq : ∀ rest, emb rest = e.symm (zbit out b, rest) := fun _ ↦ rfl
-      have hflt : (Finset.univ.filter fun z : Config Y ↦ z out = zbit out b) =
-          Finset.univ.map emb := by
-        ext z; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map]
-        refine ⟨fun hz ↦ ⟨fun s ↦ z s.val, by
-          rw [hemb_eq]; funext s; by_cases hs : s = out
-          · subst hs; simpa [e] using hz.symm
-          · simp [e, hs]⟩, fun ⟨r, hr⟩ ↦ by rw [← hr, hemb_eq]; simp [e]⟩
-      rw [hflt, Finset.sum_map]
-      have hterm : ∀ r : (s : {j // j ≠ out}) → Y s.val,
-          vecMulVec (ketProd v) (star (ketProd v)) (emb r) (emb r) =
-          (v out (zbit out b) * star (v out (zbit out b))) *
-            ∏ s : {j // j ≠ out}, (star (v s.val (r s)) * v s.val (r s)) := fun r ↦ by
-        rw [hemb_eq, vecMulVec_ketProd, piKronecker_apply,
-          ← Finset.mul_prod_erase _ _ (Finset.mem_univ out)]
-        simp only [e, Equiv.piSplitAt_symm_apply, ↓reduceDIte, vecMulVec_apply, Pi.star_apply]
-        congr 1; rw [← Finset.prod_coe_sort (Finset.univ.erase out)]
-        exact Fintype.prod_equiv eSub _ _ fun x ↦ by
-          simp [eSub, (Finset.mem_erase.mp x.property).1, mul_comm]
-      simp_rw [hterm, ← Finset.mul_sum]
-      rw [← Fintype.prod_sum (fun (s : {j // j ≠ out}) (y : Y s.val) ↦
-          star (v s.val y) * v s.val y)]
-      congr 1; rw [← Finset.prod_coe_sort (Finset.univ.erase out)]
-      exact (Fintype.prod_equiv eSub _ _ fun _ ↦ rfl).symm
-    rw [hsplit, Finset.prod_eq_one (fun s _ ↦ hv s), mul_one, Complex.star_def,
-      Complex.mul_conj] at htot
-    exact Complex.ofReal_eq_one.mp htot
+    have hne (s : Fin N) : ∃ y, v s y ≠ 0 := by
+      by_contra h
+      push Not at h
+      simpa [funext h] using hv s
+    choose w hw using hne
+    have hzero (y : Y out) (hy : y ≠ zbit out b) : v out y = 0 := by
+      have h := hout (Function.update w out y) (by simpa using hy)
+      rw [LinearMap.id_apply, vecMulVec_apply, Pi.star_apply, mul_eq_zero, star_eq_zero, or_self]
+        at h
+      obtain ⟨s, -, hs⟩ := Finset.prod_eq_zero_iff.mp h
+      obtain rfl | hso := eq_or_ne s out
+      · simpa using hs
+      · exact (hw s (by simpa [hso] using hs)).elim
+    have h := hv out
+    rw [dotProduct, Finset.sum_eq_single (zbit out b) (fun y _ hy ↦ by rw [hzero y hy, mul_zero])
+      fun h ↦ (h (Finset.mem_univ _)).elim, Pi.star_apply, Complex.star_def, mul_comm,
+      Complex.mul_conj] at h
+    exact Complex.ofReal_eq_one.mp h
   have hbit : ∀ b : Fin 2, Complex.normSq (hR.φ_bg out (zbit out b)) = 1 := fun b ↦ by
     have hout_ne : out ≠ sHead := fun h ↦ hR.hout (h ▸ List.mem_cons_self)
     have hout_tail : out ∉ tail := fun h ↦ hR.hout (List.mem_cons_of_mem _ h)
@@ -168,11 +141,11 @@ def RealizesChain.of_chainKet_outputs {N : ℕ} {Y Y' Z : Fin N → Type}
     · rw [dite_eq_left hj] at h ⊢; exact hlift 1 _ tail[j] _ h
     · rw [dite_eq_right hj] at h ⊢; exact hlift 0 _ tail[j] _ h
 
-private theorem ketProd_tail_Z_eq {N : ℕ} {Y : Fin N → Type}
+private theorem productVector_tail_Z_eq {N : ℕ} {Y : Fin N → Type}
     {sHead : Fin N} {tail : List (Fin N)} (hnd : (sHead :: tail).Nodup)
     (φ_bg : ∀ s, Y s → ℂ) (v0 v1 : Y sHead → ℂ) (V : ∀ s, Matrix (Y s) (Fin 2) ℂ)
     (j : Fin tail.length) (x : Fin 2) :
-    (ketProd fun t ↦ if h : t = tail[j] then h ▸ (V tail[j] *ᵥ Pi.single x 1)
+    (productVector fun t ↦ if h : t = tail[j] then h ▸ (V tail[j] *ᵥ Pi.single x 1)
       else if h' : t = sHead then h' ▸ v0
       else if t ∈ tail then V t *ᵥ Pi.single 0 1 else φ_bg t) =
     chainKet sHead tail φ_bg v0 v1 V 0
@@ -190,11 +163,12 @@ private theorem ketProd_tail_Z_eq {N : ℕ} {Y : Fin N → Type}
       · rw [ite_eq_left htm, ite_eq_left htm, ite_eq_right ht]
       · rw [ite_eq_right htm, ite_eq_right htm]
 
-private theorem ketProd_tail_X_eq {N : ℕ} {Y : Fin N → Type}
+private theorem productVector_tail_X_eq {N : ℕ} {Y : Fin N → Type}
     {sHead : Fin N} {tail : List (Fin N)} (hnd : (sHead :: tail).Nodup)
     (φ_bg : ∀ s, Y s → ℂ) (v0 v1 : Y sHead → ℂ) (V : ∀ s, Matrix (Y s) (Fin 2) ℂ)
     (j : Fin tail.length) (x : Fin 2) :
-    (ketProd fun t ↦ if h : t = tail[j] then h ▸ (V tail[j] *ᵥ (hadamard2 *ᵥ Pi.single x 1))
+    (productVector fun t ↦
+      if h : t = tail[j] then h ▸ (V tail[j] *ᵥ (Qubit.hadamard *ᵥ Pi.single x 1))
       else if _hj : j.val = 0 then
         (if h' : t = sHead then h' ▸ v1 else if t ∈ tail then V t *ᵥ Pi.single 0 1 else φ_bg t)
       else
@@ -204,10 +178,10 @@ private theorem ketProd_tail_X_eq {N : ℕ} {Y : Fin N → Type}
           else φ_bg t)) =
     (if hj : j.val = 0 then
       chainKet sHead tail φ_bg v0 v1 V 1
-        (fun s ↦ if s = tail[j] then hadamard2 *ᵥ Pi.single x 1 else Pi.single 0 1)
+        (fun s ↦ if s = tail[j] then Qubit.hadamard *ᵥ Pi.single x 1 else Pi.single 0 1)
     else
       chainKet sHead tail φ_bg v0 v1 V 0
-        (fun s ↦ if s = tail[j] then hadamard2 *ᵥ Pi.single x 1
+        (fun s ↦ if s = tail[j] then Qubit.hadamard *ᵥ Pi.single x 1
           else if s = tail[j.val - 1]'(by omega) then Pi.single 1 1
           else Pi.single 0 1)) := by
   have hmem : tail[j] ∈ tail := List.getElem_mem j.isLt
@@ -234,7 +208,303 @@ private theorem ketProd_tail_X_eq {N : ℕ} {Y : Fin N → Type}
         · rw [ite_eq_left htm, ite_eq_left htm, ite_eq_right ht]
         · rw [ite_eq_right htm, ite_eq_right htm]
 
-set_option linter.longDeclaration false in
+section ChainSteps
+variable {N : ℕ} {Y Y' Z : Fin N → Type} [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
+  [∀ s, Fintype (Y' s)] [∀ s, DecidableEq (Y' s)] [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
+
+/-- If `Ψ` after a sitewise product channel outputs `target` at the site `s` on the input `u`, then
+so does `Ψ` on the image of `u` under every product of Kraus operators of the sites. -/
+private theorem OutputsAt.of_comp_prodChannel
+    {Ψ : Matrix (Config Y') (Config Y') ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ} (hΨ : IsChannel Ψ)
+    {K : ∀ s, KrausFamily (Y s) (Y' s)} {u : Config Y → ℂ} {s : Fin N} {target : Z s}
+    (hu : OutputsAt (Ψ ∘ₗ prodChannel K) u s target) (f : ∀ t, (K t).Index) :
+    OutputsAt Ψ (piKronecker (fun t ↦ (K t).op (f t)) *ᵥ u) s target := fun z hz ↦ by
+  have h0 := hu z hz
+  simp only [LinearMap.comp_apply, prodChannel, KrausFamily.map_apply, map_sum,
+    mul_vecMulVec_mul_conjTranspose] at h0
+  exact eq_zero_of_sum_isChannel_vecMulVec_diag (fun _ ↦ hΨ) _ z h0 f
+
+/-- If a measurement at the site `s₀` followed by the channels `Ψ i` outputs `target` at the site
+`s` on the input `u`, then so does every `Ψ i` on the image of `u` under the `i`-th Kraus operator
+of the measurement. -/
+private theorem OutputsAt.of_sum_comp_singleKrausMap {s₀ : Fin N} {M : KrausFamily (Y s₀) (Y s₀)}
+    {Ψ : M.Index → Matrix (Config Y) (Config Y) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
+    (hΨ : ∀ i, IsChannel (Ψ i)) {u : Config Y → ℂ} {s : Fin N} {target : Z s}
+    (hu : OutputsAt (∑ i, Ψ i ∘ₗ singleKrausMap (placeSingleSite s₀ (M.op i))) u s target)
+    (i : M.Index) : OutputsAt (Ψ i) (placeSingleSite s₀ (M.op i) *ᵥ u) s target := fun z hz ↦ by
+  have h0 := hu z hz
+  simp only [LinearMap.sum_apply, LinearMap.comp_apply, singleKrausMap_apply,
+    mul_vecMulVec_mul_conjTranspose] at h0
+  exact eq_zero_of_sum_isChannel_vecMulVec_diag hΨ _ z h0 i
+
+omit [∀ s, DecidableEq (Y s)] in
+/-- If the operators `L t` send the factors `w t` of a product vector to nonzero multiples of the
+factors `w' t`, then an output on the image of `⨂ₜ w t` is an output on `⨂ₜ w' t`. -/
+private theorem OutputsAt.of_forall_mulVec_eq_smul
+    {Ψ : Matrix (Config Y') (Config Y') ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
+    {L : ∀ t, Matrix (Y' t) (Y t) ℂ} {w : ∀ t, Y t → ℂ} {w' : ∀ t, Y' t → ℂ}
+    (h : ∀ t, ∃ a : ℂ, a ≠ 0 ∧ L t *ᵥ w t = a • w' t) {s : Fin N} {target : Z s}
+    (hu : OutputsAt Ψ (piKronecker L *ᵥ productVector w) s target) :
+    OutputsAt Ψ (productVector w') s target := by
+  choose a ha hw using h
+  refine OutputsAt.of_smul (Finset.prod_ne_zero_iff.mpr fun t _ ↦ ha t) (?_ : OutputsAt Ψ
+    ((∏ t, a t) • productVector w') s target)
+  convert hu using 1
+  rw [piKronecker_mulVec_productVector]
+  ext y
+  simp only [productVector, hw, Pi.smul_apply, smul_eq_mul, Finset.prod_mul_distrib]
+
+/-- A vector `v` is a nonzero multiple of its rescaling by `c^{-1/2}`, for `c > 0`. -/
+private theorem exists_eq_smul_invSqrt_smul {E : Type*} [AddCommMonoid E] [Module ℂ E] {c : ℝ}
+    (hc : 0 < c) (v : E) : ∃ a : ℂ, a ≠ 0 ∧ v = a • ((Real.sqrt c : ℂ)⁻¹ • v) :=
+  have hne : (Real.sqrt c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr hc)
+  ⟨_, hne, (smul_inv_smul₀ hne v).symm⟩
+
+namespace RealizesChain
+variable {out : Fin N} {zbit : ∀ s, Fin 2 → Z s} {sHead : Fin N} {tail : List (Fin N)}
+  {Φ : Matrix (Config Y) (Config Y) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
+
+/-- The factors of the chain inputs are unit vectors. -/
+private theorem star_factor_dotProduct (hR : RealizesChain Φ out zbit sHead tail)
+    {v : Y sHead → ℂ} (hv : star v ⬝ᵥ v = 1) {ψ : Fin N → Fin 2 → ℂ}
+    (hψ : ∀ s, star (ψ s) ⬝ᵥ ψ s = 1) (t : Fin N) :
+    star (if h : t = sHead then h ▸ v else if t ∈ tail then hR.V t *ᵥ ψ t else hR.φ_bg t) ⬝ᵥ
+      (if h : t = sHead then h ▸ v else if t ∈ tail then hR.V t *ᵥ ψ t else hR.φ_bg t) = 1 := by
+  by_cases h1 : t = sHead
+  · subst h1; simpa using hv
+  · by_cases h2 : t ∈ tail
+    · simpa [h1, h2] using isometry_mulVec_norm (hR.hV t h2) (hψ t)
+    · simpa [h1, h2] using hR.hbg t (by simp [h1, h2])
+
+/-- **No information gain at a tail site.** Let `Φ` realize a chain and let `K₀` be an operator at
+a tail site `s₀` which, for every choice of unit vectors at the sites, extends to a product operator
+annihilating none of the vectors at the other sites and carrying the outputs of `Φ` to outputs of
+the channel `Ψ`. Then `K₀` is a multiple of an isometry on the code space of `s₀`. -/
+private theorem exists_scaled_isometry
+    {Ψ : Matrix (Config Y') (Config Y') ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ} (hΨ : IsChannel Ψ)
+    (hR : RealizesChain Φ out zbit sHead tail) {s₀ : Fin N} (hs₀ : s₀ ∈ tail)
+    (K₀ : Matrix (Y' s₀) (Y s₀) ℂ)
+    (hL : ∀ w : ∀ t, Y t → ℂ, (∀ t, star (w t) ⬝ᵥ w t = 1) →
+      ∃ L : ∀ t, Matrix (Y' t) (Y t) ℂ, L s₀ = K₀ ∧
+        (∀ t, t ≠ s₀ → star (L t *ᵥ w t) ⬝ᵥ (L t *ᵥ w t) ≠ 0) ∧
+        ∀ u s target, OutputsAt Φ u s target → OutputsAt Ψ (piKronecker L *ᵥ u) s target) :
+    ∃ c : ℝ, 0 ≤ c ∧ (K₀ * hR.V s₀)ᴴ * (K₀ * hR.V s₀) = (c : ℂ) • 1 := by
+  obtain ⟨j, rfl⟩ : ∃ j : Fin tail.length, s₀ = tail[j] := by
+    obtain ⟨j, hj, h⟩ := List.mem_iff_getElem.mp hs₀
+    exact ⟨⟨j, hj⟩, h.symm⟩
+  obtain ⟨LZ, hZ₀, hZ, hZout⟩ := hL _ (hR.star_factor_dotProduct (ψ := fun _ ↦ Pi.single 0 1)
+    hR.hv0 fun _ ↦ by simp)
+  obtain ⟨LX, hX₀, hX, hXout⟩ := hL (fun t ↦
+      if _hj : j.val = 0 then
+        (if h : t = sHead then h ▸ hR.v1
+          else if t ∈ tail then hR.V t *ᵥ Pi.single 0 1 else hR.φ_bg t)
+      else
+        (if h : t = sHead then h ▸ hR.v0
+          else if t ∈ tail then
+            hR.V t *ᵥ (if t = tail[j.val - 1]'(by omega) then Pi.single 1 1 else Pi.single 0 1)
+          else hR.φ_bg t)) fun t ↦ by
+    by_cases hj : j.val = 0
+    · simp only [hj, ↓reduceDIte]
+      exact hR.star_factor_dotProduct (ψ := fun _ ↦ Pi.single 0 1) hR.hv1 (fun _ ↦ by simp) t
+    · simp only [hj, ↓reduceDIte]
+      exact hR.star_factor_dotProduct
+        (ψ := fun t ↦ if t = tail[j.val - 1]'(by omega) then Pi.single 1 1 else Pi.single 0 1)
+        hR.hv0 (fun _ ↦ by split_ifs <;> simp) t
+  exact tail_kraus_is_scaled_isometry hΨ hR.hzbit K₀ LZ LX hZ₀ hX₀ (hR.V tail[j]) _ _ hZ hX
+    (fun x ↦ by rw [productVector_tail_Z_eq hR.hnodup]; exact hZout _ _ _ (hR.site_Z j x))
+    (fun x ↦ by rw [productVector_tail_X_eq hR.hnodup]; exact hXout _ _ _ (hR.site_X j x))
+
+/-- A channel that realizes a chain after a sitewise product channel realizes the same chain. -/
+private theorem nonempty_of_comp_prodChannel
+    {Ψ : Matrix (Config Y') (Config Y') ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ} (hΨ : IsChannel Ψ)
+    {K : ∀ s, KrausFamily (Y s) (Y' s)} (hK : ∀ s, (K s).IsTP)
+    (hR : RealizesChain (Ψ ∘ₗ prodChannel K) out zbit sHead tail) :
+    Nonempty (RealizesChain Ψ out zbit sHead tail) := by
+  choose kb cb hcb hnb using fun s hs ↦
+    exists_kraus_apply_pos (K s) (hK s) (hR.φ_bg s) (hR.hbg s hs)
+  obtain ⟨k0, c0, hc0, hn0⟩ := exists_kraus_apply_pos (K sHead) (hK sHead) hR.v0 hR.hv0
+  obtain ⟨k1, c1, hc1, hn1⟩ := exists_kraus_apply_pos (K sHead) (hK sHead) hR.v1 hR.hv1
+  choose kt ct hct hnt using fun s hs ↦ exists_pos_scaled_isometry_of_tp (K s) (hK s) (hR.V s)
+    (hR.hV s hs) fun k ↦ hR.exists_scaled_isometry hΨ hs ((K s).op k) fun w hw ↦ by
+      choose idx c hc hn using fun t ↦ exists_kraus_apply_pos (K t) (hK t) (w t) (hw t)
+      refine ⟨fun t ↦ (K t).op (Function.update idx s k t), by simp, fun t ht ↦ ?_,
+        fun u s target hu ↦ hu.of_comp_prodChannel hΨ _⟩
+      simp only [Function.update_of_ne ht, hn t]
+      exact Complex.ofReal_ne_zero.mpr (hc t).ne'
+  refine ⟨hR.of_chainKet_outputs
+    (fun s ↦ if hs : s ∉ sHead :: tail then
+      (Real.sqrt (cb s hs) : ℂ)⁻¹ • ((K s).op (kb s hs) *ᵥ hR.φ_bg s) else 0)
+    (fun s hs ↦ by
+      rw [dite_eq_left hs]; exact star_invSqrt_smul_dotProduct (hcb s hs) (hnb s hs))
+    _ _ (star_invSqrt_smul_dotProduct hc0 hn0) (star_invSqrt_smul_dotProduct hc1 hn1)
+    (fun s ↦ if hs : s ∈ tail then
+      (Real.sqrt (ct s hs) : ℂ)⁻¹ • ((K s).op (kt s hs) * hR.V s) else 0)
+    (fun s hs ↦ by rw [dite_eq_left hs]; exact invSqrt_scaled_isometry (hct s hs) (hnt s hs))
+    fun hbit ψ s target hu ↦ ?_⟩
+  refine OutputsAt.of_forall_mulVec_eq_smul (fun t ↦ ?_) (hu.of_comp_prodChannel hΨ fun t ↦
+    if h : t = sHead then h ▸ (if hbit = 0 then k0 else k1)
+    else if ht : t ∈ tail then kt t ht else kb t (by simp [h, ht]))
+  by_cases h1 : t = sHead
+  · subst h1
+    by_cases hb : hbit = 0
+    · simpa [hb] using exists_eq_smul_invSqrt_smul hc0 ((K t).op k0 *ᵥ hR.v0)
+    · simpa [hb] using exists_eq_smul_invSqrt_smul hc1 ((K t).op k1 *ᵥ hR.v1)
+  · by_cases h2 : t ∈ tail
+    · simpa [h1, h2, Matrix.smul_mulVec, ← mulVec_mulVec] using
+        exists_eq_smul_invSqrt_smul (hct t h2) ((K t).op (kt t h2) *ᵥ (hR.V t *ᵥ ψ t))
+    · simpa [h1, h2] using exists_eq_smul_invSqrt_smul (hcb t (by simp [h1, h2]))
+        ((K t).op (kb t (by simp [h1, h2])) *ᵥ hR.φ_bg t)
+
+/-- If a measurement at a site `s₀` outside the chain, followed by the channels `Ψ i`, realizes a
+chain, then some `Ψ i` realizes the same chain, with the normalized post-measurement vector as
+background vector at `s₀`. -/
+private theorem exists_nonempty_of_measure_notMem {s₀ : Fin N} {M : KrausFamily (Y s₀) (Y s₀)}
+    (hM : M.IsTP)
+    {Ψ : M.Index → Matrix (Config Y) (Config Y) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
+    (hΨ : ∀ i, IsChannel (Ψ i)) (hs₀ : s₀ ∉ sHead :: tail)
+    (hR : RealizesChain (∑ i, Ψ i ∘ₗ singleKrausMap (placeSingleSite s₀ (M.op i)))
+      out zbit sHead tail) : ∃ i, Nonempty (RealizesChain (Ψ i) out zbit sHead tail) := by
+  obtain ⟨i, c, hc, hn⟩ := exists_kraus_apply_pos M hM (hR.φ_bg s₀) (hR.hbg s₀ hs₀)
+  refine ⟨i, ⟨hR.of_chainKet_outputs
+    (Function.update hR.φ_bg s₀ ((Real.sqrt c : ℂ)⁻¹ • (M.op i *ᵥ hR.φ_bg s₀))) (fun s hs ↦ ?_)
+    hR.v0 hR.v1 hR.hv0 hR.hv1 hR.V hR.hV fun hbit ψ s target hu ↦ ?_⟩⟩
+  · by_cases h : s = s₀
+    · subst h; rw [Function.update_self]; exact star_invSqrt_smul_dotProduct hc hn
+    · rw [Function.update_of_ne h]; exact hR.hbg s hs
+  · refine OutputsAt.of_forall_mulVec_eq_smul (fun t ↦ ?_) (hu.of_sum_comp_singleKrausMap hΨ i)
+    by_cases h : t = s₀
+    · subst h
+      obtain ⟨h1, h2⟩ := not_or.mp (mt List.mem_cons.mpr hs₀)
+      simpa [h1, h2] using exists_eq_smul_invSqrt_smul hc (M.op i *ᵥ hR.φ_bg t)
+    · exact ⟨1, one_ne_zero, by simp [h]⟩
+
+/-- If a measurement at a tail site `s₀` of the chain, followed by the channels `Ψ i`, realizes the
+chain, then some `Ψ i` realizes it, with the code isometry at `s₀` replaced by its normalized
+post-measurement image. -/
+private theorem exists_nonempty_of_measure_mem_tail {s₀ : Fin N} {M : KrausFamily (Y s₀) (Y s₀)}
+    (hM : M.IsTP)
+    {Ψ : M.Index → Matrix (Config Y) (Config Y) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
+    (hΨ : ∀ i, IsChannel (Ψ i)) (hs₀ : s₀ ∈ tail)
+    (hR : RealizesChain (∑ i, Ψ i ∘ₗ singleKrausMap (placeSingleSite s₀ (M.op i)))
+      out zbit sHead tail) : ∃ i, Nonempty (RealizesChain (Ψ i) out zbit sHead tail) := by
+  have hne : s₀ ≠ sHead := fun h ↦ (List.nodup_cons.mp hR.hnodup).1 (h ▸ hs₀)
+  obtain ⟨i, c, hc, hn⟩ := exists_pos_scaled_isometry_of_tp M hM (hR.V s₀) (hR.hV s₀ hs₀) fun i ↦
+    hR.exists_scaled_isometry (hΨ i) hs₀ (M.op i) fun w hw ↦
+      ⟨fun t ↦ if h : t = s₀ then h ▸ M.op i else 1, by simp, fun t ht ↦ by simp [ht, hw t],
+        fun u s target hu ↦ hu.of_sum_comp_singleKrausMap hΨ i⟩
+  refine ⟨i, ⟨hR.of_chainKet_outputs hR.φ_bg hR.hbg hR.v0 hR.v1 hR.hv0 hR.hv1
+    (Function.update hR.V s₀ ((Real.sqrt c : ℂ)⁻¹ • (M.op i * hR.V s₀))) (fun s hs ↦ ?_)
+    fun hbit ψ s target hu ↦ ?_⟩⟩
+  · by_cases h : s = s₀
+    · subst h; rw [Function.update_self]; exact invSqrt_scaled_isometry hc hn
+    · rw [Function.update_of_ne h]; exact hR.hV s hs
+  · refine OutputsAt.of_forall_mulVec_eq_smul (fun t ↦ ?_) (hu.of_sum_comp_singleKrausMap hΨ i)
+    by_cases h : t = s₀
+    · subst h
+      simpa [hne, hs₀, Matrix.smul_mulVec, ← mulVec_mulVec] using
+        exists_eq_smul_invSqrt_smul hc (M.op i *ᵥ (hR.V t *ᵥ ψ t))
+    · exact ⟨1, one_ne_zero, by simp [h]⟩
+
+/-- Removing the head of a chain: if `Ψ` has, on the chain inputs headed by the second site
+`tHead` with the head vectors `V |0⟩` and `V |1⟩` of `tHead`, the outputs of `Φ` on the chain inputs
+with first head vector at `s₀`, then `Ψ` realizes the chain without `s₀`. -/
+private def of_cons {s₀ tHead : Fin N} {tTail : List (Fin N)}
+    {Ψ : Matrix (Config Y) (Config Y) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
+    (hR : RealizesChain Φ out zbit s₀ (tHead :: tTail)) (φ_bg' : ∀ s, Y s → ℂ)
+    (hbg' : ∀ s, s ∉ tHead :: tTail → star (φ_bg' s) ⬝ᵥ φ_bg' s = 1)
+    (hlift : ∀ (b : Fin 2) (ψ : Fin N → Fin 2 → ℂ) (s : Fin N) (target : Z s),
+      ψ tHead = Pi.single b 1 →
+      OutputsAt Φ (chainKet s₀ (tHead :: tTail) hR.φ_bg hR.v0 hR.v1 hR.V 0 ψ) s target →
+      OutputsAt Ψ (chainKet tHead tTail φ_bg' (hR.V tHead *ᵥ Pi.single 0 1)
+        (hR.V tHead *ᵥ Pi.single 1 1) hR.V b ψ) s target) :
+    RealizesChain Ψ out zbit tHead tTail where
+  hzbit := hR.hzbit
+  hnodup := (List.nodup_cons.mp hR.hnodup).2
+  hout h := hR.hout (List.mem_cons_of_mem _ h)
+  φ_bg := φ_bg'
+  hbg := hbg'
+  v0 := hR.V tHead *ᵥ Pi.single 0 1
+  v1 := hR.V tHead *ᵥ Pi.single 1 1
+  hv0 := isometry_mulVec_norm (hR.hV tHead List.mem_cons_self) (by simp)
+  hv1 := isometry_mulVec_norm (hR.hV tHead List.mem_cons_self) (by simp)
+  V := hR.V
+  hV s hs := hR.hV s (List.mem_cons_of_mem _ hs)
+  out_last b := by
+    have h := hR.out_last b
+    simp only [List.cons_ne_nil, ↓reduceDIte] at h
+    by_cases htt : tTail = []
+    · subst htt
+      simp only [List.getLast_singleton, ↓reduceDIte] at h ⊢
+      exact hlift b (fun s ↦ if s = tHead then Pi.single b 1 else Pi.single 0 1) out _ (by simp) h
+    · simp only [htt, ↓reduceDIte]
+      have hne_last : tHead ≠ tTail.getLast htt := fun he ↦
+        (List.nodup_cons.mp (List.nodup_cons.mp hR.hnodup).2).1 (he ▸ List.getLast_mem htt)
+      rw [List.getLast_cons htt] at h
+      exact hlift 0 _ out _ (by simp [hne_last]) h
+  site_Z j x := by
+    have h := hR.site_Z ⟨j.val + 1, by simp⟩ x
+    simp only [Fin.getElem_fin, List.getElem_cons_succ] at h ⊢
+    have hne_tj : tHead ≠ tTail[j.val] := fun he ↦
+      (List.nodup_cons.mp (List.nodup_cons.mp hR.hnodup).2).1 (he ▸ List.getElem_mem j.isLt)
+    exact hlift 0 _ tTail[j.val] _ (by simp [hne_tj]) h
+  site_X j x := by
+    have h := hR.site_X ⟨j.val + 1, by simp⟩ x
+    simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceDIte,
+      Nat.add_sub_cancel, Fin.getElem_fin, List.getElem_cons_succ] at h ⊢
+    have hne_tj : tHead ≠ tTail[j.val] := fun he ↦
+      (List.nodup_cons.mp (List.nodup_cons.mp hR.hnodup).2).1 (he ▸ List.getElem_mem j.isLt)
+    by_cases hj0 : j.val = 0
+    · rw [dite_eq_left hj0]
+      have h0eq : (tHead :: tTail)[j.val]'(by simp only [List.length_cons]; omega) = tHead := by
+        simp [hj0]
+      rw [h0eq] at h
+      have h1 := hlift 1 _ tTail[j.val] _ (by simp [hne_tj]) h
+      convert h1 using 1
+      dsimp only [chainKet]; congr 1; funext s
+      by_cases hs : s = tHead
+      · subst hs; simp
+      · simp [hs]
+    · rw [dite_eq_right hj0]
+      have hne_prev : tHead ≠ tTail[j.val - 1]'(by omega) := fun he ↦
+        (List.nodup_cons.mp (List.nodup_cons.mp hR.hnodup).2).1 (he ▸ List.getElem_mem (by omega))
+      obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hj0
+      have hidx : (tHead :: tTail)[j.val]'(by simp only [List.length_cons]; omega) =
+          tTail[j.val - 1]'(by omega) := by simp [hk]
+      rw [hidx] at h
+      exact hlift 0 _ tTail[j.val] _ (by simp [hne_tj, hne_prev]) h
+
+/-- If a measurement at the head `s₀` of a chain, followed by the channels `Ψ i`, realizes the
+chain, then some `Ψ i` realizes the chain without its head. -/
+private theorem exists_nonempty_of_measure_head {s₀ tHead : Fin N} {tTail : List (Fin N)}
+    {M : KrausFamily (Y s₀) (Y s₀)} (hM : M.IsTP)
+    {Ψ : M.Index → Matrix (Config Y) (Config Y) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
+    (hΨ : ∀ i, IsChannel (Ψ i))
+    (hR : RealizesChain (∑ i, Ψ i ∘ₗ singleKrausMap (placeSingleSite s₀ (M.op i)))
+      out zbit s₀ (tHead :: tTail)) : ∃ i, Nonempty (RealizesChain (Ψ i) out zbit tHead tTail) := by
+  obtain ⟨i, c, hc, hn⟩ := exists_kraus_apply_pos M hM hR.v0 hR.hv0
+  obtain ⟨hne_head, hne_tail⟩ := not_or.mp
+    (mt List.mem_cons.mpr (List.nodup_cons.mp hR.hnodup).1)
+  refine ⟨i, ⟨hR.of_cons
+    (Function.update hR.φ_bg s₀ ((Real.sqrt c : ℂ)⁻¹ • (M.op i *ᵥ hR.v0))) (fun s hs ↦ ?_)
+    fun b ψ s target hψ hu ↦ ?_⟩⟩
+  · by_cases h : s = s₀
+    · subst h; rw [Function.update_self]; exact star_invSqrt_smul_dotProduct hc hn
+    · rw [Function.update_of_ne h]; exact hR.hbg s (by simpa [h] using hs)
+  · refine OutputsAt.of_forall_mulVec_eq_smul (fun t ↦ ?_) (hu.of_sum_comp_singleKrausMap hΨ i)
+    by_cases h : t = s₀
+    · subst h
+      simpa [hne_head, hne_tail] using exists_eq_smul_invSqrt_smul hc (M.op i *ᵥ hR.v0)
+    · refine ⟨1, one_ne_zero, ?_⟩
+      by_cases ht : t = tHead
+      · subst ht
+        simp only [h, ↓reduceDIte, List.mem_cons_self, ↓reduceIte, hψ, one_mulVec, one_smul]
+        fin_cases b <;> simp
+      · simp [h, ht]
+
+end RealizesChain
+
+end ChainSteps
+
 /-- **Main fixed-order LOCC obstruction:** no `IsSiteProductLOCC N seq Φ` can realize a `Z`/`X`
 measurement chain `sHead :: tail` unless `List.Sublist (sHead :: tail) seq`. -/
 theorem IsSiteProductLOCC.not_realizesChain_of_not_sublist {N : ℕ}
@@ -248,380 +518,23 @@ theorem IsSiteProductLOCC.not_realizesChain_of_not_sublist {N : ℕ}
     False := by
   induction hΦ generalizing sHead tail with
   | id => exact not_realizesChain_id hR
-  | @onsite Y Y' Z _ _ _ _ _ _ seq K hK Ψ hΨ ih =>
-    have hΨ_cptp := hΨ.isKrausCPTP
-    have hterm_out : ∀ (u : Config Y → ℂ) (s : Fin N) (target : Z s) (f : ∀ t, (K t).Index),
-        OutputsAt (Ψ ∘ₗ prodChannel K) u s target →
-        OutputsAt Ψ (piKronecker (fun t ↦ (K t).op (f t)) *ᵥ u) s target :=
-      fun u s target f hu z hz ↦ by
-        have hsum : (∑ f' : ∀ t, (K t).Index,
-            Ψ (vecMulVec (piKronecker (fun t ↦ (K t).op (f' t)) *ᵥ u)
-              (star (piKronecker (fun t ↦ (K t).op (f' t)) *ᵥ u)))) z z = 0 := by
-          have h0 := hu z hz
-          simp only [LinearMap.comp_apply, prodChannel, KrausFamily.map_apply, map_sum,
-            singleKrausMap_vecMulVec] at h0
-          exact h0
-        exact eq_zero_of_sum_isKrausCPTP_vecMulVec_diag (fun _ ↦ hΨ_cptp) _ z hsum f
-    have hbg_ex : ∀ s : Fin N, ∃ (k : (K s).Index) (c : ℝ),
-        (s ∉ sHead :: tail → 0 < c ∧
-          star ((K s).op k *ᵥ hR.φ_bg s) ⬝ᵥ ((K s).op k *ᵥ hR.φ_bg s) = (c : ℂ)) := fun s ↦ by
-      by_cases hs : s ∈ sHead :: tail
-      · have hne_idx : Nonempty (K s).Index := by
-          by_contra h
-          have h0 : (∑ idx : (K s).Index, ((K s).op idx)ᴴ * (K s).op idx) = 0 :=
-            Finset.sum_eq_zero fun i _ ↦ (h ⟨i⟩).elim
-          rw [hK s] at h0
-          have hneY : Nonempty (Y s) := by
-            rcases List.mem_cons.mp hs with rfl | hst
-            · by_contra he; have := hR.hv0
-              simp only [dotProduct, Finset.univ_eq_empty_iff.mpr (not_nonempty_iff.mp he),
-                Finset.sum_empty] at this; exact zero_ne_one this
-            · by_contra he
-              have h1 := congrFun (congrFun (hR.hV s hst) 0) 0
-              simp only [Matrix.mul_apply, Finset.univ_eq_empty_iff.mpr (not_nonempty_iff.mp he),
-                Finset.sum_empty, one_apply_eq] at h1; exact zero_ne_one h1
-          obtain ⟨y⟩ := hneY
-          have h1 := congrFun (congrFun h0 y) y; simp at h1
-        exact ⟨Classical.arbitrary _, 1, fun h ↦ absurd hs h⟩
-      · obtain ⟨k, c, hc, hn⟩ := exists_kraus_apply_pos (K s) (hK s) (hR.φ_bg s) (hR.hbg s hs)
-        exact ⟨k, c, fun _ ↦ ⟨hc, hn⟩⟩
-    choose k_bg c_bg hc_bg using hbg_ex
-    obtain ⟨k0, c0, hc0, hv0_norm⟩ := exists_kraus_apply_pos (K sHead) (hK sHead) hR.v0 hR.hv0
-    obtain ⟨k1, c1, hc1, hv1_norm⟩ := exists_kraus_apply_pos (K sHead) (hK sHead) hR.v1 hR.hv1
-    have htail_ex : ∀ s : Fin N, ∃ (k : (K s).Index) (c : ℝ),
-        (s ∈ tail → 0 < c ∧ ((K s).op k * hR.V s)ᴴ * ((K s).op k * hR.V s) = (c : ℂ) • 1) :=
-      fun s ↦ by
-        by_cases hs : s ∈ tail
-        · obtain ⟨jn, hjlt, rfl⟩ := List.mem_iff_getElem.mp hs
-          let j : Fin tail.length := ⟨jn, hjlt⟩
-          have hiso := exists_pos_scaled_isometry_of_tp (K tail[j]) (hK tail[j])
-            (hR.V tail[j]) (hR.hV _ (List.getElem_mem j.isLt)) fun k ↦ by
-              let wZ : ∀ t, Y t → ℂ := fun t ↦
-                if h : t = sHead then h ▸ hR.v0
-                else if t ∈ tail then hR.V t *ᵥ Pi.single 0 1 else hR.φ_bg t
-              let wX : ∀ t, Y t → ℂ := fun t ↦
-                if _hj : j.val = 0 then
-                  if h : t = sHead then h ▸ hR.v1
-                  else if t ∈ tail then hR.V t *ᵥ Pi.single 0 1 else hR.φ_bg t
-                else
-                  if h : t = sHead then h ▸ hR.v0
-                  else if t ∈ tail then
-                    hR.V t *ᵥ
-                      (if t = tail[j.val - 1]'(by omega) then Pi.single 1 1 else Pi.single 0 1)
-                  else hR.φ_bg t
-              have hpick : ∀ (w : ∀ t, Y t → ℂ), (∀ t, star (w t) ⬝ᵥ w t = 1) →
-                  ∃ f : ∀ t, (K t).Index, f tail[j] = k ∧
-                    ∀ t, t ≠ tail[j] →
-                      star ((K t).op (f t) *ᵥ w t) ⬝ᵥ ((K t).op (f t) *ᵥ w t) ≠ 0 :=
-                fun w hw ↦ by
-                  choose idx c hc hn using fun t ↦ exists_kraus_apply_pos (K t) (hK t) (w t) (hw t)
-                  refine ⟨Function.update idx tail[j] k, Function.update_self _ _ _, fun t ht ↦ ?_⟩
-                  rw [Function.update_of_ne ht, hn t]
-                  exact Complex.ofReal_ne_zero.mpr (hc t).ne'
-              obtain ⟨fZ, hfZ_j, hfZ_pos⟩ := hpick wZ fun t ↦ by
-                dsimp only [wZ]; by_cases h1 : t = sHead
-                · subst h1; simpa using hR.hv0
-                · by_cases h2 : t ∈ tail
-                  · simp only [h1, ↓reduceDIte, h2, ↓reduceIte]
-                    exact isometry_mulVec_norm (hR.hV t h2) (by simp)
-                  · simp only [h1, ↓reduceDIte, h2, ↓reduceIte]
-                    exact hR.hbg t (by simp [h1, h2])
-              obtain ⟨fX, hfX_j, hfX_pos⟩ := hpick wX fun t ↦ by
-                dsimp only [wX]; by_cases hj : j.val = 0
-                · simp only [hj, ↓reduceDIte]; by_cases h1 : t = sHead
-                  · subst h1; simpa using hR.hv1
-                  · by_cases h2 : t ∈ tail
-                    · simp only [h1, ↓reduceDIte, h2, ↓reduceIte]
-                      exact isometry_mulVec_norm (hR.hV t h2) (by simp)
-                    · simp only [h1, ↓reduceDIte, h2, ↓reduceIte]
-                      exact hR.hbg t (by simp [h1, h2])
-                · simp only [hj, ↓reduceDIte]; by_cases h1 : t = sHead
-                  · subst h1; simpa using hR.hv0
-                  · by_cases h2 : t ∈ tail
-                    · simp only [h1, ↓reduceDIte, h2, ↓reduceIte]
-                      refine isometry_mulVec_norm (hR.hV t h2) ?_; split_ifs <;> simp
-                    · simp only [h1, ↓reduceDIte, h2, ↓reduceIte]
-                      exact hR.hbg t (by simp [h1, h2])
-              exact tail_kraus_is_scaled_isometry hΨ_cptp hR.hzbit ((K tail[j]).op k)
-                (fun t ↦ (K t).op (fZ t)) (fun t ↦ (K t).op (fX t))
-                (by rw [hfZ_j]) (by rw [hfX_j]) (hR.V tail[j]) wZ wX hfZ_pos hfX_pos
-                (fun x ↦ by
-                  rw [ketProd_tail_Z_eq hR.hnodup]; exact hterm_out _ _ _ fZ (hR.site_Z j x))
-                (fun x ↦ by
-                  rw [ketProd_tail_X_eq hR.hnodup]; exact hterm_out _ _ _ fX (hR.site_X j x))
-          obtain ⟨k, c, hc, heq⟩ := hiso; exact ⟨k, c, fun _ ↦ ⟨hc, heq⟩⟩
-        · exact ⟨k_bg s, 1, fun h ↦ absurd h hs⟩
-    choose k_tl c_tl hc_tl using htail_ex
-    let φ_bg' : ∀ s, Y' s → ℂ := fun s ↦
-      ((Real.sqrt (c_bg s) : ℂ)⁻¹) • ((K s).op (k_bg s) *ᵥ hR.φ_bg s)
-    let v0' : Y' sHead → ℂ := ((Real.sqrt c0 : ℂ)⁻¹) • ((K sHead).op k0 *ᵥ hR.v0)
-    let v1' : Y' sHead → ℂ := ((Real.sqrt c1 : ℂ)⁻¹) • ((K sHead).op k1 *ᵥ hR.v1)
-    let V' : ∀ s, Matrix (Y' s) (Fin 2) ℂ := fun s ↦
-      ((Real.sqrt (c_tl s) : ℂ)⁻¹) • ((K s).op (k_tl s) * hR.V s)
-    refine ih hsub (hR.of_chainKet_outputs φ_bg'
-      (fun s hs ↦ star_invSqrt_smul_dotProduct (hc_bg s hs).1 (hc_bg s hs).2)
-      v0' v1' (star_invSqrt_smul_dotProduct hc0 hv0_norm)
-      (star_invSqrt_smul_dotProduct hc1 hv1_norm)
-      V' (fun s hs ↦ invSqrt_scaled_isometry (hc_tl s hs).1 (hc_tl s hs).2)
-      fun hbit ψ s target hu ↦ ?_)
-    let f : ∀ t, (K t).Index := fun t ↦
-      if h : t = sHead then h ▸ (if hbit = 0 then k0 else k1)
-      else if t ∈ tail then k_tl t else k_bg t
-    let α : ∀ t, ℂ := fun t ↦
-      if t = sHead then (if hbit = 0 then Real.sqrt c0 else Real.sqrt c1)
-      else if t ∈ tail then Real.sqrt (c_tl t) else Real.sqrt (c_bg t)
-    have hα_ne : ∏ t : Fin N, α t ≠ 0 := Finset.prod_ne_zero_iff.mpr fun t _ ↦ by
-      dsimp only [α]; by_cases h1 : t = sHead
-      · simp only [h1, ↓reduceIte]; split_ifs
-        · exact Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr hc0)
-        · exact Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr hc1)
-      · by_cases h2 : t ∈ tail
-        · simp only [h1, h2, ↓reduceIte]
-          exact Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr (hc_tl t h2).1)
-        · simp only [h1, h2, ↓reduceIte]
-          exact Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr (hc_bg t (by simp [h1, h2])).1)
-    have hvec : piKronecker (fun t ↦ (K t).op (f t)) *ᵥ
-          chainKet sHead tail hR.φ_bg hR.v0 hR.v1 hR.V hbit ψ =
-        (∏ t : Fin N, α t) • chainKet sHead tail φ_bg' v0' v1' V' hbit ψ := by
-      rw [chainKet, piKronecker_mulVec_ketProd, chainKet]
-      ext y; simp only [ketProd, Pi.smul_apply, smul_eq_mul, ← Finset.prod_mul_distrib]
-      refine Finset.prod_congr rfl fun t _ ↦ ?_
-      dsimp only [f, α, φ_bg', v0', v1', V']
-      by_cases h1 : t = sHead
-      · subst h1; simp only [↓reduceIte, ↓reduceDIte]; by_cases hb : hbit = 0
-        · have hne : (Real.sqrt c0 : ℂ) ≠ 0 :=
-            Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr hc0)
-          simp [hb, Pi.smul_apply, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hne]
-        · have hne : (Real.sqrt c1 : ℂ) ≠ 0 :=
-            Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr hc1)
-          simp [hb, Pi.smul_apply, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hne]
-      · by_cases h2 : t ∈ tail
-        · have hne : (Real.sqrt (c_tl t) : ℂ) ≠ 0 :=
-            Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr (hc_tl t h2).1)
-          simp [h1, h2, Matrix.smul_mulVec, ← mulVec_mulVec, Pi.smul_apply, smul_eq_mul,
-            ← mul_assoc, mul_inv_cancel₀ hne]
-        · have hne : (Real.sqrt (c_bg t) : ℂ) ≠ 0 :=
-            Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr (hc_bg t (by simp [h1, h2])).1)
-          simp [h1, h2, Pi.smul_apply, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hne]
-    exact OutputsAt.of_smul hα_ne (hvec ▸ hterm_out _ s target f hu)
+  | onsite K hK hΨ ih =>
+    obtain ⟨hR'⟩ := hR.nonempty_of_comp_prodChannel hΨ.isChannel hK
+    exact ih hsub hR'
   | @measure Y Z _ _ _ _ rest s₀ M hM Ψ hΨ ih =>
-    have hterm_out : ∀ (u : Config Y → ℂ) (s : Fin N) (target : Z s) (idx : M.Index),
-        OutputsAt (∑ i : M.Index, Ψ i ∘ₗ singleKrausMap (placeSingleSite s₀ (M.op i))) u s target →
-        OutputsAt (Ψ idx) (placeSingleSite s₀ (M.op idx) *ᵥ u) s target :=
-      fun u s target idx hu z hz ↦ by
-        have hsum : (∑ i : M.Index,
-            Ψ i (vecMulVec (placeSingleSite s₀ (M.op i) *ᵥ u)
-              (star (placeSingleSite s₀ (M.op i) *ᵥ u)))) z z = 0 := by
-          have h0 := hu z hz
-          simp only [LinearMap.sum_apply, LinearMap.comp_apply, singleKrausMap_apply,
-            singleKrausMap_vecMulVec] at h0
-          exact h0
-        exact eq_zero_of_sum_isKrausCPTP_vecMulVec_diag (fun i ↦ (hΨ i).isKrausCPTP) _ z hsum idx
-    by_cases hs0_head : s₀ = sHead
-    · subst hs0_head
-      have hnot_tail : ¬ List.Sublist tail rest := fun h ↦ hsub (List.Sublist.cons_cons s₀ h)
-      rcases tail with _ | ⟨tHead, tTail⟩
-      · exact hnot_tail (List.nil_sublist _)
-      · obtain ⟨idx, c, hc, hv0_norm⟩ := exists_kraus_apply_pos M hM hR.v0 hR.hv0
-        have hne_head : s₀ ≠ tHead := fun h ↦ (List.nodup_cons.mp hR.hnodup).1 (by simp [h])
-        have hs0_not_tt : s₀ ∉ tTail := fun h ↦ (List.nodup_cons.mp hR.hnodup).1 (by simp [h])
-        have hne_c : (Real.sqrt c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr hc)
-        let φ_bg' : ∀ s, Y s → ℂ := fun s ↦
-          if h : s = s₀ then h ▸ (((Real.sqrt c : ℂ)⁻¹) • (M.op idx *ᵥ hR.v0)) else hR.φ_bg s
-        have hscale : ∀ (ψ : Fin N → Fin 2 → ℂ) (s : Fin N) (target : Z s),
-            OutputsAt (∑ i : M.Index, Ψ i ∘ₗ singleKrausMap (placeSingleSite s₀ (M.op i)))
-              (chainKet s₀ (tHead :: tTail) hR.φ_bg hR.v0 hR.v1 hR.V 0 ψ) s target →
-            ∀ b : Fin 2, ψ tHead = Pi.single b 1 →
-              OutputsAt (Ψ idx) (chainKet tHead tTail φ_bg' (hR.V tHead *ᵥ Pi.single 0 1)
-                (hR.V tHead *ᵥ Pi.single 1 1) hR.V b ψ) s target :=
-          fun ψ s target hu b hψt ↦ by
-            have hvec : placeSingleSite s₀ (M.op idx) *ᵥ
-                  chainKet s₀ (tHead :: tTail) hR.φ_bg hR.v0 hR.v1 hR.V 0 ψ =
-                (Real.sqrt c : ℂ) • chainKet tHead tTail φ_bg' (hR.V tHead *ᵥ Pi.single 0 1)
-                  (hR.V tHead *ᵥ Pi.single 1 1) hR.V b ψ := by
-              rw [chainKet, placeSingleSite_mulVec_ketProd, chainKet]
-              ext y; simp only [ketProd, Pi.smul_apply, smul_eq_mul]
-              rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ s₀),
-                ← Finset.mul_prod_erase _ _ (Finset.mem_univ s₀), ← mul_assoc]
-              congr 1
-              · simp [φ_bg', hne_head, hs0_not_tt, Pi.smul_apply, smul_eq_mul, ← mul_assoc,
-                  mul_inv_cancel₀ hne_c]
-              · refine Finset.prod_congr rfl fun t ht ↦ ?_
-                have hne := (Finset.mem_erase.mp ht).1
-                by_cases htt : t = tHead
-                · subst htt; simp only [hne, ↓reduceDIte, List.mem_cons_self, ↓reduceIte, hψt]
-                  fin_cases b <;> simp
-                · simp [hne, htt, φ_bg']
-            exact OutputsAt.of_smul hne_c (hvec ▸ hterm_out _ s target idx hu)
-        refine ih idx hnot_tail ⟨hR.hzbit, (List.nodup_cons.mp hR.hnodup).2,
-          fun h ↦ hR.hout (List.mem_cons_of_mem _ h), φ_bg', fun s hs ↦ by
-            by_cases h1 : s = s₀
-            · subst h1; simpa [φ_bg'] using star_invSqrt_smul_dotProduct hc hv0_norm
-            · simpa [φ_bg', h1] using hR.hbg s (by simp [h1, hs]),
-          hR.V tHead *ᵥ Pi.single 0 1, hR.V tHead *ᵥ Pi.single 1 1,
-          isometry_mulVec_norm (hR.hV tHead List.mem_cons_self) (by simp),
-          isometry_mulVec_norm (hR.hV tHead List.mem_cons_self) (by simp),
-          hR.V, fun s hs ↦ hR.hV s (List.mem_cons_of_mem _ hs),
-          fun b ↦ by
-            have h := hR.out_last b
-            simp only [List.cons_ne_nil, ↓reduceDIte] at h
-            by_cases htt : tTail = []
-            · subst htt
-              simp only [List.getLast_singleton, ↓reduceDIte] at h ⊢
-              exact hscale _ out _ h b (by simp)
-            · simp only [htt, ↓reduceDIte]
-              have hne_last : tHead ≠ tTail.getLast htt := fun he ↦
-                (List.nodup_cons.mp (List.nodup_cons.mp hR.hnodup).2).1
-                  (he ▸ List.getLast_mem htt)
-              have hgl : (tHead :: tTail).getLast (List.cons_ne_nil _ _) = tTail.getLast htt :=
-                List.getLast_cons htt
-              rw [hgl] at h
-              exact hscale _ out _ h 0 (by simp [hne_last]),
-          fun j x ↦ by
-            have h := hR.site_Z ⟨j.val + 1, by simp⟩ x
-            simp only [Fin.getElem_fin, List.getElem_cons_succ] at h ⊢
-            have hne_tj : tHead ≠ tTail[j.val] := fun he ↦
-              (List.nodup_cons.mp (List.nodup_cons.mp hR.hnodup).2).1 (he ▸ List.getElem_mem j.isLt)
-            exact hscale _ tTail[j.val] _ h 0 (by simp [hne_tj]),
-          fun j x ↦ by
-            have h := hR.site_X ⟨j.val + 1, by simp⟩ x
-            simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceDIte,
-              Nat.add_sub_cancel, Fin.getElem_fin, List.getElem_cons_succ] at h ⊢
-            have hne_tj : tHead ≠ tTail[j.val] := fun he ↦
-              (List.nodup_cons.mp (List.nodup_cons.mp hR.hnodup).2).1 (he ▸ List.getElem_mem j.isLt)
-            by_cases hj0 : j.val = 0
-            · rw [dite_eq_left hj0]
-              have h0eq : (tHead :: tTail)[j.val]'(by simp only [List.length_cons]; omega) =
-                  tHead := by simp [hj0]
-              rw [h0eq] at h
-              have h1 := hscale _ tTail[j.val] _ h 1 (by simp [hne_tj])
-              have hket_eq : chainKet tHead tTail φ_bg' (hR.V tHead *ᵥ Pi.single 0 1)
-                    (hR.V tHead *ᵥ Pi.single 1 1) hR.V 1
-                    (fun s ↦ if s = tTail[j.val] then hadamard2 *ᵥ Pi.single x 1
-                      else if s = tHead then Pi.single 1 1 else Pi.single 0 1) =
-                  chainKet tHead tTail φ_bg' (hR.V tHead *ᵥ Pi.single 0 1)
-                    (hR.V tHead *ᵥ Pi.single 1 1) hR.V 1
-                    (fun s ↦ if s = tTail[j.val] then hadamard2 *ᵥ Pi.single x 1
-                      else Pi.single 0 1) := by
-                dsimp only [chainKet]; congr 1; funext s
-                by_cases hs : s = tHead
-                · subst hs; simp
-                · simp [hs]
-              rwa [hket_eq] at h1
-            · rw [dite_eq_right hj0]
-              have hne_prev : tHead ≠ tTail[j.val - 1]'(by omega) := fun he ↦
-                (List.nodup_cons.mp (List.nodup_cons.mp hR.hnodup).2).1
-                  (he ▸ List.getElem_mem (by omega))
-              obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hj0
-              have hidx : (tHead :: tTail)[j.val]'(by simp only [List.length_cons]; omega) =
-                  tTail[j.val - 1]'(by omega) := by simp [hk]
-              rw [hidx] at h
-              exact hscale _ tTail[j.val] _ h 0 (by simp [hne_tj, hne_prev])⟩
-    · have hnot_rest : ¬ List.Sublist (sHead :: tail) rest := fun h ↦ hsub (List.Sublist.cons s₀ h)
-      by_cases hs0_tail : s₀ ∈ tail
-      · obtain ⟨jn, hjlt, hjeq⟩ := List.mem_iff_getElem.mp hs0_tail
-        let j : Fin tail.length := ⟨jn, hjlt⟩
-        have hs0_eq : s₀ = tail[j] := hjeq.symm
-        subst hs0_eq
-        obtain ⟨idx, c, hc, hceq⟩ := exists_pos_scaled_isometry_of_tp M hM (hR.V tail[j])
-          (hR.hV _ (List.getElem_mem j.isLt)) fun idx ↦ by
-            let L : ∀ t, Matrix (Y t) (Y t) ℂ := fun t ↦ if h : t = tail[j] then h ▸ M.op idx else 1
-            let wZ : ∀ t, Y t → ℂ := fun t ↦
-              if h : t = sHead then h ▸ hR.v0
-              else if t ∈ tail then hR.V t *ᵥ Pi.single 0 1 else hR.φ_bg t
-            let wX : ∀ t, Y t → ℂ := fun t ↦
-              if _hj : j.val = 0 then
-                if h : t = sHead then h ▸ hR.v1
-                else if t ∈ tail then hR.V t *ᵥ Pi.single 0 1 else hR.φ_bg t
-              else
-                if h : t = sHead then h ▸ hR.v0
-                else if t ∈ tail then
-                  hR.V t *ᵥ (if t = tail[j.val - 1]'(by omega)
-                    then Pi.single 1 1 else Pi.single 0 1)
-                else hR.φ_bg t
-            exact tail_kraus_is_scaled_isometry (hΨ idx).isKrausCPTP hR.hzbit (M.op idx) L L
-              (by simp [L]) (by simp [L]) (hR.V tail[j]) wZ wX
-              (fun t ht ↦ by
-                have hLt : L t = 1 := dite_eq_right ht
-                rw [hLt, one_mulVec]; dsimp only [wZ]; by_cases h1 : t = sHead
-                · subst h1; rw [dite_eq_left rfl, hR.hv0]; exact one_ne_zero
-                · by_cases h2 : t ∈ tail
-                  · simp only [h1, ↓reduceDIte, h2, ↓reduceIte]
-                    rw [isometry_mulVec_norm (hR.hV t h2) (by simp)]; exact one_ne_zero
-                  · simp only [h1, ↓reduceDIte, h2, ↓reduceIte]
-                    rw [hR.hbg t (by simp [h1, h2])]; exact one_ne_zero)
-              (fun t ht ↦ by
-                have hLt : L t = 1 := dite_eq_right ht
-                rw [hLt, one_mulVec]; dsimp only [wX]; by_cases hj : j.val = 0
-                · simp only [hj, ↓reduceDIte]; by_cases h1 : t = sHead
-                  · subst h1; rw [dite_eq_left rfl, hR.hv1]; exact one_ne_zero
-                  · by_cases h2 : t ∈ tail
-                    · simp only [h1, ↓reduceDIte, h2, ↓reduceIte]
-                      rw [isometry_mulVec_norm (hR.hV t h2) (by simp)]; exact one_ne_zero
-                    · simp only [h1, ↓reduceDIte, h2, ↓reduceIte]
-                      rw [hR.hbg t (by simp [h1, h2])]; exact one_ne_zero
-                · simp only [hj, ↓reduceDIte]; by_cases h1 : t = sHead
-                  · subst h1; rw [dite_eq_left rfl, hR.hv0]; exact one_ne_zero
-                  · by_cases h2 : t ∈ tail
-                    · simp only [h1, ↓reduceDIte, h2, ↓reduceIte]
-                      rw [isometry_mulVec_norm (hR.hV t h2) (by split_ifs <;> simp)]
-                      exact one_ne_zero
-                    · simp only [h1, ↓reduceDIte, h2, ↓reduceIte]
-                      rw [hR.hbg t (by simp [h1, h2])]; exact one_ne_zero)
-              (fun x ↦ by
-                rw [ketProd_tail_Z_eq hR.hnodup]; exact hterm_out _ _ _ idx (hR.site_Z j x))
-              (fun x ↦ by
-                rw [ketProd_tail_X_eq hR.hnodup]; exact hterm_out _ _ _ idx (hR.site_X j x))
-        have hne_c : (Real.sqrt c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr hc)
-        let V' : ∀ s, Matrix (Y s) (Fin 2) ℂ := fun s ↦
-          if h : s = tail[j] then h ▸ (((Real.sqrt c : ℂ)⁻¹) • (M.op idx * hR.V tail[j]))
-          else hR.V s
-        refine ih idx hnot_rest (hR.of_chainKet_outputs hR.φ_bg hR.hbg hR.v0 hR.v1 hR.hv0 hR.hv1 V'
-          (fun s hs ↦ by
-            by_cases h1 : s = tail[j]
-            · subst h1; simpa [V'] using invSqrt_scaled_isometry hc hceq
-            · dsimp only [V']; rw [dite_eq_right h1]; exact hR.hV s hs)
-          fun hbit ψ s target hu ↦ ?_)
-        have hvec : placeSingleSite tail[j] (M.op idx) *ᵥ
-              chainKet sHead tail hR.φ_bg hR.v0 hR.v1 hR.V hbit ψ =
-            (Real.sqrt c : ℂ) • chainKet sHead tail hR.φ_bg hR.v0 hR.v1 V' hbit ψ := by
-          rw [chainKet, placeSingleSite_mulVec_ketProd, chainKet]
-          ext y; simp only [ketProd, Pi.smul_apply, smul_eq_mul]
-          rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ tail[j]),
-            ← Finset.mul_prod_erase _ _ (Finset.mem_univ tail[j]), ← mul_assoc]
-          congr 1
-          · rw [dite_eq_left rfl, dite_eq_right hs0_head, dite_eq_right hs0_head,
-              ite_eq_left hs0_tail, ite_eq_left hs0_tail]
-            dsimp only [V']; rw [dite_eq_left rfl]
-            simp [Matrix.smul_mulVec, ← mulVec_mulVec, Pi.smul_apply, smul_eq_mul, ← mul_assoc,
-              mul_inv_cancel₀ hne_c]
-          · exact Finset.prod_congr rfl fun t ht ↦ by
-              have hnt := (Finset.mem_erase.mp ht).1
-              dsimp only [V']; rw [dite_eq_right hnt, dite_eq_right hnt]
-        exact OutputsAt.of_smul hne_c (hvec ▸ hterm_out _ s target idx hu)
-      · have hs0_out : s₀ ∉ sHead :: tail := by simp [hs0_head, hs0_tail]
-        obtain ⟨idx, c, hc, hnorm⟩ := exists_kraus_apply_pos M hM (hR.φ_bg s₀) (hR.hbg s₀ hs0_out)
-        have hne_c : (Real.sqrt c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr hc)
-        let φ_bg' : ∀ s, Y s → ℂ := fun s ↦
-          if h : s = s₀ then h ▸ (((Real.sqrt c : ℂ)⁻¹) • (M.op idx *ᵥ hR.φ_bg s₀)) else hR.φ_bg s
-        refine ih idx hnot_rest (hR.of_chainKet_outputs φ_bg'
-          (fun s hs ↦ by
-            by_cases h1 : s = s₀
-            · subst h1; simpa [φ_bg'] using star_invSqrt_smul_dotProduct hc hnorm
-            · simpa [φ_bg', h1] using hR.hbg s hs)
-          hR.v0 hR.v1 hR.hv0 hR.hv1 hR.V hR.hV fun hbit ψ s target hu ↦ ?_)
-        have hvec : placeSingleSite s₀ (M.op idx) *ᵥ
-              chainKet sHead tail hR.φ_bg hR.v0 hR.v1 hR.V hbit ψ =
-            (Real.sqrt c : ℂ) • chainKet sHead tail φ_bg' hR.v0 hR.v1 hR.V hbit ψ := by
-          rw [chainKet, placeSingleSite_mulVec_ketProd, chainKet]
-          ext y; simp only [ketProd, Pi.smul_apply, smul_eq_mul]
-          rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ s₀),
-            ← Finset.mul_prod_erase _ _ (Finset.mem_univ s₀), ← mul_assoc]
-          congr 1
-          · simp [φ_bg', hs0_head, hs0_tail, Pi.smul_apply, smul_eq_mul, ← mul_assoc,
-              mul_inv_cancel₀ hne_c]
-          · exact Finset.prod_congr rfl fun t ht ↦ by simp [φ_bg', (Finset.mem_erase.mp ht).1]
-        exact OutputsAt.of_smul hne_c (hvec ▸ hterm_out _ s target idx hu)
+    have hchan i := (hΨ i).isChannel
+    by_cases hhead : s₀ = sHead
+    · subst hhead
+      match tail with
+      | [] => exact hsub (List.Sublist.cons_cons s₀ (List.nil_sublist _))
+      | tHead :: tTail =>
+        obtain ⟨i, ⟨hR'⟩⟩ := hR.exists_nonempty_of_measure_head hM hchan
+        exact ih i (fun h ↦ hsub (List.Sublist.cons_cons s₀ h)) hR'
+    · obtain ⟨i, ⟨hR'⟩⟩ : ∃ i, Nonempty (RealizesChain (Ψ i) out zbit sHead tail) := by
+        by_cases htail : s₀ ∈ tail
+        · exact hR.exists_nonempty_of_measure_mem_tail hM hchan htail
+        · exact hR.exists_nonempty_of_measure_notMem hM hchan (by simp [hhead, htail])
+      exact ih i (fun h ↦ hsub (List.Sublist.cons s₀ h)) hR'
 
 end Obstruction
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import Mathlib.Data.Finset.NoncommProd
+module
+
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import Mathlib.Data.Finset.NoncommProd
 
 /-!
 # Configurations and products of operators placed on disjoint sets of sites
@@ -55,6 +57,8 @@ label `0`.
   eqs. (10)–(12): unitaries with constant support, applied at the sites `e 0, …, e (m - 1)`,
   and the tensor product `⊗_k X_k` of operators on disjoint sets of sites.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators

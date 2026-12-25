@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
-import QICLean.Analysis.TraceNorm.PureStateTraceDistance
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Analysis.TraceNorm.TraceDistance
-import QICLean.Channel.Basic
-import QICLean.Channel.Schmidt.UhlmannIsometry
+module
+
+public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
+public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.Channel.Basic
+public import QICLean.Channel.Schmidt.UhlmannIsometry
 
 /-!
 # Fidelity of finite-dimensional states
@@ -46,6 +48,8 @@ This file develops the root fidelity $F(\rho,\sigma)=\lVert\sqrt\rho\sqrt\sigma\
   Section 1.2 (Definitions 1.6, 1.7, Theorem 1.8, the properties of the fidelity and
   Eq. (1.3)).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Kronecker Matrix.Norms.L2Operator
 

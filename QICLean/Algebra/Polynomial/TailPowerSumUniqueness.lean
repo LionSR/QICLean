@@ -3,10 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Analysis.Complex.Basic
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Analysis.Complex.Norm
+public import QICLean.Init.EmptyIndex
 import Mathlib.LinearAlgebra.Vandermonde
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Uniqueness of finite power sums on a tail
@@ -17,9 +21,6 @@ values contribute an integer multiplicity to a power sum, and a Vandermonde
 argument on the finitely many distinct values recovers those multiplicities
 from finitely many tail exponents; no genuine cancellation among *distinct*
 weights can persist on an entire tail.
-
-Source: TNLean note `Notes/OpenProblemsTN/followup/asymmetric_mpoa/sections/t1_unblocked.tex`,
-Lemma `moa-t1:powers`.
 
 As an application, if a finite family of nonzero complex numbers `μ₁, …, μₙ` has power sums
 `s_L = ∑ₖ μₖ^L` of modulus one at every positive exponent `L`, then the family has exactly one
@@ -51,6 +52,8 @@ files are merged.
 `1, …, max m n`; the statements here use only the exponents of a tail `L ≥ n₀`.
 -/
 
+@[expose] public section
+
 open scoped BigOperators
 
 namespace Multiset
@@ -60,9 +63,7 @@ variable {Λ Λ' : Multiset ℂ}
 /-- **Uniqueness of finite power sums on a tail.**
 
 Two finite multisets of nonzero complex numbers whose power sums agree for every
-sufficiently large integer exponent are equal, including multiplicities.
-
-Source: TNLean note `t1_unblocked.tex`, Lemma `moa-t1:powers`. -/
+sufficiently large integer exponent are equal, including multiplicities. -/
 theorem eq_of_notMem_zero_of_forall_sum_map_pow_eq
     (hΛ : (0 : ℂ) ∉ Λ) (hΛ' : (0 : ℂ) ∉ Λ')
     (h : ∃ n₀ : ℕ, ∀ L, n₀ ≤ L → (Λ.map (· ^ L)).sum = (Λ'.map (· ^ L)).sum) :
@@ -150,9 +151,7 @@ theorem eq_of_notMem_zero_of_forall_sum_map_pow_eq
       Multiset.count_eq_zero_of_notMem (fun h => hxΛ' (Multiset.mem_toFinset.mpr h))]
 
 /-- A nonempty finite multiset of nonzero complex numbers cannot have all its
-sufficiently large power sums equal to zero.
-
-Source: TNLean note `t1_unblocked.tex`, Lemma `moa-t1:powers`, "in particular" clause. -/
+sufficiently large power sums equal to zero. -/
 theorem eq_zero_of_notMem_zero_of_forall_sum_map_pow_eq_zero
     (hΛ : (0 : ℂ) ∉ Λ)
     (h : ∃ n₀ : ℕ, ∀ L, n₀ ≤ L → (Λ.map (· ^ L)).sum = 0) :

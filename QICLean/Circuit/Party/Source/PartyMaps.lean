@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Source.Common
+module
+
+public import QICLean.Circuit.Party.Source.Common
+import QICLean.Circuit.Party.Source.Preparation
 
 /-!
 # Words as prepared sources followed by local contractions
@@ -33,6 +36,8 @@ configurations of a system being grouped by party.
   lines 68–70 and 125–127; equation `eq:compression-source-gate` and common private slot
   spaces, lines 233–267.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator

@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Blocking
-import QICLean.Channel.KrausMap.KrausAction
-import QICLean.Channel.Irreducible.InvariantProjection
+module
+
+public import QICLean.Kraus.Blocking
+public import QICLean.Channel.KrausMap.KrausAction
+public import QICLean.Channel.Irreducible.InvariantProjection
+import QICLean.Kraus.Transfer
 
 /-!
 # Transfer maps of blocked and relabelled families
@@ -31,6 +34,8 @@ preservation.
 * J. I. Cirac, D. Pérez-García, N. Schuch, F. Verstraete, arXiv:1606.00608, Section 2.3.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators
 open Matrix
 
@@ -40,10 +45,11 @@ section Relabel
 
 variable {ι ι' n : Type*} [Fintype ι] [Fintype ι'] [Fintype n] [DecidableEq n]
 
+omit [DecidableEq n] in
 /-- Relabelling the index set of a finite family by a bijection does not change its
 transfer map. -/
 theorem transferMap_reindexPhysical_equiv (e : ι' ≃ ι) (A : ι → Matrix n n ℂ) :
-    transferMap (reindexPhysical e A) = transferMap A := by
+    mapLM (reindexPhysical e A) = mapLM A := by
   ext X : 1
   simp only [transferMap_apply, reindexPhysical]
   exact e.sum_comp fun i => A i * X * (A i)ᴴ

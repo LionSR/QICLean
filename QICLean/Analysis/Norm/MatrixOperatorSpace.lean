@@ -3,34 +3,165 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.Analysis.Normed.Group.Continuity
-import Mathlib.Analysis.Normed.Operator.Mul
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Topology.Metrizable.Uniformity
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Normed.Group.Continuity
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.Normed.Operator.Mul
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Topology.Metrizable.Uniformity
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Init.EmptyIndex
 import QICLean.Algebra.Matrix.MatrixTracePairing
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Matrix operator-space infrastructure
 
 This module centralizes the operator-norm and restricted-scalar infrastructure
-used for square complex matrices and their continuous linear endomorphisms.
+used for square complex matrices and their continuous linear endomorphisms,
+together with the L² operator-norm contraction of the Hermitian part and
+finite-dimensional pointwise-to-operator-norm convergence of endomorphisms.
 
 ## Main declarations
 
-* `TNLean.MatrixCLM` — continuous complex endomorphisms of square matrices
+* `Matrix.norm_selfAdjointPart_le`, `Matrix.IsHermitian.norm_sub_selfAdjointPart_le` —
+  L² operator-norm contraction of the real-linear Hermitian part.
+* `ContinuousLinearMap.tendsto_of_tendsto_apply_of_finiteDimensional`,
+  `ContinuousLinearMap.tendsto_trace_pow_of_tendsto_zero` — pointwise convergence of
+  endomorphisms implies operator-norm convergence in finite dimension.
+* `MatrixCLM` — continuous complex endomorphisms of square matrices.
 * `TNOperatorSpace` — scoped operator-norm, real-scalar, and
-  finite-dimensional structure shared across the semigroup and channel files
+  finite-dimensional structure shared across the semigroup and channel files.
 
 Moved from TNLean, `TNLean/MPS/CanonicalForm/Correlation/CorrelatorFiniteSize.lean`,
 `TNLean/MPS/Preparation/Correlations/ObservableTransferBound.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
 
+@[expose] public section
+
+section HermitianPartNorm
+
+open scoped Matrix.Norms.L2Operator
+
+namespace Matrix
+
+/-- Taking the existing Hermitian part is contractive in operator norm. Supporting the
+Hermitian approximation used with ALVV, arXiv:1602.08828v2, lines 1262–1268 and 1412–1420. -/
+theorem norm_selfAdjointPart_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (B : Matrix ι ι ℂ) : ‖(selfAdjointPart ℝ B : Matrix ι ι ℂ)‖ ≤ ‖B‖ := by
+  calc
+    ‖(selfAdjointPart ℝ B : Matrix ι ι ℂ)‖ = (1 / 2 : ℝ) * ‖B + star B‖ := by
+      change ‖(⅟(2 : ℝ)) • (B + star B)‖ = _
+      rw [norm_smul]
+      norm_num [invOf_eq_inv]
+    _ ≤ (1 / 2 : ℝ) * (‖B‖ + ‖star B‖) :=
+      mul_le_mul_of_nonneg_left (norm_add_le B (star B)) (by norm_num)
+    _ = ‖B‖ := by rw [norm_star]; ring
+
+/-- The Hermitian part of an approximant is no farther from a Hermitian target. Supporting
+ALVV, arXiv:1602.08828v2, `lem:exp-approx-eff` and `t:aisefficient`,
+lines 1262–1268 and 1412–1420. -/
+theorem IsHermitian.norm_sub_selfAdjointPart_le
+    {ι : Type*} [Fintype ι] [DecidableEq ι] {H : Matrix ι ι ℂ}
+    (hH : H.IsHermitian) (B : Matrix ι ι ℂ) :
+    ‖H - (selfAdjointPart ℝ B : Matrix ι ι ℂ)‖ ≤ ‖H - B‖ := by
+  calc
+    _ = ‖(selfAdjointPart ℝ (H - B) : Matrix ι ι ℂ)‖ := by
+      rw [map_sub]
+      simp [hH.isSelfAdjoint.coe_selfAdjointPart_apply ℝ]
+    _ ≤ _ := norm_selfAdjointPart_le (H - B)
+
+end Matrix
+
+end HermitianPartNorm
+
+section OperatorNormConvergence
+
+open Filter
+open scoped Topology
+
+namespace ContinuousLinearMap
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+
+/-- In finite dimension, pointwise convergence of continuous linear
+endomorphisms implies convergence in the operator norm: evaluation on a finite
+basis is a linear isomorphism onto a finite product, hence a homeomorphism. -/
+theorem tendsto_of_tendsto_apply_of_finiteDimensional {S : ℕ → E →L[ℂ] E} {P : E →L[ℂ] E}
+    (h : ∀ x : E, Tendsto (fun n : ℕ ↦ S n x) atTop (𝓝 (P x))) :
+    Tendsto S atTop (𝓝 P) := by
+  classical
+  let ι := Fin (Module.finrank ℂ E)
+  let b := Module.finBasis ℂ E
+  -- Evaluation on the basis, as a continuous linear map into a finite product.
+  let Φ : (E →L[ℂ] E) →L[ℂ] (ι → E) :=
+    ContinuousLinearMap.pi fun i ↦ (ContinuousLinearMap.apply ℂ E) (b i)
+  have hΦ : ∀ (f : E →L[ℂ] E) (i : ι), Φ f i = f (b i) := fun f i ↦
+    ContinuousLinearMap.pi_apply _ f i
+  -- `Φ` is bijective: maps are determined by their values on the basis.
+  have hinj : Function.Injective Φ.toLinearMap := by
+    intro f g hfg
+    have hfg' : ∀ i : ι, f (b i) = g (b i) := fun i ↦
+      calc f (b i) = Φ f i := (hΦ f i).symm
+        _ = Φ g i := congrFun hfg i
+        _ = g (b i) := hΦ g i
+    have hlin : f.toLinearMap = g.toLinearMap := b.ext hfg'
+    exact ContinuousLinearMap.ext fun x ↦ LinearMap.congr_fun hlin x
+  have hsurj : Function.Surjective Φ.toLinearMap := by
+    intro w
+    refine ⟨LinearMap.toContinuousLinearMap (b.constr ℂ w), ?_⟩
+    ext i
+    change Φ (LinearMap.toContinuousLinearMap (b.constr ℂ w)) i = w i
+    rw [hΦ]
+    exact b.constr_basis (M' := E) ℂ w i
+  let e := LinearEquiv.ofBijective Φ.toLinearMap ⟨hinj, hsurj⟩
+  -- The inverse is continuous in finite dimension.
+  have hbwd : Continuous e.symm := e.symm.toLinearMap.continuous_of_finiteDimensional
+  -- Convergence of the evaluations, then transport back.
+  have hEval : Tendsto (fun n : ℕ ↦ e (S n)) atTop (𝓝 (e P)) := by
+    rw [tendsto_pi_nhds]
+    intro i
+    have hS : ∀ n : ℕ, e (S n) i = S n (b i) := fun n ↦ hΦ (S n) i
+    have hP : e P i = P (b i) := hΦ P i
+    simp_rw [hS, hP]
+    exact h (b i)
+  have hb := (hbwd.tendsto (e P)).comp hEval
+  have heq : e.symm ∘ (fun n : ℕ ↦ e (S n)) = S := by
+    funext n
+    exact e.symm_apply_apply (S n)
+  rw [heq] at hb
+  simpa only [LinearEquiv.symm_apply_apply] using hb
+
+/-- If the powers of an endomorphism converge to zero in operator norm, then their
+linear-map traces converge to zero. -/
+theorem tendsto_trace_pow_of_tendsto_zero (F : E →L[ℂ] E)
+    (hF : Tendsto (fun n ↦ F ^ n) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ LinearMap.trace ℂ E ((F ^ n : E →L[ℂ] E) : E →ₗ[ℂ] E))
+      atTop (𝓝 0) := by
+  let traceMap : (E →L[ℂ] E) →ₗ[ℂ] ℂ :=
+    (LinearMap.trace ℂ E).comp (ContinuousLinearMap.coeLM ℂ)
+  have hcont : Continuous traceMap := traceMap.continuous_of_finiteDimensional
+  have h := (hcont.tendsto (0 : E →L[ℂ] E)).comp hF
+  change Tendsto (((LinearMap.trace ℂ E) ∘
+      (fun G : E →L[ℂ] E ↦ G.toLinearMap)) ∘ fun n ↦ F ^ n) atTop (𝓝 (0 : ℂ))
+  simpa [traceMap, ContinuousLinearMap.coeLM, Function.comp_apply] using h
+
+end ContinuousLinearMap
+
+end OperatorNormConvergence
+
+section MatrixOperatorSpaceSection
+
 open scoped NormedSpace Matrix.Norms.Operator ComplexOrder Topology
 open Filter
-
-namespace TNLean
 
 noncomputable section
 
@@ -39,8 +170,6 @@ abbrev MatrixCLM (n : Type*) [Fintype n] [DecidableEq n] :=
   Matrix n n ℂ →L[ℂ] Matrix n n ℂ
 
 end
-end TNLean
-
 noncomputable section
 namespace TNOperatorSpace
 
@@ -96,100 +225,105 @@ end MatrixInstances
 
 @[implicit_reducible] instance (priority := 100) instNormedRingMatrixCLM
     (n : Type*) [Fintype n] [DecidableEq n] :
-    NormedRing (TNLean.MatrixCLM n) :=
+    NormedRing (MatrixCLM n) :=
   ContinuousLinearMap.toNormedRing
 
 @[implicit_reducible] instance instNormedAlgebraComplexMatrixCLM
     (n : Type*) [Fintype n] [DecidableEq n] :
-    NormedAlgebra ℂ (TNLean.MatrixCLM n) :=
+    NormedAlgebra ℂ (MatrixCLM n) :=
   ContinuousLinearMap.toNormedAlgebra
 
 instance instNormOneClassMatrixCLM
     (n : Type*) [Fintype n] [DecidableEq n] [Nonempty n] :
-    NormOneClass (TNLean.MatrixCLM n) := by
+    NormOneClass (MatrixCLM n) := by
   constructor
   change ‖(ContinuousLinearMap.id ℂ (Matrix n n ℂ))‖ = 1
   exact ContinuousLinearMap.norm_id (𝕜 := ℂ) (E := Matrix n n ℂ)
 
 instance instNormOneClassMatrixCLMFin
-    (D : ℕ) [NeZero D] : NormOneClass (TNLean.MatrixCLM (Fin D)) := by
+    (D : ℕ) [NeZero D] : NormOneClass (MatrixCLM (Fin D)) := by
   have : Nonempty (Fin D) := Fin.pos_iff_nonempty.mp (NeZero.pos D)
   infer_instance
 
 instance instENormedAddCommMonoidMatrixCLM
     (n : Type*) [Fintype n] [DecidableEq n] :
-    ENormedAddCommMonoid (TNLean.MatrixCLM n) :=
+    ENormedAddCommMonoid (MatrixCLM n) :=
   NormedAddCommGroup.toENormedAddCommMonoid
 
 instance instPseudoMetrizableSpaceMatrixCLM
     (n : Type*) [Fintype n] [DecidableEq n] :
-    TopologicalSpace.PseudoMetrizableSpace (TNLean.MatrixCLM n) :=
+    TopologicalSpace.PseudoMetrizableSpace (MatrixCLM n) :=
   PseudoEMetricSpace.pseudoMetrizableSpace
 
 instance instIsTopologicalRingMatrixCLM
     (n : Type*) [Fintype n] [DecidableEq n] :
-    IsTopologicalRing (TNLean.MatrixCLM n) :=
+    IsTopologicalRing (MatrixCLM n) :=
   NonUnitalSeminormedRing.toIsTopologicalRing
 
 instance (n : Type*) [Fintype n] [DecidableEq n] :
-    ContinuousSMul ℝ (TNLean.MatrixCLM n) where
+    ContinuousSMul ℝ (MatrixCLM n) where
   continuous_smul := by
-    have h : Continuous (fun p : ℝ × TNLean.MatrixCLM n => ((p.1 : ℂ), p.2)) :=
+    have h : Continuous (fun p : ℝ × MatrixCLM n => ((p.fst : ℂ), p.snd)) :=
       (Complex.continuous_ofReal.comp continuous_fst).prodMk continuous_snd
     convert (continuous_smul.comp h) using 1
     ext p X i j
     rfl
 
 @[implicit_reducible] instance (n : Type*) [Fintype n] [DecidableEq n] :
-    NormedAlgebra ℝ (TNLean.MatrixCLM n) :=
-  NormedAlgebra.restrictScalars ℝ ℂ (TNLean.MatrixCLM n)
+    NormedAlgebra ℝ (MatrixCLM n) :=
+  NormedAlgebra.restrictScalars ℝ ℂ (MatrixCLM n)
 
 @[implicit_reducible] instance (n : Type*) [Fintype n] [DecidableEq n] :
-    NormedAlgebra ℚ (TNLean.MatrixCLM n) :=
-  NormedAlgebra.restrictScalars ℚ ℂ (TNLean.MatrixCLM n)
+    NormedAlgebra ℚ (MatrixCLM n) :=
+  NormedAlgebra.restrictScalars ℚ ℂ (MatrixCLM n)
 
 instance (n : Type*) [Fintype n] [DecidableEq n] :
-    IsScalarTower ℂ (TNLean.MatrixCLM n) (TNLean.MatrixCLM n) where
+    IsScalarTower ℂ (MatrixCLM n) (MatrixCLM n) where
   smul_assoc z T U := by
     ext X i j
     simp
 
 instance (n : Type*) [Fintype n] [DecidableEq n] :
-    SMulCommClass ℂ (TNLean.MatrixCLM n) (TNLean.MatrixCLM n) where
+    SMulCommClass ℂ (MatrixCLM n) (MatrixCLM n) where
   smul_comm z T U := by
     ext X i j
     simp
 
 instance (n : Type*) [Fintype n] [DecidableEq n] :
-    IsScalarTower ℝ ℂ (TNLean.MatrixCLM n) where
+    IsScalarTower ℝ ℂ (MatrixCLM n) where
   smul_assoc r z T := by
     ext X i j
     exact congrArg (fun A : Matrix n n ℂ => A i j) (smul_assoc r z (T X))
 
 instance (n : Type*) [Fintype n] [DecidableEq n] :
-    FiniteDimensional ℂ (TNLean.MatrixCLM n) := by
-  let e : (Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) ≃ₗ[ℂ] TNLean.MatrixCLM n :=
+    FiniteDimensional ℂ (MatrixCLM n) := by
+  let e : (Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) ≃ₗ[ℂ] MatrixCLM n :=
     (Module.End.toContinuousLinearMap (Matrix n n ℂ)).toLinearEquiv
   exact e.finiteDimensional
 
 instance (n : Type*) [Fintype n] [DecidableEq n] :
-    IsUniformAddGroup (TNLean.MatrixCLM n) :=
-  ContinuousLinearMap.isUniformAddGroup
+    @IsUniformAddGroup (MatrixCLM n)
+      (instNormedRingMatrixCLM n).toSeminormedRing.toPseudoMetricSpace.toUniformSpace _ :=
+  @SeminormedAddCommGroup.to_isUniformAddGroup (MatrixCLM n)
+    (instNormedRingMatrixCLM n).toSeminormedRing.toNonUnitalSeminormedRing.toSeminormedAddCommGroup
 
 instance instContinuousSMulComplexMatrixCLM
     (n : Type*) [Fintype n] [DecidableEq n] :
-    @ContinuousSMul ℂ (TNLean.MatrixCLM n) _ _
-      (@UniformSpace.toTopologicalSpace (TNLean.MatrixCLM n) inferInstance) where
+    @ContinuousSMul ℂ (MatrixCLM n) _ _
+      (@UniformSpace.toTopologicalSpace (MatrixCLM n)
+        (instNormedRingMatrixCLM n).toSeminormedRing.toPseudoMetricSpace.toUniformSpace) where
   continuous_smul := by
-    refine (@ContinuousSMul.of_nhds_zero ℂ (TNLean.MatrixCLM n) _ _ _ _ _ _ _
+    let : UniformSpace (MatrixCLM n) :=
+      (instNormedRingMatrixCLM n).toSeminormedRing.toPseudoMetricSpace.toUniformSpace
+    refine (@ContinuousSMul.of_nhds_zero ℂ (MatrixCLM n) _ _ _ _ _ _ _
       ?_ ?_ ?_).continuous_smul
     · exact Filter.Tendsto.zero_smul_isBoundedUnder_le
-        (show Tendsto (fun p : ℂ × TNLean.MatrixCLM n => p.1)
-          (𝓝 (0 : ℂ) ×ˢ 𝓝 (0 : TNLean.MatrixCLM n)) (𝓝 (0 : ℂ)) from
+        (show Tendsto (fun p : ℂ × MatrixCLM n => p.fst)
+          (𝓝 (0 : ℂ) ×ˢ 𝓝 (0 : MatrixCLM n)) (𝓝 (0 : ℂ)) from
           tendsto_fst)
-        ((show Tendsto (fun p : ℂ × TNLean.MatrixCLM n => p.2)
-          (𝓝 (0 : ℂ) ×ˢ 𝓝 (0 : TNLean.MatrixCLM n))
-          (𝓝 (0 : TNLean.MatrixCLM n)) from tendsto_snd).norm.isBoundedUnder_le)
+        ((show Tendsto (fun p : ℂ × MatrixCLM n => p.snd)
+          (𝓝 (0 : ℂ) ×ˢ 𝓝 (0 : MatrixCLM n))
+          (𝓝 (0 : MatrixCLM n)) from tendsto_snd).norm.isBoundedUnder_le)
     · intro T
       exact Filter.Tendsto.zero_smul_isBoundedUnder_le
         (show Tendsto (fun z : ℂ => z) (𝓝 (0 : ℂ)) (𝓝 (0 : ℂ)) from tendsto_id)
@@ -197,15 +331,18 @@ instance instContinuousSMulComplexMatrixCLM
           tendsto_const_nhds).norm.isBoundedUnder_le)
     · intro z
       exact Filter.IsBoundedUnder.smul_tendsto_zero
-        ((show Tendsto (fun _ : TNLean.MatrixCLM n => z)
-          (𝓝 (0 : TNLean.MatrixCLM n)) (𝓝 z) from
+        ((show Tendsto (fun _ : MatrixCLM n => z)
+          (𝓝 (0 : MatrixCLM n)) (𝓝 z) from
           tendsto_const_nhds).norm.isBoundedUnder_le)
-        (show Tendsto (fun T : TNLean.MatrixCLM n => T)
-          (𝓝 (0 : TNLean.MatrixCLM n)) (𝓝 (0 : TNLean.MatrixCLM n)) from tendsto_id)
+        (show Tendsto (fun T : MatrixCLM n => T)
+          (𝓝 (0 : MatrixCLM n)) (𝓝 (0 : MatrixCLM n)) from tendsto_id)
 
 instance (n : Type*) [Fintype n] [DecidableEq n] :
-    CompleteSpace (TNLean.MatrixCLM n) :=
-  FiniteDimensional.completeSpace ℂ (TNLean.MatrixCLM n)
+    @CompleteSpace (MatrixCLM n)
+      (instNormedRingMatrixCLM n).toSeminormedRing.toPseudoMetricSpace.toUniformSpace :=
+  letI : UniformSpace (MatrixCLM n) :=
+    (instNormedRingMatrixCLM n).toSeminormedRing.toPseudoMetricSpace.toUniformSpace
+  FiniteDimensional.completeSpace ℂ (MatrixCLM n)
 
 section MatrixCLMCompatibleSmul
 
@@ -213,14 +350,14 @@ variable (n m : Type*) [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
 
 omit [DecidableEq m] [Fintype m] in
 instance :
-    LinearMap.CompatibleSMul (TNLean.MatrixCLM n) (Matrix m m ℂ) ℝ ℂ where
+    LinearMap.CompatibleSMul (MatrixCLM n) (Matrix m m ℂ) ℝ ℂ where
   map_smul f r A :=
     f.map_smul (r : ℂ) A
 
 end MatrixCLMCompatibleSmul
 
 instance (n : Type*) [Fintype n] [DecidableEq n] :
-    LinearMap.CompatibleSMul (TNLean.MatrixCLM n) ℂ ℝ ℂ where
+    LinearMap.CompatibleSMul (MatrixCLM n) ℂ ℝ ℂ where
   map_smul f r A :=
     f.map_smul (r : ℂ) A
 
@@ -234,7 +371,7 @@ section EndEquiv
 
 variable {D : ℕ}
 
-open TNLean
+
 
 /-- The algebra equivalence between linear and continuous linear endomorphisms.
 This uses finite-dimensionality of `Matrix (Fin D) (Fin D) ℂ`. -/
@@ -296,16 +433,16 @@ theorem Complex.norm_div_sub_div_mul_div_sub_le {Z nXY nX nY a b g : ℂ} {ε M 
     have h2 : ‖g * eZ‖ ≤ M * ε := by
       rw [norm_mul]; exact mul_le_mul hg hZ (norm_nonneg _) hM
     have h3 : ‖eXY * eZ‖ ≤ ε := by
-      rw [norm_mul]; nlinarith [norm_nonneg eXY, norm_nonneg eZ]
+      rw [norm_mul]; nlinarith only [hε, hZ, hXY, norm_nonneg eXY]
     have h4 : ‖a * eY‖ ≤ M * ε := by
       rw [norm_mul]; exact mul_le_mul ha hY (norm_nonneg _) hM
     have h5 : ‖eX * b‖ ≤ M * ε := by
       rw [norm_mul, mul_comm]; exact mul_le_mul hb hX (norm_nonneg _) hM
     have h6 : ‖eX * eY‖ ≤ ε := by
-      rw [norm_mul]; nlinarith [norm_nonneg eX, norm_nonneg eY]
+      rw [norm_mul]; nlinarith only [hε, hX, hY, norm_nonneg eY]
     have h7 : ‖g * eZ ^ 2‖ ≤ M * ε := by
       rw [norm_mul, norm_pow]
-      have : ‖eZ‖ ^ 2 ≤ ε := by nlinarith [norm_nonneg eZ]
+      have : ‖eZ‖ ^ 2 ≤ ε := by nlinarith only [hε, hZ, norm_nonneg eZ]
       exact mul_le_mul hg this (sq_nonneg _) hM
     have htri : ‖eXY + a * b * eZ - g * eZ + eXY * eZ - a * eY - eX * b - eX * eY -
         g * eZ ^ 2‖ ≤ ‖eXY‖ + ‖a * b * eZ‖ + ‖g * eZ‖ + ‖eXY * eZ‖ + ‖a * eY‖ +
@@ -317,11 +454,11 @@ theorem Complex.norm_div_sub_div_mul_div_sub_le {Z nXY nX nY a b g : ℂ} {ε M 
       refine (norm_add_le _ _).trans (add_le_add_left ?_ _)
       refine (norm_sub_le _ _).trans (add_le_add_left ?_ _)
       exact norm_add_le _ _
-    nlinarith
+    linarith
   rw [hkey, norm_div, norm_pow, div_le_iff₀ (pow_pos (by linarith) 2)]
-  have hZ2 : 1 / 4 ≤ ‖Z‖ ^ 2 := by nlinarith
+  have hZ2 : 1 / 4 ≤ ‖Z‖ ^ 2 := by nlinarith only [hZnorm]
   have hpos : 0 ≤ (M + 2) ^ 2 * ε := mul_nonneg (sq_nonneg _) hε0
-  nlinarith
+  nlinarith only [hnum, hZ2, hpos]
 
 /-- The trace of a linear map on `D × D` matrices is bounded by a constant times the
 operator norm of the map, for the `ℓ^∞` operator norm on matrices. This controls the
@@ -380,3 +517,5 @@ theorem Matrix.linfty_opNorm_le_of_forall_norm_apply_le {M : Matrix (Fin D) (Fin
 end
 
 end
+
+end MatrixOperatorSpaceSection

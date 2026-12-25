@@ -3,7 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Irreducible.FromSpectral
+module
+
+public import QICLean.Channel.Irreducible.Basic
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.Basic
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+import QICLean.Channel.Irreducible.SpectralRadius
 
 /-!
 # Wolf Theorem 6.4: spectral characterization of irreducibility
@@ -23,8 +31,10 @@ eigenvector and `S = sqrt Y`, then
 
 is positive and trace preserving, and `S * X * S > 0` is fixed by `T'`.  A
 proper invariant corner for `T'` contains a stationary density matrix.  Pulling
-that matrix back through the similarity gives a second vector in the ordinary
-`r`-eigenspace of `T`, contradicting its dimension one.
+that matrix back through the similarity gives a positive-semidefinite
+`r`-eigenvector of `T`, contradicting uniqueness of positive-semidefinite
+`r`-eigenvectors (in particular, contradicting one-dimensionality of the
+ordinary `r`-eigenspace).
 
 The hypothesis `T ≠ 0` is a necessary boundary correction to the printed
 statement: on `M₁(ℂ)`, the zero map is irreducible, but its spectral radius is
@@ -33,18 +43,26 @@ zero and hence it cannot satisfy the printed strict-positive condition
 
 ## Main declarations
 
+* `IsPositiveMap.isIrreducibleMap_of_forall_fixed_density_posDef`: a positive trace-preserving
+  map whose stationary density matrices are all positive definite is irreducible.
+* `isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique`:
+  a positive trace-preserving map with a positive-definite fixed point and no
+  independent positive-semidefinite fixed point is irreducible.
+* `isIrreducibleMap_of_positive_posDef_eigenvectors_unique`:
+  the reverse spectral criterion assuming only positive-definite right and
+  trace-adjoint left eigenvectors for `r > 0` and PSD eigenvector uniqueness.
 * `HasWolfSpectralProperties`: the exact source-facing spectral condition.
 * `hasWolfSpectralProperties_of_irreducible_positive`: the forward implication.
 * `isIrreducibleMap_of_hasWolfSpectralProperties`: the reverse implication.
 * `wolf_theorem_6_4`: Wolf Theorem 6.4 with the necessary nonzero-map boundary.
-* `hasSpectralProperties_iff_hasWolfSpectralProperties_of_cp`: comparison with
-  the earlier finite-Kraus package.
 
 ## References
 
 * M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 6.4; local
   source `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 698--721.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder NNReal ENNReal TNOperatorSpace
 open Matrix
@@ -54,6 +72,114 @@ noncomputable section
 variable {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
+
+/-! ## Positive trace-preserving fixed-point criterion -/
+
+/-- A positive trace-preserving map whose stationary density matrices are all positive definite is
+irreducible.
+
+This is the fixed-point contradiction at the heart of Wolf's proof of Theorem 6.4. If an invariant
+projection `P ≠ 0` existed, the Cesàro mean inside the corner `P M_D P` would produce a stationary
+density matrix supported in that corner; as this matrix is invertible, so is `P`, hence `P = 1`. -/
+theorem IsPositiveMap.isIrreducibleMap_of_forall_fixed_density_posDef
+    {E : Mat →ₗ[ℂ] Mat} (hE : IsPositiveMap E) (hTP : IsTracePreservingMap E)
+    (hfixed : ∀ ρ ∈ densityMatrices D, E ρ = ρ → ρ.PosDef) :
+    IsIrreducibleMap E := by
+  refine fun P hP hpres ↦ or_iff_not_imp_left.2 fun hP0 ↦ ?_
+  obtain ⟨ρ, hρ, hcorner, hfix⟩ :=
+    IsPositiveMap.exists_fixed_density_of_preserves_compression E hE hTP hP hP0 hpres
+  refine (IsIdempotentElem.iff_eq_one_of_isUnit ?_).1 hP.2
+  have hunit := (hfixed ρ hρ hfix).isUnit
+  rw [← hcorner, mul_assoc] at hunit
+  exact isUnit_of_mul_isUnit_left hunit
+
+/-- A positive trace-preserving map with a positive-definite fixed point and no
+other PSD fixed points except scalar multiples of it is irreducible (Wolf, Theorem 6.4). -/
+theorem isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique
+    [NeZero D]
+    (E : Mat →ₗ[ℂ] Mat)
+    (hE : IsPositiveMap E) (hTP : IsTracePreservingMap E)
+    (ρ : Mat)
+    (hρ_pd : ρ.PosDef)
+    (_hρ_fix : E ρ = ρ)
+    (huniq : ∀ σ : Mat,
+      σ.PosSemidef → E σ = σ → ∃ c : ℂ, σ = c • ρ) :
+    IsIrreducibleMap E := by
+  refine hE.isIrreducibleMap_of_forall_fixed_density_posDef hTP fun σ hσ hfix ↦ ?_
+  obtain ⟨c, rfl⟩ := huniq σ hσ.1 hfix
+  have hc : c = ρ.trace⁻¹ :=
+    eq_inv_of_mul_eq_one_left (by simpa only [Matrix.trace_smul, smul_eq_mul] using hσ.2)
+  exact hρ_pd.smul (hc ▸ inv_pos.2 hρ_pd.trace_pos)
+
+/-! ## Reverse spectral criterion from positive-definite right and left eigenvectors -/
+
+/-- A positive map with positive-definite right and trace-adjoint left eigenvectors
+for a common eigenvalue `r > 0`, and with every positive-semidefinite right
+`r`-eigenvector proportional to `X`, is irreducible.
+
+This factors out the similarity and invariant-corner argument of Wolf Theorem 6.4
+(local source lines 712--720) without requiring the spectral-radius identity or full
+complex nondegeneracy in advance.  No Kraus representation or complete positivity
+is assumed. -/
+theorem isIrreducibleMap_of_positive_posDef_eigenvectors_unique [NeZero D]
+    (T : Mat →ₗ[ℂ] Mat) (hT : IsPositiveMap T)
+    {r : ℝ} (hr : 0 < r)
+    {X Y : Mat} (hX : X.PosDef) (hX_eig : T X = (r : ℂ) • X)
+    (hY : Y.PosDef) (hY_eig : Matrix.traceAdjointMap T Y = (r : ℂ) • Y)
+    (huniq : ∀ Z : Mat, Z.PosSemidef → T Z = (r : ℂ) • Z → ∃ c : ℂ, Z = c • X) :
+    IsIrreducibleMap T := by
+  let S : Mat := CFC.sqrt Y
+  have hS_herm : Sᴴ = S := Matrix.conjTranspose_cfc_sqrt (ρ := Y)
+  have hS_det : IsUnit S.det := hY.isUnit_det_cfc_sqrt
+  have hS₁ : S⁻¹ * S = 1 := Matrix.nonsing_inv_mul S hS_det
+  have hS₂ : S * S⁻¹ = 1 := Matrix.mul_nonsing_inv S hS_det
+  have hS_sq : S * S = Y := CFC.sqrt_mul_sqrt_self Y hY.posSemidef.nonneg
+  have hS_inv_herm : (S⁻¹)ᴴ = S⁻¹ := by rw [Matrix.conjTranspose_nonsing_inv, hS_herm]
+  have hr' : (r : ℂ) ≠ 0 := by exact_mod_cast hr.ne'
+  have hS_inv_det : (S⁻¹).det ≠ 0 := by
+    rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv']
+    exact inv_ne_zero hS_det.ne_zero
+  -- The map `A ↦ S (r⁻¹ T (S⁻¹ A S⁻¹)) S` is positive and trace preserving.
+  let T₁ : Mat →ₗ[ℂ] Mat := (r : ℂ)⁻¹ • T
+  have hT₁ : IsPositiveMap T₁ := fun A hA ↦
+    (hT A hA).smul (inv_nonneg.mpr (by exact_mod_cast hr.le) : (0 : ℂ) ≤ (r : ℂ)⁻¹)
+  let T' : Mat →ₗ[ℂ] Mat := similarityMap S⁻¹ T₁
+  have hT' (A : Mat) : T' A = S * T₁ (S⁻¹ * A * S⁻¹) * S := by
+    simp only [T', similarityMap, LinearMap.coe_mk, AddHom.coe_mk, hS_inv_herm,
+      Matrix.nonsing_inv_nonsing_inv S hS_det]
+  have hcancel (A : Mat) : S⁻¹ * (S * A * S) * S⁻¹ = A := by
+    calc _ = (S⁻¹ * S) * A * (S * S⁻¹) := by simp only [Matrix.mul_assoc]
+      _ = A := by rw [hS₁, hS₂, Matrix.one_mul, Matrix.mul_one]
+  have hcancel' (A : Mat) : S * (S⁻¹ * A * S⁻¹) * S = A := by
+    calc _ = (S * S⁻¹) * A * (S⁻¹ * S) := by simp only [Matrix.mul_assoc]
+      _ = A := by rw [hS₁, hS₂, Matrix.one_mul, Matrix.mul_one]
+  have htrace (A : Mat) : (S * A * S).trace = (Y * A).trace := by
+    rw [Matrix.trace_mul_cycle, hS_sq]
+  have hTP : IsTracePreservingMap T' := fun A ↦ by
+    rw [hT', htrace]
+    change (Y * ((r : ℂ)⁻¹ • T _)).trace = _
+    rw [Matrix.mul_smul, Matrix.trace_smul, ← Matrix.trace_traceAdjointMap_mul, hY_eig,
+      Matrix.smul_mul, Matrix.trace_smul, inv_smul_smul₀ hr', ← htrace, hcancel']
+  have hirr : IsIrreducibleMap T' := by
+    refine isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique T'
+      (hT₁.similarityMap S⁻¹) hTP (S * X * S) ?_ ?_ fun τ hτ hfix ↦ ?_
+    · have h := hX.conjTranspose_mul_mul_same (B := S)
+        (Matrix.mulVec_injective_of_isUnit ((Matrix.isUnit_iff_isUnit_det S).2 hS_det))
+      rwa [hS_herm] at h
+    · rw [hT', hcancel]
+      change S * ((r : ℂ)⁻¹ • T X) * S = _
+      rw [hX_eig, inv_smul_smul₀ hr']
+    · have hZ : (S⁻¹ * τ * S⁻¹).PosSemidef := by
+        simpa only [hS_inv_herm] using hτ.mul_mul_conjTranspose_same S⁻¹
+      have hZfix : (r : ℂ)⁻¹ • T (S⁻¹ * τ * S⁻¹) = S⁻¹ * τ * S⁻¹ := by
+        rw [← hcancel ((r : ℂ)⁻¹ • T (S⁻¹ * τ * S⁻¹))]
+        exact congrArg (S⁻¹ * · * S⁻¹) ((hT' τ).symm.trans hfix)
+      obtain ⟨c, hc⟩ := huniq _ hZ ((inv_smul_eq_iff₀ hr').1 hZfix)
+      exact ⟨c, by rw [← hcancel' τ, hc, Matrix.mul_smul, Matrix.smul_mul]⟩
+  have h := isIrreducibleMap_smul hr' ((isIrreducibleMap_similarity_iff hS_inv_det).1 hirr)
+  rwa [smul_inv_smul₀ hr'] at h
+
+/-! ## Wolf Theorem 6.4 -/
 
 /-- A witness for the spectral condition in Wolf Theorem 6.4.
 
@@ -124,7 +250,7 @@ private theorem eigenvector_eq_smul_of_finrank_eigenspace_eq_one
   let z : Module.End.eigenspace T (r : ℂ) :=
     ⟨Z, Module.End.mem_eigenspace_iff.mpr hZ_eig⟩
   obtain ⟨c, hc⟩ :=
-    (finrank_eq_one_iff_of_nonzero' x hx_ne).mp hfinrank z
+    (finrank_eq_one_iff_of_ne_zero' x hx_ne).mp hfinrank z
   exact ⟨c, (congrArg Subtype.val hc).symm⟩
 
 /-- Wolf Theorem 6.4, reverse implication, for an arbitrary positive map.
@@ -136,129 +262,10 @@ theorem isIrreducibleMap_of_hasWolfSpectralProperties [NeZero D]
     (hSpec : HasWolfSpectralProperties T) :
     IsIrreducibleMap T := by
   rcases hSpec with ⟨hSpec⟩
-  let S : Mat := CFC.sqrt hSpec.Y
-  have hS_herm : Sᴴ = S := by
-    simpa [S] using Matrix.conjTranspose_cfc_sqrt (ρ := hSpec.Y)
-  have hS_det : IsUnit S.det := by
-    simpa [S] using hSpec.Y_posDef.isUnit_det_cfc_sqrt
-  have hS_inv_mul : S⁻¹ * S = 1 := Matrix.nonsing_inv_mul S hS_det
-  have hS_mul_inv : S * S⁻¹ = 1 := Matrix.mul_nonsing_inv S hS_det
-  have hS_unit : IsUnit S := by
-    simpa [S] using
-      (CFC.isUnit_sqrt_iff hSpec.Y hSpec.Y_posDef.posSemidef.nonneg).2
-        (Matrix.PosDef.isUnit hSpec.Y_posDef)
-  have hS_inv_inv : S⁻¹⁻¹ = S := by
-    let := hS_unit.invertible
-    exact Matrix.inv_inv_of_invertible S
-  have hS_inv_herm : (S⁻¹)ᴴ = S⁻¹ := by
-    simpa [hS_herm] using Matrix.conjTranspose_nonsing_inv S
-  have hS_sq : S * S = hSpec.Y := by
-    exact CFC.sqrt_mul_sqrt_self hSpec.Y hSpec.Y_posDef.posSemidef.nonneg
-  have hr_complex : (hSpec.r : ℂ) ≠ 0 := by
-    exact_mod_cast hSpec.r_pos.ne'
-  let T' : Mat →ₗ[ℂ] Mat :=
-    (hSpec.r : ℂ)⁻¹ • similarityMap (D := D) S⁻¹ T
-  have hT'_pos : IsPositiveMap T' := by
-    intro A hA
-    have hsim := hT.similarityMap S⁻¹ A hA
-    have hr_inv_nonneg : (0 : ℂ) ≤ (hSpec.r : ℂ)⁻¹ :=
-      inv_nonneg.mpr (by exact_mod_cast hSpec.r_pos.le)
-    simpa only [T', LinearMap.smul_apply] using hsim.smul hr_inv_nonneg
-  have hT'_tp : IsTracePreservingMap T' := by
-    intro A
-    let Z : Mat := S⁻¹ * A * S⁻¹
-    calc
-      Matrix.trace (T' A) =
-          (hSpec.r : ℂ)⁻¹ * Matrix.trace (S * T Z * S) := by
-        simp [T', similarityMap, Z, hS_inv_inv, hS_inv_herm]
-      _ = (hSpec.r : ℂ)⁻¹ * Matrix.trace (hSpec.Y * T Z) := by
-        rw [← hS_sq]
-        congr 1
-        exact Matrix.trace_mul_cycle S (T Z) S
-      _ = (hSpec.r : ℂ)⁻¹ *
-          Matrix.trace (Matrix.traceAdjointMap T hSpec.Y * Z) := by
-        rw [Matrix.trace_traceAdjointMap_mul]
-      _ = (hSpec.r : ℂ)⁻¹ *
-          Matrix.trace (((hSpec.r : ℂ) • hSpec.Y) * Z) := by
-        rw [hSpec.left_eigenvector]
-      _ = (hSpec.r : ℂ)⁻¹ *
-          ((hSpec.r : ℂ) * Matrix.trace (hSpec.Y * Z)) := by
-        rw [Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
-      _ = Matrix.trace (hSpec.Y * Z) := by
-        rw [← mul_assoc, inv_mul_cancel₀ hr_complex, one_mul]
-      _ = Matrix.trace A := by
-        rw [← hS_sq]
-        change Matrix.trace ((S * S) * (S⁻¹ * A * S⁻¹)) = Matrix.trace A
-        rw [show (S * S) * (S⁻¹ * A * S⁻¹) = S * A * S⁻¹ by
-          calc
-            (S * S) * (S⁻¹ * A * S⁻¹) = S * ((S * S⁻¹) * A) * S⁻¹ := by
-              simp only [Matrix.mul_assoc]
-            _ = S * A * S⁻¹ := by rw [hS_mul_inv, Matrix.one_mul]]
-        rw [Matrix.trace_mul_cycle S A S⁻¹, hS_inv_mul, Matrix.one_mul]
-  have hS_vecMul_inj : Function.Injective fun v : Fin D → ℂ => Matrix.vecMul v S := by
-    intro v w hvw
-    have h' := congrArg (fun x => Matrix.vecMul x S⁻¹) hvw
-    simpa [Matrix.vecMul_vecMul, hS_mul_inv] using h'
-  let X' : Mat := S * hSpec.X * S
-  have hX'_pd : X'.PosDef := by
-    simpa [X', hS_herm] using
-      hSpec.X_posDef.mul_mul_conjTranspose_same hS_vecMul_inj
-  have hX'_fix : T' X' = X' := by
-    calc
-      T' X' = (hSpec.r : ℂ)⁻¹ •
-          (S * T (((S⁻¹ * S) * hSpec.X) * (S * S⁻¹)) * S) := by
-        simp [T', X', similarityMap, hS_inv_inv, hS_inv_herm, Matrix.mul_assoc]
-      _ = (hSpec.r : ℂ)⁻¹ • (S * T hSpec.X * S) := by
-        rw [hS_inv_mul, Matrix.one_mul, hS_mul_inv, Matrix.mul_one]
-      _ = (hSpec.r : ℂ)⁻¹ •
-          (S * ((hSpec.r : ℂ) • hSpec.X) * S) := by
-        rw [hSpec.right_eigenvector]
-      _ = X' := by
-        rw [Matrix.mul_smul, Matrix.smul_mul, smul_smul,
-          inv_mul_cancel₀ hr_complex, one_smul]
-  have huniq : ∀ τ : Mat, τ.PosSemidef → T' τ = τ →
-      ∃ c : ℂ, τ = c • X' := by
-    intro τ _hτ hτ_fix
-    let Z : Mat := S⁻¹ * τ * S⁻¹
-    have hZ_eig : T Z = (hSpec.r : ℂ) • Z := by
-      have hscaled' :
-          S⁻¹ * T' τ * S⁻¹ = (hSpec.r : ℂ)⁻¹ • T Z := by
-        calc
-          S⁻¹ * T' τ * S⁻¹ =
-              S⁻¹ * ((hSpec.r : ℂ)⁻¹ • (S * T Z * S)) * S⁻¹ := by
-            simp [T', Z, similarityMap, hS_inv_inv, hS_inv_herm,
-              Matrix.mul_assoc]
-          _ = (hSpec.r : ℂ)⁻¹ •
-              ((S⁻¹ * S) * T Z * (S * S⁻¹)) := by
-            simp [Matrix.mul_assoc]
-          _ = (hSpec.r : ℂ)⁻¹ • T Z := by
-            rw [hS_inv_mul, Matrix.one_mul, hS_mul_inv, Matrix.mul_one]
-      have hscaled :
-          (hSpec.r : ℂ)⁻¹ • T Z = Z := by
-        rw [← hscaled', hτ_fix]
-      have h := congrArg (fun M => (hSpec.r : ℂ) • M) hscaled
-      simpa [smul_smul, hr_complex, Matrix.mul_assoc] using h
-    have hX_ne : hSpec.X ≠ 0 := hSpec.X_posDef.isUnit.ne_zero
-    obtain ⟨c, hc⟩ :=
-      eigenvector_eq_smul_of_finrank_eigenspace_eq_one hX_ne
-        hSpec.right_eigenvector hSpec.finrank_eigenspace_eq_one hZ_eig
-    refine ⟨c, ?_⟩
-    calc
-      τ = (S * S⁻¹) * τ * (S⁻¹ * S) := by
-        rw [hS_mul_inv, Matrix.one_mul, hS_inv_mul, Matrix.mul_one]
-      _ = S * Z * S := by simp [Z, Matrix.mul_assoc]
-      _ = S * (c • hSpec.X) * S := by rw [hc]
-      _ = c • X' := by simp [X', Matrix.mul_assoc]
-  have hT'_irr : IsIrreducibleMap T' :=
-    isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique
-      T' hT'_pos hT'_tp X' hX'_pd hX'_fix huniq
-  have hsimilarity_irr : IsIrreducibleMap (similarityMap (D := D) S⁻¹ T) := by
-    have hscaled := isIrreducibleMap_smul hr_complex hT'_irr
-    simpa [T', smul_smul, hr_complex] using hscaled
-  have hS_inv_det : (S⁻¹).det ≠ 0 := by
-    rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv']
-    exact inv_ne_zero hS_det.ne_zero
-  exact (isIrreducibleMap_similarity_iff (D := D) hS_inv_det).mp hsimilarity_irr
+  exact isIrreducibleMap_of_positive_posDef_eigenvectors_unique T hT hSpec.r_pos
+    hSpec.X_posDef hSpec.right_eigenvector hSpec.Y_posDef hSpec.left_eigenvector
+    fun _ _ hZ_eig => eigenvector_eq_smul_of_finrank_eigenspace_eq_one
+      hSpec.X_posDef.isUnit.ne_zero hSpec.right_eigenvector hSpec.finrank_eigenspace_eq_one hZ_eig
 
 /-- **Wolf Theorem 6.4**, with the necessary zero-map boundary correction.
 
@@ -273,24 +280,5 @@ theorem wolf_theorem_6_4 [NeZero D]
   · exact fun hIrr =>
       hasWolfSpectralProperties_of_irreducible_positive T hT hIrr hT_ne
   · exact isIrreducibleMap_of_hasWolfSpectralProperties hT
-
-/-- The source-general spectral package specializes to the earlier finite-Kraus
-package: for a nonzero completely positive map, the two packages are
-equivalent.  The forward direction uses ordinary eigenspace simplicity to
-obtain the older PSD uniqueness clause; the reverse direction recovers
-irreducibility from that clause and then applies the source-general theorem. -/
-theorem hasSpectralProperties_iff_hasWolfSpectralProperties_of_cp [NeZero D]
-    (T : Mat →ₗ[ℂ] Mat) (hCP : IsCPMap T) (hT_ne : T ≠ 0) :
-    HasSpectralProperties (D := D) T ↔ HasWolfSpectralProperties T := by
-  constructor
-  · intro hRestricted
-    have hIrr : IsIrreducibleMap T :=
-      isIrreducibleMap_of_hasSpectralProperties hRestricted
-    exact hasWolfSpectralProperties_of_irreducible_positive
-      T hCP.isPositiveMap hIrr hT_ne
-  · intro hWolf
-    have hIrr : IsIrreducibleMap T :=
-      isIrreducibleMap_of_hasWolfSpectralProperties hCP.isPositiveMap hWolf
-    exact hasSpectralProperties_of_irreducible_cp T hCP hIrr hT_ne
 
 end

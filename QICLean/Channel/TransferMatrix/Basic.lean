@@ -3,16 +3,20 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Basic
-import QICLean.Analysis.Norm.FrobeniusHilbert
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.Vec
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.Matrix.StdBasis
-import Mathlib.LinearAlgebra.Eigenspace.Basic
-import Mathlib.Data.Matrix.Basis
+module
+
+public import QICLean.Channel.Basic
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Analysis.FunctionalCalculus.SimultaneousCongruence
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.LinearAlgebra.Matrix.Vec
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.Matrix.StdBasis
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.Data.Matrix.Basis
 
 /-!
 # Transfer-matrix representation of channels (Wolf Section 2.3)
@@ -67,6 +71,8 @@ with composition. We also relate it to the Kraus representation.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 2.3][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators Kronecker MatrixOrder ComplexOrder
 open Matrix Finset
@@ -285,7 +291,7 @@ theorem transferMatrix_pow
 
 The nonzero bond-dimension assumption records the genuine matrix-algebra setting used in
 Wolf Section 2.3 and in the MPU transfer argument. -/
-theorem trace_transferMatrix_eq_linearMap_trace [NeZero D]
+theorem trace_transferMatrix_eq_linearMap_trace
     (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
     Matrix.trace (transferMatrix T) =
       LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) T := by
@@ -490,26 +496,6 @@ transforms the transfer matrix by left and right multiplication. -/
 
 section UnitaryConjugation
 
-/-- The **unitary conjugation map** `Ad_U(X) = U X U†` as a linear map.
-This is a Kraus map with a single Kraus operator `U`.
-
-Note: this is the unbundled-matrix variant of `unitaryChannel` from `Determinant.lean`,
-which takes a bundled `Matrix.unitaryGroup`. The unbundled signature is needed here
-because `transferMatrix_unitaryConj` holds for arbitrary matrices (not just unitaries). -/
-noncomputable def unitaryConjLM
-    (U : Matrix (Fin D) (Fin D) ℂ) :
-    Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ where
-  toFun X := U * X * Uᴴ
-  map_add' X Y := by rw [mul_add, add_mul]
-  map_smul' c X := by
-    simp only [RingHom.id_apply]
-    rw [mul_smul_comm, smul_mul_assoc]
-
-@[simp]
-theorem unitaryConjLM_apply (U : Matrix (Fin D) (Fin D) ℂ)
-    (X : Matrix (Fin D) (Fin D) ℂ) :
-    unitaryConjLM U X = U * X * Uᴴ := rfl
-
 /-- **Transfer matrix of unitary conjugation.**
 `(Ad_U)^ = Ū ⊗ₖ U`, the Kronecker product of the entrywise conjugate
 of `U` with `U`.
@@ -518,76 +504,10 @@ This is the matrix-unit form of the unitary action discussed for qubit Pauli
 transfer matrices in Wolf Section 2.4; see
 `Notes/WolfNoteTexSource/ch02_representations.tex`, lines 1000–1010. -/
 theorem transferMatrix_unitaryConj (U : Matrix (Fin D) (Fin D) ℂ) :
-    transferMatrix (unitaryConjLM U) = U.map (starRingEnd ℂ) ⊗ₖ U := by
-  have := transferMatrix_kraus (fun _ : Fin 1 => U) (unitaryConjLM U)
+    transferMatrix (singleKrausMap U) = U.map (starRingEnd ℂ) ⊗ₖ U := by
+  have := transferMatrix_kraus (fun _ : Fin 1 => U) (singleKrausMap U)
     (fun X => by change U * X * Uᴴ = _; simp only [Fin.sum_univ_one])
   simpa only [Fin.sum_univ_one] using this
-
-/-- Unitary conjugation `Ad_U` is completely positive (single Kraus operator). -/
-theorem unitaryConjLM_isCPMap (U : Matrix (Fin D) (Fin D) ℂ) :
-    IsCPMap (unitaryConjLM U) :=
-  ⟨1, fun _ : Fin 1 => U, fun X => by
-    change U * X * Uᴴ = _
-    simp only [Fin.sum_univ_one]⟩
-
-/-- Conjugation by an arbitrary matrix preserves positive semidefiniteness. -/
-theorem unitaryConjLM_isPositiveMap (U : Matrix (Fin D) (Fin D) ℂ) :
-    IsPositiveMap (unitaryConjLM U) :=
-  (unitaryConjLM_isCPMap U).isPositiveMap
-
-/-- Precomposing a positive map with conjugation by an arbitrary matrix preserves
-positivity. -/
-theorem IsPositiveMap.comp_unitaryConjLM {D' : ℕ}
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D') (Fin D') ℂ}
-    (hT : IsPositiveMap T) (X : Matrix (Fin D) (Fin D) ℂ) :
-    IsPositiveMap (T.comp (unitaryConjLM X)) :=
-  fun ρ hρ => hT (unitaryConjLM X ρ) (unitaryConjLM_isPositiveMap X ρ hρ)
-
-/-- Unitary conjugation by a unitary matrix is trace-preserving. -/
-theorem unitaryConjLM_isTP_of_unitary (U : Matrix (Fin D) (Fin D) ℂ)
-    (hU : Uᴴ * U = 1) :
-    IsTracePreservingMap (unitaryConjLM U) := by
-  intro X
-  change Matrix.trace (U * X * Uᴴ) = Matrix.trace X
-  rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hU, one_mul]
-
-/-- Unitary conjugation by a unitary matrix is a quantum channel. -/
-theorem unitaryConjLM_isChannel_of_unitary (U : Matrix (Fin D) (Fin D) ℂ)
-    (hU : Uᴴ * U = 1) :
-    IsChannel (unitaryConjLM U) :=
-  ⟨unitaryConjLM_isCPMap U, unitaryConjLM_isTP_of_unitary U hU⟩
-
-/-- If A is positive definite, conjugation by its inverse square root
-normalizes A to the identity. -/
-theorem Matrix.conjTranspose_inv_sqrt_mul_self_mul_inv_sqrt_eq_one_of_posDef
-    (A : Matrix (Fin D) (Fin D) ℂ) (hA : A.PosDef) :
-    ((CFC.sqrt A)⁻¹)ᴴ * A * (CFC.sqrt A)⁻¹ = 1 := by
-  set S : Matrix (Fin D) (Fin D) ℂ := CFC.sqrt A
-  have hA_nonneg : (0 : Matrix (Fin D) (Fin D) ℂ) ≤ A := hA.posSemidef.nonneg
-  have hS_sq : S * S = A := by
-    simpa [S] using CFC.sqrt_mul_sqrt_self A hA_nonneg
-  have hS_herm : Sᴴ = S := by
-    have hpsd : S.PosSemidef := by
-      simpa [S] using (Matrix.nonneg_iff_posSemidef).1 (CFC.sqrt_nonneg A)
-    simpa using hpsd.isHermitian.eq
-  have hS_det : IsUnit S.det := by
-    have hA_unit : IsUnit A := Matrix.PosDef.isUnit hA
-    have hS_unit : IsUnit S := by
-      simpa [S] using (CFC.isUnit_sqrt_iff A hA_nonneg).2 hA_unit
-    exact (Matrix.isUnit_iff_isUnit_det S).1 hS_unit
-  have hSinv_mul : S⁻¹ * S = 1 := Matrix.nonsing_inv_mul S hS_det
-  have hSmul_inv : S * S⁻¹ = 1 := Matrix.mul_nonsing_inv S hS_det
-  have hSinv_herm : (S⁻¹)ᴴ = S⁻¹ := by
-    rw [Matrix.conjTranspose_nonsing_inv, hS_herm]
-  calc
-    ((CFC.sqrt A)⁻¹)ᴴ * A * (CFC.sqrt A)⁻¹
-        = (S⁻¹)ᴴ * A * S⁻¹ := by simp [S]
-    _ = S⁻¹ * (S * S) * S⁻¹ := by rw [hSinv_herm, hS_sq]
-    _ = 1 := by simp [Matrix.mul_assoc, hSinv_mul, hSmul_inv]
-
-@[deprecated (since := "2026-06-23")] alias
-  Matrix.conjTranspose_inv_cfc_sqrt_mul_self_of_posDef :=
-    Matrix.conjTranspose_inv_sqrt_mul_self_mul_inv_sqrt_eq_one_of_posDef
 
 /-! #### Making positive maps trace preserving (Wolf Chapter 3)
 
@@ -613,7 +533,7 @@ theorem trace_comp_unitaryConjLM_of_conj_traceAdjointMap_one
     (X : Matrix (Fin D) (Fin D) ℂ)
     (hX : Xᴴ * Matrix.traceAdjointMap T 1 * X = 1)
     (ρ : Matrix (Fin D) (Fin D) ℂ) :
-    Matrix.trace ((T.comp (unitaryConjLM X)) ρ) = Matrix.trace ρ := by
+    Matrix.trace ((T.comp (singleKrausMap X)) ρ) = Matrix.trace ρ := by
   change Matrix.trace (T (X * ρ * Xᴴ)) = Matrix.trace ρ
   have hcycle :
       Matrix.trace (Matrix.traceAdjointMap T 1 * (X * ρ * Xᴴ)) =
@@ -645,23 +565,10 @@ theorem comp_unitaryConjLM_positive_tracePreserving_of_conj_traceAdjointMap_one
     (hT : IsPositiveMap T)
     (X : Matrix (Fin D) (Fin D) ℂ)
     (hX : Xᴴ * Matrix.traceAdjointMap T 1 * X = 1) :
-    IsPositiveMap (T.comp (unitaryConjLM X)) ∧
-      IsTracePreservingMap (T.comp (unitaryConjLM X)) :=
-  ⟨hT.comp_unitaryConjLM X,
+    IsPositiveMap (T.comp (singleKrausMap X)) ∧
+      IsTracePreservingMap (T.comp (singleKrausMap X)) :=
+  ⟨fun ρ hρ => hT _ ((singleKrausMap_isCPMap X).isPositiveMap ρ hρ),
     trace_comp_unitaryConjLM_of_conj_traceAdjointMap_one T X hX⟩
-
-/-- The inverse square root of a positive definite matrix is invertible.
-
-Auxiliary fact with no separate source statement: Wolf's Ch. 3 lemma (Making
-positive maps trace preserving; `Notes/WolfNoteTexSource/ch03_positive_not_completely.tex`
-lines 723--737) chooses $X=(T^*(\mathbb 1))^{-1/2}$ and uses its invertibility
-implicitly; this lemma discharges that step. -/
-theorem Matrix.PosDef.isUnit_det_inv_sqrt {A : Matrix (Fin D) (Fin D) ℂ}
-    (hA : A.PosDef) : IsUnit ((CFC.sqrt A)⁻¹).det := by
-  have hA_nonneg : (0 : Matrix (Fin D) (Fin D) ℂ) ≤ A := hA.posSemidef.nonneg
-  have hS_unit : IsUnit (CFC.sqrt A) :=
-    (CFC.isUnit_sqrt_iff A hA_nonneg).2 hA.isUnit
-  exact (CFC.sqrt A).isUnit_nonsing_inv_det ((Matrix.isUnit_iff_isUnit_det _).1 hS_unit)
 
 /-- **Making positive maps trace preserving, explicit witness.**
 
@@ -675,9 +582,9 @@ theorem comp_unitaryConjLM_inv_cfc_sqrt_traceAdjointMap_one
     (hT : IsPositiveMap T)
     (hTstar : (Matrix.traceAdjointMap T 1).PosDef) :
     IsPositiveMap
-        (T.comp (unitaryConjLM ((CFC.sqrt (Matrix.traceAdjointMap T 1))⁻¹))) ∧
+        (T.comp (singleKrausMap ((CFC.sqrt (Matrix.traceAdjointMap T 1))⁻¹))) ∧
       IsTracePreservingMap
-        (T.comp (unitaryConjLM ((CFC.sqrt (Matrix.traceAdjointMap T 1))⁻¹))) :=
+        (T.comp (singleKrausMap ((CFC.sqrt (Matrix.traceAdjointMap T 1))⁻¹))) :=
   comp_unitaryConjLM_positive_tracePreserving_of_conj_traceAdjointMap_one hT _
     (Matrix.conjTranspose_inv_sqrt_mul_self_mul_inv_sqrt_eq_one_of_posDef
       (Matrix.traceAdjointMap T 1) hTstar)
@@ -695,8 +602,8 @@ theorem exists_isUnit_det_comp_unitaryConjLM_positive_tracePreserving
     (hT : IsPositiveMap T)
     (hTstar : (Matrix.traceAdjointMap T 1).PosDef) :
     ∃ X : Matrix (Fin D) (Fin D) ℂ, IsUnit X.det ∧
-      IsPositiveMap (T.comp (unitaryConjLM X)) ∧
-      IsTracePreservingMap (T.comp (unitaryConjLM X)) :=
+      IsPositiveMap (T.comp (singleKrausMap X)) ∧
+      IsTracePreservingMap (T.comp (singleKrausMap X)) :=
   ⟨(CFC.sqrt (Matrix.traceAdjointMap T 1))⁻¹, hTstar.isUnit_det_inv_sqrt,
     (comp_unitaryConjLM_inv_cfc_sqrt_traceAdjointMap_one hT hTstar).1,
     (comp_unitaryConjLM_inv_cfc_sqrt_traceAdjointMap_one hT hTstar).2⟩
@@ -736,13 +643,13 @@ semidefinite cone onto itself. This is the conjugation half of direction
 (3) ⇒ (1) of Wolf Chapter 3, Proposition 3.6. -/
 theorem unitaryConjLM_mapsPSDConeOnto
     (Y : Matrix (Fin D) (Fin D) ℂ) (hY : IsUnit Y.det) :
-    MapsPSDConeOnto (unitaryConjLM Y) := by
+    MapsPSDConeOnto (singleKrausMap Y) := by
   have hYY : Y * Y⁻¹ = 1 := Matrix.mul_nonsing_inv Y hY
   have hYYh : (Y⁻¹)ᴴ * Yᴴ = 1 := by
     rw [← Matrix.conjTranspose_mul, hYY, Matrix.conjTranspose_one]
-  refine ⟨unitaryConjLM_isPositiveMap Y, fun A hA => ?_⟩
+  refine ⟨(singleKrausMap_isCPMap Y).isPositiveMap, fun A hA => ?_⟩
   refine ⟨Y⁻¹ * A * (Y⁻¹)ᴴ, hA.mul_mul_conjTranspose_same (B := Y⁻¹), ?_⟩
-  rw [unitaryConjLM_apply,
+  rw [singleKrausMap_apply,
     show Y * (Y⁻¹ * A * (Y⁻¹)ᴴ) * Yᴴ = (Y * Y⁻¹) * A * ((Y⁻¹)ᴴ * Yᴴ) by
       simp only [Matrix.mul_assoc],
     hYY, hYYh, Matrix.one_mul, Matrix.mul_one]
@@ -753,7 +660,7 @@ positive semidefinite cone onto itself. This is the transpose half of direction
 theorem unitaryConjLM_comp_transpose_mapsPSDConeOnto
     (Y : Matrix (Fin D) (Fin D) ℂ) (hY : IsUnit Y.det) :
     MapsPSDConeOnto
-      ((unitaryConjLM Y).comp (Matrix.transposeLinearMapComplex (Fin D))) := by
+      ((singleKrausMap Y).comp (Matrix.transposeLinearMapComplex (Fin D))) := by
   have hYY : Y * Y⁻¹ = 1 := Matrix.mul_nonsing_inv Y hY
   have hYYh : (Y⁻¹)ᴴ * Yᴴ = 1 := by
     rw [← Matrix.conjTranspose_mul, hYY, Matrix.conjTranspose_one]
@@ -762,17 +669,17 @@ theorem unitaryConjLM_comp_transpose_mapsPSDConeOnto
     simp [Matrix.transposeLinearMapComplex]
   constructor
   · intro X hX
-    have heq : ((unitaryConjLM Y).comp (Matrix.transposeLinearMapComplex (Fin D))) X
-        = unitaryConjLM Y Xᵀ := by simp only [LinearMap.comp_apply, happly]
+    have heq : ((singleKrausMap Y).comp (Matrix.transposeLinearMapComplex (Fin D))) X
+        = singleKrausMap Y Xᵀ := by simp only [LinearMap.comp_apply, happly]
     rw [heq]
-    exact unitaryConjLM_isPositiveMap Y Xᵀ hX.transpose
+    exact (singleKrausMap_isCPMap Y).isPositiveMap Xᵀ hX.transpose
   · intro A hA
     refine ⟨(Y⁻¹ * A * (Y⁻¹)ᴴ)ᵀ,
       (hA.mul_mul_conjTranspose_same (B := Y⁻¹)).transpose, ?_⟩
-    have heq : ((unitaryConjLM Y).comp (Matrix.transposeLinearMapComplex (Fin D)))
+    have heq : ((singleKrausMap Y).comp (Matrix.transposeLinearMapComplex (Fin D)))
         ((Y⁻¹ * A * (Y⁻¹)ᴴ)ᵀ) = Y * (Y⁻¹ * A * (Y⁻¹)ᴴ) * Yᴴ := by
       simp only [LinearMap.comp_apply, happly, Matrix.transpose_transpose,
-        unitaryConjLM_apply]
+        singleKrausMap_apply]
     rw [heq,
       show Y * (Y⁻¹ * A * (Y⁻¹)ᴴ) * Yᴴ = (Y * Y⁻¹) * A * ((Y⁻¹)ᴴ * Yᴴ) by
         simp only [Matrix.mul_assoc],
@@ -798,7 +705,7 @@ Section 2.4; see `Notes/WolfNoteTexSource/ch02_representations.tex`, lines
 theorem transferMatrix_unitaryConj_sandwich
     (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     (U₁ U₂ : Matrix (Fin D) (Fin D) ℂ) :
-    transferMatrix (unitaryConjLM U₁ ∘ₗ T ∘ₗ unitaryConjLM U₂) =
+    transferMatrix (singleKrausMap U₁ ∘ₗ T ∘ₗ singleKrausMap U₂) =
       (U₁.map (starRingEnd ℂ) ⊗ₖ U₁) * transferMatrix T *
         (U₂.map (starRingEnd ℂ) ⊗ₖ U₂) := by
   rw [transferMatrix_comp, transferMatrix_comp, transferMatrix_unitaryConj,

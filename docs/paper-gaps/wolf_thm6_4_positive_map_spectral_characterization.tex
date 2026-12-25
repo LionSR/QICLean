@@ -139,12 +139,11 @@ which is impossible because $X'>0$ has full support whereas $\tau$ lies in a
 proper corner.  This is precisely the contradiction at local source
 lines~715--720.
 
-The earlier finite-Kraus package remains available through
-\leanid{HasSpectralProperties}.  The declaration
-\leanid{hasSpectralProperties_iff_hasWolfSpectralProperties_of_cp} proves that,
-for a nonzero completely positive map, it is equivalent to the source-general
-package.  It is therefore a specialization rather than the statement of
-Theorem~6.4 itself.
+Earlier formal versions assumed a finite Kraus family or complete positivity.
+They have been superseded by
+\leanid{isIrreducibleMap_of_positive_posDef_eigenvectors_unique} and
+\leanid{wolf_theorem_6_4} in
+\doclink{QICLean/Channel/Irreducible/PositiveMapSpectralCharacterization}.
 
 \section{Verdict}
 

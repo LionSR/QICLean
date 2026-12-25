@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.PoissonWord.PoissonWordAppend
+module
+
+public import QICLean.Probability.PoissonWord.PoissonWordAppend
 
 /-!
 # Finite words with a marked letter
@@ -13,6 +15,8 @@ position, and its suffix. The inverse inserts the letter and marks the position
 immediately after the prefix. Positions remain distinct when letters repeat,
 and no finiteness assumption on the alphabet is needed.
 -/
+
+@[expose] public section
 
 namespace PoissonWord
 
@@ -76,9 +80,6 @@ def markedInsert (u : Word ι) (a : ι) (v : Word ι) : MarkedWord ι :=
 
 @[simp] lemma markedInsert_letter (u : Word ι) (a : ι) (v : Word ι) :
     (markedInsert u a v).1.2 (markedInsert u a v).2 = a := by
-  have h : u.1 < (List.ofFn (insert u a v).2).length := by
-    simp only [List.length_ofFn, length_insert]
-    omega
   have heq : (List.ofFn (insert u a v).2)[u.1] = a := by
     simp only [ofFn_insert, List.getElem_append, List.length_ofFn, Nat.lt_irrefl,
       ↓reduceDIte, Nat.sub_self, List.getElem_cons_zero]
@@ -91,7 +92,7 @@ def markedWordEquiv : MarkedWord ι ≃ Word ι × ι × Word ι where
   left_inv p := by
     apply Sigma.ext (insert_take_get_drop p.1 p.2)
     apply (Fin.heq_ext_iff (congrArg Sigma.fst (insert_take_get_drop p.1 p.2))).2
-    exact length_take_of_le p.1 (Nat.le_of_lt p.2.2)
+    exact length_take_of_le p.1 (Nat.le_of_lt p.2.isLt)
   right_inv := by
     rintro ⟨u, a, v⟩
     exact Prod.ext (take_insert u a v)

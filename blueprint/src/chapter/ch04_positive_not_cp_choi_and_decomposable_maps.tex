@@ -496,15 +496,13 @@ Theorem~\ref{thm:yamagami_cardinal_cyclic}.
 
 \begin{lemma}[Conditional passage to the totalized boundary value]
     \label{lem:yamagami_conditional_totalized_boundary}
-    \lean{Yamagami.functional_le_of_strictlyPositive,
-        Yamagami.functional_le_card_ratio_of_strictlyPositive}
+    \lean{Yamagami.functional_le_of_strictlyPositive}
     \leanok
     \uses{def:yamagami_stride_one_reciprocal}
     Suppose that $N\ge1$ and $m<s$.  If $f_{N,m,s}(y)\le B$ for every
     strictly positive vector $y$, then the same inequality holds for every
-    nonnegative vector when a literal $0/0$ summand is assigned Lean's
-    totalized value zero.  In particular, the conclusion holds with $B=N/s$
-    once the strictly positive inequality has been proved.
+    nonnegative vector when a literal $0/0$ summand is assigned the value
+    zero.  The case $B=N/s$ is the cyclic inequality itself.
 \end{lemma}
 
 \begin{proof}
@@ -530,7 +528,7 @@ Theorem~\ref{thm:yamagami_cardinal_cyclic}.
         thm:yamagami_regular_boundary_recurrence,
         lem:yamagami_simultaneous_singular_boundary,
         lem:choi_type_first_cyclic_reciprocal}
-    Let $N\ge3$, $1\le m\le N-2$, and
+    Let $1\le m\le N-1$, and
     $x\colon\Z/N\Z\to\R$ be nonnegative. With zero-denominator summands
     interpreted as zero,
     \begin{align}
@@ -541,7 +539,13 @@ Theorem~\ref{thm:yamagami_cardinal_cyclic}.
 
 \begin{proof}
     \leanok
-    Argue by strong induction on $N$. For $m=1$, the product-one argument of
+    For $m=N-1$ the window $x_{i+1},\ldots,x_{i+N-1}$ consists of all
+    coordinates except $x_i$, so every denominator equals
+    $x_i+\sum_{j\ne i}x_j=\sum_jx_j$. Hence
+    $f_{N,N-1,N}(x)=1$ for $x\ne0$, and $f_{N,N-1,N}(0)=0$.
+
+    For $m\le N-2$, so that $N\ge3$, argue by strong induction on $N$.
+    For $m=1$, the product-one argument of
     Lemma~\ref{lem:choi_type_first_cyclic_reciprocal} gives
     (\ref{eq:yamagami_cardinal_cyclic}). Suppose next that $m\ge2$ and that
     some coordinate of $x$ vanishes. Rotate that coordinate to $N-1$, apply
@@ -549,17 +553,17 @@ Theorem~\ref{thm:yamagami_cardinal_cyclic}.
     induction hypothesis for $(N-1,m-1,N-1)$.
 
     It remains to consider a strictly positive $x$. Suppose that
-    $f_{N,m,N}(x)>1$, normalize $x$ to the standard simplex, and take the
-    closure $K$ of its positive superlevel set. This set is nonempty and
-    compact. It cannot contain a boundary point. Indeed, along a sequence
-    approaching a boundary point with a singular denominator,
-    Lemma~\ref{lem:yamagami_simultaneous_singular_boundary} gives upper limit
-    at most $1$. At a boundary point with only nonzero denominators,
-    continuity and the preceding inductive boundary estimate again give at
-    most $1$. Both alternatives contradict the defining superlevel bound.
+    $f_{N,m,N}(x)>1$, and let $M>1$ be the supremum of $f_{N,m,N}$ over the
+    strictly positive vectors; it is finite because every summand is at most
+    $1/(N-m)$. By homogeneity there are strictly positive vectors in the
+    standard simplex along which the functional tends to $M$, and by
+    compactness they may be taken to converge to some $b$. If $b$ had a zero
+    denominator, Lemma~\ref{lem:yamagami_simultaneous_singular_boundary}
+    would give $M\le1$. Hence all denominators at $b$ are nonzero, and
+    continuity gives $f_{N,m,N}(b)=M$. The preceding inductive boundary
+    estimate now shows that no coordinate of $b$ vanishes.
 
-    The functional is continuous on $K$, so it has a maximizer $b$ there.
-    Homogeneity makes $b$ a global, hence local, maximum on the strictly
+    Thus $b$ is a global, hence local, maximum on the strictly
     positive cone. Theorem~\ref{thm:yamagami_forward_fourier_hessian} verifies
     the cyclic matrix hypotheses of
     Theorem~\ref{thm:yamagami_lemma_three_uniqueness}, so $b$ is scalar.
@@ -1091,9 +1095,13 @@ Theorem~\ref{thm:yamagami_cardinal_cyclic}.
 \begin{proof}
     \leanok
     The complete root sum and Ha's exponent-collision identity give the
-    entry formula for each $A_r$, hence for $A_\gamma^{T_2}$. Evaluating the
-    projectors in~(\ref{eq:ha_block_transpose_decomposition}) gives the same
-    entry formula. This proves the displayed identity. Each of $u_i$, $v_i$,
+    entry formula for each $A_r$, hence for $A_\gamma^{T_2}$. For real $x,y$
+    the projector onto $x\,e_a\otimes e_b+y\,e_b\otimes e_a$ has diagonal
+    entries $x^2,y^2$ and off-diagonal entries $xy$ on the two pairs
+    $(a,b),(b,a)$. Every pair $(a,b)$ is diagonal, or a pair of cyclic
+    neighbours, or one of the remaining pairs indexing the $\beta_{i,j}$, so
+    summing the projectors in~(\ref{eq:ha_block_transpose_decomposition})
+    gives the same entry formula. This proves the displayed identity. Each of $u_i$, $v_i$,
     $\alpha_i$, and $\beta_{i,j}$ has Schmidt rank at most two, so every
     summand belongs to $V_2$ and therefore so does the finite sum.
 \end{proof}
@@ -1310,28 +1318,26 @@ Theorem~\ref{thm:yamagami_cardinal_cyclic}.
 
 \begin{theorem}[Atomic positive maps are indecomposable]
     \label{thm:atomic_implies_indecomposable}
-    \lean{IsKrausCP.isNPositiveMap,
-        IsCompletelyCopositiveMap.isNCopositiveMap,
+    \lean{IsCompletelyCopositiveMap.isNCopositiveMap,
         IsAtomicPositiveMap.isIndecomposablePositiveMap}
     \leanok
-    \uses{def:is_kraus_cp, def:decomposable_positive_map, def:k_positive_map,
-        def:atomic_positive_map}
-    Every completely positive map $\Phi\colon\MN{d}\to\MN{d'}$ is $k$-positive
-    and every completely copositive map is $k$-copositive for every $k\in\N$.
-    In particular, every atomic positive map is indecomposable.
+    \uses{def:cp_map, def:decomposable_positive_map, def:k_positive_map,
+        def:atomic_positive_map, thm:cp_implies_k_positive}
+    Every completely copositive map $\Phi\colon\MN{d}\to\MN{d'}$ is
+    $k$-copositive for every $k\in\N$. In particular, every atomic positive
+    map is indecomposable.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{thm:kraus_cp_tensor_id}
-    If $\Phi$ admits a Kraus representation, then $(\Phi\otimes\id_k)(X)\ge0$
-    for every $X\ge0$ by Theorem~\ref{thm:kraus_cp_tensor_id}, so $\Phi$ is
-    $k$-positive. Applying this to $\Phi\circ\theta$ shows that every
-    completely copositive map is $k$-copositive. Setting $k=2$, any
-    decomposition $\Phi=\Phi_{\mathrm{cp}}+\Phi_{\mathrm{ccp}}$ into a
-    completely positive map and a completely copositive map is a sum of a
-    $2$-positive map and a $2$-copositive map; an atomic positive map is
-    therefore indecomposable.
+    \uses{thm:cp_implies_k_positive}
+    Every completely positive map is $k$-positive by
+    Theorem~\ref{thm:cp_implies_k_positive}. Applying this to
+    $\Phi\circ\theta$ shows that every completely copositive map is
+    $k$-copositive. Setting $k=2$, any decomposition
+    $\Phi=\Phi_{\mathrm{cp}}+\Phi_{\mathrm{ccp}}$ into a completely positive
+    map and a completely copositive map is a sum of a $2$-positive map and a
+    $2$-copositive map; an atomic positive map is therefore indecomposable.
 \end{proof}
 
 \begin{theorem}[Schmidt-number witness criterion for atomicity]
@@ -1470,14 +1476,14 @@ while the failure of complete positivity follows from its Choi matrix.
     \lean{ChoiJamiolkowski.transposeLinearMapComplex_not_isCPMap}
     \leanok
     \uses{def:cp_map, def:flip_operator, def:fin_two_antisymm_vec,
-        thm:choi_transpose_flip, thm:cp_iff_choi_posSemidef}
+        thm:choi_transpose_flip, thm:choi_rect_cp}
     If $D \ge 2$, the matrix transposition map $\theta(X)=X^T$ on $\MN{D}$
     is not completely positive.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{def:flip_operator, def:fin_two_antisymm_vec, thm:choi_transpose_flip,
-        thm:cp_iff_choi_posSemidef}
+        thm:choi_rect_cp}
     If $\theta$ were completely positive, its Choi matrix would be positive
     semidefinite. By Theorem~\ref{thm:choi_transpose_flip}, this Choi matrix is
     $D^{-1}F$. For the antisymmetric vector
@@ -1603,7 +1609,6 @@ positive map and a completely copositive map.
     \lean{Matrix.partialTransposeLeft_smul,
         Matrix.continuous_partialTransposeLeft,
         Matrix.PosSemidef.hasSchmidtNumberLE_left,
-        Matrix.isCompact_setOf_posSemidef_trace_one,
         Matrix.isCompact_setOf_isNormalizedDecomposableWitness,
         Matrix.isNormalizedDecomposableWitness_iff,
         Matrix.convex_setOf_isNormalizedDecomposableWitness}
@@ -1616,7 +1621,7 @@ positive map and a completely copositive map.
 
 \begin{proof}
     \leanok
-    \uses{thm:decomposable_witness_convex}
+    \uses{thm:decomposable_witness_convex, thm:density_finite_index_compact}
     Let $\mathcal D$ be the set of positive semidefinite trace-one operators
     on $\C^d\otimes\C^{d'}$.  Every positive semidefinite operator on this
     space has Schmidt number at most $d$, because every vector in a

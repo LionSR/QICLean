@@ -3,12 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Logic.Equiv.Basic
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Tactic.Continuity
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Tactic.FinCases
+import Mathlib.LinearAlgebra.Matrix.Defs
+import Mathlib.Data.Fintype.Basic
 
 /-!
 # Equivalences and coordinates for finite tuples
@@ -68,6 +74,8 @@ Mathlib's canonical `finProdFinEquiv` at every coordinate.
 
 finite tuples, equivalence, product coordinates, dependent sum
 -/
+
+@[expose] public section
 
 /-- Split a finite tuple of canonically encoded product indices into its two
 component tuples. -/
@@ -211,12 +219,6 @@ theorem eq_vecCons_fin_four {α : Type*} (f : Fin 4 → α) :
     f = ![f 0, f 1, f 2, f 3] := by
   ext k
   fin_cases k <;> rfl
-
-/-- Transposing the first two entries of a vector of length three. -/
-theorem vec3_comp_swap_zero_one {α : Type*} (a b c : α) :
-    (![a, b, c] : Fin 3 → α) ∘ Equiv.swap 0 1 = ![b, a, c] := by
-  ext x
-  fin_cases x <;> rfl
 
 /-- Transposing the last two entries of a vector of length three. -/
 theorem vec3_comp_swap_one_two {α : Type*} (a b c : α) :

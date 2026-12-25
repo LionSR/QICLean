@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import QICLean.Init.EmptyIndex
 import Mathlib.Algebra.Star.Pi
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Rank-one matrix sandwiches
@@ -19,6 +21,8 @@ of a rank-one matrix.
 Moved from TNLean, `TNLean/MPS/MPU/Circuit/CutMetrics/NormalizedBondDilation.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix
@@ -143,7 +147,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- A normalized row functional followed by a reset to a basis vector is a
 partial isometry.
-Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5. -/
+Source: TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5. -/
 theorem vecMulVec_single_mul_conjTranspose_mul (z : n) (w : n → ℂ)
     (hw : star w ⬝ᵥ w = 1) :
     vecMulVec (Pi.single z 1) w * (vecMulVec (Pi.single z 1) w)ᴴ *

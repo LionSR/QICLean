@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+module
+
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import Aesop.Main
 
 /-!
 # Polar decomposition of a rectangular complex matrix
@@ -49,6 +52,8 @@ Moved from TNLean, `TNLean/MPS/Tensor/Physical/MatrixPolar.lean` at commit `021b
 (Apache-2.0).
 -/
 
+@[expose] public section
+
 section
 
 open scoped Matrix MatrixOrder ComplexOrder
@@ -70,7 +75,7 @@ private lemma continuousOn_spectrum (f : ℝ → ℝ) (A : Matrix κ κ ℂ) :
   A.finite_real_spectrum.continuousOn f
 
 /-- The indicator of the nonzero reals, used to build the support projector. -/
-private noncomputable def nonzeroIndicator (x : ℝ) : ℝ := if x = 0 then 0 else 1
+noncomputable def nonzeroIndicator (x : ℝ) : ℝ := if x = 0 then 0 else 1
 
 /-- The positive part `P = (Mᴴ M)^{1/2}` of the polar decomposition of `M`.
 
@@ -95,7 +100,7 @@ noncomputable def polarSupport (M : Matrix ι κ ℂ) : Matrix κ κ ℂ :=
 
 /-- The pseudo-inverse of the positive part, `(Mᴴ M)^{-1/2}` on the support and zero on the
 kernel. -/
-private noncomputable def polarPosInv (M : Matrix ι κ ℂ) : Matrix κ κ ℂ :=
+noncomputable def polarPosInv (M : Matrix ι κ ℂ) : Matrix κ κ ℂ :=
   cfc (fun x : ℝ => (Real.sqrt x)⁻¹) (Mᴴ * M)
 
 /-- The partial isometry `V = M (Mᴴ M)^{-1/2}` of the polar decomposition of `M`.

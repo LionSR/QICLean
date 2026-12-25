@@ -3,9 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Init.EmptyIndex
 import QICLean.Analysis.Projection.IsometricProjectorTransport
 import QICLean.Analysis.Projection.MatrixStarProjection
-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import Mathlib.Analysis.Matrix.Hermitian
 
 /-!
@@ -38,10 +43,16 @@ complements form the canonical parent interactions of Schuch, Cirac, and Pérez-
   `Matrix.eq_coordinateRangeProjector_mulVecLin_of_isSymmetricProjection` — conjugation by the
   coordinate equivalence, idempotence, orthogonal-complement decomposition, and uniqueness of
   the coordinate linear map from Euclidean symmetry and range.
+* `Submodule.exists_basis_star_dotProduct_eq_ite`: a coordinate subspace has a basis orthonormal
+  for `star u ⬝ᵥ v`.
 
 The instance `Submodule.hasOrthogonalProjection_of_finiteDimensional` was moved from TNLean,
 `TNLean/MPS/Tensor/GroundSpace/ParentHamiltonian.lean` at commit `fd7e3b7d7c` (Apache-2.0).
+`Submodule.exists_basis_star_dotProduct_eq_ite` is adapted from LGTLean,
+`LGTLean/Net/OrthonormalCoordinateBasis.lean` at commit `6286afc` (Apache-2.0), unchanged.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -226,3 +237,25 @@ theorem eq_coordinateRangeProjector_mulVecLin_of_isSymmetricProjection
   rw [← hP_mulVecLin, hP_eq]
 
 end Matrix
+
+/-- **Every subspace of `ℂ^X` has an orthonormal basis** for the coordinate pairing
+`⟨u, v⟩ = Σ_x conj(u_x) v_x`, indexed by `Fin (finrank W)`: Gram–Schmidt orthonormalization in
+the Euclidean space `EuclideanSpace ℂ X`. -/
+theorem Submodule.exists_basis_star_dotProduct_eq_ite {X : Type*} [Fintype X]
+    (W : Submodule ℂ (X → ℂ)) :
+    ∃ b : Module.Basis (Fin (Module.finrank ℂ W)) ℂ W,
+      ∀ i i', star (b i : X → ℂ) ⬝ᵥ (b i' : X → ℂ) = if i = i' then 1 else 0 := by
+  classical
+  let e : (X → ℂ) ≃ₗ[ℂ] EuclideanSpace ℂ X := (WithLp.linearEquiv 2 ℂ (X → ℂ)).symm
+  let W' : Submodule ℂ (EuclideanSpace ℂ X) := W.map (e : (X → ℂ) →ₗ[ℂ] _)
+  let f : W ≃ₗ[ℂ] W' := e.submoduleMap W
+  let b' := stdOrthonormalBasis ℂ W'
+  have hW : Module.finrank ℂ W' = Module.finrank ℂ W := f.finrank_eq.symm
+  refine ⟨(b'.toBasis.map f.symm).reindex (finCongr hW), fun i i' ↦ ?_⟩
+  have hb : ∀ i, ((b'.toBasis.map f.symm).reindex (finCongr hW) i : X → ℂ) =
+      WithLp.ofLp (b' ((finCongr hW).symm i) : EuclideanSpace ℂ X) := fun i ↦ by
+    rw [Module.Basis.reindex_apply, Module.Basis.map_apply, OrthonormalBasis.coe_toBasis]
+    rfl
+  rw [hb, hb, dotProduct_comm, ← EuclideanSpace.inner_eq_star_dotProduct,
+    ← Submodule.coe_inner, orthonormal_iff_ite.mp b'.orthonormal]
+  simp

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Monomial.WeightedGate
+module
+
+public import QICLean.Circuit.Party.Monomial.WeightedGate
 
 /-!
 # A transferred register as a sum of local operations
@@ -43,6 +45,8 @@ the effect along this equivalence.
   lines 32–45 and 143–147.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open Matrix ManyBody
@@ -62,13 +66,6 @@ def transferMatrix [Fintype P] {X Y Z : P → Type} [∀ s, Fintype (X s)] [∀ 
     (hY : ∀ s ≠ q, Y s = Z s) (eY : Y q ≃ α × Z q) : Matrix (Config Y) (Config X) ℂ :=
   ((factorConfigEquiv q hY eY).trans
     (factorConfigEquiv p (fun s hs ↦ (hZ s hs).symm) eX).symm).toPEquiv.toMatrix
-
-/-- The transfer is a contraction. -/
-theorem norm_transferMatrix_le [Fintype P] {X Y Z : P → Type} [∀ s, Fintype (X s)]
-    [∀ s, DecidableEq (X s)] [∀ s, Fintype (Y s)] (p q : P) {α : Type} (hZ : ∀ s ≠ p, Z s = X s)
-    (eX : X p ≃ α × Z p) (hY : ∀ s ≠ q, Y s = Z s) (eY : Y q ≃ α × Z q) :
-    ‖transferMatrix p q hZ eX hY eY‖ ≤ 1 :=
-  l2_opNorm_toMatrix_toPEquiv_le _
 
 namespace Word
 

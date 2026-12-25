@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Matrix.PosDef
 
 /-!
@@ -23,6 +26,8 @@ It depends only on the density matrix, without a Hamiltonian or ground vector.
 * `Matrix.PosSemidef.exists_unit_eigenvector_max_eigenvalue`: A unit eigenvector for the largest
   eigenvalue of a density matrix.
 -/
+
+@[expose] public section
 
 section DominantEigenvectorUniqueness
 

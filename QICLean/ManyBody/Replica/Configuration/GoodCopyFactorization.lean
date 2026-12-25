@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Replica.ExcitationDecomposition
-import QICLean.ManyBody.Sites.RegionMatrix
+module
+
+public import QICLean.Representation.Replica.ExcitationDecomposition
+public import QICLean.ManyBody.Sites.Config
 
 /-!
 # Ground-state factors in exact excitation components
@@ -22,6 +24,8 @@ steps of the source argument.
 Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
+
+@[expose] public section
 
 /-
 Source: September 24, 2026.
@@ -145,9 +149,5 @@ theorem norm_replicaGoodCopyRemainder_of_fixed (Ω : A → ℂ)
     replicaGoodCopy_factorization_of_fixed Ω hΩ B u hu, norm_mul, norm_prod,
     ← Finset.prod_pow, mul_pow]
   simp only [← Finset.mul_sum, ← Finset.sum_mul, hgood, one_mul]
-
-private theorem card_good_coordinates {k : ℕ} (B : Finset (Fin k)) :
-    Fintype.card {i // i ∉ B} = k - B.card := by
-  simp only [Fintype.card_subtype_compl, Fintype.card_coe, Fintype.card_fin]
 
 end Matrix

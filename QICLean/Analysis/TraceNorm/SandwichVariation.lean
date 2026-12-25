@@ -1,10 +1,18 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Algebra.Hermitian.HermitianPartSum
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Analysis.TraceNorm.JordanSupport
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # When the identity maximizes a Hermitian sandwich norm
@@ -16,6 +24,8 @@ The necessity uses a traceless perturbation of the identity and does not
 require the individual matrices to be invertible. This is the matrix
 variation behind the maximally entangled test for measurement discrimination.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Matrix MatrixOrder Matrix.Norms.L2Operator
 
@@ -86,13 +96,13 @@ private theorem trace_square_polynomial (H : Matrix n n ℂ) (t : ℝ) :
     Complex.ofReal_re, Complex.ofReal_im, Complex.natCast_re, zero_mul, sub_zero]
   ring
 
-private theorem rectangularTraceNorm_sandwich_ge_sign_pairing
+private theorem traceNorm_sandwich_ge_sign_pairing
     {B U : Matrix n n ℂ} (hB : B.IsHermitian) (hA : A.IsHermitian)
     (hU : U ∈ unitaryGroup n ℂ) :
-    (B * A * B * U).trace.re ≤ rectangularTraceNorm (B * A * B) := by
+    (B * A * B * U).trace.re ≤ traceNorm (B * A * B) := by
   have h : (B * A * B)ᴴ = B * A * B := by
     simp only [conjTranspose_mul, hB.eq, hA.eq, mul_assoc]
-  have hb := norm_trace_conjTranspose_mul_le_rectangularTraceNorm (B * A * B) U
+  have hb := norm_trace_conjTranspose_mul_le_traceNorm (B * A * B) U
     (l2_opNorm_unitary_le_one hU)
   rw [h] at hb
   exact (Complex.re_le_norm _).trans hb
@@ -105,7 +115,7 @@ theorem exists_hermitian_sandwich_strictly_above_identity [Nonempty n]
     (hne : ¬ ∃ c : ℝ, (∑ i, CFC.abs (F i)) = (c : ℂ) • 1) :
     ∃ B : Matrix n n ℂ, B.IsHermitian ∧ 0 < (B * B).trace.re ∧
       ((∑ i, CFC.abs (F i)).trace.re / Fintype.card n) * (B * B).trace.re <
-        ∑ i, rectangularTraceNorm (B * F i * B) := by
+        ∑ i, traceNorm (B * F i * B) := by
   classical
   let S := ∑ i, CFC.abs (F i)
   let c : ℝ := S.trace.re / Fintype.card n
@@ -142,7 +152,7 @@ theorem exists_hermitian_sandwich_strictly_above_identity [Nonempty n]
     have hlow : -(ε * |W|) ≤ ε * W := by
       simpa only [mul_neg] using mul_le_mul_of_nonneg_left (neg_abs_le W) he.le
     have hh : 0 < 2 * q + ε * W := by linarith
-    nlinarith only [mul_pos he hh]
+    linarith only [mul_pos he hh]
   let B : Matrix n n ℂ := 1 + (ε : ℂ) • H
   have hB : B.IsHermitian := by
     change Bᴴ = B
@@ -169,17 +179,17 @@ theorem exists_hermitian_sandwich_strictly_above_identity [Nonempty n]
       _ < ∑ i, (B * F i * B * U i).trace.re := by
         rw [hBs, hPair]
         dsimp only [W] at hgain
-        nlinarith only [hgain, hc]
+        linarith only [hgain, hc]
       _ ≤ _ := Finset.sum_le_sum fun i _ ↦
-        rectangularTraceNorm_sandwich_ge_sign_pairing hB (hF i) (hU i)
+        traceNorm_sandwich_ge_sign_pairing hB (hF i) (hU i)
 
 -- The matrix functional-calculus instance uses the column index decidability.
 set_option linter.unusedDecidableInType false in
 /-- For a rectangular sandwich, the trace of the sandwich of the absolute
 value bounds the nuclear norm. No normality of the sandwich matrix is needed. -/
-theorem rectangularTraceNorm_sandwich_le_trace_abs {m : Type*} [Fintype m] [DecidableEq m]
+theorem traceNorm_sandwich_le_trace_abs {m : Type*} [Fintype m] [DecidableEq m]
     (B : Matrix m n ℂ) (hA : A.IsHermitian) :
-    rectangularTraceNorm (B * A * Bᴴ) ≤ (B * CFC.abs A * Bᴴ).trace.re := by
+    traceNorm (B * A * Bᴴ) ≤ (B * CFC.abs A * Bᴴ).trace.re := by
   let P := B * A⁺ * Bᴴ
   let N := B * A⁻ * Bᴴ
   have hp : P.PosSemidef := by
@@ -193,20 +203,20 @@ theorem rectangularTraceNorm_sandwich_le_trace_abs {m : Type*} [Fintype m] [Deci
   have hs : P + N = B * CFC.abs A * Bᴴ := by
     rw [← CFC.posPart_add_negPart A (isSelfAdjoint_iff.mpr hA), Matrix.mul_add, Matrix.add_mul]
   rw [← hd, ← hs]
-  apply (hermitian_rectangularTraceNorm_le_iff_exists_posSemidef_sub
+  apply (hermitian_traceNorm_le_iff_exists_posSemidef_sub
     (hp.isHermitian.sub hn.isHermitian) _).2
   exact ⟨P, N, hp, hn, rfl, by rw [trace_add, Complex.add_re]⟩
 
 /-- A scalar sum of absolute values controls all Frobenius-normalized
 rectangular sandwiches, even if the row dimension differs. -/
-theorem sum_rectangularTraceNorm_sandwich_le_of_sum_abs_scalar
+theorem sum_traceNorm_sandwich_le_of_sum_abs_scalar
     {m : Type*} [Fintype m] [DecidableEq m] (B : Matrix m n ℂ)
     (F : ι → Matrix n n ℂ) (hF : ∀ i, (F i).IsHermitian) {c : ℝ}
     (hc : (∑ i, CFC.abs (F i)) = (c : ℂ) • 1) :
-    ∑ i, rectangularTraceNorm (B * F i * Bᴴ) ≤ c * (B * Bᴴ).trace.re := by
+    ∑ i, traceNorm (B * F i * Bᴴ) ≤ c * (B * Bᴴ).trace.re := by
   calc
     _ ≤ ∑ i, (B * CFC.abs (F i) * Bᴴ).trace.re :=
-      Finset.sum_le_sum fun i _ ↦ rectangularTraceNorm_sandwich_le_trace_abs B (hF i)
+      Finset.sum_le_sum fun i _ ↦ traceNorm_sandwich_le_trace_abs B (hF i)
     _ = (B * (∑ i, CFC.abs (F i)) * Bᴴ).trace.re := by
       simp only [Matrix.mul_sum, Matrix.sum_mul, trace_sum, Complex.re_sum]
     _ = _ := by
@@ -220,12 +230,11 @@ theorem exists_normalized_hermitian_sandwich_strictly_above_identity [Nonempty n
     (hne : ¬ ∃ c : ℝ, (∑ i, CFC.abs (F i)) = (c : ℂ) • 1) :
     ∃ B : Matrix n n ℂ, B.IsHermitian ∧ (B * B).trace = 1 ∧
       (∑ i, CFC.abs (F i)).trace.re / Fintype.card n <
-        ∑ i, rectangularTraceNorm (B * F i * B) := by
+        ∑ i, traceNorm (B * F i * B) := by
   obtain ⟨B, hB, htr, hlt⟩ := exists_hermitian_sandwich_strictly_above_identity F hF hne
   let s := (B * B).trace.re
   let c := (Real.sqrt s)⁻¹
   have hs : 0 < s := htr
-  have hc : 0 < c := inv_pos.mpr (Real.sqrt_pos.mpr hs)
   have hc2 : c * c = s⁻¹ := by
     simpa only [c, ← mul_inv] using congrArg Inv.inv (Real.mul_self_sqrt hs.le)
   have htrace : (B * B).trace = (s : ℂ) := by
@@ -240,7 +249,7 @@ theorem exists_normalized_hermitian_sandwich_strictly_above_identity [Nonempty n
     simp [B₀, conjTranspose_smul, hB.eq]
   · simpa only [mul_one, trace_smul, htrace, smul_eq_mul, ← Complex.ofReal_mul,
       inv_mul_cancel₀ hs.ne', Complex.ofReal_one] using congrArg Matrix.trace (hprod 1)
-  · simp only [hprod, rectangularTraceNorm_smul, Complex.norm_of_nonneg (inv_nonneg.mpr hs.le),
+  · simp only [hprod, traceNorm_smul, Complex.norm_of_nonneg (inv_nonneg.mpr hs.le),
       ← Finset.mul_sum]
     rw [← div_eq_inv_mul]
     exact (lt_div_iff₀ hs).2 hlt
@@ -250,7 +259,7 @@ when the sum of absolute values is a real scalar matrix. -/
 theorem normalized_identity_sandwich_optimal_iff [Nonempty n]
     (F : ι → Matrix n n ℂ) (hF : ∀ i, (F i).IsHermitian) :
     (∀ B : Matrix n n ℂ, B.IsHermitian → (B * B).trace = 1 →
-      ∑ i, rectangularTraceNorm (B * F i * B) ≤
+      ∑ i, traceNorm (B * F i * B) ≤
         (∑ i, CFC.abs (F i)).trace.re / Fintype.card n) ↔
       ∃ c : ℝ, (∑ i, CFC.abs (F i)) = (c : ℂ) • 1 := by
   constructor
@@ -261,23 +270,23 @@ theorem normalized_identity_sandwich_optimal_iff [Nonempty n]
     exact (not_lt_of_ge (h B hB htr)) hlt
   · rintro ⟨c, hc⟩ B hB htr
     have hn : (Fintype.card n : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
-    have h := sum_rectangularTraceNorm_sandwich_le_of_sum_abs_scalar B F hF hc
+    have h := sum_traceNorm_sandwich_le_of_sum_abs_scalar B F hF hc
     rw [hB.eq, htr, Complex.one_re, mul_one] at h
     rw [hc, trace_smul, trace_one]
     simpa [Complex.mul_re, hn] using h
 
 /-- The normalized identity test realizes the trace average of the
 absolute values, regardless of whether a different sandwich does better. -/
-theorem sum_rectangularTraceNorm_normalized_identity [Nonempty n] (F : ι → Matrix n n ℂ) :
+theorem sum_traceNorm_normalized_identity [Nonempty n] (F : ι → Matrix n n ℂ) :
     let B : Matrix n n ℂ := (((Real.sqrt (Fintype.card n : ℝ))⁻¹ : ℝ) : ℂ) • 1
     B.IsHermitian ∧ (B * B).trace = 1 ∧
-      ∑ i, rectangularTraceNorm (B * F i * B) =
+      ∑ i, traceNorm (B * F i * B) =
         (∑ i, CFC.abs (F i)).trace.re / Fintype.card n := by
   let d : ℝ := Fintype.card n
   let c : ℝ := (Real.sqrt d)⁻¹
   let B : Matrix n n ℂ := (c : ℂ) • 1
   change B.IsHermitian ∧ (B * B).trace = 1 ∧
-    ∑ i, rectangularTraceNorm (B * F i * B) = (∑ i, CFC.abs (F i)).trace.re / d
+    ∑ i, traceNorm (B * F i * B) = (∑ i, CFC.abs (F i)).trace.re / d
   have hd : 0 < d := by
     change (0 : ℝ) < (Fintype.card n : ℝ)
     exact_mod_cast (Fintype.card_pos : 0 < Fintype.card n)
@@ -293,8 +302,8 @@ theorem sum_rectangularTraceNorm_normalized_identity [Nonempty n] (F : ι → Ma
     rw [mul_one, trace_smul, trace_one] at ht
     simpa [d, smul_eq_mul, ← Complex.ofReal_natCast, ← Complex.ofReal_mul,
       inv_mul_cancel₀ hd.ne'] using ht
-  · simp only [hB, rectangularTraceNorm_smul, Complex.norm_of_nonneg (inv_nonneg.mpr hd.le)]
-    simp only [rectangularTraceNorm_eq_re_trace_abs, ← Finset.mul_sum, trace_sum, Complex.re_sum,
+  · simp only [hB, traceNorm_smul, Complex.norm_of_nonneg (inv_nonneg.mpr hd.le)]
+    simp only [traceNorm_eq_re_trace_abs, ← Finset.mul_sum, trace_sum, Complex.re_sum,
       div_eq_inv_mul]
 
 end Matrix

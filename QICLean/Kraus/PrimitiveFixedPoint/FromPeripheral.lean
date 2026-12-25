@@ -3,10 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Kraus.PrimitiveFixedPoint.Basic
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Kraus.Injectivity
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
 import QICLean.Kraus.Transfer
-import QICLean.Channel.Irreducible.InvariantProjection
-import QICLean.Kraus.PrimitiveFixedPoint.Basic
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Primitive fixed points from peripheral primitivity
@@ -30,6 +36,8 @@ same conclusions through map irreducibility.
 * `Kraus.hasPrimitiveFixedPoint_of_peripheralPrimitive`
 -/
 
+@[expose] public section
+
 open scoped Matrix Matrix.Norms.Operator ComplexOrder BigOperators Kraus
 open Matrix
 
@@ -48,8 +56,8 @@ theorem mapLM_fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible
     (hXfix : mapLM K X = X)
     (htrX : Matrix.trace X = 0) :
     X = 0 :=
-  fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible_channel
-    (isChannel_mapLM K hTP)
+  (isPositiveMap_mapLM K).fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible
+    (isTracePreservingMap_mapLM_of_isTP K hTP)
     (isIrreducibleMap_mapLM_of_isIrreducibleFamily K hIrr) X hXfix htrX
 
 /-- For an injective trace-preserving finite Kraus family, every traceless fixed point of
@@ -88,7 +96,7 @@ theorem spectralRadius_compl_lt_one_of_peripheralPrimitive_of_irreducible
   have hIrrMap : IsIrreducibleMap (mapLM K) :=
     isIrreducibleMap_mapLM_of_isIrreducibleFamily K hIrr
   obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix⟩ :=
-    hCh.exists_posSemidef_fixedPoint (E := mapLM K) (NeZero.pos D)
+    IsPositiveMap.exists_posSemidef_fixedPoint (mapLM K) hCh.pos hCh.tp (NeZero.pos D)
   obtain ⟨htr, hgap⟩ :=
     spectralRadius_compl_lt_one_of_primitive_fixedPoint_of_irreducible_channel
       (mapLM K) hCh hIrrMap hPrim ρ hρ_psd hρ_ne hρ_fix

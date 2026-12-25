@@ -3,6 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Entropy.Conditional.FilterSlack
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Entropy.Conditional.BoundaryEnergy
 import QICLean.Analysis.Complex.StripQuadratic
 
@@ -25,6 +29,8 @@ modifications: the namespace prefix `OAI.PolynomialPEPS.PhysicalMove` is replace
 `ConditionalMovement`, the imports are restricted to the needed modules, and operator
 spacing and line breaks are normalized.  Statements and proofs are otherwise unchanged.
 -/
+
+@[expose] public section
 
 namespace ConditionalMovement
 
@@ -206,7 +212,7 @@ theorem doubleCurve_right (C : Matrix (X × Y) (P × F) ℂ) (p : P → ℝ) (r 
   simp only [doubleCurve, stripProduct, h₁, h₂, h₃, h₄]
 
 omit [DecidableEq F] in
-theorem one_copy_interpolation_fullrank [Nonempty X] [Nonempty P]
+theorem one_copy_interpolation_fullrank [Nonempty X]
     (W : Matrix Y (X × (P × F)) ℂ) (r : Y → ℝ) (hr : ∀ i, 0 ≤ r i)
     (hW : W * W.conjTranspose = diagonal (fun y => (r y : ℂ))) (hrsum : ∑ i, r i = 1)
     (p : P → ℝ) (hp : ∀ i, 0 ≤ p i) (hpsum : ∑ i, p i = 1)

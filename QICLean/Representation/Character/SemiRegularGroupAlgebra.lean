@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Character.Twirl
-import Mathlib.LinearAlgebra.Dual.Lemmas
+module
+
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import QICLean.Representation.Character.Delta
+import Mathlib.LinearAlgebra.FreeModule.PID
 import QICLean.Representation.Character.SemiRegular
-import QICLean.Representation.Character.TensorProduct
+import QICLean.Representation.Character.Twirl
 
 /-!
 # Semi-regularity and faithful group-algebra actions
@@ -43,6 +46,8 @@ Moved from TNLean, `TNLean/Algebra/SemiRegularGroupAlgebra.lean` at commit `49b7
 Moved from TNLean, `TNLean/Algebra/SemiRegularTensorFactor.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Module LinearMap
 open scoped BigOperators
@@ -227,14 +232,15 @@ variable {G V W : Type*} [Group G] [Finite G]
 
 variable [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
 
-variable [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W] [Nontrivial W]
+variable [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W]
 
 /-- Tensoring a semi-regular representation with any nonzero finite-dimensional
 representation preserves semi-regularity. Unlike the invariant-vector argument, the
 second factor need not contain the trivial representation. Source: algebraic extension
 of the tensor-product step in SCP10, Lemma 5.2, lines 1334–1336, using the trace-dual
 identity of Lemma 4.6, lines 1015–1029. -/
-theorem IsSemiRegular.tprod_of_nontrivial {ρ : Representation ℂ G V} (hρ : ρ.IsSemiRegular)
+theorem IsSemiRegular.tprod_of_nontrivial [Nontrivial W]
+    {ρ : Representation ℂ G V} (hρ : ρ.IsSemiRegular)
     (σ : Representation ℂ G W) : (ρ.tprod σ).IsSemiRegular := by
   let _ := Fintype.ofFinite G
   classical
@@ -251,7 +257,7 @@ theorem IsSemiRegular.tprod_of_nontrivial {ρ : Representation ℂ G V} (hρ : �
       TensorProduct.map (deltaPairing ρ g) LinearMap.id
   have hd := congrArg F ht
   simp only [map_sum, map_smul, map_zero, F, LinearMap.comp_apply, TensorProduct.map_tmul,
-    LinearMap.id_apply, LinearEquiv.coe_coe, TensorProduct.lid_tmul,
+    LinearMap.id_apply, LinearEquiv.coe_toLinearMap, TensorProduct.lid_tmul,
     deltaPairing_rep_of_isSemiRegular ρ hρ, ite_smul, one_smul, zero_smul, smul_ite, smul_zero,
     Finset.sum_ite_eq, Finset.mem_univ, ite_true] at hd
   apply (smul_eq_zero.mp hd).resolve_right
@@ -263,7 +269,7 @@ theorem IsSemiRegular.tprod_of_nontrivial {ρ : Representation ℂ G V} (hρ : �
 
 /-- A nonzero tensor factor may also be placed on the left. Source: the same
 algebraic extension of the tensor-product step in SCP10, Lemma 5.2, lines 1334–1336. -/
-theorem IsSemiRegular.tprod_left_of_nontrivial {ρ : Representation ℂ G V}
+theorem IsSemiRegular.tprod_left_of_nontrivial [Nontrivial W] {ρ : Representation ℂ G V}
     (hρ : ρ.IsSemiRegular) (σ : Representation ℂ G W) :
     (σ.tprod ρ).IsSemiRegular :=
   (hρ.tprod_of_nontrivial σ).of_equiv (TensorProduct.comm ρ σ)

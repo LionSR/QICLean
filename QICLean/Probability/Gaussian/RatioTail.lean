@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.Gaussian.Basic
-import Mathlib.Probability.Moments.Basic
+module
+
+public import QICLean.Probability.Gaussian.Basic
+public import Mathlib.Probability.Moments.Basic
+import Aesop.Main
 
 /-!
 # The lower tail of a complex Gaussian coordinate ratio
@@ -43,6 +46,8 @@ and `a = s / (2 q)`. Markov's inequality for `exp (-Z / 2)` bounds its probabili
 the standard Gaussian measure. Each factor `u = (1 + w_i / 2)⁻¹` satisfies `u ≤ exp (u - 1)`,
 and the resulting exponent is at most `-s / 16` by a polynomial inequality valid for `s ≤ q`.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Real
 open EuclideanSpace (complexCoordinate complexCoordinate_apply)
@@ -185,7 +190,7 @@ private theorem ratioTail_exponent_le {s q : ℝ} (hs : 0 ≤ s) (hsq : s ≤ q)
     ring
   rw [h1, h2, mul_div_assoc', mul_div_assoc', div_add_div _ _ h6.ne' h4.ne',
     div_le_iff₀ (by positivity)]
-  nlinarith [mul_pos hs hq, mul_pos (mul_pos hs hq) hq, mul_nonneg hs.le (sub_nonneg.2 hsq),
+  nlinarith only [mul_pos (mul_pos hs hq) hq,
     mul_nonneg (mul_nonneg hs.le hs.le) (sub_nonneg.2 hsq)]
 
 /-- **Lower tail of a complex Gaussian coordinate ratio.** For independent standard circular

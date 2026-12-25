@@ -3,6 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Replica.Label.SubsystemTransport
+public import QICLean.ManyBody.Replica.Metric.Metric
+public import QICLean.ManyBody.Sites.Placement.Basic
 import QICLean.Representation.TensorPower.Rpow
 import QICLean.ManyBody.Replica.Metric.Lift
 import QICLean.ManyBody.Replica.Metric.Similarity
@@ -26,7 +31,9 @@ The proofs are written from the paper; no Lean source was adapted.
 * `TensorPower.exists_l2_opNorm_compensator_le` — `‖T_R‖ ≤ (k + 2)^C`.
 -/
 
-open Matrix PermutationRepresentation Entropy
+@[expose] public section
+
+open Matrix PermutationRepresentation
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
 namespace TensorPower
@@ -38,8 +45,9 @@ variable {F : Type*} [DecidableEq F] [Fintype F] (ι : F → Type*) [∀ f, Fint
 theorem reindex_labelObservable_subsystemPerm (k : ℕ) (Q : Finset F)
     (f : IrrepLabel (Equiv.Perm (Fin k)) → ℝ) :
     reindex (splitEquiv ι k Q) (splitEquiv ι k Q) (labelObservable (subsystemPerm k ι Q) f) =
-      labelObservable (copyPerm (SubConfig ι Q) k) f ⊗ₖ
-        (1 : Matrix (Fin k → ComplConfig ι Q) (Fin k → ComplConfig ι Q) ℂ) := by
+      labelObservable (copyPerm (ManyBody.RegionConfig ι Q) k) f ⊗ₖ
+        (1 : Matrix (Fin k → ManyBody.ComplConfig ι Q)
+          (Fin k → ManyBody.ComplConfig ι Q) ℂ) := by
   ext p p'
   simp only [labelObservable, reindex_apply, submatrix_apply, Matrix.sum_apply,
     Matrix.smul_apply, kroneckerMap_apply, Finset.sum_mul, smul_eq_mul]
@@ -49,14 +57,15 @@ theorem reindex_labelObservable_subsystemPerm (k : ℕ) (Q : Finset F)
   rw [h, mul_assoc]
 
 theorem labelProj_subsystemPerm_ne_zero [∀ f, Nonempty (ι f)] {k : ℕ} {Q : Finset F}
-    {l : IrrepLabel (Equiv.Perm (Fin k))} (hl : labelProj (copyPerm (SubConfig ι Q) k) l ≠ 0) :
+    {l : IrrepLabel (Equiv.Perm (Fin k))}
+    (hl : labelProj (copyPerm (ManyBody.RegionConfig ι Q) k) l ≠ 0) :
     labelProj (subsystemPerm k ι Q) l ≠ 0 := by
   intro h0
   apply hl
   have h := labelProj_subsystemPerm_eq ι k Q l
   rw [h0] at h
   ext a b
-  obtain ⟨c⟩ : Nonempty (Fin k → ComplConfig ι Q) := inferInstance
+  obtain ⟨c⟩ : Nonempty (Fin k → ManyBody.ComplConfig ι Q) := inferInstance
   have := congrFun (congrFun h (a, c)) (b, c)
   simpa [kroneckerMap_apply] using this.symm
 
@@ -80,15 +89,16 @@ theorem exists_l2_opNorm_compensator_le [∀ v, NeZero (n v)] {t : ℝ} (ht : 0 
   have hw : ∀ l, 0 < w l := fun l => replicaLabelWeight_pos ι ht.le l
   have hM : (0 : ℝ) ≤ ((k : ℝ) + 2) ^ C := by positivity
   have hinv := replicaMetric_inv_eq (n := n) ht.le k R
-  set A := labelObservable (copyPerm (SubConfig ι R) k) fun l => (w l)⁻¹
+  set A := labelObservable (copyPerm (ManyBody.RegionConfig ι R) k) fun l => (w l)⁻¹
   have hre : reindex (splitEquiv ι k R) (splitEquiv ι k R)
       ((replicaMetric ι t k R)⁻¹ * tensorPow (k := k) (ManyBody.place R (ρ ^ t))) =
       (A * tensorPow (k := k) (ρ ^ t)) ⊗ₖ
-        (1 : Matrix (Fin k → ComplConfig ι R) (Fin k → ComplConfig ι R) ℂ) := by
+        (1 : Matrix (Fin k → ManyBody.ComplConfig ι R)
+          (Fin k → ManyBody.ComplConfig ι R) ℂ) := by
     rw [reindex_apply, ← submatrix_mul_equiv _ _ _ (splitEquiv ι k R).symm, ← reindex_apply,
       ← reindex_apply, hinv, reindex_labelObservable_subsystemPerm, reindex_tensorPow_localLift,
       ← mul_kronecker_mul, Matrix.one_mul]
-  rw [← l2_opNorm_reindex_equiv (splitEquiv ι k R), hre]
+  rw [← l2_opNorm_reindex (splitEquiv ι k R) (splitEquiv ι k R), hre]
   refine (l2_opNorm_kronecker_one_le _).trans ?_
   refine l2_opNorm_labelObservable_mul_tensorPow_rpow_le hρ htr ht.le hw hM fun l hl => ?_
   have hl' := labelProj_subsystemPerm_ne_zero ι hl

@@ -1,12 +1,18 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.ProjectiveTraceContraction
-import QICLean.Channel.POVM.Basic
+module
+
+public import QICLean.Channel.Positive.ProjectiveTraceContraction
+public import QICLean.Channel.POVM.Basic
 import QICLean.Channel.KrausMap.ProjectiveResolution
 import QICLean.Channel.KrausMap.SupportCompletion
 import QICLean.Analysis.Optimization.MatrixProjectiveDistance
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
+import QICLean.Analysis.Real.BirkhoffAdjointDiameter
 
 /-!
 # Projective diameter of a finite measurement readout
@@ -19,6 +25,8 @@ preserve the same cross inequality. This applies the trace cross characterizatio
 underlying the adjoint-duality argument of Reeb, Kastoryano, and Wolf
 (arXiv:1102.5170, Lemma 17) to a measurement readout.
 -/
+
+@[expose] public section
 
 open Matrix SemidefiniteProgram
 open scoped Matrix ComplexOrder MatrixOrder ENNReal
@@ -283,8 +291,8 @@ theorem positiveMapProjectiveDiameter_effectReadoutMap_ne_top_iff_of_sum_eq_one
     exact (hz hi).trans (hz hj).symm
 
 /-- The diagonal readout associated to a normalized POVM is a rectangular quantum channel. -/
-theorem effectReadoutMap_isKrausCPTP_of_POVM (E : POVM d n) :
-    IsKrausCPTP (effectReadoutMap E.ops) := by
+theorem effectReadoutMap_isChannel_of_POVM (E : POVM d n) :
+    IsChannel (effectReadoutMap E.ops) := by
   let P (i : Fin n) := diagonal (Pi.single i (1 : ℂ))
   let S (i : Fin n) : Mat d →ₗ[ℂ] Mat n := tracePrepareMap (P i)
   have heq : effectReadoutMap E.ops =
@@ -297,10 +305,10 @@ theorem effectReadoutMap_isKrausCPTP_of_POVM (E : POVM d n) :
     · subst k
       simp [Pi.single_apply]
     · simp [diagonal_apply_ne _ hjk]
-  apply isKrausCPTP_of_isKrausCP_trace_preserving
+  constructor
   · rw [heq]
-    exact isKrausCP_sum_comp_singleKrausMap E.naimarkKraus S fun i ↦
-      tracePrepareMap_isKrausCP (P i) (coordinate_probe_posSemidef i)
+    exact isCPMap_sum_comp_singleKrausMap E.naimarkKraus S fun i ↦
+      tracePrepareMap_isCPMap (P i) (coordinate_probe_posSemidef i)
   · exact trace_effectReadoutMap_of_sum_eq_one E.ops E.sum_eq_one
 
 end Matrix

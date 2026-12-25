@@ -3,12 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Tactic.Continuity
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Logic.Equiv.Finset
-import Mathlib.Tactic.Ring
+import Mathlib.Data.ZMod.Defs
 
 /-!
 # One-magnon vectors and exchange interactions
@@ -24,6 +29,8 @@ fixed points, in particular to the edges of a cycle.
 
 Moved from TNLean, `TNLean/Algebra/OneMagnon.lean` at commit `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

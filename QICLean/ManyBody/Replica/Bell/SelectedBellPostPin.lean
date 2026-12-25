@@ -3,15 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Replica.Bell.SchmidtBellPrevectorOverlap
+public import QICLean.Analysis.Real.LogRankRounding
+public import QICLean.ManyBody.Replica.Bell.PinnedSharpTree
 import QICLean.ManyBody.Replica.Bell.SelectedBellPostMass
-import QICLean.ManyBody.Replica.Bell.SchmidtBellPrevectorOverlap
 import QICLean.ManyBody.Replica.Bell.SchmidtBellWitnessRange
 import QICLean.ManyBody.Replica.Bell.PinnedCompressedPowers
 import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
 import QICLean.Analysis.Isometry.IsometricDomainExtension
 import QICLean.ManyBody.Replica.Bell.SchmidtBellEnumeratedCompression
 import QICLean.ManyBody.Replica.Label.SubsystemTransport
-import QICLean.Analysis.Real.BellOverlapLogBound
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.ManyBody.Replica.Bell.PinnedTreeAction
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # The exact pin identity for the literal selected Bell postvector
@@ -31,12 +37,13 @@ It also contains the following results.
 
 ## Main results
 
-* `ManyBody.replicaPrevectorSharpUpperConfigDecidableEq`,
-  `ManyBody.eventually_suppliedReplicaPrevector_sharp_upper`: the sharp upper rate in the original
+* `ManyBody.eventually_suppliedReplicaPrevector_sharp_upper`: the sharp upper rate in the original
   enumerated physical coordinates.
 * `TensorPower.eventually_suppliedSchmidtBell_sharp_upper`: the sharp physical upper rate for a
   supplied Schmidt--Bell label sequence.
 -/
+
+@[expose] public section
 
 section SelectedBellPostPin
 
@@ -49,9 +56,6 @@ open scoped BigOperators Matrix Kronecker ComplexOrder
 noncomputable section
 
 namespace TensorPower
-
-attribute [local instance] sharpTreeRegionDecidableEq sharpTreeSiteDecidableEq
-  sharpTreeConfigDecidableEq
 
 variable {V : Type} [Fintype V] [DecidableEq V]
 variable (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
@@ -220,9 +224,6 @@ noncomputable section
 
 namespace TensorPower
 
-attribute [local instance] sharpTreeRegionDecidableEq sharpTreeSiteDecidableEq
-  sharpTreeConfigDecidableEq
-
 variable {V : Type} [Fintype V] [DecidableEq V]
 variable (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
 
@@ -267,24 +268,11 @@ theorem selectedBellPost_inverse_norm_le_physical
         (toEuclideanLin R (selectedBellPost β Ω X E k))‖ ^ 2 ≤
       ‖toEuclideanLin (M ^ (-s)) (toEuclideanLin Zᴴ v)‖ ^ 2 := by
   intro ι₀ z ΩX v W Q F ext A D M N R
-  obtain ⟨x, _⟩ : ∃ x, Ω x ≠ 0 := by
-    by_contra! h
-    have hzero : Ω = 0 := by
-      ext x
-      exact h x
-    simp only [hzero, norm_zero, zero_ne_one] at hΩ
+  obtain ⟨x⟩ := ManyBody.nonempty_config_of_norm_eq_one hΩ
   let : ∀ v, Nonempty (β v) := fun v ↦ ⟨x v⟩
-  have hE : E.Nonempty := Finset.ne_empty_iff_nonempty.symm.mpr fun he ↦ by
-    simp [he, Matrix.IsHermitian.spectralRestrictionMass] at hz
-  let : Nonempty E := ⟨⟨Classical.choose hE, Classical.choose_spec hE⟩⟩
+  have hE : E.Nonempty := Matrix.IsHermitian.nonempty_of_spectralRestrictionMass_pos hz
+  let : Nonempty E := hE.coe_sort
   let : Nonempty (Fin E.card) := ⟨⟨0, Finset.card_pos.mpr hE⟩⟩
-  let : ∀ o, Nonempty (ι₀ o) := fun o ↦ by
-    cases o with
-    | none => exact (inferInstance : Nonempty (Fin E.card))
-    | some o =>
-      cases o with
-      | none => exact (inferInstance : Nonempty E)
-      | some v => exact (inferInstance : Nonempty (β v))
   let b : ManyBody.RegionConfig β X × E → ℂ := selectedBellVector ΩX E
   let J := (addedSiteInsertion (ManyBody.compressedSiteSpace β X (Fin E.card))
     (ManyBody.RegionConfig β X × E) k b).submatrix
@@ -300,7 +288,7 @@ theorem selectedBellPost_inverse_norm_le_physical
   have hn := (replicaMetric_bandProduct_bellPin
     β X E (Fin E.card) ht k G U Y hdisj hnest b T).1
   have hnorm := Matrix.norm_projected_le_of_isometric_intertwine
-    (hp.1.rpow_isHermitian (-s)) (hn.rpow_isHermitian (-s))
+    (isHermitian_rpow _ (-s)) (isHermitian_rpow _ (-s))
     (isStarProjection_bellInsertion_symProj β X E (Fin E.card) k b hb)
     hZ (hp.2 (-s)) v
   change ‖toEuclideanLin (N ^ (-s)) (toEuclideanLin P v)‖ ≤
@@ -357,9 +345,6 @@ open scoped BigOperators Matrix Kronecker ComplexOrder MatrixOrder Matrix.Norms.
 noncomputable section
 
 namespace TensorPower
-
-attribute [local instance] sharpTreeRegionDecidableEq sharpTreeSiteDecidableEq
-  sharpTreeConfigDecidableEq
 
 variable {V : Type} [Fintype V] [DecidableEq V]
 variable (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
@@ -434,8 +419,7 @@ theorem eventually_suppliedSchmidtBell_sharp_upper
   intro ΩX ψ hmass
   obtain ⟨C, hC, htree⟩ :=
     exists_selectedBellPost_sharp_tree_bounds (K := K) β Ω hΩ X E hz ha har ha1
-  have hE : E.Nonempty := Finset.ne_empty_iff_nonempty.symm.mpr fun he ↦ by
-    simp [he, Matrix.IsHermitian.spectralRestrictionMass] at hz
+  have hE : E.Nonempty := Matrix.IsHermitian.nonempty_of_spectralRestrictionMass_pos hz
   refine ⟨C + (E.card : ℝ) ^ 2 + 1, by positivity,
     (fun G ↦ Real.tendsto_bellOverlapRemainder E.card (C + (E.card : ℝ) ^ 2 + 1) G),
     (hmass.and (eventually_ge_atTop 1)).mono ?_⟩
@@ -502,9 +486,6 @@ noncomputable section
 
 namespace ManyBody
 
-attribute [local instance] sharpTreeRegionDecidableEq sharpTreeSiteDecidableEq
-  sharpTreeConfigDecidableEq
-
 variable {V : Type} [Fintype V] [DecidableEq V]
 variable (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
 variable (Ω : EuclideanSpace ℂ ((v : V) → β v)) (X : Finset V)
@@ -513,9 +494,6 @@ variable (E : Finset (RegionConfig β X))
 local notation "ι₀" => addedSiteSpace (addedSiteSpace β (Fin E.card)) (Fin E.card)
 local notation "z" => Matrix.IsHermitian.spectralRestrictionMass
   (Matrix.PosSemidef.isHermitian (regionState_posSemidef X Ω)) E
-
-local instance replicaPrevectorSharpUpperConfigDecidableEq (k : ℕ) :
-    DecidableEq (TensorPower.Config k ι₀) := Fintype.decidablePiFintype
 
 open Classical in
 /-- The original enumerated physical prevector satisfies the sharp weighted
@@ -584,48 +562,11 @@ theorem eventually_suppliedReplicaPrevector_sharp_upper
   refine ⟨C, hC, hlim, hu.mono ?_⟩
   intro k hk n Z hZ hZZ G ι instF instD U Y hXU hXY hUY hnest hmom T s hs
     v W Q F ext A M Nsq S
-  let e : TensorPower.Config k ι₀ ≃
-      TensorPower.Config k (addedSiteSpace (addedSiteSpace β E) (Fin E.card)) :=
-    Equiv.piCongrRight fun _ : Fin k ↦ Equiv.piCongrRight fun o ↦
-      match o with
-      | none => Equiv.refl (Fin E.card)
-      | some none => (Finset.equivFin E).symm
-      | some (some v) => Equiv.refl (β v)
-  let ZE := Z.submatrix e.symm (id : Fin n → Fin n)
-  have hZE : ZEᴴ * ZE = 1 := by
-    simpa only [ZE, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv,
-      Matrix.submatrix_id_id] using hZ
-  have hSymm :
-      symProj (copyPerm ((o : Option (Option V)) →
-        addedSiteSpace (addedSiteSpace β E) (Fin E.card) o) k) =
-      (symProj (copyPerm ((o : Option (Option V)) → ι₀ o) k)).submatrix e.symm e.symm := by
-    simpa only [Matrix.reindex_apply] using
-      (symProj_of_intertwine e
-        (φ := copyPerm ((o : Option (Option V)) → ι₀ o) k)
-        (ψ := copyPerm ((o : Option (Option V)) →
-          addedSiteSpace (addedSiteSpace β E) (Fin E.card) o) k)
-        (fun σ x ↦ funext fun j ↦ rfl))
-  have hZEZ : ZE * ZEᴴ = symProj (copyPerm ((o : Option (Option V)) →
-      addedSiteSpace (addedSiteSpace β E) (Fin E.card) o) k) := by
-    simpa only [ZE, Matrix.conjTranspose_submatrix, Equiv.coe_refl] using
-      ((Matrix.submatrix_mul_equiv Z Zᴴ e.symm (Equiv.refl (Fin n)) e.symm).trans
-        (congrArg (fun P : Matrix (TensorPower.Config k ι₀) (TensorPower.Config k ι₀) ℂ ↦
-          P.submatrix e.symm e.symm) hZZ)).trans hSymm.symm
-  have hp :
-      toEuclideanLin Zᴴ (WithLp.toLp 2
-        (replicaPrevector Ω E.card k (ell k) ∘
-          globalReplicaCopiesEquiv β (Fin E.card) (Fin E.card) k)) =
-      toEuclideanLin ZEᴴ (WithLp.toLp 2
-        (schmidtBellSitePrevector β X E k ΩX (ell k) ∘
-          schmidtBellWitnessEquiv β X E k)) := by
-    simpa only [ZE, e, ΩX, Matrix.toEuclideanLin, Matrix.toLpLin_apply,
-      WithLp.ofLp_toLp] using!
-      congrArg (WithLp.toLp 2)
-        (schmidtBellSitePrevector_compressed_enumerate_C β Ω X E k n Z (ell k))
+  obtain ⟨ZE, hZE, hZEZ, hM, hp⟩ :=
+    exists_symmetric_isometry_enumerate_C β Ω X E k n Z hZ hZZ (ell k) (a / 2) G U Y T
   have hNsq := congrArg₂
     (fun (P : Matrix (Fin n) (Fin n) ℂ) (u : EuclideanSpace ℂ (Fin n)) ↦
-      ‖toEuclideanLin (P ^ (-s)) u‖ ^ 2)
-    (replicaMetric_compressed_bandProduct_enumerate_C β X E k n Z (a / 2) G U Y T).2 hp
+      ‖toEuclideanLin (P ^ (-s)) u‖ ^ 2) hM hp
   exact Eq.mp (congrArg (fun r : ℝ ↦ 0 < r ∧ -Real.log r / (k : ℝ) ≤
     2 * Real.log (E.card : ℝ) - Real.log z +
       2 * s * a * (∑ g, ∑ j, T.weight j *

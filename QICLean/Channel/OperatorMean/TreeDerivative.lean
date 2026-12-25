@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.OperatorMean.FiniteTree
-import QICLean.Channel.OperatorMean.MeanDerivative
+module
+
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import QICLean.Channel.OperatorMean.MeanDerivative
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Channel.Positive.NPositiveIntegral
 
 /-!
 # Normalized derivative maps of a finite mean tree
@@ -50,6 +54,8 @@ Area-law paper, Lemma 7.2 (`transport:cp`):
   paper.
 -/
 
+@[expose] public section
+
 section TreeDerivative
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator unitInterval
@@ -58,11 +64,6 @@ open Set Filter Topology
 namespace Matrix
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
-
-/-- A real power of a matrix is Hermitian: the functional calculus always returns a
-positive semidefinite matrix. -/
-theorem isHermitian_rpow (X : Matrix n n ℂ) (r : ℝ) : (X ^ r).IsHermitian := by
-  exact (Matrix.nonneg_iff_posSemidef.mp (CFC.rpow_nonneg (a := X) (y := r))).isHermitian
 
 /-- The weighted geometric mean of any two matrices is Hermitian. -/
 theorem isHermitian_geomMean (p : ℝ) (A B : Matrix n n ℂ) : (geomMean p A B).IsHermitian := by
@@ -184,7 +185,7 @@ theorem hasFDerivWithinAt_eval_update (hA : ∀ i, (A i).PosDef) (T : MeanTree �
         ext1 X; simp [eval_update_of_not_mem hjr]
       rw [hfun]
       have := HasFDerivWithinAt.comp_of_eq'
-        (hasFDerivWithinAt_geomMean_left (posDef_eval hA l) (posDef_eval hA r) p.2)
+        (hasFDerivWithinAt_geomMean_left (posDef_eval hA l) (posDef_eval hA r) p.property)
         (ihl hl) (hmaps l) (hpt l)
       simpa [derivLabel, derivLabel_of_not_mem hjr] using this
     · have hfun : (fun X ↦ (node p l r).eval (Function.update A j X)) =
@@ -192,7 +193,7 @@ theorem hasFDerivWithinAt_eval_update (hA : ∀ i, (A i).PosDef) (T : MeanTree �
         ext1 X; simp [eval_update_of_not_mem hjl]
       rw [hfun]
       have := HasFDerivWithinAt.comp_of_eq'
-        (hasFDerivWithinAt_geomMean_right (posDef_eval hA l) (posDef_eval hA r) p.2)
+        (hasFDerivWithinAt_geomMean_right (posDef_eval hA l) (posDef_eval hA r) p.property)
         (ihr hr) (hmaps r) (hpt r)
       simpa [derivLabel, derivLabel_of_not_mem hjl] using this
 
@@ -210,8 +211,8 @@ theorem derivLabel_self (hA : ∀ i, (A i).PosDef) (T : MeanTree ι) (j : ι) :
   | node p l r ihl ihr =>
     simp only [derivLabel, _root_.add_apply, ContinuousLinearMap.comp_apply,
       ihl, ihr, ContinuousLinearMap.map_smul_of_tower, eval_node]
-    rw [geomMeanDerivLeft_self (posDef_eval hA l) (posDef_eval hA r) p.2,
-      geomMeanDerivRight_self (posDef_eval hA l) (posDef_eval hA r) p.2, weight_node,
+    rw [geomMeanDerivLeft_self (posDef_eval hA l) (posDef_eval hA r) p.property,
+      geomMeanDerivRight_self (posDef_eval hA l) (posDef_eval hA r) p.property, weight_node,
       smul_smul, smul_smul, ← add_smul]
     congr 1; ring
 
@@ -225,8 +226,8 @@ theorem isNPositiveMap_derivLabel (hA : ∀ i, (A i).PosDef) (T : MeanTree ι) (
     · exact isNPositiveMap_id k
     · simpa using IsNPositiveMap.zero (n := n) k
   | node p l r ihl ihr =>
-    have h1 := isNPositiveMap_geomMeanDerivLeft (posDef_eval hA l) (posDef_eval hA r) p.2 k
-    have h2 := isNPositiveMap_geomMeanDerivRight (posDef_eval hA l) (posDef_eval hA r) p.2 k
+    have h1 := isNPositiveMap_geomMeanDerivLeft (posDef_eval hA l) (posDef_eval hA r) p.property k
+    have h2 := isNPositiveMap_geomMeanDerivRight (posDef_eval hA l) (posDef_eval hA r) p.property k
     rw [derivLabel, ContinuousLinearMap.toLinearMap_add, ContinuousLinearMap.toLinearMap_comp,
       ContinuousLinearMap.toLinearMap_comp]
     exact (IsNPositiveMap.comp h1 ihl).add (IsNPositiveMap.comp h2 ihr)
@@ -254,8 +255,7 @@ Area-law paper, Lemma 7.2 (`transport:cp`), `06-transport.tex` lines 144--147 an
 171--172. -/
 theorem isNPositiveMap_leafMap (hA : ∀ i, (A i).PosDef) (T : MeanTree ι) (j : ι) (k : ℕ) :
     IsNPositiveMap k (T.leafMap A j).toLinearMap :=
-  isNPositiveMap_normalizedDerivMap (isNPositiveMap_derivLabel hA T j k) (T.weight_nonneg j)
-    (posDef_eval hA T) (hA j)
+  isNPositiveMap_normalizedDerivMap (isNPositiveMap_derivLabel hA T j k) (T.weight_nonneg j) _ _
 
 /-- **The leaf map is unital** for a label of positive terminal weight.
 

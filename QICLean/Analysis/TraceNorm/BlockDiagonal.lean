@@ -1,10 +1,15 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Algebra.Matrix.InvariantBlocks
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Trace norms of block diagonals and transposed observables
@@ -14,6 +19,8 @@ of its blocks. A Hermitian matrix and its ordinary transpose also have
 the same nuclear norm. Both results follow from uniqueness of positive
 square roots and hold without invertibility hypotheses.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder
 
@@ -38,22 +45,22 @@ theorem sqrt_blockDiagonal [DecidableEq n] [DecidableEq o]
 
 /-- The nuclear norm adds over finite block diagonals, also for
 rectangular blocks and empty coordinate types. -/
-theorem rectangularTraceNorm_blockDiagonal [DecidableEq n] [DecidableEq o]
+theorem traceNorm_blockDiagonal [DecidableEq n] [DecidableEq o]
     (A : o → Matrix m n ℂ) :
-    rectangularTraceNorm (blockDiagonal A) = ∑ i, rectangularTraceNorm (A i) := by
-  rw [rectangularTraceNorm_eq_re_trace_sqrt_gram, blockDiagonal_conjTranspose,
+    traceNorm (blockDiagonal A) = ∑ i, traceNorm (A i) := by
+  rw [traceNorm_eq_re_trace_sqrt_gram, blockDiagonal_conjTranspose,
     ← blockDiagonal_mul, sqrt_blockDiagonal (fun i ↦ posSemidef_conjTranspose_mul_self (A i)),
     trace_blockDiagonal]
-  simp only [rectangularTraceNorm_eq_re_trace_sqrt_gram, Complex.re_sum]
+  simp only [traceNorm_eq_re_trace_sqrt_gram, Complex.re_sum]
 
 omit [Fintype m] [Fintype o] in
 /-- Transposing a Hermitian observable preserves its nuclear norm. -/
-theorem IsHermitian.rectangularTraceNorm_transpose [DecidableEq n] {A : Matrix n n ℂ}
-    (hA : A.IsHermitian) : rectangularTraceNorm Aᵀ = rectangularTraceNorm A := by
+theorem IsHermitian.traceNorm_transpose [DecidableEq n] {A : Matrix n n ℂ}
+    (hA : A.IsHermitian) : traceNorm Aᵀ = traceNorm A := by
   have ht : Aᵀ.IsHermitian := hA.transpose
   have hp : (A * A).PosSemidef := by
     simpa only [hA.eq] using posSemidef_conjTranspose_mul_self A
-  rw [rectangularTraceNorm_eq_re_trace_sqrt_gram, rectangularTraceNorm_eq_re_trace_sqrt_gram,
+  rw [traceNorm_eq_re_trace_sqrt_gram, traceNorm_eq_re_trace_sqrt_gram,
     ht.eq, hA.eq, ← transpose_mul, hp.sqrt_transpose, trace_transpose]
 
 end Matrix

@@ -3,16 +3,25 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Replica.BandMetric.Prerequisites
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.OperatorMean.FiniteTree
 import QICLean.Channel.OperatorMean.EnergyBlock
-import QICLean.ManyBody.Replica.BandMetric.Prerequisites
 import QICLean.ManyBody.Replica.BandMetric.States
 import QICLean.ManyBody.Replica.BandMetric.EntropyGain
-import QICLean.ManyBody.Replica.Symbol.CoherentMeasure
+import QICLean.Representation.Coherent.SphereMeasure
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 import QICLean.Analysis.Isometry.IsometricCompression
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Analysis.OperatorMean.FiniteTree
-import QICLean.Channel.OperatorMean.FilteringIntertwine
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Channel.OperatorMean.NormDerivative
+import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
+import QICLean.ManyBody.Replica.SiteOp
+import QICLean.Representation.Coherent.CoherentLog
+import QICLean.Representation.TensorPower.MergeMoment
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # The energy estimate of the transport proposition
@@ -33,6 +42,8 @@ Proof outline:
   remainder (display `transport:symbol-cost`, lines 736--748);
 * `exists_trace_skewSquare_le_of_splitSkewBoundAt`, `exists_energy_le_of_splitSkewBoundAt` —
   the symbol cost and the energy estimate with constants given by those of Lemma 6.4;
+* `transport_of_relativePinBoundAt_of_splitSkewBoundAt` — Proposition 7.4 (`prop:transport`)
+  assembling the derivative, entropy-gain, and energy estimates.
 * `Matrix.Transport.re_star_dotProduct_mulVec_le_energy` (generic block argument) per
   term, then summation over `i` using `M^s v = pre / N` and `Hbar pre = E₀ pre`
   (lines 750--766).
@@ -44,6 +55,8 @@ It also contains the following results.
 * `TensorPower.ReplicaTransport.TransportData.rootPath_compressed_bandProduct`: the transport root
   in supplied symmetric coordinates.
 -/
+
+@[expose] public section
 
 section Energy
 
@@ -95,20 +108,6 @@ theorem _root_.Matrix.PosDef.rpow_conj_mul_of_commute {A R X : Matrix m m ℂ} (
     _ = A ^ (-(1 / 2) : ℝ) * X * A ^ (1 / 2 : ℝ) := by
           rw [hR.rpow_neg_mul_rpow, Matrix.mul_one]
 
-/-- A product of pairwise commuting positive definite matrices is positive definite. -/
-theorem _root_.Matrix.posDef_list_ofFn_prod {K : ℕ} (f : Fin K → Matrix m m ℂ)
-    (hf : ∀ g, (f g).PosDef) (hcomm : ∀ g g', g ≠ g' → Commute (f g) (f g')) :
-    (List.ofFn f).prod.PosDef := by
-  induction K with
-  | zero => simpa using Matrix.PosDef.one
-  | succ K ih =>
-    rw [List.ofFn_succ, List.prod_cons]
-    refine (hf 0).mul_of_commute (ih _ (fun g => hf _) fun g g' hg => hcomm _ _ ?_) ?_
-    · exact fun e => hg (Fin.succ_injective _ e)
-    · refine Commute.list_prod_right _ _ fun M hM => ?_
-      obtain ⟨g, rfl⟩ := List.mem_ofFn.mp hM
-      exact hcomm _ _ (Fin.succ_ne_zero g).symm
-
 /-- **Single-factor reduction.** For pairwise commuting positive definite factors `f g'`, the
 similarity transform by the square root of `∏_{g'} f g'` of a matrix commuting with every
 factor except `f g` is the similarity transform by the square root of `f g`. -/
@@ -121,7 +120,7 @@ theorem _root_.Matrix.list_ofFn_prod_rpow_conj {K : ℕ} (f : Fin K → Matrix m
   | zero => exact g.elim0
   | succ K ih =>
     have htailPD : (List.ofFn fun g' => f g'.succ).prod.PosDef :=
-      Matrix.posDef_list_ofFn_prod _ (fun _ => hf _) fun a b hab =>
+      Matrix.MeanTree.posDef_listProd_ofFn (fun _ => hf _) fun a b hab =>
         hcomm _ _ fun e => hab (Fin.succ_injective _ e)
     have hcomm0 : Commute (f 0) (List.ofFn fun g' => f g'.succ).prod :=
       Commute.list_prod_right _ _ fun M hM => by
@@ -213,7 +212,7 @@ theorem rpow_one_div_eight_nonneg (x : ℝ) : 0 ≤ x ^ (1 / 8 : ℝ) := by
   · exact Real.rpow_nonneg hx _
   · rw [Real.rpow_def_of_neg hx]
     refine mul_nonneg (Real.exp_pos _).le (Real.cos_nonneg_of_mem_Icc ⟨?_, ?_⟩) <;>
-      nlinarith [Real.pi_pos]
+      linarith [Real.pi_pos]
 
 omit [DecidableEq V] [∀ v, NeZero (n v)] in
 /-- The copy mean of a positive semidefinite operator is positive semidefinite. -/
@@ -332,14 +331,6 @@ theorem contains_of_ne (hcompat : D.SupportCompatible E) {i : ι} {j : Σ h, Opt
   ((hcompat j i g).resolve_left hg).2 g' hg'
 
 omit [Fintype H] [∀ h, Fintype (C h)] [Fintype ι] in
-/-- Every terminal partition is a partition (no finiteness of the history data needed). -/
-theorem isPartition_leafPart' (hD : D.IsAdmissible) (j : Σ h, Option (C h)) (g : Fin K) :
-    (D.leafPart j g).IsPartition := by
-  rcases j with ⟨h, _ | c⟩
-  · exact hD.old_isPartition h g
-  · exact Move.isPartition_apply (hD.old_isPartition h g) (hD.move_isValid h c g)
-
-omit [Fintype H] [∀ h, Fintype (C h)] [Fintype ι] in
 /-- **Single-band reduction at a split leaf** (`06-transport.tex` lines 732--735): if `g`
 is the exceptional band of `D_i` at `j`, the other band factors cancel in
 `O_{i,j} = A_j^{-1/2} hbar_i A_j^{1/2}`, so the skew square is that of the band metric. The
@@ -353,11 +344,11 @@ theorem skewSquare_input_eq_symBandMetric (hD : D.IsAdmissible) {t : ℝ} (ht : 
     Transport.skewSquare (D.input n t k j) (copyMean n k (E.term i)) =
       Transport.skewSquare (symBandMetric n t k (D.leafPart j g)) (copyMean n k (E.term i)) := by
   have key := Matrix.list_ofFn_prod_rpow_conj (fun g => symBandMetric n t k (D.leafPart j g))
-    (fun g => posDef_symBandMetric (D.isPartition_leafPart' hD j g) ht k)
+    (fun g => posDef_symBandMetric (D.isPartition_leafPart hD j g) ht k)
     (fun g g' hgg => (D.crossBandCommute_iff t k).mp hcomm j j g g' hgg) g
     (X := copyMean n k (E.term i)) fun g' hg' =>
       commute_symBandMetric_of_commute (fun s => commute_copyPerm_copyMean k _ s)
-        (commute_bandMetric_copyMean_of_contains (D.isPartition_leafPart' hD j g') k (hEsupp i)
+        (commute_bandMetric_copyMean_of_contains (D.isPartition_leafPart hD j g') k (hEsupp i)
           (D.contains_of_ne E hcompat hg hg'))
   rw [← input_eq_prod] at key
   simp only [Transport.skewSquare, key]
@@ -437,8 +428,9 @@ theorem exists_trace_skewSquare_le_of_splitSkewBoundAt {c Csym esym : ℝ}
         mul_skewSquare_symBandMetric (D.isPartition_leafPart hD j g) (by linarith)
           (fun s => commute_copyPerm_copyMean k _ s) hρ.isHermitian hsymρ, hfun]
       refine hb.trans (add_le_add ?_ le_rfl)
-      have hI := realCoherentIntegral_nonneg (base n) hρ (f := fun θ => splitBandEta n
-        (D.leafPart j g) (E.support i) ((EuclideanSpace.equiv _ ℂ).symm θ) ^ (1 / 8 : ℝ))
+      have hI := TensorPower.realCoherentIntegral_nonneg (base n) hρ
+        (f := fun θ => splitBandEta n
+          (D.leafPart j g) (E.support i) ((EuclideanSpace.equiv _ ℂ).symm θ) ^ (1 / 8 : ℝ))
         fun θ => rpow_one_div_eight_nonneg _
       rw [show 2 * (a / 2) = a by ring]
       have hp1 : logDim n (E.support i) ^ esym ≤ ℓ ^ max esym 0 :=
@@ -455,31 +447,6 @@ theorem exists_trace_skewSquare_le_of_splitSkewBoundAt {c Csym esym : ℝ}
     refine (hbound (i, j) k hj ρ hρ htr hs).trans (add_le_add le_rfl ?_)
     exact (le_abs_self _).trans (Finset.single_le_sum (f := fun x => |r x k|)
       (fun x _ => abs_nonneg _) (Finset.mem_univ (i, j)))
-
-/-- **Symbol cost at the split leaves** (`06-transport.tex`, display
-`transport:symbol-cost`, lines 736--748): one remainder `r_k → 0` serves all split
-term--leaf pairs, uniformly over density matrices on `𝒮_k`. The split case of Lemma 6.4 of
-the source enters as the hypothesis `SplitSkewBound`. -/
-theorem exists_trace_skewSquare_le_of_splitSkewBound (hskew : SplitSkewBound.{u}) :
-    ∃ c₀ Csym esym : ℝ, 0 < c₀ ∧
-      ∀ {V : Type u} [Fintype V] [DecidableEq V] (n : V → ℕ) [∀ v, NeZero (n v)]
-        {K : ℕ} {H : Type*} [Fintype H] [DecidableEq H] {C : H → Type*}
-        [∀ h, Fintype (C h)] [∀ h, DecidableEq (C h)] (D : TransportData V K H C)
-        {ι : Type*} [Fintype ι] (E : EnergyTerms V n ι),
-        D.IsAdmissible → (∀ i, 0 ≤ E.term i) → (∀ i, E.term i ≤ 1) →
-        (∀ i, ManyBody.IsSupportedOn (E.term i) (E.support i)) → D.SupportCompatible E →
-        ∀ {a ℓ : ℝ}, 0 < a → 1 ≤ ℓ → a * ℓ ≤ c₀ → (∀ k, D.CrossBandCommute n (a / 2) k) →
-        (∀ i, (D.splitLeaves E i).Nonempty → logDim n (E.support i) ≤ ℓ) →
-        ∃ r : ℕ → ℝ, Tendsto r atTop (𝓝 0) ∧ (∀ k, 0 ≤ r k) ∧
-          ∀ (k : ℕ) (i : ι), ∀ j ∈ D.splitLeaves E i,
-            ∀ ρ : Matrix (Config k fun v => Fin (n v)) (Config k fun v => Fin (n v)) ℂ,
-            ρ.PosSemidef → ρ.trace = 1 → symProj (copyPerm (∀ v, Fin (n v)) k) * ρ = ρ →
-            (ρ * Transport.skewSquare (D.input n (a / 2) k j)
-                (copyMean n k (E.term i))).trace.re ≤
-              Csym * a ^ 2 * ℓ ^ esym * realCoherentIntegral k (base n) ρ (fun θ =>
-                D.splitEta E i j ((EuclideanSpace.equiv _ ℂ).symm θ) ^ (1 / 8 : ℝ)) + r k := by
-  obtain ⟨_, _, _, hc, h⟩ := hskew
-  exact ⟨_, _, _, lt_min hc (by norm_num), exists_trace_skewSquare_le_of_splitSkewBoundAt h⟩
 
 section ContinuousSplitEta
 
@@ -563,11 +530,9 @@ theorem exists_energy_le_of_splitSkewBoundAt {c Csym esym : ℝ}
     change 2 * (star (M ^ (-(1 / 4) : ℝ) *ᵥ v) ⬝ᵥ
       (E.replicaEnergy k *ᵥ (M ^ (1 / 4 : ℝ) *ᵥ v))).re = 2 * E₀
     rw [hHv, dotProduct_smul, Matrix.star_mulVec, ← Matrix.dotProduct_mulVec,
-      (hM.rpow_isHermitian _).eq, Matrix.mulVec_mulVec, hM.rpow_neg_mul_rpow,
+      (isHermitian_rpow _ _).eq, Matrix.mulVec_mulVec, hM.rpow_neg_mul_rpow,
       Matrix.one_mulVec, smul_eq_mul, Complex.re_ofReal_mul, hv1, mul_one]
   -- the integrated symbol cost at one split term--leaf pair
-  have hm : MeasureTheory.Integrable Transport.fourierWeight :=
-    Real.integrable_sinhRatioDensity ⟨by norm_num, by norm_num⟩
   have hint : ∀ i, ∀ j ∈ D.splitLeaves E i,
       ∫ u, Transport.fourierWeight u *
           (Transport.transportState T' A v j u * Transport.skewSquare (A j) (h i)).trace.re ≤
@@ -575,44 +540,18 @@ theorem exists_energy_le_of_splitSkewBoundAt {c Csym esym : ℝ}
           realCoherentIntegral k (base n) (D.state n (a / 2) k pre p j u) (fun θ =>
             D.splitEta E i j ((EuclideanSpace.equiv _ ℂ).symm θ) ^ (1 / 8 : ℝ))) + r k / 2 := by
     intro i j hj
-    set Q := coherentAverage k (base n) (fun θ =>
-      D.splitEta E i j ((EuclideanSpace.equiv _ ℂ).symm θ) ^ (1 / 8 : ℝ))
-    have hX : ∀ u, realCoherentIntegral k (base n) (D.state n (a / 2) k pre p j u) (fun θ =>
-        D.splitEta E i j ((EuclideanSpace.equiv _ ℂ).symm θ) ^ (1 / 8 : ℝ)) =
-        (Transport.transportState T' A v j u * Q).trace.re := fun u =>
-      (trace_mul_coherentAverage k (base n) (D.continuous_splitEta_rpow E i j) _).symm
-    simp_rw [hX]
-    have i1 := integrable_fourierWeight_mul_trace_transportState T' A v j
-      (Transport.skewSquare (A j) (h i))
-    have i2 := integrable_fourierWeight_mul_trace_transportState T' A v j Q
-    calc ∫ u, Transport.fourierWeight u *
-          (Transport.transportState T' A v j u * Transport.skewSquare (A j) (h i)).trace.re
-        ≤ ∫ u, (κ * (Transport.fourierWeight u *
-            (Transport.transportState T' A v j u * Q).trace.re) +
-            r k * Transport.fourierWeight u) := by
-          refine MeasureTheory.integral_mono i1 ((i2.const_mul κ).add (hm.const_mul (r k)))
-            fun u => ?_
-          have hb : (Transport.transportState T' A v j u *
-              Transport.skewSquare (A j) (h i)).trace.re ≤
-              κ * (Transport.transportState T' A v j u * Q).trace.re + r k := by
-            rw [← hX u]
-            exact hbound k i j hj _ (D.posSemidef_state hD ht (hcomm k) pre p j u)
-              (D.trace_state hD ht (hcomm k) hpre hp j u)
-              (D.symProj_mul_state hD ht (hcomm k) hsym p j u)
-          have hm0 : 0 ≤ Transport.fourierWeight u :=
-            (Real.sinhRatioDensity_pos ⟨by norm_num, by norm_num⟩ u).le
-          calc Transport.fourierWeight u *
-                (Transport.transportState T' A v j u * Transport.skewSquare (A j) (h i)).trace.re
-              ≤ Transport.fourierWeight u *
-                (κ * (Transport.transportState T' A v j u * Q).trace.re + r k) :=
-                mul_le_mul_of_nonneg_left hb hm0
-            _ = _ := by ring
-      _ = κ * (∫ u, Transport.fourierWeight u *
-            (Transport.transportState T' A v j u * Q).trace.re) + r k / 2 := by
-          rw [MeasureTheory.integral_add (i2.const_mul κ) (hm.const_mul _),
-            MeasureTheory.integral_const_mul, MeasureTheory.integral_const_mul,
-            Real.integral_sinhRatioDensity ⟨by norm_num, by norm_num⟩]
-          ring
+    refine integral_fourierWeight_mul_le
+      (integrable_fourierWeight_mul_trace_transportState T' A v j
+        (Transport.skewSquare (A j) (h i)))
+      ((integrable_fourierWeight_mul_trace_transportState T' A v j
+        (coherentAverage k (base n) fun θ =>
+          D.splitEta E i j ((EuclideanSpace.equiv _ ℂ).symm θ) ^ (1 / 8 : ℝ))).congr
+        (Filter.Eventually.of_forall fun u => ?_)) fun u => ?_
+    · exact congrArg _ (trace_mul_coherentAverage k (base n)
+        (D.continuous_splitEta_rpow E i j) _)
+    · exact hbound k i j hj _ (D.posSemidef_state hD ht (hcomm k) pre p j u)
+        (D.trace_state hD ht (hcomm k) hpre hp j u)
+        (D.symProj_mul_state hD ht (hcomm k) hsym p j u)
   -- one term
   have hW0 : ∀ i, 0 ≤ W i := fun i => Finset.sum_nonneg fun j _ => (hw j).le
   have hW1 : ∀ i, W i ≤ 1 := fun i => by
@@ -664,41 +603,13 @@ theorem exists_energy_le_of_splitSkewBoundAt {c Csym esym : ℝ}
         3 / 4 * (Fintype.card ι : ℝ) * r k := by
       have hWW : ∑ i, W i * W i ≤ Fintype.card ι := by
         calc ∑ i, W i * W i ≤ ∑ _i : ι, (1 : ℝ) :=
-              Finset.sum_le_sum fun i _ => by nlinarith [hW0 i, hW1 i]
+              Finset.sum_le_sum fun i _ => by nlinarith only [hW0 i, hW1 i]
           _ = Fintype.card ι := by simp
       have := mul_le_mul_of_nonneg_left hWW (by linarith [hr0 k] : (0 : ℝ) ≤ 3 / 4 * r k)
       rw [hκ]
       linarith
 
-/-- **Energy estimate** (area-law paper, Proposition 7.4, display `transport:energy`,
-`06-transport.tex` lines 417--426 and 588--766). The split weight `W_i(p)` enters twice;
-the remainder is uniform in `p`, in `pre` and in the replica state; support dimensions
-enter the coefficient only through `ℓ`. The split case of Lemma 6.4 of the source enters as
-the hypothesis `SplitSkewBound`. -/
-theorem exists_energy_le_of_splitSkewBound (hskew : SplitSkewBound.{u}) :
-    ∃ c₀ Cen een : ℝ, 0 < c₀ ∧
-      ∀ {V : Type u} [Fintype V] [DecidableEq V] (n : V → ℕ) [∀ v, NeZero (n v)]
-        {K : ℕ} {H : Type*} [Fintype H] [DecidableEq H] {C : H → Type*}
-        [∀ h, Fintype (C h)] [∀ h, DecidableEq (C h)] (D : TransportData V K H C)
-        {ι : Type*} [Fintype ι] (E : EnergyTerms V n ι),
-        D.IsAdmissible → (∀ i, 0 ≤ E.term i) → (∀ i, E.term i ≤ 1) →
-        (∀ i, ManyBody.IsSupportedOn (E.term i) (E.support i)) → D.SupportCompatible E →
-        ∀ {a ℓ : ℝ}, 0 < a → 1 ≤ ℓ → a * ℓ ≤ c₀ → (∀ k, D.CrossBandCommute n (a / 2) k) →
-        (∀ i, (D.splitLeaves E i).Nonempty → logDim n (E.support i) ≤ ℓ) →
-        ∃ r : ℕ → ℝ, Tendsto r atTop (𝓝 0) ∧
-          ∀ (k : ℕ) (pre : Config k (fun v => Fin (n v)) → ℂ),
-            pre ∈ symmetricSubspace k (fun v => Fin (n v)) → pre ≠ 0 → ∀ p ∈ Ioo (0 : ℝ) 1,
-            ∀ E₀ : ℝ, E.replicaEnergy k *ᵥ pre = (E₀ : ℂ) • pre →
-              let v := Transport.filteredVector (D.rootPath n (a / 2) k p) pre
-              (star v ⬝ᵥ (E.replicaEnergy k *ᵥ v)).re ≤
-                2 * E₀ + Cen * a ^ 2 * ℓ ^ een * D.energyError E (a / 2) k pre p + r k := by
-  obtain ⟨_, _, _, hc, h⟩ := hskew
-  exact ⟨_, _, _, lt_min hc (by norm_num), exists_energy_le_of_splitSkewBoundAt h⟩
-
 end TransportData
-
-@[deprecated TensorPower.realCoherentIntegral_nonneg (since := "2026-11-29")]
-alias realCoherentIntegral_nonneg := TensorPower.realCoherentIntegral_nonneg
 
 end TensorPower.ReplicaTransport
 
@@ -804,3 +715,61 @@ end TensorPower.ReplicaTransport.TransportData
 end
 
 end RootCompression
+
+section Proposition
+
+open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator unitInterval
+open Matrix Set Filter Topology PermutationRepresentation Entropy
+
+noncomputable section
+
+universe u
+
+namespace TensorPower.ReplicaTransport
+
+/-- **Proposition 7.4 at explicit constants** (area-law paper, `prop:transport`,
+`06-transport.tex` lines 377--434). From Lemma 6.3 in the form `RelativePinBoundAt c₁ Cpin
+epin` and the split-leaf skew bound in the form `SplitSkewBoundAt c₂ Csym esym`, the
+proposition holds for `a ℓ ≤ min (min c₁ (1/4)) (min c₂ (1/4))`, with entropy constant
+`|Cpin| / 2` and exponent `max epin 0`, and energy constant `3/2 · max Csym 0` and exponent
+`max esym 0`. -/
+theorem transport_of_relativePinBoundAt_of_splitSkewBoundAt {c₁ Cpin epin c₂ Csym esym : ℝ}
+    (hpin : RelativePinBoundAt.{u} c₁ Cpin epin) (hskew : SplitSkewBoundAt.{u} c₂ Csym esym) :
+    ∀ {V : Type u} [Fintype V] [DecidableEq V] (n : V → ℕ) [∀ v, NeZero (n v)]
+      {K : ℕ} {H : Type*} [Fintype H] [DecidableEq H] {C : H → Type*}
+      [∀ h, Fintype (C h)] [∀ h, DecidableEq (C h)] (D : TransportData V K H C)
+      {ι : Type*} [Fintype ι] (E : EnergyTerms V n ι),
+      D.IsAdmissible → (∀ i, 0 ≤ E.term i) → (∀ i, E.term i ≤ 1) →
+      (∀ i, ManyBody.IsSupportedOn (E.term i) (E.support i)) → D.SupportCompatible E →
+      ∀ {a ℓ : ℝ}, 0 < a → 1 ≤ ℓ → a * ℓ ≤ min (min c₁ (1 / 4)) (min c₂ (1 / 4)) →
+      (∀ k, D.CrossBandCommute n (a / 2) k) →
+      (∀ h c g, logDim n (D.move h c g).subsystem ≤ ℓ) →
+      (∀ i, (D.splitLeaves E i).Nonempty → logDim n (E.support i) ≤ ℓ) →
+      ∃ β r : ℕ → ℝ, (β =O[atTop] fun k : ℕ => Real.log (k + 1)) ∧ Tendsto r atTop (𝓝 0) ∧
+        ∀ (k : ℕ) (pre : Config k (fun v => Fin (n v)) → ℂ),
+          pre ∈ symmetricSubspace k (fun v => Fin (n v)) → pre ≠ 0 → ∀ p ∈ Ioo (0 : ℝ) 1,
+            HasDerivAt
+              (fun q => -Real.log (Transport.filteredNormSq (D.rootPath n (a / 2) k q) pre))
+              (D.exactDerivative n (a / 2) k pre p) p ∧
+            (k : ℝ) * a * D.entropyGain n (a / 2) k pre p -
+                |Cpin| / 2 * k * a * K * a ^ (1 / 4 : ℝ) * ℓ ^ max epin 0 - β k ≤
+              D.exactDerivative n (a / 2) k pre p ∧
+            ∀ E₀ : ℝ, E.replicaEnergy k *ᵥ pre = (E₀ : ℂ) • pre →
+              let v := Transport.filteredVector (D.rootPath n (a / 2) k p) pre
+              (star v ⬝ᵥ (E.replicaEnergy k *ᵥ v)).re ≤
+                2 * E₀ + 3 / 2 * max Csym 0 * a ^ 2 * ℓ ^ max esym 0 *
+                  D.energyError E (a / 2) k pre p + r k := by
+  intro V _ _ n _ K H _ _ C _ _ D ι _ E hD hE0 hE1 hEs hcompat a ℓ ha hℓ haℓ hcomm hℓm hℓs
+  obtain ⟨β, hβ, hent⟩ := TransportData.exists_entropyGain_le_exactDerivative_of_relativePinBoundAt
+    hpin n D hD ha hℓ (haℓ.trans (min_le_left _ _)) hcomm hℓm
+  obtain ⟨r, hr, hen⟩ := TransportData.exists_energy_le_of_splitSkewBoundAt hskew n D E hD hE0
+    hE1 hEs hcompat ha hℓ (haℓ.trans (min_le_right _ _)) hcomm hℓs
+  refine ⟨β, r, hβ, hr, fun k pre hpre hne p hp => ⟨?_, hent k pre hpre hne p hp,
+    fun E₀ hE => hen k pre hpre hne p hp E₀ hE⟩⟩
+  exact D.hasDerivAt_exactDerivative hD (by positivity) (hcomm k) hne hp
+
+end TensorPower.ReplicaTransport
+
+end
+
+end Proposition

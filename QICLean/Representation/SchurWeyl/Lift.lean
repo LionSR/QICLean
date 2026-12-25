@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.SchurWeyl.Labels
+module
+
+public import QICLean.Representation.SchurWeyl.Labels
+import QICLean.Representation.SchurWeyl.ColumnAntisymmetrizer
 
 /-!
 # The labels occurring in `(ℂ^q)^{⊗k}`
@@ -24,6 +27,8 @@ the highest weight of the multiplicity space of `λ` is `λ`.
 * `TensorPower.shape_eq_labelShape` — the highest weight of `V_λ` is `λ`.
 * `TensorPower.labelProj_ne_zero_iff` — the same statement for the label projectors.
 -/
+
+@[expose] public section
 
 open Finset Matrix PermutationRepresentation
 
@@ -181,10 +186,6 @@ theorem shape_lift (h : q ≤ q') {l : IrrepLabel (Equiv.Perm (Fin k))}
   rw [labelProj, groupAlgebraRep_mulVec_liftMat, ← labelProj, labelProj_mulVec_of_mem hvV]
   exact hlift.ne_zero
 
-theorem multSpace_ne_bot_of_lift (h : q ≤ q') {l : IrrepLabel (Equiv.Perm (Fin k))}
-    (hl : multSpace q l ≠ ⊥) : multSpace q' l ≠ ⊥ :=
-  (shape_lift h hl).1
-
 /-- The partition of a label with at most `q` rows, as a padded partition of length `q`. -/
 theorem labelShape_truncate_mem {l : IrrepLabel (Equiv.Perm (Fin k))} (hqk : q ≤ k)
     (hrows : ∀ i : Fin k, q ≤ (i : ℕ) → labelShape l i = 0) :
@@ -195,7 +196,7 @@ theorem labelShape_truncate_mem {l : IrrepLabel (Equiv.Perm (Fin k))} (hqk : q �
   have h1 : ∑ a : Fin q, labelShape l (Fin.castLE hqk a) = ∑ i ∈ range q, g i := by
     rw [← Fin.sum_univ_eq_sum_range]
     refine sum_congr rfl fun a _ => ?_
-    simp only [g, dite_eq_left (lt_of_lt_of_le a.2 hqk)]
+    simp only [g, dite_eq_left (lt_of_lt_of_le a.isLt hqk)]
     rfl
   have h2 : ∑ i : Fin k, labelShape l i = ∑ i ∈ range k, g i := by
     rw [← Fin.sum_univ_eq_sum_range]
@@ -240,7 +241,7 @@ theorem multSpace_ne_bot_iff (l : IrrepLabel (Equiv.Perm (Fin k))) :
         · rw [hrows i (not_lt.mp hi)]
           exact_mod_cast this
       rwa [← labelShape_injective heq]
-  · exact ⟨fun _ i hi => absurd (lt_of_lt_of_le i.2 hkq) (not_lt.mpr hi),
+  · exact ⟨fun _ i hi => absurd (lt_of_lt_of_le i.isLt hkq) (not_lt.mpr hi),
       fun _ => multSpace_ne_bot_of_le hkq l⟩
 
 /-- The highest weight of the multiplicity space of `λ` in `(ℂ^q)^{⊗k}` is the partition of
@@ -252,8 +253,8 @@ theorem shape_eq_labelShape {l : IrrepLabel (Equiv.Perm (Fin k))} (hl : multSpac
   · obtain ⟨h', hsh⟩ := shape_lift hqk hl
     have := congrFun hsh (Fin.castLE hqk a)
     rw [← cast_labelShape l] at this
-    simp only [padWeight, Fin.val_castLE, a.2, dite_true] at this
-    rw [dite_eq_left (lt_of_lt_of_le a.2 hqk), ← this]
+    simp only [padWeight, Fin.val_castLE, a.isLt, dite_true] at this
+    rw [dite_eq_left (lt_of_lt_of_le a.isLt hqk), ← this]
     rfl
   · obtain ⟨h', hsh⟩ := shape_lift hkq (multSpace_ne_bot_of_le le_rfl l)
     rw [hsh, padWeight, ← cast_labelShape l]

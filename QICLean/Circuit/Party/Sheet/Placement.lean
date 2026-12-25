@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Sheet.Defs
-import QICLean.ManyBody.Sites.ThreeRegion.Birth
+module
+
+public import QICLean.Circuit.Party.Sheet.Defs
+public import QICLean.ManyBody.Sites.ThreeRegion.Birth
+public import Mathlib.Logic.Equiv.Set
 
 /-!
 # The basis of a party of a sheet, read on regions of sites
@@ -26,14 +29,14 @@ relabelling (`Sheet.cast_system_eq_regionEquiv`).
 * `QuantumCircuit.Party.Sheet.regionEquiv`, `QuantumCircuit.Party.Sheet.splitEquiv`,
   `QuantumCircuit.Party.Sheet.complSplitEquiv`: a party's basis read on regions.
 * `QuantumCircuit.Party.Sheet.birthEquivP`, `QuantumCircuit.Party.Sheet.birthEquivP'`,
-  `QuantumCircuit.Party.Sheet.birthEquivQ`, `QuantumCircuit.Party.Sheet.birthEquivSelf`: the bases
-  of `P∘` and `Q∘` around a birth.
+  `QuantumCircuit.Party.Sheet.birthEquivQ`: the bases of `P∘` and `Q∘` around a birth whose
+  environment `E` may contain sites of `P∘`.
 
 ## Main results
 
-* `QuantumCircuit.Party.Sheet.configBirthOp_apply_changeOwner`,
-  `QuantumCircuit.Party.Sheet.configBirthOp_apply_changeOwner_self`: the canonical map of a
-  birth in the coordinates of the parties.
+* `QuantumCircuit.Party.Sheet.configBirthOp_apply_changeOwner`: the canonical map of a birth in
+  the coordinates of the parties; `QuantumCircuit.Party.Sheet.forall_mem_environment_iff` reads
+  the agreement on the environment party by party.
 
 ## References
 
@@ -41,6 +44,9 @@ relabelling (`Sheet.cast_system_eq_regionEquiv`).
   94–96 (canonical site and sheet coordinates); the canonical map of a birth, Lemma 6.5,
   lines 413–426.
 -/
+
+@[expose] public section
+
 open Matrix ManyBody
 
 namespace QuantumCircuit.Party
@@ -166,21 +172,7 @@ def complSplitEquiv [DecidableEq ι] {B : Finset ι} {P₀ : P} (hU : ∀ x ∉ 
 
 section Birth
 
-variable [DecidableEq ι] (S : Sheet ι P) {T : Finset ι} {P₀ Q : P}
-
-/-- In a birth, the sites owned by `P∘` are those of `T` and of `U = (T ∪ E)ᶜ`. -/
-theorem owner_eq_iff_of_birth (hTP : ∀ x ∈ T, S.owner x = P₀) (x : ι) :
-    S.owner x = P₀ ↔ x ∈ T ∨ x ∉ T ∪ S.birthEnv P₀ := by
-  by_cases hx : x ∈ T
-  · simp [hx, hTP x hx]
-  · simp [hx, mem_birthEnv]
-
-/-- After a birth, the sites owned by `P∘` are those of `U = (T ∪ E)ᶜ`. -/
-theorem changeOwner_owner_eq_self_iff (hQP : Q ≠ P₀) (x : ι) :
-    (S.changeOwner T Q).owner x = P₀ ↔ x ∉ T ∪ S.birthEnv P₀ := by
-  by_cases hx : x ∈ T
-  · simp [changeOwner, hx, hQP]
-  · simp [changeOwner, hx, mem_birthEnv]
+variable [DecidableEq ι] (S : Sheet ι P) {T E : Finset ι} {P₀ Q : P}
 
 omit [Fintype ι] [DecidableEq P] in
 /-- After a birth, the sites owned by `Q∘` are those of `T` and those it owned before. -/
@@ -198,18 +190,47 @@ theorem changeOwner_owner_eq_iff_of_ne (hTP : ∀ x ∈ T, S.owner x = P₀) {r 
 
 variable {S}
 
-/-- The basis of `P∘` before a birth, read on `T` and `U`. -/
-def birthEquivP (hTP : ∀ x ∈ T, S.owner x = P₀) :
-    S.system q P₀ ≃ RegionConfig (fun _ : ι ↦ Fin q) T ×
-      ComplConfig (fun _ : ι ↦ Fin q) (T ∪ S.birthEnv P₀) :=
-  S.splitEquiv q P₀ (· ∈ T) (· ∉ T ∪ S.birthEnv P₀) (S.owner_eq_iff_of_birth hTP)
-    fun _ hx hU ↦ hU (Finset.mem_union_left _ hx)
+omit [Fintype ι] [DecidableEq P] in
+/-- A site is owned by `P∘` exactly when it is a site of `E` owned by `P∘`, a site of `T`, or a
+site outside `T ∪ E`. -/
+theorem owner_eq_iff_of_birth (hTP : ∀ x ∈ T, S.owner x = P₀)
+    (hU : ∀ x ∉ T ∪ E, S.owner x = P₀) (x : ι) :
+    S.owner x = P₀ ↔ (x ∈ E ∧ S.owner x = P₀) ∨ (x ∈ T ∨ x ∉ T ∪ E) :=
+  ⟨fun h ↦ if hE : x ∈ E then Or.inl ⟨hE, h⟩
+    else if hT : x ∈ T then Or.inr (Or.inl hT)
+    else Or.inr (Or.inr (fun hx ↦ (Finset.mem_union.mp hx).elim hT hE)),
+    fun h ↦ h.elim And.right (fun h' ↦ h'.elim (hTP x) (hU x))⟩
 
-/-- The basis of `P∘` after a birth, read on `U`. -/
-def birthEquivP' (hQP : Q ≠ P₀) :
-    (S.changeOwner T Q).system q P₀ ≃ ComplConfig (fun _ : ι ↦ Fin q) (T ∪ S.birthEnv P₀) :=
-  (S.changeOwner T Q).regionEquiv q P₀ (· ∉ T ∪ S.birthEnv P₀)
-    (S.changeOwner_owner_eq_self_iff hQP)
+/-- The central basis before a birth consists of its environmental sites, the sites of
+`T`, and the sites outside `T ∪ E`. -/
+def birthEquivP (hTE : Disjoint T E) (hTP : ∀ x ∈ T, S.owner x = P₀)
+    (hU : ∀ x ∉ T ∪ E, S.owner x = P₀) :
+    S.system q P₀ ≃ ({x // x ∈ E ∧ S.owner x = P₀} → Fin q) ×
+      (RegionConfig (fun _ : ι ↦ Fin q) T × ComplConfig (fun _ : ι ↦ Fin q) (T ∪ E)) := by
+  have hdis : Disjoint (↑T : Set ι) {x | x ∉ T ∪ E} :=
+    Set.disjoint_left.mpr fun x hT hU' ↦ hU' (Finset.mem_union_left E hT)
+  let e := (Equiv.Set.union hdis).arrowCongr (Equiv.refl (Fin q))
+  exact (S.splitEquiv q P₀ (fun x ↦ x ∈ E ∧ S.owner x = P₀)
+    (fun x ↦ x ∈ T ∨ x ∉ T ∪ E) (owner_eq_iff_of_birth hTP hU)
+    (fun x hx hb ↦ hb.elim (fun hT ↦ Finset.disjoint_left.mp hTE hT hx.1)
+      (fun hU' ↦ hU' (Finset.mem_union_right T hx.1)))).trans
+    ((Equiv.refl _).prodCongr (e.trans (Equiv.sumArrowEquivProdArrow _ _ _)))
+
+/-- After a birth to a different party, the central basis retains the same environmental
+factor and the sites outside `T ∪ E`. -/
+def birthEquivP' (hTE : Disjoint T E) (hQP : Q ≠ P₀)
+    (hU : ∀ x ∉ T ∪ E, S.owner x = P₀) :
+    (S.changeOwner T Q).system q P₀ ≃ ({x // x ∈ E ∧ S.owner x = P₀} → Fin q) ×
+      ComplConfig (fun _ : ι ↦ Fin q) (T ∪ E) :=
+  (S.changeOwner T Q).splitEquiv q P₀ (fun x ↦ x ∈ E ∧ S.owner x = P₀)
+    (· ∉ T ∪ E) (fun x ↦ by
+      by_cases hT : x ∈ T
+      · have hE : x ∉ E := Finset.disjoint_left.mp hTE hT
+        simp [changeOwner, hT, hE, hQP]
+      · by_cases hE : x ∈ E
+        · simp [changeOwner, hT, hE]
+        · simpa [changeOwner, hT, hE] using hU x (by simp [hT, hE]))
+    fun _ hE hU' ↦ hU' (Finset.mem_union_right T hE.1)
 
 /-- The basis of `Q∘` after a birth, read on `T` and on the sites it owned before. -/
 def birthEquivQ (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀) :
@@ -236,150 +257,85 @@ theorem cast_changeOwner_system_iff (hTP : ∀ x ∈ T, S.owner x = P₀) {r : P
     rwa [blockConfigEquiv_apply_of_eq (S.changeOwner T Q).owner y ((hown v).mpr v.property),
       blockConfigEquiv_apply_of_eq S.owner x v.property] at this
 
-/-- A site of `E ∖ T`, the middle region of the cut of a birth, is a site not owned by `P∘`. -/
-theorem mem_sdiff_birthEnv_iff (hTP : ∀ x ∈ T, S.owner x = P₀) (v : ι) :
-    v ∈ (T ∪ S.birthEnv P₀) \ T ↔ S.owner v ≠ P₀ := by
+/-- In a birth, the configurations before and after agree on the environment `E` when they agree
+at `Q∘` on the sites it owned before, at `P∘` on the sites of `E` it owns, and at every other
+party. -/
+theorem forall_mem_environment_iff [Fintype P] (hTE : Disjoint T E)
+    (hTP : ∀ x ∈ T, S.owner x = P₀) (hU : ∀ x ∉ T ∪ E, S.owner x = P₀) (hQP : Q ≠ P₀)
+    (y : Config ((S.changeOwner T Q).system q)) (x : Config (S.system q)) :
+    (∀ v ∈ E, blockConfigEquiv (S.changeOwner T Q).owner (fun _ ↦ Fin q) y v =
+        blockConfigEquiv S.owner (fun _ ↦ Fin q) x v) ↔
+      (birthEquivQ hTP hQP (y Q)).2 = x Q ∧
+        (birthEquivP' hTE hQP hU (y P₀)).1 = (birthEquivP hTE hTP hU (x P₀)).1 ∧
+        ∀ r ∈ (Finset.univ.erase Q).erase P₀, ∀ v, S.owner v = r →
+          blockConfigEquiv (S.changeOwner T Q).owner (fun _ ↦ Fin q) y v =
+            blockConfigEquiv S.owner (fun _ ↦ Fin q) x v := by
+  set c' := blockConfigEquiv (S.changeOwner T Q).owner (fun _ ↦ Fin q) y
+  set c := blockConfigEquiv S.owner (fun _ ↦ Fin q) x
+  have hQ : (birthEquivQ hTP hQP (y Q)).2 = x Q ↔ ∀ v, S.owner v = Q → c' v = c v := by
+    simp only [birthEquivQ, Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map_snd,
+      Equiv.symm_apply_eq, funext_iff, Subtype.forall]
+    refine forall₂_congr fun v hv ↦ ?_
+    rw [show c' v = _ from blockConfigEquiv_apply_of_eq _ y
+        ((S.changeOwner_owner_eq_iff v).mpr (Or.inr hv)),
+      show c v = _ from blockConfigEquiv_apply_of_eq S.owner x hv]
+    rfl
+  have hP : (birthEquivP' hTE hQP hU (y P₀)).1 = (birthEquivP hTE hTP hU (x P₀)).1 ↔
+      ∀ v ∈ E, S.owner v = P₀ → c' v = c v := by
+    simp only [funext_iff, Subtype.forall]
+    refine forall_congr' fun v ↦ Iff.trans (forall_congr' fun ⟨hE, hv⟩ ↦ ?_) and_imp
+    have ht : v ∉ T := fun ht ↦ Finset.disjoint_left.mp hTE ht hE
+    rw [show c' v = _ from blockConfigEquiv_apply_of_eq _ y
+        (show (S.changeOwner T Q).owner v = P₀ by simpa [changeOwner, ht] using hv),
+      show c v = _ from blockConfigEquiv_apply_of_eq S.owner x hv]
+    rfl
+  have mem (v : ι) (hv : S.owner v ≠ P₀) : v ∈ E := by
+    by_contra hn
+    exact hv (hU v (by simpa [hn] using fun ht ↦ hv (hTP v ht)))
+  rw [hQ, hP]
   constructor
-  · intro hv
-    obtain ⟨hvB, hvT⟩ := Finset.mem_sdiff.mp hv
-    exact (S.mem_birthEnv).mp ((Finset.mem_union.mp hvB).resolve_left hvT)
-  · intro hv
-    exact Finset.mem_sdiff.mpr ⟨Finset.mem_union_right _ ((S.mem_birthEnv).mpr hv),
-      fun hT ↦ hv (hTP v hT)⟩
+  · intro h
+    exact ⟨fun v hv ↦ h v (mem v (hv ▸ hQP)), fun v hv _ ↦ h v hv,
+      fun r hr v hv ↦ h v (mem v (hv ▸ (Finset.mem_erase.mp hr).1))⟩
+  · rintro ⟨h₁, h₂, h₃⟩ v hv
+    by_cases hvQ : S.owner v = Q
+    · exact h₁ v hvQ
+    by_cases hvP : S.owner v = P₀
+    · exact h₂ v hv hvP
+    · exact h₃ (S.owner v) (by simp [hvQ, hvP]) v rfl
 
 /-- **The canonical map of a birth in the coordinates of the parties.** Its entry between a
-configuration after the birth and one before is `Kᴴ K` between their parts on `T` and `U`, read
-at `Q∘` and `P∘`, when the two configurations agree on the sites of the other parties and on the
-sites `Q∘` owned before. Source: `05-frames.tex`, lines 413–426. -/
-theorem configBirthOp_apply_changeOwner [Fintype P] (hTP : ∀ x ∈ T, S.owner x = P₀) (hQP : Q ≠ P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀))
+configuration after the birth and one before is `Kᴴ K` between their parts on `T` and on the sites
+outside `T ∪ E`, read at `Q∘` and `P∘`, when the two configurations agree on the environment `E`.
+Source: `05-frames.tex`, lines 413–426. -/
+theorem configBirthOp_apply_changeOwner (hTE : Disjoint T E)
+    (hTP : ∀ x ∈ T, S.owner x = P₀) (hU : ∀ x ∉ T ∪ E, S.owner x = P₀) (hQP : Q ≠ P₀)
+    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ E))
     (y : Config ((S.changeOwner T Q).system q)) (x : Config (S.system q)) :
     configBirthOp Finset.subset_union_left σ
         (blockConfigEquiv (S.changeOwner T Q).owner (fun _ ↦ Fin q) y)
         (blockConfigEquiv S.owner (fun _ ↦ Fin q) x) =
-      (if (birthEquivQ hTP hQP (y Q)).2 = x Q ∧ ∀ r ∈ (Finset.univ.erase Q).erase P₀, ∀ v,
-          S.owner v = r → blockConfigEquiv (S.changeOwner T Q).owner (fun _ ↦ Fin q) y v =
-            blockConfigEquiv S.owner (fun _ ↦ Fin q) x v then 1 else 0) *
+      (if ∀ v ∈ E, blockConfigEquiv (S.changeOwner T Q).owner (fun _ ↦ Fin q) y v =
+          blockConfigEquiv S.owner (fun _ ↦ Fin q) x v then 1 else 0) *
         ((birthKernel σ.V σ.s)ᴴ * birthKernel σ.V σ.s)
-          ((birthEquivQ hTP hQP (y Q)).1, birthEquivP' hQP (y P₀)) (birthEquivP hTP (x P₀)) := by
-  set c' := blockConfigEquiv (S.changeOwner T Q).owner (fun _ ↦ Fin q) y
-  set c := blockConfigEquiv S.owner (fun _ ↦ Fin q) x
-  have hc' : ∀ v (r : P) (hv : (S.changeOwner T Q).owner v = r),
-      c' v = y r ⟨v, (mem_blockPreimage_singleton _).mpr hv⟩ := fun v r hv ↦
+          ((birthEquivQ hTP hQP (y Q)).1, (birthEquivP' hTE hQP hU (y P₀)).2)
+          (birthEquivP hTE hTP hU (x P₀)).2 := by
+  have hy {r : P} {v : ι} (hv : (S.changeOwner T Q).owner v = r) :=
     blockConfigEquiv_apply_of_eq (S.changeOwner T Q).owner y hv
-  have hcx : ∀ v (r : P) (hv : S.owner v = r),
-      c v = x r ⟨v, (mem_blockPreimage_singleton _).mpr hv⟩ :=
-    fun v r hv ↦ blockConfigEquiv_apply_of_eq S.owner x hv
-  rw [configBirthOp, submatrix_apply, birthOp_eq_submatrix, submatrix_apply, kroneckerMap_apply]
-  apply congrArg₂ (· * ·)
-  · rw [Matrix.one_apply]
-    refine if_congr ?_ rfl rfl
-    have hQx : (birthEquivQ hTP hQP (y Q)).2 = x Q ↔ ∀ v, S.owner v = Q → c' v = c v := by
-      rw [birthEquivQ, Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map_snd,
-        Equiv.symm_apply_eq, funext_iff]
-      refine ⟨fun h v hv ↦ ?_, fun h v ↦ ?_⟩
-      · rw [hc' v Q ((S.changeOwner_owner_eq_iff v).mpr (Or.inr hv)), hcx v Q hv]
-        exact h ⟨v, hv⟩
-      · have := h v.val v.property
-        rwa [hc' v Q ((S.changeOwner_owner_eq_iff v).mpr (Or.inr v.property)),
-          hcx v Q v.property] at this
-    have hmem := mem_sdiff_birthEnv_iff hTP (S := S)
-    change (threeCutEquiv _ Finset.subset_union_left c').1.2 =
-      (threeCutEquiv _ Finset.subset_union_left c).1.2 ↔ _
-    rw [funext_iff, hQx]
-    simp only [threeCutEquiv_apply_fst_snd]
-    constructor
-    · intro h
-      refine ⟨fun v hv ↦ h ⟨v, (hmem v).mpr (hv ▸ hQP)⟩, fun r hr v hv ↦ ?_⟩
-      exact h ⟨v, (hmem v).mpr (hv ▸ (Finset.mem_erase.mp hr).1)⟩
-    · rintro ⟨h₁, h₂⟩ ⟨v, hv⟩
-      by_cases hvQ : S.owner v = Q
-      · exact h₁ v hvQ
-      · exact h₂ (S.owner v) (Finset.mem_erase.mpr ⟨(hmem v).mp hv,
-          Finset.mem_erase.mpr ⟨hvQ, Finset.mem_univ _⟩⟩) v rfl
-  · have h₁ : (teuShuffle _ _ _ (threeCutEquiv (fun _ : ι ↦ Fin q)
-        (Finset.subset_union_left (s₂ := S.birthEnv P₀)) c')).2 =
-        ((birthEquivQ hTP hQP (y Q)).1, birthEquivP' hQP (y P₀)) := by
-      refine Prod.ext ?_ ?_
-      · funext v
-        exact hc' v Q (by simp [changeOwner, v.property])
-      · funext v
-        exact hc' v P₀ ((S.changeOwner_owner_eq_self_iff hQP v).mpr v.property)
-    have h₂ : (teuShuffle _ _ _ (threeCutEquiv (fun _ : ι ↦ Fin q)
-        (Finset.subset_union_left (s₂ := S.birthEnv P₀)) c)).2 = birthEquivP hTP (x P₀) := by
-      refine Prod.ext ?_ ?_
-      · funext v
-        exact hcx v P₀ (hTP v v.property)
-      · funext v
-        exact hcx v P₀ ((S.owner_eq_iff_of_birth hTP v).mpr (Or.inr v.property))
-    rw [h₁, h₂]
-
-/-- In a birth at the same party, the sites owned by `P∘` afterwards are those of `T` and of
-`U = (T ∪ E)ᶜ`. -/
-theorem changeOwner_self_owner_eq_iff (S : Sheet ι P) (x : ι) :
-    (S.changeOwner T P₀).owner x = P₀ ↔ x ∈ T ∨ x ∉ T ∪ S.birthEnv P₀ := by
-  by_cases hx : x ∈ T
-  · simp [changeOwner, hx]
-  · simp [changeOwner, hx, mem_birthEnv]
-
-/-- The basis of `P∘` after a birth at the same party, read on `T` and `U`. -/
-def birthEquivSelf (S : Sheet ι P) (T : Finset ι) (P₀ : P) :
-    (S.changeOwner T P₀).system q P₀ ≃ RegionConfig (fun _ : ι ↦ Fin q) T ×
-      ComplConfig (fun _ : ι ↦ Fin q) (T ∪ S.birthEnv P₀) :=
-  (S.changeOwner T P₀).splitEquiv q P₀ (· ∈ T) (· ∉ T ∪ S.birthEnv P₀)
-    S.changeOwner_self_owner_eq_iff fun _ hx hU ↦ hU (Finset.mem_union_left _ hx)
-
-/-- **The canonical map of a birth at the same party in the coordinates of the parties**: `Kᴴ K`
-between the parts on `T` and `U` read at `P∘`, when the two configurations agree on the sites of
-the other parties. Source: `05-frames.tex`, lines 421–426 and 445–446. -/
-theorem configBirthOp_apply_changeOwner_self [Fintype P] (hTP : ∀ x ∈ T, S.owner x = P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) T (T ∪ S.birthEnv P₀))
-    (y : Config ((S.changeOwner T P₀).system q)) (x : Config (S.system q)) :
-    configBirthOp Finset.subset_union_left σ
-        (blockConfigEquiv (S.changeOwner T P₀).owner (fun _ ↦ Fin q) y)
-        (blockConfigEquiv S.owner (fun _ ↦ Fin q) x) =
-      (if ∀ r ∈ Finset.univ.erase P₀, ∀ v, S.owner v = r →
-          blockConfigEquiv (S.changeOwner T P₀).owner (fun _ ↦ Fin q) y v =
-            blockConfigEquiv S.owner (fun _ ↦ Fin q) x v then 1 else 0) *
-        ((birthKernel σ.V σ.s)ᴴ * birthKernel σ.V σ.s) (S.birthEquivSelf T P₀ (y P₀))
-          (birthEquivP hTP (x P₀)) := by
-  set c' := blockConfigEquiv (S.changeOwner T P₀).owner (fun _ ↦ Fin q) y
-  set c := blockConfigEquiv S.owner (fun _ ↦ Fin q) x
-  have hc' : ∀ v (r : P) (hv : (S.changeOwner T P₀).owner v = r),
-      c' v = y r ⟨v, (mem_blockPreimage_singleton _).mpr hv⟩ := fun v r hv ↦
-    blockConfigEquiv_apply_of_eq (S.changeOwner T P₀).owner y hv
-  have hcx : ∀ v (r : P) (hv : S.owner v = r),
-      c v = x r ⟨v, (mem_blockPreimage_singleton _).mpr hv⟩ :=
-    fun v r hv ↦ blockConfigEquiv_apply_of_eq S.owner x hv
-  rw [configBirthOp, submatrix_apply, birthOp_eq_submatrix, submatrix_apply, kroneckerMap_apply]
-  apply congrArg₂ (· * ·)
-  · rw [Matrix.one_apply]
-    refine if_congr ?_ rfl rfl
-    have hmem := mem_sdiff_birthEnv_iff hTP (S := S)
-    change (threeCutEquiv _ Finset.subset_union_left c').1.2 =
-      (threeCutEquiv _ Finset.subset_union_left c).1.2 ↔ _
-    rw [funext_iff]
-    simp only [threeCutEquiv_apply_fst_snd]
-    constructor
-    · intro h r hr v hv
-      exact h ⟨v, (hmem v).mpr (hv ▸ (Finset.mem_erase.mp hr).1)⟩
-    · intro h v
-      exact h (S.owner v) (Finset.mem_erase.mpr ⟨(hmem v).mp v.property, Finset.mem_univ _⟩) v rfl
-  · have h₁ : (teuShuffle _ _ _ (threeCutEquiv (fun _ : ι ↦ Fin q)
-        (Finset.subset_union_left (s₂ := S.birthEnv P₀)) c')).2 = S.birthEquivSelf T P₀ (y P₀) := by
-      refine Prod.ext ?_ ?_
-      · funext v
-        exact hc' v P₀ ((S.changeOwner_self_owner_eq_iff v).mpr (Or.inl v.property))
-      · funext v
-        exact hc' v P₀ ((S.changeOwner_self_owner_eq_iff v).mpr (Or.inr v.property))
-    have h₂ : (teuShuffle _ _ _ (threeCutEquiv (fun _ : ι ↦ Fin q)
-        (Finset.subset_union_left (s₂ := S.birthEnv P₀)) c)).2 = birthEquivP hTP (x P₀) := by
-      refine Prod.ext ?_ ?_
-      · funext v
-        exact hcx v P₀ (hTP v v.property)
-      · funext v
-        exact hcx v P₀ ((S.owner_eq_iff_of_birth hTP v).mpr (Or.inr v.property))
-    rw [h₁, h₂]
+  have hx {r : P} {v : ι} (hv : S.owner v = r) := blockConfigEquiv_apply_of_eq S.owner x hv
+  rw [configBirthOp, submatrix_apply, birthOp_eq_submatrix, submatrix_apply, kroneckerMap_apply,
+    Matrix.one_apply]
+  refine congrArg₂ (· * ·) (if_congr ?_ rfl rfl)
+    (congrArg₂ _ (Prod.ext (funext fun v ↦ ?_) (funext fun v ↦ ?_))
+      (Prod.ext (funext fun v ↦ hx (hTP v v.property)) (funext fun v ↦ hx (hU v v.property))))
+  · refine funext_iff.trans ⟨fun h v hv ↦ ?_, fun h v ↦ ?_⟩
+    · exact h ⟨v, Finset.mem_sdiff.mpr ⟨Finset.mem_union_right _ hv,
+        fun ht ↦ Finset.disjoint_left.mp hTE ht hv⟩⟩
+    · obtain ⟨hv, ht⟩ := Finset.mem_sdiff.mp v.property
+      exact h v ((Finset.mem_union.mp hv).resolve_left ht)
+  · exact hy (by simp [changeOwner, v.property])
+  · have ht : (v : ι) ∉ T := fun ht ↦ v.property (Finset.mem_union_left _ ht)
+    exact hy (by simpa [changeOwner, ht] using hU v v.property)
 
 end Birth
 

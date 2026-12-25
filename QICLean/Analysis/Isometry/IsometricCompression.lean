@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-import QICLean.Analysis.Logarithm.LogCompression
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Rectangular isometric embeddings
@@ -29,6 +33,8 @@ algebraic, trace, and continuous-functional-calculus properties.
 * `Matrix.PosDef.compression_of_projection_intertwine`: A common positive compression on a fixed
   subspace.
 -/
+
+@[expose] public section
 
 section IsometricCompression
 
@@ -216,7 +222,8 @@ theorem PosDef.compression_of_projection_intertwine
   have hB : B.PosDef := by
     rw [hcompression]
     exact hN.conjTranspose_mul_mul_same
-      (ConditionalMovement.QuantumSSA.isometry_mulVec_injective Z hZ)
+      (Function.LeftInverse.injective (g := Zᴴ.mulVec) fun x ↦ by
+        simp only [Matrix.mulVec_mulVec, hZ, Matrix.one_mulVec])
   have hNZ : N * Z = Z * B := by
     calc
       N * Z = (P * N) * Z := by

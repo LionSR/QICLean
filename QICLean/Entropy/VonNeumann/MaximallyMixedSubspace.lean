@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Hermitian.MaximallyMixed
-import QICLean.Analysis.Projection.MatrixStarProjection
+module
+
+public import QICLean.Algebra.Hermitian.FrameOperator
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.Entropy.VonNeumann.Entropy
 
 /-!
 # Maximally mixed state on a subspace
@@ -43,6 +45,8 @@ and von Neumann entropy `log (dim G)`. Taking `G = ⊤` on `ℂ^d` recovers the 
 * I. Arad, Z. Landau, U. Vazirani, and T. Vidick, arXiv:1602.08828v2, proof of Theorem
   `thm:al-dg`, lines 1080–1099.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder
 
@@ -164,7 +168,7 @@ theorem vonNeumannEntropy_maximallyMixedState
     exact (mul_eq_zero.mp (show μ * (μ - (r : ℝ)⁻¹) = 0 by linarith only [hreal])).imp_right
       sub_eq_zero.mp
   exact Entropy.probabilityEntropy_eq_log_of_zero_or_inv
-    (posSemidef_trace_one_eigenvalues_sum_one hρG hρG1) heig
+    (hρG.isHermitian.sum_eigenvalues_eq_one hρG1) heig
 
 end Submodule
 

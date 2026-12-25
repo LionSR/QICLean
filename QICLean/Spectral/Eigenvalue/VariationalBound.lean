@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Exponential.MatrixCommutator
 import Mathlib.Analysis.Matrix.Order
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Analysis.Exponential.MatrixCommutator
 
 /-!
 # A variational lower bound on the ground energy
@@ -28,7 +30,7 @@ the number of translates.
 
 Lines 1005–1009 of the source record that its filtered local terms are one choice of the
 constants `a_k`; the actual Gaussian-filtered instance is proved in
-`TNLean.Lattice.GaussianVariationalLowerBound`.
+`QICLean.ManyBody.Hamiltonian.VariationalBound`.
 
 ## Main definitions
 
@@ -44,6 +46,8 @@ constants `a_k`; the actual Gaussian-filtered instance is proved in
 * `Matrix.card_mul_le_of_mulVec_eq_smul_of_sitePerm`: the bound for the translates of a local
   term under a finite group acting on the sites.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped ComplexOrder MatrixOrder Matrix.Norms.L2Operator
@@ -83,16 +87,6 @@ theorem isHermitian_smul_commutatorCLM_pow {H A : Matrix n n ℂ} (hH : H.IsHerm
   simp only [star_mul', Complex.star_def, Complex.conj_ofReal, star_pow, Complex.conj_I]
   rw [mul_assoc, ← mul_pow]
   simp
-
-/-- The iterated commutator is additive in its argument. -/
-theorem commutatorCLM_pow_sum {ι : Type*} (s : Finset ι) (H : Matrix n n ℂ)
-    (A : ι → Matrix n n ℂ) (k : ℕ) :
-    (GaussianFilter.commutatorCLM H ^ k) (∑ i ∈ s, A i) = ∑ i ∈ s,
-        (GaussianFilter.commutatorCLM H ^ k) (A i) := by
-  induction k with
-  | zero => simp
-  | succ k ih => simp only [commutatorCLM_pow_succ_apply, ih, Finset.mul_sum, Finset.sum_mul,
-      ← Finset.sum_sub_distrib]
 
 /-- `ad_Hᵏ(H) = 0` for `k ≥ 1`. -/
 theorem commutatorCLM_pow_self_succ (H : Matrix n n ℂ) (k : ℕ) :
@@ -149,7 +143,7 @@ theorem posSemidef_sub_card_smul_of_conj {ι : Type*} [Fintype ι] (U : ι → M
     rw [Finset.sum_comm, ← hHdef, add_eq_left]
     refine Finset.sum_eq_zero fun k _ ↦ ?_
     rw [← Finset.smul_sum]
-    simp only [commutatorCLM_pow_conj (hU _) (hcomm _), ← commutatorCLM_pow_sum, ← hHdef,
+    simp only [commutatorCLM_pow_conj (hU _) (hcomm _), ← map_sum, ← hHdef,
       commutatorCLM_pow_self_succ, smul_zero]
   have hconj1 : ∑ i, U i * ((c : ℂ) • (1 : Matrix n n ℂ)) * (U i)ᴴ =
       ((Fintype.card ι * c : ℝ) : ℂ) • 1 := by

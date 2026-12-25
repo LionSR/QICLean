@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
+public import QICLean.Init.EmptyIndex
 import Mathlib.LinearAlgebra.Basis.VectorSpace
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Equal bipartite sums of linearly independent families
@@ -37,6 +41,8 @@ Moved from TNLean, `TNLean/Algebra/OperatorSchmidt.lean` at commit `49b78ed821` 
 Changes: the namespace `TNLean.PEPS` became `LinearIndependent`, and the three statements
 about bipartite sums were renamed after their content.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

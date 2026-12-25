@@ -3,14 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Basic
-import Mathlib.LinearAlgebra.Determinant
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.LinearAlgebra.Matrix.StdBasis
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.UnitaryGroup
+module
+
+public import QICLean.Algebra.Hermitian.CornerCompression
+public import Mathlib.LinearAlgebra.Determinant
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.StdBasis
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.Analysis.Matrix.Normed
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Determinant interface and unitary channels
@@ -21,23 +25,17 @@ interface used in Wolf's determinant-rigidity argument.
 
 ## Main definitions
 
-* `ChannelDeterminant.Internal.MatrixAlg`,
-  `ChannelDeterminant.Internal.MatrixEnd` — shared internal models for the
-  ambient matrix algebra and its endomorphisms.
 * `ChannelDeterminant.Internal.MatrixBasisIndex`,
   `ChannelDeterminant.Internal.matrixSpaceBasis` — shared internal linear-algebra
   framework for the standard matrix basis.
 * `channelMatrix`, `channelDet` — the matrix representation of a channel and its
   determinant.
-* `unitaryChannel` — conjugation by a unitary matrix.
 
 ## Main statements
 
 * `channelDet_eq_linearMap_det` — `channelDet` agrees with `LinearMap.det`.
 * `channelDet_ne_zero_iff_injective`, `channelDet_ne_zero_iff_bijective` —
   determinant nonvanishing is equivalent to invertibility.
-* `channelDet_eq_zero_iff_not_bijective` — determinant zero iff the channel is
-  not bijective as a linear map.
 * `unitaryChannel_isPositiveMap`, `unitaryChannel_isCPMap`,
   `unitaryChannel_isTracePreserving`, `unitaryChannel_isChannel` — the basic
   positivity and trace-preservation facts for unitary conjugation.
@@ -50,6 +48,9 @@ interface used in Wolf's determinant-rigidity argument.
 
 quantum channel, determinant, unitary channel, matrix algebra
 -/
+
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder BigOperators Kronecker Matrix.Norms.Frobenius
 open Matrix
 
@@ -57,12 +58,6 @@ variable {d : ℕ}
 
 namespace ChannelDeterminant
 namespace Internal
-
-/-- The ambient matrix algebra `M_d(ℂ)`. -/
-abbrev MatrixAlg (d : ℕ) := Matrix (Fin d) (Fin d) ℂ
-
-/-- Endomorphisms of `M_d(ℂ)`. -/
-abbrev MatrixEnd (d : ℕ) := MatrixAlg d →ₗ[ℂ] MatrixAlg d
 
 /-- Index type for the standard basis of `M_d(ℂ)`.
 
@@ -116,12 +111,6 @@ theorem channelDet_ne_zero_iff_bijective (T : MatrixEnd d) :
     ⟨fun hT => ⟨hT, (LinearMap.injective_iff_surjective (f := T)).1 hT⟩, (·.1)⟩
   exact (channelDet_ne_zero_iff_injective (T := T)).trans hbij
 
-/-- Wolf Theorem 6.1: `det T = 0` iff `T` is not invertible as a linear map on `M_d(ℂ)`. -/
-theorem channelDet_eq_zero_iff_not_bijective (T : MatrixEnd d) :
-    channelDet T = 0 ↔ ¬ Function.Bijective T := by
-  simpa only [ne_eq, Decidable.not_not] using
-    not_congr (channelDet_ne_zero_iff_bijective (d := d) T)
-
 /-- The determinant of the identity channel is `1`. -/
 @[simp]
 theorem channelDet_id :
@@ -129,41 +118,3 @@ theorem channelDet_id :
   simp only [channelDet_eq_linearMap_det, map_one]
 
 end Determinant
-
-section Unitary
-
-/-- The unitary channel `X ↦ U X U†`. -/
-noncomputable def unitaryChannel (U : Matrix.unitaryGroup (Fin d) ℂ) : MatrixEnd d where
-  toFun X := (U : MatrixAlg d) * X * (U : MatrixAlg d)ᴴ
-  map_add' X Y := by simp only [mul_add, add_mul]
-  map_smul' a X := by simp only [mul_smul_comm, smul_mul_assoc, RingHom.id_apply]
-
-/-- Unitary conjugation is positive. -/
-theorem unitaryChannel_isPositiveMap (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    IsPositiveMap (unitaryChannel U) := by
-  intro X hX
-  simpa only [unitaryChannel, Matrix.mul_assoc, LinearMap.coe_mk, AddHom.coe_mk] using
-    hX.mul_mul_conjTranspose_same (B := (U : MatrixAlg d))
-
-/-- Unitary conjugation is completely positive, with a single Kraus operator. -/
-theorem unitaryChannel_isCPMap (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    IsCPMap (unitaryChannel U) := by
-  refine ⟨1, fun _ => (U : MatrixAlg d), ?_⟩
-  intro X
-  simp only [unitaryChannel, Fin.sum_univ_one, LinearMap.coe_mk, AddHom.coe_mk]
-
-/-- Unitary conjugation is trace-preserving. -/
-theorem unitaryChannel_isTracePreserving (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    IsTracePreservingMap (unitaryChannel U) := by
-  intro X
-  have hU : (U : MatrixAlg d)ᴴ * (U : MatrixAlg d) = 1 := by
-    simpa only [Matrix.star_eq_conjTranspose] using Matrix.UnitaryGroup.star_mul_self U
-  simpa only [unitaryChannel, Matrix.mul_assoc, LinearMap.coe_mk, AddHom.coe_mk, hU, one_mul] using
-    (Matrix.trace_mul_cycle (U : MatrixAlg d) X ((U : MatrixAlg d)ᴴ))
-
-/-- Unitary conjugation is a quantum channel. -/
-theorem unitaryChannel_isChannel (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    IsChannel (unitaryChannel U) :=
-  ⟨unitaryChannel_isCPMap U, unitaryChannel_isTracePreserving U⟩
-
-end Unitary

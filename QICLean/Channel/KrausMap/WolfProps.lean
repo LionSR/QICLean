@@ -3,11 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import QICLean.Init.EmptyIndex
 import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.Channel.KrausMap.KrausFreedom
-import Mathlib.Data.Matrix.Basis
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Algebra.BigOperators.Ring.Finset
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Tactic.NormNum.BigOperators
 
 /-!
 # Wolf Chapter 2 representation corollaries (Propositions 2.2–2.4)
@@ -40,13 +46,12 @@ Wolf's *Quantum Channels & Operations: Guided Tour*:
   outer products into rank-one self-outer-products.
 * `WolfProps.exists_eq_smul_id_of_maps_rankOne_to_span` — a linear map preserving
   every rank-one self-outer-product ray is a scalar multiple of the identity.
-* `WolfProps.linearMap_eq_id_of_fixes_rankOne` — Proposition 2.3 (linear-algebra
-  form): a linear map fixing every `vecMulVec v (star v)` is the identity.
 * `WolfProps.linearMap_eq_of_eq_on_rankOne` — two linear maps from a full matrix
   algebra into any complex module that agree on every `vecMulVec v (star v)`
   are equal.
-* `WolfProps.channel_eq_id_of_fixes_pureStates` — Proposition 2.3 (channel form):
-  a quantum channel fixing every pure-state projector is the identity.
+* `WolfProps.linearMap_eq_id_of_fixes_rankOne` — Proposition 2.3: a linear map
+  fixing every `vecMulVec v (star v)`, in particular a quantum channel fixing every
+  pure-state projector, is the identity.
 * `WolfProps.pureEnsembleDensity_eq_of_isometric_mixing` — Proposition 2.4
   (sufficient direction): isometric mixing preserves the density operator.
 * `WolfProps.exists_isometric_mixing_of_pureEnsembleDensity_eq` — Proposition 2.4
@@ -64,17 +69,15 @@ rank-one outer products span `M_D(ℂ)` over `ℂ`, obtained by specializing
 the rank-one polarization to standard-basis vectors. The Proposition 2.4
 sufficient direction is a direct algebraic computation matching the
 abstract Kraus-freedom sufficient-direction lemma
-`kraus_same_map_of_isometry_combination`; the HJW converse reduces to
-`kraus_rectangular_freedom'` by embedding each state vector as the `0`-th
-column of a `D × D` matrix (with zeros elsewhere). The density equality
-`ρ_ψ = ρ_φ` then forces the embedded Kraus families to define the same
-completely positive map `X ↦ X_{0 0} · ρ`, and reading column `0` of the resulting
-rectangular isometry recovers the vector relation `ψᵢ = ∑ⱼ Vᵢⱼ · φⱼ`.
+`kraus_same_map_of_isometry_combination`; the HJW converse is the fact that
+matrices with the same Gram matrix differ by an isometry.
 
 ## References
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Propositions 2.2–2.4][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open Matrix Finset BigOperators
@@ -213,137 +216,59 @@ theorem exists_eq_smul_id_of_maps_rankOne_to_span
   let e : Fin D → Fin D → ℂ := fun i ↦ Pi.single i 1
   let P : (Fin D → ℂ) → Matrix (Fin D) (Fin D) ℂ :=
     fun v ↦ Matrix.vecMulVec v (star v)
-  have hreal (i j : Fin D) (hij : i ≠ j) :
-      c (e i + e j) = c (e i) ∧ c (e i - e j) = c (e i) ∧
-        c (e j) = c (e i) := by
-    have hpar : P (e i + e j) + P (e i - e j) =
+  have hphase (i j : Fin D) (hij : i ≠ j) (z : ℂ) (hz : z * star z = 1) :
+      c (e i + z • e j) = c (e i) ∧ c (e i - z • e j) = c (e i) ∧ c (e j) = c (e i) := by
+    have hpar : P (e i + z • e j) + P (e i - z • e j) =
         (2 : ℂ) • P (e i) + (2 : ℂ) • P (e j) := by
       ext a b
-      simp [P, Matrix.vecMulVec_apply, Pi.star_apply, star_add, star_sub]
-      ring
+      simp only [P, Matrix.vecMulVec_apply, Matrix.add_apply, Matrix.smul_apply, Pi.add_apply,
+        Pi.sub_apply, Pi.smul_apply, Pi.star_apply, star_add, star_sub, star_mul, smul_eq_mul]
+      linear_combination 2 * e j a * star (e j b) * hz
     have hmap := congrArg T hpar
     simp only [map_add, map_smul, P, hc] at hmap
     have hii := congrFun (congrFun hmap i) i
     have hjj := congrFun (congrFun hmap j) j
     have hij' := congrFun (congrFun hmap i) j
-    simp only [star_add, Pi.star_single, star_one, star_sub, Matrix.add_apply,
-      Matrix.smul_apply, Matrix.vecMulVec_apply, Pi.add_apply, Pi.single_eq_same,
-      ne_eq, hij, not_false_eq_true, Pi.single_eq_of_ne, add_zero, mul_one,
-      smul_eq_mul, Pi.sub_apply, sub_zero, mul_zero, Pi.single_eq_of_ne', zero_add,
-      zero_sub, mul_neg, neg_neg, e] at hii hjj hij'
-    dsimp [e] at hii hjj hij' ⊢
-    constructor
-    · linear_combination (1 / (2 : ℂ)) * hii + (1 / (2 : ℂ)) * hij'
-    constructor
-    · linear_combination (1 / (2 : ℂ)) * hii - (1 / (2 : ℂ)) * hij'
-    · linear_combination (1 / (2 : ℂ)) * hii - (1 / (2 : ℂ)) * hjj
-  have himag (i j : Fin D) (hij : i ≠ j) :
-      c (e i + Complex.I • e j) = c (e i) ∧
-        c (e i - Complex.I • e j) = c (e i) := by
-    have hpar : P (e i + Complex.I • e j) + P (e i - Complex.I • e j) =
-        (2 : ℂ) • P (e i) + (2 : ℂ) • P (e j) := by
-      ext a b
-      simp [P, Matrix.vecMulVec_apply, Pi.star_apply, star_add, star_sub]
-      ring_nf
-      rw [Complex.I_sq]
-      ring
-    have hmap := congrArg T hpar
-    simp only [map_add, map_smul, P, hc] at hmap
-    have hii := congrFun (congrFun hmap i) i
-    have hij' := congrFun (congrFun hmap i) j
-    simp only [star_add, Pi.star_single, star_one, star_smul, RCLike.star_def,
-      Complex.conj_I, neg_smul, star_sub, sub_neg_eq_add, Matrix.add_apply,
-      Matrix.smul_apply, Matrix.vecMulVec_apply, Pi.add_apply, Pi.single_eq_same,
-      Pi.smul_apply, ne_eq, hij, not_false_eq_true, Pi.single_eq_of_ne, smul_eq_mul,
-      mul_zero, add_zero, Pi.neg_apply, neg_zero, mul_one, Pi.sub_apply, sub_zero,
-      Pi.single_eq_of_ne', zero_add, mul_neg, one_mul, e] at hii hij'
-    dsimp [e] at hii hij' ⊢
-    have heq : c (e i + Complex.I • e j) =
-        c (e i - Complex.I • e j) := by
-      dsimp [e]
-      have hI := Complex.I_mul_I
-      linear_combination Complex.I * hij' -
-        (c (Pi.single i 1 - Complex.I • Pi.single j 1) -
-          c (Pi.single i 1 + Complex.I • Pi.single j 1)) * hI
-    constructor
-    · linear_combination (1 / (2 : ℂ)) * hii + (1 / (2 : ℂ)) * heq
-    · linear_combination (1 / (2 : ℂ)) * hii - (1 / (2 : ℂ)) * heq
+    simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.vecMulVec_apply, Pi.add_apply,
+      Pi.sub_apply, Pi.smul_apply, Pi.star_apply, smul_eq_mul, star_add, star_sub, star_mul,
+      e, Pi.single_eq_same, Pi.single_eq_of_ne hij, Pi.single_eq_of_ne hij.symm, star_one,
+      star_zero] at hii hjj hij'
+    change _ = c (Pi.single i 1) ∧ _ = c (Pi.single i 1) ∧ c (Pi.single j 1) = c (Pi.single i 1)
+    have heq : c (e i + z • e j) = c (e i - z • e j) := by
+      linear_combination z * hij' - (c (e i + z • e j) - c (e i - z • e j)) * hz
+    refine ⟨?_, ?_, ?_⟩
+    · linear_combination (1 / 2 : ℂ) * hii + (1 / 2 : ℂ) * heq
+    · linear_combination (1 / 2 : ℂ) * hii - (1 / 2 : ℂ) * heq
+    · linear_combination (1 / 2 : ℂ) * hii - (1 / 2 : ℂ) * hjj +
+        (1 / 2 : ℂ) * (c (e i + z • e j) + c (e i - z • e j)) * hz
+  have hI : Complex.I * star Complex.I = 1 := by simp
   let i₀ : Fin D := ⟨0, Nat.pos_of_ne_zero hD⟩
   have hbasis (i : Fin D) : c (e i) = c (e i₀) := by
-    by_cases hi : i = i₀
-    · subst i
-      rfl
-    · exact (hreal i i₀ hi).2.2.symm
+    rcases eq_or_ne i₀ i with rfl | hi
+    · rfl
+    · exact (hphase i₀ i hi 1 (by simp)).2.2
   have hunit (i j : Fin D) :
       T (Matrix.vecMulVec (e i) (star (e j))) =
         c (e i₀) • Matrix.vecMulVec (e i) (star (e j)) := by
-    by_cases hij : i = j
-    · subst j
-      rw [hc, hbasis]
-    · have hpol := congrArg T (vecMulVec_star_eq_polarization (e i) (e j))
-      simp only [map_smul, map_sub, map_add, hc] at hpol
-      rw [(hreal i j hij).1, (hreal i j hij).2.1,
-        (himag i j hij).1, (himag i j hij).2] at hpol
-      have hmul : (4 : ℂ) • T (Matrix.vecMulVec (e i) (star (e j))) =
-          (4 : ℂ) • (c (e i) • Matrix.vecMulVec (e i) (star (e j))) := by
-        rw [hpol]
-        ext a b
-        simp [Matrix.vecMulVec_apply, Pi.star_apply, star_add, star_sub]
-        ring_nf
-        rw [Complex.I_sq]
-        ring
-      have h4 : (4 : ℂ) ≠ 0 := by norm_num
-      rw [← hbasis i]
-      exact smul_right_injective _ h4 hmul
-  refine ⟨c (e i₀), ?_⟩
-  refine LinearMap.ext fun M ↦ ?_
-  change T M = c (e i₀) • M
-  refine Matrix.induction_on' M ?_ ?_ ?_
-  · simp
-  · intro p q hp hq
-    rw [map_add, hp, hq, smul_add]
-  · intro i j a
-    have hsingle : (Matrix.single i j a : Matrix (Fin D) (Fin D) ℂ) =
-        a • Matrix.vecMulVec (e i) (star (e j)) := by
-      have hstar : (star (e j) : Fin D → ℂ) = e j := by
-        ext k
-        simp [e, Pi.single_apply, Pi.star_apply]
-      rw [hstar]
-      change Matrix.single i j a =
-        a • Matrix.vecMulVec (Pi.single i 1) (Pi.single j 1)
-      rw [← Matrix.single_eq_single_vecMulVec_single (i := i) (j := j)]
-      ext p q
-      simp [Matrix.single_apply]
-    rw [hsingle, map_smul, hunit]
-    simp only [smul_smul]
-    rw [mul_comm a]
+    rcases eq_or_ne i j with rfl | hij
+    · rw [hc, hbasis]
+    · refine smul_right_injective _ (show (4 : ℂ) ≠ 0 by norm_num) ?_
+      have h₁ := hphase i j hij 1 (by simp)
+      have h₂ := hphase i j hij Complex.I hI
+      rw [one_smul] at h₁
+      change (4 : ℂ) • T _ = (4 : ℂ) • c (e i₀) • _
+      rw [smul_comm, ← map_smul, vecMulVec_star_eq_polarization]
+      simp only [map_sub, map_add, map_smul, hc, h₁.1, h₁.2.1, h₂.1, h₂.2.1, hbasis i,
+        smul_sub, smul_add, smul_comm Complex.I]
+  refine ⟨c (e i₀), Matrix.ext_linearMap _ fun i j ↦ LinearMap.ext_ring ?_⟩
+  have hsingle : Matrix.single i j (1 : ℂ) = Matrix.vecMulVec (e i) (star (e j)) := by
+    rw [Matrix.single_eq_single_vecMulVec_single, show star (e j) = e j by simp [e]]
+  change T (Matrix.single i j 1) = c (e i₀) • Matrix.single i j 1
+  rw [hsingle, hunit]
 
 section Prop23
 
 variable (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-
-/-- **Proposition 2.3 (Wolf), linear-algebra form**: a linear map fixing every
-rank-one self-outer-product `vecMulVec v (star v)` is the identity map.
-
-This captures "no information without disturbance" at the algebra level:
-the rank-one self-outer-products span `M_D(ℂ)` over `ℂ`, so a linear map
-agreeing with the identity on this spanning set equals the identity. -/
-theorem linearMap_eq_id_of_fixes_rankOne
-    (hT : ∀ v : Fin D → ℂ, T (Matrix.vecMulVec v (star v)) =
-                                    Matrix.vecMulVec v (star v)) :
-    T = LinearMap.id := by
-  obtain ⟨c, hc⟩ := exists_eq_smul_id_of_maps_rankOne_to_span (D := D) T fun v ↦
-    ⟨1, by simpa using hT v⟩
-  by_cases hD : D = 0
-  · subst D
-    exact Subsingleton.elim _ _
-  let i₀ : Fin D := ⟨0, Nat.pos_of_ne_zero hD⟩
-  have hfix := hT (Pi.single i₀ (1 : ℂ))
-  rw [hc] at hfix
-  have hii := congrFun (congrFun hfix i₀) i₀
-  have hc_one : c = 1 := by
-    simpa [Matrix.vecMulVec_apply, Pi.star_apply, i₀] using hii
-  simpa [hc_one] using hc
 
 /-- Two complex-linear maps from a full matrix algebra into an arbitrary complex module
 are equal if they agree on every rank-one self-outer-product `vecMulVec v (star v)`.
@@ -384,16 +309,17 @@ theorem linearMap_eq_of_eq_on_rankOne
       simp [Matrix.single_apply]
     rw [hsingle, map_smul, map_smul, houter]
 
-/-- **Proposition 2.3 (Wolf), pure-state form**: any linear map (in particular any
-quantum channel) leaving every pure-state projector `vecMulVec v (star v)`
-invariant is the identity. This is the standard "no information without
-disturbance" statement in quantum information theory, phrased directly in
-terms of pure-state projectors. -/
-theorem channel_eq_id_of_fixes_pureStates
+/-- **Proposition 2.3 (Wolf), linear-algebra form**: a linear map fixing every
+rank-one self-outer-product `vecMulVec v (star v)` is the identity map.
+
+This captures "no information without disturbance" at the algebra level:
+the rank-one self-outer-products span `M_D(ℂ)` over `ℂ`, so a linear map
+agreeing with the identity on this spanning set equals the identity. -/
+theorem linearMap_eq_id_of_fixes_rankOne
     (hT : ∀ v : Fin D → ℂ, T (Matrix.vecMulVec v (star v)) =
                                     Matrix.vecMulVec v (star v)) :
     T = LinearMap.id :=
-  linearMap_eq_id_of_fixes_rankOne T hT
+  linearMap_eq_of_eq_on_rankOne T LinearMap.id hT
 
 end Prop23
 
@@ -478,14 +404,9 @@ The cardinality hypothesis is what makes `V` a tall isometry
 (`Vᴴ V = 1`, i.e. orthonormal columns). The symmetric case
 `card ι₁ ≤ card ι₂` is obtained by swapping the roles of `ψ` and `φ`.
 
-The proof reduces to rectangular Kraus freedom
-`kraus_rectangular_freedom'`. Embed each vector `ψᵢ`, `φⱼ` as the
-`0`-th column of a `D × D` matrix (zeros elsewhere). For any square
-input `X`, the embedded Kraus sandwiches evaluate entry-wise to
-`X_{0 0} • ρ`; the density equality therefore forces the two Kraus
-families to define the same CP map. Rectangular Kraus freedom supplies
-an isometry `V` relating them, and reading off column `0` of
-`Kᵢ = ∑ⱼ Vᵢⱼ • Lⱼ` recovers the vector relation. -/
+The density operators are the transposed Gram matrices of the matrices with
+rows `ψᵢ` and `φⱼ`, and matrices with the same Gram matrix differ by an
+isometry. -/
 theorem exists_isometric_mixing_of_pureEnsembleDensity_eq
     {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂] [DecidableEq ι₂]
     (ψ : ι₁ → (Fin D → ℂ)) (φ : ι₂ → (Fin D → ℂ))
@@ -493,108 +414,13 @@ theorem exists_isometric_mixing_of_pureEnsembleDensity_eq
     (hCard : Fintype.card ι₂ ≤ Fintype.card ι₁) :
     ∃ V : Matrix ι₁ ι₂ ℂ, Vᴴ * V = 1 ∧
       ∀ i, ψ i = fun a => ∑ j, V i j * φ j a := by
-  -- Any inhabitant of `Fin D` yields the canonical column-`0` index. Factored
-  -- out once since the same `⟨0, _⟩` witness is needed both when forming the
-  -- Kraus-map equality and when reading off column `0` of the resulting
-  -- rectangular isometry; bundling the `0 < D` derivation into a single `Fin D`
-  -- auxiliary lemma avoids rebuilding `Nat.pos_of_ne_zero` at each call site.
-  let c₀_of : Fin D → Fin D :=
-    fun a => ⟨0, Nat.pos_of_ne_zero (fun hDeq => (hDeq ▸ a).elim0)⟩
-  -- Embed each vector as the `0`-th column of a `D × D` matrix. Pattern-match
-  -- on the underlying `Nat` of `Fin D` so no `0 < D` hypothesis is needed to
-  -- form the column index, and the match reduces definitionally at `⟨0, _⟩`.
-  let K : ι₁ → Matrix (Fin D) (Fin D) ℂ :=
-    fun i => Matrix.of
-      (fun a c => match c with | ⟨0, _⟩ => ψ i a | ⟨_ + 1, _⟩ => 0)
-  let L : ι₂ → Matrix (Fin D) (Fin D) ℂ :=
-    fun j => Matrix.of
-      (fun a c => match c with | ⟨0, _⟩ => φ j a | ⟨_ + 1, _⟩ => 0)
-  have hK_apply : ∀ i a c,
-      K i a c = match c with | ⟨0, _⟩ => ψ i a | ⟨_ + 1, _⟩ => 0 :=
-    fun _ _ _ => rfl
-  have hL_apply : ∀ j a c,
-      L j a c = match c with | ⟨0, _⟩ => φ j a | ⟨_ + 1, _⟩ => 0 :=
-    fun _ _ _ => rfl
-  -- Auxiliary lemma: collapse a single-column Kraus sandwich `(M * X * Mᴴ)` at
-  -- entry `(a, b)` for any single vector `v` with column-`0` encoding.
-  -- Applied to each summand below for both the `ψ` and `φ` families.
-  have sandwich_entry : ∀ (v : Fin D → ℂ) (M : Matrix (Fin D) (Fin D) ℂ)
-      (hM : ∀ a c, M a c = match c with | ⟨0, _⟩ => v a | ⟨_ + 1, _⟩ => 0)
-      (X : Matrix (Fin D) (Fin D) ℂ) (a b : Fin D) (hD : 0 < D),
-      (M * X * Mᴴ) a b = v a * X ⟨0, hD⟩ ⟨0, hD⟩ * star (v b) := by
-    intro v M hM X a b hD
-    set c₀ : Fin D := ⟨0, hD⟩
-    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, hM]
-    have inner_c : ∀ d,
-        (∑ c, (match c with | ⟨0, _⟩ => v a | ⟨_ + 1, _⟩ => (0 : ℂ)) * X c d) =
-          v a * X c₀ d := by
-      intro d
-      -- `rw` closes the main equality via its `rfl` finisher: at `c₀ = ⟨0, _⟩`
-      -- the `match` reduces definitionally. Only the two side conditions of
-      -- `Finset.sum_eq_single` remain.
-      rw [Finset.sum_eq_single c₀]
-      · intro c _ hcne
-        obtain ⟨c, hc⟩ := c
-        cases c with
-        | zero => exact absurd rfl hcne
-        | succ _ => simp
-      · intro h; exact absurd (Finset.mem_univ _) h
-    simp_rw [inner_c]
-    rw [Finset.sum_eq_single c₀]
-    · intro d _ hdne
-      obtain ⟨d, hd⟩ := d
-      cases d with
-      | zero => exact absurd rfl hdne
-      | succ _ => simp
-    · intro h; exact absurd (Finset.mem_univ _) h
-  -- The two embedded Kraus families define the same completely positive map.
-  have hKraus : ∀ X : Matrix (Fin D) (Fin D) ℂ,
-      ∑ i, K i * X * (K i)ᴴ = ∑ j, L j * X * (L j)ᴴ := by
-    intro X
-    ext a b
-    -- `a : Fin D` produces the column-`0` witness via `c₀_of`.
-    let c₀ : Fin D := c₀_of a
-    -- Compute each side as `X c₀ c₀ * ρ_v a b`, then use `hρ`.
-    have lhs_eq : (∑ i, K i * X * (K i)ᴴ) a b =
-        X c₀ c₀ * (pureEnsembleDensity ψ) a b := by
-      rw [Matrix.sum_apply]
-      have each_i : ∀ i, (K i * X * (K i)ᴴ) a b =
-          ψ i a * X c₀ c₀ * star (ψ i b) :=
-        fun i => sandwich_entry (ψ i) (K i) (hK_apply i) X a b c₀.isLt
-      simp_rw [each_i]
-      simp only [pureEnsembleDensity, Matrix.sum_apply, Matrix.vecMulVec_apply,
-        Pi.star_apply]
-      simpa only [mul_comm, mul_left_comm, mul_assoc] using
-        Fintype.sum_mul_mul_eq_mul_sum_mul (X c₀ c₀)
-          (fun i => ψ i a) (fun i => star (ψ i b))
-    have rhs_eq : (∑ j, L j * X * (L j)ᴴ) a b =
-        X c₀ c₀ * (pureEnsembleDensity φ) a b := by
-      rw [Matrix.sum_apply]
-      have each_j : ∀ j, (L j * X * (L j)ᴴ) a b =
-          φ j a * X c₀ c₀ * star (φ j b) :=
-        fun j => sandwich_entry (φ j) (L j) (hL_apply j) X a b c₀.isLt
-      simp_rw [each_j]
-      simp only [pureEnsembleDensity, Matrix.sum_apply, Matrix.vecMulVec_apply,
-        Pi.star_apply]
-      simpa only [mul_comm, mul_left_comm, mul_assoc] using
-        Fintype.sum_mul_mul_eq_mul_sum_mul (X c₀ c₀)
-          (fun j => φ j a) (fun j => star (φ j b))
-    rw [lhs_eq, rhs_eq, hρ]
-  -- Apply rectangular Kraus freedom to extract the isometry `V`.
-  obtain ⟨V, hV_iso, hV_decomp⟩ := kraus_rectangular_freedom' K L hKraus hCard
-  refine ⟨V, hV_iso, ?_⟩
-  intro i
-  funext a
-  let c₀ : Fin D := c₀_of a
-  -- At `c₀ = ⟨0, _⟩` both match branches reduce definitionally, so
-  -- `K i a c₀ = ψ i a` and `L j a c₀ = φ j a` hold by `rfl`.
-  have hKic₀ : K i a c₀ = ψ i a := rfl
-  have hLjc₀ : ∀ j, L j a c₀ = φ j a := fun _ => rfl
-  -- Read off the `(a, c₀)` entry of `K i = ∑ j, V i j • L j`.
-  have h_entry := congr_fun (congr_fun (hV_decomp i) a) c₀
-  rw [hKic₀] at h_entry
-  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, hLjc₀] at h_entry
-  exact h_entry
+  obtain ⟨V, hV, hVφ⟩ := Matrix.exists_isIsometry_mul_eq_of_conjTranspose_mul_eq
+    (Matrix.of ψ) (Matrix.of φ) (by
+      ext a b
+      simpa only [pureEnsembleDensity, Matrix.sum_apply, Matrix.vecMulVec_apply, Pi.star_apply,
+        Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply, mul_comm] using
+        congrFun (congrFun hρ b) a) hCard
+  exact ⟨V, hV, fun i ↦ funext fun a ↦ congrFun (congrFun hVφ i) a⟩
 
 /-- **Proposition 2.4 (Wolf), Hughston–Jozsa–Wootters equivalence**. Two
 pure-state ensembles `{ψᵢ}_{i ∈ ι₁}` and `{φⱼ}_{j ∈ ι₂}` with

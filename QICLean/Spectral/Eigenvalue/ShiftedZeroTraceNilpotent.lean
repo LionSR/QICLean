@@ -3,7 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
+module
+
+public import Mathlib.Algebra.Algebra.Spectrum.Basic
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+import QICLean.Algebra.Polynomial.NewtonGirard
 
 /-!
 # Shifted Zero Trace Powers Force Nilpotence
@@ -31,6 +40,8 @@ positivity, normality, or diagonalizability hypothesis is used.
 Moved from TNLean, `TNLean/MPS/MPU/Symmetry/Phases/ConjugationDeterminantInvariant.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open Polynomial

@@ -3,10 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.LinearAlgebra.Projection
+public import Mathlib.Analysis.RCLike.Basic
+public import Mathlib.Dynamics.BirkhoffSum.Average
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import QICLean.Init.EmptyIndex
 import Mathlib.Dynamics.BirkhoffSum.NormedSpace
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Projection
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.LinearAlgebra.Dimension.Localization
 
 /-!
 # Finite-dimensional mean-ergodic projection
@@ -52,6 +58,8 @@ result does not by itself establish the fixed-point structure in Wolf's Theorem 
 
 mean ergodic theorem, Cesàro average, fixed point, bounded orbit
 -/
+
+@[expose] public section
 
 open Filter Function
 open scoped Topology

@@ -1,10 +1,17 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
-import QICLean.Algebra.Hermitian.MaximallyMixed
-import QICLean.Channel.KrausMap.ChoiResidual
-import QICLean.Channel.Positive.StateMinorization
+module
+
+public import QICLean.Channel.Positive.StateMinorization
+public import QICLean.Channel.Choi.Rectangular
+import QICLean.Algebra.Hermitian.FrameOperator
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.Choi.JamiolkowskiSpectrum
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # State-level and completely positive minorization differ
@@ -17,6 +24,8 @@ The antisymmetric swap sector is an exact certificate of this obstruction.
 The channel is the positive endpoint in Datta, Holevo and Suhov,
 *Additivity for transpose depolarizing channels*, equations (5) and (6).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Kronecker
 
@@ -53,14 +62,11 @@ theorem trace_symmetricTransposeDepolarizing (A : Mat) :
 
 /-- The normalized Choi matrix of the endpoint is a positive scalar
 multiple of the sum of the identity and the swap matrix. -/
-theorem choiMatrix_symmetricTransposeDepolarizing [NeZero d] :
+theorem choiMatrix_symmetricTransposeDepolarizing :
     ChoiRectangular.choiMatrix (symmetricTransposeDepolarizing d) =
       (((q : ℝ) : ℂ) * (d : ℂ)⁻¹) • (1 + swapMatrix d) := by
   ext ⟨i, k⟩ ⟨j, l⟩
-  rw [ChoiRectangular.choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
-    MaximallyEntangled.omegaCoeff_eq_inv (Nat.pos_of_ne_zero (NeZero.ne d))]
-  rw [one_div, show Matrix.single k l ((d : ℂ)⁻¹) =
-    (d : ℂ)⁻¹ • Matrix.single k l 1 by simp, map_smul]
+  rw [ChoiRectangular.choiMatrix_apply_single]
   have ht : (Matrix.single k l (1 : ℂ)).trace = if k = l then 1 else 0 := by
     split_ifs with h
     · subst l
@@ -79,10 +85,10 @@ theorem choiMatrix_symmetricTransposeDepolarizing [NeZero d] :
   ring
 
 /-- The normalized symmetric endpoint is a quantum channel. -/
-theorem symmetricTransposeDepolarizing_isKrausCPTP [NeZero d] :
-    IsKrausCPTP (symmetricTransposeDepolarizing d) := by
-  apply isKrausCPTP_of_isKrausCP_trace_preserving
-  · apply (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef _).2
+theorem symmetricTransposeDepolarizing_isChannel :
+    IsChannel (symmetricTransposeDepolarizing d) := by
+  constructor
+  · apply (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef _).2
     rw [choiMatrix_symmetricTransposeDepolarizing]
     exact (one_add_swapMatrix_posSemidef d).smul (by positivity)
   · exact trace_symmetricTransposeDepolarizing
@@ -162,7 +168,7 @@ theorem stateMinorizationMass_symmetricTransposeDepolarizing (hd : 2 ≤ d) :
     symmetricTransposeMinorant_mem_stateMinorants
   rw [trace_symmetricTransposeMinorant] at hle
   have hup := traceMemoryCoefficient_le_one_sub_stateMinorizationMass
-    (symmetricTransposeDepolarizing_isKrausCPTP (d := d)).isKrausCP.isPositiveMap
+    (symmetricTransposeDepolarizing_isChannel (d := d)).cp.isPositiveMap
     trace_symmetricTransposeDepolarizing hτ
   rw [traceMemoryCoefficient_symmetricTransposeDepolarizing hd] at hup
   exact le_antisymm (by linarith [one_sub_dimension_mul_inv (d := d)]) hle
@@ -178,15 +184,15 @@ theorem trace_one_sub_swapMatrix_mul_kronecker_one (B : Mat) :
 /-- No nonzero positive matrix can be subtracted as a completely positive
 trace-and-prepare minorant. The antisymmetric witness annihilates the channel
 Choi matrix, but detects every nonzero positive output matrix. -/
-theorem eq_zero_of_symmetricTransposeDepolarizing_isKrausCP_residual
+theorem eq_zero_of_symmetricTransposeDepolarizing_isCPMap_residual
     (hd : 2 ≤ d) {B : Mat} (hB : B.PosSemidef)
-    (hCP : IsKrausCP (symmetricTransposeDepolarizing d - tracePrepareMap (α := Fin d) B)) :
+    (hCP : IsCPMap (symmetricTransposeDepolarizing d - tracePrepareMap (α := Fin d) B)) :
     B = 0 := by
   have : NeZero d := ⟨by omega⟩
   let F := swapMatrix d
   let C := ChoiRectangular.choiMatrix
     (symmetricTransposeDepolarizing d - tracePrepareMap (α := Fin d) B)
-  have hc : C.PosSemidef := (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef _).1 hCP
+  have hc : C.PosSemidef := (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef _).1 hCP
   have hC : C = (((q : ℝ) : ℂ) * (d : ℂ)⁻¹) • (1 + F) -
       (d : ℂ)⁻¹ • (B ⊗ₖ (1 : Mat)) := by
     change ChoiRectangular.choiMatrixLinearMap
@@ -222,13 +228,13 @@ theorem eq_zero_of_symmetricTransposeDepolarizing_isKrausCP_residual
 
 /-- The state-level and CP-order conditions differ on the same explicit
 channel: a strictly positive optimal state minorant is not CP-admissible. -/
-theorem symmetricTransposeMinorant_not_isKrausCP_residual (hd : 2 ≤ d) :
-    ¬ IsKrausCP (symmetricTransposeDepolarizing d -
+theorem symmetricTransposeMinorant_not_isCPMap_residual (hd : 2 ≤ d) :
+    ¬ IsCPMap (symmetricTransposeDepolarizing d -
       tracePrepareMap (α := Fin d) (symmetricTransposeMinorant d)) := by
   intro hCP
   have hB : (symmetricTransposeMinorant d).PosSemidef := PosSemidef.one.smul (by positivity)
   have hz :=
-    eq_zero_of_symmetricTransposeDepolarizing_isKrausCP_residual hd hB hCP
+    eq_zero_of_symmetricTransposeDepolarizing_isCPMap_residual hd hB hCP
   have ht := trace_symmetricTransposeMinorant (d := d)
   rw [hz, trace_zero, Complex.zero_re] at ht
   have hdpos : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)

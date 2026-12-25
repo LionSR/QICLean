@@ -3,31 +3,30 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Schwarz.Basic
-import QICLean.Kraus.Word
+module
+
+public import QICLean.Kraus.Word
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import Mathlib.Basic.Complex.BigOperators
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import QICLean.Channel.TransferMatrix.Basic
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import QICLean.Kraus.Injectivity
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Basic
+public import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
 import QICLean.Kraus.Tactic.Attr
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import Mathlib.Basic.Complex.BigOperators
-import Mathlib.LinearAlgebra.Matrix.Trace
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Channel.TransferMatrix.Basic
-import Mathlib.LinearAlgebra.Matrix.IsDiag
-import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Kraus.Injectivity
 import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Channel.Irreducible.Basic
-import QICLean.Channel.Schwarz.KadisonSchwarz
-import QICLean.Channel.Basic
 
 /-!
 # Transfer maps of finite Kraus families
 
-This file defines the transfer operator `transferMap` associated to a finite
-Kraus family. It proves the basic properties needed later: the evaluation formula, gauge
-covariance, and preservation of positive semidefiniteness. These results connect
-the family-level definitions to channel-theoretic arguments.
+This file proves basic properties of the finite-family transfer operator `Kraus.mapLM`:
+the evaluation formula, gauge covariance, and preservation of positive semidefiniteness.
+These results connect the family-level definitions to channel-theoretic arguments.
 
 It also contains the following results.
 
@@ -39,9 +38,11 @@ Moved from TNLean, `TNLean/MPS/MPU/Index/GeneralIndexContinuity.lean` at commit 
 
 ## Main results
 
-* `Kraus.injective_implies_irreducibleCP`, `Kraus.transferMap_isCPMap`: injectivity implies
+* `Kraus.injective_implies_irreducibleCP`: injectivity implies
   irreducibility of the transfer map, which is completely positive.
 -/
+
+@[expose] public section
 
 section Transfer
 
@@ -53,33 +54,28 @@ namespace Kraus
 
 variable {ι n : Type*} [Fintype ι] [Fintype n] [DecidableEq n]
 
-/-- The transfer operator associated to a finite Kraus family `A`:
-$$E_A(X) = \sum_i A_i X A_i^{\dagger}.$$
-
-It is the Kraus map `Kraus.mapLM` of the family. -/
-noncomputable abbrev transferMap (A : ι → Matrix n n ℂ) : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ :=
-  mapLM A
-
+omit [DecidableEq n] in
 @[kraus_transfer]
 lemma transferMap_apply (A : ι → Matrix n n ℂ) (X : Matrix n n ℂ) :
-    transferMap A X = ∑ i, A i * X * (A i)ᴴ := by
+    mapLM A X = ∑ i, A i * X * (A i)ᴴ := by
   rw [mapLM_apply, map_apply]
 
 /-- Gauge covariance of the transfer map. -/
 lemma transferMap_gauge_conj (A : ι → Matrix n n ℂ) (X : GL n ℂ) (Y : Matrix n n ℂ) :
-    transferMap (fun i => (X : Matrix n n ℂ) * A i * (X⁻¹ : Matrix n n ℂ)) Y
+    mapLM (fun i => (X : Matrix n n ℂ) * A i * (X⁻¹ : Matrix n n ℂ)) Y
       = (X : Matrix n n ℂ)
-          * transferMap A ((X⁻¹ : Matrix n n ℂ) * Y * ((X⁻¹ : Matrix n n ℂ)ᴴ))
+          * mapLM A ((X⁻¹ : Matrix n n ℂ) * Y * ((X⁻¹ : Matrix n n ℂ)ᴴ))
           * (X : Matrix n n ℂ)ᴴ := by
   classical
   simp [Finset.mul_sum, Finset.sum_mul, Matrix.mul_assoc]
 
+omit [DecidableEq n] in
 /-- Positivity of the transfer map: it maps PSD matrices to PSD matrices.
 
 This is a local family-specific auxiliary lemma; later chapters subsume it under the
 abstract completely-positive / positive-map framework. -/
 lemma transferMap_pos (A : ι → Matrix n n ℂ) {X : Matrix n n ℂ}
-    (hX : X.PosSemidef) : (transferMap A X).PosSemidef := by
+    (hX : X.PosSemidef) : (mapLM A X).PosSemidef := by
   classical
   simpa [transferMap_apply] using
     Matrix.posSemidef_sum (s := Finset.univ) (x := fun i => A i * X * (A i)ᴴ) (by
@@ -166,7 +162,6 @@ bilinear form in `B` built from the iterated transfer map and matrix units.
 This is the core algebraic identity used in the proof of
 **Proposition 3(c)→(b)** of arXiv:0909.5347 (the "quantum Wielandt" paper). -/
 theorem sum_normSq_trace_conjTranspose_mul_evalWord
-    [NeZero D]
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ)
     (B : Matrix (Fin D) (Fin D) ℂ) :
     (∑ σ : Fin n → ι,
@@ -308,12 +303,12 @@ variable {ι : Type*} [Fintype ι] {D : ℕ}
 Source: arXiv:1703.09188, Proposition IV.5, lines 747--752. -/
 theorem exists_posSemidef_trace_pair_of_transferMatrix_eq_vecMulVec
     (A : ι → Matrix (Fin D) (Fin D) ℂ) (ρ Φ : Fin D × Fin D → ℂ)
-    (hE : transferMatrix (transferMap A) = Matrix.vecMulVec ρ Φ)
+    (hE : transferMatrix (mapLM A) = Matrix.vecMulVec ρ Φ)
     (hpair : Φ ⬝ᵥ ρ = 1) :
     ∃ L R : Matrix (Fin D) (Fin D) ℂ, L.PosSemidef ∧ R.PosSemidef ∧
-      ∀ X, transferMap A X = Matrix.trace (L * X) • R := by
+      ∀ X, mapLM A X = Matrix.trace (L * X) • R := by
   classical
-  set T := transferMap A with hTdef
+  set T := mapLM A with hTdef
   have hvec : ∀ X : Matrix (Fin D) (Fin D) ℂ, (T X).vec = (Φ ⬝ᵥ X.vec) • ρ := by
     intro X
     rw [← transferMatrix_mulVec_eq, hE, Matrix.vecMulVec_mulVec]
@@ -385,8 +380,8 @@ section CPPrimitive
 
 /-! ## Injectivity implies irreducibility of the transfer map
 
-The general definitions (`IsOrthogonalProjection`, `IsIrreducibleMap`,
-`HasUniqueFixedPoint`) are stated in `QICLean.Channel.Irreducible.Basic`. The
+The general definitions (`IsOrthogonalProjection`, `IsIrreducibleMap`)
+are stated in `QICLean.Channel.Irreducible.Basic`. The
 supporting sum-of-squares matrix lemma
 `Matrix.eq_zero_of_sum_mul_conjTranspose_eq_zero` is stated in `QICLean.Algebra.Matrix.MatrixAux`.
 
@@ -406,43 +401,6 @@ variable {ι : Type*} [Fintype ι] {D : ℕ}
 
 /-! ### Connection to injectivity -/
 
-/-- The invariance condition for a projection `P` under a transfer map implies that
-each Kraus operator `Aᵢ` maps `Im(P)` into `Im(P)`, i.e., `(1 - P) * Aᵢ * P = 0`. -/
-private lemma invariance_implies_complement_zero (A : ι → Matrix (Fin D) (Fin D) ℂ)
-    (P : Matrix (Fin D) (Fin D) ℂ)
-    (hProj : IsOrthogonalProjection P)
-    (hInv : ∀ X, P * transferMap A (P * X * P) * P =
-                  transferMap A (P * X * P)) :
-    ∀ i : ι, (1 - P) * A i * P = 0 := by
-  have h1P : (1 - P) * P = 0 := IsIdempotentElem.one_sub_mul_self hProj.2
-  -- (1-P)*E(PXP) = 0 for all X
-  have h_vanish : ∀ X, (1 - P) * transferMap A (P * X * P) = 0 := by
-    intro X
-    rw [← hInv X, show (1 - P) * (P * _ * P) = ((1 - P) * P) * _ * P from by noncomm_ring,
-      h1P]; noncomm_ring
-  -- Specialise to X = 1
-  have h_EP : (1 - P) * transferMap A P = 0 := by
-    have := h_vanish 1; rwa [mul_one, hProj.2] at this
-  -- ∑ᵢ Bᵢ * Bᵢᴴ = 0 where Bᵢ = (1-P)*Aᵢ*P
-  have hPH := hProj.1.eq
-  have h1PH : (1 - P)ᴴ = 1 - P := by
-    rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, hPH]
-  have h_sum_zero : ∑ i, ((1 - P) * A i * P) * ((1 - P) * A i * P)ᴴ = 0 := by
-    have key : ∀ i : ι,
-        ((1 - P) * A i * P) * ((1 - P) * A i * P)ᴴ =
-        (1 - P) * (A i * P * (A i)ᴴ) * (1 - P) := by
-      intro i
-      rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, hPH, h1PH,
-        show (1 - P) * A i * P * (P * ((A i)ᴴ * (1 - P))) =
-          (1 - P) * A i * (P * P) * (A i)ᴴ * (1 - P) from by noncomm_ring,
-        hProj.2]; noncomm_ring
-    simp_rw [key, ← Finset.sum_mul, ← Finset.mul_sum]
-    rw [show ∑ i, A i * P * (A i)ᴴ = transferMap A P from by
-      rw [transferMap_apply], h_EP, zero_mul]
-  exact Matrix.eq_zero_of_sum_mul_conjTranspose_eq_zero _ h_sum_zero
-
-/-! #### The main irreducibility theorem -/
-
 /-- If a finite matrix family `A` is injective (its matrices span the full matrix algebra),
 then its transfer map `E_A` is irreducible.
 
@@ -454,29 +412,13 @@ Since the `{Aᵢ}` span all of `M_D(ℂ)`, the linear map `M ↦ (1-P)MP` vanish
 on all matrices. Testing with single-entry matrices forces either `P = 0` or `P = 1`. -/
 theorem injective_implies_irreducibleCP (A : ι → Matrix (Fin D) (Fin D) ℂ)
     (hA : IsInjective A) :
-    IsIrreducibleMap (transferMap A) := by
+    IsIrreducibleMap (mapLM A) := by
   intro P hProj hInv
-  have h_on_A := invariance_implies_complement_zero A P hProj hInv
-  have h_all : ∀ M : Matrix (Fin D) (Fin D) ℂ, (1 - P) * M * P = 0 := by
-    intro M
-    have hM : M ∈ Submodule.span ℂ (Set.range A) := hA ▸ Submodule.mem_top
-    induction hM using Submodule.span_induction with
-    | mem x hx => obtain ⟨i, rfl⟩ := hx; exact h_on_A i
-    | zero => simp
-    | add x y _ _ hx hy => rw [show (1 - P) * (x + y) * P =
-        (1 - P) * x * P + (1 - P) * y * P from by noncomm_ring, hx, hy, add_zero]
-    | smul c x _ hx => rw [mul_smul_comm, smul_mul_assoc, hx, smul_zero]
-  classical
-  exact proj_zero_or_one_of_sandwich P h_all
-
-/-! ### The transfer map is a quantum channel -/
-
-/-- The transfer map of any finite matrix family is completely positive:
-it is defined as the Kraus map `E_A(X) = ∑ᵢ Aᵢ X Aᵢ†`. -/
-theorem transferMap_isCPMap
-    (A : ι → Matrix (Fin D) (Fin D) ℂ) :
-    IsCPMap (transferMap A) :=
-  isCPMap_mapLM A
+  have h_on_A := invariance_implies_lowerZero A P hProj hInv
+  have hle : Submodule.span ℂ (Set.range A) ≤
+      LinearMap.ker ((LinearMap.mulRight ℂ P).comp (LinearMap.mulLeft ℂ (1 - P))) :=
+    Submodule.span_le.2 (Set.range_subset_iff.2 h_on_A)
+  exact proj_zero_or_one_of_sandwich P fun M ↦ hle (hA ▸ Submodule.mem_top)
 
 /-! ### Iterated transfer map
 

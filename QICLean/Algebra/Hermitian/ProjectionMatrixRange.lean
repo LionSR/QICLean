@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.LinearAlgebra.Matrix.Hermitian
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Projection matrices and ranges in Euclidean coordinates
@@ -16,9 +18,10 @@ onto its actual range. Rectangular ranges are transported from ordinary
 function coordinates to Euclidean coordinates by the existing linear
 equivalence. These identities support ALVV, arXiv:1602.08828v2,
 Definition `d:close`, lines 469–474, and collective trimming,
-Definition `def:trimming`, lines 648–655. Matrix multiplication becomes composition of
-Euclidean linear maps (`Matrix.toEuclideanLin_mul`).
+Definition `def:trimming`, lines 648–655.
 -/
+
+@[expose] public section
 
 namespace Matrix
 
@@ -39,16 +42,6 @@ theorem range_toEuclideanLin_eq_map_range_mulVecLin {m n : Type*}
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-/-- Multiplicativity of `Matrix.toEuclideanLin`: matrix multiplication becomes
-composition of Euclidean linear maps. -/
-theorem toEuclideanLin_mul (A B : Matrix n n ℂ) :
-    toEuclideanLin (A * B) = (toEuclideanLin A).comp (toEuclideanLin B) := by
-  change Matrix.toLin (EuclideanSpace.basisFun n ℂ).toBasis
-      (EuclideanSpace.basisFun n ℂ).toBasis (A * B) = _
-  exact Matrix.toLin_mul (EuclideanSpace.basisFun n ℂ).toBasis
-    (EuclideanSpace.basisFun n ℂ).toBasis
-    (EuclideanSpace.basisFun n ℂ).toBasis A B
-
 /-- The matrix of the orthogonal projection onto the range of an actual
 orthogonal projection matrix is that same matrix. Extracted unchanged
 from the closeness event proof; used in ALVV, arXiv:1602.08828v2,
@@ -60,6 +53,21 @@ theorem projectionMatrix_range_of_isStarProjection
   obtain ⟨_, heq⟩ := isStarProjection_iff_eq_starProjection_range.mp
     (P.property.map (Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ)))
   exact (Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ)).symm_apply_eq.mpr heq.symm
+
+/-- Every subspace of `n → ℂ` is the range of a Hermitian idempotent matrix. -/
+theorem exists_isHermitian_idempotent_range_eq {n : Type*} [Fintype n] (S : Submodule ℂ (n → ℂ)) :
+    ∃ P : Matrix n n ℂ, P.IsHermitian ∧ P * P = P ∧ LinearMap.range P.mulVecLin = S := by
+  classical
+  let e := (WithLp.linearEquiv 2 ℂ (n → ℂ)).symm
+  let P := (toEuclideanCLM (n := n) (𝕜 := ℂ)).symm (S.map e.toLinearMap).starProjection
+  have hP : IsStarProjection P := isStarProjection_starProjection.map _
+  have hT : toEuclideanCLM (n := n) (𝕜 := ℂ) P = (S.map e.toLinearMap).starProjection :=
+    StarAlgEquiv.apply_symm_apply _ _
+  refine ⟨P, hP.isSelfAdjoint, hP.isIdempotentElem, ?_⟩
+  apply Submodule.map_injective_of_injective e.injective
+  rw [← range_toEuclideanLin_eq_map_range_mulVecLin]
+  exact (congrArg (fun T : _ →L[ℂ] _ ↦ LinearMap.range T.toLinearMap) hT).trans
+    (Submodule.range_starProjection _)
 
 /-- Hermitian idempotent matrices with the same range are equal.
 

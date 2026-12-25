@@ -37,59 +37,27 @@
     =\tr\bigl(A\,E(P_e^{-1}(N))\bigr)$ for every $N$.
 \end{proof}
 
-\begin{definition}[Completely positive map in rectangular Kraus form]
-    \label{def:is_kraus_cp}
-    \lean{IsKrausCP}
-    \leanok
-    A linear map $\mathcal S$ between matrix algebras is \emph{completely
-    positive in rectangular Kraus form} if there are finitely many operators
-    $A_i:H\to K$ such that
-    \begin{align}
-        \mathcal S(X)&=\sum_i A_iXA_i^\dagger.
-        \notag
-    \end{align}
-    No trace-preservation normalization is imposed.
-\end{definition}
-
-\begin{lemma}[Agreement with square-map complete positivity]
-    \label{lem:is_kraus_cp_iff_is_cp_map}
-    \lean{isKrausCP_iff_isCPMap}
-    \leanok
-    \uses{def:is_kraus_cp, def:cp_map}
-    When the input and output matrix algebras agree, rectangular Kraus complete
-    positivity is equivalent to the square-map notion of complete positivity.
-\end{lemma}
-
-\begin{proof}\leanok
-    With equal input and output spaces, both definitions ask for the same
-    family of square Kraus matrices and the same Kraus sum.
-\end{proof}
-
-\begin{lemma}[Basic properties of rectangular Kraus complete positivity]
+\begin{lemma}[Basic properties of completely positive maps]
     \label{lem:is_kraus_cp_basic}
-    \lean{IsKrausCP.map_posSemidef, IsKrausCP.map_le_map, IsKrausCPTP.isKrausCP}
+    \lean{IsCPMap.map_posSemidef, IsCPMap.map_le_map}
     \leanok
-    \uses{def:is_kraus_cp, def:is_kraus_cptp}
-    A map in rectangular Kraus form sends positive semidefinite matrices to
-    positive semidefinite matrices and preserves the L\"owner order. Every
-    trace-preserving completely positive Kraus map is a completely positive
-    Kraus map.
+    \uses{def:cp_map}
+    Every completely positive map sends positive semidefinite matrices to
+    positive semidefinite matrices and preserves the L\"owner order.
 \end{lemma}
 
 \begin{proof}\leanok
     Each congruence $X\mapsto A_iXA_i^\dagger$ sends positive semidefinite
     matrices to positive semidefinite matrices. Apply this to $Y-X\geq0$
-    to obtain order preservation. Dropping the normalization relation
-    from a trace-preserving Kraus family leaves a Kraus representation.
+    to obtain order preservation.
 \end{proof}
 
-\begin{lemma}[Sum of rectangular Kraus maps]
+\begin{lemma}[Sum of completely positive maps]
     \label{lem:is_kraus_cp_add}
-    \lean{IsKrausCP.add}
+    \lean{IsCPMap.add}
     \leanok
-    \uses{def:is_kraus_cp}
-    The sum of two completely positive maps in rectangular Kraus form is
-    completely positive in rectangular Kraus form.
+    \uses{def:cp_map}
+    The sum of two completely positive maps is completely positive.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -97,11 +65,11 @@
     their sum.
 \end{proof}
 
-\begin{lemma}[Nonnegative scaling of rectangular Kraus maps]
+\begin{lemma}[Nonnegative scaling of completely positive maps]
     \label{lem:is_kraus_cp_nonnegative_smul}
-    \lean{IsKrausCP.nonneg_smul}
+    \lean{IsCPMap.smul_nonneg}
     \leanok
-    \uses{def:is_kraus_cp}
+    \uses{def:cp_map}
     If $T$ is completely positive and $c\ge0$, then $cT$ is completely positive.
 \end{lemma}
 \begin{proof}\leanok
@@ -111,60 +79,54 @@
     \end{align}
 \end{proof}
 
-\begin{definition}[Trace-preserving completely positive map]
-    \label{def:is_kraus_cptp}
-    \lean{IsKrausCPTP}
+\begin{theorem}[Kraus resolution characterization of quantum channels]
+    \label{thm:channel_iff_kraus_normalized}
+    \lean{isChannel_iff_exists_kraus_normalized, IsChannel.exists_kraus_normalized}
     \leanok
-    A linear map $\mathcal{S}$ between matrix algebras is \emph{trace-preserving
-        completely positive} if it has a Kraus form
-    $\mathcal{S}(X)=\sum_i A_iXA_i^\dagger$ with
-    $\sum_i A_i^\dagger A_i=I$. The Kraus operators may be rectangular, so the
-    input and output dimensions need not agree.
-\end{definition}
-
-\begin{theorem}[Trace preservation completes a Kraus channel]
-    \label{thm:is_kraus_cptp_of_is_kraus_cp_trace_preserving}
-    \lean{isKrausCPTP_of_isKrausCP_trace_preserving}
-    \leanok
-    \uses{def:is_kraus_cp, def:is_kraus_cptp}
-    A completely positive map in rectangular Kraus form that preserves the
-    matrix trace is trace-preserving completely positive.
+    \uses{def:channel}
+    A linear map $\mathcal{S}:\MN{n}\to\MN{m}$ between finite matrix algebras
+    is a quantum channel if and only if it admits a rectangular Kraus
+    representation $\mathcal{S}(X)=\sum_{i=0}^{r-1} A_i X A_i^\dagger$ with
+    $A_i\in\C^{m\times n}$ resolving the identity,
+    \begin{align}
+        \sum_{i=0}^{r-1} A_i^\dagger A_i
+        &= \Id_n.
+        \notag
+    \end{align}
 \end{theorem}
 
 \begin{proof}\leanok
-    If $(A_i)_i$ is a Kraus family, trace preservation and cyclicity give
-    $\tr((\sum_i A_i^\dagger A_i)X)=\tr(X)$ for every $X$.
-    Nondegeneracy of the trace pairing implies
-    $\sum_i A_i^\dagger A_i=\Id$.
-\end{proof}
-
-\begin{theorem}[Trace preservation from a Kraus resolution]
-    \label{thm:is_kraus_cptp_trace_map}
-    \lean{IsKrausCPTP.trace_map}
-    \leanok
-    \uses{def:is_kraus_cptp}
-    Every trace-preserving completely positive map in rectangular Kraus form
-    preserves the matrix trace.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    If $\mathcal S(X)=\sum_a A_aXA_a^\dagger$ and
-    $\sum_a A_a^\dagger A_a=I$, cyclicity gives
+    \uses{thm:trace_nondeg}
+    If $\mathcal{S}$ is a quantum channel, complete positivity gives Kraus
+    operators $(A_i)_{i=0}^{r-1}$ with
+    $\mathcal{S}(X)=\sum_i A_i X A_i^\dagger$. Trace preservation and
+    cyclicity yield, for every $X\in\MN{n}$,
     \begin{align}
-        \tr\mathcal S(X)
-        &=\sum_a\tr(A_aXA_a^\dagger)
-          =\tr\left(\left(\sum_a A_a^\dagger A_a\right)X\right)
-          =\tr X.
+        \tr\left(\left(\sum_i A_i^\dagger A_i\right)X\right)
+        &= \sum_i \tr(A_i X A_i^\dagger)
+        = \tr\bigl(\mathcal{S}(X)\bigr)
+        = \tr(X),
+        \notag
+    \end{align}
+    so nondegeneracy of the trace pairing implies
+    $\sum_i A_i^\dagger A_i=\Id_n$. Conversely, if
+    $\mathcal{S}(X)=\sum_i A_i X A_i^\dagger$ with
+    $\sum_i A_i^\dagger A_i=\Id_n$, then $\mathcal{S}$ is completely positive
+    by definition and cyclicity gives
+    \begin{align}
+        \tr\bigl(\mathcal{S}(X)\bigr)
+        &= \sum_i \tr(A_i X A_i^\dagger)
+        = \tr\left(\left(\sum_i A_i^\dagger A_i\right)X\right)
+        = \tr(X).
         \notag
     \end{align}
 \end{proof}
 
 \begin{theorem}[The trace adjoint of a channel is unital]
     \label{thm:is_kraus_cptp_trace_adjoint_one}
-    \lean{IsKrausCPTP.traceAdjointMap_one}
+    \lean{IsChannel.traceAdjointMap_one}
     \leanok
-    \uses{def:is_kraus_cptp, def:trace_pairing_adjoint}
+    \uses{def:channel, def:trace_pairing_adjoint}
     If $\mathcal S:\MN{D}\to\MN{D'}$ is trace-preserving and completely
     positive, then its trace-pairing adjoint satisfies
     \begin{align}
@@ -178,8 +140,7 @@
 
 \begin{proof}
     \leanok
-    \uses{thm:trace_pairing_adjoint_identity,
-        thm:is_kraus_cptp_trace_map, thm:trace_nondeg}
+    \uses{thm:trace_pairing_adjoint_identity, def:channel, thm:trace_nondeg}
     For every $X\in\MN{D}$, trace duality and trace preservation give
     \begin{align}
         \tr\bigl(\mathcal S^*(\Id_{D'})X\bigr)
@@ -191,12 +152,12 @@
     Nondegeneracy of the trace pairing proves the identity.
 \end{proof}
 
-\begin{lemma}[Positivity preservation for Kraus maps]
+\begin{lemma}[Positivity preservation for quantum channels]
     \label{lem:is_kraus_cptp_map_pos}
-    \lean{IsKrausCPTP.map_posSemidef}
+    \lean{IsChannel.map_posSemidef}
     \leanok
-    \uses{def:is_kraus_cptp}
-    If $\mathcal S$ is trace-preserving completely positive and $X\geq0$, then
+    \uses{def:channel}
+    If $\mathcal S$ is a quantum channel and $X\geq0$, then
     $\mathcal S(X)\geq0$.
 \end{lemma}
 
@@ -338,7 +299,9 @@ the input factor is written $\tr_B$.
           \bigl(\ketbra{\Omega_d}{\Omega_d}\bigr),
         \notag
     \end{align}
-    an operator on $\C^{d'}\otimes\C^{d}$. This is the correspondence of
+    an operator on $\C^{d'}\otimes\C^{d}$ with entries
+    $\tau_{(i_1,i_2),(j_1,j_2)} = \frac{1}{d}\,(T(E_{i_2 j_2}))_{i_1 j_1}$,
+    where $E_{i_2 j_2}$ is the matrix unit. This is the correspondence of
     \cite[Proposition~2.1]{Wolf2012Quantum}.
 \end{definition}
 
@@ -438,13 +401,13 @@ the input factor is written $\tr_B$.
 
 \begin{theorem}[Complete positivity]
     \label{thm:choi_rect_cp}
-    \lean{ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef,
-        ChoiRectangular.exists_isKrausCP_of_posSemidef,
+    \lean{ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef,
+        ChoiRectangular.exists_isCPMap_of_posSemidef,
         ChoiRectangular.choiMatrix_of_kraus_posSemidef,
         ChoiRectangular.krausOfChoiDecomp, ChoiRectangular.krausOfChoiDecomp_spec,
         ChoiRectangular.exists_kraus_of_choiMatrix_eq_sum_vecMulVec}
     \leanok
-    \uses{def:choi_matrix_rect, def:is_kraus_cp}
+    \uses{def:choi_matrix_rect, def:cp_map}
     The map $T$ is completely positive, in the sense that it admits a Kraus
     representation $T(X)=\sum_{j}K_jXK_j^\dagger$ with
     $K_j\in M_{d'\times d}(\C)$, if and only if $\tau\geq0$. This is the
@@ -507,11 +470,13 @@ the input factor is written $\tr_B$.
 
 \begin{theorem}[Trace normalization]
     \label{thm:choi_rect_normalization}
-    \lean{ChoiRectangular.trace_choiMatrix}
+    \lean{ChoiRectangular.trace_choiMatrix,
+        ChoiRectangular.trace_choiMatrix_of_tracePreserving}
     \leanok
     \uses{def:choi_matrix_rect, thm:choi_rect_tp}
     The full trace of the Choi matrix is
-    $\tr(\tau)=\tr(T^*(\Id_{d'}))/d$. This is the normalization clause of
+    $\tr(\tau)=\tr(T^*(\Id_{d'}))/d$. In particular, if $d\ge1$ and $T$ is
+    trace-preserving, then $\tr(\tau)=1$. This is the normalization clause of
     \cite[Proposition~2.1]{Wolf2012Quantum}.
 \end{theorem}
 
@@ -519,6 +484,8 @@ the input factor is written $\tr_B$.
     \leanok
     Take the trace of the identity
     $\tr_A(\tau)=(T^*(\Id_{d'}))^{T}/d$ of Theorem~\ref{thm:choi_rect_tp}.
+    When $T$ is trace-preserving, $T^*(\Id_{d'})=\Id_d$ by
+    Theorem~\ref{thm:choi_rect_tp}, giving $\tr(\tau)=\tr(\Id_d)/d=1$.
 \end{proof}
 
 \begin{theorem}[Doubly-stochastic maps]
@@ -541,12 +508,12 @@ the input factor is written $\tr_B$.
 
 \begin{theorem}[Decomposition into completely positive maps]
     \label{thm:choi_rect_cp_decomposition}
-    \lean{ChoiRectangular.exists_four_isKrausCP_complexCombination,
-        ChoiRectangular.exists_two_isKrausCP_realCombination_of_hermiticityPreserving,
+    \lean{ChoiRectangular.exists_four_isCPMap_complexCombination,
+        ChoiRectangular.exists_two_isCPMap_realCombination_of_hermiticityPreserving,
         Matrix.exists_isHermitian_eq_add_smul_I,
         Matrix.IsHermitian.exists_eq_sub_posSemidef}
     \leanok
-    \uses{def:is_kraus_cp}
+    \uses{def:cp_map}
     Every linear map $T:\MN{d}\to\MN{d'}$ is a complex linear combination of
     four completely positive maps. If $T$ is Hermitian, that is
     $T(B^\dagger)=T(B)^\dagger$ for every $B\in\MN{d}$, then $T$ is a real
@@ -556,9 +523,7 @@ the input factor is written $\tr_B$.
 
 \begin{proof}
     \leanok
-    \uses{def:choi_matrix_rect, lem:choi_rect_linear,
-        thm:choi_rect_mutual_inverse, thm:choi_rect_cp,
-        thm:choi_rect_hermiticity}
+    \uses{def:choi_matrix_rect, lem:choi_rect_linear, thm:choi_rect_mutual_inverse, thm:choi_rect_cp, thm:choi_rect_hermiticity}
     The assignment $T\leftrightarrow\tau$ is linear by
     Lemma~\ref{lem:choi_rect_linear} and one-to-one by
     Theorem~\ref{thm:choi_rect_mutual_inverse}, so it suffices to decompose
@@ -590,7 +555,7 @@ the input factor is written $\tr_B$.
     \lean{ChoiRectangular.kraus_tp_iff_sum_conjTranspose_mul,
         ChoiRectangular.kraus_unital_iff_sum_mul_conjTranspose}
     \leanok
-    \uses{def:is_kraus_cp}
+    \uses{def:cp_map}
     Let $T(X)=\sum_{j=1}^{r}K_jXK_j^\dagger$ with
     $K_j\in M_{d'\times d}(\C)$. Then $T$ is trace preserving if and only
     if $\sum_j K_j^\dagger K_j=\Id_d$, and unital if and only if
@@ -612,7 +577,7 @@ the input factor is written $\tr_B$.
     \lean{Channel.HasKrausCard, Channel.HasKrausRankLE,
         Channel.choiRank, Channel.hasKrausCard_mono}
     \leanok
-    \uses{def:is_kraus_cp, def:choi_matrix_rect}
+    \uses{def:cp_map, def:choi_matrix_rect}
     A map $T:\MN{d}\to\MN{d'}$ has \emph{Kraus cardinality} $r$ if it has an
     exact $r$-operator Kraus representation. Its \emph{Kraus rank} (Choi
     rank) is the rank of its Choi matrix, $r=\operatorname{rank}(\tau)$;
@@ -624,7 +589,7 @@ the input factor is written $\tr_B$.
     \label{thm:kraus_rect_rank_minimal}
     \lean{Channel.hasKrausCard_choiRank_of_cp,
         Channel.choiRank_le_of_hasKrausCard,
-        ChoiRectangular.choiRank_isLeast_hasKrausCard_of_isKrausCP,
+        ChoiRectangular.choiRank_isLeast_hasKrausCard_of_isCPMap,
         ChoiRectangular.choiRank_le_mul}
     \leanok
     \uses{def:kraus_rank_rect, thm:choi_rect_cp}
@@ -649,7 +614,7 @@ the input factor is written $\tr_B$.
 
 \begin{theorem}[Orthogonal minimal Kraus family]
     \label{thm:kraus_rect_orthogonal}
-    \lean{ChoiRectangular.exists_kraus_orthogonal_of_isKrausCP}
+    \lean{ChoiRectangular.exists_kraus_orthogonal_of_isCPMap}
     \leanok
     \uses{def:kraus_rank_rect, thm:kraus_rect_rank_minimal}
     Every completely positive map $T:\MN{d}\to\MN{d'}$ admits a Kraus
@@ -676,7 +641,7 @@ the input factor is written $\tr_B$.
         Kraus.zeroPad_castLE,
         Kraus.sum_zeroPad}
     \leanok
-    \uses{def:is_kraus_cp}
+    \uses{def:cp_map}
     Two sets of Kraus operators $\{K_j\}$ and $\{\widetilde{K}_\ell\}$
     represent the same completely positive map if and only if there is a
     unitary $U$ with $K_j=\sum_\ell U_{j\ell}\widetilde{K}_\ell$, where the
@@ -687,9 +652,7 @@ the input factor is written $\tr_B$.
 
 \begin{proof}
     \leanok
-    \uses{thm:kraus_conjTranspose_mul_eq_of_map_eq, thm:kraus_dual_eq_of_map_eq,
-        thm:kraus_isometry_freedom_iff, thm:kraus_rectangular_freedom,
-        thm:kraus_same_map_of_isometry_combination, thm:kraus_unitary_freedom_iff}
+    \uses{thm:kraus_conjTranspose_mul_eq_of_map_eq, thm:kraus_dual_eq_of_map_eq, thm:kraus_isometry_freedom_iff, thm:kraus_rectangular_freedom, thm:kraus_same_map_of_isometry_combination, thm:kraus_unitary_freedom_iff}
     An isometric combination preserves the map by the orthogonality
     relations of the mixing matrix. Conversely, equal maps have equal
     trace-pairing adjoints, hence equal Gram matrices
@@ -771,9 +734,9 @@ the input factor is written $\tr_B$.
 
 \begin{lemma}[Flag blocks and trace preservation]
     \label{lem:kraus_flagged_operations}
-    \lean{Matrix.flaggedOperations_blocks, Matrix.flaggedOperations_isKrausCPTP}
+    \lean{Matrix.flaggedOperations_blocks, Matrix.flaggedOperations_isChannel}
     \leanok
-    \uses{def:kraus_flagged_operations, def:is_kraus_cp, def:is_kraus_cptp}
+    \uses{def:kraus_flagged_operations, def:cp_map, def:channel}
     For every $X$, $\Phi_{S,F}(X)[1]=S(X)$ and $\Phi_{S,F}(X)[0]=F(X)$.
     If $S,F$ are completely positive and
     $\tr(S(X))+\tr(F(X))=\tr(X)$ for every $X$, then $\Phi_{S,F}$ is
@@ -781,8 +744,7 @@ the input factor is written $\tr_B$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:mpdo_state_preparation_cp, lem:is_kraus_cp_comp,
-        lem:is_kraus_cp_add, thm:is_kraus_cptp_of_is_kraus_cp_trace_preserving}
+    \uses{lem:mpdo_state_preparation_cp, lem:is_kraus_cp_comp, lem:is_kraus_cp_add, def:channel}
     Selecting a diagonal flag entry eliminates the other summand.
     Tensoring with each positive flag projector $P_j$ preserves complete
     positivity. Since $\tr(P_j)=1$,
@@ -795,8 +757,7 @@ the input factor is written $\tr_B$.
     \label{def:kraus_flagged_defect_completion}
     \lean{Matrix.flaggedDefectCompletion}
     \leanok
-    \uses{def:kraus_flagged_operations, def:trace_pairing_adjoint,
-        def:trace_prepare_map, def:mpdo_single_kraus_map}
+    \uses{def:kraus_flagged_operations, def:trace_pairing_adjoint, def:trace_prepare_map, def:mpdo_single_kraus_map}
     Given a linear map $S$ and a matrix $\tau$ in its output algebra, put
     $B=(I-S^*(I))^{1/2}$ and define
     \begin{align}
@@ -807,9 +768,9 @@ the input factor is written $\tr_B$.
 
 \begin{theorem}[Rectangular and square flagged completions]
     \label{thm:kraus_flagged_defect_completion}
-    \lean{Matrix.flaggedDefectCompletion_spec, Matrix.flaggedDefectSquare_isKrausCPTP}
+    \lean{Matrix.flaggedDefectCompletion_spec, Matrix.flaggedDefectSquare_isChannel}
     \leanok
-    \uses{def:kraus_flagged_defect_completion, def:is_kraus_cp, def:is_kraus_cptp}
+    \uses{def:kraus_flagged_defect_completion, def:cp_map, def:channel}
     Suppose $S$ is completely positive and $S^*(I)\le I$. For any output
     density matrix $\tau$, the rectangular completion is completely positive
     and trace-preserving with $\Phi(X)[1]=S(X)$. If the input and output
@@ -818,9 +779,7 @@ the input factor is written $\tr_B$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:kraus_flagged_operations, thm:trace_pairing_adjoint_identity,
-        lem:mpdo_single_kraus_map_cp, lem:is_kraus_cp_comp,
-        def:trace_prepare_map}
+    \uses{lem:kraus_flagged_operations, thm:trace_pairing_adjoint_identity, lem:mpdo_single_kraus_map_cp, lem:is_kraus_cp_comp, def:trace_prepare_map}
     Since $B$ is the positive square root of $I-S^*(I)$, both failure
     operations are completely positive and have trace
     \begin{align}
@@ -835,11 +794,11 @@ the input factor is written $\tr_B$.
 
 \begin{theorem}[Probabilistic realization of prescribed state transformations]
     \label{thm:kraus_flagged_probabilistic_realization}
-    \lean{Matrix.flaggedChannel_square_of_isKrausCP,
-        Matrix.exists_flaggedChannel_of_isKrausCP,
-        Matrix.exists_flaggedChannel_of_isKrausCP_family}
+    \lean{Matrix.flaggedChannel_square_of_isCPMap,
+        Matrix.exists_flaggedChannel_of_isCPMap,
+        Matrix.exists_flaggedChannel_of_isCPMap_family}
     \leanok
-    \uses{def:kraus_flagged_defect_completion, def:is_kraus_cp, def:is_kraus_cptp}
+    \uses{def:kraus_flagged_defect_completion, def:cp_map, def:channel}
     Let $T$ be completely positive and let $E=T^*(I)\ne0$.
     With $c=\|E\|_\infty^{-1}$, the square completion with $S=cT$ is
     completely positive and trace-preserving. For arbitrary input and output
@@ -855,9 +814,7 @@ the input factor is written $\tr_B$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:kraus_flagged_defect_completion, thm:trace_pairing_adjoint_identity,
-        thm:trace_adjoint_smul, lem:is_kraus_cp_basic,
-        lem:is_kraus_cp_nonnegative_smul}
+    \uses{thm:kraus_flagged_defect_completion, thm:trace_pairing_adjoint_identity, thm:trace_adjoint_smul, lem:is_kraus_cp_basic, lem:is_kraus_cp_nonnegative_smul}
     Positivity of the adjoint gives $0\le E\le\|E\|_\infty I$, so
     $(cT)^*(I)=cE\le I$. Scaling the Kraus operators by $\sqrt c$ shows that
     $cT$ is still completely positive. Apply the square or rectangular

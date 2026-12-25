@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Order.Lattice
+module
+
+public import Mathlib.Algebra.Group.Nat.Defs
+public import Mathlib.Tactic.ToDual
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
@@ -15,9 +20,16 @@ with natural numbers `P` and `d` chosen before `n`. The class is closed under su
 products, powers and pointwise domination, which is all that assembling the running time of
 an algorithm from the costs of its steps needs.
 
-Moved from TNLean, `TNLean/Algebra/NatPolynomialBound.lean` at commit `49b78ed821` (Apache-2.0).
+This module also records the arithmetic fact `Nat.mul_self_ne_add_one` (`n² ≠ n + 1` in `ℕ`),
+used to rule out rank-one representations of fusion rings whose structure constant equation
+reads `n² = n + 1` (such as the Fibonacci fusion ring `ℤ[τ]/(τ² - τ - 1)`).
+
+Moved from TNLean, `TNLean/Algebra/NatPolynomialBound.lean` and
+`TNLean/Algebra/NatSquarePlusOne.lean` at commit `49b78ed821` (Apache-2.0).
 Changes: the predicate and its lemmas left the namespace `TNLean`.
 -/
+
+@[expose] public section
 
 /-- `f n ≤ P (n + 1) ^ d` for all `n ≥ 1`, for some natural numbers `P` and `d`. -/
 def IsNatPolynomialBounded (f : ℕ → ℕ) : Prop :=
@@ -76,3 +88,10 @@ theorem exists_one_le {f : ℕ → ℕ} (hf : IsNatPolynomialBounded f) :
 
 end IsNatPolynomialBounded
 
+/-- **No natural number satisfies `n² = n + 1`.** -/
+theorem Nat.mul_self_ne_add_one (n : ℕ) : n * n ≠ n + 1 := by
+  rcases n with _ | _ | n
+  · decide
+  · decide
+  · intro h
+    nlinarith

@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.OperatorMean.Derivative
+public import QICLean.ManyBody.Replica.BandMetric.Setup
 import QICLean.Channel.OperatorMean.LeafDerivative
-import QICLean.ManyBody.Replica.BandMetric.Proposition
+import QICLean.Channel.OperatorMean.NormDerivative
+import QICLean.ManyBody.Replica.BandMetric.States
 
 /-!
 # Measurability and uniform bounds for the entropy-gain integrand
@@ -32,6 +37,8 @@ It also contains the following results.
 * `TensorPower.ReplicaTransport.TransportData.integral_le_log_filteredNormSq_sub`: the integrated
   entropy gain.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator unitInterval
 open Matrix Set Filter Topology MeasureTheory PermutationRepresentation Entropy
@@ -159,32 +166,6 @@ theorem abs_integral_state_le (hD : D.IsAdmissible) {t : ℝ} (ht : 0 ≤ t) {k 
         rw [integral_mul_const]
         change (∫ u, Real.sinhRatioDensity (1 / 4) u) * ‖Q‖ = ‖Q‖ / 2
         rw [hm]; ring
-
-/-- The Hermitian part `(X + X^†)/2` of a matrix. -/
-def hermPart {m : Type*} (X : Matrix m m ℂ) : Matrix m m ℂ := (1 / 2 : ℂ) • (X + Xᴴ)
-
-omit [Fintype V] [DecidableEq V] [∀ v, NeZero (n v)] [Fintype H] [DecidableEq H]
-  [∀ h, Fintype (C h)] [∀ h, DecidableEq (C h)] in
-theorem isHermitian_hermPart {m : Type*} (X : Matrix m m ℂ) : (hermPart X).IsHermitian := by
-  rw [hermPart, IsHermitian, conjTranspose_smul, conjTranspose_add, conjTranspose_conjTranspose,
-    add_comm]
-  congr 1
-  simp
-
-omit [Fintype V] [DecidableEq V] [∀ v, NeZero (n v)] [Fintype H] [DecidableEq H]
-  [∀ h, Fintype (C h)] [∀ h, DecidableEq (C h)] in
-/-- Against a Hermitian matrix, a matrix and its Hermitian part have the same real trace
-pairing. -/
-theorem re_trace_mul_hermPart {m : Type*} [Fintype m] {ρ : Matrix m m ℂ} (hρ : ρ.IsHermitian)
-    (X : Matrix m m ℂ) : (ρ * hermPart X).trace.re = (ρ * X).trace.re := by
-  have h1 : (ρ * Xᴴ).trace = star (ρ * X).trace := by
-    rw [← trace_conjTranspose (ρ * X), conjTranspose_mul, hρ.eq]
-    exact trace_mul_comm _ _
-  rw [hermPart, Matrix.mul_smul, trace_smul, Matrix.mul_add, trace_add, h1, smul_eq_mul,
-    Complex.mul_re, Complex.add_re, Complex.add_im, Complex.star_def, Complex.conj_re,
-    Complex.conj_im]
-  norm_num
-  ring
 
 end TensorPower.ReplicaTransport.TransportData
 

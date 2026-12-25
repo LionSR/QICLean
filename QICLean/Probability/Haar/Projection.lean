@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.Haar.UnitaryHaar
-import QICLean.Probability.Gaussian.Basic
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import QICLean.Probability.Haar.UnitaryHaar
+public import QICLean.Probability.Gaussian.Basic
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Projection of a unit vector onto a Haar-random coordinate subspace
@@ -41,6 +43,8 @@ under left multiplication, and the event is invariant under nonzero scalings.
   `Submodule.starProjection_randomSubspace_eq_sum_rankOne` — the random subspace is the span of
   the rotated basis vectors, and its projection is their rank-one sum.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Matrix
 open scoped ENNReal
@@ -125,18 +129,12 @@ variable [DecidableEq ι]
 /-- The action of a unitary matrix on Euclidean space, as a linear isometry. -/
 def unitaryAction (U : unitaryGroup ι ℂ) : EuclideanSpace ℂ ι ≃ₗᵢ[ℂ] EuclideanSpace ℂ ι :=
   Unitary.linearIsometryEquiv
-    ⟨toEuclideanCLM (n := ι) (𝕜 := ℂ) (U : Matrix ι ι ℂ), Unitary.map_mem _ U.2⟩
-
-theorem ofLp_unitaryAction (U : unitaryGroup ι ℂ) (y : EuclideanSpace ℂ ι) :
-    (unitaryAction U y).ofLp = (U : Matrix ι ι ℂ) *ᵥ y.ofLp := rfl
+    ⟨toEuclideanCLM (n := ι) (𝕜 := ℂ) (U : Matrix ι ι ℂ), Unitary.map_mem _ U.property⟩
 
 /-- The action of `Uᴴ` on Euclidean space, as a real linear isometry. -/
 def starAction (U : unitaryGroup ι ℂ) : EuclideanSpace ℂ ι ≃ₗᵢ[ℝ] EuclideanSpace ℂ ι :=
   { (unitaryAction U⁻¹).toLinearEquiv.restrictScalars ℝ with
     norm_map' := (unitaryAction U⁻¹).norm_map }
-
-theorem ofLp_starAction (U : unitaryGroup ι ℂ) (y : EuclideanSpace ℂ ι) :
-    (starAction U y).ofLp = star (U : Matrix ι ι ℂ) *ᵥ y.ofLp := rfl
 
 /-- A unitary matrix carries any unit vector to any other. -/
 theorem exists_unitary_mulVec_eq {x z : EuclideanSpace ℂ ι} (hx : ‖x‖ = 1) (hz : ‖z‖ = 1) :
@@ -158,7 +156,7 @@ theorem exists_unitary_mulVec_eq {x z : EuclideanSpace ℂ ι} (hx : ‖x‖ = 1
     simp [f]
   let u := Unitary.linearIsometryEquiv.symm f
   refine ⟨⟨(toEuclideanCLM (n := ι) (𝕜 := ℂ)).symm
-    (u : EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι), Unitary.map_mem _ u.2⟩, ?_⟩
+    (u : EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι), Unitary.map_mem _ u.property⟩, ?_⟩
   rw [← ofLp_toEuclideanCLM]
   simp only [StarAlgEquiv.apply_symm_apply]
   exact congrArg WithLp.ofLp hf
@@ -350,7 +348,7 @@ noncomputable def basisEmbedding (b : OrthonormalBasis ι ℂ W) :
 omit [FiniteDimensional ℂ M] [DecidableEq ι] in
 theorem basisEmbedding_mem (b : OrthonormalBasis ι ℂ W) (x : EuclideanSpace ℂ ι) :
     basisEmbedding b x ∈ W :=
-  (b.repr.symm x).2
+  (b.repr.symm x).property
 
 /-- The random subspace of Lemma `l:rs`: the image of the coordinate subspace of `A` under the
 unitary `U`, carried into `W` by the orthonormal basis `b`. For `U` distributed by the Haar
@@ -378,6 +376,20 @@ theorem finrank_randomSubspace (b : OrthonormalBasis ι ℂ W) (A : Finset ι)
     LinearEquiv.finrank_map_eq, coordinateSubspace, Set.image_eq_range,
     finrank_span_eq_card hli]
   simp
+
+omit [FiniteDimensional ℂ M] in
+/-- Carrying the basis along a linear isometric equivalence carries the random subspace along
+with it. -/
+theorem randomSubspace_map_linearIsometryEquiv {M' : Type*} [NormedAddCommGroup M']
+    [InnerProductSpace ℂ M'] (b : OrthonormalBasis ι ℂ W) (I : M ≃ₗᵢ[ℂ] M') (A : Finset ι)
+    (U : unitaryGroup ι ℂ) :
+    randomSubspace (b.map (LinearIsometryEquiv.submoduleMap W I)) A U =
+      (randomSubspace b A U).map I.toLinearMap := by
+  have hEmb : (basisEmbedding (b.map (LinearIsometryEquiv.submoduleMap W I))).toLinearMap =
+      I.toLinearMap.comp (basisEmbedding b).toLinearMap := by
+    ext x
+    rfl
+  simp only [randomSubspace, hEmb, Submodule.map_comp]
 
 end Submodule
 

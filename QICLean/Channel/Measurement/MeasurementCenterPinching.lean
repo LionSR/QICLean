@@ -1,9 +1,12 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.CoordinateBlockPinching
-import QICLean.Channel.POVM.ProjectiveDiameter
+module
+
+public import QICLean.Analysis.TraceNorm.CoordinateBlockPinching
+public import QICLean.Channel.POVM.ProjectiveDiameter
 import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 
 /-!
@@ -15,6 +18,8 @@ holds for each joint input separately and therefore works uniformly over
 reference dimensions. It preserves any prescribed real trace and sends
 density centers to diagonal density centers.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators ComplexOrder Matrix
@@ -102,21 +107,21 @@ real diagonal cannot increase the error. This uses one center projection
 independent of the state and the reference dimension. -/
 theorem referenceReplacement_realDiagonalCenter_le (E : POVM d n)
     (ζ : Mat n) {ρ : Joint d k} (hρ : ρ.PosSemidef) :
-    rectangularTraceNorm (tensorMapId (effectReadoutMap E.ops) ρ -
+    traceNorm (tensorMapId (effectReadoutMap E.ops) ρ -
       tensorMapId (tracePrepareMap (α := Fin d) (realDiagonalCenter ζ)) ρ) ≤
-    rectangularTraceNorm (tensorMapId (effectReadoutMap E.ops) ρ -
+    traceNorm (tensorMapId (effectReadoutMap E.ops) ρ -
       tensorMapId (tracePrepareMap (α := Fin d) ζ) ρ) := by
-  have hT := effectReadoutMap_isKrausCPTP_of_POVM E
+  have hT := effectReadoutMap_isChannel_of_POVM E
   have hH : (tensorMapId (effectReadoutMap E.ops) ρ).IsHermitian := by
-    exact ((tensorMapIdLM_isKrausCPTP hT).map_posSemidef hρ).isHermitian
+    exact ((tensorMapIdLM_isChannel hT).map_posSemidef hρ).isHermitian
   rw [tensorMapId_tracePrepareMap_realDiagonalCenter ζ hρ.isHermitian]
-  exact rectangularTraceNorm_sub_hermitian_coordinateBlockPinch_le Prod.fst hH
+  exact traceNorm_sub_hermitian_coordinateBlockPinch_le Prod.fst hH
     (coordinateBlockPinch_tensorMapId_effectReadoutMap E.ops ρ) _
 
 /-- A replacement bound uniform in the reference register and joint density input. -/
 def FiniteReferenceReadoutBound (E : POVM d n) (ζ : Mat n) (C : ℝ) : Prop :=
   ∀ (k : ℕ) (ρ : Joint d k), ρ.PosSemidef → ρ.trace = 1 →
-    rectangularTraceNorm (tensorMapId (effectReadoutMap E.ops) ρ -
+    traceNorm (tensorMapId (effectReadoutMap E.ops) ρ -
       tensorMapId (tracePrepareMap (α := Fin d) ζ) ρ) ≤ C
 
 /-- A finite-reference bound survives projection of the center to its

@@ -1,5 +1,30 @@
 /-
+Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
+-/
+module
+
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import QICLean.Analysis.TensorProduct.ProductSource
+import Mathlib.Probability.Distributions.Gaussian.Fernique
+
+/-!
+# Circular complex Gaussian coordinates
+
+The canonical finite family consists of independent real Gaussian coordinates,
+paired as `(x + I * y) / sqrt 2`. This is the normalization in
+*Polynomial PEPS approximation of gapped square-grid ground states*,
+`04-compression.tex:279–340`, equations `compression-random-source` and
+`compression-gaussian-covariance`.
+
+The real fourth-moment polarization used below is adapted from the upstream
+proofs listed under Provenance below. The scalar MGF derivative proof and the
+complex-coordinate construction are new.
+
+## Provenance
+
 Assisted-by: OpenAI Codex (GPT-6).
 
 This file includes modified proof material from openai/math, commit
@@ -15,25 +40,8 @@ proved the scalar fourth moment directly from Mathlib's Gaussian MGF,
 and added complex linear combinations and circular-complex coordinates.
 The covariance results in Covariance.lean are new proofs.
 -/
-import Mathlib.Probability.Distributions.Gaussian.Multivariate
-import Mathlib.Probability.Distributions.Gaussian.Fernique
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Tactic
-import QICLean.Analysis.TensorProduct.ProductSource
 
-/-!
-# Circular complex Gaussian coordinates
-
-The canonical finite family consists of independent real Gaussian coordinates,
-paired as `(x + I * y) / sqrt 2`. This is the normalization in
-*Polynomial PEPS approximation of gapped square-grid ground states*,
-`04-compression.tex:279–340`, equations `compression-random-source` and
-`compression-gaussian-covariance`.
-
-The real fourth-moment polarization used below is adapted from the upstream
-proofs listed in the file notice. The scalar MGF derivative proof and the
-complex-coordinate construction are new.
--/
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 open EuclideanSpace (complexCoordinate complexCoordinate_apply)
@@ -51,20 +59,20 @@ theorem integral_standard_real_fourth :
   have h0 (t : ℝ) : HasDerivAt f (t * f t) t := by
     convert (((hasDerivAt_id t).fun_pow 2).div_const 2).exp using 1 <;>
       dsimp [f]
-    all_goals ring
+    ring
   have h1 (t : ℝ) : HasDerivAt (fun t ↦ t * f t) ((1 + t ^ 2) * f t) t := by
     convert (hasDerivAt_id t).fun_mul (h0 t) using 1 <;> dsimp
-    all_goals ring
+    ring
   have h2 (t : ℝ) : HasDerivAt (fun t ↦ (1 + t ^ 2) * f t)
       ((3 * t + t ^ 3) * f t) t := by
     convert ((hasDerivAt_const t 1).fun_add ((hasDerivAt_id t).fun_pow 2)).fun_mul (h0 t)
       using 1 <;> dsimp
-    all_goals ring
+    ring
   have h3 (t : ℝ) : HasDerivAt (fun t ↦ (3 * t + t ^ 3) * f t)
       ((3 + 6 * t ^ 2 + t ^ 4) * f t) t := by
     convert (((hasDerivAt_id t).const_mul 3).fun_add ((hasDerivAt_id t).fun_pow 3)).fun_mul
       (h0 t) using 1 <;> dsimp
-    all_goals ring
+    ring
   have d0 : deriv f = fun t ↦ t * f t := funext fun t ↦ (h0 t).deriv
   have d1 : deriv (fun t ↦ t * f t) = fun t ↦ (1 + t ^ 2) * f t :=
     funext fun t ↦ (h1 t).deriv
@@ -113,7 +121,7 @@ theorem realField_law (a : E) :
   congr 1
   simp only [innerSL_apply_norm]
   apply NNReal.coe_injective
-  simp only [Real.coe_toNNReal', NNReal.coe_pow, coe_nnnorm,
+  simp only [Real.coe_toNNReal', NNReal.coe_pow, coe_nnNorm,
     sup_eq_left.mpr (sq_nonneg ‖a‖)]
 
 theorem integral_realField_fourth (a : E) :
@@ -164,7 +172,7 @@ theorem norm_four_eq_inner_self_sq (v : E) : ‖v‖ ^ 4 = ⟪v, v⟫ ^ 2 := by
   rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, real_inner_self_eq_norm_sq]
 
 /-- Real Isserlis formula. It applies to coincident coordinates as well as distinct ones.
-Adapted from `OAI.ClassicalGaussian.field_wick_four` at the commit in the file notice. -/
+Adapted from `OAI.ClassicalGaussian.field_wick_four` at the commit given in the module docstring. -/
 theorem integral_realField_four_eq_pairings (a b c d : E) :
     (∫ x, realField a x * realField b x * (realField c x * realField d x)
       ∂stdGaussian E) =

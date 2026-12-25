@@ -3,20 +3,23 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Central.Basic
-import Mathlib.Algebra.DirectSum.Module
+module
+
+public import Mathlib.Algebra.DirectSum.Module
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.RingTheory.Artinian.Module
+public import Mathlib.RingTheory.Jacobson.Semiprimary
+public import Mathlib.Algebra.Central.Defs
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Data.Fin.Tuple.Sort
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Matrix.Block
-import Mathlib.RingTheory.Artinian.Module
-import Mathlib.RingTheory.Jacobson.Semiprimary
+import Mathlib.RingTheory.FiniteLength
 import Mathlib.RingTheory.SimpleModule.IsAlgClosed
-import QICLean.Algebra.Matrix.MatrixReindex
 import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
 import QICLean.Algebra.MatrixAlgebra.SkolemNoether
-import QICLean.Algebra.StarSubalgebra.Factor
 
 /-!
 # Algebraic structure theorem for abstract finite-dimensional proper ⋆-algebras
@@ -40,6 +43,8 @@ C⋆-algebra corollaries (for the L² operator norm) live in
 * D. Gross, V. Nesme, H. Vogts, and R. F. Werner, *Index theory of one dimensional quantum walks
   and cellular automata*, arXiv:0910.3675, lines 1278--1282.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder DirectSum
 
@@ -81,6 +86,51 @@ theorem isSemisimpleRing_of_finite (K A : Type*) [Field K] [Ring A] [Algebra K A
     rw [hk] at hpow; exact (Submodule.mem_bot _).mp hpow⟩
 
 end IsProperStar
+
+namespace Matrix
+
+variable {m : Type*} [Fintype m] [DecidableEq m]
+
+/-- Conjugation by an invertible matrix, as an algebra automorphism of the full matrix algebra;
+the inverse is supplied as an explicit second matrix. -/
+def innerAlgEquiv {R K : Matrix m m ℂ} (hRK : R * K = 1) (hKR : K * R = 1) :
+    Matrix m m ℂ ≃ₐ[ℂ] Matrix m m ℂ where
+  toFun X := R * X * K
+  invFun X := K * X * R
+  left_inv X := by
+    change K * (R * X * K) * R = X
+    calc K * (R * X * K) * R = (K * R) * X * (K * R) := by simp [mul_assoc]
+      _ = X := by rw [hKR, one_mul, mul_one]
+  right_inv X := by
+    change R * (K * X * R) * K = X
+    calc R * (K * X * R) * K = (R * K) * X * (R * K) := by simp [mul_assoc]
+      _ = X := by rw [hRK, one_mul, mul_one]
+  map_mul' X Y := by
+    change R * (X * Y) * K = (R * X * K) * (R * Y * K)
+    calc R * (X * Y) * K = R * X * (K * R) * Y * K := by rw [hKR]; simp [mul_assoc]
+      _ = (R * X * K) * (R * Y * K) := by simp [mul_assoc]
+  map_add' X Y := by
+    simp [Matrix.mul_add, Matrix.add_mul]
+  map_smul' r X := by
+    simp only [Matrix.mul_smul, Matrix.smul_mul]
+
+@[simp]
+theorem innerAlgEquiv_apply {R K : Matrix m m ℂ} (hRK : R * K = 1) (hKR : K * R = 1)
+    (X : Matrix m m ℂ) : innerAlgEquiv hRK hKR X = R * X * K := rfl
+
+omit [DecidableEq m] in
+/-- Conjugating the rank-one matrix `v w⋆` by a matrix `H` collapses to the Hermitian form of
+`H` at `v` times the rank-one matrix `w w⋆`. -/
+theorem conjTranspose_vecMulVec_mul_mul_vecMulVec (H : Matrix m m ℂ) (v w : m → ℂ) :
+    (vecMulVec v (star w))ᴴ * H * vecMulVec v (star w) =
+      (star v ⬝ᵥ H *ᵥ v) • vecMulVec w (star w) := by
+  ext s t
+  simp only [Matrix.mul_apply, vecMulVec_apply, conjTranspose_apply, Matrix.smul_apply, smul_eq_mul,
+    Pi.star_apply, star_mul', star_star, dotProduct, mulVec, Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun q _ ↦ Finset.sum_congr rfl fun p _ ↦ by ring
+
+end Matrix
 
 namespace Matrix.IsHermitian
 
@@ -128,7 +178,8 @@ theorem posDef_or_neg_posDef_of_dotProduct_ne_zero {m : Type*} [Fintype m]
         Pi.single_eq_of_ne hij.symm, add_zero, zero_add, Complex.star_def, Complex.conj_ofReal]
       have ha2 : a * a = -hH.eigenvalues j := Real.mul_self_sqrt (by linarith)
       have hb2 : b * b = hH.eigenvalues i := Real.mul_self_sqrt (by linarith)
-      exact_mod_cast (by nlinarith : a * (hH.eigenvalues i * a) + b * (hH.eigenvalues j * b) = 0)
+      exact_mod_cast (by nlinarith only [ha2,
+        hb2] : a * (hH.eigenvalues i * a) + b * (hH.eigenvalues j * b) = 0)
     · intro k _ ⟨hki, hkj⟩; simp [x, Pi.single_eq_of_ne hki, Pi.single_eq_of_ne hkj]
     · exact fun h ↦ absurd (Finset.mem_univ i) h
     · exact fun h ↦ absurd (Finset.mem_univ j) h
@@ -367,10 +418,6 @@ instance [Algebra ℂ A] : Algebra ℂ (CentralCut p) :=
 instance [Algebra ℂ A] [StarModule ℂ A] : StarModule ℂ (CentralCut p) where
   star_smul c x := by ext; exact star_smul c x.val
 
-private theorem val_algebraMap [Algebra ℂ A] (c : ℂ) :
-    (algebraMap ℂ (CentralCut p) c).val = c • p.val := by
-  rw [Algebra.algebraMap_eq_smul_one]; rfl
-
 end CentralCut
 
 end CentralCuts
@@ -406,13 +453,6 @@ private theorem piSingle_one_mul_piSingle_one (i j : ι) :
   rw [piSingle_one_mul]; by_cases hij : i = j
   · subst hij; simp
   · simp [Pi.single_eq_of_ne hij, ite_eq_right hij]
-
-private theorem sum_piSingle_one [Fintype ι] :
-    (∑ i : ι, (Pi.single i 1 : ∀ k : ι, Matrix (Fin (d k)) (Fin (d k)) ℂ)) = 1 := by
-  funext l; rw [Finset.sum_apply, Finset.sum_eq_single l]
-  · simp
-  · intro k _ hkl; simp [Pi.single_eq_of_ne (Ne.symm hkl)]
-  · intro hl; exact absurd (Finset.mem_univ l) hl
 
 private theorem piSingle_one_ne_zero (hd : ∀ i, NeZero (d i)) (i : ι) :
     (Pi.single i 1 : ∀ k : ι, Matrix (Fin (d k)) (Fin (d k)) ℂ) ≠ 0 := fun h0 ↦ by
@@ -451,7 +491,7 @@ from a complex ⋆-algebra `A` with a proper star onto a product of nonzero comp
 every coordinate central idempotent `φ⁻¹(eᵢ)` is automatically self-adjoint.
 Source: Schumacher--Werner, arXiv:quant-ph/0405174, Proposition `Csform`, lines 2082--2098. -/
 theorem star_symm_piSingle_one_eq_self {A : Type*} [Ring A] [Algebra ℂ A] [StarRing A]
-    [StarModule ℂ A] [IsProperStar A] {ι : Type*} [DecidableEq ι]
+    [IsProperStar A] {ι : Type*} [DecidableEq ι]
     {d : ι → ℕ} (hd : ∀ i, NeZero (d i))
     (φ : A ≃ₐ[ℂ] ∀ i : ι, Matrix (Fin (d i)) (Fin (d i)) ℂ) (i : ι) :
     star (φ.symm (Pi.single i 1)) = φ.symm (Pi.single i 1) := by
@@ -515,7 +555,7 @@ private theorem centralProjOfAlgEquiv_sum [Fintype ι]
     (hs : ∀ i, star (φ.symm (Pi.single i 1)) = φ.symm (Pi.single i 1)) :
     ∑ i : ι, (centralProjOfAlgEquiv φ i (hs i)).val = 1 := φ.injective <| by
   rw [map_sum, map_one]; dsimp only [centralProjOfAlgEquiv]
-  simp_rw [AlgEquiv.apply_symm_apply]; exact sum_piSingle_one
+  simp_rw [AlgEquiv.apply_symm_apply]; exact Finset.univ_sum_single 1
 
 private noncomputable def centralCutAlgEquivOfPiEquiv
     (φ : A ≃ₐ[ℂ] ∀ i : ι, Matrix (Fin (d i)) (Fin (d i)) ℂ) (i : ι)
@@ -672,7 +712,7 @@ theorem pi_matrix_sizes_unique {K₁ K₂ : ℕ} {d₁ : Fin K₁ → ℕ} {d₂
           rw [← hsupp, AlgEquiv.apply_symm_apply, Pi.single_eq_same] }
     have hfr := f.finrank_eq
     simp only [Module.finrank_matrix, Fintype.card_fin, Module.finrank_self, mul_one] at hfr
-    nlinarith
+    nlinarith only [hfr]
   refine ⟨hK, fun i ↦ ?_⟩
   let d₂' : Fin K₁ → ℕ := fun k ↦ d₂ (k.cast hK)
   let σ : Equiv.Perm (Fin K₁) := eIdx.trans (finCongr hK).symm

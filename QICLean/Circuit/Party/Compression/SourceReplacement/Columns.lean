@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.SourceReplacement.Density
+module
+
+public import QICLean.Circuit.Party.Compression.SourceReplacement.Density
 
 /-!
 # Source columns of prepared words
@@ -16,7 +18,7 @@ Kronecker product `⊗_i T i` and the conjugated bra columns
 (`Word.sourceContraction_preparedDensityCoefficient_pure_eq_mul`). For the partial expansion of a
 source circuit along all parties on the product input `⊗_p φ_p`, the columns are those of the
 prepared source word (`SourceCircuit.partialSourceGlobalMatrix`), whose operator is the product
-over the parties of their local operations (`partialSourceGlobalMatrix_eq_piKronecker`); a word
+over the parties of their local operations; a word
 without sources inserted between ket and bra columns factors in the same way. The
 source-replaced density on the product input, and its physical partial trace, are the weighted
 sums of the mixed products of these columns; a change of the physical and discarded coordinates
@@ -33,12 +35,10 @@ of the readout conjugates the physical partial trace.
 
 * `QuantumCircuit.Party.Word.preparedDensityCoefficient_pure_eq_vecMulVec`,
   `QuantumCircuit.Party.Word.sourceContraction_preparedDensityCoefficient_pure_eq_mul`.
-* `QuantumCircuit.Party.SourceCircuit.partialSourceGlobalMatrix_eq_piKronecker`,
-  `QuantumCircuit.Party.SourceCircuit.partialSourceGlobalMatrix_mixed_word`.
+* `QuantumCircuit.Party.SourceCircuit.partialSourceGlobalMatrix_mixed_word`.
 * `QuantumCircuit.Party.SourceCircuit.sourceContraction_preparedDensityCoefficient_pure_eq_mul`,
   `QuantumCircuit.Party.SourceCircuit.sourceReplacedDensity_pure_eq_sum_actualColumns`,
-  `QuantumCircuit.Party.SourceCircuit.physicalSourceReplacedDensity_pure_eq_sum_actualColumnTraces`,
-  `QuantumCircuit.Party.SourceCircuit.partialTraceRight_kronecker_mul_actualColumns`.
+  `QuantumCircuit.Party.SourceCircuit.physicalSourceReplacedDensity_pure_eq_sum_actualColumnTraces`.
 
 ## References
 
@@ -52,6 +52,8 @@ Adapted from TNLean, `TNLean/Lattice/Compression/SourceColumnContraction.lean`,
 Changes: the coordinates of a party are its configurations, so no change of basis between source
 and party coordinates remains; the literal product source matrix is `Matrix.piKronecker`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped ComplexConjugate Kronecker
@@ -100,7 +102,7 @@ private theorem preparedMatrix_single_mulVec (v : Word (SourceInventory.slotSyst
       fun r ↦ v.pureSourceMatrix R B X ψ r a := by
   rw [preparedMatrix, ← mulVec_mulVec, SourceInventory.op_prepareSlots, slotVector_single]
   ext r
-  simp only [pureSourceMatrix, mulVec, dotProduct, mul_apply]
+  simp only [pureSourceMatrix, mulVec, dotProduct]
   refine Finset.sum_congr rfl fun z _ ↦ congrArg (_ * ·) ?_
   simp only [prepMatrix_apply, PiLp.single_apply, Equiv.trans_apply, Equiv.prodComm_apply,
     Prod.fst_swap, Prod.snd_swap, ite_mul, zero_mul]
@@ -200,17 +202,6 @@ word at the corresponding input configuration. Source: `04-compression.tex`, lin
       (partialSourceWord w φ ξ).op r (allSourceColumnEquiv w a) :=
   rfl
 
-/-- **The columns are the product over the parties of the local operations of the prepared
-source word**, including the exterior party. Source: `04-compression.tex`, lines 137–139,
-409–434 and 565–588. -/
-theorem partialSourceGlobalMatrix_eq_piKronecker (w : SourceCircuit X Y)
-    (φ : ∀ p, EuclideanSpace ℂ (X p)) (ξ : Choices (fun _ ↦ true) w) :
-    partialSourceGlobalMatrix w φ ξ =
-      (piKronecker (PartyCircuit.partyOp (partialSourceWord w φ ξ))).submatrix id
-        (allSourceColumnEquiv w) := by
-  rw [partialSourceGlobalMatrix, Word.op, PartyCircuit.op_eq_piKronecker_partyOp SourceGate.ev _
-    ((Word.isLocal_iff_sources_eq_nil _).mpr (sources_partialSourceWord w φ ξ))]
-
 /-- **A word without sources between the ket and bra columns factors over the parties** into
 the products of the local operations. Source: `04-compression.tex`, lines 279–355, 409–434 and
 565–588. -/
@@ -276,7 +267,7 @@ private theorem pureSourceMatrix_partialResidual (w : SourceCircuit X Y)
       partialSourceGlobalMatrix w φ ξ := by
   rw [partialSourceGlobalMatrix, op_partialSourceWord, Word.pureSourceMatrix]
   ext r a
-  simp only [submatrix_apply, id_eq, mul_apply]
+  simp only [submatrix_apply, id_eq]
   refine Finset.sum_congr rfl fun z _ ↦ congrArg (_ * ·) ?_
   simp only [prepMatrix_apply, Equiv.trans_apply, Equiv.prodComm_apply, Prod.fst_swap,
     Prod.snd_swap, reindex_apply, submatrix_apply, Equiv.symm_symm, kroneckerMap_apply,
@@ -317,7 +308,7 @@ theorem sourceReplacedDensity_pure_eq_sum_actualColumns (w : SourceCircuit X Y)
       ∑ ξ, ∑ ζ, (coefficient (fun _ ↦ true) w ξ * conj (coefficient (fun _ ↦ true) w ζ)) •
         ((partialSourceGlobalMatrix w φ ξ).submatrix
             (blockConfigEquiv (affectedOwner fun _ ↦ true) Y).symm id *
-          (piKronecker (fun i ↦ T (partialSlotEquiv (fun _ ↦ true) w i).1
+          (piKronecker (fun i ↦ T (partialSlotEquiv (fun _ ↦ true) w i).val
             (partialSlotChoice (fun _ ↦ true) w ξ i) (partialSlotChoice (fun _ ↦ true) w ζ i)) :
             Matrix (∀ i, (partialSlotBases (fun _ ↦ true) w).left i ×
               (partialSlotBases (fun _ ↦ true) w).right i)
@@ -335,7 +326,7 @@ theorem sourceReplacedDensity_pure_eq_sum_actualColumns (w : SourceCircuit X Y)
   rw [sourceReplacedDensity_eq_sum_sourceContraction, hin]
   refine Finset.sum_congr rfl fun ξ _ ↦ Finset.sum_congr rfl fun ζ _ ↦ congrArg (_ • ·) ?_
   rw [sourceContraction_preparedDensityCoefficient_pure_eq_mul w φ ξ ζ
-    (fun i ↦ T (partialSlotEquiv (fun _ ↦ true) w i).1 (partialSlotChoice (fun _ ↦ true) w ξ i)
+    (fun i ↦ T (partialSlotEquiv (fun _ ↦ true) w i).val (partialSlotChoice (fun _ ↦ true) w ξ i)
       (partialSlotChoice (fun _ ↦ true) w ζ i)), reindex_apply,
     conjTranspose_submatrix, ← submatrix_mul_equiv (e₂ := Equiv.refl _), ← submatrix_mul_equiv
       (e₂ := Equiv.refl _)]
@@ -356,7 +347,7 @@ theorem physicalSourceReplacedDensity_pure_eq_sum_actualColumnTraces {Phys Env :
         partialTraceRight
           (K * (partialSourceGlobalMatrix w φ ξ).submatrix
               (blockConfigEquiv (affectedOwner fun _ ↦ true) Y).symm id *
-            (piKronecker (fun i ↦ T (partialSlotEquiv (fun _ ↦ true) w i).1
+            (piKronecker (fun i ↦ T (partialSlotEquiv (fun _ ↦ true) w i).val
               (partialSlotChoice (fun _ ↦ true) w ξ i) (partialSlotChoice (fun _ ↦ true) w ζ i)) :
               Matrix (∀ i, (partialSlotBases (fun _ ↦ true) w).left i ×
                 (partialSlotBases (fun _ ↦ true) w).right i)
@@ -370,33 +361,6 @@ theorem physicalSourceReplacedDensity_pure_eq_sum_actualColumnTraces {Phys Env :
   exact (map_sum (partialTraceRightLM (α := Phys) (β := Env)) _ _).trans
     (Finset.sum_congr rfl fun ξ _ ↦ (map_sum partialTraceRightLM _ _).trans
       (Finset.sum_congr rfl fun ζ _ ↦ LinearMap.map_smul _ _ _))
-
-/-- **Changing the physical and discarded coordinates of the mixed column products**: reading the
-output through `(U ⊗ V) * K` for a matrix `U` of the physical factor and an isometry `V` of the
-discarded factor (possibly onto a larger index type) conjugates the physical partial trace by
-`U`, for every middle matrix `M`: the reduced mixed column operator does not depend on the
-coordinates of the discarded factor and changes with those of the physical factor by
-conjugation. Source: Theorem 5.2,
-`04-compression.tex`, lines 279–355, 409–434 and 565–588. -/
-theorem partialTraceRight_kronecker_mul_actualColumns {Phys Env Phys' Env' : Type}
-    [Fintype Phys] [Fintype Env] [DecidableEq Env] [Fintype Env'] (w : SourceCircuit X Y)
-    (φ : ∀ p, EuclideanSpace ℂ (X p)) (ξ ζ : Choices (fun _ ↦ true) w)
-    (K : Matrix (Phys × Env) (Config Y) ℂ) (U : Matrix Phys' Phys ℂ) (V : Matrix Env' Env ℂ)
-    (hV : Vᴴ * V = 1)
-    (M : Matrix (∀ i, (partialSlotBases (fun _ ↦ true) w).left i ×
-        (partialSlotBases (fun _ ↦ true) w).right i)
-      (∀ i, (partialSlotBases (fun _ ↦ true) w).left i ×
-        (partialSlotBases (fun _ ↦ true) w).right i) ℂ) :
-    partialTraceRight ((U ⊗ₖ V) * K * (partialSourceGlobalMatrix w φ ξ).submatrix
-          (blockConfigEquiv (affectedOwner fun _ ↦ true) Y).symm id * M *
-        ((U ⊗ₖ V) * K * (partialSourceGlobalMatrix w φ ζ).submatrix
-          (blockConfigEquiv (affectedOwner fun _ ↦ true) Y).symm id)ᴴ) =
-      U * partialTraceRight (K * (partialSourceGlobalMatrix w φ ξ).submatrix
-          (blockConfigEquiv (affectedOwner fun _ ↦ true) Y).symm id * M *
-        (K * (partialSourceGlobalMatrix w φ ζ).submatrix
-          (blockConfigEquiv (affectedOwner fun _ ↦ true) Y).symm id)ᴴ) * Uᴴ := by
-  rw [← partialTraceRight_kronecker_conj_of_right_isometry U V hV]
-  simp only [conjTranspose_mul, Matrix.mul_assoc]
 
 end SourceCircuit
 

@@ -3,12 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Dimension.Finrank
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import QICLean.Init.EmptyIndex
 import Mathlib.LinearAlgebra.GeneralLinearGroup.AlgEquiv
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import Mathlib.RingTheory.SimpleRing.Matrix
+import Mathlib.RingTheory.TwoSidedIdeal.Kernel
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # Simplicity and Skolem–Noether for matrix algebras
@@ -31,6 +36,8 @@ This file provides the "abstract algebra" ingredients for the Fundamental Theore
   and Skolem–Noether turns the resulting algebra equivalence into conjugation by an
   invertible matrix).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -102,43 +109,19 @@ theorem skolemNoether_matrix {n : Type*} [Fintype n] [DecidableEq n]
       f M = (X : Matrix n n ℂ) * M * ((X⁻¹ : GL n ℂ) : Matrix n n ℂ) := by
   classical
   let e : Matrix n n ℂ ≃ₐ[ℂ] Module.End ℂ (n → ℂ) := Matrix.toLinAlgEquiv'
-  let fEnd : Module.End ℂ (n → ℂ) ≃ₐ[ℂ] Module.End ℂ (n → ℂ) :=
-    e.symm.trans (f.trans e)
-  obtain ⟨T, hT⟩ := AlgEquiv.eq_linearEquivConjAlgEquiv (f := fEnd)
-  let X : GL n ℂ :=
-    (Matrix.GeneralLinearGroup.toLin (n := n) (R := ℂ)).symm
-      (LinearMap.GeneralLinearGroup.ofLinearEquiv T)
-  refine ⟨X, fun M => ?_⟩
-  apply e.injective
-  -- Identify `e X` and `e X⁻¹` with the linear maps of `T` and `T.symm`.
-  have hX_toLin : Matrix.GeneralLinearGroup.toLin X =
-      LinearMap.GeneralLinearGroup.ofLinearEquiv T := by simp [X]
-  have hX_lin : e (X : Matrix n n ℂ) = (T : (n → ℂ) →ₗ[ℂ] n → ℂ) := by
-    change ((Matrix.GeneralLinearGroup.toLin X : LinearMap.GeneralLinearGroup ℂ (n → ℂ)) :
-      (n → ℂ) →ₗ[ℂ] n → ℂ) = (T : (n → ℂ) →ₗ[ℂ] n → ℂ)
-    rw [hX_toLin]
-    rfl
-  have hX_lin_inv :
-      e ((X⁻¹ : GL n ℂ) : Matrix n n ℂ) = (T.symm : (n → ℂ) →ₗ[ℂ] n → ℂ) := by
-    have hX_toLin_inv : Matrix.GeneralLinearGroup.toLin (X⁻¹) =
-        LinearMap.GeneralLinearGroup.ofLinearEquiv T.symm := by
-      simp only [MulEquiv.map_inv, hX_toLin]
-      exact (LinearMap.GeneralLinearGroup.ofLinearEquiv_inv (f := T)).symm
-    change ((Matrix.GeneralLinearGroup.toLin (X⁻¹) :
-      LinearMap.GeneralLinearGroup ℂ (n → ℂ)) :
-        (n → ℂ) →ₗ[ℂ] n → ℂ) =
-      (T.symm : (n → ℂ) →ₗ[ℂ] n → ℂ)
-    rw [hX_toLin_inv]
-    rfl
-  -- Compute both sides under `e`.
-  calc e (f M)
-      = fEnd (e M) := by simp [fEnd]
-    _ = (T : (n → ℂ) →ₗ[ℂ] n → ℂ) ∘ₗ e M ∘ₗ
-          (T.symm : (n → ℂ) →ₗ[ℂ] n → ℂ) := by
-        rw [congrArg (· (e M)) hT]; simp [LinearEquiv.conjAlgEquiv_apply]
-    _ = e (X : Matrix n n ℂ) * e M * e ((X⁻¹ : GL n ℂ) : Matrix n n ℂ) := by
-        rw [← hX_lin, ← hX_lin_inv]; simp [Module.End.mul_eq_comp, LinearMap.comp_assoc]
-    _ = e ((X : Matrix n n ℂ) * M * ((X⁻¹ : GL n ℂ) : Matrix n n ℂ)) := by simp [mul_assoc]
+  obtain ⟨T, hT⟩ := (e.symm.trans (f.trans e)).eq_linearEquivConjAlgEquiv
+  have hX : e (e.symm T.toLinearMap) = T := e.apply_symm_apply _
+  have hX' : e (e.symm T.symm.toLinearMap) = T.symm := e.apply_symm_apply _
+  refine ⟨⟨e.symm T.toLinearMap, e.symm T.symm.toLinearMap, e.injective ?_, e.injective ?_⟩,
+    fun M ↦ e.injective ?_⟩
+  · rw [map_mul, hX, hX', map_one]
+    exact LinearMap.ext T.apply_symm_apply
+  · rw [map_mul, hX, hX', map_one]
+    exact LinearMap.ext T.symm_apply_apply
+  · rw [map_mul, map_mul]
+    change e (f M) = e (e.symm T.toLinearMap) * e M * e (e.symm T.symm.toLinearMap)
+    rw [hX, hX', ← e.symm_apply_apply M]
+    exact (DFunLike.congr_fun hT (e M)).trans (by simp [LinearEquiv.conjAlgEquiv_apply]; rfl)
 
 /-- Promote a multiplicative surjective $\C$-linear map
 $T : \MN{D} \to \MN{D}$ to a $\C$-algebra homomorphism. The key step is

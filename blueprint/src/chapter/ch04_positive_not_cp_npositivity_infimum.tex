@@ -57,7 +57,7 @@ Hermitian map is tested, and the set whose expectations are collected below.
         def:reduced_eig_density}
     Let $\tau$ be a Hermitian operator on $\C^{D'}\otimes\C^{D}$ with
     eigenvalues $\nu_i$, normalized eigenvectors $\phi_i$ and reduced densities
-    $\rho_i=\tr_2\ketbra{\phi_i}{\phi_i}$. Assume $D',D\ge1$, let $1\le n<D'$
+    $\rho_i=\tr_2\ketbra{\phi_i}{\phi_i}$. Assume $D',D\ge1$, let $n\ge1$
     and let $\nu_0\ge0$ be a lower bound for the positive eigenvalues, the smallest
     positive eigenvalue in \cite[Chapter~3]{Wolf2012Quantum}. Then
     \begin{align}
@@ -65,9 +65,7 @@ Hermitian map is tested, and the set whose expectations are collected below.
          & \le\inf E_n(\tau).
         \label{eq:channel_spectral_infimum_lower}
     \end{align}
-    This is \cite[Chapter~3, equation~(3.7)]{Wolf2012Quantum} for $n<D'$. The
-    indices $n\ge D'$ are Theorem~\ref{thm:spectral_infimum_top}, and the two
-    together give the equation at every $n\ge1$.
+    This is \cite[Chapter~3, equation~(3.7)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
@@ -88,7 +86,7 @@ Hermitian map is tested, and the set whose expectations are collected below.
     \uses{def:schmidt_rank_le_expectations, def:ky_fan_norm,
         def:reduced_eig_density}
     With $\tau$, $\phi_i$ and $\rho_i$ as above and $D',D\ge1$, let
-    $1\le n<D'$ and suppose every eigenvalue of $\tau$ is at most $\nu$. Then,
+    $n\ge1$ and suppose every eigenvalue of $\tau$ is at most $\nu$. Then,
     for every eigenvector index $j$,
     \begin{align}
         \inf E_n(\tau)
@@ -99,9 +97,7 @@ Hermitian map is tested, and the set whose expectations are collected below.
     unique non-positive eigenvalue $\nu_-$, which is the situation in which all
     other eigenvalues are strictly positive, gives
     $\inf E_n(\tau)\le\nu+(\nu_--\nu)\|\rho_-\|_{(n)}$, that is,
-    \cite[Chapter~3, equation~(3.8)]{Wolf2012Quantum} for $n<D'$. The indices
-    $n\ge D'$ are Theorem~\ref{thm:spectral_infimum_top}, and the two together
-    give the equation at every $n\ge1$.
+    \cite[Chapter~3, equation~(3.8)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
@@ -114,90 +110,31 @@ Hermitian map is tested, and the set whose expectations are collected below.
     $E_n(\tau)$ is at most that expectation, hence at most the right-hand side.
 \end{proof}
 
-\begin{lemma}[The Ky-Fan norm of a reduced eigenvector density at full index]
-    \label{lem:reduced_eig_density_ky_fan_top}
-    \lean{Matrix.IsHermitian.trace_reducedEigDensity,
-        Matrix.IsHermitian.kyFanNorm_reducedEigDensity_eq_one}
-    \leanok
-    \uses{def:ky_fan_norm, def:reduced_eig_density}
-    Each reduced eigenvector density has unit trace, and for $n\ge D'$ its
-    Ky-Fan $n$-norm is that trace:
-    \begin{align}
-        \tr\rho_i &= 1,
-        &
-        \|\rho_i\|_{(n)} &= 1
-        .
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    The partial trace preserves the trace, so
-    $\tr\rho_i=\tr\ketbra{\phi_i}{\phi_i}=\braket{\phi_i}{\phi_i}=1$. The Ky-Fan
-    norm sums the $n$ largest eigenvalues in descending order, and an index past
-    the dimension $D'$ contributes zero, so the sum stops growing at $n=D'$,
-    where it is the sum of all eigenvalues of $\rho_i$, that is $\tr\rho_i$.
-\end{proof}
-
 \begin{theorem}[The Schmidt-rank infimum at the top index]
     \label{thm:spectral_infimum_top}
-    \lean{Matrix.IsHermitian.sInf_schmidtRankLEExpectations_top,
-        Matrix.IsHermitian.le_sInf_schmidtRankLEExpectations_top}
+    \lean{Matrix.IsHermitian.sInf_schmidtRankLEExpectations_top}
     \leanok
-    \uses{def:schmidt_rank_le_expectations, def:ky_fan_norm,
-        def:reduced_eig_density}
+    \uses{def:schmidt_rank_le_expectations}
     Assume $D',D\ge1$. Once the Schmidt-rank bound reaches the dimension $D'$ of
-    the first tensor factor the constraint is vacuous, and each Ky-Fan norm
-    collapses to
-    $\|\rho_i\|_{(n)}=\tr\rho_i=1$. For $n\ge D'$,
+    the first tensor factor the constraint is vacuous, and for $n\ge D'$
     \begin{align}
         \inf E_n(\tau)
-         & =\nu_{\min},
+         & =\nu_{\min}.
         \label{eq:channel_spectral_infimum_top}
     \end{align}
-    which is the right-hand side of~(3.8) there, since
-    $\nu+(\nu_--\nu)\|\rho_-\|_{(n)}=\nu_-=\nu_{\min}$ when $\nu_-$ is the only
-    non-positive eigenvalue. The right-hand side of~(3.7) reads
-    $\nu_0+\sum_{i:\nu_i\le0}(\nu_i-\nu_0)$, which can be strictly weaker once
-    $\tau$ has two non-positive eigenvalues: for the spectrum $(-2,-1,3)$ with
-    $\nu_0=3$ it is $-6$ while $\nu_{\min}=-2$. It coincides with $\nu_{\min}$
-    when $\nu_0=0$ and only one eigenvalue is strictly negative. It is still a lower bound: for
-    those same $n$, and for $\nu_0\ge0$ a lower bound for the positive
-    eigenvalues as in Theorem~\ref{thm:spectral_infimum_lower_bound},
-    \begin{align}
-        \nu_0+\sum_{i:\nu_i\le0}(\nu_i-\nu_0)\|\rho_i\|_{(n)}
-         & \le\inf E_n(\tau),
-        \label{eq:channel_spectral_infimum_top_lower}
-    \end{align}
-    and~(3.7) holds at those indices as well. With
-    Theorems~\ref{thm:spectral_infimum_lower_bound}
-    and~\ref{thm:spectral_infimum_upper_bound} this covers every $n\ge1$, hence
-    the range $1\le n\le D$ of
-    \cite[Chapter~3, Proposition~3.1]{Wolf2012Quantum}, where $D$ is the
-    dimension of the second tensor factor.
+    At these indices $\|\rho_i\|_{(n)}=\tr\rho_i=1$. The right-hand side of~(3.8)
+    is then $\nu_-=\nu_{\min}$, so~(3.8) is an equality. The left-hand side
+    of~(\ref{eq:channel_spectral_infimum_lower}) can be strictly smaller than
+    $\nu_{\min}$: for the spectrum $(-2,-1,3)$ with $\nu_0=3$ it is $-6$ while
+    $\nu_{\min}=-2$.
 \end{theorem}
 
 \begin{proof}
     \leanok
     \uses{thm:spectral_bound_schmidt_rank_top,
         thm:schmidt_rank_basic_bounds,
-        lem:schmidt_rank_le_expectations_inf_exists,
-        lem:reduced_eig_density_ky_fan_top}
+        lem:schmidt_rank_le_expectations_inf_exists}
     Every vector has Schmidt rank at most $D'$, so for $n\ge D'$ the set
-    $E_n(\tau)$ is the set of expectations in all normalized vectors. By
-    Theorem~\ref{thm:spectral_bound_schmidt_rank_top} that set is bounded below
-    by $\nu_{\min}$ and contains $\nu_{\min}$, attained at an eigenvector for
-    the least eigenvalue. This gives~(\ref{eq:channel_spectral_infimum_top}).
-    For~(\ref{eq:channel_spectral_infimum_top_lower}), let $j$ be a minimizing
-    index. If $\nu_{\min}\le0$ then $j$ belongs to the summation range and
-    \begin{align}
-        \nu_0+\sum_{i:\nu_i\le0}(\nu_i-\nu_0)
-        &= \nu_{\min}+\sum_{i:\nu_i\le0,\ i\ne j}(\nu_i-\nu_0)
-        \le \nu_{\min},
-        \notag
-    \end{align}
-    every remaining summand being nonpositive. If instead every eigenvalue is
-    positive the summation range is empty and the left-hand side is
-    $\nu_0\le\nu_{\min}$.
+    $E_n(\tau)$ is the set of expectations in all normalized vectors, whose
+    minimum is $\nu_{\min}$ by Theorem~\ref{thm:spectral_bound_schmidt_rank_top}.
 \end{proof}

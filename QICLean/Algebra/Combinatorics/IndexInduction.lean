@@ -3,13 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Fin.Basic
-import Mathlib.Logic.Equiv.Fin.Rotate
-import Mathlib.Data.Nat.Order.Lemmas
+module
+
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Logic.Equiv.Fin.Rotate
+public import Mathlib.Logic.Function.Basic
+public import Batteries.Data.List.Basic
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Algebra.GroupWithZero.Nat
+public import Mathlib.Tactic.Continuity
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Data.List.Rotate
-import Mathlib.Data.List.OfFn
-import Mathlib.Logic.Function.Basic
+import Mathlib.Order.Nat
+import Mathlib.Order.SuccPred.Nat
 
 /-!
 # Induction on finite cyclic indices and on natural-number intervals
@@ -33,6 +40,8 @@ Moved from TNLean, `TNLean/MPS/Operator/DensityOperator/AreaLaw.lean` at commit 
 * `Nat.exists_dependent_sequence`: sequences with prescribed successive relations.
 -/
 
+@[expose] public section
+
 section IndexInduction
 
 /-- `finRotate` advances the value by one modulo `N`. -/
@@ -51,7 +60,7 @@ theorem cyclic_induction {m : ℕ} [NeZero m] {P : Fin m → Prop}
   induction hi : i.val generalizing i with
   | zero => obtain rfl : i = 0 := Fin.ext (by simpa using hi); exact h0
   | succ k ih =>
-    have hk : k < m := by have := i.isLt; omega
+    have hk : k < m := by omega
     have e : (⟨k, hk⟩ : Fin m) + 1 = i := by
       apply Fin.ext
       have hmod_one : 1 < m := by omega
@@ -59,7 +68,7 @@ theorem cyclic_induction {m : ℕ} [NeZero m] {P : Fin m → Prop}
         have : (1 : Fin m).val = 1 % m := Fin.val_one' m
         rw [this]; exact Nat.mod_eq_of_lt hmod_one
       rw [Fin.val_add, Fin.val_mk, hone, hi]
-      exact Nat.mod_eq_of_lt (by have := i.isLt; omega)
+      exact Nat.mod_eq_of_lt (by omega)
     rw [← e]
     exact hstep _ (ih ⟨k, hk⟩ rfl)
 

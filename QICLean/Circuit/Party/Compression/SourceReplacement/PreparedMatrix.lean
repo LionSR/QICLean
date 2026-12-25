@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Source.Common
+module
+
+public import QICLean.Circuit.Party.Source.Common
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
 import QICLean.Algebra.Matrix.MatrixDensitySum
-import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
 
 /-!
 # Words applied after prepared slots, in source coordinates
@@ -36,10 +38,7 @@ families spanning proper subspaces.
 * `QuantumCircuit.Party.SourceInventory.op_prepareSlots`,
   `QuantumCircuit.Party.SourceInventory.op_prepareSlots_sum_smul`,
   `QuantumCircuit.Party.SourceInventory.op_prepareSlots_eq_sum_single`.
-* `QuantumCircuit.Party.Word.preparedMatrix_density_sum_smul`,
-  `QuantumCircuit.Party.Word.preparedMatrix_gate_density_eq_sum_single`.
-* `QuantumCircuit.Party.Word.preparedMatrix_eq_sum_unitary`: the expansion in arbitrary
-  orthonormal endpoint bases.
+* `QuantumCircuit.Party.Word.preparedMatrix_density_sum_smul`.
 * `QuantumCircuit.Party.Word.preparedMatrix_mul_euclideanOuterProduct`.
 
 ## References
@@ -55,6 +54,8 @@ Adapted from TNLean, `TNLean/Lattice/Compression/SourceGateDensity.lean`,
 endpoint spaces are the Euclidean spaces of the slot bases, so expansions in endpoint bases are
 expansions in the coordinates of the bases; matrices are the operators themselves.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped ComplexConjugate
@@ -264,28 +265,6 @@ theorem preparedMatrix_eq_sum_single (η : ∀ i, EuclideanSpace ℂ (B.left i �
   simp only [preparedMatrix, SourceInventory.op_prepareSlots_eq_sum_single R B η X,
     Matrix.mul_sum, Matrix.mul_smul]
 
-/-- **The prepared matrix in any endpoint basis.** For matrices `W i` with `W i * (W i)ᴴ = 1`,
-for instance unitaries whose columns form orthonormal bases of the slots, the prepared matrix is
-the sum of the preparations of the columns of the `W i`, weighted by the products of the
-coordinates `(W i)ᴴ η i` of the slot vectors. Source: Theorem 5.2, `04-compression.tex`,
-lines 279–355. -/
-theorem preparedMatrix_eq_sum_unitary {K : Fin R.length → Type} [∀ i, Fintype (K i)]
-    (W : ∀ i, Matrix (B.left i × B.right i) (K i) ℂ) (hW : ∀ i, W i * (W i)ᴴ = 1)
-    (η : ∀ i, EuclideanSpace ℂ (B.left i × B.right i))
-    (v : Word (SourceInventory.slotSystem R B X) Y) :
-    v.preparedMatrix R B η X =
-      ∑ a : ∀ i, K i, (∏ i, ((W i)ᴴ *ᵥ (η i).ofLp) (a i)) •
-        v.preparedMatrix R B (fun i ↦ WithLp.toLp 2 ((W i)ᵀ (a i))) X := by
-  rw [← preparedMatrix_sum_smul R B X (fun i a ↦ ((W i)ᴴ *ᵥ (η i).ofLp) a)
-    (fun i a ↦ WithLp.toLp 2 ((W i)ᵀ a))]
-  congr 1
-  funext i
-  ext x
-  have h := congrFun (congrArg (fun M ↦ M *ᵥ (η i).ofLp) (hW i)) x
-  simp only [Matrix.one_mulVec, ← Matrix.mulVec_mulVec] at h
-  conv_lhs => rw [← h]
-  simp [Matrix.mulVec, dotProduct, mul_comm]
-
 /-- The density coefficient obtained by preparing the endpoint vectors `uU i (a i).1 ⊗
 uV i (a i).2` in the ket word `v` and `uU' i (b i).1 ⊗ uV' i (b i).2` in the bra word `v'`. No
 spanning or orthonormality condition on the endpoint families, nor positivity of the input
@@ -345,24 +324,6 @@ theorem preparedMatrix_density_eq_sum_single (η ζ : ∀ i, EuclideanSpace ℂ 
             (fun _ a ↦ EuclideanSpace.single a 1) v' ρ a b := by
   rw [v.preparedMatrix_eq_sum_single R B X, v'.preparedMatrix_eq_sum_single R B X]
   exact finite_source_density_expansion _ _ _ _ ρ
-
-/-- **The density of a weighted gate is the sum over both branches and their coordinates in
-the slot bases.** Every coefficient is retained, conjugated on the bra branch. Source:
-Theorem 5.2, `04-compression.tex`, lines 233–267 and 279–355. -/
-theorem preparedMatrix_gate_density_eq_sum_single {ι : Type} [Fintype ι] (c : ι → ℂ)
-    (η : ι → ∀ i, EuclideanSpace ℂ (B.left i × B.right i))
-    (v : ι → Word (SourceInventory.slotSystem R B X) Y) (ρ : Matrix (Config X) (Config X) ℂ) :
-    (∑ ξ, c ξ • (v ξ).preparedMatrix R B (η ξ) X) * ρ *
-        (∑ ξ, c ξ • (v ξ).preparedMatrix R B (η ξ) X)ᴴ =
-      ∑ ξ, ∑ ζ, (c ξ * conj (c ζ)) •
-        ∑ a : ∀ i, B.left i × B.right i, ∑ b : ∀ i, B.left i × B.right i,
-          (∏ i, η ξ i (a i) * conj (η ζ i (b i))) •
-            (v ξ).preparedDensityCoefficient R B X (fun _ a ↦ EuclideanSpace.single a 1)
-              (fun _ a ↦ EuclideanSpace.single a 1) (fun _ a ↦ EuclideanSpace.single a 1)
-              (fun _ a ↦ EuclideanSpace.single a 1) (v ζ) ρ a b := by
-  rw [Matrix.sum_smul_mul_mul_conjTranspose]
-  refine Finset.sum_congr rfl fun ξ _ ↦ Finset.sum_congr rfl fun ζ _ ↦ ?_
-  rw [(v ξ).preparedMatrix_density_eq_sum_single R B X (η ξ) (η ζ) (v ζ) ρ]
 
 /-- A matrix product around an outer product of two vectors is the outer product of their
 images. -/

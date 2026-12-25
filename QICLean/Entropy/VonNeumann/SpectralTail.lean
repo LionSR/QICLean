@@ -3,13 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
-import QICLean.Analysis.TraceNorm.TraceDistance
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
 import QICLean.Analysis.TraceInequality.PatchRegulator
 import QICLean.Entropy.Classical.ProbabilityEntropyConcentration
 import QICLean.Spectral.Eigenvalue.TailTraceNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Entropy bounds for canonical spectral tails
@@ -41,6 +45,8 @@ bound and a distance bound. Neither the global-gap area law supplying the
 entropy bound nor closeness of the actual filtered state is proved here.
 No upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 section SpectralTail
 
@@ -83,7 +89,7 @@ theorem PosSemidef.trace_complement_spectralProjectionGE_le_entropy
     · simp [← hz]
     · have hlog := Real.log_le_log hp (le_of_lt (lt_of_not_ge hi))
       dsimp [Real.negMulLog]
-      nlinarith [mul_le_mul_of_nonneg_left hlog hi0]
+      linarith [mul_le_mul_of_nonneg_left hlog hi0]
 
 /-- At cutoff `exp(-c M)`, an entropy bound by positive `M` gives rank at most
 `exp(c M)` and excluded mass at most `1/c`, for any positive `c`. -/
@@ -149,7 +155,7 @@ theorem PosSemidef.spectralProjectionGE_one_of_entropy_nonpos
       have hl := Real.log_neg hp (lt_of_not_ge hi)
       have := mul_neg_of_pos_of_neg hp hl
       simp only [Real.negMulLog] at hterm
-      nlinarith
+      linarith
 
 /-- The manuscript's constant-tail estimate for a fixed original-state projector.
 The hypothesis is the **full** trace norm distance, not half trace distance.
@@ -237,7 +243,7 @@ theorem PosSemidef.vonNeumannEntropy_le_log_rank_add_tail
   have hsum : ∑ i, p i = 1 := by
     simp_rw [← hdesc]
     rw [Fin.sum_univ_eq_sum_range, hρ.isHermitian.sum_descEigenvalue_card]
-    exact posSemidef_trace_one_eigenvalues_sum_one hρ hρ1
+    exact hρ.isHermitian.sum_eigenvalues_eq_one hρ1
   let s := Finset.univ.filter (fun i : Fin (Fintype.card ι) => i.val < D)
   have ht : ∑ i ∈ sᶜ, p i ≤ ε := by
     simp only [s, Finset.compl_filter, not_lt]
@@ -266,14 +272,14 @@ theorem PosSemidef.vonNeumannEntropy_le_log_rank_add_traceNorm
     {ι : Type*} [Fintype ι] [DecidableEq ι] {ρ σ : Matrix ι ι ℂ}
     (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) (hσ : σ.IsHermitian)
     {D : ℕ} (hrank : σ.rank ≤ D) {δ : ℝ}
-    (herror : rectangularTraceNorm (ρ - σ) ≤ δ) :
+    (herror : traceNorm (ρ - σ) ≤ δ) :
     vonNeumannEntropy ρ hρ.isHermitian ≤ Real.log D +
       δ * Real.log (Fintype.card ι) + Real.log 2 := by
   let e := Fintype.equivFin ι
   have hr := hρ.submatrix e.symm
   have he : traceNorm (ρ.submatrix e.symm e.symm - σ.submatrix e.symm e.symm) ≤ δ := by
-    change rectangularTraceNorm (reindex e e (ρ - σ)) ≤ δ
-    simpa only [rectangularTraceNorm_reindex] using herror
+    change traceNorm (reindex e e (ρ - σ)) ≤ δ
+    simpa only [traceNorm_reindex] using herror
   have ht := (hr.sum_descEigenvalue_tail_le_traceNorm (hσ.submatrix e.symm)
     (by simpa only [rank_submatrix] using hrank)).trans he
   have hb := hr.vonNeumannEntropy_le_log_rank_add_tail

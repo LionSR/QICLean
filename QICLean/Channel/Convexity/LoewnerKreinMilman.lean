@@ -3,11 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import QICLean.Channel.Convexity.OperatorConvexJensen
 import Mathlib.Analysis.Convex.KreinMilman
 import Mathlib.MeasureTheory.Measure.DiracProba
 import Mathlib.MeasureTheory.Measure.Prokhorov
-import QICLean.Analysis.Order.SuperoperatorResolvent
+import QICLean.Analysis.Order.LoewnerInverse
 import QICLean.Channel.Convexity.OperatorMonotoneSplitting
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Channel.Convexity.OperatorMonotoneDual
+import QICLean.Channel.Convexity.OperatorMonotoneJensen
 
 /-!
 # Krein--Milman integral representation on `[0, ∞)` for operator-monotone functions
@@ -29,8 +37,6 @@ Loewner's theorem (Wolf, *Quantum Channels & Operations*, Chapter 5):
 
 ## Main results
 
-* `Matrix.isOperatorMonotoneOn_neg_inv_add`: `x ↦ -(x + c)⁻¹` is operator monotone wherever
-  `0 < x + c`.
 * `Matrix.loewnerElem` and `Matrix.isOperatorMonotoneOn_loewnerElem`: elementary normalized
   operator-monotone kernels on `[0, ∞)`.
 * `Matrix.exists_loewnerElem_integral_of_mem_loewnerSlice`: Krein--Milman representation on
@@ -42,6 +48,8 @@ Loewner's theorem (Wolf, *Quantum Channels & Operations*, Chapter 5):
 * M. M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 5, Theorem 5.9.
 -/
 
+@[expose] public section
+
 open Filter MeasureTheory Metric Real Set Topology
 open scoped Matrix ComplexOrder MatrixOrder ENNReal NNReal
 
@@ -50,101 +58,6 @@ namespace Matrix
 /-! ### Elementary operator-monotone kernels -/
 
 section ElementaryKernels
-
-private theorem posDef_add_const_smul_one {d : ℕ} {M : Matrix (Fin d) (Fin d) ℂ}
-    (hM : M.IsHermitian) {c : ℝ} (hpos : ∀ x ∈ spectrum ℝ M, 0 < x + c) :
-    (M + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ)).PosDef := by
-  have hH : (M + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ)).IsHermitian := by
-    rw [IsHermitian, conjTranspose_add, conjTranspose_smul, conjTranspose_one, Complex.star_def,
-      Complex.conj_ofReal, hM.eq]
-  rw [hH.posDef_iff_eigenvalues_pos]
-  intro i
-  have hmem : hH.eigenvalues i ∈ spectrum ℝ (M + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ)) :=
-    hH.eigenvalues_mem_spectrum_real i
-  have hspec := spectrum_add_smul_one_subset (A := M) (I := spectrum ℝ M) Set.Subset.rfl
-    (J := {y : ℝ | 0 < y}) (fun x hx ↦ hpos x hx)
-  exact hspec hmem
-
-private theorem cfc_neg_inv_add_eq {d : ℕ} {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.IsHermitian)
-    {c : ℝ} (hpos : ∀ x ∈ spectrum ℝ M, 0 < x + c) :
-    cfc (fun x : ℝ ↦ -(x + c)⁻¹) M = -(M + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ))⁻¹ := by
-  have hinv : cfc (fun x : ℝ ↦ (x + c)⁻¹) M =
-      (M + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ))⁻¹ := by
-    symm
-    apply inv_eq_left_inv
-    have hM_eq : M + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) =
-        (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-          diagonal (fun i ↦ ((hM.eigenvalues i + c : ℝ) : ℂ)) *
-          star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) := by
-      have hU : (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-          star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) = 1 :=
-        Unitary.coe_mul_star_self hM.eigenvectorUnitary
-      have hdiag_c : diagonal (fun _ : Fin d ↦ (c : ℂ)) =
-          (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) := by
-        ext i j; by_cases hij : i = j <;> simp [hij]
-      have h1 : (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) =
-          (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-            diagonal (fun _ ↦ (c : ℂ)) *
-            star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) := by
-        rw [hdiag_c, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hU]
-      conv_lhs => rw [hM.spectral_theorem, h1]
-      simp only [Unitary.conjStarAlgAut_apply, Matrix.mul_assoc]
-      rw [← Matrix.mul_add, ← Matrix.add_mul]
-      congr 2
-      ext i j
-      by_cases hij : i = j <;> simp [hij, Complex.ofReal_add]
-    rw [hM.cfc_eq, hM.cfc_form, hM_eq]
-    have hU' : star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-        (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) = 1 :=
-      Unitary.coe_star_mul_self hM.eigenvectorUnitary
-    have hU : (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-        star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) = 1 :=
-      Unitary.coe_mul_star_self hM.eigenvectorUnitary
-    calc ((hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-            diagonal (fun i ↦ (((hM.eigenvalues i + c)⁻¹ : ℝ) : ℂ)) *
-            star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ)) *
-          ((hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-            diagonal (fun i ↦ ((hM.eigenvalues i + c : ℝ) : ℂ)) *
-            star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ))
-        = (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-            (diagonal (fun i ↦ (((hM.eigenvalues i + c)⁻¹ : ℝ) : ℂ)) *
-              (star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-                (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ)) *
-              diagonal (fun i ↦ ((hM.eigenvalues i + c : ℝ) : ℂ))) *
-            star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) := by
-            simp only [Matrix.mul_assoc]
-      _ = (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-            diagonal (fun _ ↦ (1 : ℂ)) *
-            star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) := by
-            rw [hU', Matrix.mul_one, diagonal_mul_diagonal]
-            congr 2; ext i j
-            by_cases hij : i = j
-            · subst hij
-              simp only [diagonal_apply_eq]
-              have hi : hM.eigenvalues i + c ≠ 0 :=
-                (hpos _ (hM.eigenvalues_mem_spectrum_real i)).ne'
-              exact_mod_cast inv_mul_cancel₀ hi
-            · simp [diagonal_apply_ne _ hij]
-      _ = 1 := by rw [diagonal_one, Matrix.mul_one, hU]
-  rw [← hinv, cfc_neg (fun x : ℝ ↦ (x + c)⁻¹) M]
-
-/-- The shifted negative reciprocal `x ↦ -(x + c)⁻¹` is operator monotone on any set `I ⊆ ℝ`
-where `x + c > 0`. -/
-theorem isOperatorMonotoneOn_neg_inv_add {I : Set ℝ} {c : ℝ}
-    (hc : ∀ x ∈ I, 0 < x + c) :
-    IsOperatorMonotoneOn I (fun x : ℝ ↦ -(x + c)⁻¹) := by
-  intro d A B hA hB hspA hspB hAB
-  have hApos : ∀ x ∈ spectrum ℝ A, 0 < x + c := fun x hx ↦ hc x (hspA hx)
-  have hBpos : ∀ x ∈ spectrum ℝ B, 0 < x + c := fun x hx ↦ hc x (hspB hx)
-  rw [cfc_neg_inv_add_eq hA hApos, cfc_neg_inv_add_eq hB hBpos]
-  have hle_shift : A + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) ≤
-      B + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) := by
-    rw [Matrix.le_iff] at hAB ⊢
-    simpa [add_sub_add_right_eq_sub] using hAB
-  have hinv := PosDef.inv_le_inv_of_le (posDef_add_const_smul_one hA hApos)
-    (posDef_add_const_smul_one hB hBpos) hle_shift
-  rw [Matrix.le_iff] at hinv ⊢
-  simpa [sub_neg_eq_add, add_comm, sub_eq_add_neg] using hinv
 
 /-- Elementary normalized operator-monotone kernel on `[0, ∞)` parameterized by `u ∈ [0, 1]`,
 extended by `0` on `(-∞, 0]`: `loewnerElem u t = t / ((1 - u) + u * t)` for `t > 0`. -/
@@ -354,24 +267,209 @@ theorem eq_zero_of_opMon_zero_one {p : ℝ → ℝ}
     have hle0 : p t ≤ 0 := (div_nonpos_iff.mp hslope).elim (fun h ↦ by linarith) (fun h ↦ h.1)
     linarith
 
-set_option linter.longDeclaration false in
+/-- An element of `loewnerSlice` equals `loewnerElem u` as soon as it agrees with
+`t ↦ t / ((1 - u) + u * t)` at every positive `t ≠ 1`. -/
+private theorem loewnerElem_eq_of_forall_pos_ne_one {h : ℝ → ℝ} (hh : h ∈ loewnerSlice) {u : ℝ}
+    (heq : ∀ t > 0, t ≠ 1 → h t = t / (1 - u + u * t)) : loewnerElem u = h := by
+  obtain ⟨-, hh0, hh1, hh_neg⟩ := hh
+  ext t
+  rcases lt_trichotomy t 0 with ht | rfl | ht
+  · rw [loewnerElem_of_nonpos u ht.le, hh_neg t ht]
+  · rw [loewnerElem_zero, hh0]
+  · by_cases ht1 : t = 1
+    · rw [ht1, loewnerElem_one, hh1]
+    · simp [loewnerElem, not_le.mpr ht, heq t ht ht1]
+
+/-- An element of `loewnerSlice` which is at least `1` on `(0, ∞)` is constant equal to `1` there,
+by monotonicity on `(0, 1]` and concavity on `[1, ∞)`; that is, it equals `loewnerElem 1`. -/
+private theorem loewnerElem_one_eq_of_forall_one_le {h : ℝ → ℝ} (hh : h ∈ loewnerSlice)
+    (hge : ∀ x > 0, 1 ≤ h x) : loewnerElem 1 = h := by
+  refine loewnerElem_eq_of_forall_pos_ne_one hh fun x hxpos hxne ↦ ?_
+  obtain ⟨hh_mon, -, hh1, -⟩ := hh
+  have hle_one : ∀ y > 0, y ≤ 1 → h y ≤ 1 := fun y hy hy1 ↦ by
+    rw [← hh1]
+    exact hh_mon.monotoneOn (Set.mem_Ici.mpr hy.le) (Set.mem_Ici.mpr zero_le_one) hy1
+  suffices h x ≤ 1 by
+    rw [le_antisymm this (hge x hxpos), sub_self, zero_add, one_mul, div_self hxpos.ne']
+  rcases lt_or_gt_of_ne hxne with hxlt | hxgt
+  · exact hle_one x hxpos hxlt.le
+  · have hhalf : h (1 / 2) = 1 :=
+      le_antisymm (hle_one _ (by norm_num) (by norm_num)) (hge _ (by norm_num))
+    have hconc := concaveOn_Ici_of_isOperatorMonotoneOn hh_mon
+    let t : ℝ := (1 / 2 : ℝ) / (x - 1 / 2)
+    have htpos : 0 < t := div_pos (by norm_num) (by linarith)
+    have htlt : t < 1 := (div_lt_one (by linarith)).mpr (by linarith)
+    have hcomb : (1 - t) * (1 / 2 : ℝ) + t * x = 1 := by
+      have hne2 : 2 * x - 1 ≠ 0 := by linarith
+      have ht_eq : t = (2 * x - 1)⁻¹ := by
+        dsimp [t]; field_simp [show x - 1 / 2 ≠ 0 by linarith]
+      rw [ht_eq]; field_simp [hne2]; ring
+    have hci := hconc.2 (Set.mem_Ici.mpr (by norm_num : (0 : ℝ) ≤ 1 / 2))
+      (Set.mem_Ici.mpr hxpos.le) (sub_nonneg.mpr htlt.le) htpos.le (by ring)
+    simp only [smul_eq_mul, hcomb, hh1, hhalf, mul_one] at hci
+    nlinarith
+
+/-- An extreme point of `loewnerSlice` which is continuous at `0` is an elementary kernel. If `α`
+is the parameter of Hansen's splitting `h = (1 - g) + t g`, then extremality forces both normalized
+summands to equal `h`, whence `h = loewnerElem (1 - α)`. -/
+private theorem exists_loewnerElem_eq_of_mem_extremePoints_of_continuousWithinAt {h : ℝ → ℝ}
+    (hh_ext : h ∈ loewnerSlice.extremePoints ℝ)
+    (hcont0 : ContinuousWithinAt h (Set.Ici (0 : ℝ)) 0) :
+    ∃ u ∈ Set.Icc (0 : ℝ) 1, loewnerElem u = h := by
+  have hh : h ∈ loewnerSlice := hh_ext.1
+  obtain ⟨hh_mon, hh0, hh1, hh_neg⟩ := hh
+  obtain ⟨α, hα, h1g_mon, htg_mon⟩ := hh_mon.exists_dividedDiff_split hcont0 hh0 hh1
+  let g : ℝ → ℝ := fun t ↦ if t = 1 then α else (h t - 1) / (t - 1)
+  let p₁ : ℝ → ℝ := fun t ↦ if t < 0 then 0 else 1 - g t
+  let p₂ : ℝ → ℝ := fun t ↦ if t < 0 then 0 else t * g t
+  have hp₁_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) p₁ :=
+    h1g_mon.congr fun t ht ↦ by simp [p₁, g, not_lt.mpr (show (0 : ℝ) ≤ t from ht)]
+  have hp₂_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) p₂ :=
+    htg_mon.congr fun t ht ↦ by simp [p₂, g, not_lt.mpr (show (0 : ℝ) ≤ t from ht)]
+  have hp₁0 : p₁ 0 = 0 := by simp [p₁, g, hh0]
+  have hp₂0 : p₂ 0 = 0 := by simp [p₂]
+  have hp₁1 : p₁ 1 = 1 - α := by simp [p₁, g]
+  have hp₂1 : p₂ 1 = α := by simp [p₂, g]
+  have hp₁_apply : ∀ t > 0, t ≠ 1 → p₁ t = 1 - (h t - 1) / (t - 1) := fun t ht ht1 ↦ by
+    simp [p₁, g, ht.not_gt, ht1]
+  have hp₂_apply : ∀ t > 0, t ≠ 1 → p₂ t = t * ((h t - 1) / (t - 1)) := fun t ht ht1 ↦ by
+    simp [p₂, g, ht.not_gt, ht1]
+  have hsum : ∀ t : ℝ, p₁ t + p₂ t = h t := fun t ↦ by
+    by_cases ht0 : t < 0
+    · simp [p₁, p₂, ht0, hh_neg t ht0]
+    · by_cases ht1 : t = 1
+      · subst ht1; simp [p₁, p₂, g, hh1, show ¬((1 : ℝ) < 0) by norm_num]
+      · simp only [p₁, p₂, g, ite_eq_right_iff.mpr (fun hlt ↦ absurd hlt ht0),
+          ite_eq_right_iff.mpr (fun heq ↦ absurd heq ht1)]
+        have hne1 : t - 1 ≠ 0 := sub_ne_zero.mpr ht1
+        field_simp [hne1]
+        ring
+  rcases eq_or_lt_of_le hα.1 with rfl | hα_pos
+  · have hp₂z := eq_zero_of_opMon_zero_one hp₂_mon hp₂0 hp₂1
+    refine ⟨1, ⟨zero_le_one, le_rfl⟩,
+      loewnerElem_eq_of_forall_pos_ne_one hh_ext.1 fun t htpos ht1 ↦ ?_⟩
+    have h0 := hp₂z t htpos.le
+    rw [hp₂_apply t htpos ht1] at h0
+    have hdiv0 : (h t - 1) / (t - 1) = 0 := (mul_eq_zero.mp h0).resolve_left htpos.ne'
+    have hht : h t = 1 := sub_eq_zero.mp ((div_eq_zero_iff.mp hdiv0).resolve_right
+      (sub_ne_zero.mpr ht1))
+    rw [hht, sub_self, zero_add, one_mul, div_self htpos.ne']
+  · rcases eq_or_lt_of_le hα.2 with rfl | hα_lt
+    · have hp₁z := eq_zero_of_opMon_zero_one hp₁_mon hp₁0 (by linarith [hp₁1])
+      refine ⟨0, ⟨le_rfl, zero_le_one⟩,
+        loewnerElem_eq_of_forall_pos_ne_one hh_ext.1 fun t htpos ht1 ↦ ?_⟩
+      have h0 := hp₁z t htpos.le
+      rw [hp₁_apply t htpos ht1] at h0
+      have hdiv1 : (h t - 1) / (t - 1) = 1 := by linarith
+      have hht := (div_eq_iff (sub_ne_zero.mpr ht1)).mp hdiv1
+      rw [sub_zero, zero_mul, add_zero, div_one]
+      linarith
+    · let h₁ : ℝ → ℝ := (1 - α)⁻¹ • p₁
+      let h₂ : ℝ → ℝ := α⁻¹ • p₂
+      have hh₁_mem : h₁ ∈ loewnerSlice := by
+        refine ⟨(hp₁_mon.const_mul (by positivity)).congr fun _ _ ↦ rfl, ?_, ?_, ?_⟩
+        · simp [h₁, hp₁0]
+        · simp [h₁, hp₁1, inv_mul_cancel₀ (by linarith : 1 - α ≠ 0)]
+        · intro x hx; simp [h₁, p₁, hx]
+      have hh₂_mem : h₂ ∈ loewnerSlice := by
+        refine ⟨(hp₂_mon.const_mul (by positivity)).congr fun _ _ ↦ rfl, ?_, ?_, ?_⟩
+        · simp [h₂, hp₂0]
+        · simp [h₂, hp₂1, inv_mul_cancel₀ hα_pos.ne']
+        · intro x hx; simp [h₂, p₂, hx]
+      have hseg : h ∈ openSegment ℝ h₁ h₂ :=
+        ⟨1 - α, α, sub_pos.mpr hα_lt, hα_pos, by ring, by
+          ext t
+          simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, h₁, h₂]
+          rw [← mul_assoc, mul_inv_cancel₀ (by linarith : 1 - α ≠ 0), one_mul,
+            ← mul_assoc, mul_inv_cancel₀ hα_pos.ne', one_mul]
+          exact hsum t⟩
+      have heq₂ : h₂ = h := hh_ext.2 hh₂_mem hh₁_mem (openSegment_symm ℝ h₁ h₂ ▸ hseg)
+      refine ⟨1 - α, ⟨sub_nonneg.mpr hα_lt.le, by linarith⟩,
+        loewnerElem_eq_of_forall_pos_ne_one hh_ext.1 fun t htpos ht1 ↦ ?_⟩
+      have hpt := congrFun heq₂ t
+      simp only [h₂, Pi.smul_apply, smul_eq_mul, hp₂_apply t htpos ht1] at hpt
+      have hne1 : t - 1 ≠ 0 := sub_ne_zero.mpr ht1
+      have hmul : t * (h t - 1) = α * (t - 1) * h t := by
+        have h1 : t * ((h t - 1) / (t - 1)) = α * h t := by
+          have := congrArg (α * ·) hpt
+          rwa [← mul_assoc, mul_inv_cancel₀ hα_pos.ne', one_mul] at this
+        have h2 : t * (h t - 1) / (t - 1) = α * h t := by rwa [← mul_div_assoc] at h1
+        have := (div_eq_iff hne1).mp h2
+        linarith
+      have hden : 1 - (1 - α) + (1 - α) * t > 0 := by nlinarith
+      rw [eq_div_iff hden.ne']
+      linarith
+
+/-- The right limit `c` at `0` of an extreme point `h` of `loewnerSlice` does not lie in `(0, 1)`:
+otherwise `h = c • loewnerElem 1 + (1 - c) • h₂` with `h₂ = (h - c) / (1 - c)` in `loewnerSlice`,
+so that `h = loewnerElem 1`, whose right limit at `0` is `1`. -/
+private theorem one_le_of_tendsto_of_mem_extremePoints {h : ℝ → ℝ}
+    (hh_ext : h ∈ loewnerSlice.extremePoints ℝ) {c : ℝ} (hc_pos : 0 < c)
+    (hlim : Tendsto h (𝓝[>] (0 : ℝ)) (𝓝 c)) : 1 ≤ c := by
+  by_contra! hc_lt
+  have hh : h ∈ loewnerSlice := hh_ext.1
+  obtain ⟨hh_mon, hh0, hh1, hh_neg⟩ := hh
+  let h₂ : ℝ → ℝ := fun x ↦ if x ≤ 0 then 0 else (h x - c) / (1 - c)
+  have hh₂_Ioi : IsOperatorMonotoneOn (Set.Ioi (0 : ℝ)) h₂ := by
+    have h1 := ((hh_mon.subset Set.Ioi_subset_Ici_self).add_const (-c)).const_mul
+      (inv_nonneg.mpr (sub_pos.mpr hc_lt).le)
+    refine h1.congr fun x hx ↦ ?_
+    have hxpos : 0 < x := hx
+    simp only [h₂, ite_eq_right_iff.mpr (fun hle ↦ absurd hle (not_le.mpr hxpos))]
+    ring
+  have hh₂_cont : ContinuousOn h₂ (Set.Ici (0 : ℝ)) := by
+    intro x hx
+    rcases eq_or_lt_of_le (show (0 : ℝ) ≤ x from hx) with rfl | hxpos
+    · refine continuousWithinAt_Ioi_iff_Ici.mp ?_
+      have h1 : Tendsto (fun t ↦ (h t - c) / (1 - c)) (𝓝[>] (0 : ℝ))
+          (𝓝 ((c - c) / (1 - c))) := (hlim.sub tendsto_const_nhds).div_const (1 - c)
+      rw [ContinuousWithinAt, show h₂ 0 = (c - c) / (1 - c) by simp [h₂]]
+      refine h1.congr' ?_
+      filter_upwards [self_mem_nhdsWithin] with t ht
+      simp [h₂, not_le.mpr (show (0 : ℝ) < t from ht)]
+    · exact (hh₂_Ioi.continuousOn_Ioi_of_Ioi.continuousAt
+        (isOpen_Ioi.mem_nhds hxpos)).continuousWithinAt
+  have hh₂_mem : h₂ ∈ loewnerSlice :=
+    ⟨hh₂_Ioi.Ici_of_Ioi_continuousOn hh₂_cont, by simp [h₂],
+      by simp [h₂, show ¬((1 : ℝ) ≤ 0) by norm_num, hh1, div_self (sub_pos.mpr hc_lt).ne'],
+      fun x hx ↦ by simp [h₂, hx.le]⟩
+  have hseg : h ∈ openSegment ℝ (loewnerElem 1) h₂ :=
+    ⟨c, 1 - c, hc_pos, sub_pos.mpr hc_lt, by ring, by
+      ext x
+      by_cases hx0 : x ≤ 0
+      · rcases eq_or_lt_of_le hx0 with rfl | hxlt
+        · simp [loewnerElem, h₂, hh0]
+        · simp [loewnerElem, h₂, hxlt.le, hh_neg x hxlt]
+      · have hxpos : 0 < x := not_le.mp hx0
+        simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, loewnerElem, h₂,
+          ite_eq_right_iff.mpr (fun hle ↦ absurd hle hx0)]
+        have h1c : 1 - c ≠ 0 := (sub_pos.mpr hc_lt).ne'
+        field_simp [hxpos.ne', h1c]
+        ring⟩
+  have heq₁ : loewnerElem 1 = h :=
+    hh_ext.2 (loewnerElem_mem_loewnerSlice ⟨zero_le_one, le_rfl⟩) hh₂_mem hseg
+  have hlim₁ : Tendsto h (𝓝[>] (0 : ℝ)) (𝓝 1) := by
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with x hx
+    have hxpos : 0 < x := hx
+    simp [← heq₁, loewnerElem, not_le.mpr hxpos, hxpos.ne']
+  exact hc_lt.ne (tendsto_nhds_unique hlim hlim₁)
+
 private theorem extremePoints_loewnerSlice_subset :
     loewnerSlice.extremePoints ℝ ⊆ Set.range (fun u : Set.Icc (0 : ℝ) 1 ↦ loewnerElem u.val) := by
   intro h hh_ext
+  suffices ∃ u ∈ Set.Icc (0 : ℝ) 1, loewnerElem u = h by
+    obtain ⟨u, hu, huh⟩ := this
+    exact ⟨⟨u, hu⟩, huh⟩
   have hh : h ∈ loewnerSlice := hh_ext.1
-  obtain ⟨hh_mon, hh0, hh1, hh_neg⟩ := hh
+  obtain ⟨hh_mon, hh0, -, -⟩ := hh
   let c₀ : ℝ := sInf (h '' Set.Ioi (0 : ℝ))
-  have hbdd : BddBelow (h '' Set.Ioi (0 : ℝ)) := ⟨0, by
+  have hnonneg : ∀ y ∈ h '' Set.Ioi (0 : ℝ), 0 ≤ y := by
     rintro _ ⟨x, hx, rfl⟩
     rw [← hh0]
-    exact hh_mon.monotoneOn (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr (le_of_lt hx)) (le_of_lt hx)⟩
-  have hne : (h '' Set.Ioi (0 : ℝ)).Nonempty := ⟨h 1, 1, Set.mem_Ioi.mpr zero_lt_one, rfl⟩
-  have hc₀_nonneg : 0 ≤ c₀ := le_csInf hne fun _ ⟨x, hx, hxe⟩ ↦ by
-    subst hxe; rw [← hh0]
     exact hh_mon.monotoneOn (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr (le_of_lt hx)) (le_of_lt hx)
-  have hc₀_le_one : c₀ ≤ 1 := by
-    rw [← hh1]; exact csInf_le hbdd ⟨1, Set.mem_Ioi.mpr zero_lt_one, rfl⟩
-  have hc₀_le : ∀ x > 0, c₀ ≤ h x := fun x hx ↦ csInf_le hbdd ⟨x, hx, rfl⟩
+  have hne : (h '' Set.Ioi (0 : ℝ)).Nonempty := ⟨h 1, 1, Set.mem_Ioi.mpr zero_lt_one, rfl⟩
+  have hc₀_le : ∀ x > 0, c₀ ≤ h x := fun x hx ↦ csInf_le ⟨0, hnonneg⟩ ⟨x, hx, rfl⟩
   have hlim_c₀ : Tendsto h (𝓝[>] (0 : ℝ)) (𝓝 c₀) := by
     rw [tendsto_order]
     refine ⟨fun a ha ↦ ?_, fun b hb ↦ ?_⟩
@@ -380,223 +478,14 @@ private theorem extremePoints_loewnerSlice_subset :
       filter_upwards [Ioo_mem_nhdsGT hδpos] with x hx
       exact lt_of_le_of_lt (hh_mon.monotoneOn (Set.mem_Ici.mpr hx.1.le)
         (Set.mem_Ici.mpr hδpos.le) hx.2.le) hδlt
-  rcases eq_or_lt_of_le hc₀_le_one with hc₀_one | hc₀_lt
-  · refine ⟨⟨1, zero_le_one, le_rfl⟩, ?_⟩
-    ext x
-    by_cases hx0 : x ≤ 0
-    · rcases eq_or_lt_of_le hx0 with rfl | hxlt
-      · simp [loewnerElem, hh0]
-      · simp [loewnerElem, hxlt.le, hh_neg x hxlt]
-    · have hxpos : 0 < x := not_le.mp hx0
-      simp only [loewnerElem, ite_eq_right_iff.mpr (fun hle ↦ absurd hle hx0)]
-      have hge1 : 1 ≤ h x := by rw [← hc₀_one]; exact hc₀_le x hxpos
-      by_cases hx1 : x ≤ 1
-      · have hle1 : h x ≤ 1 := by
-          rw [← hh1]
-          exact hh_mon.monotoneOn (Set.mem_Ici.mpr hxpos.le) (Set.mem_Ici.mpr zero_le_one) hx1
-        have : h x = 1 := le_antisymm hle1 hge1
-        rw [this]; field_simp; ring
-      · have hxgt : 1 < x := not_le.mp hx1
-        have hhalf : h (1 / 2) = 1 := by
-          have h1 : 1 ≤ h (1 / 2) :=
-            calc (1 : ℝ) = c₀ := hc₀_one.symm
-              _ ≤ h (1 / 2) := hc₀_le (1 / 2) (by norm_num)
-          have h2 : h (1 / 2) ≤ 1 :=
-            calc h (1 / 2) ≤ h 1 := hh_mon.monotoneOn (Set.mem_Ici.mpr (by norm_num))
-                  (Set.mem_Ici.mpr zero_le_one) (by norm_num)
-              _ = 1 := hh1
-          linarith
-        have hconc := concaveOn_Ici_of_isOperatorMonotoneOn hh_mon
-        let t : ℝ := (1 / 2 : ℝ) / (x - 1 / 2)
-        have htpos : 0 < t := div_pos (by norm_num) (by linarith)
-        have htlt : t < 1 := (div_lt_one (by linarith)).mpr (by linarith)
-        have hcomb : (1 - t) * (1 / 2 : ℝ) + t * x = 1 := by
-          have hne2 : 2 * x - 1 ≠ 0 := by linarith
-          have ht_eq : t = (2 * x - 1)⁻¹ := by
-            dsimp [t]; field_simp [show x - 1 / 2 ≠ 0 by linarith]
-          rw [ht_eq]; field_simp [hne2]; ring
-        have hci := hconc.2 (Set.mem_Ici.mpr (by norm_num : (0 : ℝ) ≤ 1 / 2))
-          (Set.mem_Ici.mpr hxpos.le) (sub_nonneg.mpr htlt.le) htpos.le (by ring)
-        simp only [smul_eq_mul, hcomb, hh1, hhalf, mul_one] at hci
-        have hle1 : h x ≤ 1 := by nlinarith
-        have : h x = 1 := le_antisymm hle1 hge1
-        rw [this]; field_simp; ring
-  · rcases eq_or_lt_of_le hc₀_nonneg with hc₀_zero | hc₀_pos
-    · have hcont0 : ContinuousWithinAt h (Set.Ici (0 : ℝ)) 0 := by
-        rw [ContinuousWithinAt, Metric.tendsto_nhdsWithin_nhds]
-        intro ε hε
-        have hlim0 : Tendsto h (𝓝[>] (0 : ℝ)) (𝓝 (h 0)) := by
-          simpa [hh0, ← hc₀_zero] using hlim_c₀
-        obtain ⟨δ, hδ, hball⟩ := Metric.tendsto_nhdsWithin_nhds.mp hlim0 ε hε
-        refine ⟨δ, hδ, fun x hx hxd ↦ ?_⟩
-        rcases eq_or_lt_of_le (show (0 : ℝ) ≤ x from hx) with rfl | hxpos
-        · simpa using hε
-        · exact hball hxpos hxd
-      obtain ⟨α, hα, h1g_mon, htg_mon⟩ := hh_mon.exists_dividedDiff_split hcont0 hh0 hh1
-      let g : ℝ → ℝ := fun t ↦ if t = 1 then α else (h t - 1) / (t - 1)
-      let p₁ : ℝ → ℝ := fun t ↦ if t < 0 then 0 else 1 - g t
-      let p₂ : ℝ → ℝ := fun t ↦ if t < 0 then 0 else t * g t
-      have hp₁_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) p₁ :=
-        h1g_mon.congr fun t ht ↦ by simp [p₁, g, not_lt.mpr (show (0 : ℝ) ≤ t from ht)]
-      have hp₂_mon : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) p₂ :=
-        htg_mon.congr fun t ht ↦ by simp [p₂, g, not_lt.mpr (show (0 : ℝ) ≤ t from ht)]
-      have hp₁0 : p₁ 0 = 0 := by simp [p₁, g, hh0]
-      have hp₂0 : p₂ 0 = 0 := by simp [p₂]
-      have hp₁1 : p₁ 1 = 1 - α := by simp [p₁, g]
-      have hp₂1 : p₂ 1 = α := by simp [p₂, g]
-      have hsum : ∀ t : ℝ, p₁ t + p₂ t = h t := fun t ↦ by
-        by_cases ht0 : t < 0
-        · simp [p₁, p₂, ht0, hh_neg t ht0]
-        · by_cases ht1 : t = 1
-          · subst ht1; simp [p₁, p₂, g, hh1, show ¬((1 : ℝ) < 0) by norm_num]
-          · simp only [p₁, p₂, g, ite_eq_right_iff.mpr (fun hlt ↦ absurd hlt ht0),
-              ite_eq_right_iff.mpr (fun heq ↦ absurd heq ht1)]
-            have hne1 : t - 1 ≠ 0 := sub_ne_zero.mpr ht1
-            field_simp [hne1]
-            ring
-      rcases eq_or_lt_of_le hα.1 with rfl | hα_pos
-      · have hp₂z := eq_zero_of_opMon_zero_one hp₂_mon hp₂0 hp₂1
-        refine ⟨⟨1, zero_le_one, le_rfl⟩, ?_⟩
-        ext t
-        by_cases ht0 : t ≤ 0
-        · rcases eq_or_lt_of_le ht0 with rfl | htlt
-          · simp [loewnerElem, hh0]
-          · simp [loewnerElem, htlt.le, hh_neg t htlt]
-        · have htpos : 0 < t := not_le.mp ht0
-          by_cases ht1 : t = 1
-          · subst ht1; simp [loewnerElem, hh1]
-          · have h0 := hp₂z t htpos.le
-            simp only [p₂, g, ite_eq_right_iff.mpr (fun hlt ↦ absurd hlt (not_lt.mpr htpos.le)),
-              ite_eq_right_iff.mpr (fun heq ↦ absurd heq ht1)] at h0
-            have hdiv0 : (h t - 1) / (t - 1) = 0 :=
-              (mul_eq_zero.mp h0).resolve_left htpos.ne'
-            have hht : h t = 1 := sub_eq_zero.mp ((div_eq_zero_iff.mp hdiv0).resolve_right
-              (sub_ne_zero.mpr ht1))
-            rw [hht]; simp [loewnerElem, ht0, htpos.ne']
-      · rcases eq_or_lt_of_le hα.2 with rfl | hα_lt
-        · have hp₁z := eq_zero_of_opMon_zero_one hp₁_mon hp₁0 (by linarith [hp₁1])
-          refine ⟨⟨0, le_rfl, zero_le_one⟩, ?_⟩
-          ext t
-          by_cases ht0 : t ≤ 0
-          · rcases eq_or_lt_of_le ht0 with rfl | htlt
-            · simp [loewnerElem, hh0]
-            · simp [loewnerElem, htlt.le, hh_neg t htlt]
-          · have htpos : 0 < t := not_le.mp ht0
-            by_cases ht1 : t = 1
-            · subst ht1; simp [loewnerElem, hh1]
-            · have h0 := hp₁z t htpos.le
-              simp only [p₁, g, ite_eq_right_iff.mpr (fun hlt ↦ absurd hlt (not_lt.mpr htpos.le)),
-                ite_eq_right_iff.mpr (fun heq ↦ absurd heq ht1)] at h0
-              have hdiv1 : (h t - 1) / (t - 1) = 1 := by linarith
-              have hht : h t = t := by
-                have := (div_eq_iff (sub_ne_zero.mpr ht1)).mp hdiv1
-                linarith
-              rw [hht]; simp [loewnerElem, ht0]
-        · let h₁ : ℝ → ℝ := (1 - α)⁻¹ • p₁
-          let h₂ : ℝ → ℝ := α⁻¹ • p₂
-          have hh₁_mem : h₁ ∈ loewnerSlice := by
-            refine ⟨(hp₁_mon.const_mul (by positivity)).congr fun _ _ ↦ rfl, ?_, ?_, ?_⟩
-            · simp [h₁, hp₁0]
-            · simp [h₁, hp₁1, inv_mul_cancel₀ (by linarith : 1 - α ≠ 0)]
-            · intro x hx; simp [h₁, p₁, hx]
-          have hh₂_mem : h₂ ∈ loewnerSlice := by
-            refine ⟨(hp₂_mon.const_mul (by positivity)).congr fun _ _ ↦ rfl, ?_, ?_, ?_⟩
-            · simp [h₂, hp₂0]
-            · simp [h₂, hp₂1, inv_mul_cancel₀ hα_pos.ne']
-            · intro x hx; simp [h₂, p₂, hx]
-          have hseg : h ∈ openSegment ℝ h₁ h₂ :=
-            ⟨1 - α, α, sub_pos.mpr hα_lt, hα_pos, by ring, by
-              ext t
-              simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, h₁, h₂]
-              rw [← mul_assoc, mul_inv_cancel₀ (by linarith : 1 - α ≠ 0), one_mul,
-                ← mul_assoc, mul_inv_cancel₀ hα_pos.ne', one_mul]
-              exact hsum t⟩
-          have heq₂ : h₂ = h := hh_ext.2 hh₂_mem hh₁_mem (openSegment_symm ℝ h₁ h₂ ▸ hseg)
-          refine ⟨⟨1 - α, sub_nonneg.mpr hα_lt.le, by linarith⟩, ?_⟩
-          ext t
-          by_cases ht0 : t ≤ 0
-          · rcases eq_or_lt_of_le ht0 with rfl | htlt
-            · simp [loewnerElem, hh0]
-            · simp [loewnerElem, htlt.le, hh_neg t htlt]
-          · have htpos : 0 < t := not_le.mp ht0
-            by_cases ht1 : t = 1
-            · subst ht1; simp [loewnerElem, hh1]
-            · have hpt := congrFun heq₂ t
-              simp only [h₂, Pi.smul_apply, smul_eq_mul, p₂, g,
-                ite_eq_right_iff.mpr (fun hlt ↦ absurd hlt (not_lt.mpr htpos.le)),
-                ite_eq_right_iff.mpr (fun heq ↦ absurd heq ht1)] at hpt
-              have hne1 : t - 1 ≠ 0 := sub_ne_zero.mpr ht1
-              have hmul : t * (h t - 1) = α * (t - 1) * h t := by
-                have h1 : t * ((h t - 1) / (t - 1)) = α * h t := by
-                  have := congrArg (α * ·) hpt
-                  rwa [← mul_assoc, mul_inv_cancel₀ hα_pos.ne', one_mul] at this
-                have h2 : t * (h t - 1) / (t - 1) = α * h t := by rwa [← mul_div_assoc] at h1
-                have := (div_eq_iff hne1).mp h2
-                linarith
-              have hden : 1 - (1 - α) + (1 - α) * t > 0 := by nlinarith
-              simp only [loewnerElem, ite_eq_right_iff.mpr (fun hle ↦ absurd hle ht0)]
-              rw [div_eq_iff hden.ne']
-              linarith
-    · exfalso
-      let h₂ : ℝ → ℝ := fun x ↦ if x ≤ 0 then 0 else (h x - c₀) / (1 - c₀)
-      have hh₂_Ioi : IsOperatorMonotoneOn (Set.Ioi (0 : ℝ)) h₂ := by
-        have h1 := ((hh_mon.subset Set.Ioi_subset_Ici_self).add_const (-c₀)).const_mul
-          (inv_nonneg.mpr (sub_pos.mpr hc₀_lt).le)
-        refine h1.congr fun x hx ↦ ?_
-        have hxpos : 0 < x := hx
-        simp only [h₂, ite_eq_right_iff.mpr (fun hle ↦ absurd hle (not_le.mpr hxpos))]
-        ring
-      have hh₂_cont : ContinuousOn h₂ (Set.Ici (0 : ℝ)) := by
-        intro x hx
-        rcases eq_or_lt_of_le (show (0 : ℝ) ≤ x from hx) with rfl | hxpos
-        · have hlim0 : Tendsto h₂ (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-            have h1 : Tendsto (fun t ↦ (h t - c₀) / (1 - c₀)) (𝓝[>] (0 : ℝ))
-                (𝓝 ((c₀ - c₀) / (1 - c₀))) :=
-              (hlim_c₀.sub tendsto_const_nhds).div_const (1 - c₀)
-            simp only [sub_self, zero_div] at h1
-            refine h1.congr' ?_
-            filter_upwards [self_mem_nhdsWithin] with t ht
-            simp [h₂, not_le.mpr (show (0 : ℝ) < t from ht)]
-          rw [ContinuousWithinAt, Metric.tendsto_nhdsWithin_nhds]
-          intro ε hε
-          obtain ⟨δ, hδ, hball⟩ := Metric.tendsto_nhdsWithin_nhds.mp hlim0 ε hε
-          refine ⟨δ, hδ, fun t ht htd ↦ ?_⟩
-          rcases eq_or_lt_of_le (show (0 : ℝ) ≤ t from ht) with rfl | htpos
-          · simpa [h₂] using hε
-          · simpa [h₂] using hball htpos htd
-        · exact (hh₂_Ioi.continuousOn_Ioi_of_Ioi.continuousAt
-            (isOpen_Ioi.mem_nhds hxpos)).continuousWithinAt
-      have hh₂_mem : h₂ ∈ loewnerSlice :=
-        ⟨hh₂_Ioi.Ici_of_Ioi_continuousOn hh₂_cont, by simp [h₂],
-          by simp [h₂, show ¬((1 : ℝ) ≤ 0) by norm_num, hh1,
-            div_self (sub_pos.mpr hc₀_lt).ne'],
-          fun x hx ↦ by simp [h₂, hx.le]⟩
-      have hseg : h ∈ openSegment ℝ (loewnerElem 1) h₂ :=
-        ⟨c₀, 1 - c₀, hc₀_pos, sub_pos.mpr hc₀_lt, by ring, by
-          ext x
-          by_cases hx0 : x ≤ 0
-          · rcases eq_or_lt_of_le hx0 with rfl | hxlt
-            · simp [loewnerElem, h₂, hh0]
-            · simp [loewnerElem, h₂, hxlt.le, hh_neg x hxlt]
-          · have hxpos : 0 < x := not_le.mp hx0
-            simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, loewnerElem, h₂,
-              ite_eq_right_iff.mpr (fun hle ↦ absurd hle hx0)]
-            have h1c : 1 - c₀ ≠ 0 := (sub_pos.mpr hc₀_lt).ne'
-            field_simp [hxpos.ne', h1c]
-            ring⟩
-      have heq₁ : loewnerElem 1 = h :=
-        hh_ext.2 (loewnerElem_mem_loewnerSlice ⟨zero_le_one, le_rfl⟩) hh₂_mem hseg
-      have hc1 : c₀ = 1 := by
-        have himg : h '' Set.Ioi (0 : ℝ) = {1} := by
-          ext y
-          simp only [Set.mem_image, Set.mem_Ioi, Set.mem_singleton_iff]
-          constructor
-          · rintro ⟨x, hx, rfl⟩
-            rw [← heq₁]; simp [loewnerElem, not_le.mpr hx, hx.ne']
-          · rintro rfl
-            exact ⟨1, zero_lt_one, hh1⟩
-        simp [c₀, himg]
-      linarith
+  rcases eq_or_lt_of_le (show 0 ≤ c₀ from le_csInf hne hnonneg) with hc₀_zero | hc₀_pos
+  · rw [← hc₀_zero] at hlim_c₀
+    refine exists_loewnerElem_eq_of_mem_extremePoints_of_continuousWithinAt hh_ext
+      (continuousWithinAt_Ioi_iff_Ici.mp ?_)
+    rwa [ContinuousWithinAt, hh0]
+  · have hc₀_one := one_le_of_tendsto_of_mem_extremePoints hh_ext hc₀_pos hlim_c₀
+    exact ⟨1, ⟨zero_le_one, le_rfl⟩,
+      loewnerElem_one_eq_of_forall_one_le hh_ext.1 fun x hx ↦ hc₀_one.trans (hc₀_le x hx)⟩
 
 /-- **Krein--Milman representation on `[0, ∞)`:** every normalized operator-monotone function
 `h ∈ loewnerSlice` is the average of the elementary kernels `loewnerElem u` against a Borel

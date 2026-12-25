@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.SchurWeyl.Commutant
-import QICLean.Representation.Character.DeltaPositive
-import QICLean.Representation.Character.Projector
+module
+
+public import QICLean.Representation.SchurWeyl.Commutant
+public import Mathlib.RepresentationTheory.Character
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Highest weights in tensor powers
@@ -44,31 +46,13 @@ Moved from TNLean, `TNLean/Algebra/RepresentationOrthogonalSectors.lean` at comm
 (Apache-2.0).
 -/
 
+@[expose] public section
+
 open Finset Matrix PermutationRepresentation
 
 namespace PermutationRepresentation
 
 variable {G X : Type*} [Group G] [Fintype X] [DecidableEq X] (φ : G →* Equiv.Perm X)
-
-/-- A matrix invariant under the diagonal action commutes with the permutation operators. -/
-theorem mem_commutant_of_apply_eq {M : Matrix X X ℂ}
-    (hM : ∀ g x y, M (φ g x) (φ g y) = M x y) : M ∈ commutant φ := by
-  intro g
-  ext x y
-  simp only [Matrix.mul_apply, permOp_apply_apply]
-  have e1 : (φ g) ((φ g)⁻¹ x) = x := by
-    rw [← Equiv.Perm.mul_apply, mul_inv_cancel, Equiv.Perm.one_apply]
-  have e2 : ∀ z, (φ g)⁻¹ ((φ g) z) = z := fun z => by
-    rw [← Equiv.Perm.mul_apply, inv_mul_cancel, Equiv.Perm.one_apply]
-  rw [Finset.sum_eq_single ((φ g)⁻¹ x), Finset.sum_eq_single (φ g y)]
-  · rw [e1, ← hM g ((φ g)⁻¹ x) y, e1]
-    simp
-  · intro z _ hz; simp [Ne.symm hz]
-  · simp
-  · intro z _ hz
-    have : φ g z ≠ x := fun h => hz (by rw [← h, e2])
-    simp [this]
-  · simp
 
 end PermutationRepresentation
 
@@ -175,7 +159,7 @@ theorem diagOp_mul_sub_mul (A B : Matrix Ω Ω ℂ) :
 
 theorem diagOp_mem_commutant (A : Matrix Ω Ω ℂ) :
     diagOp (k := k) A ∈ commutant (copyPerm Ω k) := by
-  refine mem_commutant_of_apply_eq _ fun σ x y => ?_
+  refine fun σ => (commute_permOp_iff _ σ).mpr fun x y => ?_
   simp only [diagOp, Matrix.sum_apply, siteOp_apply, copyPerm_apply]
   refine Fintype.sum_equiv σ.symm _ _ fun j => ?_
   have h : (∀ i, i ≠ j → x (σ⁻¹ i) = y (σ⁻¹ i)) ↔ (∀ i, i ≠ σ.symm j → x i = y i) := by
@@ -353,17 +337,13 @@ theorem IsWeightVector.monomial {μ : Fin q → ℤ} {v : (Fin k → Fin q) → 
 
 theorem gen_mulVec_mem_lowerSpan_of_lt {a b : Fin q} (h : b < a)
     {v u : (Fin k → Fin q) → ℂ} (hu : u ∈ lowerSpan v) : gen a b *ᵥ u ∈ lowerSpan v := by
-  induction hu using Submodule.span_induction with
-  | mem x hx =>
-    obtain ⟨l, hl, rfl⟩ := hx
-    rw [← monomial_cons (a, b)]
-    refine monomial_mem_lowerSpan (fun p hp => ?_) v
-    rcases List.mem_cons.mp hp with rfl | hp
-    · exact h
-    · exact hl p hp
-  | zero => simp
-  | add x y _ _ hx hy => rw [mulVec_add]; exact Submodule.add_mem _ hx hy
-  | smul c x _ hx => rw [mulVec_smul]; exact Submodule.smul_mem _ c hx
+  refine mulVec_mem_of_mem_span (fun x hx => ?_) hu
+  obtain ⟨l, hl, rfl⟩ := hx
+  rw [← monomial_cons (a, b)]
+  refine monomial_mem_lowerSpan (fun p hp => ?_) v
+  rcases List.mem_cons.mp hp with rfl | hp
+  · exact h
+  · exact hl p hp
 
 /-- The span of the lowering monomials applied to a highest-weight vector is invariant
 under every operator `E_{ab}`. -/
@@ -398,13 +378,9 @@ theorem IsHighestWeight.gen_mulVec_mem_lowerSpan {μ : Fin q → ℤ}
       · split_ifs
         · exact ih hl' _ _
         · simp
-  induction hu using Submodule.span_induction with
-  | mem x hx =>
-    obtain ⟨l, hl, rfl⟩ := hx
-    exact key l hl a b
-  | zero => simp
-  | add x y _ _ hx hy => rw [mulVec_add]; exact Submodule.add_mem _ hx hy
-  | smul c x _ hx => rw [mulVec_smul]; exact Submodule.smul_mem _ c hx
+  refine mulVec_mem_of_mem_span (fun x hx => ?_) hu
+  obtain ⟨l, hl, rfl⟩ := hx
+  exact key l hl a b
 
 theorem diagOp_eq_sum_gen (A : Matrix (Fin q) (Fin q) ℂ) :
     diagOp (k := k) A = ∑ a, ∑ b, A a b • gen a b := by
@@ -496,7 +472,7 @@ theorem weight_comp_perm (x : Fin k → Fin q) (σ : Equiv.Perm (Fin k)) :
 
 theorem weightProj_mem_commutant (μ : Fin q → ℤ) :
     weightProj (k := k) μ ∈ commutant (copyPerm (Fin q) k) := by
-  refine mem_commutant_of_apply_eq _ fun σ x y => ?_
+  refine fun σ => (commute_permOp_iff _ σ).mpr fun x y => ?_
   have h : weight ((copyPerm (Fin q) k σ) x) = weight x := weight_comp_perm x σ⁻¹
   simp only [weightProj, diagonal_apply, EmbeddingLike.apply_eq_iff_eq, h]
 
@@ -510,23 +486,19 @@ theorem IsHighestWeight.weightProj_mulVec_mem_span {μ : Fin q → ℤ}
   by_cases hlt : toLex ν < toLex μ
   · exact Or.inr hlt
   left
-  induction hu using Submodule.span_induction with
-  | mem x hx =>
-    obtain ⟨l, hl, rfl⟩ := hx
-    obtain ⟨ρ, hρ, hle, hstrict⟩ := hv.isWeightVector.monomial hl
-    rcases eq_or_ne l [] with rfl | hne
-    · simp only [monomial_nil]
-      split_ifs with h
-      · rw [toLex_inj.mp h, hv.isWeightVector.weightProj_mulVec]
-        exact Submodule.mem_span_singleton_self v
-      · rw [hv.isWeightVector.weightProj_mulVec_of_ne (fun e => h (by rw [e]))]
-        exact Submodule.zero_mem _
-    · have hne' : ν ≠ ρ := fun e => hlt (e ▸ hstrict hne)
-      rw [hρ.weightProj_mulVec_of_ne hne']
+  refine mulVec_mem_of_mem_span (fun x hx => ?_) hu
+  obtain ⟨l, hl, rfl⟩ := hx
+  obtain ⟨ρ, hρ, hle, hstrict⟩ := hv.isWeightVector.monomial hl
+  rcases eq_or_ne l [] with rfl | hne
+  · simp only [monomial_nil]
+    split_ifs with h
+    · rw [toLex_inj.mp h, hv.isWeightVector.weightProj_mulVec]
+      exact Submodule.mem_span_singleton_self v
+    · rw [hv.isWeightVector.weightProj_mulVec_of_ne (fun e => h (by rw [e]))]
       exact Submodule.zero_mem _
-  | zero => simp
-  | add x y _ _ hx hy => rw [mulVec_add]; exact Submodule.add_mem _ hx hy
-  | smul c x _ hx => rw [mulVec_smul]; exact Submodule.smul_mem _ c hx
+  · have hne' : ν ≠ ρ := fun e => hlt (e ▸ hstrict hne)
+    rw [hρ.weightProj_mulVec_of_ne hne']
+    exact Submodule.zero_mem _
 
 namespace IsIrreducible
 
@@ -608,7 +580,7 @@ theorem relabel_mulVec_apply (τ : Equiv.Perm (Fin q)) (u : (Fin k → Fin q) �
 
 theorem relabel_mem_commutant (τ : Equiv.Perm (Fin q)) :
     relabel (k := k) τ ∈ commutant (copyPerm (Fin q) k) := by
-  refine mem_commutant_of_apply_eq _ fun σ x y => ?_
+  refine fun σ => (commute_permOp_iff _ σ).mpr fun x y => ?_
   simp only [relabel]
   congr 1
   apply propext
@@ -656,55 +628,3 @@ theorem IsIrreducible.antitone_of_isHighestWeight {V : Submodule ℂ ((Fin k →
   · exact le_rfl
 
 end TensorPower
-
-namespace Representation
-
-variable {G E : Type*} [Group G] [Finite G]
-
-variable [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
-
-/-- Invariant irreducible subspaces of a unitary representation with distinct
-characters are orthogonal. Source: SCP10, Lemma 4.4, lines 970–976. -/
-theorem isOrtho_subrepresentation_of_character_ne (ρ : Representation ℂ G E)
-    (hρ : ∀ g, LinearMap.adjoint (ρ g) = ρ g⁻¹)
-    (S T : Subrepresentation ρ)
-    [S.toRepresentation.IsIrreducible] [T.toRepresentation.IsIrreducible]
-    (hne : S.toRepresentation.character ≠ T.toRepresentation.character) :
-    S.toSubmodule ⟂ T.toSubmodule := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  apply Submodule.isOrtho_iff_inner_eq.mpr
-  intro x hx y hy
-  let P := charProjector ρ S.toRepresentation.character
-  have hP : LinearMap.adjoint P = P :=
-    charProjector_adjoint_of_unitary ρ S.toRepresentation hρ
-      (fun g => adjoint_subrepresentation_of_unitary ρ hρ S g)
-  have hxP : P x = x := by
-    simpa only [P, ↓reduceIte] using
-      charProjector_apply_of_mem ρ S.toRepresentation S hx
-  have hyP : P y = 0 := by
-    simpa only [P, Ne.symm hne, ↓reduceIte] using
-      charProjector_apply_of_mem ρ S.toRepresentation T hy
-  calc
-    inner ℂ x y = inner ℂ (LinearMap.adjoint P x) y := by rw [hP, hxP]
-    _ = inner ℂ x (P y) := LinearMap.adjoint_inner_left P y x
-    _ = 0 := by rw [hyP, inner_zero_right]
-
-/-- A family of invariant irreducible subspaces with pairwise distinct
-characters is an orthogonal family in a unitary representation. Source:
-SCP10, the multiplicity-one unitary decomposition in Section 7, lines 2954–2972. -/
-theorem orthogonalFamily_subrepresentation_of_character_injective
-    {I : Type*} (ρ : Representation ℂ G E)
-    (hρ : ∀ g, LinearMap.adjoint (ρ g) = ρ g⁻¹)
-    (S : I → Subrepresentation ρ) (hS : ∀ i, (S i).toRepresentation.IsIrreducible)
-    (hχ : Function.Injective (fun i => (S i).toRepresentation.character)) :
-    OrthogonalFamily ℂ (fun i => (S i).toSubmodule)
-      (fun i => (S i).toSubmodule.subtypeₗᵢ) := by
-  apply OrthogonalFamily.of_pairwise
-  intro i j hij
-  let := hS i
-  let := hS j
-  exact isOrtho_subrepresentation_of_character_ne ρ hρ (S i) (S j)
-    (fun h => hij (hχ h))
-
-end Representation

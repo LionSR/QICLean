@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Order.Atoms
-import Mathlib.RingTheory.Ideal.Maps
+module
+
+public import Mathlib.Order.Atoms
+public import Mathlib.RingTheory.Ideal.Maps
+public import Mathlib.RingTheory.TwoSidedIdeal.Operations
+public import Mathlib.RingTheory.SimpleRing.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.RingTheory.SimpleRing.Basic
-import Mathlib.RingTheory.TwoSidedIdeal.Operations
 
 /-!
 # Block permutation for products of simple rings
@@ -21,6 +25,8 @@ ideals.*
 As a consequence, any ring automorphism of `∀ i, R i` permutes these atoms, yielding a permutation
 of the index type.
 -/
+
+@[expose] public section
 
 namespace TwoSidedIdeal
 
@@ -85,10 +91,10 @@ end PiTwoSidedIdeals
 section BlockPermutation
 
 variable {ι : Type*} [Finite ι] [DecidableEq ι]
-variable {R : ι → Type*} [∀ i, Ring (R i)] [∀ i, IsSimpleRing (R i)]
+variable {R : ι → Type*} [∀ i, Ring (R i)]
 
 /-- The `i`-th *block ideal* in the product ring `∀ j, R j`. -/
-noncomputable def blockIdeal (R : ι → Type*) [∀ i, Ring (R i)] [∀ i, IsSimpleRing (R i)] (i : ι) :
+noncomputable def blockIdeal (R : ι → Type*) [∀ i, Ring (R i)] (i : ι) :
     TwoSidedIdeal (∀ j, R j) :=
   (twoSidedIdealPiOrderIso (R := R)).symm
     (Function.update (⊥ : ∀ j, TwoSidedIdeal (R j)) i ⊤)
@@ -129,6 +135,8 @@ theorem pi_single_mem_blockIdeal {i : ι} (x : R i) :
     twoSidedIdealPiOrderIso (R := R) (blockIdeal R i) =
       Function.update (⊥ : ∀ j, TwoSidedIdeal (R j)) i ⊤ := by
   simp [blockIdeal]
+
+variable [∀ i, IsSimpleRing (R i)]
 
 /-- Each block ideal is an atom in the lattice of two-sided ideals. -/
 theorem isAtom_blockIdeal (i : ι) : IsAtom (blockIdeal R i) := by
@@ -213,20 +221,13 @@ theorem exists_blockEquiv_of_ringEquiv_pi_simple
   change T.mapTwoSidedIdeal (blockIdeal R i) = blockIdeal S (σfun i)
   exact hσfun i
 
-/-- A ring automorphism of `∀ i, R i` (product of simple rings) permutes the block ideals,
-yielding a permutation `σ : ι ≃ ι`. -/
-theorem ringEquiv_pi_simple_permutes_blockIdeals
-    (T : (∀ i, R i) ≃+* (∀ i, R i)) :
-    ∃ σ : ι ≃ ι, ∀ i : ι, T.mapTwoSidedIdeal (blockIdeal R i) = blockIdeal R (σ i) :=
-  exists_blockEquiv_of_ringEquiv_pi_simple T
-
 end BlockPermutation
 
 section BlockComponentMap
 
 variable {ι κ : Type*} [Finite ι] [DecidableEq ι] [Finite κ] [DecidableEq κ]
-variable {R : ι → Type*} [∀ i, Ring (R i)] [∀ i, IsSimpleRing (R i)]
-variable {S : κ → Type*} [∀ j, Ring (S j)] [∀ j, IsSimpleRing (S j)]
+variable {R : ι → Type*} [∀ i, Ring (R i)]
+variable {S : κ → Type*} [∀ j, Ring (S j)]
 
 /-- The component map from one simple factor to its paired factor under a
 ring isomorphism of finite products.

@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Circuit.Geometry.Graph
+public import QICLean.ManyBody.Sites.Relabel
+public import QICLean.Circuit.Core.LocalGate
+public import QICLean.Circuit.Model.Unitary
 import QICLean.Circuit.Compile.GateSubstitution
-import QICLean.Circuit.Geometry.Graph
-import QICLean.ManyBody.Sites.Relabel
 
 /-!
 # Routing gates along an open chain by SWAP gates
@@ -61,6 +65,8 @@ substitution from the geometry of all ordered pairs.
 -/
 
 /-! ### Transpositions in a permutation -/
+
+@[expose] public section
 
 namespace Equiv.Perm
 

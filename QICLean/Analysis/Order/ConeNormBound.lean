@@ -3,16 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Convex.Cone.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Topology.Order.Basic
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.Convex.Cone.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Topology.Order.Basic
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.LocallyConvex.WithSeminorms
 
 /-!
 # Cone ratios and norm bounds
@@ -24,6 +28,8 @@ Closed salient cones also give the order ratios of (8.60)–(8.61) without a
 monotone norm. The square-root norm bound includes zero cone ratios; no
 finite-distance assumption is hidden in a real-valued logarithm.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -254,7 +260,7 @@ theorem norm_sub_le_lowerRatio_sqrt (ha : a ∈ C) (hb : b ∈ C)
   have hs := Real.sq_sqrt (mul_nonneg hx hy)
   have hp := Real.sqrt_nonneg (C.lowerRatio b a * ‖a‖ * (C.lowerRatio a b * ‖b‖))
   have hd := sq_nonneg (C.lowerRatio b a * ‖a‖ - C.lowerRatio a b * ‖b‖)
-  nlinarith
+  nlinarith only [h, hx, hy, hs, hd]
 
 /-- A logarithmic rewrite of the square-root bound in Wolf Eq. (8.69).
 The identification with Hilbert's projective metric in Wolf Eq. (8.67) is

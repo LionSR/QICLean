@@ -3,14 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Mathlib.Algebra.Star.Subalgebra
-import Mathlib.RingTheory.Artinian.Module
-import Mathlib.RingTheory.Jacobson.Semiprimary
-import Mathlib.RingTheory.SimpleModule.IsAlgClosed
+module
+
+public import Mathlib.Algebra.Star.Subalgebra
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.RingTheory.Artinian.Defs
+public import Mathlib.RingTheory.SimpleModule.Basic
+public import QICLean.Init.EmptyIndex
+public import Mathlib.RingTheory.Artinian.Module
+public import Mathlib.RingTheory.Jacobson.Radical
+public import Mathlib.RingTheory.Jacobson.Semiprimary
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.RingTheory.FiniteLength
+import Mathlib.RingTheory.SimpleModule.IsAlgClosed
 
 /-!
 # Semisimplicity of a finite-dimensional ⋆-subalgebra of complex matrices
@@ -52,6 +58,8 @@ full matrix algebra times the identity on a multiplicity space). That ⋆- and
 unitary-upgrade of the abstract algebra isomorphism is not formalized here; it is
 the remaining step towards Wolf Thm 6.14.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

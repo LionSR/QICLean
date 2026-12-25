@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Circuit.Compile.Universality
+public import QICLean.Circuit.Geometry.Graph
 import QICLean.Circuit.Compile.SwapRouting
-import QICLean.Circuit.Compile.Universality
 import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
@@ -38,6 +41,8 @@ is `12 m⁵` in place of `38 m⁶`.
 * `QuantumCircuit.exists_isGateProduct_pathGraph_apply_embedding_eq` — isometries on prescribed
   columns.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

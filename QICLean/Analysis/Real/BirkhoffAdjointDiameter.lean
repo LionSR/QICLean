@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Convex.Cone.InnerDual
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
 import QICLean.Analysis.Order.ConeDualRatios
 import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
-import Mathlib.Analysis.Convex.Cone.InnerDual
 
 /-!
 # Projective diameter and adjoints on self-dual cones
@@ -14,6 +17,8 @@ A finite bound on the projective diameter is equivalent to an inner-product
 cross inequality. Its symmetry gives the same extended diameter for two
 adjoint positive maps between self-dual cones.
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 

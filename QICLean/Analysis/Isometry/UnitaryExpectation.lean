@@ -3,6 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Init.EmptyIndex
 import QICLean.Analysis.Isometry.UnitaryMulVecInner
 
 /-!
@@ -29,6 +33,8 @@ lemmas are renamed accordingly.
 * `Matrix.norm_covariance_sub_le` — connected correlations of unitaries are `6`-Lipschitz on
   unit vectors.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

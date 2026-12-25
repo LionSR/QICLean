@@ -3,10 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
+module
+
+public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.LinearAlgebra.Lagrange
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import QICLean.Algebra.Matrix.MatrixAux
 
@@ -28,6 +29,8 @@ range of `g` by a polynomial and uses that the spectrum of `A` lies in that rang
 * `Matrix.IsHermitian.l2_opNorm_cfc_sub_aeval_le` — `‖φ(A) - p(A)‖ ≤ M` when `|φ - p| ≤ M` at
   every eigenvalue.
 -/
+
+@[expose] public section
 
 open Matrix Polynomial
 
@@ -134,10 +137,6 @@ theorem l2_opNorm_hom_le (hH : ∀ i, (P i).IsHermitian) {c : ι → ℂ} {M : �
 
 /-- The weight `⟨z, P_i z⟩ = ‖P_i z‖²` of a vector on the `i`-th projection. -/
 noncomputable def weight (z : n → ℂ) (i : ι) : ℝ := RCLike.re (star z ⬝ᵥ (P i *ᵥ z))
-
-omit hP [Fintype ι] [DecidableEq ι] [DecidableEq n] in
-theorem weight_eq (z : n → ℂ) (i : ι) :
-    weight (P := P) z i = RCLike.re (star z ⬝ᵥ (P i *ᵥ z)) := rfl
 
 /-- `∑_i ‖c_i‖² ⟨z, P_i z⟩` is the squared norm `⟨A z, A z⟩` of `A = ∑_i c_i P_i`. -/
 theorem re_star_dotProduct_hom_mulVec_self (hH : ∀ i, (P i).IsHermitian) (c : ι → ℂ)
@@ -273,7 +272,7 @@ theorem l2_opNorm_cfc_sub_aeval_le (φ : ℝ → ℝ) (p : ℝ[X]) {M : ℝ} (hM
   have hH := hA.isHermitian_spectralProj
   rw [hA.eq_hom, hR.cfc_hom (fun u => hH u), hR.aeval_hom, ← map_sub]
   refine hR.l2_opNorm_hom_le (fun u => hH u) hM0 fun u _ => ?_
-  obtain ⟨i, -, hi⟩ := Finset.mem_image.mp u.2
+  obtain ⟨i, -, hi⟩ := Finset.mem_image.mp u.property
   simp only [Pi.sub_apply]
   rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs, ← hi]
   exact hM i

@@ -3,8 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.Cohomology.LSymbolBlockIndependence
+public import QICLean.Algebra.Cohomology.StabilizerCocycleLSymbol
 import QICLean.Algebra.Cohomology.CocycleRestriction
 import QICLean.Algebra.Cohomology.StabilizerCocycleExtension
+import Mathlib.Algebra.Order.Algebra
+import QICLean.Algebra.Cohomology.LSymbol
 
 /-!
 # Scalar block independence and extension of the stabilizer class
@@ -25,6 +31,8 @@ assumed.
 `U(1)` are treated in `QICLean.Analysis.Cohomology.StabilizerBlockIndependenceCircle`. See
 https://sirui-lu.com/TNLean/paper-gaps/fbc25_mpu_action_stabilizer_source_audit.pdf.
 -/
+
+@[expose] public section
 
 open ScalarCohomology
 

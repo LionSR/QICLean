@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Dynamics.Interaction
-import QICLean.Algebra.Hermitian.HermitianPartSum
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import QICLean.ManyBody.Dynamics.Interaction
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Algebra.Hermitian.HermitianPartSum
 
 /-!
 # Hermitian parts of the terms of an interaction
@@ -36,6 +38,8 @@ place of one for each of the square and rectangular models.
   September 24, 2026, `00-introduction.tex`, lines 39–44 (`eq:model`), and `03-patches.tex`,
   lines 214–333.
 -/
+
+@[expose] public section
 
 open Matrix ComplexStarModule
 open scoped Matrix.Norms.L2Operator

@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Norm.MatrixKroneckerContraction
+module
+
+public import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Preparing a vector on a fresh factor, and contracting a factor with a bra
@@ -32,6 +35,8 @@ of the preparation of `η` in front (`effectMatrix_eq_conjTranspose`).
 * `Matrix.effectMatrix_eq_conjTranspose`, `Matrix.conjTranspose_prepMatrix`,
   `Matrix.toEuclideanLin_effectMatrix_vecKron`, `Matrix.norm_effectMatrix_le` — effects.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace Matrix.Norms.L2Operator
 
@@ -119,23 +124,16 @@ theorem conjTranspose_mul_prepMatrix (e : m ≃ α × n) (v : EuclideanSpace ℂ
       ite_true, smul_zero]
     exact Finset.sum_eq_zero fun a _ ↦ ite_eq_right_iff.mpr fun h' ↦ absurd h'.symm h
 
-omit [Fintype m] [Fintype α] in
-/-- The identity matrix has operator norm at most `1`, and `0` on an empty basis. -/
-private theorem norm_one_le_one : ‖(1 : Matrix n n ℂ)‖ ≤ 1 := by
-  have h := l2_opNorm_conjTranspose_mul_self (1 : Matrix n n ℂ)
-  rw [conjTranspose_one, Matrix.one_mul] at h
-  nlinarith [norm_nonneg (1 : Matrix n n ℂ)]
-
 /-- A preparation of `v` has operator norm at most `‖v‖`. -/
 theorem norm_prepMatrix_le (e : m ≃ α × n) (v : EuclideanSpace ℂ α) :
     ‖prepMatrix e v‖ ≤ ‖v‖ := by
   have h := l2_opNorm_conjTranspose_mul_self (prepMatrix e v)
   rw [conjTranspose_mul_prepMatrix, norm_smul, Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg (sq_nonneg _)] at h
-  have h1 : ‖(1 : Matrix n n ℂ)‖ ≤ 1 := norm_one_le_one
+  have h1 : ‖(1 : Matrix n n ℂ)‖ ≤ 1 := (IsStarProjection.one _).norm_le
   by_contra hlt
   have hlt' := mul_lt_mul'' (not_le.mp hlt) (not_le.mp hlt) (norm_nonneg v) (norm_nonneg v)
-  nlinarith [mul_le_mul_of_nonneg_left h1 (sq_nonneg ‖v‖)]
+  linarith [mul_le_mul_of_nonneg_left h1 (sq_nonneg ‖v‖)]
 
 /-- A preparation of `v` on a nonempty basis has operator norm `‖v‖`. -/
 theorem norm_prepMatrix [Nonempty n] (e : m ≃ α × n) (v : EuclideanSpace ℂ α) :

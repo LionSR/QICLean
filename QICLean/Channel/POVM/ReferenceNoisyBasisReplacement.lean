@@ -1,10 +1,16 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
-import QICLean.Analysis.Optimization.FiniteSpikeCenter
-import QICLean.Channel.Positive.BasisMeasurePrepareReplacement
+module
+
+public import QICLean.Analysis.Optimization.FiniteSpikeCenter
+public import QICLean.Channel.Positive.BasisMeasurePrepareReplacement
+public import QICLean.Channel.POVM.ProjectiveDiameter
 import QICLean.Channel.POVM.TraceMemory
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.TraceNorm.Variational
 
 /-!
 # Exact replacement radii of noisy coordinate measurements
@@ -16,6 +22,8 @@ absolute-sum minimax theorem give the exact value. In particular, density
 centers and unrestricted centers have different optimal radii at positive
 retention in dimension three or greater.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Matrix ComplexOrder
@@ -90,12 +98,12 @@ theorem traceNorm_spikeBasisPreparation_sub_uniform [NeZero d] (b s t : ℝ) (i 
 
 /-- The uniform center attains its error bound on all joint states
 with any finite untouched reference. -/
-theorem rectangularTraceNorm_spikeBasis_replacement_uniform_le [NeZero d] (b s t : ℝ)
+theorem traceNorm_spikeBasis_replacement_uniform_le [NeZero d] (b s t : ℝ)
     {X : Joint r} (hX : X.PosSemidef) (htr : X.trace = 1) :
-    rectangularTraceNorm (tensorMapId (basisMeasurePrepare (spikeBasisPreparation b s)) X -
+    traceNorm (tensorMapId (basisMeasurePrepare (spikeBasisPreparation b s)) X -
       tensorMapId (tracePrepareMap (α := Fin d) (uniformTraceCenter d t)) X) ≤
       FiniteSpike.radius d b s t := by
-  exact rectangularTraceNorm_basisMeasurePrepare_replacement_le _ _
+  exact traceNorm_basisMeasurePrepare_replacement_le _ _
     (fun i => (traceNorm_spikeBasisPreparation_sub_uniform b s t i).le) X hX htr
 
 /-- No complex center with the same real trace can improve on the
@@ -103,7 +111,7 @@ uniform error bound, even for one prescribed nonempty reference. -/
 theorem spikeBasis_replacement_lower_of_real_trace [NeZero d] [NeZero r]
     (b s t : ℝ) {ζ : Mat} (hζ : ζ.trace.re = t) {C : ℝ}
     (hC : ∀ X : Joint r, X.PosSemidef → X.trace = 1 →
-      rectangularTraceNorm (tensorMapId (basisMeasurePrepare (spikeBasisPreparation b s)) X -
+      traceNorm (tensorMapId (basisMeasurePrepare (spikeBasisPreparation b s)) X -
         tensorMapId (tracePrepareMap (α := Fin d) ζ) X) ≤ C) :
     FiniteSpike.radius d b s t ≤ C := by
   have hs : (∑ j, (ζ j j).re) = t := by
@@ -121,14 +129,14 @@ theorem isLeast_spikeBasis_replacement_of_real_trace [NeZero d] [NeZero r] (b s 
     IsLeast
       {C : ℝ | ∃ ζ : Mat, ζ.trace.re = t ∧
         ∀ X : Joint r, X.PosSemidef → X.trace = 1 →
-          rectangularTraceNorm (tensorMapId (basisMeasurePrepare (spikeBasisPreparation b s)) X -
+          traceNorm (tensorMapId (basisMeasurePrepare (spikeBasisPreparation b s)) X -
             tensorMapId (tracePrepareMap (α := Fin d) ζ) X) ≤ C}
       (FiniteSpike.radius d b s t) := by
   constructor
   · have htr : (uniformTraceCenter d t).trace.re = t := by
       rw [trace_uniformTraceCenter, Complex.ofReal_re]
     exact ⟨uniformTraceCenter d t, htr,
-      fun _ hp ht => rectangularTraceNorm_spikeBasis_replacement_uniform_le b s t hp ht⟩
+      fun _ hp ht => traceNorm_spikeBasis_replacement_uniform_le b s t hp ht⟩
   · rintro C ⟨ζ, ht, hC⟩
     exact spikeBasis_replacement_lower_of_real_trace b s t ht hC
 
@@ -159,9 +167,9 @@ theorem noisyBasisReadout_eq_effectReadoutMap (s : ℝ) :
 
 /-- The noisy coordinate readout is trace preserving and completely
 positive for retention probabilities between zero and one. -/
-theorem isKrausCPTP_noisyBasisReadout [NeZero d] {s : ℝ} (hs : 0 ≤ s) (hs1 : s ≤ 1) :
-    IsKrausCPTP (noisyBasisReadout d s) := by
-  apply basisMeasurePrepare_isKrausCPTP
+theorem isChannel_noisyBasisReadout [NeZero d] {s : ℝ} (hs : 0 ≤ s) (hs1 : s ≤ 1) :
+    IsChannel (noisyBasisReadout d s) := by
+  apply basisMeasurePrepare_isChannel
   intro i
   let b := (1 - s) / (d : ℝ)
   have hb : 0 ≤ b := div_nonneg (sub_nonneg.mpr hs1) (Nat.cast_nonneg d)
@@ -262,7 +270,7 @@ theorem isLeast_noisyBasisReadout_replacement_of_real_trace [NeZero d] [NeZero r
     IsLeast
       {C : ℝ | ∃ ζ : Mat, ζ.trace.re = t ∧
         ∀ X : Joint r, X.PosSemidef → X.trace = 1 →
-          rectangularTraceNorm (tensorMapId (noisyBasisReadout d s) X -
+          traceNorm (tensorMapId (noisyBasisReadout d s) X -
             tensorMapId (tracePrepareMap (α := Fin d) ζ) X) ≤ C}
       (|s + (1 - s - t) / (d : ℝ)| + ((d : ℝ) - 1) * |(1 - s - t) / (d : ℝ)|) := by
   have he : FiniteSpike.radius d ((1 - s) / (d : ℝ)) s t =
@@ -297,13 +305,13 @@ theorem isLeast_noisyBasisReadout_density_replacement [NeZero d] [NeZero r]
     {s : ℝ} (hs : 0 ≤ s) :
     IsLeast
       {C : ℝ | ∃ ζ ∈ densityMatrices d, ∀ X : Joint r, X.PosSemidef → X.trace = 1 →
-        rectangularTraceNorm (tensorMapId (noisyBasisReadout d s) X -
+        traceNorm (tensorMapId (noisyBasisReadout d s) X -
           tensorMapId (tracePrepareMap (α := Fin d) ζ) X) ≤ C}
       (2 * s * (1 - 1 / (d : ℝ))) := by
   rw [← radius_noisy_one hs]
   constructor
   · exact ⟨uniformTraceCenter d 1, uniformTraceCenter_one_mem_densityMatrices,
-      fun _ hX htr => rectangularTraceNorm_spikeBasis_replacement_uniform_le _ _ _ hX htr⟩
+      fun _ hX htr => traceNorm_spikeBasis_replacement_uniform_le _ _ _ hX htr⟩
   · rintro C ⟨ζ, hζ, hC⟩
     exact spikeBasis_replacement_lower_of_real_trace _ _ 1
       (by rw [hζ.2, Complex.one_re]) hC
@@ -314,13 +322,13 @@ theorem isLeast_noisyBasisReadout_unrestricted_replacement [NeZero r] {s : ℝ}
     (hd : 2 ≤ d) (hs : 0 ≤ s) :
     IsLeast
       {C : ℝ | ∃ ζ : Mat, ∀ X : Joint r, X.PosSemidef → X.trace = 1 →
-        rectangularTraceNorm (tensorMapId (noisyBasisReadout d s) X -
+        traceNorm (tensorMapId (noisyBasisReadout d s) X -
           tensorMapId (tracePrepareMap (α := Fin d) ζ) X) ≤ C} s := by
   let : NeZero d := ⟨by omega⟩
   let b := (1 - s) / (d : ℝ)
   constructor
   · refine ⟨uniformTraceCenter d ((d : ℝ) * b), fun X hX ht => ?_⟩
-    have hu := rectangularTraceNorm_spikeBasis_replacement_uniform_le b s ((d : ℝ) * b) hX ht
+    have hu := traceNorm_spikeBasis_replacement_uniform_le b s ((d : ℝ) * b) hX ht
     simpa only [b, FiniteSpike.radius_baseline, abs_of_nonneg hs, noisyBasisReadout] using hu
   · rintro C ⟨ζ, hC⟩
     have hr : s ≤ FiniteSpike.radius d b s ζ.trace.re := by

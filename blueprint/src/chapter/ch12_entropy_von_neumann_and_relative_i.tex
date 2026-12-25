@@ -81,12 +81,12 @@
     \lean{densityMatrices_eigenvalues_le_one}
     \leanok
     \uses{lem:density_eigenvalues_sum}
-    Each eigenvalue of a density matrix lies in $[0,1]$.
+    Each eigenvalue of a density matrix, which is nonnegative by positive
+    semidefiniteness, is at most $1$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Non-negativity comes from positive semidefiniteness. The upper bound
-    follows because the eigenvalues are non-negative and sum to $1$.
+    The eigenvalues are nonnegative and sum to $1$.
 \end{proof}
 
 \begin{theorem}[Entropy upper bound]\label{thm:entropy_le_log_dim}
@@ -520,15 +520,15 @@
 
 \begin{theorem}[Joint convexity of the relative entropy]
     \label{thm:relative_entropy_joint_convexity}
-    \lean{TNLean.RelativeEntropyConvexity.convexOn_quantumRelativeEntropy}
+    \lean{RelativeEntropyConvexity.convexOn_quantumRelativeEntropy}
     \leanok
-    \uses{def:quantum_relative_entropy, cor:lieb_concavity_id}
+    \uses{def:quantum_relative_entropy, thm:lieb_concavity_psd}
     On pairs of positive definite matrices in $\MN{D}$, the map
     $(\rho,\sigma)\mapsto D(\rho\Vert\sigma)$ is jointly convex.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{cor:lieb_concavity_id}
+    \uses{thm:lieb_concavity_psd}
     For $s\in[0,1)$ consider the approximant
     \begin{align}
         g_s(\rho,\sigma)
@@ -538,7 +538,7 @@
     The trace $\tr\rho$ is real-affine in the pair, hence convex,
     while $(\rho,\sigma)\mapsto\re\tr(\rho^s\sigma^{1-s})$ is jointly concave by
     the $K=\Id$ case of the Lieb concavity theorem
-    (Corollary~\ref{cor:lieb_concavity_id}). Their difference, scaled by the
+    (Theorem~\ref{thm:lieb_concavity_psd} with $K=\Id$). Their difference, scaled by the
     non-negative factor $(1-s)^{-1}$, is therefore jointly convex, so each
     $g_s$ is convex.
 
@@ -556,7 +556,7 @@
 
 \begin{theorem}[Joint convexity on the support domain]
     \label{thm:relative_entropy_joint_convexity_support}
-    \lean{TNLean.RelativeEntropyConvexity.convexOn_quantumRelativeEntropy_support}
+    \lean{RelativeEntropyConvexity.convexOn_quantumRelativeEntropy_support}
     \leanok
     \uses{def:quantum_relative_entropy, thm:relative_entropy_joint_convexity}
     On pairs of density matrices $(\rho,\sigma)$ in $\MN{D}$ satisfying the support

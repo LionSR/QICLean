@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.Coarsen
-import QICLean.Circuit.Party.Syntax.Frame
+module
+
+public import QICLean.Circuit.Party.Syntax.Coarsen
+public import QICLean.Circuit.Party.Syntax.Frame
 
 /-!
 # Words on the parties of a cell, run inside all parties
@@ -32,6 +34,8 @@ the bases (`cellEquiv`). Its operator is the operator of the word placed on `D`
   operation on the parties of a cell acts as the identity on the other parties).
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator
 
@@ -47,7 +51,7 @@ private theorem val_eq_of_mem_block {p : P}
 
 omit [Fintype P] in
 /-- The site `p ∈ D` lies in its own block along the inclusion of `D`. -/
-private theorem mem_block {p : P} (h : p ∈ D) :
+theorem mem_block {p : P} (h : p ∈ D) :
     (⟨p, h⟩ : ↥D) ∈ blockPreimage (Subtype.val : ↥D → P) {p} := by
   simp
 
@@ -56,7 +60,7 @@ system `X` agreeing with `Y` there, and its block along the inclusion of `D`. -/
 def cellEquiv (X Y : P → Type) (hY : ∀ s ∉ D, Y s = X s) (p : P) :
     Y p ≃ (p ∉ D → X p) × blockSystem (Subtype.val : ↥D → P) (fun s ↦ Y s) p where
   toFun y := (fun h ↦ cast (hY p h) y,
-    fun w ↦ cast (congrArg Y (val_eq_of_mem_block D w).symm) y)
+    fun w ↦ cast (congrArg Y (by exact (val_eq_of_mem_block D w).symm)) y)
   invFun z := if h : p ∈ D then z.2 ⟨⟨p, h⟩, mem_block D h⟩ else cast (hY p h).symm (z.1 h)
   left_inv y := by
     by_cases h : p ∈ D <;> simp [h]

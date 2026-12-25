@@ -3,10 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Exponential.HermitianUnitaryPath
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.FilterFunction.Kernel
+public import QICLean.Analysis.Exponential.ExponentialSeries
 import QICLean.Analysis.FilterFunction.Inversion
-import QICLean.Analysis.Exponential.HermitianUnitaryPath
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import QICLean.Analysis.FilterFunction.Decay
+import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
 # Spectral filtering of a finite matrix
@@ -30,6 +38,8 @@ the corresponding matrix element of `h_i` multiplied by `χ(E - E₀)`." The pro
 from the paper, deriving the multiplier from the scalar Fourier inversion of
 `QICLean.Analysis.FilterFunction.Inversion`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Complex
 open scoped Matrix Matrix.Norms.L2Operator
@@ -56,34 +66,27 @@ theorem hermitianUnitaryPath_mul_neg (H : Matrix n n ℂ) (t : ℝ) :
     hermitianUnitaryPath H t * hermitianUnitaryPath H (-t) = 1 := by
   rw [← hermitianUnitaryPath_add, add_neg_cancel, hermitianUnitaryPath_zero]
 
-/-- `‖e^{itH} A e^{-itH}‖ = ‖A‖` for Hermitian `H`. -/
-theorem norm_hermitianUnitaryPath_conj {H : Matrix n n ℂ} (hH : H.IsHermitian)
-    (A : Matrix n n ℂ) (t : ℝ) :
-    ‖hermitianUnitaryPath H t * A * hermitianUnitaryPath H (-t)‖ = ‖A‖ := by
+theorem hermitianUnitaryPath_neg_mul (H : Matrix n n ℂ) (t : ℝ) :
+    hermitianUnitaryPath H (-t) * hermitianUnitaryPath H t = 1 := by
+  rw [← hermitianUnitaryPath_add, neg_add_cancel, hermitianUnitaryPath_zero]
+
+/-- `‖e^{itH'} A e^{-itH}‖ = ‖A‖` for Hermitian `H'` and `H`. -/
+theorem norm_hermitianUnitaryPath_conj {H' H : Matrix n n ℂ} (hH' : H'.IsHermitian)
+    (hH : H.IsHermitian) (A : Matrix n n ℂ) (t : ℝ) :
+    ‖hermitianUnitaryPath H' t * A * hermitianUnitaryPath H (-t)‖ = ‖A‖ := by
   rw [CStarRing.norm_mul_mem_unitary _ (hermitianUnitaryPath_mem_unitary hH (-t)),
-    CStarRing.norm_mem_unitary_mul _ (hermitianUnitaryPath_mem_unitary hH t)]
+    CStarRing.norm_mem_unitary_mul _ (hermitianUnitaryPath_mem_unitary hH' t)]
 
 /-- A matrix exponential acts on an eigenvector by the exponential of the eigenvalue. -/
 theorem exp_mulVec_of_mulVec_eq_smul (X : Matrix n n ℂ) {w : n → ℂ} {c : ℂ}
     (h : X *ᵥ w = c • w) : NormedSpace.exp X *ᵥ w = Complex.exp c • w := by
-  have hpow : ∀ k : ℕ, (X ^ k) *ᵥ w = c ^ k • w := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [pow_succ, ← Matrix.mulVec_mulVec, h, Matrix.mulVec_smul, ih, smul_smul, pow_succ,
-        mul_comm]
-  let Lin : Matrix n n ℂ →ₗ[ℂ] (n → ℂ) :=
-    { toFun := fun M => M *ᵥ w
-      map_add' := fun M N => Matrix.add_mulVec M N w
-      map_smul' := fun c M => Matrix.smul_mulVec c M w }
-  let L : Matrix n n ℂ →L[ℂ] (n → ℂ) := LinearMap.toContinuousLinearMap Lin
-  have hL : ∀ M : Matrix n n ℂ, L M = M *ᵥ w := fun M => rfl
-  rw [NormedSpace.exp_eq_tsum ℂ, ← hL, L.map_tsum (NormedSpace.expSeries_summable' X)]
-  simp_rw [map_smul, hL, hpow, smul_smul]
-  rw [Complex.exp_eq_exp_ℂ, NormedSpace.exp_eq_tsum ℂ]
-  simpa only [smul_eq_mul] using
-    ((NormedSpace.expSeries_summable' (𝕂 := ℂ) c).tsum_smul_const w)
+  refine (LinearMap.toContinuousLinearMap
+    ((Matrix.mulVecBilin ℂ ℂ).flip w)).map_exp_of_map_pow_eq_smul (x := X) fun k ↦ ?_
+  change (X ^ k) *ᵥ w = c ^ k • w
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [pow_succ, ← Matrix.mulVec_mulVec, h, Matrix.mulVec_smul, ih, smul_smul, pow_succ']
 
 theorem hermitianUnitaryPath_mulVec {H : Matrix n n ℂ} {w : n → ℂ} {E : ℝ}
     (hw : H *ᵥ w = (E : ℂ) • w) (t : ℝ) :
@@ -92,17 +95,18 @@ theorem hermitianUnitaryPath_mulVec {H : Matrix n n ℂ} {w : n → ℂ} {E : �
   rw [Matrix.smul_mulVec, Matrix.smul_mulVec, hw, smul_smul, ← Complex.coe_smul, smul_smul]
   congr 1; ring
 
-/-- Matrix elements of `e^{itH} A e^{-itH}` between eigenvectors: `e^{it(E - E')} ⟨v, A w⟩`. -/
-theorem dotProduct_conj_mulVec {H : Matrix n n ℂ} (hH : H.IsHermitian) (A : Matrix n n ℂ)
-    {v w : n → ℂ} {E E' : ℝ} (hv : H *ᵥ v = (E : ℂ) • v) (hw : H *ᵥ w = (E' : ℂ) • w)
+/-- Matrix elements of `e^{itH'} A e^{-itH}` between an eigenvector `v` of `H'` and an eigenvector
+`w` of `H`: `e^{it(E - E')} ⟨v, A w⟩`. -/
+theorem dotProduct_conj_mulVec {H' H : Matrix n n ℂ} (hH' : H'.IsHermitian) (A : Matrix n n ℂ)
+    {v w : n → ℂ} {E E' : ℝ} (hv : H' *ᵥ v = (E : ℂ) • v) (hw : H *ᵥ w = (E' : ℂ) • w)
     (t : ℝ) :
-    star v ⬝ᵥ ((hermitianUnitaryPath H t * A * hermitianUnitaryPath H (-t)) *ᵥ w) =
+    star v ⬝ᵥ ((hermitianUnitaryPath H' t * A * hermitianUnitaryPath H (-t)) *ᵥ w) =
       Complex.exp (t * (E - E') * I) * (star v ⬝ᵥ (A *ᵥ w)) := by
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hermitianUnitaryPath_mulVec hw,
     Matrix.mulVec_smul, Matrix.mulVec_smul, dotProduct_smul, dotProduct_mulVec]
-  have hstar : star v ᵥ* hermitianUnitaryPath H t = Complex.exp (t * E * I) • star v := by
-    rw [← Matrix.conjTranspose_conjTranspose (hermitianUnitaryPath H t), ← Matrix.star_mulVec,
-      hermitianUnitaryPath_conjTranspose hH, hermitianUnitaryPath_mulVec hv, star_smul,
+  have hstar : star v ᵥ* hermitianUnitaryPath H' t = Complex.exp (t * E * I) • star v := by
+    rw [← Matrix.conjTranspose_conjTranspose (hermitianUnitaryPath H' t), ← Matrix.star_mulVec,
+      hermitianUnitaryPath_conjTranspose hH', hermitianUnitaryPath_mulVec hv, star_smul,
       Complex.star_def, ← Complex.exp_conj]
     congr 2
     simp [Complex.conj_ofReal]
@@ -118,9 +122,9 @@ noncomputable def filterIntegral (p : ℕ) (δ : ℝ) (H A : Matrix n n ℂ) : M
   ∫ t : ℝ, (spectralKernel p δ t : ℂ) •
     (hermitianUnitaryPath H t * A * hermitianUnitaryPath H (-t))
 
-theorem continuous_hermitianUnitaryPath_conj (H A : Matrix n n ℂ) :
-    Continuous fun t : ℝ => hermitianUnitaryPath H t * A * hermitianUnitaryPath H (-t) :=
-  ((continuous_hermitianUnitaryPath H).mul continuous_const).mul
+theorem continuous_hermitianUnitaryPath_conj (H' H A : Matrix n n ℂ) :
+    Continuous fun t : ℝ => hermitianUnitaryPath H' t * A * hermitianUnitaryPath H (-t) :=
+  ((continuous_hermitianUnitaryPath H').mul continuous_const).mul
     ((continuous_hermitianUnitaryPath H).comp continuous_neg)
 
 /-- The filter integrand is Bochner integrable: the integral converges in norm. -/
@@ -131,8 +135,8 @@ theorem integrable_filterIntegrand {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 
   refine ((integrable_spectralKernel hp hδ).norm.mul_const ‖A‖).mono' ?_
     (Filter.Eventually.of_forall fun t => ?_)
   · exact ((Complex.continuous_ofReal.comp (continuous_spectralKernel hp hδ)).smul
-      (continuous_hermitianUnitaryPath_conj H A)).aestronglyMeasurable
-  · rw [norm_smul, norm_hermitianUnitaryPath_conj hH, Complex.norm_real]
+      (continuous_hermitianUnitaryPath_conj H H A)).aestronglyMeasurable
+  · rw [norm_smul, norm_hermitianUnitaryPath_conj hH hH, Complex.norm_real]
 
 /-- `‖∫ f(t) e^{itH} A e^{-itH} dt‖ ≤ ‖f‖₁ ‖A‖`. -/
 theorem norm_filterIntegral_le {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 < δ)
@@ -141,7 +145,7 @@ theorem norm_filterIntegral_le {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 < δ
   rw [← integral_mul_const]
   refine norm_integral_le_of_norm_le ((integrable_spectralKernel hp hδ).abs.mul_const _)
     (Filter.Eventually.of_forall fun t => ?_)
-  rw [norm_smul, norm_hermitianUnitaryPath_conj hH, Complex.norm_real, Real.norm_eq_abs]
+  rw [norm_smul, norm_hermitianUnitaryPath_conj hH hH, Complex.norm_real, Real.norm_eq_abs]
 
 theorem filterIntegral_add {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 < δ)
     {H : Matrix n n ℂ} (hH : H.IsHermitian) (A B : Matrix n n ℂ) :

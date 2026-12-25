@@ -1,8 +1,8 @@
 %% =========================================================
 %% Ambient sources and source-only density reduction.
 %% Source: September 24, 2026 polynomial-PEPS preprint, Theorem 5.2.
-%% The prescribed memory chain and common readout are explicit hypotheses.
-%% Circuit, garbage-storage, gate-participation, and network identifications remain open.
+%% The prescribed memory chain and common readout are explicit hypotheses here;
+%% Section \ref{sec:party_compression} supplies them for a circuit on parties.
 %% =========================================================
 
 \section{Ambient sources and density reduction}\label{ch:source_reduction}
@@ -156,12 +156,12 @@ These calculations give the source and error estimates used in
     \label{thm:reduction_pure_error}
     \lean{Matrix.euclideanOuterProduct}
     \lean{Matrix.trace_euclideanOuterProduct_conjTranspose_mul}
-    \lean{Matrix.rectangularTraceNorm_euclideanOuterProduct_le}
+    \lean{Matrix.traceNorm_euclideanOuterProduct_le}
     \lean{Matrix.euclideanOuterProduct_self_sub}
-    \lean{Matrix.rectangularTraceNorm_pure_density_sub_le}
-    \lean{Matrix.rectangularTraceNorm_pure_density_sub_le_two}
-    \lean{Matrix.rectangularTraceNorm_partialTraceRight_pure_density_sub_le}
-    \lean{Matrix.rectangularTraceNorm_partialTraceRight_pure_density_sub_le_two}
+    \lean{Matrix.traceNorm_pure_density_sub_le}
+    \lean{Matrix.traceNorm_pure_density_sub_le_two}
+    \lean{Matrix.traceNorm_partialTraceRight_pure_density_sub_le}
+    \lean{Matrix.traceNorm_partialTraceRight_pure_density_sub_le_two}
     \leanok
     For finite Euclidean spaces, the rectangular outer product has entries
     $(|u\rangle\langle v|)_{ij}=u_i\overline{v_j}$ and satisfies
@@ -198,7 +198,6 @@ These calculations give the source and error estimates used in
 \begin{theorem}[Telescoping and rescaling through changing memory spaces]
     \label{thm:reduction_chain}
     \lean{Matrix.contractionPrefix}
-    \lean{Matrix.l2_opNorm_one_le}
     \lean{Matrix.contractionPrefix_norm_le_one}
     \lean{Matrix.contractionPrefix_sub_norm_le}
     \lean{Matrix.contractionPrefix_sub_norm_le_uniform}
@@ -254,10 +253,10 @@ These calculations give the source and error estimates used in
     \lean{Matrix.sourceOnlyReadoutDensity}
     \lean{Matrix.sourceOnlyReadoutVector_norm_le_one}
     \lean{Matrix.sourceOnlyReadoutVector_sub_norm_le}
-    \lean{Matrix.rectangularTraceNorm_sourceOnlyReadoutDensity_sub_le_prefix}
-    \lean{Matrix.rectangularTraceNorm_sourceOnlyReadoutDensity_sub_le_sum}
+    \lean{Matrix.traceNorm_sourceOnlyReadoutDensity_sub_le_prefix}
+    \lean{Matrix.traceNorm_sourceOnlyReadoutDensity_sub_le_sum}
     \lean{Matrix.sourceOnlyReadoutDensity_zero}
-    \lean{Matrix.rectangularTraceNorm_sourceOnlyReadoutDensity_sub_zero}
+    \lean{Matrix.traceNorm_sourceOnlyReadoutDensity_sub_zero}
     \leanok
     Let $\psi\in\C^{D_0}$ satisfy $\lVert\psi\rVert\leq1$, and let
     $K:\C^{D_n}\to\C^{P\times E}$ be a common contraction into finite
@@ -301,11 +300,11 @@ These calculations give the source and error estimates used in
     \label{thm:reduction_marked_budget}
     \lean{Matrix.rescaledGateChain}
     \lean{Matrix.markedRescaledGateChain}
-    \lean{Matrix.rectangularTraceNorm_sourceOnlyReadoutDensity_sub_le}
-    \lean{Matrix.rectangularTraceNorm_sourceOnlyReadoutDensity_sub_le_half}
-    \lean{Matrix.rectangularTraceNorm_sourceOnlyReadoutDensity_marked_sub_le}
-    \lean{Matrix.rectangularTraceNorm_sourceOnlyReadoutDensity_marked_sub_le_half}
-    \lean{Matrix.rectangularTraceNorm_sourceOnlyReadoutDensity_marked_empty}
+    \lean{Matrix.traceNorm_sourceOnlyReadoutDensity_sub_le}
+    \lean{Matrix.traceNorm_sourceOnlyReadoutDensity_sub_le_half}
+    \lean{Matrix.traceNorm_sourceOnlyReadoutDensity_marked_sub_le}
+    \lean{Matrix.traceNorm_sourceOnlyReadoutDensity_marked_sub_le_half}
+    \lean{Matrix.traceNorm_sourceOnlyReadoutDensity_marked_empty}
     \leanok
     Let $G_t$ be contractions on the prescribed changing memory spaces,
     and let $\psi,K$ satisfy the hypotheses of
@@ -358,9 +357,9 @@ These calculations give the source and error estimates used in
 \begin{theorem}[Density error of a subnormalized product reference]
     \label{thm:product_reference_density_error}
     \lean{Matrix.partialTraceRight_tensorVector_eq_smul}
-    \lean{Matrix.rectangularTraceNorm_product_reference_sub_le}
-    \lean{Matrix.rectangularTraceNorm_partialTraceRight_sub_product_reference_le}
-    \lean{Matrix.rectangularTraceNorm_partialTraceRight_sub_product_reference_le_of_norm_sub_le}
+    \lean{Matrix.traceNorm_product_reference_sub_le}
+    \lean{Matrix.traceNorm_partialTraceRight_sub_product_reference_le}
+    \lean{Matrix.traceNorm_partialTraceRight_sub_product_reference_le_of_norm_sub_le}
     \leanok
     Let $\mathcal H_A,\mathcal H_E$ be finite-dimensional Euclidean spaces,
     $\Omega\in\mathcal H_A$ a unit vector, and $\Xi\in\mathcal H_E$ with
@@ -399,7 +398,7 @@ These calculations give the source and error estimates used in
     \label{cor:product_reference_norm_compression}
     \lean{Matrix.one_sub_le_norm_of_product_reference}
     \lean{Matrix.trace_deficit_partialTraceRight_le_of_product_reference}
-    \lean{Matrix.rectangularTraceNorm_sub_pure_le_of_product_reference}
+    \lean{Matrix.traceNorm_sub_pure_le_of_product_reference}
     \leanok
     Under the preceding hypotheses,
     \begin{align}
@@ -432,7 +431,7 @@ These calculations give the source and error estimates used in
 
 \begin{lemma}[Independence of finite coordinate enumerations]
     \label{lem:rectangular_trace_norm_reindex}
-    \lean{Matrix.rectangularTraceNorm_reindex}
+    \lean{Matrix.traceNorm_reindex}
     \leanok
     Independent bijections of the finite row and column coordinates of
     a complex matrix preserve its nuclear norm, including when either
@@ -502,8 +501,8 @@ These calculations give the source and error estimates used in
 
 \begin{theorem}[Protocol density and compressed density estimates]
     \label{thm:reduction_protocol_density}
-    \lean{Matrix.rectangularTraceNorm_protocol_density_sub_le}
-    \lean{Matrix.rectangularTraceNorm_compressed_density_sub_le}
+    \lean{Matrix.traceNorm_protocol_density_sub_le}
+    \lean{Matrix.traceNorm_compressed_density_sub_le}
     \leanok
     Let $n,L\in\N$ with $L\geq1$, let $(E_t)_{t\in\N}$ be complex seminormed
     spaces, let $S_t\colon E_t\to E_{t+1}$ be complex-linear maps, and let

@@ -3,11 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Representation.Permutation.LabelProjectors
 import QICLean.Representation.Permutation.SchurSurprisal
+import QICLean.Representation.Permutation.CommutantDimension
 import QICLean.Entropy.Typical.IidSurprisal
 import QICLean.Representation.Replica.PermutationCovariance
 import QICLean.Analysis.Real.StretchedExponentialSummability
 import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Entropy windows for the actual Schur labels
@@ -21,6 +31,8 @@ same label distribution, including density matrices with a kernel.
 Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
+
+@[expose] public section
 
 /-
 Original joint spectral selection and actual independent-copy label sequence supporting
@@ -36,46 +48,6 @@ namespace PermutationRepresentation
 
 variable {G X : Type*} [Group G] [Fintype G] [Fintype X] [DecidableEq X]
   {φ : G →* Equiv.Perm X} {ρ : Matrix X X ℂ}
-
-private noncomputable def jointWeight (hρ : ρ.PosSemidef)
-    (p : hρ.isHermitian.eigenvalueSet × IrrepLabel G) : ℝ :=
-  (p.1 : ℝ) * finrank ℂ
-    (LinearMap.range (toLin' (hρ.isHermitian.spectralProj p.1 * labelProj φ p.2)))
-
-private theorem jointWeight_nonneg (hρ : ρ.PosSemidef)
-    (p : hρ.isHermitian.eigenvalueSet × IrrepLabel G) :
-    0 ≤ jointWeight (φ := φ) hρ p :=
-  mul_nonneg (eigenvalue_nonneg hρ p.1) (Nat.cast_nonneg _)
-
-private theorem re_trace_mul_joint_hom (hρ : ρ.PosSemidef)
-    (hinv : ∀ g, Commute (permOp φ g) ρ)
-    (f : hρ.isHermitian.eigenvalueSet × IrrepLabel G → ℝ) :
-    (ρ * (isOrthogonalResolution_joint hρ hinv).hom (fun p => (f p : ℂ))).trace.re =
-      ∑ p, jointWeight (φ := φ) hρ p * f p := by
-  let R := isOrthogonalResolution_joint hρ hinv
-  have hρR : ρ = R.hom fun p => ((p.1 : ℝ) : ℂ) := by
-    have h := joint_hom_fst hρ hinv id
-    rw [Matrix.IsHermitian.cfc_id] at h
-    exact h.symm
-  have heq : ρ * R.hom (fun p => (f p : ℂ)) =
-      R.hom ((fun p => ((p.1 : ℝ) : ℂ)) * (fun p => (f p : ℂ))) :=
-    (congrArg (· * R.hom (fun p => (f p : ℂ))) hρR).trans (map_mul R.hom _ _).symm
-  rw [heq, R.trace_hom]
-  simp_rw [trace_joint hρ hinv]
-  simp only [Pi.mul_apply, Complex.re_sum, Complex.mul_re, Complex.ofReal_re,
-    Complex.natCast_re, Complex.ofReal_im, Complex.natCast_im, mul_zero, sub_zero]
-  unfold jointWeight
-  apply Finset.sum_congr rfl
-  intro p _
-  ring
-
-private theorem sum_jointWeight (hρ : ρ.PosSemidef) (htr : ρ.trace = 1)
-    (hinv : ∀ g, Commute (permOp φ g) ρ) :
-    ∑ p, jointWeight (φ := φ) hρ p = 1 := by
-  have h := re_trace_mul_joint_hom hρ hinv (fun _ => 1)
-  have hfun : (fun _ : hρ.isHermitian.eigenvalueSet × IrrepLabel G => ((1 : ℝ) : ℂ)) = 1 := rfl
-  rw [hfun, map_one, Matrix.mul_one, htr, Complex.one_re] at h
-  simpa only [mul_one] using h.symm
 
 private theorem re_trace_surprisalTail_joint (hρ : ρ.PosSemidef)
     (hinv : ∀ g, Commute (permOp φ g) ρ) (a w : ℝ) :
@@ -201,7 +173,7 @@ private theorem labelWindow_mass_ge (hρ : ρ.PosSemidef) (htr : ρ.trace = 1)
   have hpartition : (∑ p, jointWeight (φ := φ) hρ p * good p) +
       (∑ p, jointWeight (φ := φ) hρ p * bad p) = 1 := by
     rw [← Finset.sum_add_distrib]
-    convert sum_jointWeight hρ htr hinv using 1
+    convert sum_jointWeight hρ hinv htr using 1
     apply Finset.sum_congr rfl
     intro p _
     by_cases hg : |Real.log p.2.dim - a| ≤ 2 * w
@@ -299,10 +271,7 @@ omit [DecidableEq Ω] in
 private theorem trace_piKronecker_const (htr : ρ.trace = 1) (k : ℕ) :
     (piKronecker (fun _ : Fin k => ρ)).trace = 1 := by
   classical
-  change (∑ x : Fin k → Ω, ∏ j : Fin k, ρ (x j) (x j)) = 1
-  rw [← Fintype.prod_sum (fun (_ : Fin k) (i : Ω) => ρ i i)]
-  change (∏ _ : Fin k, ρ.trace) = 1
-  simp [htr]
+  simp [trace_piKronecker, htr]
 
 private theorem exists_labelProj_iid_of_tail_error (hρ : ρ.PosSemidef)
     (htr : ρ.trace = 1) {k : ℕ} (hk : 0 < k)
@@ -317,7 +286,7 @@ private theorem exists_labelProj_iid_of_tail_error (hρ : ρ.PosSemidef)
         ((piKronecker (fun _ : Fin k => ρ)) * labelProj (copyPerm Ω k) l).trace.re ∧
       |Real.log l.dim - (k : ℝ) * vonNeumannEntropy ρ hρ.isHermitian| ≤
         2 * (k : ℝ) ^ (3 / 4 : ℝ) := by
-  have hρk := piKronecker_posSemidef (fun _ : Fin k => ρ) (fun _ => hρ)
+  have hρk := PosSemidef.piKronecker fun _ : Fin k => hρ
   apply exists_labelProj_mass_entropy_window hρk (trace_piKronecker_const htr k)
     (fun σ => (Matrix.commute_piKronecker_const_permOp ρ k σ).symm)
     ((k : ℝ) * vonNeumannEntropy ρ hρ.isHermitian) (Real.rpow_nonneg (Nat.cast_nonneg _) _)
@@ -451,5 +420,102 @@ theorem exists_label_sequence_pure_norm_entropy_asymptotic
     exact ⟨labelProj_mul_self _ _, (isHermitian_labelProj _ _).isSelfAdjoint⟩
   rw [norm_sq_one_kronecker_mulVec_prod ψ k _ hP]
   exact hk
+
+section SchurSectorMass
+
+open scoped Kronecker
+
+variable (Ω : Type*) [Fintype Ω] [DecidableEq Ω] (k : ℕ)
+
+/-- Some actual Schur sector has inverse polynomial mass in any density matrix.
+This proves the generic mass selection step in `07-comparators.tex`,
+`comparator:high-label`, lines 255–281; it does not select an entropy window. -/
+theorem exists_labelProj_trace_mass_ge
+    (ρ : Matrix (Fin k → Ω) (Fin k → Ω) ℂ) (hρ : ρ.PosSemidef)
+    (htr : ρ.trace = 1) :
+    ∃ l : IrrepLabel (Equiv.Perm (Fin k)),
+      (((k + 1) ^ (Fintype.card Ω ^ 2) : ℕ) : ℝ)⁻¹ ≤
+        (ρ * labelProj (copyPerm Ω k) l).trace.re := by
+  classical
+  let L := Finset.univ.filter fun l : IrrepLabel (Equiv.Perm (Fin k)) =>
+    labelProj (copyPerm Ω k) l ≠ 0
+  let m := fun l => (ρ * labelProj (copyPerm Ω k) l).trace.re
+  have hm (l) : 0 ≤ m l :=
+    (Complex.nonneg_iff.mp (hρ.trace_mul_nonneg
+      ((isHermitian_labelProj _ l).posSemidef_of_mul_self
+        (labelProj_mul_self _ l)))).1
+  have hsum : ∑ l ∈ L, m l = 1 := by
+    rw [Finset.sum_filter_of_ne]
+    · change ∑ l, (ρ * labelProj (copyPerm Ω k) l).trace.re = 1
+      rw [← Complex.re_sum, ← trace_sum, ← Matrix.mul_sum,
+        sum_labelProj, Matrix.mul_one, htr]
+      rfl
+    · intro l _ h hz
+      exact h (by simp [m, hz])
+  have hL : L.Nonempty := by
+    obtain ⟨l, hl, _⟩ := (Finset.sum_pos_iff_of_nonneg (fun l _ => hm l)).mp
+      (by rw [hsum]; norm_num)
+    exact ⟨l, hl⟩
+  have hN : 0 < (((k + 1) ^ (Fintype.card Ω ^ 2) : ℕ) : ℝ) := by positivity
+  have hc : (L.card : ℝ) ≤ (((k + 1) ^ (Fintype.card Ω ^ 2) : ℕ) : ℝ) := by
+    exact_mod_cast card_labelProj_ne_zero_le Ω k
+  obtain ⟨l, _, hl⟩ := Finset.exists_le_of_sum_le hL (f := fun _ =>
+      (((k + 1) ^ (Fintype.card Ω ^ 2) : ℕ) : ℝ)⁻¹) (g := m) (by
+    rw [Finset.sum_const, nsmul_eq_mul, hsum]
+    exact (mul_le_mul_of_nonneg_right hc (inv_nonneg.mpr hN.le)).trans_eq
+      (mul_inv_cancel₀ hN.ne'))
+  exact ⟨l, hl⟩
+
+/-- A unit vector with an arbitrary additional tensor factor has a nonzero
+projection onto an actual Schur sector of inverse polynomial squared norm.
+The mass is computed from its actual reduced density matrix. This is the
+mass selection step in `07-comparators.tex`, `comparator:high-label`,
+lines 255–281; the irreducible-dimension entropy window remains separate. -/
+theorem exists_labelProj_norm_mass_ge {S : Type*} [Fintype S] [DecidableEq S]
+    (v : EuclideanSpace ℂ (S × (Fin k → Ω))) (hv : ‖v‖ = 1) :
+    ∃ l : IrrepLabel (Equiv.Perm (Fin k)),
+      (((k + 1) ^ (Fintype.card Ω ^ 2) : ℕ) : ℝ)⁻¹ ≤
+        ‖WithLp.toLp 2 (((1 : Matrix S S ℂ) ⊗ₖ
+          labelProj (copyPerm Ω k) l).mulVec v.ofLp)‖ ^ 2 ∧
+      WithLp.toLp 2 (((1 : Matrix S S ℂ) ⊗ₖ
+        labelProj (copyPerm Ω k) l).mulVec v.ofLp) ≠ 0 := by
+  classical
+  let ρ := partialTraceLeft (vecMulVec v.ofLp (star v.ofLp))
+  have hρ : ρ.PosSemidef := (posSemidef_vecMulVec_self_star v.ofLp).partialTraceLeft
+  have htr : ρ.trace = 1 := by
+    rw [trace_partialTraceLeft, trace_vecMulVec,
+      ← EuclideanSpace.inner_eq_star_dotProduct, inner_self_eq_norm_sq_to_K, hv]
+    norm_num
+  obtain ⟨l, hl⟩ := exists_labelProj_trace_mass_ge Ω k ρ hρ htr
+  let P := labelProj (copyPerm Ω k) l
+  let Q := (1 : Matrix S S ℂ) ⊗ₖ P
+  have hQ : Q.IsHermitian := by
+    change Qᴴ = Q
+    rw [conjTranspose_kronecker, conjTranspose_one, (isHermitian_labelProj _ l).eq]
+  have hQQ : Q * Q = Q := by
+    rw [← mul_kronecker_mul, Matrix.one_mul, labelProj_mul_self]
+  have hmass : (ρ * P).trace.re = ‖WithLp.toLp 2 (Q.mulVec v.ofLp)‖ ^ 2 := by
+    rw [trace_partialTraceLeft_mul, trace_mul_comm, Matrix.mul_vecMulVec,
+      trace_vecMulVec, dotProduct_comm]
+    have hpair : star v.ofLp ⬝ᵥ Q.mulVec v.ofLp =
+        star (Q.mulVec v.ofLp) ⬝ᵥ Q.mulVec v.ofLp := by
+      calc
+        star v.ofLp ⬝ᵥ Q.mulVec v.ofLp =
+            star v.ofLp ⬝ᵥ Q.mulVec (Q.mulVec v.ofLp) := by
+          rw [mulVec_mulVec, hQQ]
+        _ = star (Qᴴ.mulVec v.ofLp) ⬝ᵥ Q.mulVec v.ofLp :=
+          star_dotProduct_mulVec Q v.ofLp (Q.mulVec v.ofLp)
+        _ = star (Q.mulVec v.ofLp) ⬝ᵥ Q.mulVec v.ofLp := by rw [hQ.eq]
+    change (star v.ofLp ⬝ᵥ Q.mulVec v.ofLp).re = _
+    rw [hpair]
+    exact re_star_dotProduct_self_eq_norm_sq _
+  rw [hmass] at hl
+  refine ⟨l, hl, ?_⟩
+  intro hz
+  rw [hz, norm_zero, zero_pow (by norm_num : 2 ≠ 0)] at hl
+  exact (not_le_of_gt (by positivity :
+    0 < (((k + 1) ^ (Fintype.card Ω ^ 2) : ℕ) : ℝ)⁻¹)) hl
+
+end SchurSectorMass
 
 end TensorPower

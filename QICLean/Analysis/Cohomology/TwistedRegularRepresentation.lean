@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.UnitaryGroup
-import QICLean.Analysis.Cohomology.CircleCohomology
+module
+
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.Analysis.Cohomology.CircleCohomology
 
 /-!
 # Cocycle-twisted regular representations
@@ -24,6 +26,8 @@ The extra identity used to rewrite the onsite Gauss coefficient assumes
 Moved from TNLean, `TNLean/Algebra/TwistedRegularRepresentation.lean` at commit `49b78ed821`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -46,7 +50,7 @@ theorem phase_isCocycle {ω : ScalarCocycle G} (hω : groupCohomology.IsMulCocyc
   have hc := ω.circlePhase_isMulCocycle₂ hω g h k
   change ω.circlePhase (g * h, k) * ω.circlePhase (g, h) =
     ω.circlePhase (h, k) * ω.circlePhase (g, h * k) at hc
-  have hcℂ := congrArg (fun z : Circle ↦ z.1) hc
+  have hcℂ := congrArg (fun z : Circle ↦ z.val) hc
   change (ω.circlePhase (g * h, k) : ℂ) * (ω.circlePhase (g, h) : ℂ) =
     (ω.circlePhase (h, k) : ℂ) * (ω.circlePhase (g, h * k) : ℂ) at hcℂ
   simpa only [mul_comm] using hcℂ
@@ -306,4 +310,3 @@ theorem onsiteGauss_phase_div {ω : ScalarCocycle G}
     _ = ω.phase a b := by rw [mul_assoc, h₂']; simp
 
 end ScalarCocycle
-

@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.FunctionalCalculus.SpectralPowers
 import Mathlib.Analysis.Complex.Hadamard
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
-import QICLean.Analysis.FunctionalCalculus.SpectralPowers
+import QICLean.Algebra.Matrix.MatrixAux
+import Mathlib.Analysis.CStarAlgebra.Spectrum
 
 /-!
 # Matrix three-lines interpolation
@@ -25,6 +29,8 @@ modifications: the namespace prefix `OAI.PolynomialPEPS.PhysicalMove` is replace
 `ConditionalMovement`, the imports are restricted to the needed modules, and operator
 spacing and line breaks are normalized.  Statements and proofs are otherwise unchanged.
 -/
+
+@[expose] public section
 
 namespace ConditionalMovement
 
@@ -48,24 +54,6 @@ theorem hsSquare_trace (A : Matrix ι ι ℂ) :
     hsSquare A = (trace (A * A.conjTranspose)).re := by
   simp only [hsSquare, trace, diag, Matrix.mul_apply, conjTranspose_apply, Complex.re_sum,
     RCLike.star_def, Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
-
-theorem entry_le_op (A : Matrix ι ι ℂ) (i j : ι) : ‖A i j‖ ≤ ‖A‖ := by
-  have hh := Matrix.l2_opNorm_mulVec A (EuclideanSpace.single j (1 : ℂ))
-  have hp := PiLp.norm_apply_le (((EuclideanSpace.equiv ι ℂ).symm)
-    (A.mulVec (EuclideanSpace.single j (1 : ℂ)).ofLp)) i
-  have hid : (EuclideanSpace.single j (1 : ℂ)).ofLp = Pi.single j 1 := rfl
-  rw [hid, mulVec_single] at hp hh
-  have hv := hp.trans hh
-  simpa only [PiLp.norm_single, norm_one, mul_one, one_smul,
-    MulOpposite.op_one, EuclideanSpace.equiv, PiLp.coe_symm_continuousLinearEquiv, WithLp.ofLp_toLp,
-        Matrix.col, Matrix.transpose_apply] using hv
-
-theorem trace_norm_le (A : Matrix ι ι ℂ) :
-    ‖trace A‖ ≤ (Fintype.card ι : ℝ) * ‖A‖ := by
-  calc
-    _ ≤ ∑ i, ‖A i i‖ := norm_sum_le _ _
-    _ ≤ ∑ i, ‖A‖ := Finset.sum_le_sum (fun i hi => entry_le_op A i i)
-    _ = _ := by simp
 
 omit [DecidableEq ι] in
 theorem trace_mul_sq_le (A B : Matrix ι ι ℂ) :
@@ -135,7 +123,8 @@ theorem dual_left_norm_trace (U : unitary (Matrix ι ι ℂ))
       apply Finset.sum_le_sum; intro i hi
       apply mul_le_mul_of_nonneg_left _ (hw i)
       calc
-        _ ≤ ‖(U : Matrix ι ι ℂ).conjTranspose * A * R.conjTranspose‖ := entry_le_op _ i i
+        _ ≤ ‖(U : Matrix ι ι ℂ).conjTranspose * A * R.conjTranspose‖ :=
+          norm_apply_le_l2_opNorm _ i i
         _ ≤ ‖(U : Matrix ι ι ℂ).conjTranspose * A‖ * ‖R.conjTranspose‖ := norm_mul_le _ _
         _ = ‖A‖ * ‖R‖ := by
           rw [l2_opNorm_conjTranspose]
@@ -235,7 +224,7 @@ theorem interpolation_test (U : unitary (Matrix ι ι ℂ))
     rintro y ⟨z, hz, rfl⟩
     have hzz : 0 ≤ z.re ∧ z.re ≤ 1 := hz
     calc
-      _ ≤ (Fintype.card ι : ℝ) * ‖dual U R w z * F z‖ := trace_norm_le _
+      _ ≤ (Fintype.card ι : ℝ) * ‖dual U R w z * F z‖ := norm_trace_le_card_mul_norm _
       _ ≤ (Fintype.card ι : ℝ) * (‖dual U R w z‖ * ‖F z‖) :=
         mul_le_mul_of_nonneg_left (norm_mul_le _ _) (Nat.cast_nonneg _)
       _ ≤ (Fintype.card ι : ℝ) * (1 * max K 0) := by
@@ -318,7 +307,7 @@ theorem stripProduct_left (U V : unitary (Matrix ι ι ℂ))
     ‖stripProduct U V p r s t z‖ ≤ 1 := by
   have hs := norm_power_imaginary U p ((s : ℂ) * z) (by simp [hz])
   have ht := norm_power_imaginary V r ((t : ℂ) * z) (by simp [hz])
-  exact (norm_mul_le _ _).trans (by nlinarith only [mul_le_mul hs ht (norm_nonneg _) zero_le_one])
+  exact (norm_mul_le _ _).trans (by linarith only [mul_le_mul hs ht (norm_nonneg _) zero_le_one])
 
 theorem stripProduct_right (U V : unitary (Matrix ι ι ℂ))
     (p r : ι → ℝ) (s t : ℝ) (z : ℂ) (hz : z.re = 1) :
@@ -347,7 +336,7 @@ theorem norm_power_strip (U : unitary (Matrix ι ι ℂ)) (p : ι → ℝ)
       apply Real.exp_le_exp.mpr
       have hh := mul_le_mul_of_nonneg_right (le_abs_self (s * Real.log (p i))) hz0
       have ht := mul_le_mul_of_nonneg_left hz1 (abs_nonneg (s * Real.log (p i)))
-      nlinarith only [hh, ht]
+      linarith only [hh, ht]
   apply (NonUnitalStarAlgHom.norm_apply_le (SpectralCurve.spectralHom U) _).trans
   apply (pi_norm_le_iff_of_nonneg (Finset.sum_nonneg (fun i hi => Real.exp_nonneg _))).mpr
   intro i

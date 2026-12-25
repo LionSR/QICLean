@@ -3,11 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
+public import Mathlib.Topology.Algebra.AffineSubspace
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
-import Mathlib.Topology.Algebra.AffineSubspace
-import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Analysis.Order.DensityMatrix
 
@@ -42,6 +46,8 @@ scalar bounds gives the norm estimate.
 Moved from TNLean, `TNLean/MPS/Tensor/CutGram/AffineGramCompactness.lean`,
 `TNLean/MPS/Preparation/BlockSum/OverlappingBlockGram.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace CFC
 
@@ -112,10 +118,6 @@ theorem le_abs_of_isSelfAdjoint {a : A} (ha : IsSelfAdjoint a) : a ≤ abs a := 
   rw [← sub_nonneg, abs_sub_self a ha]
   exact smul_nonneg (by norm_num) (negPart_nonneg a)
 
-/-- The square of a self-adjoint element is positive. -/
-theorem mul_self_nonneg_of_isSelfAdjoint {x : A} (hx : IsSelfAdjoint x) : 0 ≤ x * x := by
-  simpa [hx.star_eq] using star_mul_self_nonneg x
-
 /-- **Absolute values of nearby self-adjoint elements** (`03-quasilocal.tex`,
 lines 323–328): `‖|a| - |b|‖ ≤ √((‖a‖ + ‖b‖) ‖a - b‖)`. -/
 theorem norm_abs_sub_abs_le {a b : A} (ha : IsSelfAdjoint a) (hb : IsSelfAdjoint b) :
@@ -124,8 +126,8 @@ theorem norm_abs_sub_abs_le {a b : A} (ha : IsSelfAdjoint a) (hb : IsSelfAdjoint
     intro x hx
     rw [abs, hx.star_eq]
   rw [habs a ha, habs b hb]
-  refine (norm_sqrt_sub_sqrt_le (mul_self_nonneg_of_isSelfAdjoint ha)
-    (mul_self_nonneg_of_isSelfAdjoint hb)).trans ?_
+  refine (norm_sqrt_sub_sqrt_le ha.mul_self_nonneg
+    hb.mul_self_nonneg).trans ?_
   refine Real.sqrt_le_sqrt ?_
   have hdecomp : a * a - b * b = a * (a - b) + (a - b) * b := by
     rw [mul_sub, sub_mul]; abel
@@ -163,7 +165,7 @@ private theorem sqrt_congruence_mem_densityMatrices_iff
 trace pairing form a compact set. The proof transports QICLean's compact
 set of density matrices by the inverse square-root congruence.
 
-Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5,
+Source: TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5,
 "The determinant maximizer and its dual metric". -/
 theorem isCompact_setOf_posSemidef_trace_mul_eq_one
     {Q : Matrix (Fin D) (Fin D) ℂ} (hQ : Q.PosDef) :
@@ -192,7 +194,7 @@ theorem isCompact_setOf_posSemidef_trace_mul_eq_one
 /-- The positive-semidefinite part of a real affine matrix subspace is compact
 when a fixed positive-definite matrix normalizes its trace pairing.
 
-Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5,
+Source: TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5,
 "The determinant maximizer and its dual metric". -/
 theorem isCompact_affineSubspace_inter_posSemidef
     (C : AffineSubspace ℝ (Matrix (Fin D) (Fin D) ℂ))
@@ -200,14 +202,14 @@ theorem isCompact_affineSubspace_inter_posSemidef
     (hnorm : ∀ P ∈ C, (P * Q).trace = 1) :
     IsCompact ((C : Set (Matrix (Fin D) (Fin D) ℂ)) ∩ {P | P.PosSemidef}) := by
   have hC : IsClosed (C : Set (Matrix (Fin D) (Fin D) ℂ)) :=
-    C.isClosed_direction_iff.mp C.direction.closed_of_finiteDimensional
+    C.isClosed_direction_iff.mp C.direction.isClosed_of_finiteDimensional
   exact (isCompact_setOf_posSemidef_trace_mul_eq_one hQ).of_isClosed_subset
-    (hC.inter Matrix.posSemidef_is_closed) fun P hP ↦ ⟨hP.2, hnorm P hP.1⟩
+    (hC.inter isClosed_setOfPred_posSemidef) fun P hP ↦ ⟨hP.2, hnorm P hP.1⟩
 
 /-- A positive-semidefinite maximizer of the real determinant is positive
 definite if its comparison set contains a positive-definite matrix.
 
-Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5,
+Source: TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5,
 "The determinant maximizer and its dual metric". -/
 theorem PosSemidef.posDef_of_isMaxOn_det_re
     {S : Set (Matrix (Fin D) (Fin D) ℂ)}
@@ -226,7 +228,7 @@ theorem PosSemidef.posDef_of_isMaxOn_det_re
 matrix has a positive-definite determinant maximizer. Positive-semidefinite
 determinants are real, so maximizing the real part maximizes the determinant.
 
-Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5,
+Source: TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5,
 "The determinant maximizer and its dual metric". -/
 theorem exists_posDef_isMaxOn_det_re_of_isCompact
     {S : Set (Matrix (Fin D) (Fin D) ℂ)} (hS : IsCompact S)
@@ -244,7 +246,7 @@ theorem exists_posDef_isMaxOn_det_re_of_isCompact
 matrix admits a positive-definite determinant maximizer over its entire
 positive-semidefinite part.
 
-Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5,
+Source: TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5,
 "The determinant maximizer and its dual metric". This is the compactness and
 existence step; the derivative identity and circuit construction are separate. -/
 theorem exists_posDef_det_re_max_of_trace_mul_eq_one
@@ -269,7 +271,6 @@ section
 open scoped Matrix Kronecker ComplexOrder MatrixOrder BigOperators NNReal ENNReal
 
 open Matrix
-
 
 section
 

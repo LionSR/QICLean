@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import QICLean.Channel.KrausMap.KrausFamily
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import QICLean.Channel.KrausMap.KrausFamily
 
 /-!
 # Mixtures of operators as Kraus families
@@ -23,6 +25,8 @@ when the weights form a probability distribution and every `Uᵢ` is an isometry
 * `KrausFamily.isTP_mixture` — a mixture of isometries with probability weights is
   trace-preserving (Wolf, *Quantum Channels & Operations*, §2.1).
 -/
+
+@[expose] public section
 
 open Matrix
 

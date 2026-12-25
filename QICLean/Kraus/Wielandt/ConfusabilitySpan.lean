@@ -3,10 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Kraus.BlockingTransfer
-import QICLean.Kraus.Wielandt.ZeroErrorCapacity
+module
+
+public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Kraus.Wielandt.ZeroErrorCapacity
+public import QICLean.Kraus.Blocking
+public import QICLean.Algebra.Hermitian.HermitianPartSum
+public import QICLean.Algebra.Matrix.MatrixRankBaseChange
+public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import Mathlib.Analysis.InnerProductSpace.Positive
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Confusability span and regularized zero-error capacity vanishing
@@ -21,34 +29,19 @@ Two density matrices on \((\mathbb{C}^D)^{\otimes k}\) have orthogonal outputs u
 \(\langle \varphi \mid (N_0 \otimes \cdots \otimes N_{k-1}) \mid \psi \rangle = 0\) for every
 tuple \(N_0, \dots, N_{k-1} \in S(K)\).
 
-Using this characterization, this file proves:
-1. Full confusability span \(S(K) = M_D(\mathbb{C})\) forces \(C_0(E_K) = 0\), resolving the
-   three-Pauli strict-separation witness at \(n = 1 = q(E) < 2 = i(K)\).
-2. Codimension-at-most-one confusability span (\(\dim_{\mathbb{C}} S(K) \ge D^2 - 1\) for a
-   trace-preserving family) forces \(C_0(E_K) = 0\) for every dimension \(D\), via unitary
-   diagonalization of the orthogonal complement and a combinatorial minimum-agreement argument.
+Using this characterization, this file proves that full confusability span
+\(S(K) = M_D(\mathbb{C})\) forces \(C_0(E_K) = 0\), resolving the three-Pauli strict-separation
+witness at \(n = 1 = q(E) < 2 = i(K)\).
 
-The companion file `QICLean/Kraus/Wielandt/ConfusabilityLowDim.lean` derives the rank-one
-spectral obstruction in \(S(K)^\perp\) for positivity-improving channels and the resulting
-unconditional \(D \le 3\) regularized dichotomy at \(q(E)\).
-
-**Scope restriction (general dimension \(D \ge 6\)):** the general-dimension vanishing criterion
-established here covers \(\dim_{\mathbb{C}} S(K^{[n]}) \ge D^2 - 1\) (alongside \(n \ge i(K)\)),
-`QICLean/Kraus/Wielandt/ConfusabilityLowDim.lean` covers all \(D \le 3\) unconditionally,
-`QICLean/Kraus/Wielandt/ConfusabilityMultiShotBound.lean` extends all-shot and regularized
-vanishing to \(\dim_{\mathbb{C}} S(K^{[n]}) \ge D^2 - 8\) in every dimension, and
-`QICLean/Kraus/Wielandt/ConfusabilityKrausRankBound.lean` closes all-shot and regularized
-vanishing unconditionally for all \(D \le 5\) and two-shot vanishing unconditionally for all
-\(D \le 7\) (with \(\dim_{\mathbb{C}} S(K^{[n]})^\perp \le (D - 2)^2 + 1 -
-\lfloor\sqrt{2D - 2}\rfloor\) for \(D \ge 3\)). Regularized vanishing in the intermediate window
-\(q(E) \le n < i(K)\) when \(D \ge 6\) and \(\dim_{\mathbb{C}} S(K^{[n]}) \le D^2 - 9\) (with
-non-commuting \(S(K^{[n]})^\perp\) of dimension at least \(9\), and \(k = 2\) open only for
-\(D \ge 8\) with \(\operatorname{codim}_{\mathbb{C}} S(K^{[n]}) \ge 24\)) remains open; see
-`docs/paper-gaps/spwc10_zero_error_capacity.tex`.
+**Scope restriction (general dimension \(D \ge 6\)):** for positivity-improving families the
+regularized zero-error capacity is proved to vanish unconditionally when \(D \le 5\), and two-shot
+zero-error bits are excluded unconditionally when \(D \le 7\); in higher dimension both are proved
+only under the hypotheses of the theorems. See `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 
 ## Main definitions
 
 * `Kraus.confusabilityKraus`, `Kraus.confusabilitySpan`: pairwise Kraus products and \(S(K)\).
+* `Kraus.gramSpan`: the span of the products \(A^\dagger B\) with \(A, B\) in a matrix space.
 
 ## Main results
 
@@ -63,8 +56,10 @@ non-commuting \(S(K^{[n]})^\perp\) of dimension at least \(9\), and \(k = 2\) op
 * `Kraus.not_hasRegularizedZeroErrorCapacity_of_confusabilitySpan_eq_top`,
   `Kraus.threePauliKraus_not_hasRegularizedZeroErrorCapacity`: full confusability-span vanishing
   and resolution of the three-Pauli witness at \(n = 1 = q(E) < 2 = i(K)\).
-* `Kraus.not_hasRegularizedZeroErrorCapacity_of_codim_le_one`: codimension-at-most-one
-  regularized vanishing in every dimension.
+* `Kraus.finrank_map_add_inf_ker`, `Kraus.finrank_map_of_inj`,
+  `Kraus.finrank_map_of_forall_eq_zero`: dimension counts for the image of a subspace.
+* `Kraus.exists_orthProj_onto_submodule` and the lemmas after it: orthogonal projections with a
+  prescribed range or kernel, and the matrices that they fix or annihilate.
 
 ## References
 
@@ -75,6 +70,8 @@ non-commuting \(S(K^{[n]})^\perp\) of dimension at least \(9\), and \(k = 2\) op
 * M. Sanz, D. Pérez-García, M. M. Wolf, J. I. Cirac, *A quantum version of Wielandt's
   inequality*, arXiv:0909.5347, Theorem 2 (lines 736--771 of `main.tex`).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -107,7 +104,8 @@ theorem tensorPowMatrix_conjTranspose_mul (P Q : Fin k → Matrix (Fin D) (Fin D
     (tensorPowMatrix P)ᴴ * tensorPowMatrix Q = tensorPowMatrix fun j ↦ (P j)ᴴ * Q j := by
   rw [tensorPowMatrix_conjTranspose, tensorPowMatrix_mul]
 
-private theorem tensorPowMatrix_one :
+/-- The tensor power of identity matrices is the identity. -/
+theorem tensorPowMatrix_one :
     tensorPowMatrix (fun _ : Fin k ↦ (1 : Matrix (Fin D) (Fin D) ℂ)) = 1 := by
   ext x y; simp only [tensorPowMatrix_apply, Matrix.one_apply]
   by_cases h : x = y
@@ -145,22 +143,35 @@ theorem one_mem_confusabilitySpan_of_isTP {ι : Type*} [Fintype ι]
 
 /-- The confusability span is closed under conjugate transpose. -/
 theorem conjTranspose_mem_confusabilitySpan {ι : Type*} (K : ι → Mat)
-    {X : Mat} (hX : X ∈ confusabilitySpan K) :
-    Xᴴ ∈ confusabilitySpan K := by
-  induction hX using Submodule.span_induction with
-  | mem _ hx =>
-      obtain ⟨⟨i, j⟩, rfl⟩ := hx
-      have h : (confusabilityKraus K (i, j))ᴴ = confusabilityKraus K (j, i) := by
-        simp [confusabilityKraus]
-      exact h ▸ Submodule.subset_span ⟨(j, i), rfl⟩
-  | zero => simp
-  | add _ _ _ _ hx hy => rw [Matrix.conjTranspose_add]; exact Submodule.add_mem _ hx hy
-  | smul c _ _ hx => rw [Matrix.conjTranspose_smul]; exact Submodule.smul_mem _ _ hx
+    {X : Mat} (hX : X ∈ confusabilitySpan K) : Xᴴ ∈ confusabilitySpan K :=
+  Matrix.conjTranspose_mem_of_mem_span (by
+    rintro _ ⟨⟨i, j⟩, rfl⟩
+    exact Submodule.subset_span ⟨(j, i), by simp [confusabilityKraus]⟩) hX
 
-private lemma traceBilinForm_isRefl : (Matrix.traceBilinForm (Fin D)).IsRefl := fun x y h ↦ by
+/-- Multiplying every Kraus operator by \(R\) on the right maps \(X \in S(K)\) to
+\(R^\dagger X R\). -/
+theorem conjTranspose_mul_mul_mem_confusabilitySpan {ι : Type*} (K : ι → Mat) (R : Mat)
+    {X : Mat} (hX : X ∈ confusabilitySpan K) :
+    Rᴴ * X * R ∈ confusabilitySpan fun i ↦ K i * R := by
+  have h : (confusabilitySpan K).map (LinearMap.mulRight ℂ R ∘ₗ LinearMap.mulLeft ℂ Rᴴ) ≤
+      confusabilitySpan fun i ↦ K i * R := by
+    rw [confusabilitySpan, Submodule.map_span_le]
+    rintro _ ⟨⟨i, j⟩, rfl⟩
+    exact Submodule.subset_span ⟨(i, j), by
+      simp [confusabilityKraus, Matrix.mul_assoc]⟩
+  exact h ⟨X, hX, rfl⟩
+
+/-- The span of the products \(A^\dagger B\) of two elements of a subspace of matrices. -/
+abbrev gramSpan {m n : Type*} [Fintype m] (V : Submodule ℂ (Matrix m n ℂ)) :
+    Submodule ℂ (Matrix n n ℂ) :=
+  Submodule.span ℂ {X | ∃ A ∈ V, ∃ B ∈ V, X = Aᴴ * B}
+
+/-- The trace bilinear form on \(M_D(\mathbb{C})\) is reflexive. -/
+lemma traceBilinForm_isRefl : (Matrix.traceBilinForm (Fin D)).IsRefl := fun x y h ↦ by
   rw [Matrix.traceBilinForm_apply, Matrix.trace_mul_comm]; exact h
 
-private lemma conjTranspose_mem_orthogonal_confusabilitySpan {ι : Type*} (K : ι → Mat)
+/-- The trace-orthogonal complement \(S(K)^\perp\) is closed under conjugate transpose. -/
+lemma conjTranspose_mem_orthogonal_confusabilitySpan {ι : Type*} (K : ι → Mat)
     {Z : Mat} (hZ : Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) :
     Zᴴ ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) := by
   rw [LinearMap.BilinForm.mem_orthogonal_iff] at hZ ⊢
@@ -178,21 +189,9 @@ theorem exists_hermitian_ne_zero_of_mem_orthogonal_confusabilitySpan {ι : Type*
     {Z : Mat} (hZ : Z ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K))
     (hZne : Z ≠ 0) :
     ∃ H : Mat, H ∈ (Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K) ∧
-      H.IsHermitian ∧ H ≠ 0 := by
-  have hZh := conjTranspose_mem_orthogonal_confusabilitySpan K hZ
-  let H₁ : Mat := Z + Zᴴ; let H₂ : Mat := Complex.I • (Z - Zᴴ)
-  have h1H : H₁.IsHermitian := by simp [Matrix.IsHermitian, H₁, add_comm]
-  have h2H : H₂.IsHermitian := by
-    simp [Matrix.IsHermitian, H₂, Complex.conj_I, neg_smul, ← smul_neg]
-  by_cases h10 : H₁ = 0
-  · refine ⟨H₂, Submodule.smul_mem _ _ (Submodule.sub_mem _ hZ hZh), h2H, ?_⟩
-    intro h20; apply hZne
-    have hsub : Z - Zᴴ = 0 := (smul_eq_zero.mp h20).resolve_left Complex.I_ne_zero
-    have hsum : (2 : ℂ) • Z = 0 := by
-      have : (2 : ℂ) • Z = H₁ + (Z - Zᴴ) := by simp only [H₁, two_smul]; abel
-      rw [this, h10, hsub, add_zero]
-    exact (smul_eq_zero.mp hsum).resolve_left (by norm_num)
-  · exact ⟨H₁, Submodule.add_mem _ hZ hZh, h1H, h10⟩
+      H.IsHermitian ∧ H ≠ 0 :=
+  exists_isHermitian_mem_ne_zero
+    (fun _ ↦ conjTranspose_mem_orthogonal_confusabilitySpan K) hZ hZne
 
 /-! ### Tensor-power overlap identity and pure-state characterization -/
 
@@ -228,17 +227,8 @@ theorem trace_tensorPow_mul_eq_confusability {ι : Type*} [Fintype ι]
         rw [← hprod]
         simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
 
-private lemma trace_vecMulVec_mul_vecMulVec {n : Type*} [Fintype n] (x y : n → ℂ) :
-    (vecMulVec x (star x) * vecMulVec y (star y)).trace =
-      ((‖dotProduct (star x) y‖ ^ 2 : ℝ) : ℂ) := by
-  rw [Matrix.trace_vecMulVec_mul, Matrix.vecMulVec_mulVec, dotProduct_smul,
-    MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op]
-  have hconj : dotProduct (star y) x = star (dotProduct (star x) y) := by
-    rw [star_dotProduct]
-  rw [hconj, Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-
 private lemma trace_vecMulVec_mul_mapLM_vecMulVec {ι n : Type*}
-    [Fintype ι] [Fintype n] [DecidableEq n] (A : ι → Matrix n n ℂ) (φ ψ : n → ℂ) :
+    [Fintype ι] [Fintype n] (A : ι → Matrix n n ℂ) (φ ψ : n → ℂ) :
     (vecMulVec φ (star φ) * mapLM A (vecMulVec ψ (star ψ))).trace =
       ∑ i : ι, ((‖dotProduct (star φ) (A i *ᵥ ψ)‖ ^ 2 : ℝ) : ℂ) := by
   simp only [mapLM_apply, map_apply, Finset.mul_sum, trace_sum]
@@ -248,7 +238,8 @@ private lemma trace_vecMulVec_mul_mapLM_vecMulVec {ι n : Type*}
     rw [Matrix.mul_assoc, vecMulVec_mul, ← star_mulVec (A i) ψ, mul_vecMulVec]
   rw [hrank, trace_vecMulVec_mul_vecMulVec]
 
-private lemma dotProduct_star_self_eq_sum_norm_sq {n : Type*} [Fintype n] (v : n → ℂ) :
+/-- The Hermitian self-pairing \(\langle v, v \rangle\) equals \(\sum_a \|v_a\|^2\). -/
+lemma dotProduct_star_self_eq_sum_norm_sq {n : Type*} [Fintype n] (v : n → ℂ) :
     dotProduct (star v) v = ((∑ a : n, ‖v a‖ ^ 2 : ℝ) : ℂ) := by
   simp only [dotProduct, Pi.star_apply, Complex.star_def, Complex.ofReal_sum]
   refine Finset.sum_congr rfl fun a _ ↦ ?_
@@ -417,15 +408,6 @@ theorem not_hasRegularizedZeroErrorCapacity_of_confusabilitySpan_eq_top {ι : Ty
     (fun _ _ _ ↦ hspan ▸ Submodule.mem_top) hφ hψ
   exact hne (horth N hNS)
 
-/-- If the length-\(n\) blocked Kraus family has full confusability span, then \(E_K^n\) has
-zero regularized zero-error capacity. -/
-theorem not_hasRegularizedZeroErrorCapacity_pow_of_confusabilitySpan_eq_top
-    {ι : Type*} [Fintype ι] (K : ι → Mat) {n : ℕ}
-    (hspan : confusabilitySpan (block K n) = ⊤) :
-    ¬ HasRegularizedZeroErrorCapacity ((mapLM K) ^ n) := by
-  rw [← transferMap_block K n]
-  exact not_hasRegularizedZeroErrorCapacity_of_confusabilitySpan_eq_top (block K n) hspan
-
 /-! ### Three-Pauli regularized zero-error resolution -/
 
 private lemma threePauliKraus_conjTranspose (i : Fin 3) :
@@ -483,89 +465,242 @@ theorem hasKShotZeroErrorBit_rightMul_unitary {ι : Type*} [Fintype ι]
     htr ρ₀ ▸ h0t, h1p.conjTranspose_mul_mul_same Uk, htr ρ₁ ▸ h1t, ?_⟩
   rw [hmap ρ₀, hmap ρ₁]; exact horth
 
-/-- **Codimension-at-most-one regularized zero-error vanishing (all dimensions).**
-If a trace-preserving Kraus family \(K\) on \(M_D(\mathbb{C})\) has confusability span of
-dimension at least \(D^2 - 1\), then \(E_K\) has zero regularized zero-error classical capacity:
-\(C_0(E_K) = 0\). -/
-theorem not_hasRegularizedZeroErrorCapacity_of_codim_le_one {ι : Type*} [Fintype ι]
-    (K : ι → Mat) (hTP : IsTP K)
-    (hdim : D ^ 2 - 1 ≤ Module.finrank ℂ (confusabilitySpan K)) :
-    ¬ HasRegularizedZeroErrorCapacity (mapLM K) := by
-  let B := Matrix.traceBilinForm (Fin D)
-  let W := confusabilitySpan K
-  have hNondeg : B.Nondegenerate := Matrix.traceBilinForm_nondegenerate
-  have hRefl : B.IsRefl := traceBilinForm_isRefl
-  have hfinOrth : Module.finrank ℂ (B.orthogonal W) ≤ 1 := by
-    have h1 := LinearMap.BilinForm.finrank_orthogonal hNondeg W
-    have htot : Module.finrank ℂ Mat = D ^ 2 := by rw [Module.finrank_matrix]; simp [sq]
-    dsimp only [W] at h1 ⊢; omega
-  have hgen : ∃ H : Mat, H.IsHermitian ∧ B.orthogonal W ≤ ℂ ∙ H := by
-    by_cases hbot : B.orthogonal W = ⊥
-    · exact ⟨0, Matrix.isHermitian_zero, hbot ▸ bot_le⟩
-    · obtain ⟨Z, hZmem, hZne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hbot
-      obtain ⟨H, hHmem, hHH, hHne⟩ :=
-        exists_hermitian_ne_zero_of_mem_orthogonal_confusabilitySpan K hZmem hZne
-      have hle : ℂ ∙ H ≤ B.orthogonal W :=
-        Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hHmem)
-      have hfinH : Module.finrank ℂ (ℂ ∙ H) = 1 := finrank_span_singleton (K := ℂ) hHne
-      exact ⟨H, hHH, (Submodule.eq_of_le_of_finrank_le hle (hfinH.symm ▸ hfinOrth)).symm.le⟩
-  obtain ⟨H, hH, hleH⟩ := hgen
-  let U : Matrix.unitaryGroup (Fin D) ℂ := hH.eigenvectorUnitary
-  let Um : Mat := U
-  have hUhU : Umᴴ * Um = 1 := Matrix.mem_unitaryGroup_iff'.mp U.property
-  let KU : ι → Mat := fun i ↦ K i * Um
-  have hTPU : IsTP KU := by
-    unfold IsTP
-    calc ∑ i : ι, (KU i)ᴴ * KU i = Umᴴ * (∑ i : ι, (K i)ᴴ * K i) * Um := by
-          simp only [KU, Matrix.conjTranspose_mul, Finset.mul_sum, Finset.sum_mul, Matrix.mul_assoc]
-      _ = 1 := by rw [hTP, Matrix.mul_one, hUhU]
-  have hconj_mem : ∀ X ∈ W, Umᴴ * X * Um ∈ confusabilitySpan KU := fun X hX ↦ by
-    induction hX using Submodule.span_induction with
-    | mem _ hx =>
-        obtain ⟨⟨i, j⟩, rfl⟩ := hx
-        have heq : Umᴴ * confusabilityKraus K (i, j) * Um = confusabilityKraus KU (i, j) := by
-          simp [confusabilityKraus, KU, Matrix.mul_assoc]
-        exact heq ▸ Submodule.subset_span ⟨(i, j), rfl⟩
-    | zero => simp
-    | add _ _ _ _ hx hy =>
-        simp only [Matrix.mul_add, Matrix.add_mul]; exact Submodule.add_mem _ hx hy
-    | smul c _ _ hx =>
-        simp only [Matrix.mul_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ _ hx
-  have hdiagH : Umᴴ * H * Um = Matrix.diagonal (RCLike.ofReal ∘ hH.eigenvalues) := by
-    have h1 := congrArg (fun M ↦ Umᴴ * M * Um) (show H =
-      Um * Matrix.diagonal (RCLike.ofReal ∘ hH.eigenvalues) * Umᴴ by
-        simpa only [Um, U, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose] using
-          hH.spectral_theorem)
-    simpa only [Matrix.mul_assoc, ← Matrix.mul_assoc Umᴴ Um, hUhU,
-      Matrix.one_mul, Matrix.mul_one] using h1
-  have hoffU : ∀ a b : Fin D, a ≠ b →
-      Matrix.single a b (1 : ℂ) ∈ confusabilitySpan KU := by
-    intro a b hab
-    have hmemW : Um * Matrix.single a b (1 : ℂ) * Umᴴ ∈ W := by
-      rw [← LinearMap.BilinForm.orthogonal_orthogonal hNondeg hRefl W,
-        LinearMap.BilinForm.mem_orthogonal_iff]
-      intro Z hZ
-      obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp (hleH hZ)
-      rw [Matrix.traceBilinForm_apply, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
-      have htr0 : (H * (Um * Matrix.single a b (1 : ℂ) * Umᴴ)).trace = 0 := by
-        rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.trace_mul_comm]
-        simp only [Matrix.mul_assoc]
-        rw [← Matrix.mul_assoc Umᴴ H, ← Matrix.mul_assoc (Umᴴ * H), hdiagH,
-          Matrix.trace_mul_single, MulOpposite.op_one, one_smul,
-          Matrix.diagonal_apply_ne _ hab.symm]
-      rw [htr0, mul_zero]
-    have hrec : Umᴴ * (Um * Matrix.single a b (1 : ℂ) * Umᴴ) * Um =
-        Matrix.single a b (1 : ℂ) := by
-      simp only [Matrix.mul_assoc, ← Matrix.mul_assoc Umᴴ Um, hUhU,
-        Matrix.one_mul, Matrix.mul_one]
-    exact hrec ▸ hconj_mem _ hmemW
-  rintro ⟨k, _, hbit⟩
+/-! ### Shared rank, trace-orthogonality, and multi-shot reshaping helpers -/
+
+/-- For \(A, B \in S_1(K)\), the product \(A^\dagger B\) lies in the confusability span \(S(K)\). -/
+lemma conjTranspose_mul_mem_confusabilitySpan {ι : Type*} (K : ι → Mat)
+    {A B : Mat} (hA : A ∈ wordSpan K 1) (hB : B ∈ wordSpan K 1) :
+    Aᴴ * B ∈ confusabilitySpan K := by
+  rw [wordSpan_one] at hA hB
+  induction hA using Submodule.span_induction with
+  | mem _ hx =>
+      obtain ⟨i, rfl⟩ := hx
+      induction hB using Submodule.span_induction with
+      | mem _ hy => obtain ⟨j, rfl⟩ := hy; exact Submodule.subset_span ⟨(i, j), rfl⟩
+      | zero => simp
+      | add _ _ _ _ h1 h2 => rw [Matrix.mul_add]; exact Submodule.add_mem _ h1 h2
+      | smul _ _ _ h1 => rw [Matrix.mul_smul]; exact Submodule.smul_mem _ _ h1
+  | zero => simp
+  | add _ _ _ _ h1 h2 => rw [conjTranspose_add, Matrix.add_mul]; exact Submodule.add_mem _ h1 h2
+  | smul _ _ _ h1 => rw [conjTranspose_smul, Matrix.smul_mul]; exact Submodule.smul_mem _ _ h1
+
+/-- Dimension complementarity \(\dim_{\mathbb{C}} S(K)^\perp + \dim_{\mathbb{C}} S(K) = D^2\). -/
+lemma finrank_orthogonal_confusabilitySpan_add_finrank {ι : Type*} (K : ι → Mat) :
+    Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) +
+      Module.finrank ℂ (confusabilitySpan K) = D * D := by
+  have h1 := LinearMap.BilinForm.finrank_orthogonal
+    (Matrix.traceBilinForm_nondegenerate (n := Fin D)) (confusabilitySpan K)
+  have h2 : Module.finrank ℂ Mat = D * D := by rw [Module.finrank_matrix]; simp
+  have h3 := Submodule.finrank_le (confusabilitySpan K)
+  omega
+
+/-- Squared form of `finrank_orthogonal_confusabilitySpan_add_finrank`:
+\(\dim_{\mathbb{C}} S(K)^\perp + \dim_{\mathbb{C}} S(K) = D^2\). -/
+lemma finrank_orthogonal_confusabilitySpan_add_finrank_sq {ι : Type*} (K : ι → Mat) :
+    Module.finrank ℂ ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)) +
+      Module.finrank ℂ (confusabilitySpan K) = D ^ 2 := by
+  simpa [sq] using finrank_orthogonal_confusabilitySpan_add_finrank K
+
+/-- No linear map can transmit a zero-error bit in zero channel uses. -/
+lemma not_hasKShotZeroErrorBit_zero (E : Mat →ₗ[ℂ] Mat) :
+    ¬ HasKShotZeroErrorBit 0 E := by
+  rintro ⟨ρ₀, ρ₁, _, h0t, _, h1t, horth⟩
+  have hmap : ∀ X : Matrix (Fin 0 → Fin D) (Fin 0 → Fin D) ℂ,
+      tensorPowLinearMap E 0 X = X := fun X ↦ by
+    ext x y
+    have hx : x = default := Subsingleton.elim _ _
+    have hy : y = default := Subsingleton.elim _ _
+    subst hx hy
+    change (∑ a : Fin 0 → Fin D, ∑ b : Fin 0 → Fin D, X a b * 1) = X default default
+    simp
+  rw [hmap, hmap] at horth
+  have hmul : (ρ₀ * ρ₁).trace = ρ₀.trace * ρ₁.trace := by
+    simp [Matrix.trace, Matrix.diag, Matrix.mul_apply]
+  rw [hmul, h0t, h1t, mul_one] at horth
+  exact one_ne_zero horth
+
+/-- Reshaping two-copy bipartite vectors into \(D \times D\) matrices turns
+\(\langle \varphi \mid (A \otimes B) \mid \psi \rangle\) into
+\(\operatorname{tr}(Y^\dagger A X B^T)\). -/
+lemma twoShot_trace_eq (φ ψ : (Fin 2 → Fin D) → ℂ) (A B : Mat) :
+    ((Matrix.of fun a b ↦ φ ![a, b])ᴴ * A * (Matrix.of fun c d ↦ ψ ![c, d]) * Bᵀ).trace =
+      dotProduct (star φ) (tensorPowMatrix ![A, B] *ᵥ ψ) := by
+  let e2 : Fin D × Fin D ≃ (Fin 2 → Fin D) :=
+    { toFun := fun p ↦ ![p.1, p.2]
+      invFun := fun x ↦ (x 0, x 1)
+      left_inv := fun ⟨_, _⟩ ↦ rfl
+      right_inv := fun x ↦ by ext j; fin_cases j <;> rfl }
+  rw [dotProduct, ← e2.sum_comp, Fintype.sum_prod_type]
+  simp_rw [Matrix.mulVec, dotProduct, ← e2.sum_comp, Fintype.sum_prod_type]
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
+    Matrix.transpose_apply, Matrix.of_apply, e2, Equiv.coe_fn_mk, tensorPowMatrix_apply,
+    Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.star_apply,
+    Finset.sum_mul, Finset.mul_sum]
+  conv_rhs =>
+    rw [Finset.sum_comm]
+    arg 2; ext b; rw [Finset.sum_comm]
+    arg 2; ext c; rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun b _ ↦ ?_
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun c _ ↦ ?_
+  refine Finset.sum_congr rfl fun d _ ↦ Finset.sum_congr rfl fun a _ ↦ by ring
+
+/-- A two-shot zero-error bit yields nonzero \(D \times D\) witness matrices \(X, Y\) satisfying
+\(\operatorname{tr}(Y^\dagger A X B^T) = 0\) for all \(A, B \in S(K)\). -/
+lemma exists_reshaped_twoShot_ortho {ι : Type*} [Fintype ι]
+    (K : ι → Mat) (hbit : HasKShotZeroErrorBit 2 (mapLM K)) :
+    ∃ X Y : Mat, X ≠ 0 ∧ Y ≠ 0 ∧
+      ∀ A ∈ confusabilitySpan K, ∀ B ∈ confusabilitySpan K,
+        (Yᴴ * A * X * Bᵀ).trace = 0 := by
   obtain ⟨φ, ψ, hφ, hψ, horth⟩ :=
-    (hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow KU k).mp
-      (hasKShotZeroErrorBit_rightMul_unitary K U k hbit)
-  obtain ⟨N, hNS, hne⟩ := exists_tensorPow_dotProduct_ne_zero_of_one_mem_of_offDiag_mem
-    (one_mem_confusabilitySpan_of_isTP KU hTPU) hoffU hφ hψ
-  exact hne (horth N hNS)
+    (hasKShotZeroErrorBit_mapLM_iff_exists_ortho_tensorPow K 2).mp hbit
+  let Y : Mat := Matrix.of fun a b ↦ φ ![a, b]
+  let X : Mat := Matrix.of fun c d ↦ ψ ![c, d]
+  have hne_of : ∀ f : (Fin 2 → Fin D) → ℂ,
+      f ≠ 0 → (Matrix.of fun a b ↦ f ![a, b]) ≠ 0 :=
+    fun f hf h0 ↦ hf <| funext fun x ↦ by
+      rw [show x = ![x 0, x 1] by ext j; fin_cases j <;> rfl]
+      exact congrFun (congrFun h0 (x 0)) (x 1)
+  refine ⟨X, Y, hne_of ψ hψ, hne_of φ hφ, fun A hA B hB ↦ ?_⟩
+  exact (twoShot_trace_eq φ ψ A B).trans (horth ![A, B] (fun j ↦ by fin_cases j <;> simpa))
+
+/-- Reshaping \((k+1)\)-copy vectors across the first copy and the remaining \(k\) copies
+turns \(\langle \varphi \mid (A \otimes M_0 \otimes \cdots \otimes M_{k-1}) \mid \psi \rangle\)
+into \(\operatorname{tr}(Y^\dagger A X B^T)\). -/
+lemma succShot_trace_eq {k : ℕ} (e : (Fin k → Fin D) ≃ Fin (D ^ k))
+    (φ ψ : (Fin (k + 1) → Fin D) → ℂ) (A : Mat) (M : Fin k → Mat) :
+    let Y : Matrix (Fin D) (Fin (D ^ k)) ℂ := Matrix.of fun a t ↦ φ (Fin.cons a (e.symm t))
+    let X : Matrix (Fin D) (Fin (D ^ k)) ℂ := Matrix.of fun c s ↦ ψ (Fin.cons c (e.symm s))
+    let B : Matrix (Fin (D ^ k)) (Fin (D ^ k)) ℂ :=
+      Matrix.of fun t s ↦ tensorPowMatrix M (e.symm t) (e.symm s)
+    (Yᴴ * A * X * Bᵀ).trace =
+      dotProduct (star φ) (tensorPowMatrix (Fin.cons A M) *ᵥ ψ) := by
+  intro Y X B
+  let eProd : Fin D × Fin (D ^ k) ≃ (Fin (k + 1) → Fin D) :=
+    { toFun := fun p ↦ Fin.cons p.1 (e.symm p.2)
+      invFun := fun x ↦ (x 0, e (Fin.tail x))
+      left_inv := fun ⟨a, t⟩ ↦ by simp [Fin.tail_cons]
+      right_inv := fun x ↦ by simp [Fin.cons_self_tail] }
+  rw [dotProduct, ← eProd.sum_comp, Fintype.sum_prod_type]
+  simp_rw [Matrix.mulVec, dotProduct, ← eProd.sum_comp, Fintype.sum_prod_type]
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
+    Matrix.transpose_apply, Matrix.of_apply, eProd, Equiv.coe_fn_mk, tensorPowMatrix_apply,
+    Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ, Pi.star_apply, Finset.sum_mul,
+    Finset.mul_sum, Y, X, B]
+  conv_rhs =>
+    rw [Finset.sum_comm]
+    arg 2; ext t; rw [Finset.sum_comm]
+    arg 2; ext c; rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun t _ ↦ ?_
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun c _ ↦ ?_
+  refine Finset.sum_congr rfl fun s _ ↦ Finset.sum_congr rfl fun a _ ↦ by ring
+
+/-- Pairing a rank-one outer product with the transpose of a \(k\)-copy tensor-power matrix. -/
+lemma vecMulVec_trace_transpose_eq {k : ℕ} (e : (Fin k → Fin D) ≃ Fin (D ^ k))
+    (u w : Fin (D ^ k) → ℂ) (M : Fin k → Mat) :
+    let B : Matrix (Fin (D ^ k)) (Fin (D ^ k)) ℂ :=
+      Matrix.of fun t s ↦ tensorPowMatrix M (e.symm t) (e.symm s)
+    (vecMulVec u w * Bᵀ).trace =
+      dotProduct (star fun b ↦ star (u (e b))) (tensorPowMatrix M *ᵥ fun d ↦ w (e d)) := by
+  intro B
+  rw [dotProduct, ← e.symm.sum_comp]
+  simp_rw [Matrix.mulVec, dotProduct, ← e.symm.sum_comp]
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply,
+    Matrix.of_apply, vecMulVec_apply, Pi.star_apply, star_star, Equiv.apply_symm_apply,
+    Finset.mul_sum, B]
+  refine Finset.sum_congr rfl fun t _ ↦ Finset.sum_congr rfl fun s _ ↦ by ring
+
+/-! ### Rank, projection, and dimension lemmas -/
+
+/-- The identity matrix on \(\mathbb{C}^D\) has rank \(D\). -/
+lemma rank_one_mat : (1 : Mat).rank = D := by
+  simpa only [Fintype.card_fin] using (Matrix.rank_one (n := Fin D) (R := ℂ))
+
+/-- The complementary idempotent \(1 - P\) has rank \(D - \operatorname{rank}(P)\). -/
+lemma rank_one_sub_idem {D : ℕ} {P : Matrix (Fin D) (Fin D) ℂ}
+    (hPidem : P * P = P) : (1 - P).rank = D - P.rank := by
+  have h := Matrix.rank_add_rank_one_sub hPidem
+  rw [Fintype.card_fin] at h
+  omega
+
+/-- Rank-nullity for a linear map restricted to a finite-dimensional complex submodule. -/
+lemma finrank_map_add_inf_ker {E F : Type*} [AddCommGroup E] [AddCommGroup F]
+    [Module ℂ E] [Module ℂ F] [Module.Finite ℂ E] (S : Submodule ℂ E) (f : E →ₗ[ℂ] F) :
+    Module.finrank ℂ (S.map f) + Module.finrank ℂ (S ⊓ LinearMap.ker f : Submodule ℂ E) =
+      Module.finrank ℂ S := by
+  have hrn := LinearMap.finrank_range_add_finrank_ker (f.domRestrict S)
+  rwa [show LinearMap.range (f.domRestrict S) = S.map f by ext M; simp,
+    ← Submodule.finrank_map_subtype_eq S (LinearMap.ker (f.domRestrict S)),
+    show (LinearMap.ker (f.domRestrict S)).map S.subtype =
+      (S ⊓ LinearMap.ker f : Submodule ℂ E) by ext M; simp [and_comm]] at hrn
+
+/-- An injective linear map preserves the dimension of every submodule. -/
+lemma finrank_map_of_inj {E F : Type*} [AddCommGroup E] [AddCommGroup F]
+    [Module ℂ E] [Module ℂ F] (f : E →ₗ[ℂ] F) (hf : Function.Injective f) (S : Submodule ℂ E) :
+    Module.finrank ℂ (S.map f) = Module.finrank ℂ S :=
+  (Submodule.equivMapOfInjective f hf S).finrank_eq.symm
+
+/-- A linear map that is injective on a submodule preserves its dimension. -/
+lemma finrank_map_of_forall_eq_zero {E F : Type*} [AddCommGroup E] [AddCommGroup F]
+    [Module ℂ E] [Module ℂ F] [Module.Finite ℂ E] (f : E →ₗ[ℂ] F) (S : Submodule ℂ E)
+    (h : ∀ x ∈ S, f x = 0 → x = 0) : Module.finrank ℂ (S.map f) = Module.finrank ℂ S := by
+  rw [← finrank_map_add_inf_ker S f,
+    (Submodule.eq_bot_iff _).2 fun x (hx : x ∈ S ⊓ LinearMap.ker f) ↦ h x hx.1 hx.2,
+    finrank_bot, add_zero]
+
+/-- Rank-nullity for a matrix \(B\) restricted to the range of \(X\). -/
+lemma rank_mul_add_finrank_range_inf_ker {m n p : ℕ} (B : Matrix (Fin m) (Fin n) ℂ)
+    (X : Matrix (Fin n) (Fin p) ℂ) :
+    (B * X).rank + Module.finrank ℂ (LinearMap.range X.mulVecLin ⊓ LinearMap.ker B.mulVecLin :
+      Submodule ℂ (Fin n → ℂ)) = X.rank := by
+  have h := finrank_map_add_inf_ker (LinearMap.range X.mulVecLin) B.mulVecLin
+  rwa [← LinearMap.range_comp, ← Matrix.mulVecLin_mul, Matrix.finrank_range_mulVecLin,
+    Matrix.finrank_range_mulVecLin] at h
+
+/-- If an idempotent \(P\) contains every column of \(Z\) in its range, then \(P Z = Z\). -/
+lemma proj_mul_eq_self_of_col_mem_range {D N : ℕ} {P : Matrix (Fin D) (Fin D) ℂ}
+    {Z : Matrix (Fin D) (Fin N) ℂ} (hPidem : P * P = P)
+    (hcol : ∀ j, Z.col j ∈ LinearMap.range P.mulVecLin) : P * Z = Z := by
+  ext i j; obtain ⟨v, hv⟩ := hcol j
+  exact congrFun (show P *ᵥ Z.col j = Z.col j by
+    rw [← hv, mulVecLin_apply, mulVec_mulVec, hPidem]) i
+
+/-- **Orthogonal projection onto a complex vector subspace.** Every subspace
+\(S \subseteq \mathbb{C}^D\) is the column space of a Hermitian idempotent matrix
+\(P \in M_D(\mathbb{C})\) with \(P^\dagger = P\), \(P^2 = P\), and
+\(\operatorname{rank}(P) = \dim_{\mathbb{C}} S\). -/
+theorem exists_orthProj_onto_submodule (S : Submodule ℂ (Fin D → ℂ)) :
+    ∃ P : Mat, Pᴴ = P ∧ P * P = P ∧ P.rank = Module.finrank ℂ S ∧
+      LinearMap.range P.mulVecLin = S := by
+  obtain ⟨P, hP, hPidem, hPrange⟩ := Matrix.exists_isHermitian_idempotent_range_eq S
+  exact ⟨P, hP, hPidem, by rw [← finrank_range_mulVecLin, hPrange], hPrange⟩
+
+/-- Two complex matrix subspaces exchanged by conjugate transpose have equal complex dimension. -/
+lemma finrank_eq_of_conjTranspose_iff {D : ℕ} {U V : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)}
+    (hUV : ∀ M, M ∈ U → Mᴴ ∈ V) (hVU : ∀ M, M ∈ V → Mᴴ ∈ U) :
+    Module.finrank ℂ V = Module.finrank ℂ U := by
+  let e : U ≃ₗ[ℝ] V :=
+    { toFun := fun x ↦ ⟨x.valᴴ, hUV x.val x.property⟩
+      invFun := fun y ↦ ⟨y.valᴴ, hVU y.val y.property⟩
+      map_add' := fun _ _ ↦ Subtype.ext (conjTranspose_add _ _)
+      map_smul' := fun r x ↦ Subtype.ext (by
+        change ((r : ℂ) • x.val)ᴴ = (r : ℂ) • x.valᴴ; simp [conjTranspose_smul])
+      left_inv := fun _ ↦ Subtype.ext (conjTranspose_conjTranspose _)
+      right_inv := fun _ ↦ Subtype.ext (conjTranspose_conjTranspose _) }
+  have h1 := Module.finrank_mul_finrank ℝ ℂ U; have h2 := Module.finrank_mul_finrank ℝ ℂ V
+  have h3 := e.finrank_eq; rw [Complex.finrank_real_complex] at h1 h2; omega
+
+/-- If \(A P = 0\) and \(\operatorname{rank}(A) = \operatorname{rank}(1 - P)\), then \(A\) is
+injective on \(\operatorname{ran}(1 - P)\). -/
+lemma inj_on_range_of_mul_proj_zero_rank {D : ℕ}
+    {P A : Matrix (Fin D) (Fin D) ℂ} (hAP : A * P = 0) (hArank : A.rank = (1 - P).rank) :
+    ∀ v ∈ LinearMap.range (1 - P).mulVecLin, A *ᵥ v = 0 → v = 0 := by
+  intro v hv hAv
+  have h := rank_mul_add_finrank_range_inf_ker A (1 - P)
+  rw [Matrix.mul_sub, hAP, Matrix.mul_one, sub_zero, hArank, Nat.add_eq_left,
+    Submodule.finrank_eq_zero] at h
+  exact (Submodule.mem_bot ℂ).1 (h ▸ ⟨hv, hAv⟩)
 
 end Kraus
 

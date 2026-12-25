@@ -3,7 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Chain
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Chain
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Existence of an optimal nested product of filters
@@ -28,6 +33,8 @@ it is nonempty, so the norm `‖L_{m-1} ⋯ L_0 Ω‖` attains its maximum over 
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder
@@ -60,7 +67,7 @@ theorem isCompact_setOf_conjTranspose_mul_self_eq_one :
   have hle : ‖U i j‖ ^ 2 ≤ 1 := hsum ▸
     Finset.single_le_sum (f := fun k ↦ ‖U k j‖ ^ 2) (fun k _ ↦ by positivity)
       (Finset.mem_univ i)
-  nlinarith [norm_nonneg (U i j)]
+  nlinarith only [hle]
 
 end Matrix
 
@@ -128,7 +135,8 @@ theorem liftProd_chainList_eq (D : ℕ → Finset V)
 
 /-- A product of lifts of invertible filters is invertible. -/
 theorem liftProdInv_mul_liftProd_of_isUnit :
-    ∀ {l : List (RegionFilter n)}, (∀ p ∈ l, IsUnit p.2.det) → liftProdInv l * liftProd l = 1
+    ∀ {l : List (RegionFilter fun v ↦ Fin (n v))}, (∀ p ∈ l, IsUnit p.2.det) →
+      liftProdInv l * liftProd l = 1
   | [], _ => by simp
   | p :: l, h => by
     rw
@@ -168,7 +176,8 @@ theorem continuous_norm_liftProd_chainList (D : ℕ → Finset V) (P : Fin k →
       ((((List.finRange k).filter fun i ↦ decide (P i)).reverse).map
         fun i : Fin k ↦ ManyBody.place (D i) (K i)).prod :=
     continuous_list_prod _ fun i _ ↦
-      ((localLiftₗ (D i)).continuous_of_finiteDimensional).comp (continuous_apply i)
+      ((ManyBody.placeHom (X := fun v ↦ Fin (n v))
+        (D i)).toLinearMap.continuous_of_finiteDimensional).comp (continuous_apply i)
   refine continuous_norm.comp ?_
   simp only [toLpLin_apply]
   exact (PiLp.continuous_toLp 2 _).comp (hprod.matrix_mulVec continuous_const)

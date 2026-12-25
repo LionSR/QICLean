@@ -3,50 +3,65 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.OperatorSchmidt.Basic
-import QICLean.Circuit.Core.Circuit
-import QICLean.Circuit.Core.Cost
-import QICLean.Circuit.Core.Dimension
-import QICLean.Circuit.Geometry.Port
-import QICLean.ManyBody.Sites.CutMatrix
+module
+
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import QICLean.Circuit.Core.Circuit
+public import QICLean.Circuit.Core.Cost
+public import QICLean.Circuit.Core.Dimension
+public import QICLean.Circuit.Geometry.Port
+public import QICLean.ManyBody.Sites.Block
+public import QICLean.ManyBody.Sites.CutMatrix
+public import QICLean.ManyBody.Sites.Lattice.Chain
+import QICLean.Algebra.Matrix.MatrixRankBaseChange
 
 /-!
 # Cut Schmidt-rank light cones on port geometries
 
-On `Geometry.portRing` and `Geometry.portChain` with physical ports of dimension `d` and arbitrary
-local ancillas at every site, whole-site operations have cost `0` and preserve cut Schmidt rank
-across every site-aligned cut, while each intersite 2-qudit gate crossing the cut multiplies the
-state Schmidt rank (and operator Schmidt rank) by at most `d ^ 2`, completely independently of all
-local ancilla dimensions.
+Across a cut `(A, Aᶜ)`, a Kraus operator of a layer acts on each side separately except at the
+gates crossing the cut. Fixing the input and output of these gates on the side of `A` writes the
+operator as a sum of `r` products `L ⊗ R`, where `r` is the product of the dimensions of the
+crossing sites inside `A`. Such decompositions multiply under composition and pass to adjoints, and
+their length bounds both the growth of the Schmidt rank of a vector and the operator Schmidt rank.
+All bounds below are read off from this one decomposition.
 
-A depth-`T` fixed-physical-qudit circuit with arbitrary local ancillas therefore creates Schmidt
-rank at most `d ^ (2 * T)` across any prefix cut of `portChain` (one boundary cut) and at most
-`d ^ (4 * T)` across any interval cut of `portRing` (two boundary cuts).
+On `Geometry.portRing` and `Geometry.portChain`, whole-site operations never cross a cut between
+sites, and a gate on two ports crosses it at one port of dimension at most `d`. A depth-`T` circuit
+with arbitrary local ancillas therefore multiplies the Schmidt rank by at most `d ^ (2 * T)` across
+a prefix of `portChain`, and by at most `d ^ (2 * b * T)` across a set `S₀` of sites of `portRing`
+with `b = ringBoundaryCount N S₀` boundary bonds; an interval has at most two. The bounds do not
+depend on the dimensions of the ancillas.
 
 ## Main definitions
 
 * `QuantumCircuit.Geometry.portChain` — open chain with port wire `0` and `W` wires per site.
-* `QuantumCircuit.portWires`, `QuantumCircuit.siteCut`, `QuantumCircuit.prefixSites`,
-  `QuantumCircuit.intervalSites` — physical port wires and site-aligned cuts.
+* `QuantumCircuit.portWires`, `QuantumCircuit.siteCut` — physical port wires and site-aligned
+  cuts (using `ManyBody.blockPreimage` and `ManyBody.interval`).
 * `QuantumCircuit.Layer.crossingLeftSites` — cut sites belonging to crossing cells of a layer.
+* `QuantumCircuit.ringBoundaryCount` — the number of ring bonds crossing a set of sites.
 
 ## Main results
 
 * `QuantumCircuit.Layer.cutRank_kraus_mulVec_le`,
+  `QuantumCircuit.Layer.cutRank_conjTranspose_kraus_mulVec_le`,
   `QuantumCircuit.Layer.operatorSchmidtRank_cutOperator_kraus_le`,
-  `QuantumCircuit.Layer.cutRank_kraus_mulVec_le_of_depth_zero` — general layer light cone and
-  depth-`0` cut-rank preservation.
+  `QuantumCircuit.Layer.cutRank_kraus_mulVec_le_of_depth_zero` — one layer.
+* `QuantumCircuit.Circuit.cutSchmidtRank_portRing_le`,
+  `QuantumCircuit.Circuit.cutSchmidtRank_portRing_conjTranspose_le` — the capacity of the ring
+  across any set of sites, for a circuit and its adjoint.
 * `QuantumCircuit.Circuit.cutRank_kraus_mulVec_le_portChain`,
   `QuantumCircuit.Circuit.cutRank_kraus_mulVec_le_portRing`,
   `QuantumCircuit.Circuit.operatorSchmidtRank_kraus_le_portChain`,
-  `QuantumCircuit.Circuit.operatorSchmidtRank_kraus_le_portRing` — `d ^ (2 * T)` and `d ^ (4 * T)`
-  state and operator Schmidt-rank light cones independent of local ancilla dimensions.
+  `QuantumCircuit.Circuit.operatorSchmidtRank_kraus_le_portRing` — prefixes of the chain and
+  intervals of the ring.
 
 ## References
 
 * Piroli, Styliaris and Cirac, arXiv:2103.13367, Supplemental Material, proof of Proposition 2,
   p. 8.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker BigOperators
@@ -71,17 +86,6 @@ def portChain (N W : ℕ) [NeZero W] : Geometry (Fin N × Fin W) where
 
 variable {N W : ℕ} [NeZero W]
 
-@[simp] theorem portChain_cell_inl (i : Fin N) :
-    (portChain N W).cell (.inl i) = {i} ×ˢ Finset.univ := rfl
-
-@[simp] theorem portChain_cell_inr (j : Fin (N - 1)) :
-    (portChain N W).cell (.inr j) =
-      {(⟨j.val, by omega⟩, 0), (⟨j.val + 1, by omega⟩, 0)} := rfl
-
-@[simp] theorem portChain_cost_inl (i : Fin N) : (portChain N W).cost (.inl i) = 0 := rfl
-
-@[simp] theorem portChain_cost_inr (j : Fin (N - 1)) : (portChain N W).cost (.inr j) = 1 := rfl
-
 end Geometry
 
 /-- The physical port wires `(i, 0)` across all `N` sites. -/
@@ -89,14 +93,8 @@ def portWires (N W : ℕ) [NeZero W] : Finset (Fin N × Fin W) :=
   Finset.univ.filter fun w ↦ w.2 = 0
 
 /-- The wire cut consisting of all wires (port and onsite ancillas) of the sites in `I`. -/
-def siteCut {N : ℕ} (I : Finset (Fin N)) (W : ℕ) : Finset (Fin N × Fin W) := I ×ˢ Finset.univ
-
-/-- The prefix `{i : Fin N | i < m}` of sites. -/
-def prefixSites (N m : ℕ) : Finset (Fin N) := Finset.univ.filter fun i ↦ i.val < m
-
-/-- The interval `{i : Fin N | a ≤ i ∧ i < b}` of sites. -/
-def intervalSites (N a b : ℕ) : Finset (Fin N) :=
-  Finset.univ.filter fun i ↦ a ≤ i.val ∧ i.val < b
+abbrev siteCut {N : ℕ} (I : Finset (Fin N)) (W : ℕ) : Finset (Fin N × Fin W) :=
+  blockPreimage Prod.fst I
 
 @[simp] theorem mem_portWires {N W : ℕ} [NeZero W] {w : Fin N × Fin W} :
     w ∈ portWires N W ↔ w.2 = 0 := by simp [portWires]
@@ -104,96 +102,75 @@ def intervalSites (N a b : ℕ) : Finset (Fin N) :=
 @[simp] theorem mem_siteCut {N W : ℕ} {I : Finset (Fin N)} {w : Fin N × Fin W} :
     w ∈ siteCut I W ↔ w.1 ∈ I := by simp [siteCut]
 
-@[simp] theorem mem_prefixSites {N m : ℕ} {i : Fin N} :
-    i ∈ prefixSites N m ↔ i.val < m := by simp [prefixSites]
-
-@[simp] theorem mem_intervalSites {N a b : ℕ} {i : Fin N} :
-    i ∈ intervalSites N a b ↔ a ≤ i.val ∧ i.val < b := by simp [intervalSites]
-
-theorem intervalSites_zero (N m : ℕ) : intervalSites N 0 m = prefixSites N m := by
-  ext i; simp [intervalSites, prefixSites]
-
 /-! ### Rectangular Kronecker decompositions and cut-rank growth -/
 
 section RectSchmidt
 
+/-- `K` is a sum of at most `r` products `L t ⊗ R t`, for rectangular `K`. -/
 private def HasRectSchmidtDecomp {m m' n n' : Type*}
     (K : Matrix (m' × n') (m × n) ℂ) (r : ℕ) : Prop :=
-  ∃ (L : Fin r → Matrix m' m ℂ) (R : Fin r → Matrix n' n ℂ), K = ∑ t, L t ⊗ₖ R t
+  ∃ (ι : Type) (_ : Fintype ι) (L : ι → Matrix m' m ℂ) (R : ι → Matrix n' n ℂ),
+    Fintype.card ι ≤ r ∧ K = ∑ t, L t ⊗ₖ R t
 
-private theorem hasRectSchmidtDecomp_mono {m m' n n' : Type*}
-    {K : Matrix (m' × n') (m × n) ℂ} {r s : ℕ}
-    (h : HasRectSchmidtDecomp K r) (hrs : r ≤ s) : HasRectSchmidtDecomp K s := by
-  classical
-  obtain ⟨L, R, rfl⟩ := h
-  refine ⟨fun t ↦ if ht : t.val < r then L ⟨t.val, ht⟩ else 0,
-    fun t ↦ if ht : t.val < r then R ⟨t.val, ht⟩ else 0,
-    Fintype.sum_of_injective (Fin.castLE hrs) (Fin.castLE_injective hrs) _ _
-      (fun t ht ↦ by simp [show ¬ t.val < r from fun h ↦ ht ⟨⟨t.val, h⟩, Fin.ext rfl⟩])
-      fun t ↦ by simp [t.isLt]⟩
+private theorem HasRectSchmidtDecomp.mono {m m' n n' : Type*} {K : Matrix (m' × n') (m × n) ℂ}
+    {r s : ℕ} (h : HasRectSchmidtDecomp K r) (hrs : r ≤ s) : HasRectSchmidtDecomp K s :=
+  let ⟨ι, i, L, R, hr, hK⟩ := h
+  ⟨ι, i, L, R, hr.trans hrs, hK⟩
 
-private theorem hasRectSchmidtDecomp_mul {m m' m'' n n' n'' : Type*}
+private theorem HasRectSchmidtDecomp.mul {m m' m'' n n' n'' : Type*}
     [Fintype m'] [Fintype n'] {K₂ : Matrix (m'' × n'') (m' × n') ℂ}
     {K₁ : Matrix (m' × n') (m × n) ℂ} {r₂ r₁ : ℕ}
     (h₂ : HasRectSchmidtDecomp K₂ r₂) (h₁ : HasRectSchmidtDecomp K₁ r₁) :
     HasRectSchmidtDecomp (K₂ * K₁) (r₂ * r₁) := by
-  obtain ⟨L₂, R₂, rfl⟩ := h₂; obtain ⟨L₁, R₁, rfl⟩ := h₁
-  refine ⟨fun t ↦ L₂ (finProdFinEquiv.symm t).1 * L₁ (finProdFinEquiv.symm t).2,
-    fun t ↦ R₂ (finProdFinEquiv.symm t).1 * R₁ (finProdFinEquiv.symm t).2, ?_⟩
-  rw [Equiv.sum_comp finProdFinEquiv.symm
-      (fun t : Fin r₂ × Fin r₁ ↦ (L₂ t.1 * L₁ t.2) ⊗ₖ (R₂ t.1 * R₁ t.2)),
-    Fintype.sum_prod_type]
-  simp only [Matrix.sum_mul, Matrix.mul_sum, Matrix.mul_kronecker_mul]; exact Finset.sum_comm
+  obtain ⟨ι₂, _, L₂, R₂, hr₂, rfl⟩ := h₂
+  obtain ⟨ι₁, _, L₁, R₁, hr₁, rfl⟩ := h₁
+  refine ⟨ι₂ × ι₁, inferInstance, fun t ↦ L₂ t.1 * L₁ t.2, fun t ↦ R₂ t.1 * R₁ t.2,
+    (Fintype.card_prod _ _).trans_le (Nat.mul_le_mul hr₂ hr₁), ?_⟩
+  simp only [Fintype.sum_prod_type, Matrix.sum_mul, Matrix.mul_sum, Matrix.mul_kronecker_mul]
+  exact Finset.sum_comm
 
-private theorem rank_sum_le {m n ι : Type*} [Finite n] (s : Finset ι)
-    (A : ι → Matrix m n ℂ) : (∑ i ∈ s, A i).rank ≤ ∑ i ∈ s, (A i).rank := by
-  classical
-  let : Fintype n := Fintype.ofFinite n
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha, Finset.sum_insert ha]
-    have hsub : LinearMap.range (A a + ∑ x ∈ s, A x).mulVecLin ≤
-        LinearMap.range (A a).mulVecLin ⊔ LinearMap.range (∑ x ∈ s, A x).mulVecLin := by
-      rintro _ ⟨v, rfl⟩; rw [Matrix.mulVecLin_add, LinearMap.add_apply]
-      exact Submodule.add_mem_sup ⟨v, rfl⟩ ⟨v, rfl⟩
-    have hsup := Submodule.finrank_sup_add_finrank_inf_eq
-      (LinearMap.range (A a).mulVecLin) (LinearMap.range (∑ x ∈ s, A x).mulVecLin)
-    have hadd : (A a + ∑ x ∈ s, A x).rank ≤ (A a).rank + (∑ x ∈ s, A x).rank := by
-      rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin,
-        ← Matrix.finrank_range_mulVecLin]
-      refine (Submodule.finrank_mono hsub).trans ?_
-      omega
-    exact hadd.trans (Nat.add_le_add_left ih _)
+private theorem HasRectSchmidtDecomp.conjTranspose {m m' n n' : Type*}
+    {K : Matrix (m' × n') (m × n) ℂ} {r : ℕ} (h : HasRectSchmidtDecomp K r) :
+    HasRectSchmidtDecomp Kᴴ r := by
+  obtain ⟨ι, _, L, R, hr, rfl⟩ := h
+  exact ⟨ι, inferInstance, fun t ↦ (L t)ᴴ, fun t ↦ (R t)ᴴ, hr, by
+    simp only [conjTranspose_sum, conjTranspose_kronecker]⟩
 
-private theorem cutRank_mulVec_le_of_hasRectSchmidtDecomp {S : Type*} [Fintype S] [DecidableEq S]
+private theorem HasRectSchmidtDecomp.operatorSchmidtRank_le {m n : Type*} [Fintype m] [Finite n]
+    {K : Matrix (m × n) (m × n) ℂ} {r : ℕ} (h : HasRectSchmidtDecomp K r) :
+    Matrix.operatorSchmidtRank K ≤ r := by
+  obtain ⟨ι, _, L, R, hr, rfl⟩ := h
+  exact (Matrix.operatorSchmidtRank_le_of_hasOperatorSchmidtDecomposition
+    ⟨fun t ↦ L ((Fintype.equivFin ι).symm t), fun t ↦ R ((Fintype.equivFin ι).symm t),
+      ((Fintype.equivFin ι).symm.sum_comp fun t ↦ L t ⊗ₖ R t).symm⟩).trans hr
+
+/-- Each of the `r` products multiplies the cut matrix from the left and the right, so the cut
+rank grows by the factor `r` at most. -/
+private theorem HasRectSchmidtDecomp.cutRank_mulVec_le {S : Type*} [Fintype S] [DecidableEq S]
     {X Y : S → Type*} [∀ s, Fintype (X s)] [∀ s, Finite (Y s)]
     {A : Finset S} {K : Matrix (Config Y) (Config X) ℂ} {r : ℕ}
     (hK : HasRectSchmidtDecomp (reindex (cutEquiv Y A) (cutEquiv X A) K) r)
     (ψ : Config X → ℂ) : cutRank A (K *ᵥ ψ) ≤ r * cutRank A ψ := by
   classical
   let (s : S) : Fintype (Y s) := Fintype.ofFinite (Y s)
-  obtain ⟨L, R, hdecomp⟩ := hK
-  have hKeq : K = ∑ t : Fin r, (reindex (cutEquiv Y A) (cutEquiv X A)).symm (L t ⊗ₖ R t) := by
-    ext y x
-    have h := congrFun (congrFun hdecomp (cutEquiv Y A y)) (cutEquiv X A x)
-    rw [reindex_apply, submatrix_apply, Equiv.symm_apply_apply, Equiv.symm_apply_apply] at h
-    simpa [reindex_apply, Matrix.sum_apply] using h
-  have hcut : cutMatrix A (K *ᵥ ψ) = ∑ t : Fin r, L t * cutMatrix A ψ * (R t)ᵀ := by
-    rw [hKeq, sum_mulVec]
-    have hadd (s : Finset (Fin r)) (f : Fin r → Config Y → ℂ) :
-        cutMatrix A (∑ t ∈ s, f t) = ∑ t ∈ s, cutMatrix A (f t) := by
-      induction s using Finset.induction_on with
-      | empty => ext _ _; simp [cutMatrix_apply]
-      | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, cutMatrix_add, ih]
-    rw [hadd]
-    exact Finset.sum_congr rfl fun t _ ↦ cutMatrix_mulVec_of_cutOperator_eq_kronecker (by simp) ψ
-  rw [cutRank, hcut]
-  calc (∑ t : Fin r, L t * cutMatrix A ψ * (R t)ᵀ).rank
-      ≤ ∑ t : Fin r, (L t * cutMatrix A ψ * (R t)ᵀ).rank := rank_sum_le _ _
-    _ ≤ ∑ _ : Fin r, cutRank A ψ :=
-        Finset.sum_le_sum fun t _ ↦ (rank_mul_le_left _ _).trans (rank_mul_le_right _ _)
-    _ = r * cutRank A ψ := by simp
+  obtain ⟨ι, _, L, R, hr, hdecomp⟩ := hK
+  let P (t : ι) := (reindex (cutEquiv Y A) (cutEquiv X A)).symm (L t ⊗ₖ R t)
+  have hKeq : K = ∑ t, P t :=
+    (reindexLinearEquiv ℂ ℂ (cutEquiv Y A) (cutEquiv X A)).injective (by
+      rw [map_sum]
+      exact hdecomp.trans (Finset.sum_congr rfl fun t _ ↦ by simp [P]))
+  have hsum (s : Finset ι) (f : ι → Config Y → ℂ) :
+      cutRank A (∑ t ∈ s, f t) ≤ ∑ t ∈ s, cutRank A (f t) := by
+    induction s using Finset.induction_on with
+    | empty => simp
+    | insert a s ha ih =>
+      rw [Finset.sum_insert ha, Finset.sum_insert ha, cutRank, cutMatrix_add]
+      exact (rank_add_le _ _).trans (Nat.add_le_add_left ih _)
+  calc cutRank A (K *ᵥ ψ) ≤ ∑ t, cutRank A (P t *ᵥ ψ) := by
+        rw [hKeq, sum_mulVec]; exact hsum _ _
+    _ ≤ ∑ _ : ι, cutRank A ψ := Finset.sum_le_sum fun t _ ↦
+        cutRank_mulVec_le_of_cutOperator_eq_kronecker (Equiv.apply_symm_apply _ _) ψ
+    _ ≤ r * cutRank A ψ := by simpa using Nat.mul_le_mul_right _ hr
 
 end RectSchmidt
 
@@ -216,6 +193,8 @@ theorem Layer.crossingLeftSites_subset [Fintype S] [GateFamily G] {X Y : S → T
 
 variable [Fintype S] [GateFamily G]
 
+/-- A gate of a crossing cell reads the configurations inside `A` only on the crossing sites, so
+fixing the input and output there splits a Kraus operator of the layer into products. -/
 private theorem Layer.hasRectSchmidtDecomp_kraus (ev : Interpretation G)
     {X Y : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
@@ -223,90 +202,52 @@ private theorem Layer.hasRectSchmidtDecomp_kraus (ev : Interpretation G)
     HasRectSchmidtDecomp (reindex (cutEquiv Y A) (cutEquiv X A) (L.kraus ev i))
       (∏ v ∈ L.crossingLeftSites A, Fintype.card (Y v) * Fintype.card (X v)) := by
   classical
-  set U := L.crossingLeftSites A; have hUA : U ⊆ A := L.crossingLeftSites_subset A
-  let isIn (β : L.Block) : Prop := L.region β ⊆ A
-  let isOut (β : L.Block) : Prop := ¬ isIn β ∧ Disjoint (L.region β) A
-  let isCross (β : L.Block) : Prop := ¬ isIn β ∧ ¬ Disjoint (L.region β) A
-  have hcross : ∀ β : L.Block, isCross β → ∀ v ∈ L.region β, v ∈ A → v ∈ U := by
-    rintro (b | s) hβ v hv hvA
-    · refine Finset.mem_biUnion.mpr ⟨b.val, Finset.mem_filter.mpr ⟨b.property,
-        ⟨v, Finset.mem_inter.mpr ⟨hv, hvA⟩⟩, ?_⟩, Finset.mem_inter.mpr ⟨hv, hvA⟩⟩
-      by_contra h; rw [Finset.not_nonempty_iff_eq_empty, Finset.sdiff_eq_empty_iff_subset] at h
-      exact hβ.1 h
-    · exact (hβ.1 (Finset.singleton_subset_iff.mpr (Finset.mem_singleton.mp hv ▸ hvA))).elim
-  let j := L.indexEquiv i
-  let sIn := Finset.univ.filter isIn
-  let sOut := Finset.univ.filter isOut
-  let sCross := Finset.univ.filter isCross
-  let FinM (σ' : RegionConfig Y A) (σ : RegionConfig X A) : ℂ :=
-    ∏ β ∈ sIn.attach, L.blockKraus ev β.val (j β.val)
-      (fun v ↦ σ' ⟨v.val, (Finset.mem_filter.mp β.property).2 v.property⟩)
-      (fun v ↦ σ ⟨v.val, (Finset.mem_filter.mp β.property).2 v.property⟩)
-  let FoutM (τ' : ComplConfig Y A) (τ : ComplConfig X A) : ℂ :=
-    ∏ β ∈ sOut.attach, L.blockKraus ev β.val (j β.val)
-      (fun v ↦ τ' ⟨v.val, Finset.disjoint_left.mp (Finset.mem_filter.mp β.property).2.2 v.property⟩)
-      (fun v ↦ τ ⟨v.val, Finset.disjoint_left.mp (Finset.mem_filter.mp β.property).2.2 v.property⟩)
-  let GM (u' : RegionConfig Y U) (u : RegionConfig X U)
-      (τ' : ComplConfig Y A) (τ : ComplConfig X A) : ℂ :=
-    ∏ β ∈ sCross.attach, L.blockKraus ev β.val (j β.val)
-      (fun v ↦ if hv : v.val ∈ A then
-        u' ⟨v.val, hcross β.val (Finset.mem_filter.mp β.property).2 v.val v.property hv⟩
-      else τ' ⟨v.val, hv⟩)
-      (fun v ↦ if hv : v.val ∈ A then
-        u ⟨v.val, hcross β.val (Finset.mem_filter.mp β.property).2 v.val v.property hv⟩
-      else τ ⟨v.val, hv⟩)
-  let ι := RegionConfig Y U × RegionConfig X U
-  have hcard : Fintype.card ι = ∏ v ∈ U, Fintype.card (Y v) * Fintype.card (X v) := by
-    rw [Fintype.card_prod, card_regionConfig, card_regionConfig, Finset.prod_mul_distrib]
-  let e' : Fin (∏ v ∈ U, Fintype.card (Y v) * Fintype.card (X v)) ≃ ι :=
-    (Equiv.cast (congrArg Fin hcard.symm)).trans (Fintype.equivFin ι).symm
-  refine ⟨fun t σ' σ ↦
-      if (fun v : {v // v ∈ U} ↦ σ' ⟨v.val, hUA v.property⟩) = (e' t).1 ∧
-          (fun v : {v // v ∈ U} ↦ σ ⟨v.val, hUA v.property⟩) = (e' t).2
-      then FinM σ' σ else 0,
-    fun t τ' τ ↦ GM (e' t).1 (e' t).2 τ' τ * FoutM τ' τ, ?_⟩
-  ext ⟨σ', τ'⟩ ⟨σ, τ⟩
-  rw [Matrix.sum_apply]
-  let p₀ : ι := (fun v ↦ σ' ⟨v.val, hUA v.property⟩, fun v ↦ σ ⟨v.val, hUA v.property⟩)
-  have hrhs : (∑ t : Fin (∏ v ∈ U, Fintype.card (Y v) * Fintype.card (X v)),
-      ((if p₀.1 = (e' t).1 ∧ p₀.2 = (e' t).2 then FinM σ' σ else 0) *
-        (GM (e' t).1 (e' t).2 τ' τ * FoutM τ' τ))) =
-      FinM σ' σ * (GM p₀.1 p₀.2 τ' τ * FoutM τ' τ) := by
-    rw [e'.sum_comp (fun p : ι ↦ (if p₀.1 = p.1 ∧ p₀.2 = p.2 then FinM σ' σ else 0) *
-        (GM p.1 p.2 τ' τ * FoutM τ' τ)), Finset.sum_eq_single p₀]
-    · simp
-    · intro p _ hp
-      have hne : ¬ (p₀.1 = p.1 ∧ p₀.2 = p.2) :=
-        fun ⟨h1, h2⟩ ↦ hp (Prod.ext h1.symm h2.symm)
-      simp [hne]
-    · intro h; exact (h (Finset.mem_univ _)).elim
-  change reindex (cutEquiv Y A) (cutEquiv X A) (L.kraus ev i) (σ', τ') (σ, τ) =
-    ∑ t, (if p₀.1 = (e' t).1 ∧ p₀.2 = (e' t).2 then FinM σ' σ else 0) *
-      (GM (e' t).1 (e' t).2 τ' τ * FoutM τ' τ)
-  rw [hrhs, reindex_apply, submatrix_apply, L.kraus_apply_eq_prod]
-  let f (β : L.Block) : ℂ := L.blockKraus ev β (j β)
-    (fun v ↦ (cutEquiv Y A).symm (σ', τ') v) (fun v ↦ (cutEquiv X A).symm (σ, τ) v)
-  have hpart : (∏ β : L.Block, f β) =
-      (∏ β ∈ sIn, f β) * ((∏ β ∈ sCross, f β) * (∏ β ∈ sOut, f β)) := by
-    rw [← Finset.prod_filter_mul_prod_filter_not Finset.univ isIn f,
-      ← Finset.prod_filter_mul_prod_filter_not (Finset.univ.filter (fun β ↦ ¬ isIn β))
-        (fun β ↦ Disjoint (L.region β) A) f,
-      Finset.filter_filter, Finset.filter_filter, mul_comm (∏ β ∈ sOut, f β)]
-  change (∏ β : L.Block, f β) = _; rw [hpart]
-  congr 1
-  · rw [← Finset.prod_attach sIn f]; refine Finset.prod_congr rfl fun β _ ↦ ?_
-    dsimp only [f]; congr 1 <;> funext v
-    · exact cutEquiv_symm_apply_mem σ' τ' ((Finset.mem_filter.mp β.property).2 v.property)
-    · exact cutEquiv_symm_apply_mem σ τ ((Finset.mem_filter.mp β.property).2 v.property)
-  · congr 1
-    · rw [← Finset.prod_attach sCross f]
-      exact Finset.prod_congr rfl fun β _ ↦ rfl
-    · rw [← Finset.prod_attach sOut f]; refine Finset.prod_congr rfl fun β _ ↦ ?_
-      dsimp only [f]; congr 1 <;> funext v
-      · exact cutEquiv_symm_apply_not_mem σ' τ'
-          (Finset.disjoint_left.mp (Finset.mem_filter.mp β.property).2.2 v.property)
-      · exact cutEquiv_symm_apply_not_mem σ τ
-          (Finset.disjoint_left.mp (Finset.mem_filter.mp β.property).2.2 v.property)
+  set U := L.crossingLeftSites A
+  have hUA : U ⊆ A := L.crossingLeftSites_subset A
+  have hmem (b : L.cells) (hb : ¬ Γ.cell b.val ⊆ A) (v : Γ.cell b.val) (hv : v.val ∈ A) :
+      v.val ∈ U :=
+    Finset.mem_biUnion.mpr ⟨b.val, Finset.mem_filter.mpr ⟨b.property,
+      ⟨v.val, Finset.mem_inter.mpr ⟨v.property, hv⟩⟩, Finset.sdiff_nonempty.mpr hb⟩,
+      Finset.mem_inter.mpr ⟨v.property, hv⟩⟩
+  let F : Matrix (RegionConfig Y A) (RegionConfig X A) ℂ := fun yA xA ↦
+    (∏ b : {b : L.cells // Γ.cell b.val ⊆ A}, ev (L.gate b.val) (i.1 b.val)
+      (fun v ↦ yA ⟨v.val, b.property v.property⟩) (fun v ↦ xA ⟨v.val, b.property v.property⟩)) *
+    ∏ s : {s : L.Free // s.val ∈ A}, (L.onsite s.val).op (i.2 s.val)
+      (yA ⟨s.val.val, s.property⟩) (xA ⟨s.val.val, s.property⟩)
+  let H (t : RegionConfig Y U × RegionConfig X U) :
+      Matrix (ComplConfig Y A) (ComplConfig X A) ℂ := fun yC xC ↦
+    (∏ b : {b : L.cells // ¬ Γ.cell b.val ⊆ A}, ev (L.gate b.val) (i.1 b.val)
+      (fun v ↦ if hv : v.val ∈ A then t.1 ⟨v.val, hmem b.val b.property v hv⟩ else yC ⟨v.val, hv⟩)
+      (fun v ↦ if hv : v.val ∈ A then t.2 ⟨v.val, hmem b.val b.property v hv⟩
+        else xC ⟨v.val, hv⟩)) *
+    ∏ s : {s : L.Free // s.val ∉ A}, (L.onsite s.val).op (i.2 s.val)
+      (yC ⟨s.val.val, s.property⟩) (xC ⟨s.val.val, s.property⟩)
+  refine ⟨RegionConfig Y U × RegionConfig X U, inferInstance, fun t yA xA ↦
+    if (fun s : {s // s ∈ U} ↦ yA ⟨s.val, hUA s.property⟩,
+      fun s : {s // s ∈ U} ↦ xA ⟨s.val, hUA s.property⟩) = t then F yA xA else 0, H, ?_, ?_⟩
+  · rw [Fintype.card_prod, card_regionConfig, card_regionConfig, Finset.prod_mul_distrib]
+  · ext ⟨yA, yC⟩ ⟨xA, xC⟩
+    rw [Matrix.sum_apply]
+    change L.kraus ev i ((cutEquiv Y A).symm (yA, yC)) ((cutEquiv X A).symm (xA, xC)) =
+      ∑ t, (if (fun s : {s // s ∈ U} ↦ yA ⟨s.val, hUA s.property⟩,
+        fun s : {s // s ∈ U} ↦ xA ⟨s.val, hUA s.property⟩) = t then F yA xA else 0) * H t yC xC
+    simp only [ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+    rw [Layer.kraus_apply,
+      ← Fintype.prod_subtype_mul_prod_subtype (p := fun b : L.cells ↦ Γ.cell b.val ⊆ A),
+      ← Fintype.prod_subtype_mul_prod_subtype (p := fun s : L.Free ↦ s.val ∈ A),
+      mul_mul_mul_comm]
+    refine congrArg₂ _ (congrArg₂ _ ?_ ?_) (congrArg₂ _ ?_ ?_) <;>
+      refine Finset.prod_congr rfl fun b _ ↦ ?_
+    · exact congrArg₂ _ (funext fun v ↦ cutEquiv_symm_apply_mem _ _ (b.property v.property))
+        (funext fun v ↦ cutEquiv_symm_apply_mem _ _ (b.property v.property))
+    · exact congrArg₂ _ (cutEquiv_symm_apply_mem _ _ b.property)
+        (cutEquiv_symm_apply_mem _ _ b.property)
+    · refine congrArg₂ _ (funext fun v ↦ ?_) (funext fun v ↦ ?_) <;>
+      · by_cases hv : v.val ∈ A
+        · rw [dite_eq_left hv]; exact cutEquiv_symm_apply_mem _ _ hv
+        · rw [dite_eq_right hv]; exact cutEquiv_symm_apply_not_mem _ _ hv
+    · exact congrArg₂ _ (cutEquiv_symm_apply_not_mem _ _ b.property)
+        (cutEquiv_symm_apply_not_mem _ _ b.property)
 
 /-- **General cut Schmidt-rank light cone for a layer.** -/
 theorem Layer.cutRank_kraus_mulVec_le (ev : Interpretation G)
@@ -315,7 +256,17 @@ theorem Layer.cutRank_kraus_mulVec_le (ev : Interpretation G)
     (L : Layer Γ G X Y) (A : Finset S) (i : L.Index) (ψ : Config X → ℂ) :
     cutRank A (L.kraus ev i *ᵥ ψ) ≤
       (∏ v ∈ L.crossingLeftSites A, Fintype.card (Y v) * Fintype.card (X v)) * cutRank A ψ :=
-  cutRank_mulVec_le_of_hasRectSchmidtDecomp (L.hasRectSchmidtDecomp_kraus ev A i) ψ
+  (L.hasRectSchmidtDecomp_kraus ev A i).cutRank_mulVec_le ψ
+
+/-- The same light cone for the adjoint of a Kraus operator of the layer.
+Source: arXiv:2103.13367, Supplement, Proposition 2, pp. 7–8. -/
+theorem Layer.cutRank_conjTranspose_kraus_mulVec_le (ev : Interpretation G)
+    {X Y : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
+    (L : Layer Γ G X Y) (A : Finset S) (i : L.Index) (ψ : Config Y → ℂ) :
+    cutRank A ((L.kraus ev i)ᴴ *ᵥ ψ) ≤
+      (∏ v ∈ L.crossingLeftSites A, Fintype.card (Y v) * Fintype.card (X v)) * cutRank A ψ :=
+  (L.hasRectSchmidtDecomp_kraus ev A i).conjTranspose.cutRank_mulVec_le ψ
 
 /-- **Operator Schmidt rank of a single square layer across a cut.** -/
 theorem Layer.operatorSchmidtRank_cutOperator_kraus_le (ev : Interpretation G)
@@ -324,7 +275,7 @@ theorem Layer.operatorSchmidtRank_cutOperator_kraus_le (ev : Interpretation G)
     Matrix.operatorSchmidtRank (reindex (cutEquiv X A) (cutEquiv X A) (L.kraus ev i)) ≤
       ∏ v ∈ L.crossingLeftSites A, Fintype.card (X v) ^ 2 := by
   have h := L.hasRectSchmidtDecomp_kraus ev A i; simp_rw [← sq] at h
-  exact Matrix.operatorSchmidtRank_le_of_hasOperatorSchmidtDecomposition h
+  exact h.operatorSchmidtRank_le
 
 /-- **Onsite / depth-`0` layers preserve cut Schmidt rank.** -/
 theorem Layer.cutRank_kraus_mulVec_le_of_depth_zero (ev : Interpretation G)
@@ -402,9 +353,9 @@ private theorem crossingLeftSites_card_of_cost_pos {Γ : Geometry (Fin N × Fin 
 
 private theorem crossingLeftSites_portChain_subset {X Y : Fin N × Fin W → Type}
     (L : Layer (Geometry.portChain N W) G X Y) (m : ℕ) :
-    L.crossingLeftSites (siteCut (prefixSites N m) W) ⊆ portWires N W ∧
-      (L.crossingLeftSites (siteCut (prefixSites N m) W)).card ≤ 1 * L.depth := by
-  set A := siteCut (prefixSites N m) W
+    L.crossingLeftSites (siteCut (interval N 0 m) W) ⊆ portWires N W ∧
+      (L.crossingLeftSites (siteCut (interval N 0 m) W)).card ≤ 1 * L.depth := by
+  set A := siteCut (interval N 0 m) W
   have hsub : ∀ b : (Geometry.portChain N W).Cell,
       ((Geometry.portChain N W).cell b ∩ A).Nonempty →
       ((Geometry.portChain N W).cell b \ A).Nonempty →
@@ -413,7 +364,7 @@ private theorem crossingLeftSites_portChain_subset {X Y : Fin N × Fin W → Typ
     rintro (i | j) h1 h2
     · exact (not_cross_wholeSite i h1 h2).elim
     · rcases portPair_inter_siteCut h1 h2 with ⟨hp, hq, heq⟩ | ⟨hp, hq, _⟩ <;>
-        simp only [mem_prefixSites] at hp hq
+        simp only [mem_interval_zero_iff] at hp hq
       · exact ⟨j, rfl, by omega, heq⟩
       · omega
   refine ⟨fun w hw ↦ ?_, crossingLeftSites_card_of_cost_pos L A 1
@@ -432,73 +383,66 @@ private theorem crossingLeftSites_portChain_subset {X Y : Fin N × Fin W → Typ
     rw [e₁, Finset.mem_singleton] at h₁; rw [e₂, Finset.mem_singleton] at h₂
     subst h₁; subst h₂; ext <;> simp; omega
 
+/-- The number of ring bonds `{i, i + 1}` crossing the bipartition `(S₀, S₀ᶜ)`. -/
+def ringBoundaryCount (N : ℕ) (S₀ : Finset (Fin N)) : ℕ :=
+  (Finset.univ.filter fun i : Fin N ↦
+    (i ∈ S₀ ∧ finRotate N i ∉ S₀) ∨ (i ∉ S₀ ∧ finRotate N i ∈ S₀)).card
+
+omit [NeZero W] in
+private theorem val_finRotate (x : Fin N) :
+    (finRotate N x).val = if x.val + 1 = N then 0 else x.val + 1 := by
+  obtain ⟨n, rfl⟩ : ∃ n, N = n + 1 := ⟨N - 1, by have := x.pos; omega⟩
+  simp only [coe_finRotate, Fin.ext_iff, Fin.val_last, Nat.add_right_cancel_iff]
+
+/-- An interval of sites has at most two boundary bonds on the ring: the one after its last site
+and the one before its first. -/
+private theorem ringBoundaryCount_interval_le (a b : ℕ) :
+    ringBoundaryCount N (interval N a b) ≤ 2 := by
+  rw [ringBoundaryCount, Finset.filter_or]
+  refine (Finset.card_union_le _ _).trans (Nat.add_le_add (b := 1) (d := 1) ?_ ?_) <;>
+  · refine Finset.card_le_one.mpr fun x hx y hy ↦ Fin.ext ?_
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, mem_interval, val_finRotate] at hx hy
+    have := x.isLt
+    have := y.isLt
+    split_ifs at hx hy <;> omega
+
+/-- A singleton `{0}` on a ring of `N ≥ 2` sites has exactly two boundary bonds. -/
+theorem ringBoundaryCount_singleton_zero (hN : 2 ≤ N) :
+    ringBoundaryCount N ({⟨0, by omega⟩} : Finset (Fin N)) = 2 := by
+  rw [ringBoundaryCount, Finset.card_eq_two]
+  refine ⟨⟨0, by omega⟩, ⟨N - 1, by omega⟩, by simp only [ne_eq, Fin.ext_iff]; omega, ?_⟩
+  ext i
+  have := i.isLt
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, Finset.mem_insert,
+    Fin.ext_iff, val_finRotate]
+  split_ifs <;> simp <;> omega
+
+/-- On the ring, a crossing cell is a boundary bond of `S₀` and contributes the port of its end
+in `S₀`. -/
 private theorem crossingLeftSites_portRing_subset {X Y : Fin N × Fin W → Type}
-    (L : Layer (Geometry.portRing N W) G X Y) (a b : ℕ) :
-    L.crossingLeftSites (siteCut (intervalSites N a b) W) ⊆ portWires N W ∧
-      (L.crossingLeftSites (siteCut (intervalSites N a b) W)).card ≤ 2 * L.depth := by
-  set I := intervalSites N a b; set A := siteCut I W
-  have hcell : ∀ c : (Geometry.portRing N W).Cell,
-      ((Geometry.portRing N W).cell c ∩ A).Nonempty →
-      ((Geometry.portRing N W).cell c \ A).Nonempty →
-      ∃ j : Fin N, c = .inr j ∧
-        ((j ∈ I ∧ finRotate N j ∉ I ∧ (Geometry.portRing N W).cell c ∩ A = {(j, 0)}) ∨
-         (j ∉ I ∧ finRotate N j ∈ I ∧
-            (Geometry.portRing N W).cell c ∩ A = {(finRotate N j, 0)})) := by
-    rintro (i | j) h1 h2
-    · exact (not_cross_wholeSite i h1 h2).elim
-    · exact ⟨j, rfl, portPair_inter_siteCut h1 h2⟩
-  refine ⟨fun w hw ↦ ?_, crossingLeftSites_card_of_cost_pos L A 2
-    (fun c h1 h2 ↦ by obtain ⟨j, rfl, -⟩ := hcell c h1 h2; exact Nat.one_pos) ?_⟩
-  · obtain ⟨c, hc, hwc⟩ := Finset.mem_biUnion.mp hw
-    obtain ⟨_, rfl, ⟨-, -, heq⟩ | ⟨-, -, heq⟩⟩ :=
-      hcell c (Finset.mem_filter.mp hc).2.1 (Finset.mem_filter.mp hc).2.2 <;>
-      · rw [heq, Finset.mem_singleton] at hwc; subst hwc; simp
-  · have hrot (x : Fin N) : (finRotate N x).val = if x.val + 1 = N then 0 else x.val + 1 := by
-      have hN : 0 < N := Fin.pos x; obtain ⟨n, rfl⟩ : ∃ n, N = n + 1 := ⟨N - 1, by omega⟩
-      rw [finRotate_apply]
-      by_cases hx : x.val + 1 = n + 1
-      · rw [ite_eq_left hx, show x = Fin.last n from Fin.ext (by rw [Fin.val_last]; omega)]; simp
-      · rw [ite_eq_right hx]
-        rcases n with _ | n
-        · omega
-        · rw [Fin.val_add_one_of_lt (show x < Fin.last (n + 1) by simp [Fin.lt_def]; omega)]
-    let S₁ : Finset (Fin N × Fin W) :=
-      (Finset.univ.filter fun j : Fin N ↦ j ∈ I ∧ finRotate N j ∉ I).image fun j ↦ (j, 0)
-    let S₂ : Finset (Fin N × Fin W) :=
-      (Finset.univ.filter fun j : Fin N ↦ j ∉ I ∧ finRotate N j ∈ I).image
-        fun j ↦ (finRotate N j, 0)
-    have hS₁ : S₁.card ≤ 1 := Finset.card_le_one.mpr fun p hp q hq ↦ by
-      obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hp
-      obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hq
-      obtain ⟨-, hx1, hx2⟩ := Finset.mem_filter.mp hx
-      obtain ⟨-, hy1, hy2⟩ := Finset.mem_filter.mp hy
-      rw [mem_intervalSites] at hx1 hx2 hy1 hy2; rw [hrot] at hx2 hy2
-      have hxy : x = y := Fin.ext <| by
-        by_cases hxn : x.val + 1 = N <;> by_cases hyn : y.val + 1 = N <;>
-          simp [hxn, hyn] at hx2 hy2 <;> omega
-      rw [hxy]
-    have hS₂ : S₂.card ≤ 1 := Finset.card_le_one.mpr fun p hp q hq ↦ by
-      obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hp
-      obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hq
-      obtain ⟨-, hx1, hx2⟩ := Finset.mem_filter.mp hx
-      obtain ⟨-, hy1, hy2⟩ := Finset.mem_filter.mp hy
-      rw [mem_intervalSites] at hx1 hx2 hy1 hy2; rw [hrot] at hx2 hy2
-      have hxy : finRotate N x = finRotate N y := Fin.ext <| by
-        rw [hrot, hrot]
-        by_cases hxn : x.val + 1 = N <;> by_cases hyn : y.val + 1 = N <;>
-          simp [hxn, hyn] at hx2 hy2 ⊢ <;> omega
-      rw [hxy]
-    have hcov : L.crossingLeftSites A ⊆ S₁ ∪ S₂ := fun w hw ↦ by
-      obtain ⟨c, hc, hwc⟩ := Finset.mem_biUnion.mp hw
-      obtain ⟨j, rfl, ⟨h1, h2, e⟩ | ⟨h1, h2, e⟩⟩ :=
-        hcell c (Finset.mem_filter.mp hc).2.1 (Finset.mem_filter.mp hc).2.2
-      · rw [e, Finset.mem_singleton] at hwc; subst hwc
-        exact Finset.mem_union_left _ (Finset.mem_image.mpr
-          ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h1, h2⟩, rfl⟩)
-      · rw [e, Finset.mem_singleton] at hwc; subst hwc
-        exact Finset.mem_union_right _ (Finset.mem_image.mpr
-          ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h1, h2⟩, rfl⟩)
-    exact (Finset.card_le_card hcov).trans ((Finset.card_union_le S₁ S₂).trans (by omega))
+    (L : Layer (Geometry.portRing N W) G X Y) (S₀ : Finset (Fin N)) :
+    L.crossingLeftSites (siteCut S₀ W) ⊆ portWires N W ∧
+      (L.crossingLeftSites (siteCut S₀ W)).card ≤ ringBoundaryCount N S₀ * L.depth := by
+  let port (j : Fin N) : Fin N × Fin W := (if j ∈ S₀ then j else finRotate N j, 0)
+  have hsub : L.crossingLeftSites (siteCut S₀ W) ⊆ (Finset.univ.filter fun j : Fin N ↦
+      (j ∈ S₀ ∧ finRotate N j ∉ S₀) ∨ (j ∉ S₀ ∧ finRotate N j ∈ S₀)).image port := by
+    intro w hw
+    obtain ⟨c, hc, hwc⟩ := Finset.mem_biUnion.mp hw
+    obtain ⟨-, h1, h2⟩ := Finset.mem_filter.mp hc
+    rcases c with j | j
+    · exact (not_cross_wholeSite j h1 h2).elim
+    · refine Finset.mem_image.mpr ⟨j, ?_⟩
+      rcases portPair_inter_siteCut h1 h2 with ⟨hp, hq, heq⟩ | ⟨hp, hq, heq⟩ <;>
+      · have hw' := Finset.mem_singleton.mp (heq ▸ hwc)
+        exact ⟨by simpa only [Finset.mem_filter, Finset.mem_univ, true_and, hp, not_true_eq_false,
+          not_false_eq_true, false_and, or_false, false_or] using hq, by simp [port, hp, hw']⟩
+  refine ⟨fun w hw ↦ ?_, crossingLeftSites_card_of_cost_pos L _ _ ?_
+    ((Finset.card_le_card hsub).trans Finset.card_image_le)⟩
+  · obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp (hsub hw)
+    simp [port]
+  · rintro (j | j) h1 h2
+    · exact (not_cross_wholeSite j h1 h2).elim
+    · exact Nat.one_pos
 
 private theorem Circuit.hasRectSchmidtDecomp_kraus_of_crossing {Γ : Geometry (Fin N × Fin W)}
     (ev : Interpretation G) (A : Finset (Fin N × Fin W)) (K : ℕ)
@@ -512,8 +456,8 @@ private theorem Circuit.hasRectSchmidtDecomp_kraus_of_crossing {Γ : Geometry (F
     classical
     rw [show d ^ (2 * K * (Circuit.done X : Circuit Γ G X X).depth) = 1 by
       simp [Circuit.depth, Circuit.total]]
-    exact ⟨fun _ ↦ 1, fun _ ↦ 1, by
-      rw [Fin.sum_univ_one, one_kronecker_one, Circuit.kraus_done, reindex_apply,
+    exact ⟨Unit, inferInstance, fun _ ↦ 1, fun _ ↦ 1, le_rfl, by
+      rw [Fintype.sum_unique, one_kronecker_one, Circuit.kraus_done, reindex_apply,
         submatrix_one_equiv]⟩
   | X, Z, _, _, Circuit.step (Y := Y) L next, hdim, p => by
     have ih := Circuit.hasRectSchmidtDecomp_kraus_of_crossing ev A K hcross (next p.1)
@@ -530,19 +474,29 @@ private theorem Circuit.hasRectSchmidtDecomp_kraus_of_crossing {Γ : Geometry (F
         _ ≤ d ^ (2 * K * L.depth) := by
             rw [Nat.mul_assoc]
             exact Nat.pow_le_pow_right NeZero.one_le (Nat.mul_le_mul_left 2 hcard)
-    have hL := hasRectSchmidtDecomp_mono (L.hasRectSchmidtDecomp_kraus ev A p.1) hprod
+    have hL := (L.hasRectSchmidtDecomp_kraus ev A p.1).mono hprod
     have hEq : reindex (cutEquiv Z A) (cutEquiv X A) ((Circuit.step L next).kraus ev p) =
         reindex (cutEquiv Z A) (cutEquiv Y A) ((next p.1).kraus ev p.2) *
         reindex (cutEquiv Y A) (cutEquiv X A) (L.kraus ev p.1) := by
       change reindex (cutEquiv Z A) (cutEquiv X A) ((next p.1).kraus ev p.2 * L.kraus ev p.1) = _
       rw [reindex_apply, reindex_apply, reindex_apply, submatrix_mul_equiv]
     rw [hEq]
-    refine hasRectSchmidtDecomp_mono (hasRectSchmidtDecomp_mul ih hL) ?_
+    refine (ih.mul hL).mono ?_
     rw [← pow_add, Circuit.depth_step]
     have hle : (next p.1).depth ≤ Finset.univ.sup fun j ↦ (next j).depth :=
       Finset.le_sup (f := fun j ↦ (next j).depth) (Finset.mem_univ p.1)
     exact Nat.pow_le_pow_right NeZero.one_le
       (by rw [← Nat.mul_add]; exact Nat.mul_le_mul_left (2 * K) (by omega))
+
+private theorem Circuit.hasRectSchmidtDecomp_kraus_interval (ev : Interpretation G)
+    {X Z : Fin N × Fin W → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    (c : Circuit (Geometry.portRing N W) G X Z) (hdim : c.IsDimBounded (portWires N W) d)
+    (a b : ℕ) (p : c.Index) :
+    HasRectSchmidtDecomp (reindex (cutEquiv Z (siteCut (interval N a b) W))
+      (cutEquiv X (siteCut (interval N a b) W)) (c.kraus ev p)) (d ^ (4 * c.depth)) :=
+  c.hasRectSchmidtDecomp_kraus_of_crossing ev _ 2 (fun L ↦
+    ⟨(crossingLeftSites_portRing_subset L _).1, (crossingLeftSites_portRing_subset L _).2.trans
+      (Nat.mul_le_mul_right _ (ringBoundaryCount_interval_le a b))⟩) hdim p
 
 /-- **Cut Schmidt-rank light cone on `portChain`:** depth-`T` fixed-physical-qudit circuits with
 arbitrary local ancillas multiply Schmidt rank across any prefix cut by at most `d ^ (2 * T)`.
@@ -551,12 +505,11 @@ theorem Circuit.cutRank_kraus_mulVec_le_portChain (ev : Interpretation G)
     {X Z : Fin N × Fin W → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Finite (Z s)] (c : Circuit (Geometry.portChain N W) G X Z)
     (hdim : c.IsDimBounded (portWires N W) d) (m : ℕ) (p : c.Index) (ψ : Config X → ℂ) :
-    cutRank (siteCut (prefixSites N m) W) (c.kraus ev p *ᵥ ψ) ≤
-      d ^ (2 * c.depth) * cutRank (siteCut (prefixSites N m) W) ψ := by
+    cutRank (siteCut (interval N 0 m) W) (c.kraus ev p *ᵥ ψ) ≤
+      d ^ (2 * c.depth) * cutRank (siteCut (interval N 0 m) W) ψ := by
   let (s : Fin N × Fin W) : Fintype (Z s) := Fintype.ofFinite (Z s)
-  simpa using cutRank_mulVec_le_of_hasRectSchmidtDecomp
-    (c.hasRectSchmidtDecomp_kraus_of_crossing ev (siteCut (prefixSites N m) W) 1
-      (fun L ↦ crossingLeftSites_portChain_subset L m) hdim p) ψ
+  simpa using (c.hasRectSchmidtDecomp_kraus_of_crossing ev (siteCut (interval N 0 m) W) 1
+    (fun L ↦ crossingLeftSites_portChain_subset L m) hdim p).cutRank_mulVec_le ψ
 
 /-- **Cut Schmidt-rank light cone on `portRing`:** depth-`T` fixed-physical-qudit circuits with
 arbitrary local ancillas multiply Schmidt rank across any interval cut by at most `d ^ (4 * T)`.
@@ -565,12 +518,10 @@ theorem Circuit.cutRank_kraus_mulVec_le_portRing (ev : Interpretation G)
     {X Z : Fin N × Fin W → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Finite (Z s)] (c : Circuit (Geometry.portRing N W) G X Z)
     (hdim : c.IsDimBounded (portWires N W) d) (a b : ℕ) (p : c.Index) (ψ : Config X → ℂ) :
-    cutRank (siteCut (intervalSites N a b) W) (c.kraus ev p *ᵥ ψ) ≤
-      d ^ (4 * c.depth) * cutRank (siteCut (intervalSites N a b) W) ψ := by
+    cutRank (siteCut (interval N a b) W) (c.kraus ev p *ᵥ ψ) ≤
+      d ^ (4 * c.depth) * cutRank (siteCut (interval N a b) W) ψ := by
   let (s : Fin N × Fin W) : Fintype (Z s) := Fintype.ofFinite (Z s)
-  simpa using cutRank_mulVec_le_of_hasRectSchmidtDecomp
-    (c.hasRectSchmidtDecomp_kraus_of_crossing ev (siteCut (intervalSites N a b) W) 2
-      (fun L ↦ crossingLeftSites_portRing_subset L a b) hdim p) ψ
+  exact (c.hasRectSchmidtDecomp_kraus_interval ev hdim a b p).cutRank_mulVec_le ψ
 
 /-- **Cut operator Schmidt-rank light cone on `portChain`.** -/
 theorem Circuit.operatorSchmidtRank_kraus_le_portChain (ev : Interpretation G)
@@ -578,12 +529,11 @@ theorem Circuit.operatorSchmidtRank_kraus_le_portChain (ev : Interpretation G)
     (c : Circuit (Geometry.portChain N W) G X X) (hdim : c.IsDimBounded (portWires N W) d)
     (m : ℕ) (p : c.Index) :
     Matrix.operatorSchmidtRank
-        (reindex (cutEquiv X (siteCut (prefixSites N m) W))
-          (cutEquiv X (siteCut (prefixSites N m) W)) (c.kraus ev p)) ≤
+        (reindex (cutEquiv X (siteCut (interval N 0 m) W))
+          (cutEquiv X (siteCut (interval N 0 m) W)) (c.kraus ev p)) ≤
       d ^ (2 * c.depth) := by
-  simpa using Matrix.operatorSchmidtRank_le_of_hasOperatorSchmidtDecomposition
-    (c.hasRectSchmidtDecomp_kraus_of_crossing ev (siteCut (prefixSites N m) W) 1
-      (fun L ↦ crossingLeftSites_portChain_subset L m) hdim p)
+  simpa using (c.hasRectSchmidtDecomp_kraus_of_crossing ev (siteCut (interval N 0 m) W) 1
+    (fun L ↦ crossingLeftSites_portChain_subset L m) hdim p).operatorSchmidtRank_le
 
 /-- **Cut operator Schmidt-rank light cone on `portRing`.** -/
 theorem Circuit.operatorSchmidtRank_kraus_le_portRing (ev : Interpretation G)
@@ -591,12 +541,56 @@ theorem Circuit.operatorSchmidtRank_kraus_le_portRing (ev : Interpretation G)
     (c : Circuit (Geometry.portRing N W) G X X) (hdim : c.IsDimBounded (portWires N W) d)
     (a b : ℕ) (p : c.Index) :
     Matrix.operatorSchmidtRank
-        (reindex (cutEquiv X (siteCut (intervalSites N a b) W))
-          (cutEquiv X (siteCut (intervalSites N a b) W)) (c.kraus ev p)) ≤
-      d ^ (4 * c.depth) := by
-  simpa using Matrix.operatorSchmidtRank_le_of_hasOperatorSchmidtDecomposition
-    (c.hasRectSchmidtDecomp_kraus_of_crossing ev (siteCut (intervalSites N a b) W) 2
-      (fun L ↦ crossingLeftSites_portRing_subset L a b) hdim p)
+        (reindex (cutEquiv X (siteCut (interval N a b) W))
+          (cutEquiv X (siteCut (interval N a b) W)) (c.kraus ev p)) ≤
+      d ^ (4 * c.depth) :=
+  (c.hasRectSchmidtDecomp_kraus_interval ev hdim a b p).operatorSchmidtRank_le
+
+/-- The decomposition behind the capacity of the ring across `S₀ ×ˢ univ`, for a set `D` of
+unbounded wires that contains no port. -/
+private theorem Circuit.hasRectSchmidtDecomp_portRing {d : ℕ} (hd : 1 ≤ d)
+    {D : Finset (Fin N × Fin W)} (hportD : ∀ i : Fin N, (i, 0) ∉ D) (S₀ : Finset (Fin N))
+    {X Z : Fin N × Fin W → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    (c : Circuit (Geometry.portRing N W) KrausGate X Z) (hc : c.IsDimBounded Dᶜ d)
+    (p : c.Index) :
+    HasRectSchmidtDecomp (reindex (cutEquiv Z (S₀ ×ˢ Finset.univ))
+      (cutEquiv X (S₀ ×ˢ Finset.univ)) (c.kraus KrausGate.ev p))
+      ((d ^ (2 * ringBoundaryCount N S₀)) ^ c.depth) := by
+  have : NeZero d := ⟨by omega⟩
+  have hcut : S₀ ×ˢ Finset.univ = siteCut S₀ W := by ext; simp
+  have hport : portWires N W ⊆ Dᶜ := fun w hw ↦ by
+    rw [Finset.mem_compl, show w = (w.1, 0) from Prod.ext rfl (mem_portWires.mp hw)]
+    exact hportD w.1
+  rw [hcut, ← pow_mul]
+  exact c.hasRectSchmidtDecomp_kraus_of_crossing KrausGate.ev _ _
+    (fun L ↦ crossingLeftSites_portRing_subset L S₀) (hc.mono hport le_rfl) p
+
+/-- **Entanglement-capacity bound on the physical-port ring (forward).** Let `c` be any circuit on
+`Geometry.portRing N W` whose port wires `(i, 0)` lie outside `D` and have dimension at most
+`d ≥ 1` throughout (`c.IsDimBounded Dᶜ d`), with arbitrary onsite ancilla dimensions on `D`.
+Then along every branch `p : c.Index`, `c.kraus KrausGate.ev p` multiplies the Schmidt rank across
+`S₀ ×ˢ univ` by at most `(d ^ (2 * ringBoundaryCount N S₀)) ^ c.depth`.
+
+Source: arXiv:2103.13367, Supplement, Proposition 2, pp. 7–8. -/
+theorem Circuit.cutSchmidtRank_portRing_le {d : ℕ} (hd : 1 ≤ d)
+    {D : Finset (Fin N × Fin W)} (hportD : ∀ i : Fin N, (i, 0) ∉ D) (S₀ : Finset (Fin N))
+    {X Z : Fin N × Fin W → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    [∀ s, Finite (Z s)] (c : Circuit (Geometry.portRing N W) KrausGate X Z)
+    (hc : c.IsDimBounded Dᶜ d) (p : c.Index) (ψ : Config X → ℂ) :
+    cutRank (S₀ ×ˢ Finset.univ) (c.kraus KrausGate.ev p *ᵥ ψ) ≤
+      (d ^ (2 * ringBoundaryCount N S₀)) ^ c.depth * cutRank (S₀ ×ˢ Finset.univ) ψ :=
+  (c.hasRectSchmidtDecomp_portRing hd hportD S₀ hc p).cutRank_mulVec_le ψ
+
+/-- **Entanglement-capacity bound on the physical-port ring (adjoint).** The conjugate transpose of
+each Kraus operator of `c` satisfies the same Schmidt-rank growth bound across `S₀ ×ˢ univ`. -/
+theorem Circuit.cutSchmidtRank_portRing_conjTranspose_le {d : ℕ} (hd : 1 ≤ d)
+    {D : Finset (Fin N × Fin W)} (hportD : ∀ i : Fin N, (i, 0) ∉ D) (S₀ : Finset (Fin N))
+    {X Z : Fin N × Fin W → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    [∀ s, Fintype (Z s)] (c : Circuit (Geometry.portRing N W) KrausGate X Z)
+    (hc : c.IsDimBounded Dᶜ d) (p : c.Index) (ψ : Config Z → ℂ) :
+    cutRank (S₀ ×ˢ Finset.univ) ((c.kraus KrausGate.ev p)ᴴ *ᵥ ψ) ≤
+      (d ^ (2 * ringBoundaryCount N S₀)) ^ c.depth * cutRank (S₀ ×ˢ Finset.univ) ψ :=
+  (c.hasRectSchmidtDecomp_portRing hd hportD S₀ hc p).conjTranspose.cutRank_mulVec_le ψ
 
 end PortLightCone
 

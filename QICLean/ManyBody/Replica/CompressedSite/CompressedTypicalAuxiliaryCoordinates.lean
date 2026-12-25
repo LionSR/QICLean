@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
-import QICLean.Representation.TensorPower.Action
+module
+
+public import QICLean.Representation.TensorPower.Action
+public import QICLean.ManyBody.Sites.CompressedSiteCoordinates
+public import QICLean.ManyBody.Sites.Config
 
 /-!
 # Copy coordinates for the compressed auxiliary site
@@ -21,6 +24,8 @@ existing Schmidt–Bell label-sequence theorem, with exactly the same vector.
   source commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 open Matrix PermutationRepresentation

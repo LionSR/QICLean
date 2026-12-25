@@ -3,10 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.InformationTheory.KullbackLeibler.KLFun
+public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Analysis.Isometry.IsometricCompression
 import QICLean.Entropy.Relative.RelativeEntropyDataProcessing
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.InformationTheory.KullbackLeibler.KLFun
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.Support.MarginalSupport
 
 /-!
 # Relative entropy bounded below by one effect operator
@@ -57,6 +62,8 @@ the binary relative entropy with the convention $0 \ln(0/0) = 0$.
 M. B. Hastings, "An area law for one-dimensional quantum systems",
 arXiv:0705.2024v4, lines 463--477 (Lindblad--Uhlmann step).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open Matrix Real InformationTheory
@@ -155,9 +162,9 @@ theorem binaryRelativeEntropy_le_of_le_right {a b b' : ℝ} (hb0 : 0 < b) (hbb' 
     ring
   have hq₁ : 1 ≤ a / b' := (one_le_div hb'0).mpr hb'a
   have hq₂ : (1 - a) / (1 - b') ≤ 1 := (div_le_one h1b').mpr (by linarith)
-  have hr₁ : a / b' * (b - b') ≤ b - b' := by nlinarith
+  have hr₁ : a / b' * (b - b') ≤ b - b' := by nlinarith only [hbb', hq₁]
   have hr₂ : (1 - a) / (1 - b') * (b' - b) ≤ b' - b := by
-    nlinarith [div_nonneg (sub_nonneg.mpr ha1) h1b'.le]
+    nlinarith only [hbb', hq₂]
   linarith
 
 /-- **Lowering the first argument and raising the second.** For $0 < x \le b < 1$ and

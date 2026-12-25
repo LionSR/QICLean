@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.PartialTrace
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import QICLean.Algebra.PartialTrace
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.Algebra.Order.Chebyshev
 
 /-!
@@ -26,6 +28,8 @@ blocks gives `⟨v, ρ v⟩ ≤ d ∑_b ⟨v_b, ρ_{bb} v_b⟩ ≤ d ∑_b ⟨v_
 * Two-dimensional area-law manuscript (September 24, 2026), Section 5.1,
   `04-conditional.tex`, lines 56–63.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Kronecker
 

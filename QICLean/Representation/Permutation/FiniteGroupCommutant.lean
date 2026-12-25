@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Permutation.SignedPermutationSpan
+module
+
+public import QICLean.Representation.Permutation.SignedPermutationSpan
+public import Mathlib.Algebra.Group.Commute.Hom
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
 import QICLean.Algebra.StarSubalgebra.BlockForm
-import Mathlib.Algebra.Group.Commute.Hom
+import QICLean.Algebra.Matrix.MatrixSingleSpan
 
 /-!
 # Unital matrix C*-algebras as finite-group commutants
@@ -30,6 +33,8 @@ The printed obstruction and the support-compression repair are documented in
 Moved from TNLean, `TNLean/Algebra/FiniteGroupCommutant.lean` at commit `49b78ed821`
 (Apache-2.0). Changes: the namespace `TNLean` becomes `Matrix`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 noncomputable section

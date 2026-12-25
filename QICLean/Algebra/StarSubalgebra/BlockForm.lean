@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.RingTheory.SimpleModule.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Init.EmptyIndex
 import QICLean.Algebra.StarSubalgebra.BlockDiagonal
 import QICLean.Algebra.StarSubalgebra.SimpleModule
-import Mathlib.RingTheory.SimpleModule.Basic
 
 /-!
 # The full block form of a star-subalgebra of complex matrices
@@ -16,7 +20,7 @@ Theorem 6.14: there is a unitary $U$ with
 $$S \;=\; U \Bigl(\bigoplus_{k} \mathbf{1}_{m_k} \otimes M_{d_k}(\mathbb{C})\Bigr) U^{\dagger},$$
 the unital case (no zero block), with the two Kronecker factors of each block written in the
 order identity-times-matrix. The containment of $S$ in the conjugated block algebra is the
-adapted-basis representation of `TNLean.Algebra.StarSubalgebraBlockDiagonal`; this file adds
+adapted-basis representation of `QICLean.Algebra.StarSubalgebra.BlockDiagonal`; this file adds
 the reverse inclusion: every choice of blocks $(B_k)_k$ is attained by a member of $S$.
 
 The reverse inclusion is the finite-dimensional double-commutant argument. Every operator that
@@ -33,6 +37,7 @@ all such operators, hence lies in $S$.
 * `StarSubalgebra.mem_of_forall_comm` -- membership through the double commutant: a matrix
   whose operator commutes with every endomorphism commuting with the subalgebra is a member
   of the subalgebra.
+* `StarSubalgebra.mem_of_forall_commute` -- the same in terms of commuting matrices.
 * `StarSubalgebra.exists_complementary_action_orthonormalBasis` -- one adapted orthonormal
   basis simultaneously puts a star-subalgebra on the irreducible tensor factors and its
   commutant on the complementary multiplicity factors.
@@ -40,6 +45,8 @@ all such operators, hence lies in $S$.
   $U$ such that membership in $S$ is equivalent to $U^{\dagger} A U$ being block diagonal
   with blocks $\mathbf{1}_{m_k} \otimes B_k$.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace Kronecker
 
@@ -91,7 +98,24 @@ theorem mem_of_forall_comm {T : Matrix n n ℂ}
     simpa only [OrthonormalBasis.coe_toBasis, LinearMap.coe_mk, AddHom.coe_mk,
       S.euclideanSpace_smul_def, f] using hi
   have hTr : T = (r : Matrix n n ℂ) := Matrix.toEuclideanLin.injective heq
-  exact hTr ▸ r.2
+  exact hTr ▸ r.property
+
+/-- **Membership through the double commutant, matrix form.** A matrix commuting with every
+matrix that commutes with a star-subalgebra $S$ of complex matrices is a member of $S$. -/
+theorem mem_of_forall_commute {T : Matrix n n ℂ}
+    (hT : ∀ Z : Matrix n n ℂ, (∀ A ∈ S, Commute A Z) → Commute T Z) : T ∈ S := by
+  have hmul : ∀ A B : Matrix n n ℂ, Matrix.toEuclideanLin (A * B) =
+      (Matrix.toEuclideanLin A).comp (Matrix.toEuclideanLin B) := fun A B ↦
+    Matrix.toLpLin_mul_same 2 A B
+  refine S.mem_of_forall_comm fun g hg x ↦ ?_
+  set Z := Matrix.toEuclideanLin.symm g
+  have hZ : Matrix.toEuclideanLin Z = g := LinearEquiv.apply_symm_apply _ _
+  have hcomm : ∀ A ∈ S, Commute A Z := fun A hA ↦ Matrix.toEuclideanLin.injective <| by
+    rw [hmul, hmul, hZ]
+    exact LinearMap.ext fun y ↦ (hg A hA y).symm
+  have h := congrArg Matrix.toEuclideanLin (hT Z hcomm).eq
+  rw [hmul, hmul, hZ] at h
+  exact (LinearMap.congr_fun h x).symm
 
 section RowTransport
 

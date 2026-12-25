@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Schwarz.PositiveMapProperties
+module
+
+public import Mathlib.Algebra.Star.Subalgebra
+public import QICLean.Channel.Basic
+public import QICLean.Channel.Schwarz.PositiveMapProperties
 import QICLean.Analysis.TraceInequality.TracePurity
-import Mathlib.Algebra.Star.Subalgebra
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Multiplicative domains of abstract Schwarz maps
@@ -41,6 +46,8 @@ representation or complete-positivity hypothesis is imposed.
   `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 156--164 and
   383--410.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 
@@ -87,26 +94,6 @@ Source: Wolf, local source
 `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 391--392. -/
 def multiplicativeDomain (E : Mat →ₗ[ℂ] Mat) : Set Mat :=
   rightMultiplicativeDomain E ∩ leftMultiplicativeDomain E
-
-/-- If a real quadratic form `t ↦ t * b + t ^ 2 * d` is nonnegative for every
-`t : ℝ`, then its linear coefficient `b` vanishes (evaluate at small positive
-and negative `t`).
-
-Source: Wolf, *Quantum Channels & Operations*, Chapter 5, the quadratic-form
-step of the multiplicative-domain argument, local source
-`Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 391--392. -/
-theorem linear_eq_zero_of_quadratic_nonneg
-    (b d : ℝ) (h : ∀ t : ℝ, 0 ≤ t * b + t ^ 2 * d) :
-    b = 0 := by
-  have hd : 0 ≤ d := by
-    have hpos := h 1
-    have hneg := h (-1)
-    norm_num at hpos hneg
-    linarith
-  have hd1 : 0 < d + 1 := by linarith
-  have hspecial := h (-b / (d + 1))
-  field_simp [ne_of_gt hd1] at hspecial
-  nlinarith [sq_nonneg b]
 
 /-- A matrix-valued quadratic which is positive semidefinite for every real
 parameter and has zero constant term must have zero linear coefficient. -/
@@ -457,7 +444,7 @@ theorem IsPositiveMap.map_one_eq_one_of_tracePreserving_of_isSchwarzMap
     Complex.natCast_re, Complex.ofReal_im, Complex.natCast_im, mul_zero,
     sub_zero] at hTraceScalarRe
   have hr : r = 1 := by
-    nlinarith
+    nlinarith only [hDpos, hTraceScalarRe]
   change B = 1
   simp only [hBr, hr, Complex.ofReal_one, one_smul]
 

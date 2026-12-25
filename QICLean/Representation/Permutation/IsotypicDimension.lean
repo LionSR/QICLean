@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Permutation.LabelProjectors
+module
 
-import Mathlib.LinearAlgebra.Matrix.ToLin
+public import QICLean.Representation.Permutation.LabelProjectors
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.LinearAlgebra.Trace
 
 /-!
@@ -33,6 +34,8 @@ require the images of the matrix units to be partial isometries.
 * `PermutationRepresentation.multiplicity φ l` — the multiplicity `m_λ`.
 * `PermutationRepresentation.trace_labelProj` — `tr π^λ = d_λ · m_λ`.
 -/
+
+@[expose] public section
 
 open MonoidAlgebra Matrix Module
 
@@ -77,18 +80,17 @@ theorem groupAlgebraRep_mulVec_mem [Finite G] {W : Submodule ℂ (X → ℂ)}
   rw [groupAlgebraRep_eq_sum, sum_mulVec]
   exact W.sum_mem fun g _ => by rw [smul_mulVec]; exact W.smul_mem _ (hW g w hw)
 
-/-- **Eigenvalue repetition.** A nonzero subspace of the `λ`-isotypic component that is
-invariant under the permutation operators has dimension at least `d_λ`
-(`05-replicas.tex`, lines 223–226). -/
-theorem dim_le_finrank_of_invariant (l : IrrepLabel G) {W : Submodule ℂ (X → ℂ)}
-    (hW : ∀ g, ∀ w ∈ W, permOp φ g *ᵥ w ∈ W) (hl : ∀ w ∈ W, labelProj φ l *ᵥ w = w)
-    (hne : W ≠ ⊥) : l.dim ≤ finrank ℂ W := by
-  obtain ⟨w, hwW, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
+/-- An invariant subspace containing a vector with nonzero `λ`-component has dimension at
+least `d_λ`: the vectors `e^λ_{ji} w` lie in it and are linearly independent for an index `i`
+with `e^λ_{ii} w ≠ 0`. -/
+theorem dim_le_finrank_of_labelProj_mulVec_ne_zero (l : IrrepLabel G)
+    {W : Submodule ℂ (X → ℂ)} (hW : ∀ g, ∀ w ∈ W, permOp φ g *ᵥ w ∈ W) {w : X → ℂ}
+    (hwW : w ∈ W) (hw : labelProj φ l *ᵥ w ≠ 0) : l.dim ≤ finrank ℂ W := by
   -- Some diagonal matrix unit does not annihilate `w`.
   obtain ⟨i, hi⟩ : ∃ i, matrixUnitOp φ l i i *ᵥ w ≠ 0 := by
     by_contra! h
-    apply hw0
-    rw [← hl w hwW, ← sum_matrixUnitOp_diag, sum_mulVec]
+    apply hw
+    rw [← sum_matrixUnitOp_diag, sum_mulVec]
     exact Finset.sum_eq_zero fun i _ => h i
   -- The vectors `E_{ji} w` are linearly independent in `W`.
   let v : Fin l.dim → W := fun j =>
@@ -106,6 +108,15 @@ theorem dim_le_finrank_of_invariant (l : IrrepLabel G) {W : Submodule ℂ (X →
     · simp
   simpa using hv.fintype_card_le_finrank
 
+/-- **Eigenvalue repetition.** A nonzero subspace of the `λ`-isotypic component that is
+invariant under the permutation operators has dimension at least `d_λ`
+(`05-replicas.tex`, lines 223–226). -/
+theorem dim_le_finrank_of_invariant (l : IrrepLabel G) {W : Submodule ℂ (X → ℂ)}
+    (hW : ∀ g, ∀ w ∈ W, permOp φ g *ᵥ w ∈ W) (hl : ∀ w ∈ W, labelProj φ l *ᵥ w = w)
+    (hne : W ≠ ⊥) : l.dim ≤ finrank ℂ W := by
+  obtain ⟨w, hwW, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
+  exact dim_le_finrank_of_labelProj_mulVec_ne_zero φ l hW hwW (by rwa [hl w hwW])
+
 /-- The multiplicity `m_λ` of the irreducible representation `λ` in `ℂ^X`: the rank of
 the image of the matrix unit `e^λ_{00}`. -/
 noncomputable def multiplicity (l : IrrepLabel G) : ℕ :=
@@ -114,11 +125,16 @@ noncomputable def multiplicity (l : IrrepLabel G) : ℕ :=
 /-- The trace of an idempotent matrix is the dimension of its range. -/
 theorem trace_eq_finrank_range_of_mul_self {M : Matrix X X ℂ} (hM : M * M = M) :
     M.trace = finrank ℂ (LinearMap.range (toLin' M)) := by
-  have hid : IsIdempotentElem (toLin' M) := by
-    rw [IsIdempotentElem, Module.End.mul_eq_comp, ← toLin'_mul, hM]
-  rw [← (LinearMap.IsIdempotentElem.isProj_range _ hid).trace,
-    LinearMap.trace_eq_matrix_trace ℂ (Pi.basisFun ℂ X),
-    LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin']
+  rw [trace_eq_rank_of_idempotent M hM, toLin'_apply', Matrix.finrank_range_mulVecLin]
+
+omit [DecidableEq X] in
+/-- An idempotent matrix with zero trace is zero. -/
+theorem eq_zero_of_mul_self_of_trace_eq_zero {M : Matrix X X ℂ} (hM : M * M = M)
+    (htr : M.trace = 0) : M = 0 := by
+  classical
+  rw [trace_eq_finrank_range_of_mul_self hM, Nat.cast_eq_zero, Submodule.finrank_eq_zero,
+    LinearMap.range_eq_bot] at htr
+  exact toLin'.injective (by rw [htr, map_zero])
 
 /-- `tr π^λ = d_λ · m_λ` (`05-replicas.tex`, lines 223–235). -/
 theorem trace_labelProj (l : IrrepLabel G) :

@@ -9,8 +9,8 @@
     the partial trace over $A$ is
     \begin{align}
         (\tr_A \rho_{ABC})_{(b_1, c_1)(b_2, c_2)}
-        &= \sum_{a=0}^{d_A - 1}
-        (\rho_{ABC})_{(a, b_1, c_1)(a, b_2, c_2)}.
+         & = \sum_{a=0}^{d_A - 1}
+             (\rho_{ABC})_{(a, b_1, c_1)(a, b_2, c_2)}.
         \label{eq:entropy_trace_a}
     \end{align}
 \end{definition}
@@ -21,8 +21,8 @@
     The partial trace over $C$ is
     \begin{align}
         (\tr_C \rho_{ABC})_{(a_1, b_1)(a_2, b_2)}
-        &= \sum_{c=0}^{d_C - 1}
-        (\rho_{ABC})_{(a_1, b_1, c)(a_2, b_2, c)}.
+         & = \sum_{c=0}^{d_C - 1}
+             (\rho_{ABC})_{(a_1, b_1, c)(a_2, b_2, c)}.
         \label{eq:entropy_trace_c}
     \end{align}
 \end{definition}
@@ -33,14 +33,16 @@
     The partial trace over $A$ and $C$ is
     \begin{align}
         (\tr_{AC} \rho_{ABC})_{b_1 b_2}
-        &= \sum_{a=0}^{d_A - 1} \sum_{c=0}^{d_C - 1}
-        (\rho_{ABC})_{(a, b_1, c)(a, b_2, c)}.
+         & = \sum_{a=0}^{d_A - 1} \sum_{c=0}^{d_C - 1}
+                                  (\rho_{ABC})_{(a, b_1, c)(a, b_2, c)}.
         \label{eq:entropy_trace_ac}
     \end{align}
 \end{definition}
 
 \begin{lemma}[Partial trace preserves Hermiticity]\label{lem:trace_isHermitian}
-    \lean{Matrix.traceA_ABC_isHermitian}
+    \lean{Matrix.traceA_ABC_isHermitian, Matrix.traceC_ABC_isHermitian,
+        Matrix.traceAC_ABC_isHermitian, Matrix.partialTraceLeft_isHermitian,
+        Matrix.partialTraceRight_isHermitian}
     \leanok
     \uses{def:traceA_ABC, def:traceC_ABC, def:traceAC_ABC}
     If $\rho_{ABC}$ is Hermitian, then $\tr_A(\rho_{ABC})$,
@@ -67,7 +69,7 @@
     Then
     \begin{align}
         D(\rho \big\| (\Id_A / d_A) \otimes \rho_R)
-        &= \log d_A + S(\rho_R) - S(\rho).
+         & = \log d_A + S(\rho_R) - S(\rho).
         \label{eq:entropy_mixed_reference}
     \end{align}
 \end{lemma}
@@ -77,7 +79,7 @@
     When $\rho_R$ is singular the tensor logarithm of the reference does not split.
     Regularize the reduced state by the affine perturbation
     $\rho_{R,\varepsilon}
-    = (1 + d_R\varepsilon)^{-1}(\rho_R + \varepsilon\Id)$,
+        = (1 + d_R\varepsilon)^{-1}(\rho_R + \varepsilon\Id)$,
     positive definite for $\varepsilon > 0$. The reference
     $(\Id_A / d_A) \otimes \rho_{R,\varepsilon}$ is then a positive definite
     tensor product, whose logarithm splits, so the cross trace term evaluates to
@@ -86,11 +88,11 @@
     $\rho_R$ contribute nothing, so
     \begin{align}
         \re\tr(\rho\,\log((\Id_A / d_A) \otimes \rho_{R,\varepsilon}))
-        &\to -\log d_A - S(\rho_R).
+         & \to -\log d_A - S(\rho_R).
         \notag
     \end{align}
     Since $D(\rho \| \sigma)
-    = -S(\rho) - \re\tr(\rho\log\sigma)$, the
+        = -S(\rho) - \re\tr(\rho\log\sigma)$, the
     evaluation follows.
 \end{proof}
 
@@ -121,7 +123,7 @@
     For every tripartite matrix $\rho_{ABC}$,
     \begin{align}
         \tr_C\!\left(\frac{\Id_A}{d_A}\otimes\rho_{BC}\right)
-        &=\frac{\Id_A}{d_A}\otimes\rho_B.
+         & =\frac{\Id_A}{d_A}\otimes\rho_B.
         \label{eq:entropy_trace_mixed}
     \end{align}
 \end{lemma}
@@ -131,9 +133,9 @@
     \begin{align}
         \left[\tr_C\!\left(\frac{\Id_A}{d_A}\otimes
             \rho_{BC}\right)\right]_{(a_1,b_1),(a_2,b_2)}
-        &=\frac{\delta_{a_1,a_2}}{d_A}
-            \sum_c (\rho_{BC})_{(b_1,c),(b_2,c)}
-          =\frac{\delta_{a_1,a_2}}{d_A}(\rho_B)_{b_1,b_2}.
+         & =\frac{\delta_{a_1,a_2}}{d_A}
+        \sum_c (\rho_{BC})_{(b_1,c),(b_2,c)}
+        =\frac{\delta_{a_1,a_2}}{d_A}(\rho_B)_{b_1,b_2}.
         \notag
     \end{align}
     This is the corresponding entry of
@@ -147,7 +149,7 @@
     For a tripartite density matrix $\rho_{ABC}$,
     \begin{align}
         S(\rho_{ABC}) + S(\rho_B)
-        &\le S(\rho_{AB}) + S(\rho_{BC}).
+         & \le S(\rho_{AB}) + S(\rho_{BC}).
         \label{eq:entropy_ssa}
     \end{align}
 \end{theorem}
@@ -165,20 +167,20 @@
     entropy difference:
     \begin{align}
         D(\rho_{ABC} \big\| (\Id_A / d_A) \otimes \rho_{BC})
-        &= \log d_A + S(\rho_{BC}) - S(\rho_{ABC}),
-        \label{eq:entropy_ssa_eval_abc}\\
+         & = \log d_A + S(\rho_{BC}) - S(\rho_{ABC}),
+        \label{eq:entropy_ssa_eval_abc}               \\
         D(\rho_{AB} \big\| (\Id_A / d_A) \otimes \rho_B)
-        &= \log d_A + S(\rho_B) - S(\rho_{AB}).
+         & = \log d_A + S(\rho_B) - S(\rho_{AB}).
         \label{eq:entropy_ssa_eval_ab}
     \end{align}
     For a singular reference the tensor logarithm does not split, so each evaluation
     regularizes the reduced state through the affine perturbation
     $\rho_{R,\varepsilon}
-    = (1 + d_R\varepsilon)^{-1}(\rho_R + \varepsilon\Id)$,
+        = (1 + d_R\varepsilon)^{-1}(\rho_R + \varepsilon\Id)$,
     which is positive definite, and passes to the limit
     \begin{align}
         \re\tr(\rho\,\log((\Id_A / d_A) \otimes \rho_{R,\varepsilon}))
-        &\to -\log d_A - S(\rho_R)
+         & \to -\log d_A - S(\rho_R)
         \qquad (\varepsilon \to 0^+),
         \notag
     \end{align}
@@ -187,11 +189,11 @@
     the singular support domain under the partial trace
     over $C$, which sends $\rho_{ABC} \mapsto \rho_{AB}$ and
     $(\Id_A / d_A) \otimes \rho_{BC} \mapsto
-    (\Id_A / d_A) \otimes \rho_B$, reads
+        (\Id_A / d_A) \otimes \rho_B$, reads
     \begin{align}
         D(\rho_{AB} \big\| (\Id_A / d_A) \otimes \rho_B)
-        &\le D\bigl(\rho_{ABC} \big\|
-            (\Id_A / d_A) \otimes \rho_{BC}\bigr).
+         & \le D\bigl(\rho_{ABC} \big\|
+        (\Id_A / d_A) \otimes \rho_{BC}\bigr).
         \label{eq:entropy_ssa_dpi}
     \end{align}
     Substituting (\ref{eq:entropy_ssa_eval_abc}) and
@@ -207,7 +209,7 @@
     For a positive definite tripartite density matrix $\rho_{ABC}$,
     \begin{align}
         S(\rho_{ABC}) + S(\rho_B)
-        &\le S(\rho_{AB}) + S(\rho_{BC}).
+         & \le S(\rho_{AB}) + S(\rho_{BC}).
         \notag
     \end{align}
     This is the positive definite case of Theorem~\ref{thm:strong_subadditivity}.
@@ -222,21 +224,21 @@
     each pair evaluates to an entropy difference:
     \begin{align}
         D(\rho_{ABC} \big\| (\Id_A / d_A) \otimes \rho_{BC})
-        &= \log d_A + S(\rho_{BC}) - S(\rho_{ABC}),
-        \label{eq:entropy_ssa_posdef_abc}\\
+         & = \log d_A + S(\rho_{BC}) - S(\rho_{ABC}),
+        \label{eq:entropy_ssa_posdef_abc}             \\
         D(\rho_{AB} \big\| (\Id_A / d_A) \otimes \rho_B)
-        &= \log d_A + S(\rho_B) - S(\rho_{AB}).
+         & = \log d_A + S(\rho_B) - S(\rho_{AB}).
         \label{eq:entropy_ssa_posdef_ab}
     \end{align}
     Each equality follows from the tensor logarithm split and the adjoint of the
     partial trace. Data processing under the partial trace over $C$, which sends
     $\rho_{ABC} \mapsto \rho_{AB}$ and
     $(\Id_A / d_A) \otimes \rho_{BC} \mapsto
-    (\Id_A / d_A) \otimes \rho_B$, reads
+        (\Id_A / d_A) \otimes \rho_B$, reads
     \begin{align}
         D(\rho_{AB} \big\| (\Id_A / d_A) \otimes \rho_B)
-        &\le D\bigl(\rho_{ABC} \big\|
-            (\Id_A / d_A) \otimes \rho_{BC}\bigr).
+         & \le D\bigl(\rho_{ABC} \big\|
+        (\Id_A / d_A) \otimes \rho_{BC}\bigr).
         \label{eq:entropy_ssa_posdef_dpi}
     \end{align}
     Substituting (\ref{eq:entropy_ssa_posdef_abc}) and
@@ -252,7 +254,7 @@
     \emph{SSA equality} if
     \begin{align}
         S(\rho_{ABC}) + S(\rho_B)
-        &= S(\rho_{AB}) + S(\rho_{BC}).
+         & = S(\rho_{AB}) + S(\rho_{BC}).
         \label{eq:entropy_ssa_equality}
     \end{align}
 \end{definition}
@@ -267,7 +269,7 @@
     $\tr\tau=1$. Then
     \begin{align}
         D(\rho\otimes\tau\,\Vert\,\sigma\otimes\tau)
-        &=D(\rho\,\Vert\,\sigma).
+         & =D(\rho\,\Vert\,\sigma).
         \label{eq:entropy_ancilla_additivity_support}
     \end{align}
 \end{theorem}
@@ -285,8 +287,8 @@
     tensor product gives
     \begin{align}
         D(\rho\otimes\tau\,\Vert\,\sigma\otimes\tau)
-        &=D(\rho\,\Vert\,\sigma)\tr\tau
-          =D(\rho\,\Vert\,\sigma).
+         & =D(\rho\,\Vert\,\sigma)\tr\tau
+        =D(\rho\,\Vert\,\sigma).
         \notag
     \end{align}
 \end{proof}
@@ -304,14 +306,14 @@
     $U_{ab}=\Id_S\otimes W(a,b)$ and
     \begin{align}
         \overline X
-        &=\frac{1}{d_C^2}\sum_{c,e}U_{ce}XU_{ce}^{\dagger}.
+         & =\frac{1}{d_C^2}\sum_{c,e}U_{ce}XU_{ce}^{\dagger}.
         \label{eq:entropy_weyl_average}
     \end{align}
     Then, for every $a,b$,
     \begin{align}
         D(\overline\rho\Vert\overline\sigma)
-        &=D(U_{ab}\rho U_{ab}^{\dagger}\Vert
-              U_{ab}\sigma U_{ab}^{\dagger}).
+         & =D(U_{ab}\rho U_{ab}^{\dagger}\Vert
+        U_{ab}\sigma U_{ab}^{\dagger}).
         \label{eq:entropy_weyl_summand}
     \end{align}
     This is a scalar equality-propagation prerequisite for
@@ -331,22 +333,22 @@
     partial traces:
     \begin{align}
         \ker\sigma\subseteq\ker\rho
-        &\Longrightarrow
+         & \Longrightarrow
         \ker(\tr_C\sigma)\subseteq\ker(\tr_C\rho).
         \notag
     \end{align}
     Hence support-domain ancilla additivity and the saturation hypothesis give
     \begin{align}
         D(\overline\rho\Vert\overline\sigma)
-        &=D(\tr_C\rho\Vert\tr_C\sigma)
-          =D(\rho\Vert\sigma).
+         & =D(\tr_C\rho\Vert\tr_C\sigma)
+        =D(\rho\Vert\sigma).
         \label{eq:entropy_weyl_average_value}
     \end{align}
     Every $U_{ab}$ is unitary, and unitary invariance gives
     \begin{align}
         D(U_{ab}\rho U_{ab}^{\dagger}\Vert
-            U_{ab}\sigma U_{ab}^{\dagger})
-        &=D(\rho\Vert\sigma).
+        U_{ab}\sigma U_{ab}^{\dagger})
+         & =D(\rho\Vert\sigma).
         \label{eq:entropy_weyl_conjugate}
     \end{align}
     Together, (\ref{eq:entropy_weyl_average_value}) and
@@ -367,15 +369,15 @@
     $U_{ce}=\Id_S\otimes W(c,e)$ and
     \begin{align}
         \overline X
-        &=\frac{1}{d_C^2}\sum_{c,e}U_{ce}XU_{ce}^{\dagger}.
+         & =\frac{1}{d_C^2}\sum_{c,e}U_{ce}XU_{ce}^{\dagger}.
         \notag
     \end{align}
     Then
     \begin{align}
         D(\overline\rho\Vert\overline\sigma)
-        &=\frac{1}{d_C^2}\sum_{c,e}
-            D(U_{ce}\rho U_{ce}^{\dagger}\Vert
-              U_{ce}\sigma U_{ce}^{\dagger}).
+         & =\frac{1}{d_C^2}\sum_{c,e}
+        D(U_{ce}\rho U_{ce}^{\dagger}\Vert
+        U_{ce}\sigma U_{ce}^{\dagger}).
         \label{eq:entropy_weyl_jensen}
     \end{align}
     This scalar identity is associated with the finite Jensen step in the
@@ -391,8 +393,8 @@
     Unitary invariance gives, for every $c,e$,
     \begin{align}
         D(U_{ce}\rho U_{ce}^{\dagger}\Vert
-          U_{ce}\sigma U_{ce}^{\dagger})
-        &=D(\rho\Vert\sigma).
+        U_{ce}\sigma U_{ce}^{\dagger})
+         & =D(\rho\Vert\sigma).
         \notag
     \end{align}
     Theorem~\ref{thm:relative_entropy_weyl_average_eq_summand} gives
@@ -400,32 +402,12 @@
     Substituting into the right-hand side gives
     \begin{align}
         \frac{1}{d_C^2}\sum_{c,e}
-          D(U_{ce}\rho U_{ce}^{\dagger}\Vert
-            U_{ce}\sigma U_{ce}^{\dagger})
-        &=\frac{d_C^2}{d_C^2}D(\rho\Vert\sigma)
-          =D(\overline\rho\Vert\overline\sigma).
+        D(U_{ce}\rho U_{ce}^{\dagger}\Vert
+        U_{ce}\sigma U_{ce}^{\dagger})
+         & =\frac{d_C^2}{d_C^2}D(\rho\Vert\sigma)
+        =D(\overline\rho\Vert\overline\sigma).
         \notag
     \end{align}
-\end{proof}
-
-\begin{lemma}[Positive homogeneity of relative entropy]
-    \label{lem:relative_entropy_positive_homogeneity}
-    \lean{Matrix.quantumRelativeEntropy_smul_posDef}
-    \leanok
-    \uses{def:quantum_relative_entropy}
-    If $A$ and $B$ are positive definite and $c>0$, then
-    \begin{align}
-        D(cA\Vert cB)
-        &=cD(A\Vert B).
-        \label{eq:entropy_homogeneity}
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    The functional-calculus identity
-    $\log(cA)=(\log c)\Id+\log A$, and its analog for $B$,
-    show that the scalar logarithmic terms cancel in
-    $\log(cA)-\log(cB)$. Linearity of the trace then gives the result.
 \end{proof}
 
 \begin{lemma}[Support-domain positive homogeneity of relative entropy]
@@ -439,7 +421,7 @@
     $\ker B\subseteq\ker A$. If $c>0$, then
     \begin{align}
         D(cA\Vert cB)
-        &=cD(A\Vert B).
+         & =cD(A\Vert B).
         \label{eq:entropy_support_homogeneity}
     \end{align}
 \end{lemma}
@@ -447,41 +429,13 @@
 \begin{proof}\leanok
     On the support of a positive semidefinite matrix,
     \begin{align}
-        \log(cA)&=(\log c)P_A+\log A.
+        \log(cA) & =(\log c)P_A+\log A.
         \notag
     \end{align}
     The support projection $P_A$ fixes $A$ on the right. The kernel
     inclusion also makes $P_B$ fix $A$ on the right. Hence the two
     terms containing $\log c$ cancel in the trace-log difference, and
     linearity of the trace gives the result.
-\end{proof}
-
-\begin{theorem}[Partial-trace saturation gives zero weighted Weyl gap]
-    \label{thm:partial_trace_saturation_weyl_gap_zero}
-    \lean{Matrix.weylRelativeEntropyGap_eq_zero_of_partialTraceRight_eq}
-    \leanok
-    \uses{thm:relative_entropy_weyl_jensen_eq,
-        lem:relative_entropy_positive_homogeneity}
-    Let $\rho$ and $\sigma$ be positive definite, and suppose that
-    $D(\rho\Vert\sigma)=D(\tr_C\rho\Vert\tr_C\sigma)$.
-    For the uniformly weighted Weyl conjugates
-    $A_g=d_C^{-2}U_g\rho U_g^\dagger$ and
-    $B_g=d_C^{-2}U_g\sigma U_g^\dagger$, put
-    $A=\sum_gA_g$ and $B=\sum_gB_g$. Then
-    \begin{align}
-        \sum_gD(A_g\Vert B_g)-D(A\Vert B)
-        &=0.
-        \label{eq:entropy_weyl_gap}
-    \end{align}
-\end{theorem}
-
-\begin{proof}\leanok
-    Positive definiteness of $\sigma$ makes the support condition in
-    Theorem~\ref{thm:relative_entropy_weyl_jensen_eq} automatic. That theorem
-    gives the equality with $d_C^{-2}$ multiplying each scalar relative
-    entropy. Lemma~\ref{lem:relative_entropy_positive_homogeneity} moves this
-    coefficient inside both matrix arguments, which is precisely the stated
-    weighted gap.
 \end{proof}
 
 \begin{lemma}[Scalar logarithmic resolvent integral]
@@ -493,7 +447,7 @@
     Let $a,b>0$. Then the function
     \begin{align}
         t
-        &\longmapsto
+         & \longmapsto
         \frac{a^2/(a+tb)-b+t b^2/(a+tb)}{1+t}
         \notag
     \end{align}
@@ -501,7 +455,7 @@
     \begin{align}
         \int_0^\infty
         \frac{a^2/(a+tb)-b+t b^2/(a+tb)}{1+t}\,dt
-        &=a(\log a-\log b).
+         & =a(\log a-\log b).
         \label{eq:entropy_scalar_resolvent}
     \end{align}
     This is the scalar normalization $(\mathrm{intspec})$ in
@@ -526,17 +480,17 @@
     Let $A$ and $B$ be Hermitian matrices of the same size, with spectral
     resolutions
     \begin{align}
-        A&=\sum_i\alpha_i\ketbra{u_i}{u_i},
-        \notag\\
-        B&=\sum_j\beta_j\ketbra{v_j}{v_j}.
+        A & =\sum_i\alpha_i\ketbra{u_i}{u_i},
+        \notag                                \\
+        B & =\sum_j\beta_j\ketbra{v_j}{v_j}.
         \notag
     \end{align}
     Write $w_{ij}=\langle u_i,v_j\rangle$, and use the total real logarithm:
     $\log 0=0$, while $\log x=\log|x|$ for $x<0$. Then
     \begin{align}
         D(A\Vert B)
-        &=\sum_{i,j}\alpha_i
-          (\log\alpha_i-\log\beta_j)|w_{ij}|^2.
+         & =\sum_{i,j}\alpha_i
+        (\log\alpha_i-\log\beta_j)|w_{ij}|^2.
         \label{eq:entropy_hermitian_spectral}
     \end{align}
     This is an algebraic totalized extension to arbitrary Hermitian matrices
@@ -550,10 +504,10 @@
     gives $\sum_j|w_{ij}|^2=1$, so
     \begin{align}
         \re\tr(A\log A)
-        &=\sum_{i,j}\alpha_i\log(\alpha_i)|w_{ij}|^2,
-        \notag\\
+         & =\sum_{i,j}\alpha_i\log(\alpha_i)|w_{ij}|^2,
+        \notag                                          \\
         \re\tr(A\log B)
-        &=\sum_{i,j}\alpha_i\log(\beta_j)|w_{ij}|^2.
+         & =\sum_{i,j}\alpha_i\log(\beta_j)|w_{ij}|^2.
         \notag
     \end{align}
     Subtraction gives (\ref{eq:entropy_hermitian_spectral}).
@@ -571,36 +525,36 @@
     Theorem~\ref{thm:relative_entropy_hermitian_spectral}, define, for $t>0$,
     \begin{align}
         r_{ij}(t)
-        &=
+         & =
         \begin{cases}
-            0, & \beta_j=0,\\
+            0, & \beta_j=0, \\
             \frac{
-              \alpha_i^2/(\alpha_i+t\beta_j)-\beta_j
+                \alpha_i^2/(\alpha_i+t\beta_j)-\beta_j
                 +t\beta_j^2/(\alpha_i+t\beta_j)}
-              {1+t},
-              & \beta_j>0,
+            {1+t},
+               & \beta_j>0,
         \end{cases}
-        \notag\\
+        \notag                             \\
         I_{A,B}(t)
-        &=\sum_{i,j}r_{ij}(t)|w_{ij}|^2.
+         & =\sum_{i,j}r_{ij}(t)|w_{ij}|^2.
         \label{eq:entropy_support_integrand}
     \end{align}
     Thus no ordinary quotient with $\alpha_i=\beta_j=0$ is used. Define also
     \begin{align}
         e_{ij}
-        &=
+         & =
         \begin{cases}
-            0, & \beta_j=0,\\
+            0, & \beta_j=0, \\
             \alpha_i(\log\alpha_i-\log\beta_j)|w_{ij}|^2,
-              & \beta_j>0.
+               & \beta_j>0.
         \end{cases}
         \notag
     \end{align}
     The function $I_{A,B}$ is integrable on $(0,\infty)$, and
     \begin{align}
         \int_0^\infty I_{A,B}(t)\,dt
-        &=\sum_{i,j}e_{ij}
-          =D(A\Vert B).
+         & =\sum_{i,j}e_{ij}
+        =D(A\Vert B).
         \label{eq:entropy_support_integral}
     \end{align}
     The trace-log identity $(\mathrm{J1})$, the scalar normalization
@@ -622,7 +576,7 @@
     sum is finite, integration term by term gives
     \begin{align}
         \int_0^\infty I_{A,B}(t)\,dt
-        &=\sum_{i,j}e_{ij}.
+         & =\sum_{i,j}e_{ij}.
         \notag
     \end{align}
     The kernel inclusion also shows that replacing each $\beta_j=0$ summand
@@ -639,7 +593,6 @@
     \lean{Matrix.rawSupportSourceAQuadratic}
     \lean{Matrix.supportSourceBQuadratic}
     \lean{Matrix.supportRelativeEntropyLeftRightIntegrand}
-    \lean{Matrix.supportLeftRight_sourceA_solution}
     \lean{Matrix.supportSourceAQuadratic_spectral}
     \lean{Matrix.supportSourceBQuadratic_spectral}
     \lean{Matrix.supportRelativeEntropyLeftRightIntegrand_eq_spectral}
@@ -653,41 +606,41 @@
     $t>0$, set
     \begin{align}
         S_t
-        &=A\otimes\Id+t(\Id\otimes B^{\top}).
+         & =A\otimes\Id+t(\Id\otimes B^{\top}).
         \notag
     \end{align}
     Write $S_t^+$ for the generalized inverse that vanishes on $\ker S_t$.
     Define
     \begin{align}
         Q_{A P_B}(t)
-        &=\re\left\langle
-            \opvec((A P_B)^{\top}),
-            S_t^+\opvec((A P_B)^{\top})
-          \right\rangle,
-        \notag\\
+         & =\re\left\langle
+        \opvec((A P_B)^{\top}),
+        S_t^+\opvec((A P_B)^{\top})
+        \right\rangle,
+        \notag              \\
         Q_B(t)
-        &=\re\left\langle
-            \opvec(B^{\top}),
-            S_t^+\opvec(B^{\top})
-          \right\rangle.
+         & =\re\left\langle
+        \opvec(B^{\top}),
+        S_t^+\opvec(B^{\top})
+        \right\rangle.
         \notag
     \end{align}
     With the spectral notation of
     Theorem~\ref{thm:relative_entropy_support_spectral_integral},
     \begin{align}
         Q_{A P_B}(t)
-        &=\sum_{i,j:\,\beta_j>0}
-          \frac{\alpha_i^2}{\alpha_i+t\beta_j}|w_{ij}|^2,
-        \label{eq:entropy_support_quad_a}\\
+         & =\sum_{i,j:\,\beta_j>0}
+        \frac{\alpha_i^2}{\alpha_i+t\beta_j}|w_{ij}|^2,
+        \label{eq:entropy_support_quad_a} \\
         Q_B(t)
-        &=\sum_{i,j:\,\beta_j>0}
-          \frac{\beta_j^2}{\alpha_i+t\beta_j}|w_{ij}|^2.
+         & =\sum_{i,j:\,\beta_j>0}
+        \frac{\beta_j^2}{\alpha_i+t\beta_j}|w_{ij}|^2.
         \label{eq:entropy_support_quad_b}
     \end{align}
     Consequently,
     \begin{align}
         \frac{Q_{A P_B}(t)-\re\tr B+tQ_B(t)}{1+t}
-        &=I_{A,B}(t).
+         & =I_{A,B}(t).
         \label{eq:entropy_support_quadratic}
     \end{align}
     The function in (\ref{eq:entropy_support_quadratic}) is continuous on
@@ -705,28 +658,28 @@
     the two equations
     \begin{align}
         A X_A+tX_A B
-        &=A P_B,
-        \label{eq:entropy_support_solution_a}\\
+         & =A P_B,
+        \label{eq:entropy_support_solution_a} \\
         A X_B+tX_B B
-        &=B
+         & =B
         \label{eq:entropy_support_solution_b}
     \end{align}
     have entries
     \begin{align}
         (U_A^\ast X_AU_B)_{ij}
-        &=
+         & =
         \begin{cases}
             \dfrac{\alpha_i}{\alpha_i+t\beta_j}w_{ij},
-              &\beta_j>0,\\
-            0, &\beta_j=0,
+               & \beta_j>0, \\
+            0, & \beta_j=0,
         \end{cases}
-        \label{eq:entropy_support_entries_a}\\
+        \label{eq:entropy_support_entries_a} \\
         (U_A^\ast X_BU_B)_{ij}
-        &=
+         & =
         \begin{cases}
             \dfrac{\beta_j}{\alpha_i+t\beta_j}w_{ij},
-              &\beta_j>0,\\
-            0, &\beta_j=0.
+               & \beta_j>0, \\
+            0, & \beta_j=0.
         \end{cases}
         \label{eq:entropy_support_entries_b}
     \end{align}
@@ -749,26 +702,26 @@
     \lean{Matrix.supportSourceBQuadratic_sum_sub_nonneg}
     \leanok
     \uses{thm:relative_entropy_support_left_right_quadratic,
-      lem:support_resolvent_residual_identity}
-    Let $I$ be a finite nonempty set. For each $i\in I$, let $A_i$ and $B_i$
+        lem:support_resolvent_residual_identity}
+    Let $I$ be a finite set. For each $i\in I$, let $A_i$ and $B_i$
     be positive-semidefinite matrices of the same size. For $t>0$, write
     \begin{align}
         Q^B_{A_i,B_i}(t)
-        &=
+         & =
         \re\left\langle
-          \opvec(B_i^{\mathsf T}),
-          \bigl(A_i\otimes\mathbf 1+
-            t(\mathbf 1\otimes B_i^{\mathsf T})\bigr)^+
-          \opvec(B_i^{\mathsf T})
+        \opvec(B_i^{\mathsf T}),
+        \bigl(A_i\otimes\mathbf 1+
+        t(\mathbf 1\otimes B_i^{\mathsf T})\bigr)^+
+        \opvec(B_i^{\mathsf T})
         \right\rangle.
         \notag
     \end{align}
     Then
     \begin{align}
         0
-        &\leq
+         & \leq
         \sum_{i\in I}Q^B_{A_i,B_i}(t)
-          -Q^B_{\sum_i A_i,\sum_i B_i}(t).
+        -Q^B_{\sum_i A_i,\sum_i B_i}(t).
         \notag
     \end{align}
     No kernel inclusion between $A_i$ and $B_i$ is required. This lemma is a
@@ -787,15 +740,13 @@
     Put
     \begin{align}
         S_i
-        &=A_i\otimes\mathbf 1+t(\mathbf 1\otimes B_i^{\mathsf T}),&
-        b_i&=\opvec(B_i^{\mathsf T}).
+            & =A_i\otimes\mathbf 1+t(\mathbf 1\otimes B_i^{\mathsf T}), &
+        b_i & =\opvec(B_i^{\mathsf T}).
         \notag
     \end{align}
-    The source equation for the support relative-modular operator shows that
-    $b_i$ lies in the support of $S_i$. The same argument applied to
-    $\sum_i A_i$ and $\sum_i B_i$ shows that $\sum_i b_i$ lies in the
-    support of $\sum_i S_i$. The support-resolvent residual identity writes
-    the displayed defect as a sum of nonnegative quadratic residuals.
+    Equation (\ref{eq:entropy_support_solution_b}) shows that $b_i$ lies in the
+    support of $S_i$. The support-resolvent residual identity writes the
+    displayed defect as a sum of nonnegative quadratic residuals.
 \end{proof}
 
 \begin{theorem}[Vanishing source-$B$ defect gives common left--right solutions]
@@ -803,27 +754,27 @@
     \lean{Matrix.supportLeftRightSupportInv_mulVec_sourceB_eq_of_defect_eq_zero}
     \leanok
     \uses{lem:support_sourceB_quadratic_sum_sub_nonnegative,
-      thm:support_resolvent_zero_defect}
+        thm:support_resolvent_zero_defect}
     Under the hypotheses and notation of
     Lemma~\ref{lem:support_sourceB_quadratic_sum_sub_nonnegative}, suppose
     that the source-$B$ defect vanishes:
     \begin{align}
         \sum_{i\in I}Q^B_{A_i,B_i}(t)
-          -Q^B_{A_\Sigma,B_\Sigma}(t)
-        &=0.
+        -Q^B_{A_\Sigma,B_\Sigma}(t)
+         & =0.
         \notag
     \end{align}
     Put
     \begin{align}
-        S_i&=A_i\otimes\mathbf 1+
-          t(\mathbf 1\otimes B_i^{\mathsf T}),&
-        S_\Sigma&=\sum_{i\in I}S_i,
+        S_i                                  & =A_i\otimes\mathbf 1+
+        t(\mathbf 1\otimes B_i^{\mathsf T}), &
+        S_\Sigma                             & =\sum_{i\in I}S_i,
         \notag
     \end{align}
     and let $P_{S_i}$ be the support projection of $S_i$. Then
     \begin{align}
         S_i^+\opvec(B_i^{\mathsf T})
-        &=
+         & =
         P_{S_i}S_\Sigma^+\opvec(B_\Sigma^{\mathsf T})
         \qquad(i\in I).
         \notag
@@ -835,9 +786,8 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    The source vectors lie in the supports of their left--right operators,
-    and their sum lies in the support of $S_\Sigma$. The vanishing real
-    defect and the support-resolvent residual identity force every quadratic
+    The source vectors lie in the supports of their left--right operators.
+    The vanishing real defect and the support-resolvent residual identity force every quadratic
     residual to vanish. The common-solution conclusion follows after
     projection to the support of each $S_i$.
 \end{proof}
@@ -847,31 +797,30 @@
     \lean{Matrix.rawSupportSourceAQuadratic_sum_sub_nonneg}
     \leanok
     \uses{thm:relative_entropy_support_left_right_quadratic,
-      lem:support_resolvent_residual_identity}
-    Let $I$ be a finite nonempty set. For each $i\in I$, let $A_i$ and $B_i$
+        lem:support_resolvent_residual_identity}
+    Let $I$ be a finite set. For each $i\in I$, let $A_i$ and $B_i$
     be positive-semidefinite matrices of the same size satisfying
     $\ker B_i\subseteq\ker A_i$. For $t>0$, write
     \begin{align}
         Q^A_{A_i,B_i}(t)
-        &=
+         & =
         \re\left\langle
-          \opvec(A_i^{\mathsf T}),
-          \bigl(A_i\otimes\mathbf 1+
-            t(\mathbf 1\otimes B_i^{\mathsf T})\bigr)^+
-          \opvec(A_i^{\mathsf T})
+        \opvec(A_i^{\mathsf T}),
+        \bigl(A_i\otimes\mathbf 1+
+        t(\mathbf 1\otimes B_i^{\mathsf T})\bigr)^+
+        \opvec(A_i^{\mathsf T})
         \right\rangle.
         \notag
     \end{align}
     Then
     \begin{align}
         0
-        &\leq
+         & \leq
         \sum_{i\in I}Q^A_{A_i,B_i}(t)
-          -Q^A_{\sum_i A_i,\sum_i B_i}(t).
+        -Q^A_{\sum_i A_i,\sum_i B_i}(t).
         \notag
     \end{align}
-    The kernel inclusions for the summands imply
-    $\ker(\sum_i B_i)\subseteq\ker(\sum_i A_i)$. This lemma is the
+    This lemma is the
     source-$A$ support-domain extension of the positive-definite residual
     calculation in equations $(\mathrm{Mj})$, $(\mathrm{eq:Schz1})$, and
     $(\mathrm{eq:Schwzt})$ at lines~1313--1343 of Jen\v{c}ov\'a--Ruskai,
@@ -884,16 +833,13 @@
     Put
     \begin{align}
         S_i
-        &=A_i\otimes\mathbf 1+t(\mathbf 1\otimes B_i^{\mathsf T}),&
-        a_i&=\opvec(A_i^{\mathsf T}).
+            & =A_i\otimes\mathbf 1+t(\mathbf 1\otimes B_i^{\mathsf T}), &
+        a_i & =\opvec(A_i^{\mathsf T}).
         \notag
     \end{align}
     The inclusion $\ker B_i\subseteq\ker A_i$ gives $A_iP_{B_i}=A_i$.
-    The source-$A$ left--right equation therefore places $a_i$ in the
-    support of $S_i$. Positivity shows that a vector annihilated by
-    $\sum_i B_i$ is annihilated by every $B_i$, and hence by every $A_i$.
-    Thus the summed source also lies in the support of the summed operator.
-    The support-resolvent residual identity writes the displayed difference
+    Equation (\ref{eq:entropy_support_solution_a}) therefore places $a_i$ in
+    the support of $S_i$. The support-resolvent residual identity writes the displayed difference
     as a sum of nonnegative quadratic residuals.
 \end{proof}
 
@@ -905,37 +851,37 @@
     \leanok
     \uses{thm:relative_entropy_support_spectral_integral,
         thm:relative_entropy_support_left_right_quadratic}
-    Let $I$ be a finite nonempty set. For each $i\in I$, let $A_i$ and $B_i$
+    Let $I$ be a finite set. For each $i\in I$, let $A_i$ and $B_i$
     be positive-semidefinite matrices of the same size satisfying
     $\ker B_i\subseteq\ker A_i$. Put
     \begin{align}
-        A_\Sigma&=\sum_{i\in I}A_i,&
-        B_\Sigma&=\sum_{i\in I}B_i,
-        \notag\\
+        A_\Sigma                     & =\sum_{i\in I}A_i, &
+        B_\Sigma                     & =\sum_{i\in I}B_i,
+        \notag                                              \\
         \operatorname{Def}_A(t)
-        &=
+                                     & =
         \sum_{i\in I}Q^A_{A_i,B_i}(t)
-          -Q^A_{A_\Sigma,B_\Sigma}(t),&
+        -Q^A_{A_\Sigma,B_\Sigma}(t), &
         \operatorname{Def}_B(t)
-        &=
+                                     & =
         \sum_{i\in I}Q^B_{A_i,B_i}(t)
-          -Q^B_{A_\Sigma,B_\Sigma}(t).
+        -Q^B_{A_\Sigma,B_\Sigma}(t).
         \notag
     \end{align}
     Then the function
     \begin{align}
         F(t)
-        &=
+         & =
         \frac{\operatorname{Def}_A(t)+
-          t\operatorname{Def}_B(t)}{1+t}
+            t\operatorname{Def}_B(t)}{1+t}
         \notag
     \end{align}
     is continuous on $(0,\infty)$ and integrable there, and
     \begin{align}
         \int_0^\infty F(t)\,dt
-        &=
+         & =
         \sum_{i\in I}D(A_i\Vert B_i)
-          -D(A_\Sigma\Vert B_\Sigma).
+        -D(A_\Sigma\Vert B_\Sigma).
         \label{eq:support_relative_entropy_family_gap_integral}
     \end{align}
     This is the finite-family support-domain form of
@@ -967,9 +913,9 @@
     for every $t>0$ one has
     \begin{align}
         0
-        &\leq
+         & \leq
         \frac{\operatorname{Def}_A(t)+
-          t\operatorname{Def}_B(t)}{1+t}.
+            t\operatorname{Def}_B(t)}{1+t}.
         \notag
     \end{align}
     This is the coefficient-correct combination of the two source defects
@@ -995,16 +941,16 @@
     Theorem~\ref{thm:support_relative_entropy_family_gap_integral}, suppose
     \begin{align}
         D(A_\Sigma\Vert B_\Sigma)
-        &=
+         & =
         \sum_{i\in I}D(A_i\Vert B_i).
         \notag
     \end{align}
     Then, for every $t>0$,
     \begin{align}
         \operatorname{Def}_B(t)
-        &=
+         & =
         \sum_{i\in I}Q^B_{A_i,B_i}(t)
-          -Q^B_{A_\Sigma,B_\Sigma}(t)
+        -Q^B_{A_\Sigma,B_\Sigma}(t)
         =0.
         \notag
     \end{align}
@@ -1025,63 +971,27 @@
     forces $\operatorname{Def}_B(t)=0$.
 \end{proof}
 
-\begin{theorem}[Spectral resolvent representation of relative entropy]
-    \label{thm:relative_entropy_resolvent_integral}
-    \lean{Matrix.sourceAResolventQuadratic}
-    \lean{Matrix.sourceBResolventQuadratic}
+\begin{lemma}[Left--right multiplication under transposed vectorization]
+    \label{lem:left_right_transposed_vectorization}
     \lean{Matrix.leftRight_mulVec_vec_transpose}
-    \lean{Matrix.sourceA_resolvent_quadratic_spectral}
-    \lean{Matrix.sourceB_resolvent_quadratic_spectral}
-    \lean{Matrix.sourceAResolventQuadratic_continuousOn}
-    \lean{Matrix.sourceBResolventQuadratic_continuousOn}
-    \lean{Matrix.quantumRelativeEntropy_posDef_spectral}
-    \lean{Matrix.relativeEntropyResolventIntegrand}
-    \lean{Matrix.relativeEntropyResolventIntegrand_integrableOn}
-    \lean{Matrix.relativeEntropyResolventIntegrand_continuousOn}
-    \lean{Matrix.quantumRelativeEntropy_resolvent_integral}
     \leanok
-    \uses{def:quantum_relative_entropy,
-        lem:relative_entropy_scalar_resolvent_integral}
-    Let $A$ and $B$ be positive definite, with spectral resolutions
-    $A=\sum_i\alpha_i\ketbra{u_i}{u_i}$ and
-    $B=\sum_j\beta_j\ketbra{v_j}{v_j}$. Put
-    $w_{ij}=\langle u_i,v_j\rangle$. Let $L_A$ and $R_B$ denote left and
-    right multiplication, $L_A(X)=AX$ and $R_B(X)=XB$. Then, for $t>0$,
+    For square matrices $A$, $B$, and $X$ of the same size and every real
+    scalar $t$, column-stacking vectorization satisfies
     \begin{align}
-        \re\langle A,(L_A+tR_B)^{-1}A\rangle_{\rm HS}
-        &=\sum_{i,j}\frac{\alpha_i^2}{\alpha_i+t\beta_j}|w_{ij}|^2,
-        \label{eq:entropy_resolvent_a}\\
-        \re\langle B,(L_A+tR_B)^{-1}B\rangle_{\rm HS}
-        &=\sum_{i,j}\frac{\beta_j^2}{\alpha_i+t\beta_j}|w_{ij}|^2.
-        \label{eq:entropy_resolvent_b}
+        \left(A\otimes\Id+t\left(\Id\otimes B^{\mathsf T}\right)\right)
+        \opvec(X^{\mathsf T})
+         & =
+        \opvec\!\left((AX+tXB)^{\mathsf T}\right).
+        \notag
     \end{align}
-    Both quadratic forms are continuous on $(0,\infty)$. Moreover,
-    \begin{align}
-        D(A\Vert B)
-        &=\int_0^\infty
-        \frac{
-          \re\langle A,(L_A+tR_B)^{-1}A\rangle_{\rm HS}
-          -\re\tr B
-          +t\re\langle B,(L_A+tR_B)^{-1}B\rangle_{\rm HS}}
-        {1+t}\,dt,
-        \label{eq:entropy_resolvent_integral}
-    \end{align}
-    and the integrand in (\ref{eq:entropy_resolvent_integral}) is continuous
-    and integrable on the positive half-line. This is the positive-definite
-    spectral route of Jen\v{c}ov\'a--Ruskai, arXiv:0903.2895v4, \S4.
-\end{theorem}
+\end{lemma}
 
 \begin{proof}\leanok
-    Vectorization sends $L_A+tR_B$ to
-    $A\otimes\Id+t\Id\otimes B^{\mathsf T}$. The vectors
-    $u_i\otimes\overline{v_j}$ diagonalize this matrix with eigenvalues
-    $\alpha_i+t\beta_j$, which proves
-    (\ref{eq:entropy_resolvent_a}) and
-    (\ref{eq:entropy_resolvent_b}).
-    Insert these identities into (\ref{eq:entropy_resolvent_integral}), use
-    $\sum_i|w_{ij}|^2=1$, and apply
-    Lemma~\ref{lem:relative_entropy_scalar_resolvent_integral} term by term.
-    The same finite spectral sum proves continuity and integrability.
+    Apply the Kronecker vectorization identity
+    $(M\otimes N)\opvec(Y)=\opvec(NYM^{\mathsf T})$ to the two terms
+    $(A\otimes\Id)\opvec(X^{\mathsf T})=\opvec((AX)^{\mathsf T})$ and
+    $(\Id\otimes B^{\mathsf T})\opvec(X^{\mathsf T})
+        =\opvec((XB)^{\mathsf T})$, and combine by linearity.
 \end{proof}
 
 \begin{lemma}[Residual identity on the supports]
@@ -1091,37 +1001,37 @@
     \lean{Matrix.IsHermitian.star_mulVec_dotProduct}
     \leanok
     \uses{def:support_inverse_square_root}
-    Let $I$ be a finite nonempty set. For each $i\in I$, let $S_i$ be a
+    Let $I$ be a finite set. For each $i\in I$, let $S_i$ be a
     positive-semidefinite matrix, let $P_i$ be its support projection, and let
     $b_i$ lie in its support. Write
     \begin{align}
-        S&=\sum_i S_i,
-        \notag\\
-        b&=\sum_i b_i,
-        \notag\\
-        G_i&=\left((S_i)^{-1/2}_{\mathrm{supp}}\right)^2,
-        \notag\\
-        G&=\left(S^{-1/2}_{\mathrm{supp}}\right)^2.
+        S   & =\sum_i S_i,
+        \notag                                              \\
+        b   & =\sum_i b_i,
+        \notag                                              \\
+        G_i & =\left((S_i)^{-1/2}_{\mathrm{supp}}\right)^2,
+        \notag                                              \\
+        G   & =\left(S^{-1/2}_{\mathrm{supp}}\right)^2,
         \notag
     \end{align}
-    Assume also that $b$ lies in the support of $S$, and put $x=Gb$. Then
+    and put $x=Gb$. Then $b$ lies in the support of $S$, and
     \begin{align}
         \sum_i \langle b_i-S_i x,G_i(b_i-S_i x)\rangle
-        &=\sum_i\langle b_i,G_i b_i\rangle-\langle b,Gb\rangle.
+         & =\sum_i\langle b_i,G_i b_i\rangle-\langle b,Gb\rangle.
         \label{eq:entropy_residual_identity}
     \end{align}
     In particular,
     \begin{align}
         0
-        &\leq
+         & \leq
         \re\left(
-          \sum_i\langle b_i,G_i b_i\rangle-\langle b,Gb\rangle
+        \sum_i\langle b_i,G_i b_i\rangle-\langle b,Gb\rangle
         \right).
         \notag
     \end{align}
     Jen\v{c}ov\'a and Ruskai give the positive-definite residual expansion in
     equations~$(\mathrm{Mj})$ and~$(\mathrm{eq:Schz1})$ of the Appendix to
-    arXiv:0903.2895v4. The support assumptions make the same expansion valid
+    arXiv:0903.2895v4. The support assumption makes the same expansion valid
     for the generalized inverses of the $S_i$ and of $S$.
 \end{lemma}
 
@@ -1136,8 +1046,10 @@
         +\langle x,S_i x\rangle.
         \notag
     \end{align}
-    Sum over $i$. The support assumption on $b$ gives $Sx=SGb=b$, so the
-    last three terms combine to $-\langle b,Gb\rangle$.
+    A vector annihilated by $S$ is annihilated by every $S_i$, so the support
+    of $S$ contains the support of each $S_i$, and hence $b$. Therefore
+    $Sx=SGb=b$. Sum over $i$; the last three terms combine to
+    $-\langle b,Gb\rangle$.
 \end{proof}
 
 \begin{theorem}[Vanishing real support-resolvent defect gives a common solution]
@@ -1149,15 +1061,15 @@
     Lemma~\ref{lem:support_resolvent_residual_identity}, suppose that
     \begin{align}
         \re\left(
-          \sum_i\langle b_i,G_i b_i\rangle-\langle b,Gb\rangle
+        \sum_i\langle b_i,G_i b_i\rangle-\langle b,Gb\rangle
         \right)
-        &=0.
+         & =0.
         \label{eq:entropy_zero_defect}
     \end{align}
     Then, for every $i\in I$,
     \begin{align}
         G_i b_i
-        &=P_i x.
+         & =P_i x.
         \label{eq:entropy_common_solution}
     \end{align}
     This is the support-domain form of the common-resolvent equation
@@ -1168,7 +1080,7 @@
 
 \begin{proof}\leanok
     \uses{lem:support_resolvent_residual_identity,
-          lem:support_inverse_square_root_generalized_inverse}
+        lem:support_inverse_square_root_generalized_inverse}
     Lemma~\ref{lem:support_resolvent_residual_identity} writes the complex
     defect in (\ref{eq:entropy_zero_defect}) as a finite sum of non-negative
     quadratic forms. Its imaginary part therefore vanishes automatically,

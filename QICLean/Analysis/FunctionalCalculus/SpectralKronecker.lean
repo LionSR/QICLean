@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.Vec
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.Vec
-import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # Spectral functions on Hilbert--Schmidt spaces
@@ -38,6 +40,8 @@ function of `conj W ⊗ U` with eigenvalues `b_j a_i`.
 * Two-dimensional area-law manuscript (September 24, 2026), proof of Lemma 5.2,
   `04-conditional.tex`, lines 352–366.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder
 
@@ -139,10 +143,6 @@ theorem trace_spectralFun (U : unitary (Matrix n n ℂ)) (f : n → ℂ) :
     (spectralFun U f).trace = ∑ k, f k := by
   rw [spectralFun, trace_mul_cycle, Unitary.star_mul_self_of_mem U.property, Matrix.one_mul,
     trace_diagonal]
-
-theorem spectralFun_congr (U : unitary (Matrix n n ℂ)) {f g : n → ℂ} (h : ∀ k, f k = g k) :
-    spectralFun U f = spectralFun U g := by
-  rw [funext h]
 
 theorem spectralFun_smul (U : unitary (Matrix n n ℂ)) (c : ℂ) (f : n → ℂ) :
     spectralFun U (c • f) = c • spectralFun U f := by

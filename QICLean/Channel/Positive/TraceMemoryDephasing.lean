@@ -1,12 +1,16 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.Hermitian.FrameOperator
+public import QICLean.Channel.Positive.StateMinorization
+public import QICLean.Channel.Positive.TraceMemoryRates
+public import QICLean.Channel.KrausMap.KrausAction
 import QICLean.Algebra.Hermitian.BinaryProjectionFamily
-import QICLean.Algebra.Hermitian.MaximallyMixed
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Channel.Positive.StateMinorization
-import QICLean.Channel.Positive.TraceMemoryRates
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Exact trace-memory loss from complementary dephasings
@@ -18,6 +22,8 @@ mixed state. This is the mechanism in Pathirana, *Asymptotic Replacement
 for Quantum Channel Products*, Example 1.
 -/
 
+@[expose] public section
+
 open scoped BigOperators Matrix
 
 noncomputable section
@@ -27,7 +33,7 @@ namespace Matrix
 /-- Pinching by the two projections `D` and `1 - D`. -/
 def binaryPinchMap {ι : Type*} [Fintype ι] [DecidableEq ι] (D : Matrix ι ι ℂ) :
     Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ :=
-  rectangularKrausMap (fun b : Bool => if b then D else 1 - D)
+  Kraus.mapLM (fun b : Bool => if b then D else 1 - D)
 
 /-- Pinching by a Hermitian projection has the indicated two-term action. -/
 theorem binaryPinchMap_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -37,12 +43,12 @@ theorem binaryPinchMap_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
   simp [hD.eq]
 
 /-- An orthogonal binary pinching is a quantum channel. -/
-theorem binaryPinchMap_isKrausCPTP {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem binaryPinchMap_isChannel {ι : Type*} [Fintype ι] [DecidableEq ι]
     {D : Matrix ι ι ℂ} (hD : D.IsHermitian) (hDD : D * D = D) :
-    IsKrausCPTP (binaryPinchMap D) := by
+    IsChannel (binaryPinchMap D) := by
   let Q : Bool → Matrix ι ι ℂ := fun b => if b then D else 1 - D
   obtain ⟨hQh, hQQ, hsum⟩ := binaryProjectionFamily_complete D hD hDD
-  apply rectangularKrausMap_isKrausCPTP Q
+  apply Kraus.isChannel_mapLM Q
   calc
     (∑ b, (Q b)ᴴ * Q b) = ∑ b, Q b := by
       apply Finset.sum_congr rfl
@@ -100,12 +106,12 @@ private theorem qubitXDephasingProjection_mul_self :
     norm_num [qubitXDephasingProjection, Matrix.mul_apply, Fin.sum_univ_two]
 
 /-- Computational-basis dephasing is completely positive and trace preserving. -/
-theorem qubitZDephasing_isKrausCPTP : IsKrausCPTP qubitZDephasing :=
-  binaryPinchMap_isKrausCPTP qubitZDephasingProjection_hermitian qubitZDephasingProjection_mul_self
+theorem qubitZDephasing_isChannel : IsChannel qubitZDephasing :=
+  binaryPinchMap_isChannel qubitZDephasingProjection_hermitian qubitZDephasingProjection_mul_self
 
 /-- Hadamard-basis dephasing is completely positive and trace preserving. -/
-theorem qubitXDephasing_isKrausCPTP : IsKrausCPTP qubitXDephasing :=
-  binaryPinchMap_isKrausCPTP qubitXDephasingProjection_hermitian qubitXDephasingProjection_mul_self
+theorem qubitXDephasing_isChannel : IsChannel qubitXDephasing :=
+  binaryPinchMap_isChannel qubitXDephasingProjection_hermitian qubitXDephasingProjection_mul_self
 
 /-- A trace-one qubit projection and its orthogonal complement are states. -/
 private theorem qubitProjection_mem_density {D : Qubit} (hD : D.IsHermitian)
@@ -121,9 +127,9 @@ private theorem traceMemoryCoefficient_binaryPinch_eq_one {D : Qubit} (hD : D.Is
     traceMemoryCoefficient (binaryPinchMap D) = 1 := by
   obtain ⟨hP, hQ⟩ := qubitProjection_mem_density hD hDD htrace
   obtain ⟨hFP, hFQ⟩ := binaryPinchMap_fixes_projections hD hDD
-  have hK := binaryPinchMap_isKrausCPTP hD hDD
+  have hK := binaryPinchMap_isChannel hD hDD
   exact traceMemoryCoefficient_eq_one_of_fixed_pair
-    (fun X hX => ⟨hK.map_posSemidef hX.1, (hK.trace_map X).trans hX.2⟩)
+    (fun X hX => ⟨hK.map_posSemidef hX.1, (hK.tp X).trans hX.2⟩)
     hP hQ hne hFP hFQ
 
 private theorem qubitZDephasingProjection_trace_ne :
@@ -217,12 +223,12 @@ theorem traceMemoryCoefficient_qubitDephasing_compositions :
     (by rw [tracePrepareMap_apply, maximallyMixedOn_trace, one_smul])
   exact ⟨h, h⟩
 
-private theorem stateMinorizationMass_eq_zero_of_krausCPTP_of_coefficient_one
-    {T : QubitMap} (hT : IsKrausCPTP T) (hk : traceMemoryCoefficient T = 1) :
+private theorem stateMinorizationMass_eq_zero_of_isChannel_of_coefficient_one
+    {T : QubitMap} (hT : IsChannel T) (hk : traceMemoryCoefficient T = 1) :
     stateMinorizationMass T = 0 := by
-  have hpos := hT.isKrausCP.isPositiveMap
-  have hlo := (stateMinorizationMass_mem_Icc hpos hT.trace_map qubitMaximallyMixed_mem_density).1
-  have hup := traceMemoryCoefficient_le_one_sub_stateMinorizationMass hpos hT.trace_map
+  have hpos := hT.cp.isPositiveMap
+  have hlo := (stateMinorizationMass_mem_Icc hpos hT.tp qubitMaximallyMixed_mem_density).1
+  have hup := traceMemoryCoefficient_le_one_sub_stateMinorizationMass hpos hT.tp
     qubitMaximallyMixed_mem_density
   rw [hk] at hup
   linarith
@@ -231,9 +237,9 @@ private theorem stateMinorizationMass_eq_zero_of_krausCPTP_of_coefficient_one
 alone, even though their composition erases the entire input dependence. -/
 theorem stateMinorizationMass_qubitDephasing :
     stateMinorizationMass qubitZDephasing = 0 ∧ stateMinorizationMass qubitXDephasing = 0 :=
-  ⟨stateMinorizationMass_eq_zero_of_krausCPTP_of_coefficient_one qubitZDephasing_isKrausCPTP
+  ⟨stateMinorizationMass_eq_zero_of_isChannel_of_coefficient_one qubitZDephasing_isChannel
       traceMemoryCoefficient_qubitZDephasing,
-    stateMinorizationMass_eq_zero_of_krausCPTP_of_coefficient_one qubitXDephasing_isKrausCPTP
+    stateMinorizationMass_eq_zero_of_isChannel_of_coefficient_one qubitXDephasing_isChannel
       traceMemoryCoefficient_qubitXDephasing⟩
 
 /-- Select computational dephasing at `false` and Hadamard dephasing at `true`. -/
@@ -243,17 +249,17 @@ def qubitBasisDephasing (b : Bool) : QubitMap :=
 /-- Either selected basis realizes a physical dephasing and has maximal
 one-step memory. -/
 theorem qubitBasisDephasing_properties (b : Bool) :
-    IsKrausCPTP (qubitBasisDephasing b) ∧
+    IsChannel (qubitBasisDephasing b) ∧
       traceMemoryCoefficient (qubitBasisDephasing b) = 1 := by
   cases b
-  · exact ⟨qubitZDephasing_isKrausCPTP, traceMemoryCoefficient_qubitZDephasing⟩
-  · exact ⟨qubitXDephasing_isKrausCPTP, traceMemoryCoefficient_qubitXDephasing⟩
+  · exact ⟨qubitZDephasing_isChannel, traceMemoryCoefficient_qubitZDephasing⟩
+  · exact ⟨qubitXDephasing_isChannel, traceMemoryCoefficient_qubitXDephasing⟩
 
 private theorem qubitBasisDephasing_mapsTo (b : Bool) :
     Set.MapsTo (qubitBasisDephasing b) (densityMatrices 2) (densityMatrices 2) := by
   intro X hX
   have hC := (qubitBasisDephasing_properties b).1
-  exact ⟨hC.map_posSemidef hX.1, (hC.trace_map X).trans hX.2⟩
+  exact ⟨hC.map_posSemidef hX.1, (hC.tp X).trans hX.2⟩
 
 /-- A switch of basis in a length-two window erases trace memory exactly. -/
 theorem traceMemoryCoefficient_qubitBasisDephasing_two_of_ne

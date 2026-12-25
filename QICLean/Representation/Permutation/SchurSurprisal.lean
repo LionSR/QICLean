@@ -3,12 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Projection.PosSemidefSupport
+module
+
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
+public import QICLean.Representation.Permutation.IsotypicDimension
 import QICLean.Representation.Permutation.CommutantDimension
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
 import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # The label observable bounds the surprisal of permutation-invariant states
@@ -52,6 +57,8 @@ kernel, which is the paper's `L_ρ`.
   labels.
 -/
 
+@[expose] public section
+
 section SchurSurprisal
 
 open MonoidAlgebra Matrix Module
@@ -71,6 +78,58 @@ theorem isOrthogonalResolution_labelProj :
 theorem labelObservable_eq_hom (f : IrrepLabel G → ℝ) :
     labelObservable φ f = (isOrthogonalResolution_labelProj φ).hom fun l => (f l : ℂ) := by
   rw [IsOrthogonalResolution.hom_apply, labelObservable]
+
+omit [Fintype G] in
+/-- **Three commuting label resolutions.** If the label projections of three permutation
+representations on the same space commute pairwise, the products `π^α π^β π^γ` form an
+orthogonal resolution of the identity by Hermitian projections, and a function of one of the three
+labels is the corresponding function of that representation's label projections. -/
+theorem exists_labelResolution_three {G₁ G₂ G₃ : Type*} [Group G₁] [Fintype G₁] [Group G₂]
+    [Fintype G₂] [Group G₃] [Fintype G₃] {φ₁ : G₁ →* Equiv.Perm X} {φ₂ : G₂ →* Equiv.Perm X}
+    {φ₃ : G₃ →* Equiv.Perm X}
+    (h₁₂ : ∀ a b, Commute (labelProj φ₁ a) (labelProj φ₂ b))
+    (h₁₃ : ∀ a c, Commute (labelProj φ₁ a) (labelProj φ₃ c))
+    (h₂₃ : ∀ b c, Commute (labelProj φ₂ b) (labelProj φ₃ c)) :
+    ∃ R : IsOrthogonalResolution fun p : (IrrepLabel G₁ × IrrepLabel G₂) × IrrepLabel G₃ =>
+        labelProj φ₁ p.1.1 * labelProj φ₂ p.1.2 * labelProj φ₃ p.2,
+      (∀ p : (IrrepLabel G₁ × IrrepLabel G₂) × IrrepLabel G₃,
+        (labelProj φ₁ p.1.1 * labelProj φ₂ p.1.2 * labelProj φ₃ p.2).IsHermitian) ∧
+      (∀ f, R.hom (fun p => f p.1.1) = (isOrthogonalResolution_labelProj φ₁).hom f) ∧
+      (∀ f, R.hom (fun p => f p.1.2) = (isOrthogonalResolution_labelProj φ₂).hom f) ∧
+      (∀ f, R.hom (fun p => f p.2) = (isOrthogonalResolution_labelProj φ₃).hom f) := by
+  let h₁ := isOrthogonalResolution_labelProj φ₁
+  let h₂ := isOrthogonalResolution_labelProj φ₂
+  let h₃ := isOrthogonalResolution_labelProj φ₃
+  let h₁₂' := h₁.prod h₂ h₁₂
+  let R := h₁₂'.prod h₃ fun p c => (h₁₃ p.1 c).mul_left (h₂₃ p.2 c)
+  refine ⟨R, fun p => ?_, fun f => ?_, fun f => ?_, h₁₂'.prod_hom_snd h₃ R⟩
+  · exact (((isHermitian_labelProj φ₁ _).commute_iff (isHermitian_labelProj φ₂ _)).mp
+      (h₁₂ _ _)).commute_iff (isHermitian_labelProj φ₃ _) |>.mp ((h₁₃ _ _).mul_left (h₂₃ _ _))
+  · exact (h₁₂'.prod_hom_fst h₃ R _).trans (h₁.prod_hom_fst h₂ h₁₂' f)
+  · exact (h₁₂'.prod_hom_fst h₃ R _).trans (h₁.prod_hom_snd h₂ h₁₂' f)
+
+variable {φ} in
+theorem labelObservable_mul_inv {f : IrrepLabel G → ℝ} (hf : ∀ l, f l ≠ 0) :
+    labelObservable φ f * labelObservable φ (fun l => (f l)⁻¹) = 1 := by
+  rw [labelObservable_eq_hom, labelObservable_eq_hom, ← map_mul,
+    ← map_one (isOrthogonalResolution_labelProj φ).hom]
+  congr 1
+  ext l
+  simp [hf l]
+
+/-- The inverse of a label observable with nonzero values is the label observable of the
+reciprocal. -/
+theorem labelObservable_inv {f : IrrepLabel G → ℝ} (hf : ∀ l, f l ≠ 0) :
+    (labelObservable φ f)⁻¹ = labelObservable φ fun l => (f l)⁻¹ :=
+  Matrix.inv_eq_right_inv (labelObservable_mul_inv hf)
+
+theorem labelObservable_mul_inv_self {f : IrrepLabel G → ℝ} (hf : ∀ l, f l ≠ 0) :
+    labelObservable φ f * (labelObservable φ f)⁻¹ = 1 := by
+  rw [labelObservable_inv φ hf, labelObservable_mul_inv hf]
+
+theorem labelObservable_inv_mul_self {f : IrrepLabel G → ℝ} (hf : ∀ l, f l ≠ 0) :
+    (labelObservable φ f)⁻¹ * labelObservable φ f = 1 :=
+  mul_eq_one_comm.mp (labelObservable_mul_inv_self φ hf)
 
 /-- `0 ≤ F`: the label observable is positive semidefinite (`05-replicas.tex`,
 line 127). -/
@@ -118,21 +177,25 @@ theorem isHermitian_joint (p : hρ.isHermitian.eigenvalueSet × IrrepLabel G) :
 
 /-- Functions of the eigenvalue factor of the joint resolution. -/
 theorem joint_hom_fst (f : ℝ → ℝ) :
-    (isOrthogonalResolution_joint hρ hinv).hom (fun p => (f p.1 : ℂ)) = hρ.isHermitian.cfc f := by
-  rw [hρ.isHermitian.cfc_eq_hom, IsOrthogonalResolution.hom_apply,
-    IsOrthogonalResolution.hom_apply, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun u _ => ?_
-  dsimp only
-  rw [← Finset.smul_sum, ← Finset.mul_sum, sum_labelProj, mul_one]
+    (isOrthogonalResolution_joint hρ hinv).hom (fun p => (f p.1 : ℂ)) = hρ.isHermitian.cfc f :=
+  (hρ.isHermitian.isOrthogonalResolution_spectralProj.prod_hom_fst
+    (isOrthogonalResolution_labelProj φ) (isOrthogonalResolution_joint hρ hinv)
+    fun u => (f u : ℂ)).trans (hρ.isHermitian.cfc_eq_hom f).symm
+
+/-- `ρ` is the eigenvalue function of the joint resolution. -/
+theorem eq_joint_hom :
+    ρ = (isOrthogonalResolution_joint hρ hinv).hom fun p => ((p.1 : ℝ) : ℂ) :=
+  hρ.isHermitian.eq_hom.trans
+    (hρ.isHermitian.isOrthogonalResolution_spectralProj.prod_hom_fst
+      (isOrthogonalResolution_labelProj φ) (isOrthogonalResolution_joint hρ hinv)
+      fun u => ((u : ℝ) : ℂ)).symm
 
 /-- Functions of the label factor of the joint resolution. -/
 theorem joint_hom_snd (f : IrrepLabel G → ℝ) :
-    (isOrthogonalResolution_joint hρ hinv).hom (fun p => (f p.2 : ℂ)) = labelObservable φ f := by
-  rw [labelObservable, IsOrthogonalResolution.hom_apply, Fintype.sum_prod_type, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun l _ => ?_
-  simp_rw [← Finset.smul_sum, ← Finset.sum_mul,
-    hρ.isHermitian.isOrthogonalResolution_spectralProj.sum_eq,
-    one_mul]
+    (isOrthogonalResolution_joint hρ hinv).hom (fun p => (f p.2 : ℂ)) = labelObservable φ f :=
+  (hρ.isHermitian.isOrthogonalResolution_spectralProj.prod_hom_snd
+    (isOrthogonalResolution_labelProj φ) (isOrthogonalResolution_joint hρ hinv)
+    fun l => (f l : ℂ)).trans (labelObservable_eq_hom φ f).symm
 
 /-- The trace of a joint projection is the dimension of its range. -/
 theorem trace_joint (p : hρ.isHermitian.eigenvalueSet × IrrepLabel G) :
@@ -169,6 +232,39 @@ theorem eigenvalue_nonneg (u : hρ.isHermitian.eigenvalueSet) : 0 ≤ (u : ℝ) 
   rw [← hi]
   exact hρ.eigenvalues_nonneg i
 
+omit hinv in
+/-- The trace weight `u · rank(E_u π^λ)` of a joint projection. -/
+noncomputable def jointWeight (p : hρ.isHermitian.eigenvalueSet × IrrepLabel G) : ℝ :=
+  (p.1 : ℝ) * finrank ℂ
+    (LinearMap.range (toLin' (hρ.isHermitian.spectralProj p.1 * labelProj φ p.2)))
+
+omit hinv in
+theorem jointWeight_nonneg (p : hρ.isHermitian.eigenvalueSet × IrrepLabel G) :
+    0 ≤ jointWeight (φ := φ) hρ p :=
+  mul_nonneg (eigenvalue_nonneg hρ p.1) (Nat.cast_nonneg _)
+
+/-- `Re tr(ρ f(E, π)) = ∑_p u_p rank(E_u π^λ) f(p)` on the joint resolution. -/
+theorem re_trace_mul_joint_hom (f : hρ.isHermitian.eigenvalueSet × IrrepLabel G → ℝ) :
+    (ρ * (isOrthogonalResolution_joint hρ hinv).hom (fun p => (f p : ℂ))).trace.re =
+      ∑ p, jointWeight (φ := φ) hρ p * f p := by
+  let R := isOrthogonalResolution_joint hρ hinv
+  have heq : ρ * R.hom (fun p => (f p : ℂ)) =
+      R.hom ((fun p => ((p.1 : ℝ) : ℂ)) * (fun p => (f p : ℂ))) :=
+    (congrArg (· * R.hom (fun p => (f p : ℂ))) (eq_joint_hom hρ hinv)).trans
+      (map_mul R.hom _ _).symm
+  rw [heq, R.trace_hom]
+  simp_rw [trace_joint hρ hinv]
+  simp only [Pi.mul_apply, Complex.re_sum, Complex.mul_re, Complex.ofReal_re,
+    Complex.natCast_re, Complex.ofReal_im, Complex.natCast_im, mul_zero, sub_zero]
+  exact Finset.sum_congr rfl fun p _ => by unfold jointWeight; ring
+
+/-- The trace weights of a density matrix sum to one. -/
+theorem sum_jointWeight (htr : ρ.trace = 1) : ∑ p, jointWeight (φ := φ) hρ p = 1 := by
+  have h := re_trace_mul_joint_hom hρ hinv (fun _ => 1)
+  have hfun : (fun _ : hρ.isHermitian.eigenvalueSet × IrrepLabel G => ((1 : ℝ) : ℂ)) = 1 := rfl
+  rw [hfun, map_one, Matrix.mul_one, htr, Complex.one_re] at h
+  simpa only [mul_one] using h.symm
+
 /-- **Eigenvalue repetition** (`05-replicas.tex`, lines 223–226). If `tr ρ = 1` and the
 eigenvalue `u` of `ρ` occurs in the `λ`-isotypic component, then `u d_λ ≤ 1`. -/
 theorem mul_dim_le_one_of_ne_zero (htr : ρ.trace = 1)
@@ -178,19 +274,7 @@ theorem mul_dim_le_one_of_ne_zero (htr : ρ.trace = 1)
   set R := isOrthogonalResolution_joint hρ hinv
   set n : hρ.isHermitian.eigenvalueSet × IrrepLabel G → ℕ := fun p => finrank ℂ
     (LinearMap.range (toLin' (hρ.isHermitian.spectralProj p.1 * labelProj φ p.2)))
-  -- `tr ρ = ∑ u n(u, λ)`.
-  have htrace : ∑ q, (q.1 : ℝ) * n q = 1 := by
-    have h1 : ρ = R.hom fun q => ((q.1 : ℝ) : ℂ) := by
-      have := joint_hom_fst hρ hinv id
-      rw [Matrix.IsHermitian.cfc_id] at this
-      exact this.symm
-    have h2 := congrArg Matrix.trace h1
-    rw [htr, IsOrthogonalResolution.trace_hom] at h2
-    simp_rw [trace_joint hρ hinv] at h2
-    have h3 := congrArg Complex.re h2
-    simp only [Complex.one_re, Complex.re_sum, Complex.mul_re, Complex.ofReal_re,
-      Complex.natCast_re, Complex.ofReal_im, Complex.natCast_im, mul_zero, sub_zero] at h3
-    exact h3.symm
+  have htrace : ∑ q, (q.1 : ℝ) * n q = 1 := sum_jointWeight hρ hinv htr
   have hle : (p.1 : ℝ) * n p ≤ 1 := by
     rw [← htrace]
     exact Finset.single_le_sum (f := fun q => (q.1 : ℝ) * n q)
@@ -273,10 +357,7 @@ theorem re_trace_mul_exp_le_sum_multiplicity (htr : ρ.trace = 1) {b : ℝ}
     (LinearMap.range (toLin' (hρ.isHermitian.spectralProj p.1 * labelProj φ p.2)))
   set w : hρ.isHermitian.eigenvalueSet × IrrepLabel G → ℝ := fun p =>
     (p.1 : ℝ) * Real.exp (b * (-Real.log (p.1 : ℝ) - Real.log p.2.dim))
-  have hρR : ρ = R.hom fun q => ((q.1 : ℝ) : ℂ) := by
-    have := joint_hom_fst hρ hinv id
-    rw [Matrix.IsHermitian.cfc_id] at this
-    exact this.symm
+  have hρR : ρ = R.hom fun q => ((q.1 : ℝ) : ℂ) := eq_joint_hom hρ hinv
   have hop : ρ * NormedSpace.exp ((b : ℂ) • (-CFC.log ρ - labelEntropy φ)) =
       R.hom fun p => ((w p : ℝ) : ℂ) := by
     rw [neg_log_eq_joint_hom hρ hinv, labelEntropy_eq_joint_hom hρ hinv, ← map_sub,
@@ -403,9 +484,7 @@ theorem re_trace_mul_one_sub_labelCutoff_le (φ : G →* Equiv.Perm X)
     (ρ * (1 - labelCutoff φ a)).trace.re ≤
       (ρ * hρ.isHermitian.cfc (fun u ↦ if a < -Real.log u then 1 else 0)).trace.re := by
   let R := isOrthogonalResolution_joint hρ hinv
-  have hρR : ρ = R.hom (fun p ↦ ((p.1 : ℝ) : ℂ)) := by
-    simpa only [Matrix.IsHermitian.cfc_id, id_eq, R] using
-      (joint_hom_fst hρ hinv id).symm
+  have hρR : ρ = R.hom fun q => ((q.1 : ℝ) : ℂ) := eq_joint_hom hρ hinv
   have horder : (R.hom (fun p ↦ (((p.1 : ℝ) *
       ((if a < -Real.log p.1 then 1 else 0) -
         (1 - if Real.log p.2.dim ≤ a then 1 else 0)) : ℝ) : ℂ))).PosSemidef := by
@@ -418,7 +497,7 @@ theorem re_trace_mul_one_sub_labelCutoff_le (φ : G →* Equiv.Perm X)
         (mul_pos hu' (by exact_mod_cast p.2.dim_pos))
         (mul_dim_le_one_of_ne_zero hρ hinv htr p hp)
       rw [Real.log_mul hu (by exact_mod_cast p.2.dim_pos.ne'), Real.log_one] at hlog
-      split_ifs <;> nlinarith
+      split_ifs <;> linarith
   have heq : (fun p : hρ.isHermitian.eigenvalueSet × IrrepLabel G ↦
       (((p.1 : ℝ) * ((if a < -Real.log p.1 then 1 else 0) -
         (1 - if Real.log p.2.dim ≤ a then 1 else 0)) : ℝ) : ℂ)) =

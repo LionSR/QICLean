@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.PerronFrobenius.RankOne
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Cyclic expansions of matrix powers
@@ -24,6 +28,8 @@ This module introduces no new definitions.
 * `pow_apply_eq_sum_path_indicator`: expands a matrix-power entry as a path sum.
 * `trace_pow_eq_sum_cyclic_product`: expands a positive trace power as a cyclic sum.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
-import QICLean.Channel.Distance.InducedTraceNorm
-import QICLean.Channel.Schmidt.ReferenceTraceNorm
+module
+
+public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
+public import QICLean.Channel.Distance.InducedTraceNorm
+public import QICLean.Channel.Schmidt.ReferenceTraceNorm
 
 /-!
 # The diamond norm of super-operators
@@ -40,6 +42,8 @@ $\lVert T\rVert_\diamond=\lVert T\otimes\mathrm{id}_{m}\rVert_{1\to1}$.
 * J. Watrous, *The Theory of Quantum Information*, Section 3.3.2, for the Schmidt
   reduction of the ancilla.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Kronecker
 

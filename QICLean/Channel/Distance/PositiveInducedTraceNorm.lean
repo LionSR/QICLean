@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.QuadraticDiscriminant
-import QICLean.Channel.Distance.InducedTraceNorm
-import QICLean.Channel.Schwarz.PositiveMapProperties
-import QICLean.Channel.Schmidt.NumericalRadiusTraceFunctional
+module
+
+public import Mathlib.Algebra.QuadraticDiscriminant
+public import QICLean.Channel.Distance.InducedTraceNorm
+public import QICLean.Channel.Schwarz.PositiveMapProperties
+public import QICLean.Channel.Schmidt.NumericalRadiusTraceFunctional
 
 /-!
 # Positive trace-preserving maps have induced trace norm one
@@ -36,6 +38,8 @@ inequality of the positive sesquilinear form $(x,y)\mapsto\langle u_k|T(|x\rangl
   Preliminaries: Quantum Information, Section 2.2, Eq. (2.4) and the Remark containing it.
 * V. Paulsen, *Completely Bounded Maps and Operator Algebras*, Lemma 2.3 and Corollary 2.9.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Finset

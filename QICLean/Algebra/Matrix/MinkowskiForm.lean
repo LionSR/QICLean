@@ -3,14 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import QICLean.Algebra.Matrix.MinkowskiCanonicalPair
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.Analysis.InnerProductSpace.Spectrum
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import QICLean.Algebra.Matrix.MinkowskiCanonicalPair
-import QICLean.Algebra.Matrix.MinkowskiReduction
 
 /-!
 # Minkowski bilinear form, signature `(1, 3)` geometry, and negative-definite eigenbases
@@ -38,6 +41,8 @@ the four-dimensional real Minkowski canonical-pair theorem in
 * `Matrix.iSup_maxGenEigenspace_eq_top_of_forall_eigenvalue_im_eq_zero` — real generalized
   eigenspace decomposition when all complex eigenvalues are real
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -127,9 +132,9 @@ theorem minkowskiForm_neg_of_orth_timelike {u v : Fin 4 → ℝ}
     intro h0; rw [h0] at hu; nlinarith
   have hv_sp : 0 < v 1 ^ 2 + v 2 ^ 2 + v 3 ^ 2 := by
     by_contra hle
-    have hv1 : v 1 = 0 := by nlinarith
-    have hv2 : v 2 = 0 := by nlinarith
-    have hv3 : v 3 = 0 := by nlinarith
+    have hv1 : v 1 = 0 := by nlinarith only [hle]
+    have hv2 : v 2 = 0 := by nlinarith only [hle]
+    have hv3 : v 3 = 0 := by nlinarith only [hle]
     have hv0 : v 0 = 0 := by
       have : u 0 * v 0 = 0 := by rw [hv1, hv2, hv3] at huv; linarith
       exact (mul_eq_zero.mp this).resolve_left hu0
@@ -147,8 +152,7 @@ theorem minkowskiForm_neg_of_orth_timelike {u v : Fin 4 → ℝ}
       _ = _ := by ring
   have hpos : 0 < u 0 ^ 2 * (v 1 ^ 2 + v 2 ^ 2 + v 3 ^ 2 - v 0 ^ 2) := by
     rw [hlag]
-    nlinarith [sq_nonneg (u 1 * v 2 - u 2 * v 1), sq_nonneg (u 1 * v 3 - u 3 * v 1),
-      sq_nonneg (u 2 * v 3 - u 3 * v 2)]
+    nlinarith only [hu, hv_sp]
   have hpos' : 0 < v 1 ^ 2 + v 2 ^ 2 + v 3 ^ 2 - v 0 ^ 2 :=
     pos_of_mul_pos_right hpos (sq_nonneg (u 0))
   linarith
@@ -170,9 +174,9 @@ theorem not_exists_two_dim_nonneg {u v : Fin 4 → ℝ}
   have hu0' : u 0 = 0 := by linarith
   have hu_nn : 0 ≤ minkowskiForm u u := by simpa using hnn 1 0
   rw [minkowskiForm_eq, hu0'] at hu_nn
-  have hu1 : u 1 = 0 := by nlinarith
-  have hu2 : u 2 = 0 := by nlinarith
-  have hu3 : u 3 = 0 := by nlinarith
+  have hu1 : u 1 = 0 := by nlinarith only [hu_nn]
+  have hu2 : u 2 = 0 := by nlinarith only [hu_nn]
+  have hu3 : u 3 = 0 := by nlinarith only [hu_nn]
   have hu_zero : u = 0 := by ext i; fin_cases i <;> assumption
   have ⟨h1, _⟩ := hli 1 0 (by simp [hu_zero])
   exact one_ne_zero h1
@@ -300,116 +304,19 @@ theorem MinkowskiCanonicalData.metric_isUnit (data : MinkowskiCanonicalData) :
 
 /-! ### Orthonormal eigenbasis on negative-definite invariant subspaces -/
 
-private theorem gramSchmidt_negDef {W : Submodule ℝ (Fin 4 → ℝ)}
-    (hneg : ∀ x ∈ W, x ≠ 0 → minkowskiForm x x < 0) :
-    ∀ {k : ℕ} (v : Fin k → Fin 4 → ℝ),
-      (∀ i, v i ∈ W) → LinearIndependent ℝ v →
-      ∃ e : Fin k → Fin 4 → ℝ,
-        (∀ i, e i ∈ W) ∧
-        (∀ i j, minkowskiForm (e i) (e j) = if i = j then -1 else 0) ∧
-        Submodule.span ℝ (Set.range e) = Submodule.span ℝ (Set.range v) := by
-  intro k
-  induction k with
-  | zero =>
-    intro v _ _
-    exact ⟨Fin.elim0, fun i ↦ i.elim0, fun i ↦ i.elim0, by simp [Set.range_eq_empty]⟩
-  | succ k ih =>
-    intro v hv hli
-    have hv' : ∀ i : Fin k, v i.castSucc ∈ W := fun i ↦ hv i.castSucc
-    have hli' : LinearIndependent ℝ (fun i : Fin k ↦ v i.castSucc) :=
-      hli.comp Fin.castSucc (Fin.castSucc_injective k)
-    obtain ⟨e', he'W, he'orth, he'span⟩ := ih (fun i : Fin k ↦ v i.castSucc) hv' hli'
-    let w : Fin 4 → ℝ := v (Fin.last k) +
-      ∑ i : Fin k, minkowskiForm (v (Fin.last k)) (e' i) • e' i
-    have hwW : w ∈ W := W.add_mem (hv (Fin.last k))
-      (W.sum_mem fun i _ ↦ W.smul_mem _ (he'W i))
-    have hw_orth : ∀ j : Fin k, minkowskiForm w (e' j) = 0 := by
-      intro j
-      simp only [w, minkowskiForm_add_left, minkowskiForm_sum_left, minkowskiForm_smul_left]
-      rw [Finset.sum_eq_single j]
-      · rw [he'orth j j]; simp
-      · intro i _ hij; rw [he'orth i j]; simp [hij]
-      · intro hj; exact absurd (Finset.mem_univ j) hj
-    have hw_ne : w ≠ 0 := by
-      intro hw0
-      have hmem : v (Fin.last k) ∈ Submodule.span ℝ (Set.range e') := by
-        have hv_eq : v (Fin.last k) =
-            -(∑ i : Fin k, minkowskiForm (v (Fin.last k)) (e' i) • e' i) :=
-          eq_neg_of_add_eq_zero_left hw0
-        rw [hv_eq]
-        exact Submodule.neg_mem _ (Submodule.sum_mem _ fun i _ ↦
-          Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩))
-      rw [he'span] at hmem
-      have hnot : v (Fin.last k) ∉
-          Submodule.span ℝ (v '' (Set.univ \ {Fin.last k})) :=
-        linearIndependent_iff_notMem_span.mp hli (Fin.last k)
-      apply hnot
-      have hset : Set.range (fun i : Fin k ↦ v i.castSucc) ⊆
-          v '' (Set.univ \ {Fin.last k}) := by
-        rintro _ ⟨i, rfl⟩
-        exact ⟨i.castSucc, ⟨Set.mem_univ _, Fin.castSucc_ne_last i⟩, rfl⟩
-      exact Submodule.span_mono hset hmem
-    have hw_neg : minkowskiForm w w < 0 := hneg w hwW hw_ne
-    let c : ℝ := (Real.sqrt (-minkowskiForm w w))⁻¹
-    have hc_pos : 0 < c := inv_pos.mpr (Real.sqrt_pos.mpr (by linarith))
-    have hc_sq : c ^ 2 * minkowskiForm w w = -1 := by
-      have hpos : 0 < -minkowskiForm w w := by linarith
-      have hsq : Real.sqrt (-minkowskiForm w w) ^ 2 = -minkowskiForm w w :=
-        Real.sq_sqrt hpos.le
-      have hne : Real.sqrt (-minkowskiForm w w) ≠ 0 := (Real.sqrt_pos.mpr hpos).ne'
-      simp only [c, inv_pow]
-      field_simp [hne]
-      linarith
-    let e : Fin (k + 1) → Fin 4 → ℝ := Fin.snoc e' (c • w)
-    refine ⟨e, ?_, ?_, ?_⟩
-    · intro i
-      refine Fin.lastCases ?_ (fun j ↦ ?_) i
-      · simpa [e] using W.smul_mem c hwW
-      · simpa [e] using he'W j
-    · intro i j
-      refine Fin.lastCases ?_ (fun i' ↦ ?_) i
-      · refine Fin.lastCases ?_ (fun j' ↦ ?_) j
-        · simp only [e, Fin.snoc_last, ↓reduceIte, minkowskiForm_smul_left,
-            minkowskiForm_smul_right]
-          linarith [hc_sq]
-        · simp only [e, Fin.snoc_last, Fin.snoc_castSucc, (Fin.castSucc_ne_last j').symm,
-            ↓reduceIte, minkowskiForm_smul_left, hw_orth j', mul_zero]
-      · refine Fin.lastCases ?_ (fun j' ↦ ?_) j
-        · simp only [e, Fin.snoc_last, Fin.snoc_castSucc, Fin.castSucc_ne_last i', ↓reduceIte,
-            minkowskiForm_smul_right, minkowskiForm_symm (e' i') w, hw_orth i', mul_zero]
-        · simp only [e, Fin.snoc_castSucc, Fin.castSucc_inj]
-          exact he'orth i' j'
-    · apply le_antisymm
-      · rw [Submodule.span_le]
-        rintro _ ⟨i, rfl⟩
-        refine Fin.lastCases ?_ (fun j ↦ ?_) i
-        · simp only [e, Fin.snoc_last]
-          refine Submodule.smul_mem _ _ (Submodule.add_mem _
-            (Submodule.subset_span ⟨Fin.last k, rfl⟩)
-            (Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _ ?_))
-          have hj : e' j ∈ Submodule.span ℝ (Set.range (fun i : Fin k ↦ v i.castSucc)) := by
-            rw [← he'span]; exact Submodule.subset_span ⟨j, rfl⟩
-          exact Submodule.span_mono (by rintro _ ⟨r, rfl⟩; exact ⟨r.castSucc, rfl⟩) hj
-        · simp only [e, Fin.snoc_castSucc]
-          have hj : e' j ∈ Submodule.span ℝ (Set.range (fun i : Fin k ↦ v i.castSucc)) := by
-            rw [← he'span]; exact Submodule.subset_span ⟨j, rfl⟩
-          exact Submodule.span_mono (by rintro _ ⟨r, rfl⟩; exact ⟨r.castSucc, rfl⟩) hj
-      · rw [Submodule.span_le]
-        rintro _ ⟨i, rfl⟩
-        refine Fin.lastCases ?_ (fun j ↦ ?_) i
-        · have hv_eq : v (Fin.last k) = c⁻¹ • e (Fin.last k) -
-              ∑ j : Fin k, minkowskiForm (v (Fin.last k)) (e' j) • e j.castSucc := by
-            simp only [e, Fin.snoc_last, Fin.snoc_castSucc, smul_smul, inv_mul_cancel₀ hc_pos.ne',
-              one_smul, w, add_sub_cancel_right]
-          rw [hv_eq]
-          exact Submodule.sub_mem _
-            (Submodule.smul_mem _ _ (Submodule.subset_span ⟨Fin.last k, rfl⟩))
-            (Submodule.sum_mem _ fun j _ ↦ Submodule.smul_mem _ _
-              (Submodule.subset_span ⟨j.castSucc, rfl⟩))
-        · have hj : v j.castSucc ∈ Submodule.span ℝ (Set.range e') := by
-            rw [he'span]; exact Submodule.subset_span ⟨j, rfl⟩
-          exact Submodule.span_mono (by
-            rintro _ ⟨r, rfl⟩; exact ⟨r.castSucc, by simp [e]⟩) hj
+/-- The spectral theorem for an operator that is symmetric for an inner product given by its core,
+so that no other norm on the space is involved. -/
+private theorem exists_orthonormal_eigenbasis_of_core {V : Type*} [AddCommGroup V] [Module ℝ V]
+    [FiniteDimensional ℝ V] (core : InnerProductSpace.Core ℝ V) (T : V →ₗ[ℝ] V)
+    (hT : ∀ x y, core.inner (T x) y = core.inner x (T y))
+    {k : ℕ} (hk : Module.finrank ℝ V = k) :
+    ∃ (b : Fin k → V) (d : Fin k → ℝ), (∀ i, T (b i) = d i • b i) ∧
+      ∀ i j, core.inner (b i) (b j) = if i = j then 1 else 0 := by
+  let : NormedAddCommGroup V := core.toNormedAddCommGroup
+  let : InnerProductSpace ℝ V := InnerProductSpace.ofCore core.toCore
+  have hT : T.IsSymmetric := hT
+  exact ⟨hT.eigenvectorBasis hk, hT.eigenvalues hk, hT.apply_eigenvectorBasis hk,
+    orthonormal_iff_ite.mp (hT.eigenvectorBasis hk).orthonormal⟩
 
 /-- Any `C`-invariant subspace `W ≤ ℝ⁴` on which the Minkowski form is negative definite admits
 an `M`-orthonormal eigenbasis of `C` with real eigenvalues. -/
@@ -421,85 +328,26 @@ theorem exists_neg_orthonormal_eigenbasis {C : Matrix (Fin 4) (Fin 4) ℝ}
       (∀ i, u i ∈ W) ∧
       (∀ i, C *ᵥ u i = d i • u i) ∧
       (∀ i j, minkowskiForm (u i) (u j) = if i = j then -1 else 0) := by
-  let bW := (Module.finBasis ℝ W).reindex (finCongr hk)
-  let v : Fin k → Fin 4 → ℝ := fun i ↦ (bW i).val
-  have hvW : ∀ i, v i ∈ W := fun i ↦ (bW i).property
-  have hvli : LinearIndependent ℝ v := by
-    rw [Fintype.linearIndependent_iff]
-    intro g hg
-    have hgW : ∑ i, g i • bW i = 0 := by
-      apply Subtype.ext
-      simpa [v] using hg
-    exact (Fintype.linearIndependent_iff.mp bW.linearIndependent) g hgW
-  obtain ⟨e, heW, heorth, hespan⟩ := gramSchmidt_negDef hneg v hvW hvli
-  have hspan_top : Submodule.span ℝ (Set.range e) = W := by
-    rw [hespan]
-    apply le_antisymm
-    · rw [Submodule.span_le]; rintro _ ⟨i, rfl⟩; exact hvW i
-    · intro x hx
-      have hx_eq : x = ∑ i, bW.repr ⟨x, hx⟩ i • v i := by
-        have h1 := congrArg W.subtype (bW.sum_repr ⟨x, hx⟩).symm
-        simpa only [Submodule.subtype_apply, map_sum, map_smul, v] using h1
-      rw [hx_eq]
-      exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
-  have hexpand : ∀ x ∈ W, x = ∑ i, (-minkowskiForm (e i) x) • e i := by
-    intro x hx
-    rw [← hspan_top, Submodule.mem_span_range_iff_exists_fun] at hx
-    obtain ⟨a, rfl⟩ := hx
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    congr 1
-    rw [minkowskiForm_sum_right, Finset.sum_eq_single i]
-    · rw [minkowskiForm_smul_right, heorth i i]; simp
-    · intro j _ hji; rw [minkowskiForm_smul_right, heorth i j]; simp [Ne.symm hji]
-    · intro hi; exact absurd (Finset.mem_univ i) hi
-  let A : Matrix (Fin k) (Fin k) ℝ := Matrix.of fun i j ↦ -minkowskiForm (e i) (C *ᵥ e j)
-  have hA : A.IsHermitian := by
-    ext i j
-    simp only [conjTranspose_apply, star_trivial, A, of_apply]
-    rw [minkowskiForm_symm (e j), minkowskiForm_selfAdjoint hC]
-  let d : Fin k → ℝ := hA.eigenvalues
-  let u : Fin k → Fin 4 → ℝ := fun j ↦ ∑ i, hA.eigenvectorBasis j i • e i
-  refine ⟨u, d, ?_, ?_, ?_⟩
-  · intro j; exact W.sum_mem fun i _ ↦ W.smul_mem _ (heW i)
-  · intro j
-    have heig : A *ᵥ ⇑(hA.eigenvectorBasis j) = d j • ⇑(hA.eigenvectorBasis j) :=
-      hA.mulVec_eigenvectorBasis j
-    have hCe : ∀ r, C *ᵥ e r = ∑ i, A i r • e i := fun r ↦ by
-      simpa only [A, of_apply] using hexpand (C *ᵥ e r) (hW (e r) (heW r))
-    calc C *ᵥ u j
-        = ∑ r, hA.eigenvectorBasis j r • (C *ᵥ e r) := by
-          simp only [u, mulVec_sum, mulVec_smul]
-      _ = ∑ r, hA.eigenvectorBasis j r • ∑ i, A i r • e i := by
-          refine Finset.sum_congr rfl fun r _ ↦ by rw [hCe r]
-      _ = ∑ i, (∑ r, A i r * hA.eigenvectorBasis j r) • e i := by
-          simp_rw [Finset.smul_sum, smul_smul]
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun i _ ↦ ?_
-          rw [Finset.sum_smul]
-          refine Finset.sum_congr rfl fun r _ ↦ by ring_nf
-      _ = ∑ i, (d j * hA.eigenvectorBasis j i) • e i := by
-          refine Finset.sum_congr rfl fun i _ ↦ ?_
-          have hi := congrFun heig i
-          simpa [mulVec, dotProduct, Pi.smul_apply, smul_eq_mul] using congrArg (· • e i) hi
-      _ = d j • u j := by
-          simp only [u, Finset.smul_sum, smul_smul]
-  · intro j l
-    simp only [u, minkowskiForm_sum_left, minkowskiForm_smul_left]
-    have hinner : ∀ i, minkowskiForm (e i) (∑ r, hA.eigenvectorBasis l r • e r) =
-        -hA.eigenvectorBasis l i := by
-      intro i
-      rw [minkowskiForm_sum_right, Finset.sum_eq_single i]
-      · rw [minkowskiForm_smul_right, heorth i i]; simp
-      · intro r _ hri; rw [minkowskiForm_smul_right, heorth i r]; simp [Ne.symm hri]
-      · intro hi; exact absurd (Finset.mem_univ i) hi
-    simp_rw [hinner, mul_neg, Finset.sum_neg_distrib]
-    have horth := hA.eigenvectorBasis.orthonormal
-    have hdot : ∑ i, hA.eigenvectorBasis j i * hA.eigenvectorBasis l i =
-        if j = l then 1 else 0 := by
-      have h := orthonormal_iff_ite.mp horth j l
-      simpa [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, mul_comm] using h
-    rw [hdot]
-    split_ifs <;> simp
+  obtain ⟨b, d, hb, horth⟩ := exists_orthonormal_eigenbasis_of_core (V := W)
+    { inner := fun x y ↦ -minkowskiForm x.val y.val
+      conj_inner_symm := fun x y ↦ by simp [minkowskiForm_symm y.val]
+      re_inner_nonneg := fun x ↦ by
+        rcases eq_or_ne x 0 with rfl | hx
+        · simp [minkowskiForm]
+        · simpa using (hneg x.val x.property (by simpa using hx)).le
+      add_left := fun x y z ↦ by
+        simp only [Submodule.coe_add, minkowskiForm_add_left, neg_add]
+      smul_left := fun x y a ↦ by
+        simp only [SetLike.val_smul, minkowskiForm_smul_left, conj_trivial, mul_neg]
+      definite := fun x hx ↦ by
+        by_contra h
+        exact (hneg x.val x.property (by simpa using h)).ne (neg_eq_zero.mp hx) }
+    (C.mulVecLin.restrict hW)
+    (fun x y ↦ congrArg Neg.neg (minkowskiForm_selfAdjoint hC x.val y.val)) hk
+  refine ⟨fun i ↦ (b i).val, d, fun i ↦ (b i).property, fun i ↦ congrArg Subtype.val (hb i),
+    fun i j ↦ ?_⟩
+  rw [neg_eq_iff_eq_neg.mp (horth i j)]
+  split_ifs <;> simp
 
 /-! ### Real generalized eigenspace decomposition and column-basis conversion -/
 

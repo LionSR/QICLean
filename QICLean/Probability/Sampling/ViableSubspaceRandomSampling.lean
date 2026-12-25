@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Probability.Haar.Projection
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
 import QICLean.Analysis.Metric.BallNet
 import QICLean.Analysis.TensorProduct.Weights
 import QICLean.Probability.Gaussian.RatioTail
-import QICLean.Probability.Haar.Projection
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
@@ -50,6 +53,8 @@ that `η < 1` for large `s`, which is unaffected. Documented in
 * `Submodule.unitaryHaar_not_isViable_randomSubspace_le`: Lemma `l:rs`, with the corrected `η`.
 * `Submodule.exists_isViable_randomSubspace`: some `W'` is viable when `η < 1`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Matrix Module Real
 open scoped TensorProduct InnerProductSpace ENNReal
@@ -220,7 +225,7 @@ theorem unitaryHaar_not_isViable_randomSubspace_le (b : OrthonormalBasis ι ℂ 
     have hv1 : ‖(v : M ⊗[ℂ] F)‖ = 1 := by
       have := hCsub hvC
       simpa using this
-    refine ⟨v, v.2, by simpa [dist_eq_norm] using hdist, ?_⟩
+    refine ⟨v, v.property, by simpa [dist_eq_norm] using hdist, ?_⟩
     set w := (W.tensorProd (⊤ : Submodule ℂ F)).starProjection (v : M ⊗[ℂ] F)
     have hle : (randomSubspace b A U).tensorProd (⊤ : Submodule ℂ F) ≤ W.tensorProd ⊤ :=
       tensorProd_mono_left (randomSubspace_le b A U) ⊤
@@ -228,9 +233,9 @@ theorem unitaryHaar_not_isViable_randomSubspace_le (b : OrthonormalBasis ι ℂ 
         (v : M ⊗[ℂ] F) = ((randomSubspace b A U).tensorProd ⊤).starProjection w := by
       rw [← ContinuousLinearMap.comp_apply, starProjection_comp_starProjection_of_le hle]
     have hw : 1 - δ ≤ ‖w‖ ^ 2 := by
-      have := (isCloseTo_iff.mp hT) _ v.2
+      have := (isCloseTo_iff.mp hT) _ v.property
       rwa [hv1, one_pow, mul_one] at this
-    rw [hPw, hμ _ _ (randomSubspace_le b A U)]
+    rw [hPw, hμ]
     calc 4 * c ≤ s / (2 * q) * ‖w‖ ^ 2 := by
           have h4c : 4 * c = s / (2 * q) * (1 - δ) := by
             rw [hc_def]
@@ -248,7 +253,7 @@ theorem unitaryHaar_not_isViable_randomSubspace_le (b : OrthonormalBasis ι ℂ 
           (Finset.sum_le_sum fun v _ => measure_iUnion_fintype_le _ _)
     _ ≤ ∑ _v ∈ C, ∑ _k : Fin (finrank ℂ W), ENNReal.ofReal (rexp (-(s / 16))) := by
         gcongr with v _ k
-        exact unitaryHaar_norm_sq_starProjection_randomSubspace_le b A (f _ k).2
+        exact unitaryHaar_norm_sq_starProjection_randomSubspace_le b A (f _ k).property
           (by rw [norm_coe]; exact (f (v : M ⊗[ℂ] F)).orthonormal.1 k)
     _ = ENNReal.ofReal (C.card * q * rexp (-(s / 16))) := by
         rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),

@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import Mathlib.Order.Interval.Finset.Fin
-import Mathlib.Data.Fintype.Powerset
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import Mathlib.Order.Interval.Finset.Fin
+public import Mathlib.Data.Fintype.Powerset
 
 /-!
 # The Kronecker product of a finite family of matrices
@@ -38,6 +40,7 @@ coisometries, unitaries and basis inclusions.
 * `Matrix.conjTranspose_piKronecker`, `Matrix.transpose_piKronecker`,
   `Matrix.trace_piKronecker`, `Matrix.piKronecker_diagonal`.
 * `Matrix.piKronecker_eq_zero_iff`, `Matrix.piKronecker_ne_zero`.
+* `Matrix.vecMulVec_piProd_star` — the rank-one matrix of a product vector.
 * `Matrix.piKronecker_mulVec_prod`, `Matrix.piKronecker_permMatrix_mulVec` — the action on
   product vectors and of on-site permutations.
 * `Matrix.IsIsometry.piKronecker`, `Matrix.IsCoisometry.piKronecker`,
@@ -55,6 +58,8 @@ from FTQCLean, `FTQCLean/Quantum/Register/PiKronecker.lean`, `Quantum/Channel/No
 `Quantum/Code/Bounds.lean` at commit `951350f2a7` (Apache-2.0); unchanged apart from variable names.
 -/
 
+@[expose] public section
+
 open scoped BigOperators Matrix ComplexOrder Kronecker
 
 namespace Matrix
@@ -71,6 +76,14 @@ def piKronecker (K : (k : ν) → Matrix (ι k) (κ k) ℂ) :
 @[simp] theorem piKronecker_apply (K : (k : ν) → Matrix (ι k) (κ k) ℂ) (x : (k : ν) → ι k)
     (y : (k : ν) → κ k) : piKronecker K x y = ∏ k, K k (x k) (y k) :=
   rfl
+
+/-- The rank-one matrix of a product vector is the Kronecker product of the on-site rank-one
+matrices. -/
+theorem vecMulVec_piProd_star (u : (k : ν) → ι k → ℂ) :
+    vecMulVec (fun x : (k : ν) → ι k ↦ ∏ k, u k (x k)) (star fun x : (k : ν) → ι k ↦
+      ∏ k, u k (x k)) = piKronecker fun k ↦ vecMulVec (u k) (star (u k)) := by
+  ext x y
+  simp only [vecMulVec_apply, Pi.star_apply, star_prod, piKronecker_apply, Finset.prod_mul_distrib]
 
 /-- Kronecker products of composable families multiply sitewise. -/
 theorem piKronecker_mul [∀ k, Fintype (κ k)] [DecidableEq ν]
@@ -605,7 +618,7 @@ left-endpoint dressings `T(a,b) = Zₐ X^[a,b]` and the printed cut order.
 Project counterexample to the arbitrary-truncation reading of arXiv:2405.00439,
 `detectG`, lines 2108–2117. The six-factor matrix identity is formalized here;
 the fixed-circuit identification and the general even-order extension are separate
-claims in `docs/audits/2026-11-15_finite_group_detector_endpoints.md`. -/
+claims, treated in TNLean. -/
 theorem cyclicTwoTruncationDetector_leftDressedOnSiteInterval_pauliX
     {a₀ a₁ a₂ b₀ b₁ b₂ : Fin N}
     (h₀ : a₀ < a₂) (h₁ : a₂ < a₁) (h₂ : a₁ < b₀)
@@ -620,10 +633,20 @@ theorem cyclicTwoTruncationDetector_leftDressedOnSiteInterval_pauliX
   funext k
   simp only [Finset.mem_singleton, Finset.mem_Icc, Fin.le_def, Fin.ext_iff]
   simp only [Fin.lt_def] at h₀ h₁ h₂ h₃ h₄
+  have hXX : σX * σX = 1 := by ext i j; fin_cases i <;> fin_cases j <;> simp
+  have hZZ : σZ * σZ = 1 := by ext i j; fin_cases i <;> fin_cases j <;> simp
+  have hXZ : σX * σZ = -(σZ * σX) := by ext i j; fin_cases i <;> fin_cases j <;> simp
+  have hXh : σXᴴ = σX := by ext i j; fin_cases i <;> fin_cases j <;> simp
+  have hZh : σZᴴ = σZ := by ext i j; fin_cases i <;> fin_cases j <;> simp
+  have hZZ' (A : Matrix (Fin 2) (Fin 2) ℂ) : σZ * (σZ * A) = A := by
+    rw [← Matrix.mul_assoc, hZZ, Matrix.one_mul]
+  have hXZ' (A : Matrix (Fin 2) (Fin 2) ℂ) : σX * (σZ * A) = -(σZ * (σX * A)) := by
+    rw [← Matrix.mul_assoc, hXZ, Matrix.neg_mul, Matrix.mul_assoc]
   split_ifs <;> first
     | omega
-    | (ext i j; fin_cases i <;> fin_cases j <;>
-        simp [Matrix.mul_apply, Fin.sum_univ_two])
+    | simp only [conjTranspose_mul, conjTranspose_one, hXh, hZh, Matrix.mul_assoc, Matrix.mul_one,
+        Matrix.one_mul, Matrix.mul_neg, Matrix.neg_mul, neg_neg, hXX, hZZ, hXZ, hZZ', hXZ',
+        neg_one_smul]
 
 /-- The six-factor finite-group detector of the explicit dressed interval family
 has expectation `-1` on every normalized state. Source context:

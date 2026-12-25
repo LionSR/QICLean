@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Normed.Algebra.Exponential
-import Mathlib.Analysis.Normed.Operator.Mul
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import Mathlib.Analysis.Normed.Operator.Mul
+public import QICLean.Init.EmptyIndex
 
 /-!
 # The commutator map of a matrix
@@ -35,6 +37,8 @@ from TNLean, `TNLean/Algebra/ExpConjugation.lean` at commit `e41c3b63`, where it
   `low70.tex`, lines 804–811.
 * Hastings, arXiv:cond-mat/0508554v3, lines 856–877 and 1005–1009.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator

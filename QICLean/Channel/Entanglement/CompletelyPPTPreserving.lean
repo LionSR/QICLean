@@ -3,7 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.BipartiteChoi
+module
+
+public import QICLean.Channel.Entanglement.BipartiteChoi
+public import QICLean.Channel.Entanglement.Separable
+public import QICLean.Channel.Entanglement.SeparableOperation
+import QICLean.Channel.Entanglement.SeparableOperationPreservation
+import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
 # Separable operations and completely PPT-preserving maps via bipartite Choi states (CDKL 2001)
@@ -39,6 +45,8 @@ built directly over `QuantumInfo.bipartiteChoiFin` and QICLean's canonical `Matr
 * `QuantumInfo.SeparableOperation.isCompletelyPPTPreserving` — every `SeparableOperation` is
   completely PPT-preserving.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker
@@ -229,15 +237,8 @@ theorem extendWithAncillasFin_apply {dA dB dAout dBout : ℕ} (dA2 dB2 : ℕ)
 private theorem smul_omegaProj_apply {d : ℕ} (hd : 0 < d) (i j k l : Fin d) :
     ((d : ℂ) • Matrix.omegaProj d) (i, j) (k, l) =
       if i = j ∧ k = l then 1 else 0 := by
-  simp only [Matrix.smul_apply, Matrix.omegaProj_apply, Matrix.omegaVec_apply, smul_eq_mul]
-  by_cases h1 : i = j <;> by_cases h2 : k = l
-  · simp only [h1, h2, ↓reduceIte, and_self]
-    rw [MaximallyEntangled.omegaCoeff_eq_inv hd]
-    have hdne : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hd.ne'
-    field_simp [hdne]
-  · simp [h1, h2]
-  · simp [h1, h2]
-  · simp [h1, h2]
+  rw [Matrix.smul_apply, Matrix.omegaProj_apply_ite, smul_eq_mul, mul_ite, mul_zero,
+    mul_inv_cancel₀ (Nat.cast_ne_zero.2 hd.ne')]
 
 /-- **CDKL Eq. (4) operational Choi creation:** applying `Φ ⊗ id_{A₂ B₂}` to the separable product
 of local unnormalized maximally entangled ancilla states `(dA • Ω_{dA}) ⊗ (dB • Ω_{dB})` produces
@@ -383,8 +384,8 @@ CDKL Property (iii), Rains 2001, and KLC Appendix B (p3)) if both `Φ` and
 def IsCompletelyPPTPreserving {dA dB dAout dBout : ℕ}
     (Φ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ →ₗ[ℂ]
       Matrix (Fin dAout × Fin dBout) (Fin dAout × Fin dBout) ℂ) : Prop :=
-  IsKrausCP Φ ∧
-    IsKrausCP ((partialTransposeLeftLM dAout dBout) ∘ₗ Φ ∘ₗ (partialTransposeLeftLM dA dB))
+  IsCPMap Φ ∧
+    IsCPMap ((partialTransposeLeftLM dAout dBout) ∘ₗ Φ ∘ₗ (partialTransposeLeftLM dA dB))
 
 /-- Conjugating `Φ` by Alice partial transposes takes the Alice partial transpose of
 `bipartiteChoiFin Φ`. -/
@@ -416,8 +417,8 @@ theorem isCompletelyPPTPreserving_iff_posSemidef_and_isPPT_bipartiteChoiFin {dA 
       Matrix (Fin dAout × Fin dBout) (Fin dAout × Fin dBout) ℂ) :
     IsCompletelyPPTPreserving Φ ↔
       (bipartiteChoiFin Φ).PosSemidef ∧ Matrix.IsPPT (bipartiteChoiFin Φ) := by
-  rw [IsCompletelyPPTPreserving, ← bipartiteChoiFin_posSemidef_iff_isKrausCP,
-    ← bipartiteChoiFin_posSemidef_iff_isKrausCP, bipartiteChoiFin_partialTransposeLeft_conj,
+  rw [IsCompletelyPPTPreserving, ← bipartiteChoiFin_posSemidef_iff_isCPMap,
+    ← bipartiteChoiFin_posSemidef_iff_isCPMap, bipartiteChoiFin_partialTransposeLeft_conj,
     Matrix.IsPPT]
 
 /-- Every completely PPT-preserving map preserves the PPT property (CDKL Property (iii)). -/

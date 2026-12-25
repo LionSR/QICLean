@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
 import QICLean.Analysis.Real.ChebyshevFilter
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
-import QICLean.Analysis.TraceNorm.JordanSupport
 import QICLean.Spectral.Filter.Gaussian.SpectralGap
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Norm.ApproximateProjector
 
 /-!
 # Hermitian Chebyshev filters and isolated-energy projections
@@ -32,6 +35,8 @@ It also contains the following results.
 * `Matrix.IsHermitian.exists_chebyshev_ground_filter`: a Chebyshev filter from a unit ground vector
   and a global gap.
 -/
+
+@[expose] public section
 
 section ChebyshevSpectralFilter
 
@@ -215,14 +220,14 @@ theorem IsHermitian.exists_chebyshev_ground_filter
   have hPΓ : toEuclideanLin P Γ = Γ := by
     simp [P, toEuclideanLin_vecMulVec_star_self_apply, inner_self_eq_norm_sq_to_K, hΓ]
   have hKΓ : toEuclideanLin K Γ = Γ := by
-    simpa only [toEuclideanLin_mul, LinearMap.comp_apply, hPΓ] using
+    simpa only [toLpLin_mul_same, LinearMap.comp_apply, hPΓ] using
       congrArg (fun T : Matrix ι ι ℂ ↦ toEuclideanLin T Γ) hKPg
   refine ⟨p, hdegree, hp0, hKΓ, herr, ?_⟩
   intro ψ hψ horth
   have hPψ : toEuclideanLin P ψ = 0 := by
     simp [P, toEuclideanLin_vecMulVec_star_self_apply, horth]
   have hPKψ : ⟪Γ, toEuclideanLin K ψ⟫_ℂ • Γ = 0 := by
-    simpa only [toEuclideanLin_mul, LinearMap.comp_apply, P,
+    simpa only [toLpLin_mul_same, LinearMap.comp_apply, P,
       toEuclideanLin_vecMulVec_star_self_apply, hPψ] using
         congrArg (fun T : Matrix ι ι ℂ ↦ toEuclideanLin T ψ) hPgK
   have hΓne : Γ ≠ 0 := by

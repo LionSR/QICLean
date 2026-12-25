@@ -17,20 +17,20 @@ by absolute overlaps.
     including a zero-dimensional domain.
 \end{proof}
 
-\begin{lemma}[Norm of a principal submatrix]
+\begin{lemma}[Norm of a submatrix]
     \label{lem:principal_submatrix_norm}
-    \lean{Matrix.l2_opNorm_principal_submatrix_le}
+    \lean{Matrix.l2_opNorm_submatrix_le_of_injective}
     \leanok
-    Let $A:\C^n\to\C^n$ and let $e:I\hookrightarrow\{1,\ldots,n\}$
-    be an injective coordinate map. The corresponding principal matrix
-    satisfies $\|A_{e,e}\|\leq\|A\|$. No positivity or symmetry is required;
-    the index sets may be empty.
+    Let $A:\C^n\to\C^m$ and let $r:I\hookrightarrow\{1,\ldots,m\}$ and
+    $c:J\hookrightarrow\{1,\ldots,n\}$ be injective coordinate maps. The
+    submatrix $A_{r,c}$ satisfies $\|A_{r,c}\|\leq\|A\|$; the index sets
+    may be empty.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:frame_isometry_norm}
-    The coordinate inclusion $V:\C^I\to\C^n$ obeys $V^\dagger V=I$ and
-    $A_{e,e}=V^\dagger AV$. Hence
-    $\|A_{e,e}\|\leq\|V^\dagger\|\|A\|\|V\|\leq\|A\|$.
+    The coordinate inclusions $V_r:\C^I\to\C^m$ and $V_c:\C^J\to\C^n$ are
+    isometries and $A_{r,c}=V_r^\dagger AV_c$. Hence
+    $\|A_{r,c}\|\leq\|V_r^\dagger\|\|A\|\|V_c\|\leq\|A\|$.
 \end{proof}
 
 \begin{theorem}[Phase-sensitive frame perturbation]

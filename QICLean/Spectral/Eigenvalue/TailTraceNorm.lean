@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.KyFanNorm
-import QICLean.Analysis.TraceNorm.TraceDistance
+module
+
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+public import QICLean.Analysis.TraceNorm.TraceDistance
 import QICLean.Analysis.Optimization.TraceEffectTesting
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Spectral tails and trace-norm approximation
@@ -16,6 +18,8 @@ The finite-dimensional spectral estimate used in Schuch–Wolf–Verstraete–Ci
 Eq. (eps-lower): approximation by a matrix of rank at most `k` costs at least
 the sum of the eigenvalues discarded after the first `k`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 
@@ -27,9 +31,8 @@ private theorem tail_le_complement (hρ : ρ.PosSemidef) (hσ : σ.IsHermitian)
     (hrank : σ.rank ≤ k) (hk : k < n) :
     ∑ i ∈ Finset.Ico k n, hρ.isHermitian.descEigenvalue i ≤
       ((1 - hσ.supportProj) * ρ).trace.re := by
-  have hky := hρ.isHermitian.trace_mul_re_le_kyFanNorm
-    (by simpa using hrank.trans_lt hk) hσ.supportProj_isHermitian
-    hσ.supportProj_idem (by simp [hσ.supportProj_trace])
+  have hky := hρ.isHermitian.trace_mul_re_le_kyFanNorm hσ.supportProj_isHermitian
+    hσ.supportProj_idem (k := σ.rank) (by simp [hσ.supportProj_trace])
   have hmono := hρ.kyFanNorm_mono hrank
   have hsum : (∑ i ∈ Finset.range n, hρ.isHermitian.descEigenvalue i) = ρ.trace.re := by
     simpa only [Fintype.card_fin, IsHermitian.kyFanNorm] using
@@ -86,7 +89,7 @@ theorem IsHermitian.sum_descEigenvalue_tail_le_add_traceDistance
       (∑ i ∈ Finset.Ico k (Fintype.card ι), hσ.descEigenvalue i) + traceDistance ρ σ := by
   by_cases hk : k < Fintype.card ι
   · obtain ⟨P, hPh, hPi, hPtr, hPσ⟩ := hσ.exists_isProj_trace_eq_kyFanNorm k
-    have hPρ := hρ.trace_mul_re_le_kyFanNorm (by simpa using hk) hPh hPi
+    have hPρ := hρ.trace_mul_re_le_kyFanNorm hPh hPi
       (by simpa only [Fintype.card_fin, min_eq_left (Nat.cast_le.mpr hk.le :
         (k : ℝ) ≤ Fintype.card ι)] using hPtr)
     have hP : IsStarProjection P := ⟨hPi, hPh⟩
@@ -133,15 +136,5 @@ theorem IsHermitian.sum_descEigenvalue_tail_le_add_half_traceNorm
       (∑ i ∈ Finset.Ico k n, hσ.descEigenvalue i) + traceNorm (ρ - σ) / 2 := by
   simpa only [Fintype.card_fin, traceDistance_eq_traceNorm] using
     hρ.sum_descEigenvalue_tail_le_add_traceDistance hσ htrace k
-
-/-- Trace distance is half the full nuclear norm, independently of coordinates. -/
-theorem traceDistance_eq_rectangularTraceNorm
-    {ι : Type*} [Fintype ι] [DecidableEq ι] {ρ σ : Matrix ι ι ℂ}
-    (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) :
-    traceDistance ρ σ = rectangularTraceNorm (ρ - σ) / 2 := by
-  have h := traceDistance_submatrix_equiv (Fintype.equivFin ι).symm hρ hσ
-  rw [← h, traceDistance_eq_traceNorm, ← rectangularTraceNorm_square]
-  exact congrArg (fun x : ℝ ↦ x / 2)
-    (rectangularTraceNorm_reindex (Fintype.equivFin ι) (Fintype.equivFin ι) (ρ - σ))
 
 end Matrix

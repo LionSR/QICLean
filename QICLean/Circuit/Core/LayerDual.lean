@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Layer
-import QICLean.ManyBody.Sites.Partition
+module
+
+public import QICLean.Circuit.Core.Layer
+public import QICLean.ManyBody.Sites.Partition
 import QICLean.Analysis.Order.FiniteKroneckerOrder
 
 /-!
@@ -51,6 +53,8 @@ The factorization and order of finite tensor products give:
 * `QuantumCircuit.Layer.sum_prod_mul_prod`, `QuantumCircuit.Layer.map_matrixUnit_apply`: a layer
   cell by cell.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

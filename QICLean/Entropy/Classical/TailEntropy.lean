@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Classical.ProbabilityEntropy
+module
+
+public import QICLean.Entropy.Classical.ProbabilityEntropy
+public import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Algebra.Order.Field.GeomSum
-import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Analysis.Convex.SpecificFunctions.Pow
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Entropy under geometric tail constraints
@@ -50,6 +53,8 @@ directly.
   with `x = exp (-2/ξ')`.
 -/
 
+@[expose] public section
+
 section
 
 open scoped BigOperators
@@ -73,7 +78,7 @@ theorem probabilityEntropy_le_sum_mul_neg_log {Z : Type*} [Fintype Z] (p w : Z �
       have := mul_le_mul_of_nonneg_left hlog h.le
       have he : p z * (w z / p z - 1) = w z - p z := by field_simp
       rw [Real.negMulLog]
-      nlinarith
+      linarith
   have := Finset.sum_le_sum fun z (_ : z ∈ (univ : Finset Z)) ↦ hpt z
   rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, hsum] at this
   rw [probabilityEntropy]
@@ -105,7 +110,7 @@ theorem probabilityEntropy_le_of_geometric_tails {N K D : ℕ} (p : Fin N → �
   have h1x : 0 < 1 - x := by linarith
   have hlogx : Real.log x < 0 := Real.log_neg hx0 hx1
   have hlogD : 0 ≤ Real.log D := Real.log_nonneg (by linarith)
-  have hD2 : (3 : ℝ) ≤ (D : ℝ) ^ 2 - 1 := by nlinarith
+  have hD2 : (3 : ℝ) ≤ (D : ℝ) ^ 2 - 1 := by nlinarith only [hDr]
   have hlogD2 : 0 ≤ Real.log ((D : ℝ) ^ 2 - 1) := Real.log_nonneg (by linarith)
   have hγ0 : ∀ i, 0 ≤ γ i := by
     intro i; simp only [hγ]; split_ifs <;> linarith
@@ -135,7 +140,6 @@ theorem probabilityEntropy_le_of_geometric_tails {N K D : ℕ} (p : Fin N → �
       field_simp
     | succ M ih =>
       intro hM
-      have hMN : M < N := by omega
       rw [← Finset.sum_range_add_sum_Ico _ (hTmono.monotone (Nat.le_succ M)), ih (by omega)]
       have hfilter : ∀ a ∈ Ico (T M) (T (M + 1)),
           (range N).filter (fun i ↦ T i ≤ a) = range (M + 1) := by
@@ -255,7 +259,7 @@ theorem probabilityEntropy_le_of_scale_tails {N k D m : ℕ} (p : Fin N → ℝ)
   have hbound := probabilityEntropy_le_of_geometric_tails p hp hsum hK hD hx0 hx1 (fun n ↦ by
     have h := htail n
     rw [show k * D ^ (2 * (m + 1)) * D ^ (2 * n) = k * D ^ (2 * (m + 1 + n)) by ring]
-    rw [hx, ← Real.exp_nat_mul]
+    rw [hx, ← Real.exp_natCast_mul]
     convert h using 2
     push_cast
     ring)
@@ -263,16 +267,16 @@ theorem probabilityEntropy_le_of_scale_tails {N k D m : ℕ} (p : Fin N → ℝ)
   have hlogx : Real.log x = -(2 / ξ') := by rw [hx, Real.log_exp]
   have hDr : (2 : ℝ) ≤ D := by exact_mod_cast hD
   have hlogD : 0 ≤ Real.log D := Real.log_nonneg (by linarith)
-  have hlogD2 : 0 ≤ Real.log ((D : ℝ) ^ 2 - 1) := Real.log_nonneg (by nlinarith)
+  have hlogD2 : 0 ≤ Real.log ((D : ℝ) ^ 2 - 1) := Real.log_nonneg (by nlinarith only [hDr])
   -- `x / (1 - x) = 1 / (e^{2/ξ'} - 1) ≤ ξ'/2`, since `e^y - 1 ≥ y`.
   have hratio : x / (1 - x) ≤ ξ' / 2 := by
     have he : Real.exp (2 / ξ') * x = 1 := by
       rw [hx, ← Real.exp_add, add_neg_cancel, Real.exp_zero]
     have hey := Real.add_one_le_exp (2 / ξ')
     rw [div_le_iff₀ h1x]
-    have : 2 / ξ' * x ≤ 1 - x := by nlinarith
+    have : 2 / ξ' * x ≤ 1 - x := by nlinarith only [hx0, he, hey]
     have hξ2 : ξ' / 2 * (2 / ξ') = 1 := by field_simp
-    nlinarith
+    nlinarith only [hξ, hx0, this, hξ2]
   have hlogK : Real.log (k * D ^ (2 * (m + 1)) : ℕ) =
       Real.log k + (2 * m + 2) * Real.log D := by
     push_cast
@@ -287,7 +291,7 @@ theorem probabilityEntropy_le_of_scale_tails {N k D m : ℕ} (p : Fin N → ℝ)
   have hterm1 : x ^ 2 * (2 * Real.log D) / (1 - x) ≤ ξ' * Real.log D := by
     have : x ^ 2 / (1 - x) ≤ ξ' / 2 := by
       calc x ^ 2 / (1 - x) ≤ x / (1 - x) := by
-            gcongr; nlinarith
+            gcongr; nlinarith only [hx0, hx1]
         _ ≤ ξ' / 2 := hratio
     have := mul_le_mul_of_nonneg_right this (by positivity : 0 ≤ 2 * Real.log D)
     calc x ^ 2 * (2 * Real.log D) / (1 - x) = x ^ 2 / (1 - x) * (2 * Real.log D) := by ring
@@ -299,7 +303,7 @@ theorem probabilityEntropy_le_of_scale_tails {N k D m : ℕ} (p : Fin N → ℝ)
     calc 2 / ξ' * (x / (1 - x)) ≤ 2 / ξ' * (ξ' / 2) := by gcongr
       _ = 1 := by field_simp
   have hterm3 : x * Real.log ((D : ℝ) ^ 2 - 1) ≤ Real.log ((D : ℝ) ^ 2 - 1) := by
-    nlinarith
+    nlinarith only [hx1, hlogD2]
   rw [hlogK, hlogx] at hbound
   have hsplit : x * (Real.log ((D : ℝ) ^ 2 - 1) - -(2 / ξ')) +
       x ^ 2 * (2 * Real.log D - -(2 / ξ')) / (1 - x) =
@@ -343,16 +347,17 @@ theorem sum_rpow_le_card_rpow_mul_sum_rpow {ι : Type*} (s : Finset ι) (p : ι 
 
 /-- **Power sums under geometric tail constraints.** Let `p` be a nonnegative vector on `Fin N`
 of total mass at most one whose mass on the entries of index at least `K D^{2n}` is at most
-`x^{n+1}` for every `n`, with `K ≥ 1`, `D ≥ 2` and `x ≥ 0`. For `0 < α < 1` with
+`x^{n+1}` for every `n`, with `K ≥ 1` and `D ≥ 2`. For `0 < α < 1` with
 `r = (D²)^{1-α} x^α < 1`, `∑ p^α ≤ K^{1-α} / (1 - r)`.
 Hastings, arXiv:0705.2024v4, proof of Lemma 2, lines 397–405. -/
 theorem sum_rpow_le_of_geometric_tails {N K D : ℕ} (p : Fin N → ℝ) (hp : ∀ a, 0 ≤ p a)
-    (hsum : ∑ a, p a ≤ 1) (hK : 1 ≤ K) (hD : 2 ≤ D) {x α : ℝ} (hx : 0 ≤ x) (hα0 : 0 < α)
+    (hsum : ∑ a, p a ≤ 1) (hK : 1 ≤ K) (hD : 2 ≤ D) {x α : ℝ} (hα0 : 0 < α)
     (hα1 : α < 1) (hr : ((D : ℝ) ^ 2) ^ (1 - α) * x ^ α < 1)
     (htail : ∀ n : ℕ,
       ∑ a ∈ univ.filter (fun a : Fin N ↦ K * D ^ (2 * n) ≤ a.val), p a ≤ x ^ (n + 1)) :
     ∑ a, p a ^ α ≤ (K : ℝ) ^ (1 - α) / (1 - ((D : ℝ) ^ 2) ^ (1 - α) * x ^ α) := by
   classical
+  have hx : 0 ≤ x := by simpa using (sum_nonneg fun a _ ↦ hp a).trans (htail 0)
   set T : ℕ → ℕ := fun n ↦ K * D ^ (2 * n) with hT
   set r : ℝ := ((D : ℝ) ^ 2) ^ (1 - α) * x ^ α with hr_def
   have hTmono : StrictMono T := fun i j hij ↦
@@ -449,11 +454,11 @@ theorem sum_rpow_le_of_geometric_tails {N K D : ℕ} (p : Fin N → ℝ) (hp : �
 
 /-- **Rényi entropy under geometric tail constraints.** Let `p` be a probability vector on
 `Fin N` whose mass on the entries of index at least `K D^{2n}` is at most `x^{n+1}` for every
-`n`, with `K ≥ 1`, `D ≥ 2` and `x ≥ 0`. For `0 < α < 1` with `(D²)^{1-α} x^α < 1`, the Rényi
+`n`, with `K ≥ 1` and `D ≥ 2`. For `0 < α < 1` with `(D²)^{1-α} x^α < 1`, the Rényi
 entropy `(1 - α)⁻¹ ln ∑ p^α` is at most `ln K - ln(1 - (D²)^{1-α} x^α) / (1 - α)`.
 Hastings, arXiv:0705.2024v4, proof of Lemma 2, lines 397–410. -/
 theorem renyiEntropy_le_of_geometric_tails {N K D : ℕ} (p : Fin N → ℝ) (hp : ∀ a, 0 ≤ p a)
-    (hsum : ∑ a, p a = 1) (hK : 1 ≤ K) (hD : 2 ≤ D) {x α : ℝ} (hx : 0 ≤ x) (hα0 : 0 < α)
+    (hsum : ∑ a, p a = 1) (hK : 1 ≤ K) (hD : 2 ≤ D) {x α : ℝ} (hα0 : 0 < α)
     (hα1 : α < 1) (hr : ((D : ℝ) ^ 2) ^ (1 - α) * x ^ α < 1)
     (htail : ∀ n : ℕ,
       ∑ a ∈ univ.filter (fun a : Fin N ↦ K * D ^ (2 * n) ≤ a.val), p a ≤ x ^ (n + 1)) :
@@ -464,7 +469,7 @@ theorem renyiEntropy_le_of_geometric_tails {N K D : ℕ} (p : Fin N → ℝ) (hp
       Real.self_le_rpow_of_le_one (hp a)
         (hsum ▸ single_le_sum (fun b _ ↦ hp b) (mem_univ a)) hα1.le
     linarith
-  have hbound := sum_rpow_le_of_geometric_tails p hp hsum.le hK hD hx hα0 hα1 hr htail
+  have hbound := sum_rpow_le_of_geometric_tails p hp hsum.le hK hD hα0 hα1 hr htail
   have hKr : (0 : ℝ) < K := by exact_mod_cast hK
   have h1r : 0 < 1 - ((D : ℝ) ^ 2) ^ (1 - α) * x ^ α := by linarith
   have h1α : 0 < 1 - α := by linarith
@@ -499,11 +504,11 @@ theorem renyiEntropy_le_of_scale_tails {N k D m : ℕ} (p : Fin N → ℝ) (hp :
     ring
   have hK : 1 ≤ k * D ^ (2 * (m + 1)) :=
     Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by positivity))
-  have hbound := renyiEntropy_le_of_geometric_tails p hp hsum hK hD (Real.exp_pos _).le hα0 hα1
+  have hbound := renyiEntropy_le_of_geometric_tails p hp hsum hK hD hα0 hα1
     (hxα ▸ hconv) (fun n ↦ by
       have h := htail n
       rw [show k * D ^ (2 * (m + 1)) * D ^ (2 * n) = k * D ^ (2 * (m + 1 + n)) by ring]
-      rw [← Real.exp_nat_mul]
+      rw [← Real.exp_natCast_mul]
       convert h using 2
       push_cast
       ring)

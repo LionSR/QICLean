@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Isometry.CompressedPartialSwap
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Analysis.Isometry.CompressedPartialSwap
-import Mathlib.Analysis.Matrix.Order
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Projector-gap bounds on tensor products
@@ -37,6 +39,8 @@ is asserted. There is no subsystem-gap hypothesis or claim about interaction sup
 
 The proofs are original proofs from this paper passage; no upstream Lean proof is reused.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder
 

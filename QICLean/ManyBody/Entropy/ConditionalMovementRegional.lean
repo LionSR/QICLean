@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Conditional.MovementEstimate
-import QICLean.ManyBody.Entropy.Filter.Optimizer
+module
+
+public import QICLean.Entropy.Conditional.MovementEstimate
+public import QICLean.ManyBody.Sites.Placement.Basic
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
 # The conditional movement estimate on a lattice
@@ -28,6 +31,8 @@ The proofs are written independently; no Lean source was adapted.
 * `Entropy.regionalMovement_norm_le` — Lemma 5.1 for local lifts, and
   `Entropy.regionalMovement_norm_le_explicit` at the named constants.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix Kronecker ComplexOrder MatrixOrder
@@ -457,7 +462,7 @@ theorem regionalMovement_norm_le_explicit :
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) F))) := WithLp.toLp 2 (frameVector h θ)
   have hθ' : ‖θ'‖ = 1 := by
     rw [← hθ]
-    exact norm_toLp_comp_equiv (frameEquiv h).symm θ.ofLp
+    exact EuclideanSpace.norm_toLp_comp_equiv (frameEquiv h).symm θ.ofLp
   have hσ' := (posSemidef_submatrix_equiv (unionEquivXP h).symm).mpr hσ
   have hτ' := (posSemidef_submatrix_equiv (unionEquivXY h).symm).mpr hτ
   have key := conditionalMovement_norm_le_explicit θ' hθ'
@@ -473,7 +478,7 @@ theorem regionalMovement_norm_le_explicit :
     congr 2
     funext v
     simp
-  rw [hvec, norm_toLp_comp_equiv] at key
+  rw [hvec, EuclideanSpace.norm_toLp_comp_equiv] at key
   exact key
 
 /-- **Lemma 5.1 for local lifts** (`04-conditional.tex`, lines 118–135, in the form used in

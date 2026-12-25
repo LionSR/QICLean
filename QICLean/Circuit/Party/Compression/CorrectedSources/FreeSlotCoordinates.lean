@@ -3,8 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.CorrectedSources.SelectivePreparation
-import QICLean.Circuit.Party.Compression.SourceReplacement.PreparedMatrix
+module
+
+public import QICLean.Circuit.Party.Compression.CorrectedSources.SelectivePreparation
 
 /-!
 # Coordinates of a selectively prepared source system
@@ -17,6 +18,8 @@ The slot labels remain those of the original inventory.
 Source: polynomial-PEPS, Theorem 5.2, `04-compression.tex`, lines 409–434.
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 
 namespace QuantumCircuit.Party.SourceInventory
@@ -24,10 +27,10 @@ namespace QuantumCircuit.Party.SourceInventory
 variable {P : Type} [DecidableEq P]
 
 /-- The indices selected by a mask. -/
-private abbrev FreeIndex {n : ℕ} (f : Fin n → Bool) := {i : Fin n // f i = true}
+abbrev FreeIndex {n : ℕ} (f : Fin n → Bool) := {i : Fin n // f i = true}
 
 /-- When the first index is not selected, the selected indices are those of the tail. -/
-private def freeIndex_of_head_false {n : ℕ} (f : Fin (n + 1) → Bool) (h : f 0 = false) :
+def freeIndex_of_head_false {n : ℕ} (f : Fin (n + 1) → Bool) (h : f 0 = false) :
     FreeIndex (fun i ↦ f i.succ) ≃ FreeIndex f where
   toFun i := ⟨i.val.succ, i.property⟩
   invFun i := Fin.cases (motive := fun j ↦ f j = true → FreeIndex (fun i ↦ f i.succ))
@@ -42,7 +45,7 @@ private def freeIndex_of_head_false {n : ℕ} (f : Fin (n + 1) → Bool) (h : f 
 
 /-- When the first index is selected, the selected indices are the first one and those of the
 tail. -/
-private def freeIndex_of_head_true {n : ℕ} (f : Fin (n + 1) → Bool) (h : f 0 = true) :
+def freeIndex_of_head_true {n : ℕ} (f : Fin (n + 1) → Bool) (h : f 0 = true) :
     Unit ⊕ FreeIndex (fun i ↦ f i.succ) ≃ FreeIndex f where
   toFun := Sum.elim (fun _ ↦ ⟨0, h⟩) (fun i ↦ ⟨i.val.succ, i.property⟩)
   invFun i := Fin.cases (motive := fun j ↦ f j = true → Unit ⊕ FreeIndex (fun i ↦ f i.succ))
@@ -53,14 +56,14 @@ private def freeIndex_of_head_true {n : ℕ} (f : Fin (n + 1) → Bool) (h : f 0
     induction i using Fin.cases <;> rfl
 
 /-- Coordinates at the selected indices when the first index is not selected. -/
-private def freeCoords_of_head_false {n : ℕ} (f : Fin (n + 1) → Bool)
+def freeCoords_of_head_false {n : ℕ} (f : Fin (n + 1) → Bool)
     (A : Fin (n + 1) → Type) (h : f 0 = false) :
     (∀ i : FreeIndex (fun i ↦ f i.succ), A i.val.succ) ≃ (∀ i : FreeIndex f, A i.val) :=
   Equiv.piCongrLeft (fun i : FreeIndex f ↦ A i.val) (freeIndex_of_head_false f h)
 
 /-- Coordinates at the selected indices when the first index is selected: the first coordinate
 and those of the tail. -/
-private def freeCoords_of_head_true {n : ℕ} (f : Fin (n + 1) → Bool)
+def freeCoords_of_head_true {n : ℕ} (f : Fin (n + 1) → Bool)
     (A : Fin (n + 1) → Type) (h : f 0 = true) :
     (A 0 × (∀ i : FreeIndex (fun i ↦ f i.succ), A i.val.succ)) ≃ (∀ i : FreeIndex f, A i.val) :=
   let e := freeIndex_of_head_true f h

@@ -3,10 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import QICLean.Init.EmptyIndex
 import Mathlib.LinearAlgebra.Determinant
-import Mathlib.LinearAlgebra.Eigenspace.Basic
-import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.RingTheory.LocalRing.Basic
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -32,6 +36,8 @@ paragraph "Entanglement spectrum and edge modes").
 Moved from TNLean, `TNLean/Algebra/AnticommutingEvenDimension.lean` at commit
 `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Module
 

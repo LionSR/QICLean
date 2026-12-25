@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Classical.ProbabilityEntropy
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+module
+
+public import QICLean.Entropy.Classical.ProbabilityEntropy
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 
 /-!
 # Entropy from concentration on a finite set
@@ -21,6 +23,8 @@ arXiv:0705.0292v2, lines 278–305. That passage uses Audenaert's inequality.
 The estimates here do not assume that the weights are strictly positive.
 Empty parts are included, with the convention `Real.log 0 = 0`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -88,6 +92,6 @@ theorem probabilityEntropy_le_log_card_add_tail {Z : Type*} [Fintype Z]
   have hsecond := mul_le_mul_of_nonneg_left hlogc ht
   have hthird := mul_le_mul_of_nonneg_right hε (Real.log_natCast_nonneg (Fintype.card Z))
   have hbinary := Real.binEntropy_le_log_two (p := ∑ z ∈ sᶜ, p z)
-  nlinarith only [hbound, hfirst, hsecond, hthird, hbinary]
+  linarith only [hbound, hfirst, hsecond, hthird, hbinary]
 
 end Entropy

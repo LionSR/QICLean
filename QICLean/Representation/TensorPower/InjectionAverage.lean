@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.TensorPower.Action
+module
+
+public import QICLean.Representation.TensorPower.Action
 import QICLean.Analysis.Norm.RootChannel
 import QICLean.Analysis.Norm.L2OpNormReindex
 
@@ -37,6 +39,8 @@ for every `j`, `Tr[(σ ⊗ G) U(π_ι)] = Tr[σ G_ι]`: this is the partial-trac
   Lemma 6.4 (`lem:symbol`), section file `05-replicas.tex`, lines 712–737.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation Finset
 open scoped Kronecker Matrix.Norms.L2Operator
@@ -106,7 +110,7 @@ theorem placeOp_one (ι : Fin m ↪ Fin k) : placeOp ι (1 : Matrix (Fin m → �
 /-- `‖G_ι‖ ≤ ‖G‖` in the operator norm. -/
 theorem l2_opNorm_placeOp_le (ι : Fin m ↪ Fin k) (G : Matrix (Fin m → Ω) (Fin m → Ω) ℂ) :
     ‖placeOp ι G‖ ≤ ‖G‖ := by
-  rw [placeOp, l2_opNorm_reindex_equiv]
+  rw [placeOp, l2_opNorm_reindex]
   exact l2_opNorm_kronecker_one_le G
 
 /-- **Injection average** (`05-replicas.tex`, lines 714–716): `𝒯_{k,m}(G)` is the average of `G_ι`

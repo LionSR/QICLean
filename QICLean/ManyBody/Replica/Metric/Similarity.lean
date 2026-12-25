@@ -3,10 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Representation.Permutation.SchurSurprisal
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import QICLean.ManyBody.Replica.Metric.MarkedRatio
+public import QICLean.ManyBody.Sites.Support
 import QICLean.ManyBody.Replica.Metric.MarkedRatioInverse
 import QICLean.ManyBody.Replica.SiteOp
-import QICLean.ManyBody.Entropy.Filter.Optimizer
 import QICLean.Analysis.Order.PosSemidefCommute
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+import QICLean.ManyBody.Sites.RegionUnion
+import QICLean.Representation.TensorPower.MergeMoment
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # Similarity transforms of copy means by the partition metric
@@ -35,7 +45,9 @@ The proofs are written from the paper; no Lean source was adapted.
 * `TensorPower.exists_norm_markedSimilarity_mulVec_le` — `‖O_k z‖ ≤ C ‖z‖` on `𝒮_k`.
 -/
 
-open Matrix PermutationRepresentation Entropy
+@[expose] public section
+
+open Matrix PermutationRepresentation
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 open ManyBody (regionUnionEquiv)
 
@@ -98,50 +110,6 @@ theorem _root_.ManyBody.IsSupportedOn.exists_sum_mul
     simp only [A, B, smul_mul_assoc]
 
 end Entropy
-
-namespace PermutationRepresentation
-
-variable {G H X : Type*} [Group G] [Fintype G] [Group H] [Fintype H] [Fintype X]
-  [DecidableEq X]
-
-/-- Label observables of pointwise-commuting actions commute. -/
-theorem commute_labelObservable_of_commute (φ : G →* Equiv.Perm X) (ψ : H →* Equiv.Perm X)
-    (h : ∀ g g', Commute (φ g) (ψ g')) (f : IrrepLabel G → ℝ) (f' : IrrepLabel H → ℝ) :
-    Commute (labelObservable φ f) (labelObservable ψ f') := by
-  rw [labelObservable_eq_groupAlgebraRep, labelObservable_eq_groupAlgebraRep]
-  exact commute_groupAlgebraRep_of_commute φ ψ h _ _
-
-theorem labelObservable_mul_inv {φ : G →* Equiv.Perm X} {f : IrrepLabel G → ℝ}
-    (hf : ∀ l, f l ≠ 0) : labelObservable φ f * labelObservable φ (fun l => (f l)⁻¹) = 1 := by
-  rw [labelObservable_eq_hom, labelObservable_eq_hom, ← map_mul,
-    ← map_one (isOrthogonalResolution_labelProj φ).hom]
-  congr 1
-  ext l
-  simp [hf l]
-
-theorem labelObservable_inv_mul' {φ : G →* Equiv.Perm X} {f : IrrepLabel G → ℝ}
-    (hf : ∀ l, f l ≠ 0) : labelObservable φ (fun l => (f l)⁻¹) * labelObservable φ f = 1 := by
-  rw [labelObservable_eq_hom, labelObservable_eq_hom, ← map_mul,
-    ← map_one (isOrthogonalResolution_labelProj φ).hom]
-  congr 1
-  ext l
-  simp [hf l]
-
-/-- The inverse of a label observable with nonzero values is the label observable of the
-reciprocal. -/
-theorem labelObservable_inv (φ : G →* Equiv.Perm X) {f : IrrepLabel G → ℝ}
-    (hf : ∀ l, f l ≠ 0) : (labelObservable φ f)⁻¹ = labelObservable φ fun l => (f l)⁻¹ :=
-  Matrix.inv_eq_left_inv (labelObservable_inv_mul' hf)
-
-theorem labelObservable_mul_inv_self (φ : G →* Equiv.Perm X) {f : IrrepLabel G → ℝ}
-    (hf : ∀ l, f l ≠ 0) : labelObservable φ f * (labelObservable φ f)⁻¹ = 1 := by
-  rw [labelObservable_inv φ hf]; exact labelObservable_mul_inv hf
-
-theorem labelObservable_inv_mul_self (φ : G →* Equiv.Perm X) {f : IrrepLabel G → ℝ}
-    (hf : ∀ l, f l ≠ 0) : (labelObservable φ f)⁻¹ * labelObservable φ f = 1 := by
-  rw [labelObservable_inv φ hf]; exact labelObservable_inv_mul' hf
-
-end PermutationRepresentation
 
 namespace TensorPower
 
@@ -351,20 +319,6 @@ theorem commute_labelObservable_first {m : ℕ} (Q : Finset V)
   rw [← labelObservable_eq_groupAlgebraRep] at h
   simpa only [permOp_apply, MonoidHom.comp_apply] using h.symm
 
-omit [∀ v, NeZero (n v)] in
-/-- Label observables of the first copies of disjoint subsystems commute with those of all
-copies. -/
-theorem commute_labelObservable_first_of_disjoint {m : ℕ} {Q Q' : Finset V} (h : Disjoint Q Q')
-    (f : IrrepLabel (Equiv.Perm (Fin (m + 1))) → ℝ) (f' : IrrepLabel (Equiv.Perm (Fin m)) → ℝ) :
-    Commute (labelObservable (subsystemPerm (m + 1) (fun v => Fin (n v)) Q) f)
-      (labelObservable ((subsystemPerm (m + 1) (fun v => Fin (n v)) Q').comp
-        (firstCopies m)) f') :=
-  commute_labelObservable_of_commute _ _
-    (fun g g' => by
-      simpa only [MonoidHom.comp_apply] using
-        commute_subsystemPerm_of_disjoint (m + 1) (fun v => Fin (n v)) h g (firstCopies m g'))
-    f f'
-
 /-- **Conjugation of a product on the last copy** (`05-replicas.tex`, lines 668–683): for `b`
 supported on `Y` and `a` supported on `P`, with `P, Y` disjoint,
 `W_Y^{-1} W_P (b a)^{(k)} W_P^{-1} W_Y = (R_Y^{-1} b^{(k)} R_Y)(R_P a^{(k)} R_P^{-1})`. -/
@@ -385,8 +339,8 @@ theorem replicaMetric_conj_siteOp_mul {t : ℝ} (ht : 0 ≤ t) (m : ℕ) {P Y : 
   have hw' : ∀ l, replicaLabelWeight (k := m) (fun v => Fin (n v)) t l ≠ 0 :=
     fun l => (replicaLabelWeight_pos _ ht l).ne'
   -- Names for the six operators.
-  set WP := replicaMetric (fun v => Fin (n v)) t (m + 1) P with hWP
-  set WY := replicaMetric (fun v => Fin (n v)) t (m + 1) Y with hWY
+  set WP := replicaMetric (fun v => Fin (n v)) t (m + 1) P
+  set WY := replicaMetric (fun v => Fin (n v)) t (m + 1) Y
   set VP := replicaMetricFirst (fun v => Fin (n v)) t m P with hVP
   set VY := replicaMetricFirst (fun v => Fin (n v)) t m Y with hVY
   set a' := siteOp (Fin.last m) a
@@ -398,10 +352,6 @@ theorem replicaMetric_conj_siteOp_mul {t : ℝ} (ht : 0 ≤ t) (m : ℕ) {P Y : 
   have hVPi : VP⁻¹ = labelObservable ((subsystemPerm (m + 1) (fun v => Fin (n v)) P).comp
       (firstCopies m)) fun l => (replicaLabelWeight (fun v => Fin (n v)) t l)⁻¹ :=
     labelObservable_inv _ hw'
-  have hVYi : VY⁻¹ = labelObservable ((subsystemPerm (m + 1) (fun v => Fin (n v)) Y).comp
-      (firstCopies m)) fun l => (replicaLabelWeight (fun v => Fin (n v)) t l)⁻¹ :=
-    labelObservable_inv _ hw'
-  -- Invertibility.
   have hVP1 : VP⁻¹ * VP = 1 := labelObservable_inv_mul_self _ hw'
   have hVY1 : VY * VY⁻¹ = 1 := labelObservable_mul_inv_self _ hw'
   have hVP2 : VP * VP⁻¹ = 1 := labelObservable_mul_inv_self _ hw'
@@ -409,8 +359,6 @@ theorem replicaMetric_conj_siteOp_mul {t : ℝ} (ht : 0 ≤ t) (m : ℕ) {P Y : 
   have hWY1 : WY⁻¹ * WY = 1 := labelObservable_inv_mul_self _ hw
   -- Commutations.
   have c1 : Commute WP b' := commute_labelObservable_siteOp_of_disjoint hb hPY _ _
-  have c1' : Commute WP⁻¹ b' := by
-    rw [hWPi]; exact commute_labelObservable_siteOp_of_disjoint hb hPY _ _
   have c2 : Commute WY a' := commute_labelObservable_siteOp_of_disjoint ha hPY.symm _ _
   have c3 : Commute WY WP := commute_labelObservable_of_commute _ _
     (commute_subsystemPerm_of_disjoint (m + 1) _ hPY.symm) _ _
@@ -428,15 +376,9 @@ theorem replicaMetric_conj_siteOp_mul {t : ℝ} (ht : 0 ≤ t) (m : ℕ) {P Y : 
   have hRP : markedRatio (fun v => Fin (n v)) t m P = WP * VP⁻¹ := rfl
   have hRY : markedRatio (fun v => Fin (n v)) t m Y = WY * VY⁻¹ := rfl
   have hRPi : (markedRatio (fun v => Fin (n v)) t m P)⁻¹ = VP * WP⁻¹ := by
-    refine Matrix.inv_eq_left_inv ?_
-    rw [hRP]
-    calc VP * WP⁻¹ * (WP * VP⁻¹) = VP * (WP⁻¹ * WP) * VP⁻¹ := by simp only [mul_assoc]
-      _ = 1 := by rw [hWP1, mul_one, hVP2]
+    rw [hRP, Matrix.mul_inv_rev, Matrix.inv_eq_left_inv hVP2]
   have hRYi : (markedRatio (fun v => Fin (n v)) t m Y)⁻¹ = VY * WY⁻¹ := by
-    refine Matrix.inv_eq_left_inv ?_
-    rw [hRY]
-    calc VY * WY⁻¹ * (WY * VY⁻¹) = VY * (WY⁻¹ * WY) * VY⁻¹ := by simp only [mul_assoc]
-      _ = 1 := by rw [hWY1, mul_one, hVY1]
+    rw [hRY, Matrix.mul_inv_rev, Matrix.inv_eq_left_inv hVY1]
   have eP : markedRatio (fun v => Fin (n v)) t m P * a' *
       (markedRatio (fun v => Fin (n v)) t m P)⁻¹ = WP * a' * WP⁻¹ := by
     rw [hRPi, hRP]
@@ -474,9 +416,9 @@ theorem markedSimilarity_succ_eq {t : ℝ} (ht0 : 0 ≤ t) (m : ℕ) {P Y F : Fi
             replicaMetric (fun v => Fin (n v)) t (m + 1) Y) := by
   have hw : ∀ l, replicaLabelWeight (k := m + 1) (fun v => Fin (n v)) t l ≠ 0 :=
     fun l => (replicaLabelWeight_pos _ ht0 l).ne'
-  set WP := replicaMetric (fun v => Fin (n v)) t (m + 1) P with hWP
+  set WP := replicaMetric (fun v => Fin (n v)) t (m + 1) P
   set WF := replicaMetric (fun v => Fin (n v)) t (m + 1) F with hWF
-  set WY := replicaMetric (fun v => Fin (n v)) t (m + 1) Y with hWY
+  set WY := replicaMetric (fun v => Fin (n v)) t (m + 1) Y
   have hWPi : WP⁻¹ = labelObservable (subsystemPerm (m + 1) (fun v => Fin (n v)) P)
       fun l => (replicaLabelWeight (fun v => Fin (n v)) t l)⁻¹ := labelObservable_inv _ hw
   have hWP1 : WP * WP⁻¹ = 1 := labelObservable_mul_inv_self _ hw
@@ -611,9 +553,6 @@ theorem exists_norm_markedSimilarity_mulVec_le {t : ℝ} (ht0 : 0 < t) (ht1 : t 
   have hRherm : ∀ Q, (markedRatio (fun v => Fin (n v)) t m Q).IsHermitian := fun Q => by
     rw [markedRatio_eq_hom _ ht0.le]
     exact (isOrthogonalResolution_branch m Q).isHermitian_hom (isHermitian_branch _ m Q) _
-  have hRiherm : ∀ Q, ((markedRatio (fun v => Fin (n v)) t m Q)⁻¹).IsHermitian := fun Q => by
-    rw [markedRatio_inv_eq_hom _ ht0.le]
-    exact (isOrthogonalResolution_branch m Q).isHermitian_hom (isHermitian_branch _ m Q) _
   have hCR0 : 0 ≤ CR := (norm_nonneg _).trans (hCR m P)
   have hstep : ∀ (Q : Finset V) (c : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
       (x : Config (m + 1) (fun v => Fin (n v)) → ℂ),
@@ -645,7 +584,7 @@ theorem exists_norm_markedSimilarity_mulVec_le {t : ℝ} (ht0 : 0 < t) (ht1 : t 
     set RY := markedRatio (fun v => Fin (n v)) t m Y
     have hadj : (RY⁻¹ * siteOp (Fin.last m) (b i) * RY)ᴴ =
         RY * siteOp (Fin.last m) (b i)ᴴ * RY⁻¹ := by
-      rw [conjTranspose_mul, conjTranspose_mul, (hRherm Y).eq, (hRiherm Y).eq,
+      rw [conjTranspose_mul, conjTranspose_mul, (hRherm Y).eq, (hRherm Y).inv.eq,
         conjTranspose_siteOp, mul_assoc]
     rw [← mulVec_mulVec, dotProduct_mulVec, ← conjTranspose_conjTranspose
       (RY⁻¹ * siteOp (Fin.last m) (b i) * RY), ← star_mulVec, hadj]
@@ -669,7 +608,7 @@ theorem exists_norm_markedSimilarity_mulVec_le {t : ℝ} (ht0 : 0 < t) (ht1 : t 
   rcases (norm_nonneg ((EuclideanSpace.equiv _ ℂ).symm u)).eq_or_lt with hu0 | hu0
   · rw [← hu0]; positivity
   · have : ‖(EuclideanSpace.equiv _ ℂ).symm u‖ ≤ C * ‖(EuclideanSpace.equiv _ ℂ).symm z‖ := by
-      nlinarith
+      nlinarith only [hsq, hu0]
     exact this.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hz0)
 
 end TensorPower
@@ -706,6 +645,95 @@ variable {F : Type*} [Fintype F] [DecidableEq F]
   (ι : F → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
   [∀ f, Nonempty (ι f)]
 
+/-- **The squared metric factor and its inverse are the signed label exponentials up to a
+polynomial.** For three regions `A`, `B`, `D` whose Schur-label projections commute, every
+matrix below is a function of the three labels; each label weight is `dim^{-t}` up to a power of
+`k + 2`, so on each triple of labels that occurs the logarithm of
+`(w_A⁻¹ w_B⁻¹ w_D)²` differs from `2t (log dim_A + log dim_B - log dim_D)` by `O(log (k + 2))`.
+
+Source: OpenAI, *A two-dimensional area law from a global spectral gap*, `05-replicas.tex`,
+Lemma 6.2, `replicas:W-comparison`, lines 305–316, revision
+`adc7f1241b42e322a6451854ab7e4b4c146bf78a`. -/
+theorem exists_replicaMetric_square_and_inv_le_exp {t : ℝ} (ht : 0 < t) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (A B D : Finset F),
+      (∀ α β, Commute (labelProj (subsystemPerm k ι A) α) (labelProj (subsystemPerm k ι B) β)) →
+      (∀ α β, Commute (labelProj (subsystemPerm k ι A) α) (labelProj (subsystemPerm k ι D) β)) →
+      (∀ α β, Commute (labelProj (subsystemPerm k ι B) α) (labelProj (subsystemPerm k ι D) β)) →
+      let W := replicaMetric ι t k
+      let L := fun Q : Finset F ↦ labelEntropy (subsystemPerm k ι Q)
+      ((W A)⁻¹ * (W B)⁻¹ * W D) ^ 2 ≤
+          ((((k : ℝ) + 2) ^ C : ℝ) : ℂ) •
+            NormedSpace.exp (((2 * t : ℝ) : ℂ) • (L A + L B - L D)) ∧
+        (((W A)⁻¹ * (W B)⁻¹ * W D) ^ 2)⁻¹ ≤
+          ((((k : ℝ) + 2) ^ C : ℝ) : ℂ) •
+            NormedSpace.exp (((-(2 * t) : ℝ) : ℂ) • (L A + L B - L D)) := by
+  classical
+  obtain ⟨C₀, hC₀, hweight⟩ := exists_abs_log_replicaLabelWeight_add_le ι ht
+  refine ⟨6 * C₀, by positivity, fun k A B D hAB hAD hBD ↦ ?_⟩
+  intro W L
+  let P := fun Q ↦ labelProj (subsystemPerm k ι Q)
+  obtain ⟨R, hHerm, hRA, hRB, hRD⟩ := exists_labelResolution_three hAB hAD hBD
+  let w := replicaLabelWeight ι t (k := k)
+  have hw (l : IrrepLabel (Equiv.Perm (Fin k))) : 0 < w l := replicaLabelWeight_pos ι ht.le l
+  -- the squared factor, its inverse and the exponentials are functions of the three labels
+  let q := fun p : (IrrepLabel (Equiv.Perm (Fin k)) × IrrepLabel (Equiv.Perm (Fin k))) ×
+    IrrepLabel (Equiv.Perm (Fin k)) ↦ ((w p.1.1)⁻¹ * (w p.1.2)⁻¹ * w p.2) ^ 2
+  have hqpos (p) : 0 < q p :=
+    pow_pos (mul_pos (mul_pos (inv_pos.mpr (hw _)) (inv_pos.mpr (hw _))) (hw _)) 2
+  have hq : ((W A)⁻¹ * (W B)⁻¹ * W D) ^ 2 = R.hom fun p ↦ (q p : ℂ) := by
+    have hinv (Q : Finset F) : (W Q)⁻¹ =
+        labelObservable (subsystemPerm k ι Q) fun l ↦ (w l)⁻¹ :=
+      labelObservable_inv _ fun l ↦ (hw l).ne'
+    rw [hinv, hinv]
+    simp only [W, replicaMetric, labelObservable_eq_hom, ← hRA, ← hRB, ← hRD, ← map_mul,
+      ← map_pow]
+    exact congrArg R.hom (funext fun p ↦ by simp [q, w])
+  have hqinv : (((W A)⁻¹ * (W B)⁻¹ * W D) ^ 2)⁻¹ = R.hom fun p ↦ (((q p)⁻¹ : ℝ) : ℂ) := by
+    refine Matrix.inv_eq_left_inv ?_
+    rw [hq, ← map_mul, ← map_one R.hom]
+    refine congrArg R.hom (funext fun p ↦ ?_)
+    simp only [Pi.mul_apply, Pi.one_apply]
+    rw [← Complex.ofReal_mul, inv_mul_cancel₀ (hqpos p).ne', Complex.ofReal_one]
+  let g := fun p : (IrrepLabel (Equiv.Perm (Fin k)) × IrrepLabel (Equiv.Perm (Fin k))) ×
+    IrrepLabel (Equiv.Perm (Fin k)) ↦
+      Real.log p.1.1.dim + Real.log p.1.2.dim - Real.log p.2.dim
+  have hG : L A + L B - L D = R.hom fun p ↦ (g p : ℂ) := by
+    simp only [L, labelEntropy, labelObservable_eq_hom, ← hRA, ← hRB, ← hRD, ← map_add, ← map_sub]
+    exact congrArg R.hom (funext fun p ↦ by simp [g])
+  have hexp (s : ℝ) : NormedSpace.exp ((s : ℂ) • (L A + L B - L D)) =
+      R.hom fun p ↦ (Real.exp (s * g p) : ℂ) := by
+    simp only [hG, ← map_smul, R.exp_hom, Pi.smul_apply, smul_eq_mul, ← Complex.ofReal_mul,
+      Complex.ofReal_exp]
+  -- an inequality of the coefficients on the triples of labels that occur is one of matrices
+  have hle (f : _ → ℝ) (s : ℝ) (hfpos : ∀ p, 0 < f p)
+      (hf : ∀ p, P A p.1.1 * P B p.1.2 * P D p.2 ≠ 0 →
+        Real.log (f p) ≤ 6 * C₀ * Real.log ((k : ℝ) + 2) + s * g p) :
+      R.hom (fun p ↦ (f p : ℂ)) ≤ ((((k : ℝ) + 2) ^ (6 * C₀) : ℝ) : ℂ) •
+        NormedSpace.exp ((s : ℂ) • (L A + L B - L D)) := by
+    have hpos := (R.posSemidef_hom_of_ne_zero hHerm
+      (f := fun p ↦ ((k : ℝ) + 2) ^ (6 * C₀) * Real.exp (s * g p) - f p) fun p hp ↦ by
+        rw [sub_nonneg, Real.rpow_def_of_pos (by positivity), ← Real.exp_add,
+          ← Real.log_le_iff_le_exp (hfpos p), mul_comm (Real.log _)]
+        exact hf p hp).nonneg
+    rw [hexp, ← sub_nonneg, ← map_smul, ← map_sub]
+    convert hpos using 2
+    funext p
+    simp
+  have hlog (p) (hp : P A p.1.1 * P B p.1.2 * P D p.2 ≠ 0) :
+      |Real.log (q p) - 2 * t * g p| ≤ 6 * C₀ * Real.log ((k : ℝ) + 2) := by
+    have h₁ := abs_le.mp (hweight k A p.1.1 (left_ne_zero_of_mul (left_ne_zero_of_mul hp)))
+    have h₂ := abs_le.mp (hweight k B p.1.2 (right_ne_zero_of_mul (left_ne_zero_of_mul hp)))
+    have h₃ := abs_le.mp (hweight k D p.2 (right_ne_zero_of_mul hp))
+    simp only [q, g, Real.log_pow,
+      Real.log_mul (mul_pos (inv_pos.mpr (hw p.1.1)) (inv_pos.mpr (hw p.1.2))).ne' (hw p.2).ne',
+      Real.log_mul (inv_pos.mpr (hw p.1.1)).ne' (inv_pos.mpr (hw p.1.2)).ne', Real.log_inv,
+      Nat.cast_ofNat, w]
+    exact abs_le.mpr ⟨by linarith only [h₁.2, h₂.2, h₃.1], by linarith only [h₁.1, h₂.1, h₃.2]⟩
+  rw [hqinv, hq]
+  exact ⟨hle q _ hqpos fun p hp ↦ by linarith only [(abs_le.mp (hlog p hp)).2],
+    hle _ _ (fun p ↦ inv_pos.mpr (hqpos p)) fun p hp ↦ by
+      rw [Real.log_inv]; linarith only [(abs_le.mp (hlog p hp)).1]⟩
+
 /-- The squared metric factor on the Bell-restricted regions is bounded by
 its signed label exponential, up to a polynomial in the copy number. The
 same original full-system family defines all three replica weights. The
@@ -726,130 +754,82 @@ theorem exists_replicaPinnedFactor_le_exp {t : ℝ} (ht : 0 < t) :
       ((W U)⁻¹ * (W (U ∪ Y))⁻¹ * W Y) ^ 2 ≤
         ((((k : ℝ) + 2) ^ C : ℝ) : ℂ) •
           NormedSpace.exp (((2 * t : ℝ) : ℂ) • (L U + L (U ∪ Y) - L Y)) := by
+  obtain ⟨C, hC, h⟩ := exists_replicaMetric_square_and_inv_le_exp ι ht
+  exact ⟨C, hC, fun k U Y hUY ↦ (h k U (U ∪ Y) Y
+    (commute_labelProj_subsystemPerm_of_subset ι k Finset.subset_union_left)
+    (commute_labelProj_subsystemPerm_of_disjoint ι k hUY)
+    fun α β ↦ (commute_labelProj_subsystemPerm_of_subset ι k Finset.subset_union_right β α).symm).1⟩
+
+/-- A single polynomial bounds the actual replica metric and its inverse on
+every closed Schur-label cutoff. The exponent depends on the original full
+system and on t, but not on the copy number, subsystem, or cutoff threshold.
+The case of zero copies and negative thresholds is included.
+
+Source: OpenAI area-law manuscript, Lemma 6.2, `replicas:W-comparison`,
+`05-replicas.tex`, lines 305–316; rough upper comparison,
+`07-comparators.tex`, lines 367–373. -/
+theorem exists_replicaMetric_cutoff_norm_bound
+    {F : Type*} [Fintype F] [DecidableEq F]
+    (ι : F → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
+    [∀ f, Nonempty (ι f)] {t : ℝ} (ht : 0 < t) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (Q : Finset F),
+      ‖replicaMetric ι t k Q‖ ≤ ((k : ℝ) + 2) ^ C ∧
+      ∀ T : ℝ,
+        ‖(replicaMetric ι t k Q)⁻¹ * labelCutoff (subsystemPerm k ι Q) T‖ ≤
+          ((k : ℝ) + 2) ^ C * Real.exp (t * T) := by
   classical
-  obtain ⟨C₀, hC₀, hweight⟩ := exists_abs_log_replicaLabelWeight_add_le ι ht
-  refine ⟨6 * C₀, by positivity, ?_⟩
-  intro k U Y hUY W L
-  let R := ((isOrthogonalResolution_labelProj (subsystemPerm k ι U)).prod
-    (isOrthogonalResolution_labelProj (subsystemPerm k ι (U ∪ Y)))
-    (fun α β ↦ commute_labelProj_subsystemPerm_of_subset ι k
-      Finset.subset_union_left α β)).prod
-    (isOrthogonalResolution_labelProj (subsystemPerm k ι Y))
-    (fun ab γ ↦
-      (commute_labelProj_subsystemPerm_of_disjoint ι k hUY ab.1 γ).mul_left
-        (commute_labelProj_subsystemPerm_of_subset ι k
-          Finset.subset_union_right γ ab.2).symm)
-  have hRU (f : IrrepLabel (Equiv.Perm (Fin k)) → ℂ) :
-      R.hom (fun p ↦ f p.1.1) =
-        (isOrthogonalResolution_labelProj (subsystemPerm k ι U)).hom f := by
-    let hU := isOrthogonalResolution_labelProj (subsystemPerm k ι U)
-    let hV := isOrthogonalResolution_labelProj (subsystemPerm k ι (U ∪ Y))
-    let hY := isOrthogonalResolution_labelProj (subsystemPerm k ι Y)
-    let hUV := hU.prod hV (fun α β ↦
-      commute_labelProj_subsystemPerm_of_subset ι k Finset.subset_union_left α β)
-    exact (hUV.prod_hom_fst hY R _).trans (hU.prod_hom_fst hV hUV f)
-  have hRV (f : IrrepLabel (Equiv.Perm (Fin k)) → ℂ) :
-      R.hom (fun p ↦ f p.1.2) =
-        (isOrthogonalResolution_labelProj (subsystemPerm k ι (U ∪ Y))).hom f := by
-    let hU := isOrthogonalResolution_labelProj (subsystemPerm k ι U)
-    let hV := isOrthogonalResolution_labelProj (subsystemPerm k ι (U ∪ Y))
-    let hY := isOrthogonalResolution_labelProj (subsystemPerm k ι Y)
-    let hUV := hU.prod hV (fun α β ↦
-      commute_labelProj_subsystemPerm_of_subset ι k Finset.subset_union_left α β)
-    exact (hUV.prod_hom_fst hY R _).trans (hU.prod_hom_snd hV hUV f)
-  have hRY (f : IrrepLabel (Equiv.Perm (Fin k)) → ℂ) :
-      R.hom (fun p ↦ f p.2) =
-        (isOrthogonalResolution_labelProj (subsystemPerm k ι Y)).hom f := by
-    let hU := isOrthogonalResolution_labelProj (subsystemPerm k ι U)
-    let hV := isOrthogonalResolution_labelProj (subsystemPerm k ι (U ∪ Y))
-    let hY := isOrthogonalResolution_labelProj (subsystemPerm k ι Y)
-    let hUV := hU.prod hV (fun α β ↦
-      commute_labelProj_subsystemPerm_of_subset ι k Finset.subset_union_left α β)
-    exact hUV.prod_hom_snd hY R f
-  let w := replicaLabelWeight ι t (k := k)
-  have hw (l : IrrepLabel (Equiv.Perm (Fin k))) : 0 < w l :=
-    replicaLabelWeight_pos ι ht.le l
-  have hWU : (replicaMetric ι t k U)⁻¹ =
-      R.hom (fun p ↦ (((w p.1.1)⁻¹ : ℝ) : ℂ)) := by
-    rw [replicaMetric, labelObservable_inv _ (fun l ↦ (hw l).ne')]
-    simpa only [labelObservable_eq_hom] using
-      (hRU (fun l ↦ (((w l)⁻¹ : ℝ) : ℂ))).symm
-  have hWV : (replicaMetric ι t k (U ∪ Y))⁻¹ =
-      R.hom (fun p ↦ (((w p.1.2)⁻¹ : ℝ) : ℂ)) := by
-    rw [replicaMetric, labelObservable_inv _ (fun l ↦ (hw l).ne')]
-    simpa only [labelObservable_eq_hom] using
-      (hRV (fun l ↦ (((w l)⁻¹ : ℝ) : ℂ))).symm
-  have hWY : replicaMetric ι t k Y = R.hom (fun p ↦ (w p.2 : ℂ)) := by
-    simpa only [replicaMetric, labelObservable_eq_hom] using
-      (hRY (fun l ↦ (w l : ℂ))).symm
-  let q : (IrrepLabel (Equiv.Perm (Fin k)) × IrrepLabel (Equiv.Perm (Fin k))) ×
-      IrrepLabel (Equiv.Perm (Fin k)) → ℝ :=
-    fun p ↦ ((w p.1.1)⁻¹ * (w p.1.2)⁻¹ * w p.2) ^ 2
-  have hProduct : ((replicaMetric ι t k U)⁻¹ *
-      (replicaMetric ι t k (U ∪ Y))⁻¹ * replicaMetric ι t k Y) ^ 2 =
-      R.hom (fun p ↦ (q p : ℂ)) := by
-    simp only [hWU, hWV, hWY, ← map_mul, ← map_pow, q,
-      Complex.ofReal_pow, Complex.ofReal_mul]
-    exact congrArg R.hom (funext fun p ↦ by simp only [Pi.pow_apply, Pi.mul_apply])
-  let g : (IrrepLabel (Equiv.Perm (Fin k)) × IrrepLabel (Equiv.Perm (Fin k))) ×
-      IrrepLabel (Equiv.Perm (Fin k)) → ℝ :=
-    fun p ↦ Real.log p.1.1.dim + Real.log p.1.2.dim - Real.log p.2.dim
-  have hG : labelEntropy (subsystemPerm k ι U) +
-      labelEntropy (subsystemPerm k ι (U ∪ Y)) - labelEntropy (subsystemPerm k ι Y) =
-      R.hom (fun p ↦ (g p : ℂ)) := by
-    simp only [labelEntropy, labelObservable_eq_hom, ← hRU, ← hRV, ← hRY,
-      ← map_add, ← map_sub, g, Complex.ofReal_sub, Complex.ofReal_add]
-    exact congrArg R.hom (funext fun p ↦ by simp only [Pi.add_apply, Pi.sub_apply])
-  have hExp : NormedSpace.exp (((2 * t : ℝ) : ℂ) •
-      (labelEntropy (subsystemPerm k ι U) + labelEntropy (subsystemPerm k ι (U ∪ Y)) -
-        labelEntropy (subsystemPerm k ι Y))) =
-      R.hom (fun p ↦ (Real.exp (2 * t * g p) : ℂ)) := by
-    simp only [hG, ← map_smul, R.exp_hom, Pi.smul_apply, smul_eq_mul,
-      ← Complex.ofReal_mul, Complex.ofReal_exp]
-  have hHerm (p : (IrrepLabel (Equiv.Perm (Fin k)) ×
-      IrrepLabel (Equiv.Perm (Fin k))) × IrrepLabel (Equiv.Perm (Fin k))) :
-      (labelProj (subsystemPerm k ι U) p.1.1 * labelProj (subsystemPerm k ι (U ∪ Y)) p.1.2 *
-        labelProj (subsystemPerm k ι Y) p.2).IsHermitian := by
-    exact ((((isHermitian_labelProj _ p.1.1).commute_iff
-      (isHermitian_labelProj _ p.1.2)).mp
-        (commute_labelProj_subsystemPerm_of_subset ι k Finset.subset_union_left
-          p.1.1 p.1.2)).commute_iff (isHermitian_labelProj _ p.2)).mp
-            ((commute_labelProj_subsystemPerm_of_disjoint ι k hUY p.1.1 p.2).mul_left
-              (commute_labelProj_subsystemPerm_of_subset ι k Finset.subset_union_right
-                p.2 p.1.2).symm)
-  have hcoef (p : (IrrepLabel (Equiv.Perm (Fin k)) ×
-      IrrepLabel (Equiv.Perm (Fin k))) × IrrepLabel (Equiv.Perm (Fin k)))
-      (hp : labelProj (subsystemPerm k ι U) p.1.1 *
-        labelProj (subsystemPerm k ι (U ∪ Y)) p.1.2 * labelProj (subsystemPerm k ι Y) p.2 ≠ 0) :
-      q p ≤ ((k : ℝ) + 2) ^ (6 * C₀) * Real.exp (2 * t * g p) := by
-    have hlog : Real.log (q p) ≤ 6 * C₀ * Real.log ((k : ℝ) + 2) +
-        2 * t * g p := by
-      simp only [q, g, Real.log_pow,
-        Real.log_mul (mul_pos (inv_pos.mpr (hw p.1.1)) (inv_pos.mpr (hw p.1.2))).ne'
-          (hw p.2).ne',
-        Real.log_mul (inv_pos.mpr (hw p.1.1)).ne' (inv_pos.mpr (hw p.1.2)).ne',
-        Real.log_inv, Nat.cast_ofNat, w]
-      linarith only [
-        (abs_le.mp (hweight k U p.1.1
-          (left_ne_zero_of_mul (left_ne_zero_of_mul hp)))).1,
-        (abs_le.mp (hweight k (U ∪ Y) p.1.2
-          (right_ne_zero_of_mul (left_ne_zero_of_mul hp)))).1,
-        (abs_le.mp (hweight k Y p.2 (right_ne_zero_of_mul hp))).2]
-    simpa only [Real.rpow_def_of_pos (by positivity : 0 < (k : ℝ) + 2),
-      Real.exp_add, mul_comm (Real.log ((k : ℝ) + 2)) (6 * C₀)] using
-        Real.le_exp_of_log_le hlog
-  have hpos := R.posSemidef_hom_of_ne_zero hHerm
-    (f := fun p ↦ ((k : ℝ) + 2) ^ (6 * C₀) * Real.exp (2 * t * g p) - q p)
-    (fun p hp ↦ sub_nonneg.mpr (hcoef p hp))
-  have hcoeffeq : (fun p ↦ ((((k : ℝ) + 2) ^ (6 * C₀) *
-      Real.exp (2 * t * g p) - q p : ℝ) : ℂ)) =
-      (((((k : ℝ) + 2) ^ (6 * C₀) : ℝ) : ℂ) •
-        (fun p ↦ (Real.exp (2 * t * g p) : ℂ))) -
-        (fun p ↦ (q p : ℂ)) :=
-    funext fun p ↦ by simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
-      Complex.ofReal_sub, Complex.ofReal_mul]
-  simpa only [hcoeffeq, map_sub, map_smul, sub_nonneg, ← hProduct, ← hExp] using
-    hpos.nonneg
+  obtain ⟨C, hC0, hC⟩ := exists_abs_log_replicaLabelWeight_add_le ι ht
+  refine ⟨C, hC0, fun k Q ↦ ?_⟩
+  let R := isOrthogonalResolution_labelProj (subsystemPerm k ι Q)
+  let w : IrrepLabel (Equiv.Perm (Fin k)) → ℝ := replicaLabelWeight ι t
+  have hw (l) : 0 < w l := replicaLabelWeight_pos ι ht.le l
+  have hk2 : 0 < (k : ℝ) + 2 := by positivity
+  have hpoly : 0 ≤ ((k : ℝ) + 2) ^ C := Real.rpow_nonneg hk2.le _
+  have hweight (l) (hl : labelProj (subsystemPerm k ι Q) l ≠ 0) :
+      w l ≤ ((k : ℝ) + 2) ^ C ∧
+      ∀ T : ℝ, Real.log l.dim ≤ T →
+        (w l)⁻¹ ≤ ((k : ℝ) + 2) ^ C * Real.exp (t * T) := by
+    have hlog : |Real.log (w l) + t * Real.log l.dim| ≤
+        C * Real.log ((k : ℝ) + 2) := hC k Q l hl
+    obtain ⟨hlo, hhi⟩ := abs_le.mp hlog
+    have hdim : 0 ≤ Real.log (l.dim : ℝ) :=
+      Real.log_nonneg (by exact_mod_cast (Nat.succ_le_iff.mpr l.dim_pos))
+    constructor
+    · rw [← Real.exp_log (hw l), Real.rpow_def_of_pos hk2]
+      exact Real.exp_le_exp.mpr (by linarith [mul_nonneg ht.le hdim])
+    · intro T hT
+      calc
+        (w l)⁻¹ = Real.exp (-Real.log (w l)) := by
+          rw [Real.exp_neg, Real.exp_log (hw l)]
+        _ ≤ Real.exp (Real.log ((k : ℝ) + 2) * C + t * T) :=
+          Real.exp_le_exp.mpr (by linarith [mul_le_mul_of_nonneg_left hT ht.le])
+        _ = ((k : ℝ) + 2) ^ C * Real.exp (t * T) := by
+          rw [Real.exp_add, Real.rpow_def_of_pos hk2]
+  constructor
+  · rw [replicaMetric_eq_hom]
+    change ‖R.hom (fun l ↦ (w l : ℂ))‖ ≤ ((k : ℝ) + 2) ^ C
+    refine R.l2_opNorm_hom_le (isHermitian_labelProj _) hpoly fun l hl ↦ ?_
+    simpa only [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (hw l)] using
+      (hweight l hl).1
+  · intro T
+    have hinv : (replicaMetric ι t k Q)⁻¹ =
+        R.hom (fun l ↦ (((w l)⁻¹ : ℝ) : ℂ)) := by
+      change (labelObservable (subsystemPerm k ι Q) w)⁻¹ = _
+      rw [labelObservable_inv _ (fun l ↦ (hw l).ne'), labelObservable_eq_hom]
+    have hcut : labelCutoff (subsystemPerm k ι Q) T =
+        R.hom (fun l ↦ ((if Real.log l.dim ≤ T then 1 else 0 : ℝ) : ℂ)) :=
+      labelObservable_eq_hom _ _
+    rw [hinv, hcut, ← map_mul]
+    refine R.l2_opNorm_hom_le (isHermitian_labelProj _)
+      (mul_nonneg hpoly (Real.exp_pos _).le) fun l hl ↦ ?_
+    change ‖(((w l)⁻¹ : ℝ) : ℂ) *
+      ((if Real.log l.dim ≤ T then 1 else 0 : ℝ) : ℂ)‖ ≤ _
+    by_cases h : Real.log l.dim ≤ T
+    · simpa only [ite_eq_left h, Complex.ofReal_one, mul_one, Complex.norm_real,
+        Real.norm_eq_abs, abs_of_pos (inv_pos.mpr (hw l))] using
+        (hweight l hl).2 T h
+    · simp only [ite_eq_right h, Complex.ofReal_zero, mul_zero, norm_zero]
+      exact mul_nonneg hpoly (Real.exp_pos _).le
 
 end TensorPower
 end

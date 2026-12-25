@@ -3,15 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Replica.Configuration.GoodPairMarginal
+public import QICLean.Representation.TensorPower.PairMergeDeficit
+public import QICLean.Representation.TensorPower.PairMergeMoment
+public import QICLean.ManyBody.Replica.Configuration.JointDensity
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
 import QICLean.ManyBody.Replica.Configuration.GoodConfigurationMergeTransport
-import QICLean.ManyBody.Replica.Configuration.GoodPairMarginal
-import QICLean.Representation.TensorPower.PairMergeDeficit
 import QICLean.Analysis.TraceInequality.WeightedTraceHolder
-import QICLean.Representation.TensorPower.PairMergeMoment
 import QICLean.Representation.Permutation.MergeExponential
-import QICLean.ManyBody.Replica.Configuration.JointDensity
-import QICLean.Algebra.Matrix.MatrixReindex
 import QICLean.Representation.Replica.PermutationCovariance
+import QICLean.Analysis.Exponential.KroneckerExponential
+import QICLean.Spectral.Filter.Gaussian.Reindex
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Merge moments in the actual five-factor good density
@@ -40,6 +46,8 @@ It also contains the following results.
 * `Matrix.replicaGoodRegionalAuxiliaryMarginal_exp_mergeDeficit_le`: exponential merge moments of
   excitation components.
 -/
+
+@[expose] public section
 
 section ComponentMergeMoment
 
@@ -122,14 +130,6 @@ private theorem trace_actualGoodAuxiliary {A C D : Type*} [Fintype A] [Decidable
   dsimp only [replicaGoodAuxiliaryMarginal]
   rw [trace_partialTraceRight, trace_reindex, trace_partialTraceLeft]
 
-private theorem trace_piKronecker_const {Q : Type*} [Fintype Q] (H : Matrix Q Q ℂ) (m : ℕ) :
-    (piKronecker (fun _ : Fin m ↦ H)).trace = H.trace ^ m := by
-  simp only [Matrix.trace, Matrix.diag, piKronecker_apply]
-  calc
-    _ = ∏ _ : Fin m, ∑ i : Q, H i i :=
-      (Fintype.prod_sum (fun (_ : Fin m) (i : Q) ↦ H i i)).symm
-    _ = _ := by simp
-
 private theorem trace_groundRegional {Q T : Type*} [Fintype Q] [Fintype T]
     (Ω : Q × T → ℂ) (hΩ : ‖WithLp.toLp 2 Ω‖ = 1) :
     (partialTraceRight (vecMulVec Ω (star Ω))).trace = 1 := by
@@ -137,14 +137,6 @@ private theorem trace_groundRegional {Q T : Type*} [Fintype Q] [Fintype T]
     ← EuclideanSpace.inner_eq_star_dotProduct (WithLp.toLp 2 Ω) (WithLp.toLp 2 Ω),
     inner_self_eq_norm_sq_to_K, hΩ]
   norm_num
-
-private theorem trace_vecMulVec_re_norm_sq {X : Type*} [Fintype X] (w : X → ℂ) :
-    (vecMulVec w (star w)).trace.re = ‖WithLp.toLp 2 w‖ ^ 2 := by
-  rw [trace_vecMulVec,
-    ← EuclideanSpace.inner_eq_star_dotProduct (WithLp.toLp 2 w) (WithLp.toLp 2 w),
-    inner_self_eq_norm_sq_to_K]
-  change ((‖WithLp.toLp 2 w‖ : ℂ) ^ 2).re = ‖WithLp.toLp 2 w‖ ^ 2
-  rw [← Complex.ofReal_pow, Complex.ofReal_re]
 
 /-
 Original formalization, no upstream Lean proof text reused.
@@ -204,9 +196,10 @@ theorem replicaGoodRegionalAuxiliaryMarginal_exp_mergeDeficit_le
       (vecMulVec w (star w)).trace := by
     dsimp only [ρ]
     rw [replicaGoodRegionalAuxiliaryMarginal_eq Ω hΩ, trace_kronecker,
-      trace_piKronecker_const, trace_groundRegional Ω hΩ, one_pow, one_mul,
+      trace_piKronecker, trace_groundRegional Ω hΩ, Finset.prod_const_one, one_mul,
       trace_actualGoodAuxiliary]
-  rw [hmass, trace_vecMulVec_re_norm_sq] at h
+  rw [hmass, trace_vecMulVec_self_star (WithLp.toLp 2 _), ← Complex.ofReal_pow,
+    Complex.ofReal_re] at h
   exact h
 end Matrix
 
@@ -280,20 +273,6 @@ private theorem tripleCopy_mulVec (k : ℕ) (σ : Equiv.Perm (Fin k))
   rw [permOp_apply, permOp_apply, permOp_apply, perm_kronecker, perm_kronecker,
     Matrix.permMatrix_mulVec]
   rfl
-omit [Fintype A] in
-/-- A coordinate equivalence transports every actual ground and defect factor.
-OpenAI area-law manuscript, `07-comparators.tex`, lines 441–456 and 524–549. -/
-private theorem excitation_reindex {A' : Type*} [DecidableEq A']
-    (e : A ≃ A') (Ω : A → ℂ) (k : ℕ) (B : Finset (Fin k)) :
-    replicaExcitationProjection (fun x => Ω (e.symm x)) k B =
-      (replicaExcitationProjection Ω k B).submatrix
-        (fun x i => e.symm (x i)) (fun x i => e.symm (x i)) := by
-  ext x y
-  simp only [replicaExcitationProjection, piKronecker_apply, submatrix_apply]
-  apply Finset.prod_congr rfl
-  intro i _
-  by_cases hi : i ∈ B <;>
-    simp [hi, Matrix.sub_apply, Matrix.one_apply, vecMulVec_apply, e.symm.injective.eq_iff]
 
 /-- Transporting the actual excitation component preserves its norm.
 OpenAI area-law manuscript, `07-comparators.tex`, lines 441–456 and 524–549. -/
@@ -320,21 +299,13 @@ private theorem norm_excitation_reindex {A' K K' : Type*}
   simp only [Equiv.symm_symm, Function.comp_assoc, Equiv.symm_comp_self, Function.comp_id]
   exact norm_reindex _ _
 
-/-- Exchange the exterior physical coordinates while preserving the middle one.
-OpenAI area-law manuscript, `07-comparators.tex`, lines 23, 103–110 and 524–549. -/
-private def physicalExchange (Q Y V : Type*) : Q × (Y × V) ≃ V × (Y × Q) where
-  toFun x := (x.2.2, (x.2.1, x.1))
-  invFun x := (x.2.2, (x.2.1, x.1))
-  left_inv _ := rfl
-  right_inv _ := rfl
-
 /-- The literal exterior-region exchange preserves the one-copy ground norm.
 OpenAI area-law manuscript, `07-comparators.tex`, lines 524–549. -/
 private theorem norm_physicalExchange {Q Y V : Type*}
     [Fintype Q] [Fintype Y] [Fintype V] (Ω : Q × (Y × V) → ℂ) :
     ‖WithLp.toLp 2 (fun x : V × (Y × Q) => Ω (x.2.2, (x.2.1, x.1)))‖ =
       ‖WithLp.toLp 2 Ω‖ := by
-  exact norm_reindex (physicalExchange Q Y V) Ω
+  exact norm_reindex (physicalRegionExchange Q Y V) Ω
 
 /-- Original simultaneous copy fixedness implies fixedness after exchanging both
 exterior physical and auxiliary coordinates. The middle physical coordinates
@@ -423,8 +394,8 @@ theorem replicaGoodPairMarginal_exp_mergeDeficits_le {Q Y V C R : Type*}
           (1 : Matrix ((Fin k → R) × (Fin k → C)) ((Fin k → R) × (Fin k → C)) ℂ)) *ᵥ
           (fun x => u ((fun i => ((x.1 i).2.2, ((x.1 i).2.1, (x.1 i).1))),
             (x.2.2, x.2.1))))‖ = ‖WithLp.toLp 2 w‖ := by
-      simpa [physicalExchange, Equiv.arrowCongr, Function.comp_def, Prod.map, Prod.swap] using
-        norm_excitation_reindex (physicalExchange Q Y V)
+      simpa [physicalRegionExchange, Equiv.arrowCongr, Function.comp_def, Prod.map, Prod.swap] using
+        norm_excitation_reindex (physicalRegionExchange Q Y V)
           (Equiv.prodComm (Fin k → C) (Fin k → R)) Ω k B u
     simpa only [hnorm, TensorPower.pairMergeDeficit, m] using hlocal
   exact ⟨hQC, hVR⟩
@@ -493,9 +464,6 @@ variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι 
 variable (Ω : ι 0 × (ι 1 × ι 2) → ℂ) (k : ℕ) (B : Finset (Fin k))
 variable (u : (Fin k → ι 0 × (ι 1 × ι 2)) ×
   ((Fin k → ι 3) × (Fin k → ι 4)) → ℂ)
-
-local instance goodConfigurationMergeMoment_decidableEqConfig :
-    DecidableEq (Config Bᶜ.card ι) := Fintype.decidablePiFintype
 
 /-- The paired merge exponential has the same trace pairing in the full
 good-copy density and its actual common good-pair marginal. No symmetry
@@ -575,9 +543,7 @@ variable (Ω : ι 0 × (ι 1 × ι 2) → ℂ) (k : ℕ) (B : Finset (Fin k))
 variable (u : (Fin k → ι 0 × (ι 1 × ι 2)) ×
   ((Fin k → ι 3) × (Fin k → ι 4)) → ℂ)
 
-local instance goodIndividualMerge_decidableEqConfig :
-    DecidableEq (Config Bᶜ.card ι) := Fintype.decidablePiFintype
-
+-- Instance search for the nested products below exceeds the default size limit otherwise.
 local instance goodIndividualMerge_decidableEqCopies (j : Fin 5) :
     DecidableEq (Fin Bᶜ.card → ι j) := Fintype.decidablePiFintype
 

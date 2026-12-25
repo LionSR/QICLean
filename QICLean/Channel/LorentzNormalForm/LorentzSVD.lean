@@ -3,6 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.Matrix.MinkowskiConeExclusion
+public import QICLean.Channel.LorentzNormalForm.SpinorAction
 import QICLean.Channel.LorentzNormalForm.LorentzFrame
 
 /-!
@@ -40,15 +44,14 @@ positive scaling into one of three exact real transfer matrices: diagonal, non-d
 * Wolf, *Quantum Channels & Operations: Guided Tour*, Section 2.4, Proposition 2.11.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators ComplexOrder
 open Matrix Finset
 
 noncomputable section
 
 namespace Wolf
-
-private abbrev QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ
-private abbrev QubitMap := QubitMatrix →ₗ[ℂ] QubitMatrix
 
 /-- The first row of the real Pauli transfer matrix of a trace-preserving qubit map is
 `(1, 0, 0, 0)`. -/
@@ -207,7 +210,7 @@ private theorem timeComponent_pos_of_future_form_two (v : Fin 4 → ℝ)
   intro h0
   have hcalc := Matrix.minkowskiForm_eq v v
   rw [← h0, hform] at hcalc
-  nlinarith only [hcalc, sq_nonneg (v 1), sq_nonneg (v 2), sq_nonneg (v 3)]
+  linarith only [hcalc, sq_nonneg (v 1), sq_nonneg (v 2), sq_nonneg (v 3)]
 
 private theorem flipYZ_scale_singular_rows {M : Matrix (Fin 4) (Fin 4) ℝ}
     {s : ℝ} (hs : s ≠ 0)
@@ -278,7 +281,8 @@ private theorem lorentz_singular_gram_reduction {A : Matrix (Fin 4) (Fin 4) ℝ}
     simp only [Matrix.nonDiagonalGramBlock, Matrix.of_apply, Matrix.cons_val_zero, zero_add]
     have h2 : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
     nlinarith only [h2]
-  have hu₀q : Wolf.minkowskiQuadratic u₀ = 1 := by rw [wolf_minkowskiQuadratic_eq]; exact hu₀
+  have hu₀q : Wolf.minkowskiQuadratic u₀ = 1 := by
+    rw [minkowskiQuadratic_eq_minkowskiForm_self]; exact hu₀
   have hu₀_pos : 0 < u₀ 0 := mul_pos (Real.sqrt_pos.mpr (by norm_num)) hr0_0_pos
   let B : Matrix (Fin 4) (Fin 4) ℝ := lorentzBoost u₀
   have hB : IsSpecialOrthochronousLorentz B :=
@@ -329,23 +333,6 @@ theorem lorentz_transfer_case_singular {T : QubitMap}
     lorentzFlipYZ_isSpecialOrthochronousLorentz.mul hL.inv, hL₂, hs, ?_⟩
   simpa only [Matrix.mul_assoc] using hform
 
-private theorem orthogonal_to_normalized_boosted_rows (s t : ℝ)
-    (r₀ r₃ q₀ q₃ v : Fin 4 → ℝ)
-    (hq₀ : q₀ = (t / 2) • (r₀ + r₃) + (t⁻¹ / 2) • (r₀ - r₃))
-    (hq₃ : q₃ = (-(t / 2)) • (r₀ + r₃) + (t⁻¹ / 2) • (r₀ - r₃))
-    (h₀ : Matrix.minkowskiForm r₀ v = 0) (h₃ : Matrix.minkowskiForm r₃ v = 0) :
-    Matrix.minkowskiForm (s⁻¹ • q₀) v = 0 ∧
-      Matrix.minkowskiForm ((3 : ℝ) • (s⁻¹ • q₃ - (2 / 3 : ℝ) • (s⁻¹ • q₀))) v = 0 := by
-  have hq₀v : Matrix.minkowskiForm q₀ v = 0 := by
-    simp [hq₀, Matrix.minkowskiForm_add_left, Matrix.minkowskiForm_sub_left,
-      Matrix.minkowskiForm_smul_left, h₀, h₃]
-  have hq₃v : Matrix.minkowskiForm q₃ v = 0 := by
-    rw [hq₃, Matrix.minkowskiForm_add_left, Matrix.minkowskiForm_smul_left,
-      Matrix.minkowskiForm_smul_left, Matrix.minkowskiForm_add_left,
-      Matrix.minkowskiForm_sub_left, h₀, h₃]
-    ring
-  simp [Matrix.minkowskiForm_sub_left, Matrix.minkowskiForm_smul_left, hq₀v, hq₃v]
-
 private theorem lorentz_nondiagonal_gram_reduction {A : Matrix (Fin 4) (Fin 4) ℝ}
     {a d₂ d₃ : ℝ} (ha_pos : 0 < a) (hd₂0 : 0 ≤ d₂) (hd₃0 : 0 ≤ d₃)
     (hAT_cone : ∀ v : Fin 4 → ℝ, InFutureCone v → InFutureCone (Aᵀ *ᵥ v))
@@ -387,46 +374,26 @@ private theorem lorentz_nondiagonal_gram_reduction {A : Matrix (Fin 4) (Fin 4) �
       Matrix.of_apply, Fin.reduceEq, ↓reduceIte, zero_mul, mul_zero, add_zero, zero_add,
       one_mul, mul_one]
     ring
-  have hr'3 : r' 3 = (-(t / 2)) • rPos + (t⁻¹ / 2) • rNeg := by
-    ext k
-    simp only [r', A', rPos, rNeg, r, lorentzFlipYZ, lorentzZBoost, Matrix.mulVec,
-      dotProduct, Matrix.mul_apply, Matrix.transpose_apply, Matrix.diagonal_apply,
-      Pi.single_apply, Fin.sum_univ_four, Fin.isValue, Pi.add_apply, Pi.sub_apply,
-      Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-      Matrix.of_apply, Fin.reduceEq, ↓reduceIte, zero_mul, mul_zero, add_zero, zero_add,
-      one_mul, mul_one, neg_mul]
-    ring
-  have hr'1 : r' 1 = r 1 := by
-    ext k
-    simp [r', A', r, lorentzFlipYZ, lorentzZBoost, Matrix.mul_apply, Fin.sum_univ_four]
-  have hr'2 : r' 2 = -r 2 := by
-    ext k
-    simp [r', A', r, lorentzFlipYZ, lorentzZBoost, Matrix.mul_apply, Fin.sum_univ_four]
-  have h00' : Matrix.minkowskiForm (r' 0) (r' 0) = 3 * a := by
-    rw [hr'0, Matrix.minkowskiForm_add_left, Matrix.minkowskiForm_add_right,
-      Matrix.minkowskiForm_add_right, Matrix.minkowskiForm_smul_left,
-      Matrix.minkowskiForm_smul_right, Matrix.minkowskiForm_smul_left,
-      Matrix.minkowskiForm_smul_right, Matrix.minkowskiForm_smul_left,
-      Matrix.minkowskiForm_smul_right, Matrix.minkowskiForm_smul_left,
-      Matrix.minkowskiForm_smul_right, Matrix.minkowskiForm_symm rNeg rPos, hpp, hmm, hpm]
-    field_simp [ht_pos.ne'] at htinv_sq ⊢; nlinarith only [htinv_sq]
-  have h03' : Matrix.minkowskiForm (r' 0) (r' 3) = 2 * a := by
-    rw [hr'0, hr'3, Matrix.minkowskiForm_add_left, Matrix.minkowskiForm_add_right,
-      Matrix.minkowskiForm_add_right, Matrix.minkowskiForm_smul_left,
-      Matrix.minkowskiForm_smul_right, Matrix.minkowskiForm_smul_left,
-      Matrix.minkowskiForm_smul_right, Matrix.minkowskiForm_smul_left,
-      Matrix.minkowskiForm_smul_right, Matrix.minkowskiForm_smul_left,
-      Matrix.minkowskiForm_smul_right, Matrix.minkowskiForm_symm rNeg rPos, hpp, hmm, hpm]
-    field_simp [ht_pos.ne'] at htinv_sq ⊢; nlinarith only [htinv_sq]
-  have h33' : Matrix.minkowskiForm (r' 3) (r' 3) = a := by
-    rw [hr'3, Matrix.minkowskiForm_add_left, Matrix.minkowskiForm_add_right,
-      Matrix.minkowskiForm_add_right, Matrix.minkowskiForm_smul_left,
-      Matrix.minkowskiForm_smul_right, Matrix.minkowskiForm_smul_left,
-      Matrix.minkowskiForm_smul_right, Matrix.minkowskiForm_smul_left,
-      Matrix.minkowskiForm_smul_right, Matrix.minkowskiForm_smul_left,
-      Matrix.minkowskiForm_smul_right, Matrix.minkowskiForm_symm rNeg rPos, hpp, hmm, hpm]
-    field_simp [ht_pos.ne'] at htinv_sq ⊢; nlinarith only [htinv_sq]
+  -- The Gram matrix of the boosted rows, in one matrix identity.
+  have hA'gram : A' * Matrix.minkowskiMetric * A'ᵀ =
+      !![3 * a, 0, 0, 2 * a; 0, -d₂, 0, 0; 0, 0, -d₃, 0; 2 * a, 0, 0, a] := by
+    have hF : A' * Matrix.minkowskiMetric * A'ᵀ = (lorentzFlipYZ * lorentzZBoost t) *
+        (A * Matrix.minkowskiMetric * Aᵀ) * (lorentzFlipYZ * lorentzZBoost t)ᵀ := by
+      simp only [A', Matrix.transpose_mul, Matrix.mul_assoc]
+    have ht0 := ht_pos.ne'
+    rw [hF, hAgram]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [lorentzFlipYZ, lorentzZBoost, Matrix.nonDiagonalGramBlock, Matrix.mul_apply,
+        Fin.sum_univ_four, Matrix.diagonal_apply] <;>
+      field_simp at htinv_sq ⊢ <;> nlinarith only [htinv_sq]
+  have hgram : ∀ i j, Matrix.minkowskiForm (r' i) (r' j) =
+      (!![3 * a, 0, 0, 2 * a; 0, -d₂, 0, 0; 0, 0, -d₃, 0; 2 * a, 0, 0, a] :
+        Matrix (Fin 4) (Fin 4) ℝ) i j := fun i j ↦ by
+    rw [← hA'gram]; exact row_minkowskiForm_eq_gram A' i j
+  have h00' : Matrix.minkowskiForm (r' 0) (r' 0) = 3 * a := by simpa using hgram 0 0
+  have h03' : Matrix.minkowskiForm (r' 0) (r' 3) = 2 * a := by simpa using hgram 0 3
+  have h33' : Matrix.minkowskiForm (r' 3) (r' 3) = a := by simpa using hgram 3 3
   let s : ℝ := Real.sqrt (3 * a)
   have hs_pos : 0 < s := Real.sqrt_pos.mpr (by positivity)
   have hs_sq : s * s = 3 * a := Real.mul_self_sqrt (by positivity)
@@ -447,34 +414,21 @@ private theorem lorentz_nondiagonal_gram_reduction {A : Matrix (Fin 4) (Fin 4) �
   have hu03 : Matrix.minkowskiForm u₀ u₃ = 0 := by
     simp only [u₃, u₀, Matrix.minkowskiForm_smul_right, Matrix.minkowskiForm_sub_right,
       Matrix.minkowskiForm_smul_left, h00', h03']
-    field_simp [hs_pos.ne']; nlinarith only [hs_sq]
+    field_simp [hs_pos.ne']; linarith only [hs_sq]
   have hu33 : Matrix.minkowskiForm u₃ u₃ = -1 := by
     simp only [u₃, u₀, Matrix.minkowskiForm_smul_left, Matrix.minkowskiForm_smul_right,
       Matrix.minkowskiForm_sub_left, Matrix.minkowskiForm_sub_right,
       Matrix.minkowskiForm_symm (r' 3) (r' 0), h00', h03', h33']
-    field_simp [hs_pos.ne']; nlinarith only [hs_sq]
-  have horth_12 (v : Fin 4 → ℝ)
-      (hv0 : Matrix.minkowskiForm (r 0) v = 0) (hv3 : Matrix.minkowskiForm (r 3) v = 0) :
-      Matrix.minkowskiForm u₀ v = 0 ∧ Matrix.minkowskiForm u₃ v = 0 :=
-    orthogonal_to_normalized_boosted_rows s t (r 0) (r 3) (r' 0) (r' 3) v hr'0 hr'3 hv0 hv3
-  have hr'1_orth := horth_12 (r' 1)
-    (by rw [hr'1, row_minkowskiForm_eq_gram A, hAgram]; simp [Matrix.nonDiagonalGramBlock])
-    (by rw [hr'1, row_minkowskiForm_eq_gram A, hAgram]; simp [Matrix.nonDiagonalGramBlock])
-  have hr'2_orth := horth_12 (r' 2)
-    (by rw [hr'2, show -r 2 = (-1 : ℝ) • r 2 by simp, Matrix.minkowskiForm_smul_right,
-          row_minkowskiForm_eq_gram A, hAgram]; simp [Matrix.nonDiagonalGramBlock])
-    (by rw [hr'2, show -r 2 = (-1 : ℝ) • r 2 by simp, Matrix.minkowskiForm_smul_right,
-          row_minkowskiForm_eq_gram A, hAgram]; simp [Matrix.nonDiagonalGramBlock])
-  have hr'11 : Matrix.minkowskiForm (r' 1) (r' 1) = -d₂ := by
-    rw [hr'1, row_minkowskiForm_eq_gram A, hAgram]; simp [Matrix.nonDiagonalGramBlock]
-  have hr'22 : Matrix.minkowskiForm (r' 2) (r' 2) = -d₃ := by
-    rw [hr'2, show -r 2 = (-1 : ℝ) • r 2 by simp, Matrix.minkowskiForm_smul_left,
-      Matrix.minkowskiForm_smul_right, row_minkowskiForm_eq_gram A, hAgram]
-    simp [Matrix.nonDiagonalGramBlock]
-  have hr'12 : Matrix.minkowskiForm (r' 1) (r' 2) = 0 := by
-    rw [hr'1, hr'2, show -r 2 = (-1 : ℝ) • r 2 by simp, Matrix.minkowskiForm_smul_right,
-      row_minkowskiForm_eq_gram A, hAgram]
-    simp [Matrix.nonDiagonalGramBlock]
+    field_simp [hs_pos.ne']; linarith only [hs_sq]
+  have horth : ∀ k : Fin 4, k = 1 ∨ k = 2 →
+      Matrix.minkowskiForm u₀ (r' k) = 0 ∧ Matrix.minkowskiForm u₃ (r' k) = 0 := by
+    rintro k (rfl | rfl) <;>
+      simp [u₃, u₀, Matrix.minkowskiForm_smul_left, Matrix.minkowskiForm_sub_left, hgram]
+  have hr'1_orth := horth 1 (Or.inl rfl)
+  have hr'2_orth := horth 2 (Or.inr rfl)
+  have hr'11 : Matrix.minkowskiForm (r' 1) (r' 1) = -d₂ := by simpa using hgram 1 1
+  have hr'22 : Matrix.minkowskiForm (r' 2) (r' 2) = -d₃ := by simpa using hgram 2 2
+  have hr'12 : Matrix.minkowskiForm (r' 1) (r' 2) = 0 := by simpa using hgram 1 2
   obtain ⟨L₂₀, σ₀, σ₁, hL₂₀, _, _, hL₂₀_0, hv1, hv2, hv3⟩ :=
     lorentz_frame_of_boost_and_spatial hu₀ hu₀_pos ![r' 1, r' 2, u₃] ![d₂, d₃, 1]
       (fun k ↦ by
@@ -576,12 +530,11 @@ theorem exists_lorentz_transfer_normal_form_of_isChannel {T : QubitMap} (hT : Is
             !![1, 0, 0, 0; 0, α, 0, 0; 0, 0, β, 0; 2 / 3, 0, 0, 1 / 3]) ∨
        s⁻¹ • (L₁ * pauliTransferMatrixReal T * L₂) =
          !![1, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0; 1, 0, 0, 0]) := by
-  have hPos : IsPositiveMap T := isPositiveMap_of_isCPMap hT.cp
+  have hPos : IsPositiveMap T := hT.cp.isPositiveMap
   obtain ⟨L, hLdet, hLM, hL00, hcases⟩ :=
     Matrix.exists_lorentz_gram_normal_form_of_cone_nonneg
       (pauliTransferMatrixReal_gram_cone_nonneg hPos)
-  have hL : IsSpecialOrthochronousLorentz L :=
-    isSpecialOrthochronousLorentz_iff_matrix.mpr ⟨hLdet, hLM, hL00⟩
+  have hL : IsSpecialOrthochronousLorentz L := ⟨hLdet, hLM, hL00⟩
   have hLinv : IsSpecialOrthochronousLorentz L⁻¹ := hL.inv
   have hRe0 : InFutureCone (pauliTransferMatrixReal T *ᵥ Pi.single 0 1) := by
     have hHerm : ∀ M : QubitMatrix, M.IsHermitian → (T M).IsHermitian :=
@@ -597,10 +550,9 @@ theorem exists_lorentz_transfer_normal_form_of_isChannel {T : QubitMap} (hT : Is
       InFutureCone ((L⁻¹ * pauliTransferMatrixReal T)ᵀ *ᵥ v) := by
     intro v hv
     have hLv : InFutureCone ((L⁻¹)ᵀ *ᵥ v) := by
-      have hLinvT : IsSpecialOrthochronousLorentz (L⁻¹)ᵀ := by
-        rw [isSpecialOrthochronousLorentz_iff_matrix]
-        refine ⟨by rw [Matrix.det_transpose, hLinv.1], ?_, hLinv.2.2⟩
-        simpa [wolf_minkowskiMetric_eq] using hLinv.transpose_mul_metric_mul
+      have hLinvT : IsSpecialOrthochronousLorentz (L⁻¹)ᵀ :=
+        ⟨by rw [Matrix.det_transpose, hLinv.1], by simpa using hLinv.transpose_mul_metric_mul,
+          hLinv.2.2⟩
       obtain ⟨X, hX⟩ := exists_sl2_spinorMatrix_eq hLinvT
       rw [← hX]
       exact (spinorMatrix_mem_futureCone_iff X v).mpr hv

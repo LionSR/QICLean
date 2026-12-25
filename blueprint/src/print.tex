@@ -21,10 +21,13 @@
 \author{Sirui Lu \and Erickson Tjoa \and J.\ Ignacio Cirac}
 \date{Last update: \today}
 
+% Long formulas in the text leave few break points; allow looser lines instead of overfull ones.
+\emergencystretch=3em
+
 \begin{document}
 \maketitle
 \tableofcontents
-\csname input\endcsname{\blueprintcontent} % chktex 27 (macro-based path; use \csname to bypass chktex \input pattern matching)
+\csname input\endcsname{\blueprintcontent}
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}

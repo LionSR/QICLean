@@ -3,7 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Entropy.VonNeumann.EntropySubadditivity
 
 /-!
 # Conditional entropy and its mixture interval
@@ -62,6 +68,8 @@ two-summand ones; the mixture interval for probability weights is new.
 * A. Winter, *Tight uniform continuity bounds for quantum entropies*,
   Commun. Math. Phys. 347 (2016), Lemma 2.
 -/
+
+@[expose] public section
 
 /-
 Adapted from OpenAI's openai/math repository (Apache-2.0).
@@ -149,19 +157,9 @@ theorem conditionalEntropy_eq_re_trace_cfc (ρ : Matrix (m × n) (m × n) ℂ)
     vonNeumannEntropy_eq_re_trace_cfc]
 
 omit [DecidableEq m] [DecidableEq n] [Fintype n] in
-theorem partialTraceLeft_real_smul (t : ℝ) (X : Matrix (m × n) (m × n) ℂ) :
-    partialTraceLeft (t • X) = t • partialTraceLeft X := by
-  ext; simp [Finset.smul_sum]
-
-omit [DecidableEq m] [DecidableEq n] [Fintype n] in
 theorem partialTraceLeft_sum {ι : Type*} (s : Finset ι) (X : ι → Matrix (m × n) (m × n) ℂ) :
     partialTraceLeft (∑ j ∈ s, X j) = ∑ j ∈ s, partialTraceLeft (X j) := by
   ext; simp only [partialTraceLeft_apply, Matrix.sum_apply]; exact Finset.sum_comm
-
-omit [DecidableEq m] [DecidableEq n] [Fintype m] in
-theorem partialTraceRight_sum {ι : Type*} (s : Finset ι) (X : ι → Matrix (m × n) (m × n) ℂ) :
-    partialTraceRight (∑ j ∈ s, X j) = ∑ j ∈ s, partialTraceRight (X j) := by
-  ext; simp only [partialTraceRight_apply, Matrix.sum_apply]; exact Finset.sum_comm
 
 /-- The conditional entropy is homogeneous: `S(D|E)_{tA} = t S(D|E)_A`. -/
 theorem conditionalEntropy_real_smul (t : ℝ) {A : Matrix (m × n) (m × n) ℂ}
@@ -311,13 +309,6 @@ theorem conditionalEntropy_mixture_mem_Icc (p : ι → ℝ) (hp : ∀ j, 0 ≤ p
 end Mixture
 
 section Bounds
-
-omit [DecidableEq m] in
-theorem Matrix.PosSemidef.nonempty_of_trace_eq_one {ρ : Matrix m m ℂ} (hρ1 : ρ.trace = 1) :
-    Nonempty m := by
-  by_contra h
-  rw [not_nonempty_iff] at h
-  simp [Matrix.trace] at hρ1
 
 /-- The entropy of a state on `D` is at most `log dim D`. -/
 theorem vonNeumannEntropy_le_log_card {ρ : Matrix m m ℂ} (hρ : ρ.PosSemidef)

@@ -3,12 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+module
+
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.IntegralRepresentation
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.Schwarz.TwoPositive
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import QICLean.Analysis.Calculus.NeumannInverse
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 import QICLean.Analysis.Resolvent.FunctionalCalculus
 import QICLean.Channel.Positive.NPositiveIntegral
-import Mathlib.Analysis.Calculus.FDeriv.Mul
-import Mathlib.Analysis.Calculus.ParametricIntegral
 
 /-!
 # The Fréchet derivative of a real power of a positive definite matrix
@@ -55,6 +61,8 @@ The integral normalization `κ_p` is Mathlib's: it is the reciprocal of
 * E. A. Carlen, *Trace inequalities and quantum entropies: an introductory
   course*, Lemma 2.8.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open MeasureTheory Set Filter Topology
@@ -220,7 +228,7 @@ private theorem rpow_mul_sq_le_rpowIntegrand {p c t : ℝ} (hc : 0 < c) (ht : 0 
       field_simp; ring
     rw [h1, inv_pow, ← one_div]
     apply one_div_le_one_div_of_le (by positivity)
-    nlinarith
+    nlinarith only [hc, ht]
   rw [Real.rpowIntegrand₀₁]
   calc t ^ p * (2 * (t + c)⁻¹) ^ 2 = 4 * (t ^ p * ((t + c)⁻¹) ^ 2) := by ring
     _ ≤ 4 * (t ^ p * (1 / c * (t⁻¹ - (t + c)⁻¹))) := by gcongr

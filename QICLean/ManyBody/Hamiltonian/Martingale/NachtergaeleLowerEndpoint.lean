@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.ManyBody.Hamiltonian.Martingale.DifferenceProjections
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # The lower endpoint in Nachtergaele's Theorem 2.1(i)
@@ -67,6 +71,8 @@ The source defect and the repair are recorded in
 Moved from TNLean, `TNLean/MPS/ParentHamiltonian/Martingale/NachtergaeleLowerEndpoint.lean` at
 commit `414a18fb88`, with no change to the statements.
 -/
+
+@[expose] public section
 
 open scoped BigOperators InnerProductSpace
 
@@ -450,46 +456,24 @@ theorem not_unrestrictedNachtergaeleEstimate (k : ℕ) :
   have hfinal : (chain k).projection (k + 1 + 1) = 0 := by
     rw [chain_projection, ← diagonal_zero (k + 2)]
     refine diagonal_congr _ fun i ↦ ?_
-    have hi : (i : ℕ) < k + 2 := i.isLt
     simp only [groundWeight]
     split_ifs with h
     · exact absurd h (Nat.not_le.mpr (by omega))
     · rfl
   have hkerH : ∀ M ≤ k + 1,
       LinearMap.ker (diagonal (k + 2) (hamiltonianWeight k M)) =
-        LinearMap.range ((chain k).projection M) := by
-    intro M hM
+        LinearMap.range ((chain k).projection M) := fun M hM ↦ by
     rw [chain_projection]
     refine ker_diagonal_eq_range_diagonal _ _ _ (fun i ↦ ?_) fun i ↦ ?_
-    · simp only [groundWeight]
-      split_ifs <;> simp
-    · have hi : (i : ℕ) < k + 2 := i.isLt
-      simp only [hamiltonianWeight, groundWeight]
-      split_ifs with h1 h2 h3
-      · exact absurd h2 (Nat.not_le.mpr h1)
-      · constructor
-        · intro h
-          exact absurd h (siteWeight_ne_zero k i (by omega))
-        · intro h
-          norm_num at h
-      · simp
-      · exact absurd (Nat.not_lt.mp h1) h3
+    · grind [groundWeight]
+    · grind [hamiltonianWeight, groundWeight, siteWeight_ne_zero]
   have hkerQ : ∀ n ∈ Finset.range (k + 1),
       LinearMap.ker (diagonal (k + 2) (localWeight k n)) =
-        LinearMap.range (diagonal (k + 2) (excitationWeight k n)) := by
-    intro n hn
+        LinearMap.range (diagonal (k + 2) (excitationWeight k n)) := fun n hn ↦ by
     have hn2 : n < k + 1 := Finset.mem_range.mp hn
     refine ker_diagonal_eq_range_diagonal _ _ _ (fun i ↦ ?_) fun i ↦ ?_
-    · simp only [excitationWeight]
-      split_ifs <;> simp
-    · simp only [localWeight, excitationWeight]
-      split_ifs with hin
-      · constructor
-        · intro h
-          exact absurd h (siteWeight_ne_zero k i (by omega))
-        · intro h
-          norm_num at h
-      · simp
+    · grind [excitationWeight]
+    · grind [localWeight, excitationWeight, siteWeight_ne_zero]
   have hgroundne : ∀ n ≤ k + 1, (chain k).projection n ≠ 0 := by
     intro n hn
     rw [chain_projection]
@@ -520,35 +504,16 @@ theorem not_unrestrictedNachtergaeleEstimate (k : ℕ) :
     intro n _ m _
     rw [chain_martingaleDifference, diagonal_comp, diagonal_comp]
     exact diagonal_congr _ fun i ↦ mul_comm _ _
-  have hlocal : ∀ (M : ℕ) (x : EuclideanSpace ℂ (Fin (k + 2))),
-      ∑ n ∈ Finset.Ico 0 M,
-          (⟪diagonal (k + 2) (localWeight k n) x, x⟫_ℂ).re =
+  have hlocal (M : ℕ) (x : EuclideanSpace ℂ (Fin (k + 2))) :
+      ∑ n ∈ Finset.Ico 0 M, (⟪diagonal (k + 2) (localWeight k n) x, x⟫_ℂ).re =
         (⟪diagonal (k + 2) (hamiltonianWeight k M) x, x⟫_ℂ).re := by
-    intro M x
-    have hswap :
-        ∑ n ∈ Finset.Ico 0 M, ∑ i, localWeight k n i * ‖x i‖ ^ 2 =
-          ∑ i, ∑ n ∈ Finset.Ico 0 M, localWeight k n i * ‖x i‖ ^ 2 :=
-      Finset.sum_comm
-    calc
-      ∑ n ∈ Finset.Ico 0 M,
-          (⟪diagonal (k + 2) (localWeight k n) x, x⟫_ℂ).re =
-          ∑ n ∈ Finset.Ico 0 M, ∑ i, localWeight k n i * ‖x i‖ ^ 2 :=
-        Finset.sum_congr rfl fun n _ ↦ inner_diagonal_re _ _ x
-      _ = ∑ i, ∑ n ∈ Finset.Ico 0 M, localWeight k n i * ‖x i‖ ^ 2 := hswap
-      _ = ∑ i : Fin (k + 2), hamiltonianWeight k M i * ‖x i‖ ^ 2 := by
-        refine Finset.sum_congr rfl fun i _ ↦ ?_
-        rw [← Finset.sum_mul, sum_localWeight]
-      _ = (⟪diagonal (k + 2) (hamiltonianWeight k M) x, x⟫_ℂ).re :=
-        (inner_diagonal_re _ _ x).symm
-  have hC1 : ∀ (M : ℕ) (x : EuclideanSpace ℂ (Fin (k + 2))),
-      0 ≤ ∑ n ∈ Finset.Ico 0 M,
-          (⟪diagonal (k + 2) (localWeight k n) x, x⟫_ℂ).re ∧
-      (∑ n ∈ Finset.Ico 0 M,
-          (⟪diagonal (k + 2) (localWeight k n) x, x⟫_ℂ).re) ≤
-        1 * (⟪diagonal (k + 2) (hamiltonianWeight k M) x, x⟫_ℂ).re := by
-    intro M x
-    refine ⟨Finset.sum_nonneg fun n _ ↦ inner_localWeight_nonneg k n x, ?_⟩
-    exact le_of_eq (by rw [hlocal M x, one_mul])
+    simp only [inner_diagonal_re, ← sum_localWeight, Finset.sum_mul]
+    exact Finset.sum_comm
+  have hC1 (M : ℕ) (x : EuclideanSpace ℂ (Fin (k + 2))) :
+      0 ≤ ∑ n ∈ Finset.Ico 0 M, (⟪diagonal (k + 2) (localWeight k n) x, x⟫_ℂ).re ∧
+      (∑ n ∈ Finset.Ico 0 M, (⟪diagonal (k + 2) (localWeight k n) x, x⟫_ℂ).re) ≤
+        1 * (⟪diagonal (k + 2) (hamiltonianWeight k M) x, x⟫_ℂ).re :=
+    ⟨Finset.sum_nonneg fun n _ ↦ inner_localWeight_nonneg k n x, by rw [hlocal, one_mul]⟩
   have hC2 : ∀ n ∈ Finset.Ico 1 (k + 1), ∀ x : EuclideanSpace ℂ (Fin (k + 2)),
       (1 : ℝ) * ‖((LinearMap.id :
             EuclideanSpace ℂ (Fin (k + 2)) →ₗ[ℂ] EuclideanSpace ℂ (Fin (k + 2))) -
@@ -575,23 +540,15 @@ theorem not_unrestrictedNachtergaeleEstimate (k : ℕ) :
       ‖(diagonal (k + 2) (excitationWeight k n)).toContinuousLinearMap.comp
           ((chain k).martingaleDifference n).toContinuousLinearMap‖ ≤ 0 := by
     intro n _
-    have hcompzero :
-        (diagonal (k + 2) (excitationWeight k n)).comp
-            ((chain k).martingaleDifference n) = 0 := by
+    have hcompzero : (diagonal (k + 2) (excitationWeight k n)).comp
+        ((chain k).martingaleDifference n) = 0 := by
       rw [chain_martingaleDifference, diagonal_comp, ← diagonal_zero (k + 2)]
       refine diagonal_congr _ fun i ↦ ?_
       simp only [excitationWeight, differenceWeight]
       split_ifs <;> norm_num
-    have hCLM :
-        (diagonal (k + 2) (excitationWeight k n)).toContinuousLinearMap.comp
-            ((chain k).martingaleDifference n).toContinuousLinearMap = 0 := by
-      refine ContinuousLinearMap.ext fun x ↦ ?_
-      have hx : (diagonal (k + 2) (excitationWeight k n))
-          ((chain k).martingaleDifference n x) = 0 := by
-        rw [← LinearMap.comp_apply, hcompzero, LinearMap.zero_apply]
-      simpa only [ContinuousLinearMap.coe_comp, Function.comp_apply,
-        LinearMap.coe_toContinuousLinearMap', zero_apply] using hx
-    rw [hCLM, norm_zero]
+    rw [show (diagonal (k + 2) (excitationWeight k n)).toContinuousLinearMap.comp
+        ((chain k).martingaleDifference n).toContinuousLinearMap = 0 from
+      ContinuousLinearMap.ext fun x ↦ LinearMap.congr_fun hcompzero x, norm_zero]
   have hmain := hsource (chain k)
     (fun n ↦ diagonal (k + 2) (excitationWeight k n))
     (fun n ↦ diagonal (k + 2) (localWeight k n))

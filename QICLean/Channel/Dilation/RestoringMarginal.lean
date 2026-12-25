@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.PartialTrace
+module
+
+public import QICLean.Algebra.PartialTrace
+public import Mathlib.Algebra.Star.StarProjection
+public import Mathlib.Analysis.Matrix.Order
 import QICLean.Analysis.Order.PosSemidefCommute
-import Mathlib.Algebra.Star.StarProjection
-import Mathlib.Analysis.Matrix.Order
 
 /-!
 # The reduced matrix in singular restoration
@@ -25,29 +27,13 @@ September 24, 2026, `09-amplification.tex`, lines 417–446.
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
 
+@[expose] public section
+
 open scoped MatrixOrder ComplexOrder Kronecker
 
 namespace Matrix
 
 variable {X Y : Type*} [Fintype X] [Fintype Y] [DecidableEq X]
-
-/-- Factors acting only on the traced system can be cycled across the partial trace. -/
-theorem partialTraceRight_mul_one_kronecker (A : Matrix (X × Y) (X × Y) ℂ)
-    (T : Matrix Y Y ℂ) :
-    partialTraceRight (A * ((1 : Matrix X X ℂ) ⊗ₖ T)) =
-      partialTraceRight (((1 : Matrix X X ℂ) ⊗ₖ T) * A) := by
-  classical
-  ext i j
-  simp only [partialTraceRight_apply, Matrix.mul_apply, Fintype.sum_prod_type,
-    kroneckerMap_apply, Matrix.one_apply, mul_ite, ite_mul, one_mul, zero_mul, mul_zero]
-  simp only [Finset.sum_ite_irrel, Finset.sum_const_zero,
-    Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro k _
-  apply Finset.sum_congr rfl
-  intro l _
-  ring
 
 omit [Fintype X] [DecidableEq X] in
 /-- The partial trace preserves matrix order. -/
@@ -76,9 +62,9 @@ theorem partialTraceRight_projection_sandwich (A : Matrix (X × Y) (X × Y) ℂ)
   calc
     _ = partialTraceRight ((A * K) * K) := by
       rw [mul_assoc]
-      exact (partialTraceRight_mul_one_kronecker (A * K) T).symm
+      exact (partialTraceRight_mul_one_kronecker_comm (A * K) T).symm
     _ = partialTraceRight (A * K) := by rw [mul_assoc, hK]
-    _ = partialTraceRight (K * A) := partialTraceRight_mul_one_kronecker A T
+    _ = partialTraceRight (K * A) := partialTraceRight_mul_one_kronecker_comm A T
 
 /-- Compressing a positive matrix on the traced factor decreases its partial trace. -/
 theorem partialTraceRight_projection_sandwich_le {A : Matrix (X × Y) (X × Y) ℂ}

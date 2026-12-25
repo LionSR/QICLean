@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Kronecker.TensorMap
+module
+
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Channel.Basic
 import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
@@ -15,11 +18,11 @@ identity map on a finite matrix factor.
 
 ## Main results
 
-* `Matrix.tensorMapIdLM_isKrausCP`: tensoring a Kraus-form completely positive map with the
+* `Matrix.tensorMapIdLM_isCPMap`: tensoring a Kraus-form completely positive map with the
   identity preserves complete positivity.
-* `Matrix.tensorMapIdLM_isKrausCPTP`: tensoring a Kraus-form channel with the
+* `Matrix.tensorMapIdLM_isChannel`: tensoring a Kraus-form channel with the
   identity on the second factor preserves its Kraus-form channel structure.
-* `Matrix.idTensorMapLM_isKrausCPTP`: tensoring the identity on the first factor
+* `Matrix.idTensorMapLM_isChannel`: tensoring the identity on the first factor
   with a Kraus-form channel preserves its Kraus-form channel structure.
 
 This is the finite-dimensional localization operation used when a physical
@@ -32,16 +35,17 @@ the neighboring site is left unchanged.
   Definition 4.1 and Appendix C.2, Proposition C.7
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 
 namespace Matrix
 
 variable {α β δ : Type*}
-variable [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
-variable [Fintype δ] [DecidableEq δ]
+variable [Fintype α] [Fintype β] [Fintype δ]
 
-omit [DecidableEq α] [Fintype β] [DecidableEq β] in
-private theorem tensorMapId_krausForm
+omit [Fintype β] in
+private theorem tensorMapId_krausForm [DecidableEq δ]
     {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} {r : ℕ} (A : Fin r → Matrix β α ℂ)
     (hAform : ∀ X, S X = ∑ i, A i * X * (A i)ᴴ) (X : Matrix (α × δ) (α × δ) ℂ) :
     tensorMapId S X = ∑ i, Matrix.kroneckerMap (· * ·) (A i) 1 * X *
@@ -56,35 +60,37 @@ private theorem tensorMapId_krausForm
     Matrix.kroneckerMap_apply, Matrix.one_apply, star_mul']
   simp [bipartiteSlice]
 
+omit [Fintype β] in
 /-- Tensoring a completely positive matrix map with the identity on a finite matrix factor
 preserves complete positivity. Its Kraus operators are $A_i \otimes I$. -/
-theorem tensorMapIdLM_isKrausCP
-    {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsKrausCP S) :
-    IsKrausCP (tensorMapIdLM (δ := δ) S) := by
+theorem tensorMapIdLM_isCPMap
+    {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsCPMap S) :
+    IsCPMap (tensorMapIdLM (δ := δ) S) := by
+  classical
   obtain ⟨r, A, hAform⟩ := hS
   exact ⟨r, fun i => Matrix.kroneckerMap (· * ·) (A i) 1,
     tensorMapId_krausForm A hAform⟩
 
 /-- Tensoring a Kraus completely positive map with the identity on a finite matrix factor
 preserves positive semidefiniteness. -/
-theorem tensorMapId_posSemidef_of_isKrausCP {α β δ : Type*} [Fintype α] [DecidableEq α]
-    [Fintype β] [DecidableEq β] [Finite δ]
-    {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsKrausCP S)
+theorem tensorMapId_posSemidef_of_isCPMap {α β δ : Type*} [Fintype α] [Finite δ]
+    {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsCPMap S)
     {X : Matrix (α × δ) (α × δ) ℂ} (hX : X.PosSemidef) :
     (Matrix.tensorMapId S X).PosSemidef := by
   classical
   let := Fintype.ofFinite δ
-  have hkraus := (tensorMapIdLM_isKrausCP (δ := δ) hS).map_posSemidef hX
+  have hkraus := (tensorMapIdLM_isCPMap (δ := δ) hS).map_posSemidef hX
   rwa [Matrix.tensorMapIdLM_apply] at hkraus
 
-/-- Tensoring a trace-preserving completely positive matrix map with the
-identity on a finite matrix factor preserves the trace-preserving completely
-positive property. Its Kraus operators are $A_i \otimes I$, where $A_i$
-are Kraus operators for the original map. -/
-theorem tensorMapIdLM_isKrausCPTP
-    {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsKrausCPTP S) :
-    IsKrausCPTP (tensorMapIdLM (δ := δ) S) := by
-  obtain ⟨r, A, hAform, hAtp⟩ := hS
+/-- Tensoring a quantum channel with the identity on a finite matrix factor
+preserves the quantum-channel property. Its Kraus operators are $A_i \otimes I$,
+where $A_i$ are Kraus operators for the original map. -/
+theorem tensorMapIdLM_isChannel
+    {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsChannel S) :
+    IsChannel (tensorMapIdLM (δ := δ) S) := by
+  classical
+  obtain ⟨r, A, hAform, hAtp⟩ := hS.exists_kraus_normalized
+  rw [isChannel_iff_exists_kraus_normalized]
   refine ⟨r, fun i => Matrix.kroneckerMap (· * ·) (A i) 1,
     tensorMapId_krausForm A hAform, ?_⟩
   simp_rw [Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
@@ -94,22 +100,21 @@ theorem tensorMapIdLM_isKrausCPTP
     (1 : Matrix δ δ ℂ)) ((A i)ᴴ * A i) = 1
   rw [← map_sum ((Matrix.kroneckerBilinear (R := ℂ)).flip
     (1 : Matrix δ δ ℂ)), hAtp]
-  exact Matrix.one_kronecker_one
+  exact Matrix.one_kronecker_one (α := ℂ) (m := α) (n := δ)
 
-/-- Tensoring the identity on a finite matrix factor with a trace-preserving
-completely positive matrix map preserves the trace-preserving completely
-positive property. -/
-theorem idTensorMapLM_isKrausCPTP
+/-- Tensoring the identity on a finite matrix factor with a quantum channel
+preserves the quantum-channel property. -/
+theorem idTensorMapLM_isChannel
     {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ}
-    (hS : IsKrausCPTP S) :
-    IsKrausCPTP (idTensorMapLM (δ := δ) S) := by
-  change IsKrausCPTP
+    (hS : IsChannel S) :
+    IsChannel (idTensorMapLM (δ := δ) S) := by
+  change IsChannel
     (equivReindexMap (Equiv.prodComm β δ) ∘ₗ tensorMapIdLM S ∘ₗ
       equivReindexMap (Equiv.prodComm δ α))
-  exact isKrausCPTP_comp
-    (isKrausCPTP_comp
-      (equivReindexMap_isKrausCPTP (Equiv.prodComm δ α))
-      (tensorMapIdLM_isKrausCPTP hS))
-    (equivReindexMap_isKrausCPTP (Equiv.prodComm β δ))
+  exact isChannel_comp
+    (isChannel_comp
+      (equivReindexMap_isChannel (Equiv.prodComm δ α))
+      (tensorMapIdLM_isChannel hS))
+    (equivReindexMap_isChannel (Equiv.prodComm β δ))
 
 end Matrix

@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Kronecker.TensorMap
-import QICLean.Algebra.Kronecker.Vectors
+module
+
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Algebra.Kronecker.Vectors
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Channel.Entanglement.BipartiteCopies
+public import QICLean.Channel.Entanglement.ReverseBlockCriterion
 import QICLean.Algebra.Matrix.KroneckerEmbed
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Channel.Entanglement.BipartiteCopies
-import QICLean.Channel.Entanglement.ReverseBlockCriterion
 
 /-!
 # Party-major local tensor copies, trace-adjoint pullbacks, and rank-one multiplicativity
@@ -30,17 +32,19 @@ multiplicativity of rank-one matrix elements under tensor powers.
 
 ## Main results
 
-* `IsKrausCP.traceAdjointMap_isKrausCP` — the trace-pairing adjoint of a rectangular
+* `IsCPMap.traceAdjointMap` — the trace-pairing adjoint of a rectangular
   Kraus-CP map is Kraus-CP.
 * `QuantumInfo.localTensorCopies_eq_piTensorMap_reindex` — party-major `L^{⊗ N} ⊗ M^{⊗ N}`
   equals `Matrix.piTensorMap (fun _ : Fin N => C)` reindexed by `Equiv.arrowProdEquivProdArrow`.
 * `QuantumInfo.trace_kronecker_mul_localTensorCopies` — trace-adjoint pullback identity
   for `localTensorCopies N L M`.
-* `QuantumInfo.isKrausCP_localTensorCopies` — complete positivity of `localTensorCopies N L M`.
+* `QuantumInfo.isCPMap_localTensorCopies` — complete positivity of `localTensorCopies N L M`.
 * `QuantumInfo.localTensorCopies_vecMulVec_eq_bipartiteCopies` — action on `|u^{⊗ N}⟩⟨u^{⊗ N}|`.
 * `QuantumInfo.quad_bipartiteCopies_mul_vecPower` — exact `t`-th power multiplicativity of
   rank-one matrix elements under `bipartiteCopies (N * t)`.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker
@@ -223,19 +227,22 @@ theorem QuantumInfo.trace_kronecker_mul_localTensorCopies
   exact congrArg (fun f => f Z) hlin
 
 /-- `localTensorCopies N L M` is completely positive whenever `L` and `M` are. -/
-theorem QuantumInfo.isKrausCP_localTensorCopies
+theorem QuantumInfo.isCPMap_localTensorCopies
     {A_in B_in A_out B_out : Type}
     [Fintype A_in] [DecidableEq A_in] [Fintype B_in] [DecidableEq B_in]
-    [Fintype A_out] [DecidableEq A_out] [Fintype B_out] [DecidableEq B_out]
+    [Finite A_out] [Finite B_out]
     (N : ℕ)
     {L : Matrix A_in A_in ℂ →ₗ[ℂ] Matrix A_out A_out ℂ}
     {M : Matrix B_in B_in ℂ →ₗ[ℂ] Matrix B_out B_out ℂ}
-    (hL : IsKrausCP L) (hM : IsKrausCP M) :
-    IsKrausCP (QuantumInfo.localTensorCopies N L M) := by
-  have hLN : IsKrausCP (Matrix.piTensorMap (fun _ : Fin N => L)) :=
-    Matrix.isKrausCP_piTensorMap (fun _ => hL)
-  have hMN : IsKrausCP (Matrix.piTensorMap (fun _ : Fin N => M)) :=
-    Matrix.isKrausCP_piTensorMap (fun _ => hM)
+    (hL : IsCPMap L) (hM : IsCPMap M) :
+    IsCPMap (QuantumInfo.localTensorCopies N L M) := by
+  classical
+  let := Fintype.ofFinite A_out
+  let := Fintype.ofFinite B_out
+  have hLN : IsCPMap (Matrix.piTensorMap (fun _ : Fin N => L)) :=
+    Matrix.isCPMap_piTensorMap (fun _ => hL)
+  have hMN : IsCPMap (Matrix.piTensorMap (fun _ : Fin N => M)) :=
+    Matrix.isCPMap_piTensorMap (fun _ => hM)
   obtain ⟨rL, KL, hKL⟩ := hLN
   obtain ⟨rM, KM, hKM⟩ := hMN
   let e : Fin (rL * rM) ≃ Fin rL × Fin rM := finProdFinEquiv.symm

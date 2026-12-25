@@ -3,10 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Entropy.Surprisal.GapSurprisal
+public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.Surprisal.MarginalTails
-import QICLean.Algebra.Matrix.MatrixTracePairing
 import QICLean.Analysis.TraceInequality.TraceHolder
 import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Norms of normalized filters on a gapped ground vector
@@ -33,6 +38,8 @@ and `a/(1-a)` lies in the admissible interval, the marginal moment bound then gi
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
 
+@[expose] public section
+
 open Complex Matrix
 open scoped InnerProductSpace ComplexOrder Kronecker Matrix.Norms.L2Operator
 
@@ -40,19 +47,13 @@ namespace Entropy
 
 variable {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
 
-omit [DecidableEq α] [DecidableEq β] in
-/-- An expectation is the trace against the pure-state matrix. -/
-theorem inner_toEuclideanLin_eq_trace {m : Type*} [Fintype m] [DecidableEq m]
-    (Y : Matrix m m ℂ) (ψ : EuclideanSpace ℂ m) :
-    ⟪ψ, toEuclideanLin Y ψ⟫_ℂ = (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ)) * Y).trace :=
-  Matrix.inner_toEuclideanLin_eq_trace Y ψ
-
 /-- The squared norm of `(L ⊗ 1) Ψ` is `Re Tr (ρ L* L)` for the marginal `ρ` of `Ψ`. -/
 theorem norm_kronecker_one_apply_sq (L : Matrix α α ℂ) (Ψ : EuclideanSpace ℂ (α × β)) :
     ‖toEuclideanLin (L ⊗ₖ (1 : Matrix β β ℂ)) Ψ‖ ^ 2 =
       (partialTraceRight (vecMulVec (WithLp.ofLp Ψ) (star (WithLp.ofLp Ψ))) *
         (Lᴴ * L)).trace.re := by
-  rw [@norm_sq_eq_re_inner ℂ, trace_partialTraceRight_mul, ← inner_toEuclideanLin_eq_trace,
+  rw [@norm_sq_eq_re_inner ℂ, trace_partialTraceRight_mul,
+    ← Matrix.inner_toEuclideanLin_eq_trace,
     ← LinearMap.adjoint_inner_right, ← toEuclideanLin_conjTranspose_eq_adjoint,
     ← toEuclideanLin_mul_apply, conjTranspose_kronecker, conjTranspose_one, ← mul_kronecker_mul,
     Matrix.one_mul]
@@ -165,7 +166,7 @@ theorem rpow_one_sub_le_exp_of_log_le {M S K a : ℝ} (hM : 0 < M) (hK : 0 ≤ K
   have hfrac : 512 * K * a ^ 2 / (1 - a) ≤ 1024 * K * a ^ 2 := by
     rw [div_le_iff₀ h1a]
     have : 0 ≤ K * a ^ 2 := by positivity
-    nlinarith
+    nlinarith only [ha2, this]
   linarith
 
 variable {ι : Type*} [Fintype ι] {h : ι → Matrix (α × β) (α × β) ℂ} {c₀ : ℝ}

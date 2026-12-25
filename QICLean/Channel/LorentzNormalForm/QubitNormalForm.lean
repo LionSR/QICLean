@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Basic
+module
+
+public import QICLean.Channel.Basic
 
 /-!
 # Lorentz normal form: the qubit canonical-form predicates
@@ -29,6 +31,8 @@ classification theorem is proved in
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 2.4][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 open Matrix Finset
@@ -70,6 +74,12 @@ one of three canonical forms (Wolf Proposition 2.11):
    the channel maps every input to a single pure state. -/
 
 section LorentzNormalFormQubit
+
+/-- The complex `2 × 2` matrices, the operators on one qubit. -/
+abbrev QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ
+
+/-- The linear maps on the operators of one qubit. -/
+abbrev QubitMap := QubitMatrix →ₗ[ℂ] QubitMatrix
 
 /-- The four Pauli matrices as 2×2 complex matrices, indexed by `Fin 4`:
 `σ₀ = [[1,0],[0,1]]`, `σ₁ = [[0,1],[1,0]]`, `σ₂ = [[0,-I],[I,0]]`,
@@ -149,17 +159,14 @@ end LorentzNormalFormQubit
 /-
 ## Connection to transfer-matrix normal forms (Wolf Section 2.4)
 
-The results above are stated at the level of CP maps. The corresponding
-transfer-matrix formulation is obtained by applying `transferMatrix` to both
-sides; Wolf Section 2.4, lines 1000–1010, gives the qubit Pauli-transfer version
-of the unitary action. The general complex singular value decompositions
-`Matrix.svd_of_isUnit` and `transferMatrix_svd_of_isUnit` concern invertible
-matrices and arbitrary unitary factors; they do not imply the Lorentz normal
-form and do not cover the singular channels in Wolf Proposition 2.11. A proof
-of the latter must use the restricted `SO(3)` action on the Pauli block, the
-Lorentz action induced by invertible filters, and the complete-positivity
-classification from Wolf Propositions 2.9 and 2.11.
+The results above are stated at the level of CP maps. The corresponding transfer-matrix formulation
+is obtained by applying `transferMatrix` to both sides; Wolf Section 2.4, lines 1000–1010, gives the
+qubit Pauli-transfer version of the unitary action. The general complex singular value decomposition
+`Matrix.svd_of_isUnit` concerns invertible matrices and arbitrary unitary factors; it does not imply
+the Lorentz normal form and does not cover the singular channels in Wolf Proposition 2.11. A proof
+of the latter must use the restricted `SO(3)` action on the Pauli block, the Lorentz action induced
+by invertible filters, and the complete-positivity classification from Wolf Propositions 2.9 and
+2.11.
 -/
-
 
 end Wolf

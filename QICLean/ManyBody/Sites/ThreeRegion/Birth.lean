@@ -3,11 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.ThreeRegion.Cut
+module
+
+public import QICLean.ManyBody.Sites.ThreeRegion.Cut
+public import QICLean.Analysis.Norm.VectorPreparation
+public import QICLean.Algebra.PartialTrace
 import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Analysis.Norm.VectorPreparation
-import QICLean.Algebra.PartialTrace
 import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Splitting data and the canonical map of a birth
@@ -55,6 +61,8 @@ Source text: `openai/math` at commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`,
 `build/sections/05-frames.tex`. The statements and proofs here are formalized independently from
 the manuscript; no upstream Lean proof text was reused.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker Matrix.Norms.L2Operator
@@ -267,7 +275,7 @@ theorem norm_birthKernel_le_one {V : Matrix (BT × BE) U ℂ} (hV : V.IsIsometry
     rw [birthEffect_eq_submatrix]
     simp [teuShuffle]
   rw [h]
-  exact (l2_opNorm_reindex_le _ _ _).trans (norm_birthEffect_le_one hV hs)
+  exact (l2_opNorm_reindex _ _ _).le.trans (norm_birthEffect_le_one hV hs)
 
 omit [Fintype T] [Fintype E] [DecidableEq E] [Fintype U] in
 /-- An operator acting on `E` alone, `(1_T ⊗ R) ⊗ 1_U`, in the coordinates `(e, (t, u))`. -/

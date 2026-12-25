@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Symbol.MarkedStar
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Entropy.RegionEntropy
+module
+
+public import QICLean.ManyBody.Replica.Symbol.MarkedStar
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Powers of one-copy marginals
@@ -39,6 +42,8 @@ file proves those one-copy estimates.
   Lemma 6.4 (`lem:symbol`), section file `05-replicas.tex`, lines 620–625 and 813–826.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix Polynomial
 open scoped Kronecker Matrix.Norms.L2Operator InnerProductSpace ComplexOrder
@@ -81,7 +86,7 @@ theorem aeval_localLift {D : Finset V}
 theorem l2_opNorm_localLift_le {D : Finset V}
     (K : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ) : ‖ManyBody.place D K‖ ≤ ‖K‖ := by
-  rw [ManyBody.place, l2_opNorm_reindex_equiv]
+  rw [ManyBody.place, l2_opNorm_reindex]
   exact l2_opNorm_kronecker_one_le K
 
 /-- `⟨θ, lift K θ⟩ = Tr (ρ_{θ,D} K)` in dot-product form. -/
@@ -152,7 +157,7 @@ theorem mul_clip_sub_sq_le (ht0 : 0 < t) (ht1 : t < 1 / 2) {δ : ℝ} (hδ : 0 <
   · rw [max_eq_right hxδ.le]
     have h1 : δ ^ (-t) ≤ x ^ (-t) := Real.rpow_le_rpow_of_nonpos h0 hxδ.le (by linarith)
     have h2 : 0 ≤ δ ^ (-t) := Real.rpow_nonneg hδ.le _
-    have h3 : (δ ^ (-t) - x ^ (-t)) ^ 2 ≤ (x ^ (-t)) ^ 2 := by nlinarith
+    have h3 : (δ ^ (-t) - x ^ (-t)) ^ 2 ≤ (x ^ (-t)) ^ 2 := by nlinarith only [h1, h2]
     calc x * (δ ^ (-t) - x ^ (-t)) ^ 2 ≤ x * (x ^ (-t)) ^ 2 :=
           mul_le_mul_of_nonneg_left h3 hx
       _ = x ^ (1 - 2 * t) := mul_rpow_neg_sq h0

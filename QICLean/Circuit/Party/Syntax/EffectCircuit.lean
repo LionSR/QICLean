@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.Gates
-import QICLean.Circuit.Party.Syntax.Relabel
+module
+
+public import QICLean.Circuit.Party.Syntax.Gates
+public import QICLean.Circuit.Party.Syntax.Relabel
 
 /-!
 # Weighted gates, effect circuits and original circuits
@@ -56,6 +58,8 @@ The effect circuit of an original circuit forgets the conditions (`toEffectCircu
 * Polynomial-PEPS manuscript (September 24, 2026), `04-compression.tex`, lines 21–36 (gates and
   private operations), 53–57 (gate expansions), 199–216 (nonprivate gates).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator

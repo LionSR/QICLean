@@ -3,8 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Schmidt.PureMarginalApproximation
-import QICLean.Circuit.Compile.Dilation
+module
+
+public import QICLean.Circuit.Compile.Dilation
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
 # Pure outputs of a unitary dilation
@@ -20,6 +27,8 @@ products `Z s × F s` into `Config Z × Config F`.
 
 ## Main results
 
+* `Matrix.exists_unit_product_approx_of_pure_marginal` — a unit bipartite vector whose first
+  marginal is within trace-norm error `ε` of a unit pure state is within `√(2ε)` of a product.
 * `QuantumCircuit.Circuit.exists_unit_product_approx` — a dilated map sending `ψ` close to the
   pure state `φ` in trace norm has a unitary sending `ψ ⊗ e₀` close to some `φ ⊗ η`.
 * `QuantumCircuit.IsUnitaryDilation.exists_unit_product_approx` — the same for every map with a
@@ -33,30 +42,174 @@ products `Z s × F s` into `Config Z × Config F`.
   the final environment for a common pure output, obstructing universal environment reset.
 -/
 
+@[expose] public section
+
+section PureMarginalApproximation
+
+noncomputable section
+
+open scoped Matrix MatrixOrder ComplexOrder
+
+namespace Matrix
+
+variable {S E : Type*} [Fintype S] [DecidableEq S] [Fintype E] [DecidableEq E]
+
+omit [DecidableEq S] [DecidableEq E] in
+private theorem norm_sq_product_vector (φ : EuclideanSpace ℂ S)
+    (η : EuclideanSpace ℂ E) :
+    ‖(WithLp.toLp 2 (fun p : S × E ↦ φ p.1 * η p.2) :
+      EuclideanSpace ℂ (S × E))‖ ^ 2 = ‖φ‖ ^ 2 * ‖η‖ ^ 2 := by
+  simp only [EuclideanSpace.norm_sq_eq, Fintype.sum_prod_type, norm_mul, mul_pow]
+  exact (Finset.sum_mul_sum _ _ _ _).symm
+
+omit [DecidableEq S] [DecidableEq E] in
+private theorem inner_product_vector_eq
+    (Ω : EuclideanSpace ℂ (S × E)) (φ : EuclideanSpace ℂ S)
+    (η : EuclideanSpace ℂ E) :
+    inner ℂ Ω (WithLp.toLp 2 (fun p : S × E ↦ φ p.1 * η p.2)) =
+      inner ℂ (WithLp.toLp 2 (star (WithLp.ofLp φ) ᵥ*
+        schmidtCoeffMatrix (WithLp.ofLp Ω)) : EuclideanSpace ℂ E) η := by
+  rw [EuclideanSpace.inner_eq_star_dotProduct, EuclideanSpace.inner_toLp_toLp]
+  rw [dotProduct_comm, star_dotProduct_eq_trace_conjTranspose_mul]
+  change ((schmidtCoeffMatrix (WithLp.ofLp Ω))ᴴ *
+    vecMulVec (WithLp.ofLp φ) (WithLp.ofLp η)).trace = _
+  rw [mul_vecMulVec, trace_vecMulVec, star_vecMul, star_star]
+  exact dotProduct_comm _ _
+
+omit [DecidableEq S] [DecidableEq E] in
+private theorem norm_sq_environment_row_eq
+    (Ω : EuclideanSpace ℂ (S × E)) (φ : EuclideanSpace ℂ S) :
+    ‖(WithLp.toLp 2 (star (WithLp.ofLp φ) ᵥ*
+      schmidtCoeffMatrix (WithLp.ofLp Ω)) : EuclideanSpace ℂ E)‖ ^ 2 =
+      ((vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ)) *
+        partialTraceRight (vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).trace).re := by
+  let C := schmidtCoeffMatrix (WithLp.ofLp Ω)
+  let a := star (WithLp.ofLp φ) ᵥ* C
+  have h : star a ⬝ᵥ a =
+      (vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ)) * (C * Cᴴ)).trace := by
+    calc
+      star a ⬝ᵥ a = a ⬝ᵥ (Cᴴ *ᵥ WithLp.ofLp φ) := by
+        rw [dotProduct_comm, star_vecMul, star_star]
+      _ = star (WithLp.ofLp φ) ⬝ᵥ ((C * Cᴴ) *ᵥ WithLp.ofLp φ) := by
+        rw [dotProduct_mulVec, vecMul_vecMul, ← dotProduct_mulVec]
+      _ = _ := by
+        rw [trace_mul_comm, mul_vecMulVec, trace_vecMulVec, dotProduct_comm]
+  rw [@norm_sq_eq_re_inner ℂ, EuclideanSpace.inner_toLp_toLp,
+    dotProduct_comm, h, partialTraceRight_vecMulVec_eq]
+  rfl
+
+omit [DecidableEq E] in
+private theorem one_sub_environment_mass_le
+    (Ω : EuclideanSpace ℂ (S × E)) (φ : EuclideanSpace ℂ S)
+    (hΩ : ‖Ω‖ = 1) (hφ : ‖φ‖ = 1) {ε : ℝ}
+    (herror : traceNorm
+      (partialTraceRight (vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) -
+        vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ))) ≤ ε) :
+    1 - ‖(WithLp.toLp 2 (star (WithLp.ofLp φ) ᵥ*
+      schmidtCoeffMatrix (WithLp.ofLp Ω)) : EuclideanSpace ℂ E)‖ ^ 2 ≤ ε := by
+  let ρ := partialTraceRight (vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))
+  let P := vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ))
+  have hρ : ρ.PosSemidef := (posSemidef_vecMulVec_self_star _).partialTraceRight
+  have hP : P.PosSemidef := posSemidef_vecMulVec_self_star _
+  have hρtr : ρ.trace = 1 := by
+    change (partialTraceRight (vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).trace = 1
+    rw [partialTraceRight_vecMulVec_eq]
+    exact trace_schmidtCoeffMatrix_mul_conjTranspose_of_norm_one Ω hΩ
+  have hPtr : P.trace = 1 := by
+    rw [trace_vecMulVec]
+    change inner ℂ φ φ = 1
+    simp [inner_self_eq_norm_sq_to_K, hφ]
+  have hφdot : star (WithLp.ofLp φ) ⬝ᵥ WithLp.ofLp φ = 1 := by
+    rw [dotProduct_comm]
+    exact hPtr
+  have hPP : P * P = P := by
+    change vecMulVec _ _ * vecMulVec _ _ = _
+    rw [vecMulVec_mul_vecMulVec, hφdot, one_smul]
+  have hPle : P ≤ 1 := le_iff.mpr
+    (one_sub_vecMulVec_posSemidef_of_sum_normSq_le_one _ (by
+      rw [← EuclideanSpace.norm_sq_eq φ, hφ]
+      norm_num))
+  have hpair := re_trace_mul_sub_le_traceDistance hP.isHermitian hρ.isHermitian
+    (hPtr.trans hρtr.symm) hP.nonneg hPle
+  have hδ : traceDistance P ρ = traceNorm (ρ - P) / 2 := by
+    rw [traceDistance_comm, traceDistance]
+  have hmass := norm_sq_environment_row_eq Ω φ
+  change _ = ((P * ρ).trace).re at hmass
+  change traceNorm (ρ - P) ≤ ε at herror
+  rw [hPP, hPtr, Complex.one_re, hδ] at hpair
+  have hnn := traceNorm_nonneg (ρ - P)
+  linarith
+
+omit [DecidableEq E] in
+/-- If the actual first marginal of a unit vector is within full trace-norm
+error `ε` of a prescribed normalized pure state, then the actual vector is
+within Euclidean distance `√(2 * ε)` of that prescribed vector tensored with
+a derived unit environment vector. The environment is not enlarged, and the
+error need not be strictly smaller than one. This is the elementary projection
+estimate associated with Wolf, Section 8.1, and trace-norm pure-state criteria
+such as arXiv:2103.13367v3, paragraph "Phases of matter". -/
+theorem exists_unit_product_approx_of_pure_marginal
+    (Ω : EuclideanSpace ℂ (S × E)) (φ : EuclideanSpace ℂ S)
+    (hΩ : ‖Ω‖ = 1) (hφ : ‖φ‖ = 1) {ε : ℝ}
+    (herror : traceNorm
+      (partialTraceRight (vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) -
+        vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ))) ≤ ε) :
+    ∃ η : EuclideanSpace ℂ E, ‖η‖ = 1 ∧
+      ‖Ω - WithLp.toLp 2 (fun p : S × E ↦ φ p.1 * η p.2)‖ ≤ Real.sqrt (2 * ε) := by
+  classical
+  let a : EuclideanSpace ℂ E := WithLp.toLp 2
+    (star (WithLp.ofLp φ) ᵥ* schmidtCoeffMatrix (WithLp.ofLp Ω))
+  have hmass : 1 - ‖a‖ ^ 2 ≤ ε := one_sub_environment_mass_le Ω φ hΩ hφ herror
+  have hprod (η : EuclideanSpace ℂ E) (hη : ‖η‖ = 1) :
+      ‖(WithLp.toLp 2 (fun p : S × E ↦ φ p.1 * η p.2) :
+        EuclideanSpace ℂ (S × E))‖ = 1 := by
+    have h := norm_sq_product_vector φ η
+    rw [hφ, hη] at h
+    nlinarith only [h,
+      norm_nonneg (WithLp.toLp 2 (fun p : S × E ↦ φ p.1 * η p.2) :
+      EuclideanSpace ℂ (S × E))]
+  have hoverlap (η : EuclideanSpace ℂ E) :
+      inner ℂ Ω (WithLp.toLp 2 (fun p : S × E ↦ φ p.1 * η p.2)) = inner ℂ a η :=
+    inner_product_vector_eq Ω φ η
+  by_cases ha : a = 0
+  · have hE : Nonempty E := by
+      by_contra hE
+      let : IsEmpty E := not_nonempty_iff.mp hE
+      have hzero : Ω = 0 := by ext ⟨s, e⟩; exact isEmptyElim e
+      simp [hzero] at hΩ
+    let η : EuclideanSpace ℂ E := EuclideanSpace.single (Classical.choice hE) 1
+    have hη : ‖η‖ = 1 := by simp [η]
+    refine ⟨η, hη, Real.le_sqrt_of_sq_le ?_⟩
+    rw [@norm_sub_sq ℂ, hΩ, hprod η hη, hoverlap, ha, inner_zero_left]
+    simp only [map_zero]
+    simp only [ha, norm_zero, zero_pow two_ne_zero, sub_zero] at hmass
+    linarith
+  · let η : EuclideanSpace ℂ E := (‖a‖⁻¹ : ℂ) • a
+    have hη : ‖η‖ = 1 := norm_smul_inv_norm (𝕜 := ℂ) ha
+    have hinner : inner ℂ a η = (‖a‖ : ℂ) := by
+      rw [inner_smul_right, inner_self_eq_norm_sq_to_K]
+      field_simp [Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr ha)]
+      rfl
+    have hle : ‖a‖ ≤ 1 := by
+      have h := norm_inner_le_norm (𝕜 := ℂ) Ω
+        (WithLp.toLp 2 (fun p : S × E ↦ φ p.1 * η p.2))
+      rw [hoverlap, hinner, hΩ, hprod η hη] at h
+      simpa only [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (norm_nonneg a),
+        one_mul] using h
+    refine ⟨η, hη, Real.le_sqrt_of_sq_le ?_⟩
+    rw [@norm_sub_sq ℂ, hΩ, hprod η hη, hoverlap, hinner, RCLike.re_to_complex,
+      Complex.ofReal_re]
+    linarith [mul_nonneg (norm_nonneg a) (sub_nonneg.mpr hle)]
+
+end Matrix
+
+end
+
+end PureMarginalApproximation
+
 open Matrix ManyBody
 
 namespace QuantumCircuit
-
-/-- Reindexing a vector along an equivalence preserves its Euclidean norm. -/
-private theorem norm_toLp_comp_equiv {α β : Type} [Fintype α] [Fintype β] (σ : α ≃ β)
-    (g : β → ℂ) :
-    ‖(WithLp.toLp 2 (g ∘ σ) : EuclideanSpace ℂ α)‖ = ‖(WithLp.toLp 2 g : EuclideanSpace ℂ β)‖ := by
-  rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
-  congr 1
-  exact Equiv.sum_comp σ (fun b ↦ ‖g b‖ ^ 2)
-
-/-- An isometry `Kᴴ K = 1` preserves the Euclidean norm. -/
-private theorem norm_toLp_mulVec_of_isometry {ι κ : Type} [Fintype ι] [DecidableEq ι]
-    [Fintype κ] {K : Matrix κ ι ℂ} (hK : Kᴴ * K = 1) (v : ι → ℂ) :
-    ‖(WithLp.toLp 2 (K *ᵥ v) : EuclideanSpace ℂ κ)‖ =
-      ‖(WithLp.toLp 2 v : EuclideanSpace ℂ ι)‖ := by
-  have key : ∀ {n : Type} [Fintype n] (w : n → ℂ),
-      ‖(WithLp.toLp 2 w : EuclideanSpace ℂ n)‖ ^ 2 = (star w ⬝ᵥ w).re := by
-    intro n _ w
-    rw [@norm_sq_eq_re_inner ℂ, EuclideanSpace.inner_toLp_toLp, dotProduct_comm]
-    rfl
-  refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
-  rw [key, key, star_mulVec, ← dotProduct_mulVec, mulVec_mulVec, hK, one_mulVec]
 
 variable {S : Type} [Fintype S] [DecidableEq S] {Γ : Geometry S}
   {X Z E F : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
@@ -71,7 +224,7 @@ private theorem norm_prepared (e₀ : ∀ s, E s) (ψ : EuclideanSpace ℂ (Conf
           EuclideanSpace ℂ (Config fun s ↦ X s × E s))‖ = ‖ψ‖ := by
   set v : Config (fun s ↦ X s × E s) → ℂ := fun w ↦
     if (fun s ↦ (w s).2) = e₀ then ψ (fun s ↦ (w s).1) else 0
-  rw [← norm_toLp_comp_equiv (Equiv.arrowProdEquivProdArrow S X E).symm v,
+  rw [← EuclideanSpace.norm_toLp_comp_equiv (Equiv.arrowProdEquivProdArrow S X E).symm v,
     EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
   congr 1
   rw [Fintype.sum_prod_type]
@@ -94,7 +247,7 @@ theorem Circuit.exists_unit_product_approx (e₀ : ∀ s, E s)
     (hc : c.Forall KrausGate.ev KrausFamily.IsUnitary)
     (ψ : EuclideanSpace ℂ (Config X)) (φ : EuclideanSpace ℂ (Config Z))
     (hψ : ‖ψ‖ = 1) (hφ : ‖φ‖ = 1) {ε : ℝ}
-    (herror : rectangularTraceNorm
+    (herror : traceNorm
       (((traceCircuit Γ Z F).map KrausGate.ev ∘ₗ c.map KrausGate.ev ∘ₗ
           (prepareCircuit Γ e₀).map KrausGate.ev)
         (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))) -
@@ -137,11 +290,12 @@ theorem Circuit.exists_unit_product_approx (e₀ : ∀ s, E s)
     rw [map_traceCircuit_apply]
     rfl
   have hΩ : ‖Ω‖ = 1 := by
-    rw [norm_toLp_comp_equiv, norm_toLp_mulVec_of_isometry hUU, hv, norm_prepared, hψ]
+    rw [EuclideanSpace.norm_toLp_comp_equiv,
+      Matrix.norm_toLp_mulVec_of_isometry U hUU (WithLp.toLp 2 v), hv, norm_prepared, hψ]
   obtain ⟨η, hη, hb⟩ :=
     exists_unit_product_approx_of_pure_marginal Ω φ hΩ hφ (htrace ▸ herror)
   refine ⟨η, hη, le_of_eq_of_le ?_ hb⟩
-  rw [← WithLp.toLp_sub, ← norm_toLp_comp_equiv e.symm]
+  rw [← WithLp.toLp_sub, ← EuclideanSpace.norm_toLp_comp_equiv e.symm]
   rfl
 
 /-- **Pure outputs of a dilated map.** If a map `Φ` with a unitary dilation of depth at most `T`,
@@ -156,7 +310,7 @@ theorem IsUnitaryDilation.exists_unit_product_approx {D : Finset S} {B T : ℕ}
     {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
     (h : IsUnitaryDilation Γ D B T Φ) (ψ : EuclideanSpace ℂ (Config X))
     (φ : EuclideanSpace ℂ (Config Z)) (hψ : ‖ψ‖ = 1) (hφ : ‖φ‖ = 1) {ε : ℝ}
-    (herror : rectangularTraceNorm
+    (herror : traceNorm
       (Φ (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))) -
         vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ))) ≤ ε) :
     ∃ (E F : S → Type) (_ : ∀ s, Fintype (E s)) (_ : ∀ s, DecidableEq (E s))
@@ -174,24 +328,6 @@ theorem IsUnitaryDilation.exists_unit_product_approx {D : Finset S} {B T : ℕ}
   obtain ⟨E, F, i₁, i₂, i₃, i₄, e₀, c, hD, hB, hu, hb, hd, rfl⟩ := h
   exact ⟨E, F, i₁, i₂, i₃, i₄, e₀, c, hD, hB, hu, hb, hd, rfl,
     c.exists_unit_product_approx e₀ hu ψ φ hψ hφ herror⟩
-
-private theorem sum_filter_snd_eq {S : Type} [Fintype S] [DecidableEq S] {X E : S → Type}
-    [∀ s, Fintype (X s)] [∀ s, Fintype (E s)] [∀ s, DecidableEq (E s)]
-    (e₀ : ∀ s, E s) (g : Config (fun s ↦ X s × E s) → ℂ) :
-    ∑ w ∈ Finset.univ.filter (fun w : Config (fun s ↦ X s × E s) ↦ (fun s ↦ (w s).2) = e₀), g w =
-      ∑ x : Config X, g (fun s ↦ (x s, e₀ s)) := by
-  refine Finset.sum_bij (fun w _ ↦ fun s ↦ (w s).1) (fun _ _ ↦ Finset.mem_univ _) ?_ ?_ ?_
-  · intro w₁ hw₁ w₂ hw₂ h
-    have h₁ := (Finset.mem_filter.mp hw₁).2
-    have h₂ := (Finset.mem_filter.mp hw₂).2
-    funext s
-    exact Prod.ext (congrFun h s) ((congrFun h₁ s).trans (congrFun h₂ s).symm)
-  · intro x _
-    exact ⟨fun s ↦ (x s, e₀ s), Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩, rfl⟩
-  · intro w hw
-    have h₁ := (Finset.mem_filter.mp hw).2
-    have hweq : w = fun s ↦ ((w s).1, e₀ s) := funext fun s ↦ Prod.ext rfl (congrFun h₁ s)
-    conv_lhs => rw [hweq]
 
 /-- **Environment measurement branches of an exact pure output.** For a unitary dilation `c` with
 initialized environment `e₀` whose dilated map sends `|ψ⟩⟨ψ|` exactly to `|φ⟩⟨φ|`, projecting the
@@ -220,12 +356,12 @@ theorem Circuit.exists_unit_product_branches (e₀ : ∀ s, E s)
       ∀ f : Config F, K f *ᵥ WithLp.ofLp ψ = η f • WithLp.ofLp φ := by
   obtain ⟨u⟩ := Circuit.nonempty_unique_index KrausGate.ev (hc.mono fun _ hK ↦ hK.1)
   let _ : Unique (c.krausFamily KrausGate.ev).Index := u
-  have herror : rectangularTraceNorm
+  have herror : traceNorm
       (((traceCircuit Γ Z F).map KrausGate.ev ∘ₗ c.map KrausGate.ev ∘ₗ
           (prepareCircuit Γ e₀).map KrausGate.ev)
         (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))) -
         vecMulVec (WithLp.ofLp φ) (star (WithLp.ofLp φ))) ≤ 0 := by
-    rw [hexact, sub_self, rectangularTraceNorm_zero]
+    rw [hexact, sub_self, traceNorm_zero]
   obtain ⟨η, hη, hdist⟩ := c.exists_unit_product_approx e₀ hc ψ φ hψ hφ herror default
   rw [mul_zero, Real.sqrt_zero] at hdist
   have hvec :
@@ -239,62 +375,28 @@ theorem Circuit.exists_unit_product_branches (e₀ : ∀ s, E s)
       c.map KrausGate.ev M = U * M * Uᴴ := by
     rw [Circuit.map, KrausFamily.map_apply, Fintype.sum_unique]
     rfl
-  let K : Config F → Matrix (Config Z) (Config X) ℂ := fun f z x ↦
-    U (fun s ↦ (z s, f s)) (fun s ↦ (x s, e₀ s))
-  refine ⟨K, η, hη, fun A ↦ ?_, fun f ↦ ?_⟩
+  let J : Matrix (Config fun s ↦ X s × E s) (Config X) ℂ :=
+    basisInclusion (Function.Embedding.piCongrRight fun s ↦ Function.Embedding.sectL (X s) (e₀ s))
+  have hJ : J *ᵥ WithLp.ofLp ψ = fun w ↦
+      if (fun s ↦ (w s).2) = e₀ then ψ (fun s ↦ (w s).1) else 0 := by
+    funext w
+    have hJw (x : Config X) : J w x = if w = fun s ↦ (x s, e₀ s) then 1 else 0 := Matrix.one_apply
+    simp only [mulVec, dotProduct, hJw, ite_mul, one_mul, zero_mul]
+    split_ifs with hw
+    · subst hw
+      rw [Finset.sum_eq_single fun s ↦ (w s).1] <;> simp +contextual [funext_iff, Prod.ext_iff]
+      grind
+    · exact Finset.sum_eq_zero fun x _ ↦ ite_eq_right fun h : w = _ ↦ hw (by rw [h])
+  refine ⟨fun f ↦ (U * J).submatrix (fun z s ↦ (z s, f s)) id, η, hη, fun A ↦ ?_, fun f ↦ ?_⟩
   · ext z z'
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, map_traceCircuit_apply, hc_map]
-    simp only [Matrix.sum_apply, Matrix.mul_apply, conjTranspose_apply]
-    refine Finset.sum_congr rfl fun f _ ↦ ?_
-    have hinner (w : Config fun s ↦ X s × E s) :
-        ∑ w₁, U (fun s ↦ (z s, f s)) w₁ *
-            (prepareCircuit Γ e₀).map KrausGate.ev A w₁ w =
-          if (fun s ↦ (w s).2) = e₀ then
-            ∑ x₁, K f z x₁ * A x₁ (fun s ↦ (w s).1) else 0 := by
-      by_cases hw : (fun s ↦ (w s).2) = e₀
-      · rw [ite_eq_left hw]
-        calc
-          ∑ w₁, U (fun s ↦ (z s, f s)) w₁ *
-              (prepareCircuit Γ e₀).map KrausGate.ev A w₁ w
-            = ∑ w₁ ∈ Finset.univ.filter (fun w₁ ↦ (fun s ↦ (w₁ s).2) = e₀),
-                U (fun s ↦ (z s, f s)) w₁ * A (fun s ↦ (w₁ s).1) (fun s ↦ (w s).1) := by
-              rw [Finset.sum_filter]
-              refine Finset.sum_congr rfl fun w₁ _ ↦ ?_
-              by_cases hw₁ : (fun s ↦ (w₁ s).2) = e₀ <;>
-                simp [map_prepareCircuit_apply, hw, hw₁]
-          _ = ∑ x₁ : Config X, K f z x₁ * A x₁ (fun s ↦ (w s).1) :=
-              sum_filter_snd_eq e₀ fun w₁ ↦
-                U (fun s ↦ (z s, f s)) w₁ * A (fun s ↦ (w₁ s).1) (fun s ↦ (w s).1)
-      · rw [ite_eq_right hw]
-        exact Finset.sum_eq_zero fun w₁ _ ↦ by simp [map_prepareCircuit_apply, hw]
-    simp_rw [hinner]
-    calc
-      ∑ w, (if (fun s ↦ (w s).2) = e₀ then ∑ x₁, K f z x₁ * A x₁ (fun s ↦ (w s).1) else 0) *
-          star (U (fun s ↦ (z' s, f s)) w)
-        = ∑ w ∈ Finset.univ.filter (fun w ↦ (fun s ↦ (w s).2) = e₀),
-            (∑ x₁, K f z x₁ * A x₁ (fun s ↦ (w s).1)) *
-              star (U (fun s ↦ (z' s, f s)) w) := by
-          rw [Finset.sum_filter]
-          refine Finset.sum_congr rfl fun w _ ↦ ?_
-          split_ifs <;> simp
-      _ = ∑ x₂ : Config X, (∑ x₁, K f z x₁ * A x₁ x₂) * star (K f z' x₂) :=
-          sum_filter_snd_eq e₀ fun w ↦
-            (∑ x₁, K f z x₁ * A x₁ (fun s ↦ (w s).1)) * star (U (fun s ↦ (z' s, f s)) w)
-  · ext z
-    have hz := congrFun hvec (fun s ↦ (z s, f s))
-    simp only [mulVec, dotProduct, Pi.smul_apply, smul_eq_mul] at hz ⊢
-    rw [mul_comm (η f) (φ z), ← hz]
-    symm
-    calc
-      ∑ w, U (fun s ↦ (z s, f s)) w *
-          (if (fun s ↦ (w s).2) = e₀ then ψ (fun s ↦ (w s).1) else 0)
-        = ∑ w ∈ Finset.univ.filter (fun w ↦ (fun s ↦ (w s).2) = e₀),
-            U (fun s ↦ (z s, f s)) w * ψ (fun s ↦ (w s).1) := by
-          rw [Finset.sum_filter]
-          refine Finset.sum_congr rfl fun w _ ↦ ?_
-          split_ifs <;> simp
-      _ = ∑ x : Config X, K f z x * ψ x :=
-          sum_filter_snd_eq e₀ fun w ↦ U (fun s ↦ (z s, f s)) w * ψ (fun s ↦ (w s).1)
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, map_traceCircuit_apply, hc_map,
+      prepareCircuit, map_encodeCircuit, Matrix.sum_apply,
+      show U * (J * A * Jᴴ) * Uᴴ = U * J * A * (U * J)ᴴ by
+        simp only [conjTranspose_mul, Matrix.mul_assoc]]
+    rfl
+  · funext z
+    refine (congrFun (mulVec_mulVec (WithLp.ofLp ψ) U J) fun s ↦ (z s, f s)).symm.trans ?_
+    rw [hJ, hvec, Pi.smul_apply, smul_eq_mul, mul_comm]
 
 /-- **Environment measurement branches for a dilated map.** If `Φ` admits a unitary dilation of
 depth at most `T` with environments on `D` and bases outside `D` bounded by `B`, and `Φ` sends

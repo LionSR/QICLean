@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Analysis.Matrix.Spectrum
 import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Linarith
 import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.Analysis.Matrix.Spectrum
 
 /-!
 # Positive matrices and ground energies
@@ -23,6 +25,8 @@ bound the increase above an attained ground energy.
 These are supporting results for ALVV, arXiv:1602.08828v2,
 `def:hard-trunc`, lines873–886, and the proof of `t:ais`, lines1010–1024.
 -/
+
+@[expose] public section
 
 section
 

@@ -1,9 +1,8 @@
 %% =========================================================
 %% Genuine source frames, one global Gaussian law, and idle fresh registers.
 %% Source: September 24, 2026 polynomial-PEPS preprint, Theorem 5.2.
-%% The coefficient contraction and chronological gate spaces are explicitly supplied.
-%% Actual circuit/party identification, private branch sector identification, separated exterior
-%% operator bounds, network construction, and uniform polynomial bounds remain open.
+%% The coefficient contraction and chronological gate spaces are explicitly supplied here;
+%% Section \ref{sec:party_compression} supplies them for a circuit on parties.
 %% =========================================================
 
 \section{Source frames, global sampling and idle registers}
@@ -192,11 +191,9 @@ exterior operator.
 
 \begin{theorem}[Expansion over corrected positions]
     \label{thm:construction_position_expansion}
-    \lean{Matrix.sourceContraction_piecewise_add}
-    \lean{Matrix.sourceContraction_add}
     \lean{Matrix.sourceContraction_piecewise_sub}
     \lean{Matrix.sourceContraction_sub}
-    \lean{Matrix.rectangularTraceNorm_sourceContraction_sub_le}
+    \lean{Matrix.traceNorm_sourceContraction_sub_le}
     \leanok
     \uses{def:construction_contraction}
     Fix exact sources $X_p$, corrections $\Delta_p$, and a set
@@ -401,8 +398,8 @@ exterior operator.
 
 \begin{theorem}[Global-law expected error for a fixed branch choice]
     \label{thm:construction_global_error}
-    \lean{QICLean.ComplexGaussian.integrable_rectangularTraceNorm_selectedBranchSourceError}
-    \lean{QICLean.ComplexGaussian.integral_rectangularTraceNorm_selectedBranchSourceError_le}
+    \lean{QICLean.ComplexGaussian.integrable_traceNorm_selectedBranchSourceError}
+    \lean{QICLean.ComplexGaussian.integral_traceNorm_selectedBranchSourceError_le}
     \leanok
     \uses{def:construction_global_law, thm:construction_global_moments}
     Let $k>0$. Assume each selected Schmidt list $\lambda_p,\mu_p$ is nonnegative
@@ -625,9 +622,9 @@ exterior operator.
     \lean{Matrix.chronologicalGarbageDensity_ideal}
     \lean{Matrix.chronologicalGarbageDensity_marked_empty}
     \lean{Matrix.chronologicalGarbageDensity_zero}
-    \lean{Matrix.rectangularTraceNorm_chronologicalGarbageDensity_marked_sub_le}
-    \lean{Matrix.rectangularTraceNorm_chronologicalGarbageDensity_marked_sub_le_half}
-    \lean{Matrix.rectangularTraceNorm_chronologicalGarbageDensity_marked_empty}
+    \lean{Matrix.traceNorm_chronologicalGarbageDensity_marked_sub_le}
+    \lean{Matrix.traceNorm_chronologicalGarbageDensity_marked_sub_le_half}
+    \lean{Matrix.traceNorm_chronologicalGarbageDensity_marked_empty}
     \leanok
     \uses{thm:construction_chronological_density, thm:reduction_marked_budget}
     In the chronological construction, suppose

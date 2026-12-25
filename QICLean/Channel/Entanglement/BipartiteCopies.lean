@@ -3,13 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Channel.Entanglement.SeparableOperation
+public import QICLean.Channel.KrausMap.KrausFamilyProd
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import QICLean.Algebra.Kronecker.MaximallyEntangled
-import QICLean.Algebra.Kronecker.PiKronecker
-import QICLean.Algebra.PartialTrace
-import QICLean.Channel.Dilation.KrausFamilyTraceNorm
-import QICLean.Channel.Entanglement.SeparableOperation
-import QICLean.Channel.KrausMap.KrausFamilyProd
+import QICLean.Channel.Dilation.Stinespring
 
 /-!
 # Party-major bipartite tensor copies and local copy discard
@@ -37,15 +40,17 @@ a single copy `i₀ : Fin k` on both parties and locally traces out all remainin
 * `QuantumInfo.trace_bipartiteCopies`, `QuantumInfo.bipartiteCopies_posSemidef`,
   `QuantumInfo.bipartiteCopies_kronecker`, `QuantumInfo.trace_bellPairTarget`.
 * `QuantumInfo.isTP_keepCopySepOp` — local copy discard is trace-preserving.
-* `QuantumInfo.rectangularTraceNorm_keepCopySepOp_map_le` — local copy discard contracts
-  `Matrix.rectangularTraceNorm`.
+* `QuantumInfo.traceNorm_keepCopySepOp_map_le` — local copy discard contracts
+  `Matrix.traceNorm`.
 * `QuantumInfo.keepCopySepOp_map_bipartiteCopies` — discarding all copies except `i₀` sends
   `bipartiteCopies k ρ` to `ρ.trace ^ (k - 1) • ρ`.
 * `QuantumInfo.keepCopySepOp_map_bellPairTarget` — keeping copy `i₀` sends `bellPairTarget k`
   to `Matrix.omegaProj 2`.
-* `QuantumInfo.rectangularTraceNorm_keepCopySepOp_sub_omegaProj_le` — keeping copy `i₀`
+* `QuantumInfo.traceNorm_keepCopySepOp_sub_omegaProj_le` — keeping copy `i₀`
   does not increase the full trace-norm distance from the Bell target.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators Kronecker ComplexOrder
@@ -104,7 +109,7 @@ theorem bipartiteCopies_posSemidef [Finite A] [Finite B] (n : ℕ)
     (bipartiteCopies n ρ).PosSemidef := by
   let := Fintype.ofFinite A
   let := Fintype.ofFinite B
-  exact (Matrix.piKronecker_posSemidef (fun _ : Fin n ↦ ρ) (fun _ ↦ hρ)).submatrix _
+  exact (Matrix.PosSemidef.piKronecker (fun _ ↦ hρ)).submatrix _
 
 /-- The party-major `k`-ebit target state `(|Ω₂⟩⟨Ω₂|)^{⊗ k}` on
 `(Fin k → Fin 2) × (Fin k → Fin 2)`, using the same explicit regrouping as `bipartiteCopies`. -/
@@ -124,7 +129,7 @@ section LocalCopyDiscard
 copies `{j : Fin k // j ≠ i₀}`. -/
 def splitCopyEquiv {k : ℕ} (i₀ : Fin k) (A : Type) :
     (Fin k → A) ≃ A × ({j : Fin k // j ≠ i₀} → A) where
-  toFun f := (f i₀, fun j ↦ f j.1)
+  toFun f := (f i₀, fun j ↦ f j.val)
   invFun p j := if h : j = i₀ then p.1 else p.2 ⟨j, h⟩
   left_inv f := by
     funext j
@@ -136,7 +141,7 @@ def splitCopyEquiv {k : ℕ} (i₀ : Fin k) (A : Type) :
     apply Prod.ext
     · simp
     · funext j
-      simp [j.2]
+      simp [j.property]
 
 @[simp]
 theorem splitCopyEquiv_symm_apply_self {k : ℕ} (i₀ : Fin k) {A : Type}
@@ -185,25 +190,19 @@ def keepCopySepOp {k : ℕ} (i₀ : Fin k) (A B : Type)
   left g := (keepCopyKraus i₀ A).op g.1
   right g := (keepCopyKraus i₀ B).op g.2
 
-theorem keepCopySepOp_toKrausFamily {k : ℕ} (i₀ : Fin k) (A B : Type)
-    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B] :
-    (keepCopySepOp i₀ A B).toKrausFamily =
-      (keepCopyKraus i₀ A).prod (keepCopyKraus i₀ B) :=
-  rfl
-
 /-- Bipartite local copy discard is trace-preserving. -/
 theorem isTP_keepCopySepOp {k : ℕ} (i₀ : Fin k) (A B : Type)
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B] :
     (keepCopySepOp i₀ A B).IsTP :=
   (isTP_keepCopyKraus i₀ A).prod (isTP_keepCopyKraus i₀ B)
 
-/-- Bipartite local copy discard contracts the full trace norm `Matrix.rectangularTraceNorm`. -/
-theorem rectangularTraceNorm_keepCopySepOp_map_le {k : ℕ} (i₀ : Fin k) (A B : Type)
+/-- Bipartite local copy discard contracts the full trace norm `Matrix.traceNorm`. -/
+theorem traceNorm_keepCopySepOp_map_le {k : ℕ} (i₀ : Fin k) (A B : Type)
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     (X : Matrix ((Fin k → A) × (Fin k → B)) ((Fin k → A) × (Fin k → B)) ℂ) :
-    Matrix.rectangularTraceNorm ((keepCopySepOp i₀ A B).map X) ≤
-      Matrix.rectangularTraceNorm X :=
-  (isTP_keepCopySepOp i₀ A B).rectangularTraceNorm_map_le X
+    Matrix.traceNorm ((keepCopySepOp i₀ A B).map X) ≤
+      Matrix.traceNorm X :=
+  (isTP_keepCopySepOp i₀ A B).traceNorm_map_le X
 
 /-- Entrywise formula for the action of `keepCopySepOp` on an arbitrary bipartite matrix. -/
 theorem keepCopySepOp_map_apply {k : ℕ} (i₀ : Fin k) {A B : Type}
@@ -266,11 +265,11 @@ theorem keepCopySepOp_map_bipartiteCopies {k : ℕ} (i₀ : Fin k) {A B : Type}
       splitCopyEquiv_symm_apply_self, splitCopyEquiv_symm_apply_self, mul_comm]
     congr 1
     trans (∏ j : {j : Fin k // j ≠ i₀},
-      ρ ((splitCopyEquiv i₀ A).symm (a, gA) j.1, (splitCopyEquiv i₀ B).symm (b, gB) j.1)
-        ((splitCopyEquiv i₀ A).symm (a', gA) j.1, (splitCopyEquiv i₀ B).symm (b', gB) j.1))
+      ρ ((splitCopyEquiv i₀ A).symm (a, gA) j.val, (splitCopyEquiv i₀ B).symm (b, gB) j.val)
+        ((splitCopyEquiv i₀ A).symm (a', gA) j.val, (splitCopyEquiv i₀ B).symm (b', gB) j.val))
     · exact Finset.prod_subtype (Finset.univ.erase i₀) (fun j ↦ by simp) _
     · refine Finset.prod_congr rfl fun j _ ↦ ?_
-      simp [splitCopyEquiv_symm_apply_ne i₀ _ _ j.2]
+      simp [splitCopyEquiv_symm_apply_ne i₀ _ _ j.property]
   simp_rw [hfactor, ← Finset.sum_mul]
   congr 1
   let e := Equiv.arrowProdEquivProdArrow {j : Fin k // j ≠ i₀} (fun _ ↦ A) (fun _ ↦ B)
@@ -305,13 +304,13 @@ theorem keepCopySepOp_map_bellPairTarget {k : ℕ} (i₀ : Fin k) :
 
 /-- Locally keeping one Bell pair `i₀ : Fin k` does not increase the full trace-norm error
 relative to the Bell target. -/
-theorem rectangularTraceNorm_keepCopySepOp_sub_omegaProj_le {k : ℕ} (i₀ : Fin k)
+theorem traceNorm_keepCopySepOp_sub_omegaProj_le {k : ℕ} (i₀ : Fin k)
     (σ : Matrix ((Fin k → Fin 2) × (Fin k → Fin 2))
       ((Fin k → Fin 2) × (Fin k → Fin 2)) ℂ) :
-    Matrix.rectangularTraceNorm ((keepCopySepOp i₀ (Fin 2) (Fin 2)).map σ - Matrix.omegaProj 2) ≤
-      Matrix.rectangularTraceNorm (σ - bellPairTarget k) := by
+    Matrix.traceNorm ((keepCopySepOp i₀ (Fin 2) (Fin 2)).map σ - Matrix.omegaProj 2) ≤
+      Matrix.traceNorm (σ - bellPairTarget k) := by
   rw [← keepCopySepOp_map_bellPairTarget i₀, ← map_sub]
-  exact rectangularTraceNorm_keepCopySepOp_map_le i₀ (Fin 2) (Fin 2) (σ - bellPairTarget k)
+  exact traceNorm_keepCopySepOp_map_le i₀ (Fin 2) (Fin 2) (σ - bellPairTarget k)
 
 /-- Convenience specialization keeping the first Bell pair `⟨0, hk⟩` out of `k ≥ 1` pairs. -/
 abbrev keepFirstBellPair {k : ℕ} (hk : 1 ≤ k) :
@@ -321,16 +320,12 @@ abbrev keepFirstBellPair {k : ℕ} (hk : 1 ≤ k) :
 theorem isTP_keepFirstBellPair {k : ℕ} (hk : 1 ≤ k) : (keepFirstBellPair hk).IsTP :=
   isTP_keepCopySepOp ⟨0, hk⟩ (Fin 2) (Fin 2)
 
-theorem keepFirstBellPair_map_bellPairTarget {k : ℕ} (hk : 1 ≤ k) :
-    (keepFirstBellPair hk).map (bellPairTarget k) = Matrix.omegaProj 2 :=
-  keepCopySepOp_map_bellPairTarget ⟨0, hk⟩
-
-theorem rectangularTraceNorm_keepFirstBellPair_sub_omegaProj_le {k : ℕ} (hk : 1 ≤ k)
+theorem traceNorm_keepFirstBellPair_sub_omegaProj_le {k : ℕ} (hk : 1 ≤ k)
     (σ : Matrix ((Fin k → Fin 2) × (Fin k → Fin 2))
       ((Fin k → Fin 2) × (Fin k → Fin 2)) ℂ) :
-    Matrix.rectangularTraceNorm ((keepFirstBellPair hk).map σ - Matrix.omegaProj 2) ≤
-      Matrix.rectangularTraceNorm (σ - bellPairTarget k) :=
-  rectangularTraceNorm_keepCopySepOp_sub_omegaProj_le ⟨0, hk⟩ σ
+    Matrix.traceNorm ((keepFirstBellPair hk).map σ - Matrix.omegaProj 2) ≤
+      Matrix.traceNorm (σ - bellPairTarget k) :=
+  traceNorm_keepCopySepOp_sub_omegaProj_le ⟨0, hk⟩ σ
 
 end LocalCopyDiscard
 

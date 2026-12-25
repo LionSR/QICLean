@@ -3,13 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Algebra.Star.Pi
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Module
+module
+
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Algebra.Star.Pi
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Module
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Exchanging two invariant orthogonal unit vectors
@@ -36,6 +39,8 @@ Moved from TNLean, `TNLean/Algebra/UnitaryVectorSwap.lean` at commit `49b78ed821
 Moved from TNLean, `TNLean/MPS/MPU/Circuit/Merging/OrthogonalIsometrySwap.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped Matrix
@@ -125,7 +130,7 @@ variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
 omit [Fintype m] [DecidableEq n] in
 /-- The difference of orthogonal isometries has input Gram matrix twice the
 identity. Source: the completion proof in Section 6 of
-`docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
+TNLean `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
 theorem gram_sub_of_orthogonal_isometries (J V : Matrix n m ℂ)
     (hJ : Jᴴ * J = 1) (hV : Vᴴ * V = 1) (hJV : Jᴴ * V = 0) :
     (V - J)ᴴ * (V - J) = (2 : ℂ) • (1 : Matrix m m ℂ) := by
@@ -137,12 +142,12 @@ theorem gram_sub_of_orthogonal_isometries (J V : Matrix n m ℂ)
   module
 
 /-- The reflection exchanging two orthogonal isometric images. Source:
-Section 6 of `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
+Section 6 of TNLean `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
 def orthogonalIsometrySwap (J V : Matrix n m ℂ) : Matrix n n ℂ :=
   1 - (V - J) * (V - J)ᴴ
 
 /-- Orthogonal isometries admit this explicit unitary exchange. Source:
-Section 6 of `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
+Section 6 of TNLean `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
 theorem orthogonalIsometrySwap_mem_unitaryGroup (J V : Matrix n m ℂ)
     (hJ : Jᴴ * J = 1) (hV : Vᴴ * V = 1) (hJV : Jᴴ * V = 0) :
     orthogonalIsometrySwap J V ∈ unitaryGroup n ℂ := by
@@ -165,7 +170,7 @@ theorem orthogonalIsometrySwap_mem_unitaryGroup (J V : Matrix n m ℂ)
 /-- The exchange sends the reference isometry to the other isometry.
 Only the reference Gram identity is needed for this action.
 Source: Section 6 of
-`docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
+TNLean `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
 theorem orthogonalIsometrySwap_mul_left (J V : Matrix n m ℂ)
     (hJ : Jᴴ * J = 1) (hJV : Jᴴ * V = 0) :
     orthogonalIsometrySwap J V * J = V := by
@@ -179,7 +184,7 @@ theorem orthogonalIsometrySwap_mul_left (J V : Matrix n m ℂ)
 /-- The exchange sends the second isometry back to the reference.
 Only the second Gram identity is needed for this action.
 Source: Section 6 of
-`docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
+TNLean `docs/audits/2026-10-02_mpu_schmidt_unitary_obstruction.tex`. -/
 theorem orthogonalIsometrySwap_mul_right (J V : Matrix n m ℂ)
     (hV : Vᴴ * V = 1) (hJV : Jᴴ * V = 0) :
     orthogonalIsometrySwap J V * V = J := by

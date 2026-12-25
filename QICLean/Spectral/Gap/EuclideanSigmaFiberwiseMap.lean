@@ -3,6 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
 import QICLean.Spectral.Gap.EuclideanFiberwiseGap
 
 /-!
@@ -34,6 +38,8 @@ and `TNLean/MPS/ParentHamiltonian/Martingale/DependentSpectatorProjections.lean`
 * `ContinuousLinearMap.norm_gap_dependentRightFiberwiseMap_iff`
 * `LinearIsometryEquiv.conj_eq_dependentRightFiberwiseMap_of_ker_iff`
 -/
+
+@[expose] public section
 
 open scoped BigOperators InnerProductSpace
 
@@ -393,7 +399,7 @@ namespace LinearIsometryEquiv
 actual kernel fibers. This does not assume the operator identity. -/
 theorem conj_eq_dependentRightFiberwiseMap_of_ker_iff
     {E Q : Type*} {I S : Q → Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
+    [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [Fintype Q] [∀ q, Fintype (I q)] [∀ q, Fintype (S q)]
     (U : E ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Σ q, I q × S q))
     (P : E →ₗ[ℂ] E)

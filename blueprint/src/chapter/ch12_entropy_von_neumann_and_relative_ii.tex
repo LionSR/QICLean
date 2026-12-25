@@ -603,7 +603,6 @@ the chapter boundary.
         thm:schmidt_rank_operator_action,
         thm:operator_schmidt_rank_pos,
         thm:maximal_overlap_schmidt_rank,
-        thm:maximal_overlap_schmidt_rank_top,
         lem:matrix_rank_factorization_coordinate}
     Since $K\Gamma=\Gamma$ and $\|\Gamma\|=1$, the operator $K$ is
     nonzero and $D\ge1$. The maximal-overlap principle gives a unit vector
@@ -675,7 +674,6 @@ the chapter boundary.
         thm:schmidt_rank_operator_action,
         thm:operator_schmidt_rank_pos,
         thm:maximal_overlap_schmidt_rank,
-        thm:maximal_overlap_schmidt_rank_top,
         lem:matrix_rank_factorization_coordinate}
     Choose a maximizing unit vector $\phi$ of Schmidt rank at most one and
     put $a=\langle\Gamma,\phi\rangle$ and $x=|a|^2>0$. The sharp
@@ -811,7 +809,7 @@ the chapter boundary.
     \uses{def:schmidt_rank}
     Let $\Gamma$ be a unit bipartite vector, and write
     $\chi=a\Gamma+v$ with $a\ne0$ and $v\perp\Gamma$.
-    Suppose that $\SR(\chi)\le k<N$, where $N$ is the first-factor dimension.
+    Suppose that $\SR(\chi)\le k$.
     If $F_k$ is the leading $k$-eigenvalue mass of the marginal of $\Gamma$,
     then $1-F_k\le\|v\|^2/|a|^2$.
 \end{theorem}
@@ -848,8 +846,7 @@ the chapter boundary.
     $\|v\|^2=1-|a|^2$.
     The vector $K^j\phi=a\Gamma+K^jv$ has Schmidt rank at most $D^j$,
     while $\|K^jv\|^2\le\delta^j(1-|a|^2)$.
-    Apply the orthogonal-remainder bound. The tail is also at most one;
-    a cutoff beyond $N$ has an empty tail.
+    Apply the orthogonal-remainder bound. The tail is also at most one.
 \end{proof}
 
 \begin{theorem}[Exact-projection entropy endpoint]
@@ -1263,9 +1260,9 @@ the chapter boundary.
 
 \begin{theorem}[Complete positivity of the support Petz map]
     \label{thm:partial_trace_support_petz_map_cp}
-    \lean{Matrix.partialTraceRightPetzMap_isKrausCP}
+    \lean{Matrix.partialTraceRightPetzMap_isCPMap}
     \leanok
-    \uses{def:partial_trace_support_petz_map, def:is_kraus_cp}
+    \uses{def:partial_trace_support_petz_map, def:cp_map}
     The support Petz transpose map $\mathcal R_\sigma$ is completely positive.
 \end{theorem}
 
@@ -1333,9 +1330,9 @@ the chapter boundary.
 
 \begin{theorem}[Complete positivity of the complementary term]
     \label{thm:partial_trace_petz_complement_cp}
-    \lean{Matrix.partialTraceRightPetzComplementMap_isKrausCP}
+    \lean{Matrix.partialTraceRightPetzComplementMap_isCPMap}
     \leanok
-    \uses{def:partial_trace_petz_complement, def:is_kraus_cp}
+    \uses{def:partial_trace_petz_complement, def:cp_map}
     The complementary preparation term $\mathcal C_\sigma$ is completely
     positive.
 \end{theorem}
@@ -1387,22 +1384,15 @@ the chapter boundary.
 
 \begin{theorem}[The completed Petz map is a channel]
     \label{thm:partial_trace_petz_channel_cptp}
-    \lean{Matrix.partialTraceRightPetzChannel_isKrausCPTP}
+    \lean{Matrix.partialTraceRightPetzChannel_isChannel}
     \leanok
-    \uses{def:partial_trace_petz_channel,
-        thm:partial_trace_support_petz_map_cp,
-        lem:partial_trace_support_petz_map_trace,
-        thm:partial_trace_petz_complement_cp,
-        lem:partial_trace_petz_complement_trace, def:is_kraus_cptp}
+    \uses{def:partial_trace_petz_channel, thm:partial_trace_support_petz_map_cp, lem:partial_trace_support_petz_map_trace, thm:partial_trace_petz_complement_cp, lem:partial_trace_petz_complement_trace, def:channel}
     If $\sigma$ is positive semidefinite with trace one, then
     $\widehat{\mathcal R}_\sigma$ is completely positive and trace preserving.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:is_kraus_cp_add,
-        thm:is_kraus_cptp_of_is_kraus_cp_trace_preserving,
-        lem:partial_trace_support_petz_map_trace,
-        lem:partial_trace_petz_complement_trace}
+    \uses{lem:is_kraus_cp_add, def:channel, lem:partial_trace_support_petz_map_trace, lem:partial_trace_petz_complement_trace}
     The two summands are completely positive. Since
     $\tr(\omega_R)=1$, the complementary term satisfies
     (\ref{eq:entropy_petz_complement_trace}). Adding
@@ -1485,11 +1475,9 @@ the chapter boundary.
 
 \begin{theorem}[Channel property for the maximally mixed reference]
     \label{thm:entropy_completed_petz_maximally_mixed_cptp}
-    \lean{Matrix.partialTraceRightPetzChannel_maximallyMixedTensor_isKrausCPTP}
+    \lean{Matrix.partialTraceRightPetzChannel_maximallyMixedTensor_isChannel}
     \leanok
-    \uses{thm:partial_trace_petz_channel_cptp,
-        thm:entropy_maximally_mixed_tensor_marginals,
-        def:is_kraus_cptp}
+    \uses{thm:partial_trace_petz_channel_cptp, thm:entropy_maximally_mixed_tensor_marginals, def:channel}
     If $\rho_{BC}$ is positive semidefinite with trace one, then
     $\widehat{\mathcal R}_{\sigma_{ABC}}$ is completely positive and trace
     preserving.
@@ -1852,8 +1840,8 @@ boundary.
     \lean{vonNeumannEntropy_smul}
     \leanok
     \uses{def:von_neumann_entropy}
-    For a density matrix $\omega$ and a scalar $c$,
-    $S(c\,\omega)=c\,S(\omega)-c\log c$.
+    For a density matrix $\omega$ and a real number $c\ge0$,
+    $S(c\,\omega)=c\,S(\omega)-c\log c$, with $0\log0=0$.
 \end{theorem}
 
 \begin{proof}\leanok

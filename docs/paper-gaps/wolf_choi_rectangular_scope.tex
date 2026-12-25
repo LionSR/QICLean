@@ -114,7 +114,7 @@ $\C^{d'}\otimes\C^d$ and proves:
         \leanid{choiMatrix_isHermitian_iff_hermiticityPreserving};
 
     \item the complete-positivity equivalence
-        \leanid{isKrausCP_iff_choiMatrix_posSemidef};
+        \leanid{isCPMap_iff_choiMatrix_posSemidef};
 
     \item the unitality equivalence
         \leanid{unital_iff_traceRight_choiMatrix}, obtained from
@@ -139,15 +139,15 @@ the normalization equivalences
 \leanid{kraus_tp_iff_sum_conjTranspose_mul} and
 \leanid{kraus_unital_iff_sum_mul_conjTranspose}. It also proves minimality of
 the Kraus rank through
-\leanid{choiRank_isLeast_hasKrausCard_of_isKrausCP}, the bound
+\leanid{choiRank_isLeast_hasKrausCard_of_isCPMap}, the bound
 \leanid{choiRank_le_mul}, and existence of an orthogonal minimal family
-through \leanid{exists_kraus_orthogonal_of_isKrausCP}. The padded unitary
+through \leanid{exists_kraus_orthogonal_of_isCPMap}. The padded unitary
 freedom is formalized by the dimension-generic declarations
 \leanid{kraus_isometry_freedom_iff} and
 \leanid{kraus_unitary_freedom_iff} in
 \doclink{QICLean/Channel/KrausMap/KrausUnitaryFreedom}.
 
-The complete-positivity predicate is \leanid{IsKrausCP}: the existence of
+The complete-positivity predicate is \leanid{IsCPMap}: the existence of
 rectangular Kraus operators. This is the complete-positivity notion used
 elsewhere in the development, and the Choi equivalence is stated relative to
 it.
@@ -165,8 +165,7 @@ The declarations \leanid{Channel.HasKrausCard},
 \leanid{Channel.choiRank_le_of_hasKrausCard}, and
 \leanid{Channel.hasKrausCard_choiRank_of_cp} are in
 \doclink{QICLean/Channel/KrausMap/KrausRank}. The normalization declarations
-\leanid{kraus_sum_conjTranspose_mul_of_tp},
-\leanid{kraus_sum_mul_conjTranspose_of_unital}, and
+\leanid{kraus_sum_conjTranspose_mul_of_tp} and
 \leanid{kraus_same_map_of_isometry_combination} are in
 \doclink{QICLean/Channel/KrausMap/KrausRepresentation}. The dual, Gramian, and
 necessary-direction freedom declarations
@@ -180,31 +179,23 @@ necessary-direction freedom declarations
 \doclink{QICLean/Channel/KrausMap/KrausUnitaryFreedom}. Their former duplicates in the
 \leanid{ChoiRectangular} namespace have been removed.
 
+The former square-only definition \leanid{ChoiJamiolkowski.choiMatrix} has been
+retired in favor of \leanid{ChoiRectangular.choiMatrix}, along with the former
+square-only correspondence and compression wrappers.
+
+The former square-only predicates \leanid{IsCPMap} and \leanid{IsChannel} have
+been generalized to rectangular maps $\MN{d}\to\MN{d'}$ alongside
+\leanid{IsTracePreservingMap}, and the former rectangular duplicates have been
+retired.
+
 The following declarations remain square-only. They are specializations of
 rectangular or dimension-generic results, not independent scope gaps.
 \begin{itemize}
-    \item \leanid{ChoiJamiolkowski.choiMatrix} and its correspondence clauses
-        remain square. The square Choi matrix is definitionally the
-        rectangular matrix at $d=d'$, as stated by
-        \leanid{ChoiRectangular.choiMatrix_eq_choiJamiolkowski}. Each square
-        clause specializes the rectangular clause with the same name.
-
-    \item \leanid{IsTracePreservingMap} and \leanid{IsChannel} are stated for
-        endomorphisms of one matrix algebra. The rectangular development
-        expresses trace preservation pointwise as
-        \begin{align}
-            \tr(T(X))
-                &=\tr(X),
-            \label{eq:wolf_choi_rectangular_scope_pointwise_trace_preservation}
-        \end{align}
-        and represents rectangular complete positivity together with trace
-        preservation by \leanid{IsKrausCPTP}.
-
     \item \leanid{Channel.hasKrausRankLE_choiRank_of_cptp} and
         \leanid{kraus_transition_unitary_of_hs_orthonormal} have no
-        rectangular counterparts. The first uses the square-only
-        \leanid{IsChannel} structure. The second is a square linear-algebraic
-        core lemma with square-only call sites.
+        rectangular counterparts. The first specializes \leanid{IsChannel} to
+        endomorphisms of one matrix algebra. The second is a square
+        linear-algebraic core lemma with square-only call sites.
 \end{itemize}
 
 \section{Conclusion}

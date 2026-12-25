@@ -3,10 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.BernsteinScalar
+module
+
+public import QICLean.Analysis.Real.BernsteinScalar
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
 import QICLean.Analysis.Exponential.TraceExponentialPerturbation
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Deterministic matrix inputs of the matrix Bernstein inequality
@@ -42,6 +48,8 @@ facts, proved here. Throughout, `‖·‖` is the operator norm and `g` is the B
   Found. Trends Mach. Learn. 8 (2015), Proposition 2.1.4, equation (2.1.18),
   Proposition 3.2.1, Lemma 6.6.2.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder
 
@@ -157,7 +165,7 @@ theorem IsHermitian.exp_re_dotProduct_div_le_re_trace_exp {S : Matrix n n ℂ}
     (hS : S.IsHermitian) {x : n → ℂ} (hx : x ≠ 0) :
     Real.exp ((star x ⬝ᵥ (S *ᵥ x)).re / (star x ⬝ᵥ x).re) ≤
       (NormedSpace.exp S).trace.re := by
-  set N := (star x ⬝ᵥ x).re with hN
+  set N := (star x ⬝ᵥ x).re
   have hNsum : ∑ i, hS.spectralWeight x i = N := by
     simpa [← hS.cfc_eq, cfc_const_one ℝ S] using
       (hS.re_dotProduct_cfc_mulVec_eq_sum (fun _ ↦ 1) x).symm

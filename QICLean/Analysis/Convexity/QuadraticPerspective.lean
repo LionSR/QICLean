@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Convex.Jensen
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Init.EmptyIndex
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-import Mathlib.Analysis.Convex.Jensen
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
 
 /-!
 # Joint convexity of quadratic perspectives
@@ -21,6 +26,8 @@ calculus assertion. Inverse powers are used only on positive definite matrices,
 as in that theorem's invertibility condition. See
 `docs/paper-gaps/wolf_ch5_quadratic_perspective_domain.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open Matrix

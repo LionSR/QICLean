@@ -3,9 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.Block
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.Channel.Schmidt.Rank
+import QICLean.Algebra.Matrix.MatrixRankBaseChange
 import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.ManyBody.Sites.RegionState
 
 /-!
 # The coefficient matrix of a vector across a cut
@@ -57,6 +62,8 @@ with one local dimension or a predicate on the sites; the factorization lemma of
   `ManyBody.cutRank_mulVec_le_of_cutOperator_eq_kronecker` — operators factoring across the cut.
 * `ManyBody.cutRank_mulVec_le_of_mem_supportedOperators` — an operator supported on one side of
   the cut does not increase the cut rank.
+* `ManyBody.cutRank_tensor` — the cut rank of a tensor product is the product of the cut ranks.
+* `ManyBody.cutRank_comp_blockConfigEquiv` — blocking the sites keeps the cut rank.
 
 ## References
 
@@ -65,6 +72,8 @@ with one local dimension or a predicate on the sites; the factorization lemma of
 * Schuch, Cirac, Pérez-García, *PEPS as ground states: degeneracy and topology*,
   arXiv:1001.3807, Corollary 6.10, lines 2074–2090 (local maps and the Schmidt rank).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder
@@ -299,5 +308,67 @@ theorem cutRank_mulVec_le_of_mem_supportedOperators {S : Finset V}
     refine cutRank_mulVec_le_of_cutOperator_eq_kronecker (L := 1) (R := B) ?_ ψ
     ext a b
     simp
+
+omit [∀ v, Fintype (X v)] in
+/-- A computational-basis vector has cut rank at most one across every region. -/
+theorem cutRank_single_le_one [∀ v, Finite (X v)]
+    (A : Finset V) (w₀ : Config X) :
+    cutRank A (fun w ↦ if w = w₀ then (1 : ℂ) else 0) ≤ 1 := by
+  let _ (v : V) : Fintype (X v) := Fintype.ofFinite (X v)
+  let p₀ := cutEquiv X A w₀
+  let u : RegionConfig X A → ℂ := fun σ ↦ if σ = p₀.1 then 1 else 0
+  have hsub : LinearMap.range
+      (cutMatrix A (fun w ↦ if w = w₀ then (1 : ℂ) else 0)).mulVecLin ≤ Submodule.span ℂ {u} := by
+    rintro _ ⟨v, rfl⟩; rw [Submodule.mem_span_singleton]
+    refine ⟨v p₀.2, funext fun σ ↦ ?_⟩
+    simp only [Matrix.mulVecLin_apply, mulVec, dotProduct, cutMatrix_apply, Pi.smul_apply,
+      smul_eq_mul, u]
+    rw [Finset.sum_eq_single p₀.2]
+    · by_cases hσ : σ = p₀.1
+      · rw [ite_eq_left hσ, ite_eq_left (by rw [hσ]; exact (cutEquiv X A).symm_apply_apply w₀)]
+        ring
+      · rw [ite_eq_right hσ, ite_eq_right fun hc ↦
+          hσ (congrArg Prod.fst ((Equiv.symm_apply_eq _).mp hc))]; ring
+    · intro τ _ hτ
+      rw [ite_eq_right fun hc ↦ hτ (congrArg Prod.snd ((Equiv.symm_apply_eq _).mp hc)), zero_mul]
+    · intro h; exact (h (Finset.mem_univ _)).elim
+  rw [cutRank, ← Matrix.finrank_range_mulVecLin]
+  exact (Submodule.finrank_mono hsub).trans ((finrank_span_le_card ({u} : Set _)).trans (by simp))
+
+/-- **The cut rank is multiplicative.** The cut matrix of a tensor product `ψ ⊗ η` of two vectors
+on the same sites is the Kronecker product of the two cut matrices. -/
+theorem cutRank_tensor {V : Type*} [DecidableEq V] {X E : V → Type*} [∀ v, Finite (X v)]
+    [∀ v, Finite (E v)] [Finite V] (D : Finset V) (ψ : Config X → ℂ) (η : Config E → ℂ) :
+    cutRank (X := fun v ↦ X v × E v) D (fun w ↦ ψ (fun v ↦ (w v).1) * η (fun v ↦ (w v).2)) =
+      cutRank D ψ * cutRank D η := by
+  rw [cutRank, cutRank, cutRank, ← rank_kronecker, ← rank_submatrix (cutMatrix D ψ ⊗ₖ cutMatrix D η)
+    (Equiv.arrowProdEquivProdArrow _ (fun v : {v // v ∈ D} ↦ X v) fun v ↦ E v)
+    (Equiv.arrowProdEquivProdArrow _ (fun v : {v // v ∉ D} ↦ X v) fun v ↦ E v)]
+  congr 1
+  ext σ τ
+  refine congrArg₂ (ψ · * η ·) (funext fun v ↦ ?_) (funext fun v ↦ ?_) <;>
+  · by_cases hv : v ∈ D
+    · rw [cutEquiv_symm_apply_mem _ _ hv, cutEquiv_symm_apply_mem _ _ hv]; rfl
+    · rw [cutEquiv_symm_apply_not_mem _ _ hv, cutEquiv_symm_apply_not_mem _ _ hv]; rfl
+
+/-- **Blocking keeps the cut rank.** A vector read on the blocks of `f` has, across a region `D'`
+of blocks, its cut rank across the preimage of `D'`. -/
+theorem cutRank_comp_blockConfigEquiv {V V' : Type} [Fintype V] [DecidableEq V]
+    [DecidableEq V'] (f : V → V') {X : V → Type} (D' : Finset V') (ψ : Config X → ℂ) :
+    cutRank D' (ψ ∘ blockConfigEquiv f X) = cutRank (blockPreimage f D') ψ := by
+  rw [cutRank, cutRank, ← rank_submatrix (cutMatrix (blockPreimage f D') ψ)
+    (blockRegionConfigEquiv f X D') (blockComplConfigEquiv f X D')]
+  congr 1
+  ext z w
+  refine congrArg ψ (funext fun v ↦ ?_)
+  by_cases h : f v ∈ D'
+  · have hv : v ∈ blockPreimage f D' := Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩
+    rw [blockConfigEquiv_apply, cutEquiv_symm_apply_mem _ _ h]
+    exact (cutEquiv_symm_apply_mem (blockRegionConfigEquiv f X D' z)
+      (blockComplConfigEquiv f X D' w) hv).symm
+  · have hv : v ∉ blockPreimage f D' := fun h' ↦ h (Finset.mem_filter.mp h').2
+    rw [blockConfigEquiv_apply, cutEquiv_symm_apply_not_mem _ _ h]
+    exact (cutEquiv_symm_apply_not_mem (blockRegionConfigEquiv f X D' z)
+      (blockComplConfigEquiv f X D' w) hv).symm
 
 end ManyBody

@@ -3,19 +3,29 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.SpinCover.Basic
-import QICLean.Analysis.Real.EulerAngles
-import QICLean.Algebra.Cohomology.ProjectiveRepresentation
-import QICLean.Analysis.Cohomology.CircleCohomology
+module
+
+public import QICLean.Algebra.SpinCover.Basic
+public import QICLean.Analysis.Real.EulerAngles
+public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
+public import Mathlib.Topology.Homotopy.Lifting
+public import Mathlib.Topology.Covering.Quotient
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Complex.Circle
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Tactic.Linter.HaveILetI
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import QICLean.Representation.ZMod2Representation
+public import Mathlib.Algebra.Order.Star.Real
 import QICLean.Probability.Haar.UnitaryHaar
-import QICLean.Representation.ZMod2Representation
 import Mathlib.Geometry.Manifold.Instances.Sphere
 import Mathlib.Analysis.Normed.Module.Connected
-import Mathlib.Topology.Homotopy.Lifting
-import Mathlib.Topology.Covering.Quotient
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.Reindex
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import Mathlib.Topology.Algebra.Star.Unitary
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Covering spaces and continuous projective representations of `SO(3)`
@@ -40,6 +50,8 @@ Moved from TNLean, `TNLean/MPS/Examples/AKLT/AKLTRotationCohomology.lean` at com
 projective lifting-obstruction development into `namespace SpinCover`, omitting the AKLT-specific
 section and making the quotient-descent, unitary-inclusion, and lift-uniqueness lemmas public.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators RealInnerProductSpace Kronecker ScalarCohomology
 open Matrix Finset Metric Topology
@@ -105,7 +117,7 @@ def su2HomeomorphSphere3 : SU(2) ≃ₜ Sphere3 where
       have hsq : ‖x‖ ^ 2 = 1 := by
         rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_four]
         simpa [x] using (su2_entry_relations U).2.2
-      nlinarith [norm_nonneg x]⟩
+      nlinarith only [hsq, norm_nonneg x]⟩
   invFun v :=
     ⟨!![(v.val 0 : ℂ) + (v.val 1 : ℂ) * Complex.I, -(v.val 2 : ℂ) + (v.val 3 : ℂ) * Complex.I;
         (v.val 2 : ℂ) + (v.val 3 : ℂ) * Complex.I, (v.val 0 : ℂ) - (v.val 1 : ℂ) * Complex.I], by
@@ -115,8 +127,8 @@ def su2HomeomorphSphere3 : SU(2) ≃ₜ Sphere3 where
       rw [Matrix.mem_specialUnitaryGroup_iff]
       refine ⟨(Matrix.mem_unitaryGroup_iff').mpr ?_, ?_⟩
       · ext i j; fin_cases i <;> fin_cases j <;> refine Complex.ext ?_ ?_ <;>
-          simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_apply] <;> nlinarith [hsq]
-      · rw [Matrix.det_fin_two_of]; refine Complex.ext ?_ ?_ <;> simp <;> nlinarith [hsq]⟩
+          simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_apply] <;> linarith [hsq]
+      · rw [Matrix.det_fin_two_of]; refine Complex.ext ?_ ?_ <;> simp <;> linarith [hsq]⟩
   left_inv U := by
     obtain ⟨h11, h01, _⟩ := su2_entry_relations U; apply Subtype.ext; ext i j
     fin_cases i <;> fin_cases j <;> refine Complex.ext ?_ ?_ <;> simp [h01, h11]
@@ -217,7 +229,7 @@ private lemma exists_homotopic_in_planes :
         rw [show W q - (γ q.2 : Euc4) = (q.1 : ℝ) • (v q.2 - (γ q.2 : Euc4)) by
           simp only [W, sub_smul, one_smul, smul_sub]; abel, norm_smul,
             Real.norm_of_nonneg q.1.prop.1]
-        nlinarith [hv_dist q.2, q.1.property.2, norm_nonneg (v q.2 - (γ q.2 : Euc4))]
+        nlinarith only [hv_dist q.2, q.1.property.2, norm_nonneg (v q.2 - (γ q.2 : Euc4))]
       rw [h0, zero_sub, norm_neg, mem_sphere_zero_iff_norm.mp (γ q.2).property] at hlt; linarith
     have hv_pos (t : unitInterval) : 0 < ‖v t‖ := by simpa [W] using hW_pos (1, t)
     refine ⟨⟨⟨fun t => normSphere3 (v t) (hv_pos t), continuous_normSphere3 (by fun_prop) hv_pos⟩,
@@ -571,7 +583,7 @@ lemma so3ProjectiveLift_unique {D : ℕ} [NeZero D] (ρ : SO3 →* PU(D)) (hρ :
     (hFl : ∀ U, suToPU D (F U) = ρ (spinHalfCoverSO3 U)) :
     F = so3ProjectiveLift ρ hρ := (existsUnique_su2_lift ρ hρ).choose_spec.2 F ⟨hFc, hFl⟩
 
-private lemma so3ProjectiveLift_negOneSU2_exists_sign {D : ℕ} [NeZero D] (ρ : SO3 →* PU(D))
+lemma so3ProjectiveLift_negOneSU2_exists_sign {D : ℕ} [NeZero D] (ρ : SO3 →* PU(D))
     (hρ : Continuous ρ) : ∃ ε : ℤˣ,
       (so3ProjectiveLift ρ hρ negOneSU2 : Matrix (Fin D) (Fin D) ℂ) = ((ε : ℤ) : ℂ) • 1 := by
   obtain ⟨c, hc, _⟩ := (mem_ker_suToPU_iff (D := D) (so3ProjectiveLift ρ hρ negOneSU2)).mp <| by
@@ -649,7 +661,8 @@ theorem so3ProjectiveSign_eq_one_iff_exists_continuous_unitary_lift {D : ℕ} [N
 
 /-! ### Tensor product of projective representations and multiplicativity -/
 
-private def unitaryKronHom (D₁ D₂ : ℕ) : UGroup(D₁) × UGroup(D₂) →* UGroup(D₁ * D₂) :=
+/-- The Kronecker product of unitary matrices as a group homomorphism. -/
+def unitaryKronHom (D₁ D₂ : ℕ) : UGroup(D₁) × UGroup(D₂) →* UGroup(D₁ * D₂) :=
   ⟨⟨fun p => ⟨Matrix.reindexAlgEquiv ℂ ℂ finProdFinEquiv (p.1.val ⊗ₖ p.2.val),
       Matrix.submatrix_equiv_mem_unitary.mpr (Matrix.kronecker_mem_unitary p.1.prop p.2.prop)⟩,
     Subtype.ext (by simp)⟩,
@@ -667,7 +680,8 @@ private lemma continuous_unitaryKronHom (D₁ D₂ : ℕ) : Continuous (unitaryK
     ((continuous_apply (finProdFinEquiv.symm j).2).comp
       ((continuous_apply (finProdFinEquiv.symm i).2).comp h₂))) _
 
-private def puKronHom (D₁ D₂ : ℕ) [NeZero D₁] [NeZero D₂] : PU(D₁) × PU(D₂) →* PU(D₁ * D₂) := by
+/-- The Kronecker product of projective unitary classes as a group homomorphism. -/
+def puKronHom (D₁ D₂ : ℕ) [NeZero D₁] [NeZero D₂] : PU(D₁) × PU(D₂) →* PU(D₁ * D₂) := by
   have : NeZero (D₁ * D₂) := ⟨mul_ne_zero (NeZero.ne D₁) (NeZero.ne D₂)⟩
   refine ⟨⟨fun p => Quotient.liftOn₂' p.1 p.2
       (fun u₁ u₂ => (QuotientGroup.mk (unitaryKronHom D₁ D₂ (u₁, u₂)) : PU(D₁ * D₂)))
@@ -741,11 +755,13 @@ theorem so3ProjectiveSign_puTensorProduct {D₁ D₂ : ℕ} [NeZero D₁] [NeZer
 
 /-! ### Restriction to the Klein four-subgroup `V₄ = ℤ₂ × ℤ₂ ⊂ SO(3)` -/
 
-private def su2RotXPi : SU(2) := ⟨!![(0 : ℂ), -Complex.I; -Complex.I, 0],
+/-- The element of `SU(2)` above the rotation by `π` about the first axis. -/
+def su2RotXPi : SU(2) := ⟨!![(0 : ℂ), -Complex.I; -Complex.I, 0],
   (Matrix.mem_unitaryGroup_iff').mpr (by ext i j; fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_apply]), by simp [Matrix.det_fin_two]⟩
 
-private def su2RotZPi : SU(2) := ⟨!![-Complex.I, (0 : ℂ); 0, Complex.I],
+/-- The element of `SU(2)` above the rotation by `π` about the third axis. -/
+def su2RotZPi : SU(2) := ⟨!![-Complex.I, (0 : ℂ); 0, Complex.I],
   (Matrix.mem_unitaryGroup_iff').mpr (by ext i j; fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_apply]), by simp [Matrix.det_fin_two]⟩
 
@@ -754,7 +770,9 @@ private lemma su2RotXPi_mul_su2RotZPi_anticomm :
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [su2RotXPi, su2RotZPi, negOneSU2, Matrix.mul_apply, Fin.sum_univ_two]
 
-private def homOfCommutingInvolutions {G : Type*} [Group G] (x y : G)
+/-- The homomorphism from the Klein four-group given by two commuting elements whose squares are
+`1`. -/
+def homOfCommutingInvolutions {G : Type*} [Group G] (x y : G)
     (hx : x * x = 1) (hy : y * y = 1) (hxy : x * y = y * x) : V4 →* G :=
   ⟨⟨fun g => (if (Multiplicative.toAdd g).1 = 0 then 1 else x) *
       (if (Multiplicative.toAdd g).2 = 0 then 1 else y), by simp⟩, fun g h => by
@@ -860,10 +878,10 @@ theorem so3ProjectiveSign_eq_neg_one_iff_v4_H2_ne_zero {D : ℕ} [NeZero D] (ρ 
     ⟨fun g => Circle.toUnits (c g), fun g h => Units.ext <| by
       have hmul := π.map_mul g h
       rw [← hU_eq g, ← hU_eq h, ← hU_eq (g * h), hc g, hc h, hc (g * h), Matrix.smul_mul,
-        Matrix.mul_smul, smul_smul, map_mul, map_mul, Matrix.UnitaryGroup.mul_val] at hmul
+        Matrix.mul_smul, smul_smul, map_mul, map_mul, Matrix.UnitaryGroup.mul_val,
+        smul_smul] at hmul
       have hsc := ProjectiveRepresentation.smul_eq_smul_cancel (Nat.pos_of_ne_zero (NeZero.ne D))
-        (Unitary.toUnits (τ (v4SubgroupSO3 g) * τ (v4SubgroupSO3 h))).isUnit
-        (by simpa [smul_smul] using hmul)
+        (Unitary.toUnits (τ (v4SubgroupSO3 g) * τ (v4SubgroupSO3 h))).isUnit hmul
       simpa using (show (ω (g, h) : ℂ) = (c g : ℂ) * (c h : ℂ) * (c (g * h) : ℂ)⁻¹ by
         rw [eq_mul_inv_iff_mul_eq₀ (Circle.coe_ne_zero _)]; linear_combination -hsc)⟩
 

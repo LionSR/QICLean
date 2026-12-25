@@ -80,10 +80,10 @@
     identity $T(VBV^*)=V\widetilde T(B)V^*$ and trace-pairing duality give
     \begin{align}
         \tr\!\left[\widetilde T^*(V^*AV)B\right]
-        &=\tr\!\left[V^*AV\widetilde T(B)\right]\\
-        &=\tr\!\left[AT(VBV^*)\right]\\
-        &=\tr\!\left[T^*(A)VBV^*\right]\\
-        &=\tr\!\left[V^*AVB\right].
+         & =\tr\!\left[V^*AV\widetilde T(B)\right] \\
+         & =\tr\!\left[AT(VBV^*)\right]            \\
+         & =\tr\!\left[T^*(A)VBV^*\right]          \\
+         & =\tr\!\left[V^*AVB\right].
         \notag
     \end{align}
     Nondegeneracy of the trace pairing proves
@@ -153,7 +153,8 @@
 
 \begin{theorem}[Fixed points of trace-preserving maps]%
     \label{thm:wolf_6_14}
-    \lean{IsPositiveMap.exists_fixedPoints_densityBlocks_with_zero}
+    \lean{IsPositiveMap.exists_fixedPoints_densityBlocks_isometry,
+        IsPositiveMap.exists_fixedPoints_densityBlocks_with_zero}
     \leanok
     \uses{thm:maximal_support_compression_density_blocks}
     Let $T:\MN{D}\to\MN{D}$ be positive and trace preserving, and suppose
@@ -171,6 +172,8 @@
         \bigoplus_k\sigma_k\otimes\MN{d_k}\right)U^*.
         \label{eq:spectral_fixed_density_blocks}
     \end{align}
+    Equivalently, $\Fix(T)=W\left(\bigoplus_k\sigma_k\otimes\MN{d_k}\right)W^*$
+    for an isometry $W:\bigoplus_k\C^{m_k}\otimes\C^{d_k}\to\C^D$.
     This is \cite[Theorem~6.14 and Equation~(6.63)]{Wolf2012Quantum}.
     The two tensor factors are interchanged from the displayed convention in
     the reference; the interchange is a unitary change of basis on each
@@ -213,20 +216,19 @@
 
 \begin{theorem}[Weighted fixed points on stationary support]%
     \label{thm:abstract_weighted_corner_fixed_points}
-    \lean{IsPositiveMap.weightedFixed_mul_of_posDef,
-        IsPositiveMap.weightedFixedPointsStarSubalgebra,
-        IsPositiveMap.mem_weightedFixedPointsStarSubalgebra,
+    \lean{IsPositiveMap.weightedFixed_mul,
         IsPositiveMap.weightedCornerFixedPointsStarSubalgebra,
         IsPositiveMap.mem_weightedCornerFixedPointsStarSubalgebra}
     \leanok
-    \uses{thm:wolf_6_14, thm:compression_on_support_posDef}
+    \uses{def:positive_map, def:trace_preserving, def:support_proj,
+        def:abstract_schwarz_inequality}
     Let $T:\MN{D}\to\MN{D}$ be positive and trace preserving, suppose that
     $T^*$ satisfies the Schwarz inequality, and let $\rho\succeq0$ satisfy
     $T(\rho)=\rho$.  With $Q=\supp(\rho)$, the set
     \begin{align}
         \left\{Y\in Q\MN{D}Q\;\middle|\;
-          T\!\left(\sqrt{\rho}\,Y\sqrt{\rho}\right)
-          =\sqrt{\rho}\,Y\sqrt{\rho}\right\}
+        T\!\left(\sqrt{\rho}\,Y\sqrt{\rho}\right)
+        =\sqrt{\rho}\,Y\sqrt{\rho}\right\}
         \label{eq:spectral_weighted_corner_fixed_points}
     \end{align}
     is a $*$-subalgebra of the corner algebra $Q\MN{D}Q$.
@@ -234,26 +236,39 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:wolf_6_14, thm:compression_on_support_posDef}
-    Compress to $\supp(\rho)$, where $\rho$ is positive definite.  In the
-    density-block coordinates of Theorem~\ref{thm:wolf_6_14}, write fixed
-    points as
-    $\bigoplus_k\sigma_k\otimes X_k$ and the compressed $\rho$ as
-    $\bigoplus_k\sigma_k\otimes R_k$, with $\sigma_k,R_k>0$.  The weighted
-    product of two fixed blocks is
+    \uses{thm:wolf_6_14}
+    Linearity, positivity, and $T(\rho)=\rho$ give every property except
+    multiplicativity.  Let $Y,Z$ belong to
+    (\ref{eq:spectral_weighted_corner_fixed_points}).  By
+    Theorem~\ref{thm:wolf_6_14} there are an isometry $W$ and density matrices
+    $\sigma_k$ such that the fixed points of $T$ are the matrices
+    $W(\bigoplus_k\sigma_k\otimes X_k)W^\dagger$; write
     \begin{align}
-        (\sigma_k\otimes X_k)
-        (\sigma_k^{-1}\otimes R_k^{-1})
-        (\sigma_k\otimes Z_k)
-        &=\sigma_k\otimes(X_kR_k^{-1}Z_k),
+        \sqrt{\rho}\,Y\sqrt{\rho}
+         & =W\Bigl(\bigoplus_k\sigma_k\otimes A_k\Bigr)W^\dagger,
+         &
+        \sqrt{\rho}\,Z\sqrt{\rho}
+         & =W\Bigl(\bigoplus_k\sigma_k\otimes B_k\Bigr)W^\dagger,
+         &
+        \rho
+         & =W\Bigl(\bigoplus_k\sigma_k\otimes R_k\Bigr)W^\dagger,
         \notag
     \end{align}
-    hence is fixed.  This proves multiplication closure of
-    (\ref{eq:spectral_weighted_corner_fixed_points}); linearity, positivity,
-    and $T(\rho)=\rho$ give the remaining algebra and adjoint operations.
-    Extending the compressed result by zero gives the stated corner algebra.
-    If the support is zero, that corner is the zero algebra, so the boundary
-    case is included without an ambient inverse.
+    with $R_k\succeq0$.  Let $P_k$ be the support projection of $R_k$ and
+    $R_k^+$ its inverse on the support.  Then $\rho$ annihilates
+    $C=W(\bigoplus_k\Id\otimes(\Id-P_k))W^\dagger$, so $\sqrt{\rho}\,C=0$ and
+    hence $\sqrt{\rho}\,Y\sqrt{\rho}\,C=0$; that is, $A_kP_k=A_k$.  The matrix
+    $V=W(\bigoplus_k\Id\otimes A_kR_k^+)W^\dagger$ therefore satisfies
+    $V\rho=\sqrt{\rho}\,Y\sqrt{\rho}$.  Multiplication on the right by the
+    inverse of $\sqrt{\rho}$ on its support gives
+    $V\sqrt{\rho}=\sqrt{\rho}\,YQ=\sqrt{\rho}\,Y$, and
+    \begin{align}
+        \sqrt{\rho}\,YZ\sqrt{\rho}
+         & =V\sqrt{\rho}\,Z\sqrt{\rho}
+        =W\Bigl(\bigoplus_k\sigma_k\otimes A_kR_k^+B_k\Bigr)W^\dagger
+        \notag
+    \end{align}
+    is a fixed point of $T$.
 \end{proof}
 
 \begin{theorem}[Weighted fixed-point star-algebra]%
@@ -275,67 +290,31 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:wolf_6_14, thm:abstract_weighted_corner_fixed_points,
+    \uses{thm:abstract_weighted_corner_fixed_points,
         thm:maximalSupport_of_maximalRank}
     Theorem~\ref{thm:maximalSupport_of_maximalRank} applies to the arbitrary
     maximum-rank stationary density $\rho$, so every $X\in\Fix(T)$ satisfies
     $QXQ=X$ for $Q=\supp(\rho)$.  The support identities
     \begin{align}
         \sqrt{\rho}\,\rho^{-1/2}=Q,
-        &\qquad
+         & \qquad
         \rho^{-1/2}\sqrt{\rho}=Q
         \notag
     \end{align}
     show in both directions that the carrier in
     (\ref{eq:spectral_weighted_corner_fixed_points}) is exactly the set in
-    (\ref{eq:spectral_wolf_corollary_6_7}).  Its multiplication closure is
-    the density-block calculation from Theorem~\ref{thm:wolf_6_14} recorded
-    above, so this is Wolf's route rather than a separate Kraus argument.
+    (\ref{eq:spectral_wolf_corollary_6_7}), which is therefore a $*$-algebra
+    by Theorem~\ref{thm:abstract_weighted_corner_fixed_points}.
 \end{proof}
-
-\begin{theorem}[Conjugation by the square root at a fixed point of maximal support]%
-    \label{thm:maximalSupport_weightedCorner}
-    \lean{Kraus.exists_maximalSupport_weightedCorner_sqrt_eq}
-    \leanok
-    \uses{def:tp_kraus, def:support_proj}
-    Let $T(X)=\sum_iK_iXK_i^\dagger$ be trace-preserving. There is a
-    positive semidefinite fixed point $\rho_0$ of $T$ such that every fixed
-    point $X$ of $T$ arises as
-    $X=\sqrt{\rho_0}\,Y\sqrt{\rho_0}$ for a corner-supported $Y$ with
-    $\sqrt{\rho_0}\,Y\sqrt{\rho_0}$ fixed by $T$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:maximalSupport_fixedPoint, thm:weightedCorner_sqrt_surjective}
-    Take the fixed point $\rho_0$ of
-    Theorem~\ref{thm:maximalSupport_fixedPoint}. Every fixed point $X$ of
-    $T$ satisfies $Q_0XQ_0=X$ for the support projection $Q_0$ of
-    $\rho_0$, so Theorem~\ref{thm:weightedCorner_sqrt_surjective} applies
-    to $X$ and produces the corner-supported $Y$.
-\end{proof}
-
-At the fixed point $\rho_0$, with the inverse square root taken on the
-support of $\rho_0$, the carrier of the $*$-subalgebra of
-Theorem~\ref{thm:weightedCornerFixedPointsStarSubalgebra} therefore realizes
-\begin{align}
-    \rho_0^{-1/2}
-    \{X\in\MN{D}\mid T(X)=X\}
-    \rho_0^{-1/2},
-    \notag
-\end{align}
-the conjugated fixed-point set of Corollary~6.7 of~\cite{Wolf2012Quantum}
-at a fixed point of maximal support, without a support restriction on the
-fixed points.
 
 The corollary in~\cite{Wolf2012Quantum} quantifies over an arbitrary
-maximum-rank fixed-point density matrix. The transfer from the constructed
-witness to every fixed point of maximum rank goes through the rank of the
-support projection.
+maximum-rank fixed-point density matrix, whose support agrees with that of the
+constructed fixed point of maximal support. Two facts on support projections
+are recorded first.
 
 \begin{lemma}[The support projection has the rank of the matrix]%
     \label{lem:rank_stationaryProj}
-    \lean{Kraus.rank_stationaryProj}
+    \lean{Matrix.PosSemidef.supportProj_rank}
     \leanok
     \uses{def:support_proj}
     For $\rho\succeq0$ on $\C^D$, the support projection of $\rho$ has the
@@ -362,7 +341,7 @@ support projection.
 
 \begin{lemma}[The trace of the support projection is the rank]%
     \label{lem:trace_stationaryProj}
-    \lean{Kraus.trace_stationaryProj}
+    \lean{Matrix.PosSemidef.supportProj_trace}
     \leanok
     \uses{def:support_proj}
     For $\rho\succeq0$ on $\C^D$, the trace of the support projection of
@@ -387,8 +366,7 @@ support projection.
 \begin{theorem}[The support of a fixed point of maximum rank carries every fixed
         point]%
     \label{thm:maximalSupport_of_maximalRank}
-    \lean{IsPositiveMap.maximalSupport_of_maximalRank,
-        Kraus.maximalSupport_of_maximalRank}
+    \lean{IsPositiveMap.maximalSupport_of_maximalRank}
     \leanok
     \uses{def:support_proj}
     Let $T:\MN{D}\to\MN{D}$ be positive and trace preserving, and let
@@ -404,89 +382,18 @@ support projection.
 
 \begin{proof}
     \leanok
-    \uses{thm:maximalSupport_fixedPoint, lem:rank_stationaryProj,
-        lem:trace_stationaryProj}
+    \uses{thm:maximalSupport_fixedPoint}
     Let $\rho_0$ be the fixed point of maximal support of
     Theorem~\ref{thm:maximalSupport_fixedPoint}, with support projection
-    $Q_0$, and let $P$ be the support projection of $\rho$. If $\rho_0=0$,
-    then every fixed point vanishes because $Q_0=0$ annihilates it, and the
-    claim is trivial. Suppose that $\rho_0\neq0$. Its trace is then
-    positive, and $\sigma=(\tr\rho_0)^{-1}\rho_0$ is a fixed-point density
-    matrix with $\rank\sigma=\rank\rho_0$. The rank hypothesis gives
-    $\rank\rho_0\leq\rank\rho$. Conversely, $Q_0\rho Q_0=\rho$, so
-    \begin{align}
-        \rank\rho
-         & =\rank(Q_0\rho Q_0)
-        \leq\rank Q_0
-        =\rank\rho_0,
-        \notag
-    \end{align}
-    where the last equality is
-    Lemma~\ref{lem:rank_stationaryProj}. Hence the ranks agree.
-
-    From $\rho Q_0=\rho$, one has $\rho(\Id-Q_0)=0$, so the range of
-    $\Id-Q_0$ lies in the kernel of $\rho$. The support projection $P$ of
-    $\rho$ vanishes on that kernel, and therefore
-    \begin{align}
-        P(\Id-Q_0) & =0,
-                   &
-        PQ_0       & =P,
-                   &
-        Q_0P       & =P.
-        \notag
-    \end{align}
-    The last identity follows by taking conjugate transposes. The difference
-    $R=Q_0-P$ is Hermitian and idempotent, since
-    \begin{align}
-        R^2
-         & =Q_0-P-P+P=R.
-        \notag
-    \end{align}
-    Its trace vanishes by Lemma~\ref{lem:trace_stationaryProj} and the
-    equality of the ranks, so $\tr(R^\dagger R)=\tr(R)=0$. Hence $R=0$ and
-    $P=Q_0$. The claim now follows from the maximal-support property of
+    $Q_0$. If $\rho_0\neq0$, then $(\tr\rho_0)^{-1}\rho_0$ is a fixed-point
+    density matrix, so $\rank\rho_0\leq\rank\rho$; this is trivial for
+    $\rho_0=0$. If $\rho_0v=0$, then $Q_0v=0$ and
+    $\rho v=Q_0\rho Q_0v=0$. Thus $\ker\rho_0\subseteq\ker\rho$, and by the
+    rank inequality the two kernels have the same dimension and coincide.
+    Positive semidefinite matrices with the same kernel have the same support
+    projection, so $Q=Q_0$, and the claim is the maximal-support property of
     $\rho_0$.
 \end{proof}
-
-\begin{theorem}[Conjugation by the square root at every fixed point of maximum rank]%
-    \label{thm:weightedCorner_sqrt_eq_of_maximalRank}
-    \lean{IsPositiveMap.exists_weightedCorner_sqrt_eq_of_maximalRank,
-        Kraus.exists_weightedCorner_sqrt_eq_of_maximalRank}
-    \leanok
-    \uses{def:support_proj}
-    Let $T:\MN{D}\to\MN{D}$ be positive and trace preserving, and let
-    $\rho\succeq0$ be a fixed point of $T$ whose rank bounds the rank of
-    every fixed-point density matrix. Then every fixed point $X$ of $T$
-    arises as $X=\sqrt{\rho}\,Y\sqrt{\rho}$ for a corner-supported $Y$ with
-    $\sqrt{\rho}\,Y\sqrt{\rho}$ fixed by $T$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:maximalSupport_of_maximalRank, thm:weightedCorner_sqrt_surjective}
-    By Theorem~\ref{thm:maximalSupport_of_maximalRank}, every fixed point
-    $X$ of $T$ satisfies $QXQ=X$ for the support projection $Q$ of $\rho$,
-    so Theorem~\ref{thm:weightedCorner_sqrt_surjective} applies to $X$ and
-    produces the corner-supported $Y$.
-\end{proof}
-
-At every fixed point $\rho$ of maximum rank, with the inverse square root
-taken on the support of $\rho$, the carrier of the $*$-subalgebra of
-Theorem~\ref{thm:weightedCornerFixedPointsStarSubalgebra} therefore realizes
-the conjugated fixed-point set
-\begin{align}
-    \rho^{-1/2}
-    \{X\in\MN{D}\mid T(X)=X\}
-    \rho^{-1/2},
-    \notag
-\end{align}
-of Corollary~6.7 of~\cite{Wolf2012Quantum}.
-
-The declarations \texttt{Kraus.maximalSupport\_of\_maximalRank} and
-\texttt{Kraus.exists\_weightedCorner\_sqrt\_eq\_of\_maximalRank} retain the
-former finite-Kraus interfaces as compatibility wrappers around the two
-source-general results above; they do not introduce a second proof route or
-stronger source-facing hypotheses.
 
 \section{Further irreducibility and primitivity equivalences}
 
@@ -503,7 +410,7 @@ in Theorem~\ref{thm:wolf_6_2_item_3}.
     For a family $\{K_i\}_{i\in I}$ of matrices on~$\C^n$, indexed by an
     arbitrary set~$I$, and $N\in\mathbb N$, define
     \begin{align}
-        S_N(K)&=\operatorname{span}\{K_{i_1}\cdots K_{i_N}:i_1,\ldots,i_N\in I\}.
+        S_N(K) & =\operatorname{span}\{K_{i_1}\cdots K_{i_N}:i_1,\ldots,i_N\in I\}.
         \notag
     \end{align}
     The empty product is the identity matrix.
@@ -544,47 +451,18 @@ in Theorem~\ref{thm:wolf_6_2_item_3}.
     $S_{n+1}(K)=S_n(K)S_1(K)=\MN{D}$. Induction proves upward closure.
 \end{proof}
 
-\begin{theorem}[Connected rank-one pure-state locus in a full matrix block]
-    \label{thm:wolf_connected_pure_state_proj_image}
-    \lean{Matrix.continuous_pureStateProj,
-        Matrix.isPathConnected_unitVectors,
-        Matrix.isConnected_pureStateProj_image}
-    \leanok
-    Let $d>0$. The map
-    \begin{align}
-        \psi\longmapsto\ketbra{\psi}{\psi}
-        \qquad(\psi\in\C^d)
-        \notag
-    \end{align}
-    is continuous. Its unit-vector domain is path connected, and hence
-    the set of rank-one pure-state projections in $\MN{d}$ is connected.
-\end{theorem}
+\section{Structure of cycles}
 
-\begin{proof}
-    \leanok
-    The complex unit sphere is a real sphere in a Euclidean space of
-    dimension $2d>1$, hence it is path connected. Under Euclidean
-    coordinates it is exactly the set of vectors $\psi$ satisfying
-    $\langle\psi,\psi\rangle=1$. The rank-one projector depends
-    continuously on $\psi$, so its image is connected.
-\end{proof}
-
-\section{Multi-cycle block-permutation structure}
-
-This section develops the block-permutation structure underlying the
-cycle decomposition of~\cite[Theorem~6.16]{Wolf2012Quantum}. The
-multi-cycle decomposition refines the single-cycle case to handle
-arbitrary peripheral periods.
-
-There is a source-contract correction at the existence boundary.  Wolf's
-proof uses the Schwarz inequality for $T$ to exclude the transpose branch,
-but invokes Theorem~6.14 on the recurrent projection $I$, whose printed
-hypothesis requires $I^*$ to be Schwarz.  Accordingly, the source-facing
-assembly follows the printed proof under Schwarz hypotheses for both $T$ and
-$T^*$; the distinction and exact source lines are recorded in
-\cite{gap:wolf_theorem6_16_schwarz_orientation}.  The later block-structure
-definitions are conditional data and do not assert that the remaining
-classification theorem is already proved.
+This section determines the asymptotic image of a positive trace-preserving
+map, and the action of the map on it, when the map or its trace adjoint
+satisfies the Schwarz inequality~\cite[Theorem~6.16]{Wolf2012Quantum}.
+Wolf's statement assumes the Schwarz inequality for $T$, while the proof
+applies Theorem~\ref{thm:wolf_6_14} to a limit of powers of $T$, which needs
+the inequality for $T^*$. Theorem~\ref{thm:wolf_6_16} proves the statement
+under the hypothesis for $T$ alone, and
+Theorem~\ref{thm:cycles_adjoint_schwarz} is the version under the hypothesis
+for $T^*$, which covers all quantum channels; see
+\cite{gap:wolf_theorem6_16_schwarz_orientation}.
 
 \begin{lemma}[Closure under concatenation, powers, and limits]
     \label{lem:positive_trace_schwarz_limit_closure}
@@ -623,69 +501,45 @@ classification theorem is already proved.
     identities follow from the trace pairing and its matrix-unit formula.
 \end{proof}
 
-\begin{theorem}[Unital Schwarz normalization and Kronecker reflection]
+\begin{theorem}[Trace-preserving Schwarz maps are unital]
     \label{thm:wolf_cycle_schwarz_unital_kronecker}
-    \lean{IsPositiveMap.map_one_eq_one_of_tracePreserving_of_isSchwarzMap,
-        Matrix.PosSemidef.right_of_one_kronecker,
-        Matrix.kronecker_eq_one_of_left_trace_eq_one}
+    \lean{IsPositiveMap.map_one_eq_one_of_tracePreserving_of_isSchwarzMap}
     \leanok
     \uses{def:positive_map,def:trace_preserving,
         def:abstract_schwarz_inequality}
     Let $T:\MN{D}\to\MN{D}$ be positive and trace preserving, with $D>0$,
-    and suppose that $T$ is Schwarz. Then $T(\Id)=\Id$. For $m,d>0$,
-    positivity of $\Id_m\otimes B$ implies $B\succeq0$. If
-    $\tr(\sigma)=1$ and $\sigma\otimes X=\Id_{md}$, then
-    $\sigma=m^{-1}\Id_m$ and $X=m\Id_d$.
-
-    These auxiliary facts are used below in the matched-multiplicity comparison
-    and the transport of the ambient Schwarz defect to an individual weighted
-    full-matrix block map at source lines 1660--1663. This is not a
-    modified-product argument.
+    and suppose that $T$ is Schwarz. Then $T(\Id)=\Id$.
 \end{theorem}
 
 \begin{proof}
     \leanok
     Put $B=T(\Id)$. Positivity gives $B\succeq0$, Schwarz gives
     $B-B^2\succeq0$, and trace preservation gives $\tr(B)=D$. The Hermitian
-    trace-square inequality and its equality case force $B=\Id$. Partial
-    trace and positive scalar rescaling reflect positivity from
-    $\Id_m\otimes B$. Taking both partial traces of
-    $\sigma\otimes X=\Id_{md}$ gives the remaining formulas.
+    trace-square inequality and its equality case force $B=\Id$.
 \end{proof}
 
-\begin{theorem}[Recurrent projection and inverse on the asymptotic image]
+\begin{theorem}[Inverse on the asymptotic image]
     \label{thm:wolf_cycle_recurrent_peripheral_inverse}
-    \lean{IsPositiveMap.exists_strictMono_tendsto_pow_peripheralProjection_and_predecessor,
-        IsPositiveMap.peripheralProjection_isSchwarzMap,
-        IsPositiveMap.traceAdjointMap_peripheralProjection_isSchwarzMap,
-        IsPositiveMap.exists_peripheralRestrictedInverse,
-        Module.End.peripheralRestrictedInverse_apply_map_of_mem_range,
-        Module.End.map_peripheralRestrictedInverse_apply_of_mem_range}
+    \lean{IsPositiveMap.exists_peripheralRestrictedInverse,
+        IsSchwarzMap.of_tendsto_pow,
+        IsSchwarzMap.traceAdjointMap_of_tendsto_pow}
     \leanok
     \uses{def:positive_map,def:trace_preserving,
         def:abstract_schwarz_inequality,
         def:peripheral_spectral_projections,
-        cor:peripheral_projection_channel,
         thm:peripheral_asymptotic_image}
     Let $T:\MN{D}\to\MN{D}$ be positive and trace preserving, with $D>0$,
-    and write $I=T_\phi$ for its recurrent/peripheral projection. There are
-    a strictly increasing sequence of positive integers $(n_i)$ and a
-    positive trace-preserving map $S$ such that
+    and write $I=T_\phi$ for its peripheral projection, with range
+    $\mathcal X_T$. There are a positive trace-preserving map $S$ and a
+    sequence $(k_i)$ of natural numbers such that $T^{k_i}\to S$ and
     \begin{align}
-        T^{n_i}&\longrightarrow I, &
-        T^{n_i-1}&\longrightarrow S, \notag \\
-        S\circ T&=I, & T\circ S&=I, \notag \\
-        S\circ I&=S, & I\circ S&=S. \notag
+        S\circ T & =I=T\circ S, &
+        S\circ I & =S=I\circ S. \notag
     \end{align}
-    The map $I$ is positive and trace preserving. Moreover, $S$ and $I$ have
-    the same range. Hence $S$ and $T$ are mutual inverses on
-    $\operatorname{ran}I=\mathcal{X}_T$; this is not a global inverse claim.
-    If $T$ is Schwarz, then $I$ is Schwarz. If, separately, $T^*$ is Schwarz,
-    then $I^*$ is Schwarz.
-
-    This is the recurrent-projection and positive-inverse step at lines
-    1629--1640 of the proof of~\cite[Theorem~6.16]{Wolf2012Quantum}, under the
-    corrected two-orientation contract used by that printed proof.
+    Thus $S$ inverts $T$ on $\mathcal X_T$; no inverse of $T$ on $\MN{D}$ is
+    asserted. If $T$ is Schwarz, then so is every limit of powers of $T$, in
+    particular $I$ and $S$. If $T^*$ is Schwarz, then so is the trace adjoint
+    of every limit of powers of $T$.
 \end{theorem}
 
 \begin{proof}
@@ -694,237 +548,19 @@ classification theorem is already proved.
         thm:peripheral_projection_recurrent_subsequence,
         lem:non_peripheral_pow_vanishing,
         thm:peripheral_spectral_projection_properties}
-    Start with the Dirichlet subsequence for which $T^{n_i}\to I$. Positivity
-    and trace preservation give pointwise bounded forward orbits. The uniform
-    boundedness principle upgrades these to a common operator-norm bound for
-    the powers, and finite-dimensional compactness supplies a further
-    subsequence for which $T^{n_i-1}\to S$.
+    Since $T(\mathcal X_T)=\mathcal X_T$ and $\mathcal X_T$ is
+    finite-dimensional, $T$ restricts to a bijection of $\mathcal X_T$. Let
+    $S$ be $I$ followed by the inverse of this bijection. The four identities
+    are immediate, since $I$ commutes with $T$ and is the identity on
+    $\mathcal X_T$.
 
-    Since every $n_i$ is positive, composition on either side by $T$ turns
-    $T^{n_i-1}$ into $T^{n_i}$. Uniqueness of limits gives
-    $S\circ T=I=T\circ S$. Powers vanish on the non-peripheral complement;
-    passing this fact to the predecessor limit gives $S\circ I=S$, and the
-    two composition identities then give $I\circ S=S$. These absorption
-    identities imply $\operatorname{ran}S=\operatorname{ran}I$.
-
-    Positivity and trace preservation pass to $S$ through the same limit.
-    Schwarz closure under composition, powers, and finite-dimensional limits
-    gives the $I$ orientation from the hypothesis on $T$. The identity
-    $(T^n)^*=(T^*)^n$ gives the $I^*$ orientation separately from the
-    hypothesis on $T^*$; no adjoint-stability implication is used.
-\end{proof}
-
-\begin{theorem}[Permutation of density-block pure-state faces]
-    \label{thm:wolf_cycle_density_block_face_permutation}
-    \lean{Matrix.densityBlockWithZeroEmbedding,
-        Matrix.densityBlockWithZeroEmbedding_apply,
-        Matrix.densityBlockWithZeroCompression,
-        Matrix.densityBlockWithZeroCompression_apply,
-        Matrix.densityBlockWithZeroCompression_embedding,
-        Matrix.densityBlockWithZeroCompression_posSemidef,
-        Matrix.densityBlockWithZeroEmbedding_posSemidef,
-        Matrix.densityBlockWithZeroEmbedding_posSemidef_iff,
-        Matrix.trace_densityBlockWithZeroEmbedding,
-        Matrix.densityBlockWithZeroEmbedding_mem_densityMatrices_iff,
-        Matrix.densityBlockWithZeroEmbedding_fixed,
-        Matrix.densityBlockWithZeroEmbedding_compression_of_fixed,
-        Matrix.densityBlockDynamics,
-        Matrix.densityBlockDynamics_apply,
-        Matrix.densityBlockWithZeroEmbedding_densityBlockDynamics,
-        Matrix.densityBlockWithZeroEmbedding_densityBlockRestrictedInverse,
-        Matrix.densityBlockRestrictedInverse_comp_densityBlockDynamics,
-        Matrix.densityBlockDynamics_comp_densityBlockRestrictedInverse,
-        Matrix.densityBlockDynamics_isPositiveDirectSumMap,
-        Matrix.densityBlockDynamics_isTracePreservingBetweenDirectSums,
-        IsPositiveMap.exists_peripheralDensityBlockDynamics,
-        Matrix.IsPositiveBetweenDirectSums,
-        Matrix.directSumBlockMap,
-        Matrix.IsPositiveBetweenDirectSums.mapsTo_directSumDensityMatrices,
-        Matrix.mapsTo_extremePoints_directSumDensityMatrices_of_mutualInverse,
-        Matrix.DirectSumFacePermutation,
-        Matrix.exists_directSumFacePermutation_of_mutualInverse,
-        Matrix.DirectSumFacePermutation.map_apply,
-        Matrix.DirectSumFacePermutation.inverse_apply,
-        IsPositiveMap.exists_peripheralDensityBlockFacePermutation}
-    \leanok
-    \uses{thm:wolf_6_14,
-        thm:wolf_cycle_recurrent_peripheral_inverse,
-        thm:extreme_direct_sum_density_matrices,
-        thm:wolf_connected_pure_state_proj_image,
-        thm:linear_map_eq_of_eq_on_pure_state_matrix}
-    Let $T:\MN{D}\to\MN{D}$ be positive and trace preserving, with $D>0$,
-    and suppose that $T^*$ is Schwarz. Choose the zero-extended density-block
-    coordinates of the recurrent projection from Theorem~\ref{thm:wolf_6_14},
-    in the formal tensor-factor order $\sigma_k\otimes X_k$, and let $E$ and
-    $R$ denote their embedding and compression maps. If $S$ is the recurrent
-    inverse from Theorem~\ref{thm:wolf_cycle_recurrent_peripheral_inverse}, set
-    \begin{align}
-        \bar T&=R\circ T\circ E,
-        &
-        \bar S&=R\circ S\circ E.
-        \notag
-    \end{align}
-    Then $\bar T$ and $\bar S$ are mutually inverse positive maps on
-    $\bigoplus_{k<K}\MN{d_k}$ and preserve the total trace. There is an
-    equivalence $\tau:\Fin K\simeq\Fin K$ such that, with Wolf's
-    output-to-input permutation $\pi=\tau^{-1}$,
-    \begin{align}
-        (\bar T X)_j
-          &=\bar T_{\pi(j),j}\bigl(X_{\pi(j)}\bigr),
-        &
-        (\bar S Y)_i
-          &=\bar S_{\tau(i),i}\bigl(Y_{\tau(i)}\bigr),
-        \notag\\
-        d_{\pi(j)}&=d_j.
-        \notag
-    \end{align}
-    Every matched block map and its inverse is positive, preserves the
-    ordinary matrix trace, and the two compositions are identities. The
-    conclusion compares only the full-matrix dimensions $d_k$.
-
-    This is exactly the relative-pure-state, connectedness, and block
-    permutation step at source lines 1641--1659 of Wolf's proof of
-    Theorem~6.16. It does not compare the multiplicities $m_k$, transport the
-    ordinary Schwarz inequality to the matched block maps, assemble the
-    exclusion of the transpose alternative, or prove Equation~(6.68); those
-    are assembled in Theorem~\ref{thm:wolf_6_16} below.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    The density-block embedding and compression are inverse on the fixed
-    range. They reflect componentwise positivity, identify total block trace
-    with ambient trace, and identify the direct-sum density states with the
-    density states in the recurrent image. Consequently $\bar T$ and
-    $\bar S$ inherit positivity, trace preservation, the two embedding
-    intertwinings, and both inverse identities from $T$ and $S$.
-
-    Mutual inverse affine bijections preserve the relative extreme states.
-    For a fixed input summand, the rank-one projectors form a connected set,
-    while the trace of each output coordinate on that set takes values only
-    in the discrete set $\{0,1\}$. Hence the occupied output summand is
-    independent of the projector. Polarization extends the resulting
-    single-summand formula from rank-one projectors to the whole matrix
-    block. Applying the same argument to $\bar S$ shows that the two block
-    assignments are inverse. The matched block maps are positive and
-    trace-preserving; their two-sided inverse identities imply injections in
-    both directions, and equality of finite matrix-space dimensions gives
-    $d_i=d_{\tau(i)}$.
-\end{proof}
-
-\begin{theorem}[Schwarz inequalities on matched density blocks]
-    \label{thm:wolf_cycle_density_block_schwarz}
-    \lean{Matrix.densityBlockWithZeroPrincipalCompression,
-        Matrix.densityBlockWithZeroPrincipalCompression_apply,
-        Matrix.densityBlockWithZeroPrincipalCompression_embedding,
-        Matrix.densityBlockWithZeroPrincipalCompression_one,
-        Matrix.densityBlockWithZeroPrincipalCompression_posSemidef,
-        Matrix.densityBlockWithZeroEmbedding_eq_one_dimension,
-        Matrix.densityBlockWithZeroEmbedding_eq_one_block,
-        Matrix.densityBlockWithZeroEmbedding_eq_one,
-        Matrix.exists_densityBlockIdentityCoordinates,
-        Matrix.densityBlockWithZeroEmbedding_single_conjTranspose_mul,
-        Matrix.densityBlockMap_fixed_identityCoordinates,
-        Matrix.DirectSumFacePermutation.multiplicity_eq_of_fixed_scalar_identity,
-        Matrix.DirectSumFacePermutation.blockMap_one_of_fixed_scalar_identity,
-        Matrix.DirectSumFacePermutation.rawBlock_isSchwarzMap_of_ambientDensityBlocks,
-        IsPositiveMap.map_one_and_peripheralProjection_one_of_tracePreserving_of_isSchwarzMap,
-        Matrix.DirectSumFacePermutation.matchedBlockEndomorphism,
-        Matrix.DirectSumFacePermutation.matchedBlockInverseEndomorphism,
-        Matrix.DirectSumFacePermutation.matchedBlockEndomorphism_apply,
-        Matrix.DirectSumFacePermutation.matchedBlockInverseEndomorphism_apply,
-        Matrix.DirectSumFacePermutation.matchedBlockEndomorphism_isPositiveMap,
-        Matrix.DirectSumFacePermutation.matchedBlockInverseEndomorphism_isPositiveMap,
-        Matrix.DirectSumFacePermutation.matchedBlockEndomorphism_isTracePreservingMap,
-        Matrix.DirectSumFacePermutation.matchedBlockInverseEndomorphism_isTracePreservingMap,
-        Matrix.DirectSumFacePermutation.matchedBlockEndomorphism_leftInverse,
-        Matrix.DirectSumFacePermutation.matchedBlockEndomorphism_rightInverse,
-        Matrix.DirectSumFacePermutation.matchedBlockInverseEndomorphism_comp,
-        Matrix.DirectSumFacePermutation.matchedBlockEndomorphism_comp_inverse,
-        Matrix.DirectSumFacePermutation.matchedBlockEndomorphism_bijective,
-        Matrix.DirectSumFacePermutation.matchedBlockInverseEndomorphism_eq_canonicalInverse,
-        Matrix.DirectSumFacePermutation.matchedBlockCanonicalInverse_isPositiveMap,
-        Matrix.DirectSumFacePermutation.matchedBlockEndomorphism_isSchwarzMap_of_raw,
-        IsPositiveMap.exists_peripheralDensityBlockSchwarz}
-    \leanok
-    \uses{def:positive_map,def:trace_preserving,
-        def:abstract_schwarz_inequality,
-        thm:wolf_cycle_density_block_face_permutation}
-    Let $T:\MN{D}\to\MN{D}$ be positive and trace preserving, with $D>0$.
-    Suppose separately that $T$ and its trace-pairing adjoint $T^*$ satisfy
-    the Schwarz inequality. In the density-block coordinates and notation of
-    Theorem~\ref{thm:wolf_cycle_density_block_face_permutation}, the zero
-    summand has dimension zero and
-    \begin{align}
-        n&=D, &
-        \sigma_k&=m_k^{-1}\Id_{m_k}. \label{eq:cycle_mixed_weights}
-    \end{align}
-    If $\tau$ is the source-to-target block permutation, then
-    \begin{align}
-        m_i&=m_{\tau(i)}, &
-        \bar T_{i,\tau(i)}(\Id_{d_i})&=\Id_{d_{\tau(i)}}. \label{eq:cycle_matched_multiplicity}
-    \end{align}
-    For every $X\in\MN{d_i}$, the raw matched block map satisfies
-    \begin{align}
-        \bar T_{i,\tau(i)}(X^\dagger X)
-        -\bar T_{i,\tau(i)}(X^\dagger)
-         \bar T_{i,\tau(i)}(X)&\succeq0. \label{eq:cycle_raw_schwarz}
-    \end{align}
-    Transporting along $d_i=d_{\tau(i)}$ gives an endomorphism of
-    $\MN{d_i}$ with the ordinary Schwarz property. Together with the matched
-    block conclusions of
-    Theorem~\ref{thm:wolf_cycle_density_block_face_permutation}, this
-    endomorphism is positive, trace preserving, bijective, and has a positive
-    inverse, exactly the hypotheses needed for the subsequent exclusion of
-    matrix transposition.
-
-    Two printed dimension defects are kept explicit. At source line 1499,
-    $\rho_k\in\MN{m_k}$ and the full algebra acts on the $d_k$ factor, so the
-    compatible identity is $\Id_{d_k}\otimes\rho_k$, not the printed
-    $\Id_{m_k}\otimes\rho_k$; in the formal tensor-factor order this is
-    $\sigma_k\otimes\Id_{d_k}$. At source lines 1614--1616 the statement asks
-    $\pi$ to preserve the dimension $d_km_k$ of the whole space
-    $\mathcal H_k$, whereas the pure-face argument at lines 1653--1656 proves
-    only equality of $d_k$. The equality of $m_k$ in
-    (\ref{eq:cycle_matched_multiplicity}) supplies the missing comparison.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:wolf_cycle_schwarz_unital_kronecker,
-        thm:wolf_cycle_density_block_face_permutation}
-    The direct Schwarz inequality, positivity, and trace preservation give
-    $T(\Id)=\Id$, so the recurrent projection also fixes $\Id$. Compressing
-    this identity in the zero-extended density-block coordinates eliminates
-    the zero summand and gives (\ref{eq:cycle_mixed_weights}), together with
-    identity coordinates $X_k=m_k\Id_{d_k}$. Intertwining with $T$ fixes this
-    coordinate family. Applying the matched block action, taking the ordinary
-    matrix trace, and using preservation of trace and
-    $d_i=d_{\tau(i)}$ gives $m_i=m_{\tau(i)}$; cancellation of the same
-    nonzero scalar gives the unitality in
-    (\ref{eq:cycle_matched_multiplicity}).
-
-    Put $c_k=m_k^{-1}$ and embed a matrix $X$ in source block $i$. Weighted
-    multiplication gives
-    \begin{align}
-        E_i(X)^\dagger E_i(X)&=c_i E_i(X^\dagger X).
-    \end{align}
-    Apply the ambient Schwarz inequality and compress to the target block
-    $j=\tau(i)$. Before using the multiplicity equality, the resulting defect
-    is
-    \begin{align}
-        c_i c_j\,\Id_{m_j}\otimes
-          \bar T_{i,j}(X^\dagger X)
-        -c_j^2\,\Id_{m_j}\otimes
-          \bigl(\bar T_{i,j}(X)^\dagger\bar T_{i,j}(X)\bigr)
-        &\succeq0. \label{eq:cycle_weighted_defect}
-    \end{align}
-    The equality $m_i=m_j$ turns the two coefficients in
-    (\ref{eq:cycle_weighted_defect}) into the same positive scalar. Cancel
-    that scalar and reflect positivity through the nonzero identity tensor
-    factor to obtain (\ref{eq:cycle_raw_schwarz}). Reindexing the equal
-    $d$-dimensional factors preserves multiplication, adjoints, and positive
-    semidefiniteness.
+    Choose integers $n_i\ge1$ tending to infinity with $T^{n_i}\to I$, and put
+    $k_i=n_i-1$. On $\mathcal X_T$ one has
+    $T^{n_i-1}(IX)=T^{n_i}(SX)\to I(SX)=SX$, while
+    $T^{n_i-1}(X-IX)\to0$ because powers of $T$ vanish on the complementary
+    spectral subspace. Hence $T^{k_i}\to S$. Positivity, trace preservation,
+    and the Schwarz inequality pass to powers and to limits. The last claim
+    follows from $(T^n)^*=(T^*)^n$.
 \end{proof}
 
 \begin{theorem}[The Schwarz condition excludes matrix transpositions]
@@ -936,14 +572,14 @@ classification theorem is already proved.
         ChannelDeterminant.Internal.wolfPositiveInvertibleSchwarzMaps}
     \leanok
     \uses{def:inverse_of_bijective_matrix_endomorphism,
-        def:positive_map, def:trace_preserving, def:unitary_channel,
+        def:positive_map, def:trace_preserving, def:mpdo_single_kraus_map,
         def:abstract_schwarz_inequality}
     Let $d>0$, and let $T:\MN{d}\to\MN{d}$ be a positive,
     trace-preserving bijection whose inverse is positive. If $T$ satisfies the
     Schwarz inequality in (\ref{eq:schwarz_abstract_inequality}), then there is
     a unitary $U$ such that
     \begin{align}
-        T(X)&=UXU^\dagger.
+        T(X) & =UXU^\dagger.
     \end{align}
     This is the final classification step at lines 1660--1663 of Wolf's proof
     of Theorem~6.16.
@@ -961,162 +597,154 @@ classification theorem is already proved.
     identity and this alternative is already unitary conjugation.
 \end{proof}
 
+\begin{definition}[Density-block coordinates]
+    \label{def:density_block_map}
+    \lean{Matrix.densityBlockMap,Matrix.densityBlockMap_apply}
+    \leanok
+    Let $W:\bigoplus_k\C^{m_k}\otimes\C^{d_k}\to\C^D$ be a linear map and let
+    $\sigma_k\in\MN{m_k}$. For a family $X=(X_k)$ with $X_k\in\MN{d_k}$ put
+    \begin{align}
+        E_\sigma(X)
+         & =W\Bigl(\bigoplus_k\sigma_k\otimes X_k\Bigr)W^\dagger. \notag
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Schwarz maps in density-block coordinates]
+    \label{lem:density_block_adjoint_schwarz}
+    \lean{Matrix.densityBlockMap_mul,
+        Matrix.densityBlockMap_conjTranspose,
+        Matrix.trace_densityBlockMap,
+        Matrix.densityBlockMap_posSemidef,
+        Matrix.densityBlockAdjoint,
+        Matrix.sum_trace_densityBlockAdjoint_mul,
+        Matrix.densityBlockAdjoint_densityBlockMap,
+        Matrix.densityBlockAdjoint_mul_densityBlockMap,
+        Matrix.densityBlockAdjoint_monotone,
+        Matrix.densityBlockAdjoint_schwarz}
+    \leanok
+    \uses{def:density_block_map,def:positive_map,
+        def:abstract_schwarz_inequality}
+    Let $W^\dagger W=\Id$, let every $\sigma_k$ be positive semidefinite with
+    trace one, and let $E_\sigma^*$ be the trace adjoint of $E_\sigma$. Then
+    $E_\sigma^*\circ E_{\Id}=\id$. If $\Theta:\MN{D}\to\MN{D}$ is a positive
+    Schwarz map, then $E_\sigma^*\circ\Theta\circ E_{\Id}$ satisfies the
+    Schwarz inequality on $\bigoplus_k\MN{d_k}$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Since $W^\dagger W=\Id$, one has
+    $E_\sigma(X)E_\tau(Y)=E_{\sigma\tau}(XY)$ and
+    $\tr E_\sigma(X)=\sum_k\tr(\sigma_k)\tr(X_k)$. In particular $E_{\Id}$ is
+    multiplicative and preserves adjoints, and the trace pairing gives
+    $E_\sigma^*E_{\Id}=\id$ and
+    $E_\sigma^*(B\,E_{\Id}(Y))=E_\sigma^*(B)\,Y$. The map $E_\sigma^*$ is
+    positive because $E_\sigma$ is.
+
+    Put $A=\Theta(E_{\Id}(Y))$ and $Z=E_\sigma^*(A)$. The Schwarz inequality
+    for $\Theta$ gives $\Theta(E_{\Id}(Y^\dagger Y))\succeq A^\dagger A$.
+    Applying $E_\sigma^*$ to
+    $(A-E_{\Id}(Z))^\dagger(A-E_{\Id}(Z))\succeq0$ and using the module
+    property gives $E_\sigma^*(A^\dagger A)-Z^\dagger Z\succeq0$. The two
+    inequalities together prove the claim.
+\end{proof}
+
 \begin{theorem}[Structure of cycles]
     \label{thm:wolf_6_16}
-    \lean{Matrix.DirectSumFacePermutation.map_apply_blockEquiv,
-        Matrix.DirectSumFacePermutation.exists_reindexedUnitaryBlockAction,
-        IsPositiveMap.exists_wolfTheorem616}
+    \lean{IsPositiveMap.exists_peripheralSubspace_blocks_of_isSchwarzMap}
     \leanok
-    \uses{thm:wolf_cycle_density_block_schwarz,
-        thm:wolf_cycle_schwarz_excludes_transpose}
-    This is Wolf, Chapter~6, Theorem~6.16, Equations~(6.66)--(6.68),
-    local source lines~1597--1664, under the separately retained
-    trace-adjoint-Schwarz contract required by the printed proof's invocation
-    of Theorem~6.14.
-    Let $T:\MN{D}\to\MN{D}$ be positive and trace preserving, with $D>0$.
-    Suppose separately that $T$ and its trace-pairing adjoint $T^*$ satisfy
-    the Schwarz inequality. There are zero-extended density-block
-    coordinates $E$, positive integers $d_k,m_k$, density matrices
-    $\sigma_k\in\MN{m_k}$, a permutation $\pi$ of the blocks, and unitaries
-    $V_k\in\MN{d_k}$ such that
+    \uses{def:density_block_map,def:positive_map,def:trace_preserving,
+        def:abstract_schwarz_inequality,
+        def:peripheral_spectral_projections}
+    Let $T:\MN{D}\to\MN{D}$ be positive and trace preserving, with $D>0$, and
+    suppose that $T$ is Schwarz. There are positive integers $d_k,m_k$ for
+    $k<K$, a unitary
+    $W:\bigoplus_k\C^{m_k}\otimes\C^{d_k}\to\C^D$, a permutation $\pi$ with
+    \begin{align}
+        d_{\pi(k)} & =d_k, & m_{\pi(k)} & =m_k, \notag
+    \end{align}
+    and unitaries $V_k\in\MN{d_k}$ such that
     \begin{align}
         \mathcal X_T
-          &=0\oplus\bigoplus_{k<K}
-              \bigl(\sigma_k\otimes\MN{d_k}\bigr),
-              \tag{6.66}\label{eq:wolf_6_16_density_blocks}\\
-        B\in\mathcal X_T
-          &\Longleftrightarrow
-            B=E(X)\quad\text{for some }X=(X_k)_{k<K},
-              \tag{6.67}\label{eq:wolf_6_16_coordinates}\\
-        d_{\pi(k)}&=d_k,
-        &m_{\pi(k)}&=m_k,
-        &\sigma_k&=m_k^{-1}\Id_{m_k}.
-        \notag
+         & =W\Bigl(\bigoplus_k\Id_{m_k}\otimes\MN{d_k}\Bigr)W^\dagger,
+        \tag{6.66}\label{eq:wolf_6_16_density_blocks}                      \\
+        T\Bigl(W\Bigl(\bigoplus_k\Id_{m_k}\otimes X_k\Bigr)W^\dagger\Bigr)
+         & =W\Bigl(\bigoplus_k
+        \Id_{m_k}\otimes V_kX_{\pi(k)}V_k^\dagger\Bigr)W^\dagger.
+        \tag{6.68}\label{eq:wolf_6_16_action}
     \end{align}
-    If $q_k:\Fin{d_{\pi(k)}}\simeq\Fin{d_k}$ is the canonical reindexing,
-    the coordinate action $A$ and its ambient realization are
-    \begin{align}
-        (AX)_k
-          &=V_k\,\operatorname{reindex}_{q_k,q_k}
-              (X_{\pi(k)})\,V_k^\dagger,
-          \notag\\
-        T(E(X))&=E(AX).
-          \tag{6.68}\label{eq:wolf_6_16_action}
-    \end{align}
-    Here $\pi$ is explicitly the output-to-input permutation: output block
-    $k$ reads input block $\pi(k)$. In the formal coordinates the tensor
-    order is $\sigma_k\otimes X_k$; Wolf's displayed
-    $X_k\otimes\rho_k$ differs by the canonical tensor-factor swap.
-
-    The compiled statement retains the equivalence $e_0$ and the literal
-    zero extension $\operatorname{fromBlocks}(0,0,0,-)$ while also proving
-    $n=D$. This records Equations~(6.66)--(6.67) without a dependent rewrite
-    that erases Wolf's zero-summand form. The inverse used to classify each
-    matched block is only the inverse on the peripheral image; no inverse of
-    the ambient map $T$ is asserted.
+    This is Wolf's Theorem~6.16 with the hypotheses printed there. The
+    density matrices of Equation~(6.67) are the normalized identities, there
+    is no zero summand, and the tensor factors are written in the opposite
+    order. Block $k$ of the image reads block $\pi(k)$ of the argument.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    Theorem~\ref{thm:wolf_cycle_density_block_schwarz} supplies the exact
-    density-block coordinates, $n=D$, maximally mixed weights, the
-    source-to-target face permutation $\tau$, equality of matched
-    multiplicities, and a positive trace-preserving bijective Schwarz
-    endomorphism on each matched full-matrix block whose canonical inverse is
-    positive. Apply
-    Theorem~\ref{thm:wolf_cycle_schwarz_excludes_transpose} to each such
-    endomorphism. Thus it is unitary conjugation.
+    \uses{thm:wolf_cycle_schwarz_unital_kronecker,
+        thm:wolf_cycle_recurrent_peripheral_inverse,
+        thm:fixedPointsStarSubalgebra_fullRank,
+        lem:density_block_adjoint_schwarz,
+        thm:schwarz_isomorphism,
+        thm:direct_sum_star_equiv_block_unitary}
+    The peripheral projection $I$ is positive, trace preserving, and Schwarz,
+    hence unital, and $I^*(\Id)=\Id$. By Theorem~\ref{thm:fixedPointsStarSubalgebra_fullRank} its fixed
+    points, which form $\mathcal X_T$, are a unital $*$-subalgebra, and so have
+    the form (\ref{eq:wolf_6_16_density_blocks}) for a unitary $W$. Let
+    $\sigma_k=m_k^{-1}\Id_{m_k}$, and let $S$ be the inverse of $T$ on
+    $\mathcal X_T$. By Lemma~\ref{lem:density_block_adjoint_schwarz},
+    $E_\sigma^*TE_{\Id}$ and $E_\sigma^*SE_{\Id}$ are Schwarz maps of
+    $\bigoplus_k\MN{d_k}$. They are mutually inverse, because $E_{\Id}$ maps
+    onto $\mathcal X_T$ with inverse $E_\sigma^*$. By
+    Theorem~\ref{thm:schwarz_isomorphism} they are $*$-automorphisms, and
+    Theorem~\ref{thm:direct_sum_star_equiv_block_unitary} gives $\pi$ and the
+    $V_k$ and proves (\ref{eq:wolf_6_16_action}).
 
-    Set $\pi=\tau^{-1}$. Reindex the source unitary along
-    $d_{\pi(k)}=d_k$ to obtain the output-indexed $V_k$; simultaneous
-    reindexing preserves multiplication, adjoints, and unitarity. The
-    source-indexed full-family block action then gives the displayed formula
-    for $A$. Finally the existing density-block intertwining equality is
-    reversed to read $T(E(X))=E(AX)$, exactly Equation~(6.68). Membership in
-    $\mathcal X_T$ is the fixed-point characterization of the peripheral
-    projection, so the preceding zero-extended block characterization gives
-    Equations~(6.66)--(6.67) verbatim at the formal coordinate boundary.
+    Preservation of the trace says that
+    $\sum_km_k\tr X_{\pi(k)}=\sum_km_k\tr X_k$ for every family $X$. Taking
+    for $X$ the identity of the block $\pi(k)$ gives $m_k=m_{\pi(k)}$.
 \end{proof}
 
-\begin{definition}[Block-permutation structure]
-    \label{def:cycle_structure}
-    \lean{CycleStructure}
+\begin{theorem}[Structure of cycles for a Schwarz trace adjoint]
+    \label{thm:cycles_adjoint_schwarz}
+    \lean{IsPositiveMap.exists_peripheralSubspace_densityBlocks}
     \leanok
-    Let $T:\MN{D}\to\MN{D}$. A \emph{block-permutation structure} for
-    $T$ consists of a finite index set $\iota$, a family of orthogonal
-    projections $P_k\in\MN{D}$ for $k\in\iota$, and a permutation
-    $\sigma\in\mathrm{Sym}(\iota)$, not necessarily a single cycle, such
-    that, for every $k\in\iota$ and $X\in\MN{D}$,
+    \uses{def:density_block_map,def:positive_map,def:trace_preserving,
+        def:abstract_schwarz_inequality,
+        def:peripheral_spectral_projections}
+    Let $T:\MN{D}\to\MN{D}$ be positive and trace preserving, with $D>0$, and
+    suppose that $T^*$ is Schwarz; every quantum channel is of this kind.
+    There are positive integers $d_k,m_k$ for $k<K$, an isometry
+    $W:\bigoplus_k\C^{m_k}\otimes\C^{d_k}\to\C^D$, positive definite density
+    matrices $\sigma_k\in\MN{m_k}$, a permutation $\pi$ with
+    $d_{\pi(k)}=d_k$, and unitaries $V_k\in\MN{d_k}$ such that
     \begin{align}
-        T(P_{\sigma(k)}) & =P_k, \notag        \\
-        T(P_kX)          & =T(P_k)T(X), \notag \\
-        T(XP_k)          & =T(X)T(P_k).
-        \notag
+        \mathcal X_T
+         & =W\Bigl(\bigoplus_k\sigma_k\otimes\MN{d_k}\Bigr)W^\dagger, \notag \\
+        T\Bigl(W\Bigl(\bigoplus_k\sigma_k\otimes X_k\Bigr)W^\dagger\Bigr)
+         & =W\Bigl(\bigoplus_k
+        \sigma_k\otimes V_kX_{\pi(k)}V_k^\dagger\Bigr)W^\dagger. \notag
     \end{align}
-    In general, $\sigma$ may have multiple disjoint cycles.
-\end{definition}
-
-\begin{definition}[Multi-cycle block-permutation structure]
-    \label{def:multi_cycle_decomposition}
-    \lean{MultiCycleDecomposition}
-    \leanok
-    A \emph{multi-cycle decomposition} of $T:\MN{D}\to\MN{D}$ consists of
-    a finite cycle index set $\iota$, a per-cycle period
-    $m:\iota\to\N_{>0}$, and a family of orthogonal projections
-    $P_{c,k}\in\MN{D}$ for $c\in\iota$ and $k\in\Fin{m(c)}$. For every
-    $c\in\iota$ and $k\in\Fin{m(c)}$, the per-cycle cyclic action is
-    $T(P_{c,k+1})=P_{c,k}$. The multiplicative-domain factorizations are
-    $T(P_{c,k}X)=T(P_{c,k})T(X)$ and
-    $T(XP_{c,k})=T(X)T(P_{c,k})$.
-\end{definition}
-
-\begin{lemma}[Per-cycle corner preservation]
-    \label{thm:multi_cycle_preserves_corner_pow_period}
-    \lean{MultiCycleDecomposition.preserves_corner_pow_period}
-    \leanok
-    \uses{def:multi_cycle_decomposition}
-    For every cycle $c\in\iota$ and index $k\in\Fin{m(c)}$, the
-    iterate $T^{m(c)}$ preserves the corner $P_{c,k}\MN{D}P_{c,k}$.
-\end{lemma}
+    The orthogonal complement of the range of $W$ is the zero summand of
+    Equation~(6.66). The multiplicities $m_k$ may differ along a cycle of
+    $\pi$.
+\end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{def:multi_cycle_decomposition}
-    By induction on $n$, the $n$-th iterate $T^n$ sends
-    $P_{c,k+n}XP_{c,k+n}$ to $P_{c,k}T^n(X)P_{c,k}$, using the
-    multiplicative-domain factorizations and the cyclic action
-    $T(P_{c,j+1})=P_{c,j}$ at each step. Specializing to $n=m(c)$ and using
-    $k+m(c)=k$ in $\Fin{m(c)}$ yields corner preservation of $T^{m(c)}$.
+    \uses{thm:wolf_6_14,
+        thm:wolf_cycle_recurrent_peripheral_inverse,
+        lem:density_block_adjoint_schwarz,
+        thm:direct_sum_inverse_cptp_star_equiv,
+        thm:direct_sum_star_equiv_block_unitary}
+    The trace adjoint of the peripheral projection $I$ is Schwarz, so
+    Theorem~\ref{thm:wolf_6_14} applies to $I$ and gives $W$, the $\sigma_k$,
+    and the form of $\mathcal X_T$. Let $S$ be the inverse of $T$ on
+    $\mathcal X_T$. The maps $E_{\Id}^*TE_\sigma$ and $E_{\Id}^*SE_\sigma$ of
+    $\bigoplus_k\MN{d_k}$ are mutually inverse, and their trace adjoints
+    $E_\sigma^*T^*E_{\Id}$ and $E_\sigma^*S^*E_{\Id}$ are Schwarz by
+    Lemma~\ref{lem:density_block_adjoint_schwarz}. By
+    Theorem~\ref{thm:direct_sum_inverse_cptp_star_equiv} the first map is a
+    $*$-automorphism, and
+    Theorem~\ref{thm:direct_sum_star_equiv_block_unitary} describes it.
 \end{proof}
-
-\begin{lemma}[Common-period corner preservation]
-    \label{thm:multi_cycle_preserves_corner_pow_of_dvd}
-    \lean{MultiCycleDecomposition.preserves_corner_pow_of_dvd}
-    \leanok
-    \uses{thm:multi_cycle_preserves_corner_pow_period}
-    If $N\in\N$ is divisible by every per-cycle period $m(c)$, then $T^N$
-    preserves every corner $P_{c,k}\MN{D}P_{c,k}$ of the decomposition.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:multi_cycle_preserves_corner_pow_period}
-    Write $N=m(c)q$. Corner preservation is stable under taking powers, so
-    $T^N=(T^{m(c)})^q$ preserves each corner by
-    Lemma~\ref{thm:multi_cycle_preserves_corner_pow_period}.
-\end{proof}
-
-\begin{definition}[Flattening to a single-index block-permutation structure]
-    \label{def:multi_cycle_to_cycle_structure}
-    \lean{MultiCycleDecomposition.toCycleStructure}
-    \leanok
-    \uses{def:multi_cycle_decomposition, def:cycle_structure}
-    A multi-cycle decomposition gives a single-index block-permutation
-    structure on the disjoint-union index
-    $\Sigma_{c\in\iota}\Fin{m(c)}$: the permutation is the product of the
-    per-cycle cyclic shifts $k\mapsto k+1$, whose cycle decomposition has
-    one cycle per $c\in\iota$; the projections are
-    $(c,k)\mapsto P_{c,k}$; and the multiplicative-domain factorizations
-    descend componentwise. The resulting map forgets the explicit cycle
-    indexing.
-\end{definition}

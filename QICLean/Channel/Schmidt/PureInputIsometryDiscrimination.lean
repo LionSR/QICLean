@@ -3,11 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.Order.DensityMatrix
+public import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.Analysis.Isometry.IsometricDomainExtension
 import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
 import QICLean.Analysis.TraceNorm.PureStateTraceDistance
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 
 /-!
 # Trace distance of two isometric channel outputs
@@ -17,6 +23,8 @@ on the system marginal and the overlap matrix of the two isometries.
 A purification of an optimal marginal yields exact attainment at a
 reference of the system dimension.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators MatrixOrder ComplexOrder InnerProductSpace
 
@@ -39,17 +47,6 @@ private theorem inner_mulVec_pair (V W : Matrix m n ℂ) (u : EuclideanSpace ℂ
     vecMul_vecMul, euclideanOuterProduct, mul_vecMulVec, trace_vecMulVec, ← dotProduct_mulVec,
     dotProduct_comm (star u.ofLp)]
 
-private theorem norm_toLp_mulVec_isIsometry [DecidableEq n]
-    {V : Matrix m n ℂ} (hV : V.IsIsometry) (u : EuclideanSpace ℂ n) :
-    ‖WithLp.toLp 2 (V *ᵥ u.ofLp)‖ = ‖u‖ := by
-  have hh := inner_mulVec_pair V V u
-  rw [IsIsometry] at hV
-  rw [hV, one_mul, euclideanOuterProduct, trace_vecMulVec,
-    ← EuclideanSpace.inner_eq_star_dotProduct u u] at hh
-  have hr := congrArg (RCLike.re (K := ℂ)) hh
-  simp only [← @norm_sq_eq_re_inner ℂ] at hr
-  nlinarith [norm_nonneg u, norm_nonneg (WithLp.toLp 2 (V *ᵥ u.ofLp))]
-
 omit [Fintype m] in
 private theorem sandwich_euclideanOuterProduct_self
     (V : Matrix m n ℂ) (u : EuclideanSpace ℂ n) :
@@ -66,8 +63,8 @@ theorem sandwichOutputTraceDistance_pure [DecidableEq m] [DecidableEq n]
   rw [sandwichOutputTraceDistance, sandwich_euclideanOuterProduct_self,
     sandwich_euclideanOuterProduct_self]
   rw [euclideanOuterProduct, euclideanOuterProduct, traceDistance_vecMulVec_eq
-    ((norm_toLp_mulVec_isIsometry hV u).trans hu)
-    ((norm_toLp_mulVec_isIsometry hW u).trans hu), inner_mulVec_pair]
+    ((Matrix.norm_toLp_mulVec_of_isometry V hV u).trans hu)
+    ((Matrix.norm_toLp_mulVec_of_isometry W hW u).trans hu), inner_mulVec_pair]
 
 omit [Fintype n] in
 private theorem isIsometry_kronecker_identity [DecidableEq n] [DecidableEq r]
@@ -111,7 +108,7 @@ theorem exists_unit_purification_copy
   have hnorm := trace_euclideanOuterProduct_self u
   rw [← trace_partialTraceRight, hm, ht] at hnorm
   have hn : (1 : ℝ) = ‖u‖ ^ 2 := by exact_mod_cast hnorm
-  exact ⟨u, by nlinarith [norm_nonneg u], hm⟩
+  exact ⟨u, by nlinarith only [hn, norm_nonneg u], hm⟩
 
 /-- A pointwise bound on normalized pure inputs extends to all density inputs
 for the difference of the two sandwich maps. -/
@@ -139,10 +136,10 @@ theorem sandwichOutputTraceDistance_le_of_pure_bound [DecidableEq m]
     simp only [D, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul,
       Finset.sum_sub_distrib, smul_sub]
   have hform (Y : Matrix n n ℂ) :
-      sandwichOutputTraceDistance V W Y = rectangularTraceNorm (D Y) / 2 := by
-    rw [sandwichOutputTraceDistance, traceDistance, rectangularTraceNorm_eq_re_trace_abs]
+      sandwichOutputTraceDistance V W Y = traceNorm (D Y) / 2 := by
+    rw [sandwichOutputTraceDistance, traceDistance]
   rw [hform, div_le_iff₀ (by norm_num : (0 : ℝ) < 2), hD]
-  refine (rectangularTraceNorm_sum_smul_le _ _ _).trans ?_
+  refine (traceNorm_sum_smul_le _ _ _).trans ?_
   calc
     _ ≤ ∑ i, p i * (C * 2) := by
       apply Finset.sum_le_sum
@@ -211,7 +208,7 @@ theorem exists_density_overlap_eq_zero_of_sandwichOutputTraceDistance_eq_one
   have hu := hupper r X hX ht
   rw [h, Real.le_sqrt' zero_lt_one] at hu
   refine ⟨ρ, hρ, norm_eq_zero.mp ?_⟩
-  nlinarith [norm_nonneg (Vᴴ * W * ρ).trace]
+  nlinarith only [hu]
 
 /-- A vanishing density overlap is sufficient for distance one, attained by
 a pure joint input with a reference of the system dimension. -/

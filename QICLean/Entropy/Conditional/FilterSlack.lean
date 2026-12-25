@@ -3,9 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import QICLean.Entropy.Conditional.Optimizer
+public import QICLean.Entropy.Conditional.PhaseTransfer
 import QICLean.Entropy.Conditional.ConditionalPhase
 import QICLean.Entropy.Conditional.ControlledContinuity
 import QICLean.Entropy.Conditional.ModularDistance
+import QICLean.Analysis.TraceInequality.EntropyHolder
+import QICLean.Entropy.Conditional.FilterEntropy
 
 /-!
 # Reshuffling and the optimizer deficit
@@ -31,6 +38,8 @@ arguments are replaced by one application of
 `ConditionalCollision.conditional_gramMoment_bounds`. Apart from these local instance changes,
 the remaining proof arguments are unchanged.
 -/
+
+@[expose] public section
 
 namespace ConditionalMovement
 
@@ -95,7 +104,7 @@ theorem ptrL_reshuffle_unitary (C : Matrix (X × Y) (P × F) ℂ)
     (K : Matrix (X × Y) (X × Y) ℂ), hk, Matrix.one_mul]
 
 omit [DecidableEq F] in
-theorem conditional_reshuffle_modulus [Nonempty X] [Nonempty P]
+theorem conditional_reshuffle_modulus [Nonempty X]
     (C : Matrix (X × Y) (P × F) ℂ) (hC : frobeniusNormSq C = 1)
     (K : unitary (Matrix (X × Y) (X × Y) ℂ)) (e : ℝ)
     (he : frobeniusNormSq ((K : Matrix (X × Y) (X × Y) ℂ) * C - C) ≤ e) :
@@ -116,50 +125,9 @@ theorem conditional_reshuffle_modulus [Nonempty X] [Nonempty P]
   have hl : 0 ≤ Real.log (Fintype.card X : ℝ) := Real.log_nonneg
     (by exact_mod_cast Fintype.card_pos_iff.mpr inferInstance)
   have hm := mul_le_mul_of_nonneg_right hs hl
-  nlinarith only [hh, hm, hs']
+  linarith only [hh, hm, hs']
 
 end QuantumSSA
-namespace MatrixInterpolation
-open scoped BigOperators Matrix.Norms.L2Operator ComplexOrder
-open Matrix SupportedCurve SpectralCurve
-variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-theorem optimizer_deficit_bound (W : unitary (Matrix ι ι ℂ)) (s : ι → ℝ)
-    (hs : ∀ i, 0 ≤ s i) (hstr : ∑ i, s i = 1) (A : Matrix ι ι ℂ)
-    (β m ε : ℝ) (hβ : 0 < β) (hβ1 : β < 1)
-    (hlower : Real.exp (β * m) ≤ (trace (power W s (β : ℂ) * (A * A.conjTranspose))).re)
-    (hupper : gramMoment A (1 / (1 - β)) ^ (1 - β) ≤ Real.exp (β * m + ε)) :
-    1 - (trace (power (posSemidef_self_mul_conjTranspose A).isHermitian.eigenvectorUnitary
-      (optimizerWeights A β) ((1 - β : ℝ) : ℂ) * power W s (β : ℂ))).re ≤ ε := by
-  have ht := trace_power_gram_le W s hs hstr.le A β hβ hβ1
-  have hM : 0 < gramMoment A (1 / (1 - β)) ^ (1 - β) := (Real.exp_pos (β * m)).trans_le
-      (hlower.trans ht)
-  have hZ0 : 0 ≤ gramMoment A (1 / (1 - β)) := Finset.sum_nonneg (fun i hi =>
-    Real.rpow_nonneg ((posSemidef_self_mul_conjTranspose A).eigenvalues_nonneg i) _)
-  have hZ : 0 < gramMoment A (1 / (1 - β)) := by
-    by_contra hn
-    have hz : gramMoment A (1 / (1 - β)) = 0 := le_antisymm (le_of_not_gt hn) hZ0
-    rw [hz, Real.zero_rpow (by linarith : 1 - β ≠ 0)] at hM
-    exact (lt_irrefl 0) hM
-  let T := (posSemidef_self_mul_conjTranspose A).isHermitian.eigenvectorUnitary
-  let q := optimizerWeights A β
-  let d := (trace (power W s (β : ℂ) * power T q ((1 - β : ℝ) : ℂ))).re
-  rw [optimizer_trace_factor W s A β hβ1 hZ] at hlower
-  change Real.exp (β * m) ≤ gramMoment A (1 / (1 - β)) ^ (1 - β) * d at hlower
-  have hd : 0 < d := (mul_pos_iff_of_pos_left hM).mp ((Real.exp_pos _).trans_le hlower)
-  have he : Real.exp (-ε) ≤ d := by
-    have hh := hlower.trans (mul_le_mul_of_nonneg_right hupper hd.le)
-    have hh' : Real.exp (β * m) / Real.exp (β * m + ε) ≤ d :=
-      (div_le_iff₀ (Real.exp_pos (β * m + ε))).mpr
-        (by simpa only [mul_comm (Real.exp (β * m + ε)) d] using hh)
-    rw [← Real.exp_sub] at hh'
-    convert hh' using 1; congr 1; ring
-  rw [trace_mul_comm]
-  change 1 - d ≤ ε
-  linarith only [Real.one_sub_le_exp_neg ε, he]
-
-end MatrixInterpolation
-
 namespace ConditionalCollision
 open scoped BigOperators Matrix.Norms.L2Operator ComplexOrder
 open Matrix SupportedCurve SpectralCurve MatrixInterpolation
@@ -287,7 +255,7 @@ theorem conditional_modular_distance [Nonempty X]
     power T q ((1 / 2 : ℝ) : ℂ)) + 216 * K * (_ + _) + _ at hh
   have he : 24 * (ε / β) = (24 / β) * ε := by ring
   rw [he] at hr
-  nlinarith only [hh, hr, hd, hphase']
+  linarith only [hh, hr, hd, hphase']
 
 end ConditionalCollision
 

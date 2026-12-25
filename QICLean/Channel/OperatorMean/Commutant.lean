@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.OperatorMean.Defs
+module
+
+public import QICLean.Channel.OperatorMean.Defs
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 
 /-!
 # Transport states and the commutant of the inputs
@@ -20,6 +24,8 @@ commute with copy permutations, so the transport states live on the symmetric su
 
 The proofs are written from the paper; no Lean source was adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open MeasureTheory Set
@@ -106,9 +112,9 @@ theorem derivLabel_mul_right (hA : ∀ i, (A i).PosDef) {Z : Matrix n n ℂ}
     simp only [derivLabel, _root_.add_apply, ContinuousLinearMap.comp_apply, ihl, ihr,
       Matrix.add_mul]
     rw [geomMeanDerivLeft_mul_right (posDef_eval hA l) (posDef_eval hA r)
-        (commute_eval_right hA hZ l) (commute_eval_right hA hZ r) p.2,
+        (commute_eval_right hA hZ l) (commute_eval_right hA hZ r) p.property,
       geomMeanDerivRight_mul_right (posDef_eval hA l) (posDef_eval hA r)
-        (commute_eval_right hA hZ l) (commute_eval_right hA hZ r) p.2]
+        (commute_eval_right hA hZ l) (commute_eval_right hA hZ r) p.property]
 
 /-- **The leaf map is a right module map over the commutant of the inputs**:
 `Φ_j(X Z) = Φ_j(X) Z`. -/

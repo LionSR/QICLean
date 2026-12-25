@@ -3,9 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.SpectralKronecker
-import QICLean.Analysis.Resolvent.PhaseBound
-import QICLean.Channel.PartialTrace.MarginalPhaseSetup
+module
+
+public import QICLean.Analysis.FunctionalCalculus.CfcComplex
+public import QICLean.Analysis.FunctionalCalculus.SpectralKronecker
+public import QICLean.Channel.PartialTrace.MarginalPhaseSetup
+public import QICLean.Analysis.Resolvent.PhaseGap
+import Mathlib.Analysis.Matrix.PosDef
+import QICLean.Analysis.FunctionalCalculus.SpectralFunUnique
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The resolvent compression of a faithful state on three systems
@@ -32,6 +38,8 @@ builds the corresponding `Matrix.ResolventCompression`, using the eigenbases of 
   `04-conditional.tex`, lines 352–370.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker ComplexOrder
 
 noncomputable section
@@ -57,34 +65,31 @@ variable [Finite U] in
 theorem posDef_marginalU [Nonempty X] [Nonempty F] (hρ : ρ.PosDef) : (marginalU ρ).PosDef :=
   (posDef_marginalXU hρ).partialTraceLeft
 
-/-- Real power `t ↦ t ^ s` of a positive definite matrix through its eigenbasis. -/
-def rpowSpec {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ} (hA : A.PosDef)
-    (s : ℝ) : Matrix n n ℂ :=
-  spectralFun hA.1.eigenvectorUnitary (fun k => ((hA.1.eigenvalues k ^ s : ℝ) : ℂ))
-
-theorem rpowSpec_mul {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ}
-    (hA : A.PosDef) (s t : ℝ) : rpowSpec hA s * rpowSpec hA t = rpowSpec hA (s + t) := by
-  rw [rpowSpec, rpowSpec, rpowSpec, spectralFun_mul]
+theorem cfc_rpow_mul {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ}
+    (hA : A.PosDef) (s t : ℝ) :
+    cfc (fun x : ℝ => x ^ s) A * cfc (fun x : ℝ => x ^ t) A =
+      cfc (fun x : ℝ => x ^ (s + t)) A := by
+  rw [hA.1.cfc_eq_spectralFun, hA.1.cfc_eq_spectralFun, hA.1.cfc_eq_spectralFun, spectralFun_mul]
   congr 1
   funext k
   simp only [Pi.mul_apply, ← Complex.ofReal_mul,
     ← Real.rpow_add (hA.eigenvalues_pos k)]
 
-theorem rpowSpec_one {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ}
-    (hA : A.PosDef) : rpowSpec hA 1 = A := by
-  rw [rpowSpec]
+theorem cfc_rpow_one {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ}
+    (hA : A.PosDef) : cfc (fun x : ℝ => x ^ (1 : ℝ)) A = A := by
+  rw [hA.1.cfc_eq_spectralFun]
   simp only [Real.rpow_one]
   exact hA.1.spectralFun_eigenvectorUnitary
 
-theorem rpowSpec_zero {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ}
-    (hA : A.PosDef) : rpowSpec hA 0 = 1 := by
-  rw [rpowSpec]
+theorem cfc_rpow_zero {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ}
+    (hA : A.PosDef) : cfc (fun x : ℝ => x ^ (0 : ℝ)) A = 1 := by
+  rw [hA.1.cfc_eq_spectralFun]
   simp only [Real.rpow_zero, Complex.ofReal_one]
   exact spectralFun_one _
 
-theorem rpowSpec_isHermitian {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ}
-    (hA : A.PosDef) (s : ℝ) : (rpowSpec hA s)ᴴ = rpowSpec hA s := by
-  rw [rpowSpec, conjTranspose_spectralFun]
+theorem cfc_rpow_conjTranspose {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ}
+    (hA : A.PosDef) (s : ℝ) : (cfc (fun x : ℝ => x ^ s) A)ᴴ = cfc (fun x : ℝ => x ^ s) A := by
+  rw [hA.1.cfc_eq_spectralFun, conjTranspose_spectralFun]
   congr 1
   funext k
   simp
@@ -144,68 +149,91 @@ variable [Nonempty X] [Nonempty F] (hρ : ρ.PosDef)
 
 variable (ρ) in
 /-- The linear map `Y ↦ (Y ρ_{xU}^{-1/2} ⊗ I_F) √ρ`. -/
-def isoMap (hρ : ρ.PosDef) :
+def isoMap :
     Matrix (X × U) (X × U) ℂ →ₗ[ℂ] Matrix (X × (U × F)) (X × (U × F)) ℂ where
-  toFun Y := embedF (Y * rpowSpec (posDef_marginalXU hρ) (-1 / 2)) * rpowSpec hρ (1 / 2)
+  toFun Y :=
+    embedF (Y * cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ)) *
+      cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) ρ
   map_add' A B := by rw [Matrix.add_mul, embedF_add, Matrix.add_mul]
   map_smul' c A := by rw [Matrix.smul_mul, embedF_smul, Matrix.smul_mul]; rfl
 
-omit [Nonempty X] in
+omit [Nonempty X] [Nonempty F] in
 theorem isoMap_apply (Y : Matrix (X × U) (X × U) ℂ) :
-    isoMap ρ hρ Y =
-      embedF (Y * rpowSpec (posDef_marginalXU hρ) (-1 / 2)) * rpowSpec hρ (1 / 2) := rfl
+    isoMap ρ Y =
+      embedF (Y * cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ)) *
+        cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) ρ := rfl
 
+include hρ in
 omit [Nonempty X] in
 theorem trace_isoMap_conjTranspose_mul (Z Y : Matrix (X × U) (X × U) ℂ)
     (M : Matrix (X × (U × F)) (X × (U × F)) ℂ) :
-    ((isoMap ρ hρ Z)ᴴ * M * isoMap ρ hρ Y).trace =
-      (embedF (rpowSpec (posDef_marginalXU hρ) (-1 / 2) * Zᴴ) * M *
-        embedF (Y * rpowSpec (posDef_marginalXU hρ) (-1 / 2)) *
-        (rpowSpec hρ (1 / 2) * rpowSpec hρ (1 / 2))).trace := by
+    ((isoMap ρ Z)ᴴ * M * isoMap ρ Y).trace =
+      (embedF (cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ) * Zᴴ) * M *
+        embedF (Y * cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ)) *
+        (cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) ρ * cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) ρ)).trace := by
   rw [isoMap_apply, isoMap_apply, conjTranspose_mul, conjTranspose_embedF, conjTranspose_mul,
-    rpowSpec_isHermitian, rpowSpec_isHermitian]
-  rw [show rpowSpec hρ (1 / 2) * embedF (rpowSpec (posDef_marginalXU hρ) (-1 / 2) * Zᴴ) * M *
-      (embedF (Y * rpowSpec (posDef_marginalXU hρ) (-1 / 2)) * rpowSpec hρ (1 / 2)) =
-      rpowSpec hρ (1 / 2) * (embedF (rpowSpec (posDef_marginalXU hρ) (-1 / 2) * Zᴴ) * M *
-        embedF (Y * rpowSpec (posDef_marginalXU hρ) (-1 / 2)) * rpowSpec hρ (1 / 2)) by
+    cfc_rpow_conjTranspose hρ, cfc_rpow_conjTranspose (posDef_marginalXU hρ)]
+  rw [show cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) ρ *
+      embedF (cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ) * Zᴴ) * M *
+      (embedF (Y * cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ)) *
+        cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) ρ) =
+      cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) ρ *
+        (embedF (cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ) * Zᴴ) * M *
+          embedF (Y * cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ)) *
+          cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) ρ) by
       simp only [Matrix.mul_assoc]]
   rw [trace_mul_comm]
   simp only [Matrix.mul_assoc]
 
+include hρ in
 omit [Nonempty X] in
 /-- `V` is an isometry.  Area-law manuscript, `04-conditional.tex`, lines 359–363. -/
 theorem linMatrix_isoMap_isometry :
-    (linMatrix (isoMap ρ hρ))ᴴ * linMatrix (isoMap ρ hρ) = 1 := by
+    (linMatrix (isoMap ρ))ᴴ * linMatrix (isoMap ρ) = 1 := by
   set hs := posDef_marginalXU (F := F) hρ
   refine ext_star_vec_dotProduct_mulVec_vec fun Z Y => ?_
   rw [← mulVec_mulVec, ← star_mulVec_dotProduct, linMatrix_mulVec_vec, linMatrix_mulVec_vec,
     one_mulVec, star_vec_dotProduct_vec, star_vec_dotProduct_vec,
-    ← Matrix.mul_one (isoMap ρ hρ Z)ᴴ, trace_isoMap_conjTranspose_mul, Matrix.mul_one,
-    embedF_mul, rpowSpec_mul, show (1 / 2 : ℝ) + 1 / 2 = 1 by norm_num, rpowSpec_one,
+    ← Matrix.mul_one (isoMap ρ Z)ᴴ, trace_isoMap_conjTranspose_mul hρ, Matrix.mul_one,
+    embedF_mul, cfc_rpow_mul hρ, show (1 / 2 : ℝ) + 1 / 2 = 1 by norm_num, cfc_rpow_one hρ,
     trace_mul_comm, trace_mul_embedF]
-  change (marginalXU ρ * (rpowSpec hs (-1 / 2) * Zᴴ * (Y * rpowSpec hs (-1 / 2)))).trace = _
-  rw [show (marginalXU ρ * (rpowSpec hs (-1 / 2) * Zᴴ * (Y * rpowSpec hs (-1 / 2)))) =
-      rpowSpec hs 1 * (rpowSpec hs (-1 / 2) * Zᴴ * (Y * rpowSpec hs (-1 / 2))) by
-      rw [rpowSpec_one]]
-  rw [show rpowSpec hs 1 * (rpowSpec hs (-1 / 2) * Zᴴ * (Y * rpowSpec hs (-1 / 2))) =
-      (rpowSpec hs 1 * rpowSpec hs (-1 / 2)) * (Zᴴ * Y * rpowSpec hs (-1 / 2)) by
-      simp only [Matrix.mul_assoc], trace_mul_comm, rpowSpec_mul, Matrix.mul_assoc,
-    rpowSpec_mul]
-  norm_num [rpowSpec_zero]
+  change (marginalXU ρ * (cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ) * Zᴴ *
+      (Y * cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ)))).trace = _
+  rw [show (marginalXU ρ * (cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ) * Zᴴ *
+      (Y * cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ)))) =
+      cfc (fun t : ℝ => t ^ (1 : ℝ)) (marginalXU ρ) *
+        (cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ) * Zᴴ *
+          (Y * cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ))) by
+      rw [cfc_rpow_one hs]]
+  rw [show cfc (fun t : ℝ => t ^ (1 : ℝ)) (marginalXU ρ) *
+      (cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ) * Zᴴ *
+        (Y * cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ))) =
+      (cfc (fun t : ℝ => t ^ (1 : ℝ)) (marginalXU ρ) *
+        cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ)) *
+        (Zᴴ * Y * cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ)) by
+      simp only [Matrix.mul_assoc], trace_mul_comm, cfc_rpow_mul hs, Matrix.mul_assoc,
+    cfc_rpow_mul hs, show (-1 / 2 : ℝ) + (1 + -1 / 2) = 0 by norm_num, cfc_rpow_zero hs,
+    Matrix.mul_one]
 
+include hρ in
 omit [Nonempty X] in
 theorem trace_isoMap_conjTranspose_mul_mul (Z Y : Matrix (X × U) (X × U) ℂ)
     (M N : Matrix (X × (U × F)) (X × (U × F)) ℂ) :
-    ((isoMap ρ hρ Z)ᴴ * M * isoMap ρ hρ Y * N).trace =
-      (embedF (rpowSpec (posDef_marginalXU hρ) (-1 / 2) * Zᴴ) * M *
-        embedF (Y * rpowSpec (posDef_marginalXU hρ) (-1 / 2)) *
-        (rpowSpec hρ (1 / 2) * N * rpowSpec hρ (1 / 2))).trace := by
+    ((isoMap ρ Z)ᴴ * M * isoMap ρ Y * N).trace =
+      (embedF (cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ) * Zᴴ) * M *
+        embedF (Y * cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ)) *
+        (cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) ρ * N *
+          cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) ρ)).trace := by
   rw [isoMap_apply, isoMap_apply, conjTranspose_mul, conjTranspose_embedF, conjTranspose_mul,
-    rpowSpec_isHermitian, rpowSpec_isHermitian]
-  rw [show rpowSpec hρ (1 / 2) * embedF (rpowSpec (posDef_marginalXU hρ) (-1 / 2) * Zᴴ) * M *
-      (embedF (Y * rpowSpec (posDef_marginalXU hρ) (-1 / 2)) * rpowSpec hρ (1 / 2)) * N =
-      rpowSpec hρ (1 / 2) * (embedF (rpowSpec (posDef_marginalXU hρ) (-1 / 2) * Zᴴ) * M *
-        embedF (Y * rpowSpec (posDef_marginalXU hρ) (-1 / 2)) * rpowSpec hρ (1 / 2) * N) by
+    cfc_rpow_conjTranspose hρ, cfc_rpow_conjTranspose (posDef_marginalXU hρ)]
+  rw [show cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) ρ *
+      embedF (cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ) * Zᴴ) * M *
+      (embedF (Y * cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ)) *
+        cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) ρ) * N =
+      cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) ρ *
+        (embedF (cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ) * Zᴴ) * M *
+          embedF (Y * cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ)) *
+          cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) ρ * N) by
       simp only [Matrix.mul_assoc]]
   rw [trace_mul_comm]
   simp only [Matrix.mul_assoc]
@@ -230,8 +258,9 @@ def eigB (p : (X × U) × (X × U)) : ℝ :=
 
 omit [Nonempty F] in
 theorem spectralFun_eigA :
-    spectralFun (unitaryA hρ) (fun p => (eigA hρ p : ℂ)) = (rpowSpec hρ (-1))ᵀ ⊗ₖ sigmaF ρ := by
-  rw [rpowSpec, transpose_spectralFun, ← spectralFun_sigmaF hρ.partialTraceLeft,
+    spectralFun (unitaryA hρ) (fun p => (eigA hρ p : ℂ)) =
+      (cfc (fun t : ℝ => t ^ (-1 : ℝ)) ρ)ᵀ ⊗ₖ sigmaF ρ := by
+  rw [hρ.1.cfc_eq_spectralFun, transpose_spectralFun, ← spectralFun_sigmaF hρ.partialTraceLeft,
     spectralFun_kronecker, unitaryA]
   congr 1
   funext p
@@ -240,9 +269,9 @@ theorem spectralFun_eigA :
 omit [DecidableEq F] in
 theorem spectralFun_eigB :
     spectralFun (unitaryB hρ) (fun p => (eigB hρ p : ℂ)) =
-      (rpowSpec (posDef_marginalXU (F := F) hρ) (-1))ᵀ ⊗ₖ sigmaS ρ := by
-  rw [rpowSpec, transpose_spectralFun, ← spectralFun_sigmaS (posDef_marginalU hρ),
-    spectralFun_kronecker, unitaryB]
+      (cfc (fun t : ℝ => t ^ (-1 : ℝ)) (marginalXU ρ))ᵀ ⊗ₖ sigmaS ρ := by
+  rw [(posDef_marginalXU (F := F) hρ).1.cfc_eq_spectralFun, transpose_spectralFun,
+    ← spectralFun_sigmaS (posDef_marginalU hρ), spectralFun_kronecker, unitaryB]
   congr 1
   funext p
   simp [eigB]
@@ -265,8 +294,8 @@ theorem eigB_pos (p : (X × U) × (X × U)) : 0 < eigB (F := F) hρ p := by
 
 /-- `V* A V = B`.  Area-law manuscript, `04-conditional.tex`, lines 364–366. -/
 theorem linMatrix_isoMap_compress :
-    (linMatrix (isoMap ρ hρ))ᴴ * spectralFun (unitaryA hρ) (fun p => (eigA hρ p : ℂ)) *
-        linMatrix (isoMap ρ hρ) =
+    (linMatrix (isoMap ρ))ᴴ * spectralFun (unitaryA hρ) (fun p => (eigA hρ p : ℂ)) *
+        linMatrix (isoMap ρ) =
       spectralFun (unitaryB hρ) (fun p => (eigB hρ p : ℂ)) := by
   set hs := posDef_marginalXU (F := F) hρ
   refine ext_star_vec_dotProduct_mulVec_vec fun Z Y => ?_
@@ -274,11 +303,11 @@ theorem linMatrix_isoMap_compress :
     ← star_mulVec_dotProduct, linMatrix_mulVec_vec, linMatrix_mulVec_vec, kronecker_mulVec_vec,
     kronecker_mulVec_vec, transpose_transpose, transpose_transpose, star_vec_dotProduct_vec,
     star_vec_dotProduct_vec, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
-    trace_isoMap_conjTranspose_mul_mul, rpowSpec_mul, rpowSpec_mul]
-  norm_num [rpowSpec_zero]
+    trace_isoMap_conjTranspose_mul_mul hρ, cfc_rpow_mul hρ, cfc_rpow_mul hρ,
+    show (1 / 2 : ℝ) + -1 + 1 / 2 = 0 by norm_num, cfc_rpow_zero hρ, Matrix.mul_one]
   rw [trace_mul_comm, ← Matrix.mul_assoc, embedF_mul, trace_mul_comm, trace_mul_embedF,
-    partialTraceRight_sigmaF, Matrix.mul_assoc Y, ← Matrix.mul_assoc _ _ Zᴴ, rpowSpec_mul]
-  norm_num
+    partialTraceRight_sigmaF, Matrix.mul_assoc Y, ← Matrix.mul_assoc _ _ Zᴴ, cfc_rpow_mul hs,
+    show (-1 / 2 : ℝ) + -1 / 2 = -1 by norm_num]
   rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, trace_mul_comm]
 
 /-- The resolvent compression of a faithful state on `x (U F)`: `A = L_{σ_f} R_{ρ^{-1}}`,
@@ -289,22 +318,19 @@ def compression : ResolventCompression ((X × (U × F)) × (X × (U × F))) ((X 
   lam := eigA hρ
   UB := unitaryB hρ
   mu := eigB hρ
-  V := linMatrix (isoMap ρ hρ)
-  b0 := vec (rpowSpec (posDef_marginalXU hρ) (1 / 2))
+  V := linMatrix (isoMap ρ)
+  b0 := vec (cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) (marginalXU ρ))
   lam_pos := eigA_pos hρ
   mu_pos := eigB_pos hρ
   isometry := linMatrix_isoMap_isometry hρ
   compress := linMatrix_isoMap_compress hρ
 
-theorem compression_a0 : (compression hρ).a0 = vec (rpowSpec hρ (1 / 2)) := by
-  change linMatrix (isoMap ρ hρ) *ᵥ vec _ = _
-  rw [linMatrix_mulVec_vec, isoMap_apply, rpowSpec_mul]
-  norm_num [rpowSpec_zero, embedF_one]
-
-/-- Complex power `t ↦ t ^ z` of a positive definite matrix through its eigenbasis. -/
-def cpowSpec {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ} (hA : A.PosDef)
-    (z : ℂ) : Matrix n n ℂ :=
-  spectralFun hA.1.eigenvectorUnitary (fun k => ((hA.1.eigenvalues k : ℝ) : ℂ) ^ z)
+theorem compression_a0 :
+    (compression hρ).a0 = vec (cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) ρ) := by
+  change linMatrix (isoMap ρ) *ᵥ vec _ = _
+  rw [linMatrix_mulVec_vec, isoMap_apply, cfc_rpow_mul (posDef_marginalXU hρ),
+    show (1 / 2 : ℝ) + -1 / 2 = 0 by norm_num, cfc_rpow_zero (posDef_marginalXU hρ),
+    embedF_one, Matrix.one_mul]
 
 theorem ofReal_rpow_neg_one_mul_cpow {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (z : ℂ) :
     (((a ^ (-1 : ℝ) * b : ℝ)) : ℂ) ^ z = (a : ℂ) ^ (-z) * (b : ℂ) ^ z := by
@@ -312,10 +338,13 @@ theorem ofReal_rpow_neg_one_mul_cpow {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (z : 
     Real.rpow_neg_one, Complex.ofReal_inv, Complex.inv_cpow _ _ (by
       rw [Complex.arg_ofReal_of_nonneg ha.le]; exact Real.pi_pos.ne), ← Complex.cpow_neg]
 
-theorem rpowSpec_mul_cpowSpec_mul_rpowSpec {n : Type*} [Fintype n] [DecidableEq n]
+theorem cfc_rpow_mul_cfcC_cpow_mul_cfc_rpow {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℂ} (hA : A.PosDef) (z : ℂ) :
-    rpowSpec hA (1 / 2) * cpowSpec hA z * rpowSpec hA (-1 / 2) = cpowSpec hA z := by
-  rw [rpowSpec, cpowSpec, rpowSpec, spectralFun_mul, spectralFun_mul]
+    cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) A * cfcC A (fun t => ((t : ℝ) : ℂ) ^ z) *
+        cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) A =
+      cfcC A (fun t => ((t : ℝ) : ℂ) ^ z) := by
+  rw [hA.1.cfc_eq_spectralFun, cfcC_eq_spectralFun hA.1, hA.1.cfc_eq_spectralFun,
+    spectralFun_mul, spectralFun_mul]
   congr 1
   funext k
   have hk := hA.eigenvalues_pos k
@@ -323,10 +352,11 @@ theorem rpowSpec_mul_cpowSpec_mul_rpowSpec {n : Type*} [Fintype n] [DecidableEq 
   rw [mul_comm, ← mul_assoc, ← Complex.ofReal_mul, ← Real.rpow_add hk]
   norm_num
 
-theorem rpowSpec_mul_cpowSpec_comm {n : Type*} [Fintype n] [DecidableEq n]
+theorem cfc_rpow_mul_cfcC_cpow_comm {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℂ} (hA : A.PosDef) (s : ℝ) (z : ℂ) :
-    rpowSpec hA s * cpowSpec hA z = cpowSpec hA z * rpowSpec hA s := by
-  rw [rpowSpec, cpowSpec, spectralFun_mul, spectralFun_mul, mul_comm]
+    cfc (fun t : ℝ => t ^ s) A * cfcC A (fun t => ((t : ℝ) : ℂ) ^ z) =
+      cfcC A (fun t => ((t : ℝ) : ℂ) ^ z) * cfc (fun t : ℝ => t ^ s) A := by
+  rw [hA.1.cfc_eq_spectralFun, cfcC_eq_spectralFun hA.1, spectralFun_mul, spectralFun_mul, mul_comm]
 
 /-- The phase gap of the compression:
 `A^z a₀ - V B^z b₀ = (σ_f^z ρ^{-z} - (σ_s^z ρ_{xU}^{-z} ⊗ I_F)) √ρ`.  Area-law manuscript,
@@ -334,14 +364,18 @@ theorem rpowSpec_mul_cpowSpec_comm {n : Type*} [Fintype n] [DecidableEq n]
 theorem compression_phaseGap (z : ℂ) :
     (compression hρ).phaseGap z =
       vec ((spectralFun (sigmaFUnitary hρ.partialTraceLeft)
-          (fun p => ((sigmaFEig hρ.partialTraceLeft p : ℝ) : ℂ) ^ z) * cpowSpec hρ (-z) -
+          (fun p => ((sigmaFEig hρ.partialTraceLeft p : ℝ) : ℂ) ^ z) *
+            cfcC ρ (fun t => ((t : ℝ) : ℂ) ^ (-z)) -
         embedF (spectralFun (sigmaSUnitary (posDef_marginalU (F := F) hρ))
           (fun p => ((sigmaSEig (posDef_marginalU (F := F) hρ) p : ℝ) : ℂ) ^ z) *
-            cpowSpec (posDef_marginalXU (F := F) hρ) (-z))) * rpowSpec hρ (1 / 2)) := by
+            cfcC (marginalXU ρ) (fun t => ((t : ℝ) : ℂ) ^ (-z)))) *
+          cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) ρ) := by
   set hs := posDef_marginalXU (F := F) hρ
   have hA : spectralFun (compression hρ).UA (fun k => ((compression hρ).lam k : ℂ) ^ z) =
-      (cpowSpec hρ (-z))ᵀ ⊗ₖ spectralFun (sigmaFUnitary hρ.partialTraceLeft)
-        (fun p => ((sigmaFEig hρ.partialTraceLeft p : ℝ) : ℂ) ^ z) := by
+      (cfcC ρ (fun t => ((t : ℝ) : ℂ) ^ (-z)))ᵀ ⊗ₖ
+        spectralFun (sigmaFUnitary hρ.partialTraceLeft)
+          (fun p => ((sigmaFEig hρ.partialTraceLeft p : ℝ) : ℂ) ^ z) := by
+    rw [cfcC_eq_spectralFun hρ.1]
     refine spectralFun_leftRight_mul _ _ hρ.1.eigenvalues (sigmaFEig hρ.partialTraceLeft)
       (fun t => (t : ℂ) ^ z) (fun a => (a : ℂ) ^ (-z)) (fun b => (b : ℂ) ^ z) fun k j => ?_
     refine ofReal_rpow_neg_one_mul_cpow (hρ.eigenvalues_pos k) ?_ z
@@ -350,8 +384,10 @@ theorem compression_phaseGap (z : ℂ) :
     have : (0 : ℝ) < Fintype.card X := Nat.cast_pos.2 Fintype.card_pos
     positivity
   have hB : spectralFun (compression hρ).UB (fun k => ((compression hρ).mu k : ℂ) ^ z) =
-      (cpowSpec hs (-z))ᵀ ⊗ₖ spectralFun (sigmaSUnitary (posDef_marginalU (F := F) hρ))
-        (fun p => ((sigmaSEig (posDef_marginalU (F := F) hρ) p : ℝ) : ℂ) ^ z) := by
+      (cfcC (marginalXU ρ) (fun t => ((t : ℝ) : ℂ) ^ (-z)))ᵀ ⊗ₖ
+        spectralFun (sigmaSUnitary (posDef_marginalU (F := F) hρ))
+          (fun p => ((sigmaSEig (posDef_marginalU (F := F) hρ) p : ℝ) : ℂ) ^ z) := by
+    rw [cfcC_eq_spectralFun hs.1]
     refine spectralFun_leftRight_mul _ _ hs.1.eigenvalues
       (sigmaSEig (posDef_marginalU (F := F) hρ))
       (fun t => (t : ℂ) ^ z) (fun a => (a : ℂ) ^ (-z)) (fun b => (b : ℂ) ^ z) fun k j => ?_
@@ -364,16 +400,22 @@ theorem compression_phaseGap (z : ℂ) :
     (fun p => ((sigmaFEig hρ.partialTraceLeft p : ℝ) : ℂ) ^ z)
   set SS := spectralFun (sigmaSUnitary (posDef_marginalU (F := F) hρ))
     (fun p => ((sigmaSEig (posDef_marginalU (F := F) hρ) p : ℝ) : ℂ) ^ z)
-  have h1 : SF * rpowSpec hρ (1 / 2) * cpowSpec hρ (-z) =
-      SF * cpowSpec hρ (-z) * rpowSpec hρ (1 / 2) := by
-    rw [Matrix.mul_assoc, rpowSpec_mul_cpowSpec_comm, Matrix.mul_assoc]
-  have h2 : SS * rpowSpec hs (1 / 2) * cpowSpec hs (-z) * rpowSpec hs (-1 / 2) =
-      SS * cpowSpec hs (-z) := by
-    rw [Matrix.mul_assoc, Matrix.mul_assoc, ← Matrix.mul_assoc (rpowSpec hs (1 / 2)),
-      rpowSpec_mul_cpowSpec_mul_rpowSpec]
+  have h1 : SF * cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) ρ *
+        cfcC ρ (fun t => ((t : ℝ) : ℂ) ^ (-z)) =
+      SF * cfcC ρ (fun t => ((t : ℝ) : ℂ) ^ (-z)) *
+        cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) ρ := by
+    rw [Matrix.mul_assoc, cfc_rpow_mul_cfcC_cpow_comm hρ, Matrix.mul_assoc]
+  have h2 : SS * cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) (marginalXU ρ) *
+        cfcC (marginalXU ρ) (fun t => ((t : ℝ) : ℂ) ^ (-z)) *
+        cfc (fun t : ℝ => t ^ (-1 / 2 : ℝ)) (marginalXU ρ) =
+      SS * cfcC (marginalXU ρ) (fun t => ((t : ℝ) : ℂ) ^ (-z)) := by
+    rw [Matrix.mul_assoc, Matrix.mul_assoc,
+      ← Matrix.mul_assoc (cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) (marginalXU ρ)),
+      cfc_rpow_mul_cfcC_cpow_mul_cfc_rpow hs]
   rw [ResolventCompression.phaseGap, hA, hB, compression_a0, kronecker_mulVec_vec,
     transpose_transpose]
-  change _ - linMatrix (isoMap ρ hρ) *ᵥ (_ *ᵥ vec (rpowSpec hs (1 / 2))) = _
+  change _ - linMatrix (isoMap ρ) *ᵥ
+      (_ *ᵥ vec (cfc (fun t : ℝ => t ^ (1 / 2 : ℝ)) (marginalXU ρ))) = _
   rw [kronecker_mulVec_vec, transpose_transpose, linMatrix_mulVec_vec, isoMap_apply, h1, h2,
     ← vec_sub, Matrix.sub_mul]
 

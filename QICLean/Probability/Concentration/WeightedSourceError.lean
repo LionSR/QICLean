@@ -3,11 +3,24 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.WeightedBlockCombination
+module
+
+public import QICLean.Analysis.TraceNorm.WeightedBlockCombination
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Function.LpSeminorm.Defs
+public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
+public import Mathlib.MeasureTheory.MeasurableSpace.Defs
+public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import QICLean.Probability.Concentration.MatrixSecondMoment
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Measurable
 import Mathlib.Analysis.Matrix.MeasurableSpace
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+import Mathlib.MeasureTheory.Function.L2Space
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Weighted corrected-source covariance and trace error
@@ -29,10 +42,12 @@ this generic covariance consumer in the complete density-compression theorem.
 
 It also contains the following results.
 
-* `ProbabilityTheory.integrable_rectangularTraceNorm_sum`,
-  `ProbabilityTheory.integrable_rectangularTraceNorm_sum_of_memLp_two`: integrability of finite
+* `ProbabilityTheory.integrable_traceNorm_sum`,
+  `ProbabilityTheory.integrable_traceNorm_sum_of_memLp_two`: integrability of finite
   matrix trace-norm sums.
 -/
+
+@[expose] public section
 
 section WeightedSourceError
 
@@ -57,12 +72,12 @@ variable {Ω : Type*} [MeasurableSpace Ω] {mu : Measure Ω}
 /-- Pairwise integrability supplies measurability of the nuclear norm, even
 when a common coefficient phase is not measurable. The Gram matrix depends
 only on the measurable pair products. Auxiliary to `eq:compression-one-choice`. -/
-theorem aestronglyMeasurable_rectangularTraceNorm_sum
+theorem aestronglyMeasurable_traceNorm_sum
     {a b J : Type*} [Fintype a] [Fintype b] [Fintype J] [DecidableEq b]
     (z : J → Ω → ℂ)
     (hz : ∀ i j, Integrable (fun w ↦ z i w * conj (z j w)) mu)
     (A : J → Matrix a b ℂ) :
-    AEStronglyMeasurable (fun w ↦ Matrix.rectangularTraceNorm (∑ i, z i w • A i)) mu := by
+    AEStronglyMeasurable (fun w ↦ Matrix.traceNorm (∑ i, z i w • A i)) mu := by
   classical
   let X : Ω → Matrix a b ℂ := fun w ↦ ∑ i, z i w • A i
   have hentry : ∀ r c, Integrable (fun w ↦ ((X w)ᴴ * X w) r c) mu := by
@@ -94,7 +109,7 @@ theorem aestronglyMeasurable_rectangularTraceNorm_sum
   apply htrace.congr
   filter_upwards [] with w
   have hH := Matrix.posSemidef_conjTranspose_mul_self (X w)
-  rw [Matrix.rectangularTraceNorm_eq_sum_sqrt_eigenvalues, hH.sqrt_eq_cfc_real_sqrt]
+  rw [Matrix.traceNorm_eq_sum_sqrt_eigenvalues, hH.sqrt_eq_cfc_real_sqrt]
   exact hH.isHermitian.trace_cfc_eq_sum_re Real.sqrt
 
 omit [DecidableEq I] [DecidableEq L] in
@@ -123,20 +138,20 @@ omit [DecidableEq I] [DecidableEq L] in
 /-- The covariance-weighted block error has an integrable trace norm. This
 rules out reliance on the integral's default value for a nonintegrable input.
 Source: `eq:compression-one-choice`. -/
-theorem integrable_rectangularTraceNorm_halfWeightedBlockCombination [IsProbabilityMeasure mu]
+theorem integrable_traceNorm_halfWeightedBlockCombination [IsProbabilityMeasure mu]
     (tau : T → ℝ) (tau' : U → ℝ) (O : Matrix (L × U) (I × T) ℂ)
     (z : I × L → Ω → ℂ)
     (hz : ∀ b c, Integrable (fun w ↦ z b w * conj (z c w)) mu)
     (htau : ∀ t, 0 ≤ tau t) (htau' : ∀ u, 0 ≤ tau' u)
     (htausum : ∑ t, tau t = 1) (htau'sum : ∑ u, tau' u = 1) :
-    Integrable (fun w ↦ Matrix.rectangularTraceNorm
+    Integrable (fun w ↦ Matrix.traceNorm
       (Matrix.halfWeightedBlockCombination tau tau' O (fun b ↦ z b w))) mu := by
-  have hmeas := aestronglyMeasurable_rectangularTraceNorm_sum z hz
+  have hmeas := aestronglyMeasurable_traceNorm_sum z hz
     (fun b ↦ Matrix.halfWeighted tau tau' ((Matrix.comp _ _ _ _ ℂ).symm O b.2 b.1)ᵀ)
   refine (integrable_norm_quarterWeightedBlockCombination tau tau' O z hz).mono' hmeas ?_
   filter_upwards [] with w
-  rw [Real.norm_eq_abs, abs_of_nonneg (Matrix.rectangularTraceNorm_nonneg _)]
-  exact Matrix.rectangularTraceNorm_halfWeightedBlockCombination_le tau tau' O _
+  rw [Real.norm_eq_abs, abs_of_nonneg (Matrix.traceNorm_nonneg _)]
+  exact Matrix.traceNorm_halfWeightedBlockCombination_le tau tau' O _
     htau htau' htausum htau'sum
 
 /-- Exact second moment of the quarter-weighted block source error.
@@ -162,7 +177,7 @@ theorem integral_frobeniusNormSq_quarterWeightedBlockCombination_eq
 of its covariance scale, independently of all input and private dimensions.
 Source: Theorem 5.2, `eq:compression-one-choice`; setting `kappa = k^(-s)`
 gives the paper's `k^(-s/2)` bound after scalar exponent arithmetic. -/
-theorem integral_rectangularTraceNorm_halfWeightedBlockCombination_le [IsProbabilityMeasure mu]
+theorem integral_traceNorm_halfWeightedBlockCombination_le [IsProbabilityMeasure mu]
     (p : I → ℝ) (p' : L → ℝ) (tau : T → ℝ) (tau' : U → ℝ)
     (O : Matrix (L × U) (I × T) ℂ) (z : I × L → Ω → ℂ) (kappa : ℝ)
     (hp : ∀ i, 0 ≤ p i) (hp' : ∀ l, 0 ≤ p' l)
@@ -173,7 +188,7 @@ theorem integral_rectangularTraceNorm_halfWeightedBlockCombination_le [IsProbabi
     (hz : ∀ b c, Integrable (fun w ↦ z b w * conj (z c w)) mu)
     (hcov : ∀ b c, (∫ w, z b w * conj (z c w) ∂mu) =
       if b = c then ((kappa * Real.sqrt (p b.1 * p' b.2) : ℝ) : ℂ) else 0) :
-    (∫ w, Matrix.rectangularTraceNorm
+    (∫ w, Matrix.traceNorm
       (Matrix.halfWeightedBlockCombination tau tau' O (fun b ↦ z b w)) ∂mu) ≤ Real.sqrt kappa := by
   have hnorm := integral_frobenius_norm_sum_le_sqrt z
     (fun b ↦ kappa * Real.sqrt (p b.1 * p' b.2)) hz hcov
@@ -190,10 +205,10 @@ theorem integral_rectangularTraceNorm_halfWeightedBlockCombination_le [IsProbabi
     _ ≤ ∫ w, Real.sqrt (Matrix.frobeniusNormSq
         (Matrix.quarterWeightedBlockCombination tau tau' O (fun b ↦ z b w))) ∂mu :=
       integral_mono
-        (integrable_rectangularTraceNorm_halfWeightedBlockCombination tau tau' O z hz
+        (integrable_traceNorm_halfWeightedBlockCombination tau tau' O z hz
           htau htau' htausum htau'sum)
         (integrable_norm_quarterWeightedBlockCombination tau tau' O z hz)
-        (fun w ↦ Matrix.rectangularTraceNorm_halfWeightedBlockCombination_le tau tau' O _
+        (fun w ↦ Matrix.traceNorm_halfWeightedBlockCombination_le tau tau' O _
           htau htau' htausum htau'sum)
     _ ≤ _ := by
       have hbound := hnorm.trans (Real.sqrt_le_sqrt hsecond)
@@ -226,13 +241,13 @@ namespace ProbabilityTheory
 
 /-- Pairwise integrable coefficient products give an integrable trace norm for
 every finite matrix combination over a finite measure. -/
-theorem integrable_rectangularTraceNorm_sum {Ω J m n : Type}
+theorem integrable_traceNorm_sum {Ω J m n : Type}
     [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ]
     [Fintype J] [Fintype m] [Fintype n] [DecidableEq n]
     (z : J → Ω → ℂ)
     (hz : ∀ i j, Integrable (fun ω ↦ z i ω * conj (z j ω)) μ)
     (A : J → Matrix m n ℂ) :
-    Integrable (fun ω ↦ Matrix.rectangularTraceNorm (∑ i, z i ω • A i)) μ := by
+    Integrable (fun ω ↦ Matrix.traceNorm (∑ i, z i ω • A i)) μ := by
   have hn (i : J) : Integrable (fun ω ↦ ‖z i ω‖) μ := by
     have hs : Integrable (fun ω ↦ ‖z i ω‖ ^ 2) μ := by
       simpa only [norm_mul, Complex.norm_conj, ← pow_two] using (hz i i).norm
@@ -241,20 +256,20 @@ theorem integrable_rectangularTraceNorm_sum {Ω J m n : Type}
       simpa only [Function.comp_def, Real.sqrt_sq_eq_abs, abs_norm] using h
     exact ((memLp_two_iff_integrable_sq hm).mpr hs).integrable (by norm_num)
   have hu := integrable_finsetSum Finset.univ fun i _ ↦
-    (hn i).mul_const (Matrix.rectangularTraceNorm (A i))
-  refine hu.mono' (aestronglyMeasurable_rectangularTraceNorm_sum z hz A) ?_
+    (hn i).mul_const (Matrix.traceNorm (A i))
+  refine hu.mono' (aestronglyMeasurable_traceNorm_sum z hz A) ?_
   filter_upwards [] with ω
-  rw [Real.norm_eq_abs, abs_of_nonneg (Matrix.rectangularTraceNorm_nonneg _)]
-  exact Matrix.rectangularTraceNorm_sum_smul_le _ _ _
+  rw [Real.norm_eq_abs, abs_of_nonneg (Matrix.traceNorm_nonneg _)]
+  exact Matrix.traceNorm_sum_smul_le _ _ _
 
 /-- Square-integrable coefficients give an integrable trace norm for every
 finite fixed matrix combination. No independence between coefficients is needed. -/
-theorem integrable_rectangularTraceNorm_sum_of_memLp_two {Ω J m n : Type}
+theorem integrable_traceNorm_sum_of_memLp_two {Ω J m n : Type}
     [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ]
     [Fintype J] [Fintype m] [Fintype n] [DecidableEq n]
     (z : J → Ω → ℂ) (hz : ∀ i, MemLp (z i) 2 μ) (M : J → Matrix m n ℂ) :
-    Integrable (fun ω ↦ Matrix.rectangularTraceNorm (∑ i, z i ω • M i)) μ := by
-  apply integrable_rectangularTraceNorm_sum z _ M
+    Integrable (fun ω ↦ Matrix.traceNorm (∑ i, z i ω • M i)) μ := by
+  apply integrable_traceNorm_sum z _ M
   intro i j
   have hj : MemLp (fun ω ↦ conj (z j ω)) 2 μ := by
     apply (memLp_two_iff_integrable_sq_norm

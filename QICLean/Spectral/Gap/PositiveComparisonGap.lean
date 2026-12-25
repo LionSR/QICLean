@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.Spectral.Gap.WeightedPositiveKernel
+module
+
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.Spectral.Gap.WeightedPositiveKernel
+public import Mathlib.Analysis.Matrix.Order
 import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Gap transfer through positive comparisons and support projections
@@ -29,6 +33,8 @@ TNLean, `TNLean/MPS/ParentHamiltonian/Gap/Comparison/OpenRangeComparison.lean` a
 Moved from TNLean, `TNLean/MPS/ParentHamiltonian/Gap/Spectator/BoundedProjectionDeformation.lean`
 at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace ComplexOrder
 
@@ -88,7 +94,7 @@ theorem forall_hasEigenvalue_of_scaled_comparison [FiniteDimensional ℂ E]
   simp only [LinearMap.sub_apply, LinearMap.smul_apply, inner_sub_right, inner_smul_right,
     map_sub, RCLike.re_to_complex, Complex.re_ofReal_mul, sub_nonneg] at hOv
   rw [div_mul_eq_mul_div, div_le_iff₀ hm]
-  nlinarith [mul_le_mul_of_nonneg_left hPv hκ.le]
+  linarith [mul_le_mul_of_nonneg_left hPv hκ.le]
 
 /-- **A gap transfers through a two-sided positive comparison, eigenvalue form.** If
 `a P ≤ b Q ≤ c P` for positive operators with `a, b, c > 0` and every eigenvalue of `P` other
@@ -139,7 +145,7 @@ theorem forall_hasEigenvalue_sum_deformedConstraintProjection {ι : Type*} [Fint
   have hUpper : ((1 : ℝ) : ℂ) • (e.toLinearMap.adjoint ∘ₗ (∑ i, P i) ∘ₗ e.toLinearMap) ≤
       ((B ^ 2 : ℝ) : ℂ) • (∑ i, e.deformedConstraintProjection (P i)) := by
     rw [Complex.ofReal_one, one_smul]
-    exact (e.sum_deformedConstraintProjection_comparison P hP hB hC hForward hInverse).2
+    exact (e.sum_deformedConstraintProjection_comparison P hP hC hForward hInverse).2
   have h := (hsum.adjoint_conj e.toLinearMap).forall_hasEigenvalue_of_scaled_comparison one_pos
     (sq_pos_of_pos hB) hUpper hker hGGap
   have hratio : 1 * (δ / C ^ 2) / B ^ 2 = δ / (B ^ 2 * C ^ 2) := by

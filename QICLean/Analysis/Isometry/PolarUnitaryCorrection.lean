@@ -3,6 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Init.EmptyIndex
 import QICLean.Algebra.Unitary.MatrixGramUnitary
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
@@ -23,6 +27,8 @@ All vector norms below are the Hilbert-space norms of `EuclideanSpace`.
 * Area-law, September 24, 2026, Section 9, `amplification-unitary-error`,
   lines 524–545.
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace MatrixOrder ComplexOrder
 
@@ -52,8 +58,7 @@ theorem PosSemidef.norm_le_norm_add_toEuclideanCLM
     rw [EuclideanSpace.inner_eq_star_dotProduct, ofLp_toEuclideanCLM, dotProduct_comm]
     exact hP.re_dotProduct_nonneg (WithLp.ofLp x)
   have hsq := norm_add_sq (𝕜 := ℂ) x (L P x)
-  nlinarith [sq_nonneg ‖L P x‖,
-    norm_nonneg x, norm_nonneg (x + L P x)]
+  nlinarith only [hinner, hsq, norm_nonneg (x + L P x)]
 
 /-- The distance between two vectors is bounded by the two residuals of a
 positive-semidefinite operator. -/
@@ -249,11 +254,6 @@ section SameSpace
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 local notation "L" => toEuclideanCLM (n := ι) (𝕜 := ℂ)
 
-/-- The Euclidean operator of a conjugate transpose is the adjoint operator. -/
-private theorem toEuclideanCLM_conjTranspose (A : Matrix ι ι ℂ) :
-    L Aᴴ = ContinuousLinearMap.adjoint (L A) := by
-  rw [← star_eq_conjTranspose, map_star, ContinuousLinearMap.star_eq_adjoint]
-
 /-- **`eq:amplification-direct-error`.** For unit vectors `φ, η`, an adjoint error
 `‖R'ᴴ η - φ‖ ≤ a` and a direct bound `‖R' φ‖ ≤ 1 + b` give
 `‖R' φ - η‖² ≤ 2a + 2b + b²`. The real overlap `Re ⟨η, R' φ⟩` is at least `1 - a`.
@@ -264,7 +264,7 @@ theorem norm_sub_sq_le_of_adjoint_error (R : Matrix ι ι ℂ)
     ‖L R φ - η‖ ^ 2 ≤ 2 * a + 2 * b + b ^ 2 := by
   have hinner : RCLike.re (inner ℂ (L R φ) η) =
       RCLike.re (inner ℂ φ φ) + RCLike.re (inner ℂ φ (L Rᴴ η - φ)) := by
-    rw [toEuclideanCLM_conjTranspose, inner_sub_right,
+    rw [← star_eq_conjTranspose, map_star, ContinuousLinearMap.star_eq_adjoint, inner_sub_right,
       ContinuousLinearMap.adjoint_inner_right, map_sub]
     ring
   have hφφ : RCLike.re (inner ℂ φ φ) = 1 := by
@@ -277,7 +277,7 @@ theorem norm_sub_sq_le_of_adjoint_error (R : Matrix ι ι ℂ)
   have hsq : ‖L R φ‖ ^ 2 ≤ (1 + b) ^ 2 :=
     pow_le_pow_left₀ (norm_nonneg _) hdir 2
   rw [@norm_sub_sq ℂ, hη]
-  nlinarith only [hinner, hφφ, hcs, hsq]
+  linarith only [hinner, hφφ, hcs, hsq]
 
 end SameSpace
 end Matrix

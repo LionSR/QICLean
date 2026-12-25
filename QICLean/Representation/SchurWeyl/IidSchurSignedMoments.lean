@@ -3,12 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Representation.Permutation.SchurSurprisal
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Channel.Schmidt.SurprisalMoment
+public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.Typical.IidSurprisal
 import QICLean.Representation.Replica.PermutationCovariance
 import QICLean.Representation.Permutation.SchurLabelMoments
 import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-import QICLean.Representation.Permutation.SchurSurprisal
 
 /-!
 # Signed Schur moments from one-copy surprisal moments
@@ -29,6 +34,8 @@ lines 75–85 and 218–238, `comparator:mgf-data` and
 * `Matrix.PosSemidef.exists_re_trace_one_sub_labelCutoff_piKronecker_le_exp`: exponential
   Schur-label tails for independent copies.
 -/
+
+@[expose] public section
 
 section IidSchurSignedMoments
 
@@ -55,7 +62,7 @@ theorem PosSemidef.log_re_trace_piKronecker_exp_centered_surprisal
   rw [hρ.re_trace_piKronecker_exp_centered_surprisal,
     Real.log_mul (Real.exp_ne_zero _) (pow_ne_zero _
       (Entropy.surprisalMoment_pos hρ.eigenvalues_nonneg
-        (posSemidef_trace_one_eigenvalues_sum_one hρ htr) u).ne'),
+        (hρ.isHermitian.sum_eigenvalues_eq_one htr) u).ne'),
     Real.log_exp, Real.log_pow]
 
 /-- A one-copy logarithmic surprisal bound gives both centered Schur
@@ -79,7 +86,7 @@ theorem PosSemidef.log_re_trace_piKronecker_signed_label_moments_le
         2 * K * k * u ^ 2 + ((Fintype.card n : ℝ) ^ 2 / 2) * Real.log (k + 1) := by
   simpa only [mul_one, Real.sqrt_one, div_one] using
     (TensorPower.log_centered_labelEntropy_moments_le
-      (piKronecker_posSemidef (fun _ : Fin k ↦ ρ) (fun _ ↦ hρ))
+      (PosSemidef.piKronecker (fun _ ↦ hρ))
       (by
         change Matrix.trace (fun x y : Fin k → n ↦ ∏ j, ρ (x j) (y j)) = 1
         simpa only [htr, Finset.prod_const_one] using
@@ -90,7 +97,7 @@ theorem PosSemidef.log_re_trace_piKronecker_signed_label_moments_le
         intro v hv
         rw [hρ.log_re_trace_piKronecker_exp_centered_surprisal htr k v
           ((k : ℝ) * vonNeumannEntropy ρ hρ.isHermitian), mul_one]
-        nlinarith only [mul_le_mul_of_nonneg_left
+        linarith only [mul_le_mul_of_nonneg_left
           (hmoment v (by simpa only [Real.sqrt_one, div_one] using hv))
           (Nat.cast_nonneg k)]) u hu
       (by simpa only [Real.sqrt_one, div_one,
@@ -226,9 +233,9 @@ theorem PosSemidef.exists_re_trace_one_sub_labelCutoff_piKronecker_le_exp
   obtain ⟨c, hc, htail⟩ := hρ.exists_re_trace_surprisal_upper_tail_piKronecker_le_exp htr
   refine ⟨c, hc, ?_⟩
   intro k hk
-  let ρk := piKronecker (fun _ : Fin k ↦ ρ)
+  let ρk := Matrix.piKronecker (fun _ : Fin k ↦ ρ)
   have hρk : ρk.PosSemidef :=
-    piKronecker_posSemidef (fun _ : Fin k ↦ ρ) (fun _ ↦ hρ)
+    PosSemidef.piKronecker (fun _ ↦ hρ)
   have htrk : ρk.trace = 1 := by
     change (∑ x : Fin k → n, ∏ j, ρ (x j) (x j)) = 1
     rw [← Fintype.prod_sum (fun (_ : Fin k) (i : n) ↦ ρ i i)]

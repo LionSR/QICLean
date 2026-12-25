@@ -3,17 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Complex.Hadamard
-import Mathlib.Analysis.Complex.AbsMax
 import Mathlib.Analysis.Complex.RemovableSingularity
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Calculus.Deriv.Star
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.Normed.Module.HahnBanach
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Quadratic real-part estimates for entire functions bounded on strips
@@ -53,6 +55,8 @@ The disk range `|x| ≤ δ` proved here contains the range `|x| ≤ δ / 2` stat
 manuscript.
 -/
 
+@[expose] public section
+
 section StripQuadratic
 
 open Set Metric
@@ -66,7 +70,6 @@ private theorem norm_le_exp_one_mul_of_strip_of_nonneg {f : ℂ → ℂ} (hf : D
     (him : ∀ y : ℝ, ‖f (y * I)‖ ≤ c)
     (hstrip : ∀ z : ℂ, |z.re| ≤ 1 / 4 → ‖f z‖ ≤ c * m)
     {z : ℂ} (hz0 : 0 ≤ z.re) (hz : z.re ≤ 1 / (8 * ℓ)) : ‖f z‖ ≤ Real.exp 1 * c := by
-  have hℓ0 : 0 < ℓ := by linarith
   have hz4 : z.re ≤ 1 / 4 := hz.trans (by
     rw [div_le_div_iff₀ (by positivity) (by norm_num)]; linarith)
   rcases hc.eq_or_lt with rfl | hc
@@ -98,11 +101,10 @@ private theorem norm_le_exp_one_mul_of_strip_of_nonneg {f : ℂ → ℂ} (hf : D
   have hpow : m ^ (4 * z.re) ≤ Real.exp 1 := by
     rw [Real.rpow_def_of_pos hm0]
     apply Real.exp_le_exp.mpr
-    have hlog0 : 0 ≤ Real.log m := Real.log_nonneg hm
     have h8 : 8 * ℓ * z.re ≤ 1 := by
       have := mul_le_mul_of_nonneg_left hz (by positivity : (0 : ℝ) ≤ 8 * ℓ)
       rwa [mul_one_div_cancel (by positivity)] at this
-    nlinarith
+    nlinarith only [hlog, hz0, h8]
   calc ‖f z‖ ≤ c * m ^ (4 * z.re) := h3
     _ ≤ c * Real.exp 1 := mul_le_mul_of_nonneg_left hpow hc.le
     _ = Real.exp 1 * c := mul_comm _ _
@@ -218,7 +220,6 @@ theorem abs_re_sub_le_of_strip {f : ℂ → ℂ} (hf : Differentiable ℂ f)
     (hsymm : ∀ x : ℝ, f (-(x : ℂ)) = conj (f x))
     {x : ℝ} (hx : |x| ≤ 1 / (8 * ℓ)) :
     |(f x - f 0).re| ≤ 128 * Real.exp 1 * c * ℓ ^ 2 * x ^ 2 := by
-  have hℓ0 : 0 < ℓ := by linarith
   have hδ : (0 : ℝ) < 1 / (8 * ℓ) := by positivity
   have h := abs_re_sub_le_of_norm_le_closedBall hf hδ (M := Real.exp 1 * c)
     (fun z hz ↦ norm_le_exp_one_mul_of_strip hf hc hm hℓ hlog him hstrip
@@ -290,8 +291,8 @@ theorem paired_three_lines (f : ℂ → ℂ) (hf : Differentiable ℂ f)
     rw [hdn]
     apply Real.exp_le_exp.mpr
     have hh : (z.re - 1 / 2) ^ 2 - z.im ^ 2 ≤ 1 / 4 := by
-      nlinarith only [mul_nonneg h0 (sub_nonneg.mpr h1), sq_nonneg z.im]
-    nlinarith only [mul_le_mul_of_nonneg_left hh hB]
+      linarith only [mul_nonneg h0 (sub_nonneg.mpr h1), sq_nonneg z.im]
+    linarith only [mul_le_mul_of_nonneg_left hh hB]
   obtain ⟨K, hK⟩ := hbounded
   have hnn : 0 ≤ K := (norm_nonneg (f 0)).trans (hK 0 (by simp) (by simp))
   have hgb : BddAbove ((norm ∘ g) '' verticalClosedStrip 0 1) := by
@@ -368,7 +369,7 @@ theorem paired_three_lines_vector_sq (F : ℂ → E) (hF : Differentiable ℂ F)
   obtain ⟨g, hg, hgc⟩ := exists_dual_vector'' ℂ (F (1 / 2))
   have hn (z : ℂ) : ‖g (F z)‖ ≤ ‖F z‖ := by
     exact (g.le_opNorm _).trans
-      (by nlinarith only [mul_le_mul_of_nonneg_right hg (norm_nonneg (F z))])
+      (by linarith only [mul_le_mul_of_nonneg_right hg (norm_nonneg (F z))])
   have hgb : ∃ K : ℝ, ∀ z : ℂ, 0 ≤ z.re → z.re ≤ 1 → ‖g (F z)‖ ≤ K := by
     obtain ⟨K, hK⟩ := hbounded
     exact ⟨K, fun z h0 h1 => (hn z).trans (hK z h0 h1)⟩
@@ -378,9 +379,7 @@ theorem paired_three_lines_vector_sq (F : ℂ → E) (hF : Differentiable ℂ F)
     have he : Real.exp (A / 2 + (B / 2) * z.im ^ 2) ^ 2 = Real.exp (A + B * z.im ^ 2) := by
       rw [sq, ← Real.exp_add]; congr 1; ring
     have hp : ‖F z‖ * ‖F (z + 1)‖ ≤ Real.exp (A / 2 + (B / 2) * z.im ^ 2) := by
-      have hid : (‖F z‖ * ‖F (z + 1)‖) ^ 2 = ‖F z‖ ^ 2 * ‖F (z + 1)‖ ^ 2 := by ring
-      nlinarith only [hh, he, hid, Real.exp_pos (A / 2 + (B / 2) * z.im ^ 2),
-        mul_nonneg (norm_nonneg (F z)) (norm_nonneg (F (z + 1)))]
+      nlinarith only [hh, he, Real.exp_pos (A / 2 + (B / 2) * z.im ^ 2)]
     exact (mul_le_mul (hn z) (hn (z + 1)) (norm_nonneg _) (norm_nonneg _)).trans hp
   have hh := paired_three_lines (fun z => g (F z)) (g.differentiable.comp hF) hgb
     (A / 2) (B / 2) (by positivity) hpg

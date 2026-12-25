@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Combinatorics.OverlapGraph
-import QICLean.Analysis.ClusterExpansion.ClusterPart
+module
+
+public import QICLean.Algebra.Combinatorics.OverlapGraph
+public import QICLean.Analysis.ClusterExpansion.ClusterPart
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # The truncated high-temperature expansion
@@ -92,6 +95,8 @@ Documented in `docs/paper-gaps/hastings05_cluster_boundary.tex`.
   arXiv:cond-mat/0508554v3, Section IV, lines 1090–1138 and 1197–1225.
 -/
 
+@[expose] public section
+
 open Finset Matrix SimpleGraph
 open scoped Matrix.Norms.L2Operator
 
@@ -151,7 +156,6 @@ theorem sum_words_contain_avoid (a : κ → R) (B C : Finset κ) (n : ℕ) :
       refine ⟨Finset.disjoint_left.mpr ?_, Finset.disjoint_left.mpr ?_⟩ <;>
       · intro x hx
         obtain ⟨i, -, rfl⟩ := mem_image.mp hx
-        have := h i
         simp_all
     · rintro ⟨h1, h2⟩ i
       have hi : w i ∈ univ.image w := mem_image_of_mem w (mem_univ i)
@@ -207,7 +211,7 @@ theorem subset_of_connected_of_disjoint_boundary {C C' : Finset κ}
       by_contra hw
       have hb : (w : κ) ∈ boundary G C' :=
         (mem_boundary G).2 ⟨hw, u, hu, (SimpleGraph.comap_adj.mp hadj).symm⟩
-      exact Finset.disjoint_left.mp hdisj w.2 hb
+      exact Finset.disjoint_left.mp hdisj w.property hb
   intro y hy
   obtain ⟨p⟩ := hC.preconnected ⟨x, hx.1⟩ ⟨y, hy⟩
   exact key _ _ p hx.2
@@ -238,7 +242,7 @@ theorem pairwiseDisjoint_of_admissible {U : Finset (Finset κ)} (hU : IsAdmissib
   intro C hC C' hC' hne
   rw [Function.onFun, id, id, Finset.disjoint_iff_inter_eq_empty]
   by_contra h
-  have hn : (C ∩ C').Nonempty := Finset.nonempty_iff_ne_empty.mpr h
+  have hn : (C ∩ C').Nonempty := Finset.ne_empty_iff_nonempty.mp h
   have hd : ∀ {E E' : Finset κ}, E ∈ U → E' ∈ U → Disjoint E (boundary G E') :=
     fun hE hE' ↦ (Finset.disjoint_of_subset_left (Finset.subset_biUnion_of_mem id hE)
       (Finset.disjoint_of_subset_right (Finset.subset_biUnion_of_mem (boundary G) hE')

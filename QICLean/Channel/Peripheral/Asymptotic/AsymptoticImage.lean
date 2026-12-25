@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.FixedPoint.Stationary.StationarySpan
+public import QICLean.Channel.Peripheral.Projection.SpectralProjection
 import QICLean.Spectral.Eigenvalue.EigenspaceMap
-import QICLean.Channel.FixedPoint.Stationary.StationarySpan
 import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
 
 /-!
@@ -51,14 +54,15 @@ onto itself (`Module.End.map_eigenspace_of_ne_zero`).
   (Linearly independent stationary states); local source, lines 1204--1212.
 -/
 
+@[expose] public section
+
 open scoped ComplexOrder
 open Matrix
 
 namespace IsPositiveMap
 
-variable {D : ℕ} [NeZero D] {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
+variable {D : ℕ} {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
 
-omit [NeZero D] in
 /-- The peripheral subspace `X_T` is exactly the fixed-point space of the
 peripheral spectral projection `T_φ`.  This is Wolf's observation that "`X_T`
 coincides with the space of fixed points of `T_φ`"; local source

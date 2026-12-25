@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.Relative.KleinInequality
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Relations among relative entropies
@@ -49,12 +53,13 @@ and `docs/paper-gaps/wolf_ch8_tsallis_negative_exponent_footnote.tex`.
 ## Main results
 
 * `Matrix.tsallisRelativeEntropy`: Wolf's `S⁽ᵅ⁾` in Equation (8.38).
-* `Matrix.re_trace_cfc_mul_cfc_eq_double_sum`: Equations (8.36)–(8.37).
 * `Matrix.tsallisRelativeEntropy_le_quantumRelativeEntropy`: left half of
   Equation (8.38).
 * `Matrix.quantumRelativeEntropy_le_tsallisRelativeEntropy`: right half of
   Equation (8.38).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open Finset
@@ -74,38 +79,35 @@ Wolf, Theorem "Relation among relative entropies",
 def tsallisRelativeEntropy (α : ℝ) (ρ σ : Matrix n n ℂ) : ℝ :=
   (ρ - ρ ^ α * σ ^ (1 - α)).trace.re / (1 - α)
 
-/-- **Equations (8.36)–(8.37).** For Hermitian `ρ, σ` and real functions
-`f, g`, `Re tr[f(ρ) g(σ)] = ∑ᵢⱼ f(λᵢ) g(μⱼ) |⟨xᵢ|yⱼ⟩|²`, where `λ, x` and
-`μ, y` are the eigenvalues and eigenvectors of `ρ` and `σ`.
-
-Wolf, `ch08_distance_measures.tex`, lines 491–498. -/
-theorem re_trace_cfc_mul_cfc_eq_double_sum {ρ σ : Matrix n n ℂ}
-    (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) (f g : ℝ → ℝ) :
-    (hρ.cfc f * hσ.cfc g).trace.re =
-      ∑ i, ∑ j, f (hρ.eigenvalues i) * g (hσ.eigenvalues j) *
-        Complex.normSq (((star (hρ.eigenvectorUnitary : Matrix n n ℂ)) *
-          (hσ.eigenvectorUnitary : Matrix n n ℂ)) i j) := by
-  set Vρ : Matrix n n ℂ := (hρ.eigenvectorUnitary : Matrix n n ℂ)
-  set Vσ : Matrix n n ℂ := (hσ.eigenvectorUnitary : Matrix n n ℂ)
-  set dp : n → ℂ := fun i => ((f (hρ.eigenvalues i) : ℝ) : ℂ)
-  set dm : n → ℂ := fun j => ((g (hσ.eigenvalues j) : ℝ) : ℂ)
-  set W : Matrix n n ℂ := star Vρ * Vσ with hW
-  have hstarW : star W = star Vσ * Vρ := by rw [hW, star_mul, star_star]
-  have htr : (hρ.cfc f * hσ.cfc g).trace = trace (diagonal dp * W * diagonal dm * star W) := by
-    rw [hρ.cfc_form f, hσ.cfc_form g, hstarW,
-      show Vρ * diagonal dp * star Vρ * (Vσ * diagonal dm * star Vσ)
-          = Vρ * (diagonal dp * (star Vρ * Vσ) * diagonal dm * star Vσ) by
-        simp only [Matrix.mul_assoc],
-      Matrix.trace_mul_comm Vρ _, ← hW]
-    simp only [Matrix.mul_assoc]
-  rw [htr, TNLean.Klein.trace_diag_conj, Complex.re_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Complex.re_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  have hnsq : W i j * star (W i j) = ((Complex.normSq (W i j) : ℝ) : ℂ) := by
-    rw [Complex.star_def, mul_comm]
-    exact Complex.normSq_eq_conj_mul_self.symm
-  rw [hnsq, ← Complex.ofReal_mul, ← Complex.ofReal_mul, Complex.ofReal_re]
+/-- The trace in Wolf's `S⁽ᵅ⁾`, Equation (8.37), as a double sum over the two spectra. -/
+theorem re_trace_sub_rpow_mul_rpow_eq_double_sum {ρ σ : Matrix n n ℂ}
+    (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) (a : ℝ) :
+    (ρ - ρ ^ a * σ ^ (1 - a)).trace.re =
+      ∑ i, ∑ j,
+        (hρ.isHermitian.eigenvalues i -
+          hρ.isHermitian.eigenvalues i ^ a * hσ.isHermitian.eigenvalues j ^ (1 - a)) *
+        Complex.normSq (((star (hρ.isHermitian.eigenvectorUnitary : Matrix n n ℂ)) *
+          (hσ.isHermitian.eigenvectorUnitary : Matrix n n ℂ)) i j) := by
+  have hρh := hρ.isHermitian
+  have hσh := hσ.isHermitian
+  have hone : (1 : Matrix n n ℂ) = hσh.cfc (fun _ ↦ 1) := by
+    rw [← hσh.cfc_eq, cfc_const_one ℝ σ]
+  have htrρ : ρ.trace.re =
+      ∑ i, ∑ j, id (hρh.eigenvalues i) * 1 *
+        Complex.normSq (((star (hρh.eigenvectorUnitary : Matrix n n ℂ)) *
+          (hσh.eigenvectorUnitary : Matrix n n ℂ)) i j) := by
+    rw [← re_trace_cfc_mul_cfc_eq_double_sum hρh hσh id (fun _ ↦ 1), hρh.cfc_id, ← hone,
+      Matrix.mul_one]
+  have hpow : (ρ ^ a * σ ^ (1 - a)).trace.re =
+      ∑ i, ∑ j, hρh.eigenvalues i ^ a * hσh.eigenvalues j ^ (1 - a) *
+        Complex.normSq (((star (hρh.eigenvectorUnitary : Matrix n n ℂ)) *
+          (hσh.eigenvectorUnitary : Matrix n n ℂ)) i j) := by
+    rw [← re_trace_cfc_mul_cfc_eq_double_sum hρh hσh (· ^ a) (· ^ (1 - a)),
+      CFC.rpow_eq_cfc_real hρ.nonneg, CFC.rpow_eq_cfc_real hσ.nonneg, hρh.cfc_eq, hσh.cfc_eq]
+  rw [trace_sub, Complex.sub_re, htrρ, hpow]
+  simp only [id, mul_one, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+  ring
 
 /-- Under `ker σ ⊆ ker ρ`, every eigenvector of `σ` with eigenvalue zero is
 orthogonal to every eigenvector of `ρ` with nonzero eigenvalue. -/
@@ -118,15 +120,15 @@ theorem eigenvalues_mul_normSq_eq_zero_of_ker_le {ρ σ : Matrix n n ℂ}
           (hσ.eigenvectorUnitary : Matrix n n ℂ)) i j) = 0 := by
   set g : ℝ → ℝ := fun x => if x = 0 then 1 else 0
   have hzero : (ρ * hσ.cfc g).trace.re = 0 := by
-    rw [TNLean.Klein.re_trace_mul_cfc_eq_diag_sum hσ g]
+    rw [KleinInequality.re_trace_mul_cfc_eq_diag_sum hσ g]
     refine Finset.sum_eq_zero fun k _ => ?_
     by_cases hk : hσ.eigenvalues k = 0
     · have hker : ρ *ᵥ ⇑(hσ.eigenvectorBasis k) = 0 := by
         apply hsupp
         rw [hσ.mulVec_eigenvectorBasis k, hk, zero_smul]
-      rw [TNLean.Klein.diag_weight_eq_zero_of_kernel hσ k hker, Complex.zero_re, zero_mul]
+      rw [KleinInequality.diag_weight_eq_zero_of_kernel hσ k hker, Complex.zero_re, zero_mul]
     · simp [g, hk]
-  rw [TNLean.Klein.re_trace_mul_cfc_eq_double_sum hρ.isHermitian hσ g] at hzero
+  rw [KleinInequality.re_trace_mul_cfc_eq_double_sum hρ.isHermitian hσ g] at hzero
   have hnonneg : ∀ i' j', 0 ≤ hρ.isHermitian.eigenvalues i' * g (hσ.eigenvalues j') *
       Complex.normSq (((star (hρ.isHermitian.eigenvectorUnitary : Matrix n n ℂ)) *
         (hσ.eigenvectorUnitary : Matrix n n ℂ)) i' j') := fun i' j' => by
@@ -163,7 +165,7 @@ theorem sub_rpow_mul_rpow_le_mul_log {l m : ℝ} (hl : 0 ≤ l) (hm : 0 ≤ m)
   have h := Real.log_le_sub_one_of_pos hxpos
   rw [hlog] at h
   have h' := mul_le_mul_of_nonneg_left h hl.le
-  nlinarith [h', hlx]
+  linarith [h', hlx]
 
 /-- **The common bound behind Equation (8.38).** For positive-semidefinite
 `ρ, σ` with `ker σ ⊆ ker ρ` and every real `a`,
@@ -180,31 +182,10 @@ theorem re_trace_sub_le_mul_quantumRelativeEntropy {ρ σ : Matrix n n ℂ}
   set P : n → n → ℝ := fun i j => Complex.normSq
     (((star (hρh.eigenvectorUnitary : Matrix n n ℂ)) *
       (hσh.eigenvectorUnitary : Matrix n n ℂ)) i j) with hP
-  have hone : (1 : Matrix n n ℂ) = hσh.cfc (fun _ => 1) := by
-    rw [← hσh.cfc_eq, cfc_const_one ℝ σ]
-  have htrρ : ρ.trace.re = ∑ i, ∑ j, id (hρh.eigenvalues i) * 1 * P i j := by
-    rw [← re_trace_cfc_mul_cfc_eq_double_sum hρh hσh id (fun _ => 1), hρh.cfc_id, ← hone,
-      Matrix.mul_one]
-  have hpow : (ρ ^ a * σ ^ (1 - a)).trace.re =
-      ∑ i, ∑ j, hρh.eigenvalues i ^ a * hσh.eigenvalues j ^ (1 - a) * P i j := by
-    rw [← re_trace_cfc_mul_cfc_eq_double_sum hρh hσh (· ^ a) (· ^ (1 - a)),
-      CFC.rpow_eq_cfc_real hρ.nonneg, CFC.rpow_eq_cfc_real hσ.nonneg, hρh.cfc_eq, hσh.cfc_eq]
-  have hlogρ : (ρ * CFC.log ρ).trace.re =
-      ∑ i, ∑ j, (hρh.eigenvalues i * Real.log (hρh.eigenvalues i)) * 1 * P i j := by
-    rw [← re_trace_cfc_mul_cfc_eq_double_sum hρh hσh (fun x => x * Real.log x) (fun _ => 1),
-      ← hone, Matrix.mul_one]
-    congr 2
-    calc ρ * CFC.log ρ = hρh.cfc id * hρh.cfc Real.log := by
-          rw [hρh.cfc_id, CFC.log, hρh.cfc_eq]
-      _ = hρh.cfc (fun x => id x * Real.log x) := (hρh.cfc_mul id Real.log).symm
-  have hlogσ : (ρ * CFC.log σ).trace.re =
-      ∑ i, ∑ j, id (hρh.eigenvalues i) * Real.log (hσh.eigenvalues j) * P i j := by
-    rw [← re_trace_cfc_mul_cfc_eq_double_sum hρh hσh id Real.log, hρh.cfc_id, CFC.log,
-      hσh.cfc_eq]
-  rw [quantumRelativeEntropy_eq_trace_mul_log_sub, trace_sub, Complex.sub_re, htrρ, hpow,
-    hlogρ, hlogσ, ← sub_nonneg]
-  simp only [id, mul_one, ← Finset.sum_sub_distrib, Finset.mul_sum]
-  refine Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => ?_
+  rw [re_trace_sub_rpow_mul_rpow_eq_double_sum hρ hσ, quantumRelativeEntropy_spectral hρh hσh]
+  simp only [Finset.mul_sum]
+  refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
+  change _ * P i j ≤ (1 - a) * (_ * P i j)
   have hPnn : 0 ≤ P i j := Complex.normSq_nonneg _
   have hl := hρ.eigenvalues_nonneg i
   have hm := hσ.eigenvalues_nonneg j
@@ -215,7 +196,7 @@ theorem re_trace_sub_le_mul_quantumRelativeEntropy {ρ σ : Matrix n n ℂ}
     exact (mul_eq_zero.mp h).resolve_right hPz
   have hs := sub_rpow_mul_rpow_le_mul_log hl hm hlm a
   have hPpos : 0 < P i j := lt_of_le_of_ne hPnn (Ne.symm hPz)
-  nlinarith [mul_le_mul_of_nonneg_right hs hPnn]
+  linarith [mul_le_mul_of_nonneg_right hs hPnn]
 
 /-- **Left half of Equation (8.38).** For positive-semidefinite `ρ, σ` with
 `ker σ ⊆ ker ρ` and `α < 1`, `S⁽ᵅ⁾(ρ|σ) ≤ S(ρ|σ)`.

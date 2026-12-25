@@ -3,14 +3,19 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Field.GeomSum
-import Mathlib.Analysis.CStarAlgebra.Basic
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Analysis.CStarAlgebra.Basic
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.LinearAlgebra.Vandermonde
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Tactic.NormNum.BigOperators
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 
 /-!
 # Power-sum non-decay for unit-modulus complex families
@@ -59,6 +64,8 @@ dependencies and uses no `sorry`/`axiom`/`unsafe`.
 Moved from TNLean, `TNLean/MPS/MPU/Circuit/Gates/UnitCircleRankTwo.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -121,44 +128,29 @@ lemma cesaro_geom_sum_tendsto_zero {ν : ℂ} (hν : ‖ν‖ = 1) (hne : ν ≠
     simpa using this
   refine squeeze_zero (fun T => norm_nonneg _) hbound hRHS
 
-/-- Cesaro average of unit-modulus powers at the base `1` equals `1`. -/
-lemma cesaro_geom_sum_one_tendsto_one :
-    Tendsto (fun T : ℕ => (T : ℂ)⁻¹ * ∑ _N ∈ Finset.range T, (1 : ℂ) ^ _N)
-      atTop (nhds 1) := by
-  classical
-  -- Show the sequence is eventually equal to 1 (for T ≥ 1).
-  refine tendsto_const_nhds.congr' ?_
-  refine (Filter.eventually_ge_atTop 1).mono ?_
-  intro T hT
-  have hTne : (T : ℂ) ≠ 0 := by
-    have hT' : 0 < T := hT
-    exact_mod_cast hT'.ne'
-  simp [Finset.sum_const, Finset.card_range]
-  field_simp
-
 end UnitModulusPowerSum
 
 namespace Complex
 
 /-- Three points on a vertical line with the same squared modulus cannot be distinct.
 This is the circle–line intersection step in the proof of Lemma 1 of
-`docs/audits/2026-10-02_mpu_diagonal_circuits.tex`. -/
+TNLean `docs/audits/2026-10-02_mpu_diagonal_circuits.tex`. -/
 theorem eq_or_eq_or_eq_of_re_eq_of_normSq_eq (x y z : ℂ) (hxy : x.re = y.re) (hxz : x.re = z.re)
     (hxyN : Complex.normSq x = Complex.normSq y)
     (hxzN : Complex.normSq x = Complex.normSq z) : x = y ∨ x = z ∨ y = z := by
   have him : x.im ^ 2 = y.im ^ 2 := by
     simp only [Complex.normSq_apply, hxy] at hxyN
-    nlinarith
+    linarith
   have himz : x.im ^ 2 = z.im ^ 2 := by
     simp only [Complex.normSq_apply, hxz] at hxzN
-    nlinarith
+    linarith
   rcases sq_eq_sq_iff_eq_or_eq_neg.mp him with h | h <;>
     rcases sq_eq_sq_iff_eq_or_eq_neg.mp himz with h' | h' <;>
     simp_all [Complex.ext_iff]
 
 /-- A real linear functional constant on three distinct unit-circle points is zero.
 This is a step in the proof of Lemma 1 of
-`docs/audits/2026-10-02_mpu_diagonal_circuits.tex`. -/
+TNLean `docs/audits/2026-10-02_mpu_diagonal_circuits.tex`. -/
 theorem eq_zero_of_re_mul_eq_of_three_unit_points (k u v w : ℂ)
     (hu : Complex.normSq u = 1) (hv : Complex.normSq v = 1)
     (hw : Complex.normSq w = 1) (huv : u ≠ v) (huw : u ≠ w) (hvw : v ≠ w)
@@ -169,7 +161,7 @@ theorem eq_zero_of_re_mul_eq_of_three_unit_points (k u v w : ℂ)
 
 /-- An affine function mapping three distinct unit-circle points to the unit circle
 has a vanishing constant or linear coefficient. This is the three-value case in the
-proof of Lemma 1 of `docs/audits/2026-10-02_mpu_diagonal_circuits.tex`. -/
+proof of Lemma 1 of TNLean `docs/audits/2026-10-02_mpu_diagonal_circuits.tex`. -/
 theorem eq_zero_or_eq_zero_of_three_unit_affine_values (a b u v w : ℂ)
     (hu : Complex.normSq u = 1) (hv : Complex.normSq v = 1)
     (hw : Complex.normSq w = 1) (huv : u ≠ v) (huw : u ≠ w) (hvw : v ≠ w)
@@ -183,13 +175,13 @@ theorem eq_zero_or_eq_zero_of_three_unit_affine_values (a b u v w : ℂ)
       (star_injective.ne huv) (star_injective.ne huw) (star_injective.ne hvw)
     all_goals
       simp only [mul_assoc, Complex.star_def]
-      nlinarith
+      linarith
   simpa using mul_eq_zero.mp hlin
 
 /-- For a unit-modulus factorization `a i + b i * t j`, either every row has only one
 nonzero coefficient, or the unit-circle parameter `t` takes at most two values.
 This is the geometric step in the exact diagonal rank-two circuit argument in
-`docs/audits/2026-10-02_mpu_diagonal_circuits.tex`, Lemma 1. It does not itself
+TNLean `docs/audits/2026-10-02_mpu_diagonal_circuits.tex`, Lemma 1. It does not itself
 assert a quantum-circuit implementation. -/
 theorem unitCircle_factorization_dichotomy {ι κ : Type*} [Nonempty κ] (a b : ι → ℂ) (t : κ → ℂ)
     (ht : ∀ j, Complex.normSq (t j) = 1)
@@ -278,7 +270,7 @@ lemma exists_window_le_norm_sum_mul_pow {K : ℕ} {μ : Fin K → ℂ}
     simpa [dist_eq_norm] using this
   have hWb' : ‖a‖ / ((C : ℝ) + 1) ≤ ‖W b‖ := by
     rw [div_le_iff₀ (by positivity)]
-    nlinarith [norm_nonneg (W b), NNReal.coe_nonneg C]
+    linarith [norm_nonneg (W b), NNReal.coe_nonneg C]
   by_contra hcon
   simp only [not_exists, not_le] at hcon
   have hlt : ‖W b‖ < ‖a‖ / ((C : ℝ) + 1) := by

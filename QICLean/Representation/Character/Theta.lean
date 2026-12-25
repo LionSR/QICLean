@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Character.Delta
+module
+
+public import QICLean.Representation.Character.Delta
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.Analysis.InnerProductSpace.Positive
 import QICLean.Analysis.Real.ComplexSqrt
-import Mathlib.LinearAlgebra.Eigenspace.Basic
 import QICLean.Representation.Character.DeltaPositive
 
 /-!
@@ -22,8 +25,8 @@ representation; it assumes neither unitarity nor semi-regularity.
 
 **Local fix (fourth-root normalization):** The source states `Θ⁴ = Δ`, although its Lemma 4.4
 defines `Δ` with the factor `|G|⁻¹`. With that definition, the exact identity is `Θ⁴ = |G| Δ`.
-This normalization correction is recorded in the TNLean note
-<https://sirui-lu.com/TNLean/paper-gaps/rmp_peps_quantum_double_g_isometry.pdf>.
+This normalization correction is recorded in
+`docs/paper-gaps/scp10_theta_fourth_power_normalization.tex`.
 
 Moved from TNLean, `TNLean/Algebra/RepresentationTheta.lean` and
 `TNLean/Algebra/RepresentationThetaSquared.lean` at commit `49b78ed821` (Apache-2.0).
@@ -39,6 +42,8 @@ Changes: the two modules are merged.
 Moved from TNLean, `TNLean/Algebra/RepresentationThetaPositive.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 noncomputable section
 open Module LinearMap
@@ -135,7 +140,7 @@ theorem thetaOperator_sq_apply_of_mem (ρ : Representation ℂ G V)
     (thetaOperator ρ ^ 2) v =
       (Real.sqrt ((S.toRepresentation.character 1).re /
         (characterMultiplicity ρ S.toRepresentation.character).re) : ℂ) • v := by
-  rw [pow_two, Module.End.mul_apply, thetaOperator_apply_of_mem ρ S hv,
+  rw [pow_two, mul_apply_eq_comp, thetaOperator_apply_of_mem ρ S hv,
     map_smul, thetaOperator_apply_of_mem ρ S hv, smul_smul, ← pow_two,
     Complex.ofReal_sqrt_sq _ (Real.sqrt_nonneg _)]
 

@@ -3,7 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+module
+
+public import QICLean.Channel.Entanglement.FiniteCopyDistillability
+public import QICLean.Channel.Entanglement.QubitRecurrence
+public import QICLean.Circuit.Model.Distillation
+import QICLean.Channel.Entanglement.LocalTensorCopies
 import QICLean.Channel.Entanglement.TwoQubitDistillability
 import QICLean.Circuit.Model.BipartiteCircuit
 
@@ -19,7 +24,7 @@ Piroli–Styliaris–Cirac 2021):
 1. local filter completion via `Matrix.PosSemidef.sqrt`,
 2. the 12-element finite isotropic twirl as a 2-round adaptive LOCC circuit,
 3. the bilateral even/odd parity measurement and one-step isotropic recurrence, and
-4. binary-tree recurrence purification on `2 ^ n` filtered copies.
+4. recurrence purification, each of whose `n` steps doubles the number of copies.
 
 ## Main results
 
@@ -32,6 +37,8 @@ Piroli–Styliaris–Cirac 2021):
   success branch yields a positive multiple of an isotropic two-qubit state of fidelity above any
   prescribed threshold below `1`.
 -/
+
+@[expose] public section
 
 open Filter Matrix ManyBody QuantumInfo Topology
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker NNReal ENNReal
@@ -267,60 +274,6 @@ private theorem succMap_tensorTwo (P : PostselectedCircuit A B Aout Bout)
   ext ⟨xA, xB⟩ ⟨yA, yB⟩
   simp [bipartiteCopies_apply, Fin.prod_univ_two, finTwoFunEquivProd]
 
-private noncomputable def iterBinary
-    (step : PostselectedCircuit (Fin 2 → A) (Fin 2 → B) A B) :
-    (n : ℕ) → PostselectedCircuit (Fin (2 ^ n) → A) (Fin (2 ^ n) → B) A B
-  | 0 =>
-    { circuit := bipartiteReindexCircuit (Equiv.funUnique (Fin 1) A) (Equiv.funUnique (Fin 1) B)
-      isTP := forall_isTP_bipartiteReindexCircuit _ _
-      succ := fun _ ↦ True }
-  | n + 1 =>
-    let prev := iterBinary step n
-    let splitA : (Fin (2 ^ (n + 1)) → A) ≃ (Fin 2 → Fin (2 ^ n) → A) :=
-      (castCopiesEquiv (pow_succ' 2 n) A).trans (flattenCopiesEquiv 2 (2 ^ n) A)
-    let splitB : (Fin (2 ^ (n + 1)) → B) ≃ (Fin 2 → Fin (2 ^ n) → B) :=
-      (castCopiesEquiv (pow_succ' 2 n) B).trans (flattenCopiesEquiv 2 (2 ^ n) B)
-    (prev.tensorTwo.reindex splitA splitB (Equiv.refl _) (Equiv.refl _)).comp step
-
-private theorem succMap_iterBinary_zero
-    (step : PostselectedCircuit (Fin 2 → A) (Fin 2 → B) A B) (ρ : Matrix (A × B) (A × B) ℂ) :
-    (iterBinary step 0).succMap (bipartiteCopies (2 ^ 0) ρ) = ρ := by
-  have h1 : (iterBinary step 0).succMap (bipartiteCopies 1 ρ) =
-      ((bipartiteReindexCircuit (Equiv.funUnique (Fin 1) A)
-        (Equiv.funUnique (Fin 1) B)).toSeparableOperation KrausGate.ev).map
-        (bipartiteCopies 1 ρ) := by
-    simp [iterBinary, succMap, branchMap, branchOp]
-    rfl
-  change (iterBinary step 0).succMap (bipartiteCopies 1 ρ) = ρ
-  rw [h1, toSeparableOperation_map_bipartiteReindexCircuit, bipartiteCopies_one_eq_submatrix]
-  ext ⟨a, b⟩ ⟨c, d⟩
-  simp
-
-private theorem succMap_iterBinary_succ
-    (step : PostselectedCircuit (Fin 2 → A) (Fin 2 → B) A B) (n : ℕ)
-    (ρ : Matrix (A × B) (A × B) ℂ) :
-    (iterBinary step (n + 1)).succMap (bipartiteCopies (2 ^ (n + 1)) ρ) =
-      step.succMap (bipartiteCopies 2
-        ((iterBinary step n).succMap (bipartiteCopies (2 ^ n) ρ))) := by
-  dsimp only [iterBinary]
-  rw [succMap_comp, succMap_reindex]
-  have hsub :
-      (bipartiteCopies (2 ^ (n + 1)) ρ).submatrix
-        (Equiv.prodCongr ((castCopiesEquiv (pow_succ' 2 n) A).trans
-            (flattenCopiesEquiv 2 (2 ^ n) A)).symm
-          ((castCopiesEquiv (pow_succ' 2 n) B).trans
-            (flattenCopiesEquiv 2 (2 ^ n) B)).symm)
-        (Equiv.prodCongr ((castCopiesEquiv (pow_succ' 2 n) A).trans
-            (flattenCopiesEquiv 2 (2 ^ n) A)).symm
-          ((castCopiesEquiv (pow_succ' 2 n) B).trans
-            (flattenCopiesEquiv 2 (2 ^ n) B)).symm) =
-      bipartiteCopies 2 (bipartiteCopies (2 ^ n) ρ) := by
-    rw [bipartiteCopies_cast_eq_submatrix (pow_succ' 2 n) ρ, bipartiteCopies_mul_eq_submatrix]
-    ext ⟨xA, xB⟩ ⟨yA, yB⟩
-    simp
-  rw [hsub, succMap_tensorTwo]
-  rfl
-
 end PostselectedCircuit
 
 /-! ## Section 2: Concrete TP finite-round LOCC purification blocks -/
@@ -390,7 +343,7 @@ private theorem one_sub_scaled_filter_posSemidef {A : Type} [Fintype A] [Decidab
   rw [hexp, Complex.sub_re, ← Complex.ofReal_inv, Complex.re_ofReal_mul]
   have hbound : s⁻¹ * (star v ⬝ᵥ (Kᴴ * K) *ᵥ v).re ≤ (star v ⬝ᵥ v).re := by
     rw [inv_mul_le_iff₀ hs_pos]
-    nlinarith
+    linarith
   linarith
 
 private noncomputable abbrev localFilterKrausFamily {A : Type} [Fintype A] [DecidableEq A]
@@ -445,6 +398,28 @@ private noncomputable def postselectedLocalFilter {A B : Type}
       ((none : Option A), (none : Option B))
   decSucc := inferInstance
 
+private theorem succMap_onsite {A B Aout Bout : Type}
+    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+    [Fintype Aout] [DecidableEq Aout] [Fintype Bout] [DecidableEq Bout]
+    (KA : KrausFamily A Aout) (KB : KrausFamily B Bout)
+    (hTP : (Circuit.ofLayer (bipartiteOnsiteLayer KA KB)).Forall KrausGate.ev KrausFamily.IsTP)
+    (i : KA.Index) (j : KB.Index)
+    (dec : DecidablePred fun q : (Circuit.ofLayer (bipartiteOnsiteLayer KA KB)).Index ↦
+      bipartiteOnsiteIndexEquiv KA KB q.1 = (i, j)) (ρ : Matrix (A × B) (A × B) ℂ) :
+    (PostselectedCircuit.mk _ hTP
+      (fun q ↦ bipartiteOnsiteIndexEquiv KA KB q.1 = (i, j)) (decSucc := dec)).succMap ρ =
+      (KA.op i ⊗ₖ KB.op j) * ρ * (KA.op i ⊗ₖ KB.op j)ᴴ := by
+  classical
+  rw [PostselectedCircuit.succMap, Finset.sum_filter]
+  refine (sum_bipartiteOnsiteLayer_index KA KB _ (fun a b ↦ if (a, b) = (i, j) then
+    (KA.op a ⊗ₖ KB.op b) * ρ * (KA.op a ⊗ₖ KB.op b)ᴴ else 0) fun q ↦ ?_).trans ?_
+  · by_cases h : bipartiteOnsiteIndexEquiv KA KB q.1 = (i, j)
+    · rw [ite_eq_left h, ite_eq_left h, PostselectedCircuit.branchMap,
+        PostselectedCircuit.branchOp, partyKraus_bipartiteOnsiteLayer_false,
+        partyKraus_bipartiteOnsiteLayer_true]
+    · rw [ite_eq_right h, ite_eq_right h]
+  · rw [← Fintype.sum_prod_type', Fintype.sum_ite_eq']
+
 private theorem succMap_postselectedLocalFilter {A B : Type}
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     (K_A : Matrix (Fin 2) A ℂ) (K_B : Matrix (Fin 2) B ℂ)
@@ -452,49 +427,15 @@ private theorem succMap_postselectedLocalFilter {A B : Type}
     (postselectedLocalFilter K_A K_B).succMap ρ =
       (((filterScale K_A) ^ 2 * (filterScale K_B) ^ 2 : ℝ) : ℂ) •
         ((K_A ⊗ₖ K_B) * ρ * (K_A ⊗ₖ K_B)ᴴ) := by
-  let e : (bipartiteOnsiteLayer (localFilterKrausFamily K_A)
-      (localFilterKrausFamily K_B)).Index ≃ Option A × Option B :=
-    bipartiteOnsiteIndexEquiv (localFilterKrausFamily K_A) (localFilterKrausFamily K_B)
-  let q0 : (postselectedLocalFilter K_A K_B).circuit.Index := ⟨e.symm (none, none), ()⟩
-  rw [PostselectedCircuit.succMap, Finset.sum_filter, Finset.sum_eq_single q0]
-  · have hsucc : (postselectedLocalFilter K_A K_B).succ q0 := by
-      change e (e.symm (none, none)) = (none, none)
-      rw [Equiv.apply_symm_apply]
-    simp only [hsucc, ↓reduceIte]
-    have hA : ((postselectedLocalFilter K_A K_B).circuit.partyKraus KrausGate.ev q0 false :
-        Matrix (Fin 2) A ℂ) = (filterScale K_A : ℂ) • K_A := by
-      change (1 : Matrix (Fin 2) (Fin 2) ℂ) *
-        (bipartiteOnsiteLayer (localFilterKrausFamily K_A)
-          (localFilterKrausFamily K_B)).siteKraus KrausGate.ev (e.symm (none, none)) false = _
-      rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_false]
-      change (localFilterKrausFamily K_A).op (e (e.symm (none, none))).1 = _
-      simp only [Equiv.apply_symm_apply]
-    have hB : ((postselectedLocalFilter K_A K_B).circuit.partyKraus KrausGate.ev q0 true :
-        Matrix (Fin 2) B ℂ) = (filterScale K_B : ℂ) • K_B := by
-      change (1 : Matrix (Fin 2) (Fin 2) ℂ) *
-        (bipartiteOnsiteLayer (localFilterKrausFamily K_A)
-          (localFilterKrausFamily K_B)).siteKraus KrausGate.ev (e.symm (none, none)) true = _
-      rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_true]
-      change (localFilterKrausFamily K_B).op (e (e.symm (none, none))).2 = _
-      simp only [Equiv.apply_symm_apply]
-    simp only [PostselectedCircuit.branchMap, PostselectedCircuit.branchOp, hA, hB,
-      Matrix.smul_kronecker, Matrix.kronecker_smul, Matrix.conjTranspose_smul, Complex.star_def,
-      map_mul, Complex.conj_ofReal, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-    congr 1
-    push_cast
-    ring
-  · rintro ⟨i, u⟩ _ hne
-    have hnot : ¬ (postselectedLocalFilter K_A K_B).succ ⟨i, u⟩ := by
-      intro h
-      apply hne
-      have hi : i = e.symm (none, none) := by
-        apply e.injective
-        rw [Equiv.apply_symm_apply]
-        exact h
-      cases u
-      exact Sigma.ext hi HEq.rfl
-    simp only [hnot, ↓reduceIte]
-  · simp
+  refine (succMap_onsite (localFilterKrausFamily K_A) (localFilterKrausFamily K_B)
+    (postselectedLocalFilter K_A K_B).isTP none none _ ρ).trans ?_
+  change (((filterScale K_A : ℂ) • K_A) ⊗ₖ ((filterScale K_B : ℂ) • K_B)) * ρ *
+    (((filterScale K_A : ℂ) • K_A) ⊗ₖ ((filterScale K_B : ℂ) • K_B))ᴴ = _
+  simp only [Matrix.smul_kronecker, Matrix.kronecker_smul, Matrix.conjTranspose_smul,
+    Complex.star_def, map_mul, Complex.conj_ofReal, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+  congr 1
+  push_cast
+  ring
 
 private noncomputable abbrev twirlAliceKraus : KrausFamily (Fin 2) (Fin 2) where
   Index := Fin 3 × Fin 4
@@ -679,7 +620,7 @@ private theorem isTP_parityKrausFamily : parityKrausFamily.IsTP := by
   rw [Fintype.sum_bool]
   exact evenParityLocal_add_oddParityLocal_isTP
 
-private def postselectedEvenParity :
+private noncomputable def postselectedEvenParity :
     PostselectedCircuit (Fin 2 → Fin 2) (Fin 2 → Fin 2) (Fin 2) (Fin 2) where
   circuit := Circuit.ofLayer (bipartiteOnsiteLayer parityKrausFamily parityKrausFamily)
   isTP := ⟨forall_isTP_bipartiteOnsiteLayer isTP_parityKrausFamily isTP_parityKrausFamily,
@@ -691,44 +632,9 @@ private def postselectedEvenParity :
 private theorem succMap_postselectedEvenParity
     (σ : Matrix ((Fin 2 → Fin 2) × (Fin 2 → Fin 2)) ((Fin 2 → Fin 2) × (Fin 2 → Fin 2)) ℂ) :
     postselectedEvenParity.succMap σ = evenParityFilter.map σ := by
-  let e : (bipartiteOnsiteLayer parityKrausFamily parityKrausFamily).Index ≃ Bool × Bool :=
-    bipartiteOnsiteIndexEquiv parityKrausFamily parityKrausFamily
-  let q0 : postselectedEvenParity.circuit.Index := ⟨e.symm (true, true), ()⟩
-  rw [PostselectedCircuit.succMap, Finset.sum_filter, Finset.sum_eq_single q0]
-  · have hsucc : postselectedEvenParity.succ q0 := by
-      change e (e.symm (true, true)) = (true, true)
-      rw [Equiv.apply_symm_apply]
-    simp only [hsucc, ↓reduceIte]
-    have hA : (postselectedEvenParity.circuit.partyKraus KrausGate.ev q0 false :
-        Matrix (Fin 2) (Fin 2 → Fin 2) ℂ) = evenParityLocal := by
-      change (1 : Matrix (Fin 2) (Fin 2) ℂ) *
-        (bipartiteOnsiteLayer parityKrausFamily parityKrausFamily).siteKraus
-          KrausGate.ev (e.symm (true, true)) false = _
-      rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_false]
-      change parityKrausFamily.op (e (e.symm (true, true))).1 = _
-      simp only [Equiv.apply_symm_apply]
-    have hB : (postselectedEvenParity.circuit.partyKraus KrausGate.ev q0 true :
-        Matrix (Fin 2) (Fin 2 → Fin 2) ℂ) = evenParityLocal := by
-      change (1 : Matrix (Fin 2) (Fin 2) ℂ) *
-        (bipartiteOnsiteLayer parityKrausFamily parityKrausFamily).siteKraus
-          KrausGate.ev (e.symm (true, true)) true = _
-      rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_true]
-      change parityKrausFamily.op (e (e.symm (true, true))).2 = _
-      simp only [Equiv.apply_symm_apply]
-    simp [PostselectedCircuit.branchMap, PostselectedCircuit.branchOp, hA, hB, evenParityFilter,
-      SeparableOperation.map_single]
-  · rintro ⟨i, u⟩ _ hne
-    have hnot : ¬ postselectedEvenParity.succ ⟨i, u⟩ := by
-      intro h
-      apply hne
-      have hi : i = e.symm (true, true) := by
-        apply e.injective
-        rw [Equiv.apply_symm_apply]
-        exact h
-      cases u
-      exact Sigma.ext hi HEq.rfl
-    simp only [hnot, ↓reduceIte]
-  · simp
+  refine (succMap_onsite parityKrausFamily parityKrausFamily
+    postselectedEvenParity.isTP true true _ σ).trans ?_
+  rw [evenParityFilter, SeparableOperation.map_single]
 
 private noncomputable def postselectedRecurrenceStep :
     PostselectedCircuit (Fin 2 → Fin 2) (Fin 2 → Fin 2) (Fin 2) (Fin 2) :=
@@ -745,32 +651,6 @@ private theorem succMap_postselectedRecurrenceStep (f : ℝ) :
   congr 1
   push_cast
   ring
-
-private theorem exists_pos_smul_postselectedIterRecurrence (n : ℕ) (f : ℝ) :
-    ∃ s : ℝ, 0 < s ∧
-      (PostselectedCircuit.iterBinary postselectedRecurrenceStep n).succMap
-          (bipartiteCopies (2 ^ n) (isotropicState2 f)) =
-        (s : ℂ) • isotropicState2 (qubitRecurrence^[n] f) := by
-  induction n with
-  | zero =>
-    refine ⟨1, zero_lt_one, ?_⟩
-    rw [PostselectedCircuit.succMap_iterBinary_zero]
-    simp
-  | succ n ih =>
-    rcases ih with ⟨s, hs, hmap⟩
-    refine ⟨s ^ 2 * (qubitRecurrenceDenom (qubitRecurrence^[n] f) / 18),
-      mul_pos (sq_pos_of_pos hs) (div_pos (qubitRecurrenceDenom_pos _) (by norm_num)), ?_⟩
-    rw [PostselectedCircuit.succMap_iterBinary_succ, hmap]
-    have hsmul : bipartiteCopies 2 ((s : ℂ) • isotropicState2 (qubitRecurrence^[n] f)) =
-        ((s : ℂ) ^ 2) • bipartiteCopies 2 (isotropicState2 (qubitRecurrence^[n] f)) := by
-      ext ⟨xA, xB⟩ ⟨yA, yB⟩
-      simp [bipartiteCopies_apply, Fin.prod_univ_two, sq]
-      ring
-    rw [hsmul, PostselectedCircuit.succMap_smul, succMap_postselectedRecurrenceStep, smul_smul,
-      Function.iterate_succ_apply']
-    congr 1
-    push_cast
-    ring
 
 /-! ## Section 3: Public constructive finite-round LOCC theorems -/
 
@@ -861,90 +741,43 @@ theorem exists_finiteRoundLOCC_isotropic_gt_of_isNDistillable
     dsimp only [α]
     push_cast
     ring
-  have hblock : ∀ k : ℕ,
-      ∃ (Q : PostselectedCircuit (Fin (2 ^ k * N) → A) (Fin (2 ^ k * N) → B)
-          (Fin (2 ^ k) → Fin 2) (Fin (2 ^ k) → Fin 2)),
-        Q.succMap (bipartiteCopies (2 ^ k * N) ρ) =
-          bipartiteCopies (2 ^ k) (P0.succMap (bipartiteCopies N ρ)) := by
+  have hiter : ∀ k : ℕ, ∃ M : ℕ, 0 < M ∧
+      ∃ (P : PostselectedCircuit (Fin M → A) (Fin M → B) (Fin 2) (Fin 2)) (s : ℝ), 0 < s ∧
+        P.succMap (bipartiteCopies M ρ) = (s : ℂ) • isotropicState2 (qubitRecurrence^[k] F) := by
     intro k
     induction k with
-    | zero =>
-      refine ⟨P0.reindex
-        (castCopiesEquiv (one_mul N) A) (castCopiesEquiv (one_mul N) B)
-        (Equiv.funUnique (Fin 1) (Fin 2)).symm (Equiv.funUnique (Fin 1) (Fin 2)).symm, ?_⟩
-      rw [PostselectedCircuit.succMap_reindex]
-      have hsub : (bipartiteCopies (2 ^ 0 * N) ρ).submatrix
-          (Equiv.prodCongr (castCopiesEquiv (one_mul N) A).symm
-            (castCopiesEquiv (one_mul N) B).symm)
-          (Equiv.prodCongr (castCopiesEquiv (one_mul N) A).symm
-            (castCopiesEquiv (one_mul N) B).symm) = bipartiteCopies N ρ := by
-        change (bipartiteCopies (1 * N) ρ).submatrix
-          (Equiv.prodCongr (castCopiesEquiv (one_mul N) A).symm
-            (castCopiesEquiv (one_mul N) B).symm)
-          (Equiv.prodCongr (castCopiesEquiv (one_mul N) A).symm
-            (castCopiesEquiv (one_mul N) B).symm) = bipartiteCopies N ρ
-        rw [bipartiteCopies_cast_eq_submatrix (one_mul N) ρ]
-        ext ⟨xA, xB⟩ ⟨yA, yB⟩; simp
-      rw [hsub]
-      ext ⟨xA, xB⟩ ⟨yA, yB⟩
-      simp [bipartiteCopies_apply]
+    | zero => exact ⟨N, hN, P0, _, mul_pos hα_pos htr, hP0_map⟩
     | succ k ih =>
-      obtain ⟨Qk, hQk⟩ := ih
-      have hmul : 2 ^ (k + 1) * N = 2 * (2 ^ k * N) := by ring
-      let splitInA : (Fin (2 ^ (k + 1) * N) → A) ≃ (Fin 2 → Fin (2 ^ k * N) → A) :=
-        (castCopiesEquiv hmul A).trans (flattenCopiesEquiv 2 (2 ^ k * N) A)
-      let splitInB : (Fin (2 ^ (k + 1) * N) → B) ≃ (Fin 2 → Fin (2 ^ k * N) → B) :=
-        (castCopiesEquiv hmul B).trans (flattenCopiesEquiv 2 (2 ^ k * N) B)
-      let mergeOutA : (Fin 2 → Fin (2 ^ k) → Fin 2) ≃ (Fin (2 ^ (k + 1)) → Fin 2) :=
-        (flattenCopiesEquiv 2 (2 ^ k) (Fin 2)).symm.trans (castCopiesEquiv (pow_succ' 2 k) _).symm
-      let mergeOutB : (Fin 2 → Fin (2 ^ k) → Fin 2) ≃ (Fin (2 ^ (k + 1)) → Fin 2) :=
-        (flattenCopiesEquiv 2 (2 ^ k) (Fin 2)).symm.trans (castCopiesEquiv (pow_succ' 2 k) _).symm
-      refine ⟨Qk.tensorTwo.reindex splitInA splitInB mergeOutA mergeOutB, ?_⟩
-      rw [PostselectedCircuit.succMap_reindex]
-      have hsub : (bipartiteCopies (2 ^ (k + 1) * N) ρ).submatrix
-          (Equiv.prodCongr splitInA.symm splitInB.symm)
-          (Equiv.prodCongr splitInA.symm splitInB.symm) =
-          bipartiteCopies 2 (bipartiteCopies (2 ^ k * N) ρ) := by
-        rw [bipartiteCopies_cast_eq_submatrix hmul ρ, bipartiteCopies_mul_eq_submatrix]
-        ext ⟨xA, xB⟩ ⟨yA, yB⟩; simp [splitInA, splitInB]
-      rw [hsub, PostselectedCircuit.succMap_tensorTwo, hQk]
-      rw [bipartiteCopies_cast_eq_submatrix (pow_succ' 2 k) (P0.succMap (bipartiteCopies N ρ)),
-        bipartiteCopies_mul_eq_submatrix]
-      ext ⟨xA, xB⟩ ⟨yA, yB⟩
-      simp [mergeOutA, mergeOutB]
-  obtain ⟨Qn, hQn⟩ := hblock n
-  let P := Qn.comp (PostselectedCircuit.iterBinary postselectedRecurrenceStep n)
-  obtain ⟨s, hs, hiter⟩ := exists_pos_smul_postselectedIterRecurrence n F
-  set p : ℝ := (α * τ.trace.re) ^ (2 ^ n) * s
-  have hp_pos : 0 < p := mul_pos (pow_pos (mul_pos hα_pos htr) _) hs
-  have hPmap : P.succMap (bipartiteCopies (2 ^ n * N) ρ) =
-      (p : ℂ) • isotropicState2 (qubitRecurrence^[n] F) := by
-    rw [PostselectedCircuit.succMap_comp, hQn, hP0_map]
-    have hsmul :
-        bipartiteCopies (2 ^ n) (((α * τ.trace.re : ℝ) : ℂ) • isotropicState2 F) =
-          (((α * τ.trace.re : ℝ) : ℂ) ^ (2 ^ n)) •
-            bipartiteCopies (2 ^ n) (isotropicState2 F) := by
-      ext ⟨xA, xB⟩ ⟨yA, yB⟩
-      simp [bipartiteCopies_apply, Matrix.smul_apply, smul_eq_mul, Finset.prod_mul_distrib]
-    rw [hsmul, PostselectedCircuit.succMap_smul, hiter, smul_smul]
-    congr 1
-    dsimp only [p]
-    push_cast
-    ring
+      obtain ⟨M, hM, P, s, hs, hP⟩ := ih
+      refine ⟨2 * M, by positivity,
+        (P.tensorTwo.reindex ((castCopiesEquiv rfl A).trans (flattenCopiesEquiv 2 M A))
+          ((castCopiesEquiv rfl B).trans (flattenCopiesEquiv 2 M B))
+          (Equiv.refl _) (Equiv.refl _)).comp postselectedRecurrenceStep,
+        s ^ 2 * (qubitRecurrenceDenom (qubitRecurrence^[k] F) / 18),
+        mul_pos (sq_pos_of_pos hs) (div_pos (qubitRecurrenceDenom_pos _) (by norm_num)), ?_⟩
+      rw [PostselectedCircuit.succMap_comp, PostselectedCircuit.succMap_reindex,
+        bipartiteCopies_submatrix_cast_flatten_symm rfl ρ, PostselectedCircuit.succMap_tensorTwo,
+        hP, bipartiteCopies_smul, Equiv.refl_symm, Equiv.prodCongr_refl_refl,
+        Equiv.coe_refl, submatrix_id_id,
+        PostselectedCircuit.succMap_smul, succMap_postselectedRecurrenceStep, smul_smul,
+        Function.iterate_succ_apply']
+      push_cast
+      rfl
+  obtain ⟨M, hM, P, p, hp_pos, hPmap⟩ := hiter n
   have hp_le : p ≤ 1 := by
-    have hfail_psd : (P.failMap (bipartiteCopies (2 ^ n * N) ρ)).PosSemidef := by
+    have hfail_psd : (P.failMap (bipartiteCopies M ρ)).PosSemidef := by
       rw [PostselectedCircuit.failMap]
       refine Matrix.posSemidef_sum _ fun q _ ↦ ?_
-      exact (bipartiteCopies_posSemidef (2 ^ n * N) hρ).mul_mul_conjTranspose_same _
-    have hfail_nonneg : 0 ≤ (P.failMap (bipartiteCopies (2 ^ n * N) ρ)).trace.re :=
+      exact (bipartiteCopies_posSemidef M hρ).mul_mul_conjTranspose_same _
+    have hfail_nonneg : 0 ≤ (P.failMap (bipartiteCopies M ρ)).trace.re :=
       (Complex.nonneg_iff.mp hfail_psd.trace_nonneg).1
     have hsum_tr :=
-      congrArg Complex.re (P.trace_succMap_add_failMap (bipartiteCopies (2 ^ n * N) ρ))
+      congrArg Complex.re (P.trace_succMap_add_failMap (bipartiteCopies M ρ))
     rw [hPmap, Matrix.trace_smul, trace_isotropicState2, smul_eq_mul, mul_one,
       trace_bipartiteCopies_eq_one _ hρtr, Complex.add_re, Complex.ofReal_re,
       Complex.one_re] at hsum_tr
     linarith
-  exact ⟨2 ^ n * N, Nat.mul_pos (pow_pos two_pos n) hN, P.circuit, P.succ, P.decSucc,
+  exact ⟨M, hM, P.circuit, P.succ, P.decSucc,
     p, qubitRecurrence^[n] F, P.isTP, hp_pos, hp_le, hn, hfn_le, hPmap⟩
 
 end InternalRecurrence

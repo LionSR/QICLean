@@ -17,16 +17,57 @@ or the local dimensions.
 \section{Interactions and the Heisenberg picture}
 \label{sec:dynamics_interaction}
 
+\begin{definition}[Interaction for a family of local operators]
+    \label{def:dynamics_local_interaction}
+    \lean{ManyBody.LocalInteraction, ManyBody.LocalInteraction.hamiltonian,
+        ManyBody.LocalInteraction.neg_term, ManyBody.LocalInteraction.hamiltonian_neg,
+        ManyBody.LocalInteraction.termCentralizer,
+        ManyBody.LocalInteraction.mem_termCentralizer_iff}
+    \leanok
+    Let $\mathcal A(D)\subseteq\mathcal A$ be the operators localized in the finite
+    region $D$, for a family of subsets of an algebra $\mathcal A$ indexed by the
+    finite regions. An interaction with supports $T=(T_i)_{i\in I}$ is a family
+    $\Phi=(h_i)_{i\in I}$ with $h_i\in\mathcal A(T_i)$. When $I$ is finite, its
+    Hamiltonian is $H_\Phi=\sum_{i\in I}h_i$. If every $\mathcal A(D)$ is closed
+    under negation, $-\Phi=(-h_i)_i$ is an interaction with the same supports, and
+    $H_{-\Phi}=-H_\Phi$. The centralizer of the terms is the subalgebra of the
+    $a\in\mathcal A$ with $ah_i=h_ia$ for every $i$.
+\end{definition}
+
+\begin{lemma}[Locality of an interaction on a net]
+    \label{lem:dynamics_local_interaction}
+    \lean{ManyBody.LocalInteraction.hamiltonian_mem,
+        ManyBody.LocalInteraction.commute_term_of_disjoint,
+        ManyBody.LocalInteraction.commute_hamiltonian,
+        ManyBody.LocalInteraction.commute_hamiltonian_of_mem_region}
+    \leanok
+    \uses{def:dynamics_local_interaction, def:sites_local_net}
+    An operator commuting with every term commutes with $H_\Phi$. Let $\mathcal A(\cdot)$
+    be a net of local algebras.
+    \begin{enumerate}
+        \item If $T_i\subseteq D$ for every $i$, then $H_\Phi\in\mathcal A(D)$.
+        \item If $a\in\mathcal A(D)$ and $D\cap T_i=\varnothing$, then $ah_i=h_ia$.
+        \item If $a\in\mathcal A(D)$ commutes with every $h_i$ for which
+            $D\cap T_i\neq\varnothing$, then $a$ commutes with $H_\Phi$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    The first statement and the last item are sums of commutation relations of the
+    terms, and the terms with $T_i\cap D=\varnothing$ commute with $a$ because the
+    operators of disjoint regions commute. Item 1 holds since
+    $h_i\in\mathcal A(T_i)\subseteq\mathcal A(D)$.
+\end{proof}
+
 \begin{definition}[Interaction]
     \label{def:dynamics_interaction}
-    \lean{ManyBody.Interaction, ManyBody.Interaction.hamiltonian,
-        ManyBody.Interaction.neg_term, ManyBody.Interaction.hamiltonian_neg,
-        ManyBody.Interaction.isHermitian_hamiltonian}
+    \lean{ManyBody.Interaction, ManyBody.Interaction.isHermitian_hamiltonian}
     \leanok
-    \uses{thm:sites_supported_subalgebra}
+    \uses{thm:sites_supported_subalgebra, def:dynamics_local_interaction}
     Let $I$ be a set and let $T=(T_i)_{i\in I}$ be regions. An interaction with
     supports $T$ is a family $\Phi=(h_i)_{i\in I}$ of operators with
-    $h_i\in\mathcal A_{T_i}$. Several terms may share a support, and no term is
+    $h_i\in\mathcal A_{T_i}$, the case $\mathcal A(D)=\mathcal A_D$ of
+    Definition~\ref{def:dynamics_local_interaction}. Several terms may share a support, and no term is
     required to be Hermitian or bounded by a given constant. When $I$ is finite,
     the Hamiltonian of $\Phi$ is $H_\Phi=\sum_{i\in I}h_i$; it is Hermitian when
     every term is. The negated interaction $-\Phi=(-h_i)_i$ has the same
@@ -739,8 +780,8 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
 \begin{lemma}[Monotonicity and stabilization of graph balls]
     \label{lem:dynamics_graph_ball}
     \lean{ManyBody.graphBall_mono, ManyBody.notMem_graphBall_of_edist_eq_top,
-        ManyBody.coe_graphBall_eq_reachable_of_sup_dist_le,
-        ManyBody.exists_graphBall_eq_reachable}
+        ManyBody.componentFinset, ManyBody.mem_componentFinset,
+        ManyBody.graphBall_eq_componentFinset}
     \leanok
     \uses{def:dynamics_graph_ball}
     The balls $N_l(a)$ increase with $l$ and contain no site at infinite
@@ -1019,8 +1060,7 @@ $e^{itH'}e^{-itH}$.
 \begin{theorem}[Products of evolutions on disjoint regions]
     \label{thm:dynamics_disjoint_relative}
     \lean{ManyBody.disjointProjectedPropagator,
-        ManyBody.disjointProjectedPropagator_spec,
-        ManyBody.exists_disjoint_projected_propagator_approximation}
+        ManyBody.disjointProjectedPropagator_spec}
     \leanok
     \uses{def:dynamics_heisenberg, def:sites_region_expectation,
         thm:dynamics_projected_relative}
@@ -1448,32 +1488,18 @@ $2\sum_{j\in J}\lVert h_j\rVert$ (specializing to $2|J|$ for positive contractio
     first bound with $R=b$ gives $(1-bt)^{-1}=2$.
 \end{proof}
 
-\begin{theorem}[Commutators with positive terms]
+\begin{theorem}[Commutators with a positive matrix]
     \label{thm:positive_contraction_commutator}
-    \lean{Matrix.norm_commutator_le_of_nonneg,
-        ManyBody.Interaction.commutator_sum_eq_sum_filter_not_disjoint,
-        ManyBody.Interaction.norm_commutator_sum_le_card}
+    \lean{Matrix.norm_commutator_le_of_nonneg}
     \leanok
-    \uses{def:dynamics_interaction, thm:sites_supported_subalgebra}
     If $h\ge0$, then $\lVert hX-Xh\rVert\le\lVert h\rVert\,\lVert X\rVert$ for every
-    square matrix $X$. For the terms $h_i$ of an interaction with supports $T$, a finite
-    set $s$ of indices and $O\in\mathcal A_S$,
-    \begin{align}
-        \Bigl[\sum_{i\in s}h_i,O\Bigr]=\sum_{i\in s,\,T_i\cap S\neq\emptyset}[h_i,O].
-    \end{align}
-    Consequently, if $0\le h_i\le1$ for every $i$, then
-    \begin{align}
-        \Bigl\lVert\Bigl[\sum_{i\in s}h_i,O\Bigr]\Bigr\rVert
-        \le\bigl|\{i\in s:T_i\cap S\neq\emptyset\}\bigr|\,\lVert O\rVert.
-    \end{align}
+    square matrix $X$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:sites_supported_commute}
     The matrix $h-\tfrac12\lVert h\rVert$ is self-adjoint with
     $-\tfrac12\lVert h\rVert\le h-\tfrac12\lVert h\rVert\le\tfrac12\lVert h\rVert$, so
     its norm is at most $\tfrac12\lVert h\rVert$, and
-    $[h,X]=[h-\tfrac12\lVert h\rVert,X]$. Terms whose support misses $S$ commute with
-    $O$, and a positive contraction has norm at most $1$.
+    $[h,X]=[h-\tfrac12\lVert h\rVert,X]$.
 \end{proof}
 
 \begin{theorem}[Commutator growth for bounded support and degree]
@@ -1481,8 +1507,7 @@ $2\sum_{j\in J}\lVert h_j\rVert$ (specializing to $2|J|$ for positive contractio
     \lean{Finset.sum_filter_not_disjoint_le,
         ManyBody.Interaction.exists_commutator_iterate_decomposition,
         ManyBody.Interaction.norm_commutator_iterate_le_prod,
-        ManyBody.Interaction.norm_commutator_iterate_le_weighted,
-        ManyBody.Interaction.norm_commutator_iterate_le}
+        ManyBody.Interaction.norm_commutator_iterate_le_weighted}
     \leanok
     \uses{def:dynamics_interaction, def:gaussian_commutator_operator,
         thm:sites_supported_subalgebra, thm:positive_contraction_commutator}
@@ -1499,10 +1524,8 @@ $2\sum_{j\in J}\lVert h_j\rVert$ (specializing to $2|J|$ for positive contractio
     \end{align}
     In particular, if $O$ is supported on at most $k$ sites, then
     \begin{align}
-        \lVert\operatorname{ad}_H^m(O)\rVert\le(gk)^m\,m!\,\lVert O\rVert,
+        \lVert\operatorname{ad}_H^m(O)\rVert\le(gk)^m\,m!\,\lVert O\rVert.
     \end{align}
-    which specializes to positive contractions $0\le h_i\le1$ with every site in $T_i$
-    for at most $g\in\N$ indices $i\in s$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:sites_supported_mono, lem:sites_supported_commute}
@@ -1517,8 +1540,7 @@ $2\sum_{j\in J}\lVert h_j\rVert$ (specializing to $2|J|$ for positive contractio
     $\lVert[h_i,Y]\rVert\le\lVert h_i\rVert\,\lVert Y\rVert$ by
     Theorem~\ref{thm:positive_contraction_commutator}. For the second bound take for
     $E$ the indices with $T_i$ meeting the support of $O$: then $R\le gk$, and
-    $\prod_{j<m}(gk+jgk)=(gk)^m\,m!$; when $0\le h_i\le1$ every term has norm at most
-    $1$, so a count degree $g\in\N$ gives norm-weighted degree $g$.
+    $\prod_{j<m}(gk+jgk)=(gk)^m\,m!$.
 \end{proof}
 
 \begin{theorem}[The Hadamard bound]

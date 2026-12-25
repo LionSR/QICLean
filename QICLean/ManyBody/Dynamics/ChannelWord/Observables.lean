@@ -3,21 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.SpectatorSiteExpectation
-import QICLean.ManyBody.Dynamics.ChannelWord.WeightedRow
+module
+
+public import QICLean.ManyBody.Dynamics.ChannelWord.WeightedRow
 
 /-!
 # Observables evolved along finite words of physical channels
 
-A list of event labels is read chronologically: appending a label applies its
-actual spectator root channel to the current observable. Positive contraction
-effects give uniform operator-norm and site-oscillation bounds. The summed
-append increments are controlled by the existing graph-ball event kernel,
-evaluated at that same evolved observable.
-
-At the empty word, `siteOscillation_le_support_indicator` supplies the initial
-support bound directly. No new word type, abstract recurrence, or Poisson
-growth estimate is introduced here.
+A list of event labels is read chronologically: appending a label applies its spectator root
+channel to the current observable. The evolution along a word of positive contractions does not
+increase the operator norm.
 
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `09-amplification.tex`, lines 139–173, at revision
@@ -25,9 +20,7 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
+@[expose] public section
 
 open QuantumCircuit Matrix
 open scoped BigOperators Matrix.Norms.L2Operator MatrixOrder ComplexOrder
@@ -84,42 +77,5 @@ theorem norm_spectatorRootChannelWord_le
   | cons i w ih =>
     exact (ih (spectatorRootChannel (k i) B)).trans
       (norm_spectatorRootChannel_le (hk₀ i) (hk₁ i) B)
-
-/-- The physical oscillations are nonnegative and uniformly bounded by twice
-the initial operator norm, without Hermiticity. Source: area law,
-`09-amplification.tex`, lines 127 and 161–173. -/
-theorem siteOscillation_spectatorRootChannelWord_bounds
-    (k : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ)
-    (hk₀ : ∀ i, 0 ≤ k i) (hk₁ : ∀ i, k i ≤ 1) (w : List κ) (y : ι)
-    (B : Matrix ((ι → Fin q) × Aux) ((ι → Fin q) × Aux) ℂ) :
-    0 ≤ siteOscillation q y (spectatorRootChannelWord k w B) ∧
-      siteOscillation q y (spectatorRootChannelWord k w B) ≤ 2 * ‖B‖ := by
-  refine ⟨siteOscillation_nonneg y _, (siteOscillation_le_two_mul_norm y _).trans ?_⟩
-  exact mul_le_mul_of_nonneg_left (norm_spectatorRootChannelWord_le k hk₀ hk₁ w B)
-    (by norm_num)
-
-open Classical in
-/-- The literal summed append increments of the actual evolved observable are
-dominated by the graph-ball event kernel at that observable. Source: area law,
-`09-amplification.tex`, lines 139–173. -/
-theorem sum_siteOscillation_spectatorRootChannelWord_append_sub_le_graphChannelEventKernel
-    [Fintype κ] [NeZero q]
-    (G : SimpleGraph ι) (a : κ → ι) (k : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ)
-    (hk₀ : ∀ i, 0 ≤ k i) (hk₁ : ∀ i, k i ≤ 1)
-    (hk : ∀ i, k i ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-        (Finset.univ.filter fun x ↦ G.Reachable (a i) x))
-    {C c α : ℝ} (hC : 0 ≤ C) (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1)
-    (N : ℕ) (hN : ∀ i, Finset.univ.sup (G.dist (a i)) ≤ N)
-    (hε : ∀ i l, l ≤ N → ‖k i - ManyBody.regionExpectation (ManyBody.graphBall G (a i) l) (k i)‖ ≤
-      C * Real.exp (-(c * (l : ℝ) ^ α)))
-    (w : List κ) (y : ι)
-    (B : Matrix ((ι → Fin q) × Aux) ((ι → Fin q) × Aux) ℂ) :
-    (∑ i, (siteOscillation q y (spectatorRootChannelWord k (w ++ [i]) B) -
-      siteOscillation q y (spectatorRootChannelWord k w B))) ≤
-      ∑ z, graphChannelEventKernel G a (2 * (2 + 8 * Real.sqrt C * Real.exp (c / 2)))
-        (c / 2) α N y z * siteOscillation q z (spectatorRootChannelWord k w B) := by
-  simpa only [spectatorRootChannelWord_append_singleton] using
-    sum_siteOscillation_spectatorRootChannel_sub_le_graphChannelEventKernel
-      G a k hk₀ hk₁ hk hC hc hα hα₁ N hN hε y (spectatorRootChannelWord k w B)
 
 end ManyBody

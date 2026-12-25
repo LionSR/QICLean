@@ -3,17 +3,22 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Polynomial moments and tails of stretched exponentials
 
 Every polynomial moment of a stretched exponential with positive rate and positive
-exponent is summable. Splitting the rate in half gives an explicit tail bound by
-the full half-rate moment times a stretched exponential at the cutoff.
+exponent is summable, and its sum over the shells of a square lattice beyond a radius
+`r₀` is at most an explicit constant times `e^{-(c/2) r₀^α}`.
 
 These independently written scalar estimates support the shell sums in the
 area-law manuscript, `09-amplification.tex`, lines 141–159 and 187–212, pinned at
@@ -22,9 +27,13 @@ or assert the full amplification theorem.
 
 ## Main results
 
+* `Real.summable_nat_pow_mul_exp_neg_mul_rpow`: summability of every polynomial moment.
+* `Real.sum_shell_le`: the shell sum, with the constant `Real.shellSeriesConstant`.
 * `Real.eventually_iid_tail_error_le_half`: an eventual numerical threshold for independent-copy
   tails.
 -/
+
+@[expose] public section
 
 section StretchedExponentialSummability
 
@@ -67,45 +76,6 @@ theorem summable_nat_pow_mul_exp_neg_mul_rpow (p : ℕ) {c α : ℝ}
       congr 2
       ring
 
-/-- The full moment is at least one, from its radius-zero term. -/
-theorem one_le_tsum_nat_pow_mul_exp_neg_mul_rpow (p : ℕ) {c α : ℝ}
-    (hc : 0 < c) (hα : 0 < α) :
-    1 ≤ ∑' n : ℕ, (1 + (n : ℝ)) ^ p * exp (-c * (n : ℝ) ^ α) := by
-  simpa [zero_rpow hα.ne'] using
-    (summable_nat_pow_mul_exp_neg_mul_rpow p hc hα).le_tsum 0 (fun _ _ => by positivity)
-
-/-- The tail beyond a nonnegative real cutoff is bounded by the full half-rate
-moment times the half-rate stretched exponential at that cutoff. -/
-theorem tsum_nat_pow_mul_exp_neg_mul_rpow_tail_le (p : ℕ) {c α r : ℝ}
-    (hc : 0 < c) (hα : 0 < α) (hr : 0 ≤ r) :
-    (∑' n : {n : ℕ // r ≤ (n : ℝ)},
-      (1 + (n.val : ℝ)) ^ p * exp (-c * (n.val : ℝ) ^ α)) ≤
-      (∑' n : ℕ, (1 + (n : ℝ)) ^ p * exp (-(c / 2) * (n : ℝ) ^ α)) *
-        exp (-(c / 2) * r ^ α) := by
-  have hfull := summable_nat_pow_mul_exp_neg_mul_rpow p hc hα
-  have hhalf := summable_nat_pow_mul_exp_neg_mul_rpow p (half_pos hc) hα
-  calc
-    (∑' n : {n : ℕ // r ≤ (n : ℝ)},
-        (1 + (n.val : ℝ)) ^ p * exp (-c * (n.val : ℝ) ^ α)) ≤
-        ∑' n : ℕ, (1 + (n : ℝ)) ^ p * exp (-(c / 2) * (n : ℝ) ^ α) *
-          exp (-(c / 2) * r ^ α) := by
-      refine Summable.tsum_le_tsum_of_inj Subtype.val Subtype.val_injective
-        (fun _ _ => by positivity) (fun n => ?_) (hfull.subtype _) (hhalf.mul_right _)
-      have hrn := rpow_le_rpow hr n.property hα.le
-      calc
-        (1 + (n.val : ℝ)) ^ p * exp (-c * (n.val : ℝ) ^ α) =
-            ((1 + (n.val : ℝ)) ^ p * exp (-(c / 2) * (n.val : ℝ) ^ α)) *
-              exp (-(c / 2) * (n.val : ℝ) ^ α) := by
-          rw [mul_assoc, ← exp_add]
-          congr 2
-          ring
-        _ ≤ (1 + (n.val : ℝ)) ^ p * exp (-(c / 2) * (n.val : ℝ) ^ α) *
-            exp (-(c / 2) * r ^ α) := by
-          apply mul_le_mul_of_nonneg_left _ (by positivity)
-          apply exp_le_exp.mpr
-          exact mul_le_mul_of_nonpos_left hrn (by linarith)
-    _ = _ := tsum_mul_right
-
 end Real
 
 open scoped Nat
@@ -134,7 +104,7 @@ theorem one_add_pow_mul_exp_neg_rpow_le {b α : ℝ} (hb : 0 < b) (hα : 0 < α)
   rcases le_total u 1 with h1 | h1
   · have : (u + 1) ^ k ≤ 2 ^ k := pow_le_pow_left₀ (by linarith) (by linarith) k
     have he1 : Real.exp (-(b * u ^ α)) ≤ 1 :=
-      Real.exp_le_one_iff.mpr (by have := Real.rpow_nonneg hu α; nlinarith)
+      Real.exp_le_one_iff.mpr (by have := Real.rpow_nonneg hu α; nlinarith only [hb, this])
     calc (u + 1) ^ k * Real.exp (-(b * u ^ α)) ≤ 2 ^ k * 1 :=
           mul_le_mul this he1 he.le (by positivity)
       _ ≤ 2 ^ k * max 1 (m ! / b ^ m) := by gcongr; exact le_max_left _ _
@@ -192,7 +162,6 @@ theorem sum_shell_le {c α : ℝ} (hc : 0 < c) (hα : 0 < α) (r₀ N : ℕ) :
     have := (summable_nat_add_iff 1).mpr (Real.summable_one_div_nat_pow.mpr one_lt_two)
     simpa using this
   set S := ∑' d : ℕ, 1 / ((d : ℝ) + 1) ^ 2
-  have hS : 0 ≤ S := tsum_nonneg fun d : ℕ => (by positivity : (0 : ℝ) ≤ 1 / ((d : ℝ) + 1) ^ 2)
   have hterm : ∀ d : ℕ, ((d : ℝ) + 1) ^ 2 * Real.exp (-(c * ((max r₀ (d / 2) : ℕ) : ℝ) ^ α)) ≤
       Real.exp (-(c / 2 * (r₀ : ℝ) ^ α)) * (16 * M * (1 / ((d : ℝ) + 1) ^ 2)) := by
     intro d
@@ -207,7 +176,7 @@ theorem sum_shell_le {c α : ℝ} (hc : 0 < c) (hα : 0 < α) (r₀ N : ℕ) :
         Real.exp (-(c / 2 * (r₀ : ℝ) ^ α)) * Real.exp (-(c / 2 * (u : ℝ) ^ α)) := by
       rw [← Real.exp_add]
       refine Real.exp_le_exp.mpr ?_
-      nlinarith
+      nlinarith only [hc, hmax]
     have hdu : (d : ℝ) + 1 ≤ 2 * ((u : ℝ) + 1) := by
       have : d ≤ 2 * u + 1 := by omega
       have : (d : ℝ) ≤ 2 * u + 1 := by exact_mod_cast this
@@ -243,17 +212,6 @@ theorem sum_shell_le {c α : ℝ} (hc : 0 < c) (hα : 0 < α) (r₀ N : ℕ) :
         gcongr
         exact hsum.sum_le_tsum _ fun d _ => by positivity
     _ = 16 * M * S * Real.exp (-(c / 2 * (r₀ : ℝ) ^ α)) := by ring
-
-/-- **The volume-free series** (`eq:quasilocal-volume-free`, `03-quasilocal.tex`,
-lines 457–478): for `0 < α ≤ 1` and `c > 0` there is `A ≥ 0`, depending only on `c` and
-`α`, such that for every `r₀` and every finite range of distances,
-`∑_{d < N} (d + 1)² e^{-c max {r₀, ⌊d/2⌋}^α} ≤ A e^{-(c/2) r₀^α}`. -/
-theorem exists_sum_shell_le {c α : ℝ} (hc : 0 < c) (hα : 0 < α) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∀ r₀ N : ℕ,
-      ∑ d ∈ Finset.range N, ((d : ℝ) + 1) ^ 2 *
-          Real.exp (-(c * ((max r₀ (d / 2) : ℕ) : ℝ) ^ α)) ≤
-        A * Real.exp (-(c / 2 * (r₀ : ℝ) ^ α)) :=
-  ⟨_, shellSeriesConstant_nonneg c α, sum_shell_le hc hα⟩
 
 end Real
 

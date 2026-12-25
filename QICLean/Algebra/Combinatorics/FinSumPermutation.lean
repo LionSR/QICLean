@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Data.Fintype.BigOperators
 
 /-!
@@ -17,6 +21,8 @@ that product by an explicit equivalence, and unfolds the sums again.
 Moved from TNLean, `TNLean/Algebra/FinSumPermutation.lean` at commit `49b78ed821`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

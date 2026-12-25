@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Gate.ExactSubspaceAmplification
+module
+
+public import QICLean.Circuit.Gate.ExactSubspaceAmplification
+public import Mathlib.Tactic.Linarith
 import QICLean.Analysis.Real.ComplexSqrt
 import Mathlib.LinearAlgebra.Matrix.DotProduct
 import Mathlib.LinearAlgebra.Matrix.Hermitian
-import Mathlib.Tactic.Linarith
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Exact amplification from a uniform postselection probability
@@ -27,6 +30,8 @@ TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 The declarations are ported from `TNLean/Circuit/UniformPostselection.lean` at commit
 `4150a33bacefe5ca311874b20cc4b90237fa447e` (Apache-2.0), with statements and names unchanged.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 
@@ -91,7 +96,7 @@ theorem uniformPostselection_decomposition (V : Matrix n m ℂ) (P : Matrix n n 
     let H := postselectionFailure V P p
     Gᴴ * G = 1 ∧ Hᴴ * H = 1 ∧ Gᴴ * H = 0 ∧ P * G = G ∧ P * H = 0 ∧
       (p : ℂ) • G + (Real.sqrt (1 - p ^ 2) : ℂ) • H = V := by
-  have hdef : 0 < 1 - p ^ 2 := by nlinarith
+  have hdef : 0 < 1 - p ^ 2 := by nlinarith only [hp, hp1]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact normalized_projection_gram V P hP p hp.ne' hprob
   · apply normalized_projection_gram V (1 - P) hP.one_sub
@@ -172,7 +177,7 @@ private lemma exact_amplification_angle_bounds (ℓ : ℕ) (hℓ : 0 < ℓ) :
       Real.pi / (4 * (ℓ : ℝ) + 2) < Real.pi / 2 := by
   refine ⟨by positivity, ?_⟩
   apply (div_lt_div_iff₀ (by positivity) (by norm_num : (0 : ℝ) < 2)).mpr
-  nlinarith [Real.pi_pos, (Nat.cast_pos.mpr hℓ : 0 < (ℓ : ℝ))]
+  nlinarith only [Real.pi_pos, (Nat.cast_pos.mpr hℓ : 0 < (ℓ : ℝ))]
 
 /-- A prescribed uniform success amplitude is amplified exactly, without
 assuming separate success or failure isometries.

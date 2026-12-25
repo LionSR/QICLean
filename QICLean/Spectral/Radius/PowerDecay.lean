@@ -3,12 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Analysis.Normed.Group.Continuity
+public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Normed.Algebra.GelfandFormula
-import Mathlib.Analysis.Normed.Group.Continuity
-import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
-import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+import Mathlib.Analysis.LocallyConvex.SeparatingDual
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-!
 # Power decay below spectral radius one
@@ -27,8 +35,9 @@ strictly below one converge to zero.  This follows from Gelfand's formula
 - `geometric_apply_bound_of_spectralRadius_lt_one`
 - `spectralRadius_lt_one_of_eigenvalues_lt_one`
 - `uniform_eigenvalue_gap_of_finite_lt_one`
-- `uniform_eigenvalue_gap_of_finiteDimensional_lt_one`
 -/
+
+@[expose] public section
 
 open scoped ENNReal NNReal
 
@@ -157,13 +166,3 @@ theorem uniform_eigenvalue_gap_of_finite_lt_one
       Finset.mem_image.mpr ⟨μ, hSfin.mem_toFinset.mpr hμS, rfl⟩
     linarith [Finset.le_max' norms ‖μ‖ hμ_norm_mem]
   · exact ⟨1, one_pos, fun μ hμ hne => absurd ⟨μ, hμ, hne⟩ hS⟩
-
-/-- A finite-dimensional endomorphism whose non-unit eigenvalues have modulus below one
-has a uniform eigenvalue gap. -/
-theorem uniform_eigenvalue_gap_of_finiteDimensional_lt_one
-    {K V : Type*} [NormedField K] [AddCommGroup V] [Module K V]
-    [FiniteDimensional K V]
-    {E : V →ₗ[K] V}
-    (hlt : ∀ μ, Module.End.HasEigenvalue E μ → μ ≠ 1 → ‖μ‖ < 1) :
-    ∃ δ > 0, ∀ μ, Module.End.HasEigenvalue E μ → μ ≠ 1 → ‖μ‖ ≤ 1 - δ :=
-  uniform_eigenvalue_gap_of_finite_lt_one (Module.End.finite_hasEigenvalue E) hlt

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Optimizer
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Optimizer
 
 /-!
 # Nested products of filters
@@ -25,6 +27,8 @@ factor.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder
@@ -56,11 +60,11 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {n : V → ℕ} {m : ℕ}
 noncomputable def chainList (D : ℕ → Finset V)
     (K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ)
-    (P : Fin m → Prop) [DecidablePred P] : List (RegionFilter n) :=
+    (P : Fin m → Prop) [DecidablePred P] : List (RegionFilter fun v ↦ Fin (n v)) :=
   (((List.finRange m).filter fun i ↦ decide (P i)).reverse).map
-    fun i : Fin m ↦ (⟨D i, K i⟩ : RegionFilter n)
+    fun i : Fin m ↦ (⟨D i, K i⟩ : RegionFilter fun v ↦ Fin (n v))
 
-theorem liftProd_append (l₁ l₂ : List (RegionFilter n)) :
+theorem liftProd_append (l₁ l₂ : List (RegionFilter fun v ↦ Fin (n v))) :
     liftProd (l₁ ++ l₂) = liftProd l₁ * liftProd l₂ := by
   simp [liftProd]
 
@@ -97,14 +101,6 @@ theorem chainList_update_of_ne (D : ℕ → Finset V)
     exact hP hi.2
   rw [Function.update_of_ne hij]
 
-theorem localLift_update_self (D : ℕ → Finset V)
-    (K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ) (j : Fin m)
-    (K' : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j))
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) ℂ) :
-    ManyBody.place (D j) (Function.update K j K' j) = ManyBody.place (D j) K' := by
-  rw [Function.update_self]
-
 /-- A decreasing list of stationary filters on nested regions is a descending chain. -/
 theorem isDescendingChain_map {φ : EuclideanSpace ℂ (∀ v, Fin (n v))} (D : ℕ → Finset V)
     (hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j)
@@ -113,7 +109,7 @@ theorem isDescendingChain_map {φ : EuclideanSpace ℂ (∀ v, Fin (n v))} (D : 
     (hunit : ∀ i, IsUnit (K i).det) :
     ∀ {L : List (Fin m)}, L.Pairwise (· > ·) →
       (∀ i ∈ L, K i * ManyBody.regionState φ (D i) = ManyBody.regionState φ (D i) * K i) →
-      IsDescendingChain φ (L.map fun i : Fin m ↦ (⟨D i, K i⟩ : RegionFilter n))
+      IsDescendingChain φ (L.map fun i : Fin m ↦ (⟨D i, K i⟩ : RegionFilter fun v ↦ Fin (n v)))
   | [], _, _ => trivial
   | i :: L, hp, hc => by
     rw [List.pairwise_cons] at hp
@@ -145,33 +141,15 @@ theorem forall_clipped_of_max (D : ℕ → Finset V) (hD : ∀ i j : Fin m, i �
       ‖toEuclideanLin (liftProd (chainList D K' fun _ ↦ True)) Ω‖ ≤
         ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖)
     (hψ : toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω ≠ 0) (j : Fin m) :
-    K j * ManyBody.regionState (toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω) (D j) =
-        ManyBody.regionState (toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω)
-            (D j) * K j ∧
-      ∃
-          (W : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j))
-          (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) ℂ)
-        (l q : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) → ℝ),
-        Wᴴ * W = 1 ∧ (∀ i, 0 < l i) ∧ K j = W * diagonal (fun i ↦ (l i : ℂ)) * Wᴴ ∧
-        ManyBody.regionState (toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω) (D j) =
-          W * diagonal (fun i ↦ (q i : ℂ)) * Wᴴ ∧
-        ∀ i k, 0 < q i → 0 < q k →
-          |Real.log (l i) - Real.log (l k)| ≤ a j / 2 * |Real.log (q i) - Real.log (q k)| := by
+    IsClippedFilter (toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω) (D j) (a j)
+      (K j) := by
   set ψ := toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω
   have hunit : ∀ i, IsUnit (K i).det := fun i ↦
     (Matrix.isUnit_iff_isUnit_det _).mp ((hK i).posDef (hf i)).isUnit
   -- one step: stationarity at `j` given stationarity of the outer filters
   have step : ∀ j : Fin m, (∀ i : Fin m, j < i →
       K i * ManyBody.regionState ψ (D i) = ManyBody.regionState ψ (D i) * K i) →
-      K j * ManyBody.regionState ψ (D j) = ManyBody.regionState ψ (D j) * K j ∧
-      ∃
-          (W : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j))
-          (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) ℂ)
-        (l q : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) → ℝ),
-        Wᴴ * W = 1 ∧ (∀ i, 0 < l i) ∧ K j = W * diagonal (fun i ↦ (l i : ℂ)) * Wᴴ ∧
-        ManyBody.regionState ψ (D j) = W * diagonal (fun i ↦ (q i : ℂ)) * Wᴴ ∧
-        ∀ i k, 0 < q i → 0 < q k →
-          |Real.log (l i) - Real.log (l k)| ≤ a j / 2 * |Real.log (q i) - Real.log (q k)| := by
+      IsClippedFilter ψ (D j) (a j) (K j) := by
     intro j hout
     have hsplit := liftProd_chainList_split D K j
     have hψeq : ψ = toEuclideanLin (liftProd (chainList D K (j < ·)) * ManyBody.place (D j) (K j) *
@@ -211,7 +189,6 @@ theorem forall_clipped_of_max (D : ℕ → Finset V) (hD : ∀ i j : Fin m, i �
     induction h : m - j.val using Nat.strong_induction_on generalizing j with
     | _ d ih =>
       refine (step j fun i hij ↦ ih (m - i.val) ?_ i rfl).1
-      have := i.isLt
       omega
   exact step j fun i _ ↦ hcomm i
 

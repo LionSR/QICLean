@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Entropy.Filter.Chain
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Optimizer
+public import QICLean.ManyBody.Entropy.Filter.Chain
+import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.ManyBody.Sites.RegionUnion
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Pinning a Schmidt vector of a region
@@ -28,6 +33,8 @@ state of `Ω` is the sum of their regional states.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexOrder Kronecker
@@ -71,12 +78,6 @@ theorem sum_pinProj {U : Matrix m m ℂ} (hU' : U * Uᴴ = 1) : ∑ i, pinProj U
     simp [Matrix.sum_apply, diagonal_apply, Matrix.one_apply]
   simp only [pinProj]
   rw [← Finset.sum_mul, ← Finset.mul_sum, hd, Matrix.mul_one, hU']
-
-omit [DecidableEq m] in
-/-- Matrices with the same trace pairing against every matrix are equal. -/
-theorem eq_of_forall_trace_mul_eq {M N : Matrix m m ℂ}
-    (h : ∀ A : Matrix m m ℂ, (M * A).trace = (N * A).trace) : M = N :=
-  Matrix.eq_of_forall_trace_mul_eq h
 
 /-- `‖Y φ‖² = Re ⟨φ, Y* Y φ⟩`. -/
 theorem norm_toEuclideanLin_sq (Y : Matrix m m ℂ) (φ : EuclideanSpace ℂ m) :
@@ -137,9 +138,11 @@ theorem inner_localLift_eq_sum_pinProj {X T : Finset V} (hXT : Disjoint X T)
       pinProj_mul_self hU]
   simp_rw [hterm]
   have hsum : ∑ i, ManyBody.place X (pinProj U i) = 1 := by
-    have h := (map_sum (localLiftₗ (n := n) X) (fun i ↦ pinProj U i) Finset.univ).symm
-    simp only [localLiftₗ, LinearMap.coe_mk, AddHom.coe_mk] at h
-    rw [h, sum_pinProj hU', ManyBody.place_one]
+    have h := (map_sum (ManyBody.placeHom (X := fun v ↦ Fin (n v)) X)
+      (fun i ↦ pinProj U i) Finset.univ).symm
+    rw [show ∑ i, ManyBody.place X (pinProj U i) =
+        ∑ i, ManyBody.placeHom (X := fun v ↦ Fin (n v)) X (pinProj U i) from rfl,
+      h, sum_pinProj hU', map_one]
   calc ⟪Ω, toEuclideanLin (ManyBody.place T A) Ω⟫_ℂ
       = ⟪Ω, toEuclideanLin (ManyBody.place T A * ∑ i, ManyBody.place X (pinProj U i)) Ω⟫_ℂ := by
         rw [hsum, Matrix.mul_one]
@@ -153,7 +156,7 @@ theorem regionState_eq_sum_pinProj {X T : Finset V} (hXT : Disjoint X T)
     (Ω : EuclideanSpace ℂ (∀ v, Fin (n v))) :
     ManyBody.regionState Ω T =
       ∑ i, ManyBody.regionState (toEuclideanLin (ManyBody.place X (pinProj U i)) Ω) T := by
-  refine eq_of_forall_trace_mul_eq fun A ↦ ?_
+  refine Matrix.ext_iff_trace_mul_right.mpr fun A ↦ ?_
   rw [← ManyBody.inner_place, inner_localLift_eq_sum_pinProj hXT hU hU' A Ω, Finset.sum_mul,
     trace_sum]
   simp only [ManyBody.inner_place]

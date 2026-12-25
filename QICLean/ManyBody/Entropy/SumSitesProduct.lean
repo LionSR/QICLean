@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.ManyBody.Sites.ReplicaSwap
 import QICLean.Entropy.VonNeumann.EntropyDecomposition
-import QICLean.ManyBody.Entropy.RegionEntropy
 
 /-!
 # Regional entropies of a product over two systems of sites
@@ -36,6 +39,9 @@ bijection is `ManyBody.relabelVector`, with `ManyBody.regionEntropy_relabel`.
 * `ManyBody.regionMutualInformation_sumSitesProduct_inl`,
   `ManyBody.regionMutualInformation_sumSitesProduct_inr_inl` — mutual information after
   adjoining sites in a product state.
+* `ManyBody.doubledVector_comp_sumArrowEquivProdArrow`,
+  `ManyBody.regionMutualInformation_replicaSwap_eq_zero` — cores of the exchanged doubled vector
+  are uncorrelated (`02-information.tex`, lines 355–365 and 597–616).
 
 ## References
 
@@ -43,6 +49,8 @@ bijection is `ManyBody.relabelVector`, with `ManyBody.regionEntropy_relabel`.
   proof of Proposition 10.2 (`prop:amplification`), `09-amplification.tex`, lines 342–347
   and 547–553.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder
@@ -54,11 +62,13 @@ variable {A B : Type*} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
 
 /-- Configurations of the sites `S` of `A ⊕ B` whose left sites are `R` and right sites are
 `T`, as pairs of configurations. -/
-private def sumConfigurationEquiv (S : A ⊕ B → Prop) (R : A → Prop) (T : B → Prop)
+def sumConfigurationEquiv (S : A ⊕ B → Prop) (R : A → Prop) (T : B → Prop)
     (hR : ∀ a, S (.inl a) ↔ R a) (hT : ∀ b, S (.inr b) ↔ T b) :
     ((v : {v // S v}) → X v) ≃
       ((a : {a // R a}) → X (.inl a)) × ((b : {b // T b}) → X (.inr b)) where
-  toFun c := (fun a ↦ c ⟨.inl a, (hR a).mpr a.2⟩, fun b ↦ c ⟨.inr b, (hT b).mpr b.2⟩)
+  toFun c :=
+    (fun a ↦ c ⟨.inl a, (hR a).mpr a.property⟩,
+     fun b ↦ c ⟨.inr b, (hT b).mpr b.property⟩)
   invFun p x := match x with
     | ⟨.inl a, h⟩ => p.1 ⟨a, (hR a).mp h⟩
     | ⟨.inr b, h⟩ => p.2 ⟨b, (hT b).mp h⟩
@@ -191,5 +201,77 @@ theorem regionMutualInformation_sumSitesProduct_inr_inl
       regionEntropy_empty _ g hg,
     regionEntropy_empty _ f hf]
   ring
+
+section ReplicaSwap
+
+variable {V : Type*} [Fintype V] [DecidableEq V] {α : Type*} [Fintype α] [DecidableEq α]
+
+omit [Fintype V] [DecidableEq V] [Fintype α] [DecidableEq α] in
+/-- **The doubled vector on two replicas.** The product vector `Ω ⊗ Ω` on the sites `V ⊕ V` is
+the doubled vector `Matrix.doubledVector Ω` of two copies, read through the splitting of a
+configuration of `V ⊕ V` into its two copies. Polynomial PEPS approximation,
+`02-information.tex`, lines 356–360. -/
+theorem doubledVector_comp_sumArrowEquivProdArrow (Ω : EuclideanSpace ℂ (Config fun _ : V ↦ α)) :
+    doubledVector (WithLp.ofLp Ω) ∘ Equiv.sumArrowEquivProdArrow V V α =
+      WithLp.ofLp (sumSitesProduct (X := fun _ : V ⊕ V ↦ α) Ω Ω) :=
+  rfl
+
+omit [Fintype V] in
+private theorem mem_disjSum_iff_replicaSwap {R₀ C₀ R : Finset V} (hR₀ : R₀ ⊆ R)
+    (hC₀ : Disjoint C₀ R) (w : V ⊕ V) :
+    w ∈ C₀.disjSum R₀ ↔ replicaSwap R w ∈ (R₀ ∪ C₀).disjSum ∅ := by
+  have hC (v : V) (hv : v ∈ C₀) : v ∉ R := Finset.disjoint_left.mp hC₀ hv
+  rcases w with v | v <;> by_cases hv : v ∈ R
+  · rw [replicaSwap_inl_of_mem hv]
+    simpa using fun h ↦ hC v h hv
+  · rw [replicaSwap_inl_of_notMem hv]
+    simpa using fun h ↦ absurd (hR₀ h) hv
+  · rw [replicaSwap_inr_of_mem hv]
+    simpa using fun h ↦ absurd hv (hC v h)
+  · rw [replicaSwap_inr_of_notMem hv]
+    simpa using fun h ↦ hv (hR₀ h)
+
+/-- **The cores of the exchanged doubled vector are uncorrelated.** For a unit vector `Ω`,
+cores `R₀ ⊆ R` and `C₀` disjoint from `R`, both in the first replica, have no mutual
+information in `F_R (Ω ⊗ Ω)`. Polynomial PEPS approximation, `02-information.tex`,
+lines 355–365. -/
+theorem regionMutualInformation_replicaSwap_eq_zero {Ω : EuclideanSpace ℂ (Config fun _ : V ↦ α)}
+    (hΩ : ‖Ω‖ = 1) {R R₀ C₀ : Finset V} (hR₀ : R₀ ⊆ R) (hC₀ : Disjoint C₀ R) :
+    regionMutualInformation
+      (WithLp.toLp 2 (replicaSwapOp α R *ᵥ
+        WithLp.ofLp (sumSitesProduct (X := fun _ : V ⊕ V ↦ α) Ω Ω)))
+      (R₀.disjSum ∅) (C₀.disjSum ∅) = 0 := by
+  set Ψ := sumSitesProduct (X := fun _ : V ⊕ V ↦ α) Ω Ω
+  rw [← sitePermOp_replicaSwap, sitePermOp_mulVec_eq_relabelVector]
+  have hent (D D' : Finset (V ⊕ V)) (hD : ∀ w, w ∈ D ↔ replicaSwap R w ∈ D') :
+      regionEntropy
+        (relabelVector (X := fun _ : V ⊕ V ↦ α) (X' := fun _ : V ⊕ V ↦ α) (replicaSwap R)
+          (fun _ ↦ Equiv.refl α) Ψ) D' = regionEntropy Ψ D := by
+    exact regionEntropy_relabel D D' _ hD _ Ψ
+  have hswap (S : Finset V) (hS : Disjoint S R) (w : V ⊕ V) :
+      w ∈ S.disjSum ∅ ↔ replicaSwap R w ∈ S.disjSum ∅ := by
+    have hS' (v : V) (hv : v ∈ S) : v ∉ R := Finset.disjoint_left.mp hS hv
+    rcases w with v | v <;> by_cases hv : v ∈ R
+    · rw [replicaSwap_inl_of_mem hv]
+      simpa using fun h ↦ hS' v h hv
+    · rw [replicaSwap_inl_of_notMem hv]
+    · rw [replicaSwap_inr_of_mem hv]
+      simpa using fun h ↦ hS' v h hv
+    · rw [replicaSwap_inr_of_notMem hv]
+  have hR₀' (w : V ⊕ V) : w ∈ (∅ : Finset V).disjSum R₀ ↔ replicaSwap R w ∈ R₀.disjSum ∅ := by
+    simpa using mem_disjSum_iff_replicaSwap hR₀ (Finset.disjoint_empty_left R) w
+  have hunion : R₀.disjSum (∅ : Finset V) ∪ C₀.disjSum ∅ = (R₀ ∪ C₀).disjSum ∅ := by
+    ext w
+    rcases w with v | v <;> simp
+  rw [regionMutualInformation, hunion, hent _ _ hR₀', hent _ _ (hswap C₀ hC₀),
+    hent _ _ (mem_disjSum_iff_replicaSwap hR₀ hC₀)]
+  have h₁ := regionEntropy_sumSitesProduct (X := fun _ : V ⊕ V ↦ α) hΩ hΩ ∅ R₀
+  have h₂ := regionEntropy_sumSitesProduct (X := fun _ : V ⊕ V ↦ α) hΩ hΩ C₀ ∅
+  have h₃ := regionEntropy_sumSitesProduct (X := fun _ : V ⊕ V ↦ α) hΩ hΩ C₀ R₀
+  have h₀ := regionEntropy_empty (fun _ : V ↦ α) Ω hΩ
+  rw [h₁, h₂, h₃, h₀]
+  ring
+
+end ReplicaSwap
 
 end ManyBody

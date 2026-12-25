@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Normed.Algebra.GelfandFormula
-import Mathlib.LinearAlgebra.Eigenspace.Basic
-import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # General spectral-radius identities
@@ -24,6 +27,8 @@ finite-dimensional complex normed spaces.
   `spectralRadius_le_one_of_forall_eigenvalue_norm_le_one`: a bound on the eigenvalues of
   an endomorphism of a finite-dimensional space bounds its spectral radius.
 -/
+
+@[expose] public section
 
 open scoped ENNReal NNReal Pointwise
 

@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.BoundarySDP.SemidefiniteRepair
+module
+
+public import QICLean.Channel.BoundarySDP.SemidefiniteRepair
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Rational input representations and coordinate counts
@@ -14,6 +18,8 @@ Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 Moved from TNLean,
 `TNLean/MPS/AreaLaw/GroundStateAlgorithm/BoundarySDP/InputEncoding.lean` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
@@ -255,7 +261,7 @@ theorem rationalApproxDataBoundaryTotalError_le
   have hthreshold := rationalApproxDataBoundaryThreshold_le_add_mesh
     a n r δ κ ε ρ θZ θX hρ hnonneg
   norm_num only [Rat.cast_mul, Rat.cast_pow, Rat.cast_natCast] at *
-  nlinarith [sq_nonneg (r : ℝ)]
+  nlinarith only [hthreshold]
 
 /-- The canonical input height of approximation codes is bounded by the corresponding
 three grid heights and the exact heights of the two rational shifts. -/

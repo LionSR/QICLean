@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Basic
+public import QICLean.Channel.KrausMap.KrausAction
 import QICLean.Channel.FixedPoint.Stationary.StationarySupportRestriction
-import QICLean.Channel.Irreducible.Basic
 import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.TwoPositive
 
 /-!
 # Irreducibility and the trace adjoint
@@ -16,8 +21,8 @@ Wolf Theorem 6.3: an invariant projection `P` for `T*` makes
 `tr ((1 - P) T*(P))` vanish; trace duality gives
 `tr (P T(1 - P)) = 0`, and positivity makes `1 - P` invariant for `T`.
 
-The earlier conjugate-transposed Kraus-family result is retained as a direct
-specialization.
+The statement for the conjugate-transposed Kraus family is the special case of a
+Kraus map.
 
 ## Main declarations
 
@@ -36,6 +41,8 @@ specialization.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 6.2][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 open Matrix
@@ -116,20 +123,10 @@ variable {d D : ℕ}
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
 /-- The trace-pairing adjoint of a finite Kraus map is the Kraus map of the
-conjugate-transposed family.
-
-Since `Kraus.transferMap` is a reducible alias for `Kraus.mapLM`, this theorem
-also applies directly to transfer maps without a compatibility wrapper. -/
+conjugate-transposed family. -/
 theorem traceAdjointMap_mapLM_eq_mapLM_conjTranspose {ι : Type*} [Fintype ι] (K : ι → Mat) :
     Matrix.traceAdjointMap (mapLM K) = mapLM fun i => (K i)ᴴ := by
-  have hAdjoint : Matrix.traceAdjointMap (mapLM K) = adjointMapLM K := by
-    apply LinearMap.ext
-    intro ρ
-    refine (Matrix.ext_iff_trace_mul_right
-      (A := Matrix.traceAdjointMap (mapLM K) ρ) (B := adjointMapLM K ρ)).2 fun X => ?_
-    rw [Matrix.trace_traceAdjointMap_mul, mapLM_apply, adjointMapLM_apply,
-      trace_mul_map_eq_trace_adjointMap_mul]
-  rw [hAdjoint]
+  rw [traceAdjointMap_mapLM]
   apply LinearMap.ext
   intro X
   simp [mapLM_apply, adjointMapLM_apply, map, adjointMap]

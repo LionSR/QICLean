@@ -3,9 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Effect.Replacement
-import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
-import QICLean.Channel.Dilation.ChronologicalGarbage
+module
+
+public import QICLean.Circuit.Party.Effect.Replacement
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+public import QICLean.Channel.Dilation.ChronologicalGarbage
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Error of the source-only replacement, operators and physical densities
@@ -17,7 +24,7 @@ registers and the output (`EffectCircuit.referenceOp`). The source-only replacem
 (`norm_replacement_sub_reference_le`, `eq:compression-effect-circuit-error`). Discarding the
 normalized auxiliary vector does not change the physical density of the original circuit, so
 the physical density of the replacement is within `4 δ N` of it in trace norm
-(`rectangularTraceNorm_replacement_density_sub_le`).
+(`traceNorm_replacement_density_sub_le`).
 
 ## Main definitions
 
@@ -32,7 +39,7 @@ the physical density of the replacement is within `4 δ N` of it in trace norm
 * `QuantumCircuit.Party.EffectCircuit.referenceOp_gate`, `norm_gate_sub_reference_le` — one
   replaced gate.
 * `QuantumCircuit.Party.EffectCircuit.norm_replacement_sub_reference_le` — the operator error.
-* `QuantumCircuit.Party.EffectCircuit.rectangularTraceNorm_replacement_density_sub_le` — the
+* `QuantumCircuit.Party.EffectCircuit.traceNorm_replacement_density_sub_le` — the
   density error.
 
 ## References
@@ -40,6 +47,8 @@ the physical density of the replacement is within `4 δ N` of it in trace norm
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2,
   `eq:compression-effect-circuit-error`, `04-compression.tex`, lines 199–229.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -72,17 +81,10 @@ private theorem op_relabel_punitProd (Z : P → Type) [∀ p, Fintype (Z p)]
   rw [h1]
   exact if_congr (by simp [funext_iff, Equiv.arrowProdEquivProdArrow]) rfl rfl
 
-/-- A matrix bounds its action on a vector by its operator norm (`Matrix.l2_opNorm_mulVec`, read on
-`Matrix.toEuclideanLin`). -/
-private theorem norm_toEuclideanLin_apply_le {m n : Type*} [Fintype m] [Fintype n]
-    [DecidableEq n] (A : Matrix m n ℂ) (x : EuclideanSpace ℂ n) :
-    ‖Matrix.toEuclideanLin A x‖ ≤ ‖A‖ * ‖x‖ :=
-  A.l2_opNorm_mulVec x
-
 /-- Reading the rows of a matrix along an equivalence does not increase its operator norm. -/
 private theorem norm_submatrix_rows_le {m n m' : Type*} [Fintype m] [Fintype n] [Fintype m']
     [DecidableEq n] (M : Matrix m n ℂ) (e : m' ≃ m) : ‖M.submatrix e id‖ ≤ ‖M‖ :=
-  l2_opNorm_reindex_le e.symm (Equiv.refl n) M
+  (l2_opNorm_reindex e.symm (Equiv.refl n) M).le
 
 /-- The difference of two reindexed matrices beside an identity factor is bounded by the difference
 of the matrices. -/
@@ -98,7 +100,7 @@ private theorem norm_reindex_one_kronecker_sub_le {a m n m' n' : Type*} [Finite 
         reindex e.symm f.symm ((1 : Matrix a a ℂ) ⊗ₖ U - (1 : Matrix a a ℂ) ⊗ₖ V) from rfl,
     show (1 : Matrix a a ℂ) ⊗ₖ U - (1 : Matrix a a ℂ) ⊗ₖ V = (1 : Matrix a a ℂ) ⊗ₖ (U - V) by
       ext; simp [mul_sub]]
-  exact (l2_opNorm_reindex_le _ _ _).trans (l2_opNorm_one_kronecker_le _)
+  exact (l2_opNorm_reindex _ _ _).le.trans (l2_opNorm_one_kronecker_le _)
 
 /-! ### The reference of an effect circuit -/
 
@@ -222,8 +224,8 @@ theorem norm_gate_sub_reference_le {r : ℕ} {S δ : ℝ} (hδ : 0 < δ) (D : Fi
   set N := reindex (Equiv.piCongrRight e).symm (Equiv.refl _)
     ((WeightedGate.prepGate m g.terms).op * gate (WeightedGate.toGate g.terms))
   have hN : ‖(gatePrepared hδ g hw hb).gate.eval - N‖ ≤ 2 * δ := by
-    refine le_trans (le_of_eq ?_) ((l2_opNorm_reindex_le (Equiv.piCongrRight e).symm
-      (Equiv.refl _) _).trans (gatePrepared_spec hδ g hw hb))
+    refine le_trans (le_of_eq ?_) ((l2_opNorm_reindex (Equiv.piCongrRight e).symm (Equiv.refl _)
+      _).le.trans (gatePrepared_spec hδ g hw hb))
     congr 1
     ext
     simp [N, e]
@@ -236,8 +238,8 @@ theorem norm_gate_sub_reference_le {r : ℕ} {S δ : ℝ} (hδ : 0 < δ) (D : Fi
   rw [hrep, href]
   refine (le_of_eq (congrArg norm (Matrix.mul_sub _ _ _).symm)).trans ?_
   refine (le_of_eq (congrArg norm (PartyCircuit.op_relabel_mul _ _ _))).trans ?_
-  refine (l2_opNorm_reindex_le (Equiv.piCongrRight (gateRelabelEquiv m g)).symm (Equiv.refl _)
-    _).trans ?_
+  refine (l2_opNorm_reindex (Equiv.piCongrRight (gateRelabelEquiv m g)).symm (Equiv.refl _)
+    _).le.trans ?_
   rw [placeBetween_sub]
   exact (norm_placeBetween_le _ _).trans hN
 
@@ -361,7 +363,7 @@ theorem toEuclideanLin_extendedReadout_prepMatrix {A Y : P → Type} [∀ p, Fin
 theorem norm_extendedReadout_le_one {A Y : P → Type} [∀ p, Fintype (A p)]
     [∀ p, DecidableEq (A p)] [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
     (K : Matrix (Phys × Env) (Config Y) ℂ) (hK : ‖K‖ ≤ 1) : ‖extendedReadout (A := A) K‖ ≤ 1 :=
-  (l2_opNorm_reindex_le _ _ _).trans ((l2_opNorm_kronecker_one_le K).trans hK)
+  (l2_opNorm_reindex _ _ _).le.trans ((l2_opNorm_kronecker_one_le K).trans hK)
 
 namespace EffectCircuit
 
@@ -388,12 +390,12 @@ def replacementPhysicalDensity {r : ℕ} {S δ : ℝ} (hδ : 0 < δ) (c : Effect
 /-- **The physical density error of the replacement** is at most `4 δ N` in trace norm, `N` the
 number of gates. The circuit, the auxiliary vector and the readout are explicit. Source:
 `eq:compression-effect-circuit-error`, `04-compression.tex`, lines 199–229. -/
-theorem rectangularTraceNorm_replacement_density_sub_le [DecidableEq Phys]
+theorem traceNorm_replacement_density_sub_le [DecidableEq Phys]
     {r : ℕ} {S δ : ℝ} (hδ : 0 < δ) (c : EffectCircuit X Y)
     (hw : c.IsAllowed WeightedGate.ev WeightedGate.IsAllowed) (hb : IsExpansionBounded r S c)
     (K : Matrix (Phys × Env) (Config Y) ℂ) (hK : ‖K‖ ≤ 1) (x : EuclideanSpace ℂ (Config X))
     (hx : ‖x‖ ≤ 1) :
-    rectangularTraceNorm (c.replacementPhysicalDensity hδ hw hb K x -
+    traceNorm (c.replacementPhysicalDensity hδ hw hb K x -
       c.originalPhysicalDensity K x) ≤ 4 * δ * c.numGates := by
   set m := stackLength r S δ
   set R := (c.replacement hδ hw hb).op
@@ -423,7 +425,7 @@ theorem rectangularTraceNorm_replacement_density_sub_le [DecidableEq Phys]
         ((norm_toEuclideanLin_apply_le _ x).trans ?_))
     exact (mul_le_of_le_one_right (norm_nonneg _) hx).trans
       (norm_replacement_sub_reference_le hδ c hw hb)
-  have h := Matrix.rectangularTraceNorm_appendAuxiliaryVector_error_le_two
+  have h := Matrix.traceNorm_appendAuxiliaryVector_error_le_two
     (Matrix.toEuclideanLin K v) (c.auxiliaryVector m) _ (norm_auxiliaryVector c hw m) hv hu
   refine h.trans ?_
   linarith

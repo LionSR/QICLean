@@ -3,14 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.CyclicInequality.CyclicReciprocal
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Order.LiminfLimsup
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Lean.Elab.Tactic.Omega
+module
+
+public import QICLean.Analysis.CyclicInequality.CyclicReciprocal
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Order.LiminfLimsup
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Yamagami's singular-boundary estimate
@@ -41,6 +42,8 @@ positive theorem or the regular-boundary induction.
 * S. Yamagami, *Cyclic inequalities*, Proc. Amer. Math. Soc. 118 (1993),
   521--527, especially the singular-boundary paragraph on pp. 524--525.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Topology
 open Filter Finset
@@ -232,7 +235,7 @@ theorem tendsto_forwardDenominator
   unfold forwardDenominator
   exact (tendsto_const_nhds.mul ((tendsto_pi_nhds.1 hx) i)).add
     (tendsto_finsetSum Finset.univ fun k _ ↦
-      (tendsto_pi_nhds.1 hx) (i + ((k.1 + 1 : ℕ) : ZMod N)))
+      (tendsto_pi_nhds.1 hx) (i + ((k.val + 1 : ℕ) : ZMod N)))
 
 omit [NeZero N] in
 /-- A nonsingular cyclic summand is continuous under coordinatewise
@@ -404,7 +407,7 @@ theorem sub_ratio_le_card_ratio
   have hc : 0 < s - (m : ℝ) := sub_pos.mpr hs
   have hspos : 0 < s := lt_of_le_of_lt (Nat.cast_nonneg m) hs
   rw [div_le_div_iff₀ hc hspos, Nat.cast_sub (Nat.le_of_lt hmN)]
-  nlinarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ (m : ℝ))]
+  nlinarith only [hNs]
 
 /-- The singular-boundary limsup is at most the interior value `N / s`.
 This is equation (5) of Yamagami's proof, with the suppressed simultaneous
@@ -485,16 +488,6 @@ theorem functional_le_of_strictlyPositive
         (summand_nonneg_and_le m s (y n) hs (hypos n) i).1
     exact hsubset.trans (hpositive (y n) (hypos n))
   exact le_of_tendsto' hregularTend hregular_le
-
-/-- The direct `0 / 0 = 0` nonnegative cyclic inequality, conditional only
-on the corresponding strictly positive inequality. -/
-theorem functional_le_card_ratio_of_strictlyPositive
-    (m : ℕ) (s : ℝ) (x : ZMod N → ℝ) (hs : (m : ℝ) < s)
-    (hx : ∀ i, 0 ≤ x i)
-    (hpositive : ∀ y : ZMod N → ℝ, (∀ i, 0 < y i) →
-      functional N m s y ≤ (N : ℝ) / s) :
-    functional N m s x ≤ (N : ℝ) / s :=
-  functional_le_of_strictlyPositive m s ((N : ℝ) / s) x hs hx hpositive
 
 end OneStepCyclicFunction
 

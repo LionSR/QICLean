@@ -3,14 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.ZMod.ValMinAbs
-import Mathlib.Algebra.Group.Action.Defs
+module
+
+public import Mathlib.Data.ZMod.ValMinAbs
+public import Mathlib.Algebra.Group.Action.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Zify
 
 /-!
 # Circular displacements in `ZMod n`
@@ -23,6 +22,8 @@ of cells.
 Moved from TNLean (`e113e005`): the arithmetic parts of
 `TNLean/Lattice/TranslationSupercellSpacing.lean` and `TranslationFiniteOrbitSpacing.lean`.
 -/
+
+@[expose] public section
 
 namespace ZMod
 
@@ -43,8 +44,7 @@ theorem exists_lt_natAbs_valMinAbs_add {n : ℕ} [NeZero n] {q : ℕ} (hq : 0 < 
   have hn := NeZero.pos n
   set c := (b - a).val with hc
   have hcL : c < n := ZMod.val_lt (b - a)
-  set h := n / 2 with hh
-  have hhn : h ≤ n - h := by omega
+  set h := n / 2
   have hval (t : ℕ) : (b + ((q * t : ℕ) : ZMod n) - a).val = (q * t + c) % n := by
     rw [← ZMod.val_natCast, Nat.cast_add, hc, ZMod.natCast_zmod_val]
     congr 1

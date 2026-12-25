@@ -3,11 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Support
-import Mathlib.Algebra.Star.BigOperators
-import Mathlib.LinearAlgebra.Matrix.Hermitian
-import QICLean.Spectral.Gap.DoubledSystemGap
-import QICLean.ManyBody.Sites.SumSites
+module
+
+public import QICLean.ManyBody.Dynamics.LocalInteraction
+public import Mathlib.Algebra.Star.BigOperators
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import QICLean.ManyBody.Sites.SumSites
 
 /-!
 # Interactions on a system of sites
@@ -22,7 +23,7 @@ whose sum is Hermitian, but whose terms are not, is an interaction.
 
 When the index type is finite, the Hamiltonian of an interaction is the sum of its terms.
 Statements about the evolution that an interaction generates are stated with
-`ManyBody.Interaction.hamiltonian`; that is the one spelling of the sum of the terms.
+`ManyBody.LocalInteraction.hamiltonian`; that is the one spelling of the sum of the terms.
 
 This is the object of the dynamics layer in TNLean's `docs/many_body_circuit_architecture.md`
 ("a family of Hermitian terms with supports, and the evolution it generates"); it replaces the
@@ -32,15 +33,17 @@ separate arguments `(h : κ → Matrix _ _ ℂ) (T : κ → Set ι)
 ## Main definitions
 
 * `ManyBody.Interaction` — terms indexed by a type, each supported on a given region.
-* `ManyBody.Interaction.hamiltonian` — the sum of the terms.
+  This is `ManyBody.LocalInteraction` for the supported operators; the sum of the terms is
+  `ManyBody.LocalInteraction.hamiltonian`.
 
 ## Main results
 
 * `ManyBody.Interaction.isHermitian_hamiltonian` — Hermitian terms have a Hermitian sum.
-* `ManyBody.Interaction.hamiltonian_neg` — the Hamiltonian of the negated interaction.
 * `ManyBody.Interaction.sum`, `ManyBody.Interaction.hamiltonian_sum`: the interaction of two systems
   side by side.
 -/
+
+@[expose] public section
 
 open Matrix
 
@@ -53,35 +56,14 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 /-- An interaction on the system `X` with supports `S`: a term for every index `i`, supported
 on the region `S i`. Hermiticity and norm bounds are hypotheses of the statements that need
 them. -/
-@[ext]
-structure Interaction (X : V → Type*) [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
-    {ι : Type*} (S : ι → Finset V) where
-  /-- The term with index `i`. -/
-  term : ι → Matrix (Config X) (Config X) ℂ
-  /-- The term with index `i` is supported on the region `S i`. -/
-  mem : ∀ i, term i ∈ supportedOperators X (S i)
+abbrev Interaction (X : V → Type*) [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
+    {ι : Type*} (S : ι → Finset V) :=
+  LocalInteraction (supportedOperators X) S
 
 namespace Interaction
 
 variable {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {ι : Type*}
   {S : ι → Finset V}
-
-/-- The Hamiltonian `H = ∑ᵢ hᵢ` of an interaction with finitely many terms. -/
-noncomputable def hamiltonian [Fintype ι] (Φ : Interaction X S) :
-    Matrix (Config X) (Config X) ℂ :=
-  ∑ i, Φ.term i
-
-/-- The negated interaction, with the same supports. -/
-instance : Neg (Interaction X S) :=
-  ⟨fun Φ ↦ ⟨fun i ↦ -Φ.term i, fun i ↦ neg_mem (Φ.mem i)⟩⟩
-
-@[simp]
-theorem neg_term (Φ : Interaction X S) (i : ι) : (-Φ).term i = -Φ.term i :=
-  rfl
-
-theorem hamiltonian_neg [Fintype ι] (Φ : Interaction X S) :
-    (-Φ).hamiltonian = -Φ.hamiltonian := by
-  simp [hamiltonian]
 
 /-- An interaction of Hermitian terms has a Hermitian Hamiltonian. -/
 theorem isHermitian_hamiltonian [Fintype ι] {Φ : Interaction X S}
@@ -137,7 +119,7 @@ noncomputable def sum (Φ : Interaction (fun a ↦ Z (.inl a)) T)
 theorem hamiltonian_sum [Fintype ι] [Fintype κ] (Φ : Interaction (fun a ↦ Z (.inl a)) T)
     (Ψ : Interaction (fun b ↦ Z (.inr b)) U) :
     (Φ.sum Ψ).hamiltonian = inlOp Φ.hamiltonian + inrOp Ψ.hamiltonian := by
-  simp [hamiltonian, sum, Fintype.sum_sum_type, inlOp_sum, inrOp_sum]
+  simp [LocalInteraction.hamiltonian, sum, Fintype.sum_sum_type, inlOp_sum, inrOp_sum]
 
 end ManyBody.Interaction
 

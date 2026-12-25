@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.POVM.Helstrom
+module
+
+public import QICLean.Channel.POVM.Helstrom
 
 /-!
 # Projection-valued measures
@@ -25,6 +27,8 @@ are Hermitian projections with $P_iP_j=\delta_{ij}P_i$, which is what is formali
 
 Source: Trivedi, NAT3045 (2026), Preliminaries, Definition 1.3.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 open Matrix Finset

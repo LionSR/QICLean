@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.RecurrenceAmplification
-import QICLean.Channel.Entanglement.MaxEntangledOverlap
-import QICLean.Channel.Entanglement.SeparableOperationTensor
+module
+
+public import QICLean.Analysis.Real.RecurrenceAmplification
+public import QICLean.Channel.Entanglement.MaxEntangledOverlap
+public import QICLean.Channel.Entanglement.SeparableOperationTensor
+import QICLean.Channel.Entanglement.LocalTensorCopies
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Explicit finite twirl and two-qubit recurrence amplification
@@ -28,6 +32,8 @@ directly to trace-preserving finite-round LOCC instruments in
 `QICLean.Circuit.Model.OperationalDistillability`.
 -/
 
+@[expose] public section
+
 open Matrix Finset
 open scoped BigOperators Kronecker ComplexOrder MatrixOrder
 
@@ -39,12 +45,8 @@ section IsotropicStates
 
 /-- Explicit entry formula for `Matrix.omegaProj 2`. -/
 theorem omegaProj_two_apply (i j k l : Fin 2) :
-    Matrix.omegaProj 2 (i, j) (k, l) = if i = j ∧ k = l then (2 : ℂ)⁻¹ else 0 := by
-  have hsq2 : ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ * ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ = (2 : ℂ)⁻¹ := by
-    rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
-    norm_num
-  simp only [Matrix.omegaProj_apply, Matrix.omegaVec_apply]
-  by_cases h1 : i = j <;> by_cases h2 : k = l <;> simp [h1, h2, hsq2]
+    Matrix.omegaProj 2 (i, j) (k, l) = if i = j ∧ k = l then (2 : ℂ)⁻¹ else 0 :=
+  Matrix.omegaProj_apply_ite i j k l
 
 /-- Two-qubit isotropic state `ρ_f = f |Ω₂⟩⟨Ω₂| + ((1 - f) / 3) (I - |Ω₂⟩⟨Ω₂|)`. -/
 noncomputable def isotropicState2 (f : ℝ) :
@@ -117,8 +119,8 @@ def pauliMatrix : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ
 /-- Each of the four Pauli matrices is unitary (`Pᴴ P = 1`). -/
 theorem pauliMatrix_conjTranspose_mul_self (p : Fin 4) :
     (pauliMatrix p)ᴴ * pauliMatrix p = 1 := by
-  fin_cases p <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [pauliMatrix, Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply]
+  fin_cases p <;> rw [Matrix.eta_fin_two (_ᴴ), Matrix.one_fin_two] <;>
+    simp [pauliMatrix]
 
 /-- The three tetrahedral cyclic axis-rotation unitaries `I, T, Tᴴ` where
 `T = (I + iX + iY + iZ) / 2`, indexed by `Fin 3`. -/
@@ -130,9 +132,19 @@ noncomputable def tetraMatrix : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ
 /-- Each of the three tetrahedral rotation matrices is unitary (`Tᴴ T = 1`). -/
 theorem tetraMatrix_conjTranspose_mul_self (k : Fin 3) :
     (tetraMatrix k)ᴴ * tetraMatrix k = 1 := by
-  fin_cases k <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [tetraMatrix, Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply] <;>
-    ring_nf <;> simp [Complex.I_sq, map_ofNat] <;> norm_num
+  have h : (2 : ℂ)⁻¹ * 2⁻¹ * 4 = 1 := by norm_num
+  fin_cases k
+  · simpa [pauliMatrix, tetraMatrix] using pauliMatrix_conjTranspose_mul_self 0
+  all_goals
+    simp only [tetraMatrix, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+    rw [Matrix.eta_fin_two (_ᴴ), Matrix.one_fin_two, ← h]
+    simp only [Matrix.conjTranspose_apply, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val_fin_one, star_add, star_sub, star_neg,
+      Complex.star_def, Complex.conj_I, Matrix.mul_fin_two, Matrix.smul_of, Matrix.smul_cons,
+      Matrix.smul_empty, smul_eq_mul, star_inv₀, star_ofNat]
+    ring_nf
+    simp only [Complex.I_sq]
+    norm_num
 
 /-- Unnormalized 4-element Pauli twirl `σ ↦ ∑_{P ∈ {I,X,Y,Z}} (conj(P) ⊗ P) σ (conj(P) ⊗ P)ᴴ`. -/
 def pauliTwirl : SeparableOperation (Fin 2) (Fin 2) (Fin 2) (Fin 2) where
@@ -166,6 +178,16 @@ private def xMatrix (s r u v : ℂ) : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) �
     | (1, 0), (0, 1) => v
     | _, _ => 0
 
+/-- Entries of the product conjugation `(conj(U) ⊗ U) · (conj(U) ⊗ U)ᴴ` by a monomial matrix. -/
+private theorem monomial_conj_apply {U : Matrix (Fin 2) (Fin 2) ℂ} {f : Fin 2 → Fin 2}
+    {c : Fin 2 → ℂ} (hU : ∀ i j, U i j = if j = f i then c i else 0)
+    (σ : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) (i j k l : Fin 2) :
+    ((U.map star ⊗ₖ U) * σ * (U.map star ⊗ₖ U)ᴴ) (i, j) (k, l) =
+      star (c i) * c j * σ (f i, f j) (f k, f l) * (c k * star (c l)) := by
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply,
+    Matrix.map_apply, Fintype.sum_prod_type, hU, apply_ite star, star_zero, star_mul', star_star,
+    ite_mul, mul_ite, zero_mul, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+
 /-- The 4-element Pauli twirl projects any two-qubit matrix onto the X-shaped subspace. -/
 private theorem pauliTwirl_map_eq (σ : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) :
     pauliTwirl.map σ =
@@ -174,14 +196,97 @@ private theorem pauliTwirl_map_eq (σ : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2)
         (2 * (σ (0, 1) (0, 1) + σ (1, 0) (1, 0)))
         (2 * (σ (0, 0) (1, 1) + σ (1, 1) (0, 0)))
         (2 * (σ (0, 1) (1, 0) + σ (1, 0) (0, 1))) := by
+  have h0 := monomial_conj_apply (U := pauliMatrix 0) (f := id) (c := 1)
+    (by simp [pauliMatrix, Fin.forall_fin_two]) σ
+  have h1 := monomial_conj_apply (U := pauliMatrix 1) (f := ![1, 0]) (c := 1)
+    (by simp [pauliMatrix, Fin.forall_fin_two]) σ
+  have h2 := monomial_conj_apply (U := pauliMatrix 2) (f := ![1, 0])
+    (c := ![-Complex.I, Complex.I]) (by simp [pauliMatrix, Fin.forall_fin_two]) σ
+  have h3 := monomial_conj_apply (U := pauliMatrix 3) (f := id) (c := ![1, -1])
+    (by simp [pauliMatrix, Fin.forall_fin_two]) σ
   ext ⟨i, j⟩ ⟨k, l⟩
   rw [SeparableOperation.map_apply, Matrix.sum_apply]
   change (∑ p : Fin 4, _) = _
   rw [Fin.sum_univ_four]
-  simp only [pauliTwirl, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply,
-    Matrix.map_apply, Fintype.sum_prod_type, Fin.sum_univ_two, pauliMatrix, xMatrix,
-    Matrix.of_apply]
-  fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;> simp <;> ring
+  simp only [pauliTwirl, h0, h1, h2, h3, xMatrix, Matrix.of_apply]
+  revert i j k l
+  simp [Fin.forall_fin_two]
+  ring_nf
+  simp
+
+/-- The operator `conj(P) ⊗ P` of a Pauli matrix `P`. -/
+private def pauliSquare (p : Fin 4) : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
+  (pauliMatrix p).map star ⊗ₖ pauliMatrix p
+
+/-- An X-shaped matrix is a combination of the four operators `conj(P) ⊗ P`. -/
+private theorem xMatrix_eq_sum_pauliSquare (s r u v : ℂ) :
+    xMatrix s r u v = ((s + r) / 2) • pauliSquare 0 + ((u + v) / 2) • pauliSquare 1 +
+      ((u - v) / 2) • pauliSquare 2 + ((s - r) / 2) • pauliSquare 3 := by
+  ext ⟨i, j⟩ ⟨k, l⟩
+  simp only [xMatrix, pauliSquare, Matrix.add_apply, Matrix.smul_apply, Matrix.of_apply,
+    Matrix.kroneckerMap_apply, Matrix.map_apply, pauliMatrix]
+  revert i j k l
+  simp [Fin.forall_fin_two]
+  ring_nf
+  simp
+
+private theorem pauliSquare_zero : pauliSquare 0 = 1 := by
+  have h : pauliMatrix 0 = 1 := Matrix.one_fin_two.symm
+  rw [pauliSquare, h, Matrix.map_one star (star_zero ℂ) (star_one ℂ), Matrix.one_kronecker_one]
+
+private theorem sum_pauliSquare :
+    pauliSquare 1 + pauliSquare 2 + pauliSquare 3 = (4 : ℂ) • Matrix.omegaProj 2 - 1 := by
+  ext ⟨i, j⟩ ⟨k, l⟩
+  simp only [pauliSquare, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply,
+    Matrix.kroneckerMap_apply, Matrix.map_apply, pauliMatrix, omegaProj_two_apply, smul_eq_mul]
+  revert i j k l
+  simp [Fin.forall_fin_two]
+  norm_num
+
+private theorem conj_pauliSquare {T : Matrix (Fin 2) (Fin 2) ℂ} {p q : Fin 4}
+    (h : T * pauliMatrix p * Tᴴ = pauliMatrix q) :
+    (T.map star ⊗ₖ T) * pauliSquare p * (T.map star ⊗ₖ T)ᴴ = pauliSquare q := by
+  have hmul (A B : Matrix (Fin 2) (Fin 2) ℂ) : (A * B).map star = A.map star * B.map star := by
+    ext i j
+    simp only [Matrix.map_apply, Matrix.mul_apply, star_sum, star_mul']
+  rw [pauliSquare, pauliSquare, Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
+    ← Matrix.mul_kronecker_mul, h, ← h, hmul, hmul]
+  rfl
+
+/-- Conjugation by the tetrahedral rotations permutes the Pauli matrices `X, Y, Z` cyclically. -/
+private theorem tetraMatrix_conj_pauliMatrix (k : Fin 3) (p : Fin 3) :
+    tetraMatrix k * pauliMatrix p.succ * (tetraMatrix k)ᴴ = pauliMatrix (p - k).succ := by
+  have h1 : (tetraMatrix 1)ᴴ = tetraMatrix 2 := by
+    rw [Matrix.eta_fin_two (_ᴴ), tetraMatrix, tetraMatrix, Matrix.smul_of]
+    simp [sub_eq_add_neg]
+  have h2 : (tetraMatrix 2)ᴴ = tetraMatrix 1 := by
+    rw [← h1, Matrix.conjTranspose_conjTranspose]
+  have h0 : tetraMatrix 0 = 1 := Matrix.one_fin_two.symm
+  have hI3 : Complex.I ^ 3 = -Complex.I := by
+    rw [pow_succ, Complex.I_sq, neg_one_mul]
+  have hmul {a b c d p q r s a' b' c' d' x y z w : ℂ}
+      (hx : (a * p + b * r) * a' + (a * q + b * s) * c' = 4 * x)
+      (hy : (a * p + b * r) * b' + (a * q + b * s) * d' = 4 * y)
+      (hz : (c * p + d * r) * a' + (c * q + d * s) * c' = 4 * z)
+      (hw : (c * p + d * r) * b' + (c * q + d * s) * d' = 4 * w) :
+      (2 : ℂ)⁻¹ • !![a, b; c, d] * !![p, q; r, s] * (2 : ℂ)⁻¹ • !![a', b'; c', d'] =
+        !![x, y; z, w] := by
+    rw [Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_fin_two,
+      Matrix.mul_fin_two, hx, hy, hz, hw]
+    simp only [Matrix.smul_of, Matrix.smul_cons, Matrix.smul_empty, smul_eq_mul]
+    norm_num [← mul_assoc]
+  fin_cases k
+  · change tetraMatrix 0 * _ * (tetraMatrix 0)ᴴ = _
+    rw [h0, Matrix.conjTranspose_one, Matrix.mul_one, Matrix.one_mul]
+    exact congrArg (fun q ↦ pauliMatrix q.succ) (sub_zero p).symm
+  · change tetraMatrix 1 * _ * (tetraMatrix 1)ᴴ = _
+    rw [h1]
+    fin_cases p <;> refine hmul ?_ ?_ ?_ ?_ <;> ring_nf <;>
+      simp only [Complex.I_sq, hI3] <;> ring
+  · change tetraMatrix 2 * _ * (tetraMatrix 2)ᴴ = _
+    rw [h2]
+    fin_cases p <;> refine hmul ?_ ?_ ?_ ?_ <;> ring_nf <;>
+      simp only [Complex.I_sq, hI3] <;> ring
 
 /-- The 3-element tetrahedral twirl symmetrizes any X-shaped matrix into an isotropic linear
 combination of `|Ω₂⟩⟨Ω₂|` and `I - |Ω₂⟩⟨Ω₂|`. -/
@@ -189,21 +294,26 @@ private theorem tetraTwirl_map_xMatrix (s r u v : ℂ) :
     tetraTwirl.map (xMatrix s r u v) =
       (3 * (s + u)) • Matrix.omegaProj 2 +
         (s + 2 * r - u) • (1 - Matrix.omegaProj 2) := by
-  ext ⟨i, j⟩ ⟨k, l⟩
-  rw [SeparableOperation.map_apply, Matrix.sum_apply]
-  change (∑ m : Fin 3, _) = _
-  rw [Fin.sum_univ_three]
-  simp only [tetraTwirl, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply,
-    Matrix.map_apply, Fintype.sum_prod_type, Fin.sum_univ_two, tetraMatrix, xMatrix,
-    Matrix.of_apply, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul,
-    Matrix.one_apply, omegaProj_two_apply]
-  have hI3 : Complex.I ^ 3 = -Complex.I := by
-    rw [pow_succ, Complex.I_sq]; ring
-  have hI4 : Complex.I ^ 4 = 1 := by
-    rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, Complex.I_sq]; norm_num
-  fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l
-  all_goals simp; ring_nf; simp [Complex.I_sq, hI3, hI4]
-  all_goals ring
+  have h0 : tetraTwirl.map (pauliSquare 0) = (3 : ℂ) • pauliSquare 0 := by
+    have h (k : Fin 3) := conj_pauliSquare (T := tetraMatrix k) (p := 0) (q := 0) (by
+      rw [show pauliMatrix 0 = 1 from Matrix.one_fin_two.symm, Matrix.mul_one]
+      exact mul_eq_one_comm.mp (tetraMatrix_conjTranspose_mul_self k))
+    rw [SeparableOperation.map_apply]
+    change (∑ k : Fin 3, _) = _
+    simp only [tetraTwirl, h, Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+    module
+  have hp (p : Fin 3) : tetraTwirl.map (pauliSquare p.succ) =
+      pauliSquare 1 + pauliSquare 2 + pauliSquare 3 := by
+    rw [SeparableOperation.map_apply]
+    change (∑ k : Fin 3, _) = _
+    simp only [tetraTwirl, conj_pauliSquare (tetraMatrix_conj_pauliMatrix _ p)]
+    exact (Equiv.sum_comp (Equiv.subLeft p) fun k ↦ pauliSquare k.succ).trans
+      (Fin.sum_univ_three _)
+  rw [xMatrix_eq_sum_pauliSquare, map_add, map_add, map_add, map_smul, map_smul, map_smul,
+    map_smul, h0, show tetraTwirl.map (pauliSquare 1) = _ from hp 0,
+    show tetraTwirl.map (pauliSquare 2) = _ from hp 1,
+    show tetraTwirl.map (pauliSquare 3) = _ from hp 2, sum_pauliSquare, pauliSquare_zero]
+  module
 
 /-- **Exact 12-element finite isotropic twirl identity.**
 For every complex two-qubit matrix `σ`, `isotropicTwirl12.map σ` equals `12` times the
@@ -425,12 +535,6 @@ theorem recurrenceStep_map_isotropicState2 (f : ℝ) :
     push_cast
     ring
 
-private theorem bipartiteCopies_smul_aux {A B : Type} (n : ℕ) (c : ℂ)
-    (R : Matrix (A × B) (A × B) ℂ) :
-    bipartiteCopies n (c • R) = (c ^ n) • bipartiteCopies n R := by
-  ext ⟨xA, xB⟩ ⟨yA, yB⟩
-  simp [bipartiteCopies_apply, Matrix.smul_apply, smul_eq_mul, Finset.prod_mul_distrib]
-
 /-- `n`-round binary-tree iteration of `recurrenceStep` on `2 ^ n` copies of `isotropicState2 f`
 produces a strictly positive scalar multiple of `isotropicState2 (qubitRecurrence^[n] f)`. -/
 theorem exists_pos_smul_iterBinary_recurrenceStep (n : ℕ) (f : ℝ) :
@@ -448,7 +552,7 @@ theorem exists_pos_smul_iterBinary_recurrenceStep (n : ℕ) (f : ℝ) :
     refine ⟨s ^ 2 * (2 * qubitRecurrenceDenom (qubitRecurrence^[n] f) / 3),
       mul_pos (sq_pos_of_pos hs) (div_pos (mul_pos two_pos
         (qubitRecurrenceDenom_pos _)) three_pos), ?_⟩
-    rw [SeparableOperation.map_iterBinary_succ, hmap, bipartiteCopies_smul_aux, LinearMap.map_smul,
+    rw [SeparableOperation.map_iterBinary_succ, hmap, bipartiteCopies_smul, LinearMap.map_smul,
       recurrenceStep_map_isotropicState2, smul_smul, Function.iterate_succ_apply']
     congr 1
     push_cast
@@ -477,7 +581,7 @@ theorem exists_pos_smul_recurrenceProtocol
     mul_pos (pow_pos (by linarith) _) hs, ?_⟩
   rw [recurrenceProtocol, SeparableOperation.map_comp,
     SeparableOperation.map_tensorCopies_bipartiteCopies,
-    isotropicTwirl12_map_of_posSemidef hτ htr, bipartiteCopies_smul_aux, LinearMap.map_smul,
+    isotropicTwirl12_map_of_posSemidef hτ htr, bipartiteCopies_smul, LinearMap.map_smul,
     hiter, smul_smul]
   congr 1
   push_cast

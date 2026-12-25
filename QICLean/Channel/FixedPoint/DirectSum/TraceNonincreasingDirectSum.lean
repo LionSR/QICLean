@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
+module
+
+public import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
 import QICLean.Channel.FixedPoint.Stationary.MaximalSupportBasic
 import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Schwarz.TwoPositive
+import QICLean.Channel.KrausMap.KrausAction
 
 /-!
 # Trace-nonincreasing maps on finite sums of matrix algebras
@@ -26,6 +31,8 @@ It also contains the following results.
   `IsPositiveMap.tracePreserving_of_traceNonincreasing_of_fixed_product_span`: trace preservation
   from fixed product generators.
 -/
+
+@[expose] public section
 
 section TraceNonincreasingProductSpan
 
@@ -92,8 +99,8 @@ private theorem
     (E := Matrix (Fin D) (Fin D) ℂ) T hbounded 1
   obtain ⟨hρ, hρfixed, hMaxSupport⟩ :=
     hT.exists_maximalSupport_fixedPoint_of_hasBoundedOrbits hbounded
-  let Q := stationaryProj hρ
-  have hQidem : Q * Q = Q := (isOrthogonalProjection_stationaryProj hρ).2
+  let Q := hρ.supportProj
+  have hQidem : Q * Q = Q := (hρ.isOrthogonalProjection_supportProj).2
   have hVsupport (j : J) : Q * V j * Q = V j := hMaxSupport _ (hFixed j)
   have hVleft (j : J) : Q * V j = V j := by
     calc
@@ -329,23 +336,6 @@ noncomputable def directSumTraceLinearMap :
   map_smul' c A := by
     simp only [Pi.smul_apply, trace_smul, RingHom.id_apply, Finset.smul_sum]
 
-/-- A map between two finite direct sums of matrix algebras preserves their
-respective total traces. -/
-def IsTracePreservingBetweenDirectSums
-    {κ : Type*} {m : κ → Type*} [Fintype κ] [(l : κ) → Fintype (m l)]
-    (T : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ l, Matrix (m l) (m l) ℂ)) : Prop :=
-  ∀ A, ∑ l, (T A l).trace = ∑ k, (A k).trace
-
-omit [DecidableEq ι] [(k : ι) → DecidableEq (n k)] in
-/-- For an endomorphism of one finite direct sum, the rectangular and
-endomorphism formulations of total-trace preservation agree. -/
-theorem isTracePreservingBetweenDirectSums_iff_isTracePreservingDirectSumMap
-    {T : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ k, Matrix (n k) (n k) ℂ)} :
-    IsTracePreservingBetweenDirectSums T ↔ IsTracePreservingDirectSumMap T :=
-  Iff.rfl
-
 /-- A map between two finite direct sums does not increase the total trace of
 a positive family. -/
 def IsTraceNonincreasingBetweenDirectSums
@@ -364,53 +354,16 @@ theorem isTracePreservingBetweenDirectSums_of_posSemidef
       (∀ l, Matrix (m l) (m l) ℂ)}
     (hT : ∀ A, (∀ k, (A k).PosSemidef) →
       (∑ l, (T A l).trace) = ∑ k, (A k).trace) :
-    IsTracePreservingBetweenDirectSums T := by
+    IsTracePreservingDirectSumMap T := by
   classical
   let τin : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ] ℂ := directSumTraceLinearMap
   let τout : (∀ l, Matrix (m l) (m l) ℂ) →ₗ[ℂ] ℂ := directSumTraceLinearMap
-  have hHermitian (H : ∀ k, Matrix (n k) (n k) ℂ)
-      (hH : ∀ k, (H k).IsHermitian) : τout (T H) = τin H := by
-    let P : ∀ k, Matrix (n k) (n k) ℂ := fun k ↦ (H k)⁺
-    let N : ∀ k, Matrix (n k) (n k) ℂ := fun k ↦ (H k)⁻
-    have hP : ∀ k, (P k).PosSemidef := fun k ↦
-      nonneg_iff_posSemidef.mp (CFC.posPart_nonneg (H k))
-    have hN : ∀ k, (N k).PosSemidef := fun k ↦
-      nonneg_iff_posSemidef.mp (CFC.negPart_nonneg (H k))
-    have hdecomp : P - N = H := by
-      funext k
-      exact CFC.posPart_sub_negPart (H k) (isSelfAdjoint_iff.mpr (hH k))
-    have hPtrace : τout (T P) = τin P := hT P hP
-    have hNtrace : τout (T N) = τin N := hT N hN
-    calc
-      τout (T H) = τout (T (P - N)) := by rw [hdecomp]
-      _ = τout (T P) - τout (T N) := by rw [map_sub, map_sub]
-      _ = τin P - τin N := by rw [hPtrace, hNtrace]
-      _ = τin (P - N) := by rw [map_sub]
-      _ = τin H := by rw [hdecomp]
-  intro X
-  let H₁ : ∀ k, Matrix (n k) (n k) ℂ := fun k ↦ X k + (X k)ᴴ
-  let H₂ : ∀ k, Matrix (n k) (n k) ℂ := fun k ↦
-    Complex.I • (X k - (X k)ᴴ)
-  have hH₁ : ∀ k, (H₁ k).IsHermitian := by
-    intro k
-    ext i j
-    simp [H₁, add_comm]
-  have hH₂ : ∀ k, (H₂ k).IsHermitian := by
-    intro k
-    ext i j
-    simp [H₂, sub_eq_add_neg, add_comm]
-  have hdecomp : X = (2 : ℂ)⁻¹ • (H₁ - Complex.I • H₂) := by
-    funext k i j
-    simp only [H₁, H₂, Pi.smul_apply, Pi.sub_apply, Matrix.add_apply,
-      Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
-    ring_nf
-    rw [Complex.I_sq]
-    ring
-  have hH₁trace := hHermitian H₁ hH₁
-  have hH₂trace := hHermitian H₂ hH₂
-  change τout (T X) = τin X
-  rw [hdecomp]
-  simp only [map_smul, map_sub, hH₁trace, hH₂trace]
+  have h : τout ∘ₗ T = τin := LinearMap.pi_ext' fun k =>
+    Matrix.linearMap_ext_of_posSemidef fun A hA => hT (Pi.single k A) fun l => by
+      rcases eq_or_ne l k with rfl | hl
+      · simpa using hA
+      · simpa [Pi.single_eq_of_ne hl] using PosSemidef.zero
+  exact LinearMap.congr_fun h
 
 omit [DecidableEq ι] [(k : ι) → DecidableEq (n k)] in
 /-- If two positive trace-nonincreasing maps have a trace-preserving square
@@ -430,8 +383,8 @@ theorem isTracePreservingBetweenDirectSums_of_comp_of_traceNonincreasing
       ∀ l, (T A l).PosSemidef)
     (hTNI : IsTraceNonincreasingBetweenDirectSums T)
     (hSNI : IsTraceNonincreasingBetweenDirectSums S)
-    (hComp : IsTracePreservingBetweenDirectSums (S.comp T)) :
-    IsTracePreservingBetweenDirectSums T := by
+    (hComp : IsTracePreservingDirectSumMap (S.comp T)) :
+    IsTracePreservingDirectSumMap T := by
   apply isTracePreservingBetweenDirectSums_of_posSemidef
   intro A hA
   apply le_antisymm (hTNI A hA)
@@ -446,7 +399,7 @@ theorem IsTraceNonincreasingBetweenDirectSums.directSumExtension
     (hT : IsTraceNonincreasingBetweenDirectSums T) :
     IsTraceNonincreasingMap (directSumExtension T) := by
   intro A hA
-  rw [directSumExtension_apply, trace_directSumDiagonalEmbedding]
+  rw [directSumExtension_apply, directSumDiagonalEmbedding_apply, Matrix.trace_blockDiagonal']
   exact (hT (directSumDiagonalCompression A) fun k =>
     directSumDiagonalCompression_posSemidef hA k).trans_eq
       (sum_trace_directSumDiagonalCompression A)
@@ -461,8 +414,10 @@ theorem IsTracePreservingMap.isTracePreservingDirectSumMap_of_extension
     IsTracePreservingDirectSumMap T := by
   intro A
   have h := hT (directSumDiagonalEmbedding A)
-  simpa only [directSumExtension_apply, directSumDiagonalCompression_embedding,
-    trace_directSumDiagonalEmbedding] using h
+  rw [directSumExtension_apply, directSumDiagonalCompression_embedding,
+    directSumDiagonalEmbedding_apply, directSumDiagonalEmbedding_apply,
+    Matrix.trace_blockDiagonal', Matrix.trace_blockDiagonal'] at h
+  exact h
 
 /-- The block-diagonal embedding carries identity membership in a span of
 pointwise products to identity membership in the corresponding full-matrix

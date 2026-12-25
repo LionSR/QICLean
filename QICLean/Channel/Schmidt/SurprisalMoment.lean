@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 
 /-!
 # Moment-generating functions of surprisal and their tails
@@ -53,6 +55,8 @@ declarations are renamed. The tail estimate `surprisalTail_le` is written
 independently from the manuscript.
 -/
 
+@[expose] public section
+
 open Filter Topology
 open scoped BigOperators
 
@@ -70,14 +74,6 @@ noncomputable def surprisalMoment (p : ι → ℝ) (u : ℝ) : ℝ :=
 Area-law manuscript, Lemma 3.1, `eq:initial-tail-probability`. -/
 noncomputable def surprisalTail (p : ι → ℝ) (S w : ℝ) : ℝ :=
   ∑ i, if w < |-Real.log (p i) - S| then p i else 0
-
-/-- For a nonnegative weight, `p e^{-u log p}` is `p ^ (1 - u)` away from `u = 1`. -/
-theorem mul_exp_neg_log_eq_rpow {p u : ℝ} (hp : 0 ≤ p) (hu : u ≠ 1) :
-    p * Real.exp (u * -Real.log p) = p ^ (1 - u) := by
-  rcases hp.eq_or_lt with rfl | hp
-  · simp [Real.zero_rpow (sub_ne_zero.mpr (Ne.symm hu))]
-  · rw [Real.rpow_def_of_pos hp, ← Real.exp_log hp, ← Real.exp_add, Real.log_exp]
-    ring_nf
 
 /-- For nonnegative weights and every `u`, the moment is the sum of `p i ^ (1 - u)` over the
 positive weights: with only positive eigenvalues retained, `Tr ρ^{1-u}` is the moment of the
@@ -176,7 +172,7 @@ theorem le_mul_add_of_halving {L : ℝ → ℝ} {S C r : ℝ} (hL0 : L 0 = 0) (h
     simp only [sub_zero] at this
     exact this
   have hb := le_mul_of_halving (g := fun t ↦ L t - 2 * C * t ^ 2) (by simp [hL0])
-    hd' (fun t ht ↦ by have := hstep t ht; nlinarith) hu
+    hd' (fun t ht ↦ by have := hstep t ht; linarith) hu
   linarith
 
 theorem neg_log_one_sub_le {x : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 1 / 2) :
@@ -186,7 +182,7 @@ theorem neg_log_one_sub_le {x : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 1 / 2) :
   rw [Real.log_inv] at hb
   calc -Real.log (1 - x) ≤ (1 - x)⁻¹ - 1 := hb
     _ = x / (1 - x) := by field_simp; ring
-    _ ≤ 2 * x := (div_le_iff₀ hp).mpr (by nlinarith)
+    _ ≤ 2 * x := (div_le_iff₀ hp).mpr (by nlinarith only [hx, hx'])
 
 /-- **Gap-to-subgaussian bound.** If `K ≥ 0`, `K u² ≤ 1/2` and
 `(1 - K u²) M(u) ≤ M(u/2)²` for all `|u| ≤ r`, then `log M(u) ≤ u S + 4 K u²` for
@@ -204,7 +200,7 @@ theorem log_surprisalMoment_le_of_gap {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (
       rw [Real.log_mul hc.ne' (surprisalMoment_pos hp hs t).ne', Real.log_pow] at hl
       have hb := neg_log_one_sub_le (mul_nonneg hK (sq_nonneg t)) (hsmall t ht)
       push_cast at hl
-      nlinarith) hu
+      linarith) hu
   linarith
 
 /-- **Two-sided exponential tail.** If `log M(± r) ≤ ± r S + C r²` with `r > 0`, then
@@ -223,8 +219,8 @@ theorem surprisalTail_le {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (hs : ∑ i, p
     have h2 := mul_nonneg (hp i) (Real.exp_pos (r * (S - K i - w))).le
     split_ifs with h
     · rcases lt_abs.mp h with h | h
-      · have : 1 ≤ Real.exp (r * (K i - S - w)) := Real.one_le_exp (by nlinarith)
-        nlinarith [hp i]
+      · have : 1 ≤ Real.exp (r * (K i - S - w)) := Real.one_le_exp (by nlinarith only [hr, h])
+        nlinarith only [h1, h2, this]
       · have : 1 ≤ Real.exp (r * (S - K i - w)) := Real.one_le_exp (by nlinarith)
         nlinarith [hp i]
     · linarith

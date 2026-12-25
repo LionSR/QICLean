@@ -3,10 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
 import QICLean.Spectral.Gap.PositiveGapUniqueness
 import QICLean.Analysis.Exponential.MatrixFilter
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!
 # Gaussian spectral decay across a positive gap
@@ -45,6 +49,8 @@ reuses `Matrix.PosSemidef.eq_inner_smul_of_gap`. The dimension-free estimate
 uses Mathlib's `OrthonormalBasis.sum_sq_norm_inner_right` (Parseval). No OpenAI
 Lean proof text is copied or adapted.
 -/
+
+@[expose] public section
 
 /-
 -/

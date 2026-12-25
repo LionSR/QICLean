@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Typical.CompressedPhysicalRegions
-import QICLean.ManyBody.Replica.Label.CommonSchurCutoffs
-import QICLean.Analysis.Real.FiniteExponentialRetainedMass
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.List.OfFn
+module
+
+public import QICLean.ManyBody.Entropy.Typical.CompressedPhysicalRegions
+public import QICLean.ManyBody.Replica.Label.CommonSchurCutoffs
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.List.OfFn
+import QICLean.Analysis.Real.InformationResetScalar
 import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
 import QICLean.Representation.SchurWeyl.IidSchurSignedMoments
 import QICLean.ManyBody.Replica.Label.SubsystemLabelCoordinates
@@ -47,6 +49,8 @@ It also contains the following results.
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 
 -/
+
+@[expose] public section
 
 section CompressedTypicalCommonRetainedMass
 

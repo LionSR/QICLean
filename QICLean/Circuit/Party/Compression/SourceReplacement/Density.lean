@@ -3,8 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Residual
+public import QICLean.Circuit.Party.Compression.SourceReplacement.Contraction
+public import QICLean.Circuit.Party.Compression.SourceReplacement.CorrectedTerm
 import QICLean.Circuit.Party.Compression.SourceReplacement.CorrectedContraction
-import QICLean.Algebra.PartialTrace
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Source-replaced densities of a source circuit
@@ -20,7 +27,7 @@ corrected and exact operators is the sum of the corrected terms of the nonempty 
 a readout matrix `K` into a physical and a discarded factor and tracing the discarded factor, the
 identity descends to the physical densities, without a dimension factor of the discarded factor
 (`physicalSourceReplacedDensity_sub_exact`,
-`rectangularTraceNorm_physicalSourceReplacedDensity_sub_le`).
+`traceNorm_physicalSourceReplacedDensity_sub_le`).
 The identities hold for every input matrix and every readout; a reordering of the physical and
 discarded coordinates, or any isometric change of them, does not change the trace norm of a
 physical corrected term.
@@ -39,11 +46,11 @@ physical corrected term.
   `QuantumCircuit.Party.SourceCircuit.sourceReplacedDensity_piecewise`,
   `QuantumCircuit.Party.SourceCircuit.sourceReplacedDensity_sub_exact`.
 * `QuantumCircuit.Party.SourceCircuit.physicalSourceReplacedDensity_sub_exact`,
-  `QuantumCircuit.Party.SourceCircuit.rectangularTraceNorm_physicalSourceReplacedDensity_sub_le`.
+  `QuantumCircuit.Party.SourceCircuit.traceNorm_physicalSourceReplacedDensity_sub_le`.
 * `QuantumCircuit.Party.SourceCircuit.physicalDensity_pure_input`,
   `QuantumCircuit.Party.SourceCircuit.sourceBasisMatrix_mul_euclideanOuterProduct`,
-  `SourceCircuit.rectangularTraceNorm_physicalCorrectedSourceTerm_kronecker_isometry_mul`,
-  `QuantumCircuit.Party.SourceCircuit.rectangularTraceNorm_physicalCorrectedSourceTerm_reindex`.
+  `SourceCircuit.traceNorm_physicalCorrectedSourceTerm_kronecker_isometry_mul`,
+  `QuantumCircuit.Party.SourceCircuit.traceNorm_physicalCorrectedSourceTerm_reindex`.
 
 ## References
 
@@ -59,6 +66,8 @@ and output coordinates are configurations; the physical and discarded memories a
 a readout matrix `K : Matrix (Phys × Env) (Config Y) ℂ` instead of orthonormal bases of two
 register lists.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped ComplexConjugate Kronecker
@@ -164,17 +173,6 @@ theorem sourceReplacedDensity_piecewise (w : SourceCircuit X Y) (S : Finset w.so
     simp [h', Finset.piecewise_eq_of_notMem _ _ _ hi, exactSourceMatrix]
     rfl
 
-omit [Fintype P] [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)] [∀ p, Fintype (Y p)]
-  [∀ p, DecidableEq (Y p)] in
-/-- The slots of the positions of a set of slots, enumerated along all positions, are that set.
--/
-private theorem selectedPartialSlots_map_allSourceSlotEquiv (w : SourceCircuit X Y)
-    (S : Finset (Fin (partialSlots (fun _ ↦ true) w).length)) :
-    selectedPartialSlots (fun _ ↦ true) w (S.map (allSourceSlotEquiv w).toEmbedding) = S := by
-  ext i
-  rw [mem_selectedPartialSlots, ← allSourceSlotEquiv_apply, Finset.mem_map_equiv,
-    Equiv.symm_apply_apply]
-
 open Classical in
 /-- **The corrected-subset identity**: the density with corrected source operators differs from
 the density of the circuit by the sum of the corrected terms of the nonempty sets of positions;
@@ -272,17 +270,17 @@ open Classical in
 /-- **The physical trace-norm error is at most the sum of the trace norms of the physical
 corrected terms**, without dependence on the dimension of the discarded factor. Source:
 Theorem 5.2, `eq:compression-total-error`. -/
-theorem rectangularTraceNorm_physicalSourceReplacedDensity_sub_le [Fintype Phys] [DecidableEq Phys]
+theorem traceNorm_physicalSourceReplacedDensity_sub_le [Fintype Phys] [DecidableEq Phys]
     (w : SourceCircuit X Y)
     (E : ∀ e : w.sourceLocations, w.branchLabels e.1 → w.branchLabels e.1 →
       Matrix (w.leftBasis e × w.rightBasis e) (w.leftBasis e × w.rightBasis e) ℂ)
     (K : Matrix (Phys × Env) (Config Y) ℂ) (ρ : Matrix (Config X) (Config X) ℂ) :
-    rectangularTraceNorm
+    traceNorm
         (physicalSourceReplacedDensity w (E + exactSourceMatrix w) K ρ - physicalDensity w K ρ) ≤
       ∑ S ∈ (Finset.univ : Finset (Finset w.sourceLocations)).erase ∅,
-        rectangularTraceNorm (physicalCorrectedSourceTerm w S E K ρ) := by
+        traceNorm (physicalCorrectedSourceTerm w S E K ρ) := by
   rw [physicalSourceReplacedDensity_sub_exact]
-  exact rectangularTraceNorm_sum_le _ _
+  exact traceNorm_sum_le _ _
 
 /-- **The physical density of a pure input** is the partial trace of the outer product of its
 read output vector. No normalization is needed. Source: `04-compression.tex`, lines 4–30 and
@@ -318,21 +316,21 @@ of the physical and of the discarded factor**: reading the output through `(U �
 `K`, for isometries `U` of the physical and `V` of the discarded factor (possibly onto larger
 index types, so unitaries in particular), leaves it unchanged, for any input matrix and any
 correction operators. Source: Theorem 5.2, `04-compression.tex`, lines 338–549. -/
-theorem rectangularTraceNorm_physicalCorrectedSourceTerm_kronecker_isometry_mul
+theorem traceNorm_physicalCorrectedSourceTerm_kronecker_isometry_mul
     {Phys' Env' : Type} [Fintype Phys] [Fintype Phys'] [Fintype Env'] [DecidableEq Phys]
     [DecidableEq Phys'] [DecidableEq Env] (w : SourceCircuit X Y) (S : Finset w.sourceLocations)
     (E : ∀ e : w.sourceLocations, w.branchLabels e.1 → w.branchLabels e.1 →
       Matrix (w.leftBasis e × w.rightBasis e) (w.leftBasis e × w.rightBasis e) ℂ)
     (K : Matrix (Phys × Env) (Config Y) ℂ) (U : Matrix Phys' Phys ℂ) (V : Matrix Env' Env ℂ)
     (hU : Uᴴ * U = 1) (hV : Vᴴ * V = 1) (ρ : Matrix (Config X) (Config X) ℂ) :
-    rectangularTraceNorm (physicalCorrectedSourceTerm w S E ((U ⊗ₖ V) * K) ρ) =
-      rectangularTraceNorm (physicalCorrectedSourceTerm w S E K ρ) := by
+    traceNorm (physicalCorrectedSourceTerm w S E ((U ⊗ₖ V) * K) ρ) =
+      traceNorm (physicalCorrectedSourceTerm w S E K ρ) := by
   have h : (U ⊗ₖ V) * K * correctedSourceTerm w S E ρ * ((U ⊗ₖ V) * K)ᴴ =
       (U ⊗ₖ V) * (K * correctedSourceTerm w S E ρ * Kᴴ) * (U ⊗ₖ V)ᴴ := by
     simp only [conjTranspose_mul, Matrix.mul_assoc]
   rw [physicalCorrectedSourceTerm, physicalCorrectedSourceTerm, h,
     partialTraceRight_kronecker_conj_of_right_isometry U V hV,
-    rectangularTraceNorm_isometry_sandwich _ U U hU hU]
+    traceNorm_isometry_sandwich _ U U hU hU]
 
 /-- The permutation matrix of an equivalence, as a matrix with orthonormal columns. -/
 private theorem conjTranspose_mul_submatrix_one {m n : Type} [Fintype m] [DecidableEq n]
@@ -345,25 +343,25 @@ private theorem conjTranspose_mul_submatrix_one {m n : Type} [Fintype m] [Decida
 omit [∀ p, DecidableEq (Y p)] in
 /-- **A reordering of the physical and discarded coordinates does not change the trace norm of a
 physical corrected term**, the case of permutation matrices of
-`rectangularTraceNorm_physicalCorrectedSourceTerm_kronecker_isometry_mul`. Source: Theorem 5.2,
+`traceNorm_physicalCorrectedSourceTerm_kronecker_isometry_mul`. Source: Theorem 5.2,
 `04-compression.tex`, lines 338–549. -/
-theorem rectangularTraceNorm_physicalCorrectedSourceTerm_reindex {Phys' Env' : Type}
+theorem traceNorm_physicalCorrectedSourceTerm_reindex {Phys' Env' : Type}
     [Fintype Phys] [Fintype Phys'] [Fintype Env'] [DecidableEq Phys] [DecidableEq Phys']
     (w : SourceCircuit X Y) (S : Finset w.sourceLocations)
     (E : ∀ e : w.sourceLocations, w.branchLabels e.1 → w.branchLabels e.1 →
       Matrix (w.leftBasis e × w.rightBasis e) (w.leftBasis e × w.rightBasis e) ℂ)
     (K : Matrix (Phys × Env) (Config Y) ℂ) (eP : Phys ≃ Phys') (eE : Env ≃ Env')
     (ρ : Matrix (Config X) (Config X) ℂ) :
-    rectangularTraceNorm (physicalCorrectedSourceTerm w S E
+    traceNorm (physicalCorrectedSourceTerm w S E
         (reindex (eP.prodCongr eE) (Equiv.refl _) K) ρ) =
-      rectangularTraceNorm (physicalCorrectedSourceTerm w S E K ρ) := by
+      traceNorm (physicalCorrectedSourceTerm w S E K ρ) := by
   classical
   have hK : reindex (eP.prodCongr eE) (Equiv.refl _) K =
       ((1 : Matrix Phys Phys ℂ).submatrix eP.symm id ⊗ₖ
         (1 : Matrix Env Env ℂ).submatrix eE.symm id) * K := by
     ext ⟨a, b⟩ y
     simp [reindex_apply, Matrix.mul_apply, Fintype.sum_prod_type, Matrix.one_apply, ite_mul]
-  rw [hK, rectangularTraceNorm_physicalCorrectedSourceTerm_kronecker_isometry_mul w S E K _ _
+  rw [hK, traceNorm_physicalCorrectedSourceTerm_kronecker_isometry_mul w S E K _ _
     (conjTranspose_mul_submatrix_one eP) (conjTranspose_mul_submatrix_one eE)]
 
 end SourceCircuit

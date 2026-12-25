@@ -3,9 +3,13 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Channel.Entanglement.SchmidtNumber
-import QICLean.Analysis.Topology.MatrixRankClosed
+module
+
+public import QICLean.Channel.Entanglement.SchmidtNumber
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import QICLean.Analysis.Convexity.ConvexHullCompact
+import QICLean.Analysis.Topology.MatrixRankClosed
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Compactness of the Schmidt-number state set
@@ -55,6 +59,8 @@ the unnormalized vectors, which sum to the trace.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 3,
   Section 3.2, the *Detecting entanglement* paragraph, Proposition 3.3][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 open Matrix
@@ -384,6 +390,6 @@ theorem isCompact_setOf_hasSchmidtNumberLE_trace_one (n : ℕ) :
       exact subset_convexHull_pureStates n hρ htr
     · exact convexHull_pureStates_subset n
   rw [heq]
-  exact TNLean.IsCompact.convexHull (isCompact_pureStates_hasSchmidtNumberLE n)
+  exact IsCompact.convexHull (isCompact_pureStates_hasSchmidtNumberLE n)
 
 end Matrix

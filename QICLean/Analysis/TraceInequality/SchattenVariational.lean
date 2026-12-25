@@ -3,10 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceInequality.TraceHolderSchatten
+module
+
+public import QICLean.Analysis.TraceInequality.TraceHolderSchatten
+public import Mathlib.Analysis.MeanInequalities
+public import QICLean.Analysis.Norm.SchattenNorm
+public import QICLean.Analysis.Order.DensityMatrix
 import QICLean.Analysis.TraceNorm.TraceNormAbs
 import QICLean.Analysis.Isometry.PolarUnitaryCorrection
-import Mathlib.Analysis.MeanInequalities
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import Aesop.Main
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Variational characterizations of Schatten norms
@@ -39,6 +47,8 @@ For `d = 1` and `P = t ≥ 0` the supremum of `tx − x^q/q` over `x ≥ 0` is `
   Equation (8.6), lines 144--148; Theorem "Variational ways to `p`-norms", lines 178--194.
 -/
 
+@[expose] public section
+
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder InnerProductSpace
 
 namespace Matrix
@@ -63,6 +73,14 @@ theorem schattenNorm_nonneg (A : Matrix n n ℂ) (p : ℝ) : 0 ≤ schattenNorm 
   exact Real.rpow_nonneg (Finset.sum_nonneg fun i _ ↦
     Real.rpow_nonneg ((abs_posSemidef A).eigenvalues_nonneg i) _) _
 
+/-- The Schatten `1`-norm agrees with the trace norm `Matrix.traceNorm`. -/
+theorem schattenNorm_one (A : Matrix n n ℂ) : schattenNorm A 1 = traceNorm A := by
+  rw [schattenNorm, inv_one, Real.rpow_one, traceNorm_eq_re_trace_abs]
+  have h1 : cfc (fun x : ℝ ↦ x ^ (1 : ℝ)) (CFC.abs A) = CFC.abs A := by
+    rw [show (fun x : ℝ ↦ x ^ (1 : ℝ)) = id from funext Real.rpow_one]
+    exact cfc_id' ℝ (CFC.abs A)
+  rw [h1]
+
 /-- For `p ≠ 0`, `‖A‖_p` is the Schatten weight `‖|A|‖_{1/θ}` with `θ = 1/p` used by the
 multi-factor trace Hölder inequality. -/
 theorem schattenNorm_eq_schattenWeight (A : Matrix n n ℂ) {p : ℝ} (hp : p ≠ 0) :
@@ -83,12 +101,6 @@ theorem exists_unitary_mul_abs (A : Matrix n n ℂ) :
   obtain ⟨U, hA, -⟩ := exists_unitary_polar_correction A
   exact ⟨U, U.property, hA⟩
 
-private theorem unitary_norm_le_one {U : Matrix n n ℂ} (hU : U ∈ unitaryGroup n ℂ) :
-    ‖U‖ ≤ 1 := by
-  rcases isEmpty_or_nonempty n with hn | hn
-  · rw [Subsingleton.elim U 0, norm_zero]; exact zero_le_one
-  · exact (CStarRing.norm_of_mem_unitary hU).le
-
 /-- **Hölder's inequality with weights.** For `θ, φ ≥ 0` with `θ + φ = 1`,
 `|tr[A†B]| ≤ ‖A‖_{1/θ} ‖B‖_{1/φ}`, with the operator norm for a zero weight. -/
 theorem norm_trace_conjTranspose_mul_le_schattenWeight (A B : Matrix n n ℂ) {θ φ : ℝ}
@@ -108,8 +120,8 @@ theorem norm_trace_conjTranspose_mul_le_schattenWeight (A B : Matrix n n ℂ) {�
   rw [hprod]
   refine h.trans ?_
   simp only [Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have h1 : ‖(1 : Matrix n n ℂ)‖ ≤ 1 := unitary_norm_le_one (one_mem _)
-  have h2 : ‖Uᴴ * W‖ ≤ 1 := unitary_norm_le_one hUW
+  have h1 : ‖(1 : Matrix n n ℂ)‖ ≤ 1 := l2_opNorm_unitary_le_one (one_mem _)
+  have h2 : ‖Uᴴ * W‖ ≤ 1 := l2_opNorm_unitary_le_one hUW
   have hS : 0 ≤ schattenWeight (CFC.abs A) θ * schattenWeight (CFC.abs B) φ :=
     mul_nonneg (schattenWeight_nonneg (abs_posSemidef A) θ)
       (schattenWeight_nonneg (abs_posSemidef B) φ)
@@ -142,9 +154,6 @@ section Attainment
 
 variable {P : Matrix n n ℂ} (hP : P.PosSemidef)
 
-private theorem spectrum_finite (P : Matrix n n ℂ) : (spectrum ℝ P).Finite :=
-  Matrix.finite_real_spectrum
-
 /-- For `P ≥ 0`, `g ≥ 0` on the eigenvalues and `U` unitary, `|U g(P)| = g(P)`. -/
 private theorem abs_unitary_mul_cfc {U : Matrix n n ℂ} (hU : U ∈ unitaryGroup n ℂ)
     (g : ℝ → ℝ) (hg : ∀ i, 0 ≤ g (hP.isHermitian.eigenvalues i)) :
@@ -153,26 +162,22 @@ private theorem abs_unitary_mul_cfc {U : Matrix n n ℂ} (hU : U ∈ unitaryGrou
     rw [hP.isHermitian.spectrum_real_eq_range_eigenvalues] at hx
     obtain ⟨i, rfl⟩ := hx
     exact hg i
-  have hYh : star (cfc g P) = cfc g P := hY.isSelfAdjoint.star_eq
-  have hUU : star U * U = 1 := Unitary.star_mul_self_of_mem hU
-  have : star (U * cfc g P) * (U * cfc g P) = cfc g P * cfc g P := by
-    rw [star_mul, hYh, Matrix.mul_assoc, ← Matrix.mul_assoc (star U), hUU, Matrix.one_mul]
-  rw [CFC.abs, this, CFC.sqrt_mul_self _ hY]
+  rw [abs_unitary_mul hU, CFC.abs_of_nonneg _ hY]
 
 /-- The `q`-th power trace of `g(P)`: `tr g(P)^q = ∑ᵢ g(λᵢ)^q`. -/
 private theorem re_trace_rpow_cfc (g : ℝ → ℝ) {q : ℝ} :
     (cfc (fun x : ℝ ↦ x ^ q) (cfc g P)).trace.re =
       ∑ i, g (hP.isHermitian.eigenvalues i) ^ q := by
-  rw [← cfc_comp' (fun x : ℝ ↦ x ^ q) g P ((spectrum_finite _).image _ |>.continuousOn _)
-    ((spectrum_finite _).continuousOn _), hP.isHermitian.re_trace_cfc]
+  rw [← cfc_comp' (fun x : ℝ ↦ x ^ q) g P (Matrix.finite_real_spectrum.image _ |>.continuousOn _)
+    (Matrix.finite_real_spectrum.continuousOn _), hP.isHermitian.re_trace_cfc]
 
 /-- `tr[P g(P)] = ∑ᵢ λᵢ g(λᵢ)`. -/
 private theorem trace_mul_cfc (g : ℝ → ℝ) :
     (P * cfc g P).trace = ((∑ i, hP.isHermitian.eigenvalues i *
       g (hP.isHermitian.eigenvalues i) : ℝ) : ℂ) := by
   have h : P * cfc g P = cfc (fun x ↦ x * g x) P := by
-    rw [cfc_mul (fun x : ℝ ↦ x) g P ((spectrum_finite _).continuousOn _)
-      ((spectrum_finite _).continuousOn _), cfc_id' ℝ P]
+    rw [cfc_mul (fun x : ℝ ↦ x) g P (Matrix.finite_real_spectrum.continuousOn _)
+      (Matrix.finite_real_spectrum.continuousOn _), cfc_id' ℝ P]
   rw [h, hP.isHermitian.cfc_eq, hP.isHermitian.trace_cfc_eq_sum]
   push_cast
   rfl
@@ -328,7 +333,7 @@ theorem l2_opNorm_eq_sSup_norm_inner (A : Matrix n n ℂ) :
   have hT : ‖A‖ = ‖T‖ := rfl
   have hTφ : ∀ φ, T φ = toEuclideanLin A φ := fun _ ↦ rfl
   set Sset := {r | ∃ ψ φ : EuclideanSpace ℂ n, ‖ψ‖ = 1 ∧ ‖φ‖ = 1 ∧
-      r = ‖⟪ψ, toEuclideanLin A φ⟫_ℂ‖} with hSset
+      r = ‖⟪ψ, toEuclideanLin A φ⟫_ℂ‖}
   rcases isEmpty_or_nonempty n with hn | hn
   · rw [Subsingleton.elim A 0, norm_zero]
     refine (sSup_eq_zero_of_subset ?_).symm
@@ -427,7 +432,6 @@ theorem isGreatest_re_trace_mul_sub_schattenNorm_rpow {P : Matrix n n ℂ} (hP :
     simp only [div_eq_mul_inv]
     linear_combination S * this
   · rintro r ⟨X, hX, rfl⟩
-    have hXabs : CFC.abs X = X := CFC.abs_of_nonneg X hX.nonneg
     have hhold := norm_trace_conjTranspose_mul_le_schattenNorm P X hpq
     rw [hP.isHermitian.eq] at hhold
     have hyoung := Real.young_inequality_of_nonneg (schattenNorm_nonneg P p)
@@ -445,3 +449,27 @@ theorem schattenNorm_rpow_eq_mul_sSup {P : Matrix n n ℂ} (hP : P.PosSemidef)
     mul_div_cancel₀ _ hpq.ne_zero]
 
 end Matrix
+
+section Frobenius
+
+open scoped Matrix Matrix.Norms.Frobenius ComplexOrder MatrixOrder
+
+namespace Matrix
+
+/-- The Schatten `2`-norm agrees with the Frobenius (Hilbert--Schmidt) norm. -/
+theorem schattenNorm_two {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ) :
+    schattenNorm A 2 = ‖A‖ := by
+  have h2 : cfc (fun x : ℝ ↦ x ^ (2 : ℝ)) (CFC.abs A) = Aᴴ * A := by
+    have hsq : cfc (fun x : ℝ ↦ x ^ (2 : ℝ)) (CFC.abs A) = CFC.abs A * CFC.abs A := by
+      rw [show (fun x : ℝ ↦ x ^ (2 : ℝ)) = fun x ↦ x * x from
+        funext fun x ↦ by rw [Real.rpow_two, sq]]
+      rw [cfc_mul (fun x : ℝ ↦ x) (fun x : ℝ ↦ x) (CFC.abs A)
+        (Matrix.finite_real_spectrum.continuousOn _)
+        (Matrix.finite_real_spectrum.continuousOn _), cfc_id' ℝ (CFC.abs A)]
+    rw [hsq, CFC.abs_mul_abs, star_eq_conjTranspose]
+  rw [schattenNorm, h2, trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq,
+    ← one_div, ← Real.sqrt_eq_rpow, Real.sqrt_sq (norm_nonneg A)]
+
+end Matrix
+
+end Frobenius

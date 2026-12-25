@@ -31,25 +31,11 @@ are computed from the original full system.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:replica_metric_comparison,thm:schur_label_commutation,
-        lem:orthogonal_resolution,lem:orthogonal_resolution_cfc}
+    \uses{thm:replica_metric_three_regions,thm:schur_label_commutation}
     Since $U\subseteq U\cup Y$, $Y\subseteq U\cup Y$, and
     $U\cap Y=\varnothing$, the three families of label projections
-    commute. Their products form a common orthogonal resolution.
-    On a nonzero product with labels $\alpha,\beta,\gamma$ for
-    $U,U\cup Y,Y$, respectively, the squared metric factor has coefficient
-    $q=(w_k(\gamma)/(w_k(\alpha)w_k(\beta)))^2$.
-    Let $C_0\ge0$ be the constant in the logarithmic weight comparison
-    of Theorem~\ref{thm:replica_metric_comparison}. Applying its lower
-    bound to the first two weights and its upper bound to the third gives
-    \begin{align*}
-        \log q
-         & \le 6C_0\log(k+2)
-        +2t(\log d_\alpha+\log d_\beta-\log d_\gamma).
-    \end{align*}
-    All weights are positive. Exponentiating and summing over the common
-    orthogonal resolution proves the assertion with $C=6C_0$.
-    Zero products of label projections contribute nothing to either side.
+    commute. The assertion is the first bound of
+    Theorem~\ref{thm:replica_metric_three_regions} for $U,U\cup Y,Y$.
 \end{proof}
 
 % Source: openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a,
@@ -153,6 +139,11 @@ are computed from the original full system.
         thm:replica_pinned_factor_exp_upper,
         thm:compressed_typical_exponential_domination,
         thm:iid_schur_exponential_moments}
+    The metric factor is below an exponential of three label entropies
+    whose signs are those of $S_U+S_{U\cup Y}-S_Y$; H\"older separates
+    them, and each is then a moment of one label entropy in the original
+    state, known up to a quadratic error in $a$.
+
     The original-family metric comparison, evaluated against
     $|p_k\rangle\langle p_k|$, bounds the expectation by
     $(k+2)^C\langle p_k,e^{a(F_U+F_{U\cup Y}-F_Y)}p_k\rangle$.
@@ -268,7 +259,8 @@ inclusions in their union.
     The vector $\varphi$ is arbitrary in the stated cutoffs. This is the physical-region
     product in \cite[\texttt{07-comparators.tex},
     \texttt{comparator:pinned-metric}, lines 356--373]{OpenAI2026AreaLaw};
-    its identification with the Bell restriction is separate.
+    Theorem~\ref{thm:bell_band_product_pin_action} identifies it with the band product
+    of the original factors on the range of the Bell projection.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -455,6 +447,7 @@ inclusions in their union.
     There is a nonnegative constant $C$, chosen before the copy number,
     bands, terminal labels, regions and weighted tree, with the following property.
 
+    Let $k,G\geq0$ and let the bands be indexed by $0\leq g<G$.
     Let $U_{j,g},Y_{j,g}$ be disjoint from $X$ and each other, with
     $U_{j,g}\cup Y_{j,g}\subseteq U_{j',h}$ whenever $g<h$.
     Suppose each original physical marginal on
@@ -492,9 +485,9 @@ inclusions in their union.
         \langle\phi,\log M\,\phi\rangle&\leq-G\log q+L_k,\\
         q^{1+2sG}\exp(-2sL_k)&\leq\|M^{-s}P\mathrm{post}_k\|^2.
     \end{align}
-    These finite-copy bounds retain the supplied label and its exact mass.
-    They do not select the label, give a polynomial lower bound for $q$,
-    or identify the inverse norm with the original physical comparison vector.
+    The label $\lambda$ is arbitrary subject to $q>0$.
+    Theorem~\ref{thm:selected_bell_post_inverse_transport} compares the inverse norm
+    with that of the original physical prevector.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -512,10 +505,9 @@ inclusions in their union.
     $C=C_0+\sum_{Q\subseteq V}(\dim H_Q)^2/6$.
     Since $\log(k+1)\leq\log(k+2)$, this one fixed coefficient absorbs
     every leaf's dimensional remainder. Apply the sharp leaf estimate
-    to the literal same $\Omega$ and $E$, multiply by $w_j\geq0$ and
+    to $\Omega$ and $E$ for every leaf, multiply by $w_j\geq0$ and
     sum. The identity $\sum_jw_j=1$ leaves one cost $-k\log z$ per band.
-    The two multi-band inequalities then give the conclusions without
-    changing the projection, its mass, or any terminal weight.
+    The two multi-band inequalities then give the conclusions.
 \end{proof}
 
 \section{Exact mass and physical transport in the selected sector}
@@ -741,7 +733,8 @@ vector of Definition~\ref{def:selected_bell_postvector}.
     \lean{TensorPower.eventually_suppliedSchmidtBell_sharp_upper}
     \leanok
     Fix a unit physical vector $\Omega$, a region $X$, a selected Schmidt
-    set $E$ of mass $z>0$, and parameters $a>0$, $6a\le r_0$ and $6a\le1$.
+    set $E$ of mass $z>0$, and real parameters $a>0$, $K$ and $r_0$ with
+    $6a\le r_0$ and $6a\le1$.
     Write $d=|E|$. Supply the same label sequence $\ell_k$ as in the physical
     prevector construction, and suppose its compressed tensor powers have
     auxiliary-sector mass at least $[2(k+1)^{d^2}]^{-1}$ eventually.
@@ -803,10 +796,8 @@ vector of Definition~\ref{def:selected_bell_postvector}.
     squared norm is identical, so the preceding estimate applies directly.
 \end{proof}
 
-These statements apply to an already supplied physical label sequence and do
-not select a second sequence. Its energy, both-label, symmetry and label-entropy
-conclusions remain available. The geometric entropy estimate and the final
-area-law comparison are separate.
+Both theorems hold for every label sequence satisfying the stated lower bound on
+the auxiliary-sector mass.
 
 \section{Uniform quadratic-form bounds through a mean tree}
 \label{sec:mean_tree_uniform_expectation}
@@ -903,9 +894,9 @@ in \cite[Section~8, upper comparisons]{OpenAI2026AreaLaw}.
         \mathcal T\left(\left(\prod_{g<K}D_{j,g}\right)_{j\in J}\right)
         &=\prod_{g<K}M_g.
     \end{align*}
-    This is the actual band factorization in
-    \cite[\texttt{06-transport.tex}, Lemma~7.1;
-    \texttt{07-comparators.tex}, lines 367--375]{OpenAI2026AreaLaw}.
+    This is the band factorization in \cite[\texttt{06-transport.tex},
+    Lemma~7.1]{OpenAI2026AreaLaw} and
+    \cite[\texttt{07-comparators.tex}, lines 367--375]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}
     \leanok

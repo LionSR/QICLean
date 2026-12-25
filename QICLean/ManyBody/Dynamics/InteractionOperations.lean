@@ -3,13 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Dynamics.Interaction
-import QICLean.ManyBody.Sites.PairSwap
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import QICLean.ManyBody.Sites.Support
-import QICLean.ManyBody.Sites.Twirl
-import QICLean.Spectral.Gap.DoubledSystemGap
+module
+
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.ManyBody.Sites.Support
+public import QICLean.Spectral.Gap.DoubledSystemGap
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import QICLean.ManyBody.Sites.PairSwap
+public import QICLean.ManyBody.Sites.Twirl
 import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.RootChannel
+import QICLean.Analysis.Support.ProjectionOrder
 
 /-!
 # Operations on interactions
@@ -98,6 +104,8 @@ SwappedPlaneInteraction`), the doubled interaction conjugated by `ManyBody.pairS
   matrices.
 * Hermiticity, positivity and norm bounds of the new terms.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder
@@ -221,11 +229,11 @@ theorem hamiltonian_relabel [Fintype ι] :
     (Φ.relabel e f T hT).hamiltonian =
       reindex (siteConfigurationEquiv e f) (siteConfigurationEquiv e f) Φ.hamiltonian := by
   ext σ τ
-  simp [hamiltonian, Matrix.sum_apply]
+  simp [LocalInteraction.hamiltonian, Matrix.sum_apply]
 
 /-- The relabelled terms have the norms of the original terms. -/
 theorem norm_relabel_term (i : ι) : ‖(Φ.relabel e f T hT).term i‖ = ‖Φ.term i‖ :=
-  Matrix.l2_opNorm_reindex_equiv _ _
+  Matrix.l2_opNorm_reindex _ _ _
 
 variable {Φ} in
 /-- The relabelled terms of Hermitian terms are Hermitian. -/
@@ -328,13 +336,14 @@ theorem hamiltonian_doubled [Fintype ι] :
     Φ.doubled.hamiltonian = reindex (Equiv.arrowProdEquivProdArrow V X X).symm
       (Equiv.arrowProdEquivProdArrow V X X).symm (doubledHamiltonian Φ.hamiltonian) := by
   ext σ τ
-  simp only [hamiltonian, doubled_term, doubledHamiltonian, Matrix.sum_apply, reindex_apply,
+  simp only [LocalInteraction.hamiltonian, doubled_term, doubledHamiltonian, Matrix.sum_apply,
+    reindex_apply,
     submatrix_apply, Matrix.add_apply, kroneckerMap_apply, Finset.sum_add_distrib,
     Finset.sum_mul, Finset.mul_sum]
 
 /-- Each doubled term has norm at most twice the norm of the original term. -/
 theorem norm_doubled_term_le (i : ι) : ‖Φ.doubled.term i‖ ≤ 2 * ‖Φ.term i‖ := by
-  rw [doubled_term, Matrix.l2_opNorm_reindex_equiv, doubledHamiltonian, two_mul]
+  rw [doubled_term, Matrix.l2_opNorm_reindex, doubledHamiltonian, two_mul]
   exact (norm_add_le _ _).trans
     (add_le_add (l2_opNorm_kronecker_one_le _) (l2_opNorm_one_kronecker_le _))
 
@@ -380,7 +389,7 @@ variable {R} in
 theorem exists_eq_ofPlace (Φ : Interaction X R) :
     ∃ h : ∀ i, Matrix (RegionConfig X (R i)) (RegionConfig X (R i)) ℂ, Φ = ofPlace R h := by
   choose h hh using fun i ↦ exists_eq_place_of_mem_supportedOperators (Φ.mem i)
-  exact ⟨h, Interaction.ext (funext hh)⟩
+  exact ⟨h, LocalInteraction.ext (funext hh)⟩
 
 end OfPlace
 
@@ -493,10 +502,10 @@ supported on `{v}`. A chain of `L` sites inside a chain of `N ≥ L` sites, with
 leaving a reference state on each added site, is the main case. -/
 noncomputable def pad (Φ : Interaction (fun u ↦ X (w u)) S) (p : ∀ v, Matrix (X v) (X v) ℂ) :
     Interaction X (Sum.elim (fun i ↦ (S i).map w)
-      fun v : {v // v ∉ Finset.univ.map w} ↦ ({v.1} : Finset V)) :=
+      fun v : {v // v ∉ Finset.univ.map w} ↦ ({v.val} : Finset V)) :=
   (Φ.pushforward w).append
-    { term := fun v ↦ placeAt v.1 (p v.1)
-      mem := fun v ↦ placeAt_mem_supportedOperators v.1 (p v.1) }
+    { term := fun v ↦ placeAt v.val (p v.val)
+      mem := fun v ↦ placeAt_mem_supportedOperators v.val (p v.val) }
 
 variable (Φ : Interaction (fun u ↦ X (w u)) S) (p : ∀ v, Matrix (X v) (X v) ℂ)
 
@@ -506,14 +515,14 @@ theorem pad_term_inl (i : ι) : (Φ.pad w p).term (.inl i) = placeAlong w (Φ.te
 
 @[simp]
 theorem pad_term_inr (v : {v // v ∉ Finset.univ.map w}) :
-    (Φ.pad w p).term (.inr v) = placeAt v.1 (p v.1) :=
+    (Φ.pad w p).term (.inr v) = placeAt v.val (p v.val) :=
   rfl
 
 /-- The Hamiltonian of the padded interaction is the placed Hamiltonian of `Φ` plus the sum of
 the terms at the sites outside the image. -/
 theorem hamiltonian_pad [Fintype ι] :
     (Φ.pad w p).hamiltonian =
-      placeAlong w Φ.hamiltonian + ∑ v : {v // v ∉ Finset.univ.map w}, placeAt v.1 (p v.1) := by
+      placeAlong w Φ.hamiltonian + ∑ v : {v // v ∉ Finset.univ.map w}, placeAt v.val (p v.val) := by
   rw [pad, hamiltonian_append, hamiltonian_pushforward]
   rfl
 
@@ -523,20 +532,20 @@ variable {Φ p}
 theorem pad_term_nonneg (hΦ : ∀ i, 0 ≤ Φ.term i) (hp : ∀ v, 0 ≤ p v) :
     ∀ j, 0 ≤ (Φ.pad w p).term j :=
   forall_append_term (fun i ↦ pushforward_term_nonneg w (hΦ i)) fun v ↦
-    (posSemidef_placeAt (nonneg_iff_posSemidef.mp (hp v.1))).nonneg
+    (posSemidef_placeAt (nonneg_iff_posSemidef.mp (hp v.val))).nonneg
 
 /-- The padding of terms bounded by the identity by matrices bounded by the identity has terms
 bounded by the identity. -/
 theorem pad_term_le_one (hΦ : ∀ i, Φ.term i ≤ 1) (hp : ∀ v, p v ≤ 1) :
     ∀ j, (Φ.pad w p).term j ≤ 1
   | .inl i => pushforward_term_le_one w (hΦ i)
-  | .inr v => by simpa using placeAt_le_placeAt (X := X) (v := v.1) (hp v.1)
+  | .inr v => by simpa using placeAt_le_placeAt (X := X) (v := v.val) (hp v.val)
 
 /-- The padding of Hermitian terms by Hermitian matrices has Hermitian terms. -/
 theorem isHermitian_pad_term (hΦ : ∀ i, (Φ.term i).IsHermitian) (hp : ∀ v, (p v).IsHermitian) :
     ∀ j, ((Φ.pad w p).term j).IsHermitian :=
   forall_append_term (fun i ↦ isHermitian_pushforward_term w (hΦ i)) fun v ↦
-    isHermitian_placeAt (hp v.1)
+    isHermitian_placeAt (hp v.val)
 
 end Pad
 
@@ -561,7 +570,7 @@ theorem conj_term (i : ι) : (Φ.conj U hU).term i = U * Φ.term i * Uᴴ :=
 
 /-- The Hamiltonian of the conjugated interaction is the conjugated Hamiltonian. -/
 theorem hamiltonian_conj [Fintype ι] : (Φ.conj U hU).hamiltonian = U * Φ.hamiltonian * Uᴴ := by
-  simp only [hamiltonian, conj_term, Finset.mul_sum, Finset.sum_mul]
+  simp only [LocalInteraction.hamiltonian, conj_term, Finset.mul_sum, Finset.sum_mul]
 
 /-- Conjugation by a unitary keeps the norms of the terms. -/
 theorem norm_conj_term {U : Matrix (Config X) (Config X) ℂ} (hU' : U ∈ unitaryGroup (Config X) ℂ)
@@ -726,7 +735,7 @@ theorem sum_hamiltonian_restrict_eq_hamiltonian_restrict {κ : Type*} (s : Finse
     (P : κ → ι → Prop) [∀ n, DecidablePred (P n)] (Q : ι → Prop) [DecidablePred Q] (g : ι → κ)
     (hg : ∀ i, Q i → g i ∈ s) (h : ∀ i, ∀ n ∈ s, P n i ↔ Q i ∧ n = g i) :
     ∑ n ∈ s, (Φ.restrict (P n)).hamiltonian = (Φ.restrict Q).hamiltonian := by
-  simp only [hamiltonian, restrict_term]
+  simp only [LocalInteraction.hamiltonian, restrict_term]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   by_cases hQ : Q i
@@ -741,7 +750,7 @@ sets of indices add up to at most the Hamiltonian. -/
 theorem hamiltonian_restrict_add_hamiltonian_restrict_le (hΦ : ∀ i, 0 ≤ Φ.term i)
     (p q : ι → Prop) [DecidablePred p] [DecidablePred q] (hpq : ∀ i, p i → ¬q i) :
     (Φ.restrict p).hamiltonian + (Φ.restrict q).hamiltonian ≤ Φ.hamiltonian := by
-  simp only [hamiltonian, restrict_term]
+  simp only [LocalInteraction.hamiltonian, restrict_term]
   rw [← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun i _ ↦ ?_
   by_cases hp : p i

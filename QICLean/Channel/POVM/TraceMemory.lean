@@ -3,8 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.POVM.ProjectiveDiameter
+module
+
+public import QICLean.Channel.POVM.ProjectiveDiameter
+public import QICLean.Channel.Positive.TraceMemoryCoefficient
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Channel.Positive.MeasurePrepareBinary
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Trace memory of finite measurement readout
@@ -13,6 +19,8 @@ The trace-memory coefficient of a finite POVM readout is the largest
 spectral width of an event effect, the sum of the effects in a subset of
 outcomes. The finite event maximum and the output diameter are attained.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators ComplexOrder Matrix MatrixOrder
@@ -78,6 +86,13 @@ theorem traceNorm_diagonal_ofReal (x : Fin n → ℝ) :
   change traceNorm A = _
   rw [traceNorm_eq_re_trace_abs, habs]
   simp [B, trace_diagonal, Complex.re_sum]
+
+/-- Embedding nonnegative real coordinates of unit sum gives a diagonal density matrix. -/
+theorem diagonal_ofReal_mem_densityMatrices {p : Fin n → ℝ} (hp : ∀ i, 0 ≤ p i)
+    (hs : ∑ i, p i = 1) : diagonal (fun i ↦ (p i : ℂ)) ∈ densityMatrices n := by
+  constructor
+  · exact posSemidef_diagonal_iff.mpr fun i ↦ Complex.nonneg_iff.mpr ⟨hp i, rfl⟩
+  · rw [trace_diagonal, ← Complex.ofReal_sum, hs, Complex.ofReal_one]
 
 end Matrix
 

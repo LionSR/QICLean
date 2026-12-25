@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.PartialTrace
+module
+
+public import QICLean.Algebra.PartialTrace
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
 
@@ -25,7 +29,7 @@ right half as `σ' = (1 ⊗ W) σ (1 ⊗ W)*`.
 * `Matrix.conjTranspose_mulVec_gluing`: `x = (1 ⊗ W)* v` is the left state of `v`.
 * `Matrix.partialTraceRight_gluing`: `tr_R σ' = tr_{ℂ^B} σ`.
 * `Matrix.partialTraceFirst_gluing`: `tr_A σ' = (1 ⊗ W) (tr_A σ) (1 ⊗ W)*`.
-* `Matrix.rectangularTraceNorm_partialTraceFirst_gluing_sub`: the boundary contraction of `σ'`
+* `Matrix.traceNorm_partialTraceFirst_gluing_sub`: the boundary contraction of `σ'`
   is as far from that of `v` as the boundary contraction of `σ` is from that of `x`.
 * `Matrix.re_trace_gluing_le`: for `H = H_L ⊗ 1 + 1 ⊗ K`, with `H_L` on `A ⊗ S` and `K` on
   `S ⊗ R`, `tr(σ' H) ≤ tr(σ (H_L ⊗ 1)) + ⟨v, (1 ⊗ K) v⟩ + ‖K‖ ‖tr_A σ - tr_A |x⟩⟨x|‖₁`.
@@ -42,6 +46,8 @@ bound is replaced by `‖K‖`, which is at most `n` for the chain Hamiltonian o
   1D gapped local Hamiltonians*, arXiv:1307.5143v1, `algo53.tex`: boundary contractions,
   lines 409–417; Lemma `l:gluing`, lines 421–447.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker Matrix.Norms.L2Operator
 
@@ -108,14 +114,14 @@ theorem partialTraceFirst_gluing (W : Matrix r b ℂ)
 `algo53.tex`, lines 426–427). Let `W` be an isometry and `v = (1 ⊗ W) x`. Then the trace norm
 of `tr_A σ' - tr_A |v⟩⟨v|` equals that of `tr_A σ - tr_A |x⟩⟨x|`, where
 `tr_A |x⟩⟨x|` is the boundary contraction of `v`. -/
-theorem rectangularTraceNorm_partialTraceFirst_gluing_sub (W : Matrix r b ℂ)
+theorem traceNorm_partialTraceFirst_gluing_sub (W : Matrix r b ℂ)
     (hW : Wᴴ * W = 1) (σ : Matrix ((a × s) × b) ((a × s) × b) ℂ) (x : (a × s) × b → ℂ) :
-    rectangularTraceNorm
+    traceNorm
         (partialTraceFirst (((1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W) * σ *
             ((1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W)ᴴ) -
           partialTraceFirst (vecMulVec (((1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W) *ᵥ x)
             (star (((1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W) *ᵥ x)))) =
-      rectangularTraceNorm (partialTraceFirst σ - partialTraceFirst (vecMulVec x (star x))) := by
+      traceNorm (partialTraceFirst σ - partialTraceFirst (vecMulVec x (star x))) := by
   set J := (1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W
   set K := (1 : Matrix s s ℂ) ⊗ₖ W
   have hv : vecMulVec (J *ᵥ x) (star (J *ᵥ x)) = J * vecMulVec x (star x) * Jᴴ := by
@@ -124,7 +130,7 @@ theorem rectangularTraceNorm_partialTraceFirst_gluing_sub (W : Matrix r b ℂ)
     rw [conjTranspose_kronecker, conjTranspose_one, ← mul_kronecker_mul, Matrix.one_mul, hW,
       one_kronecker_one]
   rw [hv, partialTraceFirst_gluing, partialTraceFirst_gluing, ← Matrix.sub_mul, ← Matrix.mul_sub,
-    rectangularTraceNorm_isometry_sandwich _ K K hK hK]
+    traceNorm_isometry_sandwich _ K K hK hK]
 
 /-- **The energy of a glued matrix** (Lemma `l:gluing`, part 3, arXiv:1307.5143v1,
 `algo53.tex`, lines 428–429 and 439–445). Let `W` be an isometry, `v = (1 ⊗ W) x`, and let
@@ -145,7 +151,7 @@ theorem re_trace_gluing_le (W : Matrix r b ℂ) (hW : Wᴴ * W = 1)
             (star (((1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W) *ᵥ x)) *
           reindex (Equiv.prodAssoc a s r).symm (Equiv.prodAssoc a s r).symm
             ((1 : Matrix a a ℂ) ⊗ₖ K)).trace.re +
-        ‖K‖ * rectangularTraceNorm
+        ‖K‖ * traceNorm
           (partialTraceFirst σ - partialTraceFirst (vecMulVec x (star x))) := by
   set J := (1 : Matrix (a × s) (a × s) ℂ) ⊗ₖ W
   set e := Equiv.prodAssoc a s r
@@ -177,21 +183,21 @@ theorem re_trace_gluing_le (W : Matrix r b ℂ) (hW : Wᴴ * W = 1)
         ((partialTraceFirst (J * σ * Jᴴ) - partialTraceFirst (vecMulVec v (star v))) *
           K).trace := by
     rw [hright, hright, Matrix.sub_mul, trace_sub]
-  have hbound := norm_trace_mul_le_l2_opNorm_mul_rectangularTraceNorm
+  have hbound := norm_trace_mul_le_l2_opNorm_mul_traceNorm
     (partialTraceFirst (J * σ * Jᴴ) - partialTraceFirst (vecMulVec v (star v))) K
-  rw [rectangularTraceNorm_partialTraceFirst_gluing_sub W hW σ x] at hbound
+  rw [traceNorm_partialTraceFirst_gluing_sub W hW σ x] at hbound
   have hre := (Complex.re_le_norm _).trans hbound
   rw [← hdiff, Complex.sub_re] at hre
   rw [Matrix.mul_add, trace_add, Complex.add_re, hleft]
   linarith
 
 /-- The boundary partial trace `partialTraceFirst` is contractive in the rectangular trace norm. -/
-theorem rectangularTraceNorm_partialTraceFirst_le {a s b : Type*}
+theorem traceNorm_partialTraceFirst_le {a s b : Type*}
     [Fintype a] [Fintype s] [Fintype b] [DecidableEq a] [DecidableEq s] [DecidableEq b]
     (X : Matrix ((a × s) × b) ((a × s) × b) ℂ) :
-    rectangularTraceNorm (partialTraceFirst X) ≤ rectangularTraceNorm X := by
+    traceNorm (partialTraceFirst X) ≤ traceNorm X := by
   unfold partialTraceFirst
-  exact (rectangularTraceNorm_partialTraceLeft_le _).trans_eq
-    (rectangularTraceNorm_reindex (Equiv.prodAssoc a s b) (Equiv.prodAssoc a s b) X)
+  exact (traceNorm_partialTraceLeft_le _).trans_eq
+    (traceNorm_reindex (Equiv.prodAssoc a s b) (Equiv.prodAssoc a s b) X)
 
 end Matrix

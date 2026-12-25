@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Order.ProjectiveDiameterCounterexample
-import QICLean.Analysis.Real.BirkhoffFiniteDiameter
-import QICLean.Analysis.Real.ProjectiveDiameterConventions
+module
+
+public import QICLean.Analysis.Order.ProjectiveDiameterCounterexample
+public import QICLean.Analysis.Real.BirkhoffFiniteDiameter
+public import QICLean.Analysis.Real.ProjectiveDiameterConventions
+import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 
 /-!
 # Interior diameter zero for a nonzero square-zero map
@@ -14,6 +18,8 @@ The quadrant map `(x,y) ↦ (y,0)` collapses all interior images to
 one ray, but kills one nonzero boundary ray. This separates the
 interior-pair and all-nonzero-input conventions for projective diameter.
 -/
+
+@[expose] public section
 
 open Set
 open scoped ENNReal

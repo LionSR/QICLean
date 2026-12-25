@@ -3,6 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
 import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
 import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
 
@@ -13,6 +16,8 @@ Reeb–Kastoryano–Wolf, Definition 3 and Equation (11), take the supremum
 over all nonzero cone inputs. The interior-input convention omits
 boundary kernels, which can make the two values differ.
 -/
+
+@[expose] public section
 
 open Set
 open scoped ENNReal

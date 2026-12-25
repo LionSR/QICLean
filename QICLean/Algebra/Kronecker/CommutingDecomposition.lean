@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.OperatorSchmidt.Basic
+module
+
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import QICLean.Algebra.Kronecker.TensorMap
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 import QICLean.Algebra.StarSubalgebra.BlockForm
 
 /-!
@@ -33,6 +37,8 @@ indices.
 * S. Beigi, *Classification of the phases of 1D spin chains with commuting Hamiltonians*,
   J. Phys. A 45 (2012) 025306, Lemma 2.1 (`lem:comm`) and its proof on pages 2--3.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace Kronecker
 
@@ -120,13 +126,6 @@ def rightOverlappingLift (Y : Matrix (b × c) (b × c) ℂ) :
     Matrix ((a × b) × c) ((a × b) × c) ℂ :=
   fun p q ↦ (1 : Matrix a a ℂ) p.1.1 q.1.1 * Y (p.1.2, p.2) (q.1.2, q.2)
 
-/-- The middle-factor coefficient matrix of an operator on the last two factors, with
-the two last-factor indices fixed.
-
-Source: Beigi, J. Phys. A 45 (2012) 025306, proof of Lemma 2.1 (`lem:comm`). -/
-def rightMiddleSlice (Y : Matrix (b × c) (b × c) ℂ) (k k' : c) : Matrix b b ℂ :=
-  fun j j' ↦ Y (j, k) (j', k')
-
 /-- The index equivalence which orders each middle-space summand as left factor followed by
 right factor when adjoining the first outer space. It sends
 `(q, ((i, s), r))` to `(i, e (q, (r, s)))`.
@@ -187,18 +186,18 @@ private theorem conj_right_tensor_apply (Y : Matrix (b × c) (b × c) ℂ)
     (U : Matrix b b ℂ) (j j' : b) (k k' : c) :
     (star (U ⊗ₖ (1 : Matrix c c ℂ)) * Y * (U ⊗ₖ (1 : Matrix c c ℂ)))
         (j, k) (j', k') =
-      (star U * rightMiddleSlice Y k k' * U) j j' := by
+      (star U * bipartiteSlice Y k k' * U) j j' := by
   simp only [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker,
     Matrix.conjTranspose_one, Matrix.mul_apply, Matrix.kroneckerMap_apply,
-    Matrix.one_apply, Fintype.sum_prod_type, rightMiddleSlice]
+    Matrix.one_apply, Fintype.sum_prod_type, bipartiteSlice]
   simp
 
 omit [Fintype b] [Fintype c] [DecidableEq b] [DecidableEq c] in
 /-- Hermiticity exchanges the two outer indices of a middle-factor coefficient matrix.
 
 Source: Beigi, J. Phys. A 45 (2012) 025306, proof of Lemma 2.1 (`lem:comm`). -/
-theorem star_rightMiddleSlice (Y : Matrix (b × c) (b × c) ℂ) (hY : Y.IsHermitian)
-    (k k' : c) : star (rightMiddleSlice Y k k') = rightMiddleSlice Y k' k := by
+theorem star_bipartiteSlice_of_isHermitian (Y : Matrix (b × c) (b × c) ℂ) (hY : Y.IsHermitian)
+    (k k' : c) : star (bipartiteSlice Y k k') = bipartiteSlice Y k' k := by
   ext i j
   change star (Y (j, k) (i, k')) = Y (i, k') (j, k)
   exact hY.apply (i, k') (j, k)
@@ -217,12 +216,12 @@ theorem middleSlices_commute_of_overlappingLifts_commute
     (X : Matrix (a × b) (a × b) ℂ) (Y : Matrix (b × c) (b × c) ℂ)
     (hComm : leftOverlappingLift X * rightOverlappingLift Y =
       rightOverlappingLift Y * leftOverlappingLift X) (i i' : a) (k k' : c) :
-    operatorBlock X i i' * rightMiddleSlice Y k k' =
-      rightMiddleSlice Y k k' * operatorBlock X i i' := by
+    operatorBlock X i i' * bipartiteSlice Y k k' =
+      bipartiteSlice Y k k' * operatorBlock X i i' := by
   ext j j'
   have h := congrFun (congrFun hComm ((i, j), k)) ((i', j'), k')
   simpa [leftOverlappingLift, rightOverlappingLift, operatorBlock_apply,
-    rightMiddleSlice, Matrix.mul_apply, Matrix.one_apply, Fintype.sum_prod_type] using h
+    bipartiteSlice, Matrix.mul_apply, Matrix.one_apply, Fintype.sum_prod_type] using h
 
 /-- **Middle-space spatial decomposition for commuting overlapping operators.** Suppose
 operators `X` on the first--middle factors and `Y` on the middle--last factors commute after
@@ -258,30 +257,30 @@ theorem exists_middle_spatial_decomposition_of_overlappingLifts_commute
               ∑ s', B q s' s • e ⟨q, (r, s')⟩) ∧
         ∀ k k' : c, ∃ C : ∀ q, Matrix (Fin (m q)) (Fin (m q)) ℂ,
           ∀ (q : Fin K) (r : Fin (m q)) (s : Fin (d q)),
-            Matrix.toEuclideanLin (rightMiddleSlice Y k k') (e ⟨q, (r, s)⟩) =
+            Matrix.toEuclideanLin (bipartiteSlice Y k k') (e ⟨q, (r, s)⟩) =
               ∑ r', C q r' r • e ⟨q, (r', s)⟩ := by
   let S : StarSubalgebra ℂ (Matrix b b ℂ) :=
     StarSubalgebra.centralizer ℂ
-      (Set.range fun p : c × c ↦ rightMiddleSlice Y p.1 p.2)
+      (Set.range fun p : c × c ↦ bipartiteSlice Y p.1 p.2)
   obtain ⟨K, d, m, e, hd, hm, hS, hScomm⟩ :=
     S.exists_complementary_action_orthonormalBasis
   refine ⟨K, d, m, e, hd, hm, ?_, ?_⟩
   · intro i i'
     apply hS
     change operatorBlock X i i' ∈ StarSubalgebra.centralizer ℂ
-      (Set.range fun p : c × c ↦ rightMiddleSlice Y p.1 p.2)
+      (Set.range fun p : c × c ↦ bipartiteSlice Y p.1 p.2)
     rw [StarSubalgebra.mem_centralizer_iff]
     rintro g ⟨⟨k, k'⟩, rfl⟩
     dsimp
     constructor
     · exact (middleSlices_commute_of_overlappingLifts_commute X Y hComm i i' k k').symm
-    · rw [star_rightMiddleSlice Y hY]
+    · rw [star_bipartiteSlice_of_isHermitian Y hY]
       exact (middleSlices_commute_of_overlappingLifts_commute X Y hComm i i' k' k).symm
   · intro k k'
     apply hScomm
     intro A hA
     change A ∈ StarSubalgebra.centralizer ℂ
-      (Set.range fun p : c × c ↦ rightMiddleSlice Y p.1 p.2) at hA
+      (Set.range fun p : c × c ↦ bipartiteSlice Y p.1 p.2) at hA
     exact ((StarSubalgebra.mem_centralizer_iff ℂ).mp hA _ ⟨(k, k'), rfl⟩).1
 
 private theorem toMatrix_eq_leftBlockDiagonal_of_action {K : ℕ} {d m : Fin K → ℕ}
@@ -427,61 +426,21 @@ theorem exists_unitary_blockActions_of_overlappingLifts_commute
         Matrix.blockDiagonal'_apply_eq, Matrix.kroneckerMap_apply]
       simp [S, Matrix.one_apply]
     · simp [S, Matrix.blockDiagonal'_apply_ne _ _ _ hqq]
-  refine ⟨K, d, m, e, U, R, S, hU, hd, hm, ?_, ?_, hXblock, hYblock⟩
-  · intro q
-    apply Matrix.IsHermitian.ext
-    rintro ⟨i', s'⟩ ⟨i, s⟩
-    let r : Fin (m q) := ⟨0, hm q⟩
-    have hConj := Matrix.isHermitian_conjTranspose_mul_mul
-      ((1 : Matrix a a ℂ) ⊗ₖ U) hX
-    have hConj' : (star ((1 : Matrix a a ℂ) ⊗ₖ U) * X *
-        ((1 : Matrix a a ℂ) ⊗ₖ U)).IsHermitian := by
-      simpa only [Matrix.star_eq_conjTranspose] using hConj
-    have hPulled := hConj'.reindex (leftSpatialBlockEquiv e).symm
-    have hEntry := hPulled.apply ⟨q, ((i', s'), r)⟩ ⟨q, ((i, s), r)⟩
-    rw [hXblock] at hEntry
-    simp only [Matrix.blockDiagonal'_apply_eq] at hEntry
-    have hleft := Matrix.kroneckerMap_apply (fun x y : ℂ ↦ x * y)
-      (fun x y ↦ B x.1 y.1 q x.2 y.2) (1 : Matrix (Fin (m q)) (Fin (m q)) ℂ)
-      ((i, s), r) ((i', s'), r)
-    have hright := Matrix.kroneckerMap_apply (fun x y : ℂ ↦ x * y)
-      (fun x y ↦ B x.1 y.1 q x.2 y.2) (1 : Matrix (Fin (m q)) (Fin (m q)) ℂ)
-      ((i', s'), r) ((i, s), r)
-    calc
-      star (R q (i, s) (i', s')) = star (Matrix.kroneckerMap (fun x y : ℂ ↦ x * y)
-          (fun x y ↦ B x.1 y.1 q x.2 y.2) 1 ((i, s), r) ((i', s'), r)) := by
-        simpa [R, Matrix.one_apply] using congrArg star hleft.symm
-      _ = Matrix.kroneckerMap (fun x y : ℂ ↦ x * y)
-          (fun x y ↦ B x.1 y.1 q x.2 y.2) 1 ((i', s'), r) ((i, s), r) := hEntry
-      _ = R q (i', s') (i, s) := by
-        simpa [R, Matrix.one_apply] using hright
-  · intro q
-    apply Matrix.IsHermitian.ext
-    rintro ⟨r', k'⟩ ⟨r, k⟩
-    let s : Fin (d q) := ⟨0, hd q⟩
-    have hConj := Matrix.isHermitian_conjTranspose_mul_mul
-      (U ⊗ₖ (1 : Matrix c c ℂ)) hY
-    have hConj' : (star (U ⊗ₖ (1 : Matrix c c ℂ)) * Y *
-        (U ⊗ₖ (1 : Matrix c c ℂ))).IsHermitian := by
-      simpa only [Matrix.star_eq_conjTranspose] using hConj
-    have hPulled := hConj'.reindex (rightSpatialBlockEquiv e).symm
-    have hEntry := hPulled.apply ⟨q, (s, (r', k'))⟩ ⟨q, (s, (r, k))⟩
-    rw [hYblock] at hEntry
-    simp only [Matrix.blockDiagonal'_apply_eq] at hEntry
-    have hleft := Matrix.kroneckerMap_apply (fun x y : ℂ ↦ x * y)
-      (1 : Matrix (Fin (d q)) (Fin (d q)) ℂ)
-      (fun x y ↦ C x.2 y.2 q x.1 y.1) (s, r, k) (s, r', k')
-    have hright := Matrix.kroneckerMap_apply (fun x y : ℂ ↦ x * y)
-      (1 : Matrix (Fin (d q)) (Fin (d q)) ℂ)
-      (fun x y ↦ C x.2 y.2 q x.1 y.1) (s, r', k') (s, r, k)
-    calc
-      star (S q (r, k) (r', k')) = star (Matrix.kroneckerMap (fun x y : ℂ ↦ x * y) 1
-          (fun x y ↦ C x.2 y.2 q x.1 y.1) (s, r, k) (s, r', k')) := by
-        simpa [S, Matrix.one_apply] using congrArg star hleft.symm
-      _ = Matrix.kroneckerMap (fun x y : ℂ ↦ x * y) 1
-          (fun x y ↦ C x.2 y.2 q x.1 y.1) (s, r', k') (s, r, k) := hEntry
-      _ = S q (r', k') (r, k) := by
-        simpa [S, Matrix.one_apply] using hright
+  refine ⟨K, d, m, e, U, R, S, hU, hd, hm, fun q ↦ ?_, fun q ↦ ?_, hXblock, hYblock⟩
+  · have h := ((Matrix.isHermitian_conjTranspose_mul_mul ((1 : Matrix a a ℂ) ⊗ₖ U) hX).reindex
+      (leftSpatialBlockEquiv e).symm).submatrix
+        fun x : a × Fin (d q) ↦ ⟨q, (x, (⟨0, hm q⟩ : Fin (m q)))⟩
+    rw [← Matrix.star_eq_conjTranspose, hXblock] at h
+    convert h using 1
+    ext x y
+    simp [Matrix.blockDiagonal'_apply_eq]
+  · have h := ((Matrix.isHermitian_conjTranspose_mul_mul (U ⊗ₖ (1 : Matrix c c ℂ)) hY).reindex
+      (rightSpatialBlockEquiv e).symm).submatrix
+        fun x : Fin (m q) × c ↦ ⟨q, ((⟨0, hd q⟩ : Fin (d q)), x)⟩
+    rw [← Matrix.star_eq_conjTranspose, hYblock] at h
+    convert h using 1
+    ext x y
+    simp [Matrix.blockDiagonal'_apply_eq]
 
 /-- **Beigi's block-sum equalities for the original overlapping operators.** Let
 $X_{AB}$ and $Y_{BC}$ be Hermitian, and suppose that their natural three-factor lifts

@@ -3,10 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.NormComparison.Data
+module
+
+public import QICLean.ManyBody.Replica.NormComparison.Data
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Channel.OperatorMean.TreeDerivative
+public import QICLean.ManyBody.Entropy.RegionEntropy
 import QICLean.Representation.Bell.LabelDimensionRemainder
 import QICLean.Analysis.Parameter.RoughLowerCoefficient
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
+import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
+import QICLean.ManyBody.Replica.Bell.SelectedBellPostPin
+import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalLabelMass
+import QICLean.ManyBody.Replica.LowDefect.RegionalRoughLowerNorm
+import QICLean.ManyBody.Replica.LowDefect.RegionalSharpLowerNorm
 
 /-!
 # The four norm comparisons for a status family
@@ -35,6 +45,8 @@ Proposition 8.1 (`prop:comparators`), `07-comparators.tex`, lines 154–214, 332
 `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`. The proofs are written from the
 manuscript; no Lean declaration of the accompanying development is reused.
 -/
+
+@[expose] public section
 
 section Bounds
 
@@ -185,6 +197,7 @@ theorem exists_rough_upper (Ω : EuclideanSpace ℂ ((v : ι) → β v)) (hΩ : 
     (fun j l ↦ insert none (((X ∪ (U j l ∪ Y j l))ᶜ).image fun x ↦ some (some x)))
     (fun j l ↦ (Y j l \ X).image fun x ↦ some (some x))
     (fun j l ↦ by rw [hfam.far_eq_compl j l, Finset.union_assoc]) (fun j l ↦ by rw [hY j l])
+  rw [hroot]
   intro N
   obtain ⟨hpos, hle⟩ := hk n Z hZ hZZ K U Y hfam.disjoint_UY hfam.union_subset_later
     (fun j l ↦ Finset.disjoint_union_right.mpr ⟨hfam.disjoint_XU j l, hfam.disjoint_XY j l⟩)
@@ -193,23 +206,10 @@ theorem exists_rough_upper (Ω : EuclideanSpace ℂ ((v : ι) → β v)) (hΩ : 
       obtain ⟨B, hB, hBQ⟩ := hpre.matched j l Q hQ
       exact ⟨B, Finset.mem_toList.mpr hB, hBQ⟩)
     (1 / 4) (by norm_num)
-  have hN : N ^ 2 = ‖toEuclideanLin ((List.ofFn fun l ↦ T.eval fun j ↦ Zᴴ *
-      ((replicaMetric (siteSpace β d) (a / 2) k
-        (insert (some none) ((X ∪ U j l).image fun x ↦ some (some x))))⁻¹ *
-        (replicaMetric (siteSpace β d) (a / 2) k
-          (insert none (((X ∪ (U j l ∪ Y j l))ᶜ).image fun x ↦ some (some x))))⁻¹ *
-        replicaMetric (siteSpace β d) (a / 2) k ((Y j l \ X).image fun x ↦ some (some x))) ^ 2 *
-        Z).prod ^ (-(1 / 4 : ℝ))) (toEuclideanLin Zᴴ (prevector β Ω d ell k))‖ ^ 2 := by
-    simp only [N, hroot]
-  refine ⟨?_, ?_⟩
-  · have hsq : 0 < N ^ 2 := hN ▸ hpos
-    have hN0 : 0 ≤ N := norm_nonneg _
-    exact lt_of_le_of_ne hN0 fun h ↦ by rw [← h] at hsq; simp at hsq
-  · rw [hN]
-    have hcoef : 8 * (1 / 4 : ℝ) * (a / 2) * (K : ℝ) * (Bsh / z + Bexc) =
-        2 * (1 / 4) * (a * K) * (2 * Bsh / z + 2 * Bexc) := by ring
-    rw [← hcoef]
-    exact hle
+  refine ⟨(norm_nonneg _).lt_of_ne' (sq_pos_iff.mp hpos), ?_⟩
+  have hcoef : 8 * (1 / 4 : ℝ) * (a / 2) * (K : ℝ) * (Bsh / z + Bexc) =
+      2 * (1 / 4) * (a * K) * (2 * Bsh / z + 2 * Bexc) := by ring
+  rwa [← hcoef]
 
 open Classical in
 /-- The sharp upper comparison `comparator:sharp-upper` (`07-comparators.tex`,
@@ -264,55 +264,44 @@ theorem exists_sharp_upper (Ω : EuclideanSpace ℂ ((v : ι) → β v)) (hΩ : 
     (fun j l ↦ insert none (((X ∪ (U j l ∪ Y j l))ᶜ).image fun x ↦ some (some x)))
     (fun j l ↦ (Y j l \ X).image fun x ↦ some (some x))
     (fun j l ↦ by rw [hfam.far_eq_compl j l, Finset.union_assoc]) (fun j l ↦ by rw [hY j l])
+  rw [hroot]
   intro N
   obtain ⟨hpos, hle⟩ := hk n Z hZ hZZ K U Y hfam.disjoint_XU hfam.disjoint_XY
     hfam.disjoint_UY hfam.union_subset_later
     (fun j l Q hQ u hu ↦ hmom.surprisalMoment_le β j l Q (by tauto) u hu)
     T (1 / 4) (by norm_num)
-  have hN : N ^ 2 = ‖toEuclideanLin ((List.ofFn fun l ↦ T.eval fun j ↦ Zᴴ *
-      ((replicaMetric (siteSpace β d) (a / 2) k
-        (insert (some none) ((X ∪ U j l).image fun x ↦ some (some x))))⁻¹ *
-        (replicaMetric (siteSpace β d) (a / 2) k
-          (insert none (((X ∪ (U j l ∪ Y j l))ᶜ).image fun x ↦ some (some x))))⁻¹ *
-        replicaMetric (siteSpace β d) (a / 2) k ((Y j l \ X).image fun x ↦ some (some x))) ^ 2 *
-        Z).prod ^ (-(1 / 4 : ℝ))) (toEuclideanLin Zᴴ (prevector β Ω d ell k))‖ ^ 2 := by
-    simp only [N, hroot]
-  refine ⟨?_, ?_⟩
-  · have hsq : 0 < N ^ 2 := hN ▸ hpos
-    have hN0 : 0 ≤ N := norm_nonneg _
-    exact lt_of_le_of_ne hN0 fun h ↦ by rw [← h] at hsq; simp at hsq
-  · rw [hN]
-    refine le_trans (b := 2 * Real.log d - Real.log z +
-      2 * (1 / 4) * a * (∑ l, ∑ j, T.weight j * gpost j l) +
-        24 * (1 / 4) * K * (C₀ * B) * a ^ 2 - 2 * (1 / 4) * K * Real.log z +
-          Real.bellOverlapRemainder d c K k) hle ?_
-    have havg := mul_avg_eq a T gpost
-    have hK0 : (0 : ℝ) ≤ K := Nat.cast_nonneg K
-    have hB0 : 0 ≤ B := zero_le_one.trans hmom.one_le
-    have h1 : 24 * (1 / 4 : ℝ) * K * (C₀ * B) * a ^ 2 ≤
-        2 * (1 / 4) * (a * K) * (C' * (a * B)) := by
-      have : 0 ≤ (K : ℝ) * B * a ^ 2 := by positivity
-      nlinarith
-    have h2 : -(2 * (1 / 4 : ℝ) * K * Real.log z) ≤
-        2 * (1 / 4) * (a * K) * (C' * (|Real.log z| / a)) := by
-      have heq : 2 * (1 / 4) * (a * K) * (C' * (|Real.log z| / a)) =
-          (1 / 2) * K * (C' * |Real.log z|) := by field_simp; ring
-      rw [heq]
-      have h3 := mul_nonneg (mul_nonneg hK0 (abs_nonneg (Real.log z))) (sub_nonneg.mpr hC'1)
-      have h4 := mul_le_mul_of_nonneg_left (neg_le_abs (Real.log z)) hK0
-      nlinarith
-    have hsplit : 2 * (1 / 4) * (a * K) * ((1 / (K : ℝ)) * ∑ l, ∑ j, T.weight j * gpost j l +
-        C' * (a * B + |Real.log z| / a)) = 2 * (1 / 4) * a * (∑ l, ∑ j, T.weight j * gpost j l) +
-          2 * (1 / 4) * (a * K) * (C' * (a * B)) +
-          2 * (1 / 4) * (a * K) * (C' * (|Real.log z| / a)) := by
-      have : 2 * (1 / 4) * (a * K) * ((1 / (K : ℝ)) * ∑ l, ∑ j, T.weight j * gpost j l) =
-          2 * (1 / 4) * a * (∑ l, ∑ j, T.weight j * gpost j l) := by
-        rw [mul_assoc (2 * (1 / 4 : ℝ)), havg]
-        ring
-      rw [mul_add, this, mul_add]
-      ring
-    rw [hsplit]
+  refine ⟨(norm_nonneg _).lt_of_ne' (sq_pos_iff.mp hpos), ?_⟩
+  refine le_trans (b := 2 * Real.log d - Real.log z +
+    2 * (1 / 4) * a * (∑ l, ∑ j, T.weight j * gpost j l) +
+      24 * (1 / 4) * K * (C₀ * B) * a ^ 2 - 2 * (1 / 4) * K * Real.log z +
+        Real.bellOverlapRemainder d c K k) hle ?_
+  have havg := mul_avg_eq a T gpost
+  have hK0 : (0 : ℝ) ≤ K := Nat.cast_nonneg K
+  have hB0 : 0 ≤ B := zero_le_one.trans hmom.one_le
+  have h1 : 24 * (1 / 4 : ℝ) * K * (C₀ * B) * a ^ 2 ≤
+      2 * (1 / 4) * (a * K) * (C' * (a * B)) := by
+    have : 0 ≤ (K : ℝ) * B * a ^ 2 := by positivity
+    nlinarith only [hC', this]
+  have h2 : -(2 * (1 / 4 : ℝ) * K * Real.log z) ≤
+      2 * (1 / 4) * (a * K) * (C' * (|Real.log z| / a)) := by
+    have heq : 2 * (1 / 4) * (a * K) * (C' * (|Real.log z| / a)) =
+        (1 / 2) * K * (C' * |Real.log z|) := by field_simp; ring
+    rw [heq]
+    have h3 := mul_nonneg (mul_nonneg hK0 (abs_nonneg (Real.log z))) (sub_nonneg.mpr hC'1)
+    have h4 := mul_le_mul_of_nonneg_left (neg_le_abs (Real.log z)) hK0
     linarith
+  have hsplit : 2 * (1 / 4) * (a * K) * ((1 / (K : ℝ)) * ∑ l, ∑ j, T.weight j * gpost j l +
+      C' * (a * B + |Real.log z| / a)) = 2 * (1 / 4) * a * (∑ l, ∑ j, T.weight j * gpost j l) +
+        2 * (1 / 4) * (a * K) * (C' * (a * B)) +
+        2 * (1 / 4) * (a * K) * (C' * (|Real.log z| / a)) := by
+    have : 2 * (1 / 4) * (a * K) * ((1 / (K : ℝ)) * ∑ l, ∑ j, T.weight j * gpost j l) =
+        2 * (1 / 4) * a * (∑ l, ∑ j, T.weight j * gpost j l) := by
+      rw [mul_assoc (2 * (1 / 4 : ℝ)), havg]
+      ring
+    rw [mul_add, this, mul_add]
+    ring
+  rw [hsplit]
+  linarith
 
 open Classical in
 /-- The sharp lower comparison `comparator:sharp-lower` (`07-comparators.tex`,
@@ -467,11 +456,15 @@ mean-tree root is the commuting-band factorization of the leaves.
 
 ### Main definitions
 
-* `ManyBody.NormComparison.ComparatorsStatement`: Proposition 8.1, with the data of
-  `QICLean.ManyBody.Replica.NormComparison.Data`.
+* `ManyBody.NormComparison.ComparatorsBounds`: the comparisons for given constants, with the
+  data of `QICLean.ManyBody.Replica.NormComparison.Data`.
+* `ManyBody.NormComparison.ComparatorsStatement`: Proposition 8.1, which asserts that such
+  constants exist.
 
-### Main result
+### Main results
 
+* `ManyBody.NormComparison.comparatorsBounds`: the comparisons hold with `a₀ = 1/10`, `C = 4`,
+  `C' = 4 + 25 C₀` and `c = c₀/10`.
 * `ManyBody.NormComparison.comparatorsStatement`: Proposition 8.1 holds.
 
 ### References
@@ -496,14 +489,15 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι]
 variable (β : ι → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
 
 open Classical in
-/-- **Proposition 8.1** (`prop:comparators`, `07-comparators.tex`, lines 125–214).
+/-- The norm comparisons of Proposition 8.1 (`prop:comparators`, `07-comparators.tex`,
+lines 125–214) for the constants `a₀`, `C` (rough), `C₀, c₀` (moment data), `c` (threshold) and
+`C'` (sharp).
 
-There are an absolute `a₀ > 0` and a universal rough constant `C`, and for all `C₀, c₀ > 0`
-a sharp constant `C'` and a threshold `c > 0`, with the following property. Let `Ω` be the
-unit ground vector, with energy `E₀` and gap `g > 0`, of a positive Hamiltonian `H` on a
-finite product system (lines 15–19), let `X` be a physical target and `E` a typical Schmidt
-set of width `w` (`comparator:typical-set`). Put `d_* = |E|`, `z = ∑_{i ∈ E} p_i` and
-`S' = -∑_{i ∈ E} p'_i log p'_i`. There are common auxiliary labels `λ_k` such that
+Let `Ω` be the unit ground vector, with energy `E₀` and gap `g > 0`, of a positive
+Hamiltonian `H` on a finite product system (lines 15–19), let `X` be a physical target
+and `E` a typical Schmidt set of width `w` (`comparator:typical-set`). Put `d_* = |E|`,
+`z = ∑_{i ∈ E} p_i` and `S' = -∑_{i ∈ E} p'_i log p'_i`. There are common auxiliary labels `λ_k`
+such that
 `pre_k = π_R^{λ_k}(Ω ⊗ Bell_{CR})^{⊗k} ∈ 𝒮_k` is nonzero, has norm at most one, is a
 physical mean-energy eigenvector of eigenvalue `E₀` and has label `λ_k` on both `C` and `R`
 (`comparator:prevector`, lines 131–142). The labels precede the statuses and the weight.
@@ -529,9 +523,7 @@ space and, for the lower bounds, over every symmetric vector `ξ` of norm at mos
 label `λ_k` on both `C` and `R`, which includes `pre_k` (lines 205–213). The maximum
 `g_max` is taken over the bands and the labels occurring at the leaves of the tree; since
 `g^pre ≥ 0`, inserting `0` changes it only for `K = 0`. -/
-def ComparatorsStatement : Prop :=
-  ∃ a₀ : ℝ, 0 < a₀ ∧ ∃ C : ℝ, 0 < C ∧
-  ∀ C₀ c₀ : ℝ, 0 < C₀ → 0 < c₀ → ∃ c C' : ℝ, 0 < c ∧ 0 < C' ∧
+def ComparatorsBounds (a₀ C C₀ c₀ c C' : ℝ) : Prop :=
   ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (β : ι → Type) [∀ v, Fintype (β v)]
     [∀ v, DecidableEq (β v)] (H : Matrix ((v : ι) → β v) ((v : ι) → β v) ℂ)
     (Ω : EuclideanSpace ℂ ((v : ι) → β v)) (E₀ gap : ℝ),
@@ -618,11 +610,18 @@ def ComparatorsStatement : Prop :=
                     C' * (τ * Real.log d + Real.binEntropy τ / a + a * B) -
                     C' * (Edef / τ) * (S' + gmax)) - ρ k ≤ -Real.log (N ^ 2) / k))
 
-/-- **Proposition 8.1** (`prop:comparators`, `07-comparators.tex`, lines 125–214) holds,
-with `a₀ = 1/10`, rough constant `4`, sharp constant `4 + 25 C₀` and threshold `c = c₀/10`. -/
-theorem comparatorsStatement : ComparatorsStatement := by
-  refine ⟨1 / 10, by norm_num, 4, by norm_num, fun C₀ c₀ hC₀ hc₀ ↦
-    ⟨c₀ / 10, 4 + 25 * C₀, by positivity, by positivity, ?_⟩⟩
+/-- **Proposition 8.1** (`prop:comparators`, `07-comparators.tex`, lines 125–214): there are an
+absolute `a₀ > 0` and a universal rough constant `C`, and for all `C₀, c₀ > 0` a sharp constant
+`C'` and a threshold `c > 0`, with the comparisons of `ComparatorsBounds`. -/
+def ComparatorsStatement : Prop :=
+  ∃ a₀ : ℝ, 0 < a₀ ∧ ∃ C : ℝ, 0 < C ∧
+    ∀ C₀ c₀ : ℝ, 0 < C₀ → 0 < c₀ → ∃ c C' : ℝ, 0 < c ∧ 0 < C' ∧ ComparatorsBounds a₀ C C₀ c₀ c C'
+
+/-- The norm comparisons of Proposition 8.1 (`prop:comparators`, `07-comparators.tex`,
+lines 125–214) hold with `a₀ = 1/10`, rough constant `4`, sharp constant `4 + 25 C₀` and
+threshold `c = c₀/10`. -/
+theorem comparatorsBounds {C₀ : ℝ} (c₀ : ℝ) (hC₀ : 0 < C₀) :
+    ComparatorsBounds (1 / 10) 4 C₀ c₀ (c₀ / 10) (4 + 25 * C₀) := by
   intro ι _ _ β _ _ H Ω E₀ gap hHpos hΩ hgap hspan hgap_pos X E w htyp p S z d S' Hbar Psym LC LR
   have hE := ManyBody.mulVec_eq_of_groundSpace_eq_span hspan
   have hgapM := hgap.posSemidef_sub_smul_one hHpos.isHermitian hΩ hspan
@@ -654,7 +653,6 @@ theorem comparatorsStatement : ComparatorsStatement := by
       R Bsh Bexc hR,
     exists_rough_lower β H Ω E₀ gap hgapM hΩ hgap_pos ell S' hS' hdim X U Y V hfam a ha
       (by linarith), fun B hmom hac ↦ ?_⟩
-  have hB : 0 < Real.sqrt B := Real.sqrt_pos.mpr (zero_lt_one.trans_le hmom.one_le)
   have h10 : 10 * a ≤ c₀ / Real.sqrt B := by
     rw [div_right_comm] at hac
     linarith
@@ -662,6 +660,11 @@ theorem comparatorsStatement : ComparatorsStatement := by
       (by linarith) (by linarith) hmom a ha (by linarith) (by linarith),
     exists_sharp_lower β H Ω E₀ gap hgapM hΩ hgap_pos ell S' hS' hdim X U Y V hfam
       C₀ c₀ B (4 + 25 * C₀) hC₀.le (by linarith) (by linarith) hmom a ha h10 (by linarith)⟩
+
+/-- **Proposition 8.1** (`prop:comparators`, `07-comparators.tex`, lines 125–214) holds. -/
+theorem comparatorsStatement : ComparatorsStatement :=
+  ⟨1 / 10, by norm_num, 4, by norm_num, fun C₀ c₀ hC₀ hc₀ ↦
+    ⟨c₀ / 10, 4 + 25 * C₀, by positivity, by positivity, comparatorsBounds c₀ hC₀⟩⟩
 
 end ManyBody.NormComparison
 

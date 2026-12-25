@@ -3,6 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Analysis.Optimization.HermitianMatrixCone
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
 import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
 import QICLean.Analysis.Real.BirkhoffSegmentScales
 import QICLean.Analysis.Support.ProjectiveUpperScale
@@ -15,6 +20,8 @@ computes their projective distance from two operator norms when their
 supports coincide. Unequal supports give infinite distance; the proof
 uses the attained lower scales of the real Hermitian cone.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder Matrix.Norms.L2Operator ENNReal
 

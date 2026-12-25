@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Monomial.EffectStacks
-import QICLean.Circuit.Party.Monomial.EffectChain
+module
+
+public import QICLean.Circuit.Party.Monomial.EffectStacks
+public import QICLean.Circuit.Party.Monomial.EffectChain
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # The chain form of a circuit of pair sources and pair effects
@@ -46,6 +49,8 @@ terms as source-only words (`op_replaceWord_chainFormAux`); the monomial stateme
   `04-compression.tex`, lines 32–35 (allowed monomials) and 96–123 (the terms of the replaced
   monomial).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -220,7 +225,7 @@ theorem isAllowed_chainFormAux : {Z Y : P → Type} → [∀ s, Fintype (Z s)] �
   | _, _, _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ (.inl _), hc, _, hk, _, _, _, _, hw =>
     hk _ (Word.IsAllowed.comp hw hc)
   | _, _, _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ (.inr _), hc, _, hk, _, _, _, _, hw =>
-    ⟨(l2_opNorm_reindex_le _ _ _).trans (PartyCircuit.norm_op_le_one _ hw), hc.2,
+    ⟨(l2_opNorm_reindex _ _ _).le.trans (PartyCircuit.norm_op_le_one _ hw), hc.2,
       hk _ Word.isAllowed_done⟩
   | _, _, _, _, @PartyCircuit.localOp _ _ _ _ _ _ _ _ _, hc, _, hk, _, _, _, _, hw =>
     hk _ (Word.IsAllowed.comp hw hc)

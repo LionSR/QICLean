@@ -3,7 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.BoundarySDP.RationalMatrixCodes
+module
+
+public import QICLean.Channel.BoundarySDP.RationalMatrixCodes
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Channel.BoundarySDP.Basic
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Rational matrix meshes and isometry approximation
@@ -14,6 +20,8 @@ Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 Moved from TNLean,
 `TNLean/MPS/AreaLaw/GroundStateAlgorithm/BoundarySDP/RationalMatrixMeshes.lean` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
@@ -125,7 +133,7 @@ theorem rationalBoundedMatrixGridHeight_inv_two_pow_le
   have hU : 1 ≤ U := one_le_pow₀ (by omega)
   have hM : 1 ≤ M := one_le_pow₀ (by omega)
   have hUadd : U + 1 ≤ 2 * U := by omega
-  have hUMadd : 2 * U * M + 1 ≤ 3 * U * M := by nlinarith
+  have hUMadd : 2 * U * M + 1 ≤ 3 * U * M := by nlinarith only [hU, hM]
   have hMadd : M + 1 ≤ 2 * M := by omega
   calc
     2 * (B + 1) * ((2 * B * M + 1) * (M + 1)) ≤
@@ -156,7 +164,7 @@ theorem rationalBoundedMatrixGridHeight_le_two_pow_of_inv_two_pow_le
   have hU : 1 ≤ U := one_le_pow₀ (by omega)
   have hV : 1 ≤ V := one_le_pow₀ (by omega)
   have hUadd : U + 1 ≤ 2 * U := by omega
-  have hUVadd : 2 * U * V + 1 ≤ 3 * U * V := by nlinarith
+  have hUVadd : 2 * U * V + 1 ≤ 3 * U * V := by nlinarith only [hU, hV]
   have hVadd : V + 1 ≤ 2 * V := by omega
   calc
     2 * (B + 1) * ((2 * B * M + 1) * (M + 1)) ≤
@@ -203,7 +211,7 @@ theorem exists_mem_rationalBoundedMatrixGrid
   have hround : 1 / (M : ℝ) ≤ δ := by
     rw [div_le_iff₀ hMreal]
     have := (div_le_iff₀ hδ).mp hratio
-    nlinarith
+    linarith
   obtain ⟨Q, hQ, hclose⟩ := exists_mem_gaussianRationalMatrixGrid hM A hentry
   refine ⟨Q, hQ, fun i j ↦ gaussianRationalMatrixGrid_entry hQ i j,
     fun i j ↦ (hclose i j).trans hround⟩
@@ -350,12 +358,12 @@ theorem PiLp.norm_le_card_mul_of_forall_norm_le
       rw [hcardzero]
       simp only [Nat.cast_zero, zero_mul]
       have hxzero : ‖x‖ ^ 2 = 0 := by simpa using hsq
-      nlinarith
+      nlinarith only [hxzero]
   | inr hι =>
       have hcard1 : (1 : ℝ) ≤ Fintype.card ι := by
         exact_mod_cast Fintype.card_pos
       have hcard_sq : (Fintype.card ι : ℝ) ≤ (Fintype.card ι : ℝ) ^ 2 := by
-        nlinarith
+        nlinarith only [hcard1]
       have hmul : (Fintype.card ι : ℝ) * C ^ 2 ≤
           (Fintype.card ι : ℝ) ^ 2 * C ^ 2 :=
         mul_le_mul_of_nonneg_right hcard_sq (sq_nonneg C)
@@ -427,7 +435,7 @@ theorem rationalCoordinateMapTolerance_boundary_error_le
   have hmain : 3 * (D + 1) * δ ≤ ω := by
     simpa only [mul_comm] using (le_div_iff₀ hden).mp hδq
   dsimp only [D, δ] at hmain hD hδ hδ1 ⊢
-  nlinarith
+  nlinarith only [hω, hδ, hδ1, hmain]
 
 /-- Coordinate-map mesh chosen so that the full boundary trace-norm perturbation,
 rather than merely each entry, is at most `ω`. -/
@@ -484,7 +492,7 @@ theorem rationalCoordinateMapTraceToleranceOfBound_boundary_error_le
   have hmain : 3 * (D + 1) * θ ≤ ω := by
     simpa only [mul_comm] using (le_div_iff₀ hden).mp hθq
   dsimp only [D, θ] at hD hθ hθ1 hmain ⊢
-  nlinarith
+  nlinarith only [hω, hθ, hθ1, hmain]
 
 /-- At every positive allowance, the coordinate isometry may be replaced by rational
 fixed data while enlarging every entrywise boundary residual by at most that allowance.
@@ -520,20 +528,20 @@ theorem exists_rational_coordinate_map_with_boundary_trace_allowance
     (Z : Matrix ((a × s) × b) (Fin n) ℂ) (hZ : Zᴴ * Z = 1)
     (A : Matrix (Fin n) (Fin n) ℂ) (X P N : Matrix (s × b) (s × b) ℂ)
     {ω ζ : ℝ} (hω : 0 < ω) (hA : ∀ i j, ‖A i j‖ ≤ 1)
-    (hresidual : rectangularTraceNorm
+    (hresidual : traceNorm
       ((compressedBoundaryLM Z A - X) - (P - N)) ≤ ζ) :
     let r := Fintype.card (s × b)
     let θ := rationalCoordinateMapTraceTolerance (Fintype.card a) n r ω
     ∃ Q : Matrix ((a × s) × b) (Fin n) ℂ,
       Matrix.HasRationalEntriesOfHeight (rationalBoundedMatrixGridHeight 1 θ) Q ∧
-      rectangularTraceNorm ((compressedBoundaryLM Q A - X) - (P - N)) ≤ ζ + ω := by
+      traceNorm ((compressedBoundaryLM Q A - X) - (P - N)) ≤ ζ + ω := by
   dsimp only
   let r := Fintype.card (s × b)
   let θ := rationalCoordinateMapTraceTolerance (Fintype.card a) n r ω
   have hθ : 0 < θ := rationalCoordinateMapTraceTolerance_pos _ _ _ hω
   obtain ⟨Q, hQrat, hclose⟩ := exists_rational_isometry_approximation hθ Z hZ
   refine ⟨Q, hQrat, ?_⟩
-  apply (compressedBoundaryResidual_rectangularTraceNorm_le_of_coordinate_approximation
+  apply (compressedBoundaryResidual_traceNorm_le_of_coordinate_approximation
     Z Q A X P N zero_le_one zero_le_one hθ.le
       (norm_apply_le_one_of_conjTranspose_mul_self_eq_one Z hZ) hA hclose hresidual).trans
   have hbound := rationalCoordinateMapTraceTolerance_boundary_error_le

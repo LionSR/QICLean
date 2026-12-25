@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Algorithm.PhaseEstimation
+module
+
+public import QICLean.Circuit.Algorithm.PhaseEstimation
 
 /-!
 # Semiclassical phase estimation
@@ -60,6 +62,8 @@ specializes directly from `PhaseEstimation.outcomeProb_eq`.
 * `QuantumCircuit.PhaseEstimation.semiclassical_accurate_prob_ge` — the success probability.
 * `QuantumCircuit.PhaseEstimation.queryCount_semiclassical` — the number of calls.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Complex
 open QuantumCircuit.Qubit (encode hadamard controlled dft)
@@ -654,7 +658,9 @@ private theorem qftInvMeasureReadout_bijective :
     ((qftInv t m).compIndexEquiv _).trans ((Equiv.uniqueProd _ _).trans
       ((Equiv.sigmaEquivProd (measureLayer t m).Index Unit).trans
         ((Equiv.prodPUnit _).trans (measuredEquiv.trans (encode t)))))
-  exact (show qftInvMeasureReadout t m = e from rfl) ▸ e.bijective
+  have he : qftInvMeasureReadout t m = e := funext fun _ ↦ rfl
+  rw [he]
+  exact e.bijective
 
 private theorem semiclassicalReadout_bijective :
     Function.Bijective (semiclassicalReadout t m) := by

@@ -3,8 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 import QICLean.Channel.Schmidt.SchmidtTilt
 import QICLean.Analysis.Real.LogClipping
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Analysis.Complex.StripQuadratic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Conjugation by a clipped filter in Schmidt coordinates
@@ -23,7 +29,7 @@ the row and column estimate of the strip bound finishes the argument.
 ## Main results
 
 * `Entropy.re_sum_sub_conj_eq`: the hyperbolic form of the real part.
-* `Entropy.abs_re_inner_sub_inner_conj_le`: the quadratic conjugation estimate.
+* `Entropy.abs_re_inner_sub_inner_conj_le_sharp`: the sharp quadratic conjugation estimate.
 * `Entropy.abs_re_inner_sub_inner_conj_le_logarithmic`: the bound `8 e c₀ ℓ² a²`
   when `2 a ℓ ≤ 1` and `log (2 N) ≤ 2 ℓ`.
 
@@ -43,6 +49,8 @@ and does not require a positive lower bound on the marginal eigenvalues.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexConjugate Kronecker Matrix.Norms.L2Operator
@@ -178,25 +186,6 @@ theorem abs_re_inner_sub_inner_conj_le_sharp {Θ : EuclideanSpace ℂ (α × β)
           (by positivity)
     _ = a ^ 2 * ∑ α', ‖c α'‖ * ‖d α'‖ := by rw [Finset.mul_sum]; ring_nf
 
-/-- The original coarse conjugation estimate, retained for compatibility.
-Area-law manuscript, proof of Lemma 3.2, `02-initial.tex`, lines 407–439. -/
-theorem abs_re_inner_sub_inner_conj_le {Θ : EuclideanSpace ℂ (α × β)} {s : α → ℝ}
-    (hs : ∀ j, 0 ≤ s j) (hsum : ∑ j, s j = 1)
-    (hΘ : ∀ j k, ⟪schmidtRow Θ j, schmidtRow Θ k⟫_ℂ = if j = k then (s j : ℂ) else 0)
-    {X : Matrix (α × β) (α × β) ℂ} (hX : Matrix.IsHermitian X) {N : ℕ}
-    (c : Fin N → Matrix α α ℂ) (d : Fin N → Matrix β β ℂ) (hdec : X = ∑ a, c a ⊗ₖ d a)
-    {l : α → ℝ} (hl : ∀ j, 0 < l j) {a : ℝ} (ha : a ≤ 1 / 2)
-    (hclip : ∀ j k, 0 < s j → 0 < s k →
-      |Real.log (l j) - Real.log (l k)| ≤ a / 2 * |Real.log (s j) - Real.log (s k)|) :
-    |(⟪Θ, toEuclideanLin X Θ⟫_ℂ -
-        ⟪rowWeight (fun j ↦ (l j : ℂ)) Θ,
-          toEuclideanLin X (rowWeight (fun j ↦ ((l j)⁻¹ : ℂ)) Θ)⟫_ℂ).re| ≤
-      4 * a ^ 2 * ∑ α', ‖c α'‖ * ‖d α'‖ := by
-  refine (abs_re_inner_sub_inner_conj_le_sharp hs hsum hΘ hX c d hdec hl
-    (by linarith) hclip).trans ?_
-  have hsum0 : 0 ≤ ∑ α', ‖c α'‖ * ‖d α'‖ := Finset.sum_nonneg fun _ _ ↦ by positivity
-  nlinarith [mul_nonneg (sq_nonneg a) hsum0]
-
 /-- **Logarithmic conjugation bound for a clipped filter.** With the actual Schmidt
 marginal `diag s` and logarithmically clipped positive weights `l`, the conjugation
 cost is at most `8 e c₀ ℓ² a²` when `2 a ℓ ≤ 1`, where `log (2 N) ≤ 2 ℓ` bounds the
@@ -257,7 +246,7 @@ theorem abs_re_inner_sub_inner_conj_le_logarithmic
     have hnorm : ‖Θ‖ ^ 2 = 1 := by
       rw [norm_sq_eq_sum_schmidtRow]
       simpa only [hrownorm] using hsum
-    nlinarith [norm_nonneg Θ]
+    nlinarith only [hnorm, norm_nonneg Θ]
   have hwide (w : ℂ) (hw : |w.re| ≤ 1 / 4) : ‖f w‖ ≤ c₀ * (2 * N) := by
     change ‖modularExpectation Θ l X (((4 / a : ℝ) : ℂ) * w)‖ ≤ _
     rw [hdec, modularExpectation_sum]
@@ -283,7 +272,7 @@ theorem abs_re_inner_sub_inner_conj_le_logarithmic
   have hℓ0 : 0 < ℓ := by linarith
   have hx : |a / 4| ≤ 1 / (8 * ℓ) := by
     rw [abs_of_pos (div_pos ha (by norm_num)), le_div_iff₀ (by positivity)]
-    nlinarith [hsmall]
+    linarith [hsmall]
   have hm : (1 : ℝ) ≤ 2 * N := by
     have hNreal : (1 : ℝ) ≤ N := by exact_mod_cast hN
     linarith

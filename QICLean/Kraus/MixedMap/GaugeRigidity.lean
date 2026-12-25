@@ -3,13 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.Weighted.CanonicalGauge
-import QICLean.Channel.Schwarz.Basic
-import QICLean.Kraus.MixedMap.Basic
+module
 
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.Data.Matrix.Block
+public import QICLean.Kraus.MixedMap.Basic
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.Analysis.Complex.Norm
+import QICLean.Channel.KrausMap.KrausGauge
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Gauge rigidity for finite matrix families
@@ -21,6 +22,8 @@ irreducible Schwarz maps and Pérez-García et al. (2007), Lemma 5, on mixed-tra
 gaps. The resulting intertwining also produces fixed points by matrix congruence.
 -/
 
+@[expose] public section
+
 open scoped Matrix Matrix.Norms.Operator MatrixOrder ComplexOrder BigOperators
 
 attribute [local instance] Matrix.linftyOpNormedAddCommGroup Matrix.linftyOpNormedSpace
@@ -29,9 +32,7 @@ namespace Kraus
 
 variable {ι : Type*} [Fintype ι] {D D₁ D₂ : ℕ}
 
-/-- Gauge a finite square matrix family by `S`.
-
-The corresponding MPS notation is `Kraus.gaugeTensor`. -/
+/-- Gauge a finite square matrix family by `S`. -/
 noncomputable def gaugeFamily (S : Matrix (Fin D) (Fin D) ℂ)
     (A : ι → Matrix (Fin D) (Fin D) ℂ) : ι → Matrix (Fin D) (Fin D) ℂ :=
   fun i ↦ S⁻¹ * A i * S
@@ -78,10 +79,53 @@ private theorem sum_gaugeFamily_conjTranspose_mul_self
   change (∑ i : ι, (A i)ᴴ * A i) = 1 at hA_tp
   simp_rw [hterm, ← Finset.sum_mul, ← Finset.mul_sum, hA_tp, Matrix.mul_one]
 
+/-- Equality in the Kadison--Schwarz inequality for a mixed Kraus map. With
+`Z i = X * (B i)ᴴ - μ • ((A i)ᴴ * X)`, the sum `∑ i, (Z i)ᴴ * Z i` is the difference of
+`∑ i, B i * (Xᴴ * X) * (B i)ᴴ` and `Xᴴ * X`, whose trace against the invariant weight `ρ`
+vanishes. -/
+private theorem intertwining_of_mixed_eigenvector {m n : Type*} [Fintype m] [DecidableEq m]
+    [Fintype n] {A : ι → Matrix m m ℂ} {B : ι → Matrix n n ℂ}
+    (hA : ∑ i, A i * (A i)ᴴ = 1) {ρ : Matrix n n ℂ} (hρ : ρ.PosDef)
+    (hB : ∑ i, (B i)ᴴ * ρ * B i = ρ) {X : Matrix m n ℂ} {μ : ℂ}
+    (hX : ∑ i, A i * X * (B i)ᴴ = μ • X) (hμ : ‖μ‖ = 1) (i : ι) :
+    X * (B i)ᴴ = μ • ((A i)ᴴ * X) := by
+  classical
+  have hμ' : μ * star μ = 1 := by
+    rw [Complex.star_def, Complex.mul_conj', hμ]; norm_num
+  let Z : ι → Matrix m n ℂ := fun j ↦ X * (B j)ᴴ - μ • ((A j)ᴴ * X)
+  have hX' : ∑ j, B j * Xᴴ * (A j)ᴴ = star μ • Xᴴ := by
+    simpa only [Matrix.conjTranspose_sum, Matrix.conjTranspose_mul, Matrix.conjTranspose_smul,
+      Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc] using congrArg Matrix.conjTranspose hX
+  have hZ : ∑ j, (Z j)ᴴ * Z j = ∑ j, B j * (Xᴴ * X) * (B j)ᴴ - Xᴴ * X := by
+    have hterm (j : ι) : (Z j)ᴴ * Z j = B j * (Xᴴ * X) * (B j)ᴴ -
+        μ • (B j * Xᴴ * (A j)ᴴ * X) - star μ • (Xᴴ * (A j * X * (B j)ᴴ)) +
+          Xᴴ * (A j * (A j)ᴴ) * X := by
+      simp only [Z, Matrix.conjTranspose_sub, Matrix.conjTranspose_mul, Matrix.conjTranspose_smul,
+        Matrix.conjTranspose_conjTranspose, Matrix.sub_mul, Matrix.mul_sub, Matrix.smul_mul,
+        Matrix.mul_smul, smul_sub, smul_smul, hμ', one_smul, Matrix.mul_assoc]
+      abel
+    simp only [hterm, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.smul_sum,
+      ← Matrix.sum_mul, ← Matrix.mul_sum, hX, hX', hA, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
+      hμ', mul_comm (star μ), one_smul, Matrix.mul_one]
+    abel
+  have hpsd : (∑ j, (Z j)ᴴ * Z j).PosSemidef :=
+    Matrix.posSemidef_sum _ fun j _ ↦ Matrix.posSemidef_conjTranspose_mul_self (Z j)
+  have htr : Matrix.trace (ρ * ∑ j, (Z j)ᴴ * Z j) = 0 := by
+    have h (j : ι) : Matrix.trace (ρ * (B j * (Xᴴ * X) * (B j)ᴴ)) =
+        Matrix.trace ((B j)ᴴ * ρ * B j * (Xᴴ * X)) := by
+      rw [← Matrix.mul_assoc, Matrix.trace_mul_comm]
+      simp only [Matrix.mul_assoc]
+    rw [hZ, Matrix.mul_sub, Matrix.trace_sub, Matrix.mul_sum, Matrix.trace_sum]
+    simp only [h]
+    rw [← Matrix.trace_sum, ← Matrix.sum_mul, hB, sub_self]
+  have hzero := (Finset.sum_eq_zero_iff_of_nonneg fun j _ ↦
+    (Matrix.posSemidef_conjTranspose_mul_self (Z j)).nonneg).mp
+      (Matrix.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero hpsd hρ htr) i (Finset.mem_univ i)
+  exact sub_eq_zero.mp (Matrix.conjTranspose_mul_self_eq_zero.mp hzero)
+
 /-- A modulus-one mixed-map eigenvector yields intertwining relations after canonical gauges.
 
-This is the finite-family form of `Kraus.gauged_intertwining_core` and uses the argument
-from Wolf Theorem 6.6 and Pérez-García et al. (2007), Lemma 5. -/
+The argument is that of Wolf, Theorem 6.6, and Pérez-García et al. (2007), Lemma 5. -/
 theorem gauged_intertwining_of_mixedMapLM_eigenvector
     (A : ι → Matrix (Fin D₁) (Fin D₁) ℂ)
     (B : ι → Matrix (Fin D₂) (Fin D₂) ℂ)
@@ -120,11 +164,13 @@ theorem gauged_intertwining_of_mixedMapLM_eigenvector
   let B' : ι → Matrix (Fin D₂) (Fin D₂) ℂ := gaugeFamily SB B
   let X' : Matrix (Fin D₁) (Fin D₂) ℂ := gaugeMixedEigenvector SA SB X
   have hA'unital : ∑ i : ι, A' i * (A' i)ᴴ = 1 := by
-    simpa [A', gaugeFamily] using
-      gauged_unital A SA ρA hSA_det hSA_mul (by simpa only [mapLM_apply] using hρA_fix)
+    simpa [A', gaugeFamily, IsUnital] using
+      gauged_isUnital_of_map_fixedPoint A SA ρA hSA_u hSA_mul
+        (by simpa only [mapLM_apply] using hρA_fix)
   have hB'unital : ∑ i : ι, B' i * (B' i)ᴴ = 1 := by
-    simpa [B', gaugeFamily] using
-      gauged_unital B SB ρB hSB_det hSB_mul (by simpa only [mapLM_apply] using hρB_fix)
+    simpa [B', gaugeFamily, IsUnital] using
+      gauged_isUnital_of_map_fixedPoint B SB ρB hSB_u hSB_mul
+        (by simpa only [mapLM_apply] using hρB_fix)
   have hX'ne : X' ≠ 0 := by
     intro h0
     apply hX
@@ -136,150 +182,30 @@ theorem gauged_intertwining_of_mixedMapLM_eigenvector
   have hFXsum : ∑ i : ι, A i * X * (B i)ᴴ = μ • X := by
     simpa only [mixedMapLM_apply] using hFX
   have hFX' : ∑ i : ι, A' i * X' * (B' i)ᴴ = μ • X' := by
-    have hterm :
-        ∀ i : ι,
-          A' i * X' * (B' i)ᴴ = SA⁻¹ * (A i * X * (B i)ᴴ) * (SBᴴ)⁻¹ := by
+    have hterm : ∀ i : ι, A' i * X' * (B' i)ᴴ = SA⁻¹ * (A i * X * (B i)ᴴ) * (SBᴴ)⁻¹ := by
       intro i
-      have hBstar : (B' i)ᴴ = SBᴴ * (B i)ᴴ * (SBᴴ)⁻¹ := by
-        change (SB⁻¹ * B i * SB)ᴴ = SBᴴ * (B i)ᴴ * (SBᴴ)⁻¹
-        simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_nonsing_inv,
-          Matrix.mul_assoc]
-      calc
-        A' i * X' * (B' i)ᴴ
-            = (SA⁻¹ * A i * SA) * (SA⁻¹ * X * (SBᴴ)⁻¹) *
-                (SBᴴ * (B i)ᴴ * (SBᴴ)⁻¹) := by
-                simp only [A', gaugeFamily, X', gaugeMixedEigenvector, hBstar]
-        _ = SA⁻¹ * (A i * X * (B i)ᴴ) * (SBᴴ)⁻¹ := by
-            simp only [Matrix.mul_assoc]
-            rw [Matrix.mul_nonsing_inv_cancel_left _ _ hSA_u,
-              Matrix.nonsing_inv_mul_cancel_left _ _ hSBh_u]
-    simp_rw [hterm]
-    simp_rw [← Matrix.sum_mul (s := (Finset.univ : Finset (ι)))
-      (f := fun i : ι => SA⁻¹ * (A i * X * (B i)ᴴ)) (M := (SBᴴ)⁻¹)]
-    simp_rw [← Matrix.mul_sum (s := (Finset.univ : Finset (ι)))
-      (f := fun i : ι => A i * X * (B i)ᴴ) (M := SA⁻¹)]
-    rw [hFXsum]
-    have h1 : SA⁻¹ * (μ • X) = μ • (SA⁻¹ * X) := by
-      simp only [Matrix.mul_smul]
-    rw [h1]
-    have h2 : (μ • (SA⁻¹ * X)) * (SBᴴ)⁻¹ = μ • ((SA⁻¹ * X) * (SBᴴ)⁻¹) := by
-      simp only [Matrix.smul_mul]
-    rw [h2]
-    simp only [X', gaugeMixedEigenvector]
-  let K : ι → Matrix (Fin D₁ ⊕ Fin D₂) (Fin D₁ ⊕ Fin D₂) ℂ :=
-    fun i => Matrix.fromBlocks (A' i) 0 0 (B' i)
-  let M : Matrix (Fin D₁ ⊕ Fin D₂) (Fin D₁ ⊕ Fin D₂) ℂ :=
-    Matrix.fromBlocks 0 X' 0 0
-  have hK_unital : IsUnital K := by
-    change (∑ i, K i * (K i)ᴴ) = 1
-    have hsum : ∑ i : ι, K i * (K i)ᴴ =
-        Matrix.fromBlocks (∑ i, A' i * (A' i)ᴴ) 0 0 (∑ i, B' i * (B' i)ᴴ) := by
-      ext a b
-      rcases a with (a | a) <;> rcases b with (b | b) <;>
-        simp [K, Matrix.sum_apply, Matrix.fromBlocks_multiply,
-          Matrix.fromBlocks_conjTranspose]
-    simp [hsum, hA'unital, hB'unital]
-  have hEigM : map K M = μ • M := by
-    have hmap : map K M =
-        Matrix.fromBlocks 0 (∑ i : ι, A' i * X' * (B' i)ᴴ) 0 0 := by
-      ext a b
-      rcases a with (a | a) <;> rcases b with (b | b) <;>
-        simp [Kraus.map, K, M, Matrix.sum_apply, Matrix.fromBlocks_multiply,
-          Matrix.fromBlocks_conjTranspose]
-    rw [hmap, hFX']
-    change Matrix.fromBlocks 0 (μ • X') 0 0 = μ • Matrix.fromBlocks 0 X' 0 0
-    simpa [zero_smul] using
-      (Matrix.fromBlocks_smul μ
-        (0 : Matrix (Fin D₁) (Fin D₁) ℂ) X'
-        (0 : Matrix (Fin D₂) (Fin D₁) ℂ)
-        (0 : Matrix (Fin D₂) (Fin D₂) ℂ)).symm
-  let rhoT : Matrix (Fin D₁ ⊕ Fin D₂) (Fin D₁ ⊕ Fin D₂) ℂ :=
-    Matrix.fromBlocks (SAᴴ * SA) 0 0 (SBᴴ * SB)
-  have hrhoT_pd : rhoT.PosDef := by
-    let Sblock : Matrix (Fin D₁ ⊕ Fin D₂) (Fin D₁ ⊕ Fin D₂) ℂ :=
-      Matrix.fromBlocks SA 0 0 SB
-    have hSblock_unit : IsUnit Sblock := by
-      refine (isUnit_iff_exists_inv).2 ?_
-      refine ⟨Matrix.fromBlocks SA⁻¹ 0 0 SB⁻¹, ?_⟩
-      simp [Sblock, Matrix.fromBlocks_multiply, Matrix.mul_nonsing_inv _ hSA_u,
-        Matrix.mul_nonsing_inv _ hSB_u]
-    have hrhoT_strict : IsStrictlyPositive rhoT := by
-      refine (CStarAlgebra.isStrictlyPositive_iff_eq_star_mul_self).2 ?_
-      refine ⟨Sblock, hSblock_unit, ?_⟩
-      simp [rhoT, Sblock, Matrix.star_eq_conjTranspose, Matrix.fromBlocks_conjTranspose,
-        Matrix.fromBlocks_multiply]
-    exact Matrix.isStrictlyPositive_iff_posDef.mp hrhoT_strict
-  have hrhoT_fix : adjointMap K rhoT = rhoT := by
-    have hAblock : ∑ i : ι, (A' i)ᴴ * (SAᴴ * SA) * (A' i) = SAᴴ * SA :=
-      sum_gaugeFamily_conjTranspose_mul_self A SA hSA_u hSAh_u hA_tp
-    have hBblock : ∑ i : ι, (B' i)ᴴ * (SBᴴ * SB) * (B' i) = SBᴴ * SB :=
-      sum_gaugeFamily_conjTranspose_mul_self B SB hSB_u hSBh_u hB_tp
-    have hAdj : adjointMap K rhoT =
-        Matrix.fromBlocks (∑ i, (A' i)ᴴ * (SAᴴ * SA) * (A' i)) 0 0
-          (∑ i, (B' i)ᴴ * (SBᴴ * SB) * (B' i)) := by
-      ext a b
-      rcases a with (a | a) <;> rcases b with (b | b) <;>
-        simp [Kraus.adjointMap, K, rhoT, Matrix.sum_apply, Matrix.fromBlocks_multiply,
-          Matrix.fromBlocks_conjTranspose]
-    rw [hAdj, hAblock, hBblock]
-  have hKS_M : map K (Mᴴ * M) = (map K M)ᴴ * map K M :=
-    ks_equality_of_peripheral_eigenvector_of_fixedPoint
-      K hK_unital hrhoT_pd hrhoT_fix M μ hEigM hμ
-  have hComm_M : ∀ i : ι, M * (K i)ᴴ = (K i)ᴴ * map K M :=
-    kraus_commute_of_ks_equality K hK_unital M hKS_M
-  have hInter1 : ∀ k : ι, X' * (B' k)ᴴ = μ • ((A' k)ᴴ * X') := by
-    intro k
-    have h' : M * (K k)ᴴ = (K k)ᴴ * (μ • M) := by
-      rw [hComm_M k, hEigM]
-    have hL : M * (K k)ᴴ = Matrix.fromBlocks 0 (X' * (B' k)ᴴ) 0 0 := by
-      simp [M, K, Matrix.fromBlocks_multiply, Matrix.fromBlocks_conjTranspose]
-    have hR : (K k)ᴴ * (μ • M) = Matrix.fromBlocks 0 (μ • ((A' k)ᴴ * X')) 0 0 := by
-      simp [M, K, Matrix.fromBlocks_multiply, Matrix.fromBlocks_conjTranspose,
-        Matrix.fromBlocks_smul]
-    have h_eq := hL ▸ hR ▸ h'
-    exact (Matrix.fromBlocks_inj.1 h_eq).2.1
-  have hμ_conj : ‖(starRingEnd ℂ) μ‖ = 1 := by
-    simpa [Complex.norm_conj] using hμ
-  have hEigMstar : map K Mᴴ = (starRingEnd ℂ μ) • Mᴴ := by
-    calc
-      map K Mᴴ = (map K M)ᴴ := by
-        simpa using (map_conjTranspose (K := K) M).symm
-      _ = (μ • M)ᴴ := by rw [hEigM]
-      _ = (starRingEnd ℂ μ) • Mᴴ := by
-        simp only [Matrix.conjTranspose_smul, starRingEnd_apply]
-  have hKS_Ms : map K (Mᴴᴴ * Mᴴ) = (map K Mᴴ)ᴴ * map K Mᴴ :=
-    ks_equality_of_peripheral_eigenvector_of_fixedPoint
-      K hK_unital hrhoT_pd hrhoT_fix Mᴴ (starRingEnd ℂ μ) hEigMstar hμ_conj
-  have hComm_Ms : ∀ i : ι, Mᴴ * (K i)ᴴ = (K i)ᴴ * map K Mᴴ :=
-    kraus_commute_of_ks_equality K hK_unital Mᴴ hKS_Ms
-  have hInter2h :
-      ∀ k : ι, X'ᴴ * (A' k)ᴴ = (starRingEnd ℂ μ) • ((B' k)ᴴ * X'ᴴ) := by
-    intro k
-    have h' : Mᴴ * (K k)ᴴ = (K k)ᴴ * ((starRingEnd ℂ μ) • Mᴴ) := by
-      rw [hComm_Ms k, hEigMstar]
-    have hL : Mᴴ * (K k)ᴴ = Matrix.fromBlocks 0 0 (X'ᴴ * (A' k)ᴴ) 0 := by
-      simp [M, K, Matrix.fromBlocks_multiply, Matrix.fromBlocks_conjTranspose]
-    have hR :
-        (K k)ᴴ * ((starRingEnd ℂ μ) • Mᴴ) =
-          Matrix.fromBlocks 0 0 ((starRingEnd ℂ μ) • ((B' k)ᴴ * X'ᴴ)) 0 := by
-      simp [M, K, Matrix.fromBlocks_multiply, Matrix.fromBlocks_conjTranspose,
-        Matrix.fromBlocks_smul]
-    have h_eq := hL ▸ hR ▸ h'
-    exact (Matrix.fromBlocks_inj.1 h_eq).2.2.1
-  have hInter2 : ∀ k : ι, A' k * X' = μ • X' * B' k := by
-    intro k
-    have h22 := congrArg Matrix.conjTranspose (hInter2h k)
-    simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-      Matrix.conjTranspose_smul, starRingEnd_apply, star_star] at h22
-    simpa [smul_mul_assoc] using h22
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · simpa only [IsUnital] using hA'unital
-  · simpa only [IsUnital] using hB'unital
-  · simpa [X', gaugeMixedEigenvector] using hX'ne
-  · intro i
-    simpa [A', B', X', gaugeFamily, gaugeMixedEigenvector] using hInter1 i
-  · intro i
-    simpa [A', B', X', gaugeFamily, gaugeMixedEigenvector] using hInter2 i
+      simp only [A', B', X', gaugeFamily, gaugeMixedEigenvector, Matrix.conjTranspose_mul,
+        Matrix.conjTranspose_nonsing_inv, Matrix.mul_assoc]
+      rw [Matrix.mul_nonsing_inv_cancel_left _ _ hSA_u,
+        Matrix.nonsing_inv_mul_cancel_left _ _ hSBh_u]
+    rw [Finset.sum_congr rfl fun i _ ↦ hterm i, ← Matrix.sum_mul, ← Matrix.mul_sum, hFXsum]
+    simp only [X', gaugeMixedEigenvector, Matrix.mul_smul, Matrix.smul_mul]
+  have hweight {D : ℕ} {S : Matrix (Fin D) (Fin D) ℂ} (hS : IsUnit S.det) : (Sᴴ * S).PosDef :=
+    Matrix.PosDef.conjTranspose_mul_self S
+      (Matrix.mulVec_injective_of_isUnit ((Matrix.isUnit_iff_isUnit_det S).mpr hS))
+  refine ⟨hA'unital, hB'unital, hX'ne,
+    intertwining_of_mixed_eigenvector hA'unital (hweight hSB_u)
+      (sum_gaugeFamily_conjTranspose_mul_self B SB hSB_u hSBh_u hB_tp) hFX' hμ, fun i ↦ ?_⟩
+  -- The second relation is the adjoint of the first one for `X'ᴴ` with the families exchanged.
+  have hFX'h : ∑ i : ι, B' i * X'ᴴ * (A' i)ᴴ = star μ • X'ᴴ := by
+    simpa only [Matrix.conjTranspose_sum, Matrix.conjTranspose_mul, Matrix.conjTranspose_smul,
+      Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc] using congrArg Matrix.conjTranspose hFX'
+  have h := congrArg Matrix.conjTranspose
+    (intertwining_of_mixed_eigenvector hB'unital (hweight hSA_u)
+      (sum_gaugeFamily_conjTranspose_mul_self A SA hSA_u hSAh_u hA_tp) hFX'h
+      ((norm_star μ).trans hμ) i)
+  simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_smul, star_star,
+    Matrix.conjTranspose_conjTranspose, Matrix.smul_mul] using h
 
 /-- If `A i * X = μ • X * B i` and `B` is unital, then `X * Xᴴ` is fixed by
 `mapLM A`. -/

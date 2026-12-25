@@ -3,8 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import QICLean.Representation.Permutation.LabelProjectors
 import QICLean.Representation.Permutation.SchurSurprisal
 import QICLean.Analysis.TraceInequality.WeightedTraceHolder
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Centered Schur-label moments from supported surprisal moments
@@ -34,6 +41,8 @@ It also contains the following results.
   `TensorPower.log_centered_labelEntropy_moments_uniform`: quantitative transfer of centered
   surprisal moments to Schur labels.
 -/
+
+@[expose] public section
 
 section SchurLabelMoments
 
@@ -66,10 +75,7 @@ private theorem mul_exp_joint_hom
       (isOrthogonalResolution_joint hρ hinv).hom
         (fun p ↦ (((p.1 : ℝ) * Real.exp (f p) : ℝ) : ℂ)) := by
   let R := isOrthogonalResolution_joint hρ hinv
-  have hρR : ρ = R.hom (fun p ↦ ((p.1 : ℝ) : ℂ)) := by
-    have h := joint_hom_fst hρ hinv id
-    rw [Matrix.IsHermitian.cfc_id] at h
-    exact h.symm
+  have hρR : ρ = R.hom fun p => ((p.1 : ℝ) : ℂ) := eq_joint_hom hρ hinv
   rw [R.exp_hom]
   refine (congrArg (· * _) hρR).trans ?_
   rw [← map_mul]
@@ -246,11 +252,14 @@ symmetric interval. The positive label moment has the same bound. The negative
 label moment has twice the quadratic coefficient and an explicit logarithmic
 loss from the polynomial Schur remainder.
 
-This is the conditional scalar transfer in OpenAI's area-law manuscript,
-September 24, 2026, `07-comparators.tex`, lines 227–238. The hypothesis is the
-centered `k`-copy surprisal estimate. Identifying it with the tensor power of a
-marginal and deriving it from the one-copy assumption `comparator:mgf-data`
-(lines 75–85) are separate arguments. No label moment bound is assumed.
+**Conditional form.** The theorems below prove the transfer under one hypothesis: the
+bound `log tr[ρ exp(t(-log ρ - s))] ≤ C₀ k ℬ t²` on the centered `k`-copy surprisal moment
+for `|t| ≤ c₀/√ℬ`. They do not derive that bound, whether from the tensor power of a marginal
+or from the one-copy assumption `comparator:mgf-data`. No label moment bound is assumed.
+The cited passage is OpenAI's area-law manuscript, September 24, 2026,
+`07-comparators.tex`, lines 227–238, `comparator:signed-label-moments`. The manuscript is
+not available to this library, so whether it states the transfer in this conditional
+form, or unconditionally, has not been checked.
 
 Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
@@ -289,8 +298,9 @@ Manuscript: September 24, 2026, comparator:signed-label-moments, lines 227–238
 
 /-- A centered surprisal logarithmic moment bound transfers to both label signs,
 with explicit coefficients and the common range `u ≤ min(c₀,1)/(2√ℬ)`.
-This is the conditional transfer in `07-comparators.tex`, lines 227–238;
-the assumed moment estimate concerns the actual `k`-copy surprisal, not the label. -/
+The hypothesis `hL` is the centered moment bound of the actual `k`-copy surprisal, not of
+the label; it is not derived here (see the section docstring). Cited passage:
+`07-comparators.tex`, lines 227–238, not checked against the manuscript. -/
 theorem log_centered_labelEntropy_moments_le (hρ : ρ.PosSemidef) (htr : ρ.trace = 1)
     (hinv : ∀ σ, Commute (permOp (copyPerm Ω k) σ) ρ)
     (s C₀ c₀ ℬ : ℝ) (hℬ : 1 ≤ ℬ)
@@ -310,7 +320,7 @@ theorem log_centered_labelEntropy_moments_le (hρ : ρ.PosSemidef) (htr : ρ.tra
   have hsmall : 2 * u ≤ 1 := by linarith [min_le_right c₀ (1 : ℝ)]
   have hdouble : 2 * u ≤ c₀ / Real.sqrt ℬ := by
     apply (le_div_iff₀ hsqrtpos).mpr
-    nlinarith [min_le_left c₀ (1 : ℝ)]
+    linarith [min_le_left c₀ (1 : ℝ)]
   have hplusrange : |u| ≤ c₀ / Real.sqrt ℬ := by
     rw [abs_of_nonneg hu]
     linarith
@@ -360,8 +370,9 @@ Manuscript: September 24, 2026, comparator:signed-label-moments, lines 227–238
 -/
 
 /-- Both signs satisfy one quadratic-plus-logarithmic bound on the same symmetric
-interval. This is the conditional uniform form of `comparator:signed-label-moments`,
-`07-comparators.tex`, lines 227–238. Its quadratic coefficient is independent of
+interval, under the same surprisal moment hypothesis `hL` (see the section docstring).
+Cited passage: `comparator:signed-label-moments`, `07-comparators.tex`, lines 227–238, not
+checked against the manuscript. Its quadratic coefficient is independent of
 the one-copy dimension; that dimension enters only the logarithmic remainder. -/
 theorem log_centered_labelEntropy_moments_uniform
     (hρ : ρ.PosSemidef) (htr : ρ.trace = 1)
@@ -386,7 +397,7 @@ theorem log_centered_labelEntropy_moments_uniform
       Real.log_nonneg (by linarith [Nat.cast_nonneg (α := ℝ) k])
     have hpoly : 0 ≤ ((Fintype.card Ω : ℝ) ^ 2 / 2) * Real.log ((k : ℝ) + 1) :=
       mul_nonneg (by positivity) hlog
-    nlinarith
+    linarith
   · simpa only [abs_of_nonpos (le_of_lt (lt_of_not_ge ht0)), Complex.ofReal_neg,
       neg_neg, neg_sq] using hminus
 

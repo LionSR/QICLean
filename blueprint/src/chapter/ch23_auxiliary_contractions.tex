@@ -81,9 +81,12 @@ most one.
 \end{lemma}
 
 \begin{proof}\leanok
-    Compare entries: both sides of the first identity have entry
-    $(A_1)_{aa'}(B_1)_{bb'}(A_2)_{cc'}(B_2)_{dd'}$ at the corresponding
-    coordinates, and the matrix of a bijection has entry one exactly on its
+    Compare entries: at corresponding coordinates both sides of the first identity
+    have the entry
+    \[
+        (A_1)_{aa'}(B_1)_{bb'}(A_2)_{cc'}(B_2)_{dd'},
+    \]
+    and the matrix of a bijection has entry one exactly on its
     graph.
 \end{proof}
 
@@ -122,7 +125,6 @@ most one.
         Matrix.trace_vecMulVec_self_star,
         Matrix.norm_inner_le_norm_toEuclideanLin_of_fixed,
         Matrix.norm_euclidean_prod_slice_le,
-        Matrix.aeval_toEuclideanCLM,
         Matrix.schmidtCoeffMatrix_kronecker_one_mulVec,
         Matrix.schmidtCoeffMatrix_kronecker_mulVec}
     \leanok
@@ -130,10 +132,9 @@ most one.
     $\langle x,Ay\rangle$ is the sum $\sum_i\overline{x_i}(Ay)_i$, and
     $\lVert Ax\rVert\le\lVert x\rVert$ when $\lVert A\rVert\le1$. The identity
     matrix acts as the identity, a product $AB$ acts as the composition, a
-    diagonal matrix multiplies coordinates entrywise, polynomial evaluation
-    commutes with the Euclidean action, and
-    $\operatorname{tr}(\ketbra{x}{x})=\|x\|^2$. If $Ax=x$ and $\|y\|\le1$,
-    then $|\langle x,y\rangle|\le\|Ay\|$. The norm of any slice of a vector on
+    diagonal matrix multiplies coordinates entrywise, and
+    $\operatorname{tr}(\ketbra{x}{x})=\|x\|^2$. If $A$ is Hermitian, $Ax=x$
+    and $\|x\|=1$, then $|\langle x,y\rangle|\le\|Ay\|$ for every $y$. The norm of any slice of a vector on
     a product index set is at most the norm of the vector. For a vector $\psi$
     on a product $\alpha\times\beta$ with coefficient matrix
     $\Psi_{ab}=\psi_{(a,b)}$ and matrices $K,L$ on the two factors, the vector
@@ -143,10 +144,10 @@ most one.
 
 \begin{proof}\leanok
     The action identities, trace formula, slice bound, and Kronecker
-    coefficient formulas are direct computations in coordinates, and
-    polynomial compatibility follows by induction on polynomials. If $Ax=x$,
-    then $|\langle x,y\rangle|=|\langle A^\dagger x,y\rangle|$ (or via
-    $x=Ax$ when $A$ is Hermitian) is bounded by $\|Ay\|$ using Cauchy--Schwarz.
+    coefficient formulas are direct computations in coordinates. If $A$ is
+    Hermitian, $Ax=x$ and $\|x\|=1$, then
+    $|\langle x,y\rangle|=|\langle Ax,y\rangle|=|\langle x,Ay\rangle|\le\|Ay\|$
+    by Cauchy--Schwarz.
 \end{proof}
 
 \begin{lemma}[Orthonormal diagonal contractions and isometric compressions]

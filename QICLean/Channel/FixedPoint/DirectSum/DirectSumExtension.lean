@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixTracePairing
+module
+
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
 import QICLean.Channel.Schwarz.TwoPositive
 
 /-!
@@ -36,6 +38,8 @@ in arXiv:1606.00608, Appendix C.4, lines 1980--1995.
 * M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 6.14.
 * arXiv:1606.00608, Appendix C.4, lines 1980--1995.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder BigOperators
 
@@ -91,13 +95,6 @@ theorem directSumDiagonalCompression_embedding
   funext k i j
   simp [directSumDiagonalCompression, directSumDiagonalEmbedding,
     Matrix.blockDiagonal'_apply_eq]
-
-omit [(k : ι) → DecidableEq (n k)] in
-/-- The trace of a finite block-diagonal matrix is the sum of the block traces. -/
-theorem trace_directSumDiagonalEmbedding
-    (A : ∀ k, Matrix (n k) (n k) ℂ) :
-    (directSumDiagonalEmbedding A).trace = ∑ k, (A k).trace := by
-  exact Matrix.trace_blockDiagonal' A
 
 omit [DecidableEq ι] [(k : ι) → DecidableEq (n k)] in
 /-- The sum of the traces of all diagonal compressions is the full trace. -/
@@ -225,22 +222,6 @@ theorem directSumDiagonalCompression_posSemidef
     (directSumDiagonalCompression A k).PosSemidef := by
   exact hA.submatrix (Sigma.mk k)
 
-omit [Fintype ι] [(k : ι) → Fintype (n k)] [(k : ι) → DecidableEq (n k)] in
-/-- A block-diagonal matrix is positive semidefinite iff each of its diagonal blocks is: the
-canonical order on a finite direct sum of matrix algebras is entrywise, and this is the fact
-that realizes it inside the ambient block-diagonal embedding. -/
-theorem blockDiagonal'_posSemidef_iff [Finite ι] [∀ k, Finite (n k)]
-    (M : ∀ i, Matrix (n i) (n i) ℂ) :
-    (Matrix.blockDiagonal' M).PosSemidef ↔ ∀ i, (M i).PosSemidef := by
-  constructor
-  · intro h k
-    have hcomp := directSumDiagonalCompression_posSemidef
-      (A := directSumDiagonalEmbedding M) (directSumDiagonalEmbedding_apply M ▸ h) k
-    rwa [directSumDiagonalCompression_embedding] at hcomp
-  · intro h
-    rw [← directSumDiagonalEmbedding_apply M]
-    exact directSumDiagonalEmbedding_posSemidef h
-
 omit [Fintype ι] [DecidableEq ι] [(k : ι) → Fintype (n k)]
     [(k : ι) → DecidableEq (n k)] in
 /-- Diagonal compression commutes with conjugate transpose. -/
@@ -291,60 +272,66 @@ theorem directSumDiagonalCompression_schwarz
   rw [hgap]
   exact Matrix.posSemidef_conjTranspose_mul_self R
 
-/-- A linear map of a finite direct sum is positive when it sends a family of
+/-- A linear map between finite direct sums is positive when it sends a family of
 positive-semidefinite matrices to such a family. -/
 def IsPositiveDirectSumMap
-    (T : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ k, Matrix (n k) (n k) ℂ)) : Prop :=
-  ∀ A, (∀ k, (A k).PosSemidef) → ∀ k, (T A k).PosSemidef
+    {κ : Type*} {m : κ → Type*}
+    (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
+      (∀ j, Matrix (m j) (m j) ℂ)) : Prop :=
+  ∀ A, (∀ i, (A i).PosSemidef) → ∀ j, (T A j).PosSemidef
 
-/-- A map on a finite direct sum satisfies the Schwarz inequality when the
-inequality holds in every summand. -/
+/-- A map between finite direct sums satisfies the Schwarz inequality when the
+inequality holds in every output summand. -/
 def IsSchwarzDirectSumMap
-    (T : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ k, Matrix (n k) (n k) ℂ)) : Prop :=
-  ∀ A k,
-    (T (fun l ↦ (A l)ᴴ * A l) k - T (fun l ↦ (A l)ᴴ) k * T A k).PosSemidef
+    {κ : Type*} {m : κ → Type*} [∀ j, Fintype (m j)]
+    (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
+      (∀ j, Matrix (m j) (m j) ℂ)) : Prop :=
+  ∀ A j,
+    (T (fun i ↦ (A i)ᴴ * A i) j - T (fun i ↦ (A i)ᴴ) j * T A j).PosSemidef
 
-/-- A linear map of a finite direct sum preserves the total trace when it
+/-- A linear map between finite direct sums preserves the total trace when it
 preserves the sum of the ordinary traces on its summands. -/
 def IsTracePreservingDirectSumMap
-    (T : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ k, Matrix (n k) (n k) ℂ)) : Prop :=
-  ∀ A, ∑ k, (T A k).trace = ∑ k, (A k).trace
+    {κ : Type*} [Fintype κ] {m : κ → Type*} [∀ j, Fintype (m j)]
+    (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
+      (∀ j, Matrix (m j) (m j) ℂ)) : Prop :=
+  ∀ A, ∑ j, (T A j).trace = ∑ i, (A i).trace
 
-/-- Extend a map on a finite direct sum to the full matrix algebra by diagonal
-compression followed by block-diagonal embedding. -/
+/-- Extend a map between finite direct sums to the full matrix algebras by
+diagonal compression followed by block-diagonal embedding. -/
 noncomputable def directSumExtension
-    (T : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ k, Matrix (n k) (n k) ℂ)) :
-    Matrix ((k : ι) × n k) ((k : ι) × n k) ℂ →ₗ[ℂ]
-      Matrix ((k : ι) × n k) ((k : ι) × n k) ℂ :=
+    {κ : Type*} [DecidableEq κ] {m : κ → Type*}
+    (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
+      (∀ j, Matrix (m j) (m j) ℂ)) :
+    Matrix ((i : ι) × n i) ((i : ι) × n i) ℂ →ₗ[ℂ]
+      Matrix ((j : κ) × m j) ((j : κ) × m j) ℂ :=
   directSumDiagonalEmbedding.comp (T.comp directSumDiagonalCompression)
 
-omit [Fintype ι] [(k : ι) → Fintype (n k)] [(k : ι) → DecidableEq (n k)] in
+omit [Fintype ι] [DecidableEq ι] [(k : ι) → Fintype (n k)] [(k : ι) → DecidableEq (n k)] in
 @[simp]
 theorem directSumExtension_apply
-    (T : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ k, Matrix (n k) (n k) ℂ))
-    (A : Matrix ((k : ι) × n k) ((k : ι) × n k) ℂ) :
+    {κ : Type*} [DecidableEq κ] {m : κ → Type*}
+    (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
+      (∀ j, Matrix (m j) (m j) ℂ))
+    (A : Matrix ((i : ι) × n i) ((i : ι) × n i) ℂ) :
     directSumExtension T A =
       directSumDiagonalEmbedding (T (directSumDiagonalCompression A)) :=
   rfl
 
-omit [Fintype ι] [(k : ι) → Fintype (n k)] [(k : ι) → DecidableEq (n k)] in
-/-- Positivity of a map on the finite direct sum implies positivity of its
+omit [Fintype ι] [DecidableEq ι] [(k : ι) → Fintype (n k)] [(k : ι) → DecidableEq (n k)] in
+/-- Positivity of a map between finite direct sums implies positivity of its
 canonical full-matrix extension. -/
 theorem IsPositiveDirectSumMap.directSumExtension_isPositiveMap
-    [Finite ι] [∀ k, Finite (n k)]
-    {T : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ k, Matrix (n k) (n k) ℂ)}
+    {κ : Type*} [DecidableEq κ] {m : κ → Type*}
+    [Finite κ] [∀ j, Finite (m j)]
+    {T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
+      (∀ j, Matrix (m j) (m j) ℂ)}
     (hT : IsPositiveDirectSumMap T) :
     IsPositiveMap (directSumExtension T) := by
   intro A hA
   exact directSumDiagonalEmbedding_posSemidef
-    (hT (directSumDiagonalCompression A) fun k ↦
-      directSumDiagonalCompression_posSemidef hA k)
+    (hT (directSumDiagonalCompression A) fun i ↦
+      directSumDiagonalCompression_posSemidef hA i)
 
 omit [(k : ι) → DecidableEq (n k)] in
 /-- Positivity and the summandwise Schwarz inequality imply the Schwarz
@@ -392,16 +379,17 @@ theorem IsSchwarzDirectSumMap.directSumExtension_isSchwarzMap
   rw [hgap]
   exact directSumDiagonalEmbedding_posSemidef hblock
 
-omit [(k : ι) → DecidableEq (n k)] in
+omit [DecidableEq ι] [(k : ι) → DecidableEq (n k)] in
 /-- Preservation of the total block trace implies ordinary trace preservation
 for the canonical full-matrix extension. -/
 theorem IsTracePreservingDirectSumMap.directSumExtension_isTracePreservingMap
-    {T : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ k, Matrix (n k) (n k) ℂ)}
+    {κ : Type*} [Fintype κ] [DecidableEq κ] {m : κ → Type*} [∀ j, Fintype (m j)]
+    {T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
+      (∀ j, Matrix (m j) (m j) ℂ)}
     (hT : IsTracePreservingDirectSumMap T) :
     IsTracePreservingMap (directSumExtension T) := by
   intro A
-  rw [directSumExtension_apply, trace_directSumDiagonalEmbedding, hT,
+  rw [directSumExtension_apply, directSumDiagonalEmbedding_apply, Matrix.trace_blockDiagonal', hT,
     sum_trace_directSumDiagonalCompression]
 
 omit [Fintype ι] [(k : ι) → Fintype (n k)] [(k : ι) → DecidableEq (n k)] in
@@ -452,7 +440,7 @@ theorem directSumExtension_apply_eq_self_iff
 
 /-! ## Trace-pairing adjoints -/
 
-/-- The adjoint of a map on a finite direct sum for the bilinear pairing
+/-- The adjoint of a map between finite direct sums for the bilinear pairing
 
 \[
   \langle A,B\rangle=\sum_k\operatorname{tr}(A_kB_k).
@@ -461,37 +449,42 @@ theorem directSumExtension_apply_eq_self_iff
 It is obtained by taking the full-matrix trace adjoint of the canonical
 extension and then restricting it to diagonal input and output blocks. -/
 noncomputable def directSumTraceAdjointMap
-    (T : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ k, Matrix (n k) (n k) ℂ)) :
-    (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ k, Matrix (n k) (n k) ℂ) :=
+    {κ : Type*} [Fintype κ] [DecidableEq κ] {m : κ → Type*} [∀ j, Fintype (m j)]
+    (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
+      (∀ j, Matrix (m j) (m j) ℂ)) :
+    (∀ j, Matrix (m j) (m j) ℂ) →ₗ[ℂ]
+      (∀ i, Matrix (n i) (n i) ℂ) :=
   directSumDiagonalCompression.comp
     ((Matrix.traceAdjointMap (directSumExtension T)).comp
       directSumDiagonalEmbedding)
 
-omit [(k : ι) → DecidableEq (n k)] in
+omit [Fintype ι] [DecidableEq ι] [(k : ι) → Fintype (n k)] [(k : ι) → DecidableEq (n k)] in
 @[simp]
 theorem directSumTraceAdjointMap_apply
-    (T : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ k, Matrix (n k) (n k) ℂ))
-    (A : ∀ k, Matrix (n k) (n k) ℂ) :
+    {κ : Type*} [Fintype κ] [DecidableEq κ] {m : κ → Type*} [∀ j, Fintype (m j)]
+    (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
+      (∀ j, Matrix (m j) (m j) ℂ))
+    (A : ∀ j, Matrix (m j) (m j) ℂ) :
     directSumTraceAdjointMap T A =
       directSumDiagonalCompression
         (Matrix.traceAdjointMap (directSumExtension T)
           (directSumDiagonalEmbedding A)) :=
   rfl
 
-omit [(k : ι) → DecidableEq (n k)] in
+omit [DecidableEq ι] [(k : ι) → DecidableEq (n k)] in
 /-- The direct-sum trace adjoint satisfies its defining trace-pairing
 identity. -/
 theorem sum_trace_directSumTraceAdjointMap_mul
-    (T : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ k, Matrix (n k) (n k) ℂ))
-    (A B : ∀ k, Matrix (n k) (n k) ℂ) :
-    ∑ k, (directSumTraceAdjointMap T A k * B k).trace =
-      ∑ k, (A k * T B k).trace := by
+    {κ : Type*} [Fintype κ] [DecidableEq κ] {m : κ → Type*} [∀ j, Fintype (m j)]
+    (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
+      (∀ j, Matrix (m j) (m j) ℂ))
+    (A : ∀ j, Matrix (m j) (m j) ℂ)
+    (B : ∀ i, Matrix (n i) (n i) ℂ) :
+    ∑ i, (directSumTraceAdjointMap T A i * B i).trace =
+      ∑ j, (A j * T B j).trace := by
+  classical
   calc
-    ∑ k, (directSumTraceAdjointMap T A k * B k).trace =
+    ∑ i, (directSumTraceAdjointMap T A i * B i).trace =
         (directSumDiagonalEmbedding (directSumTraceAdjointMap T A) *
           directSumDiagonalEmbedding B).trace :=
       (trace_directSumDiagonalEmbedding_mul _ _).symm
@@ -505,18 +498,23 @@ theorem sum_trace_directSumTraceAdjointMap_mul
     _ = (directSumDiagonalEmbedding A *
           directSumDiagonalEmbedding (T B)).trace := by
       rw [directSumExtension_apply, directSumDiagonalCompression_embedding]
-    _ = ∑ k, (A k * T B k).trace :=
+    _ = ∑ j, (A j * T B j).trace :=
       trace_directSumDiagonalEmbedding_mul _ _
 
-omit [(k : ι) → DecidableEq (n k)] in
+omit [Fintype ι] [(k : ι) → Fintype (n k)] [(k : ι) → DecidableEq (n k)] in
 /-- Taking the full-matrix trace adjoint commutes with canonical extension.
 Equivalently, block-diagonal embedding and diagonal compression are adjoint
 to one another for the trace pairing. -/
 theorem traceAdjointMap_directSumExtension
-    (T : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ k, Matrix (n k) (n k) ℂ)) :
+    {κ : Type*} [Fintype κ] [DecidableEq κ] {m : κ → Type*} [∀ j, Fintype (m j)]
+    [Finite ι] [∀ i, Finite (n i)]
+    (T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
+      (∀ j, Matrix (m j) (m j) ℂ)) :
     Matrix.traceAdjointMap (directSumExtension T) =
       directSumExtension (directSumTraceAdjointMap T) := by
+  classical
+  let := Fintype.ofFinite ι
+  let (i : ι) := Fintype.ofFinite (n i)
   apply LinearMap.ext
   intro A
   apply Matrix.ext_iff_trace_mul_right.mpr
@@ -531,18 +529,18 @@ theorem traceAdjointMap_directSumExtension
           directSumDiagonalEmbedding
             (T (directSumDiagonalCompression B))).trace :=
       (trace_embedding_compression_mul_embedding _ _).symm
-    _ = ∑ k, (directSumDiagonalCompression A k *
-          T (directSumDiagonalCompression B) k).trace :=
+    _ = ∑ j, (directSumDiagonalCompression A j *
+          T (directSumDiagonalCompression B) j).trace :=
       trace_directSumDiagonalEmbedding_mul _ _
-    _ = ∑ k, (directSumTraceAdjointMap T
-          (directSumDiagonalCompression A) k *
-            directSumDiagonalCompression B k).trace :=
+    _ = ∑ i, (directSumTraceAdjointMap T
+          (directSumDiagonalCompression A) i *
+            directSumDiagonalCompression B i).trace :=
       (sum_trace_directSumTraceAdjointMap_mul T _ _).symm
-    _ = ∑ k, (directSumDiagonalCompression B k *
+    _ = ∑ i, (directSumDiagonalCompression B i *
           directSumTraceAdjointMap T
-            (directSumDiagonalCompression A) k).trace := by
+            (directSumDiagonalCompression A) i).trace := by
       apply Finset.sum_congr rfl
-      intro k _
+      intro i _
       exact Matrix.trace_mul_comm _ _
     _ = (directSumDiagonalEmbedding (directSumDiagonalCompression B) *
           directSumDiagonalEmbedding
@@ -559,14 +557,19 @@ theorem traceAdjointMap_directSumExtension
       Matrix.trace_mul_comm _ _
     _ = (directSumExtension (directSumTraceAdjointMap T) A * B).trace := rfl
 
-omit [(k : ι) → DecidableEq (n k)] in
+omit [Fintype ι] [DecidableEq ι] [(k : ι) → Fintype (n k)] [(k : ι) → DecidableEq (n k)] in
 /-- The trace adjoint of a positive direct-sum map is positive. -/
 theorem IsPositiveDirectSumMap.directSumTraceAdjointMap
-    {T : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ k, Matrix (n k) (n k) ℂ)}
+    {κ : Type*} [Fintype κ] [DecidableEq κ] {m : κ → Type*} [∀ j, Fintype (m j)]
+    [Finite ι] [∀ i, Finite (n i)]
+    {T : (∀ i, Matrix (n i) (n i) ℂ) →ₗ[ℂ]
+      (∀ j, Matrix (m j) (m j) ℂ)}
     (hT : IsPositiveDirectSumMap T) :
     IsPositiveDirectSumMap (directSumTraceAdjointMap T) := by
-  intro A hA k
+  classical
+  let := Fintype.ofFinite ι
+  let (i : ι) := Fintype.ofFinite (n i)
+  intro A hA i
   apply directSumDiagonalCompression_posSemidef
   exact IsPositiveMap.traceAdjointMap hT.directSumExtension_isPositiveMap _
     (directSumDiagonalEmbedding_posSemidef hA)

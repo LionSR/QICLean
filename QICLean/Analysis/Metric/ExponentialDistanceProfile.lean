@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.MeanInequalitiesPow
-import Mathlib.Topology.MetricSpace.HausdorffDistance
 
 /-!
 # Exponential profiles of distance to a set
@@ -19,6 +22,8 @@ literal zero profiles.
 This proves the metric step in `09-amplification.tex`, lines 159–188, without
 assuming a profile transfer inequality or an evolution estimate.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ENNReal
 
@@ -34,7 +39,7 @@ lemma exp_neg_mul_rpow_le_of_le_add {a α x d z : ℝ}
     (rpow_le_rpow hx hxdz hα).trans (rpow_add_le_add_rpow hd hz hα hα₁)
   rw [← exp_add]
   apply exp_le_exp.mpr
-  nlinarith [mul_le_mul_of_nonneg_left hpow ha]
+  linarith [mul_le_mul_of_nonneg_left hpow ha]
 
 end Real
 

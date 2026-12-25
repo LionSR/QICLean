@@ -3,11 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Topology.MetricSpace.Pseudo.Defs
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+public import QICLean.Analysis.ClusterExpansion.Truncation
 import QICLean.Algebra.Combinatorics.ConnectedSetCount
-import QICLean.Analysis.ClusterExpansion.Truncation
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Hastings' percolation bound
@@ -78,6 +82,8 @@ interaction range" (line 1250).
   `0 ≤ β ≤ β₀` (line 1244).
 -/
 
+@[expose] public section
+
 open Finset Real
 
 namespace ClusterExpansion
@@ -93,13 +99,12 @@ private theorem pow_succ_add_mul_le {s a : ℝ} (hs : 0 ≤ s) (ha : 0 ≤ a) (m
   induction m with
   | zero => simp
   | succ m ih =>
-    have h1 : 0 ≤ s ^ m := pow_nonneg hs m
     have h2 : 0 ≤ a * a * s ^ m := by positivity
     calc s ^ (m + 1 + 1) + ((m + 1 : ℕ) + 1 : ℝ) * a * s ^ (m + 1)
         ≤ (s + a) * (s ^ (m + 1) + (m + 1) * a * s ^ m) := by
           push_cast
           rw [pow_succ s (m + 1), pow_succ s m]
-          nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) m) h2]
+          linarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) m) h2]
       _ ≤ (s + a) * (s + a) ^ (m + 1) := by gcongr
       _ = (s + a) ^ (m + 1 + 1) := by ring
 
@@ -182,7 +187,7 @@ theorem sum_pow_le_of_forall_lt {K : Finset ℕ} {l : ℕ} (hK : ∀ k ∈ K, l 
   refine (sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ ↦ pow_nonneg hr0 _).trans ?_
   rw [geom_sum_Ico' hr1.ne (by omega)]
   gcongr
-  all_goals linarith [pow_nonneg hr0 (K.sup id + l + 2)]
+  linarith [pow_nonneg hr0 (K.sup id + l + 2)]
 
 /-- **The sum over large clusters.** Let `T` be a finite family of clusters, where the cluster `i`
 has `n i ≥ l + 1` sites and there are at most `N x^k` clusters of `k` sites. For `0 ≤ y` with
@@ -399,10 +404,10 @@ theorem dist_le_of_mem_biUnion_of_connected (hR0 : 0 ≤ R)
   obtain ⟨i, hi, hai⟩ := mem_biUnion.1 ha
   obtain ⟨j, hj, hbj⟩ := mem_biUnion.1 hb
   obtain ⟨p⟩ := hC.preconnected ⟨i, hi⟩ ⟨j, hj⟩
-  have hlen : (p.toPath : _).1.length < #C := by
-    simpa using (p.toPath : _).2.length_lt
-  refine (dist_le_of_walk hR (p.toPath : _).1 hai hbj).trans ?_
-  have : ((p.toPath : _).1.length : ℝ) + 1 ≤ #C := by exact_mod_cast hlen
+  have hlen : (p.toPath : _).val.length < #C := by
+    simpa using (p.toPath : _).property.length_lt
+  refine (dist_le_of_walk hR (p.toPath : _).val hai hbj).trans ?_
+  have : ((p.toPath : _).val.length : ℝ) + 1 ≤ #C := by exact_mod_cast hlen
   gcongr
 
 variable [Fintype κ] [DecidableEq κ]
@@ -503,14 +508,14 @@ theorem exp_neg_floor_div_le {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) (hR0 : 0 < R)
     Real.exp (-(⌊lproj / (2 * R)⌋₊ / (Real.log r⁻¹)⁻¹)) ≤
       r⁻¹ * Real.exp (-(lproj / (2 * R / Real.log r⁻¹))) := by
   have hE : r⁻¹ = Real.exp (Real.log r⁻¹) := (Real.exp_log (inv_pos.2 hr0)).symm
-  set L := Real.log r⁻¹ with hL
+  set L := Real.log r⁻¹
   have hL0 : 0 < L := Real.log_pos ((one_lt_inv₀ hr0).2 hr1)
   have hfl := Nat.sub_one_lt_floor (lproj / (2 * R))
   calc Real.exp (-(⌊lproj / (2 * R)⌋₊ / L⁻¹)) ≤ Real.exp (L + -(lproj / (2 * R / L))) := by
         refine Real.exp_le_exp.2 ?_
         rw [div_inv_eq_mul, show lproj / (2 * R / L) = L * (lproj / (2 * R)) by
           field_simp]
-        nlinarith [mul_le_mul_of_nonneg_left hfl.le hL0.le]
+        linarith [mul_le_mul_of_nonneg_left hfl.le hL0.le]
     _ = r⁻¹ * Real.exp (-(lproj / (2 * R / L))) := by rw [Real.exp_add, ← hE]
 
 open Classical in

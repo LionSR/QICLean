@@ -3,11 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.TraceInequality.TracePurity
+public import QICLean.Channel.POVM.Basic
 import QICLean.Algebra.Matrix.RankOneSandwich
 import QICLean.Algebra.PerronFrobenius.RankOne
-import QICLean.Analysis.TraceInequality.TracePurity
 import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Channel.POVM.Basic
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Symmetric informationally complete measurements
@@ -23,6 +27,8 @@ channel identity.
 * Wolf, *Quantum Channels & Operations*, Chapter 2, equations (2.33)--(2.34);
   `Notes/WolfNoteTexSource/ch02_representations.tex`, lines 825--859
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 
@@ -166,7 +172,7 @@ theorem linearIndependent_projector : LinearIndependent ℂ S.projector := by
     have hdR : (0 : ℝ) < d := by exact_mod_cast S.dim_pos
     have hinv : ((d : ℝ) + 1)⁻¹ < 1 := by
       rw [inv_lt_one₀ (by positivity)]
-      nlinarith
+      linarith
     linarith
   exact (mul_eq_zero.mp hcoeff).resolve_left ha_ne
 

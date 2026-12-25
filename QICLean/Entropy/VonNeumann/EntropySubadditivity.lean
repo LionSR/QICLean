@@ -3,9 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.VonNeumann.EntropyDecomposition
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+import QICLean.Analysis.TraceNorm.JordanSupport
 
 /-!
 # Unnormalized entropy: scaling, direct sums and subadditivity
@@ -52,6 +57,8 @@ QICLean's eigenvalue-defined `vonNeumannEntropy`, through the bridge
 * A. Winter, *Tight uniform continuity bounds for quantum entropies*,
   Commun. Math. Phys. 347 (2016), Lemma 2.
 -/
+
+@[expose] public section
 
 /-
 Adapted from OpenAI's openai/math repository (Apache-2.0).
@@ -147,22 +154,6 @@ theorem vonNeumannEntropy_blockDiagonal {m o : Type*} [Fintype m] [DecidableEq m
   rw [← vonNeumannEntropy_blockDiagonal' M hM hB', ← vonNeumannEntropy_submatrix_equiv e _ hB']
   exact vonNeumannEntropy_congr hsub.symm _ _
 
-omit [DecidableEq n] in
-/-- Pairing a positive semidefinite matrix against an operator inequality
-preserves it: `B ≤ C ⇒ Re tr (A B) ≤ Re tr (A C)` for `A ≥ 0`. -/
-theorem Matrix.PosSemidef.re_trace_mul_le_re_trace_mul {A B C : Matrix n n ℂ}
-    (hA : A.PosSemidef) (hBC : B ≤ C) : (A * B).trace.re ≤ (A * C).trace.re := by
-  classical
-  have hp := (Matrix.le_iff.mp hBC).conjTranspose_mul_mul_same (CFC.sqrt A)
-  have hh := (RCLike.nonneg_iff.mp hp.trace_nonneg).1
-  have hs : (CFC.sqrt A).conjTranspose = CFC.sqrt A :=
-    (show (CFC.sqrt A).IsHermitian from (CFC.sqrt_nonneg A).isSelfAdjoint).eq
-  rw [hs, Matrix.trace_mul_cycle, CFC.sqrt_mul_sqrt_self A hA.nonneg] at hh
-  simp only [Matrix.mul_sub, Matrix.trace_sub] at hh
-  change 0 ≤ ((A * C).trace - (A * B).trace).re at hh
-  simp only [Complex.sub_re] at hh
-  linarith
-
 open scoped Matrix.Norms.L2Operator in
 /-- Subadditivity of the unnormalized entropy for positive definite summands. -/
 theorem vonNeumannEntropy_add_le_of_posDef {A B : Matrix n n ℂ} (hA : A.PosDef)
@@ -243,5 +234,27 @@ theorem vonNeumannEntropy_sum_le {ι : Type*} (s : Finset ι) (A : ι → Matrix
     rw [vonNeumannEntropy_congr (Finset.sum_insert ha) _ ((hA a).add hs).isHermitian,
       Finset.sum_insert ha]
     exact (vonNeumannEntropy_add_le (hA a) hs).trans (by linarith)
+
+section
+open scoped Matrix.Norms.L2Operator
+
+/-- **Continuity of the entropy** along a continuous family of Hermitian matrices with
+eigenvalues in `[0, 1]`. -/
+theorem Matrix.continuousOn_vonNeumannEntropy
+    {m X : Type*} [Fintype m] [DecidableEq m] [TopologicalSpace X]
+    {ρ : X → Matrix m m ℂ} (hρ : ∀ x, (ρ x).IsHermitian) {T : Set X} (hc : ContinuousOn ρ T)
+    (hspec : ∀ x ∈ T, ∀ i, (hρ x).eigenvalues i ∈ Set.Icc (0 : ℝ) 1) :
+    ContinuousOn (fun x => vonNeumannEntropy (ρ x) (hρ x)) T := by
+  simp_rw [vonNeumannEntropy_eq_re_trace_cfc]
+  have hcfc : ContinuousOn (fun x => cfc Real.negMulLog (ρ x)) T :=
+    ContinuousOn.cfc' isCompact_Icc Real.negMulLog hc (fun x hx => by
+      rw [(hρ x).spectrum_real_eq_range_eigenvalues]
+      rintro _ ⟨i, rfl⟩
+      exact hspec x hx i) (fun x _ => (hρ x).isSelfAdjoint)
+      Real.continuous_negMulLog.continuousOn
+  exact Complex.continuous_re.comp_continuousOn
+    (continuous_id.matrix_trace.comp_continuousOn hcfc)
+
+end
 
 end

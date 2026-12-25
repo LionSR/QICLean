@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Surprisal.GapSurprisal
+module
+
+public import QICLean.Entropy.Surprisal.GapSurprisal
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Harmonic weights inside the tail radius
@@ -27,6 +30,8 @@ lemma and the one-dimensional buffered discount.
 
 Moved from TNLean, `TNLean/Algebra/TailRadiusWeights.lean` at commit `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace Entropy
 
@@ -61,6 +66,6 @@ theorem le_tailRadius_of_le {Z c ϑ K' B : ℝ} (hZ : 128 * Real.sqrt ((1 + ϑ) 
           calc Real.sqrt c ≤ Real.sqrt (c * c) := Real.sqrt_le_sqrt (by nlinarith)
             _ = c := Real.sqrt_mul_self (by linarith)
   have := mul_le_mul_of_nonneg_right hZ (by linarith : (0 : ℝ) ≤ c)
-  nlinarith [Real.sqrt_nonneg ((1 + ϑ) * K')]
+  linarith [Real.sqrt_nonneg ((1 + ϑ) * K')]
 
 end Entropy

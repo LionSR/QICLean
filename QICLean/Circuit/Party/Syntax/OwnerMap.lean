@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.Gates
+module
+
+public import QICLean.Circuit.Party.Syntax.Gates
 
 /-!
 # Source inventories along a map of parties
@@ -42,6 +44,8 @@ Adapted from TNLean, `TNLean/Lattice/PartyCircuit/SourceOwnerMap.lean` and
 `TNLean/Lattice/PartyCircuit/AffectedOwners.lean` at commit `ded76a266d` (Apache-2.0). Changes:
 the factors of a source are finite basis types.
 -/
+
+@[expose] public section
 
 namespace QuantumCircuit.Party
 
@@ -230,19 +234,13 @@ omit [DecidableEq P] in
 theorem affectedOwner_true_ne_none (p : P) : affectedOwner (fun _ ↦ true) p ≠ none := by
   simp
 
-omit [DecidableEq P] in
-/-- When every party is affected, no party goes to the exterior party: the parties sent there
-form an empty type. -/
-instance isEmpty_affectedOwner_true_eq_none :
-    IsEmpty {p : P // affectedOwner (fun _ ↦ true) p = none} :=
-  ⟨fun p ↦ affectedOwner_true_ne_none p.1 p.2⟩
-
 /-- When every party is affected, the exterior block contains no party, so it has exactly one
 configuration. Source: Theorem 5.2, `04-compression.tex`, lines 357–361. -/
 @[instance_reducible] def uniqueBlockSystemNone [Fintype P] (X : P → Type) :
     Unique (ManyBody.blockSystem (affectedOwner fun _ : P ↦ true) X none) :=
   haveI : IsEmpty {v // v ∈ ManyBody.blockPreimage (affectedOwner fun _ : P ↦ true) {none}} :=
-    ⟨fun v ↦ affectedOwner_true_ne_none v.1 ((ManyBody.mem_blockPreimage_singleton _).mp v.2)⟩
+    ⟨fun v ↦ affectedOwner_true_ne_none v.val ((ManyBody.mem_blockPreimage_singleton _).mp
+      v.property)⟩
   Pi.uniqueOfIsEmpty _
 
 end QuantumCircuit.Party

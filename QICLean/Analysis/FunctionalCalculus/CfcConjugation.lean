@@ -3,13 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixReindex
-import Mathlib.Analysis.CStarAlgebra.Classes
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+public import QICLean.Init.EmptyIndex
+import Aesop.Main
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Covariance of the matrix continuous functional calculus
@@ -46,6 +50,8 @@ adc7f1241b42e322a6451854ab7e4b4c146bf78a, file
 `lean/OAI/MathematicalPhysics/PEPSMove/LogCompression.lean`, with the namespace prefix
 `OAI.PolynomialPEPS.PhysicalMove` replaced by `ConditionalMovement`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
@@ -187,7 +193,7 @@ section Diagonal
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- The real spectrum of a real-valued diagonal matrix is the range of its diagonal. -/
-private lemma spectrum_real_ofReal_diagonal (g : n → ℝ) :
+theorem _root_.Matrix.spectrum_real_diagonal_ofReal (g : n → ℝ) :
     spectrum ℝ (diagonal (fun i => (g i : ℂ))) = Set.range g := by
   ext x
   rw [← spectrum.algebraMap_mem_iff (S := ℂ), Complex.coe_algebraMap, spectrum_diagonal]
@@ -196,7 +202,7 @@ private lemma spectrum_real_ofReal_diagonal (g : n → ℝ) :
 /-- Membership of a diagonal entry in the real spectrum of the diagonal matrix. -/
 private lemma mem_spectrum_real_ofReal_diagonal (g : n → ℝ) (i : n) :
     g i ∈ spectrum ℝ (diagonal (fun i => (g i : ℂ))) :=
-  (spectrum_real_ofReal_diagonal g).symm ▸ ⟨i, rfl⟩
+  (spectrum_real_diagonal_ofReal g).symm ▸ ⟨i, rfl⟩
 
 /-- The star-algebra homomorphism
 `C(spectrum ℝ (diagonal (g·)), ℝ) →⋆ₐ[ℝ] Matrix n n ℂ` that evaluates a function
@@ -237,7 +243,7 @@ theorem cfc_diagonal (g : n → ℝ) (f : ℝ → ℝ)
     rw [isSelfAdjoint_iff, hD, star_eq_conjTranspose, diagonal_conjTranspose]
     simp [Complex.conj_ofReal]
   have hfspec : ContinuousOn f (spectrum ℝ D) := by
-    rw [hD, spectrum_real_ofReal_diagonal]; exact hf
+    rw [hD, spectrum_real_diagonal_ofReal]; exact hf
   -- The hand-built map agrees with `cfcHom` by uniqueness.
   have hfindim : FiniteDimensional ℝ C(spectrum ℝ D, ℝ) :=
     FiniteDimensional.of_injective (FunLike.coeLinearMap ℝ C(spectrum ℝ D, ℝ))
@@ -352,6 +358,17 @@ theorem IsHermitian.cfc_sub_smul_one
   rw [← hshift, ← cfc_comp' g (fun x : ℝ ↦ x - e) A
     ((A.finite_real_spectrum.image (fun x : ℝ ↦ x - e)).continuousOn g)
     (hc _) hA.isSelfAdjoint]
+
+/-- The resolvent as a functional calculus: `cfc (x ↦ (x + c)⁻¹) M = (M + c • 1)⁻¹` when
+`-c` is not in the spectrum of the Hermitian matrix `M`. -/
+theorem IsHermitian.cfc_inv_add_smul_one
+    {ι : Type*} [Fintype ι] [DecidableEq ι] {M : Matrix ι ι ℂ}
+    (hM : M.IsHermitian) {c : ℝ} (hc : ∀ x ∈ spectrum ℝ M, x + c ≠ 0) :
+    cfc (fun x : ℝ ↦ (x + c)⁻¹) M = (M + (c : ℂ) • 1)⁻¹ := by
+  rw [cfc_inv (fun x : ℝ ↦ x + c) M hc (M.finite_real_spectrum.continuousOn _) hM.isSelfAdjoint,
+    cfc_add_const c (fun x : ℝ ↦ x) M (M.finite_real_spectrum.continuousOn _) hM.isSelfAdjoint,
+    cfc_id' ℝ M hM.isSelfAdjoint, Algebra.algebraMap_eq_smul_one, ← Complex.coe_smul,
+    nonsing_inv_eq_ringInverse]
 
 end Matrix
 

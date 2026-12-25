@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Norm.ContractionChain
-import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+module
+
+public import QICLean.Analysis.Norm.ContractionChain
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+public import QICLean.Analysis.Norm.VectorPreparation
+public import Aesop
+public import Mathlib.Tactic.Linter.HaveILetI
 import QICLean.Analysis.Isometry.FramePerturbation
-import QICLean.Analysis.Norm.RootChannel
-import QICLean.Analysis.Norm.VectorPreparation
 
 /-!
 # Chronological accumulation of idle garbage registers
@@ -28,6 +31,8 @@ Theorem 5.2, source-only reduction, `04-compression.tex:199–229`, immutable
 revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 These are original proofs; no OpenAI Lean code is copied or adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator InnerProductSpace Kronecker
 
@@ -407,16 +412,16 @@ theorem norm_appendAuxiliaryVector [Fintype Phys] (v : EuclideanSpace ℂ (Phys 
 /-- **Absolute physical density error for an approximate extended vector**, without division by
 the norm of the original vector.
 Source: `eq:compression-effect-circuit-error`, `04-compression.tex`, lines 218–229. -/
-theorem rectangularTraceNorm_appendAuxiliaryVector_error_le_two [Fintype Phys] [DecidableEq Phys]
+theorem traceNorm_appendAuxiliaryVector_error_le_two [Fintype Phys] [DecidableEq Phys]
     (v : EuclideanSpace ℂ (Phys × Env)) (γ : EuclideanSpace ℂ Aux)
     (w' : EuclideanSpace ℂ (Phys × (Env × Aux))) (hγ : ‖γ‖ = 1) (hv : ‖v‖ ≤ 1)
     (hw' : ‖w'‖ ≤ 1) :
-    rectangularTraceNorm
+    traceNorm
       (partialTraceRight (euclideanOuterProduct w' w') -
         partialTraceRight (euclideanOuterProduct v v)) ≤
       2 * ‖w' - appendAuxiliaryVector v γ‖ := by
   rw [← partialTraceRight_appendAuxiliaryVector v γ hγ]
-  apply rectangularTraceNorm_partialTraceRight_pure_density_sub_le_two _ _ hw'
+  apply traceNorm_partialTraceRight_pure_density_sub_le_two _ _ hw'
   simpa only [norm_appendAuxiliaryVector, hγ, mul_one] using hv
 
 end Matrix

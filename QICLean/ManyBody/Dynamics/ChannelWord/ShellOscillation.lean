@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.SiteOscillation
+public import QICLean.ManyBody.Dynamics.ChannelWord.LocalRootChannel
 import QICLean.ManyBody.Sites.SpectatorSiteExpectation
-import QICLean.ManyBody.Sites.SiteOscillation
-import QICLean.ManyBody.Dynamics.ChannelWord.LocalRootChannel
 
 /-!
 # Actual channel shells controlled by physical site oscillations
@@ -22,16 +24,14 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
+@[expose] public section
 
 open QuantumCircuit Matrix
 open scoped BigOperators Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
 namespace ManyBody
 
-variable {q : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι] [NeZero q]
+variable {q : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
 variable {Aux : Type*} [Fintype Aux] [DecidableEq Aux]
 
 /-- A channel localized away from a physical site cannot increase its
@@ -49,7 +49,7 @@ theorem siteOscillation_localRootChannel_le_of_notMem (K : Finset ι)
     intro z hz
     rw [Finset.mem_singleton.mp hz]
     exact Finset.mem_compl.mpr hy
-  rw [localRootChannel_commutator K hk₀ hk₁ hUK B]
+  rw [localRootChannel_commutator K hUK B]
   exact (norm_localRootChannel_le K hk₀ hk₁ _).trans
     (norm_commutator_le_siteOscillation y B hU hunitary)
 
@@ -82,13 +82,13 @@ private theorem norm_shell_le_sum_oscillation
 the physical oscillations in its region, uniformly in the finite spectator.
 Source: area law, `09-amplification.tex`, lines 101–121. -/
 theorem norm_localRootChannelShell_zero_le_sum_siteOscillation
-    (regions : ℕ → Finset ι) (hregions : Monotone regions)
+    (regions : ℕ → Finset ι)
     {k : Matrix (ι → Fin q) (ι → Fin q) ℂ} (hk₀ : 0 ≤ k) (hk₁ : k ≤ 1)
     (B : Matrix ((ι → Fin q) × Aux) ((ι → Fin q) × Aux) ℂ) :
     ‖localRootChannelShell regions k 0 B‖ ≤
       2 * ∑ y ∈ regions 0, siteOscillation q y B :=
-  norm_shell_le_sum_oscillation regions hregions hk₀ hk₁ 0 (by norm_num)
-    (norm_localRootChannelShell_zero_le regions hk₀ hk₁) B
+  norm_shell_le_sum_oscillation (fun _ ↦ regions 0) monotone_const hk₀ hk₁ 0 (by norm_num)
+    (norm_localRootChannelShell_zero_le (fun _ ↦ regions 0) hk₀ hk₁) B
 
 /-- A successor shell is controlled by the two actual conditional-expectation
 errors and the sum of physical oscillations in the larger region. Source:

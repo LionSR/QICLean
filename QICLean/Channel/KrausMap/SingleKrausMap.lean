@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausCPTP
+module
+
+public import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
 # Maps with a single Kraus operator
@@ -18,6 +20,8 @@ Moved from TNLean, `TNLean/MPS/Operator/PhysicalSector/SitewisePhysicalMatrix.le
 `TNLean/MPS/Symmetry/SPTClassification/CommonPhysicalFixedPointPath.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 section
 

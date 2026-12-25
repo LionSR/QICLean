@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Basic
+public import QICLean.Algebra.Matrix.MatrixRankBaseChange
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Channel.Schwarz.PositiveMapProperties
 import QICLean.Channel.TransferMatrix.Basic
 import QICLean.Channel.Wigner.Rigidity
-import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Positive Hermitian-rank preservers
@@ -26,8 +29,6 @@ undone with the corrected factor `Y = (T 1)^{1/2} U`.
 
 ## Main declarations
 
-* `Matrix.isUnit_iff_rank_eq_card`: a square complex matrix is invertible
-  exactly when it has full rank.
 * `Matrix.mem_spectrum_iff_rank_sub_smul_one_lt_card`: membership in the
   matrix spectrum is equivalent to a rank drop of the scalar shift.
 * `IsPositiveMap.preserves_hermitian_spectrum_of_unital_of_preserves_hermitian_rank`:
@@ -42,28 +43,13 @@ Proposition 3.6; local source
 `Notes/WolfNoteTexSource/ch03_positive_not_completely.tex`, lines 652--683.
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder
 
 namespace Matrix
 
 variable {d : ℕ}
-
-/-- A square complex matrix is invertible exactly when it has full rank.
-
-This is the finite-dimensional linear-algebra bridge used in Wolf's rank-drop
-description of the spectrum in the proof of Proposition 3.6. -/
-theorem isUnit_iff_rank_eq_card (A : Matrix (Fin d) (Fin d) ℂ) :
-    IsUnit A ↔ A.rank = d := by
-  constructor
-  · intro hA
-    simpa only [Fintype.card_fin] using Matrix.rank_of_isUnit A hA
-  · intro hA
-    apply Matrix.mulVec_surjective_iff_isUnit.mp
-    change Function.Surjective A.mulVecLin
-    rw [← LinearMap.range_eq_top]
-    apply Submodule.eq_top_of_finrank_eq
-    rw [Matrix.finrank_range_mulVecLin, Module.finrank_fin_fun]
-    exact hA
 
 /-- A scalar belongs to the spectrum of a square complex matrix exactly when
 subtracting that scalar from the matrix lowers its rank.
@@ -77,7 +63,7 @@ theorem mem_spectrum_iff_rank_sub_smul_one_lt_card
   rw [spectrum.mem_iff, Algebra.algebraMap_eq_smul_one]
   rw [show z • (1 : Matrix (Fin d) (Fin d) ℂ) - A =
       -(A - z • (1 : Matrix (Fin d) (Fin d) ℂ)) by abel,
-    IsUnit.neg_iff, Matrix.isUnit_iff_rank_eq_card]
+    IsUnit.neg_iff, Matrix.isUnit_iff_rank_eq_card, Fintype.card_fin]
   have hle := Matrix.rank_le_width
     (A - z • (1 : Matrix (Fin d) (Fin d) ℂ))
   omega
@@ -154,7 +140,7 @@ theorem IsPositiveMap.exists_isUnit_det_conj_or_transpose_of_preserves_hermitian
   have hArank : A.rank = d := by
     rw [hA, hRank 1 Matrix.isHermitian_one]
     simp only [Matrix.rank_one, Fintype.card_fin]
-  have hAunit : IsUnit A := (Matrix.isUnit_iff_rank_eq_card A).2 hArank
+  have hAunit : IsUnit A := (Matrix.isUnit_iff_rank_eq_card A).2 (by rwa [Fintype.card_fin])
   have hApd : A.PosDef := hApsd.posDef_iff_isUnit.2 hAunit
   set S : Matrix (Fin d) (Fin d) ℂ := CFC.sqrt A with hS
   set R : Matrix (Fin d) (Fin d) ℂ := S⁻¹ with hR
@@ -175,15 +161,15 @@ theorem IsPositiveMap.exists_isUnit_det_conj_or_transpose_of_preserves_hermitian
   have hRS : R * S = 1 := by
     rw [hR]
     exact S.nonsing_inv_mul hSdet
-  let T₀ := (unitaryConjLM R).comp T
+  let T₀ := (singleKrausMap R).comp T
   have hT₀_apply (X : Matrix (Fin d) (Fin d) ℂ) :
       T₀ X = R * T X * R := by
-    simp only [T₀, LinearMap.comp_apply, unitaryConjLM_apply, hRHerm]
+    simp only [T₀, LinearMap.comp_apply, singleKrausMap_apply, hRHerm]
   have hT₀pos : IsPositiveMap T₀ := by
     intro X hX
     rw [hT₀_apply]
-    simpa only [unitaryConjLM_apply, hRHerm] using
-      (unitaryConjLM_isPositiveMap R (T X) (hT X hX))
+    simpa only [singleKrausMap_apply, hRHerm] using
+      ((singleKrausMap_isCPMap R).isPositiveMap (T X) (hT X hX))
   have hT₀one : T₀ 1 = 1 := by
     rw [hT₀_apply, ← hA]
     have hnorm :=

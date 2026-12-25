@@ -5,11 +5,10 @@ The blueprint links the mathematics to its Lean formalization. A reader should b
 
 ## General Principles
 1. **Blueprint ↔ Lean must match.** Every `\lean{X}` tag must correspond to an actual Lean declaration. Every proof sketch must match what the Lean proof actually does — not a hand-wavy version of it.
-   Each Lean declaration is tagged in exactly one blueprint entry: the entry of the chapter that defines the object, or, for a theorem, the entry whose statement is the Lean statement. Any other entry about the same declaration drops the tag and cites the owner through `\uses` (in the statement when the owner is needed to state it, in the proof when the argument relies on it). CI enforces this with `python3 scripts/blueprint_lean_sync.py --ci --report-duplicate-tags`.
-2. **Standalone documents.** `blueprint/` and `docs/slides/` have separate
-   preambles, prose macros, bibliographies, and build entry points. They share
-   only the repository-wide tensor-network language in `tex/tenkz/`; neither
-   document tree imports files from the other.
+   Each Lean declaration is tagged in exactly one blueprint entry: the entry of the chapter that defines the object, or, for a theorem, the entry whose statement is the Lean statement. Any other entry about the same declaration drops the tag and cites the owner through `\uses` (in the statement when the owner is needed to state it, in the proof when the argument relies on it). CI enforces this with `python3 scripts/blueprint_decls.py`.
+2. **Standalone document.** `blueprint/` carries its own preamble, prose macros,
+   bibliography, and build entry points, using the companion
+   [tenkz](https://github.com/LionSR/tenkz) package fetched by `scripts/fetch_tenkz.py`.
 3. **Mathematical language only — zero Lean jargon.** See the lean-conventions skill's `prose_style` reference, Section 1, for the full rule and examples; in short, the `\lean{...}` tag is the link, the body text is standard mathematics.
 4. **No filler prose.** Only precise definitions, theorem statements, and proof sketches. No "this is important because..." or "the transfer map governs the spectral theory...".
 5. **Cite non-trivial things.** Basic definitions (MPS tensor, MPV) don't need citations. Important results and non-obvious definitions should cite the source paper.
@@ -170,7 +169,7 @@ enforced by the dedicated `Blueprint Sync & Prose Review` CI workflow.
   with its own `\chapter` heading. Every chapter starts with a short
   paragraph saying what it proves.
 - The `chNN_` prefix is a stable subject identifier, not the chapter's displayed
-  position.  The order of the `\input` commands in the relevant content router
+  position.  The order of the `\input` commands in `content.tex`
   determines the order in the book; do not renumber existing chapter files when
   that order changes.
 - Definitions and results are numbered within the smallest displayed division:
@@ -284,29 +283,9 @@ irreducible decomposition; here we verify that each support reduction preserves
 the associated matrix product vectors.
 ```
 
-#### Full and Fundamental-Theorem/SPT builds
+#### Checks after a relocation
 
-The repository maintains two reader-facing builds from one source of truth:
-
-- the complete blueprint, routed by `content.tex` and built from `print.tex`;
-- the focused Fundamental-Theorem/SPT volume, routed by `content_ft_mps.tex` and
-  built from `print_ft_mps.tex` (or the repository build script documented
-  below).
-
-The focused volume contains the main Fundamental-Theorem and symmetry/string-
-order/SPT chapters together with all supporting appendices needed by those
-chapters. The complete blueprint contains the same files and adds the later
-chapters and their supporting appendices. Never duplicate theorem text or
-maintain build-specific copies of an appendix.
-
-Appendices occur after the main chapters in both builds. Shared FT/SPT appendix
-files must be included by both content routers, directly or through a common
-appendix manifest. An FT/SPT main chapter may refer only to material included in
-the focused build; this reference closure must be checked independently of the
-complete build. Later chapters may use additional appendices present only in the
-complete blueprint.
-
-Every relocation must therefore pass all of the following checks:
+Every relocation must pass all of the following checks:
 
 1. the named mathematical result and an informative proof sketch remain in the
    main chapter;
@@ -315,8 +294,7 @@ Every relocation must therefore pass all of the following checks:
    back to the main result it supports;
 4. labels, `\lean` tags, `\leanok`, `\uses`, citations, and theorem hypotheses
    remain faithful;
-5. both the complete build and the focused Fundamental-Theorem/SPT build compile
-   repeatedly with no new unresolved references;
+5. the PDF build compiles repeatedly with no new unresolved references;
 6. the blueprint web build and declaration synchronization introduce no new
    failures.
 
@@ -348,8 +326,8 @@ label. Redirect genuine dependencies to the retained parent result, and keep
 all declaration links on that result so that formalization coverage remains
 visible.
 
-Tensor-network diagram conventions are recorded in the second-edition manual
-under [`docs/tenkz/`](tenkz/). The blueprint loads `tenkz` directly. Chapter
+Tensor-network diagram conventions are recorded in the manual of the companion
+[tenkz](https://github.com/LionSR/tenkz) package. The blueprint loads `tenkz` directly. Chapter
 sources write native grid, lattice, commutative-diagram, or free-placement
 bodies beside the mathematics they depict; there is no central figure
 catalogue. The generic web bridge captures those same bodies verbatim and
@@ -360,7 +338,7 @@ formula or source passage, the ink-to-index correspondence, the contracted and
 open legs, and the resulting boundary signature. Prefer exact mathematics to
 a decorative picture when the source does not specify an unambiguous network.
 
-PEPS blueprint statements should keep the relevant tensor-network diagram
+Blueprint statements should keep the relevant tensor-network diagram
 attached to the theorem, lemma, or definition whose content it depicts. If the
 source paper proves a step by a diagrammatic equality or a blocked-region
 picture, the blueprint entry should contain the corresponding native diagram and
@@ -402,22 +380,16 @@ If LaTeX reports `! File ended while scanning use of \@newl@bel` on startup:
 
 ## Build Commands
 
-The complete blueprint uses `blueprint/src/content.tex` as its chapter router.
-The Fundamental Theorem of Matrix Product States volume uses the restricted
-router `blueprint/src/content_ft_mps.tex` and is built by the repository script
-shown below.
+The blueprint uses `blueprint/src/content.tex` as its chapter router.
 
 ```bash
 leanblueprint pdf     # PDF → blueprint/print/print.pdf
 leanblueprint web     # HTML → blueprint/web/
 leanblueprint serve   # local server at http://0.0.0.0:8000/
 leanblueprint all     # pdf + web + checkdecls
-./scripts/build_blueprint_ch01_12.sh  # FT--MPS PDF → blueprint/print/print12.pdf
 ```
 
 ## Fact-Check Lessons
-- **Chapter 2**: `mpv` in Lean returns a scalar (the σ-component), NOT a ket vector. The ket is `mpvState`. Blueprint presents the ket form (standard physics) but `\lean{MPSTensor.mpv}` points to the component function — this is acceptable as long as it's clear.
-- **Chapter 2**: Overlap and inner product differ by conjugation. Lean: `mpvOverlap A B N = star (mpvInner A B N)`. The overlap sums $V_\sigma \overline{W_\sigma}$; the inner product sums $\overline{V_\sigma} W_\sigma$.
 - **Chapter 4**: KS inequality is for UNITAL maps, not TP. HS contraction requires BOTH.
 - **Chapter 4**: `kraus_commute_of_ks_equality` proves $X K_i^\dagger = K_i^\dagger E(X)$, not Kraus commutation with a unitary.
 - **Chapter 4**: Wolf citations (verified against the PDF, 2026-06): Equation (5.2) = Kadison–Schwarz; Proposition 6.1 = spectral radius; Theorem 6.2(1) = irreducibility definition; Theorem 6.7 = primitive maps; Proposition 6.8 = positive (Hermitian) fixed points; Theorem 6.11 = stationary states (Brouwer); Theorem 6.12 = fixed-point $*$-algebra; Theorem 6.13 = fixed points and Kraus commutant.

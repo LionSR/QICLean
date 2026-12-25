@@ -3,10 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.InnerProductSpace.PiL2
 import QICLean.Analysis.Projection.PhaseError
 import QICLean.Analysis.Norm.ApproximateProjector
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Matrix.Hermitian
 
 /-!
 # Global spectral gaps and phase-minimized vector error
@@ -36,11 +41,9 @@ of the equivalence takes Hermiticity of `H` as a separate hypothesis.
   `H - E₀ I - Δ (I - |Ω⟩⟨Ω|)`.
 * `Matrix.IsHermitian.posSemidef_gap_iff`: the operator gap inequality is
   equivalent to the quadratic-form gap inequality.
-* `exists_isMinOn_sq_norm_sub_exp_smul_le_of_gap` and `iInf_sq_norm_sub_exp_smul_le_of_gap`:
-  the operator-free estimate converting a quadratic-form gap bound at one unit vector into a
-  phase-error bound.
-* `Matrix.exists_isMinOn_sq_norm_sub_exp_smul_le_of_posSemidef_gap` and
-  `Matrix.iInf_sq_norm_sub_exp_smul_le_of_posSemidef_gap`: the energy-to-phase-error
+* `exists_isMinOn_sq_norm_sub_exp_smul_le_of_gap`: the operator-free estimate converting a
+  quadratic-form gap bound at one unit vector into a phase-error bound.
+* `Matrix.exists_isMinOn_sq_norm_sub_exp_smul_le_of_posSemidef_gap`: the energy-to-phase-error
   bound with a minimizing phase.
 * `Matrix.exists_isMinOn_sq_norm_normalize_sub_exp_smul_le_of_posSemidef_gap`:
   the same bound for the normalization of a nonzero vector.
@@ -63,6 +66,8 @@ configurations, the converse direction of the gap equivalence is added, the
 phase error is also stated as an infimum and for normalized nonzero vectors,
 and the operator-free core estimate is separated.
 -/
+
+@[expose] public section
 
 open Complex
 open scoped InnerProductSpace ComplexOrder
@@ -87,16 +92,9 @@ theorem exists_isMinOn_sq_norm_sub_exp_smul_le_of_gap {ψ Ω : E} {Δ ε : ℝ} 
   have hr0 : 0 ≤ ‖⟪Ω, ψ⟫_ℂ‖ := norm_nonneg _
   have hr1 : ‖⟪Ω, ψ⟫_ℂ‖ ≤ 1 := by simpa [hΩ, hψ] using norm_inner_le_norm (𝕜 := ℂ) Ω ψ
   have hr2 : Δ * (1 - ‖⟪Ω, ψ⟫_ℂ‖) ≤ Δ * (1 - ‖⟪Ω, ψ⟫_ℂ‖ ^ 2) :=
-    mul_le_mul_of_nonneg_left (by nlinarith) hΔ.le
+    mul_le_mul_of_nonneg_left (by nlinarith only [heq, hr0]) hΔ.le
   rw [heq, le_div_iff₀ hΔ]
   linarith
-
-/-- Infimum form of `exists_isMinOn_sq_norm_sub_exp_smul_le_of_gap`. -/
-theorem iInf_sq_norm_sub_exp_smul_le_of_gap {ψ Ω : E} {Δ ε : ℝ} (hΔ : 0 < Δ)
-    (hψ : ‖ψ‖ = 1) (hΩ : ‖Ω‖ = 1) (h : Δ * (1 - ‖⟪Ω, ψ⟫_ℂ‖ ^ 2) ≤ ε) :
-    ⨅ θ : ℝ, ‖ψ - exp (θ * I) • Ω‖ ^ 2 ≤ 2 * ε / Δ := by
-  obtain ⟨θ, -, hθ⟩ := exists_isMinOn_sq_norm_sub_exp_smul_le_of_gap hΔ hψ hΩ h
-  exact (ciInf_le ⟨0, by rintro _ ⟨φ, rfl⟩; positivity⟩ θ).trans hθ
 
 end Core
 
@@ -178,21 +176,6 @@ theorem exists_isMinOn_sq_norm_sub_exp_smul_le_of_posSemidef_gap {H : Matrix n n
     ∃ θ : ℝ, IsMinOn (fun φ : ℝ ↦ ‖ψ - exp (φ * I) • Ω‖) Set.univ θ ∧
       ‖ψ - exp (θ * I) • Ω‖ ^ 2 ≤ 2 * ((⟪ψ, toEuclideanLin H ψ⟫_ℂ).re - E₀) / Δ := by
   refine exists_isMinOn_sq_norm_sub_exp_smul_le_of_gap hΔ hψ hΩ ?_
-  simpa [hψ] using hgap.gap_le ψ
-
-/-- Infimum form of the energy-to-phase-error bound:
-`min_θ ‖ψ - e^{iθ} Ω‖² ≤ 2 (Re ⟨ψ, H ψ⟩ - E₀) / Δ` for unit `ψ`.
-
-Polynomial-PEPS manuscript (September 24, 2026), `eq:energy-vector`,
-`01-preliminaries.tex`, lines 154–161. -/
-theorem iInf_sq_norm_sub_exp_smul_le_of_posSemidef_gap {H : Matrix n n ℂ}
-    {E₀ Δ : ℝ} {Ω ψ : EuclideanSpace ℂ n}
-    (hgap : (H - (E₀ : ℂ) • 1 -
-      (Δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef)
-    (hΔ : 0 < Δ) (hΩ : ‖Ω‖ = 1) (hψ : ‖ψ‖ = 1) :
-    ⨅ θ : ℝ, ‖ψ - exp (θ * I) • Ω‖ ^ 2 ≤
-      2 * ((⟪ψ, toEuclideanLin H ψ⟫_ℂ).re - E₀) / Δ := by
-  refine iInf_sq_norm_sub_exp_smul_le_of_gap hΔ hψ hΩ ?_
   simpa [hψ] using hgap.gap_le ψ
 
 /-- The energy-to-phase-error bound for the normalization of a nonzero vector `ψ`:

@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Semigroup.ReducibleQDS.Defs
+module
+
+public import QICLean.Channel.Semigroup.ReducibleQDS.Defs
+public import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
 import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
 import QICLean.Channel.Semigroup.Kernel
-import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
 
 /-!
 # Fixed Density ↔ Kernel Element (Wolf Proposition 7.6, (1) ↔ (2)) and (1) → (3)
@@ -14,6 +16,8 @@ import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
 This file proves the equivalence between conditions (1) and (2) of Wolf
 Proposition 7.6, and the implication (1) → (3).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
 open Matrix Finset
@@ -74,20 +78,9 @@ private lemma not_posDef_of_proj_sandwich_eq_self
     (hP1 : P ≠ 1)
     (hρ : P * ρ * P = ρ) :
     ¬ ρ.PosDef := by
-  intro hρ_pd
-  have hQP : (1 - P) * P = 0 := IsIdempotentElem.one_sub_mul_self hP.2
-  have hQρ : (1 - P) * ρ = 0 := by
-    conv_lhs => rw [← hρ]
-    have h_expand : (1 - P) * (P * ρ * P) = ((1 - P) * P) * ρ * P := by
-      noncomm_ring
-    rw [h_expand, hQP, Matrix.zero_mul, Matrix.zero_mul]
-  obtain ⟨u, hu⟩ := hρ_pd.isUnit
-  have hQu : (1 - P) * (u : Mat) = 0 := by
-    simpa [hu] using hQρ
-  have h1P : 1 - P = 0 := by
-    calc 1 - P = (1 - P) * ((u : Mat) * ↑u⁻¹) := by rw [Units.mul_inv, mul_one]
-      _ = 0 := by rw [← mul_assoc, hQu, zero_mul]
-  exact hP1 (sub_eq_zero.mp h1P).symm
+  refine fun hρ_pd ↦ hP1 (sub_eq_zero.1 (hρ_pd.isUnit.mul_left_eq_zero.1 ?_)).symm
+  rw [← hρ, ← Matrix.mul_assoc, ← Matrix.mul_assoc, IsIdempotentElem.one_sub_mul_self hP.2,
+    Matrix.zero_mul, Matrix.zero_mul]
 
 /-- **Wolf Proposition 7.6, (1) → (3)**: A rank-deficient fixed density matrix
 produces an invariant compression via its support projection. -/
@@ -96,30 +89,13 @@ theorem wolf_prop_7_6_one_implies_three
     (hGKSL : IsGKSLGenerator L)
     (h : HasRankDeficientFixedDensity L) :
     HasInvariantCompression L := by
-  obtain ⟨ρ₀, hρ_mem, ⟨Q, hQ_nt, hQρ⟩, hρ_fix⟩ := h
-  have hρ_psd : ρ₀.PosSemidef := hρ_mem.1
+  obtain ⟨ρ₀, ⟨hρ, htr⟩, ⟨Q, hQ_nt, hQρ⟩, hρ_fix⟩ := h
   have hρ_ne : ρ₀ ≠ 0 := by
-    intro hρ_zero
-    simpa [hρ_zero] using hρ_mem.2
-  have hρ_not_pd : ¬ ρ₀.PosDef :=
-    not_posDef_of_proj_sandwich_eq_self hQ_nt.1 hQ_nt.2.2 hQρ
-  let P : Mat := hρ_psd.supportProj
-  have hP_proj : IsOrthogonalProjection P :=
-    hρ_psd.isOrthogonalProjection_supportProj
-  have hP0 : P ≠ 0 :=
-    hρ_psd.supportProj_ne_zero_of_ne_zero hρ_ne
-  have hP1 : P ≠ 1 :=
-    hρ_psd.supportProj_ne_one_of_not_posDef hρ_not_pd
-  refine ⟨P, ⟨hP_proj, hP0, hP1⟩, ?_⟩
-  intro t ht X
-  have hChannel : IsChannel (expSemigroup L t) := hGKSL t ht
-  have hInv :
-      IsOrthogonalProjection P ∧
-        (∀ Y : Mat, P * expSemigroup L t (P * Y * P) * P =
-          expSemigroup L t (P * Y * P)) := by
-    simpa [P, Kraus.stationaryProj] using
-      (Kraus.invariantCompression_of_supportProj_fixed_by_cpMap
-        hChannel.cp hρ_psd (hρ_fix t ht))
-  exact hInv.2 X
+    rintro rfl
+    simp at htr
+  exact ⟨hρ.supportProj, ⟨hρ.isOrthogonalProjection_supportProj,
+    hρ.supportProj_ne_zero_of_ne_zero hρ_ne, hρ.supportProj_ne_one_of_not_posDef
+      (not_posDef_of_proj_sandwich_eq_self hQ_nt.1 hQ_nt.2.2 hQρ)⟩, fun t ht ↦
+    (Kraus.invariantCompression_of_supportProj_fixed_by_cpMap (hGKSL t ht).cp hρ (hρ_fix t ht)).2⟩
 
 end -- noncomputable section

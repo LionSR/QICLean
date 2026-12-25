@@ -3,10 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.ManyBody.Entropy.RegionEntropy
 import QICLean.Analysis.TraceNorm.PureStateTraceDistance
 import QICLean.Entropy.Conditional.ControlledContinuity
 import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!
 # Mutual information near a state without correlations
@@ -47,6 +54,8 @@ that complement.
 * OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states*, September 24,
   2026, `02-information.tex`, lines 600–630.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped InnerProductSpace ComplexOrder MatrixOrder
@@ -95,11 +104,11 @@ theorem abs_regionMutualInformation_sub_le_of_traceDistance
   have h := Entropy.abs_mutualInformation_sub_le_sqrt_fin
     (jointMatrix_posSemidef β ψ X J hXJ) (jointMatrix_posSemidef β η X J hXJ)
     (htr ψ hψ) (htr η hη)
-  have hψI : Entropy.mutualInformation (jointMatrix β ψ X J hXJ)
+  have hψI : _root_.mutualInformation (jointMatrix β ψ X J hXJ)
       (jointMatrix_posSemidef β ψ X J hXJ).isHermitian
           = regionMutualInformation ψ X J :=
     (regionMutualInformation_eq_matrix β ψ X J hXJ).symm
-  have hηI : Entropy.mutualInformation (jointMatrix β η X J hXJ)
+  have hηI : _root_.mutualInformation (jointMatrix β η X J hXJ)
       (jointMatrix_posSemidef β η X J hXJ).isHermitian
           = regionMutualInformation η X J :=
     (regionMutualInformation_eq_matrix β η X J hXJ).symm
@@ -114,7 +123,7 @@ theorem abs_regionMutualInformation_sub_le_of_traceDistance
   have hlog : 0 ≤ Real.log (Real.exp 1 * Fintype.card (RegionConfig β X)) :=
     Real.log_nonneg (one_le_mul_of_one_le_of_one_le (Real.one_le_exp zero_le_one)
       (Nat.one_le_cast.mpr (Fintype.card_pos_iff.mpr
-        (Entropy.Matrix.PosSemidef.nonempty_of_trace_eq_one
+        (Matrix.nonempty_of_trace_eq_one _
           (trace_regionState_eq_one hψ (D := X))))))
   exact h.trans (by gcongr)
 
@@ -133,7 +142,7 @@ theorem regionMutualInformation_le_of_norm_sub_le {ψ η : EuclideanSpace ℂ ((
   have hlog : 0 ≤ Real.log (Real.exp 1 * Fintype.card (RegionConfig β X)) :=
     Real.log_nonneg (one_le_mul_of_one_le_of_one_le (Real.one_le_exp zero_le_one)
       (Nat.one_le_cast.mpr (Fintype.card_pos_iff.mpr
-        (Entropy.Matrix.PosSemidef.nonempty_of_trace_eq_one
+        (Matrix.nonempty_of_trace_eq_one _
           (trace_regionState_eq_one hψ (D := X))))))
   have hdist := traceDistance_vecMulVec_le_norm_sub hψ hη
   exact (le_abs_self _).trans (h.trans (by gcongr))
@@ -162,7 +171,7 @@ theorem regionMutualInformation_le_of_supported_unitary {φ η : EuclideanSpace 
     have h := congrArg Matrix.trace (hstate _ subset_rfl)
     rw [trace_regionState, trace_regionState, hφ] at h
     have h' : ‖toEuclideanLin U φ‖ ^ 2 = 1 ^ 2 := by exact_mod_cast h
-    nlinarith [norm_nonneg (toEuclideanLin U φ), sq_nonneg (‖toEuclideanLin U φ‖ - 1)]
+    nlinarith only [h', norm_nonneg (toEuclideanLin U φ)]
   have hMI : regionMutualInformation φ X J = regionMutualInformation
       (toEuclideanLin U φ) X J := by
     simp only [regionMutualInformation, hent X Finset.subset_union_left,
@@ -175,7 +184,7 @@ private theorem one_le_card_configuration {φ : EuclideanSpace ℂ ((v : V) → 
     (hφ : ‖φ‖ = 1) (X : Finset V) : (1 : ℝ) ≤ Fintype.card (RegionConfig β X) := by
   classical
   exact Nat.one_le_cast.mpr (Fintype.card_pos_iff.mpr
-    (Entropy.Matrix.PosSemidef.nonempty_of_trace_eq_one
+    (Matrix.nonempty_of_trace_eq_one _
         (trace_regionState_eq_one hφ (D := X))))
 
 /-- The scale `8 √C₁ (1 + C₂) n^(2-K/4)` of the comparison, from `‖U φ - η‖ ≤ C₁ n^(-K/2)`
@@ -201,7 +210,7 @@ private theorem mutualInformation_le_rpow_of_supported_unitary
   have hL : Real.log (Real.exp 1 * Fintype.card (RegionConfig β X)) ≤
       (1 + C₂) * (n : ℝ) ^ (2 : ℝ) := by
     rw [hlog, Real.rpow_two]
-    nlinarith
+    nlinarith only [hdim, hn1]
   have hsqrt : √δ ≤ √C₁ * (n : ℝ) ^ (-K / 4) := by
     calc √δ ≤ √(C₁ * (n : ℝ) ^ (-K / 2)) := Real.sqrt_le_sqrt hδ
       _ = √C₁ * (n : ℝ) ^ (-K / 4) := by
@@ -241,7 +250,7 @@ theorem regionMutualInformation_le_inv_pow_of_supported_unitary
   have hC₂ : 0 ≤ C₂ := by
     have h0 := (Real.log_nonneg (one_le_card_configuration β hφ X)).trans hdim
     have hn2 : (0 : ℝ) < (n : ℝ) ^ 2 := by positivity
-    nlinarith
+    nlinarith only [h0, hn2]
   have hKr : (4 * ((M : ℝ) + 2)) ≤ K := by exact_mod_cast hK
   have hpow : (n : ℝ) ^ (2 - (K : ℝ) / 4) ≤ ((n : ℝ) ^ M)⁻¹ := by
     rw [← Real.rpow_natCast, ← Real.rpow_neg (by positivity)]
@@ -308,7 +317,7 @@ theorem abs_regionEntropy_sub_le_sqrt_traceDistance
     (Real.log_nonneg (one_le_mul_of_one_le_of_one_le
       (Real.one_le_exp zero_le_one)
       (Nat.one_le_cast.mpr (Fintype.card_pos_iff.mpr
-        (Entropy.Matrix.PosSemidef.nonempty_of_trace_eq_one
+        (Matrix.nonempty_of_trace_eq_one _
           (trace_regionState_eq_one hΩ (D := R))))))))
 
 end ManyBody
@@ -340,6 +349,7 @@ theorem re_trace_abs_regionState_sub_le_sqrt_energy
     (hφ : ‖φ‖ = 1) (R : Finset V) :
     (CFC.abs (ManyBody.regionState φ R - ManyBody.regionState Ω R)).trace.re ≤
       2 * Real.sqrt (((⟪φ, Matrix.toEuclideanLin H φ⟫_ℂ).re - E₀) / Δ) := by
+  rw [← Matrix.traceNorm_eq_re_trace_abs]
   refine (div_le_iff₀' (show (0 : ℝ) < 2 from zero_lt_two)).mp
     ((ManyBody.traceDistance_regionState_le β φ Ω hφ hΩ R).trans
       ((Matrix.traceDistance_vecMulVec_eq hφ hΩ).le.trans
@@ -409,7 +419,7 @@ theorem abs_regionEntropy_sub_le_sqrt_traceDistance_card
   have hdim :
       (Fintype.card (ManyBody.RegionConfig (fun _ : ↥Λ ↦ Fin q) A) : ℝ) ≠ 0 :=
     (Nat.cast_pos.mpr (Fintype.card_pos_iff.mpr
-      (Entropy.Matrix.PosSemidef.nonempty_of_trace_eq_one
+      (Matrix.nonempty_of_trace_eq_one _
         (ManyBody.trace_regionState_eq_one hΩ (D := A))))).ne'
   rw [Real.log_mul (Real.exp_ne_zero 1) hdim] at h
   simpa [Nat.cast_pow, Real.log_pow] using h

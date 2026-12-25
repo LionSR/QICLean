@@ -3,13 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.EuclideanDomain.Basic
+import Mathlib.Algebra.EuclideanDomain.Field
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
 
 /-!
 # Fixed parameters for Gaussian error bounds
@@ -36,19 +41,7 @@ Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
 
-/-
-Source: peps-02-information-adc7f124.tex, lines 443–452.
-Reuse: Mathlib positive square root and ordered-field arithmetic.
-
-Source: peps-02-information-adc7f124.tex, lines 443–452.
-Reuse: Mathlib exponential monotonicity and positive-base real powers.
-
-Source: peps-02-information-adc7f124.tex, lines 443–452.
-Reuse: explicit fixed constants and scalar error bounds in this module.
-
-Source: peps-02-information-adc7f124.tex, lines 425–452.
-Reuse: the uniform parameter theorem with the manuscript exponent `2 * p + 10`.
--/
+@[expose] public section
 
 namespace GaussianFilter
 
@@ -81,7 +74,7 @@ private theorem exp_neg_mul_log_scale_le {c r b L : ℝ} (hr : 0 ≤ r)
     mul_le_mul_of_nonneg_right (by linarith) hlog
   rw [Real.rpow_def_of_pos hLpos, ← Real.exp_add]
   apply Real.exp_le_exp.mpr
-  nlinarith
+  linarith
 
 /-- Any positive constants meeting the manuscript's two numerical conditions
 give both Gaussian error bounds at every `b ≥ 0` and `L ≥ 1`; see
@@ -135,22 +128,5 @@ theorem exists_gaussian_parameters {Δ r : ℝ} (hΔ : 0 < Δ) (hr : 0 ≤ r) :
   obtain ⟨A, T₀, hA, hT₀, hgap, htail⟩ := exists_gaussian_parameter_constants hΔ hr
   exact ⟨A, T₀, hA, hT₀, hgap, htail, fun _ _ hb hL ↦
     gaussian_error_bounds_of_parameter_constants hA hT₀.le hr hgap htail hb hL⟩
-
-/-- The source's choice `r = 2 * p + 10`, with constants independent of the
-buffer and system size; see `02-information.tex`, `lem:reset`, lines 425–452. -/
-theorem exists_gaussian_parameters_of_polynomial_exponent {Δ p : ℝ}
-    (hΔ : 0 < Δ) (hp : 0 ≤ p) :
-    ∃ A T₀ : ℝ, 0 < A ∧ 0 < T₀ ∧
-      30 + (2 * p + 10) ≤ A * Δ ^ 2 / 2 ∧
-      30 + (2 * p + 10) ≤ T₀ ^ 2 / (2 * A) ∧
-      ∀ b L : ℝ, 0 ≤ b → 1 ≤ L →
-        let B := 1 + b + Real.log L
-        let h := A * B
-        let T := T₀ * B
-        0 < h ∧ 0 ≤ T ∧
-          Real.exp (-h * Δ ^ 2 / 2) ≤ Real.exp (-10 * b) * L ^ (-(2 * p + 10)) ∧
-          2 * Real.exp (-T ^ 2 / (2 * h)) ≤
-            2 * Real.exp (-10 * b) * L ^ (-(2 * p + 10)) :=
-  exists_gaussian_parameters hΔ (by linarith)
 
 end GaussianFilter

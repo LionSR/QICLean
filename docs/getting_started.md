@@ -92,7 +92,7 @@ this branch.
 | Choi representation | `QICLean/Channel/Choi/Jamiolkowski.lean` | The Choi matrix and the Choi-Jamiolkowski correspondence (Wolf Prop. 2.1) |
 | Kraus representation | `QICLean/Channel/KrausMap/KrausRepresentation.lean` | The Kraus representation theorem (Wolf Thm. 2.1) |
 | Stinespring dilation | `QICLean/Channel/Dilation/Stinespring.lean` | The Stinespring dilation theorem (Wolf Thm. 2.2) |
-| Kadison-Schwarz | `QICLean/Channel/Schwarz/KadisonSchwarz.lean` | The Kadison-Schwarz inequality (Wolf Ch. 5, Eq. 5.2) |
+| Kadison-Schwarz | `QICLean/Channel/Schwarz/Basic.lean` | The Kadison-Schwarz inequality (Wolf Ch. 5, Eq. 5.2) |
 | Fixed points / irreducibility | `QICLean/Channel/Irreducible/Basic.lean` | `IsIrreducibleMap`, unique-fixed-point results; the entry point to the quantum Perron-Frobenius layer (Wolf Ch. 6) |
 | GKSL semigroups | `QICLean/Channel/Semigroup/Basic.lean` | Dynamical semigroups and their generators (Wolf Ch. 7, Prop. 7.1) |
 | Entropy | `QICLean/Entropy/VonNeumann/Entropy.lean` | Von Neumann entropy |
@@ -160,12 +160,6 @@ convention documents:
 | [`docs/blueprint_style_guide.md`](blueprint_style_guide.md) | LaTeX conventions, `\lean{}`/`\leanok` tags, `\uses` rules |
 | [`docs/UPGRADE_RUNBOOK.md`](UPGRADE_RUNBOOK.md) | The two-repository Mathlib upgrade procedure with TNLean |
 
-The remaining TNLean convention documents (`CONTRIBUTING.md`,
-`glossary.md`, `pr_review_management.md`, `ci-automation.md`,
-`lake_build_cache.md`, `tactic_development.md`, `tactic_patterns.md`)
-were not carried into this extraction; see [`../CLAUDE.md`](../CLAUDE.md)
-if one of them turns out to be needed.
-
 **PR titles** follow `type(scope): description`, with `type` one of
 `feat`, `fix`, `refactor`, `doc`, `style`, `ci`, `chore`, and `scope` a
 shortened module path with the `QICLean/` prefix dropped — for example
@@ -173,37 +167,24 @@ shortened module path with the `QICLean/` prefix dropped — for example
 
 **What CI runs**, under `.github/workflows/`:
 
-- `pr-ci.yml` — the light pipeline on every pull request: builds the Lean
-  modules the pull request changes (within a 15-minute budget) and elaborates
-  them strictly, runs the text-based style linter, checks that their
-  compilation times stay under the limit, enforces the module-length,
-  numbered-sequel-file, small-module and import-layer policies, rejects Lean
-  test fixtures under `QICLeanTest/` or `scripts/Tests/` (see
-  `docs/project_conventions.md`), checks that the generated
-  `QICLean.lean` aggregator is complete, and lints the blueprint sources
-  (prose patterns, `chktex`, paper-gap references, declaration tags). It does
-  not build the modules that import the changed ones, and it compiles no TeX.
-- `nightly.yml` — the integration pipeline, once a night on `main`: the root
-  `lake build`, the strict check of the files changed since the last passing
-  night (selected by `scripts/ci_lean_checks.py`, so new modules need no
-  workflow edit), the compiled blueprint declaration check, the whole-repository
-  policies, and the blueprint build. A scheduled run on a commit that already
-  passed is skipped. Its build of `main` is the only writer of the Lean build
-  cache that pull requests restore.
-- `nightly-fix.yml` — the agent loop behind the nightly run. When the run
-  fails, the agent repairs the failure on the `nightly-fix` branch; the
-  workflow pushes, opens a pull request, and dispatches `nightly.yml` on that
-  branch. A failed verification starts another round; a passed one shows as
-  a check on the pull request, which a person reviews and merges. Setting
-  the repository variable `CLAUDE_AUTO_FIX_ENABLED` to `false` turns it off.
-- `blueprint.yml` — compiles the blueprint (web and PDF) and deploys it from
-  `main`; called by `nightly.yml`, or dispatched by hand for an immediate
-  publication.
-- `docgen.yml` — a weekly (and manually triggerable) full API-documentation
-  build, which also refreshes the README status badges (sorry/axiom counts,
-  Lean/Mathlib versions, and blueprint `\leanok` coverage).
-- `update.yml` — a manually triggered dependency-update check.
-- `create-release.yml` — creates a release when the version changes.
+- `pr-ci.yml`, on every pull request: the source policies (`scripts/check_policies.sh`: the root
+  import file, the import layers, at most 1000 lines per file, braces around macros in subscripts
+  and superscripts), the declarations cited in the blueprint and the paper-gap notes
+  (`scripts/blueprint_decls.py`), the names, verdicts and references of the paper-gap notes
+  (`texra-blueprint paper-gaps check`), and the changed modules, which
+  must compile without a warning and in less than 50 seconds each (`scripts/build_changed.sh`,
+  stopped after 25 minutes). It neither rebuilds the modules that import the changed ones nor
+  compiles TeX.
+- `pr-review.yml`: one model review once PR CI passes (`.github/prompts/review.md`).
+- `nightly.yml`: the full build, `checkdecls` for the cited declarations, and `blueprint.yml`,
+  which publishes the site from `main`. Its build of `main` is the only writer of the Lean build
+  cache. `gh workflow run nightly.yml --ref <branch>` runs it on a branch.
+- `nightly-fix.yml`: when the nightly run fails on `main`, the agent makes one repair and the
+  workflow opens a pull request for it. It fails when a person is needed.
+  `CLAUDE_AUTO_FIX_ENABLED=false` turns it off.
+- `docgen.yml`: the API documentation, weekly.
+- `update.yml`, `create-release.yml`, `release-archive.yml`: upgrades and releases; see
+  [`docs/UPGRADE_RUNBOOK.md`](UPGRADE_RUNBOOK.md).
 
 ## Troubleshooting
 

@@ -3,19 +3,12 @@ version = "0.1.0"
 keywords = ["math"]
 # The default target builds the whole QICLean library.
 defaultTargets = ["QICLean"]
-# QICLean uses legacy imports while Mathlib supplies module-system dependencies.
+# Every module of the library uses the module system. The two files under `comparator/` do not.
 allowNonModules = true
 
-# Lake cloud-release configuration. TNLean pins this package by a semantic-
-# version tag (see docs/UPGRADE_RUNBOOK.md); `preferReleaseBuild` is the flag
-# a *dependent* package's Lake reads to try `optGitHubReleaseFacet` (fetch +
-# unpack a prebuilt `buildDir` archive from this repository's GitHub release
-# for the pinned tag) before falling back to compiling QICLean from source.
-# `releaseRepo` is set explicitly (rather than left to Lake's default, which
-# derives it from the dependent's `git = "...git"` requirement URL and does
-# not strip the `.git` suffix) so the constructed release-asset URL is always
-# `https://github.com/LionSR/QICLean/releases/download/<tag>/<archive>`,
-# independent of how a consumer spells the `require` URL.
+# A dependent project downloads the compiled library when it requires a tagged commit whose
+# GitHub release has an archive (docs/UPGRADE_RUNBOOK.md). Lake would derive the address from
+# the dependent's `git` URL without dropping `.git`, so it is given here.
 releaseRepo = "https://github.com/LionSR/QICLean"
 preferReleaseBuild = true
 
@@ -24,11 +17,6 @@ pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
-
-[[require]]
-name = "Gametheory"
-git = "https://github.com/LionSR/Brouwer.git"
-rev = "4e1855b570c86d410a93fba6a9cc3b90284041aa"
 
 [[require]]
 name = "mathlib"
@@ -42,10 +30,16 @@ git = "https://github.com/PatrickMassot/checkdecls.git"
 [[lean_lib]]
 name = "QICLean"
 
-# Text-based style linter driver for `Mathlib.Linter.TextBased.lintModules`.
-# Run with `lake exe lint_style` (or `--fix` to auto-correct, `--github` for CI annotations).
-[[lean_exe]]
-name = "lint_style"
-srcDir = "scripts"
-root = "LintStyle"
-supportInterpreter = true
+# The comparator checks these two environments, whose declarations share names. Empty roots
+# keep them buildable by name but out of `checkdecls`, which loads the roots of every library.
+[[lean_lib]]
+name = "GlobalMarkovChallenge"
+srcDir = "comparator/GlobalMarkov"
+roots = []
+globs = ["Challenge"]
+
+[[lean_lib]]
+name = "GlobalMarkovSolution"
+srcDir = "comparator/GlobalMarkov"
+roots = []
+globs = ["Solution"]

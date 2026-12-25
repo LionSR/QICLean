@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Permutation.JointIsotypic
-import Mathlib.GroupTheory.Index
-import Mathlib.GroupTheory.NoncommCoprod
-import Mathlib.GroupTheory.Perm.Fin
-import QICLean.Representation.TensorPower.Action
+module
+
+public import QICLean.Representation.Permutation.JointIsotypic
+public import Mathlib.GroupTheory.Index
+public import Mathlib.GroupTheory.NoncommCoprod
+public import Mathlib.GroupTheory.Perm.Fin
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Labels of grouped copies
@@ -32,6 +34,8 @@ nonzero.
 * `TensorPower.groupedCopies_dim` — **Lemma 6.1(4)** for the copy permutations.
 * `TensorPower.groupHom₂_labelProj_dim_le`: dimensions of labels occurring on the bad copies.
 -/
+
+@[expose] public section
 
 section GroupedCopies
 
@@ -73,7 +77,7 @@ omit hι in
 theorem groupImage_le (α : IrrepLabel H₁) (β : IrrepLabel H₂) (l : IrrepLabel G)
     (v : X → ℂ) : groupImage φ (ι₁ := ι₁) (ι₂ := ι₂) α β l v ≤ blockSpan φ l v := by
   rintro _ ⟨w, hw, rfl⟩
-  rw [toLin'_apply, ← mulVec_mulVec]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← mulVec_mulVec]
   exact groupAlgebraRep_comp_mulVec_mem' φ ι₁
     (fun g _ h => permOp_mulVec_mem_blockSpan φ l v g h)
     _ (groupAlgebraRep_comp_mulVec_mem' φ ι₂
@@ -90,7 +94,7 @@ theorem permOp_mulVec_mem_groupImage₁ (α : IrrepLabel H₁) (β : IrrepLabel 
     rw [labelProj]
     simpa using (commute_groupAlgebraRep_of_commute _ _ (comp_commute φ hι)
       (single h 1) (IrrepLabel.centralIdem β)).symm
-  simp only [toLin'_apply, mulVec_mulVec, mul_assoc, h2.eq]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, mul_assoc, h2.eq]
   rw [← mul_assoc, h1, mul_assoc]
 
 theorem permOp_mulVec_mem_groupImage₂ (α : IrrepLabel H₁) (β : IrrepLabel H₂)
@@ -104,7 +108,7 @@ theorem permOp_mulVec_mem_groupImage₂ (α : IrrepLabel H₁) (β : IrrepLabel 
     rw [labelProj]
     simpa using commute_groupAlgebraRep_of_commute _ _ (comp_commute φ hι)
       (IrrepLabel.centralIdem α) (single h 1)
-  simp only [toLin'_apply, mulVec_mulVec, mul_assoc, h1]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, mul_assoc, h1]
   rw [← mul_assoc, h2.eq, mul_assoc]
 
 omit hι in
@@ -113,7 +117,7 @@ theorem labelProj_mulVec_groupImage₁ (α : IrrepLabel H₁) (β : IrrepLabel H
     (hy : y ∈ groupImage φ (ι₁ := ι₁) (ι₂ := ι₂) α β l v) :
     labelProj (φ.comp ι₁) α *ᵥ y = y := by
   obtain ⟨w, -, rfl⟩ := hy
-  rw [toLin'_apply, mulVec_mulVec, ← mul_assoc, labelProj_mul_self]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, ← mul_assoc, labelProj_mul_self]
 
 theorem labelProj_mulVec_groupImage₂ (α : IrrepLabel H₁) (β : IrrepLabel H₂)
     (l : IrrepLabel G) (v : X → ℂ) {y : X → ℂ}
@@ -122,7 +126,8 @@ theorem labelProj_mulVec_groupImage₂ (α : IrrepLabel H₁) (β : IrrepLabel H
   obtain ⟨w, -, rfl⟩ := hy
   have hc : Commute (labelProj (φ.comp ι₁) α) (labelProj (φ.comp ι₂) β) :=
     commute_groupAlgebraRep_of_commute _ _ (comp_commute φ hι) _ _
-  rw [toLin'_apply, mulVec_mulVec, ← mul_assoc, ← hc.eq, mul_assoc, labelProj_mul_self]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, ← mul_assoc, ← hc.eq, mul_assoc,
+    labelProj_mul_self]
 
 omit hι in
 /-- Compatibility produces an irreducible block whose joint image is nonzero. -/
@@ -230,34 +235,28 @@ theorem dim_le_index_mul_of_compatible {α : IrrepLabel H₁} {β : IrrepLabel H
   have hpair_T : ∀ (c : G ⧸ K) {w : X → ℂ}, w ∈ pairBlockSpan φ₁ φ₂ α β z →
       permOp φ c.out *ᵥ w ∈ T := by
     intro c w hw
-    refine Submodule.span_induction (fun x hx => ?_) (by simp) (fun x y _ _ hx hy => ?_)
-      (fun a x _ hx => ?_) hw
-    · obtain ⟨pq, rfl⟩ := hx
-      exact Submodule.subset_span ⟨(c, pq), rfl⟩
-    · rw [mulVec_add]; exact Submodule.add_mem _ hx hy
-    · rw [mulVec_smul]; exact Submodule.smul_mem _ _ hx
+    refine mulVec_mem_of_mem_span (fun x hx => ?_) hw
+    obtain ⟨pq, rfl⟩ := hx
+    exact Submodule.subset_span ⟨(c, pq), rfl⟩
   have hTinv : ∀ g, ∀ w ∈ T, permOp φ g *ᵥ w ∈ T := by
     intro g w hw
-    refine Submodule.span_induction (fun x hx => ?_) (by simp) (fun x y _ _ hx hy => ?_)
-      (fun a x _ hx => ?_) hw
-    · obtain ⟨⟨c, p, q⟩, rfl⟩ := hx
-      set c' : G ⧸ K := (QuotientGroup.mk (g * c.out) : G ⧸ K)
-      have hk : c'.out⁻¹ * (g * c.out) ∈ K := by
-        rw [← QuotientGroup.eq]
-        simp [c']
-      obtain ⟨⟨h₁, h₂⟩, hk'⟩ := hk
-      simp only [MonoidHom.noncommCoprod_apply] at hk'
-      have hdecomp : g * c.out = c'.out * (ι₁ h₁ * ι₂ h₂) := by
-        rw [hk', mul_inv_cancel_left]
-      simp only [f]
-      rw [mulVec_mulVec, ← map_mul, hdecomp, map_mul, map_mul, ← mulVec_mulVec,
-        ← mulVec_mulVec]
-      refine hpair_T c' ?_
-      refine permOp_mulVec_mem_pairBlockSpan_left φ₁ φ₂ α β z h₁ ?_
-      refine permOp_mulVec_mem_pairBlockSpan_right hc α β z h₂ ?_
-      exact Submodule.subset_span ⟨(p, q), rfl⟩
-    · rw [mulVec_add]; exact Submodule.add_mem _ hx hy
-    · rw [mulVec_smul]; exact Submodule.smul_mem _ _ hx
+    refine mulVec_mem_of_mem_span (fun x hx => ?_) hw
+    obtain ⟨⟨c, p, q⟩, rfl⟩ := hx
+    set c' : G ⧸ K := (QuotientGroup.mk (g * c.out) : G ⧸ K)
+    have hk : c'.out⁻¹ * (g * c.out) ∈ K := by
+      rw [← QuotientGroup.eq]
+      simp [c']
+    obtain ⟨⟨h₁, h₂⟩, hk'⟩ := hk
+    simp only [MonoidHom.noncommCoprod_apply] at hk'
+    have hdecomp : g * c.out = c'.out * (ι₁ h₁ * ι₂ h₂) := by
+      rw [hk', mul_inv_cancel_left]
+    simp only [f]
+    rw [mulVec_mulVec, ← map_mul, hdecomp, map_mul, map_mul, ← mulVec_mulVec,
+      ← mulVec_mulVec]
+    refine hpair_T c' ?_
+    refine permOp_mulVec_mem_pairBlockSpan_left φ₁ φ₂ α β z h₁ ?_
+    refine permOp_mulVec_mem_pairBlockSpan_right hc α β z h₂ ?_
+    exact Submodule.subset_span ⟨(p, q), rfl⟩
   have hTne : T ≠ ⊥ := by
     intro hbot
     have hmem : f ((QuotientGroup.mk 1 : G ⧸ K), oα, oβ) ∈ T := Submodule.subset_span ⟨_, rfl⟩
@@ -432,12 +431,12 @@ theorem groupHom₂_labelProj_dim_le (β : IrrepLabel (Equiv.Perm (Fin r)))
     intro g w hw
     obtain ⟨v, rfl⟩ := hw
     refine ⟨permOp (copyPerm C r) g *ᵥ v, ?_⟩
-    simp only [Matrix.toLin'_apply, mulVec_mulVec]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec]
     rw [(commute_labelProj_permOp (copyPerm C r) β g).eq]
   have hfix : ∀ w ∈ W, labelProj (copyPerm C r) β *ᵥ w = w := by
     intro w hw
     obtain ⟨v, rfl⟩ := hw
-    simp only [Matrix.toLin'_apply, mulVec_mulVec, labelProj_mul_self]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, labelProj_mul_self]
   have hne : W ≠ ⊥ := by
     rw [Ne, LinearMap.range_eq_bot, ← map_zero Matrix.toLin', Matrix.toLin'.injective.eq_iff]
     exact hr

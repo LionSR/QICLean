@@ -156,18 +156,18 @@ up to the associator and the exchange of the first two factors.
     \label{thm:sampled_operator_word_image}
     \lean{Submodule.sampledWordImage,
         Submodule.finrank_sampledWordImage_le,
-        Submodule.exists_measurable_sampledWordImage_event}
+        Submodule.exists_measurable_sampledWordImage_event_of_nested}
     \leanok
     \uses{thm:viable_sample_or_full}
     Suppose a fixed family of $N$ operators has the following property:
     the span of all length-$a$ word images of a $\delta$-viable space
-    for $T$ is $\Delta^a/(1-\delta)^2$-viable for $T$, whenever
-    $\delta<1$.
+    for $T$ is $\Delta^a/(1-\delta)^2$-viable for a second target $T'$,
+    whenever $\delta<1$. The case $T'=T$ is allowed.
     Apply the family to the actual sample above. On its measurable
     success event the span of the actual length-$a$ images is
-    $\Delta^a/c^2$-viable for the same $T$ and has dimension at most
+    $\Delta^a/c^2$-viable for $T'$ and has dimension at most
     $N^a\min\{s,Q\}$, provided $a,s\ge1$, $W\ne0$ and $\delta<1$.
-    The operators and target precede the input and the Haar unitary.
+    The operators and both targets precede the input and the Haar unitary.
 \end{lemma}
 \begin{proof}\leanok
     Write $F_1,\dots,F_N$ for the operators and
@@ -175,7 +175,7 @@ up to the associator and the exchange of the first two factors.
     success event the sample $S$ is $(1-c)$-viable with $1-c<1$, so the
     assumed improvement hypothesis, applied with $\delta$ replaced by
     $1-c$, shows that $V_a=\sum_wF_wS$ is
-    $\Delta^a/(1-(1-c))^2=\Delta^a/c^2$-viable. For the dimension,
+    $\Delta^a/(1-(1-c))^2=\Delta^a/c^2$-viable for $T'$. For the dimension,
     \[
         \dim(F_wS)\le\dim S=\min\{s,Q\},\qquad
         \dim V_a\le\sum_w\dim(F_wS)\le N^a\min\{s,Q\},
@@ -660,19 +660,6 @@ adaptive success probability or running-time bound.
     span has precisely the retained coordinate count. Linear maps do
     not increase the dimension of a subspace.
 \end{proof}
-
-\begin{lemma}[The full short-block dimension fits the common node count]
-    \label{lem:viable_tree_full_leaf_count}
-    \lean{Nat.viable_tree_leaf_count_le}
-    \leanok
-    Let $q\le m$, $m\ge2$, $\ell\ge1$ and $s\ge1$ be integers, and set
-    $D=(m\ell^2)^{22\ell}$. Then $q^{4\ell}\le D^6s^3$.
-\end{lemma}
-\begin{proof}\leanok
-    Since $\ell^2\ge1$, the base $m\ell^2$ is at least both $q$ and $2$.
-    Hence $q^{4\ell}\le(m\ell^2)^{132\ell}=D^6\le D^6s^3$.
-\end{proof}
-
 
 \begin{lemma}[Sampling at a size determined by the input rank]
     \label{lem:borel_rank_size_sample_family_trim}

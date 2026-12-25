@@ -55,32 +55,6 @@ in Section~\ref{sec:app_positive_not_cp_schmidt_number_geometry}.
     number at most one; a separable matrix is a finite sum of such products.
 \end{proof}
 
-\begin{theorem}[Pure-state step of the reduction criterion]
-    \label{thm:tensor_map_id_t_eta_posSemidef_pure}
-    \lean{Matrix.tensorMapId_tEta_posSemidef_of_hasSchmidtRankLE}
-    \leanok
-    \uses{def:schmidt_rank, def:t_eta, def:tensor_map_id, thm:t_eta_threshold,
-        thm:schmidt_rank_exact_parametrization,
-        lem:rank_one_ampliation_choi_compression,
-        thm:choi_right_compression_quadratic_form, thm:schmidt_rank_choi_test_iff}
-    For a pure state $\ket{\psi}\bra{\psi}$ on the square bipartite system
-    $\MN{D}\otimes\MN{D}$ with $\SR(\psi)\le n$ and
-    $1\le n<D$, applying $T_n$ to the first factor keeps the result positive
-    semidefinite: $(T_n\otimes\id)(\ket{\psi}\bra{\psi})\ge 0$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    The map $T_n$ is $n$-positive for $1\le n<D$. Write $\psi$ through the maximally
-    entangled vector as $\psi=\psi_X$ for a square matrix $X$ on the right factor with
-    $\rank(X)=\SR(\psi)\le n$. Then
-    $(T_n\otimes\id)(\ket{\psi}\bra{\psi})$ is the right-factor Choi compression of
-    $T_n$ by $X$. Its quadratic form on any vector $\eta$ is the Choi quadratic form
-    of $T_n$ on $R_X^\dagger\eta$, whose Schmidt rank is at most
-    $\rank(X)\le n$. The Schmidt-rank Choi criterion makes that form
-    non-negative, so the compression is positive semidefinite.
-\end{proof}
-
 \begin{theorem}[Pure-state step for a general positive map]
     \label{thm:tensor_map_id_posSemidef_pure}
     \lean{Matrix.tensorMapId_posSemidef_of_hasSchmidtRankLE}
@@ -131,44 +105,40 @@ in Section~\ref{sec:app_positive_not_cp_schmidt_number_geometry}.
 \end{proof}
 
 \begin{theorem}[Reduction step from the Schmidt-number premise]
-    \label{thm:has_schmidt_number_le_tensor_map_id_t_eta}
-    \lean{Matrix.HasSchmidtNumberLE.tensorMapId_tEta_posSemidef}
+    \label{thm:has_schmidt_number_le_tensor_map_id_reduction}
+    \lean{Matrix.HasSchmidtNumberLE.tensorMapId_reductionMap_posSemidef}
     \leanok
-    \uses{def:has_schmidt_number_le, def:t_eta, def:tensor_map_id,
-        thm:tensor_map_id_sum, thm:tensor_map_id_t_eta_posSemidef_pure}
-    For $1\le n<D$, a bipartite state on the square system
-    $\MN{D}\otimes\MN{D}$ of Schmidt number at most $n$ satisfies
-    $(T_n\otimes\id)(\rho)\ge 0$.
+    \uses{def:has_schmidt_number_le, def:reduction_map, def:tensor_map_id,
+        thm:reduction_map_threshold, thm:has_schmidt_number_le_tensor_map_id}
+    Let $n\ge1$. A bipartite state on $\MN{d}\otimes\MN{d'}$ of Schmidt number
+    at most $n$ satisfies $(T_n\otimes\id_{d'})(\rho)\ge 0$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    The state is a finite sum of pure-state projectors of Schmidt rank at most $n$.
-    Applying $T_n$ to the first factor is linear, so it distributes over the sum; the
-    pure-state step makes each summand positive semidefinite, and a finite sum of
-    positive semidefinite matrices is positive semidefinite.
+    The map $T_n$ on $\MN{d}$ is $n$-positive
+    (Theorem~\ref{thm:reduction_map_threshold}), so Theorem~\ref{thm:has_schmidt_number_le_tensor_map_id}
+    gives $(T_n\otimes\id_{d'})(\rho)\ge 0$.
 \end{proof}
 
 \begin{theorem}[Reduction criterion with the Schmidt-number premise]
     \label{thm:reduction_criterion_of_schmidt_number}
-    \lean{Matrix.reductionCriterion_left_of_hasSchmidtNumberLE_general,
-        Matrix.reductionCriterion_right_of_hasSchmidtNumberLE_general}
+    \lean{Matrix.reductionCriterion_left_of_hasSchmidtNumberLE,
+        Matrix.reductionCriterion_right_of_hasSchmidtNumberLE}
     \leanok
-    \uses{def:has_schmidt_number_le, def:t_eta,
-        thm:has_schmidt_number_le_tensor_map_id, thm:reduction_criterion}
-    On a general bipartite system $\MN{d}\otimes\MN{d'}$, a state of Schmidt number at
-    most $n$ satisfies the reduction criterion
+    \uses{def:has_schmidt_number_le, def:reduction_map,
+        thm:has_schmidt_number_le_tensor_map_id_reduction, thm:reduction_criterion}
+    Let $n\ge1$. On a general bipartite system $\MN{d}\otimes\MN{d'}$, a state of
+    Schmidt number at most $n$ satisfies the reduction criterion
     \begin{align}
-        n\,\Id\otimes\rho_2 & \ge\rho
-                            &         & (1\le n<d),
-        \notag                                       \\
-        n\,\rho_1\otimes\Id & \ge\rho
-                            &         & (1\le n<d'),
+        n\,\Id\otimes\rho_2 & \ge\rho,
+        &
+        n\,\rho_1\otimes\Id & \ge\rho,
         \notag
     \end{align}
     with $\rho_1$ and $\rho_2$ the reduced densities on the first and second factors.
-    No relation is imposed between $d$ and $d'$; each inequality carries only the
-    $n$-positivity threshold of $T_n$ on its acting factor.
+    No relation is imposed between $n$, $d$ and $d'$. This is
+    \cite[Equation~(3.18)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
@@ -304,7 +274,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 
 \begin{theorem}[PPT implies finite-copy undistillability]
   \label{thm:finite_copy_ppt}
-  \lean{QuantumInfo.isFiniteCopyUndistillable_of_partialTransposeFst_posSemidef}
+  \lean{QuantumInfo.isFiniteCopyUndistillable_of_partialTransposeLeft_posSemidef}
   \uses{def:finite_copy_distillability}
   \leanok
   If $\rho^{T_1}$ is positive semidefinite, then $\rho$ is finite-copy undistillable.
@@ -373,7 +343,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 
 \begin{theorem}[Operational LOCC distillability equivalence and zero-rate obstructions]
   \label{thm:operational_locc_distillability}
-  \lean{Matrix.rectangularTraceNorm_sub_omegaProj_le_two_sqrt, QuantumCircuit.IsOperationallyDistillable, QuantumCircuit.exists_finiteRoundLOCC_isotropic_gt_of_isNDistillable, QuantumCircuit.isOperationallyDistillable_isBipartiteFiniteRoundLOCC_iff_isFiniteCopyDistillable, QuantumCircuit.isOperationallyDistillable_isBipartiteLOCCClosure_iff_isFiniteCopyDistillable, QuantumCircuit.isOperationallyDistillable_isSeparableTPChannel_iff_isFiniteCopyDistillable, QuantumCircuit.isOperationallyDistillable_isSeparableTPChannelClosure_iff_isFiniteCopyDistillable, QuantumCircuit.distillableEntanglement_isBipartiteLOCCClosure_eq_zero_of_uniformBellOverlapCap, QuantumCircuit.distillableEntanglement_eq_zero_of_isFiniteCopyUndistillable}
+  \lean{Matrix.traceNorm_sub_omegaProj_le_two_sqrt, QuantumCircuit.IsOperationallyDistillable, QuantumCircuit.exists_finiteRoundLOCC_isotropic_gt_of_isNDistillable, QuantumCircuit.isOperationallyDistillable_isBipartiteFiniteRoundLOCC_iff_isFiniteCopyDistillable, QuantumCircuit.isOperationallyDistillable_isBipartiteLOCCClosure_iff_isFiniteCopyDistillable, QuantumCircuit.isOperationallyDistillable_isSeparableTPChannel_iff_isFiniteCopyDistillable, QuantumCircuit.isOperationallyDistillable_isSeparableTPChannelClosure_iff_isFiniteCopyDistillable, QuantumCircuit.distillableEntanglement_isBipartiteLOCCClosure_eq_zero_of_uniformBellOverlapCap, QuantumCircuit.distillableEntanglement_eq_zero_of_isFiniteCopyUndistillable}
   \uses{def:finite_copy_distillability, thm:two_qubit_bell_fraction_recurrence}
   \leanok
   For every bipartite density operator $\rho$ and every protocol class $\mathcal{P}$ lying between finite-round adaptive LOCC ($\mathrm{LOCC}_{\mathbb{N}}$) and the topological closure of trace-preserving separable operations ($\overline{\mathrm{SEP}}$)---in particular for $\mathrm{LOCC}_{\mathbb{N}}$, $\overline{\mathrm{LOCC}}$, $\mathrm{SEP}$, and $\overline{\mathrm{SEP}}$---the following are equivalent:
@@ -437,7 +407,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 
 \begin{theorem}[Zero distillable entanglement of PPT states]
   \label{thm:distillable_entanglement_zero_ppt}
-  \lean{QuantumCircuit.distillableEntanglement_eq_zero_of_partialTransposeFst_posSemidef}
+  \lean{QuantumCircuit.distillableEntanglement_eq_zero_of_partialTransposeLeft_posSemidef}
   \uses{def:is_ppt}
   \leanok
   Let $A, B$ be finite index sets, let $\mathcal{P} \subseteq \overline{\mathrm{SEP}}$ be a bipartite protocol class contained in the pointwise closure of trace-preserving product Kraus channels, and let $\rho \in \C^{(A \times B) \times (A \times B)}$ satisfy $\rho \ge 0$, $\tr(\rho) = 1$, and $\rho^{T_1} \ge 0$ (in particular, when $A = \{0, \ldots, d_A - 1\}$, $B = \{0, \ldots, d_B - 1\}$, and $\rho$ is PPT). Then $E_D^{\mathcal{P}}(\rho) = 0$.
@@ -484,7 +454,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \begin{theorem}[All-copy Bell-overlap bound from a Choi witness]
   \label{thm:bell_overlap_choi_witness}
   \lean{QuantumInfo.bellOverlap_separableOperation_le_of_choiWitness}
-  \uses{def:is_kraus_cp, def:rectangular_choi, def:choi_witness, def:maximally_entangled}
+  \uses{def:cp_map, def:rectangular_choi, def:choi_witness, def:maximally_entangled}
   \leanok
   Let $A, B, D, E$ be finite index sets, let $\mathcal{L} \colon \C^{A \times A} \to \C^{D \times D}$ and $\mathcal{M} \colon \C^{B \times B} \to \C^{E \times E}$ be completely positive maps in rectangular Kraus form, and let $\mathcal{C} \colon \C^{(A \times B) \times (A \times B)} \to \C^{(D \times E) \times (D \times E)}$ be a complex-linear map satisfying $\mathcal{C}(X \otimes Y) = \mathcal{L}(X) \otimes \mathcal{M}(Y)$ for all $X, Y$. Suppose $Q$ is a Choi witness for $(J(\mathcal{C}), u)$ at $u \in \C^{A \times B}$, where $J(\mathcal{C})$ is the unnormalized input-first Choi matrix of $\mathcal{C}$ with entries $J(\mathcal{C})_{(i,a),(j,b)} = (\mathcal{C}(E_{ij}))_{ab}$, and let $\rho = c\,\mathcal{C}(\ketbra{u}{u})$ with $c \in \R$ and $c \ge 0$. Then for every $n \in \N$ and every finite shared-index product Kraus operation $\Lambda(\sigma) = \sum_r (K_r \otimes R_r)\sigma(K_r \otimes R_r)^\dagger$ from $n$ party-major copies on $(D^n) \times (E^n)$ to $\C^2 \otimes \C^2$,
   \begin{align}
@@ -502,7 +472,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \begin{theorem}[Finite-copy undistillability from a Choi witness]
   \label{thm:finite_copy_undistillable_choi_witness}
   \lean{QuantumInfo.finiteCopyUndistillable_of_choiWitness}
-  \uses{def:is_kraus_cp, def:rectangular_choi, def:choi_witness, def:finite_copy_distillability}
+  \uses{def:cp_map, def:rectangular_choi, def:choi_witness, def:finite_copy_distillability}
   \leanok
   Let $A, B, D, E$ be finite index sets, let $\mathcal{L} \colon \C^{A \times A} \to \C^{D \times D}$ and $\mathcal{M} \colon \C^{B \times B} \to \C^{E \times E}$ be completely positive maps in rectangular Kraus form, and let $\mathcal{C} \colon \C^{(A \times B) \times (A \times B)} \to \C^{(D \times E) \times (D \times E)}$ be a complex-linear map satisfying $\mathcal{C}(X \otimes Y) = \mathcal{L}(X) \otimes \mathcal{M}(Y)$ for all $X, Y$. If $Q$ is a Choi witness for $(J(\mathcal{C}), u)$ at $u \in \C^{A \times B}$ and $\rho = c\,\mathcal{C}(\ketbra{u}{u})$ with $c \in \R$, $c \ge 0$, and $\rho \ge 0$, then $\rho$ is finite-copy undistillable.
 \end{theorem}
@@ -629,6 +599,19 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
   If $\rho$ is finite-copy distillable, Theorem~\ref{thm:operational_locc_distillability} yields $M > 0$ and a finite-round LOCC protocol preparing from $\rho^{\otimes M}$ a two-qubit density operator $\tau$ with $\re\tr(\Omega_2 \tau) \ge 99/100$. By Theorem~\ref{thm:hashing_distillation_rate_half}, $\tau$ achieves distillation rate $1/2$ under $\mathrm{LOCC}_{\mathbb{N}}$; blocking $n$ copies into $\lfloor n / M \rfloor$ blocks of size $M$ transfers this to an achievable rate $(4M)^{-1} > 0$ for $\rho$ under $\mathrm{LOCC}_{\mathbb{N}}$, giving $0 < (4M)^{-1} \le E_D^{\mathrm{LOCC}_{\mathbb{N}}}(\rho) \le E_D^{\mathcal{P}}(\rho)$ by definition of the supremum $E_D$ and monotonicity in $\mathcal{P}$. Conversely, if $\rho$ is finite-copy undistillable then $E_D^{\mathcal{P}}(\rho) = 0$ by Theorem~\ref{thm:operational_locc_distillability} since $\mathcal{P} \subseteq \overline{\mathrm{SEP}}$. Combining the first biconditional with Theorem~\ref{thm:operational_locc_distillability} yields the second.
 \end{proof}
 
+\begin{lemma}[A local filter cannot create distillability]
+  \label{lem:local_filter_distillability}
+  \lean{QuantumInfo.IsNDistillable.of_localFilter, QuantumInfo.IsNDistillable.of_submatrix, QuantumCircuit.isFiniteCopyUndistillable_bipartiteCopies, QuantumCircuit.isFiniteCopyUndistillable_flagLeft}
+  \uses{def:finite_copy_distillability, def:flagged_half_mixture}
+  \leanok
+  Let $\rho$ and $\rho'$ be Hermitian operators on two bipartite spaces, $N \ge 1$, and let $V_A, V_B$ be local operators with $(V_A \otimes V_B)\rho^{\otimes N}(V_A \otimes V_B)^\dagger = c\,\rho'^{\otimes K}$ for some $c > 0$. If $\rho'$ is $K$-copy distillable, then $\rho$ is $N$-copy distillable. In particular, if $\rho \ge 0$ is finite-copy undistillable, then so are $\rho^{\otimes N}$ for every $N$ and the flagged operator $\iota_0(\rho)$.
+\end{lemma}
+\begin{proof}
+  \leanok
+  \uses{thm:two_qubit_bell_fraction_recurrence, thm:finite_copy_ppt}
+  By Theorem~\ref{thm:two_qubit_bell_fraction_recurrence}, $K$-copy distillability of $\rho'$ is the existence of local filters $K_A, K_B$ after which the Bell overlap exceeds half the trace. Both sides of this inequality scale by $c$, so the filters $K_A V_A$ and $K_B V_B$ show that $\rho$ is $N$-copy distillable. For the last assertion, $m$ copies of $\rho^{\otimes N}$ are $mN$ copies of $\rho$, and $\iota_0(\rho) = (V \otimes V')\rho(V \otimes V')^\dagger$ for the local inclusions $V, V'$ of the sector $0$, so that the filters are the powers $V^{\otimes K}, V'^{\otimes K}$. For $N = 0$ the operator $\rho^{\otimes 0}$ is PPT.
+\end{proof}
+
 \begin{theorem}[Unconditional Shor--Smolin--Terhal nonadditivity]
   \label{thm:sst_nonadditivity}
   \lean{QuantumCircuit.exists_ppt_entangled_distillableEntanglement_superadditive_of_npt_undistillable}
@@ -647,8 +630,8 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \end{theorem}
 \begin{proof}
   \leanok
-  \uses{thm:klc_witness_superactivation, thm:finite_copy_ppt, thm:operational_locc_distillability, thm:positive_rate_distillability_equivalence}
-  Since $\rho$ is NPT and $N$-copy undistillable, Theorem~\ref{thm:klc_witness_superactivation} produces a PPT entangled density operator $\sigma$ on $\C^{d_C} \otimes \C^{d_D}$ such that $\rho^{\otimes N} \boxtimes \sigma$ is $1$-copy (hence finite-copy) distillable. Blocking $N$ copies preserves finite-copy undistillability of $\rho$ and Theorem~\ref{thm:finite_copy_ppt} makes the PPT state $\sigma$ finite-copy undistillable, so Theorem~\ref{thm:operational_locc_distillability} gives $E_D^{\mathcal{P}}(\rho^{\otimes N}) = E_D^{\mathcal{P}}(\sigma) = 0$. On the other hand, Theorem~\ref{thm:positive_rate_distillability_equivalence} yields $0 < E_D^{\mathcal{P}}(\rho^{\otimes N} \boxtimes \sigma)$, establishing strict superadditivity.
+  \uses{thm:klc_witness_superactivation, lem:local_filter_distillability, thm:finite_copy_ppt, thm:operational_locc_distillability, thm:positive_rate_distillability_equivalence}
+  Since $\rho$ is NPT and $N$-copy undistillable, Theorem~\ref{thm:klc_witness_superactivation} produces a PPT entangled density operator $\sigma$ on $\C^{d_C} \otimes \C^{d_D}$ such that $\rho^{\otimes N} \boxtimes \sigma$ is $1$-copy (hence finite-copy) distillable. Blocking $N$ copies preserves finite-copy undistillability of $\rho$ (Lemma~\ref{lem:local_filter_distillability}) and Theorem~\ref{thm:finite_copy_ppt} makes the PPT state $\sigma$ finite-copy undistillable, so Theorem~\ref{thm:operational_locc_distillability} gives $E_D^{\mathcal{P}}(\rho^{\otimes N}) = E_D^{\mathcal{P}}(\sigma) = 0$. On the other hand, Theorem~\ref{thm:positive_rate_distillability_equivalence} yields $0 < E_D^{\mathcal{P}}(\rho^{\otimes N} \boxtimes \sigma)$, establishing strict superadditivity.
 \end{proof}
 
 \begin{theorem}[Unconditional Shor--Smolin--Terhal nonconvexity]
@@ -669,8 +652,8 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \end{theorem}
 \begin{proof}
   \leanok
-  \uses{thm:klc_witness_superactivation, thm:two_qubit_bell_fraction_recurrence, thm:finite_copy_ppt, thm:operational_locc_distillability, thm:positive_rate_distillability_equivalence}
-  Applying Theorem~\ref{thm:klc_witness_superactivation} at $N = 1$ yields a PPT entangled density operator $\sigma$ on $\C^{d_C} \otimes \C^{d_D}$ with $\rho \boxtimes \sigma$ $1$-copy distillable. Let $V_A \colon \C^{d_A} \hookrightarrow \C^{d_A + d_C}$ and $W_A \colon \C^{d_C} \hookrightarrow \C^{d_A + d_C}$ be the canonical orthogonal isometric inclusions onto the first $d_A$ and last $d_C$ coordinates (satisfying $V_A^\dagger V_A = \Id$, $W_A^\dagger W_A = \Id$, $V_A^\dagger W_A = 0$), with $V_B, W_B$ defined analogously on $\C^{d_B + d_D}$, and set $\rho_1 = (V_A \otimes V_B)\rho(V_A \otimes V_B)^\dagger$ and $\rho_2 = (W_A \otimes W_B)\sigma(W_A \otimes W_B)^\dagger$. Because $V_A, V_B, W_A, W_B$ are real isometries, $\rho_1$ remains NPT and finite-copy undistillable while $\rho_2$ remains PPT and entangled, so $E_D^{\mathcal{P}}(\rho_1) = E_D^{\mathcal{P}}(\rho_2) = 0$ by Theorems~\ref{thm:finite_copy_ppt} and~\ref{thm:operational_locc_distillability}. On two copies of the mixture $\tau_{\mathrm{mix}} = \frac{1}{2}\rho_1 + \frac{1}{2}\rho_2$, the local projection filters $P_A = V_A^\dagger \otimes W_A^\dagger$ and $P_B = V_B^\dagger \otimes W_B^\dagger$ extract the exact cross-term $(P_A \otimes P_B)\tau_{\mathrm{mix}}^{\otimes 2}(P_A \otimes P_B)^\dagger = \frac{1}{4}(\rho \boxtimes \sigma)$. Composing $P_A, P_B$ with the $1$-copy two-qubit distillation filters of $\rho \boxtimes \sigma$ from Theorem~\ref{thm:two_qubit_bell_fraction_recurrence} yields two-copy local filters achieving Bell overlap strictly exceeding half the trace, so $\tau_{\mathrm{mix}}$ is $2$-copy (hence finite-copy) distillable. Theorem~\ref{thm:positive_rate_distillability_equivalence} therefore gives $0 < E_D^{\mathcal{P}}(\tau_{\mathrm{mix}})$.
+  \uses{thm:klc_witness_superactivation, lem:local_filter_distillability, thm:flagged_half_two_copies_extract, thm:finite_copy_ppt, thm:operational_locc_distillability, thm:positive_rate_distillability_equivalence}
+  Applying Theorem~\ref{thm:klc_witness_superactivation} at $N = 1$ yields a PPT entangled density operator $\sigma$ on $\C^{d_C} \otimes \C^{d_D}$ with $\rho \boxtimes \sigma$ $1$-copy distillable. Put the two operators in the two sectors of a pair of correlated local flags: $\rho_1 = \iota_0(\rho)$ and $\rho_2 = \iota_1(\sigma)$ on $\C^{d_A + d_C} \otimes \C^{d_B + d_D}$, so that $\frac{1}{2}\rho_1 + \frac{1}{2}\rho_2$ is the flagged mixture $\tau(\rho, \sigma)$. Since $\rho$ and $\sigma$ are blocks of $\rho_1$ and $\rho_2$, $\rho_1$ is NPT and $\rho_2$ is PPT and entangled; $\rho_1$ is finite-copy undistillable by Lemma~\ref{lem:local_filter_distillability}. Hence $E_D^{\mathcal{P}}(\rho_1) = E_D^{\mathcal{P}}(\rho_2) = 0$ by Theorems~\ref{thm:finite_copy_ppt} and~\ref{thm:operational_locc_distillability}. On two copies of the mixture, the flag string $01$ extracts $\frac{1}{4}(\rho \boxtimes \sigma)$ (Theorem~\ref{thm:flagged_half_two_copies_extract}), so the mixture is $2$-copy distillable by Lemma~\ref{lem:local_filter_distillability}, and Theorem~\ref{thm:positive_rate_distillability_equivalence} gives $0 < E_D^{\mathcal{P}}(\tau(\rho, \sigma))$.
 \end{proof}
 
 \subsection{Two-copy flag-$01$ LOCC extraction and asymptotic rate transfer}
@@ -706,7 +689,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
       \tr\bigl((\Pi_b^A \otimes \Pi_b^B)\,\tau(\rho, \sigma)^{\otimes 2}\,(\Pi_b^A \otimes \Pi_b^B)^\dagger\bigr) & = \frac{1}{4} \qquad (\tr(\rho) = \tr(\sigma) = 1),
       \notag
     \end{align}
-    and applying $\mathcal{E}_{\mathrm{fb}}(a_0, c_0) \otimes \mathcal{E}_{\mathrm{fb}}(b_0, d_0)$ to the $(0, 1)$-post-measurement branch $(\Pi_{(0,1)}^A \otimes \Pi_{(0,1)}^B)\,\tau(\rho, \sigma)^{\otimes 2}\,(\Pi_{(0,1)}^A \otimes \Pi_{(0,1)}^B)^\dagger$ likewise yields $\frac{1}{4}\,(\rho \boxtimes \sigma)$.
+    and applying $\mathcal{E}_{\mathrm{fb}}(a_0, c_0) \otimes \mathcal{E}_{\mathrm{fb}}(b_0, d_0)$ to the $(0, 1)$-post-measurement branch $P\,\tau(\rho, \sigma)^{\otimes 2}P^\dagger$ with $P=\Pi_{(0,1)}^A \otimes \Pi_{(0,1)}^B$ likewise yields $\frac{1}{4}\,(\rho \boxtimes \sigma)$.
     \item Whenever $\tr(\rho) = \tr(\sigma) = 1$, the two-round adaptive finite-round LOCC circuit $\mathcal{C}_{01}$ satisfies
     \begin{align}
       \Phi_{\mathcal{C}_{01}}\bigl(\tau(\rho, \sigma)^{\otimes 2}\bigr) & = \frac{1}{4}\,\iota_{\mathrm{ok}}(\rho \boxtimes \sigma) + \frac{3}{4}\,\ketbra{\bot, \bot}{\bot, \bot}.

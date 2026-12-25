@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Circuit.Model.CleanWorkspace
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.Circuit.Geometry.Graph
 import QICLean.Circuit.Compile.SwapRouting
-import QICLean.Circuit.Model.CleanWorkspace
 import QICLean.Circuit.Model.UnitaryPlacement
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # Circuits on an open chain placed in a longer open chain
@@ -47,6 +50,8 @@ sites increases its gate count by at most `2 N` per gate, and the common workspa
   register with a common workspace.
 * `QuantumCircuit.isGateProduct_isCleanImplementation_placeAlong` — both together.
 -/
+
+@[expose] public section
 
 open Matrix
 

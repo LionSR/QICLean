@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
+module
+
+public import Mathlib.MeasureTheory.Function.JacobianOneDim
+public import QICLean.Init.EmptyIndex
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-import Mathlib.MeasureTheory.Function.JacobianOneDim
+import Aesop.Main
 
 /-!
 # Wendel's inequalities for ratios of Gamma values
@@ -28,6 +31,8 @@ lines 410–413: "Gamma ratios give `r_{λ,i} ≍ ((l_i + 1)/k)^t`").
 * `Real.integrableOn_rpow_mul_one_add_rpow`, `Real.integral_rpow_mul_one_add_rpow`: the Beta
   integral on the half-line.
 -/
+
+@[expose] public section
 
 section GammaRatio
 
@@ -99,7 +104,7 @@ theorem rpow_sub_le_Gamma_add_div_Gamma (hx : 1 ≤ x) (hs0 : 0 ≤ s) (hs1 : s 
     simpa using rpow_le_rpow_of_exponent_le hx hs1
   rw [hpow, div_div_eq_mul_div, le_div_iff₀ hxs]
   -- `(x^s - s)(x + s) ≤ x x^s ≤ x (x + s)^s`.
-  nlinarith [mul_le_mul_of_nonneg_left hxs_pow hx0.le]
+  nlinarith only [hs0, hxpow_le, mul_le_mul_of_nonneg_left hxs_pow hx0.le]
 
 end Real
 
@@ -156,7 +161,7 @@ private theorem injOn_betaSub : InjOn betaSub (Ioi (0 : ℝ)) := by
   have h1a : (0 : ℝ) < 1 + a := by have : (0 : ℝ) < a := ha; linarith
   have h1b : (0 : ℝ) < 1 + b := by have : (0 : ℝ) < b := hb; linarith
   field_simp at hab
-  nlinarith [hab]
+  linarith [hab]
 
 private theorem image_betaSub : betaSub '' (Ioi (0 : ℝ)) = Ioo (0 : ℝ) 1 := by
   ext x
@@ -168,7 +173,6 @@ private theorem image_betaSub : betaSub '' (Ioi (0 : ℝ)) = Ioo (0 : ℝ) 1 := 
   · intro ⟨hx0, hx1⟩
     refine ⟨x / (1 - x), by have : (0 : ℝ) < 1 - x := by linarith
                             positivity, ?_⟩
-    have h1x : (0 : ℝ) < 1 - x := by linarith
     have hden : (1 : ℝ) + x / (1 - x) = 1 / (1 - x) := by field_simp; ring
     rw [hden]; field_simp
 

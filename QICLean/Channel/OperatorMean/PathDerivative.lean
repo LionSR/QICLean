@@ -3,7 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.OperatorMean.Defs
+module
+
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import QICLean.Channel.OperatorMean.MeanDerivative
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Aesop.Main
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Channel.OperatorMean.TreeDerivative
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # Derivatives of weighted geometric means along paths
@@ -20,6 +31,8 @@ Helpers for the exact derivative of the area-law paper, Proposition 7.4
 
 The proofs are written from the paper; no Lean source was adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator unitInterval
 open Set Filter Topology NormedSpace
@@ -63,24 +76,8 @@ theorem uniqueDiffWithinAt_hermitianSet {A : Matrix n n ℂ} (hA : A.IsHermitian
     rw [add_sub_cancel_left] at this
     exact tangentConeAt_mono_field this
   have hspan : Submodule.span ℂ (tangentConeAt ℂ (hermitianSet n) A) = ⊤ := by
-    refine eq_top_iff.mpr fun M _ => ?_
-    have h1 : ((1 / 2 : ℂ) • (M + Mᴴ)).IsHermitian := by
-      simp [IsHermitian, conjTranspose_smul, add_comm]
-    have h2 : ((-Complex.I / 2) • (M - Mᴴ)).IsHermitian := by
-      simp only [IsHermitian, conjTranspose_smul, conjTranspose_sub, conjTranspose_conjTranspose]
-      ext i j
-      simp [Complex.ext_iff]
-      constructor <;> ring
-    have hM : M = (1 / 2 : ℂ) • (M + Mᴴ) + Complex.I • ((-Complex.I / 2) • (M - Mᴴ)) := by
-      rw [smul_smul]
-      ext i j
-      simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.sub_apply, smul_eq_mul]
-      ring_nf
-      rw [Complex.I_sq]
-      ring
-    rw [hM]
-    exact Submodule.add_mem _ (Submodule.subset_span (hT _ h1))
-      (Submodule.smul_mem _ _ (Submodule.subset_span (hT _ h2)))
+    rw [eq_top_iff, ← span_selfAdjoint (A := Matrix n n ℂ)]
+    exact Submodule.span_mono fun H hH ↦ hT H hH
   rw [hspan]
   simp
 
@@ -108,14 +105,17 @@ theorem differentiableWithinAt_geomMean {A B : Matrix n n ℂ} (hA : A.PosDef) (
       (hermitianSet n ×ˢ hermitianSet n) (A, B) := by
   have hfst : MapsTo (Prod.fst : Matrix n n ℂ × Matrix n n ℂ → _) (hermitianSet n ×ˢ hermitianSet n)
       (hermitianSet n) := fun x hx => hx.1
+  have hroot : DifferentiableWithinAt ℂ (fun X : Matrix n n ℂ => X ^ (1 / 2 : ℝ))
+      (hermitianSet n) A :=
+    (hasFDerivWithinAt_rpow_Icc hA ⟨by norm_num, by norm_num⟩).differentiableWithinAt
   have hs : DifferentiableWithinAt ℂ (fun x : Matrix n n ℂ × Matrix n n ℂ => x.1 ^ (1 / 2 : ℝ))
       (hermitianSet n ×ˢ hermitianSet n) (A, B) :=
-    ((hasFDerivWithinAt_rpow_Icc hA ⟨by norm_num, by norm_num⟩).differentiableWithinAt).comp
-      (A, B) differentiableWithinAt_fst hfst
+    DifferentiableWithinAt.comp (f := Prod.fst) (A, B) hroot differentiableWithinAt_fst hfst
   have hsi : DifferentiableWithinAt ℂ
       (fun x : Matrix n n ℂ × Matrix n n ℂ => x.1 ^ (-(1 / 2) : ℝ))
       (hermitianSet n ×ˢ hermitianSet n) (A, B) :=
-    (differentiableWithinAt_rpow_neg_half hA).comp (A, B) differentiableWithinAt_fst hfst
+    DifferentiableWithinAt.comp (f := Prod.fst) (A, B) (differentiableWithinAt_rpow_neg_half hA)
+      differentiableWithinAt_fst hfst
   have hmid : DifferentiableWithinAt ℂ
       (fun x : Matrix n n ℂ × Matrix n n ℂ => x.1 ^ (-(1 / 2) : ℝ) * x.2 * x.1 ^ (-(1 / 2) : ℝ))
       (hermitianSet n ×ˢ hermitianSet n) (A, B) :=
@@ -134,7 +134,10 @@ theorem differentiableWithinAt_geomMean {A B : Matrix n n ℂ} (hA : A.PosDef) (
     have hout : DifferentiableWithinAt ℂ (fun X : Matrix n n ℂ ↦ X ^ r)
         (hermitianSet n) (A ^ (-(1 / 2) : ℝ) * B * A ^ (-(1 / 2) : ℝ)) :=
       (hasFDerivWithinAt_rpow_Icc (hA.whiten hB) hr).differentiableWithinAt
-    exact hout.comp (A, B) hmid hmaps
+    exact DifferentiableWithinAt.comp
+      (f := fun x : Matrix n n ℂ × Matrix n n ℂ =>
+        x.1 ^ (-(1 / 2) : ℝ) * x.2 * x.1 ^ (-(1 / 2) : ℝ))
+      (A, B) hout hmid hmaps
   exact (hs.mul hpow).mul hs
 
 /-- **Joint derivative of the weighted geometric mean** within the Hermitian matrices: the sum
@@ -152,14 +155,14 @@ theorem hasFDerivWithinAt_geomMean_prod {A B : Matrix n n ℂ} (hA : A.PosDef) (
       (hermitianSet n) A := by
     have hm : MapsTo (fun X : Matrix n n ℂ => (X, B)) (hermitianSet n)
         (hermitianSet n ×ˢ hermitianSet n) := fun X hX => ⟨hX, hB.isHermitian⟩
-    have h := hF.comp A ((hasFDerivAt_prodMk_left (𝕜 := ℂ) A B).hasFDerivWithinAt) hm
-    exact h
+    exact HasFDerivWithinAt.comp (f := fun X => (X, B)) A hF
+      (hasFDerivAt_prodMk_left (𝕜 := ℂ) A B).hasFDerivWithinAt hm
   have hr' : HasFDerivWithinAt (fun Y => geomMean r A Y)
       (F'.comp (ContinuousLinearMap.inr ℂ _ _)) (hermitianSet n) B := by
     have hm : MapsTo (fun Y : Matrix n n ℂ => (A, Y)) (hermitianSet n)
         (hermitianSet n ×ˢ hermitianSet n) := fun Y hY => ⟨hA.isHermitian, hY⟩
-    have h := hF.comp B ((hasFDerivAt_prodMk_right (𝕜 := ℂ) A B).hasFDerivWithinAt) hm
-    exact h
+    exact HasFDerivWithinAt.comp (f := fun Y => (A, Y)) B hF
+      (hasFDerivAt_prodMk_right (𝕜 := ℂ) A B).hasFDerivWithinAt hm
   have el := (uniqueDiffWithinAt_hermitianSet hA.isHermitian).eq hl
     (hasFDerivWithinAt_geomMean_left hA hB hr)
   have er := (uniqueDiffWithinAt_hermitianSet hB.isHermitian).eq hr'
@@ -180,7 +183,8 @@ theorem hasDerivAt_geomMean_of_hasDerivAt {L R : ℝ → Matrix n n ℂ} {L' R' 
       (geomMeanDerivLeft r (L p) (R p) L' + geomMeanDerivRight r (L p) (R p) R') p := by
   have hm : MapsTo (fun q => (L q, R q)) univ (hermitianSet n ×ˢ hermitianSet n) :=
     fun q _ => ⟨hLh q, hRh q⟩
-  have h := ((hasFDerivWithinAt_geomMean_prod hLp hRp hr).restrictScalars ℝ).comp_hasDerivWithinAt p
+  have h := HasFDerivWithinAt.comp_hasDerivWithinAt (f := fun q => (L q, R q)) p
+    ((hasFDerivWithinAt_geomMean_prod hLp hRp hr).restrictScalars ℝ)
     (hL.prodMk hR).hasDerivWithinAt hm
   rw [hasDerivWithinAt_univ] at h
   convert h using 1 <;> simp [Function.comp_def]
@@ -229,7 +233,7 @@ theorem geomMeanDerivLeft_sandwich_log {A B : Matrix n n ℂ} (hA : A.PosDef) (h
   have hC : C.PosDef := hA.whiten hB
   set S := A ^ (1 / 2 : ℝ)
   have hS : S.PosDef := hA.rpow _
-  have hSs : star S = S := hA.star_rpow _
+  have hSs : star S = S := isHermitian_rpow _ _
   have hSA : S * 1 * S = A := by rw [Matrix.mul_one]; exact hA.rpow_half_mul_rpow_half
   have hSB : S * C * S = B := by
     have h1 : S * A ^ (-(1 / 2) : ℝ) = 1 := hA.rpow_mul_rpow_neg _
@@ -243,7 +247,7 @@ theorem geomMeanDerivLeft_sandwich_log {A B : Matrix n n ℂ} (hA : A.PosDef) (h
     ((hC.hasDerivAt_rpow_exponent 0).const_mul _).mul_const _
   have hX0 : X 0 = A := by simp only [X, hC.rpow_zero]; exact hSA
   have hXh : ∀ δ, (X δ).IsHermitian := fun δ => by
-    simp only [X, IsHermitian, conjTranspose_mul, (hC.rpow_isHermitian δ).eq]
+    simp only [X, IsHermitian, conjTranspose_mul, (isHermitian_rpow _ δ).eq]
     rw [show Sᴴ = S from hSs, Matrix.mul_assoc]
   have h1 := hasDerivAt_geomMean_of_hasDerivAt hp hX (hasDerivAt_const (0 : ℝ) B) hXh
     (fun _ => hB.isHermitian) (hX0 ▸ hA) hB

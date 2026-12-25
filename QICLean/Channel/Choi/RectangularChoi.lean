@@ -3,16 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.Matrix.StdBasis
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Channel.Basic
 import QICLean.Algebra.Matrix.MatrixAux
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.LinearAlgebra.Matrix.StdBasis
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Rectangular Choi matrices and a Hilbert--Schmidt rank estimate
 
 This file contains the algebraic estimate used in
-`https://sirui-lu.com/TNLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf`.  For a linear map
+`https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf`.  For a linear map
 `L : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ`, it defines the unnormalized Choi matrix in the
 natural `α × β` ordering and proves its Frobenius Parseval identity.  It also proves that
 the squared Frobenius norm is at most `finrank ℂ L.range` whenever `L` is a
@@ -33,12 +38,16 @@ The argument is independent of positivity and channel normalization.
 
 ## Main results
 
+- `Matrix.isCPMap_iff_rectangularChoi_posSemidef`: complete positivity as positivity of the
+  rectangular Choi matrix
 - `Matrix.inner_single_gramReshuffle_single`
 - `Matrix.gramReshuffleMatrix_norm_sq_eq_rectangularChoi_norm_sq`
 - `Matrix.rectangularChoi_frobenius_parseval`
 - `Matrix.rectangularChoi_frobenius_parseval_matrix_units`
 - `Matrix.rectangularChoi_frobenius_sq_le_finrank_range`
 -/
+
+@[expose] public section
 
 open scoped ComplexConjugate ComplexOrder Matrix.Norms.Frobenius
 
@@ -88,6 +97,58 @@ theorem rectangularChoi_apply
     (L : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ) (i j : α) (a b : β) :
     rectangularChoi L (i, a) (j, b) = L (single i j 1) a b := by
   rw [rectangularChoi, linearMapMatrix_apply]
+
+/-- `Matrix.rectangularChoi` is additive. -/
+@[simp]
+theorem rectangularChoi_add
+    (Φ Ψ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ) :
+    rectangularChoi (Φ + Ψ) = rectangularChoi Φ + rectangularChoi Ψ := by
+  ext ⟨i, a⟩ ⟨j, b⟩
+  simp [rectangularChoi_apply]
+
+/-- `Matrix.rectangularChoi` commutes with subtraction. -/
+@[simp]
+theorem rectangularChoi_sub
+    (Φ Ψ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ) :
+    rectangularChoi (Φ - Ψ) = rectangularChoi Φ - rectangularChoi Ψ := by
+  ext ⟨i, a⟩ ⟨j, b⟩
+  simp [rectangularChoi_apply]
+
+/-- Positivity of the unnormalized rectangular Choi matrix characterizes complete positivity on
+arbitrary finite matrix algebras, including empty input or output spaces. -/
+theorem isCPMap_iff_rectangularChoi_posSemidef
+    (Φ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ) :
+    IsCPMap Φ ↔ (rectangularChoi Φ).PosSemidef := by
+  classical
+  have hsum {r : ℕ} (A : Fin r → Matrix β α ℂ) (i j : α) (a b : β) :
+      (∑ k, A k * single i j (1 : ℂ) * (A k)ᴴ) a b =
+        (∑ k, vecMulVec (fun p : α × β ↦ A k p.2 p.1) (star fun p ↦ A k p.2 p.1))
+          (i, a) (j, b) := by
+    rw [Matrix.sum_apply, Matrix.sum_apply]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    simp [Matrix.mul_apply, Matrix.single_apply, Matrix.vecMulVec_apply, ite_and]
+  constructor
+  · rintro ⟨r, A, hA⟩
+    have hchoi : rectangularChoi Φ =
+        ∑ k, vecMulVec (fun p : α × β ↦ A k p.2 p.1) (star fun p ↦ A k p.2 p.1) := by
+      ext ⟨i, a⟩ ⟨j, b⟩
+      rw [rectangularChoi_apply, hA, hsum]
+    exact hchoi ▸ posSemidef_sum _ fun k _ ↦ posSemidef_vecMulVec_self_star _
+  · intro hJ
+    obtain ⟨r, v, hv⟩ := posSemidef_iff_eq_sum_vecMulVec.mp hJ
+    let K : Fin r → Matrix β α ℂ := fun k ↦ .of fun a i ↦ v k (i, a)
+    refine ⟨r, K, fun X ↦ ?_⟩
+    induction X using Matrix.induction_on' with
+    | h_zero => simp
+    | h_add p q hp hq =>
+      simp only [map_add, hp, hq, Matrix.mul_add, Matrix.add_mul, Finset.sum_add_distrib]
+    | h_std_basis i j z =>
+      have h : Φ (single i j 1) = ∑ k, K k * single i j (1 : ℂ) * (K k)ᴴ := by
+        ext a b
+        rw [← rectangularChoi_apply, hv]
+        exact (hsum K i j a b).symm
+      rw [← mul_one z, ← smul_eq_mul, ← smul_single, map_smul, h, Finset.smul_sum]
+      simp only [Matrix.mul_smul, Matrix.smul_mul]
 
 /-- The algebraic matrix of the reshuffling \(J(\Phi)_{(c,e),(a,b)} \mapsto R(\Phi)_{(b,a),(e,c)}\).
 Its `toEuclideanCLM` image is `gramReshuffle`. -/
@@ -203,11 +264,6 @@ def IsHilbertSchmidtContraction
     (L : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ) : Prop :=
   ∀ X, (trace ((L X)ᴴ * L X)).re ≤ (trace (Xᴴ * X)).re
 
-private theorem star_dotProduct_self_re_eq_sum_norm_sq
-    {ι : Type*} [Fintype ι] (x : ι → ℂ) :
-    (star x ⬝ᵥ x).re = ∑ i, ‖x i‖ ^ 2 := by
-  simp [dotProduct, Complex.sq_norm, ← Complex.normSq_eq_conj_mul_self]
-
 private theorem trace_gram_re_le_rank_of_contraction
     {m n : Type*} [Fintype m] [Fintype n]
     (A : Matrix m n ℂ)
@@ -268,7 +324,7 @@ private theorem trace_gram_re_le_rank_of_contraction
 
 /-- A Hilbert--Schmidt contraction has squared Choi Frobenius norm at most the
 dimension of its range.  This is the algebraic estimate used in
-`https://sirui-lu.com/TNLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf`. -/
+`https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf`. -/
 theorem rectangularChoi_frobenius_sq_le_finrank_range
     (L : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ)
     (hL : IsHilbertSchmidtContraction L) :
@@ -286,8 +342,8 @@ theorem rectangularChoi_frobenius_sq_le_finrank_range
       rw [← hx]
       simpa [A, linearMapMatrix, bα, bβ] using
         LinearMap.toMatrix_mulVec_repr bα bβ L X
-    rw [hAx, star_dotProduct_self_re_eq_sum_norm_sq,
-      star_dotProduct_self_re_eq_sum_norm_sq]
+    rw [hAx, dotProduct_star_self_re,
+      dotProduct_star_self_re]
     have hout :
         ∑ p : β × β, ‖(bβ.repr (L X)) p‖ ^ 2 =
           (trace ((L X)ᴴ * L X)).re := by
@@ -316,5 +372,24 @@ theorem rectangularChoi_frobenius_sq_le_finrank_range
   have hto : Matrix.toLin bα bβ A = L := by
     simp [A, linearMapMatrix, bα, bβ]
   rw [hto]
+
+/-- The Choi matrix of the operator-Schmidt reshaping is the original
+bipartite matrix in the natural input--output ordering. -/
+theorem rectangularChoi_operatorSchmidtMap
+    (ρ : Matrix (α × β) (α × β) ℂ) :
+    rectangularChoi (operatorSchmidtMap ρ) = ρ := by
+  ext ⟨i, a⟩ ⟨j, b⟩
+  rw [rectangularChoi_apply, operatorSchmidtMap_apply]
+  simp only [Matrix.sum_apply, Matrix.smul_apply]
+  rw [Fintype.sum_prod_type]
+  rw [Finset.sum_eq_single i]
+  · rw [Finset.sum_eq_single j]
+    · simp [operatorBlock]
+    · intro k _ hkj
+      simp [Matrix.single, Ne.symm hkj]
+    · simp
+  · intro k _ hki
+    simp [Matrix.single, Ne.symm hki]
+  · simp
 
 end Matrix

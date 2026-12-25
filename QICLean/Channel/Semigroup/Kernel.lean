@@ -3,12 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Semigroup.Basic
-import QICLean.Channel.Basic
-import Mathlib.Analysis.Calculus.Deriv.Mul
+module
+
+public import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
+public import QICLean.Channel.Semigroup.Basic
+public import QICLean.Analysis.Order.DensityMatrix
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.Topology.Algebra.Module.Spaces.CompactConvergenceCLM
-import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
 
 /-!
 # Kernel / fixed-point connections for semigroup generators
@@ -44,8 +46,10 @@ These statements are the semigroup-side kernel/fixed-point connections needed fo
 Wolf Chapter 7.
 -/
 
+@[expose] public section
+
 open scoped Matrix Matrix.Norms.Operator ComplexOrder BigOperators NNReal TNOperatorSpace
-open Matrix Finset NormedSpace TNLean
+open Matrix Finset NormedSpace
 
 noncomputable section
 
@@ -88,108 +92,8 @@ nonnegative time. -/
 theorem expSemigroup_apply_eq_self_of_generator_apply_eq_zero
     (L : Mat →ₗ[ℂ] Mat) {X : Mat} (hX : L X = 0) :
     ∀ t : ℝ, 0 ≤ t → expSemigroup L t X = X := by
-  let : AddCommGroup Mat := Matrix.linftyOpNormedAddCommGroup.toAddCommGroup
-  let : NormedAddCommGroup Mat := Matrix.linftyOpNormedAddCommGroup
-  let : Module ℝ Mat :=
-    (TNOperatorSpace.instNormedSpaceRealMatrixComplex (Fin D)).toModule
-  let : TopologicalSpace Mat := PseudoMetricSpace.toUniformSpace.toTopologicalSpace
-  let : NormedSpace ℝ Mat :=
-    TNOperatorSpace.instNormedSpaceRealMatrixComplex (Fin D)
-  let : ContinuousSMul ℝ Mat := inferInstance
   intro t _ht
-  have hdiff :
-      @Differentiable ℝ _ ℝ _ _ _ Mat
-        Matrix.linftyOpNormedAddCommGroup.toAddCommGroup
-        (TNOperatorSpace.instNormedSpaceRealMatrixComplex (Fin D)).toModule
-        PseudoMetricSpace.toUniformSpace.toTopologicalSpace
-        (fun u : ℝ => expSemigroup L u X) := by
-    intro u
-    exact @HasDerivAt.differentiableAt ℝ _ Mat
-      Matrix.linftyOpNormedAddCommGroup
-      (TNOperatorSpace.instNormedSpaceRealMatrixComplex (Fin D))
-      (f := fun u : ℝ => expSemigroup L u X) (f' := (expSemigroup L u) (L X)) (x := u)
-      (hasDerivAt_expSemigroup_apply (L := L) X u)
-  have hderiv :
-      ∀ u : ℝ,
-        @deriv ℝ _ Mat
-          Matrix.linftyOpNormedAddCommGroup.toAddCommGroup
-          (TNOperatorSpace.instNormedSpaceRealMatrixComplex (Fin D)).toModule
-          PseudoMetricSpace.toUniformSpace.toTopologicalSpace
-          (fun s : ℝ => expSemigroup L s X) u = 0 := by
-    intro u
-    have hu :
-        @HasDerivAt ℝ _ Mat
-          Matrix.linftyOpNormedAddCommGroup.toAddCommGroup
-          (TNOperatorSpace.instNormedSpaceRealMatrixComplex (Fin D)).toModule
-          PseudoMetricSpace.toUniformSpace.toTopologicalSpace
-          (inferInstance : ContinuousSMul ℝ Mat)
-          (fun u : ℝ => expSemigroup L u X) 0 u := by
-      simpa [hX] using (hasDerivAt_expSemigroup_apply (L := L) X u)
-    exact @HasDerivAt.deriv ℝ _ Mat
-      Matrix.linftyOpNormedAddCommGroup
-      (TNOperatorSpace.instNormedSpaceRealMatrixComplex (Fin D))
-      (f := fun u : ℝ => expSemigroup L u X) (f' := 0) (x := u) hu
-  have hconst := @is_const_of_deriv_eq_zero ℝ Mat _
-    Matrix.linftyOpNormedAddCommGroup
-    (TNOperatorSpace.instNormedSpaceRealMatrixComplex (Fin D))
-    (f := fun u : ℝ => expSemigroup L u X) hdiff hderiv 0 t
-  simpa [expSemigroup_zero] using hconst.symm
-
-/-- If `X` is fixed by `exp(tL)` for every `t ≥ 0`, then `L X = 0`. -/
-theorem generator_apply_eq_zero_of_expSemigroup_apply_eq_self
-    (L : Mat →ₗ[ℂ] Mat) {X : Mat}
-    (hX : ∀ t : ℝ, 0 ≤ t → expSemigroup L t X = X) :
-    L X = 0 := by
-  have hd₁ :
-      @HasDerivWithinAt ℝ _ Mat
-        Matrix.linftyOpNormedAddCommGroup.toAddCommGroup
-        (TNOperatorSpace.instNormedSpaceRealMatrixComplex (Fin D)).toModule
-        PseudoMetricSpace.toUniformSpace.toTopologicalSpace
-        (inferInstance : ContinuousSMul ℝ Mat)
-        (fun u : ℝ => expSemigroup L u X) (L X) (Set.Ici 0) 0 := by
-    have hAt :
-        @HasDerivAt ℝ _ Mat
-          Matrix.linftyOpNormedAddCommGroup.toAddCommGroup
-          (TNOperatorSpace.instNormedSpaceRealMatrixComplex (Fin D)).toModule
-          PseudoMetricSpace.toUniformSpace.toTopologicalSpace
-          (inferInstance : ContinuousSMul ℝ Mat)
-          (fun u : ℝ => expSemigroup L u X) (L X) 0 := by
-      simpa [expSemigroup_zero] using hasDerivAt_expSemigroup_apply (L := L) X 0
-    exact @HasDerivAt.hasDerivWithinAt ℝ _ Mat
-      Matrix.linftyOpNormedAddCommGroup
-      (TNOperatorSpace.instNormedSpaceRealMatrixComplex (Fin D))
-      (f := fun u : ℝ => expSemigroup L u X) (f' := L X) (x := 0) (s := Set.Ici 0)
-      hAt
-  have hd₂' :
-      @HasDerivWithinAt ℝ _ Mat
-        Matrix.linftyOpNormedAddCommGroup.toAddCommGroup
-        (TNOperatorSpace.instNormedSpaceRealMatrixComplex (Fin D)).toModule
-        PseudoMetricSpace.toUniformSpace.toTopologicalSpace
-        (inferInstance : ContinuousSMul ℝ Mat)
-        (fun _ : ℝ => X) 0 (Set.Ici 0) 0 := by
-    exact @HasDerivAt.hasDerivWithinAt ℝ _ Mat
-      Matrix.linftyOpNormedAddCommGroup
-      (TNOperatorSpace.instNormedSpaceRealMatrixComplex (Fin D))
-      (f := fun _ : ℝ => X) (f' := 0) (x := 0) (s := Set.Ici 0)
-      (hasDerivAt_const (x := 0) (c := X))
-  have hd₂ :
-      @HasDerivWithinAt ℝ _ Mat
-        Matrix.linftyOpNormedAddCommGroup.toAddCommGroup
-        (TNOperatorSpace.instNormedSpaceRealMatrixComplex (Fin D)).toModule
-        PseudoMetricSpace.toUniformSpace.toTopologicalSpace
-        (inferInstance : ContinuousSMul ℝ Mat)
-        (fun u : ℝ => expSemigroup L u X) 0 (Set.Ici 0) 0 :=
-    hd₂'.congr (fun u hu => hX u hu) (by simp [expSemigroup_zero])
-  exact (uniqueDiffWithinAt_Ici 0).eq_deriv _ hd₁ hd₂
-
-/-- Kernel elements of `L` are exactly the matrices fixed by `exp(tL)` for every
-nonnegative time. -/
-theorem generator_apply_eq_zero_iff_expSemigroup_fixed_nonneg
-    (L : Mat →ₗ[ℂ] Mat) (X : Mat) :
-    L X = 0 ↔ ∀ t : ℝ, 0 ≤ t → expSemigroup L t X = X := by
-  constructor
-  · exact expSemigroup_apply_eq_self_of_generator_apply_eq_zero L
-  · exact generator_apply_eq_zero_of_expSemigroup_apply_eq_self L
+  simpa using expSemigroup_apply_eigenvector L X 0 (by simpa using hX) t
 
 /-- If the integral factor in
 `exp(tL) - 1 = (∫ s in 0..t, exp(sL)) L` is invertible, then the fixed-point
@@ -201,31 +105,13 @@ theorem expSemigroup_fixedPoint_iff_generator_apply_eq_zero_of_intervalIntegral_
         0 t MeasureTheory.volume))
     (X : Mat) :
     expSemigroup L t X = X ↔ L X = 0 := by
-  let L' : MatrixCLM (Fin D) := endEquiv L
-  let P : MatrixCLM (Fin D) :=
-    intervalIntegral (fun s : ℝ => expSemigroupCLM L' s)
-      0 t MeasureTheory.volume
-  have hP_unit' : IsUnit P := by
-    simpa [P, L'] using hP_unit
-  have hP_injective : Function.Injective P :=
-    (ContinuousLinearMap.isUnit_iff_bijective.mp hP_unit').1
-  constructor
-  · intro hX
-    have hX' : expSemigroupCLM L' t X = X := by
-      change endEquiv (expSemigroup L t) X = X
-      rw [expSemigroup_toCLM]
-      exact hX
-    have hzero : (expSemigroupCLM L' t - 1) X = 0 := by
-      simpa using sub_eq_zero.mpr hX'
-    rw [expSemigroupCLM_sub_one_eq_intervalIntegral_mul] at hzero
-    have hPLX : P (L' X) = 0 := by
-      simpa [P] using hzero
-    have hLX' : L' X = 0 := by
-      apply hP_injective
-      simpa using hPLX
-    exact hLX'
-  · intro hLX
-    exact expSemigroup_apply_eq_self_of_generator_apply_eq_zero L hLX t ht
+  refine ⟨fun hX ↦ ?_,
+    fun hLX ↦ expSemigroup_apply_eq_self_of_generator_apply_eq_zero L hLX t ht⟩
+  have hzero := congrArg (fun A : MatrixCLM (Fin D) ↦ A X)
+    (expSemigroupCLM_sub_one_eq_intervalIntegral_mul (endEquiv L) t)
+  rw [← expSemigroup_toCLM] at hzero
+  exact (ContinuousLinearMap.isUnit_iff_bijective.mp hP_unit).1
+    ((hzero.symm.trans (sub_eq_zero.2 hX)).trans (map_zero _).symm)
 
 /-- For every finite-dimensional generator `L`, there is a `δ > 0` such
 that the fixed-point space of `exp(tL)` is exactly `ker L` whenever
@@ -248,7 +134,7 @@ theorem exists_pos_forall_lt_expSemigroup_fixedPoint_iff_generator_apply_eq_zero
       (expSemigroupCLM_zero L') (expSemigroupCLM_continuous L')
   refine ⟨δ, hδ, fun t ht htδ X => ?_⟩
   exact expSemigroup_fixedPoint_iff_generator_apply_eq_zero_of_intervalIntegral_isUnit
-    L t ht.le (by simpa [L'] using hP_unit t ht htδ) X
+    L t ht.le (hP_unit t ht htδ) X
 
 /-- For every finite-dimensional generator `L`, there is a positive time `t₀`
 at which the fixed-point space of `exp(t₀L)` is exactly `ker L`. -/
@@ -259,6 +145,22 @@ theorem exists_pos_expSemigroup_fixedPoint_iff_generator_apply_eq_zero
   obtain ⟨δ, hδ, hfix⟩ :=
     exists_pos_forall_lt_expSemigroup_fixedPoint_iff_generator_apply_eq_zero L
   exact ⟨δ / 2, by positivity, hfix (δ / 2) (by positivity) (by linarith)⟩
+
+/-- If `X` is fixed by `exp(tL)` for every `t ≥ 0`, then `L X = 0`. -/
+theorem generator_apply_eq_zero_of_expSemigroup_apply_eq_self
+    (L : Mat →ₗ[ℂ] Mat) {X : Mat}
+    (hX : ∀ t : ℝ, 0 ≤ t → expSemigroup L t X = X) :
+    L X = 0 := by
+  obtain ⟨t, ht, h⟩ := exists_pos_expSemigroup_fixedPoint_iff_generator_apply_eq_zero L
+  exact (h X).1 (hX t ht.le)
+
+/-- Kernel elements of `L` are exactly the matrices fixed by `exp(tL)` for every
+nonnegative time. -/
+theorem generator_apply_eq_zero_iff_expSemigroup_fixed_nonneg
+    (L : Mat →ₗ[ℂ] Mat) (X : Mat) :
+    L X = 0 ↔ ∀ t : ℝ, 0 ≤ t → expSemigroup L t X = X :=
+  ⟨expSemigroup_apply_eq_self_of_generator_apply_eq_zero L,
+    generator_apply_eq_zero_of_expSemigroup_apply_eq_self L⟩
 
 /-- Kernel elements of `L` are exactly the matrices fixed by a semigroup family
 `T` identified with `expSemigroup L` on nonnegative times. -/

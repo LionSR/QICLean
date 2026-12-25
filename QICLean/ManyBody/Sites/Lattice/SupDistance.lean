@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Plane
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Plane
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Ring
 
 /-!
 # Sup-norm distance in the square lattice and depth relative to a finite set
@@ -52,6 +54,8 @@ at most `|T| + n L` points, and so has every set of sites of a domain of depth a
   the variation of the depth in a sampling window).
 -/
 
+@[expose] public section
+
 namespace ManyBody
 
 /-! ### The sup-norm distance -/
@@ -86,10 +90,6 @@ theorem supDist_triangle (x y z : ℤ × ℤ) : supDist x z ≤ supDist x y + su
   simp only [supDist]
   omega
 
-/-- The sup-norm distance is invariant under a common translation. -/
-@[simp] theorem supDist_add_right (x y c : ℤ × ℤ) : supDist (x + c) (y + c) = supDist x y := by
-  simp only [supDist, Prod.fst_add, Prod.snd_add, add_sub_add_right_eq_sub]
-
 /-- The sup-norm distance is bounded by the lattice path distance. -/
 theorem supDist_le_latticeL1Distance (a b : ℤ × ℤ) : supDist a b ≤ latticeL1Distance a b := by
   simp only [supDist, latticeL1Distance]
@@ -98,7 +98,7 @@ theorem supDist_le_latticeL1Distance (a b : ℤ × ℤ) : supDist a b ≤ lattic
 /-- A walk of length at most `R` in an induced domain moves its endpoints by sup-norm distance
 at most `R`. -/
 theorem supDist_le_of_walk {Λ : Finset (ℤ × ℤ)} {x y : ↥Λ} {R : ℕ}
-    (p : (planeDomainGraph Λ).Walk x y) (hp : p.length ≤ R) : supDist x.1 y.1 ≤ R :=
+    (p : (planeDomainGraph Λ).Walk x y) (hp : p.length ≤ R) : supDist x.val y.val ≤ R :=
   (supDist_le_latticeL1Distance _ _).trans
     ((latticeL1Distance_le_walk_length Subtype.val
       (fun _ _ ↦ latticeL1Distance_le_one_of_planeDomainGraph_adj) p).trans hp)

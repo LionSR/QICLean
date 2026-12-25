@@ -3,10 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.DecomposablePPT
-import QICLean.Channel.Entanglement.DecomposableWitness
+module
+
+public import QICLean.Channel.Entanglement.DecomposableWitness
+import QICLean.Channel.Positive.PositiveSkolemNoether
 import QICLean.Channel.Entanglement.PositiveMapDetection
 import QICLean.Channel.Schwarz.PositiveMapProperties
+import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Channel.Entanglement.EntanglementWitness
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # PPT entangled states and indecomposable positive maps
@@ -44,6 +51,8 @@ first tensor factor.
   *Optimization of entanglement witnesses*, Theorem 3,
   arXiv:quant-ph/0005014v3.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.Frobenius
 
@@ -83,7 +92,7 @@ private theorem isDecomposablePositiveMap_zero :
     IsDecomposablePositiveMap
       (0 : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) := by
   have hzeroCP :
-      IsKrausCP
+      IsCPMap
         (0 : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) := by
     refine ⟨0, fun i ↦ Fin.elim0 i, ?_⟩
     intro X
@@ -344,7 +353,7 @@ theorem IsIndecomposablePositiveMap.exists_isPPT_not_isSeparable
       IsNPositiveMap.choiMatrix_quadraticForm_nonneg_of_hasSchmidtRankLE_rectangular
         (isNPositiveMap_one_iff_isPositiveMap.mpr hT.1.traceAdjointMap) hψ
     rw [show W₀ = ChoiRectangular.choiMatrix (traceAdjointMap T) from rfl,
-      ChoiJamiolkowski.trace_mul_vecMulVec_eq_dotProduct]
+      trace_mul_vecMulVec_star]
     exact (Complex.nonneg_iff.mp hquad).1
   let W := (((W₀.trace.re)⁻¹ : ℝ) : ℂ) • W₀
   have hW : W.IsHermitian :=

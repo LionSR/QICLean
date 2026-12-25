@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
-import QICLean.Channel.Schwarz.Basic
-import Mathlib.Analysis.Normed.Operator.CompleteCodomain
+module
+
+public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
 import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import QICLean.Kraus.Transfer
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Spectral.Radius.PowerDecay
+import Mathlib.Analysis.Normed.Operator.CompleteCodomain
 
 /-!
 # Primitive fixed points of finite Kraus families
@@ -45,6 +47,8 @@ Moved from TNLean, `TNLean/MPS/Transfer/Primitivity/PrimitiveFixedPoint.lean`,
 (Apache-2.0).
 -/
 
+@[expose] public section
+
 open scoped Matrix Matrix.Norms.Operator ComplexOrder BigOperators
 open Matrix
 
@@ -59,7 +63,7 @@ of the rank-one fixed-point projection has spectral radius strictly smaller than
 The field names, order, and displayed normalization equality are part of this structure's
 public interface. In particular, the normalization is displayed as
 $\sum_i K_i^\dagger K_i = I$ rather than through an equivalent predicate. -/
-structure HasComplementaryFixedPointGap {ι : Type*} [Fintype ι] {D : ℕ} [NeZero D]
+structure HasComplementaryFixedPointGap {ι : Type*} [Fintype ι] {D : ℕ}
     (K : ι → Matrix (Fin D) (Fin D) ℂ)
     (ρ : Matrix (Fin D) (Fin D) ℂ) : Prop where
   /-- Trace-preserving Kraus normalization: $\sum_i K_i^\dagger K_i = I$. -/
@@ -82,11 +86,11 @@ structure HasComplementaryFixedPointGap {ι : Type*} [Fintype ι] {D : ℕ} [NeZ
 
 /-- A finite Kraus family has a primitive fixed point if some matrix witnesses a
 complementary fixed-point gap. -/
-def HasPrimitiveFixedPoint {ι : Type*} [Fintype ι] {D : ℕ} [NeZero D]
+def HasPrimitiveFixedPoint {ι : Type*} [Fintype ι] {D : ℕ}
     (K : ι → Matrix (Fin D) (Fin D) ℂ) : Prop :=
   ∃ ρ, HasComplementaryFixedPointGap K ρ
 
-variable {ι : Type*} [Fintype ι] {D : ℕ} [NeZero D]
+variable {ι : Type*} [Fintype ι] {D : ℕ}
 variable {K : ι → Matrix (Fin D) (Fin D) ℂ}
 variable {ρ : Matrix (Fin D) (Fin D) ℂ}
 
@@ -185,7 +189,7 @@ then every one-modulus eigenvalue of $E_K$ is equal to one.
   peripheral-spectrum primitivity of `Kraus.mapLM K`.
 -/
 
-variable {ι : Type*} [Fintype ι] {D : ℕ} [NeZero D]
+variable {ι : Type*} [Fintype ι] {D : ℕ}
 variable {K : ι → Matrix (Fin D) (Fin D) ℂ}
 variable {ρ : Matrix (Fin D) (Fin D) ℂ}
 
@@ -264,20 +268,20 @@ variable {ι : Type*} [Fintype ι] {D : ℕ}
  to its rank-one fixed-point projection. Source: Nachtergaele,
 arXiv:cond-mat/9410110, equations (3.1)--(3.2b) and Section 6. -/
 theorem Kraus.HasComplementaryFixedPointGap.transferMap_pow_tendsto_fixedPointProj
-    [NeZero D] {A : ι → Matrix (Fin D) (Fin D) ℂ} {ρ : Matrix (Fin D) (Fin D) ℂ}
+    {A : ι → Matrix (Fin D) (Fin D) ℂ} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) :
     let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin D) (Fin D) ℂ)
-    Tendsto (fun n : ℕ => Φ ((Kraus.transferMap A) ^ n)) atTop
+    Tendsto (fun n : ℕ => Φ ((Kraus.mapLM A) ^ n)) atTop
       (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero))) := by
   let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin D) (Fin D) ℂ)
   have hlim : Tendsto (fun n : ℕ => Φ (fixedPointProj ρ hP.trace_ne_zero) +
-      (Φ (Kraus.transferMap A - fixedPointProj ρ hP.trace_ne_zero)) ^ n) atTop
+      (Φ (Kraus.mapLM A - fixedPointProj ρ hP.trace_ne_zero)) ^ n) atTop
       (nhds (Φ (fixedPointProj ρ hP.trace_ne_zero) + 0)) :=
     tendsto_const_nhds.add hP.complement_pow_tendsto_zero
   simp only [add_zero] at hlim
   apply hlim.congr'
   filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
-  rw [pow_eq_fixedPointProj_add_compl_pow (Kraus.transferMap A) hP.trace_ne_zero
+  rw [pow_eq_fixedPointProj_add_compl_pow (Kraus.mapLM A) hP.trace_ne_zero
     (Kraus.isTracePreservingMap_mapLM_of_isTP A hP.norm) hP.fixedPoint_is_fixed hn,
     map_add, map_pow]
 

@@ -3,8 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.PortAdaptive
-import QICLean.Circuit.Compile.QCccPort
+module
+
+public import QICLean.Circuit.Compile.PortAdaptive
+public import QICLean.Circuit.Compile.QCccPort
+public import QICLean.Circuit.Model.QCcc
+import QICLean.Algebra.Matrix.KroneckerEmbed
+import QICLean.Circuit.Model.Channel
+import QICLean.Circuit.Model.QCccOneRound
+import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
 
 /-!
 # Fixed-order bounded adaptive protocols and converse `QCcc` embedding
@@ -26,7 +33,6 @@ Forward compilation into `(K + 1)`-block `QCcc` on `Geometry.portRing N (2 * m +
 
 * `QuantumCircuit.IsOrderedBoundedSequentialControl`, `QuantumCircuit.IsOrderedBoundedQCccBlock`,
   `QuantumCircuit.IsOrderedBoundedAdaptiveProtocol`,
-  `QuantumCircuit.IsOrderedBoundedAdaptiveApproxConversion`,
   `QuantumCircuit.IsOrderedBoundedAdaptiveAsymptoticConversion`,
   `QuantumCircuit.IsOrderedBoundedAdaptivePhaseEquivalent`.
 * `QuantumCircuit.IsSequentialSiteLOCC.isOrderedBoundedSequentialControl`,
@@ -44,6 +50,8 @@ Forward compilation into `(K + 1)`-block `QCcc` on `Geometry.portRing N (2 * m +
 * Piroli, Styliaris and Cirac, arXiv:2103.13367, main text ("Quantum circuits and LOCC",
   "State transformations with QC and LOCC", "Phases of matter").
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Filter Topology
 open scoped BigOperators Kronecker
@@ -66,40 +74,6 @@ theorem map_step_const {X Y Z : S → Type}
   ext1 ρ
   simp [Circuit.map_step, Circuit.ofLayer, Circuit.map_done, map_sum]
 
-/-- Index equivalence identifying the branches of `singleSiteMeasureLayer Γ s₀` with `Y s₀`. -/
-def singleSiteMeasureLayerIndexEquiv {Y : S → Type} [∀ s, Fintype (Y s)]
-    [∀ s, DecidableEq (Y s)] (s₀ : S) :
-    (singleSiteMeasureLayer (Y := Y) Γ s₀).Index ≃ Y s₀ where
-  toFun i := cast (by
-    change KrausFamily.Index (if s₀ = s₀ then KrausFamily.measure (Y s₀) else KrausFamily.single 1)
-      = Y s₀; simp only [↓reduceIte]; rfl)
-    (i.2 ⟨s₀, by simp [singleSiteMeasureLayer, Layer.ofOnsite]⟩)
-  invFun y :=
-    (fun b ↦ absurd b.property (Finset.notMem_empty _),
-     fun ⟨s, _⟩ ↦ if h : s = s₀ then
-       cast (by
-         subst h
-         change Y s = KrausFamily.Index
-           (if s = s then KrausFamily.measure (Y s) else KrausFamily.single 1)
-         simp only [↓reduceIte]; rfl) y
-     else
-       cast (by
-         change PUnit = KrausFamily.Index
-           (if s = s₀ then KrausFamily.measure (Y s) else KrausFamily.single 1)
-         simp only [h, ↓reduceIte]; rfl) PUnit.unit)
-  left_inv i := by
-    refine Prod.ext (funext fun b ↦ absurd b.property (Finset.notMem_empty _))
-      (funext fun ⟨s, hs⟩ ↦ ?_)
-    by_cases h : s = s₀
-    · subst h; simp only [↓reduceDIte]; exact cast_cast _ _ _
-    · simp only [h, ↓reduceDIte]
-      have : Subsingleton (((singleSiteMeasureLayer (Y := Y) Γ s₀).onsite ⟨s, hs⟩).Index) := by
-        change Subsingleton (KrausFamily.Index
-          (if s = s₀ then KrausFamily.measure (Y s) else KrausFamily.single 1))
-        simp only [h, ↓reduceIte]; exact inferInstanceAs (Subsingleton PUnit)
-      exact Subsingleton.elim _ _
-  right_inv y := by simp only [↓reduceDIte]; exact cast_cast _ _ _
-
 /-- Each Kraus operator of `singleSiteMeasureLayer Γ s₀` is the rank-`1` computational-basis
 projector at `s₀` corresponding to `singleSiteMeasureLayerIndexEquiv s₀ i`. -/
 theorem singleSiteMeasureLayer_kraus {Y : S → Type} [∀ s, Fintype (Y s)]
@@ -107,25 +81,11 @@ theorem singleSiteMeasureLayer_kraus {Y : S → Type} [∀ s, Fintype (Y s)]
     (singleSiteMeasureLayer (Y := Y) Γ s₀).kraus KrausGate.ev i =
       placeSingleSite s₀ (Matrix.single (singleSiteMeasureLayerIndexEquiv s₀ i)
         (singleSiteMeasureLayerIndexEquiv s₀ i) (1 : ℂ)) := by
-  have hk := Layer.kraus_ofOnsite (Γ := Γ) (G := KrausGate) KrausGate.ev
-    (fun s ↦ if s = s₀ then KrausFamily.measure (Y s) else KrausFamily.single 1) i
-  refine hk.trans ?_
-  rw [placeSingleSite]
-  congr 1; funext s
-  by_cases h : s = s₀
-  · subst h
-    simp only [↓reduceDIte]
-    have key : ∀ (F : KrausFamily (Y s) (Y s)) (hF : F = KrausFamily.measure (Y s))
-        (j : F.Index), F.op j =
-        Matrix.single (cast (congrArg KrausFamily.Index hF) j : Y s)
-          (cast (congrArg KrausFamily.Index hF) j : Y s) (1 : ℂ) := by
-      rintro _ rfl _; rfl
-    exact key _ (ite_eq_left rfl) _
-  · rw [dite_eq_right h]
-    have key : ∀ (F : KrausFamily (Y s) (Y s))
-        (hF : F = KrausFamily.single (1 : Matrix (Y s) (Y s) ℂ)) (j : F.Index), F.op j = 1 := by
-      rintro _ rfl _; rfl
-    exact key _ (ite_eq_right h) _
+  ext y x
+  rw [kraus_singleSiteMeasureLayer, placeSingleSite_single_eq_diagonal, Matrix.diagonal_apply]
+  by_cases h : y = x
+  · subst h; simp
+  · simp [h]
 
 /-- Prepending an onsite unitary layer to a sequential site LOCC circuit preserves its site list. -/
 theorem IsSequentialSiteLOCC.prependOnsiteUnitary {Y : S → Type}
@@ -272,122 +232,53 @@ theorem IsOrderedBoundedSequentialControl.isBoundedSequentialControl {order : Li
       rw [List.toFinset_cons, Finset.erase_insert (List.mem_toFinset.not.mpr hs₀)]
     exact .measure s₀ (by simp) M hM hX Ψ fun m ↦ herase ▸ ih m
 
+/-- The bounded sequential classical controls along some site list fixed in advance. -/
+def orderedControl (N B : ℕ) : SiteMapClass N :=
+  fun _ _ _ _ _ _ Φ ↦ ∃ order : List (Fin N), IsOrderedBoundedSequentialControl N B order Φ
+
+theorem isControlFamily_orderedControl : IsControlFamily orderedControl where
+  mono hB _ _ _ _ _ _ _ := fun ⟨order, h⟩ ↦ ⟨order, h.mono hB⟩
+  id hX := ⟨[], .done List.nodup_nil hX⟩
+  isAdaptiveProtocol := fun ⟨_, h⟩ ↦ h.isBoundedSequentialControl.isAdaptiveProtocol
+
+/-- A control along a fixed list is one whose measurement order may depend on the outcomes. -/
+theorem orderedControl.boundedControl (h : orderedControl N B Φ) : boundedControl N B Φ :=
+  let ⟨_, h⟩ := h
+  h.isBoundedSequentialControl.mono le_rfl (Finset.subset_univ _)
+
 variable (N B) in
 /-- **One fixed-order bounded `QCcc` block on the ring.** -/
-def IsOrderedBoundedQCccBlock (T : ℕ)
+abbrev IsOrderedBoundedQCccBlock (T : ℕ)
     (Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ) : Prop :=
-  ∃ (order : List (Fin N)) (Y : Fin N → Type) (_ : ∀ s, Fintype (Y s)) (_ : ∀ s, DecidableEq (Y s))
-    (Φ_Q : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Y) (Config Y) ℂ)
-    (Φ_C : Matrix (Config Y) (Config Y) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ),
-    order.Nodup ∧ IsBoundedProtocol (Geometry.ring N) B T Φ_Q ∧
-    IsOrderedBoundedSequentialControl N B order Φ_C ∧ Φ = Φ_C ∘ₗ Φ_Q
+  IsControlBlock N B (orderedControl N B) T Φ
 
+variable (N B) in
 /-- **`K`-block fixed-order bounded adaptive protocol on the ring.** -/
-inductive IsOrderedBoundedAdaptiveProtocol (N B : ℕ) :
-    (K T : ℕ) → {X Z : Fin N → Type} →
-    [∀ s, Fintype (X s)] → [∀ s, DecidableEq (X s)] →
-    [∀ s, Fintype (Z s)] → [∀ s, DecidableEq (Z s)] →
-    (Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ) → Prop
-  | zero {T : ℕ} {X Z : Fin N → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-      [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
-      {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ} :
-      IsBoundedProtocol (Geometry.ring N) B T Φ → IsOrderedBoundedAdaptiveProtocol N B 0 T Φ
-  | succ {K T₁ T₂ T : ℕ} {X Y Z : Fin N → Type}
-      [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-      [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-      [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
-      {Φ₁ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Y) (Config Y) ℂ}
-      {Φ₂ : Matrix (Config Y) (Config Y) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ} :
-      IsOrderedBoundedQCccBlock N B T₁ Φ₁ → IsOrderedBoundedAdaptiveProtocol N B K T₂ Φ₂ →
-      T₁ + T₂ ≤ T → IsOrderedBoundedAdaptiveProtocol N B (K + 1) T (Φ₂ ∘ₗ Φ₁)
+abbrev IsOrderedBoundedAdaptiveProtocol (K T : ℕ)
+    (Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ) : Prop :=
+  IsControlProtocol N B (orderedControl N B) K T Φ
 
 theorem IsOrderedBoundedQCccBlock.isBoundedQCccBlock {T : ℕ}
-    (h : IsOrderedBoundedQCccBlock N B T Φ) : IsBoundedQCccBlock N B T Φ := by
-  obtain ⟨_, Y, i₁, i₂, Φ_Q, Φ_C, -, hQ, hC, rfl⟩ := h
-  exact ⟨Y, i₁, i₂, Φ_Q, Φ_C, hQ, hC.isBoundedSequentialControl.mono le_rfl (Finset.subset_univ _),
-    rfl⟩
-
-theorem IsOrderedBoundedQCccBlock.mono {B' T T' : ℕ} (h : IsOrderedBoundedQCccBlock N B T Φ)
-    (hB : B ≤ B') (hT : T ≤ T') : IsOrderedBoundedQCccBlock N B' T' Φ := by
-  obtain ⟨order, Y, i₁, i₂, Φ_Q, Φ_C, hnd, hQ, hC, rfl⟩ := h
-  exact ⟨order, Y, i₁, i₂, Φ_Q, Φ_C, hnd, hQ.mono hB hT, hC.mono hB, rfl⟩
+    (h : IsOrderedBoundedQCccBlock N B T Φ) : IsBoundedQCccBlock N B T Φ :=
+  h.imp (fun _ _ _ _ _ _ _ ↦ orderedControl.boundedControl) le_rfl le_rfl
 
 theorem IsOrderedBoundedAdaptiveProtocol.isBoundedAdaptiveProtocol {K T : ℕ}
-    (h : IsOrderedBoundedAdaptiveProtocol N B K T Φ) : IsBoundedAdaptiveProtocol N B K T Φ := by
-  induction h with
-  | zero hΦ => exact .zero hΦ
-  | succ h₁ _ hsum ih => exact .succ h₁.isBoundedQCccBlock ih hsum
-
-theorem IsOrderedBoundedAdaptiveProtocol.dimension_bounds {K T : ℕ}
-    (h : IsOrderedBoundedAdaptiveProtocol N B K T Φ) :
-    (∀ s, 0 < Nat.card (X s) ∧ Nat.card (X s) ≤ B) ∧
-      ∀ s, 0 < Nat.card (Z s) ∧ Nat.card (Z s) ≤ B := h.isBoundedAdaptiveProtocol.dimension_bounds
-
-theorem IsOrderedBoundedAdaptiveProtocol.isAdaptiveProtocol {K T : ℕ}
-    (h : IsOrderedBoundedAdaptiveProtocol N B K T Φ) : IsAdaptiveProtocol (Geometry.ring N) T Φ :=
-  h.isBoundedAdaptiveProtocol.isAdaptiveProtocol
-
-theorem IsOrderedBoundedAdaptiveProtocol.mono {B' K K' T T' : ℕ}
-    (h : IsOrderedBoundedAdaptiveProtocol N B K T Φ) (hB : B ≤ B') (hK : K ≤ K') (hT : T ≤ T') :
-    IsOrderedBoundedAdaptiveProtocol N B' K' T' Φ := by
-  obtain ⟨dK, rfl⟩ := Nat.exists_eq_add_of_le hK; clear hK
-  have hbase : IsOrderedBoundedAdaptiveProtocol N B' K T' Φ := by
-    clear dK
-    induction h generalizing T' with
-    | zero hΦ => exact .zero (hΦ.mono hB hT)
-    | succ h₁ _ hsum ih => exact .succ (h₁.mono hB le_rfl) (ih le_rfl) (hsum.trans hT)
-  induction dK with
-  | zero => exact hbase
-  | succ dK ih =>
-    have hX' := ih.dimension_bounds.1
-    have hid : IsOrderedBoundedQCccBlock N B' 0
-        (LinearMap.id : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] _) :=
-      ⟨[], X, inferInstance, inferInstance, LinearMap.id, LinearMap.id, List.nodup_nil,
-        IsBoundedProtocol.id hX', .done List.nodup_nil hX', by simp⟩
-    rw [show K + (dK + 1) = (K + dK) + 1 by omega]
-    simpa using IsOrderedBoundedAdaptiveProtocol.succ hid ih (by omega)
-
-theorem IsOrderedBoundedAdaptiveProtocol.comp {K₁ K₂ T₁ T₂ : ℕ}
-    {Φ₁ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Y) (Config Y) ℂ}
-    {Φ₂ : Matrix (Config Y) (Config Y) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (h₁ : IsOrderedBoundedAdaptiveProtocol N B K₁ T₁ Φ₁)
-    (h₂ : IsOrderedBoundedAdaptiveProtocol N B K₂ T₂ Φ₂) :
-    IsOrderedBoundedAdaptiveProtocol N B (K₁ + K₂) (T₁ + T₂) (Φ₂ ∘ₗ Φ₁) := by
-  induction h₁ with
-  | @zero T₁' X₁ Y₁ _ _ _ _ Φ₁' hΦ₁ =>
-    cases h₂ with
-    | zero hΦ₂ => exact .zero (hΦ₁.comp hΦ₂)
-    | @succ K₂' T₂a T₂b T₂' _ Y' _ _ _ _ _ _ _ Φ₂a Φ₂b h₂a h₂b hsum =>
-      obtain ⟨ord, W, iW₁, iW₂, Φ_Q, Φ_C, hnd, hQ, hC, rfl⟩ := h₂a
-      simpa [zero_add, LinearMap.comp_assoc] using IsOrderedBoundedAdaptiveProtocol.succ
-        ⟨ord, W, iW₁, iW₂, Φ_Q ∘ₗ Φ₁', Φ_C, hnd, hΦ₁.comp hQ, hC, by simp⟩ h₂b (by omega)
-  | @succ K₁' T₁a T₁b T₁' _ Y' _ _ _ _ _ _ _ Φ₁a Φ₁b h₁a h₁b hsum ih =>
-    rw [show K₁' + 1 + K₂ = (K₁' + K₂) + 1 by omega, ← LinearMap.comp_assoc]
-    exact .succ h₁a (ih h₂) (by omega)
-
-/-- Approximate conversion by a `K`-block fixed-order bounded adaptive protocol on the ring. -/
-def IsOrderedBoundedAdaptiveApproxConversion (N B K T : ℕ) (ε : ℝ)
-    {X Z : Fin N → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-    [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
-    (ρ : Matrix (Config X) (Config X) ℂ) (σ : Matrix (Config Z) (Config Z) ℂ) : Prop :=
-  ∃ Φ, IsOrderedBoundedAdaptiveProtocol N B K T Φ ∧ rectangularTraceNorm (Φ ρ - σ) ≤ ε
+    (h : IsOrderedBoundedAdaptiveProtocol N B K T Φ) : IsBoundedAdaptiveProtocol N B K T Φ :=
+  h.imp (fun _ _ _ _ _ _ _ ↦ orderedControl.boundedControl) le_rfl le_rfl
 
 section OrderedAsymptotic
 
-variable {X Y Z : ∀ N, Fin N → Type}
+variable {X Z : ∀ N, Fin N → Type}
   [∀ N s, Fintype (X N s)] [∀ N s, DecidableEq (X N s)]
-  [∀ N s, Fintype (Y N s)] [∀ N s, DecidableEq (Y N s)]
   [∀ N s, Fintype (Z N s)] [∀ N s, DecidableEq (Z N s)]
 
 /-- **Uniform-`(B, K)` fixed-order bounded adaptive asymptotic conversion on the ring.**
 Both `B` and `K` are quantified strictly before `N`. Source: arXiv:2103.13367, paragraph
 "Phases of matter". -/
-def IsOrderedBoundedAdaptiveAsymptoticConversion
+abbrev IsOrderedBoundedAdaptiveAsymptoticConversion
     (ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ)
     (σ : ∀ N, Matrix (Config (Z N)) (Config (Z N)) ℂ) : Prop :=
-  ∃ (B K p : ℕ) (C : ℝ) (ε : ℕ → ℝ), 0 ≤ C ∧ Tendsto ε atTop (𝓝 0) ∧
-    ∀ᶠ N : ℕ in atTop, ∃ T : ℕ, (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧
-      IsOrderedBoundedAdaptiveApproxConversion N B K T (ε N) (ρ N) (σ N)
+  IsControlAsymptoticConversion orderedControl ρ σ
 
 /-- **Fixed-order bounded adaptive phase equivalence:** mutual asymptotic conversion. -/
 def IsOrderedBoundedAdaptivePhaseEquivalent
@@ -404,43 +295,7 @@ theorem IsOrderedBoundedAdaptiveAsymptoticConversion.isBoundedAdaptiveAsymptotic
   obtain ⟨B, K, p, C, ε, hC, hε, hev⟩ := h
   refine ⟨B, K, p, C, ε, hC, hε, ?_⟩
   filter_upwards [hev] with N ⟨T, hT, Φ, hΦ, herr⟩
-  exact ⟨T, hT, Φ, hΦ.isBoundedAdaptiveProtocol, herr⟩
-
-theorem IsOrderedBoundedAdaptiveAsymptoticConversion.refl
-    {B : ℕ} (hX : ∀ᶠ N in atTop, ∀ s, 0 < Nat.card (X N s) ∧ Nat.card (X N s) ≤ B)
-    (ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ) :
-    IsOrderedBoundedAdaptiveAsymptoticConversion ρ ρ := by
-  refine ⟨B, 0, 0, 0, fun _ ↦ 0, le_rfl, tendsto_const_nhds, ?_⟩
-  filter_upwards [hX] with N hXN
-  exact ⟨0, by simp, LinearMap.id, .zero (IsBoundedProtocol.id hXN),
-    by simp [rectangularTraceNorm_zero]⟩
-
-theorem IsOrderedBoundedAdaptiveAsymptoticConversion.trans
-    {ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ}
-    {σ : ∀ N, Matrix (Config (Y N)) (Config (Y N)) ℂ}
-    {τ : ∀ N, Matrix (Config (Z N)) (Config (Z N)) ℂ}
-    (h₁ : IsOrderedBoundedAdaptiveAsymptoticConversion ρ σ)
-    (h₂ : IsOrderedBoundedAdaptiveAsymptoticConversion σ τ) :
-    IsOrderedBoundedAdaptiveAsymptoticConversion ρ τ := by
-  obtain ⟨B₁, K₁, p₁, C₁, ε₁, hC₁, hε₁, hN₁⟩ := h₁
-  obtain ⟨B₂, K₂, p₂, C₂, ε₂, hC₂, hε₂, hN₂⟩ := h₂
-  refine ⟨max B₁ B₂, K₁ + K₂, max p₁ p₂, C₁ + C₂, ε₁ + ε₂, add_nonneg hC₁ hC₂,
-    by rw [← add_zero (0 : ℝ)]; exact hε₁.add hε₂, ?_⟩
-  filter_upwards [hN₁, hN₂] with N ⟨T₁, hT₁, Φ₁, hΦ₁, herr₁⟩ ⟨T₂, hT₂, Φ₂, hΦ₂, herr₂⟩
-  refine ⟨T₁ + T₂, ?_, Φ₂ ∘ₗ Φ₁, (hΦ₁.mono (le_max_left B₁ B₂) le_rfl le_rfl).comp
-      (hΦ₂.mono (le_max_right B₁ B₂) le_rfl le_rfl), ?_⟩
-  · have hL : 1 ≤ 1 + Real.log ((N : ℝ) + 1) :=
-      le_add_of_nonneg_right (Real.log_nonneg (by linarith [N.cast_nonneg (α := ℝ)]))
-    push_cast
-    nlinarith [mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL (le_max_left p₁ p₂)) hC₁,
-      mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL (le_max_right p₁ p₂)) hC₂]
-  · obtain ⟨c₂, hc₂, -, rfl⟩ := hΦ₂.isAdaptiveProtocol
-    rw [LinearMap.comp_apply,
-      show c₂.map KrausGate.ev (Φ₁ (ρ N)) - τ N =
-        c₂.map KrausGate.ev (Φ₁ (ρ N) - σ N) + (c₂.map KrausGate.ev (σ N) - τ N) by
-          rw [map_sub]; abel]
-    exact (rectangularTraceNorm_add_le _ _).trans (add_le_add
-      (((c₂.isTP_krausFamily KrausGate.ev hc₂).rectangularTraceNorm_map_le _).trans herr₁) herr₂)
+  exact ⟨T, hT, Φ, IsOrderedBoundedAdaptiveProtocol.isBoundedAdaptiveProtocol hΦ, herr⟩
 
 end OrderedAsymptotic
 
@@ -455,7 +310,8 @@ theorem isOrderedBoundedAdaptivePhaseEquivalent_equivalence {d : ℕ} [NeZero d]
       Eventually.of_forall fun _ _ ↦ ⟨by simpa [Qudits] using NeZero.pos d, by simp [Qudits]⟩
     ⟨.refl hX ρ, .refl hX ρ⟩
   symm h := ⟨h.2, h.1⟩
-  trans h₁ h₂ := ⟨h₁.1.trans h₂.1, h₂.2.trans h₁.2⟩
+  trans h₁ h₂ := ⟨h₁.1.trans isControlFamily_orderedControl h₂.1,
+    h₂.2.trans isControlFamily_orderedControl h₁.2⟩
 
 end OrderedBoundedAdaptive
 
@@ -510,7 +366,7 @@ theorem IsSequentialSiteLOCC.isBoundedSequentialControl {sites : List (Fin N)}
 /-- Every `QCcc` block on `Geometry.ring N` with `D = ∅` is a fixed-order bounded `QCcc` block. -/
 theorem IsQCccBlock.isOrderedBoundedQCccBlock_empty {ℓ : ℕ}
     (h : IsQCccBlock (Geometry.ring N) ∅ B ℓ Φ) : IsOrderedBoundedQCccBlock N B ℓ Φ := by
-  obtain ⟨E, F, _, _, _, _, e₀, u, sites, c, hD, hdim, hu, hub, hd, hnd, hlocc, rfl⟩ := h
+  obtain ⟨E, F, _, _, _, _, e₀, u, sites, c, hD, hdim, hu, hub, hd, -, hlocc, rfl⟩ := h
   have hdim' : u.IsDimBounded Finset.univ B := by simpa using hdim
   have hE1 : ∀ s, Nat.card (E s) = 1 := fun s ↦
     have := (hD s (Finset.notMem_empty s)).1
@@ -539,9 +395,9 @@ theorem IsQCccBlock.isOrderedBoundedQCccBlock_empty {ℓ : ℕ}
           Circuit.depth_comp _ _
       _ = u.depth := by rw [Circuit.depth_ofLayer, qcccPrepareLayer, Layer.depth_ofOnsite, zero_add]
       _ ≤ ℓ := hd
-  exact ⟨sites, fun s ↦ Z s × F s, inferInstance, inferInstance, _, _, hnd, hQ,
-    (hlocc.isOrderedBoundedSequentialControl hZF).comp_left_onsite
-      (fun s ↦ KrausFamily.traceRight (Z s) (F s)) (fun _ ↦ KrausFamily.isTP_traceRight) hZ,
+  exact ⟨fun s ↦ Z s × F s, inferInstance, inferInstance, _, _, hQ,
+    ⟨sites, (hlocc.isOrderedBoundedSequentialControl hZF).comp_left_onsite
+      (fun s ↦ KrausFamily.traceRight (Z s) (F s)) (fun _ ↦ KrausFamily.isTP_traceRight) hZ⟩,
     by simp [qcccTraceLayer, LinearMap.comp_assoc]⟩
 
 /-- Every `QCcc` block on `Geometry.ring N` with `D = ∅` is a bounded `QCcc` block. -/
@@ -559,7 +415,7 @@ theorem IsQCccProtocol.isOrderedBoundedAdaptiveProtocol_empty {k ℓ : ℕ}
   | zero _ => rw [zero_mul]; exact .zero (IsBoundedProtocol.id hX)
   | @succ k' ℓ _ _ _ _ _ _ _ _ _ _ _ h₁ _ ih =>
     have h₁' := h₁.isOrderedBoundedQCccBlock_empty
-    have ⟨_, _, _, _, _, _, _, _, hC, _⟩ := h₁'
+    have ⟨_, _, _, _, _, _, ⟨_, hC⟩, _⟩ := h₁'
     exact .succ h₁' (ih hC.dimension_bounds.2) (by rw [Nat.succ_mul]; omega)
 
 /-- Every `k`-block `QCcc` protocol on `Geometry.ring N` with `D = ∅` and input bases in `1..B`
@@ -568,7 +424,8 @@ theorem IsQCccProtocol.isBoundedAdaptiveProtocol_empty {k ℓ : ℕ}
     (h : IsQCccProtocol (Geometry.ring N) ∅ B k ℓ Φ)
     (hX : ∀ s, 0 < Nat.card (X s) ∧ Nat.card (X s) ≤ B) :
     IsBoundedAdaptiveProtocol N B k (k * ℓ) Φ :=
-  (h.isOrderedBoundedAdaptiveProtocol_empty hX).isBoundedAdaptiveProtocol
+  IsOrderedBoundedAdaptiveProtocol.isBoundedAdaptiveProtocol
+    (h.isOrderedBoundedAdaptiveProtocol_empty hX)
 
 section ConverseAsymptotic
 
@@ -612,65 +469,81 @@ section CompDilationBlock
 
 variable {S : Type} [Fintype S] [DecidableEq S] {Γ : Geometry S}
 
-private def swapTailEquiv' (A B C : Type) : (A × B) × C ≃ (A × C) × B where
-  toFun p := ((p.1.1, p.2), p.1.2)
-  invFun q := ((q.1.1, q.2), q.1.2)
-  left_inv _ := rfl
-  right_inv _ := rfl
+section ForgetEnvironment
 
-section CircuitReassociation
-variable {X Y Z A B C : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-  [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
-  [∀ s, Fintype (A s)] [∀ s, DecidableEq (A s)] [∀ s, Fintype (B s)] [∀ s, DecidableEq (B s)]
-  [∀ s, Fintype (C s)] [∀ s, DecidableEq (C s)]
+variable (Γ) (Z F₂ F₁ : S → Type)
+  [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)] [∀ s, Fintype (F₂ s)] [∀ s, DecidableEq (F₂ s)]
+  [∀ s, Fintype (F₁ s)] [∀ s, DecidableEq (F₁ s)]
 
-private theorem map_relabel_prepare' (a₀ : ∀ s, A s) (b₀ : ∀ s, B s)
-    (ρ : Matrix (Config X) (Config X) ℂ) :
-    (relabelCircuit Γ fun s ↦ (Equiv.prodAssoc (X s) (A s) (B s)).symm).map KrausGate.ev
-        ((prepareCircuit Γ fun s ↦ (a₀ s, b₀ s)).map KrausGate.ev ρ) =
-      ((prepareCircuit Γ a₀).map KrausGate.ev ρ ⊗ₖ Matrix.single b₀ b₀ (1 : ℂ)).submatrix
-        (Equiv.arrowProdEquivProdArrow S (fun s ↦ X s × A s) B)
-        (Equiv.arrowProdEquivProdArrow S (fun s ↦ X s × A s) B) := by
-  ext w w'
-  rw [map_relabelCircuit_apply, map_prepareCircuit_apply, submatrix_apply, kronecker_apply,
-    map_prepareCircuit_apply]
-  simp only [Equiv.arrowProdEquivProdArrow_apply, Matrix.single_apply, funext_iff, Prod.ext_iff,
-    Equiv.symm_symm, Equiv.prodAssoc_apply, mul_ite, mul_one, mul_zero]
-  split_ifs <;> grind
+/-- The partial trace over the second of two environments `F₂`, `F₁` at every site. -/
+private noncomputable def forgetEnv :
+    Matrix (Config fun s ↦ Z s × (F₂ s × F₁ s)) (Config fun s ↦ Z s × (F₂ s × F₁ s)) ℂ →ₗ[ℂ]
+      Matrix (Config fun s ↦ Z s × F₂ s) (Config fun s ↦ Z s × F₂ s) ℂ :=
+  (traceCircuit Γ (fun s ↦ Z s × F₂ s) F₁).map KrausGate.ev ∘ₗ
+    (relabelCircuit Γ fun s ↦ (Equiv.prodAssoc (Z s) (F₂ s) (F₁ s)).symm).map KrausGate.ev
 
-private theorem map_trace_relabel' (Q : Matrix (Config fun s ↦ (Z s × B s) × C s)
-    (Config fun s ↦ (Z s × B s) × C s) ℂ) :
-    (traceCircuit Γ Z fun s ↦ B s × C s).map KrausGate.ev
-        ((relabelCircuit Γ fun s ↦ Equiv.prodAssoc (Z s) (B s) (C s)).map KrausGate.ev Q) =
-      (traceCircuit Γ Z B).map KrausGate.ev
-        ((traceCircuit Γ (fun s ↦ Z s × B s) C).map KrausGate.ev Q) := by
-  ext y y'; simp only [map_traceCircuit_apply, map_relabelCircuit_apply]
-  rw [← (Equiv.arrowProdEquivProdArrow S B C).symm.sum_comp, Fintype.sum_prod_type]; rfl
+variable {Γ Z F₂ F₁}
 
-private theorem map_trace_relabel_prepare' (b₀ : ∀ s, B s)
-    (M : Matrix (Config fun s ↦ Y s × C s) (Config fun s ↦ Y s × C s) ℂ) :
-    (traceCircuit Γ (fun s ↦ Y s × B s) C).map KrausGate.ev
-        ((relabelCircuit Γ fun s ↦ swapTailEquiv' (Y s) (C s) (B s)).map KrausGate.ev
-          ((M ⊗ₖ Matrix.single b₀ b₀ (1 : ℂ)).submatrix
-            (Equiv.arrowProdEquivProdArrow S (fun s ↦ Y s × C s) B)
-            (Equiv.arrowProdEquivProdArrow S (fun s ↦ Y s × C s) B))) =
-      (prepareCircuit Γ b₀).map KrausGate.ev ((traceCircuit Γ Y C).map KrausGate.ev M) := by
-  ext w w'
-  simp only [map_traceCircuit_apply, map_relabelCircuit_apply, map_prepareCircuit_apply,
-    submatrix_apply, Equiv.arrowProdEquivProdArrow_apply, kroneckerMap_apply, Matrix.single_apply,
-    swapTailEquiv', Equiv.coe_fn_symm_mk, funext_iff]
-  by_cases h1 : ∀ s, (w s).2 = b₀ s <;> by_cases h2 : ∀ s, (w' s).2 = b₀ s <;>
-    simp [h1, h2, eq_comm]
+private theorem forgetEnv_apply (M : Matrix (Config fun s ↦ Z s × (F₂ s × F₁ s))
+    (Config fun s ↦ Z s × (F₂ s × F₁ s)) ℂ) (y y' : Config fun s ↦ Z s × F₂ s) :
+    forgetEnv Γ Z F₂ F₁ M y y' = ∑ f : Config F₁,
+      M (fun s ↦ ((y s).1, ((y s).2, f s))) fun s ↦ ((y' s).1, ((y' s).2, f s)) := by
+  rw [forgetEnv, LinearMap.comp_apply, map_traceCircuit_apply]
+  exact Finset.sum_congr rfl fun f _ ↦ map_relabelCircuit_apply _ M _ _
 
-private theorem placeSingleSite_single_sandwich_apply (s : S) (y : Y s)
-    (M : Matrix (Config Y) (Config Y) ℂ) (a b : Config Y) :
-    (placeSingleSite s (Matrix.single y y (1 : ℂ)) * M *
-      (placeSingleSite s (Matrix.single y y (1 : ℂ)))ᴴ) a b =
-      if a s = y ∧ b s = y then M a b else 0 := by
-  rw [placeSingleSite_single_eq_diagonal, diagonal_conjTranspose, mul_diagonal, diagonal_mul]
-  by_cases ha : a s = y <;> by_cases hb : b s = y <;> simp [ha, hb]
+private theorem forgetEnv_map_relabel (M : Matrix (Config fun s ↦ (Z s × F₂ s) × F₁ s)
+    (Config fun s ↦ (Z s × F₂ s) × F₁ s) ℂ) :
+    forgetEnv Γ Z F₂ F₁ ((relabelCircuit Γ fun s ↦ Equiv.prodAssoc (Z s) (F₂ s) (F₁ s)).map
+        KrausGate.ev M) =
+      (traceCircuit Γ (fun s ↦ Z s × F₂ s) F₁).map KrausGate.ev M := by
+  ext y y'
+  rw [forgetEnv_apply, map_traceCircuit_apply]
+  exact Finset.sum_congr rfl fun f _ ↦ map_relabelCircuit_apply _ M _ _
 
-end CircuitReassociation
+/-- Tracing out both environments is tracing out the first after forgetting the second. -/
+private theorem map_traceCircuit_eq_forgetEnv :
+    (traceCircuit Γ Z fun s ↦ F₂ s × F₁ s).map KrausGate.ev =
+      (traceCircuit Γ Z F₂).map KrausGate.ev ∘ₗ forgetEnv Γ Z F₂ F₁ := by
+  refine LinearMap.ext fun M ↦ ?_
+  rw [forgetEnv, LinearMap.comp_apply, LinearMap.comp_apply, ← map_trace_relabel]
+  congr 1; ext y y'
+  rw [map_relabelCircuit_apply, map_relabelCircuit_apply]; rfl
+
+/-- An onsite unitary `V ⊗ 1` followed by forgetting the environment is `V` after forgetting. -/
+private theorem forgetEnv_comp_onsiteUnitary (V : ∀ s, Matrix (Z s × F₂ s) (Z s × F₂ s) ℂ) :
+    forgetEnv Γ Z F₂ F₁ ∘ₗ (Circuit.ofLayer (onsiteUnitaryLayer Γ fun s ↦
+        reindex (Equiv.prodAssoc (Z s) (F₂ s) (F₁ s)) (Equiv.prodAssoc (Z s) (F₂ s) (F₁ s))
+          (V s ⊗ₖ 1))).map KrausGate.ev =
+      (Circuit.ofLayer (onsiteUnitaryLayer Γ V)).map KrausGate.ev ∘ₗ forgetEnv Γ Z F₂ F₁ := by
+  refine linearMap_ext_piKronecker _ _ fun A ↦ ?_
+  simp only [forgetEnv, LinearMap.comp_apply, onsiteUnitaryLayer, traceCircuit, relabelCircuit,
+    encodeCircuit, Circuit.map_ofLayer_ofOnsite_piKronecker, KrausFamily.map_embed_apply,
+    KrausFamily.map_single, KrausFamily.map_traceRight, ← reindexAlgEquiv_eq_basisInclusion_mul]
+  congr 1; funext s
+  rw [← partialTraceRight_kronecker_conj_of_right_isometry (V s) (1 : Matrix (F₁ s) (F₁ s) ℂ)
+    (by simp)]
+  congr 1
+  simp only [map_mul, coe_reindexAlgEquiv]
+  congr 1
+
+/-- Measuring the value `(q, f)` of a site with its environment, summed over the value `f` of the
+second environment, and forgetting that environment is measuring `q` after forgetting. -/
+private theorem sum_forgetEnv_measure (s : S) (q : Z s × F₂ s)
+    (M : Matrix (Config fun s ↦ Z s × (F₂ s × F₁ s)) (Config fun s ↦ Z s × (F₂ s × F₁ s)) ℂ) :
+    ∑ f : F₁ s, forgetEnv Γ Z F₂ F₁
+        (placeSingleSite s (Matrix.single (q.1, (q.2, f)) (q.1, (q.2, f)) (1 : ℂ)) * M *
+          (placeSingleSite s (Matrix.single (q.1, (q.2, f)) (q.1, (q.2, f)) (1 : ℂ)))ᴴ) =
+      placeSingleSite s (Matrix.single q q (1 : ℂ)) * forgetEnv Γ Z F₂ F₁ M *
+        (placeSingleSite s (Matrix.single q q (1 : ℂ)))ᴴ := by
+  ext y y'
+  simp only [Matrix.sum_apply, placeSingleSite_single_eq_diagonal, diagonal_conjTranspose,
+    mul_diagonal, diagonal_mul, forgetEnv_apply]
+  rw [Finset.sum_comm, Finset.mul_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun g _ ↦ ?_
+  rw [Finset.sum_eq_single (g s) (fun f _ hf ↦ by simp [Prod.ext_iff, hf.symm]) (by simp)]
+  simp [Prod.ext_iff]
+
+end ForgetEnvironment
 
 /-- Lifting a sequential site LOCC circuit past a spectator environment `F₁` that will be traced
 out at the end: every onsite unitary acts as `V s ⊗ 1`, and every measurement ignores the `F₁`
@@ -683,144 +556,37 @@ private theorem lift_isSequentialSiteLOCC {Z F₂ F₁ : S → Type}
     (h : IsSequentialSiteLOCC Γ sites c₂) :
     ∃ c : Circuit Γ KrausGate (fun s ↦ Z s × (F₂ s × F₁ s)) (fun s ↦ Z s × (F₂ s × F₁ s)),
       IsSequentialSiteLOCC Γ sites c ∧
-      (traceCircuit Γ Z fun s ↦ F₂ s × F₁ s).map KrausGate.ev ∘ₗ c.map KrausGate.ev ∘ₗ
-          (relabelCircuit Γ fun s ↦ Equiv.prodAssoc (Z s) (F₂ s) (F₁ s)).map KrausGate.ev =
-        (traceCircuit Γ Z F₂).map KrausGate.ev ∘ₗ c₂.map KrausGate.ev ∘ₗ
-          (traceCircuit Γ (fun s ↦ Z s × F₂ s) F₁).map KrausGate.ev := by
-  let R := relabelCircuit Γ fun s ↦ Equiv.prodAssoc (Z s) (F₂ s) (F₁ s)
-  have hons (V : ∀ s, Matrix (Z s × F₂ s) (Z s × F₂ s) ℂ)
-      (hV : ∀ s, V s ∈ unitaryGroup (Z s × F₂ s) ℂ) :
-      let V' : ∀ s, Matrix (Z s × (F₂ s × F₁ s)) (Z s × (F₂ s × F₁ s)) ℂ :=
-        fun s ↦ Matrix.reindex (Equiv.prodAssoc (Z s) (F₂ s) (F₁ s))
-          (Equiv.prodAssoc (Z s) (F₂ s) (F₁ s)) (V s ⊗ₖ 1)
-      (∀ s, V' s ∈ unitaryGroup _ ℂ) ∧
-        (Circuit.ofLayer (onsiteUnitaryLayer Γ V')).map KrausGate.ev ∘ₗ R.map KrausGate.ev =
-          R.map KrausGate.ev ∘ₗ
-            ((Circuit.ofLayer (onsiteUnitaryLayer Γ V)).tensorRight F₁).map KrausGate.ev := by
-    intro V'
-    refine ⟨fun s ↦ submatrix_equiv_mem_unitary.mpr (kronecker_mem_unitary (hV s) (one_mem _)), ?_⟩
-    set ea := Equiv.arrowProdEquivProdArrow S (fun s ↦ Z s × F₂ s) F₁
-    let r := reindexLinearEquiv ℂ ℂ ea.symm ea.symm
-    have key : (Circuit.ofLayer (onsiteUnitaryLayer Γ V')).map KrausGate.ev ∘ₗ
-          R.map KrausGate.ev ∘ₗ r.toLinearMap =
-        R.map KrausGate.ev ∘ₗ
-          ((Circuit.ofLayer (onsiteUnitaryLayer Γ V)).tensorRight F₁).map KrausGate.ev ∘ₗ
-          r.toLinearMap := by
-      refine linearMap_ext_kronecker fun A ω ↦ ?_
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, show r (A ⊗ₖ ω) =
-        (A ⊗ₖ ω).submatrix ea ea from rfl]
-      rw [Circuit.map_tensorRight]
-      simp only [onsiteUnitaryLayer, Circuit.map_ofLayer_ofOnsite_single]
-      let e := Equiv.piCongrRight fun s ↦ (Equiv.prodAssoc (Z s) (F₂ s) (F₁ s)).symm
-      have hRmap (B : Matrix (Config fun s ↦ (Z s × F₂ s) × F₁ s)
-          (Config fun s ↦ (Z s × F₂ s) × F₁ s) ℂ) : R.map KrausGate.ev B = B.submatrix e e := by
-        ext w w'; exact map_relabelCircuit_apply _ B w w'
-      have hpk : piKronecker V' =
-          (piKronecker V ⊗ₖ (1 : Matrix (Config F₁) (Config F₁) ℂ)).submatrix
-            (e.trans ea) (e.trans ea) := by
-        ext a b
-        simp only [piKronecker_apply, submatrix_apply, kroneckerMap_apply, Matrix.one_apply, V',
-          Equiv.trans_apply, Equiv.prodAssoc_symm_apply, reindex_apply]
-        dsimp only [ea, e]
-        simp only [Equiv.arrowProdEquivProdArrow_apply, Equiv.piCongrRight_apply, Pi.map_apply,
-          Equiv.prodAssoc_symm_apply]
-        by_cases hf : (fun s ↦ (a s).2.2) = fun s ↦ (b s).2.2
-        · rw [ite_eq_left hf, mul_one]
-          exact Finset.prod_congr rfl fun s _ ↦ by rw [ite_eq_left (congrFun hf s), mul_one]
-        · rw [ite_eq_right hf, mul_zero]; obtain ⟨s, hs⟩ := Function.ne_iff.mp hf
-          exact Finset.prod_eq_zero (Finset.mem_univ s) (by simp [hs])
-      rw [hRmap, hRmap, submatrix_submatrix, submatrix_submatrix,
-        show (ea ∘ e : _ → _) = ⇑(e.trans ea) from rfl, hpk, conjTranspose_submatrix,
-        submatrix_mul_equiv (e₁ := e.trans ea) (e₂ := e.trans ea) (e₃ := e.trans ea),
-        submatrix_mul_equiv (e₁ := e.trans ea) (e₂ := e.trans ea) (e₃ := e.trans ea),
-        conjTranspose_kronecker, conjTranspose_one, ← mul_kronecker_mul, ← mul_kronecker_mul,
-        Matrix.one_mul, Matrix.mul_one]
-    exact LinearMap.ext fun M ↦ by
-      simpa [LinearMap.comp_apply] using LinearMap.congr_fun key (r.symm M)
+      forgetEnv Γ Z F₂ F₁ ∘ₗ c.map KrausGate.ev =
+        c₂.map KrausGate.ev ∘ₗ forgetEnv Γ Z F₂ F₁ := by
+  have hV' {V : ∀ s, Matrix (Z s × F₂ s) (Z s × F₂ s) ℂ} (hV : ∀ s, V s ∈ unitaryGroup _ ℂ) (s) :
+      reindex (Equiv.prodAssoc (Z s) (F₂ s) (F₁ s)) (Equiv.prodAssoc (Z s) (F₂ s) (F₁ s))
+        (V s ⊗ₖ 1) ∈ unitaryGroup _ ℂ :=
+    submatrix_equiv_mem_unitary.mpr (kronecker_mem_unitary (hV s) (one_mem _))
   induction h with
-  | nil V hV =>
-    obtain ⟨hV', hcomm⟩ := hons V hV
-    refine ⟨Circuit.ofLayer (onsiteUnitaryLayer Γ _), .nil _ hV', LinearMap.ext fun M ↦ ?_⟩
-    have hcm := LinearMap.congr_fun hcomm M
-    simp only [LinearMap.comp_apply] at hcm ⊢
-    rw [hcm, map_trace_relabel', map_traceCircuit_map_tensorRight]
+  | nil V hV => exact ⟨_, .nil _ (hV' hV), forgetEnv_comp_onsiteUnitary V⟩
   | cons s rest hs hrest V hV next _ ih =>
-    obtain ⟨hV', hcomm⟩ := hons V hV
-    choose next' hnext' hmap' using ih
+    choose next' hnext' hmap using ih
     let e₁ := singleSiteMeasureLayerIndexEquiv (Γ := Γ) (Y := fun t ↦ Z t × (F₂ t × F₁ t)) s
     let e₂ := singleSiteMeasureLayerIndexEquiv (Γ := Γ) (Y := fun t ↦ Z t × F₂ t) s
-    let proj : (singleSiteMeasureLayer (Y := fun t ↦ Z t × (F₂ t × F₁ t)) Γ s).Index →
-        (singleSiteMeasureLayer (Y := fun t ↦ Z t × F₂ t) Γ s).Index :=
-      fun i ↦ e₂.symm ((e₁ i).1, (e₁ i).2.1)
-    refine ⟨Circuit.step (onsiteUnitaryLayer Γ _)
-        (fun _ ↦ Circuit.step (singleSiteMeasureLayer (Y := fun t ↦ Z t × (F₂ t × F₁ t)) Γ s)
-          fun i ↦ next' (proj i)),
-      .cons s rest hs hrest _ hV' _ fun i ↦ hnext' (proj i), ?_⟩
-    rw [map_step_const, map_step_const]
-    refine LinearMap.ext fun M ↦ ?_
-    have hcm := LinearMap.congr_fun hcomm M
-    simp only [LinearMap.comp_apply] at hcm ⊢
-    rw [hcm]
-    set N := ((Circuit.ofLayer (onsiteUnitaryLayer Γ V)).tensorRight F₁).map KrausGate.ev M
-    have hNtr : (traceCircuit Γ (fun t ↦ Z t × F₂ t) F₁).map KrausGate.ev N =
-        (Circuit.ofLayer (onsiteUnitaryLayer Γ V)).map KrausGate.ev
-          ((traceCircuit Γ (fun t ↦ Z t × F₂ t) F₁).map KrausGate.ev M) :=
-      map_traceCircuit_map_tensorRight _ M
-    let P (q : (Z s × F₂ s) × F₁ s) : Matrix (Config fun t ↦ (Z t × F₂ t) × F₁ t)
-        (Config fun t ↦ (Z t × F₂ t) × F₁ t) ℂ := placeSingleSite s (Matrix.single q q (1 : ℂ))
-    rw [← hNtr, Circuit.map_step, Circuit.map_step, map_sum, map_sum]
-    have hcomm_proj (i : (singleSiteMeasureLayer (Y := fun t ↦ Z t × (F₂ t × F₁ t)) Γ s).Index) :
-        (singleSiteMeasureLayer (Y := fun t ↦ Z t × (F₂ t × F₁ t)) Γ s).kraus KrausGate.ev i *
-            R.map KrausGate.ev N *
-            ((singleSiteMeasureLayer (Y := fun t ↦ Z t × (F₂ t × F₁ t)) Γ s).kraus
-              KrausGate.ev i)ᴴ =
-          R.map KrausGate.ev (P (((e₁ i).1, (e₁ i).2.1), (e₁ i).2.2) * N *
-            (P (((e₁ i).1, (e₁ i).2.1), (e₁ i).2.2))ᴴ) := by
-      rw [singleSiteMeasureLayer_kraus]; ext w w'; dsimp only [R, P]
-      rw [placeSingleSite_single_sandwich_apply, map_relabelCircuit_apply,
-        map_relabelCircuit_apply, placeSingleSite_single_sandwich_apply]
-      simp [e₁, Equiv.prodAssoc, Prod.ext_iff, and_assoc]
-    simp_rw [hcomm_proj, show ∀ i, (traceCircuit Γ Z fun t ↦ F₂ t × F₁ t).map KrausGate.ev
-        ((next' (proj i)).map KrausGate.ev (R.map KrausGate.ev
-          (P (((e₁ i).1, (e₁ i).2.1), (e₁ i).2.2) * N *
-            (P (((e₁ i).1, (e₁ i).2.1), (e₁ i).2.2))ᴴ))) =
-        (traceCircuit Γ Z F₂).map KrausGate.ev ((next (proj i)).map KrausGate.ev
-          ((traceCircuit Γ (fun t ↦ Z t × F₂ t) F₁).map KrausGate.ev
-            (P (((e₁ i).1, (e₁ i).2.1), (e₁ i).2.2) * N *
-              (P (((e₁ i).1, (e₁ i).2.1), (e₁ i).2.2))ᴴ))) from
-      fun i ↦ LinearMap.congr_fun (hmap' (proj i)) _]
-    let ePair : (singleSiteMeasureLayer (Y := fun t ↦ Z t × (F₂ t × F₁ t)) Γ s).Index ≃
-        (singleSiteMeasureLayer (Y := fun t ↦ Z t × F₂ t) Γ s).Index × F₁ s :=
-      e₁.trans ((Equiv.prodAssoc (Z s) (F₂ s) (F₁ s)).symm.trans (e₂.symm.prodCongr (Equiv.refl _)))
-    rw [Fintype.sum_equiv ePair _ (fun p ↦ (traceCircuit Γ Z F₂).map KrausGate.ev
-        ((next p.1).map KrausGate.ev ((traceCircuit Γ (fun t ↦ Z t × F₂ t) F₁).map KrausGate.ev
-          (P (e₂ p.1, p.2) * N * (P (e₂ p.1, p.2))ᴴ))))
-        (fun i ↦ by rw [show ePair i = (proj i, (e₁ i).2.2) from rfl, e₂.apply_symm_apply]),
-      Fintype.sum_prod_type]
+    let e := (e₂.prodCongr (Equiv.refl (F₁ s))).trans
+      ((Equiv.prodAssoc (Z s) (F₂ s) (F₁ s)).trans e₁.symm)
+    refine ⟨Circuit.step (onsiteUnitaryLayer Γ _) (fun _ ↦ Circuit.step
+        (singleSiteMeasureLayer (Y := fun t ↦ Z t × (F₂ t × F₁ t)) Γ s)
+          fun i ↦ next' (e.symm i).1),
+      .cons s rest hs hrest _ (hV' hV) _ fun i ↦ hnext' _, ?_⟩
+    rw [map_step_const, map_step_const, LinearMap.comp_assoc, ← forgetEnv_comp_onsiteUnitary,
+      ← LinearMap.comp_assoc, ← LinearMap.comp_assoc]
+    congr 1
+    ext1 M
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, Circuit.map_step, Circuit.map_step, map_sum,
+      ← e.sum_comp, Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
-    dsimp only; rw [← map_sum, ← map_sum, singleSiteMeasureLayer_kraus]
-    let Mid := Config (fun t ↦ Z t × F₂ t)
-    apply congrArg (fun R : Matrix Mid Mid ℂ ↦
-      (traceCircuit Γ Z F₂).map KrausGate.ev ((next j).map KrausGate.ev R))
-    ext y y'
-    rw [Matrix.sum_apply, placeSingleSite_single_sandwich_apply, map_traceCircuit_apply]
-    simp only [map_traceCircuit_apply]; rw [Finset.sum_comm]
-    have hsumf (f : Config F₁) :
-        (∑ f₁ : F₁ s, (P (e₂ j, f₁) * N * (P (e₂ j, f₁))ᴴ)
-          (fun t ↦ (y t, f t)) (fun t ↦ (y' t, f t))) =
-          if y s = e₂ j ∧ y' s = e₂ j then N (fun t ↦ (y t, f t)) (fun t ↦ (y' t, f t)) else 0 := by
-      simp_rw [show ∀ f₁, (P (e₂ j, f₁) * N * (P (e₂ j, f₁))ᴴ)
-          (fun t ↦ (y t, f t)) (fun t ↦ (y' t, f t)) =
-          if y s = e₂ j ∧ y' s = e₂ j ∧ f s = f₁ then
-            N (fun t ↦ (y t, f t)) (fun t ↦ (y' t, f t)) else 0 from fun f₁ ↦ by
-        dsimp only [P]; rw [placeSingleSite_single_sandwich_apply]; simp only [Prod.mk.injEq]
-        by_cases h1 : y s = e₂ j <;> by_cases h2 : y' s = e₂ j <;> by_cases h3 : f s = f₁ <;>
-          simp [h1, h2, h3]]
-      rw [Finset.sum_eq_single (f s) (fun _ _ h ↦ by simp [Ne.symm h])
-        (fun h ↦ absurd (Finset.mem_univ _) h)]
-      by_cases h1 : y s = e₂ j <;> by_cases h2 : y' s = e₂ j <;> simp [h1, h2]
-    simp_rw [hsumf]
-    by_cases h1 : y s = e₂ j <;> by_cases h2 : y' s = e₂ j <;> simp [e₂, h1, h2]
+    simp only [e.symm_apply_apply, ← LinearMap.comp_apply (forgetEnv Γ Z F₂ F₁), hmap]
+    simp only [LinearMap.comp_apply, ← map_sum]
+    congr 1
+    simp only [singleSiteMeasureLayer_kraus]
+    refine Eq.trans ?_ (sum_forgetEnv_measure s (e₂ j) M)
+    simp [e, e₁]
 
 /-- **Prepending a unitary dilation to a `QCcc` block stays in one `QCcc` block.**
 Composes the unitary circuits (carrying each environment past the other) and lifts the sequential
@@ -835,54 +601,19 @@ theorem IsUnitaryDilation.comp_isQCccBlock {D : Finset S} {B T₁ T₂ : ℕ}
   obtain ⟨E₁, F₁, _, _, _, _, e₁, u₁, hD₁, hB₁, hu₁, hb₁, hd₁, rfl⟩ := h₁
   obtain ⟨E₂, F₂, _, _, _, _, e₂, u₂, sites, c₂, hD₂, hB₂, hu₂, hb₂, hd₂, hnd, hlocc₂, rfl⟩ := h₂
   obtain ⟨c, hlocc, hcmap⟩ := lift_isSequentialSiteLOCC (F₁ := F₁) hlocc₂
-  have i₁ := (Circuit.nonempty_unique_index KrausGate.ev (hu₁.mono fun _ h ↦ h.1)).some.default
-  have i₂ := (Circuit.nonempty_unique_index KrausGate.ev (hu₂.mono fun _ h ↦ h.1)).some.default
-  have hE₂ : ∀ s ∈ Dᶜ, Nat.card (E₂ s) = 1 := fun s hs ↦
-    have := (hD₂ s (Finset.mem_compl.1 hs)).1; Nat.card_eq_one_iff_unique.2 ⟨inferInstance, ⟨e₂ s⟩⟩
-  have hF₁ : ∀ s ∈ Dᶜ, Nat.card (F₁ s) = 1 := fun s hs ↦
-    have := (hD₁ s (Finset.mem_compl.1 hs)).2
-    Nat.card_eq_one_iff_unique.2
-      ⟨inferInstance, ⟨(Nat.card_pos_iff.1 (hB₁.output i₁ s hs).1).1.some.2⟩⟩
-  let R₁ := relabelCircuit Γ fun s ↦ (Equiv.prodAssoc (X s) (E₁ s) (E₂ s)).symm
-  let R₂ := relabelCircuit Γ fun s ↦ swapTailEquiv' (Y s) (F₁ s) (E₂ s)
-  let R₃ := relabelCircuit Γ fun s ↦ Equiv.prodAssoc (Z s) (F₂ s) (F₁ s)
+  obtain ⟨u, hD, hB, hu, hb, hd, hmap⟩ :=
+    exists_comp_unitary_circuits e₁ e₂ hD₁ hD₂ hB₁ hB₂ hu₁ hu₂ hb₁ hb₂ hd₁ hd₂
   refine ⟨fun s ↦ E₁ s × E₂ s, fun s ↦ F₂ s × F₁ s, inferInstance, inferInstance, inferInstance,
-    inferInstance, fun s ↦ (e₁ s, e₂ s),
-    R₁.comp ((u₁.tensorRight E₂).comp (R₂.comp ((u₂.tensorRight F₁).comp R₃))),
-    sites, c, fun s hs ↦ ?_, ?_, ?_, ?_, ?_, hnd, hlocc, ?_⟩
-  · obtain ⟨_, _⟩ := hD₁ s hs; obtain ⟨_, _⟩ := hD₂ s hs; exact ⟨inferInstance, inferInstance⟩
-  · refine (isDimBounded_relabelCircuit _ fun s hs ↦ ?_).comp ((hB₁.tensorRight E₂ hE₂).comp
-      ((isDimBounded_relabelCircuit _ fun s hs ↦ ?_).comp ((hB₂.tensorRight F₁ hF₁).comp
-        (isDimBounded_relabelCircuit _ fun s hs ↦ ?_))))
-    · rw [Nat.card_prod, Nat.card_prod, hE₂ s hs, mul_one, ← Nat.card_prod]; exact hB₁.input s hs
-    · rw [Nat.card_prod _ (E₂ s), hE₂ s hs, mul_one]; exact hB₁.output i₁ s hs
-    · rw [Nat.card_prod _ (F₁ s), hF₁ s hs, mul_one]; exact hB₂.output i₂ s hs
-  · exact (forall_isUnitary_relabelCircuit _).comp _ ((Circuit.forall_isUnitary_tensorRight _
-      hu₁).comp _ ((forall_isUnitary_relabelCircuit _).comp _
-        ((Circuit.forall_isUnitary_tensorRight _ hu₂).comp _ (forall_isUnitary_relabelCircuit _))))
-  · exact (isUnbranched_relabelCircuit _).comp ((Circuit.isUnbranched_mapLayers _ hb₁).comp
-      ((isUnbranched_relabelCircuit _).comp ((Circuit.isUnbranched_mapLayers _ hb₂).comp
-        (isUnbranched_relabelCircuit _))))
-  · refine (Circuit.depth_comp _ _).trans ?_; rw [depth_relabelCircuit, zero_add]
-    refine (Circuit.depth_comp _ _).trans (add_le_add ((Circuit.depth_tensorRight _ _).trans_le hd₁)
-      ((Circuit.depth_comp _ _).trans ?_))
-    rw [depth_relabelCircuit, zero_add]; refine (Circuit.depth_comp _ _).trans ?_
-    rw [depth_relabelCircuit, add_zero]; exact (Circuit.depth_tensorRight _ _).trans_le hd₂
-  · refine LinearMap.ext fun ρ ↦ ?_
-    simp only [LinearMap.comp_apply, Circuit.map_comp]
-    rw [show Circuit.ofLayer (qcccTraceLayer Γ Z F₂) = traceCircuit Γ Z F₂ from rfl,
-      show Circuit.ofLayer (qcccTraceLayer Γ Z fun s ↦ F₂ s × F₁ s) =
-        traceCircuit Γ Z fun s ↦ F₂ s × F₁ s from rfl,
-      show Circuit.ofLayer (qcccPrepareLayer Γ e₂) = prepareCircuit Γ e₂ from rfl,
-      show Circuit.ofLayer (qcccPrepareLayer Γ fun s ↦ (e₁ s, e₂ s)) =
-        prepareCircuit Γ fun s ↦ (e₁ s, e₂ s) from rfl]
-    symm
-    have hcm := LinearMap.congr_fun hcmap ((u₂.tensorRight F₁).map KrausGate.ev
-      (R₂.map KrausGate.ev ((u₁.tensorRight E₂).map KrausGate.ev
-        (R₁.map KrausGate.ev ((prepareCircuit Γ fun s ↦ (e₁ s, e₂ s)).map KrausGate.ev ρ)))))
-    simp only [LinearMap.comp_apply] at hcm
-    rw [hcm, map_traceCircuit_map_tensorRight]; dsimp only [R₁, R₂]
-    rw [map_relabel_prepare', Circuit.map_tensorRight, map_trace_relabel_prepare']
+    inferInstance, fun s ↦ (e₁ s, e₂ s), u, sites, c, hD, hB, hu, hb, hd, hnd, hlocc,
+    LinearMap.ext fun ρ ↦ ?_⟩
+  obtain ⟨M, hM, hM'⟩ := hmap ρ
+  have hcm := LinearMap.congr_fun hcmap
+    ((relabelCircuit Γ fun s ↦ Equiv.prodAssoc (Z s) (F₂ s) (F₁ s)).map KrausGate.ev M)
+  simp only [LinearMap.comp_apply] at hcm ⊢
+  change _ = (traceCircuit Γ Z fun s ↦ F₂ s × F₁ s).map KrausGate.ev (c.map KrausGate.ev
+    (u.map KrausGate.ev ((prepareCircuit Γ fun s ↦ (e₁ s, e₂ s)).map KrausGate.ev ρ)))
+  rw [hM, map_traceCircuit_eq_forgetEnv, LinearMap.comp_apply, hcm, forgetEnv_map_relabel, hM']
+  rfl
 
 end CompDilationBlock
 

@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.FunctionalCalculus.CfcComplex
+public import QICLean.Channel.PartialTrace.MarginalPhaseSetup
+public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.Relative.MarginalPhaseSupport
-import QICLean.Entropy.Conditional.MarginalPhaseComparison
+import QICLean.Analysis.FunctionalCalculus.SpectralFunUnique
 
 /-!
 # Faithful approximation of a state on three systems
@@ -23,7 +28,7 @@ complex powers of `ρ_ε` and of its marginals are spectral functions in the eig
 
 * `Entropy.MarginalPhase.posDef_approx`, `trace_approx`.
 * `Entropy.MarginalPhase.marginalXU_approx`, `marginalU_approx`, `marginalUF_approx`.
-* `Entropy.MarginalPhase.cpowSpec_of_eq_cfc`, `rpowSpec_of_eq_cfc`,
+* `Entropy.MarginalPhase.cfcC_cpow_of_eq_cfc`, `cfc_rpow_of_eq_cfc`,
   `vonNeumannEntropy_of_eq_cfc`.
 
 ## References
@@ -31,6 +36,8 @@ complex powers of `ρ_ε` and of its marginals are spectral functions in the eig
 * Two-dimensional area-law manuscript (September 24, 2026), proof of Lemma 5.2,
   `04-conditional.tex`, lines 456–459.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder MatrixOrder
 
@@ -44,19 +51,21 @@ section Conversion
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-theorem cpowSpec_of_eq_cfc {A M : Matrix n n ℂ} (hA : A.PosDef) (hM : M.IsHermitian)
+theorem cfcC_cpow_of_eq_cfc {A M : Matrix n n ℂ} (hA : A.IsHermitian) (hM : M.IsHermitian)
     (h : ℝ → ℝ) (heq : A = cfc h M) (z : ℂ) :
-    cpowSpec hA z = spectralFun hM.eigenvectorUnitary
+    cfcC A (fun t => ((t : ℝ) : ℂ) ^ z) = spectralFun hM.eigenvectorUnitary
       (fun k => ((h (hM.eigenvalues k) : ℝ) : ℂ) ^ z) := by
   subst heq
-  exact hM.spectralFun_cfc_comp h hA.1 (fun t => (t : ℂ) ^ z)
+  rw [cfcC_eq_spectralFun hA]
+  exact hM.spectralFun_cfc_comp h hA (fun t => (t : ℂ) ^ z)
 
-theorem rpowSpec_of_eq_cfc {A M : Matrix n n ℂ} (hA : A.PosDef) (hM : M.IsHermitian)
+theorem cfc_rpow_of_eq_cfc {A M : Matrix n n ℂ} (hA : A.IsHermitian) (hM : M.IsHermitian)
     (h : ℝ → ℝ) (heq : A = cfc h M) (s : ℝ) :
-    rpowSpec hA s = spectralFun hM.eigenvectorUnitary
+    cfc (fun t : ℝ => t ^ s) A = spectralFun hM.eigenvectorUnitary
       (fun k => ((h (hM.eigenvalues k) ^ s : ℝ) : ℂ)) := by
   subst heq
-  exact hM.spectralFun_cfc_comp h hA.1 (fun t => ((t ^ s : ℝ) : ℂ))
+  rw [hA.cfc_eq_spectralFun]
+  exact hM.spectralFun_cfc_comp h hA (fun t => ((t ^ s : ℝ) : ℂ))
 
 theorem vonNeumannEntropy_of_eq_cfc {A M : Matrix n n ℂ} (hA : A.IsHermitian)
     (hM : M.IsHermitian) (h : ℝ → ℝ) (heq : A = cfc h M) :

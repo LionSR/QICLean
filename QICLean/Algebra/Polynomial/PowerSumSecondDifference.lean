@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Complex.Order
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+module
+
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Basic.Complex.BigOperators
 
 /-!
@@ -22,6 +25,8 @@ identities are elementary and proved here directly: the second difference
 Moved from TNLean, `TNLean/Algebra/PositivePowerSumMoments.lean` at commit `49b78ed821`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

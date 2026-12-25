@@ -92,7 +92,7 @@
 
 \begin{theorem}[Kraus maps satisfy the abstract Schwarz inequality]
     \label{thm:kraus_abstract_schwarz}
-    \lean{KadisonSchwarz.krausMap_isSchwarzMap}
+    \lean{Kraus.mapLM_isSchwarzMap}
     \leanok
     \uses{def:kraus_map, def:unital_kraus,
         def:abstract_schwarz_inequality}
@@ -410,7 +410,9 @@ positivity.
     \end{align}
     This is the pseudoinverse-free form of
     \cite[Eq.~(5.4)]{Wolf2012Quantum}: the usual statement
-    $E(A^\dagger B)\,E(B^\dagger B)^{-1}E(B^\dagger A)\le E(A^\dagger A)$
+    \[
+        E(A^\dagger B)\,E(B^\dagger B)^{-1}E(B^\dagger A)\le E(A^\dagger A)
+    \]
     (with inverse taken on the range) follows by taking
     $w = E(B^\dagger B)^{+}E(B^\dagger A)\,v$.
 \end{lemma}

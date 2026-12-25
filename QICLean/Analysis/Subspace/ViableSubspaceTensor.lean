@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Subspace.ViableSubspace
-import Mathlib.Analysis.InnerProductSpace.TensorProduct
+module
+
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import Mathlib.Analysis.InnerProductSpace.TensorProduct
 
 /-!
 # Viable subspaces of a tensor product
@@ -29,6 +31,8 @@ which is the same subspace `S₁ ⊗ H_{A₂} ⊗ H_B` of the three-fold product
 * `Submodule.IsViable.tensorProd`: Lemma `l:t`.
 -/
 
+@[expose] public section
+
 open scoped TensorProduct InnerProductSpace
 open TensorProduct
 
@@ -47,9 +51,9 @@ def tensorProd (S : Submodule 𝕜 E) (S' : Submodule 𝕜 F) : Submodule 𝕜 (
 /-- The orthogonal projection onto `S ⊗ S'` is `P_S ⊗ P_{S'}`. -/
 theorem starProjection_tensorProd (S : Submodule 𝕜 E) (S' : Submodule 𝕜 F) :
     (S.tensorProd S').starProjection = mapL S.starProjection S'.starProjection := by
-  have : CompleteSpace E := FiniteDimensional.complete 𝕜 E
-  have : CompleteSpace F := FiniteDimensional.complete 𝕜 F
-  have : CompleteSpace (E ⊗[𝕜] F) := FiniteDimensional.complete 𝕜 _
+  have : CompleteSpace E := FiniteDimensional.completeSpace 𝕜 E
+  have : CompleteSpace F := FiniteDimensional.completeSpace 𝕜 F
+  have : CompleteSpace (E ⊗[𝕜] F) := FiniteDimensional.completeSpace 𝕜 _
   set p := mapL S.starProjection S'.starProjection with hp_def
   have hp : IsStarProjection p := by
     refine ⟨?_, ?_⟩

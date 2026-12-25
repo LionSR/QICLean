@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
@@ -26,6 +30,8 @@ edge minus top edge plus `I` times (right edge minus left edge).
 * `Complex.integral_boundary_rect_eq_of_simple_poles` — the boundary integral of a
   function with simple poles.
 -/
+
+@[expose] public section
 
 open Set MeasureTheory intervalIntegral Real
 open scoped Interval
@@ -102,7 +108,6 @@ private theorem integral_vertical_left {p : ℂ} {x : ℝ} (hx : x < p.re) (a b 
       · simp
     have h2 := (h1.clog_real (hslit y)).div_const I
     refine h2.congr_deriv ?_
-    have hne := vertical_ne_zero hx.ne y
     field_simp
   have hcont : Continuous fun y : ℝ ↦ ((x : ℂ) + y * I - p)⁻¹ :=
     Continuous.inv₀ (by fun_prop) fun y ↦ vertical_ne_zero hx.ne y

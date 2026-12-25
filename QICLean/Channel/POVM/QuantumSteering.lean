@@ -3,15 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import QICLean.Channel.POVM.Basic
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Channel.Schmidt.Rank
 import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Channel.KrausMap.KrausCPTP
 import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.Channel.POVM.Basic
 import QICLean.Channel.KrausMap.SingleKrausPositivity
-import QICLean.Algebra.Kronecker.TensorMap
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Quantum steering via instruments (Wolf Chapter 1, Proposition 1.3)
@@ -49,6 +53,8 @@ lines 348--357 (statement) and 359--370 (proof sketch).
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 1,
   Proposition (Quantum steering)][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix Finset
@@ -134,12 +140,6 @@ theorem partialTraceRight_idTensorMap_vecMulVec {dB' : ℕ} (ψ : Fin dA × Fin 
 
 variable {n : ℕ} {ρ : Matrix (Fin dA) (Fin dA) ℂ}
 
-/-- A real scalar multiple of a positive-semidefinite matrix is Hermitian. -/
-private theorem isHermitian_smul_of_posSemidef {α : Type*}
-    {A : Matrix α α ℂ} (hA : A.PosSemidef) (c : ℝ) : (c • A).IsHermitian := by
-  rw [RCLike.real_smul_eq_coe_smul (K := ℂ)]
-  exact hA.isHermitian.smul (isSelfAdjoint_iff.mpr (by simp))
-
 /-- The support projection of `ρ` absorbs each weighted summand of a convex
 decomposition of `ρ`, on both sides. -/
 private theorem supportProj_mul_smul_mul_supportProj {α : Type*} [Fintype α] [DecidableEq α]
@@ -151,15 +151,8 @@ private theorem supportProj_mul_smul_mul_supportProj {α : Type*} [Fintype α] [
   have hB : ∀ j, (lam j • rho' j).PosSemidef := fun j => (hrho' j).smul (hlam0 j)
   have hker : ∀ v : α → ℂ, ρ *ᵥ v = 0 → (lam i • rho' i) *ᵥ v = 0 := fun v hv =>
     Matrix.PosSemidef.mulVec_eq_zero_of_sum_mulVec_eq_zero hB (by rwa [hsum]) i
-  have hright : (lam i • rho' i) * hρ.isHermitian.supportProj = lam i • rho' i :=
-    hρ.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker
-  have hleft : hρ.isHermitian.supportProj * (lam i • rho' i) = lam i • rho' i := by
-    have h := congrArg Matrix.conjTranspose hright
-    simpa only [Matrix.conjTranspose_mul, hρ.isHermitian.supportProj_isHermitian.eq,
-      (isHermitian_smul_of_posSemidef (hrho' i) (lam i)).eq] using h
-  change hρ.isHermitian.supportProj * (lam i • rho' i) * hρ.isHermitian.supportProj =
-    lam i • rho' i
-  rw [hleft, hright]
+  exact hρ.isHermitian.supportProj_mul_mul_supportProj_of_mulVec_kernel_le
+    (hB i).isHermitian hker
 
 /-- A right pseudo-inverse of the coefficient matrix `C` of a purification of
 `ρ`, built from the generalized inverse of `ρ` on its support:
@@ -275,14 +268,8 @@ theorem exists_povm_of_sum_posSemidef
     intro i
     have hker : ∀ v : α → ℂ, ρ *ᵥ v = 0 → sigma i *ᵥ v = 0 := fun v hv =>
       Matrix.PosSemidef.mulVec_eq_zero_of_sum_mulVec_eq_zero hsigma (by rwa [hsum]) i
-    have hright : sigma i * hρ.isHermitian.supportProj = sigma i :=
-      hρ.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker
-    have hleft : hρ.isHermitian.supportProj * sigma i = sigma i := by
-      have h := congrArg Matrix.conjTranspose hright
-      simpa only [Matrix.conjTranspose_mul, hρ.isHermitian.supportProj_isHermitian.eq,
-        (hsigma i).isHermitian.eq] using h
-    change hρ.isHermitian.supportProj * sigma i * hρ.isHermitian.supportProj = sigma i
-    rw [hleft, hright]
+    exact hρ.isHermitian.supportProj_mul_mul_supportProj_of_mulVec_kernel_le
+      (hsigma i).isHermitian hker
   have hCX : ∀ i, C * X i * Cᴴ = sigma i := by
     intro i
     have hstep : C * X i * Cᴴ = (C * Cinv) * sigma i * (Cinvᴴ * Cᴴ) := by
@@ -351,7 +338,7 @@ The trace hypothesis on `ρ` is carried for fidelity to Wolf's "density
 operator" hypothesis even though the proof below only needs `ρ.PosSemidef`;
 the convex decomposition already forces `ρ.trace = 1` (it is a convex
 combination of trace-one operators). -/
-theorem exists_instrument_of_isConvexDecomposition (hρ : ρ.PosSemidef) (_hρtr : ρ.trace = 1)
+theorem exists_instrument_of_isConvexDecomposition (hρ : ρ.PosSemidef)
     {ψ : Fin dA × Fin dB → ℂ} (hpsi : IsPurification ρ ψ)
     {lam : Fin n → ℝ} {rho' : Fin n → Matrix (Fin dA) (Fin dA) ℂ}
     (hdecomp : IsConvexDecomposition ρ lam rho') :
@@ -437,7 +424,7 @@ theorem exists_instrument_of_isConvexDecomposition (hρ : ρ.PosSemidef) (_hρtr
   have hsqrtEsq : ∀ i, sqrtE i * sqrtE i = E i := fun i => (hEpsd i).cfc_sqrt_mul_self
   set T : Fin n → Matrix (Fin dB) (Fin dB) ℂ →ₗ[ℂ] Matrix (Fin dB) (Fin dB) ℂ :=
     fun i => singleKrausMap (sqrtE i) with hTdef
-  have hTcp : ∀ i, IsCPMap (T i) := fun i => isKrausCP_iff_isCPMap.mp (singleKrausMap_isKrausCP _)
+  have hTcp : ∀ i, IsCPMap (T i) := fun i => singleKrausMap_isCPMap _
   have hTadj : ∀ i, Matrix.traceAdjointMap (T i) 1 = E i := by
     intro i
     rw [hTdef, traceAdjointMap_singleKrausMap_one, (hsqrtEherm i).eq, hsqrtEsq]

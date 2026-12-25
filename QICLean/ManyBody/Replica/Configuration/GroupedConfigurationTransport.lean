@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.YoungSubgroup.GroupedCopies
-import QICLean.ManyBody.Replica.Label.SubsystemTransport
-import QICLean.ManyBody.Replica.Metric.Similarity
+module
+
+public import QICLean.Representation.YoungSubgroup.GroupedCopies
+public import QICLean.ManyBody.Replica.Label.SubsystemTransport
+public import Mathlib.Analysis.Normed.Algebra.Exponential
 import QICLean.Spectral.Filter.Gaussian.Reindex
 import QICLean.Analysis.Exponential.KroneckerExponential
 import QICLean.Algebra.Combinatorics.FinSum
@@ -24,6 +26,8 @@ Source: *A two-dimensional area law from a global spectral gap*, September 24,
 2026, `07-comparators.tex`, lines 454–560, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Matrix PermutationRepresentation
@@ -63,9 +67,6 @@ theorem groupedConfigurationEquiv_subsystemPerm
         Equiv.Perm.one_def]
 
 variable [Fintype V] [∀ v, Fintype (ι v)] [∀ v, DecidableEq (ι v)]
-
-local instance groupedConfigurationTransport_decidableEqConfig (n : ℕ) :
-    DecidableEq (Config n ι) := Fintype.decidablePiFintype
 
 /-- A first-subgroup label observable is the corresponding observable on
 the first group of copies, tensored with the identity on the second.

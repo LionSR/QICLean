@@ -3,7 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Coherent.Symbol
+module
+
+public import QICLean.Representation.Coherent.Symbol
+import Mathlib.Data.Fintype.CardEmbedding
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Representation.SchurWeyl.Commutant
+import QICLean.Representation.TensorPower.InjectionProduct
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Operator-valued symbols of marked-copy words
@@ -37,6 +46,8 @@ symbol `θ ↦ ⟨θ, F(θ) θ⟩`.
   Lemma 6.4 (`lem:symbol`), section file `05-replicas.tex`, lines 749–812.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation Finset Filter
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder
@@ -161,7 +172,7 @@ theorem commute_placeOp_siteOp (ι : Fin m ↪ Fin k) (G : Matrix (Fin m → Ω)
   rw [key, key']
 
 theorem l2_opNorm_oneCopy (a : Matrix Ω Ω ℂ) : ‖oneCopy a‖ = ‖a‖ := by
-  rw [oneCopy, l2_opNorm_reindex_equiv]
+  rw [oneCopy, l2_opNorm_reindex]
 
 /-- **An injection average almost commutes with a one-copy operator**:
 `‖[𝒯_{k,r}(G), a^{(j)}]‖ ≤ 2r ‖G‖ ‖a‖ / k`, since only placements meeting `j` fail to
@@ -485,7 +496,6 @@ theorem mul (hX : HasMarkedSymbol X F) (hX' : HasMarkedSymbol X' F') :
   obtain ⟨M', hM0', hM'⟩ := hY'.norm_le
   obtain ⟨Z, hZ, D, hD⟩ := hY.exists_mul hY'
   refine ⟨Z, hZ, M * C' + C * M' + D, fun k => ?_⟩
-  have hk : (0 : ℝ) < k + 1 := by positivity
   have hexp : X k * X' k - Z k =
       X k * (X' k - Y' k) + (X k - Y k) * Y' k + (Y k * Y' k - Z k) := by noncomm_ring
   rw [hexp]

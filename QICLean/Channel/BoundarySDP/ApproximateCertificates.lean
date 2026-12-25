@@ -3,7 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.BoundarySDP.SemidefiniteRepair
+module
+
+public import QICLean.Channel.BoundarySDP.SemidefiniteRepair
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.Choi.TraceNormNet
 
 /-!
 # Approximate semidefinite certificates and fixed-data perturbations
@@ -14,6 +21,8 @@ Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 Moved from TNLean,
 `TNLean/MPS/AreaLaw/GroundStateAlgorithm/BoundarySDP/ApproximateCertificates.lean` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
@@ -40,7 +49,7 @@ structure IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy
   hεb : 0 ≤ εb
   hPmin : -εb ≤ minEigenvalue hP
   hNmin : -εb ≤ minEigenvalue hN
-  hresidual : rectangularTraceNorm ((compressedBoundaryLM Z A - X) - (P - N)) ≤ δ
+  hresidual : traceNorm ((compressedBoundaryLM Z A - X) - (P - N)) ≤ δ
   htraces : P.trace.re + N.trace.re ≤ η
   henergy : (A * K).trace.re ≤ E
 
@@ -124,7 +133,7 @@ theorem IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_gram_fac
     rw [← hRNtrace]
     exact hRNnonneg
   refine ⟨RA, RP, RN, hRA, hRP, hRN, fun i j ↦
-    (norm_apply_le_rectangularTraceNorm _ i j).trans h.hresidual, ?_, ?_, ?_⟩
+    (norm_apply_le_traceNorm _ i j).trans h.hresidual, ?_, ?_, ?_⟩
   · intro i j
     calc
       ‖RA i j‖ ^ 2 ≤ (RA * RAᴴ).trace.re :=
@@ -237,10 +246,8 @@ theorem IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.of_fixed_data_a
     IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy Z K X η
       (E + (n : ℝ) ^ 2 * approxSDPDensityEntryBound n κ ε * θK)
       κ ε εb (δ + (Fintype.card (s × b) : ℝ) ^ 2 * θX) A P N := by
-  have hC : 0 ≤ approxSDPDensityEntryBound n κ ε := by
-    unfold approxSDPDensityEntryBound
-    exact add_nonneg
-      (mul_nonneg (Nat.cast_nonneg n) (gramCertificateBound_pos _).le) h.hε
+  have hC : 0 ≤ approxSDPDensityEntryBound n κ ε :=
+    (approxSDPDensityEntryBound_pos (Fintype.card_fin n ▸ Fintype.card_pos) h.hε).le
   have hentry := h.entry_norm_bounds |>.1
   have hobjective : |(A * K).trace.re - (A * QK).trace.re| ≤
       (n : ℝ) ^ 2 * approxSDPDensityEntryBound n κ ε * θK := by
@@ -253,7 +260,7 @@ theorem IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.of_fixed_data_a
       (le_abs_self _).trans hobjective
     linarith [h.henergy]
   refine { h with hresidual := ?_, henergy := henergy }
-  exact compressedBoundaryResidual_rectangularTraceNorm_le_of_boundary_center_approximation
+  exact compressedBoundaryResidual_traceNorm_le_of_boundary_center_approximation
     Z A X QX P N hXclose h.hresidual
 
 /-- Conversely, an exact-data certificate remains feasible when tested against
@@ -275,30 +282,10 @@ theorem IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.to_fixed_data_a
     (hXclose : ∀ i j, ‖(X - QX) i j‖ ≤ θX) :
     IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy Z QK QX η
       (E + (n : ℝ) ^ 2 * approxSDPDensityEntryBound n κ ε * θK)
-      κ ε εb (δ + (Fintype.card (s × b) : ℝ) ^ 2 * θX) A P N := by
-  have hC : 0 ≤ approxSDPDensityEntryBound n κ ε := by
-    unfold approxSDPDensityEntryBound
-    exact add_nonneg
-      (mul_nonneg (Nat.cast_nonneg n) (gramCertificateBound_pos _).le) h.hε
-  have hentry := h.entry_norm_bounds |>.1
-  have hobjective : |(A * K).trace.re - (A * QK).trace.re| ≤
-      (n : ℝ) ^ 2 * approxSDPDensityEntryBound n κ ε * θK := by
-    simpa only [Fintype.card_fin] using
-      abs_re_trace_mul_sub_le_of_entry_norm_le A K QK hentry hKclose hC
-  have henergy : (A * QK).trace.re ≤
-      E + (n : ℝ) ^ 2 * approxSDPDensityEntryBound n κ ε * θK := by
-    have hdiff : (A * QK).trace.re - (A * K).trace.re ≤
-        (n : ℝ) ^ 2 * approxSDPDensityEntryBound n κ ε * θK := by
-      rw [abs_sub_comm] at hobjective
-      exact (le_abs_self _).trans hobjective
-    linarith [h.henergy]
-  have hXclose' : ∀ i j, ‖(QX - X) i j‖ ≤ θX := by
-    intro i j
-    rw [Matrix.sub_apply, norm_sub_rev]
-    exact hXclose i j
-  refine { h with hresidual := ?_, henergy := henergy }
-  exact compressedBoundaryResidual_rectangularTraceNorm_le_of_boundary_center_approximation
-    Z A QX X P N hXclose' h.hresidual
+      κ ε εb (δ + (Fintype.card (s × b) : ℝ) ^ 2 * θX) A P N :=
+  h.of_fixed_data_approximation (K := QK) (QK := K) (X := QX) (QX := X)
+    (fun i j ↦ by rw [← norm_neg, ← Matrix.neg_apply, neg_sub]; exact hKclose i j)
+    (fun i j ↦ by rw [← norm_neg, ← Matrix.neg_apply, neg_sub]; exact hXclose i j)
 
 /-- Bounded objective and boundary-center matrices admit rational fixed-data
 approximations that are uniformly sound for every candidate in the approximate SDP
@@ -350,14 +337,12 @@ theorem IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.of_coordinate_a
       (δ + (Fintype.card (s × b) : ℝ) ^ 2 *
         (Fintype.card a * (n : ℝ) ^ 2 * θ *
           approxSDPDensityEntryBound n κ ε * (2 + θ))) A P N := by
-  have hC : 0 ≤ approxSDPDensityEntryBound n κ ε := by
-    unfold approxSDPDensityEntryBound
-    exact add_nonneg
-      (mul_nonneg (Nat.cast_nonneg n) (gramCertificateBound_pos _).le) h.hε
+  have hC : 0 ≤ approxSDPDensityEntryBound n κ ε :=
+    (approxSDPDensityEntryBound_pos (Fintype.card_fin n ▸ Fintype.card_pos) h.hε).le
   have hentry := h.entry_norm_bounds |>.1
   refine { h with hresidual := ?_ }
   simpa only [one_mul, mul_one] using
-    compressedBoundaryResidual_rectangularTraceNorm_le_of_coordinate_approximation_rev
+    compressedBoundaryResidual_traceNorm_le_of_coordinate_approximation_rev
       Z Q A X P N zero_le_one hC hθ
         (norm_apply_le_one_of_conjTranspose_mul_self_eq_one Z hZ)
         hentry hclose h.hresidual
@@ -381,14 +366,12 @@ theorem IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.to_coordinate_a
       (δ + (Fintype.card (s × b) : ℝ) ^ 2 *
         (Fintype.card a * (n : ℝ) ^ 2 * θ *
           approxSDPDensityEntryBound n κ ε * (2 + θ))) A P N := by
-  have hC : 0 ≤ approxSDPDensityEntryBound n κ ε := by
-    unfold approxSDPDensityEntryBound
-    exact add_nonneg
-      (mul_nonneg (Nat.cast_nonneg n) (gramCertificateBound_pos _).le) h.hε
+  have hC : 0 ≤ approxSDPDensityEntryBound n κ ε :=
+    (approxSDPDensityEntryBound_pos (Fintype.card_fin n ▸ Fintype.card_pos) h.hε).le
   have hentry := h.entry_norm_bounds |>.1
   refine { h with hresidual := ?_ }
   simpa only [one_mul, mul_one] using
-    compressedBoundaryResidual_rectangularTraceNorm_le_of_coordinate_approximation
+    compressedBoundaryResidual_traceNorm_le_of_coordinate_approximation
       Z Q A X P N zero_le_one hC hθ
         (norm_apply_le_one_of_conjTranspose_mul_self_eq_one Z hZ)
         hentry hclose h.hresidual
@@ -465,7 +448,7 @@ theorem IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_explicit
           |1 - A'.trace.re| ≤ κ + n * θA ∧
           P'.trace.re + N'.trace.re ≤
             η + 2 * Fintype.card (s × b) * θb ∧
-          rectangularTraceNorm
+          traceNorm
               ((compressedBoundaryLM Z A' - X) - (P' - N')) ≤
             δ + (n : ℝ) ^ 2 * θA +
               2 * (Fintype.card (s × b) : ℝ) ^ 2 * θb ∧
@@ -479,32 +462,20 @@ theorem IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_explicit
     exists_mem_rationalHermitianBoundedMatrixGrid hθb P h.hP hP
   obtain ⟨N', hNgrid, hN'Herm, _hN'rat, hNclose⟩ :=
     exists_mem_rationalHermitianBoundedMatrixGrid hθb N h.hN hN
-  have hAA' : rectangularTraceNorm (A - A') ≤ (n : ℝ) ^ 2 * θA := by
+  have hAA' : traceNorm (A - A') ≤ (n : ℝ) ^ 2 * θA := by
     simpa only [Fintype.card_fin] using
-      rectangularTraceNorm_le_card_sq_mul_of_entry_norm_le (A - A') hAclose
-  have hA'A : rectangularTraceNorm (A' - A) ≤ (n : ℝ) ^ 2 * θA := by
-    have heq : A' - A = (-1 : ℂ) • (A - A') := by module
-    rw [heq, rectangularTraceNorm_smul]
-    norm_num
-    exact hAA'
-  have hPP' : rectangularTraceNorm (P - P') ≤
+      traceNorm_le_card_sq_mul_of_entry_norm_le (A - A') hAclose
+  have hA'A : traceNorm (A' - A) ≤ (n : ℝ) ^ 2 * θA := traceNorm_sub_comm A' A ▸ hAA'
+  have hPP' : traceNorm (P - P') ≤
       (Fintype.card (s × b) : ℝ) ^ 2 * θb :=
-    rectangularTraceNorm_le_card_sq_mul_of_entry_norm_le (P - P') hPclose
-  have hP'P : rectangularTraceNorm (P' - P) ≤
-      (Fintype.card (s × b) : ℝ) ^ 2 * θb := by
-    have heq : P' - P = (-1 : ℂ) • (P - P') := by module
-    rw [heq, rectangularTraceNorm_smul]
-    norm_num
-    simpa only [Fintype.card_prod, Nat.cast_mul] using hPP'
-  have hNN' : rectangularTraceNorm (N - N') ≤
+    traceNorm_le_card_sq_mul_of_entry_norm_le (P - P') hPclose
+  have hP'P : traceNorm (P' - P) ≤
+      (Fintype.card (s × b) : ℝ) ^ 2 * θb := traceNorm_sub_comm P' P ▸ hPP'
+  have hNN' : traceNorm (N - N') ≤
       (Fintype.card (s × b) : ℝ) ^ 2 * θb :=
-    rectangularTraceNorm_le_card_sq_mul_of_entry_norm_le (N - N') hNclose
-  have hN'N : rectangularTraceNorm (N' - N) ≤
-      (Fintype.card (s × b) : ℝ) ^ 2 * θb := by
-    have heq : N' - N = (-1 : ℂ) • (N - N') := by module
-    rw [heq, rectangularTraceNorm_smul]
-    norm_num
-    simpa only [Fintype.card_prod, Nat.cast_mul] using hNN'
+    traceNorm_le_card_sq_mul_of_entry_norm_le (N - N') hNclose
+  have hN'N : traceNorm (N' - N) ≤
+      (Fintype.card (s × b) : ℝ) ^ 2 * θb := traceNorm_sub_comm N' N ▸ hNN'
   have hmap := (compressedBoundaryLM_distance_le Z hZ A A').trans hA'A
   have hresidualIdentity :
       (compressedBoundaryLM Z A' - X) - (P' - N') =
@@ -512,42 +483,37 @@ theorem IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_explicit
           (compressedBoundaryLM Z A' - compressedBoundaryLM Z A) -
           (P' - P) + (N' - N) := by
     module
-  have hresidual : rectangularTraceNorm
+  have hresidual : traceNorm
       ((compressedBoundaryLM Z A' - X) - (P' - N')) ≤
         δ + (n : ℝ) ^ 2 * θA +
           2 * (Fintype.card (s × b) : ℝ) ^ 2 * θb := by
     rw [hresidualIdentity]
     calc
-      rectangularTraceNorm
+      traceNorm
           ((((compressedBoundaryLM Z A - X) - (P - N)) +
             (compressedBoundaryLM Z A' - compressedBoundaryLM Z A) -
             (P' - P)) + (N' - N)) ≤
-          rectangularTraceNorm
+          traceNorm
               (((compressedBoundaryLM Z A - X) - (P - N)) +
                 (compressedBoundaryLM Z A' - compressedBoundaryLM Z A) -
-                (P' - P)) + rectangularTraceNorm (N' - N) :=
-        rectangularTraceNorm_add_le _ _
-      _ ≤ (rectangularTraceNorm
+                (P' - P)) + traceNorm (N' - N) :=
+        traceNorm_add_le _ _
+      _ ≤ (traceNorm
               (((compressedBoundaryLM Z A - X) - (P - N)) +
                 (compressedBoundaryLM Z A' - compressedBoundaryLM Z A)) +
-              rectangularTraceNorm (-(P' - P))) + rectangularTraceNorm (N' - N) := by
+              traceNorm (P' - P)) + traceNorm (N' - N) := by
         gcongr
-        simpa only [sub_eq_add_neg] using rectangularTraceNorm_add_le
+        simpa only [sub_eq_add_neg, traceNorm_neg] using traceNorm_add_le
           (((compressedBoundaryLM Z A - X) - (P - N)) +
             (compressedBoundaryLM Z A' - compressedBoundaryLM Z A)) (-(P' - P))
-      _ ≤ ((rectangularTraceNorm ((compressedBoundaryLM Z A - X) - (P - N)) +
-              rectangularTraceNorm
+      _ ≤ ((traceNorm ((compressedBoundaryLM Z A - X) - (P - N)) +
+              traceNorm
                 (compressedBoundaryLM Z A' - compressedBoundaryLM Z A)) +
-              rectangularTraceNorm (-(P' - P))) + rectangularTraceNorm (N' - N) := by
+              traceNorm (P' - P)) + traceNorm (N' - N) := by
         gcongr
-        exact rectangularTraceNorm_add_le _ _
+        exact traceNorm_add_le _ _
       _ ≤ δ + (n : ℝ) ^ 2 * θA +
           2 * (Fintype.card (s × b) : ℝ) ^ 2 * θb := by
-        rw [show -(P' - P) = (-1 : ℂ) • (P' - P) by module,
-          rectangularTraceNorm_smul]
-        norm_num
-        rw [Fintype.card_prod] at hP'P hN'N
-        push_cast at hP'P hN'N
         linarith [h.hresidual, hmap, hP'P, hN'N]
   have henergy :=
     (compressedDensity_trace_energy_perturbation A A' K ((n : ℝ) ^ 2 * θA) hA'A).2

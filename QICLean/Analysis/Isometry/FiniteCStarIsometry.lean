@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.CStarAlgebra.Hom
-import Mathlib.Analysis.CStarAlgebra.Matrix
 import QICLean.Algebra.StarSubalgebra.FiniteCStarStructure
 
 /-!
@@ -33,6 +36,8 @@ statements for the L² operator norm on matrix blocks (and the supremum norm on 
 * D. Gross, V. Nesme, H. Vogts, and R. F. Werner, *Index theory of one dimensional quantum walks
   and cellular automata*, arXiv:0910.3675, lines 1278--1282.
 -/
+
+@[expose] public section
 
 namespace CStarAlgebra
 

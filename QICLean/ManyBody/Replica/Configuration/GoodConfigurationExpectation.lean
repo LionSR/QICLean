@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Replica.GoodAuxiliaryMarginal
-import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
-import QICLean.ManyBody.Replica.Configuration.GroupedConfigurationTransport
-import QICLean.Representation.TensorPower.CompatiblePhysicalLabel
+module
+
+public import QICLean.Representation.Replica.GoodAuxiliaryMarginal
+public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
+public import QICLean.ManyBody.Replica.Configuration.GroupedConfigurationTransport
+public import QICLean.Representation.TensorPower.CompatiblePhysicalLabel
+import QICLean.Analysis.TraceNorm.TraceDistance
 
 /-!
 # Good-copy expectations in the actual five-factor density
@@ -28,6 +31,8 @@ September 24, 2026, `07-comparators.tex`, lines 454--560,
 `comparator:whole-inverse` and `comparator:merge-moments`, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Matrix PermutationRepresentation
@@ -119,9 +124,6 @@ namespace Matrix
 open TensorPower
 
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
-
-local instance replicaGoodConfigurationExpectation_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 /-- Splitting all copies by the actual good/bad enumeration and tracing
 the bad five-factor configurations gives the existing good density.

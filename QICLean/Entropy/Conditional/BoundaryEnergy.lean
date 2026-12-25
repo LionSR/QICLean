@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Entropy.Conditional.FilterSlack
 import QICLean.Entropy.Conditional.Purification
+import QICLean.Entropy.Conditional.ModularDistance
 
 /-!
 # Boundary estimates of the movement interpolation
@@ -29,6 +33,8 @@ positivity and entropy upper-bound argument is replaced by an application of
 The remaining calculations are unchanged.
 -/
 
+@[expose] public section
+
 namespace ConditionalMovement
 
 noncomputable section
@@ -42,20 +48,6 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq
 
 theorem phase_mul_power (U : unitary (Matrix ι ι ℂ)) (p : ι → ℝ) (t : ℝ) (z : ℂ) :
     (phase U p t : Matrix ι ι ℂ) * power U p z = power U p (Complex.I * (t : ℂ) + z) := by
-  rw [phase_apply]
-  unfold power
-  rw [← map_mul]
-  congr 1
-  funext i
-  by_cases hp : p i = 0
-  · simp [SupportedCurve.scalar, hp]
-  · simp only [Pi.mul_apply, SupportedCurve.scalar, ite_eq_right hp, ← Complex.exp_add]
-    congr 1
-    push_cast
-    ring
-
-theorem power_mul_phase (U : unitary (Matrix ι ι ℂ)) (p : ι → ℝ) (t : ℝ) (z : ℂ) :
-    power U p z * (phase U p t : Matrix ι ι ℂ) = power U p (Complex.I * (t : ℂ) + z) := by
   rw [phase_apply]
   unfold power
   rw [← map_mul]
@@ -138,7 +130,7 @@ variable {X Y P F : Type*} [Fintype X] [Fintype Y] [Fintype P] [Fintype F]
   [DecidableEq X] [DecidableEq Y] [DecidableEq P] [DecidableEq F]
 
 omit [DecidableEq F] in
-theorem paired_entropy_boundary [Nonempty X] [Nonempty P]
+theorem paired_entropy_boundary [Nonempty X]
     (W : Matrix Y (X × (P × F)) ℂ) (r : Y → ℝ) (hr : ∀ y, 0 ≤ r y)
     (hW : W * W.conjTranspose = diagonal (fun y => (r y : ℂ))) (hsum : ∑ y, r y = 1)
     (V : unitary (Matrix (X × Y) (X × Y) ℂ)) (s : (X × Y) → ℝ)
@@ -376,7 +368,7 @@ theorem right_boundary_entropy [Nonempty X]
     p hp hPP hpsum S s hs hsum β (-t) hβ hβthird hsmall
 
 omit [DecidableEq F] in
-theorem boundary_pair_energy [Nonempty X] [Nonempty P]
+theorem boundary_pair_energy [Nonempty X]
     (W : Matrix Y (X × (P × F)) ℂ) (r : Y → ℝ) (hr : ∀ i, 0 ≤ r i)
     (hW : W * W.conjTranspose = diagonal (fun y => (r y : ℂ))) (hrsum : ∑ i, r i = 1)
     (p : P → ℝ) (hp : ∀ i, 0 ≤ p i) (hpsum : ∑ i, p i = 1)

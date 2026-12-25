@@ -38,93 +38,21 @@ decomposition, and mutual information. These statements are cited from the
 standard entropy literature and supply the entropy-theoretic input for the
 later MPDO arguments.
 
-\begin{definition}[Entropy formulation of von Neumann entropy]
-    \label{def:entropy_von_neumann_entropy}
-    \lean{Entropy.vonNeumannEntropy}
-    \leanok
-    \uses{def:von_neumann_entropy}
-    This formulation has the same value
-    $S(\rho) = -\sum_i \lambda_i \log \lambda_i$ as in
-    Definition~\ref{def:von_neumann_entropy}.
-\end{definition}
-
-\begin{theorem}[Entropy formulation of strong subadditivity]\label{thm:entropy_strong_subadditivity}
-    \lean{Entropy.strongSubadditivity}
-    \leanok
-    \uses{def:entropy_von_neumann_entropy, def:traceA_ABC, def:traceC_ABC, def:traceAC_ABC}
-    For any tripartite density matrix $\rho_{ABC}$ on
-    $A \otimes B \otimes C$,
-    \begin{align}
-        S(\rho_{ABC}) + S(\rho_B)
-        &\le S(\rho_{AB}) + S(\rho_{BC}).
-        \label{eq:entropy_strong_subadditivity}
-    \end{align}
-    This formulation introduces no new axiom: it is the same
-    strong-subadditivity statement as
-    Theorem~\ref{thm:strong_subadditivity}, which is proved there from
-    Lieb concavity along the relative-entropy route
-    \cite{LiebRuskai1973Proof}.
-\end{theorem}
-
-\begin{proof}\leanok
-    This is the inequality of Theorem~\ref{thm:strong_subadditivity}
-    after identifying the three marginals with the corresponding partial
-    traces.
-\end{proof}
-
-\begin{definition}[Entropy formulation of quantum Markov decomposition]
-    \label{def:entropy_quantum_markov_decomposition}
-    \lean{Entropy.QuantumMarkovDecomposition}
-    \leanok
-    \uses{def:hayashi_markov_decomposition}
-    This is the entropy formulation of the Hayashi Markov
-    decomposition from Definition~\ref{def:hayashi_markov_decomposition}.
-\end{definition}
-
-\begin{theorem}[SSA equality iff quantum Markov decomposition]
-    \label{thm:entropy_ssa_equality_quantum_markov}
-    \lean{Entropy.ssaEquality_iff_exists_quantumMarkovDecomposition}
-    \leanok
-    \uses{def:ssa_equality, def:entropy_quantum_markov_decomposition,
-        thm:hayashi_ssa_equality_characterization}
-    For any tripartite density matrix $\rho_{ABC}$, equality in strong
-    subadditivity holds if and only if $\rho_{ABC}$ admits a quantum
-    Markov decomposition on the middle subsystem $B$.
-
-    This formulation introduces no new axiom: it is the same equality
-    criterion as Theorem~\ref{thm:hayashi_ssa_equality_characterization}.
-\end{theorem}
-
-\begin{proof}\leanok
-    Apply Theorem~\ref{thm:hayashi_ssa_equality_characterization} to
-    $\rho_{ABC}$ with the decomposition in
-    Definition~\ref{def:entropy_quantum_markov_decomposition}.
-\end{proof}
-
-\begin{definition}[Entropy formulation of mutual information]\label{def:entropy_mutual_information}
-    \lean{Entropy.mutualInformation}
-    \leanok
-    \uses{def:entropy_von_neumann_entropy}
-    This formulation has the same value
-    $I(A{:}B) = S(\rho_A) + S(\rho_B) - S(\rho_{AB})$
-    as in Definition~\ref{def:mutual_information}.
-\end{definition}
-
 \begin{theorem}[Subadditivity from trivial-middle SSA]\label{thm:entropy_subadditivity_trivial_B}
     \lean{Entropy.subadditivity_ssa_trivial_B}
     \leanok
-    \uses{def:entropy_von_neumann_entropy, def:traceA_ABC, def:traceC_ABC}
+    \uses{def:von_neumann_entropy, def:traceA_ABC, def:traceC_ABC}
     For a tripartite density matrix $\rho_{ABC}$ with
     $\dim B = 1$, one has
     $S(\rho_{ABC}) \le S(\rho_{AB}) + S(\rho_{BC})$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Apply Theorem~\ref{thm:entropy_strong_subadditivity} with
+    Apply Theorem~\ref{thm:strong_subadditivity} with
     one-dimensional middle subsystem. The reduced middle state has
     trace $1$ by Theorem~\ref{thm:trace_traceac_abc}, hence its entropy
     vanishes by Theorem~\ref{thm:entropy_fin_one_zero}.
-    \uses{thm:entropy_strong_subadditivity, thm:trace_traceac_abc, thm:entropy_fin_one_zero}
+    \uses{thm:strong_subadditivity, thm:trace_traceac_abc, thm:entropy_fin_one_zero}
 \end{proof}
 
 \section{Mutual information: monotonicity and area-law bound}
@@ -142,9 +70,9 @@ $S(\rho) \le \log D$ bound; neither introduces a new axiom.
 
 \begin{theorem}[Entropy nonnegativity for finite index sets]
     \label{thm:entropy_nonneg_finite_index}
-    \lean{Entropy.vonNeumannEntropy_nonneg_of_posSemidef_trace_one}
+    \lean{vonNeumannEntropy_nonneg_of_posSemidef_trace_one}
     \leanok
-    \uses{def:entropy_von_neumann_entropy}
+    \uses{def:von_neumann_entropy}
     For any PSD Hermitian matrix $\rho$ with $\tr(\rho) = 1$ on an
     arbitrary finite index set, $S(\rho) \ge 0$. This is the
     analog of Theorem~\ref{thm:entropy_nonneg} for arbitrary finite
@@ -165,9 +93,9 @@ $S(\rho) \le \log D$ bound; neither introduces a new axiom.
     \label{thm:mutual_information_monotone_tripartite}
     \lean{Entropy.mutualInformation_monotone_tripartite}
     \leanok
-    \uses{def:entropy_mutual_information, def:entropy_von_neumann_entropy,
+    \uses{def:mutual_information, def:von_neumann_entropy,
         def:traceA_ABC, def:traceC_ABC, def:traceAC_ABC,
-        thm:entropy_strong_subadditivity}
+        thm:strong_subadditivity}
     For any tripartite density matrix $\rho_{ABC}$ on
     $A \otimes B \otimes C$,
     \begin{align}
@@ -182,20 +110,20 @@ $S(\rho) \le \log D$ bound; neither introduces a new axiom.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:entropy_strong_subadditivity}
+    \uses{thm:strong_subadditivity}
     Expanding both sides in entropy form and cancelling the common
     $S(\rho_A)$ term, the inequality reduces to strong subadditivity
     $S(\rho_{ABC}) + S(\rho_B) \le S(\rho_{AB}) + S(\rho_{BC})$. The
     bipartite $B$-reduced state of $\rho_{AB}$ matches the tripartite
     $B$-reduced state $\tr_{AC}(\rho_{ABC})$, ensuring the $S(\rho_B)$
-    term is the one supplied by Theorem~\ref{thm:entropy_strong_subadditivity}.
+    term is the one supplied by Theorem~\ref{thm:strong_subadditivity}.
 \end{proof}
 
 \begin{theorem}[Elementary area-law bound on mutual information]
     \label{thm:mutual_information_le_log_dim_add_log_dim}
     \lean{Entropy.mutualInformation_le_log_dim_add_log_dim}
     \leanok
-    \uses{def:entropy_mutual_information, thm:entropy_le_log_dim,
+    \uses{def:mutual_information, thm:entropy_le_log_dim,
         thm:entropy_nonneg_finite_index}
     For a bipartite density matrix $\rho_{AB}$ on
     $\C^{d_A} \otimes \C^{d_B}$ with $d_A, d_B \ge 1$

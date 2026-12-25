@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Distance.DiamondNorm
-import QICLean.Channel.Schmidt.HermitianReferenceReduction
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Analysis.TraceNorm.RectangularTraceNormContinuity
+module
+
+public import QICLean.Channel.Distance.DiamondNorm
+public import QICLean.Channel.Schmidt.HermitianReferenceReduction
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Analysis.TraceNorm.RectangularTraceNormContinuity
 
 /-!
 # The diamond norm of a Hermiticity-preserving map is attained on pure states
@@ -43,6 +45,8 @@ isometric to a pure state on an ancilla of size `|m|`
   (a tutorial problem).
 * J. Watrous, *The Theory of Quantum Information*, Lemma 3.50 and Theorem 3.51.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

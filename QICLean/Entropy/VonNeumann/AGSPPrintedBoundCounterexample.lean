@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.VonNeumann.EntropyDecomposition
-import QICLean.Channel.Schmidt.Rank
-import QICLean.Algebra.OperatorSchmidt.Basic
 
 /-!
 # Counterexample to the printed small-shrinking AGSP entropy bound
@@ -29,6 +32,8 @@ At \(s = 2^{-t}\) (\(t \ge 2\)) the printed quotient forces \(2 t \le C\).
 * AKLV, arXiv:1301.1162v1, Definition 2.1 (`def:AGSP`), Lemma 2.3 (`lem:S`,
   `eq:Sb`), lines 296–348; `docs/paper-gaps/aklv13_entropy_small_shrinking.tex`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix InnerProductSpace ComplexOrder
 
@@ -331,7 +336,6 @@ theorem agspBellOperator_counterexample :
   refine ⟨?_, ?_⟩
   · intro s hs0 hs_le
     have hsq_le : s ^ 2 ≤ 1 / 8 := by
-      have hpos : (0 : ℝ) < (Real.sqrt 8)⁻¹ := inv_pos.mpr (Real.sqrt_pos.mpr (by norm_num))
       have h1 : s ^ 2 ≤ ((Real.sqrt 8)⁻¹) ^ 2 := sq_le_sq' (by linarith) hs_le
       rwa [inv_pow, Real.sq_sqrt (by norm_num), ← one_div] at h1
     let ψ₀ : EuclideanSpace ℂ (Fin 2 × Fin 2) :=
@@ -339,7 +343,7 @@ theorem agspBellOperator_counterexample :
     have hψ₀_norm : ‖ψ₀‖ = 1 := by
       have hsq : ‖ψ₀‖ ^ 2 = 1 := by
         rw [EuclideanSpace.norm_sq_eq, Fintype.sum_prod_type]; simp [Fin.sum_univ_two, ψ₀]
-      nlinarith [norm_nonneg ψ₀]
+      nlinarith only [hsq, norm_nonneg ψ₀]
     have hψ₀_ortho : ⟪agspBellVec, ψ₀⟫_ℂ = 0 := by
       rw [PiLp.inner_apply, Fintype.sum_prod_type]; simp [Fin.sum_univ_two, agspBellVec, ψ₀]
     refine ⟨agspBellVec_norm, agspProductVec_norm, schmidtRank_agspProductVec_le_one,
@@ -360,7 +364,6 @@ theorem agspBellOperator_counterexample :
     refine ⟨t, ht2, hs0, hs_le, ?_⟩
     rw [vonNeumannEntropy_agspBellReduced, heval]
     have h2t_pos : 0 < 2 * (t : ℝ) := by
-      have : (0 : ℝ) < (t : ℝ) := by exact_mod_cast (by omega : 0 < t)
       positivity
     simpa [one_mul] using mul_lt_mul_of_pos_right ((div_lt_one h2t_pos).mpr htC)
       (Real.log_pos (by norm_num))

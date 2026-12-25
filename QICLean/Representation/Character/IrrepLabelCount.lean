@@ -3,6 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Representation.Permutation.IrrepLabels
 import QICLean.Representation.TensorPower.Action
 
 /-!
@@ -20,6 +23,8 @@ This is the count used to identify the labels of `S_k` with partitions (area-law
 
 * `IrrepLabel.card_eq_card_conjClasses` — `#labels = #conjugacy classes`.
 -/
+
+@[expose] public section
 
 open MonoidAlgebra Finset
 

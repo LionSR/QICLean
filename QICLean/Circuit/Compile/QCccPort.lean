@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.PortCode
-import QICLean.Circuit.Model.QCcc
+module
+
+public import QICLean.Circuit.Compile.PortCode
+public import QICLean.Circuit.Model.QCcc
+import QICLean.Channel.Dilation.Stinespring
 
 /-!
 # Compiling bounded protocols and unitary dilations into physical-port `QCcc`
@@ -49,6 +52,8 @@ physical-port `QCcc` model with `1` `QCcc` block and port dimension `d`
   Supplement, proof of Proposition 2, p. 8.
 -/
 
+@[expose] public section
+
 open Matrix Filter Topology ManyBody
 
 namespace QuantumCircuit
@@ -75,7 +80,7 @@ end UnitaryDilationToQCcc
 
 section BoundedPortQCcc
 
-variable {N k d : ℕ} [NeZero d]
+variable {N k d : ℕ}
 
 /-- **Compiling a bounded ring protocol into one physical-port `QCcc` block.** Let `Φ` be a
 `B`-bounded depth-`T` protocol on `Geometry.ring N` (`N ≥ 2`, `B ≤ d ^ k`). Between any sitewise
@@ -83,7 +88,7 @@ wire codes `a, b` on `Geometry.portRing N (2 * k + 1)` and any environment wire 
 every site (for `k ≥ 1`, choosing `D` to exclude all port wires `(i, 0)` keeps every counted
 intersite gate on two `d`-dimensional ports), there exists a single `QCcc` block `Φ'` of depth
 at most `2 * k * T` intertwining `Φ` with the wire codes `a` and `b`. -/
-theorem IsBoundedProtocol.exists_portRing_isQCccBlock {X Z : Fin N → Type}
+theorem IsBoundedProtocol.exists_portRing_isQCccBlock [NeZero d] {X Z : Fin N → Type}
     [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)] {B T : ℕ}
     (hN : 2 ≤ N) (hB : B ≤ d ^ k)
@@ -120,7 +125,7 @@ theorem exists_portRing_isQCccAsymptoticConversion_of_uniform_bound
     (hconv : ∃ (p : ℕ) (C : ℝ) (ε : ℕ → ℝ), 0 ≤ C ∧ Tendsto ε atTop (𝓝 0) ∧
       ∀ᶠ N : ℕ in atTop, ∃ T : ℕ, (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧
         ∃ Φ, IsBoundedProtocol (Geometry.ring N) B T Φ ∧
-          rectangularTraceNorm (Φ (ρ N) - σ N) ≤ ε N) :
+          traceNorm (Φ (ρ N) - σ N) ≤ ε N) :
     let enc (N : ℕ) :
         Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ →ₗ[ℂ]
           Matrix (Config (Qudits (Fin N × Fin (2 * k + 1)) d))
@@ -134,45 +139,12 @@ theorem exists_portRing_isQCccAsymptoticConversion_of_uniform_bound
       (fun N ↦ Geometry.portRing N (2 * k + 1)) D d
       (fun N ↦ enc N (ρ N)) (fun N ↦ enc N (σ N)) := by
   intro enc D
-  obtain ⟨p, C, ε, hC, hε, hN⟩ := hconv
-  refine ⟨1, p, (2 * k : ℝ) * C, ε, by positivity, hε, ?_⟩
-  filter_upwards [hN, eventually_ge_atTop 2] with N ⟨T, hT, Φ, hΦ, herr⟩ hN2
-  have hD : ∀ i : Fin N, ∃ w : Fin (2 * k + 1), (i, w) ∈ D N := fun i ↦
-    ⟨⟨1, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp [Fin.ext_iff]⟩⟩
-  obtain ⟨Φ', hΦ', hm⟩ :=
-    hΦ.exists_portRing_isQCccBlock hN2 hB (portWireEmbedding N k d) (portWireEmbedding N k d)
-      (D N) hD
-  refine ⟨2 * k * T, ?_, Φ', hΦ'.isQCccProtocol, ?_⟩
-  · push_cast
-    calc
-      (2 : ℝ) * (k : ℝ) * (T : ℝ)
-        ≤ (2 : ℝ) * (k : ℝ) * (C * (1 + Real.log ((N : ℝ) + 1)) ^ p) :=
-          mul_le_mul_of_nonneg_left hT (by positivity)
-      _ = (2 * (k : ℝ)) * C * (1 + Real.log ((N : ℝ) + 1)) ^ p := by ring
-  · have hstep : Φ' (enc N (ρ N)) - enc N (σ N) = enc N (Φ (ρ N) - σ N) := by
-      have hcomm : Φ' (enc N (ρ N)) = enc N (Φ (ρ N)) := by
-        simpa only [LinearMap.comp_apply, enc] using LinearMap.congr_fun hm (ρ N)
-      rw [hcomm, ← map_sub]
-    rw [hstep]
-    have hnorm : rectangularTraceNorm (enc N (Φ (ρ N) - σ N)) ≤
-        rectangularTraceNorm (Φ (ρ N) - σ N) := by
-      let emb : Config (Qudits (Fin N) d) ↪ Config (Qudits (Fin N × Fin (2 * k + 1)) d) :=
-        (Function.Embedding.piCongrRight (portWireEmbedding N k d)).trans
-          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding
-      have henc_eq : enc N (Φ (ρ N) - σ N) =
-          (KrausFamily.embed emb).map (Φ (ρ N) - σ N) := by
-        simp only [enc, LinearMap.comp_apply, AlgEquiv.toLinearMap_apply,
-          map_encodeCircuit, reindexAlgEquiv_eq_basisInclusion_mul, KrausFamily.map_embed_apply]
-        have hbi : basisInclusion emb =
-            basisInclusion
-                (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding *
-              basisInclusion (Function.Embedding.piCongrRight (portWireEmbedding N k d)) :=
-          (basisInclusion_mul_basisInclusion _ _).symm
-        rw [hbi, Matrix.conjTranspose_mul]
-        simp only [Matrix.mul_assoc]
-      rw [henc_eq]
-      exact (KrausFamily.isTP_embed emb).rectangularTraceNorm_map_le _
-    exact hnorm.trans herr
+  refine ⟨1, IsPolylogAsymptoticBy.mul_depth (Q := fun N T ε ↦
+    IsApproxConversionBy (IsBoundedProtocol (Geometry.ring N) B T) ε (ρ N) (σ N)) hconv (2 * k) ?_⟩
+  filter_upwards [eventually_ge_atTop 2] with N hN T ε ⟨Φ, hΦ, herr⟩
+  obtain ⟨Φ', hΦ', hm⟩ := hΦ.exists_portRing_isQCccBlock hN hB (portWireEmbedding N k d)
+    (portWireEmbedding N k d) (D N) (exists_mem_nonPortWires (by omega))
+  exact ⟨Φ', hΦ'.isQCccProtocol, (traceNorm_map_encode_sub_encode hm _ _).trans_le herr⟩
 
 /-- **Bounded-base asymptotic conversion embeds into physical-port `QCcc` asymptotic conversion.**
 For physical qudit dimension `d ≥ 2`, if `(ρ N)` converts asymptotically into `(σ N)` on

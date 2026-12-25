@@ -3,10 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.Measurable.FiniteCoordinateRangeFrame
-import QICLean.Probability.Haar.VariableRankSampleProjection
+module
+
+public import QICLean.Probability.Measurable.FiniteCoordinateRangeFrame
+public import QICLean.Probability.Haar.VariableRankSampleProjection
+public import QICLean.ManyBody.Subspace.Trimming
 import QICLean.ManyBody.Subspace.Sampling.TrimmingMeasurable
 import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
+import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
+import QICLean.Probability.Measurable.MatrixFamilySupportMeasurable
 
 /-!
 # Borel composition of actual sampling, operator images and collective trimming
@@ -27,6 +32,8 @@ It also contains the following results.
   `Entropy.measurableSet_isViable_trim_sample_family_image`: the true regional viability event for
   actual sampling and trimming.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

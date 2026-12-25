@@ -3,10 +3,14 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.PartialTrace
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Analysis.Norm.RootChannel
-import QICLean.Algebra.PartialTrace
 
 /-!
 # Separate contraction maps followed by discarding a register
@@ -21,6 +25,8 @@ This is the exterior-map estimate `eq:compression-exterior-contraction` in
 5.2, `04-compression.tex:454–470`. These proofs are original, with no reuse of
 OpenAI Lean code.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator Kronecker
 
@@ -44,27 +50,27 @@ theorem trace_partialTraceRight_conjTranspose_mul
 
 /-- Discarding a register does not increase the trace norm of an arbitrary
 complex matrix. Theorem 5.2, `eq:compression-exterior-contraction`. -/
-theorem rectangularTraceNorm_partialTraceRight_le
+theorem traceNorm_partialTraceRight_le
     (H : Matrix (a × b) (a × b) ℂ) :
-    rectangularTraceNorm (partialTraceRight H) ≤ rectangularTraceNorm H := by
-  apply rectangularTraceNorm_le_of_forall_contraction
+    traceNorm (partialTraceRight H) ≤ traceNorm H := by
+  apply traceNorm_le_of_forall_contraction
   intro M hM
   rw [trace_partialTraceRight_conjTranspose_mul]
-  exact norm_trace_conjTranspose_mul_le_rectangularTraceNorm H _
+  exact norm_trace_conjTranspose_mul_le_traceNorm H _
     ((l2_opNorm_kronecker_one_le M).trans hM)
 
 /-- Tracing out the first factor does not increase the rectangular trace norm. -/
-theorem rectangularTraceNorm_partialTraceLeft_le
+theorem traceNorm_partialTraceLeft_le
     (X : Matrix (a × b) (a × b) ℂ) :
-    rectangularTraceNorm (partialTraceLeft X) ≤ rectangularTraceNorm X := by
+    traceNorm (partialTraceLeft X) ≤ traceNorm X := by
   let e : a × b ≃ b × a := Equiv.prodComm a b
   have heq : partialTraceLeft X = partialTraceRight (reindex e e X) := by
     ext i j
     simp only [partialTraceLeft_apply, partialTraceRight_apply, reindex_apply, e]
     rfl
   rw [heq]
-  exact (rectangularTraceNorm_partialTraceRight_le _).trans_eq
-    (rectangularTraceNorm_reindex e e X)
+  exact (traceNorm_partialTraceRight_le _).trans_eq
+    (traceNorm_reindex e e X)
 
 variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
 
@@ -73,12 +79,12 @@ omit [DecidableEq b] in
 an arbitrary nonpositive, non-Hermitian rectangular input and different ket
 and bra maps. Source: `eq:compression-exterior-contraction`,
 `04-compression.tex:454–470`. -/
-theorem rectangularTraceNorm_partialTraceRight_mul_conjTranspose_le
+theorem traceNorm_partialTraceRight_mul_conjTranspose_le
     (Z : Matrix m n ℂ) (K : Matrix (a × b) m ℂ) (L : Matrix (a × b) n ℂ)
     (hK : ‖K‖ ≤ 1) (hL : ‖L‖ ≤ 1) :
-    rectangularTraceNorm (partialTraceRight (K * Z * Lᴴ)) ≤ rectangularTraceNorm Z := by
+    traceNorm (partialTraceRight (K * Z * Lᴴ)) ≤ traceNorm Z := by
   classical
-  exact (rectangularTraceNorm_partialTraceRight_le _).trans
-    (rectangularTraceNorm_mul_conjTranspose_le Z K L hK hL)
+  exact (traceNorm_partialTraceRight_le _).trans
+    (traceNorm_mul_conjTranspose_le Z K L hK hL)
 
 end Matrix

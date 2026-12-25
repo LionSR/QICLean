@@ -3,17 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Algebra.Order.Ring.Abs
-import Mathlib.Data.Int.Interval
-import Mathlib.Logic.Equiv.Fin.Rotate
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
-import QICLean.ManyBody.Sites.Block
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.ManyBody.Sites.GraphBall
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.Algebra.Order.Ring.Abs
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Logic.Equiv.Fin.Rotate
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
+public import QICLean.ManyBody.Sites.Block
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.GraphBall
 
 /-!
 # Neighbourhoods and separation on the ring
@@ -60,6 +62,8 @@ characterization. `preimage_graphNeighborhood_cycleGraph_subset` is
 * `ManyBody.chainWindow_trans_ringWindow` — consecutive sites inside a window of the ring form a
   window of the ring.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 
@@ -213,10 +217,10 @@ theorem exists_isGraphSeparated_cycleGraph_singletons_notMem {T : ℕ} (hN : 4 *
 
 section Block
 
-variable {M k : ℕ} [NeZero M] [NeZero k]
+variable {M k : ℕ}
 
 /-- Moving a block by `m` moves each of its sites by `k * m`. -/
-private theorem finProdFinEquiv_add_intCast (j : Fin M) (t : Fin k) (m : ℤ) :
+private theorem finProdFinEquiv_add_intCast [NeZero k] [NeZero M] (j : Fin M) (t : Fin k) (m : ℤ) :
     finProdFinEquiv (j + (m : Fin M), t) =
       finProdFinEquiv (j, t) + (((k : ℤ) * m : ℤ) : Fin (M * k)) := by
   have hM : (0 : ℤ) < M := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne M)
@@ -246,7 +250,8 @@ of `R`.
 
 Source: arXiv:2103.13367v3, `main.tex`, line 289 (locality on the blocked chain, read on the
 unblocked chain). -/
-theorem preimage_graphNeighborhood_cycleGraph_subset (R : Finset (Fin M)) (r : ℕ) :
+theorem preimage_graphNeighborhood_cycleGraph_subset [NeZero k]
+    [NeZero M] (R : Finset (Fin M)) (r : ℕ) :
     blockPreimage (Fin.divNat (n := k)) (graphNeighborhood (SimpleGraph.cycleGraph M) R r) ⊆
       graphNeighborhood (SimpleGraph.cycleGraph (M * k))
         (blockPreimage (Fin.divNat (n := k)) R) (k * r) := by

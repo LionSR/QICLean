@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.YoungSubgroup.GroupedCopies
+module
+
+public import QICLean.Representation.YoungSubgroup.GroupedCopies
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+public import QICLean.Representation.TensorPower.Action
 import QICLean.Representation.Permutation.MergeExponential
-import QICLean.ManyBody.Replica.Metric.Similarity
 import QICLean.Representation.Permutation.TrivialLabel
-import QICLean.Spectral.Projection.ProjectionIntertwiner
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # Signed subgroup labels on the simultaneous symmetric subspace
@@ -36,6 +39,8 @@ It also contains the following results.
 * `TensorPower.spectralProjectionGE_labelDeficit_mul_symProj_of_partition`: nonnegative label
   support for a partition of arbitrary finite factors.
 -/
+
+@[expose] public section
 
 section GroupedLabelSymmetricSupport
 
@@ -69,9 +74,6 @@ namespace TensorPower
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (ι : V → Type*) [∀ v, Fintype (ι v)] [∀ v, DecidableEq (ι v)]
-
-local instance groupedLabelSymmetricSupport_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 omit [Fintype V] [∀ v, Fintype (ι v)] [∀ v, DecidableEq (ι v)] in
 /-- Commuting permutations of copies induce commuting actions on arbitrary
@@ -254,8 +256,6 @@ OpenAI, *A two-dimensional area law from a global spectral gap*, September
 24, 2026, revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`:
 `05-replicas.tex`, Lemma 6.1(2–3), lines 99–115.
 -/
-
-set_option relaxedAutoImplicit false
 
 open scoped ComplexOrder
 

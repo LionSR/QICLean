@@ -3,7 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Init.EmptyIndex
 import QICLean.Analysis.Order.DensityMatrix
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
 
@@ -16,6 +21,7 @@ puts their spectrum in a strictly positive interval. Real powers of these
 shifted matrices are continuous, with bounds in the Euclidean operator norm.
 -/
 
+@[expose] public section
 
 /-
 Original supporting spectral and compactness facts for OpenAI,
@@ -69,6 +75,30 @@ omit [Fintype n] in
 theorem PosSemidef.add_smul_one_posDef {A : Matrix n n ℂ} (hA : A.PosSemidef)
     {b : ℝ} (hb : 0 < b) : (A + b • (1 : Matrix n n ℂ)).PosDef :=
   PosDef.posSemidef_add hA (PosDef.one.smul hb)
+
+/-- The functional calculus of a function continuous on `[0, ∞)` is continuous on the PSD cone. -/
+theorem continuousOn_cfc_posSemidef {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Ici 0)) :
+    ContinuousOn (fun A : Matrix n n ℂ ↦ cfc f A) {A | A.PosSemidef} := by
+  intro A hA
+  have hspec (B : Matrix n n ℂ) (hB : B.PosSemidef) (hBA : ‖B‖ < ‖A‖ + 1) :
+      spectrum ℝ B ⊆ Set.Icc 0 (‖A‖ + 1) := fun x hx ↦ by
+    rcases subsingleton_or_nontrivial (Matrix n n ℂ) with _ | _
+    · simp [spectrum.of_subsingleton] at hx
+    exact ⟨spectrum_nonneg_of_nonneg hB.nonneg hx,
+      (le_abs_self x).trans ((spectrum.norm_le_norm_of_mem hx).trans hBA.le)⟩
+  refine Filter.Tendsto.cfc (s := Set.Icc 0 (‖A‖ + 1)) isCompact_Icc f
+    (continuousWithinAt_id (s := {A : Matrix n n ℂ | A.PosSemidef})) ?_ ?_
+    (hspec A hA (lt_add_one _)) hA.isHermitian (hf.mono fun x hx ↦ hx.1)
+  · filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds
+      (continuous_norm.continuousAt.eventually_lt_const (lt_add_one ‖A‖))] with B hB hBA
+      using hspec B hB hBA
+  · filter_upwards [self_mem_nhdsWithin] with B hB using hB.isHermitian
+
+/-- Nonnegative real powers are continuous on the PSD cone. -/
+theorem continuousOn_rpow_posSemidef {r : ℝ} (hr : 0 ≤ r) :
+    ContinuousOn (fun A : Matrix n n ℂ ↦ A ^ r) {A | A.PosSemidef} :=
+  (continuousOn_cfc_posSemidef (Real.continuous_rpow_const hr).continuousOn).congr
+    fun _ hA ↦ CFC.rpow_eq_cfc_real hA.nonneg
 
 /-- Real powers of a fixed positive identity shift are continuous on the whole PSD cone. -/
 theorem continuousOn_add_smul_one_rpow {b : ℝ} (hb : 0 < b) (r : ℝ) :

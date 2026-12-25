@@ -167,15 +167,12 @@ assumed Hermitian.
 
 \begin{lemma}[Dual map of a Kraus family]
     \label{lem:trace_adjoint_of_kraus}
-    \lean{traceAdjointMap_of_kraus, map_conjTranspose_of_kraus,
-        IsCPMap.map_conjTranspose}
+    \lean{Kraus.traceAdjointMap_mapLM}
     \leanok
-    \uses{def:trace_pairing_adjoint, def:cp_map}
+    \uses{def:trace_pairing_adjoint}
     If $T(X)=\sum_j K_j X K_j^\dagger$ then $T^*(X)=\sum_j K_j^\dagger X K_j$: the
     Kraus operators of $T$ and of $T^*$ differ by Hermitian conjugation, as in
-    \cite[Section~2.2, after Proposition~2.4]{Wolf2012Quantum}. Such a $T$
-    satisfies $T(X^\dagger)=T(X)^\dagger$, and so does every completely positive
-    map.
+    \cite[Section~2.2, after Proposition~2.4]{Wolf2012Quantum}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -187,9 +184,7 @@ assumed Hermitian.
          = \sum_j\tr\bigl(X\,K_jNK_j^\dagger\bigr)
          = \tr\bigl(X\,T(N)\bigr),
     \end{align}
-    and nondegeneracy of the trace pairing identifies the two maps. Hermiticity
-    preservation is the conjugate transpose of the Kraus sum, and it descends to
-    completely positive maps by taking any Kraus representation.
+    and nondegeneracy of the trace pairing identifies the two maps.
 \end{proof}
 
 \begin{lemma}[Hermitian recombination of a symmetrized Kraus family]
@@ -203,16 +198,14 @@ assumed Hermitian.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:kraus_same_map_of_unitary_combination}
-    Averaging the two representations gives
+    Put $A_j=\tfrac12(K_j+K_j^\dagger)$ and $B_j=\tfrac{i}{2}(K_j^\dagger-K_j)$, so that
+    $K_j=A_j+iB_j$ with $A_j$ and $B_j$ Hermitian. Averaging the two representations gives
     \begin{align}
         T(X)
-        &= \frac12\sum_j\bigl(K_jXK_j^\dagger+K_j^\dagger XK_j\bigr),
+        &= \frac12\sum_j\bigl(K_jXK_j^\dagger+K_j^\dagger XK_j\bigr)
+         = \sum_j\bigl(A_jXA_j+B_jXB_j\bigr),
     \end{align}
-    that is, the Kraus family $(K_j,K_j^\dagger)/\sqrt2$. Mixing each such pair
-    by the unitary $(a,b)\mapsto\bigl((a+b)/\sqrt2,\;i(a-b)/\sqrt2\bigr)$ leaves
-    the map unchanged and produces the pair $\tfrac12(K_j+K_j^\dagger)$,
-    $\tfrac{i}{2}(K_j-K_j^\dagger)$, both of which are Hermitian.
+    because the mixed terms cancel. The sign of $B_j$ does not affect the last sum.
 \end{proof}
 
 \begin{lemma}[Self-duality against Hermiticity of the transfer matrix]

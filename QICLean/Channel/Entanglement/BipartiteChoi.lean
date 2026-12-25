@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.ChoiCertificate
-import QICLean.Channel.Entanglement.SeparableOperationPreservation
+module
+
+public import QICLean.Channel.Entanglement.ChoiCertificate
+import QICLean.Algebra.PartialTrace
 
 /-!
 # Bipartite Choi–Jamiołkowski isomorphism and local Bell-contraction implementation
@@ -42,8 +44,8 @@ that `Matrix.IsSeparable`, `Matrix.IsPPT`, and `Matrix.IsDecomposableWitness` ap
 
 ## Main results
 
-* `QuantumInfo.bipartiteChoi_posSemidef_iff_isKrausCP`,
-  `QuantumInfo.bipartiteChoiFin_posSemidef_iff_isKrausCP` — complete positivity iff PSD Choi.
+* `QuantumInfo.bipartiteChoi_posSemidef_iff_isCPMap`,
+  `QuantumInfo.bipartiteChoiFin_posSemidef_iff_isCPMap` — complete positivity iff PSD Choi.
 * `QuantumInfo.trace_mul_map_eq_trace_bipartiteTensor_mul_bipartiteChoi` — exact trace duality
   `tr(O · Φ(ρ)) = tr((O ⊠ ρᵀ) · E_Φ)` (CDKL Eq. (8)).
 * `QuantumInfo.trace_partialTransposeRight_mul_map_eq` — partial-transpose trace duality
@@ -52,6 +54,8 @@ that `Matrix.IsSeparable`, `Matrix.IsPPT`, and `Matrix.IsDecomposableWitness` ap
   `QuantumInfo.bellFilterFin_bipartiteTensorFin_bipartiteChoiFin` — local Bell-projection
   implementation `(P_A ⊗ P_B) (ρ ⊠ E_Φ) (P_A ⊗ P_B)ᴴ = Φ(ρ)` (CDKL Eq. (6) / KLC Eq. (B3)).
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker
@@ -113,30 +117,6 @@ theorem trace_bipartiteTensor {A B C D : Type*} [Fintype A] [Fintype B] [Fintype
     (bipartiteTensor O X).trace = O.trace * X.trace := by
   rw [bipartiteTensor_eq_submatrix_kronecker,
     Matrix.trace_submatrix_equiv (bipartiteTensorEquiv A B C D), Matrix.trace_kronecker]
-
-theorem partialTransposeFst_bipartiteTensor {A B C D : Type*}
-    (O : Matrix (A × B) (A × B) ℂ) (X : Matrix (C × D) (C × D) ℂ) :
-    Matrix.partialTransposeFst (bipartiteTensor O X) =
-      bipartiteTensor (Matrix.partialTransposeFst O) (Matrix.partialTransposeFst X) := by
-  ext ⟨⟨a, c⟩, ⟨b, d⟩⟩ ⟨⟨a', c'⟩, ⟨b', d'⟩⟩
-  rfl
-
-/-- The rectangular operator-Schmidt map of a party-grouped tensor product of Choi matrices
-acts factorwise on Kronecker products. -/
-theorem operatorSchmidtMap_bipartiteTensor {A B C D : Type*}
-    [Fintype A] [Fintype C]
-    (P : Matrix (A × B) (A × B) ℂ) (R : Matrix (C × D) (C × D) ℂ)
-    (X : Matrix A A ℂ) (Y : Matrix C C ℂ) :
-    Matrix.operatorSchmidtMap (bipartiteTensor P R) (X ⊗ₖ Y) =
-      Matrix.operatorSchmidtMap P X ⊗ₖ Matrix.operatorSchmidtMap R Y := by
-  ext ⟨b, d⟩ ⟨b', d'⟩
-  simp only [Matrix.operatorSchmidtMap_entry, Matrix.kroneckerMap_apply,
-    bipartiteTensor_apply, Fintype.sum_prod_type]
-  simp_rw [Finset.sum_mul, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun a' _ =>
-    Finset.sum_congr rfl fun c' _ => by ring
 
 /-- Flattened `Fin`-indexed party-grouped tensor product on `Fin (dA * dC) × Fin (dB * dD)`. -/
 def bipartiteTensorFin {dA dB dC dD : ℕ}
@@ -265,12 +245,13 @@ theorem bipartiteChoiLinearEquiv_symm_apply {A B Aout Bout : Type*}
   refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
   simp [bipartiteChoiEquiv, mul_comm]
 
-theorem bipartiteChoi_posSemidef_iff_isKrausCP {A B Aout Bout : Type*}
+theorem bipartiteChoi_posSemidef_iff_isCPMap {A B Aout Bout : Type*}
     [Fintype A] [Fintype B] [DecidableEq A] [DecidableEq B]
-    [Fintype Aout] [Fintype Bout] [DecidableEq Aout] [DecidableEq Bout]
+    [Fintype Aout] [Fintype Bout]
     (Φ : Matrix (A × B) (A × B) ℂ →ₗ[ℂ] Matrix (Aout × Bout) (Aout × Bout) ℂ) :
-    (bipartiteChoi Φ).PosSemidef ↔ IsKrausCP Φ := by
-  rw [Matrix.isKrausCP_iff_rectangularChoi_posSemidef]
+    (bipartiteChoi Φ).PosSemidef ↔ IsCPMap Φ := by
+  classical
+  rw [Matrix.isCPMap_iff_rectangularChoi_posSemidef]
   change ((Matrix.rectangularChoi Φ).submatrix (bipartiteChoiEquiv A B Aout Bout).symm
     (bipartiteChoiEquiv A B Aout Bout).symm).PosSemidef ↔ _
   exact Matrix.posSemidef_submatrix_equiv (bipartiteChoiEquiv A B Aout Bout).symm
@@ -357,11 +338,11 @@ theorem bipartiteChoiFin_eq_submatrix {dA dB dAout dBout : ℕ}
         (Equiv.prodCongr finProdFinEquiv.symm finProdFinEquiv.symm)
         (Equiv.prodCongr finProdFinEquiv.symm finProdFinEquiv.symm) := rfl
 
-theorem bipartiteChoiFin_posSemidef_iff_isKrausCP {dA dB dAout dBout : ℕ}
+theorem bipartiteChoiFin_posSemidef_iff_isCPMap {dA dB dAout dBout : ℕ}
     (Φ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ →ₗ[ℂ]
       Matrix (Fin dAout × Fin dBout) (Fin dAout × Fin dBout) ℂ) :
-    (bipartiteChoiFin Φ).PosSemidef ↔ IsKrausCP Φ := by
-  rw [← bipartiteChoi_posSemidef_iff_isKrausCP, bipartiteChoiFin_eq_submatrix]
+    (bipartiteChoiFin Φ).PosSemidef ↔ IsCPMap Φ := by
+  rw [← bipartiteChoi_posSemidef_iff_isCPMap, bipartiteChoiFin_eq_submatrix]
   exact Matrix.posSemidef_submatrix_equiv
     (Equiv.prodCongr finProdFinEquiv.symm finProdFinEquiv.symm)
 
@@ -416,91 +397,37 @@ theorem bellFilter_bipartiteTensor_bipartiteChoi {A B Aout Bout : Type*}
     (bellFilter Aout A ⊗ₖ bellFilter Bout B) * bipartiteTensor ρ (bipartiteChoi Φ) *
         (bellFilter Aout A ⊗ₖ bellFilter Bout B)ᴴ =
       Φ ρ := by
-  set E := bipartiteChoi Φ
   ext ⟨a', b'⟩ ⟨c', d'⟩
-  rw [map_apply_eq_sum_bipartiteChoi Φ ρ a' c' b' d']
-  let fL : A × B → (A × (Aout × A)) × (B × (Bout × B)) :=
-    fun p => ((p.1, (a', p.1)), (p.2, (b', p.2)))
-  let fR : A × B → (A × (Aout × A)) × (B × (Bout × B)) :=
-    fun q => ((q.1, (c', q.1)), (q.2, (d', q.2)))
-  simp only [Matrix.mul_apply, Fintype.sum_prod_type]
-  have hrow : ∀ v : (A × (Aout × A)) × (B × (Bout × B)),
-      (∑ uA1 : A, ∑ uA' : Aout, ∑ uA2 : A, ∑ uB1 : B, ∑ uB' : Bout, ∑ uB2 : B,
-        (bellFilter Aout A ⊗ₖ bellFilter Bout B) (a', b')
-            ((uA1, (uA', uA2)), (uB1, (uB', uB2))) *
-          bipartiteTensor ρ E ((uA1, (uA', uA2)), (uB1, (uB', uB2))) v) =
-      ∑ pA : A, ∑ pB : B, bipartiteTensor ρ E (fL (pA, pB)) v := by
-    intro v
-    refine Finset.sum_congr rfl fun uA1 _ => ?_
-    rw [Finset.sum_eq_single a']
-    · rw [Finset.sum_eq_single uA1]
-      · refine Finset.sum_congr rfl fun uB1 _ => ?_
-        rw [Finset.sum_eq_single b']
-        · rw [Finset.sum_eq_single uB1]
-          · simp [bellFilter, fL]
-          · intro uB2 _ hne; simp [bellFilter, Ne.symm hne]
-          · simp
-        · intro uB' _ hne
-          refine Finset.sum_eq_zero fun uB2 _ => ?_
-          simp [bellFilter, hne]
-        · simp
-      · intro uA2 _ hne
-        refine Finset.sum_eq_zero fun uB1 _ => Finset.sum_eq_zero fun uB' _ =>
-          Finset.sum_eq_zero fun uB2 _ => ?_
-        simp [bellFilter, Ne.symm hne]
-      · simp
-    · intro uA' _ hne
-      refine Finset.sum_eq_zero fun uA2 _ => Finset.sum_eq_zero fun uB1 _ =>
-        Finset.sum_eq_zero fun uB' _ => Finset.sum_eq_zero fun uB2 _ => ?_
-      simp [bellFilter, hne]
-    · simp
-  simp_rw [hrow]
-  have hcol :
-      (∑ vA1 : A, ∑ vA' : Aout, ∑ vA2 : A, ∑ vB1 : B, ∑ vB' : Bout, ∑ vB2 : B,
-        (∑ pA : A, ∑ pB : B, bipartiteTensor ρ E (fL (pA, pB))
-            ((vA1, (vA', vA2)), (vB1, (vB', vB2)))) *
-          (bellFilter Aout A ⊗ₖ bellFilter Bout B)ᴴ
-            ((vA1, (vA', vA2)), (vB1, (vB', vB2))) (c', d')) =
-      ∑ qA : A, ∑ qB : B, ∑ pA : A, ∑ pB : B,
-        bipartiteTensor ρ E (fL (pA, pB)) (fR (qA, qB)) := by
-    refine Finset.sum_congr rfl fun vA1 _ => ?_
-    rw [Finset.sum_eq_single c']
-    · rw [Finset.sum_eq_single vA1]
-      · refine Finset.sum_congr rfl fun vB1 _ => ?_
-        rw [Finset.sum_eq_single d']
-        · rw [Finset.sum_eq_single vB1]
-          · simp [bellFilter, fR]
-          · intro vB2 _ hne; simp [bellFilter, Ne.symm hne]
-          · simp
-        · intro vB' _ hne
-          refine Finset.sum_eq_zero fun vB2 _ => ?_
-          simp [bellFilter, hne]
-        · simp
-      · intro vA2 _ hne
-        refine Finset.sum_eq_zero fun vB1 _ => Finset.sum_eq_zero fun vB' _ =>
-          Finset.sum_eq_zero fun vB2 _ => ?_
-        simp [bellFilter, Ne.symm hne]
-      · simp
-    · intro vA' _ hne
-      refine Finset.sum_eq_zero fun vA2 _ => Finset.sum_eq_zero fun vB1 _ =>
-        Finset.sum_eq_zero fun vB' _ => Finset.sum_eq_zero fun vB2 _ => ?_
-      simp [bellFilter, hne]
-    · simp
-  rw [hcol]
-  have hswap :
-      (∑ qA : A, ∑ qB : B, ∑ pA : A, ∑ pB : B,
-          bipartiteTensor ρ E (fL (pA, pB)) (fR (qA, qB))) =
-      ∑ pA : A, ∑ pB : B, ∑ qA : A, ∑ qB : B,
-          bipartiteTensor ρ E (fL (pA, pB)) (fR (qA, qB)) := by
-    calc
-      _ = ∑ q : A × B, ∑ p : A × B, bipartiteTensor ρ E (fL p) (fR q) := by
-            simp only [Fintype.sum_prod_type]
-      _ = ∑ p : A × B, ∑ q : A × B, bipartiteTensor ρ E (fL p) (fR q) := Finset.sum_comm
-      _ = _ := by simp only [Fintype.sum_prod_type]
-  rw [hswap]
-  refine Finset.sum_congr rfl fun pA _ => Finset.sum_congr rfl fun pB _ =>
-    Finset.sum_congr rfl fun qA _ => Finset.sum_congr rfl fun qB _ => ?_
-  simp [fL, fR, E, mul_comm]
+  rw [map_apply_eq_sum_bipartiteChoi Φ ρ a' c' b' d', Matrix.mul_apply]
+  -- The row `(a', b')` of the filter is the indicator of the range of `f a' b'`.
+  let f (a : Aout) (b : Bout) : A × B → (A × (Aout × A)) × (B × (Bout × B)) :=
+    fun p => ((p.1, (a, p.1)), (p.2, (b, p.2)))
+  have hf (a : Aout) (b : Bout) : Function.Injective (f a b) := fun p q h => by
+    simp only [f, Prod.mk.injEq] at h
+    exact Prod.ext h.1.1 h.2.1
+  have hone (a : Aout) (b : Bout) (p : A × B) :
+      (bellFilter Aout A ⊗ₖ bellFilter Bout B) (a, b) (f a b p) = 1 := by
+    simp [bellFilter, f]
+  have hzero (a : Aout) (b : Bout) (v : (A × (Aout × A)) × (B × (Bout × B)))
+      (hv : v ∉ Set.range (f a b)) : (bellFilter Aout A ⊗ₖ bellFilter Bout B) (a, b) v = 0 := by
+    obtain ⟨⟨a₁, a₂, a₃⟩, ⟨b₁, b₂, b₃⟩⟩ := v
+    by_contra h
+    simp only [Matrix.kroneckerMap_apply, bellFilter, Matrix.of_apply, mul_eq_zero, not_or,
+      ite_eq_right_iff, Classical.not_imp] at h
+    obtain ⟨⟨⟨rfl, rfl⟩, -⟩, ⟨⟨rfl, rfl⟩, -⟩⟩ := h
+    exact hv ⟨(a₁, b₁), rfl⟩
+  have hrow (v) : ((bellFilter Aout A ⊗ₖ bellFilter Bout B) *
+        bipartiteTensor ρ (bipartiteChoi Φ)) (a', b') v =
+      ∑ p, bipartiteTensor ρ (bipartiteChoi Φ) (f a' b' p) v := by
+    rw [Matrix.mul_apply]
+    exact (Fintype.sum_of_injective (f a' b') (hf a' b') _ _
+      (fun v hv => by rw [hzero a' b' v hv, zero_mul])
+      (fun p => by rw [hone, one_mul])).symm
+  rw [Finset.sum_comm]
+  refine (Fintype.sum_of_injective (f c' d') (hf c' d') _ _ (fun v hv => ?_) fun q => ?_).symm
+  · rw [Matrix.conjTranspose_apply, hzero c' d' v hv, star_zero, mul_zero]
+  · rw [Matrix.conjTranspose_apply, hone, star_one, mul_one, hrow]
+    exact Finset.sum_congr rfl fun p _ => mul_comm _ _
 
 /-- Flattened `Fin`-indexed local Bell-contraction filter. -/
 def bellFilterFin (dAout dA : ℕ) :

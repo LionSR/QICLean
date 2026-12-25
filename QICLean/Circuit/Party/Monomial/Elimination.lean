@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Monomial.EffectChain
-import QICLean.Analysis.Norm.ApproximateContractionRescaling
+module
+
+public import QICLean.Circuit.Party.Monomial.EffectChain
+import QICLean.Analysis.Norm.ExpectationOverlap
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Elimination of normalized pair effects
@@ -75,6 +79,8 @@ reassociation and exchange of tensor factors become `Matrix.prepMatrix` along `E
 and `Matrix.reindex` along `Equiv.prodAssoc` and `prodPrependEquiv`; the definitions about one gate
 expansion are in the namespace `GateExpansion`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -344,14 +350,14 @@ theorem norm_replaceGate_sub_le {m : ℕ} (hm : m ≠ 0) {r : ℕ} :
       refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
       · rw [norm_smul, mul_comm (r / Real.sqrt m)]
         gcongr
-        refine (l2_opNorm_reindex_le _ _ _).trans <| (l2_opNorm_mul _ _).trans ?_
+        refine (l2_opNorm_reindex _ _ _).le.trans <| (l2_opNorm_mul _ _).trans ?_
         calc _ ≤ 1 * (p.2.effectCount / Real.sqrt m) :=
               mul_le_mul ((norm_prepMatrix_le _ _).trans hGL.le) (p.2.norm_replace_sub_le hm hpA)
                 (norm_nonneg _) zero_le_one
           _ ≤ _ := by
               rw [one_mul]
               exact div_le_div_of_nonneg_right (by exact_mod_cast hpr) (Real.sqrt_nonneg _)
-      · refine (l2_opNorm_reindex_le _ _ _).trans <| (l2_opNorm_mul _ _).trans ?_
+      · refine (l2_opNorm_reindex _ _ _).le.trans <| (l2_opNorm_mul _ _).trans ?_
         calc _ ≤ 1 * ‖replaceGate m L -
               prepMatrix (Equiv.prodComm Y _) (inventoryVector m L) * gate L‖ :=
               mul_le_mul_of_nonneg_right
@@ -368,10 +374,10 @@ theorem norm_term_le_one (m : ℕ) : (L : GateExpansion X Y) → (∀ p ∈ L, p
       intro q hq
       simp only [termList, List.mem_append, List.mem_map] at hq
       rcases hq with ⟨κ, _, rfl⟩ | ⟨q', hq', rfl⟩
-      · exact (l2_opNorm_reindex_le _ _ _).trans <| l2_opNorm_mul_le_one _ _
+      · exact (l2_opNorm_reindex _ _ _).le.trans <| l2_opNorm_mul_le_one _ _
           ((norm_prepMatrix_le _ _).trans (norm_inventoryVector m L hL').le)
           (p.2.norm_replaceTerm_le_one m hp κ)
-      · exact (l2_opNorm_reindex_le _ _ _).trans <| l2_opNorm_mul_le_one _ _
+      · exact (l2_opNorm_reindex _ _ _).le.trans <| l2_opNorm_mul_le_one _ _
           ((norm_prepMatrix_le _ _).trans (p.2.norm_stackVector m hp).le)
           (norm_term_le_one m L hL' q' hq')
 

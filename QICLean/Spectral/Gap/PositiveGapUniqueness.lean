@@ -3,12 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import QICLean.Init.EmptyIndex
 import QICLean.Spectral.Eigenvalue.GlobalGap
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 import QICLean.Analysis.Norm.ApproximateProjector
 import QICLean.Analysis.Order.LowEnergyPerturbation
 import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
-import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Uniqueness from a strictly positive global gap
@@ -41,6 +46,8 @@ generalizing its unit eigenbasis vector to an arbitrary ground vector. No OpenAI
 Lean proof text is copied or adapted. The eigenspace and dimension consequences
 reuse Mathlib's span and eigenspace interfaces.
 -/
+
+@[expose] public section
 
 open Complex
 open scoped InnerProductSpace ComplexOrder
@@ -97,7 +104,7 @@ theorem PosSemidef.eq_inner_smul_of_gap {H : Matrix n n ℂ} {E₀ Δ : ℝ}
     simp only [RCLike.re_to_complex, Complex.ofReal_re]
     ring
   have hzero : ‖ψ - ⟪Ω, ψ⟫_ℂ • Ω‖ = 0 := by
-    nlinarith [norm_nonneg (ψ - ⟪Ω, ψ⟫_ℂ • Ω)]
+    nlinarith only [hdiff, hsq]
   exact sub_eq_zero.mp (norm_eq_zero.mp hzero)
 
 /-- With a unit ground eigenvector, a strictly positive global gap identifies the

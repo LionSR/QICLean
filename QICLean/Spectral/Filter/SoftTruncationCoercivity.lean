@@ -3,6 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
 import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
 
 /-!
@@ -19,6 +23,8 @@ They do not assert a physical spectral comparison. In the later physical
 application with scale equal to order, the condition
 `m / 2 ≥ 17 + eta + alpha` is retained explicitly.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder MatrixOrder
 
@@ -114,22 +120,5 @@ lemma softTruncation_reverse_cutoff_bounds_of_scale
     linarith
   · dsimp only [u]
     ring
-
-/-- The explicit cutoff for a reverse soft-window weight lies below the hard
-comparator cutoff when the scale condition is retained. The bounds on the
-actual centered soft ground energy and the boundary constant are inputs to
-this scalar auxiliary; they must be derived from the physical Hamiltonian.
-Supporting ALVV, arXiv:1602.08828v2, `lem:exp-approx`, lines 1195–1255. -/
-lemma softTruncation_reverse_cutoff_bounds
-    (m : ℕ) (E eta C : ℝ)
-    (hElow : -((m : ℝ) / 2 * (1 / 2 : ℝ) ^ m) ≤ E) (hEhigh : E ≤ 2)
-    (heta : 0 ≤ eta) (hC0 : 0 ≤ C) (hC4 : C ≤ 4)
-    (hscale : 17 + eta + (m : ℝ) / 2 * (1 / 2 : ℝ) ^ m ≤ (m : ℝ) / 2) :
-    let alpha := (m : ℝ) / 2 * (1 / 2 : ℝ) ^ m
-    let u := E + alpha + eta + C + 1
-    0 ≤ u ∧ u ≤ (m : ℝ) / 2 - 10 ∧ u ≤ 7 + eta + alpha ∧
-      C < u - (E + alpha + eta) ∧ u - (E + alpha + eta) - C = 1 := by
-  exact softTruncation_reverse_cutoff_bounds_of_scale m (m : ℝ) E eta C
-    hElow hEhigh heta hC0 hC4 hscale
 
 end Real

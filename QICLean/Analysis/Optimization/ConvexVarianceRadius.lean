@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import QICLean.Analysis.Optimization.ProbabilitySimplex
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Analysis.InnerProductSpace.Defs
 import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.Convex.StdSimplex
-import Mathlib.Topology.Algebra.Module.Basic
-import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Maximal variance and the minimum enclosing radius
@@ -22,30 +24,14 @@ This extends the planar variance-radius identity in [Audenaert, Theorem 3 and Le
 distribution toward each point mass and uses compactness only for the weights.
 -/
 
+@[expose] public section
+
 namespace FinitePointFamily
 
 open scoped BigOperators InnerProductSpace
 open Finset
 
 variable {ι E : Type*} [Fintype ι] [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-
-/-- The probability-weight vectors on a finite index type. -/
-def probabilityWeights (ι : Type*) [Fintype ι] : Set (ι → ℝ) :=
-  {p | (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1}
-
-private theorem isCompact_probabilityWeights : IsCompact (probabilityWeights ι) := by
-  apply (isCompact_Icc : IsCompact (Set.Icc (0 : ι → ℝ) 1)).of_isClosed_subset
-  · rw [show probabilityWeights ι =
-        (⋂ i, {p : ι → ℝ | 0 ≤ p i}) ∩ {p | ∑ i, p i = 1} from by
-          ext p
-          simp [probabilityWeights]]
-    exact (isClosed_iInter fun i => isClosed_le continuous_const (continuous_apply i)).inter
-      (isClosed_eq (continuous_finsetSum _ fun i _ => continuous_apply i) continuous_const)
-  · intro p hp
-    refine ⟨hp.1, fun i => ?_⟩
-    change p i ≤ (1 : ℝ)
-    rw [← hp.2]
-    exact single_le_sum (fun j _ => hp.1 j) (mem_univ i)
 
 /-- The weighted mean of a finite family. -/
 noncomputable def mean (x : ι → E) (p : ι → ℝ) : E :=
@@ -80,7 +66,7 @@ theorem sum_sq_dist_eq_variance_add (x : ι → E) {p : ι → ℝ} (hp : ∑ i,
 /-- Any sphere enclosing the family bounds every probability variance, with a
 nonnegative correction for displacement of its center from the mean. -/
 theorem variance_add_sq_dist_le_of_enclosing (x : ι → E) {p : ι → ℝ}
-    (hp : p ∈ probabilityWeights ι) (c : E) {s : ℝ} (hs : ∀ i, ‖x i - c‖ ^ 2 ≤ s) :
+    (hp : p ∈ probabilitySimplex ι) (c : E) {s : ℝ} (hs : ∀ i, ‖x i - c‖ ^ 2 ≤ s) :
     variance x p + ‖mean x p - c‖ ^ 2 ≤ s := by
   rw [← sum_sq_dist_eq_variance_add x hp.2]
   calc
@@ -91,9 +77,9 @@ theorem variance_add_sq_dist_le_of_enclosing (x : ι → E) {p : ι → ℝ}
 private noncomputable def towardPoint [DecidableEq ι] (p : ι → ℝ) (i : ι) (t : ℝ) : ι → ℝ :=
   fun j => (1 - t) * p j + if j = i then t else 0
 
-private lemma towardPoint_mem [DecidableEq ι] {p : ι → ℝ} (hp : p ∈ probabilityWeights ι)
+private lemma towardPoint_mem [DecidableEq ι] {p : ι → ℝ} (hp : p ∈ probabilitySimplex ι)
     (i : ι) {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1) :
-    towardPoint p i t ∈ probabilityWeights ι := by
+    towardPoint p i t ∈ probabilitySimplex ι := by
   refine ⟨fun j => add_nonneg (mul_nonneg (sub_nonneg.mpr ht') (hp.1 j)) ?_, ?_⟩
   · split_ifs <;> positivity
   · simp [towardPoint, sum_add_distrib, ← mul_sum, hp.2]
@@ -114,7 +100,7 @@ private lemma sum_sq_dist_towardPoint [DecidableEq ι] (x : ι → E) (p : ι �
   simp [ite_mul]
 
 private lemma variance_towardPoint [DecidableEq ι] (x : ι → E) {p : ι → ℝ}
-    (hp : p ∈ probabilityWeights ι) (i : ι) {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1) :
+    (hp : p ∈ probabilitySimplex ι) (i : ι) {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1) :
     variance x (towardPoint p i t) =
       (1 - t) * variance x p + t * (1 - t) * ‖x i - mean x p‖ ^ 2 := by
   have hq := (towardPoint_mem hp i ht ht').2
@@ -130,8 +116,8 @@ private lemma variance_towardPoint [DecidableEq ι] (x : ι → E) {p : ι → �
 /-- The mean of a variance-maximizing distribution encloses the family at squared
 radius equal to the attained variance. -/
 theorem sq_dist_mean_le_variance_of_maximizer (x : ι → E) {p : ι → ℝ}
-    (hp : p ∈ probabilityWeights ι)
-    (hmax : ∀ q ∈ probabilityWeights ι, variance x q ≤ variance x p) (i : ι) :
+    (hp : p ∈ probabilitySimplex ι)
+    (hmax : ∀ q ∈ probabilitySimplex ι, variance x q ≤ variance x p) (i : ι) :
     ‖x i - mean x p‖ ^ 2 ≤ variance x p := by
   classical
   by_contra! h
@@ -148,34 +134,34 @@ theorem sq_dist_mean_le_variance_of_maximizer (x : ι → E) {p : ι → ℝ}
   change (1 - t) * V + t * (1 - t) * D ≤ V at hq
   have hgain := mul_pos ht (sub_pos.mpr (show V < D from h))
   have hs := congrArg (fun y : ℝ => t * y) heq
-  nlinarith only [hgain, hs, hq]
+  linarith only [hgain, hs, hq]
 
 /-- Every nonempty finite family has a maximizing probability distribution. This
 uses no finite-dimensionality or completeness hypothesis on the ambient space. -/
 theorem exists_variance_maximizer [Nonempty ι] (x : ι → E) :
-    ∃ p ∈ probabilityWeights ι, ∀ q ∈ probabilityWeights ι, variance x q ≤ variance x p := by
+    ∃ p ∈ probabilitySimplex ι, ∀ q ∈ probabilitySimplex ι, variance x q ≤ variance x p := by
   classical
   let i : ι := Classical.choice ‹Nonempty ι›
-  have hP : (probabilityWeights ι).Nonempty := by
+  have hP : (probabilitySimplex ι).Nonempty := by
     refine ⟨fun j => if j = i then 1 else 0, fun j => ?_, by simp⟩
     change 0 ≤ (if j = i then 1 else 0 : ℝ)
     split_ifs <;> positivity
   have hc : Continuous (variance x) := by
     unfold variance mean
     fun_prop
-  obtain ⟨p, hp, hmax⟩ := isCompact_probabilityWeights.exists_isMaxOn hP hc.continuousOn
+  obtain ⟨p, hp, hmax⟩ := isCompact_probabilitySimplex.exists_isMaxOn hP hc.continuousOn
   exact ⟨p, hp, fun q hq => hmax hq⟩
 
 /-- If all squared distances from a center are bounded by a scalar, attainment
 of that scalar as a variance forces positive weights to be on the sphere and
 forces the mean to equal the center. The two conditions also suffice. -/
 theorem variance_eq_enclosingSquared_iff (x : ι → E) {p : ι → ℝ}
-    (hp : p ∈ probabilityWeights ι) {c : E} {s : ℝ} (hs : ∀ i, ‖x i - c‖ ^ 2 ≤ s) :
+    (hp : p ∈ probabilitySimplex ι) {c : E} {s : ℝ} (hs : ∀ i, ‖x i - c‖ ^ 2 ≤ s) :
     variance x p = s ↔ mean x p = c ∧ ∀ i, 0 < p i → ‖x i - c‖ ^ 2 = s := by
   constructor
   · intro hv
     have hb := variance_add_sq_dist_le_of_enclosing x hp c hs
-    have hzero : ‖mean x p - c‖ = 0 := by nlinarith [norm_nonneg (mean x p - c)]
+    have hzero : ‖mean x p - c‖ = 0 := by nlinarith only [hv, hb]
     have hm := sub_eq_zero.mp (norm_eq_zero.mp hzero)
     refine ⟨hm, fun i hi => ?_⟩
     have hsum : ∑ j, p j * (s - ‖x j - c‖ ^ 2) = 0 := by
@@ -197,10 +183,10 @@ theorem variance_eq_enclosingSquared_iff (x : ι → E) {p : ι → ℝ}
 attained. Any enclosing squared radius at another center exceeds the optimum
 by at least the squared displacement. -/
 theorem exists_variance_enclosing_certificate [Nonempty ι] (x : ι → E) :
-    ∃ p ∈ probabilityWeights ι,
+    ∃ p ∈ probabilitySimplex ι,
       (∀ i, ‖x i - mean x p‖ ^ 2 ≤ variance x p) ∧
       (∀ i, 0 < p i → ‖x i - mean x p‖ ^ 2 = variance x p) ∧
-      (∀ q ∈ probabilityWeights ι, variance x q ≤ variance x p) ∧
+      (∀ q ∈ probabilitySimplex ι, variance x q ≤ variance x p) ∧
       ∀ (c : E) (s : ℝ), (∀ i, ‖x i - c‖ ^ 2 ≤ s) →
         variance x p + ‖mean x p - c‖ ^ 2 ≤ s := by
   obtain ⟨p, hp, hmax⟩ := exists_variance_maximizer x
@@ -210,8 +196,8 @@ theorem exists_variance_enclosing_certificate [Nonempty ι] (x : ι → E) :
 
 /-- A distribution is variance-maximizing exactly when its mean encloses all points
 with squared radius at most that distribution's variance. -/
-theorem variance_maximizer_iff (x : ι → E) {p : ι → ℝ} (hp : p ∈ probabilityWeights ι) :
-    (∀ q ∈ probabilityWeights ι, variance x q ≤ variance x p) ↔
+theorem variance_maximizer_iff (x : ι → E) {p : ι → ℝ} (hp : p ∈ probabilitySimplex ι) :
+    (∀ q ∈ probabilitySimplex ι, variance x q ≤ variance x p) ↔
       ∀ i, ‖x i - mean x p‖ ^ 2 ≤ variance x p := by
   refine ⟨sq_dist_mean_le_variance_of_maximizer x hp, fun hs q hq => ?_⟩
   have hb := variance_add_sq_dist_le_of_enclosing x hq (mean x p) hs
@@ -238,7 +224,7 @@ theorem sum_pairwise_sq_dist_eq_two_variance (x : ι → E) {p : ι → ℝ}
 terms contributing nothing. In particular, concentrated probability weights
 improve the estimate over the bound that uses all pairs. -/
 theorem two_variance_le_pairwise_bound (x : ι → E) {p : ι → ℝ}
-    (hp : p ∈ probabilityWeights ι) {D : ℝ} (hD : ∀ i j, i ≠ j → ‖x j - x i‖ ^ 2 ≤ D) :
+    (hp : p ∈ probabilitySimplex ι) {D : ℝ} (hD : ∀ i j, i ≠ j → ‖x j - x i‖ ^ 2 ≤ D) :
     2 * variance x p ≤ (1 - ∑ i, (p i) ^ 2) * D := by
   classical
   rw [← sum_pairwise_sq_dist_eq_two_variance x hp.2]

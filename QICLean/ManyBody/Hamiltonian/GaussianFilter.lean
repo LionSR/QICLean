@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
-import QICLean.Entropy.MutualInformation.PhysicalBuffer
+module
+
+public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 import QICLean.Spectral.Filter.Gaussian.SpectralGap
 import QICLean.Analysis.Exponential.MatrixFilter
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import QICLean.Analysis.Norm.ApproximateProjector
 
 /-!
 # Gaussian-filtered terms of a gapped Hamiltonian
@@ -64,6 +67,8 @@ at commit `e113e005`, and `TNLean/Lattice/GaussianFilteredCommutatorSeries.lean`
 power `r` at order `2r`, not to the printed power `2r`; see
 `docs/paper-gaps/hastings05_gaussian_series_coefficients.tex`.
 -/
+
+@[expose] public section
 
 open GaussianFilter Matrix
 open scoped Matrix.Norms.L2Operator InnerProductSpace NNReal
@@ -221,7 +226,7 @@ theorem norm_sub_starProjection_gaussianFilteredTerm_le {q ΔE : ℝ} (hq : 0 �
         have : 1 ≤ (hH.eigenvalues k - E₀) / ΔE := by
           rw [le_div_iff₀ hΔE]; linarith
         nlinarith
-      nlinarith
+      nlinarith only [hq, h1]
   have hWψ : ‖toEuclideanLin W ψ‖ ≤ ‖W‖ * ‖ψ‖ := by
     rw [← l2_opNorm_toEuclideanCLM]
     exact (toEuclideanCLM (n := n) (𝕜 := ℂ) W).le_opNorm ψ

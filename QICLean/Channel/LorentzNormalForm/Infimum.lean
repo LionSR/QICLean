@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Topology.Order.Compact
+public import Mathlib.Topology.MetricSpace.Bounded
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import QICLean.Init.EmptyIndex
 import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Topology.Order.Compact
-import Mathlib.Topology.MetricSpace.Bounded
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Lorentz normal form: infimum attainment and the AM–GM optimality lemmas
@@ -37,6 +39,8 @@ partial trace saturates the trace–determinant AM–GM bound, hence is scalar.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 2.4][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker Matrix.Norms.Frobenius
 open Matrix Finset
@@ -165,59 +169,33 @@ lemma infimum_is_attained
     refine ⟨?_, ?_⟩
     · rw [hC₁, ← Real.sqrt_sq (norm_nonneg S₁)]; exact Real.sqrt_le_sqrt hsq1
     · rw [hC₂, ← Real.sqrt_sq (norm_nonneg S₂)]; exact Real.sqrt_le_sqrt hsq2
-  -- The compact constraint set.
-  set Kc : Set (Matrix (Fin d₁) (Fin d₁) ℂ × Matrix (Fin d₂) (Fin d₂) ℂ) :=
-    {p | p.1.det = 1 ∧ p.2.det = 1 ∧ ‖p.1‖ ≤ C₁ ∧ ‖p.2‖ ≤ C₂} with hKc
+  -- The extreme value theorem on the closed set `det S₁ = det S₂ = 1`: away from the compact
+  -- ball of radius `max C₁ C₂` the value exceeds the value at the identity.
   have hgcont : Continuous g := by
     have hk : Continuous fun p : Matrix (Fin d₁) (Fin d₁) ℂ ×
         Matrix (Fin d₂) (Fin d₂) ℂ =>
         p.2 ⊗ₖ p.1 := Continuous.matrix_kronecker continuous_snd continuous_fst
     exact Complex.continuous_re.comp
       ((hk.matrix_mul continuous_const).matrix_mul hk.matrix_conjTranspose).matrix_trace
-  have hclosed : IsClosed Kc := by
-    have c1 : IsClosed {p : Matrix (Fin d₁) (Fin d₁) ℂ × Matrix (Fin d₂) (Fin d₂) ℂ |
-        p.1.det = 1} :=
-      isClosed_eq continuous_fst.matrix_det continuous_const
-    have c2 : IsClosed {p : Matrix (Fin d₁) (Fin d₁) ℂ × Matrix (Fin d₂) (Fin d₂) ℂ |
-        p.2.det = 1} :=
-      isClosed_eq continuous_snd.matrix_det continuous_const
-    have c3 : IsClosed {p : Matrix (Fin d₁) (Fin d₁) ℂ × Matrix (Fin d₂) (Fin d₂) ℂ |
-        ‖p.1‖ ≤ C₁} :=
-      isClosed_le (continuous_norm.comp continuous_fst) continuous_const
-    have c4 : IsClosed {p : Matrix (Fin d₁) (Fin d₁) ℂ × Matrix (Fin d₂) (Fin d₂) ℂ |
-        ‖p.2‖ ≤ C₂} :=
-      isClosed_le (continuous_norm.comp continuous_snd) continuous_const
-    have hset : Kc = {p | p.1.det = 1} ∩ {p | p.2.det = 1} ∩
-        {p | ‖p.1‖ ≤ C₁} ∩ {p | ‖p.2‖ ≤ C₂} := by
-      rw [hKc]; ext p; simp only [Set.mem_inter_iff, Set.mem_ofPred_eq]; tauto
-    rw [hset]; exact ((c1.inter c2).inter c3).inter c4
-  have hbdd : Bornology.IsBounded Kc := by
-    refine (Metric.isBounded_closedBall (x := (0 : Matrix (Fin d₁) (Fin d₁) ℂ ×
-      Matrix (Fin d₂) (Fin d₂) ℂ)) (r := max C₁ C₂)).subset ?_
-    intro p hp
-    rw [hKc, Set.mem_ofPred_eq] at hp
-    rw [Metric.mem_closedBall]
-    calc dist p 0 = max (dist p.1 0) (dist p.2 0) := Prod.dist_eq
-      _ = max ‖p.1‖ ‖p.2‖ := by rw [dist_zero_right, dist_zero_right]
-      _ ≤ max C₁ C₂ := max_le_max hp.2.2.1 hp.2.2.2
-  have hKcompact : IsCompact Kc := Metric.isCompact_of_isClosed_isBounded hclosed hbdd
-  have h11mem : (1, 1) ∈ Kc := by
-    rw [hKc, Set.mem_ofPred_eq]
-    obtain ⟨hc1, hc2⟩ := hbound 1 1 Matrix.det_one Matrix.det_one (le_of_eq hB.symm)
-    exact ⟨Matrix.det_one, Matrix.det_one, hc1, hc2⟩
+  let s : Set (Matrix (Fin d₁) (Fin d₁) ℂ × Matrix (Fin d₂) (Fin d₂) ℂ) :=
+    {p | p.1.det = 1 ∧ p.2.det = 1}
+  have hclosed : IsClosed s :=
+    (isClosed_eq continuous_fst.matrix_det continuous_const).inter
+      (isClosed_eq continuous_snd.matrix_det continuous_const)
+  have hc : ∀ᶠ p in Filter.cocompact _ ⊓ Filter.principal s, g (1, 1) ≤ g p := by
+    refine (Filter.hasBasis_cocompact.inf_principal _).eventually_iff.2
+      ⟨Metric.closedBall 0 (max C₁ C₂), isCompact_closedBall _ _, ?_⟩
+    rintro p ⟨hpK, hp⟩
+    by_contra hlt
+    obtain ⟨h1, h2⟩ := hbound p.1 p.2 hp.1 hp.2 (not_le.mp hlt).le
+    exact hpK (by
+      rw [Metric.mem_closedBall, Prod.dist_eq]
+      simpa only [Prod.fst_zero, Prod.snd_zero, dist_zero_right] using max_le_max h1 h2)
   obtain ⟨pmin, hpmin_mem, hpmin_min⟩ :=
-    hKcompact.exists_isMinOn ⟨(1, 1), h11mem⟩ hgcont.continuousOn
-  rw [hKc, Set.mem_ofPred_eq] at hpmin_mem
-  refine ⟨pmin.1, pmin.2, hpmin_mem.1, hpmin_mem.2.1, ?_⟩
-  intro T₁ T₂ hT₁ hT₂
-  by_cases hcase : g (T₁, T₂) ≤ B
-  · have hmem : (T₁, T₂) ∈ Kc := by
-      rw [hKc, Set.mem_ofPred_eq]
-      obtain ⟨hc1, hc2⟩ := hbound T₁ T₂ hT₁ hT₂ hcase
-      exact ⟨hT₁, hT₂, hc1, hc2⟩
-    exact isMinOn_iff.mp hpmin_min (T₁, T₂) hmem
-  · have hpB : g pmin ≤ B := isMinOn_iff.mp hpmin_min (1, 1) h11mem
-    exact le_trans hpB (le_of_lt (not_le.mp hcase))
+    hgcont.continuousOn.exists_isMinOn' hclosed
+      (show ((1, 1) : _ × _) ∈ s from ⟨Matrix.det_one, Matrix.det_one⟩) hc
+  exact ⟨pmin.1, pmin.2, hpmin_mem.1, hpmin_mem.2, fun T₁ T₂ hT₁ hT₂ ↦
+    isMinOn_iff.mp hpmin_min (T₁, T₂) ⟨hT₁, hT₂⟩⟩
 end InfimumAttainment
 
 section OrbitOptimality

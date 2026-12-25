@@ -3,17 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Combinatorics.OverlapGraph
+module
+
+public import QICLean.Algebra.Combinatorics.OverlapGraph
+public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.ManyBody.Sites.GraphBoundary
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Finset.SymmDiff
+public import Mathlib.Data.Nat.Dist
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+public import Mathlib.Combinatorics.SimpleGraph.Metric
 import QICLean.Algebra.Combinatorics.PathGraphConnected
-import QICLean.ManyBody.Sites.GraphBall
-import QICLean.ManyBody.Sites.GraphBoundary
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Finset.SymmDiff
-import Mathlib.Data.Nat.Dist
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Combinatorics.SimpleGraph.Hasse
-import Mathlib.Combinatorics.SimpleGraph.Metric
 
 /-!
 # The chain of `L` sites: intervals and supports of range `R`
@@ -85,6 +87,8 @@ Changes: the family `fun i ↦ {i.castSucc, i.succ}`, written inline there, is n
 * TNLean note, *A one-dimensional area law and matrix product state approximation from a
   global gap*, Section 1, `eq:ham`, and Section 2, the setting.
 -/
+
+@[expose] public section
 
 section PathGraph
 
@@ -395,8 +399,6 @@ theorem IsChainSupport.subset_window_of_splits {X : Finset (Fin L)}
     X ⊆ interval L (a - R) (a + R) ∨ X ⊆ interval L (b - R) (b + R) := by
   obtain ⟨⟨v, hvX, hv⟩, ⟨w, hwX, hw⟩⟩ := hsplit
   rw [mem_interval] at hv hw
-  have hvw := hX.2 v hvX w hwX
-  have hwv := hX.2 w hwX v hvX
   by_cases hwa : w.val < a
   · left
     intro x hx
@@ -536,7 +538,7 @@ lemma IsChainSupport.exists_boundary_window_of_split
       simp only [Q, Nat.add_sub_of_le huv.le, le_refl, iff_self, and_self]⟩
     obtain ⟨n, hn, hn1⟩ := Nat.exists_not_and_succ_of_not_zero_of_exists hQ0 hQex
     simp only [Q] at hn hn1
-    refine ⟨u.val + n, mem_boundaryEdges.mpr ⟨by have := v.isLt; omega, ?_⟩, ?_⟩
+    refine ⟨u.val + n, mem_boundaryEdges.mpr ⟨by omega, ?_⟩, ?_⟩
     · change ¬ (P (u.val + n) ↔ P (u.val + n + 1))
       intro he
       exact hn ⟨by omega, he.trans (by simpa only [Nat.add_assoc] using hn1.2)⟩

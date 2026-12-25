@@ -3,7 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import QICLean.Init.EmptyIndex
 import QICLean.Analysis.Exponential.TraceExpAlternatingSum
+import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.Norm.ContractionChain
 
 /-!
 # The cluster parts of the high-temperature expansion
@@ -61,6 +69,8 @@ Documented in `docs/paper-gaps/hastings05_cluster_part_trace_pairing.tex`.
 The final step of `percb2`, `n_C + n_B ≤ S n_C`, is a property of clusters on a lattice, proved
 by `card_add_card_clusterBoundary_le`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 
@@ -202,7 +212,7 @@ theorem exp_card_add_card_mul_le {h : κ → Matrix ι ι ℂ} {B C : Finset κ}
     (hJ : ∀ k ∈ B ∪ C, ‖h k‖ ≤ J) {β : ℝ} (hβ : 0 ≤ β) {S : ℝ}
     (hS : (C.card + B.card : ℝ) ≤ S * C.card) :
     Real.exp ((C.card + B.card) * J * β) ≤ Real.exp (S * J * β) ^ C.card := by
-  rw [← Real.exp_nat_mul, Real.exp_le_exp]
+  rw [← Real.exp_natCast_mul, Real.exp_le_exp]
   rcases (B ∪ C).eq_empty_or_nonempty with hBC | ⟨k, hk⟩
   · obtain ⟨hB, hC⟩ := Finset.union_eq_empty.mp hBC
     simp [hB, hC]
@@ -527,7 +537,7 @@ theorem norm_trace_mul_list_prod_clusterPart_le_pow {H : Matrix ι ι ℂ} (hH :
     have hBm : ‖Bm j‖ ≤ if j = 0 then ‖O‖ else 1 := by
       refine Fin.cases ?_ (fun i ↦ ?_) j
       · simp [Bm]
-      · simpa [Bm, Fin.succ_ne_zero] using (l2_opNorm_one_le : ‖(1 : Matrix ι ι ℂ)‖ ≤ 1)
+      · simpa [Bm, Fin.succ_ne_zero] using (IsStarProjection.one (Matrix ι ι ℂ)).norm_le
     have hYnn := (hY j).neg.re_trace_exp_nonneg
     have htr : (NormedSpace.exp (-(β • W j))).trace.re ^ q ≤
         Real.exp (S * J * (β / (m + 1 : ℕ))) ^ (C j).card * Z ^ q := by

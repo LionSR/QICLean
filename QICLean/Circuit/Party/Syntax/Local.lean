@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.Word
+module
+
+public import QICLean.Circuit.Party.Syntax.Word
 import QICLean.Analysis.Norm.PiKroneckerNorm
 
 /-!
@@ -46,6 +48,8 @@ identification of equal bases.
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 233–251 (collecting the local maps of a source-free word by party).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator
@@ -304,5 +308,30 @@ theorem usesOnly_parties [Fintype P] (w : Word X Y) :
   (usesOnly_iff_parties_subset w).mpr subset_rfl
 
 end Word
+
+section LocalProduct
+
+namespace PartyCircuit
+
+variable {P : Type} [DecidableEq P] [Fintype P]
+  {G : Finset P → (P → Type) → (P → Type) → Type 1} [GateFamily G] [GateFamily.UniqueOutcome G]
+  {X Y : P → Type} [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)]
+
+/-- **A mixed product of local circuits factors over the parties**: for circuits `w`, `v` from
+`X` to `Y` and `u` on `X`, all without gates, `w u v†` is the Kronecker product over the parties
+of the products of their party operations. No factorization is assumed. Source: Theorem 5.2,
+`04-compression.tex`, lines 409–434 and 565–588. -/
+theorem op_mul_op_mul_conjTranspose_op_eq_piKronecker (ev : Interpretation G)
+    (w v : PartyCircuit G X Y) (u : PartyCircuit G X X)
+    (hw : w.IsLocal) (hv : v.IsLocal) (hu : u.IsLocal) :
+    w.op ev * u.op ev * (v.op ev)ᴴ =
+      piKronecker fun p ↦ w.partyOp p * u.partyOp p * (v.partyOp p)ᴴ := by
+  rw [op_eq_piKronecker_partyOp ev w hw, op_eq_piKronecker_partyOp ev u hu,
+    op_eq_piKronecker_partyOp ev v hv, conjTranspose_piKronecker, piKronecker_mul,
+    piKronecker_mul]
+
+end PartyCircuit
+
+end LocalProduct
 
 end QuantumCircuit.Party

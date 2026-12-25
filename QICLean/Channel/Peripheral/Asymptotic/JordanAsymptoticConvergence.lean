@@ -3,9 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Spectral.Radius.SubperipheralSpectrum
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.Peripheral.Projection.SpectralProjection
+public import QICLean.Spectral.Jordan.ConditionNumber
 import QICLean.Channel.Peripheral.Asymptotic.SchurAsymptoticConvergence
 import QICLean.Spectral.Jordan.JordanUniqueness
-import QICLean.Spectral.Radius.SubperipheralSpectrum
+import QICLean.Analysis.Norm.BlockDiagonalNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Channel.Determinant.Bound
+import QICLean.Spectral.Jordan.JordanBasis
+import QICLean.Spectral.Jordan.Similarity
 
 /-!
 # Jordan-form asymptotic convergence (Wolf Equations (8.106)--(8.109))
@@ -79,6 +89,8 @@ Following Wolf's Jordan-decomposition route:
   `docs/paper-gaps/wolf_thm823_jordan_scaling_qualifications.tex`.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open Matrix Module
@@ -115,7 +127,7 @@ private theorem l2_opNNNorm_subperipheralJordanMatrix_pow {K : ℕ}
         ‖blockDiagonal' (fun i : Fin K ↦
           if ‖a i‖ < 1 then jordanBlock (D i) (a i) else 0) ^ n‖ := by
     rw [hre, ← map_pow (Matrix.reindexAlgEquiv ℂ ℂ e.symm) _ n]
-    exact Matrix.l2_opNorm_reindex_equiv e.symm _
+    exact Matrix.l2_opNorm_reindex e.symm e.symm _
   have hnn_eq :
       ‖subperipheralJordanMatrix D a e ^ n‖₊ =
         ‖blockDiagonal' (fun i : Fin K ↦
@@ -390,7 +402,7 @@ zeroes out precisely the peripheral Jordan blocks (`‖a i‖ = 1`) and preserve
 all subperipheral Jordan blocks (`‖a i‖ < 1`).
 Source: Wolf (2012), Chapter 8, proof of Equation (8.108), lines 1248--1250. -/
 theorem IsPositiveMap.transferMatrix_sub_peripheralWeightedProjection_eq_conj_subperipheralJordan
-    [NeZero D] {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
+    {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T)
     {K : ℕ} (D_b : Fin K → ℕ) (a : Fin K → ℂ)
     (e : (Fin D × Fin D) ≃ Σ i : Fin K, Fin (D_b i))
@@ -548,7 +560,7 @@ theorem IsPositiveMap.l2_opNorm_pow_sub_peripheralWeightedProjection_jordanCondi
 /-! ### Identification of the maximal subperipheral Jordan block -/
 
 private theorem exists_maximal_subperipheral_block
-    [NeZero D] {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
+    {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
     {K : ℕ} (D_b : Fin K → ℕ) (a : Fin K → ℂ)
     (e : (Fin D × Fin D) ≃ Σ i : Fin K, Fin (D_b i))
     (hD_b : ∀ i, 0 < D_b i)

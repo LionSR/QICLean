@@ -3,8 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Resolvent.Defect
+module
+
+public import QICLean.Analysis.Resolvent.Defect
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import QICLean.Analysis.Resolvent.Mellin
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The integral of the resolvent defect
@@ -28,6 +35,8 @@ write `pₖ = |(U_A* a₀)ₖ|²` and `qⱼ = |(U_B* b₀)ⱼ|²`.  Then
 * Two-dimensional area-law manuscript (September 24, 2026), proof of Lemma 5.2,
   `04-conditional.tex`, lines 380–408.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Filter Topology
 open scoped Matrix ComplexOrder
@@ -112,7 +121,7 @@ theorem defect_le_quadB_div_sq {v : ℝ} (hv : 0 < v) : R.defect v ≤ R.quadB /
     have hμ := R.mu_pos j
     rw [show v⁻¹ - R.mu j / v ^ 2 = (v - R.mu j) / v ^ 2 by field_simp]
     rw [div_le_iff₀ (by positivity), inv_mul_eq_div, le_div_iff₀ (by linarith)]
-    nlinarith [sq_nonneg (R.mu j)]
+    linarith [sq_nonneg (R.mu j)]
   have h3 := Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) => h2 j
   have hsum := R.sum_weightA_eq_sum_weightB
   simp only [sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum] at h3

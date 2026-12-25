@@ -3,11 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Tactic.Choose
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
 import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-import Mathlib.Tactic.Choose
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
+import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
 
 /-!
 # Least dimensions of viable subspaces
@@ -18,6 +22,8 @@ the target cannot decrease this minimum. These are the minima used in
 ALVV, arXiv:1602.08828v2, Proposition `prop:albootstrap-ld`, lines
 1112–1128. They require neither a spectral gap nor a compactness argument.
 -/
+
+@[expose] public section
 
 open scoped TensorProduct InnerProductSpace
 

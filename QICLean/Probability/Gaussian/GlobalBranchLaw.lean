@@ -2,14 +2,13 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
-Assisted-by: OpenAI Codex (GPT-6).
-
-These are original integration proofs of the cited mathematical argument. No OpenAI Lean
-proof text is copied or adapted here. The imported Gaussian construction retains its explicit
-source and modification notices in Basic.lean and Covariance.lean.
 -/
+module
+
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import QICLean.Analysis.TraceNorm.WeightedBlockCombination
+public import QICLean.Probability.Gaussian.IndependentSlots
 import QICLean.Probability.Gaussian.SourceError
-import Mathlib.MeasureTheory.Constructions.Pi
 
 /-!
 # One global Gaussian law for positions and branch labels
@@ -27,7 +26,17 @@ fresh samples and corrected-position expansion, `04-compression.tex:338--407,533
 OpenAI/math revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 The branch selector is fixed before sampling. Actual circuit expansion, branch identification,
 and tensor-network assembly remain separate statements.
+
+## Provenance
+
+Assisted-by: OpenAI Codex (GPT-6).
+
+These are original integration proofs of the cited mathematical argument. No OpenAI Lean
+proof text is copied or adapted here. The imported Gaussian construction retains its explicit
+source and modification notices in Basic.lean and Covariance.lean.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -128,6 +137,7 @@ theorem integrable_selectedBranchDensityCoefficient (k : ℕ) (S : Finset P)
     (l : (p : S) → C p (σ p) × C p (σ p)) :
     Integrable (selectedBranchDensityCoefficient k S σ lam mu i l) (globalBranchLaw k A C) :=
   (measurePreserving_selectedBranchSamples k S σ).integrable_comp_of_integrable
+    (g := independentDensityCoefficient k lam mu i l)
     (integrable_independentDensityCoefficient k lam mu i l)
 
 open Classical in
@@ -141,6 +151,8 @@ theorem integrable_selectedBranchDensityCoefficient_mul_conj (k : ℕ) (S : Fins
     Integrable (fun ω ↦ selectedBranchDensityCoefficient k S σ lam mu i l ω *
       star (selectedBranchDensityCoefficient k S σ lam mu i' l' ω)) (globalBranchLaw k A C) :=
   (measurePreserving_selectedBranchSamples k S σ).integrable_comp_of_integrable
+    (g := fun ω ↦ independentDensityCoefficient k lam mu i l ω *
+      star (independentDensityCoefficient k lam mu i' l' ω))
     (integrable_independentDensityCoefficient_mul_conj k lam mu i i' l l')
 
 open Classical in
@@ -192,7 +204,7 @@ open Classical in
 /-- The actual corrected-source trace error remains integrable on the global branch law.
 Source: Theorem 5.2, `eq:compression-one-choice`, `04-compression.tex:533--561`.
 No separate coefficient measurability or sampled norm bound is assumed. -/
-theorem integrable_rectangularTraceNorm_selectedBranchSourceError (k : ℕ) (S : Finset P)
+theorem integrable_traceNorm_selectedBranchSourceError (k : ℕ) (S : Finset P)
     (σ : (p : S) → B p)
     (lam : (p : S) → A p (σ p) → ℝ) (mu : (p : S) → C p (σ p) → ℝ)
     (tau : T → ℝ) (tau' : U → ℝ)
@@ -200,12 +212,14 @@ theorem integrable_rectangularTraceNorm_selectedBranchSourceError (k : ℕ) (S :
       (((p : S) → A p (σ p) × A p (σ p)) × T) ℂ)
     (htau : ∀ t, 0 ≤ tau t) (htau' : ∀ u, 0 ≤ tau' u)
     (htausum : ∑ t, tau t = 1) (htau'sum : ∑ u, tau' u = 1) :
-    Integrable (fun ω ↦ Matrix.rectangularTraceNorm
+    Integrable (fun ω ↦ Matrix.traceNorm
       (Matrix.halfWeightedBlockCombination tau tau' O
         (fun b ↦ selectedBranchDensityCoefficient k S σ lam mu b.1 b.2 ω)))
       (globalBranchLaw k A C) :=
   (measurePreserving_selectedBranchSamples k S σ).integrable_comp_of_integrable
-    (integrable_rectangularTraceNorm_gaussianSourceError k lam mu tau tau' O
+    (g := fun ω ↦ Matrix.traceNorm (Matrix.halfWeightedBlockCombination tau tau' O
+      (fun b ↦ independentDensityCoefficient k lam mu b.1 b.2 ω)))
+    (integrable_traceNorm_gaussianSourceError k lam mu tau tau' O
       htau htau' htausum htau'sum)
 
 open Classical in
@@ -213,7 +227,7 @@ open Classical in
 Source: Theorem 5.2, `eq:compression-one-choice`, `04-compression.tex:533--561`.
 The exponent is the number of corrected positions. Branch labels are fixed coordinates;
 all normalized supports may differ and include zero weights. The transpose is ordinary. -/
-theorem integral_rectangularTraceNorm_selectedBranchSourceError_le (k : ℕ) (hk : 0 < k)
+theorem integral_traceNorm_selectedBranchSourceError_le (k : ℕ) (hk : 0 < k)
     (S : Finset P) (σ : (p : S) → B p)
     (lam : (p : S) → A p (σ p) → ℝ) (mu : (p : S) → C p (σ p) → ℝ)
     (hlam : ∀ p a, 0 ≤ lam p a) (hmu : ∀ p c, 0 ≤ mu p c)
@@ -223,18 +237,18 @@ theorem integral_rectangularTraceNorm_selectedBranchSourceError_le (k : ℕ) (hk
       (((p : S) → A p (σ p) × A p (σ p)) × T) ℂ)
     (htau : ∀ t, 0 ≤ tau t) (htau' : ∀ u, 0 ≤ tau' u)
     (htausum : ∑ t, tau t = 1) (htau'sum : ∑ u, tau' u = 1) (hO : ‖O‖ ≤ 1) :
-    (∫ ω, Matrix.rectangularTraceNorm
+    (∫ ω, Matrix.traceNorm
       (Matrix.halfWeightedBlockCombination tau tau' O
         (fun b ↦ selectedBranchDensityCoefficient k S σ lam mu b.1 b.2 ω))
       ∂globalBranchLaw k A C) ≤ (k : ℝ) ^ (-(S.card : ℝ) / 2) := by
   simp only [selectedBranchDensityCoefficient]
   rw [integral_projection_of_integrable (measurePreserving_selectedBranchSamples k S σ)
-    (fun ω ↦ Matrix.rectangularTraceNorm (Matrix.halfWeightedBlockCombination tau tau' O
+    (fun ω ↦ Matrix.traceNorm (Matrix.halfWeightedBlockCombination tau tau' O
       (fun b ↦ independentDensityCoefficient k lam mu b.1 b.2 ω)))
-    (integrable_rectangularTraceNorm_gaussianSourceError k lam mu tau tau' O
+    (integrable_traceNorm_gaussianSourceError k lam mu tau tau' O
       htau htau' htausum htau'sum)]
   simpa only [Fintype.card_coe] using
-    integral_rectangularTraceNorm_gaussianSourceError_le k hk lam mu hlam hmu hlamsum hmusum
+    integral_traceNorm_gaussianSourceError_le k hk lam mu hlam hmu hlamsum hmusum
       tau tau' O htau htau' htausum htau'sum hO
 
 end QICLean.ComplexGaussian

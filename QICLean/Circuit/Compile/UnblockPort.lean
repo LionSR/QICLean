@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.PortCode
+module
+
+public import QICLean.Circuit.Compile.PortCode
+public import QICLean.Circuit.Compile.UnblockPortGate
+public import QICLean.Circuit.Compile.UnblockPortRouting
+public import QICLean.Circuit.Model.QCcc
 import QICLean.Circuit.Compile.QCccPort
-import QICLean.Circuit.Compile.UnblockPortGate
 import QICLean.Circuit.Core.Coarsen
 
 /-!
@@ -26,6 +30,8 @@ Source: Piroli, Styliaris and Cirac, arXiv:2103.13367v3, Supplemental Material, 
 lines 287–289 and proof of Proposition 2, p. 8.
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 open scoped Kronecker
 
@@ -38,23 +44,45 @@ open UnblockPort
 section FullLayer
 variable {M q d : ℕ} [NeZero d]
 
-set_option linter.longDeclaration false in
-private theorem exists_unblock_full_layer_aux (hq : 1 ≤ q)
-    (L : Layer (Geometry.ring M) KrausGate (BlkQ M q d) (BlkQ M q d))
-    (hL : L.Forall KrausGate.ev KrausFamily.IsTP) (dir : Fin M → Bool)
+/-- The site hosting a block of a layer `L` on the ring of blocks: a cell `{b, b + 1}` is hosted
+by the leftmost site of `b + 1`, a free block `j` by its anchor site. -/
+private def blockHost (hq : 1 ≤ q) (dir : Fin M → Bool)
+    (L : Layer (Geometry.ring M) KrausGate (BlkQ M q d) (BlkQ M q d)) : L.Block → Fin (M * q)
+  | .inl b => leftSite M q hq (finRotate M b.val)
+  | .inr j => anchor M q hq dir j.val
+
+omit [NeZero d] in
+/-- Distinct blocks have distinct host sites. -/
+private theorem blockHost_injective (hq : 1 ≤ q) (dir : Fin M → Bool)
+    (L : Layer (Geometry.ring M) KrausGate (BlkQ M q d) (BlkQ M q d)) :
+    Function.Injective (blockHost hq dir L) := fun β₁ β₂ h ↦ by
+  have hd := congrArg Fin.divNat h
+  match β₁, β₂ with
+  | .inl b₁, .inl b₂ =>
+    simp only [blockHost, divNat_blockSite] at hd
+    exact congrArg Sum.inl (Subtype.ext ((finRotate M).injective hd))
+  | .inl b₁, .inr j₂ =>
+    simp only [blockHost, divNat_blockSite, divNat_anchor] at hd
+    exact (j₂.property (Finset.mem_biUnion.mpr ⟨b₁.val, b₁.property,
+      hd ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self _)⟩)).elim
+  | .inr j₁, .inl b₂ =>
+    simp only [blockHost, divNat_blockSite, divNat_anchor] at hd
+    exact (j₁.property (Finset.mem_biUnion.mpr ⟨b₂.val, b₂.property,
+      hd.symm ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self _)⟩)).elim
+  | .inr j₁, .inr j₂ =>
+    simp only [blockHost, divNat_anchor] at hd; exact congrArg Sum.inr (Subtype.ext hd)
+
+/-- A permutation of the wires, realised in depth `q (q - 1) / 2 + q · depth L`, carries the port
+wires of every block of `L` to the wires of the host site of the block. -/
+private theorem exists_permCirc_blockHost (hq : 1 ≤ q)
+    (L : Layer (Geometry.ring M) KrausGate (BlkQ M q d) (BlkQ M q d)) (dir : Fin M → Bool)
     (hM_of : L.cells.Nonempty → 2 ≤ M)
-    (hC_dir : ∀ b ∈ L.cells, dir b = true ∧ dir (finRotate M b) = false)
-    (D : Finset (Fin (M * q) × Fin (2 * q + 1))) (hD : ∀ i, ∃ w, (i, w) ∈ D) :
-    ∃ c : Circuit (Geometry.portRing (M * q) (2 * q + 1)) KrausGate (QWire M q d) (QWire M q d),
-      c.IsUnbranched ∧ c.Forall KrausGate.ev KrausFamily.IsTP ∧
-      (L.Forall KrausGate.ev KrausFamily.IsUnitary → c.Forall KrausGate.ev KrausFamily.IsUnitary) ∧
-      c.IsUnitaryOff D ∧ c.IsDimBounded Finset.univ d ∧
-      c.depth ≤ q * (q - 1) + 2 * q * L.depth ∧
-      c.gateCount ≤ M * q * (q - 1) + 2 * q * L.cells.card ∧
-      c.map KrausGate.ev ∘ₗ portEnc M q d = portEnc M q d ∘ₗ
-        ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat (QSite M q d))).toLinearMap ∘ₗ
-          (Circuit.ofLayer L).map KrausGate.ev ∘ₗ
-          (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat (QSite M q d)).symm).toLinearMap) := by
+    (hC_dir : ∀ b ∈ L.cells, dir b = true ∧ dir (finRotate M b) = false) :
+    ∃ τ : Equiv.Perm (Fin (M * q) × Fin (2 * q + 1)),
+      Nonempty (PermCirc (M * q) q d (q * (q - 1) / 2 + q * L.depth)
+        (M * (q * (q - 1) / 2) + q * L.cells.card) τ) ∧
+      ∀ (β : L.Block) (s : Fin (M * q)),
+        (τ (s, 0)).1 = blockHost hq dir L β ↔ Fin.divNat s ∈ L.region β := by
   classical
   have hLdep : L.depth = if L.cells.Nonempty then 1 else 0 := by
     rw [Layer.depth, Finset.filter_true_of_mem fun b _ ↦ Geometry.ring_cost_pos b]
@@ -70,29 +98,8 @@ private theorem exists_unblock_full_layer_aux (hq : 1 ≤ q)
     else ⟨1, (PermCirc.nil _ _ _).weaken (Nat.zero_le _) (Nat.zero_le _) rfl, fun s r ↦ by
       simp [Finset.not_nonempty_iff_eq_empty.mp hne]⟩
   set τ := rBnd.1 * (gR.1 * sitePermOf (recodeSigma (M := M) hq))
-  let r : PermCirc (M * q) q d (q * (q - 1) / 2 + q * L.depth)
-      (M * (q * (q - 1) / 2) + q * L.cells.card) τ :=
-    (((PermCirc.site d (recodeSigma (M := M) hq)).comp gR.2.1).comp rBnd.2.1).weaken (by omega)
-      (by simp only [Finset.card_univ, Fintype.card_fin, zero_add]; omega) rfl
-  let hostOf : L.Block → Fin (M * q)
-    | .inl b => leftSite M q hq (finRotate M b.val)
-    | .inr j => anchor M q hq dir j.val
-  have hhost_inj : Function.Injective hostOf := fun β₁ β₂ h ↦ by
-    have hd := congrArg Fin.divNat h; match β₁, β₂ with
-    | .inl b₁, .inl b₂ =>
-      simp only [hostOf, divNat_blockSite] at hd
-      exact congrArg Sum.inl (Subtype.ext ((finRotate M).injective hd))
-    | .inl b₁, .inr j₂ =>
-      simp only [hostOf, divNat_blockSite, divNat_anchor] at hd
-      exact (j₂.property (Finset.mem_biUnion.mpr ⟨b₁.val, b₁.property,
-        hd ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self _)⟩)).elim
-    | .inr j₁, .inl b₂ =>
-      simp only [hostOf, divNat_blockSite, divNat_anchor] at hd
-      exact (j₁.property (Finset.mem_biUnion.mpr ⟨b₂.val, b₂.property,
-        hd.symm ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self _)⟩)).elim
-    | .inr j₁, .inr j₂ =>
-      simp only [hostOf, divNat_anchor] at hd; exact congrArg Sum.inr (Subtype.ext hd)
-  have hτ_site (s : Fin (M * q)) : (τ (s, 0)).1 = hostOf (L.blockOf (Fin.divNat s)) := by
+  have hτ_site (s : Fin (M * q)) :
+      (τ (s, 0)).1 = blockHost hq dir L (L.blockOf (Fin.divNat s)) := by
     rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply]
     conv_lhs => rw [← blockSite_divNat_mod hq s, recodePerm_port, gR.2.2,
       ite_eq_left (Finset.mem_univ _), rBnd.2.2]
@@ -103,6 +110,7 @@ private theorem exists_unblock_full_layer_aux (hq : 1 ≤ q)
       rcases Finset.mem_insert.mp hm with h1 | h1
       · rw [h1, anchor_eq_ite, (hC_dir b.val b.property).1, ite_eq_left rfl,
           ite_eq_left (Finset.mem_image_of_mem _ b.property), divNat_blockSite]
+        rfl
       · have hj := Finset.mem_singleton.mp h1
         have hnot : anchor M q hq dir j ∉ L.cells.image (rightSite M q hq) := fun hm ↦ by
           obtain ⟨b', hb', hEq⟩ := Finset.mem_image.mp hm
@@ -119,197 +127,240 @@ private theorem exists_unblock_full_layer_aux (hq : 1 ≤ q)
           (by simpa [divNat_blockSite, divNat_anchor, hjk] using congrArg Fin.divNat hEq :
             b' = k.val) ▸ Finset.mem_insert_self _ _⟩)
       rw [ite_eq_right hnot, hjk]
-  have hR_host (β : L.Block) (s : Fin (M * q)) :
-      (τ (s, 0)).1 = hostOf β ↔ Fin.divNat s ∈ L.region β := by
-    rw [hτ_site, hhost_inj.eq_iff]
-    exact ⟨fun h ↦ h ▸ L.mem_region_blockOf _, fun h ↦ L.blockOf_eq_of_mem h⟩
-  let midGate (p : Fin (M * q)) :
-      KrausGate ((Geometry.portRing (M * q) (2 * q + 1)).cell (inlCell p))
-        (QWire M q d) (QWire M q d) :=
-    if h : ∃ β : L.Block, hostOf β = p then
-      liftSpectatorGate (⟨L.BlockIndex h.choose, L.blockKraus KrausGate.ev h.choose⟩ :
-        KrausFamily (RegionConfig (BlkQ M q d) (L.region h.choose))
-          (RegionConfig (BlkQ M q d) (L.region h.choose)))
-        (siteCellSplit τ p (L.region h.choose) fun s ↦ by rw [← hR_host h.choose s, h.choose_spec])
-    else KrausFamily.single 1
-  let midLayer : Layer (Geometry.portRing (M * q) (2 * q + 1)) KrausGate
+      rfl
+  refine ⟨τ, ⟨(((PermCirc.site d (recodeSigma (M := M) hq)).comp gR.2.1).comp rBnd.2.1).weaken
+    (by omega) (by simp only [Finset.card_univ, Fintype.card_fin, zero_add]; omega) rfl⟩,
+    fun β s ↦ ?_⟩
+  rw [hτ_site, (blockHost_injective hq dir L).eq_iff]
+  exact ⟨fun h ↦ h ▸ L.mem_region_blockOf _, fun h ↦ L.blockOf_eq_of_mem h⟩
+
+/-- The entry of the channel of the block `β` of a layer, restricted from the configurations
+`x, x'` of its inputs and `y, y'` of its outputs. -/
+private noncomputable def blockEntry {S : Type} [Fintype S] [DecidableEq S] {Γ : Geometry S}
+    {X : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] (L : Layer Γ KrausGate X X)
+    (x x' y y' : Config X) (β : L.Block) : ℂ :=
+  (⟨L.BlockIndex β, L.blockKraus KrausGate.ev β⟩ :
+    KrausFamily (RegionConfig X (L.region β)) (RegionConfig X (L.region β))).map
+      (Matrix.single (fun v ↦ x v) (fun v ↦ x' v) 1) (fun v ↦ y v) (fun v ↦ y' v)
+
+/-- An entry of the channel of a layer is the product of the entries of its blocks. -/
+private theorem map_matrixUnit_eq_prod_blockEntry {S : Type} [Fintype S] [DecidableEq S]
+    {Γ : Geometry S} {X : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    (L : Layer Γ KrausGate X X) (x x' y y' : Config X) :
+    (L.krausFamily KrausGate.ev).map (Matrix.single x x' 1) y y' =
+      ∏ β, blockEntry L x x' y y' β := by
+  rw [Layer.map_matrixUnit_apply, Fintype.prod_sum_type]
+  refine congrArg₂ _ rfl (Fintype.prod_congr _ _ fun s ↦ ?_)
+  simp only [blockEntry, KrausFamily.map_matrixUnit_apply, Layer.blockKraus]
+  exact Fintype.sum_equiv (Equiv.refl _) _ _ fun _ ↦ rfl
+
+section HostedLayer
+variable {L : Layer (Geometry.ring M) KrausGate (BlkQ M q d) (BlkQ M q d)}
+  {host : L.Block → Fin (M * q)} {τ : Equiv.Perm (Fin (M * q) × Fin (2 * q + 1))}
+  (hτ : ∀ (β : L.Block) (s : Fin (M * q)), (τ (s, 0)).1 = host β ↔ Fin.divNat s ∈ L.region β)
+
+open Classical in
+/-- The gate at the site `p` acting as the channel of the block hosted by `p` on the wires that
+`τ` brings from the ports of the block, and as the identity on the other wires; the identity if
+`p` hosts no block. -/
+private noncomputable def hostedGate (p : Fin (M * q)) :
+    KrausGate ((Geometry.portRing (M * q) (2 * q + 1)).cell (inlCell p))
       (QWire M q d) (QWire M q d) :=
-    Layer.ofCells ((Finset.univ : Finset (Fin (M * q))).map inlCell)
-      (pairwiseDisjoint_inl Finset.univ)
-      fun b ↦ (show b.val = inlCell (Sum.elim id id b.val) by
-        obtain ⟨p, -, hp⟩ := Finset.mem_map.mp b.prop; rw [← hp]; rfl) ▸
-          midGate (Sum.elim id id b.val)
-  have hmid_TP : midLayer.Forall KrausGate.ev KrausFamily.IsTP :=
-    Layer.forall_ofCells _ (KrausFamily.isUnitary_single (one_mem _)).isTP _ _ _ fun ⟨b, hb⟩ ↦ by
-      obtain ⟨p, -, rfl⟩ := Finset.mem_map.mp hb; change (midGate p).IsTP; dsimp only [midGate]
-      split_ifs with h
-      · exact isTP_liftSpectatorGate (isTP_blockFamily hL h.choose) _
-      · exact (KrausFamily.isUnitary_single (one_mem _)).isTP
-  have hmid_U (hLU : L.Forall KrausGate.ev KrausFamily.IsUnitary) :
-      midLayer.Forall KrausGate.ev KrausFamily.IsUnitary :=
-    Layer.forall_ofCells _ (KrausFamily.isUnitary_single (one_mem _)) _ _ _ fun ⟨b, hb⟩ ↦ by
-      obtain ⟨p, -, rfl⟩ := Finset.mem_map.mp hb; change (midGate p).IsUnitary; dsimp only [midGate]
-      split_ifs with h
-      · exact isUnitary_liftSpectatorGate (isUnitary_blockFamily hLU h.choose) _
-      · exact KrausFamily.isUnitary_single (one_mem _)
-  have hmid_off : midLayer.IsUnitaryOff D := ⟨fun ⟨b, hb⟩ _ hdis ↦ by
+  if h : ∃ β : L.Block, host β = p then
+    liftSpectatorGate (⟨L.BlockIndex h.choose, L.blockKraus KrausGate.ev h.choose⟩ :
+      KrausFamily (RegionConfig (BlkQ M q d) (L.region h.choose))
+        (RegionConfig (BlkQ M q d) (L.region h.choose)))
+      (siteCellSplit τ p (L.region h.choose) fun s ↦ by rw [← hτ h.choose s, h.choose_spec])
+  else KrausFamily.single 1
+
+/-- The layer of the gates of the hosted blocks, one on the wires of every site. -/
+private noncomputable def hostedLayer : Layer (Geometry.portRing (M * q) (2 * q + 1)) KrausGate
+    (QWire M q d) (QWire M q d) :=
+  Layer.ofCells ((Finset.univ : Finset (Fin (M * q))).map inlCell)
+    (pairwiseDisjoint_inl Finset.univ)
+    fun b ↦ (show b.val = inlCell (Sum.elim id id b.val) by
+      obtain ⟨p, -, hp⟩ := Finset.mem_map.mp b.prop; rw [← hp]; rfl) ▸
+        hostedGate hτ (Sum.elim id id b.val)
+
+omit [NeZero d] in
+/-- The layer of the hosted blocks of a trace-preserving layer is trace-preserving. -/
+private theorem isTP_hostedLayer (hL : L.Forall KrausGate.ev KrausFamily.IsTP) :
+    (hostedLayer hτ).Forall KrausGate.ev KrausFamily.IsTP :=
+  Layer.forall_ofCells _ (KrausFamily.isUnitary_single (one_mem _)).isTP _ _ _ fun ⟨b, hb⟩ ↦ by
+    obtain ⟨p, -, rfl⟩ := Finset.mem_map.mp hb; change (hostedGate hτ p).IsTP
+    dsimp only [hostedGate]
+    split_ifs with h
+    · exact isTP_liftSpectatorGate (isTP_blockFamily hL h.choose) _
+    · exact (KrausFamily.isUnitary_single (one_mem _)).isTP
+
+omit [NeZero d] in
+/-- The layer of the hosted blocks of a unitary layer is unitary. -/
+private theorem isUnitary_hostedLayer (hL : L.Forall KrausGate.ev KrausFamily.IsUnitary) :
+    (hostedLayer hτ).Forall KrausGate.ev KrausFamily.IsUnitary :=
+  Layer.forall_ofCells _ (KrausFamily.isUnitary_single (one_mem _)) _ _ _ fun ⟨b, hb⟩ ↦ by
+    obtain ⟨p, -, rfl⟩ := Finset.mem_map.mp hb; change (hostedGate hτ p).IsUnitary
+    dsimp only [hostedGate]
+    split_ifs with h
+    · exact isUnitary_liftSpectatorGate (isUnitary_blockFamily hL h.choose) _
+    · exact KrausFamily.isUnitary_single (one_mem _)
+
+omit [NeZero d] in
+/-- The cells of the layer of the hosted blocks cover every wire. -/
+private theorem isEmpty_free_hostedLayer : IsEmpty (hostedLayer hτ).Free :=
+  ⟨fun s ↦ s.property (Finset.mem_biUnion.mpr
+    ⟨inlCell s.val.1, Finset.mem_map_of_mem _ (Finset.mem_univ _), mem_cell_inlCell.mpr rfl⟩)⟩
+
+omit [NeZero d] in
+/-- The layer of the hosted blocks is unitary off every set `D` of wires containing a wire of
+every site: no gate acts outside `D`. -/
+private theorem isUnitaryOff_hostedLayer {D : Finset (Fin (M * q) × Fin (2 * q + 1))}
+    (hD : ∀ i, ∃ w, (i, w) ∈ D) : (hostedLayer hτ).IsUnitaryOff D :=
+  ⟨fun ⟨b, hb⟩ _ hdis ↦ by
     obtain ⟨p, -, rfl⟩ := Finset.mem_map.mp hb; obtain ⟨w, hw⟩ := hD p
     exact (Finset.disjoint_left.mp hdis (mem_cell_inlCell.mpr rfl : (p, w) ∈ _) hw).elim,
-    fun s _ ↦ (s.property (Finset.mem_biUnion.mpr ⟨inlCell s.val.1,
-      Finset.mem_map_of_mem _ (Finset.mem_univ _), mem_cell_inlCell.mpr rfl⟩)).elim⟩
-  let c := r.fwd.comp ((Circuit.ofLayer midLayer).comp r.bwd)
-  refine ⟨c, r.f_ub.comp ((Circuit.isUnbranched_ofLayer midLayer).comp r.b_ub),
-    (r.f_U.mono fun _ h ↦ h.isTP).comp _ (Circuit.Forall.comp _ ⟨hmid_TP, fun _ ↦ trivial⟩
-      (r.b_U.mono fun _ h ↦ h.isTP)),
-    fun hLU ↦ r.f_U.comp _ (Circuit.Forall.comp _ ⟨hmid_U hLU, fun _ ↦ trivial⟩ r.b_U),
+    fun s _ ↦ ((isEmpty_free_hostedLayer hτ).false s).elim⟩
+
+omit [NeZero d] in
+/-- The layer of the hosted blocks has depth `0`: its gates act within single sites. -/
+private theorem depth_hostedLayer : (hostedLayer hτ).depth = 0 := by
+  simp [Layer.depth, hostedLayer, Layer.ofCells, Finset.filter_map, cost_inlCell]
+
+omit [NeZero d] in
+/-- The layer of the hosted blocks has no gate between two sites. -/
+private theorem gateCount_hostedLayer : (hostedLayer hτ).gateCount = 0 := by
+  simp [Layer.gateCount_eq_sum, hostedLayer, Layer.ofCells, cost_inlCell]
+
+open Classical in
+/-- An entry of the gate at the site `p`, on inputs with every wire other than the ports in the
+state `0`: it vanishes unless the wires at `p` other than ports are in the state `0`, and is then
+the entry of the hosted block. -/
+private theorem map_hostedGate_apply (p : Fin (M * q)) (x x' : Config (QSite M q d))
+    (y y' : Config (QWire M q d)) :
+    (hostedGate hτ p).map
+        (Matrix.single (fun v ↦ (portZeroEmbedding (M * q) (2 * q + 1) d x ∘ τ.symm) v)
+          (fun v ↦ (portZeroEmbedding (M * q) (2 * q + 1) d x' ∘ τ.symm) v) 1)
+        (fun v ↦ (y ∘ τ.symm) v) (fun v ↦ (y' ∘ τ.symm) v) =
+      (if ∀ w, w.1 = p → (τ.symm w).2 ≠ 0 → y (τ.symm w) = 0 ∧ y' (τ.symm w) = 0 then 1 else 0) *
+      if h : ∃ β : L.Block, host β = p then
+        blockEntry L ((blockConfigEquiv Fin.divNat (QSite M q d)).symm x)
+          ((blockConfigEquiv Fin.divNat (QSite M q d)).symm x')
+          ((blockConfigEquiv Fin.divNat (QSite M q d)).symm fun s ↦ y (s, 0))
+          ((blockConfigEquiv Fin.divNat (QSite M q d)).symm fun s ↦ y' (s, 0)) h.choose
+      else 1 := by
+  dsimp only [hostedGate]
+  by_cases h : ∃ β : L.Block, host β = p
+  · rw [dite_eq_left h, dite_eq_left h]
+    exact map_siteCell_lift τ p (L.region h.choose)
+      (fun s ↦ by rw [← hτ h.choose s, h.choose_spec]) _ x x' y y'
+  · rw [dite_eq_right h, dite_eq_right h]
+    simp only [KrausFamily.map_single, Matrix.one_mul, conjTranspose_one,
+      Matrix.single_apply, funext_iff, Subtype.forall, mul_one]
+    have hno0 (w : Fin (M * q) × Fin (2 * q + 1)) (hw : w.1 = p) : (τ.symm w).2 ≠ 0 := fun h0 ↦
+      h ⟨L.blockOf (Fin.divNat (τ.symm w).1), by
+        rw [← (hτ _ _).mpr (L.mem_region_blockOf _),
+          ← show τ.symm w = ((τ.symm w).1, 0) from Prod.ext rfl h0, Equiv.apply_symm_apply, hw]⟩
+    have hz (u : Config (QSite M q d)) (w : Fin (M * q) × Fin (2 * q + 1)) (hw : w.1 = p) :
+        (portZeroEmbedding (M * q) (2 * q + 1) d u ∘ τ.symm) w = 0 := by
+      simp [portZeroEmbedding_apply, hno0 w hw]
+    exact if_congr ⟨fun ⟨h1, h2⟩ w hw _ ↦
+        ⟨(h1 w (mem_cell_inlCell.mpr hw)).symm.trans (hz x w hw),
+          (h2 w (mem_cell_inlCell.mpr hw)).symm.trans (hz x' w hw)⟩,
+      fun h' ↦ ⟨fun w hw ↦ by
+          have hp : w.1 = p := mem_cell_inlCell.mp hw
+          exact (hz x w hp).trans (h' w hp (hno0 w hp)).1.symm,
+        fun w hw ↦ by
+          have hp : w.1 = p := mem_cell_inlCell.mp hw
+          exact (hz x' w hp).trans (h' w hp (hno0 w hp)).2.symm⟩⟩ rfl rfl
+
+/-- On inputs with every wire other than the ports in the state `0`, the layer of the hosted
+blocks acts between two permutations of the wires as the layer `L` on the ports, and leaves the
+other wires in the state `0`. -/
+private theorem map_hostedLayer_apply (hhost : Function.Injective host)
+    (x x' : Config (QSite M q d)) (y y' : Config (QWire M q d)) :
+    ((hostedLayer hτ).krausFamily KrausGate.ev).map
+        (Matrix.single (portZeroEmbedding (M * q) (2 * q + 1) d x ∘ τ.symm)
+          (portZeroEmbedding (M * q) (2 * q + 1) d x' ∘ τ.symm) 1)
+        (y ∘ τ.symm) (y' ∘ τ.symm) =
+      if ∀ v : Fin (M * q) × Fin (2 * q + 1), v.2 ≠ 0 → y v = 0 ∧ y' v = 0 then
+        (L.krausFamily KrausGate.ev).map
+          (Matrix.single ((blockConfigEquiv Fin.divNat (QSite M q d)).symm x)
+            ((blockConfigEquiv Fin.divNat (QSite M q d)).symm x') 1)
+          ((blockConfigEquiv Fin.divNat (QSite M q d)).symm fun s ↦ y (s, 0))
+          ((blockConfigEquiv Fin.divNat (QSite M q d)).symm fun s ↦ y' (s, 0))
+      else 0 := by
+  classical
+  let eCell : Fin (M * q) ≃ (hostedLayer hτ).cells :=
+    ⟨fun p ↦ ⟨inlCell p, Finset.mem_map_of_mem _ (Finset.mem_univ p)⟩, fun b ↦ Sum.elim id id b.val,
+     fun _ ↦ rfl, fun ⟨b, hb⟩ ↦ by obtain ⟨p, -, rfl⟩ := Finset.mem_map.mp hb; rfl⟩
+  rw [Layer.map_matrixUnit_apply,
+    Fintype.prod_eq_one _ fun s ↦ ((isEmpty_free_hostedLayer hτ).false s).elim, mul_one,
+    ← eCell.prod_comp]
+  refine (Fintype.prod_congr _ _ fun p ↦ map_hostedGate_apply hτ p x x' y y').trans ?_
+  by_cases hall : ∀ v : Fin (M * q) × Fin (2 * q + 1), v.2 ≠ 0 → y v = 0 ∧ y' v = 0
+  · rw [ite_eq_left hall, map_matrixUnit_eq_prod_blockEntry]
+    refine (Fintype.prod_of_injective host hhost _ _ (fun p hp ↦ ?_) fun β ↦ ?_).symm
+    · rw [ite_eq_left fun _ _ ↦ hall _, one_mul]
+      exact dite_eq_right hp
+    · rw [ite_eq_left fun _ _ ↦ hall _, one_mul, dite_eq_left ⟨β, rfl⟩]
+      exact congrArg _ (hhost (⟨β, rfl⟩ : ∃ β', host β' = host β).choose_spec).symm
+  · rw [ite_eq_right hall]
+    push Not at hall
+    obtain ⟨v, hv0, hvne⟩ := hall
+    refine Finset.prod_eq_zero (Finset.mem_univ (τ v).1) (mul_eq_zero_of_left (ite_eq_right ?_) _)
+    intro h
+    have hres := h (τ v) rfl
+    rw [Equiv.symm_apply_apply] at hres
+    exact hvne (hres hv0).1 (hres hv0).2
+
+end HostedLayer
+
+private theorem exists_unblock_full_layer_aux (hq : 1 ≤ q)
+    (L : Layer (Geometry.ring M) KrausGate (BlkQ M q d) (BlkQ M q d))
+    (hL : L.Forall KrausGate.ev KrausFamily.IsTP) (dir : Fin M → Bool)
+    (hM_of : L.cells.Nonempty → 2 ≤ M)
+    (hC_dir : ∀ b ∈ L.cells, dir b = true ∧ dir (finRotate M b) = false)
+    (D : Finset (Fin (M * q) × Fin (2 * q + 1))) (hD : ∀ i, ∃ w, (i, w) ∈ D) :
+    ∃ c : Circuit (Geometry.portRing (M * q) (2 * q + 1)) KrausGate (QWire M q d) (QWire M q d),
+      c.IsUnbranched ∧ c.Forall KrausGate.ev KrausFamily.IsTP ∧
+      (L.Forall KrausGate.ev KrausFamily.IsUnitary → c.Forall KrausGate.ev KrausFamily.IsUnitary) ∧
+      c.IsUnitaryOff D ∧ c.IsDimBounded Finset.univ d ∧
+      c.depth ≤ q * (q - 1) + 2 * q * L.depth ∧
+      c.gateCount ≤ M * q * (q - 1) + 2 * q * L.cells.card ∧
+      c.map KrausGate.ev ∘ₗ portZeroEncode (M * q) (2 * q + 1) d =
+        portZeroEncode (M * q) (2 * q + 1) d ∘ₗ
+        ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat (QSite M q d))).toLinearMap ∘ₗ
+          (Circuit.ofLayer L).map KrausGate.ev ∘ₗ
+          (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat (QSite M q d)).symm).toLinearMap) := by
+  obtain ⟨τ, ⟨r⟩, hτ⟩ := exists_permCirc_blockHost hq L dir hM_of hC_dir
+  let mid := hostedLayer hτ
+  refine ⟨r.fwd.comp ((Circuit.ofLayer mid).comp r.bwd),
+    r.f_ub.comp ((Circuit.isUnbranched_ofLayer mid).comp r.b_ub),
+    (r.f_U.mono fun _ h ↦ h.isTP).comp _ (Circuit.Forall.comp _
+      ⟨isTP_hostedLayer hτ hL, fun _ ↦ trivial⟩ (r.b_U.mono fun _ h ↦ h.isTP)),
+    fun hLU ↦ r.f_U.comp _ (Circuit.Forall.comp _
+      ⟨isUnitary_hostedLayer hτ hLU, fun _ ↦ trivial⟩ r.b_U),
     circuit_isUnitaryOff_comp (Circuit.isUnitaryOff_of_forall_isUnitary D r.f_U)
-      (circuit_isUnitaryOff_comp ⟨hmid_off, fun _ ↦ trivial⟩
+      (circuit_isUnitaryOff_comp ⟨isUnitaryOff_hostedLayer hτ hD, fun _ ↦ trivial⟩
         (Circuit.isUnitaryOff_of_forall_isUnitary D r.b_U)),
-    r.f_dim.comp ((Circuit.isDimBounded_ofLayer midLayer (fun s _ ↦ card_qudits_port s)
+    r.f_dim.comp ((Circuit.isDimBounded_ofLayer mid (fun s _ ↦ card_qudits_port s)
       (fun s _ ↦ card_qudits_port s)).comp r.b_dim),
     (Circuit.depth_comp _ _).trans <| by
-      have h1 := Circuit.depth_comp (Circuit.ofLayer midLayer) r.bwd
-      have hmd : midLayer.depth = 0 := by
-        simp [Layer.depth, midLayer, Layer.ofCells, Finset.filter_map, cost_inlCell]
-      rw [Circuit.depth_ofLayer, hmd, zero_add] at h1
+      have h1 := Circuit.depth_comp (Circuit.ofLayer mid) r.bwd
+      rw [Circuit.depth_ofLayer, depth_hostedLayer, zero_add] at h1
       have h2q : 2 * q * L.depth = q * L.depth + q * L.depth := by ring
       have := two_mul_half_mul_pred q; have := r.f_dep; have := r.b_dep; omega,
     (Circuit.gateCount_comp _ _).trans <| by
-      have h1 := Circuit.gateCount_comp (Circuit.ofLayer midLayer) r.bwd
-      have hmg : midLayer.gateCount = 0 := by
-        simp [Layer.gateCount_eq_sum, midLayer, Layer.ofCells, cost_inlCell]
-      rw [gateCount_ofLayer, hmg, zero_add] at h1
+      have h1 := Circuit.gateCount_comp (Circuit.ofLayer mid) r.bwd
+      rw [gateCount_ofLayer, gateCount_hostedLayer, zero_add] at h1
       have htwo : M * (q * (q - 1) / 2) + M * (q * (q - 1) / 2) = M * q * (q - 1) := by
         rw [← Nat.mul_add, ← two_mul, two_mul_half_mul_pred, mul_assoc]
       have h2c : 2 * q * L.cells.card = q * L.cells.card + q * L.cells.card := by ring
       have := r.f_gc; have := r.b_gc; omega, ?_⟩
   apply Matrix.ext_linearMap; intro x x'; apply LinearMap.ext_ring; ext y y'
-  simp only [LinearMap.comp_apply, Matrix.singleLinearMap_apply, c, Circuit.map_comp,
-    portEnc_single, r.f_map, r.b_map, sitePermOp_conj_single, sitePermOp_conj_entry,
-    Circuit.map_ofLayer, Layer.map_matrixUnit_apply, portEnc_apply]
-  have hfree : IsEmpty midLayer.Free := ⟨fun s ↦ s.property (Finset.mem_biUnion.mpr
-    ⟨inlCell s.val.1, Finset.mem_map_of_mem _ (Finset.mem_univ _), mem_cell_inlCell.mpr rfl⟩)⟩
-  rw [Fintype.prod_eq_one _ fun s ↦ (hfree.false s).elim, mul_one]
-  let eCell : Fin (M * q) ≃ midLayer.cells :=
-    ⟨fun p ↦ ⟨inlCell p, Finset.mem_map_of_mem _ (Finset.mem_univ p)⟩, fun b ↦ Sum.elim id id b.val,
-     fun _ ↦ rfl, fun ⟨b, hb⟩ ↦ by obtain ⟨p, -, rfl⟩ := Finset.mem_map.mp hb; rfl⟩
-  rw [← eCell.prod_comp]
-  simp only [AlgEquiv.toLinearMap_apply, reindexAlgEquiv_single]
-  simp only [coe_reindexAlgEquiv, reindex_apply, submatrix_apply, Layer.map_matrixUnit_apply]
-  have hcell_val (p : Fin (M * q)) :
-      (midLayer.gateFamily KrausGate.ev (eCell p)).map
-        (Matrix.single (fun v ↦ (portEmb M q d x ∘ τ.symm) v)
-          (fun v ↦ (portEmb M q d x' ∘ τ.symm) v) 1)
-        (fun v ↦ (y ∘ τ.symm) v) (fun v ↦ (y' ∘ τ.symm) v) =
-      (if ∀ w, w.1 = p → (τ.symm w).2 ≠ 0 → y (τ.symm w) = 0 ∧ y' (τ.symm w) = 0 then 1 else 0) *
-      if h : ∃ β : L.Block, hostOf β = p then
-        (⟨L.BlockIndex h.choose, L.blockKraus KrausGate.ev h.choose⟩ :
-          KrausFamily (RegionConfig (BlkQ M q d) (L.region h.choose))
-            (RegionConfig (BlkQ M q d) (L.region h.choose))).map
-          (Matrix.single
-            (fun v : L.region h.choose ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x v.val)
-            (fun v : L.region h.choose ↦
-                (blockConfigEquiv Fin.divNat (QSite M q d)).symm x' v.val) 1)
-          (fun v : L.region h.choose ↦
-            (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y (s, 0)) v.val)
-          (fun v : L.region h.choose ↦
-            (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y' (s, 0)) v.val)
-      else 1 := by
-    change (midGate p).map _ _ _ = _; dsimp only [midGate]
-    by_cases h : ∃ β : L.Block, hostOf β = p
-    · rw [dite_eq_left h, dite_eq_left h]
-      exact map_siteCell_lift τ p (L.region h.choose)
-        (fun s ↦ by rw [← hR_host h.choose s, h.choose_spec]) _ x x' y y'
-    · rw [dite_eq_right h, dite_eq_right h]
-      simp only [KrausFamily.map_single, Matrix.one_mul, conjTranspose_one,
-        Matrix.single_apply, funext_iff, Subtype.forall, mul_one]
-      have hno0 (w : Fin (M * q) × Fin (2 * q + 1)) (hw : w.1 = p) : (τ.symm w).2 ≠ 0 := fun h0 ↦
-        h ⟨L.blockOf (Fin.divNat (τ.symm w).1), by
-          rw [← hτ_site, ← show τ.symm w = ((τ.symm w).1, 0) from Prod.ext rfl h0,
-            Equiv.apply_symm_apply, hw]⟩
-      exact if_congr ⟨fun ⟨h1, h2⟩ w hw _ ↦
-          ⟨by simpa [portEmb_apply, hno0 w hw] using (h1 w (mem_cell_inlCell.mpr hw)).symm,
-           by simpa [portEmb_apply, hno0 w hw] using (h2 w (mem_cell_inlCell.mpr hw)).symm⟩,
-        fun h' ↦ ⟨fun w hw ↦ by
-            have hp : w.1 = p := mem_cell_inlCell.mp hw
-            simpa [portEmb_apply, hno0 w hp] using (h' w hp (hno0 w hp)).1.symm,
-          fun w hw ↦ by
-            have hp : w.1 = p := mem_cell_inlCell.mp hw
-            simpa [portEmb_apply, hno0 w hp] using (h' w hp (hno0 w hp)).2.symm⟩⟩ rfl rfl
-  simp_rw [hcell_val, Finset.prod_mul_distrib]
-  have hrest_prod :
-      (∏ p : Fin (M * q),
-        if ∀ w, w.1 = p → (τ.symm w).2 ≠ 0 → y (τ.symm w) = 0 ∧ y' (τ.symm w) = 0 then (1 : ℂ)
-        else 0) =
-      if ∀ v : Fin (M * q) × Fin (2 * q + 1), v.2 ≠ 0 → y v = 0 ∧ y' v = 0 then 1 else 0 := by
-    by_cases hall : ∀ v : Fin (M * q) × Fin (2 * q + 1), v.2 ≠ 0 → y v = 0 ∧ y' v = 0
-    · rw [ite_eq_left hall]; exact Finset.prod_eq_one fun p _ ↦ ite_eq_left fun w _ hw ↦ hall _ hw
-    · rw [ite_eq_right hall]; push Not at hall; obtain ⟨v, hv0, hvne⟩ := hall
-      refine Finset.prod_eq_zero (Finset.mem_univ (τ v).1) (ite_eq_right fun h ↦ ?_)
-      have hres := h (τ v) rfl (by rw [Equiv.symm_apply_apply]; exact hv0)
-      have hy1 : y (τ.symm (τ v)) = y v :=
-        congrArg (fun u ↦ (y u : Fin d)) (Equiv.symm_apply_apply τ v)
-      have hy2 : y' (τ.symm (τ v)) = y' v :=
-        congrArg (fun u ↦ (y' u : Fin d)) (Equiv.symm_apply_apply τ v)
-      rw [hy1, hy2] at hres; exact hvne hres.1 hres.2
-  rw [hrest_prod]
-  by_cases hall : ∀ v : Fin (M * q) × Fin (2 * q + 1), v.2 ≠ 0 → y v = 0 ∧ y' v = 0
-  · rw [ite_eq_left hall, ite_eq_left hall, one_mul]
-    rw [← Fintype.prod_subtype_mul_prod_subtype (fun p ↦ ∃ β : L.Block, hostOf β = p),
-      Fintype.prod_eq_one (f := fun p : {p : Fin (M * q) // ¬∃ β : L.Block, hostOf β = p} ↦ _)
-        fun p ↦ dite_eq_right p.property, mul_one]
-    let eH : L.Block ≃ {p : Fin (M * q) // ∃ β : L.Block, hostOf β = p} :=
-      ⟨fun β ↦ ⟨hostOf β, β, rfl⟩, fun p ↦ p.property.choose,
-       fun β ↦ hhost_inj (⟨β, rfl⟩ : ∃ β', hostOf β' = hostOf β).choose_spec,
-       fun p ↦ Subtype.ext p.property.choose_spec⟩
-    rw [← eH.prod_comp, Fintype.prod_sum_type]; congr 1
-    · refine Fintype.prod_congr _ _ fun b ↦ ?_
-      change (if h : ∃ β, hostOf β = hostOf (.inl b) then _ else 1) = _
-      rw [dite_eq_left ⟨.inl b, rfl⟩]
-      have hgen : ∀ β : L.Block, β = .inl b →
-          (⟨L.BlockIndex β, L.blockKraus KrausGate.ev β⟩ :
-            KrausFamily (RegionConfig (BlkQ M q d) (L.region β))
-              (RegionConfig (BlkQ M q d) (L.region β))).map
-            (Matrix.single
-              (fun v : L.region β ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x v.val)
-              (fun v : L.region β ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x' v.val) 1)
-            (fun v : L.region β ↦
-              (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y (s, 0)) v.val)
-            (fun v : L.region β ↦
-              (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y' (s, 0)) v.val) =
-          (L.gateFamily KrausGate.ev b).map
-            (Matrix.single
-              (fun v ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x v.val)
-              (fun v ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x' v.val) 1)
-            (fun v ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y (s, 0)) v.val)
-            (fun v ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm
-                (fun s ↦ y' (s, 0)) v.val) := by
-        rintro _ rfl; rfl
-      exact hgen _ (hhost_inj (⟨.inl b, rfl⟩ : ∃ β', hostOf β' = hostOf (.inl b)).choose_spec)
-    · refine Fintype.prod_congr _ _ fun s ↦ ?_
-      change (if h : ∃ β, hostOf β = hostOf (.inr s) then _ else 1) = _
-      rw [dite_eq_left ⟨.inr s, rfl⟩]
-      have hgen : ∀ β : L.Block, β = .inr s →
-          (⟨L.BlockIndex β, L.blockKraus KrausGate.ev β⟩ :
-            KrausFamily (RegionConfig (BlkQ M q d) (L.region β))
-              (RegionConfig (BlkQ M q d) (L.region β))).map
-            (Matrix.single
-              (fun v : L.region β ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x v.val)
-              (fun v : L.region β ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x' v.val) 1)
-            (fun v : L.region β ↦
-              (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y (s, 0)) v.val)
-            (fun v : L.region β ↦
-              (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y' (s, 0)) v.val) =
-          (L.onsite s).map
-            (Matrix.single ((blockConfigEquiv Fin.divNat (QSite M q d)).symm x s.val)
-              ((blockConfigEquiv Fin.divNat (QSite M q d)).symm x' s.val) 1)
-            ((blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y (s, 0)) s.val)
-            ((blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y' (s, 0)) s.val) := by
-        rintro _ rfl
-        simp only [KrausFamily.map_matrixUnit_apply, Layer.blockKraus]
-        exact Fintype.sum_equiv (Equiv.refl _) _ _ fun _ ↦ rfl
-      exact hgen _ (hhost_inj (⟨.inr s, rfl⟩ : ∃ β', hostOf β' = hostOf (.inr s)).choose_spec)
-  · rw [ite_eq_right hall, ite_eq_right hall, zero_mul]
+  simp only [LinearMap.comp_apply, Matrix.singleLinearMap_apply, Circuit.map_comp,
+    portZeroEncode_single, r.f_map, r.b_map, sitePermOp_conj_single, sitePermOp_conj_entry,
+    Circuit.map_ofLayer, portZeroEncode_apply, AlgEquiv.toLinearMap_apply, reindexAlgEquiv_single]
+  exact map_hostedLayer_apply hτ (blockHost_injective hq dir L) x x' y y'
 
 /-- **Direct physical-port compilation of a full one-block layer**
 (arXiv:2103.13367v3, Supplemental Material, `main.tex`, lines 287–289; Prop. 2, p. 8). -/
@@ -344,6 +395,7 @@ theorem exists_unblock_portRing_oneBlock_layer (hq : 1 ≤ q)
         fun s ↦ ho s.val⟩
       (fun _ ↦ false) (fun h ↦ absurd h Finset.not_nonempty_empty)
       (fun _ hc ↦ absurd hc (Finset.notMem_empty _)) D hD
+  rw [portZeroEncode_eq_portWireEmbedding] at hm
   exact ⟨c, hub, hTP, fun hoU ↦ hU ⟨fun c ↦ absurd c.prop (Finset.notMem_empty _),
         fun s ↦ hoU s.val⟩,
     hoff, hdim, by simpa [L, Layer.depth_ofOnsite] using hdep,
@@ -378,10 +430,11 @@ theorem Layer.exists_unblock_portRing (hM : 2 ≤ M) (hq : 1 ≤ q)
               (blockConfigEquiv Fin.divNat (Qudits (Fin (M * q)) d))).toLinearMap ∘ₗ
             (Circuit.ofLayer L).map KrausGate.ev ∘ₗ
             (reindexAlgEquiv ℂ ℂ
-              (blockConfigEquiv Fin.divNat (Qudits (Fin (M * q)) d)).symm).toLinearMap) :=
-  exists_unblock_full_layer_aux hq L hL (fun j ↦ decide (j ∈ L.cells)) (fun _ ↦ hM)
+              (blockConfigEquiv Fin.divNat (Qudits (Fin (M * q)) d)).symm).toLinearMap) := by
+  have h := exists_unblock_full_layer_aux hq L hL (fun j ↦ decide (j ∈ L.cells)) (fun _ ↦ hM)
     (fun b hb ↦ ⟨decide_eq_true hb,
       decide_eq_false (ring_finRotate_notMem hM L.pairwiseDisjoint b hb)⟩) D hD
+  simpa only [portZeroEncode_eq_portWireEmbedding] using h
 
 end FullLayer
 
@@ -389,9 +442,6 @@ end FullLayer
 
 section ProtocolCompilation
 variable {M q d : ℕ} [NeZero d]
-
-private abbrev Anchored (hq : 1 ≤ q) (dir : Fin M → Bool) (U : Fin M → Type) :=
-  blockSystem (anchor M q hq dir) U
 
 private noncomputable def parkedRegEmb (hq : 1 ≤ q) (dir : Fin M → Bool) {U : Fin M → Type}
     (e : ∀ j, U j ↪ Fin q → Fin d) (p : Fin (M * q)) : Anchored hq dir U p ↪ Fin q → Fin d := by
@@ -530,6 +580,16 @@ private theorem gather_unpacked_eq_parked (hq : 1 ≤ q) (dir : Fin M → Bool)
       · rfl
     exact hL.trans hR.symm
 
+private theorem gather_map_unpacked (hq : 1 ≤ q) (δ : Fin M → Bool)
+    {U : Fin M → Type} [∀ j, Fintype (U j)] [∀ j, DecidableEq (U j)]
+    (e : ∀ j, U j ↪ Fin q → Fin d) (ρ : Matrix (∀ j, U j) (∀ j, U j) ℂ) :
+    (gatherRec hq d Finset.univ δ).2.1.fwd.map KrausGate.ev
+        (basisInclusion (unpackedWireEmb (d := d) hq e) * ρ *
+          (basisInclusion (unpackedWireEmb (d := d) hq e))ᴴ) =
+      parkedCodeMap (d := d) hq δ e ρ := by
+  rw [PermCirc.f_map, parkedCodeMap_apply, ← gather_unpacked_eq_parked hq δ e]
+  simp only [conjTranspose_mul, Matrix.mul_assoc]
+
 private theorem exists_port_shuttle (hq : 1 ≤ q) (d₁ d₂ : Fin M → Bool)
     {U : Fin M → Type} [∀ j, Fintype (U j)] [∀ j, DecidableEq (U j)]
     (e : ∀ j, U j ↪ Fin q → Fin d) (D : Finset (Fin (M * q) × Fin (2 * q + 1))) :
@@ -540,25 +600,11 @@ private theorem exists_port_shuttle (hq : 1 ≤ q) (d₁ d₂ : Fin M → Bool)
   · subst heq; exact ⟨LinearMap.id, (isUnitaryDilation_id fun s _ ↦ card_qudits_port s).mono
       le_rfl (by simp), LinearMap.id_comp _⟩
   · let g₁ := gatherRec hq d Finset.univ d₁; let g₂ := gatherRec hq d Finset.univ d₂
-    have hPP : (sitePermOp (α := Fin d) g₁.1)ᴴ * sitePermOp (α := Fin d) g₁.1 = 1 := by
-      rw [← Matrix.star_eq_conjTranspose]
-      exact Unitary.star_mul_self_of_mem (sitePermOp_mem_unitary _)
-    have h1 : sitePermOp (α := Fin d) g₁.1 * basisInclusion (unpackedWireEmb (d := d) hq e) =
-        basisInclusion (parkedWireEmb (d := d) hq d₁ e) := gather_unpacked_eq_parked hq d₁ e
-    have h2 : sitePermOp (α := Fin d) g₂.1 * basisInclusion (unpackedWireEmb (d := d) hq e) =
-        basisInclusion (parkedWireEmb (d := d) hq d₂ e) := gather_unpacked_eq_parked hq d₂ e
     refine ⟨g₂.2.1.fwd.map KrausGate.ev ∘ₗ g₁.2.1.bwd.map KrausGate.ev,
       ((g₁.2.1.dil_bwd D).comp (g₂.2.1.dil_fwd D)).mono le_rfl (by
         rw [ite_eq_right heq, ← two_mul, two_mul_half_mul_pred]), LinearMap.ext fun ρ ↦ ?_⟩
-    simp only [LinearMap.comp_apply, g₁.2.1.b_map, g₂.2.1.f_map, parkedCodeMap_apply, ← h1, ← h2]
-    let P₁ := sitePermOp (α := Fin d) g₁.1
-    let P₂ := sitePermOp (α := Fin d) g₂.1
-    let J := basisInclusion (unpackedWireEmb (d := d) hq e)
-    have hL : P₁ᴴ * (P₁ * J) = J := by rw [← Matrix.mul_assoc, hPP, Matrix.one_mul]
-    calc P₂ * (P₁ᴴ * ((P₁ * J) * ρ * (P₁ * J)ᴴ) * P₁) * P₂ᴴ
-        = P₂ * ((P₁ᴴ * (P₁ * J)) * ρ * (P₁ᴴ * (P₁ * J))ᴴ) * P₂ᴴ := by
-          simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
-      _ = _ := by rw [hL]; simp only [conjTranspose_mul, Matrix.mul_assoc]; rfl
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, ← gather_map_unpacked, PermCirc.bwd_fwd,
+      gather_map_unpacked]
 
 private theorem exists_port_parked_layer (hM : 2 ≤ M) (hq : 1 ≤ q)
     {U V : Fin M → Type} [∀ j, Fintype (U j)] [∀ j, DecidableEq (U j)] [∀ j, Nonempty (U j)]
@@ -589,7 +635,7 @@ private theorem exists_port_parked_layer (hM : 2 ≤ M) (hq : 1 ≤ q)
   obtain ⟨L₂, hcells₂, hTP₂, hm₂⟩ := L₁.exists_encoded (hTP₁ hL)
     (parkedRegEmb (d := d) hq dL e) (parkedRegEmb (d := d) hq dL f)
   obtain ⟨ΦL, hΦL, hmL⟩ :=
-    Layer.exists_portRing (N := M * q) (k := q) (d := d) (by nlinarith) L₂ hTP₂ D hD
+    Layer.exists_portRing (N := M * q) (k := q) (d := d) (by nlinarith only [hM, hq]) L₂ hTP₂ D hD
   have hd_eq : L₂.depth = L.depth := by
     rw [Layer.depth, Layer.depth, Finset.filter_true_of_mem fun _ _ ↦ Geometry.ring_cost_pos _,
       Finset.filter_true_of_mem fun _ _ ↦ Geometry.ring_cost_pos _, hcells₂, hcells₁]
@@ -605,78 +651,46 @@ private theorem exists_port_parked_layer (hM : 2 ≤ M) (hq : 1 ≤ q)
   rw [h3, h2, h1]
 
 private theorem exists_unblock_port_parked (hM : 2 ≤ M) (hq : 1 ≤ q) {B : ℕ} (hB : B ≤ d ^ q)
-    (D : Finset (Fin (M * q) × Fin (2 * q + 1))) (hD : ∀ i, ∃ w, (i, w) ∈ D) :
-    {U V : Fin M → Type} → [∀ j, Fintype (U j)] → [∀ j, DecidableEq (U j)] →
-    [∀ j, Fintype (V j)] → [∀ j, DecidableEq (V j)] →
-    (d₀ : Fin M → Bool) → (c : Circuit (Geometry.ring M) KrausGate U V) →
-    c.IsUnbranched → c.Forall KrausGate.ev KrausFamily.IsTP → c.IsDimBounded Finset.univ B →
-    (e : ∀ j, U j ↪ Fin q → Fin d) → (f : ∀ j, V j ↪ Fin q → Fin d) →
+    (D : Finset (Fin (M * q) × Fin (2 * q + 1))) (hD : ∀ i, ∃ w, (i, w) ∈ D)
+    {U V : Fin M → Type} [∀ j, Fintype (U j)] [∀ j, DecidableEq (U j)] [∀ j, Nonempty (U j)]
+    [∀ j, Fintype (V j)] [∀ j, DecidableEq (V j)] (c : Circuit (Geometry.ring M) KrausGate U V)
+    (hu : c.IsUnbranched) (hTP : c.Forall KrausGate.ev KrausFamily.IsTP)
+    (hdim : c.IsDimBounded Finset.univ B)
+    (e : ∀ j, U j ↪ Fin q → Fin d) (f : ∀ j, V j ↪ Fin q → Fin d) :
     ∃ (d₁ d₂ : Fin M → Bool) (Φc : _),
-      (c.depth = 0 → d₁ = d₀ ∧ d₂ = d₀) ∧
       IsUnitaryDilation (Geometry.portRing (M * q) (2 * q + 1)) D d
-        (if c.depth = 0 then 0 else (q ^ 2 + q) * c.depth - q * (q - 1)) Φc ∧
-      Φc ∘ₗ parkedCodeMap (d := d) hq d₁ e = parkedCodeMap (d := d) hq d₂ f ∘ₗ c.map KrausGate.ev
-  | U, _, i₁, i₂, i₃, i₄, d₀, Circuit.done _, _, _, hdim, e, f => by
-    obtain rfl : i₁ = i₃ := Subsingleton.elim _ _; obtain rfl : i₂ = i₄ := Subsingleton.elim _ _
-    have : ∀ j, Nonempty (U j) := fun j ↦ (Nat.card_pos_iff.mp (hdim j (Finset.mem_univ j)).1).1
-    have : ∀ p, Nonempty (Anchored hq d₀ U p) :=
-      fun _ ↦ ⟨fun ⟨j, _⟩ ↦ Classical.arbitrary (U j)⟩
-    obtain ⟨Ψ, hΨ, hmΨ⟩ := exists_portRing_recode (N := M * q) (k := q) (d := d)
-      (fun p ↦ (parkedRegEmb (d := d) hq d₀ e p).trans (portDataEmbedding (M * q) q d p))
-      (fun p ↦ (parkedRegEmb (d := d) hq d₀ f p).trans (portDataEmbedding (M * q) q d p)) D hD
-    refine ⟨d₀, d₀, Ψ, fun _ ↦ ⟨rfl, rfl⟩, hΨ.mono le_rfl (by simp), LinearMap.ext fun ρ ↦ ?_⟩
-    rw [map_encodeCircuit_trans, map_encodeCircuit_trans] at hmΨ
-    simpa only [parkedCodeMap, Circuit.map_done, LinearMap.comp_apply, LinearMap.id_apply,
-      AlgEquiv.toLinearMap_apply] using LinearMap.congr_fun hmΨ
-        ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv (anchor M q hq d₀) U).symm) ρ)
-  | U, V, _, _, _, _, d₀, Circuit.step (Y := W) L next, hu, hTP, hdim, e, f => by
-    have : ∀ j, Nonempty (U j) :=
-      fun j ↦ (Nat.card_pos_iff.mp (hdim.1 j (Finset.mem_univ j)).1).1
-    obtain ⟨i₀⟩ := L.nonempty_index_of_forall_isTP KrausGate.ev hTP.1
-    let g : ∀ j, W j ↪ Fin q → Fin d := fun j ↦
-      Classical.choice (nonempty_register_embedding hB ((hdim.2 i₀).input j (Finset.mem_univ j)).2)
-    have hcdepth : (Circuit.step L next).depth = L.depth + (next i₀).depth := by
-      rw [Circuit.depth_step]; simp only [hu.1 _ i₀]; rw [Finset.sup_const ⟨i₀, Finset.mem_univ _⟩]
-    let d₀' : Fin M → Bool := if L.cells = ∅ then d₀ else fun j ↦ decide (j ∈ L.cells)
-    obtain ⟨d₁, d₂, ΦR, h0R, hΦR, hmR⟩ :=
-      exists_unblock_port_parked hM hq hB D hD d₀' (next i₀) (hu.2 i₀) (hTP.2 i₀) (hdim.2 i₀) g f
-    let dL : Fin M → Bool := if L.cells = ∅ then d₁ else fun j ↦ decide (j ∈ L.cells)
-    obtain ⟨ΦL, hΦL, hmL⟩ := exists_port_parked_layer hM hq L hTP.1 dL (fun b hb ↦ by
-      simp only [dL, Finset.ne_empty_of_mem hb, ↓reduceIte, decide_eq_true_eq,
-        decide_eq_false_iff_not]; exact ⟨hb, ring_finRotate_notMem hM L.pairwiseDisjoint b hb⟩)
-      e g D hD
-    obtain ⟨Ψ, hΨ, hmΨ⟩ := exists_port_shuttle (d := d) hq dL d₁ g D
-    have hdL : L.depth = if L.cells = ∅ then 0 else 1 := by
-      by_cases h : L.cells = ∅
-      · simp [Layer.depth, h]
-      · obtain ⟨b, hb⟩ := Finset.ne_empty_iff_nonempty.symm.mpr h
-        rw [ite_eq_right h]
-        exact ite_eq_left ⟨b, Finset.mem_filter.mpr ⟨hb, Geometry.ring_cost_pos b⟩⟩
-    refine ⟨dL, d₂, ΦR ∘ₗ Ψ ∘ₗ ΦL, ?_, ((hΦL.comp hΨ).comp hΦR).mono le_rfl ?_,
-      LinearMap.ext fun ρ ↦ ?_⟩
-    · intro h0; by_cases h : L.cells = ∅
-      · rw [hcdepth, hdL, ite_eq_left h, zero_add] at h0; simpa [dL, d₀', h] using h0R h0
-      · rw [hcdepth, hdL, ite_eq_right h] at h0; omega
-    · by_cases h : L.cells = ∅
-      · have hdLeq : dL = d₁ := ite_eq_left h
-        simp only [hdLeq, ↓reduceIte, hcdepth, hdL, h, zero_add, mul_zero]; omega
-      · have hdLeq : dL = d₀' := by simp [dL, d₀', h]
-        have hpos : (Circuit.step L next).depth ≠ 0 := by rw [hcdepth, hdL, ite_eq_right h]; omega
-        rw [ite_eq_right hpos, hcdepth, hdL, ite_eq_right h, mul_one]
-        have hqeq := mul_pred_add_two_mul_eq hq
-        by_cases hN0 : (next i₀).depth = 0
-        · rw [ite_eq_left (hdLeq.trans (h0R hN0).1.symm), ite_eq_left hN0]
-          simp only [hN0, add_zero, mul_one]; omega
-        · rw [ite_eq_right hN0]
-          have := Nat.le_mul_of_pos_right (q ^ 2 + q) (Nat.pos_of_ne_zero hN0)
-          have hmul : (q ^ 2 + q) * (1 + (next i₀).depth) =
-              (q ^ 2 + q) + (q ^ 2 + q) * (next i₀).depth := by ring
-          rw [hmul]; split_ifs <;> omega
-    · rw [Circuit.step_eq_ofLayer_comp L hu.1 i₀, Circuit.map_comp]
-      have h1 := LinearMap.congr_fun hmL ρ
-      have h2 := LinearMap.congr_fun hmΨ ((Circuit.ofLayer L).map KrausGate.ev ρ)
-      have h3 := LinearMap.congr_fun hmR ((Circuit.ofLayer L).map KrausGate.ev ρ)
-      simp only [LinearMap.comp_apply] at h1 h2 h3 ⊢; rw [h1, h2, h3]
+        (2 * q * c.depth + q * (q - 1) * (c.depth - 1)) Φc ∧
+      Φc ∘ₗ parkedCodeMap (d := d) hq d₁ e =
+        parkedCodeMap (d := d) hq d₂ f ∘ₗ c.map KrausGate.ev := by
+  obtain ⟨d₁, d₂, -, h⟩ := exists_parking_schedule hM {B} (2 * q) (q * (q - 1))
+    (fun U V _ _ _ _ d₁ d₂ n Φ ↦ ∀ (e : ∀ j, U j ↪ Fin q → Fin d) (f : ∀ j, V j ↪ Fin q → Fin d),
+      ∃ Φc, IsUnitaryDilation (Geometry.portRing (M * q) (2 * q + 1)) D d n Φc ∧
+        Φc ∘ₗ parkedCodeMap (d := d) hq d₁ e = parkedCodeMap (d := d) hq d₂ f ∘ₗ Φ)
+    (fun U _ _ _ _ d₁ d₂ e f ↦ by
+      have : ∀ p, Nonempty (Anchored hq d₂ U p) :=
+        fun _ ↦ ⟨fun ⟨j, _⟩ ↦ Classical.arbitrary (U j)⟩
+      obtain ⟨Ψ₁, hΨ₁, hm₁⟩ := exists_port_shuttle (d := d) hq d₁ d₂ e D
+      obtain ⟨Ψ₂, hΨ₂, hm₂⟩ := exists_portRing_recode (N := M * q) (k := q) (d := d)
+        (fun p ↦ (parkedRegEmb (d := d) hq d₂ e p).trans (portDataEmbedding (M * q) q d p))
+        (fun p ↦ (parkedRegEmb (d := d) hq d₂ f p).trans (portDataEmbedding (M * q) q d p)) D hD
+      rw [map_encodeCircuit_trans, map_encodeCircuit_trans] at hm₂
+      have hm₂' : Ψ₂ ∘ₗ parkedCodeMap (d := d) hq d₂ e = parkedCodeMap (d := d) hq d₂ f :=
+        LinearMap.ext fun ρ ↦ by
+          simpa only [parkedCodeMap, LinearMap.comp_apply, AlgEquiv.toLinearMap_apply] using
+            LinearMap.congr_fun hm₂
+              ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv (anchor M q hq d₂) U).symm) ρ)
+      exact ⟨Ψ₂ ∘ₗ Ψ₁, (hΨ₁.comp hΨ₂).mono le_rfl (by simp),
+        by rw [LinearMap.comp_assoc, hm₁, hm₂', LinearMap.comp_id]⟩)
+    (fun _ _ _ _ _ _ _ _ _ L hL d' hd' e f ↦ exists_port_parked_layer hM hq L hL d' hd' e f D hD)
+    (fun U V W _ _ _ _ _ _ hV {_ _ _ _ _ _ Φ Ψ} h₁ h₂ hl e f ↦ by
+      let g : ∀ j, V j ↪ Fin q → Fin d := fun j ↦
+        Classical.choice (nonempty_register_embedding hB (hV B rfl j).2)
+      obtain ⟨Φ₁, hΦ₁, hm₁⟩ := h₁ e g
+      obtain ⟨Φ₂, hΦ₂, hm₂⟩ := h₂ g f
+      exact ⟨Φ₂ ∘ₗ Φ₁, (hΦ₁.comp hΦ₂).mono le_rfl hl, by
+        rw [LinearMap.comp_assoc, hm₁, ← LinearMap.comp_assoc, hm₂, LinearMap.comp_assoc]⟩)
+    (fun _ ↦ false) c hu hTP (by rintro _ rfl; exact hdim)
+  exact ⟨d₁, d₂, h e f⟩
 
 /-- **Direct physical-port compilation of a bounded blocked protocol.** For `2 ≤ M`, `1 ≤ q`,
 `B ≤ d ^ q`, and input/output site bases of cardinality at most `d`, any `B`-bounded depth-`T`
@@ -737,90 +751,54 @@ theorem IsBoundedProtocol.unblock_portRing_direct {B T : ℕ} (hM : 2 ≤ M) (hq
         exact congrArg (fun t ↦ eW t (x t)) (blockSite_divNat_mod hq w.1).symm
       · rfl
   obtain ⟨c, hTP, hcT, rfl, hu, hdim⟩ := h
-  obtain ⟨d₁, d₂, ΦP, -, hΦP, hmP⟩ := exists_unblock_port_parked (d := d) hM hq hB D hD
-    (fun _ ↦ false) c hu hTP hdim (mkBlk eX) (mkBlk eZ)
+  obtain ⟨d₁, d₂, ΦP, hΦP, hmP⟩ := exists_unblock_port_parked (d := d) hM hq hB D hD
+    c hu hTP hdim (mkBlk eX) (mkBlk eZ)
   obtain ⟨Ψ₁, hΨ₁, hmΨ₁⟩ := exists_portRing_recode (N := M * q) (k := q) (d := d)
     a (fun s ↦ (eX s).trans (slotEmbedding hq d s)) D hD
   obtain ⟨Ψ₂, hΨ₂, hmΨ₂⟩ := exists_portRing_recode (N := M * q) (k := q) (d := d)
     (fun s ↦ (eZ s).trans (slotEmbedding hq d s)) b D hD
   let g₁ := gatherRec hq d Finset.univ d₁; let g₂ := gatherRec hq d Finset.univ d₂
-  have hG_inter : g₁.2.1.fwd.map KrausGate.ev ∘ₗ
-      ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (QWire M q d))).toLinearMap ∘ₗ
-        (encodeCircuit (Geometry.ring (M * q))
-          (fun s ↦ (eX s).trans (slotEmbedding hq d s))).map KrausGate.ev) =
-      parkedCodeMap (d := d) hq d₁ (mkBlk eX) ∘ₗ
-        (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat X).symm).toLinearMap :=
-    LinearMap.ext fun ρ ↦ by
-      have hJ : sitePermOp (α := Fin d) g₁.1 *
-            basisInclusion (unpackedWireEmb (d := d) hq (mkBlk eX)) =
-          basisInclusion (parkedWireEmb (d := d) hq d₁ (mkBlk eX)) :=
-        gather_unpacked_eq_parked hq d₁ (mkBlk eX)
-      simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply, g₁.2.1.f_map,
-        parkedCodeMap_apply]
-      rw [reindex_map_encodeCircuit, hslot_eq eX, ← basisInclusion_mul_basisInclusion,
-        reindexAlgEquiv_eq_basisInclusion_mul]
-      let P₁ := sitePermOp (α := Fin d) g₁.1
-      let JX := basisInclusion (unpackedWireEmb (d := d) hq (mkBlk eX))
-      let EX := basisInclusion (blockConfigEquiv Fin.divNat X).symm.toEmbedding
-      calc P₁ * ((JX * EX) * ρ * (JX * EX)ᴴ) * P₁ᴴ
-          = (P₁ * JX) * (EX * ρ * EXᴴ) * (P₁ * JX)ᴴ := by
-            simp only [conjTranspose_mul, Matrix.mul_assoc]
-        _ = _ := by rw [hJ]
-  have hS_inter : g₂.2.1.bwd.map KrausGate.ev ∘ₗ parkedCodeMap (d := d) hq d₂ (mkBlk eZ) =
-      ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (QWire M q d))).toLinearMap ∘ₗ
-        (encodeCircuit (Geometry.ring (M * q))
-          (fun s ↦ (eZ s).trans (slotEmbedding hq d s))).map KrausGate.ev) ∘ₗ
-        (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat Z)).toLinearMap :=
-    LinearMap.ext fun ρ ↦ by
-      have hPP : (sitePermOp (α := Fin d) g₂.1)ᴴ * sitePermOp (α := Fin d) g₂.1 = 1 := by
-        rw [← Matrix.star_eq_conjTranspose]
-        exact Unitary.star_mul_self_of_mem (sitePermOp_mem_unitary _)
-      have hJ : sitePermOp (α := Fin d) g₂.1 *
-            basisInclusion (unpackedWireEmb (d := d) hq (mkBlk eZ)) =
-          basisInclusion (parkedWireEmb (d := d) hq d₂ (mkBlk eZ)) :=
-        gather_unpacked_eq_parked hq d₂ (mkBlk eZ)
-      have hJ' : (sitePermOp (α := Fin d) g₂.1)ᴴ *
-            basisInclusion (parkedWireEmb (d := d) hq d₂ (mkBlk eZ)) =
-          basisInclusion (unpackedWireEmb (d := d) hq (mkBlk eZ)) := by
-        rw [← hJ, ← Matrix.mul_assoc, hPP, Matrix.one_mul]
-      simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply, g₂.2.1.b_map,
-        parkedCodeMap_apply]
-      rw [reindex_map_encodeCircuit, hslot_eq eZ, reindexAlgEquiv_eq_basisInclusion_mul]
-      have hbi : basisInclusion ((blockConfigEquiv Fin.divNat Z).symm.toEmbedding.trans
-            (unpackedWireEmb (d := d) hq (mkBlk eZ))) *
-          basisInclusion (blockConfigEquiv Fin.divNat Z).toEmbedding =
-          basisInclusion (unpackedWireEmb (d := d) hq (mkBlk eZ)) := by
-        rw [basisInclusion_mul_basisInclusion]; congr 1
-        exact Function.Embedding.ext fun z ↦ by simp [Function.Embedding.trans_apply]
-      let P₂ := sitePermOp (α := Fin d) g₂.1
-      let JP := basisInclusion (parkedWireEmb (d := d) hq d₂ (mkBlk eZ))
-      let JZ := basisInclusion (unpackedWireEmb (d := d) hq (mkBlk eZ))
-      calc P₂ᴴ * (JP * ρ * JPᴴ) * P₂
-          = (P₂ᴴ * JP) * ρ * (P₂ᴴ * JP)ᴴ := by
-            simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
-        _ = JZ * ρ * JZᴴ := by rw [hJ']
-        _ = _ := by
-            rw [show JZ = basisInclusion ((blockConfigEquiv Fin.divNat Z).symm.toEmbedding.trans
-                (unpackedWireEmb (d := d) hq (mkBlk eZ))) *
-              basisInclusion (blockConfigEquiv Fin.divNat Z).toEmbedding from hbi.symm]
-            simp only [conjTranspose_mul, Matrix.mul_assoc]
+  -- the sitewise code is the unpacked block code, and gathering the wires parks it
+  have hcode {W : Fin (M * q) → Type} [∀ s, Fintype (W s)] [∀ s, DecidableEq (W s)]
+      [∀ s, Nonempty (W s)] (eW : ∀ s, W s ↪ Fin d)
+      (ρ : Matrix (Config (blockSystem Fin.divNat W)) (Config (blockSystem Fin.divNat W)) ℂ) :
+      reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (QWire M q d))
+        ((encodeCircuit (Geometry.ring (M * q))
+          (fun s ↦ (eW s).trans (slotEmbedding hq d s))).map KrausGate.ev
+            (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat W) ρ)) =
+        basisInclusion (unpackedWireEmb (d := d) hq (mkBlk eW)) * ρ *
+          (basisInclusion (unpackedWireEmb (d := d) hq (mkBlk eW)))ᴴ := by
+    have hbi : basisInclusion ((blockConfigEquiv Fin.divNat W).symm.toEmbedding.trans
+          (unpackedWireEmb (d := d) hq (mkBlk eW))) *
+        basisInclusion (blockConfigEquiv Fin.divNat W).toEmbedding =
+        basisInclusion (unpackedWireEmb (d := d) hq (mkBlk eW)) := by
+      rw [basisInclusion_mul_basisInclusion]; congr 1
+      exact Function.Embedding.ext fun z ↦ by simp [Function.Embedding.trans_apply]
+    rw [reindex_map_encodeCircuit, hslot_eq eW, reindexAlgEquiv_eq_basisInclusion_mul, ← hbi]
+    simp only [conjTranspose_mul, Matrix.mul_assoc]
   refine ⟨Ψ₂ ∘ₗ g₂.2.1.bwd.map KrausGate.ev ∘ₗ ΦP ∘ₗ g₁.2.1.fwd.map KrausGate.ev ∘ₗ Ψ₁,
     ((((hΨ₁.comp (g₁.2.1.dil_fwd D)).comp hΦP).comp (g₂.2.1.dil_bwd D)).comp hΨ₂).mono le_rfl ?_,
     LinearMap.ext fun ρ ↦ ?_⟩
-  · have htwo := two_mul_half_mul_pred q; by_cases h0 : c.depth = 0
-    · rw [ite_eq_left h0]; exact le_max_of_le_left (by omega)
-    · rw [ite_eq_right h0]; have hqeq := mul_pred_add_two_mul_eq hq
-      have := Nat.le_mul_of_pos_right (q ^ 2 + q) (Nat.pos_of_ne_zero h0)
-      have := Nat.mul_le_mul_left (q ^ 2 + q) hcT; exact le_max_of_le_right (by omega)
-  · have h1 := LinearMap.congr_fun hmΨ₁ ρ; have h2 := LinearMap.congr_fun hG_inter ρ
-    have h3 := LinearMap.congr_fun hmP
-      ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat X).symm) ρ)
-    have h4 := LinearMap.congr_fun hS_inter
-      (c.map KrausGate.ev ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat X).symm) ρ))
-    have h5 := LinearMap.congr_fun hmΨ₂ ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat Z))
-      (c.map KrausGate.ev ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat X).symm) ρ)))
-    simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply] at h1 h2 h3 h4 h5 ⊢
-    rw [h1, h2, h3, h4, h5]
+  · have htwo := two_mul_half_mul_pred q
+    rcases Nat.eq_zero_or_pos c.depth with h0 | h0
+    · exact le_max_of_le_left (by simp only [h0]; omega)
+    · have h1 : 2 * q * c.depth + q * (q - 1) * (c.depth - 1) + q * (q - 1) =
+          (q ^ 2 + q) * c.depth := by
+        obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le h0
+        rw [← mul_pred_add_two_mul_eq hq]
+        simp only [hk, Nat.add_sub_cancel_left]; ring
+      exact le_max_of_le_right (by have := Nat.mul_le_mul_left (q ^ 2 + q) hcT; omega)
+  · obtain ⟨ρ, rfl⟩ := (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat X)).surjective ρ
+    have h1 := LinearMap.congr_fun hmΨ₁ (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat X) ρ)
+    have h3 := LinearMap.congr_fun hmP ρ
+    have h5 := LinearMap.congr_fun hmΨ₂
+      (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat Z) (c.map KrausGate.ev ρ))
+    simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply] at h1 h3 h5 ⊢
+    rw [h1, hcode eX, gather_map_unpacked, h3, ← gather_map_unpacked, PermCirc.bwd_fwd,
+      ← hcode eZ, h5]
+    exact congrArg (fun σ ↦ reindexAlgEquiv ℂ ℂ _ (Circuit.map _ _ (reindexAlgEquiv ℂ ℂ _
+      (c.map KrausGate.ev σ))))
+      ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat X)).symm_apply_apply ρ).symm
 
 /-- **Single-block physical-port `QCcc` compilation of a bounded blocked protocol**
 (arXiv:2103.13367v3, Supplemental Material, `main.tex`, lines 287–289; Prop. 2, p. 8). -/

@@ -3,9 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Schwarz.TwoPositive
-import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
-import Mathlib.Data.Matrix.Block
+module
+
+public import QICLean.Channel.Schwarz.TwoPositive
+public import Mathlib.Data.Matrix.Block
 
 /-!
 # Two-variable operator Schwarz inequality
@@ -28,6 +29,8 @@ Theorem 5.3).
 * Local source: `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`,
   lines 180--190.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix Finset Complex
@@ -107,25 +110,6 @@ lemma ampliated_block_matrix_posSemidef
   rw [hQ_eq] at hQ_psd
   exact hQ_psd
 
-/-! ### Real-valued auxiliary lemmas -/
-
--- (Uses `linear_eq_zero_of_quadratic_nonneg` from AbstractMultiplicativeDomain)
-omit [DecidableEq m] [DecidableEq n] in
-/-- A complex number `z† A z` for a PSD matrix `A` is nonnegative. -/
-private lemma dotProduct_mulVec_nonneg_of_posSemidef_block {A C B : MatOut}
-    (h : (Matrix.fromBlocks A C Cᴴ B : Matrix (n ⊕ n) (n ⊕ n) ℂ).PosSemidef)
-    (z : n → ℂ) :
-    0 ≤ star z ⬝ᵥ (A.mulVec z) := by
-  have hA_sub : (Matrix.fromBlocks A C Cᴴ B).submatrix Sum.inl Sum.inl = A := by
-    ext i j
-    simp [Matrix.submatrix_apply, Matrix.fromBlocks_apply₁₁]
-  have hA_psd : A.PosSemidef := by
-    have hsub := h.submatrix (Sum.inl : n → n ⊕ n)
-    simpa [Matrix.submatrix_submatrix, Matrix.submatrix_apply, hA_sub] using hsub
-  exact hA_psd.dotProduct_mulVec_nonneg z
-
--- (Uses `dotProduct_star_self_eq_zero` from Mathlib)
-
 omit [DecidableEq n] in
 /-- The quadratic form of a `fromBlocks` matrix on a `Sum`-type vector.
 
@@ -164,99 +148,11 @@ Schwarz inequality. -/
 lemma ker_inclusion_of_fromBlocks_posSemidef {A C B : MatOut}
     (h : (Matrix.fromBlocks A C Cᴴ B : Matrix (n ⊕ n) (n ⊕ n) ℂ).PosSemidef)
     (y : n → ℂ) (hy : B.mulVec y = 0) : C.mulVec y = 0 := by
-  set z := C.mulVec y with hz_def
-  by_contra! hz_ne
-  have hz_norm_sq_pos : 0 < star z ⬝ᵥ z := by
-    have h_nonneg : 0 ≤ star z ⬝ᵥ z := by
-      simpa [dotProduct] using Finset.sum_nonneg (fun i _ => star_mul_self_nonneg (z i))
-    have h_ne_zero : star z ⬝ᵥ z ≠ 0 := by
-      intro hzero
-      apply hz_ne
-      exact (dotProduct_star_self_eq_zero.mp hzero)
-    exact h_nonneg.lt_of_ne h_ne_zero.symm
-  have ha_nonneg : 0 ≤ star z ⬝ᵥ (A.mulVec z) :=
-    dotProduct_mulVec_nonneg_of_posSemidef_block h z
-  have ha_real : (star z ⬝ᵥ (A.mulVec z)).im = 0 :=
-    ((Complex.nonneg_iff.mp ha_nonneg).2).symm
-  have hb_real : (star z ⬝ᵥ z).im = 0 := by
-    dsimp [dotProduct]
-    rw [Complex.im_sum]
-    refine Finset.sum_eq_zero (fun i _ => ?_)
-    simp [mul_comm]
-  have hyCz_eq : star y ⬝ᵥ (Cᴴ.mulVec z) = star z ⬝ᵥ z := by
-    calc
-      star y ⬝ᵥ (Cᴴ.mulVec z) = (star y ᵥ* Cᴴ) ⬝ᵥ z := by rw [dotProduct_mulVec]
-      _ = (star (C.mulVec y)) ⬝ᵥ z := by
-        have h_vec_eq : (star y ᵥ* Cᴴ) = star (C.mulVec y) := by
-          funext j
-          simp [Matrix.vecMul, Matrix.mulVec, dotProduct, mul_comm]
-        rw [h_vec_eq]
-      _ = star z ⬝ᵥ z := by rw [hz_def]
-  -- Quadratic expansion using fromBlocks_quadratic_form
-  have h_quad_eq (t : ℝ) : star (Sum.elim ((t : ℂ) • z) y) ⬝ᵥ
-      ((Matrix.fromBlocks A C Cᴴ B).mulVec (Sum.elim ((t : ℂ) • z) y)) =
-    ((t : ℂ) ^ 2) * (star z ⬝ᵥ (A.mulVec z)) + (2 : ℂ) * (t : ℂ) * (star z ⬝ᵥ z) := by
-    rw [fromBlocks_quadratic_form ((t : ℂ) • z) y]
-    rw [hy, ← hz_def]
-    simp [Matrix.mulVec_smul, dotProduct_smul, star_smul,
-      mul_comm, mul_assoc, hyCz_eq, add_comm]
-    ring
-  have h_quad_nonneg (t : ℝ) : 0 ≤ ((t : ℂ) ^ 2) * (star z ⬝ᵥ (A.mulVec z)) +
-      (2 : ℂ) * (t : ℂ) * (star z ⬝ᵥ z) := by
-    rw [← h_quad_eq t]
-    let x : (n ⊕ n) → ℂ := Sum.elim ((t : ℂ) • z) y
-    exact h.dotProduct_mulVec_nonneg x
-  have h_quad_real (t : ℝ) : 0 ≤ t ^ 2 * ((star z ⬝ᵥ (A.mulVec z)).re : ℝ) +
-      2 * t * ((star z ⬝ᵥ z).re : ℝ) := by
-    have h_nonneg := h_quad_nonneg t
-    have h_real := (Complex.nonneg_iff.mp h_nonneg).1
-    have ha_eq : (star z ⬝ᵥ (A.mulVec z) : ℂ) =
-        ((star z ⬝ᵥ (A.mulVec z)).re : ℂ) := by
-      calc
-        (star z ⬝ᵥ (A.mulVec z) : ℂ) =
-            ((star z ⬝ᵥ (A.mulVec z)).re : ℂ) +
-            ((star z ⬝ᵥ (A.mulVec z)).im : ℂ) * I := (Complex.re_add_im _).symm
-        _ = ((star z ⬝ᵥ (A.mulVec z)).re : ℂ) + (0 : ℂ) * I := by simp [ha_real]
-        _ = ((star z ⬝ᵥ (A.mulVec z)).re : ℂ) := by simp
-    have hb_eq : (star z ⬝ᵥ z : ℂ) = ((star z ⬝ᵥ z).re : ℂ) := by
-      calc
-        (star z ⬝ᵥ z : ℂ) = ((star z ⬝ᵥ z).re : ℂ) + ((star z ⬝ᵥ z).im : ℂ) * I :=
-          (Complex.re_add_im _).symm
-        _ = ((star z ⬝ᵥ z).re : ℂ) + (0 : ℂ) * I := by simp [hb_real]
-        _ = ((star z ⬝ᵥ z).re : ℂ) := by simp
-    set X : ℝ := t ^ 2 * ((star z ⬝ᵥ (A.mulVec z)).re : ℝ) +
-        2 * t * ((star z ⬝ᵥ z).re : ℝ) with hX
-    have h_expr_eq : ((t : ℂ) ^ 2) * (star z ⬝ᵥ (A.mulVec z)) +
-        (2 : ℂ) * (t : ℂ) * (star z ⬝ᵥ z) = (X : ℂ) := by
-      rw [ha_eq, hb_eq]
-      dsimp [X]
-      push_cast
-      ring
-    have hexpr : (((t : ℂ) ^ 2) * (star z ⬝ᵥ (A.mulVec z)) +
-        (2 : ℂ) * (t : ℂ) * (star z ⬝ᵥ z)).re = X := by
-      rw [h_expr_eq]
-      simp
-    rw [hexpr] at h_real
-    exact h_real
-  have hb_re_zero : ((star z ⬝ᵥ z).re : ℝ) = 0 := by
-    have h_quad' : ∀ t : ℝ, 0 ≤ t * (2 * ((star z ⬝ᵥ z).re : ℝ)) +
-      t ^ 2 * ((star z ⬝ᵥ (A.mulVec z)).re : ℝ) := by
-      intro t
-      -- h_quad_real t gives 0 ≤ t^2*(a.re) + 2*t*(b.re)
-      -- which is the same as 0 ≤ t*(2*b.re) + t^2*(a.re)
-      simpa [mul_comm, add_comm, mul_left_comm, add_left_comm, mul_assoc] using h_quad_real t
-    have h_two_b_zero := SchwarzMap.linear_eq_zero_of_quadratic_nonneg
-      (2 * ((star z ⬝ᵥ z).re : ℝ)) ((star z ⬝ᵥ (A.mulVec z)).re : ℝ) h_quad'
-    linarith
-  have hb_zero : star z ⬝ᵥ z = 0 := by
-    calc
-      star z ⬝ᵥ z = ((star z ⬝ᵥ z).re : ℂ) + ((star z ⬝ᵥ z).im : ℂ) * I :=
-        (Complex.re_add_im _).symm
-      _ = ((star z ⬝ᵥ z).re : ℂ) + (0 : ℂ) * I := by simp [hb_real]
-      _ = ((star z ⬝ᵥ z).re : ℂ) := by simp
-      _ = (0 : ℂ) := by simp [hb_re_zero]
-  rw [hb_zero] at hz_norm_sq_pos
-  exact lt_irrefl 0 hz_norm_sq_pos
+  have hM := (h.dotProduct_mulVec_zero_iff (x := Sum.elim 0 y)).mp (by
+    rw [fromBlocks_quadratic_form]
+    simp [hy])
+  ext i
+  simpa [fromBlocks_mulVec] using congrFun hM (Sum.inl i)
 
 omit [DecidableEq n] in
 /-- Schur-complement quadratic-form inequality for a PSD block matrix.

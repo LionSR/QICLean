@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Norm.MatrixKroneckerContraction
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Exact operator norm of rectangular Kronecker products
@@ -17,17 +21,14 @@ space is allowed.
 
 ## Main results
 
-* `Matrix.exists_unit_toEuclideanLin_norm_eq_l2_opNorm`: attainment on a unit vector.
-* `Matrix.l2_opNorm_kronecker`: exact norm formula.
 * `Matrix.exists_product_unit_attains_kronecker`: product maximizers.
 * `Matrix.norm_kronecker_apply_vecKron_eq_iff`: characterization of maximizing
   product unit vectors for nonzero factors.
-* `Matrix.l2_opNorm_kronecker_one_rect` and `Matrix.l2_opNorm_one_kronecker_rect`:
-  identity amplification.
 * `Matrix.l2_opNorm_kronecker_sub_left`, `Matrix.l2_opNorm_kronecker_sub_right` and
   `Matrix.l2_opNorm_kronecker_sub_le_min`: perturbing one or both factors.
-* `Matrix.l2_opNorm_reindex_rect`: independent row and column relabelling.
 -/
+
+@[expose] public section
 
 open scoped Kronecker Matrix.Norms.L2Operator
 
@@ -36,24 +37,6 @@ namespace Matrix
 variable {m n p q : Type*} [Fintype m] [Fintype n] [Fintype p] [Fintype q]
   [DecidableEq n] [DecidableEq q]
 
-/-- Every rectangular matrix with a nonempty input space attains its Euclidean
-operator norm at a unit vector, even if the matrix or output space is zero. -/
-theorem exists_unit_toEuclideanLin_norm_eq_l2_opNorm [Nonempty n] (A : Matrix m n ℂ) :
-    ∃ x : EuclideanSpace ℂ n, ‖x‖ = 1 ∧ ‖toEuclideanLin A x‖ = ‖A‖ := by
-  let T := toEuclideanLin.trans LinearMap.toContinuousLinearMap A
-  have hs : (Metric.sphere (0 : EuclideanSpace ℂ n) 1).Nonempty := by
-    obtain ⟨i⟩ := ‹Nonempty n›
-    exact ⟨EuclideanSpace.single i 1, by simp⟩
-  obtain ⟨x, hx, hmax⟩ := (isCompact_sphere _ _).exists_isMaxOn hs
-    (T.continuous.norm.continuousOn)
-  rw [Metric.mem_sphere, dist_zero_right] at hx
-  refine ⟨x, hx, le_antisymm ?_ ?_⟩
-  · simpa only [hx, mul_one] using norm_toEuclideanLin_apply_le A x
-  · change ‖T‖ ≤ ‖T x‖
-    apply ContinuousLinearMap.opNorm_le_of_unit_norm (norm_nonneg _)
-    intro y hy
-    exact hmax (by simpa only [Metric.mem_sphere, dist_zero_right] using hy)
-
 /-- If two vectors attain the norms of the factors, their product vector
 attains the product of the two norms. -/
 theorem norm_kronecker_apply_vecKron_of_attains (A : Matrix m n ℂ) (B : Matrix p q ℂ)
@@ -61,23 +44,6 @@ theorem norm_kronecker_apply_vecKron_of_attains (A : Matrix m n ℂ) (B : Matrix
     (hA : ‖toEuclideanLin A x‖ = ‖A‖) (hB : ‖toEuclideanLin B y‖ = ‖B‖) :
     ‖toEuclideanLin (A ⊗ₖ B) (EuclideanSpace.vecKron x y)‖ = ‖A‖ * ‖B‖ := by
   rw [toEuclideanLin_kronecker_vecKron, EuclideanSpace.norm_vecKron, hA, hB]
-
-/-- The Euclidean operator norm is multiplicative for rectangular Kronecker
-products, with no restriction on any of the four dimensions. -/
-theorem l2_opNorm_kronecker (A : Matrix m n ℂ) (B : Matrix p q ℂ) :
-    ‖A ⊗ₖ B‖ = ‖A‖ * ‖B‖ := by
-  rcases isEmpty_or_nonempty n with hn | hn
-  · have hA : A = 0 := Subsingleton.elim _ _
-    simp [hA]
-  rcases isEmpty_or_nonempty q with hq | hq
-  · have hB : B = 0 := Subsingleton.elim _ _
-    simp [hB]
-  obtain ⟨x, hx, hxA⟩ := exists_unit_toEuclideanLin_norm_eq_l2_opNorm A
-  obtain ⟨y, hy, hyB⟩ := exists_unit_toEuclideanLin_norm_eq_l2_opNorm B
-  apply le_antisymm (l2_opNorm_kronecker_le A B)
-  have h := norm_toEuclideanLin_apply_le (A ⊗ₖ B) (EuclideanSpace.vecKron x y)
-  rwa [norm_kronecker_apply_vecKron_of_attains A B hxA hyB,
-    EuclideanSpace.norm_vecKron, hx, hy, one_mul, mul_one] at h
 
 /-- A maximizing vector for a rectangular Kronecker product may be chosen
 to be the product of maximizing unit vectors for the two factors. -/
@@ -149,27 +115,5 @@ theorem l2_opNorm_kronecker_sub_le_min (A C : Matrix m n ℂ) (B D : Matrix p q 
       dist_triangle (A ⊗ₖ B) (C ⊗ₖ B) (C ⊗ₖ D)
   · simpa only [dist_eq_norm, l2_opNorm_kronecker_sub_left, l2_opNorm_kronecker_sub_right] using
       dist_triangle (A ⊗ₖ B) (A ⊗ₖ D) (C ⊗ₖ D)
-
-/-- Tensoring on the right with the identity on a nonempty space preserves
-the Euclidean operator norm of a rectangular matrix. -/
-theorem l2_opNorm_kronecker_one_rect [Nonempty q] (A : Matrix m n ℂ) :
-    ‖A ⊗ₖ (1 : Matrix q q ℂ)‖ = ‖A‖ := by
-  rw [l2_opNorm_kronecker, CStarRing.norm_one, mul_one]
-
-/-- Tensoring on the left with the identity on a nonempty space preserves
-the Euclidean operator norm of a rectangular matrix. -/
-theorem l2_opNorm_one_kronecker_rect [Nonempty q] (A : Matrix m n ℂ) :
-    ‖(1 : Matrix q q ℂ) ⊗ₖ A‖ = ‖A‖ := by
-  rw [l2_opNorm_kronecker, CStarRing.norm_one, one_mul]
-
-/-- Independent bijective relabellings of rows and columns preserve the
-Euclidean operator norm of a rectangular matrix. -/
-theorem l2_opNorm_reindex_rect (e : m ≃ p) (f : n ≃ q) (A : Matrix m n ℂ) :
-    ‖reindex e f A‖ = ‖A‖ := by
-  apply le_antisymm (l2_opNorm_reindex_le e f A)
-  have h : reindex e.symm f.symm (reindex e f A) = A := by
-    ext i j
-    simp [reindex_apply]
-  simpa only [h] using l2_opNorm_reindex_le e.symm f.symm (reindex e f A)
 
 end Matrix

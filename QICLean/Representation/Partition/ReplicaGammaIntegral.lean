@@ -3,12 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Representation.Partition.Alternant
+public import QICLean.Representation.Partition.ReplicaWeight
+public import Mathlib.RingTheory.Polynomial.Pochhammer
+public import Mathlib.LinearAlgebra.Vandermonde
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+public import Mathlib.MeasureTheory.Measure.Typeclasses.SFinite
 import QICLean.Analysis.Real.GammaRatio
-import QICLean.Representation.Partition.Alternant
-import QICLean.Representation.Partition.ReplicaWeight
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.RingTheory.Polynomial.Pochhammer
+import QICLean.Representation.Partition.WeylRecursion
 
 /-!
 # The gamma integral of the replica metrics
@@ -37,11 +46,13 @@ The proofs are written from the paper and the standard theory; no Lean source wa
 ## Main declarations
 
 * `Partition.orthant d` — Lebesgue measure on the positive orthant.
-* `Partition.integral_monomial`, `Partition.integral_monomial_mul_rpow_sum` — orthMono
-  integrals.
+* `Partition.integral_monomial`, `Partition.integral_monomial_mul_rpow_sum` — integrals of
+  the monomials `∏_i x_i^{u_i} e^{-b x_i}`.
 * `Partition.alternant_shiftedPart_zero` — `a_δ(y) = ε_d V(y)` with `ε_d = ±1`.
 * `Partition.integral_alternant_mul_alternant` — **the gamma integral**.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Finset Real Matrix Polynomial
 
@@ -63,7 +74,7 @@ theorem ae_orthant_pos : ∀ᵐ x ∂(orthant d), ∀ i, 0 < x i := by
   intro i
   exact Measure.tendsto_eval_ae_ae.eventually (ae_restrict_mem measurableSet_Ioi)
 
-/-- The orthMono `∏_i x_i^{u_i} e^{-b x_i}`. -/
+/-- The monomial `∏_i x_i^{u_i} e^{-b x_i}` on the positive orthant. -/
 noncomputable def orthMono (u : Fin d → ℝ) (b : ℝ) (x : Fin d → ℝ) : ℝ :=
   ∏ i, x i ^ u i * exp (-b * x i)
 
@@ -91,10 +102,6 @@ theorem integral_monomial (u : Fin d → ℝ) (hu : ∀ i, -1 < u i) {b : ℝ} (
 theorem monomial_nonneg (u : Fin d → ℝ) (b : ℝ) {x : Fin d → ℝ} (hx : ∀ i, 0 < x i) :
     0 ≤ orthMono u b x :=
   prod_nonneg fun i _ => mul_nonneg (rpow_nonneg (hx i).le _) (exp_pos _).le
-
-theorem measurable_monomial (u : Fin d → ℝ) (b : ℝ) : Measurable (orthMono u b) := by
-  change Measurable (fun x : Fin d → ℝ => ∏ i, x i ^ u i * exp (-b * x i))
-  fun_prop
 
 /-- **Monomial integrals with a radial weight**: for `0 < a < D = d + ∑ u`,
 `∫ ∏ x_i^{u_i} (∑ x)^{-a} e^{-∑ x} = ∏ Γ(1 + u_i) · Γ(D - a)/Γ(D)`. -/
@@ -508,8 +515,8 @@ theorem cast_delta (i : Fin d) : ((delta d i : ℕ) : ℝ) = (d - 1 - i : ℕ) :
 theorem vand_delta :
     vand (fun i => ((delta d i : ℕ) : ℝ)) = ∏ ij ∈ rowPairs d, ((ij.2 : ℝ) - ij.1) := by
   refine prod_congr rfl fun ij _ => ?_
-  have h1 := ij.1.2
-  have h2 := ij.2.2
+  have h1 := ij.1.isLt
+  have h2 := ij.2.isLt
   have e : delta d ij.1 + ij.1 = delta d ij.2 + ij.2 := by
     simp only [shiftedPart, Pi.zero_apply, zero_add]
     omega
@@ -517,18 +524,20 @@ theorem vand_delta :
   push_cast at e'
   linarith
 
+/-- The exponents of the staircase `δ` are distinct real numbers. -/
+theorem delta_cast_injective : Function.Injective fun i : Fin d => ((delta d i : ℕ) : ℝ) := by
+  intro i j h
+  have h' : delta d i = delta d j := by
+    have h'' : ((delta d i : ℕ) : ℝ) = delta d j := h
+    exact_mod_cast h''
+  simp only [shiftedPart, Pi.zero_apply, zero_add] at h'
+  exact Fin.ext (by have := i.isLt; have := j.isLt; omega)
+
 /-- The Weyl dimension formula is the quotient `a_δ(l)/a_δ(δ)`. -/
 theorem weylFormula_eq_alternant_div (p : Fin d → ℕ) :
     weylFormula p = alternant (delta d) (fun i => (shiftedPart p i : ℝ)) /
       alternant (delta d) (fun i => ((delta d i : ℕ) : ℝ)) := by
-  have hinj : Function.Injective (fun i => ((delta d i : ℕ) : ℝ)) := by
-    intro i j h
-    have h' : delta d i = delta d j := by
-      have h'' : ((delta d i : ℕ) : ℝ) = delta d j := h
-      exact_mod_cast h''
-    simp only [shiftedPart, Pi.zero_apply, zero_add] at h'
-    exact Fin.ext (by have := i.2; have := j.2; omega)
-  have hne := alternant_delta_ne_zero hinj
+  have hne := alternant_delta_ne_zero (delta_cast_injective (d := d))
   rw [eq_div_iff hne, alternant_delta_eq_vand, alternant_delta_eq_vand, vand_delta,
     weylFormula_eq_vand]
   have hden := (rowPairs_denom_pos (q := d)).ne'
@@ -567,15 +576,8 @@ theorem replicaWeight_eq_gammaIntegral (hd : 0 < d) {t : ℝ} (ht : 0 < t) {p : 
     div_self (Gamma_pos_of_pos (by linarith)).ne']
   have hinjL : Function.Injective (fun i => ((shiftedPart p i : ℕ) : ℝ)) :=
     fun i j h => shiftedPart_injective hp (by exact_mod_cast h)
-  have hinjD : Function.Injective (fun i => ((delta d i : ℕ) : ℝ)) := by
-    intro i j h
-    have h' : delta d i = delta d j := by
-      have h'' : ((delta d i : ℕ) : ℝ) = delta d j := h
-      exact_mod_cast h''
-    simp only [shiftedPart, Pi.zero_apply, zero_add] at h'
-    exact Fin.ext (by have := i.2; have := j.2; omega)
   have hL := alternant_delta_ne_zero hinjL
-  have hδ := alternant_delta_ne_zero hinjD
+  have hδ := alternant_delta_ne_zero (delta_cast_injective (d := d))
   have hG : ∀ i : Fin d, 0 < Gamma (1 + t * ((delta d i : ℕ) : ℝ)) := fun i =>
     Gamma_pos_of_pos (by positivity)
   have hGp : (0 : ℝ) < ∏ i : Fin d, Gamma (1 + t * ((delta d i : ℕ) : ℝ)) :=

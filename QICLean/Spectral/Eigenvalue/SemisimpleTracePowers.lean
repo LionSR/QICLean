@@ -3,9 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Semisimple
+public import QICLean.Init.EmptyIndex
 import Mathlib.LinearAlgebra.Eigenspace.Semisimple
-import Mathlib.LinearAlgebra.Trace
 import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
+import Mathlib.LinearAlgebra.Eigenspace.Zero
 
 /-!
 # Semisimple Endomorphisms with Rank-One Trace Powers
@@ -35,6 +41,8 @@ Moved from TNLean, `TNLean/Algebra/SemisimpleTracePowers.lean` at commit `49b78e
 * [Molnar--Ge--Schuch--Cirac 2018] arXiv:1706.07329v2, Proposition 20,
   lines 3839--3866
 -/
+
+@[expose] public section
 
 open Polynomial
 
@@ -138,7 +146,7 @@ theorem IsNilpotent.mul_eq_zero_and_mul_eq_zero_of_commute_of_finrank_range_eq_o
   have hmaps : Set.MapsTo N S.range S.range := by
     rintro _ ⟨x, rfl⟩
     refine ⟨N x, ?_⟩
-    rw [← Module.End.mul_apply, ← Module.End.mul_apply, hcomm.eq]
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, hcomm.eq]
   let R : Module.End ℂ S.range := N.restrict hmaps
   have hRnil : IsNilpotent R := Module.End.isNilpotent.restrict hmaps hN
   obtain ⟨a, ha, -⟩ := LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one hrank R

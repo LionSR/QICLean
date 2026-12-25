@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausFamilyEncoding
-import QICLean.Circuit.Geometry.Port
-import QICLean.Circuit.Model.Approximate
-import QICLean.Circuit.Model.Measurement
+module
+
+public import QICLean.Channel.KrausMap.KrausFamilyEncoding
+public import QICLean.Circuit.Model.Approximate
+public import QICLean.Circuit.Model.Measurement
+public import QICLean.Channel.KrausMap.KrausFamilyProd
+import QICLean.Channel.Dilation.Stinespring
 
 /-!
 # Source `QCcc` blocks, sequential site LOCC, and fixed-block asymptotic phases
@@ -37,7 +40,7 @@ count required by the source's phase relation:
    `QCcc` blocks of per-block depth at most `ℓ`. Composing `k₁` blocks of depth `ℓ₁` with `k₂`
    blocks of depth `ℓ₂` gives `k₁ + k₂` blocks of depth `max ℓ₁ ℓ₂` (`IsQCccProtocol.comp`),
    embeds into `IsAdaptiveProtocol Γ (k * ℓ) Φ` (`IsQCccProtocol.isAdaptiveProtocol`), and
-   contracts the trace norm (`IsQCccProtocol.rectangularTraceNorm_map_le`).
+   contracts the trace norm (`IsQCccProtocol.traceNorm_map_le`).
 4. **Asymptotic `QCcc` phase equivalence (`IsQCccAsymptoticConversion`,
    `IsQCccPhaseEquivalent`):** quantifies the block count `k` **before** the system size `N`
    and requires per-block depth `ℓ ≤ C * (1 + log (N + 1)) ^ p` with vanishing trace-norm error,
@@ -64,7 +67,7 @@ count required by the source's phase relation:
 * `QuantumCircuit.IsQCccBlock.isAdaptiveProtocol`,
   `QuantumCircuit.IsQCccProtocol.isAdaptiveProtocol` — embedding into adaptive protocols.
 * `QuantumCircuit.IsQCccProtocol.comp`, `QuantumCircuit.IsQCccProtocol.mono`,
-  `QuantumCircuit.IsQCccProtocol.rectangularTraceNorm_map_le` — composition and contractivity.
+  `QuantumCircuit.IsQCccProtocol.traceNorm_map_le` — composition and contractivity.
 * `QuantumCircuit.IsQCccAsymptoticConversion.trans`,
   `QuantumCircuit.isQCccPhaseEquivalent_equivalence` — transitivity and equivalence relation.
 
@@ -73,6 +76,8 @@ count required by the source's phase relation:
 * Piroli, Styliaris and Cirac, arXiv:2103.13367, main text, paragraphs "Quantum circuits and
   LOCC", "State transformations with QC and LOCC", and "Phases of matter".
 -/
+
+@[expose] public section
 
 open Matrix Filter Topology ManyBody
 
@@ -105,6 +110,40 @@ def singleSiteMeasureLayer {Y : S → Type} [∀ s, Fintype (Y s)] [∀ s, Decid
   Layer.ofOnsite fun s ↦ if s = s₀ then KrausFamily.measure (Y s) else KrausFamily.single 1
 
 variable {Γ}
+
+/-- Index equivalence identifying the branches of `singleSiteMeasureLayer Γ s₀` with `Y s₀`. -/
+def singleSiteMeasureLayerIndexEquiv {Y : S → Type} [∀ s, Fintype (Y s)]
+    [∀ s, DecidableEq (Y s)] (s₀ : S) :
+    (singleSiteMeasureLayer (Y := Y) Γ s₀).Index ≃ Y s₀ where
+  toFun i := cast (by
+    change KrausFamily.Index (if s₀ = s₀ then KrausFamily.measure (Y s₀) else KrausFamily.single 1)
+      = Y s₀; simp only [↓reduceIte]; rfl)
+    (i.2 ⟨s₀, by simp [singleSiteMeasureLayer, Layer.ofOnsite]⟩)
+  invFun y :=
+    (fun b ↦ absurd b.property (Finset.notMem_empty _),
+     fun ⟨s, _⟩ ↦ if h : s = s₀ then
+       cast (by
+         subst h
+         change Y s = KrausFamily.Index
+           (if s = s then KrausFamily.measure (Y s) else KrausFamily.single 1)
+         simp only [↓reduceIte]; rfl) y
+     else
+       cast (by
+         change PUnit = KrausFamily.Index
+           (if s = s₀ then KrausFamily.measure (Y s) else KrausFamily.single 1)
+         simp only [h, ↓reduceIte]; rfl) PUnit.unit)
+  left_inv i := by
+    refine Prod.ext (funext fun b ↦ absurd b.property (Finset.notMem_empty _))
+      (funext fun ⟨s, hs⟩ ↦ ?_)
+    by_cases h : s = s₀
+    · subst h; simp only [↓reduceDIte]; exact cast_cast _ _ _
+    · simp only [h, ↓reduceDIte]
+      have : Subsingleton (((singleSiteMeasureLayer (Y := Y) Γ s₀).onsite ⟨s, hs⟩).Index) := by
+        change Subsingleton (KrausFamily.Index
+          (if s = s₀ then KrausFamily.measure (Y s) else KrausFamily.single 1))
+        simp only [h, ↓reduceIte]; exact inferInstanceAs (Subsingleton PUnit)
+      exact Subsingleton.elim _ _
+  right_inv y := by simp only [↓reduceDIte]; exact cast_cast _ _ _
 
 theorem forall_qcccPrepareLayer {X E : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Fintype (E s)] [∀ s, DecidableEq (E s)] (e₀ : ∀ s, E s) :
@@ -305,39 +344,82 @@ theorem IsQCccBlock.mono {B B' ℓ ℓ' : ℕ} {X Z : S → Type}
   exact ⟨E, F, i₁, i₂, i₃, i₄, e₀, u, sites, c, hD, hdim.mono subset_rfl hB, hu, hub,
     hd.trans hℓ, hnd, hlocc, hmap⟩
 
-/-- Every `QCcc` block of depth `ℓ` is an adaptive protocol of depth at most `ℓ`. -/
-theorem IsQCccBlock.isAdaptiveProtocol {B ℓ : ℕ} {X Z : S → Type}
-    [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+/-- The output systems of a `QCcc` block at the sites outside `D` obey its dimension bound. -/
+theorem IsQCccBlock.output_dim_bounds {B ℓ : ℕ}
+    {X Z : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
     {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (h : IsQCccBlock Γ D B ℓ Φ) : IsAdaptiveProtocol Γ ℓ Φ := by
-  obtain ⟨E, F, _, _, _, _, e₀, u, sites, c, _, _, hu, _, hd, _, hlocc, rfl⟩ := h
+    (h : IsQCccBlock Γ D B ℓ Φ) :
+    ∀ s ∈ Dᶜ, 0 < Nat.card (Z s) ∧ Nat.card (Z s) ≤ B := by
+  obtain ⟨_, F, _, _, _, _, _, u, _, _, hD, hdim, hu, -, -, -, -, -⟩ := h
+  obtain ⟨uIdx⟩ := Circuit.nonempty_unique_index KrausGate.ev (hu.mono fun _ hK ↦ hK.1)
+  intro s hs
+  have hZF := hdim.output uIdx.default s hs
+  have hne : Nonempty (F s) := ⟨(Classical.choice (Nat.card_pos_iff.mp hZF.1).1).2⟩
+  have hsub : Subsingleton (F s) := (hD s (Finset.mem_compl.mp hs)).2
+  have hcardF : Nat.card (F s) = 1 := Nat.card_eq_one_iff_unique.mpr ⟨hsub, hne⟩
+  have hcard : Nat.card (Z s × F s) = Nat.card (Z s) := by
+    rw [Nat.card_prod, hcardF, mul_one]
+  rwa [hcard] at hZF
+
+/-- **Dimension-bounded circuit realization of a single `QCcc` block.** Every `QCcc` block of
+quantum depth at most `ℓ` with environments restricted to `D` and non-`D` bound `B` is realized
+by a branching trace-preserving circuit of depth at most `ℓ` satisfying `c.IsDimBounded Dᶜ B`. -/
+theorem IsQCccBlock.exists_circuit_isDimBounded {B ℓ : ℕ}
+    {X Z : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
+    {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
+    (h : IsQCccBlock Γ D B ℓ Φ) :
+    ∃ c : Circuit Γ KrausGate X Z,
+      c.Forall KrausGate.ev KrausFamily.IsTP ∧
+      c.IsDimBounded Dᶜ B ∧
+      c.depth ≤ ℓ ∧
+      c.map KrausGate.ev = Φ := by
+  have hZ : ∀ s ∈ Dᶜ, 0 < Nat.card (Z s) ∧ Nat.card (Z s) ≤ B := h.output_dim_bounds
+  obtain ⟨E, F, _, _, _, _, e₀, u, sites, c, hD, hdim, hu, -, hd, -, hlocc, rfl⟩ := h
+  obtain ⟨uIdx⟩ := Circuit.nonempty_unique_index KrausGate.ev (hu.mono fun _ hK ↦ hK.1)
+  have hX : ∀ s ∈ Dᶜ, 0 < Nat.card (X s) ∧ Nat.card (X s) ≤ B := fun s hs ↦ by
+    have hXE := hdim.input s hs
+    have hsub : Subsingleton (E s) := (hD s (Finset.mem_compl.mp hs)).1
+    have hcardE : Nat.card (E s) = 1 := Nat.card_eq_one_iff_unique.mpr ⟨hsub, ⟨e₀ s⟩⟩
+    have hcard : Nat.card (X s × E s) = Nat.card (X s) := by
+      rw [Nat.card_prod, hcardE, mul_one]
+    rwa [hcard] at hXE
   let pL := qcccPrepareLayer (X := X) Γ e₀
   let tL := qcccTraceLayer Γ Z F
   let cTot := ((Circuit.ofLayer pL).comp u).comp (c.comp (Circuit.ofLayer tL))
-  refine ⟨cTot, ?_, ?_, ?_⟩
+  refine ⟨cTot, ?_, ?_, ?_, ?_⟩
   · refine Circuit.Forall.comp KrausGate.ev
       (Circuit.Forall.comp KrausGate.ev ⟨forall_qcccPrepareLayer e₀, fun _ ↦ trivial⟩
         (hu.mono fun _ hK ↦ hK.isTP))
       (Circuit.Forall.comp KrausGate.ev hlocc.forall_isTP
         ⟨forall_qcccTraceLayer Z F, fun _ ↦ trivial⟩)
+  · exact ((Circuit.isDimBounded_ofLayer pL hX hdim.input).comp hdim).comp
+      ((hlocc.isDimBounded (hdim.output uIdx.default)).comp
+        (Circuit.isDimBounded_ofLayer tL (hdim.output uIdx.default) hZ))
   · have h1 : (Circuit.ofLayer pL).depth = 0 := by
-      rw [Circuit.depth_ofLayer]
-      exact Layer.depth_ofOnsite _
+      rw [Circuit.depth_ofLayer]; exact Layer.depth_ofOnsite _
     have h2 : (Circuit.ofLayer tL).depth = 0 := by
-      rw [Circuit.depth_ofLayer]
-      exact Layer.depth_ofOnsite _
+      rw [Circuit.depth_ofLayer]; exact Layer.depth_ofOnsite _
     have h3 : c.depth = 0 := hlocc.depth_eq_zero
     calc
       cTot.depth
-        ≤ ((Circuit.ofLayer pL).comp u).depth +
-            (c.comp (Circuit.ofLayer tL)).depth := Circuit.depth_comp _ _
-      _ ≤ ((Circuit.ofLayer pL).depth + u.depth) +
-            (c.depth + (Circuit.ofLayer tL).depth) :=
+        ≤ ((Circuit.ofLayer pL).comp u).depth + (c.comp (Circuit.ofLayer tL)).depth :=
+          Circuit.depth_comp _ _
+      _ ≤ ((Circuit.ofLayer pL).depth + u.depth) + (c.depth + (Circuit.ofLayer tL).depth) :=
           Nat.add_le_add (Circuit.depth_comp _ _) (Circuit.depth_comp _ _)
       _ = u.depth := by omega
       _ ≤ ℓ := hd
   · simp only [cTot, pL, tL, Circuit.map_comp, LinearMap.comp_assoc]
+
+/-- Every `QCcc` block of depth `ℓ` is an adaptive protocol of depth at most `ℓ`. -/
+theorem IsQCccBlock.isAdaptiveProtocol {B ℓ : ℕ} {X Z : S → Type}
+    [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
+    [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
+    {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
+    (h : IsQCccBlock Γ D B ℓ Φ) : IsAdaptiveProtocol Γ ℓ Φ :=
+  let ⟨c, hc, _, hd, hmap⟩ := h.exists_circuit_isDimBounded
+  ⟨c, hc, hd, hmap⟩
 
 /-- One `QCcc` block is a `1`-block `QCcc` protocol. -/
 theorem IsQCccBlock.isQCccProtocol {B ℓ : ℕ} {X Z : S → Type}
@@ -394,22 +476,22 @@ theorem IsQCccProtocol.isAdaptiveProtocol {B k ℓ : ℕ} {X Z : S → Type}
     exact hcomp
 
 /-- Every `QCcc` protocol is completely positive and trace-preserving. -/
-theorem IsQCccProtocol.isKrausCPTP {B k ℓ : ℕ} {X Z : S → Type}
+theorem IsQCccProtocol.isChannel {B k ℓ : ℕ} {X Z : S → Type}
     [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
     {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
-    (h : IsQCccProtocol Γ D B k ℓ Φ) : IsKrausCPTP Φ :=
-  h.isAdaptiveProtocol.isKrausCPTP
+    (h : IsQCccProtocol Γ D B k ℓ Φ) : IsChannel Φ :=
+  h.isAdaptiveProtocol.isChannel
 
 /-- Every `QCcc` protocol contracts the trace norm of every matrix. -/
-theorem IsQCccProtocol.rectangularTraceNorm_map_le {B k ℓ : ℕ} {X Z : S → Type}
+theorem IsQCccProtocol.traceNorm_map_le {B k ℓ : ℕ} {X Z : S → Type}
     [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
     {Φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] Matrix (Config Z) (Config Z) ℂ}
     (h : IsQCccProtocol Γ D B k ℓ Φ) (A : Matrix (Config X) (Config X) ℂ) :
-    rectangularTraceNorm (Φ A) ≤ rectangularTraceNorm A := by
+    traceNorm (Φ A) ≤ traceNorm A := by
   obtain ⟨c, hc, -, rfl⟩ := h.isAdaptiveProtocol
-  exact (c.isTP_krausFamily KrausGate.ev hc).rectangularTraceNorm_map_le A
+  exact (c.isTP_krausFamily KrausGate.ev hc).traceNorm_map_le A
 
 end QCccBlocks
 
@@ -425,14 +507,14 @@ def IsQCccApproxConversion (Γ : Geometry S) (D : Finset S) (B k ℓ : ℕ) (ε 
     {X Z : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
     (ρ : Matrix (Config X) (Config X) ℂ) (σ : Matrix (Config Z) (Config Z) ℂ) : Prop :=
-  ∃ Φ, IsQCccProtocol Γ D B k ℓ Φ ∧ rectangularTraceNorm (Φ ρ - σ) ≤ ε
+  IsApproxConversionBy (IsQCccProtocol Γ D B k ℓ) ε ρ σ
 
 /-- Reflexivity of approximate `QCcc` conversion (`0` blocks, depth `0`, error `0`). -/
 theorem IsQCccApproxConversion.refl {Γ : Geometry S} {D : Finset S} {B : ℕ}
     {X : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
     (ρ : Matrix (Config X) (Config X) ℂ) :
     IsQCccApproxConversion Γ D B 0 0 0 ρ ρ :=
-  ⟨LinearMap.id, IsQCccProtocol.zero 0, by simp [rectangularTraceNorm_zero]⟩
+  ⟨LinearMap.id, IsQCccProtocol.zero 0, by simp [traceNorm_zero]⟩
 
 /-- Composition of approximate `QCcc` conversions adds block counts and errors and takes the
 maximum of the per-block depths. -/
@@ -445,16 +527,8 @@ theorem IsQCccApproxConversion.trans {Γ : Geometry S} {D : Finset S} {B k₁ k�
     {τ : Matrix (Config Z) (Config Z) ℂ}
     (h₁ : IsQCccApproxConversion Γ D B k₁ ℓ₁ ε₁ ρ σ)
     (h₂ : IsQCccApproxConversion Γ D B k₂ ℓ₂ ε₂ σ τ) :
-    IsQCccApproxConversion Γ D B (k₁ + k₂) (max ℓ₁ ℓ₂) (ε₁ + ε₂) ρ τ := by
-  obtain ⟨Φ₁, hΦ₁, herr₁⟩ := h₁
-  obtain ⟨Φ₂, hΦ₂, herr₂⟩ := h₂
-  refine ⟨Φ₂ ∘ₗ Φ₁, hΦ₁.comp hΦ₂, ?_⟩
-  have h : Φ₂ (Φ₁ ρ) - τ = Φ₂ (Φ₁ ρ - σ) + (Φ₂ σ - τ) := by
-    rw [map_sub]
-    abel
-  rw [LinearMap.comp_apply, h]
-  exact (rectangularTraceNorm_add_le _ _).trans
-    (add_le_add ((hΦ₂.rectangularTraceNorm_map_le _).trans herr₁) herr₂)
+    IsQCccApproxConversion Γ D B (k₁ + k₂) (max ℓ₁ ℓ₂) (ε₁ + ε₂) ρ τ :=
+  IsApproxConversionBy.trans IsQCccProtocol.comp IsQCccProtocol.traceNorm_map_le h₁ h₂
 
 variable {V : ℕ → Type} [∀ N, Fintype (V N)] [∀ N, DecidableEq (V N)]
   (G : ∀ N, Geometry (V N)) (D : ∀ N, Finset (V N)) (B : ℕ)
@@ -475,9 +549,7 @@ compositions of `QCcc` channels, independent of `N`, of polylogarithmic depth").
 def IsQCccAsymptoticConversion
     (ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ)
     (σ : ∀ N, Matrix (Config (Z N)) (Config (Z N)) ℂ) : Prop :=
-  ∃ (k p : ℕ) (C : ℝ) (ε : ℕ → ℝ), 0 ≤ C ∧ Tendsto ε atTop (𝓝 0) ∧
-    ∀ᶠ N : ℕ in atTop, ∃ ℓ : ℕ, (ℓ : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧
-      IsQCccApproxConversion (G N) (D N) B k ℓ (ε N) (ρ N) (σ N)
+  ∃ k : ℕ, IsPolylogAsymptoticBy fun N ℓ ε ↦ IsQCccApproxConversion (G N) (D N) B k ℓ ε (ρ N) (σ N)
 
 /-- **Asymptotic `QCcc` phase equivalence:** mutual asymptotic `QCcc` conversion. -/
 def IsQCccPhaseEquivalent
@@ -490,8 +562,7 @@ variable {G D B}
 theorem IsQCccAsymptoticConversion.refl
     (ρ : ∀ N, Matrix (Config (X N)) (Config (X N)) ℂ) :
     IsQCccAsymptoticConversion G D B ρ ρ :=
-  ⟨0, 0, 0, fun _ ↦ 0, le_rfl, tendsto_const_nhds,
-    Eventually.of_forall fun N ↦ ⟨0, by simp, IsQCccApproxConversion.refl (ρ N)⟩⟩
+  ⟨0, IsPolylogAsymptoticBy.refl (Eventually.of_forall fun N ↦ IsQCccApproxConversion.refl (ρ N))⟩
 
 /-- **Transitivity of asymptotic `QCcc` conversion:** the fixed block counts add (`k₁ + k₂`),
 the errors add, and the maximum of two polylogarithmic depth bounds is polylogarithmic. -/
@@ -501,24 +572,10 @@ theorem IsQCccAsymptoticConversion.trans
     {τ : ∀ N, Matrix (Config (Z N)) (Config (Z N)) ℂ}
     (h₁ : IsQCccAsymptoticConversion G D B ρ σ)
     (h₂ : IsQCccAsymptoticConversion G D B σ τ) :
-    IsQCccAsymptoticConversion G D B ρ τ := by
-  obtain ⟨k₁, p₁, C₁, ε₁, hC₁, hε₁, hN₁⟩ := h₁
-  obtain ⟨k₂, p₂, C₂, ε₂, hC₂, hε₂, hN₂⟩ := h₂
-  refine ⟨k₁ + k₂, max p₁ p₂, max C₁ C₂, ε₁ + ε₂, le_trans hC₁ (le_max_left _ _),
-    by rw [← add_zero (0 : ℝ)]; exact hε₁.add hε₂, ?_⟩
-  filter_upwards [hN₁, hN₂] with N ⟨ℓ₁, hℓ₁, h₁⟩ ⟨ℓ₂, hℓ₂, h₂⟩
-  refine ⟨max ℓ₁ ℓ₂, ?_, h₁.trans h₂⟩
-  have hL : 1 ≤ 1 + Real.log ((N : ℝ) + 1) :=
-    le_add_of_nonneg_right (Real.log_nonneg (by linarith [N.cast_nonneg (α := ℝ)]))
-  have hp₁ := pow_le_pow_right₀ hL (le_max_left p₁ p₂)
-  have hp₂ := pow_le_pow_right₀ hL (le_max_right p₁ p₂)
-  have hLpos : 0 ≤ (1 + Real.log ((N : ℝ) + 1)) ^ max p₁ p₂ := by positivity
-  rw [Nat.cast_max]
-  refine max_le ?_ ?_
-  · exact hℓ₁.trans ((mul_le_mul_of_nonneg_left hp₁ hC₁).trans
-      (mul_le_mul_of_nonneg_right (le_max_left C₁ C₂) hLpos))
-  · exact hℓ₂.trans ((mul_le_mul_of_nonneg_left hp₂ hC₂).trans
-      (mul_le_mul_of_nonneg_right (le_max_right C₁ C₂) hLpos))
+    IsQCccAsymptoticConversion G D B ρ τ :=
+  let ⟨k₁, h₁⟩ := h₁
+  let ⟨k₂, h₂⟩ := h₂
+  ⟨k₁ + k₂, IsPolylogAsymptoticBy.trans_max h₁ h₂ fun _ _ _ _ _ h₁ h₂ ↦ h₁.trans h₂⟩
 
 /-- Asymptotic `QCcc` phase equivalence is an equivalence relation. -/
 theorem isQCccPhaseEquivalent_equivalence :

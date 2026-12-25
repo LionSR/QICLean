@@ -1,188 +1,72 @@
 #!/usr/bin/env python3
-"""Write Shields.io endpoint JSON files for the project homepage.
-
-Usage:
-  write_badges.py [OUTPUT_DIR]
-
-  OUTPUT_DIR  Directory to write badge JSON files into.
-              Defaults to <repo-root>/home_page/badges.
-"""
-
-from __future__ import annotations
+"""Write the Shields.io endpoint files of the README badges: ``write_badges.py OUTPUT_DIR``."""
 
 import json
 import re
 import sys
-from collections import defaultdict
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
-LEAN_ROOT = ROOT / "QICLean"
-BLUEPRINT_SRC = ROOT / "blueprint" / "src"
-
-_PROOF_BEARING_ENV_TYPES: frozenset[str] = frozenset(
-    {"theorem", "lemma", "proposition", "corollary"}
-)
-_SKIP_ENV_TYPES: frozenset[str] = frozenset({"remark", "example"})
+LIBRARY = "QICLean"
+INNER_COMMENT = re.compile(r"/-(?:(?!/-|-/).)*-/", re.S)
+STATEMENT = re.compile(r"\\begin\{(theorem|lemma|proposition|corollary|definition)\}")
 
 
-def strip_lean_comments_and_strings(text: str) -> str:
-    """Remove Lean comments and strings while preserving token separation."""
-    out: list[str] = []
-    i = 0
-    n = len(text)
-    block_depth = 0
-    in_string = False
-
-    while i < n:
-        ch = text[i]
-        nxt = text[i + 1] if i + 1 < n else ""
-
-        if block_depth:
-            if ch == "/" and nxt == "-":
-                block_depth += 1
-                out.append("  ")
-                i += 2
-            elif ch == "-" and nxt == "/":
-                block_depth -= 1
-                out.append("  ")
-                i += 2
-            else:
-                out.append("\n" if ch == "\n" else " ")
-                i += 1
-            continue
-
-        if in_string:
-            if ch == "\\" and nxt:
-                out.append("  ")
-                i += 2
-            else:
-                if ch == '"':
-                    in_string = False
-                out.append("\n" if ch == "\n" else " ")
-                i += 1
-            continue
-
-        if ch == "-" and nxt == "-":
-            while i < n and text[i] != "\n":
-                out.append(" ")
-                i += 1
-            continue
-        if ch == "/" and nxt == "-":
-            block_depth = 1
-            out.append("  ")
-            i += 2
-            continue
-        if ch == '"':
-            in_string = True
-            out.append(" ")
-            i += 1
-            continue
-
-        out.append(ch)
-        i += 1
-
-    return "".join(out)
+def lean_code(text: str) -> str:
+    """Lean source without comments (nested ones included) and strings."""
+    count = 1
+    while count:
+        text, count = INNER_COMMENT.subn(" ", text)
+    return re.sub(r'--.*|"(?:\\.|[^"\\])*"', " ", text)
 
 
-def lean_files() -> list[Path]:
-    return [
-        path
-        for path in LEAN_ROOT.rglob("*.lean")
-        if "Archive" not in path.relative_to(LEAN_ROOT).parts
-    ]
-
-
-def count_token(token: str) -> int:
-    pattern = re.compile(rf"(?<![A-Za-z0-9_']){re.escape(token)}(?![A-Za-z0-9_'])")
+def count_word(word: str) -> int:
     total = 0
-    for path in lean_files():
-        total += len(pattern.findall(strip_lean_comments_and_strings(path.read_text())))
+    for path in (ROOT / LIBRARY).rglob("*.lean"):
+        text = path.read_text(encoding="utf-8")
+        if "Archive" not in path.parts and word in text:
+            total += len(re.findall(rf"(?<![\w']){word}(?![\w'])", lean_code(text)))
     return total
 
 
-def lean_version() -> str:
-    raw = (ROOT / "lean-toolchain").read_text().strip()
-    return raw.rsplit(":", 1)[-1] if ":" in raw else raw
-
-
-def mathlib_version() -> str:
-    manifest = json.loads((ROOT / "lake-manifest.json").read_text())
-    for package in manifest.get("packages", []):
-        if package.get("name") == "mathlib":
-            return package.get("inputRev") or package.get("rev", "")[:7]
-    return "unknown"
-
-
-def write_badge(name: str, label: str, message: str, color: str, badge_dir: Path) -> None:
-    badge_dir.mkdir(parents=True, exist_ok=True)
-    payload = {"schemaVersion": 1, "label": label, "message": message, "color": color}
-    (badge_dir / f"{name}.json").write_text(json.dumps(payload, indent=2) + "\n")
-
-
-def count_color(count: int, *, warning_at: int = 1, danger_at: int | None = None) -> str:
-    if count == 0:
-        return "brightgreen"
-    if count <= warning_at:
-        return "yellow"
-    if danger_at is not None and count >= danger_at:
-        return "red"
-    return "orange"
-
-
-def blueprint_badge_counts() -> tuple[int, int]:
-    """Return (no_leanok_count, not_ready_count) for unique blueprint declarations."""
-    sys.path.insert(0, str(ROOT / "scripts"))
-    from blueprint_lean_sync import collect_blueprint_entries
-
-    entries = collect_blueprint_entries(BLUEPRINT_SRC)
-    decl_entries: dict[str, list] = defaultdict(list)
-    for entry in entries:
-        decl_entries[entry.lean_decl].append(entry)
-
-    no_leanok = 0
-    not_ready = 0
-    for elist in decl_entries.values():
-        has_stmt = any(e.has_leanok for e in elist)
-        has_proof = any(e.proof_has_leanok for e in elist)
-        env_types = {e.env_type for e in elist}
-        if not has_stmt and not has_proof:
-            no_leanok += 1
-        if env_types <= _SKIP_ENV_TYPES:
-            continue
-        is_proof_bearing = bool(env_types & _PROOF_BEARING_ENV_TYPES)
-        if is_proof_bearing:
-            if not (has_stmt and has_proof):
-                not_ready += 1
-        elif not has_stmt:
-            not_ready += 1
-    return no_leanok, not_ready
+def blueprint_counts() -> tuple[int, int]:
+    r"""Statements with a ``\lean`` tag but no ``\leanok``, and those not fully proved."""
+    untagged = unproved = 0
+    source = ROOT / "blueprint/src"
+    for path in [*source.glob("chapter/**/*.tex"), *source.glob("appendix/**/*.tex")]:
+        text = path.read_text(encoding="utf-8")
+        statements = list(STATEMENT.finditer(text))
+        ends = [statement.start() for statement in statements[1:]] + [len(text)]
+        for statement, end in zip(statements, ends):
+            body, _, proof = text[statement.start():end].partition(r"\begin{proof}")
+            if r"\lean{" in body:
+                untagged += r"\leanok" not in body
+                unproved += not (r"\leanok" in body
+                                 and (statement[1] == "definition" or r"\leanok" in proof))
+    return untagged, unproved
 
 
 def main() -> None:
-    badge_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "home_page" / "badges"
-    sorries = count_token("sorry")
-    axioms = count_token("axiom")
-    write_badge("sorries", "sorries", str(sorries), count_color(sorries, warning_at=10), badge_dir)
-    write_badge("axioms", "axioms", str(axioms), count_color(axioms, warning_at=0), badge_dir)
-    write_badge("lean", "Lean", lean_version(), "blue", badge_dir)
-    write_badge("mathlib", "Mathlib", mathlib_version(), "blue", badge_dir)
-    no_leanok, not_ready = blueprint_badge_counts()
-    write_badge(
-        "blueprint_no_leanok",
-        r"blueprint: no \leanok",
-        str(no_leanok),
-        count_color(no_leanok, warning_at=100, danger_at=300),
-        badge_dir,
-    )
-    write_badge(
-        "blueprint_not_ready",
-        "blueprint: not ready",
-        str(not_ready),
-        count_color(not_ready, warning_at=100, danger_at=300),
-        badge_dir,
-    )
+    output = Path(sys.argv[1])
+    output.mkdir(parents=True, exist_ok=True)
+
+    def badge(name: str, label: str, message: object, color: str) -> None:
+        payload = {"schemaVersion": 1, "label": label, "message": str(message), "color": color}
+        (output / f"{name}.json").write_text(json.dumps(payload) + "\n", encoding="utf-8")
+
+    def count(name: str, label: str, number: int) -> None:
+        badge(name, label, number, "orange" if number else "brightgreen")
+
+    packages = json.loads((ROOT / "lake-manifest.json").read_text(encoding="utf-8"))["packages"]
+    mathlib = next(package for package in packages if package["name"] == "mathlib")
+    toolchain = (ROOT / "lean-toolchain").read_text(encoding="utf-8").strip()
+    untagged, unproved = blueprint_counts()
+    count("sorries", "sorries", count_word("sorry"))
+    count("axioms", "axioms", count_word("axiom"))
+    count("blueprint_no_leanok", r"blueprint: no \leanok", untagged)
+    count("blueprint_not_ready", "blueprint: not ready", unproved)
+    badge("lean", "Lean", toolchain.rpartition(":")[2], "blue")
+    badge("mathlib", "Mathlib", mathlib["inputRev"], "blue")
 
 
 if __name__ == "__main__":

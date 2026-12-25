@@ -1,13 +1,22 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.Normed.Operator.NormedSpace
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.MeasureTheory.Group.Arithmetic
+public import Mathlib.MeasureTheory.Measure.CompleteLattice
+public import Mathlib.Dynamics.Ergodic.Ergodic
+public import QICLean.Channel.Positive.TraceMemoryPullback
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import QICLean.Channel.Positive.TraceMemoryErgodicBlocks
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Operator.NormedSpace
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-import Mathlib.MeasureTheory.Group.Arithmetic
-import Mathlib.MeasureTheory.Measure.CompleteLattice
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.Variational
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 
 /-!
 # Measurable trace-memory coefficients and intrinsic ergodic block criterion
@@ -23,6 +32,8 @@ characterizing almost-sure forward and pullback trace-memory loss.
 See Pathirana, *Asymptotic Replacement for Quantum Channel Products*,
 Sections 4.1--4.2 (arXiv:2605.00157).
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory
 open scoped Matrix Matrix.Norms.Frobenius NNReal Topology
@@ -57,7 +68,8 @@ local notation "End " n:max => FrobeniusCLM n n
 amplification, with only the output dimension contributing a factor. -/
 theorem traceNorm_apply_le_frobenius_opNorm (T : FrobeniusCLM a b) (A : Mat a) :
     traceNorm (T A) ≤ Real.sqrt b * ‖T‖ * traceNorm A := calc
-  _ ≤ Real.sqrt b * ‖T A‖ := traceNorm_le_sqrt_dim_mul_frobenius_norm _
+  _ ≤ Real.sqrt b * ‖T A‖ := by
+    simpa only [Fintype.card_fin] using traceNorm_le_sqrt_dim_mul_frobenius_norm (T A)
   _ ≤ Real.sqrt b * (‖T‖ * ‖A‖) :=
     mul_le_mul_of_nonneg_left (T.le_opNorm A) (Real.sqrt_nonneg _)
   _ = (Real.sqrt b * ‖T‖) * ‖A‖ := (mul_assoc _ _ _).symm

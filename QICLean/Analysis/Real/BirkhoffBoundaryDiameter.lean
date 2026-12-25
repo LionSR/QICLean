@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
 import QICLean.Analysis.Order.ConeDualRatios
-import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+import Mathlib.Analysis.LocallyConvex.WithSeminorms
+import QICLean.Analysis.Real.BirkhoffOrderTransport
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 
 /-!
 # Finite projective diameter at the cone boundary
@@ -14,6 +19,8 @@ interior inputs also bounds distances between any two nonzero cone
 images. A closed dual test permits the passage to the boundary without
 assuming the images themselves are interior.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped ENNReal Topology
@@ -70,7 +77,7 @@ theorem projectiveEDist_le_of_tendsto
     hC hui hui₀ hvi hvi₀ ENNReal.toReal_nonneg).1 hdi⟩
 
 private theorem tendsto_add_smul_nhdsWithin_zero {G : Type*} [NormedAddCommGroup G]
-    [NormedSpace ℝ G] (f : E → G) (hf : Continuous f) (p q : E) :
+    (f : E → G) (hf : Continuous f) (p q : E) :
     Tendsto (fun t : ℝ => f (p + t • q)) (𝓝[>] (0 : ℝ)) (𝓝 (f p)) := by
   have hc : Continuous (fun t : ℝ => f (p + t • q)) := by fun_prop
   simpa only [ContinuousWithinAt, zero_smul, add_zero] using

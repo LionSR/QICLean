@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.KrausMap.KrausRank
+public import QICLean.Channel.LorentzNormalForm.SpinorAction
 import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Channel.KrausMap.KrausRank
-import QICLean.Channel.LorentzNormalForm.SpinorAction
 
 /-!
 # Canonical qubit-channel representatives
@@ -43,6 +45,8 @@ last weight is `(1 - s₁ - s₂ + s₃) / 4`, in agreement with Wolf's
 Equation (2.40); no parameter conversion from the printed all-minus inequality is used.
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 open Matrix Finset
 
@@ -50,8 +54,28 @@ noncomputable section
 
 namespace Wolf
 
-private abbrev QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ
-private abbrev QubitMap := QubitMatrix →ₗ[ℂ] QubitMatrix
+/-! ## Kraus families with real coefficients -/
+
+private theorem mapLM_ofReal_smul {ι : Type*} [Fintype ι] {c w : ι → ℝ}
+    (hc : ∀ i, c i ^ 2 = w i) (B : ι → QubitMatrix) (X : QubitMatrix) :
+    Kraus.mapLM (fun i ↦ (c i : ℂ) • B i) X = ∑ i, (w i : ℂ) • (B i * X * (B i)ᴴ) := by
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, Matrix.smul_mul, Matrix.smul_mul,
+    Matrix.mul_smul, smul_smul, ← hc i, Complex.ofReal_pow, pow_two]
+
+private theorem isTP_ofReal_smul {ι : Type*} [Fintype ι] {c w : ι → ℝ}
+    (hc : ∀ i, c i ^ 2 = w i) {B : ι → QubitMatrix}
+    (hB : ∑ i, (w i : ℂ) • ((B i)ᴴ * B i) = 1) :
+    Kraus.IsTP (fun i ↦ (c i : ℂ) • B i) := by
+  refine Eq.trans (Finset.sum_congr rfl fun i _ ↦ ?_) hB
+  rw [conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, Matrix.smul_mul, Matrix.mul_smul,
+    smul_smul, ← hc i, Complex.ofReal_pow, pow_two]
+
+private theorem trace_pauliMatrices_mul (M : QubitMatrix) (i : Fin 4) :
+    (pauliMatrices i * M).trace =
+      ![M 0 0 + M 1 1, M 0 1 + M 1 0, Complex.I * (M 0 1 - M 1 0), M 0 0 - M 1 1] i := by
+  simp only [Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> simp [pauliMatrices] <;> ring
 
 /-! ## The diagonal (bistochastic) representative -/
 
@@ -133,11 +157,11 @@ theorem diagonalBellWeight_nonneg_of_ordered
     ∀ i, 0 ≤ diagonalBellWeight s₁ s₂ s₃ i := by
   rw [diagonalBellWeight_nonneg_iff]
   constructor
-  · nlinarith [le_abs_self s₃, neg_abs_le s₃]
+  · linarith [le_abs_self s₃, neg_abs_le s₃]
   constructor
-  · nlinarith [le_abs_self s₃, neg_abs_le s₃]
+  · linarith [le_abs_self s₃, neg_abs_le s₃]
   constructor
-  · nlinarith [le_abs_self s₃, neg_abs_le s₃]
+  · linarith [le_abs_self s₃, neg_abs_le s₃]
   · linarith
 
 /-- The source Pauli family is trace preserving whenever its Bell-diagonal
@@ -145,29 +169,12 @@ eigenvalues are nonnegative. -/
 theorem diagonalKraus_isTP {s₁ s₂ s₃ : ℝ}
     (hweight : ∀ i, 0 ≤ diagonalBellWeight s₁ s₂ s₃ i) :
     Kraus.IsTP (diagonalKraus s₁ s₂ s₃) := by
-  have hsqrt (i : Fin 4) :
-      Real.sqrt (diagonalBellWeight s₁ s₂ s₃ i) ^ 2 =
-        diagonalBellWeight s₁ s₂ s₃ i :=
-    Real.sq_sqrt (hweight i)
-  have hsqrtℂ (i : Fin 4) :
-      (diagonalKrausCoefficient s₁ s₂ s₃ i : ℂ) *
-          (diagonalKrausCoefficient s₁ s₂ s₃ i : ℂ) =
-        (diagonalBellWeight s₁ s₂ s₃ i : ℂ) := by
-    exact_mod_cast (show
-      diagonalKrausCoefficient s₁ s₂ s₃ i *
-          diagonalKrausCoefficient s₁ s₂ s₃ i =
-        diagonalBellWeight s₁ s₂ s₃ i by
-      simpa [diagonalKrausCoefficient, pow_two] using hsqrt i)
-  have hsumℂ :
-      ∑ i : Fin 4, (diagonalBellWeight s₁ s₂ s₃ i : ℂ) = 1 := by
-    exact_mod_cast sum_diagonalBellWeight s₁ s₂ s₃
-  rw [Kraus.IsTP]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [diagonalKraus, pauliMatrices,
-      Fin.sum_univ_four, Matrix.mul_apply, Matrix.conjTranspose_apply,
-      hsqrtℂ]
-  all_goals simpa [Fin.sum_univ_four] using hsumℂ
+  refine isTP_ofReal_smul (fun i ↦ Real.sq_sqrt (hweight i)) ?_
+  have hpauli (i : Fin 4) : (pauliMatrices i)ᴴ * pauliMatrices i = 1 := by
+    rw [(pauliMatrices_isHermitian i).eq]
+    fin_cases i <;> simp [pauliMatrices, Matrix.one_fin_two]
+  simp_rw [hpauli, ← Finset.sum_smul]
+  rw [← Complex.ofReal_sum, sum_diagonalBellWeight, Complex.ofReal_one, one_smul]
 
 /-- The source Pauli family defines a diagonal qubit channel. -/
 theorem diagonalMap_isChannel {s₁ s₂ s₃ : ℝ}
@@ -175,46 +182,28 @@ theorem diagonalMap_isChannel {s₁ s₂ s₃ : ℝ}
     IsChannel (diagonalMap s₁ s₂ s₃) :=
   Kraus.isChannel_mapLM _ (diagonalKraus_isTP hweight)
 
+private theorem diagonalMap_apply {s₁ s₂ s₃ : ℝ}
+    (hweight : ∀ i, 0 ≤ diagonalBellWeight s₁ s₂ s₃ i) (X : QubitMatrix) :
+    diagonalMap s₁ s₂ s₃ X =
+      !![((1 + s₃) * X 0 0 + (1 - s₃) * X 1 1) / 2, ((s₁ + s₂) * X 0 1 + (s₁ - s₂) * X 1 0) / 2;
+         ((s₁ - s₂) * X 0 1 + (s₁ + s₂) * X 1 0) / 2,
+          ((1 - s₃) * X 0 0 + (1 + s₃) * X 1 1) / 2] := by
+  refine (mapLM_ofReal_smul (fun i ↦ Real.sq_sqrt (hweight i)) pauliMatrices X).trans ?_
+  simp_rw [(pauliMatrices_isHermitian _).eq]
+  ext a b
+  fin_cases a <;> fin_cases b <;>
+    simp [Fin.sum_univ_four, pauliMatrices, diagonalBellWeight, Matrix.mul_apply] <;>
+    ring_nf <;> simp only [Complex.I_sq] <;> ring
+
 /-- Each Pauli matrix is an eigenvector of the diagonal representative. -/
 theorem diagonalMap_pauli {s₁ s₂ s₃ : ℝ}
     (hweight : ∀ i, 0 ≤ diagonalBellWeight s₁ s₂ s₃ i) (j : Fin 4) :
     diagonalMap s₁ s₂ s₃ (pauliMatrices j) =
       (diagonalPauliEigenvalue s₁ s₂ s₃ j : ℂ) • pauliMatrices j := by
-  have hsqrtℂ (i : Fin 4) :
-      (diagonalKrausCoefficient s₁ s₂ s₃ i : ℂ) *
-          (diagonalKrausCoefficient s₁ s₂ s₃ i : ℂ) =
-        (diagonalBellWeight s₁ s₂ s₃ i : ℂ) := by
-    exact_mod_cast (show
-      diagonalKrausCoefficient s₁ s₂ s₃ i *
-          diagonalKrausCoefficient s₁ s₂ s₃ i =
-        diagonalBellWeight s₁ s₂ s₃ i by
-      simpa [diagonalKrausCoefficient, pow_two] using Real.sq_sqrt (hweight i))
-  have hsqrtPowℂ (i : Fin 4) :
-      (diagonalKrausCoefficient s₁ s₂ s₃ i : ℂ) ^ 2 =
-        (diagonalBellWeight s₁ s₂ s₃ i : ℂ) := by
-    simpa [pow_two] using hsqrtℂ i
-  fin_cases j <;> ext a b <;> fin_cases a <;> fin_cases b <;>
-    norm_num [diagonalMap, Kraus.map_apply, diagonalKraus, pauliMatrices,
-      diagonalPauliEigenvalue, Fin.sum_univ_four, Matrix.mul_apply,
-      Matrix.vecMul, dotProduct, Matrix.conjTranspose_apply, hsqrtℂ]
-  all_goals try simp [diagonalBellWeight]
-  case «2».«0».«1» =>
-    have h₀ := hsqrtPowℂ (0 : Fin 4)
-    have h₁ := hsqrtPowℂ (1 : Fin 4)
-    have h₂ := hsqrtPowℂ (2 : Fin 4)
-    have h₃ := hsqrtPowℂ (3 : Fin 4)
-    simp [diagonalBellWeight] at h₀ h₁ h₂ h₃
-    linear_combination -Complex.I * h₀ + Complex.I * h₁ -
-      Complex.I * h₂ + Complex.I * h₃
-  case «2».«1».«0» =>
-    have h₀ := hsqrtPowℂ (0 : Fin 4)
-    have h₁ := hsqrtPowℂ (1 : Fin 4)
-    have h₂ := hsqrtPowℂ (2 : Fin 4)
-    have h₃ := hsqrtPowℂ (3 : Fin 4)
-    simp [diagonalBellWeight] at h₀ h₁ h₂ h₃
-    linear_combination Complex.I * h₀ - Complex.I * h₁ +
-      Complex.I * h₂ - Complex.I * h₃
-  all_goals ring
+  rw [diagonalMap_apply hweight]
+  ext a b
+  fin_cases j <;> fin_cases a <;> fin_cases b <;>
+    simp [pauliMatrices, diagonalPauliEigenvalue] <;> ring
 
 /-- Exact Pauli-transfer matrix of the diagonal representative. -/
 theorem pauliTransferMatrix_diagonalMap {s₁ s₂ s₃ : ℝ}
@@ -222,12 +211,11 @@ theorem pauliTransferMatrix_diagonalMap {s₁ s₂ s₃ : ℝ}
     pauliTransferMatrix (diagonalMap s₁ s₂ s₃) =
       Matrix.diagonal (fun i ↦ (diagonalPauliEigenvalue s₁ s₂ s₃ i : ℂ)) := by
   ext i j
-  rw [pauliTransferMatrix, pauliTransferEntry, diagonalMap_pauli hweight]
-  fin_cases i <;> fin_cases j <;>
-    norm_num [diagonalPauliEigenvalue, pauliMatrices, Matrix.diagonal_apply,
-      Matrix.trace_fin_two, Matrix.mul_apply]
-  all_goals ring_nf
-  simp [Complex.I_sq]
+  rw [pauliTransferMatrix, pauliTransferEntry, diagonalMap_pauli hweight, Matrix.mul_smul,
+    Matrix.trace_smul, trace_pauliMatrices_mul_pauliMatrices, Matrix.diagonal_apply]
+  split_ifs with hij
+  · rw [hij, smul_eq_mul]; ring
+  · simp
 
 /-- The source-displayed Pauli channel satisfies the diagonal normal-form
 predicate.  This does not assert existence of such a representative in every
@@ -303,36 +291,34 @@ matrix is the second normal form in Verstraete--Verschelde, Equation (17). -/
 def nonDiagonalMap (x : ℝ) : QubitMap :=
   Kraus.mapLM (nonDiagonalKraus x)
 
+private def nonDiagonalKrausWeight (x : ℝ) : Fin 3 → ℝ
+  | 0 => (1 + x) / 2
+  | 1 => (1 - x) / 2
+  | 2 => 2 / 3
+
+private theorem nonDiagonalKrausCoefficient_sq {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (i : Fin 3) :
+    nonDiagonalKrausCoefficient x i ^ 2 = nonDiagonalKrausWeight x i := by
+  match i with
+  | 0 => exact Real.sq_sqrt (by linarith)
+  | 1 => exact Real.sq_sqrt (by linarith)
+  | 2 => exact Real.sq_sqrt (by norm_num)
+
+private theorem inv_sqrt_three_mul_self :
+    ((Real.sqrt 3 : ℝ) : ℂ)⁻¹ * ((Real.sqrt 3 : ℝ) : ℂ)⁻¹ = 1 / 3 := by
+  rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
+  norm_num
+
 /-- The source-displayed non-diagonal Kraus family is trace preserving on
 the stated parameter interval. -/
 theorem nonDiagonalKraus_isTP {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
     Kraus.IsTP (nonDiagonalKraus x) := by
-  have hplus : 0 ≤ (1 + x) / 2 := by linarith
-  have hminus : 0 ≤ (1 - x) / 2 := by linarith
-  have hsplus := Real.sq_sqrt hplus
-  have hsminus := Real.sq_sqrt hminus
-  have hstwo := Real.sq_sqrt (show (0 : ℝ) ≤ 2 / 3 by norm_num)
-  have hplus' : 0 ≤ 1 + x := by linarith
-  have hminus' : 0 ≤ 1 - x := by linarith
-  have hsplus' := Real.sq_sqrt hplus'
-  have hsminus' := Real.sq_sqrt hminus'
-  have hsqrtTwo := Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
-  have hsqrtThree := Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num)
-  have hsqrtTwo_ne : Real.sqrt 2 ≠ 0 := by positivity
-  have hsqrtThree_ne : Real.sqrt 3 ≠ 0 := by positivity
-  have hsqrtTwoFour : Real.sqrt 2 ^ 4 = 4 := by
-    rw [show Real.sqrt 2 ^ 4 = (Real.sqrt 2 ^ 2) ^ 2 by ring, hsqrtTwo]
-    norm_num
-  rw [Kraus.IsTP]
+  refine isTP_ofReal_smul (nonDiagonalKrausCoefficient_sq hx0 hx1) ?_
+  have hinv := inv_sqrt_three_mul_self
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [nonDiagonalKraus, nonDiagonalKrausCoefficient,
-      nonDiagonalKrausBase, Fin.sum_univ_three, Matrix.mul_apply,
-      Matrix.vecMul, dotProduct, Matrix.conjTranspose_apply,
-      hsplus, hsminus, hstwo]
-  all_goals norm_cast
-  all_goals field_simp [hsqrtTwo_ne, hsqrtThree_ne]
-  all_goals norm_num [hsplus', hsminus', hsqrtTwo, hsqrtThree, hsqrtTwoFour]
+    simp [Fin.sum_univ_three, nonDiagonalKrausWeight, nonDiagonalKrausBase, Matrix.mul_apply]
+  · ring
+  · linear_combination hinv
 
 /-- The source-displayed non-diagonal Kraus family defines a channel on
 `0 ≤ x ≤ 1`.  This is a sufficiency statement, not a derivation of the
@@ -347,77 +333,16 @@ theorem nonDiagonalMap_apply {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
     nonDiagonalMap x X =
       !![X 0 0 + (2 / 3 : ℂ) * X 1 1, (x / Real.sqrt 3 : ℝ) * X 0 1;
          (x / Real.sqrt 3 : ℝ) * X 1 0, (1 / 3 : ℂ) * X 1 1] := by
-  have hplus : 0 ≤ (1 + x) / 2 := by linarith
-  have hminus : 0 ≤ (1 - x) / 2 := by linarith
-  have hsplus : Real.sqrt ((1 + x) / 2) ^ 2 = (1 + x) / 2 := Real.sq_sqrt hplus
-  have hsminus : Real.sqrt ((1 - x) / 2) ^ 2 = (1 - x) / 2 := Real.sq_sqrt hminus
-  have hstwo : Real.sqrt (2 / 3) ^ 2 = (2 / 3 : ℝ) :=
-    Real.sq_sqrt (by norm_num)
-  have hsqrtThree : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  have hsqrtThree_ne : Real.sqrt 3 ≠ 0 := by positivity
-  have hplus' : 0 ≤ 1 + x := by linarith
-  have hminus' : 0 ≤ 1 - x := by linarith
-  have hsplus' : Real.sqrt (1 + x) ^ 2 = 1 + x := Real.sq_sqrt hplus'
-  have hsminus' : Real.sqrt (1 - x) ^ 2 = 1 - x := Real.sq_sqrt hminus'
-  have hsqrtTwo : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-  have hsqrtTwo_ne : Real.sqrt 2 ≠ 0 := by positivity
-  have hsumReal :
-      Real.sqrt (1 + x) / Real.sqrt 2 * (Real.sqrt (1 + x) / Real.sqrt 2) +
-        Real.sqrt (1 - x) / Real.sqrt 2 * (Real.sqrt (1 - x) / Real.sqrt 2) = 1 := by
-    field_simp [hsqrtTwo_ne]
-    nlinarith [hsplus', hsminus', hsqrtTwo]
-  have hdiffReal :
-      Real.sqrt (1 + x) / Real.sqrt 2 * (Real.sqrt (1 + x) / Real.sqrt 2) -
-        Real.sqrt (1 - x) / Real.sqrt 2 * (Real.sqrt (1 - x) / Real.sqrt 2) = x := by
-    field_simp [hsqrtTwo_ne]
-    nlinarith [hsplus', hsminus', hsqrtTwo]
-  have hraiseReal :
-      Real.sqrt 2 / Real.sqrt 3 * (Real.sqrt 2 / Real.sqrt 3) = 2 / 3 := by
-    field_simp [hsqrtThree_ne, hsqrtTwo_ne]
-    nlinarith [hsqrtTwo, hsqrtThree]
-  have hinvThreeReal :
-      (Real.sqrt 3)⁻¹ * (Real.sqrt 3)⁻¹ = 1 / 3 := by
-    field_simp [hsqrtThree_ne]
-    nlinarith [hsqrtThree]
-  have hsum :
-      ((Real.sqrt (1 + x) : ℝ) : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ) *
-          (((Real.sqrt (1 + x) : ℝ) : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ)) +
-        ((Real.sqrt (1 - x) : ℝ) : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ) *
-          (((Real.sqrt (1 - x) : ℝ) : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ)) = 1 := by
-    exact_mod_cast hsumReal
-  have hdiff :
-      ((Real.sqrt (1 + x) : ℝ) : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ) *
-          (((Real.sqrt (1 + x) : ℝ) : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ)) -
-        ((Real.sqrt (1 - x) : ℝ) : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ) *
-          (((Real.sqrt (1 - x) : ℝ) : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ)) = x := by
-    exact_mod_cast hdiffReal
-  have hraise :
-      ((Real.sqrt 2 : ℝ) : ℂ) / ((Real.sqrt 3 : ℝ) : ℂ) *
-          (((Real.sqrt 2 : ℝ) : ℂ) / ((Real.sqrt 3 : ℝ) : ℂ)) =
-        ((2 / 3 : ℝ) : ℂ) := by
-    exact_mod_cast hraiseReal
-  have hinvThree :
-      (((Real.sqrt 3 : ℝ) : ℂ))⁻¹ * (((Real.sqrt 3 : ℝ) : ℂ))⁻¹ =
-        ((1 / 3 : ℝ) : ℂ) := by
-    exact_mod_cast hinvThreeReal
-  norm_num at hraise hinvThree
+  refine (mapLM_ofReal_smul (nonDiagonalKrausCoefficient_sq hx0 hx1)
+    nonDiagonalKrausBase X).trans ?_
+  have hinv := inv_sqrt_three_mul_self
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [nonDiagonalMap, Kraus.map_apply, nonDiagonalKraus,
-      nonDiagonalKrausCoefficient, nonDiagonalKrausBase, Fin.sum_univ_three,
-      Matrix.mul_apply, Matrix.vecMul, dotProduct, Matrix.conjTranspose_apply]
-  · linear_combination (X 0 0) * hsum + (X 1 1) * hraise
-  · linear_combination (X 0 1 * (((Real.sqrt 3 : ℝ) : ℂ))⁻¹) * hdiff
-  · linear_combination (X 1 0 * (((Real.sqrt 3 : ℝ) : ℂ))⁻¹) * hdiff
-  · have hdiag :
-        ((((Real.sqrt (1 + x) : ℝ) : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ)) *
-              (((Real.sqrt (1 + x) : ℝ) : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ)) +
-            (((Real.sqrt (1 - x) : ℝ) : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ)) *
-              (((Real.sqrt (1 - x) : ℝ) : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ))) *
-            ((((Real.sqrt 3 : ℝ) : ℂ))⁻¹ * (((Real.sqrt 3 : ℝ) : ℂ))⁻¹) = 1 / 3 := by
-        rw [hsum, hinvThree]
-        norm_num
-    linear_combination (X 1 1) * hdiag
+    simp [Fin.sum_univ_three, nonDiagonalKrausWeight, nonDiagonalKrausBase, Matrix.mul_apply]
+  · ring
+  · ring
+  · ring
+  · linear_combination X 1 1 * hinv
 
 /-- Exact Pauli-transfer matrix of the non-diagonal representative in
 Wolf, Proposition 2.11 case 2. -/
@@ -429,11 +354,9 @@ theorem pauliTransferMatrix_nonDiagonalMap {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x �
           (2 / 3 : ℝ), 0, 0, (1 / 3 : ℝ)] : Matrix (Fin 4) (Fin 4) ℝ).map
         Complex.ofReal := by
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [pauliTransferMatrix, pauliTransferEntry,
-      nonDiagonalMap_apply hx0 hx1, pauliMatrices, Matrix.trace_fin_two,
-      Matrix.mul_apply]
-  all_goals ring_nf
+  rw [pauliTransferMatrix, pauliTransferEntry, nonDiagonalMap_apply hx0 hx1,
+    trace_pauliMatrices_mul]
+  fin_cases i <;> fin_cases j <;> simp [pauliMatrices] <;> ring_nf
   simp [Complex.I_sq]
 
 /-- The displayed map satisfies the existing non-diagonal normal-form
@@ -462,48 +385,10 @@ theorem isLorentzNonDiagonal_nonDiagonalMap {x : ℝ}
 
 /-! ## Choi/Kraus ranks of the displayed family -/
 
-private theorem rank_sum_vecMulVec_eq_card_of_linearIndependent
-    {n ι : Type*} [Finite n] [Fintype ι] (v : ι → n → ℂ)
-    (hv : LinearIndependent ℂ v) :
-    (∑ i : ι, Matrix.vecMulVec (v i) (star (v i))).rank = Fintype.card ι := by
-  let : Fintype n := Fintype.ofFinite n
-  let C : Matrix n ι ℂ := fun p i ↦ v i p
-  have hsum :
-      ∑ i : ι, Matrix.vecMulVec (v i) (star (v i)) = C * Cᴴ := by
-    ext p q
-    rw [Matrix.sum_apply, Matrix.mul_apply]
-    change (∑ i : ι, v i p * star (v i q)) =
-      ∑ i : ι, v i p * star (v i q)
-    rfl
-  rw [hsum, Matrix.rank_self_mul_conjTranspose, ← Matrix.finrank_span_range_col]
-  change Module.finrank ℂ (Submodule.span ℂ (Set.range v)) = Fintype.card ι
-  simpa using finrank_span_eq_card hv
-
 private theorem choiRank_mapLM_eq_card_of_linearIndependent {r : ℕ}
     (K : Fin r → QubitMatrix) (hK : LinearIndependent ℂ K) :
     Channel.choiRank (Kraus.mapLM K) = r := by
-  let c : ℂ := 1 / ((2 : ℝ).sqrt : ℂ)
-  let v : Fin r → (Fin 2 × Fin 2) → ℂ :=
-    fun j p ↦ c * K j p.1 p.2
-  have hc : c ≠ 0 := by
-    dsimp [c]
-    positivity
-  have hv : LinearIndependent ℂ v := by
-    rw [Fintype.linearIndependent_iff] at hK ⊢
-    intro g hg i
-    apply hK g _ i
-    apply Matrix.ext
-    intro a b
-    have hab := congrFun hg (a, b)
-    have hentry : c * (∑ j : Fin r, g j * K j a b) = 0 := by
-      simpa [v, Finset.mul_sum, mul_comm, mul_left_comm, mul_assoc] using hab
-    rw [Matrix.sum_apply, show (0 : QubitMatrix) a b = 0 by rfl]
-    simpa only [Matrix.smul_apply, smul_eq_mul] using
-      (mul_eq_zero.mp hentry).resolve_left hc
-  change (ChoiJamiolkowski.choiMatrix (Kraus.mapLM K)).rank = r
-  rw [Channel.choiMatrix_mapLM_eq_sum_vecMulVec]
-  change (∑ i : Fin r, Matrix.vecMulVec (v i) (star (v i))).rank = r
-  simpa using rank_sum_vecMulVec_eq_card_of_linearIndependent v hv
+  rw [Channel.choiRank_mapLM_eq_finrank_span, finrank_span_eq_card hK, Fintype.card_fin]
 
 /-- The diagonal representative's Choi/Kraus rank is exactly the number of
 nonzero Bell-diagonal eigenvalues.  This includes every rank-drop boundary,
@@ -513,14 +398,6 @@ theorem choiRank_diagonalMap {s₁ s₂ s₃ : ℝ}
     Channel.choiRank (diagonalMap s₁ s₂ s₃) =
       Fintype.card (diagonalBellSupport s₁ s₂ s₃) := by
   classical
-  let c : ℂ := 1 / ((2 : ℝ).sqrt : ℂ)
-  let v : Fin 4 → (Fin 2 × Fin 2) → ℂ :=
-    fun j p ↦ c * diagonalKraus s₁ s₂ s₃ j p.1 p.2
-  let supportV : diagonalBellSupport s₁ s₂ s₃ → (Fin 2 × Fin 2) → ℂ :=
-    fun j ↦ v j.val
-  have hc : c ≠ 0 := by
-    dsimp [c]
-    positivity
   have hcoeff : ∀ i : diagonalBellSupport s₁ s₂ s₃,
       ((diagonalKrausCoefficient s₁ s₂ s₃ i.val : ℝ) : ℂ) ≠ 0 := by
     intro i
@@ -549,54 +426,17 @@ theorem choiRank_diagonalMap {s₁ s₂ s₃ : ℝ}
                 rw [smul_smul]
           _ = 0 := hg) i
     exact (mul_eq_zero.mp hproduct).resolve_right (hcoeff i)
-  have hv : LinearIndependent ℂ supportV := by
-    rw [Fintype.linearIndependent_iff] at hK ⊢
-    intro g hg i
-    apply hK g _ i
-    apply Matrix.ext
-    intro a b
-    have hab := congrFun hg (a, b)
-    have hentry :
-        c * (∑ j, g j * diagonalKraus s₁ s₂ s₃ j.val a b) = 0 := by
-      simpa [supportV, v, Finset.mul_sum, mul_comm, mul_left_comm, mul_assoc] using hab
-    rw [Matrix.sum_apply, show (0 : QubitMatrix) a b = 0 by rfl]
-    simpa only [Matrix.smul_apply, smul_eq_mul] using
-      (mul_eq_zero.mp hentry).resolve_left hc
-  have hsum :
-      ∑ i : Fin 4, Matrix.vecMulVec (v i) (star (v i)) =
-        ∑ i : diagonalBellSupport s₁ s₂ s₃,
-          Matrix.vecMulVec (supportV i) (star (supportV i)) := by
-    let f : Fin 4 → Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
-      fun i ↦ Matrix.vecMulVec (v i) (star (v i))
-    have hfiltered :
-        ∑ i ∈ Finset.univ.filter
-              (fun i ↦ diagonalBellWeight s₁ s₂ s₃ i ≠ 0), f i =
-          ∑ i : Fin 4, f i := by
-      apply Finset.sum_subset (Finset.filter_subset _ _)
-      intro i _ hi
-      have hzero : diagonalBellWeight s₁ s₂ s₃ i = 0 := by
-        simpa using hi
-      ext p q
-      simp [f, v, diagonalKraus, diagonalKrausCoefficient, hzero,
-        Matrix.vecMulVec_apply]
-    calc
-      ∑ i : Fin 4, Matrix.vecMulVec (v i) (star (v i)) = ∑ i : Fin 4, f i := rfl
-      _ = ∑ i ∈ Finset.univ.filter
-            (fun i ↦ diagonalBellWeight s₁ s₂ s₃ i ≠ 0), f i := hfiltered.symm
-      _ = ∑ i : diagonalBellSupport s₁ s₂ s₃, f i.val := by
-        simpa [diagonalBellSupport] using
-          (Finset.sum_subtype
-            (Finset.univ.filter
-              (fun i ↦ diagonalBellWeight s₁ s₂ s₃ i ≠ 0))
-            (fun i ↦ by simp) f)
-      _ = ∑ i : diagonalBellSupport s₁ s₂ s₃,
-          Matrix.vecMulVec (supportV i) (star (supportV i)) := rfl
-  change (ChoiJamiolkowski.choiMatrix
-    (Kraus.mapLM (diagonalKraus s₁ s₂ s₃))).rank = _
-  rw [Channel.choiMatrix_mapLM_eq_sum_vecMulVec]
-  change (∑ i : Fin 4, Matrix.vecMulVec (v i) (star (v i))).rank = _
-  rw [hsum]
-  exact rank_sum_vecMulVec_eq_card_of_linearIndependent supportV hv
+  -- The operators with zero weight vanish, so they do not enlarge the span.
+  have hspan : Submodule.span ℂ (Set.range (diagonalKraus s₁ s₂ s₃)) =
+      Submodule.span ℂ (Set.range fun i : diagonalBellSupport s₁ s₂ s₃ ↦
+        diagonalKraus s₁ s₂ s₃ i.val) := by
+    refine le_antisymm (Submodule.span_le.mpr ?_)
+      (Submodule.span_mono (by rintro _ ⟨i, rfl⟩; exact ⟨i.val, rfl⟩))
+    rintro _ ⟨i, rfl⟩
+    by_cases hi : diagonalBellWeight s₁ s₂ s₃ i = 0
+    · simp [diagonalKraus, diagonalKrausCoefficient, hi]
+    · exact Submodule.subset_span ⟨⟨i, hi⟩, rfl⟩
+  rw [diagonalMap, Channel.choiRank_mapLM_eq_finrank_span, hspan, finrank_span_eq_card hK]
 
 private theorem nonDiagonalKrausBase_linearIndependent :
     LinearIndependent ℂ nonDiagonalKrausBase := by
@@ -623,9 +463,9 @@ private theorem nonDiagonalKraus_linearIndependent {x : ℝ}
     apply Complex.ofReal_ne_zero.mpr
     fin_cases i
     · apply Real.sqrt_ne_zero'.2
-      nlinarith
+      linarith
     · apply Real.sqrt_ne_zero'.2
-      nlinarith
+      linarith
     · apply Real.sqrt_ne_zero'.2
       norm_num
   let u : Fin 3 → ℂˣ := fun i ↦ Units.mk0 _ (hcoeff i)
@@ -733,9 +573,8 @@ theorem pauliTransferMatrix_singularMap :
          0, 0, 0, 0;
          1, 0, 0, 0] := by
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [pauliTransferMatrix, pauliTransferEntry, singularMap_apply,
-      pauliMatrices, Matrix.trace_fin_two, Matrix.mul_apply]
+  rw [pauliTransferMatrix, pauliTransferEntry, singularMap_apply, trace_pauliMatrices_mul]
+  fin_cases i <;> fin_cases j <;> norm_num [pauliMatrices, Matrix.trace_fin_two]
 
 /-- The singular map satisfies the existing singular normal-form predicate. -/
 theorem isLorentzSingular_singularMap : IsLorentzSingular singularMap := by

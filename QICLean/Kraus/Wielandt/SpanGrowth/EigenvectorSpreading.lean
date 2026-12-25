@@ -3,13 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Data.Matrix.Basis
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.LinearAlgebra.Matrix.StdBasis
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.LinearAlgebra.StdBasis
-import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
+module
+
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.LinearAlgebra.Matrix.StdBasis
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.StdBasis
+public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # Vector spreading for a finite Kraus family
@@ -36,7 +40,6 @@ Then K_{D-1}(K, φ) = ℂ^D.
 - `cumulativeVectorSpan_stable`: If K_n = K_{n+1} then K_m = K_n for m ≥ n
 - `phi_mem_cumulativeVectorSpan`: the anchor vector lies in K_n for all n
 - `cumulativeVectorSpan_finrank_le`: dim(K_n) ≤ D
-- `cumulativeVectorSpan_finrank_strict_mono`: strict inclusion → strict dim growth
 - `eigenvector_spreading_of_cumulativeSpan_eq_top`: fullness by step D - 1
 
 ## References
@@ -44,6 +47,8 @@ Then K_{D-1}(K, φ) = ℂ^D.
 - [Sanz, Pérez-García, Wolf, Cirac, *A quantum version of Wielandt's inequality*,
   arXiv:0909.5347](https://arxiv.org/abs/0909.5347), Lemma 2(a)
 -/
+
+@[expose] public section
 
 open scoped Matrix
 namespace Kraus
@@ -202,16 +207,6 @@ theorem cumulativeVectorSpan_finrank_le
       ≤ Module.finrank ℂ (Fin D → ℂ) := Submodule.finrank_le _
     _ = D := Module.finrank_fin_fun ℂ
 
-/-- If K_n < K_{n+1} (strict inclusion), dim(K_{n+1}) > dim(K_n). -/
-theorem cumulativeVectorSpan_finrank_strict_mono
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) (φ : Fin D → ℂ) {n : ℕ}
-    (h : cumulativeVectorSpan K φ n < cumulativeVectorSpan K φ (n + 1)) :
-    Module.finrank ℂ (cumulativeVectorSpan K φ n) <
-    Module.finrank ℂ (cumulativeVectorSpan K φ (n + 1)) := by
-  have : FiniteDimensional ℂ ↥(cumulativeVectorSpan K φ (n + 1)) :=
-    FiniteDimensional.finiteDimensional_submodule _
-  exact Submodule.finrank_lt_finrank_of_lt h
-
 /-! ### Full matrix span implies full cumulative vector span -/
 
 /-- If `cumulativeSpan K N = ⊤` (all D×D matrices are linear combinations
@@ -283,7 +278,7 @@ private theorem cumulativeVectorSpan_dim_growth
         have hlt : cumulativeVectorSpan K φ k <
             cumulativeVectorSpan K φ (k + 1) :=
           lt_of_le_of_ne (cumulativeVectorSpan_mono K φ k) hstab
-        have := cumulativeVectorSpan_finrank_strict_mono K φ hlt
+        have := Submodule.finrank_lt_finrank_of_lt hlt
         omega
 
 /-- The initial subspace K_0 contains φ, so if φ ≠ 0 then dim(K_0) ≥ 1. -/

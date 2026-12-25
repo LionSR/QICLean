@@ -3,9 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Sites.RegionExpectation
 import QICLean.ManyBody.Dynamics.GraphPropagation
-import QICLean.ManyBody.Sites.GraphBall
-import QICLean.ManyBody.Sites.Lattice.Chain
 import QICLean.ManyBody.Sites.Twirl
 import Mathlib.Algebra.Order.Field.GeomSum
 
@@ -15,9 +20,9 @@ import Mathlib.Algebra.Order.Field.GeomSum
 In the setting of graph-distance propagation, assume moreover that the graph
 has polynomial sphere growth: at most `K_g (d + 1)^k` sites lie at distance
 exactly `d` from any site. Then the Heisenberg evolution of an operator `A`
-acting on a support `X i` is approximated by its normalized partial-trace
-expectation onto the graph ball `N_l(a i)`:
-`‖τ_t(A) - E_{N_l(a i)}(τ_t(A))‖ ≤ ‖A‖ min(2, C e^{v|t| - c l})`,
+acting on a support `X i` with anchor `a ∈ X i` is approximated by its normalized
+partial-trace expectation onto the graph ball `N_l(a)`:
+`‖τ_t(A) - E_{N_l(a)}(τ_t(A))‖ ≤ ‖A‖ min(2, C e^{v|t| - c l})`,
 with `C, v, c` depending only on the support diameter, support size, per-site
 budget and growth constants. Sites in other connected components contribute
 nothing.
@@ -40,7 +45,7 @@ zero, so disconnected components cause no additional assumption.
 
 This graph estimate with natural radius is an ingredient of the localization
 bound in the TNLean one-dimensional note, Lemma `lem:LR`
-(`docs/notes/one_dimensional_note/part2a_mps_information.tex`, lines 267–309).
+(`gapped-2d-notes/one_dimensional_area_law_and_mps/part2a_mps_information.tex`, lines 267–309).
 The chain metric and interaction-budget specializations are separate.
 
 Moved from TNLean, `TNLean/Circuit/LiebRobinson/GraphLocalization.lean` at commit
@@ -67,6 +72,8 @@ is gone; the graph ball is in `QICLean.ManyBody.Sites.GraphBall`.
   sites with supports of range `R`.
 -/
 
+@[expose] public section
+
 open NormedSpace
 open scoped Matrix.Norms.L2Operator Nat
 
@@ -91,7 +98,7 @@ theorem sum_pow_mul_exp_neg_le (k l : ℕ) (T : Finset ℕ) (hT : ∀ d ∈ T, l
     have hfac : (0 : ℝ) < k ! := by exact_mod_cast Nat.factorial_pos k
     rw [div_pow, div_div, div_le_iff₀ (by positivity)] at h
     have hrd : r ^ d = Real.exp (-(d : ℝ) / 2) := by
-      rw [hr, ← Real.exp_nat_mul]; ring_nf
+      rw [hr, ← Real.exp_natCast_mul]; ring_nf
     rw [hrd, hM]
     calc
       ((d : ℝ) + 1) ^ k * Real.exp (-(d : ℝ)) ≤
@@ -113,7 +120,7 @@ theorem sum_pow_mul_exp_neg_le (k l : ℕ) (T : Finset ℕ) (hT : ∀ d ∈ T, l
       mul_le_mul_of_nonneg_left (geom_sum_Ico_le_of_lt_one hr0 hr1) hM0
     _ ≤ M * (Real.exp (-(l : ℝ) / 2) / (1 - r)) := by
       have hrl : r ^ (l + 1) ≤ Real.exp (-(l : ℝ) / 2) := by
-        rw [hr, ← Real.exp_nat_mul]
+        rw [hr, ← Real.exp_natCast_mul]
         apply Real.exp_le_exp.mpr
         push_cast
         linarith
@@ -217,7 +224,7 @@ private theorem norm_heisenberg_commutator_le_graph_kernel_sum
       (G.edist z y).toNat hn t
     simp only [one_mul, mul_one, sub_eq_add_neg, Real.exp_add] at hLR
     simp only [sub_eq_add_neg]
-    nlinarith only [hLR, mul_le_mul_of_nonneg_left hWeight
+    linarith only [hLR, mul_le_mul_of_nonneg_left hWeight
       (show 0 ≤ (2 + 4 * |b₀| * Real.exp (2 * R)) * (S.card : ℝ) * ‖A‖ * ‖B‖ *
         Real.exp ((2 * vR * |b₀| * Real.exp (2 * R) + 1) * |t|) by positivity)]
   · have hNo (x : V) (hx : x ∈ S) : G.edist x y = ⊤ :=
@@ -266,7 +273,7 @@ Lemma 4.1, `eq:quasilocal-lr-ce` (`03-quasilocal.tex`, lines 65–68 and
 117–128), for a general finite graph with sphere growth `K_g (d+1)^k`. -/
 theorem norm_heisenberg_sub_regionExpectation_graphBall_le
     {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (G : SimpleGraph V) (Φ : Interaction X T) (a : κ → V) (ha : ∀ k, a k ∈ T k)
+    (G : SimpleGraph V) (Φ : Interaction X T)
     (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (R : ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R)
     (vR : ℕ) (hCard : ∀ k, (T k).card ≤ vR)
@@ -275,10 +282,10 @@ theorem norm_heisenberg_sub_regionExpectation_graphBall_le
     (Kg : ℝ) (kg : ℕ)
     (hGrowth : ∀ x (d : ℕ),
       ((Finset.univ.filter fun y => G.edist x y = d).card : ℝ) ≤ Kg * ((d : ℝ) + 1) ^ kg)
-    (i : κ) {A : Matrix (Config X) (Config X) ℂ}
+    {i : κ} {a : V} (ha : a ∈ T i) {A : Matrix (Config X) (Config X) ℂ}
     (hA : A ∈ supportedOperators X (T i)) (l : ℕ) (t : ℝ) :
     ‖heisenbergEvolution Φ.hamiltonian t A -
-        regionExpectation (graphBall G (a i) l) (heisenbergEvolution Φ.hamiltonian t A)‖ ≤
+        regionExpectation (graphBall G a l) (heisenbergEvolution Φ.hamiltonian t A)‖ ≤
       ‖A‖ * min 2
         (2 * Real.exp R * Kg * (2 ^ kg * kg ! * Real.exp (1 / 2) /
             (1 - Real.exp (-(1 / 2)))) *
@@ -286,21 +293,9 @@ theorem norm_heisenberg_sub_regionExpectation_graphBall_le
   classical
   set H := Φ.hamiltonian
   set τA := heisenbergEvolution H t A
-  set Kb := graphBall G (a i) l
-  have hτnorm : ‖τA‖ = ‖A‖ := by
-    have hI : Complex.I ∈ skewAdjoint ℂ := by
-      change star Complex.I = -Complex.I
-      simp
-    have hK : Complex.I • H ∈ skewAdjoint (Matrix (Config X) (Config X) ℂ) :=
-      IsSelfAdjoint.smul_mem_skewAdjoint hI
-        (Interaction.isHermitian_hamiltonian hHerm).isSelfAdjoint
-    let : NormedAlgebra ℚ (Matrix (Config X) (Config X) ℂ) :=
-      .restrictScalars ℚ ℝ (Matrix (Config X) (Config X) ℂ)
-    simp only [τA, heisenbergEvolution_def]
-    rw [CStarRing.norm_mul_mem_unitary _
-        (exp_mem_unitary_of_mem_skewAdjoint (skewAdjoint.smul_mem (-t) hK)),
-      CStarRing.norm_mem_unitary_mul _
-        (exp_mem_unitary_of_mem_skewAdjoint (skewAdjoint.smul_mem t hK))]
+  set Kb := graphBall G a l
+  have hτnorm : ‖τA‖ = ‖A‖ :=
+    norm_heisenbergEvolution (Interaction.isHermitian_hamiltonian hHerm) t A
   -- The elementary bound.
   have hTwo : ‖τA - regionExpectation Kb τA‖ ≤ ‖A‖ * 2 := by
     calc
@@ -309,27 +304,26 @@ theorem norm_heisenberg_sub_regionExpectation_graphBall_le
       _ = ‖A‖ * 2 := by rw [hτnorm]; ring
   -- The exponential bound.
   set v : ℝ := 2 * vR * b₀ * Real.exp (2 * R)
-  set D : V → ℕ := fun y => (G.edist (a i) y).toNat
+  set D : V → ℕ := fun y => (G.edist a y).toNat
   let ε : V → ℝ := fun y =>
-    if G.edist (a i) y = ⊤ then 0 else
+    if G.edist a y = ⊤ then 0 else
       2 * Real.exp R * ‖A‖ * Real.exp (v * |t| - D y)
   have hε : ∀ y ∉ Kb, ∀ U ∈ supportedOperators X ({y} : Finset V),
       U ∈ unitary (Matrix (Config X) (Config X) ℂ) → ‖τA * U - U * τA‖ ≤ ε y := by
     intro y _ U hU hUu
-    by_cases hy : G.edist (a i) y = ⊤
+    by_cases hy : G.edist a y = ⊤
     · simp only [ε, hy, ite_true]
-      rw [heisenberg_commutator_eq_zero_of_edist_eq_top G Φ a ha R hDiam i hA y hU
+      rw [heisenberg_commutator_eq_zero_of_edist_eq_top G Φ R hDiam ha hA y hU
         hy t, norm_zero]
     · simp only [ε, hy, ite_false]
       have hUn : ‖U‖ ≤ 1 := CStarRing.norm_le_one_of_mem_unitary hUu
-      have hn : ((D y : ℕ) : ℕ∞) ≤ G.edist (a i) y := by
+      have hn : ((D y : ℕ) : ℕ∞) ≤ G.edist a y := by
         simp only [D]
         rw [ENat.natCast_toNat hy]
-      have hLR := norm_heisenberg_commutator_le_graphDistance G Φ a ha hHerm R
-        hDiam vR hCard b₀ hBudget i hA y hU 1 zero_le_one (D y) hn t
+      have hLR := norm_heisenberg_commutator_le_graphDistance G Φ hHerm R
+        hDiam vR hCard b₀ hBudget ha hA y hU 1 zero_le_one (D y) hn t
       simp only [one_mul, mul_one] at hLR
       refine hLR.trans ?_
-      have : 0 ≤ 2 * Real.exp R * ‖A‖ * Real.exp (v * |t| - D y) := by positivity
       calc
         2 * Real.exp R * ‖A‖ * ‖U‖ *
             Real.exp (2 * vR * b₀ * Real.exp (2 * R) * |t| - D y) ≤
@@ -338,12 +332,12 @@ theorem norm_heisenberg_sub_regionExpectation_graphBall_le
         _ = _ := by ring
   have hLoc := norm_sub_regionExpectation_le Kb τA ε hε
   -- Sum the tail by distance shells.
-  set S := Kbᶜ.filter fun y => G.edist (a i) y ≠ ⊤
+  set S := Kbᶜ.filter fun y => G.edist a y ≠ ⊤
   have hεsum : ∑ y ∈ Kbᶜ, ε y =
       2 * Real.exp R * ‖A‖ * Real.exp (v * |t|) * ∑ y ∈ S, Real.exp (-(D y : ℝ)) := by
     rw [Finset.sum_filter, Finset.mul_sum]
     refine Finset.sum_congr rfl fun y _ => ?_
-    by_cases hy : G.edist (a i) y = ⊤
+    by_cases hy : G.edist a y = ⊤
     · simp [ε, hy]
     · simp only [ε, hy, ite_false, ne_eq, not_false_eq_true, ite_true]
       rw [sub_eq_add_neg, Real.exp_add]
@@ -352,7 +346,7 @@ theorem norm_heisenberg_sub_regionExpectation_graphBall_le
       Kg * (2 ^ kg * kg ! * Real.exp (1 / 2) / (1 - Real.exp (-(1 / 2)))) *
         Real.exp (-(l : ℝ) / 2) := by
     simpa only [S, D, Kb] using
-      sum_exp_neg_edist_compl_graphBall_le G (a i) Kg kg (hGrowth (a i)) l
+      sum_exp_neg_edist_compl_graphBall_le G a Kg kg (hGrowth a) l
   have hExp : ‖τA - regionExpectation Kb τA‖ ≤
       ‖A‖ * (2 * Real.exp R * Kg * (2 ^ kg * kg ! * Real.exp (1 / 2) /
           (1 - Real.exp (-(1 / 2)))) * Real.exp (v * |t| - l / 2)) := by
@@ -502,10 +496,10 @@ theorem norm_heisenberg_sub_regionExpectation_pathGraph_le
     (X : κ → ChainSupport L R)
     (h : κ → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
     (hHerm : ∀ k, (h k).IsHermitian)
-    (hSupport : ∀ k, IsSupportedOn (X := fun _ ↦ Fin q) (h k) (X k).1)
+    (hSupport : ∀ k, IsSupportedOn (X := fun _ ↦ Fin q) (h k) (X k).val)
     (b₀ : ℝ)
     (hBudget : ∀ x : Fin L,
-      ∑ k ∈ Finset.univ.filter (fun k ↦ x ∈ (X k).1), ‖h k‖ ≤ b₀)
+      ∑ k ∈ Finset.univ.filter (fun k ↦ x ∈ (X k).val), ‖h k‖ ≤ b₀)
     (S : Finset (Fin L))
     {A : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
     (hA : IsSupportedOn (X := fun _ ↦ Fin q) A S)
@@ -518,8 +512,8 @@ theorem norm_heisenberg_sub_regionExpectation_pathGraph_le
           Real.exp ((2 * (R + 1) * |b₀| * Real.exp (2 * R) + 1) * |t| - ℓ / 2) :=
   norm_heisenberg_sub_regionExpectation_graphNeighborhood_le_of_sphere_le_two
     (SimpleGraph.pathGraph L)
-    (⟨h, hSupport⟩ : Interaction (fun _ : Fin L ↦ Fin q) fun k ↦ (X k).1)
-    hHerm R (fun k ↦ ChainSupport.edist_le (X k)) (fun k ↦ (X k).2.card_le)
+    (⟨h, hSupport⟩ : Interaction (fun _ : Fin L ↦ Fin q) fun k ↦ (X k).val)
+    hHerm R (fun k ↦ ChainSupport.edist_le (X k)) (fun k ↦ (X k).property.card_le)
     (SimpleGraph.pathGraph_card_sphere_le_two L) b₀ hBudget S hA ℓ t
 
 section Graph

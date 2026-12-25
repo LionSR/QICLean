@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.RepresentationTheory.Invariants
-import QICLean.Representation.Character.Projector
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.RepresentationTheory.Invariants
+public import QICLean.Representation.Character.Projector
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # Group averaging, the operator `Δ`, and semi-regular representations
@@ -66,6 +69,8 @@ Changes: the two modules are merged.
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open Module LinearMap
 

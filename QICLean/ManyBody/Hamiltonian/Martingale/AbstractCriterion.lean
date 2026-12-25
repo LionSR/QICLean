@@ -3,10 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import QICLean.Init.EmptyIndex
 import QICLean.Spectral.Gap.EigenvalueGap
 import QICLean.Analysis.Projection.Geometry
 import QICLean.Analysis.Projection.TwoProjectionCompression
 import QICLean.Spectral.Gap.WeightedPositiveKernel
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Abstract martingale criterion (quadratic form → norm bound)
@@ -35,6 +40,8 @@ It also contains the following results.
 * `FrustrationFree.forall_hasEigenvalue_of_two_ground_projection_bounds`: a sharp comparison from
   two ground projections.
 -/
+
+@[expose] public section
 
 section AbstractCriterion
 
@@ -66,88 +73,33 @@ This is the operator-theoretic content of the Kastoryano–Lucia /
 Nachtergaele martingale method: once an anticommutator estimate for
 overlapping local ground spaces, together with a row-sum bound, produces the
 operator inequality \(H² ≥ γ H\) for the positive operator \(H\), the norm
-lower bound, and hence the spectral gap for eigenvectors of \(H\), follows by
-the spectral theorem. This lemma provides that final step.
+lower bound, and hence the spectral gap for eigenvectors of \(H\), follows.
+This lemma provides that final step. For \(v = H w\), positivity of \(H\) at
+\(v - γ w\) and the hypothesis at \(w\) give \(γ ‖v‖^2 ≤ \langle H v, v\rangle\).
 -/
 theorem spectralGap_of_martingale_of_finiteDimensional {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] {γ : ℝ} (hγ : 0 < γ)
     {H : E →ₗ[ℂ] E} (hH : H.IsPositive)
     (hOpIneq : ∀ v, γ * (⟪H v, v⟫_ℂ).re ≤ (⟪H v, H v⟫_ℂ).re) :
     ∀ v ∈ (LinearMap.ker H)ᗮ, γ * ‖v‖ ≤ ‖H v‖ := by
-  classical
-  -- Spectral setup: diagonalise the positive symmetric operator.
-  set n := Module.finrank ℂ E with hn_def
-  have hn : Module.finrank ℂ E = n := hn_def.symm
-  have hSym : H.IsSymmetric := hH.isSymmetric
-  set b := hSym.eigenvectorBasis hn with hb_def
-  set μ : Fin n → ℝ := hSym.eigenvalues hn with hμ_def
-  have hμ_nn : ∀ i, 0 ≤ μ i := fun i => hH.nonneg_eigenvalues hn i
-  have hHb : ∀ i, H (b i) = ((μ i : ℂ)) • b i := fun i =>
-    hSym.apply_eigenvectorBasis hn i
-  have hbb : ∀ i j : Fin n, ⟪b i, b j⟫_ℂ = if i = j then (1 : ℂ) else 0 :=
-    orthonormal_iff_ite.mp b.orthonormal
-  -- Apply the operator inequality to each eigenvector: \(γ μᵢ ≤ μᵢ²\).
-  have hμ_ineq : ∀ i, γ * μ i ≤ μ i * μ i := by
-    intro i
-    have key := hOpIneq (b i)
-    rw [hHb i] at key
-    have e1 : (⟪((μ i : ℂ)) • b i, b i⟫_ℂ).re = μ i := by
-      rw [inner_smul_left, hbb i i, ite_eq_left rfl, mul_one, Complex.conj_ofReal,
-          Complex.ofReal_re]
-    have e2 : (⟪((μ i : ℂ)) • b i, ((μ i : ℂ)) • b i⟫_ℂ).re = μ i * μ i := by
-      rw [inner_smul_left, inner_smul_right, hbb i i, ite_eq_left rfl, mul_one,
-          Complex.conj_ofReal, ← Complex.ofReal_mul, Complex.ofReal_re]
-    rw [e1, e2] at key
-    exact key
-  -- Combined with \(μᵢ ≥ 0\), this gives \(μᵢ = 0 ∨ γ ≤ μᵢ\) for each \(i\).
-  have hμ_alt : ∀ i, μ i = 0 ∨ γ ≤ μ i := by
-    intro i
-    rcases (hμ_nn i).lt_or_eq with hpos | hzero
-    · right
-      have := hμ_ineq i
-      have hpos' : 0 < μ i := hpos
-      nlinarith
-    · left; exact hzero.symm
-  -- Main argument on \(v ∈ (\ker H)^\perp\).
   intro v hv
-  -- Eigenvectors with zero eigenvalue lie in \(\ker H\), hence are orthogonal to \(v\).
-  have hker : ∀ i, μ i = 0 → b i ∈ LinearMap.ker H := by
-    intro i hi
-    rw [LinearMap.mem_ker, hHb i]
-    simp [hi]
-  have hv_perp : ∀ i, μ i = 0 → ⟪b i, v⟫_ℂ = 0 := fun i hi =>
-    Submodule.inner_right_of_mem_orthogonal (hker i hi) hv
-  -- Express \(‖v‖²\) and \(‖Hv‖²\) through the eigenvector basis.
-  have hv_sq : ‖v‖ ^ 2 = ∑ i, ‖(b.repr v) i‖ ^ 2 := by
-    have hiso := b.repr.norm_map v
-    rw [← hiso, EuclideanSpace.norm_sq_eq]
-  have hHv_sq : ‖H v‖ ^ 2 = ∑ i, (μ i) ^ 2 * ‖(b.repr v) i‖ ^ 2 := by
-    have hiso := b.repr.norm_map (H v)
-    rw [← hiso, EuclideanSpace.norm_sq_eq]
-    refine Finset.sum_congr rfl (fun i _ => ?_)
-    rw [hSym.eigenvectorBasis_apply_self_apply hn v i, norm_mul, mul_pow,
-        RCLike.norm_ofReal, sq_abs]
-  -- The quadratic-form bound \(γ² ‖v‖² ≤ ‖Hv‖²\) is now term-by-term.
-  have h_sq : γ ^ 2 * ‖v‖ ^ 2 ≤ ‖H v‖ ^ 2 := by
-    rw [hv_sq, hHv_sq, Finset.mul_sum]
-    refine Finset.sum_le_sum (fun i _ => ?_)
-    rcases hμ_alt i with hi | hi
-    · have h0 : (b.repr v) i = 0 := by
-        rw [b.repr_apply_apply]
-        exact hv_perp i hi
-      rw [h0, norm_zero]
-      simp
-    · have hγ_sq : γ ^ 2 ≤ (μ i) ^ 2 :=
-        pow_le_pow_left₀ hγ.le hi 2
-      have hnn : (0 : ℝ) ≤ ‖(b.repr v) i‖ ^ 2 := sq_nonneg _
-      exact mul_le_mul_of_nonneg_right hγ_sq hnn
-  -- Take square roots to conclude \(γ ‖v‖ ≤ ‖Hv‖\).
-  have h1 : (γ * ‖v‖) ^ 2 ≤ ‖H v‖ ^ 2 := by
-    rw [mul_pow]; exact h_sq
-  have h2 : 0 ≤ γ * ‖v‖ := mul_nonneg hγ.le (norm_nonneg v)
-  have h3 : 0 ≤ ‖H v‖ := norm_nonneg _
-  have hsqrt := Real.sqrt_le_sqrt h1
-  rwa [Real.sqrt_sq h2, Real.sqrt_sq h3] at hsqrt
+  rw [LinearMap.orthogonal_ker, hH.adjoint_eq] at hv
+  obtain ⟨w, rfl⟩ := hv
+  have hpos := hH.re_inner_nonneg_left (H w - (γ : ℂ) • w)
+  have hw := hOpIneq w
+  have hsym : ⟪H (H w), w⟫_ℂ = ⟪H w, H w⟫_ℂ := hH.isSymmetric (H w) w
+  have hn : (⟪H w, H w⟫_ℂ).re = ‖H w‖ ^ 2 := inner_self_eq_norm_sq (𝕜 := ℂ) (H w)
+  have hcs := (Complex.re_le_norm _).trans (norm_inner_le_norm (𝕜 := ℂ) (H (H w)) (H w))
+  simp only [map_sub, map_smul, inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,
+    Complex.conj_ofReal, hsym, RCLike.re_eq_complex_re, Complex.sub_re, Complex.re_ofReal_mul,
+    hn] at hpos
+  rw [hn] at hw
+  have hsq : γ * ‖H w‖ * ‖H w‖ ≤ ‖H (H w)‖ * ‖H w‖ := by
+    nlinarith [mul_le_mul_of_nonneg_left hw hγ.le]
+  rcases (norm_nonneg (H w)).eq_or_lt with h0 | h0
+  · rw [← h0, mul_zero]
+    exact norm_nonneg _
+  · exact le_of_mul_le_mul_right hsq h0
 
 /-- **Abstract martingale criterion, eigenvalue form.** If a positive operator \(H\) on a
 finite-dimensional complex Hilbert space satisfies \(γ ⟨v, H v⟩ ≤ ⟨H v, H v⟩\) for all \(v\),
@@ -279,7 +231,7 @@ private theorem sum_excitation_gap (U V : Submodule ℂ E) {c : ℝ} (hc : c < 1
       (⟪S.starProjection v, v⟫_ℂ).re := by
     rw [← S.inner_starProjection_left_eq_right, S.starProjection_eq_self_iff.mpr
       (S.starProjection_apply_mem v)]
-  nlinarith [hDiag Uᗮ, hDiag Vᗮ]
+  linarith [hDiag Uᗮ, hDiag Vᗮ]
 
 /-- If two ground spaces contain \(\ker H\), their projection defect is
 at most \(c<1\), and \(H\) dominates \(\kappa\) times the sum of their

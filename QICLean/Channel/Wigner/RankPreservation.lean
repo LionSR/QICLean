@@ -3,11 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+module
+
+public import QICLean.Channel.TransferMatrix.Basic
+public import QICLean.Algebra.Hermitian.CornerCompression
 import QICLean.Analysis.Support.PSDConeFace
+import QICLean.Analysis.TraceNorm.JordanSupport
 import QICLean.Channel.Wigner.RankPreserver
 import QICLean.Channel.Schwarz.PositiveMapProperties
-import QICLean.Channel.TransferMatrix.Basic
+import Aesop.Main
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Rank preservation from surjectivity on the positive-semidefinite cone
@@ -26,75 +31,21 @@ determines `rank(P)`.
 * `wolf_prop_3_6`: Wolf's full three-condition equivalence.
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder
 open Unitary
 
 variable {D : ℕ}
-
-private theorem Matrix.rank_sub_le_add_rank (A B : MatrixAlg D) :
-    (A - B).rank ≤ A.rank + B.rank := by
-  simp only [← Matrix.finrank_range_mulVecLin]
-  calc
-    Module.finrank ℂ (LinearMap.range (A - B).mulVecLin) ≤
-        Module.finrank ℂ ((LinearMap.range A.mulVecLin ⊔ LinearMap.range B.mulVecLin) :
-          Submodule ℂ (Fin D → ℂ)) := by
-      apply Submodule.finrank_mono
-      simpa [sub_eq_add_neg] using LinearMap.range_add_le A.mulVecLin (-B.mulVecLin)
-    _ ≤ Module.finrank ℂ (LinearMap.range A.mulVecLin) +
-        Module.finrank ℂ (LinearMap.range B.mulVecLin) :=
-      Submodule.finrank_add_le_finrank_add_finrank _ _
-
-private theorem Matrix.IsHermitian.rank_cfc
-    {H : MatrixAlg D} (hH : H.IsHermitian) (f : ℝ → ℝ) :
-    (hH.cfc f).rank = Fintype.card {i // f (hH.eigenvalues i) ≠ 0} := by
-  let U := hH.eigenvectorUnitary
-  have hU : IsUnit (U : MatrixAlg D).det := Matrix.UnitaryGroup.det_isUnit U
-  have hUh : IsUnit (star (U : MatrixAlg D)).det := by
-    simpa [Matrix.star_eq_conjTranspose, Matrix.det_conjTranspose] using hU.star
-  rw [Matrix.IsHermitian.cfc, conjStarAlgAut_apply]
-  rw [Matrix.rank_mul_eq_left_of_isUnit_det _ _ hUh]
-  rw [Matrix.rank_mul_eq_right_of_isUnit_det _ _ hU]
-  rw [Matrix.rank_diagonal]
-  simp
-
-private theorem Matrix.IsHermitian.posPart_eq_cfc
-    {H : MatrixAlg D} (hH : H.IsHermitian) :
-    H⁺ = hH.cfc (fun x ↦ x⁺) := by
-  rw [CFC.posPart_def, cfcₙ_eq_cfc, hH.cfc_eq]
-
-private theorem Matrix.IsHermitian.negPart_eq_cfc
-    {H : MatrixAlg D} (hH : H.IsHermitian) :
-    H⁻ = hH.cfc (fun x ↦ x⁻) := by
-  rw [CFC.negPart_def, cfcₙ_eq_cfc, hH.cfc_eq]
-
-private theorem Matrix.IsHermitian.rank_posPart_add_rank_negPart
-    {H : MatrixAlg D} (hH : H.IsHermitian) :
-    H⁺.rank + H⁻.rank = H.rank := by
-  rw [hH.posPart_eq_cfc, hH.negPart_eq_cfc, hH.rank_cfc, hH.rank_cfc,
-    hH.rank_eq_card_non_zero_eigs]
-  have hdisj : Disjoint
-      (fun i : Fin D => hH.eigenvalues i < 0)
-      (fun i : Fin D => 0 < hH.eigenvalues i) := by
-    rw [disjoint_iff]
-    ext i
-    simp only [Pi.inf_apply, inf_Prop_eq, Pi.bot_apply, Prop.bot_eq_false,
-      iff_false, not_and, not_lt]
-    exact fun h => h.le
-  have hcard := Fintype.card_subtype_or_disjoint
-    (fun i : Fin D => hH.eigenvalues i < 0)
-    (fun i : Fin D => 0 < hH.eigenvalues i) hdisj
-  simpa only [ne_eq, posPart_eq_zero, negPart_eq_zero, not_le, ne_iff_lt_or_gt,
-    gt_iff_lt, Nat.add_comm] using hcard.symm
 
 private theorem MapsPSDConeOnto.surjective
     {T : MatrixAlg D →ₗ[ℂ] MatrixAlg D} (hT : MapsPSDConeOnto T) :
     Function.Surjective T := by
   rw [← LinearMap.range_eq_top]
   apply top_unique
-  rw [← CStarAlgebra.span_nonneg (A := MatrixAlg D)]
-  rw [Submodule.span_le]
+  rw [← Matrix.span_posSemidef, Submodule.span_le]
   intro A hA
-  obtain ⟨X, _hX, hTX⟩ := hT.2 A (Matrix.nonneg_iff_posSemidef.mp hA)
+  obtain ⟨X, _hX, hTX⟩ := hT.2 A hA
   exact ⟨X, hTX⟩
 
 private theorem MapsPSDConeOnto.bijective
@@ -169,7 +120,7 @@ private theorem MapsPSDConeOnto.rank_le_of_isHermitian
     rwa [map_sub] at this
   calc
     (T H).rank = (T H⁺ - T H⁻).rank := congrArg Matrix.rank hmapdecomp
-    _ ≤ (T H⁺).rank + (T H⁻).rank := Matrix.rank_sub_le_add_rank _ _
+    _ ≤ (T H⁺).rank + (T H⁻).rank := Matrix.rank_sub_le _ _
     _ = H⁺.rank + H⁻.rank := by
       rw [hT.rank_eq_of_posSemidef (Matrix.nonneg_iff_posSemidef.mp (CFC.posPart_nonneg H)),
         hT.rank_eq_of_posSemidef (Matrix.nonneg_iff_posSemidef.mp (CFC.negPart_nonneg H))]
@@ -212,14 +163,14 @@ theorem wolf_prop_3_6
     exact hT.exists_isUnit_det_conj_or_transpose_of_preserves_hermitian_rank hRank
   tfae_have h31 : 3 → 1 := by
     rintro ⟨Y, hY, hconj | htranspose⟩
-    · have hT : T = unitaryConjLM Y := by
+    · have hT : T = singleKrausMap Y := by
         apply LinearMap.ext
         intro X
-        simpa only [unitaryConjLM_apply] using hconj X
+        simpa only [singleKrausMap_apply] using hconj X
       rw [hT]
       exact unitaryConjLM_mapsPSDConeOnto Y hY
     · have hT : T =
-          (unitaryConjLM Y).comp (Matrix.transposeLinearMapComplex (Fin D)) := by
+          (singleKrausMap Y).comp (Matrix.transposeLinearMapComplex (Fin D)) := by
         apply LinearMap.ext
         intro X
         change T X = Y * Xᵀ * Yᴴ

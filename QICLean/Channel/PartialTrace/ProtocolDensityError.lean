@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Dilation.ChronologicalGarbage
 import QICLean.Channel.PartialTrace.ProductReferenceDensityError
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 
 /-!
 # Error and normalization of the distributed protocol
@@ -33,9 +37,9 @@ not constructed here. Every final constant is an explicit expression in the supp
   contractions is at most the sum of the step errors.
 * `Matrix.norm_trajectory_le`: a chain of contractions does not increase the norm.
 * `Matrix.norm_protocol_sub_reference_le`: the `C L⁻¹⁷` vector error.
-* `Matrix.rectangularTraceNorm_protocol_density_sub_le`: `eq:protocol-density`.
+* `Matrix.traceNorm_protocol_density_sub_le`: `eq:protocol-density`.
 * `Matrix.protocol_norm_and_trace_deficit_le`: the retained norm and trace-deficit bounds.
-* `Matrix.rectangularTraceNorm_compressed_density_sub_le`: `eq:compressed-density`.
+* `Matrix.traceNorm_compressed_density_sub_le`: `eq:compressed-density`.
 
 ## References
 
@@ -48,6 +52,8 @@ Moved from TNLean, `TNLean/Algebra/ProtocolDensityError.lean` at commit `93356d7
 `namespace TNLean` to `namespace Matrix` to match `ProductReferenceDensityError.lean`,
 and dropped three unused hypotheses from `protocol_norm_and_trace_deficit_le`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -147,7 +153,7 @@ renormalization occurs, and `Ξ` may vanish.
 
 Source: *Polynomial PEPS approximation of gapped square-grid ground states* (Sept 24 2026),
 §8.1, `eq:reference-junk` and `eq:protocol-density`, `07-assembly.tex:18–51`. -/
-theorem rectangularTraceNorm_protocol_density_sub_le (S : (t : ℕ) → E t →ₗ[ℂ] E (t + 1))
+theorem traceNorm_protocol_density_sub_le (S : (t : ℕ) → E t →ₗ[ℂ] E (t + 1))
     (x r : (t : ℕ) → E t) {n L : ℕ} (hL : 1 ≤ L) {C_ch C_step C_hole : ℝ}
     (hC_step : 0 ≤ C_step) (hC_hole : 0 ≤ C_hole) (hn : (n : ℝ) ≤ C_ch * (L : ℝ) ^ 3)
     (hS : ∀ t < n, ∀ v, ‖S t v‖ ≤ ‖v‖) (hr₀ : ‖r 0‖ ≤ 1)
@@ -159,7 +165,7 @@ theorem rectangularTraceNorm_protocol_density_sub_le (S : (t : ℕ) → E t →�
     (href : K (r n) = euclideanTensorVector Ω Ξ) :
     ‖K (x n)‖ ≤ 1 ∧
       ‖K (x n) - euclideanTensorVector Ω Ξ‖ ≤ C_ch * C_step / (L : ℝ) ^ 17 ∧
-      rectangularTraceNorm
+      traceNorm
         (partialTraceRight (euclideanOuterProduct (K (x n)) (K (x n))) -
           euclideanOuterProduct Ω Ω) ≤
         (2 * (C_ch * C_step) + 2 * C_hole) / (L : ℝ) ^ 10 := by
@@ -176,7 +182,7 @@ theorem rectangularTraceNorm_protocol_density_sub_le (S : (t : ℕ) → E t →�
     exact norm_protocol_sub_reference_le S x r hL hC_step hn hS hx₀ hx hstep
   refine ⟨hΨ, herror, ?_⟩
   have hdensity :=
-    rectangularTraceNorm_partialTraceRight_sub_product_reference_le_of_norm_sub_le
+    traceNorm_partialTraceRight_sub_product_reference_le_of_norm_sub_le
       (K (x n)) Ω Ξ hΨ hΩ hΞ herror hlower
   have h17 := div_pow_le_div_pow (mul_nonneg hC_ch hC_step) hL (by norm_num : 10 ≤ 17)
   have h57 := div_pow_le_div_pow hC_hole hL (by norm_num : 10 ≤ 57)
@@ -218,14 +224,14 @@ theorem protocol_norm_and_trace_deficit_le (S : (t : ℕ) → E t →ₗ[ℂ] E 
     trace_deficit_partialTraceRight_le_of_product_reference (K (x n)) Ω Ξ hΩ herror hlower⟩
 
 /-- **The compressed density estimate.** Under the hypotheses of
-`rectangularTraceNorm_protocol_density_sub_le`, every operator `σ` within `C_comp L⁻⁵` of the
+`traceNorm_protocol_density_sub_le`, every operator `σ` within `C_comp L⁻⁵` of the
 actual physical density `Tr_private |Ψ⟩⟨Ψ|`, as produced by the compression theorem with
 accuracy `L⁻⁵`, satisfies `‖σ - |Ω⟩⟨Ω|‖₁ ≤ (C_comp + 2 C_ch C_step + 2 C_hole) L⁻⁵`. The
 operator `σ` need not be positive or Hermitian.
 
 Source: *Polynomial PEPS approximation of gapped square-grid ground states* (Sept 24 2026),
 §8.1, `eq:protocol-density` and `eq:compressed-density`, `07-assembly.tex:18–63`. -/
-theorem rectangularTraceNorm_compressed_density_sub_le
+theorem traceNorm_compressed_density_sub_le
     (S : (t : ℕ) → E t →ₗ[ℂ] E (t + 1))
     (x r : (t : ℕ) → E t) {n L : ℕ} (hL : 1 ≤ L) {C_ch C_step C_hole C_comp : ℝ}
     (hC_step : 0 ≤ C_step) (hC_hole : 0 ≤ C_hole) (hn : (n : ℝ) ≤ C_ch * (L : ℝ) ^ 3)
@@ -236,13 +242,13 @@ theorem rectangularTraceNorm_compressed_density_sub_le
     (Ξ : EuclideanSpace ℂ b) (hΩ : ‖Ω‖ = 1) (hΞ : ‖Ξ‖ ≤ 1)
     (hlower : 1 - C_hole / (L : ℝ) ^ 57 ≤ ‖Ξ‖)
     (href : K (r n) = euclideanTensorVector Ω Ξ) (σ : Matrix a a ℂ)
-    (hσ : rectangularTraceNorm
+    (hσ : traceNorm
       (σ - partialTraceRight (euclideanOuterProduct (K (x n)) (K (x n)))) ≤
         C_comp / (L : ℝ) ^ 5) :
-    rectangularTraceNorm (σ - euclideanOuterProduct Ω Ω) ≤
+    traceNorm (σ - euclideanOuterProduct Ω Ω) ≤
       (C_comp + 2 * (C_ch * C_step) + 2 * C_hole) / (L : ℝ) ^ 5 := by
   have hLpos : (0 : ℝ) < L := by exact_mod_cast hL
-  obtain ⟨-, -, hdensity⟩ := rectangularTraceNorm_protocol_density_sub_le S x r hL hC_step
+  obtain ⟨-, -, hdensity⟩ := traceNorm_protocol_density_sub_le S x r hL hC_step
     hC_hole hn hS hr₀ hx₀ hx hstep K Ω Ξ hΩ hΞ hlower href
   have hC_ch : 0 ≤ C_ch := by
     have h0 : (0 : ℝ) ≤ C_ch * (L : ℝ) ^ 3 := (Nat.cast_nonneg n).trans hn
@@ -250,11 +256,11 @@ theorem rectangularTraceNorm_compressed_density_sub_le
   have h10 := div_pow_le_div_pow
     (by positivity : 0 ≤ 2 * (C_ch * C_step) + 2 * C_hole) hL (by norm_num : 5 ≤ 10)
   calc
-    _ = rectangularTraceNorm
+    _ = traceNorm
         ((σ - partialTraceRight (euclideanOuterProduct (K (x n)) (K (x n)))) +
           (partialTraceRight (euclideanOuterProduct (K (x n)) (K (x n))) -
             euclideanOuterProduct Ω Ω)) := by rw [sub_add_sub_cancel]
-    _ ≤ _ := rectangularTraceNorm_add_le _ _
+    _ ≤ _ := traceNorm_add_le _ _
     _ ≤ C_comp / (L : ℝ) ^ 5 + (2 * (C_ch * C_step) + 2 * C_hole) / (L : ℝ) ^ 5 :=
       add_le_add hσ (hdensity.trans h10)
     _ = _ := by ring

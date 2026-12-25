@@ -3,13 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Sites.Lattice.Plane
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
-import QICLean.ManyBody.Dynamics.Interaction
 import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
 import QICLean.ManyBody.Hamiltonian.KernelGap
-import QICLean.ManyBody.Hamiltonian.Models
-import QICLean.ManyBody.Sites.Lattice.Plane
 import QICLean.Analysis.Support.ProjectionOrder
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Frustration-free interactions
@@ -44,9 +50,7 @@ complement.
 * `ManyBody.Interaction.zeroSpace_eq_groundSpace` — for positive semidefinite terms the zero
   space is the kernel of the Hamiltonian.
 * `ManyBody.Interaction.zeroVector_tfae` — for positive semidefinite terms, the readings of
-  zero energy of a vector are equivalent;
-  `ManyBody.Interaction.hamiltonian_mulVec_eq_zero_iff_mem_zeroSpace` is the case of terms
-  positive in the matrix order.
+  zero energy of a vector are equivalent.
 * `ManyBody.Interaction.mem_ker_toEuclideanLin_hamiltonian_iff` — for positive semidefinite
   terms, the kernel of the Hamiltonian is the common kernel of the operators of the terms.
 * `ManyBody.Interaction.isGapped_hamiltonian_zero_iff_inner` — the gap of a positive interaction
@@ -62,6 +66,8 @@ complement.
   definition for a translation-invariant chain, with the local minimum normalized to `0`.
 * Pérez-García, Verstraete, Wolf and Cirac, quant-ph/0608197, `MPSarchive.tex`, lines 311–326.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder MatrixOrder InnerProductSpace
@@ -186,7 +192,8 @@ theorem groundSpace_hamiltonian_eq_iInf (Φ : Interaction X T) {e : ι → ℝ}
     fun ψ hψ ↦ Φ.mem_groundSpace_hamiltonian (Submodule.mem_iInf _ |>.mp hψ)
   have hsum : (∑ i, (Φ.term i - (e i : ℂ) • 1)) *ᵥ WithLp.ofLp ψ = 0 := by
     rw [Finset.sum_sub_distrib, ← Finset.sum_smul, ← Complex.ofReal_sum, sub_mulVec,
-      smul_mulVec, one_mulVec, ← mem_groundSpace_iff_mulVec.mp hψ, hamiltonian, sub_self]
+      smul_mulVec, one_mulVec, ← mem_groundSpace_iff_mulVec.mp hψ,
+      LocalInteraction.hamiltonian, sub_self]
   have hk := PosSemidef.mulVec_eq_zero_of_sum_mulVec_eq_zero_of_mem
     (fun i _ ↦ Matrix.le_iff.mp (he i)) hsum (Finset.mem_univ k)
   rw [sub_mulVec, smul_mulVec, one_mulVec, sub_eq_zero] at hk
@@ -249,7 +256,7 @@ theorem hamiltonian_mulVec_eq_zero_iff {Φ : Interaction X T} (h : ∀ i, (Φ.te
     {ψ : Config X → ℂ} : Φ.hamiltonian *ᵥ ψ = 0 ↔ ∀ i, Φ.term i *ᵥ ψ = 0 := by
   refine ⟨fun hψ i ↦ PosSemidef.mulVec_eq_zero_of_sum_mulVec_eq_zero_of_mem
     (fun i _ ↦ h i) hψ (Finset.mem_univ i), fun hψ ↦ ?_⟩
-  simp [hamiltonian, sum_mulVec, hψ]
+  simp [LocalInteraction.hamiltonian, sum_mulVec, hψ]
 
 /-- Positive semidefinite terms have a positive semidefinite Hamiltonian. -/
 theorem posSemidef_hamiltonian {Φ : Interaction X T} (h : ∀ i, (Φ.term i).PosSemidef) :
@@ -301,13 +308,6 @@ theorem zeroVector_tfae {Φ : Interaction X T} (hΦ : ∀ i, (Φ.term i).PosSemi
   tfae_have 4 ↔ 5 := Iff.rfl
   tfae_have 4 ↔ 6 := by rw [groundSpace_zero, LinearMap.mem_ker]
   tfae_finish
-
-/-- **Zero energy for positive terms in the matrix order.** For terms `0 ≤ hᵢ`, the Hamiltonian
-annihilates `Ω` exactly when `Ω` lies in the zero space. -/
-theorem hamiltonian_mulVec_eq_zero_iff_mem_zeroSpace {Φ : Interaction X T}
-    (h0 : ∀ i, 0 ≤ Φ.term i) {Ω : EuclideanSpace ℂ (Config X)} :
-    Φ.hamiltonian *ᵥ WithLp.ofLp Ω = 0 ↔ Ω ∈ Φ.zeroSpace :=
-  (mem_zeroSpace_iff_hamiltonian_mulVec_eq_zero fun i ↦ nonneg_iff_posSemidef.mp (h0 i)).symm
 
 /-- For positive semidefinite terms, the Hamiltonian of an interaction annihilates a vector
 exactly when the operator of every term does. -/
@@ -420,7 +420,7 @@ theorem smul_sub_le_sum_supportProj (hff : IsFrustrationFreeGapped h J Δ Ω) (h
     ((Δ / J : ℝ) : ℂ) • (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤
       ∑ X, (hff.posSemidef X).supportProj := by
   have hsum : h.hamiltonian ≤ J • ∑ X, (hff.posSemidef X).supportProj := by
-    rw [ManyBody.Interaction.hamiltonian, Finset.smul_sum]
+    rw [ManyBody.LocalInteraction.hamiltonian, Finset.smul_sum]
     exact Finset.sum_le_sum fun X _ ↦ (hff.posSemidef X).le_smul_supportProj (hff.le_bound X)
   have h1 := (hff.gap hΔ).trans hsum
   have hJ' : (0 : ℝ) < J⁻¹ := inv_pos.mpr hJ

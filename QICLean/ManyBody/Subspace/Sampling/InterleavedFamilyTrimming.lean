@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Subspace.Trimming
+public import QICLean.ManyBody.Subspace.Sampling.CanonicalSamplingTrimmingMeasurable
 import QICLean.Analysis.Parameter.InterleavedTrimmingIteration
-import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
-import QICLean.ManyBody.Subspace.Trimming
-import QICLean.ManyBody.Subspace.TrimmingInvariance
-import QICLean.ManyBody.Subspace.Sampling.CanonicalSamplingTrimmingMeasurable
+import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
 import QICLean.Probability.Measurable.FiniteFamilyImageProjection
+import QICLean.Analysis.Subspace.FamilyImage
 
 /-!
 # Interleaved operator-family application and collective trimming
@@ -33,8 +35,8 @@ target `Ttilde`; (4) exit tolerance \(1 / 400\) so that transfer to `Graw` via L
 yields \(3 / 200 = 0.015\); (5) the corrected complex sphere-net exponent \(2 \dim \tilde T\)
 in random sampling (`docs/paper-gaps/alvv16_random_sampling_net_count.tex`); and
 (6) integer rounded round counts \(k = \lceil \log_B s \rceil\) or
-\(k = \lceil (\lceil \log_D s \rceil) / 2 \rceil\). The collective trimming constant
-\(2 \xi \sqrt{m b}\) from `docs/paper-gaps/alvv16_trimming_constant.tex` is also retained.
+\(k = \lceil (\lceil \log_D s \rceil) / 2 \rceil\). The collective trimming term
+is \(2 \xi \sqrt{m b}\).
 
 ## Main definitions
 
@@ -52,10 +54,11 @@ in random sampling (`docs/paper-gaps/alvv16_random_sampling_net_count.tex`); and
   `Entropy.measurable_projectionMatrix_familyTrimIterate`: canonical range identity and
   Borel measurability of the ambient orthogonal projection.
 * `Entropy.isCloseTo_prodExt_familyTrimStep_of_reference`,
-  `Entropy.isCloseTo_prodExt_familyTrimIterate_of_single_base`,
-  `Entropy.isCloseTo_prodExt_familyTrimIterate_of_tensor_decomposition_sharp`:
+  `Entropy.isCloseTo_prodExt_familyTrimIterate_of_single_base`:
   deterministic viability contraction to \(1 / 400\) for `Ttilde` and \(3 / 200\) for `Graw`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Module
 open scoped TensorProduct InnerProductSpace Matrix.Norms.L2Operator
@@ -288,7 +291,7 @@ theorem isCloseTo_prodExt_familyTrimStep_of_reference
     Submodule.IsCloseTo (Delta * delta / (1 - delta + Delta * delta) + a / 16)
       (Submodule.prodExt (familyTrimStep C xi m A U) β) Ttilde := by
   let f := Delta * delta / (1 - delta + Delta * delta)
-  have hden : 0 < 1 - delta + Delta * delta := by nlinarith [mul_nonneg hDelta0 hdelta0]
+  have hden : 0 < 1 - delta + Delta * delta := by linarith [mul_nonneg hDelta0 hdelta0]
   have hf0 : 0 ≤ f := by dsimp only [f]; positivity
   have hf1 : f ≤ 1 := by
     dsimp only [f]
@@ -369,71 +372,6 @@ theorem isCloseTo_prodExt_familyTrimIterate_of_single_base [Fintype ι]
     (finrank_familyTrimIterate_le C xi m A U k).trans
       (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hcard k))
   exact ⟨hTtilde, hGraw, hDim⟩
-
-/-- Specialization of `isCloseTo_prodExt_familyTrimIterate_of_single_base` to a
-tensor-decomposed approximate ground-state projector \(K = \sum_i A_i \otimes B_i\) acting
-on the transported target in \(\mathbb{C}^\sigma \otimes \mathbb{C}^\beta\), discharging
-the sharp error-reduction premise through `Submodule.IsViable.map_of_tensor_decomposition_sharp`.
-Supporting ALVV, arXiv:1602.08828v2, Lemma l:er, lines 597–622, and Figure fig:merge-prime,
-lines 1664–1673. -/
-theorem isCloseTo_prodExt_familyTrimIterate_of_tensor_decomposition_sharp
-    [DecidableEq β] [Fintype ι]
-    {B k s m bRef : ℕ} {Delta epsilonRef xi : ℝ}
-    {Graw Ttilde R : Submodule ℂ (EuclideanSpace ℂ ((∀ v, Fin (n v)) × β))}
-    (A : ι → EuclideanSpace ℂ (∀ v, Fin (n v)) →L[ℂ]
-      EuclideanSpace ℂ (∀ v, Fin (n v)))
-    (Bop : ι → EuclideanSpace ℂ β →L[ℂ] EuclideanSpace ℂ β)
-    (K : (EuclideanSpace ℂ (∀ v, Fin (n v)) ⊗[ℂ] EuclideanSpace ℂ β) →L[ℂ]
-      (EuclideanSpace ℂ (∀ v, Fin (n v)) ⊗[ℂ] EuclideanSpace ℂ β))
-    (hdec : K = ∑ i, TensorProduct.mapL (A i) (Bop i))
-    (hcard : Fintype.card ι ≤ B)
-    (hB : 2 ≤ B) (hk : 1 ≤ k) (hs : 1 ≤ s) (hBk : s ≤ B ^ k)
-    (hDelta0 : 0 ≤ Delta) (hDelta : (B : ℝ) ^ 6 * Delta ≤ 1 / 100000)
-    (hKT : ∀ t ∈ Ttilde.map
-      (Submodule.euclideanTensorEquiv (∀ v, Fin (n v)) β).toLinearEquiv.toLinearMap,
-      K t ∈ Ttilde.map
-        (Submodule.euclideanTensorEquiv (∀ v, Fin (n v)) β).toLinearEquiv.toLinearMap)
-    (hKTo : ∀ q ∈ (Ttilde.map
-      (Submodule.euclideanTensorEquiv (∀ v, Fin (n v)) β).toLinearEquiv.toLinearMap)ᗮ,
-      K q ∈ (Ttilde.map
-        (Submodule.euclideanTensorEquiv (∀ v, Fin (n v)) β).toLinearEquiv.toLinearMap)ᗮ)
-    (hlow : ∀ t ∈ Ttilde.map
-      (Submodule.euclideanTensorEquiv (∀ v, Fin (n v)) β).toLinearEquiv.toLinearMap,
-      ‖t‖ ≤ ‖K t‖)
-    (hhigh : ∀ q ∈ (Ttilde.map
-      (Submodule.euclideanTensorEquiv (∀ v, Fin (n v)) β).toLinearEquiv.toLinearMap)ᗮ,
-      ‖K q‖ ^ 2 ≤ Delta * ‖q‖ ^ 2)
-    (C : ℕ → Finset V) (hC : Monotone C) (hxi : 0 < xi)
-    (hepsilonRef0 : 0 ≤ epsilonRef)
-    (hepsilonRef : epsilonRef ≤ (3 / (32 * (B : ℝ) ^ (2 * k) * (s : ℝ))) ^ 2 / 16384)
-    (hTtildeRef : Submodule.IsCloseTo epsilonRef Ttilde R)
-    (hRefTtilde : Submodule.IsCloseTo epsilonRef R Ttilde)
-    (hRank : ∀ t ∈ R, ∀ j < m,
-      Matrix.schmidtRank (WithLp.ofLp (cutEnvVector (C j) t)) ≤ bRef)
-    (hbudget : xi * Real.sqrt ((m : ℝ) * (bRef : ℝ)) ≤
-      3 / (32 * (B : ℝ) ^ (2 * k) * (s : ℝ)) / 256)
-    (hTtildeRaw : Submodule.IsCloseTo (1 / 200) Ttilde Graw)
-    (U : Submodule ℂ (EuclideanSpace ℂ (∀ v, Fin (n v))))
-    (hU : Submodule.IsCloseTo (1 - 3 / (32 * (B : ℝ) ^ (2 * k) * (s : ℝ)))
-      (Submodule.prodExt U β) Ttilde) :
-    Submodule.IsCloseTo (1 / 400)
-      (Submodule.prodExt (familyTrimIterate C xi m A U k) β) Ttilde ∧
-    Submodule.IsCloseTo (3 / 200)
-      (Submodule.prodExt (familyTrimIterate C xi m A U k) β) Graw ∧
-    Module.finrank ℂ (familyTrimIterate C xi m A U k) ≤ B ^ k * Module.finrank ℂ U := by
-  have hA : ∀ delta, 0 ≤ delta → delta < 1 →
-      ∀ S : Submodule ℂ (EuclideanSpace ℂ (∀ v, Fin (n v))),
-      Submodule.IsCloseTo delta (Submodule.prodExt S β) Ttilde →
-      Submodule.IsCloseTo (Delta * delta / (1 - delta + Delta * delta))
-        (Submodule.prodExt (⨆ i, S.map (A i).toLinearMap) β) Ttilde := by
-    intro delta hdelta0 hdelta1 S hS
-    have hViable := (Submodule.isCloseTo_prodExt_iff_isViable S Ttilde).mp hS
-    have hMap := (hViable.map_of_tensor_decomposition_sharp A Bop hdec
-      hdelta0 hdelta1 hDelta0 hKT hKTo hlow hhigh).2
-    exact (Submodule.isCloseTo_prodExt_iff_isViable _ Ttilde).mpr hMap
-  exact isCloseTo_prodExt_familyTrimIterate_of_single_base A hcard hB hk hs hBk
-    hDelta0 hDelta hA C hC hxi hepsilonRef0 hepsilonRef hTtildeRef hRefTtilde
-    hRank hbudget hTtildeRaw U hU
 
 end DeterministicViability
 

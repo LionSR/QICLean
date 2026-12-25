@@ -3,10 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Isometry.RestoringOperators
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import QICLean.Analysis.Isometry.RestoringOperators
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Tactic.Abel
 import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Tactic.Abel
+import QICLean.Algebra.PartialTrace
+import Aesop.BuiltinRules
+import Aesop.Frontend.Tactic
+import Aesop.Main
 
 /-!
 # Column and adjoint identities for restoring operators
@@ -31,6 +37,8 @@ on the selected coordinates in the inverse-weight cancellation.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators Kronecker Matrix.Norms.L2Operator
@@ -378,17 +386,6 @@ theorem restoringGlobal_adjoint_error_eq [DecidableEq Z]
     (restoringCopy_isometry (Y := Y) (Z := Z) sBlank xBlank hs hx).dist_eq _ _
 
 
-private theorem kronecker_isStarProjection {A B : Type*} [Fintype A] [Fintype B]
-    {P : Matrix A A ℂ} {Q : Matrix B B ℂ}
-    (hP : IsStarProjection P) (hQ : IsStarProjection Q) : IsStarProjection (P ⊗ₖ Q) where
-  isIdempotentElem := by
-    change (P ⊗ₖ Q) * (P ⊗ₖ Q) = P ⊗ₖ Q
-    rw [← mul_kronecker_mul, hP.isIdempotentElem.eq, hQ.isIdempotentElem.eq]
-  isSelfAdjoint := by
-    change (P ⊗ₖ Q)ᴴ = P ⊗ₖ Q
-    rw [conjTranspose_kronecker, show Pᴴ = P from hP.isSelfAdjoint,
-      show Qᴴ = Q from hQ.isSelfAdjoint]
-
 private theorem projection_norm_apply_le {A : Type*} [Fintype A] [DecidableEq A]
     (P : Matrix A A ℂ) (hP : IsStarProjection P) (v : EuclideanSpace ℂ A) :
     ‖Matrix.toEuclideanCLM (n := A) (𝕜 := ℂ) P v‖ ≤ ‖v‖ := by
@@ -446,11 +443,11 @@ theorem restoringGlobal_adjoint_error_le [DecidableEq Y] [DecidableEq Z]
   let C := Q ⊗ₖ (1 : Matrix Z Z ℂ)
   have hP : IsStarProjection (restoringSelectedProjection E) :=
     ⟨restoringSelectedProjection_mul_self E, restoringSelectedProjection_isHermitian E⟩
-  have hA : IsStarProjection A := kronecker_isStarProjection
-    (kronecker_isStarProjection hP (.one _)) (.one _)
-  have hB : IsStarProjection B := kronecker_isStarProjection
-    (kronecker_isStarProjection (.one _) hT) (.one _)
-  have hC : IsStarProjection C := kronecker_isStarProjection hQ (.one _)
+  have hA : IsStarProjection A := Matrix.isStarProjection_kronecker
+    (Matrix.isStarProjection_kronecker hP (.one _)) (.one _)
+  have hB : IsStarProjection B := Matrix.isStarProjection_kronecker
+    (Matrix.isStarProjection_kronecker (.one _) hT) (.one _)
+  have hC : IsStarProjection C := Matrix.isStarProjection_kronecker hQ (.one _)
   have hABC : A * B * C = ((restoringSelectedProjection E ⊗ₖ T) * Q) ⊗ₖ
       (1 : Matrix Z Z ℂ) := by
     simp only [A, B, C, ← mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one]

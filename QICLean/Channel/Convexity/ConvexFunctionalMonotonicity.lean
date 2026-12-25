@@ -3,9 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Convex.Jensen
-import QICLean.Channel.Twirl.ComplementaryWeylTwirl
+module
+
+public import Mathlib.Analysis.Convex.Jensen
+public import QICLean.Channel.Twirl.ComplementaryWeylTwirl
+public import QICLean.Channel.Basic
 import QICLean.Channel.Dilation.EnvironmentDilation
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Channel.Dilation.Stinespring
 
 /-!
 # Convex functionals under quantum channels
@@ -27,6 +33,8 @@ dimension satisfies the three invariances but increases under the zero channel
 from dimension zero to dimension one. The partial-trace theorem allows an empty
 retained space, but requires a nonempty environment for its normalized identity.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder
 open Matrix
@@ -107,7 +115,7 @@ theorem weyl_average_eq_partialTraceRight {S C : Type} [Fintype S] [DecidableEq 
   let : NeZero (Fintype.card C) := ⟨Fintype.card_ne_zero⟩
   rw [Fintype.sum_prod_type, ← Complex.coe_smul, ← Complex.coe_smul]
   simp only [Complex.ofReal_inv, Complex.ofReal_pow, Complex.ofReal_natCast]
-  exact complementaryWeylTwirl_eq_partialTraceRight_kronecker e hζ M
+  exact sum_kronecker_one_reindexedWeyl_conj e hζ M
 
 include hF
 
@@ -154,7 +162,7 @@ factors. The permutations specify all tensor orders. This is Wolf's
 Theorem 2.5 in the rectangular form needed for Theorem 5.16. -/
 theorem exists_rectangular_unitary_dilation {α β : Type}
     [Fintype α] [DecidableEq α] [Nonempty α] [Fintype β] [DecidableEq β]
-    {T : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hT : IsKrausCPTP T) :
+    {T : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hT : IsChannel T) :
     ∃ (r : ℕ), Nonempty (Fin r) ∧
       ∃ (τ : Matrix (β × Fin r) (β × Fin r) ℂ), τ.PosSemidef ∧ τ.trace = 1 ∧
         ∃ U : unitaryGroup ((β × Fin r) × α) ℂ,
@@ -165,7 +173,7 @@ theorem exists_rectangular_unitary_dilation {α β : Type}
                   reindex (Equiv.prodComm α (β × Fin r))
                     (Equiv.prodComm α (β × Fin r)) (X ⊗ₖ τ) * Uᴴ)) := by
   classical
-  obtain ⟨r, K, hK, hnorm⟩ := hT
+  obtain ⟨r, K, hK, hnorm⟩ := hT.exists_kraus_normalized
   let V := stinespringV K
   have hV : Vᴴ * V = 1 := by rw [stinespringV_conjTranspose_mul, hnorm]
   have hC : Nonempty (β × Fin r) := by
@@ -233,7 +241,7 @@ the necessary positive-input boundary are documented in
 `docs/paper-gaps/wolf_ch5_monotonicity_domains.tex`. -/
 theorem map_le (hF : ConvexMatrixFunctional D F) {α β : Type}
     [Fintype α] [DecidableEq α] [Nonempty α] [Fintype β] [DecidableEq β]
-    {T : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hT : IsKrausCPTP T)
+    {T : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hT : IsChannel T)
     {A : MatrixTuple ι α} (hA : A ∈ D α) (hTA : (fun i => T (A i)) ∈ D β) :
     F β (fun i => T (A i)) ≤ F α A := by
   obtain ⟨r, hr, τ, hτ, htr, U, hU⟩ := exists_rectangular_unitary_dilation hT
@@ -258,7 +266,7 @@ theorem map_le (hF : ConvexMatrixFunctional D F) {α β : Type}
 theorem map_le_univ {F : MatrixTupleFunctional ι}
     (hF : ConvexMatrixFunctional (fun _ => Set.univ) F) {α β : Type}
     [Fintype α] [DecidableEq α] [Nonempty α] [Fintype β] [DecidableEq β]
-    {T : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hT : IsKrausCPTP T)
+    {T : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hT : IsChannel T)
     (A : MatrixTuple ι α) : F β (fun i => T (A i)) ≤ F α A :=
   hF.map_le hT (Set.mem_univ A) (Set.mem_univ _)
 

@@ -3,8 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.HopfProjectiveSpectrum
+module
+
+public import QICLean.Analysis.Real.HopfProjectiveSpectrum
 import QICLean.Analysis.Real.BirkhoffHopfSharpness
+import QICLean.Analysis.Real.BirkhoffContractionScalar
+import QICLean.Analysis.Real.BirkhoffOrderTransport
+import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
+import QICLean.Analysis.Real.BirkhoffProjectiveSegment
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 
 /-!
 # Sharp contraction of order oscillation
@@ -14,6 +21,8 @@ optimal when the interior reference vector may vary. A positive summand
 of the optimal mixture realizes the sharp lower bound for each output
 pair without an infinitesimal limit.
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 

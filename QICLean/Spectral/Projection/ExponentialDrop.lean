@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
+module
+
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
 import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
 import QICLean.Algebra.Matrix.MatrixAux
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
@@ -25,6 +27,8 @@ September 24, 2026, `07-comparators.tex`, lines 553–555. The actual physical
 label operator, its compatible spectral projection, the component's support
 and both merge moments are separate mathematical inputs to that estimate.
 -/
+
+@[expose] public section
 
 section
 
@@ -100,7 +104,7 @@ theorem spectralProjectionGE_exp_smul_sub_le {G H : Matrix n n ℂ}
   rw [hfun]
   refine R.posSemidef_hom hE fun p => ?_
   split_ifs with hg
-  · exact sub_nonneg.mpr (Real.exp_le_exp.mpr (by nlinarith [mul_nonneg ha hg]))
+  · exact sub_nonneg.mpr (Real.exp_le_exp.mpr (by linarith [mul_nonneg ha hg]))
   · simpa only [sub_zero] using (Real.exp_pos _).le
 
 /-- A supported positive trace weight may drop the nonnegative spectral term.
@@ -349,7 +353,7 @@ theorem IsHermitian.norm_exp_apply_eigenvector_le {B : Matrix n n ℂ}
         · simp [norm_smul, Real.norm_eq_abs]
         · exact ((ι D).le_opNorm y).trans
             (mul_le_mul_of_nonneg_right hC (norm_nonneg _))
-      _ ≤ (c / 2) * ‖y‖ := by nlinarith [norm_nonneg y]
+      _ ≤ (c / 2) * ‖y‖ := by nlinarith only [hsmall, norm_nonneg y]
   have hhigh : ‖ι Q y‖ ≤ (1 / 2 : ℝ) * ‖y‖ := by
     calc
       _ ≤ c⁻¹ * ‖ι B y‖ := hB.norm_highProjection_apply_le c hc y

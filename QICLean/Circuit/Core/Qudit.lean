@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.ComplexSqrt
-import QICLean.Algebra.Kronecker.MaximallyEntangled
-import QICLean.Channel.Twirl.WeylTwirl
-import QICLean.Circuit.Core.LocalGate
-import QICLean.Circuit.Gate.Controlled
+module
+
+public import QICLean.Analysis.Real.ComplexSqrt
+public import QICLean.Channel.Twirl.WeylTwirl
+public import QICLean.Circuit.Core.LocalGate
+public import QICLean.Circuit.Gate.Controlled
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # Registers of qudits and a gate set
@@ -46,6 +48,8 @@ controlled gate of the phase gate `R_k = diag(1, e^{2πi/2^k})`.
   `QuantumCircuit.Qubit.controlled_deferred_measurement` — the principle of deferred measurement
   for a control-diagonal gate `|0⟩⟨0| ⊗ 1 + |1⟩⟨1| ⊗ V`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Complex
 open scoped Kronecker
@@ -148,6 +152,15 @@ theorem hadamard_apply (y x : Fin 2) :
 
 theorem hadamard_mem_unitaryGroup : hadamard ∈ unitaryGroup (Fin 2) ℂ :=
   Qudit.fourier_mem_unitaryGroup 2
+
+theorem hadamard_conjTranspose : hadamardᴴ = hadamard := by
+  ext y x
+  rw [conjTranspose_apply, hadamard_apply, hadamard_apply]
+  simp [invSqrtTwo, invSqrt, mul_comm]
+
+theorem hadamard_mul_self : hadamard * hadamard = 1 := by
+  have h := Matrix.mem_unitaryGroup_iff.mp hadamard_mem_unitaryGroup
+  rwa [star_eq_conjTranspose, hadamard_conjTranspose] at h
 
 /-- The phase gate `R_k = diag(1, e^{2πi/2^k})`. -/
 noncomputable def phaseShift (k : ℕ) : Matrix (Fin 2) (Fin 2) ℂ :=

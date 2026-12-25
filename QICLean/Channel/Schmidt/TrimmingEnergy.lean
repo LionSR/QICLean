@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Schmidt.Trimming
 import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Channel.Schmidt.Trimming
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # The energy of a trimmed vector
@@ -59,6 +62,8 @@ with `2 √δ` in place of `2 √δ'` (line 355).  The formalized bound keeps
   lines 347–359; the isometry `U_v` and the left state, lines 409–417.
 -/
 
+@[expose] public section
+
 open scoped Matrix Kronecker InnerProductSpace ComplexOrder
 
 namespace Matrix
@@ -104,10 +109,10 @@ theorem PosSemidef.re_inner_toEuclideanLin_sq_le (hK : K.PosSemidef)
     change 0 ≤ (⟪x, T x⟫_ℂ).re + s * (⟪x, T y⟫_ℂ).re +
       (s * (⟪y, T x⟫_ℂ).re + s * (s * (⟪y, T y⟫_ℂ).re)) at h0
     rw [hyx] at h0
-    nlinarith
+    linarith
   have hd := discrim_le_zero hq
   rw [discrim] at hd
-  nlinarith
+  linarith
 
 /-- If `0 ≤ K ≤ 1`, then `|Re ⟨x, K y⟩| ≤ ‖x‖ ‖y‖`. -/
 theorem PosSemidef.abs_re_inner_toEuclideanLin_le (hK0 : K.PosSemidef)
@@ -354,7 +359,7 @@ theorem re_inner_leftApply_le (hP : IsTrimmingProjection ψ D P) {A : Matrix m m
   have h0 := hTH w₀
   have h1 := hTH w₁
   have hψH := hTH ψ
-  nlinarith
+  linarith
 
 /-- **The energy of the normalized trimmed vector** (corrected Lemma `l:2` of
 arXiv:1307.5143v1, algo53.tex, lines 347–359).  Under the hypotheses of
@@ -408,7 +413,7 @@ theorem re_inner_normalized_le_of_le_half (hP : IsTrimmingProjection ψ D P)
   have hpos : 0 < 1 - s ^ 2 := by linarith
   have hR : (δ + 2 * s) / (1 - s ^ 2) ≤ 2 * (δ + 2 * s) := by
     rw [div_le_iff₀ hpos]
-    nlinarith
+    nlinarith only [hδ, ht, hs]
   linarith
 
 /-! ### The trimmed mass -/
@@ -429,8 +434,8 @@ theorem norm_sub_leftApply_sq_le (hP : IsTrimmingProjection ψ D P) (hψ : ‖ψ
   have h1 : 1 - η ≤ ‖leftApply P ψ‖ := hη.trans hEY
   rcases le_or_gt 0 (1 - η) with h | h
   · have h2 : (1 - η) ^ 2 ≤ ‖leftApply P ψ‖ ^ 2 := pow_le_pow_left₀ h h1 2
-    nlinarith
-  · nlinarith [sq_nonneg ‖leftApply P ψ‖]
+    nlinarith only [hpyth, h2]
+  · linarith [sq_nonneg ‖leftApply P ψ‖]
 
 /-- **The corrected Lemma `l:2`** of arXiv:1307.5143v1, algo53.tex, lines 347–359, in
 terms of an overlap.  Under the hypotheses of

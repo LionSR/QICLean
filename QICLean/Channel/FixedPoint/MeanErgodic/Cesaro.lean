@@ -3,11 +3,13 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Channel.Basic
+public import Mathlib.Dynamics.BirkhoffSum.Average
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Channel.Basic
 import QICLean.Channel.Schwarz.PositiveMapProperties
-import Mathlib.Dynamics.BirkhoffSum.Average
 
 /-!
 # Fixed point existence via Cesàro means
@@ -16,8 +18,7 @@ This file proves that every positive trace-preserving linear map on `M_D(ℂ)`
 has a nonzero PSD fixed point, using the Cesàro mean / Markov-Kakutani argument.
 It also proves the positive fixed-point decomposition of Wolf Proposition 6.8.
 
-All Cesàro existence theorems use only positivity and trace preservation. Their
-earlier channel declarations are retained as direct specializations.
+All Cesàro existence theorems use only positivity and trace preservation.
 
 ## Main results
 
@@ -27,7 +28,6 @@ earlier channel declarations are retained as direct specializations.
   for a positive trace-preserving map
 * `IsPositiveMap.exists_fixed_density_of_preserves_compression`: existence of a
   stationary density matrix in an invariant compression
-* the corresponding `IsChannel` declarations: channel specializations
 * `IsPositiveMap.posPart_negPart_fixed_of_fixedPoint`: Wolf Proposition 6.8 for
   positive trace-preserving maps, using the four canonical positive parts.
 * `IsPositiveMap.exists_posSemidef_fixedPoints_decomposition`: existential form of
@@ -36,12 +36,13 @@ earlier channel declarations are retained as direct specializations.
   intermediate result.
 * `IsPositiveMap.posSemidef_parts_of_hermitian_fixedPoint`: existential compatibility
   form of the preceding theorem.
-* `IsChannel.posSemidef_parts_of_hermitian_fixedPoint`: the channel specialization.
 
 ## References
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 6][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix Finset
@@ -64,8 +65,7 @@ nonneg terms, each must be zero. Then `dotProduct_mulVec_zero_iff` gives
 `Y.mulVec eⱼ = 0` for all basis vectors, so `Y = 0`. -/
 private theorem psd_orthogonal_difference_eq_zero
     {A B Y : Matrix (Fin D) (Fin D) ℂ}
-    (hA : A.PosSemidef) (_hB : B.PosSemidef)
-    (_hAB : A * B = 0) (hBA : B * A = 0)
+    (hA : A.PosSemidef) (hBA : B * A = 0)
     (hAY : (A + Y).PosSemidef) (hBY : (B + Y).PosSemidef)
     (hY_tr : trace Y = 0) : Y = 0 := by
   -- Set up eigenbasis of A
@@ -203,7 +203,7 @@ theorem IsPositiveMap.posPart_negPart_fixed_of_hermitian_fixedPoint
   have hQ₂Y_psd : (Q₂ + Y).PosSemidef := hEQ₂_eq ▸ hEQ₂_psd
   -- Apply the key lemma: Y = 0
   have hY_zero : Y = 0 :=
-    psd_orthogonal_difference_eq_zero hQ₁_psd hQ₂_psd hQ₁Q₂ hQ₂Q₁ hQ₁Y_psd hQ₂Y_psd hY_tr
+    psd_orthogonal_difference_eq_zero hQ₁_psd hQ₂Q₁ hQ₁Y_psd hQ₂Y_psd hY_tr
   -- Therefore E(Q₁) = Q₁ and E(Q₂) = Q₂
   have hEQ₁ : E Q₁ = Q₁ := by rw [hEQ₁_eq, hY_zero, add_zero]
   have hEQ₂ : E Q₂ = Q₂ := by rw [hEQ₂_eq, hY_zero, add_zero]
@@ -290,18 +290,6 @@ theorem IsPositiveMap.posSemidef_parts_of_hermitian_fixedPoint
     Matrix.nonneg_iff_posSemidef.mp (CFC.negPart_nonneg X),
     (CFC.posPart_sub_negPart X hX_sa).symm, hpos, hneg⟩
 
-/-- Wolf Proposition 6.8 specialized to a completely positive
-trace-preserving map. -/
-theorem IsChannel.posSemidef_parts_of_hermitian_fixedPoint
-    (hE : IsChannel E)
-    {X : Matrix (Fin D) (Fin D) ℂ} (hX_herm : X.IsHermitian)
-    (hX_fix : E X = X) :
-    ∃ Q₁ Q₂ : Matrix (Fin D) (Fin D) ℂ,
-      Q₁.PosSemidef ∧ Q₂.PosSemidef ∧
-      X = Q₁ - Q₂ ∧ E Q₁ = Q₁ ∧ E Q₂ = Q₂ :=
-  IsPositiveMap.posSemidef_parts_of_hermitian_fixedPoint
-    E hE.cp.isPositiveMap hE.tp hX_herm hX_fix
-
 end FixedPointDecomposition
 
 /-! ## Cesàro mean existence of PSD fixed point -/
@@ -331,10 +319,10 @@ theorem cesaroMean_eq_birkhoffAverage
   congr 1
   apply Finset.sum_congr rfl
   intro n _
-  exact Module.End.pow_apply E n X
+  exact pow_apply_eq_iterate E n X
 
 /-- Key lemma: telescoping. `E(σ_N) - σ_N = (E^N(X) - X) / N`. -/
-theorem cesaroMean_telescope (X : Matrix (Fin D) (Fin D) ℂ) (N : ℕ) (_hN : 0 < N) :
+theorem cesaroMean_telescope (X : Matrix (Fin D) (Fin D) ℂ) (N : ℕ) :
     E (cesaroMean E X N) - cesaroMean E X N =
       (1 / (N : ℂ)) • ((E ^ N) X - X) := by
   simp only [cesaroMean_eq]
@@ -383,14 +371,6 @@ theorem IsPositiveMap.cesaroMean_mem_densityMatrices
       Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one, one_div]
     exact inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero N))
 
-/-- Channel specialization of
-`IsPositiveMap.cesaroMean_mem_densityMatrices`. -/
-theorem IsChannel.cesaroMean_mem_densityMatrices
-    (hE : IsChannel E) {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hρ : ρ ∈ densityMatrices D) :
-    ∀ N : ℕ, cesaroMean E ρ (N + 1) ∈ densityMatrices D :=
-  IsPositiveMap.cesaroMean_mem_densityMatrices (E := E) hE.pos hE.tp hρ
-
 /-- Any subsequential limit of the Cesàro means of a positive
 trace-preserving map is a density-matrix fixed point. -/
 theorem IsPositiveMap.cesaroMean_subseq_limit_fixedPoint
@@ -421,7 +401,7 @@ theorem IsPositiveMap.cesaroMean_subseq_limit_fixedPoint
   have h_telesc : ∀ k,
       E (cesaroMean E ρ (ψ k + 1)) - cesaroMean E ρ (ψ k + 1) =
         (1 / (((ψ k + 1 : ℕ) : ℂ))) • ((E ^ (ψ k + 1)) ρ - ρ) :=
-    fun k => cesaroMean_telescope E ρ (ψ k + 1) (Nat.succ_pos _)
+    fun k => cesaroMean_telescope E ρ (ψ k + 1)
   have h_rhs_zero : Filter.Tendsto
       (fun k => (1 / (((ψ k + 1 : ℕ) : ℂ))) • ((E ^ (ψ k + 1)) ρ - ρ))
       Filter.atTop (nhds 0) := by
@@ -441,18 +421,6 @@ theorem IsPositiveMap.cesaroMean_subseq_limit_fixedPoint
   have h_eq : E σ - σ = 0 :=
     tendsto_nhds_unique (h_diff.congr h_telesc) h_rhs_zero
   exact ⟨hσ_mem, sub_eq_zero.mp h_eq⟩
-
-/-- Channel specialization of
-`IsPositiveMap.cesaroMean_subseq_limit_fixedPoint`. -/
-theorem IsChannel.cesaroMean_subseq_limit_fixedPoint
-    (hE : IsChannel E) {ρ σ : Matrix (Fin D) (Fin D) ℂ}
-    (hρ : ρ ∈ densityMatrices D)
-    {ψ : ℕ → ℕ} (hψ_tendsto : Filter.Tendsto ψ Filter.atTop Filter.atTop)
-    (hσ_tendsto : Filter.Tendsto (fun k => cesaroMean E ρ (ψ k + 1))
-      Filter.atTop (nhds σ)) :
-    σ ∈ densityMatrices D ∧ E σ = σ :=
-  IsPositiveMap.cesaroMean_subseq_limit_fixedPoint
-    (E := E) hE.pos hE.tp hρ hψ_tendsto hσ_tendsto
 
 /-- **Existence of a PSD fixed point for positive trace-preserving maps**
 (Cesàro mean argument).
@@ -493,12 +461,6 @@ theorem IsPositiveMap.exists_posSemidef_fixedPoint
     rw [hρ_zero, Matrix.trace_zero (Fin D) ℂ] at htr
     exact zero_ne_one htr
   exact ⟨ρ, hρ_lim.1.1, hρ_ne, hρ_lim.2⟩
-
-/-- Channel specialization of `IsPositiveMap.exists_posSemidef_fixedPoint`. -/
-theorem IsChannel.exists_posSemidef_fixedPoint
-    (hE : IsChannel E) (hD : 0 < D) :
-    ∃ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.PosSemidef ∧ ρ ≠ 0 ∧ E ρ = ρ :=
-  IsPositiveMap.exists_posSemidef_fixedPoint (E := E) hE.pos hE.tp hD
 
 /-- A positive trace-preserving map preserving the compression `P M_D(ℂ) P`
 has a stationary density matrix supported in that compression. -/
@@ -563,17 +525,5 @@ theorem IsPositiveMap.exists_fixed_density_of_preserves_compression
     IsPositiveMap.cesaroMean_subseq_limit_fixedPoint (E := E) hE hTP hρ₀_mem
       hφ_mono.tendsto_atTop hρ_tendsto
   exact ⟨ρ, hρ_lim.1, hρ_corner, hρ_lim.2⟩
-
-/-- Channel specialization of
-`IsPositiveMap.exists_fixed_density_of_preserves_compression`. -/
-theorem IsChannel.exists_fixed_density_of_preserves_compression
-    (hE : IsChannel E) {P : Matrix (Fin D) (Fin D) ℂ}
-    (hP : IsOrthogonalProjection P) (hP_ne : P ≠ 0)
-    (hE_pres : ∀ X : Matrix (Fin D) (Fin D) ℂ,
-      P * E (P * X * P) * P = E (P * X * P)) :
-    ∃ ρ : Matrix (Fin D) (Fin D) ℂ, ρ ∈ densityMatrices D ∧
-      P * ρ * P = ρ ∧ E ρ = ρ :=
-  IsPositiveMap.exists_fixed_density_of_preserves_compression
-    (E := E) hE.pos hE.tp hP hP_ne hE_pres
 
 end CesaroMean

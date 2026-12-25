@@ -3,14 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Polynomial.Coeff
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Algebra.Polynomial.Basic
+public import QICLean.Init.EmptyIndex
 import Mathlib.Algebra.Order.Antidiag.Pi
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.Powerset
 import Mathlib.Data.Sym.Card
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Polynomial.Coeff
 
 /-!
 # Decorated crossing words, two-marker coefficients, and cardinality bounds
@@ -34,6 +37,8 @@ and square-rank count) and `TNLean/Algebra/TwoMarkerMiddleIndexCardinality.lean`
 at commit `3929edf5ee` (Apache-2.0). Changes: merged into `QICLean.Algebra.Word`
 and placed in `namespace WordMultiplicity`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -198,7 +203,6 @@ private theorem card_bounded_marker_runs_le (k m : ℕ) (hm : m ≤ k) :
   let R := {a : Fin (m + 1) → Fin (k + 1) // (∑ h, (a h).val) + m ≤ k}
   let C := ↥(Finset.piAntidiag (Finset.univ : Finset (Fin (m + 2))) (k - m))
   have hsum (a : R) : (∑ h, (a.val h).val) ≤ k - m := by
-    have ha := a.property
     omega
   let encode (a : R) : C :=
     ⟨Fin.cons (k - m - ∑ h, (a.val h).val) (fun h ↦ (a.val h).val), by
@@ -261,7 +265,6 @@ theorem card_twoMarkerMiddleIndex_two_binomial_le (k i j rU rV : ℕ) :
   · exact (card_twoMarkerMiddleIndex_marker_run_le k i j rU rV h).trans
       (marker_run_two_binomial_bound k i j rU rV)
   · let : IsEmpty (TwoMarkerMiddleIndex k i j rU rV) := ⟨fun p ↦ by
-      have hp := p.property.2.2
       omega⟩
     rw [Fintype.card_eq_zero]
     exact Nat.zero_le _

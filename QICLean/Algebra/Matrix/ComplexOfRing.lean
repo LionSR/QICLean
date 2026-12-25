@@ -3,11 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.NumberTheory.Zsqrtd.ToReal
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.NumberTheory.Zsqrtd.ToReal
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Tactic.NormNum.BigOperators
 
 /-!
 # Entrywise images of matrices over a ring embedded in the complex numbers
@@ -40,6 +44,8 @@ Changes: the declarations live in the namespace `Matrix` instead of `MPSTensor`,
 
 Moved from TNLean, `TNLean/MPS/Examples/Rings/Zsqrt2Ring.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -118,7 +124,7 @@ end Matrix
 
 section
 
-open scoped Matrix Kronecker
+open scoped Matrix
 
 /-- Two is not the square of an integer. -/
 theorem two_ne_int_mul_self (n : ℤ) : (2 : ℤ) ≠ n * n := by

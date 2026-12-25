@@ -3,12 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.SpinCover.Basic
-import QICLean.Channel.LorentzNormalForm.Basic
-import QICLean.Channel.LorentzNormalForm.QubitNormalForm
-import Mathlib.Algebra.Star.Module
-import Mathlib.GroupTheory.Abelianization.Defs
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+module
+
+public import QICLean.Algebra.Matrix.MinkowskiForm
+public import QICLean.Algebra.SpinCover.Basic
+public import QICLean.Channel.LorentzNormalForm.Basic
+public import QICLean.Channel.LorentzNormalForm.QubitNormalForm
+public import Mathlib.Algebra.Star.Module
+public import Mathlib.GroupTheory.Abelianization.Defs
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The spinor action on qubit Pauli coordinates
@@ -28,6 +32,8 @@ conjugating matrix is unitary.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Equations (2.41)--(2.44)]
 * `Notes/WolfNoteTexSource/ch02_representations.tex`, lines 1037--1081
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixGroups BigOperators ComplexOrder
 open Matrix Finset
@@ -83,40 +89,16 @@ theorem pauliMatrixOfMinkowski_isHermitian (x : MinkowskiSpace) :
 def minkowskiQuadratic (x : MinkowskiSpace) : ℝ :=
   x 0 ^ 2 - x 1 ^ 2 - x 2 ^ 2 - x 3 ^ 2
 
-/-- The Minkowski bilinear form with signature `(1, 3)` used in Wolf,
-Equation (2.42). -/
-def minkowskiBilinear (x y : MinkowskiSpace) : ℝ :=
-  x 0 * y 0 - x 1 * y 1 - x 2 * y 2 - x 3 * y 3
-
-/-- The diagonal matrix `η = diag(1, -1, -1, -1)` in Wolf,
-Equation (2.42). -/
-def minkowskiMetric : Matrix (Fin 4) (Fin 4) ℝ :=
-  diagonal fun i ↦ if i = 0 then 1 else -1
-
-theorem minkowskiQuadratic_eq_bilinear_self (x : MinkowskiSpace) :
-    minkowskiQuadratic x = minkowskiBilinear x x := by
-  simp [minkowskiQuadratic, minkowskiBilinear, pow_two]
-
-/-- The coordinate formula for the bilinear form in terms of `η`. -/
-theorem minkowskiBilinear_eq_dotProduct_metric_mulVec (x y : MinkowskiSpace) :
-    minkowskiBilinear x y = dotProduct x (minkowskiMetric *ᵥ y) := by
-  simp [minkowskiBilinear, minkowskiMetric, Matrix.mulVec, dotProduct,
-    Fin.sum_univ_four]
-  ring
+theorem minkowskiQuadratic_eq_minkowskiForm_self (x : MinkowskiSpace) :
+    minkowskiQuadratic x = Matrix.minkowskiForm x x := by
+  simp [minkowskiQuadratic, Matrix.minkowskiForm_eq, pow_two]
 
 /-- Polarization of the Minkowski determinant form. -/
-theorem minkowskiBilinear_polarization (x y : MinkowskiSpace) :
-    2 * minkowskiBilinear x y =
+theorem minkowskiForm_polarization (x y : MinkowskiSpace) :
+    2 * Matrix.minkowskiForm x y =
       minkowskiQuadratic (x + y) - minkowskiQuadratic x - minkowskiQuadratic y := by
-  simp only [minkowskiBilinear, minkowskiQuadratic, Pi.add_apply]
+  simp only [Matrix.minkowskiForm_eq, minkowskiQuadratic, Pi.add_apply]
   ring
-
-@[simp] theorem minkowskiMetric_mul_self :
-    minkowskiMetric * minkowskiMetric = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [minkowskiMetric, Matrix.mul_apply, Matrix.diagonal_apply,
-      Fin.sum_univ_four]
 
 /-- The determinant of a Hermitian qubit matrix is its Minkowski quadratic
 form, as stated immediately before Wolf, Equation (2.41). -/
@@ -174,26 +156,18 @@ theorem posSemidef_pauliMatrixOfMinkowski_iff (x : MinkowskiSpace) :
       have h₁nonpos : hM.eigenvalues 1 ≤ 0 := by
         by_contra h₁
         have h₁pos : 0 < hM.eigenvalues 1 := lt_of_not_ge h₁
-        nlinarith
-      nlinarith
+        nlinarith only [hx₀, hq, hsum, hprod, h₀neg]
+      linarith
     · by_contra hneg
       have h₁neg : hM.eigenvalues 1 < 0 := lt_of_not_ge hneg
       have h₀nonpos : hM.eigenvalues 0 ≤ 0 := by
         by_contra h₀
         have h₀pos : 0 < hM.eigenvalues 0 := lt_of_not_ge h₀
         nlinarith
-      nlinarith
+      linarith
 
 /-- The real vector space of Hermitian qubit matrices. -/
 abbrev HermitianQubitMatrix := selfAdjoint (Matrix (Fin 2) (Fin 2) ℂ)
-
-/-- The trace pairing of two Hermitian matrices is real. -/
-theorem trace_mul_eq_ofReal_re_of_isHermitian
-    {A B : Matrix (Fin 2) (Fin 2) ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian) :
-    (((A * B).trace).re : ℂ) = (A * B).trace := by
-  rw [← Complex.conj_eq_iff_re, starRingEnd_apply,
-    ← Matrix.trace_conjTranspose,
-    Matrix.conjTranspose_mul, hA.eq, hB.eq, Matrix.trace_mul_comm]
 
 /-- The `i`-th real Pauli coordinate
 `xᵢ = (1/2) tr(σᵢ M)` of a Hermitian qubit matrix. -/
@@ -216,7 +190,7 @@ theorem coe_pauliMinkowskiCoordinate (M : HermitianQubitMatrix) (i : Fin 4) :
     (pauliMinkowskiCoordinate M i : ℂ) =
       Matrix.trace (pauliMatrices i * (M : Matrix (Fin 2) (Fin 2) ℂ)) / 2 := by
   rw [pauliMinkowskiCoordinate, Complex.ofReal_div]
-  rw [trace_mul_eq_ofReal_re_of_isHermitian (pauliMatrices_isHermitian i) M.property]
+  rw [← (pauliMatrices_isHermitian i).trace_mul_eq_ofReal_re M.property]
   norm_num
 
 /-- Reassembling the real Pauli coordinates of a Hermitian qubit matrix
@@ -303,47 +277,48 @@ noncomputable def pauliMinkowskiEquiv :
 
 /-! ### Hermitian congruence and the spinor action -/
 
-private abbrev sl2InvMatrix (X : SL(2, ℂ)) : Matrix (Fin 2) (Fin 2) ℂ :=
-  (X⁻¹ : SL(2, ℂ)).1
+/-- The matrix of the inverse of `X ∈ SL(2,ℂ)`. -/
+abbrev sl2InvMatrix (X : SL(2, ℂ)) : Matrix (Fin 2) (Fin 2) ℂ :=
+  (X⁻¹ : SL(2, ℂ)).val
 
 /-- Congruence by `X ∈ SL(2,ℂ)` as a real-linear equivalence of Hermitian
 qubit matrices. This is Wolf, Equation (2.41), and is distinct from the
 three-dimensional adjoint action `SpinCover.pauliConjAd`. -/
 noncomputable def sl2CongruenceLinearEquiv (X : SL(2, ℂ)) :
     HermitianQubitMatrix ≃ₗ[ℝ] HermitianQubitMatrix where
-  toFun M := ⟨(X : Matrix (Fin 2) (Fin 2) ℂ) * M * X.1ᴴ,
-    Matrix.isHermitian_mul_mul_conjTranspose X.1 M.property⟩
+  toFun M := ⟨(X : Matrix (Fin 2) (Fin 2) ℂ) * M * X.valᴴ,
+    Matrix.isHermitian_mul_mul_conjTranspose X.val M.property⟩
   invFun M := ⟨sl2InvMatrix X * M * (sl2InvMatrix X)ᴴ,
     Matrix.isHermitian_mul_mul_conjTranspose (sl2InvMatrix X) M.property⟩
   left_inv M := by
     apply Subtype.ext
-    have hBA : sl2InvMatrix X * X.1 = 1 := by
+    have hBA : sl2InvMatrix X * X.val = 1 := by
       rw [sl2InvMatrix, Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_mul,
         Matrix.SpecialLinearGroup.det_coe, one_smul]
-    have hAhBh : X.1ᴴ * (sl2InvMatrix X)ᴴ = 1 := by
+    have hAhBh : X.valᴴ * (sl2InvMatrix X)ᴴ = 1 := by
       rw [← Matrix.conjTranspose_mul, hBA, Matrix.conjTranspose_one]
     change sl2InvMatrix X *
-      ((X : Matrix (Fin 2) (Fin 2) ℂ) * M * X.1ᴴ) * (sl2InvMatrix X)ᴴ = M
+      ((X : Matrix (Fin 2) (Fin 2) ℂ) * M * X.valᴴ) * (sl2InvMatrix X)ᴴ = M
     calc
       sl2InvMatrix X *
-          ((X : Matrix (Fin 2) (Fin 2) ℂ) * M * X.1ᴴ) * (sl2InvMatrix X)ᴴ =
-          (sl2InvMatrix X * X.1) * M *
-            (X.1ᴴ * (sl2InvMatrix X)ᴴ) := by simp only [Matrix.mul_assoc]
+          ((X : Matrix (Fin 2) (Fin 2) ℂ) * M * X.valᴴ) * (sl2InvMatrix X)ᴴ =
+          (sl2InvMatrix X * X.val) * M *
+            (X.valᴴ * (sl2InvMatrix X)ᴴ) := by simp only [Matrix.mul_assoc]
       _ = M := by rw [hBA, hAhBh, Matrix.one_mul, Matrix.mul_one]
   right_inv M := by
     apply Subtype.ext
-    have hAB : X.1 * sl2InvMatrix X = 1 := by
+    have hAB : X.val * sl2InvMatrix X = 1 := by
       rw [sl2InvMatrix, Matrix.SpecialLinearGroup.coe_inv, Matrix.mul_adjugate,
         Matrix.SpecialLinearGroup.det_coe, one_smul]
-    have hBhAh : (sl2InvMatrix X)ᴴ * X.1ᴴ = 1 := by
+    have hBhAh : (sl2InvMatrix X)ᴴ * X.valᴴ = 1 := by
       rw [← Matrix.conjTranspose_mul, hAB, Matrix.conjTranspose_one]
     change (X : Matrix (Fin 2) (Fin 2) ℂ) *
-      (sl2InvMatrix X * M * (sl2InvMatrix X)ᴴ) * X.1ᴴ = M
+      (sl2InvMatrix X * M * (sl2InvMatrix X)ᴴ) * X.valᴴ = M
     calc
       (X : Matrix (Fin 2) (Fin 2) ℂ) *
-          (sl2InvMatrix X * M * (sl2InvMatrix X)ᴴ) * X.1ᴴ =
-          (X.1 * sl2InvMatrix X) * M *
-            ((sl2InvMatrix X)ᴴ * X.1ᴴ) := by simp only [Matrix.mul_assoc]
+          (sl2InvMatrix X * M * (sl2InvMatrix X)ᴴ) * X.valᴴ =
+          (X.val * sl2InvMatrix X) * M *
+            ((sl2InvMatrix X)ᴴ * X.valᴴ) := by simp only [Matrix.mul_assoc]
       _ = M := by rw [hAB, hBhAh, Matrix.one_mul, Matrix.mul_one]
   map_add' M N := by
     apply Subtype.ext
@@ -374,12 +349,12 @@ equivalence. -/
 theorem pauliMatrixOfMinkowski_spinorMatrix_mulVec
     (X : SL(2, ℂ)) (x : MinkowskiSpace) :
     pauliMatrixOfMinkowski (spinorMatrix X *ᵥ x) =
-      X.1 * pauliMatrixOfMinkowski x * X.1ᴴ := by
+      X.val * pauliMatrixOfMinkowski x * X.valᴴ := by
   rw [spinorMatrix_mulVec]
   change pauliMatrixOfMinkowski
     (pauliMinkowskiCoordinate
-      ⟨X.1 * pauliMatrixOfMinkowski x * X.1ᴴ,
-        Matrix.isHermitian_mul_mul_conjTranspose X.1
+      ⟨X.val * pauliMatrixOfMinkowski x * X.valᴴ,
+        Matrix.isHermitian_mul_mul_conjTranspose X.val
           (pauliMatrixOfMinkowski_isHermitian x)⟩) = _
   exact pauliMatrixOfMinkowski_pauliMinkowskiCoordinate _
 
@@ -395,19 +370,19 @@ real part only records the codomain of `L(X)`. -/
 theorem spinorMatrix_apply (X : SL(2, ℂ)) (i j : Fin 4) :
     spinorMatrix X i j =
       (Matrix.trace (pauliMatrices i *
-        (X.1 * pauliMatrices j * X.1ᴴ))).re / 2 := by
+        (X.val * pauliMatrices j * X.valᴴ))).re / 2 := by
   rw [spinorMatrix, LinearMap.toMatrix'_apply]
   change pauliMinkowskiCoordinate
-    ⟨X.1 * pauliMatrixOfMinkowski (Pi.single j 1) * X.1ᴴ,
-      Matrix.isHermitian_mul_mul_conjTranspose X.1
+    ⟨X.val * pauliMatrixOfMinkowski (Pi.single j 1) * X.valᴴ,
+      Matrix.isHermitian_mul_mul_conjTranspose X.val
         (pauliMatrixOfMinkowski_isHermitian (Pi.single j 1))⟩ i = _
   simp only [pauliMinkowskiCoordinate, pauliMatrixOfMinkowski_single]
 
 /-- The time-time entry is one half of the squared Frobenius norm of `X`. -/
 theorem spinorMatrix_zero_zero (X : SL(2, ℂ)) :
     spinorMatrix X 0 0 =
-      (Complex.normSq (X.1 0 0) + Complex.normSq (X.1 0 1) +
-        Complex.normSq (X.1 1 0) + Complex.normSq (X.1 1 1)) / 2 := by
+      (Complex.normSq (X.val 0 0) + Complex.normSq (X.val 0 1) +
+        Complex.normSq (X.val 1 0) + Complex.normSq (X.val 1 1)) / 2 := by
   rw [spinorMatrix_apply]
   norm_num [pauliMatrices, Matrix.trace_fin_two, Matrix.mul_apply,
     Matrix.conjTranspose_apply, Matrix.vecMul_eq_sum, Fin.sum_univ_two,
@@ -419,18 +394,18 @@ Wolf, Equation (2.42). -/
 theorem spinorMatrix_zero_zero_pos (X : SL(2, ℂ)) :
     0 < spinorMatrix X 0 0 := by
   rw [spinorMatrix_zero_zero]
-  have hentry : X.1 0 0 ≠ 0 ∨ X.1 0 1 ≠ 0 ∨ X.1 1 0 ≠ 0 ∨ X.1 1 1 ≠ 0 := by
+  have hentry : X.val 0 0 ≠ 0 ∨ X.val 0 1 ≠ 0 ∨ X.val 1 0 ≠ 0 ∨ X.val 1 1 ≠ 0 := by
     by_contra h
     push Not at h
     rcases h with ⟨h₀₀, h₀₁, h₁₀, h₁₁⟩
-    have hdet := X.2
+    have hdet := X.property
     rw [Matrix.det_fin_two, h₀₀, h₀₁, h₁₀, h₁₁] at hdet
     norm_num at hdet
   rcases hentry with h | h | h | h
   all_goals
-    nlinarith [Complex.normSq_pos.mpr h,
-      Complex.normSq_nonneg (X.1 0 0), Complex.normSq_nonneg (X.1 0 1),
-      Complex.normSq_nonneg (X.1 1 0), Complex.normSq_nonneg (X.1 1 1)]
+    linarith [Complex.normSq_pos.mpr h,
+      Complex.normSq_nonneg (X.val 0 0), Complex.normSq_nonneg (X.val 0 1),
+      Complex.normSq_nonneg (X.val 1 0), Complex.normSq_nonneg (X.val 1 1)]
 
 /-- The spinor action preserves the Minkowski determinant form. This is the
 linear-isometry assertion following Wolf, Equation (2.41). -/
@@ -444,26 +419,26 @@ theorem spinorMatrix_preserves_minkowskiQuadratic
   norm_num
 
 /-- The spinor action preserves the polarized Minkowski bilinear form. -/
-theorem spinorMatrix_preserves_minkowskiBilinear
+theorem spinorMatrix_preserves_minkowskiForm
     (X : SL(2, ℂ)) (x y : MinkowskiSpace) :
-    minkowskiBilinear (spinorMatrix X *ᵥ x) (spinorMatrix X *ᵥ y) =
-      minkowskiBilinear x y := by
-  have hpolar := minkowskiBilinear_polarization
+    Matrix.minkowskiForm (spinorMatrix X *ᵥ x) (spinorMatrix X *ᵥ y) =
+      Matrix.minkowskiForm x y := by
+  have hpolar := minkowskiForm_polarization
     (spinorMatrix X *ᵥ x) (spinorMatrix X *ᵥ y)
   rw [← Matrix.mulVec_add] at hpolar
   rw [spinorMatrix_preserves_minkowskiQuadratic,
     spinorMatrix_preserves_minkowskiQuadratic,
     spinorMatrix_preserves_minkowskiQuadratic] at hpolar
-  nlinarith [minkowskiBilinear_polarization x y]
+  linarith [minkowskiForm_polarization x y]
 
 /-- The column-action form of Lorentz metric preservation. -/
 theorem spinorMatrix_transpose_mul_metric_mul (X : SL(2, ℂ)) :
     (spinorMatrix X)ᵀ * minkowskiMetric * spinorMatrix X = minkowskiMetric := by
   ext i j
-  have h := spinorMatrix_preserves_minkowskiBilinear X
+  have h := spinorMatrix_preserves_minkowskiForm X
     (Pi.single i 1) (Pi.single j 1)
   fin_cases i <;> fin_cases j <;>
-    simp [minkowskiBilinear, minkowskiMetric, Matrix.mul_apply, Matrix.mulVec,
+    simp [Matrix.minkowskiForm_eq, minkowskiMetric, Matrix.mul_apply,
       Matrix.diagonal_apply, Fin.sum_univ_four] at h ⊢ <;>
     linarith
 
@@ -474,7 +449,7 @@ theorem spinorMatrix_mem_futureCone_iff (X : SL(2, ℂ)) (x : MinkowskiSpace) :
   rw [← posSemidef_pauliMatrixOfMinkowski_iff,
     pauliMatrixOfMinkowski_spinorMatrix_mulVec,
     ← posSemidef_pauliMatrixOfMinkowski_iff]
-  have hX : IsUnit X.1 := by
+  have hX : IsUnit X.val := by
     rw [Matrix.isUnit_iff_isUnit_det, Matrix.SpecialLinearGroup.det_coe]
     exact isUnit_one
   simpa only [star_eq_conjTranspose] using
@@ -549,7 +524,7 @@ theorem spinorMatrix_det (X : SL(2, ℂ)) :
     rw [hperfect]
     exact Subgroup.mem_top X
   have hdetCharacter : detCharacter X = 1 :=
-    MonoidHom.mem_ker.mp (Abelianization.commutator_subset_ker detCharacter hmem)
+    MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker detCharacter hmem)
   rw [spinorMatrix, LinearMap.det_toMatrix']
   have hval := congrArg Units.val hdetCharacter
   simpa [detCharacter, spinorLinearEquivMap] using hval
@@ -565,38 +540,8 @@ that these are the only two points in every fibre. -/
 /-- Metric preservation in the row-action convention printed in Wolf,
 Equation (2.42): `L η Lᵀ = η`. -/
 theorem spinorMatrix_mul_metric_mul_transpose (X : SL(2, ℂ)) :
-    spinorMatrix X * minkowskiMetric * (spinorMatrix X)ᵀ = minkowskiMetric := by
-  let A := spinorMatrix X
-  let B := spinorMatrix X⁻¹
-  have hAB : A * B = 1 := by
-    change spinorMatrix X * spinorMatrix X⁻¹ = 1
-    rw [← spinorMatrix_mul]
-    simp
-  have hmetric : Aᵀ * minkowskiMetric * A = minkowskiMetric :=
-    spinorMatrix_transpose_mul_metric_mul X
-  have htranspose_metric : Aᵀ * minkowskiMetric = minkowskiMetric * B := by
-    calc
-      Aᵀ * minkowskiMetric = (Aᵀ * minkowskiMetric) * 1 := by rw [Matrix.mul_one]
-      _ = (Aᵀ * minkowskiMetric) * (A * B) := by rw [hAB]
-      _ = (Aᵀ * minkowskiMetric * A) * B := by
-        simp only [Matrix.mul_assoc]
-      _ = minkowskiMetric * B := by rw [hmetric]
-  have htranspose : Aᵀ = minkowskiMetric * B * minkowskiMetric := by
-    calc
-      Aᵀ = Aᵀ * 1 := by rw [Matrix.mul_one]
-      _ = Aᵀ * (minkowskiMetric * minkowskiMetric) := by
-        rw [minkowskiMetric_mul_self]
-      _ = (Aᵀ * minkowskiMetric) * minkowskiMetric := by
-        simp only [Matrix.mul_assoc]
-      _ = minkowskiMetric * B * minkowskiMetric := by rw [htranspose_metric]
-  change A * minkowskiMetric * Aᵀ = minkowskiMetric
-  rw [htranspose]
-  calc
-    A * minkowskiMetric * (minkowskiMetric * B * minkowskiMetric) =
-        A * (minkowskiMetric * minkowskiMetric) * B * minkowskiMetric := by
-      simp only [Matrix.mul_assoc]
-    _ = A * B * minkowskiMetric := by rw [minkowskiMetric_mul_self, Matrix.mul_one]
-    _ = minkowskiMetric := by rw [hAB, Matrix.one_mul]
+    spinorMatrix X * minkowskiMetric * (spinorMatrix X)ᵀ = minkowskiMetric :=
+  Matrix.transpose_mul_minkowskiMetric_mul_eq_iff.mp (spinorMatrix_transpose_mul_metric_mul X)
 
 /-- The three defining conditions of the special orthochronous Lorentz group
 printed in Wolf, Equation (2.42). -/
@@ -613,9 +558,6 @@ theorem spinorMatrix_isSpecialOrthochronousLorentz (X : SL(2, ℂ)) :
     spinorMatrix_zero_zero_pos X⟩
 
 /-! ### The filtered Pauli transfer matrix -/
-
-private abbrev QubitMap :=
-  Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ
 
 /-- The Pauli-basis transfer matrix `T̂` used in Wolf, Equation (2.43). -/
 noncomputable def pauliTransferMatrix (T : QubitMap) :
@@ -646,17 +588,17 @@ part in the trace formula. -/
 theorem coe_spinorMatrix_apply (X : SL(2, ℂ)) (i j : Fin 4) :
     (spinorMatrix X i j : ℂ) =
       Matrix.trace (pauliMatrices i *
-        (X.1 * pauliMatrices j * X.1ᴴ)) / 2 := by
+        (X.val * pauliMatrices j * X.valᴴ)) / 2 := by
   rw [spinorMatrix_apply, Complex.ofReal_div]
-  rw [trace_mul_eq_ofReal_re_of_isHermitian (pauliMatrices_isHermitian i)
-    (Matrix.isHermitian_mul_mul_conjTranspose X.1
+  rw [← (pauliMatrices_isHermitian i).trace_mul_eq_ofReal_re
+    (Matrix.isHermitian_mul_mul_conjTranspose X.val
       (pauliMatrices_isHermitian j))]
   norm_num
 
 /-- Congruence of a single Pauli matrix expands in the Pauli basis with the
 corresponding column of the spinor matrix. -/
 theorem sl2Congruence_pauli (X : SL(2, ℂ)) (j : Fin 4) :
-    X.1 * pauliMatrices j * X.1ᴴ =
+    X.val * pauliMatrices j * X.valᴴ =
       ∑ i : Fin 4, (spinorMatrix X i j : ℂ) • pauliMatrices i := by
   rw [← pauliMatrixOfMinkowski_single,
     ← pauliMatrixOfMinkowski_spinorMatrix_mulVec X (Pi.single j 1),
@@ -670,10 +612,10 @@ of the spinor matrix. This is the left bounded slice of Wolf,
 Equation (2.43). -/
 theorem pauliTransferEntry_unitaryConj_comp
     (X : SL(2, ℂ)) (T : QubitMap) (i j : Fin 4) :
-    pauliTransferEntry ((unitaryConjLM X.1).comp T) i j =
+    pauliTransferEntry ((singleKrausMap X.val).comp T) i j =
       ∑ k : Fin 4,
         (spinorMatrix X i k : ℂ) * pauliTransferEntry T k j := by
-  rw [pauliTransferEntry, LinearMap.comp_apply, unitaryConjLM_apply,
+  rw [pauliTransferEntry, LinearMap.comp_apply, singleKrausMap_apply,
     pauli_expansion_four (T (pauliMatrices j))]
   simp only [Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul,
     Matrix.trace_sum, Matrix.trace_smul, Finset.mul_sum]
@@ -687,10 +629,10 @@ column of the spinor matrix. This is the right bounded slice of Wolf,
 Equation (2.43). -/
 theorem pauliTransferEntry_comp_unitaryConj
     (T : QubitMap) (X : SL(2, ℂ)) (i j : Fin 4) :
-    pauliTransferEntry (T.comp (unitaryConjLM X.1)) i j =
+    pauliTransferEntry (T.comp (singleKrausMap X.val)) i j =
       ∑ k : Fin 4,
         pauliTransferEntry T i k * (spinorMatrix X k j : ℂ) := by
-  rw [pauliTransferEntry, LinearMap.comp_apply, unitaryConjLM_apply,
+  rw [pauliTransferEntry, LinearMap.comp_apply, singleKrausMap_apply,
     sl2Congruence_pauli]
   simp only [map_sum, LinearMap.map_smul, Matrix.mul_smul,
     Matrix.trace_sum, Matrix.trace_smul, Finset.mul_sum]
@@ -700,7 +642,7 @@ theorem pauliTransferEntry_comp_unitaryConj
 
 /-- Matrix form of the left bounded slice of Wolf, Equation (2.43). -/
 theorem pauliTransferMatrix_unitaryConj_comp (X : SL(2, ℂ)) (T : QubitMap) :
-    pauliTransferMatrix ((unitaryConjLM X.1).comp T) =
+    pauliTransferMatrix ((singleKrausMap X.val).comp T) =
       spinorMatrixComplex X * pauliTransferMatrix T := by
   ext i j
   simpa [pauliTransferMatrix, spinorMatrixComplex, Matrix.mul_apply] using
@@ -708,7 +650,7 @@ theorem pauliTransferMatrix_unitaryConj_comp (X : SL(2, ℂ)) (T : QubitMap) :
 
 /-- Matrix form of the right bounded slice of Wolf, Equation (2.43). -/
 theorem pauliTransferMatrix_comp_unitaryConj (T : QubitMap) (X : SL(2, ℂ)) :
-    pauliTransferMatrix (T.comp (unitaryConjLM X.1)) =
+    pauliTransferMatrix (T.comp (singleKrausMap X.val)) =
       pauliTransferMatrix T * spinorMatrixComplex X := by
   ext i j
   simpa [pauliTransferMatrix, spinorMatrixComplex, Matrix.mul_apply] using
@@ -719,13 +661,13 @@ theorem pauliTransferMatrix_comp_unitaryConj (T : QubitMap) (X : SL(2, ℂ)) :
 theorem pauliTransferMatrix_two_sided_filtering
     (X₂ : SL(2, ℂ)) (T : QubitMap) (X₁ : SL(2, ℂ)) :
     pauliTransferMatrix
-        ((unitaryConjLM X₂.1).comp (T.comp (unitaryConjLM X₁.1))) =
+        ((singleKrausMap X₂.val).comp (T.comp (singleKrausMap X₁.val))) =
       spinorMatrixComplex X₂ * pauliTransferMatrix T * spinorMatrixComplex X₁ := by
   calc
     pauliTransferMatrix
-        ((unitaryConjLM X₂.1).comp (T.comp (unitaryConjLM X₁.1))) =
+        ((singleKrausMap X₂.val).comp (T.comp (singleKrausMap X₁.val))) =
         spinorMatrixComplex X₂ *
-          pauliTransferMatrix (T.comp (unitaryConjLM X₁.1)) :=
+          pauliTransferMatrix (T.comp (singleKrausMap X₁.val)) :=
       pauliTransferMatrix_unitaryConj_comp X₂ _
     _ = spinorMatrixComplex X₂ *
         (pauliTransferMatrix T * spinorMatrixComplex X₁) := by
@@ -741,7 +683,7 @@ theorem coe_pauliTransferMatrixReal_of_preservesHermiticity
     (i j : Fin 4) :
     (pauliTransferMatrixReal T i j : ℂ) = pauliTransferMatrix T i j := by
   simp only [pauliTransferMatrixReal, pauliTransferMatrix, pauliTransferEntry]
-  rw [← trace_mul_eq_ofReal_re_of_isHermitian (pauliMatrices_isHermitian i)
+  rw [(pauliMatrices_isHermitian i).trace_mul_eq_ofReal_re
     (hT (pauliMatrices j) (pauliMatrices_isHermitian j))]
   norm_num
 
@@ -750,7 +692,7 @@ Equation (2.43). -/
 theorem pauliTransferMatrixReal_two_sided_filtering
     (X₂ : SL(2, ℂ)) (T : QubitMap) (X₁ : SL(2, ℂ)) :
     pauliTransferMatrixReal
-        ((unitaryConjLM X₂.1).comp (T.comp (unitaryConjLM X₁.1))) =
+        ((singleKrausMap X₂.val).comp (T.comp (singleKrausMap X₁.val))) =
       spinorMatrix X₂ * pauliTransferMatrixReal T * spinorMatrix X₁ := by
   ext i j
   have h := congrArg (fun M ↦ (M i j).re)
@@ -772,12 +714,6 @@ theorem pauliTransferMatrixReal_slFiltering
   rw [Phi₂.map_eq, Phi₁.map_eq]
   exact pauliTransferMatrixReal_two_sided_filtering Phi₂.toSL2 T Phi₁.toSL2
 
-/-- The spinor matrices form a monoid homomorphism. -/
-noncomputable def spinorMap : SL(2, ℂ) →* Matrix (Fin 4) (Fin 4) ℝ where
-  toFun := spinorMatrix
-  map_one' := spinorMatrix_one
-  map_mul' := spinorMatrix_mul
-
 /-! ### The kernel of the spinor action
 
 The two-to-one assertion after Wolf, Equation (2.42) (lines 1057--1059 of the
@@ -798,52 +734,52 @@ theorem spinorMatrix_eq_one_iff (X : SL(2, ℂ)) :
     spinorMatrix X = 1 ↔ X = 1 ∨ X = -1 := by
   constructor
   · intro h
-    have hconj : ∀ j : Fin 4, X.1 * pauliMatrices j * X.1ᴴ = pauliMatrices j := by
+    have hconj : ∀ j : Fin 4, X.val * pauliMatrices j * X.valᴴ = pauliMatrices j := by
       intro j
       have hx := pauliMatrixOfMinkowski_spinorMatrix_mulVec X (Pi.single j 1)
       rw [h, Matrix.one_mulVec, pauliMatrixOfMinkowski_single] at hx
       exact hx.symm
-    have hunit : X.1 * X.1ᴴ = 1 := by
+    have hunit : X.val * X.valᴴ = 1 := by
       have h0 := hconj 0
       rwa [pauliMatrices_zero, Matrix.mul_one] at h0
-    have hleft : (X⁻¹ : SL(2, ℂ)).1 * X.1 = 1 := by
+    have hleft : (X⁻¹ : SL(2, ℂ)).val * X.val = 1 := by
       rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
         Matrix.SpecialLinearGroup.coe_one]
-    have hunit' : X.1ᴴ * X.1 = 1 := by
-      have hu : X.1ᴴ = (X⁻¹ : SL(2, ℂ)).1 := by
-        calc X.1ᴴ = 1 * X.1ᴴ := (Matrix.one_mul _).symm
-        _ = ((X⁻¹ : SL(2, ℂ)).1 * X.1) * X.1ᴴ := by rw [hleft]
-        _ = (X⁻¹ : SL(2, ℂ)).1 * (X.1 * X.1ᴴ) := by rw [Matrix.mul_assoc]
-        _ = (X⁻¹ : SL(2, ℂ)).1 := by rw [hunit, Matrix.mul_one]
+    have hunit' : X.valᴴ * X.val = 1 := by
+      have hu : X.valᴴ = (X⁻¹ : SL(2, ℂ)).val := by
+        calc X.valᴴ = 1 * X.valᴴ := (Matrix.one_mul _).symm
+        _ = ((X⁻¹ : SL(2, ℂ)).val * X.val) * X.valᴴ := by rw [hleft]
+        _ = (X⁻¹ : SL(2, ℂ)).val * (X.val * X.valᴴ) := by rw [Matrix.mul_assoc]
+        _ = (X⁻¹ : SL(2, ℂ)).val := by rw [hunit, Matrix.mul_one]
       rw [hu]; exact hleft
-    have hcomm : ∀ j : Fin 4, X.1 * pauliMatrices j = pauliMatrices j * X.1 := by
+    have hcomm : ∀ j : Fin 4, X.val * pauliMatrices j = pauliMatrices j * X.val := by
       intro j
-      calc X.1 * pauliMatrices j
-          = (X.1 * pauliMatrices j * X.1ᴴ) * X.1 := by
+      calc X.val * pauliMatrices j
+          = (X.val * pauliMatrices j * X.valᴴ) * X.val := by
             rw [Matrix.mul_assoc, hunit', Matrix.mul_one]
-        _ = pauliMatrices j * X.1 := by rw [hconj j]
-    have h01 : X.1 0 1 = 0 := by
+        _ = pauliMatrices j * X.val := by rw [hconj j]
+    have h01 : X.val 0 1 = 0 := by
       have h01e := congrFun (congrFun (hcomm 3) 0) 1
       simp [pauliMatrices, Matrix.mul_apply, Fin.sum_univ_two] at h01e
       exact self_eq_neg.mp h01e.symm
-    have h10 : X.1 1 0 = 0 := by
+    have h10 : X.val 1 0 = 0 := by
       have h10e := congrFun (congrFun (hcomm 3) 1) 0
       simp only [pauliMatrices, Fin.isValue, Matrix.mul_apply, Matrix.of_apply,
         Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_fin_one, Fin.sum_univ_two,
         mul_one, Matrix.cons_val_one, mul_zero, add_zero, zero_mul, neg_mul, one_mul,
         zero_add] at h10e
       exact self_eq_neg.mp h10e
-    have hdiag : X.1 0 0 = X.1 1 1 := by
+    have hdiag : X.val 0 0 = X.val 1 1 := by
       have he := congrFun (congrFun (hcomm 1) 0) 1
       simp only [pauliMatrices, Fin.isValue, Matrix.mul_apply, Matrix.of_apply,
         Matrix.cons_val', Matrix.cons_val_one, Matrix.cons_val_fin_one, Fin.sum_univ_two,
         Matrix.cons_val_zero, mul_one, mul_zero, add_zero, zero_mul, one_mul, zero_add] at he
       exact he
-    have hdet : X.1 0 0 * X.1 0 0 = 1 := by
-      have hd := X.2
+    have hdet : X.val 0 0 * X.val 0 0 = 1 := by
+      have hd := X.property
       rw [Matrix.det_fin_two, h01, h10, ← hdiag] at hd
       simpa using hd
-    have hscalar : X.1 = (X.1 0 0) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+    have hscalar : X.val = (X.val 0 0) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
       ext a b
       fin_cases a <;> fin_cases b <;>
         simp [h01, h10, hdiag]

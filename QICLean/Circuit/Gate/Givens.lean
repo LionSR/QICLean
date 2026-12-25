@@ -3,7 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Circuit.Gate.TwoLevel
+module
+
+public import QICLean.Circuit.Gate.TwoLevel
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Complex.Trigonometric
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Decomposition of a unitary into two-level rotations and phases
@@ -20,6 +27,8 @@ in arXiv:2307.01696 (caption of Fig. 1).
 The declarations are ported from `TNLean/Circuit/Gates/Givens.lean` at commit
 `4150a33bacefe5ca311874b20cc4b90237fa447e` (Apache-2.0), with statements and names unchanged.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators ComplexConjugate
@@ -323,121 +332,71 @@ theorem isTwoLevelWord_of_fixesOutside :
     exact IsTwoLevelWord.one _
   | insert a T haT ih =>
     intro X hXu hXdet hXfix
+    rcases T.eq_empty_or_nonempty with rfl | ⟨b, hb⟩
+    · -- `X` is diagonal with one entry different from `1`, which is its determinant
+      have hdiag : X = diagonal fun x => X x x := by
+        ext x y
+        rw [diagonal_apply]
+        split_ifs with hxy
+        · rw [hxy]
+        · rw [hXfix x y (by by_cases hxa : x = a <;> grind), ite_eq_right hxy]
+      have hprod : ∏ x, X x x = X a a := Finset.prod_eq_single a
+        (fun x _ hxa => by simpa using hXfix x x (Or.inl (by simp [hxa]))) (by simp)
+      have haa : X a a = 1 := by rw [← hprod, ← det_diagonal, ← hdiag, hXdet]
+      have hX1 : X = 1 := fixesOutside_empty fun x y _ => by
+        by_cases h : x = a ∧ y = a
+        · rw [h.1, h.2, haa, ite_eq_left rfl]
+        · exact hXfix x y (by grind)
+      rw [hX1]
+      exact IsTwoLevelWord.one _
+    have hab : a ≠ b := fun h => haT (h ▸ hb)
     obtain ⟨W, hW, hWfix, hWX⟩ := exists_isTwoLevelWord_elim a X T haT
-    set Y := W * X with hY
-    have hWu := hW.mem_unitary
-    have hYu : Y ∈ unitary (Matrix ι ι ℂ) := Submonoid.mul_mem _ hWu hXu
-    have hYdet : Y.det = 1 := by rw [hY, det_mul, hW.det_eq_one, hXdet, one_mul]
-    have hYfix : FixesOutside (insert a T) Y := hWfix.mul hXfix
-    -- the column `a` of `Y` is `λ |a⟩`
-    have hcol : ∀ c, c ≠ a → Y c a = 0 := by
-      intro c hca
+    have hWXfix := hWfix.mul hXfix
+    -- the column `a` of `W * X` is `λ |a⟩` with `|λ| = 1`
+    have hcol : ∀ c, c ≠ a → (W * X) c a = 0 := fun c hca => by
       by_cases hc : c ∈ T
       · exact hWX c hc
-      · rw [hYfix c a (Or.inl (by simp [hca, hc])), ite_eq_right hca]
-    set lam := Y a a with hlam
-    have hYu' : Yᴴ * Y = 1 ∧ Y * Yᴴ = 1 := Unitary.mem_iff.mp hYu
+      · rw [hWXfix c a (Or.inl (by simp [hca, hc])), ite_eq_right hca]
+    obtain ⟨lam, hlam⟩ : ∃ lam, (W * X) a a = lam := ⟨_, rfl⟩
     have hlam1 : star lam * lam = 1 := by
-      have h := congrFun (congrFun hYu'.1 a) a
-      rw [Matrix.mul_apply, one_apply_eq, Finset.sum_eq_single a] at h
-      · simpa [conjTranspose_apply] using h
-      · intro c _ hca; simp [conjTranspose_apply, hcol c hca]
-      · simp
-    have hrow : ∀ c, c ≠ a → Y a c = 0 := by
-      intro c hca
-      have h := congrFun (congrFun hYu'.1 a) c
-      rw [Matrix.mul_apply, one_apply_ne (Ne.symm hca), Finset.sum_eq_single a] at h
-      · simp only [conjTranspose_apply] at h
-        have hl0 : star lam ≠ 0 := fun h0 => by
-          rw [h0, zero_mul] at hlam1; exact zero_ne_one hlam1
-        exact (mul_eq_zero.mp h).resolve_left hl0
-      · intro k _ hka; simp [conjTranspose_apply, hcol k hka]
-      · simp
-    have hlamn : ‖lam‖ = 1 := by
-      have h : (‖lam‖ : ℂ) ^ 2 = 1 := by
-        rw [← Complex.conj_mul', ← hlam1]; rfl
-      exact_mod_cast (pow_eq_one_iff_of_nonneg (norm_nonneg lam) two_ne_zero).mp
-        (by exact_mod_cast h)
-    have hXW : X = Wᴴ * Y := by
-      rw [hY, ← Matrix.mul_assoc, (show Wᴴ * W = 1 from (Unitary.mem_iff.mp hWu).1),
+      have h := congrFun₂ (Unitary.mem_iff.mp (Submonoid.mul_mem _ hW.mem_unitary hXu)).1 a a
+      rw [star_eq_conjTranspose, Matrix.mul_apply, one_apply_eq, Finset.sum_eq_single a
+        (fun c _ hca => by rw [hcol c hca, mul_zero]) (by simp), conjTranspose_apply, hlam] at h
+      exact h
+    have hlamn : ‖star lam‖ = 1 := by
+      have h := congrArg norm hlam1
+      rw [norm_mul, norm_star, norm_one] at h
+      rw [norm_star]; nlinarith [norm_nonneg lam]
+    -- a phase on the pair `{a, b}` makes this column `|a⟩`, hence also the row `a`
+    have hV : IsTwoLevelWord (1 + 2 * T.card) (twoLevel a b (diagTwo (star lam)) * W) :=
+      (IsTwoLevelWord.single hab (Or.inr ⟨star lam, hlamn, rfl⟩)).mul hW
+    have hZfix := ((fixesOutside_twoLevel a b (diagTwo (star lam))).mono
+      (T' := insert a T) (by simp [Finset.insert_subset_iff, hb])).mul hWXfix
+    have hZcol : ∀ c, (twoLevel a b (diagTwo (star lam)) * (W * X)) c a =
+        if c = a then 1 else 0 := fun c => by
+      rw [twoLevel_mul_apply hab, hlam, hcol b hab.symm]
+      by_cases hca : c = a
+      · simpa [hca, diagTwo] using hlam1
+      · by_cases hcb : c = b <;> simp [hca, hcb, hab.symm, diagTwo, hcol]
+    rw [← Matrix.mul_assoc] at hZfix hZcol
+    generalize twoLevel a b (diagTwo (star lam)) * W = V at hV hZfix hZcol
+    have hZu : V * X ∈ unitary (Matrix ι ι ℂ) := Submonoid.mul_mem _ hV.mem_unitary hXu
+    have hZrow : ∀ c, (V * X) a c = if a = c then 1 else 0 := fun c => by
+      have h := congrFun₂ (Unitary.mem_iff.mp hZu).1 a c
+      rw [star_eq_conjTranspose, Matrix.mul_apply, Matrix.one_apply] at h
+      simpa [conjTranspose_apply, hZcol] using h
+    have hZT : FixesOutside T (V * X) := fun x y hxy => by
+      by_cases hx : x = a
+      · rw [hx, hZrow]
+      · by_cases hy : y = a
+        · rw [hy, hZcol]
+        · exact hZfix x y (by simpa [hx, hy] using hxy)
+    have hXV : X = Vᴴ * (V * X) := by
+      rw [← Matrix.mul_assoc, show Vᴴ * V = 1 from (Unitary.mem_iff.mp hV.mem_unitary).1,
         Matrix.one_mul]
-    rcases T.eq_empty_or_nonempty with rfl | ⟨b, hb⟩
-    · -- `Y` is the identity
-      have hY1 : Y = 1 := by
-        have hdiag : Y = diagonal fun x => if x = a then lam else 1 := by
-          ext x y
-          rw [diagonal_apply]
-          by_cases hxy : x = y
-          · subst hxy
-            by_cases hxa : x = a
-            · subst hxa; simp [hlam]
-            · rw [hYfix x x (Or.inl (by simp [hxa])), ite_eq_left rfl, ite_eq_left rfl,
-                ite_eq_right hxa]
-          · rw [ite_eq_right hxy]
-            by_cases hxa : x = a
-            · subst hxa; exact hrow y (Ne.symm hxy)
-            · rw [hYfix x y (Or.inl (by simp [hxa])), ite_eq_right hxy]
-        have hl : lam = 1 := by
-          rw [← hYdet, hdiag, det_diagonal, Finset.prod_eq_single a]
-          · simp
-          · intro x _ hxa; rw [ite_eq_right hxa]
-          · simp
-        rw [hdiag, hl]
-        simp
-      rw [hXW, hY1, Matrix.mul_one]
-      exact hW.conjTranspose.mono (by simp)
-    · have hab : a ≠ b := fun h => haT (h ▸ hb)
-      set G := twoLevel a b (diagTwo (star lam)) with hG
-      have hGspec : IsSpecialTwo (diagTwo (star lam)) :=
-        Or.inr ⟨star lam, by simpa using hlamn, rfl⟩
-      have hGu : G ∈ unitary (Matrix ι ι ℂ) := twoLevel_mem_unitary hab hGspec.mem_unitary
-      set Z := G * Y with hZ
-      have hZu : Z ∈ unitary (Matrix ι ι ℂ) := Submonoid.mul_mem _ hGu hYu
-      have hZdet : Z.det = 1 := by
-        rw [hZ, det_mul, det_twoLevel hab, hGspec.det_eq_one, hYdet, one_mul]
-      have hZfix : FixesOutside T Z := by
-        intro x y hxy
-        rw [hZ, twoLevel_mul_apply hab]
-        simp only [diagTwo, of_apply, cons_val', cons_val_zero, cons_val_one,
-          empty_val', cons_val_fin_one, zero_mul, add_zero, zero_add]
-        by_cases hxa : x = a
-        · subst hxa
-          rw [ite_eq_left rfl]
-          by_cases hya : y = x
-          · subst hya; rw [ite_eq_left rfl, ← hlam]; exact hlam1
-          · rw [hrow y hya, mul_zero, ite_eq_right (Ne.symm hya)]
-        · rw [ite_eq_right hxa]
-          by_cases hxb : x = b
-          · subst hxb
-            rw [ite_eq_left rfl]
-            by_cases hya : y = a
-            · subst hya; rw [hcol x hxa, mul_zero, ite_eq_right hxa]
-            · rcases hxy with hx | hy
-              · exact absurd hb hx
-              · rw [hYfix x y (Or.inr (by simp [hya, hy])),
-                  ite_eq_right (by rintro rfl; contradiction)]
-                simp
-          · rw [ite_eq_right hxb]
-            rcases hxy with hx | hy
-            · exact hYfix x y (Or.inl (by simp [hxa, hx]))
-            · by_cases hya : y = a
-              · subst hya; rw [hcol x hxa, ite_eq_right hxa]
-              · exact hYfix x y (Or.inr (by simp [hya, hy]))
-      have hZw := ih Z hZu hZdet hZfix
-      have hYZ : Y = twoLevel a b (diagTwo lam) * Z := by
-        have hGG : twoLevel a b (diagTwo lam) * G = 1 := by
-          rw [hG, twoLevel_mul hab]
-          have : diagTwo lam * diagTwo (star lam) = 1 := by
-            have h' : lam * (starRingEnd ℂ) lam = 1 := by rw [mul_comm]; exact hlam1
-            have h'' : (starRingEnd ℂ) lam * lam = 1 := hlam1
-            ext i j; fin_cases i <;> fin_cases j <;>
-              simp [diagTwo, Matrix.mul_apply, Fin.sum_univ_two, h', h'']
-          rw [this, twoLevel_one]
-        rw [hZ, ← Matrix.mul_assoc, hGG, Matrix.one_mul]
-      rw [hXW, hYZ, ← Matrix.mul_assoc, Finset.card_insert_of_notMem haT]
-      have hlamspec : IsSpecialTwo (diagTwo lam) := Or.inr ⟨lam, hlamn, rfl⟩
-      refine ((hW.conjTranspose.mul (IsTwoLevelWord.single hab hlamspec)).mul hZw).mono ?_
-      nlinarith
+    rw [hXV, Finset.card_insert_of_notMem haT]
+    refine (hV.conjTranspose.mul (ih _ hZu ?_ hZT)).mono (by linarith)
+    rw [det_mul, hV.det_eq_one, hXdet, one_mul]
 
 /-- **Givens decomposition of a special unitary.** Every unitary `X` on `ℂ^ι` with
 `det X = 1` is a product of at most `3 (card ι)²` two-level rotations and phases. -/

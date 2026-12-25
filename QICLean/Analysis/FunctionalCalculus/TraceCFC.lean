@@ -3,10 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Init.EmptyIndex
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # Trace of the continuous functional calculus on a Hermitian matrix
@@ -30,7 +38,10 @@ by `Matrix.PosSemidef.trace_eq_zero_iff` in Mathlib.
 * `Matrix.IsHermitian.integrable_cfc_of_eigenvalues`,
   `Matrix.IsHermitian.cfc_integral_of_eigenvalues`: integrating functional calculus on a finite
   spectrum.
+* `Matrix.PosSemidef.sqrt_eq_cfc_real_sqrt`: the two forms of the positive square root agree.
 -/
+
+@[expose] public section
 
 section TraceCFC
 
@@ -216,3 +227,40 @@ end Matrix.IsHermitian
 end
 
 end MatrixCFCIntegral
+
+section TraceExponential
+
+open scoped Matrix.Norms.L2Operator
+
+namespace Matrix
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- The trace of the exponential of a Hermitian matrix is the sum of the exponentials of its
+eigenvalues. -/
+theorem IsHermitian.re_trace_exp_eq_sum {A : Matrix ι ι ℂ} (hA : A.IsHermitian) :
+    (NormedSpace.exp A).trace.re = ∑ i, Real.exp (hA.eigenvalues i) := by
+  rw [← CFC.real_exp_eq_normedSpace_exp hA.isSelfAdjoint, hA.cfc_eq]
+  exact hA.trace_cfc_eq_sum_re Real.exp
+
+/-- The trace of the exponential of a Hermitian matrix has nonnegative real part. -/
+theorem IsHermitian.re_trace_exp_nonneg {A : Matrix ι ι ℂ} (hA : A.IsHermitian) :
+    0 ≤ (NormedSpace.exp A).trace.re := by
+  rw [hA.re_trace_exp_eq_sum]
+  exact Finset.sum_nonneg fun i _ ↦ (Real.exp_pos _).le
+
+end Matrix
+
+end TraceExponential
+
+section SquareRoot
+
+open scoped ComplexOrder MatrixOrder Matrix.Norms.L2Operator
+
+/-- The continuous-functional-calculus square root of a positive-semidefinite
+matrix agrees with the Hermitian functional calculus applied to `Real.sqrt`. -/
+theorem Matrix.PosSemidef.sqrt_eq_cfc_real_sqrt {n : Type*} [Fintype n] [DecidableEq n]
+    {H : Matrix n n ℂ} (hH : H.PosSemidef) : CFC.sqrt H = hH.isHermitian.cfc Real.sqrt := by
+  rw [CFC.sqrt_eq_real_sqrt H hH.nonneg, cfcₙ_eq_cfc, hH.isHermitian.cfc_eq]
+
+end SquareRoot

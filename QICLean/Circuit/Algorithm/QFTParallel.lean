@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Algorithm.QFT
+module
+
+public import QICLean.Circuit.Algorithm.QFT
+public import QICLean.Circuit.Core.Parallel
+import QICLean.Circuit.Core.Seq
 
 /-!
 # The quantum Fourier transform in linear depth
@@ -15,13 +19,12 @@ the times is an admissible order (`QuantumCircuit.Qudit.IsGateOrder`): a control
 `(j, i)` acts after the Fourier gate on `i`, since `2i < i + j`, and before the Fourier gate on
 `j`, since `i + j < 2j`. The `2n - 1` layers so obtained, followed by one layer of the `n / 2`
 swaps, give a circuit of depth at most `2n` with the gates of `qft d n`, whose Kraus operator is
-the Fourier transform. The qubit circuit is the case `d = 2`.
+the Fourier transform.
 
 ## Main definitions
 
 * `QuantumCircuit.Qudit.timeCells` — the cells of the gates at one time.
 * `QuantumCircuit.Qudit.qftPar` — the Fourier transform in `2n` layers.
-* `QuantumCircuit.Qubit.qftPar` — the case `d = 2`.
 
 ## Main results
 
@@ -29,9 +32,9 @@ the Fourier transform. The qubit circuit is the case `d = 2`.
 * `QuantumCircuit.Qudit.depth_qftPar_le` — its depth is at most `2n`.
 * `QuantumCircuit.Qudit.gateCount_qftPar` — it uses as many gates as `qft d n`.
 * `QuantumCircuit.Qudit.forall_isUnitary_qftPar`, `QuantumCircuit.Qudit.isUnbranched_qftPar`.
-* `QuantumCircuit.Qubit.kraus_qftPar`, `QuantumCircuit.Qubit.depth_qftPar_le`,
-  `QuantumCircuit.Qubit.gateCount_qftPar` — the case `d = 2`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 
@@ -43,7 +46,7 @@ variable {d n : ℕ}
 
 /-! ### The cells at one time -/
 
-private theorem rotation_ne {t : ℕ} {i : Fin n} (h : (i : ℕ) < t - i ∧ t - i < n) :
+theorem rotation_ne {t : ℕ} {i : Fin n} (h : (i : ℕ) < t - i ∧ t - i < n) :
     (⟨t - i, h.2⟩ : Fin n) ≠ i :=
   fun e ↦ by have := congrArg Fin.val e; simp only at this; omega
 
@@ -68,11 +71,11 @@ def parCells (n : ℕ) : List (geometry n).Cell :=
 /-- The time of the gate on a cell. -/
 private def cellTime : (geometry n).Cell → ℕ
   | .inl a => 2 * a
-  | .inr p => p.1.1 + p.1.2
+  | .inr p => p.val.1 + p.val.2
 
 private theorem mem_rotationCells {t : ℕ} {b : (geometry n).Cell} :
     b ∈ rotationCells t ↔ ∃ p : {p : Fin n × Fin n // p.1 ≠ p.2},
-      b = .inr p ∧ p.1.2 < p.1.1 ∧ (p.1.1 : ℕ) + p.1.2 = t := by
+      b = .inr p ∧ p.val.2 < p.val.1 ∧ (p.val.1 : ℕ) + p.val.2 = t := by
   simp only [rotationCells, List.mem_filterMap, List.mem_finRange, true_and]
   constructor
   · rintro ⟨i, hi⟩
@@ -104,7 +107,7 @@ private theorem mem_timeCells {t : ℕ} {b : (geometry n).Cell} :
       change (a : ℕ) = t / 2 ↔ _
       omega
     · simp only [List.not_mem_nil, false_iff]
-      have := a.2
+      have := a.isLt
       omega
   · have hh : Sum.inr p ∉ (fourierCells t : List (geometry n).Cell) := by
       unfold fourierCells; split_ifs <;> simp
@@ -115,12 +118,12 @@ private theorem mem_timeCells {t : ℕ} {b : (geometry n).Cell} :
 private theorem cellTime_lt {b : (geometry n).Cell} (hb : b ∈ coreCells n) :
     cellTime b < 2 * n - 1 := by
   rcases b with a | ⟨⟨j, i⟩, h⟩
-  · have := a.2
+  · have := a.isLt
     change 2 * (a : ℕ) < 2 * n - 1
     omega
   · simp only [coreCells, Finset.inr_mem_disjSum, Finset.mem_filter, Finset.mem_univ,
       true_and] at hb
-    have := j.2
+    have := j.isLt
     change (i : ℕ) < j at hb
     change (j : ℕ) + i < 2 * n - 1
     omega
@@ -157,7 +160,7 @@ theorem toFinset_parCells : (parCells n).toFinset = coreCells n := by
 /-- A list of controlled phase gates whose targets are transformed and controls are not. -/
 private theorem isGateOrder_of_rotations (A : Finset (Fin n)) :
     (L : List (geometry n).Cell) → (∀ b ∈ L, ∃ p : {p : Fin n × Fin n // p.1 ≠ p.2},
-      b = .inr p ∧ p.1.2 < p.1.1 ∧ p.1.2 ∈ A ∧ p.1.1 ∉ A) →
+      b = .inr p ∧ p.val.2 < p.val.1 ∧ p.val.2 ∈ A ∧ p.val.1 ∉ A) →
       IsGateOrder A L ∧ fourierAfter A L = A
   | [], _ => ⟨trivial, rfl⟩
   | b :: L, h => by
@@ -185,7 +188,7 @@ private theorem isGateOrder_timeCells (t : ℕ) :
     omega
   · ext a
     simp only [fourierAfter, Finset.mem_filter, Finset.mem_univ, true_and]
-    have := a.2
+    have := a.isLt
     omega
 
 theorem isGateOrder_parCells : IsGateOrder ∅ (parCells n) := by
@@ -222,14 +225,14 @@ private theorem disjoint_cell_of_time {b b' : (geometry n).Cell} (hb : b ∈ cor
     have h₂ : (i : ℕ) = i' := by omega
     exact congrArg Sum.inr (Subtype.ext (Prod.ext (Fin.ext h₁) (Fin.ext h₂)))
 
-private theorem timeCells_pairwiseDisjoint (t : ℕ) :
+theorem timeCells_pairwiseDisjoint (t : ℕ) :
     (((timeCells (n := n) t).toFinset : Finset (geometry n).Cell) : Set (geometry n).Cell
       ).PairwiseDisjoint (geometry n).cell := by
   intro b hb b' hb' hne
   rw [Finset.mem_coe, List.mem_toFinset, mem_timeCells] at hb hb'
   exact disjoint_cell_of_time hb.1 hb'.1 (hb.2.trans hb'.2.symm) hne
 
-private theorem swapCells_pairwiseDisjoint :
+theorem swapCells_pairwiseDisjoint :
     (((swapCells n).toFinset : Finset (geometry n).Cell) : Set (geometry n).Cell
       ).PairwiseDisjoint (geometry n).cell := by
   intro b hb b' hb' hne
@@ -239,29 +242,29 @@ private theorem swapCells_pairwiseDisjoint :
   refine Finset.disjoint_left.mpr fun v hv hv' ↦ hne ?_
   simp only [Finset.mem_singleton, Finset.mem_union, Fin.ext_iff,
     Fin.val_rev] at hv hv'
-  have hk : (k : ℕ) = k' := by have := k.2; have := k'.2; omega
+  have hk : (k : ℕ) = k' := by have := k.isLt; have := k'.isLt; omega
   rw [Fin.ext hk]
 
 /-- The layer of the gates on a list of cells with pairwise disjoint cells. -/
 noncomputable def listLayer (d : ℕ) (L : List (geometry n).Cell)
     (h : ((L.toFinset : Finset (geometry n).Cell) : Set (geometry n).Cell).PairwiseDisjoint
       (geometry n).cell) : Layer (geometry n) KrausGate (Qudits (Fin n) d) (Qudits (Fin n) d) :=
-  Layer.ofCells L.toFinset h fun c ↦ qftGate d c.1
+  Layer.ofCells L.toFinset h fun c ↦ qftGate d c.val
 
 private theorem kraus_listLayer {L : List (geometry n).Cell} (hnd : L.Nodup)
     (h : ((L.toFinset : Finset (geometry n).Cell) : Set (geometry n).Cell).PairwiseDisjoint
       (geometry n).cell) (i : (listLayer d L h).Index) :
     (listLayer d L h).kraus KrausGate.ev i = (L.map (gateOp d)).reverse.prod := by
   let l : List L.toFinset := L.reverse.attach.map fun c ↦
-    ⟨c.1, List.mem_toFinset.mpr (List.mem_reverse.mp c.2)⟩
+    ⟨c.val, List.mem_toFinset.mpr (List.mem_reverse.mp c.property)⟩
   have hl : l.Nodup := (List.nodup_reverse.mpr hnd).attach.map fun c c' e ↦ by
     apply Subtype.ext
     simpa using e
   have hall : ∀ c, c ∈ l := fun c ↦ List.mem_map.mpr
-    ⟨⟨c.1, List.mem_reverse.mpr (List.mem_toFinset.mp c.2)⟩, List.mem_attach _ _, rfl⟩
+    ⟨⟨c.val, List.mem_reverse.mpr (List.mem_toFinset.mp c.property)⟩, List.mem_attach _ _, rfl⟩
   refine (Layer.kraus_ofCells KrausGate.ev _ h _ l hl hall i).trans ?_
   rw [List.map_map]
-  change (L.reverse.attach.map fun c ↦ (gateOp d) c.1).prod = _
+  change (L.reverse.attach.map fun c ↦ (gateOp d) c.val).prod = _
   rw [List.attach_map_val, List.map_reverse]
 
 /-- The gates at time `t`. -/
@@ -319,7 +322,7 @@ theorem forall_isUnitary_qftPar (d n : ℕ) :
   simp only [parLayers, List.mem_append, List.mem_map, List.mem_singleton] at hM
   obtain ⟨t, -, rfl⟩ | rfl := hM <;>
     exact Layer.forall_ofCells _ (KrausFamily.isUnitary_single (one_mem _)) _ _ _
-      fun c ↦ isUnitary_qftGate c.1
+      fun c ↦ isUnitary_qftGate c.val
 
 private theorem gateCount_listLayer {L : List (geometry n).Cell} (hnd : L.Nodup)
     (h : ((L.toFinset : Finset (geometry n).Cell) : Set (geometry n).Cell).PairwiseDisjoint
@@ -360,23 +363,5 @@ theorem depth_qftPar_le (d n : ℕ) : (qftPar d n).depth ≤ 2 * n := by
       omega
 
 end Qudit
-
-namespace Qubit
-
-/-- The quantum Fourier transform on `n` qubits in `2n` layers. -/
-noncomputable abbrev qftPar (n : ℕ) :
-    Circuit (geometry n) KrausGate (Qudits (Fin n) 2) (Qudits (Fin n) 2) :=
-  Qudit.qftPar 2 n
-
-theorem kraus_qftPar (n : ℕ) (p : (qftPar n).Index) : (qftPar n).kraus KrausGate.ev p = dft n :=
-  Qudit.kraus_qftPar 2 n p
-
-theorem gateCount_qftPar (n : ℕ) : (qftPar n).gateCount = (qft n).gateCount :=
-  Qudit.gateCount_qftPar 2 n
-
-theorem depth_qftPar_le (n : ℕ) : (qftPar n).depth ≤ 2 * n :=
-  Qudit.depth_qftPar_le 2 n
-
-end Qubit
 
 end QuantumCircuit

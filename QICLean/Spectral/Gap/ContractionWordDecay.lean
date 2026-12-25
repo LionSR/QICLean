@@ -3,9 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Init.EmptyIndex
 import QICLean.Analysis.Norm.RootChannel
 import QICLean.Spectral.Eigenvalue.GlobalGap
-import Mathlib.Data.Fin.Tuple.Basic
 
 /-!
 # Finite words of square-root contractions
@@ -21,6 +26,8 @@ area-law manuscript, `09-amplification.tex`, lines 237–253, source revision
 `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`. Identifying a probability
 law with independent clocks is a separate assertion.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace MatrixOrder ComplexOrder Matrix.Norms.L2Operator
 
@@ -93,7 +100,7 @@ theorem sum_norm_sq_sqrt_one_sub_le (k : ι → Matrix n n ℂ)
   have hsum : (⟪v, toEuclideanLin (∑ i, k i) v⟫_ℂ).re =
       ∑ i, (⟪v, toEuclideanLin (k i) v⟫_ℂ).re := by simp [inner_sum]
   rw [hsum] at hg
-  nlinarith
+  linarith
 
 /-- A gap larger than the number of terms forces the entire excited sector to vanish.
 Thus no upper bound on the gap need be imposed in the final decay assertion. -/

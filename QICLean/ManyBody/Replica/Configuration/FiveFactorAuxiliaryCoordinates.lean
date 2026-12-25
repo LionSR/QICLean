@@ -3,8 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
-import QICLean.ManyBody.Replica.Metric.Metric
+module
+
+public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
 
 /-!
 # Auxiliary operators in the five-factor coordinates
@@ -20,6 +21,8 @@ September 24, 2026, `07-comparators.tex`, lines 481--493 and 520--549,
 revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 noncomputable section
 open Matrix PermutationRepresentation
 open scoped Matrix Kronecker
@@ -27,9 +30,6 @@ open scoped Matrix Kronecker
 namespace TensorPower
 
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
-
-local instance fiveFactorAuxiliaryCoordinates_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 /-- The two auxiliary copy permutations become their literal tensor-factor
 actions under the existing five-factor equivalence.

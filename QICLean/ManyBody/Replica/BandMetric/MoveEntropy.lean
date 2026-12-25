@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.BandMetric.Setup
+module
+
+public import QICLean.ManyBody.Replica.BandMetric.Setup
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Tauto
 import QICLean.ManyBody.Entropy.MovementEtaRegional
 import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
 import QICLean.ManyBody.Entropy.ConditionalTwoFamilies
 import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Tauto
 
 /-!
 # The entropy of a move of a partition
@@ -35,8 +37,7 @@ normalized there.
 * `TensorPower.ReplicaTransport.moveEta_nonneg`
 * `TensorPower.ReplicaTransport.moveEta_toP_eq_entropy_difference`,
   `TensorPower.ReplicaTransport.moveEta_toF_eq_entropy_difference`
-* `TensorPower.ReplicaTransport.regionEntropy_le_logDim_of_subset`,
-  `TensorPower.ReplicaTransport.moveEta_le_two_mul_logDim`
+* `TensorPower.ReplicaTransport.regionEntropy_le_logDim_of_subset`
 
 ## References
 
@@ -46,6 +47,8 @@ normalized there.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace TensorPower.ReplicaTransport
 
@@ -147,25 +150,5 @@ theorem regionEntropy_le_logDim_of_subset (θ : EuclideanSpace ℂ (∀ v, Fin (
   refine (ManyBody.regionEntropy_le_log_card _ hθ R).trans (hlog.trans ?_)
   rw [logDim, Real.log_mul (Real.exp_pos 1).ne' hprod.ne', Real.log_exp]
   linarith
-
-/-- A valid move has entropy at most twice the logarithmic dimension of its moved
-subsystem (`06-transport.tex`, lines 315–322; `08-scanner.tex`, lines 434–440). -/
-theorem moveEta_le_two_mul_logDim (π : PYF V) (hπ : π.IsPartition) (m : Move V)
-    (hm : m.IsValid π) (θ : EuclideanSpace ℂ (∀ v, Fin (n v))) (hθ : ‖θ‖ = 1) :
-    moveEta n π m θ ≤ 2 * logDim n m.subsystem := by
-  cases m with
-  | stay => simp [moveEta, Move.subsystem, logDim]
-  | toP x =>
-    have hxY : x ⊆ π.Y := hm
-    exact (ManyBody.conditionalMutualInformation_le_two_regionEntropy _ θ hθ x π.F π.P
-      (hπ.2.2.1.mono_left hxY) (hπ.1.symm.mono_left hxY)).trans
-      (mul_le_mul_of_nonneg_left (regionEntropy_le_logDim_of_subset n θ hθ subset_rfl)
-        (by norm_num))
-  | toF x =>
-    have hxY : x ⊆ π.Y := hm
-    exact (ManyBody.conditionalMutualInformation_le_two_regionEntropy _ θ hθ x π.P π.F
-      (hπ.1.symm.mono_left hxY) (hπ.2.2.1.mono_left hxY)).trans
-      (mul_le_mul_of_nonneg_left (regionEntropy_le_logDim_of_subset n θ hθ subset_rfl)
-        (by norm_num))
 
 end TensorPower.ReplicaTransport

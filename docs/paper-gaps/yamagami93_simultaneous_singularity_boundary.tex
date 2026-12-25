@@ -211,9 +211,7 @@ $x$, it uses the uniform perturbation
     \label{eq:yamagami93_simultaneous_singularity_boundary_uniform_perturbation}
 \end{align}
 This conditional passage is formalized separately.\footnote{Formal
-declarations:
-\leanid{Yamagami.functional_le_of_strictlyPositive} and
-\leanid{Yamagami.functional_le_card_ratio_of_strictlyPositive} in
+declaration: \leanid{Yamagami.functional_le_of_strictlyPositive} in
 \doclink{QICLean/Analysis/CyclicInequality/SingularBoundary}.}
 It does not supply the strictly positive interior inequality.
 
@@ -229,7 +227,7 @@ Fourier--Hessian hypotheses and identifies the generic Nowosad functional with
 the concrete cyclic functional \leanid{Yamagami.functional}.
 
 The declaration \leanid{Yamagami.functional_card_le_one} assembles these
-ingredients. Its compact-superlevel argument produces a positive maximizer,
+ingredients. A maximizing sequence on the simplex has a positive maximizer as a limit,
 and the Fourier--Hessian and Nowosad uniqueness theorem makes the maximizer
 scalar.
 

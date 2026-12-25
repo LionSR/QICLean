@@ -3,7 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.Spectrum
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
 import QICLean.Spectral.LowEnergy.ChebyshevViability.PolynomialFamily
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Spectral.Filter.ChebyshevSpectralProjector
+import QICLean.Spectral.LowEnergy.Coordinates
+import QICLean.Spectral.Perturbation.ClusterNormPerturbation
 
 /-!
 # Chebyshev filters for nested spectral spaces and soft windows
@@ -23,6 +35,8 @@ separately from the original supported interactions.
 are the conventions of `docs/paper-gaps/alvv16_spectral_projector_boundary.tex`.
 The squared contraction allows oscillating values of the polynomial.
 -/
+
+@[expose] public section
 
 open scoped BigOperators TensorProduct InnerProductSpace Matrix.Norms.L2Operator
 

@@ -3,8 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
+public import QICLean.Representation.Replica.LowDefectProjection
 import QICLean.ManyBody.Replica.LowDefect.LowDefectCoordinateCovariance
 import QICLean.Algebra.Hermitian.OrthogonalProjection
+import QICLean.ManyBody.Replica.Label.SubsystemTransport
+import QICLean.Representation.Permutation.TrivialLabel
 
 /-!
 # One low-defect projection for every regional cut
@@ -24,6 +30,8 @@ Source: *A two-dimensional area law from a global spectral gap*, September 24,
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 universe u
 
 noncomputable section
@@ -36,13 +44,6 @@ variable {V : Type u} [Fintype V] [DecidableEq V]
 variable (β : V → Type u) (C R : Type u)
 variable [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
 variable [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R]
-
-local instance regionalLowDefectProjection_decidableEqGlobalPhysical :
-    DecidableEq ((v : V) → β v) := Fintype.decidablePiFintype
-
-local instance regionalLowDefectProjection_decidableEqGlobalConfig (k : ℕ) :
-    DecidableEq (Config k (addedSiteSpace (addedSiteSpace β C) R)) :=
-  Fintype.decidablePiFintype
 
 /-- The global physical/auxiliary coordinate equivalence carries joint
 copy symmetry to symmetry of the original full configuration. Source:
@@ -70,13 +71,6 @@ variable {V : Type u} [Fintype V] [DecidableEq V]
 variable (β : V → Type u) (C R : Type u)
 variable [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
 variable [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R]
-
-local instance regionalLowDefectProjection_decidableEqPhysical :
-    DecidableEq ((v : V) → β v) := Fintype.decidablePiFintype
-
-local instance regionalLowDefectProjection_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k (addedSiteSpace (addedSiteSpace β C) R)) :=
-  Fintype.decidablePiFintype
 
 /-- The common actual low-defect projection on the original site family.
 Its definition contains no regional cut or metric. Source:

@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Effect.Replacement
+module
+
+public import QICLean.Circuit.Party.Effect.Replacement
+public import QICLean.Circuit.Party.Source.Locations
 
 /-!
 # Resources of the source-only replacement
@@ -24,7 +27,7 @@ of Lemma 5.1: `length_wordList_le`, `sum_norm_replacementCoefficients_le`, `stac
 
 ## Main results
 
-* `QuantumCircuit.Party.EffectCircuit.numGates_replacement`, `gateCells_replacement`,
+* `QuantumCircuit.Party.EffectCircuit.numGates_replacement`,
   `participationCount_replacement`.
 * `QuantumCircuit.Party.OriginalCircuit.participationCount_replacement(_le)`.
 * `QuantumCircuit.Party.WeightedGate.sum_norm_coeff_wordList`, `length_wordList_le`,
@@ -37,6 +40,8 @@ of Lemma 5.1: `length_wordList_le`, `sum_norm_replacementCoefficients_le`, `stac
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 137–151 and 199–229; Lemma 5.1, lines 65–67.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -182,17 +187,6 @@ def IsExpansionBounded (K : ℕ) (S : ℝ) : {X Y : P → Type} → SourceCircui
   | _, _, PartyCircuit.localOps _ => True
   | _, _, PartyCircuit.comp c c' => IsExpansionBounded K S c ∧ IsExpansionBounded K S c'
 
-/-- A circuit without gates satisfies every expansion bound. -/
-theorem isExpansionBounded_of_numGates_eq_zero (K : ℕ) (S : ℝ) :
-    {X Y : P → Type} → {c : SourceCircuit X Y} → c.numGates = 0 → IsExpansionBounded K S c
-  | _, _, PartyCircuit.done _, _ => trivial
-  | _, _, PartyCircuit.gate _ _ _, h => absurd h one_ne_zero
-  | _, _, PartyCircuit.localOp _ _ _, _ => trivial
-  | _, _, PartyCircuit.localOps _, _ => trivial
-  | _, _, PartyCircuit.comp _ _, h =>
-    ⟨isExpansionBounded_of_numGates_eq_zero K S (Nat.add_eq_zero_iff.mp h).1,
-      isExpansionBounded_of_numGates_eq_zero K S (Nat.add_eq_zero_iff.mp h).2⟩
-
 /-- Framing keeps the expansion bounds. -/
 theorem isExpansionBounded_frame (W : P → Type) [∀ p, Fintype (W p)] [∀ p, DecidableEq (W p)]
     {K : ℕ} {S : ℝ} : {X Y : P → Type} → [∀ p, Fintype (X p)] → [∀ p, DecidableEq (X p)] →
@@ -246,31 +240,6 @@ theorem participants_replacementLocationsEquiv : {X Y : P → Type} → [∀ p, 
         ((congrArg _ (Equiv.apply_symm_apply _ _)).trans
           (participants_replacementLocationsEquiv c' hw.2 hb.2 g))
 
-/-- One prepared gate for each gate. -/
-theorem numGates_replacement {X Y : P → Type} [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)]
-    [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] (c : EffectCircuit X Y)
-    (hw : c.IsAllowed WeightedGate.ev WeightedGate.IsAllowed) (hb : IsExpansionBounded r S c) :
-    (c.replacement hδ hw hb).numGates = c.numGates := by
-  rw [← PartyCircuit.card_gateLocations, ← PartyCircuit.card_gateLocations]
-  exact (Fintype.card_congr (replacementLocationsEquiv hδ c hw hb)).symm
-
-/-- The replacement has the cells of the circuit, in chronological order. Source:
-`04-compression.tex`, line 229. -/
-theorem gateCells_replacement : {X Y : P → Type} → [∀ p, Fintype (X p)] →
-    [∀ p, DecidableEq (X p)] → [∀ p, Fintype (Y p)] → [∀ p, DecidableEq (Y p)] →
-    (c : EffectCircuit X Y) → (hw : c.IsAllowed WeightedGate.ev WeightedGate.IsAllowed) →
-    (hb : IsExpansionBounded r S c) → (c.replacement hδ hw hb).gateCells = c.gateCells
-  | _, _, _, _, _, _, PartyCircuit.done _, _, _ => rfl
-  | _, _, _, _, _, _, PartyCircuit.gate _ _ _, _, _ => rfl
-  | _, _, _, _, _, _, PartyCircuit.localOp _ _ _, _, _ => rfl
-  | _, _, _, _, _, _, PartyCircuit.localOps _, _, _ => rfl
-  | _, _, _, _, _, _, PartyCircuit.comp c c', hw, hb => by
-    change (replacement hδ c hw.1 hb.1).gateCells ++
-      ((PartyCircuit.frame _ (replacement hδ c' hw.2 hb.2)).gateCells ++ []) = _
-    rw [List.append_nil, PartyCircuit.gateCells_frame, gateCells_replacement c hw.1 hb.1,
-      gateCells_replacement c' hw.2 hb.2]
-    rfl
-
 /-- **The replacement keeps the participation counts** of every party over the whole chronology,
 one-party gates included. Source: `04-compression.tex`, lines 140–142 and 229. -/
 theorem participationCount_replacement {X Y : P → Type} [∀ p, Fintype (X p)]
@@ -281,23 +250,6 @@ theorem participationCount_replacement {X Y : P → Type} [∀ p, Fintype (X p)]
   rw [← PartyCircuit.natCard_participants_mem, ← PartyCircuit.natCard_participants_mem]
   exact (Nat.card_congr ((replacementLocationsEquiv hδ c hw hb).subtypeEquiv fun g ↦ by
     rw [participants_replacementLocationsEquiv])).symm
-
-/-- The replacement keeps the participations (gates of cost one). -/
-theorem participation_replacement (p : P) : {X Y : P → Type} → [∀ p, Fintype (X p)] →
-    [∀ p, DecidableEq (X p)] → [∀ p, Fintype (Y p)] → [∀ p, DecidableEq (Y p)] →
-    (c : EffectCircuit X Y) → (hw : c.IsAllowed WeightedGate.ev WeightedGate.IsAllowed) →
-    (hb : IsExpansionBounded r S c) →
-      (c.replacement hδ hw hb).participation p = c.participation p
-  | _, _, _, _, _, _, PartyCircuit.done _, _, _ => rfl
-  | _, _, _, _, _, _, PartyCircuit.gate _ _ _, _, _ => rfl
-  | _, _, _, _, _, _, PartyCircuit.localOp _ _ _, _, _ => rfl
-  | _, _, _, _, _, _, PartyCircuit.localOps _, _, _ => rfl
-  | _, _, _, _, _, _, PartyCircuit.comp c c', hw, hb => by
-    change (replacement hδ c hw.1 hb.1).participation p +
-      ((PartyCircuit.frame _ (replacement hδ c' hw.2 hb.2)).participation p + 0) = _
-    rw [Nat.add_zero, PartyCircuit.participation_frame, participation_replacement p c hw.1 hb.1,
-      participation_replacement p c' hw.2 hb.2]
-    rfl
 
 /-- **Every prepared gate of the replacement has at most `K m^r` labels and coefficient sum at most
 `S`**, both bounds from the original data. Source: `04-compression.tex`, lines 199–212 and 229. -/
@@ -372,11 +324,6 @@ theorem participationCount_replacement_le {b₀ : ℕ} (w : OriginalCircuit X Y)
     (hb : w.IsExpansionBounded r S) (hlifetime : ∀ p, w.participation p ≤ b₀) (p : P) :
     (w.replacement hδ hb).participationCount p ≤ b₀ :=
   (w.participationCount_replacement hδ hb p).trans_le (hlifetime p)
-
-/-- The replacement has one prepared gate for each nonprivate gate. -/
-theorem numGates_replacement (w : OriginalCircuit X Y) (hb : w.IsExpansionBounded r S) :
-    (w.replacement hδ hb).numGates = w.nonprivateCount :=
-  (EffectCircuit.numGates_replacement hδ _ _ hb).trans w.numGates_toEffectCircuit
 
 /-- **Every prepared gate of the replacement of an original circuit has at most `K m^r` labels and
 coefficient sum at most `S`**. Source: `04-compression.tex`, lines 199–212 and 229. -/

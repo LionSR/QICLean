@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Distance.DiamondNorm
-import QICLean.Channel.Distance.PositiveInducedTraceNorm
+module
+
+public import QICLean.Channel.Distance.DiamondNorm
+public import QICLean.Channel.Distance.PositiveInducedTraceNorm
 
 /-!
 # Tensor products of super-operators and the diamond norm
@@ -34,6 +36,8 @@ diamond norm is multiplicative under it.
   Preliminaries: Quantum Information, Section 2.2, the Remark before Definition 2.4, the
   Remark on tensorization after it, and Properties of the diamond norm, item 4.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Kronecker
 

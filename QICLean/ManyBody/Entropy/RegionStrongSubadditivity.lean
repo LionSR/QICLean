@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.ManyBody.Entropy.RegionConditionalInformation
-import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
+module
+
+public import QICLean.ManyBody.Entropy.RegionConditionalInformation
+public import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
 
 /-!
 # Regional strong subadditivity and information monotonicity
@@ -26,6 +28,8 @@ entropy expressions satisfy these inequalities even without normalizing the vect
 
 The proofs are original; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 /-
 Source: September 24, 2026.

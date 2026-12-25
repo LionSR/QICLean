@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Combinatorics.SimpleGraph.Hasse
-import Mathlib.Order.Interval.Finset.Fin
-import Mathlib.Order.SuccPred.Archimedean
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+public import Mathlib.Order.Interval.Finset.Fin
+public import Mathlib.Order.SuccPred.Archimedean
+public import QICLean.Analysis.ClusterExpansion.Factorization
 import QICLean.Algebra.Combinatorics.PathGraphConnected
-import QICLean.Algebra.Combinatorics.UnionCoefficientBound
-import QICLean.Analysis.ClusterExpansion.Factorization
+import QICLean.Algebra.Combinatorics.FinsetEnumeration
 
 /-!
 # The cluster expansion on a path of terms
@@ -42,6 +44,8 @@ These are auxiliary geometric results for the interaction-label expansion relate
 arXiv:1602.08828v2, `thm:cluster-approx`, source lines 1935–1968. The cutoff here counts interaction
 labels, rather than the induced physical-site support in the printed statement.
 -/
+
+@[expose] public section
 
 open Finset SimpleGraph
 
@@ -123,7 +127,6 @@ private theorem eq_of_interval_min_card {I J : Finset (Fin N)}
   have hleJ : (J.min' hneJ).val ≤ (J.max' hneJ).val := J.min'_le _ (J.max'_mem hneJ)
   have hmax : I.max' hneI = J.max' hneJ := by
     apply Fin.ext
-    have hm := congrArg Fin.val hmin
     omega
   exact hIeq.trans ((congrArg₂ Icc hmin hmax).trans hJeq.symm)
 
@@ -427,8 +430,7 @@ theorem card_crossing_intervals_le {N : ℕ} (p : Fin N) (r : ℕ) :
       omega
     rw [hempty]
     exact Nat.zero_le _
-  · have hr : 2 ≤ r := by omega
-    have hne (C : T) : C.val.Nonempty := ⟨p, (mem_filter.mp C.property).2.1⟩
+  · have hne (C : T) : C.val.Nonempty := ⟨p, (mem_filter.mp C.property).2.1⟩
     have hb (C : T) : p.val - (C.val.min' (hne C)).val < r - 1 ∧
         (C.val.max' (hne C)).val - p.val < r - 1 := by
       have hc := (mem_filter.mp C.property).2

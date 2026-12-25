@@ -23,6 +23,16 @@ section. The assembled estimate is first proved assuming their conclusions in th
 form used at a single band; both forms are then derived from the replica lemmas,
 which gives the proposition without hypotheses beyond those of the source.
 
+The idea of the entropy part is that a bound on the tensor powers $\theta^{\otimes k}$ alone is
+enough. For each move, the relative coherent pin (Theorem~\ref{thm:relative_pin}) bounds the
+relative metric below by $e^{ka\eta_\theta-\cdots}P_{\theta,k}$ for every $\theta$. Averaging over
+$\theta$ and taking the logarithm inside the average
+(Lemma~\ref{lem:replica_coherent_log_jensen}) bounds its logarithm below by the coherent integral
+of $ka\eta-\cdots$, at the cost of $\log\dim\mathcal S_k$, which is only logarithmic in $k$.
+In the energy part, the support of each term of the Hamiltonian lies in a single part of the
+partition of every band, except for at most one band, and the skew bound of that band controls
+the commutator of the term with the metric.
+
 \input{chapter/replica_transport_measures}
 
 \section{The logarithmic passage}
@@ -183,11 +193,8 @@ which gives the proposition without hypotheses beyond those of the source.
 
 \begin{theorem}[Entropy and energy transport, assuming Lemmas 6.3 and 6.4]
     \label{thm:replica_transport_conditional}
-    \lean{TensorPower.ReplicaTransport.transport_of_relativePin_of_splitSkewBound,
-      TensorPower.ReplicaTransport.transport_of_relativePinBoundAt_of_splitSkewBoundAt,
-      TensorPower.ReplicaTransport.TransportData.exists_entropyGain_le_exactDerivative_of_relativePin,
+    \lean{TensorPower.ReplicaTransport.transport_of_relativePinBoundAt_of_splitSkewBoundAt,
       TensorPower.ReplicaTransport.TransportData.exists_entropyGain_le_exactDerivative_of_relativePinBoundAt,
-      TensorPower.ReplicaTransport.TransportData.exists_energy_le_of_splitSkewBound,
       TensorPower.ReplicaTransport.TransportData.exists_energy_le_of_splitSkewBoundAt,
       TensorPower.ReplicaTransport.TransportData.smul_coherentProj_le_bandRelRatio,
       TensorPower.ReplicaTransport.TransportData.cfc_log_relRatio_eq_sum}
@@ -199,8 +206,8 @@ which gives the proposition without hypotheses beyond those of the source.
     metrics from different bands commute on $\mathcal S_k$, for every $k$, as in the
     source. The mean trees are evaluated on the band metrics extended by the identity off
     $\mathcal S_k$ (Lemma~\ref{lem:replica_symmetric_metric}), which agree with the
-    source's operators on $\mathcal S_k$; an earlier formalization assumed commutation on
-    the full tensor power instead~\cite{gap:oai26_transport_crossband_commutation}.
+    source's operators on $\mathcal S_k$. Commutation on the full tensor power is not
+    assumed, and fails in general~\cite{gap:oai26_transport_crossband_commutation}.
     Then the conclusions of~\cite[Proposition~7.4]{OpenAI2026AreaLaw} hold: with
     $a=2t$, $\ell\ge1$ bounding $\log(e\dim x)$ for every transferred subsystem and
     $\log(e\dim D_i)$ for every split term, and $a\ell$ below a universal
@@ -235,9 +242,7 @@ which gives the proposition without hypotheses beyond those of the source.
     \lean{Matrix.smul_vecMulVec_le_of_forall,
       TensorPower.ReplicaTransport.fourPartition_of_isPartition,
       TensorPower.ReplicaTransport.isBigO_neg_log_inv_poly,
-      TensorPower.ReplicaTransport.relativePinBound,
       TensorPower.ReplicaTransport.relativePinBoundAt,
-      TensorPower.ReplicaTransport.transport_of_splitSkewBound,
       TensorPower.ReplicaTransport.transport_of_splitSkewBoundAt}
     \leanok
     \uses{thm:replica_transport_conditional, thm:relative_pin, lem:movement_eta_regional}
@@ -308,7 +313,6 @@ which gives the proposition without hypotheses beyond those of the source.
       TensorPower.mul_skewOperator_eq_mul_skewSquare,
       TensorPower.ReplicaTransport.exists_tendsto_zero_forall_le,
       TensorPower.ReplicaTransport.eventually_re_trace_skewSquare_le,
-      TensorPower.ReplicaTransport.splitSkewBound,
       TensorPower.ReplicaTransport.splitSkewConst,
       TensorPower.ReplicaTransport.splitSkewBoundAt}
     \leanok

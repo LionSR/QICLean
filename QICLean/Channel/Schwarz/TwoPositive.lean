@@ -3,16 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Channel.Basic
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Data.Matrix.Composition
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Algebra.Kronecker.TensorMap
 import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Channel.Basic
-import QICLean.Channel.Choi.Jamiolkowski
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Channel.Schwarz.KadisonSchwarz
 import QICLean.Channel.Schwarz.PositiveMapProperties
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Data.Matrix.Composition
-import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.InnerProductSpace.Positive
+import QICLean.Channel.Choi.Rectangular
 
 /-!
 # 2-Positive maps and the generalized Kadison–Schwarz inequality
@@ -25,7 +27,6 @@ the existing result which is restricted to completely positive maps.
 
 * `IsNPositiveMap` — a linear map `E` is n-positive if `E ⊗ id_n` is positive
 * `Is2PositiveMap` — 2-positive maps (the case n = 2)
-* `nPositiveAmpliation` — the explicit blockwise ampliation `E ⊗ id_k`
 
 ## Main results
 
@@ -37,7 +38,6 @@ the existing result which is restricted to completely positive maps.
   trace-pairing adjoint
 * `IsNPositiveMap.traceAdjointMap` — the trace-pairing adjoint of a `k`-positive
   map is `k`-positive
-* `IsCPMap.is2PositiveMap` — CP maps are 2-positive
 * `kadison_schwarz_2positive` — Kadison–Schwarz for unital 2-positive maps
 
 ## Mathematical content
@@ -73,6 +73,8 @@ so the theorem here applies strictly beyond the CP case.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 5.1]
 * [Størmer, *Positive linear maps of operator algebras*, Springer (2013)]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix Finset
@@ -145,32 +147,12 @@ def IsNPositiveMap (k : ℕ) (E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ) :
 def Is2PositiveMap (E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ) : Prop :=
   IsNPositiveMap 2 E
 
-/-- The explicit blockwise ampliation `E ⊗ id_k` used in the definition of
-`k`-positivity from Wolf, *Quantum Channels & Operations*, Chapter 3,
-Section 3.1. -/
-def nPositiveAmpliation (k : ℕ) (E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ) :
-    Matrix (n × Fin k) (n × Fin k) ℂ →ₗ[ℂ]
-      Matrix (n' × Fin k) (n' × Fin k) ℂ where
-  toFun X := Matrix.of fun (ip : n' × Fin k) (jq : n' × Fin k) =>
-    (E (Matrix.of fun i j => X (i, ip.2) (j, jq.2))) ip.1 jq.1
-  map_add' X Y := by
-    ext ip jq
-    change E ((Matrix.of fun i j => X (i, ip.2) (j, jq.2)) +
-        (Matrix.of fun i j => Y (i, ip.2) (j, jq.2))) ip.1 jq.1 =
-      (E (Matrix.of fun i j => X (i, ip.2) (j, jq.2)) +
-        E (Matrix.of fun i j => Y (i, ip.2) (j, jq.2))) ip.1 jq.1
-    rw [map_add]
-  map_smul' c X := by
-    ext ip jq
-    change E (c • (Matrix.of fun i j => X (i, ip.2) (j, jq.2))) ip.1 jq.1 =
-      (c • E (Matrix.of fun i j => X (i, ip.2) (j, jq.2))) ip.1 jq.1
-    rw [map_smul]
-
 omit [Fintype n] [DecidableEq n] in
-/-- The definition of `k`-positivity is positivity of the blockwise ampliation. -/
-theorem isNPositiveMap_iff_isPositiveMap_nPositiveAmpliation
+/-- The definition of `k`-positivity is positivity of the tensor ampliation
+`Matrix.tensorMapIdLM (δ := Fin k) E`. -/
+theorem isNPositiveMap_iff_isPositiveMap_tensorMapIdLM
     (k : ℕ) (E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ) :
-    IsNPositiveMap k E ↔ IsPositiveMap (nPositiveAmpliation k E) := by
+    IsNPositiveMap k E ↔ IsPositiveMap (Matrix.tensorMapIdLM (δ := Fin k) E) := by
   rfl
 
 omit [Fintype n] [DecidableEq n] in
@@ -182,19 +164,20 @@ theorem isNPositiveMap_iff_forall_ampliation_rank_one_posSemidef
     (k : ℕ) (E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ) :
     IsNPositiveMap k E ↔
       ∀ φ : n × Fin k → ℂ,
-        (nPositiveAmpliation k E (Matrix.vecMulVec φ (star φ))).PosSemidef := by
+        (Matrix.tensorMapIdLM (δ := Fin k) E (Matrix.vecMulVec φ (star φ))).PosSemidef := by
   let := Fintype.ofFinite n
   constructor
   · intro hE φ
     exact hE _ (Matrix.posSemidef_vecMulVec_self_star φ)
   · intro hE
-    rw [isNPositiveMap_iff_isPositiveMap_nPositiveAmpliation]
+    rw [isNPositiveMap_iff_isPositiveMap_tensorMapIdLM]
     intro X hX
     classical
     obtain ⟨r, v, hXeq⟩ := (Matrix.posSemidef_iff_eq_sum_vecMulVec).mp hX
     have hmap :
-        nPositiveAmpliation k E X =
-          ∑ i : Fin r, nPositiveAmpliation k E (Matrix.vecMulVec (v i) (star (v i))) := by
+        Matrix.tensorMapIdLM (δ := Fin k) E X =
+          ∑ i : Fin r,
+            Matrix.tensorMapIdLM (δ := Fin k) E (Matrix.vecMulVec (v i) (star (v i))) := by
       rw [hXeq, map_sum]
     rw [hmap]
     exact Matrix.posSemidef_sum _ fun i _ => hE (v i)
@@ -219,7 +202,7 @@ theorem isNPositiveMap_one_iff_isPositiveMap
     simp only [emb, X', Matrix.submatrix_apply, Matrix.of_apply]
     rw [show (Matrix.of fun i j => X i j) = X by ext i j; rfl]
   · intro hE
-    rw [isNPositiveMap_iff_isPositiveMap_nPositiveAmpliation]
+    rw [isNPositiveMap_iff_isPositiveMap_tensorMapIdLM]
     intro X hX
     let eIn : n × Fin 1 ≃ n := Equiv.prodUnique n (Fin 1)
     let eOut : n' × Fin 1 ≃ n' := Equiv.prodUnique n' (Fin 1)
@@ -234,10 +217,11 @@ theorem isNPositiveMap_one_iff_isPositiveMap
       ext ip jq
       simp [eOut]
     convert hY using 1
-    ext ip jq
-    have hip : ip.2 = 0 := Subsingleton.elim ip.2 0
-    have hjq : jq.2 = 0 := Subsingleton.elim jq.2 0
-    simp [nPositiveAmpliation, hip, hjq]
+    ext ⟨i, p⟩ ⟨j, q⟩
+    have hp : p = 0 := Subsingleton.elim p 0
+    have hq : q = 0 := Subsingleton.elim q 0
+    subst hp; subst hq
+    rfl
 
 omit [Fintype n] [DecidableEq n] in
 private theorem traceAdjointMap_map_isHermitian_of_isPositiveMap
@@ -299,16 +283,16 @@ theorem isPositiveMap_traceAdjointMap_iff
 
 omit [DecidableEq n] in
 /-- Complete positivity is invariant under the trace-pairing adjoint. -/
-theorem isCPMap_traceAdjointMap_iff
-    {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} :
+theorem isCPMap_traceAdjointMap_iff [Fintype n']
+    {E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ} :
     IsCPMap (Matrix.traceAdjointMap E) ↔ IsCPMap E := by
   classical
   constructor
   · intro h
-    have h' := isKrausCP_iff_isCPMap.mpr h |>.traceAdjointMap
-    rwa [Matrix.traceAdjointMap_traceAdjointMap, isKrausCP_iff_isCPMap] at h'
+    have h' := h.traceAdjointMap
+    simpa [Matrix.traceAdjointMap_traceAdjointMap] using h'
   · intro h
-    exact isKrausCP_iff_isCPMap.mp ((isKrausCP_iff_isCPMap.mpr h).traceAdjointMap)
+    exact h.traceAdjointMap
 
 omit [DecidableEq n] in
 private theorem trace_mul_eq_sum_trace_blocks
@@ -337,17 +321,17 @@ omit [Fintype n] [DecidableEq n] in
 This is the rectangular ampliation identity underlying Wolf, *Quantum
 Channels & Operations*, Theorem 5.3; see
 `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 180--193. -/
-theorem nPositiveAmpliation_traceAdjointMap
+theorem tensorMapIdLM_traceAdjointMap
     [Finite n] [Fintype n'] (k : ℕ) (E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ) :
-    nPositiveAmpliation k (Matrix.traceAdjointMap E) =
-      Matrix.traceAdjointMap (nPositiveAmpliation k E) := by
+    Matrix.tensorMapIdLM (δ := Fin k) (Matrix.traceAdjointMap E) =
+      Matrix.traceAdjointMap (Matrix.tensorMapIdLM (δ := Fin k) E) := by
   let := Fintype.ofFinite n
   classical
   apply LinearMap.ext
   intro ρ
   refine (Matrix.ext_iff_trace_mul_right
-    (A := nPositiveAmpliation k (Matrix.traceAdjointMap E) ρ)
-    (B := Matrix.traceAdjointMap (nPositiveAmpliation k E) ρ)).2 ?_
+    (A := Matrix.tensorMapIdLM (δ := Fin k) (Matrix.traceAdjointMap E) ρ)
+    (B := Matrix.traceAdjointMap (Matrix.tensorMapIdLM (δ := Fin k) E) ρ)).2 ?_
   intro X
   rw [Matrix.trace_traceAdjointMap_mul]
   rw [trace_mul_eq_sum_trace_blocks, trace_mul_eq_sum_trace_blocks]
@@ -355,7 +339,7 @@ theorem nPositiveAmpliation_traceAdjointMap
   ext p
   congr 1
   ext q
-  simp only [nPositiveAmpliation, Matrix.of_apply, LinearMap.coe_mk, AddHom.coe_mk]
+  simp only [Matrix.tensorMapIdLM_apply, Matrix.tensorMapId_apply]
   change Matrix.trace
       (Matrix.traceAdjointMap E (Matrix.of fun i j => ρ (i, p) (j, q)) *
         (Matrix.of fun i j => X (i, q) (j, p))) =
@@ -375,8 +359,8 @@ theorem IsNPositiveMap.traceAdjointMap
     [Finite n] [Fintype n'] {k : ℕ} {E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ}
     (hE : IsNPositiveMap k E) : IsNPositiveMap k (Matrix.traceAdjointMap E) := by
   let := Fintype.ofFinite n
-  rw [isNPositiveMap_iff_isPositiveMap_nPositiveAmpliation] at hE ⊢
-  rw [nPositiveAmpliation_traceAdjointMap]
+  rw [isNPositiveMap_iff_isPositiveMap_tensorMapIdLM] at hE ⊢
+  rw [tensorMapIdLM_traceAdjointMap]
   exact hE.traceAdjointMap
 
 omit [Fintype n] [DecidableEq n] in
@@ -474,82 +458,38 @@ private theorem posSemidef_fromBlocks_zero_zero
     simp [add_mul, mul_assoc]
 
 omit [DecidableEq n] in
-/-- A completely positive map is n-positive for every `n`.
+/-- A completely positive map is `k`-positive for every `k`.
 
 This follows immediately from the definition: CP maps have Kraus representations,
 and `E ⊗ id_k` applied to a PSD matrix yields a PSD matrix (by the same
 Kraus-based argument as `IsCPMap.isPositiveMap`). -/
-theorem IsCPMap.isNPositiveMap {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ}
+theorem IsCPMap.isNPositiveMap {E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ}
     (hCP : IsCPMap E) (k : ℕ) : IsNPositiveMap k E := by
   classical
   intro X hX
   obtain ⟨r, K, hK⟩ := hCP
-  let e : n × Fin k ≃ Fin k × n := Equiv.prodComm n (Fin k)
-  let Xswap : Matrix (Fin k × n) (Fin k × n) ℂ := Matrix.reindex e e X
-  have hXswap : Xswap.PosSemidef := by
-    simpa [Xswap, Matrix.reindex_apply] using hX.submatrix e.symm
-  let Xblk : Matrix (Fin k) (Fin k) (Matrix n n ℂ) :=
-    (Matrix.compRingEquiv (Fin k) n ℂ).symm Xswap
-  let D : Fin r → Matrix (Fin k) (Fin k) (Matrix n n ℂ) :=
-    fun a => Matrix.diagonal fun _ => K a
-  let Yblk : Matrix (Fin k) (Fin k) (Matrix n n ℂ) :=
-    ∑ a, D a * Xblk * (D a)ᴴ
-  let F := Matrix.compRingEquiv (Fin k) n ℂ
-  have hcomp_conjTranspose (M : Matrix (Fin k) (Fin k) (Matrix n n ℂ)) :
-      F Mᴴ = (F M)ᴴ := by
+  let L : Fin r → Matrix (n' × Fin k) (n × Fin k) ℂ :=
+    fun a ip jq => if ip.snd = jq.snd then K a ip.fst jq.fst else 0
+  have hEq : Matrix.tensorMapId E X = ∑ a : Fin r, L a * X * (L a)ᴴ := by
     ext ip jq
-    rcases ip with ⟨p, i⟩
-    rcases jq with ⟨q, j⟩
-    rfl
-  have hYswap :
-      (F Yblk).PosSemidef := by
-    rw [show F Yblk = ∑ a, F (D a * Xblk * (D a)ᴴ) by simp [Yblk]]
-    refine Matrix.posSemidef_sum (s := Finset.univ)
-      (x := fun a => F (D a * Xblk * (D a)ᴴ)) ?_
-    intro a _
-    let L : Matrix (Fin k × n) (Fin k × n) ℂ := F (D a)
-    have hL :
-        F (D a * Xblk * (D a)ᴴ) = L * Xswap * Lᴴ := by
-      calc
-        F (D a * Xblk * (D a)ᴴ) = F (D a * Xblk) * F ((D a)ᴴ) := by
-          rw [F.map_mul]
-        _ = (F (D a) * F Xblk) * (F (D a))ᴴ := by
-          rw [F.map_mul, hcomp_conjTranspose]
-        _ = L * (Xswap * Lᴴ) := by simp [F, L, Xblk, Matrix.mul_assoc]
-        _ = L * Xswap * Lᴴ := by simp [Matrix.mul_assoc]
-    change (F (D a * Xblk * (D a)ᴴ)).PosSemidef
-    simpa [hL] using hXswap.mul_mul_conjTranspose_same (B := L)
-  have hDterm (a : Fin r) :
-      D a * Xblk * (D a)ᴴ = Matrix.of fun p q => K a * Xblk p q * (K a)ᴴ := by
-    ext p q i j
-    simp [D, Matrix.diagonal_mul, Matrix.mul_diagonal,
-      Matrix.mul_assoc, Matrix.star_eq_conjTranspose]
-  have hYblk :
-      Yblk = Matrix.of fun p q => E (Xblk p q) := by
-    ext p q i j
-    change Yblk p q i j = E (Xblk p q) i j
-    rw [hK (Xblk p q)]
-    simp [Yblk, hDterm, Matrix.sum_apply]
-  have hXblk_apply (p q : Fin k) :
-      Xblk p q = Matrix.of fun i j => X (i, p) (j, q) := by
-    ext i j
-    simp [Xblk, Xswap, e, Matrix.reindex_apply]
-  have hY : (Matrix.reindex e.symm e.symm (F Yblk)).PosSemidef := by
-    simpa [Matrix.reindex_apply] using hYswap.submatrix e
-  convert hY using 1
-  ext ip jq
-  rw [hYblk]
-  simp only [of_apply, Matrix.reindex_apply, Equiv.symm_symm, Matrix.submatrix_apply]
-  change E (Matrix.of fun i j => X (i, ip.2) (j, jq.2)) ip.1 jq.1 =
-      E (Xblk ip.2 jq.2) ip.1 jq.1
-  rw [hXblk_apply ip.2 jq.2]
+    rcases ip with ⟨i', p⟩
+    rcases jq with ⟨j', q⟩
+    change E (Matrix.of fun i j => X (i, p) (j, q)) i' j' = _
+    rw [hK, Matrix.sum_apply, Matrix.sum_apply]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Fintype.sum_prod_type]
+    simp [L, apply_ite (starRingEnd ℂ)]
+  change (Matrix.tensorMapId E X).PosSemidef
+  rw [hEq]
+  exact Matrix.posSemidef_sum (s := Finset.univ) (x := fun a => L a * X * (L a)ᴴ)
+    fun a _ => hX.mul_mul_conjTranspose_same (L a)
 
 omit [DecidableEq n] [Fintype n] in
 /-- On `M_D(ℂ)`, a `D`-positive map is completely positive. -/
-theorem IsNPositiveMap.isCPMap_of_card {D : ℕ} [NeZero D]
+theorem IsNPositiveMap.isCPMap_of_card {D : ℕ}
     {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hE : IsNPositiveMap D E) : IsCPMap E := by
-  rw [ChoiJamiolkowski.cp_iff_choi_posSemidef]
+  refine (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef E).mpr ?_
   have hΩ : (Matrix.omegaProj D).PosSemidef := by
     simpa [Matrix.omegaProj, Matrix.star_omegaVec] using
       Matrix.posSemidef_vecMulVec_self_star (Matrix.omegaVec D)
@@ -559,7 +499,7 @@ theorem IsNPositiveMap.isCPMap_of_card {D : ℕ} [NeZero D]
 
 omit [DecidableEq n] [Fintype n] in
 /-- On `M_D(ℂ)`, complete positivity is equivalent to `D`-positivity. -/
-theorem isCPMap_iff_isNPositiveMap_card {D : ℕ} [NeZero D]
+theorem isCPMap_iff_isNPositiveMap_card {D : ℕ}
     {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ} :
     IsCPMap E ↔ IsNPositiveMap D E := by
   constructor
@@ -678,13 +618,6 @@ theorem isClosed_setOf_isNPositiveMap [Finite n] (k : ℕ) :
   exact isClosed_iInter fun X => isClosed_iInter fun _hX =>
     isClosed_setOfPred_posSemidef.preimage ((ampEval X).continuous_of_finiteDimensional)
 
-omit [DecidableEq n] in
-/-- CP maps are 2-positive. -/
-theorem IsCPMap.is2PositiveMap {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ}
-    (hCP : IsCPMap E) : Is2PositiveMap E := by
-  classical
-  exact hCP.isNPositiveMap 2
-
 omit [DecidableEq n] [Fintype n] in
 /-- 2-positive maps are positive.
 
@@ -712,24 +645,12 @@ theorem Is2PositiveMap.isPositiveMap {E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n
 
 /-! ## Kadison–Schwarz for 2-positive maps -/
 
-/-- A linear map is **unital** if `E(I) = I`.
-
-This is intentionally separate from `KadisonSchwarz.IsUnitalKraus` (which
-requires `∑ Kᵢ Kᵢ† = I` for a Kraus family): `IsUnitalMap` applies to any
-linear map without requiring a Kraus decomposition, which is the right
-generality for 2-positive maps that may not be CP.
-
-Note: placed in the `KadisonSchwarz` namespace to avoid clashes with other
-unitality notions in the codebase. -/
-def KadisonSchwarz.IsUnitalMap (E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) : Prop :=
-  E 1 = 1
-
 /-- **Kadison–Schwarz inequality for unital 2-positive maps.**
 
-For any **unital 2-positive** map `E`, we have
+For any **unital 2-positive** map `E` (`E 1 = 1`), we have
 `E(X† X) - E(X)† E(X) ≥ 0` (positive semidefinite).
 
-This generalizes the existing `kadison_schwarz` (which requires a Kraus
+This generalizes `Kraus.kadison_schwarz` (which requires a Kraus
 representation, i.e., complete positivity) to the natural level of
 generality: 2-positivity suffices.
 
@@ -737,14 +658,11 @@ generality: 2-positivity suffices.
 matrix `P = [[X†X, X†], [X, I]]`, which is PSD as `P = v v†` with
 `v = [X†, I]ᵀ`. Since `E ⊗ id₂` preserves PSD-ness (by 2-positivity), the
 result `[[E(X†X), E(X†)], [E(X), E(I)]] = [[E(X†X), E(X)†], [E(X), I]]`
-is PSD. The Schur complement of the (2,2)-block `I` gives the result.
-
-This is exactly the same argument as in `KadisonSchwarz.lean`, but the
-hypothesis is weakened from "Kraus representation exists" to "2-positive". -/
+is PSD. The Schur complement of the (2,2)-block `I` gives the result. -/
 theorem kadison_schwarz_2positive
     (E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ)
     (h2pos : Is2PositiveMap E)
-    (h_unital : KadisonSchwarz.IsUnitalMap E)
+    (h_unital : E 1 = 1)
     (X : Matrix n n ℂ) :
     (E (Xᴴ * X) - (E X)ᴴ * E X).PosSemidef := by
   let e : n × Fin 2 ≃ n ⊕ n := finTwoSumEquiv n
@@ -780,7 +698,7 @@ theorem kadison_schwarz_2positive
     · simpa using congrArg E (hP'Block 0 0)
     · exact (congrArg E (hP'Block 0 1)).trans (IsPositiveMap.map_conjTranspose hPos X)
     · exact (congrArg E (hP'Block 1 0)).trans (by simp)
-    · exact (congrArg E (hP'Block 1 1)).trans (by simpa [KadisonSchwarz.IsUnitalMap] using h_unital)
+    · exact (congrArg E (hP'Block 1 1)).trans h_unital
   have hBlock :
       Matrix.reindex e e
         (Matrix.of fun (ip : n × Fin 2) (jq : n × Fin 2) =>
@@ -809,22 +727,3 @@ theorem kadison_schwarz_2positive
   simpa [inv_one, Matrix.mul_assoc, conjTranspose_conjTranspose] using
     (Matrix.PosDef.fromBlocks₂₂ (A := E (Xᴴ * X)) (B := (E X)ᴴ)
       (D := (1 : Matrix n n ℂ)) Matrix.PosDef.one).1 hBlockPsD
-
-/-- The Kraus-based Kadison-Schwarz inequality as a consequence of 2-positivity.
-
-The Kraus map is completely positive, hence 2-positive, and the unital Kraus
-condition is exactly unitality of the associated linear map. -/
-theorem kadison_schwarz_from_2positive
-    {d D : ℕ}
-    (K : Fin d → Matrix (Fin D) (Fin D) ℂ)
-    (h_unital : KadisonSchwarz.IsUnitalKraus K)
-    (X : Matrix (Fin D) (Fin D) ℂ) :
-    (KadisonSchwarz.krausMap K (Xᴴ * X) -
-      (KadisonSchwarz.krausMap K X)ᴴ * KadisonSchwarz.krausMap K X).PosSemidef := by
-  let E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ := Kraus.mapLM K
-  have hCP : IsCPMap E := ⟨d, K, fun _ => rfl⟩
-  have hUnital : KadisonSchwarz.IsUnitalMap E := by
-    simpa [E, KadisonSchwarz.IsUnitalMap, Kraus.map, KadisonSchwarz.IsUnitalKraus,
-      Matrix.mul_one] using h_unital
-  simpa [E, Kraus.map, KadisonSchwarz.krausMap] using
-    kadison_schwarz_2positive E hCP.is2PositiveMap hUnital X

@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Subspace.Sampling.CanonicalSamplingTrimmingMeasurable
+module
+
+public import QICLean.ManyBody.Subspace.Sampling.CanonicalSamplingTrimmingMeasurable
 import QICLean.Probability.Measurable.FiniteFamilyImageProjection
+import QICLean.Probability.Measurable.MatrixFamilySupportMeasurable
 
 /-!
 # Native family images of arbitrary coordinate matrix ranges
@@ -18,6 +21,8 @@ This supports ALVV, arXiv:1602.08828v2, Lemma `l:er`, lines 597–622, and
 collective trimming, Definition `def:trimming`, lines 648–655. No target,
 viability or successful-sampling hypothesis is used.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped Matrix.Norms.L2Operator

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Original.Approximation
+module
+
+public import QICLean.Circuit.Party.Original.Approximation
 
 /-!
 # Changing the gate expansions of a fixed chronology
@@ -30,14 +32,16 @@ function of the gate alone, while here the new expansion is chosen per occurrenc
 ## Main results
 
 * `QuantumCircuit.Party.EffectCircuit.evalWithGateMaps_reexpand`.
-* `QuantumCircuit.Party.EffectCircuit.participants_reexpand`, `gateCells_reexpand`,
-  `numGates_reexpand`, `participationCount_reexpand`.
+* `QuantumCircuit.Party.EffectCircuit.participants_reexpand`, `numGates_reexpand`,
+  `participationCount_reexpand`.
 
 ## References
 
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 21–30, 53–57, 137–142, 199–202 and 590–598.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -84,50 +88,7 @@ section Rules
 
 variable {X Y Z : P → Type}
 
-/-- The empty circuit is its own reexpansion. -/
-@[simp] theorem reexpand_done (l : GateLists (PartyCircuit.done X : EffectCircuit X X)) :
-    reexpand (PartyCircuit.done X) l = PartyCircuit.done X :=
-  rfl
-
 variable [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-
-/-- One gate is replaced by the new expansion on the same cell. -/
-@[simp] theorem reexpand_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : WeightedGate D X Y)
-    (l : WeightedGate D X Y) :
-    reexpand (PartyCircuit.gate D hY g : EffectCircuit X Y) l = PartyCircuit.gate D hY l :=
-  rfl
-
-/-- A local operation is kept. -/
-@[simp] theorem reexpand_localOp (p : P) (hY : ∀ s ≠ p, Y s = X s) (A : Matrix (Y p) (X p) ℂ)
-    (l : GateLists (PartyCircuit.localOp p hY A : EffectCircuit X Y)) :
-    reexpand (PartyCircuit.localOp p hY A : EffectCircuit X Y) l = PartyCircuit.localOp p hY A :=
-  rfl
-
-/-- Local operations at every party are kept. -/
-@[simp] theorem reexpand_localOps (A : ∀ p, Matrix (Y p) (X p) ℂ)
-    (l : GateLists (PartyCircuit.localOps A : EffectCircuit X Y)) :
-    reexpand (PartyCircuit.localOps A : EffectCircuit X Y) l = PartyCircuit.localOps A :=
-  rfl
-
-/-- A composition is reexpanded part by part. -/
-@[simp] theorem reexpand_comp (c : EffectCircuit X Y) (c' : EffectCircuit Y Z)
-    (l : GateLists (PartyCircuit.comp c c')) :
-    reexpand (PartyCircuit.comp c c') l = PartyCircuit.comp (reexpand c l.1) (reexpand c' l.2) :=
-  rfl
-
-/-- The gate map of one gate is kept. -/
-@[simp] theorem reexpandGateMaps_gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s)
-    (g : WeightedGate D X Y) (l : WeightedGate D X Y)
-    (G : Matrix (RegionConfig Y D) (RegionConfig X D) ℂ) :
-    reexpandGateMaps (PartyCircuit.gate D hY g : EffectCircuit X Y) l G = G :=
-  rfl
-
-/-- The gate maps of a composition are carried part by part. -/
-@[simp] theorem reexpandGateMaps_comp (c : EffectCircuit X Y) (c' : EffectCircuit Y Z)
-    (l : GateLists (PartyCircuit.comp c c')) (G : GateMaps (PartyCircuit.comp c c')) :
-    reexpandGateMaps (PartyCircuit.comp c c') l G =
-      (reexpandGateMaps c l.1 G.1, reexpandGateMaps c' l.2 G.2) :=
-  rfl
 
 end Rules
 
@@ -168,17 +129,6 @@ theorem participants_reexpand : {X Y : P → Type} → (c : EffectCircuit X Y) �
   | _, _, PartyCircuit.comp c c', lists, g => by
     rcases g with g | g
     exacts [participants_reexpand c lists.1 g, participants_reexpand c' lists.2 g]
-
-/-- The reexpansion has the cells of the circuit, in chronological order. Source: Theorem 5.2,
-`04-compression.tex`, lines 25–27 and 590–598. -/
-theorem gateCells_reexpand : {X Y : P → Type} → (c : EffectCircuit X Y) →
-    (lists : c.GateLists) → (c.reexpand lists).gateCells = c.gateCells
-  | _, _, PartyCircuit.done _, _ => rfl
-  | _, _, PartyCircuit.gate _ _ _, _ => rfl
-  | _, _, PartyCircuit.localOp _ _ _, _ => rfl
-  | _, _, PartyCircuit.localOps _, _ => rfl
-  | _, _, PartyCircuit.comp c c', lists =>
-    congrArg₂ (· ++ ·) (gateCells_reexpand c lists.1) (gateCells_reexpand c' lists.2)
 
 /-- The reexpansion neither adds nor removes gates, every gate counted. Source: Theorem 5.2,
 `04-compression.tex`, lines 137, 199–202 and 590–598. -/

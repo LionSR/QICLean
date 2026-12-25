@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.PartialExpansion.Choices
+module
+
+public import QICLean.Circuit.Party.Source.PreparedGate
+import QICLean.Circuit.Party.Compression.PartialExpansion.Substitution
 
 /-!
 # The weighted sum of a partial expansion
@@ -31,9 +34,10 @@ composition multiply the sums, and spectator factors stay untouched.
 
 Adapted from TNLean, `TNLean/Lattice/Compression/PartialSourceEvaluation.lean` at commit
 `a05f5d6d0a` (Apache-2.0). Changes: the identity of the whole sum is
-`SourceCircuit.sum_coefficient_smul_op_partialWord` of `Source/PreparedGate`; the gate case is
-its gate case.
+`SourceCircuit.sum_coefficient_smul_op_partialWord` of `Substitution`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker

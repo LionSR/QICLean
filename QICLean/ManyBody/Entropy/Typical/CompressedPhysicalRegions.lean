@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
-import Mathlib.Data.Finset.Union
-import Mathlib.Data.List.Pairwise
+module
+
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.List.Pairwise
+public import QICLean.Entropy.Typical.Density
+public import QICLean.ManyBody.Sites.CompressedSiteCoordinates
+public import QICLean.ManyBody.Sites.RegionState
 
 /-!
 # Physical regions and their actual compressed-state thresholds
@@ -30,6 +34,8 @@ threshold prescribed by the manuscript, with no separate threshold data.
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-import QICLean.ManyBody.Sites.Dyadic.CappedDyadicPartition
+module
+
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+public import QICLean.ManyBody.Sites.Dyadic.CappedDyadicPartition
 import QICLean.ManyBody.Sites.Template.Clearance
 
 /-!
@@ -20,6 +22,8 @@ at openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 These independently written manuscript proofs are extracted unchanged from
 TemplateSafeRectangles.lean.
 -/
+
+@[expose] public section
 
 open ManyBody (IntRect rectRegion)
 
@@ -57,7 +61,7 @@ exactly `2^k`, rather than its coordinate diameter `2^k - 1`. -/
 entropy interface; no ambient sites outside the domain are added. -/
 theorem rectRegion_latticeDyadicRect {Λ : Finset (ℤ × ℤ)}
     (A : Finset ↥Λ) (k : ℕ) (z : ℤ × ℤ) :
-    rectRegion A (latticeDyadicRect k z) = A.filter (fun x ↦ x.1 ∈ latticeDyadicCell k z) := by
+    rectRegion A (latticeDyadicRect k z) = A.filter (fun x ↦ x.val ∈ latticeDyadicCell k z) := by
   simp only [rectRegion, toFinset_latticeDyadicRect]
 
 end ManyBody

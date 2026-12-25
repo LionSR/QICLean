@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Representation.Partition.HookFormula
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import QICLean.Analysis.Real.GammaRatio
-import QICLean.Representation.Partition.HookFormula
 
 /-!
 # The common replica label function
@@ -39,6 +42,8 @@ The proof is written from the paper; no Lean source was adapted.
 * `Partition.replicaWeight_update_succ` — the exact marked ratio.
 * `Partition.exists_abs_log_replicaWeight_add_le` — the entropy asymptotics.
 -/
+
+@[expose] public section
 
 open Real Finset
 
@@ -78,7 +83,7 @@ private theorem abs_mul_log_sub_floor_le {u : ℝ} (hu : 0 ≤ u) :
     have hlogu : log u ≤ log (u + 2) := log_le_log hu0 (by linarith)
     have hs : 0 ≤ u - n := by linarith
     have hs1 : u - n ≤ 1 := by linarith
-    have hslog : (u - n) * log u ≤ log (u + 2) := by nlinarith
+    have hslog : (u - n) * log u ≤ log (u + 2) := by nlinarith only [hn, hn1, hlog2, hlogu]
     have hslog0 : 0 ≤ (u - n) * log u := mul_nonneg hs hlogu0
     have hid : (u * log u - u) - ((n : ℝ) * log n - n) =
         (n : ℝ) * (log u - log n) + (u - n) * log u - (u - n) := by ring
@@ -111,12 +116,12 @@ theorem abs_log_Gamma_one_add_sub_le {u : ℝ} (hu : 0 ≤ u) :
   have hlogR_up : log R ≤ log (u + 2) := by
     have h := log_le_log hRpos (Gamma_add_div_Gamma_le_rpow hx0 hs0 hs1)
     rw [log_rpow hx0] at h
-    nlinarith
+    nlinarith only [hs1, hlogx0, hlogx, h]
   have hlogR_lo : -log (u + 2) ≤ log R := by
     have hp : 0 < (x + s) ^ (1 - s) := rpow_pos_of_pos (by linarith) _
     have h := log_le_log (div_pos hx0 hp) (div_rpow_le_Gamma_add_div_Gamma hx0 hs0 hs1)
     rw [log_div hx0.ne' hp.ne', log_rpow (by linarith)] at h
-    nlinarith
+    nlinarith only [hn, hlogx0, hlogxs0, hlogxs, h]
   have hlogG : log (Gamma (1 + u)) = log R + log n.factorial := by
     rw [hxs, ← hGx, ← log_mul hRpos.ne' hGx0.ne', hR_def, div_mul_cancel₀ _ hGx0.ne']
   have hst1 := log_factorial_sub_nonneg n
@@ -339,7 +344,7 @@ theorem exists_abs_log_replicaWeight_add_le (hd : 0 < d) (ht : 0 < t) :
   have hla3 : 0 ≤ log (t + a + 3) := log_nonneg (by linarith)
   have hla2 : 0 ≤ log (t + a + 2) := log_nonneg (by linarith)
   have hltd : 0 ≤ log (t + t * d + 2) :=
-    log_nonneg (by nlinarith [(d.cast_nonneg : (0 : ℝ) ≤ d)])
+    log_nonneg (by nlinarith only [ht])
   have hld3 : 0 ≤ log ((d : ℝ) + 3) := log_nonneg (by linarith [(d.cast_nonneg : (0 : ℝ) ≤ d)])
   -- The bound has the form `P + Q log(k + 2)`.
   set P : ℝ := |A + t * M * log t - t * M| + (3 * log (t + a + 2) + 3) +
@@ -412,7 +417,7 @@ theorem exists_abs_log_replicaWeight_add_le (hd : 0 < d) (ht : 0 < t) :
       intro i
       refine (abs_log_Gamma_one_add_sub_le (by positivity)).trans ?_
       have h1 : log (t * l i + 2) ≤ log (t * K + t * d + 2) :=
-        log_le_log (by positivity) (by nlinarith [hl_le i])
+        log_le_log (by positivity) (by nlinarith only [ht, hl_le i])
       have h2 := log_mul_add_add_two_le (α := t) (β := t * d) ht.le (by positivity) hK0
       linarith
     refine (sum_le_sum fun i _ => hbound i).trans ?_

@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.LinearAlgebra.Matrix.PosDef
+module
+
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Analysis.Complex.Order
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Analysis.Complex.Basic
 
 /-!
@@ -28,6 +32,8 @@ Changes: the two modules are merged.
 * `Matrix.scaledProjectionTransport_properties`
 * `Matrix.exists_binaryProjectionFamily_transport`
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder
 namespace Matrix

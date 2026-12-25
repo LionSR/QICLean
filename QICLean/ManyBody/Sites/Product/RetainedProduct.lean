@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Support
+module
+
+public import QICLean.ManyBody.Sites.Support
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 import QICLean.Algebra.Matrix.KroneckerEmbed
-import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # The exact light cone of a sweep on a perturbed ground vector
@@ -46,6 +48,8 @@ All declarations are in the namespace `ManyBody.FrustrationFree`.
   November 18, 2026, TNLean `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`,
   paragraph "Exact localization on the perturbed vector", `eq:cone`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker

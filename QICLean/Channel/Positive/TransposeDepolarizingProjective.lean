@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.AntisymmetricTransposeDepolarizing
+module
+
+public import QICLean.Channel.Positive.AntisymmetricTransposeDepolarizing
+public import QICLean.Channel.Positive.ProjectiveTraceContraction
+public import QICLean.Channel.Positive.TransposeDepolarizing
 import QICLean.Channel.Positive.DepolarizingProjective
-import QICLean.Channel.Positive.ProjectiveTraceContraction
-import QICLean.Channel.Positive.TransposeDepolarizing
+import QICLean.Analysis.Real.BirkhoffContractionScalar
 
 /-!
 # Projective diameters of the transpose-depolarizing endpoints
@@ -25,6 +28,8 @@ Birkhoff contraction coefficient `1 / (2d - 3)`, whereas at `d = 2` the
 square acts as the identity on density matrices and its diameter remains
 infinite.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder ENNReal MatrixOrder
 

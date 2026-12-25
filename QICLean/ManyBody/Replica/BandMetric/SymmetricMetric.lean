@@ -3,10 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.BandMetric.Setup
+module
+
+public import QICLean.ManyBody.Replica.BandMetric.Setup
+public import QICLean.Channel.OperatorMean.Defs
 import QICLean.Representation.Coherent.Symbol
 import QICLean.Analysis.FunctionalCalculus.ProjectionCompressionCfc
-import QICLean.Channel.OperatorMean.Defs
+import Aesop.Main
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # Band metrics on the symmetric subspace
@@ -29,6 +35,8 @@ transport argument uses:
 
 The proofs are written from the paper; no Lean source was adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open Matrix PermutationRepresentation Entropy
@@ -61,14 +69,6 @@ theorem commute_permOp_bandMetric (t : ℝ) (k : ℕ) (π : PYF V) (s : Equiv.Pe
   exact ((((commute_inv_right (hW _)).mul_right (commute_inv_right (hW _))).mul_right
     (hW _)).pow_right 2)
 
-/-- A matrix commuting with every copy permutation commutes with the projection onto `𝒮_k`. -/
-theorem commute_symProj_of_forall_commute_permOp {k : ℕ}
-    {M : Matrix (Config k fun v => Fin (n v)) (Config k fun v => Fin (n v)) ℂ}
-    (h : ∀ s, Commute (permOp (copyPerm (∀ v, Fin (n v)) k) s) M) :
-    Commute (symProj (copyPerm (∀ v, Fin (n v)) k)) M := by
-  rw [symProj]
-  exact (Commute.sum_left _ _ _ fun s _ => h s).smul_left _
-
 /-- The projection onto `𝒮_k` commutes with every copy permutation. -/
 theorem commute_permOp_symProj (k : ℕ) (s : Equiv.Perm (Fin k)) :
     Commute (permOp (copyPerm (∀ v, Fin (n v)) k) s) (symProj (copyPerm (∀ v, Fin (n v)) k)) := by
@@ -80,7 +80,7 @@ theorem commute_permOp_symProj (k : ℕ) (s : Equiv.Perm (Fin k)) :
 /-- Band metrics commute with the projection onto `𝒮_k`. -/
 theorem commute_symProj_bandMetric (t : ℝ) (k : ℕ) (π : PYF V) :
     Commute (symProj (copyPerm (∀ v, Fin (n v)) k)) (bandMetric n t k π) :=
-  commute_symProj_of_forall_commute_permOp fun s => commute_permOp_bandMetric t k π s
+  commute_symProj_of_forall fun s => commute_permOp_bandMetric t k π s
 
 /-- A band metric of a partition is positive definite (`06-transport.tex` line 256). -/
 theorem posDef_bandMetric [∀ v, NeZero (n v)] {π : PYF V} (hπ : π.IsPartition) {t : ℝ}
@@ -133,14 +133,7 @@ theorem commute_symBandMetric_of_commute {t : ℝ} {k : ℕ} {π : PYF V}
     {X : Matrix (Config k fun v => Fin (n v)) (Config k fun v => Fin (n v)) ℂ}
     (hX : ∀ s, Commute (permOp (copyPerm (∀ v, Fin (n v)) k) s) X)
     (hAX : Commute (bandMetric n t k π) X) : Commute (symBandMetric n t k π) X :=
-  commute_proj_mul_add_one_sub (commute_symProj_of_forall_commute_permOp hX) hAX
-
-/-- The product of two extended band metrics is the extension of the product. -/
-theorem symBandMetric_mul (t : ℝ) (k : ℕ) (π π' : PYF V) :
-    symBandMetric n t k π * symBandMetric n t k π' =
-      symProj (copyPerm (∀ v, Fin (n v)) k) * (bandMetric n t k π * bandMetric n t k π') +
-        (1 - symProj (copyPerm (∀ v, Fin (n v)) k)) :=
-  proj_mul_add_one_sub_mul symProj_mul_symProj (commute_symProj_bandMetric t k π)
+  commute_proj_mul_add_one_sub (commute_symProj_of_forall hX) hAX
 
 /-- Two band metrics commute on `𝒮_k` exactly when their extensions commute. -/
 theorem commute_symBandMetric_iff (t : ℝ) (k : ℕ) (π π' : PYF V) :
@@ -177,17 +170,6 @@ theorem commute_symBandMetric_iff (t : ℝ) (k : ℕ) (π π' : PYF V) :
       (hPA.mul_right hPB).sub_right (hPB.mul_right hPA)
     rw [← sub_eq_zero, ← Matrix.mul_sub, hc.eq, hz]
 
-/-- Whitening one extended band metric by another extends the whitened band metrics. -/
-theorem whiten_symBandMetric [∀ v, NeZero (n v)] {π : PYF V} (hπ : π.IsPartition) {t : ℝ}
-    (ht : 0 ≤ t) (k : ℕ) (π' : PYF V) :
-    symBandMetric n t k π ^ (-(1 / 2) : ℝ) * symBandMetric n t k π' *
-        symBandMetric n t k π ^ (-(1 / 2) : ℝ) =
-      symProj (copyPerm (∀ v, Fin (n v)) k) *
-          (bandMetric n t k π ^ (-(1 / 2) : ℝ) * bandMetric n t k π' *
-            bandMetric n t k π ^ (-(1 / 2) : ℝ)) + (1 - symProj (copyPerm (∀ v, Fin (n v)) k)) :=
-  (posDef_bandMetric hπ ht k).whiten_proj_mul_add_one_sub isHermitian_symProj
-    symProj_mul_symProj (commute_symProj_bandMetric t k π) (commute_symProj_bandMetric t k π')
-
 /-- **Transfer of the relative coherent pin to the extended metrics.** A lower bound
 `Q ≤ A^{-1/2} A' A^{-1/2}` by a matrix `Q` supported on `𝒮_k` (`Π Q Π = Q`) also holds for the
 extended band metrics. -/
@@ -222,7 +204,6 @@ theorem proj_mul_skewSquare_extension {P A X : Matrix m m ℂ} (hA : A.PosDef)
     (hP : P.IsHermitian) (hPP : P * P = P) (hPA : Commute P A) (hPX : Commute P X) :
     P * Transport.skewSquare (P * A + (1 - P)) X = P * Transport.skewSquare A X := by
   set E := P * A + (1 - P)
-  have hE : E.PosDef := hA.proj_mul_add_one_sub hP hPP hPA
   have hPE : Commute P E := (Commute.refl P).mul_right hPA |>.add_right
     ((Commute.one_right P).sub_right (Commute.refl P))
   have hPr : ∀ r : ℝ, Commute P (A ^ r) := fun r => by
@@ -298,7 +279,7 @@ theorem mul_skewSquare_symBandMetric [∀ v, NeZero (n v)] {π : PYF V} (hπ : �
     ρ * Transport.skewSquare (symBandMetric n t k π) X =
       ρ * Transport.skewSquare (bandMetric n t k π) X :=
   mul_skewSquare_extension (posDef_bandMetric hπ ht k) isHermitian_symProj symProj_mul_symProj
-    (commute_symProj_bandMetric t k π) (commute_symProj_of_forall_commute_permOp hX) hρ hPρ
+    (commute_symProj_bandMetric t k π) (commute_symProj_of_forall hX) hρ hPρ
 
 namespace TransportData
 

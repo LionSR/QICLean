@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Circuit.Party.Compression.GateExpansion.DensityError
 import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
-import QICLean.Circuit.Party.Compression.GateExpansion.DensityError
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Distributed constructions
@@ -23,7 +26,7 @@ The private registers are finite basis types without any bound on their size.
 
 Remark 5.3: when the physical density `ρ` is within `η` of a pure state `|Ω⟩⟨Ω|`, an operator
 within `κ` of `ρ` is within `κ + η` of `|Ω⟩⟨Ω|`, and `1 - η ≤ Re Tr ρ ≤ 1`
-(`rectangularTraceNorm_compression_sub_pure_le`).
+(`traceNorm_compression_sub_pure_le`).
 
 **Local fix (nonempty parties):** the party set of a distributed construction is nonempty
 (`DistributedConstructionData.nonemptyParties`). The scalar absorption in the proof of
@@ -41,7 +44,7 @@ themselves keep their gates on the empty cell.
 ## Main results
 
 * `QuantumCircuit.Party.DistributedConstruction.physicalDensity_posSemidef`,
-  `trace_physicalDensity_le_one`, `rectangularTraceNorm_compression_sub_pure_le`.
+  `trace_physicalDensity_le_one`, `traceNorm_compression_sub_pure_le`.
 
 ## References
 
@@ -49,6 +52,8 @@ themselves keep their gates on the empty cell.
   lines 17–43, 137–153, 565–578 and 590–598; Remark 5.3 (`rem:compression-retained-norm`),
   lines 602–611; `01-preliminaries.tex`, lines 5–7.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -136,15 +141,15 @@ normalized, and `σ` any operator with `‖σ - ρ‖₁ ≤ κ`, as produced by
 `1 - η ≤ Re Tr ρ ≤ 1`. Neither positivity nor hermiticity of `σ` is assumed, nor a bound on the
 private dimensions or Schmidt ranks. Source: Remark 5.3 (`rem:compression-retained-norm`),
 `04-compression.tex`, lines 602–611. -/
-theorem rectangularTraceNorm_compression_sub_pure_le (C : DistributedConstruction P X d G)
+theorem traceNorm_compression_sub_pure_le (C : DistributedConstruction P X d G)
     (σ : Matrix ((p : P) → Fin (d p)) ((p : P) → Fin (d p)) ℂ)
     (Ω : EuclideanSpace ℂ ((p : P) → Fin (d p))) (hΩ : ‖Ω‖ = 1) {κ η : ℝ}
-    (hcompression : rectangularTraceNorm (σ - C.physicalDensity) ≤ κ)
-    (hpure : rectangularTraceNorm (C.physicalDensity - euclideanOuterProduct Ω Ω) ≤ η) :
-    rectangularTraceNorm (σ - euclideanOuterProduct Ω Ω) ≤ κ + η ∧
+    (hcompression : traceNorm (σ - C.physicalDensity) ≤ κ)
+    (hpure : traceNorm (C.physicalDensity - euclideanOuterProduct Ω Ω) ≤ η) :
+    traceNorm (σ - euclideanOuterProduct Ω Ω) ≤ κ + η ∧
       1 - η ≤ C.physicalDensity.trace.re ∧ C.physicalDensity.trace.re ≤ 1 := by
   obtain ⟨hσ, htrace⟩ :=
-    rectangularTraceNorm_sub_pure_le_of_retained_density σ C.physicalDensity Ω hΩ hcompression
+    traceNorm_sub_pure_le_of_retained_density σ C.physicalDensity Ω hΩ hcompression
       hpure
   refine ⟨hσ, ?_, ?_⟩
   · have hre := (Complex.abs_re_le_norm (C.physicalDensity.trace - 1)).trans htrace

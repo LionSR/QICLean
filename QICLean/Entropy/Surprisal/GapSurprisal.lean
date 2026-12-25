@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Norm.BipartiteDecomposition
-import QICLean.Channel.Schmidt.SchmidtTilt
+module
+
+public import QICLean.Analysis.Norm.BipartiteDecomposition
+public import QICLean.Channel.Schmidt.SchmidtTilt
 import QICLean.Spectral.Eigenvalue.GlobalGap
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Marginal surprisal moments under a global spectral gap, in Schmidt coordinates
@@ -43,6 +46,8 @@ energy with the global gap to obtain `(1 - K u²) M(u) ≤ M(u/2)²` with
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
 
+@[expose] public section
+
 open Complex Matrix
 open scoped InnerProductSpace ComplexConjugate ComplexOrder Kronecker Matrix.Norms.L2Operator
 
@@ -60,7 +65,6 @@ theorem log_two_mul_le_two_mul_log {N d : ℕ} (hN : N ≤ d ^ 2) (hd : 1 ≤ d)
   · simp only [Nat.cast_zero, mul_zero, Real.log_zero]
     have := Real.log_nonneg (by exact_mod_cast hd : (1 : ℝ) ≤ d)
     linarith
-  have hN0' : (0 : ℝ) < N := by exact_mod_cast hN0
   have h1 : Real.log (2 * N) ≤ Real.log (2 * d ^ 2) :=
     Real.log_le_log (by positivity) (by gcongr; exact_mod_cast hN)
   have h3 : Real.log (2 * (d : ℝ) ^ 2) = Real.log 2 + 2 * Real.log d := by
@@ -143,7 +147,7 @@ theorem re_inner_tilt_sub_le (hherm : ∀ i, (h i).IsHermitian) (hnorm : ∀ i, 
         simp only [z, tiltExponent, abs_div, abs_neg, abs_mul, abs_two]
         rw [abs_of_pos (by linarith : (0 : ℝ) < 1 - u)]
         rw [div_le_iff₀ (by linarith)]
-        nlinarith [abs_nonneg u]
+        nlinarith only [hu', abs_nonneg u]
       have h1 := abs_re_modularExpectation_sub_le_of_decomp hsn hss hΘ hΘn (hherm i) (hnorm i)
         (hdim i hi) (hcross i hi) (x := z) (hzu.trans (hu' i hi))
       rw [← neg_sub, neg_re]
@@ -226,9 +230,8 @@ theorem gap_surprisalMoment (hherm : ∀ i, (h i).IsHermitian) (hc₀ : 0 ≤ c�
     rw [h2]
     have h3 : 128 * Real.exp 1 * c₀ * (∑ i ∈ Cr, Real.log (Real.exp 1 * dim i) ^ 2) * u ^ 2 ≤
         128 * Real.exp 1 * c₀ * B * u ^ 2 := by
-      have := Real.exp_pos 1
       gcongr
-    nlinarith
+    linarith
   have h4 := le_of_mul_le_mul_left h1 hg₀
   have h5 : 1 - 128 * Real.exp 1 * (c₀ / g₀) * B * u ^ 2 ≤ M2 ^ 2 / surprisalMoment p u := by
     linarith
@@ -257,7 +260,7 @@ private theorem tailRadius_facts {ϑ : ℝ} (hϑ : 0 ≤ ϑ) (hdim : ∀ i ∈ C
       linarith
     have hℓR : Real.log (Real.exp 1 * dim i) ≤ R := by
       refine Real.le_sqrt_of_sq_le ((log_sq_le_cutLogBudget hi).trans ?_)
-      nlinarith
+      nlinarith only [hϑ, hB]
     refine ht.trans ?_
     rw [div_le_div_iff₀ (by positivity) (by positivity)]
     linarith
@@ -327,7 +330,6 @@ theorem surprisalTail_le_of_schmidtRow (hherm : ∀ i, (h i).IsHermitian) (hc₀
   have hϑ : 0 ≤ ϑ := div_nonneg hc₀ hg₀.le
   have hB := one_le_cutLogBudget Cr dim
   set R := Real.sqrt ((1 + ϑ) * B)
-  have hR0 : 0 < R := Real.sqrt_pos.mpr (by positivity)
   have hRsq : R ^ 2 = (1 + ϑ) * B := Real.sq_sqrt (by positivity)
   set r := tailRadius ϑ B
   have hr : r = 1 / (32 * R) := rfl

@@ -3,15 +3,22 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Init.Irreducible
+public import Mathlib.Algebra.Polynomial.Derivative
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import Mathlib.Basic.Real.Basic
+public import QICLean.Init.EmptyIndex
 import Mathlib.Algebra.Order.Archimedean.Real.Hom
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Algebra.Ring.IsFormallyReal
-import Mathlib.Analysis.Normed.Field.Basic
 import Mathlib.RingTheory.Adjoin.Polynomial.Basic
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.Normed.Group.Basic
+import Mathlib.Tactic.NormNum.BigOperators
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.Normed.Field.Basic
 
 /-!
 # Nowosad's Laurent-polynomial recursion in a finite coordinate algebra
@@ -33,6 +40,8 @@ P. Nowosad, *Isoperimetric eigenvalue problems in algebras*, Comm. Pure
 Appl. Math. 21 (1968), 401--465, especially pp. 409--418.
 -/
 
+@[expose] public section
+
 open scoped BigOperators
 
 namespace Nowosad
@@ -44,18 +53,6 @@ def coordinateSum (x : ι → ℝ) : ℝ := ∑ i, x i
 
 /-- The Euclidean pairing written in coordinate-algebra notation. -/
 def coordinatePairing (x y : ι → ℝ) : ℝ := ∑ i, x i * y i
-
-/-- The null space `N = {x | f(x*x) = 0}` in Nowosad's construction is zero
-for the faithful coordinate sum.  Thus equation (1.29) descends without an
-error term in the finite coordinate algebra. -/
-theorem coordinate_null_eq_zero {x : ι → ℝ}
-    (hx : coordinateSum (x * x) = 0) : x = 0 := by
-  funext i
-  have hi : x i * x i = 0 := by
-    apply (Finset.sum_eq_zero_iff_of_nonneg
-      (fun j _ ↦ mul_self_nonneg (x j))).mp _ i (Finset.mem_univ i)
-    simpa [coordinateSum] using hx
-  simpa using (mul_self_eq_zero.mp hi)
 
 /-- The quadratic form obtained from the second variation at the unit after
 subtracting the multiplication part of the operator. -/
@@ -130,7 +127,7 @@ theorem polarization_eq_zero_of_quadratic_eq_zero
   · have hs := hA (x + (c / (2 * d)) • y)
     rw [hquad] at hs
     field_simp [ne_of_gt hdpos] at hs
-    nlinarith [sq_nonneg c]
+    nlinarith only [hs]
 
 private theorem coordinatePairing_smul_left (r : ℝ) (x y : ι → ℝ) :
     coordinatePairing (r • x) y = r * coordinatePairing x y := by
@@ -251,7 +248,7 @@ theorem power_recursion_of_two_minimumData
       rw [hqA] at hnonnegA
       rw [hqB] at hnonnegB
       have hkpos : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) := by positivity
-      have hmzero : m = 0 := by nlinarith
+      have hmzero : m = 0 := by nlinarith only [hnonnegA, hnonnegB, hkpos]
       have hzeroA : minimumQuadraticForm A (v ^ (k + 1)) = 0 := by
         rw [hqA, hmzero]
         ring

@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Projection.TwoProjectionAngleOrthogonality
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+module
+
+public import QICLean.Analysis.Projection.TwoProjectionAngleOrthogonality
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 import Mathlib.Analysis.InnerProductSpace.Semisimple
+import QICLean.Algebra.Hermitian.OrthogonalProjection
 
 /-!
 # Orthogonal sum of two-projection defect blocks
@@ -22,14 +25,14 @@ arXiv:1703.09188, Proposition IV.5 (`prop:continuity-index`), lines 759–762.
 surrounding argument requires `Q`; see `https://sirui-lu.com/TNLean/paper-gaps/mpu_two_projection_projector_typo.pdf`.
 -/
 
+@[expose] public section
+
 open scoped InnerProductSpace
 
 namespace LinearMap.IsSymmetricProjection
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
   [FiniteDimensional ℂ E]
-
-private abbrev CompressionIndex {P : E →ₗ[ℂ] E} := Fin (Module.finrank ℂ P.range)
 
 /-- The supremum of the defect blocks indexed by the full compression eigenbasis. -/
 noncomputable def angleDefectSum {P Q : E →ₗ[ℂ] E}

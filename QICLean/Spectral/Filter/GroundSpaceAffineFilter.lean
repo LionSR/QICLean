@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import QICLean.Analysis.Order.LowEnergyPerturbation
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
-import QICLean.Analysis.TraceNorm.JordanSupport
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 
 /-!
 # The affine filter on the full isolated ground space
@@ -34,10 +37,11 @@ positive terms.
   and contracts its complement.
 * `Matrix.PosSemidef.normalized_affine_ground_filter_spec_of_norm` — the same with the operator
   norm as upper end of the spectrum.
-* `Matrix.IsHermitian.power_approximates_isolated_energy_projection`,
-  `Matrix.IsHermitian.norm_power_sub_projection_le_of_log_threshold`: power approximation of an
+* `Matrix.IsHermitian.power_approximates_isolated_energy_projection`: power approximation of an
   isolated ground projection.
 -/
+
+@[expose] public section
 
 section PowerSpectralFilter
 
@@ -46,9 +50,8 @@ section PowerSpectralFilter
 
 An affine function of a Hermitian matrix, raised to a natural power,
 preserves its isolated ground projection and contracts its complementary
-spectral subspace. The estimates retain the exact scalar rate and an explicit
-logarithmic threshold for the power. They include zero powers, empty matrix
-index types and ground energies of arbitrary multiplicity.
+spectral subspace at the exact scalar rate. Zero powers, empty matrix
+index types and ground energies of arbitrary multiplicity are included.
 
 The projection is the complement of the closed excited-energy threshold.
 Its norm may vanish; norm one for the power is asserted when the ground
@@ -59,30 +62,6 @@ These are supporting spectral estimates for LVV, arXiv:1307.5143v1,
 `algo53.tex`, lines 599–603, equation e:cutdown. The Hamiltonian-specific
 spectral hypotheses and the ground-vector specialization are separate.
 -/
-
-/-- Quantitative power decay used in LVV, arXiv:1307.5143v1,
-equation e:cutdown, line 603. -/
-private theorem power_decay_le_of_log_threshold
-    {a Δ η : ℝ} (ha : 0 < a) (hΔ : 0 < Δ) (hΔa : Δ ≤ a)
-    (hη : 0 < η) (m : ℕ)
-    (hm : a / Δ * Real.log (1 / η) ≤ (m : ℝ)) :
-    (1 - Δ / a) ^ m ≤ η := by
-  suffices hexp : Real.exp (-(m : ℝ) * Δ / a) ≤ η by
-    calc
-      (1 - Δ / a) ^ m ≤ Real.exp (-(Δ / a)) ^ m := by
-        apply pow_le_pow_left₀ (sub_nonneg.mpr ((div_le_one ha).mpr hΔa))
-        exact Real.one_sub_le_exp_neg (Δ / a)
-      _ = Real.exp (-(m : ℝ) * Δ / a) := by
-        rw [← Real.exp_natCast_mul]
-        congr 1
-        ring
-      _ ≤ η := hexp
-  apply (Real.le_log_iff_exp_le hη).mp
-  have hscaled : a * Real.log (1 / η) ≤ (m : ℝ) * Δ :=
-    (div_le_iff₀ hΔ).mp (by simpa only [div_mul_eq_mul_div] using hm)
-  rw [one_div, Real.log_inv] at hscaled
-  apply (div_le_iff₀ ha).2
-  nlinarith
 
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
@@ -178,28 +157,6 @@ theorem IsHermitian.power_approximates_isolated_energy_projection
           norm_mul_le (cfc (fun t => f t ^ m) H) (cfc g H)) (norm_pos_iff.mpr hg))
   simp_rw [hA, hB, hPg]
   exact ⟨hq0, hq1, hproj, hBpos, hApos, hfix, hfixrev, hdiff, hnorm, hnormeq⟩
-
-/-- An explicit logarithmic power threshold for the isolated-energy estimate.
-LVV, arXiv:1307.5143v1, equation e:cutdown, line 603. -/
-theorem IsHermitian.norm_power_sub_projection_le_of_log_threshold
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {H : Matrix ι ι ℂ} (hH : H.IsHermitian)
-    {E0 E1 M η : ℝ} (h01 : E0 < E1) (h1M : E1 ≤ M)
-    (hspectrum : ∀ t ∈ spectrum ℝ H,
-      t = E0 ∨ t ∈ Set.Icc E1 M) (hη : 0 < η) (m : ℕ)
-    (hm : (M - E0) / (E1 - E0) * Real.log (1 / η) ≤ (m : ℝ)) :
-    ‖((M - E0)⁻¹ • (M • (1 : Matrix ι ι ℂ) - H)) ^ m -
-      (1 - spectralProjectionGE H E1)‖ ≤ η := by
-  obtain ⟨_, _, _, _, _, _, _, herr, _, _⟩ :=
-    hH.power_approximates_isolated_energy_projection h01 h1M hspectrum m
-  have hd : 0 < M - E0 := sub_pos.mpr (h01.trans_le h1M)
-  have hquot : (M - E1) / (M - E0) = 1 - (E1 - E0) / (M - E0) := by
-    calc
-      (M - E1) / (M - E0) = ((M - E0) - (E1 - E0)) / (M - E0) := by congr 1; ring
-      _ = 1 - (E1 - E0) / (M - E0) := by rw [sub_div, div_self hd.ne']
-  rw [hquot] at herr
-  exact herr.trans (power_decay_le_of_log_threshold hd (sub_pos.mpr h01)
-    (sub_le_sub_right h1M E0) hη m hm)
 
 end Matrix
 
@@ -317,13 +274,13 @@ theorem IsHermitian.normalized_affine_ground_filter_spec
       exact Submodule.starProjection_eq_self_iff.mpr hx
     have hh := congrArg (fun A : Matrix ι ι ℂ ↦ toEuclideanLin A x) hBP
     change toEuclideanLin B x = x
-    simpa only [toEuclideanLin_mul, LinearMap.comp_apply, hPx] using hh
+    simpa only [toLpLin_mul_same, LinearMap.comp_apply, hPx] using hh
   · intro x hx
     apply (Submodule.starProjection_apply_eq_zero_iff (K := G)).mp
     have hPx : G.starProjection x = 0 :=
       (Submodule.starProjection_apply_eq_zero_iff (K := G)).mpr hx
     have hh := congrArg (fun A : Matrix ι ι ℂ ↦ toEuclideanLin A x) hPB
-    rw [toEuclideanLin_mul, LinearMap.comp_apply, hP] at hh
+    rw [toLpLin_mul_same, LinearMap.comp_apply, hP] at hh
     change G.starProjection (toEuclideanLin B x) = G.starProjection x at hh
     change G.starProjection (toEuclideanLin B x) = 0
     simpa only [hPx] using hh
@@ -338,7 +295,7 @@ theorem IsHermitian.normalized_affine_ground_filter_spec
     rw [hdiff] at hnorm
     have hbound : ‖K x‖ ≤ (1 - c) * ‖x‖ :=
       hnorm.trans (mul_le_mul_of_nonneg_right herr (norm_nonneg x))
-    have hsq : (1 - c) ^ 2 ≤ 1 - c := by nlinarith
+    have hsq : (1 - c) ^ 2 ≤ 1 - c := by nlinarith only [hc, hc1]
     calc
       ‖K x‖ ^ 2 ≤ ((1 - c) * ‖x‖) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hbound 2
       _ ≤ (1 - c) * ‖x‖ ^ 2 := by

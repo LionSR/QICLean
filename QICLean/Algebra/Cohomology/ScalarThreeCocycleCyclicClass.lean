@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicDomainWall
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicDomainWall
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # The classes of the cyclic three-cocycles in `H³(ℤ_n, ℂˣ)`
@@ -39,6 +44,8 @@ three-cocycle of `ℤ_n`.
 - [arXiv:2405.00439](https://arxiv.org/abs/2405.00439) -- Garre-Rubio, Schuch,
   *Fractional domain wall statistics in spin chains with anomalous symmetries*
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
 import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
-import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
 
 /-!
 # From cumulative spans to exact word spans
@@ -18,6 +20,8 @@ so the cumulative span at each length equals the corresponding exact word
 span. For a unital Kraus family, fullness of one exact word span propagates to
 all later lengths.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -76,14 +80,6 @@ theorem wordSpan_mono_of_one_mem_wordSpan
   rw [wordSpan_add]
   exact hmul
 
-/-- If the identity belongs to the one-letter span, each word span is contained
-in its successor. -/
-theorem wordSpan_mono_succ_of_one_mem_wordSpan_one
-    (K : ι → Matrix (Fin D) (Fin D) ℂ)
-    (hone : (1 : Matrix (Fin D) (Fin D) ℂ) ∈ wordSpan K 1) :
-    ∀ n, wordSpan K n ≤ wordSpan K (n + 1) :=
-  wordSpan_mono_of_one_mem_wordSpan K hone
-
 /-- If the identity belongs to the one-letter span, exact word spans are
 monotone in their length. -/
 theorem wordSpan_mono'_of_one_mem_wordSpan_one
@@ -101,7 +97,7 @@ theorem wordSpan_mono'_of_one_mem_wordSpan_one
     calc
       wordSpan K n ≤ wordSpan K (n + k) := ih
       _ ≤ wordSpan K (n + k + 1) :=
-        wordSpan_mono_succ_of_one_mem_wordSpan_one K hone _
+        wordSpan_mono_of_one_mem_wordSpan K hone _
       _ = wordSpan K (n + (k + 1)) := by ring_nf
 
 /-- If a Kraus family is unital and its length-`n` word span is full, then its

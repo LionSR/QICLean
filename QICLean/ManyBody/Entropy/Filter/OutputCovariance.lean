@@ -3,10 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.Relabel
+public import QICLean.ManyBody.Entropy.Filter.Chain
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 import QICLean.ManyBody.Entropy.Filter.FilterFeasibility
 import QICLean.ManyBody.Entropy.Filter.Maximizer
-import QICLean.ManyBody.Sites.Relabel
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Ordered filter outputs under site relabelling
@@ -34,6 +38,8 @@ The family in a maximality statement is transported unchanged. No second
 optimizer is selected. Physical Hamiltonians, geometric region construction,
 and the remaining literal source-interface comparison are outside this module.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker

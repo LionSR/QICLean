@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.OperatorSchmidt.Basic
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Algebra.PartialTrace
-import QICLean.Algebra.Kronecker.TensorMap
+module
+
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Analysis.TensorProduct.ProductSource
+public import QICLean.Channel.Basic
 import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
@@ -23,7 +26,7 @@ logarithm of this range dimension follows from Beigi's
 weighted Hilbert--Schmidt contraction and order monotonicity, together with
 the order-one limit of Müller-Lennert et al.  The mathematical argument and
 formalization status are recorded in
-`https://sirui-lu.com/TNLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf`; the inequality
+`https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf`; the inequality
 is not asserted here.
 
 ## Main definitions
@@ -43,7 +46,7 @@ is not asserted here.
   the operator-Schmidt reshaping.
 * `Matrix.finrank_range_supportedMarginalMap`: its linear rank is the
   operator-Schmidt rank of the bipartite operator.
-* `Matrix.supportedMarginalMap_isKrausCPTP`: positivity and a faithful right
+* `Matrix.supportedMarginalMap_isChannel`: positivity and a faithful right
   partial trace make the supported-marginal map a quantum channel.
 * `Matrix.supportedMarginalReconstruction_eq`: applying this channel to the
   canonical purification reconstructs the original bipartite operator.
@@ -60,6 +63,8 @@ is not asserted here.
   *On quantum Rényi entropies: a new generalization and some properties*,
   J. Math. Phys. 54 (2013), 122203, Theorem 5.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 
@@ -232,13 +237,16 @@ theorem supportedMarginalMap_diagonal
     simp [Ne.symm hji]
   · simp
 
+omit [DecidableEq α] [Fintype β] [DecidableEq β] in
 /-- Positivity of the bipartite operator gives a rectangular Kraus
 representation of its supported-marginal map. -/
-theorem supportedMarginalMap_isKrausCP
+theorem supportedMarginalMap_isCPMap
+    [Finite β]
     (ρ : Matrix (α × β) (α × β) ℂ) (p : α → ℝ)
     (hρ : ρ.PosSemidef) :
-    IsKrausCP (supportedMarginalMap ρ p) := by
+    IsCPMap (supportedMarginalMap ρ p) := by
   classical
+  let := Fintype.ofFinite β
   obtain ⟨r, v, hρeq⟩ := (Matrix.posSemidef_iff_eq_sum_vecMulVec).mp hρ
   refine ⟨r, fun t b i ↦ marginalInvSqrt p i * v t (i, b), ?_⟩
   intro X
@@ -281,28 +289,24 @@ theorem supportedMarginalMap_isKrausCP
   intro i _
   ac_rfl
 
+omit [DecidableEq β] in
 /-- A positive bipartite operator whose first marginal is faithful and
-diagonal determines a trace-preserving completely positive map. -/
-theorem supportedMarginalMap_isKrausCPTP
+diagonal determines a quantum channel. -/
+theorem supportedMarginalMap_isChannel
     (ρ : Matrix (α × β) (α × β) ℂ) (p : α → ℝ)
     (hρ : ρ.PosSemidef) (hp : ∀ i, 0 < p i)
     (hmargin : partialTraceRight ρ = Matrix.diagonal fun i ↦ (p i : ℂ)) :
-    IsKrausCPTP (supportedMarginalMap ρ p) := by
-  apply isKrausCPTP_of_isKrausCP_trace_preserving
-  · exact supportedMarginalMap_isKrausCP ρ p hρ
+    IsChannel (supportedMarginalMap ρ p) := by
+  constructor
+  · exact supportedMarginalMap_isCPMap ρ p hρ
   · exact supportedMarginalMap_trace ρ p hp hmargin
-
-/-- The canonical purification vector of a diagonal marginal with eigenvalues
-`p`, written in its eigenbasis. -/
-noncomputable def diagonalMarginalPurification (p : α → ℝ) : α × α → ℂ :=
-  fun ij ↦ if ij.1 = ij.2 then (Real.sqrt (p ij.1) : ℂ) else 0
 
 /-- The rank-one projector onto the canonical purification of a diagonal
 marginal. -/
 noncomputable def diagonalMarginalPurificationProj (p : α → ℝ) :
     Matrix (α × α) (α × α) ℂ :=
-  Matrix.vecMulVec (diagonalMarginalPurification p)
-    (star (diagonalMarginalPurification p))
+  Matrix.vecMulVec (schmidtVector p)
+    (star (schmidtVector p))
 
 /-- Apply the supported-marginal map to the purifying half and restore the
 original ordering of the two tensor factors. -/
@@ -325,7 +329,7 @@ theorem supportedMarginalReconstruction_eq
   rw [supportedMarginalMap_apply]
   simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, operatorBlock,
     bipartiteSlice_apply, diagonalMarginalPurificationProj, Matrix.vecMulVec_apply,
-    Pi.star_apply, diagonalMarginalPurification]
+    Pi.star_apply, schmidtVector]
   simp only [RCLike.star_def, ite_mul, zero_mul, mul_ite, mul_zero]
   rw [Fintype.sum_prod_type]
   simp only [Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq',

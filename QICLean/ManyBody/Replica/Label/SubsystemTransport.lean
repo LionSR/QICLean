@@ -3,6 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.Config
+public import QICLean.Representation.SchurWeyl.BranchingPieri
+public import QICLean.Representation.TensorPower.Action
 import QICLean.Representation.SchurWeyl.SchurLabelEstimates
 
 /-!
@@ -25,6 +30,8 @@ on a subsystem of dimension `d_Q` has at most `d_Q` rows (`05-replicas.tex`, lin
   the identity.
 * `TensorPower.labelPart_eq_zero_of_subsystemPerm` — at most `d_Q` rows.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker
@@ -106,15 +113,9 @@ open PermutationRepresentation
 variable {F : Type*} [DecidableEq F] [Fintype F] (ι : F → Type*) [∀ f, Fintype (ι f)]
   [∀ f, DecidableEq (ι f)] (k : ℕ)
 
-/-- The one-copy configurations of a subsystem `Q`. -/
-abbrev SubConfig (Q : Finset F) := (f : {f // f ∈ Q}) → ι f
-
-/-- The one-copy configurations of the complement of `Q`. -/
-abbrev ComplConfig (Q : Finset F) := (f : {f // f ∉ Q}) → ι f
-
 /-- `V^{⊗k} ≅ Q^{⊗k} ⊗ (Qᶜ)^{⊗k}` on basis configurations. -/
 def splitEquiv (Q : Finset F) :
-    Config k ι ≃ (Fin k → SubConfig ι Q) × (Fin k → ComplConfig ι Q) where
+    Config k ι ≃ (Fin k → ManyBody.RegionConfig ι Q) × (Fin k → ManyBody.ComplConfig ι Q) where
   toFun x := (fun j f => x j f, fun j f => x j f)
   invFun p := fun j f => if h : f ∈ Q then p.1 j ⟨f, h⟩ else p.2 j ⟨f, h⟩
   left_inv x := by
@@ -128,7 +129,8 @@ def splitEquiv (Q : Finset F) :
 omit [Fintype F] [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)] in
 /-- Under `splitEquiv`, the copy permutations of `Q` act on the first factor only. -/
 theorem splitEquiv_subsystemPerm (Q : Finset F) (σ : Equiv.Perm (Fin k)) (x : Config k ι) :
-    prodLeft (Fin k → ComplConfig ι Q) (copyPerm (SubConfig ι Q) k) σ (splitEquiv ι k Q x) =
+    prodLeft (Fin k → ManyBody.ComplConfig ι Q) (copyPerm (ManyBody.RegionConfig ι Q) k) σ
+        (splitEquiv ι k Q x) =
       splitEquiv ι k Q (subsystemPerm k ι Q σ x) := by
   ext j f
   · simp [splitEquiv]
@@ -138,8 +140,9 @@ theorem splitEquiv_subsystemPerm (Q : Finset F) (σ : Equiv.Perm (Fin k)) (x : C
 identity on the complement, after `splitEquiv`. -/
 theorem labelProj_subsystemPerm_eq (Q : Finset F) (l : IrrepLabel (Equiv.Perm (Fin k))) :
     reindex (splitEquiv ι k Q) (splitEquiv ι k Q) (labelProj (subsystemPerm k ι Q) l) =
-      labelProj (copyPerm (SubConfig ι Q) k) l ⊗ₖ (1 : Matrix (Fin k → ComplConfig ι Q)
-        (Fin k → ComplConfig ι Q) ℂ) := by
+      labelProj (copyPerm (ManyBody.RegionConfig ι Q) k) l ⊗ₖ
+        (1 : Matrix (Fin k → ManyBody.ComplConfig ι Q)
+          (Fin k → ManyBody.ComplConfig ι Q) ℂ) := by
   rw [← labelProj_prodLeft, labelProj_of_intertwine (splitEquiv ι k Q)
     (fun σ x => splitEquiv_subsystemPerm ι k Q σ x)]
 
@@ -160,9 +163,9 @@ private theorem eq_zero_of_reindex_eq_zero {m n : Type*} (e : m ≃ n) {A : Matr
 /-- A label occurring on a subsystem occurs on the tensor power of its one-copy space. -/
 theorem labelProj_copyPerm_ne_zero_of_subsystemPerm (Q : Finset F)
     {l : IrrepLabel (Equiv.Perm (Fin k))} (h : labelProj (subsystemPerm k ι Q) l ≠ 0) :
-    labelProj (copyPerm (Fin (Fintype.card (SubConfig ι Q))) k) l ≠ 0 := by
+    labelProj (copyPerm (Fin (Fintype.card (ManyBody.RegionConfig ι Q))) k) l ≠ 0 := by
   intro h0
-  rw [labelProj_copyPerm_equiv k (Fintype.equivFin (SubConfig ι Q))] at h0
+  rw [labelProj_copyPerm_equiv k (Fintype.equivFin (ManyBody.RegionConfig ι Q))] at h0
   have h1 := eq_zero_of_reindex_eq_zero _ h0
   apply h
   refine eq_zero_of_reindex_eq_zero (splitEquiv ι k Q) ?_
@@ -172,13 +175,13 @@ theorem labelProj_copyPerm_ne_zero_of_subsystemPerm (Q : Finset F)
 subsystem `Q` has at most `d_Q` rows. -/
 theorem labelPart_eq_zero_of_subsystemPerm (Q : Finset F)
     {l : IrrepLabel (Equiv.Perm (Fin k))} (h : labelProj (subsystemPerm k ι Q) l ≠ 0) :
-    ∀ a, Fintype.card (SubConfig ι Q) ≤ a → labelPart l a = 0 :=
+    ∀ a, Fintype.card (ManyBody.RegionConfig ι Q) ≤ a → labelPart l a = 0 :=
   labelPart_eq_zero_of_labelProj_ne_zero (labelProj_copyPerm_ne_zero_of_subsystemPerm ι k Q h)
 
 omit [∀ f, DecidableEq (ι f)] in
 /-- With nonempty factors, a subsystem has dimension at most that of the whole system. -/
 theorem card_subConfig_le [∀ f, Nonempty (ι f)] (Q : Finset F) :
-    Fintype.card (SubConfig ι Q) ≤ Fintype.card ((f : F) → ι f) := by
+    Fintype.card (ManyBody.RegionConfig ι Q) ≤ Fintype.card ((f : F) → ι f) := by
   classical
   refine Fintype.card_le_of_injective
     (fun y f => if h : f ∈ Q then y ⟨f, h⟩ else Classical.arbitrary _) fun y y' hy => ?_

@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.SiteOscillation
+module
+
+public import QICLean.ManyBody.Sites.SiteOscillation
+public import QICLean.ManyBody.Sites.RegionExpectation
 import QICLean.ManyBody.Sites.Twirl
 import QICLean.Analysis.Norm.L2OpNormReindex
 
@@ -59,6 +62,8 @@ change to the statements.
   sites.
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 open scoped BigOperators Kronecker Matrix.Norms.L2Operator
 
@@ -98,21 +103,14 @@ def spectatorConfigEquiv (q : ℕ) (ι : Type*) (Aux : Type u) :
   left_inv x := by funext o; cases o <;> rfl
   right_inv _ := rfl
 
-omit [Fintype ι] [DecidableEq ι] [Fintype Aux] [DecidableEq Aux] in
-@[simp] theorem spectatorConfigEquiv_symm_apply_none (p : (ι → Fin q) × Aux) :
-    (spectatorConfigEquiv q ι Aux).symm p none = p.2 := rfl
-
-omit [Fintype ι] [DecidableEq ι] [Fintype Aux] [DecidableEq Aux] in
-@[simp] theorem spectatorConfigEquiv_symm_apply_some (p : (ι → Fin q) × Aux) (i : ι) :
-    (spectatorConfigEquiv q ι Aux).symm p (some i) = ULift.up (p.1 i) := rfl
-
 /-- The physical sites outside `K` are the sites of the enlarged system outside `K` and the
 spectator. -/
 def spectatorComplEquiv (K : Finset ι) :
     {i // i ∉ K} ≃ {o : Option ι // o ∉ Finset.insertNone K} where
-  toFun i := ⟨some i.1, fun h ↦ i.2 (Finset.some_mem_insertNone.mp h)⟩
-  invFun o := ⟨o.1.get (Option.ne_none_iff_isSome.mp fun h ↦ o.2 (h ▸ Finset.none_mem_insertNone)),
-    fun h ↦ o.2 (by
+  toFun i := ⟨some i.val, fun h ↦ i.property (Finset.some_mem_insertNone.mp h)⟩
+  invFun o := ⟨o.val.get (Option.ne_none_iff_isSome.mp fun h ↦
+    o.property (h ▸ Finset.none_mem_insertNone)),
+    fun h ↦ o.property (by
       obtain ⟨o, ho⟩ := o
       cases o with
       | none => exact Finset.none_mem_insertNone
@@ -147,7 +145,7 @@ theorem spectatorSiteExpectation_apply (K : Finset ι)
   let φ : ComplConfig (spectatorBasis (ι := ι) q Aux) (Finset.insertNone K) ≃
       ComplConfig (fun _ : ι ↦ Fin q) K :=
     (Equiv.piCongrLeft (fun o : {o : Option ι // o ∉ Finset.insertNone K} ↦
-      spectatorBasis q Aux o.1) (spectatorComplEquiv K)).symm.trans
+      spectatorBasis q Aux o.val) (spectatorComplEquiv K)).symm.trans
       (Equiv.piCongrRight fun _ ↦ Equiv.ulift)
   have hφ (y) (i : {i // i ∉ K}) : φ y i = (y (spectatorComplEquiv K i)).down := rfl
   have hcard : Fintype.card (ComplConfig (spectatorBasis (ι := ι) q Aux) (Finset.insertNone K)) =
@@ -243,8 +241,8 @@ The norm is the matrix `L²` operator norm. -/
 theorem norm_spectatorSiteExpectation_le (K : Finset ι)
     (B : Matrix ((ι → Fin q) × Aux) ((ι → Fin q) × Aux) ℂ) :
     ‖spectatorSiteExpectation q K B‖ ≤ ‖B‖ :=
-  (l2_opNorm_reindex_le_equiv _ _).trans <| (norm_regionExpectation_le _).trans
-    (l2_opNorm_reindex_le_equiv _ _)
+  (l2_opNorm_reindex _ _ _).le.trans <| (norm_regionExpectation_le _).trans
+    (l2_opNorm_reindex _ _ _).le
 
 /-- An operator on the enlarged system supported on one physical site `some i` is a physical
 operator supported on `{i}`, tensored with the identity on the spectator; it is unitary when
@@ -349,7 +347,7 @@ theorem norm_sub_spectatorSiteExpectation_le (K : Finset ι)
     rw [hc, Finset.sum_map]
     rfl
   rw [hdiff, ← hsum]
-  refine (l2_opNorm_reindex_le_equiv _ _).trans (norm_sub_regionExpectation_le _ _ _ ?_)
+  refine (l2_opNorm_reindex _ _ _).le.trans (norm_sub_regionExpectation_le _ _ _ ?_)
   intro o ho U hU hUu
   cases o with
   | none => exact absurd Finset.none_mem_insertNone ho
@@ -357,7 +355,7 @@ theorem norm_sub_spectatorSiteExpectation_le (K : Finset ι)
     obtain ⟨U₀, hU₀, hU₀u, hfac⟩ := exists_kronecker_one_of_mem_supportedOperators_some hU hUu
     have hi : i ∉ K := fun h ↦ ho (Finset.some_mem_insertNone.mpr h)
     calc ‖B' * U - U * B'‖ = ‖reindex e e (B' * U - U * B')‖ :=
-          (l2_opNorm_reindex_equiv _ _).symm
+          (l2_opNorm_reindex _ _ _).symm
       _ = ‖B * (U₀ ⊗ₖ (1 : Matrix Aux Aux ℂ)) - (U₀ ⊗ₖ (1 : Matrix Aux Aux ℂ)) * B‖ := by
           rw [← hfac, hB]
           simp only [e, reindex_apply, submatrix_sub, submatrix_mul_equiv]
@@ -407,7 +405,7 @@ theorem siteOscillation_eq_zero_of_not_mem_support (K : Finset ι)
 /-- The literal initial oscillation bound, with the indicator of the physical
 support and no spectator dimension factor. Source: area law,
 `09-amplification.tex`, line 173, using the elementary bound at line 127. -/
-theorem siteOscillation_le_support_indicator [NeZero q] (K : Finset ι)
+theorem siteOscillation_le_support_indicator (K : Finset ι)
     (B : Matrix ((ι → Fin q) × Aux) ((ι → Fin q) × Aux) ℂ)
     (hB : ∀ a b : Aux, (Matrix.of fun σ τ => B (σ, a) (τ, b)) ∈
       ManyBody.supportedOperators (fun _ ↦ Fin q) K) (y : ι) :

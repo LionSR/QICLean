@@ -3,6 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.TensorProduct.CyclicInsertion
+public import QICLean.Circuit.Party.Syntax.Word
 import QICLean.Circuit.Party.Source.Combination
 import QICLean.Circuit.Party.Syntax.Local
 
@@ -50,6 +54,8 @@ the fresh factors are finite basis types `α`, `β` and the source vectors lie i
 * Polynomial-PEPS manuscript (September 24, 2026), Lemma 5.1, `04-compression.tex`,
   lines 68–70 and 125–127; equation `eq:compression-source-gate`, lines 233–267.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator
@@ -165,11 +171,6 @@ def systemEquivOfEqNil : (S : SourceInventory P) → S = [] → (X : P → Type)
     S.system X p ≃ X p
   | [], _, _, _ => Equiv.refl _
   | _ :: _, h, _, _ => (List.cons_ne_nil _ _ h).elim
-
-/-- On the empty inventory the identification of the prepared system is the identity. -/
-@[simp] theorem systemEquivOfEqNil_nil (h : ([] : SourceInventory P) = []) (X : P → Type)
-    (p : P) : systemEquivOfEqNil [] h X p = Equiv.refl (X p) :=
-  rfl
 
 /-- The finiteness of the bases of a prepared system. -/
 @[instance_reducible] def systemFintype : (S : SourceInventory P) → (X : P → Type) →

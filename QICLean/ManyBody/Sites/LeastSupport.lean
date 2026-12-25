@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Placement.Basic
-import Mathlib.Data.Fintype.Powerset
+module
+
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import Mathlib.Data.Fintype.Powerset
 
 /-!
 # Least support and weight of an operator
@@ -45,6 +47,8 @@ Moved from FTQCLean, `FTQCLean/Quantum/Register/Support.lean` at commit `951350f
 moved to the namespace `ManyBody`; `Matrix.opWeight_one` and `Matrix.opSupport_eq_empty_iff`
 assume finite basis types (`Finite`).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

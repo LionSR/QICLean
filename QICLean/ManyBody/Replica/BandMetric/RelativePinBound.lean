@@ -3,16 +3,27 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.BandMetric.Proposition
+module
+
+public import QICLean.ManyBody.Replica.BandMetric.Prerequisites
+public import QICLean.ManyBody.Replica.RelativePin
+import QICLean.ManyBody.Replica.BandMetric.Energy
 import QICLean.ManyBody.Replica.EtaForms
+import Mathlib.Analysis.Complex.ExponentialBounds
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Projection.MatrixStarProjection
+import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
+import QICLean.ManyBody.Replica.Metric.Lift
 
 /-!
 # The relative coherent pin in the form used by the transport estimate
 
 The transport estimate (Proposition 7.4 of the area-law paper, *A two-dimensional area law
-from a global spectral gap*, `06-transport.tex`, lines 377–434) was proved assuming
-Lemma 6.3 (`lem:relative-pin`, `05-replicas.tex`, lines 486–505) in the form
-`TensorPower.ReplicaTransport.RelativePinBound`: a Loewner bound on the band metrics for each
+from a global spectral gap*, `06-transport.tex`, lines 377–434) uses Lemma 6.3
+(`lem:relative-pin`, `05-replicas.tex`, lines 486–505) in the form
+`TensorPower.ReplicaTransport.RelativePinBoundAt`: a Loewner bound on the band metrics for each
 move of one band, with the entropy `I_θ(x:F|P)` for a move to `P` and `I_θ(x:P|F)` for a move
 to `F` (`06-transport.tex`, display `transport:move-eta`, lines 315–328). This file proves that
 proposition from `TensorPower.relativePin_regionalMovementEta`, and hence states
@@ -25,10 +36,11 @@ The proofs are written from the paper; no Lean source was adapted.
 * `Matrix.smul_vecMulVec_le_of_forall` — a rank-one Loewner bound from quadratic forms.
 * `TensorPower.ReplicaTransport.relativePinBoundAt` — Lemma 6.3 in the form
   `RelativePinBoundAt`, at the named constants.
-* `TensorPower.ReplicaTransport.relativePinBound` — Lemma 6.3 in the form `RelativePinBound`.
-* `TensorPower.ReplicaTransport.transport_of_splitSkewBound` — Proposition 7.4 assuming only
-  the split-leaf skew bound, and `transport_of_splitSkewBoundAt` at explicit constants.
+* `TensorPower.ReplicaTransport.transport_of_splitSkewBoundAt` — Proposition 7.4 assuming only
+  the split-leaf skew bound, at explicit constants.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder unitInterval
 open Matrix Set Filter Topology Asymptotics PermutationRepresentation Entropy
@@ -97,12 +109,6 @@ theorem fourPartition_of_isPartition {π : PYF V} (hπ : π.IsPartition) {x : Fi
     · exact Or.inr (Or.inr (Or.inl (Finset.mem_sdiff.mpr ⟨hv, hvx⟩)))
     · exact Or.inr (Or.inr (Or.inr hv))
 
-theorem norm_toLp_eq_one {θ : (∀ v, Fin (n v)) → ℂ} (hθ : star θ ⬝ᵥ θ = 1) :
-    ‖(WithLp.toLp 2 θ : EuclideanSpace ℂ (∀ v, Fin (n v)))‖ = 1 := by
-  have h := Entropy.ConditionalSkew.norm_toLp_sq_eq_re' θ
-  rw [hθ, Complex.one_re] at h
-  nlinarith [norm_nonneg (WithLp.toLp 2 θ : EuclideanSpace ℂ (∀ v, Fin (n v)))]
-
 /-- `-log (K (k + 2)^N)⁻¹ = O(log (k + 1))`. -/
 theorem isBigO_neg_log_inv_poly {K N : ℝ} (hK : 0 < K) :
     (fun k : ℕ => -Real.log (K * ((k : ℝ) + 2) ^ N)⁻¹) =O[atTop]
@@ -116,7 +122,7 @@ theorem isBigO_neg_log_inv_poly {K N : ℝ} (hK : 0 < K) :
     linarith [Real.exp_one_lt_d9]
   have hl2 : Real.log ((k : ℝ) + 2) ≤ 2 * Real.log ((k : ℝ) + 1) := by
     rw [← Real.log_rpow (by linarith)]
-    exact Real.log_le_log h2 (by norm_num; nlinarith)
+    exact Real.log_le_log h2 (by norm_num; nlinarith only [hk'])
   have hl2' : 0 ≤ Real.log ((k : ℝ) + 2) := Real.log_nonneg (by linarith)
   rw [Real.log_inv, neg_neg, Real.log_mul hK.ne' (Real.rpow_pos_of_pos h2 N).ne',
     Real.log_rpow h2, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (by linarith : 0 ≤
@@ -129,7 +135,7 @@ theorem isBigO_neg_log_inv_poly {K N : ℝ} (hK : 0 < K) :
           (mul_le_mul_of_nonneg_left hl2 (abs_nonneg _))
     _ = (|Real.log K| + 2 * |N|) * Real.log (↑k + 1) := by ring
 
-/-- From a quadratic-form pin to the Loewner bound of `RelativePinBound`. -/
+/-- From a quadratic-form pin to the Loewner bound of `RelativePinBoundAt`. -/
 theorem smul_coherentProj_le_of_pin {k : ℕ} {M : Matrix (Config k fun v => Fin (n v))
     (Config k fun v => Fin (n v)) ℂ} (hM : M.IsHermitian) {K N e : ℝ} (hK : 0 < K)
     {θ : (∀ v, Fin (n v)) → ℂ}
@@ -160,6 +166,24 @@ theorem relativePinBoundAt :
   intro V _ _ n _ π hπ m hm t ht0 ht14 hsmall
   have ht0' : (0 : ℝ) ≤ t := ht0.le
   have hA := posDef_bandMetric (n := n) hπ ht0'
+  -- a move of `x` across a four-part partition, in either direction
+  have hmove {A x Y F : Finset V} (h : FourPartition A x Y F) (hx : 2 * t * logDim n x ≤ c) :
+      ∃ b : ℕ → ℝ, (∀ k, 0 < b k) ∧
+        ((fun k : ℕ => -Real.log (b k)) =O[atTop] fun k : ℕ => Real.log (k + 1)) ∧
+        ∀ (k : ℕ) (θ : (∀ v, Fin (n v)) → ℂ), star θ ⬝ᵥ θ = 1 →
+          (b k * Real.exp ((k : ℝ) * (2 * t) *
+              (ManyBody.conditionalMutualInformation (fun v => Fin (n v))
+                ((EuclideanSpace.equiv _ ℂ).symm θ) x F A -
+                C * (2 * t) ^ (1 / 4 : ℝ) * logDim n x ^ (2 : ℝ)))) • coherentProj k θ ≤
+            relativeMetric n t k A x Y F := by
+    obtain ⟨K, N, hK, H'⟩ := H h ht0 (by linarith) (by rw [← logDim_eq]; exact hx)
+    refine ⟨fun k => (K * ((k : ℝ) + 2) ^ N)⁻¹,
+      fun k => inv_pos.mpr (mul_pos hK (Real.rpow_pos_of_pos (by positivity) N)),
+      isBigO_neg_log_inv_poly hK, fun k θ hθ => smul_coherentProj_le_of_pin
+        (posDef_relativeMetric_and_inv ht0' k h.moveParts).1.isHermitian hK fun w => ?_⟩
+    have := H' k (WithLp.toLp 2 θ) (EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct hθ) w
+    rw [regionalMovementEta_eq_cmi_left h, ← logDim_eq] at this
+    simpa [Real.rpow_two] using this
   cases m with
   | stay =>
     refine ⟨fun _ => 1, fun _ => one_pos, ?_, fun k θ hθ => ?_⟩
@@ -172,77 +196,31 @@ theorem relativePinBoundAt :
       nth_rewrite 2 [← (hA k).rpow_one]
       rw [(hA k).rpow_mul_rpow, (hA k).rpow_mul_rpow]
       norm_num [(hA k).rpow_zero]
-    rw [hI]
-    refine smul_vecMulVec_le_of_forall isHermitian_one fun w => ?_
-    have hz : ‖(EuclideanSpace.equiv _ ℂ).symm (tensorVec k θ)‖ = 1 := by
-      rw [norm_tensorVec, show (EuclideanSpace.equiv _ ℂ).symm θ = WithLp.toLp 2 θ from rfl,
-        norm_toLp_eq_one hθ, one_pow]
-    have hcs := norm_star_dotProduct_sq_le_inv PosDef.one (tensorVec k θ) w
-    rw [inv_one, one_mulVec, one_mulVec] at hcs
-    have hzz : (star (tensorVec k θ) ⬝ᵥ tensorVec k θ).re = 1 := by
-      rw [← Entropy.ConditionalSkew.norm_toLp_sq_eq_re']
-      have h2 := congrArg (· ^ 2) hz
-      simp only [one_pow] at h2
-      exact h2
-    rw [hzz, one_mul] at hcs
+    have hP : IsStarProjection (coherentProj k θ) :=
+      isStarProjection_vecMulVec_of_norm_eq_one (Ω := WithLp.toLp 2 (tensorVec k θ))
+        ((norm_tensorVec k θ).trans (by
+          rw [show (EuclideanSpace.equiv _ ℂ).symm θ = WithLp.toLp 2 θ from rfl,
+            EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct hθ, one_pow]))
     have hlog : 0 ≤ logDim n (Move.stay : Move V).subsystem := by
       simp [Move.subsystem, logDim]
-    have hexp : Real.exp ((k : ℝ) * (2 * t) * (moveEta n π .stay
-        ((EuclideanSpace.equiv _ ℂ).symm θ) - C * (2 * t) ^ (1 / 4 : ℝ) *
-          logDim n (Move.stay : Move V).subsystem ^ (2 : ℝ))) ≤ 1 := by
-      rw [Real.exp_le_one_iff, moveEta, zero_sub]
-      have : 0 ≤ C * (2 * t) ^ (1 / 4 : ℝ) * logDim n (Move.stay : Move V).subsystem ^ (2 : ℝ) :=
-        by positivity
-      have hk : 0 ≤ (k : ℝ) * (2 * t) := by positivity
-      have := mul_nonneg hk this
-      linarith
-    rw [one_mulVec, one_mul]
-    nlinarith [mul_le_mul_of_nonneg_right hexp (sq_nonneg ‖star (tensorVec k θ) ⬝ᵥ w‖)]
+    rw [hI, one_mul]
+    refine (smul_le_of_le_one_left hP.nonneg (Real.exp_le_one_iff.mpr ?_)).trans hP.le_one
+    rw [moveEta, zero_sub]
+    exact mul_nonpos_of_nonneg_of_nonpos (by positivity) (neg_nonpos.mpr (by positivity))
   | toP x =>
-    have h4 := fourPartition_of_isPartition hπ (x := x) hm
-    obtain ⟨K, N, hK, H'⟩ := H h4 ht0 (by linarith) (by rw [← logDim_eq]; exact hsmall)
-    refine ⟨fun k => (K * ((k : ℝ) + 2) ^ N)⁻¹,
-      fun k => inv_pos.mpr (mul_pos hK (Real.rpow_pos_of_pos (by positivity) N)),
-      isBigO_neg_log_inv_poly hK, fun k θ hθ => ?_⟩
-    have hM : bandMetric n t k π ^ (-(1 / 2) : ℝ) * bandMetric n t k ((Move.toP x).apply π) *
-        bandMetric n t k π ^ (-(1 / 2) : ℝ) = relativeMetric n t k π.P x (π.Y \ x) π.F := by
-      have hm' : x ⊆ π.Y := hm
-      rw [rpow_neg_half_eq_inv_sqrt (hA k), relativeMetric, Finset.union_sdiff_of_subset hm']
-      rfl
-    rw [hM]
-    refine smul_coherentProj_le_of_pin
-      (posDef_relativeMetric_and_inv ht0' k h4.moveParts).1.isHermitian hK fun w => ?_
-    have := H' k (WithLp.toLp 2 θ) (norm_toLp_eq_one hθ) w
-    rw [regionalMovementEta_eq_cmi_left h4, ← logDim_eq] at this
-    simpa [moveEta, Move.subsystem, Real.rpow_two] using this
+    obtain ⟨b, hb, hO, h⟩ := hmove (fourPartition_of_isPartition hπ (x := x) hm) hsmall
+    refine ⟨b, hb, hO, fun k θ hθ => (h k θ hθ).trans_eq ?_⟩
+    rw [rpow_neg_half_eq_inv_sqrt (hA k), relativeMetric,
+      Finset.union_sdiff_of_subset (show x ⊆ π.Y from hm)]
+    rfl
   | toF x =>
     have h4 := fourPartition_of_isPartition hπ (x := x) hm
-    obtain ⟨K, N, hK, H'⟩ := H h4.swap ht0 (by linarith) (by rw [← logDim_eq]; exact hsmall)
-    refine ⟨fun k => (K * ((k : ℝ) + 2) ^ N)⁻¹,
-      fun k => inv_pos.mpr (mul_pos hK (Real.rpow_pos_of_pos (by positivity) N)),
-      isBigO_neg_log_inv_poly hK, fun k θ hθ => ?_⟩
-    have hM : bandMetric n t k π ^ (-(1 / 2) : ℝ) * bandMetric n t k ((Move.toF x).apply π) *
-        bandMetric n t k π ^ (-(1 / 2) : ℝ) = relativeMetric n t k π.F x (π.Y \ x) π.P := by
-      have hm' : x ⊆ π.Y := hm
-      rw [rpow_neg_half_eq_inv_sqrt (hA k), relativeMetric, Finset.union_sdiff_of_subset hm',
-        leafMetric_comm ht0' k h4.PF,
-        leafMetric_comm ht0' k (Finset.disjoint_union_right.mpr ⟨h4.PF, h4.Px⟩)]
-      rfl
-    rw [hM]
-    refine smul_coherentProj_le_of_pin
-      (posDef_relativeMetric_and_inv ht0' k h4.swap.moveParts).1.isHermitian hK fun w => ?_
-    have := H' k (WithLp.toLp 2 θ) (norm_toLp_eq_one hθ) w
-    rw [regionalMovementEta_eq_cmi_left h4.swap, ← logDim_eq] at this
-    simpa [moveEta, Move.subsystem, Real.rpow_two] using this
-
-/-- **Lemma 6.3 in the form used by the transport estimate** (`05-replicas.tex`, display
-`replicas:relative-pin`, lines 486–505, read with the entropy `transport:move-eta` of
-`06-transport.tex`, lines 315–328): `RelativePinBound` holds. For a move to `P` the exponent
-`η_θ = S_θ(x|P) + S_θ(x|Y \ x)` of `TensorPower.relativePin_regionalMovementEta` is
-`I_θ(x:F|P)`; for a move to `F` the outer parts are exchanged; a choice making no move has
-relative metric `I`. -/
-theorem relativePinBound : RelativePinBound.{u} :=
-  ⟨_, _, _, conditionalMovementThreshold_pos, relativePinBoundAt⟩
+    obtain ⟨b, hb, hO, h⟩ := hmove h4.swap hsmall
+    refine ⟨b, hb, hO, fun k θ hθ => (h k θ hθ).trans_eq ?_⟩
+    rw [rpow_neg_half_eq_inv_sqrt (hA k), relativeMetric,
+      Finset.union_sdiff_of_subset (show x ⊆ π.Y from hm), leafMetric_comm ht0' k h4.PF,
+      leafMetric_comm ht0' k (Finset.disjoint_union_right.mpr ⟨h4.PF, h4.Px⟩)]
+    rfl
 
 /-- **Proposition 7.4 assuming only the split-leaf skew bound, at explicit constants**
 (area-law paper, `prop:transport`, `06-transport.tex` lines 377--434): the relative coherent
@@ -276,36 +254,5 @@ theorem transport_of_splitSkewBoundAt {cskew Csym esym : ℝ}
                 2 * E₀ + 3 / 2 * max Csym 0 * a ^ 2 * ℓ ^ max esym 0 *
                   D.energyError E (a / 2) k pre p + r k :=
   transport_of_relativePinBoundAt_of_splitSkewBoundAt relativePinBoundAt hskew
-
-/-- **Proposition 7.4, entropy and energy transport, assuming only the split-leaf skew bound**
-(area-law paper, `prop:transport`, `06-transport.tex` lines 377--434): the relative coherent
-pin is `TensorPower.ReplicaTransport.relativePinBound`. -/
-theorem transport_of_splitSkewBound (hskew : SplitSkewBound.{u}) :
-    ∃ c₀ Cent eent Cen een : ℝ, 0 < c₀ ∧
-      ∀ {V : Type u} [Fintype V] [DecidableEq V] (n : V → ℕ) [∀ v, NeZero (n v)]
-        {K : ℕ} {H : Type*} [Fintype H] [DecidableEq H] {C : H → Type*}
-        [∀ h, Fintype (C h)] [∀ h, DecidableEq (C h)] (D : TransportData V K H C)
-        {ι : Type*} [Fintype ι] (E : EnergyTerms V n ι),
-        D.IsAdmissible → (∀ i, 0 ≤ E.term i) → (∀ i, E.term i ≤ 1) →
-        (∀ i, ManyBody.IsSupportedOn (E.term i) (E.support i)) → D.SupportCompatible E →
-        ∀ {a ℓ : ℝ}, 0 < a → 1 ≤ ℓ → a * ℓ ≤ c₀ → (∀ k, D.CrossBandCommute n (a / 2) k) →
-        (∀ h c g, logDim n (D.move h c g).subsystem ≤ ℓ) →
-        (∀ i, (D.splitLeaves E i).Nonempty → logDim n (E.support i) ≤ ℓ) →
-        ∃ β r : ℕ → ℝ, (β =O[atTop] fun k : ℕ => Real.log (k + 1)) ∧ Tendsto r atTop (𝓝 0) ∧
-          ∀ (k : ℕ) (pre : Config k (fun v => Fin (n v)) → ℂ),
-            pre ∈ symmetricSubspace k (fun v => Fin (n v)) → pre ≠ 0 → ∀ p ∈ Ioo (0 : ℝ) 1,
-              HasDerivAt
-                (fun q => -Real.log (Transport.filteredNormSq (D.rootPath n (a / 2) k q) pre))
-                (D.exactDerivative n (a / 2) k pre p) p ∧
-              (k : ℝ) * a * D.entropyGain n (a / 2) k pre p -
-                  Cent * k * a * K * a ^ (1 / 4 : ℝ) * ℓ ^ eent - β k ≤
-                D.exactDerivative n (a / 2) k pre p ∧
-              ∀ E₀ : ℝ, E.replicaEnergy k *ᵥ pre = (E₀ : ℂ) • pre →
-                let v := Transport.filteredVector (D.rootPath n (a / 2) k p) pre
-                (star v ⬝ᵥ (E.replicaEnergy k *ᵥ v)).re ≤
-                  2 * E₀ + Cen * a ^ 2 * ℓ ^ een * D.energyError E (a / 2) k pre p + r k := by
-  obtain ⟨_, _, _, hc, h⟩ := hskew
-  exact ⟨_, _, _, _, _, lt_min (lt_min conditionalMovementThreshold_pos (by norm_num))
-    (lt_min hc (by norm_num)), transport_of_splitSkewBoundAt h⟩
 
 end TensorPower.ReplicaTransport

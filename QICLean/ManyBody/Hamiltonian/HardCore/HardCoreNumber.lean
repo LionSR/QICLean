@@ -3,9 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import Mathlib.Analysis.CStarAlgebra.Projection
 
@@ -40,6 +40,8 @@ namespace `ManyBody.HardCore` in place of `TNLean.Lattice.TreeBasisCounterexampl
 * `ManyBody.HardCore.sum_norm_lowering_sq_of_sector` — `∑_v ‖a_v φ‖² = m ‖φ‖²` on the sector of
   `m` particles.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator InnerProductSpace MatrixOrder ComplexOrder

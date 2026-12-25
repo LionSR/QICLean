@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.SeparableOperation
-import QICLean.Circuit.Model.Protocol
-import QICLean.Circuit.Model.Measurement
+module
+
+public import QICLean.Channel.Entanglement.SeparableOperation
+public import QICLean.Circuit.Model.Protocol
+public import QICLean.Circuit.Model.Measurement
+public import QICLean.ManyBody.Sites.RegionUnion
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Finite-round LOCC and branchwise product-Kraus factorization
@@ -31,8 +35,6 @@ infinite-round LOCC is made here.
 
 ## Main definitions
 
-* `QuantumCircuit.singletonRegionConfigEquiv` — identifies configurations on a singleton cell
-  `{p}` with the local basis `X p`.
 * `QuantumCircuit.Layer.siteKraus` — party-local Kraus operator of a layer on `Geometry.sites P`.
 * `QuantumCircuit.Circuit.partyKraus` — party-local branch Kraus operator of a circuit on
   `Geometry.sites P`.
@@ -55,13 +57,14 @@ infinite-round LOCC is made here.
   becomes binary Kronecker product `⊗ₖ` under `boolConfigEquiv`.
 * `QuantumCircuit.Circuit.toSeparableOperation_op`,
   `QuantumCircuit.Circuit.toSeparableOperation_map`,
-  `QuantumCircuit.Circuit.isTP_toSeparableOperation`,
-  `QuantumCircuit.Circuit.isTraceNonincreasing_toSeparableOperation` — exact branchwise,
+  `QuantumCircuit.Circuit.isTP_toSeparableOperation` — exact branchwise,
   channel-level, and normalization agreement between a bipartite circuit and its packaged
   `SeparableOperation`.
 * `QuantumCircuit.IsFiniteRoundLOCC.exists_separableOperation` — every bipartite finite-round
   LOCC channel is realized (up to `boolConfigEquiv`) by a trace-preserving `SeparableOperation`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker ComplexOrder MatrixOrder
@@ -74,19 +77,9 @@ section SingletonEquiv
 
 variable {P : Type}
 
-/-- Configurations on a singleton region `{p}` are equivalent to the local basis `X p`. -/
-def singletonRegionConfigEquiv (X : P → Type) (p : P) : RegionConfig X {p} ≃ X p where
-  toFun f := f ⟨p, Finset.mem_singleton_self p⟩
-  invFun x v := (Finset.mem_singleton.mp v.2).symm ▸ x
-  left_inv f := by
-    funext ⟨v, hv⟩
-    obtain rfl : v = p := Finset.mem_singleton.mp hv
-    rfl
-  right_inv _ := rfl
-
-private theorem singletonRegionConfigEquiv_symm_apply_config {X : P → Type} (p : P)
+private theorem siteEquiv_symm_apply_config {X : P → Type} (p : P)
     (x : Config X) :
-    (singletonRegionConfigEquiv X p).symm (x p) = fun v : {v // v ∈ ({p} : Finset P)} ↦ x v := by
+    (siteEquiv X p).symm (x p) = fun v : {v // v ∈ ({p} : Finset P)} ↦ x v := by
   funext ⟨v, hv⟩
   obtain rfl : v = p := Finset.mem_singleton.mp hv
   rfl
@@ -114,8 +107,8 @@ def Layer.siteKraus (ev : Interpretation G) {X Y : P → Type}
     Matrix (Y p) (X p) ℂ :=
   if hp : p ∈ L.cells then
     (ev (L.gate ⟨p, hp⟩) (i.1 ⟨p, hp⟩)).submatrix
-      (singletonRegionConfigEquiv Y p).symm
-      (singletonRegionConfigEquiv X p).symm
+      (siteEquiv Y p).symm
+      (siteEquiv X p).symm
   else
     (L.onsite ⟨p, by rwa [L.mem_biUnion_sites_iff]⟩).op
       (i.2 ⟨p, by rwa [L.mem_biUnion_sites_iff]⟩)
@@ -133,10 +126,10 @@ theorem Layer.kraus_eq_piKronecker_siteKraus [Fintype P] (ev : Interpretation G)
   congr 1
   · refine @Fintype.prod_equiv _ _ ℂ (Finset.Subtype.fintype L.cells)
       (Subtype.fintype fun x ↦ x ∈ L.cells) _ (Equiv.refl _) _ _ fun b ↦ ?_
-    simp only [Equiv.refl_apply, Layer.siteKraus, b.2, ↓reduceDIte, Matrix.submatrix_apply]
+    simp only [Equiv.refl_apply, Layer.siteKraus, b.property, ↓reduceDIte, Matrix.submatrix_apply]
     exact congrArg₂ (ev (L.gate b) (i.1 b))
-      (singletonRegionConfigEquiv_symm_apply_config b.1 y).symm
-      (singletonRegionConfigEquiv_symm_apply_config b.1 x).symm
+      (siteEquiv_symm_apply_config b.val y).symm
+      (siteEquiv_symm_apply_config b.val x).symm
   · let e : L.Free ≃ {p : P // p ∉ L.cells} :=
       Equiv.subtypeEquivRight fun p ↦ not_congr (L.mem_biUnion_sites_iff p)
     refine Fintype.prod_equiv e _ _ fun ⟨p, hp⟩ ↦ ?_
@@ -273,24 +266,6 @@ theorem Circuit.toSeparableOperation_map [∀ b, Fintype (Z b)] (ev : Interpreta
     rw [hρ, Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv]
   rfl
 
-/-- Channel-level agreement on configuration matrices: `c.map ev` is the map of
-`c.toSeparableOperation ev` conjugated back along `boolConfigEquiv`. -/
-theorem Circuit.map_eq_submatrix_toSeparableOperation_map [∀ b, Fintype (Z b)]
-    (ev : Interpretation G) (c : Circuit (Geometry.sites Bool) G X Z)
-    (σ : Matrix (Config X) (Config X) ℂ) :
-    c.map ev σ =
-      ((c.toSeparableOperation ev).map
-        (σ.submatrix (boolConfigEquiv X).symm (boolConfigEquiv X).symm)).submatrix
-        (boolConfigEquiv Z) (boolConfigEquiv Z) := by
-  rw [c.toSeparableOperation_map ev]
-  have hσ : (σ.submatrix (boolConfigEquiv X).symm (boolConfigEquiv X).symm).submatrix
-      (boolConfigEquiv X) (boolConfigEquiv X) = σ := by
-    ext a b
-    simp
-  rw [hσ]
-  ext a b
-  simp
-
 /-- If every local Kraus family of a bipartite circuit is trace-preserving, then its packaged
 `SeparableOperation` is trace-preserving. -/
 theorem Circuit.isTP_toSeparableOperation [∀ b, Fintype (Z b)] (ev : Interpretation G)
@@ -298,26 +273,6 @@ theorem Circuit.isTP_toSeparableOperation [∀ b, Fintype (Z b)] (ev : Interpret
     (c.toSeparableOperation ev).IsTP := by
   rw [QuantumInfo.SeparableOperation.IsTP, c.toSeparableOperation_toKrausFamily ev]
   exact (c.isTP_krausFamily ev h).reindex (boolConfigEquiv X).symm (boolConfigEquiv Z).symm
-
-/-- If every local Kraus family of a bipartite circuit is trace-nonincreasing, then its packaged
-`SeparableOperation` is trace-nonincreasing. -/
-theorem Circuit.isTraceNonincreasing_toSeparableOperation [∀ b, Fintype (Z b)]
-    (ev : Interpretation G) (c : Circuit (Geometry.sites Bool) G X Z)
-    (h : c.Forall ev KrausFamily.IsTraceNonincreasing) :
-    (c.toSeparableOperation ev).IsTraceNonincreasing := by
-  rw [QuantumInfo.SeparableOperation.IsTraceNonincreasing,
-    c.toSeparableOperation_toKrausFamily ev, KrausFamily.IsTraceNonincreasing,
-    KrausFamily.effect_reindex]
-  have hle : (c.krausFamily ev).effect ≤ 1 := c.isTraceNonincreasing_krausFamily ev h
-  rw [Matrix.le_iff] at hle ⊢
-  have hsub : (1 : Matrix (X false × X true) (X false × X true) ℂ) -
-      (c.krausFamily ev).effect.submatrix (boolConfigEquiv X).symm (boolConfigEquiv X).symm =
-      (1 - (c.krausFamily ev).effect).submatrix
-        (boolConfigEquiv X).symm (boolConfigEquiv X).symm := by
-    ext a b
-    simp [Matrix.one_apply]
-  rw [hsub]
-  exact hle.submatrix (boolConfigEquiv X).symm
 
 end Bipartite
 

@@ -3,18 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.KrausMap.KrausRank
+public import QICLean.Kraus.WordSpan
+public import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
 import QICLean.Algebra.Hermitian.FrameOperator
-import QICLean.Channel.KrausMap.KrausRank
 import QICLean.Kraus.Transfer
-import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
 
 /-!
-# Positive-definite Choi matrices of finite Kraus-map iterates
+# Positive-definite Choi matrices and Choi rank of finite Kraus-map iterates
 
 For a finite Kraus family `K`, the operators in the `m`-fold iterate are the
 length-`m` Kraus words. Its Choi matrix is therefore the frame operator of the
 normalized vectorized words. The Choi matrix is positive definite exactly when
-those words span the full matrix algebra.
+those words span the full matrix algebra, and the Choi rank of the map equals
+the dimension of the span of its Kraus operators (the exact one-letter word span).
 
 ## Main declarations
 
@@ -24,7 +28,11 @@ those words span the full matrix algebra.
   gives the corresponding eventual statement.
 * `Kraus.hasEventuallyFullVectorSpread_of_eventually_choiMatrix_mapLM_pow_posDef`
   proves Wolf's implication from item 4 to item 2.
+* `Channel.choiRank_mapLM_eq_finrank_wordSpan_one` identifies the Choi rank with
+  the dimension of the one-letter word span.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 
@@ -38,7 +46,7 @@ private theorem span_normalized_uncurry_words_eq_top_iff
         (Set.range fun σ : Fin m → ι =>
           fun p : Fin D × Fin D =>
             ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) *
-              Kraus.evalWord K (List.ofFn σ) p.1 p.2) = ⊤ ↔
+              Kraus.evalWord K (List.ofFn σ) p.fst p.snd) = ⊤ ↔
       wordSpan K m = ⊤ := by
   let e : Matrix (Fin D) (Fin D) ℂ ≃ₗ[ℂ] ((Fin D × Fin D) → ℂ) :=
     (LinearEquiv.curry ℂ ℂ (Fin D) (Fin D)).symm
@@ -85,7 +93,7 @@ finite Kraus-map iterate is positive definite exactly when the Kraus words of
 that length span the full matrix algebra. -/
 theorem choiMatrix_mapLM_pow_posDef_iff_wordSpan_eq_top
     [Fintype ι] [NeZero D] (K : ι → Matrix (Fin D) (Fin D) ℂ) (m : ℕ) :
-    (ChoiJamiolkowski.choiMatrix ((mapLM K) ^ m)).PosDef ↔
+    (ChoiRectangular.choiMatrix ((mapLM K) ^ m)).PosDef ↔
       wordSpan K m = ⊤ := by
   classical
   let wordEquiv := Fintype.equivFin (Fin m → ι)
@@ -96,17 +104,16 @@ theorem choiMatrix_mapLM_pow_posDef_iff_wordSpan_eq_top
     intro X
     rw [mapLM_pow_apply]
     exact Fintype.sum_equiv wordEquiv _ _ fun σ => by simp [W]
-  rw [← ChoiRectangular.choiMatrix_eq_choiJamiolkowski]
   rw [Channel.choiMatrix_eq_sum_vecMulVec_of_kraus W ((mapLM K) ^ m) hW]
   rw [Matrix.posDef_sum_vecMulVec_iff_span_eq_top]
   have hrange :
       Set.range (fun j =>
           fun p : Fin D × Fin D =>
-            ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) * W j p.1 p.2) =
+            ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) * W j p.fst p.snd) =
         Set.range (fun σ : Fin m → ι =>
           fun p : Fin D × Fin D =>
             ((1 : ℂ) / ((D : ℝ).sqrt : ℂ)) *
-              Kraus.evalWord K (List.ofFn σ) p.1 p.2) := by
+              Kraus.evalWord K (List.ofFn σ) p.fst p.snd) := by
     ext v
     constructor
     · rintro ⟨j, rfl⟩
@@ -123,7 +130,7 @@ large iterates are positive definite, that is, exactly when it is normal. -/
 theorem eventually_choiMatrix_mapLM_pow_posDef_iff_isNormal
     [Fintype ι] [NeZero D] (K : ι → Matrix (Fin D) (Fin D) ℂ) :
     (∀ᶠ m : ℕ in Filter.atTop,
-      (ChoiJamiolkowski.choiMatrix ((mapLM K) ^ m)).PosDef) ↔
+      (ChoiRectangular.choiMatrix ((mapLM K) ^ m)).PosDef) ↔
       IsNormal K := by
   rw [isNormal_iff_eventually_isNBlkInjective]
   constructor
@@ -139,9 +146,29 @@ Kraus-map Choi matrices gives eventual full vector spread. -/
 theorem hasEventuallyFullVectorSpread_of_eventually_choiMatrix_mapLM_pow_posDef
     [Fintype ι] [NeZero D] (K : ι → Matrix (Fin D) (Fin D) ℂ)
     (hK : ∀ᶠ m : ℕ in Filter.atTop,
-      (ChoiJamiolkowski.choiMatrix ((mapLM K) ^ m)).PosDef) :
+      (ChoiRectangular.choiMatrix ((mapLM K) ^ m)).PosDef) :
     HasEventuallyFullVectorSpread K :=
   hasEventuallyFullVectorSpread_of_isNormal K
     ((eventually_choiMatrix_mapLM_pow_posDef_iff_isNormal K).mp hK)
 
 end Kraus
+
+/-! ## Choi rank and the one-letter Kraus span -/
+
+section ChoiRankSpan
+
+open scoped Pointwise
+open Matrix
+
+namespace Channel
+
+/-- The Choi rank of a finite Kraus map is the dimension of its exact
+one-letter word span. -/
+theorem choiRank_mapLM_eq_finrank_wordSpan_one {ι : Type*} [Fintype ι] {D : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) :
+    choiRank (Kraus.mapLM K) = Module.finrank ℂ (Kraus.wordSpan K 1) := by
+  rw [choiRank_mapLM_eq_finrank_span, Kraus.wordSpan_one]
+
+end Channel
+
+end ChoiRankSpan

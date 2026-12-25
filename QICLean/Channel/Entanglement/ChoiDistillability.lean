@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Entanglement.ChoiCertificate
+public import QICLean.Channel.Entanglement.FiniteCopyDistillability
+public import QICLean.Channel.Entanglement.MaxEntangledOverlap
 import QICLean.Channel.Entanglement.BellOverlapBound
-import QICLean.Channel.Entanglement.ChoiCertificate
 import QICLean.Channel.Entanglement.TwoQubitDistillability
 
 /-!
@@ -13,6 +17,8 @@ import QICLean.Channel.Entanglement.TwoQubitDistillability
 A single Choi witness for a rectangular product preparation gives a uniform
 Bell-overlap bound, hence finite-copy undistillability by recurrence.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Kronecker
 open Matrix
@@ -24,7 +30,7 @@ structure ChoiWitness {ι ο : Type*} [Fintype ι] [Fintype ο] [DecidableEq ο]
     (J Q : Matrix (ι × ο) (ι × ο) ℂ) (u : ι → ℂ) : Prop where
   add_pos : (J + Q).PosSemidef
   sub_pos : (J - Q).PosSemidef
-  partialTranspose_pos : (partialTransposeFst Q).PosSemidef
+  partialTranspose_pos : (partialTransposeLeft Q).PosSemidef
   kernel : (J - Q) * conjVecTensorId ο u = 0
 
 section ProductPreparation
@@ -40,7 +46,7 @@ variable {A B D E : Type}
 
 /-- An input-first Choi witness for a product preparation gives the all-copy Bell bound. -/
 theorem bellOverlap_separableOperation_le_of_choiWitness
-    (hL : IsKrausCP L) (hM : IsKrausCP M)
+    (hL : IsCPMap L) (hM : IsCPMap M)
     (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
     (hc : 0 ≤ c) (hρ : ρ = (c : ℂ) • C (vecMulVec u (star u)))
     (hQ : ChoiWitness (rectangularChoi C) Q u)
@@ -53,14 +59,14 @@ theorem bellOverlap_separableOperation_le_of_choiWitness
 
 /-- The uniform cap from a Choi witness rules out finite-copy distillation via recurrence. -/
 theorem finiteCopyUndistillable_of_choiWitness
-    (hL : IsKrausCP L) (hM : IsKrausCP M)
+    (hL : IsCPMap L) (hM : IsCPMap M)
     (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
     (hc : 0 ≤ c) (hρ : ρ = (c : ℂ) • C (vecMulVec u (star u)))
     (hQ : ChoiWitness (rectangularChoi C) Q u) (hpos : ρ.PosSemidef) :
     IsFiniteCopyUndistillable ρ := by
   apply isFiniteCopyUndistillable_of_uniform_bellOverlap_cap hpos
     (c := (1 + Real.sqrt 2) / 4)
-  · nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num), Real.sqrt_nonneg (2 : ℝ)]
+  · nlinarith only [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]
   · exact fun n _ Λ ↦ bellOverlap_separableOperation_le_of_choiWitness hL hM hC hc hρ hQ n Λ
 
 end ProductPreparation

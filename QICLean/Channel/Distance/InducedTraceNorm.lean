@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.OffDiagonalHermitianDouble
-import QICLean.Analysis.TraceNorm.UnitDyadTesting
-import QICLean.Channel.Basic
-import QICLean.Channel.Positive.TraceMemoryReplacement
+module
+
+public import QICLean.Analysis.TraceNorm.OffDiagonalHermitianDouble
+public import QICLean.Analysis.TraceNorm.UnitDyadTesting
+public import QICLean.Channel.Basic
+public import QICLean.Channel.Positive.TraceMemoryReplacement
 
 /-!
 # The induced trace norm of super-operators
@@ -44,6 +46,8 @@ product index types that appear when a map is tensored with an identity.
 * J. Watrous, *The Theory of Quantum Information*, Section 3.3.2 and Lemma 3.50, for the
   Hermitian double used in the contraction argument.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

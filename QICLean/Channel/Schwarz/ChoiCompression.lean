@@ -3,12 +3,16 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Channel.Schmidt.Rank
-import QICLean.Channel.Schwarz.PositiveOnAbelian.Basic
-import QICLean.Channel.Schwarz.TwoPositive
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Channel.Schwarz.TwoPositive
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Channel.Choi.Rectangular
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # Choi compression for the rank-one test
@@ -32,7 +36,7 @@ has component $d^{-1/2}X_{a,p}$ at $(a,p)$.
 
 ## Main results
 
-* `ChoiJamiolkowski.nPositiveAmpliation_rankOne_eq_rightCompression`: the
+* `ChoiJamiolkowski.tensorMapIdLM_rankOne_eq_rightCompression`: the
   ampliation of the associated rank-one matrix is exactly that compression.
 * `ChoiJamiolkowski.rightTensorMatrix_mul_choiMatrix_mul_conjTranspose_rectangular`: the
   same compression is the sandwich by the right tensor factor.
@@ -65,44 +69,10 @@ has component $d^{-1/2}X_{a,p}$ at $(a,p)$.
   Proposition 3.1, equation (3.4)][Wolf2012QChannels]
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators ComplexOrder
 open Matrix Finset
-
-namespace Matrix
-
-/-- Over finite complex coordinates, nonnegative quadratic forms imply positive
-semidefiniteness; the Hermitian part follows from complex polarization. -/
-theorem posSemidef_of_dotProduct_mulVec_nonneg_complex
-    {n : Type*} [Fintype n] {M : Matrix n n ℂ}
-    (hM : ∀ x : n → ℂ, (0 : ℂ) ≤ star x ⬝ᵥ (M *ᵥ x)) : M.PosSemidef := by
-  classical
-  refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ hM
-  rw [← Matrix.isSymmetric_toEuclideanLin_iff]
-  have hpos : (Matrix.toEuclideanLin M).IsPositive := by
-    rw [LinearMap.isPositive_iff_complex]
-    intro x
-    have hx_nonneg : (0 : ℂ) ≤ star x.ofLp ⬝ᵥ (M *ᵥ x.ofLp) := hM x.ofLp
-    have hx_real :
-        star (star x.ofLp ⬝ᵥ (M *ᵥ x.ofLp)) =
-          star x.ofLp ⬝ᵥ (M *ᵥ x.ofLp) := by
-      rw [RCLike.star_def]
-      exact RCLike.conj_eq_iff_im.mpr (RCLike.nonneg_iff.mp hx_nonneg).2
-    have hinner :
-        inner ℂ ((Matrix.toEuclideanLin M) x) x =
-          star (star x.ofLp ⬝ᵥ (M *ᵥ x.ofLp)) := by
-      change inner ℂ (((Matrix.toLpLin 2 2) M) x) x =
-        star (star x.ofLp ⬝ᵥ (M *ᵥ x.ofLp))
-      rw [Matrix.toLpLin_apply, EuclideanSpace.inner_eq_star_dotProduct]
-      rw [dotProduct_comm]
-      simp [dotProduct, mul_comm]
-    constructor
-    · rw [hinner, hx_real]
-      exact RCLike.conj_eq_iff_re.mp (by simpa [RCLike.star_def] using hx_real)
-    · rw [hinner, hx_real]
-      exact (RCLike.nonneg_iff.mp hx_nonneg).1
-  exact hpos.isSymmetric
-
-end Matrix
 
 namespace Submodule
 
@@ -159,7 +129,7 @@ theorem exists_mul_conjTranspose_of_isHermitian_idempotent_rank
   have hp : p.IsSymmetricProjection := by
     constructor
     · change Matrix.toEuclideanLin P * Matrix.toEuclideanLin P = Matrix.toEuclideanLin P
-      rw [PositiveOnAbelian.Internal.toEuclideanLin_mul, hP_idem]
+      rw [Module.End.mul_eq_comp, ← Matrix.toLpLin_mul_same, hP_idem]
     · exact (Matrix.isSymmetric_toEuclideanLin_iff (A := P)).mpr hP
   obtain ⟨horth, hp_eq⟩ :=
     LinearMap.isSymmetricProjection_iff_eq_coe_starProjection_range.mp hp
@@ -216,22 +186,6 @@ theorem exists_mul_conjTranspose_of_isHermitian_idempotent_rank
       hstar_linear
     _ = Matrix.toEuclideanLin (V * Vᴴ) := hsum_rankOne.symm
 
-/-- The linear map represented by a rectangular product is the composition of
-the two represented linear maps. -/
-lemma toEuclideanLin_mul_rect {D k : ℕ}
-    (P : Matrix (Fin D) (Fin D) ℂ) (X : Matrix (Fin D) (Fin k) ℂ) :
-    Matrix.toEuclideanLin (P * X) =
-      (Matrix.toEuclideanLin P).comp (Matrix.toEuclideanLin X) := by
-  change Matrix.toLin (EuclideanSpace.basisFun (Fin k) ℂ).toBasis
-      (EuclideanSpace.basisFun (Fin D) ℂ).toBasis (P * X) =
-    (Matrix.toLin (EuclideanSpace.basisFun (Fin D) ℂ).toBasis
-      (EuclideanSpace.basisFun (Fin D) ℂ).toBasis P).comp
-      (Matrix.toLin (EuclideanSpace.basisFun (Fin k) ℂ).toBasis
-        (EuclideanSpace.basisFun (Fin D) ℂ).toBasis X)
-  exact Matrix.toLin_mul (EuclideanSpace.basisFun (Fin k) ℂ).toBasis
-    (EuclideanSpace.basisFun (Fin D) ℂ).toBasis
-    (EuclideanSpace.basisFun (Fin D) ℂ).toBasis P X
-
 /-- If `k ≤ D`, then every rectangular matrix `X : M_{D,k}(ℂ)` is fixed by
 some rank-`k` Hermitian idempotent on the left.  The projection is the
 orthogonal projection onto a `k`-dimensional subspace containing the column
@@ -267,7 +221,7 @@ theorem exists_isHermitian_idempotent_rank_mul_eq_self
   · exact (Matrix.isSymmetric_toEuclideanLin_iff (A := P)).mp
       (by simpa [P, p] using U.starProjection_isSymmetric)
   · apply Matrix.toEuclideanLin.injective
-    rw [toEuclideanLin_mul_rect]
+    rw [Matrix.toLpLin_mul_same]
     have hp : p.IsSymmetricProjection := by
       dsimp [p]
       exact Submodule.isSymmetricProjection_starProjection U
@@ -292,7 +246,7 @@ theorem exists_isHermitian_idempotent_rank_mul_eq_self
         _ = U := by simp [p, Submodule.range_starProjection U]
     rw [hrank_range0, hrange, hUfin]
   · apply Matrix.toEuclideanLin.injective
-    rw [toEuclideanLin_mul_rect]
+    rw [Matrix.toLpLin_mul_same]
     ext v
     have hvW : Matrix.toEuclideanLin X v ∈ W := by
       exact ⟨v, rfl⟩
@@ -392,29 +346,6 @@ theorem rightTensorMatrix_mul_choiMatrix_mul_conjTranspose_rectangular
     simp [Ne.symm hx]
   · simp
 
-/-- A right-factor Choi-sandwich quadratic form is the Choi form on the pullback. -/
-theorem rightTensor_choiMatrix_quadraticForm_eq_rectangular
-    (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
-    (X : Matrix (Fin d) (Fin k) ℂ) (η : Fin d' × Fin k → ℂ) :
-    star η ⬝ᵥ
-        ((rightTensorMatrix (d' := d') X * ChoiRectangular.choiMatrix T *
-            (rightTensorMatrix (d' := d') X)ᴴ) *ᵥ η) =
-      star ((rightTensorMatrix (d' := d') X)ᴴ *ᵥ η) ⬝ᵥ
-        (ChoiRectangular.choiMatrix T *ᵥ
-          ((rightTensorMatrix (d' := d') X)ᴴ *ᵥ η)) := by
-  have hmul :
-      ((rightTensorMatrix (d' := d') X * ChoiRectangular.choiMatrix T *
-          (rightTensorMatrix (d' := d') X)ᴴ) *ᵥ η) =
-        rightTensorMatrix (d' := d') X *ᵥ
-          (ChoiRectangular.choiMatrix T *ᵥ
-            ((rightTensorMatrix (d' := d') X)ᴴ *ᵥ η)) := by
-    simp [Matrix.mulVec_mulVec, Matrix.mul_assoc]
-  have hstar :
-      star ((rightTensorMatrix (d' := d') X)ᴴ *ᵥ η) =
-        star η ᵥ* rightTensorMatrix (d' := d') X := by
-    rw [Matrix.star_mulVec, Matrix.conjTranspose_conjTranspose]
-  rw [hmul, Matrix.dotProduct_mulVec, ← hstar]
-
 /-- A right-compression quadratic form is the Choi form on the adjoint pullback. -/
 theorem rightCompression_quadraticForm_eq_choiMatrix_quadraticForm_rectangular
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
@@ -424,7 +355,8 @@ theorem rightCompression_quadraticForm_eq_choiMatrix_quadraticForm_rectangular
         (ChoiRectangular.choiMatrix T *ᵥ
           ((rightTensorMatrix (d' := d') X)ᴴ *ᵥ η)) := by
   rw [← rightTensorMatrix_mul_choiMatrix_mul_conjTranspose_rectangular (T := T) (X := X)]
-  exact rightTensor_choiMatrix_quadraticForm_eq_rectangular T X η
+  rw [Matrix.star_mulVec, Matrix.conjTranspose_conjTranspose, ← Matrix.dotProduct_mulVec,
+    Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mul_assoc]
 
 /-- The coefficient matrix of an adjoint right-tensor pullback is the compressed
 vector's coefficient matrix times the adjoint right-factor matrix. -/
@@ -583,57 +515,32 @@ theorem hasSchmidtRankLE_iff_exists_rank_le_compressedOmegaVector [NeZero D]
 /-- For the vector `compressedOmegaVector X`, the `k`-fold ampliation of the
 rank-one matrix $|\psi\rangle\langle\psi|$ by `T` is the right-factor Choi
 compression by `X`. -/
-theorem nPositiveAmpliation_rankOne_eq_rightCompression
+theorem tensorMapIdLM_rankOne_eq_rightCompression
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
     (X : Matrix (Fin d) (Fin k) ℂ) :
-    nPositiveAmpliation k T
+    Matrix.tensorMapIdLM (δ := Fin k) T
         (Matrix.vecMulVec (compressedOmegaVector X) (star (compressedOmegaVector X))) =
       rightCompression T X := by
-  classical
   ext ⟨i, p⟩ ⟨j, q⟩
-  let c : ℂ := (1 : ℂ) / ((d : ℝ).sqrt : ℂ)
   have hblock :
       (Matrix.of fun a b =>
           Matrix.vecMulVec (compressedOmegaVector X) (star (compressedOmegaVector X))
             (a, p) (b, q)) =
-        ∑ a : Fin d, ∑ b : Fin d,
-          (X a p * star (X b q)) • Matrix.bipartiteSlice (Matrix.omegaProj d) a b := by
-    calc
-      (Matrix.of fun a b =>
-          Matrix.vecMulVec (compressedOmegaVector X) (star (compressedOmegaVector X))
-            (a, p) (b, q))
-          = Matrix.of fun a b => (X a p * star (X b q)) * (c * star c) := by
-            ext a b
-            simp [compressedOmegaVector, c, Matrix.vecMulVec_apply]
-            ring
-      _ = ∑ a : Fin d, ∑ b : Fin d,
-          (X a p * star (X b q)) • Matrix.bipartiteSlice (Matrix.omegaProj d) a b := by
-            rw [Matrix.matrix_eq_sum_single
-              (Matrix.of fun a b => (X a p * star (X b q)) * (c * star c))]
-            simp [ChoiJamiolkowski.omegaSlice_eq_single, c, Matrix.smul_single,
-              smul_eq_mul]
-  calc
-    nPositiveAmpliation k T
-        (Matrix.vecMulVec (compressedOmegaVector X) (star (compressedOmegaVector X)))
-        (i, p) (j, q)
-        = T (Matrix.of fun a b =>
-            Matrix.vecMulVec (compressedOmegaVector X) (star (compressedOmegaVector X))
-              (a, p) (b, q)) i j := rfl
-    _ = T (∑ a : Fin d, ∑ b : Fin d,
-          (X a p * star (X b q)) • Matrix.bipartiteSlice (Matrix.omegaProj d) a b) i j := by
-        rw [hblock]
-    _ = (∑ a : Fin d, ∑ b : Fin d,
-          (X a p * star (X b q)) • T (Matrix.bipartiteSlice (Matrix.omegaProj d) a b)) i j := by
-        simp [map_sum]
-    _ = rightCompression T X (i, p) (j, q) := by
-        rw [rightCompression_apply]
-        simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
-          ChoiRectangular.choiMatrix_apply]
-        apply Finset.sum_congr rfl
-        intro a _
-        apply Finset.sum_congr rfl
-        intro b _
-        ring_nf
+        ∑ a, ∑ b, (X a p * star (X b q) * (d : ℂ)⁻¹) • Matrix.single a b (1 : ℂ) := by
+    simp only [Matrix.smul_single, smul_eq_mul, mul_one]
+    refine Eq.trans ?_ (Matrix.matrix_eq_sum_single
+      (Matrix.of fun a b ↦ X a p * star (X b q) * (d : ℂ)⁻¹))
+    ext a b
+    simp [compressedOmegaVector, Matrix.vecMulVec_apply,
+      ← MaximallyEntangled.inv_sqrt_mul_inv_sqrt]
+    ring
+  change T (Matrix.of fun a b =>
+    Matrix.vecMulVec (compressedOmegaVector X) (star (compressedOmegaVector X))
+      (a, p) (b, q)) i j = _
+  rw [hblock, rightCompression_apply]
+  simp only [map_sum, map_smul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
+    ChoiRectangular.choiMatrix_apply_single]
+  exact Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ by ring
 
 /-- Rectangular compression form of Wolf, Proposition 3.1, equation (3.4):
 when `d > 0`, `k`-positivity of a map from `M_d(ℂ)` to `M_{d'}(ℂ)` is
@@ -647,7 +554,7 @@ theorem isNPositiveMap_iff_forall_rightCompression_posSemidef [NeZero d]
       ∀ X : Matrix (Fin d) (Fin k) ℂ, (rightCompression T X).PosSemidef := by
   constructor
   · intro hT X
-    rw [← nPositiveAmpliation_rankOne_eq_rightCompression (T := T) (X := X)]
+    rw [← tensorMapIdLM_rankOne_eq_rightCompression (T := T) (X := X)]
     exact (isNPositiveMap_iff_forall_ampliation_rank_one_posSemidef k T).mp hT
       (compressedOmegaVector X)
   · intro hX
@@ -665,7 +572,7 @@ theorem isNPositiveMap_iff_forall_rightCompression_posSemidef [NeZero d]
       simp only [compressedOmegaVector, X]
       field_simp [hsqrt_ne]
     rw [← hvec]
-    rw [nPositiveAmpliation_rankOne_eq_rightCompression]
+    rw [tensorMapIdLM_rankOne_eq_rightCompression]
     exact hX X
 
 /-- Converse Schmidt-rank test for Wolf's Choi criterion. If all vectors of
@@ -683,7 +590,7 @@ theorem isNPositiveMap_of_forall_hasSchmidtRankLE_choiMatrix_quadraticForm_nonne
     IsNPositiveMap k T := by
   rw [isNPositiveMap_iff_forall_rightCompression_posSemidef]
   intro X
-  refine Matrix.posSemidef_of_dotProduct_mulVec_nonneg_complex ?_
+  refine Matrix.posSemidef_iff_dotProduct_mulVec_of_complex.mpr ?_
   intro η
   rw [rightCompression_quadraticForm_eq_choiMatrix_quadraticForm_rectangular
     (T := T) (X := X) (η := η)]
@@ -848,142 +755,5 @@ theorem isNPositiveMap_iff_forall_hasSchmidtRankLE_choiMatrix_quadraticForm_nonn
     exact IsNPositiveMap.choiMatrix_quadraticForm_nonneg_of_hasSchmidtRankLE_rectangular hT hψ
   · intro hψ
     exact isNPositiveMap_of_forall_hasSchmidtRankLE_choiMatrix_quadraticForm_nonneg_rectangular hψ
-
-/-! ### Equal-dimension specializations -/
-/-- Equal-dimension specialization of the rectangular right-tensor sandwich. -/
-theorem rightTensorMatrix_mul_choiMatrix_mul_conjTranspose
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (X : Matrix (Fin D) (Fin k) ℂ) :
-    rightTensorMatrix X * choiMatrix T * (rightTensorMatrix X)ᴴ =
-      rightCompression T X := by
-  simpa only [ChoiRectangular.choiMatrix_eq_choiJamiolkowski] using
-    (rightTensorMatrix_mul_choiMatrix_mul_conjTranspose_rectangular
-      (d' := D) T X)
-/-- Equal-dimension specialization of the rectangular Choi-sandwich quadratic form. -/
-theorem rightTensor_choiMatrix_quadraticForm_eq
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (X : Matrix (Fin D) (Fin k) ℂ) (η : Fin D × Fin k → ℂ) :
-    star η ⬝ᵥ
-        ((rightTensorMatrix X * choiMatrix T * (rightTensorMatrix X)ᴴ) *ᵥ η) =
-      star ((rightTensorMatrix X)ᴴ *ᵥ η) ⬝ᵥ
-        (choiMatrix T *ᵥ ((rightTensorMatrix X)ᴴ *ᵥ η)) := by
-  simpa only [ChoiRectangular.choiMatrix_eq_choiJamiolkowski] using
-    (rightTensor_choiMatrix_quadraticForm_eq_rectangular (d' := D) T X η)
-/-- Equal-dimension specialization of the rectangular right-compression quadratic form. -/
-theorem rightCompression_quadraticForm_eq_choiMatrix_quadraticForm
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (X : Matrix (Fin D) (Fin k) ℂ) (η : Fin D × Fin k → ℂ) :
-    star η ⬝ᵥ (rightCompression T X *ᵥ η) =
-      star ((rightTensorMatrix X)ᴴ *ᵥ η) ⬝ᵥ
-        (choiMatrix T *ᵥ ((rightTensorMatrix X)ᴴ *ᵥ η)) := by
-  simpa only [ChoiRectangular.choiMatrix_eq_choiJamiolkowski] using
-    (rightCompression_quadraticForm_eq_choiMatrix_quadraticForm_rectangular
-      (d' := D) T X η)
-/-- Equal-dimension specialization of the converse bounded-Schmidt-rank Choi test. -/
-theorem isNPositiveMap_of_forall_hasSchmidtRankLE_choiMatrix_quadraticForm_nonneg
-    [NeZero D]
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hψ : ∀ ψ : Fin D × Fin D → ℂ, Matrix.HasSchmidtRankLE k ψ →
-      (0 : ℂ) ≤ star ψ ⬝ᵥ (choiMatrix T *ᵥ ψ)) :
-    IsNPositiveMap k T := by
-  apply
-    isNPositiveMap_of_forall_hasSchmidtRankLE_choiMatrix_quadraticForm_nonneg_rectangular
-  simpa only [ChoiRectangular.choiMatrix_eq_choiJamiolkowski] using hψ
-/-- Equal-dimension specialization of rectangular Choi-sandwich positivity. -/
-theorem IsNPositiveMap.rightTensor_choiMatrix_sandwich_posSemidef [NeZero D]
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hT : IsNPositiveMap k T) (X : Matrix (Fin D) (Fin k) ℂ) :
-    (rightTensorMatrix X * choiMatrix T * (rightTensorMatrix X)ᴴ).PosSemidef := by
-  simpa only [ChoiRectangular.choiMatrix_eq_choiJamiolkowski] using
-    (IsNPositiveMap.rightTensor_choiMatrix_sandwich_posSemidef_rectangular
-      (d' := D) hT X)
-/-- Equal-dimension specialization of the factorized Choi-sandwich identity. -/
-theorem rightTensorMatrix_mul_conjTranspose_choi_sandwich_eq
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (V : Matrix (Fin D) (Fin k) ℂ) :
-    rightTensorMatrix (V * Vᴴ) * choiMatrix T * (rightTensorMatrix (V * Vᴴ))ᴴ =
-      (rightTensorMatrix V)ᴴ *
-        (rightTensorMatrix V * choiMatrix T * (rightTensorMatrix V)ᴴ) *
-          rightTensorMatrix V := by
-  simpa only [ChoiRectangular.choiMatrix_eq_choiJamiolkowski] using
-    (rightTensorMatrix_mul_conjTranspose_choi_sandwich_eq_rectangular
-      (d' := D) T V)
-/-- Equal-dimension specialization of the factorized-projection Choi sandwich. -/
-theorem IsNPositiveMap.rightTensor_choiMatrix_sandwich_posSemidef_of_mul_conjTranspose
-    [NeZero D]
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hT : IsNPositiveMap k T) (V : Matrix (Fin D) (Fin k) ℂ) :
-    (rightTensorMatrix (V * Vᴴ) * choiMatrix T *
-      (rightTensorMatrix (V * Vᴴ))ᴴ).PosSemidef := by
-  simpa only [ChoiRectangular.choiMatrix_eq_choiJamiolkowski] using
-    (IsNPositiveMap.rightTensor_choiMatrix_sandwich_posSemidef_of_mul_conjTranspose_rectangular
-      (d' := D) hT V)
-/-- Equal-dimension specialization of the forward rank-`k` projection Choi sandwich. -/
-theorem IsNPositiveMap.rightTensor_choiMatrix_sandwich_posSemidef_of_isHermitian_idempotent_rank
-    [NeZero D]
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hT : IsNPositiveMap k T) {P : Matrix (Fin D) (Fin D) ℂ}
-    (hP : P.IsHermitian) (hP_idem : P * P = P) (hrank : P.rank = k) :
-    (rightTensorMatrix P * choiMatrix T * (rightTensorMatrix P)ᴴ).PosSemidef := by
-  simpa only [ChoiRectangular.choiMatrix_eq_choiJamiolkowski] using
-    (IsNPositiveMap.rightProjection_choiMatrix_sandwich_posSemidef_rectangular
-      (d' := D) hT hP hP_idem hrank)
-/-- Equal-dimension specialization of fixed-column compression. -/
-theorem rightCompression_posSemidef_of_rightTensorMatrix_sandwich_posSemidef_of_mul_eq_self
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    {P : Matrix (Fin D) (Fin D) ℂ} {X : Matrix (Fin D) (Fin k) ℂ}
-    (hPX : P * X = X)
-    (hP : (rightTensorMatrix P * choiMatrix T * (rightTensorMatrix P)ᴴ).PosSemidef) :
-    (rightCompression T X).PosSemidef := by
-  apply
-    rightCompression_posSemidef_of_projection_sandwich_of_mul_eq_self_rectangular
-      hPX
-  simpa only [ChoiRectangular.choiMatrix_eq_choiJamiolkowski] using hP
-/-- Equal-dimension specialization of the projection-compression converse. -/
-theorem isNPositiveMap_of_forall_rankProjection_rightTensor_choiMatrix_sandwich_posSemidef
-    [NeZero D]
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hkD : k ≤ D)
-    (hP : ∀ P : Matrix (Fin D) (Fin D) ℂ,
-      P.IsHermitian → P * P = P → P.rank = k →
-        (rightTensorMatrix P * choiMatrix T * (rightTensorMatrix P)ᴴ).PosSemidef) :
-    IsNPositiveMap k T := by
-  apply
-    isNPositiveMap_of_forall_rankProjection_choiMatrix_sandwich_posSemidef_rectangular
-      hkD
-  intro P hHerm hIdem hrank
-  simpa only [ChoiRectangular.choiMatrix_eq_choiJamiolkowski] using
-    hP P hHerm hIdem hrank
-/-- Equal-dimension specialization of Wolf's rank-`k` projection criterion. -/
-theorem isNPositiveMap_iff_forall_rankProjection_rightTensor_choiMatrix_sandwich_posSemidef
-    [NeZero D]
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ} (hkD : k ≤ D) :
-    IsNPositiveMap k T ↔
-      ∀ P : Matrix (Fin D) (Fin D) ℂ,
-        P.IsHermitian → P * P = P → P.rank = k →
-          (rightTensorMatrix P * choiMatrix T * (rightTensorMatrix P)ᴴ).PosSemidef := by
-  simpa only [ChoiRectangular.choiMatrix_eq_choiJamiolkowski] using
-    (isNPositiveMap_iff_forall_rankProjection_choiMatrix_sandwich_posSemidef_rectangular
-      (d' := D) (T := T) hkD)
-/-- Equal-dimension specialization of the forward bounded-Schmidt-rank Choi test. -/
-theorem IsNPositiveMap.choiMatrix_quadraticForm_nonneg_of_hasSchmidtRankLE
-    [NeZero D]
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hT : IsNPositiveMap k T) {ψ : Fin D × Fin D → ℂ}
-    (hψ : Matrix.HasSchmidtRankLE k ψ) :
-    0 ≤ star ψ ⬝ᵥ (choiMatrix T *ᵥ ψ) := by
-  simpa only [ChoiRectangular.choiMatrix_eq_choiJamiolkowski] using
-    (IsNPositiveMap.choiMatrix_quadraticForm_nonneg_of_hasSchmidtRankLE_rectangular
-      (d' := D) hT hψ)
-/-- Equal-dimension specialization of the bounded-Schmidt-rank Choi criterion. -/
-theorem isNPositiveMap_iff_forall_hasSchmidtRankLE_choiMatrix_quadraticForm_nonneg
-    [NeZero D]
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ} :
-    IsNPositiveMap k T ↔
-      ∀ ψ : Fin D × Fin D → ℂ, Matrix.HasSchmidtRankLE k ψ →
-        (0 : ℂ) ≤ star ψ ⬝ᵥ (choiMatrix T *ᵥ ψ) := by
-  simpa only [ChoiRectangular.choiMatrix_eq_choiJamiolkowski] using
-    (isNPositiveMap_iff_forall_hasSchmidtRankLE_choiMatrix_quadraticForm_nonneg_rectangular
-      (d' := D) (T := T))
 
 end ChoiJamiolkowski

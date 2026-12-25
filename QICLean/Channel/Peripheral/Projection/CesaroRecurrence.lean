@@ -3,15 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
+public import QICLean.Channel.Peripheral.Projection.SpectralProjection
+public import Mathlib.Data.Nat.Choose.Bounds
+public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Analysis.Matrix.Order
 import QICLean.Spectral.Eigenvalue.EigenspaceMap
 import QICLean.Analysis.Real.Dirichlet
-import QICLean.Analysis.Norm.OperatorNormConvergence
-import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
-import QICLean.Channel.Peripheral.Projection.SpectralProjection
-import Mathlib.Data.Nat.Choose.Bounds
-import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Analysis.Matrix.Order
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 
 /-!
 # The recurrent subsequence and Cesàro spectral identities — Wolf Proposition 6.3
@@ -65,6 +68,8 @@ finite dimension).
   `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 226--271.
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder Matrix.Norms.Frobenius Topology
 open Matrix Filter
 
@@ -116,13 +121,13 @@ private theorem pow_apply_eq_sum_choose_smul {f : Module.End ℂ V} {μ : ℂ} {
   have hNl : (N ^ l) x = 0 := by rwa [LinearMap.mem_ker] at hx
   have hvan : ∀ m : ℕ, l ≤ m → (N ^ m) x = 0 := by
     intro m hm
-    rw [← Nat.sub_add_cancel hm, pow_add, Module.End.mul_apply, hNl, map_zero]
+    rw [← Nat.sub_add_cancel hm, pow_add, mul_apply_eq_comp, hNl, map_zero]
   have hscalar : ∀ (k : ℕ) (y : V), ((μ • 1 : Module.End ℂ V) ^ k) y = μ ^ k • y := by
     intro k y
     induction k with
     | zero => simp
     | succ k ih =>
-        rw [pow_succ', Module.End.mul_apply, ih]
+        rw [pow_succ', mul_apply_eq_comp, ih]
         change μ • (μ ^ k • y) = μ ^ (k + 1) • y
         rw [smul_smul, pow_succ']
   calc
@@ -145,13 +150,13 @@ private theorem pow_apply_eq_sum_choose_smul {f : Module.End ℂ V} {μ : ℂ} {
         fun m hm hm' ↦ ?_).symm
       rw [Finset.mem_range] at hm hm'
       have hlm : l ≤ m := Nat.le_of_not_gt hm'
-      simp only [Module.End.mul_apply, Module.End.natCast_apply, hscalar]
+      simp only [mul_apply_eq_comp, natCast_apply_eq_smul, hscalar]
       rw [map_smul, map_nsmul, hvan m hlm]
       simp
     _ = ∑ m ∈ Finset.range l,
         ((n.choose m : ℂ) * μ ^ (n - m)) • ((N ^ m) x) := by
       refine Finset.sum_congr rfl fun m _ ↦ ?_
-      simp only [Module.End.mul_apply, Module.End.natCast_apply, hscalar]
+      simp only [mul_apply_eq_comp, natCast_apply_eq_smul, hscalar]
       rw [map_smul, map_nsmul, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul]
       congr 1
       exact mul_comm _ _
@@ -166,7 +171,7 @@ theorem tendsto_pow_apply_zero_of_norm_lt_one {f : Module.End ℂ V} {μ : ℂ}
   rcases eq_or_ne μ 0 with rfl | hμ0
   · -- `μ = 0`: `f ^ l x = (f - 0) ^ l x = 0`, so the sequence is eventually zero.
     refine tendsto_atTop_of_eventually_const (i₀ := l) fun n hn ↦ ?_
-    rw [← Nat.sub_add_cancel hn, pow_add, Module.End.mul_apply]
+    rw [← Nat.sub_add_cancel hn, pow_add, mul_apply_eq_comp]
     have : (f ^ l) x = 0 := by
       have h := hx
       rw [LinearMap.mem_ker] at h
@@ -202,7 +207,7 @@ theorem tendsto_pow_apply_zero_of_norm_lt_one {f : Module.End ℂ V} {μ : ℂ}
 
 /-- **Decay of powers on a maximal generalized eigenspace of modulus `< 1`.** -/
 theorem tendsto_pow_apply_zero_of_mem_maxGenEigenspace_of_norm_lt_one
-    [FiniteDimensional ℂ V] {f : Module.End ℂ V} {μ : ℂ} (hμ : ‖μ‖ < 1) {x : V}
+    {f : Module.End ℂ V} {μ : ℂ} (hμ : ‖μ‖ < 1) {x : V}
     (hx : x ∈ f.maxGenEigenspace μ) :
     Tendsto (fun n : ℕ ↦ (f ^ n) x) atTop (𝓝 0) := by
   obtain ⟨l, hl⟩ := (f.mem_maxGenEigenspace μ x).mp hx
@@ -235,7 +240,7 @@ theorem tendsto_pow_apply_zero_of_mem_nonPeripheralSubspace [FiniteDimensional �
     intro μ hμ
     have hμ' := (f.finite_hasEigenvalue_and_norm_ne_one).mem_toFinset.mp hμ
     exact tendsto_pow_apply_zero_of_mem_maxGenEigenspace_of_norm_lt_one
-      (lt_of_le_of_ne' (hb μ hμ'.1) hμ'.2.symm) (v μ).2
+      (lt_of_le_of_ne' (hb μ hμ'.left) hμ'.right.symm) (v μ).property
   simpa only [map_sum, Finset.sum_const_zero] using
     tendsto_finsetSum _ fun μ hμ ↦ hzero μ hμ
 
@@ -256,7 +261,7 @@ theorem tendsto_pow_apply_self_of_mem_iSup_eigenspace {f : Module.End ℂ V}
   rw [← hv]
   have hterm : ∀ μ ∈ s, Tendsto (fun i : ℕ ↦ (f ^ n i) (v μ : V)) atTop (𝓝 (v μ : V)) := by
     intro μ hμ
-    have hmem : (v μ : V) ∈ f.eigenspace μ := (v μ).2
+    have hmem : (v μ : V) ∈ f.eigenspace μ := (v μ).property
     have hEq : ∀ i : ℕ, (f ^ n i) (v μ : V) = μ ^ n i • (v μ : V) := by
       intro i
       exact Module.End.pow_apply_of_mem_eigenspace hmem (n i)
@@ -288,7 +293,8 @@ theorem norm_le_one_of_hasEigenvalue (hf : f.HasBoundedOrbits) {μ : ℂ}
     intro n
     have hdist := hC ⟨n, rfl⟩ ⟨0, rfl⟩
     have hdist' : ‖(f ^ n) x - x‖ ≤ C := by
-      simpa only [← Module.End.coe_pow, Function.iterate_zero_apply, dist_eq_norm] using hdist
+      simpa only [← FunLike.coe_pow_eq_iterate, Function.iterate_zero_apply, dist_eq_norm] using
+        hdist
     calc
       ‖μ‖ ^ n * ‖x‖ = ‖μ ^ n • x‖ := by rw [norm_smul, norm_pow]
       _ = ‖(f ^ n) x‖ := by rw [hfx]
@@ -310,7 +316,7 @@ end LinearMap.HasBoundedOrbits
 
 namespace IsPositiveMap
 
-variable {D : ℕ} [NeZero D]
+variable {D : ℕ}
   {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
 
 /-- **Wolf Proposition 6.3(i), pointwise form.**  For a positive
@@ -350,7 +356,6 @@ theorem tendsto_pow_apply_peripheralProjection
   exact hsum.congr' (Filter.Eventually.of_forall fun i ↦ by
     rw [← map_add, add_sub_cancel])
 
-omit [NeZero D] in
 /-- The Dirichlet recurrent subsequence of the peripheral phases: strictly
 monotone exponents along which every peripheral eigenvalue's powers tend to
 one. Shared by the pointwise and operator-norm convergence statements of
@@ -389,17 +394,6 @@ theorem tendsto_endEquiv_pow_peripheralProjection
 
 /-! ### Positivity, trace preservation, and complete positivity of `T_φ` -/
 
-omit [NeZero D] in
-/-- Powers of a positive map stay positive on positive-semidefinite inputs. -/
-private theorem pow_posSemidef_of_isPositiveMap (hPos : IsPositiveMap T)
-    {X : Matrix (Fin D) (Fin D) ℂ} (hX : X.PosSemidef) (m : ℕ) :
-    ((T ^ m) X).PosSemidef := by
-  induction m with
-  | zero => simpa using hX
-  | succ m ih =>
-      rw [pow_succ', Module.End.mul_eq_comp, LinearMap.comp_apply]
-      exact hPos _ ih
-
 /-- The peripheral spectral projection `T_φ` of a positive trace-preserving
 map is positive: it is a pointwise limit of the positive maps `T ^ (n i)`, and
 the positive-semidefinite cone is closed. -/
@@ -408,8 +402,8 @@ theorem peripheralProjection_isPositiveMap
     IsPositiveMap T.peripheralProjection := by
   intro X hX
   obtain ⟨n, -, -, hn⟩ := hPos.exists_strictMono_tendsto_pow_peripheralProjection hTP
-  exact Matrix.posSemidef_is_closed.mem_of_tendsto (hn X)
-    (Filter.Eventually.of_forall fun i ↦ pow_posSemidef_of_isPositiveMap hPos hX (n i))
+  exact isClosed_setOfPred_posSemidef.mem_of_tendsto (hn X)
+    (Filter.Eventually.of_forall fun i ↦ hPos.pow (n i) _ hX)
 
 /-- The peripheral spectral projection `T_φ` of a positive trace-preserving
 map is trace-preserving: every iterate preserves the trace, and continuity of
@@ -511,7 +505,7 @@ private theorem eq_zero_of_tendsto_pow_apply_zero_of_recurrent
       induction k with
       | zero => simp
       | succ k ih =>
-          rw [pow_succ', Module.End.mul_apply, ih, hfix]
+          rw [pow_succ', mul_apply_eq_comp, ih, hfix]
     have hlimzero : Tendsto (fun k : ℕ ↦ (f ^ (n * k)) x) atTop (𝓝 0) :=
       hzero.comp (strictMono_id.const_mul hn).tendsto_atTop
     exact hx (tendsto_nhds_unique_of_forall tendsto_const_nhds hlimzero fun k ↦ by
@@ -552,7 +546,7 @@ private theorem eq_zero_of_tendsto_pow_apply_zero_of_recurrent
   obtain ⟨n, hn, hclose⟩ := hrec (δ / 2) (by positivity)
   linarith [hδle n hn]
 
-variable {D : ℕ} [NeZero D]
+variable {D : ℕ}
   {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
 
 /-- **Wolf, Section 6.3 (after Equation (6.15)): recurrent-vector
@@ -599,7 +593,7 @@ theorem mem_range_peripheralProjection_iff
       refine ⟨n, hn, ?_⟩
       have hcomm : T.peripheralProjection ((T ^ n) X) =
           (T ^ n) (T.peripheralProjection X) := by
-        simpa only [Module.End.mul_apply] using LinearMap.congr_fun
+        simpa only [mul_apply_eq_comp] using LinearMap.congr_fun
           (T.commute_peripheralProjection.pow_right n).eq X
       have hEq : (T ^ n) Y - Y =
           ((T ^ n) X - X) - T.peripheralProjection ((T ^ n) X - X) := by
@@ -636,7 +630,7 @@ end Module.End
 
 namespace IsChannel
 
-variable {D : ℕ} [NeZero D]
+variable {D : ℕ}
   {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
 
 /-- The peripheral spectral projection of a channel is again a channel. -/
@@ -659,7 +653,7 @@ end IsChannel
 
 namespace IsPositiveMap
 
-variable {D : ℕ} [NeZero D]
+variable {D : ℕ}
   {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
 
 /-- The peripheral projection absorbs the mean-ergodic projection:
@@ -684,7 +678,7 @@ theorem peripheralProjection_comp_meanErgodicProjection
     induction m with
     | zero => simp
     | succ m ih =>
-        rw [pow_succ', Module.End.mul_apply, ih, hfixed]
+        rw [pow_succ', mul_apply_eq_comp, ih, hfixed]
   exact tendsto_nhds_unique (hn (P X)) <|
     (tendsto_const_nhds.congr' <| Filter.Eventually.of_forall fun i ↦ (hpow (n i)).symm)
 

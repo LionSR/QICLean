@@ -3,6 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Projection.PosSemidefSupport
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 import QICLean.Analysis.Isometry.IsometricDomainExtension
 import QICLean.Analysis.Norm.MatrixToEuclidean
@@ -20,7 +26,14 @@ the support restriction used with the finite-dimensional maximal numerical
 range in Stampfli, *The norm of a derivation*, Lemma 2. The support
 restriction alone does not assert pure-state attainment of a mixed
 matrix expectation.
+
+Also includes `Matrix.exists_kraus_state_effect_coupling_max_rank`, which
+constructs a rectangular Kraus family of cardinality at most `max A.rank B.rank`
+coupling a Hermitian prepared matrix to positive output and effect matrices of
+compatible positive total mass via compact spectral isometries (Wolf, Section 2.1).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -157,18 +170,6 @@ theorem support_frame_lift_unit_vector (U : Matrix n k ℂ) (hU : Uᴴ * U = 1)
   change H *ᵥ (U *ᵥ w.ofLp) = c • (U *ᵥ w.ofLp)
   rw [mulVec_mulVec, h, smul_mulVec]
 
-omit [DecidableEq n] [DecidableEq k] in
-/-- A trace-one positive matrix has a nonempty rank index, including
-when nonemptiness was not assumed for the original index. -/
-theorem density_support_rank_pos {ρ : Matrix n n ℂ}
-    (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) : 0 < ρ.rank := by
-  classical
-  obtain ⟨D, _, _, hD, _, _, _, _, _⟩ := exists_density_support_compression hρ htr
-  by_contra! h
-  let _ : IsEmpty (Fin ρ.rank) := ⟨fun i ↦ (Nat.not_lt_zero i.val) (i.isLt.trans_le h)⟩
-  have hz : D.trace = 0 := by simp [Matrix.trace]
-  exact zero_ne_one (hz.symm.trans hD)
-
 /-- A unit vector in the top Gram eigenspace is norming, also for
 rectangular matrices. -/
 theorem norm_mulVec_eq_l2_opNorm_of_top_gram_mulVec
@@ -207,5 +208,124 @@ theorem exists_density_compression_lifting_norming_vectors
   obtain ⟨hv, hvE, hvG⟩ := support_frame_lift_unit_vector U hU hw
   have htop := (hact (Aᴴ * A) ((‖A‖ ^ 2 : ℝ) : ℂ)).mp hG
   exact ⟨hv, norm_mulVec_eq_l2_opNorm_of_top_gram_mulVec A hv (hvG _ _ htop), hvE⟩
+
+section KrausStateEffectCoupling
+
+open scoped BigOperators
+
+/-- Let `f` be injective in its first argument. The zero-one matrices `P g` that mark the pairs
+`(i, j)` with `f i j = g` satisfy `∑ g, P g D (P g)ᴴ = tr D · 1` for every diagonal `D`. -/
+private theorem sum_matching_mul_diagonal {G α β : Type*} [Fintype G] [DecidableEq G]
+    [DecidableEq α] [Fintype β] [DecidableEq β] (f : α → β → G)
+    (hf : ∀ j, Function.Injective (f · j)) (d : β → ℂ) :
+    ∑ g, (Matrix.of fun i j ↦ if f i j = g then (1 : ℂ) else 0) * Matrix.diagonal d *
+      (Matrix.of fun i j ↦ if f i j = g then (1 : ℂ) else 0)ᴴ = (∑ j, d j) • 1 := by
+  ext i l
+  have h (j : β) : f l j = f i j ↔ i = l := (hf j).eq_iff.trans eq_comm
+  simp only [Matrix.sum_apply, Matrix.mul_apply (n := α), Matrix.mul_diagonal, Matrix.of_apply,
+    Matrix.conjTranspose_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
+  rw [Finset.sum_comm]
+  simp only [ite_mul, one_mul, zero_mul]
+  by_cases hil : i = l <;> simp [h, hil]
+
+/-- A positive semidefinite `B` factors as `W Wᴴ` with `rank B` columns so that `Wᴴ ρ W` is
+diagonal for a given Hermitian `ρ`. -/
+private theorem exists_factor_diagonalizing {m : Type*} [Fintype m] {ρ B : Matrix m m ℂ}
+    (hρ : ρ.IsHermitian) (hB : B.PosSemidef) :
+    ∃ (W : Matrix m (Fin B.rank) ℂ) (e : Fin B.rank → ℂ),
+      W * Wᴴ = B ∧ Wᴴ * ρ * W = Matrix.diagonal e ∧ ∑ j, e j = (B * ρ).trace := by
+  classical
+  obtain ⟨b, Z, hb, -, hBeq⟩ := hB.exists_compact_spectral_isometry
+  let S : Matrix m (Fin B.rank) ℂ := Z * Matrix.diagonal fun j ↦ (√(b j) : ℂ)
+  have hSS : S * Sᴴ = B := by
+    have hr (j : Fin B.rank) : (√(b j) : ℂ) * √(b j) = b j := by
+      exact_mod_cast Real.mul_self_sqrt (hb j).le
+    conv_rhs => rw [hBeq]
+    simp only [S, Matrix.conjTranspose_mul, Matrix.diagonal_conjTranspose, Matrix.mul_assoc]
+    rw [← Matrix.mul_assoc (Matrix.diagonal _), Matrix.diagonal_mul_diagonal]
+    simp [hr]
+  have hσ : (Sᴴ * ρ * S).IsHermitian := Matrix.isHermitian_conjTranspose_mul_mul S hρ
+  obtain ⟨V, e, hV, hV', hspec⟩ : ∃ (V : Matrix (Fin B.rank) (Fin B.rank) ℂ) (e : Fin B.rank → ℂ),
+      V * Vᴴ = 1 ∧ Vᴴ * V = 1 ∧ Sᴴ * ρ * S = V * Matrix.diagonal e * Vᴴ :=
+    ⟨_, _, Unitary.coe_mul_star_self hσ.eigenvectorUnitary,
+      Unitary.coe_star_mul_self hσ.eigenvectorUnitary, hσ.spectral_theorem⟩
+  have hWW : S * V * (S * V)ᴴ = B := by
+    rw [Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc V, hV, Matrix.one_mul, hSS]
+  have hW : (S * V)ᴴ * ρ * (S * V) = Matrix.diagonal e := by
+    calc _ = Vᴴ * (Sᴴ * ρ * S) * V := by
+          simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+      _ = Vᴴ * V * Matrix.diagonal e * (Vᴴ * V) := by
+          rw [hspec]; simp only [Matrix.mul_assoc]
+      _ = _ := by rw [hV', Matrix.one_mul, Matrix.mul_one]
+  refine ⟨S * V, _, hWW, hW, ?_⟩
+  rw [← Matrix.trace_diagonal, ← hW, Matrix.trace_mul_cycle, hWW]
+
+/-- A Hermitian prepared matrix and positive output and effect matrices
+with the same positive total mass admit a rectangular Kraus family with
+at most the larger of the output and effect ranks. No positivity,
+normalization or faithfulness assumption is imposed on the prepared
+matrix. The construction uses the Kraus representation of Wolf,
+Section 2.1. -/
+theorem exists_kraus_state_effect_coupling_max_rank {m n : Type*}
+    [Fintype m] [Fintype n]
+    {ρ B : Matrix m m ℂ} {A : Matrix n n ℂ}
+    (hρ : ρ.IsHermitian) (hA : A.PosSemidef) (hB : B.PosSemidef)
+    (hTrace : A.trace = (B * ρ).trace) (hPos : 0 < A.trace.re) :
+    ∃ K : Fin (max A.rank B.rank) → Matrix n m ℂ,
+      (∑ k, K k * ρ * (K k)ᴴ) = A ∧ (∑ k, (K k)ᴴ * K k) = B := by
+  classical
+  -- Diagonal coordinates for both matrices, with the same total weight `T`.
+  obtain ⟨X, a, hX, hXa, ha⟩ := exists_factor_diagonalizing Matrix.isHermitian_one hA
+  obtain ⟨W, e, hW, hWe, he⟩ := exists_factor_diagonalizing hρ hB
+  rw [Matrix.mul_one] at hXa ha
+  rw [← hTrace] at he
+  obtain ⟨c, hc⟩ : ∃ c : ℂ, c * star c * A.trace = 1 := by
+    obtain ⟨T, hT⟩ : ∃ T : ℝ, A.trace = T :=
+      ⟨A.trace.re, Complex.ext rfl (Complex.nonneg_iff.mp hA.trace_nonneg).2.symm⟩
+    rw [hT, Complex.ofReal_re] at hPos
+    refine ⟨((√T)⁻¹ : ℝ), ?_⟩
+    rw [hT, Complex.star_def, Complex.conj_ofReal, ← Complex.ofReal_mul, ← Complex.ofReal_mul,
+      ← mul_inv, Real.mul_self_sqrt hPos.le, inv_mul_cancel₀ hPos.ne', Complex.ofReal_one]
+  have hN : 0 < max A.rank B.rank := by
+    refine lt_max_of_lt_left (Nat.pos_of_ne_zero fun h ↦ hPos.ne' ?_)
+    have : IsEmpty (Fin A.rank) := by rw [h]; infer_instance
+    rw [← ha, Finset.univ_eq_empty, Finset.sum_empty, Complex.zero_re]
+  have : NeZero (max A.rank B.rank) := ⟨hN.ne'⟩
+  -- Match the columns of the two factors by their difference modulo the larger rank.
+  let f (i : Fin A.rank) (j : Fin B.rank) : Fin (max A.rank B.rank) :=
+    Fin.castLE (le_max_left _ _) i - Fin.castLE (le_max_right _ _) j
+  let P (k : Fin (max A.rank B.rank)) : Matrix (Fin A.rank) (Fin B.rank) ℂ :=
+    Matrix.of fun i j ↦ if f i j = k then 1 else 0
+  have hP : ∑ k, P k * Matrix.diagonal e * (P k)ᴴ = A.trace • 1 := by
+    rw [← he]
+    exact sum_matching_mul_diagonal f
+      (fun j ↦ (sub_left_injective).comp (Fin.castLE_injective _)) e
+  have hP' : ∑ k, (P k)ᴴ * Matrix.diagonal a * P k = A.trace • 1 := by
+    have hflip (k : Fin (max A.rank B.rank)) :
+        (P k)ᴴ = Matrix.of fun j i ↦ if f i j = k then 1 else 0 := by
+      ext j i
+      simp only [P, Matrix.conjTranspose_apply, Matrix.of_apply]
+      split_ifs <;> simp
+    have h := sum_matching_mul_diagonal (fun j i ↦ f i j)
+      (fun i ↦ (sub_right_injective).comp (Fin.castLE_injective _)) a
+    simp only [← hflip, Matrix.conjTranspose_conjTranspose] at h
+    rw [h, ha]
+  refine ⟨fun k ↦ c • (X * P k * Wᴴ), ?_, ?_⟩
+  · calc _ = (c * star c) • (X * (∑ k, P k * (Wᴴ * ρ * W) * (P k)ᴴ) * Xᴴ) := by
+          simp only [Matrix.mul_sum, Matrix.sum_mul, Finset.smul_sum, Matrix.conjTranspose_smul,
+            Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.smul_mul,
+            Matrix.mul_smul, smul_smul, Matrix.mul_assoc, mul_comm (star c) c]
+      _ = A := by
+          rw [hWe, hP, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hX, smul_smul, hc,
+            one_smul]
+  · calc _ = (c * star c) • (W * (∑ k, (P k)ᴴ * (Xᴴ * X) * P k) * Wᴴ) := by
+          simp only [Matrix.mul_sum, Matrix.sum_mul, Finset.smul_sum, Matrix.conjTranspose_smul,
+            Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.smul_mul,
+            Matrix.mul_smul, smul_smul, Matrix.mul_assoc]
+      _ = B := by
+          rw [hXa, hP', Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hW, smul_smul, hc,
+            one_smul]
+
+end KrausStateEffectCoupling
 
 end Matrix

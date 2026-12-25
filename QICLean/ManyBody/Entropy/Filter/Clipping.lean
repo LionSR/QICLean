@@ -3,12 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Stationarity
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Stationarity
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import QICLean.Analysis.Optimization.DensitySimplex
 import QICLean.Analysis.Real.LogClipping
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Clipping of a stationary filter
@@ -35,6 +40,8 @@ optimality condition.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexOrder ComplexConjugate Matrix.Norms.L2Operator
@@ -116,14 +123,15 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {n : V → ℕ}
 
 /-- Pulling a left factor of the middle filter through the outer chain. -/
 theorem toEuclideanLin_liftProd_localLift_mul {φ : EuclideanSpace ℂ (∀ v, Fin (n v))}
-    {outer : List (RegionFilter n)} (hchain : IsDescendingChain φ outer) {D : Finset V}
+    {outer : List (RegionFilter fun v ↦ Fin (n v))}
+    (hchain : IsDescendingChain φ outer) {D : Finset V}
     (G K : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ)
     (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ) (w : EuclideanSpace ℂ (∀ v, Fin (n v))) :
     toEuclideanLin (liftProd outer * ManyBody.place D (G * K) * C) w =
       toEuclideanLin (liftProd outer * ManyBody.place D G * liftProdInv outer)
         (toEuclideanLin (liftProd outer * ManyBody.place D K * C) w) := by
-  rw [ManyBody.place_mul, ← toEuclideanLin_mul_apply', show liftProd outer * ManyBody.place D G *
+  rw [ManyBody.place_mul, ← toEuclideanLin_mul_apply, show liftProd outer * ManyBody.place D G *
       liftProdInv outer *
           (liftProd outer * ManyBody.place D K * C) = liftProd outer * ManyBody.place D G *
       (liftProdInv outer * liftProd outer) * ManyBody.place D K * C by
@@ -149,7 +157,7 @@ theorem ratio_le_of_diagonal_max {D : Finset V}
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ}
     (hU : Uᴴ * U = 1) {x q : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) → ℝ} {f a : ℝ}
         (ha : 0 < a) (hf : 0 < f)
-    (hx : ∀ i, f ≤ x i) (hsum : ∑ i, x i = 1) {outer : List (RegionFilter n)}
+    (hx : ∀ i, f ≤ x i) (hsum : ∑ i, x i = 1) {outer : List (RegionFilter fun v ↦ Fin (n v))}
     (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ) (w : EuclideanSpace ℂ (∀ v, Fin (n v)))
     (σ₀ : (∀ v, Fin (n v)))
     (hmax : ∀ y : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) → ℝ, (∀ i, f ≤ y i) → ∑ i, y i = 1 →
@@ -173,9 +181,9 @@ theorem ratio_le_of_diagonal_max {D : Finset V}
   set K := U * diagonal (fun i ↦ ((x i ^ (a / 2) : ℝ) : ℂ)) * Uᴴ
   set ψ := toEuclideanLin (A * ManyBody.place D K * C) w
   set v : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) → ℝ := Pi.single k 1 - Pi.single i 1
-  set Φ := (LinearMap.mulRight ℂ C) ∘ₗ localLiftₗ (n := n) D
+  set Φ := (LinearMap.mulRight ℂ C) ∘ₗ (ManyBody.placeHom (X := fun v ↦ Fin (n v)) D).toLinearMap
   have hΦ : ∀ M, A * Φ M = A * ManyBody.place D M * C := fun M ↦ by
-    simp [Φ, localLiftₗ, Matrix.mul_assoc]
+    simp [Φ, Matrix.mul_assoc]
   have hcurve := hasDerivAt_conj_diagonal_rpow U hxpos v a
   have hle : ∀ t ∈ Set.Ioo (0 : ℝ) (x i - f),
       ‖toEuclideanLin (A * Φ (U * diagonal (fun j ↦ (((x j + t * v j) ^ (a / 2) : ℝ) : ℂ)) *

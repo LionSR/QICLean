@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeCompression
-import QICLean.Spectral.LowEnergy.Basis.Construction
+module
+
+public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeCompression
+public import QICLean.Spectral.LowEnergy.Basis.TwoDimensionalSpread
 
 /-!
 # The ground-space spectral spread of the Hastings terms
@@ -15,6 +17,8 @@ is maximal at the root and lies between three and four.
 
 Source: Section 4 of `docs/paper-gaps/hastings05_tree_basis_counterexample.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 
@@ -62,8 +66,9 @@ private theorem square_zero_diagonal_hermitian {A : Matrix (Fin 2) (Fin 2) ℂ}
 noncomputable def localTermSpectralSpread (v : Site 256 L) : ℝ :=
   LowEnergyBasis.twoDimensionalSpectralSpread
     (toEuclideanCLM (n := Fin 2) (𝕜 := ℂ) (compressGround L (localTerm v)))
-    ((isHermitian_compressGround_localTerm v).isSelfAdjoint.map
-      (toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))) finrank_euclideanSpace_fin
+    (by
+      exact (isHermitian_compressGround_localTerm v).isSelfAdjoint.map
+        (toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))) finrank_euclideanSpace_fin
 
 /-- The spread is twice the modulus of the off-diagonal entry in the vacuum/mode basis. -/
 theorem localTermSpectralSpread_eq (v : Site 256 L) :
@@ -99,7 +104,7 @@ theorem hastingsMode_root_bounds (L : ℕ) :
   have hu : hastingsMode (root : Site 256 L) ^ 2 ≤ 1 := by
     rw [← sum_hastingsMode_sq (L := L)]
     exact Finset.single_le_sum (fun u _ ↦ sq_nonneg (hastingsMode u)) (Finset.mem_univ root)
-  constructor <;> nlinarith
+  constructor <;> nlinarith only [hn, hl, hu]
 
 /-- A nonroot amplitude is at most one edge weight times the root value. -/
 theorem hastingsMode_le_root_div_of_ne {v : Site 256 L} (hv : v ≠ root) :

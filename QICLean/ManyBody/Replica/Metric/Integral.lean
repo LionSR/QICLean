@@ -3,10 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Twirl.ReplicaSpectralLaw
-import QICLean.ManyBody.Replica.Metric.Metric
+module
+
+public import QICLean.Representation.Twirl.ReplicaSpectralLaw
+public import QICLean.ManyBody.Replica.Metric.Metric
+public import QICLean.ManyBody.Replica.Label.SubsystemTransport
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
 import QICLean.Analysis.TraceInequality.TraceCompression
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # The integral representation of the replica metrics
@@ -45,6 +50,8 @@ The proofs are written from the paper; no Lean source was adapted.
 * `TensorPower.subSample` — the compressed samples `τ`.
 * `TensorPower.exists_replicaMetric_integral` — **Lemma 6.2, integral representation**.
 -/
+
+@[expose] public section
 
 open MeasureTheory Matrix Finset PermutationRepresentation Partition
 open scoped MatrixOrder ComplexOrder Kronecker
@@ -94,7 +101,7 @@ theorem posDef_unitary_conj_diagonal (U : unitaryGroup (Fin d) ℂ) {y : Fin d �
   have hinj : Function.Injective (star (U : Matrix (Fin d) (Fin d) ℂ)).mulVec := by
     refine Function.LeftInverse.injective (g := fun v => (U : Matrix (Fin d) (Fin d) ℂ) *ᵥ v)
       fun v => ?_
-    simp only [mulVec_mulVec, (mem_unitaryGroup_iff.mp U.2), one_mulVec]
+    simp only [mulVec_mulVec, (mem_unitaryGroup_iff.mp U.property), one_mulVec]
   have := hD.conjTranspose_mul_mul_same hinj
   rwa [star_eq_conjTranspose, conjTranspose_conjTranspose] at this
 
@@ -149,14 +156,17 @@ variable {F : Type*} [DecidableEq F] [Fintype F] (ι : F → Type*) [∀ f, Fint
 
 /-- An injection of the configurations of a subsystem into `Fin d`, `d = dim V`. -/
 noncomputable def subEmbedding [∀ f, Nonempty (ι f)] (Q : Finset F) :
-    SubConfig ι Q ↪ Fin (replicaDim ι) :=
-  (Fintype.equivFin (SubConfig ι Q)).toEmbedding.trans (Fin.castLEEmb (card_subConfig_le ι Q))
+    ManyBody.RegionConfig ι Q ↪ Fin (replicaDim ι) :=
+  (Fintype.equivFin (ManyBody.RegionConfig ι Q)).toEmbedding.trans
+    (Fin.castLEEmb (card_subConfig_le ι Q))
 
 /-- The label function of a subsystem on `Q^{⊗k}`. -/
 theorem replicaMetric_reindex (t : ℝ) (k : ℕ) (Q : Finset F) :
     reindex (splitEquiv ι k Q) (splitEquiv ι k Q) (replicaMetric ι t k Q) =
-      (∑ l, ((replicaLabelWeight ι t l : ℝ) : ℂ) • labelProj (copyPerm (SubConfig ι Q) k) l) ⊗ₖ
-        (1 : Matrix (Fin k → ComplConfig ι Q) (Fin k → ComplConfig ι Q) ℂ) := by
+      (∑ l, ((replicaLabelWeight ι t l : ℝ) : ℂ) •
+          labelProj (copyPerm (ManyBody.RegionConfig ι Q) k) l) ⊗ₖ
+        (1 : Matrix (Fin k → ManyBody.ComplConfig ι Q)
+          (Fin k → ManyBody.ComplConfig ι Q) ℂ) := by
   ext p p'
   simp only [replicaMetric, labelObservable, reindex_apply, submatrix_apply, Matrix.sum_apply,
     Matrix.smul_apply, kroneckerMap_apply, Finset.sum_mul, smul_eq_mul]
@@ -172,19 +182,20 @@ for `0 < t ≤ 1` and every subsystem `Q` there is a random positive definite su
 theorem exists_replicaMetric_integral [∀ f, Nonempty (ι f)] {t : ℝ} (ht0 : 0 < t)
     (ht1 : t ≤ 1) (Q : Finset F) :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω), IsProbabilityMeasure P ∧
-      ∃ τ : Ω → Matrix (SubConfig ι Q) (SubConfig ι Q) ℂ,
+      ∃ τ : Ω → Matrix (ManyBody.RegionConfig ι Q) (ManyBody.RegionConfig ι Q) ℂ,
         (∀ᵐ ω ∂P, (τ ω).PosDef ∧ (τ ω).trace.re ≤ 1) ∧
-        (∀ (k : ℕ) (a b : Fin k → SubConfig ι Q),
+        (∀ (k : ℕ) (a b : Fin k → ManyBody.RegionConfig ι Q),
           Integrable (fun ω => tensorPow (k := k) (τ ω ^ t) a b) P) ∧
         ∀ k : ℕ, reindex (splitEquiv ι k Q) (splitEquiv ι k Q) (replicaMetric ι t k Q) =
           (Matrix.of fun a b => ∫ ω, tensorPow (k := k) (τ ω ^ t) a b ∂P) ⊗ₖ
-            (1 : Matrix (Fin k → ComplConfig ι Q) (Fin k → ComplConfig ι Q) ℂ) := by
+            (1 : Matrix (Fin k → ManyBody.ComplConfig ι Q)
+              (Fin k → ManyBody.ComplConfig ι Q) ℂ) := by
   set d := replicaDim ι
   have hd : 0 < d := replicaDim_pos ι
   set j := subEmbedding ι Q
   have hprob := isProbabilityMeasure_specMeasure hd ht0
   -- the entries of `(τ^t)^{⊗k}` are restricted entries of `(σ^t)^{⊗k}`
-  have hentry : ∀ (k : ℕ) (a b : Fin k → SubConfig ι Q),
+  have hentry : ∀ (k : ℕ) (a b : Fin k → ManyBody.RegionConfig ι Q),
       (fun ω => tensorPow (k := k) (subSample j t ω ^ t) a b) =ᵐ[(specMeasure d t).prod
         (unitaryHaar (Fin d))] fun ω => tensorPow (k := k) (specSample ω.1 ω.2 ^ t) (j ∘ a)
           (j ∘ b) := fun k a b => by

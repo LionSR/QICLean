@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+module
+
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.NormNum
+public import QICLean.Init.EmptyIndex
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
+import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Spectral.Gap.ScalarShiftSylvester
 
 /-!
@@ -29,6 +31,8 @@ and arbitrary distinct scalar shifts on the two coefficients.
 * `Matrix.existsUnique_sylvester_scalar_right_square_zero`: explicit solution at degree one.
 * `Matrix.RightJordanSylvester.unbounded_frobenius_amplification`: no uniform bound at gap one.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Frobenius BigOperators
 
@@ -120,9 +124,7 @@ theorem eq_identity_solution (t : ℂ) {X : Matrix (Fin 2) (Fin 2) ℂ}
 
 private theorem norm_sq_fin_two (X : Matrix (Fin 2) (Fin 2) ℂ) :
     ‖X‖ ^ 2 = ‖X 0 0‖ ^ 2 + ‖X 0 1‖ ^ 2 + (‖X 1 0‖ ^ 2 + ‖X 1 1‖ ^ 2) := by
-  rw [frobenius_norm_def, ← Real.sqrt_eq_rpow]
-  simp only [Real.rpow_two, Fin.sum_univ_two]
-  exact Real.sq_sqrt (by positivity)
+  simp only [frobenius_norm_sq_eq_sum, Fin.sum_univ_two]
 
 /-- The squared Frobenius norm of the witness equals two plus the squared subdiagonal size. -/
 theorem norm_sq_identity_add_block (t : ℂ) :
@@ -136,7 +138,7 @@ theorem norm_identity : ‖(1 : Matrix (Fin 2) (Fin 2) ℂ)‖ = Real.sqrt 2 := 
   have h : ‖(1 : Matrix (Fin 2) (Fin 2) ℂ)‖ ^ 2 = 2 := by
     rw [norm_sq_fin_two]
     norm_num
-  nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_nonneg 2,
+  nlinarith only [h, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_nonneg 2,
     norm_nonneg (1 : Matrix (Fin 2) (Fin 2) ℂ)]
 
 /-- At fixed datum and distance one, the solution norm exceeds any prescribed multiple

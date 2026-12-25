@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Typical.PureState
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+module
+
+public import QICLean.Entropy.Typical.PureState
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
 
 /-!
 # Selected Schmidt vectors on the selected coordinate space
@@ -20,6 +25,8 @@ OpenAI, *A two-dimensional area law from a global spectral gap* (September 24,
 at commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 /-
 Source: September 24, 2026.
@@ -157,8 +164,9 @@ theorem norm_compressedTypicalPureState (hz : 0 < zE) :
   have h := congrArg (fun M : Matrix B B ℂ ↦ M.trace.re)
     (partialTraceLeft_compressedTypicalPureState ψ E)
   simp only [trace_partialTraceLeft, trace_vecMulVec] at h
-  rw [dotProduct_comm, ← norm_toLp_sq, dotProduct_comm, ← norm_toLp_sq,
-    WithLp.toLp_ofLp, WithLp.toLp_ofLp, norm_typicalPureState ψ E hz, one_pow] at h
+  rw [dotProduct_comm, ← EuclideanSpace.norm_toLp_sq_eq_re, dotProduct_comm,
+    ← EuclideanSpace.norm_toLp_sq_eq_re, WithLp.toLp_ofLp, WithLp.toLp_ofLp,
+    norm_typicalPureState ψ E hz, one_pow] at h
   nlinarith [norm_nonneg (compressedTypicalPureState ψ E)]
 
 end Matrix

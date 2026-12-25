@@ -3,10 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.TensorProduct
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.TensorProduct
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import QICLean.Analysis.Norm.ExpectationOverlap
 
 /-!
 # Cyclic insertion into a stack of copies of a unit vector
@@ -62,6 +68,8 @@ factorization through `(ℂ^{α × β})^{⊗ κ} ≅ (ℂ^α)^{⊗ κ} ⊗ (ℂ^
 
 Moved from TNLean, `TNLean/Algebra/CyclicInsertion.lean` at commit `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -233,23 +241,12 @@ theorem insertAt_self (η : EuclideanSpace ℂ ι) (k : κ) :
   rw [insertAt_apply, Function.update_eq_self_iff.2 rfl]
   rfl
 
-/-- Insertion at the first of `n + 1` positions prepares `n` copies of `η` next to the
-input. -/
-theorem insertAt_zero {n : ℕ} (η v : EuclideanSpace ℂ ι) :
-    insertAt η (0 : Fin (n + 1)) v = piTensor (Fin.cons v fun _ => η) := by
-  rw [insertAt_apply]
-  congr 1
-  ext j : 1
-  refine Fin.cases ?_ (fun i => ?_) j <;> simp
-
 /-- Two insertions into copies of a unit vector `η`: at equal positions the inner product is
 that of the inserted vectors, and at different positions it factors through `η`. -/
 theorem inner_insertAt_insertAt {η : EuclideanSpace ℂ ι} (hη : ‖η‖ = 1) (j k : κ)
     (v w : EuclideanSpace ℂ ι) :
     ⟪insertAt η j v, insertAt η k w⟫_ℂ =
       if j = k then ⟪v, w⟫_ℂ else ⟪v, η⟫_ℂ * ⟪η, w⟫_ℂ := by
-  have hηη : ⟪η, η⟫_ℂ = 1 := by
-    rw [inner_self_eq_norm_sq_to_K, hη]; norm_num
   rw [insertAt_apply, insertAt_apply, inner_piTensor]
   split_ifs with hjk
   · subst hjk
@@ -389,21 +386,6 @@ theorem cyclicInsertion_sub_ideal_apply {η : EuclideanSpace ℂ ι} {m : ℕ} (
       cyclicInsertion η m (v - ⟪η, v⟫_ℂ • η) := by
   rw [map_sub, map_smul, cyclicInsertion_self η hm, sub_apply,
     idealInsertion_apply]
-
-theorem inner_sub_inner_smul_eq_zero {η : EuclideanSpace ℂ ι} (hη : ‖η‖ = 1)
-    (v : EuclideanSpace ℂ ι) : ⟪η, v - ⟪η, v⟫_ℂ • η⟫_ℂ = 0 := by
-  have hηη : ⟪η, η⟫_ℂ = 1 := by
-    rw [inner_self_eq_norm_sq_to_K, hη]; norm_num
-  rw [inner_sub_right, inner_smul_right, hηη, mul_one, sub_self]
-
-theorem norm_sub_inner_smul_le {η : EuclideanSpace ℂ ι} (hη : ‖η‖ = 1)
-    (v : EuclideanSpace ℂ ι) : ‖v - ⟪η, v⟫_ℂ • η‖ ≤ ‖v‖ := by
-  have h0 : ⟪v - ⟪η, v⟫_ℂ • η, ⟪η, v⟫_ℂ • η⟫_ℂ = 0 := by
-    rw [inner_smul_right, inner_eq_zero_symm.1 (inner_sub_inner_smul_eq_zero hη v), mul_zero]
-  have h := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ h0
-  rw [sub_add_cancel] at h
-  nlinarith [norm_nonneg (v - ⟪η, v⟫_ℂ • η), norm_nonneg v,
-    sq_nonneg ‖⟪η, v⟫_ℂ • η‖]
 
 /-- **One-effect estimate.** The cyclic insertion map differs from `|η^{⊗ m}⟩⟨η|` by at
 most `m^{-1/2}` in operator norm.

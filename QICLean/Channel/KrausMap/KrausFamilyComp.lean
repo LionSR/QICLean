@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausFamily
+module
+
+public import QICLean.Channel.KrausMap.KrausFamily
 
 /-!
 # Composition of finite Kraus families
@@ -27,6 +29,8 @@ characterizes trace preservation by the map and records that the map of a family
 * `KrausFamily.IsTP.comp`, `KrausFamily.IsTraceNonincreasing.comp` — composition preserves
   trace preservation and trace nonincrease.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder MatrixOrder

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Character.Branching
+module
+
+public import QICLean.Representation.Character.Branching
 
 /-!
 # Traces of permutation representations and the character projection
@@ -27,6 +29,8 @@ multiplicities of the Schur labels.
 * `IrrepLabel.card_mul_coeff_centralIdem` — `|G| e_λ(g) = d_λ tr W_λ(g⁻¹)`.
 * `PermutationRepresentation.characterSum_eq` — the character projection.
 -/
+
+@[expose] public section
 
 open Finset Matrix PermutationRepresentation MonoidAlgebra
 
@@ -106,7 +110,8 @@ theorem multiplicity_regular [DecidableEq G] (l : IrrepLabel G) :
       (LinearMap.range (LinearMap.mulLeft ℂ e)).map
         (coordEquiv : MonoidAlgebra ℂ G ≃ₗ[ℂ] (G → ℂ)).toLinearMap := by
     ext x
-    simp only [LinearMap.mem_range, toLin'_apply, Submodule.mem_map, exists_exists_eq_and,
+    simp only [LinearMap.mem_range, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Submodule.mem_map,
+      exists_exists_eq_and,
       LinearMap.mulLeft_apply]
     constructor
     · rintro ⟨v, rfl⟩

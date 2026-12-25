@@ -3,13 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Tactic.FinCases
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.ManyBody.Hamiltonian.Models
 import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
 import QICLean.Spectral.LowEnergy.WeightedLowRestriction
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 import QICLean.Spectral.Filter.EnergyTruncation
 import QICLean.Spectral.Projection.ExponentialDrop
 import QICLean.Algebra.Combinatorics.FinSum
-import Mathlib.Tactic.FinCases
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.ManyBody.Dynamics.BoundedDegreeImaginaryTime
 
 /-!
 # Spectral tails and truncation on a chain
@@ -26,6 +32,8 @@ Sources in `TNLean/MPS/AreaLaw/Spectral/`: `SpectralTail.lean`, `GroundStateTail
 `RegionalTruncationResidual.lean` and `TwoBlockTruncation.lean`. The lemmas are collected under
 `ManyBody.BondInteraction`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
@@ -352,7 +360,7 @@ theorem hamiltonian_eq_sum_threeRegionHamiltonians_add_crossings {L q l r : ℕ}
     omega
   have hsum := Fin.sum_eq_five_internal_add_crossings
     (L := L) (k1 := l) (k2 := l) (k3 := r) (k4 := r) le_rfl hlr le_rfl Φ.term
-  rw [ManyBody.Interaction.hamiltonian, hsum]
+  rw [ManyBody.LocalInteraction.hamiltonian, hsum]
   simp [threeRegionHamiltonians, Fin.sum_univ_three, hempty]
   abel
 
@@ -360,7 +368,6 @@ private theorem two_block_tail_coefficient_le {c ε t : ℝ} (hc : c ≤ 2) :
     (Real.exp (-(1 / 8) * (t - (ε + 5)) - 1) / (1 / 8)) *
       ((2 * c) / ((ε + 5) - ε - 2 * c)) ≤
         32 * Real.exp (-(t - ε) / 8) := by
-  have hd : 1 ≤ (ε + 5) - ε - 2 * c := by linarith
   have hq : (2 * c) / ((ε + 5) - ε - 2 * c) ≤ 4 := by
     apply (div_le_iff₀ (by linarith : 0 < (ε + 5) - ε - 2 * c)).mpr
     linarith
@@ -448,18 +455,7 @@ theorem norm_twoBlockTruncatedHamiltonian_low_le {L q l r : ℕ}
   have hsum := Matrix.norm_centered_clipping_discrepancy_domRestrict_le_sum
     A (fun j ↦ cfc (fun x : ℝ ↦ min x (e j + t)) (A j))
     (fun j ↦ (e j : ℂ)) O G
-  have hfull : clip Finset.univ = O := by
-    change (Finset.univ : Finset (Fin 2)).image
-      (fun j ↦ (⟨2 * j.val, by omega⟩ : Fin 3)) = {0, 2}
-    ext j
-    simp only [Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_insert,
-      Finset.mem_singleton]
-    constructor
-    · rintro ⟨i, rfl⟩
-      fin_cases i <;> simp
-    · rintro (rfl | rfl)
-      · exact ⟨0, rfl⟩
-      · exact ⟨1, rfl⟩
+  have hfull : clip Finset.univ = O := rfl
   have hsumB : ‖((Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
       (B ∅ - B Finset.univ)).domRestrict G)‖ ≤
       ∑ j ∈ O, ‖((Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)

@@ -3,8 +3,12 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import QICLean.Channel.Schwarz.ChoiCompression
+public import QICLean.Channel.Entanglement.SchmidtNumber
 import QICLean.Channel.Entanglement.EntanglementWitness
-import QICLean.Channel.Schwarz.ChoiCompression
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Positive maps from entanglement witnesses (Wolf Proposition 3.4)
@@ -50,8 +54,6 @@ semidefinite.
 
 ## Main results
 
-* `ChoiJamiolkowski.exists_choiMatrix_eq`: **the Choi map is surjective** — every bipartite
-  matrix is the Choi matrix of a superoperator.
 * `ChoiJamiolkowski.exists_isNPositiveMap_choiMatrix_eq_of_witness`: **a Schmidt-`n` witness
   is the Choi matrix of an `n`-positive map**, the Choi–Jamiołkowski translation of the
   entanglement witness into an `n`-positive map.
@@ -72,6 +74,8 @@ semidefinite.
   [Wolf2012QChannels]
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder
 open Matrix
 
@@ -79,36 +83,7 @@ namespace ChoiJamiolkowski
 
 variable {D d d' : ℕ}
 
-/-! ## Surjectivity of the Choi map -/
-
-/-- **The Choi map is surjective.**  Every bipartite matrix `W` on `M_{D·D}(ℂ)` is the
-Choi matrix `(T ⊗ id)(|Ω⟩⟨Ω|)` of some superoperator `T : M_D(ℂ) → M_D(ℂ)`.
-
-This square compatibility theorem now delegates to the explicit inverse
-`ChoiRectangular.mapOfChoiMatrix`, rather than recovering surjectivity indirectly from
-finite-dimensional dimension counting. -/
-theorem exists_choiMatrix_eq [NeZero D]
-    (W : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) :
-    ∃ T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ, choiMatrix T = W := by
-  refine ⟨ChoiRectangular.mapOfChoiMatrix W, ?_⟩
-  simpa only [ChoiRectangular.choiMatrix_eq_choiJamiolkowski] using
-    ChoiRectangular.choiMatrix_mapOfChoiMatrix W
-
 /-! ## The witness as the Choi matrix of an `n`-positive map -/
-
-/-- The witness expectation on a pure-state projector equals the Choi quadratic form: for
-any matrix `W` and any vector ψ,
-
-  `tr(W |ψ⟩⟨ψ|) = star ψ ⬝ᵥ (W *ᵥ ψ)`.
-
-This is the algebraic identity matching the entanglement-witness condition to the Choi
-`n`-positivity criterion. -/
-theorem trace_mul_vecMulVec_eq_dotProduct
-    {ι : Type*} [Fintype ι]
-    (W : Matrix ι ι ℂ) (ψ : ι → ℂ) :
-    (W * Matrix.vecMulVec ψ (star ψ)).trace = star ψ ⬝ᵥ (W *ᵥ ψ) := by
-  classical
-  rw [Matrix.mul_vecMulVec, Matrix.trace_vecMulVec, dotProduct_comm]
 
 /-- **A Schmidt-`n` entanglement witness is the rectangular Choi matrix of an
 `n`-positive map.** A Hermitian operator `W` on `ℂ^d ⊗ ℂ^{d'}` whose expectation
@@ -136,7 +111,7 @@ theorem exists_isNPositiveMap_choiMatrix_eq_of_witness [NeZero d'] {n : ℕ}
   rw [show ChoiRectangular.choiMatrix P = W from
     ChoiRectangular.choiMatrix_mapOfChoiMatrix W]
   have hreal : (W * Matrix.vecMulVec ψ (star ψ)).trace = star ψ ⬝ᵥ (W *ᵥ ψ) :=
-    trace_mul_vecMulVec_eq_dotProduct W ψ
+    Matrix.trace_mul_vecMulVec_star W ψ
   -- `star ψ ⬝ᵥ (W *ᵥ ψ)` is real (W Hermitian) with nonnegative real part.
   rw [Complex.nonneg_iff]
   refine ⟨?_, ?_⟩
@@ -157,7 +132,7 @@ the trace-pairing-adjoint ampliation on the maximally entangled vector of the
 
 Here `P*` is the trace-pairing adjoint (`Matrix.traceAdjointMap`). The identity moves `P`
 across the trace pairing of its `id_{d'}`-ampliation (`Matrix.trace_traceAdjointMap_mul`,
-together with `nPositiveAmpliation_traceAdjointMap`) and reads the result as the quadratic
+together with `tensorMapIdLM_traceAdjointMap`) and reads the result as the quadratic
 form of `(P* ⊗ id_{d'})(ρ)` on `Ω_{d'}`. This is Wolf, Chapter 3,
 Equation (3.14), lines 262--265, with the factor order of Equation (3.13). -/
 theorem trace_choiMatrix_mul_eq_omegaVec_quadraticForm_traceAdjointMap
@@ -173,15 +148,13 @@ theorem trace_choiMatrix_mul_eq_omegaVec_quadraticForm_traceAdjointMap
   -- Move `P` onto its trace-pairing adjoint across the ampliation trace pairing.
   have h2 : (ρ * tensorMapId P (omegaProj d')).trace =
       (tensorMapId (Matrix.traceAdjointMap P) ρ * omegaProj d').trace := by
-    rw [tensorMapId_eq_nPositiveAmpliation P (omegaProj d'),
-      show tensorMapId (Matrix.traceAdjointMap P) ρ =
-          nPositiveAmpliation d' (Matrix.traceAdjointMap P) ρ from
-        tensorMapId_eq_nPositiveAmpliation _ _,
-      nPositiveAmpliation_traceAdjointMap,
-      Matrix.trace_traceAdjointMap_mul (nPositiveAmpliation d' P) ρ (omegaProj d'),
+    change (ρ * Matrix.tensorMapIdLM (δ := Fin d') P (omegaProj d')).trace =
+      (Matrix.tensorMapIdLM (δ := Fin d') (Matrix.traceAdjointMap P) ρ * omegaProj d').trace
+    rw [tensorMapIdLM_traceAdjointMap,
+      Matrix.trace_traceAdjointMap_mul (Matrix.tensorMapIdLM (δ := Fin d') P) ρ (omegaProj d'),
       Matrix.trace_mul_comm]
   -- `tr(Y |Ω⟩⟨Ω|) = ⟨Ω| Y |Ω⟩`.
-  rw [h1, h2, omegaProj, trace_mul_vecMulVec_eq_dotProduct]
+  rw [h1, h2, omegaProj, Matrix.trace_mul_vecMulVec_star]
 
 end ChoiJamiolkowski
 

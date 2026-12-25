@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Closeness of subspaces
@@ -43,6 +45,8 @@ argument is the one written out here.
   `OrthonormalBasis.range_constr_isCloseTo_of_sum_norm_sq_le`: subspaces constructed from
   approximations to an orthonormal basis.
 -/
+
+@[expose] public section
 
 section ViableSubspace
 
@@ -128,7 +132,7 @@ theorem IsCloseTo.exists_mem_starProjection_eq_and_norm_sq_le
     have h1 := hv r r.property
     have h2 := hform r
     rw [hr, ZeroMemClass.coe_zero, inner_zero_left, map_zero] at h2
-    have : ‖(r : E)‖ ^ 2 ≤ 0 := by nlinarith
+    have : ‖(r : E)‖ ^ 2 ≤ 0 := by nlinarith only [hδ, h1, h2]
     exact Subtype.ext (by simpa using this)
   obtain ⟨r, hr⟩ := (LinearMap.injective_iff_surjective.mp hinj) ⟨t, ht⟩
   have hrt : T.starProjection (S.starProjection r) = t := congrArg Subtype.val hr
@@ -144,8 +148,7 @@ theorem IsCloseTo.exists_mem_starProjection_eq_and_norm_sq_le
     rcases eq_or_lt_of_le (norm_nonneg (r : E)) with hzero | hpos
     · rw [← hzero, zero_mul]
       exact norm_nonneg _
-    · have hb : (1 - δ) * ‖(r : E)‖ ^ 2 ≤ ‖t‖ * ‖(r : E)‖ := h1.trans h2
-      nlinarith
+    · nlinarith only [h1, h2, hpos]
   refine ⟨S.starProjection r, S.starProjection_apply_mem _, hrt,
     (S.norm_starProjection_apply_le _).trans hr_bound, ?_⟩
   calc
@@ -179,14 +182,14 @@ theorem IsCloseTo.trans_weighted {δ δ' θ : ℝ} {T T' T'' : Submodule 𝕜 E}
     have hpy := norm_sq_eq_add_norm_sq_starProjection a T'
     rw [starProjection_orthogonal_val] at hpy
     have := h' a ha
-    nlinarith
+    linarith
   have hbc : ‖b - c‖ ^ 2 ≤ δ * ‖a‖ ^ 2 := by
     have hpy := norm_sq_eq_add_norm_sq_starProjection b T
     rw [starProjection_orthogonal_val] at hpy
     have h1 := h b (T'.starProjection_apply_mem a)
     have hb : ‖b‖ ≤ ‖a‖ := T'.norm_starProjection_apply_le a
     have : ‖b‖ ^ 2 ≤ ‖a‖ ^ 2 := by gcongr
-    nlinarith
+    nlinarith only [hδ, hpy, h1, this]
   -- `P_T a` is at least as close to `a` as `c ∈ T`: `a - c = (a - P_T a) + (P_T a - c)`
   have hmin : ‖a - T.starProjection a‖ ^ 2 ≤ ‖a - c‖ ^ 2 := by
     have hmem : T.starProjection a - c ∈ T :=
@@ -196,18 +199,18 @@ theorem IsCloseTo.trans_weighted {δ δ' θ : ℝ} {T T' T'' : Submodule 𝕜 E}
     have hsplit : a - c = (a - T.starProjection a) + (T.starProjection a - c) := by abel
     have := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ horth
     rw [← hsplit] at this
-    nlinarith [sq_nonneg ‖T.starProjection a - c‖]
+    linarith [sq_nonneg ‖T.starProjection a - c‖]
   have hac : ‖a - c‖ ^ 2 ≤ ((1 + θ) * δ + (1 + 1 / θ) * δ') * ‖a‖ ^ 2 := by
     have htri : ‖a - c‖ ≤ ‖a - b‖ + ‖b - c‖ := norm_sub_le_norm_sub_add_norm_sub a b c
     have hyoung : 2 * ‖a - b‖ * ‖b - c‖ ≤
         θ * ‖b - c‖ ^ 2 + ‖a - b‖ ^ 2 / θ := by
       apply (mul_le_mul_iff_right₀ hθ).mp
       field_simp
-      nlinarith [sq_nonneg (θ * ‖b - c‖ - ‖a - b‖)]
+      linarith [sq_nonneg (θ * ‖b - c‖ - ‖a - b‖)]
     have hsq : ‖a - c‖ ^ 2 ≤
         (1 + θ) * ‖b - c‖ ^ 2 + (1 + 1 / θ) * ‖a - b‖ ^ 2 := by
       simp only [div_eq_mul_inv] at hyoung ⊢
-      nlinarith [norm_nonneg (a - c), norm_nonneg (a - b), norm_nonneg (b - c)]
+      nlinarith only [htri, hyoung, norm_nonneg (a - c)]
     calc
       ‖a - c‖ ^ 2 ≤ _ := hsq
       _ ≤ (1 + θ) * (δ * ‖a‖ ^ 2) + (1 + 1 / θ) * (δ' * ‖a‖ ^ 2) := by
@@ -215,7 +218,7 @@ theorem IsCloseTo.trans_weighted {δ δ' θ : ℝ} {T T' T'' : Submodule 𝕜 E}
       _ = _ := by ring
   have hpy := norm_sq_eq_add_norm_sq_starProjection a T
   rw [starProjection_orthogonal_val] at hpy
-  nlinarith
+  linarith
 
 /-- **Composition of closeness.** This is the factor-two specialization of weighted
 composition used in ALVV, arXiv:1602.08828v2, Lemma `l:close`, lines 484–489. -/
@@ -569,10 +572,10 @@ theorem IsCloseTo.exists_unit_mem_norm_inner_sq_ge
   refine ⟨φ, S.smul_mem _ (S.starProjection_apply_mem ψ), hφ,
     by simpa only [hoverlap] using hproj, hinner, ?_, rfl⟩
   have hple : ‖p‖ ≤ 1 := by simpa only [hψ] using S.norm_starProjection_apply_le ψ
-  have hsq : ‖p‖ ^ 2 ≤ ‖p‖ := by nlinarith [norm_nonneg p]
+  have hsq : ‖p‖ ^ 2 ≤ ‖p‖ := by nlinarith only [hp, hple]
   rw [norm_sub_sq (𝕜 := ℂ), hφ, hψ, hinner]
   change 1 ^ 2 - 2 * ‖p‖ + 1 ^ 2 ≤ 2 * δ
-  nlinarith
+  linarith
 
 end Submodule
 
@@ -665,7 +668,7 @@ theorem range_constr_isCloseTo_of_sum_norm_sq_le
     change ‖x‖ ^ 2 ≤ delta * ‖x‖ ^ 2 at h
     by_contra hne
     have hpos := mul_pos (sub_pos.mpr hdelta) (sq_pos_of_pos (norm_pos_iff.mpr hne))
-    nlinarith only [h, hpos]
+    linarith only [h, hpos]
   have hdim : Module.finrank 𝕜 V = Module.finrank 𝕜 T :=
     LinearMap.finrank_range_of_inj hinj
   have hspan : V = Submodule.span 𝕜 (Set.range phi) := b.toBasis.constr_range 𝕜
@@ -684,7 +687,7 @@ theorem range_constr_isCloseTo_of_sum_norm_sq_le
     have hpy := Submodule.norm_sq_eq_add_norm_sq_starProjection x V
     rw [Submodule.starProjection_orthogonal] at hpy
     simp only [sub_apply, ContinuousLinearMap.id_apply] at hpy
-    nlinarith only [herror, hpy]
+    linarith only [herror, hpy]
   exact ⟨hinj, hdim, hspan, hclose, hclose.symm_of_finrank_eq hdim⟩
 
 end OrthonormalBasis

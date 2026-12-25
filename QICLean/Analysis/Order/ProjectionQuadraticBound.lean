@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Init.EmptyIndex
 import QICLean.Algebra.Matrix.MatrixAux
-import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Quadratic bounds for vectors fixed by a Hermitian compression
@@ -18,6 +21,8 @@ Source: *A two-dimensional area law from a global spectral gap*,
 September 24, 2026, revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`,
 `07-comparators.tex`, lines 481–493, `comparator:good-auxiliary`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+module
+
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Matrix.DotProduct
 
 /-!
 # Invertible congruences of complex matrix spaces
@@ -20,6 +25,8 @@ Moved from TNLean, `TNLean/MPS/Operator/Periodic/BondSimilarity.lean`,
 `TNLean/MPS/MPDO/Vertical/ReflectedMarkedChain.lean`, `TNLean/MPS/MPDO/Purification/Symmetry.lean`
 at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -91,23 +98,6 @@ theorem diagonal_inv_mul_diagonal {v : n → K} (hv : ∀ i, v i ≠ 0) :
   exact congrArg diagonal (funext fun i => inv_mul_cancel₀ (hv i))
 
 end Matrix
-
-end
-
-section
-
-open scoped Matrix BigOperators ComplexOrder
-
-/-- The conjugate of a double sum `∑ i j, star (y i) * star (K j i) * x j` is the
-sandwich `∑ i j, star (x i) * K i j * y j`, for any kernel `K`. -/
-theorem Finset.sum_sum_star_mul_mul_eq_star {ι : Type*} [Fintype ι]
-    (K : ι → ι → ℂ) (x y : ι → ℂ) :
-    ∑ i, ∑ j, star (x i) * K i j * y j =
-      star (∑ i, ∑ j, star (y i) * star (K j i) * x j) := by
-  simp only [star_sum, star_mul', star_star]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-  ring
 
 end
 

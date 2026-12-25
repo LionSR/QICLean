@@ -3,8 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.Init.EmptyIndex
 import QICLean.Algebra.Unitary.MatrixGramUnitary
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Gram conjugation identities for complex matrices
@@ -13,6 +19,8 @@ This file collects algebraic identities relating dressed matrix conjugations,
 Gram matrices, relative Gram ratios, and unitary normalization.  The results
 are stated for arbitrary finite complex matrix algebras.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 
@@ -43,17 +51,6 @@ theorem gram_conj_eq_of_dressed_target
       Matrix.mul_nonsing_inv _ hXH, Matrix.mul_one]
   rw [← h1, hdress, h2]
 
-/-- **From the first displayed diagram to the second** (arXiv:1606.00608,
-proof of Proposition 4.13, lines 1909--1919): if a letter dressed by an
-invertible gauge equals its adjoint dressing,
-$XBX^{-1} = (X^{-1})^\dagger B^\dagger X^\dagger$, then conjugation by the
-Gram matrix $X^\dagger X$ carries the letter to its adjoint. -/
-theorem gram_conj_eq_conjTranspose_of_dressed_adjoint
-    {X B : Matrix n n ℂ} (hX : IsUnit X.det)
-    (hdress : X * B * X⁻¹ = X⁻¹ᴴ * Bᴴ * Xᴴ) :
-    Xᴴ * X * B * (Xᴴ * X)⁻¹ = Bᴴ :=
-  gram_conj_eq_of_dressed_target hX hdress
-
 /-- **The second displayed diagram** (arXiv:1606.00608, proof of Proposition
 4.13, lines 1914--1919): two gauges whose dressings carry the same letter `B`
 to the same target `C` have equal Gram conjugations. -/
@@ -64,17 +61,6 @@ theorem gram_conj_eq_gram_conj_of_common_dressed_target
     Xᴴ * X * B * (Xᴴ * X)⁻¹ = Yᴴ * Y * B * (Yᴴ * Y)⁻¹ := by
   rw [gram_conj_eq_of_dressed_target hX hdX,
     gram_conj_eq_of_dressed_target hY hdY]
-
-/-- **The second displayed diagram** (arXiv:1606.00608, proof of Proposition
-4.13, lines 1914--1919): two gauges whose dressings both equal the adjoint
-dressing have equal Gram conjugations,
-$X^\dagger X\,B\,(X^\dagger X)^{-1} = Y^\dagger Y\,B\,(Y^\dagger Y)^{-1}$. -/
-theorem gram_conj_eq_gram_conj_of_dressed_adjoint
-    {X Y B : Matrix n n ℂ} (hX : IsUnit X.det) (hY : IsUnit Y.det)
-    (hdX : X * B * X⁻¹ = X⁻¹ᴴ * Bᴴ * Xᴴ)
-    (hdY : Y * B * Y⁻¹ = Y⁻¹ᴴ * Bᴴ * Yᴴ) :
-    Xᴴ * X * B * (Xᴴ * X)⁻¹ = Yᴴ * Y * B * (Yᴴ * Y)⁻¹ :=
-  gram_conj_eq_gram_conj_of_common_dressed_target hX hY hdX hdY
 
 /-- **The relative commutant in the second displayed diagram**
 (arXiv:1606.00608, proof of Proposition 4.13, lines 1914--1921): if two
@@ -105,28 +91,6 @@ theorem commute_gram_ratio_of_gram_conj_eq
     _ = ((Yᴴ * Y)⁻¹ * (Yᴴ * Y)) * B *
         ((Yᴴ * Y)⁻¹ * (Xᴴ * X)) := by noncomm_ring
     _ = B * ((Yᴴ * Y)⁻¹ * (Xᴴ * X)) := by rw [hGYinv, Matrix.one_mul]
-
-/-- For a self-adjoint matrix, equality with its dressing by the inverse
-conjugate transpose makes the Gram matrix $X^\dagger X$ commute with it.
-
-This is a purely algebraic same-letter specialization.  The vertical-sector
-identity in arXiv:1606.00608, proof of Proposition 4.13, lines 1909--1919,
-instead exchanges the two oriented horizontal bond indices. -/
-theorem commute_gram_of_dressed_adjoint_of_conjTranspose_eq
-    {X B : Matrix n n ℂ} (hX : IsUnit X.det)
-    (hdress : X * B * X⁻¹ = X⁻¹ᴴ * Bᴴ * Xᴴ) (hB : Bᴴ = B) :
-    Xᴴ * X * B = B * (Xᴴ * X) := by
-  have hG : IsUnit (Xᴴ * X).det := by
-    rw [Matrix.det_mul, Matrix.det_conjTranspose]
-    exact hX.star.mul hX
-  have h := gram_conj_eq_conjTranspose_of_dressed_adjoint hX hdress
-  rw [hB] at h
-  calc
-    Xᴴ * X * B = Xᴴ * X * B * ((Xᴴ * X)⁻¹ * (Xᴴ * X)) := by
-      rw [Matrix.nonsing_inv_mul _ hG, Matrix.mul_one]
-    _ = Xᴴ * X * B * (Xᴴ * X)⁻¹ * (Xᴴ * X) := by
-      simp only [Matrix.mul_assoc]
-    _ = B * (Xᴴ * X) := by rw [h]
 
 /-- A relative Gram identity gives the unitary normalization of the relative
 gauge.  This is the two-gauge form of the normalization used in

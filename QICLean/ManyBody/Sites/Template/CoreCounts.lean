@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.Dyadic.CappedDyadicPartition
+public import QICLean.ManyBody.Sites.Template.Defs
 import QICLean.ManyBody.Sites.Template.MixedSquares
-import QICLean.ManyBody.Sites.Dyadic.CappedDyadicPartition
+import QICLean.ManyBody.Sites.Template.Rows
 
 /-!
 # Selected dyadic squares of the template core
@@ -33,6 +37,8 @@ September 24, 2026, Lemma 9.4, `08-scanner.tex`, lines 662–664, at
 Original formalization from the manuscript; no upstream Lean proof text reused.
 -/
 
+@[expose] public section
+
 section
 
 namespace ManyBody
@@ -50,7 +56,7 @@ theorem Template.card_cappedDyadicPartition_at_cap_le {Ctpl : ℝ} {n s₀ : ℕ
   have hsize := Nat.mul_le_mul_left (9 * n) (Nat.le_of_lt hs)
   rw [pow_succ] at hsize
   apply le_of_mul_le_mul_left (a := 2 ^ K) _ (by positivity)
-  nlinarith
+  linarith
 
 /-- Below a cap of side at most the template scale, a selected square has a
 mixed parent of side at most that scale. The resulting constant `4` is stronger
@@ -72,7 +78,7 @@ theorem Template.card_cappedDyadicPartition_below_cap_le {Ctpl : ℝ} {n s₀ : 
     (pow_le_pow_right₀ (by decide) (by omega)).trans hK
   have hsize := Nat.mul_le_mul_left (24 * T.pieceCount) hside
   rw [pow_succ] at hparent hsize
-  nlinarith
+  linarith
 
 end ManyBody
 

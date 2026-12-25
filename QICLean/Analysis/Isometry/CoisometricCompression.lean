@@ -3,11 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+module
+
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.LinearAlgebra.Matrix.Bilinear
 import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Analysis.Support.MarginalSupport
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # Trace under coisometric compression
@@ -33,6 +39,8 @@ when $Z$ is supported on that initial space.
 * `Matrix.frobenius_norm_isometry_mul_mul_conjTranspose` — expansion by an
   isometry preserves the Frobenius norm.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Matrix.Norms.Frobenius
 

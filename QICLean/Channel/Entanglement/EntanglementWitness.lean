@@ -3,8 +3,14 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import Mathlib.Analysis.LocallyConvex.Separation
+public import QICLean.Channel.Entanglement.SchmidtNumber
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import QICLean.Channel.Entanglement.SchmidtNumberCompact
-import Mathlib.Analysis.LocallyConvex.Separation
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Entanglement witnesses from a separating hyperplane
@@ -61,6 +67,8 @@ expectation nonnegative.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 3,
   Section 3.2, the *Detecting entanglement* paragraph, Proposition 3.3][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder
 open Matrix
@@ -194,12 +202,6 @@ variable {d d' : ℕ}
 
 open scoped ComplexOrder
 
-/-- The trace of a pure-state projector `|ψ⟩⟨ψ|` is the squared Euclidean norm of ψ,
-which is real, so its real part recovers `ψ ⬝ᵥ star ψ`. -/
-private theorem re_trace_vecMulVec (ψ : Fin d × Fin d' → ℂ) :
-    ((vecMulVec ψ (star ψ)).trace).re = (ψ ⬝ᵥ star ψ).re := by
-  rw [trace_vecMulVec]
-
 /-- **An entanglement witness exists for every trace-one Hermitian state of Schmidt
 number larger than `n`** (Wolf §3.2, Proposition 3.3, only-if direction).
 
@@ -267,14 +269,14 @@ theorem exists_isHermitian_witness (n : ℕ)
     have hWψ : ((H₀ - (c : ℂ) • 1) * vecMulVec ψ (star ψ)).trace.re
         = (f (vecMulVec ψ (star ψ))) - c * (ψ ⬝ᵥ star ψ).re := by
       rw [sub_mul, trace_sub, Complex.sub_re, smul_mul_assoc, one_mul, trace_smul,
-        smul_eq_mul, Complex.re_ofReal_mul, re_trace_vecMulVec,
+        smul_eq_mul, Complex.re_ofReal_mul, trace_vecMulVec,
         trace_mul_comm,
         ← hH₀rep (vecMulVec ψ (star ψ)) (posSemidef_vecMulVec_self_star ψ).isHermitian]
     rw [hWψ]
     -- The squared norm `s = ‖ψ‖²` is nonnegative.
     set s : ℝ := (ψ ⬝ᵥ star ψ).re with hs
     have hs_nonneg : 0 ≤ s := by
-      rw [hs, ← re_trace_vecMulVec]
+      rw [hs, ← trace_vecMulVec]
       exact (RCLike.nonneg_iff (K := ℂ).mp
         (posSemidef_vecMulVec_self_star ψ).trace_nonneg).1
     -- Split on whether ψ vanishes.

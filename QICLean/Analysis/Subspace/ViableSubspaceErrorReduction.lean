@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Subspace.ViableSubspace
+module
+
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
+import Mathlib.Algebra.Order.Star.Real
 import QICLean.Analysis.Subspace.FamilyImage
 
 /-!
@@ -31,6 +35,8 @@ The tensor-product consequences are proved in `ViableSubspaceSpectralProjector.l
   `Submodule.IsViable.map_of_tensor_decomposition_sharp`: sharp viability reduction by a finite
   tensor family.
 -/
+
+@[expose] public section
 
 section ViableSubspaceErrorReduction
 
@@ -65,21 +71,20 @@ theorem IsCloseTo.map_of_nested_contract {δ Δ : ℝ} {U T Tplus : Submodule �
     (hlow : ∀ t ∈ T, ‖t‖ ≤ ‖K t‖)
     (hhigh : ∀ q ∈ Tplusᗮ, ‖K q‖ ^ 2 ≤ Δ * ‖q‖ ^ 2) :
     IsCloseTo (Δ / (1 - δ) ^ 2) (U.map K.toLinearMap) T := by
-  have : CompleteSpace E := FiniteDimensional.complete 𝕜 E
   rw [isCloseTo_iff]
   intro t ht
   -- A preimage `r ∈ T` of `t` under `K`.
   obtain ⟨r, hrT, hKr⟩ : ∃ r ∈ T, K r = t := by
-    let f : T →ₗ[𝕜] T := (K.toLinearMap ∘ₗ T.subtype).codRestrict T fun x => hKT x x.2
+    let f : T →ₗ[𝕜] T := (K.toLinearMap ∘ₗ T.subtype).codRestrict T fun x => hKT x x.property
     have hinj : Function.Injective f := by
       rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
       intro x hx
       have h0 : K x = 0 := congrArg Subtype.val hx
-      have := hlow x x.2
+      have := hlow x x.property
       rw [h0, norm_zero] at this
       exact Subtype.ext (norm_le_zero_iff.mp this)
     obtain ⟨x, hx⟩ := LinearMap.injective_iff_surjective.mp hinj ⟨t, ht⟩
-    exact ⟨x, x.2, congrArg Subtype.val hx⟩
+    exact ⟨x, x.property, congrArg Subtype.val hx⟩
   have hr : ‖r‖ ≤ ‖t‖ := hKr ▸ hlow r hrT
   obtain ⟨u, hu, hPu, hun⟩ := h.exists_mem_starProjection_eq hδ (hT hrT)
   have h1δ : 0 < 1 - δ := by linarith
@@ -92,7 +97,7 @@ theorem IsCloseTo.map_of_nested_contract {δ Δ : ℝ} {U T Tplus : Submodule �
   have hqu : ‖q‖ ^ 2 ≤ ‖u‖ ^ 2 := by
     have := norm_sq_eq_add_norm_sq_starProjection u Tplus
     rw [starProjection_orthogonal_val, hPu] at this
-    nlinarith [sq_nonneg ‖r‖]
+    linarith [sq_nonneg ‖r‖]
   have hy : ‖K q‖ ^ 2 ≤ Δ / (1 - δ) ^ 2 * ‖t‖ ^ 2 := by
     calc ‖K q‖ ^ 2 ≤ Δ * ‖q‖ ^ 2 := hhigh q hq
       _ ≤ Δ * (‖t‖ / (1 - δ)) ^ 2 :=
@@ -119,7 +124,7 @@ theorem IsCloseTo.map_of_nested_contract {δ Δ : ℝ} {U T Tplus : Submodule �
   have hsq : ‖t‖ ^ 2 * ‖t‖ ^ 2 ≤ (‖t‖ ^ 2 + ‖K q‖ ^ 2) * ‖P t‖ ^ 2 := by
     rw [← hnKu]
     have h0 : 0 ≤ ‖t‖ ^ 2 := by positivity
-    nlinarith [mul_le_mul hov hov h0 (by positivity)]
+    linarith [mul_le_mul hov hov h0 (by positivity)]
   set x := ‖t‖ ^ 2
   set y := ‖K q‖ ^ 2
   set p := ‖P t‖ ^ 2
@@ -133,7 +138,7 @@ theorem IsCloseTo.map_of_nested_contract {δ Δ : ℝ} {U T Tplus : Submodule �
   rcases hx.eq_or_lt with hx0 | hx0
   · rw [← hx0] at hcon
     linarith
-  · nlinarith [mul_lt_mul_of_pos_left hpxy (by linarith : 0 < x + y)]
+  · nlinarith only [hsq, hy0, mul_lt_mul_of_pos_left hpxy (by linarith : 0 < x + y)]
 
 /-- **The operator step of Lemma `l:er` (error reduction).** Let `K` map `T` and `Tᗮ` into
 themselves, with `‖t‖ ≤ ‖K t‖` on `T` and `‖K q‖ ^ 2 ≤ Δ ‖q‖ ^ 2` on `Tᗮ`. If `U` is `δ`-close
@@ -177,22 +182,21 @@ theorem IsCloseTo.map_of_nested_contract_sharp {δ Δ : ℝ} {U T Tplus : Submod
     (hlow : ∀ t ∈ T, ‖t‖ ≤ ‖K t‖)
     (hhigh : ∀ q ∈ Tplusᗮ, ‖K q‖ ^ 2 ≤ Δ * ‖q‖ ^ 2) :
     IsCloseTo (Δ * δ / (1 - δ + Δ * δ)) (U.map K.toLinearMap) T := by
-  have : CompleteSpace E := FiniteDimensional.complete 𝕜 E
   have hc : 0 < 1 - δ := by linarith
   have hd : 0 < 1 - δ + Δ * δ := by positivity
   rw [isCloseTo_iff]
   intro t ht
   obtain ⟨r, hrT, hKr⟩ : ∃ r ∈ T, K r = t := by
-    let f : T →ₗ[𝕜] T := (K.toLinearMap ∘ₗ T.subtype).codRestrict T fun x => hKT x x.2
+    let f : T →ₗ[𝕜] T := (K.toLinearMap ∘ₗ T.subtype).codRestrict T fun x => hKT x x.property
     have hinj : Function.Injective f := by
       rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
       intro x hx
       have h0 : K x = 0 := congrArg Subtype.val hx
-      have := hlow x x.2
+      have := hlow x x.property
       rw [h0, norm_zero] at this
       exact Subtype.ext (norm_le_zero_iff.mp this)
     obtain ⟨x, hx⟩ := LinearMap.injective_iff_surjective.mp hinj ⟨t, ht⟩
-    exact ⟨x, x.2, congrArg Subtype.val hx⟩
+    exact ⟨x, x.property, congrArg Subtype.val hx⟩
   have hr : ‖r‖ ≤ ‖t‖ := hKr ▸ hlow r hrT
   obtain ⟨u, hu, hPu, _, hun⟩ :=
     h.exists_mem_starProjection_eq_and_norm_sq_le hδ (hT hrT)
@@ -207,7 +211,7 @@ theorem IsCloseTo.map_of_nested_contract_sharp {δ Δ : ℝ} {U T Tplus : Submod
   have hqn : ‖q‖ ^ 2 ≤ δ / (1 - δ) * ‖r‖ ^ 2 := by
     rw [div_mul_eq_mul_div, le_div_iff₀ hc]
     have hh := (le_div_iff₀ hc).mp hun
-    nlinarith
+    nlinarith only [hδ0, hpy, hh]
   have hy : ‖K q‖ ^ 2 ≤ Δ * δ / (1 - δ) * ‖t‖ ^ 2 := by
     calc
       ‖K q‖ ^ 2 ≤ Δ * ‖q‖ ^ 2 := hhigh q hq
@@ -232,7 +236,7 @@ theorem IsCloseTo.map_of_nested_contract_sharp {δ Δ : ℝ} {U T Tplus : Submod
     exact hh
   have hsq : ‖t‖ ^ 2 * ‖t‖ ^ 2 ≤ (‖t‖ ^ 2 + ‖K q‖ ^ 2) * ‖P t‖ ^ 2 := by
     rw [← hnKu]
-    nlinarith [mul_le_mul hov hov (sq_nonneg ‖t‖) (by positivity)]
+    linarith [mul_le_mul hov hov (sq_nonneg ‖t‖) (by positivity)]
   have herror : 1 - Δ * δ / (1 - δ + Δ * δ) =
       1 / (1 + Δ * δ / (1 - δ)) := by
     field_simp
@@ -246,9 +250,9 @@ theorem IsCloseTo.map_of_nested_contract_sharp {δ Δ : ℝ} {U T Tplus : Submod
         ((1 + Δ * δ / (1 - δ)) * ‖t‖ ^ 2) * ‖P t‖ ^ 2 := by
       calc
         _ ≤ (‖t‖ ^ 2 + ‖K q‖ ^ 2) * ‖P t‖ ^ 2 := hsq
-        _ ≤ _ := by gcongr; nlinarith [hy]
+        _ ≤ _ := by gcongr; linarith [hy]
     rw [one_div_mul_eq_div, div_le_iff₀ hcoef]
-    nlinarith
+    nlinarith only [hx, hbound]
 
 /-- Sharp error reduction for a single target. This is the coincident-cutoff case of
 the normalized projection argument refining ALVV, arXiv:1602.08828v2, Lemma `l:er`,

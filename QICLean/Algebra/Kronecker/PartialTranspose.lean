@@ -3,10 +3,11 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Kronecker.MaximallyEntangled
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Analysis.Matrix.PosDef
+module
+
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
 # Bipartite partial transpose and the PPT property
@@ -66,6 +67,8 @@ separability. Preservation by product-Kraus operations is developed in
   Example 3.1, equations (3.16)--(3.17)][Wolf2012QChannels]
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder Kronecker
 open Matrix
 
@@ -75,69 +78,88 @@ variable {d d' : ℕ}
 
 /-! ## The partial transpose -/
 
-/-- **Partial transpose over the first factor** (`ρ^{T₁}`).  For a bipartite
-matrix `ρ` on `Fin d × Fin d'`, this transposes the first tensor factor while
-fixing the second:
+/-- **Partial transpose over the first factor** (`ρ^{T₁}`). For a bipartite
+matrix `ρ` on `α × β`, this transposes the first tensor factor while fixing
+the second:
 
   `(partialTransposeLeft ρ) (i, k) (j, l) = ρ (j, k) (i, l)`.
 
 This is Wolf's `ρ^{T₁} = (θ ⊗ id)(ρ)`, where `θ` is matrix transposition. -/
-def partialTransposeLeft (ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :
-    Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ :=
+def partialTransposeLeft {R α β : Type*} (ρ : Matrix (α × β) (α × β) R) :
+    Matrix (α × β) (α × β) R :=
   fun p q => ρ (q.1, p.2) (p.1, q.2)
 
-/-- **Partial transpose over the second factor** (`ρ^{T₂}`).  For a bipartite
-matrix `ρ` on `Fin d × Fin d'`, this transposes the second tensor factor while
-fixing the first:
+/-- **Partial transpose over the second factor** (`ρ^{T₂}`). For a bipartite
+matrix `ρ` on `α × β`, this transposes the second tensor factor while fixing
+the first:
 
   `(partialTransposeRight ρ) (i, k) (j, l) = ρ (i, l) (j, k)`.
 
 This is Wolf's `ρ^{T₂} = (id ⊗ θ)(ρ)`. -/
-def partialTransposeRight (ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :
-    Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ :=
+def partialTransposeRight {R α β : Type*} (ρ : Matrix (α × β) (α × β) R) :
+    Matrix (α × β) (α × β) R :=
   fun p q => ρ (p.1, q.2) (q.1, p.2)
 
-theorem partialTransposeLeft_apply (ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ)
-    (p q : Fin d × Fin d') :
+theorem partialTransposeLeft_apply {R α β : Type*} (ρ : Matrix (α × β) (α × β) R)
+    (p q : α × β) :
     partialTransposeLeft ρ p q = ρ (q.1, p.2) (p.1, q.2) := rfl
 
-theorem partialTransposeRight_apply (ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ)
-    (p q : Fin d × Fin d') :
+theorem partialTransposeRight_apply {R α β : Type*} (ρ : Matrix (α × β) (α × β) R)
+    (p q : α × β) :
     partialTransposeRight ρ p q = ρ (p.1, q.2) (q.1, p.2) := rfl
 
 /-! ### Basic algebraic rules -/
 
 /-- The first-factor partial transpose of the identity matrix is the identity matrix. -/
-theorem partialTransposeLeft_one (d d' : ℕ) :
-    partialTransposeLeft (1 : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) = 1 := by
+theorem partialTransposeLeft_one {R α β : Type*} [Zero R] [One R]
+    [DecidableEq α] [DecidableEq β] :
+    partialTransposeLeft (1 : Matrix (α × β) (α × β) R) = 1 := by
   ext p q
   simp only [partialTransposeLeft_apply, Matrix.one_apply, Prod.ext_iff]
   congr 1
   simp [eq_comm]
 
 /-- The first-factor partial transpose is additive. -/
-theorem partialTransposeLeft_add (A B : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :
+@[simp]
+theorem partialTransposeLeft_add {R α β : Type*} [Add R]
+    (A B : Matrix (α × β) (α × β) R) :
     partialTransposeLeft (A + B) = partialTransposeLeft A + partialTransposeLeft B := by
   ext p q
-  simp [partialTransposeLeft_apply, Matrix.add_apply]
+  rfl
+
+/-- The first-factor partial transpose preserves subtraction. -/
+@[simp]
+theorem partialTransposeLeft_sub {R α β : Type*} [Sub R]
+    (A B : Matrix (α × β) (α × β) R) :
+    partialTransposeLeft (A - B) = partialTransposeLeft A - partialTransposeLeft B := by
+  ext p q
+  rfl
+
+/-- The first-factor partial transpose commutes with scalar multiplication. -/
+@[simp]
+theorem partialTransposeLeft_smul {S R α β : Type*} [SMul S R]
+    (c : S) (A : Matrix (α × β) (α × β) R) :
+    partialTransposeLeft (c • A) = c • partialTransposeLeft A := by
+  ext p q
+  rfl
 
 /-! ### Involution -/
 
 /-- The first-factor partial transpose is an involution: `(ρ^{T₁})^{T₁} = ρ`. -/
 @[simp]
-theorem partialTransposeLeft_partialTransposeLeft
-    (ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :
+theorem partialTransposeLeft_partialTransposeLeft {R α β : Type*}
+    (ρ : Matrix (α × β) (α × β) R) :
     partialTransposeLeft (partialTransposeLeft ρ) = ρ := by
   ext p q
-  simp only [partialTransposeLeft_apply]
+  rfl
 
 /-- The second-factor partial transpose is an involution: `(ρ^{T₂})^{T₂} = ρ`. -/
 @[simp]
-theorem partialTransposeRight_partialTransposeRight
-    (ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :
+theorem partialTransposeRight_partialTransposeRight {R α β : Type*}
+    (ρ : Matrix (α × β) (α × β) R) :
     partialTransposeRight (partialTransposeRight ρ) = ρ := by
   ext p q
-  simp only [partialTransposeRight_apply]
+  rfl
 
 /-! ### Action on Kronecker products -/
 
@@ -189,7 +211,7 @@ theorem trace_partialTransposeRight (ρ : Matrix (Fin d × Fin d') (Fin d × Fin
 /-! ### Hermiticity preservation -/
 
 /-- The first-factor partial transpose of a Hermitian matrix is Hermitian. -/
-theorem IsHermitian.partialTransposeLeft {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ}
+theorem IsHermitian.partialTransposeLeft {X Y : Type*} {ρ : Matrix (X × Y) (X × Y) ℂ}
     (hρ : ρ.IsHermitian) : (partialTransposeLeft ρ).IsHermitian := by
   apply Matrix.IsHermitian.ext
   intro p q
@@ -325,10 +347,11 @@ theorem isPPT_basis_change {U : Matrix (Fin d) (Fin d) ℂ}
 /-- Partial transpose intertwines a rectangular product sandwich with the
 sandwich whose first local operator is entrywise conjugated. The input need
 not be positive, Hermitian, or normalized. -/
-theorem partialTransposeLeft_product_sandwich {dA dB dAout dBout : ℕ}
-    (A : Matrix (Fin dAout) (Fin dA) ℂ)
-    (B : Matrix (Fin dBout) (Fin dB) ℂ)
-    (ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ) :
+theorem partialTransposeLeft_product_sandwich
+    {X X' Y Y' : Type*} [Fintype X] [Fintype Y]
+    (A : Matrix X' X ℂ)
+    (B : Matrix Y' Y ℂ)
+    (ρ : Matrix (X × Y) (X × Y) ℂ) :
     partialTransposeLeft ((A ⊗ₖ B) * ρ * (A ⊗ₖ B)ᴴ) =
       (A.map star ⊗ₖ B) * partialTransposeLeft ρ * (A.map star ⊗ₖ B)ᴴ := by
   ext ⟨i, k⟩ ⟨j, l⟩
@@ -400,68 +423,7 @@ is `d⁻¹` times the SWAP operator: `(|Ω_d⟩⟨Ω_d|)^{T₁} = d⁻¹ F_d`.
 Holds for all `d : ℕ`, including `d = 0` where both sides are the unique empty matrix. -/
 theorem partialTransposeLeft_omegaProj (d : ℕ) :
     partialTransposeLeft (omegaProj d) = (d : ℂ)⁻¹ • swapMatrix d := by
-  by_cases hd : 0 < d
-  · ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-    simp only [partialTransposeLeft_apply, omegaProj_apply, omegaVec_apply,
-      Matrix.smul_apply, swapMatrix_apply, smul_eq_mul]
-    by_cases h1 : i₁ = j₂
-    · by_cases h2 : i₂ = j₁
-      · subst h1 h2
-        simpa [one_div] using MaximallyEntangled.omegaCoeff_eq_inv hd
-      · have h2' : j₁ ≠ i₂ := Ne.symm h2
-        simp [h1, h2, h2']
-    · simp [h1]
-  · have hd0 : d = 0 := Nat.eq_zero_of_not_pos hd
-    subst hd0
-    exact Subsingleton.elim _ _
+  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
+  simp [partialTransposeLeft_apply, omegaProj_apply_ite, eq_comm, and_comm]
 
 end Matrix
-
-/-! ## Partial transpose on arbitrary product bases -/
-
-/-- Partial transpose over the first (input) tensor factor for arbitrary index types `α, β`:
-`(partialTransposeFst Q) (i, a) (j, b) = Q (j, a) (i, b)`. -/
-def Matrix.partialTransposeFst {R α β : Type*}
-    (Q : Matrix (α × β) (α × β) R) : Matrix (α × β) (α × β) R :=
-  fun p q => Q (q.1, p.2) (p.1, q.2)
-
-@[simp]
-theorem Matrix.partialTransposeFst_apply {R α β : Type*}
-    (Q : Matrix (α × β) (α × β) R) (p q : α × β) :
-    Matrix.partialTransposeFst Q p q = Q (q.1, p.2) (p.1, q.2) := rfl
-
-@[simp]
-theorem Matrix.partialTransposeFst_partialTransposeFst {R α β : Type*}
-    (Q : Matrix (α × β) (α × β) R) :
-    Matrix.partialTransposeFst (Matrix.partialTransposeFst Q) = Q := by
-  ext ⟨i, a⟩ ⟨j, b⟩
-  rfl
-
-@[simp]
-theorem Matrix.partialTransposeFst_add {R α β : Type*} [Add R]
-    (P Q : Matrix (α × β) (α × β) R) :
-    Matrix.partialTransposeFst (P + Q) =
-      Matrix.partialTransposeFst P + Matrix.partialTransposeFst Q := by
-  ext ⟨i, a⟩ ⟨j, b⟩
-  rfl
-
-@[simp]
-theorem Matrix.partialTransposeFst_sub {R α β : Type*} [Sub R]
-    (P Q : Matrix (α × β) (α × β) R) :
-    Matrix.partialTransposeFst (P - Q) =
-      Matrix.partialTransposeFst P - Matrix.partialTransposeFst Q := by
-  ext ⟨i, a⟩ ⟨j, b⟩
-  rfl
-
-@[simp]
-theorem Matrix.partialTransposeFst_smul {S R α β : Type*} [SMul S R]
-    (c : S) (Q : Matrix (α × β) (α × β) R) :
-    Matrix.partialTransposeFst (c • Q) = c • Matrix.partialTransposeFst Q := by
-  ext ⟨i, a⟩ ⟨j, b⟩
-  rfl
-
-/-- On `Fin d × Fin d'`, `Matrix.partialTransposeFst` coincides with
-`Matrix.partialTransposeLeft`. -/
-theorem Matrix.partialTransposeFst_eq_partialTransposeLeft {d d' : ℕ}
-    (Q : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :
-    Matrix.partialTransposeFst Q = Matrix.partialTransposeLeft Q := rfl

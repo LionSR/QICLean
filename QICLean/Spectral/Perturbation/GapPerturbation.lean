@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Rayleigh
+public import QICLean.Analysis.TraceNorm.TraceDistance
 import QICLean.Spectral.Eigenvalue.GlobalGap
 import QICLean.Analysis.TraceNorm.PureStateTraceDistance
-import Mathlib.Analysis.InnerProductSpace.Rayleigh
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Stability of a global gap under a small perturbation
@@ -38,6 +42,8 @@ vector `ψ ⊥ Ω₀`, a combination of `ψ` and `Ω₀` orthogonal to `Ω` has 
   lines 487–505. The proof here is written from the paper.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section GapPerturbation
 
@@ -159,10 +165,9 @@ theorem exists_gap_of_norm_sub_le {A B : E →L[ℂ] E} (hB : (B : E →ₗ[ℂ]
     set α := ⟪Ω, ψ⟫_ℂ
     set β := ⟪Ω, Ω₀⟫_ℂ
     have hβ : 1 / 2 ≤ ‖β‖ ^ 2 := by
-      have : g * (1 - ‖β‖ ^ 2) ≤ g / 2 := hover.trans (by linarith)
       by_contra hlt
       push Not at hlt
-      nlinarith
+      nlinarith only [hg, hε, hover, hlt]
     set φ := (-α) • Ω₀ + β • ψ with hφ
     have hw : ⟪Ω₀, β • ψ⟫_ℂ = 0 := by rw [inner_smul_right, hψ, mul_zero]
     have hφΩ : ⟪Ω, φ⟫_ℂ = 0 := by
@@ -186,7 +191,7 @@ theorem exists_gap_of_norm_sub_le {A B : E →L[ℂ] E} (hB : (B : E →ₗ[ℂ]
     have hαe : ‖α‖ ^ 2 * e ≤ ‖α‖ ^ 2 * (g - ε) :=
       mul_le_mul_of_nonneg_left (by linarith) (by positivity)
     have hkey : ‖β‖ ^ 2 * ((g - ε) * ‖ψ‖ ^ 2) ≤ ‖β‖ ^ 2 * re ⟪ψ, B ψ⟫_ℂ := by
-      nlinarith
+      nlinarith only [hg, hε, hφn, hφB, h1, h2, hαe]
     exact le_of_mul_le_mul_left hkey (by linarith)
   refine ⟨e, Ω₀, hΩ₀, heig, he0, heε, fun ψ => ?_, hover⟩
   -- Split `ψ` along `Ω₀`.
@@ -206,7 +211,7 @@ theorem exists_gap_of_norm_sub_le {A B : E →L[ℂ] E} (hB : (B : E →ₗ[ℂ]
     ring
   have hwB := horth w hw
   rw [hq, hn]
-  nlinarith [sq_nonneg ‖w‖]
+  nlinarith only [hε, heε, hwB]
 
 end Core
 
@@ -355,7 +360,7 @@ theorem re_inner_sub_eigenvalue_le_of_overlap (hB : (B : E →ₗ[ℂ] E).IsSymm
     (⟪v, B v⟫_ℂ).re - e ≤ 2 * M * δ := by
   have hM0 : 0 ≤ M := (norm_nonneg _).trans hM
   have hdefect : 1 - ‖⟪Ω, v⟫_ℂ‖ ^ 2 ≤ 2 * δ := by
-    nlinarith only [hover, sq_nonneg (1 - ‖⟪Ω, v⟫_ℂ‖)]
+    linarith only [hover, sq_nonneg (1 - ‖⟪Ω, v⟫_ℂ‖)]
   calc (⟪v, B v⟫_ℂ).re - e ≤ M * (1 - ‖⟪Ω, v⟫_ℂ‖ ^ 2) :=
       hB.re_inner_sub_eigenvalue_le_of_norm_sub_le hΩ hv heig hM
     _ ≤ M * (2 * δ) := mul_le_mul_of_nonneg_left hdefect hM0

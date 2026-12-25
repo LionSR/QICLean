@@ -3,11 +3,16 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.Analysis.Normed.Lp.lpSpace
+module
+
+public import QICLean.Analysis.Norm.SchattenNorm
+public import QICLean.Analysis.Order.DensityMatrix
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 import QICLean.Analysis.TraceNorm.JordanSupport
-import QICLean.Analysis.TraceNorm.Variational
-import QICLean.Channel.Basic
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import Mathlib.Analysis.Normed.Lp.lpSpace
+import QICLean.Algebra.Hermitian.EigenvalueTracePower
 
 /-!
 # Trace-norm contraction coefficient
@@ -21,6 +26,8 @@ Michael M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 8,
 Lemma 8.3, Eq. (8.81); Notes/WolfNoteTexSource/ch08_distance_measures.tex
 lines 920–940.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder InnerProductSpace
 open Matrix Finset BigOperators
@@ -56,15 +63,6 @@ lemma eigenvectorUnitary_areOrthogonal_of_mul_eq_zero
   rw [hPφ, dotProduct_zero, hPeig, star_smul, smul_dotProduct] at hsymm
   have hiC : (hP.1.eigenvalues i : ℂ) ≠ 0 := by exact_mod_cast hi
   exact (mul_eq_zero.mp hsymm.symm).resolve_left (star_ne_zero.mpr hiC)
-
-/-- The eigenvalues of a positive semidefinite matrix of trace one sum to one. -/
-lemma PosSemidef.sum_eigenvalues_eq_one {A : Matrix (Fin D) (Fin D) ℂ}
-    (hA : A.PosSemidef) (htr : A.trace = 1) : ∑ i, hA.1.eigenvalues i = 1 := by
-  have hc : ∑ i, (hA.1.eigenvalues i : ℂ) = 1 := by
-    calc
-      ∑ i, (hA.1.eigenvalues i : ℂ) = A.trace := hA.1.trace_eq_sum_eigenvalues.symm
-      _ = 1 := htr
-  exact_mod_cast hc
 
 /-- The difference of two trace-one positive semidefinite matrices is a product-weighted
 sum of differences of their eigenprojectors. -/
@@ -119,7 +117,7 @@ theorem traceNorm_sum_product_smul_le
   calc
     traceNorm (∑ x, (l x.1 * m x.2 : ℂ) • A x)
         ≤ ∑ x : Fin D × Fin D, traceNorm ((l x.1 * m x.2 : ℂ) • A x) :=
-      traceNorm_sum_le _
+      traceNorm_sum_le _ _
     _ = ∑ x : Fin D × Fin D, l x.1 * m x.2 * traceNorm (A x) := by
       refine Finset.sum_congr rfl fun x _ ↦ ?_
       rw [traceNorm_smul, norm_mul, Complex.norm_real, Complex.norm_real,
@@ -163,8 +161,8 @@ theorem traceNorm_map_sub_le_of_orthogonal_density
   let m : Fin D → ℝ := hQ.1.eigenvalues
   have hl : ∀ i, 0 ≤ l i := hP.eigenvalues_nonneg
   have hm : ∀ j, 0 ≤ m j := hQ.eigenvalues_nonneg
-  have hlsum : ∑ i, l i = 1 := hP.sum_eigenvalues_eq_one hPtr
-  have hmsum : ∑ j, m j = 1 := hQ.sum_eigenvalues_eq_one hQtr
+  have hlsum : ∑ i, l i = 1 := hP.1.sum_eigenvalues_eq_one hPtr
+  have hmsum : ∑ j, m j = 1 := hQ.1.sum_eigenvalues_eq_one hQtr
   have hdiff : P - Q = ∑ x : Fin D × Fin D,
       (l x.1 * m x.2 : ℂ) • (pureStateProj (p x.1) - pureStateProj (q x.2)) := by
     simpa only [l, m, p, q] using hP.sub_eq_sum_product_eigenprojectors hQ hPtr hQtr
@@ -209,7 +207,7 @@ theorem traceNorm_linearMap_le_sum_entry
     _ = traceNorm (∑ x : Fin D × Fin D,
         T (A x.1 x.2 • Matrix.single x.1 x.2 1)) := by rw [map_sum]
     _ ≤ ∑ x : Fin D × Fin D,
-        traceNorm (T (A x.1 x.2 • Matrix.single x.1 x.2 1)) := traceNorm_sum_le _
+        traceNorm (T (A x.1 x.2 • Matrix.single x.1 x.2 1)) := traceNorm_sum_le _ _
     _ = ∑ x : Fin D × Fin D,
         ‖A x.1 x.2‖ * traceNorm (T (Matrix.single x.1 x.2 1)) := by
       refine Finset.sum_congr rfl fun x _ ↦ ?_
@@ -248,19 +246,9 @@ theorem traceNorm_pureStateProj_sub_eq_two {ψ φ : Fin D → ℂ}
   let Q := pureStateProj φ
   have hPH : P.IsHermitian := (Matrix.posSemidef_vecMulVec_self_star ψ).isHermitian
   have hQH : Q.IsHermitian := (Matrix.posSemidef_vecMulVec_self_star φ).isHermitian
-  have hPP : P * P = P := by
-    change vecMulVec ψ (fun p => star (ψ p)) * vecMulVec ψ (fun p => star (ψ p)) =
-      vecMulVec ψ (fun p => star (ψ p))
-    rw [Matrix.vecMulVec_mul_vecMulVec, hψ, one_smul]
-  have hQQ : Q * Q = Q := by
-    change vecMulVec φ (fun p => star (φ p)) * vecMulVec φ (fun p => star (φ p)) =
-      vecMulVec φ (fun p => star (φ p))
-    rw [Matrix.vecMulVec_mul_vecMulVec, hφ, one_smul]
-  have hPQ : P * Q = 0 := by
-    change vecMulVec ψ (fun p => star (ψ p)) * vecMulVec φ (fun p => star (φ p)) = 0
-    rw [Matrix.vecMulVec_mul_vecMulVec, horth, zero_smul]
-    ext
-    simp [Matrix.vecMulVec_apply]
+  have hPP : P * P = P := hψ.pureStateProj_mul_self
+  have hQQ : Q * Q = Q := hφ.pureStateProj_mul_self
+  have hPQ : P * Q = 0 := horth.pureStateProj_mul
   have hQP : Q * P = 0 := by
     have hs := congrArg star hPQ
     simpa [star_mul, Matrix.star_eq_conjTranspose, hPH.eq, hQH.eq] using hs
@@ -277,14 +265,8 @@ theorem traceNorm_pureStateProj_sub_eq_two {ψ φ : Fin D → ℂ}
       abel
     · exact hnonneg
   rw [traceNorm_eq_re_trace_abs, habs, trace_add, Complex.add_re]
-  have hPtr : P.trace = 1 := by
-    change (pureStateProj ψ).trace = 1
-    rw [trace_pureStateProj, dotProduct_comm]
-    exact hψ
-  have hQtr : Q.trace = 1 := by
-    change (pureStateProj φ).trace = 1
-    rw [trace_pureStateProj, dotProduct_comm]
-    exact hφ
+  have hPtr : P.trace = 1 := (pureStateProj_mem_densityMatrices hψ).2
+  have hQtr : Q.trace = 1 := (pureStateProj_mem_densityMatrices hφ).2
   rw [hPtr, hQtr]
   norm_num
 
@@ -302,32 +284,16 @@ def orthogonalPureStateTraceNorms
     IsUnitVector ψ ∧ IsUnitVector φ ∧ AreOrthogonal ψ φ ∧
     r = traceNorm (T (pureStateProj ψ - pureStateProj φ))}
 
-/-- The projector onto a unit vector is a density matrix. -/
-lemma pureStateProj_mem_densityMatrices {ψ : Fin D → ℂ} (hψ : IsUnitVector ψ) :
-    pureStateProj ψ ∈ densityMatrices D := by
-  refine ⟨Matrix.posSemidef_vecMulVec_self_star ψ, ?_⟩
-  rw [trace_pureStateProj, dotProduct_comm]
-  exact hψ
-
 /-- The projectors onto a unit vector and an orthogonal vector are distinct. -/
 lemma pureStateProj_ne_of_areOrthogonal {ψ φ : Fin D → ℂ}
     (hψ : IsUnitVector ψ) (horth : AreOrthogonal ψ φ) :
     pureStateProj ψ ≠ pureStateProj φ := by
   intro heq
-  have hzero : pureStateProj ψ * pureStateProj φ = 0 := by
-    change vecMulVec ψ (fun p => star (ψ p)) * vecMulVec φ (fun p => star (φ p)) = 0
-    rw [Matrix.vecMulVec_mul_vecMulVec, horth, zero_smul]
-    ext
-    simp [Matrix.vecMulVec_apply]
-  have hidem : pureStateProj ψ * pureStateProj ψ = pureStateProj ψ := by
-    change vecMulVec ψ (fun p => star (ψ p)) * vecMulVec ψ (fun p => star (ψ p)) =
-      vecMulVec ψ (fun p => star (ψ p))
-    rw [Matrix.vecMulVec_mul_vecMulVec, hψ, one_smul]
   have : pureStateProj ψ = 0 := by
     calc
-      pureStateProj ψ = pureStateProj ψ * pureStateProj ψ := hidem.symm
+      pureStateProj ψ = pureStateProj ψ * pureStateProj ψ := hψ.pureStateProj_mul_self.symm
       _ = pureStateProj ψ * pureStateProj φ := congrArg (pureStateProj ψ * ·) heq
-      _ = 0 := hzero
+      _ = 0 := horth.pureStateProj_mul
   have htr := congrArg Matrix.trace this
   rw [(pureStateProj_mem_densityMatrices hψ).2, trace_zero] at htr
   norm_num at htr

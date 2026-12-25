@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Order.DensityMatrix
+module
+
+public import Mathlib.Analysis.Convex.Combination
+public import Mathlib.Topology.Order.IntermediateValue
+public import QICLean.Analysis.Order.DensityMatrix
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import Mathlib.Analysis.Convex.Combination
-import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Numerical range of a complex matrix
@@ -18,6 +21,8 @@ Consequently every expectation on a density matrix is already a pure-state
 expectation, even for a nonnormal matrix.
 -/
 
+@[expose] public section
+
 open scoped BigOperators ComplexConjugate ComplexOrder InnerProductSpace
 
 namespace Matrix
@@ -25,7 +30,7 @@ namespace Matrix
 variable {d : ℕ}
 
 /-- The expectation pairing with separate bra and ket vectors. -/
-private def expectationPair (A : Matrix (Fin d) (Fin d) ℂ)
+def expectationPair (A : Matrix (Fin d) (Fin d) ℂ)
     (u v : Fin d → ℂ) : ℂ :=
   star u ⬝ᵥ A *ᵥ v
 
@@ -62,10 +67,6 @@ private lemma vectorExpectation_smul_vector (A : Matrix (Fin d) (Fin d) ℂ)
     vectorExpectation A (c • u) = (conj c * c) * vectorExpectation A u := by
   simp [vectorExpectation, expectationPair_smul_left, expectationPair_smul_right,
     mul_left_comm, mul_assoc]
-
-private lemma vectorExpectation_zero (A : Matrix (Fin d) (Fin d) ℂ) :
-    vectorExpectation A 0 = 0 := by
-  simp [vectorExpectation, expectationPair]
 
 private lemma vectorExpectation_one (u : Fin d → ℂ) :
     vectorExpectation (1 : Matrix (Fin d) (Fin d) ℂ) u = star u ⬝ᵥ u := by
@@ -124,8 +125,6 @@ theorem isCompact_numericalRange (A : Matrix (Fin d) (Fin d) ℂ) :
   rw [hr]
   exact (isCompact_sphere _ _).image hc
 
-private lemma conj_real (x : ℝ) : conj (x : ℂ) = (x : ℂ) := by simp
-
 -- Rotating the ket changes the two cross terms by conjugate phases.
 private lemma exists_phase_for_real_cross_term (a b : ℂ) :
     ∃ c : ℂ, conj c * c = 1 ∧ (c * a + conj c * b).im = 0 := by
@@ -141,7 +140,7 @@ private lemma exists_phase_for_real_cross_term (a b : ℂ) :
       rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
       norm_cast
     refine ⟨c, ?_, ?_⟩
-    · simp only [c, map_div₀, conj_real, starRingEnd_self_apply]
+    · simp only [c, map_div₀, Complex.conj_ofReal, starRingEnd_self_apply]
       rw [div_mul_div_comm, mul_comm z (conj z), hq]
       field_simp
     · rw [him]
@@ -197,7 +196,7 @@ private lemma exists_vectorExpectation_of_real (A : Matrix (Fin d) (Fin d) ℂ)
   have hreal (t : ℝ) : (vectorExpectation A (w t)).im = 0 := by
     change (expectationPair A (w t) (w t)).im = 0
     simp only [w, expectationPair_add_left, expectationPair_add_right,
-      expectationPair_smul_left, expectationPair_smul_right, conj_real,
+      expectationPair_smul_left, expectationPair_smul_right, Complex.conj_ofReal,
       show expectationPair A u u = 1 from huA,
       show expectationPair A v' v' = 0 from hv'A]
     have h := hcross'
@@ -232,7 +231,7 @@ private lemma exists_vectorExpectation_of_real (A : Matrix (Fin d) (Fin d) ℂ)
     · simp [hreal, Complex.mul_im]
   let a := (‖WithLp.toLp 2 (w t)‖ : ℂ)
   have hscale : conj (a⁻¹) * a⁻¹ = (q t : ℂ)⁻¹ := by
-    simp only [a, map_inv₀, conj_real, ← mul_inv]
+    simp only [a, map_inv₀, Complex.conj_ofReal, ← mul_inv]
     rw [hq, Complex.ofReal_pow, pow_two]
   refine ⟨a⁻¹ • w t, ?_, ?_⟩
   · change star (a⁻¹ • w t) ⬝ᵥ (a⁻¹ • w t) = 1
@@ -310,10 +309,8 @@ theorem numericalRange_eq_density_image (A : Matrix (Fin d) (Fin d) ℂ) :
   ext z
   constructor
   · rintro ⟨u, hu, rfl⟩
-    refine ⟨pureStateProj u, ⟨Matrix.posSemidef_vecMulVec_self_star u, ?_⟩,
+    exact ⟨pureStateProj u, pureStateProj_mem_densityMatrices hu,
       trace_mul_pureStateProj_eq_vectorExpectation A u⟩
-    rw [trace_pureStateProj, dotProduct_comm]
-    exact hu
   · rintro ⟨B, hB, rfl⟩
     exact trace_mul_mem_numericalRange A hB
 

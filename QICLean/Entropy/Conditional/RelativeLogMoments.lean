@@ -3,7 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Entropy.Conditional.ConditionalEntropy
+public import QICLean.Spectral.Projection.KernelCompletion
 import QICLean.Entropy.Conditional.MovementEstimate
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.Real.LogMoments
+import QICLean.Entropy.Conditional.Purification
+import QICLean.Entropy.Conditional.UnitaryCovariance
 
 /-!
 # Conditional logarithmic moments
@@ -35,6 +47,8 @@ applies the common filtered Gram estimate in
 extracted from the corresponding argument in the same upstream revision,
 `lean/OAI/MathematicalPhysics/PEPSMove/Optimizer.lean`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -88,8 +102,7 @@ theorem conditional_relative_log_moments
   have hrot : Matrix.partialTraceLeft A =
       (hσ.eigenvectorUnitary : Matrix U U ℂ).conjTranspose * σ *
         (hσ.eigenvectorUnitary : Matrix U U ℂ) := by
-    simpa only [A, V, StarAlgHom.coe_mk,
-      ConditionalMovement.QuantumSSA.tensorRightHom,
+    simpa only [A, V, Matrix.rightKroneckerEmbed_apply,
       Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
       Matrix.conjTranspose_conjTranspose] using
       ConditionalMovement.QuantumSSA.ptrL_rotate ρ
@@ -104,7 +117,7 @@ theorem conditional_relative_log_moments
     simpa only [ConditionalMovement.ConditionalCollision.uncoefficient_gram,
       Matrix.conjTranspose_cfc_sqrt, CFC.sqrt_mul_sqrt_self A hApos.nonneg] using hdiagMarg
   have hsumr : (∑ u : U, r u) = 1 :=
-    posSemidef_trace_one_eigenvalues_sum_one hρ.partialTraceLeft
+    hρ.partialTraceLeft.isHermitian.sum_eigenvalues_eq_one
       ((trace_partialTraceLeft ρ).trans htr)
   have hcollisionMatrix :
       (∑ j : X × U, ∑ k : X × U, ‖A j k‖ ^ 2 / r k.2) ≤
@@ -155,7 +168,7 @@ theorem conditional_relative_log_moments
   have hcol (i : X × U) : (∑ j : X × U, Complex.normSq (T j i)) = 1 := by
     simpa only [hT] using ConditionalMovement.MatrixEntropy.unitary_col_normSq TU i
   have hpsum : (∑ i : X × U, p i) = 1 :=
-    posSemidef_trace_one_eigenvalues_sum_one hρ htr
+    hρ.isHermitian.sum_eigenvalues_eq_one htr
   have hmass : (∑ v, w v) = 1 :=
     (Fintype.sum_prod_type_right w).trans (by
       simpa only [w, ← Finset.mul_sum, hcol, mul_one] using hpsum)
@@ -272,7 +285,7 @@ theorem conditional_relative_log_mgf_le
         conditional_relative_log_moments ρ hρ htr) with ⟨hw, hs, hmean, hpos, hneg⟩
   have hD : 1 ≤ (Fintype.card X : ℝ) := by
     exact_mod_cast Nat.succ_le_of_lt (@Fintype.card_pos X _
-      (Matrix.PosSemidef.nonempty_of_trace_eq_one
+      (Matrix.nonempty_of_trace_eq_one _
         ((Matrix.trace_partialTraceRight ρ).trans htr)))
   have hl : 0 ≤ Real.log (Fintype.card X : ℝ) := Real.log_nonneg hD
   have hexps :
@@ -280,10 +293,10 @@ theorem conditional_relative_log_mgf_le
       (∑ v, w v * Real.exp (-L v)) ≤ Real.exp (Real.log (Fintype.card X : ℝ)) := by
     simpa only [Real.exp_log (lt_of_lt_of_le zero_lt_one hD)] using And.intro hpos hneg
   have hpar : |b| ≤ (1 : ℝ) / 2 ∧ |b| * Real.log (Fintype.card X : ℝ) ≤ 1 := by
-    constructor <;> nlinarith only [hsmall, abs_nonneg b, mul_nonneg (abs_nonneg b) hl]
+    constructor <;> linarith only [hsmall, abs_nonneg b, mul_nonneg (abs_nonneg b) hl]
   have hcoef : 3 * (16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32) ≤
       (256 * Real.exp 1 + 512) * (1 + Real.log (Fintype.card X : ℝ)) ^ 2 := by
-    nlinarith only [hl, Real.exp_nonneg 1, sq_nonneg (Real.log (Fintype.card X : ℝ)),
+    linarith only [hl, Real.exp_nonneg 1, sq_nonneg (Real.log (Fintype.card X : ℝ)),
       mul_nonneg (Real.exp_nonneg 1) hl,
       mul_nonneg (Real.exp_nonneg 1) (sq_nonneg (Real.log (Fintype.card X : ℝ)))]
   have htilt : (∑ v, w v * ((L v) ^ 2 * Real.exp (|b * L v|))) ≤
@@ -294,7 +307,7 @@ theorem conditional_relative_log_mgf_le
         hpar.1 hpar.2).trans (show
           16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32 ≤
             (256 * Real.exp 1 + 512) * (1 + Real.log (Fintype.card X : ℝ)) ^ 2 from by
-          nlinarith only [hcoef,
+          linarith only [hcoef,
             mul_nonneg (Real.exp_nonneg 1) (sq_nonneg (Real.log (Fintype.card X : ℝ)))])
   have hmgf : (∑ v, w v * Real.exp (b * L v)) ≤
       Real.exp (b * (∑ v, w v * L v) +
@@ -317,7 +330,7 @@ theorem conditional_relative_log_mgf_le
   refine ⟨(Real.log_le_iff_le_exp hMpos).2
     (hmgf.trans (Real.exp_le_exp.mpr ?_)), htilt⟩
   rw [hmean]
-  nlinarith only [mul_le_mul_of_nonneg_left hcoef (sq_nonneg b)]
+  linarith only [mul_le_mul_of_nonneg_left hcoef (sq_nonneg b)]
 
 /-- The conditional Schatten quantity formed with the actual completed marginal
 is positive and has the logarithmic entropy bound. The numerical constants are
@@ -384,7 +397,7 @@ theorem conditional_schatten_log_le
     (ConditionalMovement.ConditionalCollision.uncoefficient_gram D).trans
       (hrot.trans (ConditionalMovement.QuantumSSA.spectral_diagonalize σ hσ.isHermitian))
   have hsum : (∑ u : U, r u) = 1 :=
-    posSemidef_trace_one_eigenvalues_sum_one hσ ((trace_partialTraceLeft ρ).trans htr)
+    hσ.isHermitian.sum_eigenvalues_eq_one ((trace_partialTraceLeft ρ).trans htr)
   have hdensity : ConditionalMovement.ConditionalCollision.density W =
       D * D.conjTranspose := rfl
   have hSrot : conditionalEntropy (D * D.conjTranspose)
@@ -407,7 +420,7 @@ theorem conditional_schatten_log_le
       (ConditionalMovement.ConditionalCollision.density_pos W).isHermitian =
       conditionalEntropy ρ hρ.isHermitian :=
     (conditionalEntropy_congr hdensity _ (Matrix.isHermitian_mul_conjTranspose_self D)).trans hSrot
-  let : Nonempty X := Matrix.PosSemidef.nonempty_of_trace_eq_one
+  let : Nonempty X := Matrix.nonempty_of_trace_eq_one _
     ((Matrix.trace_partialTraceRight ρ).trans htr)
   have hl : 0 ≤ Real.log (Fintype.card X : ℝ) := Real.log_nonneg
     (by exact_mod_cast (Nat.succ_le_of_lt (Fintype.card_pos (α := X))))
@@ -416,7 +429,7 @@ theorem conditional_schatten_log_le
   have hsmall' : (2 * a / (1 - 2 * a)) * Real.log (Fintype.card X : ℝ) ≤ 1 := by
     rw [div_mul_eq_mul_div]
     apply (div_le_iff₀ (show 0 < 1 - 2 * a by linarith only [ha8])).mpr
-    nlinarith only [hsmall]
+    linarith only [hsmall]
   let hA : (ConditionalMovement.ConditionalCollision.density W).IsHermitian :=
     (ConditionalMovement.ConditionalCollision.density_pos W).isHermitian
   let P := ConditionalMovement.SupportedCurve.power hA.eigenvectorUnitary hA.eigenvalues
@@ -436,7 +449,7 @@ theorem conditional_schatten_log_le
       star (Vunit : Matrix (X × U) (X × U) ℂ) := by
     have hexponent : -(2 * a) / 2 = -a := by ring
     calc
-      E = ConditionalMovement.QuantumSSA.tensorRightHom (m := X)
+      E = Matrix.rightKroneckerEmbed (m := X)
           (ConditionalMovement.SupportedCurve.power hσ.isHermitian.eigenvectorUnitary r
             ((-(2 * a) / 2 : ℝ) : ℂ)) := by
         rw [hexponent, ConditionalMovement.SupportedCurve.power_real_eq_cfc
@@ -481,10 +494,10 @@ theorem conditional_schatten_log_le
     simpa only [hZeq] using Real.rpow_pos_of_pos hG (1 - 2 * a)
   have hcoef : 3 * (2 * a) ^ 2 / (1 - 2 * a) ≤ 16 * a ^ 2 :=
     (div_le_iff₀ (show 0 < 1 - 2 * a by linarith only [ha8])).mpr
-      (by nlinarith only [mul_nonneg (sq_nonneg a) (sub_nonneg.mpr ha8)])
+      (by linarith only [mul_nonneg (sq_nonneg a) (sub_nonneg.mpr ha8)])
   have hHle : 16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32 ≤
       (16 * Real.exp 1 + 32) * (1 + Real.log (Fintype.card X : ℝ)) ^ 2 := by
-    nlinarith only [hl, Real.exp_nonneg 1, sq_nonneg (Real.log (Fintype.card X : ℝ)),
+    linarith only [hl, Real.exp_nonneg 1, sq_nonneg (Real.log (Fintype.card X : ℝ)),
       mul_nonneg (Real.exp_nonneg 1) hl]
   have hrem : 3 * (2 * a) ^ 2 / (1 - 2 * a) *
       (16 * Real.exp 1 * (Real.log (Fintype.card X : ℝ)) ^ 2 + 32) ≤

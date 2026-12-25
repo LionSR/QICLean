@@ -3,14 +3,16 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.Order.Interval.Finset.Fin
-import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Restrict
-import QICLean.Analysis.Order.LowEnergyPerturbation
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.Order.Interval.Finset.Fin
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Restrict
+public import QICLean.Analysis.Order.LowEnergyPerturbation
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Data.List.GetD
 
@@ -50,6 +52,8 @@ from below and above, while positivity of `B - A` compares the two forms.
 Moved from TNLean, `TNLean/MPS/Tensor/HalfChain/HalfChainSpectralComparison.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder InnerProductSpace MatrixOrder
 
@@ -183,7 +187,7 @@ theorem eigenvalues_le_of_sub_isPositive
     have hnonneg := hST.re_inner_nonneg_left x
     simpa [sub_apply, inner_sub_left] using hnonneg
   have hnormpos : 0 < ‖x‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hx)
-  nlinarith [hSlower.trans (hmiddle.trans hTupper)]
+  nlinarith only [hSlower, hTupper, hmiddle, hnormpos]
 
 end LinearMap.IsSymmetric
 
@@ -309,7 +313,7 @@ theorem eigenvalues₀_le_add_of_norm_domRestrict_low_le
       _ ≤ (ξ * ‖x‖) * ‖x‖ := mul_le_mul_of_nonneg_right hnorm (norm_nonneg x)
       _ = ξ * ‖x‖ ^ 2 := by ring
   have hprod : hH.eigenvalues₀ i * ‖x‖ ^ 2 ≤ (hF.eigenvalues₀ i + ξ) * ‖x‖ ^ 2 := by
-    nlinarith only [hSlower, hTupper, hmiddle]
+    linarith only [hSlower, hTupper, hmiddle]
   exact le_of_mul_le_mul_right hprod (sq_pos_of_pos (norm_pos_iff.mpr hx))
 
 end Matrix.IsHermitian
@@ -363,6 +367,16 @@ theorem eigenvalues₀_add_algebraMap (hA : A.IsHermitian) (r : ℝ)
       cfc_id' ℝ A hA.isSelfAdjoint]
   simpa only [heq] using hA.eigenvalues₀_cfc_monotone (fun x ↦ x + r)
     (fun _ _ h ↦ by dsimp; linarith) i
+
+/-- Conjugation by a unitary preserves the ordered eigenvalues. -/
+theorem eigenvalues₀_conjTranspose_mul_mul (hA : A.IsHermitian) {U : Matrix n n ℂ}
+    (hU : U ∈ unitaryGroup n ℂ) (hUA : (Uᴴ * A * U).IsHermitian) :
+    hUA.eigenvalues₀ = hA.eigenvalues₀ := by
+  have hc : (Uᴴ * A * U).charpoly = A.charpoly := by
+    rw [Matrix.charpoly_mul_comm, ← Matrix.mul_assoc,
+      show U * Uᴴ = 1 from mem_unitaryGroup_iff.mp hU, Matrix.one_mul]
+  refine List.ofFn_injective ?_
+  rw [← sort_roots_charpoly_eq_eigenvalues₀, ← sort_roots_charpoly_eq_eigenvalues₀, hc]
 
 /-- A nonnegative scalar multiplies the ordered eigenvalues term by term. -/
 theorem eigenvalues₀_smul (hA : A.IsHermitian) {r : ℝ} (hr : 0 ≤ r)

@@ -153,8 +153,8 @@ the actual mass of $I_T^c$ under $\mu_0=\delta_0$ is zero.
 
 \begin{theorem}[Continuity, integrability, and constant norm]
     \label{thm:gaussian_integrand}
-    \lean{GaussianFilter.continuous_intertwinerIntegrand,
-        GaussianFilter.norm_intertwinerIntegrand,
+    \lean{SpectralFilter.continuous_hermitianUnitaryPath_conj,
+        SpectralFilter.norm_hermitianUnitaryPath_conj,
         GaussianFilter.integrable_intertwinerIntegrand,
         GaussianFilter.integrable_intertwinerIntegrand_restrict}
     \leanok
@@ -257,7 +257,7 @@ the actual mass of $I_T^c$ under $\mu_0=\delta_0$ is zero.
 
 \begin{theorem}[Matrix elements and the Gaussian multiplier]
     \label{thm:gaussian_filter_multiplier}
-    \lean{GaussianFilter.dotProduct_intertwinerIntegrand_mulVec,
+    \lean{SpectralFilter.dotProduct_conj_mulVec,
         GaussianFilter.dotProduct_gaussianIntertwiner_mulVec,
         GaussianFilter.inner_gaussianIntertwiner}
     \leanok
@@ -576,8 +576,8 @@ For an operator $H$ on $\mathcal H$ and a vector $\Omega\in\mathcal H$, set
         \notag
 \end{align}
 % Source: peps-02-information-adc7f124.tex, lines 402--452.
-% The composition below proves the physical-buffer Gaussian step only.
-% Interaction support, regional hypotheses, and the full reset lemma remain open.
+% The composition below is the physical-buffer Gaussian step. Interaction supports, the
+% regional hypotheses and the reset lemma itself are in ch12_entropy_regional_reset.tex.
 
 \begin{theorem}[Hermiticity from the gap residual]
     \label{thm:physical_gaussian_hermitian}

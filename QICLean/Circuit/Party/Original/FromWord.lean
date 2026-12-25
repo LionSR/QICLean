@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Original.PairGate
+module
+
+public import QICLean.Circuit.Party.Original.PairGate
 
 /-!
 # Allowed monomials as original circuits
@@ -39,6 +41,8 @@ source, `06-geometry.tex`, lines 574–583).
   `06-geometry.tex`, lines 574–583.
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator
 
@@ -63,18 +67,6 @@ noncomputable def toOriginalCircuit : {X Y : P → Type} → [∀ p, Fintype (X 
     (toOriginalCircuit c h.1).comp (toOriginalCircuit c' h.2)
 
 variable {X Y Z : P → Type} [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)]
-
-/-- The empty word is the empty original circuit. -/
-@[simp] theorem toOriginalCircuit_done (h : Word.IsAllowed (PartyCircuit.done X : Word X X)) :
-    toOriginalCircuit (PartyCircuit.done X) h = OriginalCircuit.done X :=
-  rfl
-
-/-- The original circuit of a composition of words is the composition. -/
-@[simp] theorem toOriginalCircuit_comp [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
-    (w : Word X Y) (w' : Word Y Z) (h : Word.IsAllowed (PartyCircuit.comp w w')) :
-    toOriginalCircuit (PartyCircuit.comp w w') h =
-      (toOriginalCircuit w h.1).comp (toOriginalCircuit w' h.2) :=
-  rfl
 
 /-- The original circuit of a word has the gates of the word. -/
 theorem numGates_toOriginalCircuit : {X Y : P → Type} → [∀ p, Fintype (X p)] →
@@ -213,21 +205,6 @@ noncomputable def toOriginalCircuit : {X Y : P → Type} → [∀ p, Fintype (X 
 
 variable {X Y Z : P → Type} [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)]
 
-/-- The empty circuit is the empty original circuit. -/
-@[simp] theorem toOriginalCircuit_done
-    (h : (PartyCircuit.done X : PartyCircuit (ChainGate (P := P)) X X).IsAllowed chainEv
-      ChainGate.IsAllowed) :
-    toOriginalCircuit (PartyCircuit.done X) h = OriginalCircuit.done X :=
-  rfl
-
-/-- The original circuit of a composition is the composition. -/
-@[simp] theorem toOriginalCircuit_comp [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
-    (M : PartyCircuit (ChainGate (P := P)) X Y) (M' : PartyCircuit (ChainGate (P := P)) Y Z)
-    (h : (PartyCircuit.comp M M').IsAllowed chainEv ChainGate.IsAllowed) :
-    toOriginalCircuit (PartyCircuit.comp M M') h =
-      (toOriginalCircuit M h.1).comp (toOriginalCircuit M' h.2) :=
-  rfl
-
 /-- The original circuit has the gates of the circuit. -/
 theorem numGates_toOriginalCircuit : {X Y : P → Type} → [∀ p, Fintype (X p)] →
     [∀ p, DecidableEq (X p)] → (M : PartyCircuit (ChainGate (P := P)) X Y) →
@@ -263,14 +240,6 @@ theorem nonprivateCount_toOriginalCircuit_eq_numGates
     (M : PartyCircuit (ChainGate (P := P)) X Y) (hM : M.IsAllowed chainEv ChainGate.IsAllowed) :
     (toOriginalCircuit M hM).nonprivateCount = M.numGates := by
   rw [OriginalCircuit.nonprivateCount_eq_numGates, numGates_toOriginalCircuit]
-
-/-- One nonprivate gate for each pair source and each pair effect of the monomial. -/
-theorem nonprivateCount_toOriginalCircuit {D : Finset P} {A B : ↥D → Type}
-    [∀ s, Fintype (A s)] [∀ s, DecidableEq (A s)] (M : Monomial D A B)
-    (hM : M.IsAllowed chainEv ChainGate.IsAllowed) :
-    (toOriginalCircuit M hM).nonprivateCount = M.sourceCount + M.effectCount := by
-  rw [nonprivateCount_toOriginalCircuit_eq_numGates, ← M.effectCount_add_sourceCount,
-    Nat.add_comm]
 
 /-- Every participant of a nonprivate gate of the circuit lies in `S` when every cell does. -/
 theorem participants_toOriginalCircuit_subset {S : Set P} : {X Y : P → Type} →

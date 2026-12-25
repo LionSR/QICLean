@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.Channel.Distance.Fidelity
-import QICLean.Channel.POVM.Helstrom
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+module
+
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import QICLean.Channel.Distance.Fidelity
+public import QICLean.Channel.POVM.Helstrom
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # The fidelity as the least Bhattacharyya coefficient of a measurement
@@ -43,6 +45,8 @@ the lower Fuchs–van de Graaf inequality $1-F(\rho,\sigma)\le d_{tr}(\rho,\sigm
 * C. A. Fuchs and C. M. Caves, *Mathematical techniques for quantum communication theory*,
   Open Sys. Inf. Dyn. 3 (1995), for the optimal measurement.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Finset

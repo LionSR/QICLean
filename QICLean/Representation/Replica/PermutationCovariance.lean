@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Replica.Defect
-import QICLean.Representation.TensorPower.Action
+module
+
+public import QICLean.Representation.Replica.Defect
+public import QICLean.Representation.Permutation.PermutationRepresentation
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 
 /-!
@@ -30,6 +32,8 @@ selection are separate statements.
 Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
+
+@[expose] public section
 
 /-
 Original copy-permutation commutation and cutoff compatibility supporting OpenAI,

@@ -3,12 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.Complex.ExponentialBounds
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Clipped filter eigenvalues and hyperbolic conjugation costs
@@ -35,6 +36,8 @@ the conjugation cost of such a filter in a Schmidt pair is quadratic in `a`:
 Independently written from the manuscript; no upstream Lean proof text is reused.
 The constant `2` makes the manuscript's unspecified constant explicit.
 -/
+
+@[expose] public section
 
 namespace Entropy
 
@@ -121,7 +124,7 @@ private theorem sq_le_mul_exp_half {y : ℝ} (hy : 0 ≤ y) :
   rw [h4] at h3
   have he1 := Real.exp_pos 1
   rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
-  nlinarith
+  linarith
 
 /-- **Quadratic conjugation cost of a clipped filter.** If `a ≤ 1/2`, `p, q > 0` and
 `|t| ≤ (a/2) |log p - log q|`, then `√(p q) (cosh t - 1) ≤ 2 a² (p + q)`.
@@ -148,13 +151,12 @@ theorem sqrt_mul_cosh_sub_one_le {a p q t : ℝ} (ha' : a ≤ 1 / 2) (hp : 0 < p
   -- `cosh t - 1 ≤ (t²/2) cosh t ≤ (a² z²/2) cosh (z/2)`
   have hcosht : Real.cosh t ≤ Real.cosh (z / 2) := by
     rw [Real.cosh_le_cosh, abs_div, abs_two]
-    nlinarith [abs_nonneg z]
+    nlinarith only [ha', htz, abs_nonneg z]
   have ht2 : t ^ 2 ≤ a ^ 2 * z ^ 2 := by
     rw [← sq_abs t, ← sq_abs z, ← mul_pow]
     exact pow_le_pow_left₀ (abs_nonneg t) htz 2
   have hc1 := cosh_sub_one_le t
   have hcos : Real.cosh t - 1 ≤ a ^ 2 * z ^ 2 / 2 * Real.cosh (z / 2) := by
-    have := Real.cosh_pos t
     calc Real.cosh t - 1 ≤ t ^ 2 / 2 * Real.cosh t := hc1
       _ ≤ a ^ 2 * z ^ 2 / 2 * Real.cosh (z / 2) := by
         gcongr
@@ -172,7 +174,7 @@ theorem sqrt_mul_cosh_sub_one_le {a p q t : ℝ} (ha' : a ≤ 1 / 2) (hp : 0 < p
     have he : 16 / Real.exp 1 ^ 2 ≤ 4 := by
       have := Real.add_one_le_exp 1
       rw [div_le_iff₀ (by positivity)]
-      nlinarith
+      nlinarith only [this]
     have hexp : Real.exp (|z| / 2) * Real.exp (|z| / 2) = Real.exp |z| := by
       rw [← Real.exp_add]; congr 1; ring
     rw [sq_abs] at hy
@@ -235,7 +237,7 @@ theorem sqrt_mul_cosh_sub_one_le_sharp {a p q t : ℝ} (ha1 : a ≤ 1) (hp : 0 �
       field_simp
     have hcosh : Real.cosh t ≤ Real.cosh (a * z) := by
       rw [Real.cosh_le_cosh, abs_mul, abs_of_nonneg ha, abs_div, abs_two]
-      nlinarith [abs_nonneg (Real.log p - Real.log q)]
+      linarith [abs_nonneg (Real.log p - Real.log q)]
     calc Real.sqrt (p * q) * (Real.cosh t - 1)
         ≤ Real.sqrt (p * q) * (a ^ 2 * (Real.cosh z - 1)) := by
           gcongr

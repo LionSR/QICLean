@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Cohomology.GroupCohomologyDegreeThree
+module
+
+public import QICLean.Algebra.Cohomology.GroupCohomologyDegreeThree
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Cochains with permutation coefficients
@@ -53,6 +56,8 @@ is declared as `@[scoped instance] def`; docstrings are rewritten in group-actio
 * Franco-Rubio, Bochniak, Cirac, arXiv:2502.20257, `eq:omega_and_Ls`, `eq:Lsymbgauge`,
   and lines 5914--5921.
 -/
+
+@[expose] public section
 
 namespace PermutationCochains
 

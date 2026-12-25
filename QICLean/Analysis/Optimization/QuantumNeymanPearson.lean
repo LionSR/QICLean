@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.TraceNorm.JordanSupport
 import QICLean.Analysis.Optimization.TraceEffectTesting
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Quantum Neyman–Pearson: optimal discrimination of two states
@@ -46,6 +50,8 @@ covered.
 * `Matrix.isLeast_hypothesisTestError`: the bound is the minimum error,
   attained by the support projection of the positive part.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

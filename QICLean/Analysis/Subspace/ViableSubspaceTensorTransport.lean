@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+import QICLean.Analysis.Subspace.FamilyImage
 
 /-!
 # Tensor coordinates for viable subspaces
@@ -12,6 +16,8 @@ Transporting each factor by a linear isometry transports the actual tensor
 product subspace. These identities support the tensoring argument in ALVV,
 arXiv:1602.08828v2, Lemma `l:t`, lines 500–523.
 -/
+
+@[expose] public section
 
 open scoped TensorProduct
 
@@ -78,7 +84,7 @@ lemma map_tensorProd_assocIsometry (S : Submodule 𝕜 E) (T : Submodule 𝕜 F)
     induction w with
     | tmul x y =>
       rw [TensorProduct.map_tmul, TensorProduct.assoc_tmul]
-      exact tmul_mem_tensorProd x.2 (tmul_mem_tensorProd y.2 hz)
+      exact tmul_mem_tensorProd x.property (tmul_mem_tensorProd y.property hz)
     | add w w' hw hw' =>
       rw [map_add, TensorProduct.add_tmul, map_add]
       exact add_mem hw hw'
@@ -88,7 +94,7 @@ lemma map_tensorProd_assocIsometry (S : Submodule 𝕜 E) (T : Submodule 𝕜 F)
     | tmul y z =>
       rw [TensorProduct.map_tmul]
       exact ⟨(x ⊗ₜ[𝕜] (y : F)) ⊗ₜ[𝕜] (z : G),
-        tmul_mem_tensorProd (tmul_mem_tensorProd hx y.2) z.2, rfl⟩
+        tmul_mem_tensorProd (tmul_mem_tensorProd hx y.property) z.property, rfl⟩
     | add w w' hw hw' =>
       rw [map_add, TensorProduct.tmul_add]
       exact add_mem hw hw'

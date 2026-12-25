@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.ClusterExpansion.ProductForm
-import QICLean.ManyBody.Dynamics.MetricGraph
+module
+
+public import QICLean.ManyBody.Hamiltonian.ClusterExpansion.ProductForm
+import QICLean.Analysis.ClusterExpansion.Temperature
+import QICLean.ManyBody.Hamiltonian.ClusterExpansion.Factorization
 
 /-!
 # Local index ranges of the truncated cluster expansion
@@ -32,6 +35,8 @@ Moved from TNLean (`e113e005`): `TNLean/Lattice/ClusterExpansion/LocalIndexCount
 the terms are those of `Φ : Interaction X T`, the local dimension `q` is the size of `X i`
 at each site, and `[NeZero q]` is `[∀ v, Nonempty (X v)]`.
 -/
+
+@[expose] public section
 
 universe u
 
@@ -167,31 +172,25 @@ theorem card_index_localClusterProductForm_le (T : κ → Finset V)
   exact (ProductForm.card_index_restrict _ _ _ i).trans_le
     (card_clusterIndexSet_le T near i K hK)
 
-/-- The actual diameter-truncated operator has a product form whose index range at `i`
-is bounded by `(1 + 2^M) q²`, where `M` counts interaction centres within `l + R` of `i`.
-Scalar terms with empty support contribute a scalar factor and no index components.
-Source: Hastings, arXiv:cond-mat/0508554v3, lines 1256–1279. -/
-theorem exists_productForm_truncatedExp_card_index [PseudoMetricSpace V]
-    [Nonempty V] [∀ v, Nonempty (X v)] (T : κ → Finset V) (c : κ → V) (R l : ℝ)
-    (hR : ∀ k j, j ∈ T k → dist (c k) j ≤ R) (hl : 0 ≤ l)
-    (Φ : Interaction X T) (β : ℝ) :
-    ∃ P : ProductForm X (fun i j ↦ dist i j ≤ l)
-        (truncatedExp (SimpleGraph.overlapGraph T) (IsLargeDiam T l) Φ.term β),
+/-- A multiple of the truncated operator has a product form for every reflexive locality relation.
+Its index range at `i` is bounded by `(1 + 2^{|K i|}) q²`, where `K i` contains the terms of every
+valid cluster containing `i`. Scalar terms with empty support contribute a scalar factor and no
+index components. Source: Hastings, arXiv:cond-mat/0508554v3, lines 1256–1279. -/
+theorem exists_productForm_smul_truncatedExp_card_index [Nonempty V] [∀ v, Nonempty (X v)]
+    (T : κ → Finset V) (near : V → V → Prop) (hnear : ∀ i, near i i) (Φ : Interaction X T) (β : ℝ)
+    (c : ℂ) (K : V → Finset κ)
+    (hK : ∀ i C, IsValidCluster T near C → i ∈ C.biUnion T → C ⊆ K i) :
+    ∃ P : ProductForm X near
+        (c • truncatedExp (SimpleGraph.overlapGraph T) (IsLargeSupport near T) Φ.term β),
       ∀ i, Fintype.card (P.Index i) ≤
-        (2 ^ (Finset.univ.filter (fun k ↦ dist i (c k) ≤ l + R)).card + 1) * (Fintype.card (X i) *
-            Fintype.card (X i)) := by
+        (2 ^ (K i).card + 1) * (Fintype.card (X i) * Fintype.card (X i)) := by
   classical
-  let near : V → V → Prop := fun i j ↦ dist i j ≤ l
-  have hnear : ∀ i, near i i := fun i ↦ by simpa only [near, dist_self] using hl
-  have hlarge : IsLargeSupport near T = IsLargeDiam T l := by
-    funext C
-    simp only [IsLargeSupport, IsLargeDiam, near, not_le]
-  rw [← hlarge, truncatedExp_eq_mul T Φ near β]
+  rw [truncatedExp_eq_mul T Φ near β, ← Matrix.smul_mul]
   let ρ₀ : Matrix (Config X) (Config X) ℂ :=
     ∑ A with ∀ k ∈ A, ¬ (T k).Nonempty, clusterOp Φ.term A β
-  have h₀ : ρ₀ ∈ supportedOperators X (∅ : Finset V) := by
-    refine sum_mem fun A hA ↦ supportedOperators_mono ?_
-      (clusterOp_mem_supportedOperators Φ A β)
+  have h₀ : c • ρ₀ ∈ supportedOperators X (∅ : Finset V) := by
+    refine SMulMemClass.smul_mem _ (sum_mem fun A hA ↦ supportedOperators_mono ?_
+      (clusterOp_mem_supportedOperators Φ A β))
     intro x hx
     obtain ⟨k, hk, hxk⟩ := mem_biUnion.1 hx
     exact absurd ⟨x, hxk⟩ ((mem_filter.1 hA).2 k hk)
@@ -206,8 +205,27 @@ theorem exists_productForm_truncatedExp_card_index [PseudoMetricSpace V]
       ProductForm.card_index_ofSupported (near := near) (D := ∅) z (Classical.arbitrary V)
         (by simp) h₀ i
   rw [hP₀, one_mul]
-  exact card_index_localClusterProductForm_le T near hnear z Φ β i _
-    fun _ hC hi ↦ hC.subset_centres_ball hR hi
+  exact card_index_localClusterProductForm_le T near hnear z Φ β i _ (hK i)
+
+/-- The actual diameter-truncated operator has a product form whose index range at `i`
+is bounded by `(1 + 2^M) q²`, where `M` counts interaction centres within `l + R` of `i`.
+Source: Hastings, arXiv:cond-mat/0508554v3, lines 1256–1279. -/
+theorem exists_productForm_truncatedExp_card_index [PseudoMetricSpace V]
+    [Nonempty V] [∀ v, Nonempty (X v)] (T : κ → Finset V) (c : κ → V) (R l : ℝ)
+    (hR : ∀ k j, j ∈ T k → dist (c k) j ≤ R) (hl : 0 ≤ l)
+    (Φ : Interaction X T) (β : ℝ) :
+    ∃ P : ProductForm X (fun i j ↦ dist i j ≤ l)
+        (truncatedExp (SimpleGraph.overlapGraph T) (IsLargeDiam T l) Φ.term β),
+      ∀ i, Fintype.card (P.Index i) ≤
+        (2 ^ (Finset.univ.filter (fun k ↦ dist i (c k) ≤ l + R)).card + 1) * (Fintype.card (X i) *
+            Fintype.card (X i)) := by
+  have hlarge : IsLargeSupport (fun i j : V ↦ dist i j ≤ l) T = IsLargeDiam T l := by
+    funext C
+    simp only [IsLargeSupport, IsLargeDiam, not_le]
+  have h := exists_productForm_smul_truncatedExp_card_index T (fun i j : V ↦ dist i j ≤ l)
+    (fun i ↦ by simpa only [dist_self] using hl) Φ β 1 _
+    fun _ _ hC hi ↦ hC.subset_centres_ball hR hi
+  rwa [one_smul, hlarge] at h
 
 /-- The every-temperature construction preserves the local index bound to the power
 equal to the number of factors. Its even powers are positive semidefinite.

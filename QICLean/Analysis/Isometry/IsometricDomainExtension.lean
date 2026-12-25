@@ -2,13 +2,13 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
-Assisted-by: OpenAI Codex (GPT-6).
 -/
+module
+
+public import QICLean.Algebra.Matrix.DependentBlockDiagonal
+public import Mathlib.Analysis.CStarAlgebra.Basic
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 import QICLean.Analysis.Isometry.FramePerturbation
-import QICLean.Algebra.Matrix.DependentBlockDiagonal
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import Mathlib.Analysis.CStarAlgebra.Basic
-import Mathlib.Analysis.CStarAlgebra.Matrix
 import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
 import QICLean.Algebra.Combinatorics.FinsetEnumeration
 
@@ -35,7 +35,13 @@ It also contains the following results.
 
 Moved from TNLean, `TNLean/MPS/Preparation/Polar/IsometricExtension.lean` at commit `021ba0bd19`
 (Apache-2.0).
+
+## Provenance
+
+Assisted-by: OpenAI Codex (GPT-6).
 -/
+
+@[expose] public section
 
 section IsometricDomainExtension
 

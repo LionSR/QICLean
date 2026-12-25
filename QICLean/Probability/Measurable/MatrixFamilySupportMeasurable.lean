@@ -3,9 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Support.MatrixFamilySupportProjection
-import QICLean.Probability.Measurable.SpectralProjectionMeasurable
+module
+
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+public import QICLean.Analysis.Support.MatrixFamilySupportProjection
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Probability.Measurable.SpectralProjectionMeasurable
+import QICLean.Analysis.Support.ProjectionOrder
 
 /-!
 # Measurable joint column supports
@@ -22,6 +30,8 @@ Lemma `l:er`, lines 597–622. Adaptive probability is a separate argument.
   `Matrix.measurable_projectionMatrix_span_range`: the Borel projection onto the span of finite
   vectors.
 -/
+
+@[expose] public section
 
 section MatrixFamilySupportMeasurable
 
@@ -57,17 +67,13 @@ theorem measurable_familySupportProj :
     Measurable (familySupportProj : (ι → Matrix m n ℂ) → Matrix m m ℂ) := by
   let : DecidableEq ι := Classical.decEq ι
   let : DecidableEq n := Classical.decEq n
-  have heq : (familySupportProj : (ι → Matrix m n ℂ) → Matrix m m ℂ) =
-      (fun A ↦ 1 - spectralProjectionGE (familyColumnGram A) 0 *
-        spectralProjectionGE (-familyColumnGram A) 0) := by
-    funext A
-    exact familySupportProj_eq_one_sub_spectralProjectionGE_mul A
-  rw [heq]
+  have h : (familySupportProj : (ι → Matrix m n ℂ) → Matrix m m ℂ) = fun A ↦
+      (⟨familyColumnGram A, (familyColumnGram_posSemidef A).isHermitian⟩ :
+        {B : Matrix m m ℂ // B.IsHermitian}).property.supportProj := rfl
   have hGram : Measurable (familyColumnGram : (ι → Matrix m n ℂ) → Matrix m m ℂ) :=
     (continuous_familyColumnGram (ι := ι) (m := m) (n := n)).measurable
-  exact measurable_const.sub (((measurable_spectralProjectionGE 0).comp hGram).mul
-    ((measurable_spectralProjectionGE 0).comp hGram.neg))
-
+  rw [h]
+  exact measurable_supportProj_hermitian.comp hGram.subtype_mk
 
 omit [DecidableEq ι] [DecidableEq n] in
 /-- The existing joint support has exactly the range of the actual matrix
@@ -127,10 +133,12 @@ theorem measurable_familySupportProj_mul (F : ι → Matrix m n ℂ) :
     Measurable (fun P : Matrix n n ℂ ↦ familySupportProj (fun i ↦ F i * P)) := by
   let : DecidableEq ι := Classical.decEq ι
   let : DecidableEq n := Classical.decEq n
-  have hfamily : Continuous (fun P : Matrix n n ℂ ↦ fun i ↦ F i * P) := by fun_prop
+  have hfamily : Measurable (fun P : Matrix n n ℂ ↦ fun i ↦ F i * P) :=
+    Measurable.of_eval fun i ↦
+      (show Continuous (fun P : Matrix n n ℂ ↦ F i * P) by fun_prop).measurable
   have hproj : Measurable (familySupportProj : (ι → Matrix m n ℂ) → Matrix m m ℂ) :=
     measurable_familySupportProj
-  exact hproj.comp hfamily.measurable
+  exact hproj.comp hfamily
 
 omit [DecidableEq ι] [DecidableEq n] in
 /-- The same existing support of the products represents precisely the
@@ -210,12 +218,13 @@ theorem measurable_projectionMatrix_span_range [Finite ι] :
       (toEuclideanCLM (n := m) (𝕜 := ℂ)).symm
         (Submodule.span ℂ (Set.range u)).starProjection) := by
   let : Fintype ι := Fintype.ofFinite ι
-  have hcolumns : Continuous (fun u : ι → EuclideanSpace ℂ m ↦
-      fun i ↦ replicateCol Unit (WithLp.ofLp (u i))) := by
-    unfold replicateCol
-    fun_prop
+  have hcolumns : Measurable (fun u : ι → EuclideanSpace ℂ m ↦
+      fun i ↦ replicateCol Unit (WithLp.ofLp (u i))) :=
+    Measurable.of_eval fun i ↦
+      (show Continuous (fun u : ι → EuclideanSpace ℂ m ↦ replicateCol Unit (WithLp.ofLp (u i))) by
+        unfold replicateCol; fun_prop).measurable
   simpa only [projectionMatrix_span_range_eq_familySupportProj, Function.comp_def] using
-    (measurable_familySupportProj (ι := ι) (m := m) (n := Unit)).comp hcolumns.measurable
+    (measurable_familySupportProj (ι := ι) (m := m) (n := Unit)).comp hcolumns
 
 end Matrix
 

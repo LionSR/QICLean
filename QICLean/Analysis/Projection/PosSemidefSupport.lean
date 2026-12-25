@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.Matrix.Spectrum
-import QICLean.Algebra.Hermitian.OrthogonalProjection
+module
+
+public import Mathlib.Analysis.Matrix.Spectrum
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Support projections of finite Hermitian matrices
@@ -22,6 +25,8 @@ are specializations of that construction.
   `Matrix.IsHermitian.mul_supportProj_self`: absorption on both sides.
 * `Matrix.IsHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le`: right
   absorption under kernel inclusion.
+* `Matrix.IsHermitian.supportProj_eq_cfc`: the support projection as the indicator function of the
+  nonzero spectrum.
 * `Matrix.PosSemidef.supportProj`: the positive-semidefinite specialization.
 * `Matrix.PosSemidef.isOrthogonalProjection_supportProj`: orthogonality of the
   positive-semidefinite support projection.
@@ -30,6 +35,8 @@ are specializations of that construction.
 * `Matrix.PosSemidef.supportProj_sq_eq_supportProj`: `A * A` and `A` share a
   support projection.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 
@@ -63,7 +70,7 @@ theorem eigenvectorUnitary_indicator_idem (hA : A.IsHermitian) (S : Finset n) :
   set U := (hA.eigenvectorUnitary : Matrix n n ℂ)
   set W := Matrix.diagonal (fun i => if i ∈ S then (1 : ℂ) else 0) with hW
   have hU : (star U) * U = 1 := by
-    have := (hA.eigenvectorUnitary).2
+    have := (hA.eigenvectorUnitary).property
     rw [Matrix.mem_unitaryGroup_iff'] at this
     exact this
   have hWW : W * W = W := by
@@ -82,7 +89,7 @@ theorem eigenvectorUnitary_indicator_trace (hA : A.IsHermitian) (S : Finset n) :
       (star (hA.eigenvectorUnitary : Matrix n n ℂ))) = (S.card : ℂ) := by
   set U := (hA.eigenvectorUnitary : Matrix n n ℂ)
   have hU : (star U) * U = 1 := by
-    have := (hA.eigenvectorUnitary).2
+    have := (hA.eigenvectorUnitary).property
     rw [Matrix.mem_unitaryGroup_iff'] at this
     exact this
   rw [Matrix.trace_mul_cycle, hU, Matrix.one_mul, Matrix.trace_diagonal]
@@ -130,7 +137,7 @@ theorem supportProj_mul_self (hA : A.IsHermitian) : hA.supportProj * A = A := by
   rw [Unitary.conjStarAlgAut_apply] at hspec
   set D := Matrix.diagonal ((RCLike.ofReal ∘ hA.eigenvalues : n → ℂ)) with hD
   have hU : (star U) * U = 1 := by
-    have := (hA.eigenvectorUnitary).2
+    have := (hA.eigenvectorUnitary).property
     rw [Matrix.mem_unitaryGroup_iff'] at this; exact this
   set g := Matrix.diagonal (fun i => if hA.eigenvalues i ≠ 0 then (1 : ℂ) else 0) with hg
   change (U * g * star U) * A = A
@@ -148,6 +155,11 @@ theorem supportProj_mul_self (hA : A.IsHermitian) : hA.supportProj * A = A := by
 theorem mul_supportProj_self (hA : A.IsHermitian) : A * hA.supportProj = A := by
   have h2 := congrArg Matrix.conjTranspose hA.supportProj_mul_self
   rwa [Matrix.conjTranspose_mul, hA.supportProj_isHermitian.eq, hA.eq] at h2
+
+/-- The support projection fixes every vector in the range of the matrix. -/
+theorem supportProj_mulVec_eq_of_mulVec_eq (hA : A.IsHermitian) {x b : n → ℂ}
+    (hx : A *ᵥ x = b) : hA.supportProj *ᵥ b = b := by
+  rw [← hx, Matrix.mulVec_mulVec, hA.supportProj_mul_self]
 
 /-- If the kernel of a Hermitian matrix \(A\) is contained in the kernel of a
 matrix \(B\), then the support projection of \(A\) absorbs \(B\) on the
@@ -167,6 +179,36 @@ theorem mul_supportProj_eq_self_of_mulVec_kernel_le
     rw [Matrix.mulVec_mulVec, hAcomp, Matrix.zero_mulVec]
   rw [Matrix.mul_sub, Matrix.mul_one, sub_eq_zero] at hBcomp
   exact hBcomp.symm
+
+/-- If \(\ker A\subseteq\ker B\) with \(A\) Hermitian, then the support projection of
+\(A\) absorbs \(B^\ast\) on the left. -/
+theorem supportProj_mul_conjTranspose_eq_self_of_mulVec_kernel_le
+    {m : Type*} [Finite m] (hA : A.IsHermitian) {B : Matrix m n ℂ}
+    (hker : ∀ v : n → ℂ, A *ᵥ v = 0 → B *ᵥ v = 0) :
+    hA.supportProj * Bᴴ = Bᴴ := by
+  have h := congrArg Matrix.conjTranspose (hA.mul_supportProj_eq_self_of_mulVec_kernel_le hker)
+  rwa [Matrix.conjTranspose_mul, hA.supportProj_isHermitian.eq] at h
+
+/-- If \(\ker A\subseteq\ker B\) for Hermitian \(A\) and \(B\), then the support
+projection of \(A\) absorbs \(B\) on the left. -/
+theorem supportProj_mul_eq_self_of_mulVec_kernel_le (hA : A.IsHermitian) {B : Matrix n n ℂ}
+    (hB : B.IsHermitian) (hker : ∀ v : n → ℂ, A *ᵥ v = 0 → B *ᵥ v = 0) :
+    hA.supportProj * B = B := by
+  simpa only [hB.eq] using hA.supportProj_mul_conjTranspose_eq_self_of_mulVec_kernel_le hker
+
+/-- If the kernel of a Hermitian matrix `A` is contained in the kernel of a
+Hermitian matrix `B`, then the support projection of `A` absorbs `B` on both
+sides.
+
+This is the support-domain linear-algebra step in the singular Petz transpose
+formula of Hayden--Jozsa--Petz--Winter, arXiv:quant-ph/0304007v2, Theorem 3,
+equation (8). -/
+theorem supportProj_mul_mul_supportProj_of_mulVec_kernel_le
+    (hA : A.IsHermitian) {B : Matrix n n ℂ} (hB : B.IsHermitian)
+    (hker : ∀ v : n → ℂ, A *ᵥ v = 0 → B *ᵥ v = 0) :
+    hA.supportProj * B * hA.supportProj = B := by
+  rw [hA.supportProj_mul_eq_self_of_mulVec_kernel_le hB hker,
+    hA.mul_supportProj_eq_self_of_mulVec_kernel_le hker]
 
 /-- The complementary projection of the support of a Hermitian matrix is
 Hermitian. -/
@@ -201,7 +243,7 @@ theorem eigenvalues_sq_eq_self_of_idem (hA : A.IsHermitian) (hAi : A * A = A) (j
   rw [Unitary.conjStarAlgAut_apply] at hspec
   set D := Matrix.diagonal ((RCLike.ofReal ∘ hA.eigenvalues : n → ℂ)) with hD
   have hU : (star U) * U = 1 := by
-    have := (hA.eigenvectorUnitary).2
+    have := (hA.eigenvectorUnitary).property
     rw [Matrix.mem_unitaryGroup_iff'] at this; exact this
   have hconj : ∀ M : Matrix n n ℂ, star U * (U * M * star U) * U = M := by
     intro M
@@ -268,6 +310,13 @@ theorem exists_supportProj_eq_mul (hA : A.IsHermitian) :
   rw [← Matrix.mul_assoc (star U) U, hUU, Matrix.one_mul,
     ← Matrix.mul_assoc (Matrix.diagonal _), Matrix.diagonal_mul_diagonal, hmul]
 
+/-- The support projection has the rank of the matrix. -/
+theorem supportProj_rank (hA : A.IsHermitian) : hA.supportProj.rank = A.rank := by
+  obtain ⟨W, hW⟩ := hA.exists_supportProj_eq_mul
+  refine le_antisymm (hW ▸ rank_mul_le_left A W) ?_
+  conv_lhs => rw [← hA.supportProj_mul_self]
+  exact rank_mul_le_left _ _
+
 /-- A vector in the kernel of a Hermitian matrix is in the kernel of its support
 projection. -/
 theorem supportProj_mulVec_eq_zero_of_mulVec_eq_zero (hA : A.IsHermitian)
@@ -277,6 +326,30 @@ theorem supportProj_mulVec_eq_zero_of_mulVec_eq_zero (hA : A.IsHermitian)
   have hfac : hA.supportProj = Wᴴ * A := by
     simpa [Matrix.conjTranspose_mul, hA.supportProj_isHermitian.eq, hA.eq] using hWstar
   rw [hfac, ← Matrix.mulVec_mulVec, hv, Matrix.mulVec_zero]
+
+/-- Hermitian matrices with the same kernel have the same support projection. -/
+theorem supportProj_eq_of_mulVec_eq_zero_iff {B : Matrix n n ℂ} (hA : A.IsHermitian)
+    (hB : B.IsHermitian) (h : ∀ v : n → ℂ, A *ᵥ v = 0 ↔ B *ᵥ v = 0) :
+    hA.supportProj = hB.supportProj := by
+  rw [← hB.mul_supportProj_eq_self_of_mulVec_kernel_le (B := hA.supportProj) fun v hv ↦
+      hA.supportProj_mulVec_eq_zero_of_mulVec_eq_zero v ((h v).mpr hv)]
+  exact hA.supportProj_mul_eq_self_of_mulVec_kernel_le hB.supportProj_isHermitian fun v hv ↦
+    hB.supportProj_mulVec_eq_zero_of_mulVec_eq_zero v ((h v).mp hv)
+
+/-- The spectral support projection is the indicator of the nonzero
+spectrum applied to the same Hermitian matrix. ALVV, arXiv:1602.08828v2,
+Section 6.1, lines 1457–1460. -/
+theorem supportProj_eq_cfc (hA : A.IsHermitian) :
+    hA.supportProj = cfc (fun x : ℝ ↦ if x ≠ 0 then 1 else 0) A := by
+  rw [hA.cfc_eq]
+  unfold Matrix.IsHermitian.supportProj Matrix.IsHermitian.cfc
+  rw [Unitary.conjStarAlgAut_apply]
+  congr 2
+  ext i j
+  by_cases hij : i = j
+  · subst j
+    by_cases hi : hA.eigenvalues i = 0 <;> simp [hi]
+  · simp [Matrix.diagonal_apply_ne _ hij]
 
 end Matrix.IsHermitian
 
@@ -311,6 +384,10 @@ theorem supportProj_trace (hA : A.PosSemidef) :
     hA.supportProj.trace = (A.rank : ℂ) :=
   hA.isHermitian.supportProj_trace
 
+/-- The support projection has the rank of the matrix. -/
+theorem supportProj_rank (hA : A.PosSemidef) : hA.supportProj.rank = A.rank :=
+  hA.isHermitian.supportProj_rank
+
 /-- The support projection absorbs the matrix on the left. -/
 theorem supportProj_mul_self (hA : A.PosSemidef) : hA.supportProj * A = A :=
   hA.isHermitian.supportProj_mul_self
@@ -332,36 +409,8 @@ theorem supportProj_mulVec_eq_zero_of_mulVec_eq_zero (hA : A.PosSemidef)
 /-- `A * A` has the same support projection as `A`, for `A` positive semidefinite. -/
 theorem supportProj_sq_eq_supportProj (hA : A.PosSemidef) :
     (posSemidef_self_mul_conjTranspose A).supportProj = hA.supportProj := by
-  let hA2 : (A * A).PosSemidef := by
-    have h_eq : A * A = A * Aᴴ := by rw [hA.isHermitian.eq]
-    rw [h_eq]
-    exact posSemidef_self_mul_conjTranspose A
-  let hA2' : (A * Aᴴ).PosSemidef := posSemidef_self_mul_conjTranspose A
-  have h_mat_eq : A * Aᴴ = A * A := by rw [hA.isHermitian.eq]
-  have h_eq_instances : hA2'.supportProj = hA2.supportProj :=
-    supportProj_congr hA2' hA2 h_mat_eq
-  have hkerA_A2 (v : n → ℂ) (hv : A *ᵥ v = 0) : (A * A) *ᵥ v = 0 := by
-    rw [← Matrix.mulVec_mulVec, hv, Matrix.mulVec_zero]
-  have hkerA2_A (v : n → ℂ) (hv : (A * A) *ᵥ v = 0) : A *ᵥ v = 0 := by
-    have hdot : star (A *ᵥ v) ⬝ᵥ (A *ᵥ v) = 0 := by
-      calc
-        star (A *ᵥ v) ⬝ᵥ (A *ᵥ v) = star (Aᴴ *ᵥ v) ⬝ᵥ (A *ᵥ v) := by rw [hA.isHermitian.eq]
-        _ = star v ⬝ᵥ (A *ᵥ (A *ᵥ v)) := by rw [← star_dotProduct_mulVec A v (A *ᵥ v)]
-        _ = star v ⬝ᵥ ((A * A) *ᵥ v) := by rw [← Matrix.mulVec_mulVec]
-        _ = star v ⬝ᵥ 0 := by rw [hv]
-        _ = 0 := dotProduct_zero _
-    exact dotProduct_star_self_eq_zero.mp hdot
-  have hPA2_PA : hA2.supportProj * hA.supportProj = hA2.supportProj :=
-    hA.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le fun v hv =>
-      hA2.supportProj_mulVec_eq_zero_of_mulVec_eq_zero v (hkerA_A2 v hv)
-  have hPA_PA2 : hA.supportProj * hA2.supportProj = hA.supportProj :=
-    hA2.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le (B := hA.supportProj) fun v hv =>
-      hA.supportProj_mulVec_eq_zero_of_mulVec_eq_zero v (hkerA2_A v hv)
-  have hPA_PA2' : hA.supportProj * hA2.supportProj = hA2.supportProj := by
-    simpa [Matrix.conjTranspose_mul, hA.supportProj_isHermitian.eq,
-      hA2.supportProj_isHermitian.eq] using congrArg Matrix.conjTranspose hPA2_PA
-  have h_eq_supp : hA2.supportProj = hA.supportProj := hPA_PA2'.symm.trans hPA_PA2
-  simpa [hA2'] using h_eq_instances.trans h_eq_supp
+  refine IsHermitian.supportProj_eq_of_mulVec_eq_zero_iff _ _ fun v ↦ ?_
+  rw [Matrix.self_mul_conjTranspose_mulVec_eq_zero, hA.isHermitian.eq]
 
 /-- A positive-semidefinite matrix whose support projection is the identity is
 positive definite. -/

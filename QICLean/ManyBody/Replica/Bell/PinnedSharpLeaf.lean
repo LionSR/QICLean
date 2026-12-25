@@ -3,14 +3,23 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Entropy.Typical.BellPin
+public import QICLean.ManyBody.Entropy.Typical.RegionTypicalState
+public import QICLean.ManyBody.Replica.Bell.InsertionCoordinates
+public import QICLean.ManyBody.Replica.Metric.Metric
 import QICLean.ManyBody.Replica.Metric.Similarity
 import QICLean.ManyBody.Replica.Metric.LaminarBandMetrics
-import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalExponentialDomination
+import QICLean.Analysis.Order.FiniteKroneckerOrder
+import QICLean.ManyBody.Replica.Label.SubsystemLabelCoordinates
+import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
+import QICLean.Spectral.Filter.Gaussian.Reindex
 import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
-import QICLean.Entropy.Typical.BellPin
 import QICLean.Representation.SchurWeyl.IidSchurSignedMoments
-import QICLean.Entropy.Surprisal.FilterMoment
 import QICLean.Analysis.TraceInequality.WeightedTraceHolder
+import QICLean.Analysis.TraceNorm.JordanSupport
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # A sharp upper estimate for one actual pinned replica factor
@@ -26,12 +35,18 @@ coefficient. The only other dimensional cost is logarithmic in the copy
 number. Its coefficient is selected before the copy number and the regions.
 This result does not select an auxiliary sector or assemble a mean tree.
 
+Also includes the regional exponential moment bounds after spectral compression
+(`TensorPower.re_inner_exp_labelEntropy_compressedTypicalSiteState_prod`,
+`TensorPower.re_inner_exp_labelEntropy_compressedTypicalSiteState_prod_le`).
+
 Source: OpenAI, A two-dimensional area law from a global spectral gap,
 September 24, 2026, 07-comparators.tex, lines 383–418, in particular
-comparator:pinned-metric and comparator:sharp-upper, immutable revision
-adc7f1241b42e322a6451854ab7e4b4c146bf78a.
+comparator:pinned-metric, comparator:post-marginal, and comparator:sharp-upper,
+immutable revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 Independently written from the manuscript; no upstream Lean text is reused.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms.L2Operator
@@ -39,33 +54,144 @@ open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms
 noncomputable section
 namespace TensorPower
 
-local instance replicaPinnedSharpLeafRegionDecidableEq
-    {V : Type} [Fintype V] [DecidableEq V]
-    (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
-    (X : Finset V) : DecidableEq (ManyBody.RegionConfig β X) :=
-  Fintype.decidablePiFintype
+section CompressedTypicalExponentialDomination
 
-local instance replicaPinnedSharpLeafSiteDecidableEq
-    {V : Type} [Fintype V] [DecidableEq V]
-    (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
-    (X : Finset V) (E : Finset (ManyBody.RegionConfig β X)) (f : Option (Option V)) :
-    DecidableEq (addedSiteSpace (addedSiteSpace β E) (Fin E.card) f) := by
-  cases f with
-  | none => exact (inferInstance : DecidableEq (Fin E.card))
-  | some f =>
-    cases f with
-    | none => exact (inferInstance : DecidableEq E)
-    | some v => exact (inferInstance : DecidableEq (β v))
+variable {V : Type*} [Fintype V] [DecidableEq V]
+  (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
 
-local instance replicaPinnedSharpLeafConfigDecidableEq
-    {V : Type} [Fintype V] [DecidableEq V]
-    (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
-    (X : Finset V) (E : Finset (ManyBody.RegionConfig β X)) (k : ℕ) :
-    DecidableEq (Config k (addedSiteSpace (addedSiteSpace β E) (Fin E.card))) := by
-  let instCopy : DecidableEq ((f : Option (Option V)) →
-      addedSiteSpace (addedSiteSpace β E) (Fin E.card) f) :=
-    @Fintype.decidablePiFintype _ _ (replicaPinnedSharpLeafSiteDecidableEq β X E) inferInstance
-  exact @Fintype.decidablePiFintype _ _ (fun _ ↦ instCopy) inferInstance
+/-- The literal compressed selected vector has the exponential expectation
+of its actual selected physical marginal, in the original regional coordinates.
+No normalization or positive selected mass is required for this equality.
+
+Source: OpenAI area-law manuscript, comparator:post-marginal and
+comparator:sharp-upper, 07-comparators.tex, lines 405–412. -/
+theorem re_inner_exp_labelEntropy_compressedTypicalSiteState_prod
+    (Ω : EuclideanSpace ℂ ((v : V) → β v)) (X Q : Finset V)
+    (hXQ : Disjoint X Q) (E : Finset (ManyBody.RegionConfig β X)) (k : ℕ) (u : ℝ) :
+    let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (ManyBody.cutEquiv β X) Ω
+    let χ : Fin E.card × ManyBody.ComplConfig β X → ℂ := fun x ↦
+      Matrix.compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.1, x.2)
+    let Ψ := WithLp.toLp 2
+      (fun x : Config k (ManyBody.compressedSiteSpace β X (Fin E.card)) ↦
+        ∏ j, χ (Equiv.piOptionEquivProd (x j)))
+    (⟪Ψ, Matrix.toEuclideanLin
+      (NormedSpace.exp ((u : ℂ) • labelEntropy
+        (subsystemPerm k (ManyBody.compressedSiteSpace β X (Fin E.card))
+          (ManyBody.exteriorRegion X Q)))) Ψ⟫_ℂ).re =
+      (Matrix.piKronecker
+          (fun _ : Fin k ↦ ManyBody.regionState (ManyBody.typicalPureState β Ω X E) Q) *
+        NormedSpace.exp ((u : ℂ) •
+          labelEntropy (copyPerm (ManyBody.RegionConfig β Q) k))).trace.re := by
+  intro ΩX χ Ψ
+  rw [re_inner_exp_labelEntropy_subsystemPerm_prod
+    (ManyBody.compressedSiteSpace β X (Fin E.card))
+    (WithLp.toLp 2 (fun x ↦ χ (Equiv.piOptionEquivProd x))) k
+    (ManyBody.exteriorRegion X Q) u]
+  let e := Equiv.arrowCongr (Equiv.refl (Fin k))
+    (ManyBody.exteriorRegionEquiv β X Q (Fin E.card) hXQ)
+  have hF : labelEntropy (copyPerm (ManyBody.RegionConfig β Q) k) =
+      Matrix.reindex e e (labelEntropy
+        (copyPerm (ManyBody.RegionConfig
+          (ManyBody.compressedSiteSpace β X (Fin E.card))
+          (ManyBody.exteriorRegion X Q)) k)) := by
+    simpa only [labelEntropy, labelObservable, labelProj, map_sum, map_smul] using
+      groupAlgebraRep_of_intertwine e
+        (φ := copyPerm (ManyBody.RegionConfig
+          (ManyBody.compressedSiteSpace β X (Fin E.card))
+          (ManyBody.exteriorRegion X Q)) k)
+        (ψ := copyPerm (ManyBody.RegionConfig β Q) k)
+        (fun σ x ↦ funext fun j ↦ rfl)
+        (∑ l : IrrepLabel (Equiv.Perm (Fin k)),
+          (Real.log l.dim : ℂ) • IrrepLabel.centralIdem l)
+  have hρ := ManyBody.regionState_compressedTypicalSiteState β X Q Ω hXQ E
+  have hK : Matrix.reindex e e (Matrix.piKronecker
+      (fun _ : Fin k ↦ ManyBody.regionState
+        (WithLp.toLp 2 (fun x ↦ χ (Equiv.piOptionEquivProd x)))
+        (ManyBody.exteriorRegion X Q))) =
+      Matrix.piKronecker
+        (fun _ : Fin k ↦ ManyBody.regionState
+          (ManyBody.typicalPureState β Ω X E) Q) := by
+    ext x y
+    simpa only [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.piKronecker_apply,
+      e, Equiv.arrowCongr_symm, Equiv.arrowCongr_apply, Equiv.symm_symm,
+      Equiv.refl_apply, Function.comp_apply, χ, ΩX] using
+      congrArg (fun M ↦ ∏ j : Fin k, M (x j) (y j)) hρ
+  have hExp : Matrix.reindex e e (NormedSpace.exp ((u : ℂ) •
+      labelEntropy (copyPerm (ManyBody.RegionConfig
+        (ManyBody.compressedSiteSpace β X (Fin E.card))
+        (ManyBody.exteriorRegion X Q)) k))) =
+      NormedSpace.exp ((u : ℂ) •
+        labelEntropy (copyPerm (ManyBody.RegionConfig β Q) k)) := by
+    rw [Matrix.reindex_exp]
+    simpa only [Matrix.reindex_apply, Matrix.submatrix_smul, Pi.smul_apply] using
+      congrArg (fun M ↦ NormedSpace.exp ((u : ℂ) • M)) hF.symm
+  rw [← Matrix.trace_reindex e, Matrix.reindex_apply,
+    ← Matrix.submatrix_mul_equiv _ _ e.symm e.symm e.symm]
+  simpa only [Matrix.reindex_apply] using
+    congrArg (fun M : Matrix (Fin k → ManyBody.RegionConfig β Q)
+      (Fin k → ManyBody.RegionConfig β Q) ℂ ↦ M.trace.re)
+      (congrArg₂ (· * ·) hK hExp)
+
+/-- The same actual compressed-state expectation is bounded by the
+original physical regional moment with exactly one selection factor per copy.
+The only selection assumption is positivity of its actual spectral mass.
+
+Source: OpenAI area-law manuscript, comparator:post-marginal and
+comparator:sharp-upper, 07-comparators.tex, lines 405–412. -/
+theorem re_inner_exp_labelEntropy_compressedTypicalSiteState_prod_le
+    (Ω : EuclideanSpace ℂ ((v : V) → β v)) (X Q : Finset V)
+    (hXQ : Disjoint X Q) (E : Finset (ManyBody.RegionConfig β X))
+    (hz : 0 < (ManyBody.regionState_posSemidef X Ω).isHermitian.spectralRestrictionMass E)
+    (k : ℕ) (u : ℝ) :
+    let z := (ManyBody.regionState_posSemidef X Ω).isHermitian.spectralRestrictionMass E
+    let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (ManyBody.cutEquiv β X) Ω
+    let χ : Fin E.card × ManyBody.ComplConfig β X → ℂ := fun x ↦
+      Matrix.compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.1, x.2)
+    let Ψ := WithLp.toLp 2
+      (fun x : Config k (ManyBody.compressedSiteSpace β X (Fin E.card)) ↦
+        ∏ j, χ (Equiv.piOptionEquivProd (x j)))
+    (⟪Ψ, Matrix.toEuclideanLin
+      (NormedSpace.exp ((u : ℂ) • labelEntropy
+        (subsystemPerm k (ManyBody.compressedSiteSpace β X (Fin E.card))
+          (ManyBody.exteriorRegion X Q)))) Ψ⟫_ℂ).re ≤
+      z⁻¹ ^ k *
+        (Matrix.piKronecker (fun _ : Fin k ↦ ManyBody.regionState Ω Q) *
+          NormedSpace.exp ((u : ℂ) •
+            labelEntropy (copyPerm (ManyBody.RegionConfig β Q) k))).trace.re := by
+  classical
+  dsimp only
+  rw [re_inner_exp_labelEntropy_compressedTypicalSiteState_prod β Ω X Q hXQ E k u]
+  have hsingle := Matrix.le_iff.mpr
+    (ManyBody.regionState_typicalPureState_le β Ω X E Q hXQ hz)
+  have htensor := Matrix.piKronecker_mono
+    (fun _ : Fin k ↦ ManyBody.regionState (ManyBody.typicalPureState β Ω X E) Q)
+    (fun _ : Fin k ↦
+      ((ManyBody.regionState_posSemidef X Ω).isHermitian.spectralRestrictionMass E)⁻¹ •
+        ManyBody.regionState Ω Q)
+    (fun _ ↦ ManyBody.regionState_posSemidef
+      Q (ManyBody.typicalPureState β Ω X E)) (fun _ ↦ hsingle)
+  have hscalar (c : ℝ) :
+      Matrix.piKronecker (fun _ : Fin k ↦ c • ManyBody.regionState Ω Q) =
+        c ^ k • Matrix.piKronecker (fun _ : Fin k ↦ ManyBody.regionState Ω Q) := by
+    ext x y
+    simp [Matrix.piKronecker_apply, Matrix.smul_apply,
+      RCLike.real_smul_eq_coe_mul, Finset.prod_mul_distrib]
+  rw [hscalar] at htensor
+  have hH : ((u : ℂ) •
+      labelEntropy (copyPerm (ManyBody.RegionConfig β Q) k)).IsHermitian :=
+    (isHermitian_labelObservable (copyPerm (ManyBody.RegionConfig β Q) k)
+      (fun l ↦ Real.log l.dim)).smul (by simp [IsSelfAdjoint])
+  have htrace := Matrix.PosSemidef.re_trace_mul_le_re_trace_mul
+    (Matrix.nonneg_iff_posSemidef.mp hH.isSelfAdjoint.exp_nonneg) htensor
+  simp only [Matrix.mul_smul, Matrix.trace_smul, Complex.smul_re, smul_eq_mul] at htrace
+  rw [Matrix.trace_mul_comm
+    (Matrix.piKronecker (fun _ : Fin k ↦
+      ManyBody.regionState (ManyBody.typicalPureState β Ω X E) Q)) _,
+    Matrix.trace_mul_comm
+      (Matrix.piKronecker (fun _ : Fin k ↦ ManyBody.regionState Ω Q)) _]
+  exact htrace
+
+end CompressedTypicalExponentialDomination
 
 /-- Three-factor Hölder for the actual nested/disjoint label observables.
 The trace weight need not be normalized or commute with the observables.
@@ -332,25 +458,12 @@ theorem exists_log_re_inner_replicaPinnedFactor_post_le
           ((Fintype.card (ManyBody.RegionConfig β Y) : ℝ) ^ 2 / 6) *
             Real.log ((k : ℝ) + 1) := by
   classical
-  obtain ⟨x, _⟩ : ∃ x, Ω x ≠ 0 := by
-    by_contra! h
-    have hzero : Ω = 0 := by
-      ext x
-      exact h x
-    simp only [hzero, norm_zero, zero_ne_one] at hΩ
+  obtain ⟨x⟩ := ManyBody.nonempty_config_of_norm_eq_one hΩ
   let : ∀ v, Nonempty (β v) := fun v ↦ ⟨x v⟩
-  have hE : E.Nonempty := Finset.nonempty_iff_ne_empty.mpr fun he ↦ by
-    simp [he, Matrix.IsHermitian.spectralRestrictionMass] at hz
-  let : Nonempty E := ⟨⟨Classical.choose hE, Classical.choose_spec hE⟩⟩
+  have hE : E.Nonempty := Matrix.IsHermitian.nonempty_of_spectralRestrictionMass_pos hz
+  let : Nonempty E := hE.coe_sort
   let : Nonempty (Fin E.card) := ⟨⟨0, Finset.card_pos.mpr hE⟩⟩
   let ι₀ := addedSiteSpace (addedSiteSpace β E) (Fin E.card)
-  let : ∀ v, Nonempty (ι₀ v) := fun v ↦ by
-    cases v with
-    | none => exact (inferInstance : Nonempty (Fin E.card))
-    | some v =>
-      cases v with
-      | none => exact (inferInstance : Nonempty E)
-      | some v => exact (inferInstance : Nonempty (β v))
   obtain ⟨C, hC, hweight⟩ := exists_replicaPinnedFactor_le_exp ι₀
     (show 0 < a / 2 from div_pos ha (by norm_num))
   refine ⟨C, hC, ?_⟩
@@ -362,15 +475,9 @@ theorem exists_log_re_inner_replicaPinnedFactor_post_le
   have hJ : Jᴴ * J = 1 := isIsometry_bellInsertion β X E (Fin E.card) k b hb
   have hextunion : ext (U ∪ Y) = ext U ∪ ext Y := by
     simp only [ext, Finset.union_sdiff_distrib, Finset.image_union]
-  have hextdisj : Disjoint (ext U) (ext Y) := by
-    apply Finset.disjoint_left.mpr
-    intro v hvU hvY
-    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hvU
-    obtain ⟨y, hy, hyu⟩ := Finset.mem_image.mp hvY
-    have hyu' : y = u := Option.some.inj (Option.some.inj hyu)
-    subst y
-    exact Finset.disjoint_left.mp hUY (Finset.mem_sdiff.mp hu).1
-      (Finset.mem_sdiff.mp hy).1
+  have hextdisj : Disjoint (ext U) (ext Y) :=
+    (Finset.disjoint_image ((Option.some_injective _).comp (Option.some_injective _))).2
+      (hUY.mono Finset.sdiff_subset Finset.sdiff_subset)
   let ρ := Matrix.vecMulVec (WithLp.ofLp p) (star (WithLp.ofLp p))
   have hρ : ρ.PosSemidef := Matrix.posSemidef_vecMulVec_self_star _
   let L := fun Q : Finset V ↦ labelEntropy (subsystemPerm k ι₀ (ext Q))
@@ -393,7 +500,7 @@ theorem exists_log_re_inner_replicaPinnedFactor_post_le
             labelEntropy (copyPerm (ManyBody.RegionConfig β Q) k))).trace.re := by
       have hpair : M Q v =
           (⟪p, Matrix.toEuclideanLin (NormedSpace.exp ((v : ℂ) • L Q)) p⟫_ℂ).re :=
-        (congrArg Complex.re (Entropy.inner_toEuclideanLin_eq_trace _ p)).symm
+        (congrArg Complex.re (Matrix.inner_toEuclideanLin_eq_trace _ p)).symm
       exact hpair.trans_le
         (re_inner_exp_labelEntropy_selectedBellPost_le β Ω X Q hXQ E hz k v)
     simpa only [S, neg_mul] using signed_moments_of_marginal_domination
@@ -432,7 +539,7 @@ theorem exists_log_re_inner_replicaPinnedFactor_post_le
     rw [EuclideanSpace.inner_eq_star_dotProduct, Matrix.toLpLin_apply, dotProduct_comm]
     exact hD.re_dotProduct_pos hpne
   apply (Real.log_le_iff_le_exp hpos).2
-  rw [Entropy.inner_toEuclideanLin_eq_trace]
+  rw [Matrix.inner_toEuclideanLin_eq_trace]
   convert hbound using 1
   rw [Real.rpow_def_of_pos (by positivity : 0 < (k : ℝ) + 2), ← Real.exp_add]
   congr 1

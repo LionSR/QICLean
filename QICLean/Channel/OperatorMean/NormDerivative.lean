@@ -3,9 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.OperatorMean.Defs
 import QICLean.Channel.OperatorMean.PathDerivative
 import QICLean.Analysis.FunctionalCalculus.ProjectionCfcUpperBound
 import QICLean.Analysis.Order.ProjectionQuadraticBound
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Calculus.SinhRatioFourier
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # The derivative of the filtered norm
@@ -33,6 +41,8 @@ It also contains the following results.
   `Matrix.Transport.log_filteredNormSq_le_of_rpow_floor`: filtered-norm bounds from scalar metric
   floors.
 -/
+
+@[expose] public section
 
 section NormDerivative
 
@@ -120,51 +130,6 @@ theorem integral_fourierWeight_mul_re_sum {κ : Type*} [Fintype κ] (z : κ → 
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-/-- The eigenvector unitary of a Hermitian matrix, as a matrix. -/
-noncomputable abbrev eigU {M : Matrix n n ℂ} (hM : M.IsHermitian) : Matrix n n ℂ :=
-  (hM.eigenvectorUnitary : Matrix n n ℂ)
-
-theorem star_eigU_mul {M : Matrix n n ℂ} (hM : M.IsHermitian) : star (eigU hM) * eigU hM = 1 :=
-  Unitary.coe_star_mul_self _
-
-theorem eigU_mul_star {M : Matrix n n ℂ} (hM : M.IsHermitian) : eigU hM * star (eigU hM) = 1 :=
-  Unitary.coe_mul_star_self _
-
-theorem cfc_eq_eigen {M : Matrix n n ℂ} (hM : M.IsHermitian) (f : ℝ → ℝ) :
-    cfc f M = eigU hM * diagonal (fun i => ((f (hM.eigenvalues i) : ℝ) : ℂ)) * star (eigU hM) := by
-  rw [hM.cfc_eq]; rfl
-
-theorem rpow_eq_eigen {M : Matrix n n ℂ} (hM : M.PosDef) (s : ℝ) :
-    M ^ s = eigU hM.isHermitian *
-      diagonal (fun i => ((hM.isHermitian.eigenvalues i ^ s : ℝ) : ℂ)) *
-        star (eigU hM.isHermitian) := by
-  rw [CFC.rpow_eq_cfc_real hM.posSemidef.nonneg, cfc_eq_eigen]
-
-theorem log_eq_eigen {M : Matrix n n ℂ} (hM : M.IsHermitian) :
-    CFC.log M = eigU hM * diagonal (fun i => ((Real.log (hM.eigenvalues i) : ℝ) : ℂ)) *
-      star (eigU hM) :=
-  cfc_eq_eigen hM _
-
-theorem imagPow_eq_eigen {M : Matrix n n ℂ} (hM : M.IsHermitian) (u : ℝ) :
-    imagPow M u = eigU hM *
-      diagonal (fun i => cexp (((-u : ℝ) : ℂ) * (I * (Real.log (hM.eigenvalues i) : ℂ)))) *
-        star (eigU hM) := by
-  have hUinv : (eigU hM)⁻¹ = star (eigU hM) := Matrix.inv_eq_left_inv (star_eigU_mul hM)
-  have hunit : IsUnit (eigU hM) := isUnit_iff_exists_inv.mpr ⟨_, eigU_mul_star hM⟩
-  rw [imagPow, hermitianUnitaryPath, log_eq_eigen hM]
-  have hsm : (-u : ℝ) • (I • (eigU hM *
-    diagonal (fun i => ((Real.log (hM.eigenvalues i) : ℝ) : ℂ)) *
-      star (eigU hM))) = eigU hM * diagonal (fun i => ((-u : ℝ) : ℂ) *
-        (I * (Real.log (hM.eigenvalues i) : ℂ))) * (eigU hM)⁻¹ := by
-    rw [hUinv]
-    have : diagonal (fun i => ((-u : ℝ) : ℂ) * (I * (Real.log (hM.eigenvalues i) : ℂ))) =
-        (-u : ℝ) • (I • diagonal (fun i => ((Real.log (hM.eigenvalues i) : ℝ) : ℂ))) := by
-      ext i j; simp only [diagonal_apply, Matrix.smul_apply]; split_ifs <;> simp [Complex.real_smul]
-    rw [this]
-    simp only [Matrix.mul_smul, Matrix.smul_mul]
-  rw [hsm, Matrix.exp_conj _ _ hunit, exp_diagonal, Pi.exp_def, hUinv]
-  simp only [← Complex.exp_eq_exp_ℂ]
-
 /-- A unitary preserves the sesquilinear pairing. -/
 theorem star_mulVec_dotProduct_mulVec_of_unitary {U : Matrix n n ℂ} (hU : star U * U = 1)
     (a b : n → ℂ) :
@@ -197,24 +162,29 @@ theorem quadForm_eigen {U K : Matrix n n ℂ} (hU : star U * U = 1) (e c : n →
 theorem quadForm_imagPow_eq_sum {M : Matrix n n ℂ} (hM : M.IsHermitian) (X : Matrix n n ℂ)
     (v : n → ℂ) (u : ℝ) :
     star (imagPow M u *ᵥ v) ⬝ᵥ (X *ᵥ (imagPow M u *ᵥ v)) =
-      ∑ k : n × n, (star ((star (eigU hM) *ᵥ v) k.1) * (star (eigU hM) * X * eigU hM) k.1 k.2 *
-        (star (eigU hM) *ᵥ v) k.2) *
+      ∑ k : n × n, (star ((star (hM.eigenvectorUnitary : Matrix n n ℂ) *ᵥ v) k.1) *
+        (star (hM.eigenvectorUnitary : Matrix n n ℂ) * X *
+          (hM.eigenvectorUnitary : Matrix n n ℂ)) k.1 k.2 *
+        (star (hM.eigenvectorUnitary : Matrix n n ℂ) *ᵥ v) k.2) *
           cexp (I * u *
             ((Real.log (hM.eigenvalues k.1) - Real.log (hM.eigenvalues k.2) : ℝ) : ℂ)) := by
-  have hUU' := eigU_mul_star hM
-  have hv : v = eigU hM *ᵥ (star (eigU hM) *ᵥ v) := by rw [mulVec_mulVec, hUU', one_mulVec]
-  have hX : X = eigU hM * (star (eigU hM) * X * eigU hM) * star (eigU hM) := by
+  set U := (hM.eigenvectorUnitary : Matrix n n ℂ)
+  have hUU : star U * U = 1 := Unitary.coe_star_mul_self _
+  have hUU' : U * star U = 1 := Unitary.coe_mul_star_self _
+  have hv : v = U *ᵥ (star U *ᵥ v) := by rw [mulVec_mulVec, hUU', one_mulVec]
+  have hX : X = U * (star U * X * U) * star U := by
     simp only [← Matrix.mul_assoc, hUU', Matrix.one_mul]
     rw [Matrix.mul_assoc, hUU', Matrix.mul_one]
   conv_lhs => rw [hv, hX]
-  rw [imagPow_eq_eigen hM u, quadForm_eigen (star_eigU_mul hM), ← Finset.sum_product']
+  rw [imagPow_eq_conjStarAlgAut hM u, Unitary.conjStarAlgAut_apply, quadForm_eigen hUU,
+    ← Finset.sum_product']
   refine Finset.sum_congr rfl fun k _ => ?_
-  have he : star (cexp (((-u : ℝ) : ℂ) * (I * (Real.log (hM.eigenvalues k.1) : ℂ)))) *
-      cexp (((-u : ℝ) : ℂ) * (I * (Real.log (hM.eigenvalues k.2) : ℂ))) =
+  have he : star (cexp (-(u : ℂ) * I * (Real.log (hM.eigenvalues k.1) : ℂ))) *
+      cexp (-(u : ℂ) * I * (Real.log (hM.eigenvalues k.2) : ℂ)) =
       cexp (I * u * ((Real.log (hM.eigenvalues k.1) - Real.log (hM.eigenvalues k.2) : ℝ) : ℂ)) := by
     rw [Complex.star_def, ← Complex.exp_conj, ← Complex.exp_add]
     congr 1
-    simp only [map_mul, Complex.conj_ofReal, Complex.conj_I]
+    simp only [map_mul, map_neg, Complex.conj_ofReal, Complex.conj_I]
     push_cast
     ring
   rw [← he]
@@ -246,7 +216,7 @@ theorem integrable_fourierWeight_mul_quadForm {M : Matrix n n ℂ} (hM : M.IsHer
 theorem filteredNormSq_eq {M : Matrix n n ℂ} (hM : M.PosDef) (pre : n → ℂ) :
     filteredNormSq M pre = (star pre ⬝ᵥ (M ^ (-(1 / 2) : ℝ) *ᵥ pre)).re := by
   unfold filteredNormSq filteredRaw
-  rw [star_mulVec, ← dotProduct_mulVec, mulVec_mulVec, (hM.rpow_isHermitian _).eq,
+  rw [star_mulVec, ← dotProduct_mulVec, mulVec_mulVec, (isHermitian_rpow _ _).eq,
     hM.rpow_mul_rpow]
   norm_num
 
@@ -348,29 +318,32 @@ theorem star_dotProduct_filteredVector {M : Matrix n n ℂ} (hM : M.PosDef) {pre
   rw [← Complex.ofReal_inv, ← Complex.ofReal_mul, ← Complex.ofReal_mul, ← mul_assoc,
     ← mul_inv, Real.mul_self_sqrt hN.le, inv_mul_cancel₀ hN.ne', Complex.ofReal_one]
 
-
 /-- Conjugating a sum `G' M G + G D G + G M G' = 0` into the eigenbasis of `M`. -/
 theorem relation_eigen {M G' D : Matrix n n ℂ} (hM : M.PosDef)
     (hrel : G' * M * M ^ (-(1 / 2) : ℝ) + M ^ (-(1 / 2) : ℝ) * D * M ^ (-(1 / 2) : ℝ) +
       M ^ (-(1 / 2) : ℝ) * M * G' = 0) (r t : n) :
-    (star (eigU hM.isHermitian) * G' * eigU hM.isHermitian) r t *
+    (star (hM.isHermitian.eigenvectorUnitary : Matrix n n ℂ) * G' *
+        (hM.isHermitian.eigenvectorUnitary : Matrix n n ℂ)) r t *
         (((hM.isHermitian.eigenvalues t ^ (1 / 2 : ℝ) : ℝ) : ℂ) +
           ((hM.isHermitian.eigenvalues r ^ (1 / 2 : ℝ) : ℝ) : ℂ)) =
       -(((hM.isHermitian.eigenvalues r ^ (-(1 / 2) : ℝ) : ℝ) : ℂ) *
-        (star (eigU hM.isHermitian) * D * eigU hM.isHermitian) r t *
+        (star (hM.isHermitian.eigenvectorUnitary : Matrix n n ℂ) * D *
+          (hM.isHermitian.eigenvectorUnitary : Matrix n n ℂ)) r t *
           ((hM.isHermitian.eigenvalues t ^ (-(1 / 2) : ℝ) : ℝ) : ℂ)) := by
-  set U := eigU hM.isHermitian
+  set U := (hM.isHermitian.eigenvectorUnitary : Matrix n n ℂ)
   set x := hM.isHermitian.eigenvalues
   have hx : ∀ i, 0 < x i := hM.eigenvalues_pos
-  have hUU : star U * U = 1 := star_eigU_mul _
-  have hUU' : U * star U = 1 := eigU_mul_star _
+  have hUU : star U * U = 1 := Unitary.coe_star_mul_self _
+  have hUU' : U * star U = 1 := Unitary.coe_mul_star_self _
   have hc : ∀ X : Matrix n n ℂ, star U * (U * X) = X := fun X => by
     rw [← Matrix.mul_assoc, hUU, Matrix.one_mul]
+  have hpow : ∀ s : ℝ, M ^ s = U * diagonal (fun i => ((x i ^ s : ℝ) : ℂ)) * star U := fun s => by
+    rw [CFC.rpow_eq_cfc_real hM.posSemidef.nonneg, hM.isHermitian.cfc_eq]; rfl
   have hMe : M = U * diagonal (fun i => ((x i : ℝ) : ℂ)) * star U := by
-    conv_lhs => rw [← hM.rpow_one, rpow_eq_eigen hM]
+    conv_lhs => rw [← hM.rpow_one, hpow]
     simp [x, U]
   have hGe : M ^ (-(1 / 2) : ℝ) = U * diagonal (fun i => ((x i ^ (-(1 / 2) : ℝ) : ℝ) : ℂ)) *
-      star U := rpow_eq_eigen hM _
+      star U := hpow _
   have hG'e : G' = U * (star U * G' * U) * star U := by
     simp only [← Matrix.mul_assoc, hUU', Matrix.one_mul]
     rw [Matrix.mul_assoc, hUU', Matrix.mul_one]
@@ -428,11 +401,11 @@ theorem hasDerivAt_neg_log_filteredNormSq_of_hasDerivAt {M : ℝ → Matrix n n 
   -- Spectral coordinates at `p`.
   set Mp := M p with hMp_def
   have hMp : Mp.PosDef := hM p
-  set U := eigU hMp.isHermitian
+  set U := (hMp.isHermitian.eigenvectorUnitary : Matrix n n ℂ)
   set x := hMp.isHermitian.eigenvalues
   have hx : ∀ i, 0 < x i := hMp.eigenvalues_pos
-  have hUU : star U * U = 1 := star_eigU_mul _
-  have hUU' : U * star U = 1 := eigU_mul_star _
+  have hUU : star U * U = 1 := Unitary.coe_star_mul_self _
+  have hUU' : U * star U = 1 := Unitary.coe_mul_star_self _
   have hc : ∀ X : Matrix n n ℂ, star U * (U * X) = X := fun X => by
     rw [← Matrix.mul_assoc, hUU, Matrix.one_mul]
   set N2 := filteredNormSq Mp pre
@@ -447,7 +420,7 @@ theorem hasDerivAt_neg_log_filteredNormSq_of_hasDerivAt {M : ℝ → Matrix n n 
     simp only [d, ← Matrix.mul_assoc, hUU', Matrix.one_mul]
     rw [Matrix.mul_assoc, hUU', Matrix.mul_one]
   have hpow : ∀ s : ℝ, Mp ^ s = U * diagonal (fun i => ((x i ^ s : ℝ) : ℂ)) * star U :=
-    fun s => rpow_eq_eigen hMp s
+    fun s => by rw [CFC.rpow_eq_cfc_real hMp.posSemidef.nonneg, hMp.isHermitian.cfc_eq]; rfl
   have hrel_e : ∀ r t, g r t * (((x t ^ (1 / 2 : ℝ) : ℝ) : ℂ) + ((x r ^ (1 / 2 : ℝ) : ℝ) : ℂ)) =
       -(((x r ^ (-(1 / 2) : ℝ) : ℝ) : ℂ) * d r t * ((x t ^ (-(1 / 2) : ℝ) : ℝ) : ℂ)) :=
     relation_eigen hMp hrel
@@ -480,14 +453,15 @@ theorem hasDerivAt_neg_log_filteredNormSq_of_hasDerivAt {M : ℝ → Matrix n n 
       ∑ k : n × n, (star (c k.1) * K k.1 k.2 * c k.2) *
         cexp (I * u * ((Real.log (x k.1) - Real.log (x k.2) : ℝ) : ℂ)) := by
     intro u
-    rw [imagPow_eq_eigen hMp.isHermitian u, hH, hv, quadForm_eigen hUU, ← Finset.sum_product']
+    rw [imagPow_eq_conjStarAlgAut hMp.isHermitian u, Unitary.conjStarAlgAut_apply, hH, hv,
+      quadForm_eigen hUU, ← Finset.sum_product']
     refine Finset.sum_congr rfl fun k _ => ?_
-    have he : star (cexp (((-u : ℝ) : ℂ) * (I * (Real.log (x k.1) : ℂ)))) *
-        cexp (((-u : ℝ) : ℂ) * (I * (Real.log (x k.2) : ℂ))) =
+    have he : star (cexp (-(u : ℂ) * I * (Real.log (x k.1) : ℂ))) *
+        cexp (-(u : ℂ) * I * (Real.log (x k.2) : ℂ)) =
         cexp (I * u * ((Real.log (x k.1) - Real.log (x k.2) : ℝ) : ℂ)) := by
       rw [Complex.star_def, ← Complex.exp_conj, ← Complex.exp_add]
       congr 1
-      simp only [map_mul, Complex.conj_ofReal, Complex.conj_I]
+      simp only [map_mul, map_neg, Complex.conj_ofReal, Complex.conj_I]
       push_cast
       ring
     rw [← he]
@@ -548,7 +522,6 @@ theorem filteredNormSq_le_of_scalar_floor {M : Matrix ι ι ℂ} (hM : M.PosDef)
       (hM.rpow_le_smul_one_of_scalar_floor hb (by norm_num : (-(1 / 2) : ℝ) ≤ 0) hfloor)
       pre
 
-
 /-- A polynomial scalar metric floor gives a logarithmic filtered-norm bound
 for every prevector of norm at most one, including the zero prevector.
 Auxiliary logarithmic estimate for OpenAI, `07-comparators.tex`, lines 603--621. -/
@@ -567,7 +540,7 @@ theorem log_filteredNormSq_le_of_rpow_floor {M : Matrix ι ι ℂ} (hM : M.PosDe
       congr 1
       ring
     have hpreSq : ‖(EuclideanSpace.equiv ι ℂ).symm pre‖ ^ 2 ≤ 1 := by
-      nlinarith [norm_nonneg ((EuclideanSpace.equiv ι ℂ).symm pre)]
+      nlinarith only [hpre, norm_nonneg ((EuclideanSpace.equiv ι ℂ).symm pre)]
     have hbound : filteredNormSq M pre ≤ x ^ (C / 2) := by
       simpa only [hscalar, mul_one] using
         (filteredNormSq_le_of_scalar_floor hM
@@ -576,7 +549,6 @@ theorem log_filteredNormSq_le_of_rpow_floor {M : Matrix ι ι ℂ} (hM : M.PosDe
             (Real.rpow_nonneg (le_trans zero_le_one hx) (-C)) (-(1 / 2) : ℝ)))
     simpa only [Real.log_rpow (zero_lt_one.trans_le hx)] using
       Real.log_le_log (filteredNormSq_pos hM hzero) hbound
-
 
 end Matrix.Transport
 

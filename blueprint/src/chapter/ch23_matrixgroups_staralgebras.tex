@@ -652,7 +652,7 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     \lean{Matrix.exists_unitary_conj_of_starAlgEquiv_matrix_between}
     \leanok
     \uses{def:rectangular_unitary_conjugation}
-    Let $I,J$ be nonempty finite coordinate sets and let
+    Let $I,J$ be finite coordinate sets and let
     $f:M_I(\C)\to M_J(\C)$ be a complex star-algebra
     isomorphism. Then $|I|=|J|$ and there is a unitary map
     $U:\C^I\to\C^J$ with
@@ -667,27 +667,12 @@ star-isomorphism between full matrix algebras on two coordinate sets.
 
 \begin{proof}
     \leanok
-    The algebra isomorphism is complex linear, so $|I|^2=|J|^2$ and
-    $|I|=|J|$. Choose an equivalence of the two coordinate sets and
-    transport $f$ to an automorphism of one full matrix algebra.
-    The unitary Skolem--Noether theorem implements that automorphism.
-    Let $\sigma:J\to I$ be the chosen equivalence, let $P_\sigma$ be its
-    permutation matrix, and let $W\in M_I(\C)$ be a unitary with
-    $P_\sigma^\dagger f(A)P_\sigma=WAW^\dagger$ for all $A$. Put
-    $U=P_\sigma W$. Since multiplication and adjoints respect the
-    reindexing,
-    \begin{align}
-        f(A)
-         & =P_\sigma WAW^\dagger P_\sigma^\dagger
-        =UAU^\dagger,
-         &
-        U^\dagger U
-         & =W^\dagger W=\Id_I,
-         &
-        UU^\dagger
-         & =P_\sigma P_\sigma^\dagger=\Id_J.
-        \label{eq:qca_full_matrix_spatial_transport}
-    \end{align}
+    Every algebra isomorphism between the algebras of linear endomorphisms of
+    two finite-dimensional spaces is conjugation by an invertible linear map, so
+    $f(A)=PAP^{-1}$ with $P:\C^I\to\C^J$ invertible and $|I|=|J|$. Since $f$
+    preserves adjoints, $P^\dagger P$ commutes with every matrix, so
+    $P^\dagger P=c\,\Id_I$ with $c>0$, and $U=c^{-1/2}P$ has the stated
+    properties.
 \end{proof}
 
 \section{Support algebras of tensor-product star-algebras}
@@ -1146,7 +1131,9 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
 
 \begin{theorem}[Abstract adjoint-preserving correction onto a full matrix algebra]
     \label{thm:abstract_star_upgrade_matrix}
-    \lean{StarAlgebra.exists_starAlgEquiv_of_algEquiv_matrix}
+    \lean{StarAlgebra.exists_starAlgEquiv_of_algEquiv_matrix,
+        Matrix.star_dotProduct_conjTranspose_mulVec,
+        Matrix.conjTranspose_vecMulVec_mul_mul_vecMulVec}
     \leanok
     \uses{def:matrix_innerAlgEquiv}
     Let $A$ be a unital complex $*$-algebra whose involution satisfies

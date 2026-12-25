@@ -3,14 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Plane
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Sites.PairSwap
+public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
 import QICLean.ManyBody.Hamiltonian.PlaneLocality
-import QICLean.ManyBody.Dynamics.SupportedGaussianIntegral
+import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
 import QICLean.ManyBody.Sites.ReplicaSwap
+import QICLean.ManyBody.Dynamics.CommutatorRecursion
+import QICLean.ManyBody.Sites.Twirl
 import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
-import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-import QICLean.ManyBody.Sites.Lattice.Plane
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-import QICLean.ManyBody.Sites.ConfigurationMap
 
 /-!
 # Localization of an operator on an arbitrary physical region
@@ -35,6 +40,8 @@ It also contains the following results.
 * OpenAI, *A two-dimensional area law from a global spectral gap*,
   September 24, 2026, Lemma 4.1, `eq:quasilocal-lr-ce`.
 -/
+
+@[expose] public section
 
 section RegionOperatorLocalization
 
@@ -164,24 +171,11 @@ theorem quasilocal_region_localization (q : ℕ) (hq : 1 ≤ q) (R : ℕ) (J : �
           hε y hy U (by simpa using hU)
             hUu).trans
         (Finset.sum_le_univ_sum_of_nonneg (fun _ ↦ by positivity))
-  have hτnorm : ‖ManyBody.heisenbergEvolution h.hamiltonian t A‖ = ‖A‖ :=
-    letI : NormedAlgebra ℚ (Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ) :=
-      .restrictScalars ℚ ℝ (Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ)
-    (CStarRing.norm_mul_mem_unitary
-      (NormedSpace.exp (t • (Complex.I • h.hamiltonian)) * A)
-      (NormedSpace.exp_mem_unitary_of_mem_skewAdjoint (skewAdjoint.smul_mem (-t) hK))).trans
-      (CStarRing.norm_mem_unitary_mul A
-        (NormedSpace.exp_mem_unitary_of_mem_skewAdjoint (skewAdjoint.smul_mem t hK)))
-  have hTwo : ‖ManyBody.heisenbergEvolution h.hamiltonian t A -
-      ManyBody.regionExpectation (graphNeighborhood (planeDomainGraph Λ) S l)
-          (ManyBody.heisenbergEvolution h.hamiltonian
-          t A)‖ ≤
-      ‖A‖ * 2 := by
-    refine (norm_sub_le _ _).trans ?_
-    refine (add_le_add le_rfl (ManyBody.norm_regionExpectation_le _)).trans ?_
-    simpa only [hτnorm, mul_two] using (le_refl (‖A‖ + ‖A‖))
   rw [mul_min_of_nonneg _ _ (norm_nonneg A)]
-  exact le_min hTwo hExp
+  refine le_min ((ManyBody.norm_sub_regionExpectation_le_two_mul_norm_sub _ _ 0
+    (zero_mem _)).trans_eq ?_) hExp
+  rw [sub_zero, ManyBody.norm_heisenbergEvolution
+    (ManyBody.Interaction.isHermitian_hamiltonian hh), mul_comm]
 
 /-- Localization on an arbitrary region, including an empty region or domain, with
 positive constants chosen before the domain, Hamiltonian, region and operator. It is the
@@ -407,16 +401,6 @@ theorem doubledHamiltonian_isHermitian {n : Type*} [DecidableEq n]
   simp only [Matrix.IsHermitian, doubledHamiltonian, Matrix.conjTranspose_add,
     Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one, hA.eq]
 
-/-- The doubling map is additive. -/
-private theorem doubledHamiltonian_sum {n ι : Type*} [DecidableEq n]
-    (s : Finset ι) (f : ι → Matrix n n ℂ) :
-    doubledHamiltonian (∑ i ∈ s, f i) = ∑ i ∈ s, doubledHamiltonian (f i) := by
-  let D : Matrix n n ℂ →ₗ[ℂ] Matrix (n × n) (n × n) ℂ :=
-    (Matrix.kroneckerBilinear (R := ℂ)).flip (1 : Matrix n n ℂ) +
-      Matrix.kroneckerBilinear (R := ℂ) (1 : Matrix n n ℂ)
-  change D (∑ i ∈ s, f i) = ∑ i ∈ s, D (f i)
-  exact map_sum D f s
-
 /-- **Only the crossing supports contribute to the partial-swap perturbation.** The difference
 between the doubled Hamiltonian and its conjugate by the swap on `A` is the sum of the
 corresponding differences for the terms whose support crosses `A`.
@@ -426,38 +410,9 @@ theorem pairSwapOp_conj_doubled_hamiltonian_sub_eq_sum_crossing (h : PlaneIntera
     let pr := Equiv.arrowProdEquivProdArrow ↥Λ (fun _ ↦ Fin q) fun _ ↦ Fin q
     let F := reindex pr pr (ManyBody.pairSwapOp A)
     F * doubledHamiltonian h.hamiltonian * Fᴴ - doubledHamiltonian h.hamiltonian =
-      ∑ X ∈ ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.1) A,
-        (F * doubledHamiltonian (h.term X) * Fᴴ - doubledHamiltonian (h.term X)) := by
-  classical
-  intro pr F
-  have hcancel (X : AdmissibleSupport Λ R)
-      (hX : X ∉ ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.1) A) :
-      F * doubledHamiltonian (h.term X) * Fᴴ - doubledHamiltonian (h.term X) = 0 := by
-    have hX : X.1 ⊆ A ∨ Disjoint X.1 A := by
-      simp only [ManyBody.crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and, not_and,
-        not_exists, not_not] at hX
-      by_cases hXA : ∃ v ∈ X.1, v ∈ A
-      · exact Or.inl fun v hv ↦ hX hXA v hv
-      · push Not at hXA
-        exact Or.inr (Finset.disjoint_left.mpr hXA)
-    -- on paired sites the exchange on `A` fixes a doubled term supported inside or outside `A`
-    have hfix : ManyBody.pairSwapOp A * reindex pr.symm pr.symm (doubledHamiltonian (h.term X)) *
-        (ManyBody.pairSwapOp A)ᴴ = reindex pr.symm pr.symm (doubledHamiltonian (h.term X)) :=
-      hX.elim (fun hs ↦ ManyBody.pairSwapOp_conj_doubled_of_subset hs (h.mem X))
-        (fun hs ↦ ManyBody.pairSwapOp_mul_mul_conjTranspose_of_disjoint hs
-          (ManyBody.reindex_doubledHamiltonian_mem_supportedOperators (h.mem X)))
-    have hY : doubledHamiltonian (h.term X) =
-        reindex pr pr (reindex pr.symm pr.symm (doubledHamiltonian (h.term X))) := by
-      rw [← reindex_symm, Equiv.apply_symm_apply]
-    rw [sub_eq_zero, hY]
-    conv_rhs => rw [← hfix]
-    simp only [F, reindex_apply, conjTranspose_submatrix, submatrix_mul_equiv]
-  have hsum : F * doubledHamiltonian h.hamiltonian * Fᴴ - doubledHamiltonian h.hamiltonian =
-      ∑ X, (F * doubledHamiltonian (h.term X) * Fᴴ - doubledHamiltonian (h.term X)) := by
-    rw [ManyBody.Interaction.hamiltonian, doubledHamiltonian_sum, Finset.mul_sum, Finset.sum_mul,
-      ← Finset.sum_sub_distrib]
-  rw [hsum]
-  exact (Finset.sum_subset (Finset.subset_univ _) fun X _ hX ↦ hcancel X hX).symm
+      ∑ X ∈ ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val) A,
+        (F * doubledHamiltonian (h.term X) * Fᴴ - doubledHamiltonian (h.term X)) :=
+  Interaction.pairSwapOp_conj_doubled_hamiltonian_sub_eq_sum_crossing h A
 
 end ManyBody.PlaneInteraction
 end

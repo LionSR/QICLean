@@ -3,16 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-import QICLean.ManyBody.Sites.Lattice.RectangleColumns
-import QICLean.ManyBody.Entropy.Typical.PlaneMarginalTails
-import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-import QICLean.ManyBody.Entropy.RegionEntropy
-import QICLean.ManyBody.Entropy.Filter.Optimizer
+module
+
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+public import QICLean.ManyBody.Sites.Lattice.RectangleColumns
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.Models
 import QICLean.ManyBody.Entropy.Filter.BufferDiscount
 import QICLean.Analysis.Real.HarmonicWeights
 import QICLean.Entropy.Surprisal.TailRadiusWeights
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+import Mathlib.Analysis.Complex.ExponentialBounds
+import QICLean.ManyBody.Sites.Lattice.SupportCounting
+import QICLean.Analysis.Real.WeightedCesaroMean
 
 /-!
 # Conditional entropy in a buffered rectangle
@@ -51,50 +53,39 @@ Moved from TNLean, `TNLean/Lattice/BufferedRectangleEntropy.lean`. Changes: name
   lines 258–568.
 -/
 
+@[expose] public section
+
 open Matrix
 open scoped Matrix.Norms.L2Operator
 
 namespace ManyBody
 
-/-- Shifting the index of a finite sum from `0, …, m-1` to `1, …, m`. -/
-theorem sum_range_succ_eq_sum_Icc {M : Type*} [AddCommMonoid M] (f : ℕ → M) (m : ℕ) :
-    ∑ j ∈ Finset.range m, f (j + 1) = ∑ j ∈ Finset.Icc 1 m, f j := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Finset.sum_range_succ, ih, Finset.sum_Icc_succ_top (by omega)]
-
 /-- The dimension `q^{|X|}` of an admissible support is at most `q^{v_R}`,
 `v_R = 1 + 2 R (R + 1)`. -/
 theorem supportDim_le {Λ : Finset (ℤ × ℤ)} {q R : ℕ} (hq : 1 ≤ q) (X : AdmissibleSupport Λ R) :
-    Entropy.supportDim (fun _ : ↥Λ ↦ q) X.1 ≤ q ^ (1 + 2 * R * (R + 1)) := by
+    Entropy.supportDim (fun _ : ↥Λ ↦ q) X.val ≤ q ^ (1 + 2 * R * (R + 1)) := by
   rw [Entropy.supportDim, Finset.prod_const]
   exact Nat.pow_le_pow_right hq (card_support_le_diamond (G := planeDomainGraph Λ) Subtype.val
-    Subtype.val_injective (fun _ _ ↦ latticeL1Distance_le_one_of_planeDomainGraph_adj) X.1 R X.2.2)
-
-/-- Every admissible support has positive Hilbert-space dimension when the local
-dimension is positive. -/
-theorem one_le_supportDim {Λ : Finset (ℤ × ℤ)} {q R : ℕ} (hq : 1 ≤ q)
-    (X : AdmissibleSupport Λ R) : 1 ≤ Entropy.supportDim (fun _ : ↥Λ ↦ q) X.1 :=
-  one_le_supportDim_const hq X.1
+    Subtype.val_injective (fun _ _ ↦ latticeL1Distance_le_one_of_planeDomainGraph_adj) X.val R
+      X.property.2)
 
 /-- The cut parameter of Lemma 3.1 grows at most linearly with the number of crossing
 supports: `ℬ ≤ 1 + |𝒞| log² (e q^{v_R})`. -/
 theorem cutLogBudget_le_card {Λ : Finset (ℤ × ℤ)} {q R : ℕ} (hq : 1 ≤ q)
     (Cr : Finset (AdmissibleSupport Λ R)) :
-    Entropy.cutLogBudget Cr (Entropy.supportDim (fun _ : ↥Λ ↦ q) ∘ fun X ↦ X.1) ≤
+    Entropy.cutLogBudget Cr (Entropy.supportDim (fun _ : ↥Λ ↦ q) ∘ fun X ↦ X.val) ≤
       1 + Cr.card * Real.log (Real.exp 1 * (q : ℝ) ^ (1 + 2 * R * (R + 1))) ^ 2 := by
   have hbound : ∀ X ∈ Cr,
-      Real.log (Real.exp 1 * ((Entropy.supportDim (fun _ : ↥Λ ↦ q) ∘ fun X ↦ X.1) X : ℝ)) ^ 2
+      Real.log (Real.exp 1 * ((Entropy.supportDim (fun _ : ↥Λ ↦ q) ∘ fun X ↦ X.val) X : ℝ)) ^ 2
         ≤ Real.log (Real.exp 1 * (q : ℝ) ^ (1 + 2 * R * (R + 1))) ^ 2 := by
     intro X _
-    have h1 : (1 : ℝ) ≤ Entropy.supportDim (fun _ : ↥Λ ↦ q) X.1 := by
-      exact_mod_cast one_le_supportDim hq X
-    have h2 : (Entropy.supportDim (fun _ : ↥Λ ↦ q) X.1 : ℝ) ≤
+    have h1 : (1 : ℝ) ≤ Entropy.supportDim (fun _ : ↥Λ ↦ q) X.val := by
+      exact_mod_cast one_le_supportDim_const hq X.val
+    have h2 : (Entropy.supportDim (fun _ : ↥Λ ↦ q) X.val : ℝ) ≤
         (q : ℝ) ^ (1 + 2 * R * (R + 1)) := by
       exact_mod_cast supportDim_le hq X
     have he : 1 ≤ Real.exp 1 := by nlinarith [Real.add_one_le_exp (1 : ℝ)]
-    have hl : 0 ≤ Real.log (Real.exp 1 * Entropy.supportDim (fun _ : ↥Λ ↦ q) X.1) :=
+    have hl : 0 ≤ Real.log (Real.exp 1 * Entropy.supportDim (fun _ : ↥Λ ↦ q) X.val) :=
       Real.log_nonneg (by nlinarith)
     simp only [Function.comp_apply]
     have := Real.log_le_log (by positivity) (mul_le_mul_of_nonneg_left h2 (Real.exp_pos 1).le)
@@ -107,12 +98,12 @@ theorem cutLogBudget_le_card {Λ : Finset (ℤ × ℤ)} {q R : ℕ} (hq : 1 ≤ 
 /-- The cut budget of a column interval of the rectangle `[0, L) × [0, w)` grows linearly with
 the width: `ℬ ≤ 1 + 2R 2^{2R(R+1)} w log² (e q^{1 + 2R(R+1)})`. -/
 theorem cutLogBudget_stripInterval_le {q : ℕ} (hq : 1 ≤ q) (L w R a b : ℕ) :
-    cutLogBudget (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.1) (fun _ ↦ q)
+    cutLogBudget (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.val) (fun _ ↦ q)
         (stripInterval L w a b) ≤
       1 + (stripCrossConst R * w : ℕ) *
         Real.log (Real.exp 1 * (q : ℝ) ^ (1 + 2 * R * (R + 1))) ^ 2 := by
   refine (cutLogBudget_le_card hq _).trans ?_
-  have hc : ((crossingTerms (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.1)
+  have hc : ((crossingTerms (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.val)
       (stripInterval L w a b)).card : ℝ) ≤ (stripCrossConst R * w : ℕ) := by
     exact_mod_cast card_crossingTerms_stripInterval_le L w R a b
   gcongr
@@ -137,6 +128,77 @@ theorem one_le_bufferBudgetConst (q R : ℕ) : 1 ≤ bufferBudgetConst q R := by
   linarith
 
 /-! ### The discount at fixed constants -/
+
+/-- The harmonic sum over the contours `2 r + (j + 1) (R + 1)`, `0 ≤ j < ⌊(C_pad - 1) r / (R + 1)⌋`,
+is at least `Zmin` once `(R + 3) e^{(R+1) Zmin} ≤ C_pad + 1`. -/
+private theorem le_sum_inv_contour {R Cpad r : ℕ} {Zmin : ℝ} (hr : 1 ≤ r) (hCR : R + 2 < Cpad)
+    (hCZ : (2 + ((R + 1 : ℕ) : ℝ)) * Real.exp ((R + 1 : ℕ) * Zmin) ≤ Cpad + 1) :
+    let D := R + 1
+    let m := (Cpad - 1) * r / D
+    Zmin ≤ ∑ j ∈ Finset.range m, 1 / (2 * (r : ℝ) + (j + 1) * D) := by
+  intro D m
+  have hD : 0 < D := Nat.succ_pos R
+  set Z : ℝ := ∑ j ∈ Finset.range m, 1 / (2 * (r : ℝ) + (j + 1) * D) with hZdef
+  have hlow := Entropy.log_div_le_sum_inv_contour_of_le (r := r) (D := D) (P := Cpad)
+    (by exact_mod_cast hr) (by exact_mod_cast hD) (by exact_mod_cast (by omega : 1 ≤ Cpad))
+    (m := m) (by
+      have h1 := Nat.lt_mul_div_succ ((Cpad - 1) * r) hD
+      have h3 : (((Cpad - 1) * r : ℕ) : ℝ) ≤ D * (m + 1) := by
+        exact_mod_cast h1.le
+      rw [Nat.cast_mul, Nat.cast_sub (by omega), Nat.cast_one] at h3
+      linarith)
+  have hsum : ∑ j ∈ Finset.Icc 1 m, 1 / (2 * (r : ℝ) + j * D) = Z := by
+    rw [WeightedCesaro.sum_Icc_one_eq_sum_range (fun j : ℕ ↦ 1 / (2 * (r : ℝ) + j * D))]
+    simp only [hZdef]; push_cast; rfl
+  rw [hsum] at hlow
+  refine le_trans ?_ hlow
+  have hDpos : (0 : ℝ) < D := by exact_mod_cast hD
+  rw [le_div_iff₀ hDpos]
+  have := Real.log_le_log (by positivity) hCZ
+  rw [Real.log_mul (by positivity) (by positivity), Real.log_exp] at this
+  rw [Real.log_div (by positivity) (by positivity)]
+  linarith
+
+/-- Budgets at most `K' c_j`, weighted by `a_j²` with `∑ c_j a_j² = 4 / Z ≤ 1`, sum to at most
+`C K'`. -/
+private theorem sum_budget_mul_sq_le {m : ℕ} {c a b : ℕ → ℝ} {C K' Z : ℝ} (hC : 0 ≤ C)
+    (hK' : 0 ≤ K') (hb : ∀ j < m, b j ≤ K' * c j)
+    (hcost : ∑ j ∈ Finset.range m, c j * a j ^ 2 = 4 / Z) (hcost1 : 4 / Z ≤ 1) :
+    ∑ j ∈ Finset.range m, C * b j * a j ^ 2 ≤ C * K' := by
+  have hterm : ∀ j ∈ Finset.range m, C * b j * a j ^ 2 ≤ C * K' * (c j * a j ^ 2) := by
+    intro j hj
+    have := hb j (Finset.mem_range.mp hj)
+    calc _ = C * (b j * a j ^ 2) := by ring
+      _ ≤ C * (K' * c j * a j ^ 2) := by gcongr
+      _ = _ := by ring
+  refine (Finset.sum_le_sum hterm).trans ?_
+  rw [← Finset.mul_sum, hcost]
+  exact mul_le_of_le_one_right (mul_nonneg hC hK') hcost1
+
+/-- The squared local dimensions of the terms crossing the cut of a region `Y`, each weighted by
+`J`, sum to at most the number of crossing terms times `q ^ (2 v_R) J`. -/
+private theorem sum_crossing_supportDim_sq_le {q R : ℕ} (hq : 1 ≤ q) {J : ℝ} (hJ : 0 ≤ J)
+    {Λ : Finset (ℤ × ℤ)} (Y : Finset (↥Λ)) :
+    ∑ i ∈ ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val) Y,
+        (Entropy.supportDim (fun _ : ↥Λ ↦ q) i.val : ℝ) ^ 2 * J ≤
+      (ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val) Y).card *
+        ((q : ℝ) ^ (2 * (1 + 2 * R * (R + 1))) * J) := by
+  rw [← nsmul_eq_mul]
+  refine Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ ?_
+  have h2 : (Entropy.supportDim (fun _ : ↥Λ ↦ q) i.val : ℝ) ≤
+      (q : ℝ) ^ (1 + 2 * R * (R + 1)) := by
+    exact_mod_cast supportDim_le hq i
+  have h0 : (0 : ℝ) ≤ Entropy.supportDim (fun _ : ↥Λ ↦ q) i.val := by positivity
+  calc (Entropy.supportDim (fun _ : ↥Λ ↦ q) i.val : ℝ) ^ 2 * J ≤
+      ((q : ℝ) ^ (1 + 2 * R * (R + 1))) ^ 2 * J :=
+        mul_le_mul_of_nonneg_right (pow_le_pow_left₀ h0 h2 2) hJ
+    _ = (q : ℝ) ^ (2 * (1 + 2 * R * (R + 1))) * J := by rw [← pow_mul, mul_comm _ 2]
+
+private theorem neg_mul_log_one_sub_half_le {Δ : ℝ} (hΔ : 0 < Δ) (m : ℕ) :
+    -((m : ℝ) * Real.log (1 - Δ / 2 / Δ)) ≤ m := by
+  have h12 : 1 - Δ / 2 / Δ = (2 : ℝ)⁻¹ := by field_simp; norm_num
+  rw [h12, Real.log_inv, mul_neg, neg_neg]
+  exact mul_le_of_le_one_right (Nat.cast_nonneg m) (by linarith [Real.log_two_lt_d9])
 
 /-- **Lemma 3.2 at explicit constants.** Let `Zmin ≥ 4` dominate the energy and tail
 thresholds, and let the padding `C_pad > R + 2` satisfy `(R + 3) e^{(R+1) Zmin} ≤ C_pad + 1`.
@@ -213,26 +275,7 @@ theorem condEntropy_le_initialBuffer_of_constants {q R : ℕ} (hq : 1 ≤ q) {J 
   set Z : ℝ := ∑ i ∈ Finset.range m, 1 / c i
   set a : ℕ → ℝ := Entropy.harmonicWeight (Finset.range m) c
   have hrange : (Finset.range m).Nonempty := Finset.nonempty_range_iff.mpr (by omega)
-  have hZ : Zmin ≤ Z := by
-    have hlow := Entropy.log_div_le_sum_inv_contour_of_le (r := r) (D := D) (P := Cpad)
-      (by exact_mod_cast hr) (by exact_mod_cast hD) (by exact_mod_cast (by omega : 1 ≤ Cpad))
-      (m := m) (by
-        have h1 := Nat.lt_mul_div_succ ((Cpad - 1) * r) hD
-        have h3 : (((Cpad - 1) * r : ℕ) : ℝ) ≤ D * (m + 1) := by
-          exact_mod_cast h1.le
-        rw [Nat.cast_mul, Nat.cast_sub (by omega), Nat.cast_one] at h3
-        linarith)
-    have hsum : ∑ j ∈ Finset.Icc 1 m, 1 / (2 * (r : ℝ) + j * D) = Z := by
-      rw [← sum_range_succ_eq_sum_Icc (fun j : ℕ ↦ 1 / (2 * (r : ℝ) + j * D))]
-      simp only [Z, c]; push_cast; rfl
-    rw [hsum] at hlow
-    refine le_trans ?_ hlow
-    have hDpos : (0 : ℝ) < D := by exact_mod_cast hD
-    rw [le_div_iff₀ hDpos]
-    have := Real.log_le_log (by positivity) hCZ
-    rw [Real.log_mul (by positivity) (by positivity), Real.log_exp] at this
-    rw [Real.log_div (by positivity) (by positivity)]
-    linarith
+  have hZ : Zmin ≤ Z := le_sum_inv_contour hr hCR hCZ
   have hZpos : 0 < Z := by linarith
   have ha_eq : ∀ j, a j = 2 / (Z * c j) := fun j ↦ rfl
   have hZ4' : 4 ≤ Z := hZ4.trans hZ
@@ -246,7 +289,7 @@ theorem condEntropy_le_initialBuffer_of_constants {q R : ℕ} (hq : 1 ≤ q) {J 
     Entropy.sum_mul_harmonicWeight_sq hrange fun j _ ↦ hcpos j
   have hcost1 : 4 / Z ≤ 1 := by rw [div_le_one hZpos]; linarith
   -- crossing budgets
-  set S : AdmissibleSupport Λ R → Finset (↥Λ) := fun X ↦ X.1
+  set S : AdmissibleSupport Λ R → Finset (↥Λ) := fun X ↦ X.val
   have hcross : ∀ j < m,
       ((ManyBody.crossingTerms S (X ∪ T j)).card : ℝ) ≤ K * c j := fun j hj ↦ by
     rw [hXT j hj]
@@ -303,7 +346,7 @@ theorem condEntropy_le_initialBuffer_of_constants {q R : ℕ} (hq : 1 ≤ q) {J 
         Splits (rectRegion A (Q₀.dilate (d k'))) (S i) → False := by
       intro k k' hkk hk' s1 s2
       refine not_splits_two_contours hsafe hRD₀ (d := d k) (d' := d k') ?_
-        ((Q₀.toFinset_dilate_mono (hdle k' hk')).trans hpad) i.2 s1 s2
+        ((Q₀.toFinset_dilate_mono (hdle k' hk')).trans hpad) i.property s1 s2
       have : (k + 1) * D + D ≤ (k' + 1) * D := by
         rw [← Nat.succ_mul]; exact Nat.mul_le_mul_right _ (by omega)
       simp only [d]; omega
@@ -314,24 +357,13 @@ theorem condEntropy_le_initialBuffer_of_constants {q R : ℕ} (hq : 1 ≤ q) {J 
   have hE : ∑ j ∈ Finset.range m, 4 * a j ^ 2 *
       ∑ i ∈ ManyBody.crossingTerms S (X ∪ T j),
         (Entropy.supportDim (fun _ : ↥Λ ↦ q) (S i) : ℝ) ^ 2 * J ≤ Δ / 2 := by
-    have hqJ : 0 ≤ (q : ℝ) ^ (2 * v) * J := by positivity
     have hterm : ∀ j ∈ Finset.range m, 4 * a j ^ 2 *
         ∑ i ∈ ManyBody.crossingTerms S (X ∪ T j),
           (Entropy.supportDim (fun _ : ↥Λ ↦ q) (S i) : ℝ) ^ 2 * J ≤
         4 * K * ((q : ℝ) ^ (2 * v) * J) * (c j * a j ^ 2) := by
       intro j hj
       have hj := Finset.mem_range.mp hj
-      have hsum : ∑ i ∈ ManyBody.crossingTerms S (X ∪ T j),
-          (Entropy.supportDim (fun _ : ↥Λ ↦ q) (S i) : ℝ) ^ 2 * J ≤
-          (ManyBody.crossingTerms S (X ∪ T j)).card * ((q : ℝ) ^ (2 * v) * J) := by
-        rw [← nsmul_eq_mul]
-        refine Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ ?_
-        have h2 : (Entropy.supportDim (fun _ : ↥Λ ↦ q) (S i) : ℝ) ≤ (q : ℝ) ^ v := by
-          exact_mod_cast supportDim_le hq i
-        have h0 : (0 : ℝ) ≤ Entropy.supportDim (fun _ : ↥Λ ↦ q) (S i) := by positivity
-        calc (Entropy.supportDim (fun _ : ↥Λ ↦ q) (S i) : ℝ) ^ 2 * J ≤
-            ((q : ℝ) ^ v) ^ 2 * J := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ h0 h2 2) hJ
-          _ = (q : ℝ) ^ (2 * v) * J := by rw [← pow_mul, mul_comm v 2]
+      have hsum := sum_crossing_supportDim_sq_le (Λ := Λ) (R := R) hq hJ (X ∪ T j)
       calc 4 * a j ^ 2 * ∑ i ∈ ManyBody.crossingTerms S (X ∪ T j),
             (Entropy.supportDim (fun _ : ↥Λ ↦ q) (S i) : ℝ) ^ 2 * J
           ≤ 4 * a j ^ 2 * ((ManyBody.crossingTerms S (X ∪ T j)).card *
@@ -341,7 +373,6 @@ theorem condEntropy_le_initialBuffer_of_constants {q R : ℕ} (hq : 1 ≤ q) {J 
         _ = _ := by ring
     refine (Finset.sum_le_sum hterm).trans ?_
     rw [← Finset.mul_sum, hcost]
-    have hnum : 0 ≤ 4 * K * ((q : ℝ) ^ (2 * v) * J) := by positivity
     have h1 : 32 * K * (q : ℝ) ^ (2 * v) * J ≤ Zmin * Δ := (div_le_iff₀ hΔ).mp hZE
     rw [mul_div_assoc', div_le_div_iff₀ hZpos two_pos]
     nlinarith
@@ -361,39 +392,14 @@ theorem condEntropy_le_initialBuffer_of_constants {q R : ℕ} (hq : 1 ≤ q) {J 
     hh hJ hhJ hsingle hΔ heig hgap (by linarith) hE hu hmass
     Finset.disjoint_sdiff hTbuf
   -- the error terms
-  have herr : ∑ j ∈ Finset.range m, 1024 * Real.exp 1 * (J / Δ) *
-      Entropy.cutLogBudget (ManyBody.crossingTerms S (X ∪ T j))
-        (Entropy.supportDim (fun _ : ↥Λ ↦ q) ∘ S) * a j ^ 2 ≤
-      1024 * Real.exp 1 * (J / Δ) * K' := by
-    have h0 : 0 ≤ 1024 * Real.exp 1 * (J / Δ) := by positivity
-    have hterm : ∀ j ∈ Finset.range m, 1024 * Real.exp 1 * (J / Δ) *
-        Entropy.cutLogBudget (ManyBody.crossingTerms S (X ∪ T j))
-          (Entropy.supportDim (fun _ : ↥Λ ↦ q) ∘ S) * a j ^ 2 ≤
-        1024 * Real.exp 1 * (J / Δ) * K' * (c j * a j ^ 2) := by
-      intro j hj
-      have := hB j (Finset.mem_range.mp hj)
-      calc _ = 1024 * Real.exp 1 * (J / Δ) * (Entropy.cutLogBudget
-              (ManyBody.crossingTerms S (X ∪ T j))
-              (Entropy.supportDim (fun _ : ↥Λ ↦ q) ∘ S) * a j ^ 2) := by ring
-        _ ≤ 1024 * Real.exp 1 * (J / Δ) * (K' * c j * a j ^ 2) := by gcongr
-        _ = _ := by ring
-    refine (Finset.sum_le_sum hterm).trans ?_
-    rw [← Finset.mul_sum, hcost]
-    have h0' : 0 ≤ 1024 * Real.exp 1 * (J / Δ) * K' := by positivity
-    calc 1024 * Real.exp 1 * (J / Δ) * K' * (4 / Z) ≤ 1024 * Real.exp 1 * (J / Δ) * K' * 1 :=
-          mul_le_mul_of_nonneg_left hcost1 h0'
-      _ = _ := mul_one _
+  have herr := sum_budget_mul_sq_le (C := 1024 * Real.exp 1 * (J / Δ)) (by positivity)
+    (zero_le_one.trans hK') hB hcost hcost1
   have hmr : (m : ℝ) ≤ Cpad * r := by
     have : m * D ≤ Cpad * r := hmD.trans (Nat.mul_le_mul_right _ (Nat.sub_le _ _))
     have : m ≤ Cpad * r := le_trans (Nat.le_mul_of_pos_right m hD) this
     exact_mod_cast this
-  have hlog : -((m : ℝ) * Real.log (1 - Δ / 2 / Δ)) ≤ Cpad * r := by
-    have h12 : 1 - Δ / 2 / Δ = (2 : ℝ)⁻¹ := by field_simp; norm_num
-    rw [h12, Real.log_inv, mul_neg, neg_neg]
-    have hlog2 : Real.log 2 ≤ 1 := by have := Real.log_two_lt_d9; linarith
-    have : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
-    have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-    nlinarith
+  have hlog : -((m : ℝ) * Real.log (1 - Δ / 2 / Δ)) ≤ Cpad * r :=
+    (neg_mul_log_one_sub_half_le hΔ m).trans hmr
   -- conclusion
   have hr1 : (1 : ℝ) ≤ r := by exact_mod_cast hr
   have hE1 : 0 ≤ 1024 * Real.exp 1 * (J / Δ) * K' := by positivity
@@ -402,7 +408,6 @@ theorem condEntropy_le_initialBuffer_of_constants {q R : ℕ} (hq : 1 ≤ q) {J 
   change 2 * (ManyBody.regionEntropy Ω (X ∪ Tbuf) - ManyBody.regionEntropy Ω Tbuf) ≤
     ManyBody.regionEntropy Ω X + _ - _ at key
   rw [sub_eq_add_neg] at key
-  have := add_le_add herr hlog
   linarith
 
 /-! ### The constants of Lemma 3.2 -/
@@ -520,7 +525,7 @@ theorem one_le_stripBudgetConst (q R : ℕ) : 1 ≤ stripBudgetConst q R := by
 /-- Uniform linear-width budget for every column interval. -/
 theorem cutLogBudget_stripInterval_le_mul {q w : ℕ} (hq : 1 ≤ q) (hw : 1 ≤ w)
     (L R a b : ℕ) :
-    ManyBody.cutLogBudget (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.1) (fun _ ↦ q)
+    ManyBody.cutLogBudget (fun X : AdmissibleSupport (rectangularDomain L w) R ↦ X.val) (fun _ ↦ q)
         (ManyBody.stripInterval L w a b) ≤
       stripBudgetConst q R * w := by
   have hw' : (1 : ℝ) ≤ w := by exact_mod_cast hw

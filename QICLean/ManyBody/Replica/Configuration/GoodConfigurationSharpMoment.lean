@@ -3,11 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Representation.TensorPower.CompatiblePhysicalLabel
+public import QICLean.ManyBody.Replica.Configuration.PhysicalSingletonDensity
+public import QICLean.Channel.Schmidt.SurprisalMoment
 import QICLean.ManyBody.Replica.Configuration.GoodConfigurationMergeMoment
-import QICLean.Analysis.Real.FiniteExponentialRetainedMass
-import QICLean.Representation.TensorPower.CompatiblePhysicalLabel
-import QICLean.ManyBody.Replica.Configuration.PhysicalSingletonDensity
+import QICLean.Analysis.Real.InformationResetScalar
 import QICLean.Representation.SchurWeyl.IidSchurSignedMoments
+import QICLean.Analysis.TraceInequality.WeightedTraceHolder
+import QICLean.ManyBody.Replica.Configuration.GoodConfigurationPairMarginal
 
 /-!
 # Conditional sharp moment of the actual good-copy density
@@ -24,6 +29,8 @@ lines 218–238 and 550–560, `comparator:signed-label-moments` and
 `comparator:component-inverse`, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section ReplicaGoodConfigurationSignedMoments
 
@@ -53,9 +60,6 @@ variable (Ω : ι 0 × (ι 1 × ι 2) → ℂ)
 variable (k : ℕ) (B : Finset (Fin k))
 variable (u : (Fin k → ι 0 × (ι 1 × ι 2)) ×
   ((Fin k → ι 3) × (Fin k → ι 4)) → ℂ)
-
-local instance goodSignedMoment_decidableEqConfig :
-    DecidableEq (Config Bᶜ.card ι) := Fintype.decidablePiFintype
 
 /-- A conditional one-copy surprisal bound gives both signed singleton
 moments in the same actual good density. The negative sign has coefficient
@@ -117,9 +121,6 @@ variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι 
 variable (Ω : ι 0 × (ι 1 × ι 2) → ℂ) (k : ℕ) (B : Finset (Fin k))
 variable (u : (Fin k → ι 0 × (ι 1 × ι 2)) ×
   ((Fin k → ι 3) × (Fin k → ι 4)) → ℂ)
-
-local instance goodSharpMoment_decidableEqConfig :
-    DecidableEq (Config Bᶜ.card ι) := Fintype.decidablePiFintype
 
 /-- Five actual component moments yield the sharp good-density bound.
 The original simultaneous copy symmetry and original marginal surprisal

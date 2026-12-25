@@ -3,12 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.Spectrum
-import Mathlib.Analysis.RCLike.Lemmas
-import Mathlib.Analysis.InnerProductSpace.JointEigenspace
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.RCLike.Lemmas
+public import QICLean.Spectral.LowEnergy.Basis.OffDiagonal
 import QICLean.Spectral.LowEnergy.Basis.SpectralSplit
+import Mathlib.Analysis.InnerProductSpace.Spectrum
+import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 
 /-!
 # A recursive basis with decaying matrix elements
@@ -28,16 +31,15 @@ Moved from TNLean (`e113e005`): `TNLean/Lattice/LowEnergyBasisRecursive.lean`,
 Changes: namespace `LowEnergyBasis`.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open scoped InnerProductSpace
 
 namespace LowEnergyBasis
 
-/-- Finite-dimensional complex inner product spaces are complete. -/
-local instance completeSpace_of_finiteDimensional {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] : CompleteSpace E :=
-  FiniteDimensional.completeSpace ℂ E
+attribute [local instance] completeSpace_of_finiteDimensional
 
 section DecayKernel
 
@@ -162,7 +164,7 @@ theorem graphDecayKernel_mul_le (G : SimpleGraph V) {γ : ℝ} (hγ : 0 ≤ γ) 
   simp only [graphDecayKernel, hij, hjl, hil, ↓reduceIte]
   rw [← Real.exp_add]
   apply Real.exp_le_exp.mpr
-  nlinarith [mul_le_mul_of_nonneg_left hreal hγ]
+  linarith [mul_le_mul_of_nonneg_left hreal hγ]
 
 /-- Taking square roots `n` times divides the graph exponential rate by `2^n`.
 Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 1695–1708, with the

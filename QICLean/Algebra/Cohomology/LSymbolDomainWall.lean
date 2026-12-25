@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Cohomology.CocycleCohomology
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+module
+
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+public import QICLean.Algebra.Cohomology.LSymbol
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Scalar permutation-cochain identities for domain walls
@@ -28,6 +32,8 @@ two-cochain `F : G × G → PermutationCochains.representation G X ℂˣ` with c
 - [arXiv:2405.00439](https://arxiv.org/abs/2405.00439) -- Garre-Rubio, Schuch,
   *Fractional domain wall statistics in spin chains with anomalous symmetries*
 -/
+
+@[expose] public section
 
 open ScalarCohomology
 
@@ -61,7 +67,6 @@ theorem prod_div_eq_inv_cyclicInvariant {F : G × G → representation G X ℂˣ
     have h' := congrArg Units.val h
     simp only [Units.val_mul] at h'
     simp only [Units.val_mul, Units.val_div_eq_div_val, Units.val_inv_eq_inv_val]
-    have h1 := (twoCochainEquiv.symm F (g • x) g (g ^ k)).ne_zero
     have h2 := (twoCochainEquiv.symm F x g (g ^ k)).ne_zero
     have h3 := (twoCochainEquiv.symm F x (g ^ k) g).ne_zero
     have h4 := (twoCochainEquiv.symm F x (g ^ (k + 1)) g).ne_zero

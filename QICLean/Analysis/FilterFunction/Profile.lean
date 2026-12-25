@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Complex.Liouville
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 # Cauchy estimates for the profile of a compactly supported spectral filter
@@ -24,6 +27,8 @@ section file `03-quasilocal.tex`, lines 160–184. The proof here is written fro
 the paper's unspecified constants `η_p` and `c_p` are made explicit as `1 / (12 p)` and
 `1 / 2`.
 -/
+
+@[expose] public section
 
 open Complex Metric
 open scoped Nat
@@ -82,11 +87,11 @@ theorem half_le_re_inv_pow {p : ℕ} (hp : 1 ≤ p) {a : ℂ} (ha : ‖a - 1‖ 
   have hup : (1 + ε) ^ p ≤ 4 / 3 := by
     have hprod : (1 + ε) ^ p * (1 - ε) ^ p ≤ 1 := by
       rw [← mul_pow]
-      exact pow_le_one₀ (by nlinarith) (by nlinarith)
+      exact pow_le_one₀ (by nlinarith only [hpε, hε1]) (by nlinarith only [hε0])
     have h34 : (0 : ℝ) < (1 - ε) ^ p := by linarith
     by_contra hcon
     push Not at hcon
-    nlinarith
+    nlinarith only [hbern, hprod, hcon]
   -- `‖a^p - 1‖ ≤ 1/3` via the geometric sum.
   have hgeom : ‖a ^ p - 1‖ ≤ 1 / 3 := by
     rw [← geom_sum_mul, norm_mul]
@@ -111,7 +116,7 @@ theorem half_le_re_inv_pow {p : ℕ} (hp : 1 ≤ p) {a : ℂ} (ha : ‖a - 1‖ 
   have hdiff : ‖(a ^ p)⁻¹ - 1‖ ≤ 4 / 9 := by
     have : (a ^ p)⁻¹ - 1 = (1 - a ^ p) / a ^ p := by field_simp
     rw [this, norm_div, norm_sub_rev, div_le_iff₀ (by linarith)]
-    nlinarith
+    linarith
   have hre := Complex.re_le_norm (1 - (a ^ p)⁻¹)
   rw [norm_sub_rev] at hre
   simp only [Complex.sub_re, Complex.one_re] at hre
@@ -121,7 +126,6 @@ theorem half_le_re_inv_pow {p : ℕ} (hp : 1 ≤ p) {a : ℂ} (ha : ‖a - 1‖ 
 noncomputable def diskFactor (p : ℕ) : ℝ := 1 / (12 * p)
 
 theorem diskFactor_pos {p : ℕ} (hp : 1 ≤ p) : 0 < diskFactor p := by
-  have : (0 : ℝ) < p := by exact_mod_cast hp
   unfold diskFactor; positivity
 
 /-- On the disk `|z - u| ≤ η_p (1 - u²)`, the factor `(1 - z²) / (1 - u²)` is within
@@ -130,14 +134,14 @@ theorem norm_div_sub_one_le {p : ℕ} (hp : 1 ≤ p) {u : ℝ} (hu : |u| < 1) {z
     (hz : z ∈ closedBall (u : ℂ) (diskFactor p * (1 - u ^ 2))) :
     ‖(1 - z ^ 2) / ((1 - u ^ 2 : ℝ) : ℂ) - 1‖ ≤ 1 / (4 * p) := by
   have hpR : (1 : ℝ) ≤ p := by exact_mod_cast hp
-  have hw : 0 < 1 - u ^ 2 := by nlinarith [abs_nonneg u, sq_abs u]
+  have hw : 0 < 1 - u ^ 2 := by nlinarith only [hu, abs_nonneg u, sq_abs u]
   have hw1 : 1 - u ^ 2 ≤ 1 := by nlinarith
   have hη := diskFactor_pos hp
   have hη1 : diskFactor p ≤ 1 / 12 := by
     unfold diskFactor
     rw [div_le_div_iff₀ (by positivity) (by norm_num)]; linarith
   rw [mem_closedBall, dist_eq_norm] at hz
-  have hr1 : diskFactor p * (1 - u ^ 2) ≤ 1 := by nlinarith
+  have hr1 : diskFactor p * (1 - u ^ 2) ≤ 1 := by nlinarith only [hη, hη1]
   have hwC : ((1 - u ^ 2 : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hw.ne'
   have hid : (1 - z ^ 2) / ((1 - u ^ 2 : ℝ) : ℂ) - 1 =
       ((u : ℂ) - z) * ((u : ℂ) + z) / ((1 - u ^ 2 : ℝ) : ℂ) := by
@@ -172,7 +176,7 @@ theorem re_inv_pow_one_sub_sq_ge {p : ℕ} (hp : 1 ≤ p) {u : ℝ} (hu : |u| < 
   · rw [hza, mul_pow, mul_inv, ← Complex.ofReal_pow, ← Complex.ofReal_inv,
       Complex.re_ofReal_mul]
     have : 0 < ((1 - u ^ 2) ^ p)⁻¹ := by positivity
-    nlinarith
+    nlinarith only [hre, this]
   · intro h0
     rw [hza, mul_eq_zero] at h0
     rcases h0 with h0 | h0
@@ -223,7 +227,7 @@ theorem norm_iteratedDeriv_profile_le {p : ℕ} (hp : 1 ≤ p) {u : ℝ} (hu : |
   have hw : 0 < 1 - u ^ 2 := by nlinarith [abs_nonneg u, sq_abs u]
   have hpR : (0 : ℝ) < p := by exact_mod_cast hp
   refine (norm_iteratedDeriv_profile_le_cauchy hp hu n).trans ?_
-  set w := 1 - u ^ 2 with hwdef
+  set w := 1 - u ^ 2
   set s := (w ^ p)⁻¹ with hs
   have hs0 : 0 ≤ s := by positivity
   have hkey := pow_mul_exp_neg_half_le hs0 k
@@ -235,8 +239,6 @@ theorem norm_iteratedDeriv_profile_le {p : ℕ} (hp : 1 ≤ p) {u : ℝ} (hu : |
     rw [this, mul_inv, ← mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ hw.ne'), one_mul]
   have hη : diskFactor p = (12 * (p : ℝ))⁻¹ := by unfold diskFactor; rw [one_div]
   rw [div_eq_mul_inv, mul_pow, mul_inv, hwn, hη, inv_pow, inv_inv]
-  have hn0 : (0 : ℝ) ≤ n ! := by positivity
-  have hwk : 0 ≤ w ^ (p * k - n) := by positivity
   calc (n ! : ℝ) * (Real.exp 1 * Real.exp (-(s / 2))) * ((12 * p) ^ n * (w ^ (p * k - n) * s ^ k))
       = n ! * Real.exp 1 * (12 * p) ^ n * w ^ (p * k - n) * (s ^ k * Real.exp (-(s / 2))) := by
         ring

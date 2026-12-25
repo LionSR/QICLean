@@ -3,7 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Entanglement.FiniteCopyDistillability
+public import QICLean.Circuit.Model.BipartiteCircuit
 import QICLean.Circuit.Model.LOCCRecurrence
+import QICLean.Algebra.Kronecker.KroneckerSandwich
+import QICLean.Channel.Dilation.Stinespring
+import QICLean.Channel.Entanglement.TwoQubitDistillability
 
 /-!
 # Operational LOCC distillability and equivalence with finite-copy distillability
@@ -22,7 +29,7 @@ This module formalizes the operational distillability equivalence of:
 Combining the constructive postselected finite-round LOCC purification protocol of
 `QICLean.Circuit.Model.LOCCRecurrence` with an adaptive repeat-until-success circuit on
 `Circuit (Geometry.sites Bool) KrausGate`, the pure-target Fuchs–van de Graaf bound
-(`Matrix.rectangularTraceNorm_sub_omegaProj_le_two_sqrt`), and topological closure
+(`Matrix.traceNorm_sub_omegaProj_le_two_sqrt`), and topological closure
 (`IsBipartiteLOCCClosure`, `IsSeparableTPChannelClosure`), we prove that for every bipartite
 density matrix, finite-copy distillability (`QuantumInfo.IsFiniteCopyDistillable`) is equivalent
 to operational distillability (`QuantumCircuit.IsOperationallyDistillable`) across all four
@@ -47,6 +54,8 @@ protocol classes: finite-round LOCC, its closure, separable TP channels, and the
   `QuantumCircuit.distillableEntanglement_eq_zero_of_isFiniteCopyUndistillable` —
   undistillability and zero asymptotic rate consequences.
 -/
+
+@[expose] public section
 
 open Filter Matrix ManyBody QuantumInfo Topology
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker NNReal ENNReal
@@ -126,82 +135,37 @@ private theorem zeroTwoQubitState_posSemidef : zeroTwoQubitState.PosSemidef := b
 private theorem trace_zeroTwoQubitState : zeroTwoQubitState.trace = 1 := by
   simp [zeroTwoQubitState]
 
-private def discardRightCircuit (A B C D : Type)
+/-- Trace-preserving local partial-trace circuit discarding the right-hand registers `C` and `D`. -/
+def discardRightBipartiteCircuit (A B C D : Type)
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D] :
     Circuit (Geometry.sites Bool) KrausGate
       (bipartiteBasis (A × C) (B × D)) (bipartiteBasis A B) :=
   Circuit.ofLayer (bipartiteOnsiteLayer (KrausFamily.traceRight A C) (KrausFamily.traceRight B D))
 
-private theorem forall_isTP_discardRightCircuit (A B C D : Type)
+theorem forall_isTP_discardRightBipartiteCircuit (A B C D : Type)
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D] :
-    (discardRightCircuit A B C D).Forall KrausGate.ev KrausFamily.IsTP :=
+    (discardRightBipartiteCircuit A B C D).Forall KrausGate.ev KrausFamily.IsTP :=
   ⟨forall_isTP_bipartiteOnsiteLayer KrausFamily.isTP_traceRight KrausFamily.isTP_traceRight,
     fun _ ↦ trivial⟩
 
-private theorem toSeparableOperation_map_discardRightCircuit {A B C D : Type}
+theorem toSeparableOperation_map_discardRightBipartiteCircuit {A B C D : Type}
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D]
     (σ : Matrix (A × B) (A × B) ℂ) (τ : Matrix (C × D) (C × D) ℂ) :
-    ((discardRightCircuit A B C D).toSeparableOperation KrausGate.ev).map
+    ((discardRightBipartiteCircuit A B C D).toSeparableOperation KrausGate.ev).map
         (bipartiteTensor σ τ) = τ.trace • σ := by
-  let L := bipartiteOnsiteLayer (KrausFamily.traceRight A C) (KrausFamily.traceRight B D)
-  let e := bipartiteOnsiteIndexEquiv (KrausFamily.traceRight A C) (KrausFamily.traceRight B D)
-  change ((discardRightCircuit A B C D).toSeparableOperation KrausGate.ev :
-    SeparableOperation (A × C) (B × D) A B).map (bipartiteTensor σ τ) = _
-  rw [SeparableOperation.map_apply]
-  change (∑ q : Σ i : L.Index, Unit, _) = _
-  rw [Fintype.sum_sigma]
-  simp only [Fintype.sum_unique]
-  rw [← e.symm.sum_comp, Fintype.sum_prod_type]
+  rw [discardRightBipartiteCircuit, toSeparableOperation_map_bipartiteOnsiteLayer]
   ext ⟨a, b⟩ ⟨a', b'⟩
   simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.trace, Matrix.diag,
     Fintype.sum_prod_type, Finset.sum_mul]
   refine Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun d _ ↦ ?_
-  have hA : ((discardRightCircuit A B C D).partyKraus KrausGate.ev ⟨e.symm (c, d), ()⟩ false :
-      Matrix A (A × C) ℂ) = (KrausFamily.traceRight A C).op c := by
-    change (1 : Matrix A A ℂ) *
-      (L.siteKraus KrausGate.ev (e.symm (c, d)) false : Matrix A (A × C) ℂ) = _
-    rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_false]
-    simp [e]
-  have hB : ((discardRightCircuit A B C D).partyKraus KrausGate.ev ⟨e.symm (c, d), ()⟩ true :
-      Matrix B (B × D) ℂ) = (KrausFamily.traceRight B D).op d := by
-    change (1 : Matrix B B ℂ) *
-      (L.siteKraus KrausGate.ev (e.symm (c, d)) true : Matrix B (B × D) ℂ) = _
-    rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_true]
-    simp [e]
-  change ((((discardRightCircuit A B C D).partyKraus KrausGate.ev ⟨e.symm (c, d), ()⟩ false :
-        Matrix A (A × C) ℂ) ⊗ₖ
-      ((discardRightCircuit A B C D).partyKraus KrausGate.ev ⟨e.symm (c, d), ()⟩ true :
-        Matrix B (B × D) ℂ)) *
-      bipartiteTensor σ τ *
-      (((discardRightCircuit A B C D).partyKraus KrausGate.ev ⟨e.symm (c, d), ()⟩ false :
-        Matrix A (A × C) ℂ) ⊗ₖ
-      ((discardRightCircuit A B C D).partyKraus KrausGate.ev ⟨e.symm (c, d), ()⟩ true :
-        Matrix B (B × D) ℂ))ᴴ)
-      (a, b) (a', b') = _
-  rw [hA, hB]
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply,
-    Matrix.basisInclusion, Matrix.submatrix_apply, Matrix.one_apply, id_eq,
-    Function.Embedding.sectL_apply]
-  rw [Finset.sum_eq_single ((a', c), (b', d))]
-  · rw [Finset.sum_eq_single ((a, c), (b, d))]
-    · simp [bipartiteTensor_apply]; ring
-    · rintro ⟨⟨pA, pC⟩, ⟨pB, pD⟩⟩ _ hp
-      by_cases h1 : (pA, pC) = (a, c)
-      · by_cases h2 : (pB, pD) = (b, d)
-        · exact absurd (Prod.ext h1 h2) hp
-        · simp [h2]
-      · simp [h1]
-    · simp
-  · rintro ⟨⟨qA, qC⟩, ⟨qB, qD⟩⟩ _ hq
-    by_cases h1 : (qA, qC) = (a', c)
-    · by_cases h2 : (qB, qD) = (b', d)
-      · exact absurd (Prod.ext h1 h2) hq
-      · simp [h2]
-    · simp [h1]
-  · simp
+  rw [Matrix.kronecker_singleCol_sandwich_apply _ _ (fun x ↦ (x, c)) (fun y ↦ (y, d))
+    (fun _ ↦ 1) (fun _ ↦ 1)
+    (fun x p ↦ by simp [Matrix.basisInclusion, Matrix.one_apply])
+    (fun y q ↦ by simp [Matrix.basisInclusion, Matrix.one_apply])]
+  simp [bipartiteTensor_apply]; ring
 
 private def discardLeftCircuit (A B C D : Type)
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
@@ -209,13 +173,14 @@ private def discardLeftCircuit (A B C D : Type)
     Circuit (Geometry.sites Bool) KrausGate
       (bipartiteBasis (A × C) (B × D)) (bipartiteBasis C D) :=
   (bipartiteReindexCircuit (Equiv.prodComm A C) (Equiv.prodComm B D)).comp
-    (discardRightCircuit C D A B)
+    (discardRightBipartiteCircuit C D A B)
 
 private theorem forall_isTP_discardLeftCircuit (A B C D : Type)
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D] :
     (discardLeftCircuit A B C D).Forall KrausGate.ev KrausFamily.IsTP :=
-  (forall_isTP_bipartiteReindexCircuit _ _).comp _ (forall_isTP_discardRightCircuit C D A B)
+  (forall_isTP_bipartiteReindexCircuit _ _).comp _ (forall_isTP_discardRightBipartiteCircuit
+    C D A B)
 
 private theorem toSeparableOperation_map_discardLeftCircuit {A B C D : Type}
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
@@ -232,25 +197,17 @@ private theorem toSeparableOperation_map_discardLeftCircuit {A B C D : Type}
       bipartiteTensor τ σ := by
     ext ⟨⟨c, a⟩, ⟨d, b⟩⟩ ⟨⟨c', a'⟩, ⟨d', b'⟩⟩
     simp [bipartiteTensor_apply, mul_comm]
-  rw [hsub, toSeparableOperation_map_discardRightCircuit]
+  rw [hsub, toSeparableOperation_map_discardRightBipartiteCircuit]
 
 private def prepareZeroFromEmpty (A B : Type)
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B] :
     Circuit (Geometry.sites Bool) KrausGate
       (bipartiteBasis (Fin 0 → A) (Fin 0 → B)) (bipartiteBasis (Fin 2) (Fin 2)) :=
-  let eA : (Fin 0 → A) ≃ PUnit :=
-    { toFun := fun _ ↦ PUnit.unit
-      invFun := fun _ i ↦ Fin.elim0 i
-      left_inv := fun _ ↦ funext fun i ↦ Fin.elim0 i
-      right_inv := fun _ ↦ rfl }
-  let eB : (Fin 0 → B) ≃ PUnit :=
-    { toFun := fun _ ↦ PUnit.unit
-      invFun := fun _ i ↦ Fin.elim0 i
-      left_inv := fun _ ↦ funext fun i ↦ Fin.elim0 i
-      right_inv := fun _ ↦ rfl }
   Circuit.ofLayer (bipartiteOnsiteLayer
-    ((KrausFamily.prepare (0 : Fin 2)).reindex eA (Equiv.refl _))
-    ((KrausFamily.prepare (0 : Fin 2)).reindex eB (Equiv.refl _)))
+    ((KrausFamily.prepare (0 : Fin 2)).reindex
+      (Equiv.ofUnique (Fin 0 → A) PUnit) (Equiv.refl _))
+    ((KrausFamily.prepare (0 : Fin 2)).reindex
+      (Equiv.ofUnique (Fin 0 → B) PUnit) (Equiv.refl _)))
 
 private theorem forall_isTP_prepareZeroFromEmpty (A B : Type)
     [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B] :
@@ -264,98 +221,22 @@ private theorem toSeparableOperation_map_prepareZeroFromEmpty {A B : Type}
     (ρ : Matrix (A × B) (A × B) ℂ) :
     ((prepareZeroFromEmpty A B).toSeparableOperation KrausGate.ev).map (bipartiteCopies 0 ρ) =
       zeroTwoQubitState := by
-  let eA : (Fin 0 → A) ≃ PUnit :=
-    { toFun := fun _ ↦ PUnit.unit
-      invFun := fun _ i ↦ Fin.elim0 i
-      left_inv := fun _ ↦ funext fun i ↦ Fin.elim0 i
-      right_inv := fun _ ↦ rfl }
-  let eB : (Fin 0 → B) ≃ PUnit :=
-    { toFun := fun _ ↦ PUnit.unit
-      invFun := fun _ i ↦ Fin.elim0 i
-      left_inv := fun _ ↦ funext fun i ↦ Fin.elim0 i
-      right_inv := fun _ ↦ rfl }
-  let L := bipartiteOnsiteLayer
-    ((KrausFamily.prepare (0 : Fin 2)).reindex eA (Equiv.refl _))
-    ((KrausFamily.prepare (0 : Fin 2)).reindex eB (Equiv.refl _))
-  let e : (prepareZeroFromEmpty A B).Index ≃ Unit :=
-    ((Equiv.sigmaEquivProd L.Index PUnit).trans (Equiv.prodPUnit L.Index)).trans
-      ((bipartiteOnsiteIndexEquiv
-        ((KrausFamily.prepare (0 : Fin 2)).reindex eA (Equiv.refl _))
-        ((KrausFamily.prepare (0 : Fin 2)).reindex eB (Equiv.refl _))).trans
-        (Equiv.prodPUnit Unit))
-  let q0 : (prepareZeroFromEmpty A B).Index := e.symm ()
-  change ((prepareZeroFromEmpty A B).toSeparableOperation KrausGate.ev :
-    SeparableOperation (Fin 0 → A) (Fin 0 → B) (Fin 2) (Fin 2)).map (bipartiteCopies 0 ρ) = _
-  rw [SeparableOperation.map_apply]
-  change ∑ q : (prepareZeroFromEmpty A B).Index, _ = _
-  rw [Finset.sum_eq_single q0]
-  · ext ⟨i, j⟩ ⟨k, l⟩
-    have hA : ((prepareZeroFromEmpty A B).partyKraus KrausGate.ev q0 false :
-        Matrix (Fin 2) (Fin 0 → A) ℂ) =
-        Matrix.of fun r (_ : Fin 0 → A) ↦ if r = 0 then 1 else 0 := by
-      change (1 : Matrix (Fin 2) (Fin 2) ℂ) *
-        (L.siteKraus KrausGate.ev q0.1 false : Matrix (Fin 2) (Fin 0 → A) ℂ) = _
-      rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_false]
-      ext r x
-      simp [KrausFamily.prepare, KrausFamily.single, KrausFamily.reindex, Matrix.single_apply,
-        Matrix.submatrix_apply, eq_comm]
-    have hB : ((prepareZeroFromEmpty A B).partyKraus KrausGate.ev q0 true :
-        Matrix (Fin 2) (Fin 0 → B) ℂ) =
-        Matrix.of fun r (_ : Fin 0 → B) ↦ if r = 0 then 1 else 0 := by
-      change (1 : Matrix (Fin 2) (Fin 2) ℂ) *
-        (L.siteKraus KrausGate.ev q0.1 true : Matrix (Fin 2) (Fin 0 → B) ℂ) = _
-      rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_true]
-      ext r x
-      simp [KrausFamily.prepare, KrausFamily.single, KrausFamily.reindex, Matrix.single_apply,
-        Matrix.submatrix_apply, eq_comm]
-    change ((((prepareZeroFromEmpty A B).partyKraus KrausGate.ev q0 false :
-          Matrix (Fin 2) (Fin 0 → A) ℂ) ⊗ₖ
-        ((prepareZeroFromEmpty A B).partyKraus KrausGate.ev q0 true :
-          Matrix (Fin 2) (Fin 0 → B) ℂ)) * bipartiteCopies 0 ρ *
-        (((prepareZeroFromEmpty A B).partyKraus KrausGate.ev q0 false :
-          Matrix (Fin 2) (Fin 0 → A) ℂ) ⊗ₖ
-        ((prepareZeroFromEmpty A B).partyKraus KrausGate.ev q0 true :
-          Matrix (Fin 2) (Fin 0 → B) ℂ))ᴴ) (i, j) (k, l) = _
-    rw [hA, hB]
-    let u0 : (Fin 0 → A) × (Fin 0 → B) := (Fin.elim0, Fin.elim0)
-    have huniq_u : ∀ u : (Fin 0 → A) × (Fin 0 → B), u = u0 := fun ⟨f, g⟩ ↦
-      Prod.ext (funext fun x ↦ Fin.elim0 x) (funext fun x ↦ Fin.elim0 x)
-    simp only [Matrix.mul_apply]
-    rw [Finset.sum_eq_single u0 (fun u _ hu ↦ absurd (huniq_u u) hu) (by simp)]
-    rw [Finset.sum_eq_single u0 (fun u _ hu ↦ absurd (huniq_u u) hu) (by simp)]
-    have hcopy0 : bipartiteCopies 0 ρ u0 u0 = 1 := by
-      change bipartiteCopies 0 ρ (Fin.elim0, Fin.elim0) (Fin.elim0, Fin.elim0) = 1
-      simp [bipartiteCopies_apply]
-    rw [hcopy0]
-    simp only [Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply, Matrix.of_apply,
-      zeroTwoQubitState, Matrix.single_apply, Prod.mk.injEq]
-    fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;> simp
-  · intro q _ hq
-    exact absurd (e.injective (Subsingleton.elim (e q) (e q0))) hq
-  · simp
+  rw [prepareZeroFromEmpty, toSeparableOperation_map_bipartiteOnsiteLayer]
+  refine (Fintype.sum_unique (ι := Unit) _).trans ((Fintype.sum_unique (ι := Unit) _).trans ?_)
+  have hcopy (u v : (Fin 0 → A) × (Fin 0 → B)) : bipartiteCopies 0 ρ u v = 1 :=
+    (bipartiteCopies_apply 0 ρ u.1 v.1 u.2 v.2).trans (Fin.prod_univ_zero _)
+  ext ⟨i, j⟩ ⟨k, l⟩
+  simp only [Matrix.mul_apply, hcopy, mul_one, Matrix.conjTranspose_apply,
+    Matrix.kroneckerMap_apply, zeroTwoQubitState, KrausFamily.reindex, KrausFamily.prepare,
+    KrausFamily.single, Matrix.submatrix_apply, Matrix.single_apply, Prod.mk.injEq]
+  fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;> simp
 
+private theorem succ_mul_eq_add (R M : ℕ) : (R + 1) * M = M + R * M := by ring
+
+/-- Separates the first of `R + 1` blocks of `M` copies from the others. -/
 private def splitFirstBlockEquiv (R M : ℕ) (X : Type) :
     (Fin ((R + 1) * M) → X) ≃ (Fin M → X) × (Fin (R * M) → X) :=
-  let h : (R + 1) * M = M + R * M := by ring
-  (castCopiesEquiv h X).trans
-    { toFun := fun f ↦ (fun i ↦ f (Fin.castAdd (R * M) i), fun j ↦ f (Fin.natAdd M j))
-      invFun := fun p k ↦
-        if hk : (k : ℕ) < M then p.1 ⟨k, hk⟩
-        else p.2 ⟨k - M, by omega⟩
-      left_inv := fun f ↦ by
-        funext k
-        by_cases hk : (k : ℕ) < M
-        · simp [hk]
-        · simp only [hk, ↓reduceDIte]
-          congr 1
-          ext
-          dsimp
-          omega
-      right_inv := fun ⟨p1, p2⟩ ↦ by
-        refine Prod.ext (funext fun i ↦ ?_) (funext fun j ↦ ?_)
-        · simp [i.isLt]
-        · have hnot : ¬ (M + (j : ℕ) < M) := by omega
-          simp [hnot] }
+  (castCopiesEquiv (succ_mul_eq_add R M) X).trans (splitAddCopiesEquiv M (R * M) X)
 
 private theorem bipartiteCopies_splitFirstBlock {A B : Type} (R M : ℕ)
     (ρ : Matrix (A × B) (A × B) ℂ) :
@@ -363,17 +244,9 @@ private theorem bipartiteCopies_splitFirstBlock {A B : Type} (R M : ℕ)
         (Equiv.prodCongr (splitFirstBlockEquiv R M A).symm (splitFirstBlockEquiv R M B).symm)
         (Equiv.prodCongr (splitFirstBlockEquiv R M A).symm (splitFirstBlockEquiv R M B).symm) =
       bipartiteTensor (bipartiteCopies M ρ) (bipartiteCopies (R * M) ρ) := by
-  have h : (R + 1) * M = M + R * M := by ring
-  ext ⟨⟨x1A, x2A⟩, ⟨x1B, x2B⟩⟩ ⟨⟨y1A, y2A⟩, ⟨y1B, y2B⟩⟩
-  simp only [Matrix.submatrix_apply, Equiv.prodCongr_apply, Prod.map_apply,
-    bipartiteCopies_apply, bipartiteTensor_apply]
-  rw [← (finCongr h).symm.prod_comp, Fin.prod_univ_add]
-  congr 1
-  · refine Finset.prod_congr rfl fun i _ ↦ ?_
-    simp [splitFirstBlockEquiv, castCopiesEquiv, i.isLt]
-  · refine Finset.prod_congr rfl fun j _ ↦ ?_
-    have hnot : ¬ (M + (j : ℕ) < M) := by omega
-    simp [splitFirstBlockEquiv, castCopiesEquiv, hnot]
+  rw [← bipartiteCopies_submatrix_splitAdd_symm,
+    ← bipartiteCopies_submatrix_cast_symm (succ_mul_eq_add R M)]
+  rfl
 
 /-- Adaptive repeat-until-success finite-round LOCC circuit running `circ` up to `R` times on
 independent blocks of `M` copies, halting upon the first outcome satisfying `succ`. -/
@@ -396,7 +269,7 @@ private noncomputable def repeatUntilSuccess {A B : Type}
           (bipartiteBasis (Fin 2) (Fin 2)) :=
       fun q ↦
         if succ (bipartiteTensorRightIndexEquiv circ (Fin (R * M) → A) (Fin (R * M) → B) q) then
-          discardRightCircuit (Fin 2) (Fin 2) (Fin (R * M) → A) (Fin (R * M) → B)
+          discardRightBipartiteCircuit (Fin 2) (Fin 2) (Fin (R * M) → A) (Fin (R * M) → B)
         else
           (discardLeftCircuit (Fin 2) (Fin 2) (Fin (R * M) → A) (Fin (R * M) → B)).comp
             (repeatUntilSuccess circ succ R)
@@ -416,7 +289,7 @@ private theorem forall_isTP_repeatUntilSuccess {A B : Type}
     refine (forall_isTP_bipartiteReindexCircuit _ _).comp _
       ((forall_isTP_bipartiteTensorRight hTP).append KrausGate.ev fun q ↦ ?_)
     split_ifs
-    · exact forall_isTP_discardRightCircuit _ _ _ _
+    · exact forall_isTP_discardRightBipartiteCircuit _ _ _ _
     · exact (forall_isTP_discardLeftCircuit _ _ _ _).comp _ ih
 
 private theorem toSeparableOperation_map_repeatUntilSuccess {A B : Type}
@@ -450,78 +323,30 @@ private theorem toSeparableOperation_map_repeatUntilSuccess {A B : Type}
   | zero =>
     dsimp only [repeatUntilSuccess]
     rw [toSeparableOperation_map_comp, toSeparableOperation_map_bipartiteReindexCircuit]
-    have hsub :
-        (bipartiteCopies (0 * M) ρ).submatrix
-          (Equiv.prodCongr (castCopiesEquiv (zero_mul M) A).symm
-            (castCopiesEquiv (zero_mul M) B).symm)
-          (Equiv.prodCongr (castCopiesEquiv (zero_mul M) A).symm
-            (castCopiesEquiv (zero_mul M) B).symm) = bipartiteCopies 0 ρ := by
-      rw [bipartiteCopies_cast_eq_submatrix (zero_mul M) ρ]
-      ext ⟨xA, xB⟩ ⟨yA, yB⟩; simp
-    rw [hsub, toSeparableOperation_map_prepareZeroFromEmpty]
+    rw [bipartiteCopies_submatrix_cast_symm, toSeparableOperation_map_prepareZeroFromEmpty]
     simp
   | succ R ih =>
     dsimp only [repeatUntilSuccess]
     rw [toSeparableOperation_map_comp, toSeparableOperation_map_bipartiteReindexCircuit,
       bipartiteCopies_splitFirstBlock, toSeparableOperation_map_append]
     set firstBlock := bipartiteTensorRight circ (Fin (R * M) → A) (Fin (R * M) → B)
-    let eIdx := bipartiteTensorRightIndexEquiv circ (Fin (R * M) → A) (Fin (R * M) → B)
-    have hbranch : ∀ q : firstBlock.Index,
-        ((if succ (eIdx q) then
-              discardRightCircuit (Fin 2) (Fin 2) (Fin (R * M) → A) (Fin (R * M) → B)
-            else
-              (discardLeftCircuit (Fin 2) (Fin 2) (Fin (R * M) → A) (Fin (R * M) → B)).comp
-                (repeatUntilSuccess circ succ R)).toSeparableOperation KrausGate.ev).map
-          (((firstBlock.partyKraus KrausGate.ev q false :
-                Matrix (Fin 2 × (Fin (R * M) → A)) ((Fin M → A) × (Fin (R * M) → A)) ℂ) ⊗ₖ
-              (firstBlock.partyKraus KrausGate.ev q true :
-                Matrix (Fin 2 × (Fin (R * M) → B)) ((Fin M → B) × (Fin (R * M) → B)) ℂ)) *
-            bipartiteTensor (bipartiteCopies M ρ) (bipartiteCopies (R * M) ρ) *
-            ((firstBlock.partyKraus KrausGate.ev q false :
-                Matrix (Fin 2 × (Fin (R * M) → A)) ((Fin M → A) × (Fin (R * M) → A)) ℂ) ⊗ₖ
-              (firstBlock.partyKraus KrausGate.ev q true :
-                Matrix (Fin 2 × (Fin (R * M) → B)) ((Fin M → B) × (Fin (R * M) → B)) ℂ))ᴴ) =
-        if succ (eIdx q) then
-          br (eIdx q)
-        else
-          (br (eIdx q)).trace •
-            ((repeatUntilSuccess circ succ R).toSeparableOperation KrausGate.ev).map
-              (bipartiteCopies (R * M) ρ) := by
-      intro q
-      rw [branchMap_bipartiteTensorRight]
+    set eIdx := bipartiteTensorRightIndexEquiv circ (Fin (R * M) → A) (Fin (R * M) → B)
+    refine Eq.trans (b := ∑ q : firstBlock.Index,
+        if succ (eIdx q) then br (eIdx q)
+        else (br (eIdx q)).trace •
+          ((repeatUntilSuccess circ succ R).toSeparableOperation KrausGate.ev).map
+            (bipartiteCopies (R * M) ρ)) (Finset.sum_congr rfl fun q _ ↦ ?_) ?_
+    · rw [branchMap_bipartiteTensorRight]
       by_cases hq : succ (eIdx q)
       · simp only [hq, ↓reduceIte]
-        rw [toSeparableOperation_map_discardRightCircuit, trace_bipartiteCopies_eq_one _ hρtr,
-          one_smul]
+        rw [toSeparableOperation_map_discardRightBipartiteCircuit,
+          trace_bipartiteCopies_eq_one _ hρtr, one_smul]
       · simp only [hq, ↓reduceIte]
         rw [toSeparableOperation_map_comp, toSeparableOperation_map_discardLeftCircuit,
           LinearMap.map_smul]
-    refine Eq.trans (Finset.sum_congr rfl fun q _ ↦ hbranch q) ?_
     rw [← eIdx.symm.sum_comp]
     simp only [Equiv.apply_symm_apply]
-    rw [← Finset.sum_filter_add_sum_filter_not Finset.univ succ]
-    have hsucc_sum :
-        (∑ x ∈ Finset.univ.filter succ,
-          if succ x then br x
-          else (br x).trace •
-            ((repeatUntilSuccess circ succ R).toSeparableOperation KrausGate.ev).map
-              (bipartiteCopies (R * M) ρ)) =
-        ∑ x with succ x, br x := by
-      refine Finset.sum_congr rfl fun x hx ↦ ?_
-      simp only [(Finset.mem_filter.mp hx).2, ↓reduceIte]
-    have hfail_sum :
-        (∑ x ∈ Finset.univ.filter (fun x ↦ ¬ succ x),
-          if succ x then br x
-          else (br x).trace •
-            ((repeatUntilSuccess circ succ R).toSeparableOperation KrausGate.ev).map
-              (bipartiteCopies (R * M) ρ)) =
-        (∑ x with ¬ succ x, br x).trace •
-          ((repeatUntilSuccess circ succ R).toSeparableOperation KrausGate.ev).map
-            (bipartiteCopies (R * M) ρ) := by
-      rw [Matrix.trace_sum, Finset.sum_smul]
-      refine Finset.sum_congr rfl fun x hx ↦ ?_
-      simp only [(Finset.mem_filter.mp hx).2, ↓reduceIte]
-    rw [hsucc_sum, hfail_sum]
+    rw [Finset.sum_ite, ← Finset.sum_smul, ← Matrix.trace_sum]
     have hfail_tr : (∑ x with ¬ succ x, br x).trace = ((1 - p : ℝ) : ℂ) := by
       have hsum_all : (∑ x with succ x, br x) + (∑ x with ¬ succ x, br x) =
           (circ.toSeparableOperation KrausGate.ev :
@@ -566,7 +391,7 @@ private theorem exists_twoQubit_finiteRoundLOCC_traceNorm_lt_of_isFiniteCopyDist
         (C : Circuit (Geometry.sites Bool) KrausGate
           (bipartiteBasis (Fin M → A) (Fin M → B)) (bipartiteBasis (Fin 2) (Fin 2))),
         C.Forall KrausGate.ev KrausFamily.IsTP ∧
-        Matrix.rectangularTraceNorm
+        Matrix.traceNorm
           ((C.toSeparableOperation KrausGate.ev).map (bipartiteCopies M ρ) -
             Matrix.omegaProj 2) < ε := by
   obtain ⟨N, hN_dist⟩ := hdist
@@ -576,11 +401,11 @@ private theorem exists_twoQubit_finiteRoundLOCC_traceNorm_lt_of_isFiniteCopyDist
   have hδ_le_half : δ ≤ 1 / 2 := min_le_right _ _
   have hδ_le_eps : δ ≤ ε / 4 := min_le_left _ _
   set c : ℝ := 1 - δ ^ 2
-  have hc : c < 1 := by nlinarith [sq_pos_of_pos hδ_pos]
+  have hc : c < 1 := by linarith [sq_pos_of_pos hδ_pos]
   obtain ⟨M, hM, circ, succ, decSucc, p, f, hTP, hp_pos, hp_le, hf_gt, hf_le, hsucc⟩ :=
     exists_finiteRoundLOCC_isotropic_gt_of_isNDistillable hρ hρtr hN_dist hc
   have hf_pos : 0 < f := by
-    have : (0 : ℝ) < 1 - δ ^ 2 := by nlinarith
+    have : (0 : ℝ) < 1 - δ ^ 2 := by nlinarith only [hδ_pos, hδ_le_half]
     linarith
   have hq_nonneg : 0 ≤ 1 - p := by linarith
   have hq_lt_one : 1 - p < 1 := by linarith
@@ -630,7 +455,7 @@ private theorem exists_twoQubit_finiteRoundLOCC_traceNorm_lt_of_isFiniteCopyDist
   have hsqrt_le : Real.sqrt (1 - Matrix.maxEntangledOverlap 2 out) ≤ δ := by
     rw [← Real.sqrt_sq hδ_pos.le]
     exact Real.sqrt_le_sqrt h1sub_lt.le
-  have hfvg := Matrix.rectangularTraceNorm_sub_omegaProj_le_two_sqrt (d := 2) (by decide)
+  have hfvg := Matrix.traceNorm_sub_omegaProj_le_two_sqrt (d := 2) (by decide)
     hout_psd hout_tr
   linarith
 
@@ -643,52 +468,44 @@ private theorem isSeparableTPChannelClosure_comp_separableOperation
     {D : SeparableOperation Am Bm Aout Bout} (hD : D.IsTP) :
     IsSeparableTPChannelClosure (D.map.comp Φ) := by
   obtain ⟨Ψ, hΨsep, htend⟩ := hΦ
-  have hcontD : Continuous (D.map :
-      Matrix (Am × Bm) (Am × Bm) ℂ → Matrix (Aout × Bout) (Aout × Bout) ℂ) := by
-    refine continuous_matrix fun p q ↦ ?_
-    have hentry : ∀ X, D.map X p q = ∑ i : D.Index, ∑ u, ∑ v,
-        (D.left i ⊗ₖ D.right i) p u * X u v * (D.left i ⊗ₖ D.right i)ᴴ v q := by
-      intro X
-      simp only [SeparableOperation.map_apply, Matrix.sum_apply, Matrix.mul_apply, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
-    simp_rw [hentry]
-    refine continuous_finsetSum _ fun i _ ↦ continuous_finsetSum _ fun u _ ↦ ?_
-    refine continuous_finsetSum _ fun v _ ↦ ?_
-    have hentry_cont : Continuous (fun X : Matrix (Am × Bm) (Am × Bm) ℂ ↦ X u v) :=
-      continuous_apply_apply u v
-    exact (continuous_const.mul hentry_cont).mul continuous_const
-  refine ⟨fun m ↦ D.map.comp (Ψ m), fun m ↦ ?_, fun X ↦ (hcontD.tendsto _).comp (htend X)⟩
+  refine ⟨fun m ↦ D.map.comp (Ψ m), fun m ↦ ?_, fun X ↦
+    (D.map.continuous_of_finiteDimensional.tendsto _).comp (htend X)⟩
   obtain ⟨S, hSTP, hSmap⟩ := hΨsep m
   have hcompTP : (D.comp S).IsTP := by
-    rw [SeparableOperation.IsTP, KrausFamily.isTP_iff_effect_eq_one, KrausFamily.effect]
-    change (∑ ij : D.Index × S.Index,
-      ((D.left ij.1 * S.left ij.2) ⊗ₖ (D.right ij.1 * S.right ij.2))ᴴ *
-        ((D.left ij.1 * S.left ij.2) ⊗ₖ (D.right ij.1 * S.right ij.2))) = 1
-    rw [Fintype.sum_prod_type, Finset.sum_comm]
-    have hD' : ∑ i : D.Index, (D.left i ⊗ₖ D.right i)ᴴ * (D.left i ⊗ₖ D.right i) = 1 := hD
-    have hS' : ∑ j : S.Index, (S.left j ⊗ₖ S.right j)ᴴ * (S.left j ⊗ₖ S.right j) = 1 := hSTP
-    have hsum : ∀ j : S.Index,
-        (∑ i : D.Index,
-          ((D.left i * S.left j) ⊗ₖ (D.right i * S.right j))ᴴ *
-            ((D.left i * S.left j) ⊗ₖ (D.right i * S.right j))) =
-          (S.left j ⊗ₖ S.right j)ᴴ * (S.left j ⊗ₖ S.right j) := by
-      intro j
-      simp_rw [Matrix.mul_kronecker_mul, Matrix.conjTranspose_mul, Matrix.mul_assoc]
-      rw [← Matrix.mul_sum]
-      have hmid :
-          (∑ i : D.Index,
-            (D.left i ⊗ₖ D.right i)ᴴ * ((D.left i ⊗ₖ D.right i) * (S.left j ⊗ₖ S.right j))) =
-            (∑ i : D.Index, (D.left i ⊗ₖ D.right i)ᴴ * (D.left i ⊗ₖ D.right i)) *
-              (S.left j ⊗ₖ S.right j) := by
-        rw [Matrix.sum_mul]
-        refine Finset.sum_congr rfl fun i _ ↦ (Matrix.mul_assoc _ _ _).symm
-      rw [hmid, hD', Matrix.one_mul]
-    simp_rw [hsum]
-    exact hS'
+    have hD' := KrausFamily.isTP_iff_effect_eq_one.mp hD
+    rw [SeparableOperation.IsTP, KrausFamily.isTP_iff_effect_eq_one,
+      ← KrausFamily.isTP_iff_effect_eq_one.mp hSTP]
+    simp only [KrausFamily.effect] at hD' ⊢
+    refine (Fintype.sum_prod_type_right _).trans (Finset.sum_congr rfl fun j _ ↦ ?_)
+    simp only [SeparableOperation.toKrausFamily_comp_op, Matrix.conjTranspose_mul,
+      Matrix.mul_assoc]
+    rw [← Matrix.mul_sum]
+    simp only [← Matrix.mul_assoc _ _ (S.toKrausFamily.op j)]
+    rw [← Matrix.sum_mul]
+    exact congrArg ((S.toKrausFamily.op j)ᴴ * ·)
+      ((congrArg (· * S.toKrausFamily.op j) hD').trans (Matrix.one_mul _))
   refine ⟨D.comp S, hcompTP, ?_⟩
   apply LinearMap.ext
   intro X
   rw [LinearMap.comp_apply, ← hSmap, SeparableOperation.map_comp]
+
+/-- A channel in the closure of the separable channels that turns finitely many copies of `ρ`
+into at least one Bell pair with trace-norm error below `1 / 2` witnesses finite-copy
+distillability: keep one of the pairs. -/
+private theorem isFiniteCopyDistillable_of_traceNorm_sub_bellPairTarget_lt_half
+    {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+    {ρ : Matrix (A × B) (A × B) ℂ} (hρ : ρ.IsHermitian) (hρtr : ρ.trace = 1)
+    {n k : ℕ} (hn : 0 < n) (hk : 1 ≤ k)
+    {Φ : BipartiteSuperoperator (Fin n → A) (Fin n → B) (Fin k → Fin 2) (Fin k → Fin 2)}
+    (hΦ : IsSeparableTPChannelClosure Φ)
+    (herr : Matrix.traceNorm (Φ (bipartiteCopies n ρ) - bellPairTarget k) < 1 / 2) :
+    IsFiniteCopyDistillable ρ := by
+  refine isFiniteCopyDistillable_of_exists_closure_bellOverlap_gt_half hρ hρtr hn
+    (isSeparableTPChannelClosure_comp_separableOperation hΦ (isTP_keepFirstBellPair hk)) ?_
+  rw [LinearMap.comp_apply]
+  linarith [traceNorm_keepFirstBellPair_sub_omegaProj_le hk (Φ (bipartiteCopies n ρ)),
+    Matrix.one_sub_traceNorm_le_maxEntangledOverlap (d := 2) (by decide)
+      ((keepFirstBellPair hk).map (Φ (bipartiteCopies n ρ)))]
 
 /-- **Constructive finite-round LOCC distillability from finite-copy distillability
 (DCLB 2000; Lewenstein et al. 2000, Thm. 6; Piroli–Styliaris–Cirac 2021).**
@@ -712,11 +529,11 @@ theorem isOperationallyDistillable_isBipartiteFiniteRoundLOCC_of_isFiniteCopyDis
     ext ⟨xA, xB⟩ ⟨yA, yB⟩
     simp
   have hC1_err :
-      Matrix.rectangularTraceNorm
+      Matrix.traceNorm
           (((C.comp R1).toSeparableOperation KrausGate.ev).map (bipartiteCopies M ρ) -
             bellPairTarget 1) < ε := by
     rw [toSeparableOperation_map_comp, ← hR1_omega, ← map_sub]
-    have hle := (R1.isTP_toSeparableOperation KrausGate.ev hR1TP).rectangularTraceNorm_map_le
+    have hle := (R1.isTP_toSeparableOperation KrausGate.ev hR1TP).traceNorm_map_le
       ((C.toSeparableOperation KrausGate.ev).map (bipartiteCopies M ρ) - Matrix.omegaProj 2)
     exact hle.trans_lt herr
   refine ⟨M, hM, ?_⟩
@@ -739,17 +556,10 @@ theorem isOperationallyDistillable_iff_isFiniteCopyDistillable_of_sandwiched
     obtain ⟨N, hN, hlt⟩ := h (1 / 2) (by norm_num)
     rw [minDistillationError, sInf_lt_iff] at hlt
     rcases hlt with ⟨_, ⟨Φ, hP, rfl⟩, herr_en⟩
-    have herr : Matrix.rectangularTraceNorm (Φ (bipartiteCopies N ρ) - bellPairTarget 1) < 1 / 2 :=
+    have herr : Matrix.traceNorm (Φ (bipartiteCopies N ρ) - bellPairTarget 1) < 1 / 2 :=
       (ENNReal.ofReal_lt_ofReal_iff (by norm_num)).mp herr_en
-    let D := keepFirstBellPair (le_refl 1)
-    have hD_err :=
-      rectangularTraceNorm_keepFirstBellPair_sub_omegaProj_le (le_refl 1) (Φ (bipartiteCopies N ρ))
-    have hge := Matrix.one_sub_rectangularTraceNorm_le_maxEntangledOverlap (d := 2) (by decide)
-      (D.map (Φ (bipartiteCopies N ρ)))
-    exact isFiniteCopyDistillable_of_exists_closure_bellOverlap_gt_half hρ.1 hρtr hN
-      (isSeparableTPChannelClosure_comp_separableOperation (hhi hP) (isTP_keepFirstBellPair _))
-      (by simpa [LinearMap.comp_apply] using (by linarith :
-        (1 / 2 : ℝ) < Matrix.maxEntangledOverlap 2 (D.map (Φ (bipartiteCopies N ρ)))))
+    exact isFiniteCopyDistillable_of_traceNorm_sub_bellPairTarget_lt_half hρ.1 hρtr hN le_rfl
+      (hhi hP) herr
   · intro h
     exact (isOperationallyDistillable_isBipartiteFiniteRoundLOCC_of_isFiniteCopyDistillable
       hρ hρtr h).mono hlo
@@ -768,7 +578,7 @@ theorem isOperationallyDistillable_iff_exists_twoQubit_traceNorm_lt_of_sandwiche
       ∀ ε : ℝ, 0 < ε →
         ∃ (N : ℕ) (_ : 0 < N)
           (Φ : BipartiteSuperoperator (Fin N → A) (Fin N → B) (Fin 2) (Fin 2)),
-          P Φ ∧ Matrix.rectangularTraceNorm (Φ (bipartiteCopies N ρ) - Matrix.omegaProj 2) < ε := by
+          P Φ ∧ Matrix.traceNorm (Φ (bipartiteCopies N ρ) - Matrix.omegaProj 2) < ε := by
   constructor
   · intro h ε hε
     have hfin :=
@@ -779,7 +589,7 @@ theorem isOperationallyDistillable_iff_exists_twoQubit_traceNorm_lt_of_sandwiche
       hlo (isBipartiteFiniteRoundLOCC_toSeparableOperation C hCTP), herr⟩
   · intro h
     obtain ⟨N, hN, Φ, hP, herr⟩ := h (1 / 2) (by norm_num)
-    have hge := Matrix.one_sub_rectangularTraceNorm_le_maxEntangledOverlap (d := 2) (by decide)
+    have hge := Matrix.one_sub_traceNorm_le_maxEntangledOverlap (d := 2) (by decide)
       (Φ (bipartiteCopies N ρ))
     exact (isOperationallyDistillable_iff_isFiniteCopyDistillable_of_sandwiched
       hlo hhi hρ hρtr).mpr
@@ -808,7 +618,7 @@ theorem isOperationallyDistillable_iff_forall_maxEntangledOverlap_gt_of_sandwich
         hlo hhi hρ hρtr).mp h
     obtain ⟨N, hN, Φ, hP, herr⟩ := h2 (1 - c) (sub_pos.mpr hc)
     have hge :=
-      Matrix.one_sub_rectangularTraceNorm_le_maxEntangledOverlap (d := 2) (by decide)
+      Matrix.one_sub_traceNorm_le_maxEntangledOverlap (d := 2) (by decide)
         (Φ (bipartiteCopies N ρ))
     exact ⟨N, hN, Φ, hP, by linarith⟩
   · intro h
@@ -881,7 +691,7 @@ theorem not_isOperationallyDistillable_isSeparableTPChannelClosure_of_isPPT
     (hρ : ρ.PosSemidef) (hρtr : ρ.trace = 1) (hppt : Matrix.IsPPT ρ) :
     ¬ IsOperationallyDistillable IsSeparableTPChannelClosure ρ :=
   not_isOperationallyDistillable_of_isFiniteCopyUndistillable (fun h ↦ h) hρ hρtr
-    (isFiniteCopyUndistillable_of_partialTransposeFst_posSemidef hppt)
+    (isFiniteCopyUndistillable_of_partialTransposeLeft_posSemidef hppt)
 
 /-- Every PPT density matrix is operationally undistillable under `IsBipartiteLOCCClosure`. -/
 theorem not_isOperationallyDistillable_isBipartiteLOCCClosure_of_isPPT
@@ -890,7 +700,7 @@ theorem not_isOperationallyDistillable_isBipartiteLOCCClosure_of_isPPT
     ¬ IsOperationallyDistillable IsBipartiteLOCCClosure ρ :=
   not_isOperationallyDistillable_of_isFiniteCopyUndistillable
     classLe_isBipartiteLOCCClosure_isSeparableTPChannelClosure hρ hρtr
-    (isFiniteCopyUndistillable_of_partialTransposeFst_posSemidef hppt)
+    (isFiniteCopyUndistillable_of_partialTransposeLeft_posSemidef hppt)
 
 /-- Finite-copy undistillability implies zero asymptotic distillation rate under any protocol
 class contained in `IsSeparableTPChannelClosure`. -/
@@ -902,38 +712,10 @@ theorem distillableEntanglement_eq_zero_of_isFiniteCopyUndistillable
     (hundist : IsFiniteCopyUndistillable ρ) :
     distillableEntanglement P ρ = 0 := by
   rw [distillableEntanglement_eq_zero_iff]
-  rintro r hr ⟨Λ, hP_ev, herr⟩
-  have hsmall : ∀ᶠ n : ℕ in atTop,
-      Matrix.rectangularTraceNorm
-        (Λ n (bipartiteCopies n ρ) - bellPairTarget (Nat.floor ((r : ℝ) * n))) < 1 / 4 :=
-    herr.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 4))
-  have hr_pos : (0 : ℝ) < (r : ℝ) := NNReal.coe_pos.mpr hr
-  have hfloor_ge : ∀ᶠ n : ℕ in atTop, 1 ≤ Nat.floor ((r : ℝ) * n) := by
-    rw [eventually_atTop]
-    refine ⟨Nat.ceil ((r : ℝ)⁻¹) + 1, fun n hn ↦ ?_⟩
-    apply Nat.le_floor
-    have hn1 : (r : ℝ)⁻¹ ≤ (n : ℝ) :=
-      (Nat.le_ceil _).trans (by exact_mod_cast (Nat.le_of_succ_le hn))
-    have hmul : (r : ℝ) * (r : ℝ)⁻¹ ≤ (r : ℝ) * (n : ℝ) :=
-      mul_le_mul_of_nonneg_left hn1 hr_pos.le
-    rw [mul_inv_cancel₀ hr_pos.ne'] at hmul
-    simpa using hmul
-  have hpos_n : ∀ᶠ n : ℕ in atTop, 0 < n := by
-    rw [eventually_atTop]; exact ⟨1, fun n hn ↦ hn⟩
-  obtain ⟨n, hPn, hε, hk, hn⟩ := (hP_ev.and (hsmall.and (hfloor_ge.and hpos_n))).exists
-  let D := keepFirstBellPair hk
-  have hD_err :=
-    rectangularTraceNorm_keepFirstBellPair_sub_omegaProj_le hk (Λ n (bipartiteCopies n ρ))
-  have hov_ge : 3 / 4 < Matrix.maxEntangledOverlap 2 (D.map (Λ n (bipartiteCopies n ρ))) := by
-    have h1 := Matrix.one_sub_rectangularTraceNorm_le_maxEntangledOverlap (d := 2) (by decide)
-      (D.map (Λ n (bipartiteCopies n ρ)))
-    linarith
-  have hdist : IsFiniteCopyDistillable ρ :=
-    isFiniteCopyDistillable_of_exists_closure_bellOverlap_gt_half hρ.1 hρtr hn
-      (isSeparableTPChannelClosure_comp_separableOperation (hhi hPn) (isTP_keepFirstBellPair hk))
-      (by simpa [LinearMap.comp_apply] using (by linarith :
-        (1 / 2 : ℝ) < Matrix.maxEntangledOverlap 2 (D.map (Λ n (bipartiteCopies n ρ)))))
-  exact ((isFiniteCopyUndistillable_iff_not_isFiniteCopyDistillable ρ).mp hundist) hdist
+  intro r hr h
+  obtain ⟨n, k, hn, hk, Φ, hP, herr⟩ := h.exists_traceNorm_lt hr one_half_pos
+  exact (isFiniteCopyUndistillable_iff_not_isFiniteCopyDistillable ρ).mp hundist
+    (isFiniteCopyDistillable_of_traceNorm_sub_bellPairTarget_lt_half hρ.1 hρtr hn hk (hhi hP) herr)
 
 end MainEquivalence
 

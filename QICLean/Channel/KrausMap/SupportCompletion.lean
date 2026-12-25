@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausCPTP
+module
+
+public import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
 # Trace-preserving completion outside a matrix support
@@ -22,10 +24,10 @@ map agrees with the original map on matrices supported by the projection.
 
 ## Main results
 
-* `Matrix.tracePrepareMap_isKrausCPTP`: discarding a matrix and preparing a
+* `Matrix.tracePrepareMap_isChannel`: discarding a matrix and preparing a
   density matrix is trace-preserving and completely positive; the map
   `Matrix.tracePrepareMap` itself is defined in `QICLean.Algebra.PartialTrace`.
-* `Matrix.supportCompletion_isKrausCPTP`: the completed map is trace-preserving
+* `Matrix.supportCompletion_isChannel`: the completed map is trace-preserving
   and completely positive.
 * `Matrix.supportCompletion_apply_of_supported`: the completed map agrees with
   the original map on matrices supported by the projection.
@@ -38,6 +40,8 @@ map agrees with the original map on matrices supported by the projection.
   `https://sirui-lu.com/TNLean/paper-gaps/cpgsv17_vertical_isometry_zero_sector.pdf`.
 -/
 
+@[expose] public section
+
 open scoped ComplexOrder Matrix
 
 noncomputable section
@@ -49,24 +53,22 @@ variable {α β : Type*} [Fintype α] [DecidableEq α]
 
 /-- Trace-and-prepare is completely positive when the prepared matrix is
 positive semidefinite. -/
-theorem tracePrepareMap_isKrausCP (ρ : Matrix β β ℂ) (hρ : ρ.PosSemidef) :
-    IsKrausCP (tracePrepareMap (α := α) ρ) := by
-  apply isKrausCP_comp
-  · apply isKrausCP_comp
-    · exact preparationMap_isKrausCP ρ hρ
-    · exact (equivReindexMap_isKrausCPTP (Equiv.prodComm α β)).isKrausCP
-  · exact (partialTraceRightLM_isKrausCPTP (α := β) (β := α)).isKrausCP
+theorem tracePrepareMap_isCPMap (ρ : Matrix β β ℂ) (hρ : ρ.PosSemidef) :
+    IsCPMap (tracePrepareMap (α := α) ρ) :=
+  (partialTraceRightLM_isChannel (α := β) (β := α)).cp.comp
+    ((equivReindexMap_isChannel (Equiv.prodComm α β)).cp.comp
+      (preparationMap_isCPMap ρ hρ))
 
 /-- Trace-and-prepare is trace-preserving and completely positive when the
 prepared matrix is positive semidefinite with trace one. -/
-theorem tracePrepareMap_isKrausCPTP
+theorem tracePrepareMap_isChannel
     (ρ : Matrix β β ℂ) (hρ : ρ.PosSemidef) (hρtrace : Matrix.trace ρ = 1) :
-    IsKrausCPTP (tracePrepareMap (α := α) ρ) := by
-  apply isKrausCPTP_comp
-  · apply isKrausCPTP_comp
-    · exact preparationMap_isKrausCPTP ρ hρ hρtrace
-    · exact equivReindexMap_isKrausCPTP (Equiv.prodComm α β)
-  · exact partialTraceRightLM_isKrausCPTP (α := β) (β := α)
+    IsChannel (tracePrepareMap (α := α) ρ) := by
+  apply isChannel_comp
+  · apply isChannel_comp
+    · exact preparationMap_isChannel ρ hρ hρtrace
+    · exact equivReindexMap_isChannel (Equiv.prodComm α β)
+  · exact partialTraceRightLM_isChannel (α := β) (β := α)
 
 /-- The complementary map first applies the single Kraus operator `1 - P`,
 then discards the resulting matrix and prepares `ρ`. -/
@@ -86,12 +88,10 @@ theorem supportComplementMap_apply
 
 /-- The complementary map is completely positive when the prepared matrix
 is positive semidefinite. -/
-theorem supportComplementMap_isKrausCP
+theorem supportComplementMap_isCPMap
     (P : Matrix α α ℂ) (ρ : Matrix β β ℂ) (hρ : ρ.PosSemidef) :
-    IsKrausCP (supportComplementMap P ρ) := by
-  apply isKrausCP_comp
-  · exact singleKrausMap_isKrausCP (1 - P)
-  · exact tracePrepareMap_isKrausCP ρ hρ
+    IsCPMap (supportComplementMap P ρ) :=
+  (tracePrepareMap_isCPMap ρ hρ).comp (singleKrausMap_isCPMap (1 - P))
 
 /-- If `P` is a Hermitian projection and `ρ` has trace one, the
 complementary term contributes precisely the trace outside `P`. -/
@@ -137,12 +137,12 @@ theorem supportCompletion_apply
 
 /-- The support completion is completely positive when the original map is
 completely positive and the prepared matrix is positive semidefinite. -/
-theorem supportCompletion_isKrausCP
+theorem supportCompletion_isCPMap
     (E : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ)
     (P : Matrix α α ℂ) (ρ : Matrix β β ℂ)
-    (hE : IsKrausCP E) (hρ : ρ.PosSemidef) :
-    IsKrausCP (supportCompletion E P ρ) := by
-  exact hE.add (supportComplementMap_isKrausCP P ρ hρ)
+    (hE : IsCPMap E) (hρ : ρ.PosSemidef) :
+    IsCPMap (supportCompletion E P ρ) := by
+  exact hE.add (supportComplementMap_isCPMap P ρ hρ)
 
 /-- If `E` preserves the trace on the `P`-part, its support completion
 preserves the full trace. -/
@@ -163,15 +163,15 @@ theorem supportCompletion_trace
 
 /-- A completely positive map that preserves the trace on the part selected by
 a Hermitian projection extends to a channel by the complementary construction. -/
-theorem supportCompletion_isKrausCPTP
+theorem supportCompletion_isChannel
     (E : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ)
     (P : Matrix α α ℂ) (ρ : Matrix β β ℂ)
-    (hE : IsKrausCP E) (hPherm : P.IsHermitian) (hPidem : P * P = P)
+    (hE : IsCPMap E) (hPherm : P.IsHermitian) (hPidem : P * P = P)
     (hEtrace : ∀ X, Matrix.trace (E X) = Matrix.trace (P * X))
     (hρ : ρ.PosSemidef) (hρtrace : Matrix.trace ρ = 1) :
-    IsKrausCPTP (supportCompletion E P ρ) := by
-  apply isKrausCPTP_of_isKrausCP_trace_preserving
-  · exact supportCompletion_isKrausCP E P ρ hE hρ
+    IsChannel (supportCompletion E P ρ) := by
+  constructor
+  · exact supportCompletion_isCPMap E P ρ hE hρ
   · exact supportCompletion_trace E P ρ hPherm hPidem hEtrace hρtrace
 
 /-- The support completion agrees with the original map on matrices supported
@@ -185,24 +185,10 @@ theorem supportCompletion_apply_of_supported
   let Q : Matrix α α ℂ := 1 - P
   have hQherm : Q.IsHermitian := by
     exact Matrix.isHermitian_one.sub hPherm
-  have hPX : P * X = X := by
-    calc
-      P * X = P * (P * X * P) := by rw [hX]
-      _ = (P * P) * X * P := by simp only [Matrix.mul_assoc]
-      _ = P * X * P := by rw [hPidem]
-      _ = X := hX
-  have hXP : X * P = X := by
-    calc
-      X * P = (P * X * P) * P := by rw [hX]
-      _ = P * X * (P * P) := by simp only [Matrix.mul_assoc]
-      _ = P * X * P := by rw [hPidem]
-      _ = X := hX
   have hQXQ : Q * X * Q = 0 := by
-    rw [show Q = 1 - P from rfl]
-    calc
-      (1 - P) * X * (1 - P) = X - P * X - X * P + P * X * P := by
-        noncomm_ring
-      _ = 0 := by rw [hPX, hXP]; abel
+    rw [← hX, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
+      show Q * P = 0 from IsIdempotentElem.one_sub_mul_self hPidem]
+    simp only [Matrix.zero_mul]
   rw [supportCompletion_apply, supportComplementMap_apply]
   change E X + Matrix.trace (Q * X * Qᴴ) • ρ = E X
   rw [hQherm.eq, hQXQ, Matrix.trace_zero, zero_smul, add_zero]

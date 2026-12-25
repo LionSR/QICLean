@@ -137,113 +137,10 @@ $E^n=P+N^n$ for $n\geq1$.
 \label{sec:app_spectral_periodicity}
 
 This section proves the cyclic-decomposition machinery of
-Theorem~\ref{thm:cyclic_decomposition_irreducible_schwarz} and the
-divisibility statements of Theorem~\ref{thm:peripheral_cyclic_group} and
-Theorem~\ref{thm:channel_period_divides_dim}: normalizing a peripheral
-eigenvector to a unitary, forming its discrete Fourier (cyclic) spectral
-projections, and tracking how the channel shifts the resulting corners.
-
-\begin{lemma}[Peripheral eigenvectors are invertible]%
-    \label{lem:isUnit_peripheral_eigenvector}
-    \lean{Kraus.isUnit_peripheral_eigenvector}
-    \leanok
-    \uses{def:kraus_map, def:unital_kraus, def:kraus_adjoint_map,
-        def:irreducible_cp}
-    Let $E$ be an irreducible unital Kraus map on $\MN{D}$ with a
-    positive-definite adjoint fixed point.
-    If $X \ne 0$ satisfies $E(X) = \mu X$ with $|\mu| = 1$,
-    then $X$ is invertible.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:ks_equality_of_peripheral_eigenvector_of_fixedPoint,
-        thm:psd_fp_pd_irred}
-    By the Kadison--Schwarz inequality
-    (\ref{eq:schwarz_kadison}), the gap
-    $G=E(X^\dagger X)-E(X)^\dagger E(X)$ is positive semidefinite.
-    Pairing $G$ with the positive-definite adjoint fixed point and using
-    $E(X)=\mu X$ and $|\mu|=1$ gives weighted trace zero, hence $G=0$.
-    Therefore $E(X^\dagger X)=E(X)^\dagger E(X)=X^\dagger X$, so
-    $X^\dagger X$ is a nonzero positive semidefinite fixed point.
-    Irreducibility upgrades it to a positive-definite, hence invertible,
-    matrix, so $\det(X)\ne 0$.
-\end{proof}
-
-\begin{lemma}[Peripheral eigenvalues: product closure]%
-    \label{lem:peripheral_mul_closure}
-    \lean{Kraus.peripheralEigenvalues_mul_mem_of_irreducible_unital_of_adjoint_fixedPoint}
-    \leanok
-    \uses{def:kraus_map, def:unital_kraus, def:kraus_adjoint_map,
-        def:irreducible_cp, def:peripheral_eigenvalues}
-    Let $E$ be an irreducible unital Kraus map on $\MN{D}$ with a
-    positive-definite adjoint fixed point.
-    If $\mu, \nu$ are peripheral eigenvalues of $E$, then so is $\mu\nu$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:schwarz_peripheral_products}
-    A unital Kraus map is positive and satisfies the Schwarz inequality.
-    Apply the peripheral product-closure theorem for abstract Schwarz maps.
-\end{proof}
-
-\begin{lemma}[Scalar fixed points for irreducible unital maps]
-    \label{lem:irreducible_unital_fixed_points_scalar}
-    \lean{Kraus.fixed_eq_scalar_of_irreducible_unital}
-    \leanok
-    If $E$ is an irreducible unital Kraus map, then every fixed point of $E$ is a
-    scalar multiple of $\Id$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:schwarz_scalar_fixed_points}
-    A Kraus map is positive. Apply the scalar fixed-point theorem for
-    irreducible unital positive maps.
-\end{proof}
-
-\begin{lemma}[Peripheral unitary eigenvector]
-    \label{lem:peripheral_unitary_eigenvector}
-    \lean{Kraus.exists_peripheral_unitary_of_irreducible_schwarz}
-    \leanok
-    For an irreducible unital Kraus map with faithful adjoint fixed point,
-    each peripheral eigenvalue admits a unitary eigenvector.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:schwarz_peripheral_unitary}
-    A unital Kraus map is positive and Schwarz. Apply the abstract
-    peripheral-unitary theorem.
-\end{proof}
-
-\begin{lemma}[Powers on a peripheral-unitary orbit]
-    \label{lem:peripheral_unitary_powers}
-    \lean{Kraus.map_powers_of_peripheral_unitary}
-    \leanok
-    Let $E$ be a unital Kraus map with a faithful adjoint fixed point.
-    If $E(U)=\mu U$ with $|\mu|=1$ and $U$ unitary, then
-    $E(U^n)=\mu^nU^n$ for every $n$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:schwarz_unitary_powers}
-    A unital Kraus map is positive and Schwarz. Apply the abstract power
-    identity at its unitary eigenvector.
-\end{proof}
-
-\begin{lemma}[Normalized peripheral unitary]
-    \label{lem:normalized_peripheral_unitary}
-    \lean{Kraus.exists_normalized_peripheral_unitary_of_irreducible_schwarz}
-    \leanok
-    Let $E$ be an irreducible unital Kraus map with a faithful adjoint fixed
-    point. If $\gamma$ is a primitive $m$-th root and a peripheral eigenvalue,
-    with $m>0$, there is a unitary $U$ with $E(U)=\gamma U$ and $U^m=\Id$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:schwarz_peripheral_unitary}
-    A unital Kraus map is positive and Schwarz. Apply the phase-normalized
-    abstract peripheral-unitary theorem.
-\end{proof}
+Theorem~\ref{thm:cyclic_decomposition_irreducible_schwarz}: normalizing a
+peripheral eigenvector to a unitary, forming its discrete Fourier (cyclic)
+spectral projections, and tracking how the channel shifts the resulting
+corners.
 
 \begin{lemma}[Cyclic projections from a peripheral unitary]
     \label{lem:cyclic_projections_from_peripheral_unitary}
@@ -267,11 +164,11 @@ projections, and tracking how the channel shifts the resulting corners.
 \end{proof}
 
 Combining these lemmas proves Theorem~\ref{thm:cyclic_decomposition_irreducible_schwarz}:
-Lemma~\ref{lem:normalized_peripheral_unitary} supplies a unitary generator of
+Theorem~\ref{thm:schwarz_peripheral_unitary} supplies a unitary generator of
 exact order $m$ for a primitive $m$-th peripheral root, and
 Lemma~\ref{lem:cyclic_projections_from_peripheral_unitary} builds the $m$
 Fourier projections out of its powers, using
-Lemma~\ref{lem:peripheral_unitary_powers} to identify how the channel shifts
+Theorem~\ref{thm:schwarz_unitary_powers} to identify how the channel shifts
 them.
 
 \subsection{Cyclic corners and restricted primitivity}
@@ -431,60 +328,13 @@ them.
     corner $P_k\MN{D}P_k$.
 \end{proof}
 
-\subsection{Group structure and divisibility}
+\subsection{Group structure and multiplicity one}
 
-\begin{lemma}[Peripheral product closure]
-    \label{lem:peripheral_closed_under_mul_group}
-    \lean{PeripheralSpectrum.peripheral_eigenvalues_closed_under_mul}
-    \leanok
-    \uses{def:kraus_map, def:unital_kraus, def:kraus_adjoint_map,
-        def:irreducible_cp, def:peripheral_eigenvalues}
-    The product of two peripheral eigenvalues is peripheral.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:peripheral_unitary_eigenvector,
-        thm:ks_equality_of_peripheral_eigenvector_of_fixedPoint,
-        thm:right_multiplicative_identity}
-    Peripheral eigenvalues admit unitary eigenvectors
-    (Lemma~\ref{lem:peripheral_unitary_eigenvector}). If $U_\alpha,U_\beta$
-    are unitary eigenvectors for $\alpha,\beta$, the multiplicative-domain
-    identity gives
-    $E(U_\alpha U_\beta)=E(U_\alpha)E(U_\beta)=\alpha\beta\,U_\alpha U_\beta$,
-    and $U_\alpha U_\beta\neq0$ since both factors are unitary.
-\end{proof}
-
-\begin{lemma}[Peripheral inverse closure]
-    \label{lem:peripheral_closed_under_inv_group}
-    \lean{PeripheralSpectrum.peripheral_eigenvalues_closed_under_inv}
-    \leanok
-    \uses{def:kraus_map, def:unital_kraus, def:kraus_adjoint_map,
-        def:irreducible_cp, def:peripheral_eigenvalues}
-    The inverse of a peripheral eigenvalue is peripheral.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:peripheral_unitary_eigenvector}
-    For a unitary eigenvector $U_\alpha$ with $|\alpha|=1$, conjugating the
-    eigenvector equation gives
-    $E(U_\alpha^\dagger)=\overline\alpha\,U_\alpha^\dagger
-        =\alpha^{-1}U_\alpha^\dagger$, and $U_\alpha^\dagger\neq0$.
-\end{proof}
-
-Theorem~\ref{thm:peripheral_multiplicity_one} follows the same pattern:
-given a peripheral unitary eigenvector $U$ for $\gamma$
-(Lemma~\ref{lem:peripheral_unitary_eigenvector}), the multiplicative-domain
-identity gives $E(XU^\dagger)=XU^\dagger$ for any $\gamma$-eigenvector $X$,
-so the scalar fixed-point lemma for irreducible unital maps
-(Lemma~\ref{lem:irreducible_unital_fixed_points_scalar}) gives
+Simplicity of every peripheral eigenspace
+(Theorem~\ref{thm:schwarz_peripheral_simple}) follows from the same
+multiplicative-domain argument: given a peripheral unitary eigenvector $U$
+for $\gamma$ (Theorem~\ref{thm:schwarz_peripheral_unitary}), the
+multiplicative-domain identity gives $T(XU^\dagger)=XU^\dagger$ for any
+$\gamma$-eigenvector $X$, so the scalar fixed-point theorem for irreducible
+unital positive maps (Theorem~\ref{thm:schwarz_scalar_fixed_points}) gives
 $XU^\dagger=c\Id$, hence $X=cU$ and the eigenspace is one-dimensional.
-
-The divisibility statements of Theorem~\ref{thm:peripheral_cyclic_group} and
-Theorem~\ref{thm:channel_period_divides_dim} follow from
-Lemma~\ref{lem:cyclic_projections_from_peripheral_unitary} and
-Theorem~\ref{thm:corner_rank_eq_trace}: the $m$ cyclic Fourier projections
-$P_0,\ldots,P_{m-1}$ sum to $\Id$ and are cyclically permuted by $E$, so
-trace preservation gives $\tr(P_{k+1})=\tr(P_k)$ for every $k$, hence
-$D=\tr(\Id)=\sum_{k=0}^{m-1}\tr(P_k)=m\,\tr(P_0)$. Since the trace of an
-orthogonal projection is a natural number (Theorem~\ref{thm:corner_rank_eq_trace}),
-$m\mid D$.
