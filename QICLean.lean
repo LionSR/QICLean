@@ -590,6 +590,7 @@ public import QICLean.Analysis.TensorProduct.TensorProductContraction
 public import QICLean.Analysis.TensorProduct.Weights
 public import QICLean.Analysis.Topology.ContinuousEigenline
 public import QICLean.Analysis.Topology.ContinuousIdempotentFrames
+public import QICLean.Analysis.Topology.HaarInvariantFunctional
 public import QICLean.Analysis.Topology.KroneckerLocalSection
 public import QICLean.Analysis.Topology.MatrixGroupJoined
 public import QICLean.Analysis.Topology.MatrixRankClosed
