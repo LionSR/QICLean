@@ -289,9 +289,9 @@ private theorem dividedDiff_zero_eq_integral {I : Set ℝ} (hI_conv : Convex ℝ
     dividedDiff f x 0 = ∫ u in (0 : ℝ)..1, deriv f (u * x) := by
   by_cases hx0 : x = 0
   · subst hx0
-    simp only [dividedDiff, ↓reduceIte, mul_zero, intervalIntegral.integral_const, sub_zero,
+    simp only [dividedDiff_self, mul_zero, intervalIntegral.integral_const, sub_zero,
       smul_eq_mul, one_mul]
-  · simp only [dividedDiff, ite_eq_right_iff.mpr (fun heq ↦ absurd heq hx0), hf0, sub_zero]
+  · simp only [dividedDiff_of_ne _ hx0, hf0, sub_zero]
     have hmem : ∀ u ∈ Set.Icc (0 : ℝ) 1, u * x ∈ I := fun u hu ↦ by
       have := hI_conv h0 hx (sub_nonneg.mpr hu.2) hu.1 (by ring)
       simpa using this
@@ -511,7 +511,7 @@ theorem tsum_expDiv1_eq_dividedDiff {g : ℝ → ℝ} {ω : ℝ} {c : ℤ → �
       by push_cast; ring, Complex.norm_exp_ofReal_mul_I, mul_one]
   by_cases hxy : x = y
   · subst hxy
-    simp only [dividedDiff, ↓reduceIte, expDiv1]
+    simp only [dividedDiff_self, expDiv1]
     have hderiv_tsum : HasDerivAt
         (fun z : ℝ ↦ ∑' k : ℤ, c k * Complex.exp (Complex.I * (k * ω * z)))
         (∑' k : ℤ, c k * (Complex.I * (k * ω) * Complex.exp (Complex.I * (k * ω * x)))) x := by
@@ -550,7 +550,7 @@ theorem tsum_expDiv1_eq_dividedDiff {g : ℝ → ℝ} {ω : ℝ} {c : ℤ → �
       have heqc : (⇑Complex.ofRealCLM ∘ g) = fun z : ℝ ↦ (g z : ℂ) := funext fun _ ↦ rfl
       rwa [heqc] at hco
     simpa [Complex.ofReal_mul] using hdg.unique hdg_c
-  · simp only [dividedDiff, ite_eq_right_iff.mpr (fun heq ↦ absurd heq hxy), expDiv1]
+  · simp only [dividedDiff_of_ne _ hxy, expDiv1, ite_eq_right_iff.mpr (fun heq ↦ absurd heq hxy)]
     have hrew : ∀ k : ℤ, c k * ((Complex.exp (Complex.I * ((k * ω : ℝ) * x)) -
         Complex.exp (Complex.I * ((k * ω : ℝ) * y))) / (x - y : ℂ)) =
         (c k * Complex.exp (Complex.I * (k * ω * x)) -
@@ -580,7 +580,7 @@ theorem tsum_expQuot0_eq_dividedDiff_zero {f : ℝ → ℝ} {ω : ℝ} {c : ℤ 
     refine Eq.trans (tsum_congr fun k ↦ ?_) h1
     simp [expQuot0, expDiv1]
   · simp only [expQuot0, ite_eq_right_iff.mpr (fun heq ↦ absurd heq hx0),
-      dividedDiff, hf0, sub_zero]
+      dividedDiff_of_ne _ hx0, hf0, sub_zero]
     have hrew : ∀ k : ℤ, c k * ((Complex.exp (Complex.I * ((k * ω : ℝ) * x)) - 1) / (x : ℂ)) =
         (c k * Complex.exp (Complex.I * (k * ω * x)) - c k) / (x : ℂ) := fun k ↦ by
       push_cast; ring
@@ -611,7 +611,7 @@ theorem tsum_expDiv2_eq_dividedDiff {f : ℝ → ℝ} {ω : ℝ} {c : ℤ → �
     exact mul_le_mul_of_nonneg_left hbd (norm_nonneg (c k))
   by_cases hxy : x = y
   · subst hxy
-    simp only [dividedDiff, ↓reduceIte, expDiv2]
+    simp only [dividedDiff_self, expDiv2]
     have hderiv_tsum : HasDerivAt (fun z : ℝ ↦ ∑' k : ℤ, c k * expQuot0 (k * ω) z)
         (∑' k : ℤ, c k * expQuot0Deriv (k * ω) x) x := by
       refine hasDerivAt_tsum (u := fun k : ℤ ↦ ‖c k‖ * (k : ℝ) ^ 2 * ω ^ 2)
@@ -639,7 +639,7 @@ theorem tsum_expDiv2_eq_dividedDiff {f : ℝ → ℝ} {ω : ℝ} {c : ℤ → �
       have heqc : (⇑Complex.ofRealCLM ∘ q) = fun z : ℝ ↦ (q z : ℂ) := funext fun _ ↦ rfl
       rwa [heqc] at hco
     exact hdq.unique hdq_c
-  · simp only [dividedDiff, ite_eq_right_iff.mpr (fun heq ↦ absurd heq hxy), expDiv2]
+  · simp only [dividedDiff_of_ne _ hxy, expDiv2, ite_eq_right_iff.mpr (fun heq ↦ absurd heq hxy)]
     have hrew : ∀ k : ℤ, c k * ((expQuot0 (k * ω) x - expQuot0 (k * ω) y) / (x - y : ℂ)) =
         (c k * expQuot0 (k * ω) x - c k * expQuot0 (k * ω) y) / (x - y : ℂ) := fun k ↦ by ring
     simp_rw [hrew, tsum_div_const, (hsumm_q x).tsum_sub (hsumm_q y),

@@ -7,25 +7,29 @@ module
 
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.PatchClustering
 import Mathlib.Analysis.Real.Pi.Bounds
 import QICLean.Analysis.Norm.ApproximateProjector
 import QICLean.ManyBody.Dynamics.GraphPropagation
 import QICLean.ManyBody.Hamiltonian.NegativeFrequency
 
 /-!
-# Exponential decay of correlations in a unique gapped ground state
+# Exponential decay of correlations in gapped ground states
 
 The correlation of two observables in the unique ground state of a Hamiltonian with a spectral gap
 decreases exponentially with the distance of their supports. The constants depend on the gap and on
-the local constants of the interaction only.
+the local constants of the interaction only. For several low-energy states below a gap the same
+holds for the part of the correlation which passes through the energies above the gap.
 
 ## Main results
 
 * `ManyBody.exists_norm_ground_correlation_le` — the exponential clustering theorem.
+* `ManyBody.exists_norm_patch_correlation_le` — clustering in a low-energy spectral patch.
 
 ## References
 
 * Hastings and Koma, arXiv:math-ph/0507008, Theorem 2.8 and Section 3.
+* Bachmann, Bols, De Roeck and Fraas, arXiv:2001.06458, Proposition `prop:clustering`.
 -/
 
 @[expose] public section
@@ -203,6 +207,87 @@ theorem exists_norm_ground_correlation_le {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ)
           (2 * S.card * Real.exp (-r) * v * Real.exp (v * (a * r)) +
             (2 / (a * r)) * Real.exp (-(a * r) ^ 2 / (2 * (r / δ ^ 2))))) * (‖A₀‖ * ‖B‖) := by ring
     _ ≤ (C₀ * (S.card + 1) * Real.exp (-(c * r))) * (2 * ‖A‖ * ‖B‖) := by gcongr
+    _ = _ := by ring
+
+/-- **Clustering in a low-energy patch.** For a gap `γ`, a width `w` with `γ > 2 w` and constants
+`R`, `v_R`, `b₀` there are `C, c > 0` such that for every finite spin system on a graph with a
+uniformly local interaction with these constants and every low-energy patch `P` of width `w` below
+a gap `γ` of its Hamiltonian, `‖P A (1 - P) B P‖ ≤ (tr P)² C (|S| + 1) e^{-c r} ‖A‖ ‖B‖` for
+observables `A` and `B` supported on `S` and `S'`, when every site of `S` is at distance at least
+`r` from every site of `S'`. Bachmann, Bols, De Roeck and Fraas, arXiv:2001.06458, Proposition
+`prop:clustering`, for spin systems and strictly supported observables; there the bound is stated
+for `|⟨Ω, A B Ω⟩ - ⟨Ω, A P B Ω⟩|` with a unit vector `Ω` in the range of `P`. -/
+theorem exists_norm_patch_correlation_le {w γ : ℝ} (hγ : 2 * w < γ) (R vR : ℕ) (b₀ : ℝ) :
+    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
+      [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {ι : Type*} [Fintype ι] {T : ι → Finset V}
+      {G : SimpleGraph V} {Φ : Interaction X T} {Kg : ℝ} {kg : ℕ},
+      IsUniformlyLocal G Φ R vR b₀ Kg kg → (∀ i, (Φ.term i).IsHermitian) →
+      ∀ {P : Matrix (Config X) (Config X) ℂ}, IsLowEnergyPatch Φ.hamiltonian P w γ →
+      ∀ {S S' : Finset V} {r : ℕ}, 1 ≤ r → (∀ x ∈ S, ∀ y ∈ S', (r : ℕ∞) ≤ G.edist x y) →
+      ∀ {A B : Matrix (Config X) (Config X) ℂ}, A ∈ supportedOperators X S →
+        B ∈ supportedOperators X S' →
+        ‖P * A * (1 - P) * B * P‖ ≤
+          P.trace.re ^ 2 * (C * (S.card + 1) * Real.exp (-(c * r)) * (‖A‖ * ‖B‖)) := by
+  set η : ℝ := γ / 2 - w with hη
+  have hη0 : 0 < η := by linarith
+  set s₀ : ℝ := vR * |b₀| * Real.exp R with hs₀
+  set v : ℝ := 2 * s₀ with hv
+  have hv0 : 0 ≤ v := by positivity
+  set a : ℝ := 1 / (2 * (v + 1)) with ha
+  have ha0 : 0 < a := by positivity
+  have hav : v * a ≤ 1 / 2 := by
+    rw [ha, mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]
+    linarith
+  set c : ℝ := min (1 / 4) (a ^ 2 * η ^ 2 / 4) with hc
+  have hc0 : 0 < c := by positivity
+  set C₀ : ℝ := 2 + (1 + 1 / (c * η ^ 2)) * (2 * v + 2 / a) with hC₀
+  refine ⟨2 * C₀, c, by positivity, hc0, ?_⟩
+  intro V _ _ X _ _ ι _ T G Φ Kg kg hΦ hHerm P hP S S' r hr0 hr A B hA hB
+  have hn : (1 : ℝ) ≤ r := by exact_mod_cast hr0
+  have hdisj : Disjoint S S' := Finset.disjoint_left.mpr fun x hx hx' ↦ by
+    have := hr x hx x hx'
+    rw [SimpleGraph.edist_self, nonpos_iff_eq_zero, Nat.cast_eq_zero] at this
+    omega
+  have hbudget (x : V) : ∑ j with x ∈ T j,
+      ((T j).card : ℝ) * ‖Φ.term j‖ * Real.exp (1 * (R : ℕ)) ≤ s₀ := by
+    calc _ ≤ ∑ j with x ∈ T j, (vR : ℝ) * ‖Φ.term j‖ * Real.exp R := by
+          rw [one_mul]
+          gcongr with j
+          exact_mod_cast hΦ.card_le j
+      _ = vR * (∑ j with x ∈ T j, ‖Φ.term j‖) * Real.exp R := by
+          rw [Finset.mul_sum, Finset.sum_mul]
+      _ ≤ _ := by
+          rw [hs₀]
+          gcongr
+          exact (hΦ.sum_norm_le x).trans (le_abs_self _)
+  have hLR (t : ℝ) : ‖heisenbergEvolution Φ.hamiltonian t A * B -
+      B * heisenbergEvolution Φ.hamiltonian t A‖ ≤
+      2 * S.card * ‖A‖ * ‖B‖ * Real.exp (-(1 * (r : ℕ))) * (Real.exp (v * |t|) - 1) :=
+    norm_heisenberg_commutator_le_graphDistance_of_disjoint G Φ hHerm (fun _ ↦ R)
+      hΦ.edist_le 1 zero_le_one s₀ hbudget S hA S' hB hdisj r hr t
+  have hmain := hP.norm_connected_le (Φ.isHermitian_hamiltonian hHerm) (q := r) (T := a * r)
+    (by linarith) hη0 le_rfl (by positivity) (by positivity) hv0 A B hLR
+  have hh : (((r : ℝ) / η ^ 2).toNNReal : ℝ) = r / η ^ 2 := Real.coe_toNNReal _ (by positivity)
+  have hk := kernel_inv_zero_le ((r : ℝ) / η ^ 2).toNNReal
+  rw [hh] at hk
+  have hk0 := GaussianFilter.kernel_nonneg ((r : ℝ) / η ^ 2).toNNReal⁻¹ 0
+  have herr := clustering_error_le hη0 ha0 hv0 hav hc0 (min_le_left _ _) (min_le_right _ _)
+    (Nat.cast_nonneg S.card) hn hk0 hk
+  rw [hh, one_mul] at hmain
+  refine hmain.trans (mul_le_mul_of_nonneg_left ?_ (sq_nonneg _))
+  set E₁ := Real.exp (-(a * r) ^ 2 / (2 * (r / η ^ 2)))
+  have h1 : 0 ≤ 2 * (S.card : ℝ) * Real.exp (-r) * v * Real.exp (v * (a * r)) := by positivity
+  have h2 : 0 ≤ 2 * Real.exp (-(r : ℝ) / 2) := by positivity
+  calc _ = (2 * Real.exp (-(r : ℝ) / 2) + GaussianFilter.kernel ((r : ℝ) / η ^ 2).toNNReal⁻¹ 0 *
+          (2 * S.card * Real.exp (-r) * v * Real.exp (v * (a * r)) + 2 * ((2 / (a * r)) * E₁))) *
+            (‖A‖ * ‖B‖) := by ring
+    _ ≤ (2 * (2 * Real.exp (-(r : ℝ) / 2) +
+          GaussianFilter.kernel ((r : ℝ) / η ^ 2).toNNReal⁻¹ 0 *
+            (2 * S.card * Real.exp (-r) * v * Real.exp (v * (a * r)) + (2 / (a * r)) * E₁))) *
+              (‖A‖ * ‖B‖) := by
+        gcongr
+        nlinarith [mul_nonneg hk0 h1]
+    _ ≤ (2 * (C₀ * (S.card + 1) * Real.exp (-(c * r)))) * (‖A‖ * ‖B‖) := by gcongr
     _ = _ := by ring
 
 end ManyBody

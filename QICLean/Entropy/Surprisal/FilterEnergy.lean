@@ -9,6 +9,7 @@ public import QICLean.Algebra.PartialTrace
 public import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 import QICLean.Channel.Schmidt.FilterConjugation
 import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Conjugation by a filter commuting with the marginal

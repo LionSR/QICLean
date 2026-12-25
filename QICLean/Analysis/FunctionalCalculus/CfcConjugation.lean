@@ -359,6 +359,17 @@ theorem IsHermitian.cfc_sub_smul_one
     ((A.finite_real_spectrum.image (fun x : ℝ ↦ x - e)).continuousOn g)
     (hc _) hA.isSelfAdjoint]
 
+/-- The resolvent as a functional calculus: `cfc (x ↦ (x + c)⁻¹) M = (M + c • 1)⁻¹` when
+`-c` is not in the spectrum of the Hermitian matrix `M`. -/
+theorem IsHermitian.cfc_inv_add_smul_one
+    {ι : Type*} [Fintype ι] [DecidableEq ι] {M : Matrix ι ι ℂ}
+    (hM : M.IsHermitian) {c : ℝ} (hc : ∀ x ∈ spectrum ℝ M, x + c ≠ 0) :
+    cfc (fun x : ℝ ↦ (x + c)⁻¹) M = (M + (c : ℂ) • 1)⁻¹ := by
+  rw [cfc_inv (fun x : ℝ ↦ x + c) M hc (M.finite_real_spectrum.continuousOn _) hM.isSelfAdjoint,
+    cfc_add_const c (fun x : ℝ ↦ x) M (M.finite_real_spectrum.continuousOn _) hM.isSelfAdjoint,
+    cfc_id' ℝ M hM.isSelfAdjoint, Algebra.algebraMap_eq_smul_one, ← Complex.coe_smul,
+    nonsing_inv_eq_ringInverse]
+
 end Matrix
 
 end CfcScalarShift

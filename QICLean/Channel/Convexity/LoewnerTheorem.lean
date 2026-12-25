@@ -214,7 +214,6 @@ theorem LoewnerIntegralRep.isOperatorMonotoneOn {f : ℝ → ℝ} (hf : LoewnerI
   obtain ⟨a, b, μ, hb, hμ_fin, -, hrep⟩ := hf
   have hInt_mon : IsOperatorMonotoneOn (Set.Ioi (0 : ℝ))
       (fun x ↦ ∫ y in Set.Iic (0 : ℝ), (1 + x * y) / (y - x) ∂μ) := by
-    intro d A B hA hB hspA hspB hAB
     let K : ℝ → ℝ → ℝ := fun y x ↦ (1 + x * y) / (y - x)
     have hK_int : ∀ x > 0, IntegrableOn (fun y ↦ K y x) (Set.Iic (0 : ℝ)) μ := fun x hx ↦ by
       have hmeas : AEStronglyMeasurable (fun y : ℝ ↦ K y x) (μ.restrict (Set.Iic (0 : ℝ))) :=
@@ -223,74 +222,20 @@ theorem LoewnerIntegralRep.isOperatorMonotoneOn {f : ℝ → ℝ} (hf : LoewnerI
       refine Integrable.of_bound hmeas (x + x⁻¹) ?_
       exact (ae_restrict_iff' measurableSet_Iic).mpr (Eventually.of_forall fun y hy ↦ by
         rw [Real.norm_eq_abs]; exact abs_loewnerKernel_real_le hx hy)
-    have hK_mat_int : ∀ M : Matrix (Fin d) (Fin d) ℂ, M.IsHermitian →
-        spectrum ℝ M ⊆ Set.Ioi 0 →
-        Integrable (fun y ↦ cfc (K y) M) (μ.restrict (Set.Iic (0 : ℝ))) := by
-      intro M hM hspM
-      let U : Matrix (Fin d) (Fin d) ℂ := (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ)
-      let P : Fin d → Matrix (Fin d) (Fin d) ℂ := fun i ↦
-        U * diagonal (fun j ↦ if j = i then (1 : ℂ) else 0) * star U
-      have hdecomp : ∀ y : ℝ, cfc (K y) M = ∑ i : Fin d, (K y (hM.eigenvalues i)) • P i := by
-        intro y
-        rw [hM.cfc_eq, hM.cfc_form]
-        have hdiag : diagonal (fun i : Fin d ↦ (K y (hM.eigenvalues i) : ℂ)) =
-            ∑ i : Fin d, (K y (hM.eigenvalues i)) •
-              diagonal (fun j : Fin d ↦ if j = i then (1 : ℂ) else 0) := by
-          ext r s
-          simp only [Matrix.sum_apply, Matrix.smul_apply, Complex.real_smul]
-          by_cases hrs : r = s
-          · subst hrs
-            simp [diagonal_apply_eq]
-          · simp [diagonal_apply_ne _ hrs]
-        rw [hdiag, Matrix.mul_sum, Matrix.sum_mul]
-        refine Finset.sum_congr rfl fun i _ ↦ ?_
-        dsimp [P, U]
-        rw [Matrix.mul_smul, Matrix.smul_mul]
-      simp_rw [hdecomp]
-      have hterm : ∀ i : Fin d,
-          Integrable (fun y ↦ (K y (hM.eigenvalues i)) • P i)
-            (μ.restrict (Set.Iic (0 : ℝ))) := fun i ↦ by
-        have hki := hK_int _ (hspM (hM.eigenvalues_mem_spectrum_real i))
-        have hcont_k : ContinuousOn (fun y : ℝ ↦ K y (hM.eigenvalues i)) (Set.Iic (0 : ℝ)) := by
-          refine (continuousOn_const.add
-            (continuousOn_const.mul continuousOn_id)).div
-            (continuousOn_id.sub continuousOn_const) fun y hy ↦ ?_
-          have hlam : 0 < hM.eigenvalues i := hspM (hM.eigenvalues_mem_spectrum_real i)
-          have hy' : y ≤ 0 := hy
-          exact ne_of_lt (sub_neg.mpr (hy'.trans_lt hlam))
-        have hcont : ContinuousOn (fun y : ℝ ↦ (K y (hM.eigenvalues i)) • P i)
-            (Set.Iic (0 : ℝ)) := hcont_k.smul continuousOn_const
-        refine ⟨hcont.aestronglyMeasurable measurableSet_Iic,
-          (hki.norm.mul_const ‖P i‖).hasFiniteIntegral.mono' ?_⟩
-        exact Eventually.of_forall fun y ↦ by rw [norm_smul]
-      induction (Finset.univ : Finset (Fin d)) using Finset.induction_on with
-      | empty => simp
-      | insert i s hi ih =>
-        simp_rw [Finset.sum_insert hi]
-        exact (hterm i).add ih
-    have hK_le : ∀ y ∈ Set.Iic (0 : ℝ), cfc (K y) A ≤ cfc (K y) B := by
-      intro y hy
-      have hy_nonpos : y ≤ 0 := hy
-      have hmon_y : IsOperatorMonotoneOn (Set.Ioi (0 : ℝ)) (K y) := by
-        have hbase : IsOperatorMonotoneOn (Set.Ioi (0 : ℝ))
-            (fun x : ℝ ↦ (1 + y ^ 2) * (-(x + (-y))⁻¹) + (-y)) :=
-          ((isOperatorMonotoneOn_neg_inv_add (I := Set.Ioi (0 : ℝ)) (c := -y)
-            fun x hx ↦ by have : 0 < x := hx; linarith).const_mul (by positivity)).add_const (-y)
-        refine hbase.congr fun x hx ↦ ?_
-        have hxpos : 0 < x := hx
-        have hne1 : x + -y ≠ 0 := by linarith
-        have hne2 : y - x ≠ 0 := by linarith
-        dsimp [K]
-        field_simp [hne1, hne2]
-        ring
-      exact hmon_y d A B hA hB hspA hspB hAB
-    rw [hA.cfc_integral_of_eigenvalues K
-        (fun i ↦ hK_int _ (hspA (hA.eigenvalues_mem_spectrum_real i))),
-      hB.cfc_integral_of_eigenvalues K
-        (fun i ↦ hK_int _ (hspB (hB.eigenvalues_mem_spectrum_real i)))]
-    exact Matrix.integral_le_map_integral LinearMap.id
-      (hK_mat_int B hB hspB) (hK_mat_int A hA hspA)
-      ((ae_restrict_iff' measurableSet_Iic).mpr (Eventually.of_forall hK_le))
+    refine isOperatorMonotoneOn_integral (K := K)
+      ((ae_restrict_iff' measurableSet_Iic).mpr (Eventually.of_forall fun y hy ↦ ?_)) hK_int
+    have hy_nonpos : y ≤ 0 := hy
+    have hbase : IsOperatorMonotoneOn (Set.Ioi (0 : ℝ))
+        (fun x : ℝ ↦ (1 + y ^ 2) * (-(x + (-y))⁻¹) + (-y)) :=
+      ((isOperatorMonotoneOn_neg_inv_add (I := Set.Ioi (0 : ℝ)) (c := -y)
+        fun x hx ↦ by have : 0 < x := hx; linarith).const_mul (by positivity)).add_const (-y)
+    refine hbase.congr fun x hx ↦ ?_
+    have hxpos : 0 < x := hx
+    have hne1 : x + -y ≠ 0 := by linarith
+    have hne2 : y - x ≠ 0 := by linarith
+    dsimp [K]
+    field_simp [hne1, hne2]
+    ring
   have hsum : IsOperatorMonotoneOn (Set.Ioi (0 : ℝ))
       (fun x ↦ a + b * x + ∫ y in Set.Iic (0 : ℝ), (1 + x * y) / (y - x) ∂μ) := by
     have hlin : IsOperatorMonotoneOn (Set.Ioi (0 : ℝ)) (fun x ↦ a + b * x) :=

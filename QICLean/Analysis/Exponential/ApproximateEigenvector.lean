@@ -7,6 +7,7 @@ module
 
 public import QICLean.Analysis.Exponential.VectorVariance
 import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Commutators and evolutions in an approximate eigenvector
@@ -40,15 +41,6 @@ variable {n : Type*} [Fintype n] [DecidableEq n] {ψ : EuclideanSpace ℂ n} {A 
 
 local notation "T" => toEuclideanCLM (𝕜 := ℂ)
 
-private theorem norm_apply_le (B : Matrix n n ℂ) (x : EuclideanSpace ℂ n) : ‖T B x‖ ≤ ‖B‖ * ‖x‖ :=
-  (T B).le_opNorm x
-
-/-- A Hermitian matrix moves to the other side of the inner product. -/
-private theorem inner_apply_left (hA : A.IsHermitian) (x y : EuclideanSpace ℂ n) :
-    ⟪x, T A y⟫_ℂ = ⟪T A x, y⟫_ℂ := by
-  conv_lhs => rw [← hA.eq, ← star_eq_conjTranspose, map_star,
-    ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
-
 /-- **The expectation of a commutator in an approximate eigenvector.** -/
 theorem norm_inner_commutator_le (hψ : ‖ψ‖ = 1) (hA : A.IsHermitian) (hε : 0 ≤ ε)
     (h : vectorVariance ψ A ≤ ε ^ 2) (B : Matrix n n ℂ) :
@@ -60,19 +52,19 @@ theorem norm_inner_commutator_le (hψ : ‖ψ‖ = 1) (hA : A.IsHermitian) (hε 
   have h1 : ⟪ψ, T (B * A - A * B) ψ⟫_ℂ =
       ⟪ψ, T B (T A ψ - (a : ℂ) • ψ)⟫_ℂ - ⟪T A ψ - (a : ℂ) • ψ, T B ψ⟫_ℂ := by
     rw [map_sub, map_mul, map_mul, _root_.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp,
-      inner_sub_right, inner_apply_left hA, map_sub, map_smul, inner_sub_right, inner_sub_left,
-      inner_smul_right, inner_smul_left, Complex.conj_ofReal]
+      inner_sub_right, ← hA.inner_toEuclideanCLM_left, map_sub, map_smul, inner_sub_right,
+      inner_sub_left, inner_smul_right, inner_smul_left, Complex.conj_ofReal]
     ring
   rw [h1]
   refine (norm_sub_le _ _).trans ?_
   have h2 : ‖⟪ψ, T B (T A ψ - (a : ℂ) • ψ)⟫_ℂ‖ ≤ ‖B‖ * ε := by
     refine (norm_inner_le_norm _ _).trans ?_
     rw [hψ, one_mul]
-    exact (norm_apply_le _ _).trans (by gcongr)
+    exact (norm_toEuclideanCLM_apply_le _ _).trans (by gcongr)
   have h3 : ‖⟪T A ψ - (a : ℂ) • ψ, T B ψ⟫_ℂ‖ ≤ ε * ‖B‖ := by
     refine (norm_inner_le_norm _ _).trans ?_
     gcongr
-    exact (norm_apply_le _ _).trans_eq (by rw [hψ, mul_one])
+    exact (norm_toEuclideanCLM_apply_le _ _).trans_eq (by rw [hψ, mul_one])
   linarith
 
 /-- **The expectation of an evolved matrix in an approximate eigenvector of the generator.** -/
@@ -114,11 +106,11 @@ theorem norm_inner_conj_hermitianUnitaryPath_sub_le (hψ : ‖ψ‖ = 1) (hA : A
   have h4 : ‖⟪x - z • ψ, T B x⟫_ℂ‖ ≤ |t| * ε * ‖B‖ := by
     refine (norm_inner_le_norm _ _).trans ?_
     gcongr
-    exact (norm_apply_le _ _).trans_eq (by rw [hxn, mul_one])
+    exact (norm_toEuclideanCLM_apply_le _ _).trans_eq (by rw [hxn, mul_one])
   have h5 : ‖⟪z • ψ, T B (x - z • ψ)⟫_ℂ‖ ≤ ‖B‖ * (|t| * ε) := by
     refine (norm_inner_le_norm _ _).trans ?_
     rw [norm_smul, hz1, hψ, one_mul, one_mul]
-    exact (norm_apply_le _ _).trans (by gcongr)
+    exact (norm_toEuclideanCLM_apply_le _ _).trans (by gcongr)
   linarith
 
 /-- **The variance of one factor of a flux insertion.** Let `ψ` be an approximate eigenvector of
@@ -184,7 +176,7 @@ theorem norm_inner_commutator_sub_commutator_le (hψ : ‖ψ‖ = 1)
   have h4 : ‖⟪ψ, T (G₂ * K₁ - K₁ * G₂) ψ⟫_ℂ‖ ≤ ζ := by
     refine (norm_inner_le_norm _ _).trans ?_
     rw [hψ, one_mul]
-    exact ((norm_apply_le _ _).trans_eq (by rw [hψ, mul_one])).trans hζ
+    exact ((norm_toEuclideanCLM_apply_le _ _).trans_eq (by rw [hψ, mul_one])).trans hζ
   refine (norm_sub_le _ _).trans ((add_le_add (norm_sub_le _ _) h4).trans ?_)
   linarith
 

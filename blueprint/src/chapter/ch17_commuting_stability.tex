@@ -273,6 +273,39 @@ $\tau\in\mathbb F_2^V$. Write $a\cdot b=\sum_va_vb_v$ for $a,b\in\mathbb F_2^V$.
     scalar, a product of strings $S_i$ with $T_i\subseteq B'$, so $OP_{B'}$ is a multiple of $P_{B'}$.
 \end{proof}
 
+\begin{theorem}[Stability of stabilizer Hamiltonians]
+    \label{thm:stabilizer_stability}
+    \lean{ManyBody.exists_band_stability_of_stabilizer,
+        ManyBody.Interaction.exists_compression_of_stabilizer}
+    \leanok
+    \uses{def:pauli_string, def:gap_stability_uniformly_local, def:gap_stability_stretched_rate,
+        def:gap_stability_region_projection, def:hamiltonians_zero_space, def:dynamics_graph_ball}
+    \cite{BravyiHastingsMichalakis2010}. Let $R,v_R,k,w\in\N$ and $b_0,\mathcal K\in\R$, let
+    $0\le f(r)\le C_fe^{-c_fr^\alpha}$ with $c_f>0$ and $0<\alpha\le1$, and let $0<\beta<\alpha$.
+    There are $J_0>0$, $c_1\ge0$, a function $\varepsilon:\N\to\R$ of stretched-exponential rate
+    $\beta$ and $M_0\in\N$, depending on these data only, such that the conclusion of
+    Theorem~\ref{thm:commuting_band_stability} holds for every interaction $\Phi$ of qubits with the
+    following properties. It is uniformly local with the constants $R,v_R,b_0,\mathcal K,k$, its
+    terms are projections $\frac12(1-c_iX^{x_i}Z^{z_i})$ with commuting Pauli strings on $T_i$ and
+    $c_i\in\C$, and they have a nonzero common kernel. Moreover, for some $M\ge M_0$ with
+    $\lvert V\rvert\le\mathcal K(M+1)^k$ and every ball $b_u(r)$ with $r\le M$:
+    \begin{itemize}
+        \item every Pauli string on $b_u(r)$ that commutes with all $X^{x_i}Z^{z_i}$ is, up to a
+              phase, a product of these strings;
+        \item every product of the strings $X^{x_i}Z^{z_i}$ that is supported on $b_u(r)$ is, up to a
+              phase, a product of those with $T_i\subseteq b_u(r+w)$.
+    \end{itemize}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:commuting_band_stability, thm:stabilizer_compression, lem:pauli_string_algebra}
+    Let $l\ge R+w$. If $T_i$ is not contained in $b_u(r+l)$, it does not meet $b_u(r)$, so
+    $X^{x_i}Z^{z_i}$ commutes with every Pauli string on $b_u(r)$. Hence a Pauli string on $b_u(r)$
+    that commutes with the generators in $b_u(r+l)$ commutes with all of them, and by the two
+    conditions it is a product of generators in $b_u(r+w)\subseteq b_u(r+l)$ up to a phase.
+    Theorem~\ref{thm:stabilizer_compression} gives the hypothesis on compressions of
+    Theorem~\ref{thm:commuting_band_stability} with $c=R+w$.
+\end{proof}
+
 \section{Generators of type \texorpdfstring{$X$}{X} and of type \texorpdfstring{$Z$}{Z}}
 \label{sec:commuting_stability_css}
 
@@ -326,6 +359,146 @@ $\tau\in\mathbb F_2^V$. Write $a\cdot b=\sum_va_vb_v$ for $a,b\in\mathbb F_2^V$.
     trace of $E$.
 \end{proof}
 
+\section{Flat connections and gauge invariance}
+\label{sec:commuting_stability_gauge}
+
+Let $G$ be a group, not necessarily abelian, and let $m,n\ge1$. The vertices of the $m\times n$ square
+lattice on a torus are the elements of $\Z_m\times\Z_n$, with the edges from $y$ to $y+e_1$ and to
+$y+e_2$, where $e_1=(1,0)$ and $e_2=(0,1)$. For a residue $t$ let $\lvert t\rvert$ be its distance
+from zero on the circle.
+
+\begin{definition}[Boxes on a torus]
+    \label{def:torus_box}
+    \lean{ManyBody.IsNear, ManyBody.torusBox, ManyBody.torusBoxGraph}
+    \leanok
+    Let $m,n\ge1$, and let $S$ be a finite set of sites with positions
+    $\pi:S\to\Z_m\times\Z_n$. The box $\Lambda_x(r)$ of radius $r$ about $x\in\Z_m\times\Z_n$
+    consists of the sites $s$ with $\lvert\pi(s)_i-x_i\rvert\le r$ for $i=1,2$. In the box graph of
+    $S$ two distinct sites $s$ and $t$ are adjacent if $\lvert\pi(s)_i-\pi(t)_i\rvert\le1$ for
+    $i=1,2$.
+\end{definition}
+
+\begin{lemma}[Balls of the box graph]
+    \label{lem:torus_box_balls}
+    \lean{ManyBody.graphBall_torusBoxGraph_subset, ManyBody.torusBox_subset_graphBall,
+        ManyBody.card_torusBox_le}
+    \leanok
+    \uses{def:torus_box, def:dynamics_graph_ball}
+    The ball of radius $r$ about a site $s$ in the box graph lies in $\Lambda_{\pi(s)}(r)$, with
+    equality for $r\ge1$ if $\pi$ is surjective. If $\pi$ is injective, a box of radius $r$ has at
+    most $(2r+1)^2$ sites.
+\end{lemma}
+\begin{proof}\leanok
+    A path of length $r$ changes each coordinate by at most $r$. Conversely, if every position is
+    taken, a path that changes both coordinates by at most one in each step reaches every site of
+    $\Lambda_{\pi(s)}(r)$ in at most $\max(r,1)$ steps.
+\end{proof}
+
+\begin{definition}[Flat connections]
+    \label{def:flat_connection}
+    \lean{ManyBody.IsFlatAt}
+    \leanok
+    A connection consists of elements $a_y,b_y\in G$ for the edges from $y$ to $y+e_1$ and from $y$
+    to $y+e_2$. It is flat at the plaquette with corner $p$ if $b_{p+e_1}a_p=a_{p+e_2}b_p$. A gauge
+    transformation $g:\Z_m\times\Z_n\to G$ carries it to the connection
+    \begin{align*}
+        a'_y=g_{y+e_1}a_yg_y^{-1},\qquad b'_y=g_{y+e_2}b_yg_y^{-1}.
+    \end{align*}
+\end{definition}
+
+\begin{theorem}[Flat connections on a box]
+    \label{thm:flat_connection_box}
+    \lean{ManyBody.exists_gauge_of_isFlatAt}
+    \leanok
+    \uses{def:flat_connection, def:torus_box}
+    Let $2r+2\le m,n$, and let two connections be flat at every plaquette with all four corners in
+    $\Lambda_x(r)$. There is a gauge transformation that carries the first connection to the second
+    on every edge with both ends in $\Lambda_x(r)$.
+\end{theorem}
+\begin{proof}\leanok
+    Since $2r+2\le m,n$, the box is a rectangle with $2r+1$ vertices on each side. Let $g=1$ at its
+    lower left corner. The equations $g_{y+e_1}=a'_yg_ya_y^{-1}$ along the bottom row and
+    $g_{y+e_2}=b'_yg_yb_y^{-1}$ along the columns determine $g$ on the box. If
+    $a'_pg_p=g_{p+e_1}a_p$, then
+    \begin{align*}
+        a'_{p+e_2}g_{p+e_2}
+        =a'_{p+e_2}b'_pg_pb_p^{-1}
+        =b'_{p+e_1}a'_pg_pb_p^{-1}
+        =b'_{p+e_1}g_{p+e_1}a_pb_p^{-1}
+        =g_{p+e_1+e_2}b_{p+e_1}a_pb_p^{-1}
+        =g_{p+e_1+e_2}a_{p+e_2}
+    \end{align*}
+    by flatness of both connections at $p$. So the first equation of the gauge transformation passes
+    from each row to the next.
+\end{proof}
+
+\begin{theorem}[Flat connections that agree outside a box]
+    \label{thm:flat_connection_filling}
+    \lean{ManyBody.exists_gauge_eq_one_of_isFlatAt}
+    \leanok
+    \uses{def:flat_connection, def:torus_box}
+    Let $2r+3\le m,n$. Let two connections agree on all edges with base point outside
+    $\Lambda_x(r)$, and let both be flat at every plaquette with all four corners in
+    $\Lambda_x(r+1)$. There is a gauge transformation $g$ that carries the first connection to the
+    second on all edges and satisfies $g_y=1$ for all $y\notin\Lambda_x(r)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:flat_connection_box}
+    Let $g=1$ on the row below the box, and determine $g$ on the $2r+2$ rows above it by
+    $g_{y+e_2}=b'_yg_yb_y^{-1}$. In the columns outside the box $b'=b$, so $g=1$. On the first row
+    $a'=a$, so $a'_yg_y=g_{y+e_1}a_y$ there. As in the proof of
+    Theorem~\ref{thm:flat_connection_box}, this equation passes from each row to the next: a
+    plaquette in these rows has all corners in $\Lambda_x(r+1)$ or lies in two columns outside the
+    box, where the equation reads $a'_y=a_y$. On the row above the box $a'=a$, so
+    $a_yg_y=g_{y+e_1}a_y$, and $g_y=1$ implies $g_{y+e_1}=1$. Since $g=1$ at the vertices of this row
+    in the columns outside the box, $g=1$ on this row. So $g$ extended by $1$ to the other rows has
+    the required properties.
+\end{proof}
+
+\begin{theorem}[Compressions to gauge-invariant functions]
+    \label{thm:gauge_compression}
+    \lean{ManyBody.exists_compression_eq_smul_of_gauge}
+    \leanok
+    \uses{thm:sites_supported_subalgebra}
+    Let a finite group $\Gamma$ act on the configurations of a finite system of sites, let $B$ be a
+    region, and let $F$ be a $\Gamma$-invariant set of configurations. Suppose that
+    \begin{itemize}
+        \item for $g\in\Gamma$ the restriction of $g\sigma$ to $B$ depends only on the restriction of
+              $\sigma$ to $B$;
+        \item if $\sigma,\tau\in F$ agree outside $B$, then $\tau=g\sigma$ for some $g\in\Gamma$ that
+              does not change any configuration outside $B$;
+        \item for all $\sigma,\tau\in F$ there is $g\in\Gamma$ such that $g\sigma$ and $\tau$ agree on
+              $B$.
+    \end{itemize}
+    Let $P$ be an orthogonal projection such that every function in its range vanishes outside $F$
+    and is $\Gamma$-invariant. Then $POP$ is a multiple of $P$ for every $O\in\mathcal A_B$.
+\end{theorem}
+\begin{proof}\leanok
+    For $\sigma\in F$ let $f(\sigma)=\sum_{\tau\in F}O_{\sigma\tau}$. If $O_{\sigma\tau}\ne0$ with
+    $\tau\in F$, then $\sigma$ and $\tau$ agree outside $B$, so $\tau$ lies in the orbit of $\sigma$.
+    Hence $(O\psi)(\sigma)=f(\sigma)\psi(\sigma)$ for every $\psi$ in the range of $P$ and
+    $\sigma\in F$.
+
+    The value $f(\sigma)$ depends only on the restriction of $\sigma$ to $B$. Indeed, let
+    $\sigma,\sigma'\in F$ agree on $B$, let $\tau\in F$ agree with $\sigma$ outside $B$, and let
+    $\tau'$ agree with $\tau$ on $B$ and with $\sigma'$ outside $B$. With $\tau=g\sigma$ as in the
+    second condition, $\tau'=g\sigma'\in F$. So $\tau\mapsto\tau'$ is a bijection between the
+    configurations that contribute to $f(\sigma)$ and to $f(\sigma')$, and
+    $O_{\sigma\tau}=O_{\sigma'\tau'}$.
+
+    By the third condition the average $z$ of $f$ over the orbit of $\sigma\in F$ does not depend on
+    $\sigma$. For $\varphi,\psi$ in the range of $P$ the function $\bar\varphi\psi$ is invariant and
+    vanishes outside $F$, so
+    \begin{align*}
+        \langle\varphi,O\psi\rangle=\sum_{\sigma\in F}\overline{\varphi(\sigma)}\psi(\sigma)f(\sigma)
+        =z\langle\varphi,\psi\rangle .
+    \end{align*}
+\end{proof}
+
+For the quantum double model of a finite group the configurations in $F$ are the flat ones in a
+region, and Theorems~\ref{thm:flat_connection_filling} and~\ref{thm:flat_connection_box} give the
+second and the third condition~\cite{CuiEtAl2020}.
+
 \section{The toric code}
 \label{sec:toric_code}
 
@@ -336,28 +509,25 @@ on the circle.
 
 \begin{definition}[Boxes of edges]
     \label{def:toric_code_box}
-    \lean{ManyBody.ToricCode.Qubit, ManyBody.ToricCode.IsNear, ManyBody.ToricCode.box,
-        ManyBody.ToricCode.edgeGraph}
+    \lean{ManyBody.ToricCode.Qubit, ManyBody.ToricCode.box, ManyBody.ToricCode.edgeGraph}
     \leanok
-    The box $\Lambda_x(r)$ of radius $r$ about $x\in\Z_L^2$ consists of the edges $(y,d)$ with
-    $\lvert y_1-x_1\rvert\le r$ and $\lvert y_2-x_2\rvert\le r$. In the graph of edges two distinct
-    edges $(y,d)$ and $(y',d')$ are adjacent if $\lvert y_1-y'_1\rvert\le1$ and
-    $\lvert y_2-y'_2\rvert\le1$.
+    \uses{def:torus_box}
+    The position of the edge $(y,d)$ is its base point $y$. So the box $\Lambda_x(r)$ of radius $r$
+    about $x\in\Z_L^2$ consists of the edges $(y,d)$ with $\lvert y_1-x_1\rvert\le r$ and
+    $\lvert y_2-x_2\rvert\le r$. The graph of edges is the box graph.
 \end{definition}
 
 \begin{lemma}[Balls of the graph of edges]
     \label{lem:toric_code_balls}
-    \lean{ManyBody.ToricCode.graphBall_edgeGraph_subset, ManyBody.ToricCode.box_subset_graphBall,
-        ManyBody.ToricCode.card_box_le}
+    \lean{ManyBody.ToricCode.box_subset_graphBall, ManyBody.ToricCode.card_box_le}
     \leanok
     \uses{def:toric_code_box, def:dynamics_graph_ball}
     The ball of radius $r$ about $(x,d)$ in the graph of edges lies in $\Lambda_x(r)$, with equality
     for $r\ge1$. The box $\Lambda_x(r)$ has at most $2(2r+1)^2$ edges.
 \end{lemma}
 \begin{proof}\leanok
-    A path of length $r$ changes each coordinate by at most $r$. Conversely, a path that changes both
-    coordinates by at most one in each step reaches every edge of $\Lambda_x(r)$ in at most
-    $\max(r,1)$ steps.
+    \uses{lem:torus_box_balls}
+    This is Lemma~\ref{lem:torus_box_balls}; every vertex is the base point of two edges.
 \end{proof}
 
 \begin{definition}[The toric code]
@@ -417,29 +587,21 @@ on the circle.
     \lean{ManyBody.ToricCode.exists_eq_sum_plaquette, ManyBody.ToricCode.exists_eq_sum_star}
     \leanok
     \uses{def:toric_code, def:toric_code_box}
-    Let $4r+2\le L$ and let $a\in\mathbb F_2^{E_L}$ vanish outside $\Lambda_x(r)$. If
+    Let $2r+3\le L$ and let $a\in\mathbb F_2^{E_L}$ vanish outside $\Lambda_x(r)$. If
     $a\cdot\mathrm s_s=0$ for every star contained in $\Lambda_x(r+1)$, then $a$ is a sum of
     boundaries $\partial p$ with $\lvert p_i-x_i\rvert\le r$ for $i=1,2$. If $a\cdot\partial p=0$ for
     every plaquette with boundary contained in $\Lambda_x(r+1)$, then $a$ is a sum of
     $\mathrm s_s$ with $\lvert s_i-x_i\rvert\le r$ for $i=1,2$.
 \end{theorem}
 \begin{proof}\leanok
-    A star that is not contained in $\Lambda_x(r+1)$ does not meet $\Lambda_x(r)$, so
-    $a\cdot\mathrm s_s=0$ for all $s$. Let $n=2r+1$ and
-    $\sigma(y)=\sum_{k<n}a(y-ke_2,0)$. The sums telescope to
-    \begin{align*}
-        \sigma(y)+\sigma(y-e_2) & =a(y,0)+a(y-ne_2,0), \\
-        \sigma(y)+\sigma(y-e_1) & =a(y,1)+a(y-ne_2,1),
-    \end{align*}
-    where the second identity uses $a\cdot\mathrm s_{y-ke_2}=0$ for $k<n$. Put $c_y=\sigma(y)$ if
-    $\lvert y_2-x_2\rvert\le r$ and $c_y=0$ otherwise. If $\lvert y_2-x_2\rvert\le r$, then
-    $y-ne_2$ lies outside these rows because $4r+2\le L$, so the last terms vanish. For the top row
-    $y_2=x_2+r$ the sum $\sigma(y)$ runs over all rows of the box; by the second identity it does
-    not depend on $y_1$, and it vanishes for $y_1$ outside the box. It follows that $c$ vanishes
-    outside the box and that $c_y+c_{y-e_2}=a(y,0)$ and $c_y+c_{y-e_1}=a(y,1)$ for all $y$, that is,
-    $a=\sum_pc_p\partial p$. The second claim follows by the reflection
-    $(y,0)\mapsto(-y,1)$ and $(y,1)\mapsto(-y,0)$ of the edges, which exchanges the star of $s$ with
-    the boundary of the plaquette $-s$.
+    \uses{thm:flat_connection_filling}
+    Suppose that $a\cdot\partial p=0$ for every plaquette with boundary in $\Lambda_x(r+1)$. Then $a$
+    is a connection with values in $\mathbb F_2$ that is flat at these plaquettes and agrees outside
+    $\Lambda_x(r)$ with the trivial connection. Theorem~\ref{thm:flat_connection_filling} gives
+    $c:\Z_L^2\to\mathbb F_2$ that vanishes outside the box with $a(y,0)=c_{y+e_1}+c_y$ and
+    $a(y,1)=c_{y+e_2}+c_y$ for all $y$, that is, $a=\sum_sc_s\mathrm s_s$. The first claim follows by
+    the reflection $(y,0)\mapsto(-y,1)$ and $(y,1)\mapsto(-y,0)$ of the edges, which exchanges the
+    star of $s$ with the boundary of the plaquette $-s$.
 \end{proof}
 
 \begin{theorem}[Local topological quantum order of the toric code]
@@ -448,7 +610,7 @@ on the circle.
     \leanok
     \uses{def:toric_code, def:gap_stability_region_projection, def:gap_stability_uniformly_local}
     For $L\ge2$ the toric code is uniformly local on the graph of edges with the constants $R=1$,
-    $v_R=18$, $b_0=18$, $\mathcal K=50$ and $k=2$. Let $4r+2\le L$ and $l\ge1$, and let $O$ be an
+    $v_R=18$, $b_0=18$, $\mathcal K=50$ and $k=2$. Let $2r+3\le L$ and $l\ge1$, and let $O$ be an
     operator on the ball of radius $r$ about an edge $u$. Then $P_{b_u(r+l)}OP_{b_u(r+l)}$ is a
     multiple of $P_{b_u(r+l)}$.
 \end{theorem}
@@ -505,7 +667,7 @@ on the circle.
     \uses{thm:commuting_band_stability, thm:toric_code_tqo, thm:toric_code_ground_dimension,
         lem:toric_code_relations, lem:toric_code_balls, lem:spectral_patch_eigenvalues,
         lem:gap_stability_stretched_rate_operations}
-    Let $M$ be the largest integer with $4M+2\le L$. Then
+    Let $M$ be the largest integer with $2M+3\le L$. Then
     $\lvert E_L\rvert=2L^2\le50(M+1)^2$. By Theorem~\ref{thm:toric_code_tqo} the hypotheses of
     Theorem~\ref{thm:commuting_band_stability} hold up to the scale $M$ with $c=1$ and constants that
     do not depend on $L$. The box $\Lambda_x(r)$ lies in the ball of radius $r+1$ about $(x,0)$, and

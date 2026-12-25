@@ -168,8 +168,10 @@ shortened module path with the `QICLean/` prefix dropped — for example
 **What CI runs**, under `.github/workflows/`:
 
 - `pr-ci.yml`, on every pull request: the source policies (`scripts/check_policies.sh`: the root
-  import file, the import layers, at most 1000 lines per file), the declarations cited in the
-  blueprint and the paper-gap notes (`scripts/blueprint_decls.py`), and the changed modules, which
+  import file, the import layers, at most 1000 lines per file, braces around macros in subscripts
+  and superscripts), the declarations cited in the blueprint and the paper-gap notes
+  (`scripts/blueprint_decls.py`), the names, verdicts and references of the paper-gap notes
+  (`texra-blueprint paper-gaps check`), and the changed modules, which
   must compile without a warning and in less than 50 seconds each (`scripts/build_changed.sh`,
   stopped after 25 minutes). It neither rebuilds the modules that import the changed ones nor
   compiles TeX.
