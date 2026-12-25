@@ -8,6 +8,7 @@ module
 public import QICLean.Channel.TransferMatrix.Basic
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Analysis.Matrix.Order
+import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 
 /-!
 # Singular value decompositions for (transfer) matrices
@@ -78,115 +79,18 @@ theorem svd_of_isUnit {M : Matrix n n ℂ} (hM : IsUnit M) :
       M = (U : Matrix n n ℂ) *
         Matrix.diagonal (fun i => (σ i : ℂ)) *
         (V : Matrix n n ℂ)ᴴ := by
-  classical
-  -- `N := Mᴴ * M` is positive semi-definite; since `M` is invertible, it is
-  -- positive definite.
-  have hN_psd : (Mᴴ * M).PosSemidef := Matrix.posSemidef_conjTranspose_mul_self M
-  have hMh_unit : IsUnit Mᴴ := by
-    rw [← Matrix.star_eq_conjTranspose]; exact hM.star
-  have hN_unit : IsUnit (Mᴴ * M) := hMh_unit.mul hM
-  have hN_pd : (Mᴴ * M).PosDef := hN_psd.posDef_iff_isUnit.mpr hN_unit
-  -- Extract spectral data.
-  set V : Matrix.unitaryGroup n ℂ := hN_psd.isHermitian.eigenvectorUnitary
-  set lam : n → ℝ := hN_psd.isHermitian.eigenvalues
-  have hlam_pos : ∀ i, 0 < lam i := fun i => hN_pd.eigenvalues_pos i
-  -- Singular values `σ_i = sqrt λ_i`.
-  let sig : n → ℝ := fun i => Real.sqrt (lam i)
-  have hsig_pos : ∀ i, 0 < sig i := fun i => Real.sqrt_pos.mpr (hlam_pos i)
-  have hsig_ne : ∀ i, sig i ≠ 0 := fun i => (hsig_pos i).ne'
-  have hsig_sq : ∀ i, (sig i) * (sig i) = lam i := fun i =>
-    Real.mul_self_sqrt (hlam_pos i).le
-  have hsigC_ne : ∀ i, (sig i : ℂ) ≠ 0 := fun i => by
-    exact_mod_cast hsig_ne i
-  -- Diagonal factors.
-  let Sdiag : Matrix n n ℂ := Matrix.diagonal (fun i => (sig i : ℂ))
-  let Sinv : Matrix n n ℂ :=
-    Matrix.diagonal (fun i => ((sig i : ℂ))⁻¹)
-  have hS_mul_Sinv : Sdiag * Sinv = 1 := by
-    simp only [Sdiag, Sinv, Matrix.diagonal_mul_diagonal]
-    rw [show (fun i => (sig i : ℂ) * ((sig i : ℂ))⁻¹) = fun _ => (1 : ℂ) from ?_]
-    · exact Matrix.diagonal_one
-    · funext i; field_simp [hsigC_ne i]
-  have hSinv_mul_S : Sinv * Sdiag = 1 := by
-    simp only [Sdiag, Sinv, Matrix.diagonal_mul_diagonal]
-    rw [show (fun i => ((sig i : ℂ))⁻¹ * (sig i : ℂ)) = fun _ => (1 : ℂ) from ?_]
-    · exact Matrix.diagonal_one
-    · funext i; field_simp [hsigC_ne i]
-  have hSinv_herm : Sinvᴴ = Sinv := by
-    simp only [Sinv, Matrix.diagonal_conjTranspose]
-    congr 1; funext i; simp
-  -- Spectral decomposition of `Mᴴ * M`.
-  have hSpectral :
-      Mᴴ * M = (V : Matrix n n ℂ) *
-        Matrix.diagonal (fun i => (lam i : ℂ)) *
-        (V : Matrix n n ℂ)ᴴ :=
-    by
-      simpa [V, lam, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose,
-        Function.comp_def] using hN_psd.isHermitian.spectral_theorem
-  -- Unitarity of V.
-  have hVhV : (V : Matrix n n ℂ)ᴴ * (V : Matrix n n ℂ) = 1 := by
-    have := Matrix.mem_unitaryGroup_iff'.mp V.prop
-    simpa [Matrix.star_eq_conjTranspose] using this
-  have hVVh : (V : Matrix n n ℂ) * (V : Matrix n n ℂ)ᴴ = 1 := by
-    have := Matrix.mem_unitaryGroup_iff.mp V.prop
-    simpa [Matrix.star_eq_conjTranspose] using this
-  -- Σ² = diagonal lam as complex matrices.
-  have hSsq : Sdiag * Sdiag = Matrix.diagonal (fun i => (lam i : ℂ)) := by
-    simp only [Sdiag, Matrix.diagonal_mul_diagonal]
-    congr 1; funext i
-    have : (sig i : ℂ) * (sig i : ℂ) = ((sig i * sig i : ℝ) : ℂ) := by push_cast; ring
-    rw [this, hsig_sq]
-  -- Define U := M * V * Sinv.
-  let Um : Matrix n n ℂ := M * (V : Matrix n n ℂ) * Sinv
-  -- Key computation: Umᴴ * Um = 1.
-  have hUhU : Umᴴ * Um = 1 := by
-    have step_conj : Umᴴ = Sinv * (V : Matrix n n ℂ)ᴴ * Mᴴ := by
-      simp only [Um, Matrix.conjTranspose_mul, hSinv_herm]
-      noncomm_ring
-    rw [step_conj]
-    have key :
-        Sinv * (V : Matrix n n ℂ)ᴴ * Mᴴ *
-          (M * (V : Matrix n n ℂ) * Sinv) =
-        Sinv *
-          ((V : Matrix n n ℂ)ᴴ * (Mᴴ * M) * (V : Matrix n n ℂ)) *
-          Sinv := by noncomm_ring
-    rw [key, hSpectral]
-    have collapse :
-        (V : Matrix n n ℂ)ᴴ *
-          ((V : Matrix n n ℂ) *
-            Matrix.diagonal (fun i => (lam i : ℂ)) *
-            (V : Matrix n n ℂ)ᴴ) *
-          (V : Matrix n n ℂ) =
-        Matrix.diagonal (fun i => (lam i : ℂ)) := by
-      calc (V : Matrix n n ℂ)ᴴ *
-            ((V : Matrix n n ℂ) *
-              Matrix.diagonal (fun i => (lam i : ℂ)) *
-              (V : Matrix n n ℂ)ᴴ) *
-            (V : Matrix n n ℂ)
-          = ((V : Matrix n n ℂ)ᴴ * (V : Matrix n n ℂ)) *
-              Matrix.diagonal (fun i => (lam i : ℂ)) *
-              ((V : Matrix n n ℂ)ᴴ * (V : Matrix n n ℂ)) := by noncomm_ring
-        _ = 1 * Matrix.diagonal (fun i => (lam i : ℂ)) * 1 := by rw [hVhV]
-        _ = Matrix.diagonal (fun i => (lam i : ℂ)) := by simp
-    rw [collapse, ← hSsq]
-    calc Sinv * (Sdiag * Sdiag) * Sinv
-        = (Sinv * Sdiag) * (Sdiag * Sinv) := by noncomm_ring
-      _ = 1 * 1 := by rw [hSinv_mul_S, hS_mul_Sinv]
-      _ = 1 := by simp
-  -- State U as a unitary group element.
-  refine ⟨⟨Um, Matrix.mem_unitaryGroup_iff'.mpr
-    (by simpa [Matrix.star_eq_conjTranspose] using hUhU)⟩, V, sig, hsig_pos, ?_⟩
-  -- Verify M = Um * Sdiag * Vᴴ.
-  change M = Um * Sdiag * (V : Matrix n n ℂ)ᴴ
-  have expand :
-      Um * Sdiag * (V : Matrix n n ℂ)ᴴ =
-        M * ((V : Matrix n n ℂ) * (Sinv * Sdiag) *
-          (V : Matrix n n ℂ)ᴴ) := by
-    simp only [Um]; noncomm_ring
-  rw [expand, hSinv_mul_S]
-  calc M = M * 1 := by rw [mul_one]
-    _ = M * ((V : Matrix n n ℂ) * (V : Matrix n n ℂ)ᴴ) := by rw [hVVh]
-    _ = M * ((V : Matrix n n ℂ) * 1 * (V : Matrix n n ℂ)ᴴ) := by rw [mul_one]
+  have hinj : Function.Injective M.mulVec := mulVec_injective_of_isUnit hM
+  have hP := posDef_polarPos_of_injective M hinj
+  let V := hP.isHermitian.eigenvectorUnitary
+  let W : unitaryGroup n ℂ :=
+    ⟨polarIso M, mem_unitaryGroup_iff'.2 (isIsometry_polarIso_of_injective M hinj)⟩
+  have hspec : polarPos M = (V : Matrix n n ℂ) *
+      diagonal (fun i ↦ (hP.isHermitian.eigenvalues i : ℂ)) * (V : Matrix n n ℂ)ᴴ := by
+    simpa [V, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose, Function.comp_def] using
+      hP.isHermitian.spectral_theorem
+  refine ⟨W * V, V, hP.isHermitian.eigenvalues, hP.eigenvalues_pos, ?_⟩
+  refine (polarIso_mul_polarPos M).symm.trans ((congrArg (polarIso M * ·) hspec).trans ?_)
+  simp only [W, Submonoid.coe_mul, Matrix.mul_assoc]
 
 end SVD
 

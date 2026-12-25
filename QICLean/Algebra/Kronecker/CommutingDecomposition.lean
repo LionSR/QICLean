@@ -426,61 +426,21 @@ theorem exists_unitary_blockActions_of_overlappingLifts_commute
         Matrix.blockDiagonal'_apply_eq, Matrix.kroneckerMap_apply]
       simp [S, Matrix.one_apply]
     · simp [S, Matrix.blockDiagonal'_apply_ne _ _ _ hqq]
-  refine ⟨K, d, m, e, U, R, S, hU, hd, hm, ?_, ?_, hXblock, hYblock⟩
-  · intro q
-    apply Matrix.IsHermitian.ext
-    rintro ⟨i', s'⟩ ⟨i, s⟩
-    let r : Fin (m q) := ⟨0, hm q⟩
-    have hConj := Matrix.isHermitian_conjTranspose_mul_mul
-      ((1 : Matrix a a ℂ) ⊗ₖ U) hX
-    have hConj' : (star ((1 : Matrix a a ℂ) ⊗ₖ U) * X *
-        ((1 : Matrix a a ℂ) ⊗ₖ U)).IsHermitian := by
-      simpa only [Matrix.star_eq_conjTranspose] using hConj
-    have hPulled := hConj'.reindex (leftSpatialBlockEquiv e).symm
-    have hEntry := hPulled.apply ⟨q, ((i', s'), r)⟩ ⟨q, ((i, s), r)⟩
-    rw [hXblock] at hEntry
-    simp only [Matrix.blockDiagonal'_apply_eq] at hEntry
-    have hleft := Matrix.kroneckerMap_apply (fun x y : ℂ ↦ x * y)
-      (fun x y ↦ B x.1 y.1 q x.2 y.2) (1 : Matrix (Fin (m q)) (Fin (m q)) ℂ)
-      ((i, s), r) ((i', s'), r)
-    have hright := Matrix.kroneckerMap_apply (fun x y : ℂ ↦ x * y)
-      (fun x y ↦ B x.1 y.1 q x.2 y.2) (1 : Matrix (Fin (m q)) (Fin (m q)) ℂ)
-      ((i', s'), r) ((i, s), r)
-    calc
-      star (R q (i, s) (i', s')) = star (Matrix.kroneckerMap (fun x y : ℂ ↦ x * y)
-          (fun x y ↦ B x.1 y.1 q x.2 y.2) 1 ((i, s), r) ((i', s'), r)) := by
-        simpa [R, Matrix.one_apply] using congrArg star hleft.symm
-      _ = Matrix.kroneckerMap (fun x y : ℂ ↦ x * y)
-          (fun x y ↦ B x.1 y.1 q x.2 y.2) 1 ((i', s'), r) ((i, s), r) := hEntry
-      _ = R q (i', s') (i, s) := by
-        simpa [R, Matrix.one_apply] using hright
-  · intro q
-    apply Matrix.IsHermitian.ext
-    rintro ⟨r', k'⟩ ⟨r, k⟩
-    let s : Fin (d q) := ⟨0, hd q⟩
-    have hConj := Matrix.isHermitian_conjTranspose_mul_mul
-      (U ⊗ₖ (1 : Matrix c c ℂ)) hY
-    have hConj' : (star (U ⊗ₖ (1 : Matrix c c ℂ)) * Y *
-        (U ⊗ₖ (1 : Matrix c c ℂ))).IsHermitian := by
-      simpa only [Matrix.star_eq_conjTranspose] using hConj
-    have hPulled := hConj'.reindex (rightSpatialBlockEquiv e).symm
-    have hEntry := hPulled.apply ⟨q, (s, (r', k'))⟩ ⟨q, (s, (r, k))⟩
-    rw [hYblock] at hEntry
-    simp only [Matrix.blockDiagonal'_apply_eq] at hEntry
-    have hleft := Matrix.kroneckerMap_apply (fun x y : ℂ ↦ x * y)
-      (1 : Matrix (Fin (d q)) (Fin (d q)) ℂ)
-      (fun x y ↦ C x.2 y.2 q x.1 y.1) (s, r, k) (s, r', k')
-    have hright := Matrix.kroneckerMap_apply (fun x y : ℂ ↦ x * y)
-      (1 : Matrix (Fin (d q)) (Fin (d q)) ℂ)
-      (fun x y ↦ C x.2 y.2 q x.1 y.1) (s, r', k') (s, r, k)
-    calc
-      star (S q (r, k) (r', k')) = star (Matrix.kroneckerMap (fun x y : ℂ ↦ x * y) 1
-          (fun x y ↦ C x.2 y.2 q x.1 y.1) (s, r, k) (s, r', k')) := by
-        simpa [S, Matrix.one_apply] using congrArg star hleft.symm
-      _ = Matrix.kroneckerMap (fun x y : ℂ ↦ x * y) 1
-          (fun x y ↦ C x.2 y.2 q x.1 y.1) (s, r', k') (s, r, k) := hEntry
-      _ = S q (r', k') (r, k) := by
-        simpa [S, Matrix.one_apply] using hright
+  refine ⟨K, d, m, e, U, R, S, hU, hd, hm, fun q ↦ ?_, fun q ↦ ?_, hXblock, hYblock⟩
+  · have h := ((Matrix.isHermitian_conjTranspose_mul_mul ((1 : Matrix a a ℂ) ⊗ₖ U) hX).reindex
+      (leftSpatialBlockEquiv e).symm).submatrix
+        fun x : a × Fin (d q) ↦ ⟨q, (x, (⟨0, hm q⟩ : Fin (m q)))⟩
+    rw [← Matrix.star_eq_conjTranspose, hXblock] at h
+    convert h using 1
+    ext x y
+    simp [Matrix.blockDiagonal'_apply_eq]
+  · have h := ((Matrix.isHermitian_conjTranspose_mul_mul (U ⊗ₖ (1 : Matrix c c ℂ)) hY).reindex
+      (rightSpatialBlockEquiv e).symm).submatrix
+        fun x : Fin (m q) × c ↦ ⟨q, ((⟨0, hd q⟩ : Fin (d q)), x)⟩
+    rw [← Matrix.star_eq_conjTranspose, hYblock] at h
+    convert h using 1
+    ext x y
+    simp [Matrix.blockDiagonal'_apply_eq]
 
 /-- **Beigi's block-sum equalities for the original overlapping operators.** Let
 $X_{AB}$ and $Y_{BC}$ be Hermitian, and suppose that their natural three-factor lifts
