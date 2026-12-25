@@ -220,7 +220,7 @@ This chapter follows the convex-optimization framework of
     space with an injective representation in the ambient matrix space.
     Wolf's trace pairing is
     $\langle A|B\rangle=\operatorname{Re}\tr(AB)$. The positive-semidefinite
-    matrices form a closed proper cone $K_{\mathrm{psd}}$ satisfying
+    matrices form a closed convex cone $K_{\mathrm{psd}}$ satisfying
     $K_{\mathrm{psd}}^*=K_{\mathrm{psd}}$, and
     $\operatorname{int}K_{\mathrm{psd}}=\{A:A>0\}$.  The last identity also
     covers the zero-dimensional matrix space, where positive definiteness is
@@ -386,8 +386,8 @@ This chapter follows the convex-optimization framework of
     Both optimizations are attained. A feasible pair $(p,z)$ is a saddle
     exactly when $f(p,w)\le d(z)$ for every $w\in K$ and $p$ is supported on
     the highest scores of $z$. If the score and offset are continuous affine
-    functions on another compact convex feasible set, an optimal test can
-    be selected in that original set.
+    functions on a real topological vector space, restricted to a nonempty
+    compact convex subset, an optimal test can be selected in that subset.
 \end{theorem}
 \begin{proof}
     \leanok

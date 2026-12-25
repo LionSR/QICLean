@@ -74,14 +74,18 @@ certificate nets, and rational encodings of the fixed SDP input data.
         BoundarySDP.HasRationalComplexCoordinates.fintype_sum,
         BoundarySDP.HasRationalComplexCoordinates.fintype_prod}
     \leanok
-    For a positive grid order $M$ and radius $R$, the rational real grid
-    consists of the rational points $R(-1+k/M)$ ($0\le k\le 2M$). The height
+    For a positive grid order $M$ and a real radius $R$, the scaled real
+    grid consists of the points $R(-1+k/M)$ ($0\le k\le 2M$). For a natural
+    number $B$, the rational real grid of radius $B$ and order $M$ consists
+    of the rational points $-B+k/M$ ($0\le k\le 2BM$). The height $h(q)$
     of a rational number $q=a/b$ in lowest terms is $\max(|a|,b)$, and its
-    bit length is bounded logarithmically by its height. Height bounds are
+    bit length is $\lfloor\log_2h(q)\rfloor+1$. Height bounds are
     preserved quantitatively under negation, addition, subtraction,
-    multiplication, inversion, division, finite sums, finite products, and
-    rational upper approximations of nonnegative real numbers; the same
-    closure properties hold for Gaussian rationals $x+iy\in\mathbb Q[i]$.
+    multiplication, inversion, division, finite sums, and
+    rational upper approximations of nonnegative real numbers. For Gaussian
+    rationals $x+iy\in\mathbb Q[i]$ they are preserved under negation,
+    conjugation, addition, subtraction, multiplication, finite sums and
+    finite products.
 \end{definition}
 
 \begin{lemma}[Decidable rational certificate acceptance tests]
@@ -115,15 +119,16 @@ certificate nets, and rational encodings of the fixed SDP input data.
     moduli of Gaussian-rational expressions against nonnegative rational
     thresholds reduce equivalently to decidable rational inequalities.
     Consequently, acceptance of a rational approximate SDP certificate is
-    decidable, and linear scan over a finite candidate set returns an
+    decidable, and a search over a finite candidate set returns an
     accepted element whenever one exists.
 \end{lemma}
 \begin{proof}\leanok
     Comparing rational casts over $\mathbb R$ agrees with the order on
     $\mathbb Q$, and for $q\ge0$ the modulus condition $|x+iy|\le q$ is
-    equivalent to $x^2+y^2\le q^2$ in $\mathbb Q$. Induction along the list
-    enumeration of a finite set yields soundness and completeness of
-    first-accepted search.
+    equivalent to $x^2+y^2\le q^2$ in $\mathbb Q$. Fix an injective
+    numbering of the candidates by natural numbers. The search returns the
+    accepted candidate of least number, which exists exactly when some
+    candidate is accepted.
 \end{proof}
 
 \begin{lemma}[Matrix rational height arithmetic and rational matrix codes]
@@ -226,8 +231,10 @@ certificate nets, and rational encodings of the fixed SDP input data.
     multiplication, traces, Gram products, shifted Gram residuals,
     reindexing, partial traces, and the compressed boundary map $\Phi_Z$.
     Representing matrices explicitly as arrays of rational pairs yields an
-    injective decoding map intertwining all of these operations with their
-    complex-matrix counterparts, together with finite Gaussian-rational
+    injective decoding map on square matrices. Decoding commutes with
+    addition, subtraction, multiplication, conjugate transposition, the
+    trace, the Hermitian part, real diagonal shifts, the partial trace over
+    the first factor, and $\Phi_Z$. There are finite Gaussian-rational
     matrix grids of explicitly bounded cardinality and entry height.
 \end{lemma}
 \begin{proof}\leanok
@@ -356,21 +363,28 @@ certificate nets, and rational encodings of the fixed SDP input data.
         BoundarySDP.rationalStructuredCompressedSDPInputHeight_le_two_pow}
     \leanok
     \uses{lem:boundary_sdp_rational_matrix_codes, thm:compressed_boundary_sdp_basic}
-    Every complex matrix with bounded entries (and in particular every
-    isometry, Hermitian matrix, or bounded Gram factor) can be approximated
+    Every complex matrix with bounded entries can be approximated
     entrywise to any prescribed precision $\varepsilon>0$ (including dyadic
-    precisions $2^{-k}$) by an element of a finite rational matrix grid,
-    Hermitian matrix grid, or Gram certificate grid of explicitly bounded
-    cardinality and coordinate height. Applying these rational meshes to the
-    coordinate map $Z$, compressed energy operator $K$, boundary target $X$,
-    and scalar thresholds $(\eta,E)$ produces a rational SDP input encoding
+    precisions $2^{-k}$) by a Gaussian-rational matrix of explicitly bounded
+    coordinate height. For square matrices the approximant lies in a finite
+    rational matrix grid of explicitly bounded cardinality, and it can be
+    taken Hermitian when the given matrix is Hermitian. For a bounded Gram
+    factor $R$, a finite Gram certificate grid contains $Q$ with
+    $\lvert(RR^\dagger-QQ^\dagger)_{ij}\rvert\le\varepsilon$ for all $i,j$.
+    Applying these rational meshes to an isometric
+    coordinate map $Z$, compressed energy operator $K$ and boundary target
+    $X$, and adjoining the two rational spectral shifts
+    $(\varepsilon,\varepsilon_b)$, produces a rational SDP input encoding
     whose coordinate count, common entry height, and total bit size are
-    explicitly bounded and whose induced energy and boundary approximation
-    errors are absorbed into canonical rational thresholds.
+    explicitly bounded. The induced energy and boundary approximation
+    errors are absorbed into rational upper bounds for the enlarged energy
+    and boundary thresholds.
 \end{theorem}
 \begin{proof}\leanok
     Rounding the real and imaginary parts of each entry to the rational real
-    grid of radius $\lceil B\rceil$ and step at most $\varepsilon/\sqrt2$
+    grid of radius $\lceil B\rceil$ and step $1/M\le\varepsilon$, where $B$
+    bounds the entries and $M=\lceil1/\varepsilon\rceil$, moves each of them
+    by at most $\varepsilon/2$. This
     yields an entrywise $\varepsilon$-approximation inside the finite grid,
     and taking the Hermitian part preserves the entrywise bound on Hermitian
     matrices. Combining entrywise approximations of $Z,K,X$ with the

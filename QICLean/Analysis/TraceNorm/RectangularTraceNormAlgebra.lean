@@ -306,11 +306,16 @@ theorem compressedDensity_trace_energy_perturbation (τ σ K : Matrix n n ℂ) (
 omit [Fintype m] in
 /-- A positive approximate solution can be repaired to an exact density at trace-norm cost
 at most twice its error from any trace-one target. -/
-theorem exists_normalizedPositiveMatrix_close_of_close (x₀ : n) (τ σ : Matrix n n ℂ) (ε : ℝ)
+theorem exists_normalizedPositiveMatrix_close_of_close (τ σ : Matrix n n ℂ) (ε : ℝ)
     (hτtrace : τ.trace = 1) (hσpsd : σ.PosSemidef)
     (hclose : traceNorm (σ - τ) ≤ ε) :
     ∃ σ₀ : Matrix n n ℂ, σ₀.PosSemidef ∧ σ₀.trace = 1 ∧
       traceNorm (σ₀ - τ) ≤ 2 * ε := by
+  have : Nonempty n := by
+    by_contra h
+    have := not_nonempty_iff.mp h
+    simp [Matrix.trace] at hτtrace
+  let x₀ : n := Classical.arbitrary n
   let σ₀ := Matrix.normalizePosSemidef x₀ σ
   have htrace := (compressedDensity_trace_energy_perturbation τ σ 0 ε hclose).1
   have hdefect : |1 - σ.trace.re| ≤ ε := by

@@ -293,7 +293,7 @@ operators on $\mathcal H$.
     \label{def:uniform_merge_sample_size}
     \lean{Entropy.uniformMergeSampleSize}\leanok
     \uses{thm:viable_node_uniform_sampling_size}
-    For integers $D,r\in\N$ and a real parameter $\beta>0$, define the
+    For integers $D,r\ge1$ and a real parameter $0<\beta\le1$, define the
     uniform sample size
     \begin{align}
         s(D,r,\beta)=\bigl\lceil 4096r\bigl(1+\log r+\log D+\log(1/\beta)\bigr)\bigr\rceil.
