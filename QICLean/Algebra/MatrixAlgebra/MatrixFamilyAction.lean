@@ -88,7 +88,7 @@ private theorem subalgebra_eq_top_of_forall_invariant {V : Type*} [AddCommGroup 
       (Submodule.restrictScalars_eq_bot_iff ..).1 (Submodule.restrictScalars_eq_top_iff ..).1
   refine eq_top_iff.2 fun f _ ↦ ?_
   obtain ⟨a, ha⟩ := IsSimpleModule.lsmul_surjective_of_isAlgClosed (k := ℂ) (A := S) f
-  exact (LinearMap.ext (LinearMap.congr_fun ha) : a.1 = f) ▸ a.2
+  exact (LinearMap.ext (LinearMap.congr_fun ha) : a.val = f) ▸ a.property
 
 /-- **Burnside/Jacobson density theorem (matrix form)**.
 

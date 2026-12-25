@@ -329,22 +329,23 @@ theorem exists_neg_orthonormal_eigenbasis {C : Matrix (Fin 4) (Fin 4) ℝ}
       (∀ i, C *ᵥ u i = d i • u i) ∧
       (∀ i j, minkowskiForm (u i) (u j) = if i = j then -1 else 0) := by
   obtain ⟨b, d, hb, horth⟩ := exists_orthonormal_eigenbasis_of_core (V := W)
-    { inner := fun x y ↦ -minkowskiForm x.1 y.1
-      conj_inner_symm := fun x y ↦ by simp [minkowskiForm_symm y.1]
+    { inner := fun x y ↦ -minkowskiForm x.val y.val
+      conj_inner_symm := fun x y ↦ by simp [minkowskiForm_symm y.val]
       re_inner_nonneg := fun x ↦ by
         rcases eq_or_ne x 0 with rfl | hx
         · simp [minkowskiForm]
-        · simpa using (hneg x.1 x.2 (by simpa using hx)).le
+        · simpa using (hneg x.val x.property (by simpa using hx)).le
       add_left := fun x y z ↦ by
         simp only [Submodule.coe_add, minkowskiForm_add_left, neg_add]
       smul_left := fun x y a ↦ by
         simp only [SetLike.val_smul, minkowskiForm_smul_left, conj_trivial, mul_neg]
       definite := fun x hx ↦ by
         by_contra h
-        exact (hneg x.1 x.2 (by simpa using h)).ne (neg_eq_zero.mp hx) }
+        exact (hneg x.val x.property (by simpa using h)).ne (neg_eq_zero.mp hx) }
     (C.mulVecLin.restrict hW)
-    (fun x y ↦ congrArg Neg.neg (minkowskiForm_selfAdjoint hC x.1 y.1)) hk
-  refine ⟨fun i ↦ (b i).1, d, fun i ↦ (b i).2, fun i ↦ congrArg Subtype.val (hb i), fun i j ↦ ?_⟩
+    (fun x y ↦ congrArg Neg.neg (minkowskiForm_selfAdjoint hC x.val y.val)) hk
+  refine ⟨fun i ↦ (b i).val, d, fun i ↦ (b i).property, fun i ↦ congrArg Subtype.val (hb i),
+    fun i j ↦ ?_⟩
   rw [neg_eq_iff_eq_neg.mp (horth i j)]
   split_ifs <;> simp
 

@@ -148,14 +148,14 @@ theorem IsOrthogonalProjection.exists_range_isometry
       (congrFun (Matrix.diagonal_injective h) j : f j * f j = f j)
     rcases hj with hj | hj <;> simp [hj]
   let e := (Fintype.equivFin {j // f j = 1}).symm
-  refine ⟨_, U.submatrix id fun k ↦ (e k).1, ?_, ?_⟩
+  refine ⟨_, U.submatrix id fun k ↦ (e k).val, ?_, ?_⟩
   · rw [Matrix.conjTranspose_submatrix, ← Matrix.submatrix_mul _ _ _ _ _ Function.bijective_id, hU]
     exact Matrix.submatrix_one _ (Subtype.val_injective.comp e.injective)
   · conv_rhs => rw [hspec]
     ext i k
     rw [Matrix.mul_apply, Matrix.mul_apply]
     simp only [Matrix.mul_diagonal, Matrix.submatrix_apply, id_eq, Matrix.conjTranspose_apply]
-    rw [e.sum_comp fun j ↦ U i j.1 * star (U k j.1),
+    rw [e.sum_comp fun j ↦ U i j.val * star (U k j.val),
       ← Finset.sum_subtype (Finset.univ.filter (f · = 1)) (by simp) fun j ↦ U i j * star (U k j),
       Finset.sum_filter]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
