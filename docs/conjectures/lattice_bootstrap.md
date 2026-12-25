@@ -36,7 +36,8 @@ positive measure on the circle. The 2-trace matrix has entries
 average, over that measure, of the Hadamard product of two positive semidefinite kernels, hence
 positive semidefinite. Numerically the bounds coincide for `Λ = 1, 2, 3` and `λ = 1, 2, 4`.
 
-**SU(3): the claim fails at the same truncation (exact counterexample).** For `Λ = 1`, `λ = 1`, the loop
+**SU(3): the claim fails at the same truncation (exact counterexample; arithmetic checked in Lean,
+`QICLean/Analysis/Order/BootstrapTraceCounterexample.lean`).** For `Λ = 1`, `λ = 1`, the loop
 equations leave two free parameters, as the source states. The functional with
 `⟨Tr U⟩ = 3/4` (free parameters `3/20`, `3/5` in the notation of the script) has a 2-trace
 matrix that is exactly positive semidefinite:
@@ -69,10 +70,24 @@ has `vᵀ G v = -156816/1176125` for a rational `v`. The bounds on `⟨Tr U⟩` 
 | 3 | 1 | [0.78138, 0.78189] | [0.78140, 0.78188] | 0.7818 |
 
 So for SU(3), at a fixed truncation, 3-trace positivity is not implied by 2-trace positivity
-and the loop equations. The difference shrinks quickly as `Λ` grows. This may be what the source
-observed numerically. The source does not state the truncation of the `N`-trace operators; here it
-is the same `|a₁| + ⋯ + |a_m| ≤ Λ` as for the `(N-1)`-trace ones. Script:
-`lattice_bootstrap_traces.py` (argument `2` or `3`).
+and the loop equations. The truncation convention is the source's own: its example
+`eq: toypossu3` (2404.16925, lines 584–600) is exactly the 2-trace matrix at `Λ = 1` used here.
+Script: `lattice_bootstrap_traces.py` (argument `2` or `3`).
+
+What this means: the sentence of the source is a remark on a numerical observation, and it is not
+true at fixed truncation. The gap closes quickly as the level grows: it is about `10⁻⁵` at `Λ = 3`.
+
+An independent check by the coordinating session reproduced the `Λ = 1` numbers. It also found
+that four-trace positivity improves the upper bound further (`λ = 1`: 0.835225, 0.805192, 0.795334
+for 2, 3, 4 traces; `λ = 2`: 0.628667 with four traces; `λ = 3`: 0.500000), while six traces give
+the same as four. So at a fixed level the number of traces that saturates the bound is not `N`
+either. Why it saturates at four is open.
+
+For contrast, single-trace positivity alone (operators `U^k_{ab}`, `|k| ≤ Λ`) already converges in
+this one-matrix model. The SU(3) bounds on `⟨Tr U⟩` at `λ = 1` for `Λ = 1, …, 5` are
+`[-1, 1]`, `[0.0420, 0.7880]`, `[0.7676, 0.7826]`, `[0.78140, 0.78185]`, `[0.78175, 0.78185]`
+(exact 0.781848). The multi-trace conditions sharpen each level but are not needed in the limit
+here.
 
 ## Convergence of the hierarchy: statement and proof on paper
 

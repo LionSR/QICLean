@@ -416,6 +416,7 @@ public import QICLean.Analysis.Optimization.RadiusOfUnitPhaseHull
 public import QICLean.Analysis.Optimization.SemidefiniteDuality
 public import QICLean.Analysis.Optimization.SemidefiniteProgram
 public import QICLean.Analysis.Optimization.TraceEffectTesting
+public import QICLean.Analysis.Order.BootstrapTraceCounterexample
 public import QICLean.Analysis.Order.CommonCompressionEnergy
 public import QICLean.Analysis.Order.ComplexPhasePositivity
 public import QICLean.Analysis.Order.ConeDualRatios
