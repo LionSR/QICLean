@@ -46,7 +46,7 @@ filtered operator of Definition~\ref{def:filter_integral}.
         ManyBody.exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le}
     \leanok
     \uses{def:spectral_flow_generator, def:gap_stability_uniformly_local,
-        def:sites_region_expectation, def:dynamics_graph_neighborhood}
+        def:sites_local_expectation, def:dynamics_graph_neighborhood}
     There are $C,c>0$, depending on $p$, $\delta$ and the constants
     $R,v_R,b_0,\mathcal K,k$ only, such that for every uniformly local interaction with these
     constants, Hermitian terms and Hamiltonian $H$, every $S\subseteq V$ with
@@ -54,6 +54,8 @@ filtered operator of Definition~\ref{def:filter_integral}.
     \begin{align}
         \lVert D(H,A)-E_{N_l(S)}(D(H,A))\rVert & \le\lVert A\rVert\,Ce^{-cl^{p/(p+1)}}.\notag
     \end{align}
+    The same holds for an observable net with localizing expectations $E_D$ and $A$ an observable
+    of $S$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:kernel_locality, thm:spectral_flow_kernel_decay}

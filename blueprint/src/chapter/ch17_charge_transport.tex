@@ -405,7 +405,7 @@ and its ground space is spanned by a unit vector $\Omega$.
     \label{thm:exponential_clustering}
     \lean{ManyBody.exists_norm_ground_correlation_le}
     \leanok
-    \uses{def:hamiltonians_gap, def:gap_stability_uniformly_local}
+    \uses{def:hamiltonians_gap, def:gap_stability_uniformly_local, def:sites_observable_net}
     There are $C,c>0$, depending only on $\delta$, $R$, $v_R$ and $b_0$, such that
     \[
         \lvert\langle\Omega,AB\Omega\rangle-\langle\Omega,A\Omega\rangle\langle\Omega,B\Omega\rangle
@@ -413,7 +413,8 @@ and its ground space is spanned by a unit vector $\Omega$.
     \]
     for all $A$ and $B$ supported on regions $S$ and $S'$ at graph distance at least $r$. This is the
     clustering theorem of Hastings and Koma~\cite{HastingsKoma2006SpectralGap} for a unique ground state and
-    interactions of bounded range.
+    interactions of bounded range. It holds for every observable net of $*$-subalgebras of a matrix
+    algebra, with $A$ an observable of $S$ and $B$ a field operator of $S'$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:dynamics_lieb_robinson_hastings_koma, lem:hk_gaussian_ordinary_centered_correlation}
@@ -1138,7 +1139,7 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
     \label{thm:patch_clustering}
     \lean{ManyBody.exists_norm_patch_correlation_le, ManyBody.IsLowEnergyPatch.norm_connected_le}
     \leanok
-    \uses{def:low_energy_patch, def:gap_stability_uniformly_local}
+    \uses{def:low_energy_patch, def:gap_stability_uniformly_local, def:sites_observable_net}
     Let $\gamma>2w$. There are $C,c>0$, depending only on $\gamma$, $w$, $R$, $v_R$ and $b_0$, such that
     \[
         \lVert PA(1-P)BP\rVert\le
@@ -1147,8 +1148,9 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
     for every low-energy patch $P$ of width $w$ below the gap $\gamma$ of the Hamiltonian of a uniformly
     local interaction with Hermitian terms, and all $A$ and $B$ supported on regions $S$ and $S'$ at
     graph distance at least $r\ge1$. This is the clustering property
-    of~\cite{BachmannBolsDeRoeckFraas2020RationalIndices} for spin systems and strictly supported
-    observables.
+    of~\cite{BachmannBolsDeRoeckFraas2020RationalIndices} for strictly supported observables. It holds
+    for every observable net of $*$-subalgebras of a matrix algebra, with $A$ an observable of $S$ and
+    $B$ a field operator of $S'$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:dynamics_lieb_robinson_hastings_koma, lem:hk_gaussian_ordinary_centered_correlation}

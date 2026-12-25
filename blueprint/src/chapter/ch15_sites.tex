@@ -146,6 +146,20 @@ $\mathcal H_X=0$ and the statements below hold trivially.
     These are Lemmas~\ref{lem:sites_supported_mono} and~\ref{lem:sites_supported_commute}.
 \end{proof}
 
+\begin{definition}[Observable net]
+    \label{def:sites_observable_net}
+    \lean{ManyBody.IsObservableNet, ManyBody.isObservableNet_supportedOperators}
+    \leanok
+    \uses{def:sites_local_net}
+    Let $D\mapsto\mathcal A(D)$ be a net of local algebras and let $D\mapsto\mathcal F(D)$ be a
+    second family of subsets of $\mathcal A$, the field operators of the regions. The net is an
+    observable net for this family when $ab=ba$ for $a\in\mathcal A(D)$ and
+    $b\in\mathcal F(D')$ with $D\cap D'=\varnothing$. For a system of sites with finite basis types
+    both families are $D\mapsto\mathcal A_D$. For lattice fermions the observables of $D$ are its even
+    operators and the field operators are all operators of $D$; two odd field operators of disjoint
+    regions need not commute.
+\end{definition}
+
 \begin{definition}[Lattice fermions]
     \label{def:sites_fermions}
     \lean{Matrix.fermionSign, Matrix.fermionLower, Matrix.annihilation, Matrix.fermionParity}
@@ -1011,6 +1025,38 @@ $D$. This section places a matrix between two such systems.
     $\sum_{y\notin K}\varepsilon(y)$. This is the argument
     of~\cite[proof of Lemma~4.1]{OpenAI2026AreaLaw}, there for one local
     dimension.
+\end{proof}
+
+\begin{definition}[Localizing expectations]
+    \label{def:sites_local_expectation}
+    \lean{ManyBody.IsLocalExpectation}
+    \leanok
+    \uses{def:sites_observable_net}
+    Let $D\mapsto\mathcal A(D)$ be a net of $*$-subalgebras of a matrix algebra $M_n(\C)$ over a
+    finite set $V$ of sites, with field operators $\mathcal F(D)$. Maps $E_D\colon M_n(\C)\to M_n(\C)$,
+    $D\subseteq V$, are localizing expectations for them when every $E_D$ is linear with
+    $\lVert E_D(B)\rVert\le\lVert B\rVert$, maps $\mathcal A(V)$ to $\mathcal A(D)$ and fixes
+    $\mathcal A(D)$, and when
+    \begin{align*}
+        \lVert B-E_D(B)\rVert\leq\sum_{y\notin D}\varepsilon(y)
+    \end{align*}
+    for all $B\in M_n(\C)$ and $\varepsilon\colon V\to\R$ such that
+    $\lVert BU-UB\rVert\le\varepsilon(y)$ for every $y\notin D$ and every unitary
+    $U\in\mathcal F(\{y\})$.
+\end{definition}
+
+\begin{lemma}[Region expectations are localizing]
+    \label{lem:sites_local_expectation}
+    \lean{ManyBody.isLocalExpectation_regionExpectation}
+    \leanok
+    \uses{def:sites_local_expectation, def:sites_region_expectation}
+    For a system of sites with finite basis types the region expectations are localizing
+    expectations for the supported operators.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:sites_region_expectation, thm:sites_region_expectation_localization}
+    These are Theorems~\ref{thm:sites_region_expectation}
+    and~\ref{thm:sites_region_expectation_localization}.
 \end{proof}
 
 \begin{corollary}[The commutant of the complement]
