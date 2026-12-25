@@ -82,36 +82,8 @@ theorem continuous_of_mem_degreeLE (hρ : Continuous ρ) {d : ℕ} {f : G → �
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G]
   [BorelSpace G] in
 theorem translate_mem_degreeLE {d : ℕ} {f : G → ℂ} (hf : f ∈ degreeLE ρ d) (g : G) :
-    (fun x ↦ f (x * g)) ∈ degreeLE ρ d := by
-  let T : (G → ℂ) →ₗ[ℂ] (G → ℂ) :=
-    { toFun f x := f (x * g)
-      map_add' _ _ := rfl
-      map_smul' _ _ := rfl }
-  have hM : Submodule.span ℂ (generators ρ) ≤ (Submodule.span ℂ (generators ρ)).comap T := by
-    rw [Submodule.span_le]
-    rintro b (rfl | ⟨⟨i, j⟩, rfl⟩ | ⟨⟨i, j⟩, rfl⟩) <;> rw [SetLike.mem_coe, Submodule.mem_comap]
-    · exact Submodule.subset_span (Set.mem_insert _ _)
-    · have : T (fun x ↦ ρ x i j) = ∑ l, ρ g l j • fun x ↦ ρ x i l := by
-        funext x; simp [T, Matrix.mul_apply, mul_comm]
-      rw [this]
-      exact Submodule.sum_mem _ fun l _ ↦ Submodule.smul_mem _ _
-        (Submodule.subset_span (Or.inr (Or.inl ⟨(i, l), rfl⟩)))
-    · have : T (fun x ↦ star (ρ x i j)) = ∑ l, star (ρ g l j) • fun x ↦ star (ρ x i l) := by
-        funext x; simp [T, Matrix.mul_apply, mul_comm]
-      rw [this]
-      exact Submodule.sum_mem _ fun l _ ↦ Submodule.smul_mem _ _
-        (Submodule.subset_span (Or.inr (Or.inr ⟨(i, l), rfl⟩)))
-  have : ∀ d, degreeLE ρ d ≤ (degreeLE ρ d).comap T := by
-    intro d
-    induction d with
-    | zero =>
-      exact Submodule.one_le.mpr (Submodule.mem_comap.mpr (one_mem_degreeLE ρ 0))
-    | succ d ih =>
-      rw [degreeLE, pow_succ]
-      refine Submodule.mul_le.mpr fun a ha b hb ↦ Submodule.mem_comap.mpr ?_
-      exact Submodule.mul_mem_mul (Submodule.mem_comap.mp (ih ha))
-        (Submodule.mem_comap.mp (hM hb))
-  exact this d hf
+    (fun x ↦ f (x * g)) ∈ degreeLE ρ d :=
+  comp_mem_degreeLE ρ 1 (ρ g) (fun x ↦ by rw [map_mul, Matrix.one_mul]) hf
 
 omit [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G] in
 theorem isTranslationStable_degreeLE (hρ : Continuous ρ) (d : ℕ) :

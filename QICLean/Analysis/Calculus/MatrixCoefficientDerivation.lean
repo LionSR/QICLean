@@ -96,6 +96,47 @@ def polynomialFunctions : Subalgebra ℂ (G → ℂ) where
 theorem degreeLE_le_polynomialFunctions (d : ℕ) :
     degreeLE ρ d ≤ Subalgebra.toSubmodule (polynomialFunctions ρ) := fun _ hf ↦ ⟨d, hf⟩
 
+/-- **Polynomial functions keep their degree under a substitution `x ↦ Φ x` with
+`ρ (Φ x) = M₁ ρ(x) M₂`**: translations, and gauge transformations of the links. -/
+theorem comp_mem_degreeLE {Φ : G → G} (M₁ M₂ : Matrix n n ℂ) (hΦ : ∀ x, ρ (Φ x) = M₁ * ρ x * M₂)
+    {d : ℕ} {f : G → ℂ} (hf : f ∈ degreeLE ρ d) : (fun x ↦ f (Φ x)) ∈ degreeLE ρ d := by
+  let T : (G → ℂ) →ₗ[ℂ] (G → ℂ) :=
+    { toFun f x := f (Φ x)
+      map_add' _ _ := rfl
+      map_smul' _ _ := rfl }
+  have hM : span ℂ (generators ρ) ≤ (span ℂ (generators ρ)).comap T := by
+    rw [span_le]
+    rintro b (rfl | ⟨⟨i, j⟩, rfl⟩ | ⟨⟨i, j⟩, rfl⟩) <;> rw [SetLike.mem_coe, mem_comap]
+    · exact subset_span (Set.mem_insert _ _)
+    · have : T (fun x ↦ ρ x i j) = ∑ p : n × n, (M₁ i p.1 * M₂ p.2 j) • fun x ↦ ρ x p.1 p.2 := by
+        funext x
+        simp only [T, LinearMap.coe_mk, AddHom.coe_mk, hΦ, Matrix.mul_apply, Finset.sum_apply,
+          Pi.smul_apply, smul_eq_mul, Fintype.sum_prod_type, Finset.sum_mul]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun l _ ↦ ?_
+        ring
+      rw [this]
+      exact sum_mem fun p _ ↦ smul_mem _ _ (subset_span (Or.inr (Or.inl ⟨p, rfl⟩)))
+    · have : T (fun x ↦ star (ρ x i j)) =
+          ∑ p : n × n, (star (M₁ i p.1) * star (M₂ p.2 j)) • fun x ↦ star (ρ x p.1 p.2) := by
+        funext x
+        simp only [T, LinearMap.coe_mk, AddHom.coe_mk, hΦ, Matrix.mul_apply, Finset.sum_apply,
+          Pi.smul_apply, smul_eq_mul, Fintype.sum_prod_type, Finset.sum_mul, star_sum, star_mul']
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun l _ ↦ ?_
+        ring
+      rw [this]
+      exact sum_mem fun p _ ↦ smul_mem _ _ (subset_span (Or.inr (Or.inr ⟨p, rfl⟩)))
+  have : ∀ d, degreeLE ρ d ≤ (degreeLE ρ d).comap T := by
+    intro d
+    induction d with
+    | zero => exact one_le.mpr (mem_comap.mpr (one_mem_degreeLE ρ 0))
+    | succ d ih =>
+      rw [degreeLE, pow_succ]
+      refine mul_le.mpr fun a ha b hb ↦ mem_comap.mpr ?_
+      exact mul_mem_mul (mem_comap.mp (ih ha)) (mem_comap.mp (hM hb))
+  exact this d hf
+
 variable {ρ}
 
 /-! ### The derivative along a curve -/

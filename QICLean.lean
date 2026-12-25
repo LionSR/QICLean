@@ -377,6 +377,7 @@ public import QICLean.Analysis.Norm.CStarMatrixKronecker
 public import QICLean.Analysis.Norm.ContractionChain
 public import QICLean.Analysis.Norm.ExpectationOverlap
 public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import QICLean.Analysis.Norm.GroupAverage
 public import QICLean.Analysis.Norm.IdempotentTracePerturbation
 public import QICLean.Analysis.Norm.KroneckerNormExact
 public import QICLean.Analysis.Norm.KroneckerOperatorNorm
