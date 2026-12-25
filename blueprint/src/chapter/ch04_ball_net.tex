@@ -56,3 +56,45 @@ Let $E$ be a real normed space of dimension $n$.
     bound. A point of $A$ at distance more than $\varepsilon$ from every point
     of $C$ could be added to $C$, so there is none.
 \end{proof}
+
+\begin{lemma}[Chains through finitely many cells]
+    \label{lem:chain_of_cells}
+    \lean{exists_chain_of_cells}
+    \leanok
+    Let $\varepsilon>0$, let a path $f$ on $[0,1]$ be continuous for a
+    pseudometric, and let its points be divided into $M$ cells such that
+    two points of the same cell are at distance at most $\varepsilon$. Then
+    there are $k\le M$ and points $t_0=0,t_1,\ldots,t_k=1$ of $[0,1]$ such that $f(t_i)$ and $f(t_{i+1})$ are at distance at most $2\varepsilon$
+    for all $i<k$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Let $\sigma$ be the supremum of the parameters whose points lie in the cell
+    of $f(t)$. By continuity some $t'>\sigma$, or $t'=1$, has $f(t')$ at
+    distance at most $2\varepsilon$ from $f(t)$. Step from $t$ to $t'$. The path
+    does not return to that cell, so after at most $M$ steps the parameter is
+    $1$.
+\end{proof}
+
+\begin{theorem}[Short chains along a continuous path]
+    \label{thm:short_chains_continuous_path}
+    \lean{exists_chain_of_continuousOn}
+    \leanok
+    \uses{lem:chain_of_cells}
+    For every $J$ there is $C\ge1$ such that for every real normed space $E$
+    of finite dimension $n$, every continuous $f:[0,1]\to E$ with
+    $\lVert f\rVert\le J$ and every $0<\varepsilon\le1$ there are
+    $k\le(C/\varepsilon)^n$ and points $t_0=0,t_1,\ldots,t_k=1$ of $[0,1]$
+    with $\lVert f(t_i)-f(t_{i+1})\rVert\le\varepsilon$ for all $i<k$. The path
+    may have infinite length.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:chain_of_cells, thm:ball_net}
+    Cover the values of $f$ by a net of $(1+c/\varepsilon)^n$ points, with $c$
+    depending on $J$ only, and assign every point of $[0,1]$ to a net point
+    within distance $\varepsilon/4$. These are the cells of
+    Lemma~\ref{lem:chain_of_cells}.
+\end{proof}

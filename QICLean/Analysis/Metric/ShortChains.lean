@@ -11,10 +11,10 @@ import QICLean.Analysis.Metric.BallNet
 /-!
 # Short chains along a continuous path
 
-A continuous path in a bounded subset of a finite-dimensional normed space can have infinite
-length, but its ends are joined by a chain of points of the path with consecutive distances at most
-`ε` and with at most polynomially many points in `1 / ε`: once the path has left the neighbourhood of
-a point of an `ε`-net for the last time, that point is not needed again.
+A continuous path in a bounded subset of a finite-dimensional normed space can have infinite length,
+but its ends are joined by a chain of points of the path with consecutive distances at most `ε` and
+with at most polynomially many points in `1 / ε`: once the path has left the neighbourhood of a
+point of an `ε`-net for the last time, that point is not needed again.
 
 ## Main results
 
@@ -26,9 +26,9 @@ public section
 
 open Set
 
-/-- **A chain along a path with finitely many cells.** Let `f` be continuous on `[0, 1]`, and let `q`
-assign to each parameter one of finitely many cells such that `f` varies by at most `ε` between two
-parameters of the same cell. Then `f 0` and `f 1` are joined by a chain of values of `f` with
+/-- **A chain along a path with finitely many cells.** Let `f` be continuous on `[0, 1]`, and let
+`q` assign to each parameter one of finitely many cells such that `f` varies by at most `ε` between
+two parameters of the same cell. Then `f 0` and `f 1` are joined by a chain of values of `f` with
 consecutive distances at most `2 ε`, with at most one step for each cell. -/
 theorem exists_chain_of_cells {X κ : Type*} [PseudoMetricSpace X] [Fintype κ] {f : ℝ → X}
     (hf : ContinuousOn f (Icc 0 1)) {ε : ℝ} (hε : 0 < ε) (q : ℝ → κ)
