@@ -17,6 +17,7 @@ import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Channel.Dilation.Stinespring
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
@@ -31,7 +32,7 @@ semidefinite `ρ, σ` satisfying the support inclusion `ker ρ ⊆ ker σ`,
 `petzOverlap α (T ρ) (T σ) ≤ petzOverlap α ρ σ`,
 equivalently `Re tr[T(A)^(1 + s) T(B)^(-s)] ≤ Re tr[A^(1 + s) B^(-s)]` for
 `s ∈ [0, 1]` and `ker B ⊆ ker A`. Applying this reverse data-processing
-inequality to the eigenbasis pinching channel of `A - B` reduces Wolf
+inequality to the measurement in the eigenbasis of `A - B` reduces Wolf
 Equation (8.55), `Re tr[(A - B)₊] ≤ Re tr[A^(1 + s) B^(-s)]`, to the scalar
 inequality `max (a - b) 0 ≤ a^(1 + s) b^(-s)`.
 
@@ -546,7 +547,7 @@ theorem re_trace_rpow_one_add_mul_rpow_neg_map_le
     trace_mul_comm (B ^ (-s))] at h
   exact h
 
-/-! ### Wolf Equation (8.55): positive-part bound via eigenbasis pinching -/
+/-! ### Wolf Equation (8.55): positive-part bound via an eigenbasis measurement -/
 
 private lemma max_sub_zero_le_rpow_mul_rpow_neg {a b s : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hba : b = 0 → a = 0) (hs : 0 ≤ s) :
@@ -579,199 +580,62 @@ theorem re_trace_posPart_le_rpow_mul_rpow_neg {A B : Matrix m m ℂ}
     (hsupp : ∀ v : m → ℂ, B *ᵥ v = 0 → A *ᵥ v = 0)
     {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) 1) :
     ((A - B)⁺).trace.re ≤ (A ^ (1 + s) * B ^ (-s)).trace.re := by
-  by_cases hm : IsEmpty m
-  · simp [Matrix.trace, Finset.univ_eq_empty]
-  have : Nonempty m := not_isEmpty_iff.mp hm
   have hH : (A - B).IsHermitian := hA.isHermitian.sub hB.isHermitian
-  let U : Matrix m m ℂ := hH.eigenvectorUnitary
-  have hU_l : Uᴴ * U = 1 := by
-    simpa [U, star_eq_conjTranspose] using
-      Unitary.star_mul_self_of_mem hH.eigenvectorUnitary.property
-  have hU_r : U * Uᴴ = 1 := by
-    simpa [U, star_eq_conjTranspose] using
-      Unitary.mul_star_self_of_mem hH.eigenvectorUnitary.property
-  -- Rank-one eigenbasis pinching channel `T(X) = ∑ i, P_i X P_i = U diag((Uᴴ X U)_{ii}) Uᴴ`.
-  let e : m ≃ Fin (Fintype.card m) := Fintype.equivFin m
-  let K : Fin (Fintype.card m) → Matrix m m ℂ := fun k ↦
-    U * single (e.symm k) (e.symm k) 1 * Uᴴ
-  let T : Matrix m m ℂ →ₗ[ℂ] Matrix m m ℂ :=
-    { toFun := fun X ↦ ∑ k, K k * X * (K k)ᴴ
-      map_add' := fun X Y ↦ by simp only [Matrix.mul_add, Matrix.add_mul, Finset.sum_add_distrib]
-      map_smul' := fun c X ↦ by
-        simp only [Matrix.mul_smul, Matrix.smul_mul, ← Finset.smul_sum, RingHom.id_apply] }
-  have hT_cptp : IsChannel T := by
-    rw [isChannel_iff_exists_kraus_normalized]
-    refine ⟨Fintype.card m, K, fun _ ↦ rfl, ?_⟩
-    have hK_sq : ∀ k, (K k)ᴴ * K k = K k := fun k ↦ by
-      simp only [K, conjTranspose_mul, conjTranspose_conjTranspose, conjTranspose_single,
-        star_one, Matrix.mul_assoc]
-      rw [← Matrix.mul_assoc Uᴴ U, hU_l, Matrix.one_mul,
-        ← Matrix.mul_assoc (single _ _ _), single_mul_single_same, mul_one]
-    simp_rw [hK_sq, K, ← Finset.sum_mul, ← Finset.mul_sum]
-    have hsum_single :
-        ∑ k : Fin (Fintype.card m), single (e.symm k) (e.symm k) (1 : ℂ) = 1 := by
-      ext i j
-      simp only [Matrix.sum_apply, single_apply, Matrix.one_apply]
-      rw [Finset.sum_eq_single (e i)]
-      · simp
-      · intro k _ hk
-        have hne : e.symm k ≠ i := fun h ↦ hk (by rw [← h, Equiv.apply_symm_apply])
-        simp only [hne, false_and, ↓reduceIte]
-      · intro h
-        exact absurd (Finset.mem_univ _) h
-    rw [hsum_single, Matrix.mul_one, hU_r]
-  have hT_diag : ∀ X : Matrix m m ℂ,
-      T X = U * diagonal (fun i ↦ (Uᴴ * X * U) i i) * Uᴴ := fun X ↦ by
-    have hKh : ∀ k, (K k)ᴴ = K k := fun k ↦ by
-      simp only [K, conjTranspose_mul, conjTranspose_conjTranspose, conjTranspose_single,
-        star_one, Matrix.mul_assoc]
-    simp only [T, LinearMap.coe_mk, AddHom.coe_mk, hKh, K]
-    have hterm : ∀ k : Fin (Fintype.card m),
-        U * single (e.symm k) (e.symm k) 1 * Uᴴ * X *
-          (U * single (e.symm k) (e.symm k) 1 * Uᴴ) =
-        U * (single (e.symm k) (e.symm k) ((Uᴴ * X * U) (e.symm k) (e.symm k))) * Uᴴ := by
-      intro k
-      let M := Uᴴ * X * U
-      have hmid : single (e.symm k) (e.symm k) (1 : ℂ) * M *
-          single (e.symm k) (e.symm k) (1 : ℂ) =
-          single (e.symm k) (e.symm k) (M (e.symm k) (e.symm k)) := by
-        ext p q
-        rw [Matrix.mul_apply, Finset.sum_eq_single (e.symm k)]
-        · rw [Matrix.mul_apply, Finset.sum_eq_single (e.symm k)]
-          · by_cases hp : e.symm k = p <;> by_cases hq : e.symm k = q <;>
-              simp [single_apply, hp, hq]
-          · intro r _ hr
-            simp [hr.symm]
-          · intro h
-            exact absurd (Finset.mem_univ _) h
-        · intro r _ hr
-          simp [hr.symm]
-        · intro h
-          exact absurd (Finset.mem_univ _) h
-      simpa only [M, Matrix.mul_assoc] using congrArg (fun Z ↦ U * Z * Uᴴ) hmid
-    simp_rw [hterm, ← Finset.sum_mul, ← Finset.mul_sum]
-    congr 2
-    ext p q
-    simp only [Matrix.sum_apply, single_apply, diagonal_apply]
-    by_cases hpq : p = q
-    · subst hpq
-      rw [Finset.sum_eq_single (e p)]
-      · simp only [Equiv.symm_apply_apply, and_self, ↓reduceIte]
-      · intro k _ hk
-        have hne : e.symm k ≠ p := fun h ↦ hk (by rw [← h, Equiv.apply_symm_apply])
-        simp only [hne, and_self, ↓reduceIte]
-      · intro h
-        exact absurd (Finset.mem_univ _) h
-    · simp only [hpq, ↓reduceIte]
-      refine Finset.sum_eq_zero fun k _ ↦ ?_
-      have hne : ¬(e.symm k = p ∧ e.symm k = q) := fun h ↦ hpq (h.1.symm.trans h.2)
-      simp only [hne, ↓reduceIte]
-  let a : m → ℝ := fun i ↦ ((Uᴴ * A * U) i i).re
-  let b : m → ℝ := fun i ↦ ((Uᴴ * B * U) i i).re
-  have ha_coe : ∀ i, (a i : ℂ) = (Uᴴ * A * U) i i := fun i ↦
-    (hA.conjTranspose_mul_mul_same U).isHermitian.coe_re_apply_self i
-  have hb_coe : ∀ i, (b i : ℂ) = (Uᴴ * B * U) i i := fun i ↦
-    (hB.conjTranspose_mul_mul_same U).isHermitian.coe_re_apply_self i
-  have ha_nn : ∀ i, 0 ≤ a i := fun i ↦ by
-    have h := (hA.conjTranspose_mul_mul_same U).diag_nonneg (i := i)
-    rw [← ha_coe i] at h
-    exact (Complex.le_def.mp h).1
-  have hb_nn : ∀ i, 0 ≤ b i := fun i ↦ by
-    have h := (hB.conjTranspose_mul_mul_same U).diag_nonneg (i := i)
-    rw [← hb_coe i] at h
-    exact (Complex.le_def.mp h).1
-  have hba : ∀ i, b i = 0 → a i = 0 := fun i hbi ↦ by
-    have hq : star (⇑(hH.eigenvectorBasis i)) ⬝ᵥ (B *ᵥ ⇑(hH.eigenvectorBasis i)) = 0 := by
-      have hcol : (Uᴴ * B * U) i i =
-          star (⇑(hH.eigenvectorBasis i)) ⬝ᵥ (B *ᵥ ⇑(hH.eigenvectorBasis i)) := by
-        simp only [Matrix.mul_apply, conjTranspose_apply, dotProduct, Matrix.mulVec,
-          Pi.star_apply, Finset.sum_mul, Finset.mul_sum]
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
-        change star (hH.eigenvectorBasis i j) * B j k * hH.eigenvectorBasis i k = _
-        ring
-      rw [← hcol, ← hb_coe i, hbi, Complex.ofReal_zero]
-    have hBv : B *ᵥ ⇑(hH.eigenvectorBasis i) = 0 := (hB.dotProduct_mulVec_zero_iff).mp hq
-    have hAv : A *ᵥ ⇑(hH.eigenvectorBasis i) = 0 := hsupp _ hBv
-    have hqA : (Uᴴ * A * U) i i = 0 := by
-      have hcol : (Uᴴ * A * U) i i =
-          star (⇑(hH.eigenvectorBasis i)) ⬝ᵥ (A *ᵥ ⇑(hH.eigenvectorBasis i)) := by
-        simp only [Matrix.mul_apply, conjTranspose_apply, dotProduct, Matrix.mulVec,
-          Pi.star_apply, Finset.sum_mul, Finset.mul_sum]
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
-        change star (hH.eigenvectorBasis i j) * A j k * hH.eigenvectorBasis i k = _
-        ring
-      rw [hcol, hAv, dotProduct_zero]
-    simp [a, hqA]
-  -- Evaluate `Re tr[(A - B)₊]` in the eigenbasis `U`.
-  have heig : ∀ i, hH.eigenvalues i = a i - b i := fun i ↦ by
-    have hspec : Uᴴ * (A - B) * U = diagonal (fun j ↦ (hH.eigenvalues j : ℂ)) := by
-      have hst : A - B = U * diagonal (fun j ↦ (hH.eigenvalues j : ℂ)) * Uᴴ := by
-        conv_lhs => rw [hH.spectral_theorem]
-        rfl
-      conv_lhs => rw [hst]
-      simp only [Matrix.mul_assoc]
-      rw [← Matrix.mul_assoc Uᴴ U, hU_l, Matrix.one_mul, Matrix.mul_one]
-    have hi := congrArg (fun M : Matrix m m ℂ ↦ (M i i).re) hspec
-    simpa [a, b, Matrix.mul_sub, Matrix.sub_mul] using hi.symm
-  have hposPart : ((A - B)⁺).trace.re = ∑ i : m, max (a i - b i) 0 := by
+  have hposPart : ((A - B)⁺).trace.re = ∑ i, max (hH.eigenvalues i) 0 := by
     rw [CFC.posPart_def, cfcₙ_eq_cfc, hH.cfc_eq]
-    have htr := hH.trace_cfc_eq_sum_re (fun x : ℝ ↦ x⁺)
-    rw [RCLike.re_eq_complex_re] at htr
-    rw [htr]
+    exact hH.trace_cfc_eq_sum_re (fun x : ℝ ↦ x⁺)
+  let U : Matrix m m ℂ := hH.eigenvectorUnitary
+  have hU : U * Uᴴ = 1 := Unitary.mul_star_self_of_mem hH.eigenvectorUnitary.property
+  -- The channel that measures in the eigenbasis of `A - B`: `T X = diag((Uᴴ X U) i i)`.
+  let T := Kraus.mapLM fun i : m ↦ single i i (1 : ℂ) * Uᴴ
+  have hT (X : Matrix m m ℂ) : T X = diagonal fun i ↦ (Uᴴ * X * U) i i := by
+    rw [← sum_single_eq_diagonal, Kraus.mapLM_apply, Kraus.map_apply]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [heig i]
+    rw [conjTranspose_mul, conjTranspose_conjTranspose, conjTranspose_single, star_one,
+      show single i i (1 : ℂ) * Uᴴ * X * (U * single i i 1) =
+        single i i 1 * (Uᴴ * X * U) * single i i 1 by simp only [Matrix.mul_assoc]]
+    simp
+  have hTchannel : IsChannel T := by
+    refine ⟨isCPMap_of_krausMapLM _, fun X ↦ ?_⟩
+    rw [hT, trace_diagonal]
+    change (Uᴴ * X * U).trace = _
+    rw [trace_mul_cycle, hU, Matrix.one_mul]
+  -- For `M ≥ 0` the output is the diagonal matrix of the expectations `d M i ≥ 0`.
+  let d : Matrix m m ℂ → m → ℝ := fun M i ↦ ((Uᴴ * M * U) i i).re
+  have hTd {M : Matrix m m ℂ} (hM : M.PosSemidef) : T M = diagonal fun i ↦ (d M i : ℂ) := by
+    rw [hT]
+    exact congrArg diagonal (funext fun i ↦
+      ((hM.conjTranspose_mul_mul_same U).isHermitian.coe_re_apply_self i).symm)
+  have hd0 {M : Matrix m m ℂ} (hM : M.PosSemidef) (i : m) : 0 ≤ d M i :=
+    (Complex.le_def.mp (hM.conjTranspose_mul_mul_same U).diag_nonneg).1
+  have hTpow {M : Matrix m m ℂ} (hM : M.PosSemidef) (r : ℝ) :
+      T M ^ r = diagonal fun i ↦ ((d M i ^ r : ℝ) : ℂ) := by
+    rw [CFC.rpow_eq_cfc_real (hTchannel.map_posSemidef hM).nonneg, hTd hM,
+      cfc_diagonal (d M) (· ^ r) ((Set.finite_range _).continuousOn _)]
+  have hentry (M : Matrix m m ℂ) (i : m) : (Uᴴ * M * U) i i =
+      star (hH.eigenvectorBasis i : m → ℂ) ⬝ᵥ (M *ᵥ hH.eigenvectorBasis i) := by
+    rw [Matrix.mul_assoc]
     rfl
-  -- Evaluate `Re tr[T(A)^(1 + s) T(B)^(-s)]` via diagonalization by `U`.
-  have hTA_eq : T A = U * diagonal (fun i ↦ (a i : ℂ)) * Uᴴ := by
-    rw [hT_diag A]
-    congr 2
-    ext i j
-    simp [diagonal_apply, ha_coe]
-  have hTB_eq : T B = U * diagonal (fun i ↦ (b i : ℂ)) * Uᴴ := by
-    rw [hT_diag B]
-    congr 2
-    ext i j
-    simp [diagonal_apply, hb_coe]
-  have hda : (diagonal (fun i ↦ (a i : ℂ))).PosSemidef :=
-    posSemidef_diagonal_iff.mpr fun i ↦ by exact_mod_cast ha_nn i
-  have hdb : (diagonal (fun i ↦ (b i : ℂ))).PosSemidef :=
-    posSemidef_diagonal_iff.mpr fun i ↦ by exact_mod_cast hb_nn i
-  have hT_overlap : (T A ^ (1 + s) * T B ^ (-s)).trace.re =
-      ∑ i : m, a i ^ (1 + s) * b i ^ (-s) := by
-    rw [hTA_eq, hTB_eq, ← star_eq_conjTranspose,
-      rpow_conj_unitary hda (1 + s) hH.eigenvectorUnitary,
-      rpow_conj_unitary hdb (-s) hH.eigenvectorUnitary,
-      star_eq_conjTranspose, CFC.rpow_eq_cfc_real hda.nonneg,
-      CFC.rpow_eq_cfc_real hdb.nonneg,
-      cfc_diagonal a (· ^ (1 + s)) ((Set.finite_range a).continuousOn _),
-      cfc_diagonal b (· ^ (-s)) ((Set.finite_range b).continuousOn _)]
-    have hmul : (U * diagonal (fun i ↦ ((a i ^ (1 + s) : ℝ) : ℂ)) * Uᴴ *
-        (U * diagonal (fun i ↦ ((b i ^ (-s) : ℝ) : ℂ)) * Uᴴ)).trace =
-        (diagonal (fun i ↦ ((a i ^ (1 + s) * b i ^ (-s) : ℝ) : ℂ))).trace := by
-      calc (U * diagonal (fun i ↦ ((a i ^ (1 + s) : ℝ) : ℂ)) * Uᴴ *
-            (U * diagonal (fun i ↦ ((b i ^ (-s) : ℝ) : ℂ)) * Uᴴ)).trace
-          = (U * (diagonal (fun i ↦ ((a i ^ (1 + s) : ℝ) : ℂ)) * (Uᴴ * U) *
-              diagonal (fun i ↦ ((b i ^ (-s) : ℝ) : ℂ))) * Uᴴ).trace := by
-            simp only [Matrix.mul_assoc]
-        _ = (diagonal (fun i ↦ ((a i ^ (1 + s) : ℝ) : ℂ)) *
-              diagonal (fun i ↦ ((b i ^ (-s) : ℝ) : ℂ))).trace := by
-            rw [trace_mul_cycle, hU_l, Matrix.one_mul, Matrix.mul_one]
-        _ = _ := by
-            rw [diagonal_mul_diagonal]
-            congr 1
-            ext i j
-            simp [diagonal_apply]
-    rw [hmul, trace_diagonal, Complex.re_sum]
-    refine Finset.sum_congr rfl fun i _ ↦ Complex.ofReal_re _
+  have hBA (i : m) (h : d B i = 0) : d A i = 0 := by
+    have hzero : B *ᵥ hH.eigenvectorBasis i = 0 := by
+      refine hB.dotProduct_mulVec_zero_iff.mp ?_
+      rw [← hentry]
+      exact ((hB.conjTranspose_mul_mul_same U).isHermitian.coe_re_apply_self i).symm.trans
+        (congrArg Complex.ofReal h)
+    simp only [d]
+    rw [hentry, hsupp _ hzero, dotProduct_zero, Complex.zero_re]
+  have heig (i : m) : hH.eigenvalues i = d A i - d B i := by
+    rw [hH.eigenvalues_eq, ← hentry]
+    simp [d, Matrix.mul_sub, Matrix.sub_mul]
   calc ((A - B)⁺).trace.re
-      = ∑ i : m, max (a i - b i) 0 := hposPart
-    _ ≤ ∑ i : m, a i ^ (1 + s) * b i ^ (-s) :=
-        Finset.sum_le_sum fun i _ ↦
-          max_sub_zero_le_rpow_mul_rpow_neg (ha_nn i) (hb_nn i) (hba i) hs.1
-    _ = (T A ^ (1 + s) * T B ^ (-s)).trace.re := hT_overlap.symm
+      = ∑ i, max (d A i - d B i) 0 := by
+        simp only [hposPart, heig]
+    _ ≤ ∑ i, d A i ^ (1 + s) * d B i ^ (-s) := Finset.sum_le_sum fun i _ ↦
+        max_sub_zero_le_rpow_mul_rpow_neg (hd0 hA i) (hd0 hB i) (hBA i) hs.1
+    _ = (T A ^ (1 + s) * T B ^ (-s)).trace.re := by
+        rw [hTpow hA, hTpow hB, diagonal_mul_diagonal, trace_diagonal, Complex.re_sum]
+        exact Finset.sum_congr rfl fun i _ ↦ by rw [← Complex.ofReal_mul, Complex.ofReal_re]
     _ ≤ (A ^ (1 + s) * B ^ (-s)).trace.re :=
-        re_trace_rpow_one_add_mul_rpow_neg_map_le hs hT_cptp hA hB hsupp
+        re_trace_rpow_one_add_mul_rpow_neg_map_le hs hTchannel hA hB hsupp
 
 end Matrix
