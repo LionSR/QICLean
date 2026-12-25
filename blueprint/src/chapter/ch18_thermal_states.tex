@@ -272,6 +272,7 @@ Eisert~\cite{Kliesch2014Locality}.
     \lean{ManyBody.generalizedCovariance,
         ManyBody.generalizedCovariance_comm,
         ManyBody.generalizedCovariance_one,
+        ManyBody.generalizedCovariance_eq_of_commute,
         ManyBody.generalizedCovariance_sum_left}
     \leanok
     For a positive definite density matrix $\rho$, $\tau\in[0,1]$ and matrices
@@ -283,7 +284,8 @@ Eisert~\cite{Kliesch2014Locality}.
     \end{align}
     It is additive in $A$, satisfies
     $\operatorname{cov}_\rho^\tau(A,B)=\operatorname{cov}_\rho^{1-\tau}(B,A)$,
-    and at $\tau=1$ it equals $\tr(\rho AB)-\tr(\rho A)\tr(\rho B)$.
+    and at $\tau=1$ it equals $\tr(\rho AB)-\tr(\rho A)\tr(\rho B)$. If $A$ or
+    $B$ commutes with $\rho$, it has this value for every $\tau$.
 \end{definition}
 
 \begin{lemma}[Covariance through exponentials]
@@ -704,9 +706,88 @@ and the second is the cost of switching off the terms of $C\cup\partial C$.
     $\Z^d$ with $\alpha=2de$, where $(\nu-1)(g-1)=2d-1$.
 \end{remark}
 
+\begin{lemma}[Expansion for commuting terms]
+    \label{lem:commuting_cluster_expansion}
+    \lean{ClusterExpansion.norm_trace_mul_exp_sum_le_of_commute,
+        ClusterExpansion.norm_thermalCovarianceNumerator_le_of_commute}
+    \leanok
+    \uses{def:hastings_cluster_of_terms}
+    Let $z_k$, $k\in K$, be pairwise commuting Hermitian matrices with
+    $\|z_k\|\le b$, let the family of large sets be closed under passing to
+    larger sets, and let $M$ be a matrix with
+    $\Tr\bigl(Me^{\sum_{k\in D}z_k}\bigr)=0$ whenever no cluster of $D$ is large.
+    With $Z=\Tr e^{\sum_kz_k}$ and $C$ running over the large connected sets,
+    \begin{align}
+        \bigl|\Tr\bigl(Me^{\sum_kz_k}\bigr)\bigr|
+        \le\|M\|\,Z\sum_C(1-e^{-2b})^{|C|}.
+        \label{eq:commuting_cluster_expansion}
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Put $G_k=e^{z_k}$, so that $e^{-b}\le G_k\le e^b$, and $F_k=G_k-e^{-b}\ge0$.
+    Expand
+    \begin{align}
+        \prod_kG_k=\sum_{E\subseteq K}e^{-b|K\setminus E|}\prod_{k\in E}F_k.
+        \notag
+    \end{align}
+    If no cluster of $E$ is large, then
+    $\Tr\bigl(M\prod_{k\in E}F_k\bigr)=0$, since the product is a linear
+    combination of the products $\prod_{k\in D}G_k$ with $D\subseteq E$, and no
+    cluster of $D$ is large. The $F_k$ commute, so their products are positive,
+    and every other $E$ contributes at most
+    $\|M\|e^{-b|K\setminus E|}\Tr\prod_{k\in E}F_k$. Such an $E$ contains a large
+    connected set $C$. For a given $C$ the sum over all $E\supseteq C$ is
+    \begin{align}
+        \Tr\Bigl(\prod_{k\in C}F_k\prod_{k\notin C}G_k\Bigr)
+        \le(1-e^{-2b})^{|C|}\,Z,
+        \notag
+    \end{align}
+    because $F_k\le(1-e^{-2b})G_k$.
+\end{proof}
+
+\begin{theorem}[Clustering of correlations for commuting terms]
+    \label{thm:thermal_clustering_commuting}
+    \lean{ManyBody.Interaction.norm_trace_gibbsState_mul_sub_le_of_commute}
+    \leanok
+    \uses{def:terms_distance_growth}
+    Let the terms $h_k$ commute pairwise, let $\|h_k\|\le J$, let the growth
+    constant be at most $\alpha$, and suppose that
+    $r=\alpha(1-e^{-4|\beta|J})<1$. Let $A$ and $B$ act on disjoint regions $R$
+    and $R'$, let $a=\min(|\partial R|,|\partial R'|)$, and let $L\le d(R,R')$.
+    Then
+    \begin{align}
+        \bigl|\tr(\rho AB)-\tr(\rho A)\tr(\rho B)\bigr|
+        \le2\|A\|\|B\|\,\frac{a\,r^L}{1-r}.
+        \notag
+    \end{align}
+    The condition on $\beta$ is weaker than $\alpha(e^{4|\beta|J}-1)<1$ in
+    Theorem~\ref{thm:thermal_clustering}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:generalized_covariance_gibbs, lem:commuting_cluster_expansion,
+        lem:covariance_no_connecting_cluster, lem:sum_connecting_sets}
+    On two copies of the system take
+    $z_k=-\beta(h_k\otimes\mathbf 1+\mathbf 1\otimes h_k)$, which commute and
+    have norm at most $2|\beta|J$, and
+    $M=(A\otimes\mathbf 1-\mathbf 1\otimes A)(B\otimes\mathbf 1-\mathbf 1\otimes B)$,
+    of norm at most $4\|A\|\|B\|$. Then
+    $\Tr\bigl(Me^{\sum_kz_k}\bigr)$ is $2(\Tr e^{-\beta H})^2$ times the
+    covariance. Call a set of terms large if it has a term meeting $R$ and a
+    term meeting $R'$. By Lemma~\ref{lem:covariance_no_connecting_cluster} the
+    trace vanishes for the sets without a large cluster, so
+    Lemma~\ref{lem:commuting_cluster_expansion} applies, and
+    Lemma~\ref{lem:sum_connecting_sets} bounds the sum over the connecting sets.
+\end{proof}
+
 \begin{corollary}[Locality of temperature for a given weight of the clusters]
     \label{cor:locality_of_temperature_weight}
-    \lean{ManyBody.Interaction.norm_trace_gibbsState_sub_truncated_le_of_hasClusterWeight,
+    \lean{ManyBody.Interaction.norm_trace_gibbsState_sub_truncated_le_of_covariance_le,
+        ManyBody.traceNorm_regionMatrix_gibbsState_sub_le,
+        ManyBody.Interaction.norm_trace_gibbsState_sub_truncated_le_of_hasClusterWeight,
         ManyBody.Interaction.traceNorm_regionMatrix_gibbsState_sub_truncated_le_of_hasClusterWeight}
     \leanok
     \uses{def:cluster_weight}
@@ -761,6 +842,34 @@ and the second is the cost of switching off the terms of $C\cup\partial C$.
     Apply Corollary~\ref{cor:locality_of_temperature_weight} with the weight
     $e^{4|\beta|J}-1$ and the constant $1$ of
     Lemma~\ref{lem:two_cluster_weights}; then $r=e^{-1/\xi}$.
+\end{proof}
+
+\begin{corollary}[Locality of temperature for commuting terms]
+    \label{cor:locality_of_temperature_commuting}
+    \lean{ManyBody.Interaction.traceNorm_regionMatrix_gibbsState_sub_truncated_le_of_commute}
+    \leanok
+    \uses{def:terms_distance_growth}
+    Let the terms $h_k$ commute pairwise, let $\|h_k\|\le J$, let the growth
+    constant be at most $\alpha$, and suppose that
+    $r=\alpha(1-e^{-4|\beta|J})<1$. Let $S\subseteq R$ be regions and let
+    $1\le L\le d(S,\partial R)$. Then
+    \begin{align}
+        \|\rho[H]_S-\rho[H_R]_S\|_1\le
+        2|\partial S||\partial R|\,|\beta|J\,\frac{r^L}{1-r}.
+        \notag
+    \end{align}
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:thermal_truncation_formula, def:generalized_covariance,
+        thm:thermal_clustering_commuting}
+    For $s\in[0,1]$ the Hamiltonian $H-(1-s)H_{\partial R}$ is a sum of commuting
+    terms of norm at most $J$ with the same supports, and it commutes with every
+    term of $H_{\partial R}$. The generalized covariances
+    in~(\ref{eq:thermal_truncation_formula}) are therefore ordinary ones, and
+    Theorem~\ref{thm:thermal_clustering_commuting} bounds each of them. Take the
+    supremum over the operators $A$ on $S$ with $\|A\|\le1$.
 \end{proof}
 
 \section{Approximation by operators in product form}

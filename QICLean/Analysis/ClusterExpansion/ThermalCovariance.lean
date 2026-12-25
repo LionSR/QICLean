@@ -190,6 +190,41 @@ theorem trace_doubled_eq (y : κ → Matrix ι ι ℂ) {p q : ℝ} (hpq : p + q 
     trace_kronecker, h1, h2, hPQ]
   ring
 
+omit [Fintype κ] [DecidableEq κ] in
+private theorem norm_kronecker_one_le (M : Matrix ι ι ℂ) :
+    ‖M ⊗ₖ (1 : Matrix ι ι ℂ)‖ ≤ ‖M‖ ∧ ‖(1 : Matrix ι ι ℂ) ⊗ₖ M‖ ≤ ‖M‖ := by
+  have h1 : ‖(1 : Matrix ι ι ℂ)‖ ≤ 1 := (IsStarProjection.one _).norm_le
+  rw [l2_opNorm_kronecker, l2_opNorm_kronecker]
+  exact ⟨mul_le_of_le_one_right (norm_nonneg _) h1, mul_le_of_le_one_left (norm_nonneg _) h1⟩
+
+/-- `‖M ⊗ 1 - 1 ⊗ M‖ ≤ 2 ‖M‖`. -/
+theorem norm_kronecker_one_sub_le (M : Matrix ι ι ℂ) :
+    ‖M ⊗ₖ (1 : Matrix ι ι ℂ) - (1 : Matrix ι ι ℂ) ⊗ₖ M‖ ≤ 2 * ‖M‖ :=
+  (norm_sub_le _ _).trans (by linarith [(norm_kronecker_one_le M).1, (norm_kronecker_one_le M).2])
+
+/-- `‖M ⊗ 1 + 1 ⊗ M‖ ≤ 2 ‖M‖`. -/
+theorem norm_doubled_le (M : Matrix ι ι ℂ) :
+    ‖M ⊗ₖ (1 : Matrix ι ι ℂ) + (1 : Matrix ι ι ℂ) ⊗ₖ M‖ ≤ 2 * ‖M‖ :=
+  (norm_add_le _ _).trans (by linarith [(norm_kronecker_one_le M).1, (norm_kronecker_one_le M).2])
+
+omit [Fintype ι] in
+theorem isHermitian_doubled {M : Matrix ι ι ℂ} (hM : M.IsHermitian) :
+    (M ⊗ₖ (1 : Matrix ι ι ℂ) + (1 : Matrix ι ι ℂ) ⊗ₖ M).IsHermitian := by
+  simp only [IsHermitian, conjTranspose_add, conjTranspose_kronecker, conjTranspose_one, hM.eq]
+
+omit [DecidableEq κ] in
+/-- On two copies of the system the trace of the exponential is `(Tr e^Y)²`. -/
+theorem trace_re_exp_sum_doubled {y : κ → Matrix ι ι ℂ} (hherm : ∀ k, (y k).IsHermitian) :
+    (NormedSpace.exp (∑ k, (y k ⊗ₖ (1 : Matrix ι ι ℂ) + (1 : Matrix ι ι ℂ) ⊗ₖ y k))).trace.re =
+      (NormedSpace.exp (∑ k, y k)).trace.re ^ 2 := by
+  have hY : (∑ k, y k).IsHermitian := isSelfAdjoint_sum _ fun k _ ↦ (hherm k).isSelfAdjoint
+  have him : (NormedSpace.exp (∑ k, y k)).trace.im = 0 := by
+    have h := congrArg trace hY.exp.eq
+    rw [trace_conjTranspose] at h
+    exact Complex.conj_eq_iff_im.mp h
+  rw [sum_doubled, exp_kronecker_sum, trace_kronecker, Complex.mul_re, him]
+  ring
+
 /-- **The weight of a family of clusters.** The terms in or next to the clusters of an admissible
 family are counted at most once for each cluster, so `w^{|C|} e^{m |C ∪ ∂C|}` for the union of the
 family is at most the product over the family. -/
@@ -224,19 +259,9 @@ theorem norm_thermalCovarianceNumerator_le (G : SimpleGraph κ) [DecidableRel G.
       2 * ‖A‖ * ‖B‖ * (NormedSpace.exp (∑ k, y k)).trace.re ^ 2 *
         (Real.exp (∑ C ∈ largeConnected G large,
           (Real.exp (2 * c) - 1) ^ #C * Real.exp (2 * m * #(C ∪ boundary G C))) - 1) := by
-  have h2 : ∀ M : Matrix ι ι ℂ, ‖M ⊗ₖ (1 : Matrix ι ι ℂ)‖ ≤ ‖M‖ ∧
-      ‖(1 : Matrix ι ι ℂ) ⊗ₖ M‖ ≤ ‖M‖ := fun M ↦ by
-    have h1 : ‖(1 : Matrix ι ι ℂ)‖ ≤ 1 := (IsStarProjection.one _).norm_le
-    rw [l2_opNorm_kronecker, l2_opNorm_kronecker]
-    exact ⟨mul_le_of_le_one_right (norm_nonneg _) h1, mul_le_of_le_one_left (norm_nonneg _) h1⟩
-  have hdiff : ∀ M : Matrix ι ι ℂ,
-      ‖M ⊗ₖ (1 : Matrix ι ι ℂ) - (1 : Matrix ι ι ℂ) ⊗ₖ M‖ ≤ 2 * ‖M‖ := fun M ↦
-    (norm_sub_le _ _).trans (by linarith [(h2 M).1, (h2 M).2])
   let z : κ → Matrix (ι × ι) (ι × ι) ℂ := fun k ↦
     y k ⊗ₖ (1 : Matrix ι ι ℂ) + (1 : Matrix ι ι ℂ) ⊗ₖ y k
-  have hzh : ∀ k, (z k).IsHermitian := fun k ↦ by
-    simp only [z, IsHermitian, conjTranspose_add, conjTranspose_kronecker, conjTranspose_one,
-      (hherm k).eq]
+  have hzh : ∀ k, (z k).IsHermitian := fun k ↦ isHermitian_doubled (hherm k)
   have hz : ∀ k, 0 ≤ z k + (2 * m) • 1 := fun k ↦ by
     have := Matrix.nonneg_iff_posSemidef.mp (hy k)
     have h := add_nonneg (this.kronecker PosSemidef.one).nonneg
@@ -246,18 +271,8 @@ theorem norm_thermalCovarianceNumerator_le (G : SimpleGraph κ) [DecidableRel G.
       two_mul, add_smul]
     abel
   have hzc : ∀ k, ‖z k‖ ≤ 2 * c := fun k ↦
-    (norm_add_le _ _).trans (by linarith [(h2 (y k)).1, (h2 (y k)).2, hc k])
+    (norm_doubled_le (y k)).trans (by linarith [hc k])
   have hw : 0 ≤ Real.exp (2 * c) - 1 := sub_nonneg.2 (Real.one_le_exp (by positivity))
-  -- The trace of the exponential of the doubled terms.
-  have hY : (∑ k, y k).IsHermitian :=
-    (isSelfAdjoint_sum _ fun k _ ↦ (hherm k).isSelfAdjoint)
-  have hZ : (NormedSpace.exp (∑ k, z k)).trace.re = (NormedSpace.exp (∑ k, y k)).trace.re ^ 2 := by
-    have him : (NormedSpace.exp (∑ k, y k)).trace.im = 0 := by
-      have h := congrArg trace hY.exp.eq
-      rw [trace_conjTranspose] at h
-      exact Complex.conj_eq_iff_im.mp h
-    rw [sum_doubled, exp_kronecker_sum, trace_kronecker, Complex.mul_re, him]
-    ring
   have hg := norm_le_exp_sum_largeConnected_sub_one G hlarge
     (g := fun S ↦ ((A ⊗ₖ (1 : Matrix ι ι ℂ) - (1 : Matrix ι ι ℂ) ⊗ₖ A) *
         NormedSpace.exp (p • ∑ k ∈ S, z k) *
@@ -269,9 +284,10 @@ theorem norm_thermalCovarianceNumerator_le (G : SimpleGraph κ) [DecidableRel G.
       (Real.exp (2 * c) - 1) ^ #C * Real.exp (2 * m * #(C ∪ boundary G C)))
     (fun C ↦ by positivity) fun U hU hadm ↦ by
       refine (norm_setPart_trace_mul_exp_mul_exp_le hzh hz hzc hp hq hpq _ _ hadm).trans ?_
-      rw [hZ]
+      rw [trace_re_exp_sum_doubled hherm]
       gcongr
-      exacts [hdiff A, hdiff B, prod_weight_le G hw (by positivity) hadm fun C hC ↦
+      exacts [norm_kronecker_one_sub_le A, norm_kronecker_one_sub_le B,
+        prod_weight_le G hw (by positivity) hadm fun C hC ↦
         ((mem_largeConnected G).1 (hU hC)).1]
   rw [trace_doubled_eq y hpq, norm_mul, Complex.norm_ofNat] at hg
   linarith
