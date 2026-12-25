@@ -684,6 +684,7 @@ public import QICLean.Channel.Convexity.ExpDividedDiff
 public import QICLean.Channel.Convexity.FourierDividedDiff
 public import QICLean.Channel.Convexity.HerglotzNevanlinna
 public import QICLean.Channel.Convexity.IntegralJensen
+public import QICLean.Channel.Convexity.KrausTheorem
 public import QICLean.Channel.Convexity.LiebConcavity
 public import QICLean.Channel.Convexity.LiebConvexity
 public import QICLean.Channel.Convexity.LoewnerKreinMilman

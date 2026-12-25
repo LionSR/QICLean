@@ -15,15 +15,13 @@ import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import QICLean.Channel.Convexity.FourierDividedDiff
+import QICLean.Channel.Convexity.KrausTheorem
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
-# Loewner matrix positivity and Kraus's theorem
-
-This file proves the finite-dimensional matrix-calculus theorems needed for the Krein--Milman
-proof of Loewner's theorem:
+# Loewner's matrix criterion for operator monotonicity
 
 1. Positivity of all finite Loewner divided-difference matrices of a `C^4` function on an open
    convex set implies operator monotonicity
@@ -31,8 +29,8 @@ proof of Loewner's theorem:
    differentiation and the Schur product theorem (`Matrix.PosSemidef.hadamard`).
 2. Kraus's theorem (`Matrix.isOperatorMonotoneOn_div_of_isOperatorConvexOn`): for a `C^5`
    operator-convex function `f` on an open convex set `I ∋ 0` with `f 0 = 0`, the divided
-   difference `x ↦ dividedDiff f x 0` is operator monotone on `I`, proved via second-order even
-   Duhamel differentiation on a star-graph perturbation.
+   difference `x ↦ dividedDiff f x 0` is operator monotone on `I`. This is a case of
+   `Matrix.IsOperatorConvexOn.isOperatorMonotoneOn_dividedDiff`.
 
 ## Main results
 
@@ -322,292 +320,16 @@ theorem isOperatorMonotoneOn_of_loewnerMatrix_posSemidef {I : Set ℝ} (hI_open 
 
 end LoewnerPositivity
 
-/-! ### Kraus's theorem: operator convexity implies operator monotonicity of `dividedDiff f · 0` -/
+/-! ### Kraus's theorem for smooth functions -/
 
-section KrausTheorem
-
-/-- The adjacency matrix of the star graph with centre `none` and leaves `some i`. -/
-private def starGraph (n : ℕ) : Matrix (Option (Fin n)) (Option (Fin n)) ℂ :=
-  Matrix.of fun o₁ o₂ ↦
-    match o₁, o₂ with
-    | none, some _ => 1
-    | some _, none => 1
-    | _, _ => 0
-
-private theorem isHermitian_starGraph (n : ℕ) : (starGraph n).IsHermitian := by
-  ext o₁ o₂
-  cases o₁ <;> cases o₂ <;> simp [starGraph]
-
-private theorem smul_le_algebraMap_abs_mul_norm {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {H : Matrix ι ι ℂ} (hH : H.IsHermitian) (t : ℝ) :
-    (t : ℂ) • H ≤ algebraMap ℝ (Matrix ι ι ℂ) (|t| * ‖H‖) := by
-  rw [ofReal_smul_eq_real_smul]
-  have hH_le : H ≤ algebraMap ℝ (Matrix ι ι ℂ) ‖H‖ := hH.isSelfAdjoint.le_algebraMap_norm_self
-  by_cases hts : 0 ≤ t
-  · rw [abs_of_nonneg hts, Algebra.algebraMap_eq_smul_one]
-    have h1 := smul_le_smul_of_nonneg_left hH_le hts
-    rw [Algebra.algebraMap_eq_smul_one, smul_smul] at h1
-    exact h1
-  · have htn : 0 ≤ -t := by linarith
-    rw [abs_of_neg (lt_of_not_ge hts), Algebra.algebraMap_eq_smul_one]
-    have hneg : (-t) • (-H) ≤ (-t) • algebraMap ℝ (Matrix ι ι ℂ) ‖H‖ :=
-      smul_le_smul_of_nonneg_left
-        (by simpa [norm_neg] using hH.neg.isSelfAdjoint.le_algebraMap_norm_self) htn
-    rw [Algebra.algebraMap_eq_smul_one, smul_neg, neg_smul, neg_neg, smul_smul] at hneg
-    exact hneg
-
-/-- If `A` and `H` are Hermitian and the spectrum of `A` lies in `[a, b]`, then the spectra of
-`A + tH` and `A - tH` lie in `[a - δ, b + δ]` for all sufficiently small `t`. -/
-private theorem eventually_spectrum_add_smul_subset_Icc {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {A H : Matrix ι ι ℂ} (hA : A.IsHermitian) (hH : H.IsHermitian) {a b δ : ℝ}
-    (hsp : spectrum ℝ A ⊆ Set.Icc a b) (hδ : 0 < δ) :
-    ∀ᶠ t : ℝ in 𝓝 0, spectrum ℝ (A + (t : ℂ) • H) ⊆ Set.Icc (a - δ) (b + δ) ∧
-      spectrum ℝ (A + (-t : ℂ) • H) ⊆ Set.Icc (a - δ) (b + δ) := by
-  have hsmall : ∀ᶠ t : ℝ in 𝓝 0, |t| * ‖H‖ < δ :=
-    (continuous_abs.mul continuous_const).continuousAt.eventually
-      (Iio_mem_nhds (by simpa using hδ))
-  suffices hkey : ∀ t : ℝ, |t| * ‖H‖ < δ →
-      spectrum ℝ (A + (t : ℂ) • H) ⊆ Set.Icc (a - δ) (b + δ) by
-    filter_upwards [hsmall] with t ht
-    exact ⟨hkey t ht, by simpa only [Complex.ofReal_neg] using hkey (-t) (by rwa [abs_neg])⟩
-  intro t ht
-  have hδ_le : algebraMap ℝ (Matrix ι ι ℂ) (|t| * ‖H‖) ≤ algebraMap ℝ (Matrix ι ι ℂ) δ := by
-    rw [Matrix.le_iff, Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, ← sub_smul]
-    exact PosSemidef.one.smul (sub_nonneg.mpr ht.le)
-  have htH_le : (t : ℂ) • H ≤ algebraMap ℝ (Matrix ι ι ℂ) δ :=
-    (smul_le_algebraMap_abs_mul_norm hH t).trans hδ_le
-  have htH_ge : algebraMap ℝ (Matrix ι ι ℂ) (-δ) ≤ (t : ℂ) • H := by
-    have hneg : ((-t : ℝ) : ℂ) • H ≤ algebraMap ℝ (Matrix ι ι ℂ) δ := by
-      have := smul_le_algebraMap_abs_mul_norm hH (-t)
-      rw [abs_neg] at this
-      exact this.trans hδ_le
-    rw [map_neg]
-    simpa [Complex.ofReal_neg, neg_smul] using neg_le_neg hneg
-  refine spectrum_subset_Icc_of_bounds (hA.add (hH.smul (Complex.conj_ofReal t))) ?_ ?_
-  · rw [map_sub, sub_eq_add_neg, ← map_neg]
-    exact add_le_add ((algebraMap_le_iff_le_spectrum hA.isSelfAdjoint).mpr
-      fun x hx ↦ (hsp hx).1) htH_ge
-  · rw [map_add]
-    exact add_le_add ((le_algebraMap_iff_spectrum_le hA.isSelfAdjoint).mpr
-      fun x hx ↦ (hsp hx).2) htH_le
-
-/-- Midpoint form of operator convexity: `f(X) + f(Y) - 2 f(M) ≥ 0` for `M = (X + Y) / 2`. -/
-private theorem posSemidef_cfc_add_cfc_sub_two_smul {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {I : Set ℝ} {f : ℝ → ℝ} (hf : IsOperatorConvexOn I f) {X Y M : Matrix ι ι ℂ}
-    (hX : X.IsHermitian) (hY : Y.IsHermitian) (hspX : spectrum ℝ X ⊆ I)
-    (hspY : spectrum ℝ Y ⊆ I) (hM : (2⁻¹ : ℝ) • X + (1 - (2⁻¹ : ℝ)) • Y = M) :
-    (cfc f X + cfc f Y - 2 • cfc f M).PosSemidef := by
-  have hconv := hf.apply hX hY hspX hspY (t := 2⁻¹) ⟨by norm_num, by norm_num⟩
-  rw [hM] at hconv
-  have hsc := smul_le_smul_of_nonneg_left hconv (by norm_num : (0 : ℝ) ≤ 2)
-  rw [smul_add, smul_smul, smul_smul, show (2 : ℝ) * 2⁻¹ = 1 by norm_num,
-    show (2 : ℝ) * (1 - 2⁻¹) = 1 by norm_num, one_smul, one_smul, two_smul] at hsc
-  rw [two_smul]
-  exact Matrix.le_iff.mp hsc
-
-/-- The iterated Duhamel integral
-`2(iξ)² ∫₀¹ s (∫₀¹ e^{iusξA} H e^{i(1-u)sξA} du) H e^{i(1-s)ξA} ds`, the second derivative of
-`t ↦ e^{iξ(A + tH)}` at `t = 0`. -/
-private noncomputable def duhamelSecond {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (A H : Matrix ι ι ℂ) (ξ : ℝ) : Matrix ι ι ℂ :=
-  ((2 : ℂ) * (Complex.I * ξ) ^ 2) • ∫ s in (0 : ℝ)..1,
-    (s : ℂ) • ((∫ u in (0 : ℝ)..1,
-      hermitianUnitaryPath A (u * (s * ξ)) * H *
-        hermitianUnitaryPath A ((1 - u) * (s * ξ))) * H *
-      hermitianUnitaryPath A ((1 - s) * ξ))
-
-/-- The second difference quotient of `t ↦ c e^{ikω(A + tH)}` at `t = 0` has norm at most
-`|c| k² ω² ‖H‖²`, uniformly in the step `t ≠ 0`. -/
-private theorem norm_smul_second_even_le {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {A H : Matrix ι ι ℂ} (hA : A.IsHermitian) (hH : H.IsHermitian) (ω : ℝ) (c : ℂ) (k : ℤ)
-    {t : ℝ} (ht : t ≠ 0) :
-    ‖c • ((t ^ 2)⁻¹ • (hermitianUnitaryPath (A + (t : ℂ) • H) (k * ω) +
-      hermitianUnitaryPath (A + (-t : ℂ) • H) (k * ω) - 2 • hermitianUnitaryPath A (k * ω)))‖ ≤
-      ‖c‖ * (k : ℝ) ^ 2 * (ω ^ 2 * ‖H‖ ^ 2) := by
-  rw [norm_smul]
-  calc _ ≤ ‖c‖ * ((k * ω : ℝ) ^ 2 * ‖H‖ ^ 2) :=
-        mul_le_mul_of_nonneg_left (norm_duhamel_second_even_le hA hH t (k * ω) ht) (norm_nonneg _)
-    _ = _ := by ring
-
-/-- If `∑ₖ |cₖ| k² < ∞`, then the series of the iterated Duhamel integrals weighted by `cₖ`
-converges absolutely. -/
-private theorem summable_smul_duhamelSecond {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {A H : Matrix ι ι ℂ} (hA : A.IsHermitian) (hH : H.IsHermitian) (ω : ℝ) {c : ℤ → ℂ}
-    (hc : Summable (fun k : ℤ ↦ ‖c k‖ * (k : ℝ) ^ 2)) :
-    Summable (fun k : ℤ ↦ c k • duhamelSecond A H (k * ω)) := by
-  refine Summable.of_norm_bounded (hc.mul_right (ω ^ 2 * ‖H‖ ^ 2)) fun k ↦ ?_
-  refine le_of_tendsto ((tendsto_duhamel_second_even A H (k * ω)).const_smul (c k)).norm ?_
-  filter_upwards [self_mem_nhdsWithin] with t ht
-  exact norm_smul_second_even_le hA hH ω (c k) k ht
-
-/-- If `f x = ∑ₖ cₖ e^{ikωx}` on `[a, b]` and the spectra of `A ± tH` lie in `[a, b]` for small
-`t`, then the second difference quotient `(f(A + tH) + f(A - tH) - 2 f(A)) / t²` tends to the sum of
-the iterated Duhamel integrals weighted by `cₖ` as `t → 0`. -/
-private theorem tendsto_cfc_second_even {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {A H : Matrix ι ι ℂ} (hA : A.IsHermitian) (hH : H.IsHermitian) {f : ℝ → ℝ} {ω a b : ℝ}
-    {c : ℤ → ℂ} (hc : Summable (fun k : ℤ ↦ ‖c k‖ * (k : ℝ) ^ 2))
-    (hrep : ∀ x ∈ Set.Icc a b, (f x : ℂ) = ∑' k : ℤ, c k * Complex.exp (Complex.I * (k * ω * x)))
-    (hsp : ∀ᶠ t : ℝ in 𝓝 0, spectrum ℝ (A + (t : ℂ) • H) ⊆ Set.Icc a b ∧
-      spectrum ℝ (A + (-t : ℂ) • H) ⊆ Set.Icc a b) :
-    Tendsto (fun t : ℝ ↦
-        (t ^ 2)⁻¹ • (cfc f (A + (t : ℂ) • H) + cfc f (A + (-t : ℂ) • H) - 2 • cfc f A))
-      (𝓝[≠] 0) (𝓝 (∑' k : ℤ, c k • duhamelSecond A H (k * ω))) := by
-  have hser_lim : Tendsto (fun t : ℝ ↦ ∑' k : ℤ, c k • ((t ^ 2)⁻¹ •
-      (hermitianUnitaryPath (A + (t : ℂ) • H) (k * ω) +
-        hermitianUnitaryPath (A + (-t : ℂ) • H) (k * ω) - 2 • hermitianUnitaryPath A (k * ω))))
-      (𝓝[≠] 0) (𝓝 (∑' k : ℤ, c k • duhamelSecond A H (k * ω))) := by
-    refine tendsto_tsum_of_dominated_convergence (hc.mul_right (ω ^ 2 * ‖H‖ ^ 2))
-      (fun k ↦ (tendsto_duhamel_second_even A H (k * ω)).const_smul (c k)) ?_
-    filter_upwards [self_mem_nhdsWithin] with t ht k
-    exact norm_smul_second_even_le hA hH ω (c k) k ht
-  refine hser_lim.congr' ?_
-  filter_upwards [nhdsWithin_le_nhds hsp] with t ⟨htp, htm⟩
-  have hp : (A + (t : ℂ) • H).IsHermitian := hA.add (hH.smul (Complex.conj_ofReal t))
-  have hm : (A + (-t : ℂ) • H).IsHermitian :=
-    hA.add (hH.smul (IsSelfAdjoint.neg (Complex.conj_ofReal t)))
-  have hsp1 := summable_smul_hermitianUnitaryPath hp ω hc
-  have hsp2 := summable_smul_hermitianUnitaryPath hm ω hc
-  have hsp3 := summable_smul_hermitianUnitaryPath hA ω hc
-  have h0 : spectrum ℝ A ⊆ Set.Icc a b := by simpa using hsp.self_of_nhds.1
-  rw [cfc_eq_tsum_of_spectrum_subset hp hc hrep htp, cfc_eq_tsum_of_spectrum_subset hm hc hrep htm,
-    cfc_eq_tsum_of_spectrum_subset hA hc hrep h0, ← hsp1.tsum_add hsp2,
-    ← hsp3.tsum_const_smul 2, ← (hsp1.add hsp2).tsum_sub (hsp3.const_smul 2),
-    ← ((hsp1.add hsp2).sub (hsp3.const_smul 2)).tsum_const_smul ((t ^ 2)⁻¹)]
-  refine tsum_congr fun k ↦ ?_
-  simp only [smul_sub, smul_add, smul_comm ((t ^ 2)⁻¹ : ℝ) (c k), smul_comm (2 : ℕ) (c k)]
-
-/-- The exponential path of a real diagonal matrix is `e^{ir diag(x)} = diag(e^{irx})`. -/
-private theorem hermitianUnitaryPath_diagonal {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (x : ι → ℝ) (r : ℝ) :
-    hermitianUnitaryPath (diagonal (fun o ↦ (x o : ℂ))) r =
-      diagonal (fun o ↦ Complex.exp (Complex.I * (r * x o))) := by
-  have hcomm : r • (Complex.I • diagonal (fun o ↦ (x o : ℂ))) =
-      diagonal (fun o ↦ Complex.I * ((r : ℂ) * (x o : ℂ))) := by
-    ext o₁ o₂; by_cases h : o₁ = o₂ <;> simp [h, Complex.real_smul]; ring
-  rw [hermitianUnitaryPath, hcomm, Matrix.exp_diagonal]
-  congr 1; ext o
-  rw [Complex.exp_eq_exp_ℂ]
-  exact NormedSpace.map_exp (Pi.evalRingHom (fun _ : ι ↦ ℂ) o) (continuous_apply o) _
-
-/-- For `A = diag(0, λ₁, …, λₙ)`, with `0` at the centre of the star graph, the `(i, j)` entry,
-between two leaves, of the iterated Duhamel integral in the direction of the star graph is twice
-the second divided difference of `x ↦ e^{iξx}` at `(λᵢ, λⱼ, 0)`: the only path of length two between
-two leaves passes through the centre. -/
-private theorem duhamelSecond_starGraph_apply {n : ℕ} (lam : Fin n → ℝ) (ξ : ℝ) (i j : Fin n) :
-    duhamelSecond (diagonal fun o ↦ ((Option.elim' 0 lam o : ℝ) : ℂ)) (starGraph n) ξ
-      (some i) (some j) = 2 * expDiv2 ξ (lam i) (lam j) := by
-  let A : Matrix (Option (Fin n)) (Option (Fin n)) ℂ :=
-    diagonal fun o ↦ ((Option.elim' 0 lam o : ℝ) : ℂ)
-  let H := starGraph n
-  let entry : Option (Fin n) → Option (Fin n) →
-      Matrix (Option (Fin n)) (Option (Fin n)) ℂ →L[ℂ] ℂ := fun o₁ o₂ ↦
-    LinearMap.toContinuousLinearMap
-      { toFun := fun X ↦ X o₁ o₂
-        map_add' := fun _ _ ↦ rfl
-        map_smul' := fun _ _ ↦ rfl }
-  have hpath : ∀ r : ℝ, hermitianUnitaryPath A r =
-      diagonal (fun o ↦ Complex.exp (Complex.I * (r * (Option.elim' 0 lam o : ℝ)))) :=
-    hermitianUnitaryPath_diagonal (Option.elim' 0 lam)
-  have hcont : Continuous (fun p : ℝ × ℝ ↦ hermitianUnitaryPath A (p.2 * (p.1 * ξ)) * H *
-      hermitianUnitaryPath A ((1 - p.2) * (p.1 * ξ))) :=
-    (((continuous_hermitianUnitaryPath A).comp (by fun_prop)).mul continuous_const).mul
-      ((continuous_hermitianUnitaryPath A).comp (by fun_prop))
-  have hcont_s : Continuous (fun s : ℝ ↦ (s : ℂ) • ((∫ u in (0 : ℝ)..1,
-      hermitianUnitaryPath A (u * (s * ξ)) * H * hermitianUnitaryPath A ((1 - u) * (s * ξ))) *
-        H * hermitianUnitaryPath A ((1 - s) * ξ))) :=
-    Complex.continuous_ofReal.smul
-      (((intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-        (μ := volume) hcont 0 1).mul continuous_const).mul
-        ((continuous_hermitianUnitaryPath A).comp (by fun_prop)))
-  have hs_entry : ∀ s : ℝ, entry (some i) (some j) ((s : ℂ) • ((∫ u in (0 : ℝ)..1,
-      hermitianUnitaryPath A (u * (s * ξ)) * H * hermitianUnitaryPath A ((1 - u) * (s * ξ))) *
-        H * hermitianUnitaryPath A ((1 - s) * ξ))) =
-      (s : ℂ) * ((∫ u in (0 : ℝ)..1, Complex.exp (Complex.I * (u * (s * ξ) * lam i))) *
-        Complex.exp (Complex.I * ((1 - s) * ξ * lam j))) := by
-    intro s
-    have hstep1 : ∀ X : Matrix (Option (Fin n)) (Option (Fin n)) ℂ,
-        (X * H * hermitianUnitaryPath A ((1 - s) * ξ)) (some i) (some j) =
-        X (some i) none * Complex.exp (Complex.I * ((1 - s) * ξ * lam j)) := by
-      intro X
-      rw [hpath, Matrix.mul_diagonal, Matrix.mul_apply, Fintype.sum_option]
-      simp [H, starGraph]
-    have hstep2 : ∀ u : ℝ, entry (some i) none (hermitianUnitaryPath A (u * (s * ξ)) * H *
-        hermitianUnitaryPath A ((1 - u) * (s * ξ))) =
-        Complex.exp (Complex.I * (u * (s * ξ) * lam i)) := by
-      intro u
-      change (hermitianUnitaryPath A (u * (s * ξ)) * H *
-        hermitianUnitaryPath A ((1 - u) * (s * ξ))) (some i) none = _
-      rw [hpath, hpath, Matrix.mul_diagonal, Matrix.diagonal_mul]
-      simp [H, starGraph]
-    rw [map_smul, smul_eq_mul]
-    refine congrArg ((s : ℂ) * ·) ((hstep1 _).trans (congrArg (· * _) ?_))
-    refine ((entry (some i) none).intervalIntegral_comp_comm
-      ((hcont.comp (Continuous.prodMk_right s)).intervalIntegrable (μ := volume) 0 1)).symm.trans ?_
-    exact intervalIntegral.integral_congr fun u _ ↦ hstep2 u
-  change entry (some i) (some j) (duhamelSecond A H ξ) = _
-  rw [duhamelSecond, map_smul, ← (entry (some i) (some j)).intervalIntegral_comp_comm
-    (hcont_s.intervalIntegrable 0 1), smul_eq_mul, mul_assoc]
-  simp_rw [hs_entry]
-  exact congrArg (2 * ·) (by simpa using integral_exp_second_diag ξ (lam i) (lam j))
-
-/-- **Kraus's theorem:** If `f` is `C^5` and operator convex on an open convex set `I ⊆ ℝ`
-containing `0` with `f 0 = 0`, then `x ↦ dividedDiff f x 0` is operator monotone on `I`. -/
+/-- **Kraus's theorem** for a `C^5` function; see
+`Matrix.IsOperatorConvexOn.isOperatorMonotoneOn_dividedDiff`, which only requires differentiability
+at `0`. -/
 theorem isOperatorMonotoneOn_div_of_isOperatorConvexOn {I : Set ℝ} (hI_open : IsOpen I)
     (hI_conv : Convex ℝ I) (h0 : (0 : ℝ) ∈ I) {f : ℝ → ℝ} (hf_smooth : ContDiffOn ℝ 5 f I)
     (hf0 : f 0 = 0) (hf_conv : IsOperatorConvexOn I f) :
-    IsOperatorMonotoneOn I (fun x ↦ dividedDiff f x 0) := by
-  let q : ℝ → ℝ := fun x ↦ dividedDiff f x 0
-  have hq_smooth : ContDiffOn ℝ 4 q I :=
-    contDiffOn_dividedDiff_zero hI_conv hI_open h0 hf_smooth hf0
-  refine isOperatorMonotoneOn_of_loewnerMatrix_posSemidef hI_open hI_conv hq_smooth ?_
-  intro n lam hlam
-  let eig : Option (Fin n) → ℝ := Option.elim' 0 lam
-  obtain ⟨a, b, hab, hIcc_sub, hsub⟩ := exists_Icc_subset_of_isCompact hI_conv
-    (Set.finite_range eig).isCompact (Set.range_nonempty eig) (by
-      rintro _ ⟨o, rfl⟩
-      cases o with | none => exact h0 | some i => exact hlam i)
-  obtain ⟨δ, hδ, hpad⟩ := exists_pad_Icc_subset_open hI_open hab hIcc_sub
-  obtain ⟨ω, c, hω, hc, hrep⟩ := exists_fourier_rep_of_contDiffOn hI_open
-    (hf_smooth.of_le (by norm_num : (4 : WithTop ℕ∞) ≤ 5))
-    (by linarith : a - 2 * δ ≤ b + 2 * δ) hpad
-  let A : Matrix (Option (Fin n)) (Option (Fin n)) ℂ := diagonal (fun o ↦ (eig o : ℂ))
-  have hA : A.IsHermitian := isHermitian_diagonal_ofReal eig
-  have hH := isHermitian_starGraph n
-  have hsp := eventually_spectrum_add_smul_subset_Icc hA hH
-    ((spectrum_real_diagonal_ofReal eig).trans_subset hsub) (by linarith : 0 < 2 * δ)
-  have hlim_psd : (∑' k : ℤ, c k • duhamelSecond A (starGraph n) (k * ω)).PosSemidef := by
-    refine isClosed_setOfPred_posSemidef.mem_of_tendsto
-      (tendsto_cfc_second_even hA hH hc hrep hsp) ?_
-    filter_upwards [nhdsWithin_le_nhds hsp] with t ⟨htp, htm⟩
-    refine (posSemidef_cfc_add_cfc_sub_two_smul hf_conv
-      (hA.add (hH.smul (Complex.conj_ofReal t)))
-      (hA.add (hH.smul (IsSelfAdjoint.neg (Complex.conj_ofReal t))))
-      (htp.trans hpad) (htm.trans hpad) ?_).smul (inv_nonneg.mpr (sq_nonneg t))
-    ext o₁ o₂; simp [Complex.real_smul]; ring
-  have hsub_eq : (∑' k : ℤ, c k • duhamelSecond A (starGraph n) (k * ω)).submatrix some some =
-      (2 : ℝ) • Matrix.of fun i j : Fin n ↦ (dividedDiff q (lam i) (lam j) : ℂ) := by
-    ext i j
-    let evalIJ : Matrix (Option (Fin n)) (Option (Fin n)) ℂ →L[ℂ] ℂ :=
-      LinearMap.toContinuousLinearMap
-        { toFun := fun X ↦ X (some i) (some j)
-          map_add' := fun _ _ ↦ rfl
-          map_smul' := fun _ _ ↦ rfl }
-    have hterm : ∀ k : ℤ, evalIJ (c k • duhamelSecond A (starGraph n) (k * ω)) =
-        2 * (c k * expDiv2 (k * ω) (lam i) (lam j)) := fun k ↦ by
-      rw [map_smul, smul_eq_mul, mul_left_comm]
-      exact congrArg (c k * ·) (duhamelSecond_starGraph_apply lam (k * ω) i j)
-    have hmem : ∀ o, eig o ∈ Set.Ioo (a - 2 * δ) (b + 2 * δ) := fun o ↦
-      Set.Icc_subset_Ioo (by linarith) (by linarith) (hsub ⟨o, rfl⟩)
-    change evalIJ (∑' k : ℤ, c k • duhamelSecond A (starGraph n) (k * ω)) =
-      ((2 : ℝ) : ℂ) * (dividedDiff q (lam i) (lam j) : ℂ)
-    rw [evalIJ.map_tsum (summable_smul_duhamelSecond hA hH ω hc), tsum_congr hterm, tsum_mul_left,
-      tsum_expDiv2_eq_dividedDiff (x := lam i) (y := lam j) hω hc hf0 (hmem none) hrep
-        (hmem (some i)) (hmem (some j))]
-    simp [q]
-  have hsub_psd := hlim_psd.submatrix (some : Fin n → Option (Fin n))
-  rw [hsub_eq] at hsub_psd
-  simpa [smul_smul] using hsub_psd.smul (by norm_num : (0 : ℝ) ≤ 2⁻¹)
-
-end KrausTheorem
+    IsOperatorMonotoneOn I (fun x ↦ dividedDiff f x 0) :=
+  hf_conv.isOperatorMonotoneOn_dividedDiff hI_open hI_conv h0
+    ((hf_smooth.contDiffAt (hI_open.mem_nhds h0)).differentiableAt (by simp)) hf0
 
 end Matrix
