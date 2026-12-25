@@ -342,16 +342,33 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     \end{align*}
 \end{definition}
 
+\begin{definition}[Local topological quantum order for symmetric operators]
+    \label{def:gap_stability_symmetric_tqo}
+    \lean{ManyBody.Interaction.HasSymmetricLocalTQO,
+        ManyBody.Interaction.HasLocalTQO.hasSymmetricLocalTQO}
+    \leanok
+    \uses{def:gap_stability_local_tqo}
+    Let $\mathcal S$ be a set of families $w=(w_v)_{v\in V}$ of operators at the sites. An operator is
+    \emph{symmetric} if it commutes with $\bigotimes_vw_v$ for every $w\in\mathcal S$. The interaction
+    has local topological quantum order $\Delta$ for symmetric operators up to the scale $M$ if the
+    condition of Definition~\ref{def:gap_stability_local_tqo} holds for the symmetric
+    $O\in\mathcal A_{b_u(r)}$. For $\mathcal S=\emptyset$ this is that definition, which implies the
+    condition for every $\mathcal S$~\cite{Michalakis2013Stability}.
+\end{definition}
+
 \begin{lemma}[Consequences on the ground space]
     \label{lem:gap_stability_tqo_consequences}
-    \lean{ManyBody.Interaction.HasLocalTQO.exists_real_norm_compression_sub_le,
+    \lean{ManyBody.Interaction.HasSymmetricLocalTQO.exists_real_norm_compression_sub_le,
+        ManyBody.Interaction.HasSymmetricLocalTQO.norm_mul_regionGroundProjection_sq_le,
+        ManyBody.Interaction.HasLocalTQO.exists_real_norm_compression_sub_le,
         ManyBody.Interaction.HasLocalTQO.norm_mul_regionGroundProjection_sq_le}
     \leanok
-    \uses{def:gap_stability_local_tqo, def:hamiltonians_zero_space}
-    Let $\Phi$ have local topological quantum order $\Delta$ up to the scale $M$ and a nonzero
-    zero space, and let $r\le M$, $1\le l\le M$ and $O\in\mathcal A_{b_u(r)}$. If $O$ is
+    \uses{def:gap_stability_symmetric_tqo, def:hamiltonians_zero_space}
+    Let $\Phi$ have local topological quantum order $\Delta$ for symmetric operators up to the scale
+    $M$ and a nonzero zero space. Let $r\le M$, $1\le l\le M$ and $O\in\mathcal A_{b_u(r)}$, and let
+    $O$ be symmetric in the first statement and $O^\dagger O$ in the second. If $O$ is
     Hermitian, there is $e\in\R$ with $\lvert e\rvert\le\lVert O\rVert(1+\Delta(l))$ and
-    $\lVert P_0(O-e)P_0\rVert\le\lVert O\rVert\Delta(l)$. For every $O$,
+    $\lVert P_0(O-e)P_0\rVert\le\lVert O\rVert\Delta(l)$. Whether or not $O$ is Hermitian,
     \begin{align*}
         \lVert OP_{b_u(r+l)}\rVert^2\le\lVert OP_0\rVert^2+2\lVert O\rVert^2\Delta(l).
     \end{align*}
@@ -535,12 +552,13 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     \label{thm:gap_stability_block_decomposition}
     \lean{ManyBody.exists_local_block_decomposition}
     \leanok
-    \uses{def:gap_stability_local_tqo, def:gap_stability_block_rate,
+    \uses{def:gap_stability_symmetric_tqo, def:gap_stability_block_rate,
         def:gap_stability_dyadic_weight, def:hamiltonians_zero_space,
         def:sites_region_expectation}
     Let $E,g\ge0$ be nonincreasing with $E(0)\ge1$, and let $w=w_{E,g}$. Let $\Phi$ have a nonzero
-    zero space and local topological quantum order $\Delta\le E$ up to the scale $M$. Let $u\in V$
-    and $J\ge0$, and let $Y$ be a Hermitian operator that commutes with $P_0$, with
+    zero space and local topological quantum order $\Delta\le E$ up to the scale $M$ for the operators
+    that are symmetric for a set $\mathcal S$ of families of unitaries at the sites. Let $u\in V$ and
+    $J\ge0$, and let $Y$ be a symmetric Hermitian operator that commutes with $P_0$, with
     $\lVert Y\rVert\le Jg(0)$ and $\lVert Y-E_{b_u(r)}(Y)\rVert\le Jg(r)$ for all $r$, where
     $E_{b_u(r)}$ is the region expectation onto $b_u(r)$. Then
     \begin{align*}
@@ -554,7 +572,8 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
 \begin{proof}\leanok
     \uses{lem:gap_stability_tqo_consequences, lem:gap_stability_telescoping,
         lem:gap_stability_compressions}
-    Let $S_q=E_{b_u(q)}(Y)$ and $P_q=P_{b_u(q)}$. For $M\ge1$ let $e$ be the constant of
+    Let $S_q=E_{b_u(q)}(Y)$ and $P_q=P_{b_u(q)}$. The region expectation commutes with the
+    conjugation by a product of unitaries at the sites, so $S_q$ is symmetric. For $M\ge1$ let $e$ be the constant of
     Lemma~\ref{lem:gap_stability_tqo_consequences} for $S_{\lfloor M/2\rfloor}$ and
     $l=M-\lfloor M/2\rfloor$; for $M=0$ let $e=0$. Put $A_q=S_q-e$, so that
     $\lVert A_q\rVert\le Jg(0)(2+E(0))$. Since $Y$ commutes with $P_0$,
@@ -741,7 +760,7 @@ Definition~\ref{def:spectral_patch}.
     \label{thm:gap_stability_transformation}
     \lean{ManyBody.exists_gap_of_quasilocal_transformation}
     \leanok
-    \uses{def:gap_stability_uniformly_local, def:gap_stability_local_tqo,
+    \uses{def:gap_stability_uniformly_local, def:gap_stability_symmetric_tqo,
         def:gap_stability_local_gap, def:gap_stability_power_decay,
         def:gap_stability_rapid_decay, def:gap_stability_stretched_rate, def:spectral_patch,
         def:hamiltonians_zero_space, def:sites_region_expectation}
@@ -755,10 +774,12 @@ Definition~\ref{def:spectral_patch}.
     Let $\Phi$ be uniformly local with the constants $R,v_R,b_0,\mathcal K,k$ and have a
     nonzero zero space, let $\gamma(1-P_0)\le H$, and let $M\ge M_0$ be such that
     $\lvert V\rvert\le\mathcal K(M+1)^{k+1}$ and $\Phi$ has local topological quantum order $\Delta$
-    and local gaps $g_0(r+1)^{-m}$ up to the scale $M$. Let $H(s)$, $s\in\R$, be a continuous family
+    for the operators that are symmetric for a set $\mathcal S$ of families of unitaries at the sites,
+    and local gaps $g_0(r+1)^{-m}$, both up to the scale $M$. Let $H(s)$, $s\in\R$, be a continuous family
     of Hermitian operators with $H(0)=H$, and let $0\le J\le J_0$. Suppose that for every
     $s_0\in[0,1]$ and every continuous family $P(s)$, $s\in[0,s_0]$, of spectral patches of $H(s)$
-    with separation $\gamma/2$ and $P(0)=P_0$ there are a unitary $U$ and Hermitian operators $Y_u$, $u\in V$, that commute with $P_0$, with
+    with separation $\gamma/2$ and $P(0)=P_0$ there are a unitary $U$ and
+    symmetric Hermitian operators $Y_u$, $u\in V$, that commute with $P_0$, with
     $\lVert Y_u\rVert\le Jg(0)$, $\lVert Y_u-E_{b_u(r)}(Y_u)\rVert\le Jg(r)$ for all $r$, and
     \begin{align*}
         P(s_0)=UP_0U^\dagger,\quad

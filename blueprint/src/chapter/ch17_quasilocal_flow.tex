@@ -576,6 +576,23 @@ than $l^{1-\eta}$, with a small $\eta>0$, are therefore treated separately.
     and~\ref{thm:decaying_localization} apply.
 \end{proof}
 
+\begin{lemma}[Symmetries of the transformed terms]
+    \label{lem:quasilocal_flow_symmetry}
+    \lean{ManyBody.commute_integral_conj_filterIntegral_of_commute}
+    \leanok
+    \uses{thm:spectral_flow}
+    Let $H(s)$, $0\le s\le1$, be a continuously differentiable path of Hermitian matrices, $U(s)$ its
+    spectral flow, and $K(s)$ a continuous path of matrices. A matrix that commutes with $H(s)$ and
+    $K(s)$ for every $s$ commutes with $\int_0^1U(s)^\dagger\mathcal F_{H(s)}(K(s))U(s)\,ds$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:spectral_flow}
+    Let $M$ be the matrix. It commutes with $H'(s)$, hence with the generator of the flow. Therefore
+    $MU(s)$ and $U(s)M$ solve the same linear equation with the same initial value and agree. Since
+    $U(s)$ is unitary, $M$ commutes with $U(s)^\dagger$. It commutes with the filtered matrix, an
+    integral of $e^{itH(s)}K(s)e^{-itH(s)}$ with a scalar weight.
+\end{proof}
+
 \begin{theorem}[The transformation]
     \label{thm:quasilocal_transformation}
     \lean{ManyBody.exists_quasilocal_transformation}
@@ -593,11 +610,11 @@ than $l^{1-\eta}$, with a small $\eta>0$, are therefore treated separately.
         U^\dagger(H_0+s_0W)U=H_0+\sum_{u\in V}Y_u,\notag
     \end{align}
     $\lVert Y_u\rVert\le Jg(0)$ and $\lVert Y_u-E_{b_u(r)}(Y_u)\rVert\le Jg(r)$ for all $u\in V$
-    and $r\in\N$.
+    and $r\in\N$. A matrix that commutes with $H_0$ and with every $V_{u,r}$ commutes with every $Y_u$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:spectral_flow, thm:spectral_flow_frame, thm:spectral_flow_frame_bound,
-        thm:perturbed_flow_locality, thm:power_generator_locality,
+        thm:perturbed_flow_locality, thm:power_generator_locality, lem:quasilocal_flow_symmetry,
         lem:one_centre_localization, lem:quasilocal_conjugation, lem:gap_stability_dyadic_sum,
         lem:gap_stability_power_decay_operations}
     Let $U(s)$ be the spectral flow of the path $s\mapsto H_0+ss_0W$, $0\le s\le1$, and
@@ -612,6 +629,7 @@ than $l^{1-\eta}$, with a small $\eta>0$, are therefore treated separately.
     balls $b_u(\rho)$ up to $Jh(\rho)$. Lemma~\ref{lem:quasilocal_conjugation} with the function $E$ of
     Theorem~\ref{thm:perturbed_flow_locality} localizes its conjugate by $U(s)$ up to a constant
     times $J(E(\lfloor\rho/2\rfloor)+h(\lfloor\rho/4\rfloor))$ for every $s$, and so is the integral.
+    The last claim is Lemma~\ref{lem:quasilocal_flow_symmetry}.
 \end{proof}
 
 Theorem~\ref{thm:decaying_propagation} needs the norms of the terms that contain two given sites to be
@@ -775,12 +793,14 @@ and every $R\in\N$.
         U^\dagger H(s_0)U=H_0+\sum_{u\in V}Y_u,\notag
     \end{align}
     $\lVert Y_u\rVert\le JC$ and $\lVert Y_u-E_{b_u(r)}(Y_u)\rVert\le JC(r+1)^{-\nu}$ for all
-    $u\in V$ and $r\in\N$.
+    $u\in V$ and $r\in\N$. A matrix that commutes with $H_0$ and with every $V_{u,r}$ commutes with
+    every $Y_u$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:spectral_flow, thm:spectral_flow_frame, thm:multiscale_average,
         thm:spectral_flow_kernel_decay, thm:spectral_kernel_decay, lem:dyadic_shell,
-        thm:multiscale_flow, lem:quasilocal_conjugation, lem:gap_stability_dyadic_sum}
+        thm:multiscale_flow, lem:quasilocal_conjugation, lem:gap_stability_dyadic_sum,
+        lem:quasilocal_flow_symmetry}
     One may enlarge $\nu$, so let $k+1<\nu<q-1$. Fix small $\sigma,\epsilon>0$ with
     $\sigma+(1+2\epsilon)\nu+1<q$, let $\tau_r=1-(r+1)^{-\sigma}$, and let $\chi_r$ be smooth, equal to
     $0$ before $\tau_r$ and to $1$ after $\tau_{2r+1}$, with $0\le\chi_r\le1$ and
@@ -837,7 +857,8 @@ and every $R\in\N$.
     Choose $Q\ge\nu$ with $\epsilon Q\ge(1+\epsilon)(\nu+2k+4)$. The first exponent of $r+1$ is then at
     most $(1+2\epsilon)Q$, and, as above, the error is at most
     $CJn_r((r+1)^{1+2\epsilon}/(\rho+1))^\nu$. By the choice of $\sigma$ and $\epsilon$ the sum
-    $\sum_rn_r(r+1)^{(1+2\epsilon)\nu}$ is finite.
+    $\sum_rn_r(r+1)^{(1+2\epsilon)\nu}$ is finite. The last claim is
+    Lemma~\ref{lem:quasilocal_flow_symmetry}.
 \end{proof}
 
 \section{Stability of the gap}
@@ -980,6 +1001,89 @@ and every $R\in\N$.
     $\mathcal K(M+1)^k\le\mathcal K(M+1)^{k+1}$, so Corollary~\ref{cor:gap_stability_power} applies.
 \end{proof}
 
+\begin{theorem}[Stability under symmetric perturbations]
+    \label{thm:symmetric_band_stability}
+    \lean{ManyBody.exists_symmetric_band_stability_of_hasPowerDecay,
+        ManyBody.exists_symmetric_band_stability}
+    \leanok
+    \uses{def:gap_stability_uniformly_local, def:gap_stability_symmetric_tqo,
+        def:gap_stability_local_gap, def:gap_stability_power_decay, def:gap_stability_rapid_decay,
+        def:gap_stability_stretched_rate, def:hamiltonians_zero_space}
+    \cite[Discussion]{Michalakis2013Stability}.
+    Let $\mathcal S$ be a set of families of unitaries at the sites. In
+    Theorems~\ref{thm:band_stability_power} and~\ref{thm:band_stability} let $H_0$ and every term
+    $V_{u,r}$ of the perturbation be symmetric. Then the conclusions hold, with the same constants, if
+    $\Phi$ has the local topological quantum order $\Delta$ for symmetric operators only.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:ordered_transformation, thm:quasilocal_transformation,
+        thm:gap_stability_transformation}
+    The operators $Y_u$ of the transformation are symmetric, and
+    Theorem~\ref{thm:gap_stability_transformation} needs the condition for symmetric operators only.
+    The rest is the proof of the two theorems, which are the case $\mathcal S=\emptyset$.
+\end{proof}
+
+\begin{definition}[Ising interaction with a field]
+    \label{def:gap_stability_field_ising}
+    \lean{ManyBody.FieldIsing.cost, ManyBody.FieldIsing.interaction, ManyBody.FieldIsing.energy}
+    \leanok
+    \uses{def:hamiltonians_zero_space}
+    Let $\mathcal G$ be a finite graph with a two-level system at every site and let
+    $w:V\to\R$. The interaction $\Phi_w$ has the terms $w(v)\ketbra11_v$ for $v\in V$ and, for
+    every ordered pair $(x,y)$ of neighbours, the projection onto the basis states with
+    $\sigma_x\ne\sigma_y$. The energy of a basis state in a region is the sum of the values of the
+    terms supported there.
+\end{definition}
+
+\begin{lemma}[The Ising model for symmetric operators]
+    \label{lem:ising_symmetric_tqo}
+    \lean{ManyBody.IsingFlip.hasSymmetricLocalTQO, ManyBody.IsingFlip.commute_flip_iff,
+        ManyBody.IsingFlip.trace_regionGroundProjection_univ}
+    \leanok
+    \uses{def:gap_stability_symmetric_tqo, def:gap_stability_field_ising}
+    Let $\mathcal G$ be a finite connected graph, let $X=\ketbra01+\ketbra10$, and consider the
+    interaction $\Phi_0$ of Definition~\ref{def:gap_stability_field_ising} without a field. Its zero
+    space has dimension two. If no ball of radius $M$ is all of $V$, then $\Phi_0$ has the local
+    topological quantum order $\Delta=0$ up to the scale $M$ for the operators that commute with
+    $X^{\otimes V}$.
+\end{lemma}
+\begin{proof}\leanok
+    A basis state has energy zero in a ball $b$ exactly when its spins in $b$ are equal. Let
+    $O\in\mathcal A_{b_u(r)}$ commute with $X^{\otimes V}$, and let $\sigma,\tau$ be basis states that
+    are constant on $b_u(r+l)$. If $\sigma=\tau$, then $\langle\sigma|O|\sigma\rangle$ depends only on
+    the constant, and not even on it, because the flip exchanges its two values. If $\sigma\ne\tau$ and
+    $\langle\sigma|O|\tau\rangle\ne0$, then $\sigma$ and $\tau$ agree outside $b_u(r)$. Since
+    $b_u(r)\ne V$ and $\mathcal G$ is connected, $b_u(r+l)$ has a site outside $b_u(r)$. So the
+    constants agree and $\sigma=\tau$, a contradiction. Hence $POP$ is a multiple of $P$.
+\end{proof}
+
+\begin{theorem}[The ferromagnetic Ising model under symmetric perturbations]
+    \label{thm:ising_symmetric_stability}
+    \lean{ManyBody.exists_ising_symmetric_stability}
+    \leanok
+    \uses{def:gap_stability_field_ising, def:gap_stability_rapid_decay}
+    Let $\mathcal K\in\R$, $k\in\N$, and let $f\ge0$ decay rapidly. There are $J_0>0$, a function
+    $\varepsilon:\N\to\R$ of rapid decay and $M_0\in\N$ with the following property. Let $\mathcal G$ be
+    a finite connected graph whose spheres of radius $d$ have at most $\mathcal K(d+1)^k$ sites, and
+    let $M\ge M_0$ be such that $\lvert V\rvert\le\mathcal K(M+1)^k$ and no ball of radius $M$ is all of
+    $V$. Let $H_0$ be the Hamiltonian of $\Phi_0$, and let $W=\sum_{u,r}V_{u,r}$ be a perturbation on
+    balls with Hermitian terms of norm at most $Jf(r)$, $0\le J\le J_0$, each of which commutes with
+    $X^{\otimes V}$. Then there are an orthogonal projection $P$ of rank two commuting with $H_0+W$ and
+    $e\in\R$ with
+    \begin{align}
+        \lVert(H_0+W-e)P\rVert\le\varepsilon(M),\quad
+        \bigl(e+\tfrac12\bigr)(1-P)\le(H_0+W)(1-P).\notag
+    \end{align}
+    A uniform field, which is not symmetric, separates the two energies by an amount proportional to
+    $\lvert V\rvert$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:symmetric_band_stability, lem:ising_symmetric_tqo}
+    A basis state that is not constant on a ball has energy at least one there, so the local gaps are
+    at least one. Apply Theorem~\ref{thm:symmetric_band_stability} with $\mathcal S$ consisting of the
+    family $w_v=X$ and Lemma~\ref{lem:ising_symmetric_tqo}.
+\end{proof}
+
 \begin{lemma}[A ground line from the quadratic form]
     \label{lem:gap_stability_ground_line_form}
     \lean{ManyBody.exists_isGapped_of_form}
@@ -1073,18 +1177,6 @@ and every $R\in\N$.
     of the balls, so $\lVert W\rVert\le JK\sum_rf(r)$, which is at most $\gamma/8$ for $J_0$ small.
     Apply Lemma~\ref{lem:gap_stability_small_norm} with $\eta=\gamma/8$.
 \end{proof}
-
-\begin{definition}[Ising interaction with a field]
-    \label{def:gap_stability_field_ising}
-    \lean{ManyBody.FieldIsing.cost, ManyBody.FieldIsing.interaction, ManyBody.FieldIsing.energy}
-    \leanok
-    \uses{def:hamiltonians_zero_space}
-    Let $\mathcal G$ be a finite graph with a two-level system at every site and let
-    $w:V\to\R$. The interaction $\Phi_w$ has the terms $w(v)\ketbra11_v$ for $v\in V$ and, for
-    every ordered pair $(x,y)$ of neighbours, the projection onto the basis states with
-    $\sigma_x\ne\sigma_y$. The energy of a basis state in a region is the sum of the values of the
-    terms supported there.
-\end{definition}
 
 \begin{theorem}[Neither condition for stability can be dropped]
     \label{thm:gap_stability_conditions_needed}

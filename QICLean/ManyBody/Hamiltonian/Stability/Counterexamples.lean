@@ -294,6 +294,30 @@ theorem zeroSpace_ne_bot : (interaction G w).zeroSpace ≠ ⊥ := by
   · simp [hσ, h]
   · simp
 
+/-- If the compression of an operator to the ground space of a region is a multiple of the ground
+projection, it is the multiple in the condition of local topological order. -/
+theorem sub_trace_div_smul_eq_zero (B : Finset V) {O : Matrix (Config fun _ : V ↦ Bool) _ ℂ}
+    {c : ℂ} (h : (interaction G w).regionGroundProjection B * O *
+      (interaction G w).regionGroundProjection B = c • (interaction G w).regionGroundProjection B) :
+    (interaction G w).regionGroundProjection B * O * (interaction G w).regionGroundProjection B -
+      (((interaction G w).regionGroundProjection B * O).trace /
+        ((interaction G w).regionGroundProjection B).trace) •
+          (interaction G w).regionGroundProjection B = 0 := by
+  set P := (interaction G w).regionGroundProjection B with hP
+  have hPs : IsStarProjection P := (interaction G w).isStarProjection_regionGroundProjection _
+  have htr : (P * O).trace = c * P.trace := by
+    have h1 := congrArg trace h
+    rwa [trace_mul_comm (P * O), ← Matrix.mul_assoc, hPs.isIdempotentElem.eq, trace_smul,
+      smul_eq_mul] at h1
+  have hne : P.trace ≠ 0 := by
+    intro h0
+    have h1 := (nonneg_iff_posSemidef.mp hPs.nonneg).trace_eq_zero_iff.mp h0
+    have h2 := congrFun (congrFun h1 fun _ ↦ false) fun _ ↦ false
+    rw [hP, regionGroundProjection_eq, diagonal_apply_eq,
+      energy_eq_zero_of_forall fun _ _ ↦ rfl] at h2
+    simp at h2
+  rw [h, htr, mul_div_cancel_right₀ _ hne, sub_self]
+
 /-- With a field at every site, every ball has a unique ground state, and compressions to it are
 scalar. -/
 theorem hasLocalTQO_zero (hw : ∀ v, 0 < w v) (M : ℕ) :
@@ -333,40 +357,29 @@ theorem hasLocalTQO_zero (hw : ∀ v, 0 < w v) (M : ℕ) :
       obtain ⟨v, hv⟩ := Function.ne_iff.mp h
       refine apply_eq_zero_of_mem_supportedOperators hO (v := v) (fun hvr ↦ hv ?_) hv
       rw [(hzero σ).mp hσ v (hsub hvr), (hzero τ).mp hτ v (hsub hvr)]
-  have hPs : IsStarProjection P := (interaction G w).isStarProjection_regionGroundProjection _
-  have htr : (P * O).trace = c * P.trace := by
-    have h1 := congrArg trace hPOP
-    rwa [trace_mul_comm (P * O), ← Matrix.mul_assoc, hPs.isIdempotentElem.eq, trace_smul,
-      smul_eq_mul] at h1
-  have hne : P.trace ≠ 0 := by
-    intro h0
-    have h1 := (nonneg_iff_posSemidef.mp hPs.nonneg).trace_eq_zero_iff.mp h0
-    have h2 := congrFun (congrFun h1 fun _ ↦ false) fun _ ↦ false
-    rw [hP, diagonal_apply_eq, energy_eq_zero_of_forall fun _ _ ↦ rfl] at h2
-    simp at h2
-  rw [hPOP, htr, mul_div_cancel_right₀ _ hne, sub_self, norm_zero, mul_zero]
+  rw [sub_trace_div_smul_eq_zero _ hPOP, norm_zero, mul_zero]
 
-/-- With a field of strength one at one site, every ball has gap at least one. -/
-theorem hasLocalGap_one (v₀ : V) (M : ℕ) :
-    (interaction G (Pi.single v₀ 1)).HasLocalGap G (fun _ ↦ 1) M := by
-  have hw (v : V) : (0 : ℝ) ≤ (Pi.single v₀ 1 : V → ℝ) v := by
-    rw [Pi.single_apply]; split_ifs <;> norm_num
+/-- If every field is zero or at least one, every ball has gap at least one. -/
+theorem hasLocalGap_one (hw1 : ∀ v, w v = 0 ∨ 1 ≤ w v) (M : ℕ) :
+    (interaction G w).HasLocalGap G (fun _ ↦ 1) M := by
+  have hw (v : V) : 0 ≤ w v := by rcases hw1 v with h | h <;> linarith
   refine fun u r _ ↦ smul_one_sub_le fun σ ↦ ?_
   by_cases h : ∃ x ∈ graphBall G u r, ∃ y ∈ graphBall G u r, σ x ≠ σ y
   · obtain ⟨x, hx, y, hy, hxy⟩ := h
     exact .inr (one_le_energy_graphBall hw hx hy hxy)
   push Not at h
-  by_cases h1 : v₀ ∈ graphBall G u r ∧ σ v₀ = true
-  · refine .inr (le_trans ?_ (cost_le_energy hw (i := .inl v₀) (by simpa [supp] using h1.1) σ))
-    simp [cost, h1.2]
+  by_cases h1 : ∃ v ∈ graphBall G u r, w v ≠ 0 ∧ σ v = true
+  · obtain ⟨v, hv, hv0, hσ⟩ := h1
+    refine .inr (le_trans ?_ (cost_le_energy hw (i := .inl v) (by simpa [supp] using hv) σ))
+    simpa [cost, hσ] using (hw1 v).resolve_left hv0
   refine .inl (Finset.sum_eq_zero fun i hi ↦ ?_)
   have hi := (Finset.mem_filter.mp hi).2
   cases i with
   | inl v =>
-    rcases eq_or_ne v v₀ with rfl | hv
-    · have : σ v ≠ true := fun h2 ↦ h1 ⟨hi (by simp [supp]), h2⟩
-      simp [cost, this]
+    by_cases hv : w v = 0
     · simp [cost, hv]
+    · have : σ v ≠ true := fun h2 ↦ h1 ⟨v, hi (by simp [supp]), hv, h2⟩
+      simp [cost, this]
   | inr p =>
     simp [cost, h _ (hi (show p.val.1 ∈ supp G (.inr p) by simp [supp])) _
       (hi (show p.val.2 ∈ supp G (.inr p) by simp [supp]))]
@@ -532,7 +545,8 @@ theorem exists_unstable_of_hasLocalGap (hG : G.Connected)
   have hw1 : ∑ v, (Pi.single v₀ 1 : V → ℝ) v = 1 := by simp
   refine ⟨interaction G _, isUniformlyLocal hGs hw hw', term_posSemidef hw,
     zeroSpace_ne_bot, trace_regionGroundProjection_univ hG hw hw1, ?_,
-    hasLocalGap_one v₀, field G _, field_isHermitian _, norm_field_le (by positivity),
+    hasLocalGap_one (fun v ↦ by rw [Pi.single_apply]; split_ifs <;> simp), field G _,
+    field_isHermitian _, norm_field_le (by positivity),
     fun δ hδ ↦ not_isGapped_add_field hG hw hw1 hδ⟩
   simpa [Interaction.partialHamiltonian, LocalInteraction.hamiltonian] using
     smul_one_sub_le (G := G) (B := Finset.univ) fun σ ↦ by
