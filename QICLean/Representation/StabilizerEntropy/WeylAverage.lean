@@ -180,6 +180,38 @@ theorem meanStabilizerPurity_eq (V : Matrix X Ω ℂ) (a : Ω) :
   rw [integral_finsetSum _ fun p _ ↦ hc _]
   simp only [integral_norm_quadForm_pow_four, Finset.sum_div]
 
+omit [AddCommGroup X] [DecidableEq X] [DecidableEq Ω] in
+private theorem trace_compression (V : Matrix X Ω ℂ) (W : Matrix X X ℂ) :
+    (Vᴴ * W * V).trace = (V * Vᴴ * W).trace := by
+  rw [Matrix.trace_mul_comm, Matrix.mul_assoc]
+
+/-- The sum of `|tr (Π W(p))|²` over all Weyl operators is `|X| D`. -/
+theorem sum_norm_trace_compression_sq {V : Matrix X Ω ℂ} (hV : Vᴴ * V = 1) :
+    ∑ p, ‖(Vᴴ * weyl p * V).trace‖ ^ 2 = (Fintype.card X : ℝ) * Fintype.card Ω := by
+  have hQ : V * Vᴴ * (V * Vᴴ) = V * Vᴴ := by
+    rw [Matrix.mul_assoc, ← Matrix.mul_assoc Vᴴ, hV, Matrix.one_mul]
+  have hQt : (V * Vᴴ).trace = (Fintype.card Ω : ℂ) := by
+    rw [Matrix.trace_mul_comm, hV, trace_one]
+  simp only [trace_compression]
+  rw [sum_norm_trace_mul_weyl_sq, conjTranspose_mul, conjTranspose_conjTranspose, hQ, hQt,
+    Complex.natCast_re]
+
+/-- The sum of `tr (Π W(p) Π W(p)ᴴ)` over all Weyl operators is `|X| D²`. -/
+theorem sum_trace_compression_mul_conjTranspose {V : Matrix X Ω ℂ} (hV : Vᴴ * V = 1) :
+    ∑ p, (Vᴴ * weyl p * V * (Vᴴ * weyl p * V)ᴴ).trace.re =
+      (Fintype.card X : ℝ) * (Fintype.card Ω : ℝ) ^ 2 := by
+  have hQt : (V * Vᴴ).trace = (Fintype.card Ω : ℂ) := by
+    rw [Matrix.trace_mul_comm, hV, trace_one]
+  have e (p : X × AddChar X ℂ) : (Vᴴ * weyl p * V * (Vᴴ * weyl p * V)ᴴ).trace =
+      (Vᴴ * (weyl p * (V * Vᴴ) * (weyl p)ᴴ) * V).trace := by
+    simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
+  simp only [e]
+  rw [← Complex.re_sum, ← trace_sum, ← Matrix.sum_mul, ← Matrix.mul_sum,
+    sum_weyl_mul_mul_conjTranspose, hQt, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hV,
+    trace_smul, trace_one, smul_eq_mul]
+  norm_cast
+  ring
+
 /-- The sum of the upper bounds of `fourthMomentTrace_compression_le` over all Weyl operators, for a
 group of odd order. -/
 theorem sum_compression_bound (hX : Odd (Fintype.card X)) {V : Matrix X Ω ℂ}
@@ -191,29 +223,9 @@ theorem sum_compression_bound (hX : Odd (Fintype.card X)) {V : Matrix X Ω ℂ}
         ((Fintype.card Ω : ℝ) * (Fintype.card Ω + 1) * (Fintype.card Ω + 3)) := by
   set D : ℝ := (Fintype.card Ω : ℝ) with hD
   set d : ℝ := (Fintype.card X : ℝ) with hd
-  have hT (W : Matrix X X ℂ) : (Vᴴ * W * V).trace = (V * Vᴴ * W).trace := by
-    rw [Matrix.trace_mul_comm, Matrix.mul_assoc]
-  have hQ : V * Vᴴ * (V * Vᴴ) = V * Vᴴ := by
-    rw [Matrix.mul_assoc, ← Matrix.mul_assoc Vᴴ, hV, Matrix.one_mul]
-  have hQt : (V * Vᴴ).trace = (Fintype.card Ω : ℂ) := by
-    rw [Matrix.trace_mul_comm, hV, trace_one]
-  -- the three sums
-  have h1 : ∑ p, ‖(Vᴴ * weyl p * V).trace‖ ^ 2 = d * D := by
-    simp only [hT]
-    rw [sum_norm_trace_mul_weyl_sq, conjTranspose_mul, conjTranspose_conjTranspose, hQ, hQt,
-      Complex.natCast_re]
-  have h2 : ∑ p, (Vᴴ * weyl p * V * (Vᴴ * weyl p * V)ᴴ).trace.re = d * D ^ 2 := by
-    have e (p : X × AddChar X ℂ) : (Vᴴ * weyl p * V * (Vᴴ * weyl p * V)ᴴ).trace =
-        (Vᴴ * (weyl p * (V * Vᴴ) * (weyl p)ᴴ) * V).trace := by
-      simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
-    simp only [e]
-    rw [← Complex.re_sum, ← trace_sum, ← Matrix.sum_mul, ← Matrix.mul_sum,
-      sum_weyl_mul_mul_conjTranspose, hQt, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hV,
-      trace_smul, trace_one, smul_eq_mul]
-    norm_cast
-    rw [mul_assoc, ← sq, hd, hD]
-    push_cast
-    ring
+  have h1 : ∑ p, ‖(Vᴴ * weyl p * V).trace‖ ^ 2 = d * D := sum_norm_trace_compression_sq hV
+  have h2 : ∑ p, (Vᴴ * weyl p * V * (Vᴴ * weyl p * V)ᴴ).trace.re = d * D ^ 2 :=
+    sum_trace_compression_mul_conjTranspose hV
   have h3 : ∑ p, ‖(Vᴴ * (weyl p * weyl p) * V).trace‖ ^ 2 = d * D := by
     rw [← h1]
     have hinj : Function.Injective fun p : X × AddChar X ℂ ↦ (p.1 + p.1, p.2 + p.2) := by
@@ -288,12 +300,17 @@ theorem norm_trace_eq_zero_or_of_meanStabilizerPurity_eq (hX : Odd (Fintype.card
     have h6 : ‖(Vᴴ * weyl p * V).trace‖ ^ 2 = (Fintype.card Ω : ℝ) ^ 2 := by linarith
     exact (pow_left_inj₀ (norm_nonneg _) hD.le two_ne_zero).mp h6
 
-/-- If the bound is attained, then the diagonal of the projection onto the subspace is constant on
-its support. -/
-theorem diag_eq_of_meanStabilizerPurity_eq (hX : Odd (Fintype.card X)) {V : Matrix X Ω ℂ}
-    (hV : Vᴴ * V = 1) (a : Ω) (h : meanStabilizerPurity V a = 3 / (Fintype.card Ω + 2)) {x y : X}
+/-- The range of the isometry `V` is a stabilizer code: every Weyl operator has trace of modulus `0`
+or `D` over the subspace. A Weyl operator of the second kind acts on the subspace as a scalar, and
+the projection is a combination of these operators. -/
+def IsStabilizerCode (V : Matrix X Ω ℂ) : Prop :=
+  ∀ p : X × AddChar X ℂ, ‖(Vᴴ * weyl p * V).trace‖ = 0 ∨
+    ‖(Vᴴ * weyl p * V).trace‖ = Fintype.card Ω
+
+/-- The diagonal of the projection onto a stabilizer code is constant on its support. -/
+theorem IsStabilizerCode.diag_eq {V : Matrix X Ω ℂ} (h : IsStabilizerCode V)
+    (hV : Vᴴ * V = 1) {x y : X}
     (hx : (V * Vᴴ) x x ≠ 0) (hy : (V * Vᴴ) y y ≠ 0) : (V * Vᴴ) x x = (V * Vᴴ) y y := by
-  have hD : (0 : ℝ) < Fintype.card Ω := by exact_mod_cast Fintype.card_pos_iff.mpr ⟨a⟩
   -- the diagonal, as a nonnegative function with sum `D`
   let q (z : X) : ℝ := ∑ w, ‖V z w‖ ^ 2
   have hq (z : X) : (V * Vᴴ) z z = (q z : ℂ) := by
@@ -314,7 +331,7 @@ theorem diag_eq_of_meanStabilizerPurity_eq (hX : Odd (Fintype.card X)) {V : Matr
   have hconst (χ : AddChar X ℂ) (hχ : T χ ≠ 0) (z : X) (hz : q z ≠ 0) :
       star (T χ) * χ z = Fintype.card Ω := by
     have hn : ‖T χ‖ = Fintype.card Ω := by
-      have h1 := norm_trace_eq_zero_or_of_meanStabilizerPurity_eq hX hV a h (0, χ)
+      have h1 := h (0, χ)
       rw [hT] at h1
       exact h1.resolve_left (norm_ne_zero_iff.mpr hχ)
     have hnorm (w : X) : ‖star (T χ) * χ w‖ = Fintype.card Ω := by
@@ -356,7 +373,8 @@ theorem diag_eq_of_meanStabilizerPurity_eq (hX : Odd (Fintype.card X)) {V : Matr
     ring
   have hx' : q x ≠ 0 := fun h0 ↦ hx (by rw [hq, h0, Complex.ofReal_zero])
   have hy' : q y ≠ 0 := fun h0 ↦ hy (by rw [hq, h0, Complex.ofReal_zero])
-  have hXne : (Fintype.card X : ℂ) ≠ 0 := by exact_mod_cast hX.pos.ne'
+  have hXne : (Fintype.card X : ℂ) ≠ 0 := by
+    exact_mod_cast (Fintype.card_pos_iff.mpr ⟨x⟩).ne'
   rw [hq, hq]
   refine mul_left_cancel₀ hXne ?_
   rw [hinv, hinv]
@@ -365,6 +383,14 @@ theorem diag_eq_of_meanStabilizerPurity_eq (hX : Odd (Fintype.card X)) {V : Matr
   · rw [hχ, mul_zero, mul_zero]
   · have h1 := (hconst χ hχ x hx').trans (hconst χ hχ y hy').symm
     rw [mul_left_cancel₀ (star_ne_zero.mpr hχ) h1]
+
+/-- If the bound is attained, then the diagonal of the projection onto the subspace is constant on
+its support. -/
+theorem diag_eq_of_meanStabilizerPurity_eq (hX : Odd (Fintype.card X)) {V : Matrix X Ω ℂ}
+    (hV : Vᴴ * V = 1) (a : Ω) (h : meanStabilizerPurity V a = 3 / (Fintype.card Ω + 2)) {x y : X}
+    (hx : (V * Vᴴ) x x ≠ 0) (hy : (V * Vᴴ) y y ≠ 0) : (V * Vᴴ) x x = (V * Vᴴ) y y :=
+  IsStabilizerCode.diag_eq
+    (fun p ↦ norm_trace_eq_zero_or_of_meanStabilizerPurity_eq hX hV a h p) hV hx hy
 
 /-! ### Averages over a subgroup of shifts -/
 
@@ -391,6 +417,51 @@ theorem trace_weyl (p : X × AddChar X ℂ) :
       true_and]
   · simp [h1, Prod.ext_iff]
 
+/-- If the projection onto a subspace is the average of the shifts by a subgroup, then the shifts in
+the subgroup act trivially on the subspace and all other Weyl operators have trace zero on it. -/
+theorem compression_of_shift_average {V : Matrix X Ω ℂ} (hV : Vᴴ * V = 1) (S : AddSubgroup X)
+    [Fintype S] (hS : V * Vᴴ = (Fintype.card S : ℂ)⁻¹ • ∑ s : S, weyl ((s : X), 0))
+    (p : X × AddChar X ℂ) :
+    ((p.1 ∈ S ∧ p.2 = 0) → weyl p * V = V) ∧
+      (¬(p.1 ∈ S ∧ p.2 = 0) → (Vᴴ * weyl p * V).trace = 0) := by
+  constructor
+  · intro hp
+    have hSQ : weyl p * (V * Vᴴ) = V * Vᴴ := by
+      rw [hS, Matrix.mul_smul, Finset.mul_sum]
+      congr 1
+      have hp' : p = (((⟨p.1, hp.1⟩ : S) : X), 0) := Prod.ext rfl hp.2
+      rw [hp']
+      simp only [weyl_mul_weyl, AddChar.zero_apply, one_smul, add_zero]
+      exact Equiv.sum_comp (Equiv.addLeft (⟨p.1, hp.1⟩ : S))
+        fun s : S ↦ weyl ((s : X), (0 : AddChar X ℂ))
+    have hQV : V * Vᴴ * V = V := by rw [Matrix.mul_assoc, hV, Matrix.mul_one]
+    calc weyl p * V = weyl p * (V * Vᴴ) * V := by rw [Matrix.mul_assoc, hQV]
+      _ = V := by rw [hSQ, hQV]
+  · intro hp
+    rw [trace_compression, hS, Matrix.smul_mul, Finset.sum_mul, trace_smul, trace_sum]
+    simp only [weyl_mul_weyl, AddChar.zero_apply, one_smul, trace_weyl]
+    rw [Finset.sum_eq_zero, smul_zero]
+    intro s _
+    rw [ite_eq_right_iff]
+    intro h
+    refine absurd ⟨?_, ?_⟩ hp
+    · have h1 : (s : X) + p.1 = 0 := congrArg Prod.fst h
+      rw [eq_neg_of_add_eq_zero_right h1]
+      exact S.neg_mem s.property
+    · simpa using congrArg Prod.snd h
+
+/-- A subspace whose projection is the average of the shifts by a subgroup is a stabilizer code. -/
+theorem isStabilizerCode_of_shift_average {V : Matrix X Ω ℂ} (hV : Vᴴ * V = 1) (S : AddSubgroup X)
+    [Fintype S] (hS : V * Vᴴ = (Fintype.card S : ℂ)⁻¹ • ∑ s : S, weyl ((s : X), 0)) :
+    IsStabilizerCode V := by
+  intro p
+  obtain ⟨h1, h2⟩ := compression_of_shift_average hV S hS p
+  by_cases hp : p.1 ∈ S ∧ p.2 = 0
+  · right
+    rw [Matrix.mul_assoc, h1 hp, hV, trace_one, Complex.norm_natCast]
+  · left
+    rw [h2 hp, norm_zero]
+
 /-- **Subspaces that attain the bound.** If the projection onto a subspace is the average of the
 shifts by the elements of a subgroup, then its mean stabilizer purity is `3 / (D + 2)`. -/
 theorem meanStabilizerPurity_eq_of_shift_average (hX : Odd (Fintype.card X)) {V : Matrix X Ω ℂ}
@@ -414,19 +485,8 @@ theorem meanStabilizerPurity_eq_of_shift_average (hX : Odd (Fintype.card X)) {V 
     simp only [weyl_mul_weyl, AddChar.zero_apply, one_smul, add_zero]
     exact Equiv.sum_comp (Equiv.addRight t) fun s : S ↦ weyl ((s : X), (0 : AddChar X ℂ))
   -- the trace of a Weyl operator over the subspace
-  have htr (p : X × AddChar X ℂ) (hp : ¬(p.1 ∈ S ∧ p.2 = 0)) : (Vᴴ * weyl p * V).trace = 0 := by
-    rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, ← hQdef, hS, Matrix.smul_mul, Finset.sum_mul,
-      trace_smul, trace_sum]
-    simp only [weyl_mul_weyl, AddChar.zero_apply, one_smul, trace_weyl]
-    rw [Finset.sum_eq_zero, smul_zero]
-    intro s _
-    rw [ite_eq_right_iff]
-    intro h
-    refine absurd ⟨?_, ?_⟩ hp
-    · have h1 : (s : X) + p.1 = 0 := congrArg Prod.fst h
-      rw [eq_neg_of_add_eq_zero_right h1]
-      exact S.neg_mem s.property
-    · simpa using congrArg Prod.snd h
+  have htr (p : X × AddChar X ℂ) (hp : ¬(p.1 ∈ S ∧ p.2 = 0)) : (Vᴴ * weyl p * V).trace = 0 :=
+    (compression_of_shift_average hV S hS p).2 hp
   -- the square of a Weyl operator
   have hhalf (b : X) (hb : b + b ∈ S) : b ∈ S := by
     obtain ⟨m, hm⟩ := hX

@@ -1,6 +1,13 @@
 # The stabilizer entropy gap of gauge-invariant subspaces
 
-**Status: a precise form is proved in Lean for finite gauge groups of odd order.** Even order is open.
+**Status.** All of the following is proved in Lean, without `sorry`.
+
+* For gauge groups of odd order, a noncommutative group gives a positive gap on every connected graph
+  that is not a tree.
+* For even order this is false: there are noncommutative groups, the first of order 32, with a negative
+  gap.
+* For every finite group, the gauge-invariant subspace is a stabilizer code for some labelling if and
+  only if the group is commutative or the graph is a tree.
 
 ## The source
 
@@ -8,53 +15,80 @@ arXiv:2601.15842 (G. Esposito, S. Cepollaro, L. Cappiello, A. Hamma) defines the
 gap of the gauge-invariant subspace `H_G` as the mean linear stabilizer entropy of its unit vectors
 with respect to the Weyl operators of the large space, minus the mean with respect to Weyl operators
 on `H_G` itself. It computes that the gap is zero for discrete abelian gauge groups. On nonabelian
-groups it says, after one `SU(2)` example:
+groups it says:
+
+> we argue that non-abelian gauge theories should be more complex to simulate, and provide an example
+> that demonstrates this increased complexity (introduction)
 
 > We expect non-abelianity of the gauge group directly affects the computational cost in terms of
-> non-stabilizer resource.
+> non-stabilizer resource. (conclusions)
 
-This is an expectation, not a formal conjecture. The statement below is our precise form of it.
-The unrestricted reading is false for a trivial reason: on a tree the gauge-invariant subspace is
-spanned by one stabilizer state, and the gap is zero for every group.
+> Further investigation would focus on formally proving this intuition (conclusions)
 
-## The theorem
+This is an expectation, not a formal conjecture. The statements below are our precise forms of it. The
+source defines Weyl–Heisenberg operators for prime dimensions and tensor products of them. We use the
+Weyl operators of any finite abelian group whose order is the dimension.
 
-Let `G` be a finite group of odd order and `Γ` a finite connected graph; loops and multiple edges are
-allowed. Label the configurations `E → G` by a finite abelian group through any bijection, and take the
-Weyl operators of that group.
+On a tree the gauge-invariant subspace is spanned by one stabilizer state, so the gap is zero for every
+group; trees have to be excluded.
 
-1. The gap is nonnegative.
-2. If `G` is not abelian and `Γ` is not a tree, the gap is positive for every labelling.
-3. The gap is zero for some labelling if and only if `G` is abelian or `Γ` is a tree.
+## Odd order
 
-Lean, in `QICLean/Representation/StabilizerEntropy/GaugeInvariant.lean`, namespace
-`StabilizerEntropy.GaugeGraph`: `stabilizerEntropyGap_nonneg`, `stabilizerEntropyGap_pos`,
-`exists_stabilizerEntropyGap_eq_zero_iff`. The mean is the integral over the Haar measure.
-`gaugeIsometry_mul_conjTranspose_mulVec_eq_iff` identifies the subspace with the vectors invariant under
-gauge transformations.
+`GaugeInvariant.lean`, namespace `StabilizerEntropy.GaugeGraph`. Let `G` have odd order and let `Γ` be a
+finite connected graph; loops and multiple edges are allowed. The configurations `E → G` are labelled by
+a finite abelian group through any bijection.
 
-It rests on a general theorem on subspaces (`WeylAverage.lean`): with the Weyl operators of an abelian
-group of odd order, the mean stabilizer purity of a subspace of dimension `D` is at most `3/(D+2)`, the
-value for the full space `ℂ^D`; if equality holds, the diagonal of the projection is constant on its
-support. arXiv:2512.23013 gives sufficient conditions for a gap at most zero and names necessary
-conditions as a direction for further work. We found no earlier proof of this bound, but the search was
-short.
+| Statement | Declaration |
+|---|---|
+| The gap is nonnegative | `stabilizerEntropyGap_nonneg` |
+| If `G` is not commutative and `Γ` is not a tree, the gap is positive for every labelling | `stabilizerEntropyGap_pos` |
+| The gap is zero for some labelling iff `G` is commutative or `Γ` is a tree | `exists_stabilizerEntropyGap_eq_zero_iff` |
 
-The proof is in the blueprint chapter "The stabilizer entropy gap of gauge-invariant subspaces".
+It rests on a theorem on subspaces (`WeylAverage.lean`): with the Weyl operators of an abelian group of
+odd order, the mean stabilizer purity of a subspace of dimension `D` is at most `3/(D+2)`, the value for
+the full space `ℂ^D`, and equality forces a stabilizer code. arXiv:2512.23013 gives sufficient
+conditions for a gap at most zero and names necessary ones as a direction for further work. We found no
+earlier proof of this bound, but the search was short.
 
-## Why odd order
+## Even order: a counterexample
 
-For odd order the mean purity of `ℂ^D` is `3/(D+2)` for every abelian group of order `D`, and `D` is
-odd. For even order the reference value depends on the group: it is `4/(D+3)` for qubits. The large
-and the small space can then have different reference values, and the gap can be zero or negative for
-reasons unrelated to the subspace being a stabilizer code (arXiv:2512.23013; for example the symmetric
-subspace of two qubits has gap zero). For `D₄` with one loop, `D = 5` and the large space has three
-qubits, so the two values are of this mixed kind.
+`ExtraspecialGap.lean`. Let `G` be the group of the triples `(c, a, b)` with `c ∈ ℤ₂`, `a, b ∈ ℤ₂ⁿ` and
+`(c,a,b)(c',a',b') = (c + c' + a·b', a + a', b + b')`, of order `2^{2n+1}`, on one vertex with one loop.
+The gauge-invariant vectors are the class functions, of dimension `D = 4ⁿ + 1`. With the labelling by
+the coordinates and `M = 4ⁿ`,
 
-## Numerical checks
+    gap = - M (M - 2) (M - 7) / ((M + 1) (M + 2) (M + 3) (M + 4))
+
+(`stabilizerEntropyGap_loop_eq`), which is negative for all `n ≥ 2` (`stabilizerEntropyGap_loop_neg`).
+
+| `n` | order of `G` | `D` | gap |
+|---|---|---|---|
+| 1 | 8 (dihedral) | 5 | `+1/70 ≈ 0.01429` |
+| 2 | 32 | 17 | `≈ -0.01734` |
+| 3 | 128 | 65 | `≈ -0.01157` |
+
+*What it means.* `D` is odd, so the reference value `3/(D+2)` is the same for every abelian group of order
+`D`, and no choice on the small space matters. The large space consists of qubits, where a code of
+dimension `D` would have purity `4/(D+3)`. The subspace is a qubit code plus one dimension, and its
+purity is close to `4/D`. The negative sign therefore reflects the change from qubits to an odd
+dimension as well as the subspace. It shows that noncommutativity of the gauge group does not by itself
+make this gap positive. It does not say that such theories are easy to simulate.
+
+## Codes, for every finite group
+
+`exists_isStabilizerCode_iff`: for a connected graph, the gauge-invariant subspace is a stabilizer code for
+some labelling if and only if `G` is commutative or `Γ` is a tree. For a noncommutative group on a graph
+that is not a tree it is not a code for any labelling (`not_isStabilizerCode_gaugeIsometry`).
+
+## Numerical checks, not in Lean
 
 * The formula for the fourth moment agrees with a Monte Carlo average.
+* The formula for the gap agrees with a direct computation of the purity for `n = 1, 2`.
+* `S₃` with one loop: over all 720 labellings by `ℤ₂ × ℤ₃` the smallest gap is `0.1`.
 * `μ ≤ 3/(D+2)`: no violation in a minimization over subspaces for `X = ℤ₃, ℤ₅, ℤ₃²`, nor for the
   parity eigenspaces of `ℤ₃, ℤ₅, ℤ₇, ℤ₉, ℤ₁₁, ℤ₃²`.
-* The group of order 21 with one loop and random labellings by `ℤ₇ × ℤ₃`: mean purity at most `0.147`,
-  against `3/(D+2) = 0.429`.
+
+## Open
+
+A characterization of the sign of the gap for groups of even order, and the least gap over all
+labellings for a given group.

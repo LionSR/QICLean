@@ -7,10 +7,13 @@ subspace~\cite{Cepollaro2025Subspaces}. For the gauge-invariant subspace of a la
 Esposito, Cepollaro, Cappiello and Hamma~\cite{Esposito2026Magic} show that the gap is zero for
 discrete abelian gauge groups. For nonabelian groups they give an example with gauge group
 $\mathrm{SU}(2)$ and write that they ``expect non-abelianity of the gauge group directly affects the
-computational cost in terms of non-stabilizer resource''. This chapter proves a precise form of this
-expectation for finite groups of odd order: on a connected graph the gap is zero if and only if the
-group is abelian or the graph is a tree. The precise statement is ours. For groups of even order the
-comparison depends on the choice of the Weyl operators on the smaller space, and nothing is proved.
+computational cost in terms of non-stabilizer resource'', and leave the proof of this intuition to
+further work. The precise statements below are ours. For every finite gauge group, the gauge-invariant
+subspace is a stabilizer code for some labelling of the basis if and only if the group is abelian or the
+graph is a tree. For groups of odd order the same condition characterizes gap zero, and otherwise the
+gap is positive. For groups of even order this fails:
+Theorem~\ref{thm:extraspecial_gap} gives nonabelian groups, the first of order $32$, for which the gap
+is negative.
 
 \section{Mean stabilizer purity of a subspace}
 
@@ -67,14 +70,13 @@ $\mu(\Pi)$ is the mean over $\psi=VUe_1$ with $U$ Haar distributed.
 
 \begin{theorem}[Mean stabilizer purity]
   \label{thm:mean_stabilizer_purity}
-  \lean{StabilizerEntropy.meanStabilizerPurity, StabilizerEntropy.meanStabilizerPurity_le, StabilizerEntropy.norm_trace_eq_zero_or_of_meanStabilizerPurity_eq, StabilizerEntropy.diag_eq_of_meanStabilizerPurity_eq, StabilizerEntropy.meanStabilizerPurity_eq_of_shift_average}
+  \lean{StabilizerEntropy.meanStabilizerPurity, StabilizerEntropy.meanStabilizerPurity_le, StabilizerEntropy.norm_trace_eq_zero_or_of_meanStabilizerPurity_eq, StabilizerEntropy.meanStabilizerPurity_eq_of_shift_average}
   \uses{lem:stabilizer_compression}
   \leanok
   Let $d=|X|$ be odd and let $\Pi$ be a projection of rank $D\ge1$ on $\C^X$.
   \begin{enumerate}
     \item $\mu(\Pi)\le 3/(D+2)$.
-    \item If equality holds, then $|\tr\Pi W(p)|\in\{0,D\}$ for all $p$, and the diagonal of $\Pi$ is
-      constant on its support.
+    \item If equality holds, then $|\tr\Pi W(p)|\in\{0,D\}$ for all $p$.
     \item If $\Pi=|S|^{-1}\sum_{s\in S}W(s,1)$ for a subgroup $S$ of $X$, then equality holds.
   \end{enumerate}
 \end{theorem}
@@ -86,15 +88,33 @@ $\mu(\Pi)$ is the mean over $\psi=VUe_1$ with $U$ Haar distributed.
   $(a,\chi)\mapsto(2a,\chi^2)$ is a bijection because $d$ is odd, so
   $\sum_p|\tr\Pi W(p)^2|^2=dD$. Summing Lemma~\ref{lem:stabilizer_compression} over $p$ bounds
   $\sum_pm(V^\dagger W(p)V)$ by $3dD(D+1)(D+3)$, minus the nonnegative sum of
-  $|T|^2(D^2-|T|^2)$. This proves the first part and the first assertion of the second. For the
-  second assertion let $q_x$ be the diagonal of $\Pi$ and $T_\chi=\sum_xq_x\chi(x)$. If
-  $|T_\chi|=D=\sum_xq_x$, then $\chi$ is constant on the support of $q$. By Fourier inversion
-  $dq_x=\sum_\chi\overline{\chi(x)}T_\chi$ has the same value at all points of the support.
+  $|T|^2(D^2-|T|^2)$. This proves the first two parts.
 
   For the third part, if $\chi$ is not trivial on $S$ then $\Pi W(a,\chi)\Pi=0$, and otherwise
   $W(a,\chi)$ commutes with $\Pi$. In the second case it acts as the identity on the range of $\Pi$
   if $a\in S$ and $\chi=1$, and it and its square have trace zero there if not. In all cases
   equality holds in Lemma~\ref{lem:stabilizer_compression}.
+\end{proof}
+
+We call the range of $\Pi$ a \emph{stabilizer code} if $|\tr\Pi W(p)|\in\{0,D\}$ for all $p$. If
+$|\tr\Pi W(p)|=D$, then $W(p)$ acts on the range as a scalar, and $\Pi$ is a combination of the
+adjoints of these operators. The order of $X$ need not be odd here.
+
+\begin{lemma}[Diagonal of a stabilizer code]
+  \label{lem:stabilizer_code_diagonal}
+  \lean{StabilizerEntropy.IsStabilizerCode, StabilizerEntropy.IsStabilizerCode.diag_eq, StabilizerEntropy.isStabilizerCode_of_shift_average}
+  \leanok
+  The diagonal of the projection onto a stabilizer code is constant on its support. If
+  $\Pi=|S|^{-1}\sum_{s\in S}W(s,1)$ for a subgroup $S$ of $X$, then the range of $\Pi$ is a stabilizer
+  code.
+\end{lemma}
+\begin{proof}
+  \leanok
+  Let $q_x$ be the diagonal of $\Pi$ and $T_\chi=\sum_xq_x\chi(x)=\tr\Pi W(0,\chi)$. If
+  $|T_\chi|=D=\sum_xq_x$, then $\chi$ is constant on the support of $q$. By Fourier inversion
+  $dq_x=\sum_\chi\overline{\chi(x)}T_\chi$ has the same value at all points of the support. For the
+  second assertion, $W(a,\chi)\Pi=\Pi$ if $a\in S$ and $\chi=1$, and otherwise
+  $\tr\Pi W(a,\chi)=0$.
 \end{proof}
 
 \section{Gauge-invariant subspaces}
@@ -107,10 +127,37 @@ configurations $G^E$ by a finite abelian group $X$ through a bijection, and comp
 operators of an abelian group of order $D$ on $\C^D$. The gap is the mean linear stabilizer entropy of
 the subspace minus that of $\C^D$. A connected graph is a tree if the removal of any edge disconnects it.
 
-\begin{theorem}[The gap of gauge-invariant subspaces]
+\begin{theorem}[Gauge-invariant stabilizer codes]
+  \label{thm:gauge_invariant_codes}
+  \lean{StabilizerEntropy.GaugeGraph.gaugeIsometry_mul_conjTranspose_mulVec_eq_iff, StabilizerEntropy.GaugeGraph.not_isStabilizerCode_gaugeIsometry, StabilizerEntropy.GaugeGraph.exists_isStabilizerCode_iff}
+  \uses{lem:stabilizer_code_diagonal}
+  \leanok
+  Let $G$ be a finite group and $\Gamma$ a finite connected graph. The gauge-invariant subspace is a
+  stabilizer code for some labelling if and only if $G$ is abelian or $\Gamma$ is a tree.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{lem:stabilizer_code_diagonal}
+  The diagonal entry of $\Pi$ at a configuration is the inverse of the size of its orbit. For a
+  stabilizer code all orbits, and hence all stabilizers, have the same size by
+  Lemma~\ref{lem:stabilizer_code_diagonal}. Let $e_0$ be an edge whose removal leaves $\Gamma$ connected
+  and let $x,y\in G$ not commute. The stabilizer of the configuration $1$ is the group of constant
+  functions. The stabilizer of the configuration with value $x$ at $e_0$ and $1$ elsewhere consists of
+  constant functions whose value commutes with $x$, and it does not contain the constant $y$. So the
+  subspace is not a stabilizer code.
+
+  If $G$ is abelian, take $X=G^E$. The orbits are the cosets of the subgroup of all
+  $e\mapsto h_{s(e)}h_{t(e)}^{-1}$, and $\Pi$ is the average of the shifts by this subgroup. If $\Gamma$
+  is a tree, then every configuration is a gauge transform of $1$: having made the configuration
+  trivial on a set of edges, one makes it trivial on a further edge $e$ by a gauge transformation that
+  is constant on the component of $t(e)$ in $\Gamma\setminus e$ and trivial elsewhere. There is one
+  orbit, and $\Pi$ is the average of all shifts.
+\end{proof}
+
+\begin{theorem}[The gap for groups of odd order]
   \label{thm:gauge_stabilizer_entropy_gap}
-  \lean{StabilizerEntropy.stabilizerEntropyGap, StabilizerEntropy.GaugeGraph.gaugeIsometry_mul_conjTranspose_mulVec_eq_iff, StabilizerEntropy.GaugeGraph.stabilizerEntropyGap_nonneg, StabilizerEntropy.GaugeGraph.stabilizerEntropyGap_pos, StabilizerEntropy.GaugeGraph.exists_stabilizerEntropyGap_eq_zero_iff}
-  \uses{thm:mean_stabilizer_purity}
+  \lean{StabilizerEntropy.stabilizerEntropyGap, StabilizerEntropy.GaugeGraph.stabilizerEntropyGap_nonneg, StabilizerEntropy.GaugeGraph.stabilizerEntropyGap_pos, StabilizerEntropy.GaugeGraph.exists_stabilizerEntropyGap_eq_zero_iff}
+  \uses{thm:mean_stabilizer_purity, thm:gauge_invariant_codes}
   \leanok
   Let $G$ be a finite group of odd order and $\Gamma$ a finite connected graph.
   \begin{enumerate}
@@ -121,22 +168,68 @@ the subspace minus that of $\C^D$. A connected graph is a tree if the removal of
 \end{theorem}
 \begin{proof}
   \leanok
-  \uses{thm:mean_stabilizer_purity}
+  \uses{thm:mean_stabilizer_purity, thm:gauge_invariant_codes}
   All orbits have odd size and $|G^E|$ is odd, so $D$ is odd, and the mean stabilizer purity of $\C^D$
   is $3/(D+2)$ by Theorem~\ref{thm:mean_stabilizer_purity} with $S$ trivial. The gap is therefore
-  $3/(D+2)-\mu(\Pi)\ge0$.
-
-  The diagonal entry of $\Pi$ at a configuration is the inverse of the size of its orbit. If the gap is
-  zero, then all orbits, and hence all stabilizers, have the same size. Let $e_0$ be an edge whose
-  removal leaves $\Gamma$ connected and let $x,y\in G$ not commute. The stabilizer of the configuration
-  $1$ is the group of constant functions. The stabilizer of the configuration with value $x$ at $e_0$
-  and $1$ elsewhere consists of constant functions whose value commutes with $x$, and it does not
-  contain the constant $y$. This proves the second part.
-
-  If $G$ is abelian, take $X=G^E$. The orbits are the cosets of the subgroup of all
-  $e\mapsto h_{s(e)}h_{t(e)}^{-1}$, and the third part of Theorem~\ref{thm:mean_stabilizer_purity}
-  applies. If $\Gamma$ is a tree, then every configuration is a gauge transform of $1$: having made the
-  configuration trivial on a set of edges, one makes it trivial on a further edge $e$ by a gauge
-  transformation that is constant on the component of $t(e)$ in $\Gamma\setminus e$ and trivial
-  elsewhere. There is one orbit, and the theorem applies with $S=X$.
+  $3/(D+2)-\mu(\Pi)\ge0$. If it is zero, then the gauge-invariant subspace is a stabilizer code, and
+  Theorem~\ref{thm:gauge_invariant_codes} excludes this in the second part. If $G$ is abelian or
+  $\Gamma$ is a tree, then for a suitable labelling $\Pi$ is an average of shifts by a subgroup, and the
+  gap is zero by the third part of Theorem~\ref{thm:mean_stabilizer_purity}.
 \end{proof}
+
+\section{Nonabelian groups with negative gap}
+
+For $n\ge1$ let $G_n$ be the group of the triples $(c,a,b)$ with $c\in\Z/2$ and $a,b\in(\Z/2)^n$ and the
+product $(c,a,b)(c',a',b')=(c+c'+a\cdot b',a+a',b+b')$. It has order $2^{2n+1}$ and is not abelian.
+
+\begin{lemma}[A code with one more dimension]
+  \label{lem:central_pair_purity}
+  \lean{StabilizerEntropy.meanStabilizerPurity_centralPair}
+  \uses{lem:stabilizer_fourth_moment}
+  \leanok
+  Let $Y$ be a finite abelian group in which every element has order at most two, $M=|Y|$, and
+  $X=\Z/2\times Y$. The mean stabilizer purity of the span of the vectors
+  $\kappa_y=(e_{(0,y)}+e_{(1,y)})/\sqrt2$, $y\in Y$, and $\eta=(e_{(0,0)}-e_{(1,0)})/\sqrt2$ is
+  \[
+    \frac{4(M^3+3M^2+14M+6)}{(M+1)(M+2)(M+3)(M+4)} .
+  \]
+\end{lemma}
+\begin{proof}
+  \leanok
+  Let $A$ be the compression of $W((s,t),\chi)$ to the subspace, of dimension $D=M+1$. In all cases
+  $A^\dagger=\pm A$ and $AA^\dagger$ is a projection, of rank $S$. With $T=\tr A$ this gives
+  $m(A)=|T|^4+6|T|^2S+3S^2+8|T|^2+6S$ in Lemma~\ref{lem:stabilizer_fourth_moment}.
+  If $\chi(1,0)=-1$, then $A$ exchanges $\kappa_t$ and $\eta$ up to signs and vanishes on the other
+  basis vectors, so $S=2$ and $T=0$. If $\chi(1,0)=1$ and $t\ne0$, then $A$ permutes the $\kappa_y$
+  without fixed points, up to signs, and $A\eta=0$, so $S=M$ and $T=0$. If $\chi(1,0)=1$ and $t=0$, then
+  $A$ is diagonal with entries $\pm1$ and $S=M+1$. In this case $T=M+1$ for the identity, $T=M-1$ for
+  $s=1$ and $\chi=1$, and $T=\pm1$ otherwise. There are $2M^2$, $2M(M-1)$ and $2M$ operators of the
+  three kinds. Summing $m(A)$ and dividing by $2M\,D(D+1)(D+2)(D+3)$ gives the formula.
+\end{proof}
+
+\begin{theorem}[Negative gap]
+  \label{thm:extraspecial_gap}
+  \lean{StabilizerEntropy.Extraspecial, StabilizerEntropy.Extraspecial.exists_mul_ne_mul, StabilizerEntropy.loop_projection_eq, StabilizerEntropy.stabilizerEntropyGap_loop_eq, StabilizerEntropy.stabilizerEntropyGap_loop_neg}
+  \uses{lem:central_pair_purity, thm:mean_stabilizer_purity}
+  \leanok
+  Let $\Gamma$ be the graph with one vertex and one loop and label the configurations over $G_n$, $n\ge1$,
+  by the group $\Z/2\times(\Z/2)^n\times(\Z/2)^n$ through the coordinates $(c,a,b)$. With $M=4^n$ the gap
+  of the gauge-invariant subspace is
+  \[
+    -\frac{M(M-2)(M-7)}{(M+1)(M+2)(M+3)(M+4)}
+  \]
+  for every choice of the abelian group of order $D$. It is negative for every $n\ge2$.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{lem:central_pair_purity, thm:mean_stabilizer_purity}
+  Gauge transformations act by conjugation. Two elements $(c,v)$ and $(c',v')$ are conjugate if and only
+  if $v=v'$ and, when $v=0$, also $c=c'$. The class functions are therefore the subspace of
+  Lemma~\ref{lem:central_pair_purity} with $Y=(\Z/2)^{2n}$, of dimension $D=4^n+1$. As $D$ is odd, the
+  mean stabilizer purity of $\C^D$ is $3/(D+2)=3/(M+3)$ for every abelian group of order $D$, by
+  Theorem~\ref{thm:mean_stabilizer_purity}. The difference of the two values is the stated number.
+\end{proof}
+
+The large space in Theorem~\ref{thm:extraspecial_gap} consists of qubits, for which the purity of a code
+of dimension $D$ is $4/(D+3)$, whereas the reference value for odd $D$ is $3/(D+2)$. The sign of the gap
+reflects this difference as well as the subspace.

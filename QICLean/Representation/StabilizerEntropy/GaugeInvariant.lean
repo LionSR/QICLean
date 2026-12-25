@@ -13,31 +13,38 @@ public import Mathlib.Algebra.BigOperators.Ring.Nat
 # The stabilizer entropy gap of the gauge-invariant subspace
 
 A lattice gauge theory with a finite gauge group `G` on a finite graph has the basis states `|g⟩`,
-where `g` assigns a group element to every edge. Gauge transformations act by
-`(h · g)_e = h_{src e} g_e h_{tgt e}⁻¹`, and the gauge-invariant subspace is spanned by the
-normalized indicator vectors of the orbits. The stabilizer entropy gap compares the mean linear
-stabilizer entropy of its unit vectors with that of the unit vectors of `ℂ^D`, `D` the
-number of orbits, with
-the Weyl operators of an abelian group of order `D`.
+where `g` assigns a group element to every edge. Gauge transformations act by `(h · g)_e = h_{src
+e} g_e h_{tgt e}⁻¹`, and the gauge-invariant subspace is spanned by the normalized indicator
+vectors of the orbits. The stabilizer entropy gap compares the mean linear stabilizer entropy of
+its unit vectors with that of the unit vectors of `ℂ^D`, `D` the number of orbits, with the Weyl
+operators of an abelian group of order `D`.
 
-arXiv:2601.15842 shows that the gap is zero for discrete abelian gauge groups and expects that it is
-not zero for nonabelian ones. Here this is made precise and proved for groups of odd order, for
-which the mean linear stabilizer entropy of `ℂ^D` does not depend on the abelian group of order `D`.
+arXiv:2601.15842 shows that the gap is zero for discrete abelian gauge groups and expects a
+difference for nonabelian ones. Two precise statements are proved here. For every finite gauge
+group, the gauge-invariant subspace is a stabilizer code for some labelling if and only if the
+group is commutative or the graph is a tree. For groups of odd order the same condition
+characterizes gap zero, and otherwise the gap is positive. For even order a noncommutative group
+can have a negative gap, see `QICLean.Representation.StabilizerEntropy.ExtraspecialGap`. The Weyl
+operators are those of an arbitrary finite abelian group; the source uses prime dimensions and
+tensor products of them.
 
 ## Main results
 
-* `StabilizerEntropy.GaugeGraph.stabilizerEntropyGap_nonneg`: the gap is nonnegative.
-* `StabilizerEntropy.GaugeGraph.stabilizerEntropyGap_pos`: the gap is positive if `G` is not
-  commutative and the graph stays connected after the removal of some edge, for every labelling of
-  the basis by a finite abelian group.
-* `StabilizerEntropy.GaugeGraph.exists_stabilizerEntropyGap_eq_zero_iff`: on a connected graph the
-  gap is zero for some labelling if and only if `G` is commutative or the graph is a tree.
+* `StabilizerEntropy.GaugeGraph.exists_isStabilizerCode_iff`: the characterization of stabilizer
+  codes, for every finite gauge group.
+* `StabilizerEntropy.GaugeGraph.stabilizerEntropyGap_nonneg`: for odd order the gap is
+  nonnegative.
+* `StabilizerEntropy.GaugeGraph.stabilizerEntropyGap_pos`: for odd order the gap is positive if
+  `G` is not commutative and the graph stays connected after the removal of some edge, for every
+  labelling of the basis by a finite abelian group.
+* `StabilizerEntropy.GaugeGraph.exists_stabilizerEntropyGap_eq_zero_iff`: for odd order, on a
+  connected graph, the gap is zero for some labelling if and only if `G` is commutative or the
+  graph is a tree.
 
-The step from the orbits to the gap: if the gap is zero, then the diagonal of the projection onto
-the subspace is constant on its support, so all orbits have the same size. The trivial configuration
-is fixed by all constant gauge transformations, and a configuration with one noncentral
-element on an
-edge of a cycle by fewer.
+The step from the orbits to codes: the diagonal of the projection onto a stabilizer code is
+constant on its support, so all orbits have the same size. The trivial configuration is fixed by
+all constant gauge transformations, and a configuration with one noncentral element on an edge of
+a cycle by fewer.
 
 ## References
 
@@ -113,15 +120,13 @@ theorem blockIsometry_mul_conjTranspose (π : X → Ω) (x y : X) :
   · simp [h]
   · simp [h]
 
-/-- The mean stabilizer purity of the span of the blocks of a partition attains the bound when the
-blocks are the cosets of a subgroup. -/
-theorem meanStabilizerPurity_blockIsometry_of_coset [AddCommGroup X] (hX : Odd (Fintype.card X))
-    {π : X → Ω} (hπ : Function.Surjective π) (S : AddSubgroup X)
-    (hS : ∀ x y, π x = π y ↔ x - y ∈ S) (a : Ω) :
-    meanStabilizerPurity (blockIsometry π) a = 3 / (Fintype.card Ω + 2) := by
+/-- If the blocks are the cosets of a subgroup, then the projection onto the span of their indicator
+vectors is the average of the shifts by the subgroup. -/
+theorem blockIsometry_mul_conjTranspose_of_coset [AddCommGroup X] {π : X → Ω} (S : AddSubgroup X)
+    [Fintype S] (hS : ∀ x y, π x = π y ↔ x - y ∈ S) :
+    blockIsometry π * (blockIsometry π)ᴴ =
+      (Fintype.card S : ℂ)⁻¹ • ∑ s : S, weyl ((s : X), 0) := by
   classical
-  refine meanStabilizerPurity_eq_of_shift_average hX
-    (blockIsometry_conjTranspose_mul_self hπ) a S ?_
   have hcard (x : X) : blockCard π (π x) = Fintype.card S := by
     rw [blockCard, Fintype.card_subtype (fun y : X ↦ y ∈ S)]
     refine Finset.card_bij (fun y _ ↦ y - x) (fun y hy ↦ ?_) (fun y _ z _ h ↦ sub_left_injective h)
@@ -145,20 +150,38 @@ theorem meanStabilizerPurity_blockIsometry_of_coset [AddCommGroup X] (hX : Odd (
     intro h1
     exact absurd (by rw [h1]; simp) h
 
-/-- If the span of the blocks of a partition attains the bound, then all blocks have the same
+/-- The mean stabilizer purity of the span of the blocks of a partition attains the bound when the
+blocks are the cosets of a subgroup. -/
+theorem meanStabilizerPurity_blockIsometry_of_coset [AddCommGroup X] (hX : Odd (Fintype.card X))
+    {π : X → Ω} (hπ : Function.Surjective π) (S : AddSubgroup X)
+    (hS : ∀ x y, π x = π y ↔ x - y ∈ S) (a : Ω) :
+    meanStabilizerPurity (blockIsometry π) a = 3 / (Fintype.card Ω + 2) := by
+  classical
+  exact meanStabilizerPurity_eq_of_shift_average hX (blockIsometry_conjTranspose_mul_self hπ) a S
+    (blockIsometry_mul_conjTranspose_of_coset S hS)
+
+/-- If the span of the blocks of a partition is a stabilizer code, then all blocks have the same
 cardinality. -/
-theorem blockCard_eq_of_meanStabilizerPurity_eq [AddCommGroup X] (hX : Odd (Fintype.card X))
-    {π : X → Ω} (hπ : Function.Surjective π) (a : Ω)
-    (h : meanStabilizerPurity (blockIsometry π) a = 3 / (Fintype.card Ω + 2)) (x y : X) :
+theorem blockCard_eq_of_isStabilizerCode [AddCommGroup X] {π : X → Ω} (hπ : Function.Surjective π)
+    (h : IsStabilizerCode (blockIsometry π)) (x y : X) :
     blockCard π (π x) = blockCard π (π y) := by
   have hd (z : X) : (blockIsometry π * (blockIsometry π)ᴴ) z z = (blockCard π (π z) : ℂ)⁻¹ := by
     rw [blockIsometry_mul_conjTranspose, ite_eq_left rfl]
   have h0 (z : X) : (blockCard π (π z) : ℂ)⁻¹ ≠ 0 :=
     inv_ne_zero (by exact_mod_cast (blockCard_pos π z).ne')
-  have h1 := diag_eq_of_meanStabilizerPurity_eq hX (blockIsometry_conjTranspose_mul_self hπ) a h
+  have h1 := h.diag_eq (blockIsometry_conjTranspose_mul_self hπ)
     (x := x) (y := y) (by rw [hd]; exact h0 x) (by rw [hd]; exact h0 y)
   rw [hd, hd] at h1
   exact_mod_cast inv_injective h1
+
+/-- If the span of the blocks of a partition attains the bound, then all blocks have the same
+cardinality. -/
+theorem blockCard_eq_of_meanStabilizerPurity_eq [AddCommGroup X] (hX : Odd (Fintype.card X))
+    {π : X → Ω} (hπ : Function.Surjective π) (a : Ω)
+    (h : meanStabilizerPurity (blockIsometry π) a = 3 / (Fintype.card Ω + 2)) (x y : X) :
+    blockCard π (π x) = blockCard π (π y) :=
+  blockCard_eq_of_isStabilizerCode hπ (fun p ↦ norm_trace_eq_zero_or_of_meanStabilizerPurity_eq hX
+    (blockIsometry_conjTranspose_mul_self hπ) a h p) x y
 
 end Partition
 
@@ -444,6 +467,23 @@ theorem stabilizerEntropyGap_nonneg (hG : Odd (Fintype.card G)) (φ : Γ.Config 
   exact meanStabilizerPurity_le (Γ.odd_card_labels hG φ)
     (blockIsometry_conjTranspose_mul_self (Γ.orbitOf_surjective φ)) a
 
+omit [Finite E] [Fintype G] in
+/-- **A noncommutative gauge theory is never a stabilizer code** on a graph with an edge that can be
+removed without disconnecting it, for every finite gauge group and every labelling of the
+configurations by a finite abelian group. -/
+theorem not_isStabilizerCode_gaugeIsometry [Finite G] (φ : Γ.Config G ≃ X) {e₀ : E}
+    (he : Γ.ConnectedOn {e₀}ᶜ) {x y : G} (hxy : x * y ≠ y * x) :
+    ¬IsStabilizerCode (Γ.gaugeIsometry φ) := by
+  intro h
+  obtain ⟨g, k, hgk⟩ := Γ.exists_card_stabilizer_ne he hxy
+  refine hgk ?_
+  have h1 := blockCard_eq_of_isStabilizerCode (Γ.orbitOf_surjective φ) h (φ g) (φ k)
+  have h2 := Γ.blockCard_mul_card_stabilizer φ (φ g)
+  have h3 := Γ.blockCard_mul_card_stabilizer φ (φ k)
+  rw [φ.symm_apply_apply] at h2 h3
+  rw [← h3, h1] at h2
+  exact Nat.eq_of_mul_eq_mul_left (blockCard_pos (Γ.orbitOf φ) (φ k)) h2
+
 /-- **A noncommutative gauge group has a positive gap** on every graph with an edge that can be
 removed without disconnecting it, for every labelling of the configurations by a finite abelian
 group. -/
@@ -453,15 +493,21 @@ theorem stabilizerEntropyGap_pos (hG : Odd (Fintype.card G)) (φ : Γ.Config G �
     0 < stabilizerEntropyGap (Γ.gaugeIsometry φ) a B := by
   refine (Γ.stabilizerEntropyGap_nonneg B hG φ hB a).lt_of_ne fun h ↦ ?_
   rw [Γ.gap_gaugeIsometry_eq B hG φ hB, eq_comm, sub_eq_zero] at h
-  obtain ⟨g, k, hgk⟩ := Γ.exists_card_stabilizer_ne he hxy
-  refine hgk ?_
-  have h1 := blockCard_eq_of_meanStabilizerPurity_eq (Γ.odd_card_labels hG φ)
-    (Γ.orbitOf_surjective φ) a h.symm (φ g) (φ k)
-  have h2 := Γ.blockCard_mul_card_stabilizer φ (φ g)
-  have h3 := Γ.blockCard_mul_card_stabilizer φ (φ k)
-  rw [φ.symm_apply_apply] at h2 h3
-  rw [← h3, h1] at h2
-  exact Nat.eq_of_mul_eq_mul_left (blockCard_pos (Γ.orbitOf φ) (φ k)) h2
+  exact Γ.not_isStabilizerCode_gaugeIsometry φ he hxy fun p ↦
+    norm_trace_eq_zero_or_of_meanStabilizerPurity_eq (Γ.odd_card_labels hG φ)
+      (blockIsometry_conjTranspose_mul_self (Γ.orbitOf_surjective φ)) a h.symm p
+
+omit [Finite V] [Fintype G] [Fintype (Γ.OrbitSpace G)] [DecidableEq (Γ.OrbitSpace G)]
+  [AddCommGroup X] [Fintype X] [DecidableEq X] in
+/-- On a tree there is only one orbit. -/
+theorem IsTree.orbitOf_eq {Γ : GaugeGraph V E} (hΓ : Γ.IsTree) (φ : Γ.Config G ≃ X) (x y : X) :
+    Γ.orbitOf φ x = Γ.orbitOf φ y := by
+  obtain ⟨h, hh⟩ := hΓ.exists_smul_eq (φ.symm x)
+  obtain ⟨k, hk⟩ := hΓ.exists_smul_eq (φ.symm y)
+  refine (Γ.orbitOf_eq_iff φ x y).mpr ⟨h⁻¹ * k, ?_⟩
+  rw [mul_smul, inv_smul_eq_iff]
+  funext e
+  rw [hh, hk]
 
 /-- **On a tree the gap vanishes** for every gauge group of odd order and every labelling. -/
 theorem IsTree.stabilizerEntropyGap_eq_zero {Γ : GaugeGraph V E} [Fintype (Γ.OrbitSpace G)]
@@ -470,15 +516,33 @@ theorem IsTree.stabilizerEntropyGap_eq_zero {Γ : GaugeGraph V E} [Fintype (Γ.O
     (a : Γ.OrbitSpace G) : stabilizerEntropyGap (Γ.gaugeIsometry φ) a B = 0 := by
   rw [Γ.gap_gaugeIsometry_eq B hG φ hB, sub_eq_zero, eq_comm]
   refine meanStabilizerPurity_blockIsometry_of_coset (Γ.odd_card_labels hG φ)
-    (Γ.orbitOf_surjective φ) ⊤ (fun x y ↦ ⟨fun _ ↦ AddSubgroup.mem_top _, fun _ ↦ ?_⟩) a
-  obtain ⟨h, hh⟩ := hΓ.exists_smul_eq (φ.symm x)
-  obtain ⟨k, hk⟩ := hΓ.exists_smul_eq (φ.symm y)
-  refine (Γ.orbitOf_eq_iff φ x y).mpr ⟨h⁻¹ * k, ?_⟩
-  rw [mul_smul, inv_smul_eq_iff]
-  funext e
-  rw [hh, hk]
+    (Γ.orbitOf_surjective φ) ⊤ (fun x y ↦ ⟨fun _ ↦ AddSubgroup.mem_top _,
+      fun _ ↦ hΓ.orbitOf_eq φ x y⟩) a
 
 end GaugeGraph
+
+/-- The labelling of the configurations over a commutative group `G` by the group `E → G`. -/
+def GaugeGraph.commLabelling {V E G : Type*} (Γ : GaugeGraph V E) :
+    Γ.Config G ≃ (E → Additive G) :=
+  Equiv.piCongrRight fun _ ↦ Additive.ofMul
+
+/-- For a commutative gauge group the orbits are the cosets of a subgroup. -/
+theorem GaugeGraph.exists_orbitOf_eq_iff_of_comm {V E G : Type*} (Γ : GaugeGraph V E)
+    [CommGroup G] : ∃ S : AddSubgroup (E → Additive G), ∀ x y,
+      Γ.orbitOf Γ.commLabelling x = Γ.orbitOf Γ.commLabelling y ↔ x - y ∈ S := by
+  -- the subgroup of the gradients of functions on the vertices
+  let δ : (V → Additive G) →+ (E → Additive G) :=
+    { toFun := fun h e ↦ h (Γ.src e) - h (Γ.tgt e)
+      map_zero' := by funext e; simp
+      map_add' := fun h k ↦ by funext e; simp only [Pi.add_apply]; abel }
+  refine ⟨δ.range, fun x y ↦ ?_⟩
+  rw [Γ.orbitOf_eq_iff, AddMonoidHom.mem_range]
+  refine exists_congr fun h ↦ ?_
+  have key (e : E) : h (Γ.src e) * Additive.toMul (y e) * (h (Γ.tgt e))⁻¹ = Additive.toMul (x e) ↔
+      h (Γ.src e) / h (Γ.tgt e) = Additive.toMul (x e) / Additive.toMul (y e) := by
+    rw [eq_div_iff_mul_eq', div_eq_mul_inv, mul_right_comm]
+  exact ⟨fun h1 ↦ funext fun e ↦ (key e).mp (congrFun h1 e),
+    fun h1 ↦ funext fun e ↦ (key e).mpr (congrFun h1 e)⟩
 
 /-- **A commutative gauge group has gap zero**, with the configurations labelled by the group
 `E → G` itself. -/
@@ -487,26 +551,45 @@ theorem GaugeGraph.stabilizerEntropyGap_eq_zero_of_comm {V E G : Type*} (Γ : Ga
     [Fintype (Γ.OrbitSpace G)] [DecidableEq (Γ.OrbitSpace G)] (B : Type*) [AddCommGroup B]
     [Fintype B] [DecidableEq B] (hG : Odd (Fintype.card G))
     (hB : Fintype.card B = Fintype.card (Γ.OrbitSpace G)) (a : Γ.OrbitSpace G) :
-    stabilizerEntropyGap (X := E → Additive G)
-      (Γ.gaugeIsometry (show Γ.Config G ≃ (E → Additive G) from
-        Equiv.piCongrRight fun _ ↦ Additive.ofMul)) a B = 0 := by
-  set φ : Γ.Config G ≃ (E → Additive G) :=
-    show Γ.Config G ≃ (E → Additive G) from Equiv.piCongrRight fun _ ↦ Additive.ofMul
-  rw [Γ.gap_gaugeIsometry_eq B hG φ hB, sub_eq_zero, eq_comm]
-  -- the subgroup of the gradients of functions on the vertices
-  let δ : (V → Additive G) →+ (E → Additive G) :=
-    { toFun := fun h e ↦ h (Γ.src e) - h (Γ.tgt e)
-      map_zero' := by funext e; simp
-      map_add' := fun h k ↦ by funext e; simp only [Pi.add_apply]; abel }
-  refine meanStabilizerPurity_blockIsometry_of_coset (Γ.odd_card_labels hG φ)
-    (Γ.orbitOf_surjective φ) δ.range (fun x y ↦ ?_) a
-  rw [Γ.orbitOf_eq_iff, AddMonoidHom.mem_range]
-  refine exists_congr fun h ↦ ?_
-  have key (e : E) : h (Γ.src e) * Additive.toMul (y e) * (h (Γ.tgt e))⁻¹ = Additive.toMul (x e) ↔
-      h (Γ.src e) / h (Γ.tgt e) = Additive.toMul (x e) / Additive.toMul (y e) := by
-    rw [eq_div_iff_mul_eq', div_eq_mul_inv, mul_right_comm]
-  exact ⟨fun h1 ↦ funext fun e ↦ (key e).mp (congrFun h1 e),
-    fun h1 ↦ funext fun e ↦ (key e).mpr (congrFun h1 e)⟩
+    stabilizerEntropyGap (X := E → Additive G) (Γ.gaugeIsometry Γ.commLabelling) a B = 0 := by
+  obtain ⟨S, hS⟩ := Γ.exists_orbitOf_eq_iff_of_comm (G := G)
+  rw [Γ.gap_gaugeIsometry_eq B hG Γ.commLabelling hB, sub_eq_zero, eq_comm]
+  exact meanStabilizerPurity_blockIsometry_of_coset (Γ.odd_card_labels hG Γ.commLabelling)
+    (Γ.orbitOf_surjective Γ.commLabelling) S hS a
+
+/-- **The gauge-invariant subspace is a stabilizer code exactly for commutative groups and for
+trees.** This holds for every finite gauge group `G` and every finite connected graph `Γ`: for some
+labelling of the configurations by a finite abelian group the gauge-invariant subspace is a
+stabilizer code if and only if `G` is commutative or `Γ` is a tree. -/
+theorem GaugeGraph.exists_isStabilizerCode_iff {V E G : Type} (Γ : GaugeGraph V E)
+    [Group G] [Finite V] [Finite E] [Finite G] [Fintype (Γ.OrbitSpace G)]
+    [DecidableEq (Γ.OrbitSpace G)] (hΓ : Γ.ConnectedOn Set.univ) :
+    (∃ (X : Type) (_ : AddCommGroup X) (_ : Fintype X) (_ : DecidableEq X) (φ : Γ.Config G ≃ X),
+      IsStabilizerCode (Γ.gaugeIsometry φ)) ↔ (∀ x y : G, x * y = y * x) ∨ Γ.IsTree := by
+  classical
+  have := Fintype.ofFinite E
+  have := Fintype.ofFinite G
+  constructor
+  · rintro ⟨X, _, _, _, φ, h⟩
+    by_contra! hcon
+    obtain ⟨⟨x, y, hxy⟩, hT⟩ := hcon
+    obtain ⟨e₀, he⟩ : ∃ e₀, Γ.ConnectedOn {e₀}ᶜ := by
+      by_contra! hne
+      exact hT ⟨hΓ, hne⟩
+    exact Γ.not_isStabilizerCode_gaugeIsometry φ he hxy h
+  · rintro (hcomm | hT)
+    · let _ : CommGroup G := { ‹Group G› with mul_comm := hcomm }
+      obtain ⟨S, hS⟩ := Γ.exists_orbitOf_eq_iff_of_comm (G := G)
+      exact ⟨E → Additive G, inferInstance, inferInstance, inferInstance, Γ.commLabelling,
+        isStabilizerCode_of_shift_average (blockIsometry_conjTranspose_mul_self
+          (Γ.orbitOf_surjective _)) S (blockIsometry_mul_conjTranspose_of_coset S hS)⟩
+    · have : NeZero (Fintype.card (E → G)) := ⟨Fintype.card_ne_zero⟩
+      let φ : Γ.Config G ≃ ZMod (Fintype.card (E → G)) :=
+        Fintype.equivOfCardEq (α := E → G) (by rw [ZMod.card])
+      exact ⟨ZMod (Fintype.card (E → G)), inferInstance, inferInstance, inferInstance, φ,
+        isStabilizerCode_of_shift_average (blockIsometry_conjTranspose_mul_self
+          (Γ.orbitOf_surjective _)) ⊤ (blockIsometry_mul_conjTranspose_of_coset ⊤ fun x y ↦
+            ⟨fun _ ↦ AddSubgroup.mem_top _, fun _ ↦ hT.orbitOf_eq φ x y⟩)⟩
 
 /-- **The gauge-invariant subspace has gap zero exactly for commutative groups and for trees.** Let
 `G` be a group of odd order and `Γ` a connected finite graph. For some labelling of the

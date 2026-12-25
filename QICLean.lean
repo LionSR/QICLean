@@ -2094,7 +2094,9 @@ public import QICLean.Representation.SchurWeyl.WeylCharacter
 public import QICLean.Representation.SchurWeyl.WeylDimension
 public import QICLean.Representation.SpecialUnitary.Junction
 public import QICLean.Representation.SpecialUnitary.Matching
+public import QICLean.Representation.StabilizerEntropy.CentralPair
 public import QICLean.Representation.StabilizerEntropy.CompressionBound
+public import QICLean.Representation.StabilizerEntropy.ExtraspecialGap
 public import QICLean.Representation.StabilizerEntropy.FourthMoment
 public import QICLean.Representation.StabilizerEntropy.GaugeInvariant
 public import QICLean.Representation.StabilizerEntropy.WeylAverage

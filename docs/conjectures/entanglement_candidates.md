@@ -10,7 +10,7 @@ complete. Claims held by other sessions are left out.
 |---|---|---|
 | The Fibonacci lower bounds on the number of zero modes of the PXP chain are attained for every length: "These bounds are found to be tight up to system sizes accessible by numerical exact diagonalization, and can be expected to be tight in general." | W. Buijsman, arXiv:2203.09264, abstract; the bounds are from arXiv:1711.03528 and arXiv:1806.10933 | One statement on the nullity of an explicit 0-1 matrix; checked in the source up to `L = 22` |
 | The least value of `(1 - Ω)^{⊗n}` on unit vectors of Schmidt rank at most two is `(1 - 2/d)(1 - 1/d)^{n-1}` for `d ≥ 3` | arXiv:2612.02372, Supplemental Material | **Proved**, for `d ≥ 2`, in Lean; see [`schmidt_rank_two_margins.md`](schmidt_rank_two_margins.md) |
-| The stabilizer entropy gap of a gauge-invariant subspace is nonzero for nonabelian gauge groups: "We expect non-abelianity of the gauge group directly affects the computational cost in terms of non-stabilizer resource" | arXiv:2601.15842, conclusions | An expectation; a precise form is **proved in Lean** for groups of odd order, see [`gauge_stabilizer_gap.md`](gauge_stabilizer_gap.md) |
+| The stabilizer entropy gap of a gauge-invariant subspace is nonzero for nonabelian gauge groups: "We expect non-abelianity of the gauge group directly affects the computational cost in terms of non-stabilizer resource" | arXiv:2601.15842, conclusions | An expectation; a precise form is **proved in Lean** for groups of odd order and **refuted in Lean** for even order, see [`gauge_stabilizer_gap.md`](gauge_stabilizer_gap.md) |
 
 ## Considered
 
