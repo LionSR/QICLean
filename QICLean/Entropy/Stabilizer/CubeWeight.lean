@@ -49,7 +49,7 @@ open scoped ComplexConjugate Matrix
 
 namespace StabilizerEntropy
 
-variable {n : ℕ}
+variable {n : ℕ} {V : Type*}
 
 /-! ### Cubes -/
 
@@ -61,40 +61,40 @@ def cubeForm (j : Fin 8) : Fin 4 → ZMod 2 := ![1, vertexBit j 0, vertexBit j 1
 
 /-- The point `x + j₀ u + j₁ v + j₂ w` of the cube with corner `x = p 0` and sides `u = p 1`,
 `v = p 2`, `w = p 3`. -/
-def cubePoint (p : Fin 4 → Fin n → ZMod 2) (j : Fin 8) : Fin n → ZMod 2 := ∑ k, cubeForm j k • p k
+def cubePoint (p : Fin 4 → V → ZMod 2) (j : Fin 8) : V → ZMod 2 := ∑ k, cubeForm j k • p k
 
-theorem cubePoint_eq (p : Fin 4 → Fin n → ZMod 2) (j : Fin 8) :
+theorem cubePoint_eq (p : Fin 4 → V → ZMod 2) (j : Fin 8) :
     cubePoint p j = p 0 + vertexBit j 0 • p 1 + vertexBit j 1 • p 2 + vertexBit j 2 • p 3 := by
   simp [cubePoint, cubeForm, Fin.sum_univ_four]
 
-theorem cubePoint_zero (p : Fin 4 → Fin n → ZMod 2) : cubePoint p 0 = p 0 := by
+theorem cubePoint_zero (p : Fin 4 → V → ZMod 2) : cubePoint p 0 = p 0 := by
   simp [cubePoint_eq, show ∀ k, vertexBit 0 k = 0 from fun k ↦ by simp [vertexBit]]
 
-theorem cubePoint_one (p : Fin 4 → Fin n → ZMod 2) : cubePoint p 1 = p 0 + p 1 := by
+theorem cubePoint_one (p : Fin 4 → V → ZMod 2) : cubePoint p 1 = p 0 + p 1 := by
   rw [cubePoint_eq, show vertexBit 1 0 = 1 by decide, show vertexBit 1 1 = 0 by decide,
     show vertexBit 1 2 = 0 by decide]; simp
 
-theorem cubePoint_two (p : Fin 4 → Fin n → ZMod 2) : cubePoint p 2 = p 0 + p 2 := by
+theorem cubePoint_two (p : Fin 4 → V → ZMod 2) : cubePoint p 2 = p 0 + p 2 := by
   rw [cubePoint_eq, show vertexBit 2 0 = 0 by decide, show vertexBit 2 1 = 1 by decide,
     show vertexBit 2 2 = 0 by decide]; simp
 
-theorem cubePoint_three (p : Fin 4 → Fin n → ZMod 2) : cubePoint p 3 = p 0 + p 1 + p 2 := by
+theorem cubePoint_three (p : Fin 4 → V → ZMod 2) : cubePoint p 3 = p 0 + p 1 + p 2 := by
   rw [cubePoint_eq, show vertexBit 3 0 = 1 by decide, show vertexBit 3 1 = 1 by decide,
     show vertexBit 3 2 = 0 by decide]; simp
 
-theorem cubePoint_four (p : Fin 4 → Fin n → ZMod 2) : cubePoint p 4 = p 0 + p 3 := by
+theorem cubePoint_four (p : Fin 4 → V → ZMod 2) : cubePoint p 4 = p 0 + p 3 := by
   rw [cubePoint_eq, show vertexBit 4 0 = 0 by decide, show vertexBit 4 1 = 0 by decide,
     show vertexBit 4 2 = 1 by decide]; simp
 
-theorem cubePoint_five (p : Fin 4 → Fin n → ZMod 2) : cubePoint p 5 = p 0 + p 1 + p 3 := by
+theorem cubePoint_five (p : Fin 4 → V → ZMod 2) : cubePoint p 5 = p 0 + p 1 + p 3 := by
   rw [cubePoint_eq, show vertexBit 5 0 = 1 by decide, show vertexBit 5 1 = 0 by decide,
     show vertexBit 5 2 = 1 by decide]; simp
 
-theorem cubePoint_six (p : Fin 4 → Fin n → ZMod 2) : cubePoint p 6 = p 0 + p 2 + p 3 := by
+theorem cubePoint_six (p : Fin 4 → V → ZMod 2) : cubePoint p 6 = p 0 + p 2 + p 3 := by
   rw [cubePoint_eq, show vertexBit 6 0 = 0 by decide, show vertexBit 6 1 = 1 by decide,
     show vertexBit 6 2 = 1 by decide]; simp
 
-theorem cubePoint_seven (p : Fin 4 → Fin n → ZMod 2) :
+theorem cubePoint_seven (p : Fin 4 → V → ZMod 2) :
     cubePoint p 7 = p 0 + p 1 + p 2 + p 3 := by
   rw [cubePoint_eq, show vertexBit 7 0 = 1 by decide, show vertexBit 7 1 = 1 by decide,
     show vertexBit 7 2 = 1 by decide]; simp

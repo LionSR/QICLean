@@ -438,4 +438,208 @@ private theorem planeTerm_le_one {A : ℕ → Finset (Fin n → ZMod 2)} (hmono 
   refine mul_le_mul_of_nonneg_right hplane ?_
   linarith [hq f, hq g, hq h, hq i]
 
+/-- Every sorted assignment of numbers is sorted along one of the thirty orderings. -/
+private theorem exists_order (κ : ℕ → ℕ) (h01 : κ 0 ≤ κ 1) (h12 : κ 1 ≤ κ 2) (h23 : κ 2 ≤ κ 3)
+    (h24 : κ 2 ≤ κ 4) (h45 : κ 4 ≤ κ 5) (h46 : κ 4 ≤ κ 6) (h47 : κ 4 ≤ κ 7) :
+    ∃ ρ ∈ orders, ρ.Pairwise fun a b ↦ a ≠ b ∧ a < 8 ∧ b < 8 ∧ κ a ≤ κ b := by
+  have hp : ∃ x y z, [x, y, z] ∈ [[5, 6, 7], [5, 7, 6], [6, 5, 7], [6, 7, 5], [7, 5, 6], [7, 6, 5]] ∧
+      κ 4 ≤ κ x ∧ κ x ≤ κ y ∧ κ y ≤ κ z ∧ 5 ≤ x ∧ 5 ≤ y ∧ 5 ≤ z ∧ x < 8 ∧ y < 8 ∧ z < 8 ∧
+        x ≠ y ∧ x ≠ z ∧ y ≠ z := by
+    rcases le_total (κ 5) (κ 6) with a | a <;> rcases le_total (κ 5) (κ 7) with b | b <;>
+      rcases le_total (κ 6) (κ 7) with c | c
+    · exact ⟨5, 6, 7, by simp, by omega⟩
+    · exact ⟨5, 7, 6, by simp, by omega⟩
+    · exact ⟨5, 6, 7, by simp, by omega⟩
+    · exact ⟨7, 5, 6, by simp, by omega⟩
+    · exact ⟨6, 5, 7, by simp, by omega⟩
+    · exact ⟨5, 7, 6, by simp, by omega⟩
+    · exact ⟨6, 7, 5, by simp, by omega⟩
+    · exact ⟨7, 6, 5, by simp, by omega⟩
+  obtain ⟨x, y, z, hmem, h⟩ := hp
+  have key (i : ℕ) (hi : i ∈ [0, 1, 2, 3, 4]) :
+      [0, 1, 2] ++ (4 :: [x, y, z]).insertIdx i 3 ∈ orders :=
+    List.mem_flatMap.mpr ⟨_, hmem, List.mem_map.mpr ⟨i, hi, rfl⟩⟩
+  by_cases h3 : κ 3 ≤ κ 4
+  · refine ⟨_, key 0 (by simp), ?_⟩
+    simp
+    omega
+  by_cases h3x : κ 3 ≤ κ x
+  · refine ⟨_, key 1 (by simp), ?_⟩
+    simp
+    omega
+  by_cases h3y : κ 3 ≤ κ y
+  · refine ⟨_, key 2 (by simp), ?_⟩
+    simp
+    omega
+  by_cases h3z : κ 3 ≤ κ z
+  · refine ⟨_, key 3 (by simp), ?_⟩
+    simp
+    omega
+  · refine ⟨_, key 4 (by simp), ?_⟩
+    simp
+    omega
+
+private theorem check_three : ∀ a b c i : Fin 8, a ≠ b → a ≠ c → b ≠ c →
+    ((2 ^ a.val + 2 ^ b.val + 2 ^ c.val).testBit i.val = true ↔ i = a ∨ i = b ∨ i = c) := by
+  decide +kernel
+
+private theorem check_one : ∀ a i : Fin 8, ((2 ^ a.val).testBit i.val = true ↔ i = a) := by
+  decide +kernel
+
+private theorem check_lt : ∀ a b c : Fin 8, a ≠ b → a ≠ c → b ≠ c →
+    2 ^ a.val + 2 ^ b.val + 2 ^ c.val < 256 := by
+  decide +kernel
+
+private theorem check_lt_one : ∀ a : Fin 8, 2 ^ a.val < 256 := by decide +kernel
+
+/-- For a cube the set of the vertices with labels in the sets of the chain is closed. -/
+private theorem closed_of_cube {A : ℕ → Finset (Fin n → ZMod 2)} (hmono : Monotone A)
+    (hsum : ∀ k, ∀ x ∈ A k, ∀ y ∈ A k, ∀ z ∈ A k, x + y + z ∈ A k) (k : Fin 8 → ℕ)
+    {κ : ℕ → ℕ} (hκ : ∀ j : Fin 8, κ j = k j) {ρ : List ℕ}
+    (hρ : ρ.Pairwise fun a b ↦ a ≠ b ∧ a < 8 ∧ b < 8 ∧ κ a ≤ κ b)
+    {l : Fin 8 → Fin n → ZMod 2} {p : Fin 4 → Fin n → ZMod 2} (hl : ∀ j, l j = cubePoint p j) :
+    closed (labelSet (fun j ↦ A (k j)) l) (orderedPlanes ρ) = true := by
+  rw [closed_iff]
+  intro q hq h
+  obtain ⟨a, b, c, e, hs, he, rfl⟩ := mem_orderedPlanes hq
+  have hpw := hρ.sublist hs
+  simp only [List.pairwise_cons, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
+    forall_eq, List.Pairwise.nil, and_true, IsEmpty.forall_iff, implies_true] at hpw
+  obtain ⟨⟨⟨hab, ha, hb, -⟩, ⟨hac, -, hc, -⟩, ⟨-, -, he8, hae⟩⟩, ⟨⟨hbc, -, -, -⟩, ⟨-, -, -, hbe⟩⟩,
+    ⟨-, -, -, hce⟩⟩ := hpw
+  lift a to Fin 8 using ha
+  lift b to Fin 8 using hb
+  lift c to Fin 8 using hc
+  lift e to Fin 8 using he8
+  have hab' : a ≠ b := fun h ↦ hab (congrArg _ h)
+  have hac' : a ≠ c := fun h ↦ hac (congrArg _ h)
+  have hbc' : b ≠ c := fun h ↦ hbc (congrArg _ h)
+  rw [hκ, hκ] at hae hbe hce
+  have hlt := check_lt a b c hab' hac' hbc'
+  have h' := (has_labelSet hlt).mp h
+  have hla := h' a ((check_three a b c a hab' hac' hbc').mpr (Or.inl rfl))
+  have hlb := h' b ((check_three a b c b hab' hac' hbc').mpr (Or.inr (Or.inl rfl)))
+  have hlc := h' c ((check_three a b c c hab' hac' hbc').mpr (Or.inr (Or.inr rfl)))
+  have hpv : e = planeVertex a b c := by
+    apply Fin.ext
+    rw [he, planeVertex, Fin.xor_val, Fin.xor_val]
+    have h1 : (a : ℕ) ^^^ (b : ℕ) < 8 := Nat.xor_lt_two_pow (n := 3) a.2 b.2
+    have h2 : (a : ℕ) ^^^ (b : ℕ) ^^^ (c : ℕ) < 8 := Nat.xor_lt_two_pow (n := 3) h1 c.2
+    rw [Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2]
+  refine (has_labelSet (check_lt_one e)).mpr fun j hj ↦ ?_
+  rw [(check_one e j).mp hj]
+  rw [hl, show cubePoint p e = cubePoint p (planeVertex a b c) from congrArg _ hpv,
+    cubePoint_planeVertex, ← hl, ← hl, ← hl]
+  exact hsum _ _ (hmono hae hla) _ (hmono hbe hlb) _ (hmono hce hlc)
+
+private theorem sum_planes {E : ℕ → ℝ} : ∀ T : List _,
+    ((T.map planeSet).map E).sum - ((T.flatMap planeAddVertex).map E).sum =
+      (T.map fun t ↦ E (planeSet t) - ((planeAddVertex t).map E).sum).sum
+  | [] => by simp
+  | t :: T => by
+    rw [List.map_cons, List.map_cons, List.sum_cons, List.flatMap_cons, List.map_append,
+      List.sum_append, List.map_cons, List.sum_cons, ← sum_planes T]
+    ring
+
+private theorem check_planeVertexSets : ∀ K ∈ planeVertexSets ++ planeSets, K < 256 := by
+  decide +kernel
+
+private theorem boxWeight_compl_le_one_of_sorted {A : ℕ → Finset (Fin n → ZMod 2)}
+    (hmono : Monotone A) (hsum : ∀ k, ∀ x ∈ A k, ∀ y ∈ A k, ∀ z ∈ A k, x + y + z ∈ A k)
+    {U : Fin 8 → Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ}
+    (hU : ∀ j, U j ∈ Matrix.unitaryGroup (Fin n → ZMod 2) ℂ) (k : Fin 8 → ℕ)
+    (hcard : ∀ j, 4 * (A (k j)).card ≤ 2 ^ n)
+    (h01 : k 0 ≤ k 1) (h12 : k 1 ≤ k 2) (h23 : k 2 ≤ k 3) (h24 : k 2 ≤ k 4) (h45 : k 4 ≤ k 5)
+    (h46 : k 4 ≤ k 6) (h47 : k 4 ≤ k 7) :
+    boxWeight U (fun j ↦ (A (k j))ᶜ) ≤ boxWeight (fun _ ↦ 1) fun j ↦ (A (k j))ᶜ := by
+  let κ : ℕ → ℕ := fun i ↦ k (Fin.ofNat 8 i)
+  have hκ (j : Fin 8) : κ j = k j := congrArg k (Fin.ofNat_val_eq_self j)
+  obtain ⟨ρ, hρ, hsorted⟩ := exists_order κ h01 h12 h23 h24 h45 h46 h47
+  set S : Fin 8 → Finset (Fin n → ZMod 2) := fun j ↦ A (k j) with hS
+  have hempty (V : Fin 8 → Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ) :
+      boxWeight V (fun j ↦ (S j)ᶜ) = ∑ l, Complex.normSq (cubeAmplitude V l) *
+        (if labelSet S l = 0 then 1 else 0) := by
+    simp only [mul_ite, mul_one, mul_zero, boxWeight]
+    rw [← Finset.sum_filter]
+    refine Finset.sum_congr (Finset.ext fun l ↦ ?_) fun _ _ ↦ rfl
+    simp [labelSet_eq_zero, Fintype.mem_piFinset]
+  let X (V : Fin 8 → Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ) : ℝ :=
+    ∑ l, Complex.normSq (cubeAmplitude V l) * (excess (labelSet S l) : ℝ)
+  let partSum (V : Fin 8 → Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ) (T : List ℕ) : ℝ :=
+    (T.map (partWeight V S)).sum
+  have heven (K : ℕ) (hK : K ∈ evenSets ∨ K ∈ oddSets) : K < 256 := by
+    obtain ⟨F, hF, h⟩ := exists_frameSet hK
+    exact lt_of_has hF h
+  have hbal (V : Fin 8 → Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ) :
+      boxWeight V (fun j ↦ (S j)ᶜ) + partSum V oddSets + partSum V planeVertexSets =
+        partSum V evenSets + partSum V planeSets + X V := by
+    simp only [partSum, X, hempty]
+    rw [← sum_count V S fun K hK ↦ heven K (Or.inr hK), ← sum_count V S fun K hK ↦ heven K (Or.inl hK),
+      ← sum_count V S fun K hK ↦ check_planeVertexSets K (List.mem_append_left _ hK),
+      ← sum_count V S fun K hK ↦ check_planeVertexSets K (List.mem_append_right _ hK)]
+    simp only [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun l _ ↦ ?_
+    have h := balance (labelSet_lt S l)
+    have h' : ((if labelSet S l = 0 then 1 else 0 : ℕ) : ℝ) + (count (labelSet S l) oddSets : ℝ) +
+        (count (labelSet S l) planeVertexSets : ℝ) = (count (labelSet S l) evenSets : ℝ) +
+        (count (labelSet S l) planeSets : ℝ) + (excess (labelSet S l) : ℝ) := by exact_mod_cast h
+    push_cast at h'
+    linear_combination Complex.normSq (cubeAmplitude V l) * h'
+  have hgreedy (K : ℕ) (hK : K ∈ greedyPos ρ ∨ K ∈ greedyNeg ρ) : K < 256 :=
+    (mem_frameSets (greedy_mem_frameSets hρ hK)).1
+  have hXU : X U + partSum U (greedyNeg ρ) ≤ partSum U (greedyPos ρ) := by
+    simp only [partSum, X]
+    rw [← sum_count U S fun K hK ↦ hgreedy K (Or.inr hK),
+      ← sum_count U S fun K hK ↦ hgreedy K (Or.inl hK), ← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum fun l _ ↦ ?_
+    rw [← mul_add]
+    refine mul_le_mul_of_nonneg_left ?_ (Complex.normSq_nonneg _)
+    exact_mod_cast (excess_bound hρ (labelSet_lt S l)).1
+  have hX1 : X (fun _ ↦ 1) + partSum (fun _ ↦ 1) (greedyNeg ρ) = partSum (fun _ ↦ 1) (greedyPos ρ) := by
+    simp only [partSum, X]
+    rw [← sum_count _ S fun K hK ↦ hgreedy K (Or.inr hK),
+      ← sum_count _ S fun K hK ↦ hgreedy K (Or.inl hK), ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun l _ ↦ ?_
+    by_cases hl : cubeAmplitude (fun _ ↦ 1) l = 0
+    · simp [hl]
+    · obtain ⟨p, hp⟩ := exists_cube_of_cubeAmplitude_one_ne_zero hl
+      rw [← mul_add]
+      congr 1
+      exact_mod_cast (excess_bound hρ (labelSet_lt S l)).2
+        (closed_of_cube hmono hsum k hκ hsorted hp)
+  have heq (T : List ℕ) (hT : ∀ K ∈ T, ∃ F ∈ frameSets, has F K = true) :
+      partSum U T = partSum (fun _ ↦ 1) T := by
+    simp only [partSum]
+    refine congrArg _ (List.map_congr_left fun K hK ↦ ?_)
+    obtain ⟨F, hF, h⟩ := hT K hK
+    exact partWeight_eq hU (fun _ ↦ one_mem _) S hF h
+  have hself {K : ℕ} (hK : K ∈ greedyPos ρ ∨ K ∈ greedyNeg ρ) :
+      ∃ F ∈ frameSets, has F K = true :=
+    ⟨K, greedy_mem_frameSets hρ hK, has_iff.mpr fun _ h ↦ h⟩
+  have h1 := heq oddSets fun K hK ↦ exists_frameSet (Or.inr hK)
+  have h2 := heq evenSets fun K hK ↦ exists_frameSet (Or.inl hK)
+  have h3 := heq (greedyPos ρ) fun K hK ↦ hself (Or.inl hK)
+  have h4 := heq (greedyNeg ρ) fun K hK ↦ hself (Or.inr hK)
+  have hplanes : partSum U planeSets - partSum U planeVertexSets ≤
+      partSum (fun _ ↦ 1) planeSets - partSum (fun _ ↦ 1) planeVertexSets := by
+    simp only [partSum, planeSets, planeVertexSets]
+    rw [sum_planes, sum_planes]
+    exact List.sum_le_sum fun t ht ↦ planeTerm_le_one hmono hsum k hcard hU ht
+  linarith [hbal U, hbal fun _ ↦ 1]
+
+/-- **Boxes from the complements of a chain.** Let the sets `A 0 ⊆ A 1 ⊆ ⋯` be closed under sums
+of three elements. If each of the eight members `A (k j)` contains at most a quarter of all bit
+strings, then the box weight of their complements is at most its value in the computational
+basis. -/
+theorem boxWeight_compl_le_one {A : ℕ → Finset (Fin n → ZMod 2)} (hmono : Monotone A)
+    (hsum : ∀ k, ∀ x ∈ A k, ∀ y ∈ A k, ∀ z ∈ A k, x + y + z ∈ A k)
+    {U : Fin 8 → Matrix (Fin n → ZMod 2) (Fin n → ZMod 2) ℂ}
+    (hU : ∀ j, U j ∈ Matrix.unitaryGroup (Fin n → ZMod 2) ℂ) (k : Fin 8 → ℕ)
+    (hcard : ∀ j, 4 * (A (k j)).card ≤ 2 ^ n) :
+    boxWeight U (fun j ↦ (A (k j))ᶜ) ≤ boxWeight (fun _ ↦ 1) fun j ↦ (A (k j))ᶜ := by
+  obtain ⟨a, b, c, d, hf, h01, h12, h23, h24, h45, h46, h47⟩ := exists_sorted_frame k
+  rw [← boxWeight_comp_frameMap hf U, ← boxWeight_comp_frameMap hf fun _ ↦ 1]
+  exact boxWeight_compl_le_one_of_sorted hmono hsum (fun j ↦ hU _) (k ∘ frameMap a b c d)
+    (fun j ↦ hcard _) h01 h12 h23 h24 h45 h46 h47
+
 end StabilizerEntropy
