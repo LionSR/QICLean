@@ -100,7 +100,7 @@ reduced state.
     A vector $\psi\in\C^{d_A}\otimes\C^{d_B}$ purifies a density operator
     $\rho\in\MN{d_A}$ if $\tr_B[\ketbra{\psi}{\psi}]=\rho$,
     \begin{tnmath}
-        \[ \tn{ | & \cap & \\ \psi & & | \\ \bar\psi & & | \\ | & \cup & } = \tn{ \rho } . \]
+        \[ \tn[trace=y_2]{ \psi & \\ \bar\psi & } = \tn{ \rho } . \]
     \end{tnmath}
 \end{definition}
 
@@ -133,7 +133,7 @@ reduced state.
     second factor turns $\psi$ into $C$ and the operator $E=T^*(\Id)$ into its
     transpose:
     \begin{tnmath}
-        \[ \tn{ | & \cap & \\ | & E : gate, orange & | \\ \psi & & | \\ \bar\psi & & | \\ | & \cup & } = \tn{ C & E^{\mathsf T}) : matrix, orange, wide=1 \\ \bar C & } . \]
+        \[ \tn[trace=y_2]{ | & E : gate, orange \\ \psi & \\ \bar\psi & } = \tn{ C & E^{\mathsf T}) : matrix, orange, wide=1 \\ \bar C & } . \]
     \end{tnmath}
     Wolf derives this identity
     for the canonical purification $\psi=(\sqrt\rho\otimes\Id)\ket\Omega$;
@@ -175,8 +175,8 @@ reduced state.
     $T_i^*(\Id)=E_i$, so $\{T_i\}$ is an instrument, and
     Theorem~\ref{thm:transpose_trick} recovers the displayed identity:
     \begin{tnmath}
-        \[ \tr_B\bigl[(\id\otimes T_i)(\ketbra{\psi}{\psi})\bigr] = \tn{ | & \cap & \\ | & \sqrt{E_i} : gate, orange & | \\ \psi & & | \\ \bar\psi & & | \\ | & \sqrt{E_i} : gate, orange & | \\ | & \cup & }
-            = \tn{ | & \cap & \\ | & E_i & | \\ \psi & & | \\ \bar\psi & & | \\ | & \cup & } = \tn{ C & E_i^{\mathsf T}) : matrix, orange, wide=1 \\ \bar C & } = \lambda_i\rho_i . \]
+        \[ \tr_B\bigl[(\id\otimes T_i)(\ketbra{\psi}{\psi})\bigr] = \tn[trace=y_2]{ | & \sqrt{E_i} : gate, orange \\ \psi & \\ \bar\psi & \\ | & \sqrt{E_i} : gate, orange }
+            = \tn[trace=y_2]{ | & E_i \\ \psi & \\ \bar\psi & } = \tn{ C & E_i^{\mathsf T}) : matrix, orange, wide=1 \\ \bar C & } = \lambda_i\rho_i . \]
     \end{tnmath}
 
     This route proves the proposition directly for an arbitrary purification

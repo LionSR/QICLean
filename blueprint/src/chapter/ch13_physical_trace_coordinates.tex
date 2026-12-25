@@ -34,7 +34,7 @@ or self-adjoint. All norms denoted by $\|\cdot\|_1$ are trace norms.
     $U(\operatorname{tr}_{D}M)U^{\dagger}$, because $V$ moves around the
     loop and $V^{\dagger}V=I$:
     \begin{tnmath}
-        \[ \tn{ | & \cap & \\ U & V & | \\ M & & | \\ U^\dagger & V^\dagger & | \\ | & \cup & } = \tn{ | & \cap & \\ U & | & | \\ M & & | \\ U^\dagger & V^\dagger & | \\ | & V & | \\ | & \cup & } = \tn{ U & & \\ | & \cap & \\ M & & | \\ | & \cup & \\ U^\dagger & & }\,. \]
+        \[ \tn[trace=y_2]{ U & V \\ M & \\ U^\dagger & V^\dagger } = \tn[trace=y_2]{ U & | \\ M & \\ U^\dagger & V^\dagger \\ | & V } = \tn{ U & & \\ | & \cap & \\ M & & | \\ | & \cup & \\ U^\dagger & & }\,. \]
     \end{tnmath}
     Left and right multiplication by isometries preserve
     the nonzero singular values, giving (\ref{eq:physical_trace_isometries}).
@@ -128,7 +128,7 @@ or self-adjoint. All norms denoted by $\|\cdot\|_1$ are trace norms.
 \begin{proof}\leanok
     The two operations act on different wires. Both sides are
     \begin{tnmath}
-        \[ \tn{ \langle x| & | & \cap & \\ M : wide=3 & & & | \\ |x'\rangle & | & \cup & }\,, \]
+        \[ \tn[trace=y_3]{ \langle x| & | & | \\ M : wide=3 & & \\ |x'\rangle & | & | }\,, \]
     \end{tnmath}
     with entry $\sum_{d\in D}M_{((x,y),d),((x',y'),d)}$ at $(y,y')$.
 \end{proof}

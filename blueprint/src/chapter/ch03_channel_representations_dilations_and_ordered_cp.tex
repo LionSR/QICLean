@@ -180,7 +180,7 @@ Kraus index is the line of the environment.
     (\ref{eq:representations_stinespring_schrodinger}) closes the line of the
     environment:
     \begin{tnmath}
-        \[ \tr_r(V\rho V^\dagger) = \tn{ | & \cap & \\ V & & | \\ \rho & & | \\ V^\dagger & & | \\ | & \cup & } = \tn{ K : right=@j \\ \rho \\ K^\dagger : right=@j } = \tn{ K : mps & \rho) : matrix, wide=1 \\ \bar K : mps & } = \sum_kK_k\rho K_k^\dagger . \]
+        \[ \tr_r(V\rho V^\dagger) = \tn[trace=y_2]{ V & \\ \rho & \\ V^\dagger & } = \tn{ K : right=@j \\ \rho \\ K^\dagger : right=@j } = \tn{ K : mps & \rho) : matrix, wide=1 \\ \bar K : mps & } = \sum_kK_k\rho K_k^\dagger . \]
     \end{tnmath}
 \end{proof}
 
@@ -242,7 +242,7 @@ Kraus index is the line of the environment.
     \end{align}
     for every matrix $\rho$ on $\C^I$,
     \begin{tnmath}
-        \[ K(\rho) = \tn{ | & \cap & \\ U & & | \\ \rho & e_0 & | \\ | & e_0^\dagger & | \\ U^\dagger & & | \\ | & \cup & } . \]
+        \[ K(\rho) = \tn[trace=y_2]{ U & \\ \rho & e_0 \\ | & e_0^\dagger \\ U^\dagger & } . \]
     \end{tnmath}
     This is the construction in the proof of
     \cite[Theorem~2.5]{Wolf2012Quantum}, not that theorem: the environment here depends on
@@ -260,7 +260,7 @@ Kraus index is the line of the environment.
     $\ket\omega\mapsto\ket{a_0,\omega}$. Then $W=(1\otimes B)V$ satisfies
     $W^\dagger W=V^\dagger V=1$, and $B^\dagger B=1$ gives
     \begin{tnmath}
-        \[ \tr_F(W\rho W^\dagger) = \tn{ | & \cap & \\ | & B & | \\ V & & | \\ \rho & & | \\ V^\dagger & & | \\ | & B^\dagger & | \\ | & \cup & } = \tn{ | & \cap & \\ V & & | \\ \rho & & | \\ V^\dagger & & | \\ | & \cup & } = K(\rho) . \]
+        \[ \tr_F(W\rho W^\dagger) = \tn[trace=y_2]{ | & B \\ V & \\ \rho & \\ V^\dagger & \\ | & B^\dagger } = \tn[trace=y_2]{ V & \\ \rho & \\ V^\dagger & } = K(\rho) . \]
     \end{tnmath}
     The inclusion $\ket a\mapsto\ket a\otimes\ket{e_0}$,
     composed with the reordering $\C^I\otimes\C^E\cong\C^J\otimes\C^F$ of the factors, is
@@ -942,7 +942,7 @@ a common dilation space.
         \label{eq:representations_open_system}
     \end{align}
     \begin{tnmath}
-        \[ T(\rho) = \tn{ | & \cap & \\ V & & | \\ \rho & & | \\ V^\dagger & & | \\ | & \cup & } \]
+        \[ T(\rho) = \tn[trace=y_2]{ V & \\ \rho & \\ V^\dagger & } \]
     \end{tnmath}
 \end{theorem}
 
@@ -1002,7 +1002,7 @@ a common dilation space.
     gives a unitary $U$ with $V=UJ_0$. Substituting this identity into the
     partial trace formula gives (\ref{eq:representations_open_unitary}):
     \begin{tnmath}
-        \[ \tn{ V } = \tn{ U & \\ | & e_0 } \qquad\qquad T(\rho) = \tn{ | & \cap & \\ V & & | \\ \rho & & | \\ V^\dagger & & | \\ | & \cup & } = \tn{ | & \cap & \\ U & & | \\ \rho & e_0 & | \\ | & e_0^\dagger & | \\ U^\dagger & & | \\ | & \cup & } . \]
+        \[ \tn{ V } = \tn{ U & \\ | & e_0 } \qquad\qquad T(\rho) = \tn[trace=y_2]{ V & \\ \rho & \\ V^\dagger & } = \tn[trace=y_2]{ U & \\ \rho & e_0 \\ | & e_0^\dagger \\ U^\dagger & } . \]
     \end{tnmath}
 \end{proof}
 
@@ -1030,7 +1030,7 @@ a common dilation space.
     Here the partial trace is over the first two tensor factors
     $\C^d\otimes\C^{d'}$ and retains the final factor $\C^{d'}$,
     \begin{tnmath}
-        \[ T(\rho) = \tn{ \cap & & | \\ | & U & \\ | & \rho & \varphi : gate, green, down=none \\ | & | & \varphi^\dagger : gate, green, up=none \\ | & U^\dagger & \\ \cup & & | } , \]
+        \[ T(\rho) = \tn[trace=y_1]{ U & \\ \rho & \varphi : gate, green, down=none \\ | & \varphi^\dagger : gate, green, up=none \\ U^\dagger & } , \]
     \end{tnmath}
     where the line on the left is the space $\C^d\otimes\C^{d'}$ and the line of
     $\varphi$ is $\C^{d'}\otimes\C^{d'}$. This is
@@ -1133,7 +1133,7 @@ a common dilation space.
     For arbitrary matrices $U$ on $S\otimes E$ and $X$ on $S$,
     $\tr_E[U\mathcal I_a(X)U^\dagger]=\sum_bK_bXK_b^\dagger$,
     \begin{tnmath}
-        \[ \tn{ K : right=b } = \tn{ | & | : up=b \\ U & \\ | & a } \qquad\qquad \tn{ | & \cap & \\ U & & | \\ X & a & | \\ | & a^\dagger & | \\ U^\dagger & & | \\ | & \cup & } = \tn{ K : right=@b \\ X \\ K^\dagger : right=@b } . \]
+        \[ \tn{ K : right=b } = \tn{ | & | : up=b \\ U & \\ | & a } \qquad\qquad \tn[trace=y_2]{ U & \\ X & a \\ | & a^\dagger \\ U^\dagger & } = \tn{ K : right=@b \\ X \\ K^\dagger : right=@b } . \]
     \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
@@ -1287,7 +1287,7 @@ a common dilation space.
     The remaining trace over $F$ gives~(\ref{eq:representations_deferred_environment}).
     Both sides are the picture
     \begin{tnmath}
-        \[ \tn{ \cap & & | & \cap & \\ | & | & V : gate, violet, wide=2 & & | \\ | & Y & & \tau & | \\ | & | & V^\dagger : gate, violet, wide=2 & & | \\ \cup & & | & \cup & } , \]
+        \[ \tn[trace=y_{1,3}]{ | & V : gate, violet, wide=2 & \\ Y & & \tau \\ | & V^\dagger : gate, violet, wide=2 & } , \]
     \end{tnmath}
     where the line $E$ is closed on the left and the line $F$ on the right.
 \end{proof}
@@ -1317,7 +1317,7 @@ a common dilation space.
     $(X\otimes\sigma)\otimes\tau$ to
     $[U(X\otimes\sigma)U^\dagger]\otimes\tau$,
     \begin{tnmath}
-        \[ \tn{ \cap & & | & \cap & \\ | & | & V : gate, violet, wide=2 & & | \\ | & U & & | & | \\ | & \sigma & X & \tau & | \\ | & U^\dagger & & | & | \\ | & | & V^\dagger : gate, violet, wide=2 & & | \\ \cup & & | & \cup & } . \]
+        \[ \tn[trace=y_{1,3}]{ | & V : gate, violet, wide=2 & \\ U & & | \\ \sigma & X & \tau \\ U^\dagger & & | \\ | & V^\dagger : gate, violet, wide=2 & } . \]
     \end{tnmath}
     Apply Theorem~\ref{thm:deferred_correlated_environment} to the first
     factor. Unitarity is preserved by tensoring with an identity, by the
@@ -1412,7 +1412,7 @@ a common dilation space.
     \end{align}
     that is, the effect stands on the line of the environment,
     \begin{tnmath}
-        \[ T(\rho) = \tn{ | & \cap & \\ V & & | \\ \rho & & | \\ V^\dagger & & | \\ | & \cup & } \qquad\qquad T_i(\rho) = \tn{ | & \cap & \\ | & P_i & | \\ V & & | \\ \rho & & | \\ V^\dagger & & | \\ | & \cup & } . \]
+        \[ T(\rho) = \tn[trace=y_2]{ V & \\ \rho & \\ V^\dagger & } \qquad\qquad T_i(\rho) = \tn[trace=y_2]{ | & P_i \\ V & \\ \rho & \\ V^\dagger & } . \]
     \end{tnmath}
     If $k_i$ is the Kraus rank, equivalently the Choi rank, of $T_i$, then
     $k_i\leq\rank(P_i)$.
@@ -1472,7 +1472,7 @@ a common dilation space.
         \label{eq:representations_environment_induced_instruments}
     \end{align}
     \begin{tnmath}
-        \[ T_i(\rho) = \tn{ \cap & & | \\ | & P_i & | \\ | & U & \\ | & \rho & \varphi \\ | & | & \varphi^\dagger \\ | & U^\dagger & \\ \cup & & | } \]
+        \[ T_i(\rho) = \tn[trace=y_1]{ P_i & | \\ U & \\ \rho & \varphi \\ | & \varphi^\dagger \\ U^\dagger & } \]
     \end{tnmath}
     for every $i$ and $\rho$. Moreover, the Kraus rank $k_i$ of $T_i$
     satisfies $k_i\leq\rank(P_i)$. This is

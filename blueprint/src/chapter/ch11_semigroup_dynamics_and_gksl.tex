@@ -52,7 +52,7 @@
     \label{thm:expSemigroupCLM_zero_ch12}
     \lean{expSemigroupCLM_zero}\leanok
     \uses{def:exp_semigroup_ch12}
-    The continuous-linear-map exponential satisfies $e^{0L} = \Id$.
+    The semigroup satisfies $e^{0L} = \Id$.
 \end{theorem}
 
 \begin{proof}
@@ -113,19 +113,18 @@
     Since $[0,\infty)$ has unique differentials at~$0$, $L = L'$.
 \end{proof}
 
-\begin{theorem}[CLM and linear-map forms coincide]
+\begin{theorem}[The norm does not enter the exponential]
     \label{thm:expSemigroup_toCLM_ch12}
     \lean{expSemigroup_toCLM}\leanok
     \uses{def:exp_semigroup_ch12}
-    The linear-map exponential semigroup and the continuous-linear-map
-    exponential semigroup agree under the canonical identification of
-    endomorphisms with continuous linear endomorphisms.
+    On a finite-dimensional space every endomorphism is continuous, and $e^{tL}$ is
+    the same whether $L$ is taken in the algebra of all endomorphisms or in the
+    Banach algebra of continuous ones.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    This is a direct unpacking of the definition of the linear-map
-    exponential semigroup.
+    The first exponential is defined by the second.
 \end{proof}
 
 \begin{theorem}[Pointwise derivative formula]
@@ -390,7 +389,7 @@ integral over $0\leq s_2\leq s_1\leq t$ of the product with two insertions
     \label{thm:norm_dysonRemainder_le_ch12}
     \lean{norm_dysonRemainder_le}\leanok
     \uses{thm:duhamel_formula_ch12, thm:norm_dysonTerm_le_ch12}
-    For $s \in [0,t]$, $M = \sup_{u \in [0,t]}\|e^{uL}\|$,
+    For $s \in [0,t]$, $T'_s = e^{sL'}$, $M = \sup_{u \in [0,t]}\|e^{uL}\|$,
     and $M' = \sup_{u \in [0,t]}\|e^{uL'}\|$,
     \begin{align}
         \bigl\|T'_s - \textstyle\sum_{n < N}\widetilde{T}^{(n)}_s\bigr\|

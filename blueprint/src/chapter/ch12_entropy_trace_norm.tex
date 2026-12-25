@@ -412,7 +412,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     $B=\tr_{\mathrm{sys}}[(A\otimes I)P]$.
     With the system on the left, the reference on the right and time upwards,
     \begin{tnmath}
-        \[ B = \tn{ \cap & & | \\ | & A & | \\ | & P : wide=2 & \\ \cup & & | }\,. \]
+        \[ B = \tn[trace=y_1]{ A & | \\ P : wide=2 & }\,. \]
     \end{tnmath}
 \end{definition}
 
@@ -1059,7 +1059,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \end{align}
     In pictures, with time upwards,
     \begin{tnmath}
-        \[ T'_Y(X) = \tn{ | & \cap & \\ Y & X & | \\ | & \cup & }\,. \]
+        \[ T'_Y(X) = \tn[trace=y_2]{ Y & X }\,. \]
     \end{tnmath}
 \end{definition}
 
@@ -1086,7 +1086,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     so both sides equal $D^{-1}Y_{ab}\,\delta_{ij}$.
     Without the factor $1/D$, and with a bent line for $\sum_i\ket{ii}$, the computation is
     \begin{tnmath}
-        \[ \tn{ | & \cap & & | \\ Y & | & \cup & \\ | & | & \cap & \\ | & \cup & & | } = \tn{ Y & | }\,. \]
+        \[ \tn[trace=y_2]{ Y & \cup & \\ | & \cap & } = \tn{ Y & | }\,. \]
     \end{tnmath}
 \end{proof}
 
@@ -4497,7 +4497,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     $F_i=E_i-p_i I$, also after tensoring with the identity.
     For the pure outer product, with $v=\sum_a\ket a\otimes B\ket a$ and with $\sum_a\ket{aa}$ drawn as a bent line, the line can be pulled straight:
     \begin{tnmath}
-        \[ L_{\lvert v\rangle\langle v\rvert}(F_i) = \tn{ \cap & & | \\ | & F_i & B \\ | & \cup & \\ | & \cap & \\ | & | & B^\dagger \\ \cup & & | } = \tn{ B \\ F_i^{\mathsf T} \\ B^\dagger }\,. \]
+        \[ L_{\lvert v\rangle\langle v\rvert}(F_i) = \tn[trace=y_1]{ F_i & B \\ \cup & \\ \cap & \\ | & B^\dagger } = \tn{ B \\ F_i^{\mathsf T} \\ B^\dagger }\,. \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
@@ -4724,7 +4724,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     reference marginal need be invertible or normalized.
     In pictures,
     \begin{tnmath}
-        \[ Y = \tn{ \cap & & | \\ | & \rho : wide=2 & \\ | & F & | \\ \cup & & | }\,. \]
+        \[ Y = \tn[trace=y_1]{ \rho : wide=2 & \\ F & | }\,. \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
@@ -5292,7 +5292,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     conventions are those of \cite[Sections~2.3 and 3.3]{Watrous2018TheoryQuantumInformation}.
     In pictures, with the reference on the right,
     \begin{tnmath}
-        \[ (R_C\otimes\operatorname{id})(\rho) = \tn{ | & \cap & & | \\ C & | & \rho : wide=2 & \\ | & \cup & & | }\,. \]
+        \[ (R_C\otimes\operatorname{id})(\rho) = \tn[trace=y_2]{ C & \rho : wide=2 & }\,. \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
@@ -6890,7 +6890,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     family in \cite[Equations~(5)--(6)]{DattaHolevoSuhov2004TransposeDepolarizing}.
     With time upwards, and with a transpose drawn by bending the two ends of $A$, the two terms differ only at the lower ends:
     \begin{tnmath}
-        \[ T_+(A) = q\;\tn{ | & \cap & \\ | & A & | \\ | & \cup & } \;+\; q\;\tn{ | & \cap & \\ | & A & | \\ \cup & & | }\,. \]
+        \[ T_+(A) = q\;\tn[trace=y_2]{ | & A } \;+\; q\;\tn{ | & \cap & \\ | & A & | \\ \cup & & | }\,. \]
     \end{tnmath}
 \end{definition}
 
@@ -7054,7 +7054,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \cite[Equations~(5)--(6)]{DattaHolevoSuhov2004TransposeDepolarizing}.
     In pictures,
     \begin{tnmath}
-        \[ T_-(A) = q\;\tn{ | & \cap & \\ | & A & | \\ | & \cup & } \;-\; q\;\tn{ | & \cap & \\ | & A & | \\ \cup & & | }\,. \]
+        \[ T_-(A) = q\;\tn[trace=y_2]{ | & A } \;-\; q\;\tn{ | & \cap & \\ | & A & | \\ \cup & & | }\,. \]
     \end{tnmath}
 \end{definition}
 
@@ -7173,7 +7173,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     and $I+F$ is positive semidefinite.
     When the two lines of $F$ are closed they form a single loop:
     \begin{tnmath}
-        \[ \tr(F) = \tn[trace=y]{ \times & } = \tn{ \cap & \\ \cup & } = d\,. \]
+        \[ \tr(F) = \tn[trace=y]{ \times & } = \tn[trace=y]{ | \\ | } = d\,. \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok

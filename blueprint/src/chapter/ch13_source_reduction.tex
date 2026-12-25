@@ -273,7 +273,7 @@ These calculations give the source and error estimates used in
     \end{align}
     With $P$ on the left and $E$ on the right, these are
     \begin{tnmath}
-        \[ v_G = \tn[up={P,E}]{ K & \\ \Pi_G(n) & \\ \psi & }\,,\qquad \rho_G = \tn[up=P,down=P]{ | & \cap & \\ K & & | \\ \Pi_G(n) & & | \\ \psi & & | \\ \bar\psi & & | \\ \Pi_G(n)^\dagger & & | \\ K^\dagger & & | \\ | & \cup & }\,. \]
+        \[ v_G = \tn[up={P,E}]{ K & \\ \Pi_G(n) & \\ \psi & }\,,\qquad \rho_G = \tn[trace=y_2, up=P,down=P]{ K & \\ \Pi_G(n) & \\ \psi & \\ \bar\psi & \\ \Pi_G(n)^\dagger & \\ K^\dagger & }\,. \]
     \end{tnmath}
     For arbitrary gate families,
     $\lVert v_H-v_G\rVert\leq\lVert\Pi_H(n)-\Pi_G(n)\rVert$.
@@ -393,7 +393,7 @@ These calculations give the source and error estimates used in
     \uses{thm:reduction_pure_error}
     The partial trace closes the wire of $\Xi$ on itself,
     \begin{tnmath}
-        \[ \Tr_E|\Omega\otimes\Xi\rangle\langle\Omega\otimes\Xi| = \tn{ | & \cap & \\ \Omega & \Xi & | \\ \bar\Omega & \bar\Xi & | \\ | & \cup & } = \tn{ \bar\Xi \\ \Xi }\;\cdot\;\tn{ \Omega \\ \bar\Omega }\,, \]
+        \[ \Tr_E|\Omega\otimes\Xi\rangle\langle\Omega\otimes\Xi| = \tn[trace=y_2]{ \Omega & \Xi \\ \bar\Omega & \bar\Xi } = \tn{ \bar\Xi \\ \Xi }\;\cdot\;\tn{ \Omega \\ \bar\Omega }\,, \]
     \end{tnmath}
     which is the first identity. Its difference from $|\Omega\rangle\langle\Omega|$ has
     trace norm $1-\lVert\Xi\rVert^2$. Both joint vectors have norm at

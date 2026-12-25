@@ -44,7 +44,7 @@ $C^*C=(PC)^*(PC)+((I-P)C)^*((I-P)C)$.
 Taking entrywise complex conjugates gives the complementary-marginal identity.
 In pictures, the mixed terms vanish because the two projections meet on the loop:
 \begin{tnmath}
-    \[ \tn{ \cap & & | \\ | & P & | \\ | & \psi & \\ | & \bar\psi : down & \\ | & I-P & | \\ \cup & & | } = \tn{ \cap & & | \\ | & I-P & | \\ | & P & | \\ | & \psi & \\ | & \bar\psi : down & \\ \cup & & | } = 0\,. \]
+    \[ \tn[trace=y_1]{ P & | \\ \psi & \\ \bar\psi : down & \\ I-P & | } = \tn[trace=y_1]{ I-P & | \\ P & | \\ \psi & \\ \bar\psi : down & } = 0\,. \]
 \end{tnmath}
 \end{proof}
 
@@ -71,7 +71,7 @@ The norm identity follows by expanding the squared difference of two unit vector
 the inequality uses $0<z\le1$.
 In pictures, the first marginal is
 \begin{tnmath}
-    \[ z^{-1}\;\tn{ P_E & \cap & \\ \psi & & | \\ \bar\psi : down & & | \\ P_E & \cup & } = z^{-1}\;\tn{ P_E \\ \rho_A \\ P_E }\,. \]
+    \[ z^{-1}\;\tn[trace=y_2]{ P_E & | \\ \psi & \\ \bar\psi : down & \\ P_E & | } = z^{-1}\;\tn{ P_E \\ \rho_A \\ P_E }\,. \]
 \end{tnmath}
 \end{proof}
 

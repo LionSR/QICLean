@@ -430,7 +430,7 @@ matrix-product vectors cites it across the chapter boundary.
     for every $A\in\MN{D}$. For a matrix $A$ on
     $\C^{m_k}\otimes\C^{d_k}$, the operator in the block $k$ is
     \begin{tnmath}
-        \[ \Id_{m_k}\otimes\tr_{m_k}\!\left((\sigma_k\otimes\Id_{d_k})A\right) = \tn{ | & \cap & & | \\ | & | & \sigma_k & | \\ | & | & A & \\ | & \cup & & | } . \]
+        \[ \Id_{m_k}\otimes\tr_{m_k}\!\left((\sigma_k\otimes\Id_{d_k})A\right) = \tn[trace=y_2]{ | & \sigma_k & | \\ | & A & } . \]
     \end{tnmath}
     This is the full-support
     conditional-expectation step in the proof of
@@ -478,7 +478,7 @@ matrix-product vectors cites it across the chapter boundary.
     \end{align}
     For a matrix $B$ on $\C^{m_k}\otimes\C^{d_k}$, the operator in the block $k$ is
     \begin{tnmath}
-        \[ \sigma_k\otimes\tr_{m_k}(B) = \tn{ | & \cap & & | \\ \sigma_k & | & B & \\ | & \cup & & | } . \]
+        \[ \sigma_k\otimes\tr_{m_k}(B) = \tn[trace=y_2]{ \sigma_k & B & } . \]
     \end{tnmath}
     Consequently,
     \begin{align}
@@ -505,7 +505,7 @@ matrix-product vectors cites it across the chapter boundary.
     \end{align}
     because both sides are the trace over $\C^{d_k}$ of
     \begin{tnmath}
-        \[ \tn{ \cap & & | \\ | & B & \\ \cup & & | } \cdot \tn{ \cap & & | \\ | & \sigma_k & | \\ | & A & \\ \cup & & | } . \]
+        \[ \tn[trace=y_1]{ B & } \cdot \tn[trace=y_1]{ \sigma_k & | \\ A & } . \]
     \end{tnmath}
     Summing over the diagonal summands and applying the unitary change of
     basis proves (\ref{eq:spectral_ds_density_projection}) by

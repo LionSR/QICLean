@@ -178,7 +178,7 @@ the same reason.
     Both sides are the same contraction, in which the line of $H_R$ is closed
     after or before the one of $H_L$:
     \begin{tnmath}
-        \[ \tn[trace=y]{ M & | \\ \rho & } = \tr\Bigl(M\cdot \tn{ | & \cap & \\ \rho & & | \\ | & \cup & }\Bigr) . \]
+        \[ \tn[trace=y]{ M & | \\ \rho & } = \tr\Bigl(M\cdot \tn[trace=y_2]{ \rho & }\Bigr) . \]
     \end{tnmath}
 \end{proof}
 
@@ -224,7 +224,7 @@ the same reason.
     \end{align}
     which is
     \begin{tnmath}
-        \[ \tn[trace=y]{ | & M \\ \rho & } = \tr\Bigl(M\cdot \tn{ \cap & & | \\ | & \rho & \\ \cup & & | }\Bigr) . \]
+        \[ \tn[trace=y]{ | & M \\ \rho & } = \tr\Bigl(M\cdot \tn[trace=y_1]{ \rho & }\Bigr) . \]
     \end{tnmath}
 \end{proof}
 
@@ -286,7 +286,7 @@ the same reason.
     For an operator $\rho$ on $H_L\otimes H_R$, define
     $(\tr_L\rho)_{r,s}:=\sum_l\rho_{(l,r),(l,s)}$,
     \begin{tnmath}
-        \[ \tr_L\rho = \tn{ \cap & & | : up=r \\ | & \rho & \\ \cup & & | : down=s } . \]
+        \[ \tr_L\rho = \tn[trace=y_1, up=r, down=s]{ \rho & } . \]
     \end{tnmath}
 \end{definition}
 
@@ -358,7 +358,7 @@ the same reason.
     For square matrices $X$ on $A$ and $Y$ on $B$,
     $\tr_{A}(X\otimes Y)=\tr(X)Y$.
     \begin{tnmath}
-        \[ \tn{ \cap & & | \\ | & X & Y \\ \cup & & | } = \tn[trace=y]{ X }\; \tn{ Y } \]
+        \[ \tn[trace=y_1]{ X & Y } = \tn[trace=y]{ X }\; \tn{ Y } \]
     \end{tnmath}
 \end{theorem}
 \begin{proof}
@@ -406,7 +406,7 @@ the same reason.
         \notag
     \end{align}
     \begin{tnmath}
-        \[ E(A) = \frac1m\; \tn{ | & \cap & & | \\ | & | & A : gate, yellow, wide=2 & \\ | & \cup & & | } \]
+        \[ E(A) = \frac1m\; \tn[trace=y_2]{ | & A : gate, yellow, wide=2 & } \]
     \end{tnmath}
     is trace-preserving and completely positive. It is a conditional
     expectation onto the unital $*$-subalgebra
@@ -1314,7 +1314,7 @@ spaces.
         \notag
     \end{align}
     \begin{tnmath}
-        \[ \tr_B(X) = \tn{ | : up=i & \cap & \\ X : wide=2 & & | \\ | : down=j & \cup & } \]
+        \[ \tr_B(X) = \tn[trace=y_2, up=i, down=j]{ X : wide=2 & } \]
     \end{tnmath}
     After the retained and discarded subspins have been regrouped as
     $A\otimes B$, this is the partial-trace ingredient of the maps
@@ -1330,7 +1330,7 @@ spaces.
     For square matrices $X$ on $A$ and $Y$ on $B$,
     $\tr_B(X\otimes Y)=\tr(Y)X$.
     \begin{tnmath}
-        \[ \tn{ | & \cap & \\ X & Y & | \\ | & \cup & } = \tn{ X }\; \tn[trace=y]{ Y } \]
+        \[ \tn[trace=y_2]{ X & Y } = \tn{ X }\; \tn[trace=y]{ Y } \]
     \end{tnmath}
 \end{theorem}
 \begin{proof}

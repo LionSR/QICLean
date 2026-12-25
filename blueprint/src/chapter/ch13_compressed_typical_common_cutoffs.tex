@@ -750,7 +750,7 @@ Embedding the selected coordinate space by $J_E$ takes $\chi$ to
 $\psi$. With $X$, $B$ and $(X\cup B)^c$ from left to right, $J_E$ moves
 around the left loop and $J_E^*J_E=I$:
 \begin{tnmath}
-    \[ \operatorname{Tr}_{B^c}|\psi\rangle\langle\psi| = \tn{ \cap & & | & \cap & \\ | & J_E & | & | & | \\ | & \chi : wide=3 & & & | \\ | & \bar\chi : wide=3 & & & | \\ | & J_E^* & | & | & | \\ \cup & & | & \cup & } = \tn{ \cap & & | & \cap & \\ | & \chi : wide=3 & & & | \\ | & \bar\chi : wide=3 & & & | \\ | & J_E^* & | & | & | \\ | & J_E & | & | & | \\ \cup & & | & \cup & } = \tn{ \cap & & | & \cap & \\ | & \chi : wide=3 & & & | \\ | & \bar\chi : wide=3 & & & | \\ \cup & & | & \cup & }\,. \]
+    \[ \operatorname{Tr}_{B^c}|\psi\rangle\langle\psi| = \tn[trace=y_{1,3}]{ J_E & | & | \\ \chi : wide=3 & & \\ \bar\chi : wide=3 & & \\ J_E^* & | & | } = \tn[trace=y_{1,3}]{ \chi : wide=3 & & \\ \bar\chi : wide=3 & & \\ J_E^* & | & | \\ J_E & | & | } = \tn[trace=y_{1,3}]{ \chi : wide=3 & & \\ \bar\chi : wide=3 & & }\,. \]
 \end{tnmath}
 The last picture is the marginal of $\tau$.
 \end{proof}
@@ -1189,7 +1189,7 @@ expectation in the corresponding pure-state matrix. With the copies of
 $B^c$ on the left wire, those of $B$ on the right one, and
 $P=P^{\mathrm{reg}}_B(a)$,
 \begin{tnmath}
-    \[ \bigl\|(I-P_B(a))\psi^{\otimes k}\bigr\|^2 = \tn{ \bar\psi^{\otimes k} : wide=2 & \\ | & I-P \\ \psi^{\otimes k} : wide=2 & } = \tn[trace=y]{ I-P \\ \rho_B^{\otimes k} }\,,\qquad \rho_B = \tn{ \cap & & | \\ | & \psi : wide=2 & \\ | & \bar\psi : wide=2 & \\ \cup & & | }\,. \]
+    \[ \bigl\|(I-P_B(a))\psi^{\otimes k}\bigr\|^2 = \tn{ \bar\psi^{\otimes k} : wide=2 & \\ | & I-P \\ \psi^{\otimes k} : wide=2 & } = \tn[trace=y]{ I-P \\ \rho_B^{\otimes k} }\,,\qquad \rho_B = \tn[trace=y_1]{ \psi : wide=2 & \\ \bar\psi : wide=2 & }\,. \]
 \end{tnmath}
 \end{proof}
 

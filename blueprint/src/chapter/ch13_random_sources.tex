@@ -329,8 +329,8 @@ Hilbert--Schmidt square.
     Pair the reduced matrix with a physical test contraction $M$. In the pictures the
     physical space is on the left and the discard space on the right:
     \begin{tnmath}
-        \[ \Tr_{\mathrm{discard}}(KZ\widetilde K^\dagger) = \tn{ | & \cap & \\ K & & | \\ Z & & | \\ \widetilde K^\dagger & & | \\ | & \cup & }\,, \]
-        \[ \tr\bigl(M\Tr_{\mathrm{discard}}(KZ\widetilde K^\dagger)\bigr) = \tn{ \cap & & \cap & \\ | & M & | & | \\ | & K & & | \\ | & Z & & | \\ | & \widetilde K^\dagger & & | \\ \cup & & \cup & } = \tr\bigl(\widetilde K^\dagger(M\otimes\Id)K\,Z\bigr)\,. \]
+        \[ \Tr_{\mathrm{discard}}(KZ\widetilde K^\dagger) = \tn[trace=y_2]{ K & \\ Z & \\ \widetilde K^\dagger & }\,, \]
+        \[ \tr\bigl(M\Tr_{\mathrm{discard}}(KZ\widetilde K^\dagger)\bigr) = \tn[trace=y]{ M & | \\ K & \\ Z & \\ \widetilde K^\dagger & } = \tr\bigl(\widetilde K^\dagger(M\otimes\Id)K\,Z\bigr)\,. \]
     \end{tnmath}
     The operator norm of $\widetilde K^\dagger(M\otimes\Id)K$ is at most one,
     since tensoring with the identity preserves that norm bound.
@@ -359,7 +359,7 @@ Hilbert--Schmidt square.
     $B^\dagger B=\sum_\omega K_\omega^\dagger K_\omega=1$, so it is a contraction, and
     with $\omega$ on the closed wire
     \begin{tnmath}
-        \[ \sum_\omega K_\omega XK_\omega^\dagger = \tn{ | & \cap & \\ B & & | \\ X : gate, wide=2, up*1, down*1 & & | \\ B^\dagger & & | \\ | & \cup & }\,. \]
+        \[ \sum_\omega K_\omega XK_\omega^\dagger = \tn[trace=y_2]{ B & \\ X : gate, wide=2, up*1, down*1 & \\ B^\dagger & }\,. \]
     \end{tnmath}
     Theorem~\ref{thm:random_exterior_contraction} applies with $K=\widetilde K=B$.
 \end{proof}
@@ -563,7 +563,7 @@ Hilbert--Schmidt square.
 \begin{proof}\leanok
     Exchanging the two tensor factors turns the left partial trace into the right one:
     \begin{tnmath}
-        \[ \operatorname{tr}_{\mathcal A}X = \tn{ \cap & & | \\ | & X & \\ \cup & & | } = \tn{ | & \cap & \\ \times & & | \\ X & & | \\ \times & & | \\ | & \cup & }\,. \]
+        \[ \operatorname{tr}_{\mathcal A}X = \tn[trace=y_1]{ X & } = \tn[trace=y_2]{ \times & \\ X & \\ \times & }\,. \]
     \end{tnmath}
     The exchange conjugates $X$ by a coordinate permutation, which preserves the
     trace norm.

@@ -177,7 +177,7 @@ means using $K=I\setminus Q$.
         \tndeclare{S}{gate, green}
     \end{tntensors}
     \begin{tnmath}
-        \[ E_K^{\mathcal K}(B) = q^{-|Q|}\;\tn{ | & | & \cap & & | \\ B & & & | & | \\ | & | & \cup & & | }\,. \]
+        \[ E_K^{\mathcal K}(B) = q^{-|Q|}\;\tn[trace=y_3]{ B & & & | }\,. \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}
@@ -212,7 +212,7 @@ means using $K=I\setminus Q$.
         thm:sites_region_expectation}
     With the lines of $K$, $Q$ and the spectator in this order, the loop over $Q$ touches only $A$:
     \begin{tnmath}
-        \[ E_K^{\mathcal K}(A\otimes S) = q^{-|Q|}\;\tn{ | & \cap & & | & | \\ A & & | & | & S \\ | & \cup & & | & | }\,. \]
+        \[ E_K^{\mathcal K}(A\otimes S) = q^{-|Q|}\;\tn[trace=y_2]{ A & & | & S }\,. \]
     \end{tnmath}
     By Lemma~\ref{thm:qc_spectator_blocks}, the $(a,b)$ block of $A\otimes S$ is $S_{ab}A$, so linearity of $E_K$
     gives $E_K(S_{ab}A)=S_{ab}E_K(A)$, proving~(\ref{eq:qc_spectator_tensor}).

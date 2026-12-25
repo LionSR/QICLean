@@ -51,9 +51,9 @@ The coordinate sets may be empty, and no normalization is imposed on $\Omega$.
   Reindexing the finite sum defining the partial trace proves the equality.
   In pictures, with $Q$, $Y$ and $(Q\cup Y)^c$ from left to right,
   \begin{tnmath}
-    \[ \rho_Q = \tn{ | & \cap : wide=4 & & & \\ \psi & & & | & | \\ \bar\psi : down & & & | & | \\ | & \cup : wide=4 & & & }\,, \qquad
-       \rho_Y = \tn{ \cap & & | & \cap & \\ | & \psi & & & | \\ | & \bar\psi : down & & & | \\ \cup & & | & \cup & }\,, \qquad
-       \rho_{(Q\cup Y)^c} = \tn{ \cap : wide=4 & & & & | \\ | & | & \psi & & \\ | & | & \bar\psi : down & & \\ \cup : wide=4 & & & & | }\,. \]
+    \[ \rho_Q = \tn[trace=y_{2,3}]{ \psi & & \\ \bar\psi : down & & }\,, \qquad
+       \rho_Y = \tn[trace=y_{1,3}]{ \psi & & \\ \bar\psi : down & & }\,, \qquad
+       \rho_{(Q\cup Y)^c} = \tn[trace=y_{1,2}]{ \psi & & \\ \bar\psi : down & & }\,. \]
   \end{tnmath}
 \end{proof}
 

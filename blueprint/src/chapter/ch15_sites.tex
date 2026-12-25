@@ -982,7 +982,7 @@ $D$. This section places a matrix between two such systems.
     for one local dimension.
     With $D$ on the first wire, the sites outside $D$ are traced out and replaced by the identity:
     \begin{tnmath}
-        \[ E_D(A) = \frac1c\;\tn{ | & \cap & & | \\ A : wide=2 & & | & | \\ | & \cup & & | }\,. \]
+        \[ E_D(A) = \frac1c\;\tn[trace=y_2]{ A : wide=2 & & | }\,. \]
     \end{tnmath}
 \end{definition}
 
@@ -1042,7 +1042,7 @@ $D$. This section places a matrix between two such systems.
     The relation $E_D(BAC)=B\,E_D(A)\,C$ is visible in the picture, since $B$ and $C$ act on the first
     wire only:
     \begin{tnmath}
-        \[ \frac1c\;\tn{ | & \cap & & | \\ B & | & | & | \\ A : wide=2 & & | & | \\ C & | & | & | \\ | & \cup & & | } = \frac1c\;\tn{ B & & & | \\ | & \cap & & | \\ A : wide=2 & & | & | \\ | & \cup & & | \\ C & & & | }\,. \]
+        \[ \frac1c\;\tn[trace=y_2]{ B & | & | \\ A : wide=2 & & | \\ C & | & | } = \frac1c\;\tn{ B & & & | \\ | & \cap & & | \\ A : wide=2 & & | & | \\ | & \cup & & | \\ C & & & | }\,. \]
     \end{tnmath}
 \end{proof}
 
@@ -1251,7 +1251,7 @@ $D$. This section places a matrix between two such systems.
     Neither the vector nor its regional state is required to be normalized.
     With $D$ on the left wire and $D^c$ in the loop,
     \begin{tnmath}
-        \[ \rho_D = \tn{ | & \cap & \\ \psi & & | \\ \bar\psi : down & & | \\ | & \cup & }\,. \]
+        \[ \rho_D = \tn[trace=y_2]{ \psi & \\ \bar\psi : down & }\,. \]
     \end{tnmath}
 \end{definition}
 
@@ -1293,7 +1293,7 @@ $D$. This section places a matrix between two such systems.
     regional state on $B\cup C$ equals $\rho_B$.
     The first and the last statement are
     \begin{tnmath}
-        \[ \tn{ A\otimes K : gate, red, wide=2 & } = \tn{ A & | \\ | & K }\,, \qquad\qquad \tn{ | & \cap & \\ \rho_{BC} : gate, green, wide=2 & & | \\ | & \cup & } = \tn{ \rho_B }\,. \]
+        \[ \tn{ A\otimes K : gate, red, wide=2 & } = \tn{ A & | \\ | & K }\,, \qquad\qquad \tn[trace=y_2]{ \rho_{BC} : gate, green, wide=2 & } = \tn{ \rho_B }\,. \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}
@@ -1383,7 +1383,7 @@ $D$. This section places a matrix between two such systems.
     $\operatorname{Tr}_P(\ketbra{\psi}{\psi})=A$.
     With $B$ on the left wire and $P$ in the loop,
     \begin{tnmath}
-        \[ \tn{ | & \cap & \\ \psi & & | \\ \bar\psi : down & & | \\ | & \cup & } = \tn{ A : green }\,. \]
+        \[ \tn[trace=y_2]{ \psi & \\ \bar\psi : down & } = \tn{ A : green }\,. \]
     \end{tnmath}
 \end{theorem}
 \begin{proof}

@@ -140,7 +140,7 @@ and $(s\otimes e)\otimes(X\otimes Y)$ for the column operator.
     $\operatorname{tr}_Y(B-A)\ge0$ whenever $B-A\ge0$.
     In pictures, $T$ is moved along the loop:
     \begin{tnmath}
-        \[ \tn{ | & \cap & \\ A & & | \\ | & T & | \\ | & \cup & } = \tn{ | & \cap & \\ | & T & | \\ A & & | \\ | & \cup & }\,. \]
+        \[ \tn[trace=y_2]{ A & \\ | & T } = \tn[trace=y_2]{ | & T \\ A & }\,. \]
     \end{tnmath}
 \end{proof}
 
@@ -168,7 +168,7 @@ and $(s\otimes e)\otimes(X\otimes Y)$ for the column operator.
     This proves the inequality without requiring $A$ to commute with $K$.
     In pictures, the first identity is
     \begin{tnmath}
-        \[ \tn{ | & \cap & \\ | & T & | \\ A & & | \\ | & T & | \\ | & \cup & } = \tn{ | & \cap & \\ | & T & | \\ | & T & | \\ A & & | \\ | & \cup & } = \tn{ | & \cap & \\ | & T & | \\ A & & | \\ | & \cup & }\,. \]
+        \[ \tn[trace=y_2]{ | & T \\ A & \\ | & T } = \tn[trace=y_2]{ | & T \\ | & T \\ A & } = \tn[trace=y_2]{ | & T \\ A & }\,. \]
     \end{tnmath}
 \end{proof}
 
@@ -183,7 +183,7 @@ and $(s\otimes e)\otimes(X\otimes Y)$ for the column operator.
     \end{align}
     In pictures,
     \begin{tnmath}
-        \[ M_X = \tn{ | & \cap & \\ | & T & | \\ \rho & & | \\ Q & & | \\ | & \cup & }\,. \]
+        \[ M_X = \tn[trace=y_2]{ | & T \\ \rho & \\ Q & }\,. \]
     \end{tnmath}
 \end{definition}
 

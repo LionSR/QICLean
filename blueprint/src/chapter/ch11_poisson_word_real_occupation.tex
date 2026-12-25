@@ -44,7 +44,7 @@ Dominate $f$ by the integrable constant $C$ under the probability
 measure.  For measurability, expand its nonnegative expectation into
 \begin{align*}
  \sum_{u\in\mathcal W_I}
- \operatorname{weight}(I,\max(s,0),|u|)f(u).
+ e^{-|I|s_+}\,\frac{s_+^{|u|}}{|u|!}\,f(u),\qquad s_+=\max(s,0).
 \end{align*}
 Each atomic time weight is continuous, so this countable nonnegative
 sum is measurable.  Its finite value converts to the real expectation.
@@ -93,9 +93,8 @@ Every inner word expectation and the outer time integrand are integrable.
 \uses{cor:poisson_word_insertion_prefix}
 Pointwise, the marked-prefix sum lies between zero and $C|w|$.
 Lemma~\ref{lem:poisson_word_real_length} proves its integrability.
-Apply the nonnegative prefix identity to $\operatorname{ofReal}\circ F$.
-Finite-sum compatibility and the integrability of both sides justify
-conversion to the asserted real equality.
+Apply the prefix identity for nonnegative functions to $F$. Both sides are
+finite, so this is the asserted equality of real numbers.
 \end{proof}
 
 \begin{theorem}[Real retained-prefix expectation]

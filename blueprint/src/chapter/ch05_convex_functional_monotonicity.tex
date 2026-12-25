@@ -42,7 +42,7 @@
         \label{eq:convex_functional_twirl}
     \end{align}
     \begin{tnmath}
-        \[ \frac1{m^2}\sum_{a,b}\; \tn{ | & W_{ab} \\ X & \\ | & W_{ab}^\dagger } = \frac1m\; \tn{ | & \cap & & | \\ X & & | & | \\ | & \cup & & | } \]
+        \[ \frac1{m^2}\sum_{a,b}\; \tn{ | & W_{ab} \\ X & \\ | & W_{ab}^\dagger } = \frac1m\; \tn[trace=y_2]{ X & & | } \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}
@@ -98,7 +98,7 @@
     The lower legs of $U$ are $C$ and $\C^d$, and its upper legs are $\C^{d'}$
     and $\C^r\otimes\C^d$:
     \begin{tnmath}
-        \[ T(X) = \tn{ | & \cap & \\ U & & | \\ \tau & X & | \\ U^\dagger & & | \\ | & \cup & } \]
+        \[ T(X) = \tn[trace=y_2]{ U & \\ \tau & X \\ U^\dagger & } \]
     \end{tnmath}
 \end{theorem}
 \begin{proof}

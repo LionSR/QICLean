@@ -27,7 +27,7 @@ $v$ of Schmidt rank $B$.
     its boundary contraction.
     \begin{tnmath}
         \[ v = \tn[up={\mathcal A,\mathcal S,\mathcal R}]{ | & | & W \\ x & & } \qquad\qquad
-            \operatorname{tr}_{\mathcal A}\lvert x\rangle\langle x\rvert = \tn{ \cap & & | & | \\ | & x & & \\ | & \bar x & & \\ \cup & & | & | } \]
+            \operatorname{tr}_{\mathcal A}\lvert x\rangle\langle x\rvert = \tn[trace=y_1]{ x & & \\ \bar x & & } \]
     \end{tnmath}
 \end{definition}
 
@@ -72,8 +72,8 @@ $v$ of Schmidt rank $B$.
     \leanok
     The first part holds because $W^\dagger W=1$:
     \begin{tnmath}
-        \[ \operatorname{tr}_{\mathcal R}\sigma' = \tn{ | & | & \cap & \\ | & | & W & | \\ \sigma & & & | \\ | & | & W^\dagger & | \\ | & | & \cup & }
-            = \tn{ | & | & \cap & \\ \sigma & & & | \\ | & | & \cup & } = \operatorname{tr}_{\mathbb C^B}\sigma . \]
+        \[ \operatorname{tr}_{\mathcal R}\sigma' = \tn[trace=y_3]{ | & | & W \\ \sigma & & \\ | & | & W^\dagger }
+            = \tn[trace=y_3]{ \sigma & & } = \operatorname{tr}_{\mathbb C^B}\sigma . \]
     \end{tnmath}
     For any matrix $X$,
     $\operatorname{tr}_{\mathcal A}((1\otimes W)X(1\otimes W)^\dagger)

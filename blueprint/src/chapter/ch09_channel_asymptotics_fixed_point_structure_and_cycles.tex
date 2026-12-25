@@ -13,7 +13,7 @@
     If $J$ is nonempty, then the matrix with entries
     $(\tr_J X)_{i,i'}=\sum_{j\in J}X_{(i,j),(i',j)}$ is positive definite:
     \begin{tnmath}
-        \[ \tr_J X = \tn{ | & \cap & \\ X & & | \\ | & \cup & } \]
+        \[ \tr_J X = \tn[trace=y_2]{ X & } \]
     \end{tnmath}
 \end{theorem}
 
@@ -34,7 +34,7 @@
     If $I$ is nonempty, then the matrix with entries
     $(\tr_I X)_{j,j'}=\sum_{i\in I}X_{(i,j),(i,j')}$ is positive definite:
     \begin{tnmath}
-        \[ \tr_I X = \tn{ \cap & & | \\ | & X & \\ \cup & & | } \]
+        \[ \tr_I X = \tn[trace=y_1]{ X & } \]
     \end{tnmath}
 \end{theorem}
 
@@ -62,7 +62,7 @@
     By Theorems~\ref{thm:posdef_partial_trace_left}
     and~\ref{thm:posdef_partial_trace_right},
     \begin{tnmath}
-        \[ \tn{ \cap & & | \\ | & A & B \\ \cup & & | } = \tr(A)B=B>0 , \qquad\qquad \tn{ | & \cap & \\ A & B & | \\ | & \cup & } = \tr(B)A>0 . \]
+        \[ \tn[trace=y_1]{ A & B } = \tr(A)B=B>0 , \qquad\qquad \tn[trace=y_2]{ A & B } = \tr(B)A>0 . \]
     \end{tnmath}
     The first gives $\tr(B)>0$. Rescaling by the positive number
     $\tr(B)^{-1}$ proves $A>0$.

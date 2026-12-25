@@ -36,7 +36,7 @@ partial traces.
         \notag
     \end{align}
     \begin{tnmath}
-        \[ \tr_A(X) = \tn{ \cap & & | : up=i \\ | & X & \\ \cup & & | : down=j } \qquad\qquad \tr_B(X) = \tn{ | : up=i & \cap & \\ X & & | \\ | : down=j & \cup & } \]
+        \[ \tr_A(X) = \tn[trace=y_1, up=i, down=j]{ X & } \qquad\qquad \tr_B(X) = \tn[trace=y_2, up=i, down=j]{ X & } \]
     \end{tnmath}
 \end{definition}
 
@@ -100,7 +100,7 @@ partial traces.
     Both sides equal
     $\sum_{i\in I}\sum_{j\in J}\overline{A_{ij}}B_{ij}$:
     \begin{tnmath}
-        \[ \left\langle U_{I,J}(A),U_{I,J}(B)\right\rangle = \tn{ \cap & \\ | & A^\dagger \\ | & B \\ \cup & } = \tr(A^\dagger B) . \]
+        \[ \left\langle U_{I,J}(A),U_{I,J}(B)\right\rangle = \tn[trace=y]{ A^\dagger \\ B } = \tr(A^\dagger B) . \]
     \end{tnmath}
 \end{proof}
 

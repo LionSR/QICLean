@@ -27,7 +27,7 @@ Section~\ref{sec:app_schwarz_retractions}.
         \label{eq:schwarz_positive_retraction_factor}
     \end{align}
     \begin{tnmath}
-        \[ E(A) = \tn{ | & \cap & & | \\ | & | & \rho & | \\ | & | & A & \\ | & \cup & & | } \]
+        \[ E(A) = \tn[trace=y_2]{ | & \rho & | \\ | & A & } \]
     \end{tnmath}
     This is the one-factor case of
     \cite[Proposition~1.5 and Equation~(1.40)]{Wolf2012Quantum}.
@@ -120,7 +120,7 @@ Section~\ref{sec:app_schwarz_retractions}.
     matrix $\rho_k$. Taking the direct sum and conjugating back proves
     (\ref{eq:schwarz_star_algebra_retraction}).    In the partial trace $\rho_k$ moves around the loop:
     \begin{tnmath}
-        \[ \tr_{m_k}((\rho_k\otimes\Id)A_{kk}) = \tn{ \cap & & | \\ | & \rho_k & | \\ | & A_{kk} & \\ \cup & & | } = \tn{ \cap & & | \\ | & A_{kk} & \\ | & \rho_k & | \\ \cup & & | }
+        \[ \tr_{m_k}((\rho_k\otimes\Id)A_{kk}) = \tn[trace=y_1]{ \rho_k & | \\ A_{kk} & } = \tn[trace=y_1]{ A_{kk} & \\ \rho_k & | }
             = \tr_{m_k}(A_{kk}(\rho_k\otimes\Id)) . \]
     \end{tnmath}
 \end{proof}

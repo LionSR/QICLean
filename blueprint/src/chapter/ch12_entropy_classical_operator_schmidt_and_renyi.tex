@@ -898,7 +898,7 @@ In the pictures each line is a tensor factor and time runs upwards.
     interchanged.
     In pictures, $B^\dagger$ is moved along the loop until it meets $B$:
     \begin{tnmath}
-        \[ \tn{ | & \cap & \\ A & B & | \\ X & & | \\ A^\dagger & B^\dagger & | \\ | & \cup & } = \tn{ | & \cap & \\ A & B^\dagger & | \\ | & B & | \\ X & & | \\ A^\dagger & | & | \\ | & \cup & } = \tn{ A & \cap & \\ X & & | \\ A^\dagger & \cup & }\,. \]
+        \[ \tn[trace=y_2]{ A & B \\ X & \\ A^\dagger & B^\dagger } = \tn[trace=y_2]{ A & B^\dagger \\ | & B \\ X & \\ A^\dagger & | } = \tn[trace=y_2]{ A & | \\ X & \\ A^\dagger & | }\,. \]
     \end{tnmath}
 \end{proof}
 

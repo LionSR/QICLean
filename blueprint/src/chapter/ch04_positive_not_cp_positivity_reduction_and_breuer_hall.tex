@@ -468,7 +468,7 @@ of a bipartite state whose Schmidt number is at most $n$.
     \begin{tnmath}
         \[ (T_\eta\otimes\id)(\rho) = \tn{ T_\eta & \rho : block, wide=1, tall=2, left*2, right*2 \\ & }
             = \tn{ ) & ( & \rho : block, wide=1, tall=2, left*2, right*2 \\ & & } - \eta^{-1}\; \tn{ \rho : block, wide=1, tall=2, left*2, right*2 \\ }
-            = \tn{ | & \cap & & | \\ | & | & \rho & \\ | & \cup & & | } - \eta^{-1}\; \tn{ \rho } . \]
+            = \tn[trace=y_2]{ | & \rho & } - \eta^{-1}\; \tn{ \rho } . \]
     \end{tnmath}
     The loop is the partial trace over the first factor, so the first term is
     $\Id\otimes\rho_2$.
@@ -489,7 +489,7 @@ of a bipartite state whose Schmidt number is at most $n$.
     \begin{tnmath}
         \[ (\id\otimes T_\eta)(\rho) = \tn{ \rho : block, wide=1, tall=2, left*2, right*2 & T_\eta \\ & }
             = \tn{ \rho : block, wide=1, tall=2, left*2, right*2 & ) & ( \\ & & } - \eta^{-1}\; \tn{ \rho : block, wide=1, tall=2, left*2, right*2 \\ }
-            = \tn{ | & \cap & & | \\ \rho & & | & | \\ | & \cup & & | } - \eta^{-1}\; \tn{ \rho } . \]
+            = \tn[trace=y_2]{ \rho & & | } - \eta^{-1}\; \tn{ \rho } . \]
     \end{tnmath}
 \end{proof}
 

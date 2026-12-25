@@ -341,7 +341,7 @@ labels. This book writes
 |---|---|
 | $\sum_iK_iXK_i^\dagger$, $\sum_iK_i^\dagger YK_i$ | `\tn{ K & X) \\ \bar K & }`, `\tn{ (Y & K \\ & \bar K }` |
 | the Choi matrix | `\tn{ K : left=a, right=i \\ \bar K : left=b, right=j }` |
-| $V^\dagger(\rho\otimes\mathbb 1)V$, $\operatorname{Tr}_B\rho$ | `\tn{ V^\dagger & \\ \rho & \| \\ V & }`, `\tn{ \| & \cap & \\ \rho : wide=2 & & \| \\ \| & \cup & }` |
+| $V^\dagger(\rho\otimes\mathbb 1)V$, $\operatorname{Tr}_B\rho$ | `\tn{ V^\dagger & \\ \rho & \| \\ V & }`, `\tn[trace=y_2]{ \rho : wide=2 & }` |
 | $\langle\psi\vert E\otimes M\vert\psi\rangle$ | `\tn{ \bar\psi : down & \\ E & M \\ \psi & }` |
 
 with the declarations
