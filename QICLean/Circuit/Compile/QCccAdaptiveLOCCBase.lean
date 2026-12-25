@@ -323,9 +323,17 @@ def chainKet {N : ℕ} {Y : Fin N → Type}
     else if s ∈ tail then V s *ᵥ ψ s
     else φ_bg s
 
-/-- Inductive invariant expressing that `Φ` realizes the `Z`/`X` measurement chain `sHead :: tail`
-with output register `out` (`out ∉ sHead :: tail`) and distinguishable output basis markers
-`zbit s 0 ≠ zbit s 1` at each site `s`. -/
+/-- Necessary conditions for `Φ` to realize the `Z`/`X` measurement chain `sHead :: tail`, in which
+the outcome at each site selects the basis measured at the next one, with output register `out`
+(`out ∉ sHead :: tail`) and distinguishable output basis markers `zbit s 0 ≠ zbit s 1` at each
+site `s`.
+
+Only three kinds of product inputs are tested: `out_last` and `site_Z` vary the state of one site
+with every selecting bit `0`, and `site_X` varies the state of one site in the Hadamard basis with
+only the bit before it equal to `1`. Nothing is required of inputs with several bits `1` or of
+superposed selecting bits, so these conditions do not determine `Φ` and do not imply that it is
+the measurement chain. They are hypotheses of an impossibility theorem
+(`QCccAdaptiveObstruction`), which is the stronger for assuming less. -/
 structure RealizesChain {N : ℕ} {Y Z : Fin N → Type}
     [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]

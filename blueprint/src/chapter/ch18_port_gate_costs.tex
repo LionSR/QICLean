@@ -935,8 +935,8 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     \leanok
     \uses{def:port_bounded_asymptotic, thm:protocols_port_code, thm:protocols_port_output}
     Let $d\ge2$, and let $(\rho_N),(\sigma_N)$ be families of states on $N$ physical $d$-level
-    qudits connected by a uniformly bounded asymptotic conversion on the ring. Then there is a
-    bound $B$, independent of $N$, with $k=\lceil\log_d B\rceil \ge 1$, such that the following
+    qudits connected by an asymptotic conversion on the ring with a local dimension bound $B$
+    independent of $N$. Then $k=\lceil\log_d B\rceil \ge 1$, and the following
     holds with $D_N = \{(i,w)\colon w\ne 0\}$, the set of non-port wires on
     $\Fin{N}\times\Fin{2k+1}$. There exist $p\in\N$, $C\ge0$, and $\varepsilon_N\to 0$
     such that for all sufficiently large $N$, there is a map $\Phi'_N$
@@ -1142,6 +1142,7 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     \lean{QuantumCircuit.IsAdaptiveProtocol.traceNorm_map_le,
         QuantumCircuit.IsControlAsymptoticConversion,
         QuantumCircuit.IsControlAsymptoticConversion.refl,
+        QuantumCircuit.IsControlFamily.isPolylogAsymptoticBy_trans,
         QuantumCircuit.IsControlAsymptoticConversion.trans,
         QuantumCircuit.IsBoundedAdaptiveAsymptoticConversion,
         QuantumCircuit.IsBoundedAdaptiveAsymptoticConversion.exists_portRing}
@@ -1154,11 +1155,12 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     $T_N\le C(1+\log(N+1))^p$ satisfies $\lVert\Phi_N(\rho_N)-\sigma_N\rVert_1\le\varepsilon_N$.
     The same definition applies to protocols over any control family. Such conversions are
     reflexive on families whose local dimensions eventually lie in $[1,B]$ for some $B$, and are
-    closed under composition, again with uniform bounds.
+    closed under composition: bounds $(B_1,K_1)$ and $(B_2,K_2)$ give
+    $(\max(B_1,B_2),K_1+K_2)$.
 
     Moreover, for $d\ge 2$ and state families on $N$ physical $d$-level qudits, every uniformly
-    bounded adaptive asymptotic conversion compiles---for some $B$ and $K$ independent of $N$, with
-    $k=\lceil\log_d B\rceil\ge 1$---to $K$-block fixed-physical-qudit adaptive protocols
+    $(B,K)$-bounded adaptive asymptotic conversion compiles, with
+    $k=\lceil\log_d B\rceil\ge 1$ for the same $B$, to $K$-block fixed-physical-qudit adaptive protocols
     $\Phi'_N$ on the port ring with environments only on non-port wires, quantum depth at most
     $2kT_N$ (still polylogarithmic in $N$), and
     \begin{equation}
