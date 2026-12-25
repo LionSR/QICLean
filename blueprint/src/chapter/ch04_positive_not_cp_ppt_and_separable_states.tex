@@ -545,6 +545,23 @@ the product positive operators, which is the form used below.
     Theorem~\ref{thm:operator_schmidt_rank_two_separable} it is separable.
 \end{proof}
 
+\begin{corollary}[Nonnegative factors in rank two]
+    \label{cor:nonnegative_factors_rank_two}
+    \lean{Matrix.exists_nonneg_factors_of_rank_le_two}
+    \leanok
+    A real matrix with nonnegative entries and rank at most two is $WH$,
+    where $W$ has two columns, $H$ has two rows, and both have nonnegative
+    entries. This fact is recalled in \cite{DeLasCuevas2019Separability}.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:operator_schmidt_rank_two_separable}
+    Let $\rho$ be the diagonal bipartite matrix with entries
+    $\rho_{(i,j),(i,j)}=M_{ij}$. Its blocks are the diagonal matrices of the
+    rows of $M$, so its operator-Schmidt rank is at most two. Apply
+    Theorem~\ref{thm:operator_schmidt_rank_two_separable} and read off the
+    diagonal entries of the factors.
+\end{proof}
+
 \begin{definition}[Phase Gram matrices and coordinate correction]
     \label{def:fourth_phase_gram}
     \lean{Matrix.fourthPhaseGram,Matrix.phaseDiagonalCorrection}
