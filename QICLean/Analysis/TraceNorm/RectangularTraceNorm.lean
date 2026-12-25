@@ -225,6 +225,11 @@ theorem traceNorm_add_le (A B : Matrix m n ℂ) :
     (norm_trace_conjTranspose_mul_le_traceNorm A U hU)
     (norm_trace_conjTranspose_mul_le_traceNorm B U hU))
 
+/-- The triangle inequality for the trace-norm distance. -/
+theorem traceNorm_sub_le (A B C : Matrix m n ℂ) :
+    traceNorm (A - C) ≤ traceNorm (A - B) + traceNorm (B - C) := by
+  simpa only [sub_add_sub_cancel] using traceNorm_add_le (A - B) (B - C)
+
 omit [Fintype m] [Fintype n] [DecidableEq n] in
 /-- Composing two approximate conversions adds their trace-norm errors whenever the second map
 is trace-norm contractive. -/
