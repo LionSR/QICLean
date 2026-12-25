@@ -55,28 +55,9 @@ variable {k G V : Type*} [Field k] [Monoid G] [AddCommGroup V] [Module k V]
 This is the converse to `isIrreducible_toRepresentation_of_isAtom`, used to identify
 the group and algebra notions of irreducible summand in SCP10, Section 4.1. -/
 theorem isAtom_of_isIrreducible_toRepresentation (S : Subrepresentation ρ)
-    [S.toRepresentation.IsIrreducible] : IsAtom S := by
-  refine ⟨?_, ?_⟩
-  · intro hS
-    have := Representation.nontrivial_of_isIrreducible S.toRepresentation
-    obtain ⟨v, hv⟩ := exists_ne (0 : S.toSubmodule)
-    have hmem : (v : V) ∈ (⊥ : Subrepresentation ρ) := hS ▸ v.property
-    exact hv (Subtype.ext ((Submodule.mem_bot k).mp hmem))
-  · intro T hT
-    let T' : Subrepresentation S.toRepresentation :=
-      { toSubmodule := T.toSubmodule.comap S.toSubmodule.subtype
-        apply_mem_toSubmodule := fun g v hv => T.apply_mem_toSubmodule g hv }
-    rcases IsSimpleOrder.eq_bot_or_eq_top T' with h | h
-    · apply Subrepresentation.toSubmodule_injective
-      apply (Submodule.eq_bot_iff _).mpr
-      intro v hv
-      have hv' : (⟨v, hT.le hv⟩ : S.toSubmodule) ∈ T' := hv
-      rw [h] at hv'
-      exact congrArg Subtype.val ((Submodule.mem_bot k).mp hv')
-    · exfalso
-      exact (not_le_of_gt hT) fun v hv => by
-        have hv' : (⟨v, hv⟩ : S.toSubmodule) ∈ T' := by rw [h]; exact Submodule.mem_top
-        exact hv'
+    [h : S.toRepresentation.IsIrreducible] : IsAtom S :=
+  Set.isSimpleOrder_Iic_iff_isAtom.mp (S.mapIic.isSimpleOrder_iff.mp h)
+
 end Subrepresentation
 
 namespace Representation

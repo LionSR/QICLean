@@ -85,11 +85,6 @@ theorem sampledSource_apply (k : ℕ) (lam : A → ℝ) (mu : C → ℝ)
   push_cast
   ring
 
-private theorem quarter_square (t : ℝ) (ht : 0 ≤ t) :
-    t ^ (1 / 4 : ℝ) * t ^ (1 / 4 : ℝ) = Real.sqrt t := by
-  rw [← pow_two, ← Real.rpow_mul_natCast ht, Real.sqrt_eq_rpow]
-  norm_num
-
 omit [Fintype A] [Fintype C] in
 theorem weighted_delta_eq_schmidtOuterProduct (lam : A → ℝ) (mu : C → ℝ)
     (hlam : ∀ a, 0 ≤ lam a) (hmu : ∀ c, 0 ≤ mu c) (p : A × A) (q : C × C) :
@@ -103,7 +98,7 @@ theorem weighted_delta_eq_schmidtOuterProduct (lam : A → ℝ) (mu : C → ℝ)
     · subst d
       rw [coefficientWeight_eq_product_quarter lam mu hlam hmu]
       simp only [delta, ite_true, mul_one]
-      rw [quarter_square _ (mul_nonneg (hlam _) (hmu _)),
+      rw [← pow_two, quarter_power_sq _ (mul_nonneg (hlam _) (hmu _)),
         Real.sqrt_mul (hlam _)]
       simp [Matrix.schmidtOuterProduct_apply]
     · simp [delta, hcd, Matrix.schmidtOuterProduct_apply]

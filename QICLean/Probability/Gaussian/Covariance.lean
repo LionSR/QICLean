@@ -301,7 +301,8 @@ theorem integral_densityCoefficient (k : ℕ) (lam : A → ℝ) (mu : C → ℝ)
   unfold densityCoefficient
   rw [integral_const_mul, integral_sampleAverage, mul_zero]
 
-private theorem quarter_power_sq (t : ℝ) (ht : 0 ≤ t) :
+/-- `(t^{1/4})² = √t` for `t ≥ 0`. -/
+theorem quarter_power_sq (t : ℝ) (ht : 0 ≤ t) :
     (t ^ (1 / 4 : ℝ)) ^ (2 : ℕ) = Real.sqrt t := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul ht, Real.sqrt_eq_rpow]
   norm_num
