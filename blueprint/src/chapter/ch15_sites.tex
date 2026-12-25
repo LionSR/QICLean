@@ -7,9 +7,8 @@ $\mathcal H_X=\bigotimes_{v\in V}\C^{X_v}$, whose standard basis is indexed by
 the configurations $\sigma\in\prod_{v\in V}X_v$. A region is a subset
 $D\subseteq V$; its configurations are the elements of $X_D=\prod_{v\in D}X_v$.
 One local dimension $d$ is the case $X_v=\{0,\dots,d-1\}$ for every $v$, and
-site-dependent dimensions $n_v$ are the case $X_v=\{0,\dots,n_v-1\}$. No basis
-set is required to be nonempty unless stated: if some $X_v$ is empty, then
-$\mathcal H_X=0$ and the statements below hold trivially.
+site-dependent dimensions $n_v$ are the case $X_v=\{0,\dots,n_v-1\}$. If some
+$X_v$ is empty, then $\mathcal H_X=0$.
 
 In the pictures of operators each wire is a region of sites, often a region $D$ on the left and its complement on the
 right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices each dot is a site.
@@ -40,7 +39,7 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
     $X_V\to X_D\times X_{V\setminus D}$, $\sigma\mapsto(\sigma|_D,
         \sigma|_{V\setminus D})$. Two configurations have the same part on $D$
     exactly when they agree at every site of $D$, and likewise outside $D$.
-    A region $D$ and its complement in a system of $18$ sites:
+    For $18$ sites:
     \begin{tnmath}
         \[ \tn[lattice]{ D : region, orange, left \on (2,1)..(4,2) \\ : point \for x=1..6, y=1..3 }\,. \]
     \end{tnmath}
@@ -134,9 +133,8 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
     Let $D\cap D'=\emptyset$, $A\in\mathcal A_D$ and $B\in\mathcal A_{D'}$.
     Then $(AB)_{\sigma\tau}=A_{\sigma\rho}B_{\rho\tau}$, where $\rho$ equals
     $\tau$ on $D$ and $\sigma$ elsewhere, and $AB=BA$.
-    With the sites of $D$ on the left wire and those of $D'$ on the right one,
     \begin{tnmath}
-        \[ AB = \tn{ A & | \\ | & B } = \tn{ | & B \\ A & | } = BA\,. \]
+        \[ AB = \tn[up={D,D'}]{ A & | \\ | & B } = \tn[up={D,D'}]{ | & B \\ A & | } = BA\,. \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
@@ -176,11 +174,9 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
     \lean{Matrix.fermionSign, Matrix.fermionLower, Matrix.annihilation, Matrix.fermionParity}
     \leanok
     Let the fermionic modes form a finite linearly ordered set $\alpha$. The Fock space has the
-    basis of occupation configurations $\alpha\to\{0,1\}$. The annihilation operator of a mode $a$
-    is $c_a=Z\otimes\cdots\otimes Z\otimes\sigma\otimes1\otimes\cdots\otimes1$, with
-    $Z=\operatorname{diag}(1,-1)$ on the modes before $a$, $\sigma=\lvert0\rangle\langle1\rvert$ at $a$
-    and the identity after $a$. The parity is $P=Z\otimes\cdots\otimes Z$.
-    With one wire for every mode, in the order of $\alpha$,
+    basis of occupation configurations $\alpha\to\{0,1\}$. With one wire for every mode, in the
+    order of $\alpha$, $Z=\operatorname{diag}(1,-1)$, and $\sigma=\lvert0\rangle\langle1\rvert$ on the
+    wire of $a$, the annihilation operator of a mode $a$ and the parity are
     \begin{tnmath}
         \[ c_a = \tn{ Z & \cdots & Z & \sigma : gate, orange & | & \cdots & | }\,, \qquad\qquad P = \tn{ Z & \cdots & Z & Z & Z & \cdots & Z }\,. \]
     \end{tnmath}
@@ -293,14 +289,11 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
     $\mathcal H_X=\C^{X_D}\otimes\C^{X_{V\setminus D}}$, read in the
     coordinates of $\mathcal H_X$ through the cut along $D$. Its matrix element
     $(K\otimes1)_{\sigma\tau}$ is $K_{\sigma|_D,\tau|_D}$ if $\sigma$ and $\tau$
-    agree outside $D$, and $0$ otherwise. On a vector $\psi$ it acts by
-    $((K\otimes1)\psi)(\sigma)=\sum_aK_{\sigma|_D,a}\,\psi(a,\sigma|_{V\setminus D})$,
-    the sum over the configurations $a$ of $D$. For a diagonal matrix
-    $\operatorname{diag}(d)$ this is $d(\sigma|_D)\,\psi(\sigma)$.
-    With $D$ on the left wire and $V\setminus D$ on the right one,
+    agree outside $D$, and $0$ otherwise:
     \begin{tnmath}
-        \[ K\otimes1 = \tn{ K & | }\,, \qquad\qquad (K\otimes1)\psi = \tn{ K & | \\ \psi & }\,. \]
+        \[ K\otimes1 = \tn[up={D,V\setminus D}]{ K & | }\,, \qquad\qquad (K\otimes1)\psi = \tn[up={D,V\setminus D}]{ K & | \\ \psi & }\,. \]
     \end{tnmath}
+    For a diagonal matrix, $((\operatorname{diag}(d)\otimes1)\psi)(\sigma)=d(\sigma|_D)\,\psi(\sigma)$.
 \end{definition}
 
 \begin{lemma}[Placement is a unital $*$-homomorphism]
@@ -397,13 +390,11 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
     \leanok
     \uses{cor:sites_product_induction}
     Let $\sigma_v$ be matrices on $\C^{X_v}$ with $\operatorname{tr}\sigma_v=1$, and let
-    $A\in\mathcal A_D$ and $B\in\mathcal A_{D'}$ with $D\cap D'=\emptyset$. Then
-    \begin{align}
-        \operatorname{tr}\Bigl(\bigl(\textstyle\bigotimes_v\sigma_v\bigr)AB\Bigr)
-         & =\operatorname{tr}\Bigl(\bigl(\textstyle\bigotimes_v\sigma_v\bigr)A\Bigr)
-        \operatorname{tr}\Bigl(\bigl(\textstyle\bigotimes_v\sigma_v\bigr)B\Bigr).
-        \notag
-    \end{align}
+    $A\in\mathcal A_D$ and $B\in\mathcal A_{D'}$ with $D\cap D'=\emptyset$. With
+    $\sigma_S=\bigotimes_{v\in S}\sigma_v$ and $R=V\setminus(D\cup D')$,
+    \begin{tnmath}
+        \[ \operatorname{tr}(\sigma_VAB) = \tn[trace=y]{ A & B & | \\ \sigma_D & \sigma_{D'} & \sigma_R } = \operatorname{tr}(\sigma_VA)\operatorname{tr}(\sigma_VB)\,. \]
+    \end{tnmath}
     Without the normalization of the $\sigma_v$, the left side multiplied by
     $\operatorname{tr}\bigotimes_v\sigma_v$ equals the right side.
 \end{lemma}
@@ -415,10 +406,6 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
     or $m'_v=1$ and $\operatorname{tr}\sigma_v=1$. Without the normalization, the same
     computation gives $\prod_v\operatorname{tr}\sigma_v\operatorname{tr}(\sigma_vm_vm'_v)
         =\prod_v\operatorname{tr}(\sigma_vm_v)\operatorname{tr}(\sigma_vm'_v)$.
-    With $\sigma_D=\bigotimes_{v\in D}\sigma_v$, and for $D'=V\setminus D$, the statement reads
-    \begin{tnmath}
-        \[ \tn[trace=y]{ A & B \\ \sigma_D & \sigma_{D'} } = \tn[trace=y]{ A \\ \sigma_D }\;\cdot\;\tn[trace=y]{ B \\ \sigma_{D'} }\,. \]
-    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[A nonzero functional at a product of Hermitian matrices]
@@ -450,12 +437,11 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
     \[
         \bigotimes_{v\in V}m_v=m_D\otimes m_{V\setminus D}.
     \]
-    If $K$ and $K'$ are matrices on $\C^{X_D}$ and $\C^{Y_D}$ with
-    $m_DK'=Km_D$, then
-    \[
-        \Bigl(\bigotimes_{v\in V}m_v\Bigr)(K'\otimes1)
-        =(K\otimes1)\Bigl(\bigotimes_{v\in V}m_v\Bigr).
-    \]
+    For matrices $K$ and $K'$ on $\C^{X_D}$ and $\C^{Y_D}$, with $D^c=V\setminus D$,
+    \begin{tnmath}
+        \[ \tn{ m_D \\ K' } = \tn{ K \\ m_D }  \qquad\Longrightarrow\qquad \tn{ m_D & m_{D^c} \\ K' & | } = \tn{ K & | \\ m_D & m_{D^c} }\,, \]
+    \end{tnmath}
+    that is, $(\bigotimes_vm_v)(K'\otimes1)=(K\otimes1)\bigotimes_vm_v$.
     The product $\bigotimes_vm_v$ vanishes if and only if some $m_v$ does. If $X=Y$
     and $m_v=1$ for $v\notin D$, then $\bigotimes_vm_v=m_D\otimes1$. If $m_{V\setminus D}\neq0$, then
     $(K\otimes1)\bigotimes_vm_v=0$ if and only if $Km_D=0$.
@@ -463,21 +449,12 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
 \begin{proof}\leanok
     \uses{lem:elementary_finite_tensor_product_algebra}
     The matrix element of $\bigotimes_vm_v$ is the product over $V$ of the on-site
-    elements, which splits into the products over $D$ and over $V\setminus D$. Then
-    \[
-        (m_D\otimes m_{V\setminus D})(K'\otimes1)=m_DK'\otimes m_{V\setminus D}
-        =Km_D\otimes m_{V\setminus D}=(K\otimes1)(m_D\otimes m_{V\setminus D}).
-    \]
-    If some $m_v=0$, every element of $\bigotimes_vm_v$ has a zero factor. Otherwise each
+    elements, which splits into the products over $D$ and over $V\setminus D$. If some $m_v=0$, every element of $\bigotimes_vm_v$ has a zero factor. Otherwise each
     $m_v$ has a nonzero entry $(m_v)_{a_vb_v}$, and the element of $\bigotimes_vm_v$ at
     $(a,b)$ is their product. For $m_v=1$ outside $D$ the second
     factor of the cut is $1$. Finally
     $(K\otimes1)(m_D\otimes m_{V\setminus D})=Km_D\otimes m_{V\setminus D}$, and a
     tensor product with a nonzero factor vanishes only if the other factor does.
-    The computation in the middle is, with $D^c=V\setminus D$,
-    \begin{tnmath}
-        \[ \tn{ m_D & m_{D^c} \\ K' & | } = \tn{ K & | \\ m_D & m_{D^c} }\,, \qquad\text{because}\qquad \tn{ m_D \\ K' } = \tn{ K \\ m_D }\,. \]
-    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Norm and order under placement]
@@ -553,12 +530,7 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
     and the extension from $R$ to $R$ is the identity map. The extension is a unital
     $*$-homomorphism, does not increase the operator norm, and its range is supported on
     $R$ in the system of sites of $U$. In particular every operator placed on $R$ is
-    placed on $U$, with no condition on the basis sets.
-    With the regions $R$, $U\setminus R$, $W\setminus U$ and $V\setminus W$ from left to right, the four operators are
-    \begin{tnmath}
-        \[ \tn{ K & | }\;,\qquad \tn{ K & | & | }\;,\qquad \tn{ K & | & | & | }\;, \]
-    \end{tnmath}
-    the matrices $K\otimes1_{U\setminus R}$, $K\otimes1_{W\setminus R}$ and $K\otimes1_{V\setminus R}$.
+    placed on $U$.
 \end{lemma}
 \begin{proof}\leanok
     Both sides of each identity have the element $K_{\sigma|_R,\tau|_R}$ when $\sigma$
@@ -662,19 +634,14 @@ $D$. This section places a matrix between two such systems.
     multiples and finite sums to the same combinations of placements. If
     a third system $W$ agrees with $Y$ outside $D$ and $K'$ is a matrix from
     $\C^{Y_D}$ to $\C^{W_D}$, then
-    \begin{align*}
-        (K'\otimes1)(K\otimes1) & =K'K\otimes1,       &
-        (K\otimes1)^\dagger     & =K^\dagger\otimes1,
-    \end{align*}
+    \begin{tnmath}
+        \[ (K'\otimes1)(K\otimes1) = \tn{ K' : up=W_D & | \\ K : down=X_D & | } = \tn{ K'K : gate, orange, up=W_D, down=X_D & | }\,, \qquad\qquad (K\otimes1)^\dagger = K^\dagger\otimes1\,, \]
+    \end{tnmath}
     where the adjoint is placed from $Y$ to $X$. The placement does not increase
     the operator norm, $\lVert K\otimes1\rVert\le\lVert K\rVert$. For a single site
     $v_0$ and a matrix $A$ from $\C^{X_{v_0}}$ to $\C^{Y_{v_0}}$, the same matrix
     read on the configurations of the region $\{v_0\}$ has norm at most
     $\lVert A\rVert$.
-    The first equation is
-    \begin{tnmath}
-        \[ \tn{ K' : up=W_D & | \\ K : down=X_D & | } = \tn{ K'K : gate, orange, up=W_D, down=X_D & | }\,. \]
-    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:matrix_l2_contractions, thm:detailed_balance_tensor_norm}
@@ -969,21 +936,15 @@ $D$. This section places a matrix between two such systems.
     \leanok
     \uses{def:sites_place}
     For a region $D$ put $c=|X_{V\setminus D}|$. The region expectation of an
-    operator $A$ on $\mathcal H_X$ is
-    \begin{align}
-        E_D(A)=c^{-1}\,\Tr_{V\setminus D}(A)\otimes1,
-        \label{eq:sites_region_expectation}
-    \end{align}
-    the normalized partial trace over the sites outside $D$, placed on $D$. Its
+    operator $A$ on $\mathcal H_X$ is the normalized partial trace over the sites
+    outside $D$, placed on $D$,
+    \begin{tnmath}
+        \begin{equation} E_D(A) = \frac1c\,\Tr_{V\setminus D}(A)\otimes1 = \frac1c\;\tn[trace=y_2]{ A : wide=2 & & | }\,. \label{eq:sites_region_expectation} \end{equation}
+    \end{tnmath}
+    Its
     matrix element at $(\sigma,\tau)$ is $0$ unless $\sigma$ and $\tau$ agree
     outside $D$, and is then $c^{-1}\sum_{y}A_{(\sigma|_D,y),(\tau|_D,y)}$, the
-    sum running over the configurations $y$ of $V\setminus D$. This is the expectation onto the operators supported on a
-    ball in the quasi-local approximation of the two-dimensional area law, there
-    for one local dimension.
-    With $D$ on the first wire, the sites outside $D$ are traced out and replaced by the identity:
-    \begin{tnmath}
-        \[ E_D(A) = \frac1c\;\tn[trace=y_2]{ A : wide=2 & & | }\,. \]
-    \end{tnmath}
+    sum running over the configurations $y$ of $V\setminus D$.
 \end{definition}
 
 \begin{theorem}[The region expectation is a conditional expectation]
@@ -1014,19 +975,14 @@ $D$. This section places a matrix between two such systems.
 \end{theorem}
 \begin{proof}\leanok
     By~(\ref{eq:sites_region_expectation}), $E_D(A)$ is a multiple of a placed
-    matrix, so it lies in $\mathcal A_D$ by Theorem~\ref{thm:sites_place_range}.
+    matrix, so it lies in $\mathcal A_D$ by Theorem~\ref{thm:sites_place_range}, and
+    $B,C\in\mathcal A_D$ act on the first wire only:
+    \begin{tnmath}
+        \[ E_D(BAC) = \frac1c\;\tn[trace=y_2]{ B & | & | \\ A : wide=2 & & | \\ C & | & | } = \frac1c\;\tn{ B & & & | \\ | & \cap & & | \\ A : wide=2 & & | & | \\ | & \cup & & | \\ C & & & | } = B\,E_D(A)\,C\,. \]
+    \end{tnmath}
     In the coordinates of the cut along $D$, write $W_{yy'}=c^{-1/2}\,
         (1\otimes\ket{y}\!\bra{y'})$ for configurations $y,y'$ of $V\setminus D$.
-    Entrywise,
-    \begin{align}
-        \sum_{y,y'}(1\otimes\ket{y'}\!\bra{y})\,M\,(1\otimes\ket{y}\!\bra{y'})
-        =\Tr_{V\setminus D}(M)\otimes1,
-        \label{eq:sites_region_conjugation}
-    \end{align}
-    so $E_D(A)=\sum_{y,y'}W_{yy'}^*AW_{yy'}$. Each $W_{yy'}$ and its adjoint act
-    as the identity on $D$, hence commute with every $K\otimes1$, that is, by
-    Theorem~\ref{thm:sites_place_range}, with every element of $\mathcal A_D$;
-    this gives $E_D(BAC)=B\,E_D(A)\,C$. From
+    Then $E_D(A)=\sum_{y,y'}W_{yy'}^*AW_{yy'}$. From
     Definition~\ref{def:sites_region_expectation},
     $\Tr_{V\setminus D}(1)=c\cdot1$, so $E_D(1)=1$ when $c\neq0$; when $c=0$
     the space $\mathcal H_X$ is zero. Hence $\sum_{y,y'}W_{yy'}^*W_{yy'}=1$, and
@@ -1039,11 +995,6 @@ $D$. This section places a matrix between two such systems.
         A-E_D(A)=(A-A_0)-E_D(A-A_0),
     \end{align*}
     and both terms have norm at most $\lVert A-A_0\rVert$.
-    The relation $E_D(BAC)=B\,E_D(A)\,C$ is visible in the picture, since $B$ and $C$ act on the first
-    wire only:
-    \begin{tnmath}
-        \[ \frac1c\;\tn[trace=y_2]{ B & | & | \\ A : wide=2 & & | \\ C & | & | } = \frac1c\;\tn{ B & & & | \\ | & \cap & & | \\ A : wide=2 & & | & | \\ | & \cup & & | \\ C & & & | }\,. \]
-    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Localization error through on-site commutators]
@@ -1246,13 +1197,10 @@ $D$. This section places a matrix between two such systems.
     \lean{ManyBody.cutVector, ManyBody.regionState, ManyBody.regionEntropy}
     \leanok
     For a vector $\psi$ on a finite system with basis types $X_v$, let
-    $\rho_D=\operatorname{Tr}_{D^c}|\psi\rangle\langle\psi|$ and
-    $S_\psi(D)=-\operatorname{Tr}(\rho_D\log\rho_D)$, with $0\log0=0$.
-    Neither the vector nor its regional state is required to be normalized.
-    With $D$ on the left wire and $D^c$ in the loop,
     \begin{tnmath}
-        \[ \rho_D = \tn[trace=y_2]{ \psi & \\ \bar\psi : down & }\,. \]
+        \[ \rho_D = \operatorname{Tr}_{D^c}|\psi\rangle\langle\psi| = \tn[trace=y_2, up=D, down=D]{ \psi & \\ \bar\psi : down & } \]
     \end{tnmath}
+    and $S_\psi(D)=-\operatorname{Tr}(\rho_D\log\rho_D)$, with $0\log0=0$.
 \end{definition}
 
 \begin{lemma}[Regional expectations]
@@ -1265,19 +1213,17 @@ $D$. This section places a matrix between two such systems.
     \uses{def:sites-regional-state, def:sites_place}
     The matrix $\rho_D$ is positive semidefinite and has trace $\|\psi\|^2$.
     For every matrix $A$ on $D$,
-    $\langle\psi,(A\otimes I)\psi\rangle=\operatorname{Tr}(\rho_D A)$.
+    \begin{tnmath}
+        \[ \langle\psi,(A\otimes I)\psi\rangle = \tn{ \bar\psi : down & \\ A & | \\ \psi & } = \tn[trace=y]{ A \\ \rho_D } = \operatorname{Tr}(\rho_DA)\,. \]
+    \end{tnmath}
     If $K$ is invertible and commutes with $\rho_D$, conjugating an observable
     supported on $D$ by $K\otimes I$ preserves its expectation in $\psi$.
 \end{lemma}
 \begin{proof}
     \leanok
     Positivity and trace preservation follow from the partial trace.
-    The expectation identity follows by summing the matrix entries in cut
-    coordinates. The final assertion follows by cyclicity of the trace.
-    The expectation is
-    \begin{tnmath}
-        \[ \langle\psi,(A\otimes I)\psi\rangle = \tn{ \bar\psi : down & \\ A & | \\ \psi & } = \tn[trace=y]{ A \\ \rho_D }\,. \]
-    \end{tnmath}
+    The wire of $D^c$ closes the loop of $\rho_D$ in the expectation. The final
+    assertion follows by cyclicity of the trace.
 \end{proof}
 
 \begin{lemma}[Disjoint regions]
@@ -1288,10 +1234,9 @@ $D$. This section places a matrix between two such systems.
     \leanok
     \uses{def:sites-regional-state, def:sites_place}
     For disjoint regions $B,C$, their union has configuration space
-    $X_B\times X_C$. Placing $A\otimes K$ on the union equals the product
-    of the placements of $A$ and $K$. The partial trace over $C$ of the
-    regional state on $B\cup C$ equals $\rho_B$.
-    The first and the last statement are
+    $X_B\times X_C$. The placement of $A\otimes K$ on the union is the product
+    of the placements of $A$ and $K$, and the partial trace over $C$ of the
+    regional state on $B\cup C$ is $\rho_B$:
     \begin{tnmath}
         \[ \tn{ A\otimes K : gate, red, wide=2 & } = \tn{ A & | \\ | & K }\,, \qquad\qquad \tn[trace=y_2]{ \rho_{BC} : gate, green, wide=2 & } = \tn{ \rho_B }\,. \]
     \end{tnmath}
@@ -1380,10 +1325,8 @@ $D$. This section places a matrix between two such systems.
     Let $B$ and $P$ be finite sets, and let $A\in\C^{B\times B}$ be positive
     semidefinite with $\tr A=1$ and $\rank A\le|P|$. Then there exists a vector
     $\psi\in\C^{B\times P}$ with $\|\psi\|=1$ and
-    $\operatorname{Tr}_P(\ketbra{\psi}{\psi})=A$.
-    With $B$ on the left wire and $P$ in the loop,
     \begin{tnmath}
-        \[ \tn[trace=y_2]{ \psi & \\ \bar\psi : down & } = \tn{ A : green }\,. \]
+        \[ \operatorname{Tr}_P(\ketbra{\psi}{\psi}) = \tn[trace=y_2, up=B, down=B]{ \psi & \\ \bar\psi : down & } = \tn[up=B, down=B]{ A : green }\,. \]
     \end{tnmath}
 \end{theorem}
 \begin{proof}
@@ -1392,10 +1335,7 @@ $D$. This section places a matrix between two such systems.
     By Theorem~\ref{thm:exists_gram_on_register}, choose $C\in\C^{B\times P}$
     with $CC^\dagger=A$, and define $\psi\in\C^{B\times P}$ by
     $\psi(b,p)=C_{bp}$. The partial trace of $\ketbra{\psi}{\psi}$ over $P$
-    equals $CC^\dagger=A$. Taking traces gives
-    $\|\psi\|^2=\tr(\ketbra{\psi}{\psi})
-        =\tr(\operatorname{Tr}_P(\ketbra{\psi}{\psi}))=\tr A=1$, and since
-    $\|\psi\|\ge 0$, this yields $\|\psi\|=1$.
+    equals $CC^\dagger=A$, and $\|\psi\|^2=\tr A=1$.
 \end{proof}
 
 \begin{definition}[Cut matrix and cut rank]
@@ -1406,16 +1346,15 @@ $D$. This section places a matrix between two such systems.
     \leanok
     \uses{def:sites_config}
     The cut matrix of a vector $\psi$ on $X_V$ across a region $D$ is the matrix
-    $C_D(\psi)\in\C^{X_D\times X_{V\setminus D}}$ with entries
-    $C_D(\psi)_{\sigma\tau}=\psi(\sigma\tau)$, where $\sigma\tau$ is the
+    $C_D(\psi)\in\C^{X_D\times X_{V\setminus D}}$ with the entries of $\psi$,
+    \begin{tnmath}
+        \[ \tn{ C_D(\psi) : matrix, green, left=\sigma, right=\tau } = \tn{ \psi : up={\sigma,\tau} } = \psi(\sigma\tau)\,, \]
+    \end{tnmath}
+    where $\sigma\tau$ is the
     configuration equal to $\sigma$ on $D$ and to $\tau$ outside $D$. It is linear and
     injective in $\psi$. Its rank is the cut rank of $\psi$ across $D$, the Schmidt rank
     of $\psi$ in $\C^{X_D}\otimes\C^{X_{V\setminus D}}$. On the chain, the cut after
     $k$ sites is the region $\{0,\dots,k-1\}$~\cite{PerezGarcia2007Matrix}.
-    The vector and its cut matrix have the same entries:
-    \begin{tnmath}
-        \[ \tn{ \psi : up={\sigma,\tau} } = \tn{ C_D(\psi) : matrix, green, left=\sigma, right=\tau }\,. \]
-    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Bounds on the cut rank]
@@ -1491,21 +1430,19 @@ $D$. This section places a matrix between two such systems.
     \leanok
     \uses{def:sites_cut_matrix, def:sites_place, def:sites_supported}
     Let $T$ be an operator from $\C^{X_V}$ to $\C^{Y_V}$ that is $L\otimes R$ in the
-    coordinates of the cut along $D$. Then $C_D(T\psi)=L\,C_D(\psi)\,R^{\mathsf T}$,
+    coordinates of the cut along $D$. Then
+    \begin{tnmath}
+        \[ \tn{ L : up=\sigma & R : up=\tau \\ \psi & } = \tn{ L : matrix, left=\sigma & C_D(\psi) : matrix, green & R^{\mathsf T} : matrix, orange, right=\tau } = C_D(T\psi)_{\sigma\tau}\,, \]
+    \end{tnmath}
     so $T$ does not increase the cut rank across $D$. In particular an operator supported
     on a region contained in $D$ or disjoint from $D$ does not increase the cut rank
     across $D$~\cite[Corollary~6.10]{Schuch2010PEPS}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:sites_place_range}
-    Expand $(T\psi)(\sigma\tau)$ over the configurations glued from the two sides and
-    factor the entries of $T$. The rank of a product is at most the rank of each factor.
+    The rank of a product is at most the rank of each factor.
     An operator supported inside $D$ is the placement $K\otimes I$ of a matrix on $D$,
     and one supported outside $D$ is $I\otimes B$ in cut coordinates.
-    In pictures,
-    \begin{tnmath}
-        \[ \tn{ L : up=\sigma & R : up=\tau \\ \psi & } = \tn{ L : matrix, left=\sigma & C_D(\psi) : matrix, green & R^{\mathsf T} : matrix, orange, right=\tau }\,. \]
-    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[A unitary away from a region]
@@ -1521,14 +1458,10 @@ $D$. This section places a matrix between two such systems.
     \leanok
     \uses{lem:sites-regional-expectations, lem:sites_supported_commute}
     For every matrix $A$ on $D$, the placement of $A$ commutes with $U$, so
-    $\langle U\psi,(A\otimes I)U\psi\rangle
-        =\langle\psi,U^*U(A\otimes I)\psi\rangle
-        =\langle\psi,(A\otimes I)\psi\rangle$. The two regional states have the same
-    trace pairing with every $A$, hence are equal.
-    With $D$ on the left wire and the sites outside $D$ on the right one,
     \begin{tnmath}
-        \[ \tn{ \bar\psi : down & \\ | & U^\dagger \\ A & | \\ | & U \\ \psi & } = \tn{ \bar\psi : down & \\ A & | \\ | & U^\dagger \\ | & U \\ \psi & } = \tn{ \bar\psi : down & \\ A & | \\ \psi & }\,. \]
+        \[ \langle U\psi,(A\otimes I)U\psi\rangle = \tn{ \bar\psi : down & \\ | & U^\dagger \\ A & | \\ | & U \\ \psi & } = \tn{ \bar\psi : down & \\ A & | \\ | & U^\dagger \\ | & U \\ \psi & }  = \tn{ \bar\psi : down & \\ A & | \\ \psi & }\,. \]
     \end{tnmath}
+    The two regional states have the same trace pairing with every $A$, hence are equal.
 \end{proof}
 
 \begin{theorem}[A unitary polar factor on the same support]
@@ -1588,8 +1521,7 @@ $D$. This section places a matrix between two such systems.
     A bijection of sites, together with bijections of their basis types,
     preserves vector norms. For corresponding regions, the regional matrices
     are related by the induced basis permutation and have equal entropy.
-    These statements hold for empty basis types and unnormalized vectors. The
-    induced permutation carries $\mathcal A_D$ into $\mathcal A_{D'}$ and commutes
+    The induced permutation carries $\mathcal A_D$ into $\mathcal A_{D'}$ and commutes
     with the region expectation: $P\,E_D(A)\,P^*=E_{D'}(PAP^*)$.
 \end{lemma}
 \begin{proof}
@@ -1745,17 +1677,13 @@ $D$. This section places a matrix between two such systems.
         F_{R\cap S}^*=F_{R\cap S}A_dF_{R\cap S}^* .
     \]
     Exchanging the copies on the whole support of $A$ swaps the two tensor
-    factors there; comparing matrix entries, using that $A$ acts as the identity
-    off $S$, gives
-    \[
-        F_S(A\otimes1)F_S^*=1\otimes A,\qquad F_S(1\otimes A)F_S^*=A\otimes1,
-        \qquad\text{so}\qquad F_SA_dF_S^*=A_d .
-    \]
-    If $S\subseteq R$ then $R\cap S=S$, and $F_RA_dF_R^*=A_d$.
-    For $S$ and its two copies on two wires, the exchange of the two tensor factors is
+    factors there, and $A$ acts as the identity off $S$: with the two copies of $S$ on
+    two wires,
     \begin{tnmath}
         \[ F_S(A\otimes1)F_S^* = \tn{ \times & \\ A & | \\ \times & } = \tn{ | & A } = 1\otimes A\,. \]
     \end{tnmath}
+    Likewise $F_S(1\otimes A)F_S^*=A\otimes1$, so $F_SA_dF_S^*=A_d$. If $S\subseteq R$,
+    then $R\cap S=S$, and $F_RA_dF_R^*=A_d$.
 \end{proof}
 
 

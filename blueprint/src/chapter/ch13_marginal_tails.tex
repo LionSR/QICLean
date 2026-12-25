@@ -133,19 +133,21 @@ $\sigma=\operatorname{diag}(s)$:
     \leanok
     \uses{lem:modular_conjugation_quadratic}
     Suppose the marginal of the ground vector $\Psi$ is $\operatorname{diag}(p)$.
-    The vector $\Theta=F\Psi/\sqrt{M(u)}$, $F=\operatorname{diag}(p^{-u/2})$ on
-    the support, is a unit vector with marginal proportional to $p^{1-u}$ and
-    $\langle\Psi,\Theta\rangle=M(u/2)/\sqrt{M(u)}$. At
-    $z_u=-u/(2(1-u))$ its modular function is $\langle F^2\Psi,X\Psi\rangle/M(u)$,
-    and one-sided terms have constant modular function:
+    Put $F=\operatorname{diag}(p^{-u/2})$ on the support, $z_u=-u/(2(1-u))$ and
     \begin{tnmath}
         \[
-            \Theta=\frac1{\sqrt{M(u)}}\,\tn[up={B,B^c}]{ F & | \\ \Psi : wide=2 & }\,,\qquad
-            \langle\Psi,\Theta\rangle=\frac1{\sqrt{M(u)}}\,\tn{ \bar\Psi : wide=2 & \\ F & | \\ \Psi : wide=2 & }\,,\qquad
+            \Theta=\frac1{\sqrt{M(u)}}\,\tn[up={B,B^c}]{ F & | \\ \Psi : wide=2 & }\,.
+        \]
+    \end{tnmath}
+    This is a unit vector with marginal proportional to $p^{1-u}$, and its modular
+    function $f$ satisfies
+    \begin{tnmath}
+        \[
+            \langle\Psi,\Theta\rangle=\frac1{\sqrt{M(u)}}\,\tn{ \bar\Psi : wide=2 & \\ F & | \\ \Psi : wide=2 & }=\frac{M(u/2)}{\sqrt{M(u)}}\,,\qquad
             f(z_u)=\frac1{M(u)}\,\tn{ \bar\Psi : wide=2 & \\ F^2 & | \\ X : wide=2 & \\ \Psi : wide=2 & }\,.
         \]
     \end{tnmath}
-    For
+    It is constant for one-sided terms $X$. For
     $|u|\le1/2$ and $|u|\le1/(8\log(\mathrm ed_i))$ at every crossing term,
     $\langle\Theta,(\mathsf H-E_0)\Theta\rangle\le128\mathrm ec_0\mathcal Bu^2$,
     and the gap gives $(1-128\mathrm e\vartheta\mathcal Bu^2)M(u)\le M(u/2)^2$.
@@ -640,22 +642,14 @@ depend on the common values there.
     Write $T\Omega(\sigma')=\Omega(f^{-1}(\sigma'))$ for the transported vector
     and $U_D$ for the permutation isometry induced by $f_D$. Then
     $\rho_{T\Omega,D'}=U_D\rho_{\Omega,D}U_D^*$.
-    No normalization assumption is required.
     Lemma~\ref{lem:sites-regional-relabel} states this identity for arbitrary
     finite local bases.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:partial_trace_petz_product_reindexing}
-    Let $u',v'$ be configurations on $D'$. By
-    Lemma~\ref{lem:partial_trace_petz_product_reindexing}, the bijection of
-    complementary configurations changes variables in the defining partial trace:
-    \begin{align}
-        \rho_{T\Omega,D'}(u',v')
-         & =\sum_{w'}T\Omega(u',w')\overline{T\Omega(v',w')}
-        =\rho_{\Omega,D}(f_D^{-1}(u'),f_D^{-1}(v')).\notag
-    \end{align}
-    This is the asserted conjugation identity: with $T=U_D\otimes U_{D^{\mathrm c}}$,
-    the permutation isometry on the traced factor cancels against its adjoint,
+    With $T=U_D\otimes U_{D^{\mathrm c}}$, the permutation isometry on the traced
+    factor cancels against its adjoint, which is the change of variables of
+    Lemma~\ref{lem:partial_trace_petz_product_reindexing}:
     \begin{tnmath}
         \[
             \rho_{T\Omega,D'}=\tn[trace=y_2, up=D']{ U_D & U_{D^{\mathrm c}} \\ \Omega : wide=2 & \\ \bar\Omega : wide=2 & \\ U_D^* & U_{D^{\mathrm c}}^* }
@@ -764,11 +758,7 @@ depend on the common values there.
     \end{align*}
     whenever $p_i,p_k>0$. For Hermitian $X$ with $\|X\|\le c_0$ and a
     decomposition $X=\sum_{r=0}^{N-1} c_r\otimes d_r$ satisfying
-    $\|c_r\|\|d_r\|\le c_0$, define
-    \begin{align*}
-        g(z)=\langle\varphi,(L^z\otimes I)X(L^{-z}\otimes I)\varphi\rangle.
-    \end{align*}
-    In a picture, with the decomposition of $X$ on the right,
+    $\|c_r\|\|d_r\|\le c_0$,     define
     \begin{tnmath}
         \[
             g(z)=\tn{ \bar\varphi : wide=2 & \\ L^z & | \\ X : wide=2 & \\ L^{-z} & | \\ \varphi : wide=2 & }
@@ -810,7 +800,7 @@ depend on the common values there.
         \exp\bigl(\tfrac12|\log p_i-\log p_k|\bigr) \\
          & =\max\{p_i,p_k\}\le p_i+p_k
     \end{align*}
-    for positive $p_i,p_k$. If either probability vanishes, its actual
+    for positive $p_i,p_k$. If either probability vanishes, its
     Schmidt row vanishes. The weighted row and column estimate in
     Lemma~\ref{lem:filter_conjugation} therefore bounds a product term by
     $2\|c_r\|\|d_r\|$ throughout this strip. Summing proves the asserted
@@ -915,8 +905,7 @@ depend on the common values there.
     $K\ge0$ and $\Tr K^{2/a}=1$, where the power is defined by real
     continuous functional calculus. Equivalently, for $K\ge0$ with
     eigenvalues $\lambda_i$, feasibility holds if and only if
-    $\sum_i\lambda_i^{2/a}=1$. The index set may be empty and $K$ may
-    be singular.
+    $\sum_i\lambda_i^{2/a}=1$.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -936,13 +925,9 @@ depend on the common values there.
     trace computation gives the eigenvalue formulation.
 \end{proof}
 
-The theorem identifies the matrices satisfying the trace normalization
-used in the companion filter construction of
-Ref.~\cite{OpenAI2026PEPSFiltersEnergy}. It does not select a unique
-spectral basis. When the index set is empty, both normalized sets are
-empty. The positive-weight assumption is essential: at $a=0$, the
-identity matrix in dimension two is feasible, but the zeroth real power
-has trace two.
+This is the trace normalization of the companion filter construction of
+Ref.~\cite{OpenAI2026PEPSFiltersEnergy}. It needs $a>0$: at $a=0$ the identity
+matrix in dimension two is feasible, but its zeroth power has trace two.
 
 \begin{theorem}[Feasibility under reindexing]
     \label{thm:feasible_filter_reindex}
@@ -972,7 +957,7 @@ has trace two.
     of these indices. If its elements in increasing order are
     $j_1<\cdots<j_r$, the product of the associated local lifts in the
     reversed list is $L_{j_r}\cdots L_{j_1}$. The empty list has product
-    equal to the identity. No nesting or feasibility assumption is needed.
+    equal to the identity.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -1014,8 +999,6 @@ has trace two.
     Starting at $\psi_0=\Omega$ and setting $\psi_{j+1}=M_j\psi_j$ gives
     $\psi_m=M_{m-1}\cdots M_0\Omega$. In particular, successive applications
     of the local lifts $L_j$ give their product in decreasing index order.
-    No commutation or invertibility assumption is required. When $m=0$,
-    the output is $\Omega$; the coordinate set $I$ may also be empty.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -1045,8 +1028,7 @@ has trace two.
         T\bigl(\|A\Omega\|^{-1}A\Omega\bigr)
                  & =\|A'T\Omega\|^{-1}A'T\Omega.\notag
     \end{align}
-    Here $0^{-1}=0$. Empty regions, empty local bases, empty selected
-    sets, singular matrices, and repeated regions are allowed.
+    Here $0^{-1}=0$.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -1059,13 +1041,7 @@ has trace two.
             =\tn[down={D_j,D_j^{\mathrm c}}]{ K'_j & | \\ U_{D_j} & U_{D_j^{\mathrm c}} }=L'_jT\,.
         \]
     \end{tnmath}
-    In the region-complement coordinates, a local lift has entries
-    $K_j(u,v)\delta_{w,z}$. Relabelling replaces $u,v$ by their inverse
-    regional images and $w,z$ by their inverse complementary images.
-    The complementary bijection preserves equality, so it preserves
-    $\delta_{w,z}$. Reindexing preserves matrix multiplication and the
-    identity, hence the ordered products. Changing variables in the
-    matrix-vector sum proves the output identity. Since $T$ preserves
+    Hence $TA=A'T$ for the ordered products. Since $T$ preserves
     norms and scalar multiplication, it also preserves normalization,
     even when the output vanishes.
 \end{proof}
@@ -1082,7 +1058,7 @@ has trace two.
     $\|A(G)\Omega\|\le\|A(K)\Omega\|$ for every family $G$ feasible at
     $(b_j,a_j)$ holds if and only if the corresponding inequality holds
     for $K'$ and $T\Omega$ against every feasible family on the regions
-    $D'_j$. The distinguished family itself need not be feasible.
+    $D'_j$.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -1315,8 +1291,7 @@ has trace two.
         \bigl(\sqrt{1-E/\Delta}\bigr)^mN_m
         \le\prod_{j=0}^{m-1}x_j.\notag
     \end{align}
-    No upper bound on $E$ is required; the nonnegative real square root
-    is zero on nonpositive arguments.
+    The real square root is zero on nonpositive arguments.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -1349,7 +1324,6 @@ has trace two.
         \lVert K_{m-1}\cdots K_0\Omega\rVert
         \le\prod_{j=0}^{m-1}x_j.\notag
     \end{align}
-    The filters $K_j$ may be singular, and no clipping condition is imposed on them.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -1396,7 +1370,6 @@ has trace two.
     regional configuration spaces, and let $a_j$ be arbitrary real weights.
     If $\Omega\ne0$ and a filter family has output norm at least that of
     every floor-zero feasible family, then its output is nonzero.
-    The family being compared need not itself be feasible.
 \end{lemma}
 \begin{proof}\leanok
     \uses{prop:filter_maximizer,thm:buffer_discount}
@@ -1640,9 +1613,8 @@ from the same Hermitian pairing and weighted row and column bounds.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:supported_product_decomposition}
-    Keep the actual number of matrix units on $S\cap B$ in the
+    Count the matrix units on $S\cap B$ in the
     construction of Lemma~\ref{lem:supported_product_decomposition}.
-    No enlargement to the dimension of all of $S$ is needed.
 \end{proof}
 
 \begin{lemma}[Product decompositions bound the operator-Schmidt rank]
@@ -1677,8 +1649,6 @@ from the same Hermitian pairing and weighted row and column bounds.
     \end{align}
     If $S\subseteq B$ or $S\cap B=\varnothing$, then
     $\operatorname{OSR}_B(T)\le1$.
-    These conclusions include empty configuration spaces and an empty set
-    of sites.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:bipartite_operator_schmidt_rank,
@@ -1717,8 +1687,7 @@ from the same Hermitian pairing and weighted row and column bounds.
         \]
     \end{tnmath}
     only the two red letters count, and $\operatorname{OSR}_B(W)\le q^2q^2$.
-    Repeated letters are counted at every occurrence. The result includes
-    $q=0$, empty site sets, and empty or full cuts. The paired indexing of
+    Repeated letters are counted at every occurrence. The paired indexing of
     the local tensor factors is discussed in
     \cite{gap:lvv13_paired_matrix_decomposition}.
 \end{theorem}
@@ -1802,7 +1771,7 @@ from the same Hermitian pairing and weighted row and column bounds.
         d_S=\prod_{v\in S}n_v,\qquad \ell_S=\log(\mathrm e d_S).
     \end{align*}
     Suppose that the positive invertible filter $L$ on $\mathcal H_B$
-    and the actual marginal $\rho_{\varphi,B}$ have a common
+    and the marginal $\rho_{\varphi,B}$ have a common
     orthonormal eigenbasis, with eigenvalues $l_i>0$ and $p_i\ge0$.
     Let $a\ge0$. Assume that for every pair $i,k$ with
     $p_i,p_k>0$,
@@ -1843,7 +1812,7 @@ from the same Hermitian pairing and weighted row and column bounds.
     Relabelling tensor coordinates preserves the operator norm and
     the expectation. The logarithmic estimate of
     Theorem~\ref{thm:filter_energy_term}, applied to the common
-    eigenbasis of the filter and the actual marginal, gives the result.
+    eigenbasis of the filter and the marginal, gives the result.
 \end{proof}
 
 \begin{theorem}[Logarithmic cost of a single crossing in a nested chain]
@@ -1879,15 +1848,13 @@ from the same Hermitian pairing and weighted row and column bounds.
         \le\sum_{j\in\mathcal J_S}
         8\mathrm e\,c_0\ell_S^2a_j^2.
     \end{align*}
-    No smallness condition is imposed at indices outside
-    $\mathcal J_S$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:split_filter_conjugation_logarithmic, lem:local_lift}
     If $j\in\mathcal J_S$, nesting and the single-crossing assumption
     imply that every earlier region is disjoint from $S$ and every
     later region contains $S$. The earlier filters commute with $X$.
-    The later filters commute with their actual marginals, and the
+    The later filters commute with their marginals, and the
     trace identity of Lemma~\ref{lem:local_lift} removes them from
     the expectation, starting with the outermost filter. The remaining
     expectation difference is the conjugation by $\widehat K_j$.
@@ -1920,10 +1887,6 @@ from the same Hermitian pairing and weighted row and column bounds.
     with $E_0$.
 \end{proof}
 
-These estimates assume the stated commutation and clipping properties.
-Deriving them from a particular minimum and counting physical crossing
-edges are separate steps in the patch argument.
-
 \begin{theorem}[Logarithmic energy of a stationary nested product]
     \label{thm:chain_logarithmic_energy}
     \lean{Entropy.re_inner_sub_le_of_chain_logarithmic}
@@ -1932,7 +1895,7 @@ edges are separate steps in the patch argument.
     tensor product, let $D_0\subseteq\cdots\subseteq D_{m-1}$ be
     regions, and let $\varphi$ be a unit vector. Suppose that each
     positive invertible filter $K_j$ on $D_j$ has a common
-    orthonormal eigenbasis with the actual marginal
+    orthonormal eigenbasis with the marginal
     $\rho_{\varphi,D_j}$, with eigenvalues $l_{j,r}>0$ and
     $p_{j,r}\ge0$. Let $a_j\ge0$. For each $j$ and each pair $r,s$
     with $p_{j,r},p_{j,s}>0$, assume
@@ -2008,7 +1971,7 @@ edges are separate steps in the patch argument.
         K & =\widehat K_{m-1}\cdots\widehat K_0,\qquad
         \psi=K\Omega,\qquad \varphi=\frac{\psi}{\lVert\psi\rVert}.
     \end{align*}
-    Then $\psi\ne0$, and the actual normalized output satisfies
+    Then $\psi\ne0$ and
     \begin{align*}
         \operatorname{Re}\langle\varphi,H\varphi\rangle-E_0
         \le8\mathrm e\sum_{j=0}^{m-1}a_j^2
@@ -2020,20 +1983,19 @@ edges are separate steps in the patch argument.
         thm:chain_logarithmic_energy}
     Positive floors make every $K_j$ invertible, so
     Proposition~\ref{prop:filter_maximizer} gives $\psi\ne0$ and
-    $\varphi$ is a unit vector. Actual maximality gives marginal
+    $\varphi$ is a unit vector. Maximality gives marginal
     commutation and common-basis clipping for $\psi$ by
     Theorem~\ref{thm:all_filters_clipped}. Normalization multiplies
     each marginal by the same positive scalar
     $\lVert\psi\rVert^{-2}$. Commutation is preserved, and the
     added constant in each logarithmic marginal eigenvalue cancels
     in differences on the positive spectrum. The filters therefore
-    satisfy the same clipping inequalities relative to the actual
+    satisfy the same clipping inequalities relative to the
     marginals of $\varphi$. The eigenvector equation gives
     $KHK^{-1}\varphi=E_0\varphi$. Apply
     Theorem~\ref{thm:chain_logarithmic_energy}. These are the
     optimizer and normalization passages in the area-law manuscript,
-    \texttt{02-initial.tex}, lines 342--441; no clipping or
-    normalization data of an unrelated vector are assumed.
+    \texttt{02-initial.tex}, lines 342--441.
 \end{proof}
 
 \begin{theorem}[Sharp energy of a maximizing nested product]
@@ -2089,7 +2051,7 @@ edges are separate steps in the patch argument.
     $\psi=K_{m-1}\cdots K_0\Omega$ is nonzero, and the normalized output
     $\phi=\psi/\lVert\psi\rVert$ satisfies
     $|\operatorname{Re}\langle\phi,H\phi\rangle-E_0|
-        \le B_{\mathrm{in}}$. The filters may be singular.
+        \le B_{\mathrm{in}}$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:filter_max_sharp_energy,thm:filter_zero_floor_closed_max,
@@ -2126,8 +2088,7 @@ edges are separate steps in the patch argument.
                     \left(\prod_{v\in X\setminus A}n_v\right)^2\right\}.\notag
     \end{align}
     In particular, if all local dimensions equal an integer $q\geq1$,
-    then $\operatorname{OSR}_A(T)\leq q^{|X|}$. No Hermiticity,
-    positivity, state, or gap hypothesis is needed.
+    then $\operatorname{OSR}_A(T)\leq q^{|X|}$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:supported_operator_schmidt_rank, thm:operator_schmidt_factor_exchange}
@@ -2145,9 +2106,8 @@ edges are separate steps in the patch argument.
     \leanok
     Let $X\ge0$ be a matrix on a finite product of local Hilbert spaces,
     supported on a region $D$, and suppose $\|X\|\le M$.
-    There is an actual matrix $K\ge0$ on the Hilbert space of $D$ such
-    that $X=K\otimes I$ and $\|K\|\le M$. Empty configuration spaces
-    are included.
+    There is a matrix $K\ge0$ on the Hilbert space of $D$ such
+    that $X=K\otimes I$ and $\|K\|\le M$.
 \end{lemma}
 \begin{proof}\leanok
     If a full configuration exists, fix its complementary coordinates

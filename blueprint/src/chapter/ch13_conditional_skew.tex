@@ -15,18 +15,14 @@
     \tndefine{\unitary}[2]{ \widehat\rho_{#1}^{\,#2} : gate, blue }
 \end{tntensors}
 
-This section formalizes the conditional skew estimate
-of~\cite[Lemma~5.3]{OpenAI2026AreaLaw}: a local positive expectation
+By the conditional skew estimate
+of~\cite[Lemma~5.3]{OpenAI2026AreaLaw}, a local positive expectation
 conjugated by marginal real powers departs from the nonnegative real axis by
 at most a fractional power of a conditional mutual information. Throughout,
 $\theta$ is a unit vector on finite-dimensional systems $P,x,U,F$ with
 $P=P_0P_1$, $Y=xU$, $\rho_D$ denotes a marginal of $\theta$, powers
 $\rho^{[z]}$ vanish on the kernel, and $0\le h\le I$ acts on $P_0x$. Put
-$d_h=(\dim P_0)(\dim x)$, $\ell_h=\log(ed_h)$, $\eta=I(x:F|U)_\theta$ and
-\[
-  f(z)=\langle\theta,\rho_P^{[z]}\rho_Y^{[-z]}h\rho_P^{[-z]}\rho_Y^{[z]}\theta\rangle .
-\]
-With the systems $P_1,P_0,x,U,F$ from left to right,
+$d_h=(\dim P_0)(\dim x)$, $\ell_h=\log(ed_h)$, $\eta=I(x:F|U)_\theta$ and, with $P_1,P_0,x,U,F$ from left to right,
 \begin{tnmath}
     \[ f(z) = \tn{ \bar\theta : wide=5 & & & & \\ \power{\rho_P}{z} & & \power{\rho_Y}{-z} & & | \\ | & h & & | & | \\ \power{\rho_P}{-z} & & \power{\rho_Y}{z} & & | \\ \theta : wide=5 & & & & }\,. \]
 \end{tnmath}
@@ -120,12 +116,10 @@ With the systems $P_1,P_0,x,U,F$ from left to right,
 
 \begin{proof}\leanok
     The kernel parts of the support powers annihilate $\theta$, and Schmidt
-    mirroring across $P$ and $YF$ gives $f(iu)=\langle w_u,hw_u\rangle$ with
-    $w_u=\widehat\rho_Y^{\,iu}\widehat\rho_{YF}^{\,-iu}\theta$. Put
-    $w_u^0=\widehat\rho_U^{\,iu}\widehat\rho_{UF}^{\,-iu}\theta$. With $P$,
-    $x$, $U$ and $F$ from left to right,
+    mirroring across $P$ and $YF$ gives $f(iu)=\langle w_u,hw_u\rangle$ for
+    the first of the vectors
     \begin{tnmath}
-        \[ w_u = \tn{ | & \unitary{Y}{iu}, wide=2 & & | \\ | & \unitary{YF}{-iu}, wide=3 & & \\ \theta : wide=4 & & & }\,,\qquad\qquad w_u^0 = \tn{ | & | & \unitary{U}{iu} & | \\ | & | & \unitary{UF}{-iu}, wide=2 & \\ \theta : wide=4 & & & }\,. \]
+        \[ w_u = \tn[up={P,x,U,F}]{ | & \unitary{Y}{iu}, wide=2 & & | \\ | & \unitary{YF}{-iu}, wide=3 & & \\ \theta : wide=4 & & & }\,,\qquad\qquad w_u^0 = \tn[up={P,x,U,F}]{ | & | & \unitary{U}{iu} & | \\ | & | & \unitary{UF}{-iu}, wide=2 & \\ \theta : wide=4 & & & }\,. \]
     \end{tnmath}
     The vector $w_u^0$ is a unitary on $UF$ applied to $\theta$, and $h$
     acts on $P_0x$, so $\langle w_u^0,hw_u^0\rangle=p$.

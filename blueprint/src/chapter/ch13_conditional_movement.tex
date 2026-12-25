@@ -22,10 +22,6 @@ the admissible exponents depend only on the dimension of $x$.
     \tndefine{\inverse}[1]{ \widehat\rho_{#1}^{\,-a/2} : gate, blue }
 \end{tntensors}
 
-For a positive semidefinite matrix $\rho$ write $\Pi_{\ker\rho}$ for the
-spectral projection onto its kernel and $\widehat\rho=\rho+\Pi_{\ker\rho}$ for
-its kernel completion.
-
 \begin{definition}[Kernel projection and kernel completion]
     \label{def:kernel_completion}
     \lean{Matrix.kernelProjection, Matrix.kernelCompletion}
@@ -69,10 +65,9 @@ its kernel completion.
         WW^*&=\operatorname{diag}(r_p),\notag\\
         \sum_{p\in P}r_p&=1.\notag
     \end{align}
-    Define $C_{(x,p),f}=W_{p,(x,f)}$, $\rho=CC^*$,
-    $\sigma=\operatorname{diag}(r_p)$ and $d=|X|$. Then $\rho$ is a
-    density matrix on $\mathbb C^X\otimes\mathbb C^P$ with marginal
-    $\sigma$ on $P$:
+    Put $d=|X|$, $\sigma=\operatorname{diag}(r_p)$ and $\rho=CC^*$. Then
+    $\rho$ is a density matrix on $\mathbb C^X\otimes\mathbb C^P$ with
+    marginal $\sigma$ on $P$:
     \begin{tnmath}
         \[
             C=\tn[up={X,P}, down={F}]{ | & W & \\ \cup & & | }\,,\qquad
@@ -87,18 +82,12 @@ its kernel completion.
         0&<\beta\le\frac13,\notag\\
         \frac{\beta}{1-\beta}\log d&\le1,\notag
     \end{align}
-    put
-    \begin{align}
-        B&=(I_X\otimes\sigma^{-\beta/2})\rho^{1/2},\notag\\
-        G&=BB^*,\notag\\
-        \alpha&=\frac1{1-\beta},\notag\\
-        M&=\operatorname{Tr}(G^\alpha).\notag
-    \end{align}
-    Here negative powers vanish on the kernel. In a picture,
+    put, with negative powers that vanish on the kernel,
     \begin{tnmath}
         \[
             B=\tn[up={X,P}]{ | & \power{\sigma}{-\beta/2} \\ \rho^{1/2} : wide=2 & }\,,\qquad
-            G=\tn[up={X,P}]{ | & \power{\sigma}{-\beta/2} \\ \rho : wide=2 & \\ | & \power{\sigma}{-\beta/2} }\,.
+            G=BB^*=\tn[up={X,P}]{ | & \power{\sigma}{-\beta/2} \\ \rho : wide=2 & \\ | & \power{\sigma}{-\beta/2} }\,,\qquad
+            \alpha=\frac1{1-\beta}\,,\qquad M=\operatorname{Tr}(G^\alpha)\,.
         \]
     \end{tnmath}
     Then $M>0$ and
@@ -162,8 +151,8 @@ $xU$, and put $\sigma=\operatorname{Tr}_x\rho$ and $d=\dim x$.
 Since $\operatorname{Tr}\rho=1$, one has $d\ge1$.
 Put $Q=I_x\otimes\widehat\sigma$ and $\ell=1+\log d=\log(ed)$,
 and fix the universal constants $c=1/8$ and $C=256e+512$.
-Here $\widehat\sigma=\sigma+\Pi_{\ker\sigma}$, as in
-Definition~\ref{def:kernel_completion}. The density and its marginal may
+Here $\widehat\sigma$ is the kernel completion of
+Definition~\ref{def:kernel_completion}; the density and its marginal may
 be singular.
 
 Use orthonormal eigenbases $(f_i)$ of $\rho$ and $(u_v)$ of $\sigma$,
@@ -283,16 +272,11 @@ complement.
     \leanok
     \uses{lem:conditional_filtered_gram_moment,lem:kernel_completion_rpow}
     Let $a>0$ satisfy $a\ell\le c$. Set
-    \begin{align}
-        K&=Q^{-a}\rho Q^{-a},\notag\\
-        \alpha&=\frac1{1-2a},\notag\\
-        Z&=\bigl(\operatorname{Tr}K^\alpha\bigr)^{1/\alpha}.
-        \label{eq:conditional_schatten_quantity}
-    \end{align}
-    Since $Q$ acts on $U$ alone,
     \begin{tnmath}
         \[
-            K=\tn[up={x,U}]{ | & \power{\widehat\sigma}{\,-a} \\ \rho : wide=2 & \\ | & \power{\widehat\sigma}{\,-a} }\,.
+            K=Q^{-a}\rho Q^{-a}=\tn[up={x,U}]{ | & \power{\widehat\sigma}{\,-a} \\ \rho : wide=2 & \\ | & \power{\widehat\sigma}{\,-a} }\,,\qquad
+            \alpha=\frac1{1-2a}\,,\qquad
+            Z=\bigl(\operatorname{Tr}K^\alpha\bigr)^{1/\alpha}\,.
         \]
     \end{tnmath}
     Then $Z>0$ and
@@ -344,8 +328,7 @@ complement.
     most one,
     \begin{tnmath}
         \[
-            \bigl\|\sigma^{a/2}\widehat\rho_P^{\,-a/2}\tau^{a/2}\widehat\rho_U^{\,-a/2}\theta\bigr\|
-            =\left\lVert\;
+            \left\lVert\;
             \tn[up={P,x,U,F}]{ \sigma^{a/2} : wide=2 & & | & | \\ \inverse{P} & \tau^{a/2} : wide=2 & & | \\
                 | & | & \inverse{U} & | \\ \theta : wide=4 & & & }
             \;\right\rVert

@@ -29,14 +29,10 @@ All statements below hold for every integer $k\geq0$.
     \leanok
     \uses{def:bell_insertion_coordinates,def:added_site_copy_separation}
     Group $X$ with $C$ in each copy, and then separate these $k$ pairs
-    from the exterior copies. The resulting bijection is
-    \begin{align*}
-        \tau_k:\mathcal H^k&\longrightarrow(A\times C)^k\times\mathcal H_e^k,\\
-        \tau_k((x_j,c_j,r_j)_j)&=((x_j|_X,c_j)_j,(x_j|_{X^c},r_j)_j).
-    \end{align*}
-    With a wire for the $k$ copies of every system, and $\mathcal H^k$ below,
+    from the exterior copies. With a wire for the $k$ copies of every system, the
+    resulting bijection is
     \begin{tnmath}
-        \[ \tau_k : \tn[up={X,C,X^c,R}, down={X,X^c,C,R}]{ | & \times & & | }\,. \]
+        \[ \tau_k:\mathcal H^k\longrightarrow(A\times C)^k\times\mathcal H_e^k\,,\qquad \tau_k : \tn[up={X,C,X^c,R}, down={X,X^c,C,R}]{ | & \times & & | }\,. \]
     \end{tnmath}
     These are the fixed coordinates used in
     \cite[Section~8, lines~240--254 and~283--290]{OpenAI2026AreaLaw}.
@@ -55,7 +51,6 @@ of $b_E^{\otimes k}$.
     \begin{align*}
         JJ^*&=W_k(P_E^{\otimes k}\otimes I_{\mathcal H_e^k})W_k^*.
     \end{align*}
-    No normalization or positive selected-mass hypothesis is required.
 \end{theorem}
 \begin{proof}\leanok
     The matrix entry of $J$ is the product of the $k$ Bell coefficients,
@@ -80,7 +75,6 @@ of $b_E^{\otimes k}$.
     \begin{align*}
         JP_{e,\mathrm{sym}}J^*\Phi&=\Phi.
     \end{align*}
-    The vector $\varphi$ need not be normalized.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:schmidt_bell_witness_outer_product,thm:bell_insertion_isometry_symmetry}
@@ -129,7 +123,7 @@ of $b_E^{\otimes k}$.
         W_k(I_{(A\times C)^k}\otimes Q^e_{U\setminus X}(a))W_k^*
         &=Q_{U\setminus X}(a).
     \end{align*}
-    The label and threshold are unchanged. This is the coordinate
+    This is the coordinate
     identity used for the supplied common vector in
     \cite[Section~8, lines~346--365]{OpenAI2026AreaLaw}.
 \end{theorem}

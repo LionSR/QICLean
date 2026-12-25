@@ -7,9 +7,7 @@ local commutator recursion of Hastings and Koma~\cite{HastingsKoma2006SpectralGa
 (see also~\cite{NachtergaeleOgataSims2006Propagation}), exact locality on regions
 closed under the interaction, the Lieb--Robinson bound in the distance of a
 graph on the sites, and the approximation of the evolved operator by its
-expectation onto a graph ball. A further section localizes relative evolutions
-on regions and assembles them over disjoint regions, and the last proves the Lie
-and Strang product formulas with errors bounded by commutators. The constants of the
+expectation onto a graph ball. The constants of the
 Lieb--Robinson bounds depend only on the range, the
 size of the supports and the norms of the terms, never on the number of sites
 or the local dimensions.
@@ -77,8 +75,7 @@ a site.
     Let $I$ be a set and let $T=(T_i)_{i\in I}$ be regions. An interaction with
     supports $T$ is a family $\Phi=(h_i)_{i\in I}$ of operators with
     $h_i\in\mathcal A_{T_i}$, the case $\mathcal A(D)=\mathcal A_D$ of
-    Definition~\ref{def:dynamics_local_interaction}. Several terms may share a support, and no term is
-    required to be Hermitian or bounded by a given constant. When $I$ is finite,
+    Definition~\ref{def:dynamics_local_interaction}. Several terms may share a support. When $I$ is finite,
     the Hamiltonian of $\Phi$ is $H_\Phi=\sum_{i\in I}h_i$; it is Hermitian when
     every term is. The negated interaction $-\Phi=(-h_i)_i$ has the same
     supports and the Hamiltonian $-H_\Phi$.
@@ -113,21 +110,14 @@ a site.
     \uses{def:dynamics_interaction_sum}
     For finite index sets $I$ and $J$, the interaction of the two systems side by
     side has the Hamiltonian
-    \[
-        H_{\Phi\sqcup\Psi}=H_\Phi\otimes1+1\otimes H_\Psi .
-    \]
-    With the sites $A$ on the left wire and $B$ on the right one,
     \begin{tnmath}
-        \[ H_{\Phi\sqcup\Psi} = \tn{ H_\Phi : gate, red & | } + \tn{ | & H_\Psi : gate, red }\,. \]
+        \[ H_{\Phi\sqcup\Psi} = \tn[up={A,B}]{ H_\Phi : gate, red & | } + \tn[up={A,B}]{ | & H_\Psi : gate, red } = H_\Phi\otimes1+1\otimes H_\Psi\,. \]
     \end{tnmath}
 \end{theorem}
 \begin{proof}
     \leanok
     The sum over $I\sqcup J$ splits into the sums over $I$ and over $J$, and
-    \[
-        \sum_{i\in I}h_i\otimes1+\sum_{j\in J}1\otimes k_j
-        =\Bigl(\sum_{i\in I}h_i\Bigr)\otimes1+1\otimes\Bigl(\sum_{j\in J}k_j\Bigr).
-    \]
+    $h\mapsto h\otimes1$ and $k\mapsto1\otimes k$ are linear.
 \end{proof}
 
 \begin{definition}[Partial Hamiltonians]
@@ -1204,15 +1194,11 @@ $A=A_{o_1}+\cdots+A_{o_N}$. Write
 and suppose $M\geq1$ bounds $\lVert e^{szB}\rVert$ for $0\leq s\leq1$ and every
 sum $B$ of the elements along a sublist of $o$. If $\lVert1\rVert=1$, then
 $M=e^{\lvert z\rvert a(o)}$ will do; for skew-adjoint elements of a C*-algebra
-and real $z$, $M=1$. The estimates below are sharp in $M$ only for $M=1$: for
-$M>1$ the exponent of $M$ grows with $N$, and with the general choice
-$M=e^{\lvert z\rvert a(o)/n}$ at the step $z/n$ the factor $M^{Nn+3}$ is
-$e^{(N+3/n)\lvert z\rvert a(o)}$, a factor $N$ in the exponent worse than a bound
-that tracks the growth of each element separately. The first-order bound is the
+and real $z$, $M=1$. The first-order bound is the
 pairwise-commutator form of the first-order bound
 of~\cite{ChildsSuTranWiebeZhu2021TrotterError}. The second-order bound here, in
 first-order commutators times the total norm, is weaker than their
-nested-commutator bound, which is not proved.
+nested-commutator bound.
 
 \begin{lemma}[Telescoping]
     \label{lem:product_formula_telescoping}
@@ -1381,7 +1367,6 @@ nested-commutator bound, which is not proved.
         \label{eq:dynamics_relative_derivative}
         F'(s)&=\tau^H_{-s}\bigl(i[K-H,\tau^K_s(A)]\bigr).
     \end{align}
-    Neither differentiation identity requires Hermiticity.
 \end{lemma}
 \begin{proof}\leanok
     Apply the product rule to the two exponentials and the middle factor.
@@ -1469,8 +1454,6 @@ nested-commutator bound, which is not proved.
     and partitioning the terms gives the required Hamiltonian difference.
 \end{proof}
 
-For fixed $t$, $\mu>0$, and uniformly bounded $|S|$, $\|A\|$, $M_D$, $R$,
-$v_R$, and $|b|$, the right side of~(\ref{eq:dynamics_spatial_truncation}) decays exponentially in $d$.
 The sum $M_D$ over all deleted terms is not bounded uniformly in the sites outside $L$; evolving
 under the kept terms instead, only the terms crossing the boundary of $L$ enter.
 

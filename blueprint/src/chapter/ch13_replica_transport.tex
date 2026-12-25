@@ -21,19 +21,16 @@ information of a move evaluated at a one-copy vector $\theta$. For a density
 matrix $\rho$ on $\mathcal S_k$, $\int f\,d\mu_\rho$ denotes the coherent
 integral $D_k\int f(\theta)\operatorname{Tr}(\rho P_{\theta,k})\,d\theta$, where
 $P_{\theta,k}$ projects onto $\theta^{\otimes k}$ and $D_k=\dim\mathcal S_k$.
-For the sites of one copy in a row, a move of $x$ to $P$ replaces the three
-regions on the left by those on the right:
+For the sites of one copy in a row, a move of $x$ to $P$ is
 \begin{tnmath}
     \[ \tn[lattice, gap=1]{ P : region, blue, above \on (1,1)..(4,1) \\ Y : region, orange, above \on (5,1)..(8,1) \\ F : region, gray, above \on (9,1)..(12,1) \\ \row{1} \\ x : brace, below \on (5,1)..(6,1) } \qquad\longrightarrow\qquad
         \tn[lattice, gap=1]{ P\cup x : region, blue, above \on (1,1)..(6,1) \\ Y\setminus x : region, orange, above \on (7,1)..(8,1) \\ F : region, gray, above \on (9,1)..(12,1) \\ \row{1} \\ x : brace, below \on (5,1)..(6,1) }\,. \]
 \end{tnmath}
 
-The source proves the relative coherent pin and the skew bound in its replica
-section. The assembled estimate is first proved assuming their conclusions in the
-form used at a single band; both forms are then derived from the replica lemmas,
-which gives the proposition without hypotheses beyond those of the source.
+The estimate is first proved assuming the relative coherent pin and the skew bound
+at a single band; both are then derived from the replica lemmas.
 
-The idea of the entropy part is that a bound on the tensor powers $\theta^{\otimes k}$ alone is
+In the entropy part, a bound on the tensor powers $\theta^{\otimes k}$ alone is
 enough. For each move, the relative coherent pin (Theorem~\ref{thm:relative_pin}) bounds the
 relative metric below by $e^{ka\eta_\theta-\cdots}P_{\theta,k}$ for every $\theta$. Averaging over
 $\theta$ and taking the logarithm inside the average
@@ -146,8 +143,7 @@ the commutator of the term with the metric.
         \pi^\lambda_{\{a\},k}\widetilde A
          & =\widetilde A\pi^\lambda_{\{a\},k}.
     \end{align*}
-    Empty local coordinate sets and zero replicas are included. The
-    regional commutation is a consequence of
+    The regional commutation is a consequence of
     \cite[Lemma~6.1(2)]{OpenAI2026AreaLaw}, applied to the band metric
     of \cite[Proposition~7.4]{OpenAI2026AreaLaw}.
 \end{theorem}
@@ -161,7 +157,7 @@ the commutator of the term with the metric.
     by inversion: this follows by multiplying by the inverse on both
     sides when the matrix is invertible, and from the zero convention
     when it is singular. It is also preserved by products and powers,
-    so $XA=AX$ with the displayed factor order. Since $\{a\}\subseteq I$,
+    so $XA=AX$. Since $\{a\}\subseteq I$,
     the containing-subsystem symmetry theorem gives $X\Pi=\Pi X$.
     Therefore
     \begin{align*}

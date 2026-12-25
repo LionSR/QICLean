@@ -20,10 +20,8 @@ $1\le i\le d$, and set
 The metric of a subsystem $Q$ is $W_{Q,k}=\sum_\lambda w_k(\lambda)\pi^\lambda_{Q,k}$.
 This chapter proves the scalar properties of $w_k$, and from them the operator
 statements of the paper's Lemma~6.2, including the integral representation of
-$W_{Q,k}$ (Theorem~\ref{thm:replica_metric_integral}). The later sections
-prove the upper bounds on the metrics used in~\cite{OpenAI2026AreaLaw},
-including their behaviour under regional grouping and after a maximally
-entangled pair is inserted at an additional site.
+$W_{Q,k}$ (Theorem~\ref{thm:replica_metric_integral}), and the upper bounds on
+the metrics used in~\cite{OpenAI2026AreaLaw}.
 
 \section{Ratios of Gamma values}
 
@@ -312,9 +310,6 @@ rows.
         \bigl[(W_{P,k}^{-1}W_{F,k}^{-1}W_{Y,k})^2\bigr]^{-1}
         &\le (k+2)^C\exp\{-2t(F_{P,k}+F_{F,k}-F_{Y,k})\}.
     \end{align}
-    The inequality holds on the whole copy space. The constant is independent
-    of $k$ and the three regions; it may depend on the fixed local spaces and $t$.
-    Empty regions and zero copies are included.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:replica_metric_three_regions, thm:schur_label_commutation}
@@ -326,8 +321,7 @@ rows.
 % 05-replicas.tex, replicas:W-comparison, lines 305--316;
 % 07-comparators.tex, lines 454--476.
 This comparison is the whole-label estimate preceding the separation into
-copy groups in \cite{OpenAI2026AreaLaw}. The comparison after such a separation
-requires the additional subgroup dimension bounds.
+copy groups in \cite{OpenAI2026AreaLaw}.
 
 \section{The marked ratio of the metrics}
 
@@ -440,11 +434,10 @@ acting on the $j$-th copy, $\bar h=k^{-1}\sum_jh^{(j)}$, and
 $O_k=A_k^{-1/2}\bar hA_k^{1/2}$. For two copies,
 \begin{tnmath}
     \[
-        A_2^{1/2}=\tn[up={P,P,Y,Y,F,F}]{ W_P^{-1} : wide=2 & & W_Y : wide=2 & & W_F^{-1} : wide=2 & }\,,\qquad
-        h^{(2)}=\tn[up={P,P,Y,Y,F,F}]{ | & h : wide=2 & & | & | & | }\,,
+        A_2^{1/2}=\tn[up={P_1,P_2,Y_2,Y_1,F_1,F_2}]{ W_P^{-1} : wide=2 & & W_Y : wide=2 & & W_F^{-1} : wide=2 & }\,,\qquad
+        h^{(2)}=\tn[up={P_1,P_2,Y_2,Y_1,F_1,F_2}]{ | & h : wide=2 & & | & | & | }\,.
     \]
 \end{tnmath}
-where the two lines of $P$ are its copies $1,2$ and those of $Y$ its copies $2,1$.
 
 \begin{lemma}[One-copy operators on replicas]
     \label{lem:replica_site_operators}
@@ -493,8 +486,7 @@ where the two lines of $P$ are its copies $1,2$ and those of $Y$ its copies $2,1
     symmetric vectors, $h^{(k)}$ may replace $\bar h$. Write $h=\sum_ib_ia_i$ with $b_i$
     supported on $Y$ and $a_i$ on $P$. The metric of the first $k-1$ copies commutes
     with operators on the last copy, so in $W_P=R_PW_{P,k-1}$ and $W_Y=R_YW_{Y,k-1}$
-    it passes $a_i$ and $b_i$ and cancels. With the first $k-1$ copies of a region on one
-    line and the last copy on another,
+    it passes $a_i$ and $b_i$ and cancels:
     \begin{tnmath}
         \[
             \tn[up={P^{k-1},P,Y,Y^{k-1}}]{ W_P : wide=2 & & W_Y^{-1} : wide=2 & \\ | & a_i & b_i & | \\
@@ -531,9 +523,7 @@ eigenbasis. The following statements show that such averages are central label f
     $z=|G|^{-1}\sum_hhah^{-1}$ has the same image, and $z$ is central. A central element
     acts on each Wedderburn factor as a scalar $c_\lambda$, so $z=\sum_\lambda
     c_\lambda e_\lambda$ with the central idempotents $e_\lambda$, and its image is
-    $\sum_\lambda c_\lambda\pi^\lambda$. (The same conclusion also follows on the corner of
-    each matrix unit $E^\lambda_{00}$: there the operator commutes with every compressed
-    matrix, hence is a multiple of the corner projection.)
+    $\sum_\lambda c_\lambda\pi^\lambda$.
 \end{proof}
 
 \begin{lemma}[The differentiated unitary action]
@@ -711,10 +701,8 @@ eigenbasis. The following statements show that such averages are central label f
 \end{lemma}
 
 \begin{proof}\leanok
-    Write configurations of $k+m$ copies as a configuration $u$ of the first $k$ copies and
-    $w$ of the last $m$. The permutation $\pi_\iota$ sends $(u,w)$ to the configuration whose
-    first part is $u$ with $w$ inserted at $\iota$ and whose last part is $u\circ\iota$; the
-    trace is the resulting partial trace. For $k=3$, $m=2$ and $\iota=(2,3)$,
+    The closed line of the copy $k+j$ runs through $\sigma$ at $\iota(j)$. For $k=3$, $m=2$
+    and $\iota=(2,3)$,
     \begin{tnmath}
         \[
             \tn[trace=y]{ \sigma : wide=3 & & & G : wide=2 & \\ : perm={1,4,5,2,3} & & & & }
@@ -907,9 +895,8 @@ eigenbasis. The following statements show that such averages are central label f
     The partial swap of $Q$ between distinct copies $i,j$ is
     $\sum_{a,b}(E_{ab})^{(i)}(E_{ba})^{(j)}$ with matrix units $E_{ab}$ on $Q$. Averaging
     over the donor copy gives
-    $J_{Q,k}=\sum_{a,b}\mathcal T_{k,1}(E_{ab})E_{ba}^{(k)}+O(k^{-1})$, whose marked symbol is
-    $\sum_{a,b}\langle\theta,E_{ab}\theta\rangle E_{ba}=\rho_Q(\theta)\otimes1$. With the
-    donor copy $Q^cQ$ on the left and $Q$ of the marked copy on the right,
+    $J_{Q,k}=\sum_{a,b}\mathcal T_{k,1}(E_{ab})E_{ba}^{(k)}+O(k^{-1})$, whose marked symbol is,
+    with the donor copy $Q^cQ$ on the left and $Q$ of the marked copy on the right,
     \begin{tnmath}
         \[
             \sum_{a,b}\tn{ \bar\theta : wide=2 & & | \\ | & E_{ab} & E_{ba} \\ \theta : wide=2 & & | }
@@ -996,9 +983,7 @@ eigenbasis. The following statements show that such averages are central label f
         lem:star_polynomial, lem:marginal_powers, thm:marked_ratio_forward,
         thm:marked_ratio_inverse}
     Let $0<t<1/2$, let $P,Y,F$ be disjoint and let $h$ be supported on $P\cup Y$. Then
-    $O_k$ has coherent symbol
-    $f_\theta=\langle\theta,\rho_P^t\rho_Y^{-t}h\rho_P^{-t}\rho_Y^t\theta\rangle$; when
-    $P,Y,F$ are all the factors,
+    $O_k$ has coherent symbol, with the lines $P$, $Y$ and $(P\cup Y)^c$ from left to right,
     \begin{tnmath}
         \[
             f_\theta=\tn{ \bar\theta : wide=3 & & \\ \power{P}{t} & \power{Y}{-t} & | \\ h : wide=2 & & | \\
@@ -1426,9 +1411,7 @@ $\eta_\theta=S_\theta(x|P)+S_\theta(x|Y_0)$.
     \leanok
     \uses{thm:conditional_movement}
     For a unit vector $\theta$ on the sites and positive semidefinite $\sigma$ on $Px$, $\tau$
-    on $xY_0$ of trace at most one, the word
-    $\sigma^{a/2}\hat\rho_P^{-a/2}\tau^{a/2}\hat\rho_{Y_0}^{-a/2}\theta$, each factor acting
-    on its region,
+    on $xY_0$ of trace at most one, the vector
     \begin{tnmath}
         \[
             \tn[up={P,x,Y_0,F}]{ \sigma^{a/2} : wide=2 & & | & | \\ \inverse{P} & \tau^{a/2} : wide=2 & & | \\
