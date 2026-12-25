@@ -528,9 +528,11 @@ public import QICLean.Analysis.Real.LogClipping
 public import QICLean.Analysis.Real.LogMoments
 public import QICLean.Analysis.Real.LogPowerAbsorption
 public import QICLean.Analysis.Real.LogRankRounding
+public import QICLean.Analysis.Real.MeasurementFidelity
 public import QICLean.Analysis.Real.OptimizedPureTraceError
 public import QICLean.Analysis.Real.PositiveMatrixProjectiveDiameter
 public import QICLean.Analysis.Real.PowerExponential
+public import QICLean.Analysis.Real.PowerMeanCosh
 public import QICLean.Analysis.Real.ProjectiveClosure
 public import QICLean.Analysis.Real.ProjectiveConeTransport
 public import QICLean.Analysis.Real.ProjectiveDiameterConventions
@@ -821,6 +823,7 @@ public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 public import QICLean.Channel.KrausMap.OrderedRectangular
 public import QICLean.Channel.KrausMap.ProjectivePairCompletion
 public import QICLean.Channel.KrausMap.ProjectivePairInterpolation
+public import QICLean.Channel.KrausMap.ProjectivePairSupports
 public import QICLean.Channel.KrausMap.ProjectiveResolution
 public import QICLean.Channel.KrausMap.SingleKrausMap
 public import QICLean.Channel.KrausMap.SingleKrausPositivity
@@ -931,6 +934,7 @@ public import QICLean.Channel.Positive.DepolarizingReferenceProjective
 public import QICLean.Channel.Positive.EnsembleEquivalence
 public import QICLean.Channel.Positive.EntropyIncreasingMaps
 public import QICLean.Channel.Positive.Examples
+public import QICLean.Channel.Positive.FuchsVanDeGraaf
 public import QICLean.Channel.Positive.MeasurePrepareBinary
 public import QICLean.Channel.Positive.NPositiveIntegral
 public import QICLean.Channel.Positive.NPositivityChainStrict

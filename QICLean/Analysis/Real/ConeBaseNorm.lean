@@ -37,11 +37,11 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {C : ProperCone ℝ E} {K : ProperCone ℝ F}
 
 /-- The negativity of a vector: the infimum of \(e(c)\) over \(c\in C\) with \(v+c\in C\).
-arXiv:1102.5170, Equation (21). -/
+arXiv:1102.5170, Equation (18). -/
 noncomputable def negativity (C : ProperCone ℝ E) (e : StrongDual ℝ E) (v : E) : ℝ :=
   sInf {r | ∃ c ∈ C, v + c ∈ C ∧ r = e c}
 
-/-- The base norm \(e(v)+2N(v)\). arXiv:1102.5170, Equations (18)–(21). -/
+/-- The base norm \(e(v)+2N(v)\). arXiv:1102.5170, Equations (15)–(18). -/
 noncomputable def baseNorm (C : ProperCone ℝ E) (e : StrongDual ℝ E) (v : E) : ℝ :=
   e v + 2 * C.negativity e v
 
@@ -217,7 +217,7 @@ theorem abs_le_baseNorm (hC : (interior (C : Set E)).Nonempty) (he : ∀ x ∈ C
   exact abs_le.2 ⟨by linarith, by linarith⟩
 
 /-- On the cone the base norm is the functional, and only there.
-arXiv:1102.5170, discussion after Equation (21). -/
+arXiv:1102.5170, discussion after Equation (18). -/
 theorem baseNorm_eq_iff [FiniteDimensional ℝ E] (hC : (interior (C : Set E)).Nonempty)
     (he : ∀ x ∈ C, x ≠ 0 → 0 < e x) (v : E) : C.baseNorm e v = e v ↔ v ∈ C := by
   rw [← negativity_eq_zero_iff hC he v, baseNorm]
@@ -237,7 +237,7 @@ theorem baseNorm_eq_zero_iff [FiniteDimensional ℝ E] (hC : (interior (C : Set 
     simpa using baseNorm_smul hC he₀ 0 (0 : E)
 
 /-- In finite dimension the base norm is attained by a decomposition \(v=c_+-c_-\) into cone
-elements. arXiv:1102.5170, Equation (19). -/
+elements. arXiv:1102.5170, Equation (16). -/
 theorem isLeast_baseNorm [FiniteDimensional ℝ E] (hC : (interior (C : Set E)).Nonempty)
     (he : ∀ x ∈ C, x ≠ 0 → 0 < e x) (v : E) :
     IsLeast {r | ∃ c₁ ∈ C, ∃ c₂ ∈ C, v = c₁ - c₂ ∧ r = e c₁ + e c₂} (C.baseNorm e v) := by
@@ -252,7 +252,7 @@ theorem isLeast_baseNorm [FiniteDimensional ℝ E] (hC : (interior (C : Set E)).
     linarith
 
 /-- The unit ball of the base norm is the convex hull of the base and its negative.
-arXiv:1102.5170, Equation (18). -/
+arXiv:1102.5170, Equation (15). -/
 theorem baseNorm_le_iff_mem_smul_convexHull [FiniteDimensional ℝ E] [Nontrivial E]
     (hC : (interior (C : Set E)).Nonempty) (he : ∀ x ∈ C, x ≠ 0 → 0 < e x) {v : E} {r : ℝ}
     (hr : 0 < r) : C.baseNorm e v ≤ r ↔
@@ -367,7 +367,7 @@ theorem exists_functional_eq_neg_negativity [FiniteDimensional ℝ E]
     simpa using h
 
 /-- **Duality of base norms and distinguishability norms**, arXiv:1102.5170, Theorem 14,
-Equation (47): the base norm is the largest value of \(2E(v)-e(v)\) over functionals
+Equation (51): the base norm is the largest value of \(2E(v)-e(v)\) over functionals
 \(0\le E\le e\). -/
 theorem isGreatest_baseNorm [FiniteDimensional ℝ E] (hC : (interior (C : Set E)).Nonempty)
     (he : ∀ x ∈ C, x ≠ 0 → 0 < e x) (v : E) :

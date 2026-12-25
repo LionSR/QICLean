@@ -183,7 +183,7 @@ theorem negativity_sub_le_lowerRatio (he : ∀ x ∈ C, x ≠ 0 → 0 < e x) {a 
   ring
 
 /-- **Negativity against Hilbert's projective metric**, arXiv:1102.5170, Proposition 7,
-Equation (24): \(N(a-b)\le e(b)\tanh(h(a,b)/4)\) for cone elements with \(e(b)\le e(a)\). -/
+Equation (22): \(N(a-b)\le e(b)\tanh(h(a,b)/4)\) for cone elements with \(e(b)\le e(a)\). -/
 theorem negativity_sub_le (he : ∀ x ∈ C, x ≠ 0 → 0 < e x) {a b : E}
     (ha : a ∈ C) (hb : b ∈ C) (hab : e b ≤ e a) :
     C.negativity e (a - b) ≤
@@ -253,7 +253,7 @@ theorem baseNorm_sub_le (he : ∀ x ∈ C, x ≠ 0 → 0 < e x) {a b : E}
     (he₀ a ha) hab)
 
 /-- For two elements of the base, half the base norm of the difference is the negativity and is
-bounded by the chain of arXiv:1102.5170, Equations (26)–(28), written with
+bounded by the chain of arXiv:1102.5170, Equations (28)–(29), written with
 \(\lambda=\inf(b_1/b_2)\) and \(\mu=\inf(b_2/b_1)=1/\sup(b_1/b_2)\). -/
 theorem negativity_sub_le_of_base (he : ∀ x ∈ C, x ≠ 0 → 0 < e x) {a b : E}
     (ha : a ∈ C) (hb : b ∈ C) (ha₁ : e a = 1) (hb₁ : e b = 1) :

@@ -41,11 +41,11 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {e : StrongDual ℝ E} {e' : StrongDual ℝ F}
     {M : Set (StrongDual ℝ E)} {M' : Set (StrongDual ℝ F)}
 
-/-- The functionals between zero and \(e\) on a cone. arXiv:1102.5170, Equation (45). -/
+/-- The functionals between zero and \(e\) on a cone. arXiv:1102.5170, Equation (50). -/
 def effectInterval (C : ProperCone ℝ E) (e : StrongDual ℝ E) : Set (StrongDual ℝ E) :=
   {f | ∀ x ∈ C, 0 ≤ f x ∧ f x ≤ e x}
 
-/-- The distinguishability norm \(\sup_{f\in M}(2f(v)-e(v))\). arXiv:1102.5170, Equation (44). -/
+/-- The distinguishability norm \(\sup_{f\in M}(2f(v)-e(v))\). arXiv:1102.5170, Equation (49). -/
 noncomputable def distinguishabilityNorm (M : Set (StrongDual ℝ E)) (e : StrongDual ℝ E)
     (v : E) : ℝ :=
   sSup ((fun f : StrongDual ℝ E ↦ 2 * f v - e v) '' M)
@@ -114,7 +114,7 @@ theorem distinguishabilityNorm_effectInterval [FiniteDimensional ℝ E]
   ext r
   simp only [Set.mem_image, effectInterval, Set.mem_ofPred_eq, eq_comm]
 
-/-- The supremum of an effect against a vector, arXiv:1102.5170, Theorem 14, Equation (48). -/
+/-- The supremum of an effect against a vector, arXiv:1102.5170, Theorem 14, Equation (52). -/
 theorem isGreatest_effectInterval_apply [FiniteDimensional ℝ E]
     (hC : (interior (C : Set E)).Nonempty) (he : ∀ x ∈ C, x ≠ 0 → 0 < e x) (v : E) :
     IsGreatest ((fun f : StrongDual ℝ E ↦ f v) '' C.effectInterval e)
