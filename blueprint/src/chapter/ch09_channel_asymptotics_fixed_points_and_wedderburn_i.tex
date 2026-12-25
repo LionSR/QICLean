@@ -122,21 +122,14 @@ uniform in $h$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Write $S=\sqrt{\sigma}$ and define the Kraus family
-    $K_{j,i}=\ketbra{j}{i}S$, indexed by
-    $(j,i)\in\{1,\ldots,D\}^2$. Using
-    $\ketbra{j}{i}M\ketbra{i}{j}=M_{ii}\ketbra{j}{j}$ and summing first over
-    $i$ and then over $j$ gives
+    \uses{thm:choi_rect_cp}
+    The normalized Choi matrix of $E_\sigma$ is
     \begin{align}
-        \sum_{j,i}K_{j,i}XK_{j,i}^\dagger
-        &=\sum_j\ketbra{j}{j}\tr(SXS)
-          =\tr(\sigma X)\Id.
-        \label{eq:spectral_scalar_ce_kraus}
+        \frac1{D\tr(\sigma)}\,\Id\otimes\sigma^{\mathsf T}\geq0,
+        \notag
     \end{align}
-    Here cyclicity of the trace and $S^2=\sigma$ were used. Thus
-    $E_\sigma$ is the Kraus map in
-    (\ref{eq:spectral_scalar_ce_kraus}) scaled by the non-negative real
-    number $\tr(\sigma)^{-1}$, and is therefore completely positive.
+    so $E_\sigma$ is completely positive by Theorem~\ref{thm:choi_rect_cp}.
+    For $\sigma=0$ the map $E_\sigma$ is zero.
 \end{proof}
 
 \begin{theorem}[Scalar map is a conditional expectation]

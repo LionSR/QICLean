@@ -141,80 +141,20 @@ theorem cumulativeVectorSpan_le_vectorSpreadSpan_of_eigenvector
     (i₀ : ι) (μ : ℂ) (hμ : μ ≠ 0)
     (heig : K i₀ *ᵥ φ = μ • φ) :
     cumulativeVectorSpan K φ n ≤ vectorSpreadSpan K φ n := by
-  classical
-  -- It suffices to check the generators of `cumulativeVectorSpan`.
-  unfold cumulativeVectorSpan
-  apply Submodule.span_le.mpr
+  refine Submodule.span_le.mpr ?_
   rintro v ⟨w, hw, rfl⟩
-  -- Let `k = n - w.length` and pad `w` to length `n` by appending `i₀`'s.
-  set k : ℕ := n - w.length
-  set w' : List ι := w ++ List.replicate k i₀
-  have hw' : w'.length = n := by
-    -- `w.length + (n - w.length) = n` since `w.length ≤ n`.
-    have : w.length + (n - w.length) = n := Nat.add_sub_of_le hw
-    simp [w', k, List.length_append, this]
-  -- Compute the padded action on `φ`.
-  have hrep : Kraus.evalWord K (List.replicate k i₀) *ᵥ φ = μ ^ k • φ := by
+  -- Pad `w` to length `n` with letters `i₀`, which multiply `φ` by a power of `μ`.
+  have hrep (k : ℕ) : Kraus.evalWord K (List.replicate k i₀) *ᵥ φ = μ ^ k • φ := by
     induction k with
-    | zero =>
-      simp
+    | zero => simp
     | succ k ih =>
-      -- `replicate (k+1) i₀ = i₀ :: replicate k i₀`.
-      calc
-        Kraus.evalWord K (List.replicate (k + 1) i₀) *ᵥ φ
-            = (K i₀ * Kraus.evalWord K (List.replicate k i₀)) *ᵥ φ := by
-                simp [List.replicate_succ]
-        _ = K i₀ *ᵥ (Kraus.evalWord K (List.replicate k i₀) *ᵥ φ) := by
-              exact (Matrix.mulVec_mulVec φ (K i₀)
-                (Kraus.evalWord K (List.replicate k i₀))).symm
-        _ = K i₀ *ᵥ (μ ^ k • φ) := by
-              simp [ih]
-        _ = μ ^ k • (K i₀ *ᵥ φ) := by
-              simp [Matrix.mulVec_smul]
-        _ = μ ^ k • (μ • φ) := by
-              simp [heig]
-        _ = μ ^ (k + 1) • φ := by
-              simp [pow_succ, smul_smul]
-  have hpad :
-      Kraus.evalWord K w' *ᵥ φ = μ ^ k • (Kraus.evalWord K w *ᵥ φ) := by
-    -- Use `evalWord_append` and then apply the eigenvector scaling lemma.
-    calc
-      Kraus.evalWord K w' *ᵥ φ
-          = (Kraus.evalWord K w *
-              Kraus.evalWord K (List.replicate k i₀)) *ᵥ φ := by
-            simp [w', Kraus.evalWord_append]
-      _ = Kraus.evalWord K w *ᵥ
-          (Kraus.evalWord K (List.replicate k i₀) *ᵥ φ) := by
-            exact (Matrix.mulVec_mulVec φ (Kraus.evalWord K w)
-              (Kraus.evalWord K (List.replicate k i₀))).symm
-      _ = Kraus.evalWord K w *ᵥ (μ ^ k • φ) := by
-            simp [hrep]
-      _ = μ ^ k • (Kraus.evalWord K w *ᵥ φ) := by
-            simp [Matrix.mulVec_smul]
-  -- The padded vector lies in the fixed-length span.
-  have hmem' : Kraus.evalWord K w' *ᵥ φ ∈ vectorSpreadSpan K φ n := by
-    -- It is a generator at length `n`.
-    have := evalWord_mulVec_mem_vectorSpreadSpan (K := K) (φ := φ) w'
-    simpa [hw'] using this
-  -- Rescale by `(μ^k)⁻¹` to get back `Kraus.evalWord K w *ᵥ φ`.
-  have hk0 : μ ^ k ≠ 0 := by
-    exact pow_ne_zero _ hμ
-  have : (μ ^ k)⁻¹ • (Kraus.evalWord K w' *ᵥ φ) = Kraus.evalWord K w *ᵥ φ := by
-    -- From `hpad : Kraus.evalWord w' * φ = μ^k • Kraus.evalWord w * φ`.
-    -- Multiply by `(μ^k)⁻¹`.
-    calc
-      (μ ^ k)⁻¹ • (Kraus.evalWord K w' *ᵥ φ)
-          = (μ ^ k)⁻¹ • (μ ^ k • (Kraus.evalWord K w *ᵥ φ)) := by
-              simp [hpad]
-      _ = ((μ ^ k)⁻¹ * μ ^ k) • (Kraus.evalWord K w *ᵥ φ) := by
-            simp [smul_smul]
-      _ = Kraus.evalWord K w *ᵥ φ := by
-            simp [inv_mul_cancel₀ hk0]
-  -- Conclude by closure under scalar multiplication.
-  -- (`vectorSpreadSpan` is a submodule.)
-  --
-  -- Note: this is the key padding step.
-  simpa [this] using (Submodule.smul_mem (vectorSpreadSpan K φ n) (μ ^ k)⁻¹ hmem')
+      rw [List.replicate_succ, Kraus.evalWord_cons, ← Matrix.mulVec_mulVec, ih,
+        Matrix.mulVec_smul, heig, smul_smul, pow_succ]
+  have h := evalWord_mulVec_mem_vectorSpreadSpan (K := K) (φ := φ)
+    (w ++ List.replicate (n - w.length) i₀)
+  rw [List.length_append, List.length_replicate, Nat.add_sub_of_le hw, Kraus.evalWord_append,
+    ← Matrix.mulVec_mulVec, hrep, Matrix.mulVec_smul] at h
+  exact ((vectorSpreadSpan K φ n).smul_mem_iff (pow_ne_zero _ hμ)).1 h
 
 /-- Under the eigenvector hypothesis, cumulative and fixed-length vector spans coincide. -/
 theorem cumulativeVectorSpan_eq_vectorSpreadSpan_of_eigenvector

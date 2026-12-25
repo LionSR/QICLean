@@ -52,6 +52,9 @@ expectation nonnegative.
 * `Matrix.exists_isHermitian_trace_form_re`: every real-linear functional on the
   matrix space is a trace form `X ↦ Re tr(X H)` with `H` Hermitian — the Riesz
   representation underlying the witness construction.
+* `Matrix.exists_isHermitian_trace_separation`: a Hermitian matrix of trace one outside a
+  compact convex set of such matrices is separated from it by a trace form that is negative
+  at the matrix and positive on the set.
 * `Matrix.exists_isHermitian_witness`: **an entanglement witness exists for every
   trace-one Hermitian state of Schmidt number larger than `n`** (Wolf §3.2,
   Proposition 3.3, the only-if direction).
@@ -192,6 +195,36 @@ theorem exists_isHermitian_trace_form_re (g : Matrix N N ℂ →ₗ[ℝ] ℝ) :
       ring
     rw [hrhs]
 
+/-- **Separation of a Hermitian matrix from a compact convex set.** Let `K` be a compact convex
+set of Hermitian matrices of trace one, and let `ρ` be a Hermitian matrix of trace one outside
+`K`. Some Hermitian `W` has `Re tr(W ρ) < 0` and `Re tr(W X) > 0` for every `X` in `K`: a
+separating functional is the trace form of a Hermitian matrix, and a multiple of the identity
+moves the separating constant to zero. -/
+theorem exists_isHermitian_trace_separation
+    {K : Set (Matrix N N ℂ)} (hK : Convex ℝ K) (hKc : IsCompact K)
+    (hKH : ∀ X ∈ K, X.IsHermitian ∧ X.trace = 1)
+    {ρ : Matrix N N ℂ} (hρ : ρ.IsHermitian) (hρtr : ρ.trace = 1) (hρK : ρ ∉ K) :
+    ∃ W : Matrix N N ℂ, W.IsHermitian ∧ (W * ρ).trace.re < 0 ∧
+      ∀ X ∈ K, 0 < (W * X).trace.re := by
+  classical
+  open scoped Matrix.Norms.L2Operator in
+  have : LocallyConvexSpace ℝ (Matrix N N ℂ) :=
+    NormedSpace.toLocallyConvexSpace (E := Matrix N N ℂ)
+  obtain ⟨f, u, v, hfρ, huv, hfK⟩ := geometric_hahn_banach_closed_compact (convex_singleton ρ)
+    isClosed_singleton hK hKc (Set.disjoint_singleton_left.2 hρK)
+  obtain ⟨H, hH, hf⟩ := exists_isHermitian_trace_form_re f.toLinearMap
+  have hpair {X : Matrix N N ℂ} (hX : X.IsHermitian) (htr : X.trace = 1) :
+      ((H - (u : ℂ) • 1) * X).trace.re = f X - u := by
+    have h : f X = _ := hf X hX
+    rw [h, trace_mul_comm X, sub_mul, trace_sub, smul_mul_assoc, one_mul, trace_smul, htr]
+    simp
+  refine ⟨H - (u : ℂ) • 1, hH.sub (isHermitian_one.smul (Complex.conj_ofReal u)), ?_,
+    fun X hX ↦ ?_⟩
+  · rw [hpair hρ hρtr]
+    exact sub_neg.2 (hfρ ρ rfl)
+  · rw [hpair (hKH X hX).1 (hKH X hX).2]
+    exact sub_pos.2 (huv.trans (hfK X hX))
+
 end Matrix
 
 /-! ## The separating-hyperplane witness -/
@@ -210,12 +243,10 @@ admits a Hermitian operator `W` whose expectation on ρ is negative and whose
 expectation on every pure state of Schmidt rank at most `n` is nonnegative.
 
 The set `S_n` of trace-one states of Schmidt number at most `n` is compact and convex;
-ρ lies outside it, so the geometric Hahn–Banach theorem separates `{ρ}` from `S_n` by a
-continuous real-linear functional `f` and a constant `c` with `f ρ < c < f σ` for every
-`σ ∈ S_n`.  Representing `f` as the trace form of a Hermitian `H₀` and setting
-`W = H₀ − c • 1` makes `Re tr(W ρ) = f ρ − c < 0`, while for a unit Schmidt-rank-≤`n`
-vector the projector lies in `S_n` and gives a nonnegative expectation; a general such
-vector scales this by its squared norm. -/
+ρ lies outside it, so `exists_isHermitian_trace_separation` gives `W` with
+`Re tr(W ρ) < 0` and `Re tr(W σ) > 0` for every `σ ∈ S_n`.  The projector on a unit vector
+of Schmidt rank at most `n` lies in `S_n`; a general such vector scales the expectation by
+its squared norm. -/
 theorem exists_isHermitian_witness (n : ℕ)
     {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ}
     (hρH : ρ.IsHermitian) (hρtr : ρ.trace = 1) (hρ : ¬ HasSchmidtNumberLE n ρ) :
@@ -223,93 +254,23 @@ theorem exists_isHermitian_witness (n : ℕ)
       (W * ρ).trace.re < 0 ∧
       ∀ ψ : Fin d × Fin d' → ℂ, HasSchmidtRankLE n ψ →
         0 ≤ (W * Matrix.vecMulVec ψ (star ψ)).trace.re := by
-  classical
-  -- The Frobenius normed structure makes the matrix space a real locally convex space,
-  -- the ambient hypothesis of the geometric Hahn–Banach separation theorem.
-  have : LocallyConvexSpace ℝ (Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :=
-    NormedSpace.toLocallyConvexSpace (E := Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ)
-  -- ρ is separated from the compact convex set `S_n` by a hyperplane.
-  set Sn : Set (Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :=
-    {σ | HasSchmidtNumberLE n σ ∧ σ.trace = 1} with hSn
-  have hconv : Convex ℝ Sn := convex_setOf_hasSchmidtNumberLE_trace_one n
-  have hcomp : IsCompact Sn := isCompact_setOf_hasSchmidtNumberLE_trace_one n
-  have hρnotmem : ρ ∉ Sn := by
-    rw [hSn]; rintro ⟨hmem, _⟩; exact hρ hmem
-  -- Separate the closed convex `{ρ}` from the compact convex `S_n`.
-  obtain ⟨f, u, v, hfρ, huv, hfSn⟩ :=
-    geometric_hahn_banach_closed_compact (convex_singleton ρ) isClosed_singleton hconv hcomp
-      (by rw [Set.disjoint_singleton_left]; exact hρnotmem)
-  -- A constant strictly between the two sides.
-  set c : ℝ := (u + v) / 2 with hc
-  have hfρc : f ρ < c := by
-    have := hfρ ρ rfl; rw [hc]; linarith
-  have hcSn : ∀ σ ∈ Sn, c < f σ := fun σ hσ => by
-    have := hfSn σ hσ; rw [hc]; linarith
-  -- Represent the separating functional as the trace form of a Hermitian matrix.
-  obtain ⟨H₀, hH₀herm, hH₀rep₀⟩ :=
-    exists_isHermitian_trace_form_re (N := Fin d × Fin d') f.toLinearMap
-  have hH₀rep : ∀ X : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ, X.IsHermitian →
-      f X = ((X * H₀).trace).re := fun X hX => by
-    have := hH₀rep₀ X hX; rwa [ContinuousLinearMap.coe_coe] at this
-  -- The witness.
-  refine ⟨H₀ - (c : ℂ) • 1, ?_, ?_, ?_⟩
-  · -- `W` is Hermitian: a difference of Hermitian matrices.
-    refine hH₀herm.sub ?_
-    rw [IsHermitian, conjTranspose_smul, conjTranspose_one, Complex.star_def,
-      Complex.conj_ofReal]
-  · -- `Re tr(W ρ) = f ρ − c < 0`.
-    have hWρ : ((H₀ - (c : ℂ) • 1) * ρ).trace.re = (f ρ) - c := by
-      rw [sub_mul, trace_sub, Complex.sub_re, smul_mul_assoc, one_mul, trace_smul,
-        smul_eq_mul, Complex.re_ofReal_mul, hρtr, Complex.one_re, mul_one,
-        trace_mul_comm, ← hH₀rep ρ hρH]
-    rw [hWρ]; linarith
-  · -- For each Schmidt-rank-≤`n` vector ψ the expectation is nonnegative.
-    intro ψ hψ
-    -- The expectation, scaled out as a value on the projector.
-    have hWψ : ((H₀ - (c : ℂ) • 1) * vecMulVec ψ (star ψ)).trace.re
-        = (f (vecMulVec ψ (star ψ))) - c * (ψ ⬝ᵥ star ψ).re := by
-      rw [sub_mul, trace_sub, Complex.sub_re, smul_mul_assoc, one_mul, trace_smul,
-        smul_eq_mul, Complex.re_ofReal_mul, trace_vecMulVec,
-        trace_mul_comm,
-        ← hH₀rep (vecMulVec ψ (star ψ)) (posSemidef_vecMulVec_self_star ψ).isHermitian]
-    rw [hWψ]
-    -- The squared norm `s = ‖ψ‖²` is nonnegative.
-    set s : ℝ := (ψ ⬝ᵥ star ψ).re with hs
-    have hs_nonneg : 0 ≤ s := by
-      rw [hs, ← trace_vecMulVec]
-      exact (RCLike.nonneg_iff (K := ℂ).mp
-        (posSemidef_vecMulVec_self_star ψ).trace_nonneg).1
-    -- Split on whether ψ vanishes.
-    by_cases hψ0 : ψ = 0
-    · subst hψ0
-      simp only [hs, star_zero, dotProduct_zero, Complex.zero_re, mul_zero, sub_zero,
-        vecMulVec_zero]
-      simp
-    · -- Normalize ψ to a unit vector whose projector lies in `S_n`.
-      obtain ⟨φ, hφnorm, hφrank, hφeq⟩ :=
-        exists_unit_smul_euclideanProj_eq hψ0 hψ
-      -- The trace identity for the squared norm.
-      have hsval :
-          ((‖(WithLp.toLp 2 ψ : EuclideanSpace ℂ (Fin d × Fin d'))‖ : ℝ) ^ 2 : ℝ)
-            = s := by
-        have h := ofReal_normSq_eq_dotProduct_star ψ
-        rw [hs, ← h, Complex.ofReal_re]
-      -- The normalized projector is a state of `S_n`.
-      have hP : euclideanProj φ ∈ Sn := by
-        rw [hSn]
-        refine ⟨hasSchmidtNumberLE_vecMulVec hφrank, ?_⟩
-        rw [trace_euclideanProj, hφnorm]; norm_num
-      have hfP : c < f (euclideanProj φ) := hcSn _ hP
-      -- `|ψ⟩⟨ψ| = s • (euclideanProj φ)`, so `f` and the norm-factor relate the two.
-      have hproj_eq : vecMulVec ψ (star ψ) = (s : ℝ) • euclideanProj φ := by
-        rw [← hsval]; exact hφeq.symm
-      have hfψ : f (vecMulVec ψ (star ψ)) = s * f (euclideanProj φ) := by
-        rw [hproj_eq, map_smul, smul_eq_mul]
-      rw [hfψ]
-      -- `s * f(P) - c * s = s * (f(P) - c) ≥ 0`.
-      have : s * f (euclideanProj φ) - c * s = s * (f (euclideanProj φ) - c) := by ring
-      rw [this]
-      exact mul_nonneg hs_nonneg (by linarith)
+  obtain ⟨W, hW, hWρ, hWS⟩ := exists_isHermitian_trace_separation
+    (convex_setOf_hasSchmidtNumberLE_trace_one n) (isCompact_setOf_hasSchmidtNumberLE_trace_one n)
+    (fun X hX ↦ ⟨hX.1.posSemidef.isHermitian, hX.2⟩) hρH hρtr fun h ↦ hρ h.1
+  refine ⟨W, hW, hWρ, fun ψ hψ ↦ ?_⟩
+  -- Normalize `|ψ⟩⟨ψ|` to a state of the set.
+  have hP := posSemidef_vecMulVec_self_star ψ
+  rcases (RCLike.nonneg_iff.1 hP.trace_nonneg).1.eq_or_lt with h0 | h0
+  · have : (vecMulVec ψ (star ψ)).trace = 0 :=
+      Complex.ext h0.symm (RCLike.nonneg_iff.1 hP.trace_nonneg).2
+    rw [hP.trace_eq_zero_iff.1 this]
+    simp
+  · have ht := Complex.eq_re_of_ofReal_le hP.trace_nonneg
+    have h := hWS _ ⟨(hasSchmidtNumberLE_vecMulVec hψ).smul (inv_nonneg.2 h0.le), by
+      rw [trace_smul, ht, Complex.real_smul, ← Complex.ofReal_mul]
+      exact_mod_cast inv_mul_cancel₀ h0.ne'⟩
+    rw [mul_smul_comm, trace_smul, Complex.real_smul, Complex.re_ofReal_mul] at h
+    exact (pos_of_mul_pos_right h (inv_nonneg.2 h0.le)).le
 
 /-- **A state detected by a Schmidt-`n` witness is not of Schmidt number at most `n`**
 (Wolf §3.2, Proposition 3.3, if direction).

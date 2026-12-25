@@ -100,26 +100,15 @@ theorem diamondNorm_superopKronecker (S₁ : Matrix m₁ m₁ ℂ →ₗ[ℂ] Ma
   apply le_antisymm
   · -- Upper bound: submultiplicativity and larger ancillas.
     have h1 : superopTraceNorm (tensorMapIdLM (δ := m₁ × m₂) (tensorMapIdLM (δ := m₂) S₁)) =
-        superopTraceNorm (tensorMapIdLM (δ := m₂ × (m₁ × m₂)) S₁) := by
-      refine (superopTraceNorm_eq_of_reindex _ _ (Equiv.prodAssoc m₁ m₂ (m₁ × m₂)).symm
-        (Equiv.prodAssoc n₁ m₂ (m₁ × m₂)).symm fun X ↦ ?_)
-      ext ⟨x, b, c⟩ ⟨x', b', c'⟩
-      rfl
+        superopTraceNorm (tensorMapIdLM (δ := m₂ × (m₁ × m₂)) S₁) :=
+      superopTraceNorm_eq_of_reindex _ _ (Equiv.prodAssoc m₁ m₂ (m₁ × m₂)).symm
+        (Equiv.prodAssoc n₁ m₂ (m₁ × m₂)).symm fun X ↦ rfl
     have h2 : superopTraceNorm (tensorMapIdLM (δ := m₁ × m₂) (idTensorMapLM (δ := n₁) S₂)) =
-        superopTraceNorm (tensorMapIdLM (δ := n₁ × (m₁ × m₂)) S₂) := by
-      let e₁ : m₂ × (n₁ × (m₁ × m₂)) ≃ (n₁ × m₂) × (m₁ × m₂) :=
-        { toFun := fun p ↦ ((p.2.1, p.1), p.2.2)
-          invFun := fun p ↦ (p.1.2, (p.1.1, p.2))
-          left_inv := fun _ ↦ rfl
-          right_inv := fun _ ↦ rfl }
-      let e₂ : n₂ × (n₁ × (m₁ × m₂)) ≃ (n₁ × n₂) × (m₁ × m₂) :=
-        { toFun := fun p ↦ ((p.2.1, p.1), p.2.2)
-          invFun := fun p ↦ (p.1.2, (p.1.1, p.2))
-          left_inv := fun _ ↦ rfl
-          right_inv := fun _ ↦ rfl }
-      refine (superopTraceNorm_eq_of_reindex _ _ e₁ e₂ fun X ↦ ?_)
-      ext ⟨y, a, c⟩ ⟨y', a', c'⟩
-      rfl
+        superopTraceNorm (tensorMapIdLM (δ := n₁ × (m₁ × m₂)) S₂) :=
+      superopTraceNorm_eq_of_reindex _ _
+        ((Equiv.prodAssoc m₂ n₁ (m₁ × m₂)).symm.trans ((Equiv.prodComm m₂ n₁).prodCongr (.refl _)))
+        ((Equiv.prodAssoc n₂ n₁ (m₁ × m₂)).symm.trans ((Equiv.prodComm n₂ n₁).prodCongr (.refl _)))
+        fun X ↦ rfl
     rw [diamondNorm, superopKronecker, tensorMapIdLM_comp]
     refine (superopTraceNorm_comp_le _ _).trans ?_
     rw [h1, h2, mul_comm]
@@ -129,50 +118,37 @@ theorem diamondNorm_superopKronecker (S₁ : Matrix m₁ m₁ ℂ →ₗ[ℂ] Ma
   · -- Lower bound: product inputs.
     set c := diamondNorm (superopKronecker S₁ S₂)
     have hc : 0 ≤ c := diamondNorm_nonneg _
-    let σ : (m₁ × m₁) × (m₂ × m₂) ≃ (m₁ × m₂) × (m₁ × m₂) :=
-      { toFun := fun p ↦ ((p.1.1, p.2.1), (p.1.2, p.2.2))
-        invFun := fun p ↦ ((p.1.1, p.2.1), (p.1.2, p.2.2))
-        left_inv := fun _ ↦ rfl
-        right_inv := fun _ ↦ rfl }
-    let τ : (n₁ × m₁) × (n₂ × m₂) ≃ (n₁ × n₂) × (m₁ × m₂) :=
-      { toFun := fun p ↦ ((p.1.1, p.2.1), (p.1.2, p.2.2))
-        invFun := fun p ↦ ((p.1.1, p.2.1), (p.1.2, p.2.2))
-        left_inv := fun _ ↦ rfl
-        right_inv := fun _ ↦ rfl }
+    let σ := Equiv.prodProdProdComm m₁ m₁ m₂ m₂
+    let τ := Equiv.prodProdProdComm n₁ m₁ n₂ m₂
     have hprod (X₁ : Matrix (m₁ × m₁) (m₁ × m₁) ℂ) (X₂ : Matrix (m₂ × m₂) (m₂ × m₂) ℂ) :
         traceNorm (tensorMapIdLM (δ := m₁) S₁ X₁) *
             traceNorm (tensorMapIdLM (δ := m₂) S₂ X₂) ≤
           c * (traceNorm X₁ * traceNorm X₂) := by
       have hmap : tensorMapIdLM (δ := m₁ × m₂) (superopKronecker S₁ S₂) (reindex σ σ (X₁ ⊗ₖ X₂)) =
           reindex τ τ (tensorMapIdLM (δ := m₁) S₁ X₁ ⊗ₖ tensorMapIdLM (δ := m₂) S₂ X₂) := by
-        ext ⟨⟨x, y⟩, c₁, d⟩ ⟨⟨x', y'⟩, c₁', d'⟩
-        have hslice : bipartiteSlice (reindex σ σ (X₁ ⊗ₖ X₂)) (c₁, d) (c₁', d') =
-            bipartiteSlice X₁ c₁ c₁' ⊗ₖ bipartiteSlice X₂ d d' := by
-          ext ⟨a, b⟩ ⟨a', b'⟩
-          rfl
-        rw [tensorMapIdLM_apply, tensorMapId_apply, hslice, superopKronecker_kronecker]
-        rfl
+        ext ⟨⟨x, y⟩, a, b⟩ ⟨⟨x', y'⟩, a', b'⟩
+        exact congr_fun₂ (superopKronecker_kronecker S₁ S₂ (bipartiteSlice X₁ a a')
+          (bipartiteSlice X₂ b b')) (x, y) (x', y')
       have h := traceNorm_map_le_superopTraceNorm
         (tensorMapIdLM (δ := m₁ × m₂) (superopKronecker S₁ S₂)) (reindex σ σ (X₁ ⊗ₖ X₂))
       rwa [hmap, traceNorm_reindex, traceNorm_reindex,
         traceNorm_kronecker, traceNorm_kronecker] at h
-    set d₂ := diamondNorm S₂
-    rcases eq_or_lt_of_le (show 0 ≤ d₂ from diamondNorm_nonneg S₂) with h0 | hpos
-    · rw [← h0, mul_zero]; exact hc
-    rw [← le_div_iff₀ hpos]
-    refine superopTraceNorm_le _ (div_nonneg hc hpos.le) fun X₁ ↦ ?_
-    set A₁ := traceNorm (tensorMapIdLM (δ := m₁) S₁ X₁)
-    rcases eq_or_lt_of_le (show 0 ≤ A₁ from traceNorm_nonneg _) with hA | hA
-    · rw [← hA]
-      exact mul_nonneg (div_nonneg hc hpos.le) (traceNorm_nonneg _)
-    have hd : d₂ ≤ c * traceNorm X₁ / A₁ := by
-      refine superopTraceNorm_le _ (div_nonneg (mul_nonneg hc (traceNorm_nonneg _))
-        hA.le) fun X₂ ↦ ?_
-      rw [div_mul_eq_mul_div, le_div_iff₀ hA]
-      nlinarith [hprod X₁ X₂]
-    rw [le_div_iff₀ hA] at hd
-    rw [div_mul_eq_mul_div, le_div_iff₀ hpos]
-    linarith
+    -- Take the supremum over `X₂`, then over `X₁`.
+    have h₂ (X₁ : Matrix (m₁ × m₁) (m₁ × m₁) ℂ) :
+        traceNorm (tensorMapIdLM (δ := m₁) S₁ X₁) * diamondNorm S₂ ≤ c * traceNorm X₁ := by
+      have h := superopTraceNorm_le
+        (((traceNorm (tensorMapIdLM (δ := m₁) S₁ X₁) : ℝ) : ℂ) • tensorMapIdLM (δ := m₂) S₂)
+        (mul_nonneg hc (traceNorm_nonneg X₁)) fun X₂ ↦ by
+          rw [LinearMap.smul_apply, traceNorm_smul, Complex.norm_of_nonneg (traceNorm_nonneg _),
+            mul_assoc]
+          exact hprod X₁ X₂
+      rwa [superopTraceNorm_smul, Complex.norm_of_nonneg (traceNorm_nonneg _)] at h
+    have h := superopTraceNorm_le ((diamondNorm S₂ : ℂ) • tensorMapIdLM (δ := m₁) S₁) hc
+      fun X₁ ↦ by
+        rw [LinearMap.smul_apply, traceNorm_smul, Complex.norm_of_nonneg (diamondNorm_nonneg _),
+          mul_comm]
+        exact h₂ X₁
+    rwa [superopTraceNorm_smul, Complex.norm_of_nonneg (diamondNorm_nonneg _), mul_comm] at h
 
 /-! ### The induced trace norm does not tensorize -/
 
