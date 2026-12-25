@@ -62,33 +62,6 @@ section General
 variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
   [∀ v, DecidableEq (X v)] {κ : Type*} [Fintype κ] {T : κ → Finset V} {Ψ : Interaction X T}
 
-/-- The terms without the property `p` hardly contribute to the commutator with an operator on `D`,
-if outside an exceptional set of small norm they are supported outside `D`. -/
-theorem norm_commutator_hamiltonian_sub_restrict_le (p : κ → Prop) [DecidablePred p]
-    {N : Finset κ} {D : Finset V} {η : ℝ} (hN : ∑ k ∈ N, ‖Ψ.term k‖ ≤ η)
-    (hp : ∀ k ∉ N, p k ∨ Disjoint (T k) D) {B : Matrix (Config X) (Config X) ℂ}
-    (hB : B ∈ supportedOperators X D) :
-    ‖(Ψ.hamiltonian - (Ψ.restrict p).hamiltonian) * B -
-      B * (Ψ.hamiltonian - (Ψ.restrict p).hamiltonian)‖ ≤ 2 * η * ‖B‖ := by
-  classical
-  have hdiff : Ψ.hamiltonian - (Ψ.restrict p).hamiltonian =
-      ∑ k, (Ψ.term k - (Ψ.restrict p).term k) := (Finset.sum_sub_distrib _ _).symm
-  have hterm (k : κ) : ‖(Ψ.term k - (Ψ.restrict p).term k) * B -
-      B * (Ψ.term k - (Ψ.restrict p).term k)‖ ≤ if k ∈ N then 2 * ‖Ψ.term k‖ * ‖B‖ else 0 := by
-    by_cases hk : p k
-    · rw [Interaction.restrict_term_of_pos hk, sub_self, zero_mul, mul_zero, sub_zero, norm_zero]
-      split_ifs <;> positivity
-    rw [Interaction.restrict_term_of_neg hk, sub_zero]
-    split_ifs with hkN
-    · refine (norm_sub_le _ _).trans ((add_le_add (norm_mul_le _ _) (norm_mul_le _ _)).trans_eq ?_)
-      ring
-    · rw [(commute_of_mem_supportedOperators_of_disjoint (Ψ.mem k) hB
-        ((hp k hkN).resolve_left hk)).eq, sub_self, norm_zero]
-  rw [hdiff, Finset.sum_mul, Finset.mul_sum, ← Finset.sum_sub_distrib]
-  refine (norm_sum_le_of_le _ fun k _ ↦ hterm k).trans ?_
-  rw [Finset.sum_ite_mem, Finset.univ_inter, ← Finset.sum_mul, ← Finset.mul_sum]
-  gcongr
-
 /-- A part of the generator that commutes with the rest and with the observable does not contribute
 to the evolution. -/
 theorem heisenbergEvolution_add_of_commute {n : Type*} [Fintype n] [DecidableEq n]
@@ -617,7 +590,7 @@ theorem exists_hasRapidDecay_mul_hallConductance (d : ℕ) {w δ : ℝ} (hδ : 0
   rw [show (d + 2 : ℝ) = ((d + 2 : ℕ) : ℝ) by push_cast; rfl] at hΨdec
   have hGWn : ‖GW‖ ≤ N L * CG := by
     refine (norm_sum_le_of_le _ fun k _ ↦ Ψ.norm_restrict_term_le _ k).trans
-      ((hΨdec.sum_norm_term_le hcG.le hCG.le hSne).trans ?_)
+      ((hΨdec.sum_le (fun _ ↦ norm_nonneg _) hcG.le hCG.le hSne).trans ?_)
     gcongr
   have hJn : ‖J‖ ≤ 2 * (N L * CG) * (N L * |m|) := by
     rw [hJeq, norm_smul, norm_neg, Complex.norm_I, one_mul]
@@ -645,7 +618,7 @@ theorem exists_hasRapidDecay_mul_hallConductance (d : ℕ) {w δ : ℝ} (hδ : 0
         ((L / 64 : ℕ) : ℕ∞) ≤ (torusGraph d L).edist x y}) (fun k hk x hx y hy ↦ by
           by_contra h
           exact hk (Finset.mem_filter.mpr ⟨Finset.mem_univ _, x, hx, y, hy, (not_le.mp h).le⟩))
-      ((hΨdec.sum_norm_term_of_lt_edist_le hcG.le (by norm_num) hCG.le fun k hk ↦
+      ((hΨdec.sum_of_lt_edist_le (fun _ ↦ norm_nonneg _) hcG.le (by norm_num) hCG.le fun k hk ↦
         (Finset.mem_filter.mp hk).2).trans (?_ : _ ≤ N L ^ 2 * CG * e₃ L))).trans ?_
     · gcongr
     · have := hε0 L
