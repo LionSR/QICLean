@@ -1265,7 +1265,7 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
     \lean{ManyBody.IsTorusTransport}
     \leanok
     \uses{def:onsite_charge, def:torus_strips}
-    Let $Q$ be the charge of the half torus in a direction of $\Z_L^d$, $P$ an orthogonal projection,
+    Let $Q$ be the charge of the half torus in a direction of $\Z_L^d$, for on-site or local charges, $P$ an orthogonal projection,
     $f$ a function on $\N$, $C\in\R$ and $r\in\N$. A unitary operator $U$ transports the charges
     $T_-$ and $T_+$ with error $f$, constant $C$ and width $r$ if $T_\pm$ are Hermitian and supported
     in the strips of half width $r$ around the two boundaries of the half torus, and
@@ -1280,23 +1280,28 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
 
 \begin{theorem}[Rational index on the torus]
     \label{thm:rational_index_torus}
-    \lean{ManyBody.exists_hasRapidDecay_trace_transportedCharge_torus}
+    \lean{ManyBody.exists_hasRapidDecay_trace_transportedCharge_torus_of_hasChargeRange,
+        ManyBody.exists_hasRapidDecay_trace_transportedCharge_torus}
     \leanok
-    \uses{def:torus_transport, def:low_energy_patch, def:gap_stability_uniformly_local,
-        def:gap_stability_rapid_decay}
+    \uses{def:torus_transport, def:charge_range, def:low_energy_patch,
+        def:gap_stability_uniformly_local, def:gap_stability_rapid_decay}
     Fix $d$, $\gamma>2w$ with $\gamma>0$, a rank $p\ge1$, the constants of a uniformly local
-    interaction, the bound $m$ on the on-site charges, a function $f$ of rapid decay and $C\in\R$.
+    interaction, a range $R_q$ and a bound $m$ on the norms of the local charges, a function $f$ of
+    rapid decay and $C\in\R$.
     There is a function $g$ of rapid decay such that the following holds for every $L\ge1$ and every
     direction. Let $P$ be a low-energy patch of rank $p$ and width $w$ below the gap $\gamma$ of the
     Hamiltonian of such an interaction on $\Z_L^d$ with Hermitian terms commuting with the total
-    charge. If a unitary operator transports the charges $T_-$ and $T_+$ with error $f$, constant $C$
-    and width $L/8$, then $\Tr(PT_-)$ is within $g(L)$ of an integer.
+    charge, and let the charges have range $R_q$. If a unitary operator transports the charges $T_-$
+    and $T_+$ with error $f$, constant $C$ and width $L/8$, then $\Tr(PT_-)$ is within $g(L)$ of an
+    integer. For on-site charges, $R_q=0$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:rational_index_finite, lem:torus_interactions,
         lem:gap_stability_rapid_decay_operations}
-    For large $L$ apply Theorem~\ref{thm:rational_index_finite} to the strips of half width $2R$ and
-    $L/8$ around $0$ and $L/2$, with $l=r=\lfloor L/16\rfloor$. For small $L$ take $g\ge1$.
+    The neighbourhood of radius $R_q$ of a term has diameter at most $R+2R_q$, so it lies inside the
+    half torus, outside it, or in a strip of half width $2(R+2R_q)$ around $0$ or $L/2$. For large $L$
+    apply Theorem~\ref{thm:rational_index_finite} to these strips and to the strips of half width
+    $L/8$, with $l=r=\lfloor L/16\rfloor$. For small $L$ take $g\ge1$.
 \end{proof}
 
 \section{Additivity of the index}
@@ -1325,12 +1330,14 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
 
 \begin{theorem}[Additivity of the index]
     \label{thm:index_additivity}
-    \lean{ManyBody.exists_hasRapidDecay_isTorusTransport_mul}
+    \lean{ManyBody.exists_hasRapidDecay_isTorusTransport_mul_of_hasChargeRange,
+        ManyBody.exists_hasRapidDecay_isTorusTransport_mul, ManyBody.HasChargeRange.norm_totalCharge_le}
     \leanok
-    \uses{def:torus_transport, def:gap_stability_rapid_decay}
-    Fix $d$, a function $f$ of rapid decay, $C\in\R$ and the bound $m$ on the on-site charges. There
-    is a function $g$ of rapid decay such that the following holds for every $L\ge1$, every direction
-    and every orthogonal projection $P$ of rank $p$. Let $U_1$ and $U_2$ transport the charges
+    \uses{def:torus_transport, def:charge_range, def:gap_stability_rapid_decay}
+    Fix $d$, a function $f$ of rapid decay, $C\in\R$, a range $R_q$ and a bound $m$ on the norms of
+    the local charges. There is a function $g$ of rapid decay such that the following holds for every
+    $L\ge1$, every direction, all local charges of range $R_q$ on $\Z_L^d$ and every orthogonal
+    projection $P$ of rank $p$. Let $U_1$ and $U_2$ transport the charges
     $T_{1,\pm}$ and $T_{2,\pm}$ with error $f$, constant $C$ and width $L/16$. Then $U_1U_2$
     transports charges $T_\pm$ with error $g$, constant $2C$ and width $L/8$, such that
     \[
@@ -1338,11 +1345,12 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
         \bigl\lvert\Tr(PT_-)-\Tr(PT_{1,-})-\Tr(PT_{2,-})\bigr\rvert\le p\,g(L) .
     \]
     This is the additivity of the index in~\cite{BachmannBolsDeRoeckFraas2020RationalIndices}, for
-    spin systems and on-site charges.
+    spin systems; on-site charges are the case $R_q=0$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:composed_transport_normalization, lem:almost_invariant_projection,
-        def:sites_region_expectation, lem:torus_strips, lem:gap_stability_rapid_decay_operations}
+        def:sites_region_expectation, lem:torus_strips, lem:gap_stability_rapid_decay_operations,
+        lem:charge_range_split}
     Let $T_\pm$ be the sum of $T_{2,\pm}$ and of the region expectation of
     $U_2^\dagger T_{1,\pm}U_2$ onto the strip of half width $L/8$. Since $U_2$ is almost local, the
     region expectation changes $U_2^\dagger T_{1,\pm}U_2$ by a rapidly decaying error. The splitting of
@@ -1351,8 +1359,11 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
         U_2^\dagger U_1^\dagger QU_1U_2-Q
         =U_2^\dagger(U_1^\dagger QU_1-Q)U_2+(U_2^\dagger QU_2-Q) .
     \]
-    Lemma~\ref{lem:composed_transport_normalization} fixes the additive constant; $Q_-$ is the charge
-    of the half torus inside the first strip. An almost local operator maps the image of an observable
+    Lemma~\ref{lem:composed_transport_normalization} fixes the additive constant; $Q_-$ is the sum of
+    the $q_Z$ with $Z$ in the half torus meeting the first strip $D$, and $Q_+$ the sum of the others.
+    Then $Q_+$ commutes with the operators on $D$, and $Q_-$, supported on the neighbourhood of radius
+    $R_q$ of $D$, commutes with $T_{2,+}$ for $L\ge8(R_q+1)$. The norm of $Q$ is at most
+    $m(1+L^d2^K)$, where $K=(2R_q+1)^d$ bounds the balls of radius $R_q$. An almost local operator maps the image of an observable
     under another one to an almost local observable, because balls grow polynomially. Finally
     $\Tr(P(U_2^\dagger T_{1,-}U_2-T_{1,-}))$ is the trace of $P$ times the commutator of
     $U_2^\dagger T_{1,-}$ with $U_2$, which is small by

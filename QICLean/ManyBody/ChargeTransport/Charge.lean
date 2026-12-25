@@ -382,6 +382,20 @@ theorem norm_onSiteCharge_le {q : V → Matrix n n ℂ} {m : ℝ} (hm : ∀ v, �
   · rw [norm_zero]
     exact abs_nonneg m
 
+omit [DecidableEq V] in
+/-- If the balls of radius `R` have at most `K` sites, the charge of a region is at most
+`m (1 + |V| 2^K)` for a charge of range `R` with `‖q_Z‖ ≤ m`. -/
+theorem HasChargeRange.norm_totalCharge_le [Fintype V] {G : SimpleGraph V}
+    {q : Finset V → Matrix n n ℂ} {R K : ℕ} (h : HasChargeRange G q R)
+    (hK : ∀ x, (graphBall G x R).card ≤ K) {m : ℝ} (hm : ∀ Z, ‖q Z‖ ≤ m) (Γ : Finset V) :
+    ‖totalCharge q Γ‖ ≤ m * (1 + Fintype.card V * 2 ^ K) := by
+  have hm0 : 0 ≤ m := (norm_nonneg _).trans (hm ∅)
+  rw [totalCharge, ← Finset.sum_filter_of_ne (p := fun Z ↦ q Z ≠ 0) fun _ _ h ↦ h]
+  refine (norm_sum_le _ _).trans ((Finset.sum_le_card_nsmul _ _ m fun Z _ ↦ hm Z).trans ?_)
+  rw [nsmul_eq_mul, mul_comm]
+  gcongr
+  exact_mod_cast h.card_filter_ne_zero_le hK Γ
+
 omit [Fintype n] [DecidableEq n] in
 /-- On-site charges have range `0`. -/
 theorem hasChargeRange_onSiteCharge (G : SimpleGraph V) (q : V → Matrix n n ℂ) :
