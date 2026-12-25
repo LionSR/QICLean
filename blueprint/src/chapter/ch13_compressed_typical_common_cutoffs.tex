@@ -182,6 +182,14 @@ weight does not affect any probability or trace below.
 \section{A common upper cutoff for the Schur labels}
 \label{sec:schur-common-cutoffs}
 
+\begin{tntensors}
+    \tndeclare{C_1,C_2}{gate, blue}
+    \tndeclare{Q}{gate, orange}
+    \tndeclare{\psi,\varphi,\chi,\beta_E^{\otimes k}}{state, green}
+    \tndeclare{\bar\varphi,\bar\beta_E^{\otimes k}}{state, green, down}
+    \tndefine{\sites}[2]{ : point \for x=#1..#2, y=1 }
+\end{tntensors}
+
 Let $F$ be a finite set of sites with finite coordinate sets $I_f$,
 and let $k\ge0$. For a region $B\subseteq F$, write
 $P_B^\lambda$ for the central isotypic projection of its copy-permutation
@@ -222,7 +230,12 @@ $Q=P_R^\lambda$. Then every vector $\psi$ satisfies
 \begin{proof}
     \leanok
 Nestedness makes the $C_j$ commute, and disjointness makes each $C_j$
-commute with $Q$. For an orthogonal projection $P$,
+commute with $Q$. For $B_1\subseteq B_2$ and the $k$ copies of $B_1$,
+$B_2\setminus B_1$, $R$ and the remaining sites from left to right,
+\begin{tnmath}
+    \[ CQ\psi = \tn{ C_1 & | & | & | \\ C_2 : wide=2 & & | & | \\ | & | & Q & | \\ \psi : wide=4 & & & } = \tn{ | & | & Q & | \\ C_1 & | & | & | \\ C_2 : wide=2 & & | & | \\ \psi : wide=4 & & & }\,. \]
+\end{tnmath}
+For an orthogonal projection $P$,
 $\|Pv\|^2+\|(I-P)v\|^2=\|v\|^2$.
 Apply this identity successively. At each step the removed component is
 a commuting orthogonal projection of $(I-C_j)\psi$, so its norm is
@@ -291,7 +304,10 @@ The original vector $\psi_0$ need not be normalized.
 Take $\Phi=\beta_E^{\otimes k}\otimes\varphi$, where $\varphi$ is given
 by Theorem~\ref{thm:schur-common-cutoff-vector}. Positive spectral mass
 implies $E\ne\varnothing$, hence $\|\beta_E\|=1$. Tensor products give
-the range conditions, the symmetry, and the exact overlap identity.
+the range conditions, the symmetry, and the exact overlap identity, because
+\begin{tnmath}
+    \[ \langle\Phi,\beta_E^{\otimes k}\otimes Q\psi\rangle = \tn{ \bar\beta_E^{\otimes k} & \bar\varphi \\ | & Q \\ \beta_E^{\otimes k} & \psi } = \tn{ \bar\varphi \\ Q \\ \psi } = \langle\varphi,Q\psi\rangle\,. \]
+\end{tnmath}
 \end{proof}
 
 \section{Physical regions and the prescribed compressed-state thresholds}
@@ -403,7 +419,12 @@ Substitute $\operatorname{phys}_X(\widehat B)=B$ in the definition.
     \end{align}
     A physical region $B\subseteq V$ becomes
     $\widehat B=B\cap X^c$, included in $\widehat V$ and excluding the
-    auxiliary site. These are the exterior coordinates in
+    auxiliary site. With $r$ in red,
+    \begin{tnmath}
+        \[ V : \tn[lattice, gap=1.2]{ X : region, gray, above \on (1,1)..(4,1) \\ B : region, blue, above \on (4,1)..(7,1) \\ \sites{1}{9} } \qquad\qquad
+            \widehat V : \tn[lattice, gap=1.2]{ \widehat B : region, blue, above \on (5,1)..(7,1) \\ : point, red \at (4,1) \\ \sites{5}{9} \\ X^c : brace, below \on (5,1)..(9,1) }\,. \]
+    \end{tnmath}
+    These are the exterior coordinates in
     \cite[\texttt{07-comparators.tex}, lines 240--247 and
     283--308]{OpenAI2026AreaLaw}. They require no choice of a vector or
     spectral subspace, and no coordinate set is required to be nonempty.
@@ -431,6 +452,10 @@ For $k\ge0$, define the bijection
 \end{align}
 Its inverse places each physical configuration and auxiliary index in the
 same copy.
+For two copies, with the original order below,
+\begin{tnmath}
+    \[ e_2 : \tn[up={X^c,X^c,r,r}, down={r,X^c,r,X^c}]{ : perm={2,4,1,3} & & & }\,. \]
+\end{tnmath}
 \end{definition}
 
 \begin{theorem}[The auxiliary subsystem action]
@@ -449,7 +474,11 @@ coordinates carry the ordinary copy action.
 \begin{proof}
 \leanok
 Every physical site lies outside $\{r\}$, while the auxiliary site lies
-inside it. Substitution in the definition of the subsystem action gives
+inside it. For two copies and their exchange,
+\begin{tnmath}
+    \[ \tn[up={X^c,X^c,r,r}, down={r,X^c,r,X^c}]{ : perm={2,4,1,3} & & & \\ : perm={3,2,1,4} & & & } = \tn[up={X^c,X^c,r,r}, down={r,X^c,r,X^c}]{ | & | & \times & \\ : perm={2,4,1,3} & & & }\,. \]
+\end{tnmath}
+Substitution in the definition of the subsystem action gives
 the asserted action formula.
 \end{proof}
 
@@ -489,7 +518,10 @@ normalization assumption is needed.
 \begin{proof}
 \leanok
 The permutation changes only the order of the factors in the finite
-product.
+product. For two copies
+\begin{tnmath}
+    \[ \tn[up={r,X^c,r,X^c}]{ : perm={3,4,1,2} & & & \\ \chi : wide=2 & & \chi : wide=2 & } = \tn[up={r,X^c,r,X^c}]{ \chi : wide=2 & & \chi : wide=2 & }\,. \]
+\end{tnmath}
 \end{proof}
 
 For the actual compressed spectral vector, the product in
@@ -662,6 +694,15 @@ last assertion without making another selection of a vector or a label.
 \section{Regional marginals after spectral compression}
 \label{sec:compressed_typical_regional_marginal}
 
+\begin{tntensors}
+    \tndeclare{\Omega,\chi,\psi,\psi^{\otimes k},\xi}{state, green}
+    \tndeclare{\bar\Omega,\bar\chi,\bar\psi,\bar\psi^{\otimes k},\bar\xi}{state, green, down}
+    \tndeclare{J_E,J_E^*}{gate, yellow}
+    \tndeclare{\rho_B,\rho_B^{\otimes k}}{gate, green}
+    \tndeclare{I-P}{gate, blue}
+    \tndefine{\sites}[2]{ : point \for x=#1..#2, y=1 }
+\end{tntensors}
+
 Let $F$ be a finite set of sites with finite local coordinate sets, and
 let $\Omega$ be any vector in the resulting tensor product. Fix disjoint
 regions $X,B\subseteq F$. View $\Omega$ in
@@ -678,6 +719,10 @@ $E$, and set
 \end{align}
 The vector $\psi$ is regarded in the original physical coordinates,
 whereas $\chi\in\mathbb C^{|E|}\otimes\mathcal H_{X^c}$.
+With the wires of $X$ (or of the selected coordinate) and of $X^c$,
+\begin{tnmath}
+    \[ \psi = \frac1{\sqrt z}\;\tn[up={X,X^c}]{ J_E & | \\ J_E^* & | \\ \Omega : wide=2 & }\,,\qquad\qquad \chi = \frac1{\sqrt z}\;\tn[up={E,X^c}]{ J_E^* & | \\ \Omega : wide=2 & }\,,\qquad\qquad \psi = \tn[up={X,X^c}]{ J_E & | \\ \chi : wide=2 & }\,. \]
+\end{tnmath}
 When $z=0$, set $\psi=\chi=0$. This is the
 selected spectral compression used in
 \cite[Section~7]{OpenAI2026AreaLaw}.
@@ -702,12 +747,12 @@ assumption on $E$.
 \begin{proof}
 \leanok
 Embedding the selected coordinate space by $J_E$ takes $\chi$ to
-$\psi$. Since $J_E$ is an isometry, this embedding preserves the entire
-marginal on $X^c$. Trace that marginal further over $(X\cup B)^c$.
-In coordinates, this amounts to replacing the sum over the selected
-index $r$ by the sum over the original $X$ coordinates and then
-interchanging the two finite sums. The resulting matrix is precisely the
-regional marginal of the same selected vector $\psi$.
+$\psi$. With $X$, $B$ and $(X\cup B)^c$ from left to right, $J_E$ moves
+around the left loop and $J_E^*J_E=I$:
+\begin{tnmath}
+    \[ \operatorname{Tr}_{B^c}|\psi\rangle\langle\psi| = \tn{ \cap & & | & \cap & \\ | & J_E & | & | & | \\ | & \chi : wide=3 & & & | \\ | & \bar\chi : wide=3 & & & | \\ | & J_E^* & | & | & | \\ \cup & & | & \cup & } = \tn{ \cap & & | & \cap & \\ | & \chi : wide=3 & & & | \\ | & \bar\chi : wide=3 & & & | \\ | & J_E^* & | & | & | \\ | & J_E & | & | & | \\ \cup & & | & \cup & } = \tn{ \cap & & | & \cap & \\ | & \chi : wide=3 & & & | \\ | & \bar\chi : wide=3 & & & | \\ \cup & & | & \cup & }\,. \]
+\end{tnmath}
+The last picture is the marginal of $\tau$.
 \end{proof}
 
 \section{The actual compressed state's regional cutoff losses}
@@ -836,6 +881,10 @@ gives a bijection
    &\longrightarrow\Omega_B.
 \end{align}
 The inverses assign these values to the same auxiliary and physical sites.
+For $X\cap B=\varnothing$, with $r$ in red,
+\begin{tnmath}
+    \[ \widehat V : \tn[lattice, gap=1.2]{ \widehat B : region, blue, above \on (2,1)..(5,1) \\ (X\cup B)^c : region, gray, above \on (6,1)..(9,1) \\ : point, red \at (1,1) \\ \sites{2}{9} \\ r : note, above \on (1,1) }\,. \]
+\end{tnmath}
 No local coordinate set is required to be nonempty or finite for these
 bijections.
 \end{definition}
@@ -1056,6 +1105,10 @@ For every $k\ge0$, define the bijection
  e_B:\Omega^k&\longrightarrow\Omega_{B^c}^k\times\Omega_B^k,
  & e_B((x_j)_j)&=((x_j|_{B^c})_j,(x_j|_B)_j).
 \end{align}
+For two copies, with the original order below,
+\begin{tnmath}
+    \[ e_B : \tn[up={B^c,B^c,B,B}, down={B^c,B,B^c,B}]{ | & \times & & | }\,. \]
+\end{tnmath}
 Its inverse joins the two restricted configurations in each copy.
 \end{definition}
 
@@ -1132,9 +1185,12 @@ regions, zero copies, and singular marginals.
 In the split coordinates, the cutoff complement is the identity on the
 complementary copies tensored with the regional cutoff complement. Both
 are orthogonal projections. Hence its squared norm on the vector is its
-expectation in the corresponding pure-state matrix. Tracing the
-complementary copies gives $\rho_B^{\otimes k}$, which proves the
-identity.
+expectation in the corresponding pure-state matrix. With the copies of
+$B^c$ on the left wire, those of $B$ on the right one, and
+$P=P^{\mathrm{reg}}_B(a)$,
+\begin{tnmath}
+    \[ \bigl\|(I-P_B(a))\psi^{\otimes k}\bigr\|^2 = \tn{ \bar\psi^{\otimes k} : wide=2 & \\ | & I-P \\ \psi^{\otimes k} : wide=2 & } = \tn[trace=y]{ I-P \\ \rho_B^{\otimes k} }\,,\qquad \rho_B = \tn{ \cap & & | \\ | & \psi : wide=2 & \\ | & \bar\psi : wide=2 & \\ \cup & & | }\,. \]
+\end{tnmath}
 \end{proof}
 
 \begin{theorem}[Regional exponential expectations]
@@ -1173,9 +1229,12 @@ identity.
     \end{align}
     Put $\xi=T_B\psi^{\otimes k}$. By
     Theorem~\ref{thm:pure_tensor_power_marginal}, tracing the complementary
-    copies of $|\xi\rangle\langle\xi|$ gives $\rho_B^{\otimes k}$.
-    The defining trace identity for the partial trace therefore gives the
-    claimed equality. The coordinate identification preserves the inner
+    copies of $|\xi\rangle\langle\xi|$ gives $\rho_B^{\otimes k}$, and
+    with $F=F^{\mathrm{reg}}_{B,k}$
+    \begin{tnmath}
+        \[ \langle\psi^{\otimes k},e^{uF_{B,k}}\psi^{\otimes k}\rangle = \tn{ \bar\xi : wide=2 & \\ | & e^{uF} : gate, orange \\ \xi : wide=2 & } = \tn[trace=y]{ e^{uF} : gate, orange \\ \rho_B^{\otimes k} }\,. \]
+    \end{tnmath}
+    The coordinate identification preserves the inner
     product.
 \end{proof}
 

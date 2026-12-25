@@ -1,5 +1,9 @@
 \section{Ordered band products on the Bell range}
 
+\begin{tntensors}
+    \tndefine{\band}[3]{ U_{j#1} : region, blue, inside \on (1,#1)..(#2,#1) \\ Y_{j#1} : region, orange, inside \on (#2+1,#1)..(#3,#1) }
+\end{tntensors}
+
 \begin{theorem}[The actual ordered band product on the Bell pin]
     \label{thm:bell_band_product_pin_action}
     \lean{TensorPower.replicaMetric_bandProduct_bellPin}
@@ -13,6 +17,11 @@
         U_{jg}\cap Y_{jg}&=\varnothing,\\
         U_{jg}\cup Y_{jg}&\subseteq U_{j'h}\qquad(g<h).
     \end{align*}
+    For regions of a row of sites and one $j$, the bands $g=0,1,2$ are,
+    from below,
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ \band{0}{3}{6} \\ \band{1}{7}{10} \\ \band{2}{11}{14} }\,. \]
+    \end{tnmath}
     Let $A_{jg},D_{jg}$ be the original and exterior metric factors of
     Theorem~\ref{thm:bell_metric_factors_pin_action}. Evaluate the same
     finite weighted mean tree $\mathcal T$ in every band, and form the

@@ -6,6 +6,16 @@
 
 \section{Expected trace error of corrected sources}\label{ch:source_error}
 
+\begin{tntensors}
+    \tndeclare{U_j,V_j}{gate, red}
+    \tndeclare{\sqrt\lambda,\sqrt\mu}{gate, green}
+    \tndeclare{K,K^\dagger,L,L^\dagger}{matrix, yellow}
+    \tndeclare{A}{matrix, orange}
+    \tndeclare{O}{gate, blue, wide=2}
+    \tndeclare{z}{gate, red}
+    \tndeclare{\tau^{1/2},\widetilde\tau^{1/2},\tau^{1/4},\widetilde\tau^{1/4},p^{1/4},\widetilde p^{1/4}}{gate, green}
+\end{tntensors}
+
 The Gaussian replacement of a Schmidt source is unbiased. Its centered
 entries have diagonal covariance, and fresh independent slots preserve
 that covariance under tensor products. Quarter-power comparisons and
@@ -46,6 +56,11 @@ These are the source calculations in
         \Delta     & =\widehat X-X.
         \label{eq:source_correction}
     \end{align}
+    With $\sqrt\lambda=\diag(\sqrt{\lambda_a})$, $\sqrt\mu=\diag(\sqrt{\mu_c})$ and
+    $U_j,V_j:\C^C\to\C^A$, the average of products and the target are
+    \begin{tnmath}
+        \[ \widehat X = \frac1k\sum_{j=0}^{k-1}\;\tn[up={A,A},down={C,C}]{ U_j & V_j }\,,\qquad X = \tn[up={A,A},down={C,C}]{ \sqrt\lambda & | \\ \cup & \\ \cap & \\ \sqrt\mu & | }\,. \]
+    \end{tnmath}
     Thus $X_{(a,b),(c,d)}=\sqrt{\lambda_a\mu_c}\delta_{ab}\delta_{cd}$,
     and
     \begin{align}
@@ -175,6 +190,10 @@ These are the source calculations in
         \lVert|x\rangle\langle y|\otimes A\rVert_1 & =\lVert A\rVert_1.
         \label{eq:source_physical_reinsertion}
     \end{align}
+    The operator in (\ref{eq:source_matrix_unit}) is
+    \begin{tnmath}
+        \[ J_xAJ_y^\dagger = \tn{ |x\rangle : up & | \\ & A : gate \\ \langle y| : down & | }\,. \]
+    \end{tnmath}
     The physical registers may differ, and no positivity or Hermiticity
     assumption on $A$ is required.
     This is the reinsertion step following
@@ -188,7 +207,9 @@ These are the source calculations in
     Applying left and right trace-norm contraction gives one direction of
     (\ref{eq:source_isometric_insertion}). For the reverse direction,
     apply the adjoint contractions to $KAL^\dagger$ and use
-    $K^\dagger(KAL^\dagger)L=A$.
+    \begin{tnmath}
+        \[ \tn{ K^\dagger & K & A & L^\dagger & L } = \tn{ A }\,. \]
+    \end{tnmath}
     The identities $J_x^\dagger J_x=\Id$ and
     (\ref{eq:source_matrix_unit}) follow by coordinate evaluation.
     Substitute these isometries into (\ref{eq:source_isometric_insertion})
@@ -234,6 +255,11 @@ These are the source calculations in
         \label{eq:source_quarter_sum}
     \end{align}
     The transpose is ordinary full transpose, preserving the coefficients.
+    With the coefficients as a matrix $z=(z_{il}):\C^L\to\C^I$, both sums are the
+    partial trace over $\C^I$ of $(z\otimes\Id)O$ between powers of the weights:
+    \begin{tnmath}
+        \[ Z^T = \tn[up={,,U},down={,,T}]{ \cap & & \widetilde\tau^{1/2} \\ | & z & | \\ | & O & \\ \cup & & \tau^{1/2} }\,,\qquad H = \tn[up={,,U},down={,,T}]{ \cap & & \widetilde\tau^{1/4} \\ | & z & | \\ | & O & \\ \cup & & \tau^{1/4} }\,. \]
+    \end{tnmath}
     The functions $\lVert Z\rVert_1$ and $\lVert H\rVert_2$ are integrable,
     and
     \begin{align}
@@ -260,7 +286,11 @@ These are the source calculations in
     $R=\diag(p)\otimes\tau$ and
     $\widetilde R=\diag(\widetilde p)\otimes\widetilde\tau$.
     Their diagonal lists $p_i\tau_t$ and $\widetilde p_l\widetilde\tau_u$
-    sum to one. Entrywise expansion gives the exact block aggregation
+    sum to one. The blocks of
+    \begin{tnmath}
+        \[ \widetilde R^{1/4}OR^{1/4} = \tn[up={L,U},down={I,T}]{ \widetilde p^{1/4} & \widetilde\tau^{1/4} \\ O & \\ p^{1/4} & \tau^{1/4} } \]
+    \end{tnmath}
+    are $(p_i\widetilde p_l)^{1/4}\,\widetilde\tau^{1/4}O_{li}\tau^{1/4}$, so that
     \begin{align}
         \sum_{i,l}\sqrt{p_i\widetilde p_l}
         \lVert\widetilde\tau^{1/4}O_{li}\tau^{1/4}\rVert_2^2

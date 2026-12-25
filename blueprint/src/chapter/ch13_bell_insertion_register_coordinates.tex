@@ -1,5 +1,10 @@
 \section{Changes of coordinates in the inserted register}
 
+\begin{tntensors}
+    \tndeclare{b,b_D}{state, green, wide=2}
+    \tndeclare{T_c}{gate, orange}
+\end{tntensors}
+
 \begin{theorem}[Local coordinate changes and copy permutations]
     \label{thm:subsystem_local_coordinate_change}
     \lean{TensorPower.subsystemPerm_piCongrRight}
@@ -49,6 +54,9 @@
 \begin{proof}\leanok
     Each matrix entry is the product of the $k$ inserted coefficients
     and the indicator that the exterior row coordinates equal $y$.
-    The coefficients agree by the definition of $b_D$, and $e_k$
-    fixes the exterior coordinates.
+    With $(T_cg)(d)=g(c(d))$ the definition of $b_D$ is
+    \begin{tnmath}
+        \[ \tn{ b_D : up={X,D} & } = \tn{ | : up=X & T_c : up=D \\ b & }\,, \]
+    \end{tnmath}
+    so the coefficients agree, and $e_k$ fixes the exterior coordinates.
 \end{proof}

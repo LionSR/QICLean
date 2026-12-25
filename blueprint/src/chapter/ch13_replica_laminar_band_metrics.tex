@@ -1,6 +1,10 @@
 \section{Replica metrics of nested regional bands}
 \label{sec:replica_laminar_band_metrics}
 
+\begin{tntensors}
+    \tndefine{\band}[3]{ Q_{#1} : region, blue, inside \on (1,#1)..(#2,#1) \\ Y_{#1} : region, orange, inside \on (#2+1,#1)..(#3,#1) }
+\end{tntensors}
+
 Let $F$ be a finite set of sites with finite local configuration sets.
 All replica weights below are computed using the same full local family.
 
@@ -45,7 +49,12 @@ product used in \cite[Section~8, lines~367--378]{OpenAI2026AreaLaw}.
 \begin{proof}
 \leanok
 \uses{thm:laminar_subsystem_label_commutation,thm:replica_metric_basic}
-All regions occurring in the product are nested or disjoint. Their central
+All regions occurring in the product are nested or disjoint; for a row of
+sites, drawn once for each of the bands $g=0,1,2$,
+\begin{tnmath}
+    \[ \tn[lattice, gap=1.2]{ \band{0}{3}{6} \\ \band{1}{7}{10} \\ \band{2}{11}{14} }\,. \]
+\end{tnmath}
+Their central
 metrics and inverse metrics therefore commute. Each metric is positive
 definite, as is its inverse; products of commuting positive definite
 matrices are positive definite.

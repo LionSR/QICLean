@@ -1,5 +1,10 @@
 \section{Replica metrics under regional grouping}
 
+\begin{tntensors}
+    \tndeclare{U,U^*}{matrix, yellow}
+    \tndeclare{W}{matrix, orange}
+\end{tntensors}
+
 Let $V$ be a finite physical site set with finite coordinate sets $\beta_v$,
 and adjoin two finite auxiliary coordinate sets $C,R$ at sites $c,r$.
 Fix disjoint regions $Q,Y\subseteq V$, and put $F=(Q\cup Y)^c$.
@@ -91,10 +96,10 @@ original copy coordinates to these five-factor coordinates.
   For any three sets $S_1,S_2,S_3$ of grouped factors, the actual product
   satisfies
   \begin{align}
-    \bigl(W^{\mathrm{grouped}}_{t,k}(S_1)^{-1}
+    &\bigl(W^{\mathrm{grouped}}_{t,k}(S_1)^{-1}
       W^{\mathrm{grouped}}_{t,k}(S_2)^{-1}
-      W^{\mathrm{grouped}}_{t,k}(S_3)\bigr)^2
-    =U\bigl(W^{\mathrm{original}}_{t,k}(\widetilde S_1)^{-1}
+      W^{\mathrm{grouped}}_{t,k}(S_3)\bigr)^2\notag\\
+    &\qquad=U\bigl(W^{\mathrm{original}}_{t,k}(\widetilde S_1)^{-1}
       W^{\mathrm{original}}_{t,k}(\widetilde S_2)^{-1}
       W^{\mathrm{original}}_{t,k}(\widetilde S_3)\bigr)^2U^*.
   \end{align}
@@ -104,8 +109,13 @@ original copy coordinates to these five-factor coordinates.
 \end{theorem}
 \begin{proof}\leanok
   \uses{thm:regional_replica_metric_coordinates}
-  Conjugation by the coordinate permutation preserves inversion,
-  multiplication and squaring.
+  Conjugation by the coordinate permutation preserves inversion. With
+  $W_i=W^{\mathrm{original}}_{t,k}(\widetilde S_i)$ and $U^* U=1$ it
+  preserves multiplication,
+  \begin{tnmath}
+      \[ \tn{ U & W_1^{-1} & U^* & U & W_2^{-1} & U^* } = \tn{ U & W_1^{-1} & W_2^{-1} & U^* }\,, \]
+  \end{tnmath}
+  and in the same way the product with $W_3$ and the square.
 \end{proof}
 
 These identities retain the original full-system weights of

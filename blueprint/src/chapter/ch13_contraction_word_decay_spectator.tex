@@ -1,6 +1,13 @@
 \section{Contraction-word decay with spectators}
 \label{sec:contraction_word_decay_spectator}
 
+\begin{tntensors}
+    \tndeclare{\xi}{state, green, wide=2}
+    \tndeclare{\bar\xi}{state, green, wide=2, down}
+    \tndeclare{A,D}{gate, orange}
+    \tndeclare{A^\dagger}{gate, orange}
+\end{tntensors}
+
 Let $\mathcal H=\C^d$, let $\mathcal K=\C^a$ be an arbitrary finite
 spectator space, and let $\mathcal I$ be a finite label set with $N=|\mathcal I|$. All index
 sets may be empty. For
@@ -27,9 +34,12 @@ placed on $\xi$.
 \end{theorem}
 \begin{proof}
     \leanok
-    The matrix entries are $(A\otimes I)_{(i,r),(j,s)}=A_{ij}\delta_{rs}$.
-    Summing over $s$ gives the first equality. Interchanging the two
-    finite coordinate sums gives the norm identities.
+    With $\mathcal H$ on the left wire and $\mathcal K$ on the right one, the
+    coordinate $r$ is taken on the wire that $A$ does not meet:
+    \begin{tnmath}
+        \[ ((A\otimes I_{\mathcal K})\xi)_r = \tn{ A & \langle r| \\ \xi & }\,,\qquad\qquad \|(A\otimes I_{\mathcal K})\xi\|^2 = \tn{ \bar\xi & \\ A^\dagger & | \\ A & | \\ \xi & } = \sum_r\;\tn{ \bar\xi & \\ A^\dagger & |r\rangle \\ A & \langle r| \\ \xi & }\,. \]
+    \end{tnmath}
+    With $A=I$ this is the formula for $\|\xi\|^2$.
 \end{proof}
 
 \begin{definition}[Word energy with spectators]

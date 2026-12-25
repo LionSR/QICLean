@@ -1,5 +1,11 @@
 \section{The transport root in symmetric coordinates}
 
+\begin{tntensors}
+    \tndeclare{Z}{matrix, yellow}
+    \tndeclare{A}{matrix, orange}
+    \tndeclare{B}{matrix, blue}
+\end{tntensors}
+
 \begin{theorem}[Ordered products through a rectangular intertwiner]
     \label{thm:matrix_ordered_product_intertwining}
     \lean{Matrix.listProd_ofFn_intertwine}
@@ -17,9 +23,11 @@
 \end{theorem}
 \begin{proof}
     \leanok
-    The empty products give $I_IZ=ZI_J$. If $LZ=ZM$, then
-    $(A_gL)Z=A_g(ZM)=(A_gZ)M=Z(B_gM)$. Induction over the ordered
-    factors proves the assertion.
+    The empty products give $I_IZ=ZI_J$. For two factors
+    \begin{tnmath}
+        \[ \tn{ A_0 & A_1 & Z } = \tn{ A_0 & Z & B_1 } = \tn{ Z & B_0 & B_1 }\,, \]
+    \end{tnmath}
+    and induction over the ordered factors proves the assertion.
 \end{proof}
 
 \begin{theorem}[Compression of the transport root]

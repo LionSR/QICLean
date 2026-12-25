@@ -1,6 +1,12 @@
 \section{Partial traces in orthonormal coordinates}
 \label{ch:physical_trace_coordinates}
 
+\begin{tntensors}
+    \tndeclare{U,V}{gate, blue}
+    \tndeclare{U^\dagger,V^\dagger}{gate, blue}
+    \tndeclare{M}{gate, orange, wide=2}
+\end{tntensors}
+
 We record the coordinate and integrability facts used to estimate physical
 output operators in \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS},
 \texttt{04-compression.tex}, lines 383--549. The matrices need not be positive
@@ -25,8 +31,12 @@ or self-adjoint. All norms denoted by $\|\cdot\|_1$ are trace norms.
 
 \begin{proof}\leanok
     The partial trace on the left equals
-    $U(\operatorname{tr}_{D}M)U^{\dagger}$ because
-    $V^{\dagger}V=I$. Left and right multiplication by isometries preserve
+    $U(\operatorname{tr}_{D}M)U^{\dagger}$, because $V$ moves around the
+    loop and $V^{\dagger}V=I$:
+    \begin{tnmath}
+        \[ \tn{ | & \cap & \\ U & V & | \\ M & & | \\ U^\dagger & V^\dagger & | \\ | & \cup & } = \tn{ | & \cap & \\ U & | & | \\ M & & | \\ U^\dagger & V^\dagger & | \\ | & V & | \\ | & \cup & } = \tn{ U & & \\ | & \cap & \\ M & & | \\ | & \cup & \\ U^\dagger & & }\,. \]
+    \end{tnmath}
+    Left and right multiplication by isometries preserve
     the nonzero singular values, giving (\ref{eq:physical_trace_isometries}).
 \end{proof}
 
@@ -89,7 +99,13 @@ or self-adjoint. All norms denoted by $\|\cdot\|_1$ are trace norms.
 \end{theorem}
 
 \begin{proof}\leanok
-    At entry $((x,i),(y,j))$, all matrix-unit summands except $(x,y)$ vanish.
+    Insert $I=\sum_x|x\rangle\langle x|$ and $I=\sum_y|y\rangle\langle y|$
+    on the first wire above and below $M$; the block $M_{xy}$ stands between
+    them:
+    \begin{tnmath}
+        \[ M = \sum_{x\in X}\sum_{y\in Y}\;\tn{ |x\rangle : up & | \\ \langle x| & | \\ M & \\ |y\rangle & | \\ \langle y| : down & | }\,. \]
+    \end{tnmath}
+    At entry $((x,i),(y,j))$, all summands except $(x,y)$ vanish.
     For the inequality, apply the triangle inequality to
     (\ref{eq:physical_trace_block_reconstruction}) and use
     $\||x\rangle\langle y|\otimes N\|_1=\|N\|_1$.
@@ -110,8 +126,11 @@ or self-adjoint. All norms denoted by $\|\cdot\|_1$ are trace norms.
 \end{theorem}
 
 \begin{proof}\leanok
-    Both sides have entry
-    $\sum_{d\in D}M_{((x,y),d),((x',y'),d)}$ at $(y,y')$.
+    The two operations act on different wires. Both sides are
+    \begin{tnmath}
+        \[ \tn{ \langle x| & | & \cap & \\ M : wide=3 & & & | \\ |x'\rangle & | & \cup & }\,, \]
+    \end{tnmath}
+    with entry $\sum_{d\in D}M_{((x,y),d),((x',y'),d)}$ at $(y,y')$.
 \end{proof}
 
 \begin{theorem}[An averaged block bound]

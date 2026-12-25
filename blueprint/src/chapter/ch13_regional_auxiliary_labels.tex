@@ -1,6 +1,10 @@
 \section{Original auxiliary labels in physical-copy coordinates}
 \label{sec:regional_auxiliary_labels}
 
+\begin{tntensors}
+    \tndeclare{P_C}{gate, orange, wide=2}
+\end{tntensors}
+
 \begin{theorem}[The two original auxiliary projections]
 \label{thm:global_replica_auxiliary_labels}
 \lean{TensorPower.labelProj_globalReplicaCopiesEquiv_auxiliary}
@@ -27,6 +31,11 @@ identification used in
 \uses{def:regional_five_factor_coordinates}
 The regrouping intertwines the permutation of the $C$ copies with the
 same permutation of the original $C$ site, and similarly for $R$.
+For two copies, with the wires $\mathcal H,C,R$ of every copy,
+\begin{tnmath}
+    \[ G_2^*(I\otimes P_C\otimes I)G_2 = \tn[up={\mathcal H,C,R,\mathcal H,C,R}, down={\mathcal H,C,R,\mathcal H,C,R}]{ : perm={1,3,5,2,4,6} & & & & & \\ | & | & P_C & & | & | \\ : perm={1,4,2,5,3,6} & & & & & }\,, \]
+\end{tnmath}
+and $P_C$ acts on the two wires of $C$.
 Taking the central idempotent of each label gives the two identities.
 The other coordinate factors carry the identity.
 \end{proof}

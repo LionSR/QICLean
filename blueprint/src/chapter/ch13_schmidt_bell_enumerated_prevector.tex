@@ -1,5 +1,10 @@
 \section{Enumerating the selected auxiliary register}
 
+\begin{tntensors}
+    \tndeclare{\Omega^{\otimes k},U_k}{state, green, wide=2}
+    \tndeclare{\Pi_\ell}{gate, orange}
+\end{tntensors}
+
 \begin{theorem}[The same prevector after enumeration]
     \label{thm:schmidt_bell_enumerated_prevector}
     \lean{ManyBody.schmidtBellSitePrevector_enumerate_C}
@@ -46,6 +51,10 @@
 \begin{proof}
     \leanok
     \uses{def:replica_prevector,def:schmidt_bell_site_prevector,def:schmidt_bell_witness_coordinates}
+    With a wire for the $k$ copies of every system,
+    \begin{tnmath}
+        \[ \mathrm{pre}_{k,\ell}^{\Omega}\circ G_k = \tn[up={X,X^c,C,R}]{ | & | & | & \Pi_\ell \\ \Omega^{\otimes k} & & U_k & }\,. \]
+    \end{tnmath}
     Write $a_{k,\ell}(c,r)$ for the coefficient of the labelled auxiliary
     Bell vector $(I_C\otimes\Pi_{R,\ell})U_k$ at $(c,r)\in D^k\times D^k$.
     In the composition with $e_k$, the enumeration of the left auxiliary

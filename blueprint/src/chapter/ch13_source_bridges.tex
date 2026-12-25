@@ -8,6 +8,23 @@
 \section{Source frames, global sampling and idle registers}
 \label{ch:source_constructions}
 
+\begin{tntensors}
+    \tndeclare{E,F}{gate, yellow}
+    \tndeclare{\sqrt\lambda}{gate, green}
+    \tndeclare{\psi}{state, green}
+    \tndeclare{B}{matrix, blue}
+    \tndeclare{J,J^\dagger}{matrix, yellow}
+    \tndeclare{X_1,X_2,X_3}{state, green, wide=2, down}
+    \tndeclare{\Delta_1,\Delta_3}{state, red, wide=2, down}
+    \tndeclare{M}{block, blue, wide=6, left, right, up*6}
+    \tndeclare{v,w}{state, green}
+    \tndeclare{\bar v,\bar w}{state, green, down}
+    \tndeclare{G,G_0,G_1,G_2}{gate, blue}
+    \tndeclare{\gamma,\gamma_0,\gamma_1,\gamma_2}{state, gray}
+    \tndeclare{A,A_1}{isometry, orange}
+    \tndeclare{K}{isometry, yellow}
+\end{tntensors}
+
 Schmidt decomposition gives the actual local frames needed for Gaussian
 source replacement. A single product probability space samples every
 position and branch label, while multilinearity expands errors by
@@ -36,9 +53,10 @@ exterior operator.
     $\psi\in\C^L\otimes\C^R$. Set $r=\min(|L|,|R|)$.
     There are nonnegative weights $\lambda_a$ and column isometries
     $E:\C^r\to\C^L$, $F:\C^r\to\C^R$ such that
+    \begin{tnmath}
+        \[ \tn[up={L,R}]{ \psi : wide=2 & } = \sum_{a=1}^r\sqrt{\lambda_a}\,E|a\rangle\otimes F|a\rangle = \tn[up={L,R}]{ E & F \\ \sqrt\lambda & | \\ \cup & }\,, \]
+    \end{tnmath}
     \begin{align}
-        \psi        & =\sum_{a=1}^r\sqrt{\lambda_a}\,E|a\rangle\otimes F|a\rangle,
-        \label{eq:construction_schmidt_vector}                                     \\
         E^\dagger E & =F^\dagger F=I_r,
         \qquad \sum_a\lambda_a=\lVert\psi\rVert^2.
         \label{eq:construction_schmidt_mass}
@@ -105,8 +123,11 @@ exterior operator.
 \end{definition}
 
 \begin{proof}\leanok
-    Multiplication by $J^\dagger J=I_N$ proves recovery and range
-    support. The isometry and its adjoint have operator norm at most
+    Since $J^\dagger J=I_N$, recovery and range support are
+    \begin{tnmath}
+        \[ \overline BJ = \tn{ B & J^\dagger & J } = \tn{ B }\,,\qquad \overline BJJ^\dagger = \tn{ B & J^\dagger & J & J^\dagger } = \tn{ B & J^\dagger }\,. \]
+    \end{tnmath}
+    The isometry and its adjoint have operator norm at most
     one. Hence $\lVert BJ^\dagger\rVert\leq\lVert B\rVert$ and
     $\lVert B\rVert=\lVert BJ^\dagger J\rVert\leq\lVert BJ^\dagger\rVert$.
     Apply the same contraction and left-inverse argument to vectors.
@@ -183,6 +204,11 @@ exterior operator.
         \prod_{p\in P}(X_p)_{x_p^1x_p^2}.
         \label{eq:construction_contraction_entry}
     \end{align}
+    For three positions, with $M$ the array of all entries $(M_x)_{ab}$ and $X_p$ drawn with its
+    row and its column wire downwards,
+    \begin{tnmath}
+        \[ \mathcal C(X) = \tn[left=a,right=b]{ X_1 & & X_2 & & X_3 & \\ M & & & & & }\,. \]
+    \end{tnmath}
     Each $X_p$ is an arbitrary rectangular matrix.
     The coefficient matrices are deterministic and unrestricted.
     % Source: eq:compression-subset-expansion, 04-compression.tex:338--355.
@@ -201,7 +227,11 @@ exterior operator.
     Fix exact sources $X_p$, corrections $\Delta_p$, and a set
     $T\subseteq P$. Let $X^{T,+}_p=X_p+\Delta_p$ on $T$ and $X_p$
     outside $T$. For each $S\subseteq T$, let $Z^S_p=\Delta_p$ on $S$
-    and $X_p$ outside $S$. Then
+    and $X_p$ outside $S$; for $P=\{1,2,3\}$ and $S=\{1,3\}$ this is
+    \begin{tnmath}
+        \[ \mathcal C(Z^S) = \tn{ \Delta_1 & & X_2 & & \Delta_3 & \\ M & & & & & }\,. \]
+    \end{tnmath}
+    Then
     \begin{align}
         \mathcal C(X^{T,+}) & =\sum_{S\subseteq T}\mathcal C(Z^S),
         \label{eq:construction_position_sum}                                      \\
@@ -252,7 +282,11 @@ exterior operator.
     \end{align}
     is a probability measure. For $S\subseteq P$ and a deterministic
     choice $\sigma_p\in B_p$ at each $p\in S$, define
-    $\pi_{S,\sigma}(\omega)_p=\omega_{p,\sigma_p}$.
+    $\pi_{S,\sigma}(\omega)_p=\omega_{p,\sigma_p}$. Of the samples $\omega_{pb}$, here for six
+    positions with three branch labels each and $|S|=3$, it keeps the red ones:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ : point \for x=1..6, y=1..3 \\ : point, red \at (2,3) \\ : point, red \at (3,1) \\ : point, red \at (5,2) \\ p : brace, below \on (1,1)..(6,1) \\ b : brace, left \on (1,1)..(1,3) \\ S : region, orange, above \on (2,1)..(3,3),(5,1)..(5,3) }\,. \]
+    \end{tnmath}
     Its actual pushforward is
     \begin{align}
         (\pi_{S,\sigma})_*\nu & =\bigotimes_{p\in S}\nu_{p,\sigma_p}.
@@ -481,7 +515,10 @@ exterior operator.
          & =|v\rangle\langle v|,
         \label{eq:construction_pure_discard}
     \end{align}
-    including zero or subnormalized $v$.
+    including zero or subnormalized $v$:
+    \begin{tnmath}
+        \[ \tn{ | & \cap & \\ v & w & | \\ \bar v & \bar w & | \\ | & \cup & } = \tn{ \bar w \\ w }\;\cdot\;\tn{ v \\ \bar v } = \tn{ v \\ \bar v }\,. \]
+    \end{tnmath}
     % Source: eq:compression-effect-circuit-error, 04-compression.tex:199--229.
     % The fresh register types and vectors are supplied; arbitrary discarded entangled
     % registers are not identified with normalized fresh pure factors.
@@ -512,7 +549,10 @@ exterior operator.
          & =A_{(y,e),x}\delta_{jj'}.
         \label{eq:construction_idle_coefficients}
     \end{align}
-    This is $A\otimes I_J$ followed by the stated output permutation.
+    This is $A\otimes I_J$ followed by the stated output permutation:
+    \begin{tnmath}
+        \[ A_{G,\gamma} = \tn[up={D',B},down=D]{ G & \gamma }\,,\qquad \mathcal L_J(A) = \tn[up={D',J,B},down={D,J}]{ | & \times & \\ A & & | }\,. \]
+    \end{tnmath}
     On an arbitrary vector $\xi$,
     $(\mathcal L_J(A)\xi)_{y,j,e}=\sum_x A_{(y,e),x}\xi_{x,j}$.
     In particular,
@@ -535,6 +575,10 @@ exterior operator.
                                     & \leq\lVert A-A'\rVert.
         \label{eq:construction_idle_error}
     \end{align}
+    The action (\ref{eq:construction_idle_action}) is the picture
+    \begin{tnmath}
+        \[ \tn[up={D',J,B}]{ | & \times & \\ G & \gamma & | \\ v & & w } = \tn[up={D',J,B}]{ G & | & \gamma \\ v & w & }\,. \]
+    \end{tnmath}
     Likewise $(K\otimes I_J)(v\otimes w)=Kv\otimes w$ and
     $\lVert K\otimes I_J\rVert\leq\lVert K\rVert$ for arbitrary
     rectangular $K$. No dimension lower bounds are needed.
@@ -571,6 +615,10 @@ exterior operator.
          & =C_t\psi\otimes\Gamma_t.
         \label{eq:construction_chronological_prefix}
     \end{align}
+    The new register is always the last one, and earlier registers stay idle. For three stages,
+    \begin{tnmath}
+        \[ \overline C_3(\psi\otimes\Gamma_0) = \tn[up={D_3,B_0,B_1,B_2}]{ G_2 & | & | & \gamma_2 \\ G_1 & | & \gamma_1 & \\ G_0 & \gamma_0 & & \\ \psi & & & } = C_3\psi\otimes\gamma_0\otimes\gamma_1\otimes\gamma_2\,. \]
+    \end{tnmath}
     This equality requires no normalization assumptions.
     If every $\gamma_t$ is normalized, discarding $J_t$ gives exactly
     $|C_t\psi\rangle\langle C_t\psi|$. Also,
@@ -642,6 +690,10 @@ exterior operator.
                \end{cases}
         \label{eq:construction_marked_inventory_gates}
     \end{align}
+    For three stages and $S=\{1\}$, the replacement $A_1$ may correlate its two outputs, and
+    \begin{tnmath}
+        \[ H_2H_1H_0(\psi\otimes\Gamma_0) = \frac1{1+\delta}\;\tn[up={D_3,B_0,B_1,B_2}]{ G_2 & | & | & \gamma_2 \\ | & \times & & \\ A_1 & & | & \\ G_0 : wide=2, up*1, down*1 & & \gamma_0 & \\ \psi : wide=2, up*1 & & & }\,. \]
+    \end{tnmath}
     Put $v_H=(K\otimes I_{J_n})H_{n-1}\cdots H_0
         (\psi\otimes\Gamma_0)$ and define the actual physical densities
     \begin{align}

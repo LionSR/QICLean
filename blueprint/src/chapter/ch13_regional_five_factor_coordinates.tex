@@ -1,6 +1,10 @@
 \section{Regional coordinates in one global replica space}
 \label{sec:regional_five_factor_coordinates}
 
+\begin{tntensors}
+    \tndefine{\copies}[2]{ : point \for x=1..#1, y=1..#2 }   % a row for every copy, a column for every site
+\end{tntensors}
+
 \begin{definition}[Regional grouping and fixed auxiliary registers]
 \label{def:regional_five_factor_coordinates}
 \lean{TensorPower.addedSiteSpace,ManyBody.regionalPhysicalEquiv,TensorPower.replicaPhysicalCoordinateEquiv,TensorPower.regionalFiveFactorSpace,TensorPower.globalReplicaCopiesEquiv,TensorPower.regionalFiveFactorCopyEquiv}
@@ -16,6 +20,10 @@ Restriction of configurations gives the equivalence
    \longrightarrow\mathcal B_Q\times(\mathcal B_Y\times\mathcal B_F).
 \end{align}
 The five coordinate factors, in order, are $Q,Y,F,C,R$.
+With a row for every copy and the two auxiliary sites in red,
+\begin{tnmath}
+    \[ \tn[lattice, gap=1.2]{ : region, blue \on (1,1)..(4,3) \\ : region, orange \on (5,1)..(6,3) \\ : region, gray \on (7,1)..(9,3) \\ \copies{9}{3} \\ : point, red \for x=10..11, y=1..3 \\ Q : brace, below \on (1,1)..(4,1) \\ Y : brace, below \on (5,1)..(6,1) \\ F : brace, below \on (7,1)..(9,1) \\ C : note, below \on (10,1) \\ R : note, below \on (11,1) }\,. \]
+\end{tnmath}
 
 On $k$ copies, let $G_k$ extract the original physical copies and the
 two original auxiliary registers from the full configuration. For any

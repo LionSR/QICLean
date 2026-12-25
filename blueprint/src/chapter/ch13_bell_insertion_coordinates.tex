@@ -1,5 +1,11 @@
 \section{Bell insertion in the original physical coordinates}
 
+\begin{tntensors}
+    \tndeclare{b,b^{\otimes k}}{state, green}
+    \tndeclare{\bar b}{state, green, down}
+    \tndeclare{L_{\widehat U}(f),L_{*\cup\widehat U}(f)}{gate, orange}
+\end{tntensors}
+
 \begin{definition}[Separating the added copies]
     \label{def:added_site_copy_separation}
     \lean{TensorPower.addedSiteConfigEquiv}
@@ -15,6 +21,10 @@
         &
         s_k((a_j,x_j)_j)&=((a_j)_j,(x_j)_j).
     \end{align*}
+    For two copies, with the original order below and the new one above,
+    \begin{tnmath}
+        \[ s_2 : \tn[up={A,A,F,F}, down={A,F,A,F}]{ | & \times & & | }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Gram matrix of a tensor-power insertion]
@@ -31,11 +41,11 @@
     The identity includes $k=0$ and empty coordinate sets.
 \end{theorem}
 \begin{proof}\leanok
-    Reindex the sum defining the Gram matrix by $s_k$.
-    The original-coordinate indicators give $\mathbf1_{\{x=y\}}$.
-    The remaining sum is
-    $\sum_{a\in A^k}\prod_j|b(a_j)|^2
-      =(\sum_{a\in A}|b(a)|^2)^k$.
+    The wires of $F$ run straight, and every copy contributes a factor
+    $\langle b,b\rangle=\sum_{a\in A}|b(a)|^2$:
+    \begin{tnmath}
+        \[ J_b^*J_b = \tn{ \bar b & | & \cdots & \bar b & | \\ b & | & \cdots & b & | } = \langle b,b\rangle^k\;\tn{ | : up=F & \cdots & | : up=F }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Copy symmetry under insertion]
@@ -83,6 +93,10 @@ $\mathcal H_e=B_X\times R$, with $R$ retained as an individual site.
         &
         e(x,c,r)&=((x|_X,c),(x|_{X^c},r)).
     \end{align*}
+    In every copy two wires cross:
+    \begin{tnmath}
+        \[ e : \tn[up={X,C,X^c,R}, down={X,X^c,C,R}]{ | & \times & & | }\,. \]
+    \end{tnmath}
     Applying $e$ independently to the $k$ copies defines $e_k$.
     These are the coordinate changes in
     \cite[Section~8, lines~283--308]{OpenAI2026AreaLaw}.
@@ -123,7 +137,11 @@ $\mathcal H_e=B_X\times R$, with $R$ retained as an individual site.
 
 For $b:A_X\times C\to\C$, let
 $J=W_kJ_b:\ell^2(\mathcal H_e^k)\to\ell^2(\mathcal H^k)$
-be the insertion expressed in the original physical coordinates.
+be the insertion expressed in the original physical coordinates. When every
+wire stands for the $k$ copies of its system,
+\begin{tnmath}
+    \[ J = \tn[up={X,X^c,C,R}, down={X^c,R}]{ | & \times & & | \\ b^{\otimes k} : wide=2 & & | & | }\,. \]
+\end{tnmath}
 
 \begin{theorem}[Label observables through the physical insertion]
     \label{thm:bell_insertion_label_intertwining}
@@ -141,8 +159,14 @@ be the insertion expressed in the original physical coordinates.
 \end{theorem}
 \begin{proof}\leanok
     Use the subsystem coordinate identities and the two insertion
-    identities for label observables. For the last equality, the
-    original register $R$ becomes the retained exterior register $R$.
+    identities for label observables. In the grouped coordinates, with the
+    $k$ copies of $X\cup C$, of $U\setminus X$ and of $R$ on their wires and
+    the other physical sites left out, the first two equalities are
+    \begin{tnmath}
+        \[ \tn{ L_{*\cup\widehat U}(f) : wide=2 & & | \\ b^{\otimes k} & | & | } = \tn{ b^{\otimes k} & L_{\widehat U}(f) & | } = \tn{ | & L_{\widehat U}(f) & | \\ b^{\otimes k} & | & | }\,. \]
+    \end{tnmath}
+    For the last equality, the original register $R$ becomes the retained
+    exterior register $R$, whose wire $b^{\otimes k}$ does not meet.
 \end{proof}
 
 \begin{theorem}[Isometry and copy symmetry of the physical insertion]

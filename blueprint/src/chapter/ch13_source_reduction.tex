@@ -7,6 +7,23 @@
 
 \section{Ambient sources and density reduction}\label{ch:source_reduction}
 
+\begin{tntensors}
+    \tndeclare{E,F,\widetilde E^\dagger,\widetilde F^\dagger}{gate, yellow}
+    \tndeclare{U,V,U_j,V_j}{gate, red}
+    \tndeclare{\sqrt\lambda,\sqrt\mu}{gate, green}
+    \tndeclare{M}{gate, orange, wide=2}
+    \tndeclare{G_{n-1},G_{t+1}}{matrix, blue}
+    \tndeclare{H_{t-1},H_0}{matrix, orange}
+    \tndeclare{G_t-H_t}{matrix, red}
+    \tndeclare{K}{isometry, yellow}
+    \tndeclare{K^\dagger}{coisometry, yellow}
+    \tndeclare{\Pi_G(n),\Pi_G(n)^\dagger}{gate, blue, wide=2, up*1, down*1}
+    \tndeclare{\psi}{state, green, wide=2, up*1}
+    \tndeclare{\bar\psi}{state, green, wide=2, down*1}
+    \tndeclare{\Omega,\Xi}{state, green}
+    \tndeclare{\bar\Omega,\bar\Xi}{state, green, down}
+\end{tntensors}
+
 Local endpoint maps transport the Gaussian product source into ambient
 spaces while preserving its expectation. A separate contraction calculation
 bounds the physical density error when selected gates are approximated and
@@ -37,35 +54,21 @@ These calculations give the source and error estimates used in
     maps $E:\C^A\to\C^W$, $F:\C^A\to\C^X$,
     $\widetilde E:\C^C\to\C^Y$, and
     $\widetilde F:\C^C\to\C^Z$.
-    For nonnegative real weights $\lambda,\mu$, define
-    \begin{align}
-        |\eta_{E,F}\rangle
-                      & =\sum_a\sqrt{\lambda_a}\,E|a\rangle\otimes F|a\rangle,
-        \label{eq:reduction_ambient_vector}                                                    \\
-        X_{\mathrm{amb}}
-                      & =|\eta_{E,F}\rangle\langle\widetilde\eta_{\widetilde E,\widetilde F}|,
-        \label{eq:reduction_ambient_target}                                                    \\
-        \mathcal T(M) & =(E\otimes F)M(\widetilde E\otimes\widetilde F)^\dagger.
-        \label{eq:reduction_ambient_transport}
-    \end{align}
+    For nonnegative real weights $\lambda,\mu$, with $\sqrt\lambda=\diag(\sqrt{\lambda_a})$, define
+    \begin{tnmath}
+        \[ |\eta_{E,F}\rangle = \sum_a\sqrt{\lambda_a}\,E|a\rangle\otimes F|a\rangle = \tn[up={W,X}]{ E & F \\ \sqrt\lambda & | \\ \cup & }\,, \]
+        \[ X_{\mathrm{amb}} = |\eta_{E,F}\rangle\langle\widetilde\eta_{\widetilde E,\widetilde F}| = \tn[up={W,X},down={Y,Z}]{ E & F \\ \sqrt\lambda & | \\ \cup & \\ \cap & \\ \sqrt\mu & | \\ \widetilde E^\dagger & \widetilde F^\dagger }\,,\qquad
+            \mathcal T(M) = (E\otimes F)M(\widetilde E\otimes\widetilde F)^\dagger = \tn[up={W,X},down={Y,Z}]{ E & F \\ M & \\ \widetilde E^\dagger & \widetilde F^\dagger }\,. \]
+    \end{tnmath}
     The second ambient vector uses the weights $\mu$.
     For the coordinate sampled factors of Definition~\ref{def:source_product},
     put $U_j^{\mathrm{amb}}=EU_j\widetilde E^\dagger$ and
     $V_j^{\mathrm{amb}}=FV_j\widetilde F^\dagger$. Then
-    \begin{align}
-        \mathcal T(U\otimes V)
-                         & =(EU\widetilde E^\dagger)\otimes(FV\widetilde F^\dagger),
-        \label{eq:reduction_ambient_product}                                                    \\
-        \widehat X_{\mathrm{amb}}
-                         & =\frac1k\sum_{j=0}^{k-1}U_j^{\mathrm{amb}}\otimes V_j^{\mathrm{amb}}
-        =\mathcal T(\widehat X),
-        \label{eq:reduction_ambient_sample}                                                     \\
-        X_{\mathrm{amb}} & =\mathcal T(X),
-        \label{eq:reduction_ambient_exact}                                                      \\
-        \Delta_{\mathrm{amb}}
-                         & =\widehat X_{\mathrm{amb}}-X_{\mathrm{amb}}=\mathcal T(\Delta).
-        \label{eq:reduction_ambient_correction}
-    \end{align}
+    \begin{tnmath}
+        \[ \mathcal T(U\otimes V) = \tn{ E & F \\ U & V \\ \widetilde E^\dagger & \widetilde F^\dagger } = (EU\widetilde E^\dagger)\otimes(FV\widetilde F^\dagger)\,, \]
+        \[ \widehat X_{\mathrm{amb}} = \frac1k\sum_{j=0}^{k-1}U_j^{\mathrm{amb}}\otimes V_j^{\mathrm{amb}} = \frac1k\sum_{j=0}^{k-1}\;\tn{ E & F \\ U_j & V_j \\ \widetilde E^\dagger & \widetilde F^\dagger } = \mathcal T(\widehat X)\,, \]
+        \[ X_{\mathrm{amb}} = \mathcal T(X)\,,\qquad \Delta_{\mathrm{amb}} = \widehat X_{\mathrm{amb}}-X_{\mathrm{amb}} = \mathcal T(\Delta)\,. \]
+    \end{tnmath}
     In particular, the represented ambient vector is the endpoint
     transport of its paired coordinate Schmidt vector.
     These are the ambient-coordinate forms of
@@ -231,14 +234,13 @@ These calculations give the source and error estimates used in
 \end{theorem}
 
 \begin{proof}\leanok
-    Induct on the prefix length. At the next stage, use
-    \begin{align}
-        \Pi_G(t+1)-\Pi_H(t+1)
-         & =G_t(\Pi_G(t)-\Pi_H(t))+(G_t-H_t)\Pi_H(t).
-        \label{eq:reduction_telescoping_step}
-    \end{align}
-    Submultiplicativity and the prefix contraction bound add the next
-    gate error. If the gates agree outside $S$, only indices in
+    A product of contractions is a contraction. Exchange $G_t$ for $H_t$ one gate
+    after the other, beginning with $t=0$:
+    \begin{tnmath}
+        \[ \Pi_G(n)-\Pi_H(n) = \sum_{t=0}^{n-1}\;\tn{ G_{n-1} & \cdots & G_{t+1} & G_t-H_t & H_{t-1} & \cdots & H_0 }\,. \]
+    \end{tnmath}
+    By submultiplicativity the term of index $t$ has norm at most
+    $\lVert G_t-H_t\rVert$. If the gates agree outside $S$, only indices in
     $S\cap\{0,\ldots,n-1\}$ contribute; their number is at most $|S|$.
     For rescaling, $\lVert A\rVert\leq1+\delta$ gives the contraction
     bound. The decomposition
@@ -269,6 +271,10 @@ These calculations give the source and error estimates used in
         \rho_G & =\Tr_E(|v_G\rangle\langle v_G|).
         \label{eq:reduction_readout_density}
     \end{align}
+    With $P$ on the left and $E$ on the right, these are
+    \begin{tnmath}
+        \[ v_G = \tn[up={P,E}]{ K & \\ \Pi_G(n) & \\ \psi & }\,,\qquad \rho_G = \tn[up=P,down=P]{ | & \cap & \\ K & & | \\ \Pi_G(n) & & | \\ \psi & & | \\ \bar\psi & & | \\ \Pi_G(n)^\dagger & & | \\ K^\dagger & & | \\ | & \cup & }\,. \]
+    \end{tnmath}
     For arbitrary gate families,
     $\lVert v_H-v_G\rVert\leq\lVert\Pi_H(n)-\Pi_G(n)\rVert$.
     If both families are contractions, $v_G,v_H$ have norm at most one and
@@ -385,8 +391,11 @@ These calculations give the source and error estimates used in
 
 \begin{proof}\leanok
     \uses{thm:reduction_pure_error}
-    Taking the partial trace of the product density gives the first
-    identity. Its difference from $|\Omega\rangle\langle\Omega|$ has
+    The partial trace closes the wire of $\Xi$ on itself,
+    \begin{tnmath}
+        \[ \Tr_E|\Omega\otimes\Xi\rangle\langle\Omega\otimes\Xi| = \tn{ | & \cap & \\ \Omega & \Xi & | \\ \bar\Omega & \bar\Xi & | \\ | & \cup & } = \tn{ \bar\Xi \\ \Xi }\;\cdot\;\tn{ \Omega \\ \bar\Omega }\,, \]
+    \end{tnmath}
+    which is the first identity. Its difference from $|\Omega\rangle\langle\Omega|$ has
     trace norm $1-\lVert\Xi\rVert^2$. Both joint vectors have norm at
     most one, so Theorem~\ref{thm:reduction_pure_error} bounds the density
     difference between $\Psi$ and $\Omega\otimes\Xi$ by twice their

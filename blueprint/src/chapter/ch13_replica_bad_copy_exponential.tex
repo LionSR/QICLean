@@ -1,6 +1,12 @@
 \section{Removal of the bad-copy exponential}
 \label{sec:replica_bad_copy_exponential}
 
+\begin{tntensors}
+    \tndeclare{R_\Omega}{gate, green}
+    \tndeclare{I-R_\Omega}{gate, red}
+    \tndeclare{u}{state, blue}
+\end{tntensors}
+
 \begin{theorem}[Removal on the bad symmetric subspace]
 \label{thm:grouped_signed_exponential_comparison}
 \lean{TensorPower.re_dotProduct_exp_grouped_signedLabelEntropy_le}
@@ -37,12 +43,19 @@ the coordinate equivalence
  &=\bigl((x_{j,Q},x_{j,Y},x_{j,V})_{j=0}^{k-1},
           ((x_{j,C})_{j=0}^{k-1},(x_{j,R})_{j=0}^{k-1})\bigr).
 \end{align}
+For two copies, with one wire $P$ for the three factors $Q,Y,V$ of a copy,
+\begin{tnmath}
+    \[ \Gamma_2 : \tn[up={P,P,C,C,R,R}, down={P,C,R,P,C,R}]{ : perm={1,4,2,5,3,6} & & & & & }\,. \]
+\end{tnmath}
 For a physical vector $\Omega$, set
 $R_\Omega=|\Omega\rangle\langle\Omega|$ and
 $E_B=\bigotimes_{j=0}^{k-1} E_j$, where $E_j=I-R_\Omega$ for
 $j\in B$ and $E_j=R_\Omega$ otherwise. These are algebraic
 operators for arbitrary $\Omega$; when $\Omega$ has norm one,
-$E_B$ is the corresponding excitation projection.
+$E_B$ is the corresponding excitation projection. For $k=5$ and $B=\{1,3\}$,
+\begin{tnmath}
+    \[ E_B = \tn{ R_\Omega & I-R_\Omega & R_\Omega & I-R_\Omega & R_\Omega }\,. \]
+\end{tnmath}
 
 \begin{theorem}[Symmetry of the actual bad-copy component]
 \label{thm:actual_bad_copy_component_symmetry}
@@ -63,7 +76,12 @@ This is the symmetry inheritance in
 The equivalence $\Gamma_k$ carries simultaneous copy permutation
 to its physical and two auxiliary tensor factors. A permutation
 within $B$ preserves $B$, so covariance of the excitation operators
-gives $U_\sigma E_B=E_BU_\sigma$. Thus the physical excitation
+gives $U_\sigma E_B=E_BU_\sigma$. For $B$ of the last two copies out of
+three,
+\begin{tnmath}
+    \[ \tn{ | & \times & \\ R_\Omega & I-R_\Omega & I-R_\Omega } = \tn{ R_\Omega & I-R_\Omega & I-R_\Omega \\ | & \times & }\,. \]
+\end{tnmath}
+Thus the physical excitation
 operation preserves the original simultaneous symmetry for every
 bad-copy permutation. Pulling back by $\Gamma_k$ proves the claim.
 \end{proof}

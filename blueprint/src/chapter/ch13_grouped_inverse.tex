@@ -1,5 +1,9 @@
 \section{The inverse metric after splitting the copies}
 
+\begin{tntensors}
+    \tndefine{\copies}[2]{ : point \for x=1..#1, y=1..#2 }   % a column for every copy, a row for every site
+\end{tntensors}
+
 For a finite family of finite local spaces, use the replica metrics of
 Chapter~\ref{ch:replica_metrics} and their label observables. Their weights
 always refer to this original family. The following estimates are the grouped-copy
@@ -27,6 +31,12 @@ where $m+r=k$. Write $L_S$ for the whole-copy label observable of a region
 $S$, and $L^g_S,L^b_S$ for its two subgroup label observables. Set
 $G=L_P+L_F-L_Y$ and
 $G'=L^g_P+L^g_F-L^g_Y+L^b_P+L^b_F-L^b_Y$.
+With a column for every copy and a row for every site, $G$ has a term for
+each of the regions $P,Y,F$, and $G'$ one for each of the six rectangles; the
+orange ones have the sign $-$:
+\begin{tnmath}
+    \[ \tn[lattice, gap=1.2]{ : region, blue \on (1,1)..(5,2) \\ : region, blue \on (6,1)..(8,2) \\ : region, orange \on (1,3)..(5,4) \\ : region, orange \on (6,3)..(8,4) \\ : region, blue \on (1,5)..(5,6) \\ : region, blue \on (6,5)..(8,6) \\ \copies{8}{6} \\ P : brace, left \on (1,1)..(1,2) \\ Y : brace, left \on (1,3)..(1,4) \\ F : brace, left \on (1,5)..(1,6) \\ m : brace, below \on (1,1)..(5,1) \\ r : brace, below \on (6,1)..(8,1) }\,. \]
+\end{tnmath}
 
 \begin{theorem}[Grouped label exponential]
   \label{thm:grouped_label_exponential}

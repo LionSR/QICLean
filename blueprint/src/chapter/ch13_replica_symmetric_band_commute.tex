@@ -1,6 +1,12 @@
 \section{Commutation of the compressed replica bands}
 \label{sec:replica_symmetric_band_commute}
 
+\begin{tntensors}
+    \tndeclare{Z,Z^*}{matrix, yellow}
+    \tndeclare{B}{matrix, blue}
+    \tndeclare{D}{matrix, orange}
+\end{tntensors}
+
 Let $F$ be a finite set of sites with finite nonempty local configuration
 sets. Fix a copy number $k\ge0$, a parameter $t\ge0$, and the replica
 metrics $W(S)$ computed with the original full-system label weights.
@@ -40,7 +46,10 @@ intertwining identities hold. Cross-status nesting makes every pair of
 regions occurring in different laminar bands either nested or disjoint,
 so the corresponding central label observables commute. Consequently
 $D_{jg}$ and $D_{j'h}$ commute when $g\ne h$, and commutation descends
-through the common isometry $Z$.
+through the common isometry $Z$, because $Z^*D_{jg}ZZ^*=Z^*D_{jg}$:
+\begin{tnmath}
+    \[ \tn{ B_{jg} & B_{j'h} } = \tn{ Z^* & D_{jg} & Z & Z^* & D_{j'h} & Z } = \tn{ Z^* & D_{jg} & D_{j'h} & Z }\,. \]
+\end{tnmath}
 \end{proof}
 
 \begin{theorem}[Commuting band means]

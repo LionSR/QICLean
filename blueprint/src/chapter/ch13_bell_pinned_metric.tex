@@ -1,5 +1,12 @@
 \section{Bell restriction of replica metrics and their means}
 
+\begin{tntensors}
+    \tndeclare{b^{\otimes k}}{state, green}
+    \tndeclare{\bar b^{\otimes k}}{state, green, down}
+    \tndeclare{\Pi_E}{gate, yellow}
+    \tndeclare{L}{gate, orange}
+\end{tntensors}
+
 Let the original site family have physical coordinates $\beta$ and two
 separate auxiliary coordinates $C,R$. Group $X$ with $C$ into a Bell
 coordinate, let $J_k$ be its actual tensor-power insertion in the original
@@ -13,7 +20,12 @@ exterior family. Put $K_k=J_k\Pi_E$. For a physical region $U$, write
 where the complements in $F(U)$ are taken among the physical sites and
 $E(U)$ is included in the original full family. Thus $F(U)=P(U)^c$ as
 subsystems of the original family. The same letter $E(U)$ also denotes
-its literal region among the exterior sites.
+its literal region among the exterior sites. With the physical sites in a
+row, and $C$ and $R$ at its ends,
+\begin{tnmath}
+    \[ \tn[lattice, gap=1.2]{ X : region, orange, above \on (2,1)..(5,1) \\ U : region, blue, above \on (4,1)..(8,1) \\ : point, red \at (1,1) \\ : point \for x=2..11 \\ : point, red \at (12,1) \\ C : note, above \on (1,1) \\ R : note, above \on (12,1) \\
+            P(U) : brace, below \on (1,1)..(8,1) \\ F(U) : brace, below \on (9,1)..(12,1) } \]
+\end{tnmath}
 
 \begin{theorem}[Central subsystem labels and full copy symmetry]
     \label{thm:central_label_full_symmetry}
@@ -143,13 +155,22 @@ its literal region among the exterior sites.
     \end{align*}
     is an orthogonal projection. The assertion includes $k=0$ and
     arbitrary finite coordinate sets.
+    With the $k$ copies of $X\cup C$ on the left wire and those of the
+    exterior system on the right one,
+    \begin{tnmath}
+        \[ P_k = \tn{ b^{\otimes k} & | \\ & \Pi_E \\ \bar b^{\otimes k} & | }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:bell_insertion_isometry_symmetry}
     The unit norm of $b$ gives $J_k^*J_k=I$ for the actual insertion.
     The finite-group average $\Pi_E$ is self-adjoint and idempotent.
-    Conjugating it by this isometry therefore gives a self-adjoint,
-    idempotent operator on the original coordinates. This is the
+    Conjugating it by this isometry therefore gives a self-adjoint operator
+    on the original coordinates, and
+    \begin{tnmath}
+        \[ P_k^2 = \tn{ b^{\otimes k} & | \\ & \Pi_E \\ \bar b^{\otimes k} & | \\ b^{\otimes k} & | \\ & \Pi_E \\ \bar b^{\otimes k} & | } = \langle b,b\rangle^k\;\tn{ b^{\otimes k} & | \\ & \Pi_E \\ & \Pi_E \\ \bar b^{\otimes k} & | } = \tn{ b^{\otimes k} & | \\ & \Pi_E \\ \bar b^{\otimes k} & | } = P_k\,. \]
+    \end{tnmath}
+    This is the
     projection onto the inserted symmetric subspace used in
     \cite[\texttt{07-comparators.tex}, lines 283--308,
     \texttt{comparator:pinned-metric}]{OpenAI2026AreaLaw}.
@@ -176,8 +197,13 @@ hold for an arbitrary inserted vector.
     \uses{thm:bell_insertion_label_intertwining,thm:central_label_full_symmetry}
     The actual insertion identity gives $L_{E(Q)}(f)J_k=J_kL_E(f)$.
     Self-adjointness gives its adjoint identity. The exterior central
-    observable $L_E(f)$ commutes with $\Pi_E$, so multiplication of these
-    identities proves the assertion. This is the invariant pin in
+    observable $L_E(f)$, written $L$ in the picture, commutes with $\Pi_E$.
+    With the $k$ copies of $X\cup C$, of $Q\setminus X$ and of the other
+    exterior sites from left to right,
+    \begin{tnmath}
+        \[ \tn{ | & L & | \\ b^{\otimes k} & | & | \\ & \Pi_E : wide=2 & \\ \bar b^{\otimes k} & | & | } = \tn{ b^{\otimes k} & | & | \\ & L & | \\ & \Pi_E : wide=2 & \\ \bar b^{\otimes k} & | & | } = \tn{ b^{\otimes k} & | & | \\ & \Pi_E : wide=2 & \\ & L & | \\ \bar b^{\otimes k} & | & | } = \tn{ b^{\otimes k} & | & | \\ & \Pi_E : wide=2 & \\ \bar b^{\otimes k} & | & | \\ | & L & | }\,. \]
+    \end{tnmath}
+    This is the invariant pin in
     \cite[\texttt{07-comparators.tex}, lines 291--308,
     \texttt{comparator:pinned-metric}]{OpenAI2026AreaLaw}.
 \end{proof}

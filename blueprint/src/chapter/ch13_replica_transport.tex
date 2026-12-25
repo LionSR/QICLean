@@ -7,6 +7,10 @@
 \chapter{Entropy and energy transport on symmetric replicas}
 \label{ch:replica_transport}
 
+\begin{tntensors}
+    \tndefine{\row}[1]{ : point \for x=1..12, y=#1 }             % the sites of one copy, in a row
+\end{tntensors}
+
 This chapter assembles the entropy and energy transport estimate
 of~\cite[Proposition~7.4]{OpenAI2026AreaLaw} on the symmetric subspace
 $\mathcal S_k$ of $k$ replicas, from the matrix estimates of
@@ -17,6 +21,12 @@ information of a move evaluated at a one-copy vector $\theta$. For a density
 matrix $\rho$ on $\mathcal S_k$, $\int f\,d\mu_\rho$ denotes the coherent
 integral $D_k\int f(\theta)\operatorname{Tr}(\rho P_{\theta,k})\,d\theta$, where
 $P_{\theta,k}$ projects onto $\theta^{\otimes k}$ and $D_k=\dim\mathcal S_k$.
+For the sites of one copy in a row, a move of $x$ to $P$ replaces the three
+regions on the left by those on the right:
+\begin{tnmath}
+    \[ \tn[lattice, gap=1]{ P : region, blue, above \on (1,1)..(4,1) \\ Y : region, orange, above \on (5,1)..(8,1) \\ F : region, gray, above \on (9,1)..(12,1) \\ \row{1} \\ x : brace, below \on (5,1)..(6,1) } \qquad\longrightarrow\qquad
+        \tn[lattice, gap=1]{ P\cup x : region, blue, above \on (1,1)..(6,1) \\ Y\setminus x : region, orange, above \on (7,1)..(8,1) \\ F : region, gray, above \on (9,1)..(12,1) \\ \row{1} \\ x : brace, below \on (5,1)..(6,1) }\,. \]
+\end{tnmath}
 
 The source proves the relative coherent pin and the skew bound in its replica
 section. The assembled estimate is first proved assuming their conclusions in the
@@ -33,6 +43,10 @@ In the energy part, each term of the Hamiltonian meets one band only, and the sk
 band controls its commutator with the metric.
 
 \input{chapter/replica_transport_measures}
+
+\begin{tntensors}
+    \tndefine{\row}[1]{ : point \for x=1..12, y=#1 }             % the sites of one copy, in a row
+\end{tntensors}
 
 \section{The logarithmic passage}
 
@@ -326,7 +340,11 @@ band controls its commutator with the metric.
 
 \begin{proof}\leanok
     \uses{lem:sites_place_norm_order}
-    For a split towards $P$ put $P_0=D\cap P$ and $x=D\cap Y$. Then $D=P_0\cup x$, so $h$ is
+    For a split towards $P$ put $P_0=D\cap P$ and $x=D\cap Y$:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ P : region, blue, above \on (1,1)..(5,1) \\ Y : region, orange, above \on (6,1)..(9,1) \\ F : region, gray, above \on (10,1)..(12,1) \\ \row{1} \\ P_0 : brace, below \on (4,1)..(5,1) \\ x : brace, below \on (6,1)..(7,1) }\,. \]
+    \end{tnmath}
+    Then $D=P_0\cup x$, so $h$ is
     the lift of an operator $0\le K\le1$ on $P_0x$ and $\dim D=(\dim P_0)(\dim x)$. The skew
     operator of~\cite[Lemma~6.4]{OpenAI2026AreaLaw} takes its absolute values on
     $\mathcal S_k$; for $Z$ commuting with the projection $\Pi$ onto $\mathcal S_k$,

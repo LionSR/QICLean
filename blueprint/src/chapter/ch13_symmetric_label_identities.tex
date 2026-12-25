@@ -1,6 +1,10 @@
 \section{Labels on a symmetric subsystem}
 \label{sec:symmetric_subsystem_labels}
 
+\begin{tntensors}
+    \tndeclare{v}{state, green, wide=6}
+\end{tntensors}
+
 Let $F$ be a finite set of factor labels, let $I_a$ be a finite coordinate
 set for each $a\in F$, and let $k\geq 0$ be an integer. Set
 $\mathcal V=\bigotimes_{a\in F}\C^{I_a}$ and
@@ -39,7 +43,11 @@ space $\mathcal H$.
     Disjointness gives
     $U_{A\cup B}(\sigma)=U_A(\sigma)U_B(\sigma)$.
     If $v$ belongs to the range of $\Pi_{A\cup B,k}$, then
-    $U_B(\sigma)v=U_A(\sigma^{-1})v$.
+    $U_B(\sigma)v=U_A(\sigma^{-1})v$. For a cyclic permutation of three
+    copies, with the copies of $A$ on the left,
+    \begin{tnmath}
+        \[ \tn[up={A,A,A,B,B,B}]{ : perm={2,3,1} & & & : perm={2,3,1} & & \\ v & & & & & } = \tn[up={A,A,A,B,B,B}]{ v & & & & & }\,,\qquad \tn[up={A,A,A,B,B,B}]{ | & | & | & : perm={2,3,1} & & \\ v & & & & & } = \tn[up={A,A,A,B,B,B}]{ : perm={3,1,2} & & & | & | & | \\ v & & & & & }\,. \]
+    \end{tnmath}
     The coefficients of $e_\lambda$ are invariant under inversion in
     $S_k$. Summing the last identity with these coefficients gives
     $\pi^\lambda_{B,k}v=\pi^\lambda_{A,k}v$.

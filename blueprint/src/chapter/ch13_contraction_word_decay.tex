@@ -1,6 +1,11 @@
 \section{Finite words of square-root factors}
 \label{sec:contraction_word_decay}
 
+\begin{tntensors}
+    \tndeclare{G}{matrix, orange}
+    \tndeclare{v,v^\dagger}{end, green}
+\end{tntensors}
+
 Let $\mathcal H=\C^d$, let $\mathcal I$ be a finite set of labels, and write
 $N=|\mathcal I|$. Let $\Omega\in\mathcal H$ and put
 $P_\Omega=|\Omega\rangle\langle\Omega|$.
@@ -25,6 +30,10 @@ For $v\in\mathcal H$, define
  A_m(v)=\sum_{w\in\mathcal I^m}\|D_wv\|^2.
  \label{eq:word_decay_sum}
 \end{align}
+The summand of $w$ is
+\begin{tnmath}
+    \[ \|D_wv\|^2 = \tn{ v^\dagger & G_{i_0} & \cdots & G_{i_{m-1}} & G_{i_{m-1}} & \cdots & G_{i_0} & v }\,. \]
+\end{tnmath}
 \end{definition}
 
 \begin{theorem}[Summed decay over finite words]
@@ -66,7 +75,7 @@ are real. Summing gives
  \le(N-g)\|v\|^2.
  \label{eq:word_decay_step}
 \end{align}
-Appending the last letter gives
+Appending the last letter puts $G_i^2=I-k_i$ in the middle of the word, and
 $A_{m+1}(v)=\sum_{w\in\mathcal I^m}\sum_i\|G_iD_wv\|^2$.
 Apply~(\ref{eq:word_decay_step}) to each excited vector $D_wv$ to obtain
 (\ref{eq:word_decay_recurrence}). For $g\le N$, induction from

@@ -1,5 +1,9 @@
 \section{Transferring cutoffs between comparable regions}
 
+\begin{tntensors}
+    \tndefine{\row}[2]{ : point \for x=#1..#2, y=1 }        % sites in a row
+\end{tntensors}
+
 \begin{theorem}[Dimension of an occurring label]
     \label{thm:occurring_label_dimension}
     \lean{PermutationRepresentation.dim_le_card_of_labelProj_ne_zero}
@@ -115,8 +119,13 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:exterior_region_symmetric_difference,def:compressed_site_region_coordinates}
-    The set $B\triangle Q$ is disjoint from $X$. Its exterior
-    configurations are in bijection with its original physical
+    The set $B\triangle Q$ is disjoint from $X$. For $B\subseteq Q$, with the
+    auxiliary site in red,
+    \begin{tnmath}
+        \[ V : \tn[lattice, gap=1.2]{ X : region, gray, above \on (1,1)..(3,1) \\ Q : region, blue, above \on (4,1)..(9,1) \\ \row{1}{11} \\ B : brace, below \on (4,1)..(7,1) \\ B\triangle Q : brace, below \on (8,1)..(9,1) } \qquad
+            \widehat V : \tn[lattice, gap=1.2]{ \widehat Q : region, blue, above \on (4,1)..(9,1) \\ : point, red \at (3,1) \\ \row{4}{11} \\ \widehat B : brace, below \on (4,1)..(7,1) \\ \widehat B\triangle\widehat Q : brace, below \on (8,1)..(9,1) }\,. \]
+    \end{tnmath}
+    Its exterior configurations are in bijection with its original physical
     configurations, and the auxiliary coordinate does not occur.
 \end{proof}
 

@@ -1,5 +1,11 @@
 \section{Coherent measures and Fourier transport}
 
+\begin{tntensors}
+    \tndeclare{\theta}{state, green}
+    \tndeclare{\bar\theta}{state, green, down}
+    \tndeclare{\rho}{gate, orange}
+\end{tntensors}
+
 \begin{definition}[Coherent measure on the unit sphere]
     \label{def:replica_coherent_sphere_measure}
     \lean{TensorPower.CoherentSphere, TensorPower.coherentSphereMap,
@@ -43,9 +49,11 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:coherent_resolution}
-    Continuity bounds the density on the compact unitary group. For $\rho\ge0$,
-    $\operatorname{Tr}(\rho P_{\theta,k})
-        =\langle\theta^{\otimes k},\rho\theta^{\otimes k}\rangle\ge0$.
+    Continuity bounds the density on the compact unitary group. For $\rho\ge0$
+    and, in the picture, three copies,
+    \begin{tnmath}
+        \[ \operatorname{Tr}(\rho P_{\theta,k}) = \tn{ \bar\theta & \bar\theta & \bar\theta \\ \rho : wide=3 & & \\ \theta & \theta & \theta } = \langle\theta^{\otimes k},\rho\,\theta^{\otimes k}\rangle\ge0\,. \]
+    \end{tnmath}
     Change of measure gives (\ref{eq:replica_coherent_integral}). Taking $f=1$
     and using $D_k\int P_{Ue_a,k}\,dH(U)=\Pi_k$ gives the mass statement.
 \end{proof}
