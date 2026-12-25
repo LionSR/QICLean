@@ -7,17 +7,12 @@ product coordinate bijection.
     \label{def:three_coordinate_identification}
     \lean{finThreeArrowEquiv}
     \leanok
-    For every type $\alpha$, evaluation at the three coordinates gives the
-    canonical equivalence
-    \begin{align}
-        (\Fin{3}\to\alpha) & \simeq\alpha\times(\alpha\times\alpha).
-        \label{eq:ph_three_coordinate_equiv}
-    \end{align}
-    Its forward map is
-    \begin{align}
+    For every set $\alpha$, evaluation at the three coordinates gives the
+    canonical bijection
+    \begin{align*}
+        (\Fin{3}\to\alpha) & \simeq\alpha\times(\alpha\times\alpha), &
         x & \longmapsto\bigl(x(0),(x(1),x(2))\bigr).
-        \label{eq:ph_three_coordinate_forward}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{definition}[Four-coordinate identification]
@@ -25,7 +20,7 @@ product coordinate bijection.
     \lean{finFourArrowEquiv}
     \leanok
     \uses{def:three_coordinate_identification}
-    For every type $\alpha$, the canonical right-associated regrouping
+    For every set $\alpha$, the canonical right-associated regrouping
     $R_4\colon(\Fin{4}\to\alpha)\simeq\alpha\times(\alpha\times(\alpha\times\alpha))$
     separates the first coordinate and regroups the remaining three as in
     Definition~\ref{def:three_coordinate_identification}.
@@ -106,12 +101,10 @@ product coordinate bijection.
         (\Fin{N}\to\Fin{de})\simeq(\Fin{N}\to\Fin{d})\times(\Fin{N}\to\Fin{e}),
     \]
     which sends $\sigma$ to the pair $(\sigma_d,\sigma_e)$ with
-    \begin{align}
+    \begin{align*}
         \sigma(n) & =\pi_{d,e}(\sigma_d(n),\sigma_e(n)).
-        \label{eq:elementary_tuple_product_split}
-    \end{align}
-    For $N=3$, with $d_n=\sigma_d(n)$ and $e_n=\sigma_e(n)$, the two coordinates of
-    every entry, below, are sorted into the two tuples, above:
+    \end{align*}
+    For $N=3$, with $d_n=\sigma_d(n)$ and $e_n=\sigma_e(n)$,
     \begin{tnmath}
         \[ \tn{ : perm={1,3,5,2,4,6}, wide=6, down={d_0,e_0,d_1,e_1,d_2,e_2}, up={d_0,d_1,d_2,e_0,e_1,e_2} }\,. \]
     \end{tnmath}
@@ -123,21 +116,10 @@ product coordinate bijection.
         finDoubledProdEquiv_symm_apply}
     \leanok
     For natural numbers $d,e$, the canonical doubled product-coordinate
-    equivalence $s_{d,e}\colon\Fin{(de)^2}\to\Fin{d^2e^2}$ and its inverse
-    satisfy
-    \begin{align}
-        s_{d,e}\!\left(\pi_{de,de}
-        \bigl(\pi_{d,e}(i,k),\pi_{d,e}(j,\ell)\bigr)\right)
-         & =\pi_{d^2,e^2}
-        \bigl(\pi_{d,d}(i,j),\pi_{e,e}(k,\ell)\bigr), \notag \\
-        s_{d,e}^{-1}\!\left(\pi_{d^2,e^2}
-        \bigl(\pi_{d,d}(i,j),\pi_{e,e}(k,\ell)\bigr)\right)
-         & =\pi_{de,de}
-        \bigl(\pi_{d,e}(i,k),\pi_{d,e}(j,\ell)\bigr).
-        \label{eq:mpu_tensor_flattening_shuffle}
-    \end{align}
-    Thus $s_{d,e}$ exchanges the two middle coordinates; with the argument below and the value above, and one line for
-    each coordinate,
+    equivalence $s_{d,e}\colon\Fin{(de)^2}\to\Fin{d^2e^2}$ exchanges the two middle
+    coordinates of the argument
+    $\pi_{de,de}\bigl(\pi_{d,e}(i,k),\pi_{d,e}(j,\ell)\bigr)$: its value is
+    $\pi_{d^2,e^2}\bigl(\pi_{d,d}(i,j),\pi_{e,e}(k,\ell)\bigr)$,
     \begin{tnmath}
         \[ s_{d,e} = \tn{ | : up=i, down=i & \times : up={j,k}, down={k,j} & & | : up=\ell, down=\ell }\,. \]
     \end{tnmath}
@@ -148,7 +130,7 @@ product coordinate bijection.
     \lean{Equiv.piSigmaEquiv, Equiv.piSigmaEquiv_apply,
         Equiv.piSigmaEquiv_symm_apply}
     \leanok
-    For families of types $\alpha_i$ and $\beta_i(a)$ with $a\in\alpha_i$, a
+    For families of sets $\alpha_i$ and $\beta_i(a)$ with $a\in\alpha_i$, a
     function assigning to each $i$ a pair $(a_i,b_i)$ with $b_i\in\beta_i(a_i)$
     is the same as a function $a$ with $a(i)\in\alpha_i$ together with a
     function $b$ with $b(i)\in\beta_i(a(i))$.

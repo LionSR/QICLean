@@ -33,18 +33,18 @@ algebra of operators supported on a region $D$.
         QuantumCircuit.smul_productVector, QuantumCircuit.productVector_pi_smul}
     \leanok
     \uses{def:siteconfig_product_vector, thm:sites_product_span}
-    For on-site matrices $m_v$, possibly rectangular,
-    $(\bigotimes_v m_v)(\bigotimes_v\ket{\phi^v})=\bigotimes_v m_v\ket{\phi^v}$,
-    and for square $m_v$ the expectation is
-    $\bra\pi\bigotimes_v m_v\ket\pi=\prod_v\bra{\phi^v}m_v\ket{\phi^v}$ for
-    $\ket\pi=\bigotimes_v\ket{\phi^v}$. A scalar multiple $c\ket\pi$ is the
+    For on-site matrices $m_v$, possibly rectangular, and
+    $\ket\pi=\bigotimes_v\ket{\phi^v}$,
+    \begin{tnmath}
+        \[ \tn{ m_1 & m_2 & \cdots & m_N \\ \phi^1 & \phi^2 & \cdots & \phi^N } = \bigotimes_v m_v|\phi^v\rangle\,, \]
+    \end{tnmath}
+    and for square $m_v$
+    \begin{tnmath}
+        \[ \bra\pi\bigotimes_v m_v\ket\pi = \tn{ \bar\phi^1 : down & \bar\phi^2 : down & \cdots & \bar\phi^N : down \\ m_1 & m_2 & \cdots & m_N \\ \phi^1 & \phi^2 & \cdots & \phi^N } = \prod_v\bra{\phi^v}m_v\ket{\phi^v}\,. \]
+    \end{tnmath}
+    A scalar multiple $c\ket\pi$ is the
     product vector with $\ket{\phi^v}$ replaced by $c\ket{\phi^v}$ at one site,
     and $\bigotimes_v c_v\ket{\phi^v}=(\prod_v c_v)\bigotimes_v\ket{\phi^v}$.
-    The first two statements are read off, one site after the other, in
-    \begin{tnmath}
-        \[ \Bigl(\bigotimes_v m_v\Bigr)\ket\pi = \tn{ m_1 & m_2 & \cdots & m_N \\ \phi^1 & \phi^2 & \cdots & \phi^N }\,, \qquad
-        \bra\pi\bigotimes_v m_v\ket\pi = \tn{ \bar\phi^1 : down & \bar\phi^2 : down & \cdots & \bar\phi^N : down \\ m_1 & m_2 & \cdots & m_N \\ \phi^1 & \phi^2 & \cdots & \phi^N }\,. \]
-    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok

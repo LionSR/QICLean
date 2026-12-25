@@ -140,15 +140,10 @@ group $G$.
     On every irreducible subrepresentation of $U$ with character $\chi_i$,
     $\Delta$ acts as the scalar $\frac{d_i}{m_i|G|}$. Thus, in a basis in which
     $U_g\cong\bigoplus_iD^i(g)\otimes\Id_{m_i}$,
-    \begin{align*}
-        \Delta\cong\frac{1}{|G|}\bigoplus_i\frac{d_i}{m_i}\,
-        \Id_{d_i}\otimes\Id_{m_i}
-    \end{align*}
-    \cite[Lemma~4.4]{Schuch2010PEPS}. With the irreducible representation on the left line and its
-    multiplicity on the right one,
     \begin{tnmath}
-        \[ U_g\cong\bigoplus_i\;\tn{ D^i(g) & | }\,, \qquad \tr[U_kP_i] = \tn[trace=y]{ D^i(k) & | } = m_i\,\chi_i(k)\,, \qquad \Delta\cong\frac1{|G|}\bigoplus_i\frac{d_i}{m_i}\;\tn{ | & | }\,. \]
+        \[ U_g\cong\bigoplus_i\;\tn{ D^i(g) : up=d_i & | : up=m_i }\,, \qquad\qquad \Delta\cong\frac1{|G|}\bigoplus_i\frac{d_i}{m_i}\;\tn{ | : up=d_i & | : up=m_i } \]
     \end{tnmath}
+    \cite[Lemma~4.4]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -213,9 +208,7 @@ group $G$.
     The operator in (\ref{eq:peps_delta_inverse}) is the two-sided inverse
     of $\Delta$. On a summand with character $\chi$, it acts by
     $|G|m_\chi/d_\chi$. Both $\Delta$ and its inverse commute with every
-    group operator. These assertions hold without semi-regularity or
-    unitarity, for every finite-dimensional complex representation of a
-    finite group.
+    group operator.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -314,8 +307,7 @@ group $G$.
     \uses{thm:peps_representation_theta_scalar, thm:peps_delta_block_form,
         thm:peps_weighted_character_projectors}
     The weight operator commutes with the representation and satisfies
-    $\Theta^4=|G|\Delta$. These algebraic identities require neither unitarity
-    nor semi-regularity. The factor $|G|$ corrects the printed equality
+    $\Theta^4=|G|\Delta$. The factor $|G|$ corrects the printed equality
     in \cite[Section~7]{Schuch2010PEPS}, because its Lemma~4.4 includes
     $|G|^{-1}$ in the definition of $\Delta$; see
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
@@ -398,7 +390,6 @@ group $G$.
     \[
         \sum_{g\in G}|\chi_\sigma(ag)|^2=|G|.
     \]
-    Translates of the same irreducible character need not be orthogonal.
 \end{lemma}
 
 \begin{proof}\leanok

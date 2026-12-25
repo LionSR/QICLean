@@ -78,11 +78,8 @@ side are tensor products; a product of matrices on one line is read from left to
         Matrix.toMatrix_toPEquiv_prodCongr,
         Matrix.toMatrix_toPEquiv_submatrix}
     \leanok
-    For complex matrices $A_1,B_1,A_2,B_2$,
-    $(A_1\otimes B_1)\otimes(A_2\otimes B_2)
-        =\Pi\,\bigl((A_1\otimes A_2)\otimes(B_1\otimes B_2)\bigr)\,\Pi'^{\dagger}$,
-    where $\Pi$ and $\Pi'$ exchange the two middle factors of the row and
-    column coordinates:
+    For complex matrices $A_1,B_1,A_2,B_2$, exchanging the two middle factors of the row
+    and of the column coordinates gives
     \begin{tnmath}
         \[ \tn{ A_1 & B_1 & A_2 & B_2 } = \tn{ | & \times & & | \\ A_1 & A_2 & B_1 & B_2 \\ | & \times & & | }\,. \]
     \end{tnmath}
@@ -93,12 +90,8 @@ side are tensor products; a product of matrices on one line is read from left to
 \end{lemma}
 
 \begin{proof}\leanok
-    Compare entries: at corresponding coordinates both sides of the first identity
-    have the entry
-    \[
-        (A_1)_{aa'}(B_1)_{bb'}(A_2)_{cc'}(B_2)_{dd'},
-    \]
-    and the matrix of a bijection has entry one exactly on its
+    At corresponding coordinates both sides of the first identity
+    have the entry $(A_1)_{aa'}(B_1)_{bb'}(A_2)_{cc'}(B_2)_{dd'}$, and the matrix of a bijection has entry one exactly on its
     graph.
 \end{proof}
 
@@ -151,12 +144,11 @@ side are tensor products; a product of matrices on one line is read from left to
     and $\|x\|=1$, then $|\langle x,y\rangle|\le\|Ay\|$ for every $y$. The norm of any slice of a vector on
     a product index set is at most the norm of the vector. For a vector $\psi$
     on a product $\alpha\times\beta$ with coefficient matrix
-    $\Psi_{ab}=\psi_{(a,b)}$ and matrices $K,L$ on the two factors, the vector
-    $(K\otimes L)\psi$ has coefficient matrix $K\Psi L^{\mathsf T}$ (and in
-    particular $(K\otimes I)\psi$ has coefficient matrix $K\Psi$).
+    $\Psi_{ab}=\psi_{(a,b)}$ and matrices $K,L$ on the two factors,
     \begin{tnmath}
-        \[ \psi = \tn{ \llcorner & \Psi & \lrcorner }\,, \qquad\qquad (K\otimes L)\psi = \tn{ K & & L \\ \llcorner & \Psi & \lrcorner } = \tn{ \llcorner & K : matrix & \Psi & L^{\mathsf T} : matrix, orange & \lrcorner }\,. \]
+        \[ \psi = \tn{ \llcorner & \Psi & \lrcorner }\,, \qquad\qquad (K\otimes L)\psi = \tn{ K & & L \\ \llcorner & \Psi & \lrcorner } = \tn{ \llcorner & K : matrix & \Psi & L^{\mathsf T} : matrix, orange & \lrcorner }\,; \]
     \end{tnmath}
+    in particular $(K\otimes I)\psi$ has coefficient matrix $K\Psi$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -222,20 +214,15 @@ and let $m\ge1$.
         CyclicInsertion.idealInsertion}
     \leanok
     For $k\in\{0,\dots,m-1\}$, let $I_k:\mathcal W\to\mathcal W^{\otimes m}$
-    place its input in factor $k$ and $\eta$ in the remaining $m-1$ factors.
-    Define the cyclic and ideal insertion maps by
-    \begin{align}
-        T_m & =\frac1m\sum_{k=0}^{m-1} I_k,          &
-        P_m & =|\eta^{\otimes m}\rangle\langle\eta|.
-        \label{eq:peps_cyclic_insertion}
-    \end{align}
-    For the $m$ factors from left to right,
+    put its input in factor $k$. With $I_k$, the cyclic insertion map $T_m$ and the ideal
+    insertion map $P_m$ are
     \begin{tnmath}
-        \begin{gather*}
-        I_k = \tn{ \eta & \cdots & \eta & | & \eta & \cdots & \eta \\ k : brace, below \on (1,1)..(3,1) }\,, \qquad\qquad
-        P_m = \tn{ \eta & \eta & \cdots & \eta & \eta \\ & & \bar\eta : down & & }\,, \\
-        T_3 = \frac13\Bigl(\,\tn{ | & \eta & \eta } + \tn{ \eta & | & \eta } + \tn{ \eta & \eta & | }\,\Bigr)\,.
-        \end{gather*}
+        \begin{align}
+            I_k &= \tn{ \eta & \cdots & \eta & | & \eta & \cdots & \eta \\ k : brace, below \on (1,1)..(3,1) }\,, &
+            T_m &= \frac1m\sum_{k=0}^{m-1} I_k\,, &
+            P_m &= \tn{ \eta & \eta & \cdots & \eta & \eta \\ & & \bar\eta : down & & }\,.
+            \label{eq:peps_cyclic_insertion}
+        \end{align}
     \end{tnmath}
 \end{definition}
 
@@ -254,11 +241,9 @@ and let $m\ge1$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Verify $I_{\sigma(k)}=U_\sigma I_k$ and the pair-coordinate action of
-    $U_\sigma$ on product basis vectors.
-    For instance, $U_{(+1)}I_0=I_1$ at $m=4$ is
+    Compare both sides on product basis vectors; for $m=4$,
     \begin{tnmath}
-        \[ \tn{ : perm={4,1,2,3}, wide=4 & & & \\ | & \eta & \eta & \eta } = \tn{ \eta & | & \eta & \eta }\,. \]
+        \[ U_{(+1)}I_0 = \tn{ : perm={4,1,2,3}, wide=4 & & & \\ | & \eta & \eta & \eta } = \tn{ \eta & | & \eta & \eta } = I_1\,. \]
     \end{tnmath}
 \end{proof}
 
@@ -295,7 +280,7 @@ and let $m\ge1$.
 
 \begin{proof}\leanok
     \uses{thm:peps_cyclic_insertion_basic}
-    For $v\perp\eta$ and $j\neq k$, the inner product is taken factor by factor:
+    For $v\perp\eta$ and $j\neq k$, factor by factor,
     \begin{tnmath}
         \[ \langle I_jv,I_kv\rangle = \tn{ \bar\eta : down & \cdots & \bar v : down & \cdots & \bar\eta : down & \cdots & \bar\eta : down \\ \eta & \cdots & \eta & \cdots & v & \cdots & \eta \\ j : note, below \on (3,1) \\ k : note, below \on (5,1) }
         = |\langle v,\eta\rangle|^2\,\|\eta\|^{2(m-2)} = 0\,, \]
@@ -315,11 +300,11 @@ and let $m\ge1$.
     \leanok
     For $\eta\in\mathcal U\otimes\mathcal V$ and
     $\eta'\in\mathcal U'\otimes\mathcal V'$, the regrouped pair vector
-    $\eta\otimes\eta'\in(\mathcal U\otimes\mathcal U')\otimes(\mathcal V\otimes\mathcal V')$
-    satisfies $\|\eta\otimes\eta'\|=\|\eta\|\,\|\eta'\|$. The regrouped vector is
+    $\eta\otimes\eta'\in(\mathcal U\otimes\mathcal U')\otimes(\mathcal V\otimes\mathcal V')$,
     \begin{tnmath}
-        \[ \tn{ | : up=\mathcal U & \times : up={\mathcal U',\mathcal V} & & | : up=\mathcal V' \\ \eta : wide=2 & & \eta' : wide=2 & }\,. \]
+        \[ \tn{ | : up=\mathcal U & \times : up={\mathcal U',\mathcal V} & & | : up=\mathcal V' \\ \eta : wide=2 & & \eta' : wide=2 & }\,, \]
     \end{tnmath}
+    satisfies $\|\eta\otimes\eta'\|=\|\eta\|\,\|\eta'\|$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -378,16 +363,16 @@ and let $m\ge1$.
     $\operatorname{splice}_n(x,y)$ agree with $x$ on coordinates $<n$ and with
     $y$ on coordinates $\ge n$. If $f:\alpha^K\to\mathbb C$ satisfies
     $f(x_0)\ne0$ and $f(x)f(y)=f(\operatorname{splice}_n(x,y))f(\operatorname{splice}_n(y,x))$
-    for all $n,x,y$, then
+    for all $n,x,y$, for instance, for $K=7$ and $n=3$,
+    \begin{tnmath}
+        \[ f\bigl(\tn[lattice, gap=.6]{ : point, red \for x=1..7 \\ x : brace, red, below \on (1,1)..(7,1) }\bigr)\, f\bigl(\tn[lattice, gap=.6]{ : point, blue \for x=1..7 \\ y : brace, blue, below \on (1,1)..(7,1) }\bigr)
+        = f\bigl(\tn[lattice, gap=.6]{ : point, red \for x=1..3 \\ : point, blue \for x=4..7 }\bigr)\, f\bigl(\tn[lattice, gap=.6]{ : point, blue \for x=1..3 \\ : point, red \for x=4..7 }\bigr)\,, \]
+    \end{tnmath}
+    then
     \begin{align}
         f(x)=f(x_0)\prod_{i=0}^{K-1}\frac{f(x_0[i\mapsto x_i])}{f(x_0)}.
         \notag
     \end{align}
-    With the coordinates of $x$ red and those of $y$ blue, the hypothesis reads, for $K=7$ and $n=3$,
-    \begin{tnmath}
-        \[ f\bigl(\tn[lattice, gap=.6]{ : point, red \for x=1..7 }\bigr)\, f\bigl(\tn[lattice, gap=.6]{ : point, blue \for x=1..7 }\bigr)
-        = f\bigl(\tn[lattice, gap=.6]{ : point, red \for x=1..3 \\ : point, blue \for x=4..7 }\bigr)\, f\bigl(\tn[lattice, gap=.6]{ : point, blue \for x=1..3 \\ : point, red \for x=4..7 }\bigr)\,. \]
-    \end{tnmath}
     Consequently, if $K>0$ and a unit vector $\Psi\in\mathbb C^{\alpha^K}$
     satisfies this cross-multiplication identity for every prefix cut $n$,
     then $\Psi=\bigotimes_{i=0}^{K-1}u_i$ for unit vectors

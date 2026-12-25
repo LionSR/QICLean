@@ -1,17 +1,13 @@
 \chapter{Protocols of channels}
 \label{ch:protocols}
 
-A protocol is a circuit of Chapter~\ref{ch:circuits} with plain gates whose gates and onsite
-families are trace-preserving, of bounded depth, regarded through the channel it realises.
-The classes of protocols below are restrictions of circuits: an adaptive protocol may choose
-later layers by the outcomes of earlier ones, a protocol is unbranched, and a bounded protocol
-in addition has every basis along it of bounded size. On a geometry whose cells have positive
-cost the Heisenberg picture of a protocol of depth $T$ has light cones of radius $T$, and
-expectations after the conversion of a product input factorize at distance greater than $2T$.
-Approximate conversions compose with additive depths and errors, and mutual asymptotic
-conversion at polylogarithmic depth is an equivalence relation.
-A protocol whose bases have at most $q$ elements is simulated in the same depth by a protocol on
-an alphabet of $q$ letters at every site.
+A protocol is a circuit of Chapter~\ref{ch:circuits} of bounded depth with trace-preserving
+plain gates and onsite families, regarded through the channel it realises. On a geometry whose
+cells have positive cost, a protocol of depth $T$ has light cones of radius $T$, so after the
+conversion of a product input expectations factorize at distance greater than $2T$.
+Approximate conversions compose with additive depths and errors, mutual asymptotic conversion
+at polylogarithmic depth is an equivalence relation, and a protocol whose bases have at most
+$q$ elements is simulated in the same depth on an alphabet of $q$ letters at every site.
 
 In the circuits of this chapter a wire is a site, a group of sites or an environment, and the
 box of a map stands for its action on matrices. A ground at the end of a wire is the partial
@@ -19,7 +15,7 @@ trace over it.
 
 \begin{tntensors}
     \tndeclare[circuit]{G}{op, blue, wide=2, label=none}
-    \tndeclare[circuit]{L,\Psi_i,\Phi,\Phi_1,\Phi_2,\Phi_{g_b}}{op, orange}
+    \tndeclare[circuit]{L,K,S_i,\Psi_i,\Phi,\Phi_1,\Phi_2,\Phi_{g_b}}{op, orange}
     \tndeclare[circuit]{U,c,c_1,c_2,U_b,U^\dagger}{op, blue}
     \tndeclare[circuit]{M,K_f}{op, orange}
     \tndeclare[circuit]{\sigma,\tau}{op, green, in=none, round}
@@ -81,16 +77,11 @@ trace over it.
     Let $L$ be a layer of trace-preserving plain gates from $X$ to $Y$ with Kraus operators
     $(K_i)_i$ and depth $t$, and for each $i$ let $\Psi_i$ be realised by an adaptive
     protocol of depth at most $T$. Then
-    \begin{align}
-        \rho&\mapsto\sum_i\Psi_i\bigl(K_i\rho K_i^\dagger\bigr)
-        \notag
-    \end{align}
-    is realised by an adaptive protocol of depth at most $t+T$. This is the classical
-    feedforward of~\cite{Piroli2021LOCC}: the operations after $L$ depend on its outcome.
-    With the outcome $i$ on the double wire,
     \begin{tnmath}
-        \[ \circuit{ \rho : qubit & L : tall=2, in_2=none, out_2[double]=i & \Psi_i : tall=2, out_2=none & }\,. \]
+        \[ \rho \mapsto \sum_i\Psi_i\bigl(K_i\rho K_i^\dagger\bigr) = \circuit{ \rho : qubit & L : tall=2, in_2=none, out_2[double]=i & & \Psi_i : tall=2, out_2=none & } \]
     \end{tnmath}
+    is realised by an adaptive protocol of depth at most $t+T$: the classical feedforward
+    of~\cite{Piroli2021LOCC}, with the outcome $i$ on the double wire.
 \end{lemma}
 \begin{proof}\leanok
     Let $c_i$ be the circuit of $\Psi_i$, and take the circuit that applies $L$ and then,
@@ -147,10 +138,9 @@ trace over it.
 \section{Channel circuits and onsite channels}
 \label{sec:protocols_channel_circuits}
 
-Two restrictions of protocols recur in local channel conversions: sequences of layers of
-channels on one system, and layers with no cells, which apply a channel at every site and may
-change the bases, as attaching and discarding ancillas do. Both are protocols, and the
-measurement of an instrument followed by channels chosen by its outcome is a channel.
+Sequences of layers of channels on one system are protocols, and so are layers with no cells,
+which apply a channel at every site and may change the bases, as attaching and discarding
+ancillas do.
 
 \begin{definition}[Ancilla in a mixed state]
     \label{def:protocols_attach}
@@ -169,14 +159,14 @@ measurement of an instrument followed by channels chosen by its outcome is a cha
         KrausFamily.map_traceRight_map_attach}
     \leanok
     \uses{def:protocols_attach}
-    Attaching the ancilla maps $\rho$ to $\rho\otimes\tau$. Its effect is
-    $\bigl(\sum_k\lVert w_k\rVert^2\bigr)1$, so it is trace-preserving when
-    $\sum_k\lVert w_k\rVert^2=1$, and then the partial trace over the ancilla after the
-    attachment is the identity~\cite{Piroli2021LOCC}.
-    The two statements are
+    Attaching the ancilla maps $\rho$ to $\rho\otimes\tau$, and discarding it again multiplies by
+    $\tr\tau=\sum_k\lVert w_k\rVert^2$:
     \begin{tnmath}
         \[ \rho\otimes\tau = \circuit{ \rho : qubit & & \\ \tau & & }\,, \qquad\qquad \circuit{ \rho : qubit & & \\ \tau & & \ground } = \tr(\tau)\;\circuit{ \rho : qubit & & }\,. \]
     \end{tnmath}
+    The effect of the attachment is $\bigl(\sum_k\lVert w_k\rVert^2\bigr)1$, so it is
+    trace-preserving when $\sum_k\lVert w_k\rVert^2=1$, and then discarding after attaching is
+    the identity~\cite{Piroli2021LOCC}.
 \end{lemma}
 \begin{proof}\leanok
     The operator for $w_k$ has the entries $\delta_{x'x}(w_k)_a$ at $((x',a),x)$, so the
@@ -191,7 +181,11 @@ measurement of an instrument followed by channels chosen by its outcome is a cha
     \leanok
     \uses{def:kraus_family, def:mpdo_single_kraus_map}
     Let $(K_i)_i$ be a trace-preserving Kraus family, read as an instrument with outcome $i$,
-    and let $S_i$ be channels. Then $\rho\mapsto\sum_iS_i(K_i\rho K_i^\dagger)$ is a channel.
+    and let $S_i$ be channels. Then
+    \begin{tnmath}
+        \[ \rho \mapsto \sum_iS_i(K_i\rho K_i^\dagger) = \circuit{ \rho : qubit & K : tall=2, in_2=none, out_2[double]=i & & S_i : tall=2, out_2=none & } \]
+    \end{tnmath}
+    is a channel.
     If $S_i=S$ for all $i$, this map is $S$ after the map of the family. This is the
     classical feedforward of~\cite{Piroli2021LOCC}, with no division by outcome
     probabilities.
@@ -367,8 +361,8 @@ for the map of a circuit it is the Heisenberg picture (Lemma~\ref{lem:circuits_t
         \operatorname{tr}(\sigma AB)&=\operatorname{tr}(\sigma A)\operatorname{tr}(\sigma B).
         \notag
     \end{align}
-    For cells of two neighbouring sites and $T=2$, with time upwards, the shaded parts are what
-    $\Phi^*(A)$ and $\Phi^*(B)$ depend on:
+    For cells of two neighbouring sites and $T=2$, with the backward light cones of $A$ and $B$
+    shaded,
     \begin{tnmath}
         \[ \operatorname{tr}(\sigma AB) = \circuit[upward]{ \ground & \ground & \ground & \ground & \ground & \ground & \ground & \ground & \ground & \ground \\ & A & & & & & & B & & \\ G & & G & & G & & G & & G & \\ & G & & G & & G & & G & & \\
                 \sigma_1 & \sigma_2 & \sigma_3 & \sigma_4 & \sigma_5 & \sigma_6 & \sigma_7 & \sigma_8 & \sigma_9 & \sigma_{10} \\ : region, orange \past A \\ : region, orange \past B }\,. \]
@@ -491,8 +485,8 @@ Section~\ref{sec:protocols_light_cones} are ring balls.
     ancillas and discarding, without measurements.
 \end{theorem}
 \begin{proof}\leanok
-    By Lemma~\ref{lem:sites_ring_separated} the balls of radius $T$ about $R$ and $R'$ are
-    disjoint; they are the $T$-fold neighbourhoods by
+    The balls of radius $T$ about $R$ and $R'$ are disjoint
+    (Lemma~\ref{lem:sites_ring_separated}); they are the $T$-fold neighbourhoods by
     Lemma~\ref{lem:circuits_ring_neighbourhood}, and Theorem~\ref{thm:protocols_light_cone}
     applies.
 \end{proof}
@@ -545,10 +539,10 @@ Section~\ref{sec:protocols_light_cones} are ring balls.
 \section{Encoding into a constant alphabet}
 \label{sec:protocols_encoding}
 
-A protocol whose bases along it have at most $q$ elements is simulated, without changing its
-depth, by a protocol on the alphabet $\{0,\dots,q-1\}$ at every site: every basis is embedded
-into this alphabet, and every gate and onsite family is replaced by one that acts as it on the
-image of the embedding and sends the rest of its input to a fixed basis vector.
+Embed every basis along a protocol into $\{0,\dots,q-1\}$, and replace every gate and onsite
+family by one that acts as it on the image of the embedding and sends the rest of its input to
+a fixed basis vector. This simulates the protocol on a constant alphabet without changing its
+depth.
 
 \begin{definition}[Encodings and decodings]
     \label{def:protocols_encoding}
@@ -648,11 +642,9 @@ image of the embedding and sends the rest of its input to a fixed basis vector.
     \uses{lem:protocols_encoded_family, def:circuits_layer}
     Let a layer of plain gates from $X$ to $Y$ have trace-preserving gates and onsite families,
     let the bases of $X$ be nonempty, and let $e_s$ and $f_s$ be injective maps of the bases of
-    $X$ and of $Y$ into the bases of systems $X'$ and $Y'$. Then there is a layer from $X'$ to
-    $Y'$ on the same cells, with trace-preserving gates and onsite families, whose map after
-    the sitewise encoding along $e$ is the sitewise encoding along $f$ after the map of the
-    layer.
-    In a diagram, with $L'$ the new layer and $\mathcal E_e$, $\mathcal E_f$ the sitewise encodings,
+    $X$ and of $Y$ into the bases of systems $X'$ and $Y'$. Then there is a layer $L'$
+    from $X'$ to $Y'$ on the same cells, with trace-preserving gates and onsite families, for
+    which the diagram with the sitewise encodings $\mathcal E_e$ and $\mathcal E_f$ commutes:
     \begin{tnmath}
         \[ \diagram{ \mathcal H_X & \mathcal H_Y \\ \mathcal H_{X'} & \mathcal H_{Y'} \\ \Phi_L \wire (1,2), (2,2) \\ \Phi_{L'} : label=below \wire (1,1), (2,1) \\ \mathcal E_e : label=left \wire (1,2), (1,1) \\ \mathcal E_f : label=right \wire (2,2), (2,1) }\,. \]
     \end{tnmath}
@@ -692,10 +684,9 @@ image of the embedding and sends the rest of its input to a fixed basis vector.
     families, of the same depth, unbranched if the circuit is, whose map after the sitewise
     encoding along $e$ is the sitewise encoding along $f$ after the map of the circuit. In
     particular, if $\Phi$ is realised by a protocol bounded by $B$ in depth at most $T$, then a
-    map $\Phi'$ realised by a protocol on $\{0,\dots,q-1\}$ in depth at most $T$ satisfies
-    $\Phi'\circ\mathcal E_e=\mathcal E_f\circ\Phi$ for the sitewise encodings $\mathcal E_e$
-    and $\mathcal E_f$.
-    With $\mathcal H_q$ the space of the register $\{0,\dots,q-1\}$ at every site,
+    map $\Phi'$ realised by a protocol on $\{0,\dots,q-1\}$ in depth at most $T$ makes the
+    diagram with the sitewise encodings $\mathcal E_e$ and $\mathcal E_f$ commute, where
+    $\mathcal H_q$ is the space of the register $\{0,\dots,q-1\}$ at every site:
     \begin{tnmath}
         \[ \diagram{ \mathcal H_X & \mathcal H_Z \\ \mathcal H_q & \mathcal H_q \\ \Phi \wire (1,2), (2,2) \\ \Phi' : label=below \wire (1,1), (2,1) \\ \mathcal E_e : label=left \wire (1,2), (1,1) \\ \mathcal E_f : label=right \wire (2,2), (2,1) }\,. \]
     \end{tnmath}
@@ -778,8 +769,7 @@ the depth is $2T$ for $M$ even and $3T$ for $M$ odd.
     $\mathcal H_X$ to those on $\mathcal H_Z$ be realised on $\Gamma$ by a protocol of depth at
     most $T$ bounded by $B$. Then $\pi_Z\circ\Phi\circ\pi_X^{-1}$ is realised on $\Gamma'$ by a protocol of depth at most $rT$
     bounded by $B^k$, where $\pi_X$ identifies the matrices on $\mathcal H_X$ with those on the
-    blocked system.
-    In a diagram, with the map on the blocks below,
+    blocked system:
     \begin{tnmath}
         \[ \diagram{ \mathcal H_X & \mathcal H_Z \\ \mathcal H_{X_{\mathrm{bl}}} & \mathcal H_{Z_{\mathrm{bl}}} \\ \Phi\ (\Gamma,\ T,\ B) \wire (1,2), (2,2) \\ (\Gamma',\ rT,\ B^k) : label=below \wire (1,1), (2,1) \\ \pi_X : label=left \wire (1,2), (1,1) \\ \pi_Z : label=right \wire (2,2), (2,1) }\,. \]
     \end{tnmath}
@@ -863,8 +853,7 @@ the depth is $2T$ for $M$ even and $3T$ for $M$ odd.
     be nonempty. If $\rho$ is converted into $\sigma$ in depth $T$ on $\Gamma$ and the
     blocked $\sigma$ is converted into $\tau$ in depth $U$ on $\Gamma'$, then the blocked
     $\rho$ is converted into $\tau$ in depth $rT+U$ on $\Gamma'$. This is the blocking
-    of~\cite[main text]{Piroli2021LOCC}: a state is converted, its sites are grouped into
-    blocks of neighbouring sites, and the blocked state is converted further.
+    of~\cite[main text]{Piroli2021LOCC}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:protocols_block, thm:protocols_comp}
@@ -877,8 +866,7 @@ the depth is $2T$ for $M$ even and $3T$ for $M$ odd.
 
 Every protocol is a preparation of basis vectors on an environment at every site, an
 unbranched circuit of unitary gates on the same geometry, of no larger depth, and a partial
-trace over the output environments. The environments live in the local bases; the geometry and
-its costs do not change.
+trace over the output environments.
 
 \begin{definition}[Preparation, partial trace and relabelling]
     \label{def:protocols_dilation_circuits}
@@ -906,14 +894,15 @@ its costs do not change.
     The preparation acts as $\rho\mapsto\rho\otimes\ketbra ee$ and the partial trace as
     $M\mapsto\tr_F M$; the relabelling acts by relabelling the entries, and it is an
     unbranched unitary circuit of depth $0$, bounded by $B$ on a set of sites when its input
-    bases are. The partial trace over $\C^F$ of
+    bases are.     The partial trace over $\C^F$ of
     $A\otimes\omega$ is $(\tr\omega)A$, and it commutes with a circuit tensored with the
-    identity on $\C^F$:
-    \begin{align}
-        \tr_F\bigl((\Phi\otimes\mathrm{id})(N)\bigr)&=\Phi(\tr_FN)
-        \label{eq:protocols_trace_tensor_right}
-    \end{align}
-    for every matrix $N$.
+    identity on $\C^F$: for every matrix $N$
+    \begin{tnmath}
+        \begin{equation}
+            \circuit{ N : tall=2, green, in=none & \Phi & \\ & & \ground } = \circuit{ N : tall=2, green, in=none & & \Phi & \\ & \ground }\,.
+            \label{eq:protocols_trace_tensor_right}
+        \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:protocols_encoding, lem:kraus_family_prod, thm:circuits_tensor_right,
@@ -942,10 +931,9 @@ its costs do not change.
     most one element at every site $s\notin D$, basis vectors $e_s\in E_s$ and an unbranched
     circuit $c$ of unitary gates and onsite families of depth at most $T$ from
     $s\mapsto X_s\times E_s$ to $s\mapsto Z_s\times F_s$, bounded by $B$ on the sites outside
-    $D$, with $\Phi(\rho)=\tr_F\bigl(\Phi_c(\rho\otimes\ketbra ee)\bigr)$.
-    With the system on the upper wire and the environments on the lower one,
+    $D$, with $\Phi(\rho)=\tr_F\bigl(\Phi_c(\rho\otimes\ketbra ee)\bigr)$:
     \begin{tnmath}
-        \[ \circuit{ \mathcal H_X : qubit & \Phi & \mathcal H_Z : qubit } = \circuit{ \mathcal H_X : qubit & c : tall=2 & \mathcal H_Z : qubit \\ |e\rangle & & \ground }\,. \]
+        \[ \circuit{ \mathcal H_X : qubit & \Phi & \mathcal H_Z : qubit } = \circuit{ \mathcal H_X : qubit & c : tall=2, out_2=F & \mathcal H_Z : qubit \\ |e\rangle & & \ground }\,. \]
     \end{tnmath}
 \end{definition}
 
@@ -1006,26 +994,22 @@ its costs do not change.
         lem:circuits_dim_bounded, lem:circuits_unique_branch}
     Let the dilations have environments $E_1,F_1$ and $E_2,F_2$; the composite has the
     environments $E_1\times E_2$ and $F_2\times F_1$, which have at most one element outside $D$.
-    Prepare both environments, regroup, apply $c_1\otimes1_{E_2}$, regroup, apply
-    $c_2\otimes1_{F_1}$ and regroup; the regroupings are relabellings of depth $0$. On
-    $\rho\otimes\ketbra{e_1}{e_1}\otimes\ketbra{e_2}{e_2}$ the first step gives
-    $M\otimes\ketbra{e_2}{e_2}$ with $M=\Phi_{c_1}(\rho\otimes\ketbra{e_1}{e_1})$ by
-    Theorem~\ref{thm:circuits_tensor_right}. The partial trace over $F_2\times F_1$ is the
-    partial trace over $F_2$ after the one over $F_1$, which commutes with
-    $c_2\otimes1_{F_1}$; and the partial trace over $F_1$ of the regrouped
-    $M\otimes\ketbra{e_2}{e_2}$ is $\tr_{F_1}M\otimes\ketbra{e_2}{e_2}$, where
-    $\tr_{F_1}M=\Phi_1(\rho)$. For the bound, a unitary circuit has a branch
+    Prepare both environments and apply $c_1\otimes1_{E_2}$ and $c_2\otimes1_{F_1}$
+    (Theorem~\ref{thm:circuits_tensor_right}); the exchange of $F_1$ and $E_2$ between them is a
+    relabelling of depth $0$. By~(\ref{eq:protocols_trace_tensor_right}) the partial trace over $F_1$ moves through
+    $c_2\otimes1_{F_1}$:
+    \begin{tnmath}
+        \[ \circuit{ & c_1 : tall=2 & & c_2 : tall=2 & \\ |e_1\rangle & & \times & & \ground \\ |e_2\rangle & & \times & & \ground }
+        = \circuit{ & c_1 : tall=2 & & & c_2 : tall=2 & \\ |e_1\rangle & & \ground & |e_2\rangle & & \ground }
+        = \circuit{ & \Phi_1 & \Phi_2 & }\,. \]
+    \end{tnmath}
+    For the bound, a unitary circuit has a branch
     (Lemma~\ref{lem:circuits_unique_branch}), so the output bases of $c_1$ and $c_2$ at a site
     $s\notin D$ are bounded (Lemma~\ref{lem:circuits_dim_bounded}); in particular $F_1$ is
     nonempty there, and $E_2$ contains $e_2$, so both have exactly one element at $s$. Tensoring
     with them keeps the bound (Theorem~\ref{thm:circuits_tensor_right}), each regrouping has
     input bases with as many elements as an input or output basis of $c_1$ or $c_2$, and bounds
     pass to compositions.
-    In pictures,
-    \begin{tnmath}
-        \[ \circuit{ & \Phi_1 & \Phi_2 & } = \circuit{ & c_1 : tall=2 & & & c_2 : tall=2 & \\ |e_1\rangle & & \ground & |e_2\rangle & & \ground }
-            = \circuit{ & c_1 : tall=2 & & c_2 : tall=2 & \\ |e_1\rangle & & \times & & \ground \\ |e_2\rangle & & \times & & \ground }\,. \]
-    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Unitary dilation of a layer]
@@ -1047,10 +1031,6 @@ its costs do not change.
     \uses{thm:kraus_family_unitary_dilation, lem:circuits_layer_entry, lem:kraus_family_channel,
         lem:circuits_layer_factorization, lem:kraus_family_prod, lem:circuits_dim_bounded,
         lem:circuits_tp_nonempty}
-    Dilate every gate and onsite family that is not already unitary by itself. The only choice is
-    where to put the environment of a gate: at a site of $D$ in its cell, which exists because a
-    gate on a cell disjoint from $D$ is unitary. The map of a layer is a product over its cells
-    and free sites, so tracing out the environment is done factor by factor.
     The dilating circuit is one layer of unitary gates on the same cells. Keep every unitary
     gate and onsite family, with a one-element environment (relabelled along
     $a\mapsto(a,*)$ it stays unitary, Lemma~\ref{lem:kraus_family_prod}), and replace every other one by its
@@ -1148,15 +1128,14 @@ its costs do not change.
         \lVert U(\psi\otimes e)-\varphi\otimes\eta\rVert\le\sqrt{2\varepsilon}
         \label{eq:protocols_dilation_output}
     \end{equation}
-    for some unit vector $\eta$ of the output environment. For $\varepsilon=0$ the output is
-    the pure state $\varphi\otimes\eta$. Consequently, every map with a unitary dilation that
-    sends $\ketbra\psi\psi$ to within $\varepsilon$ of $\ketbra\varphi\varphi$ in trace norm
-    has a dilating circuit, with the same environments, bound and depth, satisfying
-    (\ref{eq:protocols_dilation_output}).
-    For $\varepsilon=0$,
+    for some unit vector $\eta$ of the output environment, and for $\varepsilon=0$
     \begin{tnmath}
         \[ \circuit{ |\psi\rangle & U : tall=2 & \\ |e\rangle & & } = \circuit{ |\varphi\rangle & & \\ |\eta\rangle & & }\,. \]
     \end{tnmath}
+    Consequently, every map with a unitary dilation that
+    sends $\ketbra\psi\psi$ to within $\varepsilon$ of $\ketbra\varphi\varphi$ in trace norm
+    has a dilating circuit, with the same environments, bound and depth, satisfying
+    (\ref{eq:protocols_dilation_output}).
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:protocols_dilation_circuits, lem:circuits_unique_branch, thm:circuits_tp,
@@ -1195,11 +1174,12 @@ its costs do not change.
         lem:circuits_unique_branch}
     By Lemma~\ref{lem:circuits_unique_branch} the unitary circuit has a unique Kraus operator $U$,
     and Theorem~\ref{thm:protocols_dilation_output} at $\varepsilon=0$ yields a unit vector
-    $\eta\in\mathcal H_F$ with $U(\psi\otimes e)=\varphi\otimes\eta$. Define $K_f$ by
-    $(K_f)_{zx}=U_{(z,f),(x,e)}$. Expanding the partial trace over $F$ gives
-    $\Phi(A)=\sum_f K_f A K_f^\dagger$ for every $A$, and evaluating at $\psi$ gives
-    $(K_f\psi)_z=(U(\psi\otimes e))_{(z,f)}=\varphi_z\eta_f$, so $K_f\psi=\eta_f\varphi$.
-    That is,
+    $\eta\in\mathcal H_F$ with $U(\psi\otimes e)=\varphi\otimes\eta$. Define
+    \begin{tnmath}
+        \[ \circuit{ & K_f & } = \circuit{ & U : tall=2 & \\ |e\rangle & & \langle f| }\,, \]
+    \end{tnmath}
+    so that expanding the partial trace over $F$ gives $\Phi(A)=\sum_f K_f A K_f^\dagger$ for
+    every $A$. At $\psi$,
     \begin{tnmath}
         \[ \circuit{ |\psi\rangle & K_f & } = \circuit{ |\psi\rangle & U : tall=2 & \\ |e\rangle & & \langle f| } = \circuit{ |\varphi\rangle & & \\ |\eta\rangle & & \langle f| } = \eta_f\;\circuit{ |\varphi\rangle & & }\,. \]
     \end{tnmath}
@@ -1220,27 +1200,18 @@ its costs do not change.
     $\psi_1,\psi_2$ are orthogonal with $\lVert\psi_1\rVert=1$, there is no fixed environment
     vector $\eta_0$ such that both $U(\psi_1\otimes e_0)=\varphi\otimes\eta_0$ and
     $U(\psi_2\otimes e_0)=\varphi\otimes\eta_0$: a constant pure-output channel cannot reset
-    the output environment to a state-independent vector.
+    the output environment.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:circuits_unique_branch, thm:circuits_tp}
     Since $c$ is unitary and trace-preserving, Lemma~\ref{lem:circuits_unique_branch} and
-    Theorem~\ref{thm:circuits_tp} give $U^\dagger U=1$, so $U$ preserves inner products:
-    \begin{align}
-        \langle\psi_1,\psi_2\rangle
-        &=\langle\psi_1\otimes e_0,\psi_2\otimes e_0\rangle
-        =\langle\varphi\otimes\eta_1,\varphi\otimes\eta_2\rangle
-        =\lVert\varphi\rVert^2\langle\eta_1,\eta_2\rangle
-        =\langle\eta_1,\eta_2\rangle.
-        \notag
-    \end{align}
-    If $\eta_1=\eta_2=\eta_0$ and $\langle\psi_1,\psi_2\rangle=0$, then
-    $0=\langle\eta_0,\eta_0\rangle=\lVert\eta_0\rVert^2$, contradicting
-    $\lVert\eta_0\rVert^2=\lVert\psi_1\rVert^2=1$.
-    The chain is
+    Theorem~\ref{thm:circuits_tp} give $U^\dagger U=1$, and $\lVert\varphi\rVert=1$:
     \begin{tnmath}
         \[ \langle\psi_1,\psi_2\rangle = \circuit{ |\psi_2\rangle & U : tall=2 & U^\dagger : tall=2 & \langle\psi_1| \\ |e_0\rangle & & & \langle e_0| } = \circuit{ |\varphi\rangle & & \langle\varphi| \\ |\eta_2\rangle & & \langle\eta_1| } = \langle\eta_1,\eta_2\rangle\,. \]
     \end{tnmath}
+    If $\eta_1=\eta_2=\eta_0$ and $\langle\psi_1,\psi_2\rangle=0$, then
+    $0=\langle\eta_0,\eta_0\rangle=\lVert\eta_0\rVert^2$, contradicting
+    $\lVert\eta_0\rVert^2=\lVert\psi_1\rVert^2=1$.
 \end{proof}
 
 \section{Physical ports}
@@ -1261,7 +1232,7 @@ holding a local memory of qudits.
     each site $i$. For $W=2k+1$ and qudits of dimension $d$, the data embedding sends a
     register $x\in\{0,\dots,d-1\}^k$ of the site $i$ to the configuration of the wires of $i$
     with the digit $x_t$ on the wire $1+t$ and $0$ on the port and on the wires $1+k+t$.
-    For $W=5$, that is $k=2$, with the wires of a site in one column and a part of the ring,
+    A part of the ring for $k=2$:
     \begin{tnmath}
         \[ \tn[lattice, gap=1.3]{ \text{ports} : region, orange, label=left \on (1,1)..(6,1) \\ : region, blue \on (3,1)..(3,5) \\ \wire (x,1), (x+1,1) \for x=1..5 \\ \wire (x,1), (x,5) \for x=1..6 \\ : point \for x=1..6, y=1..5 \\
                 \text{site } i : note, above \on (3,5) \\ \text{data} : brace, right \on (6,2)..(6,3) \\ \text{memory} : brace, right \on (6,4)..(6,5) }\,. \]
@@ -1383,18 +1354,17 @@ holding a local memory of qudits.
     (Theorem~\ref{thm:protocols_dilation_layer}, Lemma~\ref{lem:protocols_dilation_id}). Every
     basis of $F$, $F^\dagger$ and $M$ at a wire is $\{0,\dots,d-1\}$, so these circuits are
     bounded by $d$ (Lemma~\ref{lem:circuits_dim_bounded}) and all three dilations have bound
-    $d$. They compose (Theorem~\ref{thm:protocols_dilation_comp}).
-    For $k=2$ and one cell $\{j,j+1\}$, the exchanges $F$, the gate of $M$ on the
-    wires of the site $j+1$, and $F^\dagger$ are
+    $d$.     They compose (Theorem~\ref{thm:protocols_dilation_comp}).
+    For $k=2$ and one cell $\{j,j+1\}$, with the exchanges of cost one shaded, $F$, $M$ and
+    $F^\dagger$ are
     \begin{tnmath}
         \[ \circuit{ (j{,}1) : qubit & \times & & & & & & & & & & & & \times & \\ (j{,}2) : qubit & & & & \times & & & & & & \times & & & & \\
                 (j{,}0) : qubit & \times & \times & & \times & \times & & & & \times & \times & & \times & \times & \\
                 (j+1{,}0) : qubit & & \times & \times & & \times & \times & M : tall=5 & \times & \times & & \times & \times & & \\
                 (j+1{,}1) : qubit & & & & & & & & & & & & & & \\ (j+1{,}2) : qubit & & & & & & & & & & & & & & \\
                 (j+1{,}3) : qubit & & & \times & & & & & & & & \times & & & \\ (j+1{,}4) : qubit & & & & & & \times & & \times & & & & & & \\
-                : region, orange \on (3,5)..(3,6), (6,5)..(6,6), (10,5)..(10,6), (13,5)..(13,6) }\,, \]
+                : region, orange \on (3,5)..(3,6), (6,5)..(6,6), (10,5)..(10,6), (13,5)..(13,6) }\,. \]
     \end{tnmath}
-    where the exchanges of cost one are shaded.
 \end{proof}
 
 \begin{theorem}[Bounded protocols as unitary circuits with physical ports]
@@ -1529,12 +1499,11 @@ holding a local memory of qudits.
 \section{Entanglement capacity and port-depth separation}
 \label{sec:protocols_port_entanglement}
 
-Every gate across a cut of a system can multiply the Schmidt rank of a state across that cut by
-at most the product of the input and output dimensions on the side of the cut touched by the
-crossing cells. On the ring with physical ports of dimension at most $d$, this yields an
-exponential-in-depth upper bound on Schmidt-rank growth, which simultaneously obstructs
-site-factorized final environments in unitary dilations and proves that enlarged-site protocols
-of unbounded local dimension cannot be simulated with a uniform port-ring depth bound.
+A gate across a cut multiplies the Schmidt rank across that cut by at most the product of its
+input and output dimensions on one side. On the ring with physical ports of dimension at most
+$d$ the Schmidt rank therefore grows at most exponentially in the depth, so the final
+environment of a unitary dilation can be forced to be entangled, and protocols of unbounded local
+dimension cannot be simulated with a uniform port-ring depth.
 For a finite site set $S$ with local bases $X_s$, a region $A\subseteq S$, and a vector
 $\psi\in\mathcal H_X$, we write $M_A(\psi)$ for its $(A,S\setminus A)$ bipartition cut matrix
 and $\mathrm{SR}_A(\psi):=\operatorname{rank}(M_A(\psi))$ for its cut Schmidt rank

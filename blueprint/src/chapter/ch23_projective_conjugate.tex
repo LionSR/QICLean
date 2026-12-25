@@ -61,10 +61,10 @@
     transposes of matrices, and are conjugate-linear exactly when $p=1$. The
     actions (\ref{eq:symmetry_parity_action}) compose by addition of both
     parities, but $T_{t,r}(zM)=C_t(z)T_{t,r}(M)$. For every matrix $X$,
-    \begin{align}
+    \begin{align*}
         T_{t,r}(X^\dagger M X)
          & =C_{t+r}(X)^\dagger T_{t,r}(M)C_{t+r}(X).
-    \end{align}
+    \end{align*}
     On an ordered product of matrices, $T_{t,r}$ applies to every factor and
     reverses the order of the factors when $r=1$.
 \end{lemma}
@@ -105,16 +105,15 @@
     Let $t,r:G\to\mathbb Z_2$ be homomorphisms. The coefficients are the unit
     circle $\mathrm U(1)$, on which $g$ acts by $C_{t(g)}$ or by
     $C_{t(g)+r(g)}$. A twisted character and factor system satisfy
-    \begin{align}
+    \begin{align*}
         \phi(gh) & =\phi(g)C_{t(g)}(\phi(h)),               \\
         \omega(gh,k)\omega(g,h)
                  & =C_{t(g)+r(g)}(\omega(h,k))\omega(g,hk).
-    \end{align}
+    \end{align*}
     A unitary conjugate-projective representation $g\mapsto X_g$ has
-    \begin{align}
+    \begin{align*}
         X_gC_{t(g)+r(g)}(X_h) & =\omega(g,h)X_{gh}.
-        \label{eq:spt_mixed_virtual_law}
-    \end{align}
+    \end{align*}
     Associativity forces the displayed two-cocycle equation, and unitarity
     forces $|\omega|=1$: writing $p=t+r$ for the parity of the conjugation, the two ways to combine
     three matrices are
@@ -125,10 +124,10 @@
     \end{tnmath}
      Rephasing $X_g$ by $\xi(g)$ changes the factor
     system by
-    \begin{align}
+    \begin{align*}
         \omega'(g,h) & =
         \frac{\xi(g)C_{t(g)+r(g)}(\xi(h))}{\xi(gh)}\omega(g,h).
-    \end{align}
+    \end{align*}
     These are the multiplicative cocycles and coboundaries of group cohomology
     for the specified coefficient action. Their classes belong to
     $H^1_t(G,\mathrm U(1))$ and $H^2_{t+r}(G,\mathrm U(1))$
@@ -149,8 +148,7 @@
     \uses{def:spt_mixed_circle_cocycles}
     For every finite group $G$ and genuine circle-valued two-cocycle $\omega$,
     there is a unitary conjugate-projective representation on $\C^G$
-    with factor system exactly $\omega$. No normalization of the chosen
-    representative is required.
+    with factor system exactly $\omega$.
 \end{lemma}
 
 \begin{proof}\leanok

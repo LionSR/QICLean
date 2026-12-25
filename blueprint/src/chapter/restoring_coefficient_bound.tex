@@ -62,15 +62,13 @@ $\sum_{y\in\mathsf X}|M_{yx}|^2$, which proves
 \lean{Matrix.PosSemidef.selected_sum_sq_div_le_trace_mul_supportInv_mul, Matrix.PosSemidef.trace_mul_supportInv_mul_re_le, Matrix.PosSemidef.selected_sum_sq_div_le_trace}
 \leanok
 Let $E\subseteq\mathsf X$. If $0\le M\le\rho$, then
-\begin{align}
+\begin{align*}
 \sum_{x\in E}\sum_{y\in\mathsf X}p_x^{-1}|M_{yx}|^2
   &\le\operatorname{Re}\tr(M\rho^+M)
    \le\operatorname{Re}\tr M.
-\label{eq:restoring_selected_bound}
-\end{align}
+\end{align*}
 The first inequality requires only $M\ge0$; the second holds for an
-arbitrary positive-semidefinite reference, without requiring it to be
-diagonal. No commutation assumption is imposed.
+    arbitrary positive-semidefinite reference.
 \end{theorem}
 \begin{proof}
 \leanok

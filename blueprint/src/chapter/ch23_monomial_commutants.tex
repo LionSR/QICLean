@@ -41,16 +41,14 @@
     \leanok
     \uses{def:peps_signed_permutation_representation}
     For finitely many pairs of dimensions $(m_k,d_k)$, the finite group
-    $G=\prod_kG_{m_k}$ has the unitary representation
-    $U(g)=\bigoplus_k g_k\otimes I_{d_k}$ on
-    $\bigoplus_k\mathbb C^{m_k}\otimes\mathbb C^{d_k}$.
-    With $\mathbb C^{m_k}$ on the left line and $\mathbb C^{d_k}$ on the right one,
+    $G=\prod_kG_{m_k}$ has on
+    $\bigoplus_k\mathbb C^{m_k}\otimes\mathbb C^{d_k}$ the unitary representation
     \begin{tntensors}
         \tndeclare{g}{gate, orange}
         \tndeclare{B}{gate, blue}
     \end{tntensors}
     \begin{tnmath}
-        \[ U(g)=\bigoplus_k\;\tn{ g_k & | }\,. \]
+        \[ U(g)=\bigoplus_k\;\tn{ g_k : up=\mathbb C^{m_k} & | : up=\mathbb C^{d_k} }\,. \]
     \end{tnmath}
 \end{definition}
 

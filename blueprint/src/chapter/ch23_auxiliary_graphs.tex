@@ -17,14 +17,14 @@
     \end{align}
     The coordinate image of each connected component is order-convex:
     if $x,y$ belong to that image, every integer between $x$ and $y$ belongs to
-    the same image. No finiteness assumption on $S$ is needed.
+    the same image.
 
     If $S$ is finite, the graph induced on each connected component $C$ is
     isomorphic to the path $P_{|C|}$ on $|C|$ vertices. Here $P_n$ has vertices
     $0,\ldots,n-1$ and edges between consecutive vertices. This is the induced
     integer geometry used in the reduction to connected domains
     in~\cite[Part~I]{TNLean2026OneDimensional}.
-    A set $S$ of nine integers, the filled dots, and its three components:
+    For instance, with the nine integers of $S$ as filled dots,
     \begin{tnmath}
         \[ \tn[lattice, gap=1.2]{ C_1 : region, blue, below \on (1,1)..(3,1) \\ C_2 : region, blue, below \on (6,1)..(6,1) \\ C_3 : region, blue, below \on (8,1)..(12,1) \\ \wire (x,1), (x+1,1) \for x=1..2 \\ \wire (x,1), (x+1,1) \for x=8..11 \\ : point \for x=1..3 \\ : point \at (6,1) \\ : point \for x=8..12 \\ \circ : point \at (4,1), (5,1), (7,1), (13,1) }\,. \]
     \end{tnmath}
@@ -127,13 +127,12 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    A swap moves the down spin of a one-down configuration and fixes the set
-    of configurations with a different number of down spins. On the
+    A swap moves the down spin of a one-down configuration,
+    \begin{tnmath}
+        \[ \tn{ \times & \\ \downarrow : state, blue & \uparrow : state, gray } = \tn{ \uparrow : state, gray & \downarrow : state, blue }\,, \]
+    \end{tnmath}
+    and preserves the number of down spins of every configuration. On the
     configuration with its down spin at $j$, the swap of $i$ and $e(i)$ acts
     nontrivially only for $i=j$ and $i=e^{-1}(j)$, which gives the two
     neighbouring terms.
-    On the two sites that it exchanges a swap is
-    \begin{tnmath}
-        \[ \mathrm{SWAP}\,\ket{\downarrow\uparrow} = \tn{ \times & \\ \downarrow : state, blue & \uparrow : state, gray } = \tn{ \uparrow : state, gray & \downarrow : state, blue } = \ket{\uparrow\downarrow}\,. \]
-    \end{tnmath}
 \end{proof}

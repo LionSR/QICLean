@@ -118,24 +118,17 @@ factors are indexed by $\Fin{L}$ in increasing order.
         Matrix.ofFn_prod_apply, Matrix.trace_ofFn_prod_eq_sum_cyclic}
     \leanok
     Let $M_0,\ldots,M_{L-1}$ be square matrices of the same finite size over
-    a commutative semiring. Applying the ordered product $M_0\cdots M_{L-1}$
-    to a vector $v$ and reading the entry at $a$ sums, over all paths
-    $(t_0,\ldots,t_L)$ with $t_0=a$, the product of the entries
-    $(M_n)_{t_n t_{n+1}}$ along the path times $v_{t_L}$. In particular the
-    entry of the product at $(a,b)$ is the sum over the paths from $a$ to $b$.
-    If $L\ge1$, then
-    \begin{align}
-        \operatorname{tr}(M_0\cdots M_{L-1})
-         & =\sum_{t_0,\ldots,t_{L-1}}\prod_{n=0}^{L-1}(M_n)_{t_n t_{n+1}},
-        \notag
-    \end{align}
-    with the cyclic convention $t_L=t_0$.
-    The path is the sequence of the indices on the lines:
+    a commutative semiring. For a vector $v$, and with $t_0=a$,
     \begin{tnmath}
-        \begin{gather*}
-            \bigl(M_0\cdots M_{L-1}v\bigr)_a = \tn{ M_0 : left=a & M_1 & \cdots & M_{L-1} & v \\ t_1 : note, above \on (1,1)--(2,1) \\ t_2 : note, above \on (2,1)--(3,1) \\ t_{L-1} : note, above \on (3,1)--(4,1) \\ t_L : note, above \on (4,1)--(5,1) }\,, \\
-            \tr(M_0\cdots M_{L-1}) = \tn[trace]{ M_0 & M_1 & \cdots & M_{L-1} \\ t_1 : note, above \on (1,1)--(2,1) \\ t_2 : note, above \on (2,1)--(3,1) \\ t_{L-1} : note, above \on (3,1)--(4,1) \\ t_0 : note, left \on (.5,1) }\,.
-        \end{gather*}
+        \[ \bigl(M_0\cdots M_{L-1}v\bigr)_a = \tn{ M_0 : left=a & M_1 & \cdots & M_{L-1} & v \\ t_1 : note, above \on (1,1)--(2,1) \\ t_2 : note, above \on (2,1)--(3,1) \\ t_{L-1} : note, above \on (3,1)--(4,1) \\ t_L : note, above \on (4,1)--(5,1) }
+        = \sum_{t_1,\ldots,t_L}\Bigl(\prod_{n=0}^{L-1}(M_n)_{t_n t_{n+1}}\Bigr)v_{t_L}\,. \]
+    \end{tnmath}
+    In particular the
+    entry of the product at $(a,b)$ is the sum over the paths from $a$ to $b$.
+    If $L\ge1$, then, with $t_L=t_0$,
+    \begin{tnmath}
+        \[ \tr(M_0\cdots M_{L-1}) = \tn[trace]{ M_0 & M_1 & \cdots & M_{L-1} \\ t_1 : note, above \on (1,1)--(2,1) \\ t_2 : note, above \on (2,1)--(3,1) \\ t_{L-1} : note, above \on (3,1)--(4,1) \\ t_0 : note, left \on (.5,1) }
+        = \sum_{t_0,\ldots,t_{L-1}}\prod_{n=0}^{L-1}(M_n)_{t_n t_{n+1}}\,. \]
     \end{tnmath}
 \end{lemma}
 
@@ -159,12 +152,11 @@ factors are indexed by $\Fin{L}$ in increasing order.
     \leanok
     \uses{lem:matrix_cyclic_path_sum}
     For $N\geq1$, scalars $c_v$, and matrix-unit indices $a_v,b_v$,
-    \begin{align}
+    \begin{align*}
         \operatorname{tr}\!\left(\prod_{v=0}^{N-1}c_vE_{a_vb_v}\right)
          & =\left(\prod_{v=0}^{N-1}c_v\right)
         \prod_{v=0}^{N-1}\delta_{b_v,a_{v+1}},
-        \label{eq:asymex_ising_unit_loop}
-    \end{align}
+    \end{align*}
     where $a_N=a_0$.
 \end{lemma}
 

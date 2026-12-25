@@ -51,16 +51,15 @@
 
 \begin{proof}\leanok\uses{def:projective_rep}
     Expand $(\rho(g)\rho(h))\rho(k)$ and $\rho(g)\,(\rho(h)\rho(k))$ with the
-    projective multiplication law (\ref{eq:symmetry_projective_law}); an arrow with the scalar $z$ says that its
-    source is $z$ times its target:
+    projective multiplication law (\ref{eq:symmetry_projective_law}); along an arrow with the scalar $z$ the
+    source is $z$ times the target:
     \begin{tnmath}
         \[ \diagram{ \rho(g)\rho(h)\rho(k) & \rho(gh)\rho(k) \\ \rho(g)\rho(hk) & \rho(ghk) \\
         \omega(g,h) \wire (1,2), (2,2) \\ \omega(gh,k) : right \wire (2,2), (2,1) \\
         \omega(h,k) : left \wire (1,2), (1,1) \\ \omega(g,hk) : below \wire (1,1), (2,1) } \]
     \end{tnmath}
-    Equating the two results by matrix
-    associativity relates the scalar factors; since $D > 0$, cancelling the
-    invertible matrix factor gives (\ref{eq:symmetry_cocycle_identity}).
+    Since $D > 0$, the invertible matrix $\rho(ghk)$ cancels, which gives
+    (\ref{eq:symmetry_cocycle_identity}).
 \end{proof}
 
 \begin{lemma}[A projective factor system is a cocycle]
@@ -100,11 +99,10 @@
     Let $G$ act trivially on $\C^{\times}$.
     A scalar 2-cochain $\omega$ is a \emph{coboundary} if there exists
     $\varphi \colon G \to \C^{\times}$ such that, for all $g,h \in G$,
-    \begin{align}
+    \begin{align*}
         \omega(g,h)
          & =\varphi(g)\varphi(h)\varphi(gh)^{-1}.
-        \label{eq:symmetry_coboundary}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[The trivial action on scalar coefficients]
@@ -129,11 +127,10 @@
         lem:scalar_cohomology_trivial_action}
     Let $G$ act trivially on $\C^{\times}$. The second cohomology group
     is the quotient
-    \begin{align}
+    \begin{align*}
         H^2(G,\C^{\times})
          & :=Z^2(G,\C^{\times})/B^2(G,\C^{\times})
-        \label{eq:symmetry_h2_quotient}
-    \end{align}
+    \end{align*}
     of $2$-cocycles by coboundaries. The \emph{class} $[\omega]$ of a
     $2$-cocycle $\omega$ is its image in this quotient.
 \end{definition}
@@ -175,8 +172,7 @@
     where $1(g,h)=1$ for all $g,h$.
     Equivalently, $\omega_1$ and $\omega_2$ have the same image in
     $C^2(G,\C^\times)/B^2(G,\C^\times)$, where $C^2$ is the group of all
-    scalar two-cochains and $B^2$ its subgroup of coboundaries. This quotient
-    includes arbitrary cochains, not only cocycles.
+    scalar two-cochains and $B^2$ its subgroup of coboundaries.
 \end{lemma}
 
 \begin{proof}\leanok\uses{def:is_coboundary, def:cohomologous_to}
@@ -260,11 +256,10 @@
     (\ref{eq:mpug_h2_class_comparison}), this identifies the group
     $H^2(H,\C^\times)$ of \cite[lines~1927--1931]{FrancoRubio2025MPUGauging}
     with the scalar $2$-cocycles modulo $\sim$:
-    \begin{align}
+    \begin{align*}
         Z^2(G,\C^\times)/{\sim}
          & \simeq H^2\bigl(G,\C^\times_{\mathrm{triv}}\bigr).
-        \label{eq:mpug_h2_equivalence}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
