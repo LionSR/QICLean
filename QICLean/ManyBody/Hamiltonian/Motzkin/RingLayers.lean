@@ -103,6 +103,18 @@ theorem posSemidef_fibred_const [Finite X] [Finite Y] (θ : P ≃ X × Y) {K : M
   rw [h]
   exact (hK.kronecker PosSemidef.one).submatrix _
 
+omit [DecidableEq P] [Fintype P] [DecidableEq X] [Fintype X] [Finite Y] in
+/-- Hermitian matrices at all labels give a Hermitian operator. -/
+theorem isHermitian_fibred (θ : P ≃ X × Y) {K : (W → Y) → Matrix (W → X) (W → X) ℂ}
+    (hK : ∀ e, (K e).IsHermitian) : (fibred θ K).IsHermitian := by
+  ext x y
+  rw [conjTranspose_apply]
+  unfold fibred
+  by_cases h : (fun u ↦ (θ (x u)).2) = fun u ↦ (θ (y u)).2
+  · rw [ite_eq_left h, ite_eq_left h.symm, ← h]
+    exact (hK _).apply _ _
+  · rw [ite_eq_right h, ite_eq_right (Ne.symm h), star_zero]
+
 end Fibred
 
 end ManyBody

@@ -46,6 +46,7 @@ open Letter
 open Fin.CommRing
 
 /-- The labels of a site: the sign, the type and the disorder bit. -/
+@[ext]
 structure RingLabel where
   /-- The sign. -/
   s : Bool

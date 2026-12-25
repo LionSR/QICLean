@@ -1649,6 +1649,13 @@ public import QICLean.ManyBody.Hamiltonian.Motzkin.Chain
 public import QICLean.ManyBody.Hamiltonian.Motzkin.ChiralChain
 public import QICLean.ManyBody.Hamiltonian.Motzkin.ChiralZeroModes
 public import QICLean.ManyBody.Hamiltonian.Motzkin.Entropy
+public import QICLean.ManyBody.Hamiltonian.Motzkin.OffCentre
+public import QICLean.ManyBody.Hamiltonian.Motzkin.RingChain
+public import QICLean.ManyBody.Hamiltonian.Motzkin.RingCounterexample
+public import QICLean.ManyBody.Hamiltonian.Motzkin.RingCut
+public import QICLean.ManyBody.Hamiltonian.Motzkin.RingEntropy
+public import QICLean.ManyBody.Hamiltonian.Motzkin.RingLayers
+public import QICLean.ManyBody.Hamiltonian.Motzkin.RingZeroModes
 public import QICLean.ManyBody.Hamiltonian.Motzkin.Words
 public import QICLean.ManyBody.Hamiltonian.Motzkin.ZeroModes
 public import QICLean.ManyBody.Hamiltonian.NegativeFrequency
