@@ -28,8 +28,7 @@ $\tr(T^*(\rho)X)=\tr(\rho T(X))$.
 \end{theorem}
 
 \begin{proof}\leanok
-    The ordinary Perron eigenspace at eigenvalue one is spanned by the
-    positive-definite eigenvector $\Id$.
+    The Perron eigenspace at eigenvalue one is spanned by $\Id$.
 \end{proof}
 
 \begin{theorem}[Peripheral Schwarz equality and multiplicative identities]
@@ -175,15 +174,15 @@ $\tr(T^*(\rho)X)=\tr(\rho T(X))$.
     The identity is a nonzero fixed point, so $1\in S$. Product closure
     and finite cyclicity give the canonical generator and
     $m\leq\dim_{\C}\MN{D}=D^2$. Choose its normalized unitary eigenvector.
-    Its power identities give the Fourier spectral projections, whose
-    cyclic action is $T(P_{k+1})=P_k$. For $m=4$ it is the cycle
+    Its power identities give the Fourier spectral projections, on which $T$ acts as a
+    cycle, for $m=4$
     \begin{tnmath}
-        \[ \diagram{ P_3 & P_2 \\ P_0 & P_1 \\ T \wire (1,2), (2,2) \\ T : right \wire (2,2), (2,1) \\ T : below \wire (2,1), (1,1) \\
+        \[ \diagram{ P_3 & P_2 \\ P_0 & P_1 \\ T \wire (1,2), (2,2) \\ T : right \wire (2,2), (2,1) \\ T : label=below \wire (2,1), (1,1) \\
         T : left \wire (1,1), (1,2) } \]
     \end{tnmath}
     Orthogonal projections resolving the
-    identity are pairwise orthogonal. Simplicity follows from the
-    one-dimensional eigenspace theorem.
+    identity are pairwise orthogonal. Simplicity is
+    Theorem~\ref{thm:schwarz_peripheral_simple}.
 \end{proof}
 
 \input{chapter/ch08_spectral_schwarz_covariance}
@@ -191,11 +190,8 @@ $\tr(T^*(\rho)X)=\tr(\rho T(X))$.
 \section{Peripheral spectral refinements}%
 \label{sec:peripheral_refinements}
 
-The cyclic decomposition below specializes the peripheral-unitary and
-Fourier-projection construction to any chosen primitive generator of the
-peripheral spectrum. The supporting corner-algebra apparatus (restriction to
-an invariant corner, corner rank, and the compression isometry
-$P\MN{D}P\cong\MN{n}$) is given in
+Any primitive generator of the peripheral spectrum gives a cyclic decomposition.
+Restrictions to its corners are treated in
 Section~\ref{sec:app_spectral_periodicity}.
 
 \begin{theorem}[Cyclic decomposition for irreducible Schwarz maps]
