@@ -24,6 +24,7 @@ import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Representation.Permutation.IsotypicDimension
+import QICLean.Representation.Permutation.TrivialLabel
 
 /-!
 # The logarithmic passage from a rank-one pin to every symmetric state
@@ -663,15 +664,12 @@ theorem coherentAverage_log_eq_integral {f : (Ω → ℂ) → ℝ} (hf : Continu
   rw [integral_smul_const, integral_complex_ofReal, integral_logKernel ((hlo.trans_le (hb U).1))]
 
 /-- The projector `Π` is positive semidefinite. -/
-theorem posSemidef_symProj : (symProj (copyPerm Ω k)).PosSemidef := by
-  have h := posSemidef_conjTranspose_mul_self (symProj (copyPerm Ω k))
-  rwa [(isHermitian_symProj (k := k)).eq, symProj_mul_symProj] at h
+theorem posSemidef_symProj : (symProj (copyPerm Ω k)).PosSemidef :=
+  (isStarProjection_symProj _).nonneg.posSemidef
 
 /-- The complementary projector `1 - Π` is positive semidefinite. -/
-theorem posSemidef_one_sub_symProj : (1 - symProj (copyPerm Ω k)).PosSemidef := by
-  have h := posSemidef_conjTranspose_mul_self (1 - symProj (copyPerm Ω k))
-  rwa [conjTranspose_sub, conjTranspose_one, (isHermitian_symProj (k := k)).eq, sub_mul, mul_sub,
-    mul_sub, one_mul, mul_one, one_mul, symProj_mul_symProj, sub_self, sub_zero] at h
+theorem posSemidef_one_sub_symProj : (1 - symProj (copyPerm Ω k)).PosSemidef :=
+  (isStarProjection_symProj _).one_sub.nonneg.posSemidef
 
 theorem mul_coherentAverage_add_smul_symProj {f : (Ω → ℂ) → ℝ} (hf : Continuous f) (c : ℝ) :
     (coherentAverage k a f + c • (1 - symProj (copyPerm Ω k))) * symProj (copyPerm Ω k) =
