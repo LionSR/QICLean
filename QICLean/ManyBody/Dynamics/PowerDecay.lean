@@ -393,6 +393,21 @@ theorem dyadicFloor_succ_eq {r : ℕ} (h : dyadicFloor (r + 1) ≠ r + 1) :
   rw [dyadicFloor_of_ne_zero h0]
   exact Nat.pow_le_pow_right two_pos ((Nat.le_log_iff_pow_le one_lt_two h0).mpr h2)
 
+/-- If `r + 1` is a power of two, the rounded radius of `r` plus one is at most `2 / 3 (r + 2)`. -/
+theorem three_mul_dyadicFloor_add_one_le {r : ℕ} (h : dyadicFloor (r + 1) = r + 1) :
+    3 * (dyadicFloor r + 1) ≤ 2 * (r + 2) := by
+  rcases eq_or_ne r 0 with rfl | hr
+  · simp
+  have h0 : r + 1 ≠ 0 := r.succ_ne_zero
+  have h1 := dyadicFloor_le r
+  have h2 : dyadicFloor r < dyadicFloor (r + 1) := by omega
+  have h3 := lt_two_mul_dyadicFloor hr
+  rw [dyadicFloor_of_ne_zero hr, dyadicFloor_of_ne_zero h0] at h2
+  have h4 := Nat.pow_le_pow_right two_pos ((Nat.pow_lt_pow_iff_right one_lt_two).mp h2)
+  rw [Nat.succ_eq_add_one, pow_succ', ← dyadicFloor_of_ne_zero hr,
+    ← dyadicFloor_of_ne_zero h0] at h4
+  omega
+
 /-- **The tail of a power law over the powers of two.** If `f` decays with the exponent `p > k`, the
 sum of `(r + 1)^k |f r|` over the powers of two `r ≥ R` decays with the exponent `p - k`. A sum over
 all radii would lose one more power. -/
@@ -436,23 +451,8 @@ theorem exists_sum_Ico_dyadic_le {f : ℕ → ℝ} {p : ℝ} (hf : HasPowerDecay
           simp only [hv, show r + 2 - 1 = r + 1 from rfl, h]
         -- the rounded radius grows by the factor `3 / 2`
         have h2 : (3 / 2 : ℝ) * ((dyadicFloor r : ℝ) + 1) ≤ ((r + 1 : ℕ) : ℝ) + 1 := by
-          have h3 : 3 * (dyadicFloor r + 1) ≤ 2 * (r + 1 + 1) := by
-            rcases eq_or_ne r 0 with rfl | hr
-            · simp
-            · have h4 := dyadicFloor_of_ne_zero (r := r + 1) (by omega)
-              have h5 := dyadicFloor_of_ne_zero hr
-              have h6 := dyadicFloor_le r
-              have h7 := lt_two_mul_dyadicFloor hr
-              have h8 : Nat.log 2 r < Nat.log 2 (r + 1) := by
-                refine (Nat.pow_lt_pow_iff_right one_lt_two).mp ?_
-                rw [← h4, ← h5]
-                omega
-              have h9 : 2 * dyadicFloor r ≤ dyadicFloor (r + 1) := by
-                rw [h4, h5, ← pow_succ']
-                exact Nat.pow_le_pow_right two_pos h8
-              omega
           have h4 : (3 : ℝ) * ((dyadicFloor r : ℝ) + 1) ≤ 2 * (((r + 1 : ℕ) : ℝ) + 1) := by
-            exact_mod_cast h3
+            exact_mod_cast three_mul_dyadicFloor_add_one_le h
           linarith
         have h3 : (3 / 2 : ℝ) ^ t * (1 / (((r + 1 : ℕ) : ℝ) + 1) ^ t) ≤ v (r + 1) := by
           simp only [hv, Nat.add_sub_cancel]
