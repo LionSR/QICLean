@@ -211,7 +211,11 @@ where the ports are drawn next to each other.
     Apply one layer: on the bond $\{0,1\}$ the channel
     $\rho\mapsto\Tr(\rho)\,\ketbra{\varphi}{\varphi}$ with
     $\ket\varphi=\frac{1}{\sqrt{B}}\sum_{x=0}^{B-1}\ket{x,x}$, and on every remaining site the channel
-    $\rho\mapsto\Tr(\rho)\,\ketbra{0}{0}$. It has depth $1$, input dimension $d$ and output dimension
+    $\rho\mapsto\Tr(\rho)\,\ketbra{0}{0}$:
+    \begin{tnmath}
+        \[ \circuit{ 0 : qubit & \ground & \varphi : tall=2, left=none, blue & \\ 1 : qubit & \ground & & \\ 2 : qubit & \ground & |0\rangle & \\ \vdots & & & \\ N-1 : qubit & \ground & |0\rangle & } \]
+    \end{tnmath}
+    It has depth $1$, input dimension $d$ and output dimension
     $B$ at every site, and it maps every state to $\ketbra{\Phi_B}{\Phi_B}$.
 \end{proof}
 
