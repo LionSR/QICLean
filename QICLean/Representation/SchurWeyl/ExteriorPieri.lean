@@ -413,53 +413,11 @@ theorem pieriRank_le_one_and (μ : IrrepLabel (Equiv.Perm (Fin m)))
     pieriRank μ l ≤ 1 ∧ (pieriRank μ l ≠ 0 →
       ∃ z : Fin r → Fin q, Function.Injective z ∧ shape q l hl = shape q μ hμ + weight z) := by
   classical
-  obtain ⟨v, hvV, hv⟩ := exists_isHighestWeight_shape hl
-  set φ := copyPerm (Fin q) (m + r)
-  set o : Fin l.dim := ⟨0, l.dim_pos⟩
-  set B := IrrepLabel.block l (pieriElem μ r)
-  set a := pieriElem μ r
-  have hidem : groupAlgebraRep φ a * groupAlgebraRep φ a = groupAlgebraRep φ a := by
-    rw [← map_mul, pieriElem_mul_self]
-  let Ψ : (Fin l.dim → ℂ) →ₗ[ℂ] (Fin (m + r) → Fin q) → ℂ :=
-    { toFun := fun c => ∑ p, c p • (matrixUnitOp φ l p o *ᵥ v)
-      map_add' := fun c c' => by simp [add_smul, sum_add_distrib]
-      map_smul' := fun z c => by simp [smul_sum, smul_smul] }
-  have hvhw : v ∈ hwSpace (shape q l hl) := ⟨hv.isWeightVector, hv.raising⟩
-  have hΨhw : ∀ c, Ψ c ∈ hwSpace (shape q l hl) := fun c => by
-    simp only [Ψ, LinearMap.coe_mk, AddHom.coe_mk]
-    exact Submodule.sum_mem _ fun p _ => Submodule.smul_mem _ _
-      (groupAlgebraRep_mulVec_mem_hwSpace hvhw (IrrepLabel.matrixUnit l p o))
-  have hΨB : ∀ c, Ψ (B *ᵥ c) = groupAlgebraRep φ a *ᵥ Ψ c := by
-    intro c
-    simp only [Ψ, LinearMap.coe_mk, AddHom.coe_mk, mulVec_sum, mulVec_smul, mulVec_mulVec,
-      groupAlgebraRep_mul_matrixUnitOp, sum_mulVec, smul_mulVec, smul_sum, smul_smul]
-    rw [sum_comm]
-    refine sum_congr rfl fun p _ => ?_
-    simp only [mulVec, dotProduct, sum_smul, B]
-    exact sum_congr rfl fun j _ => by rw [mul_comm]
-  have hΨinj : Function.Injective Ψ := by
-    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-    intro c hc
-    funext s
-    have := congrArg (matrixUnitOp φ l o s *ᵥ ·) hc
-    simp only [Ψ, LinearMap.coe_mk, AddHom.coe_mk, mulVec_sum, mulVec_smul, mulVec_mulVec,
-      mulVec_zero] at this
-    rw [sum_eq_single s] at this
-    · rw [matrixUnitOp_mul_matrixUnitOp_self] at this
-      change c s • (unitOp q l *ᵥ v) = 0 at this
-      rw [unitOp_mulVec_of_mem hvV] at this
-      exact (smul_eq_zero.mp this).resolve_right hv.ne_zero
-    · intro p _ hp
-      rw [matrixUnitOp_mul_matrixUnitOp_of_ne_index _ _ (Ne.symm hp), zero_mulVec, smul_zero]
-    · simp
-  set W := (LinearMap.range (toLin' B)).map Ψ
-  have hW : ∀ w ∈ W, IsPieriVector μ (shape q l hl) w := by
-    rintro _ ⟨_, ⟨c, rfl⟩, rfl⟩
-    refine isPieriVector_of_fixed (hΨhw _) ?_
-    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
-    rw [hΨB, mulVec_mulVec, hidem]
-  have hfin : Module.finrank ℂ W = pieriRank μ l :=
-    ((Submodule.equivMapOfInjective Ψ hΨinj _).finrank_eq).symm
+  obtain ⟨W, hfin, hW'⟩ := exists_hwSpace_finrank_eq_block hl (pieriElem μ r)
+    (pieriElem_mul_self μ)
+  replace hfin : Module.finrank ℂ W = pieriRank μ l := hfin
+  have hW : ∀ w ∈ W, IsPieriVector μ (shape q l hl) w :=
+    fun w hw => isPieriVector_of_fixed (hW' w hw).1 (hW' w hw).2
   obtain ⟨hle, hex⟩ := finrank_hwSpace_pieri_le_one μ hμ _ W hW
   refine ⟨hfin ▸ hle, fun hne => hex fun h => ?_⟩
   rw [h, finrank_bot] at hfin
