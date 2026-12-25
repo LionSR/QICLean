@@ -39,9 +39,9 @@ Hamiltonian of the commutator estimate for a general unitary evolution,
 Moved from TNLean, `TNLean/Circuit/LiebRobinson/CommutatorRecursion.lean` at commit
 `71c1185e9352a3b5237b37a6840640751da6ca2d`. Changes: the recursion
 is deduced from the estimate for a general unitary evolution; the statements about sites take an
-interaction `Φ : Interaction X T` with supports `T : κ → Finset V` on an arbitrary system of sites, in place of a family
-`h : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ` with supports `T : κ → Set ι`, and use
-`ManyBody.supportedOperators` and `ManyBody.heisenbergEvolution`.
+interaction `Φ : Interaction X T` with supports `T : κ → Finset V` on an arbitrary system of
+sites, in place of a family `h : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ` with supports
+`T : κ → Set ι`, and use `ManyBody.supportedOperators` and `ManyBody.heisenbergEvolution`.
 
 ## Main definitions
 
