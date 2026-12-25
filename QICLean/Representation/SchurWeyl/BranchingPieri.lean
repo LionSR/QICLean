@@ -251,6 +251,60 @@ theorem shape_eq_labelPart {l : IrrepLabel (Equiv.Perm (Fin k))} (hl : multSpace
   simp only [labelPart]
   split_ifs <;> simp
 
+/-- For an idempotent `a` of the group algebra, the rank of the `λ` block of `a` is the
+dimension of a subspace of highest weight vectors of weight `λ` fixed by `a`: the image of the
+range of the block under `c ↦ ∑_p c_p E^λ_{p0} v` for a highest weight vector `v` of `V_λ`. -/
+theorem exists_hwSpace_finrank_eq_block {l : IrrepLabel (Equiv.Perm (Fin k))}
+    (hl : multSpace q l ≠ ⊥) (a : MonoidAlgebra ℂ (Equiv.Perm (Fin k))) (ha : a * a = a) :
+    ∃ W : Submodule ℂ ((Fin k → Fin q) → ℂ),
+      Module.finrank ℂ W = Module.finrank ℂ (LinearMap.range (toLin' (IrrepLabel.block l a))) ∧
+      ∀ w ∈ W, w ∈ hwSpace (shape q l hl) ∧ groupAlgebraRep (copyPerm (Fin q) k) a *ᵥ w = w := by
+  classical
+  obtain ⟨v, hvV, hv⟩ := exists_isHighestWeight_shape hl
+  set φ := copyPerm (Fin q) k
+  set o : Fin l.dim := ⟨0, l.dim_pos⟩
+  set B := IrrepLabel.block l a
+  have hidem : groupAlgebraRep φ a * groupAlgebraRep φ a = groupAlgebraRep φ a := by
+    rw [← map_mul, ha]
+  let Ψ : (Fin l.dim → ℂ) →ₗ[ℂ] (Fin k → Fin q) → ℂ :=
+    { toFun := fun c => ∑ p, c p • (matrixUnitOp φ l p o *ᵥ v)
+      map_add' := fun c c' => by simp [add_smul, sum_add_distrib]
+      map_smul' := fun z c => by simp [smul_sum, smul_smul] }
+  have hvhw : v ∈ hwSpace (shape q l hl) := ⟨hv.isWeightVector, hv.raising⟩
+  have hΨhw : ∀ c, Ψ c ∈ hwSpace (shape q l hl) := fun c => by
+    simp only [Ψ, LinearMap.coe_mk, AddHom.coe_mk]
+    exact Submodule.sum_mem _ fun p _ => Submodule.smul_mem _ _
+      (groupAlgebraRep_mulVec_mem_hwSpace hvhw (IrrepLabel.matrixUnit l p o))
+  have hΨB : ∀ c, Ψ (B *ᵥ c) = groupAlgebraRep φ a *ᵥ Ψ c := by
+    intro c
+    simp only [Ψ, LinearMap.coe_mk, AddHom.coe_mk, mulVec_sum, mulVec_smul, mulVec_mulVec,
+      groupAlgebraRep_mul_matrixUnitOp, sum_mulVec, smul_mulVec, smul_sum, smul_smul]
+    rw [sum_comm]
+    refine sum_congr rfl fun p _ => ?_
+    simp only [mulVec, dotProduct, sum_smul, B]
+    exact sum_congr rfl fun j _ => by rw [mul_comm]
+  have hΨinj : Function.Injective Ψ := by
+    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
+    intro c hc
+    funext s
+    have := congrArg (matrixUnitOp φ l o s *ᵥ ·) hc
+    simp only [Ψ, LinearMap.coe_mk, AddHom.coe_mk, mulVec_sum, mulVec_smul, mulVec_mulVec,
+      mulVec_zero] at this
+    rw [sum_eq_single s] at this
+    · rw [matrixUnitOp_mul_matrixUnitOp_self] at this
+      change c s • (unitOp q l *ᵥ v) = 0 at this
+      rw [unitOp_mulVec_of_mem hvV] at this
+      exact (smul_eq_zero.mp this).resolve_right hv.ne_zero
+    · intro p _ hp
+      rw [matrixUnitOp_mul_matrixUnitOp_of_ne_index _ _ (Ne.symm hp), zero_mulVec, smul_zero]
+    · simp
+  refine ⟨(LinearMap.range (toLin' B)).map Ψ,
+    ((Submodule.equivMapOfInjective Ψ hΨinj _).finrank_eq).symm, ?_⟩
+  rintro _ ⟨_, ⟨c, rfl⟩, rfl⟩
+  refine ⟨hΨhw _, ?_⟩
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+  rw [hΨB, mulVec_mulVec, hidem]
+
 /-- **Restriction multiplicities are at most one** (`05-replicas.tex`, lines 237–245): the
 label `ν` of `S_m` occurs at most once in the restriction of the label `λ` of `S_{m+1}`,
 and only when `λ = ν + e_i` for some row `i`. -/
@@ -262,55 +316,15 @@ theorem branchMult_le_one_and (l : IrrepLabel (Equiv.Perm (Fin (m + 1))))
   classical
   have hl : multSpace (m + 1) l ≠ ⊥ := multSpace_ne_bot_of_le le_rfl l
   have hn : multSpace (m + 1) n ≠ ⊥ := multSpace_ne_bot_of_le (Nat.le_succ m) n
-  obtain ⟨v, hvV, hv⟩ := exists_isHighestWeight_shape hl
-  set φ := copyPerm (Fin (m + 1)) (m + 1)
-  set o : Fin l.dim := ⟨0, l.dim_pos⟩
-  set B := IrrepLabel.branchMatrix (firstCopies m) l n
   set a := IrrepLabel.restrictHom (firstCopies m)
     (IrrepLabel.matrixUnit n ⟨0, n.dim_pos⟩ ⟨0, n.dim_pos⟩)
-  have hfirst : firstUnit (m + 1) n = groupAlgebraRep φ a := groupAlgebraRep_comp φ _ _
-  have hidem : groupAlgebraRep φ a * groupAlgebraRep φ a = groupAlgebraRep φ a := by
-    rw [← map_mul, ← map_mul, IrrepLabel.matrixUnit_mul_matrixUnit, ite_eq_left rfl]
-  let Ψ : (Fin l.dim → ℂ) →ₗ[ℂ] (Fin (m + 1) → Fin (m + 1)) → ℂ :=
-    { toFun := fun c => ∑ p, c p • (matrixUnitOp φ l p o *ᵥ v)
-      map_add' := fun c c' => by simp [add_smul, sum_add_distrib]
-      map_smul' := fun z c => by simp [smul_sum, smul_smul] }
-  have hvhw : v ∈ hwSpace (shape (m + 1) l hl) := ⟨hv.isWeightVector, hv.raising⟩
-  have hΨhw : ∀ c, Ψ c ∈ hwSpace (shape (m + 1) l hl) := fun c => by
-    simp only [Ψ, LinearMap.coe_mk, AddHom.coe_mk]
-    exact Submodule.sum_mem _ fun p _ => Submodule.smul_mem _ _
-      (groupAlgebraRep_mulVec_mem_hwSpace hvhw (IrrepLabel.matrixUnit l p o))
-  have hΨB : ∀ c, Ψ (B *ᵥ c) = groupAlgebraRep φ a *ᵥ Ψ c := by
-    intro c
-    simp only [Ψ, LinearMap.coe_mk, AddHom.coe_mk, mulVec_sum, mulVec_smul, mulVec_mulVec,
-      groupAlgebraRep_mul_matrixUnitOp, sum_mulVec, smul_mulVec, smul_sum, smul_smul]
-    rw [sum_comm]
-    refine sum_congr rfl fun p _ => ?_
-    simp only [mulVec, dotProduct, sum_smul, B, IrrepLabel.branchMatrix]
-    exact sum_congr rfl fun j _ => by rw [mul_comm]
-  have hΨinj : Function.Injective Ψ := by
-    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-    intro c hc
-    funext r
-    have := congrArg (matrixUnitOp φ l o r *ᵥ ·) hc
-    simp only [Ψ, LinearMap.coe_mk, AddHom.coe_mk, mulVec_sum, mulVec_smul, mulVec_mulVec,
-      mulVec_zero] at this
-    rw [sum_eq_single r] at this
-    · rw [matrixUnitOp_mul_matrixUnitOp_self] at this
-      change c r • (unitOp (m + 1) l *ᵥ v) = 0 at this
-      rw [unitOp_mulVec_of_mem hvV] at this
-      exact (smul_eq_zero.mp this).resolve_right hv.ne_zero
-    · intro p _ hp
-      rw [matrixUnitOp_mul_matrixUnitOp_of_ne_index _ _ (Ne.symm hp), zero_mulVec, smul_zero]
-    · simp
-  set W := (LinearMap.range (toLin' B)).map Ψ
-  have hW : ∀ w ∈ W, w ∈ hwSpace (shape (m + 1) l hl) ∧ firstUnit (m + 1) n *ᵥ w = w := by
-    rintro _ ⟨_, ⟨c, rfl⟩, rfl⟩
-    refine ⟨hΨhw _, ?_⟩
-    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
-    rw [hfirst, hΨB, mulVec_mulVec, hidem]
-  have hfin : Module.finrank ℂ W = IrrepLabel.branchMult (firstCopies m) l n :=
-    ((Submodule.equivMapOfInjective Ψ hΨinj _).finrank_eq).symm
+  have hfirst : firstUnit (m + 1) n = groupAlgebraRep (copyPerm (Fin (m + 1)) (m + 1)) a :=
+    groupAlgebraRep_comp _ _ _
+  obtain ⟨W, hfin, hW'⟩ := exists_hwSpace_finrank_eq_block hl a (by
+    rw [← map_mul, IrrepLabel.matrixUnit_mul_matrixUnit, ite_eq_left rfl])
+  replace hfin : Module.finrank ℂ W = IrrepLabel.branchMult (firstCopies m) l n := hfin
+  have hW : ∀ w ∈ W, w ∈ hwSpace (shape (m + 1) l hl) ∧ firstUnit (m + 1) n *ᵥ w = w :=
+    fun w hw => hfirst ▸ hW' w hw
   obtain ⟨hle, hex⟩ := finrank_hwSpace_fixed_le_one n hn _ W hW
   refine ⟨hfin ▸ hle, fun hne => ?_⟩
   have hWne : W ≠ ⊥ := by
