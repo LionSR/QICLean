@@ -10,19 +10,16 @@
     \leanok
     Let $I$ and $J$ be finite index sets, and let
     $X\in\C^{(I\times J)\times(I\times J)}$ be positive definite.
-    If $J$ is nonempty, then the matrix with entries
-    $(\tr_J X)_{i,i'}=\sum_{j\in J}X_{(i,j),(i',j)}$ is positive definite:
+    If $J$ is nonempty, then so is
     \begin{tnmath}
-        \[ \tr_J X = \tn[trace=y_2]{ X & } \]
+        \[ \tr_J X = \tn[trace=y_2]{ X & } . \]
     \end{tnmath}
 \end{theorem}
 
 \begin{proof}
     \leanok
-    The right partial trace is the sum, over the nonempty set $J$, of the
-    positive-definite principal submatrices of $X$ indexed by
-    $I\times\{j\}$. A nonempty finite sum of positive-definite matrices is
-    positive definite.
+    It is the sum over $j\in J$ of the principal submatrices of $X$ indexed by
+    $I\times\{j\}$, which are positive definite.
 \end{proof}
 
 \begin{theorem}[Positive definiteness under the left partial trace]
@@ -31,19 +28,16 @@
     \leanok
     Let $I$ and $J$ be finite index sets, and let
     $X\in\C^{(I\times J)\times(I\times J)}$ be positive definite.
-    If $I$ is nonempty, then the matrix with entries
-    $(\tr_I X)_{j,j'}=\sum_{i\in I}X_{(i,j),(i,j')}$ is positive definite:
+    If $I$ is nonempty, then so is
     \begin{tnmath}
-        \[ \tr_I X = \tn[trace=y_1]{ X & } \]
+        \[ \tr_I X = \tn[trace=y_1]{ X & } . \]
     \end{tnmath}
 \end{theorem}
 
 \begin{proof}
     \leanok
-    The left partial trace is the sum, over the nonempty set $I$, of the
-    positive-definite principal submatrices of $X$ indexed by
-    $\{i\}\times J$. A nonempty finite sum of positive-definite matrices is
-    positive definite.
+    It is the sum over $i\in I$ of the principal submatrices of $X$ indexed by
+    $\{i\}\times J$, which are positive definite.
 \end{proof}
 
 \begin{theorem}[Positive Kronecker factor from a normalized product]
@@ -131,10 +125,7 @@
         \label{eq:spectral_max_support_blocks}
     \end{align}
     This is the maximal-support application of the full-support step in the
-    proof of~\cite[Theorem~6.14]{Wolf2012Quantum}. This intermediate theorem
-    does not itself transport the displayed decomposition back to the original
-    space and adjoin the complementary zero summand; that final step is
-    Theorem~\ref{thm:wolf_6_14}.
+    proof of~\cite[Theorem~6.14]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
@@ -192,9 +183,7 @@
     Equivalently, $\Fix(T)=W\left(\bigoplus_k\sigma_k\otimes\MN{d_k}\right)W^*$
     for an isometry $W:\bigoplus_k\C^{m_k}\otimes\C^{d_k}\to\C^D$.
     This is \cite[Theorem~6.14 and Equation~(6.63)]{Wolf2012Quantum}.
-    The two tensor factors are interchanged from the displayed convention in
-    the reference; the interchange is a unitary change of basis on each
-    summand.
+    The reference writes the two tensor factors in the opposite order.
 \end{theorem}
 
 \begin{proof}
@@ -224,11 +213,7 @@
     \end{align}
     Substituting the compressed density-block description into
     (\ref{eq:spectral_zero_extension}) proves
-    (\ref{eq:spectral_fixed_density_blocks}). The first block is the whole
-    orthogonal complement of the maximal stationary support, and is
-    therefore one zero summand. Positive definiteness and trace one for
-    every $\sigma_k$ are supplied by
-    Theorem~\ref{thm:maximal_support_compression_density_blocks}.
+    (\ref{eq:spectral_fixed_density_blocks}).
 \end{proof}
 
 \begin{theorem}[Weighted fixed points on stationary support]%
@@ -249,7 +234,6 @@
         \label{eq:spectral_weighted_corner_fixed_points}
     \end{align}
     is a $*$-subalgebra of the corner algebra $Q\MN{D}Q$.
-    No invertibility of $\rho$ on the ambient space is assumed.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -309,25 +293,14 @@
 \begin{proof}\leanok
     \uses{thm:abstract_weighted_corner_fixed_points,
         thm:maximalSupport_of_maximalRank}
-    Theorem~\ref{thm:maximalSupport_of_maximalRank} applies to the arbitrary
-    maximum-rank stationary density $\rho$, so every $X\in\Fix(T)$ satisfies
-    $QXQ=X$ for $Q=\supp(\rho)$.  The support identities
-    \begin{align}
-        \sqrt{\rho}\,\rho^{-1/2}=Q,
-         & \qquad
-        \rho^{-1/2}\sqrt{\rho}=Q
-        \notag
-    \end{align}
-    show in both directions that the carrier in
-    (\ref{eq:spectral_weighted_corner_fixed_points}) is exactly the set in
-    (\ref{eq:spectral_wolf_corollary_6_7}), which is therefore a $*$-algebra
-    by Theorem~\ref{thm:abstract_weighted_corner_fixed_points}.
+    By Theorem~\ref{thm:maximalSupport_of_maximalRank} every $X\in\Fix(T)$
+    satisfies $QXQ=X$ for $Q=\supp(\rho)$. Since
+    $\sqrt{\rho}\,\rho^{-1/2}=Q=\rho^{-1/2}\sqrt{\rho}$, the sets
+    (\ref{eq:spectral_weighted_corner_fixed_points}) and
+    (\ref{eq:spectral_wolf_corollary_6_7}) are equal, and
+    Theorem~\ref{thm:abstract_weighted_corner_fixed_points} applies.
 \end{proof}
 
-The corollary in~\cite{Wolf2012Quantum} quantifies over an arbitrary
-maximum-rank fixed-point density matrix, whose support agrees with that of the
-constructed fixed point of maximal support. Two facts on support projections
-are recorded first.
 
 \begin{lemma}[The support projection has the rank of the matrix]%
     \label{lem:rank_stationaryProj}
@@ -341,19 +314,9 @@ are recorded first.
 \begin{proof}
     \leanok
     \uses{def:support_proj}
-    In the spectral decomposition
-    $\rho=U\diag(\lambda)U^\dagger$, the support projection is
-    $U\diag(\mathbf 1_{\lambda>0})U^\dagger$. Multiplication by the
-    invertible matrices $U$ and $U^\dagger$ preserves the rank, and
-    \begin{align}
-        \rank\diag(\mathbf 1_{\lambda>0})
-         & =\#\{i\mid\lambda_i>0\}
-        =\#\{i\mid\lambda_i\neq0\}
-        =\rank\diag(\lambda),
-        \notag
-    \end{align}
-    where the middle equality follows because the eigenvalues of
-    $\rho\succeq0$ are non-negative.
+    For $\rho=U\diag(\lambda)U^\dagger$ the support projection is
+    $U\diag(\mathbf 1_{\lambda>0})U^\dagger$. Since all $\lambda_i\geq0$, both
+    have rank $\#\{i\mid\lambda_i>0\}$.
 \end{proof}
 
 \begin{lemma}[The trace of the support projection is the rank]%
@@ -368,16 +331,8 @@ are recorded first.
 \begin{proof}
     \leanok
     \uses{def:support_proj}
-    With $\rho=U\diag(\lambda)U^\dagger$ as above,
-    \begin{align}
-        \tr\!\left(U\diag(\mathbf 1_{\lambda>0})U^\dagger\right)
-         & =\tr\diag(\mathbf 1_{\lambda>0})
-        =\#\{i\mid\lambda_i>0\}
-        =\rank\rho,
-        \notag
-    \end{align}
-    where the last equality follows because the rank of a positive
-    semidefinite matrix is the number of its positive eigenvalues.
+    The trace of a projection is its rank; with
+    $\rho=U\diag(\lambda)U^\dagger$ both numbers are $\#\{i\mid\lambda_i>0\}$.
 \end{proof}
 
 \begin{theorem}[The support of a fixed point of maximum rank carries every fixed
@@ -414,11 +369,9 @@ are recorded first.
 
 \section{Further irreducibility and primitivity equivalences}
 
-This section collects criteria and equivalences from
-\cite[Theorems~6.7 and~6.8]{Wolf2012Quantum} that are used later. The
-positive-map characterization in Wolf's Theorem~6.2 appears in
-Theorem~\ref{thm:wolf_6_2}; its exponential clause is also stated separately
-in Theorem~\ref{thm:wolf_6_2_item_3}.
+These are used with \cite[Theorems~6.7 and~6.8]{Wolf2012Quantum}. Wolf's
+Theorem~6.2 is Theorem~\ref{thm:wolf_6_2}, and its exponential clause
+Theorem~\ref{thm:wolf_6_2_item_3}.
 
 \begin{definition}[Exact Kraus word spans]
     \label{def:kraus_exact_word_span}
@@ -470,10 +423,9 @@ in Theorem~\ref{thm:wolf_6_2_item_3}.
 
 \section{Structure of cycles}
 
-This section determines the asymptotic image of a positive trace-preserving
-map, and the action of the map on it, when the map or its trace adjoint
-satisfies the Schwarz inequality~\cite[Theorem~6.16]{Wolf2012Quantum}.
-Wolf's statement assumes the Schwarz inequality for $T$, while the proof
+On its asymptotic image a positive trace-preserving map with a Schwarz
+inequality permutes the blocks and conjugates each by a
+unitary~\cite[Theorem~6.16]{Wolf2012Quantum}. Wolf's statement assumes the Schwarz inequality for $T$, while the proof
 applies Theorem~\ref{thm:wolf_6_14} to a limit of powers of $T$, which needs
 the inequality for $T^*$. Theorem~\ref{thm:wolf_6_16} proves the statement
 under the hypothesis for $T$ alone, and
@@ -504,8 +456,6 @@ for $T^*$, which covers all quantum channels; see
     the trace-pairing adjoint of the identity map is the identity map,
     trace-pairing adjoints commute with natural powers, and pointwise
     convergence passes to the trace-pairing adjoints.
-    Every assertion is orientation-specific: applying the Schwarz closure to
-    $T^*$ requires a Schwarz hypothesis for $T^*$.
 \end{lemma}
 
 \begin{proof}
@@ -553,8 +503,7 @@ for $T^*$, which covers all quantum channels; see
         S\circ T & =I=T\circ S, &
         S\circ I & =S=I\circ S. \notag
     \end{align}
-    Thus $S$ inverts $T$ on $\mathcal X_T$; no inverse of $T$ on $\MN{D}$ is
-    asserted. If $T$ is Schwarz, then so is every limit of powers of $T$, in
+    Thus $S$ inverts $T$ on $\mathcal X_T$. If $T$ is Schwarz, then so is every limit of powers of $T$, in
     particular $I$ and $S$. If $T^*$ is Schwarz, then so is the trace adjoint
     of every limit of powers of $T$.
 \end{theorem}
@@ -605,13 +554,10 @@ for $T^*$, which covers all quantum channels; see
 \begin{proof}
     \leanok
     \uses{thm:wolf_positive_invertible_maps}
-    The positive-invertible-map corollary gives either unitary conjugation or
-    $X\mapsto UX^{\mathsf T}U^\dagger$. For $d\geq 2$, take the matrix unit
-    $A=E_{01}$. The Schwarz defect of ordinary transposition is
-    $E_{11}-E_{00}$, which is not positive semidefinite. Conjugating a defect
-    by a unitary is an order automorphism, so the unitary-conjugated transpose
-    branch fails the same inequality. For $d=1$, ordinary transposition is the
-    identity and this alternative is already unitary conjugation.
+    By Theorem~\ref{thm:wolf_positive_invertible_maps}, $T$ is
+    $X\mapsto UXU^\dagger$ or $X\mapsto UX^{\mathsf T}U^\dagger$. For $d=1$ the
+    two agree. For $d\geq 2$ the Schwarz defect of the second at $E_{01}$ is
+    $U(E_{11}-E_{00})U^\dagger\not\succeq0$, so it is excluded.
 \end{proof}
 
 \begin{definition}[Density-block coordinates]
@@ -692,8 +638,7 @@ for $T^*$, which covers all quantum channels; see
     \end{align}
     This is Wolf's Theorem~6.16 with the hypotheses printed there. The
     density matrices of Equation~(6.67) are the normalized identities, there
-    is no zero summand, and the tensor factors are written in the opposite
-    order. Block $k$ of the image reads block $\pi(k)$ of the argument.
+    is no zero summand, and the tensor factors are in the opposite order. Block $k$ of the image reads block $\pi(k)$ of the argument.
 \end{theorem}
 
 \begin{proof}

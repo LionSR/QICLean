@@ -1,14 +1,12 @@
 \section{Supporting results for the Perron--Frobenius theorem}
 \label{ch:qpf_supporting_results}
-This section supplies the compactness, gauge, similarity, and finite-sum
-calculations used earlier in this chapter.
+Compactness, gauge, similarity, and finite-sum calculations of this chapter.
 
 \section{Density matrices, Brouwer's theorem, and Ces\`aro limits}
 \label{sec:app_qpf_density}
 
 Write $\mc{D}_D$ for the density matrices of
-Definition~\ref{def:density_matrices}. The next results provide the compact
-convex domain and the limit argument used for channel fixed points.
+Definition~\ref{def:density_matrices}.
 
 \begin{theorem}[Density matrices are compact]\label{thm:density_compact}
     \lean{densityMatrices_isCompact}
@@ -169,25 +167,11 @@ convex domain and the limit argument used for channel fixed points.
 \label{sec:app_qpf_gauge}
 
 \begin{tntensors}
-    \tndeclare{A,K}{mps, gray}
-    \tndeclare{S,S^{-1}}{matrix, yellow}
-    \tndeclare{\rho,\sigma,\rho^{1/2},\rho^{-1/2},\sigma^{1/2},\sigma^{-1/2}}{matrix, green}
-\end{tntensors}
-For the right-canonical gauge in
-Theorem~\ref{thm:right_canonical_gauge}, use $SS^\dagger=\rho$ and then
-$\E_A(\rho)=\rho$:
-\begin{tnmath}
-    \[ \sum_iA'^i(A'^i)^\dagger = \tn{ S^{-1} & A & S & ) \\ \bar S^{-1} & \bar A & \bar S & } = \tn{ S^{-1} & A & \rho) \\ \bar S^{-1} & \bar A & } = \tn{ S^{-1} & \rho) \\ \bar S^{-1} & }
-        = S^{-1}\rho(S^\dagger)^{-1} = \Id . \]
-\end{tnmath}
-For the left-canonical gauge in Theorem~\ref{thm:left_canonical_gauge}, use
-$S^\dagger S=\sigma$ and then the adjoint fixed-point equation:
-\begin{tnmath}
-    \[ \sum_i(A'^i)^\dagger A'^i = \tn{ ( & S & A & S^{-1} \\ & \bar S & \bar A & \bar S^{-1} } = \tn{ (\sigma & A & S^{-1} \\ & \bar A & \bar S^{-1} } = \tn{ (\sigma & S^{-1} \\ & \bar S^{-1} }
-        = (S^\dagger)^{-1}\sigma S^{-1} = \Id . \]
-\end{tnmath}
-The Hermitian choice $S=\sigma^{1/2}$ gives
-$B^i=\sigma^{1/2}A^i\sigma^{-1/2}$ and $\sum_i(B^i)^\dagger B^i=\Id$.
+    \tndeclare{K}{mps, gray}
+    \tndeclare{\rho,\rho^{1/2},\rho^{-1/2}}{matrix, green}
+    \end{tntensors}
+    The Hermitian choice $S=\sigma^{1/2}$ in Theorem~\ref{thm:left_canonical_gauge} gives
+    $B^i=\sigma^{1/2}A^i\sigma^{-1/2}$ and $\sum_i(B^i)^\dagger B^i=\Id$.
 
 \begin{theorem}[Trace-preserving gauge from an adjoint fixed point, Kraus form]%
     \label{thm:kraus_tp_gauge_from_adjoint_fixed}
@@ -202,9 +186,7 @@ $B^i=\sigma^{1/2}A^i\sigma^{-1/2}$ and $\sum_i(B^i)^\dagger B^i=\Id$.
 
 \begin{proof}\leanok
     \uses{thm:left_canonical_gauge}
-    Since $\rho^{1/2}$ is self-adjoint, the two factors next to the bent line
-    are $\rho$. The adjoint fixed-point equation removes $K$, and the outer
-    square roots cancel:
+    By $\rho^{1/2}\rho^{1/2}=\rho$ and the adjoint fixed-point equation,
     \begin{tnmath}
         \[ \sum_iB_i^\dagger B_i = \tn{ ( & \rho^{1/2} & K & \rho^{-1/2} \\ & \bar\rho^{1/2} & \bar K & \bar\rho^{-1/2} } = \tn{ (\rho & K & \rho^{-1/2} \\ & \bar K & \bar\rho^{-1/2} } = \tn{ (\rho & \rho^{-1/2} \\ & \bar\rho^{-1/2} } = \Id . \]
     \end{tnmath}
@@ -230,8 +212,7 @@ $B^i=\sigma^{1/2}A^i\sigma^{-1/2}$ and $\sum_i(B^i)^\dagger B^i=\Id$.
 
 \begin{proof}\leanok
     \uses{thm:kraus_tp_gauge_from_adjoint_fixed}
-    The hypothesis says that the map itself is a product, and closing it with
-    $L$ on the left gives $E^*(L)$:
+    Close the hypothesis with $L$ on the left:
     \begin{tnmath}
         \[ \tn{ A \\ \bar A } = \tn{ R) & (L \\ & } \qquad\Longrightarrow\qquad E^*(L) = \tn{ (L & A \\ & \bar A } = \tn{ (L & R) & (L \\ & & } = \tr(LR)\,L = L . \]
     \end{tnmath}
@@ -255,21 +236,13 @@ $B^i=\sigma^{1/2}A^i\sigma^{-1/2}$ and $\sum_i(B^i)^\dagger B^i=\Id$.
     write $S_C(E)(X)=C^{-1}E(CXC^\dagger)(C^\dagger)^{-1}$ for the
     similarity transform by $C$. The transforms by $C$ and $C^{-1}$ compose
     to the identity:
-    \begin{align}
-        S_{C^{-1}}(S_C(E))(X)
-         & =C\left[C^{-1}E\!\left(C(C^{-1}X(C^\dagger)^{-1})C^\dagger\right)
-                 (C^\dagger)^{-1}\right]C^\dagger \notag \\
-         & =E(X).
-        \label{eq:qpf_similarity_involution}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} S_{C^{-1}}(S_C(E))(X) = \tn{ C & C^{-1} & E & C & C^{-1} & X) \\ \bar C & \bar C^{-1} & & \bar C & \bar C^{-1} & } = \tn{ E & X) \\ & } = E(X) . \label{eq:qpf_similarity_involution} \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    The upper row contains $CC^{-1}=\Id$ on both sides of $E$, and the lower row
-    its conjugate:
-    \begin{tnmath}
-        \[ S_{C^{-1}}(S_C(E))(X) = \tn{ C & C^{-1} & E & C & C^{-1} & X) \\ \bar C & \bar C^{-1} & & \bar C & \bar C^{-1} & } = \tn{ E & X) \\ & } = E(X) . \]
-    \end{tnmath}
+    $CC^{-1}=\Id$ on both sides of $E$.
 \end{proof}
 
 \begin{lemma}[Irreducibility is invariant under similarity]%
@@ -285,12 +258,8 @@ $B^i=\sigma^{1/2}A^i\sigma^{-1/2}$ and $\sum_i(B^i)^\dagger B^i=\Id$.
 
 \begin{proof}\leanok
     \uses{lem:similarity_irred, lem:similarity_involution}
-    The forward direction follows from Lemma~\ref{lem:similarity_irred}
-    applied with the inverse $C^{-1}$, whose determinant is also nonzero:
-    if the similarity transform of $E$ by $C$ is irreducible, then so is its
-    similarity transform by $C^{-1}$, which equals $E$ by
-    (\ref{eq:qpf_similarity_involution}). The reverse direction is
-    Lemma~\ref{lem:similarity_irred} itself with $c = 1$.
+    Lemma~\ref{lem:similarity_irred} with $c=1$ for $E$ and $C$, and for the transform
+    of $E$ by $C$ and $C^{-1}$, by (\ref{eq:qpf_similarity_involution}).
 \end{proof}
 
 \section{Auxiliary Perron reductions}
@@ -367,7 +336,7 @@ $B^i=\sigma^{1/2}A^i\sigma^{-1/2}$ and $\sum_i(B^i)^\dagger B^i=\Id$.
         \label{eq:qpf_exp_truncation}
     \end{align}
     This is the finite-sum core of
-    \cite[Theorem~6.2(3)]{Wolf2012Quantum}. Complete positivity is not used.
+    \cite[Theorem~6.2(3)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}

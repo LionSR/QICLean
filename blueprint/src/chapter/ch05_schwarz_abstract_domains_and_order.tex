@@ -78,13 +78,7 @@
         \notag
     \end{align}
     Nonnegativity for both signs of every real parameter forces $L+R=0$ and
-    $L-R=0$. Hence $L=R=0$, which is precisely
-    \begin{align}
-        E(A^\dagger Y) & =E(A^\dagger)E(Y), \notag \\
-        E(Y^\dagger A) & =E(Y^\dagger)E(A).
-        \notag
-    \end{align}
-    Replacing $Y$ by $X^\dagger$ yields $E(XA)=E(X)E(A)$.
+    $L-R=0$. Hence $R=0$, and $Y=X^\dagger$ yields $E(XA)=E(X)E(A)$.
     The second characterization follows by applying the same argument to
     $A^\dagger$. The converse implications follow by evaluating the defining
     product identities at $A^\dagger$.
@@ -103,13 +97,8 @@
 \begin{proof}
     \leanok
     \uses{thm:kadison_schwarz}
-    A Kraus map preserves adjoints. The Kadison--Schwarz inequality
-    (\ref{eq:schwarz_kadison}) therefore gives, for every $A\in\MN{D}$,
-    \begin{align}
-        E(A^\dagger A)-E(A^\dagger)E(A)
-         & =E(A^\dagger A)-E(A)^\dagger E(A)\succeq0.
-        \notag
-    \end{align}
+    A Kraus map preserves adjoints, so this is the Kadison--Schwarz inequality
+    (\ref{eq:schwarz_kadison}).
 \end{proof}
 
 \subsection{Algebraic structure of multiplicative domains}
@@ -182,8 +171,6 @@
 
 \subsection{Positive maps preserve order and spectral intervals}
 
-The elementary order-preservation results used below are proved in
-Section~\ref{sec:app_schwarz_trace_order}.
 
 \begin{theorem}[Order intervals are preserved]
     \label{thm:positive_map_image_bounded}
@@ -205,10 +192,8 @@ Section~\ref{sec:app_schwarz_trace_order}.
     \uses{thm:positive_map_monotone}
     By Theorem~\ref{thm:positive_map_monotone},
     $T(a\Id)\le T(A)\le T(b\Id)$.
-    For the lower bound, $T(a\Id)=aT(\Id)$.
-    Since $a\le0$ and $T(\Id)\le\Id$, one has $aT(\Id)\ge a\Id$.
-    For the upper bound, $T(b\Id)=bT(\Id)\le b\Id$ since $b\ge0$.
-    These bounds give (\ref{eq:schwarz_order_interval}).
+    Since $a\le0\le b$ and $T(\Id)\le\Id$, one has $T(a\Id)=aT(\Id)\ge a\Id$ and
+    $T(b\Id)=bT(\Id)\le b\Id$.
 \end{proof}
 
 \begin{theorem}[Spectral interval contractivity]
@@ -230,11 +215,8 @@ Section~\ref{sec:app_schwarz_trace_order}.
 \begin{proof}
     \leanok
     \uses{thm:positive_map_image_bounded}
-    For Hermitian matrices, the inclusion
-    $\spec(A)\subseteq[a,b]$ is equivalent to the order bounds
-    $a\Id\le A\le b\Id$.
-    Apply Theorem~\ref{thm:positive_map_image_bounded} and translate
-    (\ref{eq:schwarz_order_interval}) back into spectral bounds.
+    For Hermitian $A$, $\spec(A)\subseteq[a,b]$ means $a\Id\le A\le b\Id$. Apply
+    Theorem~\ref{thm:positive_map_image_bounded}.
 \end{proof}
 
 \subsection{Weyl monotonicity and unitary comparison}
@@ -293,9 +275,6 @@ Section~\ref{sec:app_schwarz_trace_order}.
         &\Longrightarrow f(A)\leq U f(B)U^\dagger.
         \label{eq:schwarz_unitary_comparison}
     \end{align}
-    In particular, the unitary is chosen before the interval and the function;
-    it depends only on $A$ and $B$. No continuity hypothesis on $f$ is
-    required, since both spectra are finite.
 \end{theorem}
 
 \begin{proof}
@@ -312,9 +291,7 @@ Section~\ref{sec:app_schwarz_trace_order}.
     \end{align}
     Hence the corresponding diagonal matrices are ordered. Conjugating this
     inequality by $V_A$ and using $U=V_AV_B^\dagger$ gives
-    (\ref{eq:schwarz_unitary_comparison}). The cross-matrix eigenvalue
-    comparison used here is Theorem~\ref{thm:weyl_monotonicity_loewner}, proved
-    by the preceding variational argument; it is not assumed separately.
+    (\ref{eq:schwarz_unitary_comparison}).
 \end{proof}
 
 \begin{remark}[Necessity of the order hypothesis]
@@ -329,8 +306,6 @@ Section~\ref{sec:app_schwarz_trace_order}.
 
 \section{Positive Schwarz maps outside complete positivity}
 
-The following example shows that the Schwarz inequality does not force complete
-positivity.
 
 \subsection{A positive Schwarz map that is not completely positive}
 
@@ -346,9 +321,6 @@ positivity.
         \notag
     \end{align}
     This is the map from \cite[Example~5.3]{Wolf2012Quantum}.
-    \begin{tnmath}
-        \[ \tn{ T \\ } = \frac12\; \tn{ \times : tall=2 \\ } + \frac14\; \tn{ ) & ( \\ & } \]
-    \end{tnmath}
 \end{example}
 
 \begin{theorem}[The transpose-trace map is positive]\label{thm:wolf_example53_positive}
@@ -360,9 +332,7 @@ positivity.
 
 \begin{proof}
     \leanok
-    It is a non-negative linear combination of the transpose map and the map
-    $A \mapsto \tr(A) \Id$, and both of these maps send positive
-    semidefinite matrices to positive semidefinite matrices.
+    The transpose and $A \mapsto \tr(A) \Id$ are positive maps.
 \end{proof}
 
 \begin{theorem}[The transpose-trace map satisfies the Schwarz inequality]\label{thm:wolf_example53_schwarz}
@@ -392,13 +362,16 @@ positivity.
 
 \begin{proof}
     \leanok
-    By the picture of $T$, its Choi matrix is
+    Since
+    \begin{tnmath}
+        \[ \tn{ T \\ } = \frac12\; \tn{ \times : tall=2 \\ } + \frac14\; \tn{ ) & ( \\ & } , \]
+    \end{tnmath}
+    the Choi matrix of $T$ is
     \begin{tnmath}
         \[ \frac12\; \tn{ T : left={i_1,j_1}, right={i_2,j_2} \\ } = \frac14\; \tn{ \times : up={i_1,i_2}, down={j_1,j_2} } + \frac18\; \tn[up={i_1,i_2}, down={j_1,j_2}]{ | & | } = \tfrac14F+\tfrac18\Id . \]
     \end{tnmath}
     On the antisymmetric vector $\ket{01} - \ket{10}$ the flip $F$ is $-1$, so
-    the expectation value is $2(\frac18-\frac14)=-\frac14$, which is negative,
-    and the Choi matrix is not positive semidefinite.
+    the expectation value is $2(\frac18-\frac14)=-\frac14<0$.
 \end{proof}
 
 \subsection{Two-variable operator Schwarz inequality}
@@ -520,24 +493,15 @@ positivity.
         \notag
     \end{align}
     where $(\cdot)^+$ is the Moore--Penrose pseudoinverse, i.e.\ the
-    inverse taken on the range. No vector witness is assumed to exist.
+    inverse taken on the range.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{lem:two_variable_operator_schwarz_conditional, thm:EBB_mul_pinv_mul_EBA_eq}
     For every $v$, the vector $w = E(B^\dagger B)^{+}E(B^\dagger A)\,v$
     satisfies the side condition $E(B^\dagger B)\,w = E(B^\dagger A)\,v$ of
-    the conditional lemma
-    (Lemma~\ref{lem:two_variable_operator_schwarz_conditional}): this is
-    exactly Lemma~\ref{thm:EBB_mul_pinv_mul_EBA_eq} evaluated at $v$. The
-    kernel inclusion $\ker(E(B^\dagger B))\subseteq\ker(E(A^\dagger B))$,
-    obtained from the ampliated PSD block matrix of the conditional
-    lemma's proof,
-    gives $\operatorname{ran}(E(B^\dagger A))\subseteq
-    \operatorname{ran}(E(B^\dagger B))$, so the pseudoinverse is a genuine
-    right-inverse witness for $E(B^\dagger A)$ on the support of
-    $E(B^\dagger B)$. Applying the conditional lemma with this $w$ for
-    every $v$ gives the displayed matrix inequality.
+    Lemma~\ref{lem:two_variable_operator_schwarz_conditional} by
+    Theorem~\ref{thm:EBB_mul_pinv_mul_EBA_eq}.
 \end{proof}
 
 \begin{theorem}[Wolf's operator Schwarz inequality]
@@ -650,8 +614,7 @@ positivity.
     coefficient $Q(A,X)+Q(X,A)$ and the fixed nonnegative quadratic
     coefficient $Q(X,X)$ shows $Q(A,X)+Q(X,A)$ vanishes; taking $c=tI$ and
     applying the same lemma to $I\,Q(A,X) - I\,Q(X,A)$ shows this also
-    vanishes. Combining the two gives $Q(A,X)=0$, which is the displayed
-    identity.
+    vanishes. So $Q(A,X)=0$.
 \end{proof}
 
 \begin{corollary}[Converse of the equality criterion]
@@ -661,12 +624,9 @@ positivity.
     \uses{def:equality_attaining}
     If the identity of
     Theorem~\ref{thm:two_variable_schwarz_equality} holds for every
-    $X\in\MN{D}$, then $A\in\mc{A}_B$. This is immediate from the
-    theorem by specializing at $X=A$; the source states only the forward
-    direction.
+    $X\in\MN{D}$, then $A\in\mc{A}_B$.
 \end{corollary}
 
 \begin{proof}\leanok
-    Set $X=A$ in the mixed equality to obtain the diagonal equality that
-    defines $\mc A_B$.
+    Set $X=A$.
 \end{proof}

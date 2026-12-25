@@ -8,12 +8,10 @@ write
     D_S(y) & =\inf_{s\in S}\delta(y,s),\qquad \inf\varnothing=\infty.
     \label{eq:exponential_profile_distance}
 \end{align}
-Thus $D_S$ is the actual extended distance to the set, with no
-closedness or nonemptiness assumption on $S$.  For $e\in[0,\infty]$,
-write $e_{\mathbb R}$ for its real value when finite, with the convention
-$\infty_{\mathbb R}=0$.  The profile below treats infinite distance
-separately, before this real-valued convention is used.
-These estimates supply the metric step in \cite{OpenAI2026AreaLaw},
+For $e\in[0,\infty]$,
+write $e_{\mathbb R}$ for its real value when finite, and
+$\infty_{\mathbb R}=0$.
+These estimates are the metric step in \cite{OpenAI2026AreaLaw},
 \texttt{09-amplification.tex}, lines 159--188.
 % Source revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 % Checked module: QICLean/Analysis/Metric/ExponentialDistanceProfile.lean,
@@ -28,16 +26,12 @@ These estimates supply the metric step in \cite{OpenAI2026AreaLaw},
         e^{-az^\alpha} & \leq e^{ad^\alpha}e^{-ax^\alpha}.
         \label{eq:exp_neg_mul_rpow_comparison}
     \end{align}
-    The endpoint $\alpha=0$ is included.
 \end{lemma}
 \begin{proof}
     \leanok
     Monotonicity and subadditivity of the nonnegative real power give
     $x^\alpha\leq(d+z)^\alpha\leq d^\alpha+z^\alpha$.
-    Multiplication by $a\geq0$ and rearrangement give
-    $-az^\alpha\leq ad^\alpha-ax^\alpha$.
-    Apply the increasing exponential function and use
-    $e^{p+q}=e^pe^q$.
+    Hence $-az^\alpha\leq ad^\alpha-ax^\alpha$, and the exponential is increasing.
 \end{proof}
 
 \begin{definition}[Exponential distance profile]
@@ -54,7 +48,6 @@ These estimates supply the metric step in \cite{OpenAI2026AreaLaw},
                    e^{-a(D_S(y)_{\mathbb R})^\alpha}, & D_S(y)\ne\infty.
                \end{array}\right.
     \end{align}
-    There are no sign restrictions on $a$ or $\alpha$ in this definition.
 \end{definition}
 
 \begin{lemma}[Nonnegativity of the profile]
@@ -68,8 +61,7 @@ These estimates supply the metric step in \cite{OpenAI2026AreaLaw},
 \begin{proof}
     \leanok
     \uses{def:exponential_distance_profile}
-    The infinite-distance branch is zero; the other branch is a positive
-    real exponential.
+    Both values in (\ref{eq:exponential_distance_profile}) are nonnegative.
 \end{proof}
 
 \begin{lemma}[Exact zero set of the profile]
@@ -86,8 +78,7 @@ These estimates supply the metric step in \cite{OpenAI2026AreaLaw},
 \begin{proof}
     \leanok
     \uses{def:exponential_distance_profile}
-    The infinite-distance branch is zero, and a real exponential never
-    vanishes.
+    A real exponential never vanishes.
 \end{proof}
 
 \begin{lemma}[Profile at finite distance]
@@ -105,7 +96,7 @@ These estimates supply the metric step in \cite{OpenAI2026AreaLaw},
 \begin{proof}
     \leanok
     \uses{def:exponential_distance_profile}
-    Use the finite-distance branch of the definition.
+    This is the second case of (\ref{eq:exponential_distance_profile}).
 \end{proof}
 
 \begin{lemma}[Profile on the target set]
@@ -133,16 +124,15 @@ These estimates supply the metric step in \cite{OpenAI2026AreaLaw},
         \mathbf 1_S(y) & \leq r_{S,a,\alpha}(y).
         \label{eq:indicator_le_exponential_distance_profile}
     \end{align}
-    Here $\mathbf 1_S$ is the literal indicator of $S$.
+    Here $\mathbf 1_S$ is the indicator of $S$.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{lem:exponential_distance_profile_mem,
         lem:exponential_distance_profile_nonneg}
-    For $y\in S$, both sides equal one by
-    Lemma~\ref{lem:exponential_distance_profile_mem}.
-    For $y\notin S$, the left side is zero and the right side is
-    nonnegative by Lemma~\ref{lem:exponential_distance_profile_nonneg}.
+    On $S$ both sides are one by
+    Lemma~\ref{lem:exponential_distance_profile_mem}; elsewhere the left side is
+    zero.
 \end{proof}
 
 \begin{lemma}[Profile of the empty set]
@@ -156,8 +146,7 @@ These estimates supply the metric step in \cite{OpenAI2026AreaLaw},
 \begin{proof}
     \leanok
     \uses{def:exponential_distance_profile}
-    The extended distance to the empty set is infinite, so the
-    infinite-distance branch applies.
+    $D_\varnothing(y)=\infty$.
 \end{proof}
 
 \begin{lemma}[Transfer along a finite distance]
@@ -171,8 +160,7 @@ These estimates supply the metric step in \cite{OpenAI2026AreaLaw},
         r_{S,a,\alpha}(z) & \leq
         e^{a(\delta(y,z)_{\mathbb R})^\alpha}r_{S,a,\alpha}(y).
         \label{eq:exponential_distance_profile_transfer}
-    \end{align}
-    No finiteness assumption is imposed on $D_S(y)$ or $D_S(z)$.
+        \end{align}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -188,11 +176,9 @@ These estimates supply the metric step in \cite{OpenAI2026AreaLaw},
         D_S(y) & \leq\delta(y,z)+D_S(z)<\infty.
         \label{eq:exponential_distance_profile_triangle}
     \end{align}
-    All three quantities now have their ordinary finite real values.
-    Apply Lemma~\ref{lem:exp_neg_mul_rpow_comparison} to the three scalar
-    arguments $D_S(y)_{\mathbb R}$, $\delta(y,z)_{\mathbb R}$, and
-    $D_S(z)_{\mathbb R}$, and identify the two profiles using
-    Lemma~\ref{lem:exponential_distance_profile_finite}.
+    All three numbers are finite. Apply
+    Lemma~\ref{lem:exp_neg_mul_rpow_comparison} with $x=D_S(y)$,
+    $d=\delta(y,z)$ and $z=D_S(z)$.
 \end{proof}
 
 \begin{theorem}[Weighted row bound gives a profile supersolution]
@@ -217,9 +203,6 @@ These estimates supply the metric step in \cite{OpenAI2026AreaLaw},
         v r_{S,a,\alpha}(y).
         \label{eq:exponential_distance_profile_row}
     \end{align}
-    There is no separate hypothesis $v\geq0$.  The zero-entry condition
-    at infinite pair distance is part of the hypotheses, even though
-    $\infty_{\mathbb R}=0$ in the displayed row weight.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -229,7 +212,7 @@ These estimates supply the metric step in \cite{OpenAI2026AreaLaw},
     corresponding kernel entry is zero.  At finite pair distance,
     multiply Lemma~\ref{lem:exponential_distance_profile_transfer}
     by $A(y,z)\geq0$.
-    Summing both cases and factoring out $r(y)$ gives
+    Summing gives
     \begin{align}
         \begin{aligned}
             \sum_{z\in Y}A(y,z)r(z)
@@ -239,6 +222,5 @@ These estimates supply the metric step in \cite{OpenAI2026AreaLaw},
         \end{aligned}
         \label{eq:exponential_distance_profile_row_proof}
     \end{align}
-    The final inequality uses the full-row bound and
-    $r(y)\geq0$ from Lemma~\ref{lem:exponential_distance_profile_nonneg}.
+    because $r(y)\geq0$.
 \end{proof}

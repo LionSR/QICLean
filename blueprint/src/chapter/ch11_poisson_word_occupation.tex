@@ -5,9 +5,8 @@ Let $I$ be a finite alphabet, let $S=\{i\in I:p(i)\}$, and let
 $R_p(w)$ denote the retained coordinate of $P_p(w)$ from
 Definition~\ref{def:poisson_word_partition}.  Write $\mathcal W_S$
 for the words over $S$ and $\mu_{S,s}$ for their Poissonized law.
-At a marked position $j$ of a full word $w$, the observable below uses
-$R_p(w_{<j})$: the retained letters strictly before that position.
-Thus each contribution uses its own retained prefix.
+At a position $j$ of $w$, $R_p(w_{<j})$ consists of the retained letters
+strictly before $j$.
 
 \begin{theorem}[Retained-prefix occupation identity]
 \label{thm:poisson_word_partition_prefix}
@@ -24,16 +23,14 @@ For $T\geq0$ and any $F:\mathcal W_S\times I\to[0,\infty]$,
  F(u,i)\,d\mu_{S,s}(u)\,ds.
 \end{aligned}
 \end{equation}
-These are nonnegative integrals; both sides may be infinite.
+Both sides may be infinite.
 \end{theorem}
 \begin{proof}
 \leanok
 \uses{cor:poisson_word_insertion_prefix, thm:poisson_word_partition}
 Apply the prefix insertion identity to $G(u,i)=F(R_p(u),i)$.
 For each insertion time $s$, the retained marginal of a word with law
-$\mu_{I,s}$ is $\mu_{S,s}$ by subset thinning.  Transporting the inner
-integral along $R_p$ gives the asserted formula.  No independence
-assumption about the different random prefixes is needed.
+$\mu_{I,s}$ is $\mu_{S,s}$ by Theorem~\ref{thm:poisson_word_partition}.
 \end{proof}
 
 \begin{corollary}[Occupation at omitted letters]
@@ -75,13 +72,9 @@ The expected number of omitted letters is
 \leanok
 \uses{lem:poisson_word_normalization}
 Set $F=1$ in~(\ref{eq:poisson_word_omitted_prefix}).
-Each retained-word measure has mass one, leaving $|I\setminus S|$
-integrated over the time interval.
+Each measure $\mu_{S,s}$ has mass one.
 \end{proof}
 
-All three identities include $T=0$, $S=\varnothing$, and $S=I$.
-They supply the probability integration for the earlier retained factors
+These identities are used
 in \cite{OpenAI2026AreaLaw}, \texttt{09-amplification.tex}, lines 203--209.
-The operator telescope, clock paths, propagation estimates, and final
-spatial-omission estimate remain separate inputs.
 % Source revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.

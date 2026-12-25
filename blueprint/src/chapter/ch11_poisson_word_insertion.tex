@@ -4,10 +4,9 @@
 Let $I$ be a finite alphabet, $N=|I|$, and let $\mu_t$ be the probability
 measure of Definition~\ref{def:poisson_word_measure}.  For a word $w$ and
 $0\le j<|w|$, write $w_{<j}$ for its prefix of length $j$ and $w_{>j}$
-for the suffix after its $j$th letter.  The rate and time integration in
-\emph{A two-dimensional area law from a global spectral gap},
-\cite{OpenAI2026AreaLaw}, \texttt{09-amplification.tex}, lines 203--209,
-is represented by the nonnegative insertion identity below.
+for the suffix after its $j$th letter.  The identity below is the rate and time
+integration in
+\cite{OpenAI2026AreaLaw}, \texttt{09-amplification.tex}, lines 203--209.
 % Source revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 
 \begin{theorem}[Nonnegative insertion identity]
@@ -30,14 +29,13 @@ $F:\mathcal W\times I\times\mathcal W\to[0,\infty]$,
    F(u,i,v)\,d\mu_{T-s}(v)\,d\mu_s(u)\,ds.
 \end{aligned}
 \end{equation}
-Both sides may be infinite.  No integrability assumption on $F$ is required.
+Both sides may be infinite.
 \end{theorem}
 \begin{proof}
 \leanok
 \uses{def:poisson_word_marked_equiv, lem:poisson_word_insertion_weight}
-Expanding the atomic word measure expresses the left side as a sum over
-marked words.  The bijection of
-Definition~\ref{def:poisson_word_marked_equiv} rewrites this sum as
+The left side is a sum over marked words, which the bijection of
+Definition~\ref{def:poisson_word_marked_equiv} turns into
 \begin{align}
  \sum_{i\in I}\sum_{u,v\in\mathcal W}
  e^{-NT}\frac{T^{|u|+|v|+1}}{(|u|+|v|+1)!}F(u,i,v).
@@ -50,12 +48,9 @@ letter $i$, and a suffix with law $\mu_{T-s}$:
     \mu_s : note, below \on (2,.8) \\ \mu_{T-s} : note, below \on (6.5,.8) \\
     : point, orange \at (4,1) \\ : point \for x=1..3 \\ : point \for x=5..8 }\,. \]
 \end{tnmath}
-Expand both atomic
-measures.  Each summand is a measurable nonnegative function of time,
-so Tonelli's theorem moves the sums outside the time integral.
-Formula~(\ref{eq:poisson_word_insertion_weight}) then gives
-(\ref{eq:poisson_word_marked_sum}).  This argument includes zero singleton
-masses multiplied by an infinite value of $F$, using $0\cdot\infty=0$.
+Expand both measures into atoms and move the sums out of the time integral by
+Tonelli's theorem; then~(\ref{eq:poisson_word_insertion_weight}) gives
+(\ref{eq:poisson_word_marked_sum}). Here $0\cdot\infty=0$.
 \end{proof}
 
 \begin{corollary}[Prefix observables and expected length]
@@ -82,7 +77,3 @@ The suffix measure has total mass one, giving
 sum on the left equal to the length and the time integrand equal to $N$.
 \end{proof}
 
-All formulas include $T=0$ and the empty alphabet.  They concern the
-explicit finite-word measures; they do not construct event times or
-independent clock paths, and they do not give a propagation or
-spatial-omission bound.

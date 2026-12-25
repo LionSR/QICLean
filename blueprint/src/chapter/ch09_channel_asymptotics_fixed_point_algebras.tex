@@ -31,8 +31,7 @@
     Positivity gives $E(X^\dagger)=E(X)^\dagger=X^\dagger$ for every fixed
     point $X$, and the Schwarz inequality makes the gap
     $\Delta_X=E(X^\dagger X)-E(X^\dagger)E(X)=E(X^\dagger X)-X^\dagger X$
-    positive semidefinite. The map $E$ closed with $\rho$ on the left is
-    $E^*(\rho)=\rho$, so
+    positive semidefinite. By $E^*(\rho)=\rho$,
     \begin{tnmath}
         \[ \tr(\rho\,\Delta_X) = \tn{ (\rho & E & X^\dagger X) \\ & & } - \tn{ (\rho & X^\dagger X) \\ & } = 0 . \]
     \end{tnmath}
@@ -59,36 +58,18 @@
     If the trace-pairing adjoint $E^*$ has a positive definite fixed point
     $\rho>0$, then $\Fix(E)$ is a $*$-subalgebra of $\MN{D}$.
 
-    In the terminology introduced immediately before
-    \cite[Example~5.3]{Wolf2012Quantum}, a \emph{Schwarz map} is precisely a
-    positive unital map satisfying (\ref{eq:channel_fixed_point_schwarz}).
-    Thus the three assumptions reproduce the source's Schwarz-map convention.
-    In \cite[Theorem~6.12]{Wolf2012Quantum}, the trace adjoint is initially
-    assumed to have an arbitrary full-rank fixed point. The proposition on
-    positive fixed points then produces a positive definite fixed point
-    $\rho$, to which the theorem above applies. The resulting explicit block
-    form of the algebra is given in
-    \cite[Equation~(1.39)]{Wolf2012Quantum}.
+    A positive unital map with (\ref{eq:channel_fixed_point_schwarz}) is a
+    \emph{Schwarz map} in the sense of \cite[Example~5.3]{Wolf2012Quantum}.
+    In \cite[Theorem~6.12]{Wolf2012Quantum} the trace adjoint has an arbitrary full-rank
+    fixed point (Theorem~\ref{thm:fixedPointsStarSubalgebra_fullRank}), and the block
+    form of the algebra is \cite[Equation~(1.39)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:abstract_md_characterization}
     Positivity gives $E(X^\dagger)=E(X)^\dagger$, so fixed points are closed
-    under adjoints. For a fixed point $X$, set
-    $\Delta_X=E(X^\dagger X)-E(X^\dagger)E(X)\succeq0$.
-    The trace-pairing identity, $E^*(\rho)=\rho$, and $E(X)=X$ give
-    \begin{align}
-        \tr(\rho\Delta_X)
-         & =\tr\!\left(E^*(\rho)X^\dagger X\right)
-        -\tr\!\left(\rho X^\dagger X\right)
-        =0.
-        \notag
-    \end{align}
-    Since $\rho>0$, Lemma~\ref{lem:posDef_weighted_trace_faithful}
-    forces $\Delta_X=0$. Applying the same argument to $X^\dagger$ gives
-    equality in the other one-sided Schwarz inequality. Hence
-    Theorem~\ref{thm:abstract_md_characterization} places $X$ in the full
-    multiplicative domain. Consequently, for fixed points $X,Y$,
+    under adjoints. By Theorem~\ref{thm:fixedPoints_in_multiplicativeDomain} they lie in
+    the multiplicative domain, so for fixed points $X,Y$,
     $E(XY)=E(X)E(Y)=XY$. Linearity and unitality supply the remaining
     subalgebra axioms.
 \end{proof}
@@ -151,9 +132,8 @@
 
 \begin{proof}\leanok
     \uses{thm:fixedPoints_in_multiplicativeDomain}
-    Idempotence gives $E(E(X))=E(X)$, so $E(X)$ is a fixed point.
-    Theorem~\ref{thm:fixedPoints_in_multiplicativeDomain} therefore places
-    $E(X)$ in the multiplicative domain of $E$.
+    $E(X)$ is a fixed point; apply
+    Theorem~\ref{thm:fixedPoints_in_multiplicativeDomain}.
 \end{proof}
 
 \begin{theorem}[Choi--Effros projected product]
@@ -166,14 +146,12 @@
 
 \begin{proof}\leanok
     \uses{thm:map_mem_multiplicativeDomain_of_idempotent}
-    Theorem~\ref{thm:map_mem_multiplicativeDomain_of_idempotent} places
-    $E(X)$ and $E(Y)$ in the multiplicative domain. Therefore
-    $E(E(X)E(Y))=E(E(X))E(E(Y))=E(X)E(Y)$ by idempotence.
+    $E(E(X)E(Y))=E(E(X))E(E(Y))=E(X)E(Y)$ by
+    Theorem~\ref{thm:map_mem_multiplicativeDomain_of_idempotent} and idempotence.
 \end{proof}
 
-The left, right, and symmetric absorption variants are
 Theorems~\ref{thm:choi_effros_left}, \ref{thm:choi_effros_right}, and
-\ref{thm:choi_effros_left_eq_right}, respectively.
+\ref{thm:choi_effros_left_eq_right} are variants.
 
 \begin{tntensors}
     \tndeclare{K}{mps, gray}
@@ -184,7 +162,9 @@ Theorems~\ref{thm:choi_effros_left}, \ref{thm:choi_effros_right}, and
     \uses{def:kraus_adjoint_map}
     The \emph{adjoint fixed-point set} is
     $\Fix(E^*)=\{X\in\MN{D}:E^*(X)=X\}$, where
-    $E^*(X)=\sum_iK_i^\dagger XK_i$.
+    \begin{tnmath}
+        \[ E^*(X) = \tn{ (X & K \\ & \bar K } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Fixed points form a $*$-subalgebra in the Heisenberg picture]
@@ -252,7 +232,6 @@ Theorems~\ref{thm:choi_effros_left}, \ref{thm:choi_effros_right}, and
 \end{theorem}
 
 \begin{proof}\leanok
-    By Theorem~\ref{thm:adjointFixedPoints_eq_krausCommutant}, every
-    $*$-subalgebra inside the adjoint fixed points is contained in the Kraus
-    commutant, while the Kraus commutant itself is such a $*$-subalgebra.
+    By Theorem~\ref{thm:adjointFixedPoints_eq_krausCommutant} the Kraus commutant is the
+    whole adjoint fixed-point set.
 \end{proof}

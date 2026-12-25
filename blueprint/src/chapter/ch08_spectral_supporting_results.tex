@@ -1,13 +1,9 @@
 \section{Supporting results on the peripheral spectrum}
 \label{ch:spectral_supporting_results}
 
-This section collects the generic supporting results for finite-dimensional
-quantum channels behind the peripheral spectral theory of
-Section~\ref{sec:peripheral_refinements}: an auxiliary trace identity and
-trace-positivity result, the Banach-algebra convergence fact behind the
-overlap-decay theorems, the rank-one Perron projection behind the primitive
-overlap limit, and the cyclic-decomposition machinery that removes peripheral
-periodicity.
+These results support Section~\ref{sec:peripheral_refinements}: trace identities, the
+decay of powers below unit spectral radius, the Perron projection, and the
+restriction to cyclic corners, which removes periodicity.
 
 \section{Auxiliary trace identities}
 \label{sec:app_spectral_mixed_trace}
@@ -35,8 +31,7 @@ periodicity.
 \begin{proof}\leanok
     The operator trace is
     $\Tr(T)=\sum_{p,q}\tr(T(E_{pq})E_{qp})$, and
-    $\tr(ME_{qp})=M_{pq}$. With $T$ drawn as an operator on the row index and the column index, the sums over $p$ and
-    over $q$ are the two loops of
+    $\tr(ME_{qp})=M_{pq}$. The two sums are the loops of the row and the column index,
     \begin{tnmath}
         \[ \Tr(T) = \tn[trace=y]{ T & }\,. \]
     \end{tnmath}
@@ -88,17 +83,11 @@ periodicity.
 
 For a linear map $E$ on matrices and a fixed point $\rho$ of it with
 $\tr(\rho)\neq0$, write
-\begin{align}
-    P(X)
-     & =\frac{\tr(X)}{\tr(\rho)}\rho,
-    \notag
-\end{align}
-and $N:=E-P$ for the complementary part. With a matrix drawn as a vector with two legs, its row index and its column
-index, this is
 \begin{tnmath}
-    \[ P(X) = \frac1{\tr(\rho)}\; \tn{ \rho & \\ \cap & \\ X & }\,. \]
+\[ P(X) = \frac{\tr(X)}{\tr(\rho)}\rho = \frac1{\tr(\rho)}\; \tn{ \rho & \\ \cap & \\ X & } \]
 \end{tnmath}
-The power decomposition
+and $N:=E-P$ for the complementary part, where the two legs of a matrix are its row
+and its column index. The power decomposition
 (Theorem~\ref{thm:pow_decomp}) gives
 $E^n=P+N^n$ for $n\geq1$.
 
@@ -110,10 +99,7 @@ $E^n=P+N^n$ for $n\geq1$.
 \end{lemma}
 
 \begin{proof}\leanok
-    $P$ has the rank-one form $P(X)=f(X)\rho$ for the linear functional
-    $f(X)=\tr(X)/\tr(\rho)$. The operator trace of a rank-one endomorphism
-    $X\mapsto f(X)\rho$ equals $f(\rho)$, and
-    $f(\rho)=\tr(\rho)/\tr(\rho)=1$:
+    Closing $P$ joins $\rho$ to the cap:
     \begin{tnmath}
         \[ \Tr(P) = \frac1{\tr(\rho)}\; \tn{ \cap & \\ \rho & } = 1. \]
     \end{tnmath}
@@ -154,11 +140,6 @@ $E^n=P+N^n$ for $n\geq1$.
 \section{Periodicity removal}
 \label{sec:app_spectral_periodicity}
 
-This section proves the cyclic-decomposition machinery of
-Theorem~\ref{thm:cyclic_decomposition_irreducible_schwarz}: normalizing a
-peripheral eigenvector to a unitary, forming its discrete Fourier (cyclic)
-spectral projections, and tracking how the channel shifts the resulting
-corners.
 
 \begin{lemma}[Cyclic projections from a peripheral unitary]
     \label{lem:cyclic_projections_from_peripheral_unitary}
@@ -181,13 +162,6 @@ corners.
     each Fourier mode by one step, giving $T(P_{k+1})=P_k$.
 \end{proof}
 
-Combining these lemmas proves Theorem~\ref{thm:cyclic_decomposition_irreducible_schwarz}:
-Theorem~\ref{thm:schwarz_peripheral_unitary} supplies a unitary generator of
-exact order $m$ for a primitive $m$-th peripheral root, and
-Lemma~\ref{lem:cyclic_projections_from_peripheral_unitary} builds the $m$
-Fourier projections out of its powers, using
-Theorem~\ref{thm:schwarz_unitary_powers} to identify how the channel shifts
-them.
 
 \subsection{Cyclic corners and restricted primitivity}
 
@@ -252,10 +226,7 @@ them.
 \end{lemma}
 
 \begin{proof}\leanok
-    The eigenvalues of an orthogonal (Hermitian idempotent) projection are
-    $0$ or $1$: the eigenvalues $\lambda$ satisfy $\lambda^2=\lambda$ from
-    $P^2=P$. The trace is the sum of the eigenvalues, which counts the
-    eigenvalue-$1$ multiplicities, i.e.\ the rank $n$.
+    The eigenvalues of $P$ are $0$ and $1$, and $1$ has multiplicity $n$.
 \end{proof}
 
 \begin{lemma}[Power maps preserve each cyclic sector]
@@ -270,7 +241,7 @@ them.
     domain identities on each sector projection $P_k$, shows
     $T^n(P_{k+n\bmod m}XP_{k+n\bmod m})=P_k\,T^n(X)\,P_k$; specializing to
     $n=m$, where $P_{k+m}=P_k$, gives that $T^m$ preserves the corner
-    $P_k\MN{D}P_k$. Each application of $T$ lowers the index of the corner by one:
+    $P_k\MN{D}P_k$:
     \begin{tnmath}
         \[ \diagram{ P_{k+2}\MN{D}P_{k+2} & P_{k+1}\MN{D}P_{k+1} & P_k\MN{D}P_k\,. \\ T \wire (1,1), (2,1) \\ T \wire (2,1), (3,1) } \]
     \end{tnmath}
@@ -349,13 +320,3 @@ them.
     corner $P_k\MN{D}P_k$.
 \end{proof}
 
-\subsection{Group structure and multiplicity one}
-
-Simplicity of every peripheral eigenspace
-(Theorem~\ref{thm:schwarz_peripheral_simple}) follows from the same
-multiplicative-domain argument: given a peripheral unitary eigenvector $U$
-for $\gamma$ (Theorem~\ref{thm:schwarz_peripheral_unitary}), the
-multiplicative-domain identity gives $T(XU^\dagger)=XU^\dagger$ for any
-$\gamma$-eigenvector $X$, so the scalar fixed-point theorem for irreducible
-unital positive maps (Theorem~\ref{thm:schwarz_scalar_fixed_points}) gives
-$XU^\dagger=c\Id$, hence $X=cU$ and the eigenspace is one-dimensional.

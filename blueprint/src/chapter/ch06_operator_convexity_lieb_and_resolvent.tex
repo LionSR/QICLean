@@ -5,10 +5,8 @@
     \tndeclare{B^y,(B^\top)^y}{gate, orange}
 \end{tntensors}
 
-The Lieb concavity theorem rests on a scalar integral identity that expresses the
-geometric interpolation $a^s b^{1-s}$ as a positive average of the elementary
-fractions $ab/(a+tb)$. This is the analytic core of the integral representation
-of $A^s B^{1-s}$.
+$a^s b^{1-s}$ is a positive average of the fractions $ab/(a+tb)$, and
+$A(A+tB)^{-1}B$ is jointly concave; hence Lieb's theorem.
 
 \begin{lemma}[Reflection integral]\label{lem:reflection_integral}
     \lean{Real.integral_rpow_div_one_add}
@@ -72,16 +70,7 @@ of $A^s B^{1-s}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{lem:lieb_integral_value}, the integral equals
-    $a^s b^{1-s} \pi/\sin(\pi s)$, so
-    \begin{align}
-        \frac{\sin(\pi s)}{\pi}
-        \int_0^\infty t^{s-1} \frac{ab}{a+tb}\,dt
-        &= \frac{\sin(\pi s)}{\pi}\cdot
-           a^s b^{1-s} \frac{\pi}{\sin(\pi s)}
-         = a^s b^{1-s}.
-        \notag
-    \end{align}
+    Lemma~\ref{lem:lieb_integral_value}.
 \end{proof}
 
 \begin{lemma}[Diagonal Lieb integral identity]\label{lem:diagonal_lieb_integral}
@@ -99,9 +88,7 @@ of $A^s B^{1-s}$.
 
 \begin{proof}\leanok
     \uses{lem:scalar_lieb_integral}
-    Both sides are diagonal, so the identity holds entry by entry; on each
-    diagonal entry it is the scalar Lieb integral identity
-    (Lemma~\ref{lem:scalar_lieb_integral}).
+    On each diagonal entry this is Lemma~\ref{lem:scalar_lieb_integral}.
 \end{proof}
 
 \begin{lemma}[Operator integral representation]\label{lem:op_lieb_integral_rep}
@@ -215,13 +202,8 @@ of $A^s B^{1-s}$.
     $\frac{\sin(\pi s)}{\pi}$ of the integral of the resolvent integrand
     against the non-negative weight $t^{s-1}$ on $(0,\infty)$. For each $t>0$,
     the integrand is jointly concave by
-    Lemma~\ref{lem:superop_resolvent_integrand_concave}, so the difference of
-    the averaged point and the convex combination is, almost everywhere, the
-    non-negative scalar $t^{s-1}$ times a positive-semidefinite matrix.
-    Integrating a positive-semidefinite integrand yields a positive-semidefinite
-    matrix, and scaling by the positive constant
-    $\frac{\sin(\pi s)}{\pi}$ preserves the Loewner order, which gives the
-    inequality.
+    Lemma~\ref{lem:superop_resolvent_integrand_concave}, and integration against a
+    non-negative weight preserves the Loewner order.
 \end{proof}
 
 \begin{theorem}[Lieb concavity]\label{thm:lieb_concavity_axiom}
@@ -246,8 +228,7 @@ of $A^s B^{1-s}$.
 
 \begin{proof}\leanok
     \uses{thm:lieb_concavity_psd}
-    Positive-definite matrices are positive semidefinite, so this is a case of
-    Theorem~\ref{thm:lieb_concavity_psd}.
+    A case of Theorem~\ref{thm:lieb_concavity_psd}.
 \end{proof}
 
 \begin{theorem}[Lieb concavity, positive-semidefinite inputs]
@@ -294,23 +275,11 @@ of $A^s B^{1-s}$.
     \uses{cor:wolf_cor_5_5_multi_factor}
     By Corollary~\ref{cor:wolf_cor_5_5_multi_factor}(1), applied to $A$ and
     $B^\top$, the map $(A,B)\mapsto A^x\otimes(B^\top)^y$ is jointly operator
-    concave. Pairing with the vectorization of $K^\top$,
-    \begin{align}
-        \left\langle
-            \opvec K^\top,
-            (A^x\otimes(B^\top)^y)\opvec K^\top
-        \right\rangle
-        &= \tr(K^\dagger A^x K B^y),
-        \notag
-    \end{align}
-    expresses the trace functional as the quadratic form of the Kronecker
-    product at that vector:
+    concave, and the trace functional is its quadratic form at $\opvec K^\top$:
     \begin{tnmath}
         \[ \tn{ \cap & \\ K^\dagger & | \\ A^x & (B^\top)^y \\ K & | \\ \cup & }
-        = \tn[trace]{ K^\dagger : matrix & A^x : matrix & K : matrix & B^y : matrix }\,. \]
-    \end{tnmath}
-    Applying this positive quadratic form to the
-    Loewner inequality gives the concavity of the real part of the trace.
+        = \tn[trace]{ K^\dagger : matrix & A^x : matrix & K : matrix & B^y : matrix } = \tr(K^\dagger A^x K B^y). \]
+        \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Variational bound for the Ando--Lieb functional]
@@ -367,7 +336,6 @@ of $A^s B^{1-s}$.
     Evaluate at $X=A_t^{x-1}KB_t^y$, which attains equality in
     (\ref{eq:opconv_lieb_variational}) at the mixed pair, and apply that bound
     at each original pair. This proves (\ref{eq:opconv_lieb_joint_convexity}).
-    The argument includes the exponent and mixing endpoints.
 \end{proof}
 
 \begin{corollary}[Lieb concavity, $K=\Id$ case]\label{cor:lieb_concavity_id}
@@ -386,12 +354,10 @@ of $A^s B^{1-s}$.
         \bigr).
         \notag
     \end{align}
-    Obtained from Theorem~\ref{thm:lieb_concavity_axiom} by taking $K=\Id$.
 \end{corollary}
 
 \begin{proof}\leanok
-    Specialize Theorem~\ref{thm:lieb_concavity_axiom} at $K=\Id$ and simplify
-    $\Id^\dagger=\Id$ together with $\Id\cdot X=X\cdot\Id=X$.
+    Theorem~\ref{thm:lieb_concavity_axiom} at $K=\Id$.
 \end{proof}
 
 \begin{corollary}[Concavity of Lieb's map in the first argument]
@@ -413,8 +379,7 @@ of $A^s B^{1-s}$.
 \end{corollary}
 
 \begin{proof}\leanok
-    Specialize Theorem~\ref{thm:lieb_concavity_axiom} at $B_1=B_2=B$, so that
-    the convex combination collapses: $tB+(1-t)B=B$.
+    Theorem~\ref{thm:lieb_concavity_axiom} at $B_1=B_2=B$.
 \end{proof}
 
 \begin{corollary}[Concavity of Lieb's map in the second argument]
@@ -436,16 +401,13 @@ of $A^s B^{1-s}$.
 \end{corollary}
 
 \begin{proof}\leanok
-    Specialize Theorem~\ref{thm:lieb_concavity_axiom} at $A_1=A_2=A$, so that
-    the convex combination collapses: $tA+(1-t)A=A$.
+    Theorem~\ref{thm:lieb_concavity_axiom} at $A_1=A_2=A$.
 \end{proof}
 
 \section{Resolvent monotonicity toward the Lieb concavity theorem}
 
-The integral-representation route toward the Lieb concavity theorem rests on the
-antitonicity of the resolvent of the commuting left- and right-multiplication
-superoperators. Its matrix-order foundation is the inverse-antitonicity of the
-Loewner order.
+The resolvent of the commuting left- and right-multiplication superoperators is
+antitone because the inverse is.
 
 \begin{lemma}[Loewner inverse-antitonicity]\label{lem:loewner_inv_antitone}
     \lean{Matrix.PosDef.inv_le_inv_of_le}
@@ -481,18 +443,13 @@ Loewner order.
 
 \begin{proof}\leanok
     \uses{lem:loewner_inv_antitone}
-    Each operator $A\otimes\Id+t\,(\Id\otimes B^\top)$ is positive definite,
-    being the sum of the positive-definite $A\otimes\Id$ and the
-    positive-semidefinite $t\,(\Id\otimes B^\top)$. From $A_1\le A_2$ and
-    $B_1\le B_2$ one gets $A_1\otimes\Id\le A_2\otimes\Id$ and
-    $\Id\otimes B_1^\top\le\Id\otimes B_2^\top$; since $t>0$, adding these
-    yields
+    Each operator $A\otimes\Id+t\,(\Id\otimes B^\top)$ is positive definite, and
+    $A_1\le A_2$, $B_1\le B_2$ and $t>0$ give
     \begin{align}
         A_1\otimes\Id+t\,(\Id\otimes B_1^\top)
         &\le
         A_2\otimes\Id+t\,(\Id\otimes B_2^\top).
         \notag
     \end{align}
-    Inverse-antitonicity (Lemma~\ref{lem:loewner_inv_antitone}) reverses this
-    inequality on passing to the resolvents.
+    Apply Lemma~\ref{lem:loewner_inv_antitone}.
 \end{proof}

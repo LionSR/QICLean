@@ -10,14 +10,13 @@ $b,c\in\mathbb R$. If $2bI\le A$ and $cP\le A$, then
 \begin{align}
  b(I-P)+\left(b+\frac c2\right)P\le A.
 \end{align}
-No projection or commutation assumption on $P$ is needed. This is the
+This is the
 averaging step preceding the logarithmic comparison in
 \cite[Section~7, lines~603--615]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}
 \leanok
-Add the two assumed inequalities and divide by two. The resulting lower
-matrix $bI+(c/2)P$ equals the displayed expression.
+Average the two inequalities: $b(I-P)+(b+\frac c2)P=bI+\frac c2P$.
 \end{proof}
 
 \begin{theorem}[Adding the complementary term]
@@ -29,10 +28,8 @@ $c\in\mathbb R$. If $S\le I$, $c\le1$ and $cS\le T$, then
 \begin{align}
  cI\le T+(I-S).
 \end{align}
-In particular, this applies to extension by the identity off the range
-of an orthogonal projection. The inequality itself does not require
-$S$ to be a projection. This auxiliary order inequality extends a lower
-bound to the whole space.
+For $S$ an orthogonal projection, this extends a lower bound on its range to the
+whole space.
 \end{theorem}
 \begin{proof}
 \leanok

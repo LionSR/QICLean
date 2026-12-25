@@ -156,8 +156,7 @@ $S$ for $T'$ is $\delta$-closeness of $S\otimes\mathcal H_B$ to $T'$.
     proof of Lemma~l:t of~\cite[lines 506--523]{Arad2016RigorousRG}: for
     sets $S_1$, $S_2$ on disjoint subsystems, the extensions
     $U_k=S_k^{(\mathrm{ext})}$ have commuting projections and
-    $U_1\cap U_2=(S_1\otimes S_2)^{(\mathrm{ext})}$. The tensor-product
-    statement of Lemma~l:t is not formalized here.
+    $U_1\cap U_2=(S_1\otimes S_2)^{(\mathrm{ext})}$.
 \end{theorem}
 
 \begin{proof}
@@ -184,8 +183,7 @@ $S$ for $T'$ is $\delta$-closeness of $S\otimes\mathcal H_B$ to $T'$.
 \begin{proof}
     \leanok
     \uses{thm:subspace_close_preimage}
-    The orthogonal projection $P_T$ maps $U$ onto $T$, so the dimension
-    inequality follows from surjectivity.
+    $P_T$ maps $U$ onto $T$.
 \end{proof}
 
 \begin{theorem}[Equality of nested approximating subspaces]
@@ -218,9 +216,7 @@ $S$ for $T'$ is $\delta$-closeness of $S\otimes\mathcal H_B$ to $T'$.
     \uses{def:subspace_close}
     Let $U,T$ be subspaces of a finite-dimensional real or complex
     inner-product space, with $\dim U=\dim T$. If $U$ is $\delta$-close
-    to $T$, then $T$ is $\delta$-close to $U$, with the same squared
-    projection loss. Zero-dimensional spaces and arbitrary real $\delta$
-    are included. This is the equal-dimension comparison associated with
+    to $T$, then $T$ is $\delta$-close to $U$. This is the equal-dimension comparison associated with
     \cite[Definition of closeness, lines 469--474]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
@@ -234,7 +230,6 @@ $S$ for $T'$ is $\delta$-closeness of $S\otimes\mathcal H_B$ to $T'$.
     \end{align}
     Squaring and combining the inequalities gives
     $(1-\delta)\|u\|^2\le\|P_Tu\|^2$; the zero vector is immediate.
-    Thus the reverse closeness has exactly the same error.
 \end{proof}
 
 \begin{lemma}[The projected trial space]
@@ -245,7 +240,7 @@ $S$ for $T'$ is $\delta$-closeness of $S\otimes\mathcal H_B$ to $T'$.
     Let $U,G$ be subspaces of a finite-dimensional real or complex inner-product
     space, and suppose $U$ is $\delta$-close to $G$, with $0\le\delta<1$.
     Let $H$ be symmetric, with $Hg=0$ for every $g\in G$ and $\lVert H\rVert\le A$.
-    The actual projected subspace $R=P_U G$ satisfies
+    The projected subspace $R=P_U G$ satisfies
     \[
         R\subseteq U,\qquad \dim R=\dim G,\qquad
         \operatorname{Re}\langle Hx,x\rangle
@@ -282,7 +277,7 @@ $S$ for $T'$ is $\delta$-closeness of $S\otimes\mathcal H_B$ to $T'$.
         \operatorname{Re}\langle Hx,x\rangle\le
         \frac{(1+t^{-1})E_0+(1+t)A\delta}{1-\delta}\,\|x\|^2.
     \]
-    The operator $H$ need not vanish on $G$. This estimate supports
+    This estimate supports
     the regional energy-estimation step of~\cite{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok

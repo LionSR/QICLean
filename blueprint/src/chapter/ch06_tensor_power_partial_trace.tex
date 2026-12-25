@@ -13,7 +13,7 @@ this decomposition in each of $m$ copies and collect the two families:
 \begin{align*}
  A^m\simeq Q^m\times T^m.
 \end{align*}
-The order of the copies is the same in both families. For $m=3$:
+For $m=3$:
 \begin{tnmath}
     \[ \tn{ : perm={1,3,5,2,4,6}, wide=6, up={Q_0,Q_1,Q_2,T_0,T_1,T_2}, down={Q_0,T_0,Q_1,T_1,Q_2,T_2} } \]
 \end{tnmath}
@@ -29,16 +29,13 @@ preceding coordinates satisfies
  \operatorname{Tr}_{T^m}\Bigl(\bigotimes_{j=0}^{m-1} M_j\Bigr)
  =\bigotimes_{j=0}^{m-1}\operatorname{Tr}_T M_j.
 \end{align*}
-The formula includes $m=0$ and requires no positivity or normalization.
-It is the tensor-product identity used in
+This is the tensor-product identity used in
 \cite[Section~8, lines~550--560]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}
 \leanok
 \uses{def:copies_product_equiv}
-Expand one matrix entry of the partial trace. The sum over all
-complementary configurations is the product of the individual sums, one
-for each of the loops of
+The sum over the configurations of $T^m$ is one sum for each of the loops of
 \begin{tnmath}
     \[ \tn[trace=y_{2,4,6}]{ M_0 : wide=2 & & M_1 : wide=2 & & M_2 : wide=2 & }\,. \]
 \end{tnmath}

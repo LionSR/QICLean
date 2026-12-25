@@ -45,20 +45,18 @@ has an orthogonal projection $P_\tau=Z^*\Pi_\tau Z$ as its compression, and
  \operatorname{Re}\langle\phi,P_\tau\phi\rangle
  \geq 1-\frac{\delta}{\tau}.
 \end{align*}
-The cutoff parameter is chosen after the normalized vector. Repeated
-terminal labels, zero tree weights, and $G=0$ are allowed.
 This is the mass estimate used in
 \cite[Section~8, lines~421--443]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
 \uses{thm:replica_metric_lifted_region_geometry,thm:replica_symmetric_band_label_preservation,thm:global_low_defect_gap_mass,thm:regional_low_defect_projection_global,def:global_replica_mean_hamiltonian}
-For intervals of a chain, the regions of one terminal label $j$ in the bands $0$ and $1$ are nested as in
+For intervals of a chain, the regions of one label $j$ in the bands $0$ and $1$ are
 \begin{tnmath}
     \[ \tn[lattice, gap=.8]{ Q_{j0} : region, blue, above \on (5,1)..(7,1) \\ Y_{j0} : region, orange, above \on (8,1)..(9,1) \\
     \wire (x,1), (x+1,1) \for x=1..13 \\ : point \for x=1..14 \\
     Q_{j1} : brace, below, ink \on (4,1)..(10,1) \\ Y_{j1} : brace, below, ink \on (11,1)..(12,1) }\,. \]
 \end{tnmath}
-The actual lifted regions satisfy the hypotheses of the label-preservation
+The lifted regions satisfy the hypotheses of the label-preservation
 theorem. Hence the same normalized vector $v$ has simultaneous symmetry
 and both original auxiliary labels. Apply the original gap estimate to
 $v$ for each $\tau>0$. The equality $v=Z\phi$ identifies its projection
