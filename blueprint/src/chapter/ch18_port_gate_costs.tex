@@ -474,10 +474,7 @@ where the ports are drawn next to each other.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    Since $q(q-1)$ is even for every $q\in\N$, $2\lfloor q(q-1)/2\rfloor = q(q-1)$. Each
-    remaining identity and inequality follows directly from integer arithmetic on $q\ge 1$
-    (respectively $q\ge 2$ and $T\ge 1$), since $q(q-1) = q^2-q < q^2$, $q^2-q+2q = q^2+q$, and
-    $q^2+q < 2q^2$ whenever $q\ge 2$.
+    The product $q(q-1)$ is even, $q(q-1)=q^2-q$, and $q<q^2$ for $q\ge2$.
 \end{proof}
 
 \begin{definition}[Port-ring cells and reversible permutation circuit pairs]
@@ -539,17 +536,16 @@ where the ports are drawn next to each other.
 \begin{proof}\leanok
     \uses{lem:protocols_perm_layer, def:circuits_adjoint, thm:circuits_composition,
         thm:circuits_cost_subadditive, thm:protocols_dilation}
-    The cell membership, cost, disjointness, single-layer gate-count, and wire-dimension
-    identities follow directly from the definitions of the port-ring geometry and circuits. The
-    empty circuit realizes the identity permutation; sequential composition composes forward
-    circuits in order and inverse circuits in reverse order, adding depth and gate-count bounds by
-    Theorem~\ref{thm:circuits_cost_subadditive} and multiplying permutation operators via
-    $P_{\pi_2}P_{\pi_1}=P_{\pi_2\pi_1}$. Any single unitary layer with unique Kraus operator
-    $P_\pi$ pairs with its adjoint layer (Definition~\ref{def:circuits_adjoint}) to give a
-    reversible permutation circuit pair; applying Lemma~\ref{lem:protocols_perm_layer} to all
-    whole-site cells realizes every sitewise wire permutation at cost $0$. Finally, because $F$
-    and $B$ are unbranched unitary circuits bounded by $d$ on all wires,
-    Theorem~\ref{thm:protocols_dilation} yields unitary dilations for every $D$.
+    Part~(1) is read off the definitions. The
+    empty circuit realizes the identity permutation. Forward
+    circuits compose in order and inverse circuits in reverse order, with
+    $P_{\pi_2}P_{\pi_1}=P_{\pi_2\pi_1}$, and the bounds add by
+    Theorem~\ref{thm:circuits_cost_subadditive}. A unitary layer with the Kraus operator
+    $P_\pi$ pairs with its adjoint layer (Definition~\ref{def:circuits_adjoint}), and
+    Lemma~\ref{lem:protocols_perm_layer} on all
+    whole-site cells realizes every sitewise wire permutation at cost $0$. Finally, $F$
+    and $B$ are unbranched unitary circuits bounded by $d$ on all wires, so
+    Theorem~\ref{thm:protocols_dilation} gives unitary dilations for every $D$.
 \end{proof}
 
 \begin{definition}[Data and scratch wires, block coordinates, and slot embeddings]
@@ -690,15 +686,13 @@ where the ports are drawn next to each other.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:protocols_encoding, def:hastings_site_permutation, lem:qccc_port_zero_encode_identities}
-    The permutation-operator and reindexing identities follow by direct entrywise evaluation using
-    the definition of $P_\pi$ and basis inclusions (Lemma~\ref{lem:protocols_encoding}); closure
-    of unitarity off $D$ under circuit composition follows by structural induction on the first
-    circuit. For spectator lifting, $(K_i\otimes I)^\dagger(K_i\otimes I)=(K_i^\dagger K_i)\otimes I$
-    preserves completeness and unitarity, and extracting a block family of a layer uses either the
-    cell gate directly or reindexing of a single-site family. Finally, the matrix-entry formula
-    for the spectator-lifted cell channel follows by expanding the Kronecker product with the
-    identity on the spectator wires, where the spectator input configurations vanish identically
-    because every spectator wire originates from a non-port wire
+    The identities of part~(1) are checked entry by entry with the definition of $P_\pi$ and of the
+    basis inclusions (Lemma~\ref{lem:protocols_encoding}); unitarity off $D$ passes to compositions by
+    induction on the first circuit. Part~(2) is
+    $(K_i\otimes I)^\dagger(K_i\otimes I)=(K_i^\dagger K_i)\otimes I$; a block family of a layer
+    is a cell gate or a relabelled single-site family. For part~(3), expand the Kronecker
+    product with the identity on the spectator wires, which are all $0$ at the input
+    because every spectator wire comes from a non-port wire
     (Lemma~\ref{lem:qccc_port_zero_encode_identities}).
 \end{proof}
 
@@ -773,13 +767,13 @@ where the ports are drawn next to each other.
     $q\lvert C\rvert$ port gates in both cases) to shuttle all $q$ data registers from the right
     boundary of each $b\in C$ onto the scratch wires at the left boundary of block $b+1$.
 
-    At each host site, all active registers of a one- or two-block gate now reside inside a single
-    zero-cost whole-site cell, alongside spectator wires that remain initialized to $\ket{0}$.
+    All registers of a one- or two-block gate now lie in one
+    zero-cost whole-site cell, beside spectator wires in the state $\ket{0}$.
     Tensoring each block channel with the identity on the spectator wires
     (Lemma~\ref{lem:port_unblock_gate_encoding}) preserves trace preservation, unitarity, wire
     dimension $d$, and unitarity off $D$ (since $D$ meets every whole-site cell), at zero depth
-    and zero port gate count. Applying the exact inverse routing circuit restores all registers to
-    their original port wires, doubling the routing depth and gate count:
+    and zero port gate count. The inverse routing circuit restores all registers to
+    their original port wires and doubles the routing depth and gate count:
     $2\cdot q(q-1)/2 = q(q-1)$ for one-block gates (with $\lvert A\rvert=1$) and one-block layers
     (with $\lvert A\rvert=M$), and $q(q-1)+2q = q^2+q$ depth with gate count
     $2(q(q-1)+q) = 2q^2$ for a single two-block gate (with $\lvert A\rvert\le 2$,
@@ -1392,13 +1386,11 @@ where the ports are drawn next to each other.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:protocols_port_code, lem:protocols_encoding}
-    All three parts follow directly from the definition of $\iota_{\mathrm{port},0}$ and the
-    basis-inclusion identities of Lemma~\ref{lem:protocols_encoding}: evaluating
-    $J_{\iota_{\mathrm{port},0}} A J_{\iota_{\mathrm{port},0}}^\dagger$ entrywise restricts to
-    configurations vanishing on non-port wires, when $W=2k+1$ with $k\in\N$ the configuration
-    embedding agrees pointwise with the composition of the sitewise port-wire embedding and the
-    block-configuration reindexing, and $\iota_{\mathrm{port},0}$ maps the all-zero configuration
-    on $\Fin{N}$ to the all-zero configuration on $\Fin{N}\times\Fin{W}$.
+    The entries of $J_{\iota_{\mathrm{port},0}} A J_{\iota_{\mathrm{port},0}}^\dagger$ vanish off the
+    configurations that are $0$ on the non-port wires (Lemma~\ref{lem:protocols_encoding}). For
+    $W=2k+1$ the embedding is the sitewise port-wire embedding followed by the relabelling of
+    configurations, and $\iota_{\mathrm{port},0}$ maps the all-zero configuration
+    to the all-zero configuration.
 \end{proof}
 
 \begin{theorem}[Zero-overhead ring-to-port-ring lifting for $\mathrm{QCcc}$]
