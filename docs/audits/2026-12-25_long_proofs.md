@@ -38,7 +38,7 @@ A proof leaves the list when its statement changes or when a new general lemma a
   lemma, and the two sums over the matching are one identity.
 - `ManyBody/Hamiltonian/DisjointRegionalGround`: the ground energy bounds of the full and of the
   truncated Hamiltonian are one statement about clipped sums.
-- `ManyBody/Dynamics/CutPropagatorDecay` and `ManyBody/Hamiltonian/SpectralFlow/RapidDecayLocality`:
+- `ManyBody/Dynamics/CutPropagatorDecay` and `ManyBody/Hamiltonian/SpectralFlow/PowerDecayLocality`:
   the volume bound for a neighbourhood is a lemma, and the double sum over a neighbourhood and its
   complement uses the existing estimate. The rest of both proofs stays as it is, see below.
 - `ManyBody/Hamiltonian/Martingale/NachtergaeleLowerEndpoint`: the kernels and the sum of the local
@@ -106,7 +106,7 @@ A proof leaves the list when its statement changes or when a new general lemma a
   the system, and the cases of radius zero and of scale zero are separate because topological order
   is assumed only at distances at least one. The two steps that hold for general operators, the
   bound on a larger ball and the telescoping sum, are already lemmas.
-- `exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay`: three errors of different nature (the
+- `exists_norm_heisenbergAverage_sub_le_of_tail`: three errors of different nature (the
   removed terms, short times, long times) are each used once.
 - `exists_norm_propagator_sub_cut_le`: the crossing terms near and far from the boundary need
   different estimates, and the general localization is already a lemma.
@@ -224,7 +224,7 @@ A proof leaves the list when its statement changes or when a new general lemma a
 - `Martingale/NachtergaeleLowerEndpoint`: `not_unrestrictedNachtergaeleEstimate`
 - `NegativeFrequency`: `norm_commutator_gaussianNegativeFrequencyOperator_le`
 - `PatchClustering`: `exists_shifted_filter`, `norm_patch_entry_le`
-- `SpectralFlow/RapidDecayLocality`: `exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay`
+- `SpectralFlow/PowerDecayLocality`: `exists_norm_heisenbergAverage_sub_le_of_tail`
 - `Stability/BlockDecomposition`: `exists_local_block_decomposition`
 - `Stability/CommutingPauli`: `exists_compression_eq_smul_of_pauli`
 - `Stability/Continuity`: `exists_gap_of_transformation`
