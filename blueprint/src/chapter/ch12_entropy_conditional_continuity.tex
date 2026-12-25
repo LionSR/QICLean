@@ -93,20 +93,35 @@ Hermitian matrix $A$ with eigenvalues $\lambda_i$.
     \lean{Entropy.sum_conditionalEntropy_le, Entropy.conditionalEntropy_sum_le, Entropy.conditionalEntropy_mixture_mem_Icc}
     \leanok
     \uses{def:conditional_entropy}
-    For states $\tau_j$ on $D\otimes E$ and probability weights $p_j$,
-    \[
+    For finitely many positive semidefinite matrices $A_j$ on $D\otimes E$
+    of arbitrary traces, with sum $A=\sum_jA_j$,
+    \begin{align}
+      0\le S(D|E)_A-\sum_jS(D|E)_{A_j}
+        \le\sum_j\eta(\tr A_j)-\eta(\tr A).
+      \label{eq:conditional_entropy_mixture_unnormalized}
+    \end{align}
+    In particular, for states $\tau_j$ on $D\otimes E$ and probability
+    weights $p_j$,
+    \begin{align}
       0\le S(D|E)_{\sum_jp_j\tau_j}-\sum_jp_jS(D|E)_{\tau_j}\le H(p).
-    \]
+      \label{eq:conditional_entropy_mixture}
+    \end{align}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:ssa_unnormalized, thm:entropy_add_le}
     Strong subadditivity for the block-diagonal matrix
-    $\sum_jp_j\tau_j\otimes\lvert j\rangle\langle j\rvert$ on
+    $\sum_jA_j\otimes\lvert j\rangle\langle j\rvert$ on
     $D\otimes E\otimes J$ shows that conditioning on the register $J$
-    decreases the conditional entropy, which is the lower bound. The upper
-    bound combines the mixing bound for $S(DE)$ with concavity of $S(E)$; the
-    latter is the lower bound for a one-dimensional first system.
+    decreases the conditional entropy, which is the lower bound
+    in~(\ref{eq:conditional_entropy_mixture_unnormalized}). The upper
+    bound combines $S(A)\le\sum_jS(A_j)$ on $D\otimes E$ with the concavity
+    $\sum_j\bigl(S(B_j)-\eta(\tr B_j)\bigr)\le S(B)-\eta(\tr B)$ of the entropy
+    on $E$, where $B_j=\tr_DA_j$ and $B=\sum_jB_j$. The concavity is
+    subadditivity for $\sum_jB_j\otimes\lvert j\rangle\langle j\rvert$.
+    For $A_j=p_j\tau_j$ one has
+    $S(D|E)_{p_j\tau_j}=p_jS(D|E)_{\tau_j}$, $\tr A_j=p_j$ and $\eta(1)=0$,
+    which gives~(\ref{eq:conditional_entropy_mixture}).
 \end{proof}
 
 \begin{lemma}[Dimension bound for conditional entropy]
@@ -131,11 +146,14 @@ Hermitian matrix $A$ with eigenvalues $\lambda_i$.
     Let $\rho,\sigma$ be states on $D\otimes E$, put
     $\delta=\delta(\rho,\sigma)$ and $d_D=\dim D$, and let
     $h(u)=-u\log u-(1-u)\log(1-u)$. Then
-    \[
+    \begin{align}
       \lvert S(D|E)_\rho-S(D|E)_\sigma\rvert
-      \le2\delta\log d_D+(1+\delta)\,h\!\left(\frac{\delta}{1+\delta}\right)
-      \le4\sqrt\delta\,\log(e\,d_D).
-    \]
+      &\le2\delta\log d_D+(1+\delta)\,h\!\left(\frac{\delta}{1+\delta}\right),
+      \label{eq:conditional_entropy_continuity}\\
+      \lvert S(D|E)_\rho-S(D|E)_\sigma\rvert
+      &\le4\sqrt\delta\,\log(e\,d_D).
+      \label{eq:conditional_entropy_continuity_sqrt}
+    \end{align}
     Neither bound depends on the dimension of $E$.
 \end{theorem}
 
@@ -143,11 +161,11 @@ Hermitian matrix $A$ with eigenvalues $\lambda_i$.
     \uses{lem:trace_distance_jordan, lem:conditional_entropy_mixture,
       lem:conditional_entropy_dimension}
     Let $P,N$ be the positive and negative parts of $\rho-\sigma$; both have
-    trace $\delta$ and $\rho+N=\sigma+P$. The unnormalized mixture bounds
+    trace $\delta$ and $\rho+N=\sigma+P$. The bounds~(\ref{eq:conditional_entropy_mixture_unnormalized})
     applied to both decompositions of this matrix, together with
-    $\lvert S(D|E)_P\rvert,\lvert S(D|E)_N\rvert\le\delta\log d_D$, give the
-    first inequality in the form $2\delta\log d_D+\eta(\delta)-\eta(1+\delta)$,
-    which equals the stated one. For the second inequality,
+    $\lvert S(D|E)_P\rvert,\lvert S(D|E)_N\rvert\le\delta\log d_D$, give
+    (\ref{eq:conditional_entropy_continuity}) in the form $2\delta\log d_D+\eta(\delta)-\eta(1+\delta)$,
+    which equals the stated one. For~(\ref{eq:conditional_entropy_continuity_sqrt}),
     $\eta(\delta)-\eta(1+\delta)=\log(1+\delta)+\delta\log(1+1/\delta)
     \le4\sqrt\delta$ by $\log(1+x)\le2\sqrt x$, and $\delta\le\sqrt\delta$
     because $\delta\le1$.

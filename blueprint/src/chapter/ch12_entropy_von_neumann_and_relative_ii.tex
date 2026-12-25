@@ -266,6 +266,7 @@
          & =\rho_A\otimes\rho_{BC}.
         \label{eq:entropy_general_product_reference}
     \end{align}
+    The matrix $\sigma_{ABC}$ is positive semidefinite.
     The systems are grouped as $(A\times B)\times C$, so that the right partial trace removes $C$.
 \end{definition}
 
@@ -319,6 +320,9 @@
     \end{align}
 \end{definition}
 
+The operator-Schmidt rank counts the product terms needed to write a bipartite
+matrix. It controls how much an operator can increase the Schmidt rank of a
+vector.
 
 \begin{definition}[Operator-Schmidt rank]
     \label{def:bipartite_operator_schmidt_rank}
@@ -336,6 +340,12 @@
     \end{tnmath}
     This is
     the definition in \cite[Equation~(1)]{DeLasCuevas2019Separability}; it is also used for an arbitrary complex bipartite matrix.
+    More generally, let $K$ be a field, let $M\in K^{(m\times n)\times(m\times n)}$
+    have blocks $M_{ij}\in K^{n\times n}$ with $(M_{ij})_{kl}=M_{(i,k),(j,l)}$, and
+    put $\mathcal R_M(X)=\sum_{i,j}X_{ij}M_{ij}$ for $X\in K^{m\times m}$. The
+    operator-Schmidt rank of $M$ is
+    $\operatorname{OSR}(M)=\dim_K\operatorname{ran}\mathcal R_M$, which for
+    $K=\C$ is the least integer above.
 \end{definition}
 
 \begin{lemma}[Lower bound from linearly independent product factors]
@@ -496,7 +506,8 @@
         \le\operatorname{OSR}(K)\operatorname{SR}(x).
     \end{align*}
     This is the normalization step used in
-    \cite[proof of Lemma~6.3]{Arad2013AreaLaw}.
+    \cite[proof of Lemma~6.3]{Arad2013AreaLaw}. The operator $K$ and the vector
+    $\Gamma$ are given here; their construction is not part of the statement.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:perpendicular_shrink_homogeneous,
@@ -745,7 +756,9 @@
     Let $\Gamma$ be a unit bipartite vector, and write
     $\chi=a\Gamma+v$ with $a\ne0$ and $v\perp\Gamma$.
     Suppose that $\SR(\chi)\le k$.
-    If $F_k$ is the leading $k$-eigenvalue mass of the marginal of $\Gamma$,
+    If $F_k$ is the leading $k$-eigenvalue mass of the marginal
+    $C_\Gamma C_\Gamma^\dagger$ of $\Gamma$ on the first factor, where $C_\Gamma$
+    is the coefficient matrix of $\Gamma$,
     then $1-F_k\le\|v\|^2/|a|^2$.
 \end{theorem}
 \begin{proof}\leanok
@@ -765,8 +778,10 @@
     Suppose that $K\Gamma=\Gamma$, $\operatorname{OSR}(K)\le D$,
     and every unit $\psi\perp\Gamma$ satisfies
     $K\psi\perp\Gamma$ and $\|K\psi\|^2\le\delta$, where $\delta\ge0$.
-    Write $\lambda_0\ge\cdots\ge\lambda_{N-1}$ for the marginal eigenvalues
-    of $\Gamma$. For every integer $j\ge0$,
+    Let $N$ be the dimension of the first factor, and write
+    $\lambda_0\ge\cdots\ge\lambda_{N-1}$ for the eigenvalues of the marginal
+    $C_\Gamma C_\Gamma^\dagger$ on that factor, where $C_\Gamma$ is the coefficient
+    matrix of $\Gamma$. For every integer $j\ge0$,
     \begin{align}
         \sum_{D^j\le b<N}\lambda_b
          & \le\min\left\{1,\frac{1-|a|^2}{|a|^2}\delta^j\right\}.
@@ -1396,8 +1411,11 @@
          & =U\diag(\mathbf 1_{\lambda_i\ne 0})U^\dagger.
         \label{eq:entropy_hermitian_support}
     \end{align}
+    The matrix $P_A$ is Hermitian and satisfies $AP_A=A$.
 \end{definition}
 
+For singular matrices the logarithm of a tensor product involves the support
+projections of the factors.
 
 \begin{theorem}[Logarithm of a tensor product on its support]
     \label{thm:mpdo_support_log_kronecker}

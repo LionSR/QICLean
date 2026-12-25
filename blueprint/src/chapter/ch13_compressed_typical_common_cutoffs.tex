@@ -221,16 +221,19 @@ $Q=P_R^\lambda$. Then every vector $\psi$ satisfies
 \end{theorem}
 \begin{proof}
     \leanok
+    \uses{lem:gap_commuting_projection_union_bound}
 Nestedness makes the $C_j$ commute, and disjointness makes each $C_j$
 commute with $Q$. For $B_1\subseteq B_2$, with the remaining sites on the right,
 \begin{tnmath}
     \[ CQ\psi = \tn[up={B_1,B_2\setminus B_1,R,}]{ C_1 & | & | & | \\ C_2 : wide=2 & & | & | \\ | & | & Q & | \\ \psi : wide=4 & & & } = \tn{ | & | & Q & | \\ C_1 & | & | & | \\ C_2 : wide=2 & & | & | \\ \psi : wide=4 & & & }\,. \]
 \end{tnmath}
-For an orthogonal projection $P$,
-$\|Pv\|^2+\|(I-P)v\|^2=\|v\|^2$.
-Apply this identity successively. At each step the removed component is
-a commuting orthogonal projection of $(I-C_j)\psi$, so its norm is
-at most $\|(I-C_j)\psi\|$. Summing the losses gives the inequality.
+By Lemma~\ref{lem:gap_commuting_projection_union_bound},
+$C$ is a projection and $I-C\le\sum_j(I-C_j)$. Evaluating both sides at
+$Q\psi$ gives
+\[
+ \|Q\psi\|^2-\|CQ\psi\|^2\le\sum_{j=1}^m\|(I-C_j)Q\psi\|^2.
+\]
+Finally $\|(I-C_j)Q\psi\|=\|Q(I-C_j)\psi\|\le\|(I-C_j)\psi\|$.
 \end{proof}
 
 \begin{theorem}[Normalized symmetric common projection]

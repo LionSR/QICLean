@@ -71,8 +71,7 @@ theorem exists_supported_projected_relative_evolution (K : Finset V)
           ε * |t| := by
   obtain ⟨U, hU0, hU, hunit, huniq, hcompare⟩ :=
     MatrixEvolution.exists_unique_projected_unitary_solution_compare
-      (regionExpectationLM K) (fun _ hA ↦ isHermitian_regionExpectation hA)
-      norm_regionExpectation_le hH' hH
+      (regionExpectationLM K) (fun _ hA ↦ isHermitian_regionExpectation hA) hH' hH
   refine ⟨U, hU0, hU, hunit, ?_, huniq, hcompare⟩
   refine fun t ↦ mem_supportedOperators_iff_forall_commute.mpr fun B hB ↦ ?_
   exact (MatrixEvolution.commute_of_commute_generator B

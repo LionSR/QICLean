@@ -1,22 +1,12 @@
-%% =========================================================
-%% Supplement: entropy corollaries in the trivial-middle case
-%% =========================================================
-%%
-%% Source: [Wolf2012QChannels], see also Chapter~\ref{ch:entropy}.
-
 \section{Trivial-factor corollaries}
 
-The partial traces and the von~Neumann entropy are those of Chapter~\ref{ch:entropy}.
+The partial traces of a tripartite matrix preserve the trace, and a state on a
+one-dimensional space has entropy zero. Together with strong subadditivity these
+facts give subadditivity (Theorem~\ref{thm:entropy_subadditivity_trivial_B}).
 
 \begin{tntensors}
     \tndeclare{\rho_{ABC}}{gate, green, wide=3}
 \end{tntensors}
-
-%% The A-, C-, and AC-partial-trace identities are stated as a
-%% complete set of standard results. The AC variant is the one
-%% consumed downstream (subadditivity from SSA with trivial middle
-%% B in StrongSubadditivity.lean).
-
 
 \begin{theorem}[Partial trace over $A$ preserves the full trace]
     \label{thm:trace_tracea_abc}
@@ -27,14 +17,12 @@ The partial traces and the von~Neumann entropy are those of Chapter~\ref{ch:entr
     $\tr(\rho_{ABC})=\tr(\tr_A(\rho_{ABC}))$.
 \end{theorem}
 
-%% Stated for completeness; the AC variant is the one consumed downstream.
 \begin{proof}\leanok
     The order in which the lines are closed does not matter:
     \begin{tnmath}
         \[ \tr\Biggl( \tn[trace=y_1]{ \rho_{ABC} & & } \Biggr) = \tn[trace=y]{ \rho_{ABC} & & }\,. \]
     \end{tnmath}
 \end{proof}
-
 
 \begin{theorem}[Partial trace over $C$ preserves the full trace]
     \label{thm:trace_tracec_abc}
@@ -45,13 +33,11 @@ The partial traces and the von~Neumann entropy are those of Chapter~\ref{ch:entr
     $\tr(\rho_{ABC})=\tr(\tr_C(\rho_{ABC}))$.
 \end{theorem}
 
-%% Stated for completeness; the AC variant is the one consumed downstream.
 \begin{proof}\leanok
     \begin{tnmath}
         \[ \tr\Biggl( \tn[trace=y_3]{ \rho_{ABC} & & } \Biggr) = \tn[trace=y]{ \rho_{ABC} & & }\,. \]
     \end{tnmath}
 \end{proof}
-
 
 \begin{theorem}[Partial trace over $AC$ preserves the full trace]
     \label{thm:trace_traceac_abc}
@@ -62,14 +48,11 @@ The partial traces and the von~Neumann entropy are those of Chapter~\ref{ch:entr
     $\tr(\rho_{ABC})=\tr(\tr_{AC}(\rho_{ABC}))$.
 \end{theorem}
 
-%% This lemma is used in StrongSubadditivity.lean to derive
-%% subadditivity from SSA with trivial middle subsystem B.
 \begin{proof}\leanok
     \begin{tnmath}
         \[ \tr\Biggl( \tn[trace=y_{1,3}]{ \rho_{ABC} & & } \Biggr) = \tn[trace=y]{ \rho_{ABC} & & }\,. \]
     \end{tnmath}
 \end{proof}
-
 
 \begin{theorem}[Entropy vanishes in dimension $1$]
     \label{thm:entropy_fin_one_zero}
@@ -80,8 +63,6 @@ The partial traces and the von~Neumann entropy are those of Chapter~\ref{ch:entr
     $S(\rho)=0$.
 \end{theorem}
 
-%% This lemma is used in StrongSubadditivity.lean (together with
-%% trace_eq_trace_traceAC_ABC) to derive subadditivity from SSA.
 \begin{proof}\leanok
     The unique eigenvalue is the trace, $1$, and
     $-1\cdot\log 1=0$.

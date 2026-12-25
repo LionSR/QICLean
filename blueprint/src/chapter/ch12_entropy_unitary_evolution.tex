@@ -368,9 +368,8 @@ norm. The map $P$ below is complex linear; it need not be idempotent.
     \lean{MatrixEvolution.exists_unique_projected_unitary_solution}
     \leanok
     \uses{def:projected_generator}
-    Let $P:\mathcal M\to\mathcal M$ be complex linear, preserve
-    Hermitian matrices, and satisfy $\|P(X)\|\le\|X\|$ for every
-    $X\in\mathcal M$. For every pair of Hermitian matrices
+    Let $P:\mathcal M\to\mathcal M$ be complex linear and preserve
+    Hermitian matrices. For every pair of Hermitian matrices
     $H,B\in\mathcal M$, there is a differentiable path
     $U:\R\to\mathcal M$ with $U(0)=I$ such that, for every $t\in\R$,
     \begin{align}
@@ -384,14 +383,14 @@ norm. The map $P$ below is complex linear; it need not be idempotent.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:projected_generator_smooth,
-        thm:projected_generator_hermitian, thm:projected_generator_bound,
-        thm:unitary_evolution_unique}
-    Theorems~\ref{thm:projected_generator_smooth},
-    \ref{thm:projected_generator_hermitian}, and
-    \ref{thm:projected_generator_bound} give continuous differentiability,
-    pointwise Hermiticity, and the uniform bound $\|B\|$ for
-    $G_{P,H,B}$. Apply Theorem~\ref{thm:unitary_evolution_unique} with
-    $M=\|B\|$.
+        thm:projected_generator_hermitian, thm:unitary_evolution_unique}
+    Theorems~\ref{thm:projected_generator_smooth} and
+    \ref{thm:projected_generator_hermitian} give continuous
+    differentiability and pointwise Hermiticity of $G_{P,H,B}$. A linear map
+    on a finite-dimensional space is bounded, so there is $c\ge0$ with
+    $\|P(X)\|\le c\|X\|$ for all $X$. Since $e^{\pm itH}$ are unitary,
+    $\|G_{P,H,B}(t)\|\le c\|B\|$ for every $t$.
+    Apply Theorem~\ref{thm:unitary_evolution_unique} with $M=c\|B\|$.
 \end{proof}
 
 \begin{theorem}[Generator of the explicit interaction-picture product]
@@ -423,9 +422,8 @@ norm. The map $P$ below is complex linear; it need not be idempotent.
     \lean{MatrixEvolution.exists_unique_projected_unitary_solution_compare}
     \leanok
     \uses{def:projected_generator}
-    Let $P:\mathcal M\to\mathcal M$ be complex linear, preserve
-    Hermitian matrices, and satisfy $\|P(X)\|\le\|X\|$ for every
-    $X\in\mathcal M$. For every pair of Hermitian matrices
+    Let $P:\mathcal M\to\mathcal M$ be complex linear and preserve
+    Hermitian matrices. For every pair of Hermitian matrices
     $H^{\prime},H\in\mathcal M$, put
     \begin{align}
         V(t)&=e^{itH^{\prime}}e^{-itH},
@@ -475,7 +473,7 @@ norm. The map $P$ below is complex linear; it need not be idempotent.
     \lean{MatrixEvolution.hasDerivAt_ordered_prod_of_commute}
     \leanok
     Let $U_1,\dots,U_m$ be paths of matrices with $U_j'(t)=iG_j(t)U_j(t)$ at a
-    time $t$, and suppose $U_j(t)$ commutes with $G_k(t)$ whenever $j\neq k$.
+    time $t$, and suppose $U_j(t)$ commutes with $G_k(t)$ whenever $j<k$.
     Then the ordered product $U_1\cdots U_m$ has derivative
     $i\bigl(\sum_jG_j(t)\bigr)U_1(t)\cdots U_m(t)$ at $t$.
 \end{theorem}

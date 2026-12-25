@@ -298,7 +298,7 @@ $\tau_h(T)=\exp(-T^2/(2h))$ for $h>0$, and $\tau_0(T)=1$.
         \label{eq:gaussian_commutator_series}
     \end{align}
     The series converges in operator norm. For $h=q/\Delta E^2$ this is
-    the expansion in \cite{Hastings2006Solving}, source lines 1005--1009,
+    the expansion in \cite{Hastings2006Solving},
     with variance power $r$ at commutator order $2r$
     \cite{gap:hastings05_gaussian_series_coefficients}.
 \end{theorem}
@@ -326,8 +326,8 @@ $\tau_h(T)=\exp(-T^2/(2h))$ for $h>0$, and $\tau_0(T)=1$.
         K-\mathcal E I&\ge\Delta(I-\ketbra{\Omega}{\Omega}).
         \label{eq:gaussian_lower_gap}
     \end{align}
-    For an orthonormal eigenbasis $Ku_k=\lambda_ku_k$, each $k$
-    satisfies one of the following alternatives:
+    Fix an orthonormal eigenbasis $Ku_k=\lambda_ku_k$ supplied by the
+    spectral theorem. Each $k$ satisfies one of the following alternatives:
     \begin{align}
         \lambda_k&=\mathcal E, &
         u_k&=\langle\Omega,u_k\rangle\Omega;
@@ -501,8 +501,9 @@ $z$ is a purity and is therefore real and nonnegative. Hermiticity of $W$ alone 
     Split $M_h^T\Psi-z\Phi=(M_h\Psi-z\Phi)+(M_h^T-M_h)\Psi$.
     The triangle inequality, $\|\Psi\|=1$, and
     (\ref{eq:gaussian_truncation_error}) bound the two terms by
-    $q_h\|W\|$ and $\tau_h(T)\|W\|\le2\tau_h(T)\|W\|$; the factor $2$ is the
-    tail constant of the source passage.
+    $q_h\|W\|$ and $\tau_h(T)\|W\|\le2\tau_h(T)\|W\|$; the factor $2$ is
+    not needed here and is kept to match the constant
+    of~\cite{OpenAI2026PolynomialPEPS}.
 \end{proof}
 
 \begin{theorem}[Two-sided estimate after time truncation]

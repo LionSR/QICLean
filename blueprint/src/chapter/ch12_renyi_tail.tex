@@ -119,18 +119,26 @@
     \leanok
     \uses{thm:matrix_renyi_tail}
     Let $\rho$ be a density matrix ($\rho\ge0$, $\operatorname{tr}\rho=1$)
-    with $S_\alpha(\rho)\le B$ for some $0<\alpha<1$. For every positive
-    integer $D$, the Ky Fan $D$-norm satisfies
+    and let $0<\alpha<1$. For every positive integer $D$ and every
+    real $\varepsilon>0$,
     \begin{align}
-        1-\|\rho\|_{(D)}
-        \le\left(\frac{(1-\alpha)e^B}{D}\right)^{(1-\alpha)/\alpha}.
-        \notag
+        S_\alpha(\rho)\le\log\frac{D}{1-\alpha}
+        +\frac{\alpha}{1-\alpha}\log\varepsilon
+        \quad\Longrightarrow\quad
+        1-\|\rho\|_{(D)}\le\varepsilon,
+        \label{eq:ky_fan_tail_from_renyi}
     \end{align}
+    where $\|\cdot\|_{(D)}$ is the Ky Fan $D$-norm. Equivalently, if
+    $S_\alpha(\rho)\le B$, then
+    $1-\|\rho\|_{(D)}\le\bigl((1-\alpha)e^B/D\bigr)^{(1-\alpha)/\alpha}$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:matrix_renyi_tail}
     Since $\rho$ has trace one, $1-\|\rho\|_{(D)}$ is the tail sum of its
-    ordered eigenvalues beyond $D$. Monotonicity of the right-hand side of
-    Theorem~\ref{thm:matrix_renyi_tail} in $S_\alpha(\rho)\le B$ yields the
-    estimate.
+    ordered eigenvalues beyond $D$. The right-hand side
+    of~(\ref{eq:matrix_renyi_tail}) increases with $S_\alpha(\rho)$, and it
+    equals $\varepsilon$ when $S_\alpha(\rho)$ equals the bound
+    in~(\ref{eq:ky_fan_tail_from_renyi}). The second form is the case
+    $\varepsilon=\bigl((1-\alpha)e^B/D\bigr)^{(1-\alpha)/\alpha}$, for which
+    that bound is $B$.
 \end{proof}

@@ -34,7 +34,7 @@
   Apply the identity for the finite-group average.
 \end{proof}
 
-\begin{theorem}[The actual projection in symmetric coordinates]
+\begin{theorem}[The projection in symmetric coordinates]
   \label{thm:compressed_actual_low_defect_projection}
   \lean{TensorPower.isStarProjection_compressed_replicaLowDefectProjection}
   \leanok
@@ -51,7 +51,7 @@
   $(U^*PU)ZZ^*=U^*PU$. Apply the contained-projection compression identity.
 \end{proof}
 
-\begin{theorem}[The actual rough inverse compression and lower bound]
+\begin{theorem}[The rough inverse compression and lower bound]
   \label{thm:actual_low_defect_rough_lower_bound}
   \lean{Matrix.exists_replicaLowDefectProjection_rough_lower_pin}
   \leanok
@@ -71,7 +71,7 @@
     b_k&=(k+1)e^{kh(\tau)}(k+2)^{C+D}
       \exp\bigl(-2tk(2S_0-\tau d-3h(\tau))+2t\varepsilon\bigr).
   \end{align}
-  Let $P$ be the actual projection from the preceding theorem and
+  Let $P$ be the projection from the preceding theorem and
   let $U$ be the five-factor grouping unitary. Then
   $P(UA_k^{-1}U^*)P\leq b_kP$ and $b_k^{-1}U^*PU\leq A_k$. For every finite rectangular $Z$ with
   $ZZ^*=S$, the matrix $P_Z=Z^*U^*PUZ$ is an orthogonal projection and
@@ -87,11 +87,11 @@
   is its inverse after changing coordinates. Every vector in the range of
   $P$ satisfies the original symmetry and the two label equations. Apply
   Theorem~\ref{thm:actual_component_inverse_rough_uniform} to each of its
-  actual excitation components. The excitation compression inequality bounds
+  excitation components. The excitation compression inequality bounds
   the sum by the number of retained subsets, at most $(k+1)e^{kh(\tau)}$,
   which gives $P(UA_k^{-1}U^*)P\leq b_kP$.
 
   Since $b_k>0$, the fixed-coordinate lower bound applies, first with the
   identity matrix and then with $Z$. The compressed projection property
-  follows from the actual symmetry and label projection identities.
+  follows from the symmetry and label projection identities.
 \end{proof}

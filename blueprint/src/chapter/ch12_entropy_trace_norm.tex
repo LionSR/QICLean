@@ -3048,14 +3048,16 @@ In the pictures of this chapter time runs upwards, a tensor product stands side 
     \label{thm:matrix_tensor_upper_scales}
     \lean{Matrix.PosSemidef.isLeast_upperScale_kronecker,
         Matrix.PosSemidef.norm_supportInvSqrt_kronecker,
+        SemidefiniteProgram.HermitianMatrix.projectiveEDist_reindex_kronecker,
         SemidefiniteProgram.HermitianMatrix.projectiveEDist_reindex_kronecker_of_posDef}
     \leanok
     \uses{def:matrix_upper_order_scale,def:extended_projective_distance}
     For nonzero positive semidefinite $A,B$ and positive definite $C,D$,
     the least scale of $A\otimes B$ relative to $C\otimes D$ is the product
-    of the two least scales. Consequently Hilbert distances add on
-    Kronecker products of positive definite pairs, even after reindexing
-    the product coordinates.
+    of the two least scales. Hilbert distances add on Kronecker products
+    of nonzero positive semidefinite matrices, singular ones included and
+    with infinite values allowed, even after reindexing the product
+    coordinates. This is \cite[Corollary~2]{ReebKastoryanoWolf2011Hilbert}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:matrix_upper_scale_rayleigh_witness,thm:psd_upper_scale_iff,
@@ -3083,7 +3085,13 @@ In the pictures of this chapter time runs upwards, a tensor product stands side 
         =\overline D_C(A,C)+\overline D_C(B,D).
     \]
     Reindexing preserves order comparisons and therefore leaves every
-    upper scale and projective distance unchanged.
+    upper scale and projective distance unchanged. For singular matrices
+    use the lower ratios instead. If $t$ and $t'$ exceed the lower ratios
+    of $(A,C)$ and $(B,D)$, choose $x,y$ with
+    $\langle x,Ax\rangle<t\langle x,Cx\rangle$ and
+    $\langle y,By\rangle<t'\langle y,Dy\rangle$. The vector $x\otimes y$ then
+    shows that the lower ratio of the products is at most $tt'$. The
+    reverse inequality follows from positivity of Kronecker products.
 \end{proof}
 
 \begin{definition}[Parallel POVM and readout projective diameter]

@@ -125,16 +125,16 @@ Definition~\ref{def:finite_product_regional_entropy}.
     $f\otimes g$ be their product on the sites $A\sqcup B$. Write $\rho^f_R$ for the
     reduction of $f$ to $R$. For $R\subseteq A$ and $T\subseteq B$, identifying a
     configuration of $R\sqcup T$ with a pair of configurations of $R$ and of $T$,
-    \[
+    \begin{align*}
         \rho^{f\otimes g}_{R\sqcup T}=\rho^f_R\otimes\rho^g_T,\qquad
         \lVert f\otimes g\rVert=\lVert f\rVert\,\lVert g\rVert .
-    \]
+    \end{align*}
     For unit vectors $f$ and $g$,
-    \[
+    \begin{align*}
         S_{f\otimes g}(R\sqcup T)=S_f(R)+S_g(T),\qquad
         I_{f\otimes g}(R:T')=I_f(R:T'),\qquad
         I_{f\otimes g}(T:R)=0
-    \]
+    \end{align*}
     for regions $R,T'\subseteq A$ and $T\subseteq B$
     \cite[Proposition~10.2]{OpenAI2026AreaLaw}.
 \end{theorem}
@@ -148,13 +148,13 @@ Definition~\ref{def:finite_product_regional_entropy}.
     The entropy of a Kronecker product of density matrices is the sum of their
     entropies, which gives the entropy identity. The empty region of a unit vector
     has entropy zero, so with $T=\emptyset$
-    \[
+    \begin{align*}
         I_{f\otimes g}(R:T')=S_f(R)+S_f(T')-S_f(R\cup T')=I_f(R:T'),
-    \]
+    \end{align*}
     and with $R\sqcup\emptyset$ and $\emptyset\sqcup T$
-    \[
+    \begin{align*}
         I_{f\otimes g}(T:R)=S_g(T)+S_f(R)-\bigl(S_f(R)+S_g(T)\bigr)=0 .
-    \]
+    \end{align*}
 \end{proof}
 
 \begin{theorem}[The cores of the exchanged doubled vector are uncorrelated]

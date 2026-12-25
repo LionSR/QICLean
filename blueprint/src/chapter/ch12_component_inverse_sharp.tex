@@ -20,9 +20,9 @@ $d_Q,d_Y,d_V,d_C,d_R$. The bounds are the component estimates in
 
   For $j\in\{Q,Y,V\}$, let $p_{j,\ell}$ be the eigenvalues of $\rho_j$
   and define
-  \[
+  \begin{align*}
     M_j(v)=\sum_\ell p_{j,\ell}\exp(-v\log p_{j,\ell}),
-  \]
+  \end{align*}
   where a zero eigenvalue contributes zero.
   Suppose that $K,r\in\mathbb R$ satisfy
   $\log M_j(v)\leq vS_j+Kv^2$ for every $j$ and every $|v|\leq r$.
@@ -36,13 +36,13 @@ $d_Q,d_Y,d_V,d_C,d_R$. The bounds are the component estimates in
     \Lambda&=\frac{(d_Qd_C)^2+(d_Vd_R)^2+d_Q^2/2+d_V^2/2}{5}.
   \end{align}
   Then
-  \[
+  \begin{align*}
     \operatorname{Re}\operatorname{Tr}
       \bigl(\rho_g e^{a(D_C+D_R-D_{\mathrm{phys}})}\bigr)
     \leq \|w\|^2
       \exp\!\left[-ma(S_Q+S_V-S_Y)+25mKa^2
         +\Lambda\log(m+1)\right].
-  \]
+  \end{align*}
   This includes $w=0$ and $m=0$.
 \end{theorem}
 \begin{proof}\leanok
@@ -77,10 +77,10 @@ $d_Q,d_Y,d_V,d_C,d_R$. The bounds are the component estimates in
     L&=-2tm(S_Q+S_V-S_Y)+25mK(2t)^2+\Lambda\log(m+1).
   \end{align}
   Then
-  \[
+  \begin{align*}
     \operatorname{Re}\langle f,A^{-1}f\rangle
     \leq (k+2)^{C_0}\binom{k}{q}^{2t}e^{-2tb}e^L\|w\|^2.
-  \]
+  \end{align*}
   The vector $u$ and its component may be unnormalized or zero.
 \end{theorem}
 \begin{proof}\leanok

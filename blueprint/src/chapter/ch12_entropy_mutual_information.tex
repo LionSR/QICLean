@@ -14,30 +14,36 @@
 \end{definition}
 
 \begin{theorem}[Mutual information is non-negative]\label{thm:mutual_information_nonneg}
-    \lean{Entropy.mutualInformation_ssa_trivial_B_nonneg}
+    \lean{Entropy.mutualInformation_nonneg, Entropy.subadditivity}
     \leanok
-    \uses{def:mutual_information, thm:strong_subadditivity}
+    \uses{def:mutual_information, def:von_neumann_entropy}
     For any bipartite density matrix $\rho_{AB}$,
-    $I(A{:}B) \ge 0$.
+    $I(A{:}B) \ge 0$. Equivalently, the entropy is subadditive,
+    $S(\rho_{AB}) \le S(\rho_A) + S(\rho_B)$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:strong_subadditivity}
-    For a one-dimensional middle system $B$, strong subadditivity
-    $S(\rho_{ABC}) + S(\rho_B) \le S(\rho_{AB}) + S(\rho_{BC})$ (Theorem~\ref{thm:strong_subadditivity})
-    is $S(\rho_{AC}) \le S(\rho_A) + S(\rho_C)$, that is, $I(A{:}C) \ge 0$.
+    \uses{thm:entropy_subadditivity_trivial_B}
+    Regard $\rho_{AB}$ as a state on $A \otimes \C \otimes B$. Its
+    reductions to $A \otimes \C$ and $\C \otimes B$ are $\rho_A$ and
+    $\rho_B$, so Theorem~\ref{thm:entropy_subadditivity_trivial_B} gives
+    $S(\rho_{AB}) \le S(\rho_A) + S(\rho_B)$, which is $I(A{:}B) \ge 0$.
 \end{proof}
 
-\section{Entropy formulations}
+\section{Subadditivity as a case of strong subadditivity}
 
+When the middle system of a tripartite state is one-dimensional, strong
+subadditivity becomes subadditivity of the entropy of the two outer systems.
 
 \begin{theorem}[Subadditivity from trivial-middle SSA]\label{thm:entropy_subadditivity_trivial_B}
-    \lean{Entropy.subadditivity_ssa_trivial_B}
+    \lean{Entropy.subadditivity_ssa_trivial_B,
+        Entropy.mutualInformation_ssa_trivial_B_nonneg}
     \leanok
     \uses{def:von_neumann_entropy, def:traceA_ABC, def:traceC_ABC}
     For a tripartite density matrix $\rho_{ABC}$ with
     $\dim B = 1$, one has
-    $S(\rho_{ABC}) \le S(\rho_{AB}) + S(\rho_{BC})$.
+    $S(\rho_{ABC}) \le S(\rho_{AB}) + S(\rho_{BC})$, that is,
+    $S(\rho_{AB}) + S(\rho_{BC}) - S(\rho_{ABC}) \ge 0$.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -50,10 +56,10 @@
 
 \section{Mutual information: monotonicity and area-law bound}
 
-For matrix-product density operators, monotonicity gives $I_L \le I_{L+1}$
-    (arXiv:1606.00608, Proposition~C.1), and the area-law bound is the
-    one behind $I_L \le 4\log D$ (arXiv:1606.00608, cited from the Wolf area-law
-    bound).
+For matrix product density operators, monotonicity gives $I_L \le I_{L+1}$ for the
+mutual information $I_L$ of $L$ consecutive sites (arXiv:1606.00608, Proposition~C.1),
+and the bound by the logarithms of the two dimensions, which follows from
+$S(\rho) \le \log D$, enters the area law $I_L \le 4\log D$ of the same reference.
 
 \begin{theorem}[Entropy nonnegativity for finite index sets]
     \label{thm:entropy_nonneg_finite_index}

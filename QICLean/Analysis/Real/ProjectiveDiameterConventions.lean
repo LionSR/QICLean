@@ -92,4 +92,17 @@ theorem projectiveDiameterNonzeroInputs_ne_top_iff
     rw [← projectiveDiameter_eq_nonzeroInputs_of_ne_zero hs hT₀ hT hu hk]
     exact hd
 
+/-- **Monotonicity in the cones** (arXiv:1102.5170, Section 4). The projective diameter does not
+increase when the input cone is restricted to a subcone and the output cone is enlarged. -/
+theorem projectiveDiameterNonzeroInputs_le_of_le {C' : ProperCone ℝ E} {K' : ProperCone ℝ F}
+    (hs : (K : ConvexCone ℝ F).Salient) (hC : C' ≤ C) (hK : K' ≤ K) {T : E →ₗ[ℝ] F}
+    (hT : ∀ x ∈ C', T x ∈ K') :
+    C'.projectiveDiameterNonzeroInputs K T ≤ C.projectiveDiameterNonzeroInputs K T ∧
+      C'.projectiveDiameterNonzeroInputs K T ≤ C'.projectiveDiameterNonzeroInputs K' T :=
+  ⟨iSup_le fun ⟨_, hx, hx₀⟩ ↦ iSup_le fun ⟨_, hy, hy₀⟩ ↦
+      projectiveEDist_map_le_diameter_nonzero_inputs (hC hx) hx₀ (hC hy) hy₀,
+    iSup_le fun ⟨_, hx, hx₀⟩ ↦ iSup_le fun ⟨_, hy, hy₀⟩ ↦
+      (projectiveEDist_le_of_le hs hK (hT _ hx) (hT _ hy)).trans
+        (projectiveEDist_map_le_diameter_nonzero_inputs hx hx₀ hy hy₀)⟩
+
 end ProperCone
