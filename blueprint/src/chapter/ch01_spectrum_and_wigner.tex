@@ -575,6 +575,61 @@ $v$ is multiplied by a nonzero scalar.
     there are no rays.
 \end{proof}
 
+\begin{theorem}[Linear maps preserving pure states and orthogonality]
+    \label{thm:pure_state_preserver_classification}
+    \lean{Projectivization.exists_unitary_conj_or_transpose_of_map_pureStateMatrix}
+    \leanok
+    \uses{def:projective_pure_state_matrix}
+    Let $T:\MN{d}\to\MN{d}$ be a complex-linear map such that for every ray $p$
+    there is a ray $q$ with $T(P_p)=P_q$, and such that $P_pP_q=0$ implies
+    $T(P_p)T(P_q)=0$. Then there is a unitary $U$ such that either
+    $T(X)=UXU^\dagger$ for every $X$, or $T(X)=UX^{\mathsf T}U^\dagger$ for
+    every $X$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:projective_pure_state_bridge,
+      thm:linear_map_eq_of_eq_on_pure_state_matrix}
+    The spectral decomposition $A=\sum_i\lambda_iP_{p_i}$ of a Hermitian matrix
+    has mutually orthogonal terms, so $T(A^2)=T(A)^2$. Applying this to $A+B$
+    and extending linearly gives, for all matrices,
+    \begin{align}
+        T(AB+BA)=T(A)T(B)+T(B)T(A),
+    \end{align}
+    and since $ABC+CBA$ is a combination of iterated anticommutators,
+    \begin{align}
+        T(ABC+CBA)=T(A)T(B)T(C)+T(C)T(B)T(A).
+        \label{eq:pure_state_preserver_triple}
+    \end{align}
+    The map $T$ preserves the trace, because it does so on pure states.
+
+    Let $d\geq1$, let $E_{ij}$ be the matrix units, and let
+    $J=\sum_{i,j}E_{ij}$. Since $d^{-1}J$ is a pure state, $T(J)=ww^\dagger$ for
+    some $w\in\C^d$. Let $V$ be the matrix with columns $T(E_{ii})w$. Then
+    \begin{align}
+        VE_{ij}V^\dagger=T(E_{ii})T(J)T(E_{jj}).
+        \label{eq:pure_state_preserver_frame}
+    \end{align}
+    As $E_{ii}JE_{jj}=E_{ij}$, (\ref{eq:pure_state_preserver_triple}) gives
+    $VE_{ii}V^\dagger=T(E_{ii})$ and
+    $V(E_{ij}+E_{ji})V^\dagger=T(E_{ij}+E_{ji})$. The trace of
+    (\ref{eq:pure_state_preserver_frame}) with $i$ and $j$ exchanged is
+    $(V^\dagger V)_{ij}$; it is one for $i=j$ and zero for $i\neq j$, because
+    $T(E_{ii})T(E_{jj})=0$. So $V$ is unitary, and $S(X)=V^\dagger T(X)V$
+    respects anticommutators and fixes every $E_{ii}$ and every
+    $E_{ij}+E_{ji}$.
+
+    Let $i\neq j$ and $M=S(E_{ij})$. The relations
+    $M=E_{ii}M+ME_{ii}=E_{jj}M+ME_{jj}$ give $M=aE_{ij}+bE_{ji}$. From
+    $M^2=0$ follows $ab=0$, and the anticommutator of $M$ with
+    $S(E_{ji})=E_{ij}+E_{ji}-M$, which is $E_{ii}+E_{jj}$, gives $a+b=1$. So
+    $S(E_{ij})$ is $E_{ij}$ or $E_{ji}$. If $S(E_{ij})=E_{ij}$ for one pair,
+    then $S(E_{ji})=E_{ji}$, and for $k\neq i,j$ the anticommutator of $E_{ij}$
+    with $E_{jk}+E_{kj}$ gives $S(E_{ik})=E_{ik}$; hence $S$ fixes all matrix
+    units and is the identity. Otherwise $S(E_{ij})=E_{ji}$ for all pairs, and
+    $S$ is the transposition. The claim follows with $U=V$.
+\end{proof}
+
 \begin{theorem}[Projective Wigner rigidity]
     \label{thm:projective_wigner_rigidity}
     \lean{Projectivization.wigner_rigidity_fin}
@@ -590,31 +645,23 @@ $v$ is multiplied by a nonzero scalar.
 \end{theorem}
 
 \begin{proof}\leanok
-    For $d=0$ there are no rays, so let $d\geq1$. The rays $[e_i]$ of the
-    standard basis are mutually orthogonal, hence so are their images, and
-    there is a unitary $V$ with $f([e_i])=V\cdot[e_i]$ for all $i$. The map
-    $p\mapsto V^\dagger\cdot f(p)$ preserves transition probabilities and
-    fixes every $[e_i]$, so it preserves the moduli of the coordinates of
-    normalized representatives. It therefore sends $[e_0+e_i]$ to
-    $[e_0+c_ie_i]$ with $|c_i|=1$. With
-    $D=\operatorname{diag}(1,c_1,\ldots,c_{d-1})$,
-    the map $g(p)=D^\dagger V^\dagger\cdot f(p)$ also fixes every
-    $[e_0+e_i]$.
-
-    Comparing transition probabilities with $[e_0+e_i]$ shows that $g$
-    preserves $\operatorname{Re}(\overline{x_0}x_i)$ for normalized
-    representatives $x$. Hence $g$ fixes the rays $[e_0+e_i+e_j]$, then
-    the rays $[e_i+e_j]$, and so it preserves
-    $\operatorname{Re}(\overline{x_i}x_j)$ for all $i,j$. Since the moduli
-    are preserved as well, $\operatorname{Im}(\overline{x_i}x_j)$ is
-    preserved up to sign; in particular
-    $g([e_i+\mathrm{i}e_j])=[e_i\pm\mathrm{i}e_j]$. The sign is the same for
-    all pairs: the image $y$ of the vector $\sum_a(1+\mathrm{i}a)e_a$, all of
-    whose products $\overline{x_i}x_j$ with $i\ne j$ have nonzero imaginary
-    part, satisfies
-    $\overline{y_i}y_j\,\overline{y_j}y_k=|y_j|^2\,\overline{y_i}y_k$, and
-    this identity excludes mixed signs. So $g$ is the identity or the
-    coordinatewise conjugation on all rays, and $f(p)=VD\cdot g(p)$.
+    \uses{thm:projective_pure_state_bridge,
+      thm:linear_map_eq_of_eq_on_pure_state_matrix,
+      thm:pure_state_preserver_classification}
+    Suppose that $\sum_ic_iP_{p_i}=0$, and let $X=\sum_ic_iP_{f(p_i)}$. For every
+    ray $q$,
+    \begin{align}
+        \tr(XP_{f(q)})=\sum_ic_i\tr(P_{p_i}P_q)=0.
+    \end{align}
+    Since $X^\dagger$ is a combination of the matrices $P_{f(p_i)}$, this gives
+    $\tr(XX^\dagger)=0$ and $X=0$. The pure states span $\MN{d}$, so there is a
+    complex-linear map $T$ on $\MN{d}$ with $T(P_p)=P_{f(p)}$ for every ray $p$.
+    If $P_pP_q=0$, then $\tr(P_{f(p)}P_{f(q)})=0$, and the product of the two
+    positive matrices $P_{f(p)}$ and $P_{f(q)}$ vanishes. By
+    Theorem~\ref{thm:pure_state_preserver_classification} there is a unitary $U$
+    with $P_{f(p)}=UP_pU^\dagger=P_{U\cdot p}$ for all $p$, or
+    $P_{f(p)}=UP_p^{\mathsf T}U^\dagger=P_{U\cdot\overline p}$ for all $p$. A ray
+    is determined by its pure-state matrix.
 \end{proof}
 
 \begin{theorem}[Wigner's theorem]\label{thm:wigner}
@@ -672,41 +719,22 @@ $v$ is multiplied by a nonzero scalar.
 \begin{proof}\leanok
     \uses{thm:hermitian_set_spectrum_charpoly,
       thm:pure_state_matrix_of_hermitian_charpoly_eq,
-      thm:transition_probability_of_sum_charpoly,
       thm:projective_pure_state_bridge,
-      thm:projective_wigner_rigidity,
-      thm:linear_map_eq_of_eq_on_pure_state_matrix}
+      thm:pure_state_preserver_classification}
     The adjoint identity shows that $T(A)$ is Hermitian whenever $A$ is
     Hermitian. Hence Theorem~\ref{thm:hermitian_set_spectrum_charpoly} gives
     \begin{align}
         \chi_{T(A)}=\chi_A
     \end{align}
-    for every Hermitian $A$. For each projective ray $p$, recognize
-    $T(P_p)$ by its characteristic polynomial and choose a ray $f(p)$ such
-    that
+    for every Hermitian $A$. In particular every $T(P_p)$ is a pure state, and
+    $\tr(T(A)^2)=\tr(A^2)$ for every Hermitian $A$, since both sides are the sum
+    of the squares of the eigenvalues. For $A=P_p+P_q$ the latter says
     \begin{align}
-        P_{f(p)}=T(P_p).
+        \tr(T(P_p)T(P_q))=\tr(P_pP_q).
     \end{align}
-    For rays $p,q$, linearity and characteristic-polynomial preservation give
-    \begin{align}
-        \chi_{P_{f(p)}+P_{f(q)}}
-        =\chi_{T(P_p+P_q)}
-        =\chi_{P_p+P_q}.
-    \end{align}
-    Theorem~\ref{thm:transition_probability_of_sum_charpoly} therefore shows
-    that $f$ preserves transition probabilities. Projective Wigner rigidity
-    gives a unitary $U$ and either
-    \begin{align}
-        f(p)=U\cdot p
-    \end{align}
-    for every $p$, or
-    \begin{align}
-        f(p)=U\cdot\overline p
-    \end{align}
-    for every $p$. Thus $T$ agrees on every $P_p$ with, respectively,
-    $X\mapsto UXU^\dagger$ or $X\mapsto UX^{\mathsf T}U^\dagger$.
-    Pure-state extensionality gives the corresponding equality on all
-    matrices.
+    If $P_pP_q=0$, the product of the positive matrices $T(P_p)$ and $T(P_q)$
+    therefore vanishes, and
+    Theorem~\ref{thm:pure_state_preserver_classification} applies.
 \end{proof}
 
 \section{Numerical range of a complex matrix}

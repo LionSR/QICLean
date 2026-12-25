@@ -237,18 +237,14 @@ theorem exists_norm_propagator_sub_cut_le (Kg : ℝ) (kg : ℕ) (b₁ : ℝ) {c 
     have hsum : ∑ x ∈ graphNeighborhood G D m, ∑ y ∈ Zᶜ, F (G.edist x y) ≤
         D.card * (|Kg| * ((m : ℝ) + 1) ^ (kg + 1)) *
           (2 * |Kg| * Real.exp (-(c * (m : ℝ) ^ α))) := by
-      refine (Finset.sum_le_card_nsmul _ _ (2 * |Kg| * Real.exp (-(c * (m : ℝ) ^ α)))
-        fun x hx ↦ sum_stretchedDecayFunction_le_exp hc0 hα.le hG x fun y hy ↦ ?_).trans ?_
-      · by_contra hlt
-        refine Finset.mem_compl.mp hy (hDZ (graphNeighborhood_mono G D hml ?_))
-        exact graphBall_subset_graphNeighborhood_add hx m (mem_graphBall.mpr (not_le.mp hlt).le)
-      · rw [nsmul_eq_mul]
-        gcongr
-        calc ((graphNeighborhood G D m).card : ℝ) ≤ ∑ x ∈ D, ((graphBall G x m).card : ℝ) := by
-              exact_mod_cast Finset.card_biUnion_le
-          _ ≤ D.card • (|Kg| * ((m : ℝ) + 1) ^ (kg + 1)) := Finset.sum_le_card_nsmul _ _ _
-              fun x _ ↦ card_graphBall_le_of_card_sphere_le hG x m
-          _ = _ := nsmul_eq_mul _ _
+      have hsub : Zᶜ ⊆ (graphNeighborhood G (graphNeighborhood G D m) m)ᶜ :=
+        Finset.compl_subset_compl.mpr (graphNeighborhood_graphNeighborhood_subset.trans
+          ((graphNeighborhood_mono G D hml).trans hDZ))
+      refine (Finset.sum_le_sum fun x _ ↦ Finset.sum_le_sum_of_subset_of_nonneg hsub
+        fun y _ _ ↦ hFnn _).trans
+        ((sum_stretchedDecayFunction_neighborhood_le hc0 hα.le hG _ m).trans ?_)
+      gcongr
+      exact card_graphNeighborhood_le_of_card_sphere_le hG D m
     calc _ ≤ 2 * (2 * b * Real.exp (2 * b₁ * C₀)) * (|b₁| * 1 *
           (D.card * (|Kg| * ((m : ℝ) + 1) ^ (kg + 1)) *
             (2 * |Kg| * Real.exp (-(c * (m : ℝ) ^ α))))) := by
