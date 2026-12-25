@@ -46,8 +46,8 @@ The proofs are written from the paper and the standard theory; no Lean source wa
 ## Main declarations
 
 * `Partition.orthant d` — Lebesgue measure on the positive orthant.
-* `Partition.integral_monomial`, `Partition.integral_monomial_mul_rpow_sum` — orthMono
-  integrals.
+* `Partition.integral_monomial`, `Partition.integral_monomial_mul_rpow_sum` — integrals of
+  the monomials `∏_i x_i^{u_i} e^{-b x_i}`.
 * `Partition.alternant_shiftedPart_zero` — `a_δ(y) = ε_d V(y)` with `ε_d = ±1`.
 * `Partition.integral_alternant_mul_alternant` — **the gamma integral**.
 -/
@@ -74,7 +74,7 @@ theorem ae_orthant_pos : ∀ᵐ x ∂(orthant d), ∀ i, 0 < x i := by
   intro i
   exact Measure.tendsto_eval_ae_ae.eventually (ae_restrict_mem measurableSet_Ioi)
 
-/-- The orthMono `∏_i x_i^{u_i} e^{-b x_i}`. -/
+/-- The monomial `∏_i x_i^{u_i} e^{-b x_i}` on the positive orthant. -/
 noncomputable def orthMono (u : Fin d → ℝ) (b : ℝ) (x : Fin d → ℝ) : ℝ :=
   ∏ i, x i ^ u i * exp (-b * x i)
 
