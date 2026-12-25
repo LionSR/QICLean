@@ -436,11 +436,11 @@ $\mathcal H_X=0$ and the statements below hold trivially.
     $p_1,\dots,p_n$ on $\C^d$.
 \end{lemma}
 \begin{proof}\leanok
-    The matrix units span all operators, so $f(E_{\sigma\tau})\neq0$ for some
-    configurations $\sigma,\tau$, and $E_{\sigma\tau}=\bigotimes_iE_{\sigma_i\tau_i}$.
-    The map $(p_i)_i\mapsto f(\bigotimes_ip_i)$ is multilinear. Replace the factors one
-    site at a time: writing $p_i=H+\mathrm iK$ with $H$ and $K$ Hermitian, the value is
-    $f(\dots H\dots)+\mathrm if(\dots K\dots)\neq0$, so one of the two terms is nonzero.
+    The Hermitian matrices span the matrices on $\C^d$, so they contain a basis
+    $(b_k)_k$. Suppose that $f$ vanishes at every product of Hermitian matrices. The map
+    $(p_i)_i\mapsto f(\bigotimes_ip_i)$ is multilinear and vanishes whenever every $p_i$
+    is one of the $b_k$, so it is zero. Since the product operators span all
+    operators, $f=0$.
 \end{proof}
 
 \begin{lemma}[Product operators across a cut and intertwined placements]
