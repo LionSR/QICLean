@@ -43,7 +43,9 @@
 
 \begin{proof}
     \leanok
-    $tL$ and $sL$ commute.
+    Since $(t \cdot L)$ commutes with $(s \cdot L)$, this follows from
+    the exponential addition formula for commuting elements in a
+    Banach algebra.
 \end{proof}
 
 \begin{theorem}[Exponential semigroup at time $0$]
@@ -66,7 +68,8 @@
 
 \begin{proof}
     \leanok
-    The exponential series converges uniformly on bounded sets.
+    The exponential is analytic (convergence radius $= \infty$), hence
+    continuous.
 \end{proof}
 
 \begin{theorem}[Derivative of the exponential semigroup]\label{thm:hasDerivAt_expSemigroupCLM_ch12}
@@ -79,7 +82,9 @@
 
 \begin{proof}
     \leanok
-    Differentiate the exponential series term by term.
+    Apply the chain rule to the composition
+    $\R \xrightarrow{t \mapsto t \cdot L} \End(\MN{D})
+        \xrightarrow{\exp} \End(\MN{D})$.
 \end{proof}
 
 \begin{theorem}[Derivative at the origin]
@@ -103,7 +108,9 @@
 
 \begin{proof}
     \leanok
-    $L$ and $L'$ are the right derivatives of the same function at $t=0$.
+    Both semigroups agree on $[0,\infty)$, so their derivatives within
+    $[0,\infty)$ at $t=0$ agree.
+    Since $[0,\infty)$ has unique differentials at~$0$, $L = L'$.
 \end{proof}
 
 \begin{theorem}[The norm does not enter the exponential]
@@ -130,8 +137,9 @@
 
 \begin{proof}
     \leanok
-    Evaluate Theorem~\ref{thm:hasDerivAt_expSemigroupCLM_ch12} at $X$; $L$
-    commutes with $e^{tL}$.
+    Evaluate the derivative of the continuous-linear-map semigroup at $X$
+    and transport the statement through
+    Theorem~\ref{thm:expSemigroup_toCLM_ch12}.
 \end{proof}
 
 \begin{theorem}[Linear-map exponential semigroup at time $0$]
@@ -143,7 +151,7 @@
 
 \begin{proof}
     \leanok
-    This is Theorem~\ref{thm:expSemigroupCLM_zero_ch12}, by
+    Transport Theorem~\ref{thm:expSemigroupCLM_zero_ch12} through
     Theorem~\ref{thm:expSemigroup_toCLM_ch12}.
 \end{proof}
 
@@ -161,8 +169,27 @@
     \leanok
     \uses{thm:expSemigroupCLM_add_ch12, thm:expSemigroup_zero_ch12,
         thm:expSemigroup_toCLM_ch12}
-    By the group law $e^{-tL}e^{tL}=\Id$ and $(e^{tL})^n=e^{ntL}$. If $PL=LP$, then
-    $P$ commutes with every term of the exponential series of $tL$.
+    The exponential group law gives a left inverse:
+    \begin{align}
+        e^{-tL}e^{tL} &= e^{0L} = \Id.
+        \label{eq:semigroup_exp_left_inverse}
+    \end{align}
+    If $PL=LP$, then $PL^k=L^kP$ for every $k\in\N$, and hence
+    \begin{align}
+        P e^{tL}
+        &= \sum_{k=0}^{\infty}\frac{t^k}{k!}PL^k
+        = \sum_{k=0}^{\infty}\frac{t^k}{k!}L^kP
+        = e^{tL}P.
+        \label{eq:semigroup_exp_commutation}
+    \end{align}
+    For natural powers, the generic exponential identity
+    $\exp(n\cdot X)=(\exp X)^n$ yields
+    \begin{align}
+        (e^{tL})^n &= e^{n\cdot(tL)} = e^{ntL}.
+        \label{eq:semigroup_exp_natural_power}
+    \end{align}
+    Transport these identities through
+    Theorem~\ref{thm:expSemigroup_toCLM_ch12}.
 \end{proof}
 
 \begin{theorem}[Exponential semigroup as a dynamical semigroup]
@@ -176,8 +203,10 @@
 
 \begin{proof}
     \leanok
-    These are Theorems~\ref{thm:expSemigroupCLM_add_ch12}
-    and~\ref{thm:expSemigroup_zero_ch12}.
+    Transport the continuous-linear-map semigroup law from
+    Theorem~\ref{thm:expSemigroupCLM_add_ch12} through
+    Theorem~\ref{thm:expSemigroup_toCLM_ch12}; the initial condition is
+    Theorem~\ref{thm:expSemigroup_zero_ch12}.
 \end{proof}
 
 \begin{theorem}[Continuous semigroups and exponential group extensions]
@@ -213,8 +242,11 @@
     $T_t = M_\varepsilon^{-1}(M_{t+\varepsilon} - M_t)$
     is differentiable for $t \ge 0$.
     ODE uniqueness then gives $T_t = e^{tL}$ for all $t \ge 0$.
-    The multiples $zL$ and $wL$ commute, which gives
-    (\ref{eq:semigroup_real_complex_extension}).
+    Since scalar multiples of $L$ commute, the exponential addition formula
+    gives the complex group law in
+    (\ref{eq:semigroup_real_complex_extension}); substituting $-z$
+    gives the two-sided inverses. Restricting the complex parameter to
+    $\R\subset\C$ gives the real group extension.
 \end{proof}
 
 %% ---------------------------------------------------------
@@ -231,12 +263,11 @@
     \lean{duhamel_formula}\leanok
     \uses{def:exp_semigroup_ch12, thm:hasDerivAt_expSemigroupCLM_ch12}
     Let $\Delta = L' - L$. For $t \ge 0$,
-    \begin{tnmath}
-    \begin{equation}
-        e^{tL'} - e^{tL} = \int_0^t \tn{ e^{(t-s)L} & \Delta & e^{sL'} }\; ds .
+    \begin{align}
+        e^{tL'} - e^{tL}
+        &= \int_0^t e^{(t-s)L} \Delta\,e^{sL'}\,ds.
         \label{eq:semigroup_duhamel}
-    \end{equation}
-    \end{tnmath}
+    \end{align}
     This is \cite[Lemma~7.1]{Wolf2012Quantum}.
 \end{theorem}
 
@@ -245,7 +276,12 @@
     Define $f(s) = e^{(t-s)L}e^{sL'}$.
     Then $f'(s) = e^{(t-s)L}\Delta\,e^{sL'}$ by
     Theorem~\ref{thm:hasDerivAt_expSemigroupCLM_ch12}, and
-    $e^{tL'} - e^{tL} = f(t) - f(0)$.
+    $e^{tL'} - e^{tL} = f(t) - f(0) = \int_0^t f'(s)\,ds$,
+    which gives (\ref{eq:semigroup_duhamel}). Read from the right, the integrand
+    \begin{tnmath}
+        \[ \tn{ e^{(t-s)L} & \Delta & e^{sL'} } \]
+    \end{tnmath}
+    is the perturbed evolution up to time $s$, one insertion of $\Delta$, and the unperturbed evolution up to time $t$.
 \end{proof}
 
 \begin{theorem}[Perturbation bound]\label{thm:perturbation_bound_ch12}
@@ -341,9 +377,12 @@ integral over $0\leq s_2\leq s_1\leq t$ of the product with two insertions
 \begin{proof}
     \leanok
     \uses{def:exp_semigroup_ch12}
-    By induction on $n$: for $t\geq0$ the integral
-    $\int_0^t e^{(t-s)L}\Delta\,\widetilde{T}^{(n)}_s\,ds$ of a continuous function
-    is continuous in $t$, and it vanishes at $t=0$.
+    By induction on $n$. The base case is continuity of the matrix
+    exponential. For the inductive step, the parametric integral
+    $t\mapsto \int_0^t e^{(t-s)L}\Delta\,\widetilde{T}^{(n)}_s\,ds$
+    is continuous by the continuous-parameter primitive theorem;
+    the pasting lemma extends this to all of $\R$ since
+    $\widetilde{T}^{(n+1)}_t = 0$ for $t \le 0$.
 \end{proof}
 
 \begin{theorem}[Factorial bound on the Dyson remainder]
@@ -389,7 +428,10 @@ integral over $0\leq s_2\leq s_1\leq t$ of the product with two insertions
     By (\ref{eq:semigroup_dyson_remainder}), the partial-sum remainder
     $\|e^{tL'}-\sum_{n<N}\widetilde{T}^{(n)}_t\|
         \le M'(t\|\Delta\|M)^N/N!$
-    tends to zero as $N \to \infty$.
+    tends to zero as $N \to \infty$, since $c^N/N! \to 0$ for any
+    constant $c$. Together with the summability of the series
+    (Corollary~\ref{cor:summable_dysonTerm_ch12}), this identifies
+    the sum via uniqueness of limits.
 \end{proof}
 
 %% ---------------------------------------------------------
@@ -407,19 +449,27 @@ integral over $0\leq s_2\leq s_1\leq t$ of the product with two insertions
 \end{tntensors}
 %% ---------------------------------------------------------
 
-The generators of semigroups of quantum channels are the maps of Lindblad form
-(Theorem~\ref{thm:gksl_iff_lindblad}).
+This section characterizes generators of semigroups of completely
+positive and trace-preserving maps.
+The central result is the GKSL theorem
+(Theorem~\ref{thm:gksl_iff_lindblad}),
+which shows that such generators have the standard Lindblad form.
 
 \subsection{Generator decomposition and conditional complete positivity}
 
 \begin{definition}[Generator decomposition]\label{def:generator_decomp}
     \lean{GeneratorDecomp}\leanok
     A \emph{generator decomposition} consists of a completely positive map
-    $\phi : \MN{d} \to \MN{d}$, with Kraus operators $K_i$, and a matrix
-    $\kappa \in \MN{d}$, defining the linear map
+    $\phi : \MN{d} \to \MN{d}$ and a matrix $\kappa \in \MN{d}$, defining
+    the linear map
+    \begin{align}
+        L(\rho)
+        &= \phi(\rho) - \kappa\rho - \rho\kappa^\dagger.
+        \label{eq:semigroup_generator_decomp}
+    \end{align}
+    With Kraus operators $K_i$ of $\phi$ and the sum over $i$ on the vertical line, this is
     \begin{tnmath}
-        \[ L(\rho) = \phi(\rho) - \kappa\rho - \rho\kappa^\dagger
-        = \tn{ K & \rho) \\ \bar K & } - \tn{ \kappa & \rho) \\ - & } - \tn{ - & \rho) \\ \bar\kappa & }\,. \]
+        \[ L(\rho) = \tn{ K & \rho) \\ \bar K & } - \tn{ \kappa & \rho) \\ - & } - \tn{ - & \rho) \\ \bar\kappa & }\,. \]
     \end{tnmath}
     This is \cite[Equation~(7.14)]{Wolf2012Quantum}.
 \end{definition}
@@ -428,7 +478,9 @@ The generators of semigroups of quantum channels are the maps of Lindblad form
     \lean{IsCCP}\leanok
     \uses{def:generator_decomp}
     A linear map $L : \MN{d} \to \MN{d}$ is \emph{conditionally
-        completely positive} (CCP) if it admits a generator decomposition.
+        completely positive} (CCP) if it admits a generator decomposition,
+    i.e.\ there exist a CP map $\phi$ and a matrix $\kappa$ such that
+    $L(\rho) = \phi(\rho) - \kappa\rho - \rho\kappa^\dagger$.
     This is condition~1 of \cite[Proposition~7.2]{Wolf2012Quantum}.
 \end{definition}
 
@@ -436,6 +488,7 @@ The generators of semigroups of quantum channels are the maps of Lindblad form
     \lean{IsTraceAnnihilating}\leanok
     A linear map $L : \MN{d} \to \MN{d}$ is \emph{trace-annihilating} if
     $\tr(L(\rho)) = 0$ for all $\rho \in \MN{d}$.
+    This is the infinitesimal version of trace preservation.
 \end{definition}
 
 \begin{definition}[Trace constraint]\label{def:is_trace_constraint}
@@ -545,7 +598,8 @@ The generators of semigroups of quantum channels are the maps of Lindblad form
 \begin{proof}
     \leanok
     \uses{thm:lindbladForm_eq_generatorDecomp}
-    This is Theorem~\ref{thm:lindbladForm_eq_generatorDecomp}.
+    By Theorem~\ref{thm:lindbladForm_eq_generatorDecomp}, the Lindblad
+    form equals a generator decomposition with $\phi$ CP.
 \end{proof}
 
 \begin{definition}[Commutator form of Lindblad equation]\label{def:commutator_form}
@@ -575,8 +629,10 @@ The generators of semigroups of quantum channels are the maps of Lindblad form
 \end{theorem}
 
 \begin{proof}\leanok
-    $[L_j,\rho L_j^\dagger]+[L_j\rho,L_j^\dagger]
-    =2L_j\rho L_j^\dagger-\rho L_j^\dagger L_j-L_j^\dagger L_j\rho$.
+    Expanding the commutator brackets
+    $[L_j,\rho L_j^\dagger]$ and $[L_j\rho,L_j^\dagger]$
+    in (\ref{eq:semigroup_commutator_form}) yields the standard dissipator
+    terms in (\ref{eq:semigroup_lindblad_form}).
 \end{proof}
 
 \subsection{Characterization of conditional complete positivity}
