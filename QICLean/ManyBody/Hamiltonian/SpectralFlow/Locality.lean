@@ -26,7 +26,7 @@ hypothesis with `D` the neighbourhood of radius `l` of the support of `A` and `m
 constants depend on the parameters of the interaction and not on the number of sites.
 
 The statement for the average against the even kernel is
-`SpectralFilter.exists_norm_filterIntegral_sub_map_le`.
+`SpectralFilter.norm_filterIntegral_sub_map_le_filterLocalityConst_mul`.
 
 ## Main results
 

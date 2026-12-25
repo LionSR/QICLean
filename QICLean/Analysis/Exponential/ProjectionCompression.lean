@@ -13,6 +13,8 @@ import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Analysis.Exponential.CommutingTransport
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Compression of nearly commuting unitary matrices to a subspace
@@ -62,24 +64,6 @@ private theorem norm_le_norm_of_posSemidef {A B : Matrix p p ℂ} (hA : A.PosSem
   CStarAlgebra.norm_le_norm_of_le_of_nonneg (Matrix.le_iff.mpr hAB) hA.nonneg
 
 omit [DecidableEq n] in
-/-- An isometry has norm at most one. -/
-theorem norm_le_one_of_conjTranspose_mul_self (hV : Vᴴ * V = 1) : ‖V‖ ≤ 1 := by
-  have h1 : ‖V‖ * ‖V‖ ≤ 1 := by
-    rw [← l2_opNorm_conjTranspose_mul_self, hV]
-    exact CStarRing.norm_le_one_of_mem_unitary (one_mem _)
-  nlinarith [norm_nonneg V]
-
-/-- The compression does not increase the norm. -/
-theorem norm_compression_le (hV : Vᴴ * V = 1) (A : Matrix n n ℂ) : ‖Vᴴ * A * V‖ ≤ ‖A‖ := by
-  have h := norm_le_one_of_conjTranspose_mul_self hV
-  calc ‖Vᴴ * A * V‖ ≤ ‖Vᴴ‖ * ‖A‖ * ‖V‖ :=
-        (l2_opNorm_mul _ _).trans (by gcongr; exact l2_opNorm_mul _ _)
-    _ ≤ 1 * ‖A‖ * 1 := by
-        rw [l2_opNorm_conjTranspose]
-        gcongr
-    _ = ‖A‖ := by ring
-
-omit [DecidableEq n] in
 private theorem norm_complement_mul_le (hV : Vᴴ * V = 1) (X : Matrix n p ℂ) :
     ‖X - V * (Vᴴ * X)‖ ≤ ‖X‖ := by
   have h1 : (X - V * (Vᴴ * X))ᴴ * (X - V * (Vᴴ * X)) = Xᴴ * X - (Vᴴ * X)ᴴ * (Vᴴ * X) := by
@@ -101,7 +85,8 @@ theorem norm_leakage_le (hV : Vᴴ * V = 1) (A : Matrix n n ℂ) : ‖leakage V 
   have h := norm_complement_mul_le hV (A * V)
   rw [← Matrix.mul_assoc Vᴴ] at h
   refine h.trans ((l2_opNorm_mul _ _).trans ?_)
-  exact mul_le_of_le_one_right (norm_nonneg _) (norm_le_one_of_conjTranspose_mul_self hV)
+  exact mul_le_of_le_one_right (norm_nonneg _)
+    (l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hV)
 
 omit [DecidableEq n] [DecidableEq p] in
 /-- The leakage is linear in the matrix. -/
@@ -134,7 +119,7 @@ theorem norm_leakage_le_commutator (hV : Vᴴ * V = 1) (A : Matrix n n ℂ) :
     simp only [Matrix.mul_assoc]
   rw [h]
   exact (l2_opNorm_mul _ _).trans
-    (mul_le_of_le_one_right (norm_nonneg _) (norm_le_one_of_conjTranspose_mul_self hV))
+    (mul_le_of_le_one_right (norm_nonneg _) (l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hV))
 
 /-- The leakage of the adjoint is bounded by the commutator with the projection. -/
 theorem norm_leakage_conjTranspose_le_commutator (hV : Vᴴ * V = 1) (A : Matrix n n ℂ) :
@@ -153,8 +138,8 @@ theorem norm_compression_mul_sub_le (hV : Vᴴ * V = 1) (X A : Matrix n n ℂ) :
   rw [h]
   refine (l2_opNorm_mul _ _).trans ?_
   rw [l2_opNorm_conjTranspose]
-  exact (mul_le_of_le_one_left (norm_nonneg _) (norm_le_one_of_conjTranspose_mul_self hV)).trans
-    (l2_opNorm_mul _ _)
+  exact (mul_le_of_le_one_left (norm_nonneg _)
+    (l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hV)).trans (l2_opNorm_mul _ _)
 
 /-- The compression is multiplicative up to the leakage of the adjoint of the left factor. -/
 theorem norm_compression_mul_sub_le' (hV : Vᴴ * V = 1) (A X : Matrix n n ℂ) :
@@ -175,7 +160,7 @@ theorem norm_leakage_mul_le (hV : Vᴴ * V = 1) (X A : Matrix n n ℂ) :
   refine (norm_add_le _ _).trans (add_le_add ((norm_complement_mul_le hV _).trans
     (l2_opNorm_mul _ _)) ((l2_opNorm_mul _ _).trans ?_))
   gcongr
-  exact norm_compression_le hV A
+  exact l2_opNorm_isometricCompression_le _ hV A
 
 /-- The leakage of a product of contractions. -/
 theorem norm_leakage_mul_le_add (hV : Vᴴ * V = 1) {X A : Matrix n n ℂ} (hX : ‖X‖ ≤ 1)
@@ -217,9 +202,9 @@ theorem norm_leakage_sq_le_of_mul (hV : Vᴴ * V = 1) {A B : Matrix n n ℂ}
   set c := Vᴴ * (B * A) * V with hc
   have hBn := CStarRing.norm_le_one_of_mem_unitary hB
   have han : ‖a‖ ≤ 1 :=
-    (norm_compression_le hV A).trans (CStarRing.norm_le_one_of_mem_unitary hA)
-  have hbn : ‖b‖ ≤ 1 := (norm_compression_le hV B).trans hBn
-  have hcn : ‖c‖ ≤ 1 := (norm_compression_le hV (B * A)).trans
+    (l2_opNorm_isometricCompression_le _ hV A).trans (CStarRing.norm_le_one_of_mem_unitary hA)
+  have hbn : ‖b‖ ≤ 1 := (l2_opNorm_isometricCompression_le _ hV B).trans hBn
+  have hcn : ‖c‖ ≤ 1 := (l2_opNorm_isometricCompression_le _ hV (B * A)).trans
     (CStarRing.norm_le_one_of_mem_unitary (mul_mem hB hA))
   have h1 : (leakage V A)ᴴ * leakage V A = 1 - aᴴ * a := conjTranspose_leakage_mul_self hV hA
   have hbb : (leakage V B)ᴴ * leakage V B = 1 - bᴴ * b := conjTranspose_leakage_mul_self hV hB

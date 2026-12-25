@@ -14,7 +14,6 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 import QICLean.ManyBody.Dynamics.ChannelWord.LocalRootChannel
 import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 import QICLean.ManyBody.Hamiltonian.PlaneLocality
-import QICLean.Spectral.Gap.PositiveGapUniqueness
 
 /-!
 # Positive constraints and truncation on an induced lattice domain
@@ -26,23 +25,18 @@ diameter at most `R` with `‖hᵢ‖ ≤ J`, an anchor `aᵢ ∈ Xᵢ` for ever
 ground vector `Ω` of `H = ∑ᵢ hᵢ` with gap `Δ`. The graph counts that the general-graph
 versions take as hypotheses (support size `v_R`, site budget `μ_R J`, ball and sphere growth
 `2 (d + 1)²`, anchor multiplicity `μ_R`) are discharged by the lattice counts of `IntegerRectangle`.
-Every constant is chosen before the domain, the interaction, the anchors and the ground vector: the
-constants of Proposition 4.3 and Lemma 4.4 depend only on `p, R, J, Δ`, the constant `C₁` of
-Proposition 4.5 only on `R, J, Δ, C₀`, and the crossing constant only on `q, R`; the source
-allows `q, R, J, Δ` (`03-quasilocal.tex`, lines 41–42).
+The constants are explicit: those of Proposition 4.3 and Lemma 4.4 are functions of `p, R, J, Δ`,
+the constant `C₁` of Proposition 4.5 of `R, J, Δ, C₀`, and the crossing constant of `q, R`; the
+source allows `q, R, J, Δ` (`03-quasilocal.tex`, lines 41–42).
 
 ## Main results
 
-* `ManyBody.exists_latticePositiveConstraints`: Proposition 4.3.
-* `ManyBody.exists_latticeQuasilocalRoots`: Lemma 4.4.
-* `ManyBody.exists_latticeFiniteSetTruncation`: Proposition 4.5, truncation and
-  ground-state part.
-* `ManyBody.exists_latticeFiniteSetTruncation_eigenspace_eq_span`: Proposition 4.5,
-  truncation and ground-state part together with uniqueness of the truncated ground vector.
-* `ManyBody.exists_latticeCrossingBudget`,
-  `ManyBody.exists_latticeCutBudget_le_log`: Proposition 4.5, crossing count and
-  cut budget; `ManyBody.latticeCutBudget_le_log` gives the cut budget with the
-  explicit constant `latticeCutBudgetConstant`.
+* `ManyBody.latticePositiveConstraints`: Proposition 4.3.
+* `ManyBody.latticeQuasilocalRoots`: Lemma 4.4.
+* `ManyBody.latticeFiniteSetTruncation`: Proposition 4.5, truncation and ground-state part, with
+  the uniqueness of the truncated ground vector.
+* `ManyBody.latticeCrossingCount`, `ManyBody.cutLogBudget_le_latticeCutCoefficient` and
+  `ManyBody.latticeCutBudget_le_log`: Proposition 4.5, crossing count and cut budget.
 
 ## References
 
@@ -59,92 +53,23 @@ section LatticeConstraints
 
 open scoped Matrix Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
-open ManyBody (IsGapped groundSpace PlaneInteraction)
-
-open ManyBody (AdmissibleSupport edgeBoundary graphBall planeDomainGraph)
-
 namespace ManyBody
 
 open QuantumCircuit SpectralFilter
 open Matrix (rootChannel)
 
-open Classical in
-/-- **Positive replacement of the Hamiltonian on a lattice domain, with named constants**
-(Proposition 4.3, `prop:positive`, `03-quasilocal.tex`, lines 220–334). Let `C₃, c₃` be the
-constants of the filter-locality tail of the positive constraints for the lattice localization
-constants `C = localizationPrefactor R 2 2`, `v = localizationVelocity R v_R (μ_R J)` and
-`c = 1/2`, with `v_R = 1 + 2R(R + 1)` and `μ_R = 2^{2R(R+1)}`: the hypothesis `htail` is the
-conclusion of `SpectralFilter.exists_norm_positiveConstraint_sub_map_le` at these constants.
-Then every conclusion of `exists_latticePositiveConstraints` holds with `C = C₃`, `c = c₃`.
-At `C₃ = latticePositiveConstraintConst R J Δ p` and `c₃ = latticePositiveConstraintRate R J Δ p`,
-`htail` is `norm_latticePositiveConstraint_sub_map_le`; see
-`latticePositiveConstraints_explicit`. -/
-theorem latticePositiveConstraints_of_locality {p : ℕ} (hp : 1 ≤ p) (R : ℕ) {J Δ C₃ c₃ : ℝ}
-    (hJ : 0 ≤ J) (hΔ : 0 < Δ)
-    (htail : ∀ {n : Type} [Fintype n] [DecidableEq n]
-      {H : Matrix n n ℂ} {Ω : EuclideanSpace ℂ n} {h : Matrix n n ℂ},
-      H.IsHermitian → ‖Ω‖ = 1 → h.IsHermitian → ‖h‖ ≤ J →
-      ∀ (L : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ), (∀ X, ‖L X‖ ≤ ‖X‖) → L 1 = 1 →
-      (∀ X, X.IsHermitian → (L X).IsHermitian) →
-      L (CFC.abs (L (centeredFilter p (Δ / 2) H Ω h))) =
-        CFC.abs (L (centeredFilter p (Δ / 2) H Ω h)) →
-      ∀ {l : ℝ}, 0 ≤ l →
-      (∀ t : ℝ, ‖Matrix.hermitianUnitaryPath H t * h * Matrix.hermitianUnitaryPath H (-t) -
-          L (Matrix.hermitianUnitaryPath H t * h * Matrix.hermitianUnitaryPath H (-t))‖ ≤
-        ‖h‖ * min 2 (localizationPrefactor R 2 2 * Real.exp (localizationVelocity R
-          (1 + 2 * R * (R + 1)) (((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) * J) * |t| -
-            1 / 2 * l))) →
-      ‖positiveConstraint (positiveNormalization p (Δ / 2) J) (centeredFilter p (Δ / 2) H Ω h) -
-          L (positiveConstraint (positiveNormalization p (Δ / 2) J)
-            (centeredFilter p (Δ / 2) H Ω h))‖ ≤
-        C₃ * Real.exp (-(c₃ * l ^ kernelExponent p))) :
-    ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
-        (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-      (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
-      ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-      groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-      let cs := positiveNormalization p (Δ / 2) J
-      let k := fun i => positiveConstraint cs (centeredFilter p (Δ / 2) h.hamiltonian Ω (h.term i))
-      0 < cs ∧
-      (∀ i, 0 ≤ k i ∧ k i ≤ 1 ∧ k i *ᵥ WithLp.ofLp Ω = 0) ∧
-      cs⁻¹ • (h.hamiltonian - (E₀ : ℂ) • 1) ≤ ∑ i, k i ∧
-      ((Δ / cs : ℝ) : ℂ) • (1 - Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤
-        cs⁻¹ • (h.hamiltonian - (E₀ : ℂ) • 1) ∧
-      ((Δ / cs : ℝ) : ℂ) • (1 - Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤
-        ∑ i, k i ∧
-      (∀ i (l : ℕ), 0 ≤ ManyBody.regionExpectation (graphBall (planeDomainGraph Λ) (a i) l) (k i) ∧
-        ManyBody.regionExpectation (graphBall (planeDomainGraph Λ) (a i) l) (k i) ≤ 1 ∧
-        ‖k i - ManyBody.regionExpectation (graphBall (planeDomainGraph Λ) (a i) l) (k i)‖ ≤
-          C₃ * Real.exp (-(c₃ * (l : ℝ) ^ kernelExponent p))) ∧
-      (∀ i, k i ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (Finset.univ.filter fun x ↦
-          (planeDomainGraph Λ).Reachable (a i) x)) := by
-  intro q _ Λ h hh hhJ a ha E₀ Ω hΩ hgap hspan
-  have hHΩ := ManyBody.mulVec_eq_of_groundSpace_eq_span hspan
-  have hgap := hgap.posSemidef_sub_smul_one
-      (ManyBody.Interaction.isHermitian_hamiltonian hh) hΩ hspan
-  obtain ⟨hk, hsum, hgapk, htail, hcomp⟩ := positiveQuasilocalConstraints_of_locality hp R
-    (1 + 2 * R * (R + 1)) (((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) * J) 2 2 hΔ htail
-    (q := q) (ι := ↥Λ) (κ := AdmissibleSupport Λ R) (planeDomainGraph Λ) (fun X => X.val) a ha
-    h.term hh h.mem (fun X => X.property.edist_le) (fun X => X.property.card_le)
-    (h.sum_norm_term_containing_le hhJ hJ) (card_planeDomainGraph_sphere_le Λ) hhJ E₀ Ω hΩ hHΩ hgap
-  refine ⟨positiveNormalization_pos p _ J, hk, hsum, hgapk, hgapk.trans hsum, htail, ?_⟩
-  intro i
-  unfold ManyBody.LocalInteraction.hamiltonian
-  have hi := hcomp i
-  change ManyBody.IsSupportedOn _ _ at hi ⊢
-  convert hi using 1
-  ext x
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+variable {q R p : ℕ} {J Δ E₀ : ℝ} {Λ : Finset (ℤ × ℤ)} {h : PlaneInteraction Λ q R}
+  {Ω : EuclideanSpace ℂ (↥Λ → Fin q)}
 
 /-- The prefactor `C₃` of the tail of the positive constraints on a lattice domain: the
-QICLean filter-locality constant at the lattice localization prefactor
+filter-locality constant at the lattice localization prefactor
 `localizationPrefactor R 2 2` and rate `c = 1/2` (Proposition 4.3, `prop:positive`,
 `eq:quasilocal-positive-tail`, `03-quasilocal.tex`, lines 240–243 and 285–334). It depends only
 on `R, J, Δ, p`. -/
 noncomputable def latticePositiveConstraintConst (R : ℕ) (J Δ : ℝ) (p : ℕ) : ℝ :=
   positiveConstraintLocalityConst p Δ J (localizationPrefactor R 2 2) (1 / 2)
 
-/-- The rate `c₃` of the tail of the positive constraints on a lattice domain: the QICLean
+/-- The rate `c₃` of the tail of the positive constraints on a lattice domain: the
 filter-locality rate at the lattice velocity `localizationVelocity R v_R (μ_R J)`, with
 `v_R = 1 + 2R(R + 1)` and `μ_R = 2^{2R(R+1)}`, and rate `c = 1/2` (Proposition 4.3,
 `prop:positive`, `eq:quasilocal-positive-tail`, `03-quasilocal.tex`, lines 240–243 and
@@ -165,468 +90,220 @@ theorem latticePositiveConstraintRate_pos {p : ℕ} (hp : 1 ≤ p) (R : ℕ) (J 
   positiveConstraintLocalityRate_pos hp hΔ (localizationVelocity_pos R (1 + 2 * R * (R + 1))
     (((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) * J)) one_half_pos
 
-/-- **Tail of the positive constraints on a lattice domain, at the named constants**
-(Proposition 4.3, `eq:quasilocal-positive-tail`, `03-quasilocal.tex`, lines 240–243 and
-285–334). The filter-locality estimate of the positive constraints for the lattice localization
-constants, with `C₃ = latticePositiveConstraintConst R J Δ p` and
-`c₃ = latticePositiveConstraintRate R J Δ p`. No sign condition on `J` is needed: for `J < 0`
-the hypothesis `‖h‖ ≤ J` fails. -/
-theorem norm_latticePositiveConstraint_sub_map_le {p : ℕ} (hp : 1 ≤ p) (R : ℕ) {J Δ : ℝ}
-    (hΔ : 0 < Δ) {n : Type*} [Fintype n] [DecidableEq n] {H : Matrix n n ℂ}
-    {Ω : EuclideanSpace ℂ n} {h : Matrix n n ℂ} (hH : H.IsHermitian) (hΩ : ‖Ω‖ = 1)
-    (hh : h.IsHermitian) (hhJ : ‖h‖ ≤ J) (L : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ)
-    (hcontr : ∀ X, ‖L X‖ ≤ ‖X‖) (hunit : L 1 = 1)
-    (hherm : ∀ X, X.IsHermitian → (L X).IsHermitian)
-    (hfix : L (CFC.abs (L (centeredFilter p (Δ / 2) H Ω h))) =
-      CFC.abs (L (centeredFilter p (Δ / 2) H Ω h)))
-    {l : ℝ} (hl : 0 ≤ l)
-    (hτ : ∀ t : ℝ, ‖Matrix.hermitianUnitaryPath H t * h * Matrix.hermitianUnitaryPath H (-t) -
-        L (Matrix.hermitianUnitaryPath H t * h * Matrix.hermitianUnitaryPath H (-t))‖ ≤
-      ‖h‖ * min 2 (localizationPrefactor R 2 2 * Real.exp (localizationVelocity R
-        (1 + 2 * R * (R + 1)) (((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) * J) * |t| -
-          1 / 2 * l))) :
-    ‖positiveConstraint (positiveNormalization p (Δ / 2) J) (centeredFilter p (Δ / 2) H Ω h) -
-        L (positiveConstraint (positiveNormalization p (Δ / 2) J)
-          (centeredFilter p (Δ / 2) H Ω h))‖ ≤
+/-- **Tail of the positive constraints on a lattice domain** (Proposition 4.3,
+`eq:quasilocal-positive-tail`, `03-quasilocal.tex`, lines 239–243 and 285–334):
+`‖kᵢ - E_{N_l(a)}(kᵢ)‖ ≤ C e^{-c l^α}` for every site `a` of the support of the term `i`, with
+`C = latticePositiveConstraintConst R J Δ p` and `c = latticePositiveConstraintRate R J Δ p`. -/
+theorem norm_latticePositiveTerm_sub_regionExpectation_le (hp : 1 ≤ p) (hΔ : 0 < Δ)
+    (hh : ∀ X, (h.term X).IsHermitian) (hhJ : ∀ X, ‖h.term X‖ ≤ J) (hΩ : ‖Ω‖ = 1)
+    {i : AdmissibleSupport Λ R} {a : ↥Λ} (ha : a ∈ i.val) (l : ℕ) :
+    ‖h.positiveTerm p J Δ Ω i -
+        regionExpectation (graphBall (planeDomainGraph Λ) a l) (h.positiveTerm p J Δ Ω i)‖ ≤
       latticePositiveConstraintConst R J Δ p *
-        Real.exp (-(latticePositiveConstraintRate R J Δ p * l ^ kernelExponent p)) := by
-  rcases le_or_gt 0 J with hJ | hJ
-  · unfold latticePositiveConstraintConst latticePositiveConstraintRate
-    exact norm_positiveConstraint_sub_map_le hp hΔ hJ (localizationPrefactor_nonneg R 2 2)
-      (localizationVelocity_pos _ _ _) one_half_pos hH hΩ hh hhJ L hcontr hunit hherm hfix hl hτ
-  · exact absurd ((norm_nonneg h).trans hhJ) (not_le.mpr hJ)
+        Real.exp (-(latticePositiveConstraintRate R J Δ p * (l : ℝ) ^ kernelExponent p)) :=
+  (h.isUniformlyLocal hhJ
+    (h.normBound_nonneg hhJ i)).norm_positiveTerm_sub_regionExpectation_graphBall_le hp hΔ hh
+      hhJ hΩ ha l
 
-open Classical in
-/-- **Positive replacement of the Hamiltonian on a lattice domain, at the named constants**
-(Proposition 4.3, `prop:positive`, `03-quasilocal.tex`, lines 220–334). Every conclusion of
-`exists_latticePositiveConstraints` holds with `C = latticePositiveConstraintConst R J Δ p` and
-`c = latticePositiveConstraintRate R J Δ p`. -/
-theorem latticePositiveConstraints_explicit {p : ℕ} (hp : 1 ≤ p) (R : ℕ) {J Δ : ℝ}
-    (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
-    ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
-        (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-      (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
-      ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-      groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-      let cs := positiveNormalization p (Δ / 2) J
-      let k := fun i => positiveConstraint cs (centeredFilter p (Δ / 2) h.hamiltonian Ω (h.term i))
-      0 < cs ∧
-      (∀ i, 0 ≤ k i ∧ k i ≤ 1 ∧ k i *ᵥ WithLp.ofLp Ω = 0) ∧
-      cs⁻¹ • (h.hamiltonian - (E₀ : ℂ) • 1) ≤ ∑ i, k i ∧
-      ((Δ / cs : ℝ) : ℂ) • (1 - Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤
-        cs⁻¹ • (h.hamiltonian - (E₀ : ℂ) • 1) ∧
-      ((Δ / cs : ℝ) : ℂ) • (1 - Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤
-        ∑ i, k i ∧
-      (∀ i (l : ℕ), 0 ≤ ManyBody.regionExpectation (graphBall (planeDomainGraph Λ) (a i) l) (k i) ∧
-        ManyBody.regionExpectation (graphBall (planeDomainGraph Λ) (a i) l) (k i) ≤ 1 ∧
-        ‖k i - ManyBody.regionExpectation (graphBall (planeDomainGraph Λ) (a i) l) (k i)‖ ≤
-          latticePositiveConstraintConst R J Δ p *
-            Real.exp (-(latticePositiveConstraintRate R J Δ p * (l : ℝ) ^ kernelExponent p))) ∧
-      (∀ i, k i ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (Finset.univ.filter fun x ↦
-          (planeDomainGraph Λ).Reachable (a i) x)) :=
-  latticePositiveConstraints_of_locality hp R hJ hΔ
-    (fun hH hΩ hh hhJ L hcontr hunit hherm hfix _ hl hτ =>
-      norm_latticePositiveConstraint_sub_map_le hp R hΔ hH hΩ hh hhJ L hcontr hunit hherm hfix
-        hl hτ)
+/-- On a lattice domain each positive constraint acts on the connected component of every site
+of its support (Proposition 4.3, `03-quasilocal.tex`, lines 244–245 and 330–334). -/
+theorem latticePositiveTerm_mem_supportedOperators_component (hp : 1 ≤ p) (hΔ : 0 < Δ)
+    (hh : ∀ X, (h.term X).IsHermitian) (J : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q))
+    {i : AdmissibleSupport Λ R} {a : ↥Λ} (ha : a ∈ i.val) :
+    h.positiveTerm p J Δ Ω i ∈
+      supportedOperators (fun _ ↦ Fin q) (componentFinset (planeDomainGraph Λ) a) :=
+  Interaction.positiveTerm_mem_supportedOperators_component hp hΔ hh _
+    (fun X ↦ X.property.edist_le) J Ω ha
 
-open Classical in
+section Gapped
+
+variable (hΔ : 0 < Δ) (hh : ∀ X, (h.term X).IsHermitian) (hhJ : ∀ X, ‖h.term X‖ ≤ J)
+  {a : AdmissibleSupport Λ R → ↥Λ} (ha : ∀ X, a X ∈ X.val) (hΩ : ‖Ω‖ = 1)
+  (hgap : IsGapped h.hamiltonian E₀ Δ) (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
+include hΔ hh hhJ ha hΩ hgap hspan
+
 /-- **Positive replacement of the Hamiltonian on a lattice domain** (Proposition 4.3,
-`prop:positive`, `03-quasilocal.tex`, lines 220–246). For `p ≥ 1`, `α = p / (p + 1)`,
-`R`, `J ≥ 0` and `Δ > 0` there are `C ≥ 0`, `c > 0` such that for every `q ≥ 1`, every
-finite domain `Λ`, every interaction `h` of range `R` and strength `J`, every choice of
-anchors `aᵢ ∈ Xᵢ`, and every gapped ground vector `Ω` of `H` with gap `Δ`: with
-`δ = Δ / 2`, `c_* > 0` and `kᵢ = |Mᵢ| / c_*`, one has `0 ≤ kᵢ ≤ I`, `kᵢ Ω = 0`,
-`∑ᵢ kᵢ ≥ c_*⁻¹ (H - E₀ I) ≥ (Δ / c_*) (I - |Ω⟩⟨Ω|)` (`eq:quasilocal-positive`), so
-`H_F = ∑ᵢ kᵢ ≥ g (I - |Ω⟩⟨Ω|)` with `g = Δ / c_*`: `H_F` has the ground vector `Ω`, ground
-energy zero and gap at least `g` (lines 237–238); the ball
-expectations `k_{i,l} = E_{N_l(aᵢ)}(kᵢ)` lie in `[0, I]` with
+`prop:positive`, `03-quasilocal.tex`, lines 220–246). Let `h` be an interaction of range `R` and
+strength `J` on a finite domain `Λ`, `aᵢ ∈ Xᵢ` a choice of anchors, `Ω` a ground vector of `H`,
+unique up to a scalar, with gap `Δ > 0`, and `p ≥ 1`, `α = p / (p + 1)`. With `δ = Δ / 2`,
+`c_* > 0` and `kᵢ = |Mᵢ| / c_*`, one has `0 ≤ kᵢ ≤ I`, `kᵢ Ω = 0`,
+`∑ᵢ kᵢ ≥ c_*⁻¹ (H - E₀ I)` and `∑ᵢ kᵢ ≥ (Δ / c_*) (I - |Ω⟩⟨Ω|)` (`eq:quasilocal-positive`), so
+`H_F = ∑ᵢ kᵢ` has the ground vector `Ω`, ground energy zero and gap at least `g = Δ / c_*`
+(lines 237–238); the ball expectations `k_{i,l} = E_{N_l(aᵢ)}(kᵢ)` lie in `[0, I]` with
 `‖kᵢ - k_{i,l}‖ ≤ C e^{-c l^α}` (`eq:quasilocal-positive-tail`); and `kᵢ` acts on the
-connected component of `aᵢ`. -/
-theorem exists_latticePositiveConstraints {p : ℕ} (hp : 1 ≤ p) (R : ℕ) {J Δ : ℝ}
-    (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
-    ∃ C c : ℝ, 0 ≤ C ∧ 0 < c ∧
-      ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
-          (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
-        ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        let cs := positiveNormalization p (Δ / 2) J
-        let k := fun i => positiveConstraint cs
-            (centeredFilter p (Δ / 2) h.hamiltonian Ω (h.term i))
-        0 < cs ∧
-        (∀ i, 0 ≤ k i ∧ k i ≤ 1 ∧ k i *ᵥ WithLp.ofLp Ω = 0) ∧
-        cs⁻¹ • (h.hamiltonian - (E₀ : ℂ) • 1) ≤ ∑ i, k i ∧
-        ((Δ / cs : ℝ) : ℂ) • (1 - Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤
-          cs⁻¹ • (h.hamiltonian - (E₀ : ℂ) • 1) ∧
-        ((Δ / cs : ℝ) : ℂ) • (1 - Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤
-          ∑ i, k i ∧
-        (∀ i (l : ℕ), 0 ≤ ManyBody.regionExpectation (graphBall (planeDomainGraph Λ) (a i) l) (k i)
-            ∧
-          ManyBody.regionExpectation (graphBall (planeDomainGraph Λ) (a i) l) (k i) ≤ 1 ∧
-          ‖k i - ManyBody.regionExpectation (graphBall (planeDomainGraph Λ) (a i) l) (k i)‖ ≤
-            C * Real.exp (-(c * (l : ℝ) ^ kernelExponent p))) ∧
-        (∀ i, k i ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (Finset.univ.filter fun x ↦
-            (planeDomainGraph Λ).Reachable (a i) x)) := by
-  exact ⟨_, _, latticePositiveConstraintConst_nonneg R J Δ p,
-    latticePositiveConstraintRate_pos hp R J hΔ, latticePositiveConstraints_explicit hp R hJ hΔ⟩
+connected component of `aᵢ`. The constants `C = latticePositiveConstraintConst R J Δ p` and
+`c = latticePositiveConstraintRate R J Δ p` depend only on `R, J, Δ, p`. -/
+theorem latticePositiveConstraints (hp : 1 ≤ p) :
+    let cs := positiveNormalization p (Δ / 2) J
+    let k := h.positiveTerm p J Δ Ω
+    (∀ i, 0 ≤ k i ∧ k i ≤ 1 ∧ k i *ᵥ WithLp.ofLp Ω = 0) ∧
+    cs⁻¹ • (h.hamiltonian - (E₀ : ℂ) • 1) ≤ ∑ i, k i ∧
+    ((Δ / cs : ℝ) : ℂ) • (1 - Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤
+      ∑ i, k i ∧
+    (∀ i (l : ℕ), 0 ≤ regionExpectation (graphBall (planeDomainGraph Λ) (a i) l) (k i) ∧
+      regionExpectation (graphBall (planeDomainGraph Λ) (a i) l) (k i) ≤ 1 ∧
+      ‖k i - regionExpectation (graphBall (planeDomainGraph Λ) (a i) l) (k i)‖ ≤
+        latticePositiveConstraintConst R J Δ p *
+          Real.exp (-(latticePositiveConstraintRate R J Δ p * (l : ℝ) ^ kernelExponent p))) ∧
+    (∀ i, k i ∈
+      supportedOperators (fun _ ↦ Fin q) (componentFinset (planeDomainGraph Λ) (a i))) := by
+  have hHΩ := mulVec_eq_of_groundSpace_eq_span hspan
+  have hgap := hgap.posSemidef_sub_smul_one (Interaction.isHermitian_hamiltonian hh) hΩ hspan
+  have hk₀ := h.positiveTerm_nonneg p J Δ Ω
+  have hk₁ := Interaction.positiveTerm_le_one hp hh hhJ hΔ hΩ
+  exact ⟨fun i ↦ ⟨hk₀ i, hk₁ i,
+      Interaction.positiveTerm_mulVec_eq_zero hp hh hΔ hΩ hHΩ hgap i⟩,
+    Interaction.smul_sub_le_sum_positiveTerm hp hh hhJ hΔ hΩ hHΩ hgap,
+    Interaction.smul_one_sub_vecMulVec_le_sum_positiveTerm hp hh hhJ hΔ hΩ hHΩ hgap,
+    fun i l ↦ ⟨Matrix.nonneg_iff_posSemidef.mpr
+        (posSemidef_regionExpectation (Matrix.nonneg_iff_posSemidef.mp (hk₀ i))),
+      (regionExpectation_mono (hk₁ i)).trans_eq regionExpectation_one,
+      norm_latticePositiveTerm_sub_regionExpectation_le hp hΔ hh hhJ hΩ (ha i) l⟩,
+    fun i ↦ latticePositiveTerm_mem_supportedOperators_component hp hΔ hh J Ω (ha i)⟩
 
 /-- **Square roots and local channels on a lattice domain** (Lemma 4.4,
-`lem:quasilocal-roots`, `03-quasilocal.tex`, lines 336–389). For `p ≥ 1`, `R`, `J ≥ 0`,
-`Δ > 0` there are `C ≥ 0`, `c > 0` such that, for the constraints `kᵢ` of
-`exists_latticePositiveConstraints` and every radius `l`, with `k_{i,l} = E_{N_l(aᵢ)}(kᵢ)`,
-`Gᵢ = (I - kᵢ)^{1/2}`, `Kᵢ = kᵢ^{1/2}`, `G_{i,l} = (I - k_{i,l})^{1/2}` and
-`K_{i,l} = k_{i,l}^{1/2}`: the four roots are positive contractions, `Gᵢ Ω = Ω`, `Kᵢ Ω = 0`,
-`‖Gᵢ - G_{i,l}‖ + ‖Kᵢ - K_{i,l}‖ ≤ C e^{-c l^α}` and `G_{i,l}² + K_{i,l}² = I`
+`lem:quasilocal-roots`, `03-quasilocal.tex`, lines 336–389). For the constraints `kᵢ` of
+`latticePositiveConstraints` and every radius `l`, with `k_{i,l} = E_{N_l(aᵢ)}(kᵢ)`,
+`Gᵢ = (I - kᵢ)^{1/2}`, `Kᵢ = kᵢ^{1/2}`, `G_{i,l} = (I - k_{i,l})^{1/2}`,
+`K_{i,l} = k_{i,l}^{1/2}` and `ε = 4 √C e^{-(c/2) l^α}`: the four roots are positive contractions,
+`Gᵢ Ω = Ω`, `Kᵢ Ω = 0`, `‖Gᵢ - G_{i,l}‖ + ‖Kᵢ - K_{i,l}‖ ≤ ε` and `G_{i,l}² + K_{i,l}² = I`
 (`eq:quasilocal-root-tail`); the channels `ℰᵢ(B) = Gᵢ B Gᵢ + Kᵢ B Kᵢ` and `ℰ_{i,l}` are unital,
 and after adjoining any finite auxiliary system they are positive, contractive, and differ by at
-most `C e^{-c l^α} ‖B‖` (`eq:quasilocal-channel-tail`); and `ℰ_{i,l}` fixes every operator
+most `ε ‖B‖` (`eq:quasilocal-channel-tail`); and `ℰ_{i,l}` fixes every operator
 commuting with all operators acting on `N_l(aᵢ)`, also with an auxiliary system adjoined. -/
-theorem exists_latticeQuasilocalRoots {p : ℕ} (hp : 1 ≤ p) (R : ℕ) {J Δ : ℝ} (hJ : 0 ≤ J)
-    (hΔ : 0 < Δ) :
-    ∃ C c : ℝ, 0 ≤ C ∧ 0 < c ∧
-      ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
-          (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
-        ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        ∀ (i : AdmissibleSupport Λ R) (l : ℕ),
-        let k := positiveConstraint (positiveNormalization p (Δ / 2) J)
-          (centeredFilter p (Δ / 2) h.hamiltonian Ω (h.term i))
-        let kl := ManyBody.regionExpectation (graphBall (planeDomainGraph Λ) (a i) l) k
-        let G := CFC.sqrt (1 - k)
-        let Kr := CFC.sqrt k
-        let Gl := CFC.sqrt (1 - kl)
-        let Kl := CFC.sqrt kl
-        let ε := C * Real.exp (-(c * (l : ℝ) ^ kernelExponent p))
-        (0 ≤ G ∧ G ≤ 1) ∧ (0 ≤ Kr ∧ Kr ≤ 1) ∧ (0 ≤ Gl ∧ Gl ≤ 1) ∧ (0 ≤ Kl ∧ Kl ≤ 1) ∧
-        G *ᵥ WithLp.ofLp Ω = WithLp.ofLp Ω ∧ Kr *ᵥ WithLp.ofLp Ω = 0 ∧
-        ‖G - Gl‖ + ‖Kr - Kl‖ ≤ ε ∧ Gl * Gl + Kl * Kl = 1 ∧
-        rootChannel G Kr 1 = 1 ∧ rootChannel Gl Kl 1 = 1 ∧
-        (∀ (κ : Type*) [Fintype κ] [DecidableEq κ]
-            (B : Matrix ((↥Λ → Fin q) × κ) ((↥Λ → Fin q) × κ) ℂ),
-          (0 ≤ B → 0 ≤ rootChannel (G ⊗ₖ (1 : Matrix κ κ ℂ)) (Kr ⊗ₖ 1) B ∧
-            0 ≤ rootChannel (Gl ⊗ₖ (1 : Matrix κ κ ℂ)) (Kl ⊗ₖ 1) B) ∧
-          ‖rootChannel (G ⊗ₖ (1 : Matrix κ κ ℂ)) (Kr ⊗ₖ 1) B‖ ≤ ‖B‖ ∧
-          ‖rootChannel (Gl ⊗ₖ (1 : Matrix κ κ ℂ)) (Kl ⊗ₖ 1) B‖ ≤ ‖B‖ ∧
-          ‖rootChannel (G ⊗ₖ (1 : Matrix κ κ ℂ)) (Kr ⊗ₖ 1) B -
-              rootChannel (Gl ⊗ₖ (1 : Matrix κ κ ℂ)) (Kl ⊗ₖ 1) B‖ ≤ ε * ‖B‖ ∧
-          ((∀ A ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-              (graphBall (planeDomainGraph Λ) (a i) l : Finset ↥Λ),
-              Commute (A ⊗ₖ (1 : Matrix κ κ ℂ)) B) →
-            rootChannel (Gl ⊗ₖ (1 : Matrix κ κ ℂ)) (Kl ⊗ₖ 1) B = B)) ∧
-        (∀ B : Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ,
-          (∀ A ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-              (graphBall (planeDomainGraph Λ) (a i) l : Finset ↥Λ),
-            Commute A B) → rootChannel Gl Kl B = B) := by
-  obtain ⟨C, c, hC, hc, hpos⟩ := exists_latticePositiveConstraints hp R hJ hΔ
-  refine ⟨4 * Real.sqrt C, c / 2, by positivity, by positivity, ?_⟩
-  intro q _ Λ h hh hhJ a ha E₀ Ω hΩ hgap hspan i l k kl G Kr Gl Kl ε
-  obtain ⟨-, hk, -, -, -, htail, -⟩ := hpos Λ h hh hhJ a ha E₀ Ω hΩ hgap hspan
-  have hsq := sqrt_mul_exp_neg C c ((l : ℝ) ^ kernelExponent p)
+theorem latticeQuasilocalRoots (hp : 1 ≤ p) (i : AdmissibleSupport Λ R) (l : ℕ) :
+    let k := h.positiveTerm p J Δ Ω i
+    let kl := regionExpectation (graphBall (planeDomainGraph Λ) (a i) l) k
+    let G := CFC.sqrt (1 - k)
+    let Kr := CFC.sqrt k
+    let Gl := CFC.sqrt (1 - kl)
+    let Kl := CFC.sqrt kl
+    let ε := 4 * Real.sqrt (latticePositiveConstraintConst R J Δ p) *
+      Real.exp (-(latticePositiveConstraintRate R J Δ p / 2 * (l : ℝ) ^ kernelExponent p))
+    (0 ≤ G ∧ G ≤ 1) ∧ (0 ≤ Kr ∧ Kr ≤ 1) ∧ (0 ≤ Gl ∧ Gl ≤ 1) ∧ (0 ≤ Kl ∧ Kl ≤ 1) ∧
+    G *ᵥ WithLp.ofLp Ω = WithLp.ofLp Ω ∧ Kr *ᵥ WithLp.ofLp Ω = 0 ∧
+    ‖G - Gl‖ + ‖Kr - Kl‖ ≤ ε ∧ Gl * Gl + Kl * Kl = 1 ∧
+    rootChannel G Kr 1 = 1 ∧ rootChannel Gl Kl 1 = 1 ∧
+    (∀ (κ : Type*) [Fintype κ] [DecidableEq κ]
+        (B : Matrix ((↥Λ → Fin q) × κ) ((↥Λ → Fin q) × κ) ℂ),
+      (0 ≤ B → 0 ≤ rootChannel (G ⊗ₖ (1 : Matrix κ κ ℂ)) (Kr ⊗ₖ 1) B ∧
+        0 ≤ rootChannel (Gl ⊗ₖ (1 : Matrix κ κ ℂ)) (Kl ⊗ₖ 1) B) ∧
+      ‖rootChannel (G ⊗ₖ (1 : Matrix κ κ ℂ)) (Kr ⊗ₖ 1) B‖ ≤ ‖B‖ ∧
+      ‖rootChannel (Gl ⊗ₖ (1 : Matrix κ κ ℂ)) (Kl ⊗ₖ 1) B‖ ≤ ‖B‖ ∧
+      ‖rootChannel (G ⊗ₖ (1 : Matrix κ κ ℂ)) (Kr ⊗ₖ 1) B -
+          rootChannel (Gl ⊗ₖ (1 : Matrix κ κ ℂ)) (Kl ⊗ₖ 1) B‖ ≤ ε * ‖B‖ ∧
+      ((∀ A ∈ supportedOperators (fun _ ↦ Fin q) (graphBall (planeDomainGraph Λ) (a i) l),
+          Commute (A ⊗ₖ (1 : Matrix κ κ ℂ)) B) →
+        rootChannel (Gl ⊗ₖ (1 : Matrix κ κ ℂ)) (Kl ⊗ₖ 1) B = B)) ∧
+    (∀ B : Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ,
+      (∀ A ∈ supportedOperators (fun _ ↦ Fin q) (graphBall (planeDomainGraph Λ) (a i) l),
+        Commute A B) → rootChannel Gl Kl B = B) := by
+  intro k kl G Kr Gl Kl ε
+  obtain ⟨hk, -, -, htail, -⟩ := latticePositiveConstraints hΔ hh hhJ ha hΩ hgap hspan hp
+  have hsq := sqrt_mul_exp_neg (latticePositiveConstraintConst R J Δ p)
+    (latticePositiveConstraintRate R J Δ p) ((l : ℝ) ^ kernelExponent p)
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩ :=
     quasilocalRoots (graphBall (planeDomainGraph Λ) (a i) l) (hk i).1 (hk i).2.1 (hk i).2.2
       (htail i l).2.2
-  have hε : 2 * Real.sqrt (C * Real.exp (-(c * (l : ℝ) ^ kernelExponent p))) ≤ ε := by
-    rw [hsq]
-    have : 0 ≤ Real.sqrt C * Real.exp (-(c / 2 * (l : ℝ) ^ kernelExponent p)) := by positivity
-    simp only [ε]; linarith
-  refine ⟨h1, h2, h3, h4, h5, h6, h7.trans hε, h8, h9, h10, fun κ _ _ B => ?_, h12⟩
-  obtain ⟨b1, b2, b3, b4⟩ := h11 κ B
-  refine ⟨b1, b2, b3, b4.trans (le_of_eq ?_), fun hB =>
-    localRootChannel_eq_self_of_forall_commute _ (hk i).1 (hk i).2.1 hB⟩
-  rw [hsq]; simp only [ε]; ring
+  refine ⟨h1, h2, h3, h4, h5, h6, h7.trans ?_, h8, h9, h10, fun κ _ _ B => ?_, h12⟩
+  · rw [hsq]
+    have : 0 ≤ ε := by positivity
+    simp only [ε] at this ⊢
+    linarith
+  · obtain ⟨b1, b2, b3, b4⟩ := h11 κ B
+    refine ⟨b1, b2, b3, b4.trans (le_of_eq ?_), fun hB =>
+      localRootChannel_eq_self_of_forall_commute _ (hk i).1 (hk i).2.1 hB⟩
+    rw [hsq]; simp only [ε]; ring
+
+end Gapped
 
 /-- The truncation constant `C₁ = finiteSetTruncationConstant C₃ c₃ (Δ / c_*) μ_R 2 C₀` of
 Proposition 4.5 on a lattice domain, with `c_* = positiveNormalization 1 (Δ / 2) J`, anchor
-multiplicity `μ_R = 2^{2R(R+1)}` and ball growth `2 (d + 1)²`. The constants `C₃, c₃` are the
-filter-locality constants of the positive constraints at `p = 1` (`03-quasilocal.tex`,
-lines 220–334 and 405–505). -/
-noncomputable def latticeFiniteSetTruncationConstant (R : ℕ) (J Δ C₀ C₃ c₃ : ℝ) : ℝ :=
-  finiteSetTruncationConstant C₃ c₃ (Δ / positiveNormalization 1 (Δ / 2) J)
-    ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) 2 C₀
-
-theorem latticeFiniteSetTruncationConstant_pos (R : ℕ) {J Δ C₀ C₃ c₃ : ℝ} (hΔ : 0 < Δ)
-    (hC₀ : 0 ≤ C₀) (hC₃ : 0 ≤ C₃) (hc₃ : 0 < c₃) :
-    0 < latticeFiniteSetTruncationConstant R J Δ C₀ C₃ c₃ :=
-  finiteSetTruncationConstant_pos hC₃ hc₃ (div_pos hΔ (positiveNormalization_pos 1 _ J))
-    (Nat.cast_nonneg _) zero_le_two hC₀
-
-/-- **Truncation near a finite set on a lattice domain, with an explicit constant**
-(Proposition 4.5, `prop:truncation`, first part, `03-quasilocal.tex`, lines 405–433 and
-457–505, with Proposition 4.3 at `p = 1`, lines 220–334). Let `C₃ ≥ 0`, `c₃ > 0` be the
-filter-locality constants of `latticePositiveConstraints_of_locality` at `p = 1`. Then every
-conclusion of `exists_latticeFiniteSetTruncation` holds with
-`C₁ = latticeFiniteSetTruncationConstant R J Δ C₀ C₃ c₃`. At the named constants
-`C₃ = latticePositiveConstraintConst R J Δ 1` and `c₃ = latticePositiveConstraintRate R J Δ 1`
-this is `latticeFiniteSetTruncation_explicit`. -/
-theorem latticeFiniteSetTruncation_of_locality (R : ℕ) {J Δ C₀ C₃ c₃ : ℝ} (hJ : 0 ≤ J)
-    (hΔ : 0 < Δ) (hC₀ : 0 ≤ C₀) (hC₃ : 0 ≤ C₃) (hc₃ : 0 < c₃)
-    (htail : ∀ {n : Type} [Fintype n] [DecidableEq n]
-      {H : Matrix n n ℂ} {Ω : EuclideanSpace ℂ n} {h : Matrix n n ℂ},
-      H.IsHermitian → ‖Ω‖ = 1 → h.IsHermitian → ‖h‖ ≤ J →
-      ∀ (L : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ), (∀ X, ‖L X‖ ≤ ‖X‖) → L 1 = 1 →
-      (∀ X, X.IsHermitian → (L X).IsHermitian) →
-      L (CFC.abs (L (centeredFilter 1 (Δ / 2) H Ω h))) =
-        CFC.abs (L (centeredFilter 1 (Δ / 2) H Ω h)) →
-      ∀ {l : ℝ}, 0 ≤ l →
-      (∀ t : ℝ, ‖Matrix.hermitianUnitaryPath H t * h * Matrix.hermitianUnitaryPath H (-t) -
-          L (Matrix.hermitianUnitaryPath H t * h * Matrix.hermitianUnitaryPath H (-t))‖ ≤
-        ‖h‖ * min 2 (localizationPrefactor R 2 2 * Real.exp (localizationVelocity R
-          (1 + 2 * R * (R + 1)) (((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) * J) * |t| -
-            1 / 2 * l))) →
-      ‖positiveConstraint (positiveNormalization 1 (Δ / 2) J) (centeredFilter 1 (Δ / 2) H Ω h) -
-          L (positiveConstraint (positiveNormalization 1 (Δ / 2) J)
-            (centeredFilter 1 (Δ / 2) H Ω h))‖ ≤
-        C₃ * Real.exp (-(c₃ * l ^ kernelExponent 1))) :
-    ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
-        (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-      (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
-      ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-      groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-      ∀ n : ℝ, 2 ≤ n → ∀ S₀ : Finset ↥Λ, (S₀.card : ℝ) ≤ C₀ * n ^ 2 →
-      let G := planeDomainGraph Λ
-      let cs := positiveNormalization 1 (Δ / 2) J
-      let g := Δ / cs
-      let k := fun i => positiveConstraint cs (centeredFilter 1 (Δ / 2) h.hamiltonian Ω (h.term i))
-      let r₀ := ⌈latticeFiniteSetTruncationConstant R J Δ C₀ C₃ c₃ * Real.log n ^ 2⌉₊
-      let ε := min (n ^ (-1000 : ℝ)) (g / 4)
-      let Ht := ∑ i, truncatedConstraint q G S₀ r₀ (a i) (k i)
-      (∀ i, truncatedConstraint q G S₀ r₀ (a i) (k i) ∈
-        ManyBody.supportedOperators (fun _ ↦ Fin q)
-            (designatedSupport G S₀ r₀ (a i) : Finset ↥Λ)) ∧
-      (∀ i, 0 ≤ truncatedConstraint q G S₀ r₀ (a i) (k i) ∧
-        truncatedConstraint q G S₀ r₀ (a i) (k i) ≤ 1) ∧
-      ‖Ht - ∑ i, k i‖ ≤ ε ∧
-      ∃ (e : ℝ) (Ω₀ : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω₀‖ = 1 ∧
-        Ht *ᵥ WithLp.ofLp Ω₀ = (e : ℂ) • WithLp.ofLp Ω₀ ∧ 0 ≤ e ∧ e ≤ ε ∧
-        (Ht - (e : ℂ) • 1 - ((g / 2 : ℝ) : ℂ) •
-          (1 - Matrix.vecMulVec (WithLp.ofLp Ω₀) (star (WithLp.ofLp Ω₀)))).PosSemidef ∧
-        (∃ θ : ℝ, ‖Ω₀ - Complex.exp (θ * Complex.I) • Ω‖ ≤ 2 * Real.sqrt (ε / g)) ∧
-        Matrix.traceDistance (Matrix.vecMulVec (WithLp.ofLp Ω₀) (star (WithLp.ofLp Ω₀)))
-            (Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤
-          Real.sqrt (2 * ε / g) := by
-  intro q _ Λ h hh hhJ a ha E₀ Ω hΩ hgap hspan n hn S₀ hS₀
-  have hHΩ := ManyBody.mulVec_eq_of_groundSpace_eq_span hspan
-  have hgap := hgap.posSemidef_sub_smul_one
-      (ManyBody.Interaction.isHermitian_hamiltonian hh) hΩ hspan
-  exact finiteSetTruncation_of_locality R (1 + 2 * R * (R + 1))
-    (((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) * J) 2 2 (Kb := 2)
-    (μ := ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ)) hΔ zero_le_two (Nat.cast_nonneg _) hC₀ hC₃
-    hc₃ htail (q := q) (ι := ↥Λ) (κ := AdmissibleSupport Λ R) (planeDomainGraph Λ)
-    (fun X => X.val) a ha
-    h.term hh h.mem (fun X => X.property.edist_le) (fun X => X.property.card_le)
-    (h.sum_norm_term_containing_le hhJ hJ) (card_planeDomainGraph_sphere_le Λ)
-        card_graphBall_planeDomainGraph_le
-    (fun x => by exact_mod_cast card_anchor_fiber_le a ha x) hhJ E₀ Ω hΩ hHΩ hgap n hn S₀
-    hS₀
-
-/-- The truncation constant `C₁` of Proposition 4.5 on a lattice domain, at the named
-filter-locality constants of Proposition 4.3 with `p = 1`:
-`latticeFiniteSetTruncationConstant R J Δ C₀ C₃ c₃` with
-`C₃ = latticePositiveConstraintConst R J Δ 1` and `c₃ = latticePositiveConstraintRate R J Δ 1`.
-It depends only on `R, J, Δ, C₀`, and the base truncation radius is
+multiplicity `μ_R = 2^{2R(R+1)}`, ball growth `2 (d + 1)²`, and the constants
+`C₃ = latticePositiveConstraintConst R J Δ 1`, `c₃ = latticePositiveConstraintRate R J Δ 1` of
+Proposition 4.3 at `p = 1`. It depends only on `R, J, Δ, C₀`, and the base truncation radius is
 `r₀ = ⌈C₁ (log n)²⌉` (`03-quasilocal.tex`, lines 220–334 and 405–505). -/
 noncomputable def latticeTruncationRadiusConstant (R : ℕ) (J Δ C₀ : ℝ) : ℝ :=
-  latticeFiniteSetTruncationConstant R J Δ C₀ (latticePositiveConstraintConst R J Δ 1)
-    (latticePositiveConstraintRate R J Δ 1)
+  finiteSetTruncationConstant (latticePositiveConstraintConst R J Δ 1)
+    (latticePositiveConstraintRate R J Δ 1) (Δ / positiveNormalization 1 (Δ / 2) J)
+    ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) 2 C₀
 
 /-- The truncation constant `latticeTruncationRadiusConstant R J Δ C₀` is positive for `Δ > 0`
 and `C₀ ≥ 0`. -/
 theorem latticeTruncationRadiusConstant_pos (R : ℕ) {J Δ C₀ : ℝ} (hΔ : 0 < Δ) (hC₀ : 0 ≤ C₀) :
     0 < latticeTruncationRadiusConstant R J Δ C₀ :=
-  latticeFiniteSetTruncationConstant_pos R hΔ hC₀ (latticePositiveConstraintConst_nonneg R J Δ 1)
+  finiteSetTruncationConstant_pos (latticePositiveConstraintConst_nonneg R J Δ 1)
     (latticePositiveConstraintRate_pos (le_refl 1) R J hΔ)
-
-/-- **Truncation near a finite set on a lattice domain, at the named constant**
-(Proposition 4.5, `prop:truncation`, first part, `03-quasilocal.tex`, lines 405–433 and
-457–505, with Proposition 4.3 at `p = 1`, lines 220–334). Every conclusion of
-`exists_latticeFiniteSetTruncation` holds with `C₁ = latticeTruncationRadiusConstant R J Δ C₀`,
-which depends only on `R, J, Δ, C₀`. -/
-theorem latticeFiniteSetTruncation_explicit (R : ℕ) {J Δ C₀ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
-    (hC₀ : 0 ≤ C₀) :
-    ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
-        (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-      (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
-      ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-      groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-      ∀ n : ℝ, 2 ≤ n → ∀ S₀ : Finset ↥Λ, (S₀.card : ℝ) ≤ C₀ * n ^ 2 →
-      let G := planeDomainGraph Λ
-      let cs := positiveNormalization 1 (Δ / 2) J
-      let g := Δ / cs
-      let k := fun i => positiveConstraint cs (centeredFilter 1 (Δ / 2) h.hamiltonian Ω (h.term i))
-      let r₀ := ⌈latticeTruncationRadiusConstant R J Δ C₀ * Real.log n ^ 2⌉₊
-      let ε := min (n ^ (-1000 : ℝ)) (g / 4)
-      let Ht := ∑ i, truncatedConstraint q G S₀ r₀ (a i) (k i)
-      (∀ i, truncatedConstraint q G S₀ r₀ (a i) (k i) ∈
-        ManyBody.supportedOperators (fun _ ↦ Fin q)
-            (designatedSupport G S₀ r₀ (a i) : Finset ↥Λ)) ∧
-      (∀ i, 0 ≤ truncatedConstraint q G S₀ r₀ (a i) (k i) ∧
-        truncatedConstraint q G S₀ r₀ (a i) (k i) ≤ 1) ∧
-      ‖Ht - ∑ i, k i‖ ≤ ε ∧
-      ∃ (e : ℝ) (Ω₀ : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω₀‖ = 1 ∧
-        Ht *ᵥ WithLp.ofLp Ω₀ = (e : ℂ) • WithLp.ofLp Ω₀ ∧ 0 ≤ e ∧ e ≤ ε ∧
-        (Ht - (e : ℂ) • 1 - ((g / 2 : ℝ) : ℂ) •
-          (1 - Matrix.vecMulVec (WithLp.ofLp Ω₀) (star (WithLp.ofLp Ω₀)))).PosSemidef ∧
-        (∃ θ : ℝ, ‖Ω₀ - Complex.exp (θ * Complex.I) • Ω‖ ≤ 2 * Real.sqrt (ε / g)) ∧
-        Matrix.traceDistance (Matrix.vecMulVec (WithLp.ofLp Ω₀) (star (WithLp.ofLp Ω₀)))
-            (Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤
-          Real.sqrt (2 * ε / g) :=
-  latticeFiniteSetTruncation_of_locality R hJ hΔ hC₀ (latticePositiveConstraintConst_nonneg R J Δ 1)
-    (latticePositiveConstraintRate_pos (le_refl 1) R J hΔ)
-    (fun hH hΩ hh hhJ L hcontr hunit hherm hfix _ hl hτ =>
-      norm_latticePositiveConstraint_sub_map_le (le_refl 1) R hΔ hH hΩ hh hhJ L hcontr hunit
-        hherm hfix hl hτ)
+    (div_pos hΔ (positiveNormalization_pos 1 _ J)) (Nat.cast_nonneg _) zero_le_two hC₀
 
 /-- **Truncation near a finite set on a lattice domain** (Proposition 4.5, `prop:truncation`,
-first part, `03-quasilocal.tex`, lines 405–433 and 457–505). Take `p = 1` in
-`exists_latticePositiveConstraints`, so `α = 1/2`, and fix `R`, `J ≥ 0`, `Δ > 0`, `C₀ ≥ 0`.
-There is `C₁ > 0`, depending only on `R, J, Δ, C₀`, such that for every lattice instance,
-every real `n ≥ 2` and every `S₀` with `|S₀| ≤ C₀ n²`, with `r₀ = ⌈C₁ (log n)²⌉`,
-`g = Δ / c_*` and `ε_n = min {n^{-1000}, g/4}`: each truncated constraint acts on its
+first part, `03-quasilocal.tex`, lines 405–433 and 457–505). Let `kᵢ` be the constraints of
+`latticePositiveConstraints` at `p = 1`, so `α = 1/2`. For every real `n ≥ 2` and every `S₀` with
+`|S₀| ≤ C₀ n²`, with `r₀ = ⌈C₁ (log n)²⌉`, `C₁ = latticeTruncationRadiusConstant R J Δ C₀`,
+`g = Δ / c_*` and `ε = min {n^{-1000}, g/4}`: each truncated constraint acts on its
 designated support (`eq:quasilocal-variable-radius`) and is a positive contraction,
-`‖H' - H_F‖ ≤ ε_n` for the truncated sum `H'` (`eq:quasilocal-truncation-error`), and `H'` has
-a unit ground vector `Ω₀` with ground energy in `[0, ε_n]`, gap at least `g/2`,
-`‖Ω₀ - e^{iθ} Ω‖ ≤ 2 √(ε_n / g)` for some phase and trace distance at most `√(2 ε_n / g)` from
+`‖H' - H_F‖ ≤ ε` for the truncated sum `H'` (`eq:quasilocal-truncation-error`), and `H'` has
+a ground vector `Ω₀`, unique up to a scalar, with ground energy in `[0, ε]`, gap at least `g/2`,
+`‖Ω₀ - e^{iθ} Ω‖ ≤ 2 √(ε / g)` for some phase and trace distance at most `√(2 ε / g)` from
 `Ω` (`eq:quasilocal-ground-distance`). The source assumes `S₀` nonempty; the statement holds
 without that assumption. -/
-theorem exists_latticeFiniteSetTruncation (R : ℕ) {J Δ C₀ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
-    (hC₀ : 0 ≤ C₀) :
-    ∃ C₁ : ℝ, 0 < C₁ ∧
-      ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
-          (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
-        ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        ∀ n : ℝ, 2 ≤ n → ∀ S₀ : Finset ↥Λ, (S₀.card : ℝ) ≤ C₀ * n ^ 2 →
-        let G := planeDomainGraph Λ
-        let cs := positiveNormalization 1 (Δ / 2) J
-        let g := Δ / cs
-        let k := fun i => positiveConstraint cs
-            (centeredFilter 1 (Δ / 2) h.hamiltonian Ω (h.term i))
-        let r₀ := ⌈C₁ * Real.log n ^ 2⌉₊
-        let ε := min (n ^ (-1000 : ℝ)) (g / 4)
-        let Ht := ∑ i, truncatedConstraint q G S₀ r₀ (a i) (k i)
-        (∀ i, truncatedConstraint q G S₀ r₀ (a i) (k i) ∈
-          ManyBody.supportedOperators (fun _ ↦ Fin q)
-              (designatedSupport G S₀ r₀ (a i) : Finset ↥Λ)) ∧
-        (∀ i, 0 ≤ truncatedConstraint q G S₀ r₀ (a i) (k i) ∧
-          truncatedConstraint q G S₀ r₀ (a i) (k i) ≤ 1) ∧
-        ‖Ht - ∑ i, k i‖ ≤ ε ∧
-        ∃ (e : ℝ) (Ω₀ : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω₀‖ = 1 ∧
-          Ht *ᵥ WithLp.ofLp Ω₀ = (e : ℂ) • WithLp.ofLp Ω₀ ∧ 0 ≤ e ∧ e ≤ ε ∧
-          (Ht - (e : ℂ) • 1 - ((g / 2 : ℝ) : ℂ) •
-            (1 - Matrix.vecMulVec (WithLp.ofLp Ω₀) (star (WithLp.ofLp Ω₀)))).PosSemidef ∧
-          (∃ θ : ℝ, ‖Ω₀ - Complex.exp (θ * Complex.I) • Ω‖ ≤ 2 * Real.sqrt (ε / g)) ∧
-          Matrix.traceDistance (Matrix.vecMulVec (WithLp.ofLp Ω₀) (star (WithLp.ofLp Ω₀)))
-              (Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤
-            Real.sqrt (2 * ε / g) := by
-  exact ⟨_, latticeTruncationRadiusConstant_pos (J := J) R hΔ hC₀,
-    latticeFiniteSetTruncation_explicit R hJ hΔ hC₀⟩
+theorem latticeFiniteSetTruncation (hΔ : 0 < Δ) (hh : ∀ X, (h.term X).IsHermitian)
+    (hhJ : ∀ X, ‖h.term X‖ ≤ J) {a : AdmissibleSupport Λ R → ↥Λ} (ha : ∀ X, a X ∈ X.val)
+    (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
+    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω}) {C₀ : ℝ} (hC₀ : 0 ≤ C₀)
+    {n : ℝ} (hn : 2 ≤ n) {S₀ : Finset ↥Λ} (hS₀ : (S₀.card : ℝ) ≤ C₀ * n ^ 2) :
+    let G := planeDomainGraph Λ
+    let g := Δ / positiveNormalization 1 (Δ / 2) J
+    let r₀ := ⌈latticeTruncationRadiusConstant R J Δ C₀ * Real.log n ^ 2⌉₊
+    let ε := min (n ^ (-1000 : ℝ)) (g / 4)
+    let kt := fun i ↦ truncatedConstraint q G S₀ r₀ (a i) (h.positiveTerm 1 J Δ Ω i)
+    (∀ i, kt i ∈ supportedOperators (fun _ ↦ Fin q) (designatedSupport G S₀ r₀ (a i))) ∧
+    (∀ i, 0 ≤ kt i ∧ kt i ≤ 1) ∧
+    ‖∑ i, kt i - ∑ i, h.positiveTerm 1 J Δ Ω i‖ ≤ ε ∧
+    ∃ (e : ℝ) (Ω₀ : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω₀‖ = 1 ∧
+      IsGapped (∑ i, kt i) e (g / 2) ∧ groundSpace (∑ i, kt i) e = Submodule.span ℂ {Ω₀} ∧
+      0 ≤ e ∧ e ≤ ε ∧
+      (∃ θ : ℝ, ‖Ω₀ - Complex.exp (θ * Complex.I) • Ω‖ ≤ 2 * Real.sqrt (ε / g)) ∧
+      Matrix.traceDistance (Matrix.vecMulVec (WithLp.ofLp Ω₀) (star (WithLp.ofLp Ω₀)))
+          (Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤
+        Real.sqrt (2 * ε / g) := by
+  obtain ⟨hk, -, hgapk, htail, hcomp⟩ :=
+    latticePositiveConstraints hΔ hh hhJ ha hΩ hgap hspan le_rfl
+  exact ⟨fun i ↦ truncatedConstraint_mem_supportedOperators _ S₀ _ (a i) (hcomp i),
+    fun i ↦ truncatedConstraint_mem_Icc _ S₀ _ (a i) (hk i).1 (hk i).2.1,
+    finiteSetTruncation (latticePositiveConstraintConst_nonneg R J Δ 1)
+      (latticePositiveConstraintRate_pos (le_refl 1) R J hΔ)
+      (div_pos hΔ (positiveNormalization_pos 1 _ J)) (Nat.cast_nonneg _) zero_le_two hC₀
+      (planeDomainGraph Λ) a hΩ (fun i ↦ (hk i).1) (fun i ↦ (hk i).2.1) (fun i ↦ (hk i).2.2) hgapk
+      (fun i l ↦ by simpa only [kernelExponent_one] using (htail i l).2.2)
+      card_graphBall_planeDomainGraph_le
+      (fun x ↦ by exact_mod_cast card_anchor_fiber_le a ha x) hn hS₀⟩
 
-/-- **Truncation near a finite set on a lattice domain, with a unique ground vector**
-(Proposition 4.5, `prop:truncation`, first part, `03-quasilocal.tex`, lines 405–433 and
-457–505; lines 426–427: "its ground vector `\tilde\Omega` is unique"). With one constant `C₁`
-and one truncation, every conclusion of `exists_latticeFiniteSetTruncation` holds, and in
-addition the eigenspace of the truncated sum `H'` at its ground energy `e` is the line spanned by
-its ground vector `Ω₀`. -/
-theorem exists_latticeFiniteSetTruncation_eigenspace_eq_span (R : ℕ) {J Δ C₀ : ℝ}
-    (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hC₀ : 0 ≤ C₀) :
-    ∃ C₁ : ℝ, 0 < C₁ ∧
-      ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
-          (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
-        ∀ (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        ∀ n : ℝ, 2 ≤ n → ∀ S₀ : Finset ↥Λ, (S₀.card : ℝ) ≤ C₀ * n ^ 2 →
-        let G := planeDomainGraph Λ
-        let cs := positiveNormalization 1 (Δ / 2) J
-        let g := Δ / cs
-        let k := fun i => positiveConstraint cs
-            (centeredFilter 1 (Δ / 2) h.hamiltonian Ω (h.term i))
-        let r₀ := ⌈C₁ * Real.log n ^ 2⌉₊
-        let ε := min (n ^ (-1000 : ℝ)) (g / 4)
-        let Ht := ∑ i, truncatedConstraint q G S₀ r₀ (a i) (k i)
-        (∀ i, truncatedConstraint q G S₀ r₀ (a i) (k i) ∈
-          ManyBody.supportedOperators (fun _ ↦ Fin q)
-              (designatedSupport G S₀ r₀ (a i) : Finset ↥Λ)) ∧
-        (∀ i, 0 ≤ truncatedConstraint q G S₀ r₀ (a i) (k i) ∧
-          truncatedConstraint q G S₀ r₀ (a i) (k i) ≤ 1) ∧
-        ‖Ht - ∑ i, k i‖ ≤ ε ∧
-        ∃ (e : ℝ) (Ω₀ : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω₀‖ = 1 ∧
-          Ht *ᵥ WithLp.ofLp Ω₀ = (e : ℂ) • WithLp.ofLp Ω₀ ∧ 0 ≤ e ∧ e ≤ ε ∧
-          (Ht - (e : ℂ) • 1 - ((g / 2 : ℝ) : ℂ) •
-            (1 - Matrix.vecMulVec (WithLp.ofLp Ω₀) (star (WithLp.ofLp Ω₀)))).PosSemidef ∧
-          Module.End.eigenspace (Matrix.toEuclideanLin Ht) (e : ℂ) = Submodule.span ℂ {Ω₀} ∧
-          (∃ θ : ℝ, ‖Ω₀ - Complex.exp (θ * Complex.I) • Ω‖ ≤ 2 * Real.sqrt (ε / g)) ∧
-          Matrix.traceDistance (Matrix.vecMulVec (WithLp.ofLp Ω₀) (star (WithLp.ofLp Ω₀)))
-              (Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤
-            Real.sqrt (2 * ε / g) := by
-  obtain ⟨C₁, hC₁, htr⟩ := exists_latticeFiniteSetTruncation R hJ hΔ hC₀
-  refine ⟨C₁, hC₁, ?_⟩
-  intro q _ Λ h hh hhJ a ha E₀ Ω hΩ hgap hspan n hn S₀ hS₀
-  obtain ⟨hsupp, hpos, herr, e, Ω₀, hΩ₀, hHΩ₀, he₀, heε, hgap, hθ, htd⟩ :=
-    htr Λ h hh hhJ a ha E₀ Ω hΩ hgap hspan n hn S₀ hS₀
-  have hg : 0 < Δ / positiveNormalization 1 (Δ / 2) J / 2 :=
-    half_pos (div_pos hΔ (positiveNormalization_pos 1 _ J))
-  exact ⟨hsupp, hpos, herr, e, Ω₀, hΩ₀, hHΩ₀, he₀, heε, hgap,
-    hgap.eigenspace_eq_span_of_gap hg hΩ₀ hHΩ₀, hθ, htd⟩
-
-/-- **Crossing count and cut budget on a lattice domain** (Proposition 4.5, `prop:truncation`,
-`eq:quasilocal-crossing-count` and `eq:quasilocal-cut-budget`, `03-quasilocal.tex`,
-lines 434–451 and 505–518). For `q ≥ 1` and `R` there is `C ≥ 0`, depending only on `q` and
-`R`, such that for every domain, every choice of anchors, every `S₀`, every `r₀` and every
-`X ⊆ S₀`, with `b_X = |∂_Λ X|`: every designated support meeting both `X` and its complement
-is the ball of radius `r₀` about its anchor, `|𝒞_X| ≤ C b_X (r₀ + 1)²`,
-`log dᵢ ≤ C (r₀ + 1)²` for `i ∈ 𝒞_X`, and `ℬ_X ≤ C (1 + b_X) (r₀ + 1)⁶`. -/
-theorem exists_latticeCrossingBudget {q : ℕ} (hq : 1 ≤ q) (R : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧
-      ∀ (Λ : Finset (ℤ × ℤ)) (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
-      ∀ (S₀ : Finset ↥Λ) (r₀ : ℕ) (X : Finset ↥Λ), X ⊆ S₀ →
-        (∀ i ∈ ManyBody.crossingTerms
-            (fun i ↦ designatedSupport (planeDomainGraph Λ) S₀ r₀ (a i)) X,
-          designatedSupport (planeDomainGraph Λ) S₀ r₀ (a i) = graphBall (planeDomainGraph Λ) (a i)
-              r₀) ∧
-        ((ManyBody.crossingTerms
-            (fun i ↦ designatedSupport (planeDomainGraph Λ) S₀ r₀ (a i)) X).card : ℝ) ≤
-          C * (edgeBoundary (planeDomainGraph Λ) X).card * ((r₀ : ℝ) + 1) ^ 2 ∧
-        (∀ i ∈ ManyBody.crossingTerms
-            (fun i ↦ designatedSupport (planeDomainGraph Λ) S₀ r₀ (a i)) X,
-          Real.log ((q : ℝ) ^ (designatedSupport (planeDomainGraph Λ) S₀ r₀ (a i)).card) ≤
-            C * ((r₀ : ℝ) + 1) ^ 2) ∧
-        ManyBody.cutLogBudget (fun i ↦ designatedSupport (planeDomainGraph Λ) S₀ r₀ (a i))
-            (fun _ ↦ q) X ≤
-          C * (1 + (edgeBoundary (planeDomainGraph Λ) X).card) * ((r₀ : ℝ) + 1) ^ 6 := by
-  set μ : ℝ := ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ)
-  have hμ : 0 ≤ μ := Nat.cast_nonneg _
-  have hL : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
-  set K := max 1 (2 * μ * 2 * (1 + 2 * Real.log q) ^ 2)
-  refine ⟨max (max (2 * μ * 2) (2 * Real.log q)) K, by positivity, ?_⟩
-  intro Λ a ha S₀ r₀ X hX
-  set G := planeDomainGraph Λ
-  have hMult : ∀ x, ((Finset.univ.filter fun i => a i = x).card : ℝ) ≤ μ := fun x => by
-    simp only [μ]; exact_mod_cast card_anchor_fiber_le a ha x
-  have hb : (((planeDomainGraph Λ).interedges X Xᶜ).card : ℝ) ≤ (edgeBoundary G X).card := by
+/-- **Crossing count on a lattice domain** (Proposition 4.5, `prop:truncation`,
+`eq:quasilocal-crossing-count`, `03-quasilocal.tex`, lines 434–447 and 505–518). For every choice
+of anchors, every `S₀`, every `r₀` and every `X ⊆ S₀`, with `b_X = |∂_Λ X|` and
+`μ_R = 2^{2R(R+1)}`: every designated support meeting both `X` and its complement
+is the ball of radius `r₀` about its anchor, `|𝒞_X| ≤ 4 μ_R b_X (r₀ + 1)²`, and
+`log dᵢ ≤ 2 log q (r₀ + 1)²` for `i ∈ 𝒞_X`. -/
+theorem latticeCrossingCount (hq : 1 ≤ q) {a : AdmissibleSupport Λ R → ↥Λ}
+    (ha : ∀ X, a X ∈ X.val) {S₀ : Finset ↥Λ} (r₀ : ℕ) {X : Finset ↥Λ} (hX : X ⊆ S₀) :
+    let D := fun i ↦ designatedSupport (planeDomainGraph Λ) S₀ r₀ (a i)
+    (∀ i ∈ crossingTerms D X, D i = graphBall (planeDomainGraph Λ) (a i) r₀) ∧
+    ((crossingTerms D X).card : ℝ) ≤ 4 * ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) *
+      (edgeBoundary (planeDomainGraph Λ) X).card * ((r₀ : ℝ) + 1) ^ 2 ∧
+    (∀ i ∈ crossingTerms D X,
+      Real.log ((q : ℝ) ^ (D i).card) ≤ 2 * Real.log q * ((r₀ : ℝ) + 1) ^ 2) := by
+  refine ⟨fun i hi ↦ (truncationRadius_eq_of_mem_crossingTerms hX hi).2.2, ?_, fun i hi ↦
+    log_dim_le_of_mem_crossingTerms hq hX card_graphBall_planeDomainGraph_le hi⟩
+  have hb : (((planeDomainGraph Λ).interedges X Xᶜ).card : ℝ) ≤
+      (edgeBoundary (planeDomainGraph Λ) X).card := by
     exact_mod_cast card_interedges_compl_le_card_edgeBoundary X
-  have hr : (0 : ℝ) ≤ ((r₀ : ℝ) + 1) := by positivity
-  have h1 : 2 * μ * 2 ≤ max (max (2 * μ * 2) (2 * Real.log q)) K :=
-    (le_max_left _ _).trans (le_max_left _ _)
-  have h2 : 2 * Real.log q ≤ max (max (2 * μ * 2) (2 * Real.log q)) K :=
-    (le_max_right _ _).trans (le_max_left _ _)
-  have h3 : K ≤ max (max (2 * μ * 2) (2 * Real.log q)) K := le_max_right _ _
-  refine ⟨fun i hi => (truncationRadius_eq_of_mem_crossingTerms hX hi).2.2, ?_, fun i hi => ?_,
-    ?_⟩
-  · refine (card_crossingTerms_designatedSupport_le (planeDomainGraph Λ) S₀ r₀ a hX hμ
-      card_graphBall_planeDomainGraph_le hMult).trans ?_
-    calc 2 * μ * 2 * ((r₀ : ℝ) + 1) ^ 2 * ((planeDomainGraph Λ).interedges X Xᶜ).card
-        ≤ 2 * μ * 2 * ((r₀ : ℝ) + 1) ^ 2 * (edgeBoundary G X).card := by gcongr
-      _ ≤ _ := by
-        rw [mul_right_comm]
-        gcongr
-  · refine (log_dim_le_of_mem_crossingTerms hq hX card_graphBall_planeDomainGraph_le hi).trans ?_
-    gcongr
-  · refine (cutLogBudget_designatedSupport_le hq (planeDomainGraph Λ) S₀ r₀ a hX zero_le_two hμ
-      card_graphBall_planeDomainGraph_le hMult).trans ?_
-    gcongr
+  refine (card_crossingTerms_designatedSupport_le (planeDomainGraph Λ) S₀ r₀ a hX
+    (Nat.cast_nonneg _) card_graphBall_planeDomainGraph_le
+    fun x ↦ by exact_mod_cast card_anchor_fiber_le a ha x).trans ?_
+  calc _ ≤ 2 * ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) * 2 * ((r₀ : ℝ) + 1) ^ 2 *
+        (edgeBoundary (planeDomainGraph Λ) X).card := by gcongr
+    _ = _ := by ring
 
 /-- The explicit cut-budget coefficient `max 1 (4 μ_R (1 + 2 log q)²)` on a lattice domain,
 where `μ_R = 2^(2R(R+1))` bounds the labels per anchor and balls of radius `d` have at most
@@ -637,7 +314,7 @@ noncomputable def latticeCutCoefficient (q R : ℕ) : ℝ :=
 /-- **The cut budget on a lattice domain, with an explicit coefficient**
 (Proposition 4.5, `eq:quasilocal-cut-budget`, `03-quasilocal.tex`, lines 434–451 and
 505–518): `ℬ_X ≤ latticeCutCoefficient q R (1 + b_X) (r₀ + 1)⁶` for every `X ⊆ S₀`. -/
-theorem cutLogBudget_le_latticeCutCoefficient {q : ℕ} (hq : 1 ≤ q) (R : ℕ)
+theorem cutLogBudget_le_latticeCutCoefficient (hq : 1 ≤ q) (R : ℕ)
     (Λ : Finset (ℤ × ℤ)) (a : AdmissibleSupport Λ R → ↥Λ) (ha : ∀ X, a X ∈ X.val)
     (S₀ : Finset ↥Λ) (r₀ : ℕ) {X : Finset ↥Λ} (hX : X ⊆ S₀) :
     ManyBody.cutLogBudget (fun i ↦ designatedSupport (planeDomainGraph Λ) S₀ r₀ (a i))
@@ -680,23 +357,6 @@ theorem latticeCutBudget_le_log {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {C₁ C₂ : 
       latticeCutBudgetConstant q R C₁ C₂ * (n * D * Real.log n ^ 12) :=
   le_of_cutBudget_le (zero_le_one.trans (le_max_left _ _)) hC₁ hC₂ hn hD hb
     (cutLogBudget_le_latticeCutCoefficient hq R Λ a ha S₀ _ hX)
-
-/-- **The cut budget in terms of `n` on a lattice domain** (Proposition 4.5, last sentence,
-`03-quasilocal.tex`, lines 452–455 and 519–520). For `q ≥ 1`, `R`, `C₁ ≥ 0` and `C₂ ≥ 0` there
-is `C ≥ 0` such that, with `r₀ = ⌈C₁ (log n)²⌉`, every `X ⊆ S₀` with `b_X ≤ C₂ n D`, `n ≥ 2`
-and `D ≥ 1` has `ℬ_X ≤ C n D (log n)¹²`. -/
-theorem exists_latticeCutBudget_le_log {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {C₁ C₂ : ℝ}
-    (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂) :
-    ∃ C : ℝ, 0 ≤ C ∧
-      ∀ (Λ : Finset (ℤ × ℤ)) (a : AdmissibleSupport Λ R → ↥Λ), (∀ X, a X ∈ X.val) →
-      ∀ (S₀ X : Finset ↥Λ), X ⊆ S₀ → ∀ n D : ℝ, 2 ≤ n → 1 ≤ D →
-        ((edgeBoundary (planeDomainGraph Λ) X).card : ℝ) ≤ C₂ * n * D →
-        ManyBody.cutLogBudget
-            (fun i ↦ designatedSupport (planeDomainGraph Λ) S₀ ⌈C₁ * Real.log n ^ 2⌉₊ (a i))
-            (fun _ ↦ q) X ≤
-          C * (n * D * Real.log n ^ 12) :=
-  ⟨_, latticeCutBudgetConstant_nonneg q R hC₁ hC₂, fun Λ a ha S₀ X hX _ _ hn hD hb =>
-    latticeCutBudget_le_log hq R hC₁ hC₂ Λ a ha S₀ X hX hn hD hb⟩
 
 end ManyBody
 

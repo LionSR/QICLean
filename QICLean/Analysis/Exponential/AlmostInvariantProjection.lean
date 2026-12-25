@@ -12,7 +12,9 @@ import QICLean.Algebra.Matrix.MatrixTracePairing
 import QICLean.Analysis.Exponential.MatrixFilter
 import QICLean.Analysis.Exponential.ProjectionCompression
 import QICLean.Analysis.Exponential.UnitaryEvolution
+import QICLean.Analysis.Isometry.FramePerturbation
 import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Norm.MatrixL2Contraction
 import QICLean.Analysis.TraceInequality.TraceMulBound
 
 /-!
@@ -141,7 +143,7 @@ private theorem norm_commutator_le_leakage {m : Type*} [Fintype m] [DecidableEq 
   have h2 (X : Matrix n m ℂ) : ‖X * Vᴴ‖ ≤ ‖X‖ := by
     refine (l2_opNorm_mul _ _).trans (mul_le_of_le_one_right (norm_nonneg _) ?_)
     rw [l2_opNorm_conjTranspose]
-    exact norm_le_one_of_conjTranspose_mul_self hV
+    exact l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hV
   rw [h1]
   refine (norm_sub_le _ _).trans (add_le_add (h2 _) ?_)
   rw [l2_opNorm_conjTranspose]
@@ -188,7 +190,7 @@ theorem norm_commutator_hermitianUnitaryPath_two_pi_le (hP : IsStarProjection P)
           _ = Vᴴ * P * B * (1 - P) * C * (P * V) := by rw [h1, h2, hVP]
           _ = _ := by simp only [Matrix.mul_assoc]
       rw [h3]
-      exact (norm_compression_le hV _).trans (hζ t)
+      exact (l2_opNorm_isometricCompression_le _ hV _).trans (hζ t)
   have h1 := norm_commutator_le_leakage hV (hermitianUnitaryPath G (-(2 * Real.pi)))
   rw [hVP, SpectralFilter.hermitianUnitaryPath_conjTranspose hG, neg_neg] at h1
   have hpi : |2 * Real.pi| = 2 * Real.pi := abs_of_pos (by positivity)
