@@ -25,6 +25,10 @@ interaction, and it has the rate `c` of the interaction. The interaction belongs
 net with localizing expectations `E_D`: the region expectations of a spin system, or the
 expectations onto the even algebras of lattice fermions.
 
+For power decay the bounds here need twice the exponent that
+`QICLean.ManyBody.Dynamics.MultiscalePropagation` needs; its errors are powers, and do not replace
+the stretched-exponential errors.
+
 ## Main results
 
 * `ManyBody.norm_propagator_sub_regionExpectation_le`: localization onto a region, for a general

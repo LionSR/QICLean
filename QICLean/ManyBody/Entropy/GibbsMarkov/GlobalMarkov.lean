@@ -222,10 +222,10 @@ private theorem split_hamiltonian_props
     exact supportedOperators_mono hsub (Φ.mem i)
   have hHL_herm : H_L.IsHermitian := by
     dsimp only [H_L]
-    rw [Matrix.IsHermitian, Interaction.partialHamiltonian, Matrix.conjTranspose_sum]
+    rw [Matrix.IsHermitian, LocalInteraction.partialHamiltonian, Matrix.conjTranspose_sum]
     exact Finset.sum_congr rfl fun i _ ↦ (hHerm i).eq
   have hHR_herm : H_R.IsHermitian := by
-    rw [hHR_eq, Matrix.IsHermitian, Interaction.partialHamiltonian, Matrix.conjTranspose_sum]
+    rw [hHR_eq, Matrix.IsHermitian, LocalInteraction.partialHamiltonian, Matrix.conjTranspose_sum]
     exact Finset.sum_congr rfl fun i _ ↦ (hHerm i).eq
   exact ⟨hsum, hHL_supp, hHR_supp, hHL_herm, hHR_herm⟩
 

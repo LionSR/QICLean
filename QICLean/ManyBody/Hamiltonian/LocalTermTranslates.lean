@@ -82,7 +82,8 @@ theorem mem_ker_toEuclideanLin_hamiltonian_restrict_iff {Φ : Interaction X T}
     {v : EuclideanSpace ℂ (Config X)} :
     v ∈ LinearMap.ker (toEuclideanLin (Φ.restrict p).hamiltonian) ↔
       ∀ i, p i → toEuclideanLin (Φ.term i) v = 0 := by
-  rw [mem_ker_toEuclideanLin_hamiltonian_iff fun i ↦ forall_restrict_term PosSemidef.zero (hΦ i)]
+  rw [mem_ker_toEuclideanLin_hamiltonian_iff fun i ↦
+    LocalInteraction.forall_restrict_term PosSemidef.zero (hΦ i)]
   refine forall_congr' fun i ↦ ?_
   by_cases hi : p i <;> simp [hi]
 
@@ -306,7 +307,7 @@ theorem sum_hamiltonian_restrict_chainTranslates_le {R W : ℕ} (hRW : R ≤ W)
     ∑ n ∈ Finset.Icc W N, ((chainTranslates R N h).restrict
         fun i ↦ n - W ≤ i.val ∧ i.val + R ≤ n).hamiltonian ≤
       ((W - R + 1 : ℕ) : ℂ) • (chainTranslates R N h).hamiltonian := by
-  simp only [LocalInteraction.hamiltonian, restrict_term]
+  simp only [LocalInteraction.hamiltonian, LocalInteraction.restrict_term]
   rw [Finset.sum_comm, Finset.smul_sum]
   refine Finset.sum_le_sum fun i _ ↦ ?_
   rw [← Finset.sum_filter, Finset.sum_const, Nat.cast_smul_eq_nsmul]

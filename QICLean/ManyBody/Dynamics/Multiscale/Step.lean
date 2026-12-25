@@ -78,7 +78,7 @@ theorem IsBallPropagator.exists_restrict (h : IsBallPropagator G a r Φ β U) (p
     [DecidablePred p] : ∃ W, IsBallPropagator G a r (fun t ↦ (Φ t).restrict p)
       (fun k ↦ if p k then β k else 0) W := by
   have hH (s) (hs : s ∈ Set.Icc (0 : ℝ) 1) (k) : (((Φ s).restrict p).term k).IsHermitian :=
-    Interaction.isHermitian_restrict_term (h.isHermitian s hs k)
+    LocalInteraction.isHermitian_restrict_term (h.isHermitian s hs k)
   have hc (k) : ContinuousOn (fun t ↦ ((Φ t).restrict p).term k) (Set.Icc 0 1) := by
     by_cases hk : p k
     · simpa [hk] using h.continuousOn k
@@ -204,7 +204,7 @@ private theorem IsBallPropagator.isLocalizing_conjTranspose_mul (h : IsBallPropa
   have hWc : ContinuousOn W (Set.Icc 0 1) := fun s hs ↦ (hW.hasDeriv s hs).continuousWithinAt
   have hsum (s : ℝ) : (Φ s).hamiltonian =
       ((Φ s).restrict fun k ↦ r k ≤ ρ).hamiltonian + ∑ u, P s u := by
-    rw [Interaction.hamiltonian_restrict, LocalInteraction.hamiltonian,
+    rw [LocalInteraction.hamiltonian_restrict, LocalInteraction.hamiltonian,
       ← Finset.sum_filter_add_sum_filter_not Finset.univ fun k ↦ r k ≤ ρ,
       ← Finset.sum_fiberwise (Finset.univ.filter fun k ↦ ¬ r k ≤ ρ) a]
     refine congrArg _ (Finset.sum_congr rfl fun u _ ↦ Finset.sum_congr ?_ fun _ _ ↦ rfl)

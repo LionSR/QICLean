@@ -37,6 +37,11 @@ For a strength `J` that is not small the time is divided. The errors are powers 
 `(R + 1)^{1 + ε} / (l + 1)` of any given order, with `ε > 0` arbitrary, and the dependence on `J`
 and on the time is polynomial.
 
+For stretched-exponential decay the bounds of
+`QICLean.ManyBody.Dynamics.DecayPropagationLocalization` have stretched-exponential errors, which
+these do not give. The step at one length uses the comparison with a supersolution from
+`QICLean.ManyBody.Dynamics.DecayPropagation`.
+
 ## Main results
 
 * `ManyBody.exists_norm_heisenbergEvolution_sub_le_of_radius_le`: the Heisenberg evolution of an
@@ -258,13 +263,14 @@ private theorem IsBallPropagator.between {κ : Type*} [Fintype κ] {T : κ → F
       have h3 := mul_le_mul_of_nonneg_left ht.2 hx.1
       have h4 := mul_le_mul_of_nonneg_left hs.2 (sub_nonneg.mpr hx.2)
       constructor <;> linarith
-  refine ⟨h.subset, fun x hx k ↦ Interaction.isHermitian_smul_term _ (h.isHermitian _ (hmaps hx) k),
+  refine ⟨h.subset,
+    fun x hx k ↦ LocalInteraction.isHermitian_smul_term _ (h.isHermitian _ (hmaps hx) k),
     fun k ↦ ((h.continuousOn k).comp (by fun_prop) hmaps).const_smul (t - s), fun x hx k ↦ ?_, ?_,
     fun x hx ↦ ?_⟩
-  · rw [Interaction.norm_smul_term]
+  · rw [LocalInteraction.norm_smul_term]
     exact mul_le_mul hc (h.norm_le _ (hmaps hx) k) (norm_nonneg _) ((abs_nonneg _).trans hc)
   · simpa [star_eq_conjTranspose] using Unitary.mul_star_self_of_mem (h.mem_unitaryGroup hs)
-  · rw [Interaction.hamiltonian_smul]
+  · rw [LocalInteraction.hamiltonian_smul]
     exact hasDerivWithinAt_propagator_between _ hmaps h.hasDeriv hx
 
 /-- **Composition of `n` conjugations.** If `Q (j + 1) = Q j P j` and the unitaries `P j` are
@@ -496,15 +502,15 @@ theorem exists_norm_heisenbergEvolution_sub_le_of_radius_le (Kg : ℝ) (kg : ℕ
     exact hasDerivAt_exp_smul_const' (𝕂 := ℝ) (Complex.I • ((-t) • Φ).hamiltonian) s
   have hpath : hermitianUnitaryPath ((-t) • Φ).hamiltonian 1 =
       hermitianUnitaryPath Φ.hamiltonian (-t) := by
-    rw [Interaction.hamiltonian_smul, hermitianUnitaryPath, hermitianUnitaryPath,
+    rw [LocalInteraction.hamiltonian_smul, hermitianUnitaryPath, hermitianUnitaryPath,
       smul_comm Complex.I, one_smul]
   have hadj : (hermitianUnitaryPath Φ.hamiltonian (-t))ᴴ =
       hermitianUnitaryPath Φ.hamiltonian t := by
     rw [SpectralFilter.hermitianUnitaryPath_conjTranspose hH, neg_neg]
   have h1 := h G hG a r R (fun _ ↦ (-t) • Φ) (fun k ↦ |t| * ‖Φ.term k‖)
     (hermitianUnitaryPath ((-t) • Φ).hamiltonian)
-    ⟨hT, fun _ _ k ↦ Interaction.isHermitian_smul_term _ (hΦ k), fun _ ↦ continuousOn_const,
-      fun _ _ k ↦ by rw [Interaction.norm_smul_term, abs_neg], by simp,
+    ⟨hT, fun _ _ k ↦ LocalInteraction.isHermitian_smul_term _ (hΦ k), fun _ ↦ continuousOn_const,
+      fun _ _ k ↦ by rw [LocalInteraction.norm_smul_term, abs_neg], by simp,
       fun s _ ↦ (hd s).hasDerivWithinAt⟩ (J * |t|) (by positivity)
     (fun u R' ↦ by
       rw [← Finset.mul_sum, mul_comm J, mul_div_assoc]
@@ -676,7 +682,7 @@ theorem exists_norm_propagator_sub_le_of_radius (Kg : ℝ) (kg : ℕ) {p ε P J 
       hW.hasDeriv A ht fun s hs ↦ ?_
     have hdiff : (Φ s).hamiltonian - ((Φ s).restrict fun k ↦ r k ≤ R).hamiltonian =
         ∑ k with ¬ r k ≤ R, (Φ s).term k := by
-      rw [Interaction.hamiltonian_restrict, LocalInteraction.hamiltonian,
+      rw [LocalInteraction.hamiltonian_restrict, LocalInteraction.hamiltonian,
         ← Finset.sum_filter_add_sum_filter_not Finset.univ fun k ↦ r k ≤ R]
       exact add_sub_cancel_left _ _
     have hloc : IsLocalizing G (W t * (W s)ᴴ)
