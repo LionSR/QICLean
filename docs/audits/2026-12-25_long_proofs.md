@@ -25,6 +25,38 @@ A proof leaves the list when its statement changes or when a new general lemma a
 - `ManyBody/Thermal/Chain`: `norm_conj_sub_regionExpectation_le` states once the approximation of a
   partial trace by its restriction to a window, which `exists_transfer` and `exists_initial` both
   proved.
+- `Algebra/Matrix/MinkowskiCanonicalPairExistence`: one passage to the orthogonal complement of a
+  nondegenerate plane or line serves the nonreal, the nilpotent and the diagonalizable case.
+- `Algebra/Nilpotent/SubspaceThreeGrading`: invariance of the conclusion under conjugation is proved
+  once and used for both changes of basis.
+- `Analysis/Complex/SkewFromPhases`, `Analysis/Real/ChebyshevFilter`, `Analysis/Real/EulerAngles`:
+  the estimate on a strip, the monotonicity of the Chebyshev polynomials, and the entries of a
+  rotation about an axis are separate lemmas, each used more than once.
+- `Analysis/Parameter/InterleavedPolynomialCoefficient`: the lower bounds of the constants are
+  one-line facts.
+- `Spectral/Eigenvalue/SupportCompressionNorming`: the output and the effect are factored by one
+  lemma, and the two sums over the matching are one identity.
+- `ManyBody/Hamiltonian/DisjointRegionalGround`: the ground energy bounds of the full and of the
+  truncated Hamiltonian are one statement about clipped sums.
+- `ManyBody/Dynamics/CutPropagatorDecay` and `ManyBody/Hamiltonian/SpectralFlow/RapidDecayLocality`:
+  the volume bound for a neighbourhood is a lemma, and the double sum over a neighbourhood and its
+  complement uses the existing estimate. The rest of both proofs stays as it is, see below.
+
+## Long proofs that stay, with the reason
+
+- `strip_poisson_damped_bound` (`Analysis/Complex/StripPoisson`): the boundary values are only
+  locally uniformly continuous, so both the Gaussian damping and the passage to a smaller strip are
+  needed before the residue theorem applies.
+- `exists_interleaved_output_polynomial_bound_with_constants`: the statement fixes explicit
+  constants, and the proof is one chain of estimates for them.
+- `exists_local_block_decomposition` (`Stability/BlockDecomposition`): the rates must be fixed before
+  the system, and the cases of radius zero and of scale zero are separate because topological order
+  is assumed only at distances at least one. The two steps that hold for general operators, the
+  bound on a larger ball and the telescoping sum, are already lemmas.
+- `exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay`: three errors of different nature (the
+  removed terms, short times, long times) are each used once.
+- `exists_norm_propagator_sub_cut_le`: the crossing terms near and far from the boundary need
+  different estimates, and the general localization is already a lemma.
 
 ## Possible small savings, not carried out
 
@@ -91,7 +123,6 @@ A proof leaves the list when its statement changes or when a new general lemma a
 
 - `Chain/GapUpperBound`: `BondInteraction.pow_le_finrank_ground_of_lt_gap`
 - `ClusterExpansion/ProductForm`: `sum_prod_clusterCoeff`
-- `DisjointRegionalGround`: `exists_region_hard_truncation_residuals`
 - `GaussianFilterMetric`: `exists_metric_truncated_filter_budget`
 - `Martingale/NachtergaeleFullRangeEstimate`: `energy_lower_bound_of_nachtergaele_c1_c3_threshold`
 - `Martingale/NachtergaeleLowerEndpoint`: `not_unrestrictedNachtergaeleEstimate`
@@ -158,14 +189,6 @@ A proof leaves the list when its statement changes or when a new general lemma a
 
 - `KroneckerFactorPositivity`: `exists_pi_smul_posSemidef_of_piKronecker_posSemidef`
 
-**`Algebra/Matrix`**
-
-- `MinkowskiCanonicalPairExistence`: `exists_minkowskiCanonicalPair_of_nonreal`
-
-**`Algebra/Nilpotent`**
-
-- `SubspaceThreeGrading`: `exists_grading_of_isNilpotent_submodule_fin_three`
-
 **`Algebra/StarSubalgebra`**
 
 - `BlockDiagonal`: `exists_adapted_orthonormalBasis`
@@ -208,12 +231,6 @@ A proof leaves the list when its statement changes or when a new general lemma a
 **`Analysis/Parameter`**
 
 - `InterleavedOutputPolynomialBound`: `exists_interleaved_output_polynomial_bound_with_constants`
-- `InterleavedPolynomialCoefficient`: `log_interleavedOutputPolynomialCoefficient_le`
-
-**`Analysis/Real`**
-
-- `ChebyshevFilter`: `exists_interval_shrinking_polynomial_one_sub_le`
-- `EulerAngles`: `so3_euler_decomp`
 
 **`Analysis/Resolvent`**
 
@@ -298,10 +315,6 @@ A proof leaves the list when its statement changes or when a new general lemma a
 
 - `GroupedCopies`: `dim_le_index_mul_of_compatible`
 
-**`Spectral/Eigenvalue`**
-
-- `SupportCompressionNorming`: `exists_kraus_state_effect_coupling_max_rank`
-
 **`Spectral/Filter`**
 
 - `PhysicalPowerFilterLowerGap`: `power_filter_exp_spec_of_posSemidef_terms`
@@ -313,6 +326,5 @@ A proof leaves the list when its statement changes or when a new general lemma a
 - `WeightedLowRestriction`: `exists_weighted_low_restriction_of_conjugation_le`
 
 The long proofs of these modules were read as well: `Entropy/Classical/TailEntropy`,
-`Analysis/Complex/SkewFromPhases`, `Analysis/TraceInequality/TraceHolderSchatten`,
-`Channel/LorentzNormalForm/LorentzSVD`, `Spectral/Gap/FiniteRangeKnabe` and
-`Kraus/Wielandt/ConfusabilityDeterminantalBound`.
+`Analysis/TraceInequality/TraceHolderSchatten`, `Channel/LorentzNormalForm/LorentzSVD`,
+`Spectral/Gap/FiniteRangeKnabe` and `Kraus/Wielandt/ConfusabilityDeterminantalBound`.
