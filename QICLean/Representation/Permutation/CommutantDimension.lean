@@ -122,16 +122,6 @@ theorem matrixUnitOp_zero_mul_unitAverage_mul (l l' : IrrepLabel G) (M : Matrix 
     rw [← mul_assoc, ← mul_assoc, matrixUnitOp_mul_matrixUnitOp_of_ne φ (Ne.symm h), zero_mul,
       zero_mul, zero_mul]
 
-omit [Fintype X] [DecidableEq X] in
-/-- A vector `u` and a row `r` with `vecMulVec u r = 0` and `r ≠ 0` force `u = 0`. -/
-theorem eq_zero_of_vecMulVec_eq_zero {u r : X → ℂ} (h : vecMulVec u r = 0) (hr : r ≠ 0) :
-    u = 0 := by
-  obtain ⟨j, hj⟩ := Function.ne_iff.mp hr
-  funext i
-  have := congrFun (congrFun h i) j
-  rw [vecMulVec_apply, Matrix.zero_apply] at this
-  exact (mul_eq_zero.mp this).resolve_right hj
-
 /-- **Multiplicity count.** The total multiplicity `∑_λ m_λ` is at most the dimension of
 the commutant. -/
 theorem sum_multiplicity_le_finrank_commutant :
@@ -195,7 +185,7 @@ theorem sum_multiplicity_le_finrank_commutant :
         ext x y
         simp [vecMulVec_apply, Matrix.sum_apply, Finset.sum_apply, Finset.sum_mul, mul_assoc]
       rw [hsum] at h1
-      have h2 := eq_zero_of_vecMulVec_eq_zero h1 (hrl ▸ hr.1)
+      have h2 := (vecMulVec_eq_zero.mp h1).resolve_right (hrl ▸ hr.1)
       have h3 : ∑ a', c ⟨l, a'⟩ • b l a' = 0 := by
         apply Subtype.ext
         simpa only [Submodule.coe_sum, Submodule.coe_smul, Submodule.coe_zero] using h2
