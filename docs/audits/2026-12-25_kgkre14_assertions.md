@@ -5,18 +5,18 @@ Kliesch, Gogolin, Kastoryano, Riera and Eisert, *Locality of temperature*
 first column are source lines. Names are relative to `ManyBody`.
 
 **How far this was checked.** The source was read once in full. For the entries called proved the
-signature or the docstring was read; nothing was compiled for this comparison. For the entries
-called missing, names and docstrings were searched with several keywords, so an unusual name can
-have been overlooked. "(s)" marks work estimated at a few hundred lines or fewer; the estimates are
-untested.
+signature or the docstring was read; only the results on 476–478 and 677–704 were compiled for this
+comparison. For the entries called missing, names and docstrings were searched with several
+keywords, so an unusual name can have been overlooked. "(s)" marks work estimated at a few hundred
+lines or fewer; the estimates are untested.
 
 | Part | Proved | Narrower | Missing | Wrong or imprecise | Not an assertion |
 |---|---|---|---|---|---|
-| Perturbation formula and main results | 5 | 4 | 6 | 3 | 3 |
-| Generalized covariance | 2 | 1 | 4 | 2 | 1 |
+| Perturbation formula and main results | 5 | 5 | 5 | 3 | 3 |
+| Generalized covariance | 6 | 0 | 1 | 2 | 1 |
 | Fermions | 0 | 0 | 2 | 0 | 0 |
 | Proofs | 11 | 2 | 1 | 4 | 0 |
-| total | 18 | 7 | 13 | 9 | 4 |
+| total | 22 | 7 | 9 | 9 | 4 |
 
 ## Conventions of the comparison
 
@@ -43,7 +43,7 @@ untested.
 | 412–431 | exponential clustering | narrower | `Interaction.norm_generalizedCovariance_le`, `Interaction.norm_generalizedCovariance_le_of_hasClusterWeight` |
 | 444–446 | trace norm from expectation values | proved | `traceNorm_regionMatrix_gibbsState_sub_le` |
 | 460–472 | locality of temperature | narrower | `Interaction.traceNorm_regionMatrix_gibbsState_sub_truncated_le` and the version `_of_hasClusterWeight` |
-| 476–478 | expectation values are stable against distant perturbations | missing (s) | follows from the perturbation formula and clustering |
+| 476–478 | expectation values are stable against distant perturbations | narrower | `Interaction.traceNorm_regionMatrix_gibbsState_sub_le_of_eqOn`, for perturbations by terms of the same bounded strength |
 | 484–486 | local expectation values can be computed efficiently | missing | no statement about running time |
 | 506–509 | the results hold for fermions | missing | see the fermionic part below |
 | 523–527 | \(1/(\beta^*J)\approx24.58\) on the square lattice | missing (s) | the arithmetic with \(\alpha=4e\) is correct on paper |
@@ -60,13 +60,13 @@ untested.
 | Lines | Assertion | Status | Counterpart |
 |---|---|---|---|
 | 671–675 | the end points are the ordinary covariance | proved | `generalizedCovariance_one`, `generalizedCovariance_comm` |
-| 677 | it vanishes for product states and disjoint supports | narrower (s) | `trace_mul_exp_mul_trace_exp_eq_of_disjoint`, for Gibbs states of sums |
-| 678 | behaviour for pure states | missing (s) | |
-| 680 | \(\lvert\operatorname{cov}^\tau_\rho(A,A')\rvert\le\lVert A\rVert\,\lVert A'\rVert\) | missing (s) | true: \(\operatorname{Tr}(\rho^\tau X^\dagger\rho^{1-\tau}Y)\) is a positive semidefinite form |
+| 677 | it vanishes for product states and disjoint supports | proved | `generalizedCovariance_kronecker`, for full rank |
+| 678 | the continuous version vanishes for pure states | proved | `trace_mul_mul_mul_of_rank_one` |
+| 680 | \(\lvert\operatorname{cov}^\tau_\rho(A,A')\rvert\le\lVert A\rVert\,\lVert A'\rVert\) | proved | `norm_generalizedCovariance_le`, by another argument |
 | 682–699 | the printed proof of this bound | wrong | it uses \(\lVert A-\operatorname{Tr}(\rho A)\rVert=\lVert A\rVert\). For \(A=\operatorname{diag}(1,-1)\) and \(\rho=\operatorname{diag}(0,1)\) the two sides are 2 and 1. In 695 the norm \(\lVert\rho^\tau\rVert_{1/(1-\tau)}\) should be \(\lVert\rho^{1-\tau}\rVert_{1/(1-\tau)}\) |
-| 701 | \(\tau\mapsto\operatorname{cov}^\tau(A,A)\) is convex | imprecise (s) | true for Hermitian \(A\). For \(\rho=\operatorname{diag}(p,1-p)\), \(p\ne\frac12\), \(A_{12}=1\), \(A_{21}=-1\), and zero diagonal it is strictly concave |
-| 703 | \(\tau\mapsto\operatorname{cov}^\tau(A,A')\) is not convex in general | missing (s) | the example of the next line proves it |
-| 704 | whether \(\lvert\operatorname{cov}^\tau(A,A')\rvert\) is convex | not an assertion | posed as open. The answer is no (s): \(\rho=\operatorname{diag}(p,1-p)\), \(A=a\sigma_z+b\sigma_x\), \(A'=a\sigma_z-b\sigma_x\) give \(4a^2p(1-p)-b^2(p^\tau(1-p)^{1-\tau}+p^{1-\tau}(1-p)^\tau)\), which is strictly concave, and positive for large \(a/b\) |
+| 701 | \(\tau\mapsto\operatorname{cov}^\tau(A,A)\) is convex | imprecise | true for Hermitian \(A\): `convexOn_re_generalizedCovariance_self`. For \(\rho=\operatorname{diag}(p,1-p)\), \(p\ne\frac12\), \(A_{12}=1\), \(A_{21}=-1\), and zero diagonal it is strictly concave |
+| 703 | \(\tau\mapsto\operatorname{cov}^\tau(A,A')\) is not convex in general | proved | `exists_not_convexOn_norm_generalizedCovariance` |
+| 704 | whether \(\lvert\operatorname{cov}^\tau(A,A')\rvert\) is convex | not an assertion | posed as open. The answer is no, `exists_not_convexOn_norm_generalizedCovariance`: \(\rho=\operatorname{diag}(p,1-p)\), \(A=a\sigma_z+b\sigma_x\), \(A'=a\sigma_z-b\sigma_x\) give \(4a^2p(1-p)-b^2(p^\tau(1-p)^{1-\tau}+p^{1-\tau}(1-p)^\tau)\), which is strictly concave, and positive for large \(a/b\) |
 | 709 | symmetry under exchange of the observables and \(\tau\mapsto1-\tau\) | proved | `generalizedCovariance_comm` |
 | 711–716 | the symmetrized covariance gives the same integral | missing (s) | |
 
@@ -104,4 +104,6 @@ untested.
 
 The theorems of the source are proved on a smaller range of temperatures, and the reason is an
 error of the source that the gap note records. The largest omission is the fermionic part. The
-statements on 680, 701–704, 476–478, 603–639 and 399–402 are short and independent of it.
+statements on 399–402 and 603–639 are short and independent of it. Those on 476–478 and 677–704
+were added together with this comparison; see
+`docs/paper-gaps/kgkre14_generalized_covariance.tex`.

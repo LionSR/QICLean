@@ -1965,6 +1965,7 @@ public import QICLean.ManyBody.Thermal.ClusterWeight
 public import QICLean.ManyBody.Thermal.Clustering
 public import QICLean.ManyBody.Thermal.CommutingClustering
 public import QICLean.ManyBody.Thermal.ConnectingDistance
+public import QICLean.ManyBody.Thermal.CovarianceBound
 public import QICLean.ManyBody.Thermal.GeneralizedCovariance
 public import QICLean.ManyBody.Thermal.KMS
 public import QICLean.ManyBody.Thermal.Locality
