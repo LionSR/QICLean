@@ -202,7 +202,7 @@ theorem isIrreducible_restriction_of_cyclic_decomp
 
 /-- Wolf Theorem 6.6 corollary: the `m`-step dynamics on each cyclic sector is primitive. -/
 theorem isPrimitive_restriction_of_cyclic_decomp
-    {T : MatrixEnd D} [NeZero D] {γ : ℂ}
+    {T : MatrixEnd D} {γ : ℂ}
     (hγprim : IsPrimitiveRoot γ m)
     (hperiph : peripheralEigenvalues T = Set.range (fun j : Fin m => γ ^ (j : ℕ)))
     (P : Fin m → MatrixAlg D)
