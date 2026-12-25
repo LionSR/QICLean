@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Algebra.Kronecker.Vectors
+public import QICLean.Channel.Entanglement.BipartiteChoi
 public import QICLean.Channel.Entanglement.BipartiteCopies
 public import QICLean.Channel.Entanglement.Separable
 public import QICLean.Channel.Positive.NPositivityChainStrict
@@ -52,12 +53,6 @@ namespace QuantumInfo
 section Tensor
 
 variable {S T A B : Type*} [Fintype S] [Fintype T] [Fintype A] [Fintype B]
-
-/-- The tensor product of two bipartite matrices, with the two first factors and the two second
-factors grouped together. -/
-def bipartiteTensor (σ : Matrix (S × T) (S × T) ℂ) (ρ : Matrix (A × B) (A × B) ℂ) :
-    Matrix ((S × A) × (T × B)) ((S × A) × (T × B)) ℂ :=
-  fun p q ↦ σ (p.1.1, p.2.1) (q.1.1, q.2.1) * ρ (p.1.2, p.2.2) (q.1.2, q.2.2)
 
 /-- A vector of `(S ⊗ A) ⊗ (T ⊗ B)` as a matrix from `A ⊗ B` to `S ⊗ T`. -/
 def pairMatrix (ψ : (S × A) × (T × B) → ℂ) : Matrix (S × T) (A × B) ℂ :=
