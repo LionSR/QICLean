@@ -90,6 +90,10 @@ A proof leaves the list when its statement changes or when a new general lemma a
   `ManyBody/Hamiltonian/Chain/Doubled`, `ManyBody/Entropy/RegionEntropy`,
   `ManyBody/Replica/Bell/PinnedTreeAction` and `ManyBody/Replica/Metric/Similarity`: existing lemmas
   replace computations, and finite identities are decided.
+- `ManyBody/Entropy/SupportedMarginalTails`, `ManyBody/PoissonWord/LocalConstraintProducts`,
+  `ManyBody/Hamiltonian/Chain/Doubled` (`partialSwap_term_difference_spec`) and
+  `ManyBody/Replica/NormComparison/Bounds` (`exists_sharp_upper`): one chain of estimates replaces
+  two, existing identities are rewritten in place, and one relabelling serves both operators.
 
 ## Long proofs that stay, with the reason
 
@@ -169,6 +173,25 @@ A proof leaves the list when its statement changes or when a new general lemma a
 - `quasilocal_region_localization` (`Hamiltonian/PlaneLocalization`): what remains after the change
   above is the choice of the radius and one chain of estimates.
 - `exists_block_layer_bounded`: four factors of one decomposition, each with its own hypotheses.
+- `exists_sourceSample_original_error_le` and `integrable_actualGaussianBranch_and_integral_le`
+  (`Party/Compression/SamplingTheorem`): the sampling bound and the bound for separated densities are
+  already lemmas; the rest identifies the readouts, each once.
+- `partialSchmidtOutput_side_eq_sum` (`CorrectedSources/BranchOutput`): one chain of equalities
+  between three groupings of the same wires.
+- `exists_isQCccProtocol_ghzState_connectedCorrelation`: one identity for diagonal observables is
+  used for both observables and their product; the rest checks positions on the ring.
+- `exists_region_hard_truncation_spectral_comparison`: the statement is long, and the proof applies
+  the residual bounds and the comparison of spectral spans once each.
+- `norm_twoBlockTruncatedHamiltonian_low_le`: the bound for one region is already a lemma, and the
+  rest writes the truncated Hamiltonian in its form.
+- `replicaMetric_compressed_bandProduct_bellPin_rpow`: one chain of intertwining relations.
+- `exists_prevector_labels`: the properties of one vector are transported along one relabelling, by
+  one statement used for each of them.
+- `exists_replicaMetric_square_and_inv_le_exp`: the bounds for the square and for its inverse are two
+  cases of one inequality for functions of three labels.
+- `eventually_exists_commonLabelCutoff_compressedTypical_bell_vector` and
+  `exists_globalReplicaLowDefectProjection_sharp_lower_pin`: long statements; the proofs verify the
+  hypotheses of one existing theorem.
 
 ## Possible small savings, not carried out
 
