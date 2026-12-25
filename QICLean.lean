@@ -1669,6 +1669,7 @@ public import QICLean.ManyBody.Hamiltonian.SpectralFlow.FlowInteraction
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.GroundProjection
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Locality
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.MultiscaleLocality
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.PowerDecayLocality
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Projection
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.QuasiLocalFlow

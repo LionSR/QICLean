@@ -34,8 +34,8 @@ others. Their weight `(ρ + 1)^{-p}` is small compared with `(R + 1)^{-D}`. The 
 resulting bound is proportional to `R + 1`, and its prefactor is a power of `R + 1`.
 
 For a strength `J` that is not small the time is divided. The errors are powers of
-`(R + 1)^{1 + ε} / (l + 1)` of any given order, with `ε > 0` arbitrary, and the dependence on `J` and
-on the time is polynomial.
+`(R + 1)^{1 + ε} / (l + 1)` of any given order, with `ε > 0` arbitrary, and the dependence on `J`
+and on the time is polynomial.
 
 ## Main results
 

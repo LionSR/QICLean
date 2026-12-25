@@ -11,18 +11,17 @@ public import QICLean.ManyBody.Sites.RegionExpectation
 public import QICLean.ManyBody.Dynamics.DecayFunction
 public import QICLean.ManyBody.Sites.GraphBall
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.TransformedHamiltonian
-import QICLean.ManyBody.Hamiltonian.SpectralFlow.DecayLocality
-import QICLean.ManyBody.Hamiltonian.SpectralFlow.PowerDecayLocality
+import QICLean.ManyBody.Hamiltonian.SpectralFlow.MultiscaleLocality
+import QICLean.ManyBody.Dynamics.MultiscalePropagation
+import QICLean.Analysis.Real.PowerExponential
+import QICLean.ManyBody.Dynamics.DecayFunction.RapidDecay
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.Unitary
 import QICLean.ManyBody.Hamiltonian.Stability.Transformation
 import QICLean.Analysis.FilterFunction.FlowKernelDecay
 import QICLean.Spectral.Filter.FilterLocality
 import QICLean.ManyBody.Dynamics.QuasiLocalConjugation
-import QICLean.ManyBody.Dynamics.PowerDecay
 import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
-import QICLean.ManyBody.Dynamics.TailPropagation
 import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
-import QICLean.ManyBody.Dynamics.DyadicShell
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
@@ -40,9 +39,10 @@ Hamiltonian and the flow up to that time contain only terms of radius at most `2
 The part of the transformed perturbation that comes from `V_{u,r}` has therefore norm at most a
 constant times `J (r + 1)^σ f r`. On the balls `B_ρ(u)` it is localized up to this norm times
 `((r + 1)^{1+ε} / (ρ + 1))^P`, for every given `P`. The transformed perturbation about `u` has the
-profile `(r + 1)^{-ν}` for every `ν < q - 1`. No factor of the volume is lost. The condition
-`q > 2 D + 1`, where `D = kg + 1` bounds the growth of the balls, is used only for a propagation
-bound with a velocity that does not depend on the largest radius.
+profile `(r + 1)^{-ν}` for every `ν < q - 1`. No factor of the volume is lost. The condition is
+`q > D + 1`, where `D = kg + 1` bounds the growth of the balls. The propagation bounds for the
+Hamiltonian and for the flow are those of `QICLean/ManyBody/Dynamics/MultiscalePropagation.lean`:
+their errors are powers of `(R + 1)^{1 + ε} / (l + 1)`, where `R` is the largest radius.
 
 Within the proof the errors have the form `(a^{1+ε} / b)^P`, where `a = r + 1`, `b = ρ + 1` and `P`
 is arbitrary, in place of stretched exponentials.
@@ -62,35 +62,6 @@ open Matrix MeasureTheory SpectralFilter
 open scoped Matrix.Norms.L2Operator
 
 namespace ManyBody
-
-/-! ### Powers of the radius -/
-
-/-- A stretched exponential is smaller than every power. -/
-private theorem exists_exp_neg_rpow_le {c β : ℝ} (hc : 0 < c) (hβ : 0 < β) {Q : ℝ} (hQ : 0 ≤ Q) :
-    ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 0 ≤ x → Real.exp (-(c * x ^ β)) ≤ C / (1 + x) ^ Q := by
-  obtain ⟨n, hn⟩ := exists_nat_ge (Q / β)
-  rw [div_le_iff₀ hβ] at hn
-  refine ⟨2 ^ Q * (1 + n.factorial / c ^ n), by positivity, fun x hx ↦ ?_⟩
-  rw [le_div_iff₀ (by positivity)]
-  rcases le_total x 1 with h | h
-  · have h1 : Real.exp (-(c * x ^ β)) ≤ 1 := Real.exp_le_one_iff.mpr (by
-      have := Real.rpow_nonneg hx β; nlinarith)
-    calc _ ≤ 1 * (2 : ℝ) ^ Q := by gcongr; linarith
-      _ ≤ _ := by
-        rw [mul_comm]; gcongr; exact le_add_of_nonneg_right (by positivity)
-  · have hx0 : 0 < x := one_pos.trans_le h
-    have h1 := Real.pow_div_factorial_le_exp (c * x ^ β) (by positivity) n
-    have h2 : Real.exp (-(c * x ^ β)) ≤ n.factorial / (c ^ n * x ^ (n * β)) := by
-      rw [Real.exp_neg, ← inv_div, show c ^ n * x ^ (n * β) = (c * x ^ β) ^ n by
-        rw [mul_pow, mul_comm (n : ℝ), Real.rpow_mul hx, Real.rpow_natCast]]
-      exact inv_anti₀ (by positivity) h1
-    calc _ ≤ n.factorial / (c ^ n * x ^ (n * β)) * (2 ^ Q * x ^ (n * β)) := by
-          gcongr
-          calc (1 + x) ^ Q ≤ (2 * x) ^ Q := by gcongr; linarith
-            _ = 2 ^ Q * x ^ Q := Real.mul_rpow zero_le_two hx
-            _ ≤ _ := by gcongr
-      _ = 2 ^ Q * (n.factorial / c ^ n) := by field_simp
-      _ ≤ _ := by gcongr; linarith
 
 /-! ### The order of the radii -/
 
@@ -245,13 +216,24 @@ universe uV uX uk
 
 /-! ### The filtered terms -/
 
+/-- The sum over the radii at one centre. -/
+private theorem sum_center_le {V : Type*} [Fintype V] [DecidableEq V] {N : ℕ} (f : ℕ → ℝ) (v : V)
+    (R : ℕ) : ∑ k : V × Fin N with k.1 = v ∧ R ≤ (k.2 : ℕ), f k.2 = ∑ r ∈ Finset.Ico R N, f r := by
+  rw [Finset.sum_filter, Fintype.sum_prod_type, Finset.sum_eq_single v
+    (fun u _ hu ↦ by simp [hu]) (by simp)]
+  simp only [true_and]
+  rw [Fin.sum_univ_eq_sum_range (fun r ↦ if R ≤ r then f r else 0), ← Finset.sum_filter]
+  congr 1
+  ext r
+  simp [and_comm]
+
 /-- **The filtered term of radius `r`.** Let the perturbation have no terms of radius above
 `2 r + 1`. For an operator `A` on `B_r(u)`, the generator `D(H, A)` and the filtered operator
 `F(H, A)` are localized on `B_ρ(u)` up to `C ‖A‖ ((r + 1)^{1+ε} / (ρ + 1))^P`, for every given `P`
 and `ε`. -/
 private theorem exists_norm_filtered_sub_graphBall_le {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 < δ)
     (R vR : ℕ) (b₀ Kg : ℝ) (kg : ℕ) {f : ℕ → ℝ} {q : ℝ} (hf : HasPowerDecay f q)
-    (hf0 : ∀ r, 0 ≤ f r) (hq : 2 * ((kg : ℝ) + 1) + 1 < q) {ε P : ℝ} (hε : 0 < ε) (hP : 0 ≤ P) :
+    (hf0 : ∀ r, 0 ≤ f r) (hq : (kg : ℝ) + 1 + 1 < q) {ε P : ℝ} (hε : 0 < ε) (hP : 0 ≤ P) :
     ∃ C : ℝ, 0 < C ∧
       ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
         [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
@@ -265,94 +247,146 @@ private theorem exists_norm_filtered_sub_graphBall_le {p : ℕ} (hp : 1 ≤ p) {
             filterIntegral p δ (Φ.append Ψ).hamiltonian A} : Set (Matrix (Config X) (Config X) ℂ)),
             ‖D‖ ≤ ‖A‖ * C ∧ ∀ ρ : ℕ, ‖D - regionExpectation (graphBall G u ρ) D‖ ≤
               ‖A‖ * (C * (((r : ℝ) + 1) ^ (1 + ε) / ((ρ : ℝ) + 1)) ^ P) := by
-  obtain ⟨B, hB, hφ⟩ := exists_sum_Ico_pow_mul_le hf (k := kg + 1) (by push_cast; linarith)
-  simp only [abs_of_nonneg (hf0 _)] at hφ
+  obtain ⟨B, hB, hφ⟩ := exists_sum_Ico_pow_mul_le hf (k := 0) (by push_cast; linarith)
+  simp only [abs_of_nonneg (hf0 _), pow_zero, one_mul, CharP.cast_eq_zero, sub_zero] at hφ
   obtain ⟨C₀, c₀, hC₀, hc₀, hW, hw⟩ := exists_abs_kernels_le_exp hp hδ
   have hβ := kernelExponent_pos hp
-  obtain ⟨C₁, c₁, hC₁, hc₁, h⟩ := exists_norm_heisenbergAverage_sub_le_of_radius_le.{uV, uX, uk} hβ
-    (kernelExponent_le_one p) hC₀.le hc₀ R vR b₀ Kg kg hf0 hφ hB
-    (by push_cast; linarith) fun _ ↦ le_rfl
   -- a power `Q` that absorbs the number of sites of the ball
-  set Q : ℝ := max P ((kg + 1) / ε) with hQ
+  set Q : ℝ := max P (2 * (kg + 1) / ε) with hQ
   have hPQ : P ≤ Q := le_max_left _ _
   have hQ0 : 0 ≤ Q := hP.trans hPQ
-  have hQε : (kg : ℝ) + 1 ≤ ε * Q := by
+  have hQε : 2 * ((kg : ℝ) + 1) ≤ ε * Q := by
     rw [← div_le_iff₀' hε]; exact le_max_right _ _
-  obtain ⟨C₂, hC₂, hexp⟩ := exists_exp_neg_rpow_le hc₁ hβ hQ0
+  obtain ⟨C₁, hC₁, h⟩ := exists_norm_heisenbergAverage_sub_le_rpow.{uV, uX, max uk uV} hβ hC₀.le hc₀
+    Kg kg (p := q - 1) (ε := ε / 2) (J := |b₀| * ((R : ℝ) + 1) ^ (q - 1) + B) (by linarith)
+    (half_pos hε) hQ0 (by positivity)
   set L := max (∫ t, |spectralFlowKernel p δ t|) (∫ t, |spectralKernel p δ t|)
   have hL0 : 0 ≤ L := (integral_nonneg fun t ↦ abs_nonneg _).trans (le_max_left _ _)
-  set C := 2 * L + 2 * (|Kg| + 1) * C₁ * C₂ * 2 ^ Q with hC
-  have hC2 : 0 < 2 * (|Kg| + 1) * C₁ * C₂ * 2 ^ Q := by positivity
+  set C₂ := 2 * |Kg| * C₁ * (((R : ℝ) + 2) ^ (1 + ε / 2) * 2) ^ Q with hC₂
+  have hC₂0 : 0 ≤ C₂ := by positivity
+  set C := 2 * L * 2 ^ Q + C₂ + 1 with hC
+  have h2Q : (1 : ℝ) ≤ 2 ^ Q := Real.one_le_rpow one_le_two hQ0
+  have hLC : 2 * L * 2 ^ Q ≤ C := by linarith
+  have hLC' : 2 * L ≤ C := (le_mul_of_one_le_right (by positivity) h2Q).trans hLC
   refine ⟨C, by positivity, ?_⟩
   intro V _ _ X _ _ ι _ T G Φ hΦ hΦh N Ψ r hΨh hΨ u A hA D hD
-  have hH : (Φ.append Ψ).hamiltonian.IsHermitian :=
-    Interaction.isHermitian_hamiltonian (Interaction.forall_append_term hΦh hΨh)
+  have hΘh := Interaction.forall_append_term hΦh hΨh
+  have hH : (Φ.append Ψ).hamiltonian.IsHermitian := Interaction.isHermitian_hamiltonian hΘh
   have ha : (1 : ℝ) ≤ (r : ℝ) + 1 := by simp
+  have ha0 : (0 : ℝ) < (r : ℝ) + 1 := by positivity
+  -- centres and radii of all terms
+  set R₁ := 2 * r + 1 + R with hR₁
+  let c : ι ⊕ V × Fin N → V := Sum.elim (fun i ↦ (hΦ.nonempty i).choose) Prod.fst
+  let ϱ : ι ⊕ V × Fin N → ℕ := Sum.elim (fun _ ↦ R) fun k ↦ k.2
+  have hT (k) : Sum.elim T (fun k : V × Fin N ↦ graphBall G k.1 (k.2 : ℕ)) k ⊆
+      graphBall G (c k) (ϱ k) := by
+    rcases k with i | k
+    · exact fun y hy ↦ mem_graphBall.mpr (hΦ.edist_le i _ (hΦ.nonempty i).choose_spec y hy)
+    · exact subset_rfl
+  have htail (v : V) (R' : ℕ) : ∑ k with c k = v ∧ R' ≤ ϱ k, ‖(Φ.append Ψ).term k‖ ≤
+      (|b₀| * ((R : ℝ) + 1) ^ (q - 1) + B) / ((R' : ℝ) + 1) ^ (q - 1) := by
+    rw [Finset.sum_filter, Fintype.sum_sum_type, ← Finset.sum_filter, ← Finset.sum_filter, add_div]
+    refine add_le_add ?_ ?_
+    · rcases le_or_gt R' R with hR | hR
+      · have h1 : ∑ i with c (Sum.inl i) = v ∧ R' ≤ ϱ (Sum.inl i), ‖Φ.term i‖ ≤ |b₀| :=
+          (Finset.sum_le_sum_of_subset_of_nonneg (fun i hi ↦ by
+            simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
+            exact hi.1 ▸ (hΦ.nonempty i).choose_spec) fun _ _ _ ↦ norm_nonneg _).trans
+            ((hΦ.sum_norm_le v).trans (le_abs_self _))
+        refine h1.trans ?_
+        rw [mul_div_assoc]
+        refine le_mul_of_one_le_right (abs_nonneg _) ((one_le_div (by positivity)).mpr ?_)
+        gcongr
+        linarith
+      · rw [Finset.filter_false_of_mem fun i _ h ↦ absurd h.2 (not_le.mpr hR), Finset.sum_empty]
+        positivity
+    · refine le_trans ?_ (hφ R' N)
+      rw [← sum_center_le f v R']
+      refine Finset.sum_le_sum fun k _ ↦ (hΨ k).trans ?_
+      split_ifs
+      exacts [le_rfl, hf0 _]
+  have hR (k) (hk : R₁ < ϱ k) : (Φ.append Ψ).term k = 0 := by
+    rcases k with i | k
+    · exact absurd hk (not_lt.mpr (Nat.le_add_left _ _))
+    · have h1 : ¬ (k.2 : ℕ) ≤ 2 * r + 1 := by
+        have : R₁ < (k.2 : ℕ) := hk
+        omega
+      have h2 := hΨ k
+      rw [ite_eq_right h1] at h2
+      exact norm_le_zero_iff.mp h2
   obtain ⟨hDn, hDl⟩ : ‖D‖ ≤ L * ‖A‖ ∧ ∀ l : ℕ,
       ‖D - regionExpectation (graphNeighborhood G (graphBall G u r) l) D‖ ≤
-        ‖A‖ * ((graphBall G u r).card + 1) *
-          (C₁ * Real.exp (-(c₁ * (1 / (((2 * r + 1 : ℕ) : ℝ) + 1) * l) ^ kernelExponent p))) := by
+        ‖A‖ * (graphBall G u r).card *
+          (C₁ * (((R₁ : ℝ) + 1) ^ (1 + ε / 2) / ((l : ℝ) + 1)) ^ Q) := by
     rcases hD with rfl | rfl
     · exact ⟨(norm_spectralFlowGenerator_le hp hδ hH A).trans
           (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _)),
-        h G Φ hΦ hΦh N Ψ _ hΨh hΨ _ hW _ A hA⟩
+        h G hΦ.card_sphere_le _ c ϱ R₁ hT hΘh htail hR _ (integrable_spectralFlowKernel hp hδ) hW _
+          A hA⟩
     · refine ⟨(norm_filterIntegral_le hp hδ hH A).trans
           (mul_le_mul_of_nonneg_right (le_max_right _ _) (norm_nonneg _)), ?_⟩
       rw [filterIntegral_eq_heisenbergAverage]
-      exact h G Φ hΦ hΦh N Ψ _ hΨh hΨ _ hw _ A hA
+      exact h G hΦ.card_sphere_le _ c ϱ R₁ hT hΘh htail hR _ (integrable_spectralKernel hp hδ) hw _
+        A hA
   refine ⟨hDn.trans ((mul_comm _ _).trans_le (mul_le_mul_of_nonneg_left (by linarith)
     (norm_nonneg _))), fun ρ ↦ ?_⟩
-  have htriv : ‖D - regionExpectation (graphBall G u ρ) D‖ ≤ ‖A‖ * C := by
-    have h1 := (norm_sub_le D (regionExpectation (graphBall G u ρ) D)).trans
-      (add_le_add hDn ((norm_regionExpectation_le _).trans hDn))
-    have h2 := mul_nonneg (norm_nonneg A) hC2.le
-    rw [hC, mul_add]
-    linarith
-  rcases Real.one_le_or_rpow_div_rpow_le (B := (kg + 1 : ℕ) + Q) (ε := ε) ha
-    (by positivity : (0 : ℝ) < ρ + 1) hP hPQ (by push_cast; linarith) with h1 | h1
-  · exact htriv.trans (by gcongr; exact le_mul_of_one_le_right (by positivity) h1)
-  rcases le_total ρ r with hρ | hρ
-  · refine htriv.trans ?_
-    gcongr
-    refine le_mul_of_one_le_right (by positivity) (le_trans ?_ h1)
-    rw [one_le_div (by positivity)]
-    calc ((ρ : ℝ) + 1) ^ Q ≤ ((r : ℝ) + 1) ^ Q := by gcongr
-      _ ≤ _ := Real.rpow_le_rpow_of_exponent_le ha (by push_cast; linarith)
-  · have h2 := hexp (1 / (((2 * r + 1 : ℕ) : ℝ) + 1) * (ρ - r : ℕ)) (by positivity)
-    have h3 : 1 / (1 + 1 / (((2 * r + 1 : ℕ) : ℝ) + 1) * (ρ - r : ℕ)) ^ Q ≤
-        2 ^ Q * (((r : ℝ) + 1) ^ Q / ((ρ : ℝ) + 1) ^ Q) := by
-      have h4 : ((ρ : ℝ) + 1) / (2 * (r + 1)) ≤
-          1 + 1 / (((2 * r + 1 : ℕ) : ℝ) + 1) * (ρ - r : ℕ) := by
-        have h6 : 1 + 1 / (((2 * r + 1 : ℕ) : ℝ) + 1) * ((ρ : ℝ) - r) =
-            (2 * (r + 1) + (ρ - r)) / (2 * (r + 1)) := by push_cast; field_simp; ring
-        rw [Nat.cast_sub hρ, h6]
-        exact div_le_div_of_nonneg_right (by linarith [Nat.cast_nonneg (α := ℝ) r]) (by positivity)
-      calc _ ≤ 1 / (((ρ : ℝ) + 1) / (2 * (r + 1))) ^ Q := by gcongr
-        _ = _ := by
-          rw [Real.div_rpow (by positivity) (by positivity),
-            Real.mul_rpow zero_le_two (by positivity)]
-          field_simp
-    have h5 : ((graphBall G u r).card : ℝ) + 1 ≤ (|Kg| + 1) * ((r : ℝ) + 1) ^ (kg + 1) := by
-      have := card_graphBall_le_of_card_sphere_le hΦ.card_sphere_le u r
-      have := one_le_pow₀ (n := kg + 1) ha
-      linarith
+  have htriv : ‖D - regionExpectation (graphBall G u ρ) D‖ ≤ ‖A‖ * (2 * L) :=
+    ((norm_sub_le D (regionExpectation (graphBall G u ρ) D)).trans
+      (add_le_add hDn ((norm_regionExpectation_le _).trans hDn))).trans_eq (by ring)
+  have hb0 : (0 : ℝ) < (ρ : ℝ) + 1 := by positivity
+  rcases Real.one_le_or_rpow_div_rpow_le (B := (kg + 1 : ℕ) + (1 + ε / 2) * Q) (ε := ε) ha
+    hb0 hP hPQ (by push_cast; linarith) with h1 | h1
+  · refine htriv.trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
+    exact hLC'.trans (le_mul_of_one_le_right (by positivity) h1)
+  rcases le_total ρ (2 * r) with hρ | hρ
+  · refine htriv.trans (mul_le_mul_of_nonneg_left (le_trans ?_
+      (mul_le_mul_of_nonneg_left h1 (by positivity))) (norm_nonneg _))
+    have h3 : (ρ : ℝ) + 1 ≤ 2 * (r + 1) := by exact_mod_cast (by omega : ρ + 1 ≤ 2 * (r + 1))
+    have h4 : 1 / 2 ^ Q ≤ ((r : ℝ) + 1) ^ ((kg + 1 : ℕ) + (1 + ε / 2) * Q) / ((ρ : ℝ) + 1) ^ Q := by
+      rw [div_le_div_iff₀ (by positivity) (by positivity), one_mul]
+      calc ((ρ : ℝ) + 1) ^ Q ≤ (2 * ((r : ℝ) + 1)) ^ Q := by gcongr
+        _ = ((r : ℝ) + 1) ^ Q * 2 ^ Q := by
+            rw [Real.mul_rpow zero_le_two (by positivity), mul_comm]
+        _ ≤ _ := by
+            gcongr
+            have := mul_nonneg hε.le hQ0
+            push_cast
+            linarith [Nat.cast_nonneg (α := ℝ) kg]
+    calc 2 * L = 2 * L * 2 ^ Q * (1 / 2 ^ Q) := by field_simp
+      _ ≤ _ := by gcongr
+  · have h2 : (((R₁ : ℝ) + 1) ^ (1 + ε / 2) / (((ρ - r : ℕ) : ℝ) + 1)) ^ Q ≤
+        (((R : ℝ) + 2) ^ (1 + ε / 2) * 2) ^ Q *
+          (((r : ℝ) + 1) ^ ((1 + ε / 2) * Q) / ((ρ : ℝ) + 1) ^ Q) := by
+      have h3 : (R₁ : ℝ) + 1 ≤ (R + 2) * (r + 1) := by
+        rw [hR₁]
+        push_cast
+        nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) R) (Nat.cast_nonneg (α := ℝ) r)]
+      have h4 : (ρ : ℝ) + 1 ≤ 2 * (((ρ - r : ℕ) : ℝ) + 1) := by
+        exact_mod_cast (by omega : ρ + 1 ≤ 2 * (ρ - r + 1))
+      have h5 : ((R₁ : ℝ) + 1) ^ (1 + ε / 2) / (((ρ - r : ℕ) : ℝ) + 1) ≤
+          ((R : ℝ) + 2) ^ (1 + ε / 2) * 2 * (((r : ℝ) + 1) ^ (1 + ε / 2) / ((ρ : ℝ) + 1)) := by
+        rw [← mul_div_assoc, div_le_div_iff₀ (by positivity) hb0]
+        calc _ ≤ (((R : ℝ) + 2) * (r + 1)) ^ (1 + ε / 2) * (2 * (((ρ - r : ℕ) : ℝ) + 1)) := by
+              gcongr
+          _ = _ := by rw [Real.mul_rpow (by positivity) ha0.le]; ring
+      refine (Real.rpow_le_rpow (by positivity) h5 hQ0).trans_eq ?_
+      rw [Real.mul_rpow (by positivity) (by positivity), Real.div_rpow (by positivity) hb0.le,
+        ← Real.rpow_mul ha0.le]
     refine (norm_sub_regionExpectation_le_of_subset
       ((graphNeighborhood_graphBall_subset G u r (ρ - r)).trans
         (graphBall_mono G u (by omega))) _).trans ?_
-    calc _ ≤ 2 * (‖A‖ * ((|Kg| + 1) * ((r : ℝ) + 1) ^ (kg + 1)) * (C₁ *
-          (C₂ * (2 ^ Q * (((r : ℝ) + 1) ^ Q / ((ρ : ℝ) + 1) ^ Q))))) := by
+    calc _ ≤ 2 * (‖A‖ * (|Kg| * ((r : ℝ) + 1) ^ (kg + 1)) * (C₁ *
+          ((((R : ℝ) + 2) ^ (1 + ε / 2) * 2) ^ Q *
+            (((r : ℝ) + 1) ^ ((1 + ε / 2) * Q) / ((ρ : ℝ) + 1) ^ Q)))) := by
           refine mul_le_mul_of_nonneg_left ((hDl _).trans ?_) zero_le_two
           gcongr
-          refine h2.trans ?_
-          rw [div_eq_mul_one_div]
-          gcongr
-      _ = ‖A‖ * (2 * (|Kg| + 1) * C₁ * C₂ * 2 ^ Q *
-          (((r : ℝ) + 1) ^ ((kg + 1 : ℕ) + Q) / ((ρ : ℝ) + 1) ^ Q)) := by
-          rw [Real.rpow_add (by positivity), Real.rpow_natCast]
+          exact card_graphBall_le_of_card_sphere_le hΦ.card_sphere_le u r
+      _ = ‖A‖ * (C₂ * (((r : ℝ) + 1) ^ ((kg + 1 : ℕ) + (1 + ε / 2) * Q) / ((ρ : ℝ) + 1) ^ Q)) := by
+          rw [Real.rpow_add ha0, Real.rpow_natCast, hC₂]
           ring
       _ ≤ _ := by
           gcongr
-          rw [hC]
+          have : 0 ≤ 2 * L * 2 ^ Q := by positivity
           linarith
 
 /-- The bounds of the terms of the derivative of the path. -/
@@ -388,7 +422,7 @@ private theorem rpow_div_rpow_eq (ε P : ℝ) (r ρ : ℕ) :
 /-- The filtered terms of the derivative of the path. -/
 private theorem exists_norm_filtered_term_sub_le {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 < δ)
     (R vR : ℕ) (b₀ Kg : ℝ) (kg : ℕ) {f : ℕ → ℝ} {q : ℝ} (hf : HasPowerDecay f q)
-    (hf0 : ∀ r, 0 ≤ f r) (hq : 2 * ((kg : ℝ) + 1) + 1 < q) {ε P : ℝ} (hε : 0 < ε) (hP : 0 ≤ P)
+    (hf0 : ∀ r, 0 ≤ f r) (hq : (kg : ℝ) + 1 + 1 < q) {ε P : ℝ} (hε : 0 < ε) (hP : 0 ≤ P)
     (Cσ σ : ℝ) :
     ∃ C : ℝ, 0 < C ∧
       ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
@@ -443,7 +477,7 @@ path, the generator about `u` is localized on `B_ρ(u)` up to `J` times the mini
 `C (ρ + 1)^{-ν}` and `(R' + 1)^{(1+ε) μ} C (ρ + 1)^{-μ}`. -/
 private theorem exists_norm_generator_site_sub_le {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 < δ)
     (R vR : ℕ) (b₀ Kg : ℝ) (kg : ℕ) {f : ℕ → ℝ} {q : ℝ} (hf : HasPowerDecay f q)
-    (hf0 : ∀ r, 0 ≤ f r) (hq : 2 * ((kg : ℝ) + 1) + 1 < q) {ε ν μ Cσ σ : ℝ} (hε : 0 < ε)
+    (hf0 : ∀ r, 0 ≤ f r) (hq : (kg : ℝ) + 1 + 1 < q) {ε ν μ Cσ σ : ℝ} (hε : 0 < ε)
     (hν : 0 ≤ ν) (hμ : 0 ≤ μ) (hCσ : 0 < Cσ) (hσ : σ + (1 + ε) * ν + 1 < q) :
     ∃ C : ℝ, 0 < C ∧
       ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
@@ -532,11 +566,11 @@ private theorem hasPowerDecay_div_rpow (C p : ℝ) :
 
 /-- **Locality of the flow up to the radius `R'`.** If only the radii up to `R'` occur in the
 derivative of the path, the flow at the time `1` moves an operator on `S` into the neighbourhood of
-radius `l` of `S` up to `‖A‖ |S| C (R' + 1)^{(1+ε)(Q+kg+2)} / (l + 1)^Q`, for every given `Q`. -/
+radius `l` of `S` up to `‖A‖ |S| C (R' + 1)^{(1+ε)(Q+2kg+4)} / (l + 1)^Q`, for every given `Q`. -/
 private theorem exists_norm_orderedFlow_one_sub_le {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 < δ)
     (R vR : ℕ) (b₀ Kg : ℝ) (kg : ℕ) {f : ℕ → ℝ} {q : ℝ} (hf : HasPowerDecay f q)
     (hf0 : ∀ r, 0 ≤ f r) {ε ν Q Cσ σ : ℝ} (hε : 0 < ε)
-    (hν : 2 * ((kg : ℝ) + 1) < ν) (hQ : 0 ≤ Q) (hσ0 : 0 < σ) (hCσ : 0 < Cσ)
+    (hν : (kg : ℝ) + 1 < ν) (hQ : 0 ≤ Q) (hσ0 : 0 < σ) (hCσ : 0 < Cσ)
     (hσ : σ + (1 + ε) * ν + 1 < q) :
     ∃ C : ℝ, 0 < C ∧
       ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
@@ -554,26 +588,22 @@ private theorem exists_norm_orderedFlow_one_sub_le {p : ℕ} (hp : 1 ≤ p) {δ 
         ∀ (S : Finset V), ∀ A ∈ supportedOperators X S, ∀ l : ℕ,
           ‖(U 1)ᴴ * A * U 1 - regionExpectation (graphNeighborhood G S l) ((U 1)ᴴ * A * U 1)‖ ≤
             ‖A‖ * S.card *
-              (C * (((R' : ℝ) + 1) ^ ((1 + ε) * (Q + kg + 2)) / ((l : ℝ) + 1) ^ Q)) := by
+              (C * (((R' : ℝ) + 1) ^ ((1 + ε) * (Q + 2 * kg + 4)) / ((l : ℝ) + 1) ^ Q)) := by
   have hkg : (0 : ℝ) ≤ kg := Nat.cast_nonneg _
   have hν0 : 0 < ν := by linarith
-  set μ := Q + kg + 2 with hμ
+  set μ := 2 * (Q + 2 * kg + 4) with hμ
   have hμ0 : 0 ≤ μ := by positivity
   obtain ⟨C₁, hC₁, hD⟩ := exists_norm_generator_site_sub_le.{uV, uX, uk} hp hδ R vR b₀ Kg kg hf hf0
     (by nlinarith) hε hν0.le hμ0 hCσ hσ
   have h1p (ν : ℝ) (r : ℕ) : 0 ≤ C₁ / ((r : ℝ) + 1) ^ ν := by positivity
   obtain ⟨B₁, hB₁, hs₁⟩ := (hasPowerDecay_div_rpow C₁ ν).exists_sum_dyadicWeight_le (h1p ν)
-    (k := kg + 1) (by push_cast; linarith)
+    (k := 0) (by push_cast; linarith)
+  simp only [pow_zero, one_mul, CharP.cast_eq_zero, sub_zero] at hs₁
   obtain ⟨B₂, hB₂, hs₂⟩ := (hasPowerDecay_div_rpow C₁ μ).exists_sum_dyadicWeight_le (h1p μ)
     (k := kg + 1) (by push_cast; linarith)
-  obtain ⟨C₂, hC₂, hprop⟩ := exists_norm_propagator_sub_regionExpectation_le_of_tail.{uV, uX} Kg kg
-    hB₁ (a := ν - (kg + 1 : ℕ)) (by push_cast; linarith)
-  obtain ⟨E, ρ, hE0, hE, -, hle⟩ :=
-    (hasPowerDecay_div_rpow B₂ (μ - (kg + 1 : ℕ))).exists_cutoff_profile (fun r ↦ by positivity)
-      (ν := Q) (by push_cast; linarith) (by push_cast; linarith) hC₂.le one_pos one_pos
-  simp only [Real.rpow_one, one_mul] at hle
-  obtain ⟨C₃, hC₃, hE3⟩ := hE.exists_nonneg_bound
-  refine ⟨C₃ + 1, by positivity, ?_⟩
+  obtain ⟨η, P, C₃, hη, hP, hC₃, hcut⟩ := Real.exists_cutoff_rpow hQ
+  obtain ⟨C₂, hC₂, hprop⟩ := exists_norm_propagator_sub_le_of_radius.{uV, uX, uV} Kg kg hν hη hP hB₁
+  refine ⟨C₂ * (C₃ + √(|Kg| * B₂)), by positivity, ?_⟩
   intro V _ _ X _ _ ι _ T G Φ hΦ hΦh N Ψ J hJ hJ1 hΨh hΨ χ χ' hχ R' hR U hU0 hU S A hA l
   have hH (t : ℝ) : (Φ.append (weighted Ψ fun r ↦ χ r t)).hamiltonian.IsHermitian :=
     Interaction.isHermitian_hamiltonian
@@ -608,19 +638,20 @@ private theorem exists_norm_orderedFlow_one_sub_le {p : ℕ} (hp : 1 ≤ p) {δ 
     rw [← sum_dyadicShell_eq_self (A := spectralFlowGenerator p δ _ _)
       ((hhp.const_mul J).tendsto_zero hν0) (hDb t ht u).2]
     exact Fin.sum_univ_eq_sum_range (fun r ↦ dyadicShell G u (D t u) r) _
-  have hmain := hprop G hΦ.card_sphere_le (f := dyadicWeight h)
-    (φ := fun R ↦ min (B₁ / ((R : ℝ) + 1) ^ (ν - (kg + 1 : ℕ)))
-      (a * (B₂ / ((R : ℝ) + 1) ^ (μ - (kg + 1 : ℕ))))) (dyadicWeight_nonneg hh0)
-    (fun R N ↦ le_min
-      ((Finset.sum_le_sum fun r _ ↦ mul_le_mul_of_nonneg_left ((dyadicWeight_le_mul (c := 1)
-        (fun r ↦ (min_le_left _ _).trans_eq (one_mul _).symm) r).trans_eq (one_mul _))
-          (by positivity)).trans (hs₁ R N))
-      (by
+  obtain ⟨R, hR1, hR2⟩ := hcut l
+  have hx : (1 : ℝ) ≤ (R : ℝ) + 1 := by simp
+  have hx0 : (0 : ℝ) < (R : ℝ) + 1 := by positivity
+  set θ := |Kg| * (a * (B₂ / ((R : ℝ) + 1) ^ (μ - (kg + 1 : ℕ)))) with hθ
+  have htail (y : V) : ∑ k : V × Fin (2 * Fintype.card V + 1) with
+      y ∈ graphBall G k.1 (k.2 : ℕ) ∧ ¬ (k.2 : ℕ) ≤ R, dyadicWeight h k.2 ≤ θ := by
+    simpa only [not_le] using sum_graphBall_tail_le hΦ.card_sphere_le (dyadicWeight_nonneg hh0)
+      (φ := fun R ↦ a * (B₂ / ((R : ℝ) + 1) ^ (μ - (kg + 1 : ℕ)))) (fun R N ↦ by
         refine (Finset.sum_le_sum fun r _ ↦ (mul_le_mul_of_nonneg_left (dyadicWeight_le_mul (c := a)
           (fun r ↦ min_le_right _ _) r) (by positivity)).trans_eq (mul_left_comm _ _ _)).trans ?_
         rw [← Finset.mul_sum]
-        exact mul_le_mul_of_nonneg_left (hs₂ R N) (by positivity)))
-    (fun R ↦ min_le_left _ _) _ Ω
+        exact mul_le_mul_of_nonneg_left (hs₂ R N) (by positivity)) R (fun k ↦ le_rfl) y
+  have hmain := hprop G hΦ.card_sphere_le Ω (fun k ↦ dyadicWeight h k.2) Prod.fst
+    (fun k ↦ (k.2 : ℕ)) (fun k ↦ subset_rfl)
     (fun t _ k ↦ isHermitian_dyadicShell _ _ (isHermitian_spectralFlowGenerator p δ (hH t)
       (isHermitian_weightedSite hΨh _ k.1)) _)
     (fun k ↦ (continuous_dyadicShell _ _ _).comp_continuousOn (continuousOn_spectralFlowGenerator hp
@@ -628,20 +659,42 @@ private theorem exists_norm_orderedFlow_one_sub_le {p : ℕ} (hp : 1 ≤ p) {δ 
       (continuous_weightedSite hχ.continuous_deriv k.1).continuousOn))
     (fun t ht k ↦ (norm_dyadicShell_le hJ hh0 hha (hDb t ht k.1).1 (hDb t ht k.1).2 _).trans
       (mul_le_of_le_one_left (dyadicWeight_nonneg hh0 _) hJ1))
-    U hU0 (fun t ht ↦ by rw [hΩH t ht]; exact hU t ht) S A hA l (ρ l) 1 ⟨zero_le_one, le_rfl⟩
+    (fun u R' ↦ by
+      rw [sum_center_le (dyadicWeight h) u R']
+      exact (Finset.sum_le_sum fun r _ ↦ (dyadicWeight_le_mul (c := 1)
+        (fun r ↦ (min_le_left _ _).trans_eq (one_mul _).symm) r).trans_eq (one_mul _)).trans
+        (hs₁ R' _))
+    U hU0 (fun t ht ↦ by rw [hΩH t ht]; exact hU t ht) R θ (by positivity) htail S A hA l 1
+    ⟨zero_le_one, le_rfl⟩
   refine hmain.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
-  set e := Real.exp (-(1 / ((ρ l : ℝ) + 1) * l))
-  have he : 0 < e := Real.exp_pos _
-  calc _ ≤ C₂ * (a * e + a * (B₂ / ((ρ l : ℝ) + 1) ^ (μ - (kg + 1 : ℕ)))) := by
+  set a' : ℝ := ((R' : ℝ) + 1) ^ ((1 + ε) * (Q + 2 * kg + 4)) with ha'
+  have ha'1 : 1 ≤ a' := Real.one_le_rpow (by simp) (by positivity)
+  have haa : a = a' ^ 2 := by
+    rw [ha, ha', ← Real.rpow_natCast, ← Real.rpow_mul (by positivity), hμ]
+    push_cast
+    ring_nf
+  -- the terms of large radius
+  have h4 : ((R : ℝ) + 1) ^ (kg + 3) * √θ ≤ √(|Kg| * B₂) * (a' * (1 / ((l : ℝ) + 1) ^ Q)) := by
+    have h5 : θ = |Kg| * B₂ * (a' * (((R : ℝ) + 1) ^ (kg + 3) *
+        ((R : ℝ) + 1) ^ (Q + (kg : ℝ) / 2 + 1 / 2))⁻¹) ^ 2 := by
+      rw [hθ, haa, mul_pow, inv_pow, mul_pow, ← Real.rpow_natCast (_ ^ (Q + _ + _)),
+        ← Real.rpow_mul hx0.le, ← pow_mul, ← Real.rpow_natCast _ ((kg + 3) * 2),
+        ← Real.rpow_add hx0, div_eq_mul_inv, show μ - (kg + 1 : ℕ) = (((kg + 3) * 2 : ℕ) : ℝ) +
+          (Q + (kg : ℝ) / 2 + 1 / 2) * (2 : ℕ) by rw [hμ]; push_cast; ring]
+      ring
+    rw [h5, Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)]
+    calc _ = √(|Kg| * B₂) * (a' * (1 / ((R : ℝ) + 1) ^ (Q + (kg : ℝ) / 2 + 1 / 2))) := by
+          field_simp
+      _ ≤ _ := by
+          gcongr √_ * (a' * ?_)
+          refine le_trans ?_ hR2
+          gcongr
+          linarith
+  calc _ ≤ C₂ * (a' * (C₃ / ((l : ℝ) + 1) ^ Q) +
+        √(|Kg| * B₂) * (a' * (1 / ((l : ℝ) + 1) ^ Q))) := by
         gcongr
-        · exact le_mul_of_one_le_left he.le ha1
-        · exact min_le_right _ _
-    _ = a * (C₂ * (e + B₂ / ((ρ l : ℝ) + 1) ^ (μ - (kg + 1 : ℕ)))) := by ring
-    _ ≤ a * (C₃ / ((l : ℝ) + 1) ^ Q) := by
-        gcongr
-        exact (hle l).trans ((le_abs_self _).trans (hE3 l))
-    _ = C₃ * (a / ((l : ℝ) + 1) ^ Q) := by ring
-    _ ≤ _ := by gcongr; linarith
+        exact hR1.trans (le_mul_of_one_le_left (by positivity) ha'1)
+    _ = _ := by ring
 
 private theorem weightedSite_mul_const {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
     [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {G : SimpleGraph V} {N : ℕ}
@@ -663,7 +716,8 @@ private theorem exists_norm_conj_term_sub_le (Kg : ℝ) (kg : ℕ) {ε ν C₁ :
         ∀ U ∈ unitaryGroup (Config X) ℂ, ∀ r : ℕ,
         (∀ (S : Finset V), ∀ A ∈ supportedOperators X S, ∀ l : ℕ,
           ‖Uᴴ * A * U - regionExpectation (graphNeighborhood G S l) (Uᴴ * A * U)‖ ≤ ‖A‖ * S.card *
-            (C₂ * ((((2 * r + 1 : ℕ) : ℝ) + 1) ^ ((1 + ε) * (Q + kg + 2)) / ((l : ℝ) + 1) ^ Q))) →
+            (C₂ * ((((2 * r + 1 : ℕ) : ℝ) + 1) ^ ((1 + ε) * (Q + 2 * kg + 4)) /
+              ((l : ℝ) + 1) ^ Q))) →
         ∀ (u : V) (B : Matrix (Config X) (Config X) ℂ) (K : ℝ), 0 ≤ K → ‖B‖ ≤ K * C₁ →
         (∀ ρ : ℕ, ‖B - regionExpectation (graphBall G u ρ) B‖ ≤
           K * (C₁ * (((r : ℝ) + 1) ^ (1 + ε) / ((ρ : ℝ) + 1)) ^ ν)) →
@@ -671,15 +725,15 @@ private theorem exists_norm_conj_term_sub_le (Kg : ℝ) (kg : ℕ) {ε ν C₁ :
           K * (C * (((r : ℝ) + 1) ^ (1 + 2 * ε) / ((ρ : ℝ) + 1)) ^ ν) := by
   have hkg : (0 : ℝ) ≤ kg := Nat.cast_nonneg _
   have hν0 : 0 < ν := by linarith
-  set Q : ℝ := max ν ((1 + ε) * (ν + kg + 2) / ε)
+  set Q : ℝ := max ν ((1 + ε) * (ν + 2 * kg + 4) / ε)
   have hνQ : ν ≤ Q := le_max_left _ _
   have hQ0 : 0 ≤ Q := hν0.le.trans hνQ
-  have hQε : (1 + ε) * (ν + kg + 2) ≤ ε * Q := by
+  have hQε : (1 + ε) * (ν + 2 * kg + 4) ≤ ε * Q := by
     rw [← div_le_iff₀' hε]; exact le_max_right _ _
   refine ⟨Q, hQ0, fun C₂ hC₂ ↦ ?_⟩
   obtain ⟨B₁, hB₁, hs⟩ := (hasPowerDecay_div_rpow 1 ν).exists_sum_dyadicWeight_le
     (fun r ↦ by positivity) (k := kg + 1) (by push_cast; linarith)
-  set E := (1 + ε) * (Q + kg + 2) with hE
+  set E := (1 + ε) * (Q + 2 * kg + 4) with hE
   set C₃ := |Kg| * (C₁ * B₁) * (C₂ * 2 ^ E * 2 ^ Q) with hC₃
   have hC₃0 : 0 ≤ C₃ := by positivity
   refine ⟨2 * C₁ + 2 * (C₃ + C₁ * 4 ^ ν), by positivity, ?_⟩
@@ -749,7 +803,7 @@ private theorem exists_norm_conj_term_sub_le (Kg : ℝ) (kg : ℕ) {ε ν C₁ :
 
 /-- **The quasi-local transformation along an ordered path.** Let the terms of a perturbation on
 the balls `B_r(u)` have norm at most `J f r`, where `J ≤ 1` and `f` decays with an exponent
-`q > 2 (kg + 1) + 1`, and let `ν < q - 1`. There are continuous functions `χ_r` with `χ_r(0) = 0`
+`q > kg + 2`, and let `ν < q - 1`. There are continuous functions `χ_r` with `χ_r(0) = 0`
 and `χ_r(1) = 1`, which do not depend on the system, with the following property. If the path
 `H(s) = H₀ + ∑_{u,r} χ_r(s) V_{u,r}` has a continuous family of spectral patches `P(s)`,
 `0 ≤ s ≤ s₀`, with separation `δ`, there is a unitary `U` with `P(s₀) = U P(0) Uᴴ` that transforms
@@ -760,7 +814,7 @@ The path of Michalakis and Zwolak, arXiv:1109.1588, Section `sec:perturbation`, 
 that path `exists_quasilocal_transformation` has `ν < q - (2 kg + 3)`. -/
 theorem exists_ordered_quasilocal_transformation {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ) (b₀ Kg : ℝ)
     (kg : ℕ) {f : ℕ → ℝ} {q ν : ℝ} (hf : HasPowerDecay f q) (hf0 : ∀ r, 0 ≤ f r)
-    (hq : 2 * ((kg : ℝ) + 1) + 1 < q) (hν : ν < q - 1) :
+    (hq : (kg : ℝ) + 1 + 1 < q) (hν : ν < q - 1) :
     ∃ C : ℝ, 0 ≤ C ∧ ∃ χ : ℕ → ℝ → ℝ, (∀ r, Continuous (χ r)) ∧ (∀ r, χ r 0 = 0 ∧ χ r 1 = 1) ∧
       ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
         [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
@@ -780,7 +834,7 @@ theorem exists_ordered_quasilocal_transformation {δ : ℝ} (hδ : 0 < δ) (R vR
               J * (C / ((r : ℝ) + 1) ^ ν) := by
   have hkg : (0 : ℝ) ≤ kg := Nat.cast_nonneg _
   -- the exponents
-  obtain ⟨ν', hν1, hνq⟩ : ∃ ν', max ν (2 * ((kg : ℝ) + 1)) < ν' ∧ ν' < q - 1 :=
+  obtain ⟨ν', hν1, hνq⟩ : ∃ ν', max ν ((kg : ℝ) + 1) < ν' ∧ ν' < q - 1 :=
     exists_between (max_lt hν (by linarith))
   obtain ⟨hνν', hν'⟩ := max_lt_iff.mp hν1
   have hν'0 : 0 < ν' := by linarith
@@ -831,7 +885,7 @@ theorem exists_ordered_quasilocal_transformation {δ : ℝ} (hδ : 0 < δ) (R vR
   have hUloc (s) (hs : s ∈ Set.Icc (0 : ℝ) 1) (r : ℕ) (hr : η' r s ≠ 0) (S : Finset V)
       (A) (hA : A ∈ supportedOperators X S) (l : ℕ) :
       ‖(U s)ᴴ * A * U s - regionExpectation (graphNeighborhood G S l) ((U s)ᴴ * A * U s)‖ ≤
-        ‖A‖ * S.card * (C₂ * ((((2 * r + 1 : ℕ) : ℝ) + 1) ^ ((1 + ε) * (Q + kg + 2)) /
+        ‖A‖ * S.card * (C₂ * ((((2 * r + 1 : ℕ) : ℝ) + 1) ^ ((1 + ε) * (Q + 2 * kg + 4)) /
           ((l : ℝ) + 1) ^ Q)) := by
     have hts (t) (ht : t ∈ Set.Icc (0 : ℝ) 1) : t * s ∈ Set.Icc (0 : ℝ) 1 :=
       ⟨mul_nonneg ht.1 hs.1, (mul_le_of_le_one_left hs.1 ht.2).trans hs.2⟩
