@@ -253,9 +253,9 @@ theorem exists_int_norm_trace_transportedCharge_sub_le_of_isLowEnergyPatch_of_ha
         C * (p ! * p ^ 2) * (1 + M) * (1 + Fintype.card V) ^ 2 *
           (εT + εc + εU + ν + Real.exp (-(c * √l)) + Real.exp (-(c * r))) := by
   obtain ⟨C₁, c₁, hC₁, hc₁, hfl⟩ :=
-    exists_norm_spectralFlowGenerator_sub_localFluctuation_le_of_hasChargeRange.{uV, uX, uk} hγ0 R
-      vR b₀ Kg m kg Rq
-  obtain ⟨C₂, c₂, hC₂, hc₂, hcl⟩ := exists_norm_patch_correlation_le.{uV, uX, uk} hγ R vR b₀
+    exists_norm_spectralFlowGenerator_sub_localFluctuation_le_of_hasChargeRange.{uV, max uV uX,
+      uk} hγ0 R vR b₀ Kg m kg Rq
+  obtain ⟨C₂, c₂, hC₂, hc₂, hcl⟩ := exists_norm_patch_correlation_le.{uV, max uV uX, uk} hγ R vR b₀
   refine ⟨400 * (1 + C₁) * (1 + 2 * C₁ + C₂), min c₁ (c₂ / 2), by positivity, by positivity, ?_⟩
   intro V _ _ X _ _ ι _ T G Φ q hΦ hHerm hq hqR hm hcons P p hP hp hp1 Γ B₁ B₂ S₁ S₂ l r hgeo hS₁
     hS₂ hr hdist U T₁ T₂ M εT εc εU ν hU hT₁ hT₂ hT₁S hT₂S hM hεU hU₁ hU₂ hT hc hν

@@ -51,19 +51,38 @@ side length need not be even. The operators $T_\pm$ of hypothesis (ii) are assum
     \|e^{2\pi i(Q+T_-)}-1\| & \le f(L), & \|T_-\| & \le C|\Lambda| ,
     \label{eq:bbdf_choice}
 \end{align}
-as in the source. The first condition in (\ref{eq:bbdf_choice}) can always be achieved for spin
-systems by moving a constant in $[0,1]$ from $T_-$ to $T_+$, by
-\leanid{ManyBody.exists_real_norm_hermitianUnitaryPath_sub_one_le}; this uses the expectation onto
-a region and is proved for spin systems only.
+as in the source. The first condition in (\ref{eq:bbdf_choice}) can always be achieved, by
+moving a constant in $[0,1]$ from $T_-$ to $T_+$
+(\leanid{ManyBody.exists_real_norm_hermitianUnitaryPath_sub_one_le} in
+\doclink{QICLean/ManyBody/ChargeTransport/Index}). This uses expectations onto the regions and is
+proved for every net which has them, in particular for spin systems and for lattice fermions, and
+for charges of finite range.
 
 \section{What remains}
 The restriction to spin systems is removed for Theorem \texttt{thm:main}. The theorems built on
-the dynamics of a Hamiltonian, which use the Lieb--Robinson bounds of
-\doclink{QICLean/ManyBody/Dynamics} and the ground-state theory of spin interactions (gapped
-ground states, Bloch's theorem, the Lieb--Schultz--Mattis theorem, the Hall conductance and the
-additivity of the index), remain stated for spin systems. For lattice fermions they need the
-Lieb--Robinson bound for even interactions, which the source takes from the literature (Section
-\texttt{sec:setup}, subsection Locality), and the ground-state theory for even interactions.
+the dynamics of a Hamiltonian (gapped ground states and low-energy patches, Bloch's theorem, the
+Lieb--Schultz--Mattis theorem, the Hall conductance and the additivity of the index) remain stated
+for spin systems.
+
+The locality estimates behind them, which the source takes from the literature (Section
+\texttt{sec:setup}, subsection Locality), are proved for a net of observables
+$D\mapsto\mathcal A(D)$ together with a family of field operators $D\mapsto\mathcal F(D)$ such that
+$\mathcal A(D)$ commutes with $\mathcal F(D')$ for disjoint $D$ and $D'$
+(\leanid{ManyBody.IsObservableNet} in \doclink{QICLean/ManyBody/Sites/LocalNet}). These are the
+Lieb--Robinson bounds, the localization of the dynamics onto neighbourhoods, exponential clustering
+in ground states and in low-energy patches, and the locality of the generator of the spectral flow,
+all for interactions of bounded range. For lattice fermions $\mathcal A(D)$ is the even part of the
+algebra $\mathcal F(D)$ of the modes of $D$. The localization also uses maps onto the algebras of
+the regions with the error bound described below (\leanid{ManyBody.IsLocalExpectation} in
+\doclink{QICLean/ManyBody/Sites/LocalExpectation}). For spin systems they are the normalized
+partial traces, and for lattice fermions they are constructed as described below
+(\leanid{ManyBody.isLocalExpectation_fermionExpectation} in
+\doclink{QICLean/ManyBody/Sites/FermionExpectation}). So these locality estimates hold for lattice
+fermions with even interactions of bounded range. The local fluctuation operators $K_\pm$ of the
+charge, with their distance from the generator $D(H,-i[H,Q_\Gamma])$ and the bound on the variance of
+$Q_\Gamma-K_--K_+$ in a unique gapped ground state (Proposition \texttt{prop:Ks}), are constructed for
+the same nets, in \doclink{QICLean/ManyBody/ChargeTransport/Fluctuations}. The index theorems for
+Hamiltonians are not yet restated for a net.
 
 For spin systems, the index theorem \texttt{thm:Index}, Corollary \texttt{cor: top order}, the
 additivity of the index and the fractional Lieb--Schultz--Mattis theorem (Corollary
@@ -86,7 +105,7 @@ section on unitary operators connected to the identity.
 The commutator recursion of the Lieb--Robinson bound uses only the locality
 (\ref{eq:bbdf_locality}) and norms. The step that localizes an operator onto a region $D$ uses the
 expectation onto $D$, the normalized partial trace, which has no counterpart in the even algebras
-of lattice fermions as a tensor factor. A replacement is the average of the conjugations by all
+of lattice fermions as a tensor factor. The replacement is the average of the conjugations by all
 Majorana monomials of the modes outside $D$, odd ones included. An even element of the algebra of
 $D$ commutes with every such monomial, so it is fixed. Averaging over the even monomials alone is
 not enough: the parity $P_{D^c}$ of the complement is even and commutes with the whole algebra of
