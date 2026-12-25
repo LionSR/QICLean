@@ -22,7 +22,7 @@ symmetry together with a product operator `Π = ∏ Zᵢ` that anticommutes with
 | The same with reversal symmetry and a chiral operator that is a product of one-site involutions, which differ between the two halves | **False**, proved in Lean |
 | The same on translation-invariant rings of odd length, one chiral involution for all sites, and an inversion combined with one site permutation | **False**, proved in Lean |
 | Generic, read as: almost every value of the coupling of a continuous family that has the symmetries and the large nullspace at every value | **False**, proved in Lean |
-| Generic, read as: almost every Hamiltonian among all Hamiltonians of a given range in a symmetry class that forces the nullspace | Open |
+| Generic, read as: almost every Hamiltonian among all Hamiltonians of a given range in a symmetry class that forces the nullspace | Open; precise statement below |
 | Even rings with one chiral involution for all sites; plain reversal together with one chiral involution; spin 1/2 | Open |
 
 ## Proved in Lean
@@ -128,11 +128,59 @@ constant `log 2` for `t = 2`, and the symmetric construction.
   between an area law and growth. The source reports data consistent with an area law up to length 18
   for another family.
 
-## Open
+## Even rings with one chiral involution: neither side settled
 
-* The generic form for all Hamiltonians of a given range in a symmetry class that forces the
-  nullspace, for instance chains of even length with one chiral involution and plain reversal.
-* Even rings with one chiral involution, a two-site term independent of the length, and spin 1/2.
+Setting: a ring of even length `L = 2 n`, sites of dimension `D`, a translation-invariant Hamiltonian
+`H`, and `Π = π^{⊗L}` with `π² = 1` and `ΠH = -HΠ`. The trace argument above forces at least `D^n` zero
+modes. The following is on paper, except for the numerical item.
+
+* **The label construction of the ring counterexample fails here.** Suppose that `π` flips a sign
+  that `H` conserves at every site, and that a bond with two different signs carries only a diagonal
+  energy that depends on conserved labels. Take the labels `e` on the first half and their flip on the
+  second half. The diagonal energies of the two halves cancel, and so do those of the two bonds between
+  them. The Hamiltonian in this sector is `A ⊗ 1 - 1 ⊗ A`, so `|E⟩ ⊗ |E⟩` is a zero mode for every
+  eigenvector `|E⟩` of `A`, and it has no entropy across the cut between the halves. No choice of
+  couplings removes this sector. A counterexample must couple the letters across a change of sign.
+* **A forced zero mode with extensive entropy.** If the two-site operator is real in a basis in which
+  `π` is real, the product over `j` of the maximally entangled states `(1 ⊗ π)Σₐ|aa⟩/√D` of the sites
+  `j` and `j + n` is a zero mode for `L ≥ 4`, since the terms at `j` and `j + n` cancel. Its half-ring
+  entropy is `n log D`. This is one vector, and says nothing about the others in the nullspace. Zero
+  modes of this kind are the subject of arXiv:2610.20846.
+* **A spin-1/2 candidate that fails (numerical).** `H = Σ (XⱼYⱼ₊₁ - YⱼXⱼ₊₁) + h Σ Zⱼ` anticommutes with
+  `∏ Xⱼ`. For generic `h` its kernel is the kernel of the first sum at zero magnetization. On 4, 6, 8
+  and 10 sites this has dimension 4, 8, 18 and 36, and minimization finds a vector with half-ring
+  entropy zero to four decimal places.
+* The random even rings in the table above are in this class, and their least entropy found grows up
+  to length 10. This points to a counterexample, but proves nothing.
+
+Missing for a counterexample: one model whose whole forced nullspace can be described. Missing for a
+proof: any construction of a weakly entangled zero mode that does not use special couplings.
+
+## The open generic statement
+
+Fix a dimension `D`, a range `R`, and an involution `π` on `C^D`. Let `S` be the real vector space of
+Hermitian operators `h` on `R` sites with `π^{⊗R} h = -h π^{⊗R}` that are invariant under the reversal of
+the `R` sites. For even `L ≥ R` let `H_L(h)` be the sum of the `L` translates of `h` on the ring. All
+these Hamiltonians have at least `D^(L/2)` zero modes.
+
+> **Claim.** For almost every `h ∈ S`, in Lebesgue measure, there is a constant `C` such that for every
+> even `L ≥ R` some normalized `Ψ` with `H_L(h) Ψ = 0` has half-ring entropy at most `C`.
+
+This is neither proved nor refuted here. For fixed `L` and `C`, the set of `h` for which every normalized
+zero mode has entropy above `C` is open (`ManyBody.eventually_forall_zeroMode_lt_regionEntropy`). To
+refute the claim one needs a set of positive measure of `h` for which the least entropy is unbounded
+in `L`. The ring counterexample does not lie in such a class, since its length is odd and its operator
+depends on the length.
+
+The columns "ring" of the table above sample this class for `D = 2`, `R = 3`, `π = Z`, with Gaussian
+coefficients: the least entropy found is about `0.0, 0.6, 0.9, 1.4` at lengths `4, 6, 8, 10`, against
+the maximal values `1.4, 2.1, 2.8, 3.5`. There are two samples and four lengths. An area law with a larger
+constant and an unbounded growth both fit these numbers.
+
+## Also open
+
+* A two-site term independent of the length, and spin 1/2.
+* Plain reversal together with one chiral involution for all sites.
 * Whether some class of Hamiltonians with the symmetries of the source always has an area-law zero
   mode, beyond the two-site spin-1/2 terms treated there.
 
