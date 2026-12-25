@@ -13,6 +13,7 @@ import QICLean.Analysis.Optimization.DensitySimplex
 import QICLean.Analysis.Real.LogClipping
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Clipping of a stationary filter

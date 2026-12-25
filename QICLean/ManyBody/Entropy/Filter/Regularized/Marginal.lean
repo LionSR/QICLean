@@ -12,6 +12,7 @@ import QICLean.ManyBody.Entropy.Filter.Stationarity
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
 import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Canonical marginals of regularized patch outputs
@@ -251,7 +252,7 @@ theorem inner_regularizedPatchInsertion_eq_trace_of_outer_commute
                 (H * ((x j + b • 1) ^ (-(a j) / 2))⁻¹)) *
             Entropy.liftProdInv ((ell.take (ell.idxOf j)).map F))
           (dependentGlobalFinIsometry e (regularizedPatchOutput regions a b Ω x)) := by
-    rw [hinsU, houtU, ← Entropy.toEuclideanLin_mul_apply]
+    rw [hinsU, houtU, ← Matrix.toEuclideanLin_mul_apply]
     apply congrArg (fun M ↦ Matrix.toEuclideanLin M (dependentGlobalFinIsometry e Ω))
     simp only [Matrix.mul_assoc]
     rw [← Matrix.mul_assoc

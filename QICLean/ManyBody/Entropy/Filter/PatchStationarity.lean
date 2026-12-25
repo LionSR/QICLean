@@ -18,6 +18,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
 import QICLean.Entropy.Surprisal.MarginalTails
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Stationarity of the ordered patch objective
