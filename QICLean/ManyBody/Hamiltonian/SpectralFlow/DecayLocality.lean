@@ -64,7 +64,7 @@ theorem exists_norm_heisenbergAverage_sub_le_of_hasDecayBound {β C₀ c₀ : �
             regionExpectation (graphNeighborhood G S l) (heisenbergAverage f Φ.hamiltonian A)‖ ≤
           ‖A‖ * (S.card + 1) * (C * Real.exp (-(c' * (c * (l : ℝ) ^ α) ^ β))) := by
   obtain ⟨C₁, v, hC₁, hv, hτ⟩ :=
-    exists_norm_heisenbergEvolution_sub_graphNeighborhood_le.{uV, uX, uk} Kg kg b₁
+    exists_norm_heisenbergEvolution_sub_graphNeighborhood_le.{uV, max uV uX, uk} Kg kg b₁
   obtain ⟨C₂, c₂, hC₂, hc₂, havg⟩ :=
     exists_norm_heisenbergAverage_sub_le_of_contraction.{max uV uX} hβ hβ1 hC₀ hc₀ hv
   refine ⟨(C₁ + 1) * C₂, c₂, by positivity, hc₂, ?_⟩
