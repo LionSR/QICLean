@@ -499,9 +499,6 @@ theorem exists_hasRapidDecay_mul_hallConductance (d : ℕ) {w δ : ℝ} (hδ : 0
   have hN0 : 0 ≤ N L := zero_le_one.trans (hN1 L)
   have hcard (S : Finset (Fin d → ZMod L)) : (S.card : ℝ) ≤ N L := card_finset_torus_le S
   have hV : (Fintype.card (Fin d → ZMod L) : ℝ) ≤ N L := hcard Finset.univ
-  have hlV : L / 16 ≤ Fintype.card (Fin d → ZMod L) := by
-    rw [Fintype.card_fun, ZMod.card, Fintype.card_fin]
-    exact (Nat.div_le_self _ _).trans (Nat.le_self_pow (Fin.pos j₁).ne' L)
   have hQn (D : Finset (Fin d → ZMod L)) : ‖regionCharge q D‖ ≤ N L * |m| :=
     (norm_regionCharge_le_card_univ hm D).trans (by gcongr)
   -- the strips
@@ -518,7 +515,7 @@ theorem exists_hasRapidDecay_mul_hallConductance (d : ℕ) {w δ : ℝ} (hδ : 0
   -- the generator of flux threading in the direction `j₂`
   obtain ⟨κ, _, S, Ψ, hSne, hΨh, hΨc, hΨdec, hΨham, hΨmem⟩ :=
     hgen hΦ hHerm hq hm hcons (halfTorus j₂) (halfTorus j₂ ∩ torusStrip j₂ 0 (L / 8))
-      {i | T i ⊆ torusStrip j₂ 0 (2 * R)} hlV
+      {i | T i ⊆ torusStrip j₂ 0 (2 * R)} (L / 16)
   have hΨS := hΨmem (torusStrip j₂ 0 (L / 8)) Finset.inter_subset_right fun i hi ↦
     (graphNeighborhood_mono_left (Finset.mem_filter.mp hi).2).trans
       ((graphNeighborhood_torusStrip_subset j₂ _ _ _).trans (hsub _ _ _ _ (by omega)))
@@ -556,26 +553,9 @@ theorem exists_hasRapidDecay_mul_hallConductance (d : ℕ) {w δ : ℝ} (hδ : 0
   have hconn' := hconn L j₁ (q := q) hCG.le le_rfl hSne hΨh hΨdec hq hm hΨc
   have h2pi : |2 * Real.pi| ≤ 2 * Real.pi := (abs_of_pos (by positivity)).le
   obtain ⟨hloc, hT, -⟩ := hconn' (2 * Real.pi) h2pi
-  obtain ⟨k, hk⟩ := hidx L j₁
-    (Tm := regionTransport Ψ q (halfTorus j₁) (torusStrip j₁ 0 (L / 8)) (2 * Real.pi))
-    (Tp := regionTransport Ψ q (halfTorus j₁) (torusStrip j₁ ((L / 2 : ℕ) : ZMod L) (L / 8))
-      (2 * Real.pi))
-    hΦ hHerm hq hm hcons hP hp
-    { mem_unitaryGroup := hUU
-      exists_norm_conj_sub_le := fun S A hA n ↦ ⟨_, regionExpectation_mem_supportedOperators _ _, by
-        rw [hUH]
-        exact (hloc S A hA n).trans (by gcongr; exact hfF n)⟩
-      isHermitian_minus := isHermitian_regionTransport hΨh hq _ _ _
-      isHermitian_plus := isHermitian_regionTransport hΨh hq _ _ _
-      minus_mem := regionTransport_mem hΨh hq _ _ _
-      plus_mem := regionTransport_mem hΨh hq _ _ _
-      norm_conj_sub_le := by rw [hUH]; exact hT.trans (hfF L)
-      norm_exp_sub_one_le := by
-        rw [hermitianUnitaryPath_add_regionTransport hΨh hq, sub_self, norm_zero]
-        exact (hf0 L).trans (hfF L)
-      norm_minus_le := (norm_regionTransport_le hΨh _ _ _).trans (by
-        linarith [norm_regionCharge_le_card_univ hm (halfTorus (L := L) j₁)])
-      norm_commutator_le := hvarU }
+  obtain ⟨k, hk⟩ := hidx L j₁ hΦ hHerm hq hm hcons hP hp
+    (isChargeTransport_regionTransport hΨh hq hm
+      (fun S A hA n ↦ (hloc S A hA n).trans (by gcongr; exact hfF n)) (hT.trans (hfF L)) hvarU)
   -- the current through the boundary
   set GW := (Ψ.restrict fun k ↦ S k ⊆ torusStrip j₁ 0 (L / 8)).hamiltonian with hGW
   set J := ∑ k with S k ⊆ torusStrip j₁ 0 (L / 8),

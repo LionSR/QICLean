@@ -60,7 +60,7 @@ universe uV uX uk
 /-- **The generator of flux threading.** For a gap parameter `δ`, the constants of a uniformly local
 interaction and a bound `m` on the on-site charges there are `C, c > 0` with the following property.
 Let the terms of such an interaction `Φ` be Hermitian and conserve the total charge. For regions
-`Γ` and `Γ₀`, a set `I` of terms and a cutoff `l ≤ |V|`, the operator `Q_{Γ₀} - K`, with `K` the
+`Γ` and `Γ₀`, a set `I` of terms and a cutoff `l`, the operator `Q_{Γ₀} - K`, with `K` the
 local fluctuation operator of the terms in `I` and the region `Γ`, is the Hamiltonian of an
 interaction with Hermitian terms of nonempty support that conserve the total charge, with the
 decay bound `C` for the stretched-exponential decay function of rate `c` and exponent `1 / 2`. Its
@@ -75,7 +75,7 @@ theorem exists_interaction_regionCharge_sub_localFluctuation {δ : ℝ} (hδ : 0
       IsUniformlyLocal G Φ R vR b₀ Kg kg → (∀ i, (Φ.term i).IsHermitian) →
       IsOnSiteCharge q → (∀ v, ‖q v‖ ≤ m) →
       (∀ i, Commute (Φ.term i) (regionCharge q Finset.univ)) →
-      ∀ (Γ Γ₀ : Finset V) (I : Finset ι) {l : ℕ}, l ≤ Fintype.card V →
+      ∀ (Γ Γ₀ : Finset V) (I : Finset ι) (l : ℕ),
       ∃ (κ : Type (max uV uk)) (_ : Fintype κ) (S : κ → Finset V) (Ψ : Interaction X S),
         (∀ k, (S k).Nonempty) ∧ (∀ k, (Ψ.term k).IsHermitian) ∧
         (∀ k, Commute (Ψ.term k) (regionCharge q Finset.univ)) ∧
@@ -98,129 +98,101 @@ theorem exists_interaction_regionCharge_sub_localFluctuation {δ : ℝ} (hδ : 0
     (C₀ := W + 2 * C₀ * Real.exp c) (by positivity) (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
     (by positivity : 0 ≤ c / 4) hrate
   refine ⟨|m| + C₁ * (2 * vR * |m| * |b₀|) + 1, c / 4, by positivity, by positivity, ?_⟩
-  intro V _ _ X _ _ ι _ T G Φ q hΦ hHerm hq hm hcons Γ Γ₀ I l hl
+  intro V _ _ X _ _ ι _ T G Φ q hΦ hHerm hq hm hcons Γ Γ₀ I l
   classical
   have hH := Φ.isHermitian_hamiltonian hHerm
+  -- the current of the terms in `I`, and zero for the others
+  set J : ι → Matrix (Config X) (Config X) ℂ :=
+    chargeCurrent (Φ.restrict (· ∈ I)) (regionCharge q) Γ with hJ
+  have hJ0 (i : ι) (hi : i ∉ I) : J i = 0 := by
+    simp [hJ, chargeCurrent, Interaction.restrict_term_of_neg hi]
+  have hJcomm (i : ι) : Commute (J i) (regionCharge q Finset.univ) :=
+    commute_chargeCurrent hq (Interaction.forall_restrict_term
+      (P := fun B ↦ Commute B (regionCharge q Finset.univ)) (Commute.zero_left _) (hcons i)) Γ
+  have hJn (i : ι) : ‖J i‖ ≤ 2 * vR * |m| * ‖Φ.term i‖ :=
+    (norm_chargeCurrent_le hq (fun v ↦ (hm v).trans (le_abs_self m)) (abs_nonneg m) (hΦ.card_le i)
+      Γ).trans (by gcongr; exact Interaction.norm_restrict_term_le Φ _ i)
   set A : ι → Matrix (Config X) (Config X) ℂ := fun i ↦
-    spectralFlowGenerator 1 δ Φ.hamiltonian (chargeCurrent Φ (regionCharge q) Γ i) with hA
-  have hAherm (i : ι) : (A i).IsHermitian :=
-    isHermitian_spectralFlowGenerator 1 δ hH
-      (isHermitian_chargeCurrent hHerm (hq.isHermitian_regionCharge Γ) i)
-  have hAcomm (i : ι) : Commute (A i) (regionCharge q Finset.univ) :=
-    (commute_spectralFlowGenerator le_rfl hδ hH
-      (Commute.sum_right _ _ _ fun i _ ↦ (hcons i).symm)
-      (commute_chargeCurrent hq (hcons i) Γ).symm).symm
+    spectralFlowGenerator 1 δ Φ.hamiltonian (J i) with hA
+  have hA0 (i : ι) (hi : i ∉ I) : A i = 0 := by
+    simp [hA, hJ0 i hi, spectralFlowGenerator, heisenbergEvolution]
   let Θ : Interaction X (fun v : V ↦ ({v} : Finset V)) := { term := q, mem := hq.mem }
-  let Ψ₀ := shellInteraction G T A
-  let Ψ₁ := (-1 : ℝ) • Ψ₀.restrict fun k ↦ k.1 ∈ I ∧ (k.2 : ℕ) ≤ l
-  have hterm (P : Matrix (Config X) (Config X) ℂ → Prop) (h0 : P 0) (hP : ∀ B, P B → P (-B))
-      (h : ∀ i ∈ I, ∀ r ≤ l, P (regionShell G (T i) (A i) r)) (k) : P (Ψ₁.term k) := by
-    have h1 : Ψ₁.term k = -(Ψ₀.restrict fun k ↦ k.1 ∈ I ∧ (k.2 : ℕ) ≤ l).term k := by
-      rw [Interaction.smul_term, neg_smul, one_smul]
-    rw [h1]
-    refine hP _ ?_
-    rw [Interaction.restrict_term]
-    split_ifs with hk
-    · exact h _ hk.1 _ hk.2
-    · exact h0
-  refine ⟨V ⊕ (ι × Fin (Fintype.card V + 1)), inferInstance, _, (Θ.restrict (· ∈ Γ₀)).append Ψ₁,
+  let Ψ₁ : Interaction X (fun k : ι × Fin (l + 1) ↦ graphNeighborhood G (T k.1) (k.2 : ℕ)) :=
+    { term := fun k ↦ -regionShell G (T k.1) (A k.1) k.2
+      mem := fun k ↦ neg_mem (regionShell_mem_supportedOperators _ _ _ _) }
+  refine ⟨V ⊕ (ι × Fin (l + 1)), inferInstance, _, (Θ.restrict (· ∈ Γ₀)).append Ψ₁,
     ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rintro (v | k)
     · exact Finset.singleton_nonempty v
-    · obtain ⟨x, hx⟩ := hΦ.nonempty k.1
-      exact ⟨x, subset_graphNeighborhood hx⟩
+    · exact (hΦ.nonempty k.1).mono subset_graphNeighborhood
   · exact Interaction.forall_append_term
       (fun v ↦ Interaction.isHermitian_restrict_term (hq.isHermitian v))
-      (hterm _ isHermitian_zero (fun B hB ↦ hB.neg) fun i _ r _ ↦
-        isHermitian_regionShell _ _ (hAherm i) r)
-  · refine Interaction.forall_append_term
-      (P := fun B ↦ Commute B (regionCharge q Finset.univ)) (fun v ↦ ?_)
-      (hterm (fun B ↦ Commute B (regionCharge q Finset.univ)) (Commute.zero_left _)
-        (fun B hB ↦ hB.neg_left) fun i _ r _ ↦
-        commute_regionShell_regionCharge hq G _ (hAcomm i) r)
-    exact Interaction.forall_restrict_term
-      (P := fun B ↦ Commute B (regionCharge q Finset.univ)) (Commute.zero_left _)
-      (Commute.sum_right _ _ _ fun w _ ↦ hq.commute v w)
+      fun k ↦ (isHermitian_regionShell _ _ (isHermitian_spectralFlowGenerator 1 δ hH
+        (isHermitian_chargeCurrent (fun i ↦ Interaction.isHermitian_restrict_term (hHerm i))
+          (hq.isHermitian_regionCharge Γ) k.1)) k.2).neg
+  · exact Interaction.forall_append_term (P := fun B ↦ Commute B (regionCharge q Finset.univ))
+      (fun v ↦ Interaction.forall_restrict_term
+        (P := fun B ↦ Commute B (regionCharge q Finset.univ)) (Commute.zero_left _)
+        (Commute.sum_right _ _ _ fun w _ ↦ hq.commute v w))
+      fun k ↦ (commute_regionShell_regionCharge hq G _ (commute_spectralFlowGenerator le_rfl hδ hH
+        (Commute.sum_right _ _ _ fun i _ ↦ (hcons i).symm) (hJcomm k.1).symm).symm k.2).neg_left
   · have h1 : HasDecayBound G (fun v : V ↦ ({v} : Finset V))
         (fun v ↦ ‖(Θ.restrict (· ∈ Γ₀)).term v‖) (stretchedDecayFunction (c / 4) (1 / 2) (kg + 2))
-        (|m| + 1) := fun x y ↦ by
-      have hF := stretchedDecayFunction_nonneg (c / 4) (1 / 2) (kg + 2) (G.edist x y)
-      by_cases hxy : x = y
-      · subst hxy
-        have h2 : (Finset.univ.filter fun v : V ↦ x ∈ ({v} : Finset V) ∧ x ∈ ({v} : Finset V)) =
-            {x} := by ext v; simp [eq_comm]
-        rw [h2, Finset.sum_singleton, SimpleGraph.edist_self]
-        have h3 : stretchedDecayFunction (c / 4) (1 / 2) (kg + 2) 0 = 1 := by
-          have := stretchedDecayFunction_natCast (c / 4) (1 / 2) (kg + 2) 0
-          simpa using this
-        rw [h3, mul_one]
-        exact (Interaction.norm_restrict_term_le Θ _ x).trans
-          (((hm x).trans (le_abs_self m)).trans (by linarith))
-      · rw [Finset.sum_eq_zero fun v hv ↦ ?_]
-        · positivity
-        · obtain ⟨-, h4, h5⟩ := Finset.mem_filter.mp hv
-          rw [Finset.mem_singleton] at h4 h5
-          exact absurd (h4.trans h5.symm) hxy
-    have h2 : HasDecayBound G (fun k : ι × Fin (Fintype.card V + 1) ↦
-        graphNeighborhood G (T k.1) (k.2 : ℕ)) (fun k ↦ ‖Ψ₁.term k‖)
-        (stretchedDecayFunction (c / 4) (1 / 2) (kg + 2)) (C₁ * (2 * vR * |m| * |b₀|)) := by
+        (|m| + 1) :=
+      hasDecayBound_singleton (by positivity) (stretchedDecayFunction_nonneg _ _ _)
+        (by simpa using (stretchedDecayFunction_natCast (c / 4) (1 / 2) (kg + 2) 0).ge) fun v ↦
+        ((Interaction.norm_restrict_term_le Θ _ v).trans ((hm v).trans (le_abs_self m))).trans
+          (le_add_of_nonneg_right zero_le_one)
+    have h2 : HasDecayBound G (fun k : ι × Fin (l + 1) ↦ graphNeighborhood G (T k.1) (k.2 : ℕ))
+        (fun k ↦ ‖Ψ₁.term k‖) (stretchedDecayFunction (c / 4) (1 / 2) (kg + 2))
+        (C₁ * (2 * vR * |m| * |b₀|)) := by
       refine hdec G hΦ.card_sphere_le hΦ.edist_le (fun i ↦ 2 * vR * |m| * ‖Φ.term i‖) _
         (fun i ↦ by positivity) (fun x ↦ ?_) _ _ fun k ↦ ?_
       · rw [← Finset.mul_sum]
         gcongr
         exact (hΦ.sum_norm_le x).trans (le_abs_self b₀)
-      · have hJ := norm_chargeCurrent_le (Φ := Φ) hq (fun v ↦ (hm v).trans (le_abs_self m))
-          (abs_nonneg m) (hΦ.card_le k.1) Γ
-        have h3 := norm_regionShell_le (G := G) (S := T k.1) (A := A k.1)
-          (a := W * ‖chargeCurrent Φ (regionCharge q) Γ k.1‖)
-          (K := ‖chargeCurrent Φ (regionCharge q) Γ k.1‖ * C₀)
+      · refine (norm_neg _).trans_le ((norm_regionShell_le (a := W * ‖J k.1‖) (K := ‖J k.1‖ * C₀)
           (by positivity) hc.le (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
           (norm_spectralFlowGenerator_le le_rfl hδ hH _) (fun r ↦ by
             have h := hloc G Φ hΦ hHerm (T k.1) (hΦ.card_le k.1) _
-              (chargeCurrent_mem (Φ := Φ) hq Γ k.1) r
+              (chargeCurrent_mem (Φ := Φ.restrict (· ∈ I)) hq Γ k.1) r
             rw [hhalf] at h
-            exact h.trans_eq (mul_assoc _ _ _).symm) k.2
-        calc ‖Ψ₁.term k‖ ≤ ‖regionShell G (T k.1) (A k.1) k.2‖ := by
-              rw [Interaction.norm_smul_term, abs_neg, abs_one, one_mul]
-              exact Interaction.norm_restrict_term_le Ψ₀ _ k
-          _ ≤ _ := h3
-          _ = ‖chargeCurrent Φ (regionCharge q) Γ k.1‖ * ((W + 2 * C₀ * Real.exp c) *
+            exact h.trans_eq (mul_assoc _ _ _).symm) k.2).trans ?_)
+        calc _ = ‖J k.1‖ * ((W + 2 * C₀ * Real.exp c) *
               Real.exp (-(c * ((k.2 : ℕ) : ℝ) ^ (1 / 2 : ℝ)))) := by ring
-          _ ≤ _ := by gcongr
-    have h3 := h1.sumElim h2
-    convert h3 using 1
+          _ ≤ _ := by gcongr; exact hJn k.1
+    convert h1.sumElim h2 using 1
     · ext k; cases k <;> rfl
     · ring
-  · rw [Interaction.hamiltonian_append, sub_eq_add_neg]
+  · rw [Interaction.hamiltonian_append, Interaction.hamiltonian_restrict,
+      Finset.filter_mem_eq_inter, Finset.univ_inter, sub_eq_add_neg]
     congr 1
-    · rw [Interaction.hamiltonian_restrict, Finset.filter_mem_eq_inter, Finset.univ_inter]
-      rfl
-    · rw [Interaction.hamiltonian_smul, neg_smul, one_smul, LocalInteraction.hamiltonian,
-        Fintype.sum_prod_type, localFluctuation]
-      congr 1
-      rw [← Finset.sum_subset (Finset.subset_univ I) fun i _ hi ↦ Finset.sum_eq_zero fun r _ ↦
-        Interaction.restrict_term_of_neg fun h ↦ hi h.1]
-      refine Finset.sum_congr rfl fun i hi ↦ ?_
-      let f : ℕ → Matrix (Config X) (Config X) ℂ := fun r ↦
-        if r ≤ l then regionShell G (T i) (A i) r else 0
-      calc _ = ∑ r : Fin (Fintype.card V + 1), f r := Finset.sum_congr rfl fun r _ ↦ by
-            by_cases hr : (r : ℕ) ≤ l <;> simp [f, hi, hr, Ψ₀, shellInteraction_term]
-        _ = ∑ r ∈ Finset.range (Fintype.card V + 1), f r := Fin.sum_univ_eq_sum_range f _
-        _ = ∑ r ∈ Finset.range (l + 1), f r :=
-            (Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hl)) fun r _ hr ↦
-              ite_eq_right fun h ↦ hr (Finset.mem_range.mpr (by omega))).symm
-        _ = ∑ r ∈ Finset.range (l + 1), regionShell G (T i) (A i) r :=
-            Finset.sum_congr rfl fun r hr ↦ ite_eq_left (by have := Finset.mem_range.mp hr; omega)
-        _ = _ := sum_regionShell _ _ _ _
+    calc Ψ₁.hamiltonian = ∑ i, ∑ r : Fin (l + 1), -regionShell G (T i) (A i) r :=
+          Fintype.sum_prod_type _
+      _ = -∑ i, regionExpectation (graphNeighborhood G (T i) l) (A i) := by
+          simp only [Finset.sum_neg_distrib, Fin.sum_univ_eq_sum_range, sum_regionShell]
+      _ = _ := by
+          rw [localFluctuation, ← Finset.sum_subset (Finset.subset_univ I) fun i _ hi ↦ by
+            rw [hA0 i hi, regionExpectation_zero]]
+          refine congrArg _ (Finset.sum_congr rfl fun i hi ↦ ?_)
+          simp only [hA, hJ, chargeCurrent, Interaction.restrict_term_of_pos hi]
   · intro D hΓ hI
     refine Interaction.forall_append_term (P := fun B ↦ B ∈ supportedOperators X D) (fun v ↦ ?_)
-      (hterm _ (zero_mem _) (fun B hB ↦ neg_mem hB) fun i hi r hr ↦
-        supportedOperators_mono ((graphNeighborhood_mono G _ hr).trans (hI i hi))
-          (regionShell_mem_supportedOperators _ _ _ r))
-    by_cases hv : v ∈ Γ₀
-    · rw [Interaction.restrict_term_of_pos hv]
-      exact supportedOperators_mono (Finset.singleton_subset_iff.mpr (hΓ hv)) (hq.mem v)
-    · rw [Interaction.restrict_term_of_neg hv]
-      exact zero_mem _
+      fun k ↦ ?_
+    · by_cases hv : v ∈ Γ₀
+      · rw [Interaction.restrict_term_of_pos hv]
+        exact supportedOperators_mono (Finset.singleton_subset_iff.mpr (hΓ hv)) (hq.mem v)
+      · rw [Interaction.restrict_term_of_neg hv]
+        exact zero_mem _
+    · by_cases hi : k.1 ∈ I
+      · exact supportedOperators_mono ((graphNeighborhood_mono G _
+          (Nat.lt_succ_iff.mp k.2.isLt)).trans (hI _ hi)) (Ψ₁.mem k)
+      · have h0 : Ψ₁.term k = 0 := by
+          obtain ⟨i, r⟩ := k
+          change -regionShell G (T i) (A i) r = 0
+          rw [hA0 i hi]
+          cases (r : ℕ) <;> simp [regionShell, regionExpectation_zero]
+        rw [h0]
+        exact zero_mem _
 
 end ManyBody

@@ -455,6 +455,35 @@ than $l^{1-\eta}$, with a small $\eta>0$, are therefore treated separately.
     Insert this into Duhamel's formula for the removed terms.
 \end{proof}
 
+\begin{theorem}[Time averages for a perturbation of bounded radius]
+    \label{thm:bounded_radius_average}
+    \lean{ManyBody.exists_norm_heisenbergAverage_sub_le_of_radius_le}
+    \leanok
+    \uses{def:gap_stability_uniformly_local, def:sites_region_expectation,
+        def:dynamics_graph_neighborhood}
+    Let $0<\beta\le1$, $C_0\ge0$, $c_0>0$, $B\ge0$ and $a>k+1$. Let $f\ge0$ and $\varphi$ satisfy
+    $\sum_{R\le r<N}(r+1)^{k+1}f(r)\le\varphi(R)\le B(R+1)^{-a}$ for all $R$ and $N$. There are
+    $C,c>0$, depending on these data and on $R_0,v_R,b_0,\mathcal K,k$ only, with the following
+    property. Let $\Phi$ be uniformly local with the constants $R_0,v_R,b_0,\mathcal K,k$, let
+    $R\in\N$, let $V_{u,r}$ be operators on the balls $b_u(r)$ of norm at most $f(r)$ with
+    $V_{u,r}=0$ for $r>R$, all terms Hermitian, and let $H$ be the sum of all terms. For every
+    real function $g$ with $\lvert g(t)\rvert\le C_0e^{-c_0\lvert t\rvert^\beta}$, all $A$ supported on
+    $S$ and all $l\in\N$, the operator $B=\int g(t)\tau_t(A)\,dt$ satisfies
+    \begin{align}
+        \lVert B-E_{N_l(S)}(B)\rVert\le\lVert A\rVert(\lvert S\rvert+1)\,Ce^{-c(l/(R+1))^\beta}.\notag
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_propagation, thm:stretched_decay_function, lem:stretched_decay_tail,
+        lem:kernel_locality, lem:perturbed_decay_bound}
+    The terms have an $F$-decay bound with $F(d)=e^{-d/(R+1)}(d+1)^{-a}$ that does not depend on $R$:
+    a term on $b_u(r)$ with $r\le R$ has diameter at most $2r$, and $e^{2r/(R+1)}\le e^2$. Since
+    $a>k+1$, the convolution constant of $F$ and the velocity do not depend on $R$ either. The
+    evolution of $A$ at the time $t$ is therefore localized on $N_l(S)$ up to a constant times
+    $\lVert A\rVert\lvert S\rvert e^{v\lvert t\rvert-l/(R+1)}$, and the average against $g$ has the
+    stated error by Lemma~\ref{lem:kernel_locality}.
+\end{proof}
+
 \begin{theorem}[Locality of the generator for a perturbation with power decay]
     \label{thm:power_generator_locality}
     \lean{ManyBody.exists_norm_heisenbergAverage_sub_le_of_tail,
@@ -483,7 +512,7 @@ than $l^{1-\eta}$, with a small $\eta>0$, are therefore treated separately.
     $\lvert g(t)\rvert\le C_0e^{-c_0\lvert t\rvert^\beta}$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:removed_large_terms, thm:decaying_generator_locality,
+    \uses{thm:bounded_radius_average, thm:removed_large_terms, thm:decaying_generator_locality,
         thm:decaying_localization_all_times, thm:spectral_flow_kernel_decay,
         thm:spectral_kernel_decay, lem:kernel_locality, lem:perturbed_decay_bound,
         lem:gap_stability_power_decay_operations}
@@ -491,10 +520,9 @@ than $l^{1-\eta}$, with a small $\eta>0$, are therefore treated separately.
     Theorem~\ref{thm:decaying_generator_locality}. In general, let
     $\varphi(R)$ bound the tails of $\sum_r(r+1)^{k+1}f(r)$. By
     Lemma~\ref{lem:gap_stability_power_decay_operations} it decays with the exponent
-    $a=q-(k+2)>2(k+1)$. Let $H^R$ be the sum of all terms except the $V_{u,r}$ with $r>R$. For
-    a small $\epsilon>0$ the terms of $H^R$ have an $F_{1/(R+1),1,k+1+\epsilon}$-decay bound that does
-    not depend on $R$, and neither do the convolution constant and the velocity $v$. The average for
-    $H^R$ therefore has an error of the order $e^{-c(l/(R+1))^\beta}$. The removed terms at a site sum
+    $a=q-(k+2)>2(k+1)$. Let $H^R$ be the sum of all terms except the $V_{u,r}$ with $r>R$. By
+    Theorem~\ref{thm:bounded_radius_average} the average for $H^R$ has an error of the order
+    $e^{-c(l/(R+1))^\beta}$. The removed terms at a site sum
     to at most a constant times $\varphi(R)$, and
     $\sum_j(j+1)^{2k+1}\varphi(\lfloor j^{1-\eta}\rfloor)$ is finite for small $\eta$. By
     Theorem~\ref{thm:removed_large_terms} their removal changes the average by at most a constant
@@ -584,6 +612,91 @@ than $l^{1-\eta}$, with a small $\eta>0$, are therefore treated separately.
     times $J(E(\lfloor\rho/2\rfloor)+h(\lfloor\rho/4\rfloor))$ for every $s$, and so is the integral.
 \end{proof}
 
+\begin{theorem}[The transformation along an ordered path]
+    \label{thm:ordered_transformation}
+    \lean{ManyBody.exists_ordered_quasilocal_transformation}
+    \leanok
+    \uses{def:spectral_patch, def:gap_stability_uniformly_local, def:sites_region_expectation,
+        def:gap_stability_power_decay}
+    Let $\delta>0$, let $f\ge0$ decay with an exponent $q>2(k+1)+1$, and let $\nu<q-1$. There are
+    $C\ge0$ and continuous functions $\chi_r:\R\to\R$, $r\in\N$, with $\chi_r(0)=0$ and
+    $\chi_r(1)=1$, depending on these data and on $R,v_R,b_0,\mathcal K,k$ only, with the following
+    property. Let $\Phi$ be uniformly local with the constants $R,v_R,b_0,\mathcal K,k$ and
+    $(V_{u,r})$ a perturbation on balls of strength $J\le1$ and profile $f$, both with Hermitian
+    terms, let $H_0$ be the Hamiltonian of $\Phi$, and let
+    \begin{align}
+        H(s)=H_0+\sum_{u,r}\chi_r(s)V_{u,r}.\notag
+    \end{align}
+    Let $s_0\in[0,1]$, and let $P(s)$, $0\le s\le s_0$, be a continuous family of spectral patches of
+    $H(s)$ with separation $\delta$. There are a unitary $U$ and Hermitian operators $Y_u$, $u\in V$,
+    that commute with $P(0)$, with
+    \begin{align}
+        P(s_0)=UP(0)U^\dagger,\quad
+        U^\dagger H(s_0)U=H_0+\sum_{u\in V}Y_u,\notag
+    \end{align}
+    $\lVert Y_u\rVert\le JC$ and $\lVert Y_u-E_{b_u(r)}(Y_u)\rVert\le JC(r+1)^{-\nu}$ for all
+    $u\in V$ and $r\in\N$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:spectral_flow, thm:spectral_flow_frame, thm:bounded_radius_average,
+        thm:spectral_flow_kernel_decay, thm:spectral_kernel_decay, lem:dyadic_shell,
+        thm:tail_flow_localization, lem:quasilocal_conjugation, lem:gap_stability_dyadic_sum,
+        lem:gap_stability_power_decay_operations}
+    One may enlarge $\nu$, so let $2(k+1)<\nu<q-1$. Fix small $\sigma,\epsilon>0$ with
+    $\sigma+(1+2\epsilon)\nu+1<q$, let $\tau_r=1-(r+1)^{-\sigma}$, and let $\chi_r$ be smooth, equal to
+    $0$ before $\tau_r$ and to $1$ after $\tau_{2r+1}$, with $0\le\chi_r\le1$ and
+    $\lvert\chi_r'\rvert\le C_\sigma(r+1)^\sigma$. If $\chi_r'(s)\ne0$, then $\chi_\rho=0$ on $[0,s]$
+    for all $\rho>2r+1$. Until the terms of radius $r$ are switched on, the path thus contains only
+    terms of radius at most $2r+1$. Below, $C$ denotes constants that depend on the data and on the
+    exponents only, and $n_r=(r+1)^\sigma f(r)$.
+
+    \emph{The filtered terms.} Let $B$ be one of $D(H(s),\chi_r'(s)V_{u,r})$ and
+    $\mathcal F_{H(s)}(\chi_r'(s)V_{u,r})$, and let $P\ge0$. Then $\lVert B\rVert\le CJn_r$ and
+    \begin{align}
+        \lVert B-E_{b_u(\rho)}(B)\rVert\le CJn_r\Bigl(\frac{(r+1)^{1+\epsilon}}{\rho+1}\Bigr)^P
+        \quad\text{for all }\rho.\label{eq:ordered_filtered_terms}
+    \end{align}
+    Indeed, the tails of $\sum_r(r+1)^{k+1}f(r)$ decay with the exponent $q-(k+2)>k+1$, so
+    Theorem~\ref{thm:bounded_radius_average} with radii at most $2r+1$ bounds the left side by
+    $CJn_r(r+1)^{k+1}((r+1)/(\rho+1))^Q$ for every $Q$. If $(r+1)^{1+\epsilon}\ge\rho+1$, the norm
+    bound suffices; otherwise take $Q\ge P$ with $\epsilon Q\ge k+1$.
+
+    \emph{The flow.} Let $U(s)$ be the spectral flow of the path, and suppose that only radii up to
+    $R'$ occur in $H$ on $[0,s]$. Put $\mu=Q+k+2$ for a given $Q\ge0$. Summing
+    \eqref{eq:ordered_filtered_terms} over $r$, once with $P=\nu$ and once with $P=\mu$, localizes the
+    generator about $u$ on $b_u(\rho)$ up to
+    \begin{align}
+        CJ\min\Bigl\{(\rho+1)^{-\nu},\ (R'+1)^{(1+\epsilon)\mu}(\rho+1)^{-\mu}\Bigr\}.\notag
+    \end{align}
+    Decompose it into dyadic shells as in Theorem~\ref{thm:perturbed_flow_locality}. By the first
+    bound and Lemma~\ref{lem:gap_stability_dyadic_sum}, Theorem~\ref{thm:tail_flow_localization} applies
+    with the exponent $\nu-(k+1)>k+1$, and its constant does not depend on $R'$. By the second bound
+    the tail $\varphi(R)$ in its conclusion is at most $C(R'+1)^{(1+\epsilon)\mu}(R+1)^{-(\mu-k-1)}$.
+    The choice of $R$ in Lemma~\ref{lem:gap_stability_power_decay_operations} gives
+    \begin{align}
+        \lVert U(s)^\dagger AU(s)-E_{N_l(S)}(U(s)^\dagger AU(s))\rVert
+        \le C\lVert A\rVert\,\lvert S\rvert\,\frac{(R'+1)^{(1+\epsilon)\mu}}{(l+1)^Q}
+        \label{eq:ordered_flow}
+    \end{align}
+    for $A$ supported on $S$ and $l\in\N$.
+
+    \emph{Conjugation.} By Theorem~\ref{thm:spectral_flow_frame} one can take $Y_u=\sum_rY_{u,r}$ with
+    \begin{align}
+        Y_{u,r}=\int U(s)^\dagger\mathcal F_{H(s)}(\chi_r'(s)V_{u,r})U(s)\,ds.\notag
+    \end{align}
+    The integrand vanishes unless $\chi_r'(s)\ne0$, and then \eqref{eq:ordered_flow} holds with
+    $R'=2r+1$. Apply Lemma~\ref{lem:quasilocal_conjugation} with \eqref{eq:ordered_filtered_terms} for
+    $P=\nu$ and with \eqref{eq:ordered_flow}. The error on $b_u(\rho)$ is at most
+    \begin{align}
+        CJn_r\Bigl((r+1)^{(1+\epsilon)(\nu+Q+k+2)}(\rho+1)^{-Q}
+        +(r+1)^{(1+\epsilon)\nu}(\rho+1)^{-\nu}\Bigr).\notag
+    \end{align}
+    Choose $Q\ge\nu$ with $\epsilon Q\ge(1+\epsilon)(\nu+k+2)$. The first exponent of $r+1$ is then at
+    most $(1+2\epsilon)Q$, and, as above, the error is at most
+    $CJn_r((r+1)^{1+2\epsilon}/(\rho+1))^\nu$. By the choice of $\sigma$ and $\epsilon$ the sum
+    $\sum_rn_r(r+1)^{(1+2\epsilon)\nu}$ is finite.
+\end{proof}
+
 \section{Stability of the gap}
 \label{sec:quasilocal_flow_stability}
 
@@ -597,10 +710,10 @@ than $l^{1-\eta}$, with a small $\eta>0$, are therefore treated separately.
     Let $R,v_R,k,m\in\N$, $b_0,\mathcal K\in\R$, $\gamma,g_0>0$ and $0<\beta<\alpha\le1$. Let
     $\Delta$ decay with an exponent $\omega$ and $f\ge0$ with an exponent $q$, where
     \begin{align}
-        q>3(k+1)+m+1,\qquad\omega>2(k+1+m),\notag
+        q>\max\{2(k+1)+1,\,k+m+2\},\qquad\omega>2(k+1+m),\notag
     \end{align}
-    and let $\kappa\in\R$ satisfy $\kappa+k+1<q-(2k+3)$ and $\kappa+k+1\le\omega/2$; for example $\kappa=m$. There are $J_0>0$,
-    $c_1\ge0$, a function $\varepsilon:\N\to\R$ that decays with the exponent $\kappa$, and
+    and let $\kappa\in\R$ satisfy $\kappa+k+1<q-1$ and $\kappa+k+1\le\omega/2$; for example
+    $\kappa=m$. There are $J_0>0$, $c_1\ge0$, a function $\varepsilon:\N\to\R$ that decays with the exponent $\kappa$, and
     $M_0\in\N$, depending on these data only, with the following property. If $f$ and $\Delta$ decay
     rapidly, so does $\varepsilon$. If $f$ has the stretched-exponential rate $\alpha$ and $\Delta$
     the rate $\beta$, then $\varepsilon$ has the rate $\beta$.
@@ -624,14 +737,15 @@ than $l^{1-\eta}$, with a small $\eta>0$, are therefore treated separately.
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:quasilocal_transformation, thm:gap_stability_transformation,
-        lem:gap_stability_power_decay_operations, lem:gap_stability_stretched_rate_operations}
-    Choose $p\ge1$ with $\alpha p/(p+1)\ge\beta$ and $\nu$ with
-    $\max(\kappa+k+1,k+1+m)<\nu<q-(2k+3)$. Theorem~\ref{thm:quasilocal_transformation} with
-    this $p$ and $\delta=\gamma/2$ gives the transformation that
-    Theorem~\ref{thm:gap_stability_transformation} requires, with a profile $g$ that decays with the
-    exponent $\nu$. The exponent of $\varepsilon$ is $\min(\nu,\omega/2)-(k+1)\ge\kappa$. If $f$ has the
-    rate $\alpha$, then $g$ has the rate $\alpha p/(p+1)$, hence also the rate $\beta$.
+    \uses{thm:ordered_transformation, thm:quasilocal_transformation,
+        thm:gap_stability_transformation, lem:gap_stability_power_decay_operations,
+        lem:gap_stability_stretched_rate_operations}
+    Choose $\nu$ with $\max(\kappa+k+1,k+1+m)<\nu<q-1$. Theorem~\ref{thm:ordered_transformation} with
+    $\delta=\gamma/2$ gives the transformation that Theorem~\ref{thm:gap_stability_transformation}
+    requires, along a path from $H_0$ to $H_0+W$ and with the profile $g(r)=C(r+1)^{-\nu}$. The
+    exponent of $\varepsilon$ is $\min(\nu,\omega/2)-(k+1)\ge\kappa$. If $f$ decays rapidly, use
+    Theorem~\ref{thm:quasilocal_transformation} and the path $H_0+sW$ instead, with $p\ge1$ such that
+    $\alpha p/(p+1)\ge\beta$. Then $g$ decays rapidly. If $f$ has the rate $\alpha$, then $g$ has the rate $\alpha p/(p+1)$, hence also the rate $\beta$.
 \end{proof}
 
 \begin{corollary}[Stability of the gap under perturbations with power decay]
@@ -641,7 +755,7 @@ than $l^{1-\eta}$, with a small $\eta>0$, are therefore treated separately.
     \uses{def:gap_stability_uniformly_local, def:gap_stability_local_tqo,
         def:gap_stability_local_gap, def:gap_stability_power_decay, def:hamiltonians_zero_space}
     Let $\Delta$ decay with an exponent $\omega>2(k+1+m)$ and $f\ge0$ with an exponent
-    $q>3(k+1)+m+1$. There are $J_0>0$, a function $\varepsilon:\N\to\R$ with $\varepsilon(M)\to0$
+    $q>\max\{2(k+1)+1,\,k+m+2\}$. There are $J_0>0$, a function $\varepsilon:\N\to\R$ with $\varepsilon(M)\to0$
     and $M_0\in\N$, depending on the data of Theorem~\ref{thm:band_stability_power} only, such that
     for all $\Phi$, $M$ and $W$ as in that theorem there are an orthogonal projection $P$ commuting
     with $H_0+W$ and $e\in\R$ with
@@ -652,7 +766,8 @@ than $l^{1-\eta}$, with a small $\eta>0$, are therefore treated separately.
     \end{align}
     For the torus $(\mathbb Z/L)^D$ with the nearest-neighbour graph one takes $k=D-1$ and
     $M=\lfloor L/4\rfloor$, or another fixed fraction of $L$; the topological order involves balls of
-    radius up to $2M$. The conditions are then $q>3D+m+1$ and $\omega>2(D+m)$.
+    radius up to $2M$. The conditions are then $q>\max\{2D+1,D+m+1\}$ and
+    $\omega>2(D+m)$.
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:band_stability_power}
