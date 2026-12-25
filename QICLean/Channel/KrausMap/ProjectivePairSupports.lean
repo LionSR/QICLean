@@ -120,4 +120,37 @@ theorem exists_isCPMap_map_pair_smul_iff_of_supports {A B : Mat[d]} {A' B' : Mat
   · rw [LinearMap.add_apply, hT₁e, hT₂e]
     rw [hφ, dotProduct_zero, zero_smul, zero_add, hqe, Complex.coe_smul]
 
+/-- **Success with a flag** (arXiv:1102.5170, after Theorem 21). Every completely positive map
+\(T\) is, up to a positive factor \(c\), the successful branch of a trace-preserving operation:
+some completely positive \(R\) satisfies \(\operatorname{tr}(cT(X))+\operatorname{tr}R(X)
+=\operatorname{tr}X\) for all \(X\). -/
+theorem exists_isCPMap_trace_smul_add_eq [NeZero d'] {T : Mat[d] →ₗ[ℂ] Mat[d']}
+    (hT : IsCPMap T) :
+    ∃ c : ℝ, 0 < c ∧ ∃ R : Mat[d] →ₗ[ℂ] Mat[d'], IsCPMap R ∧
+      ∀ X, (c • T X).trace + (R X).trace = X.trace := by
+  set P := traceAdjointMap T 1
+  have hP : P.PosSemidef := hT.traceAdjointMap.isPositiveMap _ PosSemidef.one
+  have hPT X : (P * X).trace = (T X).trace := by
+    rw [trace_traceAdjointMap_mul, Matrix.one_mul]
+  set c := (‖P‖ + 1)⁻¹
+  have hc : 0 < c := by positivity
+  have hQ : (1 - c • P).PosSemidef := by
+    refine le_iff.1 ((smul_le_smul_of_nonneg_left hP.isHermitian.le_norm_smul_one hc.le).trans ?_)
+    rw [smul_smul]
+    refine (smul_le_smul_of_nonneg_right ?_ PosSemidef.one.nonneg).trans_eq (one_smul ℝ _)
+    exact (inv_mul_le_one₀ (by positivity)).2 (by linarith)
+  obtain ⟨B, hB⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.1 hQ.nonneg
+  rw [star_eq_conjTranspose] at hB
+  let τ : Mat[d'] := single 0 0 1
+  have hτ : τ.PosSemidef := by
+    rw [show τ = diagonal (Pi.single 0 1) from (diagonal_single 0 1).symm]
+    exact PosSemidef.diagonal fun i ↦ by
+      by_cases h : i = 0 <;> simp [h]
+  have hτ₁ : τ.trace = 1 := by simp [τ]
+  refine ⟨c, hc, (tracePrepareMap τ).comp (singleKrausMap B),
+    (tracePrepareMap_isCPMap _ hτ).comp (singleKrausMap_isCPMap _), fun X ↦ ?_⟩
+  rw [LinearMap.comp_apply, tracePrepareMap_apply, singleKrausMap_apply, trace_smul, trace_smul,
+    hτ₁, Matrix.trace_mul_cycle, ← hB, Matrix.sub_mul, Matrix.one_mul, trace_sub,
+    Matrix.smul_mul, trace_smul, hPT, smul_eq_mul, mul_one, add_sub_cancel]
+
 end Matrix
