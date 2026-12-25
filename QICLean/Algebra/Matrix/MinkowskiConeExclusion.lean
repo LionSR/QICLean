@@ -7,6 +7,7 @@ module
 
 public import QICLean.Algebra.Matrix.MinkowskiForm
 import QICLean.Algebra.Matrix.MinkowskiCanonicalPairExistence
+import QICLean.Algebra.Matrix.MinkowskiReduction
 
 /-!
 # Cone-positivity exclusion for four-dimensional Minkowski Gram matrices
@@ -94,22 +95,6 @@ theorem not_exists_two_pos_of_gram_eq {A B : Matrix (Fin 4) (Fin 4) ℝ}
       minkowskiForm_smul_right, minkowskiForm_smul_left, minkowskiForm_smul_right,
       minkowskiForm_smul_left, minkowskiForm_smul_right, minkowskiForm_symm v' u', huv']
     nlinarith only [huu', hvv', sq_nonneg α, sq_nonneg β]
-
-private theorem isMinkowskiSelfAdjoint_metric_mul_gram (R : Matrix (Fin 4) (Fin 4) ℝ) :
-    IsMinkowskiSelfAdjoint (minkowskiMetric * (R * minkowskiMetric * R.transpose)) := by
-  change (minkowskiMetric * (R * minkowskiMetric * R.transpose)).transpose * minkowskiMetric =
-    minkowskiMetric * (minkowskiMetric * (R * minkowskiMetric * R.transpose))
-  have hG : (R * minkowskiMetric * R.transpose).transpose = R * minkowskiMetric * R.transpose := by
-    simp only [transpose_mul, transpose_transpose, minkowskiMetric_transpose, Matrix.mul_assoc]
-  rw [transpose_mul, hG, minkowskiMetric_transpose]
-  calc R * minkowskiMetric * R.transpose * minkowskiMetric * minkowskiMetric
-      = R * minkowskiMetric * R.transpose * (minkowskiMetric * minkowskiMetric) := by
-          simp only [Matrix.mul_assoc]
-    _ = R * minkowskiMetric * R.transpose := by rw [minkowskiMetric_mul_self, mul_one]
-    _ = (minkowskiMetric * minkowskiMetric) * (R * minkowskiMetric * R.transpose) := by
-          rw [minkowskiMetric_mul_self, one_mul]
-    _ = minkowskiMetric * (minkowskiMetric * (R * minkowskiMetric * R.transpose)) := by
-          simp only [Matrix.mul_assoc]
 
 private theorem lorentz_transpose_preserves_futureCone {K : Matrix (Fin 4) (Fin 4) ℝ}
     (hKM : K * minkowskiMetric * K.transpose = minkowskiMetric) (hK00 : 0 < K 0 0)
@@ -579,7 +564,7 @@ theorem exists_lorentz_gram_normal_form_of_cone_nonneg {R : Matrix (Fin 4) (Fin 
             nonDiagonalGramBlock a d₂ d₃)) := by
   let G : Matrix (Fin 4) (Fin 4) ℝ := R * minkowskiMetric * R.transpose
   have hC : IsMinkowskiSelfAdjoint (minkowskiMetric * G) :=
-    isMinkowskiSelfAdjoint_metric_mul_gram R
+    by simpa only [G, mul_assoc] using isMinkowskiSelfAdjoint_mul_gram R
   obtain ⟨data, X, hXu, hCX, hXM⟩ := exists_minkowskiCanonicalPair hC
   cases data with
   | fourReal d₀ d₁ d₂ d₃ =>
