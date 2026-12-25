@@ -14,6 +14,14 @@ by conjugating the state with marginal powers then decays at the rate of the
 conditional information cost of the move. The constants are universal, and
 the admissible exponents depend only on the dimension of $x$.
 
+\begin{tntensors}
+    \tndeclare{\theta}{state, green} \tndeclare{\rho,\sigma,\tau}{gate, green}
+    \tndeclare{W}{coisometry, orange} \tndeclare{W^*}{isometry, orange}
+    \tndeclare{\Pi}{gate, yellow} \tndeclare{T}{gate, orange}
+    \tndefine{\power}[2]{ #1^{#2} : gate, blue }
+    \tndefine{\inverse}[1]{ \widehat\rho_{#1}^{\,-a/2} : gate, blue }
+\end{tntensors}
+
 For a positive semidefinite matrix $\rho$ write $\Pi_{\ker\rho}$ for the
 spectral projection onto its kernel and $\widehat\rho=\rho+\Pi_{\ker\rho}$ for
 its kernel completion.
@@ -64,7 +72,16 @@ its kernel completion.
     Define $C_{(x,p),f}=W_{p,(x,f)}$, $\rho=CC^*$,
     $\sigma=\operatorname{diag}(r_p)$ and $d=|X|$. Then $\rho$ is a
     density matrix on $\mathbb C^X\otimes\mathbb C^P$ with marginal
-    $\sigma$ on $P$. Write $S=S(\rho)-S(\sigma)$.
+    $\sigma$ on $P$:
+    \begin{tnmath}
+        \[
+            C=\tn[up={X,P}, down={F}]{ | & W & \\ \cup & & | }\,,\qquad
+            \rho=\tn[up={X,P}]{ | & W & \\ \cup & & | \\ \cap & & | \\ | & W^* & }\,,\qquad
+            \operatorname{Tr}_X\rho=\tn[trace=y_1, up={P}]{ | & W & \\ \cup & & | \\ \cap & & | \\ | & W^* & }
+            =\tn[up={P}]{ W & \\ W^* & }=\sigma\,.
+        \]
+    \end{tnmath}
+    Write $S=S(\rho)-S(\sigma)$.
     For every real $\beta$ such that
     \begin{align}
         0&<\beta\le\frac13,\notag\\
@@ -77,7 +94,14 @@ its kernel completion.
         \alpha&=\frac1{1-\beta},\notag\\
         M&=\operatorname{Tr}(G^\alpha).\notag
     \end{align}
-    Here negative powers vanish on the kernel. Then $M>0$ and
+    Here negative powers vanish on the kernel. In a picture,
+    \begin{tnmath}
+        \[
+            B=\tn[up={X,P}]{ | & \power{\sigma}{-\beta/2} \\ \rho^{1/2} : wide=2 & }\,,\qquad
+            G=\tn[up={X,P}]{ | & \power{\sigma}{-\beta/2} \\ \rho : wide=2 & \\ | & \power{\sigma}{-\beta/2} }\,.
+        \]
+    \end{tnmath}
+    Then $M>0$ and
     \begin{align}
         e^{-\beta S}\le\operatorname{Re}\operatorname{Tr}(\rho^\beta G),\notag\\
         M^{1-\beta}
@@ -265,6 +289,12 @@ complement.
         Z&=\bigl(\operatorname{Tr}K^\alpha\bigr)^{1/\alpha}.
         \label{eq:conditional_schatten_quantity}
     \end{align}
+    Since $Q$ acts on $U$ alone,
+    \begin{tnmath}
+        \[
+            K=\tn[up={x,U}]{ | & \power{\widehat\sigma}{\,-a} \\ \rho : wide=2 & \\ | & \power{\widehat\sigma}{\,-a} }\,.
+        \]
+    \end{tnmath}
     Then $Z>0$ and
     \begin{align}
         \log Z\le-2aS(x\mid U)_\rho+Ca^2\ell^2.\notag
@@ -312,11 +342,16 @@ complement.
     universal constants $c,C>0$ such that, for $0<a\ell\le c$ and arbitrary
     positive semidefinite $\sigma$ on $xP$ and $\tau$ on $xU$ of trace at
     most one,
-    \[
-      \bigl\|\sigma^{a/2}\widehat\rho_P^{\,-a/2}
-        \tau^{a/2}\widehat\rho_U^{\,-a/2}\theta\bigr\|
-      \le\exp\Bigl(-\frac a2\eta+Ca^{5/4}\ell^2\Bigr).
-    \]
+    \begin{tnmath}
+        \[
+            \bigl\|\sigma^{a/2}\widehat\rho_P^{\,-a/2}\tau^{a/2}\widehat\rho_U^{\,-a/2}\theta\bigr\|
+            =\left\lVert\;
+            \tn[up={P,x,U,F}]{ \sigma^{a/2} : wide=2 & & | & | \\ \inverse{P} & \tau^{a/2} : wide=2 & & | \\
+                | & | & \inverse{U} & | \\ \theta : wide=4 & & & }
+            \;\right\rVert
+            \le\exp\Bigl(-\frac a2\eta+Ca^{5/4}\ell^2\Bigr).
+        \]
+    \end{tnmath}
     One may take $C=200000$ and $c=1/8$.
 \end{theorem}
 
@@ -325,7 +360,13 @@ complement.
     kernel projection of $\rho_U$ annihilates $\theta$, since its expectation
     in $\theta$ is $\operatorname{tr}(\Pi_{\ker\rho_U}\rho_U)=0$. The kernel
     projection of $\rho_P$ annihilates every vector obtained from $\theta$ by
-    an operator on $xU$, because the two operators act on different factors.
+    an operator $T$ on $xU$, because the two operators act on different factors:
+    \begin{tnmath}
+        \[
+            \tn[up={P,x,U,F}]{ \Pi_{\ker\rho_P} & | & | & | \\ | & T : wide=2 & & | \\ \theta : wide=4 & & & }
+            =\tn[up={P,x,U,F}]{ | & T : wide=2 & & | \\ \Pi_{\ker\rho_P} & | & | & | \\ \theta : wide=4 & & & }=0\,.
+        \]
+    \end{tnmath}
     By Lemma~\ref{lem:kernel_completion_rpow}, both kernel completions may therefore be replaced
     by the powers vanishing on the kernels. For these powers the estimate is
     the interpolation argument of~\cite[proof of Lemma~5.1]{OpenAI2026AreaLaw}:

@@ -7,6 +7,15 @@
 \section{Marginal surprisal moments under a global gap}
 \label{ch:marginal_tails}
 
+\begin{tntensors}
+    \tndeclare{\Psi,\Omega,\Theta,\varphi,\phi,\chi}{state, green}
+    \tndeclare{\bar\Psi,\bar\Omega,\bar\Theta,\bar\varphi,\bar\phi,\bar\chi}{state, green, down}
+    \tndeclare{\rho}{gate, green} \tndeclare{F,\sigma^z,\sigma^{-z}}{gate, blue}
+    \tndeclare{K,L,M}{gate, blue} \tndeclare{h,X,Y,c,d,T}{gate, red}
+    \tndeclare{P}{gate, yellow} \tndeclare{U}{gate, gray}
+    \tndeclare{a,b,z}{state, gray} \tndeclare{\bar a,\bar b,\bar z}{state, gray, down}
+\end{tntensors}
+
 For a gapped ground vector of a sum of bounded terms on a bipartite space,
 the negative logarithm of a marginal eigenvalue, sampled with that
 eigenvalue as its probability, concentrates around the entropy of the
@@ -16,7 +25,15 @@ of~\cite[Lemma~3.1]{OpenAI2026AreaLaw} for a bipartition $\mathcal
 crossing terms, each of which is a sum of at most $d_i^2$ products
 $c_\alpha\otimes d_\alpha$ with $\lVert c_\alpha\rVert\lVert d_\alpha\rVert\le c_0$.
 A term supported on sites of total dimension $d_i$ has such a
-decomposition through the matrix units on its portion in $B$.
+decomposition through the matrix units on its portion in $B$. The three
+kinds of terms are
+\begin{tnmath}
+    \[
+        \tn[up={B,B^c}]{ h_i & | }\,,\qquad
+        \tn[up={B,B^c}]{ | & h_i }\,,\qquad
+        \tn[up={B,B^c}]{ h_i : wide=2 & }=\sum_\alpha\tn[up={B,B^c}]{ c_\alpha & d_\alpha }\,.
+    \]
+\end{tnmath}
 
 Throughout, $p$ is a probability vector, $K$ takes the value $-\log p_j$
 with probability $p_j$, $M(u)=\mathbb E\,\mathrm e^{uK}=\sum_{p_j>0}p_j^{1-u}$, and
@@ -74,7 +91,10 @@ Let $\Theta$ be a unit vector whose marginal on $\mathcal H_B$ is
 $\operatorname{diag}(s)$, with rows $\Theta_j$. For an operator $X$ put
 $f(z)=\sum_{j,k}\mathrm e^{z(\log s_j-\log s_k)}\langle\Theta_j,X_{jk}\Theta_k\rangle$,
 which is $\langle\Theta,\sigma^zX\sigma^{-z}\Theta\rangle$ on the support of
-$\sigma=\operatorname{diag}(s)$.
+$\sigma=\operatorname{diag}(s)$:
+\begin{tnmath}
+    \[ f(z)=\tn{ \bar\Theta : wide=2 & \\ \sigma^z & | \\ X : wide=2 & \\ \sigma^{-z} & | \\ \Theta : wide=2 & }\,. \]
+\end{tnmath}
 
 \begin{lemma}[Local conjugation estimate]
     \label{lem:modular_conjugation_quadratic}
@@ -117,7 +137,15 @@ $\sigma=\operatorname{diag}(s)$.
     the support, is a unit vector with marginal proportional to $p^{1-u}$ and
     $\langle\Psi,\Theta\rangle=M(u/2)/\sqrt{M(u)}$. At
     $z_u=-u/(2(1-u))$ its modular function is $\langle F^2\Psi,X\Psi\rangle/M(u)$,
-    and one-sided terms have constant modular function. For
+    and one-sided terms have constant modular function:
+    \begin{tnmath}
+        \[
+            \Theta=\frac1{\sqrt{M(u)}}\,\tn[up={B,B^c}]{ F & | \\ \Psi : wide=2 & }\,,\qquad
+            \langle\Psi,\Theta\rangle=\frac1{\sqrt{M(u)}}\,\tn{ \bar\Psi : wide=2 & \\ F & | \\ \Psi : wide=2 & }\,,\qquad
+            f(z_u)=\frac1{M(u)}\,\tn{ \bar\Psi : wide=2 & \\ F^2 & | \\ X : wide=2 & \\ \Psi : wide=2 & }\,.
+        \]
+    \end{tnmath}
+    For
     $|u|\le1/2$ and $|u|\le1/(8\log(\mathrm ed_i))$ at every crossing term,
     $\langle\Theta,(\mathsf H-E_0)\Theta\rangle\le128\mathrm ec_0\mathcal Bu^2$,
     and the gap gives $(1-128\mathrm e\vartheta\mathcal Bu^2)M(u)\le M(u/2)^2$.
@@ -192,7 +220,16 @@ depend on the common values there.
     The factor $c_\alpha$ is a matrix unit on $D\cap B$ tensored with the
     identity on $B\setminus D$, written as $S_aS_b^*$ for isometries
     $S_a$. The factor $d_\alpha$ is the compression $T_a^*hT_b$ along the
-    isometries $T_a\colon\psi\mapsto e_a\otimes\psi$. The identity
+    isometries $T_a\colon\psi\mapsto e_a\otimes\psi$. On the sites of $D$,
+    with those of $D\cap B$ on the left, and with $a$ and $b$ running over the
+    basis of $\mathcal H_{D\cap B}$,
+    \begin{tnmath}
+        \[
+            \tn{ h : wide=2 & }
+            =\sum_{a,b}\;\tn{ a & \bar a & | \\ & h : wide=2 & \\ \bar b & b & | }\,.
+        \]
+    \end{tnmath}
+    The identity
     $h=\sum c_\alpha\otimes d_\alpha$ follows entrywise from the support
     property, and there are $(\prod_{v\in D\cap B}n_v)^2\le d^2$ terms.
 \end{proof}
@@ -210,6 +247,19 @@ depend on the common values there.
     $\mathcal B_B=1+\sum_{i\in\mathcal I_\times}\log^2(\mathrm ed_i)$. With one local
     dimension $q$, $d_i=q^{|D_i|}$. The budgets of $B$ and of $V\setminus B$ agree, and the
     budgets of $\emptyset$ and of $V$ are one~\cite{OpenAI2026AreaLaw}.
+    For supports $\{v,w\}$ on the edges of a square lattice only the red edges count, and
+    $\mathcal B_B=1+14\log^2(\mathrm eq^2)$ here:
+    \begin{tnmath}
+        \[
+            \tn[lattice, gap=1.2]{ B : region, blue, above \on (3,2)..(6,4) \\
+                \wire (x,y), (x+1,y) \for x=1..7, y=1 \\ \wire (x,y), (x+1,y) \for x=1..7, y=5 \\
+                \wire (1,y), (2,y) \for y=2..4 \\ \wire (x,y), (x+1,y) \for x=3..5, y=2..4 \\ \wire (7,y), (8,y) \for y=2..4 \\
+                \wire (x,y), (x,y+1) \for x=1..2, y=1..4 \\ \wire (x,y), (x,y+1) \for x=7..8, y=1..4 \\ \wire (x,y), (x,y+1) \for x=3..6, y=2..3 \\
+                \wire (2,y), (3,y) : red \for y=2..4 \\ \wire (6,y), (7,y) : red \for y=2..4 \\
+                \wire (x,1), (x,2) : red \for x=3..6 \\ \wire (x,4), (x,5) : red \for x=3..6 \\
+                : point \for x=1..8, y=1..5 }\,.
+        \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The cut budget and the number of crossing supports]
@@ -308,7 +358,10 @@ depend on the common values there.
     \leanok
     \uses{cor:regional_entropy_cut_rank_overlap}
     Suppose the regional marginal is within trace distance $\delta<1$ of
-    a state purified on an auxiliary space of dimension $D$.
+    a state purified on an auxiliary space of dimension $D$,
+    \begin{tnmath}
+        \[ \tn[up=B]{ \sigma : gate, green }=\tn[up=B, trace=y_2]{ \chi : wide=2 & \\ \bar\chi : wide=2 & }\,. \]
+    \end{tnmath}
     Corollary~\ref{cor:regional_entropy_cut_rank_overlap} applies with this
     $D$ and $p=1-\delta$.
 \end{corollary}
@@ -399,8 +452,14 @@ depend on the common values there.
     \leanok
     \uses{lem:trace_holder, thm:marginal_tails}
     Let $L\ge0$ act on $\mathcal H_B$ with $\Tr L^{2/a}=1$, $0<a<1$. For a
-    unit vector with marginal $\rho$, $\lVert(L\otimes1)\Psi\rVert^2=\Tr\rho
-        L^2\le(\Tr\rho^{1/(1-a)})^{1-a}=M(-a/(1-a))^{1-a}$. Under the hypotheses
+    unit vector with marginal $\rho$,
+    \begin{tnmath}
+        \[
+            \lVert(L\otimes1)\Psi\rVert^2=\tn{ \bar\Psi : wide=2 & \\ L^2 & | \\ \Psi : wide=2 & }=\tn[trace=y]{ L^2 \\ \rho }
+            =\Tr\rho L^2\le(\Tr\rho^{1/(1-a)})^{1-a}=M(-a/(1-a))^{1-a}\,.
+        \]
+    \end{tnmath}
+    Under the hypotheses
     of Theorem~\ref{thm:marginal_tails}, if $a\le1/2$ and
     $a/(1-a)\le1/(32\sqrt{(1+\vartheta)\mathcal B})$, then
     $\lVert(L\otimes1)\Psi\rVert^2\le\exp(-aS(\rho)+1024\mathrm e\vartheta
@@ -481,7 +540,16 @@ depend on the common values there.
     matrix, and is therefore Hermitian.
     The expectation formula is the defining property of the partial trace,
     and the last identity follows from cyclicity of the trace, since
-    $K^{-1}\rho_{\varphi,D}K=\rho_{\varphi,D}$.
+    $K^{-1}\rho_{\varphi,D}K=\rho_{\varphi,D}$. With $\rho=\rho_{\varphi,D}$,
+    \begin{tnmath}
+        \[
+            \tn{ \bar\varphi : wide=2 & \\ K & | \\ Y & | \\ K^{-1} & | \\ \varphi : wide=2 & }
+            =\tn[trace=y]{ K \\ Y \\ K^{-1} \\ \rho }
+            =\tn[trace=y]{ Y \\ K^{-1} \\ \rho \\ K }
+            =\tn[trace=y]{ Y \\ \rho }
+            =\tn{ \bar\varphi : wide=2 & \\ Y & | \\ \varphi : wide=2 & }\,.
+        \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Support on the complementary cut factor]
@@ -514,8 +582,13 @@ depend on the common values there.
 \begin{proof}\leanok
     \uses{lem:local_lift}
     In the cut coordinates of $B$, an operator supported on $D\subseteq B$ is
-    $X_B\otimes1$, and $X_B\otimes1$ commutes with $1\otimes K$. The second
-    statement is the definition of the cut vector.
+    $X_B\otimes1$, and $X_B\otimes1$ commutes with $1\otimes K$:
+    \begin{tnmath}
+        \[
+            \tn[up={B,B^{\mathrm c}}]{ X_B & | \\ | & K }=\tn[up={B,B^{\mathrm c}}]{ X_B & K }=\tn[up={B,B^{\mathrm c}}]{ | & K \\ X_B & | }\,.
+        \]
+    \end{tnmath}
+    The second statement is the definition of the cut vector.
 \end{proof}
 
 \begin{theorem}[Three-way cut coordinates]
@@ -530,7 +603,13 @@ depend on the common values there.
     $z$ its part on $B^{\mathrm c}$; these refine the cut coordinates for
     $B\mid B^{\mathrm c}$. In them, an operator supported inside $B$ is
     $M\otimes1$ for a matrix $M$ on the first two parts, and an operator
-    supported outside $A$ is $1\otimes K$ for a matrix $K$ on the last two.
+    supported outside $A$ is $1\otimes K$ for a matrix $K$ on the last two:
+    \begin{tnmath}
+        \[
+            \tn[up={A,B\setminus A,B^{\mathrm c}}]{ M : wide=2 & & | }\,,\qquad
+            \tn[up={A,B\setminus A,B^{\mathrm c}}]{ | & K : wide=2 & }\,.
+        \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:supported_product_decomposition}
@@ -538,7 +617,13 @@ depend on the common values there.
     configurations on $D$ and vanish unless the two configurations agree off
     $D$. For $D\subseteq B$ this gives $M\otimes1$ with $M$ the slice at any
     fixed $z_0$, and for $D$ disjoint from $A$ it gives $1\otimes K$ with $K$
-    the slice at any fixed $x_0$.
+    the slice at any fixed $x_0$. For an operator $X$ of the first kind, for instance,
+    \begin{tnmath}
+        \[
+            \tn[up={A,B\setminus A,B^{\mathrm c}}]{ X : wide=3 & & }
+            =\tn[up={A,B\setminus A,,B^{\mathrm c}}]{ | & | & \bar z_0 & | \\ X : wide=3 & & & | \\ | & | & z_0 & | }\,.
+        \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Regional states under bijections of tensor factors]
@@ -569,7 +654,15 @@ depend on the common values there.
          & =\sum_{w'}T\Omega(u',w')\overline{T\Omega(v',w')}
         =\rho_{\Omega,D}(f_D^{-1}(u'),f_D^{-1}(v')).\notag
     \end{align}
-    This is the asserted conjugation identity.
+    This is the asserted conjugation identity: with $T=U_D\otimes U_{D^{\mathrm c}}$,
+    the permutation isometry on the traced factor cancels against its adjoint,
+    \begin{tnmath}
+        \[
+            \rho_{T\Omega,D'}=\tn[trace=y_2, up=D']{ U_D & U_{D^{\mathrm c}} \\ \Omega : wide=2 & \\ \bar\Omega : wide=2 & \\ U_D^* & U_{D^{\mathrm c}}^* }
+            =\tn[trace=y_2, up=D']{ U_D & | \\ \Omega : wide=2 & \\ \bar\Omega : wide=2 & \\ U_D^* & | }
+            =\tn[up=D']{ U_D \\ \rho_{\Omega,D} \\ U_D^* }\,.
+        \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Regional entropy under bijections of tensor factors]
@@ -675,6 +768,13 @@ depend on the common values there.
     \begin{align*}
         g(z)=\langle\varphi,(L^z\otimes I)X(L^{-z}\otimes I)\varphi\rangle.
     \end{align*}
+    In a picture, with the decomposition of $X$ on the right,
+    \begin{tnmath}
+        \[
+            g(z)=\tn{ \bar\varphi : wide=2 & \\ L^z & | \\ X : wide=2 & \\ L^{-z} & | \\ \varphi : wide=2 & }
+            =\sum_{r=0}^{N-1}\tn{ \bar\varphi : wide=2 & \\ L^z & | \\ c_r & d_r \\ L^{-z} & | \\ \varphi : wide=2 & }\,.
+        \]
+    \end{tnmath}
     This function is entire, satisfies $|g(\mathrm iy)|\le c_0$ for real
     $y$, and obeys
     \begin{align*}
@@ -951,6 +1051,14 @@ has trace two.
 \begin{proof}
     \leanok
     \uses{thm:coordinate_matrix_action, thm:selected_filter_product}
+    With $T=U_{D_j}\otimes U_{D_j^{\mathrm c}}$ the first identity is
+    \begin{tnmath}
+        \[
+            TL_j=\tn[down={D_j,D_j^{\mathrm c}}]{ U_{D_j} & U_{D_j^{\mathrm c}} \\ K_j & | }
+            =\tn[down={D_j,D_j^{\mathrm c}}]{ U_{D_j} & | \\ K_j & | \\ U_{D_j}^* & | \\ U_{D_j} & U_{D_j^{\mathrm c}} }
+            =\tn[down={D_j,D_j^{\mathrm c}}]{ K'_j & | \\ U_{D_j} & U_{D_j^{\mathrm c}} }=L'_jT\,.
+        \]
+    \end{tnmath}
     In the region-complement coordinates, a local lift has entries
     $K_j(u,v)\delta_{w,z}$. Relabelling replaces $u,v$ by their inverse
     regional images and $w,z$ by their inverse complementary images.
@@ -1001,7 +1109,13 @@ has trace two.
         D_{m-1}$ maximize $\lVert L_{m-1}\cdots L_0\Omega\rVert$ over the product of
     the feasible sets, with nonzero output $\psi$ and $\#\cdot f_j<1$. Then for
     every $j$, $K_j$ commutes with $\rho_{\psi,D_j}$, and in a common eigenbasis
-    its eigenvalue ratios are clipped.
+    its eigenvalue ratios are clipped. For three regions the output is, on
+    $D_0$, $D_1\setminus D_0$, $D_2\setminus D_1$ and $D_2^{\mathrm c}$,
+    \begin{tnmath}
+        \[
+            \psi=L_2L_1L_0\Omega=\tn{ K_2 : wide=3 & & & | \\ K_1 : wide=2 & & | & | \\ K_0 & | & | & | \\ \Omega : wide=4 & & & }\,.
+        \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     Descending induction on $j$: the outer filters form a descending chain by
@@ -1044,11 +1158,26 @@ has trace two.
     let $X$ be supported on $S$. If $D_j$ meets $S$ without containing it, and no other region
     does, then the regions before $D_j$ are disjoint from $S$ and the regions after it contain
     $S$, so the nested product is $K=K_{>j}K_jK_{<j}$ with $K_{<j}XK_{<j}^{-1}=X$.
+    For intervals, with the row of sites drawn once for every region,
+    \begin{tnmath}
+        \[
+            \tn[lattice, gap=1.2]{ D_{j-1} : region, blue, left \on (1,4)..(3,4) \\ D_j : region, blue, left \on (1,3)..(6,3) \\
+                D_{j+1} : region, blue, left \on (1,2)..(9,2) \\ S : region, red, right \on (6,1)..(7,1) \\
+                : point \for x=1..11, y=1..4 }\,.
+        \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     A region contained in $D_j$ does not contain $S$, and a region containing $D_j$ meets $S$;
     since neither splits $S$, the first is disjoint from $S$ and the second contains it. Filters
-    on regions disjoint from $S$ commute with $X$.
+    on regions disjoint from $S$ commute with $X$. For three regions and $j=1$, on
+    the same four groups of sites as in Theorem~\ref{thm:all_filters_clipped},
+    \begin{tnmath}
+        \[
+            KXK^{-1}=\tn{ K_2 : wide=3 & & & | \\ K_1 : wide=2 & & | & | \\ K_0 & | & | & | \\ | & X : wide=2 & & | \\ K_0^{-1} & | & | & | \\ K_1^{-1} : wide=2 & & | & | \\ K_2^{-1} : wide=3 & & & | }
+            =\tn{ K_2 : wide=3 & & & | \\ K_1 : wide=2 & & | & | \\ | & X : wide=2 & & | \\ K_1^{-1} : wide=2 & & | & | \\ K_2^{-1} : wide=3 & & & | }\,.
+        \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Excitation energy of the optimal nested product]
@@ -1299,7 +1428,14 @@ has trace two.
     \uses{def:sites_place, lem:sites-regional-union}
     On a disjoint union the lift of $A\otimes B$ is the product of the lifts of $A$ and of $B$.
     The projection $P_i$ commutes with the filters on the $T_j$, is idempotent, and does not
-    increase norms.
+    increase norms. For two regions $T_0\subseteq T_1$ the lifts of $M_0$ and $M_1$ satisfy
+    \begin{tnmath}
+        \[
+            \tn[up={X,T_0,T_1\setminus T_0,}]{ P_i & M_1 : wide=2 & & | \\ P_i & M_0 & | & | \\ \Omega : wide=4 & & & }
+            =\tn[up={X,T_0,T_1\setminus T_0,}]{ | & M_1 : wide=2 & & | \\ | & M_0 & | & | \\ P_i & | & | & | \\ \Omega : wide=4 & & & }
+            =\tn[up={X,T_0,T_1\setminus T_0,}]{ P_i & M_1 : wide=2 & & | \\ | & M_0 & | & | \\ \Omega : wide=4 & & & }\,.
+        \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Complex powers and the three-lines bound]
@@ -1343,6 +1479,15 @@ has trace two.
     For pairwise disjoint regions $A,B,C$,
     $S(A\cup B\cup C)+S(B)\le S(A\cup B)+S(B\cup C)$. In particular
     $S(X\mid T)\le S(X\mid T')$ for $T'\subseteq T$ disjoint from $X$.
+    \begin{tnmath}
+        \[
+            \tn[lattice, gap=1.2]{ A : region, blue, above \on (1,1)..(4,2) \\ B : region, orange, above \on (5,1)..(8,2) \\ C : region, gray, above \on (9,1)..(12,2) \\
+                : point \for x=1..12, y=1..2 }
+            \qquad\qquad
+            \tn[lattice, gap=1.2]{ X : region, blue, above \on (1,1)..(3,2) \\ T : region, orange, above, pale \on (4,1)..(10,2) \\
+                : point \for x=1..10, y=1..2 \\ T' : brace, below \on (4,1)..(6,1) }
+        \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:sites-regional-union, lem:sites-regional-expectations}
@@ -1360,7 +1505,14 @@ has trace two.
     \leanok
     \uses{def:prefix_energy_bound}
     Let $X$ be a region, let $T_0\subseteq T_1\subseteq\cdots$ be regions
-    disjoint from $X$, and put $D_j=X\cup T_j$, with weights $0<a_j\le\tfrac12$.
+    disjoint from $X$, and put $D_j=X\cup T_j$, with weights $0<a_j\le\tfrac12$:
+    \begin{tnmath}
+        \[
+            \tn[lattice, gap=1.2]{ X : region, blue, above \on (1,3)..(3,3) \\ T_0 : region, orange, above \on (4,3)..(5,3) \\
+                X : region, blue, above \on (1,1)..(3,1) \\ T_1 : region, orange, above \on (4,1)..(8,1) \\
+                : point \for x=1..11, y=1..3..2 }\,.
+        \]
+    \end{tnmath}
     Let $\Omega$ be a unit vector with $H\Omega=E_0\Omega$ and
     $H-E_0\ge\Delta(1-\lvert\Omega\rangle\langle\Omega\rvert)$, $\Delta>0$, where
     $H=\sum_{i\in I}h_i$ is a finite sum of Hermitian terms supported on $S_i$ with
@@ -1558,6 +1710,13 @@ from the same Hermitian pairing and weighted row and column bounds.
         \operatorname{OSR}_B(W)
          & \le q^{\,2\sum_{j\in C}|X_{t_j}\cap B|}.\notag
     \end{align}
+    In the word
+    \begin{tnmath}
+        \[
+            W=\tn[up={B,B,B^c,B^c}]{ T_{t_0} : wide=2, gray & & | & | \\ | & T_{t_1} : wide=2 & & | \\ | & | & T_{t_2} : wide=2, gray & \\ | & T_{t_3} : wide=2 & & | }
+        \]
+    \end{tnmath}
+    only the two red letters count, and $\operatorname{OSR}_B(W)\le q^2q^2$.
     Repeated letters are counted at every occurrence. The result includes
     $q=0$, empty site sets, and empty or full cuts. The paired indexing of
     the local tensor factors is discussed in
@@ -1995,5 +2154,12 @@ edges are separate steps in the patch argument.
     and restrict $X$ to the corresponding principal slice. This gives
     $K\ge0$; restricting $X\le MI$ gives $K\le MI$ and hence its norm
     bound. Designated support identifies its identity extension with
-    $X$. If there is no full configuration, take $K=0$.
+    $X$: for the fixed configuration $z$ of $D^{\mathrm c}$,
+    \begin{tnmath}
+        \[
+            \tn[up=D]{ K }=\tn[up=D]{ | & \bar z \\ X : wide=2 & \\ | & z }\,,\qquad
+            \tn[up={D,D^{\mathrm c}}]{ X : wide=2 & }=\tn[up={D,D^{\mathrm c}}]{ K & | }\,.
+        \]
+    \end{tnmath}
+    If there is no full configuration, take $K=0$.
 \end{proof}

@@ -1,6 +1,13 @@
 \section{Bounds for the original replica metrics}
 \label{sec:replica_pinned_upper_estimates}
 
+\begin{tntensors}
+    \tndeclare{W}{gate, blue} \tndeclare{e^{uF}}{gate, orange}
+    \tndeclare{Q_\lambda,Q^e_\lambda,S_k,S^e_k,\Pi}{gate, yellow}
+    \tndeclare{b^{\otimes k},b_E,b_E^{\otimes k},\chi_E,\Psi,v}{state, green}
+    \tndeclare{\bar b^{\otimes k},\bar b_E^{\otimes k},\bar\Psi}{state, green, down}
+\end{tntensors}
+
 The estimates below are the quadratic-form and inverse-power steps in
 \cite[Section~8, lines~367--418]{OpenAI2026AreaLaw}. All replica weights
 are computed from the original full system.
@@ -34,7 +41,15 @@ are computed from the original full system.
     \uses{thm:replica_metric_three_regions,thm:schur_label_commutation}
     Since $U\subseteq U\cup Y$, $Y\subseteq U\cup Y$, and
     $U\cap Y=\varnothing$, the three families of label projections
-    commute. The assertion is the first bound of
+    commute. With all copies of a region on one line,
+    \begin{tnmath}
+        \[
+            W_{U,k}^{-1}W_{U\cup Y,k}^{-1}W_{Y,k}
+            =\tn[up={U,Y}]{ W_U^{-1} & | \\ W_{U\cup Y}^{-1} : wide=2 & \\ | & W_Y }
+            =\tn[up={U,Y}]{ W_U^{-1} & W_Y \\ W_{U\cup Y}^{-1} : wide=2 & }\,.
+        \]
+    \end{tnmath}
+    The assertion is the first bound of
     Theorem~\ref{thm:replica_metric_three_regions} for $U,U\cup Y,Y$.
 \end{proof}
 
@@ -91,8 +106,17 @@ are computed from the original full system.
     The central function $\lambda\mapsto e^{u\log\dim\lambda}$ gives
     $e^{uF_{Q\setminus X}^{\mathrm{full}}}J_k
       =J_ke^{uF_Q^{\mathrm{ext}}}$. Multiplication on the left by
-    $J_k^*$ and $J_k^*J_k=I$ prove the identity. No metric weight is
-    changed by this calculation.
+    $J_k^*$ and $J_k^*J_k=I$ prove the identity: with the copies of $XC$,
+    of $Q\setminus X$ and of the remaining coordinates on three lines,
+    and $F$ the label entropy of $Q\setminus X$,
+    \begin{tnmath}
+        \[
+            \tn{ \bar b^{\otimes k} & \bar\Psi : wide=2 & \\ | & e^{uF} & | \\ b^{\otimes k} & \Psi : wide=2 & }
+            =\langle b,b\rangle^k\;\tn{ \bar\Psi : wide=2 & \\ e^{uF} & | \\ \Psi : wide=2 & }
+            =\tn{ \bar\Psi : wide=2 & \\ e^{uF} & | \\ \Psi : wide=2 & }\,.
+        \]
+    \end{tnmath}
+    No metric weight is changed by this calculation.
 \end{proof}
 
 \begin{theorem}[A sharp upper bound for a pinned leaf]
@@ -174,7 +198,14 @@ $0\le g<K$. Suppose
 \end{align*}
 If $R$ is one of $U_g,Y_g,U_g\cup Y_g$ and $S$ is one of
 $U_h,Y_h,U_h\cup Y_h$, then $R\subseteq S$, $S\subseteq R$, or
-$R\cap S=\varnothing$.
+$R\cap S=\varnothing$. For intervals and three bands, with the set $F$
+drawn once for every band,
+\begin{tnmath}
+    \[ \tn[lattice, gap=1.2]{ U_0 : region, blue, above \on (1,5)..(2,5) \\ Y_0 : region, orange, above \on (3,5)..(4,5) \\
+        U_1 : region, blue, above \on (1,3)..(5,3) \\ Y_1 : region, orange, above \on (6,3)..(7,3) \\
+        U_2 : region, blue, above \on (1,1)..(8,1) \\ Y_2 : region, orange, above \on (9,1)..(11,1) \\
+        : point \for x=1..11, y=1..5..2 }\,. \]
+\end{tnmath}
 \end{theorem}
 \begin{proof}
     \leanok
@@ -267,7 +298,15 @@ inclusions in their union.
     Write $C_0$ for the exponent in the metric cutoff estimate and put
     $p=(k+2)^{C_0}$ and $e=\exp(tT)$. The region relations make every
     pair among the regions $U_g,Y_g,U_g\cup Y_g$ nested or disjoint.
-    Their central label functions commute. Hence each metric and inverse
+    Their central label functions commute. For two bands, with the copies of
+    $U_0$, $Y_0$, $U_1\setminus(U_0\cup Y_0)$ and $Y_1$ on four lines,
+    \begin{tnmath}
+        \[
+            A^{1/2}=\tn[up={U_0,Y_0,,Y_1}]{ W_{U_0}^{-1} & W_{Y_0} & | & | \\ W_{U_0\cup Y_0}^{-1} : wide=2 & & | & | \\
+                W_{U_1}^{-1} : wide=3 & & & W_{Y_1} \\ W_{U_1\cup Y_1}^{-1} : wide=4 & & & }\,.
+        \]
+    \end{tnmath}
+    Hence each metric and inverse
     metric preserves the common cutoff space.
 
     On this space, the two inverse factors have norm at most $pe$,
@@ -433,6 +472,12 @@ inclusions in their union.
     coordinates augmented by $E$ and $\{1,\ldots,|E|\}$, define
     $\mathrm{post}_k=J_{b_E}\chi_E^{\otimes k}$, where $J_{b_E}$ is
     the literal Bell insertion, with the physical coordinates unchanged.
+    For one copy, with $R=\{1,\ldots,|E|\}$,
+    \begin{tnmath}
+        \[
+            \mathrm{post}_1=\tn[up={X,E,R,X^c}]{ b_E : wide=2 & & \chi_E : wide=2 & }\,.
+        \]
+    \end{tnmath}
     The algebraic definitions also apply at zero selected mass and zero copies.
 \end{definition}
 
@@ -528,7 +573,14 @@ inclusions in their union.
     \leanok
     \uses{thm:bell_insertion_label_intertwining,thm:bell_insertion_isometry_symmetry}
     Apply the auxiliary-label observable identity to the indicator
-    function $\mu\mapsto\mathbf1_{\{\mu=\lambda\}}$.
+    function $\mu\mapsto\mathbf1_{\{\mu=\lambda\}}$: with the copies of $XC$, $R$
+    and $X^c$ on three lines,
+    \begin{tnmath}
+        \[
+            Q_\lambda J_b=\tn[up={XC,R,X^c}]{ | & Q_\lambda & | \\ b^{\otimes k} & | & | }
+            =\tn[up={XC,R,X^c}]{ b^{\otimes k} & | & | \\ & Q^e_\lambda & | }=J_bQ^e_\lambda\,.
+        \]
+    \end{tnmath}
     A unit inserted vector gives $J_b^*J_b=I$, so
     $\|Q_\lambda J_b\psi\|=\|J_bQ^e_\lambda\psi\|
       =\|Q^e_\lambda\psi\|$.
@@ -580,6 +632,12 @@ vector of Definition~\ref{def:selected_bell_postvector}.
         \mathrm{post}_k
         &=W_k\bigl(b_E^{\otimes k}\otimes\Psi_k\bigr).
     \end{align*}
+    For two copies, with the coordinates of the first copy in front of those of the second,
+    \begin{tnmath}
+        \[
+            \mathrm{post}_2=\tn[up={XC,RX^c,XC,RX^c}]{ | & \times & & | \\ b_E & b_E & \chi_E & \chi_E }\,.
+        \]
+    \end{tnmath}
     This coordinate equality requires no normalization or positive-mass
     hypothesis and includes zero copies.
 \end{theorem}
@@ -608,12 +666,15 @@ vector of Definition~\ref{def:selected_bell_postvector}.
     If $S^e_k$ is exterior copy symmetry, the pure tensor satisfies
     $S^e_k\Psi_k=\Psi_k$ and the central auxiliary projection commutes
     with $S^e_k$. Since $S_kJ_{b_E}=J_{b_E}S^e_k$,
-    \begin{align*}
-        S_kQ_\lambda J_{b_E}\Psi_k
-        &=J_{b_E}S^e_kQ^e_\lambda\Psi_k
-          =J_{b_E}Q^e_\lambda\Psi_k
-          =Q_\lambda J_{b_E}\Psi_k.
-    \end{align*}
+    \begin{tnmath}
+        \[
+            S_kQ_\lambda J_{b_E}\Psi_k
+            =\tn[up={XC,R,X^c}]{ S_k : wide=3 & & \\ b_E^{\otimes k} & Q_\lambda & | \\ & \Psi_k : wide=2 & }
+            =\tn[up={XC,R,X^c}]{ b_E^{\otimes k} & S^e_k : wide=2 & \\ & Q^e_\lambda & | \\ & \Psi_k : wide=2 & }
+            =\tn[up={XC,R,X^c}]{ b_E^{\otimes k} & Q^e_\lambda & | \\ & \Psi_k : wide=2 & }
+            =Q_\lambda J_{b_E}\Psi_k\,.
+        \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[The exact symmetric Bell pin]
@@ -623,7 +684,14 @@ vector of Definition~\ref{def:selected_bell_postvector}.
     Suppose $z>0$. Let $v_{k,\lambda}$ be the original physical prevector
     with its supplied auxiliary label, expressed in the original physical
     sites, selected left register $E$, and enumerated right register $R$.
-    Set $\mathsf P_k=J_{b_E}S^e_kJ_{b_E}^*$. Then
+    Set
+    \begin{tnmath}
+        \[
+            \mathsf P_k=J_{b_E}S^e_kJ_{b_E}^*
+            =\tn{ b_E^{\otimes k} & | \\ & S^e_k \\ \bar b_E^{\otimes k} & | }\,.
+        \]
+    \end{tnmath}
+    Then
     \begin{align*}
         \mathsf P_kv_{k,\lambda}
         &=\left(\frac{\sqrt z}{d}\right)^k

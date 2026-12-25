@@ -179,6 +179,15 @@ the metrics to the positive part of the star operator raised to the power $t$.
 
 \section{The metrics}
 
+\begin{tntensors}
+    \tndeclare{\pi,\Pi,E}{gate, yellow} \tndeclare{W,R}{gate, blue}
+    \tndeclare{h,a,b,A,G,H}{gate, orange} \tndeclare{U,U^\dagger}{gate, gray}
+    \tndeclare{z,\theta}{state, green} \tndeclare{\bar\theta}{state, green, down}
+    \tndeclare{\sigma,\tau,\rho_Q}{gate, green}
+    \tndefine{\power}[2]{ \rho_{#1}^{#2} : gate, blue }
+    \tndefine{\inverse}[1]{ \hat\rho_{#1}^{\,-a/2} : gate, blue }
+\end{tntensors}
+
 Let $\mathcal V=\bigotimes_f\C^{\iota_f}$ have dimension $d$, and let a subsystem
 $Q$ be a set of factors. A label occurring on $Q^{\otimes k}$ has at most $d_Q\le d$
 rows.
@@ -193,7 +202,13 @@ rows.
     \leanok
     Under $\mathcal V^{\otimes k}\cong Q^{\otimes k}\otimes(Q^c)^{\otimes k}$, the
     label projector $\pi^\lambda_{Q,k}$ is the label projector of $Q^{\otimes k}$
-    tensored with the identity. Consequently a label with $\pi^\lambda_{Q,k}\ne0$
+    tensored with the identity; for three copies,
+    \begin{tnmath}
+        \[
+            \pi^\lambda_{Q,3}=\tn[up={Q,Q,Q,Q^c,Q^c,Q^c}]{ \pi^\lambda : wide=3 & & & | & | & | }\,.
+        \]
+    \end{tnmath}
+    Consequently a label with $\pi^\lambda_{Q,k}\ne0$
     has at most $d_Q$ rows, and $d_Q\le d$.
 \end{lemma}
 
@@ -217,7 +232,13 @@ rows.
     $W_{Q,k}=\sum_\lambda w_k(\lambda)\pi^\lambda_{Q,k}$ is positive definite,
     commutes with the copy permutations of $Q$ and with the metrics of nested and
     disjoint subsystems, and $W_{Q,0}=I$. On the symmetric subspace,
-    $W_{Q,k}=W_{Q^c,k}$.
+    $W_{Q,k}=W_{Q^c,k}$: for three copies,
+    \begin{tnmath}
+        \[
+            \tn[up={Q,Q,Q,Q^c,Q^c,Q^c}]{ W_Q : wide=3 & & & | & | & | \\ \Pi_3 : wide=6 & & & & & }
+            =\tn[up={Q,Q,Q,Q^c,Q^c,Q^c}]{ | & | & | & W_{Q^c} : wide=3 & & \\ \Pi_3 : wide=6 & & & & & }\,.
+        \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
@@ -312,7 +333,13 @@ requires the additional subgroup dimension bounds.
 
 Let $k=m+1$. Extend $W_{Q,k-1}$ by the identity on the last copy, put
 $R_{Q,k}=W_{Q,k}W_{Q,k-1}^{-1}$, and let $J_{Q,k}$ be the normalized star
-operator of $Q$.
+operator of $Q$. For three copies of $Q$,
+\begin{tnmath}
+    \[
+        R_{Q,3}=\tn{ W_{Q,3} : wide=3 & & \\ W_{Q,2}^{-1} : wide=2 & & | }\,,\qquad
+        J_{Q,3}=\frac13\Bigl(\,\tn{ : perm={3,2,1} & & }\;+\;\tn{ | & \times & }\,\Bigr)\,.
+    \]
+\end{tnmath}
 
 \begin{lemma}[Branch decomposition of the marked ratio]
     \label{lem:marked_ratio_branches}
@@ -410,7 +437,14 @@ Let $\mathcal V=\bigotimes_v\C^{n_v}$ with every $n_v\ge1$, let $P,Y,F$ be disjo
 sets of factors, and let $A_k=(W_{P,k}^{-1}W_{F,k}^{-1}W_{Y,k})^2$ be the partition
 metric. For a one-copy operator $h$ supported on $P\cup Y$, write $h^{(j)}$ for $h$
 acting on the $j$-th copy, $\bar h=k^{-1}\sum_jh^{(j)}$, and
-$O_k=A_k^{-1/2}\bar hA_k^{1/2}$.
+$O_k=A_k^{-1/2}\bar hA_k^{1/2}$. For two copies,
+\begin{tnmath}
+    \[
+        A_2^{1/2}=\tn[up={P,P,Y,Y,F,F}]{ W_P^{-1} : wide=2 & & W_Y : wide=2 & & W_F^{-1} : wide=2 & }\,,\qquad
+        h^{(2)}=\tn[up={P,P,Y,Y,F,F}]{ | & h : wide=2 & & | & | & | }\,,
+    \]
+\end{tnmath}
+where the two lines of $P$ are its copies $1,2$ and those of $Y$ its copies $2,1$.
 
 \begin{lemma}[One-copy operators on replicas]
     \label{lem:replica_site_operators}
@@ -457,12 +491,18 @@ $O_k=A_k^{-1/2}\bar hA_k^{1/2}$.
     The square root of $A_k$ is $W_{P,k}^{-1}W_{F,k}^{-1}W_{Y,k}$, the $F$ factors
     commute with $\bar h$ and cancel, and $O_k$ preserves $\mathcal S_k$. Between
     symmetric vectors, $h^{(k)}$ may replace $\bar h$. Write $h=\sum_ib_ia_i$ with $b_i$
-    supported on $Y$ and $a_i$ on $P$. Since the metric of the first $k-1$ copies
-    commutes with operators on the last copy,
-    \[
-        W_Y^{-1}W_P(b_ia_i)^{(k)}W_P^{-1}W_Y
-        =\bigl(R_Y^{-1}b_i^{(k)}R_Y\bigr)\bigl(R_Pa_i^{(k)}R_P^{-1}\bigr).
-    \]
+    supported on $Y$ and $a_i$ on $P$. The metric of the first $k-1$ copies commutes
+    with operators on the last copy, so in $W_P=R_PW_{P,k-1}$ and $W_Y=R_YW_{Y,k-1}$
+    it passes $a_i$ and $b_i$ and cancels. With the first $k-1$ copies of a region on one
+    line and the last copy on another,
+    \begin{tnmath}
+        \[
+            \tn[up={P^{k-1},P,Y,Y^{k-1}}]{ W_P : wide=2 & & W_Y^{-1} : wide=2 & \\ | & a_i & b_i & | \\
+                W_P^{-1} : wide=2 & & W_Y : wide=2 & }
+            =\tn[up={P^{k-1},P,Y,Y^{k-1}}]{ R_P : wide=2 & & R_Y^{-1} : wide=2 & \\ | & a_i & b_i & | \\
+                R_P^{-1} : wide=2 & & R_Y : wide=2 & }\,.
+        \]
+    \end{tnmath}
     Hence $\langle w,O_kz\rangle=\sum_i\langle R_Yb_i^{(k)\ast}R_Y^{-1}w,
     R_Pa_i^{(k)}R_P^{-1}z\rangle$ for symmetric $w,z$, in which both inverses act on
     symmetric vectors. The forward and inverse bounds on the marked ratio bound each
@@ -529,14 +569,28 @@ eigenbasis. The following statements show that such averages are central label f
     Let $A$ commute with the copy permutations, and let
     $T(A)=\int U^{\otimes k}A(U^{\otimes k})^\ast\,dU$ over the Haar probability measure
     of the compact unitary group. Then $T(A)=\sum_\lambda c_\lambda\pi^\lambda$ with
-    $c_\lambda\Tr\pi^\lambda=\Tr(\pi^\lambda A)$.
+    $c_\lambda\Tr\pi^\lambda=\Tr(\pi^\lambda A)$. For three copies,
+    \begin{tnmath}
+        \[
+            T(A)=\int\tn{ U & U & U \\ A : wide=3 & & \\ U^\dagger & U^\dagger & U^\dagger }\,dU
+            =\sum_\lambda c_\lambda\;\tn{ \pi^\lambda : wide=3 & & }\,.
+        \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
     Left invariance of Haar measure makes $T(A)$ commute with every unitary tensor
     power, and $T(A)$ commutes with the copy permutations because tensor powers and $A$
     do. The previous lemma gives the central form. The label projectors commute with
-    unitary tensor powers, so $\Tr(\pi^\lambda T(A))=\Tr(\pi^\lambda A)$.
+    unitary tensor powers, so for every $U$
+    \begin{tnmath}
+        \[
+            \tn[trace=y]{ \pi^\lambda : wide=3 & & \\ U & U & U \\ A : wide=3 & & \\ U^\dagger & U^\dagger & U^\dagger }
+            =\tn[trace=y]{ U & U & U \\ \pi^\lambda : wide=3 & & \\ A : wide=3 & & \\ U^\dagger & U^\dagger & U^\dagger }
+            =\tn[trace=y]{ \pi^\lambda : wide=3 & & \\ A : wide=3 & & }\,,
+        \]
+    \end{tnmath}
+    and $\Tr(\pi^\lambda T(A))=\Tr(\pi^\lambda A)$.
 \end{proof}
 
 \begin{lemma}[The trivial label]
@@ -569,7 +623,14 @@ eigenbasis. The following statements show that such averages are central label f
     \uses{thm:unitary_twirl, lem:trivial_label}
     For a unit basis vector $e$, $\int P_{Ue,k}\,dU=D_k^{-1}\Pi_k$, where
     $P_{\theta,k}=|\theta^{\otimes k}\rangle\langle\theta^{\otimes k}|$, $\Pi_k$ is the
-    projector onto the symmetric subspace and $D_k=\Tr\Pi_k$.
+    projector onto the symmetric subspace and $D_k=\Tr\Pi_k$. With $\theta=Ue$ and three
+    copies,
+    \begin{tnmath}
+        \[
+            \int\tn{ \theta & \theta & \theta \\ \bar\theta & \bar\theta & \bar\theta }\,dU
+            =\frac1{D_3}\;\tn{ \Pi_3 : wide=3 & & }\,.
+        \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
@@ -591,7 +652,14 @@ eigenbasis. The following statements show that such averages are central label f
 
 \begin{proof}\leanok
     $P_{\theta,k+m}=P_{\theta,k}\otimes P_{\theta,m}$; pair the coherent-state resolution
-    for $k+m$ copies with $\sigma\otimes G$.
+    for $k+m$ copies with $\sigma\otimes G$. For $k=3$ and $m=2$,
+    \begin{tnmath}
+        \[
+            \int\tn{ \bar\theta & \bar\theta & \bar\theta \\ \sigma : wide=3 & & \\ \theta & \theta & \theta }\;
+            \tn{ \bar\theta & \bar\theta \\ G : wide=2 & \\ \theta & \theta }\,dU
+            =\frac1{D_5}\;\tn[trace=y]{ \sigma : wide=3 & & & G : wide=2 & \\ \Pi_5 : wide=5 & & & & }\,.
+        \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[The coherent measure]
@@ -622,7 +690,14 @@ eigenbasis. The following statements show that such averages are central label f
     \leanok
     For an operator $G$ on $m$ copies and an ordered injection $\iota$ of $m$ copies into
     $k$ copies, $G_\iota$ is $G$ on the copies $\iota(1),\dots,\iota(m)$ and the identity
-    elsewhere. The injection average $\mathcal T_{k,m}(G)$ is the average of $G_\iota$ over
+    elsewhere. For $k=5$, $m=2$ and $\iota=(2,3)$ or $\iota=(3,2)$,
+    \begin{tnmath}
+        \[
+            G_{(2,3)}=\tn{ | & G : wide=2 & & | & | }\,,\qquad
+            G_{(3,2)}=\tn{ | & \times & & | & | \\ | & G : wide=2 & & | & | \\ | & \times & & | & | }\,.
+        \]
+    \end{tnmath}
+    The injection average $\mathcal T_{k,m}(G)$ is the average of $G_\iota$ over
     all ordered injections; $\|\mathcal T_{k,m}(G)\|\le\|G\|$.
 \end{definition}
 
@@ -639,7 +714,13 @@ eigenbasis. The following statements show that such averages are central label f
     Write configurations of $k+m$ copies as a configuration $u$ of the first $k$ copies and
     $w$ of the last $m$. The permutation $\pi_\iota$ sends $(u,w)$ to the configuration whose
     first part is $u$ with $w$ inserted at $\iota$ and whose last part is $u\circ\iota$; the
-    trace is the resulting partial trace.
+    trace is the resulting partial trace. For $k=3$, $m=2$ and $\iota=(2,3)$,
+    \begin{tnmath}
+        \[
+            \tn[trace=y]{ \sigma : wide=3 & & & G : wide=2 & \\ : perm={1,4,5,2,3} & & & & }
+            =\tn[trace=y]{ \sigma : wide=3 & & \\ | & G : wide=2 & }\,.
+        \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Uniform coherent approximation]
@@ -690,7 +771,14 @@ eigenbasis. The following statements show that such averages are central label f
 
 \begin{proof}\leanok
     If $\iota,\kappa$ are the restrictions of an injection $\lambda$ of $m+n$ copies, then
-    $G_\iota H_\kappa=(G\otimes H)_\lambda$, and pairs of injections with disjoint images
+    $G_\iota H_\kappa=(G\otimes H)_\lambda$,
+    \begin{tnmath}
+        \[
+            \tn{ | & G : wide=2 & & | & | \\ | & | & | & H : wide=2 & }
+            =\tn{ | & G : wide=2 & & H : wide=2 & }\,,
+        \]
+    \end{tnmath}
+    and pairs of injections with disjoint images
     correspond to injections of $m+n$ copies. A pair has $\iota(a)=\kappa(b)$ for prescribed
     $a,b$ with probability $1/k$, so pairs with intersecting images form a fraction at most
     $mn/k$. These pairs and the change of normalization each cost at most that fraction
@@ -718,10 +806,14 @@ eigenbasis. The following statements show that such averages are central label f
 
 \begin{proof}\leanok
     Relocating a placement by a copy permutation conjugates it by that permutation, and
-    relocation permutes the injections. Product vectors factor:
-    $\langle\theta^{\otimes(m+n)},(G\otimes H)\theta^{\otimes(m+n)}\rangle
-    =\langle\theta^{\otimes m},G\theta^{\otimes m}\rangle
-    \langle\theta^{\otimes n},H\theta^{\otimes n}\rangle$. The product estimate and the trace
+    relocation permutes the injections. Product vectors factor: for $m=n=2$,
+    \begin{tnmath}
+        \[
+            \tn{ \bar\theta & \bar\theta & \bar\theta & \bar\theta \\ G : wide=2 & & H : wide=2 & \\ \theta & \theta & \theta & \theta }
+            =\langle\theta^{\otimes2},G\theta^{\otimes2}\rangle\,\langle\theta^{\otimes2},H\theta^{\otimes2}\rangle\,.
+        \]
+    \end{tnmath}
+    The product estimate and the trace
     estimate follow termwise from the two previous theorems.
 \end{proof}
 
@@ -776,6 +868,14 @@ eigenbasis. The following statements show that such averages are central label f
         \Big\|X_k-\sum_i A_i^{(k+1)}\,\mathcal T_{k+1,r_i}(G_i)\Big\|=O(k^{-1}),\qquad
         F(\theta)=\sum_i\langle\theta^{\otimes r_i},G_i\theta^{\otimes r_i}\rangle A_i .
     \]
+    If every $r_i=2$, the symbol and its expectation are
+    \begin{tnmath}
+        \[
+            F(\theta)=\sum_i\tn{ \bar\theta & \bar\theta & | \\ G_i : wide=2 & & A_i \\ \theta & \theta & | }\,,\qquad
+            \langle\theta,F(\theta)\theta\rangle
+            =\sum_i\tn{ \bar\theta & \bar\theta & \bar\theta \\ G_i : wide=2 & & A_i \\ \theta & \theta & \theta }\,.
+        \]
+    \end{tnmath}
     Marked symbols are preserved by sums, scalar multiples, products (with the ordered
     product of the symbols), adjoints and real polynomials. If $X_k$ has marked symbol $F$,
     then $\Pi_{k+1}X_k\Pi_{k+1}$ has coherent symbol $\theta\mapsto\langle\theta,F(\theta)\theta\rangle$.
@@ -808,7 +908,15 @@ eigenbasis. The following statements show that such averages are central label f
     $\sum_{a,b}(E_{ab})^{(i)}(E_{ba})^{(j)}$ with matrix units $E_{ab}$ on $Q$. Averaging
     over the donor copy gives
     $J_{Q,k}=\sum_{a,b}\mathcal T_{k,1}(E_{ab})E_{ba}^{(k)}+O(k^{-1})$, whose marked symbol is
-    $\sum_{a,b}\langle\theta,E_{ab}\theta\rangle E_{ba}=\rho_Q(\theta)\otimes1$.
+    $\sum_{a,b}\langle\theta,E_{ab}\theta\rangle E_{ba}=\rho_Q(\theta)\otimes1$. With the
+    donor copy $Q^cQ$ on the left and $Q$ of the marked copy on the right,
+    \begin{tnmath}
+        \[
+            \sum_{a,b}\tn{ \bar\theta : wide=2 & & | \\ | & E_{ab} & E_{ba} \\ \theta : wide=2 & & | }
+            =\tn{ \bar\theta : wide=2 & & | \\ | & \times & \\ \theta : wide=2 & & | }
+            =\tn{ \rho_Q }\,.
+        \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Limits of coherent symbols]
@@ -889,8 +997,15 @@ eigenbasis. The following statements show that such averages are central label f
         thm:marked_ratio_inverse}
     Let $0<t<1/2$, let $P,Y,F$ be disjoint and let $h$ be supported on $P\cup Y$. Then
     $O_k$ has coherent symbol
-    $f_\theta=\langle\theta,\rho_P^t\rho_Y^{-t}h\rho_P^{-t}\rho_Y^t\theta\rangle$. In
-    particular, for every noncommutative polynomial $q$ in two variables,
+    $f_\theta=\langle\theta,\rho_P^t\rho_Y^{-t}h\rho_P^{-t}\rho_Y^t\theta\rangle$; when
+    $P,Y,F$ are all the factors,
+    \begin{tnmath}
+        \[
+            f_\theta=\tn{ \bar\theta : wide=3 & & \\ \power{P}{t} & \power{Y}{-t} & | \\ h : wide=2 & & | \\
+                \power{P}{-t} & \power{Y}{t} & | \\ \theta : wide=3 & & }\,.
+        \]
+    \end{tnmath}
+    In particular, for every noncommutative polynomial $q$ in two variables,
     \[
         \sup_\sigma\Bigl|\Tr\sigma q(O_k,O_k^\ast)-\int q(f_\theta,\overline{f_\theta})
         \,d\mu_\sigma(\theta)\Bigr|\longrightarrow0
@@ -960,7 +1075,14 @@ eigenbasis. The following statements show that such averages are central label f
     \leanok
     \uses{lem:marginal_powers}
     Let $\mathcal V$ be partitioned as $P=P_0P_1$, $Y=xU$ and $F$, and identify the
-    configurations of $\mathcal V$ with those of $(P_0P_1)((xU)F)$. Lifts from a region and
+    configurations of $\mathcal V$ with those of $(P_0P_1)((xU)F)$:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ P : region, blue, above \on (1,1)..(4,1) \\ Y : region, orange, above \on (5,1)..(8,1) \\
+            F : region, gray, above \on (9,1)..(11,1) \\ : point \for x=1..11 \\
+            P_1 : brace, below \on (1,1)..(2,1) \\ P_0 : brace, below \on (3,1)..(4,1) \\
+            x : brace, below \on (5,1)..(6,1) \\ U : brace, below \on (7,1)..(8,1) }\,. \]
+    \end{tnmath}
+    Lifts from a region and
     marginals on a region agree with the corresponding tensor-factor lifts and partial
     traces. In particular, if $h$ is supported on $P_0x$, the symbol $f_\theta$ at $t$ is
     the function $f(t)$ of the conditional skew estimate for the transported vector.
@@ -1197,7 +1319,13 @@ weight $(\sum_ix_i)^{-a}e^{-\sum_ix_i}$; the quotients of gamma values are the s
     Let $0<t\le1$. For each subsystem $Q$ there is a probability measure $\zeta_Q$ on positive
     definite subdensities $\tau$ on $Q$, with $\Tr\tau\le1$, such that
     $W_{Q,k}=\int(\tau^t)^{\otimes k}\,d\zeta_Q(\tau)$ for every $k\ge0$, the identity on the
-    complement of $Q$ being implicit. The measure does not depend on $k$.
+    complement of $Q$ being implicit. The measure does not depend on $k$. For three copies
+    of $Q$,
+    \begin{tnmath}
+        \[
+            \tn{ W_{Q,3} : wide=3 & & }=\int\tn{ \tau^t & \tau^t & \tau^t }\,d\zeta_Q(\tau)\,.
+        \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
@@ -1206,15 +1334,30 @@ weight $(\sum_ix_i)^{-a}e^{-\sum_ix_i}$; the quotients of gamma values are the s
     compressed by $E^{\otimes k}$ is the same permutation operator of $Q^{\otimes k}$, so the
     compression of $\sum_\lambda w_k(\lambda)\pi^\lambda$ is $W_{Q,k}$ restricted to $Q$; the
     label function is the same on every subsystem. On each sample the compression of
-    $(\sigma^t)^{\otimes k}$ is $B^{\otimes k}$ with $B=E^\ast\sigma^tE>0$. Put $\tau=B^{1/t}$;
-    then $\tau^t=B$, and Lemma~\ref{lem:trace_compression} with $p=1/t\ge1$ gives
+    $(\sigma^t)^{\otimes k}$ is $B^{\otimes k}$ with $B=E^\ast\sigma^tE>0$:
+    \begin{tnmath}
+        \[
+            \tn[up={Q,Q,Q}]{ E^\ast & E^\ast & E^\ast \\ : perm={2,3,1} & & \\ E & E & E }
+            =\tn[up={Q,Q,Q}]{ : perm={2,3,1} & & }\,,\qquad
+            \tn[up={Q,Q,Q}]{ E^\ast & E^\ast & E^\ast \\ \sigma^t & \sigma^t & \sigma^t \\ E & E & E }
+            =\tn[up={Q,Q,Q}]{ B : gate, green & B : gate, green & B : gate, green }\,.
+        \]
+    \end{tnmath}
+    Put $\tau=B^{1/t}$; then $\tau^t=B$, and Lemma~\ref{lem:trace_compression} with $p=1/t\ge1$ gives
     $\Tr\tau\le\Tr\sigma=1$. The measure $\zeta_Q$ is the law of $\tau$.
 \end{proof}
 
 \section{The relative coherent pin}
 
 Let $P,x,Y_0,F$ partition the sites, let $A_k=A_k(P,xY_0,F)$ and $B_k=A_k(Px,Y_0,F)$ be the
-partition metrics before and after moving $x$ from the middle part to $P$, and let
+partition metrics before and after moving $x$ from the middle part to $P$,
+\begin{tnmath}
+    \begin{gather*}
+        A_k:\quad\tn[lattice, gap=1.2]{ P : region, blue, above \on (1,1)..(3,1) \\ xY_0 : region, orange, above \on (4,1)..(8,1) \\ F : region, gray, above \on (9,1)..(11,1) \\ : point \for x=1..11 \\ x : brace, below \on (4,1)..(5,1) }\,, \\
+        B_k:\quad\tn[lattice, gap=1.2]{ Px : region, blue, above \on (1,1)..(5,1) \\ Y_0 : region, orange, above \on (6,1)..(8,1) \\ F : region, gray, above \on (9,1)..(11,1) \\ : point \for x=1..11 \\ x : brace, below \on (4,1)..(5,1) }\,,
+    \end{gather*}
+\end{tnmath}
+and let
 $C_{x,k}=A_k^{-1/2}B_kA_k^{-1/2}$. For a unit vector $\theta$ write
 $P_{\theta,k}=|\theta^{\otimes k}\rangle\langle\theta^{\otimes k}|$ and
 $\eta_\theta=S_\theta(x|P)+S_\theta(x|Y_0)$.
@@ -1237,7 +1380,15 @@ $\eta_\theta=S_\theta(x|P)+S_\theta(x|Y_0)$.
     \langle w,Cw\rangle$. With $A_k^{1/2}=W_P^{-1}W_F^{-1}W_{xY_0}$ and
     $B_k^{1/2}=W_{Px}^{-1}W_F^{-1}W_{Y_0}$,
     $\langle z,C_{x,k}^{-1}z\rangle=\|B_k^{-1/2}A_k^{1/2}z\|^2$; the $F$ factors cancel and the
-    remaining nested or disjoint central factors commute.
+    remaining nested or disjoint central factors commute. With all copies of a region on one
+    line,
+    \begin{tnmath}
+        \[
+            B_k^{-1/2}A_k^{1/2}z
+            =\tn[up={P,x,Y_0,F}]{ W_{Px} : wide=2 & & W_{Y_0}^{-1} & W_F \\ W_P^{-1} & W_{xY_0} : wide=2 & & W_F^{-1} \\ z : wide=4 & & & }
+            =\tn[up={P,x,Y_0,F}]{ W_{Px} : wide=2 & & | & | \\ | & W_{xY_0} : wide=2 & & | \\ W_P^{-1} & | & W_{Y_0}^{-1} & | \\ z : wide=4 & & & }\,.
+        \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[The compensators]
@@ -1277,7 +1428,14 @@ $\eta_\theta=S_\theta(x|P)+S_\theta(x|Y_0)$.
     For a unit vector $\theta$ on the sites and positive semidefinite $\sigma$ on $Px$, $\tau$
     on $xY_0$ of trace at most one, the word
     $\sigma^{a/2}\hat\rho_P^{-a/2}\tau^{a/2}\hat\rho_{Y_0}^{-a/2}\theta$, each factor acting
-    on its region, satisfies the bound of Lemma 5.1. The kernel projections of $\rho_P$ and
+    on its region,
+    \begin{tnmath}
+        \[
+            \tn[up={P,x,Y_0,F}]{ \sigma^{a/2} : wide=2 & & | & | \\ \inverse{P} & \tau^{a/2} : wide=2 & & | \\
+                | & | & \inverse{Y_0} & | \\ \theta : wide=4 & & & }\,,
+        \]
+    \end{tnmath}
+    satisfies the bound of Lemma 5.1. The kernel projections of $\rho_P$ and
     $\rho_{Y_0}$ annihilate $\theta$.
 \end{lemma}
 

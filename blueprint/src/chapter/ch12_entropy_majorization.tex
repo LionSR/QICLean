@@ -7,6 +7,18 @@
 Birkhoff's theorem characterizes the convex geometry of doubly
 stochastic and doubly substochastic matrices.
 
+\begin{tntensors}
+    \tndeclare{M}{matrix, orange} \tndeclare{\mathbf 1,x,y}{end, gray}
+    \tndeclare{P}{gate, yellow} \tndeclare{\rho}{gate, green}
+    \tndeclare{v}{state, green} \tndeclare{\bar v}{state, green, down}
+\end{tntensors}
+Write $\mathbf 1$ for the vector with all entries one. A matrix $M$ with
+nonnegative entries is doubly stochastic when
+\begin{tnmath}
+    \[ \tn{ M & \mathbf 1 }=\tn{ - & \mathbf 1 }\,,\qquad\qquad \tn{ \mathbf 1 & M }=\tn{ \mathbf 1 & - }\,, \]
+\end{tnmath}
+the first equation for the row sums and the second for the column sums.
+
 \begin{theorem}[Birkhoff (doubly-stochastic part)]
     \label{thm:birkhoff_doubly_stochastic}
     \lean{Majorization.wolf_birkhoff_doublyStochastic_convexHull}
@@ -207,7 +219,14 @@ stochastic and doubly substochastic matrices.
     \begin{enumerate}
         \item $x\prec y$;
         \item $x=My$ for a matrix $M\in M_d(\R)$ with nonnegative
-            entries and every row sum and every column sum equal to $1$;
+            entries and every row sum and every column sum equal to $1$,
+            \begin{tnmath}
+                \[
+                    \tn{ - & x }=\tn{ M & y }\,,\qquad\qquad
+                    \tn{ M & \mathbf 1 }=\tn{ - & \mathbf 1 }\,,\qquad\qquad
+                    \tn{ \mathbf 1 & M }=\tn{ \mathbf 1 & - }\,;
+                \]
+            \end{tnmath}
         \item $\sum_{i=1}^d f(x_i)\leq\sum_{i=1}^d f(y_i)$ for every
             convex function $f:\R\to\R$.
     \end{enumerate}
@@ -220,7 +239,11 @@ stochastic and doubly substochastic matrices.
     The convex hull characterization and Birkhoff's theorem give a
     doubly stochastic matrix $M$ with $x=My$. Conversely, Jensen's
     inequality in each row gives $f(x_i)\leq\sum_j M_{ij}f(y_j)$.
-    Summing over $i$ and using the column sums proves the convex inequalities.
+    Summing over $i$ and using the column sums proves the convex inequalities;
+    for $f(t)=t$ this is
+    \begin{tnmath}
+        \[ \sum_ix_i=\tn{ \mathbf 1 & x }=\tn{ \mathbf 1 & M & y }=\tn{ \mathbf 1 & y }=\sum_iy_i\,. \]
+    \end{tnmath}
 
     To recover majorization, apply the convex inequalities to $f(t)=t$
     and $f(t)=-t$, obtaining (\ref{eq:vector_majorization_total}).
@@ -425,8 +448,14 @@ stochastic and doubly substochastic matrices.
 \end{theorem}
 \begin{proof}\leanok
     In an eigenbasis $(v_k)$ of $\rho$ with eigenvalues $\lambda_k$, put
-    $a_{ik}=\langle v_k,P_iv_k\rangle\geq0$. Then $p_i=\sum_ka_{ik}\lambda_k$,
-    $\sum_ia_{ik}=1$ and $\sum_ka_{ik}=\operatorname{tr}P_i=d/m\leq1$.
+    $a_{ik}=\langle v_k,P_iv_k\rangle\geq0$. Then
+    \begin{tnmath}
+        \[
+            p_i=\tn[trace=y]{ P_i \\ \rho }=\sum_k\lambda_k\;\tn{ \bar v_k \\ P_i \\ v_k }=\sum_ka_{ik}\lambda_k\,,\qquad
+            \sum_ia_{ik}=\tn{ \bar v_k \\ v_k }=1\,,\qquad
+            \sum_ka_{ik}=\tn[trace=y]{ P_i }=\frac dm\leq1\,.
+        \]
+    \end{tnmath}
     Jensen's inequality with the remaining weight $1-d/m$ on $0$ gives
     $f(p_i)\leq\sum_ka_{ik}f(\lambda_k)+(1-d/m)f(0)$. Summing over $i$ yields
     $\sum_if(p_i)\leq\sum_kf(\lambda_k)+(m-d)f(0)\leq\operatorname{tr}f(\rho)$.

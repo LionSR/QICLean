@@ -14,6 +14,14 @@ with constants depending only on the dimension of the moved system. The
 faithful case is proved first and singular states are reached by a faithful
 approximation.
 
+\begin{tntensors}
+    \tndeclare{\theta}{state, green} \tndeclare{\bar\theta}{state, green, down}
+    \tndeclare{\rho,\sqrt\rho}{gate, green} \tndeclare{\Pi}{gate, yellow}
+    \tndeclare{Y,T,T^*T}{gate, orange}
+    \tndefine{\phase}[2]{ \rho_{#1}^{#2} : gate, blue }
+    \tndefine{\unitary}[2]{ \widehat\rho_{#1}^{\,#2} : gate, blue }
+\end{tntensors}
+
 \subsection{The resolvent defect of a compression}
 
 Let $A$ and $B$ be positive definite operators with orthonormal eigenbases,
@@ -101,7 +109,12 @@ $\delta_v=(A+v)^{-1}a_0-V(B+v)^{-1}b_0$.
     \lean{Matrix.PosSemidef.le_card_smul_one_kronecker_partialTraceLeft}
     \leanok
     For positive semidefinite $\rho$ on $X\otimes Y$,
-    $\rho\le(\dim X)\,(I_X\otimes\operatorname{tr}_X\rho)$.
+    $\rho\le(\dim X)\,(I_X\otimes\operatorname{tr}_X\rho)$, that is
+    \begin{tnmath}
+        \[
+            \tn[up={X,Y}]{ \rho : wide=2 & }\;\le\;\dim X\;\;\tn[up={X,Y}, trace=y_2]{ | & \rho : wide=2 & }\,.
+        \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -116,11 +129,15 @@ $\delta_v=(A+v)^{-1}a_0-V(B+v)^{-1}b_0$.
     \uses{thm:resolvent_phase_gap, lem:marginal_domination}
     Let $\rho$ be a positive definite density matrix on $xUF$, $d=\dim x$ and
     $\eta=I(x:F|U)_\rho$. For every real $u$,
-    \[
-      \bigl\lVert\bigl((\rho_U^{-iu}\rho_{xU}^{iu})\otimes I_F
-        -\rho_{UF}^{-iu}\rho_{xUF}^{iu}\bigr)\sqrt\rho\bigr\rVert_2
-      \le2|\sinh\pi u|\,\mathcal R_\eta ,
-    \]
+    \begin{tnmath}
+        \[
+            \left\lVert\;
+            \tn[up={x,U,F}]{ | & \phase{U}{-iu} & | \\ \phase{xU}{iu}, wide=2 & & | \\ \sqrt\rho : wide=3 & & }
+            \;-\;
+            \tn[up={x,U,F}]{ | & \phase{UF}{-iu}, wide=2 & \\ \phase{xUF}{iu}, wide=3 & & \\ \sqrt\rho : wide=3 & & }
+            \;\right\rVert_2\le2|\sinh\pi u|\,\mathcal R_\eta\,,
+        \]
+    \end{tnmath}
     where $\mathcal R_\eta$ is taken with $D=d$.
 \end{theorem}
 
@@ -128,7 +145,16 @@ $\delta_v=(A+v)^{-1}a_0-V(B+v)^{-1}b_0$.
     On Hilbert--Schmidt spaces take $A=L_{\sigma_f}R_{\rho^{-1}}$ and
     $B=L_{\sigma_s}R_{\rho_{xU}^{-1}}$ with $\sigma_f=I_x/d\otimes\rho_{UF}$ and
     $\sigma_s=I_x/d\otimes\rho_U$, the isometry
-    $V(Y\sqrt{\rho_{xU}})=(Y\otimes I_F)\sqrt\rho$ and $b_0=\sqrt{\rho_{xU}}$.
+    $V(Y\sqrt{\rho_{xU}})=(Y\otimes I_F)\sqrt\rho$ and $b_0=\sqrt{\rho_{xU}}$;
+    $V$ preserves the norm because
+    \begin{tnmath}
+        \[
+            \left\lVert\;\tn[up={x,U,F}]{ Y : wide=2 & & | \\ \sqrt\rho : wide=3 & & }\;\right\rVert_2^2
+            =\tn[trace=y]{ Y^*Y : wide=2, orange & & | \\ \rho : wide=3 & & }
+            =\tn[trace=y]{ Y^*Y : wide=2, orange & \\ \rho_{xU} : wide=2 & }
+            =\lVert Y\sqrt{\rho_{xU}}\rVert_2^2\,.
+        \]
+    \end{tnmath}
     Then $\langle a_0,A^{-1}a_0\rangle=\operatorname{tr}\rho\sigma_f^{-1}\rho\le d^2$
     by the domination $\rho\le d^2\sigma_f$, $\langle b_0,Bb_0\rangle=1$, and
     the logarithmic gap is $I(x:F|U)_\rho$. The phase gap is the displayed
@@ -147,11 +173,14 @@ the identity on its kernel.
         Entropy.MarginalPhase.embedF_one_sub_supportProj_mul_cfc_sqrt,
         Entropy.MarginalPhase.embedF_one_sub_supportProj_hatFun_mul_cfc_sqrt}
     \leanok
-    For a positive semidefinite $\rho$ on $xUF$,
-    $(I_x\otimes\Pi_{\ker\rho_{UF}})\sqrt\rho=0$,
-    $(\Pi_{\ker\rho_{xU}}\otimes I_F)\sqrt\rho=0$ and
-    $\bigl((I_x\otimes\Pi_{\ker\rho_U})\widehat\rho_{xU}^{\,iu}\otimes I_F\bigr)
-    \sqrt\rho=0$.
+    For a positive semidefinite $\rho$ on $xUF$ and every real $u$,
+    \begin{tnmath}
+        \[
+            \tn[up={x,U,F}]{ | & \Pi_{\ker\rho_{UF}} : wide=2 & \\ \sqrt\rho : wide=3 & & }=0\,,\qquad
+            \tn[up={x,U,F}]{ \Pi_{\ker\rho_{xU}} : wide=2 & & | \\ \sqrt\rho : wide=3 & & }=0\,,\qquad
+            \tn[up={x,U,F}]{ | & \Pi_{\ker\rho_U} & | \\ \unitary{xU}{iu}, wide=2 & & | \\ \sqrt\rho : wide=3 & & }=0\,.
+        \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -171,11 +200,15 @@ the identity on its kernel.
     Let $\theta$ be a unit vector on finite-dimensional systems $P,x,U,F$, write
     $\rho_D$ for its marginals, and put $d=\dim x$ and
     $\eta=I(x:F|U)_\theta$. For every real $u$,
-    \[
-      \bigl\lVert\bigl(\widehat\rho_U^{\,-iu}\widehat\rho_{xU}^{\,iu}
-        -\widehat\rho_{UF}^{\,-iu}\widehat\rho_{xUF}^{\,iu}\bigr)\theta\bigr\rVert
-      \le2|\sinh\pi u|\,\mathcal R_\eta ,
-    \]
+    \begin{tnmath}
+        \[
+            \left\lVert\;
+            \tn[up={P,x,U,F}]{ | & | & \unitary{U}{-iu} & | \\ | & \unitary{xU}{iu}, wide=2 & & | \\ \theta : wide=4 & & & }
+            \;-\;
+            \tn[up={P,x,U,F}]{ | & | & \unitary{UF}{-iu}, wide=2 & \\ | & \unitary{xUF}{iu}, wide=3 & & \\ \theta : wide=4 & & & }
+            \;\right\rVert\le2|\sinh\pi u|\,\mathcal R_\eta\,,
+        \]
+    \end{tnmath}
     where $\mathcal R_\eta$ is taken with $D=d$. In particular the two phase products
     agree on $\theta$ if $\eta=0$. The
     constant does not depend on $\dim P$, $\dim U$ or $\dim F$.
@@ -183,7 +216,14 @@ the identity on its kernel.
 
 \begin{proof}\leanok
     For an operator $T$ on $xUF$, $\lVert T\theta\rVert=\lVert T\sqrt\rho\rVert_2$
-    with $\rho=\rho_{xUF}$. Apply the faithful case to
+    with $\rho=\rho_{xUF}$, since
+    \begin{tnmath}
+        \[
+            \tn{ \bar\theta : wide=4 & & & \\ | & T^*T : wide=3 & & \\ \theta : wide=4 & & & }
+            =\tn[trace=y]{ T^*T : wide=3 & & \\ \rho : wide=3 & & }\,.
+        \]
+    \end{tnmath}
+    Apply the faithful case to
     $\rho_\epsilon=(1-\epsilon)\rho+\epsilon I/N$, whose marginals are affine
     functions of the marginals of $\rho$. In the eigenbases of $\rho$ and its
     marginals, every phase of $\rho_\epsilon$ converges off the kernel and
