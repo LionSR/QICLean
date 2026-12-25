@@ -130,6 +130,12 @@ A proof leaves the list when its statement changes or when a new general lemma a
 - `ManyBody/Dynamics/OrderedLocality/Piecewise`: the fundamental theorem of calculus outside a
   countable set is in Mathlib, and the derivatives of the adjoint evolutions are adjoints of the
   derivatives.
+- `ManyBody/Replica/Metric/LaminarBandMetrics`: the regions of two nested or disjoint bands are nested
+  or disjoint by one lemma, and the factors of two bands commute by one lemma.
+- `ManyBody/Replica/BandMetric/SymmetricMetric`: the replacement of the metric of a region by that of
+  its complement on the symmetric subspace is `replicaMetric_factors_symProj`.
+- `ManyBody/Dynamics/TruncatedEvolution` and `ManyBody/Hamiltonian/GaussianFilterTruncation`: the
+  interaction of the kept terms is the restriction of the interaction.
 
 ## Long proofs that stay, with the reason
 
@@ -549,3 +555,16 @@ configurations, or treat cases whose estimates differ.
   `Label/CommonSchurCutoffs`, `Configuration/RegionalPhysicalMarginals`,
   `Configuration/RegionalFiveFactorCoordinates`.
 - `ReflectionPositivity`: `LatticeSums`.
+- `Hamiltonian`: `FrustrationFreeSweep`, `NegativeFrequency`, `Constraint/CrossingBudget`,
+  `Stability/Counterexamples`, `Stability/Continuity`, `LowEnergyCommutatorSum`,
+  `ExponentialClustering`, `GaussianFilterLocality`, `ClusterExpansion/NearestNeighbor`.
+- `Entropy`: `Filter/Stationarity`, `Filter/BufferDiscount`, `Filter/Regularized/Marginal`,
+  `Filter/Regularized/MinimizerStationarity`, `Filter/Regularized/Minimum`,
+  `SupportedMarginalTails` (the Rényi entropies), `AGSPRegionalEntropy` (the entropy bound).
+- `Dynamics`: `ChannelWord/LocalOscillation`, `ChannelWord/WeightedRow`, `SiteWeights`,
+  `OrderedLocality/Identities`, `OrderedLocality/DifferenceBound`, `DecayFunction/RapidDecay`.
+- `Thermal`: `Chain/Mass`, `Chain/Transfer`, `Chain/Contraction`.
+- `Replica`: `Configuration/GoodConfigurationExpectation`, `Metric/MarkedRatioInverse`,
+  `Metric/SymmetricBandCommute`, `Label/SubsystemLabelCoordinates`, `BandMetric/IntegratedEntropy`,
+  `BandMetric/Energy`, `Symbol/RegionPowerSymbol`.
+- `Subspace/RegionalTensorMerge` and `Sites/Template/RectangleShellCounts`.
