@@ -16,16 +16,14 @@ import QICLean.Analysis.Real.StretchedExponential
 /-!
 # Decay bounds for terms on balls of rapid decay
 
-A family of terms on balls, with norms of rapid decay in the radius, has a decay bound with every
-power of the distance. If the terms of radius above `R` are removed, it has a decay bound with the
-function `e^{-d / (R + 1)} (d + 1)^{-k}`, whose constant does not depend on `R`: on a ball of radius
-`r ≤ R` the exponential is at least `e^{-2}`. The removed terms at one site have a total norm of
-rapid decay in `R`.
+Consider a family of terms on balls, with norms of rapid decay in the radius. If the terms of radius
+above `R` are removed, it has a decay bound with the function `e^{-d / (R + 1)} (d + 1)^{-k}`, whose
+constant does not depend on `R`: on a ball of radius `r ≤ R` the exponential is at least `e^{-2}`.
+The removed terms at one site have a total norm of rapid decay in `R`.
 
 ## Main results
 
 * `ManyBody.hasDecayBound_graphBall_of_le` — terms on balls, for any decay function.
-* `ManyBody.exists_hasDecayBound_graphBall_pow` — rapid decay gives every power.
 * `ManyBody.hasDecayBound_graphBall_truncated_of_tail`, `ManyBody.sum_graphBall_tail_le` — the
   terms of radius at most `R`, and those of radius above `R`, from a bound of the tails.
 * `ManyBody.exists_hasDecayBound_graphBall_truncated` — the terms of radius at most `R`.
@@ -237,20 +235,6 @@ private theorem exists_pow_mul_le (hf : HasRapidDecay f) (n k : ℕ) :
     _ ≤ _ := by
         gcongr
         exact (le_div_iff₀ (by positivity)).mp (h r)
-
-/-- **Rapid decay gives a decay bound with every power** `(d + 1)^{-k}` of the distance. -/
-theorem exists_hasDecayBound_graphBall_pow (Kg : ℝ) (kg k : ℕ) (hf : HasRapidDecay f) (α : ℝ) :
-    ∃ b : ℝ, 0 ≤ b ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] (G : SimpleGraph V),
-      (∀ x (d : ℕ), ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
-        Kg * ((d : ℝ) + 1) ^ kg) →
-      ∀ (N : ℕ) (β : V × Fin N → ℝ), (∀ k, β k ≤ f k.2) →
-      HasDecayBound G (fun k : V × Fin N ↦ graphBall G k.1 (k.2 : ℕ)) β
-        (stretchedDecayFunction 0 α k) b := by
-  obtain ⟨B, hB, h⟩ := exists_pow_mul_le hf (kg + 3) k
-  refine ⟨2 * |Kg| * B, by positivity, fun G hG N β hβ ↦
-    hasDecayBound_graphBall_of_le hG (stretchedDecayFunction_nonneg _ _ _) hB
-      (fun r d hd ↦ ?_) hβ⟩
-  simpa using h r d hd
 
 /-- **The terms of radius at most `R`** have a decay bound with the function
 `e^{-d / (R + 1)} (d + 1)^{-k}`, whose constant does not depend on `R`. -/
