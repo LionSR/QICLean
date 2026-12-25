@@ -980,68 +980,15 @@ the integral representation on $[0,\infty)$; and a shift-and-limit argument
 passes to $(0,\infty)$. The converse from Pick analytic continuations uses the
 Poisson formula on the unit disk.
 
-\subsection{Duhamel expansions and Kraus's divided-difference theorem}
+\subsection{L\"owner matrices and Kraus's divided-difference theorem}
 
-\begin{lemma}[Divided differences and Duhamel identities for unitary exponentials]
-    \label{lem:duhamel_exponential}
-    \lean{Matrix.dividedDiff, Matrix.duhamel_first, Matrix.duhamel_second_even,
-        Matrix.tendsto_duhamel_second_even}
+\begin{definition}[First divided difference]
+    \label{def:divided_difference}
+    \lean{Matrix.dividedDiff}
     \leanok
-    For $g\colon\R\to\R$, define its first divided difference $g^{[1]}(x,y)$ by
-    $g^{[1]}(x,y)=(g(x)-g(y))/(x-y)$ for $x\neq y$ and $g^{[1]}(x,x)=g'(x)$.
-    Let $A,H\in\MN n$ and $\xi\in\R$, and write $U_\xi(X)=e^{i\xi X}$.
-    \begin{enumerate}
-        \item For any $A,B\in\MN n$,
-              \begin{align}
-                  U_\xi(B)-U_\xi(A)
-                  &=i\xi\int_0^1 e^{i\xi s B}(B-A)e^{i\xi(1-s)A}\,ds.
-                  \notag
-              \end{align}
-        \item For $t\neq 0$, the symmetric second difference quotient
-              $t^{-2}\bigl(U_\xi(A+tH)+U_\xi(A-tH)-2U_\xi(A)\bigr)$ admits an
-              explicit double-integral Duhamel representation whose limit as
-              $t\to 0$ is
-              \begin{align}
-                  -2\xi^2\int_0^1 s\int_0^1
-                  e^{i\xi u s A} H e^{i\xi(1-u)s A} H e^{i\xi(1-s)A}\,du\,ds.
-                  \notag
-              \end{align}
-    \end{enumerate}
-\end{lemma}
-\begin{proof}\leanok
-    Apply the fundamental theorem of calculus to
-    $s\mapsto e^{i\xi sB}e^{i\xi(1-s)A}$ to obtain the first-order Duhamel
-    formula. Applying the first-order formula to $A\pm tH$ against $A$,
-    cancelling the opposite linear terms, and applying the first-order formula
-    a second time to $U_{s\xi}(A\pm tH)-U_{s\xi}(A)$ inside the integrand
-    yields the symmetric second-order Duhamel identity; continuity of
-    parametric interval integrals on $[0,1]$ gives the limit as $t\to 0$.
-\end{proof}
-
-\begin{lemma}[Fourier representation of divided differences]
-    \label{lem:fourier_divided_diff}
-    \lean{Matrix.expDiv1, Matrix.expDiv2, Matrix.integral_exp_first,
-        Matrix.integral_exp_second_diag, Matrix.exists_fourier_rep_of_contDiffOn,
-        Matrix.tsum_expDiv1_eq_dividedDiff, Matrix.tsum_expDiv2_eq_dividedDiff}
-    \leanok
-    \uses{lem:duhamel_exponential}
-    Let $I\subseteq\R$ be open and let $f\in C^4(I)$. On any compact
-    interval $[a,b]\subseteq I$, $f$ coincides with an absolutely convergent
-    Fourier series $\sum_{n\in\Z}c_n e^{in\omega x}$ whose coefficients satisfy
-    $\sum_{n\in\Z}\lvert c_n\rvert n^2<\infty$. Moreover, termwise integration
-    of the exponential kernels identifies, for $x,y\in(a,b)$, the first divided
-    difference $f^{[1]}(x,y)$ and (when $0\in(a,b)$ and $f(0)=0$) the first
-    divided difference $g^{[1]}(x,y)$ of $g(x)=f^{[1]}(x,0)$ (i.e.\ the second
-    divided difference of $f$ at $(x,y,0)$) with the corresponding convergent
-    sums of exponential divided differences.
-\end{lemma}
-\begin{proof}\leanok
-    Multiply $f$ by a smooth bump function supported in a padded compact
-    subinterval of $I$ to obtain a $C^4$ periodic function, and bound its
-    Fourier coefficients by integrating by parts four times. Explicit evaluation
-    of the one- and two-dimensional exponential integrals produces the divided
-    difference kernels, and absolute convergence permits termwise summation.
-\end{proof}
+    The first divided difference of $f\colon\R\to\R$ is
+    $f^{[1]}(x,y)=(f(x)-f(y))/(x-y)$ for $x\ne y$, and $f^{[1]}(x,x)=f'(x)$.
+\end{definition}
 
 \begin{theorem}[Kraus's theorem and L\"owner matrix criterion]
     \label{thm:kraus_divided_diff}
@@ -1049,10 +996,10 @@ Poisson formula on the unit disk.
         Matrix.IsOperatorConvexOn.isOperatorMonotoneOn_dividedDiff,
         Matrix.isOperatorMonotoneOn_div_of_isOperatorConvexOn}
     \leanok
-    \uses{def:operator_convex_monotone, lem:duhamel_exponential}
+    \uses{def:operator_convex_monotone, def:divided_difference}
     Let $I\subseteq\R$ be an open interval.
     \begin{enumerate}
-        \item If $q\in C^4(I)$ has positive semidefinite L\"owner matrix
+        \item If $q\in C^1(I)$ has positive semidefinite L\"owner matrix
               $\bigl(q^{[1]}(\lambda_i,\lambda_j)\bigr)_{i,j}$ for every finite
               family $(\lambda_i)$ in $I$, then $q$ is operator monotone on $I$.
         \item If $0\in I$, $f$ is operator convex on $I$ and differentiable at
@@ -1060,13 +1007,20 @@ Poisson formula on the unit disk.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:fourier_divided_diff, cor:wolf_cor_5_3_convex}
-    For (1), let $A\le B$ have spectra in $I$ and set $A_s=(1-s)A+sB$. By the
-    Fourier series representation and the first-order Duhamel identity, the
-    directional derivative $\frac{d}{ds}q(A_s)$ is the Schur product of the
-    L\"owner matrix of $q$ at the eigenvalues of $A_s$ with $B-A$ in the
-    eigenbasis of $A_s$, which is positive semidefinite by the Schur product
-    theorem. Integrating from $0$ to $1$ gives $q(A)\le q(B)$.
+    \uses{cor:wolf_cor_5_3_convex}
+    For (1), let $A\le B$ have spectra in $[a,b]\subseteq I$, and put $H=B-A$
+    and $A_t=A+tH$. For a polynomial $p$, the product rule shows, by induction
+    on the degree, that in an eigenbasis of $A_t$ the derivative
+    $\frac{d}{dt}p(A_t)$ is the Schur product of $H$ with the matrix of divided
+    differences of $p$ at the eigenvalues of $A_t$. Given $\varepsilon>0$,
+    choose $p$ with $p(a)=q(a)$ and $\lvert p'-q'\rvert\le\varepsilon$ on
+    $[a,b]$. Then $\lvert p-q\rvert\le\varepsilon(b-a)$ on $[a,b]$ and
+    $\lvert p^{[1]}-q^{[1]}\rvert\le\varepsilon$ on $[a,b]^2$. By the Schur
+    product theorem applied to the L\"owner matrix of $q$, there is a constant
+    $C$, independent of $\varepsilon$ and $t$, with
+    $\frac{d}{dt}p(A_t)\ge-C\varepsilon\Id$. Hence
+    $q(A)\le q(B)+(C+2(b-a))\varepsilon\Id$, and $\varepsilon\to 0$ gives
+    $q(A)\le q(B)$.
 
     For (2), first let $A\le B$ be invertible with spectra in $I$ and
     $B^{-1}\le A^{-1}$. Let $P$ and $M$ be the functions of $A$ equal to
