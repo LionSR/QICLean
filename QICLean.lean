@@ -392,6 +392,7 @@ public import QICLean.Analysis.Norm.PrincipalSubmatrixNorm
 public import QICLean.Analysis.Norm.RootChannel
 public import QICLean.Analysis.Norm.SchattenNorm
 public import QICLean.Analysis.Norm.SchwingerDysonGibbs
+public import QICLean.Analysis.Norm.SchwingerDysonLimit
 public import QICLean.Analysis.Norm.SchwingerDysonRate
 public import QICLean.Analysis.Norm.UnitNormalizationDistance
 public import QICLean.Analysis.Norm.VectorPreparation
