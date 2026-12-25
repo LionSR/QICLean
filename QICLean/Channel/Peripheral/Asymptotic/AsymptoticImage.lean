@@ -61,9 +61,8 @@ open Matrix
 
 namespace IsPositiveMap
 
-variable {D : ℕ} [NeZero D] {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
+variable {D : ℕ} {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
 
-omit [NeZero D] in
 /-- The peripheral subspace `X_T` is exactly the fixed-point space of the
 peripheral spectral projection `T_φ`.  This is Wolf's observation that "`X_T`
 coincides with the space of fixed points of `T_φ`"; local source

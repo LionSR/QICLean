@@ -207,7 +207,7 @@ theorem tendsto_pow_apply_zero_of_norm_lt_one {f : Module.End ℂ V} {μ : ℂ}
 
 /-- **Decay of powers on a maximal generalized eigenspace of modulus `< 1`.** -/
 theorem tendsto_pow_apply_zero_of_mem_maxGenEigenspace_of_norm_lt_one
-    [FiniteDimensional ℂ V] {f : Module.End ℂ V} {μ : ℂ} (hμ : ‖μ‖ < 1) {x : V}
+    {f : Module.End ℂ V} {μ : ℂ} (hμ : ‖μ‖ < 1) {x : V}
     (hx : x ∈ f.maxGenEigenspace μ) :
     Tendsto (fun n : ℕ ↦ (f ^ n) x) atTop (𝓝 0) := by
   obtain ⟨l, hl⟩ := (f.mem_maxGenEigenspace μ x).mp hx
@@ -316,7 +316,7 @@ end LinearMap.HasBoundedOrbits
 
 namespace IsPositiveMap
 
-variable {D : ℕ} [NeZero D]
+variable {D : ℕ}
   {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
 
 /-- **Wolf Proposition 6.3(i), pointwise form.**  For a positive
@@ -356,7 +356,6 @@ theorem tendsto_pow_apply_peripheralProjection
   exact hsum.congr' (Filter.Eventually.of_forall fun i ↦ by
     rw [← map_add, add_sub_cancel])
 
-omit [NeZero D] in
 /-- The Dirichlet recurrent subsequence of the peripheral phases: strictly
 monotone exponents along which every peripheral eigenvalue's powers tend to
 one. Shared by the pointwise and operator-norm convergence statements of
@@ -547,7 +546,7 @@ private theorem eq_zero_of_tendsto_pow_apply_zero_of_recurrent
   obtain ⟨n, hn, hclose⟩ := hrec (δ / 2) (by positivity)
   linarith [hδle n hn]
 
-variable {D : ℕ} [NeZero D]
+variable {D : ℕ}
   {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
 
 /-- **Wolf, Section 6.3 (after Equation (6.15)): recurrent-vector
@@ -631,7 +630,7 @@ end Module.End
 
 namespace IsChannel
 
-variable {D : ℕ} [NeZero D]
+variable {D : ℕ}
   {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
 
 /-- The peripheral spectral projection of a channel is again a channel. -/
@@ -654,7 +653,7 @@ end IsChannel
 
 namespace IsPositiveMap
 
-variable {D : ℕ} [NeZero D]
+variable {D : ℕ}
   {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
 
 /-- The peripheral projection absorbs the mean-ergodic projection:

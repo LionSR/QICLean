@@ -399,7 +399,7 @@ namespace LinearIsometryEquiv
 actual kernel fibers. This does not assume the operator identity. -/
 theorem conj_eq_dependentRightFiberwiseMap_of_ker_iff
     {E Q : Type*} {I S : Q → Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
+    [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [Fintype Q] [∀ q, Fintype (I q)] [∀ q, Fintype (S q)]
     (U : E ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Σ q, I q × S q))
     (P : E →ₗ[ℂ] E)

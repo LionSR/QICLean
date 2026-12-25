@@ -702,7 +702,7 @@ theorem hasDerivAt_pieceEvolution_conjTranspose (p : Finset (integerBox a b) →
 /-- Any function built continuously from `activeHam hJ P s` and `s` is interval-integrable
 on `[0, t]`. -/
 theorem intervalIntegrable_activeHam_comp
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {E : Type*} [NormedAddCommGroup E]
     (hJ : 0 ≤ J) (P : List (LocalStep X r_H J)) {t : ℝ} (ht : 0 ≤ t)
     (f : LocalTermFamily X r_H J → ℝ → E)
     (hf : ∀ K, ContinuousOn (f K) (Set.Icc 0 t)) :

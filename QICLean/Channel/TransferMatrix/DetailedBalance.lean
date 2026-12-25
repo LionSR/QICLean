@@ -179,7 +179,7 @@ Source: Wolf (2012), Chapter 8, proof of the proposition “Jordan condition
 number and detailed balance”, lines 1288--1292 of
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`. -/
 theorem PosDef.exists_sqrt_mul_unitary_diagonalization_of_detailedBalance
-    {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
+    {n : Type*} [Fintype n] [DecidableEq n]
     {S A : Matrix n n ℂ} (hS : S.PosDef) (hdb : S * Aᴴ = A * S) :
     ∃ (U : unitary (Matrix n n ℂ)) (d : n → ℝ),
       A = (CFC.sqrt S * (U : Matrix n n ℂ)) *
