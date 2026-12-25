@@ -26,7 +26,8 @@ on the number of connected sets of a given size through a given term. With them 
   distance of two regions.
 * `ManyBody.termsDist`: the distance of a region and a set of terms.
 * `ManyBody.HasGrowthConstant`: the bound `α ^ m` on the number of connected sets.
-* `ManyBody.hasGrowthConstant_of_degree_le`: a degree bound for the overlap graph gives one.
+* `ManyBody.hasGrowthConstant_of_degree_le`, `ManyBody.hasGrowthConstant_of_degree_le_exp`: a
+  degree bound `Δ` for the overlap graph gives the constants `max 1 Δ²` and `e Δ`.
 * `ManyBody.sum_connects_pow_le`: the sum over the connecting sets.
 
 ## References
@@ -140,6 +141,15 @@ theorem hasGrowthConstant_of_degree_le [Fintype κ] [DecidableEq κ] {Δ : ℕ}
   calc (#F : ℝ) ≤ ((Δ : ℝ) ^ 2) ^ (m - 1) := by rw [← pow_mul]; exact_mod_cast h1
     _ ≤ max 1 ((Δ : ℝ) ^ 2) ^ (m - 1) := pow_le_pow_left₀ (by positivity) (le_max_right _ _) _
     _ ≤ _ := pow_le_pow_right₀ h2 (Nat.sub_le m 1)
+
+/-- If every support meets at most `Δ` others, with `Δ ≥ 1`, then `e Δ` is a growth constant
+(arXiv:1309.0816, after eq. `animal_const` and Section `sec:embedding`). For hypercubes of edge length
+`R` in `ℤ^D`, `Δ = (2 R + 1)^D - 1` is the printed constant. -/
+theorem hasGrowthConstant_of_degree_le_exp [Fintype κ] [DecidableEq κ] {Δ : ℕ} (hΔ0 : 0 < Δ)
+    (hΔ : ∀ k, (overlapGraph T).degree k ≤ Δ) : HasGrowthConstant T (Real.exp 1 * Δ) := by
+  intro k m F hF
+  refine le_trans ?_ (card_connected_induce_mem_le_exp _ hΔ0 hΔ k m)
+  exact_mod_cast card_le_card fun C hC ↦ by simpa using hF C hC
 
 /-- A growth constant of a nonempty family is at least `1`, since a single term is connected. -/
 theorem HasGrowthConstant.one_le {α : ℝ} (h : HasGrowthConstant T α) (k : κ) : 1 ≤ α := by
