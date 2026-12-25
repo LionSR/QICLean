@@ -8,6 +8,7 @@ module
 public import QICLean.Representation.SchurWeyl.Commutant
 public import Mathlib.RepresentationTheory.Character
 import QICLean.Representation.Character.DeltaPositive
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Highest weights in tensor powers
@@ -337,17 +338,13 @@ theorem IsWeightVector.monomial {μ : Fin q → ℤ} {v : (Fin k → Fin q) → 
 
 theorem gen_mulVec_mem_lowerSpan_of_lt {a b : Fin q} (h : b < a)
     {v u : (Fin k → Fin q) → ℂ} (hu : u ∈ lowerSpan v) : gen a b *ᵥ u ∈ lowerSpan v := by
-  induction hu using Submodule.span_induction with
-  | mem x hx =>
-    obtain ⟨l, hl, rfl⟩ := hx
-    rw [← monomial_cons (a, b)]
-    refine monomial_mem_lowerSpan (fun p hp => ?_) v
-    rcases List.mem_cons.mp hp with rfl | hp
-    · exact h
-    · exact hl p hp
-  | zero => simp
-  | add x y _ _ hx hy => rw [mulVec_add]; exact Submodule.add_mem _ hx hy
-  | smul c x _ hx => rw [mulVec_smul]; exact Submodule.smul_mem _ c hx
+  refine mulVec_mem_of_mem_span (fun x hx => ?_) hu
+  obtain ⟨l, hl, rfl⟩ := hx
+  rw [← monomial_cons (a, b)]
+  refine monomial_mem_lowerSpan (fun p hp => ?_) v
+  rcases List.mem_cons.mp hp with rfl | hp
+  · exact h
+  · exact hl p hp
 
 /-- The span of the lowering monomials applied to a highest-weight vector is invariant
 under every operator `E_{ab}`. -/
@@ -382,13 +379,9 @@ theorem IsHighestWeight.gen_mulVec_mem_lowerSpan {μ : Fin q → ℤ}
       · split_ifs
         · exact ih hl' _ _
         · simp
-  induction hu using Submodule.span_induction with
-  | mem x hx =>
-    obtain ⟨l, hl, rfl⟩ := hx
-    exact key l hl a b
-  | zero => simp
-  | add x y _ _ hx hy => rw [mulVec_add]; exact Submodule.add_mem _ hx hy
-  | smul c x _ hx => rw [mulVec_smul]; exact Submodule.smul_mem _ c hx
+  refine mulVec_mem_of_mem_span (fun x hx => ?_) hu
+  obtain ⟨l, hl, rfl⟩ := hx
+  exact key l hl a b
 
 theorem diagOp_eq_sum_gen (A : Matrix (Fin q) (Fin q) ℂ) :
     diagOp (k := k) A = ∑ a, ∑ b, A a b • gen a b := by
@@ -494,23 +487,19 @@ theorem IsHighestWeight.weightProj_mulVec_mem_span {μ : Fin q → ℤ}
   by_cases hlt : toLex ν < toLex μ
   · exact Or.inr hlt
   left
-  induction hu using Submodule.span_induction with
-  | mem x hx =>
-    obtain ⟨l, hl, rfl⟩ := hx
-    obtain ⟨ρ, hρ, hle, hstrict⟩ := hv.isWeightVector.monomial hl
-    rcases eq_or_ne l [] with rfl | hne
-    · simp only [monomial_nil]
-      split_ifs with h
-      · rw [toLex_inj.mp h, hv.isWeightVector.weightProj_mulVec]
-        exact Submodule.mem_span_singleton_self v
-      · rw [hv.isWeightVector.weightProj_mulVec_of_ne (fun e => h (by rw [e]))]
-        exact Submodule.zero_mem _
-    · have hne' : ν ≠ ρ := fun e => hlt (e ▸ hstrict hne)
-      rw [hρ.weightProj_mulVec_of_ne hne']
+  refine mulVec_mem_of_mem_span (fun x hx => ?_) hu
+  obtain ⟨l, hl, rfl⟩ := hx
+  obtain ⟨ρ, hρ, hle, hstrict⟩ := hv.isWeightVector.monomial hl
+  rcases eq_or_ne l [] with rfl | hne
+  · simp only [monomial_nil]
+    split_ifs with h
+    · rw [toLex_inj.mp h, hv.isWeightVector.weightProj_mulVec]
+      exact Submodule.mem_span_singleton_self v
+    · rw [hv.isWeightVector.weightProj_mulVec_of_ne (fun e => h (by rw [e]))]
       exact Submodule.zero_mem _
-  | zero => simp
-  | add x y _ _ hx hy => rw [mulVec_add]; exact Submodule.add_mem _ hx hy
-  | smul c x _ hx => rw [mulVec_smul]; exact Submodule.smul_mem _ c hx
+  · have hne' : ν ≠ ρ := fun e => hlt (e ▸ hstrict hne)
+    rw [hρ.weightProj_mulVec_of_ne hne']
+    exact Submodule.zero_mem _
 
 namespace IsIrreducible
 
