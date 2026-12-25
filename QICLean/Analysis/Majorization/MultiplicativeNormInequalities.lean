@@ -13,9 +13,12 @@ import QICLean.Analysis.Majorization.CompoundMatrix
 import QICLean.Analysis.TraceInequality.SchattenVariational
 import Aesop.Main
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Analysis.Order.WeylMonotonicity
 
@@ -44,7 +47,7 @@ formalizes the multiplicative items of Wolf's theorem on unitarily invariant nor
 @[expose] public section
 
 open Finset Majorization
-open scoped BigOperators Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
+open scoped BigOperators Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator Topology
 
 noncomputable section
 
@@ -155,57 +158,6 @@ theorem decreasingSort_singularValues_abs_rpow (A : Matrix (Fin d) (Fin d) ℂ)
     congr 1
   rw [h2, h1, max_eq_left (hAbs.eigenvalues₀_nonneg j)]
 
-/-- Operator norm of a positive real power of a positive semidefinite matrix:
-`‖A ^ p‖ = ‖A‖ ^ p` for `A ≥ 0` and `0 < p`. -/
-private lemma posSemidef_l2_opNorm_rpow {n : Type*} [Fintype n] [DecidableEq n]
-    {A : Matrix n n ℂ} (hA : A.PosSemidef) {p : ℝ} (hp : 0 < p) :
-    ‖A ^ p‖ = ‖A‖ ^ p := by
-  let U : Matrix n n ℂ := hA.isHermitian.eigenvectorUnitary
-  have hU : U ∈ unitaryGroup n ℂ := hA.isHermitian.eigenvectorUnitary.property
-  have hU' : Uᴴ ∈ unitaryGroup n ℂ := by
-    simpa [star_eq_conjTranspose] using Unitary.star_mem hU
-  have hA_eq : A = U * diagonal (fun i ↦ (hA.isHermitian.eigenvalues i : ℂ)) * Uᴴ := by
-    simpa [U, star_eq_conjTranspose] using hA.isHermitian.spectral_form
-  have hAp_eq : A ^ p =
-      U * diagonal (fun i ↦ ((hA.isHermitian.eigenvalues i ^ p : ℝ) : ℂ)) * Uᴴ := by
-    rw [CFC.rpow_eq_cfc_real hA.nonneg, hA.isHermitian.cfc_eq, hA.isHermitian.cfc_form,
-      star_eq_conjTranspose]
-  have hnormA : ‖A‖ = ‖fun i : n ↦ (hA.isHermitian.eigenvalues i : ℂ)‖ := by
-    conv_lhs => rw [hA_eq]
-    rw [CStarRing.norm_mul_mem_unitary _ hU', CStarRing.norm_mem_unitary_mul _ hU,
-      l2_opNorm_diagonal]
-  have hnormAp : ‖A ^ p‖ = ‖fun i : n ↦ ((hA.isHermitian.eigenvalues i ^ p : ℝ) : ℂ)‖ := by
-    conv_lhs => rw [hAp_eq]
-    rw [CStarRing.norm_mul_mem_unitary _ hU', CStarRing.norm_mem_unitary_mul _ hU,
-      l2_opNorm_diagonal]
-  rw [hnormAp, hnormA]
-  apply le_antisymm
-  · rw [pi_norm_le_iff_of_nonneg (Real.rpow_nonneg (norm_nonneg _) p)]
-    intro i
-    rw [Complex.norm_real, Real.norm_of_nonneg (Real.rpow_nonneg (hA.eigenvalues_nonneg i) p)]
-    have hle := norm_le_pi_norm (fun j : n ↦ (hA.isHermitian.eigenvalues j : ℂ)) i
-    rw [Complex.norm_real, Real.norm_of_nonneg (hA.eigenvalues_nonneg i)] at hle
-    exact Real.rpow_le_rpow (hA.eigenvalues_nonneg i) hle hp.le
-  · have hle_base : ‖fun i : n ↦ (hA.isHermitian.eigenvalues i : ℂ)‖ ≤
-        ‖fun i : n ↦ ((hA.isHermitian.eigenvalues i ^ p : ℝ) : ℂ)‖ ^ p⁻¹ := by
-      rw [pi_norm_le_iff_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
-      intro i
-      rw [Complex.norm_real, Real.norm_of_nonneg (hA.eigenvalues_nonneg i)]
-      have hle := norm_le_pi_norm (fun j : n ↦ ((hA.isHermitian.eigenvalues j ^ p : ℝ) : ℂ)) i
-      rw [Complex.norm_real,
-        Real.norm_of_nonneg (Real.rpow_nonneg (hA.eigenvalues_nonneg i) p)] at hle
-      calc hA.isHermitian.eigenvalues i
-          = (hA.isHermitian.eigenvalues i ^ p) ^ p⁻¹ := by
-            rw [← Real.rpow_mul (hA.eigenvalues_nonneg i), mul_inv_cancel₀ hp.ne', Real.rpow_one]
-        _ ≤ ‖fun j : n ↦ ((hA.isHermitian.eigenvalues j ^ p : ℝ) : ℂ)‖ ^ p⁻¹ :=
-            Real.rpow_le_rpow (Real.rpow_nonneg (hA.eigenvalues_nonneg i) p) hle
-              (inv_pos.mpr hp).le
-    calc ‖fun i : n ↦ (hA.isHermitian.eigenvalues i : ℂ)‖ ^ p
-        ≤ (‖fun i : n ↦ ((hA.isHermitian.eigenvalues i ^ p : ℝ) : ℂ)‖ ^ p⁻¹) ^ p :=
-          Real.rpow_le_rpow (norm_nonneg _) hle_base hp.le
-      _ = ‖fun i : n ↦ ((hA.isHermitian.eigenvalues i ^ p : ℝ) : ℂ)‖ := by
-          rw [← Real.rpow_mul (norm_nonneg _), inv_mul_cancel₀ hp.ne', Real.rpow_one]
-
 /-! ### Wolf Theorem 8.2(1): Hölder's inequality for unitarily invariant norms -/
 
 /-- **Horn's multiplicative inequality** for singular values:
@@ -223,7 +175,7 @@ theorem prod_decreasingSort_singularValues_mul_le (A B : Matrix (Fin d) (Fin d) 
 private lemma eq_zero_of_abs_rpow_eq_zero {A : Matrix (Fin d) (Fin d) ℂ}
     {p : ℝ} (hp : 0 < p) (hAp : CFC.abs A ^ p = 0) : A = 0 := by
   have hnorm : ‖CFC.abs A‖ ^ p = 0 := by
-    rw [← posSemidef_l2_opNorm_rpow (abs_posSemidef A) hp, hAp, norm_zero]
+    rw [← CFC.norm_rpow _ hp (abs_posSemidef A).nonneg, hAp, norm_zero]
   have hAbs0 : CFC.abs A = 0 :=
     norm_eq_zero.mp ((Real.rpow_eq_zero (norm_nonneg _) hp.ne').mp hnorm)
   obtain ⟨U, _, hAU⟩ := exists_unitary_mul_abs A
@@ -391,36 +343,8 @@ theorem IsUnitarilyInvariantNorm.mul_le_abs_mul_opNorm
       simp [compoundMatrix, Matrix.submatrix_smul]
     have hB_bound : ‖compoundMatrix k B‖ ≤ ‖B‖ ^ k := by
       rw [l2_opNorm_compoundMatrix B hk]
-      calc ∏ r : Fin k, decreasingSort (singularValues B) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩
-          ≤ ∏ _r : Fin k, ‖B‖ := by
-            refine Finset.prod_le_prod₀ (fun r _ ↦ singularValues_nonneg B _) fun r _ ↦ ?_
-            have h1k : 1 ≤ d := lt_of_le_of_lt (Nat.zero_le _) (lt_of_lt_of_le r.isLt hk)
-            have htop : decreasingSort (singularValues B) ⟨0, h1k⟩ = ‖B‖ := by
-              have hc1 := l2_opNorm_compoundMatrix B h1k
-              have hnorm1 : ‖compoundMatrix 1 B‖ = ‖B‖ := by
-                obtain ⟨U, hU, V, hV, hB⟩ := exists_unitary_mul_diagonal_singularValues_mul B
-                rw [hB, compoundMatrix_mul, compoundMatrix_mul, compoundMatrix_diagonal,
-                  CStarRing.norm_mul_mem_unitary _ (compoundMatrix_mem_unitaryGroup 1 hV),
-                  CStarRing.norm_mem_unitary_mul _ (compoundMatrix_mem_unitaryGroup 1 hU),
-                  CStarRing.norm_mul_mem_unitary _ hV, CStarRing.norm_mem_unitary_mul _ hU,
-                  l2_opNorm_diagonal, l2_opNorm_diagonal]
-                apply le_antisymm
-                · rw [pi_norm_le_iff_of_nonneg (norm_nonneg _)]
-                  intro I
-                  simpa using
-                    norm_le_pi_norm (fun i : Fin d ↦ (singularValues B i : ℂ)) (compoundEmb I 0)
-                · rw [pi_norm_le_iff_of_nonneg (norm_nonneg _)]
-                  intro i
-                  let I : CompoundIndex d 1 := ⟨{i}, Finset.card_singleton i⟩
-                  have hI0 : compoundEmb I 0 = i :=
-                    Finset.mem_singleton.mp (Finset.orderEmbOfFin_mem I.val I.property 0)
-                  simpa [hI0] using norm_le_pi_norm
-                    (fun J : CompoundIndex d 1 ↦
-                      ∏ r : Fin 1, (singularValues B (compoundEmb J r) : ℂ)) I
-              simpa [hnorm1] using hc1.symm
-            rw [← htop]
-            exact antitone_decreasingSort (singularValues B) (Nat.zero_le _)
-        _ = ‖B‖ ^ k := by simp
+      exact (Finset.prod_le_prod₀ (fun r _ ↦ singularValues_nonneg B _)
+        fun r _ ↦ singularValues_le_l2_opNorm B _).trans_eq (by simp)
     rw [hsmul, norm_smul, norm_pow, Complex.norm_real, Real.norm_of_nonneg hBnn,
       mul_comm (‖B‖ ^ k)]
     exact mul_le_mul_of_nonneg_left hB_bound (norm_nonneg (compoundMatrix k A))
@@ -475,164 +399,48 @@ private lemma l2_opNorm_conj_rpow_le {n : Type*} [Fintype n] [DecidableEq n]
     {A B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef)
     {p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) :
     ‖B ^ p * A ^ p * B ^ p‖ ≤ ‖(B * A * B) ^ p‖ := by
-  have hBAB : (B * A * B).PosSemidef := by
-    simpa [hB.isHermitian.eq] using hA.conjTranspose_mul_mul_same B
-  rw [posSemidef_l2_opNorm_rpow hBAB hp0]
-  have hpd : ∀ {C : Matrix n n ℂ}, C.PosDef → ‖C ^ p * A ^ p * C ^ p‖ ≤ ‖C * A * C‖ ^ p := by
-    intro C hC
-    have hCAC : (C * A * C).PosSemidef := by
-      simpa [hC.isHermitian.eq] using hA.conjTranspose_mul_mul_same C
+  have hconj {D M K : Matrix n n ℂ} (hD : D.IsHermitian) (h : M ≤ K) :
+      D * M * D ≤ D * K * D := by
+    simpa only [star_eq_conjTranspose, hD.eq] using star_left_conjugate_le_conjugate h D
+  have hpsd {C D : Matrix n n ℂ} (hC : C.IsHermitian) (hD : D.PosSemidef) :
+      0 ≤ C * D * C := by simpa using hconj hC hD.nonneg
+  rw [CFC.norm_rpow _ hp0 (hpsd hB.isHermitian hA)]
+  -- For `C > 0` and `c = ‖C A C‖`, operator monotonicity takes `A ≤ c C⁻²` to `Aᵖ ≤ cᵖ C⁻²ᵖ`.
+  have hpd {C : Matrix n n ℂ} (hC : C.PosDef) : ‖C ^ p * A ^ p * C ^ p‖ ≤ ‖C * A * C‖ ^ p := by
     set c : ℝ := ‖C * A * C‖
-    have hc_nn : 0 ≤ c := norm_nonneg _
-    by_cases hc0 : c = 0
-    · have hCAC0 : C * A * C = 0 := norm_eq_zero.mp hc0
-      have hA0 : A = 0 := by
-        have hCdet : IsUnit C.det := (Matrix.isUnit_iff_isUnit_det C).mp hC.isUnit
-        calc A = (C⁻¹ * C) * A * (C * C⁻¹) := by
-              rw [Matrix.nonsing_inv_mul _ hCdet, Matrix.mul_nonsing_inv _ hCdet,
-                Matrix.one_mul, Matrix.mul_one]
-          _ = C⁻¹ * (C * A * C) * C⁻¹ := by simp only [Matrix.mul_assoc]
-          _ = 0 := by rw [hCAC0, Matrix.mul_zero, Matrix.zero_mul]
-      have hAp0 : (0 : Matrix n n ℂ) ^ p = 0 := CFC.zero_rpow hp0.ne'
-      simp [hA0, hAp0, hc0, Real.zero_rpow hp0.ne']
-    · have hc_pos : 0 < c := lt_of_le_of_ne hc_nn (Ne.symm hc0)
-      have hle : C * A * C ≤ c • (1 : Matrix n n ℂ) := by
-        have hdiv : c⁻¹ • (C * A * C) ≤ 1 := by
-          refine (CStarAlgebra.norm_le_one_iff_of_nonneg _
-            (hCAC.smul (inv_nonneg.mpr hc_pos.le)).nonneg).mp ?_
-          rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hc_pos.le),
-            inv_mul_cancel₀ hc_pos.ne']
-        have hsc := smul_le_smul_of_nonneg_left hdiv hc_pos.le
-        rwa [smul_smul, mul_inv_cancel₀ hc_pos.ne', one_smul] at hsc
-      have hCinvA : c⁻¹ • A ≤ C ^ (-2 : ℝ) := by
-        have h1 : C ^ (-1 : ℝ) * (C * A * C) * C ^ (-1 : ℝ) ≤
-            C ^ (-1 : ℝ) * (c • (1 : Matrix n n ℂ)) * C ^ (-1 : ℝ) := by
-          rw [Matrix.le_iff] at hle ⊢
-          have hc := hle.conjTranspose_mul_mul_same (C ^ (-1 : ℝ))
-          rwa [(hC.rpow_isHermitian _).eq, Matrix.mul_sub, Matrix.sub_mul] at hc
-        have hlhs : C ^ (-1 : ℝ) * (C * A * C) * C ^ (-1 : ℝ) = A := by
-          calc C ^ (-1 : ℝ) * (C * A * C) * C ^ (-1 : ℝ)
-              = (C ^ (-1 : ℝ) * C ^ (1 : ℝ)) * A * (C ^ (1 : ℝ) * C ^ (-1 : ℝ)) := by
-                simp only [hC.rpow_one, Matrix.mul_assoc]
-            _ = A := by rw [hC.rpow_neg_mul_rpow, hC.rpow_mul_rpow_neg, Matrix.one_mul,
-                Matrix.mul_one]
-        have hrhs : C ^ (-1 : ℝ) * (c • (1 : Matrix n n ℂ)) * C ^ (-1 : ℝ) =
-            c • (C ^ (-2 : ℝ)) := by
-          rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hC.rpow_mul_rpow]
-          norm_num
-        rw [hlhs, hrhs] at h1
-        have hsc := smul_le_smul_of_nonneg_left h1 (inv_nonneg.mpr hc_pos.le)
-        rwa [smul_smul, inv_mul_cancel₀ hc_pos.ne', one_smul] at hsc
-      have hlh := CFC.rpow_le_rpow ⟨hp0.le, hp1⟩ hCinvA
-      have hLHS_pow : (c⁻¹ • A) ^ p = c⁻¹ ^ p • A ^ p := by
-        have hca : (c⁻¹ • A).PosSemidef := hA.smul (inv_nonneg.mpr hc_pos.le)
-        rw [CFC.rpow_eq_cfc_real hca.nonneg, CFC.rpow_eq_cfc_real hA.nonneg,
-          ← cfc_comp_smul c⁻¹ (fun x : ℝ ↦ x ^ p) A
-            ((A.finite_real_spectrum.image _).continuousOn _),
-          ← cfc_smul (c⁻¹ ^ p) (fun x : ℝ ↦ x ^ p) A (A.finite_real_spectrum.continuousOn _)]
-        refine cfc_congr fun x hx ↦ ?_
-        simp [smul_eq_mul, Real.mul_rpow (inv_nonneg.mpr hc_pos.le)
-          (spectrum_nonneg_of_nonneg hA.nonneg hx)]
-      have hRHS_pow : (C ^ (-2 : ℝ)) ^ p = C ^ (-(2 * p)) := by
-        rw [hC.rpow_rpow]; ring_nf
-      rw [hLHS_pow, hRHS_pow] at hlh
-      have hconj : C ^ p * (c⁻¹ ^ p • A ^ p) * C ^ p ≤ C ^ p * C ^ (-(2 * p)) * C ^ p := by
-        rw [Matrix.le_iff] at hlh ⊢
-        have hc := hlh.conjTranspose_mul_mul_same (C ^ p)
-        rwa [(hC.rpow_isHermitian _).eq, Matrix.mul_sub, Matrix.sub_mul] at hc
-      have hC_cancel : C ^ p * C ^ (-(2 * p)) * C ^ p = 1 := by
-        rw [hC.rpow_mul_rpow, hC.rpow_mul_rpow]
-        have : p + -(2 * p) + p = 0 := by ring
-        rw [this, hC.rpow_zero]
-      rw [hC_cancel, Matrix.mul_smul, Matrix.smul_mul] at hconj
-      have hmul := smul_le_smul_of_nonneg_left hconj (Real.rpow_nonneg hc_pos.le p)
-      have hcancel_c : c ^ p * c⁻¹ ^ p = 1 := by
-        rw [← Real.mul_rpow hc_pos.le (inv_nonneg.mpr hc_pos.le),
-          mul_inv_cancel₀ hc_pos.ne', Real.one_rpow]
-      rw [smul_smul, hcancel_c, one_smul] at hmul
-      have hpsd : (C ^ p * A ^ p * C ^ p).PosSemidef := by
-        have hAp : (A ^ p).PosSemidef := nonneg_iff_posSemidef.mp CFC.rpow_nonneg
-        simpa [(hC.rpow_isHermitian p).eq] using hAp.conjTranspose_mul_mul_same (C ^ p)
-      have hdiv : (c ^ p)⁻¹ • (C ^ p * A ^ p * C ^ p) ≤ 1 := by
-        have hsc := smul_le_smul_of_nonneg_left hmul
-          (inv_nonneg.mpr (Real.rpow_pos_of_pos hc_pos p).le)
-        rwa [smul_smul, inv_mul_cancel₀ (Real.rpow_pos_of_pos hc_pos p).ne', one_smul] at hsc
-      have hnn := (CStarAlgebra.norm_le_one_iff_of_nonneg _
-        (hpsd.smul (inv_nonneg.mpr (Real.rpow_pos_of_pos hc_pos p).le)).nonneg).mpr hdiv
-      rw [norm_smul,
-        Real.norm_of_nonneg (inv_nonneg.mpr (Real.rpow_pos_of_pos hc_pos p).le)] at hnn
-      exact (inv_mul_le_iff₀ (Real.rpow_pos_of_pos hc_pos p)).mp hnn |>.trans_eq (mul_one _)
-  have htendB : Filter.Tendsto (fun k : ℕ ↦ B + (1 / ((k : ℝ) + 1)) • (1 : Matrix n n ℂ))
-      Filter.atTop (nhds B) := by
-    have h0 : Filter.Tendsto (fun k : ℕ ↦ (1 : ℝ) / ((k : ℝ) + 1)) Filter.atTop (nhds 0) :=
-      tendsto_one_div_add_atTop_nhds_zero_nat
-    simpa using Filter.Tendsto.add tendsto_const_nhds (h0.smul_const (1 : Matrix n n ℂ))
-  have htendBp : Filter.Tendsto
-      (fun k : ℕ ↦ (B + (1 / ((k : ℝ) + 1)) • (1 : Matrix n n ℂ)) ^ p)
-      Filter.atTop (nhds (B ^ p)) := by
-    have hEq (k : ℕ) : (B + (1 / ((k : ℝ) + 1)) • (1 : Matrix n n ℂ)) ^ p =
-        cfc (fun x : ℝ ↦ x ^ p) (B + (1 / ((k : ℝ) + 1)) • (1 : Matrix n n ℂ)) :=
-      CFC.rpow_eq_cfc_real (hB.add (PosSemidef.one.smul (by positivity))).nonneg
-    simp_rw [hEq, CFC.rpow_eq_cfc_real hB.nonneg]
-    let ev := hB.isHermitian.eigenvalues
-    let U : Matrix n n ℂ := hB.isHermitian.eigenvectorUnitary.val
-    have hUU : U * star U = 1 :=
-      Unitary.mul_star_self_of_mem hB.isHermitian.eigenvectorUnitary.property
-    have hform (k : ℕ) :
-        cfc (fun x : ℝ ↦ x ^ p) (B + (1 / ((k : ℝ) + 1)) • (1 : Matrix n n ℂ)) =
-          U * diagonal (fun i ↦ (((ev i + 1 / ((k : ℝ) + 1)) ^ p : ℝ) : ℂ)) * star U := by
-      set ε : ℝ := 1 / ((k : ℝ) + 1)
-      have hBeq : B + ε • 1 = U * diagonal (fun i ↦ ((ev i + ε : ℝ) : ℂ)) * star U := by
-        have h1 : ε • (1 : Matrix n n ℂ) = U * diagonal (fun _ ↦ (ε : ℂ)) * star U := by
-          rw [RCLike.real_smul_eq_coe_smul (K := ℂ), ← Matrix.smul_one_eq_diagonal (ε : ℂ),
-            Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hUU]
-          rfl
-        rw [hB.isHermitian.spectral_form, h1, ← Matrix.add_mul, ← Matrix.mul_add, diagonal_add]
-        congr 2; ext i; push_cast; rfl
-      have hDh : (diagonal (fun i ↦ ((ev i + ε : ℝ) : ℂ))).IsHermitian := by
-        ext i j; by_cases hij : i = j
-        · subst hij; simp [conjTranspose_apply]
-        · simp [conjTranspose_apply, diagonal_apply_ne _ hij, diagonal_apply_ne _ (Ne.symm hij)]
-      rw [hBeq, cfc_conj_unitary hDh (fun x : ℝ ↦ x ^ p) hB.isHermitian.eigenvectorUnitary,
-        cfc_diagonal _ (fun x : ℝ ↦ x ^ p) ((Set.finite_range _).continuousOn _)]
-    have hBcfc : cfc (fun x : ℝ ↦ x ^ p) B =
-        U * diagonal (fun i ↦ (((ev i) ^ p : ℝ) : ℂ)) * star U := by
-      rw [hB.isHermitian.cfc_eq, hB.isHermitian.cfc_form]
-    rw [hBcfc]
-    simp_rw [hform]
-    let diagLM : (n → ℂ) →ₗ[ℂ] Matrix n n ℂ :=
-      { toFun := diagonal
-        map_add' := fun u v ↦ (diagonal_add u v).symm
-        map_smul' := fun c u ↦ by ext i j; by_cases hij : i = j <;> simp [hij] }
-    have hdiag_t : Filter.Tendsto
-        (fun k : ℕ ↦ diagonal (fun i ↦ (((ev i + 1 / ((k : ℝ) + 1)) ^ p : ℝ) : ℂ)))
-        Filter.atTop (nhds (diagonal (fun i ↦ (((ev i) ^ p : ℝ) : ℂ)))) := by
-      refine (diagLM.continuous_of_finiteDimensional.tendsto _).comp
-        (tendsto_pi_nhds.mpr fun i ↦ ?_)
-      have h0 : Filter.Tendsto (fun k : ℕ ↦ (1 : ℝ) / ((k : ℝ) + 1)) Filter.atTop (nhds 0) :=
-        tendsto_one_div_add_atTop_nhds_zero_nat
-      have harg : Filter.Tendsto (fun k : ℕ ↦ ev i + 1 / ((k : ℝ) + 1))
-          Filter.atTop (nhds (ev i)) := by
-        simpa only [add_zero] using (tendsto_const_nhds (x := ev i)).add h0
-      exact (Complex.continuous_ofReal.tendsto _).comp
-        (((Real.continuous_rpow_const hp0.le).tendsto (ev i)).comp harg)
-    exact ((continuous_mul_const (star U)).comp (continuous_const_mul U)).tendsto _ |>.comp hdiag_t
-  have hlhs_t : Filter.Tendsto
-      (fun k : ℕ ↦ ‖(B + (1 / ((k : ℝ) + 1)) • (1 : Matrix n n ℂ)) ^ p * A ^ p *
-        (B + (1 / ((k : ℝ) + 1)) • (1 : Matrix n n ℂ)) ^ p‖)
-      Filter.atTop (nhds ‖B ^ p * A ^ p * B ^ p‖) :=
-    ((htendBp.mul tendsto_const_nhds).mul htendBp).norm
-  have hrhs_t : Filter.Tendsto
-      (fun k : ℕ ↦ ‖(B + (1 / ((k : ℝ) + 1)) • (1 : Matrix n n ℂ)) * A *
-        (B + (1 / ((k : ℝ) + 1)) • (1 : Matrix n n ℂ))‖ ^ p)
-      Filter.atTop (nhds (‖B * A * B‖ ^ p)) :=
-    ((Real.continuous_rpow_const hp0.le).tendsto _).comp
-      ((htendB.mul tendsto_const_nhds).mul htendB).norm
-  refine le_of_tendsto_of_tendsto hlhs_t hrhs_t (Filter.Eventually.of_forall fun k ↦ ?_)
-  have hBk : (B + (1 / ((k : ℝ) + 1)) • (1 : Matrix n n ℂ)).PosDef := by
-    rw [add_comm]
-    exact (PosDef.one.smul (by positivity)).add_posSemidef hB
-  exact hpd hBk
+    have hc : 0 ≤ c := norm_nonneg _
+    have hle : C * A * C ≤ c • (1 : Matrix n n ℂ) := by
+      simpa only [Algebra.algebraMap_eq_smul_one] using
+        (CStarAlgebra.norm_le_iff_le_algebraMap _ hc (hpsd hC.isHermitian hA)).mp le_rfl
+    have hA_le : A ≤ c • C ^ (-2 : ℝ) := by
+      have h := hconj (hC.rpow_isHermitian (-1)) hle
+      have hlhs : C ^ (-1 : ℝ) * (C * A * C) * C ^ (-1 : ℝ) = A := by
+        calc _ = (C ^ (-1 : ℝ) * C ^ (1 : ℝ)) * A * (C ^ (1 : ℝ) * C ^ (-1 : ℝ)) := by
+              simp only [hC.rpow_one, Matrix.mul_assoc]
+          _ = A := by simp [hC.rpow_neg_mul_rpow, hC.rpow_mul_rpow_neg]
+      rw [hlhs, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hC.rpow_mul_rpow] at h
+      convert h using 3; norm_num
+    have hpow := CFC.rpow_le_rpow ⟨hp0.le, hp1⟩ hA_le
+    rw [(hC.rpow _).posSemidef.smul_rpow hc, hC.rpow_rpow] at hpow
+    have h := hconj (hC.rpow_isHermitian p) hpow
+    rw [Matrix.mul_smul, Matrix.smul_mul, hC.rpow_mul_rpow, hC.rpow_mul_rpow,
+      show p + -2 * p + p = 0 by ring, hC.rpow_zero] at h
+    exact (CStarAlgebra.norm_le_iff_le_algebraMap _ (Real.rpow_nonneg hc p)
+      (hpsd (hC.rpow_isHermitian p) (nonneg_iff_posSemidef.mp CFC.rpow_nonneg))).mpr
+        (by simpa only [Algebra.algebraMap_eq_smul_one] using h)
+  -- Both sides are continuous on the positive semidefinite cone, so shift `B` by `ε > 0`.
+  have hshift : Filter.Tendsto (fun ε : ℝ ↦ B + ε • (1 : Matrix n n ℂ)) (𝓝[>] 0)
+      (𝓝[{M | M.PosSemidef}] B) :=
+    tendsto_nhdsWithin_iff.mpr
+      ⟨((by fun_prop : Continuous fun ε : ℝ ↦ B + ε • (1 : Matrix n n ℂ)).tendsto' 0 _
+        (by simp)).mono_left nhdsWithin_le_nhds,
+      Filter.eventually_of_mem self_mem_nhdsWithin fun ε hε ↦
+        (hB.add_smul_one_posDef hε).posSemidef⟩
+  have hBp := (continuousOn_rpow_posSemidef hp0.le B hB).tendsto.comp hshift
+  have hB1 := hshift.mono_right nhdsWithin_le_nhds
+  refine le_of_tendsto_of_tendsto ((hBp.mul_const (A ^ p)).mul hBp).norm
+    (((hB1.mul_const A).mul hB1).norm.rpow_const (Or.inr hp0.le)) ?_
+  filter_upwards [self_mem_nhdsWithin] with ε hε using hpd (hB.add_smul_one_posDef hε)
 
 private lemma l2_opNorm_compoundMatrix_rpow_conj_le {A B : Matrix (Fin d) (Fin d) ℂ}
     (hA : A.PosSemidef) (hB : B.PosSemidef) {p : ℝ} (hp : 1 ≤ p) (k : ℕ) :
@@ -646,27 +454,18 @@ private lemma l2_opNorm_compoundMatrix_rpow_conj_le {A B : Matrix (Fin d) (Fin d
     simpa [hB.isHermitian.eq] using hA.conjTranspose_mul_mul_same B
   have hBpApBp : (B ^ p * A ^ p * B ^ p).PosSemidef := by
     simpa [hBp.isHermitian.eq] using hAp.conjTranspose_mul_mul_same (B ^ p)
-  have hrpow_inv (M : Matrix (Fin d) (Fin d) ℂ) (hM : M.PosSemidef) :
-      (M ^ p) ^ p⁻¹ = M := by
-    have hMp : (M ^ p).PosSemidef := nonneg_iff_posSemidef.mp CFC.rpow_nonneg
-    rw [CFC.rpow_eq_cfc_real hMp.nonneg, CFC.rpow_eq_cfc_real hM.nonneg,
-      ← cfc_comp' (fun x : ℝ ↦ x ^ p⁻¹) (fun x : ℝ ↦ x ^ p) M
-        ((M.finite_real_spectrum.image _).continuousOn _)
-        (M.finite_real_spectrum.continuousOn _) hM.isHermitian.isSelfAdjoint]
-    have h1 : cfc (fun x : ℝ ↦ (x ^ p) ^ p⁻¹) M = cfc (fun x : ℝ ↦ x) M := by
-      refine cfc_congr fun x hx ↦ ?_
-      rw [← Real.rpow_mul (spectrum_nonneg_of_nonneg hM.nonneg hx), mul_inv_cancel₀ hp0.ne',
-        Real.rpow_one]
-    rw [h1, show (fun x : ℝ ↦ x) = id from rfl, cfc_id ℝ M hM.isHermitian.isSelfAdjoint]
+  have hrpow_inv (M : Matrix (Fin d) (Fin d) ℂ) (hM : M.PosSemidef) : (M ^ p) ^ p⁻¹ = M := by
+    rw [CFC.rpow_rpow_of_exponent_nonneg _ _ _ hp0.le hq0.le hM.nonneg, mul_inv_cancel₀ hp0.ne',
+      CFC.rpow_one _ hM.nonneg]
   have hstep := l2_opNorm_conj_rpow_le (compoundMatrix_posSemidef k hAp)
     (compoundMatrix_posSemidef k hBp) hq0 hq1
   rw [← compoundMatrix_rpow k hAp p⁻¹, ← compoundMatrix_rpow k hBp p⁻¹,
     hrpow_inv A hA, hrpow_inv B hB, ← compoundMatrix_mul, ← compoundMatrix_mul,
     ← compoundMatrix_mul, ← compoundMatrix_mul, ← compoundMatrix_rpow k hBpApBp p⁻¹,
     compoundMatrix_rpow k hBpApBp p⁻¹,
-    posSemidef_l2_opNorm_rpow (compoundMatrix_posSemidef k hBpApBp) hq0] at hstep
+    CFC.norm_rpow _ hq0 (compoundMatrix_posSemidef k hBpApBp).nonneg] at hstep
   rw [compoundMatrix_rpow k hBAB p,
-    posSemidef_l2_opNorm_rpow (compoundMatrix_posSemidef k hBAB) hp0]
+    CFC.norm_rpow _ hp0 (compoundMatrix_posSemidef k hBAB).nonneg]
   calc ‖compoundMatrix k (B * A * B)‖ ^ p
       ≤ (‖compoundMatrix k (B ^ p * A ^ p * B ^ p)‖ ^ p⁻¹) ^ p :=
         Real.rpow_le_rpow (norm_nonneg _) hstep hp0.le
@@ -701,13 +500,13 @@ theorem IsUnitarilyInvariantNorm.rpow_conj_le_conj_rpow
 
 private lemma posSemidef_rpow_two {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.PosSemidef) :
     M ^ (2 : ℝ) = M * M := by
-  rw [CFC.rpow_eq_cfc_real hM.nonneg]
-  have h1 : cfc (fun x : ℝ ↦ x ^ (2 : ℝ)) M = cfc (fun x : ℝ ↦ x * x) M := by
-    refine cfc_congr fun x _ ↦ ?_
-    rw [Real.rpow_two, sq]
-  rw [h1, cfc_mul (fun x : ℝ ↦ x) (fun x : ℝ ↦ x) M (M.finite_real_spectrum.continuousOn _)
-    (M.finite_real_spectrum.continuousOn _),
-    show (fun x : ℝ ↦ x) = id from rfl, cfc_id ℝ M hM.isHermitian.isSelfAdjoint]
+  rw [← pow_two, ← CFC.rpow_natCast M 2 hM.nonneg, Nat.cast_ofNat]
+
+private lemma posSemidef_rpow_two_rpow {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.PosSemidef)
+    {p : ℝ} (hp : 0 ≤ p) : (M ^ (2 : ℝ)) ^ p = M ^ p * M ^ p := by
+  rw [CFC.rpow_rpow_of_exponent_nonneg _ _ _ zero_le_two hp hM.nonneg, mul_comm,
+    ← CFC.rpow_rpow_of_exponent_nonneg _ _ _ hp zero_le_two hM.nonneg,
+    posSemidef_rpow_two (nonneg_iff_posSemidef.mp CFC.rpow_nonneg)]
 
 private lemma l2_opNorm_compoundMatrix_abs_rpow_sq {A B : Matrix (Fin d) (Fin d) ℂ}
     (hA : A.PosSemidef) (hB : B.PosSemidef) {p : ℝ} (hp : 0 < p) (k : ℕ) :
@@ -715,42 +514,14 @@ private lemma l2_opNorm_compoundMatrix_abs_rpow_sq {A B : Matrix (Fin d) (Fin d)
       ‖compoundMatrix k ((A * B ^ (2 : ℝ) * A) ^ p)‖ ∧
     ‖compoundMatrix k (B ^ p * A ^ p)‖ ^ 2 =
       ‖compoundMatrix k (A ^ p * (B ^ (2 : ℝ)) ^ p * A ^ p)‖ := by
-  have hB2 : (B ^ (2 : ℝ)).PosSemidef := nonneg_iff_posSemidef.mp CFC.rpow_nonneg
   have hBA_sq : (B * A)ᴴ * (B * A) = A * B ^ (2 : ℝ) * A := by
     rw [conjTranspose_mul, hA.isHermitian.eq, hB.isHermitian.eq, posSemidef_rpow_two hB]
     simp only [Matrix.mul_assoc]
   have hAbs_sq : CFC.abs (B * A) ^ p * CFC.abs (B * A) ^ p = (A * B ^ (2 : ℝ) * A) ^ p := by
     have hAbs : (CFC.abs (B * A)).PosSemidef := abs_posSemidef (B * A)
-    have hAbs2 : (CFC.abs (B * A) ^ (2 : ℝ)).PosSemidef := nonneg_iff_posSemidef.mp CFC.rpow_nonneg
-    have h1 : CFC.abs (B * A) ^ p * CFC.abs (B * A) ^ p = CFC.abs (B * A) ^ (2 * p) := by
-      rw [CFC.rpow_eq_cfc_real hAbs.nonneg, CFC.rpow_eq_cfc_real hAbs.nonneg,
-        ← cfc_mul _ _ _ ((CFC.abs (B * A)).finite_real_spectrum.continuousOn _)
-          ((CFC.abs (B * A)).finite_real_spectrum.continuousOn _)]
-      refine cfc_congr fun x hx ↦ ?_
-      rw [← Real.rpow_add_of_nonneg (spectrum_nonneg_of_nonneg hAbs.nonneg hx) hp.le hp.le,
-        two_mul]
-    rw [h1]
-    have h2 : A * B ^ (2 : ℝ) * A = CFC.abs (B * A) ^ (2 : ℝ) := by
-      rw [← hBA_sq, posSemidef_rpow_two hAbs, CFC.abs, star_eq_conjTranspose,
-        CFC.sqrt_mul_sqrt_self _ (posSemidef_conjTranspose_mul_self _).nonneg]
-    rw [h2, CFC.rpow_eq_cfc_real hAbs2.nonneg, CFC.rpow_eq_cfc_real hAbs.nonneg,
-      CFC.rpow_eq_cfc_real hAbs.nonneg,
-      ← cfc_comp' (fun x : ℝ ↦ x ^ p) (fun x : ℝ ↦ x ^ (2 : ℝ)) (CFC.abs (B * A))
-        (((CFC.abs (B * A)).finite_real_spectrum.image _).continuousOn _)
-        ((CFC.abs (B * A)).finite_real_spectrum.continuousOn _) hAbs.isHermitian.isSelfAdjoint]
-    refine cfc_congr fun x hx ↦ ?_
-    rw [← Real.rpow_mul (spectrum_nonneg_of_nonneg hAbs.nonneg hx)]
-  have hBp2 : (B ^ (2 : ℝ)) ^ p = B ^ p * B ^ p := by
-    rw [CFC.rpow_eq_cfc_real hB2.nonneg, CFC.rpow_eq_cfc_real hB.nonneg,
-      CFC.rpow_eq_cfc_real hB.nonneg,
-      ← cfc_comp' (fun x : ℝ ↦ x ^ p) (fun x : ℝ ↦ x ^ (2 : ℝ)) B
-        ((B.finite_real_spectrum.image _).continuousOn _)
-        (B.finite_real_spectrum.continuousOn _) hB.isHermitian.isSelfAdjoint,
-      ← cfc_mul _ _ B (B.finite_real_spectrum.continuousOn _)
-        (B.finite_real_spectrum.continuousOn _)]
-    refine cfc_congr fun x hx ↦ ?_
-    have hx0 := spectrum_nonneg_of_nonneg hB.nonneg hx
-    rw [← Real.rpow_mul hx0, ← Real.rpow_add_of_nonneg hx0 hp.le hp.le, two_mul]
+    rw [← posSemidef_rpow_two_rpow hAbs hp.le, ← hBA_sq, posSemidef_rpow_two hAbs, CFC.abs,
+      star_eq_conjTranspose, CFC.sqrt_mul_sqrt_self _ (posSemidef_conjTranspose_mul_self _).nonneg]
+  have hBp2 : (B ^ (2 : ℝ)) ^ p = B ^ p * B ^ p := posSemidef_rpow_two_rpow hB hp.le
   constructor
   · have hH : (CFC.abs (B * A) ^ p).IsHermitian :=
       (nonneg_iff_posSemidef.mp CFC.rpow_nonneg : (CFC.abs (B * A) ^ p).PosSemidef).isHermitian
