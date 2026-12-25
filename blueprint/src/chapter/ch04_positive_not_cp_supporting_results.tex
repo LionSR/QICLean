@@ -1,19 +1,13 @@
 \section{Supporting results on positive maps}
 \label{ch:positive_not_cp_supporting_results}
-This section proves the positive-filter identities used in trace
-normalization, the Schmidt-rank linear algebra behind the maximal-overlap
-theorem, the extremal projection bounds in Ky Fan's maximum principle, the
-right-tensor identities behind the Choi-compression criteria, and the
-elementary closure properties of $k$-positive maps earlier in this chapter.
-The final sections give the convex geometry of Schmidt-number sets and the
-Choi trace pairing used for entanglement detection.
+These are the results on positive filters, Schmidt rank, Ky Fan's maximum
+principle, Choi compressions, closure of the $k$-positive cones, and
+Schmidt-number sets that the preceding sections use.
 
 \section{Positive filters and trace normalization}
 
-This section proves the normalization and invertibility steps used in
-Lemma~\ref{lem:making_positive_maps_trace_preserving}. Here $T^*$ denotes the
-adjoint for the trace pairing, $\Id$ is the identity matrix, and $A^{-1/2}$
-denotes the inverse of the positive square root of a positive definite matrix.
+Here $T^*$ is the adjoint for the trace pairing, and $A^{-1/2}$ the inverse of
+the positive square root of a positive definite matrix.
 
 \begin{lemma}[Trace-normalization criterion, trace-preservation component]
     \label{lem:trace_normalization_criterion_trace}
@@ -30,7 +24,7 @@ denotes the inverse of the positive square root of a positive definite matrix.
 \end{lemma}
 
 \begin{proof}\leanok
-    Expanding with the trace-pairing adjoint gives
+    By the trace pairing and cyclicity,
     \begin{align}
         \tr\!(T(X\rho X^\dagger))
          & =\tr\!(X\rho X^\dagger T^*(\Id))
@@ -54,22 +48,14 @@ denotes the inverse of the positive square root of a positive definite matrix.
 
     This is the algebraic trace-normalization step in the proof of
     \cite[Chapter~3, Lemma ``Making positive maps trace preserving'']
-    {Wolf2012Quantum}. The inverse-square-root choice is recorded in the
-    next theorem.
+{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
-    By Lemma~\ref{lem:mpdo_single_kraus_map_cp},
-    $X\rho X^\dagger$ is completely positive, hence positive whenever $\rho$ is positive; positivity
-    of $T$ therefore makes the filtered map positive. For trace preservation, the
-    trace-pairing adjoint identity and cyclicity of the trace give
-    \begin{align}
-        \tr\!(T(X\rho X^\dagger))
-         & =\tr\!(T^*(\Id)X\rho X^\dagger)
-        =\tr\!(X^\dagger T^*(\Id)X\rho)
-        =\tr(\rho).
-        \notag
-    \end{align}
+    The map $\rho\mapsto X\rho X^\dagger$ is completely positive by
+    Lemma~\ref{lem:mpdo_single_kraus_map_cp}, so its composition with the positive
+    map $T$ is positive. It preserves the trace by
+    Lemma~\ref{lem:trace_normalization_criterion_trace}.
 \end{proof}
 
 \begin{lemma}[Normalizing conjugation by inverse square root]
@@ -118,31 +104,20 @@ denotes the inverse of the positive square root of a positive definite matrix.
 \end{theorem}
 
 \begin{proof}\leanok
-    Let $S=(T^*(\Id))^{1/2}$. Since $T^*(\Id)$ is positive definite, $S$ is
-    invertible and self-adjoint, and $S^2=T^*(\Id)$. For $X=S^{-1}$,
-    \begin{align}
-        X^\dagger T^*(\Id)X
-         & =S^{-1}S^2S^{-1}=\Id.
-        \notag
-    \end{align}
+    Lemma~\ref{lem:conj_inv_sqrt_normalizes} for $A=T^*(\Id)$ gives
+    $X^\dagger T^*(\Id)X=\Id$, and
     Theorem~\ref{thm:filtered_trace_normalization_criterion} applies.
 \end{proof}
-
-Consequently, the inverse-square-root filter used in
-Lemma~\ref{lem:making_positive_maps_trace_preserving} is invertible and
-satisfies the required normalization identity.
 
 
 \section{Schmidt-rank factorization and spectral expansions}
 \label{sec:app_positive_not_cp_schmidt_rank}
 
-This section supplies the bounded-rank factorizations and spectral identities
-used in Theorems~\ref{thm:maximal_overlap_schmidt_rank},
+The Schmidt rank of a bipartite vector is the rank of its coefficient matrix. The
+factorizations and spectral identities below enter
+Theorems~\ref{thm:maximal_overlap_schmidt_rank},
 \ref{thm:spectral_lower_bound_schmidt_rank}, and
-\ref{thm:spectral_upper_bound_schmidt_rank}. The coefficient matrix of a
-bipartite vector identifies Schmidt rank with ordinary matrix rank; reduced
-densities and eigenbasis expansions then express the relevant overlaps and
-quadratic forms.
+\ref{thm:spectral_upper_bound_schmidt_rank}.
 
 \begin{lemma}[Monotonicity of bounded Schmidt rank]\label{lem:schmidt_rank_mono}
     \lean{Matrix.HasSchmidtRankLE.mono}
@@ -153,8 +128,7 @@ quadratic forms.
 
 \begin{proof}
     \leanok
-    The hypothesis gives $\SR(\psi)\le k$, and transitivity with $k\le l$
-    gives $\SR(\psi)\le l$.
+    Transitivity of $\le$.
 \end{proof}
 
 \begin{lemma}[Rank factorization through a coordinate space]
@@ -168,9 +142,8 @@ quadratic forms.
 \begin{proof}
     \leanok
     The range of the linear map represented by $A$ has dimension at most $k$.
-    Embed this range into $\C^k$, compose with the range map, and then map
-    back to the ambient codomain. The corresponding matrices give the desired
-    factorization.
+    Embed this range into $\C^k$: $C$ is $A$ followed by the embedding, and $B$
+    maps the embedded range back to $\C^m$.
 \end{proof}
 
 \begin{tntensors}
@@ -188,8 +161,7 @@ quadratic forms.
 
 \begin{proof}
     \leanok
-    Draw $\phi_i$ as $C_i$ with its right leg bent upwards. The partial trace
-    over the second factor joins this leg to the one of $C_i^\dagger$:
+    With the right leg of $C_i$ bent upwards,
     \begin{tnmath}
         \[ \tr_2\ketbra{\phi_i}{\phi_i} = \tn[trace=y_2]{ C_i & | \\ \cup & \\ \cap & \\ C_i^\dagger & | } = \tn{ C_i \\ C_i^\dagger } = C_iC_i^\dagger . \]
     \end{tnmath}
@@ -205,8 +177,7 @@ quadratic forms.
 
 \begin{proof}
     \leanok
-    By the coefficient-matrix form, $\rho_i=C_iC_i^\dagger$, which is positive
-    semidefinite for any matrix $C_i$.
+    $\rho_i=C_iC_i^\dagger$.
 \end{proof}
 
 \begin{lemma}[Eigenbasis Rayleigh expansion]
@@ -251,14 +222,11 @@ quadratic forms.
     where the last equality follows because $U$ is unitary.
 \end{proof}
 
-The factorization lemma gives coordinate representatives for bounded Schmidt
-rank, while the reduced-density and eigenbasis identities provide the
-Frobenius, Rayleigh, and Parseval formulas used in the main spectral bounds.
 
 \section{Ky Fan's maximum principle}
 \label{sec:app_positive_not_cp_ky_fan}
 
-This section proves attainment and the matching upper bound used in
+Attainment and the matching upper bound together give
 Theorem~\ref{thm:ky_fan_maximum_principle}. For Hermitian $A$, write $S_k(A)$
 for the sum introduced in Definition~\ref{def:ky_fan_norm}.
 
@@ -318,8 +286,7 @@ for the sum introduced in Definition~\ref{def:ky_fan_norm}.
 
 \begin{proof}\leanok
     \uses{thm:leading_eigenprojection}
-    Take the projection $P=P_k$ from Theorem~\ref{thm:leading_eigenprojection}.
-    Its rank and captured trace give the assertion.
+    Take $P=P_k$ from Theorem~\ref{thm:leading_eigenprojection}.
 \end{proof}
 
 \begin{theorem}[Upper bound for the largest-eigenvalue sum]
@@ -348,16 +315,11 @@ for the sum introduced in Definition~\ref{def:ky_fan_norm}.
     for $i>k$ they are dominated by $c$ while $w_i\ge0$.
 \end{proof}
 
-Together, Theorems~\ref{thm:ky_fan_achievability} and
-\ref{thm:ky_fan_upper_bound} prove Theorem~\ref{thm:ky_fan_maximum_principle},
-which supplies the projection estimate in the maximal-overlap theorem.
 
 \section{Right-tensor identities and Choi compressions}
 \label{sec:app_positive_not_cp_choi_compression}
 
-This section proves the matrix identities and rank parametrizations used in
-the Schmidt-rank Choi criterion, the rectangular compression criterion, and
-the rank-$k$ projection criterion. Throughout, $R_X$ and $C_T(X)$ are the
+Throughout, $R_X$ and $C_T(X)$ are the
 right-tensor factor and Choi compression of
 Definitions~\ref{def:choi_right_tensor_factor}
 and~\ref{def:choi_right_compression}. Here
@@ -373,29 +335,25 @@ $\C^{d'}\otimes\C^k$.
     \tndeclare{E}{gate, green}
     \tndeclare{\eta}{state, green, wide=2}
     \tndeclare{P}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{\rho}{gate, green, wide=2}
 \end{tntensors}
 \begin{theorem}[Right tensor sandwich formula]
     \label{thm:choi_right_tensor_sandwich}
     \lean{ChoiJamiolkowski.rightTensorMatrix_mul_choiMatrix_mul_conjTranspose_rectangular}
     \leanok
     \uses{def:choi_right_compression, def:choi_right_tensor_factor}
-    If $\tau$ is the Choi matrix of $T$, then
-    \begin{align}
-        R_X\tau R_X^\dagger
-         & =C_T(X),
-        \label{eq:schwarz_right_tensor_sandwich}
-    \end{align}
-    where $C_T(X)$ is the right-factor Choi compression by $X$.
+    If $\tau$ is the Choi matrix of $T$ and $C_T(X)$ its right-factor
+    compression by $X$, then
+    \begin{tnmath}
+        \begin{equation} R_X\tau R_X^\dagger = \tn[up={i,p}, down={j,q}]{ | & X^{\mathsf T} \\ \tau & \\ | & \bar X } = C_T(X) . \label{eq:schwarz_right_tensor_sandwich} \end{equation}
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
     \leanok
-    The matrix $R_X$ is $X^{\mathsf T}$ on the second factor, by
-    (\ref{eq:schwarz_right_tensor_factor}), and $R_X^\dagger$ is $\bar X$:
-    \begin{tnmath}
-        \[ R_X\tau R_X^\dagger = \tn[up={i,p}, down={j,q}]{ | & X^{\mathsf T} \\ \tau & \\ | & \bar X } , \]
-    \end{tnmath}
-    which is (\ref{eq:schwarz_right_choi_compression}).
+    By (\ref{eq:schwarz_right_tensor_factor}), $R_X=\Id\otimes X^{\mathsf T}$ and
+    $R_X^\dagger=\Id\otimes\bar X$. The picture is
+    (\ref{eq:schwarz_right_choi_compression}).
 \end{proof}
 
 \begin{lemma}[Compressed maximally entangled vectors have bounded Schmidt rank]
@@ -415,8 +373,7 @@ $\C^{d'}\otimes\C^k$.
 
 \begin{proof}
     \leanok
-    The coefficient matrix of $\psi_X$ is a scalar multiple of $X$. Therefore
-    its rank is bounded by the number of columns, which is $k$.
+    The coefficient matrix of $\psi_X$ is a multiple of $X$, which has $k$ columns.
 \end{proof}
 
 \begin{theorem}[Rank of a compressed maximally entangled vector]
@@ -431,9 +388,7 @@ $\C^{d'}\otimes\C^k$.
 
 \begin{proof}
     \leanok
-    The coefficient matrix of $\psi_X$ is $d^{-1/2}X$. Since $d>0$, the
-    scalar $d^{-1/2}$ is nonzero, and multiplication by this scalar preserves
-    rank.
+    The coefficient matrix of $\psi_X$ is $d^{-1/2}X$ with $d^{-1/2}\ne0$.
 \end{proof}
 
 \begin{theorem}[Rectangular representative with exact Schmidt rank]
@@ -457,10 +412,8 @@ $\C^{d'}\otimes\C^k$.
 
 \begin{proof}
     \leanok
-    Take $X_{i,p}=d^{1/2}\psi_{(i,p)}$. Since $d>0$, this gives
-    $d^{-1/2}X_{i,p}=\psi_{(i,p)}$. The rank identity follows from
-    Theorem~\ref{thm:compressed_omega_schmidt_rank_eq_rank}. The bounded-rank
-    statement follows by comparison with the assumed Schmidt-rank bound.
+    Take $X_{i,p}=d^{1/2}\psi_{(i,p)}$. The rank identity is
+    Theorem~\ref{thm:compressed_omega_schmidt_rank_eq_rank}.
 \end{proof}
 
 \begin{lemma}[Square parametrization of bounded Schmidt rank]
@@ -478,9 +431,7 @@ $\C^{d'}\otimes\C^k$.
     \leanok
     The forward direction is the bounded-rank part of
     Theorem~\ref{thm:schmidt_rank_exact_parametrization}. Conversely,
-    if $\psi_{(i,j)}=d^{-1/2}X_{i,j}$, then
-    $C_\psi=d^{-1/2}X$, so $\rank(C_\psi)=\rank(X)$ because multiplication
-    by a nonzero scalar preserves rank.
+    $C_\psi=d^{-1/2}X$ has the rank of $X$.
 \end{proof}
 
 \begin{lemma}[Schmidt rank under the adjoint right tensor factor]
@@ -496,13 +447,11 @@ $\C^{d'}\otimes\C^k$.
 
 \begin{proof}
     \leanok
-    If $\eta$ is read as a $d'\times k$ coefficient matrix $E$, then the
-    coefficient matrix of $R_X^\dagger\eta$ is $EX^\dagger$:
+    Let $E$ be the $d'\times k$ coefficient matrix of $\eta$. Then
     \begin{tnmath}
         \[ R_X^\dagger\eta = \tn{ | & \bar X \\ \eta & } = \tn{ E & \bar X \\ \cup & } = \tn{ EX^\dagger : gate, green & | \\ \cup & } . \]
     \end{tnmath}
-    Therefore
-    $\rank(EX^\dagger)\le\rank(X^\dagger)=\rank(X)\le k$.
+    and $\rank(EX^\dagger)\le\rank X\le k$.
 \end{proof}
 
 \begin{lemma}[Right-tensor representatives of bounded Schmidt rank]
@@ -520,10 +469,10 @@ $\C^{d'}\otimes\C^k$.
 \begin{proof}
     \leanok
     Let $C_\psi$ be the coefficient matrix of $\psi$. The rank assumption
-    gives a factorization $C_\psi=BC$ through $\C^k$. Taking
-    $X=C^\dagger$ and reading $B$ as the coefficient matrix of $\eta$ gives
-    the required identity, because the coefficient matrix of
-    $R_X^\dagger\eta$ is $BX^\dagger=BC$.
+    gives a factorization $C_\psi=BC$ through $\C^k$
+    (Lemma~\ref{lem:matrix_rank_factorization_coordinate}). Take $X=C^\dagger$ and
+    let $\eta$ have the coefficient matrix $B$; that of $R_X^\dagger\eta$ is
+    $BX^\dagger=BC$.
 \end{proof}
 
 \begin{theorem}[Quadratic form of a right Choi compression]
@@ -544,12 +493,7 @@ $\C^{d'}\otimes\C^k$.
 
 \begin{proof}
     \leanok
-    Substituting (\ref{eq:schwarz_right_tensor_sandwich}) gives
-    \begin{align}
-        \langle\eta,R_X\tau_T R_X^\dagger\eta\rangle
-         & =\langle R_X^\dagger\eta,\tau_T R_X^\dagger\eta\rangle.
-        \notag
-    \end{align}
+    Substitute (\ref{eq:schwarz_right_tensor_sandwich}).
 \end{proof}
 
 \begin{lemma}[Rank-one ampliation as Choi compression]
@@ -565,13 +509,11 @@ $\C^{d'}\otimes\C^k$.
 
 \begin{proof}
     \leanok
-    The matrix $X^{\mathsf T}$ stands on the second factor and $T$ acts on the
-    first, so they do not meet. With $T(Y)=\sum_xK_xYL_x$,
+    Write $T(Y)=\sum_xK_xYL_x$. As $X^{\mathsf T}$ and $T$ act on different
+    factors, $d\,(T\otimes\id_k)(\ketbra{\psi}{\psi})$ is
     \begin{tnmath}
-        \[ \tn{ K : left=@x & | \\ | & X^{\mathsf T} \\ \cup & \\ \cap & \\ | & \bar X \\ L : gate, gray, left=@x & | } = \tn{ | & X^{\mathsf T} \\ K : left=@x & | \\ \cup & \\ \cap & \\ L : gate, gray, left=@x & | \\ | & \bar X } = d\; \tn{ | & X^{\mathsf T} \\ \tau & \\ | & \bar X } . \]
+        \[ \tn{ K : left=@x & | \\ | & X^{\mathsf T} \\ \cup & \\ \cap & \\ | & \bar X \\ L : gate, gray, left=@x & | } = \tn{ | & X^{\mathsf T} \\ K : left=@x & | \\ \cup & \\ \cap & \\ L : gate, gray, left=@x & | \\ | & \bar X } = d\; \tn{ | & X^{\mathsf T} \\ \tau & \\ | & \bar X } = d\,C_T(X) . \]
     \end{tnmath}
-    On the left $T$ is applied to $d\,\ketbra{\psi}{\psi}$, and on the right stands
-    $d$ times the compression by $X$.
 \end{proof}
 
 \begin{lemma}[Right-tensor multiplication]
@@ -585,7 +527,7 @@ $\C^{d'}\otimes\C^k$.
 
 \begin{proof}
     \leanok
-    Both act on the second factor only:
+    On the second factor,
     \begin{tnmath}
         \[ R_XR_P = \tn{ | & X^{\mathsf T} \\ | & P^{\mathsf T} : gate, violet } = \Id\otimes(PX)^{\mathsf T} = R_{PX} . \]
     \end{tnmath}
@@ -605,16 +547,14 @@ $\C^{d'}\otimes\C^k$.
 \begin{proof}
     \leanok
     Since $PX=X$, Lemma~\ref{lem:right_tensor_multiplication} gives
-    $R_XR_P=R_X$. Therefore
+    $R_XR_P=R_X$, so
     \begin{align}
         R_X\tau R_X^\dagger
-         & =R_X(R_P\tau R_P^\dagger)R_X^\dagger,
-        \label{eq:schwarz_fixed_rectangular_compression}
+         & =R_X(R_P\tau R_P^\dagger)R_X^\dagger\ge0,
+        \notag
     \end{align}
-    which is positive because positive semidefiniteness is preserved under
-    compression. The left-hand side of
-    (\ref{eq:schwarz_fixed_rectangular_compression}) is the rectangular
-    compression by (\ref{eq:schwarz_right_tensor_sandwich}).
+    and the left-hand side is the compression by
+    (\ref{eq:schwarz_right_tensor_sandwich}).
 \end{proof}
 
 \begin{lemma}[Rank-$k$ projection fixing a rectangular right factor]
@@ -627,10 +567,8 @@ $\C^{d'}\otimes\C^k$.
 
 \begin{proof}
     \leanok
-    The column space of $X$ has dimension at most $k$. Since $k\le d$, extend
-    this column space to a $k$-dimensional subspace $U\subseteq\C^d$. Let $P$
-    be the orthogonal projection onto $U$. Then $P$ is Hermitian and
-    idempotent, its rank is $\dim U=k$, and it fixes each column of $X$.
+    The column space of $X$ has dimension at most $k\le d$. Let $P$ be the
+    orthogonal projection onto a $k$-dimensional subspace of $\C^d$ containing it.
 \end{proof}
 
 \begin{lemma}[Right-tensor factorization for $VV^\dagger$]
@@ -644,7 +582,7 @@ $\C^{d'}\otimes\C^k$.
 
 \begin{proof}
     \leanok
-    Both act on the second factor only:
+    On the second factor,
     \begin{tnmath}
         \[ R_V^\dagger R_V = \tn{ | & \bar V \\ | & V^{\mathsf T} } = \Id\otimes(VV^\dagger)^{\mathsf T} = R_{VV^\dagger} . \]
     \end{tnmath}
@@ -667,9 +605,8 @@ $\C^{d'}\otimes\C^k$.
 
 \begin{proof}
     \leanok
-    Replace $R_{VV^\dagger}$ by $R_V^\dagger R_V$ using
-    Lemma~\ref{lem:right_tensor_factorization_mul_adjoint} and reassociate the
-    matrix products.
+    $R_{VV^\dagger}=R_V^\dagger R_V$ by
+    Lemma~\ref{lem:right_tensor_factorization_mul_adjoint}.
 \end{proof}
 
 \begin{theorem}[Factorized right projections in the Choi criterion]
@@ -686,12 +623,8 @@ $\C^{d'}\otimes\C^k$.
 
 \begin{proof}
     \leanok
-    By (\ref{eq:schwarz_factorized_choi_sandwich}),
-    $R_{VV^\dagger}\tau R_{VV^\dagger}^\dagger
-        =R_V^\dagger(R_V\tau R_V^\dagger)R_V$.
-    The factor $R_V\tau R_V^\dagger$ is positive by
-    Theorem~\ref{thm:k_positive_right_tensor_choi_sandwiches}, and positive
-    semidefiniteness is preserved under compression by $R_V$.
+    In (\ref{eq:schwarz_factorized_choi_sandwich}) the factor $R_V\tau R_V^\dagger$
+    is positive by Theorem~\ref{thm:k_positive_right_tensor_choi_sandwiches}.
 \end{proof}
 
 \begin{lemma}[Rank-$k$ Hermitian projection factorization]
@@ -704,26 +637,15 @@ $\C^{d'}\otimes\C^k$.
 
 \begin{proof}
     \leanok
-    Regard $P$ as a linear operator on $\C^D$. Hermiticity and idempotence say
-    that this operator is the orthogonal projection onto its range. Choose an
-    orthonormal basis of the range, indexed by $\{0,\ldots,k-1\}$ using the
-    rank hypothesis, and let $V$ be the matrix whose columns are these basis
-    vectors. The standard rank-one expansion of an orthogonal projection gives
-    $P=VV^\dagger$.
+    $P$ is the orthogonal projection onto its range, which has dimension $k$. Let
+    the columns of $V$ be an orthonormal basis of the range.
 \end{proof}
 
-These identities provide the bounded-Schmidt-rank representatives used in
-Theorems~\ref{thm:k_positive_schmidt_rank_choi_expectation}
-and~\ref{thm:schmidt_rank_choi_test_converse}, identify ampliations with Choi
-compressions in Theorem~\ref{thm:k_positive_iff_right_choi_compressions}, and
-supply the projection factorizations in
-Theorem~\ref{thm:rank_k_right_projection_choi_criterion}.
 
 \section{Closure properties of $k$-positive maps}
 \label{sec:app_positive_not_cp_k_positive_closure}
 
-The next results record the monotonicity and elementary convex-cone properties
-used with the positivity hierarchy in Chapter~\ref{ch:positive_not_cp}.
+The $k$-positive maps form closed convex cones that decrease with $k$.
 
 \begin{theorem}[$(k\!+\!1)$-positive implies $k$-positive]
     \label{thm:k_positive_mono_succ}
@@ -750,9 +672,7 @@ used with the positivity hierarchy in Chapter~\ref{ch:positive_not_cp}.
 
 \begin{proof}
     \leanok
-    Repeat the corner-extension and compression argument from dimension $k$
-    to dimension $m$. Equivalently, iterate the preceding theorem $k-m$
-    times.
+    Iterate Theorem~\ref{thm:k_positive_mono_succ} $k-m$ times.
 \end{proof}
 
 \begin{theorem}[Zero map is $k$-positive]
@@ -777,9 +697,8 @@ used with the positivity hierarchy in Chapter~\ref{ch:positive_not_cp}.
 
 \begin{proof}
     \leanok
-    For $X\succeq0$, both $E^{(k)}(X)$ and $F^{(k)}(X)$ are positive
-    semidefinite. Since $(E+F)^{(k)}=E^{(k)}+F^{(k)}$, their sum is positive
-    semidefinite.
+    $(E+F)^{(k)}=E^{(k)}+F^{(k)}$, and sums of positive semidefinite matrices are
+    positive semidefinite.
 \end{proof}
 
 \begin{theorem}[Nonnegative multiples of $k$-positive maps]
@@ -791,8 +710,7 @@ used with the positivity hierarchy in Chapter~\ref{ch:positive_not_cp}.
 
 \begin{proof}
     \leanok
-    Ampliation commutes with scalar multiplication, and a non-negative scalar
-    multiple of a positive semidefinite matrix is positive semidefinite.
+    $(cE)^{(k)}=cE^{(k)}$.
 \end{proof}
 
 \begin{theorem}[Closedness of $k$-positive maps]
@@ -808,15 +726,14 @@ used with the positivity hierarchy in Chapter~\ref{ch:positive_not_cp}.
     Let $E_j\to E$ with every $E_j$ $k$-positive. For each fixed
     $X\succeq0$, continuity of ampliation and evaluation gives
     $E_j^{(k)}(X)\to E^{(k)}(X)$. The positive semidefinite cone is closed, so
-    $E^{(k)}(X)\succeq0$. Since this holds for every positive semidefinite
-    $X$, the limit map $E$ is $k$-positive.
+    $E^{(k)}(X)\succeq0$.
 \end{proof}
 
 \section{Schmidt-number geometry and entanglement witnesses}
 \label{sec:app_positive_not_cp_schmidt_number_geometry}
 
-This section supplies the convexity, compactness, and separation results used
-in the witness criterion of Theorem~\ref{thm:not_has_schmidt_number_le_iff_exists_witness}.
+Convexity and compactness of the Schmidt-number sets give the separating
+hyperplane of Theorem~\ref{thm:not_has_schmidt_number_le_iff_exists_witness}.
 
 \begin{theorem}[Basic properties of bounded Schmidt number]
     \label{thm:has_schmidt_number_le_basic}
@@ -853,10 +770,8 @@ in the witness criterion of Theorem~\ref{thm:not_has_schmidt_number_le_iff_exist
 
 \begin{proof}
     \leanok
-    A convex combination $a x + b y$ with $a,b\ge 0$ is a sum of two non-negatively
-    scaled states of Schmidt number at most $n$, and that bound is preserved under
-    non-negative scaling and under addition; rescaling a vector by a non-negative
-    scalar scales its coefficient matrix and so does not increase the Schmidt rank.
+    The bound is preserved under non-negative scaling and addition
+    (Theorem~\ref{thm:has_schmidt_number_le_basic}).
 \end{proof}
 
 \begin{theorem}[Compactness of the Schmidt-number state set]
@@ -949,8 +864,8 @@ in the witness criterion of Theorem~\ref{thm:not_has_schmidt_number_le_iff_exist
 \section{Entanglement witnesses and Choi trace pairing}
 \label{sec:app_positive_not_cp_witness_choi}
 
-The following results identify witnesses with Choi matrices of $n$-positive
-maps and supply the trace identity used in
+A witness is the Choi matrix of an $n$-positive map, and pairing a state with it
+applies the adjoint map to one half of the state, which is
 Theorem~\ref{thm:exists_isNPositiveMap_detects}.
 
 \begin{theorem}[A witness is the Choi matrix of an $n$-positive map]
@@ -995,19 +910,10 @@ Theorem~\ref{thm:exists_isNPositiveMap_detects}.
 
 \begin{proof}
     \leanok
-    Since $\tau_P=(P\otimes\Id_{d'})(\ket{\Omega_{d'}}\bra{\Omega_{d'}})$, cyclicity
-    of the trace gives
-    $\tr(\tau_P\rho)=\tr(\rho\,(P\otimes\Id_{d'})(\ket{\Omega_{d'}}\bra{\Omega_{d'}}))$.
-    The
-    $\Id$-ampliation of the trace-pairing adjoint is the trace-pairing adjoint of the
-    ampliation, so moving $P$ across the trace pairing replaces
-    $(P\otimes\Id_{d'})$ by $(P^{*}\otimes\Id_{d'})$ acting on $\rho$ and turns the
-    pairing against $\ket{\Omega_{d'}}\bra{\Omega_{d'}}$ into the quadratic form
-    $\bra{\Omega_{d'}} \cdot\,\ket{\Omega_{d'}}$. In both forms the number is
+    Draw $\rho^{\mathsf T}$ with its second factor on the left and its first on the
+    right. Read to the left, $P$ makes the Choi matrix; read to the right, the same
+    tensor is $P^*$ and acts on $\rho$. Both sides are
     \begin{tnmath}
-        \[ \frac1{d'}\; \tn[trace]{ \rho^{\mathsf T} & P \\ & } , \]
+        \[ \tr(\tau_P\,\rho) = \frac1{d'}\; \tn[trace]{ \rho^{\mathsf T} & P \\ & } . \]
     \end{tnmath}
-    with the first factor of $\rho$ on its right and the second on its left.
-    From the right to the left $P$ is the map $P$, and from the left to the right it is
-    $P^*$.
 \end{proof}
