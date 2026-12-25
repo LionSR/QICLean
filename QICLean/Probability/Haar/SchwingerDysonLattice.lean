@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.SchwingerDysonGibbs
+public import QICLean.Analysis.Norm.GroupAverage
 public import QICLean.Probability.Haar.UnitaryHaar
 public import QICLean.Spectral.Eigenvalue.UnitaryLogarithm
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
@@ -148,6 +148,77 @@ theorem eq_gibbs_unitaryLattice (S : polynomialFunctions (linkRep E n))
     (X := fun i ↦ linkGenerator i.1 i.2) (hX := hasDerivAt_linkRep_linkCurve)
     (continuous_linkRep E n) ?_ S ω hω1 R C hR hC hSD
   exact closure_linkCurve
+
+/-! ### Gauge-invariant functionals -/
+
+section Gauge
+
+variable {V : Type*} [Fintype V] (src tgt : E → V)
+
+/-- The gauge transformation `U_e ↦ h_{s(e)}⁻¹ U_e h_{t(e)}` of the links, a right action of the
+gauge group `V → U(N)`. -/
+def gaugeAct (x : E → unitaryGroup n ℂ) (h : V → unitaryGroup n ℂ) : E → unitaryGroup n ℂ :=
+  fun e ↦ (h (src e))⁻¹ * x e * h (tgt e)
+
+omit [Fintype E] [DecidableEq E] [Fintype V] in
+theorem gaugeAct_gaugeAct (x : E → unitaryGroup n ℂ) (h h' : V → unitaryGroup n ℂ) :
+    gaugeAct src tgt (gaugeAct src tgt x h') h = gaugeAct src tgt x (h' * h) := by
+  funext e; simp only [gaugeAct, Pi.mul_apply, _root_.mul_inv_rev]; group
+
+omit [Fintype E] [DecidableEq E] [Fintype V] in
+theorem continuous_gaugeAct (x : E → unitaryGroup n ℂ) : Continuous (gaugeAct src tgt x) :=
+  continuous_pi fun e ↦ ((continuous_apply (src e)).inv.mul continuous_const).mul
+    (continuous_apply (tgt e))
+
+omit [Fintype V] in
+theorem linkRep_gaugeAct (x : E → unitaryGroup n ℂ) (h : V → unitaryGroup n ℂ) :
+    linkRep E n (gaugeAct src tgt x h) =
+      blockDiagonal (fun e ↦ ((h (src e))⁻¹ : unitaryGroup n ℂ).val) * linkRep E n x *
+        blockDiagonal (fun e ↦ (h (tgt e)).val) := by
+  simp only [linkRep_apply, ← blockDiagonal_mul]
+  rfl
+
+/-- **The gauge average**, the conditional expectation of the polynomial functions of the links
+onto the gauge-invariant ones. -/
+noncomputable def gaugeExpectation :
+    polynomialFunctions (linkRep E n) →ₗ[ℂ]
+      GroupAverage.invariants (linkRep E n) (gaugeAct src tgt) :=
+  GroupAverage.conditionalExpectation (Measure.pi fun _ : V ↦ unitaryHaar n)
+    (continuous_linkRep E n) (continuous_gaugeAct src tgt) (gaugeAct_gaugeAct src tgt)
+    _ _ (linkRep_gaugeAct src tgt)
+
+/-- **Gauge-invariant bounded solutions of the gauge-averaged Schwinger–Dyson equations of a
+`U(N)` lattice gauge field on a finite lattice are Gibbs states.** The functional `ω` is defined
+on the gauge-invariant polynomial functions only, as in the lattice bootstrap
+(arXiv:2404.16925, Sec. 2), and satisfies the Schwinger–Dyson equations averaged over gauge
+transformations, `ω (P (D g + g D S)) = 0` for every link variation `D` and every polynomial
+function `g`. Identifying the span of these equations with that of the loop equations of the
+source uses the first fundamental theorem of invariant theory; that step is on paper
+(`docs/conjectures/lattice_bootstrap.md`). -/
+theorem eq_gibbs_unitaryLattice_gaugeInvariant (S : polynomialFunctions (linkRep E n))
+    (hS : S ∈ GroupAverage.invariants (linkRep E n) (gaugeAct src tgt))
+    (ω : GroupAverage.invariants (linkRep E n) (gaugeAct src tgt) →ₗ[ℂ] ℂ) (hω1 : ω 1 = 1)
+    (R : ℝ) (C : GroupAverage.invariants (linkRep E n) (gaugeAct src tgt) → ℝ) (hR : 0 ≤ R)
+    (hC : ∀ f k, ‖ω (f * ⟨S, hS⟩ ^ k)‖ ≤ C f * R ^ k)
+    (hSD : ∀ i g, ω (gaugeExpectation src tgt (linkDerivation i g + g * linkDerivation i S)) = 0) :
+    ∫ x, Complex.exp ((S : (E → unitaryGroup n ℂ) → ℂ) x)
+        ∂(Measure.pi fun _ ↦ unitaryHaar n) ≠ 0 ∧
+      ∀ f : GroupAverage.invariants (linkRep E n) (gaugeAct src tgt),
+      ω f = (∫ x, ((f : polynomialFunctions (linkRep E n)) : (E → unitaryGroup n ℂ) → ℂ) x *
+          Complex.exp ((S : _ → ℂ) x) ∂(Measure.pi fun _ ↦ unitaryHaar n)) /
+        ∫ x, Complex.exp ((S : (E → unitaryGroup n ℂ) → ℂ) x)
+          ∂(Measure.pi fun _ ↦ unitaryHaar n) := by
+  refine eq_gibbs_of_conditionalExpectation (ρ := linkRep E n)
+    (Measure.pi fun _ : E ↦ unitaryHaar n)
+    (ι := E × {X : Matrix n n ℂ // Xᴴ = -X})
+    (γ := fun i ↦ linkCurve i.1 i.2) (hγ := fun i ↦ linkCurve_add i.1 i.2)
+    (X := fun i ↦ linkGenerator i.1 i.2) (hX := hasDerivAt_linkRep_linkCurve)
+    (continuous_linkRep E n) ?_ _ (gaugeExpectation src tgt)
+    (GroupAverage.conditionalExpectation_of_mem _ _ _ _ _ _ _)
+    (GroupAverage.conditionalExpectation_mul _ _ _ _ _ _ _) S hS ω hω1 R C hR hC hSD
+  exact closure_linkCurve
+
+end Gauge
 
 /-! ### `SU(N)` links -/
 

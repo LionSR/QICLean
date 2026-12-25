@@ -239,8 +239,23 @@ volume.
     file), with traceless skew-Hermitian `X`. The compact-group and Haar instances for `SU(N)`
     are in `QICLean/Probability/Haar/UnitaryHaar.lean`; `det e^X = e^{tr X}` for skew-Hermitian
     `X` is `Matrix.det_exp_of_conjTranspose_eq_neg`.
+  * **Gauge-invariant functionals, `U(N)` links:**
+    `SchwingerDyson.eq_gibbs_unitaryLattice_gaugeInvariant` (same file). Here `ω` is defined only
+    on the gauge-invariant polynomial functions, with `‖ω(f S^k)‖ ≤ C_f R^k`. It satisfies the
+    Schwinger–Dyson equations averaged over gauge transformations,
+    `ω(P(D g + g DS)) = 0` for every link variation `D` and polynomial function `g`. The
+    conclusion is that `ω` is the Gibbs state on the invariant functions.
+    * The gauge average `P` is a conditional expectation:
+      `GroupAverage.conditionalExpectation`, `QICLean/Analysis/Norm/GroupAverage.lean`.
+    * It is defined for any compact group acting by `ρ(x·h) = M₁(h) ρ(x) M₂(h)`.
+    * The abstract step is `SchwingerDyson.eq_gibbs_of_conditionalExpectation`.
 * Not yet formalized:
-  * The gauge-averaged hierarchy: functionals on Wilson loops only.
+  * The identification of the span of the averaged equations `ω(P(Dg + gDS)) = 0`, for `g`
+    with gauge-covariant structure, with the span of the loop equations of the source. This is
+    the first fundamental theorem of invariant theory, on paper only. Also on paper: Wilson
+    loops span the invariant polynomial functions.
+  * The gauge-invariant version for `SU(N)` links: it is the same argument with the gauge group
+    `V → SU(N)`.
   * The rate at finite level `K` as one statement for the lattice. The ingredient
     `SchwingerDyson.norm_truncatedWeight_derivation_le` is proved.
   * The boundedness hypothesis is abstract (a submultiplicative `ν` with `‖ω a‖ ≤ ν a`). For
