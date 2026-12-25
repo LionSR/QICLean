@@ -421,7 +421,7 @@ theorem sum_amp_sq (n : ℕ) (s : List Bool) :
     cases s <;> simp <;> ring
 
 /-- Reading one more letter. -/
-private theorem run_append (s : List Bool) (u : List Letter) (a : Letter) :
+theorem run_append (s : List Bool) (u : List Letter) (a : Letter) :
     run s (u ++ [a]) = (run s u).elim none fun t ↦ step t a := by
   induction u generalizing s with
   | nil => simp only [List.nil_append, run, Option.elim_some]; cases step s a <;> rfl
