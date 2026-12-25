@@ -217,12 +217,34 @@ theorem sum_sub_filter_key_eq {ι β : Type*} [LinearOrder β] (κ : ι → β)
 
 variable {Λ : Finset (ℤ × ℤ)} {q : ℕ}
 
-/-- **The chain rule averaged over rotated color orders.** Let `Ω` be a unit vector, `X_i`
+/-- **Conditional subadditivity along disjoint regions.** If the `X_i`, `i ∈ s`, are pairwise
+disjoint and disjoint from `U`, and `T_i ⊆ U`, then
+`S(⋃ X_i ∪ U) ≤ S(U) + ∑_{i ∈ s} S(X_i | T_i)`. -/
+private theorem regionEntropy_union_biUnion_le (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) {ι : Type*}
+    (Xs T : ι → Finset ↥Λ) (hdisj : Pairwise fun i j ↦ Disjoint (Xs i) (Xs j))
+    (U : Finset ↥Λ) (s : Finset ι) (hU : ∀ i ∈ s, Disjoint (Xs i) U ∧ T i ⊆ U) :
+    regionEntropy Ω (s.biUnion Xs ∪ U) ≤ regionEntropy Ω U +
+      ∑ i ∈ s, (regionEntropy Ω (Xs i ∪ T i) - regionEntropy Ω (T i)) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    have hd : Disjoint (Xs a) (s.biUnion Xs ∪ U) := Finset.disjoint_union_right.mpr
+      ⟨(Finset.disjoint_biUnion_right _ _ _).mpr fun j hj ↦ hdisj fun h ↦ ha (h ▸ hj),
+        (hU a (Finset.mem_insert_self a s)).1⟩
+    have h := Entropy.regionEntropy_cond_anti (n := fun _ ↦ q) hd
+      ((hU a (Finset.mem_insert_self a s)).2.trans Finset.subset_union_right) Ω
+    have := ih fun i hi ↦ hU i (Finset.mem_insert_of_mem hi)
+    rw [Finset.biUnion_insert, Finset.union_assoc, Finset.sum_insert ha]
+    linarith
+
+/-- **The chain rule averaged over the last color.** Let `Ω` be a unit vector, `X_i`
 pairwise disjoint regions, and `col i < N` colors. Suppose every `i ∈ good` has a buffer `T_i`
 contained in the union of the regions of the other colors, with
 `S(X_i | T_i) ≤ S(X_i)/2 + β`. Then
 `S(⋃ X_i) ≤ ∑_i S(X_i) - (1/(2N)) ∑_{i ∈ good} S(X_i) + |good| β / N`.
-Source: `02-initial.tex`, lines 625–646, the expected entropy chain rule. -/
+For each color `c`, the regions of color `c` are placed after all others; the average over `c`
+is the bound. Source: `02-initial.tex`, lines 625–646, the expected entropy chain rule. -/
 theorem regionEntropy_biUnion_le_rotations (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (hΩ : ‖Ω‖ = 1)
     {ι : Type*}
     [Fintype ι] (Xs : ι → Finset ↥Λ)
@@ -235,109 +257,45 @@ theorem regionEntropy_biUnion_le_rotations (Ω : EuclideanSpace ℂ (↥Λ → F
       ∑ i, ManyBody.regionEntropy Ω (Xs i) -
         (∑ i ∈ good, ManyBody.regionEntropy Ω (Xs i)) / (2 * N) + good.card * β / N := by
   classical
-  -- `N > 0` unless the index set is empty
-  rcases isEmpty_or_nonempty ι with hι | hι
+  have h0 : regionEntropy Ω ∅ = 0 := regionEntropy_empty _ Ω hΩ
+  rcases isEmpty_or_nonempty ι with hι | ⟨⟨i₀⟩⟩
   · obtain rfl : good = ∅ := Finset.eq_empty_of_isEmpty good
-    simp [Finset.univ_eq_empty, ManyBody.regionEntropy_empty _ Ω hΩ]
-  have hN : 0 < N := lt_of_le_of_lt (Nat.zero_le _) (hcol (Classical.arbitrary ι))
-  set S : Finset ↥Λ → ℝ := ManyBody.regionEntropy Ω
-  -- the key of the `k`-th rotation
-  set e := Fintype.equivFin ι
-  set κ : ℕ → ι → Lex (ℕ × ℕ) := fun k i ↦ toLex ((col i + k) % N, (e i : ℕ))
-  have hκ : ∀ k, Function.Injective (κ k) := fun k i j h ↦ by
-    have := congrArg (fun p : Lex (ℕ × ℕ) ↦ (ofLex p).2) h
-    simp only [κ, ofLex_toLex] at this
-    exact e.injective (Fin.ext this)
-  set pre : ℕ → ι → Finset ↥Λ := fun k i ↦
-    (Finset.univ.filter fun j ↦ κ k j < κ k i).biUnion Xs
-  set term : ℕ → ι → ℝ := fun k i ↦ S (Xs i ∪ pre k i) - S (pre k i)
-  -- the chain rule for each rotation
-  have hchain : ∀ k, S (Finset.univ.biUnion Xs) = ∑ i, term k i := by
-    intro k
-    have h := sum_sub_filter_key_eq (κ k) (hκ k) (fun s ↦ S (s.biUnion Xs)) Finset.univ
-    simp only [Finset.biUnion_empty] at h
-    rw [show S ∅ = 0 from ManyBody.regionEntropy_empty _ Ω hΩ, sub_zero] at h
-    rw [← h]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    have hins : (Finset.univ.filter fun j ↦ κ k j ≤ κ k i) =
-        insert i (Finset.univ.filter fun j ↦ κ k j < κ k i) := by
-      ext j
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
-      constructor
-      · intro hj
-        rcases hj.lt_or_eq with hj | hj
-        · exact Or.inr hj
-        · exact Or.inl (hκ k hj)
-      · rintro (rfl | hj)
-        exacts [le_rfl, hj.le]
-    simp only [term, pre]
-    rw [hins, Finset.biUnion_insert]
-  -- disjointness from the predecessors
-  have hpre : ∀ k i, Disjoint (Xs i) (pre k i) := fun k i ↦ by
-    refine (Finset.disjoint_biUnion_right _ _ _).mpr fun j hj ↦ hdisj ?_
-    rintro rfl
-    simp at hj
-  have hterm : ∀ k i, term k i ≤ S (Xs i) := fun k i ↦ by
-    have := Entropy.regionEntropy_cond_anti (n := fun _ ↦ q) (hpre k i)
-      (Finset.empty_subset (pre k i)) Ω
-    simpa [term, S, ManyBody.regionEntropy_empty _ Ω hΩ] using this
-  -- the good rotation of a good index
-  have hgood : ∀ i ∈ good, term (N - 1 - col i) i ≤ S (Xs i) / 2 + β := by
-    intro i hi
-    set k := N - 1 - col i
-    have hci := hcol i
-    have hki : (col i + k) % N = N - 1 := by
-      rw [show col i + k = N - 1 by omega]; exact Nat.mod_eq_of_lt (by omega)
-    have hsub : T i ⊆ pre k i := by
-      refine (hT i hi).trans (Finset.biUnion_subset_biUnion_of_subset_left _ ?_)
-      intro j hj
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
-      have hcj := hcol j
-      have hne : (col j + k) % N ≠ N - 1 := by
-        intro h
-        have h1 : (col j + k) % N = (col i + k) % N := by rw [h, hki]
-        have := Nat.ModEq.add_right_cancel' k h1
-        exact hj (by rwa [Nat.ModEq, Nat.mod_eq_of_lt hcj, Nat.mod_eq_of_lt hci] at this)
-      have hlt : (col j + k) % N < N - 1 := by
-        have := Nat.mod_lt (col j + k) hN; omega
-      simp only [κ]
-      exact Prod.Lex.toLex_lt_toLex.mpr (Or.inl (by rw [hki]; exact hlt))
-    have hdisjT : Disjoint (Xs i) (pre k i) := hpre k i
-    have := Entropy.regionEntropy_cond_anti (n := fun _ ↦ q) hdisjT hsub Ω
-    exact this.trans (hbuf i hi)
-  -- sum over the rotations
-  have hsumk : (N : ℝ) * S (Finset.univ.biUnion Xs) =
-      ∑ i, ∑ k ∈ Finset.range N, term k i := by
-    calc (N : ℝ) * S (Finset.univ.biUnion Xs) =
-          ∑ k ∈ Finset.range N, S (Finset.univ.biUnion Xs) := by
-          rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-      _ = ∑ k ∈ Finset.range N, ∑ i, term k i := Finset.sum_congr rfl fun k _ ↦ hchain k
-      _ = _ := Finset.sum_comm
-  have hbound : ∀ i, ∑ k ∈ Finset.range N, term k i ≤
-      N * S (Xs i) - (if i ∈ good then S (Xs i) / 2 - β else 0) := by
-    intro i
-    by_cases hi : i ∈ good
-    · rw [ite_eq_left hi]
-      have hk : N - 1 - col i ∈ Finset.range N := Finset.mem_range.mpr (by omega)
-      rw [← Finset.add_sum_erase _ _ hk]
-      have hrest : ∑ k ∈ (Finset.range N).erase (N - 1 - col i), term k i ≤
-          ((N : ℝ) - 1) * S (Xs i) := by
-        refine (Finset.sum_le_sum fun k _ ↦ hterm k i).trans ?_
-        rw [Finset.sum_const, Finset.card_erase_of_mem hk, Finset.card_range, nsmul_eq_mul,
-          Nat.cast_sub (by omega), Nat.cast_one]
-      have := hgood i hi
-      linarith
-    · rw [ite_eq_right hi, sub_zero]
-      refine (Finset.sum_le_sum fun k _ ↦ hterm k i).trans ?_
-      rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-  have htot := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦ hbound i
-  rw [← hsumk, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_ite_mem,
-    Finset.univ_inter, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul,
-    ← Finset.sum_div] at htot
-  have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
+    simp [Finset.univ_eq_empty, h0]
+  have hN : (0 : ℝ) < N := by exact_mod_cast (Nat.zero_le _).trans_lt (hcol i₀)
+  set S : Finset ↥Λ → ℝ := regionEntropy Ω
+  set g : ι → ℝ := fun i ↦ if i ∈ good then S (Xs i) / 2 - β else 0 with hg
+  -- the regions of the color `c` come last
+  have hc (c : ℕ) : S (Finset.univ.biUnion Xs) ≤ ∑ i, S (Xs i) - ∑ i with col i = c, g i := by
+    set U := (Finset.univ.filter fun j ↦ col j ≠ c).biUnion Xs
+    have h1 := regionEntropy_union_biUnion_le Ω Xs (fun _ ↦ ∅) hdisj ∅
+      (Finset.univ.filter fun j ↦ col j ≠ c) fun i _ ↦ by simp
+    have h2 := regionEntropy_union_biUnion_le Ω Xs (fun i ↦ if i ∈ good then T i else ∅) hdisj U
+      (Finset.univ.filter fun j ↦ col j = c) fun i hi ↦ by
+        obtain rfl := (Finset.mem_filter.mp hi).2
+        refine ⟨(Finset.disjoint_biUnion_right _ _ _).mpr fun j hj ↦ hdisj fun h ↦
+          (Finset.mem_filter.mp hj).2 (h ▸ rfl), ?_⟩
+        split_ifs with h
+        exacts [hT i h, Finset.empty_subset _]
+    have h3 : ∑ i with col i = c, (S (Xs i ∪ if i ∈ good then T i else ∅) -
+        S (if i ∈ good then T i else ∅)) ≤ ∑ i with col i = c, (S (Xs i) - g i) :=
+      Finset.sum_le_sum fun i _ ↦ by
+        by_cases h : i ∈ good
+        · simp only [hg, h, ite_true]; linarith [hbuf i h]
+        · simp [hg, h, S, h0]
+    rw [← Finset.union_biUnion, Finset.filter_union_filter_not_eq] at h2
+    change S (_ ∪ ∅) ≤ S ∅ + ∑ i with col i ≠ c, (S (Xs i ∪ ∅) - S ∅) at h1
+    simp only [Finset.union_empty, h0, zero_add, sub_zero] at h1
+    rw [Finset.sum_sub_distrib (g := g)] at h3
+    rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun i ↦ col i = c) fun i ↦ S (Xs i)]
+    linarith [h2.trans (add_le_add_right h3 _)]
+  have hsum := Finset.sum_le_sum fun c (_ : c ∈ Finset.range N) ↦ hc c
+  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, Finset.sum_sub_distrib, Finset.sum_const,
+    Finset.card_range, nsmul_eq_mul, Finset.sum_fiberwise_of_maps_to fun i _ ↦
+      Finset.mem_range.mpr (hcol i), Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_sub_distrib,
+    Finset.sum_const, nsmul_eq_mul, ← Finset.sum_div] at hsum
   have key : S (Finset.univ.biUnion Xs) ≤ (N * ∑ i, S (Xs i) -
       (∑ i ∈ good, S (Xs i)) / 2 + good.card * β) / N := by
-    rw [le_div_iff₀ hNpos]; linarith
+    rw [le_div_iff₀ hN]; linarith
   refine key.trans (le_of_eq ?_)
   field_simp
 

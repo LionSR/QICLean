@@ -578,6 +578,22 @@ of a power of $l$. The terms of radius greater than $\sqrt l$ are therefore trea
     Apply Theorem~\ref{thm:band_stability} with $\alpha=1$ and $\beta=\frac12$.
 \end{proof}
 
+\begin{lemma}[A ground line from the quadratic form]
+    \label{lem:gap_stability_ground_line_form}
+    \lean{ManyBody.exists_isGapped_of_form}
+    \leanok
+    \uses{def:hamiltonians_gap}
+    Let $K$ be Hermitian, $\psi$ a unit vector and $a<c$ with $\langle\psi,K\psi\rangle\le a$ and
+    $\langle w,Kw\rangle\ge c\lVert w\rVert^2$ for all $w\perp\psi$. Then the ground space of $K$
+    is a line, its energy is at most $a$, and every other eigenvalue is at least $c$.
+\end{lemma}
+\begin{proof}\leanok
+    The least eigenvalue $E$ is at most $\langle\psi,K\psi\rangle\le a$. For $E\le t<c$ the span of
+    the eigenvectors with eigenvalue at most $t$ meets the complement of $\psi$ only in $0$, since
+    $\langle v,Kv\rangle\le t\lVert v\rVert^2$ on it. So it has dimension one and equals the ground
+    space.
+\end{proof}
+
 \begin{lemma}[A patch with one state]
     \label{lem:gap_stability_patch_rank_one}
     \lean{ManyBody.exists_isGapped_of_patch}
@@ -589,11 +605,15 @@ of a power of $l$. The terms of radius greater than $\sqrt l$ are therefore trea
     $\lvert E-e\rvert\le\eta$, and the gap above it is at least $\delta-\eta$.
 \end{lemma}
 \begin{proof}\leanok
-    The range of $P$ is a line $\C a$, and $H$ maps it to itself, so $Ha=Ea$ with $E$ real and
-    $\lvert E-e\rvert\lVert a\rVert=\lVert(H-e)Pa\rVert\le\eta\lVert a\rVert$. Let $Hw=tw$ with
-    $w\ne0$. If $Pw\ne0$, then $H(Pw)=tPw$ gives $t=E$. If $Pw=0$, the second bound gives
-    $t\ge e+\delta\ge E+\delta-\eta>E$. If $Hw=Ew$, the vector $w-Pw$ satisfies the same equation
-    and is annihilated by $P$, so it vanishes and $w\in\C a$.
+    \uses{lem:gap_stability_ground_line_form}
+    The range of $P$ is spanned by a unit vector $\psi$, and $H$ maps it to itself, so
+    $H\psi=E\psi$ with $E=\langle\psi,H\psi\rangle$ real and
+    $\lvert E-e\rvert=\lvert\langle\psi,(H-e)P\psi\rangle\rvert\le\eta$. For $w\perp\psi$ the
+    second bound gives $\langle w,Hw\rangle\ge(e+\delta)\lVert w\rVert^2$, and
+    $E\le e+\eta<e+\delta$. By Lemma~\ref{lem:gap_stability_ground_line_form} with $a=E$ and
+    $c=e+\delta$ the ground space is a line, its energy is at most $E$, and every other eigenvalue
+    is at least $c$. The eigenvalue $E<c$ is therefore the ground energy, and the gap is at least
+    $e+\delta-E\ge\delta-\eta$.
 \end{proof}
 
 \begin{lemma}[A small perturbation of a unique gapped ground state]
@@ -606,18 +626,11 @@ of a power of $l$. The terms of radius greater than $\sqrt l$ are therefore trea
     nondegenerate ground state and a gap at least $\gamma-2\eta$ above it.
 \end{lemma}
 \begin{proof}\leanok
-    Let $\C a$ be the range of $P$, and let $E$ be the least eigenvalue of $H+V$, with eigenvector
-    $v$. The quadratic form of $H+V$ at $a$ is at most $\eta\lVert a\rVert^2$, so $E\le\eta$. If
-    $Pu=0$, then $\langle u,(H+V)u\rangle\ge(\gamma-\eta)\lVert u\rVert^2$. Since
-    $\eta<\gamma-\eta$, this gives $Pv\ne0$. Let $w\perp v$ be an eigenvector with eigenvalue $t$,
-    and choose $c\in\C$ with $P(w-cv)=0$. Then
-    \[
-        (\gamma-\eta)\bigl(\lVert w\rVert^2+\lvert c\rvert^2\lVert v\rVert^2\bigr)
-        \le t\lVert w\rVert^2+E\lvert c\rvert^2\lVert v\rVert^2,
-    \]
-    and $E\le\eta<\gamma-\eta$ gives $t\ge\gamma-\eta\ge E+\gamma-2\eta$. In the same way,
-    for every $w$ with $(H+V)w=Ew$ the vector $w-cv$ in the kernel of $P$ vanishes, so the ground space
-    is $\C v$.
+    \uses{lem:gap_stability_ground_line_form}
+    Let $\psi$ be a unit vector spanning the range of $P$. Then
+    $\langle\psi,(H+V)\psi\rangle\le\eta$, and
+    $\langle w,(H+V)w\rangle\ge(\gamma-\eta)\lVert w\rVert^2$ for $w\perp\psi$. Apply
+    Lemma~\ref{lem:gap_stability_ground_line_form} with $a=\eta$ and $c=\gamma-\eta$.
 \end{proof}
 
 \begin{lemma}[A small perturbation keeps a unique ground state and its gap]
@@ -631,9 +644,10 @@ of a power of $l$. The terms of radius greater than $\sqrt l$ are therefore trea
     spanned by a unit vector, and the gap above it is at least $\delta-2\eta$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:gap_stability_small_norm}
-    Subtract the lowest eigenvalue from $H$ and apply Lemma~\ref{lem:gap_stability_small_norm}
-    with the projection onto $\C\varphi$.
+    \uses{lem:gap_stability_ground_line_form}
+    Let $E$ be the lowest eigenvalue of $H$. Apply
+    Lemma~\ref{lem:gap_stability_ground_line_form} to $H+V$ and $\varphi/\lVert\varphi\rVert$ with
+    $a=E+\eta$ and $c=E+\delta-\eta$.
 \end{proof}
 
 \begin{theorem}[Stability of a unique gapped ground state]
