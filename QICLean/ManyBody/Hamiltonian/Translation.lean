@@ -14,6 +14,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Pi
 import Mathlib.LinearAlgebra.Eigenspace.Semisimple
 import QICLean.Algebra.Combinatorics.ZModDisplacement
+import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # Translations, momentum sectors and supercells
@@ -519,32 +520,11 @@ theorem groundTranslationConjugation_pow_compression
   simpa only [M, sitePermOp_toPerm_one, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one,
     smul_eq_mul, mul_one] using h
 
-
 end ManyBody
 
 open Matrix
 
-
-
 namespace ManyBody
-
-/-- The coordinate of a site of the ring, as a residue: subtraction of sites is subtraction of
-residues. -/
-private theorem natCast_val_sub {n : ℕ} (u v : Fin n) :
-    (((v - u : Fin n) : ℕ) : ZMod n) = ((v : ℕ) : ZMod n) - ((u : ℕ) : ZMod n) := by
-  rw [Fin.val_sub, ZMod.natCast_mod, Nat.cast_add, Nat.cast_sub u.isLt.le, ZMod.natCast_self]
-  ring
-
-/-- Every edge of the ring joins residues at circular distance one. -/
-private theorem natAbs_valMinAbs_sub_le_one_of_adj_cycleGraph {n : ℕ} [NeZero n] (u v : Fin n)
-    (h : (SimpleGraph.cycleGraph n).Adj u v) :
-    (((v : ℕ) : ZMod n) - ((u : ℕ) : ZMod n)).valMinAbs.natAbs ≤ 1 := by
-  have hone : ((1 : ZMod n)).valMinAbs.natAbs ≤ 1 := by
-    rw [ZMod.valMinAbs_natAbs_eq_min]
-    exact (min_le_left _ _).trans (by rw [ZMod.val_one_eq_one_mod]; exact Nat.mod_le 1 n)
-  rcases SimpleGraph.cycleGraph_adj'.mp h with h | h
-  · rw [← neg_sub, ZMod.natAbs_valMinAbs_neg, ← natCast_val_sub, h, Nat.cast_one]; exact hone
-  · rw [← natCast_val_sub, h, Nat.cast_one]; exact hone
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : Type*} [CommGroup G] [MulAction G V]
   {α : Type*} [Fintype α] [DecidableEq α]

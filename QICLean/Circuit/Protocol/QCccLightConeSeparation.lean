@@ -64,20 +64,6 @@ private theorem trace_single_diag_mul {α : Type*} [Fintype α] [DecidableEq α]
     (fun h ↦ (h (Finset.mem_univ _)).elim), Finset.sum_eq_single x (fun _ _ h ↦ by simp [Ne.symm h])
     (fun h ↦ (h (Finset.mem_univ _)).elim)]; simp
 
-private theorem piSingle_eq_prod {S : Type} [Fintype S] {Y : S → Type} [∀ s, DecidableEq (Y s)]
-    (x : Config Y) : (Pi.single x (1 : ℂ) : Config Y → ℂ) =
-      fun z ↦ ∏ s, (Pi.single (x s) (1 : ℂ) : Y s → ℂ) (z s) := by
-  classical
-  funext z; simp only [Pi.single_apply, Finset.prod_boole, Finset.mem_univ, true_implies]
-  exact if_congr ⟨fun h s ↦ congrFun h s, fun h ↦ funext h⟩ rfl rfl
-
-private theorem vecMulVec_piSingle_eq_single {α : Type*} [DecidableEq α] (x : α) :
-    vecMulVec (Pi.single x (1 : ℂ)) (star (Pi.single x (1 : ℂ))) = Matrix.single x x 1 := by
-  ext a b; simp only [vecMulVec_apply, Pi.star_apply, Pi.single_apply, Matrix.single_apply]
-  by_cases ha : a = x
-  · subst ha; by_cases hb : b = a <;> simp [hb, Ne.symm]
-  · simp [ha, Ne.symm ha]
-
 private theorem place_singleton_single_zero_eq_diagonal {S : Type} [Fintype S] [DecidableEq S]
     {d : ℕ} [NeZero d] (s₀ : S) :
     place (X := Qudits S d) {s₀} (Matrix.single (fun _ ↦ (0 : Fin d)) (fun _ ↦ 0) (1 : ℂ)) =
@@ -302,7 +288,7 @@ private theorem map_step_singleSiteMeasure_superposition {S : Type} [Fintype S] 
         vecMulVec (c • (Pi.single b 1 : Config Y → ℂ)) (star (c • (Pi.single b 1 : Config Y → ℂ))) =
           (c * star c) • Matrix.single b b (1 : ℂ) := by
       rw [star_smul, Matrix.smul_vecMulVec, Matrix.vecMulVec_smul, smul_smul,
-        vecMulVec_piSingle_eq_single]
+        vecMulVec_piSingle_star]
     dsimp only [g]
     by_cases hu₀ : y₀ s₀ = singleSiteMeasureLayerIndexEquiv s₀ i
     · rw [ite_eq_left hu₀, ite_eq_left hu₀, ite_eq_right fun h ↦ hne (hu₀.trans h.symm), add_zero,
@@ -408,7 +394,7 @@ theorem exists_isQCccBlock_depth_zero_correlated_portRing {N W d : ℕ} (hN : 2 
         (Matrix.single y0 y0 1) =
         vecMulVec (Complex.invSqrtTwo • (Pi.single y0 1 + Pi.single y1 1))
           (star (Complex.invSqrtTwo • (Pi.single y0 1 + Pi.single y1 1))) := by
-      rw [onsiteUnitaryLayer, Circuit.map_ofLayer_ofOnsite_single, ← vecMulVec_piSingle_eq_single,
+      rw [onsiteUnitaryLayer, Circuit.map_ofLayer_ofOnsite_single, ← vecMulVec_piSingle_star,
         Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, ← Matrix.star_mulVec,
         piKronecker_onsiteAt_hadamardOnTwo_mulVec_single hd s₀ y0 rfl]
     have hhalf : Complex.invSqrtTwo * star Complex.invSqrtTwo = (1 : ℂ) / 2 := by
@@ -606,7 +592,7 @@ theorem exists_isQCccBlock_withZeroAncillas_ghzState {M : ℕ} [NeZero M] :
   have hprod_eq : (fun σ : Fin (M * 2) → Fin 2 ↦
       ∏ s, (Pi.single (0 : Fin 2) (1 : ℂ) : Fin 2 → ℂ) (σ s)) =
       Pi.single (fun _ ↦ (0 : Fin 2)) 1 :=
-    (piSingle_eq_prod (Y := Qudits (Fin (M * 2)) 2) (fun _ ↦ 0)).symm
+    (piSingle_eq_prod (ι := Qudits (Fin (M * 2)) 2) (fun _ ↦ 0)).symm
   let φ₀ : EuclideanSpace ℂ (Config (Qudits (Fin (M * 2)) 2)) :=
     WithLp.toLp 2 (Pi.single (fun _ : Fin (M * 2) ↦ (0 : Fin 2)) (1 : ℂ))
   let ψE : EuclideanSpace ℂ (Config (Qudits (Fin (M * 2)) 2)) := WithLp.toLp 2 ψ
@@ -635,7 +621,7 @@ theorem exists_isQCccBlock_withZeroAncillas_ghzState {M : ℕ} [NeZero M] :
     (fun _ _ ↦ by simp [Qudits])
   rw [show WithLp.ofLp φ₀ = Pi.single (fun _ : Fin (M * 2) ↦ (0 : Fin 2)) (1 : ℂ) from rfl,
     show WithLp.ofLp ψE = ψ from rfl] at hmap
-  exact ⟨Φ, hΦ, by rw [piKronecker_single_zero, ← vecMulVec_piSingle_eq_single]; exact hmap⟩
+  exact ⟨Φ, hΦ, by rw [piKronecker_single_zero, ← vecMulVec_piSingle_star]; exact hmap⟩
 
 /-- **Pure-state `k = 1, ℓ = 2` `QCcc` violation of light-cone correlation factorization.**
 For every `M ≥ 3`, the `1`-block depth-`2` `QCcc` channel on `Geometry.ring (M * 2)` (`D = ∅`,

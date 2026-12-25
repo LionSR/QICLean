@@ -22,6 +22,7 @@ import QICLean.Analysis.Exponential.MatrixBernsteinInputs
 import QICLean.Analysis.Exponential.TraceExponentialPerturbation
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import QICLean.Analysis.Order.LoewnerInverse
 
 /-!
 # Unrestricted matrix cumulant subadditivity and the one-sided Hermitian matrix Bernstein inequality
@@ -167,20 +168,10 @@ private lemma IsHermitian.norm_exp_le_of_le_smul_one {Y : Matrix n n ℂ} (hY : 
     ← cfc_const (Real.exp R) Y]
   exact cfc_mono fun x hx ↦ Real.exp_le_exp.mpr (hspec x hx)
 
-omit [Fintype n] in
-private lemma posDef_exists_smul_one_le [Finite n] {L : Matrix n n ℂ} (hL : L.PosDef) :
-    ∃ a : ℝ, 0 < a ∧ a • (1 : Matrix n n ℂ) ≤ L := by
-  have : Fintype n := Fintype.ofFinite n
-  rcases isEmpty_or_nonempty n with hn | hn
-  · exact ⟨1, one_pos, le_of_eq (Subsingleton.elim _ _)⟩
-  · obtain ⟨c, hc, hcL⟩ := (CFC.exists_pos_algebraMap_le_iff L
-      hL.isHermitian.isSelfAdjoint).mpr fun x hx ↦ hL.isStrictlyPositive.spectrum_pos hx
-    exact ⟨c, hc, by rwa [Algebra.algebraMap_eq_smul_one] at hcL⟩
-
 private lemma tendsto_log_of_tendsto_posDef {A : ℕ → Matrix n n ℂ} {L : Matrix n n ℂ}
     (hH : ∀ m, (A m).IsHermitian) (hL : L.PosDef) (ht : Tendsto A atTop (𝓝 L)) :
     Tendsto (fun m ↦ CFC.log (A m)) atTop (𝓝 (CFC.log L)) := by
-  obtain ⟨a, ha, haL⟩ := posDef_exists_smul_one_le hL
+  obtain ⟨a, ha, haL⟩ := hL.exists_pos_smul_one_le
   set b := ‖L‖ + a / 2
   have hL_le : L ≤ ‖L‖ • (1 : Matrix n n ℂ) := hL.isHermitian.le_smul_one_of_norm_le le_rfl
   have hL_Icc : L ∈ Set.Icc ((a / 2) • (1 : Matrix n n ℂ)) (b • 1) := by
