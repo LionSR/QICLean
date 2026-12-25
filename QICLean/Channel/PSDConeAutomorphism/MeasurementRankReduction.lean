@@ -12,7 +12,7 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 public import QICLean.Init.EmptyIndex
 import QICLean.Channel.PSDConeAutomorphism.PositivePencilBoundary
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Spectral.LowEnergy.Basis.Construction
+import QICLean.Algebra.Hermitian.HermitianPartSum
 
 /-!
 # Rank reduction under real-linear measurement constraints

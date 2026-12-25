@@ -63,7 +63,7 @@ theorem norm_inner_sq_le_norm_sq_mul_norm_starProjection_sq (W : Submodule 𝕜 
 `δ`-close to the target in both directions. Supporting ALVV,
 arXiv:1602.08828v2, the extraction in Figure `fig:algo1`, lines 1641–1643. -/
 theorem IsCloseTo.map_starProjection_isCloseTo {δ : ℝ} {U G : Submodule 𝕜 E}
-    (h : IsCloseTo δ U G) (hδ : δ ≤ 1) :
+    (h : IsCloseTo δ U G) :
     IsCloseTo δ (G.map U.starProjection.toLinearMap) G ∧
       IsCloseTo δ G (G.map U.starProjection.toLinearMap) := by
   have hU := isCloseTo_iff.mp h
@@ -101,8 +101,7 @@ theorem IsCloseTo.map_starProjection_isCloseTo {δ : ℝ} {U G : Submodule 𝕜 
       have : ‖U.starProjection g‖ ^ 2 = 0 := le_antisymm hz (sq_nonneg _)
       rw [this, mul_zero]
       exact sq_nonneg _
-    · have hδ0 : 0 ≤ 1 - δ := by linarith only [hδ]
-      have hP0 : 0 ≤ ‖U.starProjection g‖ ^ 2 := sq_nonneg _
+    · have hP0 : 0 ≤ ‖U.starProjection g‖ ^ 2 := sq_nonneg _
       have hstep : (1 - δ) * ‖U.starProjection g‖ ^ 2 * ‖g‖ ^ 2 ≤
           ‖U.starProjection g‖ ^ 2 * ‖U.starProjection g‖ ^ 2 :=
         by nlinarith only [hg2, hP0]
@@ -155,7 +154,7 @@ theorem window_extraction_of_isCloseTo {σ : Type*} [Fintype σ] [DecidableEq σ
   -- The projected window: inclusion, dimension and closeness.
   obtain ⟨hVR, hdimV, -⟩ := Submodule.IsCloseTo.map_starProjection_energy_le hR hδ0 hδ1 0
     (fun _ _ ↦ by simp) (fun _ _ ↦ rfl) (le_of_eq norm_zero)
-  obtain ⟨hVG, hGV⟩ := Submodule.IsCloseTo.map_starProjection_isCloseTo hR hδ1.le
+  obtain ⟨hVG, hGV⟩ := Submodule.IsCloseTo.map_starProjection_isCloseTo hR
   have hGR : Module.finrank ℂ Gc ≤ Module.finrank ℂ R := Submodule.IsCloseTo.finrank_le hR hδ1
   refine ⟨hVR, hdimV, hVG, hGV, R.ritzSubspace_le _ _,
     R.finrank_ritzSubspace _ _ hGR, ?_⟩

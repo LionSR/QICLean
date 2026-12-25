@@ -31,7 +31,7 @@ These statements support ALVV, arXiv:1602.08828v2, the proof of Theorem
 `thm:al-dg`, lines 1080–1099. The spectral interpretation of reduced states
 is Wolf, Chapter 3, Lemma 3.1, and Chapter 8, Section 8.2.
 
-Also includes the merged declarations for: Regional entropy from leading spectral mass.
+The module also treats: Regional entropy from leading spectral mass.
 -/
 
 @[expose] public section

@@ -141,7 +141,7 @@ theorem exists_nonneg_mulVec_eq_spectralRadius_smul [Nonempty ι] {M : Matrix ι
   classical
   obtain ⟨μ, hμ, hmax, hρ⟩ := exists_mem_spectrum_spectralRadius_eq (M.map ((↑) : ℝ → ℂ))
   rw [hρ, ENNReal.toReal_ofReal (norm_nonneg _)]
-  set ρ := ‖μ‖ with hρdef
+  set ρ := ‖μ‖
   have hmulVec : ∀ (x : ι → ℝ) i, (M *ᵥ x) i = ∑ j, M i j * x j := fun _ _ => rfl
   -- a nonnegative vector `w = |u|` with `M w ≥ ρ w`
   obtain ⟨u, hu0, hu⟩ := exists_eigenvector_of_mem_spectrum hμ

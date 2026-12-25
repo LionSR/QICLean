@@ -60,7 +60,7 @@ theorem cyclic_induction {m : ℕ} [NeZero m] {P : Fin m → Prop}
   induction hi : i.val generalizing i with
   | zero => obtain rfl : i = 0 := Fin.ext (by simpa using hi); exact h0
   | succ k ih =>
-    have hk : k < m := by have := i.isLt; omega
+    have hk : k < m := by omega
     have e : (⟨k, hk⟩ : Fin m) + 1 = i := by
       apply Fin.ext
       have hmod_one : 1 < m := by omega
@@ -68,7 +68,7 @@ theorem cyclic_induction {m : ℕ} [NeZero m] {P : Fin m → Prop}
         have : (1 : Fin m).val = 1 % m := Fin.val_one' m
         rw [this]; exact Nat.mod_eq_of_lt hmod_one
       rw [Fin.val_add, Fin.val_mk, hone, hi]
-      exact Nat.mod_eq_of_lt (by have := i.isLt; omega)
+      exact Nat.mod_eq_of_lt (by omega)
     rw [← e]
     exact hstep _ (ih ⟨k, hk⟩ rfl)
 

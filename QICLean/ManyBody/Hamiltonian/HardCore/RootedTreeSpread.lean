@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeCompression
-public import QICLean.Spectral.LowEnergy.Basis.Construction
+public import QICLean.Spectral.LowEnergy.Basis.TwoDimensionalSpread
 
 /-!
 # The ground-space spectral spread of the Hastings terms

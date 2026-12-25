@@ -26,7 +26,7 @@ arXiv:0705.0292v2, the footnote at lines 436–470 of `paper_v2.tex`.
 * `ManyBody.IsSupportedOn.exists_posSemidef_localLift_norm_le`: positive native matrices for
   supported positive operators.
 
-Also includes the merged declarations for:
+The module also treats:
 A cut inside a region with its whole outside environment.
 -/
 

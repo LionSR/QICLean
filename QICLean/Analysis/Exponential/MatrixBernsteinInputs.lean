@@ -165,7 +165,7 @@ theorem IsHermitian.exp_re_dotProduct_div_le_re_trace_exp {S : Matrix n n ℂ}
     (hS : S.IsHermitian) {x : n → ℂ} (hx : x ≠ 0) :
     Real.exp ((star x ⬝ᵥ (S *ᵥ x)).re / (star x ⬝ᵥ x).re) ≤
       (NormedSpace.exp S).trace.re := by
-  set N := (star x ⬝ᵥ x).re with hN
+  set N := (star x ⬝ᵥ x).re
   have hNsum : ∑ i, hS.spectralWeight x i = N := by
     simpa [← hS.cfc_eq, cfc_const_one ℝ S] using
       (hS.re_dotProduct_cfc_mulVec_eq_sum (fun _ ↦ 1) x).symm

@@ -76,7 +76,6 @@ theorem exists_ordered_product_halfExp [Nonempty (Config X)] (hΦ : ∀ i, (Φ.t
   choose T T' hET hTT hTn hTn' _ _ using h2
   set u := cutBound J
   set a := u ^ 3 * cutTail J θ * θ ^ N
-  have ha : 0 ≤ a := by positivity
   let P : ℕ → Matrix (Config X) (Config X) ℂ := fun k ↦ halfExp (Φ.betweenHam pos k (k + 1)) * W k
   have hP (k : ℕ) : P k ∈ supportedOperators X (betweenRegion pos k (k + N + 2)) :=
     mul_mem (supportedOperators_mono (betweenRegion_mono (by omega)) (hB k (k + 1)))
@@ -143,8 +142,7 @@ theorem exists_ordered_product_halfExp [Nonempty (Config X)] (hΦ : ∀ i, (Φ.t
           _ = B * E * (T k * T' k) * e * T k * (1 + D) := by rw [hTT, mul_one, hcE.eq]
           _ = _ := by simp only [e', mul_assoc]
       refine ⟨e' + D + e' * D, ?_, ?_⟩
-      · have hpow : 0 ≤ (1 + a) ^ k - 1 := sub_nonneg.2 (one_le_pow₀ (by linarith))
-        calc _ ≤ ‖e'‖ + ‖D‖ + ‖e'‖ * ‖D‖ :=
+      · calc _ ≤ ‖e'‖ + ‖D‖ + ‖e'‖ * ‖D‖ :=
               norm_add₃_le.trans (by gcongr; exact norm_mul_le _ _)
           _ ≤ a + ((1 + a) ^ k - 1) + a * ((1 + a) ^ k - 1) := by gcongr
           _ = _ := by ring
@@ -263,7 +261,6 @@ theorem exists_ordered_product_gibbsState (β : ℝ) {J : ℝ} (hJ0 : 0 ≤ J) (
   have hDε : ‖D‖ ≤ ε := by
     refine hD.trans ?_
     set a := cutBound J' ^ 3 * cutTail J' (Real.exp (-1)) * Real.exp (-1) ^ N
-    have ha0 : 0 ≤ a := by positivity
     have ha : L * a ≤ ε / 2 := by
       refine le_trans ?_ hN2
       refine mul_le_mul_of_nonneg_left ?_ (by positivity)

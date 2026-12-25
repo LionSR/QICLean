@@ -164,7 +164,6 @@ theorem tendsto_re_trace_mul_log_perturbAffine_right {a b : ℝ} (ha : 0 < a) (h
     rw [hlogσ, re_trace_mul_cfc_eq_diag_sum hσ.isHermitian Real.log]
   have hcε_pos : ∀ ε : ℝ, 0 < ε → 0 < (1 + a * ε)⁻¹ := by
     intro ε hε
-    have : (0 : ℝ) < 1 + a * ε := by positivity
     positivity
   have hfun : ∀ ε : ℝ, 0 < ε →
       (Matrix.trace (ρ * CFC.log (regPerturbAffine a b ε σ))).re

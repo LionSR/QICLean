@@ -89,7 +89,6 @@ theorem exists_max_feasible_chain_mem_of_pos_floor (D : ℕ → Finset V)
   let δ : ℕ → ℝ := fun k ↦ (1 / 2) * (1 / ((k : ℝ) + 1))
   have hδ0 (k : ℕ) : 0 < δ k := by dsimp [δ]; positivity
   have hδ1 (k : ℕ) : δ k < 1 := by
-    have hk : 0 ≤ (k : ℝ) := Nat.cast_nonneg k
     have hle : 1 / ((k : ℝ) + 1) ≤ 1 := by
       rw [div_le_one (by positivity : (0 : ℝ) < (k : ℝ) + 1)]
       linarith

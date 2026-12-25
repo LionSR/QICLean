@@ -223,10 +223,10 @@ theorem exists_transfer (hD : ∀ j, ∏ v with pos v = j, Fintype.card (X v) �
   have hκ := cutTail_nonneg (J := J) hJ0
   have hC0 (n : ℕ) := windowBound_nonneg J D n
   set B := halfExp (Φ.betweenHam pos k (k + ℓ))
-  set E := halfExp (Φ.fromHam pos (k + ℓ)) with hEdef
-  set F := halfExp (Φ.fromHam pos k) with hFdef
+  set E := halfExp (Φ.fromHam pos (k + ℓ))
+  set F := halfExp (Φ.fromHam pos k)
   set u := cutBound J
-  set R := fromRegion pos (k + ℓ) with hR
+  set R := fromRegion pos (k + ℓ)
   let T : Matrix (Config X) (Config X) ℂ → Matrix (Config X) (Config X) ℂ :=
     fun G ↦ regionExpectation R (B * (U * G * Uᴴ) * Bᴴ)
   have hF : F = E * B * U := by rw [hE, hc.eq]
@@ -301,7 +301,6 @@ theorem exists_transfer (hD : ∀ j, ∏ v with pos v = j, Fintype.card (X v) �
     have hY := norm_conj_sub_conj_le (G := G) (G' := G') hUn hWn (hUW θ hθ hθ1)
     refine (norm_sub_regionExpectation_le_two_mul_norm_sub _ _ A hA).trans ?_
     rw [hmass]
-    have hmG := mass_nonneg (Φ := Φ) (pos := pos) (k := k) hΦ hG.nonneg
     set M := windowBound J D (n + 1) + (windowBound J D (n + 1) + 1) * (K * θ ^ n)
     have hκθ := hκ θ
     calc 2 * ‖T G - A‖ ≤ 2 * ((2 * u * (cutTail J θ * θ ^ N) *

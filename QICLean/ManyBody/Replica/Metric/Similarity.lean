@@ -339,8 +339,8 @@ theorem replicaMetric_conj_siteOp_mul {t : ℝ} (ht : 0 ≤ t) (m : ℕ) {P Y : 
   have hw' : ∀ l, replicaLabelWeight (k := m) (fun v => Fin (n v)) t l ≠ 0 :=
     fun l => (replicaLabelWeight_pos _ ht l).ne'
   -- Names for the six operators.
-  set WP := replicaMetric (fun v => Fin (n v)) t (m + 1) P with hWP
-  set WY := replicaMetric (fun v => Fin (n v)) t (m + 1) Y with hWY
+  set WP := replicaMetric (fun v => Fin (n v)) t (m + 1) P
+  set WY := replicaMetric (fun v => Fin (n v)) t (m + 1) Y
   set VP := replicaMetricFirst (fun v => Fin (n v)) t m P with hVP
   set VY := replicaMetricFirst (fun v => Fin (n v)) t m Y with hVY
   set a' := siteOp (Fin.last m) a
@@ -422,9 +422,9 @@ theorem markedSimilarity_succ_eq {t : ℝ} (ht0 : 0 ≤ t) (m : ℕ) {P Y F : Fi
             replicaMetric (fun v => Fin (n v)) t (m + 1) Y) := by
   have hw : ∀ l, replicaLabelWeight (k := m + 1) (fun v => Fin (n v)) t l ≠ 0 :=
     fun l => (replicaLabelWeight_pos _ ht0 l).ne'
-  set WP := replicaMetric (fun v => Fin (n v)) t (m + 1) P with hWP
+  set WP := replicaMetric (fun v => Fin (n v)) t (m + 1) P
   set WF := replicaMetric (fun v => Fin (n v)) t (m + 1) F with hWF
-  set WY := replicaMetric (fun v => Fin (n v)) t (m + 1) Y with hWY
+  set WY := replicaMetric (fun v => Fin (n v)) t (m + 1) Y
   have hWPi : WP⁻¹ = labelObservable (subsystemPerm (m + 1) (fun v => Fin (n v)) P)
       fun l => (replicaLabelWeight (fun v => Fin (n v)) t l)⁻¹ := labelObservable_inv _ hw
   have hWP1 : WP * WP⁻¹ = 1 := labelObservable_mul_inv_self _ hw

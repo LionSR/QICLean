@@ -653,7 +653,6 @@ theorem comparatorsBounds {C₀ : ℝ} (c₀ : ℝ) (hC₀ : 0 < C₀) :
       R Bsh Bexc hR,
     exists_rough_lower β H Ω E₀ gap hgapM hΩ hgap_pos ell S' hS' hdim X U Y V hfam a ha
       (by linarith), fun B hmom hac ↦ ?_⟩
-  have hB : 0 < Real.sqrt B := Real.sqrt_pos.mpr (zero_lt_one.trans_le hmom.one_le)
   have h10 : 10 * a ≤ c₀ / Real.sqrt B := by
     rw [div_right_comm] at hac
     linarith

@@ -28,7 +28,7 @@ finite-dimensional consequence of actual restricted residual bounds, not a
 construction of a physical hard-truncation residual or a uniform small-cutoff
 claim. The original and truncated spaces use their own actual ground energies.
 
-Also includes the merged declarations for:
+The module also treats:
 How many low-energy orthonormal states a gapped Hamiltonian admits.
 -/
 

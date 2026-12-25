@@ -128,7 +128,6 @@ theorem mul_norm_le_of_overlap (D : ℕ → Finset V)
   have hov' : s * ‖ψ‖ ≤ ‖⟪Ω, ψ⟫_ℂ‖ := by
     rw [inner_smul_right, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_inv, abs_norm]
       at hov
-    have hpos : 0 < ‖ψ‖ := norm_pos_iff.mpr hψ
     calc s * ‖ψ‖ ≤ ‖ψ‖⁻¹ * ‖⟪Ω, ψ⟫_ℂ‖ * ‖ψ‖ := by gcongr
       _ = ‖⟪Ω, ψ⟫_ℂ‖ := by field_simp
   have hinner : ⟪Ω, ψ⟫_ℂ = ⟪toEuclideanLin L Ω, Y⟫_ℂ := by

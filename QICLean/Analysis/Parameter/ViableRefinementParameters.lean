@@ -90,7 +90,6 @@ private theorem inv_radius_mul_sqrt_le
     {x : ℝ} (hx : x ≤ ((L : ℝ) + 1) * (b : ℝ) ^ 2) :
     (1 / (1000 * ((B * N : ℕ) : ℝ) * Real.sqrt ((L : ℝ) + 1))) * Real.sqrt x ≤
       1 / (1000 * (N : ℝ)) := by
-  have hb0 : (0 : ℝ) < b := by exact_mod_cast (Nat.zero_lt_one.trans_le hb)
   have hB0 : (0 : ℝ) < B := by exact_mod_cast (Nat.zero_lt_one.trans_le (hb.trans hbB))
   have hN0 : (0 : ℝ) < N := by exact_mod_cast (Nat.zero_lt_one.trans_le hN)
   have hroot0 : 0 < Real.sqrt ((L : ℝ) + 1) := Real.sqrt_pos.mpr (by positivity)
@@ -253,7 +252,6 @@ arXiv:1602.08828v2, collective trimming, lines 662–663 and 690–692. -/
 lemma viable_node_trimming_rank_bound {L D count rank : ℕ} (hD : 1 ≤ D)
     (hbound : (1 / (1000 * (D : ℝ) * sqrt ((L : ℝ) + 1))) ^ 2 * rank ≤ count) :
     rank ≤ 1000000 * D ^ 2 * (L + 1) * count := by
-  have hD0 : (0 : ℝ) < D := by exact_mod_cast (by omega : 0 < D)
   have hden : 0 < (1000000 : ℝ) * (D : ℝ) ^ 2 * ((L : ℝ) + 1) := by positivity
   have hxi : (1 / (1000 * (D : ℝ) * sqrt ((L : ℝ) + 1))) ^ 2 =
       1 / ((1000000 : ℝ) * (D : ℝ) ^ 2 * ((L : ℝ) + 1)) := by

@@ -205,7 +205,6 @@ theorem norm_symbol_sub_half_lt_half
     (s : ℝ) (hs : (d : ℝ) ≤ s) {j : ZMod d} (hj : j ≠ 0) :
     ‖symbol d m s j - ((s / 2 : ℝ) : ℂ)‖ < s / 2 := by
   classical
-  have hdR : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
   have hsd_nonneg : 0 ≤ (s - d) / 2 := by linarith
   let root : ℕ → ℂ := fun k ↦
     ZMod.stdAddChar (j * ((k + 1 : ℕ) : ZMod d))

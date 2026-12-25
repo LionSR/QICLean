@@ -158,35 +158,24 @@ of the unsquared filter is not required
 \begin{lemma}[A polynomial dimension scale for a powered step]
     \label{thm:viable_node_power_parameters}
     \lean{Nat.viable_node_power_bounds, Nat.viable_node_sample_ratio,
-        Real.viable_node_power_tradeoff_lt,
-        Real.viable_node_sample_overlap_lower,
-        Real.viable_node_power_error_bound}
+        Real.viable_node_sample_overlap_lower}
     \leanok
     Let $D\ge2$ and $s\ge1$ be integers, and set
     $a=\lceil\log_D(D^2s)\rceil$, interpreted as the upper integer logarithm.
     Then $a\ge2$, $D^2s\le D^a\le D^3s$ and
     $(D^a)^2s\le D^6s^3$.
-    If $\Delta\ge0$, $0<b<1$ and $D^{12}\Delta\le b$, then
-    $(D^a)^{12}\Delta^a<b$.
-    Suppose further that $1\le Q\le D^{12}s^6$ and $\delta\le1/4$. Put
-    $c=(1-\delta)\min(s,Q)/(8Q)$. Then
+    If $1\le Q\le D^{12}s^6$ and $\delta\le1/4$, then
     \begin{align}
-        c                    & \ge\frac{3}{32D^{12}s^5}>0,     &
-        \frac{\Delta^a}{c^2} & \le\frac{1024}{9}\frac{b}{s^2}.
-        \label{eq:viable_node_power_error}
+        \frac{(1-\delta)\min(s,Q)}{8Q} & \ge\frac{3}{32D^{12}s^5}>0.
     \end{align}
     These are scalar estimates; no sampling event or recursive family is
     part of the hypotheses or conclusion.
 \end{lemma}
 \begin{proof}\leanok
     The defining inequalities for the upper integer logarithm give the
-    two bounds on $D^a$ and the cubic dimension bound. The tradeoff is
-    $(D^{12}\Delta)^a\le b^a<b$.
+    two bounds on $D^a$ and the cubic dimension bound.
     In both cases $Q\le s$ and $s<Q$ one has
-    $Q\le D^{12}s^5\min(s,Q)$, yielding the lower bound on $c$.
-    Also $D^a\ge D^2s$, so
-    $\Delta^a\le b/(D^{24}s^{12})$. Divide by the squared overlap bound
-    to obtain (\ref{eq:viable_node_power_error}).
+    $Q\le D^{12}s^5\min(s,Q)$, yielding the second estimate.
 \end{proof}
 
 \begin{lemma}[Powers of bounds on invariant subspaces]
