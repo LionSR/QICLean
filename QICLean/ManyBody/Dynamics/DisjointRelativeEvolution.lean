@@ -129,7 +129,7 @@ theorem disjointProjectedPropagator_spec {m : ℕ}
       (fun j s ↦ regionExpectation (K j) (heisenbergEvolution A s (B j))) s
       (fun j ↦ hUd j s) (fun j k hjk ↦
         commute_of_mem_supportedOperators_of_disjoint (hUsupport j s)
-          (regionExpectation_mem_supportedOperators (K k) _) (hK hjk))
+          (regionExpectation_mem_supportedOperators (K k) _) (hK hjk.ne))
   have hrelative (s : ℝ) :
       HasDerivAt (fun s ↦ Matrix.hermitianUnitaryPath A s *
         Matrix.hermitianUnitaryPath (A - ∑ j, B j) (-s))

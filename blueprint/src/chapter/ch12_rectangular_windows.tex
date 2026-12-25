@@ -21,7 +21,7 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
     transfer map be the ordered composition of the site Kraus maps.
 \end{definition}
 
-\begin{theorem}[Composition on the actual matrix spaces]
+\begin{theorem}[Composition of rectangular channels]
     \label{thm:rectangular_channel_composition}
     \lean{Matrix.channelInterval_self,Matrix.channelInterval_succ,
         Matrix.channelInterval_single,Matrix.channelInterval_succ_left,
@@ -45,8 +45,9 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
     \end{align}
     so the chain transfer map agrees with the rectangular Kraus map of the chain
     product and with the ordered interval of site channels on finite bond spaces.
-    The chain product peels from the right, splits at any cut $m$ into the product
-    of the prefix and suffix chains (in particular along concatenated configurations
+    The chain product of length $n+1$ is that of the first $n$ sites times the
+    last matrix. It splits at any cut $m$ into the product of the prefix and
+    suffix chains (in particular along concatenated configurations
     for a constant alphabet), preserves the unital condition
     $\sum_s A_i^s(A_i^s)^\dagger = \Id$ across the chain, and reduces for a constant
     bond space to the ordered product of the selected site matrices and of the site
@@ -60,8 +61,8 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
 \end{theorem}
 \begin{proof}\leanok
     Induct on the right cut, adjoining its channel on the right.
-    The Kraus expansion follows by summing over successive indices; peeling from
-    the right, splitting at a cut, the constant-bond product formulas, and the
+    The Kraus expansion follows by summing over successive indices; separating the
+    last factor, splitting at a cut, the constant-bond product formulas, and the
     unital row-isometry identity follow by induction on the chain length.
 \end{proof}
 
@@ -112,7 +113,8 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
     Choose a density $\theta$ fixed by $F_{0:N}$ and put
     $\sigma_a=F_{a:N}(\theta)$. Positivity and trace preservation give
     the density conditions. Composition gives transport, and the fixed-point
-    equation identifies the two closing references.
+    equation gives $\sigma_0=\theta=\sigma_N$ under the identification
+    $D_N=D_0$.
 \end{proof}
 
 \begin{theorem}[Trace bounds for matrix operator norms]
@@ -137,8 +139,9 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
     \leanok
     Let $Q:\MN{b}\to\MN{a}$ be completely positive, with $b>0$, and suppose
     $\tr Q(X)=t\tr X$ for a real $t\ge0$. Then $\|Q\|_{2\to2}\le bt$.
-    Taking coefficient matrices commutes with subtraction. Identifying equal
-    input or output dimensions preserves this norm and trace-prepare errors.
+    The matrix of a linear map in the matrix-unit bases depends linearly on
+    the map. Relabelling the bases changes neither this norm nor the norm of
+    the difference between a Kraus map and a map $R_\sigma$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:matrix_operator_trace_bounds}
@@ -220,9 +223,9 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
     \label{thm:dependent_matrix_entries}
     \lean{Matrix.entry_eq_of_heq}
     \leanok
-    In a family of rectangular matrices whose row and column spaces depend on a
-    parameter, equal parameters and the corresponding identified row and column
-    coordinates give equal matrix entries.
+    Let $M_i$, $i\in I$, be rectangular matrices with row and column index sets
+    $R_i,C_i$. If $i=j$ and, under the resulting equalities $R_i=R_j$ and
+    $C_i=C_j$, $x=x'$ and $y=y'$, then $(M_i)_{xy}=(M_j)_{x'y'}$.
 \end{theorem}
 \begin{proof}\leanok
     Substitute the parameter and coordinate identifications.

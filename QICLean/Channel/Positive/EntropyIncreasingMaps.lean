@@ -60,7 +60,7 @@ private lemma sum_concave_le_of_diagonal_map
     (hS1 : S 1 = 1) (htr : IsTracePreservingMap S)
     {a b : n → ℝ} (hab : S (diagonal (fun j ↦ (a j : ℂ))) =
       diagonal (fun i ↦ (b i : ℂ)))
-    {h : ℝ → ℝ} (hh : ConcaveOn ℝ Set.univ h) :
+    (ha : ∀ j, 0 ≤ a j) {h : ℝ → ℝ} (hh : ConcaveOn ℝ (Set.Ici 0) h) :
     ∑ j, h (a j) ≤ ∑ i, h (b i) := by
   let M : n → n → ℝ := fun i j ↦ (S (single j j 1) i i).re
   have hM : ∀ i j, 0 ≤ M i j := by
@@ -92,20 +92,20 @@ private lemma sum_concave_le_of_diagonal_map
       apply Finset.sum_le_sum
       intro i _
       have hj := hh.le_map_sum (t := Finset.univ) (p := a) (fun j _ ↦ hM i j)
-        (hrow i) (fun _ _ ↦ Set.mem_univ _)
+        (hrow i) (fun j _ ↦ ha j)
       simpa only [smul_eq_mul, havg] using hj
 
 end Matrix
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-/-- A positive unital trace-preserving map increases the trace of every globally concave
-function on every positive semidefinite matrix. This is the forward implication of Wolf
+/-- A positive unital trace-preserving map increases the trace of every function
+concave on `[0, ∞)` on every positive semidefinite matrix. This is the forward implication of Wolf
 Eq. (8.22), without trace normalization or strict concavity. -/
 theorem IsPositiveMap.trace_concave_le
     {T : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} (hT : IsPositiveMap T)
     (hT1 : T 1 = 1) (htr : IsTracePreservingMap T)
-    {h : ℝ → ℝ} (hh : ConcaveOn ℝ Set.univ h)
+    {h : ℝ → ℝ} (hh : ConcaveOn ℝ (Set.Ici 0) h)
     {A : Matrix n n ℂ} (hA : A.PosSemidef) :
     (trace (hA.isHermitian.cfc h)).re ≤
       (trace ((hT A hA).isHermitian.cfc h)).re := by
@@ -139,7 +139,8 @@ theorem IsPositiveMap.trace_concave_le
     exact V.symm_apply_eq.mpr hB.spectral_theorem
   rw [← RCLike.re_eq_complex_re, hA.isHermitian.trace_cfc_eq_sum_re,
     hB.trace_cfc_eq_sum_re]
-  exact Matrix.sum_concave_le_of_diagonal_map hS hS1 hStr hab hh
+  exact Matrix.sum_concave_le_of_diagonal_map hS hS1 hStr hab
+    hA.eigenvalues_nonneg hh
 
 namespace Matrix.IsHermitian
 
@@ -165,11 +166,12 @@ theorem trace_concave_le_uniform [Nonempty n]
   exact (inv_mul_le_iff₀ hN).mp hj
 
 /-- Strict Jensen rigidity at the maximally mixed state, as used in Wolf Eq. (8.22).
-A Hermitian trace-one matrix whose concave trace is at least the uniform value is
-the maximally mixed matrix. -/
-theorem eq_smul_one_of_trace_strictConcave_ge [Nonempty n]
+A Hermitian trace-one matrix with eigenvalues in `s` whose concave trace is at least the
+uniform value is the maximally mixed matrix. Here `h` is strictly concave on `s`. -/
+theorem eq_smul_one_of_trace_strictConcaveOn_ge [Nonempty n]
     {A : Matrix n n ℂ} (hA : A.IsHermitian) (htr : trace A = 1)
-    {h : ℝ → ℝ} (hh : StrictConcaveOn ℝ Set.univ h)
+    {s : Set ℝ} (hmem : ∀ i, hA.eigenvalues i ∈ s)
+    {h : ℝ → ℝ} (hh : StrictConcaveOn ℝ s h)
     (hge : (Fintype.card n : ℝ) * h ((Fintype.card n : ℝ)⁻¹) ≤
       (trace (hA.cfc h)).re) :
     A = (Fintype.card n : ℝ)⁻¹ • (1 : Matrix n n ℂ) := by
@@ -188,7 +190,7 @@ theorem eq_smul_one_of_trace_strictConcave_ge [Nonempty n]
     rw [← RCLike.re_eq_complex_re, hA.trace_cfc_eq_sum_re] at hge
     exact (le_inv_mul_iff₀ hN).mpr hge
   have heq := hh.eq_of_map_sum_le (t := Finset.univ)
-    (fun _ _ ↦ inv_pos.mpr hN) hw (fun _ _ ↦ Set.mem_univ _) hreverse
+    (fun _ _ ↦ inv_pos.mpr hN) hw (fun i _ ↦ hmem i) hreverse
   have heigen : ∀ i, hA.eigenvalues i = (Fintype.card n : ℝ)⁻¹ := by
     intro i
     have hc : ∑ j, hA.eigenvalues j = (Fintype.card n : ℝ) * hA.eigenvalues i := by
@@ -204,16 +206,27 @@ theorem eq_smul_one_of_trace_strictConcave_ge [Nonempty n]
   rw [hd, Unitary.conjStarAlgAut_apply, Matrix.mul_smul, Matrix.smul_mul,
     mul_one, Unitary.mul_star_self_of_mem hA.eigenvectorUnitary.prop]
 
+/-- The case of `eq_smul_one_of_trace_strictConcaveOn_ge` in which `h` is strictly concave on
+the whole real line, so that no condition on the eigenvalues remains. -/
+theorem eq_smul_one_of_trace_strictConcave_ge [Nonempty n]
+    {A : Matrix n n ℂ} (hA : A.IsHermitian) (htr : trace A = 1)
+    {h : ℝ → ℝ} (hh : StrictConcaveOn ℝ Set.univ h)
+    (hge : (Fintype.card n : ℝ) * h ((Fintype.card n : ℝ)⁻¹) ≤
+      (trace (hA.cfc h)).re) :
+    A = (Fintype.card n : ℝ)⁻¹ • (1 : Matrix n n ℂ) :=
+  hA.eq_smul_one_of_trace_strictConcaveOn_ge htr (fun _ ↦ Set.mem_univ _) hh hge
+
 end Matrix.IsHermitian
 
 /-- **Entropy increasing maps**, Wolf Eq. (8.22), source lines 348–361.
-For any globally strictly concave real function, a positive trace-preserving complex
-linear matrix endomorphism is unital exactly when it increases its functional-calculus
-trace on every density matrix. Singular inputs and the zero-dimensional case are included. -/
+For any real function strictly concave on `[0, ∞)`, such as `x ↦ -x log x`, a positive
+trace-preserving complex linear matrix endomorphism is unital exactly when it increases its
+functional-calculus trace on every density matrix. Singular inputs and the zero-dimensional case
+are included. -/
 theorem IsPositiveMap.unital_iff_trace_strictConcave_increasing
     {T : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T)
-    {h : ℝ → ℝ} (hh : StrictConcaveOn ℝ Set.univ h) :
+    {h : ℝ → ℝ} (hh : StrictConcaveOn ℝ (Set.Ici 0) h) :
     T 1 = 1 ↔ ∀ (A : Matrix n n ℂ) (hA : A.PosSemidef), trace A = 1 →
       (trace (hA.isHermitian.cfc h)).re ≤
         (trace ((hT A hA).isHermitian.cfc h)).re := by
@@ -237,8 +250,9 @@ theorem IsPositiveMap.unital_iff_trace_strictConcave_increasing
           Algebra.algebraMap_eq_smul_one]
       have hb := hincr A hA hA1
       rw [hscalar] at hb
-      have hmax : T A = A := (hT A hA).isHermitian.eq_smul_one_of_trace_strictConcave_ge
-        ((htr A).trans hA1) hh (by simpa [trace_smul, trace_one, mul_comm] using hb)
+      have hmax : T A = A := (hT A hA).isHermitian.eq_smul_one_of_trace_strictConcaveOn_ge
+        ((htr A).trans hA1) (hT A hA).eigenvalues_nonneg hh
+        (by simpa [trace_smul, trace_one, mul_comm] using hb)
       have hscale := congrArg (fun X : Matrix n n ℂ ↦ (Fintype.card n : ℝ) • X) hmax
       simpa [A, LinearMap.map_smul_of_tower, smul_smul, ne_of_gt hN] using hscale
 
@@ -259,7 +273,8 @@ theorem IsPositiveMap.tracePreserving_and_unital_tfae {d : ℕ}
            (cfc f (T ρ)).trace.re ≤ (cfc f ρ).trace.re] := by
   tfae_have 1 → 3 := by
     rintro ⟨htr, hT1⟩ ρ hρ _ f hf
-    have hconc := hT.trace_concave_le hT1 htr hf.neg hρ
+    have hconc := hT.trace_concave_le hT1 htr
+      (hf.neg.subset (Set.subset_univ _) (convex_Ici 0)) hρ
     rw [← hρ.isHermitian.cfc_eq, ← (hT ρ hρ).isHermitian.cfc_eq] at hconc
     have hneg (M : Matrix (Fin d) (Fin d) ℂ) : (cfc (-f) M).trace.re = -(cfc f M).trace.re := by
       change (cfc (fun x ↦ -f x) M).trace.re = _
@@ -292,7 +307,8 @@ theorem IsPositiveMap.tracePreserving_and_unital_tfae {d : ℕ}
         subst hb'; ring
       linarith
     have hT1 : T 1 = 1 := by
-      refine (hT.unital_iff_trace_strictConcave_increasing htr hsc).mpr fun ρ hρ hρ1 ↦ ?_
+      refine (hT.unital_iff_trace_strictConcave_increasing htr
+        (hsc.subset (Set.subset_univ _) (convex_Ici 0))).mpr fun ρ hρ hρ1 ↦ ?_
       have hconv : ConvexOn ℝ Set.univ (fun x : ℝ ↦ x ^ 2) := by
         have h := hsc.concaveOn.neg
         simpa [Pi.neg_def] using h
