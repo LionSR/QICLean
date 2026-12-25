@@ -113,9 +113,10 @@ namespace Matrix
 
 variable {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
 
-private theorem map_star_mul {γ : Type*} [Fintype γ] (A B : Matrix γ γ ℂ) :
-    (A * B).map star = A.map star * B.map star := by
-  ext i j; simp [Matrix.mul_apply]
+/-- Entrywise conjugation is multiplicative. -/
+theorem map_star_mul {l m n : Type*} [Fintype m] (A : Matrix l m ℂ) (B : Matrix m n ℂ) :
+    (A * B).map star = A.map star * B.map star :=
+  Matrix.map_mul (f := starRingEnd ℂ)
 
 /-- A power of `∑ⱼ Pⱼ ⊗ Qⱼ` is a sum of Kronecker products of words, and the same words appear
 in the powers of `∑ⱼ Pⱼ ⊗ P̄ⱼ` and `∑ⱼ Q̄ⱼ ⊗ Qⱼ`. -/
