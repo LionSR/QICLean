@@ -10,10 +10,10 @@ public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Dynamics.DecayFunction
 import QICLean.Algebra.PerronFrobenius.RankOne
-import QICLean.Analysis.Real.StretchedExponentialSummability
 import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
 import QICLean.ManyBody.Hamiltonian.Stability.GapStability
 import QICLean.Spectral.Projection.KernelProjection
+import QICLean.ManyBody.Dynamics.RapidDecay
 
 /-!
 # Stability of a unique gapped ground state
@@ -268,15 +268,19 @@ theorem exists_isGapped_add_of_norm_le {H V P : Matrix n n ℂ} (hH : H.IsHermit
     rw [hquad (t := E) (by rw [hu, mulVec_sub, mulVec_smul, hKv, hKw, smul_sub, smul_comm])] at h4
     linarith [le_of_mul_le_mul_right h4 (hpos hu0)]
 
+omit [DecidableEq n] in
+/-- The coordinates of a unit vector have square sum one. -/
+private theorem star_dotProduct_self_eq_one {ψ : EuclideanSpace ℂ n} (hψ : ‖ψ‖ = 1) :
+    star (WithLp.ofLp ψ) ⬝ᵥ WithLp.ofLp ψ = 1 := by
+  have := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) ψ
+  rw [hψ, EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] at this
+  simpa using this
+
 /-- The projection onto a ground space that is spanned by one unit vector. -/
 private theorem kernelProjection_eq_vecMulVec {A : Matrix n n ℂ} (hA : A.IsHermitian)
     {ψ : EuclideanSpace ℂ n} (hψ : ‖ψ‖ = 1) (h : groundSpace A 0 = Submodule.span ℂ {ψ}) :
     kernelProjection A = vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ)) := by
   set P := vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))
-  have hψψ : star (WithLp.ofLp ψ) ⬝ᵥ WithLp.ofLp ψ = 1 := by
-    have := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) ψ
-    rw [hψ, EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] at this
-    simpa using this
   have hAψ : A *ᵥ WithLp.ofLp ψ = 0 := by
     have : ψ ∈ groundSpace A 0 := h ▸ Submodule.mem_span_singleton_self ψ
     simpa using mem_groundSpace_iff_mulVec.mp this
@@ -292,7 +296,8 @@ private theorem kernelProjection_eq_vecMulVec {A : Matrix n n ℂ} (hA : A.IsHer
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp h3
     have h4 : kernelProjection A *ᵥ Pi.single i 1 = c • WithLp.ofLp ψ :=
       (congrArg WithLp.ofLp hc).symm
-    rw [h4, mulVec_smul, vecMulVec_mulVec, hψψ, MulOpposite.op_one, one_smul]
+    rw [h4, mulVec_smul, vecMulVec_mulVec, star_dotProduct_self_eq_one hψ, MulOpposite.op_one,
+      one_smul]
   have h3 : Pᴴ = P := by rw [conjTranspose_vecMulVec, star_star]
   calc _ = (kernelProjection A)ᴴ := (kernelProjection_isHermitian A).symm
     _ = _ := by rw [← h2, conjTranspose_mul, h3, (kernelProjection_isHermitian A).eq, h1]
@@ -326,10 +331,8 @@ theorem IsGapped.exists_isGapped_add {H V : Matrix n n ℂ} (hH : H.IsHermitian)
       · simpa [h2] using h1
   obtain ⟨E', hE', hdim⟩ := exists_isGapped_add_of_norm_le hA hV
     (isStarProjection_kernelProjection A) (by
-      rw [hP, trace_vecMulVec, dotProduct_comm]
-      have := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) ψ
-      rw [hψ, EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] at this
-      simpa using this) (mul_kernelProjection_self hA) hgap hVη hη
+      rw [hP, trace_vecMulVec, dotProduct_comm, star_dotProduct_self_eq_one hψ])
+    (mul_kernelProjection_self hA) hgap hVη hη
   have hshift : H + V = A + V - ((-E : ℝ) : ℂ) • 1 := by
     rw [hAdef, Complex.ofReal_neg, neg_smul]; abel
   have hE'' := hE'.sub_smul_one (-E)
@@ -359,8 +362,8 @@ line and its gap is at least `γ / 4`. Michalakis and Zwolak, arXiv:1109.1588, T
 `thm:main_result`. The system need not be large: on the systems below the size in that theorem the
 norm of the perturbation is at most a constant times `J`. -/
 theorem exists_gap_stability_of_unique (R vR : ℕ) (b₀ Kg : ℝ) (kg m : ℕ) {γ g₀ : ℝ} (hγ : 0 < γ)
-    (hg₀ : 0 < g₀) {Δ : ℕ → ℝ} (hΔ : HasRapidDecay Δ) {f : ℕ → ℝ} {Cf cf α : ℝ} (hcf : 0 < cf)
-    (hα : 0 < α) (hα1 : α ≤ 1) (hf : HasStretchedDecay f Cf cf α) (hf0 : ∀ r, 0 ≤ f r) :
+    (hg₀ : 0 < g₀) {Δ : ℕ → ℝ} (hΔ : HasRapidDecay Δ) {f : ℕ → ℝ} (hf : HasRapidDecay f)
+    (hf0 : ∀ r, 0 ≤ f r) :
     ∃ J₀ : ℝ, 0 < J₀ ∧
       ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
         [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
@@ -375,14 +378,13 @@ theorem exists_gap_stability_of_unique (R vR : ℕ) (b₀ Kg : ℝ) (kg m : ℕ)
         ∃ E : ℝ, IsGapped (Φ.hamiltonian + Ψ.hamiltonian) E (γ / 4) ∧
           Module.finrank ℂ (groundSpace (Φ.hamiltonian + Ψ.hamiltonian) E) = 1 := by
   obtain ⟨J₀, hJ₀, ε, hε, M₁, h⟩ := exists_gap_stability.{uV, uX, uk} R vR b₀ Kg kg m hγ hg₀ hΔ
-    hcf hα hα1 hf hf0
+    hf hf0
   obtain ⟨M₂, hM₂⟩ := Filter.eventually_atTop.mp (hε.eventually_le_const (by linarith : 0 < γ / 4))
   set M₀ := max M₁ M₂
-  have hfs : Summable f := .of_nonneg_of_le hf0 hf <| by
-    simpa using (Real.summable_nat_pow_mul_exp_neg_mul_rpow 0 hcf hα).mul_left Cf
+  obtain ⟨F, -, -, hF0, hFs, -⟩ := hf.exists_antitone_tail hf0
   -- on the systems of linear size less than `M₀` the perturbation is small in norm
-  set B : ℝ := |Kg| * ((M₀ : ℝ) + 1) ^ kg * ∑' r, f r with hB
-  have hf1 : 0 ≤ ∑' r, f r := tsum_nonneg hf0
+  set B : ℝ := |Kg| * ((M₀ : ℝ) + 1) ^ kg * F 0 with hB
+  have hf1 := hF0 0
   have hB0 : 0 ≤ B := by positivity
   refine ⟨min J₀ (γ / (8 * (B + 1))), lt_min hJ₀ (by positivity), ?_⟩
   intro V _ _ X _ _ ι _ T G Φ hΦ hΦp hΦ0 htr hΦγ M hV hTQO hLG N Ψ J hJ hJ1 hΨh hΨ
@@ -407,7 +409,7 @@ theorem exists_gap_stability_of_unique (R vR : ℕ) (b₀ Kg : ℝ) (kg m : ℕ)
         rw [hB]
         gcongr
         · exact Finset.sum_nonneg fun r _ ↦ hf0 r
-        · exact hfs.sum_le_tsum _ fun r _ ↦ hf0 r
+        · simpa using hFs 0 N
       _ ≤ γ / (8 * (B + 1)) * (B + 1) := by
         gcongr
         · exact hJ1.trans (min_le_right _ _)

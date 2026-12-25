@@ -32,6 +32,7 @@ nonincreasing majorants of the function and of its tail sums.
 * `ManyBody.HasRapidDecay.exists_antitone_majorant` — a nonincreasing majorant.
 * `ManyBody.HasRapidDecay.exists_antitone_tail` — a nonincreasing majorant of the tail sums.
 * `ManyBody.HasStretchedDecay.hasRapidDecay` — stretched-exponential decay is rapid.
+* `ManyBody.exists_hasRapidDecay_envelope` — bounds by all powers are one bound of rapid decay.
 -/
 
 @[expose] public section
@@ -325,6 +326,31 @@ theorem HasRapidDecay.div_two_pow {f : ℕ → ℝ} (hf : HasRapidDecay f) (n : 
   induction n with
   | zero => simpa using hf
   | succ n ih => simpa only [Nat.div_div_eq_div_mul, ← pow_succ'] using ih.half
+
+/-- Rapid decay in the integer square root of `r` is rapid decay in `r`. -/
+theorem HasRapidDecay.comp_sqrt {f : ℕ → ℝ} (hf : HasRapidDecay f) :
+    HasRapidDecay fun r ↦ f r.sqrt := fun q ↦ by
+  obtain ⟨C, hC0, hC⟩ := hf.exists_nonneg_bound (2 * q)
+  refine ⟨C, fun r ↦ (hC r.sqrt).trans ?_⟩
+  rw [_root_.pow_mul]
+  gcongr
+  rw [sq]
+  exact_mod_cast r.lt_succ_sqrt
+
+/-- **One bound for all powers.** Numbers that at the radius `r` are at most `a C q / (r + 1)^q` for
+every `q` are at most `a F r` for one nonnegative function `F` of rapid decay. -/
+theorem exists_hasRapidDecay_envelope (C : ℕ → ℝ) :
+    ∃ F : ℕ → ℝ, HasRapidDecay F ∧ (∀ r, 0 ≤ F r) ∧ ∀ (r : ℕ) (a x : ℝ), 0 ≤ a →
+      (∀ q, x ≤ a * (C q / ((r : ℝ) + 1) ^ q)) → x ≤ a * F r := by
+  have hb (r : ℕ) : BddBelow (Set.range fun q ↦ |C q| / ((r : ℝ) + 1) ^ q) :=
+    ⟨0, by rintro _ ⟨q, rfl⟩; positivity⟩
+  have h0 (r : ℕ) : 0 ≤ ⨅ q, |C q| / ((r : ℝ) + 1) ^ q := Real.iInf_nonneg fun q ↦ by positivity
+  refine ⟨fun r ↦ ⨅ q, |C q| / ((r : ℝ) + 1) ^ q, fun q ↦ ⟨|C q|, fun r ↦ ?_⟩, h0,
+    fun r a x ha hx ↦ ?_⟩
+  · rw [abs_of_nonneg (h0 r)]
+    exact ciInf_le (hb r) q
+  · rw [Real.mul_iInf_of_nonneg ha]
+    exact le_ciInf fun q ↦ (hx q).trans (by gcongr; exact le_abs_self _)
 
 /-- The absolute value of a function of rapid decay decays rapidly. -/
 theorem HasRapidDecay.abs {f : ℕ → ℝ} (hf : HasRapidDecay f) :

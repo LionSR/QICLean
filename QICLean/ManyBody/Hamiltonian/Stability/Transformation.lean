@@ -12,10 +12,12 @@ public import QICLean.ManyBody.Dynamics.DecayFunction
 public import QICLean.ManyBody.Sites.GraphBall
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.TransformedHamiltonian
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.DecayLocality
+import QICLean.ManyBody.Hamiltonian.SpectralFlow.RapidDecayLocality
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.Unitary
 import QICLean.Spectral.Filter.FilterLocality
 import QICLean.ManyBody.Dynamics.QuasiLocalConjugation
-import QICLean.ManyBody.Dynamics.DecayFunction.Perturbation
+import QICLean.ManyBody.Dynamics.DecayFunction.RapidDecay
+import QICLean.ManyBody.Dynamics.RapidDecay
 import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
 import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
 import QICLean.ManyBody.Dynamics.BallDecomposition
@@ -24,12 +26,13 @@ import QICLean.ManyBody.Dynamics.BallDecomposition
 # The quasi-local transformation of a perturbed Hamiltonian
 
 Let `H₀` be the Hamiltonian of a uniformly local interaction and let `V = ∑ₖ Vₖ` be a perturbation
-with terms on balls, of norm at most `J f r` with `f` of stretched-exponential decay. Suppose that
+with terms on balls, of norm at most `J f r`, where `f` decays faster than every power. Suppose that
 the path `H₀ + s V`, `0 ≤ s ≤ s₀`, has a continuous family of spectral patches `P(s)` with a uniform
 separation. The unitary `U` of the spectral flow satisfies `P(s₀) = U P(0) Uᴴ` and
 `Uᴴ (H₀ + s₀ V) U = H₀ + ∑_u ∑_r Z u r`, where `Z u r` is an operator on the ball `B_r(u)` of norm
-at most `J C e^{-c r^α'}` and, for every centre `u`, the sum `∑_r Z u r` commutes with `P(0)`. The
-constants do not depend on the number of sites.
+at most `J g r` and, for every centre `u`, the sum `∑_r Z u r` commutes with `P(0)`. The function
+`g` decays faster than every power and does not depend on the number of sites. If `f` decays like a
+stretched exponential, so does `g`, with a smaller exponent.
 
 The operators `Z u r` are the rearranged shells of
 `∫₀¹ U(s)ᴴ F(H₀ + s s₀ V, s₀ Vₖ) U(s) ds`, where `F` is the spectral cutoff. Michalakis and Zwolak
@@ -221,22 +224,14 @@ private theorem card_graphBall_add_one_le {V : Type*} [Fintype V] {G : SimpleGra
   have h2 := card_graphBall_le_of_card_sphere_le hG u r
   linarith
 
-/-- `2^α (c / 4) < c` for `0 < α ≤ 1`: the loss of rate that `exists_hasDecayBound_graphBall`
-admits. -/
-private theorem two_rpow_mul_quarter_lt {c α : ℝ} (hc : 0 < c) (hα1 : α ≤ 1) :
-    (2 : ℝ) ^ α * (c / 4) < c := by
-  calc (2 : ℝ) ^ α * (c / 4) ≤ 2 * (c / 4) := by
-        gcongr
-        exact (Real.rpow_le_rpow_of_exponent_le one_le_two hα1).trans_eq (Real.rpow_one 2)
-    _ < c := by linarith
-
 /-- **The filtered terms of the perturbation.** The generator `D(H₀ + s s₀ V, s₀ Vₖ)` and the
 filtered term `F(H₀ + s s₀ V, s₀ Vₖ)` of a term on the ball `B_r(u)` are localized on the
-neighbourhoods of the ball up to `J f r` times a power of `r + 1` and a stretched exponential. -/
+neighbourhoods of the ball up to `J f r (r + 1)^{kg + 1} E l`. -/
 private theorem exists_norm_filtered_ballPart_sub_le {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 < δ)
-    (R vR : ℕ) (b₀ Kg : ℝ) (kg : ℕ) (Cf : ℝ) {cf α : ℝ} (hcf : 0 < cf) (hα : 0 < α)
-    (hα1 : α ≤ 1) :
-    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {f : ℕ → ℝ}, HasStretchedDecay f Cf cf α → (∀ r, 0 ≤ f r) →
+    (R vR : ℕ) (b₀ Kg : ℝ) (kg : ℕ) {f : ℕ → ℝ} (hf : HasRapidDecay f) (hf0 : ∀ r, 0 ≤ f r) {α : ℝ}
+    (hα : 0 < α) (hα1 : α ≤ 1) :
+    ∃ E : ℕ → ℝ, HasRapidDecay E ∧ Antitone E ∧ (∀ l, 0 ≤ E l) ∧ 1 ≤ E 0 ∧
+      (HasStretchedRate f α → HasStretchedRate E (α * (p / (p + 1)))) ∧
       ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
         [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
         (G : SimpleGraph V) (Φ : Interaction X T), IsUniformlyLocal G Φ R vR b₀ Kg kg →
@@ -246,50 +241,123 @@ private theorem exists_norm_filtered_ballPart_sub_le {p : ℕ} (hp : 1 ≤ p) {�
         ∀ s₀ ∈ Set.Icc (0 : ℝ) 1, ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ (u : V) (r l : ℕ),
           ‖pertGen Ψ p δ Φ s₀ s u r -
               regionExpectation (graphNeighborhood G (graphBall G u r) l)
-                (pertGen Ψ p δ Φ s₀ s u r)‖ ≤
-            J * f r * (((r : ℝ) + 1) ^ (kg + 1) * C) *
-              Real.exp (-(c * (l : ℝ) ^ (α * (p / (p + 1))))) ∧
+                (pertGen Ψ p δ Φ s₀ s u r)‖ ≤ J * (((r : ℝ) + 1) ^ (kg + 1) * f r) * E l ∧
           ‖pertCutoff Ψ p δ Φ s₀ s u r -
               regionExpectation (graphNeighborhood G (graphBall G u r) l)
-                (pertCutoff Ψ p δ Φ s₀ s u r)‖ ≤
-            J * f r * (((r : ℝ) + 1) ^ (kg + 1) * C) *
-              Real.exp (-(c * (l : ℝ) ^ (α * (p / (p + 1))))) := by
-  obtain ⟨b₁, c₁, hb₁, hc₁, hdecH⟩ :=
-    exists_hasDecayBound_append.{uV, uX, uk} R vR b₀ Kg kg Cf hcf hα hα1
-  obtain ⟨C₂, c₂, hC₂, hc₂, hgen⟩ :=
-    exists_norm_spectralFlowGenerator_sub_le_of_hasDecayBound.{uV, uX, max uk uV} hp hδ Kg kg b₁
-      hc₁ hα hα1
-  refine ⟨(|Kg| + 1) * C₂, c₂, by positivity, hc₂, ?_⟩
-  intro f hf hf0 V _ _ X _ _ ι _ T G Φ hΦ hΦh N Ψ J hJ hJ1 hΨh hΨ s₀ hs₀ s hs u r l
+                (pertCutoff Ψ p δ Φ s₀ s u r)‖ ≤ J * (((r : ℝ) + 1) ^ (kg + 1) * f r) * E l := by
+  obtain ⟨E₀, hE₀, hE₀0, hE₀r, hgen⟩ :=
+    exists_norm_spectralFlowGenerator_sub_le_of_hasRapidDecay.{uV, uX, uk} hp hδ R vR b₀ Kg kg hf
+      hf0 hα hα1
+  obtain ⟨E, hE, hEa, hE0, hE1, hEle, hEr⟩ := (hE₀.const_mul (|Kg| + 1)).exists_antitone_majorant
+  refine ⟨E, hE, hEa, hE0, hE1,
+    fun h ↦ hEr _ (mul_pos hα (kernelExponent_pos hp)) ((hE₀r h).const_mul _), ?_⟩
+  intro V _ _ X _ _ ι _ T G Φ hΦ hΦh N Ψ J hJ hJ1 hΨh hΨ s₀ hs₀ s hs u r l
   have hss : |s * s₀| ≤ 1 := by
     rw [abs_of_nonneg (mul_nonneg hs.1 hs₀.1)]
     exact (mul_le_of_le_one_left hs₀.1 hs.2).trans hs₀.2
   have hn := norm_smul_ballPart_le hJ hf0 hΨ hs₀ u r
-  have h := hgen G hΦ.card_sphere_le (Φ.append ((s * s₀) • Ψ)) b₁ hb₁.le le_rfl
-    (Interaction.forall_append_term hΦh fun k ↦ Interaction.isHermitian_smul_term _ (hΨh k))
-    (hdecH hf G Φ hΦ N Ψ J hJ hJ1 hΨ _ hss) (graphBall G u r) ((s₀ : ℂ) • ballPart Ψ u r)
+  have h := hgen G Φ hΦ hΦh N ((s * s₀) • Ψ) (fun k ↦ Interaction.isHermitian_smul_term _ (hΨh k))
+    (fun k ↦ by
+      rw [Interaction.norm_smul_term]
+      exact (mul_le_of_le_one_left (norm_nonneg _) hss).trans
+        ((hΨ k).trans (mul_le_of_le_one_left (hf0 _) hJ1)))
+    (graphBall G u r) ((s₀ : ℂ) • ballPart Ψ u r)
     (Subalgebra.smul_mem _ (ballPart_mem Ψ u r) _) l
   rw [hamiltonian_append_smul] at h
   have hf1 := mul_nonneg hJ (hf0 r)
-  have hb : ‖(s₀ : ℂ) • ballPart Ψ u r‖ * ((graphBall G u r).card + 1) *
-      (C₂ * Real.exp (-(c₂ * (l : ℝ) ^ (α * (p / (p + 1)))))) ≤
-      J * f r * (((r : ℝ) + 1) ^ (kg + 1) * ((|Kg| + 1) * C₂)) *
-        Real.exp (-(c₂ * (l : ℝ) ^ (α * (p / (p + 1))))) := by
-    calc _ ≤ J * f r * (((r : ℝ) + 1) ^ (kg + 1) * (|Kg| + 1)) *
-          (C₂ * Real.exp (-(c₂ * (l : ℝ) ^ (α * (p / (p + 1)))))) := by
+  have hE₀l := hE₀0 l
+  have hb : ‖(s₀ : ℂ) • ballPart Ψ u r‖ * ((graphBall G u r).card + 1) * E₀ l ≤
+      J * (((r : ℝ) + 1) ^ (kg + 1) * f r) * E l := by
+    calc _ ≤ J * f r * (((r : ℝ) + 1) ^ (kg + 1) * (|Kg| + 1)) * E₀ l := by
           gcongr
           exact card_graphBall_add_one_le hΦ.card_sphere_le u r
+      _ = J * f r * ((r : ℝ) + 1) ^ (kg + 1) * ((|Kg| + 1) * E₀ l) := by ring
+      _ ≤ J * f r * ((r : ℝ) + 1) ^ (kg + 1) * E l := by
+          gcongr
+          exact (le_abs_self _).trans (hEle l)
       _ = _ := by ring
   exact ⟨h.1.trans hb, h.2.trans hb⟩
 
+/-- `2^α (c / 4) < c` for `0 < α ≤ 1`: the loss of rate that `exists_hasDecayBound_graphBall`
+admits. -/
+private theorem two_rpow_mul_quarter_lt {c α : ℝ} (hc : 0 < c) (hα1 : α ≤ 1) :
+    (2 : ℝ) ^ α * (c / 4) < c := by
+  calc (2 : ℝ) ^ α * (c / 4) ≤ 2 * (c / 4) := by
+        gcongr
+        exact (Real.rpow_le_rpow_of_exponent_le one_le_two hα1).trans_eq (Real.rpow_one 2)
+    _ < c := by linarith
+
+/-- **Locality of the evolution by an interaction on balls.** If the terms on the balls `B_r(u)`
+have norm at most `g r`, with `g` of rapid decay, the evolution at the times in `[0, 1]` moves an
+operator on `S` into the neighbourhoods of `S` up to `‖A‖ |S| E l`, with `E` of rapid decay. A
+stretched-exponential rate of `g` is kept. -/
+private theorem exists_norm_ballPropagator_sub_regionExpectation_le (Kg : ℝ) (kg : ℕ) {g : ℕ → ℝ}
+    (hg : HasRapidDecay g) {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) :
+    ∃ E : ℕ → ℝ, HasRapidDecay E ∧ (∀ l, 0 ≤ E l) ∧
+      (HasStretchedRate g α → HasStretchedRate E α) ∧
+      ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
+        [∀ v, DecidableEq (X v)] (G : SimpleGraph V),
+        (∀ x (d : ℕ), ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
+          Kg * ((d : ℝ) + 1) ^ kg) →
+        ∀ (N : ℕ) (Ω : ℝ → Interaction X (fun k : V × Fin N ↦ graphBall G k.1 (k.2 : ℕ))),
+        (∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ((Ω t).term k).IsHermitian) →
+        (∀ k, ContinuousOn (fun t ↦ (Ω t).term k) (Set.Icc 0 1)) →
+        (∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ‖(Ω t).term k‖ ≤ g k.2) →
+        ∀ U : ℝ → Matrix (Config X) (Config X) ℂ, U 0 = 1 →
+        (∀ t ∈ Set.Icc (0 : ℝ) 1,
+          HasDerivWithinAt U (Complex.I • ((Ω t).hamiltonian * U t)) (Set.Icc 0 1) t) →
+        ∀ (S : Finset V), ∀ A ∈ supportedOperators X S, ∀ (l : ℕ), ∀ t ∈ Set.Icc (0 : ℝ) 1,
+          ‖(U t)ᴴ * A * U t -
+              regionExpectation (graphNeighborhood G S l) ((U t)ᴴ * A * U t)‖ ≤
+            ‖A‖ * S.card * E l := by
+  by_cases hr : HasStretchedRate g α
+  · obtain ⟨Cg, cg, hCg, hcg, hgr⟩ := hr
+    obtain ⟨C₄, hC₄, hdec⟩ := exists_hasDecayBound_graphBall.{uV} Kg kg hCg hα hα1
+      (by positivity : 0 ≤ cg / 4) (two_rpow_mul_quarter_lt hcg hα1)
+    obtain ⟨C₅, hC₅, hprop⟩ := exists_norm_propagator_sub_regionExpectation_le.{uV, uX, uV} Kg kg
+      C₄ (by positivity : 0 < cg / 4) hα hα1
+    have hE : HasStretchedRate (fun l : ℕ ↦ C₄ * (C₅ * Real.exp (-(cg / 4 * (l : ℝ) ^ α)))) α :=
+      (HasStretchedDecay.hasStretchedRate (fun _ ↦ le_rfl) (by positivity)
+        fun l ↦ by positivity).const_mul C₄
+    refine ⟨_, hE.hasRapidDecay hα, fun l ↦ by positivity, fun _ ↦ hE, ?_⟩
+    intro V _ _ X _ _ G hG N Ω hΩh hΩc hΩ U hU0 hU S A hA l t ht
+    refine (hprop G hG Ω (fun k ↦ g k.2) C₄ hC₄.le le_rfl hΩh hΩc hΩ ?_ U hU0 hU S A hA l t
+      ht).trans_eq (by ring)
+    simpa using hdec G hG 1 zero_le_one N (fun k ↦ g k.2) fun k ↦ by
+      simpa using (le_abs_self _).trans (hgr k.2)
+  · choose b hb0 hdec using fun q ↦ exists_hasDecayBound_graphBall_pow.{uV} Kg kg (kg + q + 2) hg 1
+    choose C hC hprop using fun q ↦
+      exists_norm_propagator_sub_regionExpectation_le_pow.{uV, uX, uV} Kg kg q (b q)
+    obtain ⟨E, hE, hE0, hEle⟩ := exists_hasRapidDecay_envelope C
+    refine ⟨E, hE, hE0, fun h ↦ absurd h hr, ?_⟩
+    intro V _ _ X _ _ G hG N Ω hΩh hΩc hΩ U hU0 hU S A hA l t ht
+    exact hEle l _ _ (by positivity) fun q ↦ hprop q G hG Ω (fun k ↦ g k.2) (hb0 q) hΩh hΩc hΩ
+      (hdec q G hG N _ fun k ↦ le_rfl) U hU0 hU S A hA l t ht
+
+/-- The profile of the collected shells of operators of size `D r` with the localization error
+`D r E l`. -/
+private theorem hasRapidDecay_shellProfile {D E : ℕ → ℝ} (hD : HasRapidDecay D)
+    (hE : HasRapidDecay E) :
+    HasRapidDecay (fun q : ℕ ↦ 2 * (((q : ℝ) + 1) ^ 1 * (E 0 * D (q / 2) + D 0 * E (q / 2)))) :=
+  (((hD.half.const_mul _).add (hE.half.const_mul _)).pow_mul 1).const_mul 2
+
+private theorem hasStretchedRate_shellProfile {D E : ℕ → ℝ} {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1)
+    (hD : HasStretchedRate D α) (hE : HasStretchedRate E α) :
+    HasStretchedRate
+      (fun q : ℕ ↦ 2 * (((q : ℝ) + 1) ^ 1 * (E 0 * D (q / 2) + D 0 * E (q / 2)))) α :=
+  ((((hD.comp_of_le hα hα1 fun r ↦ by omega).const_mul _).add
+    ((hE.comp_of_le hα hα1 fun r ↦ by omega).const_mul _)).pow_mul hα hα1 1).const_mul 2
+
 /-- **Locality of the flow of a perturbed Hamiltonian.** The propagator of the generator
-`D(H₀ + s s₀ V, s₀ V)` moves an operator on `S` into the neighbourhoods of `S` up to a
-stretched-exponential error, with constants independent of the system. Michalakis and Zwolak,
-arXiv:1109.1588, Lemma `lemma:local`. -/
+`D(H₀ + s s₀ V, s₀ V)` moves an operator on `S` into the neighbourhoods of `S` up to an error of
+rapid decay in the radius, which does not depend on the system. If the norms `f` of the terms of the
+perturbation decay like a stretched exponential with the exponent `α`, so does the error with the
+exponent `α p / (p + 1)`. Michalakis and Zwolak, arXiv:1109.1588, Lemma `lemma:local`. -/
 theorem exists_norm_perturbedFlow_sub_regionExpectation_le {p : ℕ} (hp : 1 ≤ p) {δ : ℝ}
-    (hδ : 0 < δ) (R vR : ℕ) (b₀ Kg : ℝ) (kg : ℕ) (Cf : ℝ) {cf α : ℝ} (hcf : 0 < cf) (hα : 0 < α)
-    (hα1 : α ≤ 1) :
-    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {f : ℕ → ℝ}, HasStretchedDecay f Cf cf α → (∀ r, 0 ≤ f r) →
+    (hδ : 0 < δ) (R vR : ℕ) (b₀ Kg : ℝ) (kg : ℕ) {f : ℕ → ℝ} (hf : HasRapidDecay f)
+    (hf0 : ∀ r, 0 ≤ f r) {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) :
+    ∃ E : ℕ → ℝ, HasRapidDecay E ∧ (∀ l, 0 ≤ E l) ∧
+      (HasStretchedRate f α → HasStretchedRate E (α * (p / (p + 1)))) ∧
       ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
         [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
         (G : SimpleGraph V) (Φ : Interaction X T), IsUniformlyLocal G Φ R vR b₀ Kg kg →
@@ -302,25 +370,31 @@ theorem exists_norm_perturbedFlow_sub_regionExpectation_le {p : ℕ} (hp : 1 ≤
             ((s₀ : ℂ) • Ψ.hamiltonian) * U s)) (Set.Icc 0 1) s) →
         ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ (S : Finset V), ∀ A ∈ supportedOperators X S, ∀ l : ℕ,
           ‖(U s)ᴴ * A * U s - regionExpectation (graphNeighborhood G S l) ((U s)ᴴ * A * U s)‖ ≤
-            ‖A‖ * S.card * (C * Real.exp (-(c * (l : ℝ) ^ (α * (p / (p + 1)))))) := by
+            ‖A‖ * S.card * E l := by
   have hα' : 0 < α * (p / (p + 1)) := mul_pos hα (kernelExponent_pos hp)
   have hαα' : α * (p / (p + 1)) ≤ α := mul_le_of_le_one_right hα.le (kernelExponent_le_one p)
-  obtain ⟨C₂, c₂, hC₂, hc₂, hgen⟩ :=
-    exists_norm_filtered_ballPart_sub_le.{uV, uX, uk} hp hδ R vR b₀ Kg kg Cf hcf hα hα1
-  generalize α * (p / (p + 1)) = α' at hα' hαα' hgen ⊢
-  have hL0 : 0 ≤ ∫ t, |spectralFlowKernel p δ t| := integral_nonneg fun t ↦ abs_nonneg _
-  obtain ⟨C₃, c₃, hC₃, hc₃, hshell⟩ :=
-    exists_norm_ballShell_le.{uV, uX} (kg + 1) Cf hcf hc₂ hα' hαα' hα1 hL0 hC₂.le
-  obtain ⟨C₄, hC₄, hdecΩ⟩ := exists_hasDecayBound_graphBall.{uV} Kg kg hC₃.le hα'
-    (hαα'.trans hα1) (by positivity : 0 ≤ c₃ / 4) (two_rpow_mul_quarter_lt hc₃ (hαα'.trans hα1))
-  obtain ⟨C₅, hC₅, hprop⟩ := exists_norm_propagator_sub_regionExpectation_le.{uV, uX, uV} Kg kg C₄
-    (by positivity : 0 < c₃ / 4) hα' (hαα'.trans hα1)
-  refine ⟨C₄ * C₅, c₃ / 4, by positivity, by positivity, ?_⟩
-  intro f hf hf0 V _ _ X _ _ ι _ T G Φ hΦ hΦh N Ψ J hJ hJ1 hΨh hΨ s₀ hs₀ U hU0 hU s hs S A hA l
-  have hG := hΦ.card_sphere_le
+  obtain ⟨E₂, hE₂, hE₂a, hE₂0, hE₂1, hE₂r, hgen⟩ :=
+    exists_norm_filtered_ballPart_sub_le.{uV, uX, uk} hp hδ R vR b₀ Kg kg hf hf0 hα hα1
+  generalize α * (p / (p + 1)) = α' at hα' hαα' hE₂r ⊢
+  set L := ∫ t, |spectralFlowKernel p δ t|
+  have hL0 : 0 ≤ L := integral_nonneg fun t ↦ abs_nonneg _
+  obtain ⟨D, hD, hDa, hD0, -, hDle, hDr⟩ := (hf.pow_mul (kg + 1)).exists_antitone_majorant
+  have hfD (r : ℕ) : ((r : ℝ) + 1) ^ (kg + 1) * f r ≤ D r := (le_abs_self _).trans (hDle r)
+  have hfD' (r : ℕ) : f r ≤ D r :=
+    (le_mul_of_one_le_left (hf0 r) (one_le_pow₀ (by simp))).trans (hfD r)
+  set g : ℕ → ℝ := fun q ↦ (L + 1) *
+    (2 * (((q : ℝ) + 1) ^ 1 * (E₂ 0 * D (q / 2) + D 0 * E₂ (q / 2)))) with hg
+  have hg0 (q : ℕ) : 0 ≤ g q := by
+    have := hE₂0 0; have := hD0 0; have := hE₂0 (q / 2); have := hD0 (q / 2)
+    positivity
+  obtain ⟨E, hE, hE0, hEr, hprop⟩ := exists_norm_ballPropagator_sub_regionExpectation_le.{uV, uX}
+    Kg kg (g := g) ((hasRapidDecay_shellProfile hD hE₂).const_mul _) hα' (hαα'.trans hα1)
+  refine ⟨E, hE, hE0, fun h ↦ hEr ((hasStretchedRate_shellProfile hα' (hαα'.trans hα1) (hDr _ hα'
+    ((h.of_le_exponent hα' hαα').pow_mul hα' (hαα'.trans hα1) _)) (hE₂r h)).const_mul _), ?_⟩
+  intro V _ _ X _ _ ι _ T G Φ hΦ hΦh N Ψ J hJ hJ1 hΨh hΨ s₀ hs₀ U hU0 hU s hs S A hA l
   have hDn := norm_pertGen_le hp hδ hΦh hΨh hJ hf0 hΨ hs₀
   have hDloc (s) (hs : s ∈ Set.Icc (0 : ℝ) 1) (u : V) (r l : ℕ) :=
-    (hgen hf hf0 G Φ hΦ hΦh N Ψ J hJ hJ1 hΨh hΨ s₀ hs₀ s hs u r l).1
+    (hgen G Φ hΦ hΦh N Ψ J hJ hJ1 hΨh hΨ s₀ hs₀ s hs u r l).1
   -- the generator as an interaction on balls
   let Ω (s : ℝ) : Interaction X
       (fun k : V × Fin (N + Fintype.card V) ↦ graphBall G k.1 (k.2 : ℕ)) :=
@@ -331,18 +405,23 @@ theorem exists_norm_perturbedFlow_sub_regionExpectation_le {p : ℕ} (hp : 1 ≤
     rw [spectralFlowGenerator_eq_sum_pertGen hp hδ hΦh hΨh, LocalInteraction.hamiltonian,
       Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun u _ ↦ ?_
-    rw [← sum_ballShell hc₂ hα' (fun r hr ↦ pertGen_of_le s u hr) (hDloc s hs u)]
+    rw [← sum_ballShell hE₂.tendsto_zero (fun r hr ↦ pertGen_of_le s u hr) (hDloc s hs u)]
     exact Fin.sum_univ_eq_sum_range (fun q ↦ ballShell G u (pertGen Ψ p δ Φ s₀ s u) q) _
-  have hloc := hprop G hG Ω (fun k ↦ J * (C₃ * Real.exp (-(c₃ * ((k.2 : ℕ) : ℝ) ^ α')))) (C₄ * J)
-    (by positivity) (mul_le_of_le_one_right hC₄.le hJ1)
+  refine hprop G hΦ.card_sphere_le _ Ω
     (fun s hs k ↦ isHermitian_ballShell (isHermitian_pertGen p δ hΦh hΨh s k.1) _)
     (fun k ↦ continuousOn_ballShell (continuous_pertGen hp hδ hΦh hΨh k.1) _)
-    (fun s hs k ↦ hshell hf hf0 hJ (hDn s k.1) (hDloc s hs k.1) k.2)
-    (hdecΩ G hG J hJ _ _ fun k ↦ le_rfl) U hU0
-    (fun s hs ↦ by rw [hΩH s hs]; exact hU s hs) S A hA l s hs
-  refine hloc.trans ?_
-  calc _ ≤ C₄ * 1 * ‖A‖ * S.card * (C₅ * Real.exp (-(c₃ / 4 * (l : ℝ) ^ α'))) := by gcongr
-    _ = _ := by ring
+    (fun s hs k ↦ ?_) U hU0 (fun s hs ↦ by rw [hΩH s hs]; exact hU s hs) S A hA l s hs
+  refine norm_ballShell_le (by positivity) hDa hD0 hE₂a hE₂0 hE₂1 (fun r ↦ ?_) (fun r l ↦ ?_) k.2
+  · calc _ ≤ J * f r * L := hDn s k.1 r
+      _ ≤ 1 * D r * (L + 1) := by
+          have := hf0 r
+          have := hD0 r
+          gcongr
+          exacts [hfD' r, (lt_add_one L).le]
+      _ = _ := by ring
+  · refine (hDloc s hs k.1 r l).trans (mul_le_mul_of_nonneg_right ?_ (hE₂0 l))
+    exact mul_le_mul (hJ1.trans (le_add_of_nonneg_left hL0)) (hfD r)
+      (mul_nonneg (by positivity) (hf0 r)) (by positivity)
 
 /-- An integral over `[0, 1]` of operators with a uniform localization error has the same
 localization error. -/
@@ -366,15 +445,18 @@ private theorem norm_integral_sub_regionExpectation_le {V : Type*} [Fintype V] [
 
 /-- **The quasi-local transformation of a perturbed Hamiltonian.** Let `Φ` be a uniformly local
 interaction with Hamiltonian `H₀`, and let `V` be the Hamiltonian of a perturbation on balls with
-terms of norm at most `J f r`, where `J ≤ 1` and `f` has stretched-exponential decay. If
-`H₀ + s V` has a continuous family of spectral patches `P(s)`, `0 ≤ s ≤ s₀`, with separation `δ`,
-there is a unitary `U` with `P(s₀) = U P(0) Uᴴ` that transforms `H₀ + s₀ V` into
-`H₀ + ∑_u ∑_r Z u r`. The operator `Z u r` lives on the ball `B_r(u)` and has norm at most
-`J C e^{-c r^α'}`, and `∑_r Z u r` commutes with `P(0)`. The constants `C` and `c` do not depend on
-the system. Michalakis and Zwolak, arXiv:1109.1588, Section `sec:perturbation`. -/
+terms of norm at most `J f r`, where `J ≤ 1` and `f` decays rapidly. If `H₀ + s V` has a continuous
+family of spectral patches `P(s)`, `0 ≤ s ≤ s₀`, with separation `δ`, there is a unitary `U` with
+`P(s₀) = U P(0) Uᴴ` that transforms `H₀ + s₀ V` into `H₀ + ∑_u ∑_r Z u r`. The operator `Z u r`
+lives on the ball `B_r(u)` and has norm at most `J g r`, and `∑_r Z u r` commutes with `P(0)`. The
+function `g` decays rapidly and does not depend on the system. If `f` decays like a stretched
+exponential with the exponent `α`, so does `g` with the exponent `α p / (p + 1)`. Michalakis and
+Zwolak, arXiv:1109.1588, Section `sec:perturbation`. -/
 theorem exists_quasilocal_transformation {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ)
-    (b₀ Kg : ℝ) (kg : ℕ) (Cf : ℝ) {cf α : ℝ} (hcf : 0 < cf) (hα : 0 < α) (hα1 : α ≤ 1) :
-    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {f : ℕ → ℝ}, HasStretchedDecay f Cf cf α → (∀ r, 0 ≤ f r) →
+    (b₀ Kg : ℝ) (kg : ℕ) {f : ℕ → ℝ} (hf : HasRapidDecay f) (hf0 : ∀ r, 0 ≤ f r) {α : ℝ}
+    (hα : 0 < α) (hα1 : α ≤ 1) :
+    ∃ g : ℕ → ℝ, HasRapidDecay g ∧ (∀ r, 0 ≤ g r) ∧
+      (HasStretchedRate f α → HasStretchedRate g (α * (p / (p + 1)))) ∧
       ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
         [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
         (G : SimpleGraph V) (Φ : Interaction X T), IsUniformlyLocal G Φ R vR b₀ Kg kg →
@@ -390,23 +472,38 @@ theorem exists_quasilocal_transformation {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (h�
           Uᴴ * (Φ.hamiltonian + (s₀ : ℂ) • Ψ.hamiltonian) * U =
             Φ.hamiltonian + ∑ u, ∑ r ∈ Finset.range N', Z u r ∧
           ∀ u, (∀ r, Z u r ∈ supportedOperators X (graphBall G u r) ∧ (Z u r).IsHermitian ∧
-            ‖Z u r‖ ≤ J * (C * Real.exp (-(c * (r : ℝ) ^ (α * (p / (p + 1))))))) ∧
-            Commute (∑ r ∈ Finset.range N', Z u r) (P 0) := by
+            ‖Z u r‖ ≤ J * g r) ∧ Commute (∑ r ∈ Finset.range N', Z u r) (P 0) := by
   have hα' : 0 < α * (p / (p + 1)) := mul_pos hα (kernelExponent_pos hp)
   have hαα' : α * (p / (p + 1)) ≤ α := mul_le_of_le_one_right hα.le (kernelExponent_le_one p)
-  obtain ⟨C₂, c₂, hC₂, hc₂, hcut⟩ :=
-    exists_norm_filtered_ballPart_sub_le.{uV, uX, uk} hp hδ R vR b₀ Kg kg Cf hcf hα hα1
-  obtain ⟨C₃, c₃, hC₃, hc₃, hflow⟩ :=
-    exists_norm_perturbedFlow_sub_regionExpectation_le.{uV, uX, uk} hp hδ R vR b₀ Kg kg Cf hcf hα
+  obtain ⟨E₂, hE₂, hE₂a, hE₂0, -, hE₂r, hcut⟩ :=
+    exists_norm_filtered_ballPart_sub_le.{uV, uX, uk} hp hδ R vR b₀ Kg kg hf hf0 hα hα1
+  obtain ⟨E₃, hE₃, hE₃0, hE₃r, hflow⟩ :=
+    exists_norm_perturbedFlow_sub_regionExpectation_le.{uV, uX, uk} hp hδ R vR b₀ Kg kg hf hf0 hα
       hα1
-  generalize α * (p / (p + 1)) = α' at hα' hαα' hcut hflow ⊢
-  have hL0 : 0 ≤ ∫ t, |spectralKernel p δ t| := integral_nonneg fun t ↦ abs_nonneg _
-  obtain ⟨C₄, c₄, hC₄, hc₄, hconj⟩ := exists_norm_conj_sub_regionExpectation_graphBall_le.{uV, uX}
-    Kg kg hC₃.le (lt_min hc₂ hc₃) hα' (hαα'.trans hα1)
-  obtain ⟨C₅, c₅, hC₅, hc₅, hshell⟩ := exists_norm_ballShell_le.{uV, uX} (kg + 1) Cf
-    (K := ((∫ t, |spectralKernel p δ t|) + C₂) * C₄) hcf hc₄ hα' hαα' hα1 hL0 (by positivity)
-  refine ⟨C₅, c₅, hC₅, hc₅, ?_⟩
-  intro f hf hf0 V _ _ X _ _ ι _ T G Φ hΦ hΦh N Ψ J hJ hJ1 hΨh hΨ s₀ hs₀ P hPc hP
+  generalize α * (p / (p + 1)) = α' at hα' hαα' hE₂r hE₃r ⊢
+  have hα'1 := hαα'.trans hα1
+  set L := ∫ t, |spectralKernel p δ t|
+  have hL0 : 0 ≤ L := integral_nonneg fun t ↦ abs_nonneg _
+  obtain ⟨D, hD, hDa, hD0, -, hDle, hDr⟩ := (hf.pow_mul (kg + 1)).exists_antitone_majorant
+  have hfD (r : ℕ) : ((r : ℝ) + 1) ^ (kg + 1) * f r ≤ D r := (le_abs_self _).trans (hDle r)
+  have hfD' (r : ℕ) : f r ≤ D r :=
+    (le_mul_of_one_le_left (hf0 r) (one_le_pow₀ (by simp))).trans (hfD r)
+  -- the error after the conjugation with the flow
+  set E₄ : ℕ → ℝ := fun l ↦ 2 * L * |Kg| * (((l : ℝ) + 1) ^ (kg + 1) * E₃ l) + 2 * E₂ l with hE₄
+  have hE₄0 (l : ℕ) : 0 ≤ E₄ l := by
+    have := hE₃0 l; have := hE₂0 l
+    positivity
+  obtain ⟨E, hE, hEa, hE0, hE1, hEle, hEr⟩ := (((hE₃.pow_mul (kg + 1)).const_mul
+    (2 * L * |Kg|)).add (hE₂.const_mul 2)).half.exists_antitone_majorant
+  refine ⟨fun q ↦ (L + 1) * (2 * (((q : ℝ) + 1) ^ 1 * (E 0 * D (q / 2) + D 0 * E (q / 2)))),
+    (hasRapidDecay_shellProfile hD hE).const_mul _, fun q ↦ ?_, fun h ↦
+    (hasStretchedRate_shellProfile hα' hα'1
+      (hDr _ hα' ((h.of_le_exponent hα' hαα').pow_mul hα' hα'1 _))
+      (hEr _ hα' (((((hE₃r h).pow_mul hα' hα'1 _).const_mul _).add
+        ((hE₂r h).const_mul 2)).comp_of_le hα' hα'1 fun r ↦ by omega))).const_mul _, ?_⟩
+  · have := hE0 0; have := hD0 0; have := hE0 (q / 2); have := hD0 (q / 2)
+    positivity
+  intro V _ _ X _ _ ι _ T G Φ hΦ hΦh N Ψ J hJ hJ1 hΨh hΨ s₀ hs₀ P hPc hP
   have hHh := isHermitian_pertPath (s₀ := s₀) hΦh hΨh
   have hmem (s) (hs : s ∈ Set.Icc (0 : ℝ) 1) : s * s₀ ∈ Set.Icc (0 : ℝ) s₀ :=
     ⟨mul_nonneg hs.1 hs₀.1, mul_le_of_le_one_left hs₀.1 hs.2⟩
@@ -439,30 +536,31 @@ theorem exists_quasilocal_transformation {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (h�
       intervalIntegral.integral_zero]
   have hYloc (u : V) (r l : ℕ) :
       ‖Y u r - regionExpectation (graphNeighborhood G (graphBall G u r) l) (Y u r)‖ ≤
-        J * f r * (((r : ℝ) + 1) ^ (kg + 1) * (((∫ t, |spectralKernel p δ t|) + C₂) * C₄)) *
-          Real.exp (-(c₄ * (l : ℝ) ^ α')) := by
+        J * (L + 1) * D r * E l := by
     have hf1 := mul_nonneg hJ (hf0 r)
     refine norm_integral_sub_regionExpectation_le (continuousOn_conj_filterIntegral hp hδ
       (fun s _ ↦ hHh s) continuous_pertPath.continuousOn continuousOn_const hUc) fun s hs ↦ ?_
-    refine (hconj G hΦ.card_sphere_le (U s) (hUu s hs) (fun S A hA l ↦ ?_) u r
-      (pertCutoff Ψ p δ Φ s₀ s u r) (J * f r * ∫ t, |spectralKernel p δ t|)
-      (J * f r * (((r : ℝ) + 1) ^ (kg + 1) * C₂))
-      (norm_pertCutoff_le hp hδ hΦh hΨh hJ hf0 hΨ hs₀ s u r) (by positivity) (fun l ↦ ?_)
-      l).trans_eq (by ring)
-    · refine (hflow hf hf0 G Φ hΦ hΦh N Ψ J hJ hJ1 hΨh hΨ s₀ hs₀ U hU0 (fun s hs ↦ ?_) s hs S A hA
-        l).trans ?_
-      · rw [← hsum]
-        exact hU s hs
-      · gcongr
-        exact min_le_right _ _
-    · refine (hcut hf hf0 G Φ hΦ hΦh N Ψ J hJ hJ1 hΨh hΨ s₀ hs₀ s hs u r l).2.trans ?_
-      gcongr
-      exact min_le_left _ _
+    refine (norm_conj_sub_regionExpectation_graphBall_le hΦ.card_sphere_le (hUu s hs) hE₃0
+      (fun S A hA l ↦ hflow G Φ hΦ hΦh N Ψ J hJ hJ1 hΨh hΨ s₀ hs₀ U hU0 (fun s hs ↦ by
+        rw [← hsum]; exact hU s hs) s hs S A hA l)
+      (norm_pertCutoff_le hp hδ hΦh hΨh hJ hf0 hΨ hs₀ s u r)
+      (fun l ↦ (hcut G Φ hΦ hΦh N Ψ J hJ hJ1 hΨh hΨ s₀ hs₀ s hs u r l).2) l).trans ?_
+    calc _ = J * (((r : ℝ) + 1) ^ (kg + 1) * f r) * E₄ (l / 2) := by rw [hE₄]; ring
+      _ ≤ J * D r * E l := by
+          have := hE₄0 (l / 2)
+          have := hD0 r
+          gcongr
+          exacts [hfD r, (le_abs_self _).trans (hEle l)]
+      _ ≤ _ := by
+          have := hE0 l
+          have := hD0 r
+          gcongr
+          exact le_mul_of_one_le_right hJ (le_add_of_nonneg_left hL0)
   have hZ (u : V) : ∑ q ∈ Finset.range (N + Fintype.card V), ballShell G u (Y u) q =
-      ∑ r ∈ Finset.range N, Y u r := sum_ballShell hc₄ hα' (hY0 u) (hYloc u)
+      ∑ r ∈ Finset.range N, Y u r := sum_ballShell hE.tendsto_zero (hY0 u) (hYloc u)
   refine ⟨U 1, hUu 1 (Set.right_mem_Icc.mpr zero_le_one), N + Fintype.card V,
     fun u ↦ ballShell G u (Y u), ?_, ?_, fun u ↦ ⟨fun q ↦ ⟨ballShell_mem_supportedOperators _ _ _ _,
-      isHermitian_ballShell (hYh u) q, hshell hf hf0 hJ (hYn u) (hYloc u) q⟩, ?_⟩⟩
+      isHermitian_ballShell (hYh u) q, ?_⟩, ?_⟩⟩
   · simpa using hPU 1 (Set.right_mem_Icc.mpr zero_le_one)
   · have h0 : pertPath Ψ Φ s₀ 0 = Φ.hamiltonian := by simp [pertPath]
     have h1 : pertPath Ψ Φ s₀ 1 = Φ.hamiltonian + (s₀ : ℂ) • Ψ.hamiltonian := by simp [pertPath]
@@ -470,6 +568,13 @@ theorem exists_quasilocal_transformation {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (h�
     rw [htrans, Finset.sum_congr rfl fun u _ ↦ hZ u]
     exact congrArg _ (sum_apply_term Ψ fun M ↦ ∫ s in (0 : ℝ)..1,
       (U s)ᴴ * filterIntegral p δ (pertPath Ψ Φ s₀ s) ((s₀ : ℂ) • M) * U s)
+  · refine (norm_ballShell_le (by positivity) hDa hD0 hEa hE0 hE1 (fun r ↦ (hYn u r).trans ?_)
+      (hYloc u) q).trans_eq (by ring)
+    calc J * f r * L ≤ J * D r * (L + 1) := by
+          have := hD0 r
+          gcongr
+          exacts [hfD' r, (lt_add_one L).le]
+      _ = _ := by ring
   · rw [hZ u]
     refine Commute.sum_left _ _ _ fun r hr ↦ ?_
     have h := hcomm (u, ⟨r, Finset.mem_range.mp hr⟩)
