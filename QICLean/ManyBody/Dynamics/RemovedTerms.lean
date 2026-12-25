@@ -23,7 +23,9 @@ difference is at most `ε |t|` times a factor that does not depend on the size o
 
 ## Main results
 
-* `ManyBody.norm_heisenbergEvolution_sub_restrict_le`
+* `ManyBody.norm_heisenbergEvolution_sub_restrict_le_of_weight`: any commutator bound by weights of
+  the sites.
+* `ManyBody.norm_heisenbergEvolution_sub_restrict_le`: the propagation bound of a decay function.
 -/
 
 public section
@@ -35,6 +37,42 @@ namespace ManyBody
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
   [∀ v, DecidableEq (X v)] {κ : Type*} [Fintype κ] {T : κ → Finset V}
+
+/-- **Removing terms from an interaction, with weights of the sites.** Suppose that along the
+evolution of the other terms the commutator of `A` with every removed term `h_k` is at most
+`2 ‖A‖ ‖h_k‖ ∑_{y ∈ T k} w y`, and that the removed terms have a total norm at most `ε` at every
+site. Then the two evolutions of `A` differ by at most `2 ‖A‖ ε |t| ∑_y w y`. -/
+theorem norm_heisenbergEvolution_sub_restrict_le_of_weight (Φ : Interaction X T) (p : κ → Prop)
+    [DecidablePred p] {ε : ℝ} (hHerm : ∀ k, (Φ.term k).IsHermitian)
+    (hε : ∀ y, ∑ k with y ∈ T k ∧ ¬ p k, ‖Φ.term k‖ ≤ ε) {w : V → ℝ} (hw0 : ∀ y, 0 ≤ w y)
+    (A : Matrix (Config X) (Config X) ℂ) (t : ℝ)
+    (hw : ∀ s ∈ Set.uIcc 0 t, ∀ k, ¬ p k →
+      ‖heisenbergEvolution (Φ.restrict p).hamiltonian s A * Φ.term k -
+        Φ.term k * heisenbergEvolution (Φ.restrict p).hamiltonian s A‖ ≤
+      2 * ‖A‖ * ‖Φ.term k‖ * ∑ y ∈ T k, w y) :
+    ‖heisenbergEvolution Φ.hamiltonian t A -
+        heisenbergEvolution (Φ.restrict p).hamiltonian t A‖ ≤
+      2 * ‖A‖ * ε * (∑ y, w y) * |t| := by
+  have hdiff : (Φ.restrict p).hamiltonian - Φ.hamiltonian =
+      ∑ k with ¬ p k, -Φ.term k := by
+    rw [Interaction.hamiltonian_restrict, LocalInteraction.hamiltonian,
+      ← Finset.sum_filter_add_sum_filter_not Finset.univ p, Finset.sum_neg_distrib]
+    exact sub_add_cancel_left _ _
+  rw [norm_sub_rev]
+  refine (norm_heisenbergEvolution_sub_le_of_sum_commutator_bound _ _
+    (Interaction.isHermitian_hamiltonian hHerm) hdiff A t
+    (fun k ↦ 2 * ‖A‖ * (‖Φ.term k‖ * ∑ y ∈ T k, w y)) fun k hk s hs ↦ ?_).trans ?_
+  · rw [Matrix.mul_neg, Matrix.neg_mul, ← neg_sub', norm_neg, ← mul_assoc (2 * ‖A‖)]
+    exact hw s hs k (Finset.mem_filter.mp hk).2
+  refine mul_le_mul_of_nonneg_right ?_ (abs_nonneg t)
+  rw [← Finset.mul_sum, mul_assoc (2 * ‖A‖)]
+  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+  calc _ = ∑ y, (∑ k with y ∈ T k ∧ ¬ p k, ‖Φ.term k‖) * w y := by
+        simp only [Finset.mul_sum, Finset.sum_mul]
+        exact Finset.sum_comm' fun k y ↦ by simp [and_comm]
+    _ ≤ ∑ y, ε * w y := Finset.sum_le_sum fun y _ ↦
+        mul_le_mul_of_nonneg_right (hε y) (hw0 y)
+    _ = _ := (Finset.mul_sum _ _ _).symm
 
 /-- **Removing terms from an interaction.** Let the terms without the property `p` have a total norm
 at most `ε` at every site, and let the interaction of the other terms have an `F`-decay bound `b`.
@@ -61,18 +99,12 @@ theorem norm_heisenbergEvolution_sub_restrict_le (G : SimpleGraph V) {F : ℕ∞
     simp only [hw]
     split_ifs
     exacts [zero_le_one, mul_nonneg hE0 (Finset.sum_nonneg fun _ _ ↦ hF.nonneg _)]
-  have hdiff : (Φ.restrict p).hamiltonian - Φ.hamiltonian =
-      ∑ k with ¬ p k, -Φ.term k := by
-    rw [Interaction.hamiltonian_restrict, LocalInteraction.hamiltonian,
-      ← Finset.sum_filter_add_sum_filter_not Finset.univ p, Finset.sum_neg_distrib]
-    exact sub_add_cancel_left _ _
   have hterm (k : κ) (s : ℝ) (hs : s ∈ Set.uIcc 0 t) :
-      ‖heisenbergEvolution (Φ.restrict p).hamiltonian s A * -Φ.term k -
-        -Φ.term k * heisenbergEvolution (Φ.restrict p).hamiltonian s A‖ ≤
-      2 * ‖A‖ * (‖Φ.term k‖ * ∑ y ∈ T k, w y) := by
+      ‖heisenbergEvolution (Φ.restrict p).hamiltonian s A * Φ.term k -
+        Φ.term k * heisenbergEvolution (Φ.restrict p).hamiltonian s A‖ ≤
+      2 * ‖A‖ * ‖Φ.term k‖ * ∑ y ∈ T k, w y := by
     have hst : |s| ≤ |t| := by simpa only [sub_zero] using Set.abs_sub_left_of_mem_uIcc hs
     have hτ := norm_heisenbergEvolution (Interaction.isHermitian_hamiltonian hrH) s A
-    rw [Matrix.mul_neg, Matrix.neg_mul, ← neg_sub', norm_neg]
     by_cases hD : Disjoint D (T k)
     · refine (norm_commutator_heisenbergEvolution_le G hF hC (Φ.restrict p) hrH hb
         (hD.mono_left hSD) hA (Φ.mem k) s).trans ?_
@@ -91,25 +123,14 @@ theorem norm_heisenbergEvolution_sub_restrict_le (G : SimpleGraph V) {F : ℕ∞
       calc _ ≤ ‖A‖ * ‖Φ.term k‖ + ‖Φ.term k‖ * ‖A‖ := by
             refine (norm_sub_le _ _).trans (add_le_add ((norm_mul_le _ _).trans_eq ?_)
               ((norm_mul_le _ _).trans_eq ?_)) <;> rw [hτ]
-        _ = 2 * ‖A‖ * (‖Φ.term k‖ * 1) := by ring
+        _ = 2 * ‖A‖ * ‖Φ.term k‖ * 1 := by ring
         _ ≤ _ := by gcongr
-  rw [norm_sub_rev]
-  refine (norm_heisenbergEvolution_sub_le_of_sum_commutator_bound _ _
-    (Interaction.isHermitian_hamiltonian hHerm) hdiff A t
-    (fun k ↦ 2 * ‖A‖ * (‖Φ.term k‖ * ∑ y ∈ T k, w y)) fun k _ s hs ↦ hterm k s hs).trans ?_
-  refine mul_le_mul_of_nonneg_right ?_ (abs_nonneg t)
-  have hsum : ∑ k with ¬ p k, ‖Φ.term k‖ * ∑ y ∈ T k, w y ≤ ε * ∑ y, w y := by
-    calc _ = ∑ y, (∑ k with y ∈ T k ∧ ¬ p k, ‖Φ.term k‖) * w y := by
-          simp only [Finset.mul_sum, Finset.sum_mul]
-          exact Finset.sum_comm' fun k y ↦ by simp [and_comm]
-      _ ≤ ∑ y, ε * w y := Finset.sum_le_sum fun y _ ↦
-          mul_le_mul_of_nonneg_right (hε y) (hw0 y)
-      _ = _ := (Finset.mul_sum _ _ _).symm
   have hwsum : ∑ y, w y = D.card + E * ∑ x ∈ S, ∑ y ∈ Dᶜ, F (G.edist x y) := by
     rw [← Finset.sum_add_sum_compl D, Finset.sum_congr rfl fun y hy ↦ ite_eq_left hy,
       Finset.sum_congr rfl fun y hy ↦ ite_eq_right (Finset.mem_compl.mp hy), Finset.sum_const,
       nsmul_eq_mul, mul_one, ← Finset.mul_sum, Finset.sum_comm]
-  rw [← Finset.mul_sum, ← hwsum, mul_assoc (2 * ‖A‖)]
-  exact mul_le_mul_of_nonneg_left hsum (by positivity)
+  rw [← hwsum]
+  exact norm_heisenbergEvolution_sub_restrict_le_of_weight Φ p hHerm hε hw0 A t
+    fun s hs k _ ↦ hterm k s hs
 
 end ManyBody
