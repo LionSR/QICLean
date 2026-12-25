@@ -217,4 +217,33 @@ theorem eq_gibbs (hρ : Continuous ρ) (hgen : Subgroup.closure (⋃ i, Set.rang
   refine ⟨hZ, fun f ↦ ?_⟩
   rw [hmain f, eq_div_iff hZ, mul_comm (ω' 1), mul_assoc, ← h1, mul_one]
 
+/-- **The gauge-averaged hierarchy.** Let `B` be a subalgebra of the polynomial functions that
+contains `S` (for a lattice gauge field: the gauge-invariant functions), and `P` a conditional
+expectation onto it: `P b = b` and `P (a b) = P(a) b` for `b ∈ B` (for a lattice gauge field: the
+Haar average over gauge transformations). A linear functional `ω` on `B` alone, with `ω 1 = 1`,
+`‖ω (f S^k)‖ ≤ C f · R^k` for `f ∈ B`, and the averaged Schwinger–Dyson equations
+`ω (P (D g + g D S)) = 0` for every polynomial function `g`, is the Gibbs state on `B`. -/
+theorem eq_gibbs_of_conditionalExpectation (hρ : Continuous ρ)
+    (hgen : Subgroup.closure (⋃ i, Set.range (γ i)) = ⊤)
+    (B : Subalgebra ℂ (polynomialFunctions ρ)) (P : polynomialFunctions ρ →ₗ[ℂ] B)
+    (hP : ∀ b : B, P b = b) (hPmul : ∀ a (b : B), P (a * b) = P a * b)
+    (S : polynomialFunctions ρ) (hS : S ∈ B) (ω : B →ₗ[ℂ] ℂ) (hω1 : ω 1 = 1)
+    (R : ℝ) (C : B → ℝ) (hR : 0 ≤ R) (hC : ∀ f k, ‖ω (f * ⟨S, hS⟩ ^ k)‖ ≤ C f * R ^ k)
+    (hSD : ∀ i g, ω (P (derivation (hX i) (map_zero_of_map_add (hγ i)) g +
+      g * derivation (hX i) (map_zero_of_map_add (hγ i)) S)) = 0) :
+    ∫ x, Complex.exp ((S : G → ℂ) x) ∂μ ≠ 0 ∧ ∀ f : B,
+      ω f = (∫ x, ((f : polynomialFunctions ρ) : G → ℂ) x * Complex.exp ((S : G → ℂ) x) ∂μ) /
+        ∫ x, Complex.exp ((S : G → ℂ) x) ∂μ := by
+  have hPS (k : ℕ) (a : polynomialFunctions ρ) : P (a * S ^ k) = P a * ⟨S, hS⟩ ^ k := by
+    have : S ^ k = ((⟨S, hS⟩ ^ k : B) : polynomialFunctions ρ) := by simp
+    rw [this, hPmul]
+  have h1 : (ω.comp P) 1 = 1 := by
+    simp only [LinearMap.comp_apply]
+    rw [show (1 : polynomialFunctions ρ) = ((1 : B) : polynomialFunctions ρ) from rfl, hP, hω1]
+  obtain ⟨hZ, hgibbs⟩ := eq_gibbs μ γ hγ X hX hρ hgen S (ω.comp P) h1 R (fun a ↦ C (P a)) hR
+    (fun f k ↦ by rw [LinearMap.comp_apply, hPS]; exact hC (P f) k) hSD
+  refine ⟨hZ, fun f ↦ ?_⟩
+  have := hgibbs f
+  simpa [hP] using this
+
 end SchwingerDyson
