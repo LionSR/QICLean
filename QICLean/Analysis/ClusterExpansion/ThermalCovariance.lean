@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.ClusterExpansion.ClusterPart
 public import QICLean.Analysis.ClusterExpansion.SetFunction
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import QICLean.Analysis.Exponential.KroneckerExponential
@@ -40,6 +41,7 @@ Switching off the terms of a cluster and of its boundary costs a factor `e^m` fo
 * `ClusterExpansion.re_trace_exp_sum_le`: the cost of removing terms.
 * `ClusterExpansion.norm_setPart_trace_mul_exp_mul_exp_le`: the part at one cluster of
   `Tr(O₁ e^{pY_S} O₂ e^{qY_S})`.
+* `ClusterExpansion.norm_trace_mul_clusterPart_neg_one_le`: the cluster part of `e^Y`.
 * `ClusterExpansion.norm_thermalCovarianceNumerator_le`: the bound by the connecting clusters.
 
 ## References
@@ -138,6 +140,29 @@ theorem norm_setPart_trace_mul_exp_mul_exp_le {y : κ → Matrix ι ι ℂ}
         have := h0.trans hprod
         gcongr
     _ = _ := by ring
+
+/-- **The cluster part of an exponential.** For Hermitian terms `y_k ≥ -m` with `‖y_k‖ ≤ c`, and
+disjoint `B`, `C`, the cluster part `ρ(C)` of `e^Y`, `Y = ∑_k y_k`, with boundary `B` satisfies
+`|Tr(O ρ(C))| ≤ ‖O‖ Tr e^Y (e^c - 1)^{|C|} e^{m |B ∪ C|}`. -/
+theorem norm_trace_mul_clusterPart_neg_one_le [Nonempty ι] {y : κ → Matrix ι ι ℂ}
+    (hherm : ∀ k, (y k).IsHermitian) {m : ℝ} (hy : ∀ k, 0 ≤ y k + m • 1) {c : ℝ}
+    (hc : ∀ k, ‖y k‖ ≤ c) (O : Matrix ι ι ℂ) {B C : Finset κ} (hBC : Disjoint B C) :
+    ‖(O * clusterPart (∑ k, y k) y B C (-1)).trace‖ ≤
+      ‖O‖ * (NormedSpace.exp (∑ k, y k)).trace.re *
+        ((Real.exp c - 1) ^ #C * Real.exp (m * #(B ∪ C))) := by
+  have h := norm_setPart_trace_mul_exp_mul_exp_le hherm hy hc zero_le_one le_rfl (add_zero 1) O 1
+    hBC
+  rw [norm_one, mul_one] at h
+  refine (congrArg norm ?_).trans_le h
+  rw [clusterPart, setPart, Matrix.mul_sum, trace_sum]
+  refine sum_congr rfl fun D hD ↦ ?_
+  have hsum : ∑ k, y k - ∑ k ∈ B, y k - ∑ k ∈ D, y k = ∑ k ∈ (B ∪ D)ᶜ, y k := by
+    rw [sub_sub, ← sum_union (hBC.mono_right (mem_powerset.1 hD)), sub_eq_iff_eq_add,
+      sum_compl_add_sum]
+  rw [hsum, neg_one_smul, neg_neg, one_smul, zero_smul, NormedSpace.exp_zero, Matrix.mul_one,
+    Matrix.mul_one, Matrix.mul_smul, trace_smul, zsmul_eq_mul, smul_eq_mul]
+  push_cast
+  rfl
 
 /-- `(Tr e^{Y_S})²` times the generalized covariance of `A` and `B` in the state proportional to
 `e^{Y_S}`, where `Y_S = ∑_{k ∈ S} y_k`:
