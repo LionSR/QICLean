@@ -342,7 +342,7 @@ law or a complete randomized algorithm.
     \leanok
     For a finite family $A_i:\C^n\to\C^m$, let $C_A$ have the columns of
     all $A_i$, indexed by pairs $(i,j)$. Put $G_A=C_AC_A^*$ and let
-    $Q_A$ be its existing orthogonal support projection.
+    $Q_A$ be the orthogonal projection onto the range of $G_A$.
     Empty families and zero-dimensional spaces are allowed.
 \end{definition}
 
@@ -358,26 +358,25 @@ law or a complete randomized algorithm.
                     \mathbf1_{[0,\infty)}(-G_A).
     \]
     Consequently $A\mapsto Q_A$ is Borel on all finite matrix families,
-    including at rank changes. No nonzero-family hypothesis is needed.
+    including at rank changes, and the family may be zero.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:finite_family_column_support,lem:borel_closed_spectral_cutoff,
         lem:borel_hermitian_range_projection}
     The Gram map is a finite matrix polynomial in entries and their
     conjugates. Its value is positive semidefinite, so the Hermitian
-    support identity applies to the actual Gram matrix. The closed cutoffs
+    support identity applies to it. The closed cutoffs
     are Borel on the whole matrix space, and multiplication and subtraction
     preserve measurability.
 \end{proof}
 
-\begin{lemma}[The actual represented sum of ranges]
+\begin{lemma}[Range of the joint column support]
     \label{lem:family_column_support_range}
     \lean{Matrix.range_familySupportProj_eq_range_familyColumns,
         Matrix.range_familyColumns_eq_iSup_range,
         Matrix.range_familySupportProj_eq_iSup_range}
     \leanok
-    The existing joint support represents exactly the sum of the actual
-    family ranges:
+    The range of the joint support is the sum of the ranges of the family:
     \[
         \operatorname{ran}Q_A=\operatorname{ran}C_A
              =\sum_i\operatorname{ran}A_i.
@@ -386,8 +385,9 @@ law or a complete randomized algorithm.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:finite_family_column_support}
-    Absorption $Q_AC_A=C_A$ proves one inclusion. The existing support
-    factorization gives $Q_A=G_AT=C_A(C_A^*T)$, proving the other.
+    Absorption $Q_AC_A=C_A$ proves one inclusion. Since $Q_A$ projects onto
+    $\operatorname{ran}G_A$, there is a matrix $T$
+    with $Q_A=G_AT=C_A(C_A^*T)$, proving the other.
     The columns of $C_A$ are precisely the union of the columns of the
     $A_i$, whose span is the sum of their ranges.
 \end{proof}
@@ -397,14 +397,14 @@ law or a complete randomized algorithm.
     \lean{Matrix.measurable_familySupportProj_mul,
         Matrix.range_familySupportProj_mul_eq_iSup_map_range}
     \leanok
-    Fix a finite family $F_i:\C^n\to\C^m$. The existing joint column
-    support of the family $(F_iP)_i$ is Borel in every matrix
+    Fix a finite family $F_i:\C^n\to\C^m$. The joint column support of the
+    family $(F_iP)_i$ is Borel in every matrix
     $P:\C^n\to\C^n$, and its range is
     \[
         \sum_i F_i(\operatorname{ran}P).
     \]
-    In particular, when $P$ is the orthogonal projection onto $S$, this
-    is the actual orthogonal projector onto $\sum_iF_iS$.
+    In particular, when $P$ is the orthogonal projection onto $S$, this is
+    the orthogonal projection onto $\sum_iF_iS$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:borel_family_column_support,lem:family_column_support_range}
@@ -417,7 +417,7 @@ improving family in \cite[lines 597--622]{Arad2016RigorousRG}.
 They require no choice of an orthonormal basis and assert no adaptive
 sampling law or running time.
 
-\begin{lemma}[The actual finite-family image projection]
+\begin{lemma}[The projection onto a finite sum of images]
     \label{lem:actual_finite_family_image_projection}
     \lean{Matrix.range_toEuclideanLin_familySupportProj,
         Matrix.projectionMatrix_iSup_map_eq_familySupportProj,
@@ -426,18 +426,18 @@ sampling law or running time.
     The joint support of a finite matrix family has exactly the sum of
     its Euclidean ranges. In particular, if $F_i:\C^n\to\C^n$ are fixed operators
     and $P_S$ is the orthogonal projection onto $S\subseteq\C^n$, then the
-    actual projection onto $\sum_iF_iS$ is the existing joint support of
-    $(F_iP_S)_i$. If $P_{S(x)}$ is Borel in $x$, so is the actual
+    orthogonal projection onto $\sum_iF_iS$ is the joint support of
+    $(F_iP_S)_i$. If $P_{S(x)}$ is Borel in $x$, so is the
     orthogonal projection onto $\sum_iF_iS(x)$. Empty families and zero
     spaces are included.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:family_column_support_range,lem:borel_finite_operator_image_support}
-    The ordinary and Euclidean coordinate equivalence carries each
-    actual matrix range to the corresponding Euclidean range and
+    The ordinary and Euclidean coordinate equivalence carries each matrix
+    range to the corresponding Euclidean range and
     preserves sums of subspaces. The range of $F_iP_S$ is $F_iS$.
-    Since the existing joint support is an orthogonal projection, it is
-    the actual projection onto this sum of ranges. Apply its Borel
+    Since the joint support is an orthogonal projection, it is
+    the projection onto this sum of ranges. Apply its Borel
     dependence to the measured input projection.
 \end{proof}
 

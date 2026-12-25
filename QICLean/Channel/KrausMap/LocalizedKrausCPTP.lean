@@ -18,6 +18,10 @@ identity map on a finite matrix factor.
 
 ## Main results
 
+* `Matrix.tensorMapId_krausForm`, `Matrix.idTensorMap_krausForm`: Kraus operators of `S ⊗ id`
+  and `id ⊗ S`.
+* `Matrix.idTensorMap_posSemidef_of_isCPMap`: `id ⊗ S` preserves positivity when `S` is
+  completely positive.
 * `Matrix.tensorMapIdLM_isCPMap`: tensoring a Kraus-form completely positive map with the
   identity preserves complete positivity.
 * `Matrix.tensorMapIdLM_isChannel`: tensoring a Kraus-form channel with the

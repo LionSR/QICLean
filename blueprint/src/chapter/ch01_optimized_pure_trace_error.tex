@@ -11,7 +11,7 @@ restricted to angles between zero and $\pi/4$.
         Real.optimizedPureTraceError_sq,
         Real.half_le_of_optimizedPureTraceError_lt_one}
     \leanok
-    For $f\in[0,1]$, define
+    For a real number $f\le1$, define
     \begin{align}
         T(f) & =\begin{cases}
                     2\sqrt{f(1-f)}, & f\ge\tfrac12, \\
@@ -20,7 +20,7 @@ restricted to angles between zero and $\pi/4$.
         \label{eq:optimized_error_scalar}
     \end{align}
     Thus $T(f)\ge0$, and $T(f)<1$ implies $f\ge\tfrac12$.
-    On the latter interval, $T(f)^2=4f(1-f)$.
+    For $\tfrac12\le f\le1$, $T(f)^2=4f(1-f)$.
 \end{definition}
 
 \begin{lemma}[Monotonicity of the optimized error]
@@ -292,7 +292,8 @@ proof of \cite{Schuch2008Entropy}, arXiv:0705.0292v2, lines 436--470.
     $|\operatorname{tr}\rho-1|\le\eta_0$. For any nonzero vector $\psi$, the
     optimized pure-state trace error at fidelity
     $|\langle\eta,\psi/\|\psi\|\rangle|^2$ is at most
-    $\|\ketbra{\eta}{\eta}-\ketbra{\psi}{\psi}\|_1$. Conversely, a vector $\psi$, not assumed nonzero, for which
+    $\|\ketbra{\eta}{\eta}-\ketbra{\psi}{\psi}\|_1$. Conversely, a vector
+    $\psi$, not assumed nonzero, for which
     $\|\ketbra{\eta}{\eta}-\ketbra{\psi}{\psi}\|_1<1$ is nonzero.
 \end{lemma}
 \begin{proof}\leanok

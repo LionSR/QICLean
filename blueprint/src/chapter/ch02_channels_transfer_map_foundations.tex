@@ -194,7 +194,8 @@ across the chapter boundary.
     \lean{Kraus.trace_mul_mapLM_adjoint}
     \leanok
     \uses{def:kraus_map}
-    For matrices $\rho$ and $X$ and a finite family $(K_i)_i$,
+    For $\rho\in\MN{m}$, $X\in\MN{n}$ and a finite family $(K_i)_i$ in
+    $\C^{m\times n}$,
     \begin{align}
         \tr\!\left(\rho\sum_i K_iXK_i^\dagger\right)
         &=\tr\!\left(\left(\sum_iK_i^\dagger\rho K_i\right)X\right).
@@ -207,28 +208,13 @@ across the chapter boundary.
     map determined by $(K_i)_i$.
 \end{proof}
 
-\begin{lemma}[Trace adjointness of a transfer map]
-    \label{lem:trace_mul_transfer_map_adjoint}
-    \leanok
-    \uses{def:transfer_map, thm:trace_mul_kraus_map_adjoint}
-    The trace-adjoint identity of
-    Theorem~\ref{thm:trace_mul_kraus_map_adjoint}
-    holds when the Kraus family is the family of matrices of an MPS tensor and
-    the two Kraus maps are written as transfer maps.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:trace_mul_kraus_map_adjoint}
-    Apply the Kraus-map trace identity directly, since transfer-map notation
-    abbreviates the finite Kraus maps of the two matrix families.
-\end{proof}
-
 \begin{lemma}[Left-canonical transfer maps preserve trace]
     \label{lem:trace_transfer_map_left_canonical}
     \lean{Kraus.isTracePreservingMap_mapLM_of_isTP}
     \leanok
     \uses{def:transfer_map}
-    If $A$ is left canonical, then, for every bond matrix $X$,
+    Let $(A^i)_{i\in I}$ be a finite family in $\C^{m\times n}$ with
+    $\sum_i(A^i)^\dagger A^i=\Id_n$. Then, for every $X\in\MN{n}$,
     \begin{align}
         \tr(\E_A(X))&=\tr(X).
         \notag
@@ -236,7 +222,7 @@ across the chapter boundary.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:trace_mul_transfer_map_adjoint}
+    \uses{thm:trace_mul_kraus_map_adjoint}
     Cyclicity of trace gives
     \begin{align}
         \tr(\E_A(X))
@@ -244,7 +230,7 @@ across the chapter boundary.
          =\tr(X),
         \notag
     \end{align}
-    since left canonicity makes the sum in parentheses equal to the identity.
+    since the hypothesis makes the sum in parentheses equal to the identity.
 \end{proof}
 
 \begin{theorem}[Transfer map is a channel]\label{thm:transfer_channel}
