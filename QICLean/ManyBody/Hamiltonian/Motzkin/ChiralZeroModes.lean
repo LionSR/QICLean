@@ -86,7 +86,7 @@ end ManyBody
 namespace Motzkin
 
 /-- A permutation of the basis whose matrix entries are preserved commutes with the matrix. -/
-private theorem commute_permMatrix {m : Type*} [Fintype m] [DecidableEq m] {H : Matrix m m ℂ}
+theorem commute_permMatrix {m : Type*} [Fintype m] [DecidableEq m] {H : Matrix m m ℂ}
     {p : Equiv.Perm m} (h : ∀ σ τ, H (p σ) (p τ) = H σ τ) : Commute (p.permMatrix ℂ) H := by
   ext σ τ
   rw [Equiv.Perm.permMatrix, PEquiv.toMatrix_toPEquiv_mul, PEquiv.mul_toMatrix_toPEquiv,
@@ -94,7 +94,7 @@ private theorem commute_permMatrix {m : Type*} [Fintype m] [DecidableEq m] {H : 
   exact (congrArg (H (p σ)) (p.apply_symm_apply τ)).symm.trans (h σ (p.symm τ))
 
 /-- A permutation of the basis that reverses the matrix entries anticommutes with the matrix. -/
-private theorem permMatrix_mul_eq_neg {m : Type*} [Fintype m] [DecidableEq m] {H : Matrix m m ℂ}
+theorem permMatrix_mul_eq_neg {m : Type*} [Fintype m] [DecidableEq m] {H : Matrix m m ℂ}
     {p : Equiv.Perm m} (h : ∀ σ τ, H (p σ) (p τ) = -H σ τ) :
     p.permMatrix ℂ * H = -(H * p.permMatrix ℂ) := by
   ext σ τ
