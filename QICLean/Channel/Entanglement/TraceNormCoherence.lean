@@ -158,151 +158,55 @@ private theorem traceNorm_four_term_of_split
     traceNorm ((a₀ ⊗ₖ b₀) * R_N * (a₁ ⊗ₖ b₁)ᴴ) ≤
       Real.sqrt (p00 * p01) + Real.sqrt (p10 * p11) + 2 * Real.sqrt (p01 * p10) := by
   intro p00 p01 p10 p11
-  let E₀ : Matrix A A ℂ :=
-    Matrix.traceAdjointMap L_N ((a₀ᴴ * a₀))
-  let E₁ : Matrix A A ℂ :=
-    Matrix.traceAdjointMap L_N ((a₁ᴴ * a₁))
-  let F₀ : Matrix B B ℂ :=
-    Matrix.traceAdjointMap M_N ((b₀ᴴ * b₀))
-  let F₁ : Matrix B B ℂ :=
-    Matrix.traceAdjointMap M_N ((b₁ᴴ * b₁))
-  have hE₀ : E₀.PosSemidef :=
-    hLN_cp.traceAdjointMap.map_posSemidef (Matrix.posSemidef_conjTranspose_mul_self a₀)
-  have hE₁ : E₁.PosSemidef :=
-    hLN_cp.traceAdjointMap.map_posSemidef (Matrix.posSemidef_conjTranspose_mul_self a₁)
-  have hF₀ : F₀.PosSemidef :=
-    hMN_cp.traceAdjointMap.map_posSemidef (Matrix.posSemidef_conjTranspose_mul_self b₀)
-  have hF₁ : F₁.PosSemidef :=
-    hMN_cp.traceAdjointMap.map_posSemidef (Matrix.posSemidef_conjTranspose_mul_self b₁)
+  have hE (a : Matrix A' A' ℂ) : (traceAdjointMap L_N (aᴴ * a)).PosSemidef :=
+    hLN_cp.traceAdjointMap.map_posSemidef (Matrix.posSemidef_conjTranspose_mul_self a)
+  have hF (b : Matrix B' B' ℂ) : (traceAdjointMap M_N (bᴴ * b)).PosSemidef :=
+    hMN_cp.traceAdjointMap.map_posSemidef (Matrix.posSemidef_conjTranspose_mul_self b)
   obtain ⟨v, w, hvw, hcross, hdiff⟩ :=
-    Matrix.exists_twoForms_bipartite_split hE₀ hE₁ u_N ![F₀, F₁]
-      (fun j => by fin_cases j <;> assumption)
-  let R_vv := C_N (Matrix.vecMulVec v (star v))
-  let R_ww := C_N (Matrix.vecMulVec w (star w))
-  let R_wv := C_N (Matrix.vecMulVec w (star v))
-  let R_vw := C_N (Matrix.vecMulVec v (star w))
-  have hsplit : R_N = R_vv + R_ww + R_wv + R_vw := by
-    rw [hR_N_eq, ← hvw]
-    have houter :
-        Matrix.vecMulVec (v + w) (star (v + w)) =
-          Matrix.vecMulVec v (star v) + Matrix.vecMulVec w (star w) +
-            Matrix.vecMulVec w (star v) + Matrix.vecMulVec v (star w) := by
-      ext i j
-      simp only [Matrix.vecMulVec_apply, Pi.add_apply, Pi.star_apply, star_add, Matrix.add_apply]
-      ring
-    rw [houter]
-    simp only [map_add, R_vv, R_ww, R_wv, R_vw]
-  let x00 := Matrix.kronecker a₀ b₀
-  let x01 := Matrix.kronecker a₀ b₁
-  let x10 := Matrix.kronecker a₁ b₀
-  let x11 := Matrix.kronecker a₁ b₁
-  let a00 := ((x00 * R_vv * x00ᴴ).trace).re
-  let a01 := ((x01 * R_vv * x01ᴴ).trace).re
-  let a10 := ((x10 * R_vv * x10ᴴ).trace).re
-  let a11 := ((x11 * R_vv * x11ᴴ).trace).re
-  let b00 := ((x00 * R_ww * x00ᴴ).trace).re
-  let b01 := ((x01 * R_ww * x01ᴴ).trace).re
-  let b10 := ((x10 * R_ww * x10ᴴ).trace).re
-  let b11 := ((x11 * R_ww * x11ᴴ).trace).re
-  have hRvv_psd : R_vv.PosSemidef := hCN_cp.map_posSemidef (Matrix.posSemidef_vecMulVec_self_star v)
-  have hRww_psd : R_ww.PosSemidef := hCN_cp.map_posSemidef (Matrix.posSemidef_vecMulVec_self_star w)
-  have ha10_nn : 0 ≤ a10 :=
-    (Complex.nonneg_iff.mp ((hRvv_psd.mul_mul_conjTranspose_same x10).trace_nonneg)).1
-  have ha11_nn : 0 ≤ a11 :=
-    (Complex.nonneg_iff.mp ((hRvv_psd.mul_mul_conjTranspose_same x11).trace_nonneg)).1
-  have hb00_nn : 0 ≤ b00 :=
-    (Complex.nonneg_iff.mp ((hRww_psd.mul_mul_conjTranspose_same x00).trace_nonneg)).1
-  have hb01_nn : 0 ≤ b01 :=
-    (Complex.nonneg_iff.mp ((hRww_psd.mul_mul_conjTranspose_same x01).trace_nonneg)).1
-  have hp00_eq : p00 = a00 + b00 := by
-    have hcwv : (x00 * R_wv * x00ᴴ).trace = 0 := by
-      change ((a₀ ⊗ₖ b₀) * C_N (Matrix.vecMulVec w (star v)) *
-        (a₀ ⊗ₖ b₀)ᴴ).trace = 0
-      rw [hpull]
-      exact (hcross 0).2.2.1
-    have hcvw : (x00 * R_vw * x00ᴴ).trace = 0 := by
-      change ((a₀ ⊗ₖ b₀) * C_N (Matrix.vecMulVec v (star w)) *
-        (a₀ ⊗ₖ b₀)ᴴ).trace = 0
-      rw [hpull]
-      exact (hcross 0).1
-    exact trace_filter_split_re x00 R_N R_vv R_ww R_wv R_vw hsplit hcwv hcvw
-  have hp01_eq : p01 = a01 + b01 := by
-    have hcwv : (x01 * R_wv * x01ᴴ).trace = 0 := by
-      change ((a₀ ⊗ₖ b₁) * C_N (Matrix.vecMulVec w (star v)) *
-        (a₀ ⊗ₖ b₁)ᴴ).trace = 0
-      rw [hpull]
-      exact (hcross 1).2.2.1
-    have hcvw : (x01 * R_vw * x01ᴴ).trace = 0 := by
-      change ((a₀ ⊗ₖ b₁) * C_N (Matrix.vecMulVec v (star w)) *
-        (a₀ ⊗ₖ b₁)ᴴ).trace = 0
-      rw [hpull]
-      exact (hcross 1).1
-    exact trace_filter_split_re x01 R_N R_vv R_ww R_wv R_vw hsplit hcwv hcvw
-  have hp10_eq : p10 = a10 + b10 := by
-    have hcwv : (x10 * R_wv * x10ᴴ).trace = 0 := by
-      change ((a₁ ⊗ₖ b₀) * C_N (Matrix.vecMulVec w (star v)) *
-        (a₁ ⊗ₖ b₀)ᴴ).trace = 0
-      rw [hpull]
-      exact (hcross 0).2.2.2
-    have hcvw : (x10 * R_vw * x10ᴴ).trace = 0 := by
-      change ((a₁ ⊗ₖ b₀) * C_N (Matrix.vecMulVec v (star w)) *
-        (a₁ ⊗ₖ b₀)ᴴ).trace = 0
-      rw [hpull]
-      exact (hcross 0).2.1
-    exact trace_filter_split_re x10 R_N R_vv R_ww R_wv R_vw hsplit hcwv hcvw
-  have hp11_eq : p11 = a11 + b11 := by
-    have hcwv : (x11 * R_wv * x11ᴴ).trace = 0 := by
-      change ((a₁ ⊗ₖ b₁) * C_N (Matrix.vecMulVec w (star v)) *
-        (a₁ ⊗ₖ b₁)ᴴ).trace = 0
-      rw [hpull]
-      exact (hcross 1).2.2.2
-    have hcvw : (x11 * R_vw * x11ᴴ).trace = 0 := by
-      change ((a₁ ⊗ₖ b₁) * C_N (Matrix.vecMulVec v (star w)) *
-        (a₁ ⊗ₖ b₁)ᴴ).trace = 0
-      rw [hpull]
-      exact (hcross 1).2.1
-    exact trace_filter_split_re x11 R_N R_vv R_ww R_wv R_vw hsplit hcwv hcvw
-  have ha11_le_a01 : a11 ≤ a01 := by
-    have h := (Complex.nonneg_iff.mp (hdiff 1).1).1
-    have hsub_eq : (E₀ - E₁) ⊗ₖ F₁ = E₀ ⊗ₖ F₁ - E₁ ⊗ₖ F₁ := by
-      ext ⟨i₁, j₁⟩ ⟨i₂, j₂⟩
+    Matrix.exists_twoForms_bipartite_split (hE a₀) (hE a₁) u_N
+      (fun j : Fin 2 ↦ traceAdjointMap M_N ((![b₀, b₁] j)ᴴ * ![b₀, b₁] j)) (fun _ ↦ hF _)
+  let R (x y : A × B → ℂ) := C_N (vecMulVec x (star y))
+  -- The population of the filter `X` in the branch `x`.
+  let q (X : Matrix (A' × B') (A' × B') ℂ) (x : A × B → ℂ) : ℝ := (X * R x x * Xᴴ).trace.re
+  have hR (x : A × B → ℂ) : (R x x).PosSemidef :=
+    hCN_cp.map_posSemidef (Matrix.posSemidef_vecMulVec_self_star x)
+  have hq (X : Matrix (A' × B') (A' × B') ℂ) (x : A × B → ℂ) : 0 ≤ q X x :=
+    (Complex.nonneg_iff.mp ((hR x).mul_mul_conjTranspose_same X).trace_nonneg).1
+  have hsplit : R_N = R v v + R w w + R w v + R v w := by
+    rw [hR_N_eq, ← hvw, star_add, Matrix.add_vecMulVec, Matrix.vecMulVec_add, Matrix.vecMulVec_add]
+    simp only [map_add, R]
+    abel
+  have hsum {X : Matrix (A' × B') (A' × B') ℂ} (hwv : (X * R w v * Xᴴ).trace = 0)
+      (hvw : (X * R v w * Xᴴ).trace = 0) : (X * R_N * Xᴴ).trace.re = q X v + q X w :=
+    trace_filter_split_re X R_N _ _ _ _ hsplit hwv hvw
+  have hp00 : p00 = q (a₀ ⊗ₖ b₀) v + q (a₀ ⊗ₖ b₀) w :=
+    hsum ((hpull ..).trans (hcross 0).2.2.1) ((hpull ..).trans (hcross 0).1)
+  have hp01 : p01 = q (a₀ ⊗ₖ b₁) v + q (a₀ ⊗ₖ b₁) w :=
+    hsum ((hpull ..).trans (hcross 1).2.2.1) ((hpull ..).trans (hcross 1).1)
+  have hp10 : p10 = q (a₁ ⊗ₖ b₀) v + q (a₁ ⊗ₖ b₀) w :=
+    hsum ((hpull ..).trans (hcross 0).2.2.2) ((hpull ..).trans (hcross 0).2.1)
+  have hp11 : p11 = q (a₁ ⊗ₖ b₁) v + q (a₁ ⊗ₖ b₁) w :=
+    hsum ((hpull ..).trans (hcross 1).2.2.2) ((hpull ..).trans (hcross 1).2.1)
+  have hle {a a' : Matrix A' A' ℂ} {b : Matrix B' B' ℂ} {x : A × B → ℂ}
+      (h : 0 ≤ star x ⬝ᵥ ((traceAdjointMap L_N (aᴴ * a) - traceAdjointMap L_N (a'ᴴ * a')) ⊗ₖ
+        traceAdjointMap M_N (bᴴ * b)) *ᵥ x) : q (a' ⊗ₖ b) x ≤ q (a ⊗ₖ b) x := by
+    have hsub (E E' : Matrix A A ℂ) (F : Matrix B B ℂ) : (E - E') ⊗ₖ F = E ⊗ₖ F - E' ⊗ₖ F := by
+      ext
       simp [Matrix.kroneckerMap_apply, sub_mul]
-    simp only [Matrix.cons_val_one, Matrix.cons_val_zero, hsub_eq, Matrix.sub_mulVec,
-      dotProduct_sub, Complex.sub_re] at h
-    have ha01' : (star v ⬝ᵥ (E₀ ⊗ₖ F₁) *ᵥ v).re = a01 :=
-      (congrArg Complex.re (hpull a₀ b₁ v v)).symm
-    have ha11' : (star v ⬝ᵥ (E₁ ⊗ₖ F₁) *ᵥ v).re = a11 :=
-      (congrArg Complex.re (hpull a₁ b₁ v v)).symm
-    exact sub_nonneg.mp (by simpa only [ha01', ha11'] using h)
-  have hb00_le_b10 : b00 ≤ b10 := by
-    have h := (Complex.nonneg_iff.mp (hdiff 0).2).1
-    have hsub_eq : (E₁ - E₀) ⊗ₖ F₀ = E₁ ⊗ₖ F₀ - E₀ ⊗ₖ F₀ := by
-      ext ⟨i₁, j₁⟩ ⟨i₂, j₂⟩
-      simp [Matrix.kroneckerMap_apply, sub_mul]
-    simp only [Matrix.cons_val_zero, hsub_eq, Matrix.sub_mulVec,
-      dotProduct_sub, Complex.sub_re] at h
-    have hb00' : (star w ⬝ᵥ (E₀ ⊗ₖ F₀) *ᵥ w).re = b00 :=
-      (congrArg Complex.re (hpull a₀ b₀ w w)).symm
-    have hb10' : (star w ⬝ᵥ (E₁ ⊗ₖ F₀) *ᵥ w).re = b10 :=
-      (congrArg Complex.re (hpull a₁ b₀ w w)).symm
-    exact sub_nonneg.mp (by simpa only [hb10', hb00'] using h)
-  have hBlockWV : (Matrix.fromBlocks R_ww R_wv R_vw R_vv).PosSemidef := by
-    have hblk_in :
-        (Matrix.fromBlocks
-          (Matrix.vecMulVec w (star w)) (Matrix.vecMulVec w (star v))
-          (Matrix.vecMulVec v (star w)) (Matrix.vecMulVec v (star v))).PosSemidef := by
-      convert Matrix.posSemidef_vecMulVec_self_star (Sum.elim w v) using 1
-      ext p q
-      cases p <;> cases q <;> simp [Matrix.vecMulVec_apply]
-    exact hCN_cp.fromBlocks_posSemidef hblk_in
-  have hBlockVW : (Matrix.fromBlocks R_ww R_vw R_wv R_vv).PosSemidef :=
-    hrev v w hvw
-  have ha00_le : a00 ≤ p00 := by linarith only [hp00_eq, hb00_nn]
-  have ha11_le : a11 ≤ p01 := by linarith only [hp01_eq, ha11_le_a01, hb01_nn]
-  have hb00_le : b00 ≤ p10 := by linarith only [hp10_eq, hb00_le_b10, ha10_nn]
-  have hb11_le : b11 ≤ p11 := by linarith only [hp11_eq, ha11_nn]
-  exact traceNorm_four_branch_bound x00 x11 R_N R_vv R_ww R_wv R_vw
-    hsplit hRvv_psd hRww_psd hBlockWV hBlockVW ha00_le ha11_le hb00_le hb11_le
+    rw [hsub, Matrix.sub_mulVec, dotProduct_sub, ← hpull, ← hpull] at h
+    simpa only [Complex.sub_re, sub_nonneg] using (Complex.nonneg_iff.mp h).1
+  have h1 : q (a₁ ⊗ₖ b₁) v ≤ q (a₀ ⊗ₖ b₁) v := hle (hdiff 1).1
+  have h0 : q (a₀ ⊗ₖ b₀) w ≤ q (a₁ ⊗ₖ b₀) w := hle (hdiff 0).2
+  have hblock : (fromBlocks (R w w) (R w v) (R v w) (R v v)).PosSemidef := by
+    refine hCN_cp.fromBlocks_posSemidef ?_
+    convert Matrix.posSemidef_vecMulVec_self_star (Sum.elim w v) using 1
+    ext p q
+    cases p <;> cases q <;> simp [Matrix.vecMulVec_apply]
+  exact traceNorm_four_branch_bound _ _ R_N _ _ _ _ hsplit (hR v) (hR w) hblock (hrev v w hvw)
+    (hp00.symm ▸ le_add_of_nonneg_right (hq _ w))
+    (hp01.symm ▸ h1.trans (le_add_of_nonneg_right (hq _ w)))
+    (hp10.symm ▸ h0.trans (le_add_of_nonneg_left (hq _ v)))
+    (hp11.symm ▸ le_add_of_nonneg_left (hq _ v))
 
 open scoped Classical in
 private theorem trace_sqrt_sandwich {β : Type*} [Fintype β]
