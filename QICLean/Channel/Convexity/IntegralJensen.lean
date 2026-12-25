@@ -7,7 +7,8 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.IntegralRepresentation
-public import QICLean.Channel.Basic
+public import QICLean.Channel.Convexity.OperatorConvexJensen
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Integral assembly for operator Jensen inequalities
@@ -50,5 +51,21 @@ theorem integral_le_map_integral
       (LinearMap.toContinuousLinearMap T).integral_comp_comm hF
   rw [← hcomm]
   exact integral_mono_ae hG hTF h
+
+/-- An integral of operator-monotone functions is operator monotone, when the integrand is
+integrable at every point of `I`. -/
+theorem isOperatorMonotoneOn_integral {I : Set ℝ} {K : α → ℝ → ℝ}
+    (hK : ∀ᵐ y ∂μ, IsOperatorMonotoneOn I (K y))
+    (hint : ∀ x ∈ I, Integrable (fun y => K y x) μ) :
+    IsOperatorMonotoneOn I (fun x => ∫ y, K y x ∂μ) := by
+  intro d A B hA hB hspA hspB hAB
+  have hk : ∀ {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.IsHermitian), spectrum ℝ M ⊆ I →
+      ∀ i, Integrable (fun y => K y (hM.eigenvalues i)) μ :=
+    fun hM hsp i => hint _ (hsp (hM.eigenvalues_mem_spectrum_real i))
+  rw [hA.cfc_integral_of_eigenvalues K (hk hA hspA),
+    hB.cfc_integral_of_eigenvalues K (hk hB hspB)]
+  exact integral_le_map_integral LinearMap.id (hB.integrable_cfc_of_eigenvalues K (hk hB hspB))
+    (hA.integrable_cfc_of_eigenvalues K (hk hA hspA))
+    (hK.mono fun y hy => hy d A B hA hB hspA hspB hAB)
 
 end Matrix

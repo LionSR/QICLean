@@ -237,36 +237,15 @@ of $A^s B^{1-s}$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:op_lieb_concave}
-    For $s=0$ and $s=1$ the functional is linear in the pair. Let $0<s<1$ and
-    first let all four matrices be positive definite. The concavity of the
-    fractional product of the commuting left and right multiplication operators
-    (Lemma~\ref{lem:op_lieb_concave}) is a Loewner inequality on
-    $\C^D\otimes\C^D$. Writing that product as $A^s\otimes(B^\top)^{1-s}$ and
-    pairing it with the vectorization of $K^\top$,
-    \begin{align}
-        \left\langle
-            \opvec K^\top,
-            (A^s\otimes(B^\top)^{1-s})\opvec K^\top
-        \right\rangle
-        &= \Re\tr(K^\dagger A^s K B^{1-s}),
-        \notag
-    \end{align}
-    so (\ref{eq:opconv_lieb_joint_concavity}) is the Loewner inequality evaluated
-    at one vector.
-
-    For positive semidefinite matrices, apply this to $A_i+\varepsilon\Id$ and
-    $B_i+\varepsilon\Id$. The average of these is the average of the original
-    matrices plus $\varepsilon\Id$, and $x\mapsto x^s$ and $x\mapsto x^{1-s}$ are
-    continuous on $[0,\infty)$, so the inequality passes to the limit
-    $\varepsilon\to0^+$.
+    \uses{thm:lieb_concavity_subboundary}
+    Take $x=s$ and $y=1-s$ in Theorem~\ref{thm:lieb_concavity_subboundary}.
 \end{proof}
 
 \begin{theorem}[Lieb concavity, sub-boundary exponents]
     \label{thm:lieb_concavity_subboundary}
     \lean{lieb_concavity_subboundary}
     \leanok
-    \uses{thm:lieb_concavity_psd}
+    \uses{cor:wolf_cor_5_5_multi_factor}
     Let $x,y\ge0$ with $x+y\le1$. For any matrix~$K$ and
     positive-semidefinite matrices $A_1,A_2,B_1,B_2$, write
     $F_{x,y}(A,B):=\Re\tr(K^\dagger A^x K B^y)$. This map is jointly concave.
@@ -282,24 +261,21 @@ of $A^s B^{1-s}$.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:lieb_concavity_psd}
-    Put $r=x+y$. If $r=0$, both exponents vanish and the functional is constant.
-    If $0<r\le1$, set $s=x/r$. Then $x=rs$ and $y=r(1-s)$, with
-    $s\in[0,1]$. The functional becomes the boundary Lieb functional applied to
-    the powered inputs $A^r$ and $B^r$. Operator concavity of
-    $C\mapsto C^r$ gives
+    \uses{cor:wolf_cor_5_5_multi_factor}
+    By Corollary~\ref{cor:wolf_cor_5_5_multi_factor}(1), applied to $A$ and
+    $B^\top$, the map $(A,B)\mapsto A^x\otimes(B^\top)^y$ is jointly operator
+    concave. Pairing with the vectorization of $K^\top$,
     \begin{align}
-        tA_1^r+(1-t)A_2^r
-        &\le (tA_1+(1-t)A_2)^r,
-        \notag\\
-        tB_1^r+(1-t)B_2^r
-        &\le (tB_1+(1-t)B_2)^r.
+        \left\langle
+            \opvec K^\top,
+            (A^x\otimes(B^\top)^y)\opvec K^\top
+        \right\rangle
+        &= \tr(K^\dagger A^x K B^y),
         \notag
     \end{align}
-    The boundary positive-semidefinite theorem gives concavity at the left-hand
-    powered inputs, and monotonicity of
-    $(P,Q)\mapsto\Re\tr(K^\dagger P^s K Q^{1-s})$ on positive-semidefinite
-    arguments transports the result to the powered convex combinations.
+    expresses the trace functional as the quadratic form of the Kronecker
+    product at that vector. Applying this positive quadratic form to the
+    Loewner inequality gives the concavity of the real part of the trace.
 \end{proof}
 
 \begin{theorem}[Variational bound for the Ando--Lieb functional]

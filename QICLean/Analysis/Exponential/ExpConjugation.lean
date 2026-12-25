@@ -71,7 +71,7 @@ open scoped Matrix Matrix.Norms.L2Operator BigOperators
 namespace ContinuousLinearMap
 
 /-- The exponential series of `s T`, evaluated at a vector. -/
-private theorem hasSum_exp_smul_apply_pow {E : Type*}
+theorem hasSum_exp_smul_apply_pow {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
     (T : E →L[ℂ] E) (s : ℂ) (O : E) :
     HasSum (fun m : ℕ ↦ (s ^ m / (m.factorial : ℂ)) • (T ^ m) O)

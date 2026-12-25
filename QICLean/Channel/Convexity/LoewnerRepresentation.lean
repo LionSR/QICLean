@@ -13,6 +13,7 @@ import QICLean.Channel.Convexity.LoewnerKreinMilman
 import Mathlib.MeasureTheory.Measure.Prokhorov
 import Mathlib.Topology.Separation.CompletelyRegular
 import QICLean.Channel.Convexity.OperatorMonotoneDual
+import QICLean.Channel.Convexity.OperatorMonotoneJensen
 
 /-!
 # Loewner integral representation on `(0, ∞)` via shift-and-limit

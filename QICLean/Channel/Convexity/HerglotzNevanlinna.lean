@@ -11,6 +11,7 @@ public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Complex.OpenMapping
 import Mathlib.Analysis.Complex.Poisson
 import QICLean.Channel.Convexity.LoewnerRepresentation
 import Mathlib.MeasureTheory.Measure.DiracProba
@@ -68,45 +69,9 @@ constant on `ball 0 R`. -/
 theorem eq_const_of_re_eq_zero_on_ball {R : ℝ} {D : ℂ → ℂ}
     (hD : DifferentiableOn ℂ D (ball (0 : ℂ) R)) (hre : ∀ w ∈ ball (0 : ℂ) R, (D w).re = 0)
     {w : ℂ} (hw : w ∈ ball (0 : ℂ) R) (h0 : (0 : ℂ) ∈ ball (0 : ℂ) R) : D w = D 0 := by
-  refine isOpen_ball.is_const_of_deriv_eq_zero (convex_ball (0 : ℂ) R).isPreconnected hD
-    (fun z hz ↦ ?_) hw h0
-  have hda : HasDerivAt D (deriv D z) z :=
-    (hD.differentiableAt (isOpen_ball.mem_nhds hz)).hasDerivAt
-  have hd_real : HasDerivAt (fun t : ℝ ↦ D (z + (t : ℂ))) (deriv D z) 0 := by
-    have h1 : HasDerivAt (fun t : ℝ ↦ z + (t : ℂ)) 1 (0 : ℝ) := by
-      simpa using (Complex.ofRealCLM.hasDerivAt (x := (0 : ℝ))).const_add z
-    have hda' : HasDerivAt D (deriv D z) (z + ((0 : ℝ) : ℂ)) := by convert hda using 1; simp
-    simpa [Function.comp_def, smul_eq_mul, mul_one] using HasDerivAt.scomp (0 : ℝ) hda' h1
-  have hd_imag : HasDerivAt (fun t : ℝ ↦ D (z + (t : ℂ) * I)) (deriv D z * I) 0 := by
-    have h1 : HasDerivAt (fun t : ℝ ↦ z + (t : ℂ) * I) I (0 : ℝ) := by
-      have hof : HasDerivAt (fun t : ℝ ↦ (t : ℂ)) 1 (0 : ℝ) := Complex.ofRealCLM.hasDerivAt
-      simpa using (hof.mul_const I).const_add z
-    have hda' : HasDerivAt D (deriv D z) (z + ((0 : ℝ) : ℂ) * I) := by convert hda using 1; simp
-    simpa [Function.comp_def, smul_eq_mul, mul_comm] using HasDerivAt.scomp (0 : ℝ) hda' h1
-  have hre_zero_nhds : (fun t : ℝ ↦ (D (z + (t : ℂ))).re) =ᶠ[𝓝 (0 : ℝ)] fun _ ↦ (0 : ℝ) := by
-    have hcont : Continuous (fun t : ℝ ↦ z + (t : ℂ)) := by fun_prop
-    have hmem : (fun t : ℝ ↦ z + (t : ℂ)) ⁻¹' ball (0 : ℂ) R ∈ 𝓝 (0 : ℝ) :=
-      hcont.continuousAt.preimage_mem_nhds (by simpa using isOpen_ball.mem_nhds hz)
-    filter_upwards [hmem] with t ht using hre _ ht
-  have him_zero_nhds : (fun t : ℝ ↦ (D (z + (t : ℂ) * I)).re) =ᶠ[𝓝 (0 : ℝ)] fun _ ↦ (0 : ℝ) := by
-    have hcont : Continuous (fun t : ℝ ↦ z + (t : ℂ) * I) := by fun_prop
-    have hmem : (fun t : ℝ ↦ z + (t : ℂ) * I) ⁻¹' ball (0 : ℂ) R ∈ 𝓝 (0 : ℝ) :=
-      hcont.continuousAt.preimage_mem_nhds (by simpa using isOpen_ball.mem_nhds hz)
-    filter_upwards [hmem] with t ht using hre _ ht
-  have hre0 : (deriv D z).re = 0 := by
-    have hcomp := (Complex.reCLM.hasFDerivAt.comp_hasDerivAt 0 hd_real).deriv
-    change deriv (fun t : ℝ ↦ (D (z + (t : ℂ))).re) 0 = (deriv D z).re at hcomp
-    rw [hre_zero_nhds.deriv_eq, deriv_const] at hcomp
-    exact hcomp.symm
-  have him0 : (deriv D z).im = 0 := by
-    have hcomp := (Complex.reCLM.hasFDerivAt.comp_hasDerivAt 0 hd_imag).deriv
-    change deriv (fun t : ℝ ↦ (D (z + (t : ℂ) * I)).re) 0 = (deriv D z * I).re at hcomp
-    rw [him_zero_nhds.deriv_eq, deriv_const] at hcomp
-    have hval : (deriv D z * I).re = 0 := hcomp.symm
-    simp only [Complex.mul_re, Complex.I_re, mul_zero, Complex.I_im, mul_one, zero_sub,
-      neg_eq_zero] at hval
-    exact hval
-  exact Complex.ext hre0 him0
+  obtain ⟨c, hc⟩ := (hD.analyticOnNhd isOpen_ball).eq_const_of_re_eq_const hre isOpen_ball
+    ⟨⟨0, h0⟩, (convex_ball (0 : ℂ) R).isPreconnected⟩
+  rw [hc w hw, hc 0 h0]
 
 end HolomorphicUniqueness
 
@@ -200,97 +165,23 @@ private theorem herglotz_eq_imaginary_of_re_zero {g : ℂ → ℂ}
     (hre_nonneg : ∀ w ∈ ball (0 : ℂ) 1, 0 ≤ (g w).re)
     (hg0_zero : 0 = (g 0).re) {w : ℂ} (hw : w ∈ ball (0 : ℂ) 1) :
     g w = I * ((g 0).im : ℂ) := by
-  let R : ℝ := (‖w‖ + 1) / 2
-  have hR0 : 0 < R := by dsimp [R]; linarith [norm_nonneg w]
-  have hR1 : R < 1 := by dsimp [R]; linarith [mem_ball_zero_iff.mp hw]
-  have hwR : w ∈ ball (0 : ℂ) R := by
-    rw [mem_ball_zero_iff]; dsimp [R]; linarith [mem_ball_zero_iff.mp hw]
-  have hrep := herglotz_on_smaller_disk hR0 hR1 hg hwR
-  have hrep0 := herglotz_on_smaller_disk hR0 hR1 hg (mem_ball_self hR0)
-  have hker0 : ∀ ζ ∈ sphere (0 : ℂ) |R|,
-      herglotzRieszKernel 0 0 ζ • ((g ζ).re : ℂ) = ((g ζ).re : ℂ) := by
-    intro ζ hζ
-    have hζ0 : ζ ≠ 0 := by
-      rw [mem_sphere_zero_iff_norm, abs_of_pos hR0] at hζ
-      exact norm_pos_iff.mp (hζ ▸ hR0)
-    simp [herglotzRieszKernel_def, div_self hζ0]
-  have hcont_re : Continuous (fun θ : ℝ ↦ (g (circleMap 0 R θ)).re) := by
-    refine Complex.continuous_re.comp ?_
-    refine hg.continuousOn.comp_continuous (continuous_circleMap 0 R) fun θ ↦ ?_
-    rw [mem_ball_zero_iff, norm_circleMap_zero, abs_of_pos hR0]
-    exact hR1
-  have hint_zero : ∫ θ in (0 : ℝ)..(2 * π), (g (circleMap 0 R θ)).re = 0 := by
-    have hre_eq := congrArg Complex.re hrep0
-    rw [Real.circleAverage_congr_sphere hker0] at hre_eq
-    have hci_re : CircleIntegrable (fun ζ ↦ ((g ζ).re : ℂ)) 0 R :=
-      (Complex.continuous_ofReal.comp_continuousOn
-        (Complex.continuous_re.comp_continuousOn (hg.continuousOn.mono
-          (t := sphere (0 : ℂ) R) fun z hz ↦ by
-            rw [mem_ball_zero_iff]; rw [mem_sphere_zero_iff_norm] at hz; linarith)))
-        |>.circleIntegrable hR0.le
-    have hcomm := Complex.reCLM.circleAverage_comp_comm hci_re
-    have havg0 : circleAverage (fun ζ ↦ (g ζ).re) 0 R = 0 := by
-      have hcomp : (Complex.reCLM ∘ fun ζ ↦ ((g ζ).re : ℂ)) = fun ζ ↦ (g ζ).re := by
-        ext ζ; simp
-      rw [← hcomp, hcomm]
-      change (circleAverage (fun ζ ↦ ((g ζ).re : ℂ)) 0 R).re = 0
-      simp only [Complex.add_re, Complex.mul_re, Complex.I_re, zero_mul, Complex.I_im,
-        Complex.ofReal_im, mul_zero, sub_self, zero_add] at hre_eq
-      linarith [hre_eq, hg0_zero]
-    rw [Real.circleAverage_def, smul_eq_mul, mul_eq_zero] at havg0
-    exact havg0.resolve_left (inv_ne_zero (mul_ne_zero two_ne_zero pi_ne_zero))
-  have hre_zero_sph : ∀ θ ∈ Set.Icc (0 : ℝ) (2 * π), (g (circleMap 0 R θ)).re = 0 := by
-    intro θ hθ
-    have hnonneg : ∀ t : ℝ, 0 ≤ (g (circleMap 0 R t)).re := fun t ↦
-      hre_nonneg _ (by rw [mem_ball_zero_iff, norm_circleMap_zero, abs_of_pos hR0]; exact hR1)
-    rw [intervalIntegral.integral_of_le (by positivity : (0 : ℝ) ≤ 2 * π)] at hint_zero
-    have hae := (integral_eq_zero_iff_of_nonneg hnonneg
-      (hcont_re.integrableOn_Ioc)).mp hint_zero
-    by_contra hne
-    have hpos : 0 < (g (circleMap 0 R θ)).re :=
-      lt_of_le_of_ne (hnonneg θ) (Ne.symm hne)
-    obtain ⟨δ, hδ, hball⟩ := Metric.continuousAt_iff.mp (hcont_re.continuousAt (x := θ))
-      ((g (circleMap 0 R θ)).re / 2) (half_pos hpos)
-    have hI_nonempty : ∃ a b : ℝ, a < b ∧ Set.Ioo a b ⊆ Set.Ioc 0 (2 * π) ∩ ball θ δ := by
-      by_cases hθ0 : θ = 0
-      · subst hθ0
-        refine ⟨0, min δ (2 * π), lt_min hδ (by positivity), fun t ht ↦
-          ⟨⟨ht.1, ht.2.le.trans (min_le_right _ _)⟩, ?_⟩⟩
-        rw [mem_ball, Real.dist_eq, sub_zero, abs_of_pos ht.1]
-        exact ht.2.trans_le (min_le_left _ _)
-      · have hθpos : 0 < θ := lt_of_le_of_ne hθ.1 (Ne.symm hθ0)
-        refine ⟨max 0 (θ - δ), θ, max_lt hθpos (by linarith), fun t ht ↦
-          ⟨⟨lt_of_le_of_lt (le_max_left _ _) ht.1, ht.2.le.trans hθ.2⟩, ?_⟩⟩
-        rw [mem_ball, Real.dist_eq, abs_of_neg (sub_neg.mpr ht.2)]
-        have : θ - δ < t := lt_of_le_of_lt (le_max_right _ _) ht.1
-        linarith
-    obtain ⟨a, b, hab, hsub⟩ := hI_nonempty
-    have hmeas_pos : 0 < volume (Set.Ioo a b) := by
-      rw [Real.volume_Ioo]; exact ENNReal.ofReal_pos.mpr (sub_pos.mpr hab)
-    have hnull : volume (Set.Ioo a b) = 0 := by
-      have hnull_rest : (volume.restrict (Set.Ioc 0 (2 * π))) (Set.Ioo a b) = 0 := by
-        refine measure_mono_null (fun t ht ↦ ?_) (ae_iff.mp hae)
-        have hmem := hsub ht
-        have hdist := hball hmem.2
-        rw [Real.dist_eq, abs_lt] at hdist
-        intro hzero
-        have hgt0 : 0 < (g (circleMap 0 R t)).re := by linarith
-        exact hgt0.ne' hzero
-      rwa [Measure.restrict_apply measurableSet_Ioo,
-        Set.inter_eq_left.mpr (fun t ht ↦ (hsub ht).1)] at hnull_rest
-    exact hmeas_pos.ne' hnull
-  rw [hrep, Real.circleAverage_def]
-  have hzero_int : ∫ θ in (0 : ℝ)..(2 * π),
-      herglotzRieszKernel 0 w (circleMap 0 R θ) • ((g (circleMap 0 R θ)).re : ℂ) = 0 := by
-    have hcongr : Set.EqOn
-        (fun θ ↦ herglotzRieszKernel 0 w (circleMap 0 R θ) • ((g (circleMap 0 R θ)).re : ℂ))
-        (fun _ ↦ (0 : ℂ)) (Set.uIoc 0 (2 * π)) := by
-      intro θ hθ
-      rw [Set.uIoc_of_le (by positivity : (0 : ℝ) ≤ 2 * π)] at hθ
-      simp [hre_zero_sph θ ⟨hθ.1.le, hθ.2⟩]
-    rw [intervalIntegral.integral_congr_ae (ae_of_all _ fun θ hθ ↦ hcongr hθ),
-      intervalIntegral.integral_zero]
-  rw [hzero_int, smul_zero, add_zero]
+  -- `Re g` has an interior minimum at `0`, so by the open mapping theorem `g` is constant.
+  have h0 : (0 : ℂ) ∈ ball (0 : ℂ) 1 := mem_ball_self one_pos
+  have hg0 : g 0 = I * ((g 0).im : ℂ) := by
+    apply Complex.ext <;> simp [← hg0_zero]
+  rcases (hg.analyticOnNhd isOpen_ball).is_constant_or_isOpen
+      (convex_ball (0 : ℂ) 1).isPreconnected with ⟨c, hc⟩ | hopen
+  · rw [hc w hw, ← hc 0 h0]; exact hg0
+  · exfalso
+    obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp (hopen _ subset_rfl isOpen_ball) (g 0)
+      ⟨0, h0, rfl⟩
+    obtain ⟨z, hz, hgz⟩ := hball (show g 0 - ((ε / 2 : ℝ) : ℂ) ∈ ball (g 0) ε by
+      rw [mem_ball, dist_eq_norm, sub_sub_cancel_left, norm_neg, Complex.norm_real,
+        Real.norm_of_nonneg (by positivity)]
+      linarith)
+    have := hre_nonneg z hz
+    rw [hgz, Complex.sub_re, ← hg0_zero, Complex.ofReal_re] at this
+    linarith
 
 private theorem herglotz_boundary_integral_limit {g : ℂ → ℂ}
     (hg : DifferentiableOn ℂ g (ball (0 : ℂ) 1)) {w : ℂ} (hw_lt : ‖w‖ < 1)
