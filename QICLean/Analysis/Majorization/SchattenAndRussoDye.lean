@@ -14,6 +14,9 @@ public import QICLean.Algebra.Matrix.MatrixRankBaseChange
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.Majorization.CompoundMatrix
+import QICLean.Analysis.Majorization.MultiplicativeNormInequalities
+import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
 import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
@@ -36,7 +39,7 @@ This module completes the remaining Section 8.1 results of Wolf Chapter 8:
   `(Re tr(ρ X^p))^{p'} ≤ (Re tr(ρ X^{p'}))^p` for density operators `ρ`, `X ≥ 0`, and
   `1 ≤ p ≤ p'`.
 * **Wolf Equation (8.9) (Ky Fan variational characterization):**
-  `‖A‖_(k) = sup {‖tr(Aᴴ B)‖ | Bᴴ B ≤ 1, rank(B) ≤ k}` for `k ≤ d`, with attainment.
+  `‖A‖_(k) = sup {‖tr(Aᴴ B)‖ | Bᴴ B ≤ 1, rank(B) ≤ k}`, with attainment.
 
 ## References
 
@@ -65,15 +68,7 @@ theorem exists_eq_midpoint_unitary_of_l2_opNorm_le_one {A : Matrix (Fin d) (Fin 
     ∃ U₁ ∈ unitaryGroup (Fin d) ℂ, ∃ U₂ ∈ unitaryGroup (Fin d) ℂ,
       A = ((1 / 2 : ℝ) : ℂ) • (U₁ + U₂) := by
   obtain ⟨U, hU, V, hV, hSVD⟩ := exists_unitary_mul_diagonal_singularValues_mul A
-  have hs_le : ∀ i : Fin d, singularValues A i ≤ 1 := by
-    intro i
-    have hnorm : ‖diagonal (fun j : Fin d ↦ (singularValues A j : ℂ))‖ = ‖A‖ := by
-      conv_rhs => rw [hSVD]
-      rw [CStarRing.norm_mul_mem_unitary _ hV, CStarRing.norm_mem_unitary_mul _ hU]
-    have hle := norm_le_pi_norm (fun j : Fin d ↦ (singularValues A j : ℂ)) i
-    rw [← l2_opNorm_diagonal, hnorm, Complex.norm_real,
-      Real.norm_of_nonneg (singularValues_nonneg A i)] at hle
-    exact hle.trans hA
+  have hs_le (i : Fin d) : singularValues A i ≤ 1 := (singularValues_le_l2_opNorm A i).trans hA
   let θ : Fin d → ℝ := fun i ↦ Real.arccos (singularValues A i)
   let D₁ : Matrix (Fin d) (Fin d) ℂ := diagonal fun i ↦ Complex.exp ((θ i : ℂ) * Complex.I)
   let D₂ : Matrix (Fin d) (Fin d) ℂ := diagonal fun i ↦ Complex.exp (-(θ i : ℂ) * Complex.I)
@@ -507,205 +502,69 @@ private lemma exists_unitary_mul_diagonal_decreasingSort_singularValues
   conv_lhs => rw [hSVD, ← hdiag]
   simp only [Matrix.mul_assoc]
 
-private lemma schattenNorm_one_le_of_norm_le_one (B : Matrix (Fin d) (Fin d) ℂ)
-    {k : ℕ} (hB_norm : ‖B‖ ≤ 1) (hBrank : B.rank ≤ k) :
-    schattenNorm B 1 ≤ (k : ℝ) := by
-  rw [schattenNorm_eq_sum]
-  simp only [inv_one, Real.rpow_one]
-  let P := (abs_posSemidef B).isHermitian.eigenvalues
-  let posB : Finset (Fin d) := Finset.univ.filter fun i : Fin d ↦ 0 < P i
-  have hP_le : ∀ i, P i ≤ 1 := fun i ↦ by
-    have h1 : P i ≤ ‖B‖ := by
-      have hnormB : ‖B‖ = ‖fun j : Fin d ↦ (P j : ℂ)‖ := by
-        obtain ⟨W, hW, hBW⟩ := exists_unitary_mul_abs B
-        let E : Matrix (Fin d) (Fin d) ℂ := (abs_posSemidef B).isHermitian.eigenvectorUnitary
-        have hE : E ∈ unitaryGroup (Fin d) ℂ :=
-          (abs_posSemidef B).isHermitian.eigenvectorUnitary.property
-        have hE' : Eᴴ ∈ unitaryGroup (Fin d) ℂ := by
-          simpa [star_eq_conjTranspose] using Unitary.star_mem hE
-        have hspec : B = (W * E) * diagonal (fun j ↦ (P j : ℂ)) * Eᴴ := by
-          rw [hBW]
-          have hPs : CFC.abs B = E * diagonal (fun j ↦ (P j : ℂ)) * Eᴴ := by
-            simpa [E, P, star_eq_conjTranspose] using
-              (abs_posSemidef B).isHermitian.spectral_form
-          rw [hPs]; simp only [Matrix.mul_assoc]
-        conv_lhs => rw [hspec]
-        rw [CStarRing.norm_mul_mem_unitary _ hE',
-          CStarRing.norm_mem_unitary_mul _ (Submonoid.mul_mem _ hW hE), l2_opNorm_diagonal]
-      have hle := norm_le_pi_norm (fun j : Fin d ↦ (P j : ℂ)) i
-      rw [← hnormB, Complex.norm_real,
-        Real.norm_of_nonneg ((abs_posSemidef B).eigenvalues_nonneg i)] at hle
-      exact hle
-    exact h1.trans hB_norm
-  have hsum_posB : ∑ i : Fin d, P i = ∑ i ∈ posB, P i := by
-    symm
-    refine Finset.sum_subset (Finset.filter_subset _ _) fun i _ hi ↦ ?_
-    simp only [posB, Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hi
-    exact le_antisymm hi ((abs_posSemidef B).eigenvalues_nonneg i)
-  calc ∑ i : Fin d, P i = ∑ i ∈ posB, P i := hsum_posB
-    _ ≤ ∑ _i ∈ posB, (1 : ℝ) := Finset.sum_le_sum fun i _ ↦ hP_le i
-    _ = (posB.card : ℝ) := by simp
-    _ = (B.rank : ℝ) := by rw [rank_eq_card_pos_abs_eigenvalues B]
-    _ ≤ (k : ℝ) := by exact_mod_cast hBrank
+private lemma decreasingSort_singularValues_eq_zero_of_rank_le (B : Matrix (Fin d) (Fin d) ℂ)
+    {i : Fin d} (hi : B.rank ≤ i) : decreasingSort (singularValues B) i = 0 := by
+  by_contra hne
+  obtain ⟨U, hU, V, hV, hSVD⟩ := exists_unitary_mul_diagonal_decreasingSort_singularValues B
+  have hrank : B.rank =
+      Fintype.card {j // (decreasingSort (singularValues B) j : ℂ) ≠ 0} := by
+    rw [← rank_diagonal]
+    conv_lhs => rw [hSVD]
+    exact rank_mul_mul_eq_of_mul_eq_one (Unitary.star_mul_self_of_mem hU)
+      (Unitary.mul_star_self_of_mem hV) _
+  have hsub : Finset.Iic i ⊆
+      Finset.univ.filter fun j ↦ (decreasingSort (singularValues B) j : ℂ) ≠ 0 := fun j hj ↦ by
+    have hpos : 0 < decreasingSort (singularValues B) i :=
+      lt_of_le_of_ne (singularValues_nonneg B _) (Ne.symm hne)
+    simpa using (hpos.trans_le (antitone_decreasingSort _ (Finset.mem_Iic.mp hj))).ne'
+  have hcard := Finset.card_le_card hsub
+  rw [Fin.card_Iic, ← Fintype.card_subtype, ← hrank] at hcard
+  omega
 
+/-- Upper bound in Wolf Equation (8.9): `|tr(A† B)|` is at most the sum of the singular values
+of `A B†`, which Horn's inequality bounds by `∑ sᵢ(A) sᵢ(B†)`; the factors `sᵢ(B†)` are at most
+one, and zero for `i ≥ k`. -/
 private lemma norm_trace_conjTranspose_mul_le_kyFanNorm (A B : Matrix (Fin d) (Fin d) ℂ)
-    {k : ℕ} (hk : k ≤ d) (hB1 : Bᴴ * B ≤ 1) (hBrank : B.rank ≤ k) :
+    {k : ℕ} (hB1 : Bᴴ * B ≤ 1) (hBrank : B.rank ≤ k) :
     ‖(Aᴴ * B).trace‖ ≤ kyFanNorm A k := by
-  obtain ⟨U, hU, V, hV, hSVD⟩ := exists_unitary_mul_diagonal_decreasingSort_singularValues A
-  set s : Fin d → ℝ := decreasingSort (singularValues A)
-  have hs_nn : ∀ i, 0 ≤ s i := fun i ↦ singularValues_nonneg A _
-  have hs_anti : Antitone s := antitone_decreasingSort (singularValues A)
-  let C : Matrix (Fin d) (Fin d) ℂ := Uᴴ * B * Vᴴ
-  have hB_norm : ‖B‖ ≤ 1 := by
-    have hsq : ‖B‖ ^ 2 ≤ 1 := by
-      rw [sq, ← CStarRing.norm_star_mul_self, star_eq_conjTranspose]
+  have hB_norm : ‖Bᴴ‖ ≤ 1 := by
+    have hsq : ‖B‖ * ‖B‖ ≤ 1 := by
+      rw [← CStarRing.norm_star_mul_self, star_eq_conjTranspose]
       exact (CStarAlgebra.norm_le_one_iff_of_nonneg _
         (posSemidef_conjTranspose_mul_self B).nonneg).mpr hB1
+    rw [l2_opNorm_conjTranspose]
     nlinarith only [hsq]
-  have hU' : Uᴴ ∈ unitaryGroup (Fin d) ℂ := by
-    simpa [star_eq_conjTranspose] using Unitary.star_mem hU
-  have hV' : Vᴴ ∈ unitaryGroup (Fin d) ℂ := by
-    simpa [star_eq_conjTranspose] using Unitary.star_mem hV
-  have hC_norm : ‖C‖ ≤ 1 := by
-    simpa [C, CStarRing.norm_mul_mem_unitary _ hV', CStarRing.norm_mem_unitary_mul _ hU']
-      using hB_norm
-  have htr_eq : (Aᴴ * B).trace = ∑ i : Fin d, (s i : ℂ) * C i i := by
-    have h1 : (Aᴴ * B).trace = (diagonal (fun i ↦ (s i : ℂ)) * C).trace := by
-      conv_lhs => rw [hSVD]
-      rw [conjTranspose_mul, conjTranspose_mul, diagonal_conjTranspose]
-      have hdiagH : diagonal (star fun i ↦ (s i : ℂ)) = diagonal (fun i ↦ (s i : ℂ)) := by
-        ext i j; by_cases hij : i = j <;> simp [hij]
-      rw [hdiagH]
-      calc (Vᴴ * (diagonal (fun i ↦ (s i : ℂ)) * Uᴴ) * B).trace
-          = (Vᴴ * (diagonal (fun i ↦ (s i : ℂ)) * Uᴴ * B)).trace := by simp only [Matrix.mul_assoc]
-        _ = (diagonal (fun i ↦ (s i : ℂ)) * Uᴴ * B * Vᴴ).trace := Matrix.trace_mul_comm _ _
-        _ = (diagonal (fun i ↦ (s i : ℂ)) * C).trace := by simp only [C, Matrix.mul_assoc]
-    rw [h1, Matrix.trace]
-    simp only [Matrix.diag_apply, Matrix.mul_apply, diagonal_apply, ite_mul, zero_mul,
-      Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
-  let q : Fin d → ℝ := fun i ↦ ‖C i i‖
-  have hq0 : ∀ i, 0 ≤ q i := fun i ↦ norm_nonneg _
-  have hq1 : ∀ i, q i ≤ 1 := fun i ↦ by
-    let e : EuclideanSpace ℂ (Fin d) := (EuclideanSpace.equiv (Fin d) ℂ).symm (Pi.single i (1 : ℂ))
-    have he : ‖e‖ = 1 := by
-      rw [EuclideanSpace.norm_eq]
-      simp [e, apply_ite]
-    have hmul := C.l2_opNorm_mulVec e
-    have hent : C i i = ((EuclideanSpace.equiv (Fin d) ℂ).symm (C *ᵥ e)).ofLp i := by
-      simp [e]
-    calc q i = ‖((EuclideanSpace.equiv (Fin d) ℂ).symm (C *ᵥ e)).ofLp i‖ := by rw [← hent]
-      _ ≤ ‖(EuclideanSpace.equiv (Fin d) ℂ).symm (C *ᵥ e)‖ := PiLp.norm_apply_le _ i
-      _ ≤ ‖C‖ * ‖e‖ := hmul
-      _ ≤ 1 := by rw [he, mul_one]; exact hC_norm
-  -- Bound `∑ i, ‖C i i‖ ≤ ‖C‖₁ = ‖B‖₁ ≤ k` via phase diagonal unitary and `rank B ≤ k`.
-  have hqsum : ∑ i : Fin d, q i ≤ (k : ℝ) := by
-    let D : Matrix (Fin d) (Fin d) ℂ := diagonal fun i ↦
-      if h : C i i = 0 then (1 : ℂ) else C i i / (‖C i i‖ : ℂ)
-    have hD : D ∈ unitaryGroup (Fin d) ℂ := by
-      rw [mem_unitaryGroup_iff']
-      ext i j
-      rw [star_eq_conjTranspose, diagonal_conjTranspose, diagonal_mul_diagonal]
-      by_cases hij : i = j
-      · subst hij
-        simp only [diagonal_apply_eq, Matrix.one_apply_eq, Pi.star_apply, RCLike.star_def]
-        by_cases h0 : C i i = 0
-        · simp [h0]
-        · simp only [h0, ↓reduceDIte, map_div₀, Complex.conj_ofReal]
-          rw [div_mul_div_comm, Complex.conj_mul']
-          have hne : (‖C i i‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr h0)
-          field_simp
-      · simp [hij]
-    have hDtr : (Dᴴ * C).trace = ((∑ i : Fin d, q i : ℝ) : ℂ) := by
-      rw [Matrix.trace]
-      simp only [D, diagonal_conjTranspose, Matrix.diag_apply, Matrix.mul_apply, diagonal_apply,
-        ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, Pi.star_apply,
-        RCLike.star_def, Complex.ofReal_sum]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      by_cases h0 : C i i = 0
-      · simp [q, h0]
-      · simp only [h0, ↓reduceDIte, map_div₀, Complex.conj_ofReal, q]
-        rw [div_mul_eq_mul_div, Complex.conj_mul']
-        have hne : (‖C i i‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr h0)
-        field_simp
-    have hC1_eq : schattenNorm C 1 = schattenNorm B 1 := by
-      simp only [C, schattenNorm_one]
-      rw [traceNorm_mul_unitary hV', traceNorm_unitary_mul hU']
-    have hD_norm : ‖D‖ ≤ 1 := by
-      rcases isEmpty_or_nonempty (Fin d) with h | h
-      · rw [Subsingleton.elim D 0, norm_zero]; exact zero_le_one
-      · exact (CStarRing.norm_of_mem_unitary hD).le
-    have hsum_le_C1 : ∑ i : Fin d, q i ≤ schattenNorm C 1 := by
-      have h1 := norm_trace_conjTranspose_mul_le_schattenNorm_one C D
-      have htr_symm : ‖(Cᴴ * D).trace‖ = ‖(Dᴴ * C).trace‖ := by
-        have hc : (Cᴴ * D)ᴴ = Dᴴ * C := by rw [conjTranspose_mul, conjTranspose_conjTranspose]
-        rw [← Complex.norm_conj, ← RCLike.star_def, ← Matrix.trace_conjTranspose, hc]
-      rw [htr_symm, hDtr, Complex.norm_real,
-        Real.norm_of_nonneg (Finset.sum_nonneg fun i _ ↦ hq0 i)] at h1
-      calc ∑ i : Fin d, q i ≤ schattenNorm C 1 * ‖D‖ := h1
-        _ ≤ schattenNorm C 1 * 1 := mul_le_mul_of_nonneg_left hD_norm (schattenNorm_nonneg C 1)
-        _ = schattenNorm C 1 := mul_one _
-    rw [hC1_eq] at hsum_le_C1
-    exact hsum_le_C1.trans (schattenNorm_one_le_of_norm_le_one B hB_norm hBrank)
-  have htri : ‖(Aᴴ * B).trace‖ ≤ ∑ i : Fin d, q i * s i := by
-    rw [htr_eq]
-    refine (norm_sum_le _ _).trans ?_
-    refine Finset.sum_le_sum fun i _ ↦ ?_
-    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (hs_nn i), mul_comm]
-  refine htri.trans ?_
-  rw [kyFanNorm]
-  rcases eq_or_lt_of_le hk with rfl | hk_lt
-  · simp only [vectorPrefix]
-    rw [Finset.filter_true_of_mem fun i _ ↦ i.isLt]
-    exact Finset.sum_le_sum fun i _ ↦ mul_le_of_le_one_left (hs_nn i) (hq1 i)
-  · set t : ℝ := s ⟨k, hk_lt⟩
-    have ht_nn : 0 ≤ t := hs_nn _
-    let S : Finset (Fin d) := Finset.univ.filter fun i : Fin d ↦ i.val < k
-    have hScard : (S.card : ℝ) = (k : ℝ) := by
-      have hc : S.card = k := by
-        rw [show S = Finset.univ.map ⟨fun r : Fin k ↦ ⟨r.val, lt_of_lt_of_le r.isLt hk⟩,
-            fun a b h ↦ Fin.ext (congrArg (Fin.val : Fin d → ℕ) h)⟩ from by
-          ext i
-          simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map]
-          exact ⟨fun hi ↦ ⟨⟨i.val, hi⟩, Fin.ext rfl⟩, fun ⟨r, hr⟩ ↦ by
-            have : r.val = i.val := congrArg Fin.val hr
-            exact this ▸ r.isLt⟩]
-        simp
-      exact_mod_cast hc
-    have hdiff : (∑ i : Fin d, q i * s i) - vectorPrefix s k =
-        ∑ i ∈ S, (q i - 1) * (s i - t) + ∑ i ∈ Sᶜ, q i * (s i - t) +
-          ((∑ i : Fin d, q i) - (k : ℝ)) * t := by
-      have hsplit : ∑ i : Fin d, q i * (s i - t) =
-          ∑ i ∈ S, q i * (s i - t) + ∑ i ∈ Sᶜ, q i * (s i - t) :=
-        (Finset.sum_add_sum_compl S _).symm
-      have h1 : ∑ i : Fin d, q i * (s i - t) =
-          (∑ i : Fin d, q i * s i) - (∑ i : Fin d, q i) * t := by
-        simp_rw [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul]
-      have h2 : ∑ i ∈ S, (s i - t) = vectorPrefix s k - (k : ℝ) * t := by
-        simp only [vectorPrefix, S, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul,
-          hScard]
-      have h3 : ∑ i ∈ S, (q i - 1) * (s i - t) =
-          ∑ i ∈ S, q i * (s i - t) - ∑ i ∈ S, (s i - t) := by
-        rw [← Finset.sum_sub_distrib]
-        refine Finset.sum_congr rfl fun i _ ↦ by ring
-      linarith
-    have hle1 : ∑ i ∈ S, (q i - 1) * (s i - t) ≤ 0 := by
-      refine Finset.sum_nonpos fun i hi ↦ ?_
-      simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hi
-      exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (hq1 i))
-        (sub_nonneg.mpr (hs_anti (show i ≤ ⟨k, hk_lt⟩ from hi.le)))
-    have hle2 : ∑ i ∈ Sᶜ, q i * (s i - t) ≤ 0 := by
-      refine Finset.sum_nonpos fun i hi ↦ ?_
-      simp only [S, Finset.mem_compl, Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hi
-      exact mul_nonpos_of_nonneg_of_nonpos (hq0 i)
-        (sub_nonpos.mpr (hs_anti (show (⟨k, hk_lt⟩ : Fin d) ≤ i from hi)))
-    have hle3 : ((∑ i : Fin d, q i) - (k : ℝ)) * t ≤ 0 :=
-      mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hqsum) ht_nn
-    linarith
+  set s : Fin d → ℝ := decreasingSort (singularValues A)
+  set r : Fin d → ℝ := decreasingSort (singularValues Bᴴ)
+  have hs (i) : 0 ≤ s i := singularValues_nonneg A _
+  have hr (i) : 0 ≤ r i := singularValues_nonneg Bᴴ _
+  have hanti : Antitone fun i ↦ s i * r i := fun i j hij ↦
+    mul_le_mul (antitone_decreasingSort _ hij) (antitone_decreasingSort _ hij) (hr j) (hs i)
+  have hmaj : VectorSubmajorized (singularValues (A * Bᴴ)) fun i ↦ s i * r i :=
+    vectorSubmajorized_of_prod_decreasingSort_le (singularValues_nonneg _)
+      (fun i ↦ mul_nonneg (hs i) (hr i)) fun m hm ↦ by
+        rw [decreasingSort_eq_self hanti]
+        exact prod_decreasingSort_singularValues_mul_le A Bᴴ hm
+  have htr : (Aᴴ * B).trace = star (A * Bᴴ).trace := by
+    rw [← trace_conjTranspose, conjTranspose_mul, conjTranspose_conjTranspose, trace_mul_comm]
+  calc ‖(Aᴴ * B).trace‖ ≤ traceNorm (A * Bᴴ) := by
+        rw [htr, norm_star]; exact norm_trace_le_traceNorm _
+    _ = ∑ i, decreasingSort (singularValues (A * Bᴴ)) i := by
+        rw [traceNorm_eq_sum_sqrt_eigenvalues]
+        exact (Equiv.sum_comp (decreasingPerm _) (singularValues (A * Bᴴ))).symm
+    _ ≤ ∑ i, s i * r i := by
+        simpa [vectorPrefix, decreasingSort_eq_self hanti] using hmaj d le_rfl
+    _ ≤ ∑ i, if i.val < k then s i else 0 := Finset.sum_le_sum fun i _ ↦ by
+        split_ifs with hi
+        · exact mul_le_of_le_one_right (hs i) ((singularValues_le_l2_opNorm _ _).trans hB_norm)
+        · simp [r, decreasingSort_singularValues_eq_zero_of_rank_le Bᴴ (i := i)
+            (by rw [rank_conjTranspose]; omega)]
+    _ = kyFanNorm A k := (Finset.sum_filter _ _).symm
 
 /-- Attainment in Wolf Equation (8.9): `kyFanNorm A k` is the maximum of `‖tr(Aᴴ B)‖` over
 contractions `B` (`Bᴴ B ≤ 1`) of rank at most `k`. -/
 theorem isGreatest_norm_trace_conjTranspose_mul_kyFanNorm (A : Matrix (Fin d) (Fin d) ℂ)
-    {k : ℕ} (hk : k ≤ d) :
+    (k : ℕ) :
     IsGreatest
       {r : ℝ | ∃ B : Matrix (Fin d) (Fin d) ℂ, Bᴴ * B ≤ 1 ∧ B.rank ≤ k ∧
         r = ‖(Aᴴ * B).trace‖}
@@ -716,70 +575,34 @@ theorem isGreatest_norm_trace_conjTranspose_mul_kyFanNorm (A : Matrix (Fin d) (F
     let B : Matrix (Fin d) (Fin d) ℂ := U * D * V
     have hUU : Uᴴ * U = 1 := by
       simpa [star_eq_conjTranspose] using Unitary.star_mul_self_of_mem hU
-    have hVV : Vᴴ * V = 1 := by
-      simpa [star_eq_conjTranspose] using Unitary.star_mul_self_of_mem hV
+    have hVV : V * Vᴴ = 1 := by
+      simpa [star_eq_conjTranspose] using Unitary.mul_star_self_of_mem hV
     have hB1 : Bᴴ * B ≤ 1 := by
-      rw [Matrix.le_iff]
-      have hD_le : (1 - Dᴴ * D).PosSemidef := by
-        have heq : 1 - Dᴴ * D = diagonal fun i : Fin d ↦ if i.val < k then (0 : ℂ) else 1 := by
-          ext i j; by_cases hij : i = j
-          · subst hij; by_cases hik : i.val < k <;> simp [D, diagonal_conjTranspose, hik]
-          · simp [D, diagonal_conjTranspose, hij]
-        rw [heq]
-        exact PosSemidef.diagonal fun i ↦ by
-          change (0 : ℂ) ≤ if i.val < k then 0 else 1
-          split_ifs <;> simp
-      have h1B : 1 - Bᴴ * B = Vᴴ * (1 - Dᴴ * D) * V := by
-        have hBB : Bᴴ * B = Vᴴ * (Dᴴ * D) * V := by
-          simp only [B, conjTranspose_mul]
-          calc Vᴴ * (Dᴴ * Uᴴ) * (U * D * V)
-              = Vᴴ * Dᴴ * (Uᴴ * U) * D * V := by simp only [Matrix.mul_assoc]
-            _ = Vᴴ * (Dᴴ * D) * V := by rw [hUU, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-        rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, hVV, hBB]
-      rw [h1B]
-      exact hD_le.conjTranspose_mul_mul_same V
+      have hB_norm : ‖B‖ ≤ 1 := by
+        rw [CStarRing.norm_mul_mem_unitary _ hV, CStarRing.norm_mem_unitary_mul _ hU,
+          l2_opNorm_diagonal, pi_norm_le_iff_of_nonneg zero_le_one]
+        intro i
+        split_ifs <;> simp
+      rw [← CStarAlgebra.norm_le_one_iff_of_nonneg _ (posSemidef_conjTranspose_mul_self B).nonneg,
+        ← star_eq_conjTranspose, CStarRing.norm_star_mul_self]
+      nlinarith only [hB_norm, norm_nonneg B]
     have hBrank : B.rank ≤ k := by
-      have hDrank : D.rank = k := by
-        rw [Matrix.rank_diagonal]
-        have hfilt : (Finset.univ.filter fun i : Fin d ↦ (if i.val < k then (1 : ℂ) else 0) ≠ 0) =
-            Finset.univ.filter fun i : Fin d ↦ i.val < k := by
-          ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-          split_ifs with h <;> simp [h]
-        have hcard : Fintype.card {i : Fin d // (if i.val < k then (1 : ℂ) else 0) ≠ 0} =
-            (Finset.univ.filter fun i : Fin d ↦ i.val < k).card := by
-          rw [Fintype.card_subtype, hfilt]
-        rw [hcard]
-        rw [show Finset.univ.filter (fun i : Fin d ↦ i.val < k) =
-            Finset.univ.map ⟨fun r : Fin k ↦ ⟨r.val, lt_of_lt_of_le r.isLt hk⟩,
-              fun a b h ↦ Fin.ext (congrArg (Fin.val : Fin d → ℕ) h)⟩ from by
-          ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map]
-          exact ⟨fun hi ↦ ⟨⟨i.val, hi⟩, Fin.ext rfl⟩, fun ⟨r, hr⟩ ↦ by
-            have : r.val = i.val := congrArg Fin.val hr
-            exact this ▸ r.isLt⟩]
-        simp
-      calc B.rank ≤ (U * D).rank := Matrix.rank_mul_le_left (U * D) V
-        _ ≤ D.rank := Matrix.rank_mul_le_right U D
-        _ = k := hDrank
+      refine ((rank_mul_le_left (U * D) V).trans (rank_mul_le_right U D)).trans ?_
+      simp only [D, rank_diagonal, ne_eq, ite_eq_right_iff, one_ne_zero, imp_false, not_not,
+        Fintype.card_subtype, Fin.card_filter_val_lt]
+      exact min_le_right _ _
     have htr : (Aᴴ * B).trace = (kyFanNorm A k : ℂ) := by
-      conv_lhs => rw [hSVD]
-      simp only [B, conjTranspose_mul, diagonal_conjTranspose]
-      have hdiagH : diagonal (star fun i ↦ (decreasingSort (singularValues A) i : ℂ)) =
-          diagonal (fun i ↦ (decreasingSort (singularValues A) i : ℂ)) := by
-        ext i j; by_cases hij : i = j <;> simp [hij]
-      rw [hdiagH]
-      have hmul :
-          Vᴴ * (diagonal (fun i ↦ (decreasingSort (singularValues A) i : ℂ)) * Uᴴ) *
-              (U * D * V) =
-            Vᴴ * (diagonal (fun i ↦ (decreasingSort (singularValues A) i : ℂ)) * D) * V := by
-        calc Vᴴ * (diagonal (fun i ↦ (decreasingSort (singularValues A) i : ℂ)) * Uᴴ) *
-                (U * D * V)
-            = Vᴴ * diagonal (fun i ↦ (decreasingSort (singularValues A) i : ℂ)) *
-                (Uᴴ * U) * D * V := by simp only [Matrix.mul_assoc]
-          _ = Vᴴ * (diagonal (fun i ↦ (decreasingSort (singularValues A) i : ℂ)) * D) *
-                V := by rw [hUU, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-      rw [hmul, Matrix.trace_mul_cycle, show V * Vᴴ = 1 from by
-        simpa [star_eq_conjTranspose] using Unitary.mul_star_self_of_mem hV, Matrix.one_mul,
-        Matrix.trace]
+      have hsplit : (Aᴴ * B).trace =
+          (diagonal (fun i ↦ (decreasingSort (singularValues A) i : ℂ)) * D).trace := by
+        conv_lhs => rw [hSVD]
+        calc _ = (Vᴴ * ((diagonal fun i ↦ (decreasingSort (singularValues A) i : ℂ))ᴴ *
+                (Uᴴ * U) * D * V)).trace := by
+              simp only [B, conjTranspose_mul, Matrix.mul_assoc]
+          _ = _ := by
+              rw [hUU, trace_mul_comm, Matrix.mul_assoc, hVV, Matrix.mul_one, Matrix.mul_one,
+                diagonal_conjTranspose]
+              congr 3; ext i; simp
+      rw [hsplit, Matrix.trace]
       simp only [D, diagonal_mul_diagonal, Matrix.diag_apply, diagonal_apply_eq, kyFanNorm,
         vectorPrefix, Complex.ofReal_sum]
       rw [Finset.sum_filter]
@@ -790,15 +613,15 @@ theorem isGreatest_norm_trace_conjTranspose_mul_kyFanNorm (A : Matrix (Fin d) (F
     rw [kyFanNorm, vectorPrefix]
     exact Finset.sum_nonneg fun i _ ↦ singularValues_nonneg A _
   · rintro r ⟨B, hB1, hBrank, rfl⟩
-    exact norm_trace_conjTranspose_mul_le_kyFanNorm A B hk hB1 hBrank
+    exact norm_trace_conjTranspose_mul_le_kyFanNorm A B hB1 hBrank
 
-/-- **Wolf Equation (8.9), Ky Fan variational characterization:** for `A ∈ M_d(ℂ)` and `k ≤ d`,
-`‖A‖_(k) = sSup {‖tr(Aᴴ B)‖ | Bᴴ B ≤ 1 ∧ B.rank ≤ k}`. -/
+/-- **Wolf Equation (8.9), Ky Fan variational characterization:** for `A ∈ M_d(ℂ)` and every
+`k`, `‖A‖_(k) = sSup {‖tr(Aᴴ B)‖ | Bᴴ B ≤ 1 ∧ B.rank ≤ k}`. -/
 theorem kyFanNorm_eq_sSup_norm_trace_conjTranspose_mul (A : Matrix (Fin d) (Fin d) ℂ)
-    {k : ℕ} (hk : k ≤ d) :
+    (k : ℕ) :
     kyFanNorm A k =
       sSup {r : ℝ | ∃ B : Matrix (Fin d) (Fin d) ℂ, Bᴴ * B ≤ 1 ∧ B.rank ≤ k ∧
         r = ‖(Aᴴ * B).trace‖} :=
-  (isGreatest_norm_trace_conjTranspose_mul_kyFanNorm A hk).csSup_eq.symm
+  (isGreatest_norm_trace_conjTranspose_mul_kyFanNorm A k).csSup_eq.symm
 
 end Matrix

@@ -647,17 +647,22 @@
     This is \cite[Equation~(8.9)]{Wolf2012Quantum}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:schatten_holder}
-    Write $A=U\operatorname{diag}(s^\downarrow(A))V$ and put
-    $C=U^\dagger B V^\dagger$ so that
-    $|\tr[A^\dagger B]|\le\sum_i |C_{ii}|s_i^\downarrow(A)$. Since
-    $B^\dagger B\le I$ implies $\|C\|_\infty=\|B\|_\infty\le 1$, each
-    $q_i=|C_{ii}|$ lies in $[0,1]$, and multiplying $C$ by a diagonal phase
-    unitary gives $\sum_i q_i\le\|C\|_1=\|B\|_1\le\operatorname{rank}(B)\le k$
-    by Theorem~\ref{thm:schatten_holder}. Splitting the sum at the $k$-th
-    singular value $s_k^\downarrow(A)$ yields
-    $\sum_i q_i s_i^\downarrow(A)\le\sum_{i<k}s_i^\downarrow(A)=\|A\|_{(k)}$.
-    Equality is attained by $B=U\operatorname{diag}(\mathbf{1}_{i<k})V$.
+    \uses{thm:horn_singular_values, thm:weak_log_majorization_dominance}
+    The number $\tr[A^\dagger B]$ is the complex conjugate of
+    $\tr[AB^\dagger]$, so its modulus is at most the sum of the singular
+    values of $AB^\dagger$. By the product inequality of
+    Theorem~\ref{thm:horn_singular_values} and the passage from products to
+    sums in Theorem~\ref{thm:weak_log_majorization_dominance},
+    \begin{align*}
+        \bigl|\tr[A^\dagger B]\bigr|\le\sum_{i=0}^{d-1}s_i^\downarrow(AB^\dagger)
+        \le\sum_{i=0}^{d-1}s_i^\downarrow(A)\,s_i^\downarrow(B^\dagger).
+    \end{align*}
+    Since $B^\dagger B\le I$, every $s_i^\downarrow(B^\dagger)$ is at most
+    $1$, and since $\operatorname{rank}(B^\dagger)\le k$, it vanishes for
+    $i\ge k$. Hence the last sum is at most
+    $\sum_{i<k}s_i^\downarrow(A)=\|A\|_{(k)}$. If
+    $A=U\operatorname{diag}(s^\downarrow(A))V$, equality is attained by
+    $B=U\operatorname{diag}(\mathbf{1}_{i<k})V$.
 \end{proof}
 
 \begin{theorem}[Variational formula for Schatten norms]
