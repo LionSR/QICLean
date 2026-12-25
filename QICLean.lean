@@ -1938,7 +1938,6 @@ public import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
 public import QICLean.ManyBody.Subspace.RegionalTensorMerge
 public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingDimension
 public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingParent
-public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingParentProperties
 public import QICLean.ManyBody.Subspace.Sampling.CanonicalSamplingTrimmingMeasurable
 public import QICLean.ManyBody.Subspace.Sampling.InterleavedFamilyTrimming
 public import QICLean.ManyBody.Subspace.Sampling.NativeFamilyImageCoordinates
