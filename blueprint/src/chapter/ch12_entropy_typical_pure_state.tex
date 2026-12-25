@@ -8,9 +8,9 @@ Let $\psi\in\mathcal H_A\otimes\mathcal H_B$ and let
 $\rho_A=\operatorname{tr}_B|\psi\rangle\langle\psi|$.
 For a set $E$ of marginal eigenvalue indices with positive mass $z$, let
 $P_E$ be the selected spectral projection. The normalized typical truncation is
-\[
+\begin{align*}
  \psi_E=z^{-1/2}(P_E\otimes I_B)\psi.
-\]
+\end{align*}
 \end{definition}
 
 \begin{lemma}[Physical action and orthogonal marginal decomposition]
@@ -20,11 +20,11 @@ $P_E$ be the selected spectral projection. The normalized typical truncation is
 For any orthogonal projection $P$ on $\mathcal H_A$, put
 $\psi_P=(P\otimes I_B)\psi$ and $\psi_{I-P}=((I_A-P)\otimes I_B)\psi$.
 Then
-\[
+\begin{align*}
  \operatorname{tr}_A|\psi\rangle\langle\psi|
  =\operatorname{tr}_A|\psi_P\rangle\langle\psi_P|
   +\operatorname{tr}_A|\psi_{I-P}\rangle\langle\psi_{I-P}|.
-\]
+\end{align*}
 \end{lemma}
 \begin{proof}
 \leanok
@@ -45,9 +45,9 @@ If $z>0$, then $\|\psi_E\|=1$,
 $\operatorname{tr}_B|\psi_E\rangle\langle\psi_E|=z^{-1}P_E\rho_A P_E$, and
 $\langle\psi,\psi_E\rangle=\sqrt z$.
 If also $\|\psi\|=1$, then
-\[
+\begin{align*}
  \|\psi-\psi_E\|^2=2(1-\sqrt z)\le2(1-z).
-\]
+\end{align*}
 \end{theorem}
 \begin{proof}
 \leanok
@@ -67,11 +67,11 @@ the inequality uses $0<z\le1$.
 \uses{def:entropy_typical_pure_state,lem:entropy_typical_projection_split}
 Let $z>0$ and put $\psi_{\mathrm{rem}}=((I_A-P_E)\otimes I_B)\psi$.
 The complementary marginal satisfies
-\[
+\begin{align*}
  \rho_B=z\rho_{\psi_E,B}
    +\operatorname{tr}_A|\psi_{\mathrm{rem}}\rangle\langle\psi_{\mathrm{rem}}|,
  \qquad \rho_{\psi_E,B}\le z^{-1}\rho_B.
-\]
+\end{align*}
 If $\|\psi\|=1$, then $S(\rho_{\psi_E,B})\le S(\rho_B)/z$.
 These are the marginal estimates for the typical Schmidt truncation
 in \cite[Section~8]{OpenAI2026AreaLaw}.
@@ -98,11 +98,11 @@ Put $\rho_B=\operatorname{tr}_{AC}|\psi\rangle\langle\psi|$ and
 $\rho_{\psi_E,B}=\operatorname{tr}_{AC}|\psi_E\rangle\langle\psi_E|$.
 With the unnormalized discarded vector
 $\psi_{\mathrm{rem}}=((I_A-P_E)\otimes I_{BC})\psi$, one has
-\[
+\begin{align*}
  \rho_B=z\rho_{\psi_E,B}
    +\operatorname{tr}_{AC}|\psi_{\mathrm{rem}}\rangle\langle\psi_{\mathrm{rem}}|,
  \qquad \rho_{\psi_E,B}\le z^{-1}\rho_B.
-\]
+\end{align*}
 If $\|\psi\|=1$, then $S(\rho_{\psi_E,B})\le S(\rho_B)/z$.
 This proves the estimates in \cite[Section~8]{OpenAI2026AreaLaw}
 for every subsystem disjoint from the projected region.
