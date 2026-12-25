@@ -1,3 +1,355 @@
+\section{Words of root channels}
+\label{sec:root_channel_words}
+
+% Source: 09-amplification.tex, lines 74--226, and 03-quasilocal.tex,
+% lines 352--368, revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
+Let $G$ be a graph on a finite set $V$ of sites, each site carrying the space
+$\C^q$, and let $\mathcal K$ be a finite-dimensional spectator space with a fixed
+basis. Distances $d_G$ are the extended graph distances, infinite between
+different components. For an operator $X$ on the sites write
+$\widehat X=X\otimes1_{\mathcal K}$, and let $d_y(B)$ be the oscillation of
+Definition~\ref{def:qc_site_oscillation}. An operator $B$ on
+$(\C^q)^{\otimes V}\otimes\mathcal K$ \emph{acts on $S$ and the spectator} when
+all its blocks in the basis of $\mathcal K$ are supported on $S$. The estimates of
+this section are the propagation argument in the proof
+of~\cite[Lemma~10.1]{OpenAI2026AreaLaw}, on a general graph.
+
+\begin{definition}[Root channels and their words]
+    \label{def:root_channel_word}
+    \lean{ManyBody.spectatorRootChannel, ManyBody.localRootChannel,
+        ManyBody.spectatorRootChannelWord, ManyBody.spectatorRootChannelWord_nil,
+        ManyBody.spectatorRootChannelWord_append_singleton,
+        ManyBody.channelWordOmissionDefect}
+    \leanok
+    \uses{thm:root_channel, def:sites_region_expectation}
+    For an operator $0\leq k\leq1$ on the sites put $G_k=\sqrt{1-k}$, $K_k=\sqrt k$ and
+    \begin{align}
+        \mathcal E_k(B)=\widehat{G_k}B\widehat{G_k}+\widehat{K_k}B\widehat{K_k}.
+        \label{eq:spectator_root_channel}
+    \end{align}
+    The channel localized on a region $R$ is $\mathcal E_{E_R(k)}$. For a family
+    $(k_i)_{i\in I}$ of such operators and a word $w=(i_1,\dots,i_m)$ put
+    $\mathcal E_w=\mathcal E_{k_{i_m}}\circ\dots\circ\mathcal E_{k_{i_1}}$, the
+    identity for the empty word. For a set $P\subseteq I$ of retained labels let
+    $w_P$ be the subword of the letters in $P$, in the same order. The omission
+    defect of $w$ is $\lVert\mathcal E_w(B)-\mathcal E_{w_P}(B)\rVert$.
+\end{definition}
+
+\begin{lemma}[Root channels and localization]
+    \label{lem:root_channel_localization}
+    \lean{ManyBody.norm_spectatorRootChannel_le,
+        ManyBody.norm_spectatorRootChannelWord_le,
+        ManyBody.norm_spectatorRootChannel_sub_localRootChannel_le,
+        ManyBody.localRootChannel_eq_self_of_forall_commute,
+        ManyBody.localRootChannel_commutator}
+    \leanok
+    \uses{def:root_channel_word}
+    Let $0\leq k\leq1$, and let $R$ be a region.
+    \begin{enumerate}
+        \item $\lVert\mathcal E_k(B)\rVert\leq\lVert B\rVert$. If all $k_i$ satisfy
+              $0\leq k_i\leq1$, then $\lVert\mathcal E_w(B)\rVert\leq\lVert B\rVert$
+              for every word $w$.
+        \item If $\lVert k-E_R(k)\rVert\leq\varepsilon$, then
+              $\lVert\mathcal E_k(B)-\mathcal E_{E_R(k)}(B)\rVert
+              \leq4\sqrt\varepsilon\,\lVert B\rVert$.
+        \item If $B$ commutes with $\widehat X$ for every $X\in\mathcal A_R$, then
+              $\mathcal E_{E_R(k)}(B)=B$.
+        \item If $U\in\mathcal A_{V\setminus R}$, then
+              $[\widehat U,\mathcal E_{E_R(k)}(B)]=\mathcal E_{E_R(k)}([\widehat U,B])$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:root_channel, thm:sites_region_expectation, cor:sites_cfc_support,
+        lem:sites_supported_commute}
+    The region expectation is positive and unital, so $0\leq E_R(k)\leq1$, and the
+    first two assertions are Theorem~\ref{thm:root_channel}; for a word, apply the
+    contraction once per letter. The roots of $E_R(k)$ and $1-E_R(k)$ lie in
+    $\mathcal A_R$. If $B$ commutes with these
+    roots $G,K$, then
+    $\mathcal E_{E_R(k)}(B)=\widehat{G}^2B+\widehat{K}^2B=B$. An operator
+    $\widehat U$ with $U$ supported outside $R$ commutes with both roots and can be
+    moved through the two terms of the channel.
+\end{proof}
+
+\begin{lemma}[Root channels on a ground vector]
+    \label{lem:root_channel_ground_vector}
+    \lean{ManyBody.spectatorRootChannel_mulVec_ground,
+        ManyBody.spectatorRootChannelWord_mulVec_ground,
+        ManyBody.norm_rootProduct_sub_le_channelWord_sub}
+    \leanok
+    \uses{def:root_channel_word}
+    Let $0\leq k_i\leq1$ and $k_i\Omega=0$ for all $i\in I$, and let
+    $\xi\in\mathcal K$. For a word $w=(i_1,\dots,i_m)$ put
+    $D_w=G_{k_{i_m}}\cdots G_{k_{i_1}}$. Then
+    \begin{align}
+        \mathcal E_w(B)(\Omega\otimes\xi)=\widehat{D_w}B(\Omega\otimes\xi),
+        \label{eq:root_channel_ground_vector}
+    \end{align}
+    and hence, for two words $u,w$,
+    \begin{align}
+        \lVert(\widehat{D_u}-\widehat{D_w})B(\Omega\otimes\xi)\rVert
+        \leq\lVert\mathcal E_u(B)-\mathcal E_w(B)\rVert\,
+        \lVert\Omega\otimes\xi\rVert.
+        \notag
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:root_channel}
+    By Theorem~\ref{thm:root_channel}, $K_{k_i}\Omega=0$ and
+    $G_{k_i}\Omega=\Omega$. So in $\mathcal E_{k_i}(X)(\Omega\otimes\xi)$ the second
+    term vanishes and the first is $\widehat{G_{k_i}}X(\Omega\otimes\xi)$.
+    Induction on the length of the word gives~(\ref{eq:root_channel_ground_vector}).
+    The last bound is the definition of the operator norm.
+\end{proof}
+
+\begin{lemma}[One root channel with a localization tail]
+    \label{lem:root_channel_tail}
+    \lean{ManyBody.mem_supportedOperators_component_of_forall_tail,
+        ManyBody.norm_spectatorRootChannel_sub_self_le_exp_of_component_support,
+        ManyBody.siteOscillation_spectatorRootChannel_le_exp_of_component_support}
+    \leanok
+    \uses{def:root_channel_word, def:dynamics_graph_ball, def:qc_site_oscillation}
+    Let $a\in V$, let $k$ be an operator on the sites, and let $c>0$.
+    \begin{enumerate}
+        \item If $\alpha>0$ and
+              $\lVert k-E_{N_l(a)}(k)\rVert\leq Ce^{-cl^\alpha}$ for every
+              $l\in\N$, then $k$ is supported on the component of $a$.
+        \item Let $0\leq k\leq1$ be supported on the component of $a$, let
+              $C\geq0$ and $0<\alpha\leq1$, let $n$ be at least the distance from
+              $a$ to every site of its component, and suppose
+              $\lVert k-E_{N_l(a)}(k)\rVert\leq Ce^{-cl^\alpha}$ for $l\leq n$. Put
+              $A_0=2+8\sqrt C\,e^{c/2}$. Then, for every $B$ and every $y\in V$,
+              \begin{align}
+                  \lVert\mathcal E_k(B)-B\rVert
+                   & \leq A_0\sum_{l=0}^{n}e^{-(c/2)l^\alpha}
+                  \sum_{z\in N_l(a)}d_z(B),
+                  \label{eq:root_channel_defect}                            \\
+                  d_y(\mathcal E_k(B))
+                   & \leq d_y(B)+2A_0
+                  \sum_{\substack{0\leq l\leq n                             \\ d_G(a,y)\leq l}}
+                  e^{-(c/2)l^\alpha}\sum_{z\in N_l(a)}d_z(B).
+                  \label{eq:root_channel_oscillation}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:root_channel_localization, lem:dynamics_graph_ball,
+        thm:sites_region_expectation, thm:qc_spectator_error,
+        thm:qc_spectator_commutant, thm:qc_site_oscillation_bounds,
+        thm:qc_site_oscillation_seminorm}
+    The balls $N_l(a)$ are eventually the component of $a$, while the tail tends to
+    zero; so $k$ equals its expectation onto the component. This is the first
+    assertion, and it also shows $E_{N_n(a)}(k)=k$ in the second.
+
+    Write $\mathcal E^{(l)}$ for the channel localized on $N_l(a)$, and put
+    $\Delta_0=\mathcal E^{(0)}-\mathrm{id}$ and
+    $\Delta_l=\mathcal E^{(l)}-\mathcal E^{(l-1)}$ for $l\geq1$. Then
+    $\mathcal E_k-\mathrm{id}=\Delta_0+\dots+\Delta_n$. By
+    Lemma~\ref{lem:root_channel_localization}, $\lVert\Delta_0\rVert\leq2$ and
+    $\lVert\Delta_l\rVert\leq
+    4\sqrt C\,(e^{-(c/2)l^\alpha}+e^{-(c/2)(l-1)^\alpha})$. Since
+    $l^\alpha\leq(l-1)^\alpha+1$, in all cases
+    $\lVert\Delta_l\rVert\leq A_0e^{-(c/2)l^\alpha}$. Moreover $\Delta_l$ vanishes on
+    the operators commuting with $\mathcal A_{N_l(a)}\otimes1$. Averaging $B$ over
+    the sites of $N_l(a)$ gives such an operator, and by
+    Lemma~\ref{thm:qc_spectator_error} it differs from $B$ by at most
+    $\sum_{z\in N_l(a)}d_z(B)$. So $\lVert\Delta_l(B)\rVert$ is at most
+    $A_0e^{-(c/2)l^\alpha}$ times this sum, and summing over $l$
+    proves~(\ref{eq:root_channel_defect}).
+
+    If $y\notin N_l(a)$, a unitary at $y$ passes through $\mathcal E^{(l)}$ by the
+    last part of Lemma~\ref{lem:root_channel_localization}, so
+    $d_y(\mathcal E^{(l)}(B))\leq d_y(B)$. Start from the largest $l\leq n$ with
+    this property, if there is one, and otherwise from $B$. Each further shell
+    changes the oscillation at $y$ by at most $2\lVert\Delta_l(B)\rVert$, which
+    gives~(\ref{eq:root_channel_oscillation}).
+\end{proof}
+
+\begin{definition}[Event kernel]
+    \label{def:channel_event_kernel}
+    \lean{ManyBody.graphChannelEventKernel, ManyBody.channelEventRowConstant}
+    \leanok
+    \uses{def:dynamics_graph_ball}
+    For labels $i\in I$ anchored at $a_i\in V$, real numbers $D,b,\alpha$ and
+    $N\in\N$, put
+    \begin{align}
+        Q_N(y,z)=D\sum_{l=0}^{N}e^{-bl^\alpha}\,
+        \lvert\{i\in I:y,z\in N_l(a_i)\}\rvert.
+        \label{eq:channel_event_kernel}
+    \end{align}
+    For $C,K,\mu,c,\alpha$ put, with $A_0=2+8\sqrt C\,e^{c/2}$,
+    \begin{align}
+        v_0=2A_0\,\mu K^2\sum_{l=0}^{\infty}(1+l)^4e^{-(c/4)l^\alpha}.
+        \label{eq:channel_event_rate}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Growth of oscillations under one more letter]
+    \label{lem:channel_event_kernel}
+    \lean{ManyBody.graphChannelEventKernel_eq_zero_of_not_reachable,
+        ManyBody.sum_siteOscillation_spectatorRootChannel_sub_le_graphChannelEventKernel,
+        ManyBody.sum_graphChannelEventKernel_mul_exp_le_channelEventRowConstant}
+    \leanok
+    \uses{def:channel_event_kernel, def:root_channel_word, def:qc_site_oscillation}
+    Let $I$ be finite, and let $c>0$.
+    \begin{enumerate}
+        \item $Q_N(y,z)=0$ if $y$ and $z$ lie in different components, for all
+              parameters.
+        \item Let $C\geq0$ and $0<\alpha\leq1$. Let each $0\leq k_i\leq1$ be
+              supported on the component of $a_i$, let $N$ be at least the distance
+              from $a_i$ to every site of its component, and suppose
+              $\lVert k_i-E_{N_l(a_i)}(k_i)\rVert\leq Ce^{-cl^\alpha}$ for all
+              $i\in I$ and $l\leq N$. With $D=2A_0$ and $b=c/2$, for every $B$ and
+              $y$,
+              \begin{align}
+                  \sum_{i\in I}\bigl(d_y(\mathcal E_{k_i}(B))-d_y(B)\bigr)
+                  \leq\sum_{z\in V}Q_N(y,z)\,d_z(B).
+                  \label{eq:channel_event_increment}
+              \end{align}
+        \item Let $K,\mu\geq0$ and $\alpha>0$, let every ball $N_l(x)$ have at most
+              $K(l+1)^2$ sites, and let at most $\mu$ labels be anchored at each
+              site. With $D=2A_0$ and $b=c/2$, for every $N$ and $y$,
+              \begin{align}
+                  \sum_{z\in V}Q_N(y,z)\,
+                  e^{\beta\,d(y,z)^\alpha}\leq v_0,
+                  \qquad \beta=\frac{c}{4\cdot2^\alpha},
+                  \label{eq:channel_event_row}
+              \end{align}
+              where $d(y,z)$ is the graph distance, read as $0$ when it is infinite.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:root_channel_tail, thm:stretched_moment_summable}
+    Two sites of one ball lie in one component. The second assertion is the sum of
+    (\ref{eq:root_channel_oscillation}) over $i$, with the sums over labels and
+    sites exchanged. For the third, let $y,z\in N_l(a_i)$. Then $d(y,z)\leq2l$, so
+    $e^{-(c/2)l^\alpha}e^{\beta d(y,z)^\alpha}\leq e^{-(c/4)l^\alpha}$. At most
+    $\mu K(l+1)^2$ labels have $y\in N_l(a_i)$, since their anchors lie in
+    $N_l(y)$, and for each of them there are at most $K(l+1)^2$ sites $z$. Summing
+    over $l$ gives $v_0$.
+\end{proof}
+
+\begin{theorem}[Spatial decay of oscillations along a random word]
+    \label{thm:channel_word_oscillation}
+    \lean{ManyBody.integrable_and_integral_siteOscillation_le_of_forall_tail}
+    \leanok
+    \uses{def:channel_event_kernel, def:root_channel_word, def:qc_site_oscillation,
+        def:poisson_word_measure, def:exponential_distance_profile}
+    Let $C,K,\mu\geq0$, $c>0$ and $0<\alpha\leq1$. Let every ball $N_l(x)$ of $G$
+    have at most $K(l+1)^2$ sites. Let $(k_i)_{i\in I}$ be a finite family with
+    $0\leq k_i\leq1$, anchored at $a_i$ with at most $\mu$ labels at each site, and
+    with $\lVert k_i-E_{N_l(a_i)}(k_i)\rVert\leq Ce^{-cl^\alpha}$ for all $l\in\N$.
+    Let $B$ act on $S\subseteq V$ and the spectator, and let $t\geq0$ and $y\in V$.
+    Then $u\mapsto d_y(\mathcal E_u(B))$ is integrable for the Poisson word law, and
+    \begin{align}
+        \int d_y(\mathcal E_u(B))\,d\mu_{I,t}(u)
+        \leq2\lVert B\rVert\,e^{v_0t}\,r_{S,\beta,\alpha}(y),
+        \qquad\beta=\frac{c}{4\cdot2^\alpha},
+        \label{eq:channel_word_oscillation}
+    \end{align}
+    where $r_{S,\beta,\alpha}(y)=e^{-\beta d_G(y,S)^\alpha}$, and $0$ if
+    $d_G(y,S)=\infty$. In the last case $d_y(\mathcal E_u(B))=0$ for every word $u$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:root_channel_tail, lem:channel_event_kernel,
+        thm:al_spectator_support_indicator, thm:poisson_word_spatial_expectation,
+        thm:poisson_word_spatial_zero}
+    Apply Theorems~\ref{thm:poisson_word_spatial_expectation}
+    and~\ref{thm:poisson_word_spatial_zero} to $f(u,y)=d_y(\mathcal E_u(B))$ with the
+    kernel $Q_N$, $N$ large. For the empty word
+    $f\leq2\lVert B\rVert\mathbf1_S$ by
+    Lemma~\ref{thm:al_spectator_support_indicator}. Appending a letter applies one
+    more channel, so the increments are bounded
+    by~(\ref{eq:channel_event_increment}). The kernel vanishes between components
+    and its weighted rows are at most $v_0$ by~(\ref{eq:channel_event_row}).
+\end{proof}
+
+\begin{lemma}[Weight of the omitted anchors]
+    \label{lem:omitted_anchor_weight}
+    \lean{ManyBody.omittedAnchorTailConstant,
+        ManyBody.sum_omitted_graphBall_exponentialDistanceProfile_le}
+    \leanok
+    \uses{def:dynamics_graph_ball, def:exponential_distance_profile}
+    Let $K,\mu\geq0$, $b,\beta>0$ and $0<\alpha\leq1$. Let every ball $N_l(x)$ have
+    at most $K(l+1)^2$ sites, and let at most $\mu$ of the finitely many labels be
+    anchored at each site. Let $r\geq0$, let $S\subseteq V$, and let $E$ be a set of
+    labels with $d_G(a_i,s)>r$ for all $i\in E$ and $s\in S$. Put
+    $M(b')=\sum_{n\geq0}(1+n)^2e^{-b'n^\alpha}$. Then, for every $N$,
+    \begin{align}
+        \sum_{i\in E}\sum_{l=0}^{N}e^{-bl^\alpha}\sum_{z\in N_l(a_i)}
+        r_{S,\beta,\alpha}(z)
+        \leq\mu K^2M(b/2)M(\beta/2)\,\lvert S\rvert\,
+        e^{-\frac12\min\{b,\beta\}r^\alpha}.
+        \label{eq:omitted_anchor_weight}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:stretched_moment_summable}
+    If $z\in N_l(a_i)$ and $d_G(z,S)<\infty$, then $r<l+d_G(z,S)$, so
+    $r^\alpha\leq l^\alpha+d_G(z,S)^\alpha$. Half of both exponents therefore
+    supplies the factor $e^{-\frac12\min\{b,\beta\}r^\alpha}$, and
+    $e^{-(b/2)l^\alpha}r_{S,\beta/2,\alpha}(z)$ remains. For fixed $l$ and $z$ at
+    most $\mu K(l+1)^2$ labels have $z\in N_l(a_i)$; their sum over $l$ gives
+    $\mu KM(b/2)$. Finally $r_{S,\beta/2,\alpha}\leq\sum_{s\in S}
+    r_{\{s\},\beta/2,\alpha}$, and at distance $n$ from $s$ there are at most
+    $K(n+1)^2$ sites, so the sum over $z$ is at most $\lvert S\rvert KM(\beta/2)$.
+\end{proof}
+
+\begin{theorem}[Omission of distant letters]
+    \label{thm:channel_word_omission}
+    \lean{ManyBody.integrable_and_integral_channelWordOmissionDefect_le,
+        ManyBody.channelOmissionPrefactor, ManyBody.channelOmissionRate,
+        ManyBody.channelOmissionExponent,
+        ManyBody.graph_integrable_and_integral_channelWordOmissionDefect_le}
+    \leanok
+    \uses{def:root_channel_word, def:channel_event_kernel,
+        lem:omitted_anchor_weight, def:poisson_word_measure}
+    Let $(k_i)_{i\in I}$ be a finite family with $0\leq k_i\leq1$, let
+    $P\subseteq I$, and let $T\geq0$.
+    \begin{enumerate}
+        \item For every $B$ the omission defect is integrable for the Poisson word
+              law, and
+              \begin{align}
+                  \int\lVert\mathcal E_w(B)-\mathcal E_{w_P}(B)\rVert\,d\mu_{I,T}(w)
+                  \leq\int_0^T\sum_{i\in I\setminus P}
+                  \int\lVert\mathcal E_{k_i}(\mathcal E_u(B))-\mathcal E_u(B)\rVert\,
+                  d\mu_{P,s}(u)\,ds.
+                  \label{eq:channel_word_omission_integral}
+              \end{align}
+        \item Let $C,K,\mu,c,\alpha$, the graph, the family and its anchors, $S$ and
+              $B$ satisfy the hypotheses of
+              Theorem~\ref{thm:channel_word_oscillation}. Let $r\geq0$, and let
+              $d_G(a_i,s)>r$ for all $i\in I\setminus P$ and $s\in S$. Then
+              \begin{align}
+                  \int\lVert\mathcal E_w(B)-\mathcal E_{w_P}(B)\rVert\,d\mu_{I,T}(w)
+                  \leq2A_0L\,T\,\lvert S\rvert\,\lVert B\rVert\,
+                  e^{(v_0+1)T-\gamma r^\alpha},
+                  \label{eq:channel_word_omission}
+              \end{align}
+              where $A_0=2+8\sqrt C\,e^{c/2}$, $\beta=c/(4\cdot2^\alpha)$,
+              $\gamma=\frac12\min\{c/2,\beta\}$, $v_0$
+              is~(\ref{eq:channel_event_rate}) and $L=\mu K^2M(c/4)M(\beta/2)$ is the
+              constant of~(\ref{eq:omitted_anchor_weight}) for $b=c/2$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:root_channel_localization, thm:poisson_word_expected_omission_norm,
+        lem:root_channel_tail, thm:channel_word_oscillation,
+        lem:omitted_anchor_weight}
+    The root channels are contractions, so the first assertion is
+    Theorem~\ref{thm:poisson_word_expected_omission_norm}. For the second, bound the
+    defect of the omitted label $i$ by~(\ref{eq:root_channel_defect}) and take the
+    expectation over the retained words. The retained family satisfies the same
+    hypotheses, so~(\ref{eq:channel_word_oscillation}) bounds this expectation by
+    \begin{align}
+        2A_0\lVert B\rVert e^{v_0s}
+        \sum_{l}e^{-(c/2)l^\alpha}\sum_{z\in N_l(a_i)}r_{S,\beta,\alpha}(z).
+        \notag
+    \end{align}
+    Sum over the omitted labels with Lemma~\ref{lem:omitted_anchor_weight}, and use
+    $\int_0^Te^{v_0s}\,ds\leq Te^{(v_0+1)T}$.
+\end{proof}
+
 \section{Local products of constraint roots}
 \label{sec:local_constraint_products}
 
@@ -72,10 +424,8 @@ $(1-k_i)^{1/2}$ is compared with a product of localized roots near a region.
 \begin{proof}\leanok
     \uses{thm:root_channel, thm:sites_region_expectation, cor:sites_cfc_support,
         lem:dynamics_graph_neighborhood, thm:poisson_word_partition,
-        lem:poisson_word_real_length,
-        thm:poisson_word_expected_omission_norm, def:qc_site_oscillation,
-        thm:al_spectator_support_indicator, thm:poisson_word_spatial_expectation,
-        thm:poisson_word_spatial_zero}
+        lem:poisson_word_real_length, lem:root_channel_ground_vector,
+        thm:channel_word_omission}
     A ball of radius $l$ in $\Lambda$ has at most $2(l+1)^2$ sites, so at most
     $2\mu\lvert S\rvert(1+r)^2$ labels have $a_i\in N_r(S)$.
 
@@ -90,30 +440,13 @@ $(1-k_i)^{1/2}$ is compared with a product of localized roots near a region.
     prefactor $2\mu\sqrt C$. Each localized root is a contraction supported on
     $N_r(a_i)\subseteq N_{2r}(S)$, which proves the second assertion.
 
-    \emph{Omission.} Put $G_i=(1-k_i)^{1/2}$, $K_i=k_i^{1/2}$ and
-    $\mathcal E_i(X)=(G_i\otimes1)X(G_i\otimes1)+(K_i\otimes1)X(K_i\otimes1)$,
-    and let $\mathcal E_w$ be the composition of these maps along $w$, later
-    letters applied last. Since $K_i\Omega=0$ and $G_i\Omega=\Omega$,
-    \begin{align}
-        \mathcal E_w(B)(\Omega\otimes\xi)=(D_w\otimes1)B(\Omega\otimes\xi),
-        \label{eq:local_constraint_channel_word}
-    \end{align}
-    so the integrand in~(\ref{eq:local_constraint_omission}) is at most
-    $\lVert\mathcal E_w(B)-\mathcal E_{w_{\mathrm r}}(B)\rVert$. The maps $\mathcal E_i$ are
-    contractions, and Theorem~\ref{thm:poisson_word_expected_omission_norm}
-    bounds the expectation of this norm by the time integral over $[0,t]$ of the
-    expected defects $\lVert\mathcal E_i(X)-X\rVert$ of the omitted labels $i$,
-    where $X$ is the image of $B$ under the retained word. By the tail bound,
-    such a defect is at most a constant times
-    $\sum_{l\geq0}e^{-(c/2)l^\alpha}\sum_{y\in N_l(a_i)}d_y(X)$, where $d_y$ is
-    the site oscillation of Definition~\ref{def:qc_site_oscillation}. The same bound
-    shows that one more letter increases the oscillations by at most a kernel
-    whose weighted rows are bounded in terms of $C,\mu,c,\alpha$. Initially
-    $d_y(B)\leq2\lVert B\rVert$ for $y\in S$ and $d_y(B)=0$ otherwise, so
-    Theorem~\ref{thm:poisson_word_spatial_expectation} bounds the expectation
-    of $d_y(X)$ by $2\lVert B\rVert e^{vt}$ times a stretched exponential in
-    $d_\Lambda(y,S)$. The omitted labels have $d_\Lambda(a_i,S)>r$. Summing over
-    them and over $y$, with the quadratic growth of the balls, leaves
-    $\lvert S\rvert e^{-\gamma r^\alpha}$ times a constant. Take for $A$ the
-    larger of the two prefactors and for $\gamma$ the smaller of the two rates.
+    \emph{Omission.} Let $\mathcal E_w$ be the word of root channels of
+    Definition~\ref{def:root_channel_word}. Since $k_i\Omega=0$,
+    Lemma~\ref{lem:root_channel_ground_vector} bounds the integrand
+    in~(\ref{eq:local_constraint_omission}) by
+    $\lVert\mathcal E_w(B)-\mathcal E_{w_{\mathrm r}}(B)\rVert$. The omitted labels
+    have $d_\Lambda(a_i,S)>r$, and the balls satisfy the growth condition with
+    $K=2$, so Theorem~\ref{thm:channel_word_omission}
+    gives~(\ref{eq:local_constraint_omission}). Take for $A$ the larger of the two
+    prefactors and for $\gamma$ the smaller of the two rates.
 \end{proof}
