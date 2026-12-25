@@ -1,4 +1,4 @@
-\section{The sharp inverse bound on the low-defect subspace}
+\section{A uniform sharp rate for the retained components}
 
 Fix five nonzero finite-dimensional spaces $Q,Y,V,C,R$, and let
 $d_Q,d_Y,d_V,d_C,d_R$ denote their dimensions. For a unit physical
@@ -59,38 +59,4 @@ their derivation from the Hamiltonian is a separate result.
   $\log\binom{k}{|B|}\leq kh(\tau)$.
   Multiplication by the nonnegative squared component norm proves
   the assertion, including when that norm vanishes.
-\end{proof}
-
-\begin{theorem}[Actual sharp low-defect inverse compression]
-  \label{thm:actual_low_defect_inverse_sharp_compression}
-  \lean{Matrix.exists_replicaLowDefectProjection_inverse_sharp_compression_le}
-  \leanok
-  For each $t>0$, a constant $C_0\geq0$ depending only on $t$ and
-  the five spaces has the following property.
-  Use the state, moment, label and cutoff assumptions of
-  Theorem~\ref{thm:actual_component_inverse_sharp_uniform}.
-  Let $P$ be the orthogonal projection onto the intersection of
-  simultaneous copy symmetry, the two original auxiliary label
-  spaces, and defect count at most $\tau k$.
-  Let $U$ be the unitary change from five-factor coordinates to
-  physical-and-two-auxiliary copy coordinates, and set
-  $H=UA_k^{-1}U^*$. With $c_k$ as in~(\ref{eq:sharp_uniform_rate}),
-  \begin{align*}
-    PHP\leq(k+1)e^{kh(\tau)}c_kP.
-  \end{align*}
-  This is the sharp inverse compression estimate in
-  \cite[Section~8]{OpenAI2026AreaLaw}, with the one-copy moment
-  assumptions and the original label lower bound retained explicitly.
-\end{theorem}
-\begin{proof}
-  \leanok
-  \uses{thm:actual_component_inverse_sharp_uniform,
-    thm:replica_low_defect_compression_from_components}
-  Positivity of the inverse squared metric follows from the
-  disjointness of its three subsystems.
-  Every vector in the range of $P$ has the required copy symmetry
-  and the two original labels. Apply the uniform bound to all its
-  actual excitation components. The compression inequality then
-  contributes the number of retained subsets, at most
-  $(k+1)e^{kh(\tau)}$.
 \end{proof}
