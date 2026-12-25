@@ -409,6 +409,7 @@ public import QICLean.Analysis.Optimization.ProbabilitySimplex
 public import QICLean.Analysis.Optimization.ProbabilityTripleCenter
 public import QICLean.Analysis.Optimization.ProbabilityVectorTraceRepair
 public import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
+public import QICLean.Analysis.Optimization.PsdBaseNorm
 public import QICLean.Analysis.Optimization.QuantumNeymanPearson
 public import QICLean.Analysis.Optimization.RadiusOfUnitPhaseHull
 public import QICLean.Analysis.Optimization.SemidefiniteDuality
@@ -504,8 +505,12 @@ public import QICLean.Analysis.Real.BirkhoffSegmentScales
 public import QICLean.Analysis.Real.CentralBinomialBounds
 public import QICLean.Analysis.Real.ChebyshevFilter
 public import QICLean.Analysis.Real.ComplexSqrt
+public import QICLean.Analysis.Real.ConeBaseNorm
+public import QICLean.Analysis.Real.ConeBaseNormContraction
+public import QICLean.Analysis.Real.ConeBaseNormSharpness
 public import QICLean.Analysis.Real.CycleLaplacianFourier
 public import QICLean.Analysis.Real.Dirichlet
+public import QICLean.Analysis.Real.DistinguishabilityNorm
 public import QICLean.Analysis.Real.EulerAngles
 public import QICLean.Analysis.Real.ExcitationSubsetCounts
 public import QICLean.Analysis.Real.ExplicitThresholds
@@ -525,9 +530,11 @@ public import QICLean.Analysis.Real.LogClipping
 public import QICLean.Analysis.Real.LogMoments
 public import QICLean.Analysis.Real.LogPowerAbsorption
 public import QICLean.Analysis.Real.LogRankRounding
+public import QICLean.Analysis.Real.MeasurementFidelity
 public import QICLean.Analysis.Real.OptimizedPureTraceError
 public import QICLean.Analysis.Real.PositiveMatrixProjectiveDiameter
 public import QICLean.Analysis.Real.PowerExponential
+public import QICLean.Analysis.Real.PowerMeanCosh
 public import QICLean.Analysis.Real.ProjectiveClosure
 public import QICLean.Analysis.Real.ProjectiveConeTransport
 public import QICLean.Analysis.Real.ProjectiveDiameterConventions
@@ -828,6 +835,7 @@ public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 public import QICLean.Channel.KrausMap.OrderedRectangular
 public import QICLean.Channel.KrausMap.ProjectivePairCompletion
 public import QICLean.Channel.KrausMap.ProjectivePairInterpolation
+public import QICLean.Channel.KrausMap.ProjectivePairSupports
 public import QICLean.Channel.KrausMap.ProjectiveResolution
 public import QICLean.Channel.KrausMap.SingleKrausMap
 public import QICLean.Channel.KrausMap.SingleKrausPositivity
@@ -843,7 +851,9 @@ public import QICLean.Channel.LorentzNormalForm.LorentzSVD
 public import QICLean.Channel.LorentzNormalForm.NormalForm
 public import QICLean.Channel.LorentzNormalForm.PauliBlockTruncation
 public import QICLean.Channel.LorentzNormalForm.QubitClassification
+public import QICLean.Channel.LorentzNormalForm.QubitHilbertMetric
 public import QICLean.Channel.LorentzNormalForm.QubitNormalForm
+public import QICLean.Channel.LorentzNormalForm.QubitProjectiveDiameter
 public import QICLean.Channel.LorentzNormalForm.SpinorAction
 public import QICLean.Channel.LorentzNormalForm.SpinorCover
 public import QICLean.Channel.LorentzNormalForm.SpinorExponential
@@ -945,6 +955,7 @@ public import QICLean.Channel.Positive.MeasurePrepareBinary
 public import QICLean.Channel.Positive.NPositiveIntegral
 public import QICLean.Channel.Positive.NPositivityChainStrict
 public import QICLean.Channel.Positive.ParallelTransposeDepolarizing
+public import QICLean.Channel.Positive.PetzOverlapProjective
 public import QICLean.Channel.Positive.PositiveConditionalExpectation
 public import QICLean.Channel.Positive.PositiveConditionalExpectationDirectSum
 public import QICLean.Channel.Positive.PositiveSkolemNoether
