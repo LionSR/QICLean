@@ -266,10 +266,6 @@ A proof leaves the list when its statement changes or when a new general lemma a
 
 - `AGSPGeometricTails`: `sum_eigenvalues_geometric_tail_of_operatorSchmidtRank`
 
-**`Channel/Wigner`**
-
-- `Upstream/CocycleConsistency`: `diagReducedMap_fixes_three_level`
-
 **`Entropy/Conditional`**
 
 - `MarginalPhaseSingular`: `norm_phaseDifference_le`
