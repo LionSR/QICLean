@@ -272,6 +272,7 @@ Eisert~\cite{Kliesch2014Locality}.
     \lean{ManyBody.generalizedCovariance,
         ManyBody.generalizedCovariance_comm,
         ManyBody.generalizedCovariance_one,
+        ManyBody.generalizedCovariance_eq_of_commute,
         ManyBody.generalizedCovariance_sum_left}
     \leanok
     For a positive definite density matrix $\rho$, $\tau\in[0,1]$ and matrices
@@ -283,7 +284,8 @@ Eisert~\cite{Kliesch2014Locality}.
     \end{align}
     It is additive in $A$, satisfies
     $\operatorname{cov}_\rho^\tau(A,B)=\operatorname{cov}_\rho^{1-\tau}(B,A)$,
-    and at $\tau=1$ it equals $\tr(\rho AB)-\tr(\rho A)\tr(\rho B)$.
+    and at $\tau=1$ it equals $\tr(\rho AB)-\tr(\rho A)\tr(\rho B)$. If $A$ or
+    $B$ commutes with $\rho$, it has this value for every $\tau$.
 \end{definition}
 
 \begin{lemma}[Covariance through exponentials]
@@ -783,7 +785,9 @@ and the second is the cost of switching off the terms of $C\cup\partial C$.
 
 \begin{corollary}[Locality of temperature for a given weight of the clusters]
     \label{cor:locality_of_temperature_weight}
-    \lean{ManyBody.Interaction.norm_trace_gibbsState_sub_truncated_le_of_hasClusterWeight,
+    \lean{ManyBody.Interaction.norm_trace_gibbsState_sub_truncated_le_of_covariance_le,
+        ManyBody.traceNorm_regionMatrix_gibbsState_sub_le,
+        ManyBody.Interaction.norm_trace_gibbsState_sub_truncated_le_of_hasClusterWeight,
         ManyBody.Interaction.traceNorm_regionMatrix_gibbsState_sub_truncated_le_of_hasClusterWeight}
     \leanok
     \uses{def:cluster_weight}
@@ -838,6 +842,34 @@ and the second is the cost of switching off the terms of $C\cup\partial C$.
     Apply Corollary~\ref{cor:locality_of_temperature_weight} with the weight
     $e^{4|\beta|J}-1$ and the constant $1$ of
     Lemma~\ref{lem:two_cluster_weights}; then $r=e^{-1/\xi}$.
+\end{proof}
+
+\begin{corollary}[Locality of temperature for commuting terms]
+    \label{cor:locality_of_temperature_commuting}
+    \lean{ManyBody.Interaction.traceNorm_regionMatrix_gibbsState_sub_truncated_le_of_commute}
+    \leanok
+    \uses{def:terms_distance_growth}
+    Let the terms $h_k$ commute pairwise, let $\|h_k\|\le J$, let the growth
+    constant be at most $\alpha$, and suppose that
+    $r=\alpha(1-e^{-4|\beta|J})<1$. Let $S\subseteq R$ be regions and let
+    $1\le L\le d(S,\partial R)$. Then
+    \begin{align}
+        \|\rho[H]_S-\rho[H_R]_S\|_1\le
+        2|\partial S||\partial R|\,|\beta|J\,\frac{r^L}{1-r}.
+        \notag
+    \end{align}
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:thermal_truncation_formula, def:generalized_covariance,
+        thm:thermal_clustering_commuting}
+    For $s\in[0,1]$ the Hamiltonian $H-(1-s)H_{\partial R}$ is a sum of commuting
+    terms of norm at most $J$ with the same supports, and it commutes with every
+    term of $H_{\partial R}$. The generalized covariances
+    in~(\ref{eq:thermal_truncation_formula}) are therefore ordinary ones, and
+    Theorem~\ref{thm:thermal_clustering_commuting} bounds each of them. Take the
+    supremum over the operators $A$ on $S$ with $\|A\|\le1$.
 \end{proof}
 
 \section{Approximation by operators in product form}

@@ -132,15 +132,42 @@ terms one at a time with a common shift therefore does not reach the printed
 range.
 
 \section{Cases in which more is true}
-The statement on classical terms is proved here only on paper. The one on
-commuting terms is formalized.
+The results for commuting terms are formalized. The larger range for classical
+terms is proved here only on paper.
+
+\paragraph{Commuting terms.}
+Let the terms commute, and let $A$ and $B$ have disjoint supports. On two copies of the
+system write, with $c=|\beta|J$,
+$e^{-\beta h_\lambda}\otimes e^{-\beta h_\lambda}=e^{-2c}+F_\lambda$ with
+$F_\lambda\ge0$, and expand the product over $\lambda$. Call $\lambda$ open in a
+term of the expansion that contains $F_\lambda$, and closed otherwise. The operators
+$F_\lambda$ commute, so their products are positive, and the expansion defines a
+probability distribution on the sets of open terms, in which each term is
+closed with conditional probability at least $e^{-4c}$ given the others. If no
+open terms join $\operatorname{supp}A$ to $\operatorname{supp}B$, the exchange
+of the two copies on the part joined to $\operatorname{supp}A$ changes the sign
+of $A\otimes\mathbf 1-\mathbf 1\otimes A$, and the contribution vanishes. Hence
+$\operatorname{Tr}(\rho AB)-\operatorname{Tr}(\rho A)\operatorname{Tr}(\rho B)$
+decays for $\alpha(1-e^{-4|\beta|J})<1$: this is
+\leanid{ManyBody.Interaction.norm_trace_gibbsState_mul_sub_le_of_commute}. Locality
+of temperature holds in the same range, by
+\leanid{ManyBody.Interaction.traceNorm_regionMatrix_gibbsState_sub_truncated_le_of_commute}:
+the deleted terms commute with all Hamiltonians in the truncation formula, so
+only ordinary covariances occur in it. The range contains
+$\alpha(e^{4|\beta|J}-1)<1$ proved above, but for small $|\beta|J$ not the
+printed one.
+
+For terms that do not commute the products of the $F_\lambda$ need not be
+positive, and the expansion no longer defines a probability distribution. A
+proof of the printed range along these lines would have to begin with a
+substitute for this positivity.
 
 \paragraph{Classical terms.}
 Let all terms be diagonal in one product basis. Then the correlations decay in
 the printed range, and in fact for $\alpha(1-e^{-2|\beta|J})<1$; this contains
 the printed range because $1-1/x\le x^2-x$ for $x=e^{2|\beta|J}\ge1$.
 
-Put $c=|\beta|J$. For a configuration $\sigma$ write
+For a configuration $\sigma$ write
 $e^{-\beta h_\lambda(\sigma)}=e^{-c}+f_\lambda(\sigma)$ with $f_\lambda\ge0$, and
 call $\lambda$ closed or open according to the summand chosen. This defines a
 joint distribution of $\sigma$ and the states of the terms, in which, given
@@ -167,28 +194,6 @@ Observables that are not diagonal give nothing more. The state $\rho$ is
 diagonal, so $\operatorname{Tr}(\rho AB)$ depends only on the diagonal of $AB$,
 which for disjoint supports is the product of the diagonals of $A$ and $B$; the
 same holds for $\operatorname{Tr}(\rho^\tau A\rho^{1-\tau}B)$.
-
-\paragraph{Commuting terms.}
-Let the terms commute, and let $A$ and $B$ be arbitrary. On two copies of the
-system write
-$e^{-\beta h_\lambda}\otimes e^{-\beta h_\lambda}=e^{-2c}+F_\lambda$ with
-$F_\lambda\ge0$, and expand the product over $\lambda$. The operators
-$F_\lambda$ commute, so their products are positive, and the expansion defines a
-probability distribution on the sets of open terms, in which each term is
-closed with conditional probability at least $e^{-4c}$ given the others. If no
-open terms join $\operatorname{supp}A$ to $\operatorname{supp}B$, the exchange
-of the two copies on the part joined to $\operatorname{supp}A$ changes the sign
-of $A\otimes\mathbf 1-\mathbf 1\otimes A$, and the contribution vanishes. Hence
-$\operatorname{Tr}(\rho AB)-\operatorname{Tr}(\rho A)\operatorname{Tr}(\rho B)$
-decays for $\alpha(1-e^{-4|\beta|J})<1$: this is
-\leanid{ManyBody.Interaction.norm_trace_gibbsState_mul_sub_le_of_commute}. This contains the range
-$\alpha(e^{4|\beta|J}-1)<1$ proved above, but for small $|\beta|J$ not the
-printed one.
-
-For terms that do not commute the products of the $F_\lambda$ need not be
-positive, and the expansion no longer defines a probability distribution. A
-proof of the printed range along these lines would have to begin with a
-substitute for this positivity.
 
 \section{Range of the index of the product operator}
 The source calls an operator $A$ a matrix product operator of tensor size

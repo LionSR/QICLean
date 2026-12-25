@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Thermal.Clustering
+public import QICLean.ManyBody.Thermal.Locality
 import QICLean.Analysis.ClusterExpansion.CommutingTerms
 import QICLean.Entropy.Relative.LiebTraceExponential
 
@@ -21,6 +21,8 @@ Hamiltonians are of this form.
 ## Main results
 
 * `ManyBody.Interaction.norm_trace_gibbsState_mul_sub_le_of_commute`: the decay of the covariance.
+* `ManyBody.Interaction.traceNorm_regionMatrix_gibbsState_sub_truncated_le_of_commute`: locality of
+  temperature.
 -/
 
 @[expose] public section
@@ -85,5 +87,55 @@ theorem Interaction.norm_trace_gibbsState_mul_sub_le_of_commute (Φ : Interactio
   refine hcov.trans ?_
   rw [mul_right_comm]
   gcongr
+
+/-- **Locality of temperature for commuting terms.** Let the terms of an interaction be Hermitian,
+pairwise commuting and of norm at most `J`, let its supports have growth constant at most `α`, and
+let `r = α (1 - e^{-4|β|J}) < 1`. Let `S ⊆ B` be regions, and let `L ≥ 1` be at most the distance of
+`S` and the set `∂B` of terms crossing the boundary of `B`. Then the reductions to `S` of the Gibbs
+states of the Hamiltonian and of its truncation to `B` satisfy
+`‖ρ^S - ρ_B^S‖₁ ≤ 2 |∂S| |∂B| |β| J r^L / (1 - r)`. The deleted terms commute with all the
+Hamiltonians between the two, so only ordinary covariances enter. -/
+theorem Interaction.traceNorm_regionMatrix_gibbsState_sub_truncated_le_of_commute
+    (Φ : Interaction X T) (hΦ : ∀ k, (Φ.term k).IsHermitian)
+    (hcomm : ∀ j k, Commute (Φ.term j) (Φ.term k)) {J : ℝ} (hJ0 : 0 ≤ J)
+    (hJ : ∀ k, ‖Φ.term k‖ ≤ J) {α : ℝ} (hα0 : 0 ≤ α) (hα : HasGrowthConstant T α) {β : ℝ}
+    (hr : α * (1 - Real.exp (-(4 * |β| * J))) < 1) {S B : Finset V} (hSB : S ⊆ B)
+    {L : ℕ} (hL1 : 0 < L) (hL : (L : ℕ∞) ≤ termsDist T S (crossingTerms T B)) :
+    Matrix.traceNorm (regionMatrix (gibbsState β (Φ.partialHamiltonian {k | T k ⊆ B})) S -
+        regionMatrix (gibbsState β Φ.hamiltonian) S) ≤
+      2 * #(crossingTerms T S) * #(crossingTerms T B) * |β| * J *
+        ((α * (1 - Real.exp (-(4 * |β| * J)))) ^ L /
+          (1 - α * (1 - Real.exp (-(4 * |β| * J))))) := by
+  set r := α * (1 - Real.exp (-(4 * |β| * J)))
+  have hr0 : 0 ≤ r := mul_nonneg hα0
+    (sub_nonneg.2 (Real.exp_le_one_iff.2 (neg_nonpos.2 (by positivity))))
+  have h1r : 0 < 1 - r := sub_pos.2 hr
+  refine traceNorm_regionMatrix_gibbsState_sub_le
+    (isSelfAdjoint_sum _ fun k _ ↦ (hΦ k).isSelfAdjoint) (isHermitian_hamiltonian hΦ)
+    (by positivity) fun A hA ↦ ?_
+  refine (Φ.norm_trace_gibbsState_sub_truncated_le_of_covariance_le hΦ hJ
+    (supportedOperators_mono hSB hA) (C := 2 * J * ‖A‖ * (#(crossingTerms T S) * (r ^ L / (1 - r))))
+    fun Ψ hΨh hΨJ hΨ τ _ _ k hk ↦ ?_).trans_eq (by ring)
+  have hc : ∀ i j, Commute (Ψ.term i) (Φ.term j) := fun i j ↦ by
+    obtain ⟨s, hs⟩ := hΨ i
+    rw [hs]
+    exact (hcomm i j).smul_left s
+  have hH : Commute Ψ.hamiltonian (Φ.term k) := Commute.sum_left _ _ _ fun i _ ↦ hc i k
+  have hρ : Commute (gibbsState β Ψ.hamiltonian) (Φ.term k) :=
+    ((hH.smul_left (-β)).exp_left).smul_left _
+  have hdist : (L : ℕ∞) ≤ connectingDist T S (T k) := hL.trans (termsDist_le hk)
+  have hdisj : Disjoint S (T k) :=
+    disjoint_of_connectingDist_pos (lt_of_lt_of_le (by exact_mod_cast hL1) hdist)
+  have hmin : ((min #(crossingTerms T (T k)) #(crossingTerms T S) : ℕ) : ℝ) ≤
+      #(crossingTerms T S) := by exact_mod_cast min_le_right _ _
+  rw [generalizedCovariance_eq_of_commute
+    (gibbsState_posDef β (isHermitian_hamiltonian hΨh)) hρ]
+  refine (Ψ.norm_trace_gibbsState_mul_sub_le_of_commute hΨh (fun i j ↦ ?_) hJ0 hΨJ hα0 hα hr
+    hdisj.symm (Φ.mem k) hA (connectingDist_comm (T := T) S (T k) ▸ hdist)).trans ?_
+  · obtain ⟨s, hs⟩ := hΨ j
+    rw [hs]
+    exact (hc i j).smul_right s
+  · have := hJ k
+    gcongr
 
 end ManyBody
