@@ -411,7 +411,11 @@ theorem sum_amp_sq (n : ℕ) (s : List Bool) :
       rw [← Finset.mul_sum]
       cases step s a with
       | none => simp
-      | some t => simp only [Option.elim_some, ih]; congr 1; rw [← pow_mul, mul_comm, pow_mul]; norm_num
+      | some t =>
+        simp only [Option.elim_some, ih]
+        congr 1
+        rw [← pow_mul, mul_comm, pow_mul]
+        norm_num
     simp only [h, ← Finset.mul_sum, sum_step, mass]
     cases s <;> simp <;> ring
 
@@ -554,7 +558,8 @@ theorem two_pow_mul_blockMass_le (n : ℕ) (s : List Bool) :
     refine Finset.sum_le_sum fun v _ ↦ ?_
     by_cases h : ∃ x : Fin n → Bool, run [] (List.ofFn u) = some (List.ofFn x)
     · obtain ⟨x, hx⟩ := h
-      rw [Finset.sum_eq_single x (fun y _ hy ↦ ite_eq_right fun hy' ↦ hy ?_) (by simp), ite_eq_left hx]
+      rw [Finset.sum_eq_single x (fun y _ hy ↦ ite_eq_right fun hy' ↦ hy ?_) (by simp),
+        ite_eq_left hx]
       exact List.ofFn_injective (Option.some.inj (hy'.symm.trans hx))
     · push Not at h
       simp only [h, ite_false, Finset.sum_const_zero]
