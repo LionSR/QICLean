@@ -84,3 +84,26 @@ constructions.
 - **Boundaries:** The permutation s need not be a graph automorphism. The number
   of sites is not bounded in terms of L; the theorems on charge transport assume
   a polynomial bound separately.
+
+## Blocks of a translation-invariant ring
+
+- **Declarations:** `ManyBody.IsRingInvariant` and `ManyBody.ringBlock` in
+  `QICLean/ManyBody/Thermal/RingEntropy.lean`.
+- **Meaning:** A matrix on the ring ℤ_N of identical sites is invariant if it does
+  not change when both configurations are translated by one site. The block of
+  length L at a consists of a, a + 1, …, a + L - 1.
+- **Source:** arXiv:0704.3906, eqs. `ConcaveS` and `Idiff`.
+- **Used by:** `ManyBody.regionEntropyOf_ringBlock_concave` and
+  `ManyBody.stateMutualInformation_ringBlock_mono`.
+- **Boundaries:** For L > N the block is the whole ring; the theorems assume L ≤ N.
+
+## Boundary of a region for an interaction
+
+- **Declaration:** `ManyBody.interactionBoundary` in
+  `QICLean/ManyBody/Thermal/ClassicalMarkovField.lean`.
+- **Meaning:** The sites of a region A that lie in the support of an interaction
+  term not contained in A.
+- **Source:** arXiv:0704.3906, before eq. `boundaryC`.
+- **Used by:** `ManyBody.stateMutualInformation_classicalGibbs_le`.
+- **Boundaries:** It counts sites, not terms: a site in several crossing supports
+  counts once.

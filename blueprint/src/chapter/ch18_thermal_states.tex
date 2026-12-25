@@ -128,6 +128,25 @@ state the mutual information bounds all connected correlations.
     $\rho_{A\cup B}$, whose marginals are $\rho_A$ and $\rho_B$.
 \end{proof}
 
+\begin{theorem}[Vanishing mutual information]
+    \label{thm:mutual_information_zero}
+    \lean{Matrix.mutualInformation_eq_zero_iff,
+        ManyBody.stateMutualInformation_eq_zero_iff}
+    \leanok
+    \uses{def:state_mutual_information}
+    For disjoint regions $A$ and $B$, $I(A:B)=0$ if and only if
+    $\rho_{A\cup B}=\rho_A\otimes\rho_B$~\cite{Wolf2008AreaLaws}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:bipartite_correlation_mutual_information}
+    By Theorem~\ref{thm:bipartite_correlation_mutual_information},
+    $\frac12\|\rho_{A\cup B}-\rho_A\otimes\rho_B\|_1^2\le I(A:B)$, which
+    gives one direction. The entropy of a product state is the sum of the
+    entropies of its factors, which gives the other.
+\end{proof}
+
 \begin{theorem}[Area law from a correlation length]
     \label{thm:mutual_information_correlation_length}
     \lean{ManyBody.stateMutualInformation_union_le,
@@ -159,6 +178,212 @@ state the mutual information bounds all connected correlations.
     $S(\rho_{A\cup B})\le S(\rho_{A\cup B\cup C})+S(\rho_C)$. Adding them
     gives~(\ref{eq:thermal_buffer}). The second statement follows by
     rearranging, and $S(\rho_C)\le\log\dim\mathcal H_C$.
+\end{proof}
+
+\begin{theorem}[Pure states with divergent block entropy]
+    \label{thm:mutual_information_divergent_entropy}
+    \lean{ManyBody.stateMutualInformation_eq_of_pure,
+        ManyBody.tendsto_stateMutualInformation_atTop_of_regionEntropy}
+    \leanok
+    \uses{def:state_mutual_information}
+    Let the sites be the disjoint union of $A$, $B$ and $C$. In a pure state
+    \begin{align}
+        I(A:B)=S(\rho_A)+S(\rho_{A\cup C})-S(\rho_C).
+        \label{eq:thermal_pure_mutual_information}
+    \end{align}
+    Let $\Omega_n$ be pure states of finite systems with such decompositions
+    $A_n$, $B_n$, $C_n$, and let $|C_n|$ and the dimensions of the sites of
+    $C_n$ be bounded. If $S(\rho_{A_n})\to\infty$, then
+    $I(A_n:B_n)\to\infty$~\cite{Wolf2008AreaLaws}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:mutual_information_correlation_length}
+    In a pure state complementary regions have the same entropy, which
+    gives~(\ref{eq:thermal_pure_mutual_information}). The second term is
+    nonnegative and the third is at most $|C_n|\log d$.
+\end{proof}
+
+\section{Blocks of a translation-invariant ring}
+\label{sec:thermal_ring}
+
+\begin{definition}[Blocks of a ring]
+    \label{def:ring_block}
+    \lean{ManyBody.IsRingInvariant,
+        ManyBody.ringBlock,
+        ManyBody.mem_ringBlock,
+        ManyBody.ringBlock_union,
+        ManyBody.ringBlock_inter,
+        ManyBody.compl_ringBlock}
+    \leanok
+    Let the sites be the points of $\Z/N$ with identical state spaces. A
+    matrix on the ring is translation invariant if it commutes with the
+    translation by one site. The block of length $L\le N$ at $a$ is
+    $\{a,a+1,\dots,a+L-1\}$. Its complement is the block of length $N-L$ at
+    $a+L$. For $1\le L<N$ the blocks of length $L$ at $a$ and at $a+1$ have as
+    union the block of length $L+1$ at $a$, and as intersection the block of
+    length $L-1$ at $a+1$.
+\end{definition}
+
+\begin{theorem}[Concavity of the block entropy]
+    \label{thm:ring_entropy_concave}
+    \lean{ManyBody.regionEntropyOf_relabel,
+        ManyBody.regionEntropyOf_ringBlock_eq,
+        ManyBody.regionEntropyOf_ringBlock_concave}
+    \leanok
+    \uses{def:ring_block, def:von_neumann_entropy}
+    Let $\rho$ be a translation-invariant positive semidefinite matrix on the
+    ring. The entropy of a block depends only on its length $L$; denote it by
+    $S(L)$. For $1\le L<N$~\cite{Wolf2008AreaLaws},
+    \begin{align}
+        S(L)\ge\tfrac12\bigl(S(L-1)+S(L+1)\bigr).
+        \label{eq:thermal_ring_concave}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:finite_product_entropy_submodular}
+    Apply strong subadditivity to the blocks of length $L$ at $0$ and at $1$.
+\end{proof}
+
+\begin{theorem}[Growth of the mutual information of a block]
+    \label{thm:ring_mutual_information_monotone}
+    \lean{ManyBody.stateMutualInformation_ringBlock_compl,
+        ManyBody.stateMutualInformation_ringBlock_sub,
+        ManyBody.stateMutualInformation_ringBlock_mono,
+        ManyBody.regionEntropyOf_ringBlock_eq_of_saturation}
+    \leanok
+    \uses{thm:ring_entropy_concave, def:state_mutual_information}
+    In the situation of Theorem~\ref{thm:ring_entropy_concave}, the mutual
+    information of a block of length $L$ with the rest of the ring is
+    $I(L)=S(L)+S(N-L)-S(\rho)$, and for $1\le L\le N$
+    \begin{align}
+        I(L)-I(L-1)=\bigl[S(L)-S(L-1)\bigr]
+            -\bigl[S(N-L+1)-S(N-L)\bigr].
+        \label{eq:thermal_ring_increment}
+    \end{align}
+    Hence $I(L)\le I(M)$ for $L\le M\le N/2$. If $I(L)=I(L-1)$, then
+    (\ref{eq:thermal_ring_concave}) holds with equality at every length from
+    $L$ to $N-L$~\cite{Wolf2008AreaLaws}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    The complement of the block is a block of length $N-L$, which gives the
+    formulas. By~(\ref{eq:thermal_ring_concave}) the slopes $S(k+1)-S(k)$ do
+    not increase with $k$, so~(\ref{eq:thermal_ring_increment}) is nonnegative
+    for $L\le N-L+1$. If it vanishes, the slopes at $L-1$ and at $N-L$ are
+    equal, and so are all slopes between them.
+\end{proof}
+
+\section{Classical Gibbs distributions}
+\label{sec:thermal_classical}
+
+A probability distribution $p$ on the configurations of the sites is
+identified with the diagonal density matrix with entries $p(\sigma)$.
+
+\begin{definition}[Classical Gibbs distribution]
+    \label{def:classical_gibbs}
+    \lean{ManyBody.classicalMarginal,
+        ManyBody.classicalGibbs,
+        ManyBody.classicalGibbs_nonneg,
+        ManyBody.sum_classicalGibbs,
+        ManyBody.gibbsState_diagonal,
+        ManyBody.interactionBoundary,
+        ManyBody.interactionBoundary_subset}
+    \leanok
+    Let $h_i$ be finitely many real functions of the configuration, where
+    $h_i$ depends only on the sites in $S_i$. The Gibbs distribution at the
+    inverse temperature $\beta$ is
+    $p(\sigma)=e^{-\beta\sum_ih_i(\sigma)}/\mathcal Z$. Its diagonal matrix is
+    the thermal state of the diagonal Hamiltonian $\sum_ih_i$. For a region
+    $R$, $p_R(\sigma)$ is the sum of $p$ over the configurations that agree
+    with $\sigma$ on $R$. The boundary $\partial A$ of a region consists of the
+    sites of $A$ that lie in a set $S_i\not\subseteq A$.
+\end{definition}
+
+\begin{lemma}[Entropy of classical marginals]
+    \label{lem:classical_region_entropy}
+    \lean{ManyBody.regionEntropyOf_diagonal,
+        ManyBody.le_classicalMarginal,
+        ManyBody.classicalMarginal_anti,
+        ManyBody.regionEntropyOf_diagonal_mono}
+    \leanok
+    \uses{def:classical_gibbs, def:von_neumann_entropy}
+    For a function $p\ge0$ of the configuration, the entropy of its marginal on
+    $R$ is $H(R)=-\sum_\sigma p(\sigma)\log p_R(\sigma)$, and $H(R)\le H(T)$ for
+    $R\subseteq T$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The marginal of a diagonal matrix is diagonal with the entries $p_R$, and
+    collecting the $\sigma$ with the same restriction to $R$ gives the formula.
+    For $R\subseteq T$, $p(\sigma)\le p_T(\sigma)\le p_R(\sigma)$.
+\end{proof}
+
+\begin{theorem}[Gibbs distributions are Markov fields]
+    \label{thm:classical_markov_field}
+    \lean{ManyBody.classicalMarginal_mul_eq_of_factor,
+        ManyBody.regionEntropyOf_diagonal_add_eq_of_factor,
+        ManyBody.classicalGibbs_markov}
+    \leanok
+    \uses{def:classical_gibbs}
+    Let $D$ be disjoint from $E$ and from $Z$, and let $p=FG$, where $F$ depends
+    only on $D\cup E$ and $G$ does not depend on $D$. Then
+    \begin{align}
+        p_{D\cup E\cup Z}\,p_E=p_{D\cup E}\,p_{E\cup Z},
+        \label{eq:thermal_classical_factor}
+    \end{align}
+    and, if $p\ge0$, $H(D\cup E\cup Z)+H(E)=H(D\cup E)+H(E\cup Z)$. In
+    particular, let $p$ be a Gibbs distribution, let $A$ be disjoint from $B$
+    and from $C$, and let every $S_i$ that meets $A$ lie in $A\cup C$. Then the
+    conditional probabilities
+    satisfy~\cite{Wolf2008AreaLaws}
+    \begin{align}
+        p(x_A|x_C,x_B)=p(x_A|x_C).
+        \label{eq:thermal_markov_field}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:classical_region_entropy}
+    Let $K$ be the sum of $F$ over the configurations of $D$, a function on
+    $E$. If $R$ contains $E$ and is disjoint from $D$, then
+    $p_R=K\,G_{D\cup R}$, and if $R$ contains $D\cup E$, then $p_R=F\,G_R$.
+    Both sides of~(\ref{eq:thermal_classical_factor}) are therefore equal to
+    $F\,K\,G_{D\cup E\cup Z}\,G_{D\cup E}$. The logarithms give the statement on
+    entropies. For a Gibbs distribution, $F$ is the exponential of the terms
+    whose $S_i$ meets $A$.
+\end{proof}
+
+\begin{theorem}[Area law for classical Gibbs distributions]
+    \label{thm:classical_area_law}
+    \lean{ManyBody.stateMutualInformation_classicalGibbs_eq,
+        ManyBody.stateMutualInformation_classicalGibbs_le}
+    \leanok
+    \uses{def:classical_gibbs, def:state_mutual_information}
+    Let $A$ and $B$ be disjoint regions, and let the sites of $\partial A$ have
+    at most $d$ states. For a Gibbs distribution~\cite{Wolf2008AreaLaws}
+    \begin{align}
+        I(A:B)=I(\partial A:\partial B)\le H(\partial A)
+            \le|\partial A|\log d.
+        \label{eq:thermal_classical_area_law}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:classical_markov_field, lem:classical_region_entropy,
+        thm:mutual_information_correlation_length}
+    An $S_i$ that meets $A\setminus\partial A$ lies in $A$. By
+    Theorem~\ref{thm:classical_markov_field} with $D=A\setminus\partial A$,
+    $E=\partial A$ and $Z=B$, $I(A:B)=I(\partial A:B)$. The same step for $B$
+    gives the equality. The first inequality is
+    $H(B)\le H(\partial A\cup B)$.
 \end{proof}
 
 \section{The area law for the mutual information}
@@ -496,7 +721,8 @@ connected if it is connected in the graph joining terms whose supports meet.
         ManyBody.connectingDist,
         ManyBody.termsDist,
         ManyBody.HasGrowthConstant,
-        ManyBody.hasGrowthConstant_of_degree_le}
+        ManyBody.hasGrowthConstant_of_degree_le,
+        ManyBody.hasGrowthConstant_of_degree_le_exp}
     \leanok
     \uses{def:hastings_cluster_of_terms, def:sites_crossing_terms}
     The \emph{distance} $d(R,R')$ of two regions is $0$ if they meet, and
@@ -506,7 +732,8 @@ connected if it is connected in the graph joining terms whose supports meet.
     $\min_{k\in F}d(R,T_k)$. The supports have \emph{growth constant} at most
     $\alpha$ if for every term $k$ and every $m$ at most $\alpha^m$ connected
     sets of $m$ terms contain $k$~\cite{Kliesch2014Locality}. If every support
-    meets at most $\Delta$ others, $\max(1,\Delta^2)$ is a growth constant.
+    meets at most $\Delta$ others, $\max(1,\Delta^2)$ is a growth constant, and
+    so is $e\Delta$ if $\Delta\ge1$.
 \end{definition}
 
 \begin{lemma}[Sum over the connecting sets]
@@ -1063,6 +1290,42 @@ and the second is the cost of switching off the terms of $C\cup\partial C$.
     By Lemma~\ref{lem:two_cluster_weights} with $b=|\beta|J$ the terms have
     cluster weight $e^{2|\beta|J}-1$ with constant $1$. Apply
     Theorem~\ref{thm:thermal_product_form_weight}.
+\end{proof}
+
+\begin{theorem}[Number of index values for a given error]
+    \label{thm:thermal_product_form_error}
+    \lean{ManyBody.Interaction.exists_productForm_traceNorm_gibbsState_sub_le_epsilon,
+        ManyBody.Interaction.exists_productForm_traceNorm_gibbsState_sub_le_epsilon_chain}
+    \leanok
+    \uses{def:cluster_weight, def:terms_distance_growth}
+    In the situation of Theorem~\ref{thm:thermal_product_form_weight}, suppose
+    that for every site $x$ and every $L\ge1$ at most $ML^D$ terms act on a site
+    at distance less than $L$ from $x$. Let $0<\varepsilon\le1$ and
+    \begin{align}
+        \ell=\frac{\log(1+CN/\varepsilon)}{\log(1/r)},\qquad
+        C=\frac{2\Lambda}{1-r}.
+        \label{eq:thermal_product_form_length}
+    \end{align}
+    There are an $L$ and a Hermitian operator $\rho_L$ of the
+    form~(\ref{eq:thermal_product_form_operator}) with
+    $\|\rho-\rho_L\|_1\le\varepsilon$ whose index $k_x$ takes at most
+    $(2^{M(\ell+1)^D}+1)d_x^2$ values~\cite{Kliesch2014Locality}. For $D=1$ this
+    number is polynomial in $N/\varepsilon$: it is at most
+    \begin{align}
+        \Bigl(2^M\bigl(1+CN/\varepsilon\bigr)^{M\log2/\log(1/r)}+1\Bigr)d_x^2.
+        \label{eq:thermal_product_form_chain}
+    \end{align}
+    For $r=0$ the quotients by $\log(1/r)$ are read as $0$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:thermal_product_form_weight}
+    Take $L=\lfloor\ell\rfloor+1$. Then $r^L\le\varepsilon/(CN)$, so the
+    exponent in~(\ref{eq:thermal_product_form_weight}) is at most
+    $\varepsilon/2$, and $e^t-1\le2t$ for $0\le t\le1$. The number of index
+    values is that of Theorem~\ref{thm:thermal_product_form_weight} with
+    $M_x\le ML^D\le M(\ell+1)^D$.
 \end{proof}
 
 \section{Imaginary-time evolution in one dimension}

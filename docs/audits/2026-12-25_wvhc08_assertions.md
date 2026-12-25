@@ -5,19 +5,19 @@ correlations* (`MIPRL.tex`, lines 82–660), compared with the signatures of QIC
 Numbers in the first column are source lines. Names in TNLean are marked.
 
 **How far this was checked.** The source was read once in full. For the entries called proved the
-signature or the docstring was read; nothing was compiled for this comparison. For the entries
-called missing, names and docstrings of both libraries were searched with several keywords, so an
-unusual name can have been overlooked. "(s)" marks work estimated at a few hundred lines or fewer;
-the estimates are untested.
+signature or the docstring was read; only the results on 212–234 and 481–510 were compiled for this
+comparison. For the entries called missing, names and docstrings of both libraries were searched
+with several keywords, so an unusual name can have been overlooked. "(s)" marks work estimated at a
+few hundred lines or fewer; the estimates are untested.
 
 | Part | Proved | Narrower | Missing | Wrong or imprecise | Not an assertion |
 |---|---|---|---|---|---|
-| Area laws | 4 | 1 | 5 | 1 | 3 |
+| Area laws | 8 | 1 | 1 | 1 | 3 |
 | Correlations | 4 | 0 | 0 | 2 | 2 |
-| Chains | 0 | 3 | 5 | 5 | 0 |
-| Saturation | 1 | 3 | 1 | 1 | 1 |
+| Chains | 0 | 4 | 4 | 5 | 0 |
+| Saturation | 3 | 1 | 1 | 1 | 1 |
 | Appendix | 0 | 0 | 2 | 1 | 1 |
-| total | 9 | 7 | 13 | 10 | 7 |
+| total | 15 | 6 | 8 | 10 | 7 |
 
 ## Conventions of the comparison
 
@@ -34,14 +34,14 @@ the estimates are untested.
 | 82–171, 209, 212 | the abstract, the introduction and the operational meaning | not an assertion | what is stated precisely is listed below; the rest is quoted |
 | 199–207 | definition of the mutual information | proved | `mutualInformation`, `ManyBody.stateMutualInformation` |
 | 212 | it is nonnegative | proved | `ManyBody.stateMutualInformation_nonneg` |
-| 212 | it vanishes exactly for product states | missing (s) | both directions are at hand: `vonNeumannEntropy_kronecker`, `Matrix.half_mul_traceNorm_sub_sq_le_mutualInformation` |
+| 212 | it vanishes exactly for product states | proved | `ManyBody.stateMutualInformation_eq_zero_iff` |
 | 213 | it does not increase when a part is discarded | proved | `Entropy.mutualInformation_monotone_tripartite`, `IsChannel.mutualInformation_tensorMapBoth_le` |
-| 218–223 | Gibbs distributions of finite range are Markov fields | missing (s) | |
-| 230–234 | \(I(A:B)=I(\partial A:\partial B)\le H(\partial A)\le\lvert\partial A\rvert\log d\) for classical Gibbs distributions | missing (s) | |
+| 218–223 | Gibbs distributions of finite range are Markov fields | proved | `ManyBody.classicalGibbs_markov` |
+| 230–234 | \(I(A:B)=I(\partial A:\partial B)\le H(\partial A)\le\lvert\partial A\rvert\log d\) for classical Gibbs distributions | proved | `ManyBody.stateMutualInformation_classicalGibbs_eq`, `ManyBody.stateMutualInformation_classicalGibbs_le` |
 | 256–263 | \(I(A:B)\le\beta\operatorname{Tr}[H_\partial(\rho_A\otimes\rho_B-\rho_{AB})]\) | proved | `ManyBody.stateMutualInformation_gibbsState_le`; exact with a relative entropy: `ManyBody.stateMutualInformation_gibbsState_add_relativeEntropy` |
 | 267–269 | \(I(A:B)\le2\beta\lVert h\rVert\lvert\partial A\rvert\) for two-site terms | imprecise | one site of \(\partial A\) can belong to several crossing terms, so \(\lvert\partial A\rvert\) has to count terms; the norm is the largest absolute value of an eigenvalue. In this form: `ManyBody.Interaction.stateMutualInformation_gibbsState_le_card` |
 | 270–277 | at zero temperature critical systems violate the area law | not an assertion | quoted |
-| 283–285 | a system that violates the classical bound is not classical | missing (s) | the contrapositive of 230–234 |
+| 283–285 | a system that violates the classical bound is not classical | proved | the contrapositive of 230–234 |
 | 310–320 | \(I(A:B)\le2\lvert\partial A\rvert\log D\) for mixed PEPS | narrower (s) | chains, in TNLean: `MPOTensor.mutualInfoChain_le_of_lpdoWitness`. The entropy bound for pure PEPS on every graph is `TNLean.PEPS.entropy_normalizedRegionReducedDensity_le_boundary` in TNLean; the mutual information of the mixed state is not stated |
 | 322–328 | Gibbs states of commuting terms are mixed PEPS | missing | see the appendix |
 | 332 | Gibbs states of local Hamiltonians are approximately mixed PEPS | not an assertion | quoted |
@@ -74,8 +74,8 @@ the estimates are untested.
 | 447–452 | ground states of frustration-free Hamiltonians are finitely correlated and obey the area law | wrong in general | the spin-1 chain of Bravyi et al., arXiv:1203.5801, is frustration-free with entropy of order \(\log n\) |
 | 447–452 | classical Gibbs states and Gibbs states of commuting terms on chains are finitely correlated | missing | |
 | 458–474 | the model of random singlets | imprecise | the state is not defined, and only averages are described. The mutual information is the number of singlets in units of \(2\log2\). No counterpart |
-| 476–481 | if \(S_L=K-f(L)\) for a pure state, then \(I_L(R)\to f(L)\) | wrong | the shell of a chain consists of two intervals, so \(S_C\le2S_L\) and \(\liminf_R I_L(R)\ge2K-2S_L=2f(L)\). The value \(f(L)\) belongs to a cut into two half-lines |
-| 481–483 | if the block entropy diverges, then \(I_L(R)\to\infty\) | missing (s) | \(I_L(R)\ge S_A+S_B-2L\log d\) |
+| 476–481 | if \(S_L=K-f(L)\) for a pure state, then \(I_L(R)\to f(L)\) | wrong | the shell of a chain consists of two intervals, so \(S_C\le2S_L\) and \(\liminf_R I_L(R)\ge2K-2S_L=2f(L)\), with equality when the two parts of the shell decouple. The value \(f(L)\) belongs to a cut into two half-lines |
+| 481–483 | if the block entropy diverges, then \(I_L(R)\to\infty\) | narrower | `ManyBody.tendsto_stateMutualInformation_atTop_of_regionEntropy`, for sequences of pure states of finite systems |
 
 The assertion on 442 fails for this translation-invariant state with finitely many correlated
 sites. For every \(j\) take three bits, uniformly distributed on the triples of even parity, and
@@ -90,9 +90,9 @@ three triples. Two bits of a triple are independent, so a triple contributes \(\
 | Lines | Assertion | Status | Counterpart |
 |---|---|---|---|
 | 486–487 | in one dimension the area law means that the mutual information saturates | not an assertion | a reading of the area law |
-| 494–497 | \(S(L)\) is concave | narrower (s) | rings of matrix product operators, in TNLean: `ssa_block_entropy`. A general translation-invariant state is not treated |
-| 499–506 | \(I(L)\) increases for \(L<N/2\) | narrower (s) | the same rings, in TNLean: `mutualInfoChain_monotone` |
-| 507–510 | \(I(L-1)=I(L)\) forces equality in strong subadditivity | narrower | TNLean: `MPOTensor.isSSAEquality_tripartite_m_of_isSAL`, for saturation at all lengths |
+| 494–497 | \(S(L)\) is concave | narrower | `ManyBody.regionEntropyOf_ringBlock_concave`, for every translation-invariant state of a finite ring; infinite chains are not treated |
+| 499–506 | \(I(L)\) increases for \(L<N/2\) | proved | `ManyBody.stateMutualInformation_ringBlock_sub`, `ManyBody.stateMutualInformation_ringBlock_mono` |
+| 507–510 | \(I(L-1)=I(L)\) forces equality in strong subadditivity | proved | `ManyBody.regionEntropyOf_ringBlock_eq_of_saturation` |
 | 510–512 | states with equality are quantum Markov chains | proved | `Matrix.idTensor_partialTraceRightPetzChannel_traceC_ABC_eq_of_isSSAEquality`, `Matrix.exists_markovTripartiteBlockForm` |
 | 513–515 | \((\mathrm{id}\otimes\tilde T)(\rho_{L-1})=\rho_L\) | imprecise | \(\tilde T\) acts on \(L-1\) sites, so the equation is \((\mathrm{id}\otimes\tilde T)(\rho_L)=\rho_{L+1}\) |
 | 517–521 | such states of infinite chains are finitely correlated with \(D=d^{L-1}\) | missing | |
@@ -104,7 +104,7 @@ three triples. Two bits of a triple are independent, so a triple contributes \(\
 | 549–566 | definition of pure and mixed PEPS | not an assertion | |
 | 568–595 | the PEPS tensor of a Gibbs state of commuting two-site terms, \(D=d^2\) | missing | in 579, \(\eta\) stands for \(\beta\) |
 | 623–629 | formulas for \(\rho_A\) and \(\rho_{AB}\) | missing (s) | |
-| 633–636 | \(\mathcal E^L=(1-c\eta^L)\varrho\operatorname{tr}+c\eta^L\mathcal E'\) with a channel \(\mathcal E'\) and a constant \(c\) | wrong in general | \(c\) depends on \(L\) if an eigenvalue of modulus \(\eta\) has a Jordan block. If \(\varrho\) is singular, \(\mathcal E'\) need not be positive |
+| 633–636 | \(\mathcal E^L=(1-c\eta^L)\varrho\operatorname{tr}+c\eta^L\mathcal E'\) with a channel \(\mathcal E'\) and a constant \(c\) | wrong in general | \(c\) depends on \(L\) if an eigenvalue of modulus \(\eta\) has a Jordan block. The form also needs \(\varrho\) of full rank: if \(\varrho\) is singular, \(\mathcal E'\) need not be positive |
 
 ## What follows
 

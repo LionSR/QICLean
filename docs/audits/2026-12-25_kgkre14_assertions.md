@@ -12,11 +12,11 @@ lines or fewer; the estimates are untested.
 
 | Part | Proved | Narrower | Missing | Wrong or imprecise | Not an assertion |
 |---|---|---|---|---|---|
-| Perturbation formula and main results | 5 | 5 | 5 | 3 | 3 |
+| Perturbation formula and main results | 5 | 6 | 4 | 3 | 3 |
 | Generalized covariance | 5 | 1 | 1 | 2 | 1 |
 | Fermions | 0 | 0 | 2 | 0 | 0 |
 | Proofs | 11 | 2 | 1 | 4 | 0 |
-| total | 21 | 8 | 9 | 9 | 4 |
+| total | 21 | 9 | 8 | 9 | 4 |
 
 ## Conventions of the comparison
 
@@ -38,7 +38,7 @@ lines or fewer; the estimates are untested.
 | 353–366 | small covariance near the boundary allows truncation | proved | `Interaction.norm_trace_gibbsState_sub_truncated_le_of_covariance_le` |
 | 353–366 | the converse, "if and only if" | not an assertion | stated informally, without quantities |
 | 382–398 | distance and growth constant | proved | `connectingDist`, `termsDist`, `HasGrowthConstant` |
-| 399–402, 735–738 | growth constants of lattices: \(\alpha\le2De\), \(\alpha\le((2R+1)^D-1)e\) | narrower (s) | `hasGrowthConstant_of_degree_le` gives \(\max(1,\Delta^2)\) for maximal degree \(\Delta\) |
+| 399–402, 735–738 | growth constants of lattices: \(\alpha\le2De\), \(\alpha\le((2R+1)^D-1)e\) | narrower | `hasGrowthConstant_of_degree_le_exp`: \(e\Delta\) if every support meets at most \(\Delta\) others. This is the printed constant for hypercubes, where \(\Delta=(2R+1)^D-1\). For the bonds of the cubic lattice \(\Delta=4D-2\), which gives the printed \(2De\) only for \(D=1\) |
 | 736 | an animal of size \(m\) corresponds to a lattice animal of size \(m-1\) | imprecise | several trees belong to one animal; the resulting bound is not affected |
 | 412–431 | exponential clustering | narrower | `Interaction.norm_generalizedCovariance_le`, `Interaction.norm_generalizedCovariance_le_of_hasClusterWeight` |
 | 444–446 | trace norm from expectation values | proved | `traceNorm_regionMatrix_gibbsState_sub_le` |
@@ -51,7 +51,7 @@ lines or fewer; the estimates are untested.
 | 541–554 | thermalization and the foundations of statistical mechanics | not an assertion | quoted |
 | 556–601 | approximation by a matrix product operator | narrower | `Interaction.exists_productForm_traceNorm_gibbsState_sub_le` and the version `_of_hasClusterWeight` |
 | 567 | the size \(d^{2N(L)}\) of the tensors | imprecise | the printed argument does not give it; the library has index sets of size at most \((2^{M_x}+1)d_x^2\) |
-| 603–639 | the tensor size needed for error \(\epsilon\), polynomial for \(D=1\) | missing (s) | |
+| 603–639 | the tensor size needed for error \(\epsilon\), polynomial for \(D=1\) | narrower | `Interaction.exists_productForm_traceNorm_gibbsState_sub_le_epsilon`, `Interaction.exists_productForm_traceNorm_gibbsState_sub_le_epsilon_chain`, with the library's index sets and conditions on the temperature |
 | 606 | "\(L\) must be at least" | imprecise | the value is sufficient; no lower bound is proved |
 | 614–616 | expectation values in the product form can be computed in polynomial time | missing | no statement about running time |
 
