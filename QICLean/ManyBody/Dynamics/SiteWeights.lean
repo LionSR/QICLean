@@ -179,6 +179,79 @@ theorem norm_commutator_heisenbergEvolution_le_of_truncation (G : SimpleGraph V)
 
 universe uV uX uk
 
+/-- The weight of a pair of sites at the distance `d`: the value `a d` from the distance `L` on, the
+trivial bound `2` of the commutator of two contractions below `L`, and `0` at infinite distance. -/
+private noncomputable def siteWeight (a : ℕ → ℝ) (L : ℕ) (d : ℕ∞) : ℝ :=
+  if d = ⊤ then 0 else if d.toNat < L then 2 else a d.toNat
+
+private theorem siteWeight_nonneg {a : ℕ → ℝ} (ha : ∀ j, 0 ≤ a j) (L : ℕ) (d : ℕ∞) :
+    0 ≤ siteWeight a L d := by
+  have := ha d.toNat
+  unfold siteWeight
+  split_ifs <;> positivity
+
+/-- A number at most `2` that is at most `a j` for all `j ≥ L` up to the distance `d` is at most the
+weight, if `a` tends to zero. -/
+private theorem le_siteWeight {a : ℕ → ℝ} (ha : Filter.Tendsto a Filter.atTop (nhds 0)) {L : ℕ}
+    {d : ℕ∞} {z : ℝ} (hz : z ≤ 2) (h : ∀ j, L ≤ j → (j : ℕ∞) ≤ d → z ≤ a j) :
+    z ≤ siteWeight a L d := by
+  unfold siteWeight
+  split_ifs with h1 h2
+  · exact ge_of_tendsto ha ((Filter.eventually_ge_atTop L).mono fun j hj ↦ h j hj (by simp [h1]))
+  · exact hz
+  · exact h _ (not_lt.mp h2) (ENat.natCast_toNat h1).le
+
+/-- The sum of the weights over the sites, on a graph whose spheres of radius `d` have at most
+`Kg (d + 1)^{kg}` sites. -/
+private theorem sum_siteWeight_le {V : Type*} [Fintype V] {G : SimpleGraph V}
+    {Kg : ℝ} {kg : ℕ} (hG : ∀ x (d : ℕ),
+      ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤ Kg * ((d : ℝ) + 1) ^ kg)
+    {a : ℕ → ℝ} (ha : ∀ j, 0 ≤ a j) {A : ℝ}
+    (hA : ∀ n, ∑ j ∈ Finset.range n, ((j : ℝ) + 1) ^ kg * a j ≤ A) (L : ℕ) (x : V) :
+    ∑ y, siteWeight a L (G.edist x y) ≤ |Kg| * (2 * (L : ℝ) ^ (kg + 1) + A) := by
+  refine sum_edist_le_of_card_sphere_le (f := siteWeight a L)
+    (s := fun d ↦ |Kg| * ((d : ℝ) + 1) ^ kg)
+    (g := fun j ↦ |Kg| * ((if j < L then 2 * (L : ℝ) ^ kg else 0) + ((j : ℝ) + 1) ^ kg * a j)) x
+    (fun d ↦ (hG x d).trans (by gcongr; exact le_abs_self _)) (siteWeight_nonneg ha L)
+    (ite_eq_left rfl) (fun j ↦ ?_) fun n ↦ ?_
+  · have h1 : 0 ≤ ((j : ℝ) + 1) ^ kg * a j := mul_nonneg (by positivity) (ha j)
+    rw [mul_assoc, siteWeight, ite_eq_right (ENat.natCast_ne_top j), ENat.toNat_natCast]
+    refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
+    split_ifs with h
+    · have h2 : ((j : ℝ) + 1) ^ kg ≤ (L : ℝ) ^ kg := by gcongr; exact_mod_cast h
+      linarith
+    · rw [zero_add]
+  · rw [← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.sum_filter, Finset.sum_const,
+      nsmul_eq_mul]
+    have h2 : (((Finset.range n).filter (· < L)).card : ℝ) ≤ L := by
+      exact_mod_cast (Finset.card_le_card fun j hj ↦
+        Finset.mem_range.mpr (Finset.mem_filter.mp hj).2).trans_eq (Finset.card_range _)
+    have h3 : (L : ℝ) * (2 * (L : ℝ) ^ kg) = 2 * (L : ℝ) ^ (kg + 1) := by ring
+    rw [← h3]
+    gcongr
+    exact hA n
+
+/-- The integers `j` with `u τ ≤ j^η` start at a number that is polynomial in `1 + τ`. -/
+private theorem exists_nat_mul_le_rpow {η u : ℝ} (hη : 0 < η) (hu : 0 ≤ u) :
+    ∃ (C : ℝ) (P : ℕ), 0 < C ∧ ∀ τ : ℝ, 0 ≤ τ → ∃ L : ℕ, (L : ℝ) ≤ C * (1 + τ) ^ P ∧
+      ∀ j : ℕ, L ≤ j → 1 ≤ j ∧ u * τ ≤ (j : ℝ) ^ η := by
+  refine ⟨2 * (1 + u) ^ ⌈1 / η⌉₊, ⌈1 / η⌉₊, by positivity, fun τ hτ ↦
+    ⟨⌈(1 + u * τ) ^ ⌈1 / η⌉₊⌉₊, ?_, fun j hj ↦ ?_⟩⟩
+  all_goals have h1 : 1 ≤ 1 + u * τ := le_add_of_nonneg_right (by positivity)
+  · have h2 : 1 + u * τ ≤ (1 + u) * (1 + τ) := by nlinarith
+    calc _ ≤ 2 * (1 + u * τ) ^ ⌈1 / η⌉₊ := by
+          linarith [one_le_pow₀ (n := ⌈1 / η⌉₊) h1,
+            Nat.ceil_lt_add_one (a := (1 + u * τ) ^ ⌈1 / η⌉₊) (by positivity)]
+      _ ≤ 2 * ((1 + u) * (1 + τ)) ^ ⌈1 / η⌉₊ := by gcongr
+      _ = _ := by rw [mul_pow]; ring
+  · have h2 : (1 + u * τ) ^ ⌈1 / η⌉₊ ≤ j := (Nat.le_ceil _).trans (by exact_mod_cast hj)
+    refine ⟨by exact_mod_cast (one_le_pow₀ h1).trans h2, ?_⟩
+    calc u * τ ≤ (1 + u * τ) ^ (1 : ℝ) := by rw [Real.rpow_one]; linarith
+      _ ≤ (1 + u * τ) ^ ((⌈1 / η⌉₊ : ℝ) * η) :=
+          Real.rpow_le_rpow_of_exponent_le h1 ((div_le_iff₀ hη).mp (Nat.le_ceil _))
+      _ = ((1 + u * τ) ^ ⌈1 / η⌉₊) ^ η := by rw [Real.rpow_mul (by positivity), Real.rpow_natCast]
+      _ ≤ _ := by gcongr
+
 /-- **Summable weights for the pairs of sites.** Let the terms of an interaction of radius at most
 `R` have the decay bound `b` with the function `e^{-d / (R + 1)} (d + 1)^{-q}`, for every `R`, and
 let the terms of radius above `R` have a total norm at most `ε R` at every site, where
@@ -215,140 +288,63 @@ private theorem exists_siteWeight (Kg : ℝ) (kg : ℕ) {q η b M : ℝ} (hq : (
   have hK₀0 : 0 ≤ K₀ := by positivity
   have hM0 : 0 ≤ M := by simpa using hM 0
   -- the bound at the distance `j`
-  set a : ℕ → ℝ := fun j ↦ 2 / C₀ * Real.exp (-(1 / 4 * (j : ℝ) ^ η)) with ha
-  set e : ℕ → ℝ := fun j ↦ 4 * ε (ρ j) * (K₀ * ((j : ℝ) + 1) ^ (kg + 1)) with he
-  have ha0 (j : ℕ) : 0 ≤ a j := by positivity
-  have he0 (j : ℕ) : 0 ≤ e j := by have := hε0 (ρ j); positivity
-  have hsum (τ : ℝ) (hτ : 0 ≤ τ) (n : ℕ) : ∑ j ∈ Finset.range n,
-      ((j : ℝ) + 1) ^ kg * (a j + τ * e j) ≤ 2 / C₀ * Ma + τ * (4 * K₀ * M) := by
+  set a : ℝ → ℕ → ℝ := fun τ j ↦ 2 / C₀ * Real.exp (-(1 / 4 * (j : ℝ) ^ η)) +
+    4 * τ * ε (ρ j) * (K₀ * ((j : ℝ) + 1) ^ (kg + 1)) with ha
+  have ha0 {τ : ℝ} (hτ : 0 ≤ τ) (j : ℕ) : 0 ≤ a τ j := by have := hε0 (ρ j); positivity
+  have hsum {τ : ℝ} (hτ : 0 ≤ τ) (n : ℕ) : ∑ j ∈ Finset.range n, ((j : ℝ) + 1) ^ kg * a τ j ≤
+      2 / C₀ * Ma + 4 * τ * K₀ * M := by
     calc _ = 2 / C₀ * ∑ j ∈ Finset.range n,
-          ((j : ℝ) + 1) ^ kg * Real.exp (-(1 / 4 * (j : ℝ) ^ η)) + τ * (4 * K₀ *
-            ∑ j ∈ Finset.range n, ((j : ℝ) + 1) ^ (2 * kg + 1) * ε (ρ j)) := by
+          ((j : ℝ) + 1) ^ kg * Real.exp (-(1 / 4 * (j : ℝ) ^ η)) + 4 * τ * K₀ *
+            ∑ j ∈ Finset.range n, ((j : ℝ) + 1) ^ (2 * kg + 1) * ε (ρ j) := by
           simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
-          refine Finset.sum_congr rfl fun j _ ↦ ?_
-          simp only [ha, he]
-          ring
+          exact Finset.sum_congr rfl fun j _ ↦ by simp only [ha]; ring
       _ ≤ _ := by gcongr; exacts [hMa' n, hM n]
-  -- the distances for which the bound is not yet valid
-  set u := 8 * b * C₀ with hu
-  have hu0 : 0 ≤ u := by positivity
-  set P₀ := ⌈1 / η⌉₊
-  set L : ℝ → ℕ := fun τ ↦ ⌈(1 + u * τ) ^ P₀⌉₊
-  have hL (τ : ℝ) (hτ : 0 ≤ τ) (j : ℕ) (hj : L τ ≤ j) : 1 ≤ j ∧ u * τ ≤ (j : ℝ) ^ η := by
-    have h1 : 1 ≤ 1 + u * τ := le_add_of_nonneg_right (by positivity)
-    have h2 : (1 + u * τ) ^ P₀ ≤ j := (Nat.le_ceil _).trans (by exact_mod_cast hj)
-    refine ⟨by exact_mod_cast (one_le_pow₀ h1).trans h2, ?_⟩
-    calc u * τ ≤ (1 + u * τ) ^ (1 : ℝ) := by rw [Real.rpow_one]; linarith
-      _ ≤ (1 + u * τ) ^ ((P₀ : ℝ) * η) := by
-          refine Real.rpow_le_rpow_of_exponent_le h1 ?_
-          rw [← div_le_iff₀ hη]
-          exact Nat.le_ceil _
-      _ = ((1 + u * τ) ^ P₀) ^ η := by rw [Real.rpow_mul (by positivity), Real.rpow_natCast]
-      _ ≤ _ := by gcongr
-  have hLle (τ : ℝ) (hτ : 0 ≤ τ) : (L τ : ℝ) ≤ 2 * (1 + u) ^ P₀ * (1 + τ) ^ P₀ := by
-    have h1 : 1 ≤ (1 + u * τ) ^ P₀ := one_le_pow₀ (le_add_of_nonneg_right (by positivity))
-    have h2 : 1 + u * τ ≤ (1 + u) * (1 + τ) := by nlinarith
-    calc (L τ : ℝ) ≤ 2 * (1 + u * τ) ^ P₀ := by
-          linarith [Nat.ceil_lt_add_one (zero_le_one.trans h1)]
-      _ ≤ 2 * ((1 + u) * (1 + τ)) ^ P₀ := by gcongr
-      _ = _ := by rw [mul_pow]; ring
-  set C₁ := 2 * (2 * (1 + u) ^ P₀) ^ (kg + 1) + 2 / C₀ * Ma + 4 * K₀ * M
-  refine ⟨|Kg| * C₁ + 1, P₀ * (kg + 1) + 1, by positivity, fun τ hτ ↦ ?_⟩
-  refine ⟨fun d ↦ if d = ⊤ then 0 else if d.toNat < L τ then 2 else a d.toNat + τ * e d.toNat,
-    fun d ↦ ?_, fun {V} _ _ G hG ↦ ⟨fun x ↦ ?_, ?_⟩⟩
-  · have := ha0 d.toNat; have := he0 d.toNat
-    beta_reduce
-    split_ifs <;> positivity
+  obtain ⟨C₁, P, hC₁, hL⟩ := exists_nat_mul_le_rpow (u := 8 * b * C₀) hη (by positivity)
+  refine ⟨|Kg| * (2 * C₁ ^ (kg + 1) + 2 / C₀ * Ma + 4 * K₀ * M) + 1, P * (kg + 1) + 1,
+    by positivity, fun τ hτ ↦ ?_⟩
+  obtain ⟨L, hLle, hL⟩ := hL τ hτ
+  refine ⟨siteWeight (a τ) L, siteWeight_nonneg (ha0 hτ) L, fun {V} _ _ G hG ↦ ⟨fun x ↦ ?_, ?_⟩⟩
   · -- the sum over the sites
-    refine sum_edist_le_of_card_sphere_le
-      (f := fun d ↦ if d = ⊤ then 0 else if d.toNat < L τ then 2 else a d.toNat + τ * e d.toNat)
-      (s := fun d ↦ |Kg| * ((d : ℝ) + 1) ^ kg)
-      (g := fun j ↦ |Kg| * ((if j < L τ then 2 * (L τ : ℝ) ^ kg else 0) +
-        ((j : ℝ) + 1) ^ kg * (a j + τ * e j))) x
-      (fun d ↦ (hG x d).trans (by gcongr; exact le_abs_self _)) (fun d ↦ ?_) ?_
-      (fun j ↦ ?_) fun n ↦ ?_
-    · have := ha0 d.toNat; have := he0 d.toNat
-      split_ifs <;> positivity
-    · exact ite_eq_left rfl
-    · have h1 : 0 ≤ ((j : ℝ) + 1) ^ kg * (a j + τ * e j) := by
-        have := ha0 j; have := he0 j; positivity
-      rw [mul_assoc]
-      refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-      rw [ite_eq_right (ENat.natCast_ne_top j)]
-      by_cases h : j < L τ
-      · have h2 : ((j : ℝ) + 1) ^ kg ≤ (L τ : ℝ) ^ kg := by gcongr; exact_mod_cast h
-        rw [ite_eq_left (by simpa using h), ite_eq_left h]
-        linarith
-      · rw [ite_eq_right (by simpa using h), ite_eq_right h, zero_add, ENat.toNat_natCast]
-    · have h1 : ∑ j ∈ Finset.range n, (if j < L τ then 2 * (L τ : ℝ) ^ kg else 0) ≤
-          2 * (L τ : ℝ) ^ (kg + 1) := by
-        rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
-        have h2 : (((Finset.range n).filter (· < L τ)).card : ℝ) ≤ L τ := by
-          exact_mod_cast (Finset.card_le_card fun j hj ↦
-            Finset.mem_range.mpr (Finset.mem_filter.mp hj).2).trans_eq (Finset.card_range _)
-        calc _ ≤ (L τ : ℝ) * (2 * (L τ : ℝ) ^ kg) := by gcongr
-          _ = _ := by ring
-      have hp1 : 1 ≤ (1 + τ) ^ (P₀ * (kg + 1)) := one_le_pow₀ (by linarith)
-      have h3 : 2 * (L τ : ℝ) ^ (kg + 1) ≤
-          2 * (2 * (1 + u) ^ P₀) ^ (kg + 1) * (1 + τ) ^ (P₀ * (kg + 1)) := by
-        rw [pow_mul (1 + τ), mul_assoc, ← mul_pow]
-        gcongr
-        exact hLle τ hτ
-      have h4 : 1 ≤ (1 + τ) ^ (P₀ * (kg + 1) + 1) := one_le_pow₀ (by linarith)
-      have h5 : (1 + τ) ^ (P₀ * (kg + 1)) ≤ (1 + τ) ^ (P₀ * (kg + 1) + 1) :=
-        pow_le_pow_right₀ (by linarith) (Nat.le_succ _)
-      have h6 : τ ≤ (1 + τ) ^ (P₀ * (kg + 1) + 1) := by
-        rw [pow_succ]
-        nlinarith
-      rw [← Finset.mul_sum, Finset.sum_add_distrib]
-      calc _ ≤ |Kg| * (2 * (2 * (1 + u) ^ P₀) ^ (kg + 1) * (1 + τ) ^ (P₀ * (kg + 1) + 1) +
-            (2 / C₀ * Ma * (1 + τ) ^ (P₀ * (kg + 1) + 1) +
-              (1 + τ) ^ (P₀ * (kg + 1) + 1) * (4 * K₀ * M))) := by
+    set E := (1 + τ) ^ (P * (kg + 1) + 1) with hE
+    have h1 : 1 ≤ E := one_le_pow₀ (by linarith)
+    have h2 : τ ≤ E := (by linarith : τ ≤ 1 + τ).trans (le_self_pow₀ (by linarith) (by lia))
+    have h3 : (L : ℝ) ^ (kg + 1) ≤ C₁ ^ (kg + 1) * E := by
+      calc _ ≤ (C₁ * (1 + τ) ^ P) ^ (kg + 1) := by gcongr
+        _ = C₁ ^ (kg + 1) * (1 + τ) ^ (P * (kg + 1)) := by rw [mul_pow, pow_mul]
+        _ ≤ _ := by rw [hE]; gcongr <;> linarith
+    refine (sum_siteWeight_le hG (ha0 hτ) (hsum hτ) L x).trans ?_
+    calc _ ≤ |Kg| * (2 * (C₁ ^ (kg + 1) * E) + (2 / C₀ * Ma * E + 4 * E * K₀ * M)) := by
+          have h4 : 2 / C₀ * Ma ≤ 2 / C₀ * Ma * E := le_mul_of_one_le_right (by positivity) h1
+          refine mul_le_mul_of_nonneg_left (add_le_add ?_ (add_le_add h4 ?_)) (abs_nonneg _) <;>
             gcongr
-            · exact h1.trans (h3.trans (by gcongr))
-            · refine (hsum τ hτ n).trans (add_le_add (le_mul_of_one_le_right (by positivity) h4) ?_)
-              gcongr
-        _ = |Kg| * C₁ * (1 + τ) ^ (P₀ * (kg + 1) + 1) := by ring
-        _ ≤ _ := by gcongr; linarith
+      _ = |Kg| * (2 * C₁ ^ (kg + 1) + 2 / C₀ * Ma + 4 * K₀ * M) * E := by ring
+      _ ≤ _ := by gcongr; linarith
   · intro X _ _ κ _ T Φ rad hHerm hdec htail s hs x y U hU W hW hU1 hW1
-    -- the bound at every distance `j ≥ L`, from the cutoff `ρ j`
-    have hj (j : ℕ) (hj : L τ ≤ j) (hxy : (j : ℕ∞) ≤ G.edist x y) :
-        ‖heisenbergEvolution Φ.hamiltonian s U * W - W * heisenbergEvolution Φ.hamiltonian s U‖ ≤
-          a j + τ * e j := by
-      obtain ⟨hj1, hjL⟩ := hL τ hτ j hj
-      have hc : (j : ℝ) ^ η / 2 ≤ 1 / ((ρ j : ℝ) + 1) * j := rpow_div_two_le_div_floor hη hη1 j
-      have hF' := hF G hG (1 / ((ρ j : ℝ) + 1)) 1 (by positivity) one_pos le_rfl
-      refine (norm_commutator_heisenbergEvolution_le_of_truncation G (by positivity) hq0 hF'.1 hC₀
-        hF'.2 Φ (fun k ↦ rad k ≤ ρ j) hb0 hN.le (hε0 _) hHerm (hdec _) (htail _) hj1 hxy hU hW hU1
-        hW1 (t := s) ?_).trans ?_
-      · calc 4 * b * C₀ * |s| ≤ 4 * b * C₀ * τ := by gcongr
-          _ = u * τ / 2 := by rw [hu]; ring
-          _ ≤ _ := le_trans (by gcongr) hc
-      · have hcard := card_graphBall_le_of_card_sphere_le hG x j
-        have h1 : ((graphBall G x j).card : ℝ) + N / C₀ ≤ K₀ * ((j : ℝ) + 1) ^ (kg + 1) := by
-          rw [hK₀, add_mul]
-          gcongr
-          exact le_mul_of_one_le_right (by positivity) (one_le_pow₀ (by simp))
-        have hεj := hε0 (ρ j)
-        refine add_le_add ?_ ?_
-        · simp only [ha]
-          gcongr
-          linarith
-        · calc _ ≤ 4 * τ * ε (ρ j) * (K₀ * ((j : ℝ) + 1) ^ (kg + 1)) := by gcongr
-            _ = _ := by simp only [he]; ring
-    beta_reduce
-    split_ifs with h1 h2
-    · -- at infinite distance the bound holds for all `j`
-      have hlim : Filter.Tendsto (fun j : ℕ ↦ ((j : ℝ) + 1) ^ kg * (a j + τ * e j)) Filter.atTop
-          (nhds 0) := (summable_of_sum_range_le (fun j ↦ by
-            have := ha0 j; have := he0 j; positivity) (hsum τ hτ)).tendsto_atTop_zero
-      refine ge_of_tendsto hlim ((Filter.eventually_ge_atTop (L τ)).mono fun j hj' ↦ ?_)
-      refine (hj j hj' (by simp [h1])).trans (le_mul_of_one_le_left ?_ (one_le_pow₀ (by simp)))
-      have := ha0 j; have := he0 j; positivity
+    have hlim : Filter.Tendsto (a τ) Filter.atTop (nhds 0) := squeeze_zero (ha0 hτ)
+      (fun j ↦ le_mul_of_one_le_left (ha0 hτ j) (one_le_pow₀ (by simp)))
+      (summable_of_sum_range_le (fun j ↦ mul_nonneg (by positivity) (ha0 hτ j))
+        (hsum hτ)).tendsto_atTop_zero
+    refine le_siteWeight hlim ?_ fun j hj hxy ↦ ?_
     · refine (norm_commutator_le _ _).trans ?_
       rw [norm_heisenbergEvolution (Interaction.isHermitian_hamiltonian hHerm)]
       nlinarith [norm_nonneg U, norm_nonneg W]
-    · exact hj _ (not_lt.mp h2) (ENat.natCast_toNat h1).le
+    -- the bound at the distance `j ≥ L`, from the cutoff `ρ j`
+    obtain ⟨hj1, hjL⟩ := hL j hj
+    have hc : (j : ℝ) ^ η / 2 ≤ 1 / ((ρ j : ℝ) + 1) * j := rpow_div_two_le_div_floor hη hη1 j
+    have hF' := hF G hG (1 / ((ρ j : ℝ) + 1)) 1 (by positivity) one_pos le_rfl
+    have hcard := card_graphBall_le_of_card_sphere_le hG x j
+    have hεj := hε0 (ρ j)
+    refine (norm_commutator_heisenbergEvolution_le_of_truncation G (by positivity) hq0 hF'.1 hC₀
+      hF'.2 Φ (fun k ↦ rad k ≤ ρ j) hb0 hN.le hεj hHerm (hdec _) (htail _) hj1 hxy hU hW hU1
+      hW1 (t := s) ?_).trans ?_
+    · calc 4 * b * C₀ * |s| ≤ 4 * b * C₀ * τ := by gcongr
+        _ ≤ _ := by linarith
+    · simp only [ha]
+      gcongr
+      · linarith
+      · rw [hK₀, add_mul]
+        gcongr
+        exact le_mul_of_one_le_right (by positivity) (one_le_pow₀ (by simp))
 
 /-- **Removing the terms of large radius.** Let the terms of an interaction of radius at most `R`
 have the decay bound `b` with the function `e^{-d / (R + 1)} (d + 1)^{-q}`, for every `R`, and let
