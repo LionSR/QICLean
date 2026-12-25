@@ -329,49 +329,15 @@ private theorem exists_initial [Nonempty (Config X)] (h : Φ.IsLayered pos J D) 
     exists_cut (Φ := Φ) h.pos_le h.sum_norm_le (Nat.zero_le m)
   have hJ0 : 0 ≤ J := (sum_nonneg fun _ _ ↦ norm_nonneg _).trans (h.sum_norm_le 0)
   have hu1 := one_le_cutBound hJ0
-  have hBh := conjTranspose_halfExp (isHermitian_betweenHam (pos := pos) hΦ 0 m)
-  have hEm := conjTranspose_halfExp (isHermitian_fromHam (pos := pos) hΦ m)
-  have hEk := conjTranspose_halfExp (isHermitian_fromHam (pos := pos) hΦ 0)
-  have hc := commute_halfExp_between_from (Φ := Φ) (pos := pos) (k := 0) (m := m)
-  have hBm : halfExp (Φ.betweenHam pos 0 m) ∈ supportedOperators X (betweenRegion pos 0 m) :=
-    halfExp_mem (betweenHam_mem _ _)
-  have hEmem : halfExp (Φ.fromHam pos m) ∈ supportedOperators X (fromRegion pos m) :=
-    halfExp_mem (fromHam_mem _)
-  have hd : Disjoint (betweenRegion pos 0 m) (fromRegion pos m) :=
-    disjoint_betweenRegion_fromRegion _ _ _
-  have hF2 : halfExp (Φ.fromHam pos 0) * halfExp (Φ.fromHam pos 0) =
-      NormedSpace.exp (-Φ.hamiltonian) := by rw [halfExp_mul_halfExp, fromHam_zero]
-  have hcutA := mass_cut_le hΦ h.pos_le h.sum_norm_le (Nat.zero_le m)
-    (star_mul_self_nonneg Q) (mul_mem (star_mem hQ) hQ)
-  have hwm := mass_one_pos (Φ := Φ) (pos := pos) (k := m) hΦ
-  have hκ := cutTail_nonneg (J := J) hJ0
-  rw [star_eq_conjTranspose] at hcutA
-  have hmA : Φ.mass pos 0 (Qᴴ * Q) =
-      normTr (NormedSpace.exp (-Φ.hamiltonian) * (Qᴴ * Q)) := by
-    rw [mass, normTr_mul_comm, ← mul_assoc, hF2]
+  have hκ := cutTail_nonneg (J := J) hJ0 θ
+  have hQB := mul_mem hQ (halfExp_mem (betweenHam_mem (Φ := Φ) (pos := pos) 0 m))
+  obtain ⟨hpair, hb⟩ :=
+    trace_transfer_cut hΦ h.pos_le h.sum_norm_le (Nat.zero_le m) hQ hE
+  replace hpair := hpair 1
+  rw [mul_one (halfExp (Φ.fromHam pos 0)), halfExp_mul_halfExp, fromHam_zero] at hpair
   set B := halfExp (Φ.betweenHam pos 0 m)
-  set E := halfExp (Φ.fromHam pos m) with hEdef
-  set F := halfExp (Φ.fromHam pos 0)
   set u := cutBound J
   set R := fromRegion pos m
-  have hQB : Q * B ∈ supportedOperators X (betweenRegion pos 0 m) := mul_mem hQ hBm
-  have hQBE : Q * F = E * (Q * B) * U := by
-    rw [hE, hc.eq, ← mul_assoc E Q,
-      ← (commute_of_mem_supportedOperators_of_disjoint hQ hEmem hd).eq]
-    simp only [mul_assoc]
-  have hpair (C : Matrix (Config X) (Config X) ℂ) (hC : C ∈ supportedOperators X R) :
-      pairing Φ pos m (regionExpectation R (Q * B * (U * 1 * Uᴴ) * (Q * B)ᴴ)) C =
-        (NormedSpace.exp (-Φ.hamiltonian) * (Qᴴ * Q * C)).trace := by
-    have h1 : E * regionExpectation R (Q * B * (U * 1 * Uᴴ) * (Q * B)ᴴ) * E =
-        regionExpectation R (Q * F * (Q * F)ᴴ) := by
-      rw [← regionExpectation_mul_mul hEmem hEmem]
-      congr 1
-      rw [hQBE, conjTranspose_mul (E * (Q * B)), conjTranspose_mul E, hEm]
-      simp only [mul_assoc, one_mul]
-    rw [pairing, h1, trace_regionExpectation_mul _ hC, conjTranspose_mul, hEk, ← hF2]
-    have hQC' : Commute Q C := commute_of_mem_supportedOperators_of_disjoint hQ hC hd
-    rw [show Q * F * (F * Qᴴ) * C = Q * (F * F * (Qᴴ * C)) by simp only [mul_assoc],
-      trace_mul_comm Q, mul_assoc (F * F), mul_assoc Qᴴ, ← hQC'.eq, ← mul_assoc Qᴴ]
   refine ⟨regionExpectation R (Q * B * (U * 1 * Uᴴ) * (Q * B)ᴴ),
     ⟨regionExpectation_mem_supportedOperators _ _, ?_, fun N hN ↦ ?_⟩, hpair⟩
   · refine (posSemidef_regionExpectation (nonneg_iff_posSemidef.1 ?_)).nonneg
@@ -380,17 +346,12 @@ private theorem exists_initial [Nonempty (Config X)] (h : Φ.IsLayered pos J D) 
   have hmG : Φ.mass pos m (regionExpectation R (Q * B * (U * 1 * Uᴴ) * (Q * B)ᴴ)) =
       Φ.mass pos 0 (Qᴴ * Q) := by
     have h1 := hpair 1 (one_mem _)
-    rw [pairing, mul_one (E * _ * E), mul_one (Qᴴ * Q)] at h1
-    rw [hmA, mass, normTr, h1, normTr]
+    rw [mul_one (_ * _ * _), mul_one (Qᴴ * Q)] at h1
+    rw [mass, normTr, h1, ← fromHam_zero (Φ := Φ) (pos := pos), ← halfExp_mul_halfExp, mass,
+      normTr_mul_comm, ← mul_assoc (halfExp _), normTr]
   rw [hmG]
-  have hb : normTr (Q * B * (Q * B)ᴴ) ≤ u ^ 2 * (Φ.mass pos 0 (Qᴴ * Q) / Φ.mass pos m 1) := by
-    rw [normTr_mul_comm, conjTranspose_mul, hBh, ← mul_div_assoc]
-    refine (le_div_iff₀ hwm).2 ?_
-    have h1 := hcutA.1
-    rwa [show B * (Qᴴ * Q) * B = B * Qᴴ * (Q * B) by simp only [mul_assoc]] at h1
   have hY := norm_conj_sub_conj_le (G := 1) (G' := 1) hUn hWn (hUW θ hθ hθ1)
   rw [sub_self, norm_zero, mul_zero, add_zero, norm_one, mul_one (2 * u * _)] at hY
-  have := hκ θ
   refine (norm_conj_sub_regionExpectation_le hQB hWm (one_mem _) isHermitian_one
     isHermitian_one).trans ((mul_le_mul_of_nonneg_left (mul_le_mul hY hb
       (normTr_nonneg (mul_star_self_nonneg (Q * B))) (by positivity)) zero_le_two).trans_eq ?_)
@@ -462,14 +423,14 @@ theorem exists_norm_covariance_le (hJ0 : 0 ≤ J) (hD0 : 0 < D) :
     simp only [conjTranspose_one, one_mul, ← hH] at hFp
     simp only [hQA, ← hH] at hGp
     have hcard : (0 : ℝ) < Fintype.card (Config X) := Nat.cast_pos.2 Fintype.card_pos
+    have hm {G P : Matrix (Config X) (Config X) ℂ} (h1 : pairing Φ pos a G 1 = (H * P).trace) :
+        Fintype.card (Config X) * Φ.mass pos a G = (H * P).trace.re := by
+      rw [pairing, mul_one] at h1
+      rw [mass, normTr, h1, mul_div_cancel₀ _ hcard.ne']
     have hmF : Fintype.card (Config X) * Φ.mass pos a F = H.trace.re := by
-      have h1 := hFp 1 (one_mem _)
-      rw [pairing, mul_one, mul_one] at h1
-      rw [mass, normTr, h1, mul_div_cancel₀ _ hcard.ne']
-    have hmG : Fintype.card (Config X) * Φ.mass pos a G = (H * A).trace.re := by
-      have h1 := hGp 1 (one_mem _)
-      rw [pairing, mul_one, mul_one] at h1
-      rw [mass, normTr, h1, mul_div_cancel₀ _ hcard.ne']
+      simpa using hm (hFp 1 (one_mem _))
+    have hmG := hm (hGp 1 (one_mem _))
+    rw [mul_one] at hmG
     have hFpos : 0 < Φ.mass pos a F := pos_of_mul_pos_right (hmF ▸ hZ) hcard.le
     have hCa : C ∈ supportedOperators X (fromRegion pos (a + n * ℓ)) :=
       supportedOperators_mono (fun v hv ↦ by
