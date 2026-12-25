@@ -19,4 +19,11 @@ python3 scripts/check_import_layers.py || status=1
 long="$(find QICLean -name '*.lean' -exec awk 'FNR == 1001 { print FILENAME }' {} +)"
 [ -z "$long" ] || fail "Split these modules by mathematical content (limit 1000 lines): ${long//$'\n'/ }"
 
+# In the print volume a macro of blueprint/src/macros, or an alphabet command, expands to
+# several tokens, so it needs braces as a subscript or superscript: \int_{\R}, not \int_\R.
+macros="$(sed -nE 's/^ *\\(newcommand|DeclareMathOperator)\{\\([A-Za-z]+)\}.*/\2/p' \
+  blueprint/src/macros/*.tex | paste -sd'|')"
+! grep -rnE --include='*.tex' "[_^] *\\\\($macros|math[a-z]+|operatorname)([^A-Za-z]|\$)" \
+  blueprint/src || fail "Put braces around these subscripts and superscripts"
+
 exit $status

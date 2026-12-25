@@ -123,9 +123,7 @@ theorem traceNorm_map_le_mul_of_density_bound_isHermitian [DecidableEq n]
     hX.traceNorm_eq_re_trace_posPart_add_negPart
   have hmap : T X = T P + -(T N) := by
     rw [hdecomp, map_sub, sub_eq_add_neg]
-  have hneg : traceNorm (-(T N)) = traceNorm (T N) := by
-    rw [show -(T N) = (-1 : ℂ) • T N from (neg_one_smul ℂ _).symm,
-      traceNorm_smul, norm_neg, norm_one, one_mul]
+  have hneg : traceNorm (-(T N)) = traceNorm (T N) := traceNorm_neg _
   calc
     traceNorm (T X) = traceNorm (T P + -(T N)) := congrArg _ hmap
     _ ≤ traceNorm (T P) + traceNorm (-(T N)) :=

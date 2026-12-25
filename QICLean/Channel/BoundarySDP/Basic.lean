@@ -16,8 +16,6 @@ import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Analysis.TraceNorm.TraceNormAbs
-import Mathlib.Data.NNRat.Floor
-import Mathlib.NumberTheory.Height.NumberField
 
 /-!
 # Semidefinite boundary constraints and matrix perturbation bounds
@@ -453,27 +451,11 @@ theorem compressedBoundaryResidual_traceNorm_le_of_coordinate_approximation
         (Fintype.card a * (n : ℝ) ^ 2 * θ * C * (2 * M + θ)) := by
   have hperturb := traceNorm_compressedBoundaryLM_sub_le_of_entry_norm_le
     Z Q A hM hC hθ hZ hA hclose
-  have hid : (compressedBoundaryLM Q A - X) - (P - N) =
-      ((compressedBoundaryLM Z A - X) - (P - N)) -
-        (compressedBoundaryLM Z A - compressedBoundaryLM Q A) := by
-    module
-  rw [hid, sub_eq_add_neg]
-  calc
-    traceNorm
-        (((compressedBoundaryLM Z A - X) - (P - N)) +
-          -(compressedBoundaryLM Z A - compressedBoundaryLM Q A)) ≤
-        traceNorm ((compressedBoundaryLM Z A - X) - (P - N)) +
-          traceNorm (-(compressedBoundaryLM Z A - compressedBoundaryLM Q A)) :=
-      traceNorm_add_le _ _
-    _ = traceNorm ((compressedBoundaryLM Z A - X) - (P - N)) +
-        traceNorm (compressedBoundaryLM Z A - compressedBoundaryLM Q A) := by
-      rw [show -(compressedBoundaryLM Z A - compressedBoundaryLM Q A) =
-        (-1 : ℂ) • (compressedBoundaryLM Z A - compressedBoundaryLM Q A) by module,
-        traceNorm_smul]
-      norm_num
-    _ ≤ ζ + (Fintype.card (s × b) : ℝ) ^ 2 *
-        (Fintype.card a * (n : ℝ) ^ 2 * θ * C * (2 * M + θ)) :=
-      add_le_add hresidual hperturb
+  have htri := traceNorm_sub_le (compressedBoundaryLM Q A) (compressedBoundaryLM Z A)
+    (X + (P - N))
+  rw [traceNorm_sub_comm (compressedBoundaryLM Q A) (compressedBoundaryLM Z A)] at htri
+  rw [sub_sub] at hresidual ⊢
+  linarith
 
 /-- The reverse residual transfer has the same cost: a certificate tested with the
 approximating coordinate map is sound for the exact isometry after adding the same
@@ -515,21 +497,10 @@ theorem compressedBoundaryResidual_traceNorm_le_of_boundary_center_approximation
   have hcenter : traceNorm (X - Q) ≤
       (Fintype.card (s × b) : ℝ) ^ 2 * θ :=
     traceNorm_le_card_sq_mul_of_entry_norm_le (X - Q) hclose
-  have hid : (compressedBoundaryLM Z A - X) - (P - N) =
-      ((compressedBoundaryLM Z A - Q) - (P - N)) - (X - Q) := by
-    module
-  rw [hid, sub_eq_add_neg]
-  calc
-    traceNorm
-        (((compressedBoundaryLM Z A - Q) - (P - N)) + -(X - Q)) ≤
-      traceNorm ((compressedBoundaryLM Z A - Q) - (P - N)) +
-        traceNorm (-(X - Q)) := traceNorm_add_le _ _
-    _ = traceNorm ((compressedBoundaryLM Z A - Q) - (P - N)) +
-        traceNorm (X - Q) := by
-      rw [show -(X - Q) = (-1 : ℂ) • (X - Q) by module, traceNorm_smul]
-      norm_num
-    _ ≤ ζ + (Fintype.card (s × b) : ℝ) ^ 2 * θ :=
-      add_le_add hresidual hcenter
+  have htri := traceNorm_sub_le (compressedBoundaryLM Z A - (P - N)) Q X
+  rw [traceNorm_sub_comm Q X] at htri
+  rw [sub_right_comm] at hresidual ⊢
+  linarith
 
 /-- With a Hermitian boundary-net center, the compressed LVV boundary constraint is
 equivalent to an explicit semidefinite feasibility condition.  This is the constraint in
