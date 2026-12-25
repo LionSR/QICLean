@@ -62,25 +62,3 @@ bound and an exponential estimate.
     (\ref{eq:localization_parameter_error}).
 \end{proof}
 
-\begin{theorem}[Uniform localization parameters]
-    \label{thm:localization_parameters}
-    \lean{GaussianFilter.exists_localization_parameters}
-    \leanok
-    Let $T_0>0$, $v\ge0$, $\mu>0$, and $r\ge0$ be real. There is
-    one $K>0$ satisfying (\ref{eq:localization_parameter_coefficient})
-    such that, for every $b\ge0$, $L\ge1$, and $C\ge0$, the choices
-    $B_*=1+b+\log L$ and $\ell=\lceil KB_*\rceil$ satisfy
-    $\ell\ge1$, $KB_*\le\ell<KB_*+1$, and
-    (\ref{eq:localization_parameter_error}).
-\end{theorem}
-\begin{proof}
-    \leanok
-    \uses{thm:localization_parameter_constant, thm:localization_error_bound}
-    Choose $K$ by Theorem~\ref{thm:localization_parameter_constant}
-    before $b,L,C$. Since $KB_*>0$, its ceiling is positive and equals
-    its natural ceiling. The ceiling bounds give
-    $KB_*\le\ell<KB_*+1$, and
-    Theorem~\ref{thm:localization_error_bound} gives
-    (\ref{eq:localization_parameter_error}). The factor $1+T_0$ is
-    fixed before $b,L,C$ are chosen.
-\end{proof}

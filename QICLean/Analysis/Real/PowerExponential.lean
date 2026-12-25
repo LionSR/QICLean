@@ -192,11 +192,6 @@ theorem exp_neg_half_translation_natDiv_le (N : ℕ) {q : ℕ} (hq : 0 < q) {γ 
       _ = _ := by ring
   linarith
 
-/-- The size-decay rate is strictly positive whenever the spatial rate is positive.
-Hastings, arXiv:cond-mat/0508554v3, lines 1644–1654. -/
-theorem translation_finiteOrbit_rate_pos {q : ℕ} (hq : 0 < q) {γ : ℝ} (hγ : 0 < γ) :
-    0 < γ / (2 * q) := div_pos hγ (by positivity)
-
 /-- Fixed support offsets are absorbed into a size-independent prefactor.
 Hastings, arXiv:cond-mat/0508554v3, lines 1644–1654. -/
 theorem translation_exp_floor_decay_le (N : ℕ) {q : ℕ} (hq : 0 < q) {γ : ℝ} (hγ : 0 ≤ γ)

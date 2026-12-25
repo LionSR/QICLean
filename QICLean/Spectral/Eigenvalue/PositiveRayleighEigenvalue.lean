@@ -34,7 +34,7 @@ keeps the energy and removes the squared norm of the projection onto the kernel.
 * arXiv:1210.6613, proof of Theorem `thm:gapless`, lines 1302–1314, the spectral step for the
   uncle Hamiltonians.
 
-Also includes the merged declarations for: Low Rayleigh–Ritz subspaces.
+The module also treats: Low Rayleigh–Ritz subspaces.
 -/
 
 @[expose] public section

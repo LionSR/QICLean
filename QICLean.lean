@@ -456,9 +456,7 @@ public import QICLean.Analysis.Parameter.ReferencePolynomialBound
 public import QICLean.Analysis.Parameter.RefinementOutputPolynomialBound
 public import QICLean.Analysis.Parameter.RoughLowerCoefficient
 public import QICLean.Analysis.Parameter.SoftFamilyCalibration
-public import QICLean.Analysis.Parameter.SoftMemberGrowth
 public import QICLean.Analysis.Parameter.SoftRegionalEnergyParameters
-public import QICLean.Analysis.Parameter.SoftTerminalEnergyParameters
 public import QICLean.Analysis.Parameter.SpectralWindowPrecision
 public import QICLean.Analysis.Parameter.TruncationRadius
 public import QICLean.Analysis.Parameter.ViableFilterTrimmingIteration

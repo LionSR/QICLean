@@ -24,7 +24,8 @@ series of ratio `M/λ < 1`. Monotonicity then gives `F r ≤ C' r^{log_M λ}` fo
 * `Entropy.le_pow_of_scale_recurrence`: the bound at powers of `M`.
 * `Entropy.le_scaleRecurrenceConst_mul_rpow`: the power bound for all `r ≥ 1` at the named
   constant `scaleRecurrenceConst` and exponent `scaleRecurrenceExponent`.
-* `Entropy.exists_le_mul_rpow_of_scale_recurrence`: the power bound for all `r ≥ 1`.
+* `Entropy.le_scaleRecurrenceConst_mul_rpow`: the power bound for all `r ≥ 1`, with an explicit
+  constant.
 * `Entropy.one_lt_log_div_log_lt_two`: the exponent lies in `(1, 2)`.
 
 ## References
@@ -128,17 +129,6 @@ theorem le_scaleRecurrenceConst_mul_rpow (hF : Monotone F) (hM : 2 ≤ M)
     _ ≤ B' * ((M : ℝ) * r) ^ e := by gcongr
     _ = B' * (M : ℝ) ^ e * (r : ℝ) ^ e := by
         rw [Real.mul_rpow (by positivity) (by positivity)]; ring
-
-/-- **Power bound from a scale recurrence.** If `F` is nondecreasing, `M ≥ 2`, `λ > M`,
-`K ≥ 0` and `F (M r) ≤ λ F r + K r` for every `r ≥ 1`, then there is a constant `C` with
-`F r ≤ C r^{log λ / log M}` for every `r ≥ 1`. The constant is
-`scaleRecurrenceConst |F 1| K λ M`.
-Area-law manuscript, proof of Proposition 3.3, `02-initial.tex`, lines 648–664. -/
-theorem exists_le_mul_rpow_of_scale_recurrence (hF : Monotone F) (hM : 2 ≤ M)
-    (hlam : (M : ℝ) < lam) (hK : 0 ≤ K)
-    (hrec : ∀ r, 1 ≤ r → F (M * r) ≤ lam * F r + K * r) :
-    ∃ C, ∀ r, 1 ≤ r → F r ≤ C * (r : ℝ) ^ (Real.log lam / Real.log M) :=
-  ⟨_, le_scaleRecurrenceConst_mul_rpow hF hM hlam hK hrec le_rfl⟩
 
 /-- If `M < λ < M²` with `M > 1`, the exponent `log_M λ` lies strictly between `1` and `2`,
 so `e₀ = log_M λ - 1 ∈ (0, 1)`.

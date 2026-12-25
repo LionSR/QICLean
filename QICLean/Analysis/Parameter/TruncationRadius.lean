@@ -19,7 +19,8 @@ constant `C₁` chosen from `B, C₀, c, g` alone.
 
 ## Main results
 
-* `ManyBody.exists_truncationConstant`.
+* `Real.mul_exp_neg_truncationRadiusConstant_le`: the choice of the base radius with the explicit
+  constant `C₁ = Real.truncationRadiusConstant B C₀ c g`.
 
 ## References
 
@@ -118,17 +119,5 @@ theorem mul_exp_neg_truncationRadiusConstant_le {B C₀ c g : ℝ} (hB : 0 ≤ B
           gcongr
           · exact hBnK.trans (min_le_right _ _)
       _ = g / 4 := mul_one _
-
-/-- **Choice of the base radius** (`03-quasilocal.tex`, lines 480–485). For `B, C₀ ≥ 0`,
-`c > 0` and `g > 0` there is `C₁ > 0` such that for every real `n ≥ 2` and every
-`0 ≤ s ≤ C₀ n²`, with `r₀ = ⌈C₁ (log n)²⌉`,
-`B s e^{-(c/2) √r₀} ≤ min {n^{-1000}, g / 4}`. -/
-theorem exists_truncationConstant {B C₀ c g : ℝ} (hB : 0 ≤ B) (hC₀ : 0 ≤ C₀) (hc : 0 < c)
-    (hg : 0 < g) :
-    ∃ C₁ : ℝ, 0 < C₁ ∧ ∀ n : ℝ, 2 ≤ n → ∀ s : ℝ, 0 ≤ s → s ≤ C₀ * n ^ 2 →
-      B * s * Real.exp (-(c / 2 * ((⌈C₁ * Real.log n ^ 2⌉₊ : ℕ) : ℝ) ^ (1 / 2 : ℝ))) ≤
-        min (n ^ (-1000 : ℝ)) (g / 4) :=
-  ⟨_, truncationRadiusConstant_pos hB hC₀ hc hg, fun _ hn _ _ hsn =>
-    mul_exp_neg_truncationRadiusConstant_le hB hC₀ hc hg hn hsn⟩
 
 end Real

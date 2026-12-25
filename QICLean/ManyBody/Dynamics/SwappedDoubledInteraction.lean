@@ -38,7 +38,7 @@ sites are relabelled by the identity and the paired labels along `finProdFinEqui
 * OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states*, September 24,
   2026, `02-information.tex`, lines 416–424.
 
-Also includes the merged declarations for: Product formulas for an interaction.
+The module also treats: Product formulas for an interaction.
 -/
 
 @[expose] public section

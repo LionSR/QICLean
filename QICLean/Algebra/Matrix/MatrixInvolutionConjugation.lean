@@ -28,7 +28,7 @@ Source: arXiv:1703.09188, Section `othersymmetries`, lines 1295--1322.
 Moved from TNLean, `TNLean/Algebra/MatrixInvolutionConjugation.lean`
 at commit `49b78ed821` (Apache-2.0).
 
-Also includes the merged declarations for: Entrywise conjugation of matrices.
+The module also treats: Entrywise conjugation of matrices.
 -/
 
 @[expose] public section

@@ -21,7 +21,7 @@ linear functionals, rather than an assumed product representation of the output.
 Supporting algebra for Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`,
 Claim `c:errorreduction`, lines 584--591.
 
-Also includes the merged declarations for:
+The module also treats:
 Operator decompositions whose left factors are right contractions.
 -/
 

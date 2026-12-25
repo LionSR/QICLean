@@ -24,7 +24,7 @@ argument in its proof, lines 1801–1813.
 
 The reference argument uses the trimming increment `2 ξ √(m b)`.
 
-Also includes the merged declarations for:
+The module also treats:
 Collective trimming is independent of the orthonormal basis.
 -/
 

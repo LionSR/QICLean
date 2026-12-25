@@ -243,7 +243,7 @@ chapter.
 
 \begin{lemma}[The finite-range approximation of a filtered term]
     \label{thm:hastings05_filtered_approximation_graph}
-    \lean{ManyBody.norm_gaussianFilteredTerm_sub_regionExpectation_le_graphNeighborhood, ManyBody.exists_local_approx_gaussianFilteredTerm, ManyBody.isHermitian_gaussianFilteredTerm}
+    \lean{ManyBody.norm_gaussianFilteredTerm_sub_regionExpectation_le_graphNeighborhood, ManyBody.isHermitian_gaussianFilteredTerm}
     \leanok
     \uses{thm:hastings_filtered_partial_trace, thm:dynamics_localization, thm:sites_region_expectation, thm:hastings_gaussian_filtered_spectral}
     Assume $|\{y:d_G(x,y)=r\}|\le K_g(r+1)^k$ for all $x$ and $r\ge0$, and let
@@ -432,31 +432,25 @@ chapter.
     and~\ref{thm:hastings_gaussian_filtered_spectral}.
 \end{proof}
 
-\begin{lemma}[Degree bounds and graph-ball separation]
+\begin{lemma}[Growth of balls under a degree bound]
     \label{thm:hastings05_degree_ball}
-    \lean{ManyBody.card_graphBall_le, ManyBody.graphBall_subset_of_mem, ManyBody.graphBall_separation}
+    \lean{ManyBody.card_graphBall_le}
     \leanok
     \uses{def:dynamics_graph_ball}
     If every vertex has degree at most $D$, then
-    $|B_G(x,r)|\le(D+1)^r$. Furthermore, $i\in B_G(x,l)$ implies
-    $B_G(i,R)\subseteq B_G(x,l+R)$. If $k\notin B_G(x,l)$,
-    $z\in B_G(x,R)$ and $y\in B_G(k,R)$, then
-    $d_G(z,y)\ge\max(l-2R,0)$.
+    $|B_G(x,r)|\le(D+1)^r$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:dynamics_graph_ball}
     A shortest path shows that every vertex of $B_G(x,r+1)$ is either
     a vertex of $B_G(x,r)$ or a neighbour of one. Hence its cardinality
     is at most $(D+1)|B_G(x,r)|$, and induction proves the bound.
-    The remaining assertions follow from the graph triangle inequality;
-    for separation, the reverse inequality would place $k$ in $B_G(x,l)$.
 \end{proof}
 
 \begin{lemma}[Weighted local budgets]
     \label{thm:hastings05_weighted_region_budget}
-    \lean{ManyBody.sum_weight_mul_comp_le_budget_mul_sum, ManyBody.sum_weight_meeting_le_card_mul_budget, ManyBody.sum_weight_meeting_graphBall_le}
+    \lean{ManyBody.sum_weight_mul_comp_le_budget_mul_sum, ManyBody.sum_weight_meeting_le_card_mul_budget}
     \leanok
-    \uses{thm:hastings05_degree_ball}
     Let $w_k\ge0$ be weights on finitely many supports $X_k$ and assume
     $\sum_{k:y\in X_k}w_k\le B$ at every site $y$. For any family $T$
     of terms whose supports meet a region $K$,
@@ -464,19 +458,14 @@ chapter.
         \sum_{k\in T}w_k & \le B|K|.
         \label{eq:hastings05_weighted_region_budget}
     \end{align}
-    In particular, if the graph degree is at most $D$ and
-    $K\subseteq B_G(x,l+C)$, then this sum is at most
-    $B(D+1)^C e^{\nu l}$, where $\nu=\ln(D+1)$.
     More generally, for any anchors $a_k$, any real weights $w_k$,
     and $f\ge0$, the bound $\sum_{k:a_k=y}w_k\le B$ implies
     $\sum_kw_kf(a_k)\le B\sum_yf(y)$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:hastings05_degree_ball}
     Each term meeting $K$ contributes its weight to at least one site
     budget in $K$. Summing those budgets proves
-    (\ref{eq:hastings05_weighted_region_budget}); apply the ball bound
-    for its exponential form. The last assertion follows by grouping
+    (\ref{eq:hastings05_weighted_region_budget}). The last assertion follows by grouping
     the sum according to the anchor and applying the fibre bound.
 \end{proof}
 

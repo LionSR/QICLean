@@ -34,9 +34,8 @@ the later estimates change. Documented in `docs/paper-gaps/hastings07_commutator
 
 ## Main results
 
-* `ManyBody.ChainInteraction.commutator_partialHamiltonian_cutLeftSupports_eq`,
-  `commutator_partialHamiltonian_cutRightSupports_eq` — only the split terms contribute to
-  `[H, H_L]` and `[H, H_R]`.
+* `ManyBody.ChainInteraction.commutator_partialHamiltonian_inner_eq` — only the split terms
+  contribute to the commutator of `H` with the sum of the terms inside a region.
 * `ManyBody.ChainInteraction.norm_commutator_partialHamiltonian_cutLeftSupports_le`,
   `norm_commutator_partialHamiltonian_cutRightSupports_le`,
   `norm_commutator_partialHamiltonian_cutBufferSupports_le` — the norm bounds.
@@ -236,22 +235,6 @@ theorem ChainInteraction.isSupportedOn_commutator_partialHamiltonian_inner
 
 /-! ### The left part -/
 
-/-- **Only the split terms contribute to `b_L`.** `[H, H_L] = [C, H_L]`, with `C` the sum of
-the terms split by the region `[0, j - m)` of the left part.
-Hastings, arXiv:0705.2024v4, appendix, `law16.tex`, line 794: "Let `b_L = [H, H_L]`. Note
-that `‖b_L‖ ≤ J²`". -/
-theorem ChainInteraction.commutator_partialHamiltonian_cutLeftSupports_eq
-    (h : ChainInteraction L q R) (j m : ℕ) :
-    h.hamiltonian * h.partialHamiltonian (cutLeftSupports L R j m) -
-        h.partialHamiltonian (cutLeftSupports L R j m) * h.hamiltonian =
-      h.partialHamiltonian
-          (crossingTerms (fun X : ChainSupport L R ↦ X.val) (interval L 0 (j - m))) *
-          h.partialHamiltonian (cutLeftSupports L R j m) -
-        h.partialHamiltonian (cutLeftSupports L R j m) *
-          h.partialHamiltonian (crossingTerms (fun X : ChainSupport L R ↦ X.val)
-            (interval L 0 (j - m))) :=
-  h.commutator_partialHamiltonian_inner_eq _
-
 /-- **The norm of `b_L`.** `‖[H, H_L]‖ ≤ cutCommutatorConst R * J²`.
 Hastings, arXiv:0705.2024v4, appendix, `law16.tex`, line 794: "Let `b_L = [H, H_L]`. Note
 that `‖b_L‖ ≤ J²`". The explicit constant `cutCommutatorConst R` replaces the printed
@@ -295,22 +278,6 @@ theorem ChainInteraction.isSupportedOn_commutator_partialHamiltonian_cutLeftSupp
     omega
 
 /-! ### The right part -/
-
-/-- **Only the split terms contribute to `b_R`.** `[H, H_R] = [C, H_R]`, with `C` the sum of
-the terms split by the region `[j + m, L)` of the right part.
-Hastings, arXiv:0705.2024v4, appendix, `law16.tex`, line 794: "Let `b_L = [H, H_L]`. Note
-that `‖b_L‖ ≤ J²`", applied to the right part. -/
-theorem ChainInteraction.commutator_partialHamiltonian_cutRightSupports_eq
-    (h : ChainInteraction L q R) (j m : ℕ) :
-    h.hamiltonian * h.partialHamiltonian (cutRightSupports L R j m) -
-        h.partialHamiltonian (cutRightSupports L R j m) * h.hamiltonian =
-      h.partialHamiltonian
-          (crossingTerms (fun X : ChainSupport L R ↦ X.val) (interval L (j + m) L)) *
-          h.partialHamiltonian (cutRightSupports L R j m) -
-        h.partialHamiltonian (cutRightSupports L R j m) *
-          h.partialHamiltonian (crossingTerms (fun X : ChainSupport L R ↦ X.val)
-            (interval L (j + m) L)) :=
-  h.commutator_partialHamiltonian_inner_eq _
 
 /-- **The norm of `b_R`.** `‖[H, H_R]‖ ≤ cutCommutatorConst R * J²`.
 Hastings, arXiv:0705.2024v4, appendix, `law16.tex`, line 794: "Let `b_L = [H, H_L]`. Note
