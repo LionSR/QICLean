@@ -17,6 +17,7 @@ import Mathlib.RingTheory.Flat.Basic
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 import Mathlib.Algebra.Order.Algebra
 import Mathlib.Tactic.LinearCombination
+import Mathlib.LinearAlgebra.Trace
 import Mathlib.Analysis.Complex.Basic
 
 /-!
@@ -36,6 +37,7 @@ rank--nullity counts.
 * `Matrix.rank_mul_mul_eq_of_mul_eq_one`: multiplication by a left-invertible matrix on the left
   and by a right-invertible matrix on the right preserves the rank.
 * `Matrix.isUnit_iff_rank_eq_card`: a square matrix is invertible if and only if it has full rank.
+* `Matrix.trace_eq_rank_of_idempotent`: the trace of a complex idempotent is its rank.
 
 Moved from TNLean, `TNLean/MPS/FundamentalTheorem/Refinement/QubitRootRank.lean` at commit
 `021ba0bd19` (Apache-2.0).
@@ -328,6 +330,17 @@ theorem finrank_le_two_of_forall_det_eq_zero_fin_two
   rw [LinearMap.BilinForm.finrank_orthogonal hNondeg, hTotal] at hDim
   change Module.finrank ℂ S ≤ 4 - Module.finrank ℂ S at hDim
   omega
+
+/-- The trace of a complex idempotent is its rank. Hermiticity is unnecessary. -/
+theorem trace_eq_rank_of_idempotent {n : Type*} [Fintype n]
+    (P : Matrix n n ℂ) (hP : IsIdempotentElem P) : P.trace = (P.rank : ℂ) := by
+  classical
+  have hLin : IsIdempotentElem P.mulVecLin := by
+    change P.mulVecLin.comp P.mulVecLin = P.mulVecLin
+    rw [← Matrix.mulVecLin_mul, hP.eq]
+  have hTrace := (LinearMap.IsIdempotentElem.isProj_range _ hLin).trace
+  rw [Matrix.trace_mulVecLin_eq] at hTrace
+  simpa only [Matrix.finrank_range_mulVecLin] using hTrace
 
 end Matrix
 
