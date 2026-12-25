@@ -331,7 +331,7 @@ private theorem exists_norm_ballPropagator_sub_regionExpectation_le (Kg : ℝ) (
     refine ⟨E, hE, hE0, fun h ↦ absurd h hr, ?_⟩
     intro V _ _ X _ _ G hG N Ω hΩh hΩc hΩ U hU0 hU S A hA l t ht
     exact hEle l _ _ (by positivity) fun q ↦ hprop q G hG Ω (fun k ↦ g k.2) (hb0 q) hΩh hΩc hΩ
-      (hdec q G hG N _ fun k ↦ le_rfl) U hU0 hU S A hA l t ht
+      (by simpa using hdec q G hG N _ fun k ↦ le_rfl) U hU0 hU S A hA l t ht
 
 /-- The profile of the collected shells of operators of size `D r` with the localization error
 `D r E l`. -/

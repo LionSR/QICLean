@@ -154,7 +154,7 @@ theorem exists_hasDecayBound_graphNeighborhood (Kg : ℝ) (kg R : ℕ) {C₀ c c
       rw [← Real.exp_add, ← Real.exp_add]
       refine Real.exp_le_exp.mpr ?_
       nlinarith [mul_le_mul_of_nonneg_left h1 hc']
-    rw [hF, ← hd, stretchedDecayFunction_natCast, hA]
+    rw [hF, ← hd, stretchedDecayFunction_add_two_natCast, hA]
     have h4 : (1 : ℝ) ≤ ((R : ℝ) + 2) ^ (kg + 2) * ((k : ℝ) + 1) ^ (kg + 2) /
         ((d : ℝ) + 1) ^ (kg + 2) := (one_le_div (by positivity)).mpr h2
     refine h3.trans ((le_mul_of_one_le_right (by positivity) h4).trans_eq ?_)

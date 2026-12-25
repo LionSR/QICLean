@@ -25,7 +25,7 @@ supports contain two sites `x` and `y` sum to at most `b F(d(x, y))`. The consta
 
 * `ManyBody.IsDecayFunction` — uniform summability and the convolution condition.
 * `ManyBody.HasDecayBound` — the decay condition on a family of supports with weights.
-* `ManyBody.stretchedDecayFunction` — the function `e^{-c d^α} (d + 1)^{-k}` of the distance.
+* `ManyBody.stretchedDecayFunction` — the function `e^{-c d^α} (d + 1)^{-p}` of the distance.
 * `ManyBody.HasStretchedRate` — a bound `|f r| ≤ C e^{-c r^α}` for some constants.
 * `ManyBody.HasRapidDecay` — decay faster than every power of the radius.
 
@@ -64,12 +64,12 @@ def HasDecayBound {κ : Type*} [Fintype κ] (G : SimpleGraph V) (T : κ → Fins
     (F : ℕ∞ → ℝ) (b : ℝ) : Prop :=
   ∀ x y, ∑ k with x ∈ T k ∧ y ∈ T k, β k ≤ b * F (G.edist x y)
 
-/-- **The stretched-exponential decay function** `F(d) = e^{-c d^α} (d + 1)^{-k}`, with `F(⊤) = 0`.
+/-- **The stretched-exponential decay function** `F(d) = e^{-c d^α} (d + 1)^{-p}`, with `F(⊤) = 0`.
 For `0 ≤ c` and `0 < α ≤ 1` the first factor `g` satisfies `g(d + e) ≥ g(d) g(e)`, so that `F`
 satisfies the convolution condition when the second factor does. Bachmann, Michalakis,
 Nachtergaele and Sims, arXiv:1102.0842, the remarks after eq. `eq:Fgrowth` on `F_g = g F`. -/
-noncomputable def stretchedDecayFunction (c α : ℝ) (k : ℕ) (d : ℕ∞) : ℝ :=
-  if d = ⊤ then 0 else Real.exp (-(c * (d.toNat : ℝ) ^ α)) / ((d.toNat : ℝ) + 1) ^ k
+noncomputable def stretchedDecayFunction (c α p : ℝ) (d : ℕ∞) : ℝ :=
+  if d = ⊤ then 0 else Real.exp (-(c * (d.toNat : ℝ) ^ α)) / ((d.toNat : ℝ) + 1) ^ p
 
 /-- **Stretched-exponential rate**: `|f r| ≤ C e^{-c r^α}` for some `C` and some `c > 0`. -/
 def HasStretchedRate (f : ℕ → ℝ) (α : ℝ) : Prop :=

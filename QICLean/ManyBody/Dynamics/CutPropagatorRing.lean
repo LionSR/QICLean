@@ -140,6 +140,8 @@ theorem exists_cut_factorization_cycleGraph (b₁ : ℝ) {c c' α : ℝ} (hc' : 
       (isGraphSeparated_cycleGraph_of_val_bounds (X := {a}) (Y := {b'}) (a := a.val) (w := 1)
         (b := b'.val) (w' := 1) (s := 2 * l) (by simp) (by simp) hab
         hba).disjoint_graphNeighborhood
+  replace hb : HasDecayBound (SimpleGraph.cycleGraph N) T β
+      (stretchedDecayFunction c α ((0 : ℕ) + 2)) b := by simpa using hb
   have hD : ∀ u ∈ I, ∀ v ∉ I, (SimpleGraph.cycleGraph N).Adj u v →
       u ∈ ({a} ∪ {b'} : Finset (Fin N)) ∨ v ∈ ({a} ∪ {b'} : Finset (Fin N)) := by
     rintro u hu v hv huv
