@@ -128,7 +128,6 @@ theorem one_sub_rpow_le_typicalMass_cut (hsupp : ∀ i, ManyBody.IsSupportedOn (
   have hmass := one_sub_surprisalTail_le_typicalMass hpsd.eigenvalues_nonneg hs
     (vonNeumannEntropy ρ hρ) w
   have hR : 0 < Real.sqrt ((1 + c₀ / g₀) * ℬ) := Real.sqrt_pos.mpr (by
-    have : 0 ≤ c₀ / g₀ := div_nonneg hc₀ hg₀.le
     have := one_le_cutLogBudget (ManyBody.crossingTerms D B) (supportDim n ∘ D)
     positivity)
   have hexp : 2 * Real.exp (Real.exp 1 / 2) *

@@ -517,7 +517,6 @@ theorem quadraticForm_sum_projections_of_cyclic_knabe
         ((R : ℝ) - 1) ^ 2 * RCLike.re ⟪(∑ i, h i) v, v⟫_𝕜) := by
     have hCrossSumLe : (∑ e ∈ Finset.Ico 1 m, reInnerCyclicCrossTerms h e v) ≤
         RCLike.re ⟪(∑ i, h i) v, (∑ i, h i) v⟫_𝕜 - RCLike.re ⟪(∑ i, h i) v, v⟫_𝕜 := by
-      have h1 := hv
       linarith
     rw [hii, hSplit]
     have hMidLe : (((m - R + 1 : ℕ) : ℝ) *

@@ -569,7 +569,6 @@ private theorem error_le {M εT εc εU ν κ ζ s μ₁ μ₂ d : ℝ} (hM : 0 
     gcongr
   have hz0 := Real.sqrt_nonneg ζ
   set σ := εT + εc + εU + ν + κ + √ζ
-  have hσ0 : 0 ≤ σ := by positivity
   have h1 : s * εT ≤ 6.3 * εT := by gcongr
   have h2 : s * εU ≤ 6.3 * εU := by gcongr
   have h3 : κ * s ≤ 6.3 * κ := by rw [mul_comm]; gcongr
@@ -645,7 +644,6 @@ theorem exists_int_norm_trace_transport_sub_le {𝓐 𝓑 : StarSubalgebra ℂ (
   have hpN : (Fintype.card p : ℝ) ≤ N := le_mul_of_one_le_left (by positivity) hf1
   have hN1 : 1 ≤ N := hp1.trans hpN
   set σ : ℝ := εT + εc + εU + ν + κ + √ζ
-  have hσ0 : 0 ≤ σ := by positivity
   rcases lt_or_ge 1 σ with hσ | hσ
   · refine ⟨round τ, ?_⟩
     rw [hτ, ← Complex.ofReal_intCast, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]

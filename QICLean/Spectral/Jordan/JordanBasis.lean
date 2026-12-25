@@ -125,7 +125,7 @@ private theorem linearIndependent_jordanChainExtension
           c ⟨Fin.natAdd K₀ s, j⟩ • N (v ⟨Fin.natAdd K₀ s, j⟩) = 0 := by
       refine Finset.sum_eq_zero fun s _ ↦ Finset.sum_eq_zero fun j _ ↦ ?_
       rw [hv_action]
-      have hj0 : (j : ℕ) = 0 := by have := j.isLt; have := hD_right s; omega
+      have hj0 : (j : ℕ) = 0 := by have := hD_right s; omega
       rw [dite_eq_left hj0, smul_zero]
     rw [hright_zero, add_zero]
     refine Finset.sum_congr rfl fun i₀ _ ↦ ?_

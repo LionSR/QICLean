@@ -489,7 +489,7 @@ theorem norm_commutator_heisenbergEvolution_le_anchor_kernel
   let C : ℝ := 4 * ((S.card : ℝ) + 1) * Real.exp (v * |t|)
   have hC : 2 ≤ C := by
     have he : 1 ≤ Real.exp (v * |t|) := Real.one_le_exp (by dsimp [v]; positivity)
-    calc 2 ≤ 4 * ((S.card : ℝ) + 1) := by have := Nat.cast_nonneg (α := ℝ) S.card; linarith
+    calc 2 ≤ 4 * ((S.card : ℝ) + 1) := by linarith
       _ ≤ C := le_mul_of_one_le_right (by positivity) he
   have hH : Φ.hamiltonian.IsHermitian := Interaction.isHermitian_hamiltonian hHerm
   have hnorm : ‖heisenbergEvolution Φ.hamiltonian t W‖ = ‖W‖ :=

@@ -424,9 +424,6 @@ theorem IsLowEnergyPatch.norm_connected_le {H P : Matrix n n ℂ} {w γ : ℝ}
   set B' := Wᴴ * B * W with hB'
   set K : ℝ := kernel (q / η ^ 2).toNNReal⁻¹ 0 * (C * v * Real.exp (v * T) +
     (4 * ‖A‖ * ‖B‖ / T) * Real.exp (-T ^ 2 / (2 * ((q / η ^ 2).toNNReal : ℝ))))
-  have hK0 : 0 ≤ K := by
-    have := kernel_nonneg (q / η ^ 2).toNNReal⁻¹ 0
-    positivity
   -- summation over the entries
   set E : Matrix n n ℂ := D * A' * (1 - D) * B' * D with hE
   have hPE : P * A * (1 - P) * B * P = W * E * Wᴴ := by

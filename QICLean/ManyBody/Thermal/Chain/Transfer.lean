@@ -301,7 +301,6 @@ theorem exists_transfer (hD : ∀ j, ∏ v with pos v = j, Fintype.card (X v) �
     have hY := norm_conj_sub_conj_le (G := G) (G' := G') hUn hWn (hUW θ hθ hθ1)
     refine (norm_sub_regionExpectation_le_two_mul_norm_sub _ _ A hA).trans ?_
     rw [hmass]
-    have hmG := mass_nonneg (Φ := Φ) (pos := pos) (k := k) hΦ hG.nonneg
     set M := windowBound J D (n + 1) + (windowBound J D (n + 1) + 1) * (K * θ ^ n)
     have hκθ := hκ θ
     calc 2 * ‖T G - A‖ ≤ 2 * ((2 * u * (cutTail J θ * θ ^ N) *

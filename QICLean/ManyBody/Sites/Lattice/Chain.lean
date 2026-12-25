@@ -399,7 +399,6 @@ theorem IsChainSupport.subset_window_of_splits {X : Finset (Fin L)}
     X ⊆ interval L (a - R) (a + R) ∨ X ⊆ interval L (b - R) (b + R) := by
   obtain ⟨⟨v, hvX, hv⟩, ⟨w, hwX, hw⟩⟩ := hsplit
   rw [mem_interval] at hv hw
-  have hwv := hX.2 w hwX v hvX
   by_cases hwa : w.val < a
   · left
     intro x hx
@@ -539,7 +538,7 @@ lemma IsChainSupport.exists_boundary_window_of_split
       simp only [Q, Nat.add_sub_of_le huv.le, le_refl, iff_self, and_self]⟩
     obtain ⟨n, hn, hn1⟩ := Nat.exists_not_and_succ_of_not_zero_of_exists hQ0 hQex
     simp only [Q] at hn hn1
-    refine ⟨u.val + n, mem_boundaryEdges.mpr ⟨by have := v.isLt; omega, ?_⟩, ?_⟩
+    refine ⟨u.val + n, mem_boundaryEdges.mpr ⟨by omega, ?_⟩, ?_⟩
     · change ¬ (P (u.val + n) ↔ P (u.val + n + 1))
       intro he
       exact hn ⟨by omega, he.trans (by simpa only [Nat.add_assoc] using hn1.2)⟩

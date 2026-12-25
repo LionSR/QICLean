@@ -125,7 +125,6 @@ theorem subset_window_of_mem_cutBufferSupports {j m : ℕ} {X : ChainSupport L R
   obtain ⟨y, hyX, hy⟩ := Finset.not_subset.mp hR
   rw [mem_interval] at hx hy
   intro z hz
-  have hxz := X.property.2 x hxX z hz
   have hyz := X.property.2 y hyX z hz
   have hzx := X.property.2 z hz x hxX
   rw [mem_interval]

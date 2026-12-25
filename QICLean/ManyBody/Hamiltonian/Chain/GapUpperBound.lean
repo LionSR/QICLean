@@ -221,7 +221,6 @@ private theorem card_filter_not_le_le (L c : ℕ) (hc : c ≤ L) :
       rw [Finset.mem_coe, Finset.mem_filter] at hi
       rw [Finset.mem_coe, Finset.mem_range]
       change i.val + 1 - c < L - c
-      have hi' := hi.2
       omega)
     (by
       intro i hi j hj hij

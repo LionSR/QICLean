@@ -421,7 +421,6 @@ theorem condEntropy_le_initialBuffer_of_constants {q R : ℕ} (hq : 1 ≤ q) {J 
   change 2 * (ManyBody.regionEntropy Ω (X ∪ Tbuf) - ManyBody.regionEntropy Ω Tbuf) ≤
     ManyBody.regionEntropy Ω X + _ - _ at key
   rw [sub_eq_add_neg] at key
-  have := add_le_add herr hlog
   linarith
 
 /-! ### The constants of Lemma 3.2 -/

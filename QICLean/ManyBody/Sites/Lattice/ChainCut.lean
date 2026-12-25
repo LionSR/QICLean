@@ -312,11 +312,11 @@ theorem exists_interval_subset_boundaryEdges_sdiff_ssubset {A : Finset (Fin L)}
   obtain ⟨a₀, ha₀A, ha₀⟩ := Finset.mem_image.mp hlmem
   -- `g` is the least position `≥ l` that is not the position of a site of `A`.
   have hex : ∃ p, l ≤ p ∧ ¬ ∃ v ∈ A, v.val = p :=
-    ⟨L, by omega, fun ⟨v, _, hv⟩ ↦ by have := v.isLt; omega⟩
+    ⟨L, by omega, fun ⟨v, _, hv⟩ ↦ by omega⟩
   obtain ⟨g, ⟨hlg, hgA⟩, hgL, hgmin⟩ : ∃ g, (l ≤ g ∧ ¬ ∃ v ∈ A, v.val = g) ∧ g ≤ L ∧
       ∀ p, l ≤ p → p < g → ∃ v ∈ A, v.val = p :=
     ⟨Nat.find hex, Nat.find_spec hex,
-      Nat.find_min' hex ⟨by omega, fun ⟨v, _, hv⟩ ↦ by have := v.isLt; omega⟩,
+      Nat.find_min' hex ⟨by omega, fun ⟨v, _, hv⟩ ↦ by omega⟩,
       fun p hlp hpg ↦ by
         by_contra h
         exact Nat.find_min hex hpg ⟨hlp, h⟩⟩

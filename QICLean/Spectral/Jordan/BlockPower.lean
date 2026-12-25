@@ -154,7 +154,6 @@ lemma nilpotentShift_pow_D_eq_zero :
   rw [nilpotentShift_pow_apply D]
   split
   · rename_i h
-    have hj : (j : ℕ) < D := j.is_lt
     omega
   · rfl
 

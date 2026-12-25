@@ -87,10 +87,6 @@ theorem rough_lower_coefficient_four_div (K a k S L h δ τ r Nlog : ℝ) (hK : 
         (2 * S - 4 * (τ * L + h / a) - 4 * (δ / τ) * S) * k - K / 2 * r := by
     field_simp
   rw [hexpand]
-  have : 2 * (1 / 4) * K * (2 * (a / 2) * k *
-      ((2 * S - τ * (L + L) - (3 + 1 / a) * h) - δ / τ * (2 * S)) - r) =
-      2 * (1 / 4) * (a * K) * (2 * S - τ * (L + L) - (3 + 1 / a) * h - δ / τ * (2 * S)) * k -
-        K / 2 * r := by ring
   linarith [mul_le_mul_of_nonneg_right hmul hk.le]
 
 /-- The explicit sharp lower estimate, summed over the `K` bands and divided by the number `k`

@@ -747,7 +747,6 @@ theorem exists_region_hard_truncation_spectral_comparison (Φ : Interaction X T)
     fun i hi ↦ ⟨hF.eigenvalues₀_mono hH hFH i,
       hH.eigenvalues₀_le_add_of_norm_domRestrict_low_le hF (E + η) ξ hresF i hi⟩, ?_⟩
   have hξ : 0 < ξ := by
-    have hb : 0 ≤ b := Finset.sum_nonneg fun i _ ↦ norm_nonneg _
     positivity
   have hresult (δ : ℝ) (hδ : 0 < δ) := by
     have h := hH.groundEnergy_compare_and_isCloseTo_spectralSpanLE_of_norm_domRestrict_le

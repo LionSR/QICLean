@@ -346,8 +346,7 @@ theorem regional_physicalBuffer_filter {Δ r : ℝ} (hΔ : 0 < Δ) (hr : 0 ≤ r
     exact congrArg (· *ᵥ _) hS
   refine ⟨reindex (bufferPairEquiv R C) (bufferPairEquiv R C) W, z,
     hWherm.submatrix _, ?_, hz, fun L hL ↦ ?_⟩
-  · have := hWherm
-    rw [Matrix.l2_opNorm_reindex_equiv]
+  · rw [Matrix.l2_opNorm_reindex_equiv]
     exact hW
   obtain ⟨-, -, -, hM, hfwd, hrev⟩ := hfil L hL
   set B := 1 + b + Real.log L

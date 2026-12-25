@@ -126,7 +126,7 @@ theorem medStripFun_bounded_on_strip {A B C : Finset V} (hAB : Disjoint A B)
           ((norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _)))
           (norm_nonneg _)
     _ ≤ max CB 0 * max CAB 0 * max Cσ 0 * max CBC 0 := by
-        have := le_max_right CB 0; have := le_max_right CAB 0
+        have := le_max_right CAB 0
         have := le_max_right Cσ 0; have := le_max_right CBC 0; gcongr
 
 /-- At `z = 0`, `medStripFun` evaluates to `1` for any consistent full-rank pair. -/

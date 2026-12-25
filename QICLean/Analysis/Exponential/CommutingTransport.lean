@@ -417,7 +417,6 @@ private theorem exists_int_abs_sub_le_of_errors {M εT εc εU ν κ ζ δ x d :
   have hs0 : 0 ≤ s := by positivity
   have hrζ : 0 ≤ √ζ := Real.sqrt_nonneg ζ
   set σ := εT + εc + εU + ν + κ + √ζ
-  have hσ0 : 0 ≤ σ := by positivity
   have hMσ : 0 ≤ M * σ := by positivity
   rcases le_or_gt σ 1 with hσ1 | hσ1
   · refine ⟨m, ?_⟩

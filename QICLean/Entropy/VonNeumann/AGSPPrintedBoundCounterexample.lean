@@ -364,7 +364,6 @@ theorem agspBellOperator_counterexample :
     refine ⟨t, ht2, hs0, hs_le, ?_⟩
     rw [vonNeumannEntropy_agspBellReduced, heval]
     have h2t_pos : 0 < 2 * (t : ℝ) := by
-      have : (0 : ℝ) < (t : ℝ) := by exact_mod_cast (by omega : 0 < t)
       positivity
     simpa [one_mul] using mul_lt_mul_of_pos_right ((div_lt_one h2t_pos).mpr htC)
       (Real.log_pos (by norm_num))

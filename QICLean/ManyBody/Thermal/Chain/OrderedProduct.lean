@@ -76,7 +76,6 @@ theorem exists_ordered_product_halfExp [Nonempty (Config X)] (hΦ : ∀ i, (Φ.t
   choose T T' hET hTT hTn hTn' _ _ using h2
   set u := cutBound J
   set a := u ^ 3 * cutTail J θ * θ ^ N
-  have ha : 0 ≤ a := by positivity
   let P : ℕ → Matrix (Config X) (Config X) ℂ := fun k ↦ halfExp (Φ.betweenHam pos k (k + 1)) * W k
   have hP (k : ℕ) : P k ∈ supportedOperators X (betweenRegion pos k (k + N + 2)) :=
     mul_mem (supportedOperators_mono (betweenRegion_mono (by omega)) (hB k (k + 1)))

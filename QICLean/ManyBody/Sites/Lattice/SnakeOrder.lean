@@ -176,10 +176,8 @@ private theorem snakeIndex_adj_same_row {L w : ℕ} {p p' : Fin L × Fin w}
     (snakeIndex L w p).val + 1 = (snakeIndex L w p').val ∨
       (snakeIndex L w p').val + 1 = (snakeIndex L w p).val := by
   rcases hadj with ⟨_, h | h⟩ | ⟨_, h | h⟩
-  · have := congrArg Fin.val hrow
-    omega
-  · have := congrArg Fin.val hrow
-    omega
+  · omega
+  · omega
   all_goals
     rw [snakeIndex_val, snakeIndex_val, hrow]
     split_ifs <;> omega
@@ -249,7 +247,7 @@ private theorem boundaryPairs_diff_row_inj {L w k : ℕ}
           rw [he]
       omega
   exact Prod.ext (Prod.ext hrows hcol)
-    (Prod.ext (Fin.ext (by have := congrArg Fin.val hrows; omega)) (hc.symm.trans (hcol.trans hc')))
+    (Prod.ext (Fin.ext (by omega)) (hc.symm.trans (hcol.trans hc')))
 
 private theorem card_snakeBoundaryPairs_le (L w k : ℕ) :
     (snakeBoundaryPairs L w k).card ≤ w + 1 := by

@@ -222,7 +222,6 @@ theorem cutLogBudget_designatedSupport_le {κ : Type*} [Fintype κ] {q : ℕ} (h
     have hR2 : 1 ≤ R ^ 2 := one_le_pow₀ hR
     have h1 : 1 + Real.log ((q : ℝ) ^ (designatedSupport G S₀ r₀ (a i)).card) ≤
         (1 + Kb * L) * R ^ 2 := by
-      have : Kb * L * R ^ 2 = Kb * L * ((r₀ : ℝ) + 1) ^ 2 := rfl
       linarith [mul_nonneg hKb hL]
     calc (1 + Real.log ((q : ℝ) ^ (designatedSupport G S₀ r₀ (a i)).card)) ^ 2
         ≤ ((1 + Kb * L) * R ^ 2) ^ 2 := pow_le_pow_left₀ (by positivity) h1 2

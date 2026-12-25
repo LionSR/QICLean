@@ -352,7 +352,6 @@ theorem exists_linearEquiv_blockTriangular_of_flag {ι : Type*} {V : Type*} [Add
       have hp : Φ (e (v : V)) ∈ H k.succ := by rw [hΦe]; exact v.property
       refine general k.succ (e (v : V)) hp l ?_ j'
       rw [Fin.le_iff_val_le_val, Fin.val_succ, Fin.val_castSucc]
-      have := Fin.lt_def.mp hkl
       omega
     have hsplit : Φ (e (v : V)) =
         (∑ l ∈ Finset.univ.filter (fun l : Fin r => l < k), term l (e (v : V))) +
@@ -417,7 +416,6 @@ theorem exists_linearEquiv_blockTriangular_of_flag {ι : Type*} {V : Type*} [Add
     have hp : Φ (e (f i (Φ w))) ∈ H l2.succ := by rw [hΦe]; exact hfΦw_mem
     have hzero := general l2.succ (e (f i (Φ w))) hp l1 (by
       rw [Fin.le_iff_val_le_val, Fin.val_succ, Fin.val_castSucc]
-      have := Fin.lt_def.mp hlt
       omega) j1
     rw [LinearEquiv.conj_apply_apply, he_symm]
     exact hzero

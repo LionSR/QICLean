@@ -151,7 +151,6 @@ theorem exists_isViable_finrank_le_half {D : ℕ} {Δ : ℝ} {T T' : Submodule �
         field_simp
         ring
       have h3 : Δ * (D : ℝ) ^ 4 * 256 ≤ 0.00001 := by
-        have : Δ * (D : ℝ) ^ 4 * (D : ℝ) ^ 8 = (D : ℝ) ^ 12 * Δ := by ring
         nlinarith only [hΔ, hD8]
       rw [h2] at h1
       refine h1.trans ?_

@@ -93,7 +93,6 @@ theorem abs_spectralKernel_le_kernelTailConst {p : ℕ} (hp : 1 ≤ p) {δ : ℝ
   have hc : 0 < c := kernelDecayRate_pos hp hδ
   set A := max (kernelMomentBound p δ 4) 1
   set R := 1 + |t|
-  have hR0 : 0 < R := by positivity
   set α := kernelExponent p
   have hα : 0 < α := kernelExponent_pos hp
   have hf0 := abs_nonneg (spectralKernel p δ t)
@@ -277,7 +276,6 @@ theorem norm_filterIntegral_sub_map_le_filterLocalityConst_mul {p : ℕ} (hp : 1
   have hα := kernelExponent_pos hp
   have hα1 := kernelExponent_le_one p
   set cf := kernelDecayRate p δ
-  have hcf : 0 < cf := kernelDecayRate_pos hp hδ
   set c₂ := min (c / 2) (cf / 2 * (c / (2 * v)) ^ α)
   refine (norm_filterIntegral_sub_map_le hp hδ hH A L hC hv hc hl hτ).trans ?_
   have hl' : 0 ≤ l ^ α := Real.rpow_nonneg hl _

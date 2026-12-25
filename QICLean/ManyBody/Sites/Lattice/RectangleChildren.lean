@@ -221,13 +221,11 @@ theorem child_dilate_subset {a b C : ℕ} (hr : 1 ≤ r) (ha : a + C + 2 ≤ Q.n
   simp only [child] at hp
   push_cast at hp
   refine ⟨by linarith [hp.1], ?_, by linarith [hp.2.2.1], ?_⟩
-  · have := hp.2.1
-    have : max (Q.x₀ + ↑a * ↑r) (min (Q.x₀ + ↑a * ↑r + ↑r - 1) Q.x₁) ≤
+  · have : max (Q.x₀ + ↑a * ↑r) (min (Q.x₀ + ↑a * ↑r + ↑r - 1) Q.x₁) ≤
         Q.x₀ + ↑a * ↑r + ↑r - 1 := max_le (by linarith [hr1])
           (min_le_left _ _)
     linarith
-  · have := hp.2.2.2
-    have : max (Q.y₀ + ↑b * ↑r) (min (Q.y₀ + ↑b * ↑r + ↑r - 1) Q.y₁) ≤
+  · have : max (Q.y₀ + ↑b * ↑r) (min (Q.y₀ + ↑b * ↑r + ↑r - 1) Q.y₁) ≤
         Q.y₀ + ↑b * ↑r + ↑r - 1 := max_le (by linarith [hr1])
           (min_le_left _ _)
     linarith

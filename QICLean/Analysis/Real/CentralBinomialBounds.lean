@@ -304,7 +304,6 @@ private theorem triBound' (i : ℕ) : TriBound (6 / (7 * i + 6)) i := by
 /-- `rᵢ ≤ 6/(7i+6)`. -/
 theorem trinomialProb_le (i : ℕ) : trinomialProb i ≤ 6 / (7 * i + 6) := by
   set φ : ℝ := 6 / (7 * i + 6)
-  have hφ0 : 0 ≤ φ := by positivity
   have hT : ∀ a ∈ Finset.range (i + 1), ∀ b ∈ Finset.range (a + 1),
       (i.choose a : ℝ) * a.choose b ≤ φ * 3 ^ i := by
     intro a ha b hb

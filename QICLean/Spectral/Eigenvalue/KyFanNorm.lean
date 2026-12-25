@@ -410,7 +410,7 @@ theorem leadingEigenprojection_spec (hA : A.IsHermitian) (k : ℕ) :
         simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and,
           Finset.mem_range]
         constructor
-        · rintro ⟨x, hx, rfl⟩; have := x.isLt; omega
+        · rintro ⟨x, hx, rfl⟩; omega
         · intro hj
           exact ⟨⟨j, by omega⟩, by simp only; omega, rfl⟩
       rw [hcard, Nat.cast_min]

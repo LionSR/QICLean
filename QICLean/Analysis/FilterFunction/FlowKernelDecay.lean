@@ -143,7 +143,6 @@ theorem exists_abs_spectralFlowKernel_le_exp (hp : 1 ≤ p) (hδ : 0 < δ) :
       |spectralFlowKernel p δ t| ≤ C * Real.exp (-(c * |t| ^ ((p : ℝ) / (p + 1)))) := by
   obtain ⟨C, c, hC, hc, hle⟩ := exists_abs_spectralKernel_le_exp hp hδ
   set α : ℝ := (p : ℝ) / (p + 1)
-  have hpR : (0 : ℝ) < p := by exact_mod_cast hp
   have hα : 0 < α := by positivity
   have hint : Integrable fun t : ℝ ↦ Real.exp (-(c / 2 * |t| ^ α)) := by
     simpa using Real.integrable_pow_abs_mul_exp_neg_mul_rpow 0 (half_pos hc) hα

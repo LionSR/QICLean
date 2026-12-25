@@ -149,7 +149,8 @@ private lemma changeBasisCoeffs_spec
 **Invertible change-of-basis lemma.**
 
 If two finite families of vectors `v, w : Fin g → V` in a complex vector space span the same
-subspace and `w` is linearly independent, then there exists an invertible `g × g` matrix `U` such that `w j = ∑ i, U i j • v i` for all `j`.
+subspace and `w` is linearly independent, then there exists an invertible `g × g` matrix `U`
+such that `w j = ∑ i, U i j • v i` for all `j`.
 
 This is the key algebraic step in the BNT permutation-matching argument: it converts the
 subspace-level agreement of two BNT families into a *matrix* equation whose asymptotics

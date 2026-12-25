@@ -239,7 +239,6 @@ theorem norm_iteratedDeriv_profile_le {p : ℕ} (hp : 1 ≤ p) {u : ℝ} (hu : |
     rw [this, mul_inv, ← mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ hw.ne'), one_mul]
   have hη : diskFactor p = (12 * (p : ℝ))⁻¹ := by unfold diskFactor; rw [one_div]
   rw [div_eq_mul_inv, mul_pow, mul_inv, hwn, hη, inv_pow, inv_inv]
-  have hwk : 0 ≤ w ^ (p * k - n) := by positivity
   calc (n ! : ℝ) * (Real.exp 1 * Real.exp (-(s / 2))) * ((12 * p) ^ n * (w ^ (p * k - n) * s ^ k))
       = n ! * Real.exp 1 * (12 * p) ^ n * w ^ (p * k - n) * (s ^ k * Real.exp (-(s / 2))) := by
         ring
