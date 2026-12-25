@@ -686,7 +686,7 @@ A Kraus representation writes the channel as
 \begin{proof}\leanok
     Since $W^\dagger W=\Id$,
     \begin{tnmath}
-        \[ \sum_jK_jXK_j^\dagger = \tn{ K & X) \\ \bar K & } = \tn{ \widetilde K & X) \\ W & \\ W^\dagger & \\ \bar{\widetilde K} & } = \tn{ \widetilde K & X) \\ \bar{\widetilde K} & } . \]
+        \[ \sum_jK_jXK_j^\dagger = \tn{ K & X) \\ \bar K & } = \tn[rowgap=1.3]{ \widetilde K : down=\ell & X) \\ W : down=j & \\ W^\dagger : down=\ell' & \\ \bar{\widetilde K} & } = \tn{ \widetilde K & X) \\ \bar{\widetilde K} & } . \]
     \end{tnmath}
 \end{proof}
 
@@ -772,7 +772,7 @@ A Kraus representation writes the channel as
     \begin{tnmath}
         \begin{gather*}
             (1)\quad \tn{ B & X) \\ \bar B & } = \tn{ A & X) \\ \bar A & } \quad\text{for all } X\in\MN{D} ; \\
-            (2)\quad \tn{ B : down=\alpha } = \tn{ A \\ V : down=\alpha } \quad\text{for some matrix } V=(V_{\alpha j}) \text{ with}\quad \tn{ V^\dagger \\ V } = \tn{ | } .
+            (2)\quad \tn{ B : down=\alpha } = \tn[rowgap=1.3]{ A : down=j \\ V : down=\alpha } \quad\text{for some matrix } V=(V_{\alpha j}) \text{ with}\quad \tn{ V^\dagger \\ V } = \tn{ | } .
         \end{gather*}
     \end{tnmath}
 \end{theorem}
@@ -783,7 +783,7 @@ A Kraus representation writes the channel as
     Theorem~\ref{thm:kraus_rectangular_freedom'}.
     Conversely, by (2),
     \begin{tnmath}
-        \[ \tn{ B & X) \\ \bar B & } = \tn{ A & X) \\ V & \\ V^\dagger & \\ \bar A & } = \tn{ A & X) \\ \bar A & } . \]
+        \[ \tn{ B & X) \\ \bar B & } = \tn[rowgap=1.3]{ A : down=j & X) \\ V : down=\alpha & \\ V^\dagger : down=j' & \\ \bar A & } = \tn{ A & X) \\ \bar A & } . \]
     \end{tnmath}
 \end{proof}
 
