@@ -1,0 +1,142 @@
+\chapter{The stabilizer entropy gap of gauge-invariant subspaces}
+\label{ch:stabilizer_entropy_gap}
+
+The mean linear stabilizer entropy of the unit vectors of a subspace, compared with that of a space of
+the same dimension with its own Weyl operators, is the \emph{stabilizer entropy gap} of the
+subspace~\cite{Cepollaro2025Subspaces}. For the gauge-invariant subspace of a lattice gauge theory,
+Esposito, Cepollaro, Cappiello and Hamma~\cite{Esposito2026Magic} show that the gap is zero for
+discrete abelian gauge groups. For nonabelian groups they give an example with gauge group
+$\mathrm{SU}(2)$ and write that they ``expect non-abelianity of the gauge group directly affects the
+computational cost in terms of non-stabilizer resource''. This chapter proves a precise form of this
+expectation for finite groups of odd order: on a connected graph the gap is zero if and only if the
+group is abelian or the graph is a tree. The precise statement is ours. For groups of even order the
+comparison depends on the choice of the Weyl operators on the smaller space, and nothing is proved.
+
+\section{Mean stabilizer purity of a subspace}
+
+Let $X$ be a finite abelian group of order $d$. For $a\in X$ and a character $\chi$ of $X$ let
+$W(a,\chi)e_y=\chi(y)e_{y+a}$ on $\C^X$. The stabilizer purity of a unit vector $\psi$ is
+$d^{-1}\sum_p|\langle\psi|W(p)|\psi\rangle|^4$; its linear stabilizer entropy is one minus the purity.
+Let $V$ be an isometry from $\C^D$ to $\C^X$ and $\Pi=VV^\dagger$. The mean stabilizer purity
+$\mu(\Pi)$ is the mean over $\psi=VUe_1$ with $U$ Haar distributed.
+
+\begin{lemma}[Fourth moment]
+  \label{lem:stabilizer_fourth_moment}
+  \lean{StabilizerEntropy.fourthMomentTrace, StabilizerEntropy.integral_norm_quadForm_pow_four}
+  \leanok
+  For $A\in M_D(\C)$ and a uniformly distributed unit vector $\psi\in\C^D$, the mean of
+  $|\langle\psi|A|\psi\rangle|^4$ is $m(A)/(D(D+1)(D+2)(D+3))$ with
+  \begin{align}
+    m(A)={}&|\tr A|^4+4|\tr A|^2\tr AA^\dagger+2\re(\tr A^2)(\overline{\tr A})^2+2(\tr AA^\dagger)^2
+    \notag\\
+    &+|\tr A^2|^2+8\re\tr A\,\tr AA^\dagger A^\dagger+2\tr(AA^\dagger)^2+4\tr A^2A^{\dagger2}.
+    \notag
+  \end{align}
+\end{lemma}
+\begin{proof}
+  \leanok
+  The mean of the projection onto $\psi^{\otimes4}$ is the projection onto the symmetric subspace
+  divided by its dimension. The trace of $A\otimes A\otimes A^\dagger\otimes A^\dagger$ with this
+  projection is the mean over the $24$ permutations of four copies of products of traces along the
+  cycles.
+\end{proof}
+
+\begin{lemma}[Compressions of a unitary]
+  \label{lem:stabilizer_compression}
+  \lean{StabilizerEntropy.fourthMomentTrace_compression_le}
+  \uses{lem:stabilizer_fourth_moment}
+  \leanok
+  Let $P$ be unitary, $V$ an isometry from $\C^D$, and $A=V^\dagger PV$. With $T=\tr A$,
+  $S=\tr AA^\dagger$ and $T_2=\tr V^\dagger P^2V$,
+  \[
+    m(A)+|T|^2(D^2-|T|^2)\le(D^2+6D+8)|T|^2+(2D+6)S+|T_2|^2 .
+  \]
+\end{lemma}
+\begin{proof}
+  \leanok
+  Let $N=(1-VV^\dagger)PV$ and $M=(1-VV^\dagger)P^\dagger V$. Then $N^\dagger N=1-A^\dagger A$,
+  $M^\dagger M=1-AA^\dagger$ and $M^\dagger N=V^\dagger P^2V-A^2$. Hence $S\le D$, and by the
+  Cauchy--Schwarz inequality $|\tr A^2|\le|T_2|+D-S$. Since also $|\tr A^2|\le S$, this gives
+  $|\tr A^2|^2\le|T_2|^2+2S(D-S)$. Put $g=\tr A^2A^{\dagger2}$. From
+  $\overline T-\tr AA^\dagger A^\dagger=\tr M^\dagger MA^\dagger$ and
+  $\|MA^\dagger\|_2^2=S-g$ one gets
+  $8\re T\,\tr AA^\dagger A^\dagger\le8|T|^2+8|T|\sqrt{(D-S)(S-g)}\le8|T|^2+6|T|^2(D-S)+4(S-g)$.
+  The remaining terms are bounded by $\re(\tr A^2)\overline T^2\le|T|^2S$ and
+  $\tr(AA^\dagger)^2\le S$.
+\end{proof}
+
+\begin{theorem}[Mean stabilizer purity]
+  \label{thm:mean_stabilizer_purity}
+  \lean{StabilizerEntropy.meanStabilizerPurity, StabilizerEntropy.meanStabilizerPurity_le, StabilizerEntropy.norm_trace_eq_zero_or_of_meanStabilizerPurity_eq, StabilizerEntropy.diag_eq_of_meanStabilizerPurity_eq, StabilizerEntropy.meanStabilizerPurity_eq_of_shift_average}
+  \uses{lem:stabilizer_compression}
+  \leanok
+  Let $d=|X|$ be odd and let $\Pi$ be a projection of rank $D\ge1$ on $\C^X$.
+  \begin{enumerate}
+    \item $\mu(\Pi)\le 3/(D+2)$.
+    \item If equality holds, then $|\tr\Pi W(p)|\in\{0,D\}$ for all $p$, and the diagonal of $\Pi$ is
+      constant on its support.
+    \item If $\Pi=|S|^{-1}\sum_{s\in S}W(s,1)$ for a subgroup $S$ of $X$, then equality holds.
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{lem:stabilizer_compression}
+  Orthogonality of the Weyl operators gives $\sum_p|\tr\Pi W(p)|^2=dD$ and
+  $\sum_p\tr\Pi W(p)\Pi W(p)^\dagger=dD^2$. Up to a phase $W(a,\chi)^2$ is $W(2a,\chi^2)$, and
+  $(a,\chi)\mapsto(2a,\chi^2)$ is a bijection because $d$ is odd, so
+  $\sum_p|\tr\Pi W(p)^2|^2=dD$. Summing Lemma~\ref{lem:stabilizer_compression} over $p$ bounds
+  $\sum_pm(V^\dagger W(p)V)$ by $3dD(D+1)(D+3)$, minus the nonnegative sum of
+  $|T|^2(D^2-|T|^2)$. This proves the first part and the first assertion of the second. For the
+  second assertion let $q_x$ be the diagonal of $\Pi$ and $T_\chi=\sum_xq_x\chi(x)$. If
+  $|T_\chi|=D=\sum_xq_x$, then $\chi$ is constant on the support of $q$. By Fourier inversion
+  $dq_x=\sum_\chi\overline{\chi(x)}T_\chi$ has the same value at all points of the support.
+
+  For the third part, if $\chi$ is not trivial on $S$ then $\Pi W(a,\chi)\Pi=0$, and otherwise
+  $W(a,\chi)$ commutes with $\Pi$. In the second case it acts as the identity on the range of $\Pi$
+  if $a\in S$ and $\chi=1$, and it and its square have trace zero there if not. In all cases
+  equality holds in Lemma~\ref{lem:stabilizer_compression}.
+\end{proof}
+
+\section{Gauge-invariant subspaces}
+
+Let $\Gamma$ be a finite directed graph, possibly with loops and multiple edges, with vertex set $V$ and
+edge set $E$, and let $G$ be a finite group. A function $h\colon V\to G$ acts on $g\colon E\to G$ by
+$(h\cdot g)_e=h_{s(e)}g_eh_{t(e)}^{-1}$. The gauge-invariant subspace of $\C^{G^E}$ consists of the
+vectors that are constant on orbits. Its dimension $D$ is the number of orbits. We label the
+configurations $G^E$ by a finite abelian group $X$ through a bijection, and compare with the Weyl
+operators of an abelian group of order $D$ on $\C^D$. The gap is the mean linear stabilizer entropy of
+the subspace minus that of $\C^D$. A connected graph is a tree if the removal of any edge disconnects it.
+
+\begin{theorem}[The gap of gauge-invariant subspaces]
+  \label{thm:gauge_stabilizer_entropy_gap}
+  \lean{StabilizerEntropy.stabilizerEntropyGap, StabilizerEntropy.GaugeGraph.gaugeIsometry_mul_conjTranspose_mulVec_eq_iff, StabilizerEntropy.GaugeGraph.stabilizerEntropyGap_nonneg, StabilizerEntropy.GaugeGraph.stabilizerEntropyGap_pos, StabilizerEntropy.GaugeGraph.exists_stabilizerEntropyGap_eq_zero_iff}
+  \uses{thm:mean_stabilizer_purity}
+  \leanok
+  Let $G$ be a finite group of odd order and $\Gamma$ a finite connected graph.
+  \begin{enumerate}
+    \item For every labelling the gap is nonnegative.
+    \item If $G$ is not abelian and $\Gamma$ is not a tree, then the gap is positive for every labelling.
+    \item The gap is zero for some labelling if and only if $G$ is abelian or $\Gamma$ is a tree.
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{thm:mean_stabilizer_purity}
+  All orbits have odd size and $|G^E|$ is odd, so $D$ is odd, and the mean stabilizer purity of $\C^D$
+  is $3/(D+2)$ by Theorem~\ref{thm:mean_stabilizer_purity} with $S$ trivial. The gap is therefore
+  $3/(D+2)-\mu(\Pi)\ge0$.
+
+  The diagonal entry of $\Pi$ at a configuration is the inverse of the size of its orbit. If the gap is
+  zero, then all orbits, and hence all stabilizers, have the same size. Let $e_0$ be an edge whose
+  removal leaves $\Gamma$ connected and let $x,y\in G$ not commute. The stabilizer of the configuration
+  $1$ is the group of constant functions. The stabilizer of the configuration with value $x$ at $e_0$
+  and $1$ elsewhere consists of constant functions whose value commutes with $x$, and it does not
+  contain the constant $y$. This proves the second part.
+
+  If $G$ is abelian, take $X=G^E$. The orbits are the cosets of the subgroup of all
+  $e\mapsto h_{s(e)}h_{t(e)}^{-1}$, and the third part of Theorem~\ref{thm:mean_stabilizer_purity}
+  applies. If $\Gamma$ is a tree, then every configuration is a gauge transform of $1$: having made the
+  configuration trivial on a set of edges, one makes it trivial on a further edge $e$ by a gauge
+  transformation that is constant on the component of $t(e)$ in $\Gamma\setminus e$ and trivial
+  elsewhere. There is one orbit, and the theorem applies with $S=X$.
+\end{proof}

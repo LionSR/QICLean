@@ -2096,6 +2096,7 @@ public import QICLean.Representation.SpecialUnitary.Junction
 public import QICLean.Representation.SpecialUnitary.Matching
 public import QICLean.Representation.StabilizerEntropy.CompressionBound
 public import QICLean.Representation.StabilizerEntropy.FourthMoment
+public import QICLean.Representation.StabilizerEntropy.GaugeInvariant
 public import QICLean.Representation.StabilizerEntropy.WeylAverage
 public import QICLean.Representation.TensorPower.Action
 public import QICLean.Representation.TensorPower.CompatiblePhysicalLabel
