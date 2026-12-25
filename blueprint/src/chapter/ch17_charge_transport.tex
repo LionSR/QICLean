@@ -1206,29 +1206,37 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
 
 \begin{theorem}[Rational index with topological order]
     \label{thm:rational_index_topological_order}
-    \lean{ManyBody.exists_hasRapidDecay_transportedCharge_of_topologicalOrder}
+    \lean{ManyBody.exists_hasRapidDecay_transportedCharge_of_topologicalOrder_of_hasChargeRange,
+        ManyBody.exists_hasRapidDecay_transportedCharge_of_topologicalOrder,
+        ManyBody.HasChargeRange.subset_graphBall, ManyBody.HasChargeRange.card_le,
+        ManyBody.HasChargeRange.card_filter_ne_zero_le}
     \leanok
-    \uses{def:onsite_charge, def:low_energy_patch, def:gap_stability_uniformly_local,
-        def:gap_stability_rapid_decay}
+    \uses{def:onsite_charge, def:charge_range, def:low_energy_patch,
+        def:gap_stability_uniformly_local, def:gap_stability_rapid_decay}
     In the situation of Theorem~\ref{thm:rational_index} assume in addition that
     \[
         \bigl\lVert PAP-\tfrac1p\Tr(PA)P\bigr\rVert\le f(\ell)
     \]
-    for every site $x$ and every operator $A$ of norm at most one that is within $f(n)$ of an operator
-    supported on the ball of radius $n$ around $x$, for every $n$. There is a function $g$ of rapid
-    decay, depending on the same data, such that $p\langle\Psi,T_-\Psi\rangle$ is within $g(\ell)$ of an
-    integer for every unit vector $\Psi$ in the range of $P$. This is the corollary for topologically
-    ordered ground spaces in~\cite{BachmannBolsDeRoeckFraas2020RationalIndices}, for spin systems and
-    on-site charges.
+    for every nonempty region $Z$ of diameter at most $R_q$ and every operator $A$ of norm at most one
+    that is within $f(n)$ of an operator supported on the neighbourhood of radius $n$ of $Z$, for every
+    $n$. There is a function $g$ of rapid decay, depending on the same data, such that
+    $p\langle\Psi,T_-\Psi\rangle$ is within $g(\ell)$ of an integer for every unit vector $\Psi$ in the
+    range of $P$. This is the corollary for topologically ordered ground spaces
+    in~\cite{BachmannBolsDeRoeckFraas2020RationalIndices} for spin systems, where the regions of the
+    assumption have diameter less than a fixed constant, here $R_q+1$. For on-site charges, $R_q=0$
+    and the regions are the sites.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:rational_index, def:sites_region_expectation}
+    \uses{thm:rational_index, def:sites_region_expectation, lem:charge_range_split}
     Let $S_-$ be the neighbourhood of radius $\ell/4$ of $B_-$. The region expectation onto $S_-$ maps
     $T_+$ to a multiple of the identity and fixes $T_-$. Applied to
     $U^\dagger Q_\Gamma U-Q_\Gamma\approx T_-+T_+$ it shows that $T_-$ is, up to a multiple of the
-    identity and a small error, the sum over the sites $x\in\Gamma$ of the operators
-    $\mathbb E_{S_-}(U^\dagger q_xU-q_x)$. Each of them is almost supported on $x$, since the region
-    expectation does not enlarge supports. Therefore $PT_-P$ is close to $\tfrac1p\Tr(PT_-)P$, and
+    identity and a small error, the sum over the regions $Z\subseteq\Gamma$ of the operators
+    $\mathbb E_{S_-}(U^\dagger q_ZU-q_Z)$. Each of them is almost supported on $Z$, since the region
+    expectation does not enlarge supports; for $Z=\emptyset$ it vanishes, since $q_\emptyset$ is a
+    multiple of the identity. A nonzero $q_Z$ lies in the ball of radius $R_q$ about each site of $Z$,
+    so if these balls have at most $K$ sites there are at most $1+\lvert\Lambda\rvert2^K$ nonzero
+    $q_Z$, each with $\lvert Z\rvert\le K$. Therefore $PT_-P$ is close to $\tfrac1p\Tr(PT_-)P$, and
     Theorem~\ref{thm:rational_index} applies.
 \end{proof}
 
