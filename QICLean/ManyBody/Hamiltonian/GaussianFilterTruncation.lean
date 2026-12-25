@@ -615,7 +615,6 @@ theorem norm_gaussianFilteredTerm_sub_truncated_le_degree_tail
   classical
   intro β
   have hμ0 : 0 < μ := lt_of_le_of_lt (Real.log_nonneg (by
-    have := Nat.cast_nonneg (α := ℝ) D
     linarith : (1 : ℝ) ≤ (D : ℝ) + 1)) hμ
   have hf := norm_gaussianFilteredTerm_sub_truncated_le_anchor_sum (ΔE := ΔE) G a ha Φ hHerm
     R hDiam vR hvR hCard b₀ hBudget s z S hSrad hW hq hμ0 hT

@@ -515,7 +515,7 @@ theorem norm_inner_leftApply_trimDiff_le (hD : Monotone D) (hξ : 0 < ξ) (σ₀
     (j : ℕ) (ht : Matrix.schmidtRank (WithLp.ofLp (cutEnvVector (D j) t)) ≤ b) :
     ‖inner ℂ (leftApply (trimDiff D ξ (fun i ↦ (bS i : _)) j) w) t‖ ≤
       ξ * √b * ‖w‖ * ‖leftApply (trimDiff D ξ (fun i ↦ (bS i : _)) j) t‖ := by
-  set u : Fin s → EuclideanSpace ℂ (∀ v, Fin (n v)) := fun i ↦ (bS i : _) with hu
+  set u : Fin s → EuclideanSpace ℂ (∀ v, Fin (n v)) := fun i ↦ (bS i : _)
   set Δ := trimDiff D ξ u j
   set C : Matrix β (Fin s) ℂ := Matrix.of fun b i ↦
     inner ℂ (bS i : EuclideanSpace ℂ (∀ v, Fin (n v))) (WithLp.toLp 2 fun a ↦ w (a, b))

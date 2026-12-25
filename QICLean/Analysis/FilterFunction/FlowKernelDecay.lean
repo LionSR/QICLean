@@ -142,7 +142,7 @@ theorem exists_abs_spectralFlowKernel_le_exp (hp : 1 ≤ p) (hδ : 0 < δ) :
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ t : ℝ,
       |spectralFlowKernel p δ t| ≤ C * Real.exp (-(c * |t| ^ ((p : ℝ) / (p + 1)))) := by
   obtain ⟨C, c, hC, hc, hle⟩ := exists_abs_spectralKernel_le_exp hp hδ
-  set α : ℝ := (p : ℝ) / (p + 1) with hαdef
+  set α : ℝ := (p : ℝ) / (p + 1)
   have hpR : (0 : ℝ) < p := by exact_mod_cast hp
   have hα : 0 < α := by positivity
   have hint : Integrable fun t : ℝ ↦ Real.exp (-(c / 2 * |t| ^ α)) := by
@@ -202,7 +202,6 @@ theorem exists_abs_kernels_le_exp (hp : 1 ≤ p) (hδ : 0 < δ) :
 theorem integrable_pow_abs_mul_abs_spectralFlowKernel (hp : 1 ≤ p) (hδ : 0 < δ) (k : ℕ) :
     Integrable fun t : ℝ ↦ |t| ^ k * |spectralFlowKernel p δ t| := by
   obtain ⟨C, c, -, hc, hle⟩ := exists_abs_spectralFlowKernel_le_exp hp hδ
-  have hpR : (0 : ℝ) < p := by exact_mod_cast hp
   have hint := (Real.integrable_pow_abs_mul_exp_neg_mul_rpow k hc
     (show 0 < (p : ℝ) / (p + 1) by positivity)).const_mul C
   refine hint.mono' ((continuous_abs.pow k).measurable.mul

@@ -108,7 +108,6 @@ private theorem integral_vertical_left {p : ℂ} {x : ℝ} (hx : x < p.re) (a b 
       · simp
     have h2 := (h1.clog_real (hslit y)).div_const I
     refine h2.congr_deriv ?_
-    have hne := vertical_ne_zero hx.ne y
     field_simp
   have hcont : Continuous fun y : ℝ ↦ ((x : ℂ) + y * I - p)⁻¹ :=
     Continuous.inv₀ (by fun_prop) fun y ↦ vertical_ne_zero hx.ne y

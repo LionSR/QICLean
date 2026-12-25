@@ -174,7 +174,7 @@ theorem norm_groundCompression_observables_commutator_le_exp
       (mul_le_mul_of_nonneg_right (le_abs_self Kg) (by positivity))
   set v := lrVelocity R vR b₀ with hv
   have hv1 : 1 ≤ v := one_le_lrVelocity R vR b₀
-  set γ := commutatorRate R vR b₀ ΔE with hγ
+  set γ := commutatorRate R vR b₀ ΔE
   set τ : ℝ := l / (4 * v) with hT
   have hT0 : 0 ≤ τ := by positivity
   set q : ℝ := τ * ΔE with hq
@@ -201,7 +201,6 @@ theorem norm_groundCompression_observables_commutator_le_exp
     have : (S.card : ℝ) ≤ vObs := by exact_mod_cast hSCard
     gcongr
   set E := Real.exp (-(γ * l))
-  have hE : 0 ≤ E := (Real.exp_pos _).le
   refine hb.trans ?_
   calc 2 * ‖B‖ * (A * (S.card : ℝ) ^ 2 * ‖W‖ * |Kg| * Ck *
           Real.exp ((2 * vR * |b₀| * Real.exp (2 * R) + 1) * τ - l / 2) +

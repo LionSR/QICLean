@@ -158,7 +158,6 @@ theorem eq_of_mem_child {a b a' b' : ℕ} (hr : 1 ≤ r) (ha : a < Q.numChunksX 
     a = a' ∧ b = b' := by
   rw [mem_child hr ha hb] at hp
   rw [mem_child hr ha' hb'] at hp'
-  have hr' : (0 : ℤ) < r := by exact_mod_cast hr
   constructor <;> by_contra h <;> rcases Nat.lt_or_gt_of_ne h with h | h <;> zify at h <;>
     nlinarith only [hp, hp', h]
 

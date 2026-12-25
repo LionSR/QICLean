@@ -336,7 +336,7 @@ theorem l2_opNorm_eq_sSup_norm_inner (A : Matrix n n ℂ) :
   have hT : ‖A‖ = ‖T‖ := rfl
   have hTφ : ∀ φ, T φ = toEuclideanLin A φ := fun _ ↦ rfl
   set Sset := {r | ∃ ψ φ : EuclideanSpace ℂ n, ‖ψ‖ = 1 ∧ ‖φ‖ = 1 ∧
-      r = ‖⟪ψ, toEuclideanLin A φ⟫_ℂ‖} with hSset
+      r = ‖⟪ψ, toEuclideanLin A φ⟫_ℂ‖}
   rcases isEmpty_or_nonempty n with hn | hn
   · rw [Subsingleton.elim A 0, norm_zero]
     refine (sSup_eq_zero_of_subset ?_).symm
@@ -435,7 +435,6 @@ theorem isGreatest_re_trace_mul_sub_schattenNorm_rpow {P : Matrix n n ℂ} (hP :
     simp only [div_eq_mul_inv]
     linear_combination S * this
   · rintro r ⟨X, hX, rfl⟩
-    have hXabs : CFC.abs X = X := CFC.abs_of_nonneg X hX.nonneg
     have hhold := norm_trace_conjTranspose_mul_le_schattenNorm P X hpq
     rw [hP.isHermitian.eq] at hhold
     have hyoung := Real.young_inequality_of_nonneg (schattenNorm_nonneg P p)

@@ -63,7 +63,6 @@ theorem kernelExponent_one : kernelExponent 1 = 1 / 2 := by
   norm_num [kernelExponent]
 
 theorem kernelExponent_pos {p : ℕ} (hp : 1 ≤ p) : 0 < kernelExponent p := by
-  have : (0 : ℝ) < p := by exact_mod_cast hp
   unfold kernelExponent; positivity
 
 theorem kernelExponent_le_one (p : ℕ) : kernelExponent p ≤ 1 := by
@@ -93,7 +92,7 @@ theorem abs_spectralKernel_le_kernelTailConst {p : ℕ} (hp : 1 ≤ p) {δ : ℝ
   have hK : 0 < K := kernelDecayConst_pos hδ
   have hc : 0 < c := kernelDecayRate_pos hp hδ
   set A := max (kernelMomentBound p δ 4) 1
-  set R := 1 + |t| with hR
+  set R := 1 + |t|
   have hR0 : 0 < R := by positivity
   set α := kernelExponent p
   have hα : 0 < α := kernelExponent_pos hp
@@ -280,7 +279,6 @@ theorem norm_filterIntegral_sub_map_le_filterLocalityConst_mul {p : ℕ} (hp : 1
   set cf := kernelDecayRate p δ
   have hcf : 0 < cf := kernelDecayRate_pos hp hδ
   set c₂ := min (c / 2) (cf / 2 * (c / (2 * v)) ^ α)
-  have hc₂ : 0 < c₂ := lt_min (by positivity) (by positivity)
   refine (norm_filterIntegral_sub_map_le hp hδ hH A L hC hv hc hl hτ).trans ?_
   have hl' : 0 ≤ l ^ α := Real.rpow_nonneg hl _
   have e1 : Real.exp (-(c * l / 2)) ≤ Real.exp (c / 2) * Real.exp (-(c₂ * l ^ α)) := by

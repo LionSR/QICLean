@@ -263,7 +263,6 @@ theorem exists_ordered_product_gibbsState (β : ℝ) {J : ℝ} (hJ0 : 0 ≤ J) (
   have hDε : ‖D‖ ≤ ε := by
     refine hD.trans ?_
     set a := cutBound J' ^ 3 * cutTail J' (Real.exp (-1)) * Real.exp (-1) ^ N
-    have ha0 : 0 ≤ a := by positivity
     have ha : L * a ≤ ε / 2 := by
       refine le_trans ?_ hN2
       refine mul_le_mul_of_nonneg_left ?_ (by positivity)

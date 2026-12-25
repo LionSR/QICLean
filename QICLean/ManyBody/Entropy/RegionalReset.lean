@@ -98,7 +98,6 @@ private theorem le_resetVariance_mul_sq_div_two {Δ r : ℝ} (hΔ : Δ ≠ 0) :
 
 private theorem le_resetCutoff_sq_div {Δ r : ℝ} (hΔ : Δ ≠ 0) (hr : 0 ≤ r) :
     30 + r ≤ resetCutoff Δ r ^ 2 / (2 * resetVariance Δ r) := by
-  have h30 : (30 + r) ≠ 0 := by positivity
   unfold resetCutoff resetVariance
   field_simp
   rfl

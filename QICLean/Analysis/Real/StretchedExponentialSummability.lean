@@ -162,7 +162,6 @@ theorem sum_shell_le {c α : ℝ} (hc : 0 < c) (hα : 0 < α) (r₀ N : ℕ) :
     have := (summable_nat_add_iff 1).mpr (Real.summable_one_div_nat_pow.mpr one_lt_two)
     simpa using this
   set S := ∑' d : ℕ, 1 / ((d : ℝ) + 1) ^ 2
-  have hS : 0 ≤ S := tsum_nonneg fun d : ℕ => (by positivity : (0 : ℝ) ≤ 1 / ((d : ℝ) + 1) ^ 2)
   have hterm : ∀ d : ℕ, ((d : ℝ) + 1) ^ 2 * Real.exp (-(c * ((max r₀ (d / 2) : ℕ) : ℝ) ^ α)) ≤
       Real.exp (-(c / 2 * (r₀ : ℝ) ^ α)) * (16 * M * (1 / ((d : ℝ) + 1) ^ 2)) := by
     intro d

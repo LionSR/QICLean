@@ -336,7 +336,6 @@ theorem agspBellOperator_counterexample :
   refine ⟨?_, ?_⟩
   · intro s hs0 hs_le
     have hsq_le : s ^ 2 ≤ 1 / 8 := by
-      have hpos : (0 : ℝ) < (Real.sqrt 8)⁻¹ := inv_pos.mpr (Real.sqrt_pos.mpr (by norm_num))
       have h1 : s ^ 2 ≤ ((Real.sqrt 8)⁻¹) ^ 2 := sq_le_sq' (by linarith) hs_le
       rwa [inv_pow, Real.sq_sqrt (by norm_num), ← one_div] at h1
     let ψ₀ : EuclideanSpace ℂ (Fin 2 × Fin 2) :=

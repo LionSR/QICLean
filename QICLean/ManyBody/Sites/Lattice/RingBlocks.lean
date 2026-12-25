@@ -106,7 +106,6 @@ theorem roundedPeriodicEdge_support {M N ℓ : ℕ} (hℓ : 0 < ℓ) (hN : 0 < N
     rcases hv with hv | hv
     · exact hv
     · unfold Nat.dist at hv ⊢
-      have hi := i.isLt
       have hx := v.isLt
       omega
   have hjw : (j : ℕ) * (2 * ℓ) = ((j : ℕ) - 1) * (2 * ℓ) + 2 * ℓ := by

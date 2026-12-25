@@ -290,7 +290,7 @@ theorem trace_eigenvectorUnitary_diagonal_mul (hA : A.IsHermitian) (w : n → �
       ∑ i, w i * (RCLike.ofReal (hA.eigenvalues i) : ℂ) := by
   have hspec := hA.spectral_theorem
   rw [Unitary.conjStarAlgAut_apply] at hspec
-  set U := (hA.eigenvectorUnitary : Matrix n n ℂ) with hUdef
+  set U := (hA.eigenvectorUnitary : Matrix n n ℂ)
   set D := Matrix.diagonal ((RCLike.ofReal ∘ hA.eigenvalues : n → ℂ)) with hD
   have hU : (star U) * U = 1 := by
     have := (hA.eigenvectorUnitary).property
@@ -470,13 +470,13 @@ theorem trace_mul_re_eq_sum_eigenbasis (hA : A.IsHermitian) (P : Matrix n n ℂ)
         (RCLike.ofReal (hA.eigenvalues i) : ℂ) := by
     have hspec := hA.spectral_theorem
     rw [Unitary.conjStarAlgAut_apply] at hspec
-    set U := (hA.eigenvectorUnitary : Matrix n n ℂ) with hUdef
+    set U := (hA.eigenvectorUnitary : Matrix n n ℂ)
     set D := Matrix.diagonal ((RCLike.ofReal ∘ hA.eigenvalues : n → ℂ)) with hD
     conv_lhs => rw [show A = U * D * star U from hspec]
     rw [show P * (U * D * star U) = (P * U * D) * star U by simp [Matrix.mul_assoc]]
     rw [Matrix.trace_mul_comm ((P * U * D)) (star U)]
     rw [show star U * (P * U * D) = (star U * P * U) * D by simp [Matrix.mul_assoc]]
-    set Q := star U * P * U with hQ
+    set Q := star U * P * U
     rw [Matrix.trace]
     simp only [Matrix.diag_apply, Matrix.mul_apply]
     refine Finset.sum_congr rfl (fun x _ => ?_)
@@ -518,7 +518,7 @@ theorem conjEigenvectorUnitary_idem (hA : A.IsHermitian) {P : Matrix n n ℂ}
 theorem conjEigenvectorUnitary_trace (hA : A.IsHermitian) (P : Matrix n n ℂ) :
     Matrix.trace ((star (hA.eigenvectorUnitary : Matrix n n ℂ)) * P *
       (hA.eigenvectorUnitary : Matrix n n ℂ)) = Matrix.trace P := by
-  set U := (hA.eigenvectorUnitary : Matrix n n ℂ) with hUdef
+  set U := (hA.eigenvectorUnitary : Matrix n n ℂ)
   have hU : U * star U = 1 := by
     have := (hA.eigenvectorUnitary).property
     rw [Matrix.mem_unitaryGroup_iff] at this; exact this

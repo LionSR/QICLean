@@ -145,7 +145,7 @@ theorem norm_sqrt_sub_sqrt_le_div {a b : A} (ha : 0 ≤ a) {c : ℝ} (hc : 0 < c
     ‖CFC.sqrt a - CFC.sqrt b‖ ≤ ‖a - b‖ / Real.sqrt c := by
   have hb : 0 ≤ b := by simpa using (algebraMap_mono A hc.le).trans hcb
   have hsc : 0 < Real.sqrt c := Real.sqrt_pos.2 hc
-  set ε := ‖a - b‖ with hε_def
+  set ε := ‖a - b‖
   have hε : 0 ≤ ε := norm_nonneg _
   rcases le_or_gt ε c with hεc | hεc
   · set s := ε / Real.sqrt c

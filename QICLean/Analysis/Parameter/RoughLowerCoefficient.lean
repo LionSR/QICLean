@@ -141,7 +141,6 @@ theorem sharp_lower_coefficient_div {K : ℕ} (a k S L τ h δ gm C₀ B C' r Nl
       nlinarith only [hC'0, mul_nonneg ha.le hB]
     linarith
   rw [le_div_iff₀ hk]
-  have hK0 : (0 : ℝ) ≤ K := Nat.cast_nonneg K
   have hcoef : 0 ≤ 2 * (1 / 4) * (a * K) * k := by positivity
   have hmul := mul_le_mul_of_nonneg_left hcore hcoef
   have hexpand : (2 * (1 / 4) * (a * K) * (2 * S + (1 - τ) * ((1 / (K : ℝ)) * ∑ l, A l) -

@@ -310,7 +310,6 @@ theorem ChainInteraction.isSupportedOn_commutator_partialHamiltonian_cutRightSup
   obtain ⟨⟨v, hvX, hv, -⟩, ⟨w, hwX, hw⟩⟩ := hX
   have hwL := w.isLt
   obtain ⟨u, huY, huX⟩ := Finset.not_disjoint_iff.mp hYX
-  have hvw := X.property.2 v hvX w hwX
   have huw := X.property.2 w hwX u huX
   refine ⟨fun z hz ↦ ?_, fun y hy ↦ ?_⟩
   · have h1 := X.property.2 z hz v hvX

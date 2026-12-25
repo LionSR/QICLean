@@ -110,7 +110,7 @@ theorem mass_cut_le [Nonempty (Config X)] (hS : ∀ i, ∀ x ∈ S i, ∀ y ∈ 
   have hEm := conjTranspose_halfExp (isHermitian_fromHam (pos := pos) hΦ m)
   have hEk := conjTranspose_halfExp (isHermitian_fromHam (pos := pos) hΦ k)
   have hc := commute_halfExp_between_from (Φ := Φ) (pos := pos) (k := k) (m := m)
-  set B := halfExp (Φ.betweenHam pos k m) with hBdef
+  set B := halfExp (Φ.betweenHam pos k m)
   set E := halfExp (Φ.fromHam pos m) with hEdef
   set F := halfExp (Φ.fromHam pos k) with hFdef
   have hd : Disjoint (betweenRegion pos k m) (fromRegion pos m) :=

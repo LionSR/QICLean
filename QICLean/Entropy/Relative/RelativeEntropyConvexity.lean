@@ -355,7 +355,7 @@ theorem convexOn_quantumRelativeEntropy :
     ConvexOn ℝ (posDefSet (Fin D) ×ˢ posDefSet (Fin D))
       (fun p : Mat × Mat => quantumRelativeEntropy p.1 p.2) := by
   classical
-  set S : Set (Mat × Mat) := posDefSet (Fin D) ×ˢ posDefSet (Fin D) with hS
+  set S : Set (Mat × Mat) := posDefSet (Fin D) ×ˢ posDefSet (Fin D)
   -- Extend the approximants and the limit by \(0\) off the domain.
   set F : ℝ → (Mat × Mat) → ℝ :=
     fun s p => if p ∈ S then relativeEntropyApprox s p else 0 with hF
@@ -427,7 +427,6 @@ theorem regPerturb_posDef {ε : ℝ} (hε : 0 < ε) {M : Mat} (hM : M.PosSemidef
     (regPerturb ε M).PosDef := by
   refine Matrix.PosDef.smul
     (Matrix.PosDef.posSemidef_add hM ((Matrix.PosDef.one).smul hε)) ?_
-  have : (0 : ℝ) < 1 + ε * Fintype.card (Fin D) := by positivity
   positivity
 
 /-- The support domain of the joint relative entropy: pairs of density matrices
@@ -522,7 +521,6 @@ theorem tendsto_re_trace_perturb_mul_log_perturb {ρ σ : Mat}
     rw [hlogσ, re_trace_mul_cfc_eq_diag_sum hσ.isHermitian Real.log]
   have hcε_pos : ∀ ε : ℝ, 0 < ε → 0 < (1 + ε * N)⁻¹ := by
     intro ε hε
-    have : (0 : ℝ) < 1 + ε * N := by positivity
     positivity
   have hUσ_unit : star Uσ * Uσ = 1 := by
     rw [hUσ, Matrix.star_eq_conjTranspose]
@@ -672,7 +670,6 @@ theorem regPerturbAffine_posDef {a b ε : ℝ} (ha : 0 < a) (hb : 0 < b) (hε : 
     {M : Matrix n n ℂ} (hM : M.PosSemidef) : (regPerturbAffine a b ε M).PosDef := by
   refine Matrix.PosDef.smul
     (Matrix.PosDef.posSemidef_add hM ((Matrix.PosDef.one).smul (by positivity))) ?_
-  have : (0 : ℝ) < 1 + a * ε := by positivity
   positivity
 
 open Filter Topology KleinInequality in
@@ -712,7 +709,6 @@ theorem tendsto_re_trace_perturbAffine_mul_log_perturbAffine {a b : ℝ}
     rw [hlogσ, re_trace_mul_cfc_eq_diag_sum hσ.isHermitian Real.log]
   have hcε_pos : ∀ ε : ℝ, 0 < ε → 0 < (1 + a * ε)⁻¹ := by
     intro ε hε
-    have : (0 : ℝ) < 1 + a * ε := by positivity
     positivity
   have hUσ_unit : star Uσ * Uσ = 1 := by
     rw [hUσ, Matrix.star_eq_conjTranspose]

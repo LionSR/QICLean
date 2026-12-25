@@ -95,7 +95,6 @@ lemma nilpotentShift_pow_apply {k : ℕ} {i j : Fin D} :
     simp_rw [ih, nilpotentShift_apply D]
     by_cases h_target : (j : ℕ) = (i : ℕ) + (k + 1)
     · have hpos : (i : ℕ) + k < D := by
-        have j_lt : (j : ℕ) < D := j.is_lt
         omega
       let ℓ : Fin D := ⟨(i : ℕ) + k, hpos⟩
       have hℓ_val : (ℓ : ℕ) = (i : ℕ) + k := rfl
@@ -155,7 +154,6 @@ lemma nilpotentShift_pow_D_eq_zero :
   rw [nilpotentShift_pow_apply D]
   split
   · rename_i h
-    have hi : (i : ℕ) < D := i.is_lt
     have hj : (j : ℕ) < D := j.is_lt
     omega
   · rfl
@@ -300,7 +298,6 @@ lemma jordanBlock_pow (a : ℂ) (n : ℕ) :
       intro k hk hk'
       rw [Finset.mem_range] at hk hk'
       have hkD : D ≤ k := by
-        have : min n (D - 1) + 1 ≤ k := by omega
         omega
       rw [nilpotentShift_pow_eq_zero_of_ge_D D hkD, smul_zero]
     rw [← Finset.sum_subset h_subset h_zero]

@@ -48,7 +48,6 @@ Area-law manuscript, `02-initial.tex`, lines 652–655. -/
 theorem le_pow_of_scale_recurrence (hM : 1 ≤ M) (hlam : (M : ℝ) < lam)
     (hrec : ∀ r, 1 ≤ r → F (M * r) ≤ lam * F r + K * r) (j : ℕ) :
     F (M ^ j) ≤ lam ^ j * F 1 + K / (lam - M) * (lam ^ j - (M : ℝ) ^ j) := by
-  have hlM : 0 < lam - M := by linarith
   have hlam0 : 0 < lam := lt_of_le_of_lt (by positivity) hlam
   induction j with
   | zero => simp

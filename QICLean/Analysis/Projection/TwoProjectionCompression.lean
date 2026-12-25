@@ -264,7 +264,6 @@ private theorem friedrichs_anticommutator_reduced
     rw [← hev]
     exact (RCLike.re_le_norm _).trans (norm_inner_le_norm e v)
   have heSq : (1 - η) * (‖a‖ ^ 2 + ‖b‖ ^ 2) ≤ ‖e‖ ^ 2 := by
-    have hc : 0 ≤ 1 - η := sub_nonneg.mpr hηle
     have hQ : 0 ≤ ‖a‖ ^ 2 + ‖b‖ ^ 2 := add_nonneg (sq_nonneg _) (sq_nonneg _)
     have hvNorm : 0 ≤ ‖v‖ := norm_nonneg _
     by_cases hv0 : ‖v‖ = 0

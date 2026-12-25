@@ -102,7 +102,6 @@ theorem IsFeasibleFilter.of_common_basis {f a : ℝ} (hf : 0 < f) (ha : 0 < a)
     (hKW : K = W * diagonal (fun i ↦ (k i : ℂ)) * Wᴴ) :
     ∃ x : m → ℝ, (∀ i, f ≤ x i) ∧ ∑ i, x i = 1 ∧ ∀ i, k i = x i ^ (a / 2) := by
   obtain ⟨U, y, hU, hy, hs, hKU⟩ := hK
-  have hW' := unitary_mul_conjTranspose hW
   have hU' := unitary_mul_conjTranspose hU
   have hypos : ∀ i, 0 < y i := fun i ↦ hf.trans_le (hy i)
   -- every `k i` is some `y j ^ (a/2)`

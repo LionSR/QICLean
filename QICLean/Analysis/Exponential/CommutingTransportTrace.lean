@@ -127,7 +127,7 @@ private theorem norm_compression_transport_sub_le {V : Matrix n p ℂ} (hV : V�
   have hAR' : (A + R).IsHermitian := hA.add hR
   obtain ⟨Q', hQ', hQQ', hint, -⟩ := exists_commuting_approximation hV hAR' hκ
   set D := A' - A with hD
-  set q := Vᴴ * (A + R) * V with hq
+  set q := Vᴴ * (A + R) * V
   set d := Vᴴ * D * V with hd
   have hcomp {X : Matrix n n ℂ} (hX : X.IsHermitian) : (Vᴴ * X * V).IsHermitian :=
     isHermitian_conjTranspose_mul_mul V hX
@@ -292,7 +292,7 @@ private theorem norm_trace_compression_sub_le {V : Matrix n p ℂ} (hV : Vᴴ * 
     ‖(Vᴴ * K * V).trace - (Vᴴ * K' * V).trace‖ ≤
       Fintype.card p * (εU + (2 * M * ν + M * ν ^ 2)) := by
   set u := Vᴴ * U * V with hu
-  set k := Vᴴ * K * V with hk
+  set k := Vᴴ * K * V
   have hM : 0 ≤ M := (norm_nonneg _).trans hK
   have hν0 : 0 ≤ ν := (norm_nonneg _).trans hν
   have hUn := CStarRing.norm_le_one_of_mem_unitary hU
@@ -455,8 +455,8 @@ private theorem norm_compression_two_pi_sub_le {V : Matrix n p ℂ} (hV : Vᴴ *
     simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
   have hU1' : ‖Uᴴ‖ ≤ 1 := by rwa [l2_opNorm_conjTranspose]
   have hX1' : ‖Xᴴ‖ ≤ 1 := by rwa [l2_opNorm_conjTranspose]
-  set u := Vᴴ * U * V with hu
-  set x := Vᴴ * X * V with hx
+  set u := Vᴴ * U * V
+  set x := Vᴴ * X * V
   have hu1 : ‖u‖ ≤ 1 := (l2_opNorm_isometricCompression_le _ hV U).trans hU1
   have hx1 : ‖xᴴ‖ ≤ 1 := by
     rw [l2_opNorm_conjTranspose]
@@ -568,7 +568,7 @@ private theorem error_le {M εT εc εU ν κ ζ s μ₁ μ₂ d : ℝ} (hM : 0 
     have : √2 ≤ 1.5 := by rw [Real.sqrt_le_left (by norm_num)]; norm_num
     gcongr
   have hz0 := Real.sqrt_nonneg ζ
-  set σ := εT + εc + εU + ν + κ + √ζ with hσdef
+  set σ := εT + εc + εU + ν + κ + √ζ
   have hσ0 : 0 ≤ σ := by positivity
   have h1 : s * εT ≤ 6.3 * εT := by gcongr
   have h2 : s * εU ≤ 6.3 * εU := by gcongr
@@ -641,10 +641,10 @@ theorem exists_int_norm_trace_transport_sub_le {𝓐 𝓑 : StarSubalgebra ℂ (
     simp [trace]
   have hp1 : (1 : ℝ) ≤ Fintype.card p := by exact_mod_cast Fintype.card_pos
   have hf1 : (1 : ℝ) ≤ (Fintype.card p)! := by exact_mod_cast Nat.factorial_pos _
-  set N : ℝ := (Fintype.card p)! * Fintype.card p with hN
+  set N : ℝ := (Fintype.card p)! * Fintype.card p
   have hpN : (Fintype.card p : ℝ) ≤ N := le_mul_of_one_le_left (by positivity) hf1
   have hN1 : 1 ≤ N := hp1.trans hpN
-  set σ : ℝ := εT + εc + εU + ν + κ + √ζ with hσdef
+  set σ : ℝ := εT + εc + εU + ν + κ + √ζ
   have hσ0 : 0 ≤ σ := by positivity
   rcases lt_or_ge 1 σ with hσ | hσ
   · refine ⟨round τ, ?_⟩

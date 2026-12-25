@@ -546,7 +546,6 @@ theorem Matrix.exists_slice_product_energy_le (M : Matrix α α ℂ)
       mu * (star v ⬝ᵥ v).re := by
     rw [hleft, hnorm, Finset.mul_sum]
     refine Finset.sum_le_sum fun b' _ ↦ ?_
-    have hχ : 0 ≤ ‖χ b'‖ ^ 2 := sq_nonneg _
     nlinarith only [hb]
   rw [hsplit, Complex.add_re]
   linarith

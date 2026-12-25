@@ -72,12 +72,12 @@ theorem norm_partialHamiltonian_sub_regionExpectation_le (G : SimpleGraph V) {F 
         regionExpectation Z ((U t)ᴴ * Ψ.partialHamiltonian P * U t)‖ ≤
       2 * ((Real.exp (2 * b * C * t) - 1) / C) *
         (b * F 0 * ∑ x ∈ N, ∑ y ∈ Zᶜ, F (G.edist x y)) := by
-  set E := (Real.exp (2 * b * C * t) - 1) / C with hE
+  set E := (Real.exp (2 * b * C * t) - 1) / C
   have hE0 : 0 ≤ E := by
     have := ht.1
     exact div_nonneg (sub_nonneg.mpr (Real.one_le_exp (by positivity))) hC.le
   have hβ0 (k : κ) : 0 ≤ β k := (norm_nonneg _).trans (hΨ k)
-  set g : V → ℝ := fun x ↦ ∑ y ∈ Zᶜ, F (G.edist x y) with hg
+  set g : V → ℝ := fun x ↦ ∑ y ∈ Zᶜ, F (G.edist x y)
   have hg0 (x : V) : 0 ≤ g x := Finset.sum_nonneg fun y _ ↦ hF.nonneg _
   have hsplit : (U t)ᴴ * Ψ.partialHamiltonian P * U t -
       regionExpectation Z ((U t)ᴴ * Ψ.partialHamiltonian P * U t) =

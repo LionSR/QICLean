@@ -127,7 +127,6 @@ private theorem eq_of_interval_min_card {I J : Finset (Fin N)}
   have hleJ : (J.min' hneJ).val ≤ (J.max' hneJ).val := J.min'_le _ (J.max'_mem hneJ)
   have hmax : I.max' hneI = J.max' hneJ := by
     apply Fin.ext
-    have hm := congrArg Fin.val hmin
     omega
   exact hIeq.trans ((congrArg₂ Icc hmin hmax).trans hJeq.symm)
 

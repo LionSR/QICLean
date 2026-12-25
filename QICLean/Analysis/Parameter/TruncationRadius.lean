@@ -49,7 +49,6 @@ noncomputable def truncationRadiusConstant (B C₀ c g : ℝ) : ℝ :=
 
 theorem truncationRadiusConstant_pos {B C₀ c g : ℝ} (hB : 0 ≤ B) (hC₀ : 0 ≤ C₀) (hc : 0 < c)
     (hg : 0 < g) : 0 < truncationRadiusConstant B C₀ c g := by
-  have hm : 0 < min 1 (g / 4) := lt_min one_pos (by positivity)
   unfold truncationRadiusConstant
   positivity
 

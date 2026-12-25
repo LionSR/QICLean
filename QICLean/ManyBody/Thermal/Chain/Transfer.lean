@@ -223,10 +223,10 @@ theorem exists_transfer (hD : ∀ j, ∏ v with pos v = j, Fintype.card (X v) �
   have hκ := cutTail_nonneg (J := J) hJ0
   have hC0 (n : ℕ) := windowBound_nonneg J D n
   set B := halfExp (Φ.betweenHam pos k (k + ℓ))
-  set E := halfExp (Φ.fromHam pos (k + ℓ)) with hEdef
-  set F := halfExp (Φ.fromHam pos k) with hFdef
+  set E := halfExp (Φ.fromHam pos (k + ℓ))
+  set F := halfExp (Φ.fromHam pos k)
   set u := cutBound J
-  set R := fromRegion pos (k + ℓ) with hR
+  set R := fromRegion pos (k + ℓ)
   let T : Matrix (Config X) (Config X) ℂ → Matrix (Config X) (Config X) ℂ :=
     fun G ↦ regionExpectation R (B * (U * G * Uᴴ) * Bᴴ)
   have hF : F = E * B * U := by rw [hE, hc.eq]

@@ -85,7 +85,6 @@ lemma viable_node_sample_overlap_lower {D s Q : ℕ} (hD : 2 ≤ D) (hs : 1 ≤ 
     (hQ0 : 0 < Q) (hQ : Q ≤ D ^ 12 * s ^ 6) {delta : ℝ} (hdelta : delta ≤ 1 / 4) :
     3 / (32 * ((D : ℝ) ^ 12 * (s : ℝ) ^ 5)) ≤
       (1 - delta) * (min s Q : ℕ) / (8 * Q) := by
-  have hD0 : (0 : ℝ) < D := by exact_mod_cast (by omega : 0 < D)
   have hs0 : (0 : ℝ) < s := by exact_mod_cast (by omega : 0 < s)
   have hQ0R : (0 : ℝ) < Q := by exact_mod_cast hQ0
   let A : ℝ := (D : ℝ) ^ 12 * (s : ℝ) ^ 5

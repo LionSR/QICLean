@@ -63,7 +63,6 @@ theorem pow_mul_exp_neg_le {δ l : ℝ} (hδ : 0 < δ) (hl : 0 ≤ l) (p : ℕ) 
   rcases Nat.eq_zero_or_pos p with rfl | hp
   · simp only [pow_zero, one_mul, exp_le_one_iff, Left.neg_nonpos_iff]
     positivity
-  have hp' : (0 : ℝ) < p := by exact_mod_cast hp
   set x := δ * l / p with hxdef
   have hx0 : 0 ≤ x := by positivity
   have hl' : l = (p / δ) * x := by rw [hxdef]; field_simp
@@ -126,7 +125,6 @@ noncomputable def shellSumConst (γ : ℝ) (k : ℕ) : ℝ :=
 theorem shellSumConst_nonneg {γ : ℝ} (hγ : 0 < γ) (k : ℕ) : 0 ≤ shellSumConst γ k := by
   have h1 : Real.exp (-(γ / 2)) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
   unfold shellSumConst
-  have : 0 < 1 - Real.exp (-(γ / 2)) := by linarith
   positivity
 
 /-- **Shell sum at rate `γ`.** For every finite set `τ` of natural numbers,

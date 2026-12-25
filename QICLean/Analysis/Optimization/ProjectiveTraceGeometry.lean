@@ -101,7 +101,6 @@ theorem traceDistance_le_reciprocal_sub_upperRatio [DecidableEq n] {A B : Hermit
     change 0 ≤ (toMatrix n B - m • toMatrix n A).trace.re at htr
     simp only [Matrix.trace_sub, Matrix.trace_smul, htA, htB, Complex.sub_re, Complex.one_re,
       Complex.smul_re, smul_eq_mul, mul_one] at htr
-    have hm1 : m ≤ 1 := sub_nonneg.mp htr
     have hX := hA.isHermitian.sub hB.isHermitian
     let P := hX.posPartSupportProj
     have hP : P * (toMatrix n A - toMatrix n B) = (toMatrix n A - toMatrix n B)⁺ :=

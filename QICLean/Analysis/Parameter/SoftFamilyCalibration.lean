@@ -240,7 +240,6 @@ private theorem soft_family_log_bounds {q u : ℕ} (hq : 2 ≤ q) (hu : 1 ≤ u)
       push_cast
       ring
     rw [hlogD]
-    have hlog2 : 0 ≤ log (2 : ℝ) := log_nonneg (by norm_num)
     have hextend := mul_le_mul_of_nonneg_right (one_le_pow₀ hv (n := 8))
       (by positivity : 0 ≤ log 2 + 26 * log v)
     nlinarith only [hfirst, hextend]

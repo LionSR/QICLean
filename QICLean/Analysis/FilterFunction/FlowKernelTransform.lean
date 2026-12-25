@@ -50,7 +50,6 @@ private theorem integrable_mul_exp {f : ℝ → ℝ} (hf : Integrable f) (ω : �
 private theorem tendsto_spectralFlowKernel (hp : 1 ≤ p) (hδ : 0 < δ) {l : Filter ℝ}
     (hl : Tendsto (fun t : ℝ ↦ |t|) l atTop) : Tendsto (spectralFlowKernel p δ) l (𝓝 0) := by
   obtain ⟨C, c, -, hc, hle⟩ := exists_abs_spectralFlowKernel_le_exp hp hδ
-  have hpR : (0 : ℝ) < p := by exact_mod_cast hp
   have h1 : Tendsto (fun t : ℝ ↦ c * |t| ^ ((p : ℝ) / (p + 1))) l atTop :=
     ((tendsto_rpow_atTop (by positivity)).comp hl).const_mul_atTop hc
   have h2 := (Real.tendsto_exp_neg_atTop_nhds_zero.comp h1).const_mul C

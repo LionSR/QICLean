@@ -536,7 +536,6 @@ theorem exists_quasilocal_transformation {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (h�
   have hYloc (u : V) (r l : ℕ) :
       ‖Y u r - regionExpectation (graphNeighborhood G (graphBall G u r) l) (Y u r)‖ ≤
         J * (L + 1) * D r * E l := by
-    have hf1 := mul_nonneg hJ (hf0 r)
     refine norm_integral_sub_regionExpectation_le (continuousOn_conj_filterIntegral hp hδ
       (fun s _ ↦ hHh s) continuous_pertPath.continuousOn continuousOn_const hUc) fun s hs ↦ ?_
     refine (norm_conj_sub_regionExpectation_graphBall_le hΦ.card_sphere_le (hUu s hs) hE₃0

@@ -399,7 +399,6 @@ theorem IsChainSupport.subset_window_of_splits {X : Finset (Fin L)}
     X ⊆ interval L (a - R) (a + R) ∨ X ⊆ interval L (b - R) (b + R) := by
   obtain ⟨⟨v, hvX, hv⟩, ⟨w, hwX, hw⟩⟩ := hsplit
   rw [mem_interval] at hv hw
-  have hvw := hX.2 v hvX w hwX
   have hwv := hX.2 w hwX v hvX
   by_cases hwa : w.val < a
   · left

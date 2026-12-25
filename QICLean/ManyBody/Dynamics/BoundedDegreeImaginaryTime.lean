@@ -107,7 +107,6 @@ theorem exists_commutator_iterate_decomposition (Φ : Interaction X T) (s : Fins
   classical
   set H := ∑ i ∈ s, Φ.term i
   set R := ∑ i ∈ E, ‖Φ.term i‖
-  have hR : 0 ≤ R := Finset.sum_nonneg fun i _ ↦ norm_nonneg _
   induction m with
   | zero =>
     exact ⟨1, fun _ ↦ O, fun _ ↦ ∅, by simp, fun _ i hi hiE _ ↦ hE i hi hiE,

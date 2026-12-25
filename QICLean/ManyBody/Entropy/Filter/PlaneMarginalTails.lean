@@ -247,7 +247,6 @@ theorem PlaneInteraction.one_sub_rpow_le_typicalMass_regionState
   have hB : 1 ≤ ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.val) (fun _ ↦ q) A :=
     Entropy.one_le_cutLogBudget _ _
   have hR : 0 < Rr := Real.sqrt_pos.mpr (by
-    have : 0 ≤ J / Δ := div_nonneg hJ hΔ.le
     positivity)
   have hexp : 2 * Real.exp (Real.exp 1 / 2) *
       Real.exp (-(Entropy.concentrationWidth (J / Δ)

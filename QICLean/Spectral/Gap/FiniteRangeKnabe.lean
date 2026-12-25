@@ -345,7 +345,6 @@ theorem re_inner_sum_two_ge_sum_cyclicCrossTerms (h : ZMod N → E →ₗ[𝕜] 
     _ ≤ (∑ i : ZMod N, T i i) +
         (∑ e ∈ Finset.Ico 1 m, reInnerCyclicCrossTerms h e v +
           ∑ k ∈ Finset.Ico m (N - m + 1), F k) := by
-        have hle := hMidNonneg
         linarith
     _ = RCLike.re ⟪(∑ i, h i) v, (∑ i, h i) v⟫_𝕜 := by
         have hCrossSum : (∑ e ∈ Finset.Ico 1 m, reInnerCyclicCrossTerms h e v) =

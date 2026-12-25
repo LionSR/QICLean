@@ -416,7 +416,7 @@ private theorem exists_int_abs_sub_le_of_errors {M εT εc εU ν κ ζ δ x d :
   set s : ℝ := 2 * Real.pi with hs
   have hs0 : 0 ≤ s := by positivity
   have hrζ : 0 ≤ √ζ := Real.sqrt_nonneg ζ
-  set σ := εT + εc + εU + ν + κ + √ζ with hσ
+  set σ := εT + εc + εU + ν + κ + √ζ
   have hσ0 : 0 ≤ σ := by positivity
   have hMσ : 0 ≤ M * σ := by positivity
   rcases le_or_gt σ 1 with hσ1 | hσ1
@@ -537,7 +537,7 @@ theorem exists_int_norm_inner_transport_sub_le {𝓐 𝓑 : StarSubalgebra ℂ (
   have hP' (t : ℝ) (ht : |t| ≤ s) :
       ‖T (e (A' + Qm + B') t) Ω - Complex.exp (t * l * Complex.I) • Ω‖ ≤
         s * (εT + εU + εU) + (s * κ + 4 * ν) := by
-    set c := Complex.exp (t * l * Complex.I) with hcdef
+    set c := Complex.exp (t * l * Complex.I)
     have h1 : ‖T (e (A' + Qm + B') t) Ω - T (e (Uᴴ * (A + Qm + B) * U) t) Ω‖ ≤
         s * (εT + εU + εU) := by
       rw [← _root_.sub_apply, ← map_sub]

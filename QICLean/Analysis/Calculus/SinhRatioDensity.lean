@@ -152,7 +152,6 @@ theorem hasDerivAt_sinhRatioDensityPrimitive {s : ℝ} (hs : s ∈ Ioo (0 : ℝ)
     by_contra h; push Not at h
     exact absurd hpos (not_lt.mpr (div_nonpos_of_nonneg_of_nonpos hS.le h))
   rw [cosh_eq, exp_neg] at hden ⊢
-  have hq : 0 < 1 + ((exp (2 * π * u) + cos (2 * π * s)) / sin (2 * π * s)) ^ 2 := by positivity
   rw [div_eq_div_iff (by positivity) hden.ne']
   field_simp
   linarith [hsc, hE, sq_nonneg (exp (2 * π * u))]

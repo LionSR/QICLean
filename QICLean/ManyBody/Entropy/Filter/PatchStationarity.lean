@@ -407,12 +407,12 @@ theorem re_trace_variation_le_of_patch_min {D : Finset V}
               (-1 : ℝ) * x).trace.re := by
   set K := x + b •
       (1 : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
-      (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ) with hKdef
+      (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ)
   set r : ℝ := -a / 2 with hr
   have hr0 : r < 0 := by rw [hr]; linarith
   have hK : K.PosDef := hx.add_smul_one_posDef hb
-  set ψ := toEuclideanLin (liftProd outer * ManyBody.place D (K ^ r) * C) w with hψ
-  set ρ := ManyBody.regionState ψ D with hρ
+  set ψ := toEuclideanLin (liftProd outer * ManyBody.place D (K ^ r) * C) w
+  set ρ := ManyBody.regionState ψ D
   set h := y - x with hhdef
   have hh : h.IsHermitian := hy.isHermitian.sub hx.isHermitian
   have hxh : x * h = h * x := by rw [hhdef, Matrix.mul_sub, Matrix.sub_mul, hxy.eq]

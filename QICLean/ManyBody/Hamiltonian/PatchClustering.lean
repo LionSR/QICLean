@@ -302,7 +302,7 @@ private theorem norm_patch_entry_le {H P : Matrix n n ℂ} {w γ : ℝ}
   set A' := Wᴴ * A * W with hA'
   set B' := Wᴴ * B * W with hB'
   set K : ℝ := kernel (q / η ^ 2).toNNReal⁻¹ 0 * (C * v * Real.exp (v * T) +
-    (4 * ‖A‖ * ‖B‖ / T) * Real.exp (-T ^ 2 / (2 * ((q / η ^ 2).toNNReal : ℝ)))) with hK
+    (4 * ‖A‖ * ‖B‖ / T) * Real.exp (-T ^ 2 / (2 * ((q / η ^ 2).toNNReal : ℝ))))
   set c : ℝ → ℝ := gaussianNegativeFrequencyCutoff q η with hc
   have hlim : Filter.Tendsto (fun ε : ℝ ↦ ∑ i,
       (((kernel (q / η ^ 2).toNNReal⁻¹ 0 : ℂ) *
@@ -423,7 +423,7 @@ theorem IsLowEnergyPatch.norm_connected_le {H P : Matrix n n ℂ} {w γ : ℝ}
   set A' := Wᴴ * A * W with hA'
   set B' := Wᴴ * B * W with hB'
   set K : ℝ := kernel (q / η ^ 2).toNNReal⁻¹ 0 * (C * v * Real.exp (v * T) +
-    (4 * ‖A‖ * ‖B‖ / T) * Real.exp (-T ^ 2 / (2 * ((q / η ^ 2).toNNReal : ℝ)))) with hK
+    (4 * ‖A‖ * ‖B‖ / T) * Real.exp (-T ^ 2 / (2 * ((q / η ^ 2).toNNReal : ℝ))))
   have hK0 : 0 ≤ K := by
     have := kernel_nonneg (q / η ^ 2).toNNReal⁻¹ 0
     positivity

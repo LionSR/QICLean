@@ -458,7 +458,7 @@ theorem norm_gaussianFilteredTerm_sub_regionExpectation_le_graphNeighborhood
           Real.exp ((2 * vR * |b₀| * Real.exp (2 * R) + 1) * τ - l / 2) +
         2 * ‖W‖ * Real.exp (-(τ * ΔE) ^ 2 / (2 * q)) := by
   have hH : Φ.hamiltonian.IsHermitian := Interaction.isHermitian_hamiltonian hHerm
-  set v : ℝ := 2 * vR * |b₀| * Real.exp (2 * R) + 1 with hv_def
+  set v : ℝ := 2 * vR * |b₀| * Real.exp (2 * R) + 1
   set P : ℝ := (2 + 4 * |b₀| * Real.exp (2 * R)) * (S.card : ℝ) ^ 2 * ‖W‖ * Kg *
     (2 ^ kg * kg.factorial * Real.exp (1 / 2) / (1 - Real.exp (-(1 / 2)))) with hP_def
   have hden : 0 < 1 - Real.exp (-(1 / 2) : ℝ) :=

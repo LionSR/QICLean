@@ -49,7 +49,6 @@ private theorem exists_transfer_constants {u κ q θ K₀ : ℝ} (hu : 1 ≤ u) 
         (u ^ 4)⁻¹ / 2 ≤ (u ^ 4)⁻¹ * (1 - K * θ ^ n) - u ^ 2 * (2 * u * κ * θ ^ N *
           (u ^ 4 * q ^ (n + 1) + (u ^ 4 * q ^ (n + 1) + 1) * (K * θ ^ n)) +
             u ^ 2 * (K * θ ^ n)) := by
-  have hu0 : 0 < u := by linarith
   have h1 := tendsto_pow_atTop_nhds_zero_of_lt_one hθ.le hθ1
   have h2 := tendsto_pow_atTop_nhds_zero_of_lt_one (mul_nonneg hq hθ.le) hqθ
   have h3 : Tendsto (fun n : ℕ ↦ 4 * u ^ 3 * κ * (u ^ 4 * q * (q * θ) ^ n + θ ^ n)) atTop
@@ -353,7 +352,7 @@ private theorem exists_initial [Nonempty (Config X)] (h : Φ.IsLayered pos J D) 
   set E := halfExp (Φ.fromHam pos m) with hEdef
   set F := halfExp (Φ.fromHam pos 0)
   set u := cutBound J
-  set R := fromRegion pos m with hR
+  set R := fromRegion pos m
   have hQB : Q * B ∈ supportedOperators X (betweenRegion pos 0 m) := mul_mem hQ hBm
   have hQBE : Q * F = E * (Q * B) * U := by
     rw [hE, hc.eq, ← mul_assoc E Q,

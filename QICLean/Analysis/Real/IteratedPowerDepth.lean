@@ -195,7 +195,7 @@ theorem sum_pow_le_iterateGenerationCountConstant
   set K : ℝ := B ^ (C₁ + 1) with hK_def
   have hK : 0 < K := by positivity
   change _ ≤ max K p * _ ^ max K p
-  set x : ℝ := Real.log (S + Real.exp 1) with hx_def
+  set x : ℝ := Real.log (S + Real.exp 1)
   have hx1 : 1 ≤ x := one_le_log_add_exp_one hS.le
   have hx0 : 0 < x := by linarith
   have hsum : ∑ j ∈ Finset.range (m + 1), b ^ j ≤ B ^ (m + 1) := by

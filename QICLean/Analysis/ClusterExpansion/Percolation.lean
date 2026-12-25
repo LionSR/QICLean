@@ -99,7 +99,6 @@ private theorem pow_succ_add_mul_le {s a : ℝ} (hs : 0 ≤ s) (ha : 0 ≤ a) (m
   induction m with
   | zero => simp
   | succ m ih =>
-    have h1 : 0 ≤ s ^ m := pow_nonneg hs m
     have h2 : 0 ≤ a * a * s ^ m := by positivity
     calc s ^ (m + 1 + 1) + ((m + 1 : ℕ) + 1 : ℝ) * a * s ^ (m + 1)
         ≤ (s + a) * (s ^ (m + 1) + (m + 1) * a * s ^ m) := by
@@ -509,7 +508,7 @@ theorem exp_neg_floor_div_le {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) (hR0 : 0 < R)
     Real.exp (-(⌊lproj / (2 * R)⌋₊ / (Real.log r⁻¹)⁻¹)) ≤
       r⁻¹ * Real.exp (-(lproj / (2 * R / Real.log r⁻¹))) := by
   have hE : r⁻¹ = Real.exp (Real.log r⁻¹) := (Real.exp_log (inv_pos.2 hr0)).symm
-  set L := Real.log r⁻¹ with hL
+  set L := Real.log r⁻¹
   have hL0 : 0 < L := Real.log_pos ((one_lt_inv₀ hr0).2 hr1)
   have hfl := Nat.sub_one_lt_floor (lproj / (2 * R))
   calc Real.exp (-(⌊lproj / (2 * R)⌋₊ / L⁻¹)) ≤ Real.exp (L + -(lproj / (2 * R / L))) := by

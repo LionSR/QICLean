@@ -227,7 +227,6 @@ theorem interleaved_log_coefficient_bound_le
     10000000 * (K + 1) * (u ^ 3 / g + 5 * (1 / g) ^ (1 / 4 : ℝ) * u + 1) *
       (1 + KD + log (1 / g) + log (1 + 1 / gamma)) ≤
       70000000 * (K + 1) * (CK + 4) * U ^ 10 / g ^ 2 := by
-  have hCK4 : 0 ≤ CK + 4 := by linarith only [hCK]
   have hU0 : 0 ≤ U := by linarith only [hU]
   have hgamma : 0 < gamma := hg.trans_le hggamma
   have hgInv : 1 ≤ 1 / g := (le_div_iff₀ hg).mpr (by simpa using hg1)

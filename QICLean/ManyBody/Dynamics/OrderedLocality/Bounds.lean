@@ -543,10 +543,6 @@ theorem log_orderedNorm_pieceEvolution_le_linear
       rw [this]
       exact mul_le_mul_of_nonneg_left hstep_le (Nat.cast_nonneg _)
     have h4 : (boxBoundary A).card * v ≤ localityPrefactor D d r_H * (boxBoundary A).card * v := by
-      have hnn : 0 ≤ ((boxBoundary A).card : ℝ) * v := by
-        have hv_nn : 0 ≤ v := mul_nonneg (by linarith [one_le_localityVelocityFactor D d r_H])
-          (by nlinarith only [hJ, hβ])
-        positivity
       nlinarith only [hC_nn, hC0, h3]
     have := mul_le_mul_of_nonneg_right (h3.trans h4) ht
     linarith

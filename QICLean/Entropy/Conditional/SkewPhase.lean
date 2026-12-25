@@ -635,7 +635,7 @@ theorem conditionalSkew_le {θ : (P₀ × P₁) × ((X × U) × F) → ℂ} (hθ
   obtain ⟨⟨⟨p0, _⟩, ⟨⟨x0, _⟩, _⟩⟩⟩ := hne
   set d : ℝ := (Fintype.card (P₀ × X) : ℝ) with hd
   set ℓ := Real.log (Real.exp 1 * d) with hℓdef
-  set η := skewEta θ with hηdef
+  set η := skewEta θ
   set R := phaseRate (Fintype.card X) η with hRdef
   have hP0 : (1 : ℝ) ≤ Fintype.card P₀ := by exact_mod_cast Fintype.card_pos_iff.2 ⟨p0⟩
   have hX1 : (1 : ℝ) ≤ Fintype.card X := by exact_mod_cast Fintype.card_pos_iff.2 ⟨x0⟩
