@@ -37,8 +37,7 @@ theorem abs_traceNorm_sub_le (A B : Matrix m n ℂ) :
     rw [sub_add_cancel] at this
     linarith
   refine abs_le.mpr ⟨?_, h A B⟩
-  have hz : traceNorm (B - A) = traceNorm (A - B) := by
-    rw [← neg_sub A B, ← neg_one_smul ℂ, traceNorm_smul, norm_neg, norm_one, one_mul]
+  have hz : traceNorm (B - A) = traceNorm (A - B) := traceNorm_sub_comm B A
   linarith [h B A]
 
 /-- A coordinate bound obtained by expanding in matrix units. -/

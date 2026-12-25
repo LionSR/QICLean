@@ -7,6 +7,7 @@ module
 
 public import QICLean.Channel.Convexity.OperatorConvexJensen
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.Order.SuperoperatorResolvent
 import QICLean.Channel.Convexity.DividedDifferenceDerivative
 import QICLean.Channel.Convexity.OperatorMonotoneJensen
 import Aesop.Main
@@ -288,6 +289,48 @@ theorem IsOperatorConvexOn.comp_add_const {I J : Set ℝ} {f : ℝ → ℝ} {c :
     (spectrum_add_smul_one_subset hspecB hshift) t ht
 
 end ClosureProps
+
+section Resolvent
+
+private theorem posDef_add_const_smul_one {d : ℕ} {M : Matrix (Fin d) (Fin d) ℂ}
+    (hM : M.IsHermitian) {c : ℝ} (hpos : ∀ x ∈ spectrum ℝ M, 0 < x + c) :
+    (M + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ)).PosDef := by
+  have hH : (M + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ)).IsHermitian := by
+    rw [IsHermitian, conjTranspose_add, conjTranspose_smul, conjTranspose_one, Complex.star_def,
+      Complex.conj_ofReal, hM.eq]
+  rw [hH.posDef_iff_eigenvalues_pos]
+  intro i
+  have hmem : hH.eigenvalues i ∈ spectrum ℝ (M + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ)) :=
+    hH.eigenvalues_mem_spectrum_real i
+  have hspec := spectrum_add_smul_one_subset (A := M) (I := spectrum ℝ M) Set.Subset.rfl
+    (J := {y : ℝ | 0 < y}) (fun x hx ↦ hpos x hx)
+  exact hspec hmem
+
+private theorem cfc_neg_inv_add_eq {d : ℕ} {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.IsHermitian)
+    {c : ℝ} (hpos : ∀ x ∈ spectrum ℝ M, 0 < x + c) :
+    cfc (fun x : ℝ ↦ -(x + c)⁻¹) M = -(M + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ))⁻¹ := by
+  rw [cfc_neg (fun x : ℝ ↦ (x + c)⁻¹) M,
+    hM.cfc_inv_add_smul_one fun x hx ↦ (hpos x hx).ne']
+
+/-- The shifted negative reciprocal `x ↦ -(x + c)⁻¹` is operator monotone on any set `I ⊆ ℝ`
+where `x + c > 0`. -/
+theorem isOperatorMonotoneOn_neg_inv_add {I : Set ℝ} {c : ℝ}
+    (hc : ∀ x ∈ I, 0 < x + c) :
+    IsOperatorMonotoneOn I (fun x : ℝ ↦ -(x + c)⁻¹) := by
+  intro d A B hA hB hspA hspB hAB
+  have hApos : ∀ x ∈ spectrum ℝ A, 0 < x + c := fun x hx ↦ hc x (hspA hx)
+  have hBpos : ∀ x ∈ spectrum ℝ B, 0 < x + c := fun x hx ↦ hc x (hspB hx)
+  rw [cfc_neg_inv_add_eq hA hApos, cfc_neg_inv_add_eq hB hBpos]
+  have hle_shift : A + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) ≤
+      B + (c : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) := by
+    rw [Matrix.le_iff] at hAB ⊢
+    simpa [add_sub_add_right_eq_sub] using hAB
+  have hinv := PosDef.inv_le_inv_of_le (posDef_add_const_smul_one hA hApos)
+    (posDef_add_const_smul_one hB hBpos) hle_shift
+  rw [Matrix.le_iff] at hinv ⊢
+  simpa [sub_neg_eq_add, add_comm, sub_eq_add_neg] using hinv
+
+end Resolvent
 
 /-! ### Operator concavity of operator-monotone functions -/
 
