@@ -537,14 +537,6 @@ private lemma norm_trace_conjTranspose_mul_le_kyFanNorm (A B : Matrix (Fin d) (F
   set s : Fin d → ℝ := decreasingSort (singularValues A)
   set r : Fin d → ℝ := decreasingSort (singularValues Bᴴ)
   have hs (i) : 0 ≤ s i := singularValues_nonneg A _
-  have hr (i) : 0 ≤ r i := singularValues_nonneg Bᴴ _
-  have hanti : Antitone fun i ↦ s i * r i := fun i j hij ↦
-    mul_le_mul (antitone_decreasingSort _ hij) (antitone_decreasingSort _ hij) (hr j) (hs i)
-  have hmaj : VectorSubmajorized (singularValues (A * Bᴴ)) fun i ↦ s i * r i :=
-    vectorSubmajorized_of_prod_decreasingSort_le (singularValues_nonneg _)
-      (fun i ↦ mul_nonneg (hs i) (hr i)) fun m hm ↦ by
-        rw [decreasingSort_eq_self hanti]
-        exact prod_decreasingSort_singularValues_mul_le A Bᴴ hm
   have htr : (Aᴴ * B).trace = star (A * Bᴴ).trace := by
     rw [← trace_conjTranspose, conjTranspose_mul, conjTranspose_conjTranspose, trace_mul_comm]
   calc ‖(Aᴴ * B).trace‖ ≤ traceNorm (A * Bᴴ) := by
@@ -553,7 +545,9 @@ private lemma norm_trace_conjTranspose_mul_le_kyFanNorm (A B : Matrix (Fin d) (F
         rw [traceNorm_eq_sum_sqrt_eigenvalues]
         exact (Equiv.sum_comp (decreasingPerm _) (singularValues (A * Bᴴ))).symm
     _ ≤ ∑ i, s i * r i := by
-        simpa [vectorPrefix, decreasingSort_eq_self hanti] using hmaj d le_rfl
+        simpa [vectorPrefix, decreasingSort_eq_self
+          (antitone_decreasingSort_singularValues_mul A Bᴴ)] using
+            vectorSubmajorized_singularValues_mul A Bᴴ d le_rfl
     _ ≤ ∑ i, if i.val < k then s i else 0 := Finset.sum_le_sum fun i _ ↦ by
         split_ifs with hi
         · exact mul_le_of_le_one_right (hs i) ((singularValues_le_l2_opNorm _ _).trans hB_norm)

@@ -152,7 +152,7 @@
 \begin{proof}\leanok
     \uses{lem:singular_value_decomposition_diagonal}
     Expanding $\det\bigl((AB)_{\iota_I(r),\iota_J(s)}\bigr)$ by
-    multilinearity in the columns and grouping over $k$-tuples with distinct
+    multilinearity in the rows and grouping over $k$-tuples with distinct
     images in $\{0,\ldots,d-1\}$ via permutations of $\{0,\ldots,k-1\}$
     gives Cauchy--Binet. The identities for $I$, $A^\dagger$, unitaries, and
     diagonal matrices follow directly from determinant rules. Spectral
@@ -231,7 +231,8 @@
     \label{thm:horn_singular_values}
     \lean{Matrix.PosSemidef.decreasingSort_singularValues_eq_eigenvalues,
         Matrix.decreasingSort_singularValues_abs_rpow,
-        Matrix.prod_decreasingSort_singularValues_mul_le}
+        Matrix.prod_decreasingSort_singularValues_mul_le,
+        Matrix.vectorSubmajorized_singularValues_mul}
     \leanok
     \uses{def:singular_value_ky_fan_norm}
     For all $A,B\in M_d(\C)$ and $k\le d$,
@@ -239,16 +240,23 @@
         \prod_{i=0}^{k-1}s_i^\downarrow(AB)
         \le\prod_{i=0}^{k-1}s_i^\downarrow(A)\,s_i^\downarrow(B).
     \end{align*}
+    Consequently
+    $\sum_{i<k}s_i^\downarrow(AB)\le\sum_{i<k}s_i^\downarrow(A)\,s_i^\downarrow(B)$
+    for every $k\le d$.
     In addition, $s_i^\downarrow(P)=\lambda_i^\downarrow(P)$ for $P\ge 0$, and
     $s_i^\downarrow(|A|^r)=s_i^\downarrow(A)^r$ for $r>0$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:compound_matrix_properties, lem:decreasing_eigenvalues_properties}
+    \uses{thm:compound_matrix_properties, lem:decreasing_eigenvalues_properties,
+        thm:weak_log_majorization_dominance}
     By Theorem~\ref{thm:compound_matrix_properties}(1,4) and
     submultiplicativity of the operator norm,
     $\prod_{i<k}s_i^\downarrow(AB)=\|C_k(AB)\|_\infty
     =\|C_k(A)C_k(B)\|_\infty\le\|C_k(A)\|_\infty\|C_k(B)\|_\infty
-    =\prod_{i<k}s_i^\downarrow(A)s_i^\downarrow(B)$. For $P\ge 0$,
+    =\prod_{i<k}s_i^\downarrow(A)s_i^\downarrow(B)$. The numbers
+    $s_i^\downarrow(A)s_i^\downarrow(B)$ are decreasing in $i$, so
+    Theorem~\ref{thm:weak_log_majorization_dominance} gives the inequality
+    for sums. For $P\ge 0$,
     $P^\dagger P=P^2$ has eigenvalues $\lambda_i(P)^2$, so the singular
     values coincide with the eigenvalues; the power formula follows from the
     functional calculus on $|A|$.
@@ -273,19 +281,22 @@
     \uses{thm:horn_singular_values, thm:compound_matrix_properties,
         thm:weak_log_majorization_dominance, thm:ky_fan_dominance}
     If either factor on the right vanishes, then $A=0$ or $B=0$ and both
-    sides are~$0$. Otherwise normalize by $\alpha=\||A|^p\|^{1/p}>0$ and
-    $\beta=\||B|^q\|^{1/q}>0$. For every $k\le d$,
-    Theorem~\ref{thm:horn_singular_values} gives
-    $\prod_{i<k}s_i^\downarrow(AB/(\alpha\beta))
-    \le(\prod_{i<k}s_i^\downarrow(|A/\alpha|^p))^{1/p}
-    (\prod_{i<k}s_i^\downarrow(|B/\beta|^q))^{1/q}$,
-    so weak log-majorization and scalar Young's inequality yield
-    $\|AB/(\alpha\beta)\|_{(k)}\le\frac1p\||A/\alpha|^p\|_{(k)}
-    +\frac1q\||B/\beta|^q\|_{(k)}$.
-    Applying Theorem~\ref{thm:ky_fan_dominance} to the matrix
-    $\frac1p\operatorname{diag}(s^\downarrow(|A/\alpha|^p))
-    +\frac1q\operatorname{diag}(s^\downarrow(|B/\beta|^q))$ and the
-    triangle inequality gives $\|AB/(\alpha\beta)\|\le 1$. For the endpoint
+    sides are~$0$. Otherwise put $\alpha=\||A|^p\|^{1/p}>0$,
+    $\beta=\||B|^q\|^{1/q}>0$ and
+    \begin{align*}
+        z_i=\alpha\beta\left(\frac{s_i^\downarrow(A)^p}{p\,\alpha^p}
+        +\frac{s_i^\downarrow(B)^q}{q\,\beta^q}\right).
+    \end{align*}
+    By Theorem~\ref{thm:horn_singular_values} and scalar Young's inequality,
+    $\sum_{i<k}s_i^\downarrow(AB)
+    \le\sum_{i<k}s_i^\downarrow(A)\,s_i^\downarrow(B)\le\sum_{i<k}z_i$
+    for every $k\le d$, so
+    Theorem~\ref{thm:ky_fan_dominance} gives
+    $\|AB\|\le\|\operatorname{diag}(z)\|$. Since
+    $\|\operatorname{diag}(s^\downarrow(A)^p)\|=\||A|^p\|=\alpha^p$ and
+    $\|\operatorname{diag}(s^\downarrow(B)^q)\|=\||B|^q\|=\beta^q$, the
+    triangle inequality gives
+    $\|\operatorname{diag}(z)\|\le\alpha\beta(p^{-1}+q^{-1})=\alpha\beta$. For the endpoint
     $(1,\infty)$, Theorem~\ref{thm:compound_matrix_properties}(1,4) gives
     $\|C_k(AB)\|_\infty\le\|C_k(A)\|_\infty\|C_k(B)\|_\infty
     \le\|C_k(A)\|_\infty\|B\|_\infty^k=\|C_k(\|B\|_\infty A)\|_\infty$ for
@@ -413,34 +424,37 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:ky_fan_eigenvalue_variational, thm:ky_fan_dominance}
-    For the upper bound, for each $k\le d$ pick a $k$-element subset
-    $S\subseteq\{0,\ldots,d-1\}$ attaining
-    $\|A-B\|_{(k)}=\sum_{i\in S}|\lambda_i^\downarrow(A-B)|$ and partition
-    $S=S_1\sqcup S_2$ according to whether $\lambda_i^\downarrow(A-B)\ge 0$
-    or $<0$, with $|S_1|=p$, $|S_2|=q$, $p+q=k$. Then
-    $\|A-B\|_{(k)}\le\sum_{i<p}\lambda_i^\downarrow(A-B)
-    +\sum_{j<q}\lambda_j^\downarrow(B-A)$, which is bounded by
-    $\sum_{i<p}(\lambda_i^\downarrow(A)-\lambda_{d-1-i}^\downarrow(B))
-    +\sum_{j<q}(\lambda_j^\downarrow(B)-\lambda_{d-1-j}^\downarrow(A))$ via
-    Theorem~\ref{thm:ky_fan_eigenvalue_variational}; this sum is bounded by
-    the $k$-th Ky Fan norm of $E^\downarrow(A)-E^\uparrow(B)$. For the lower
-    bound, first prove Lidskii's perturbation inequality
+    Let $x,u\in\R^d$ satisfy
+    $\sum_{i\in T}x_i\le\sum_{i<|T|}u_i$ and
+    $\sum_{i\in T}(-x_i)\le\sum_{j<|T|}(-u_{d-1-j})$ for every
+    $T\subseteq\{0,\ldots,d-1\}$. Then the sum of the $k$ largest $|x_i|$ is
+    at most that of the $k$ largest $|u_i|$: split a set $S$ of $k$ indices
+    attaining the first sum according to the sign of $x_i$, into $p$ and $q$
+    indices with $p+q=k$; the two bounds involve the first $p$ and the last
+    $q$ entries of $u$, which are distinct.
+
+    For the upper bound take $x_i=\lambda_i^\downarrow(A-B)$ and
+    $u_i=\lambda_i^\downarrow(A)-\lambda_{d-1-i}^\downarrow(B)$. The first
+    hypothesis is the subadditivity in
+    Theorem~\ref{thm:ky_fan_eigenvalue_variational} for $A+(-B)$, and the
+    second is the first with $A$ and $B$ exchanged.
+
+    For the lower bound, first prove Lidskii's perturbation inequality
     $\sum_{i\in I}(\lambda_i^\downarrow(H+P)-\lambda_i^\downarrow(H))
-    \le\sum_{r<|I|}\lambda_r^\downarrow(P)$ for $P\ge 0$: when $|I|<d$,
+    \le\sum_{r<|I|}\lambda_r^\downarrow(P)$ for Hermitian $H$ and $P$. For
+    $|I|=d$ both sides are $\tr(P)$. When $|I|<d$,
     put $t=\lambda_{|I|}^\downarrow(P)$ and $R=\max(P-tI,0)\ge 0$, so that
     $P\le R+tI$ and $H\le H+R$; Weyl monotonicity gives
     $\lambda_i^\downarrow(H+P)-\lambda_i^\downarrow(H)
     \le(\lambda_i^\downarrow(H+R)-\lambda_i^\downarrow(H))+t$, and summing
     over $I$ and bounding the nonnegative sum over $I$ by the full trace
     $\operatorname{Re}\tr(R)+|I|t=\sum_{r<|I|}\lambda_r^\downarrow(P)$
-    proves the perturbation bound. Writing $A-B=P_+-P_-$ with $P_\pm\ge 0$
-    and putting $C=B+P_+=A+P_-$ gives
-    $\sum_{i\in I}|\lambda_i^\downarrow(A)-\lambda_i^\downarrow(B)|
-    \le\sum_{i\in I_+}(\lambda_i^\downarrow(C)-\lambda_i^\downarrow(B))
-    +\sum_{i\in I_-}(\lambda_i^\downarrow(C)-\lambda_i^\downarrow(A))
-    \le\|P_+\|_{(|I_+|)}+\|P_-\|_{(|I_-|)}\le\|A-B\|_{(|I|)}$ when $I$ is
-    split into the indices where
-    $\lambda_i^\downarrow(A)\ge\lambda_i^\downarrow(B)$ and their complement.
+    proves the perturbation bound. Now take
+    $x_i=\lambda_i^\downarrow(A)-\lambda_i^\downarrow(B)$ and
+    $u_i=\lambda_i^\downarrow(A-B)$. The first hypothesis is the
+    perturbation bound for $A=B+(A-B)$, and the second is that for
+    $B=A+(B-A)$, because
+    $\lambda_j^\downarrow(B-A)=-\lambda_{d-1-j}^\downarrow(A-B)$.
     Ky Fan dominance (Theorem~\ref{thm:ky_fan_dominance}) concludes both
     bounds.
 \end{proof}
@@ -647,12 +661,10 @@
     This is \cite[Equation~(8.9)]{Wolf2012Quantum}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:horn_singular_values, thm:weak_log_majorization_dominance}
+    \uses{thm:horn_singular_values}
     The number $\tr[A^\dagger B]$ is the complex conjugate of
     $\tr[AB^\dagger]$, so its modulus is at most the sum of the singular
-    values of $AB^\dagger$. By the product inequality of
-    Theorem~\ref{thm:horn_singular_values} and the passage from products to
-    sums in Theorem~\ref{thm:weak_log_majorization_dominance},
+    values of $AB^\dagger$. By Theorem~\ref{thm:horn_singular_values},
     \begin{align*}
         \bigl|\tr[A^\dagger B]\bigr|\le\sum_{i=0}^{d-1}s_i^\downarrow(AB^\dagger)
         \le\sum_{i=0}^{d-1}s_i^\downarrow(A)\,s_i^\downarrow(B^\dagger).

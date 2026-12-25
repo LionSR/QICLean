@@ -446,6 +446,49 @@ private lemma sum_prefix_add_sum_suffix_le_abs (u : Fin d → ℝ) {p q : ℕ} (
     _ = vectorPrefix (decreasingSort (fun i ↦ |u i|)) (p + q) := by
         rw [Finset.card_union_of_disjoint hdisj, hcard₁, hcard₂]
 
+private lemma decreasingSort_eigenvalues_sub_swap {A B : Matrix (Fin d) (Fin d) ℂ}
+    (hA : A.IsHermitian) (hB : B.IsHermitian) (i : Fin d) :
+    decreasingSort (hB.sub hA).eigenvalues i = -decreasingSort (hA.sub hB).eigenvalues i.rev := by
+  rw [← decreasingSort_eigenvalues_neg (hA.sub hB)]
+  congr 2; abel
+
+/-- If the sum of `x` over every set `T` is at most the sum of the first `|T|` entries of `u`, and
+the sum of `-x` at most minus the sum of the last `|T|` entries, then `|x|` is weakly
+submajorized by `|u|`. -/
+private lemma vectorPrefix_abs_le_of_sum_le (x u : Fin d → ℝ)
+    (hpos : ∀ T : Finset (Fin d),
+      ∑ i ∈ T, x i ≤ ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.val < T.card), u i)
+    (hneg : ∀ T : Finset (Fin d),
+      ∑ i ∈ T, -x i ≤ ∑ j ∈ Finset.univ.filter (fun j : Fin d ↦ j.val < T.card), -u j.rev)
+    {k : ℕ} (hk : k ≤ d) :
+    vectorPrefix (decreasingSort fun i ↦ |x i|) k ≤
+      vectorPrefix (decreasingSort fun i ↦ |u i|) k := by
+  obtain ⟨S, hS, hsum⟩ := exists_subset_sum_eq_vectorPrefix_abs x hk
+  have hcard : (S.filter fun i ↦ 0 ≤ x i).card + (S.filter fun i ↦ ¬0 ≤ x i).card = k := by
+    rw [Finset.card_filter_add_card_filter_not, hS]
+  rw [hsum, ← Finset.sum_filter_add_sum_filter_not S fun i ↦ 0 ≤ x i,
+    Finset.sum_congr rfl fun i hi ↦ abs_of_nonneg (Finset.mem_filter.mp hi).2,
+    Finset.sum_congr rfl fun i hi ↦ abs_of_neg (lt_of_not_ge (Finset.mem_filter.mp hi).2)]
+  refine (add_le_add (hpos _) (hneg _)).trans ?_
+  rw [← hcard]
+  exact sum_prefix_add_sum_suffix_le_abs u (hcard.trans_le hk)
+
+private lemma sum_decreasingSort_eigenvalues_sub_le {A B : Matrix (Fin d) (Fin d) ℂ}
+    (hA : A.IsHermitian) (hB : B.IsHermitian) (T : Finset (Fin d)) :
+    ∑ i ∈ T, decreasingSort (hA.sub hB).eigenvalues i ≤
+      ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.val < T.card),
+        (decreasingSort hA.eigenvalues i - decreasingSort hB.eigenvalues i.rev) := by
+  have h := sum_le_vectorPrefix_decreasingSort (decreasingSort (hA.sub hB).eigenvalues) T
+  rw [decreasingSort_eq_self (antitone_decreasingSort _),
+    (hA.sub hB).decreasingSort_eigenvalues_eq_of_charpoly (hA.add hB.neg)
+      (by rw [sub_eq_add_neg])] at h
+  rw [(hA.sub hB).decreasingSort_eigenvalues_eq_of_charpoly (hA.add hB.neg)
+    (by rw [sub_eq_add_neg])]
+  refine (h.trans (hA.vectorPrefix_decreasingSort_eigenvalues_add_le hB.neg
+    (by simpa using Finset.card_le_univ T))).trans_eq ?_
+  simp only [vectorPrefix, ← Finset.sum_add_distrib, decreasingSort_eigenvalues_neg hB,
+    sub_eq_add_neg]
+
 /-- **Lidskii's upper bound (Wolf Theorem 8.2(2), Equation (8.3)):**
 for Hermitian `A, B ∈ M_d(ℂ)` and every unitarily invariant norm `N`,
 `N (A - B) ≤ N (E↓(A) - E↑(B))`. -/
@@ -455,97 +498,24 @@ theorem IsUnitarilyInvariantNorm.sub_le_diagonal_decreasingSort_sub_increasingSo
     N (A - B) ≤
       N (diagonal (fun i : Fin d ↦ (decreasingSort hA.eigenvalues i : ℂ)) -
         diagonal (fun i : Fin d ↦ (decreasingSort hB.eigenvalues i.rev : ℂ))) := by
-  have hAB : (A - B).IsHermitian := hA.sub hB
-  set lamA := decreasingSort hA.eigenvalues
-  set lamB := decreasingSort hB.eigenvalues
-  set lamAB := decreasingSort hAB.eigenvalues
-  have hdiag_eq :
-      diagonal (fun i : Fin d ↦ (lamA i : ℂ)) - diagonal (fun i : Fin d ↦ (lamB i.rev : ℂ)) =
-      diagonal (fun i : Fin d ↦ ((lamA i - lamB i.rev : ℝ) : ℂ)) := by
-    ext i j; by_cases hij : i = j <;> simp [hij]
-  rw [hdiag_eq]
+  rw [diagonal_sub]
+  simp only [← Complex.ofReal_sub]
   refine hN.le_of_kyFanNorm_le fun k _ hk ↦ ?_
-  rw [kyFanNorm, decreasingSort_singularValues_of_isHermitian hAB, kyFanNorm_diagonal_real]
-  obtain ⟨S, hScard, hLHS⟩ := exists_subset_sum_eq_vectorPrefix_abs lamAB hk
-  rw [hLHS]
-  let S₁ : Finset (Fin d) := S.filter fun i ↦ 0 ≤ lamAB i
-  let S₂ : Finset (Fin d) := S.filter fun i ↦ ¬(0 ≤ lamAB i)
-  have hdisj : Disjoint S₁ S₂ := Finset.disjoint_filter.mpr fun _ _ h1 h2 ↦ h2 h1
-  have hunion : S₁ ∪ S₂ = S := Finset.filter_union_filter_not_eq _ S
-  have hcard : S₁.card + S₂.card = k := by
-    rw [← Finset.card_union_of_disjoint hdisj, hunion, hScard]
-  have hp_le : S₁.card ≤ d := by omega
-  have hq_le : S₂.card ≤ d := by omega
-  have hsum_split : ∑ i ∈ S, |lamAB i| =
-      (∑ i ∈ S₁, lamAB i) + (∑ i ∈ S₂, (-lamAB i)) := by
-    rw [← hunion, Finset.sum_union hdisj]
-    congr 1
-    · refine Finset.sum_congr rfl fun i hi ↦ abs_of_nonneg (Finset.mem_filter.mp hi).2
-    · refine Finset.sum_congr rfl fun i hi ↦
-        abs_of_neg (lt_of_not_ge (Finset.mem_filter.mp hi).2)
-  have hpart₁ : ∑ i ∈ S₁, lamAB i ≤
-      ∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.val < S₁.card), (lamA i - lamB i.rev) := by
-    have h1 := sum_le_vectorPrefix_decreasingSort lamAB (S := S₁)
-    rw [decreasingSort_eq_self (antitone_decreasingSort hAB.eigenvalues)] at h1
-    have h2 : vectorPrefix lamAB S₁.card ≤
-        vectorPrefix lamA S₁.card +
-          vectorPrefix (decreasingSort hB.neg.eigenvalues) S₁.card := by
-      have heq : lamAB = decreasingSort (hA.add hB.neg).eigenvalues :=
-        hAB.decreasingSort_eigenvalues_eq_of_charpoly (hA.add hB.neg) (by rw [sub_eq_add_neg])
-      rw [heq]
-      exact hA.vectorPrefix_decreasingSort_eigenvalues_add_le hB.neg hp_le
-    refine (h1.trans h2).trans_eq ?_
-    simp only [vectorPrefix, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [decreasingSort_eigenvalues_neg hB i, sub_eq_add_neg]
-  have hpart₂ : ∑ i ∈ S₂, (-lamAB i) ≤
-      ∑ j ∈ Finset.univ.filter (fun j : Fin d ↦ j.val < S₂.card), (-(lamA j.rev - lamB j)) := by
-    have h1 := sum_le_vectorPrefix_decreasingSort (fun i ↦ -lamAB i) (S := S₂)
-    have hsort : decreasingSort (fun i ↦ -lamAB i) =
-        decreasingSort hAB.neg.eigenvalues := by
-      have hcomp : (fun i : Fin d ↦ -lamAB i) =
-          decreasingSort hAB.neg.eigenvalues ∘ Fin.revPerm := by
-        ext i; simp [lamAB, decreasingSort_eigenvalues_neg hAB]
-      rw [hcomp, decreasingSort_comp_perm,
-        decreasingSort_eq_self (antitone_decreasingSort hAB.neg.eigenvalues)]
-    rw [hsort] at h1
-    have h2 : vectorPrefix (decreasingSort hAB.neg.eigenvalues) S₂.card ≤
-        vectorPrefix lamB S₂.card +
-          vectorPrefix (decreasingSort hA.neg.eigenvalues) S₂.card := by
-      have heq : decreasingSort hAB.neg.eigenvalues =
-          decreasingSort (hB.add hA.neg).eigenvalues := by
-        congr 2; abel
-      rw [heq]
-      exact hB.vectorPrefix_decreasingSort_eigenvalues_add_le hA.neg hq_le
-    refine (h1.trans h2).trans_eq ?_
-    simp only [vectorPrefix, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [decreasingSort_eigenvalues_neg hA j]; ring
-  calc ∑ i ∈ S, |lamAB i|
-      = (∑ i ∈ S₁, lamAB i) + (∑ i ∈ S₂, (-lamAB i)) := hsum_split
-    _ ≤ (∑ i ∈ Finset.univ.filter (fun i : Fin d ↦ i.val < S₁.card), (lamA i - lamB i.rev)) +
-        (∑ j ∈ Finset.univ.filter (fun j : Fin d ↦ j.val < S₂.card),
-          (-(lamA j.rev - lamB j.rev.rev))) := by
-        have hpart₂' : ∑ i ∈ S₂, (-lamAB i) ≤
-            ∑ j ∈ Finset.univ.filter (fun j : Fin d ↦ j.val < S₂.card),
-              (-(lamA j.rev - lamB j.rev.rev)) := by
-          simpa only [Fin.rev_rev] using hpart₂
-        exact add_le_add hpart₁ hpart₂'
-    _ ≤ vectorPrefix (decreasingSort (fun i ↦ |lamA i - lamB i.rev|))
-          (S₁.card + S₂.card) :=
-        sum_prefix_add_sum_suffix_le_abs (fun i ↦ lamA i - lamB i.rev) (by omega)
-    _ = vectorPrefix (decreasingSort (fun i ↦ |lamA i - lamB i.rev|)) k := by
-        rw [hcard]
+  rw [kyFanNorm, decreasingSort_singularValues_of_isHermitian (hA.sub hB),
+    kyFanNorm_diagonal_real]
+  refine vectorPrefix_abs_le_of_sum_le _ _ (sum_decreasingSort_eigenvalues_sub_le hA hB)
+    (fun T ↦ ?_) hk
+  have h := sum_decreasingSort_eigenvalues_sub_le hB hA (T.image Fin.rev)
+  simpa only [Finset.sum_image Fin.rev_injective.injOn, Finset.card_image_of_injective _
+    Fin.rev_injective, decreasingSort_eigenvalues_sub_swap hA hB, Fin.rev_rev, neg_sub] using h
 
-/-- **Lidskii's inequality for a positive semidefinite perturbation:** for Hermitian `H`,
-positive semidefinite `P`, and any subset `I ⊆ Fin d`,
+/-- **Lidskii's perturbation inequality:** for Hermitian `H`, `P` and any subset `I ⊆ Fin d`,
 `∑_{j ∈ I} (λ_j↓(H + P) - λ_j↓(H)) ≤ ∑_{r < |I|} λ_r↓(P)`. -/
-private theorem IsHermitian.sum_sub_decreasingSort_eigenvalues_le_vectorPrefix_of_posSemidef
-    {H P : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian) (hP : P.PosSemidef)
+private theorem IsHermitian.sum_sub_decreasingSort_eigenvalues_le_vectorPrefix
+    {H P : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian) (hP : P.IsHermitian)
     (I : Finset (Fin d)) :
-    ∑ j ∈ I, (decreasingSort (hH.add hP.isHermitian).eigenvalues j -
-        decreasingSort hH.eigenvalues j) ≤
-      vectorPrefix (decreasingSort hP.isHermitian.eigenvalues) I.card := by
+    ∑ j ∈ I, (decreasingSort (hH.add hP).eigenvalues j - decreasingSort hH.eigenvalues j) ≤
+      vectorPrefix (decreasingSort hP.eigenvalues) I.card := by
   have htr_sum (M : Matrix (Fin d) (Fin d) ℂ) (hM : M.IsHermitian) :
       ∑ j : Fin d, decreasingSort hM.eigenvalues j = M.trace.re := by
     have h1 := congrArg Complex.re hM.trace_eq_sum_eigenvalues
@@ -555,13 +525,13 @@ private theorem IsHermitian.sum_sub_decreasingSort_eigenvalues_le_vectorPrefix_o
   by_cases hId : I.card = d
   · have hIuniv : I = Finset.univ := Finset.eq_univ_of_card I (by simpa using hId)
     subst hIuniv
-    rw [Finset.sum_sub_distrib, htr_sum _ (hH.add hP.isHermitian), htr_sum _ hH,
+    rw [Finset.sum_sub_distrib, htr_sum _ (hH.add hP), htr_sum _ hH,
       Matrix.trace_add, Complex.add_re, add_sub_cancel_left]
     simp only [vectorPrefix, Finset.card_univ, Fintype.card_fin]
-    rw [Finset.filter_true_of_mem fun i _ ↦ i.isLt, htr_sum _ hP.isHermitian]
+    rw [Finset.filter_true_of_mem fun i _ ↦ i.isLt, htr_sum _ hP]
   · have hIlt : I.card < d := lt_of_le_of_ne (by simpa using Finset.card_le_univ I) hId
     set p : ℕ := I.card
-    set t : ℝ := decreasingSort hP.isHermitian.eigenvalues ⟨p, hIlt⟩
+    set t : ℝ := decreasingSort hP.eigenvalues ⟨p, hIlt⟩
     let R : Matrix (Fin d) (Fin d) ℂ := cfc (fun x : ℝ ↦ max (x - t) 0) P
     have hR : R.PosSemidef :=
       nonneg_iff_posSemidef.mp (cfc_nonneg fun x _ ↦ le_max_right _ _)
@@ -569,9 +539,9 @@ private theorem IsHermitian.sum_sub_decreasingSort_eigenvalues_le_vectorPrefix_o
       have h1 : R + algebraMap ℝ (Matrix (Fin d) (Fin d) ℂ) t =
           cfc (fun x : ℝ ↦ max (x - t) 0 + t) P := by
         rw [cfc_add_const t (fun x : ℝ ↦ max (x - t) 0) P
-          (P.finite_real_spectrum.continuousOn _) hP.isHermitian.isSelfAdjoint]
+          (P.finite_real_spectrum.continuousOn _) hP.isSelfAdjoint]
       have h2 : P = cfc (fun x : ℝ ↦ x) P :=
-        (_root_.cfc_id ℝ P hP.isHermitian.isSelfAdjoint).symm
+        (_root_.cfc_id ℝ P hP.isSelfAdjoint).symm
       rw [h1]
       conv_lhs => rw [h2]
       exact cfc_mono (hf := P.finite_real_spectrum.continuousOn _)
@@ -583,10 +553,10 @@ private theorem IsHermitian.sum_sub_decreasingSort_eigenvalues_le_vectorPrefix_o
     have hHR_ge : H ≤ H + R := by
       simpa using add_le_add (le_refl H) (nonneg_iff_posSemidef.mpr hR)
     have hstep1 : ∀ j : Fin d,
-        decreasingSort (hH.add hP.isHermitian).eigenvalues j ≤
+        decreasingSort (hH.add hP).eigenvalues j ≤
           decreasingSort (hH.add hR.isHermitian).eigenvalues j + t := by
       intro j
-      have h1 := IsHermitian.decreasingSort_eigenvalues_mono (hH.add hP.isHermitian)
+      have h1 := IsHermitian.decreasingSort_eigenvalues_mono (hH.add hP)
         ((hH.add hR.isHermitian).add ((IsSelfAdjoint.all t).algebraMap _).isHermitian) hHP_le j
       rwa [(hH.add hR.isHermitian).decreasingSort_eigenvalues_add_algebraMap t j] at h1
     have hstep2 : ∀ j : Fin d,
@@ -595,39 +565,39 @@ private theorem IsHermitian.sum_sub_decreasingSort_eigenvalues_le_vectorPrefix_o
       sub_nonneg.mpr (IsHermitian.decreasingSort_eigenvalues_mono hH (hH.add hR.isHermitian)
         hHR_ge j)
     have hR_tr : R.trace.re =
-        vectorPrefix (decreasingSort hP.isHermitian.eigenvalues) p - (p : ℝ) * t := by
+        vectorPrefix (decreasingSort hP.eigenvalues) p - (p : ℝ) * t := by
       have hR_eig : ∀ j : Fin d, decreasingSort hR.isHermitian.eigenvalues j =
-          max (decreasingSort hP.isHermitian.eigenvalues j - t) 0 := by
+          max (decreasingSort hP.eigenvalues j - t) 0 := by
         intro j
         have hmono : Monotone (fun x : ℝ ↦ max (x - t) 0) := fun a b hab ↦
           max_le_max_right 0 (sub_le_sub_right hab t)
-        simpa [R] using hP.isHermitian.decreasingSort_eigenvalues_cfc_monotone
+        simpa [R] using hP.decreasingSort_eigenvalues_cfc_monotone
           (fun x : ℝ ↦ max (x - t) 0) hmono j
       rw [← htr_sum R hR.isHermitian]
       simp_rw [hR_eig]
       let S : Finset (Fin d) := Finset.univ.filter fun j : Fin d ↦ j.val < p
       rw [← Finset.sum_add_sum_compl S]
-      have hS1 : ∑ j ∈ S, max (decreasingSort hP.isHermitian.eigenvalues j - t) 0 =
-          vectorPrefix (decreasingSort hP.isHermitian.eigenvalues) p -
+      have hS1 : ∑ j ∈ S, max (decreasingSort hP.eigenvalues j - t) 0 =
+          vectorPrefix (decreasingSort hP.eigenvalues) p -
             (p : ℝ) * t := by
         have hScard : (S.card : ℝ) = (p : ℝ) := by exact_mod_cast card_filter_lt hIlt.le
-        have hpos : ∀ j ∈ S, max (decreasingSort hP.isHermitian.eigenvalues j - t) 0 =
-            decreasingSort hP.isHermitian.eigenvalues j - t := fun j hj ↦ by
+        have hpos : ∀ j ∈ S, max (decreasingSort hP.eigenvalues j - t) 0 =
+            decreasingSort hP.eigenvalues j - t := fun j hj ↦ by
           simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hj
           exact max_eq_left (sub_nonneg.mpr
-            (antitone_decreasingSort hP.isHermitian.eigenvalues
+            (antitone_decreasingSort hP.eigenvalues
               (show j ≤ ⟨p, hIlt⟩ from hj.le)))
         rw [Finset.sum_congr rfl hpos, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul,
           hScard]
         rfl
-      have hS2 : ∑ j ∈ Sᶜ, max (decreasingSort hP.isHermitian.eigenvalues j - t) 0 = 0 := by
+      have hS2 : ∑ j ∈ Sᶜ, max (decreasingSort hP.eigenvalues j - t) 0 = 0 := by
         refine Finset.sum_eq_zero fun j hj ↦ ?_
         simp only [S, Finset.mem_compl, Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hj
         exact max_eq_right (sub_nonpos.mpr
-          (antitone_decreasingSort hP.isHermitian.eigenvalues
+          (antitone_decreasingSort hP.eigenvalues
             (show (⟨p, hIlt⟩ : Fin d) ≤ j from hj)))
       rw [hS1, hS2, add_zero]
-    calc ∑ j ∈ I, (decreasingSort (hH.add hP.isHermitian).eigenvalues j -
+    calc ∑ j ∈ I, (decreasingSort (hH.add hP).eigenvalues j -
             decreasingSort hH.eigenvalues j)
         ≤ ∑ j ∈ I, ((decreasingSort (hH.add hR.isHermitian).eigenvalues j -
               decreasingSort hH.eigenvalues j) + t) :=
@@ -643,7 +613,7 @@ private theorem IsHermitian.sum_sub_decreasingSort_eigenvalues_le_vectorPrefix_o
       _ = R.trace.re + (p : ℝ) * t := by
           rw [Finset.sum_sub_distrib, htr_sum _ (hH.add hR.isHermitian), htr_sum _ hH,
             Matrix.trace_add, Complex.add_re, add_sub_cancel_left]
-      _ = vectorPrefix (decreasingSort hP.isHermitian.eigenvalues) p := by
+      _ = vectorPrefix (decreasingSort hP.eigenvalues) p := by
           linarith [hR_tr]
 
 /-- **Lidskii's lower bound (Wolf Theorem 8.2(2), Equation (8.3)):**
@@ -655,142 +625,18 @@ theorem IsUnitarilyInvariantNorm.diagonal_sub_decreasingSort_le
     N (diagonal (fun i : Fin d ↦ (decreasingSort hA.eigenvalues i : ℂ)) -
         diagonal (fun i : Fin d ↦ (decreasingSort hB.eigenvalues i : ℂ))) ≤
       N (A - B) := by
-  have hAB : (A - B).IsHermitian := hA.sub hB
-  set lamA := decreasingSort hA.eigenvalues
-  set lamB := decreasingSort hB.eigenvalues
-  set lamAB := decreasingSort hAB.eigenvalues
-  have hdiag_eq :
-      diagonal (fun i : Fin d ↦ (lamA i : ℂ)) - diagonal (fun i : Fin d ↦ (lamB i : ℂ)) =
-      diagonal (fun i : Fin d ↦ ((lamA i - lamB i : ℝ) : ℂ)) := by
-    ext i j; by_cases hij : i = j <;> simp [hij]
-  rw [hdiag_eq]
-  let C : Matrix (Fin d) (Fin d) ℂ := A - B
-  let Cp : Matrix (Fin d) (Fin d) ℂ := cfc (fun x : ℝ ↦ max x 0) C
-  let Cm : Matrix (Fin d) (Fin d) ℂ := cfc (fun x : ℝ ↦ max (-x) 0) C
-  have hCp : Cp.PosSemidef := nonneg_iff_posSemidef.mp (cfc_nonneg fun x _ ↦ le_max_right x 0)
-  have hCm : Cm.PosSemidef := nonneg_iff_posSemidef.mp (cfc_nonneg fun x _ ↦ le_max_right (-x) 0)
-  have hC_split : Cp - Cm = C := by
-    have h1 : Cp - Cm = cfc (fun x : ℝ ↦ max x 0 - max (-x) 0) C :=
-      (cfc_sub (fun x : ℝ ↦ max x 0) (fun x : ℝ ↦ max (-x) 0) C
-        (C.finite_real_spectrum.continuousOn _) (C.finite_real_spectrum.continuousOn _)).symm
-    have h2 : cfc (fun x : ℝ ↦ max x 0 - max (-x) 0) C = cfc (fun x : ℝ ↦ x) C := by
-      refine cfc_congr fun x _ ↦ ?_
-      by_cases hx : 0 ≤ x
-      · rw [max_eq_left hx, max_eq_right (by linarith), sub_zero]
-      · rw [max_eq_right (by linarith), max_eq_left (by linarith), zero_sub, neg_neg]
-    rw [h1, h2, show (fun x : ℝ ↦ x) = id from rfl, _root_.cfc_id ℝ C hAB.isSelfAdjoint]
-  have hA_le : A ≤ B + Cp := by
-    rw [Matrix.le_iff]
-    have heq : B + Cp - A = Cm := by
-      have : Cp - Cm = A - B := hC_split
-      calc B + Cp - A = Cp - (A - B) := by abel
-        _ = Cp - (Cp - Cm) := by rw [this]
-        _ = Cm := by abel
-    rw [heq]; exact hCm
-  have hB_le : B ≤ A + Cm := by
-    rw [Matrix.le_iff]
-    have heq : A + Cm - B = Cp := by
-      have : Cp - Cm = A - B := hC_split
-      calc A + Cm - B = (A - B) + Cm := by abel
-        _ = (Cp - Cm) + Cm := by rw [this]
-        _ = Cp := by abel
-    rw [heq]; exact hCp
-  have hCp_eig : ∀ i : Fin d,
-      decreasingSort hCp.isHermitian.eigenvalues i = max (lamAB i) 0 := by
-    intro i
-    have hmono : Monotone (fun x : ℝ ↦ max x 0) := fun a b hab ↦ max_le_max_right 0 hab
-    simpa [Cp, C, lamAB] using hAB.decreasingSort_eigenvalues_cfc_monotone
-      (fun x : ℝ ↦ max x 0) hmono i
-  have hCm_eq_neg : Cm = cfc (fun x : ℝ ↦ max x 0) (-C) := by
-    have hcomp := cfc_comp' (fun x : ℝ ↦ max x 0) (fun x : ℝ ↦ -x) C
-      ((C.finite_real_spectrum.image _).continuousOn _)
-      (C.finite_real_spectrum.continuousOn _) hAB.isSelfAdjoint
-    have hneg_cfc : cfc (fun x : ℝ ↦ -x) C = -C := by
-      rw [cfc_neg (fun x : ℝ ↦ x) C, show (fun x : ℝ ↦ x) = id from rfl,
-        _root_.cfc_id ℝ C hAB.isSelfAdjoint]
-    simpa [Cm, hneg_cfc] using hcomp
-  have hCm_eig : ∀ i : Fin d,
-      decreasingSort hCm.isHermitian.eigenvalues i = max (-lamAB i.rev) 0 := by
-    intro i
-    have hmono : Monotone (fun x : ℝ ↦ max x 0) := fun a b hab ↦ max_le_max_right 0 hab
-    have h1 := hAB.neg.decreasingSort_eigenvalues_cfc_monotone (fun x : ℝ ↦ max x 0) hmono i
-    have h2 : decreasingSort hCm.isHermitian.eigenvalues i =
-        decreasingSort
-          (IsSelfAdjoint.cfc (f := fun x : ℝ ↦ max x 0) (a := -C)).isHermitian.eigenvalues i := by
-      congr 2
-    rw [h2, h1, decreasingSort_eigenvalues_neg hAB i]
+  have hsum {A B : Matrix (Fin d) (Fin d) ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian)
+      (T : Finset (Fin d)) :
+      ∑ i ∈ T, (decreasingSort hA.eigenvalues i - decreasingSort hB.eigenvalues i) ≤
+        vectorPrefix (decreasingSort (hA.sub hB).eigenvalues) T.card := by
+    rw [hA.decreasingSort_eigenvalues_eq_of_charpoly (hB.add (hA.sub hB))
+      (by rw [add_sub_cancel])]
+    exact hB.sum_sub_decreasingSort_eigenvalues_le_vectorPrefix (hA.sub hB) T
+  rw [diagonal_sub]
+  simp only [← Complex.ofReal_sub]
   refine hN.le_of_kyFanNorm_le fun k _ hk ↦ ?_
-  rw [kyFanNorm_diagonal_real, kyFanNorm, decreasingSort_singularValues_of_isHermitian hAB]
-  obtain ⟨S, hScard, hLHS⟩ := exists_subset_sum_eq_vectorPrefix_abs (fun i ↦ lamA i - lamB i) hk
-  rw [hLHS]
-  let S₁ : Finset (Fin d) := S.filter fun i ↦ 0 ≤ lamA i - lamB i
-  let S₂ : Finset (Fin d) := S.filter fun i ↦ ¬(0 ≤ lamA i - lamB i)
-  have hdisj : Disjoint S₁ S₂ := Finset.disjoint_filter.mpr fun _ _ h1 h2 ↦ h2 h1
-  have hunion : S₁ ∪ S₂ = S := Finset.filter_union_filter_not_eq _ S
-  have hcard : S₁.card + S₂.card = k := by
-    rw [← Finset.card_union_of_disjoint hdisj, hunion, hScard]
-  have hsum_split : ∑ i ∈ S, |lamA i - lamB i| =
-      (∑ i ∈ S₁, (lamA i - lamB i)) + (∑ i ∈ S₂, (lamB i - lamA i)) := by
-    rw [← hunion, Finset.sum_union hdisj]
-    congr 1
-    · refine Finset.sum_congr rfl fun i hi ↦ abs_of_nonneg (Finset.mem_filter.mp hi).2
-    · refine Finset.sum_congr rfl fun i hi ↦ by
-        rw [abs_of_neg (lt_of_not_ge (Finset.mem_filter.mp hi).2)]; ring
-  have hpart₁ : ∑ i ∈ S₁, (lamA i - lamB i) ≤
-      vectorPrefix (decreasingSort hCp.isHermitian.eigenvalues) S₁.card := by
-    calc ∑ i ∈ S₁, (lamA i - lamB i)
-        ≤ ∑ i ∈ S₁, (decreasingSort (hB.add hCp.isHermitian).eigenvalues i - lamB i) :=
-          Finset.sum_le_sum fun i _ ↦
-            sub_le_sub_right (IsHermitian.decreasingSort_eigenvalues_mono hA
-              (hB.add hCp.isHermitian) hA_le i) _
-      _ ≤ vectorPrefix (decreasingSort hCp.isHermitian.eigenvalues) S₁.card :=
-          hB.sum_sub_decreasingSort_eigenvalues_le_vectorPrefix_of_posSemidef hCp S₁
-  have hpart₂ : ∑ i ∈ S₂, (lamB i - lamA i) ≤
-      vectorPrefix (decreasingSort hCm.isHermitian.eigenvalues) S₂.card := by
-    calc ∑ i ∈ S₂, (lamB i - lamA i)
-        ≤ ∑ i ∈ S₂, (decreasingSort (hA.add hCm.isHermitian).eigenvalues i - lamA i) :=
-          Finset.sum_le_sum fun i _ ↦
-            sub_le_sub_right (IsHermitian.decreasingSort_eigenvalues_mono hB
-              (hA.add hCm.isHermitian) hB_le i) _
-      _ ≤ vectorPrefix (decreasingSort hCm.isHermitian.eigenvalues) S₂.card :=
-          hA.sum_sub_decreasingSort_eigenvalues_le_vectorPrefix_of_posSemidef hCm S₂
-  let T₁ : Finset (Fin d) := Finset.univ.filter fun i : Fin d ↦ i.val < S₁.card
-  let T₂ : Finset (Fin d) := (Finset.univ.filter fun j : Fin d ↦ j.val < S₂.card).image Fin.rev
-  have hTdisj : Disjoint T₁ T₂ := by
-    rw [Finset.disjoint_left]
-    intro i hi₁ hi₂
-    simp only [T₁, Finset.mem_filter, Finset.mem_univ, true_and] at hi₁
-    simp only [T₂, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and] at hi₂
-    obtain ⟨j, hj, rfl⟩ := hi₂
-    simp only [Fin.val_rev] at hi₁
-    omega
-  have hTcard₁ : T₁.card = S₁.card := card_filter_lt (by omega)
-  have hTcard₂ : T₂.card = S₂.card := by
-    rw [Finset.card_image_of_injective _ Fin.rev_injective]
-    exact card_filter_lt (by omega)
-  have hCp_le : vectorPrefix (decreasingSort hCp.isHermitian.eigenvalues) S₁.card ≤
-      ∑ i ∈ T₁, |lamAB i| := by
-    simp only [vectorPrefix, T₁]
-    refine Finset.sum_le_sum fun i _ ↦ ?_
-    rw [hCp_eig i]
-    exact max_le (le_abs_self _) (abs_nonneg _)
-  have hCm_le : vectorPrefix (decreasingSort hCm.isHermitian.eigenvalues) S₂.card ≤
-      ∑ i ∈ T₂, |lamAB i| := by
-    rw [Finset.sum_image fun a _ b _ h ↦ Fin.rev_injective h]
-    simp only [vectorPrefix]
-    refine Finset.sum_le_sum fun j _ ↦ ?_
-    rw [hCm_eig j]
-    exact max_le (neg_le_abs _) (abs_nonneg _)
-  calc ∑ i ∈ S, |lamA i - lamB i|
-      = (∑ i ∈ S₁, (lamA i - lamB i)) + (∑ i ∈ S₂, (lamB i - lamA i)) := hsum_split
-    _ ≤ vectorPrefix (decreasingSort hCp.isHermitian.eigenvalues) S₁.card +
-          vectorPrefix (decreasingSort hCm.isHermitian.eigenvalues) S₂.card :=
-        add_le_add hpart₁ hpart₂
-    _ ≤ (∑ i ∈ T₁, |lamAB i|) + (∑ i ∈ T₂, |lamAB i|) := add_le_add hCp_le hCm_le
-    _ = ∑ i ∈ T₁ ∪ T₂, |lamAB i| := (Finset.sum_union hTdisj).symm
-    _ ≤ vectorPrefix (decreasingSort (fun i ↦ |lamAB i|)) (T₁ ∪ T₂).card :=
-        sum_le_vectorPrefix_decreasingSort (fun i ↦ |lamAB i|) _
-    _ = vectorPrefix (decreasingSort (fun i ↦ |lamAB i|)) k := by
-        rw [Finset.card_union_of_disjoint hTdisj, hTcard₁, hTcard₂, hcard]
+  rw [kyFanNorm_diagonal_real, kyFanNorm, decreasingSort_singularValues_of_isHermitian (hA.sub hB)]
+  refine vectorPrefix_abs_le_of_sum_le _ _ (hsum hA hB) (fun T ↦ ?_) hk
+  simpa only [vectorPrefix, decreasingSort_eigenvalues_sub_swap hA hB, neg_sub] using hsum hB hA T
 
 end Matrix

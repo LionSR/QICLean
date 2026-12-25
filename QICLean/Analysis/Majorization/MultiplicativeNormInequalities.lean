@@ -172,6 +172,23 @@ theorem prod_decreasingSort_singularValues_mul_le (A B : Matrix (Fin d) (Fin d) 
     ← l2_opNorm_compoundMatrix A hk, ← l2_opNorm_compoundMatrix B hk, compoundMatrix_mul]
   exact norm_mul_le _ _
 
+/-- The products `sᵢ(A) sᵢ(B)` of the decreasing singular values are decreasing. -/
+theorem antitone_decreasingSort_singularValues_mul (A B : Matrix (Fin d) (Fin d) ℂ) :
+    Antitone fun i ↦
+      decreasingSort (singularValues A) i * decreasingSort (singularValues B) i := fun _ _ hij ↦
+  mul_le_mul (antitone_decreasingSort _ hij) (antitone_decreasingSort _ hij)
+    (singularValues_nonneg B _) (singularValues_nonneg A _)
+
+/-- Horn's inequality for sums: the singular values of `A * B` are weakly submajorized by the
+products `sᵢ(A) sᵢ(B)` of the decreasing singular values. -/
+theorem vectorSubmajorized_singularValues_mul (A B : Matrix (Fin d) (Fin d) ℂ) :
+    VectorSubmajorized (singularValues (A * B)) fun i ↦
+      decreasingSort (singularValues A) i * decreasingSort (singularValues B) i :=
+  vectorSubmajorized_of_prod_decreasingSort_le (singularValues_nonneg _)
+    (fun _ ↦ mul_nonneg (singularValues_nonneg A _) (singularValues_nonneg B _)) fun m hm ↦ by
+      rw [decreasingSort_eq_self (antitone_decreasingSort_singularValues_mul A B)]
+      exact prod_decreasingSort_singularValues_mul_le A B hm
+
 private lemma eq_zero_of_abs_rpow_eq_zero {A : Matrix (Fin d) (Fin d) ℂ}
     {p : ℝ} (hp : 0 < p) (hAp : CFC.abs A ^ p = 0) : A = 0 := by
   have hnorm : ‖CFC.abs A‖ ^ p = 0 := by
@@ -191,135 +208,81 @@ theorem IsUnitarilyInvariantNorm.mul_le_rpow_abs_mul_rpow_abs
     N (A * B) ≤ N (CFC.abs A ^ p) ^ p⁻¹ * N (CFC.abs B ^ q) ^ q⁻¹ := by
   have hp0 : 0 < p := by linarith
   have hq0 : 0 < q := by linarith
-  have hNA_nn : 0 ≤ N (CFC.abs A ^ p) := hN.nonneg _
-  have hNB_nn : 0 ≤ N (CFC.abs B ^ q) := hN.nonneg _
   have hN0 : N 0 = 0 := by simpa using hN.smul 0 0
+  have hrhs : 0 ≤ N (CFC.abs A ^ p) ^ p⁻¹ * N (CFC.abs B ^ q) ^ q⁻¹ :=
+    mul_nonneg (Real.rpow_nonneg (hN.nonneg _) _) (Real.rpow_nonneg (hN.nonneg _) _)
   by_cases hA0 : N (CFC.abs A ^ p) = 0
-  · have hAz : A = 0 := eq_zero_of_abs_rpow_eq_zero hp0 (hN.eq_zero _ hA0)
-    have hLHS0 : N (A * B) = 0 := by rw [hAz, Matrix.zero_mul, hN0]
-    rw [hLHS0]
-    exact mul_nonneg (Real.rpow_nonneg hNA_nn _) (Real.rpow_nonneg hNB_nn _)
+  · exact (by rw [eq_zero_of_abs_rpow_eq_zero hp0 (hN.eq_zero _ hA0), Matrix.zero_mul, hN0] :
+      N (A * B) = 0).trans_le hrhs
   by_cases hB0 : N (CFC.abs B ^ q) = 0
-  · have hBz : B = 0 := eq_zero_of_abs_rpow_eq_zero hq0 (hN.eq_zero _ hB0)
-    have hLHS0 : N (A * B) = 0 := by rw [hBz, Matrix.mul_zero, hN0]
-    rw [hLHS0]
-    exact mul_nonneg (Real.rpow_nonneg hNA_nn _) (Real.rpow_nonneg hNB_nn _)
-  have hNA_pos : 0 < N (CFC.abs A ^ p) := lt_of_le_of_ne hNA_nn (Ne.symm hA0)
-  have hNB_pos : 0 < N (CFC.abs B ^ q) := lt_of_le_of_ne hNB_nn (Ne.symm hB0)
+  · exact (by rw [eq_zero_of_abs_rpow_eq_zero hq0 (hN.eq_zero _ hB0), Matrix.mul_zero, hN0] :
+      N (A * B) = 0).trans_le hrhs
+  have hNA : 0 < N (CFC.abs A ^ p) := (hN.nonneg _).lt_of_ne' hA0
+  have hNB : 0 < N (CFC.abs B ^ q) := (hN.nonneg _).lt_of_ne' hB0
   set α : ℝ := N (CFC.abs A ^ p) ^ p⁻¹
   set β : ℝ := N (CFC.abs B ^ q) ^ q⁻¹
-  have hα_pos : 0 < α := Real.rpow_pos_of_pos hNA_pos _
-  have hβ_pos : 0 < β := Real.rpow_pos_of_pos hNB_pos _
-  let a : Fin d → ℝ := fun i ↦ decreasingSort (singularValues A) i / α
-  let b : Fin d → ℝ := fun i ↦ decreasingSort (singularValues B) i / β
-  let z : Fin d → ℝ := fun i ↦ a i ^ p / p + b i ^ q / q
-  have ha_nn : ∀ i, 0 ≤ a i := fun i ↦ div_nonneg (singularValues_nonneg A _) hα_pos.le
-  have hb_nn : ∀ i, 0 ≤ b i := fun i ↦ div_nonneg (singularValues_nonneg B _) hβ_pos.le
-  have hab_anti : Antitone (fun i ↦ a i * b i) := fun i j hij ↦
-    mul_le_mul (div_le_div_of_nonneg_right (antitone_decreasingSort _ hij) hα_pos.le)
-      (div_le_div_of_nonneg_right (antitone_decreasingSort _ hij) hβ_pos.le)
-      (hb_nn j) (ha_nn i)
-  have hz_anti : Antitone z := fun i j hij ↦
-    add_le_add
-      (div_le_div_of_nonneg_right
-        (Real.rpow_le_rpow (ha_nn j)
-          (div_le_div_of_nonneg_right (antitone_decreasingSort _ hij) hα_pos.le) hp0.le)
-        hp0.le)
-      (div_le_div_of_nonneg_right
-        (Real.rpow_le_rpow (hb_nn j)
-          (div_le_div_of_nonneg_right (antitone_decreasingSort _ hij) hβ_pos.le) hq0.le)
-        hq0.le)
-  have hsub_prod : VectorSubmajorized
-      (fun i ↦ singularValues (A * B) i / (α * β)) (fun i ↦ a i * b i) := by
-    refine vectorSubmajorized_of_prod_decreasingSort_le
-      (fun i ↦ div_nonneg (singularValues_nonneg (A * B) i) (mul_pos hα_pos hβ_pos).le)
-      (fun i ↦ mul_nonneg (ha_nn i) (hb_nn i)) fun k hk ↦ ?_
-    have hsort_div : decreasingSort (fun i ↦ singularValues (A * B) i / (α * β)) =
-        fun i ↦ decreasingSort (singularValues (A * B)) i / (α * β) := by
-      have hanti : Antitone (fun i ↦ decreasingSort (singularValues (A * B)) i / (α * β)) :=
-        fun i j hij ↦ div_le_div_of_nonneg_right (antitone_decreasingSort _ hij)
-          (mul_pos hα_pos hβ_pos).le
-      have hcomp : (fun i ↦ decreasingSort (singularValues (A * B)) i / (α * β)) =
-          (fun i ↦ singularValues (A * B) i / (α * β)) ∘
-            decreasingPerm (singularValues (A * B)) := rfl
-      rw [← decreasingSort_comp_perm _ (decreasingPerm (singularValues (A * B))),
-        ← hcomp, decreasingSort_eq_self hanti]
-    rw [hsort_div, decreasingSort_eq_self hab_anti]
-    simp only [a, b, div_mul_div_comm]
-    rw [Finset.prod_div_distrib, Finset.prod_div_distrib]
-    exact div_le_div_of_nonneg_right (prod_decreasingSort_singularValues_mul_le A B hk)
-      (Finset.prod_nonneg fun _ _ ↦ (mul_pos hα_pos hβ_pos).le)
-  have hsub_z : VectorSubmajorized
-      (fun i ↦ singularValues (A * B) i / (α * β)) z := by
-    intro k hk
-    refine (hsub_prod k hk).trans ?_
-    rw [decreasingSort_eq_self hab_anti, decreasingSort_eq_self hz_anti]
-    simp only [vectorPrefix]
-    refine Finset.sum_le_sum fun i _ ↦ ?_
-    exact Real.young_inequality_of_nonneg (ha_nn i) (hb_nn i)
+  have hα : 0 < α := Real.rpow_pos_of_pos hNA _
+  have hβ : 0 < β := Real.rpow_pos_of_pos hNB _
+  have hαp : α ^ p = N (CFC.abs A ^ p) := Real.rpow_inv_rpow hNA.le hp0.ne'
+  have hβq : β ^ q = N (CFC.abs B ^ q) := Real.rpow_inv_rpow hNB.le hq0.ne'
+  -- Young's inequality `sᵢ(A) sᵢ(B) ≤ a sᵢ(A) ^ p + b sᵢ(B) ^ q` for the scaled singular values.
+  let a : ℝ := α * β * (p⁻¹ * (α ^ p)⁻¹)
+  let b : ℝ := α * β * (q⁻¹ * (β ^ q)⁻¹)
+  have ha : 0 ≤ a := by positivity
+  have hb : 0 ≤ b := by positivity
+  let s : Fin d → ℝ := decreasingSort (singularValues A)
+  let r : Fin d → ℝ := decreasingSort (singularValues B)
+  have hs (i) : 0 ≤ s i := singularValues_nonneg A _
+  have hr (i) : 0 ≤ r i := singularValues_nonneg B _
+  let z : Fin d → ℝ := fun i ↦ a * s i ^ p + b * r i ^ q
+  have hyoung (i) : s i * r i ≤ z i := by
+    have h := Real.young_inequality_of_nonneg (div_nonneg (hs i) hα.le) (div_nonneg (hr i) hβ.le)
       (Real.holderConjugate_iff.mpr ⟨hp, hpq⟩)
-  have hN_le : N (diagonal fun i ↦ ((singularValues (A * B) i / (α * β) : ℝ) : ℂ)) ≤
-      N (diagonal fun i ↦ (z i : ℂ)) :=
-    hN.diagonal_le_of_vectorSubmajorized
-      (fun i ↦ div_nonneg (singularValues_nonneg (A * B) i) (mul_pos hα_pos hβ_pos).le) hsub_z
-  have hLHS : N (diagonal fun i ↦ ((singularValues (A * B) i / (α * β) : ℝ) : ℂ)) =
-      N (A * B) / (α * β) := by
-    have hdiag : diagonal (fun i ↦ ((singularValues (A * B) i / (α * β) : ℝ) : ℂ)) =
-        (((α * β)⁻¹ : ℝ) : ℂ) • diagonal (fun i ↦ (singularValues (A * B) i : ℂ)) := by
-      ext i j; by_cases hij : i = j <;> simp [hij, div_eq_inv_mul]
-    rw [hdiag, hN.smul, Complex.norm_real,
-      Real.norm_of_nonneg (inv_nonneg.mpr (mul_pos hα_pos hβ_pos).le),
-      ← hN.apply_eq_diagonal_singularValues (A * B), inv_mul_eq_div]
+    rw [Real.div_rpow (hs i) hα.le, Real.div_rpow (hr i) hβ.le, div_mul_div_comm,
+      div_le_iff₀ (mul_pos hα hβ)] at h
+    refine h.trans_eq ?_
+    simp only [z, a, b]
+    ring
+  have hz_anti : Antitone z := fun i j hij ↦ add_le_add
+    (mul_le_mul_of_nonneg_left
+      (Real.rpow_le_rpow (hs j) (antitone_decreasingSort _ hij) hp0.le) ha)
+    (mul_le_mul_of_nonneg_left
+      (Real.rpow_le_rpow (hr j) (antitone_decreasingSort _ hij) hq0.le) hb)
+  have hmaj : VectorSubmajorized (singularValues (A * B)) z := fun k hk ↦ by
+    refine (vectorSubmajorized_singularValues_mul A B k hk).trans ?_
+    rw [decreasingSort_eq_self (antitone_decreasingSort_singularValues_mul A B),
+      decreasingSort_eq_self hz_anti]
+    exact Finset.sum_le_sum fun i _ ↦ hyoung i
   have hdiag_pow (M : Matrix (Fin d) (Fin d) ℂ) {r : ℝ} (hr : 0 < r) :
       N (diagonal fun i ↦ ((decreasingSort (singularValues M) i ^ r : ℝ) : ℂ)) =
         N (CFC.abs M ^ r) := by
     rw [hN.apply_eq_diagonal_singularValues (CFC.abs M ^ r),
       ← hN.diagonal_comp_perm (singularValues (CFC.abs M ^ r))
         (decreasingPerm (singularValues (CFC.abs M ^ r)))]
-    congr 1; ext i j
-    by_cases hij : i = j
-    · subst hij
-      simp only [diagonal_apply_eq, Function.comp_apply]
-      have h1 := congrFun (decreasingSort_singularValues_abs_rpow M hr) i
-      change ((decreasingSort (singularValues M) i ^ r : ℝ) : ℂ) =
-        ((decreasingSort (singularValues (CFC.abs M ^ r)) i : ℝ) : ℂ)
-      rw [h1]
-    · simp [hij]
-  have hRHS : N (diagonal fun i ↦ (z i : ℂ)) ≤ 1 := by
-    have hsplit : diagonal (fun i ↦ (z i : ℂ)) =
-        ((p⁻¹ * α ^ (-p) : ℝ) : ℂ) •
-          diagonal (fun i ↦ ((decreasingSort (singularValues A) i ^ p : ℝ) : ℂ)) +
-        ((q⁻¹ * β ^ (-q) : ℝ) : ℂ) •
-          diagonal (fun i ↦ ((decreasingSort (singularValues B) i ^ q : ℝ) : ℂ)) := by
-      ext i j
-      by_cases hij : i = j
-      · subst hij
-        simp only [z, a, b, diagonal_apply_eq, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-        have hdsA : 0 ≤ decreasingSort (singularValues A) i := singularValues_nonneg A _
-        have hdsB : 0 ≤ decreasingSort (singularValues B) i := singularValues_nonneg B _
-        rw [Real.div_rpow hdsA hα_pos.le, Real.div_rpow hdsB hβ_pos.le,
-          Real.rpow_neg hα_pos.le, Real.rpow_neg hβ_pos.le]
-        push_cast; ring
-      · simp [hij]
-    rw [hsplit]
-    refine (hN.add_le _ _).trans ?_
-    rw [hN.smul, hN.smul, Complex.norm_real, Complex.norm_real,
-      Real.norm_of_nonneg (mul_nonneg (inv_nonneg.mpr hp0.le) (Real.rpow_nonneg hα_pos.le _)),
-      Real.norm_of_nonneg (mul_nonneg (inv_nonneg.mpr hq0.le) (Real.rpow_nonneg hβ_pos.le _)),
-      hdiag_pow A hp0, hdiag_pow B hq0]
-    have hαp : α ^ (-p) * N (CFC.abs A ^ p) = 1 := by
-      have h1 : α ^ (-p) = N (CFC.abs A ^ p) ^ (-1 : ℝ) := by
-        simp only [α, ← Real.rpow_mul hNA_pos.le]
-        congr 1; field_simp
-      rw [h1, Real.rpow_neg_one, inv_mul_cancel₀ hNA_pos.ne']
-    have hβq : β ^ (-q) * N (CFC.abs B ^ q) = 1 := by
-      have h1 : β ^ (-q) = N (CFC.abs B ^ q) ^ (-1 : ℝ) := by
-        simp only [β, ← Real.rpow_mul hNB_pos.le]
-        congr 1; field_simp
-      rw [h1, Real.rpow_neg_one, inv_mul_cancel₀ hNB_pos.ne']
-    rw [mul_assoc, hαp, mul_one, mul_assoc, hβq, mul_one, hpq]
-  rw [hLHS] at hN_le
-  exact (div_le_one (mul_pos hα_pos hβ_pos)).mp (hN_le.trans hRHS)
+    congr 2
+    funext i
+    exact congrArg Complex.ofReal (congrFun (decreasingSort_singularValues_abs_rpow M hr) i).symm
+  have hsplit : diagonal (fun i ↦ (z i : ℂ)) =
+      (a : ℂ) • diagonal (fun i ↦ ((s i ^ p : ℝ) : ℂ)) +
+        (b : ℂ) • diagonal (fun i ↦ ((r i ^ q : ℝ) : ℂ)) := by
+    rw [← diagonal_smul, ← diagonal_smul, diagonal_add]
+    congr 1; funext i; simp [z]
+  calc N (A * B) = N (diagonal fun i ↦ (singularValues (A * B) i : ℂ)) :=
+        hN.apply_eq_diagonal_singularValues _
+    _ ≤ N (diagonal fun i ↦ (z i : ℂ)) :=
+        hN.diagonal_le_of_vectorSubmajorized (singularValues_nonneg _) hmaj
+    _ ≤ a * α ^ p + b * β ^ q := by
+        rw [hsplit, hαp, hβq, ← hdiag_pow A hp0, ← hdiag_pow B hq0]
+        refine (hN.add_le _ _).trans_eq ?_
+        rw [hN.smul, hN.smul, Complex.norm_real, Complex.norm_real, Real.norm_of_nonneg ha,
+          Real.norm_of_nonneg hb]
+    _ = α * β := by
+        have h1 : α ^ p ≠ 0 := (Real.rpow_pos_of_pos hα p).ne'
+        have h2 : β ^ q ≠ 0 := (Real.rpow_pos_of_pos hβ q).ne'
+        calc _ = α * β * (p⁻¹ * ((α ^ p)⁻¹ * α ^ p) + q⁻¹ * ((β ^ q)⁻¹ * β ^ q)) := by
+              simp only [a, b]; ring
+          _ = α * β := by
+              rw [inv_mul_cancel₀ h1, inv_mul_cancel₀ h2, mul_one, mul_one, hpq, mul_one]
 
 /-- Endpoint (`p = 1, q = ∞`) of Wolf Theorem 8.2(1) (Equation (8.2)):
 `N (A * B) ≤ N (|A|) * ‖B‖` for every unitarily invariant norm `N`. -/
