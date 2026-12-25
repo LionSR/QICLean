@@ -1638,7 +1638,8 @@ $D$. This section places a matrix between two such systems.
     \label{lem:sites-regional-relabel}
     \lean{ManyBody.siteConfigurationEquiv, ManyBody.regionConfigurationEquiv,
         ManyBody.complementConfigurationEquiv, ManyBody.relabelVector,
-        ManyBody.norm_relabelVector, ManyBody.regionState_relabel,
+        ManyBody.norm_relabelVector, ManyBody.regionMatrix_relabel,
+        ManyBody.regionState_relabel,
         ManyBody.regionEntropy_relabel, ManyBody.siteConfigurationEquiv_symm_apply,
         ManyBody.reindex_siteConfigurationEquiv_mem_supportedOperators,
         ManyBody.reindex_siteConfigurationEquiv_regionExpectation}
@@ -1646,7 +1647,7 @@ $D$. This section places a matrix between two such systems.
     \uses{def:sites-regional-state, def:sites_supported, def:sites_region_expectation}
     A bijection of sites, together with bijections of their basis types,
     preserves vector norms. For corresponding regions, the regional matrices
-    are related by the induced basis permutation and have equal entropy.
+    of a matrix or of a vector are related by the induced basis permutation and have equal entropy.
     These statements hold for empty basis types and unnormalized vectors. The
     induced permutation carries $\mathcal A_D$ into $\mathcal A_{D'}$ and commutes
     with the region expectation: $P\,E_D(A)\,P^*=E_{D'}(PAP^*)$.

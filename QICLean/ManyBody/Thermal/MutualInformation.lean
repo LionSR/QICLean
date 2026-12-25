@@ -6,10 +6,13 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
+public import QICLean.ManyBody.Sites.RegionState
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Entropy.Conditional.ConditionalEntropy
 import QICLean.Entropy.MutualInformation.CorrelationBound
 import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
 import QICLean.ManyBody.Entropy.MixedRegionEntropy
+import QICLean.ManyBody.Entropy.RegionEntropy
 
 /-!
 # The mutual information of two regions in a mixed state
@@ -24,10 +27,14 @@ is lost bounds the mutual information itself: a finite correlation length implie
 * `ManyBody.stateMutualInformation`: the mutual information of two regions.
 * `ManyBody.norm_correlation_sq_le_stateMutualInformation`: the bound of correlations
   (arXiv:0704.3906, eq. `twopoint`).
+* `ManyBody.stateMutualInformation_eq_zero_iff`: it vanishes exactly in a product state.
 * `ManyBody.stateMutualInformation_union_le`: `I(A : B ∪ C) ≤ I(A : B) + 2 S(C)`.
 * `ManyBody.stateMutualInformation_le_four_mul_entropy`,
   `ManyBody.stateMutualInformation_le_card_mul_log`: the area law from a correlation length
   (arXiv:0704.3906, eq. `expt2area`).
+* `ManyBody.stateMutualInformation_eq_of_pure`,
+  `ManyBody.tendsto_stateMutualInformation_atTop_of_regionEntropy`: pure states with divergent
+  block entropy.
 
 ## References
 
@@ -120,6 +127,21 @@ theorem stateMutualInformation_nonneg (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1
     (hAB : Disjoint A B) : 0 ≤ stateMutualInformation ρ hρ.isHermitian A B :=
   sub_nonneg.mpr (regionMatrix_vonNeumannEntropy_union_le X hρ hρ1 A B hAB)
 
+/-- **The mutual information vanishes exactly in a product state** (arXiv:0704.3906, after eq.
+`MIdef`): for disjoint regions, `I(A : B) = 0` if and only if `ρ_{A ∪ B} = ρ_A ⊗ ρ_B`. -/
+theorem stateMutualInformation_eq_zero_iff (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) {A B : Finset V}
+    (hAB : Disjoint A B) :
+    stateMutualInformation ρ hρ.isHermitian A B = 0 ↔
+      (regionMatrix ρ (A ∪ B)).submatrix (regionUnionEquiv (β := X) hAB).symm
+          (regionUnionEquiv (β := X) hAB).symm = regionMatrix ρ A ⊗ₖ regionMatrix ρ B := by
+  rw [stateMutualInformation_eq_pairMatrix hρ hAB,
+    Matrix.mutualInformation_eq_zero_iff (pairMatrix_posSemidef hρ hAB)
+      ((trace_pairMatrix hAB).trans hρ1),
+    show Matrix.partialTraceRight (pairMatrix ρ hAB) = regionMatrix ρ A from
+      partialTraceRight_regionMatrix_union X ρ A B hAB,
+    show Matrix.partialTraceLeft (pairMatrix ρ hAB) = regionMatrix ρ B from
+      partialTraceLeft_regionMatrix_union X ρ A B hAB, pairMatrix]
+
 /-- **Correlations are bounded by the mutual information** (arXiv:0704.3906, eq. `twopoint`).
 For disjoint regions `A, B` and matrices `M_A`, `M_B` on them, the connected correlation
 `C = ⟨M_A M_B⟩ - ⟨M_A⟩ ⟨M_B⟩` satisfies `|C|² ≤ 2 ‖M_A‖² ‖M_B‖² I(A : B)`. -/
@@ -208,5 +230,49 @@ theorem stateMutualInformation_le_card_mul_log (hρ : ρ.PosSemidef) (hρ1 : ρ.
     stateMutualInformation ρ hρ.isHermitian A (B ∪ C) ≤ 4 * (C.card * Real.log d) := by
   linarith [stateMutualInformation_le_four_mul_entropy hρ hρ1 hAC hBC hhalf,
     regionEntropyOf_le_card_mul_log hρ hρ1 C hd]
+
+/-! ### Pure states -/
+
+/-- In a pure state the mutual information of a region `A` with the exterior `B` of a buffer `C` is
+`I(A : B) = S(A) + S(A ∪ C) - S(C)`, because complementary regions have the same entropy
+(arXiv:0704.3906, the paragraph on the block entropy at zero temperature). -/
+theorem stateMutualInformation_eq_of_pure (Ω : EuclideanSpace ℂ (Config X)) {A B C : Finset V}
+    (hC : (A ∪ B)ᶜ = C) (hB : (A ∪ C)ᶜ = B) :
+    stateMutualInformation (Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))
+        (Matrix.posSemidef_vecMulVec_self_star _).isHermitian A B =
+      regionEntropy Ω A + regionEntropy Ω (A ∪ C) - regionEntropy Ω C := by
+  rw [← regionEntropy_compl X Ω (A ∪ C), hB, ← hC, regionEntropy_compl X Ω (A ∪ B)]
+  rfl
+
+/-- **A divergent block entropy gives divergent mutual information at every separation**
+(arXiv:0704.3906, the paragraph on the block entropy at zero temperature). Take pure states `Ω_n` of
+finite systems, and buffers `C_n` of at most `c` sites of dimension at most `d` between regions
+`A_n` and their exteriors `B_n`. If `S(A_n)` tends to infinity, so does `I(A_n : B_n)`. -/
+theorem tendsto_stateMutualInformation_atTop_of_regionEntropy {V : ℕ → Type*}
+    [∀ n, Fintype (V n)] [∀ n, DecidableEq (V n)] {X : ∀ n, V n → Type*}
+    [∀ n v, Fintype (X n v)] [∀ n v, DecidableEq (X n v)]
+    (Ω : ∀ n, EuclideanSpace ℂ (Config (X n))) (hΩ : ∀ n, ‖Ω n‖ = 1) {A B C : ∀ n, Finset (V n)}
+    (hC : ∀ n, (A n ∪ B n)ᶜ = C n) (hB : ∀ n, (A n ∪ C n)ᶜ = B n)
+    {c d : ℕ} (hc : ∀ n, (C n).card ≤ c)
+    (hd : ∀ n, ∀ v ∈ C n, Fintype.card (X n v) ≤ d)
+    (hS : Filter.Tendsto (fun n ↦ regionEntropy (Ω n) (A n)) Filter.atTop Filter.atTop) :
+    Filter.Tendsto (fun n ↦ stateMutualInformation
+        (Matrix.vecMulVec (WithLp.ofLp (Ω n)) (star (WithLp.ofLp (Ω n))))
+        (Matrix.posSemidef_vecMulVec_self_star _).isHermitian (A n) (B n))
+      Filter.atTop Filter.atTop := by
+  refine Filter.tendsto_atTop_mono (fun n ↦ ?_) (Filter.tendsto_atTop_add_const_right _
+    (-(c * Real.log d)) hS)
+  have hρ1 : (Matrix.vecMulVec (WithLp.ofLp (Ω n)) (star (WithLp.ofLp (Ω n)))).trace = 1 := by
+    rw [Matrix.trace_vecMulVec_self_star, hΩ n, Complex.ofReal_one, one_pow]
+  have hSC : regionEntropy (Ω n) (C n) ≤ (C n).card * Real.log d :=
+    regionEntropyOf_le_card_mul_log (Matrix.posSemidef_vecMulVec_self_star (WithLp.ofLp (Ω n)))
+      hρ1 (C n) (hd n)
+  have hcard : ((C n).card : ℝ) * Real.log d ≤ c * Real.log d :=
+    mul_le_mul_of_nonneg_right (by exact_mod_cast hc n) (Real.log_natCast_nonneg d)
+  have h0 : 0 ≤ regionEntropy (Ω n) (A n ∪ C n) := by
+    refine vonNeumannEntropy_nonneg_of_posSemidef_trace_one (regionState_posSemidef _ (Ω n)) ?_
+    exact (trace_regionMatrix _ _ _).trans hρ1
+  rw [stateMutualInformation_eq_of_pure (Ω n) (hC n) (hB n)]
+  linarith
 
 end ManyBody

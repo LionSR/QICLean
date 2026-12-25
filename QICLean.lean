@@ -1961,6 +1961,7 @@ public import QICLean.ManyBody.Thermal.Chain.Mass
 public import QICLean.ManyBody.Thermal.Chain.OrderedProduct
 public import QICLean.ManyBody.Thermal.Chain.RegionTrace
 public import QICLean.ManyBody.Thermal.Chain.Transfer
+public import QICLean.ManyBody.Thermal.ClassicalMarkovField
 public import QICLean.ManyBody.Thermal.ClusterWeight
 public import QICLean.ManyBody.Thermal.Clustering
 public import QICLean.ManyBody.Thermal.CommutingClustering
@@ -1972,6 +1973,7 @@ public import QICLean.ManyBody.Thermal.Locality
 public import QICLean.ManyBody.Thermal.MutualInformation
 public import QICLean.ManyBody.Thermal.PerturbationFormula
 public import QICLean.ManyBody.Thermal.ProductApproximation
+public import QICLean.ManyBody.Thermal.RingEntropy
 public import QICLean.Probability.Concentration.IndependentCovariance
 public import QICLean.Probability.Concentration.MatrixBernstein
 public import QICLean.Probability.Concentration.MatrixBernsteinOneSided
