@@ -8,7 +8,7 @@ module
 public import QICLean.ManyBody.Hamiltonian.Motzkin.Words
 public import QICLean.ManyBody.Sites.RegionState
 public import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.ManyBody.Entropy.BlockedCutEntropy
+import QICLean.ManyBody.Sites.BlockedCutEntropy
 
 /-!
 # Half-chain entropy of the area-weighted Motzkin state

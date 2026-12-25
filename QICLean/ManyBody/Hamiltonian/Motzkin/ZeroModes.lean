@@ -89,6 +89,7 @@ theorem ampVector_apply {N : ℕ} (φ : (Fin N → E) → ℂ) (w : Fin N → Le
     ampVector N E φ (fun v ↦ (w v, e v)) = amp [] (List.ofFn w) * φ e :=
   rfl
 
+omit [DecidableEq E] in
 theorem ampVector_injective (N : ℕ) : Function.Injective (ampVector N E) := by
   intro φ φ' h
   funext e
@@ -96,7 +97,7 @@ theorem ampVector_injective (N : ℕ) : Function.Injective (ampVector N E) := by
     Ψ fun v ↦ (Letter.flat, e v)) h
   simpa [ampVector_apply (w := fun _ ↦ Letter.flat), List.ofFn_const, amp_replicate_flat] using h1
 
-variable {N : ℕ} {sgn : E → ℝ} {β : Fin (N - 1) → E → E → ℝ}
+variable {N : ℕ} {sgn : E → E → ℝ} {β : Fin (N - 1) → E → E → ℝ}
 
 /-- A Motzkin amplitude times a function of the labels is a zero mode as soon as the function is
 supported on labels with vanishing coupling energy. -/
@@ -121,7 +122,7 @@ theorem ampVector_mem_groundSpace {φ : (Fin N → E) → ℂ}
 two-coloured Motzkin word and a qubit on which the Hamiltonian acts trivially. -/
 noncomputable def freeQubitChain (N : ℕ) : Interaction (fun _ : Fin N ↦ Letter × Bool)
     (fun j : Fin (N - 1) ↦ interval N j.val (j.val + 2)) :=
-  dressed N (fun _ ↦ 1) fun _ _ _ ↦ 0
+  dressed N (fun _ _ ↦ 1) fun _ _ _ ↦ 0
 
 /-- Every zero mode of the chain is the Motzkin state times a state of the free qubits. -/
 theorem freeQubitChain_zeroMode (hN : 2 ≤ N)
@@ -132,10 +133,10 @@ theorem freeQubitChain_zeroMode (hN : 2 ≤ N)
   rw [mem_groundSpace_iff_mulVec, Complex.ofReal_zero, zero_smul] at hΨ
   have h : (∑ j, wordTerm N j) *ᵥ slice (WithLp.ofLp Ψ) e = 0 := by
     funext w
-    have h1 := hamiltonian_dressed_mulVec (sgn := fun _ : Bool ↦ 1) (β := fun _ _ _ ↦ 0)
+    have h1 := hamiltonian_dressed_mulVec (sgn := fun _ _ : Bool ↦ 1) (β := fun _ _ _ ↦ 0)
       (WithLp.ofLp Ψ) w e
-    rw [show (dressed N (fun _ : Bool ↦ 1) fun _ _ _ ↦ 0).hamiltonian = (freeQubitChain N).hamiltonian
-      from rfl, hΨ] at h1
+    rw [show (dressed N (fun _ _ : Bool ↦ 1) fun _ _ _ ↦ 0).hamiltonian =
+      (freeQubitChain N).hamiltonian from rfl, hΨ] at h1
     simpa using h1.symm
   exact ((wordHamiltonian_mulVec_eq_zero_iff hN _).mp h w).trans (mul_comm _ _)
 
@@ -152,7 +153,7 @@ theorem exists_extensive_zeroModes :
       2 ^ N ≤ Module.finrank ℂ (groundSpace (freeQubitChain N).hamiltonian 0) ∧
       ∀ n, 1 ≤ n → ∀ Ψ ∈ groundSpace (freeQubitChain (n + n)).hamiltonian 0, ‖Ψ‖ = 1 →
         n * Real.log 2 ≤ regionEntropy Ψ (interval (n + n) 0 n) := by
-  obtain ⟨J, hJ⟩ := exists_norm_dressed_term_le (fun _ : Bool ↦ (1 : ℝ))
+  obtain ⟨J, hJ⟩ := exists_norm_dressed_term_le (fun _ _ : Bool ↦ (1 : ℝ))
   refine ⟨J, fun N ↦ ⟨fun j ↦ isHermitian_dressed_term j,
     hJ N _ fun _ _ _ ↦ by simp, ?_, fun n hn Ψ hΨ hnorm ↦ ?_⟩⟩
   · have h := LinearMap.finrank_le_finrank_of_injective

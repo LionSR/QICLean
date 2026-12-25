@@ -1519,7 +1519,6 @@ public import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
 public import QICLean.ManyBody.Dynamics.TruncatedEvolution
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Entropy.AGSPRegionalEntropy
-public import QICLean.ManyBody.Entropy.BlockedCutEntropy
 public import QICLean.ManyBody.Entropy.ChainInterval
 public import QICLean.ManyBody.Entropy.ConditionalMovementRegional
 public import QICLean.ManyBody.Entropy.ConditionalTwoFamilies
@@ -1647,6 +1646,8 @@ public import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleLowerEndpoint
 public import QICLean.ManyBody.Hamiltonian.Martingale.ProjectionCancellation
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.ManyBody.Hamiltonian.Motzkin.Chain
+public import QICLean.ManyBody.Hamiltonian.Motzkin.ChiralChain
+public import QICLean.ManyBody.Hamiltonian.Motzkin.ChiralZeroModes
 public import QICLean.ManyBody.Hamiltonian.Motzkin.Entropy
 public import QICLean.ManyBody.Hamiltonian.Motzkin.Words
 public import QICLean.ManyBody.Hamiltonian.Motzkin.ZeroModes
@@ -1818,6 +1819,7 @@ public import QICLean.ManyBody.Replica.Symbol.RegionPowerSymbol
 public import QICLean.ManyBody.Replica.Symbol.SkewSymbolBound
 public import QICLean.ManyBody.Sites.BinarySpinParity
 public import QICLean.ManyBody.Sites.Block
+public import QICLean.ManyBody.Sites.BlockedCutEntropy
 public import QICLean.ManyBody.Sites.CompressedSiteCoordinates
 public import QICLean.ManyBody.Sites.Config
 public import QICLean.ManyBody.Sites.ConfigurationMap

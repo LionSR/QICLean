@@ -16,9 +16,9 @@ public import QICLean.Algebra.Matrix.MatrixAux
 
 The chain has `N` sites, and the basis at each site is a letter of a two-coloured Motzkin word
 together with a label from a finite set `E`. The term of the bond `{j, j + 1}` is
-`sgn(e_j) h_j + β_j(e_j, e_{j+1})`, where `h_j` is the term of the area-weighted Motzkin chain at
-`t = 2`, acting on the letters, and the labels are conserved. With `sgn = 1` and `β = 0` this is
-the Motzkin chain tensored with the identity on the labels.
+`s(e_j, e_{j+1}) h_j + β_j(e_j, e_{j+1})`, where `h_j` is the term of the area-weighted Motzkin
+chain at `t = 2`, acting on the letters, and the labels are conserved.
+With `s = 1` and `β = 0` this is the Motzkin chain tensored with the identity on the labels.
 
 The Motzkin term is the sum of `|v⟩⟨v|` over the eight local relations
 (`Motzkin.Move`), `v` being the vector with entry `1` at the pair of larger area and `-2` at the
@@ -310,28 +310,30 @@ theorem wordHamiltonian_mulVec_eq_zero_iff {N : ℕ} (hN : 2 ≤ N) (f : (Fin N 
 
 variable {E : Type*} [Fintype E] [DecidableEq E]
 
-/-- The Motzkin term on one bond, multiplied by the sign of the label of the first site, and the
+/-- The Motzkin term on one bond, multiplied by a function `sgn` of the two labels, and the
 identity on the labels. -/
-def signedBondMatrix (sgn : E → ℝ) (l r : Bool) :
+def signedBondMatrix (sgn : E → E → ℝ) (l r : Bool) :
     Matrix (Fin 2 → Letter × E) (Fin 2 → Letter × E) ℂ :=
   fun x y ↦ if (fun u ↦ (x u).2) = fun u ↦ (y u).2 then
-    sgn (x 0).2 * bondMatrix l r (fun u ↦ (x u).1) (fun u ↦ (y u).1) else 0
+    sgn (x 0).2 (x 1).2 * bondMatrix l r (fun u ↦ (x u).1) (fun u ↦ (y u).1) else 0
 
 omit [Fintype E] in
-theorem isHermitian_signedBondMatrix (sgn : E → ℝ) (l r : Bool) :
+theorem isHermitian_signedBondMatrix (sgn : E → E → ℝ) (l r : Bool) :
     (signedBondMatrix sgn l r).IsHermitian := by
   ext x y
   simp only [conjTranspose_apply, signedBondMatrix]
   by_cases h : (fun u ↦ (x u).2) = fun u ↦ (y u).2
   · rw [ite_eq_left h, ite_eq_left h.symm, star_mul', (posSemidef_bondMatrix l r).isHermitian.apply,
-      show (y 0).2 = (x 0).2 from (congrFun h 0).symm]
+      show (y 0).2 = (x 0).2 from (congrFun h 0).symm,
+      show (y 1).2 = (x 1).2 from (congrFun h 1).symm]
     simp
   · rw [ite_eq_right h, ite_eq_right (Ne.symm h), star_zero]
 
 /-- **The Motzkin chain with labels.** The site `v` has the basis `Letter × E`, and the term of the
-bond `{j, j + 1}` is `sgn(e_j) h_j + β_j(e_j, e_{j+1})`, with `h_j` the Motzkin term on the letters
+bond `{j, j + 1}` is `sgn(e_j, e_{j+1}) h_j + β_j(e_j, e_{j+1})`, with `h_j` the Motzkin term on the
+letters
 and `e` the labels. -/
-noncomputable def dressed (N : ℕ) (sgn : E → ℝ) (β : Fin (N - 1) → E → E → ℝ) :
+noncomputable def dressed (N : ℕ) (sgn : E → E → ℝ) (β : Fin (N - 1) → E → E → ℝ) :
     Interaction (fun _ : Fin N ↦ Letter × E)
       (fun j : Fin (N - 1) ↦ interval N j.val (j.val + 2)) where
   term j := placeAlong (X := fun _ : Fin N ↦ Letter × E) (bondEmb N j)
@@ -345,7 +347,7 @@ noncomputable def dressed (N : ℕ) (sgn : E → ℝ) (β : Fin (N - 1) → E �
       omega)
     (placeAlong_mem_supportedOperators (X := fun _ : Fin N ↦ Letter × E) _ _)
 
-variable {N : ℕ} {sgn : E → ℝ} {β : Fin (N - 1) → E → E → ℝ}
+variable {N : ℕ} {sgn : E → E → ℝ} {β : Fin (N - 1) → E → E → ℝ}
 
 theorem dressed_term (j : Fin (N - 1)) : (dressed N sgn β).term j =
     placeAlong (X := fun _ : Fin N ↦ Letter × E) (bondEmb N j)
@@ -360,7 +362,7 @@ theorem isHermitian_dressed_term (j : Fin (N - 1)) : ((dressed N sgn β).term j)
 
 /-- The terms are bounded by a constant that depends only on the signs, when the couplings `β` are
 at most one. -/
-theorem exists_norm_dressed_term_le (sgn : E → ℝ) : ∃ J : ℝ, ∀ (N : ℕ)
+theorem exists_norm_dressed_term_le (sgn : E → E → ℝ) : ∃ J : ℝ, ∀ (N : ℕ)
     (β : Fin (N - 1) → E → E → ℝ), (∀ j e e', |β j e e'| ≤ 1) →
       ∀ j, ‖(dressed N sgn β).term j‖ ≤ J := by
   refine ⟨∑ l, ∑ r, ‖signedBondMatrix sgn l r‖ + 1, fun N β hβ j ↦ ?_⟩
@@ -379,7 +381,7 @@ def slice (Ψ : (Fin N → Letter × E) → ℂ) (e : Fin N → E) : (Fin N → 
 
 theorem dressed_term_apply (j : Fin (N - 1)) (w w' : Fin N → Letter) (e e' : Fin N → E) :
     (dressed N sgn β).term j (fun v ↦ (w v, e v)) (fun v ↦ (w' v, e' v)) =
-      if e = e' then sgn (e (bondEmb N j 0)) * wordTerm N j w w' +
+      if e = e' then sgn (e (bondEmb N j 0)) (e (bondEmb N j 1)) * wordTerm N j w w' +
         (if w = w' then (β j (e (bondEmb N j 0)) (e (bondEmb N j 1)) : ℂ) else 0) else 0 := by
   rw [dressed_term, placeAlong_add, Matrix.add_apply,
     placeAlong_diagonal (X := fun _ : Fin N ↦ Letter × E), diagonal_apply,
@@ -404,14 +406,14 @@ theorem dressed_term_apply (j : Fin (N - 1)) (w w' : Fin N → Letter) (e e' : F
     · rfl
 
 /-- **The chain at fixed labels.** The labels are conserved, and at the labels `e` the Hamiltonian
-is `∑ⱼ sgn(e_j) h_j + ∑ⱼ β_j(e_j, e_{j+1})`. -/
+is `∑ⱼ sgn(e_j, e_{j+1}) h_j + ∑ⱼ β_j(e_j, e_{j+1})`. -/
 theorem hamiltonian_dressed_mulVec (Ψ : (Fin N → Letter × E) → ℂ) (w : Fin N → Letter)
     (e : Fin N → E) :
     ((dressed N sgn β).hamiltonian *ᵥ Ψ) (fun v ↦ (w v, e v)) =
-      ((∑ j, (sgn (e (bondEmb N j 0)) : ℂ) • wordTerm N j) *ᵥ slice Ψ e) w +
+      ((∑ j, (sgn (e (bondEmb N j 0)) (e (bondEmb N j 1)) : ℂ) • wordTerm N j) *ᵥ slice Ψ e) w +
         (∑ j, β j (e (bondEmb N j 0)) (e (bondEmb N j 1)) : ℝ) * slice Ψ e w := by
   have hj (j : Fin (N - 1)) : ((dressed N sgn β).term j *ᵥ Ψ) (fun v ↦ (w v, e v)) =
-      sgn (e (bondEmb N j 0)) * (wordTerm N j *ᵥ slice Ψ e) w +
+      sgn (e (bondEmb N j 0)) (e (bondEmb N j 1)) * (wordTerm N j *ᵥ slice Ψ e) w +
         (β j (e (bondEmb N j 0)) (e (bondEmb N j 1)) : ℂ) * slice Ψ e w := by
     simp only [mulVec, dotProduct]
     rw [← (Equiv.arrowProdEquivProdArrow (Fin N) (fun _ ↦ Letter) (fun _ ↦ E)).symm.sum_comp,
