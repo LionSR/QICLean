@@ -1,8 +1,9 @@
 # Audit: long proofs without a shorter argument
 
 **Date:** 2026-12-25
-**Scope:** proofs of at least 80 lines in `QICLean/ManyBody/` and `QICLean/Circuit/`, and a
-selection of long proofs in the other directories
+**Scope:** proofs of at least 80 lines in `QICLean/ManyBody/`, of at least 70 lines in
+`QICLean/Circuit/` and `QICLean/ManyBody/Dynamics/`, and a selection of long proofs in the other
+directories
 
 ## Summary
 
@@ -11,7 +12,7 @@ selection of long proofs in the other directories
   listed proofs the answer was no, or the saving was too small to be worth a change. The list is
   kept so that they need not be read again for this purpose.
 - The proofs in `ManyBody/ChargeTransport` were not read.
-- The list does not cover proofs under 80 lines systematically.
+- Outside these directories, proofs under 80 lines are not covered systematically.
 
 A proof leaves the list when its statement changes or when a new general lemma applies to it.
 
@@ -63,9 +64,27 @@ A proof leaves the list when its statement changes or when a new general lemma a
   wire permutation.
 - `ManyBody/Sites/EndFactorization`: the expectation of `Fᴴ F` in two close states is compared by one
   lemma, used for the defect and for the final operator.
+- `Circuit/Geometry/RingArcScheduling`: if every bucket met the new arc, its first site would lie in
+  one arc too many; this replaces a count of the buckets that meet it.
+- `Circuit/Compile/DilationOutput`: the preparation of the environment is conjugation by a basis
+  inclusion, so the branches are submatrices of one product and no sum over configurations is split.
+- `Circuit/Compile/PortAdaptive`: the operator of a layer with one gate is the known placement.
+- `Circuit/Compile/Universality`: the induction on the Hamming distance starts at zero, and one step
+  treats distance one and larger distances.
+- `Circuit/Compile/QCccDepthLowerBound`, `Circuit/Model/OperationalDistillability` and
+  `Circuit/Party/Source/LocalPartCoarsen`: known norms and trace identities replace computations, and
+  a repeated identification of systems is stated once.
 
 ## Long proofs that stay, with the reason
 
+- `op_birthWord`: the factors at the two parties and at all others have different forms, and each is
+  computed once.
+- `chainPre_mulVec`: one step of the induction commutes four operators past each other, each by its
+  own support argument.
+- `exists_sameSpace_distillableEntanglement_nonconvex_of_npt_undistillable`: a list of properties of
+  two explicit states, each a short consequence of a lemma.
+- `norm_heisenberg_sub_regionExpectation_graphBall_le`: the bound for a neighbourhood of a finite set
+  has a larger velocity and a larger constant, so it does not imply this one.
 - `strip_poisson_damped_bound` (`Analysis/Complex/StripPoisson`): the boundary values are only
   locally uniformly continuous, so both the Gaussian damping and the passage to a smaller strip are
   needed before the residue theorem applies.
