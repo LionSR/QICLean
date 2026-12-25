@@ -160,7 +160,7 @@ theorem coordInner_map_left (b : Module.Basis κ ℂ M) {p : κ → Prop} [Decid
 
 /-- The vectors of the basis `DFinsupp.basis b` of `Π₀ i, M i` are the vectors of the bases
 `b i` placed in the summand `i`. -/
-theorem DFINB {ι : Type*} [DecidableEq ι] {N : ι → Type*}
+theorem _root_.DFinsupp.basis_apply {ι : Type*} [DecidableEq ι] {N : ι → Type*}
     [∀ i, AddCommGroup (N i)] [∀ i, Module ℂ (N i)] {η : ι → Type*}
     (b : ∀ i, Module.Basis (η i) ℂ (N i)) (k : Σ i, η i) :
     DFinsupp.basis b k = DFinsupp.single k.1 (b k.1 k.2) := by

@@ -79,6 +79,35 @@ theorem labelObservable_eq_hom (f : IrrepLabel G → ℝ) :
     labelObservable φ f = (isOrthogonalResolution_labelProj φ).hom fun l => (f l : ℂ) := by
   rw [IsOrthogonalResolution.hom_apply, labelObservable]
 
+omit [Fintype G] in
+/-- **Three commuting label resolutions.** If the label projections of three permutation
+representations on the same space commute pairwise, the products `π^α π^β π^γ` form an
+orthogonal resolution of the identity by Hermitian projections, and a function of one of the three
+labels is the corresponding function of that representation's label projections. -/
+theorem exists_labelResolution_three {G₁ G₂ G₃ : Type*} [Group G₁] [Fintype G₁] [Group G₂]
+    [Fintype G₂] [Group G₃] [Fintype G₃] {φ₁ : G₁ →* Equiv.Perm X} {φ₂ : G₂ →* Equiv.Perm X}
+    {φ₃ : G₃ →* Equiv.Perm X}
+    (h₁₂ : ∀ a b, Commute (labelProj φ₁ a) (labelProj φ₂ b))
+    (h₁₃ : ∀ a c, Commute (labelProj φ₁ a) (labelProj φ₃ c))
+    (h₂₃ : ∀ b c, Commute (labelProj φ₂ b) (labelProj φ₃ c)) :
+    ∃ R : IsOrthogonalResolution fun p : (IrrepLabel G₁ × IrrepLabel G₂) × IrrepLabel G₃ =>
+        labelProj φ₁ p.1.1 * labelProj φ₂ p.1.2 * labelProj φ₃ p.2,
+      (∀ p : (IrrepLabel G₁ × IrrepLabel G₂) × IrrepLabel G₃,
+        (labelProj φ₁ p.1.1 * labelProj φ₂ p.1.2 * labelProj φ₃ p.2).IsHermitian) ∧
+      (∀ f, R.hom (fun p => f p.1.1) = (isOrthogonalResolution_labelProj φ₁).hom f) ∧
+      (∀ f, R.hom (fun p => f p.1.2) = (isOrthogonalResolution_labelProj φ₂).hom f) ∧
+      (∀ f, R.hom (fun p => f p.2) = (isOrthogonalResolution_labelProj φ₃).hom f) := by
+  let h₁ := isOrthogonalResolution_labelProj φ₁
+  let h₂ := isOrthogonalResolution_labelProj φ₂
+  let h₃ := isOrthogonalResolution_labelProj φ₃
+  let h₁₂' := h₁.prod h₂ h₁₂
+  let R := h₁₂'.prod h₃ fun p c => (h₁₃ p.1 c).mul_left (h₂₃ p.2 c)
+  refine ⟨R, fun p => ?_, fun f => ?_, fun f => ?_, h₁₂'.prod_hom_snd h₃ R⟩
+  · exact (((isHermitian_labelProj φ₁ _).commute_iff (isHermitian_labelProj φ₂ _)).mp
+      (h₁₂ _ _)).commute_iff (isHermitian_labelProj φ₃ _) |>.mp ((h₁₃ _ _).mul_left (h₂₃ _ _))
+  · exact (h₁₂'.prod_hom_fst h₃ R _).trans (h₁.prod_hom_fst h₂ h₁₂' f)
+  · exact (h₁₂'.prod_hom_fst h₃ R _).trans (h₁.prod_hom_snd h₂ h₁₂' f)
+
 variable {φ} in
 theorem labelObservable_mul_inv {f : IrrepLabel G → ℝ} (hf : ∀ l, f l ≠ 0) :
     labelObservable φ f * labelObservable φ (fun l => (f l)⁻¹) = 1 := by
