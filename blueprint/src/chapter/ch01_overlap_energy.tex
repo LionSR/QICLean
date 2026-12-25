@@ -38,9 +38,9 @@ factor of two; see \cite{gap:lvv13_witness_energy}.
     \lean{Matrix.norm_error_gap_transfer}
     \leanok
     Let $A,B$ be Hermitian matrices on the same space with $\|A-B\|\le\varepsilon$.
-    If $A-eI\ge\gamma(I-P)$ for a real scalar $e$, $\gamma\in\mathbb R$, and
-    an orthogonal projection $P$, then
-    $B-(e-\varepsilon)I\ge\gamma(I-P)$.
+    If $A-eI\ge\gamma(I-|\Omega\rangle\langle\Omega|)$ for real numbers $e$ and $\gamma$ and
+    a vector $\Omega$, then
+    $B-(e-\varepsilon)I\ge\gamma(I-|\Omega\rangle\langle\Omega|)$.
 \end{lemma}
 \begin{proof}\leanok
     For every vector $v$,
