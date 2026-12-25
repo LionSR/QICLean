@@ -131,7 +131,7 @@ theorem exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay {β C₀ c₀ : �
   have hc0 : 0 < c := by positivity
   have hc1 : c ≤ 1 := by rw [hc, div_le_one (by positivity)]; simp
   let p : ι ⊕ (V × Fin N) → Prop := Sum.elim (fun _ ↦ True) fun k ↦ (k.2 : ℕ) ≤ R
-  set Θ := Φ.append Ψ with hΘ
+  set Θ := Φ.append Ψ
   have hΘh (k) : (Θ.term k).IsHermitian := Interaction.forall_append_term hΦh hΨh k
   have hΘ'h (k) : ((Θ.restrict p).term k).IsHermitian :=
     Interaction.forall_restrict_term isHermitian_zero (hΘh k)
@@ -164,7 +164,7 @@ theorem exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay {β C₀ c₀ : �
   -- the average for the remaining interaction
   have h1 := hloc hc0 one_pos le_rfl G hG (Θ.restrict p) b hb0 le_rfl hΘ'h hdec k hk S A hA l
   -- the difference of the two evolutions
-  set D := graphNeighborhood G S l with hD
+  set D := graphNeighborhood G S l
   set P : ℝ := ((l : ℝ) + 1) ^ (kg + 1) with hP
   have hP1 : 1 ≤ P := one_le_pow₀ (by simp)
   have hεR := hε0 R

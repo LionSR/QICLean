@@ -294,20 +294,8 @@ theorem norm_heisenberg_sub_regionExpectation_graphBall_le
   set H := Φ.hamiltonian
   set τA := heisenbergEvolution H t A
   set Kb := graphBall G a l
-  have hτnorm : ‖τA‖ = ‖A‖ := by
-    have hI : Complex.I ∈ skewAdjoint ℂ := by
-      change star Complex.I = -Complex.I
-      simp
-    have hK : Complex.I • H ∈ skewAdjoint (Matrix (Config X) (Config X) ℂ) :=
-      IsSelfAdjoint.smul_mem_skewAdjoint hI
-        (Interaction.isHermitian_hamiltonian hHerm).isSelfAdjoint
-    let : NormedAlgebra ℚ (Matrix (Config X) (Config X) ℂ) :=
-      .restrictScalars ℚ ℝ (Matrix (Config X) (Config X) ℂ)
-    simp only [τA, heisenbergEvolution_def]
-    rw [CStarRing.norm_mul_mem_unitary _
-        (exp_mem_unitary_of_mem_skewAdjoint (skewAdjoint.smul_mem (-t) hK)),
-      CStarRing.norm_mem_unitary_mul _
-        (exp_mem_unitary_of_mem_skewAdjoint (skewAdjoint.smul_mem t hK))]
+  have hτnorm : ‖τA‖ = ‖A‖ :=
+    norm_heisenbergEvolution (Interaction.isHermitian_hamiltonian hHerm) t A
   -- The elementary bound.
   have hTwo : ‖τA - regionExpectation Kb τA‖ ≤ ‖A‖ * 2 := by
     calc
@@ -336,7 +324,6 @@ theorem norm_heisenberg_sub_regionExpectation_graphBall_le
         hDiam vR hCard b₀ hBudget ha hA y hU 1 zero_le_one (D y) hn t
       simp only [one_mul, mul_one] at hLR
       refine hLR.trans ?_
-      have : 0 ≤ 2 * Real.exp R * ‖A‖ * Real.exp (v * |t| - D y) := by positivity
       calc
         2 * Real.exp R * ‖A‖ * ‖U‖ *
             Real.exp (2 * vR * b₀ * Real.exp (2 * R) * |t| - D y) ≤

@@ -71,8 +71,6 @@ theorem norm_sandwich_approx_le (R Ri P Q a : Matrix X X ℂ) (z : X → ℂ) {e
     ‖(EuclideanSpace.equiv X ℂ).symm (R *ᵥ (a *ᵥ (Ri *ᵥ z)) - P *ᵥ (a *ᵥ (Q *ᵥ z)))‖ ≤
       ‖a‖ * (eR * CI + CP * eI) * ‖(EuclideanSpace.equiv X ℂ).symm z‖ := by
   refine (norm_sandwich_sub_le R P a _ _).trans ?_
-  have hz := norm_nonneg ((EuclideanSpace.equiv X ℂ).symm z)
-  have ha := norm_nonneg a
   calc ‖R - P‖ * ‖a‖ * ‖(EuclideanSpace.equiv X ℂ).symm (Ri *ᵥ z)‖ +
         ‖P‖ * ‖a‖ * ‖(EuclideanSpace.equiv X ℂ).symm (Ri *ᵥ z - Q *ᵥ z)‖
       ≤ eR * ‖a‖ * (CI * ‖(EuclideanSpace.equiv X ℂ).symm z‖) +
@@ -213,17 +211,9 @@ theorem norm_markedScalarSymbol_sub_le [∀ v, NeZero (n v)] {t δ s : ℝ} (ht0
       ‖(EuclideanSpace.equiv _ ℂ).symm (regionPow Q t θ *ᵥ (c *ᵥ (regionPow Q (-t) θ *ᵥ θ)))‖ ≤
         ‖c‖ * √(Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) Q) : ℝ) := by
     intro Q c hd
-    have hdn : 0 ≤ √(Fintype.card
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) Q) : ℝ) := Real.sqrt_nonneg _
     have hc := norm_nonneg c
     refine ⟨(norm_regionPow_sandwich_sub_le ht0 ht1 hδ hs0 Q hθ c hp hq).trans ?_, ?_⟩
-    · have h1 : (1 + s) *
-        (√((Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) Q) : ℝ) * δ ^ (1 - 2 * t)) +
-        s) ≤
-          2 * (s + s) := by
-        gcongr
-        · linarith
-      nlinarith only [hs1, hd, hc, mul_nonneg hc hs0]
+    · nlinarith only [hs1, hd, hc, mul_nonneg hc hs0]
     · refine (hmv _ _).trans ?_
       refine (mul_le_mul (l2_opNorm_regionPow_le_one ht0 Q hθ) ((hmv _ _).trans
         (mul_le_mul_of_nonneg_left (norm_regionPow_neg_mulVec_le ht1 Q hθ) hc))
@@ -239,13 +229,10 @@ theorem norm_markedScalarSymbol_sub_le [∀ v, NeZero (n v)] {t δ s : ℝ} (ht0
     have hsplit : pY *ᵥ ((b i)ᴴ *ᵥ (qY *ᵥ θ)) = Yt *ᵥ ((b i)ᴴ *ᵥ (Ym *ᵥ θ)) -
         (Yt *ᵥ ((b i)ᴴ *ᵥ (Ym *ᵥ θ)) - pY *ᵥ ((b i)ᴴ *ᵥ (qY *ᵥ θ))) := by abel
     rw [hsplit, map_sub]
-    have hb0 := norm_nonneg (b i)
-    have hdY0 : 0 ≤ dY := Real.sqrt_nonneg _
     calc _ ≤ ‖b i‖ * dY + s * ‖b i‖ * (dY + 4) := (norm_sub_le _ _).trans (add_le_add hMyY hyY)
       _ ≤ ‖b i‖ * dY + 1 * ‖b i‖ * (dY + 4) := by gcongr
       _ = ‖b i‖ * (2 * dY + 4) := by ring
   refine (norm_pairing_approx_le _ _ _ _ hxP hMxP hyY hMy').trans ?_
-  have := mul_nonneg (norm_nonneg (a i)) (norm_nonneg (b i))
   apply le_of_eq
   ring
 
@@ -324,7 +311,6 @@ theorem norm_markedSimilarity_sub_polyWord_le {t s CR CI : ℝ} (ht0 : 0 ≤ t) 
   set O := markedSimilarity n t (m + 1) P Y F h
   set W := polyWord P Y a b p q m
   set K := (2 * CI + 6) * CR * CI + (CR * CI + 2 * CI + 6) * (2 * CI + 6)
-  have hK : 0 ≤ K := by positivity
   have hOc : Commute Pi O :=
     commute_symProj_of_forall (commute_copyPerm_markedSimilarity_succ ht0 m hPY hPF hYF hh)
   have hPP : Pi * Pi = Pi := symProj_mul_symProj
@@ -394,8 +380,6 @@ theorem norm_markedSimilarity_sub_polyWord_le {t s CR CI : ℝ} (ht0 : 0 ≤ t) 
   obtain ⟨hx, hMx⟩ := hsand P (Or.inl rfl) (a i) z hz
   obtain ⟨hy, hMy⟩ := hsand Y (Or.inr rfl) (b i)ᴴ u hu
   rw [l2_opNorm_conjTranspose] at hy hMy
-  have hu0 := norm_nonneg ((EuclideanSpace.equiv _ ℂ).symm u)
-  have hz0 := norm_nonneg ((EuclideanSpace.equiv _ ℂ).symm z)
   have ha0 := norm_nonneg (a i)
   have hb0 := norm_nonneg (b i)
   have hMy' : ‖(EuclideanSpace.equiv _ ℂ).symm (aeval (J Y) p *ᵥ

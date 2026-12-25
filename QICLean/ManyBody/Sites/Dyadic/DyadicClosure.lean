@@ -82,7 +82,6 @@ theorem dyadicCellCorner_mem_closure (o : ℝ × ℝ) (ℓ : ℕ)
   have hbound (a : ℝ) (i : ℤ) (e : Fin 2) :
       a + (2 : ℝ) ^ ℓ * ((i : ℝ) + e.val) ∈
         Set.Icc (a + (2 : ℝ) ^ ℓ * i) (a + (2 : ℝ) ^ ℓ * (i + 1)) := by
-    have he0 : (0 : ℝ) ≤ e.val := Nat.cast_nonneg _
     have he1 : (e.val : ℝ) ≤ 1 := by exact_mod_cast (show e.val ≤ 1 by omega)
     have ht : 0 < (2 : ℝ) ^ ℓ := by positivity
     constructor <;> nlinarith
@@ -108,7 +107,6 @@ of its upper-right corner. Source: area-law Section 11, lines 299–310. -/
 theorem dyadicCellCorner_lt (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ) :
     (dyadicCellCorner o ℓ z (0, 0)).1 < (dyadicCellCorner o ℓ z (1, 1)).1 ∧
       (dyadicCellCorner o ℓ z (0, 0)).2 < (dyadicCellCorner o ℓ z (1, 1)).2 := by
-  have ht : 0 < (2 : ℝ) ^ ℓ := by positivity
   constructor <;> norm_num [dyadicCellCorner]
 
 /-- The interior of a dyadic cell is the open rectangle spanned by its extreme

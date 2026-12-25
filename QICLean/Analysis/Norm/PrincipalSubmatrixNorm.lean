@@ -18,7 +18,7 @@ index map is contractive for the Hilbert-space operator norm. The result is
 independent of Jordan forms, positivity and spectral assumptions. Empty row
 and column index spaces are included.
 
-Also includes the merged declarations for: Minimum gain of rectangular Kronecker products.
+The module also treats: Minimum gain of rectangular Kronecker products.
 -/
 
 @[expose] public section

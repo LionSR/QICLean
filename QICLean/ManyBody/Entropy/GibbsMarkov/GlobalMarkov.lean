@@ -103,7 +103,6 @@ noncomputable def globalMarkovPrefactor (D d r_H : ℕ) : ℝ :=
 
 theorem globalMarkovDecayRate_pos (D d r_H : ℕ) : 0 < globalMarkovDecayRate D d r_H := by
   unfold globalMarkovDecayRate
-  have h1 : (0 : ℝ) < (max r_H 1 : ℕ) := by exact_mod_cast (le_max_right r_H 1)
   have h2 : 0 < localityVelocityFactor D d r_H :=
     lt_of_lt_of_le zero_lt_one (one_le_localityVelocityFactor D d r_H)
   positivity

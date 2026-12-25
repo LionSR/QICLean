@@ -210,7 +210,6 @@ theorem cutLogBudget_designatedSupport_le {κ : Type*} [Fintype κ] {q : ℕ} (h
   set R := (r₀ : ℝ) + 1
   have hR : 1 ≤ R := by simp only [R]; linarith [(Nat.cast_nonneg r₀ : (0 : ℝ) ≤ r₀)]
   set b : ℝ := ((G.interedges X Xᶜ).card : ℝ)
-  have hb : 0 ≤ b := Nat.cast_nonneg _
   -- Each crossing term is at most `(1 + K_b L)² R⁴`.
   have hterm : ∀ i ∈ ManyBody.crossingTerms (fun i ↦ designatedSupport G S₀ r₀ (a i)) X,
       Real.log (Real.exp 1 * (q : ℝ) ^ (designatedSupport G S₀ r₀ (a i)).card) ^ 2 ≤
@@ -223,7 +222,6 @@ theorem cutLogBudget_designatedSupport_le {κ : Type*} [Fintype κ] {q : ℕ} (h
     have hR2 : 1 ≤ R ^ 2 := one_le_pow₀ hR
     have h1 : 1 + Real.log ((q : ℝ) ^ (designatedSupport G S₀ r₀ (a i)).card) ≤
         (1 + Kb * L) * R ^ 2 := by
-      have : Kb * L * R ^ 2 = Kb * L * ((r₀ : ℝ) + 1) ^ 2 := rfl
       linarith [mul_nonneg hKb hL]
     calc (1 + Real.log ((q : ℝ) ^ (designatedSupport G S₀ r₀ (a i)).card)) ^ 2
         ≤ ((1 + Kb * L) * R ^ 2) ^ 2 := pow_le_pow_left₀ (by positivity) h1 2

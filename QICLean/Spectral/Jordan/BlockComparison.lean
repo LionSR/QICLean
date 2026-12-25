@@ -41,7 +41,7 @@ theorem jordanBlock_pow_apply (D : ℕ) (a : ℂ) (n : ℕ) (i j : Fin D) :
     · intro k _ hk
       rw [ite_eq_right (by omega), mul_zero]
     · intro hk
-      exact (hk (Finset.mem_range.mpr (by have := j.isLt; omega))).elim
+      exact (hk (Finset.mem_range.mpr (by omega))).elim
   · apply Finset.sum_eq_zero
     intro k hk
     rw [Finset.mem_range] at hk
@@ -120,7 +120,7 @@ theorem l2_opNorm_jordanBlock_pow_le_of_norm_eq {D E : ℕ} (hDE : D ≤ E)
   exact l2_opNorm_jordanBlock_pow_mono_dim hDE _ n
 
 /-- A zero-eigenvalue block vanishes from its nilpotence index onward. -/
-theorem jordanBlock_zero_pow_eq_zero (D : ℕ) [NeZero D] (n : ℕ) (hn : D ≤ n) :
+theorem jordanBlock_zero_pow_eq_zero (D : ℕ) (n : ℕ) (hn : D ≤ n) :
     jordanBlock D 0 ^ n = 0 := by
   simpa [jordanBlock] using nilpotentShift_pow_eq_zero_of_ge_D D hn
 

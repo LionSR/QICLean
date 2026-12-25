@@ -165,7 +165,6 @@ theorem exists_gap_of_norm_sub_le {A B : E →L[ℂ] E} (hB : (B : E →ₗ[ℂ]
     set α := ⟪Ω, ψ⟫_ℂ
     set β := ⟪Ω, Ω₀⟫_ℂ
     have hβ : 1 / 2 ≤ ‖β‖ ^ 2 := by
-      have : g * (1 - ‖β‖ ^ 2) ≤ g / 2 := hover.trans (by linarith)
       by_contra hlt
       push Not at hlt
       nlinarith only [hg, hε, hover, hlt]

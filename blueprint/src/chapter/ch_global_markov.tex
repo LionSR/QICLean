@@ -151,9 +151,9 @@ Gr\"onwall's inequality for a function that is only integrable.
         Complex.strip_deriv_le_sinh_integral}
     \leanok
     Under the hypotheses of Theorem~\ref{thm:gm_strip_poisson_log_norm}, assume
-    in addition that $f(0) = 1$, $f$ has a complex derivative $d$ at $0$ with
-    $\operatorname{Im} d = 0$, and there exist $C, \delta > 0$ such that
-    $g(t) \le C t^2$ for all $|t| \le \delta$. Then
+    in addition that $f(0) = 1$, that $f$ has a complex derivative $d$ at $0$,
+    and that there exist $C, \delta > 0$ such that $g(t) \le C t^2$ for all
+    $|t| \le \delta$. Then
     $t \mapsto (\pi / \sinh^2(\pi t)) g(t)$ is integrable on $\R$ and
     \begin{align}
         \re d \le \int_{-\infty}^{\infty} \frac{\pi}{\sinh^2(\pi t)}\,g(t)\,dt.
@@ -1102,8 +1102,7 @@ difference operator and a short-time Gronwall bound on the ordered norm.
 \begin{theorem}[Locality of unitary dynamics in the ordered norm]
     \label{thm:gm_ordered_locality}
     \lean{ManyBody.exp_neg_I_mul_eq_hermitianUnitaryPath,
-        ManyBody.orderedNorm_exp_le_locality,
-        ManyBody.orderedNorm_hermitianUnitaryPath_le_locality}
+        ManyBody.orderedNorm_exp_le_locality}
     \leanok
     \uses{def:gm_integer_box, def:dynamics_interaction, def:gm_ordered_norm,
         def:gm_locality_constants}

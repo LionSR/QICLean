@@ -126,7 +126,6 @@ theorem half_le_re_inv_pow {p : ℕ} (hp : 1 ≤ p) {a : ℂ} (ha : ‖a - 1‖ 
 noncomputable def diskFactor (p : ℕ) : ℝ := 1 / (12 * p)
 
 theorem diskFactor_pos {p : ℕ} (hp : 1 ≤ p) : 0 < diskFactor p := by
-  have : (0 : ℝ) < p := by exact_mod_cast hp
   unfold diskFactor; positivity
 
 /-- On the disk `|z - u| ≤ η_p (1 - u²)`, the factor `(1 - z²) / (1 - u²)` is within
@@ -228,7 +227,7 @@ theorem norm_iteratedDeriv_profile_le {p : ℕ} (hp : 1 ≤ p) {u : ℝ} (hu : |
   have hw : 0 < 1 - u ^ 2 := by nlinarith [abs_nonneg u, sq_abs u]
   have hpR : (0 : ℝ) < p := by exact_mod_cast hp
   refine (norm_iteratedDeriv_profile_le_cauchy hp hu n).trans ?_
-  set w := 1 - u ^ 2 with hwdef
+  set w := 1 - u ^ 2
   set s := (w ^ p)⁻¹ with hs
   have hs0 : 0 ≤ s := by positivity
   have hkey := pow_mul_exp_neg_half_le hs0 k
@@ -240,8 +239,6 @@ theorem norm_iteratedDeriv_profile_le {p : ℕ} (hp : 1 ≤ p) {u : ℝ} (hu : |
     rw [this, mul_inv, ← mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ hw.ne'), one_mul]
   have hη : diskFactor p = (12 * (p : ℝ))⁻¹ := by unfold diskFactor; rw [one_div]
   rw [div_eq_mul_inv, mul_pow, mul_inv, hwn, hη, inv_pow, inv_inv]
-  have hn0 : (0 : ℝ) ≤ n ! := by positivity
-  have hwk : 0 ≤ w ^ (p * k - n) := by positivity
   calc (n ! : ℝ) * (Real.exp 1 * Real.exp (-(s / 2))) * ((12 * p) ^ n * (w ^ (p * k - n) * s ^ k))
       = n ! * Real.exp 1 * (12 * p) ^ n * w ^ (p * k - n) * (s ^ k * Real.exp (-(s / 2))) := by
         ring

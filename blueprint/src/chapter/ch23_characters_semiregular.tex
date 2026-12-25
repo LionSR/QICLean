@@ -235,9 +235,12 @@
 
 \begin{proof}\leanok
     Expanding $\tau^*(g)e_i^*$ in the dual basis,
-    $(\tau(g)\otimes\tau^*(g))\,\omega
-        =\sum_j\big(\sum_ie_i^*(\tau(g^{-1})e_j)\,\tau(g)e_i\big)\otimes e_j^*
-        =\sum_je_j\otimes e_j^*$. The contraction of $(M\otimes\Id)\omega$ is
+    \[
+        (\tau(g)\otimes\tau^*(g))\,\omega
+        =\sum_j\Bigl(\sum_ie_i^*(\tau(g^{-1})e_j)\,\tau(g)e_i\Bigr)\otimes e_j^*
+        =\sum_je_j\otimes e_j^* .
+    \]
+    The contraction of $(M\otimes\Id)\omega$ is
     $\sum_ie_i^*(Me_i)=\tr M$. The contragredient acts by
     $\tau^*(h)f=f\circ\tau(h^{-1})$, which moves it across the pairing.
 \end{proof}

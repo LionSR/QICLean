@@ -22,8 +22,7 @@ submultiplicative bipartition norm `ManyBody.splitNorm` to prove **Proposition 2
 * `ManyBody.log_orderedLocalitySup_le_shortTime` — short-time / distance-decay bound (Eq. 370),
 * `ManyBody.log_orderedNorm_pieceEvolution_le_linear` — large-time linear bound via `splitNorm`
   (Section 4, lines 374–381),
-* `ManyBody.orderedNorm_exp_le_locality` — **Proposition 2 (`prop:locality`)** for all `t : ℝ`,
-* `ManyBody.orderedNorm_hermitianUnitaryPath_le_locality` — `Matrix.hermitianUnitaryPath` form.
+* `ManyBody.orderedNorm_exp_le_locality` — **Proposition 2 (`prop:locality`)** for all `t : ℝ`.
 -/
 
 @[expose] public section
@@ -468,26 +467,6 @@ theorem orderedNorm_exp_le_locality
     rw [hsq]
   rw [mul_min_of_nonneg _ _ (mul_nonneg (localityPrefactor_pos D d r_H).le (Nat.cast_nonneg _))]
   exact le_min hlin hshort
-
-/-- `Matrix.hermitianUnitaryPath` form of **Proposition 2 (`prop:locality`)**. -/
-theorem orderedNorm_hermitianUnitaryPath_le_locality
-    [∀ v, Nonempty (X v)] (hd : ∀ v, Fintype.card (X v) ≤ d)
-    {A B C : Finset (integerBox a b)} (hcover : A ∪ B ∪ C = Finset.univ)
-    {r_H : ℕ} (hr : 1 ≤ r_H) (hdist : r_H < regionDist A C)
-    {ι : Type*} [Fintype ι] {S : ι → Finset (integerBox a b)}
-    (Φ : Interaction X S) (hHerm : ∀ i, (Φ.term i).IsHermitian)
-    (hdiam : ∀ i, ∀ x ∈ S i, ∀ y ∈ S i, l1Dist x.val y.val ≤ r_H)
-    {J β : ℝ} (hJ : 0 ≤ J) (hβ : 0 ≤ β) (hβJ : 0 < β * J)
-    (hlocal : ∀ x : integerBox a b,
-      ∑ i ∈ Finset.univ.filter (fun i ↦ x ∈ S i), ‖Φ.term i‖ ≤ J)
-    (t : ℝ) :
-    let v := localityVelocityFactor D d r_H * (1 + β * J)
-    let η := (1 + Real.log (1 + 1 / (β * J))) / (r_H : ℝ)
-    Real.log (orderedNorm A B C (Matrix.hermitianUnitaryPath Φ.hamiltonian (-(β * t)))) ≤
-      localityPrefactor D d r_H * (boxBoundary A).card *
-        min (v * |t|) ((v * t) ^ 2 * Real.exp (v * |t| - η * (regionDist A C : ℝ))) := by
-  rw [← exp_neg_I_mul_eq_hermitianUnitaryPath]
-  exact orderedNorm_exp_le_locality hd hcover hr hdist Φ hHerm hdiam hJ hβ hβJ hlocal t
 
 end PropositionLocality
 

@@ -148,9 +148,7 @@ private theorem isHermitian_idem_diag_mem_unitInterval {n : Type*} [Fintype n]
   have him : (Q i i).im = 0 := by rw [hsum, Complex.im_sum]; simp
   refine ⟨him, ?_, ?_⟩
   · rw [hre]; exact Finset.sum_nonneg fun j _ => Complex.normSq_nonneg _
-  · have hpos : (0 : ℝ) ≤ (Q i i).re := by
-      rw [hre]; exact Finset.sum_nonneg fun j _ => Complex.normSq_nonneg _
-    have hsingle : Complex.normSq (Q i i) ≤ ∑ j, Complex.normSq (Q i j) :=
+  · have hsingle : Complex.normSq (Q i i) ≤ ∑ j, Complex.normSq (Q i j) :=
       Finset.single_le_sum (f := fun j => Complex.normSq (Q i j))
         (fun j _ => Complex.normSq_nonneg _) (Finset.mem_univ i)
     rw [← hre] at hsingle
@@ -290,7 +288,7 @@ theorem trace_eigenvectorUnitary_diagonal_mul (hA : A.IsHermitian) (w : n → �
       ∑ i, w i * (RCLike.ofReal (hA.eigenvalues i) : ℂ) := by
   have hspec := hA.spectral_theorem
   rw [Unitary.conjStarAlgAut_apply] at hspec
-  set U := (hA.eigenvectorUnitary : Matrix n n ℂ) with hUdef
+  set U := (hA.eigenvectorUnitary : Matrix n n ℂ)
   set D := Matrix.diagonal ((RCLike.ofReal ∘ hA.eigenvalues : n → ℂ)) with hD
   have hU : (star U) * U = 1 := by
     have := (hA.eigenvectorUnitary).property
@@ -412,7 +410,7 @@ theorem leadingEigenprojection_spec (hA : A.IsHermitian) (k : ℕ) :
         simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and,
           Finset.mem_range]
         constructor
-        · rintro ⟨x, hx, rfl⟩; have := x.isLt; omega
+        · rintro ⟨x, hx, rfl⟩; omega
         · intro hj
           exact ⟨⟨j, by omega⟩, by simp only; omega, rfl⟩
       rw [hcard, Nat.cast_min]
@@ -470,13 +468,13 @@ theorem trace_mul_re_eq_sum_eigenbasis (hA : A.IsHermitian) (P : Matrix n n ℂ)
         (RCLike.ofReal (hA.eigenvalues i) : ℂ) := by
     have hspec := hA.spectral_theorem
     rw [Unitary.conjStarAlgAut_apply] at hspec
-    set U := (hA.eigenvectorUnitary : Matrix n n ℂ) with hUdef
+    set U := (hA.eigenvectorUnitary : Matrix n n ℂ)
     set D := Matrix.diagonal ((RCLike.ofReal ∘ hA.eigenvalues : n → ℂ)) with hD
     conv_lhs => rw [show A = U * D * star U from hspec]
     rw [show P * (U * D * star U) = (P * U * D) * star U by simp [Matrix.mul_assoc]]
     rw [Matrix.trace_mul_comm ((P * U * D)) (star U)]
     rw [show star U * (P * U * D) = (star U * P * U) * D by simp [Matrix.mul_assoc]]
-    set Q := star U * P * U with hQ
+    set Q := star U * P * U
     rw [Matrix.trace]
     simp only [Matrix.diag_apply, Matrix.mul_apply]
     refine Finset.sum_congr rfl (fun x _ => ?_)
@@ -518,7 +516,7 @@ theorem conjEigenvectorUnitary_idem (hA : A.IsHermitian) {P : Matrix n n ℂ}
 theorem conjEigenvectorUnitary_trace (hA : A.IsHermitian) (P : Matrix n n ℂ) :
     Matrix.trace ((star (hA.eigenvectorUnitary : Matrix n n ℂ)) * P *
       (hA.eigenvectorUnitary : Matrix n n ℂ)) = Matrix.trace P := by
-  set U := (hA.eigenvectorUnitary : Matrix n n ℂ) with hUdef
+  set U := (hA.eigenvectorUnitary : Matrix n n ℂ)
   have hU : U * star U = 1 := by
     have := (hA.eigenvectorUnitary).property
     rw [Matrix.mem_unitaryGroup_iff] at this; exact this

@@ -169,25 +169,6 @@ of the target, and contracts its complement.
     $c\delta(1-2\delta+c\delta)/2\ge0$.
 \end{proof}
 
-\begin{lemma}[A trimming error budget]
-    \label{lem:filter_trim_error_le}
-    \lean{Real.filter_trim_error_le}
-    \leanok
-    \uses{lem:normalized_filter_error_le}
-    Let $0<c\le1$, $0\le\delta\le1/2$, $\eta\ge0$, and
-    $\varepsilon\le c^2\eta/40$. Then
-    \[
-        (1+c/4)\frac{(1-c)\delta}{1-\delta+(1-c)\delta}
-        +(1+4/c)\varepsilon
-        \le(1-c/4)\delta+c\eta/8.
-    \]
-\end{lemma}
-\begin{proof}\leanok
-    Apply the preceding lemma and use
-    $(1+c/4)(1-c/2)\le1-c/4$ and
-    $(1+4/c)c^2\eta/40\le c\eta/8$.
-\end{proof}
-
 \begin{lemma}[A stable error recurrence]
     \label{lem:filter_trim_iterate_le}
     \lean{Real.filter_trim_iterate_le}
@@ -206,23 +187,10 @@ of the target, and contracts its complement.
     $(1-c/4)\eta/2+c\eta/8=\eta/2$.
 \end{proof}
 
-\begin{lemma}[Finite convergence of the recurrence]
-    \label{lem:exists_filter_trim_iteration}
-    \lean{Real.exists_filter_trim_iteration}
-    \leanok
-    \uses{lem:filter_trim_iterate_le}
-    Under the preceding hypotheses with $\eta>0$, some $j$ satisfies
-    $u_j\le\eta$.
-\end{lemma}
-\begin{proof}\leanok
-    Choose $j$ with $(1-c/4)^j<\eta/2$ and use $u_0\le1$.
-\end{proof}
-
 \begin{lemma}[A logarithmic number of refinement steps]
     \label{lem:filter_trim_logarithmic_count}
     \lean{Real.filter_trim_contraction_pow_le_exp,
-        Real.filter_trim_iterate_le_of_log_bound,
-        Real.filter_trim_iterate_ceil_log_le}
+        Real.filter_trim_iterate_le_of_log_bound}
     \leanok
     \uses{lem:filter_trim_iterate_le}
     Let $0<c\le1$, $0<\eta\le1$, and let $(u_j)_{j\ge0}$ satisfy the
@@ -232,11 +200,7 @@ of the target, and contracts its complement.
         (1-c/4)^j\le \exp(-cj/4).
     \]
     Consequently $u_j\le\eta$ whenever $j\ge(4/c)\log(1/\eta)$.
-    In particular, the positive integer
-    \[
-        j=\left\lceil(4/c)\log(1/\eta)\right\rceil+1
-    \]
-    suffices. This is a numerical estimate for the refinement in
+    This is a numerical estimate for the refinement in
     \cite[Figure~\texttt{fig:algo1}, lines 1633--1640]{Arad2016RigorousRG};
     a bound in terms of its requested
     energy accuracy requires a separate spectral estimate.
@@ -376,63 +340,3 @@ of the target, and contracts its complement.
     $C(1+\log(N+1))^p\le aA/2<aN-b$, contradicting $aN-b\le C(1+\log(N+1))^p$.
 \end{proof}
 
-\begin{lemma}[Geometric success growth with an additive trimming loss]
-    \label{lem:interleaved_trim_stopping_envelope}
-    \lean{Real.interleaved_trim_step_bounds,
-        Real.interleaved_trim_sequence_bounds,
-        Real.interleaved_trim_sequence_stops}
-    \leanok
-    Let $0<a\le1/100$, $R\ge1$, $\Delta\ge0$ and $\beta\ge0$ satisfy
-    $\beta^2=\Delta$, $4R\beta\le1$ and $\beta+a/16\le1/200$.
-    Define $u_0=1-a$ and
-    \begin{align}
-        u_{j+1}=\frac{\Delta u_j}{1-u_j+\Delta u_j}+a/16.
-        \label{eq:interleaved_trim_scalar_recurrence}
-    \end{align}
-    For any $0\le z\le1-a$, the same one-step expression lies in
-    $[0,1-a]$. If $1-z\le\beta$, its success is at least $R(1-z)$;
-    if $1-z\ge\beta$, its error is at most $1/200$.
-    Consequently $0\le u_j\le1-a$ and either $u_j\le1/200$ or
-    $1-u_j\ge R^ja$. If $n\ge1$ and $\beta\le R^{n-1}a$, then
-    $u_n\le1/200$. Every $u_j$ lies in $[0,1)$.
-\end{lemma}
-\begin{proof}\leanok
-    Put $b=1-z\ge a$ and $d=b+\Delta z>0$. The next success is
-    $b/d-a/16$. If $b\le\beta$, then $d\le2\beta$ and $2Rd\le1$.
-    Since $Rb+a/16\le2Rb$, multiplication by $d$ proves the growth bound.
-    If $b\ge\beta$, then $\Delta z\le\beta^2\le\beta d$, proving
-    the exit bound. Small error persists, since $1-z\ge199/200\ge\beta$.
-    Induction gives the disjunction. At round $n-1$, either error is
-    already small or success is at least $\beta$; the final round exits.
-\end{proof}
-
-\begin{lemma}[An integer number of interleaved rounds]
-    \label{lem:interleaved_actual_stopping_parameters}
-    \lean{Real.interleaved_stopping_parameter_bounds,
-        Real.interleaved_trim_power_sequence_stops}
-    \leanok
-    Let $D\ge2$ and $s\ge1$ be integers. Put
-    \begin{align}
-        R      & =D^6,                                 & a     & =\frac{3}{32D^{12}s^5}, &
-        \Delta & =\frac{1}{200000D^{12}},              & \beta & =\sqrt\Delta,\notag       \\
-        k      & =\left\lceil\log_D(D^2s)\right\rceil,
-        \label{eq:interleaved_actual_stopping_count}
-    \end{align}
-    where $k$ denotes the upper integer logarithm. These quantities
-    satisfy the hypotheses of Lemma~\ref{lem:interleaved_trim_stopping_envelope},
-    $k\ge2$, $\beta\le1/(100R)$ and $\beta\le R^{k-1}a$.
-    The literal recurrence (\ref{eq:interleaved_trim_scalar_recurrence})
-    therefore reaches $u_k\le1/200$, while $0\le u_j<1$ at every round.
-    This larger integer count does not assert the printed half-logarithmic
-    number of rounds or its running-time bound.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:interleaved_trim_stopping_envelope,thm:viable_node_power_parameters}
-    Since $R\ge64$, comparison of squares gives
-    $\beta\le1/(100R)\le1/6400$; also $a\le1/100$.
-    These estimates pay the additive exit loss $a/16$.
-    From $D^k\ge D^2s$ one obtains
-    $R^ka\ge3s/32$, hence
-    $R^{k-1}a\ge3s/(32R)>\beta$.
-    Apply the preceding lemma, reserving one final exit round.
-\end{proof}

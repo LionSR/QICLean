@@ -22,7 +22,7 @@ This is the fixed-point step used in arXiv:1606.00608, Appendix C.4,
 lines 1980--1995. The channel hypotheses for the particular transported sector
 maps are separate from the result proved here.
 
-Also includes the merged declarations for:
+The module also treats:
 Trace adjoints between finite sums of matrix algebras.
 -/
 
@@ -175,23 +175,8 @@ theorem IsPositiveDirectSumMap.exists_block_densities_of_fixedPoints
       hTPFin hSchwarzFin hρFin hρFinFix
   let U := Matrix.reindex efin.symm efin.symm UFin
   let e := eClass.trans efin.symm
-  have hU : U ∈ Matrix.unitaryGroup s ℂ := by
-    rw [Matrix.mem_unitaryGroup_iff'] at hUFin ⊢
-    have hstar : star U = Matrix.reindex efin.symm efin.symm (star UFin) := by
-      simp only [U, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_reindex]
-    rw [hstar]
-    have hmul : Matrix.reindex efin.symm efin.symm (star UFin) *
-        Matrix.reindex efin.symm efin.symm UFin =
-        Matrix.reindex efin.symm efin.symm (star UFin * UFin) := by
-      exact Matrix.reindexLinearEquiv_mul ℂ ℂ
-        efin.symm efin.symm efin.symm _ _
-    rw [hmul, hUFin]
-    ext i j
-    by_cases hij : i = j
-    · subst j
-      simp
-    · have heij : efin i ≠ efin j := fun h ↦ hij (efin.injective h)
-      simp [hij, heij]
+  have hU : U ∈ Matrix.unitaryGroup s ℂ :=
+    Matrix.submatrix_equiv_mem_unitary.2 hUFin
   refine ⟨K, d, m, e, U, σ, hU, hd, hm, hσpos, hσtrace, ?_⟩
   intro A
   rw [← directSumExtension_embedding_eq_self_iff T A]
@@ -206,45 +191,15 @@ theorem IsPositiveDirectSumMap.exists_block_densities_of_fixedPoints
     rw [Φ.symm_apply_apply]
     exact Φ.injective.eq_iff.symm
   rw [hcoord, hfixed]
-  constructor
-  · rintro ⟨X, hX⟩
-    refine ⟨X, ?_⟩
-    calc
-      star U * directSumDiagonalEmbedding A * U =
-          Matrix.reindex efin.symm efin.symm
-            (star UFin * Matrix.reindex efin efin
-              (directSumDiagonalEmbedding A) * UFin) := by
-        dsimp only [U]
-        rw [reindex_conjugation]
-        rw [reindex_symm_reindex]
-      _ = Matrix.reindex efin.symm efin.symm
-          (Matrix.reindex eClass eClass
-            (Matrix.blockDiagonal' fun k ↦ σ k ⊗ₖ X k)) := by rw [hX]
-      _ = Matrix.reindex e e
-          (Matrix.blockDiagonal' fun k ↦ σ k ⊗ₖ X k) := by
-        exact reindex_reindex eClass efin.symm _
-  · rintro ⟨X, hX⟩
-    refine ⟨X, ?_⟩
-    have hUback : Matrix.reindex efin efin U = UFin := by
-      dsimp only [U]
-      simpa only [Equiv.symm_symm] using
-        reindex_symm_reindex efin.symm UFin
-    calc
-      star UFin * Matrix.reindex efin efin
-          (directSumDiagonalEmbedding A) * UFin =
-          Matrix.reindex efin efin
-            (star U * directSumDiagonalEmbedding A * U) := by
-        rw [reindex_conjugation]
-        rw [hUback]
-      _ = Matrix.reindex efin efin
-          (Matrix.reindex e e
-            (Matrix.blockDiagonal' fun k ↦ σ k ⊗ₖ X k)) := by rw [hX]
-      _ = Matrix.reindex eClass eClass
-          (Matrix.blockDiagonal' fun k ↦ σ k ⊗ₖ X k) := by
-        rw [reindex_reindex]
-        congr 1
-        ext x
-        simp [e]
+  refine exists_congr fun X ↦ ?_
+  rw [show star U * directSumDiagonalEmbedding A * U = Matrix.reindex efin.symm efin.symm
+      (star UFin * Matrix.reindex efin efin (directSumDiagonalEmbedding A) * UFin) by
+        rw [reindex_conjugation, reindex_symm_reindex],
+    show Matrix.reindex e e (Matrix.blockDiagonal' fun k ↦ σ k ⊗ₖ X k) =
+      Matrix.reindex efin.symm efin.symm
+        (Matrix.reindex eClass eClass (Matrix.blockDiagonal' fun k ↦ σ k ⊗ₖ X k)) from
+      (reindex_reindex eClass efin.symm _).symm]
+  exact (Matrix.reindex efin.symm efin.symm).injective.eq_iff.symm
 
 end Matrix
 

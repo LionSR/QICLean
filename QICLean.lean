@@ -238,7 +238,6 @@ public import QICLean.Analysis.ClusterExpansion.ThermalCovariance
 public import QICLean.Analysis.ClusterExpansion.Truncation
 public import QICLean.Analysis.Cohomology.CircleCohomology
 public import QICLean.Analysis.Cohomology.PositiveGeneralizedCocycle
-public import QICLean.Analysis.Cohomology.ProjectiveRigidity
 public import QICLean.Analysis.Cohomology.ProjectiveUnitary
 public import QICLean.Analysis.Cohomology.StabilizerBlockIndependenceCircle
 public import QICLean.Analysis.Cohomology.TwistedRegularProjective
@@ -307,7 +306,6 @@ public import QICLean.Analysis.FunctionalCalculus.CfcComplex
 public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 public import QICLean.Analysis.FunctionalCalculus.CfcKronecker
 public import QICLean.Analysis.FunctionalCalculus.CfcUnitaryConjugation
-public import QICLean.Analysis.FunctionalCalculus.ContinuousProjectionFrames
 public import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
 public import QICLean.Analysis.FunctionalCalculus.Interpolation
 public import QICLean.Analysis.FunctionalCalculus.LeftPolar
@@ -366,6 +364,7 @@ public import QICLean.Analysis.Majorization.SchattenAndRussoDye
 public import QICLean.Analysis.Majorization.VectorMajorization
 public import QICLean.Analysis.Majorization.VectorMajorizationOrthostochastic
 public import QICLean.Analysis.Majorization.VectorSubmajorization
+public import QICLean.Analysis.Measure.FiniteMeasureLimit
 public import QICLean.Analysis.Metric.BallKernel
 public import QICLean.Analysis.Metric.BallNet
 public import QICLean.Analysis.Metric.ExponentialDistanceProfile
@@ -456,9 +455,7 @@ public import QICLean.Analysis.Parameter.ReferencePolynomialBound
 public import QICLean.Analysis.Parameter.RefinementOutputPolynomialBound
 public import QICLean.Analysis.Parameter.RoughLowerCoefficient
 public import QICLean.Analysis.Parameter.SoftFamilyCalibration
-public import QICLean.Analysis.Parameter.SoftMemberGrowth
 public import QICLean.Analysis.Parameter.SoftRegionalEnergyParameters
-public import QICLean.Analysis.Parameter.SoftTerminalEnergyParameters
 public import QICLean.Analysis.Parameter.SpectralWindowPrecision
 public import QICLean.Analysis.Parameter.TruncationRadius
 public import QICLean.Analysis.Parameter.ViableFilterTrimmingIteration
@@ -588,9 +585,9 @@ public import QICLean.Analysis.TensorProduct.OperatorPower
 public import QICLean.Analysis.TensorProduct.ProductSource
 public import QICLean.Analysis.TensorProduct.TensorProductContraction
 public import QICLean.Analysis.TensorProduct.Weights
-public import QICLean.Analysis.Topology.ContinuousEigenline
 public import QICLean.Analysis.Topology.ContinuousIdempotentFrames
 public import QICLean.Analysis.Topology.KroneckerLocalSection
+public import QICLean.Analysis.Topology.MatrixConjugatorPath
 public import QICLean.Analysis.Topology.MatrixGroupJoined
 public import QICLean.Analysis.Topology.MatrixRankClosed
 public import QICLean.Analysis.Topology.NearestKronecker
@@ -679,12 +676,11 @@ public import QICLean.Channel.CompletelyPositiveBridge
 public import QICLean.Channel.ConditionalExpectation.DirectSumConditionalExpectation
 public import QICLean.Channel.ConditionalExpectation.RightFactorConditionalExpectation
 public import QICLean.Channel.Convexity.ConvexFunctionalMonotonicity
+public import QICLean.Channel.Convexity.DividedDifference
 public import QICLean.Channel.Convexity.DividedDifferenceDerivative
-public import QICLean.Channel.Convexity.DuhamelExponential
-public import QICLean.Channel.Convexity.ExpDividedDiff
-public import QICLean.Channel.Convexity.FourierDividedDiff
 public import QICLean.Channel.Convexity.HerglotzNevanlinna
 public import QICLean.Channel.Convexity.IntegralJensen
+public import QICLean.Channel.Convexity.KrausTheorem
 public import QICLean.Channel.Convexity.LiebConcavity
 public import QICLean.Channel.Convexity.LiebConvexity
 public import QICLean.Channel.Convexity.LoewnerKreinMilman
@@ -1624,6 +1620,7 @@ public import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
 public import QICLean.ManyBody.Hamiltonian.GroundPatch
 public import QICLean.ManyBody.Hamiltonian.GroundPerturbation
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.GroundSpaceLimit
 public import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreNumber
 public import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreSectorGap
 public import QICLean.ManyBody.Hamiltonian.HardCore.NumberSectors
@@ -1646,7 +1643,6 @@ public import QICLean.ManyBody.Hamiltonian.KroneckerSum
 public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 public import QICLean.ManyBody.Hamiltonian.LowEnergyBasis
 public import QICLean.ManyBody.Hamiltonian.LowEnergyBasisTruncated
-public import QICLean.ManyBody.Hamiltonian.LowEnergyBasisUniform
 public import QICLean.ManyBody.Hamiltonian.LowEnergyCommutator
 public import QICLean.ManyBody.Hamiltonian.LowEnergyCommutatorExample
 public import QICLean.ManyBody.Hamiltonian.LowEnergyCommutatorSum
@@ -2075,6 +2071,7 @@ public import QICLean.Representation.Permutation.SchurLabelMoments
 public import QICLean.Representation.Permutation.SchurSurprisal
 public import QICLean.Representation.Permutation.SignedPermutationSpan
 public import QICLean.Representation.Permutation.TrivialLabel
+public import QICLean.Representation.ProjectiveRigidity
 public import QICLean.Representation.Replica.Defect
 public import QICLean.Representation.Replica.ExcitationCompression
 public import QICLean.Representation.Replica.ExcitationDecomposition
@@ -2210,11 +2207,10 @@ public import QICLean.Spectral.Jordan.FittingRange
 public import QICLean.Spectral.Jordan.JordanBasis
 public import QICLean.Spectral.Jordan.JordanUniqueness
 public import QICLean.Spectral.Jordan.Similarity
-public import QICLean.Spectral.LowEnergy.Basis.Construction
-public import QICLean.Spectral.LowEnergy.Basis.Iteration
 public import QICLean.Spectral.LowEnergy.Basis.OffDiagonal
 public import QICLean.Spectral.LowEnergy.Basis.Recursive
 public import QICLean.Spectral.LowEnergy.Basis.SpectralSplit
+public import QICLean.Spectral.LowEnergy.Basis.TwoDimensionalSpread
 public import QICLean.Spectral.LowEnergy.ChebyshevViability
 public import QICLean.Spectral.LowEnergy.ChebyshevViability.PolynomialFamily
 public import QICLean.Spectral.LowEnergy.ChebyshevViability.SoftWindow

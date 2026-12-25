@@ -186,35 +186,6 @@ end QuditRegionEntropy
 
 namespace ManyBody
 
-/-- **Telescoping along an injective key.** For an injective key `κ` into a linear order,
-`∑_{i ∈ s} (G {j ∈ s | κ j ≤ κ i} - G {j ∈ s | κ j < κ i}) = G s - G ∅`. -/
-theorem sum_sub_filter_key_eq {ι β : Type*} [LinearOrder β] (κ : ι → β)
-    (hκ : Function.Injective κ) (G : Finset ι → ℝ) (s : Finset ι) :
-    ∑ i ∈ s, (G (s.filter fun j ↦ κ j ≤ κ i) - G (s.filter fun j ↦ κ j < κ i)) =
-      G s - G ∅ := by
-  classical
-  induction s using Finset.induction_on_max_value κ with
-  | empty => simp
-  | insert a s ha hmax ih =>
-    have hlt : ∀ x ∈ s, κ x < κ a := fun x hx ↦
-      lt_of_le_of_ne (hmax x hx) fun h ↦ ha (hκ h ▸ hx)
-    have h1 : (insert a s).filter (fun j ↦ κ j ≤ κ a) = insert a s :=
-      Finset.filter_true_of_mem fun x hx ↦ by
-        rcases Finset.mem_insert.mp hx with rfl | hx
-        exacts [le_rfl, (hlt x hx).le]
-    have h2 : (insert a s).filter (fun j ↦ κ j < κ a) = s := by
-      rw [Finset.filter_insert, ite_eq_right (lt_irrefl _)]
-      exact Finset.filter_true_of_mem hlt
-    have h3 : ∀ i ∈ s, (insert a s).filter (fun j ↦ κ j ≤ κ i) =
-        s.filter (fun j ↦ κ j ≤ κ i) := fun i hi ↦ by
-      rw [Finset.filter_insert, ite_eq_right (not_le.mpr (hlt i hi))]
-    have h4 : ∀ i ∈ s, (insert a s).filter (fun j ↦ κ j < κ i) =
-        s.filter (fun j ↦ κ j < κ i) := fun i hi ↦ by
-      rw [Finset.filter_insert, ite_eq_right (not_lt.mpr (hlt i hi).le)]
-    rw [Finset.sum_insert ha, h1, h2,
-      Finset.sum_congr rfl fun i hi ↦ by rw [h3 i hi, h4 i hi], ih]
-    ring
-
 variable {Λ : Finset (ℤ × ℤ)} {q : ℕ}
 
 /-- **Conditional subadditivity along disjoint regions.** If the `X_i`, `i ∈ s`, are pairwise

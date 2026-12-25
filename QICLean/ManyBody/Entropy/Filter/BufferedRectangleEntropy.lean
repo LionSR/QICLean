@@ -370,7 +370,6 @@ theorem condEntropy_le_initialBuffer_of_constants {q R : ℕ} (hq : 1 ≤ q) {J 
   have hE : ∑ j ∈ Finset.range m, 4 * a j ^ 2 *
       ∑ i ∈ ManyBody.crossingTerms S (X ∪ T j),
         (Entropy.supportDim (fun _ : ↥Λ ↦ q) (S i) : ℝ) ^ 2 * J ≤ Δ / 2 := by
-    have hqJ : 0 ≤ (q : ℝ) ^ (2 * v) * J := by positivity
     have hterm : ∀ j ∈ Finset.range m, 4 * a j ^ 2 *
         ∑ i ∈ ManyBody.crossingTerms S (X ∪ T j),
           (Entropy.supportDim (fun _ : ↥Λ ↦ q) (S i) : ℝ) ^ 2 * J ≤
@@ -387,7 +386,6 @@ theorem condEntropy_le_initialBuffer_of_constants {q R : ℕ} (hq : 1 ≤ q) {J 
         _ = _ := by ring
     refine (Finset.sum_le_sum hterm).trans ?_
     rw [← Finset.mul_sum, hcost]
-    have hnum : 0 ≤ 4 * K * ((q : ℝ) ^ (2 * v) * J) := by positivity
     have h1 : 32 * K * (q : ℝ) ^ (2 * v) * J ≤ Zmin * Δ := (div_le_iff₀ hΔ).mp hZE
     rw [mul_div_assoc', div_le_div_iff₀ hZpos two_pos]
     nlinarith
@@ -423,7 +421,6 @@ theorem condEntropy_le_initialBuffer_of_constants {q R : ℕ} (hq : 1 ≤ q) {J 
   change 2 * (ManyBody.regionEntropy Ω (X ∪ Tbuf) - ManyBody.regionEntropy Ω Tbuf) ≤
     ManyBody.regionEntropy Ω X + _ - _ at key
   rw [sub_eq_add_neg] at key
-  have := add_le_add herr hlog
   linarith
 
 /-! ### The constants of Lemma 3.2 -/

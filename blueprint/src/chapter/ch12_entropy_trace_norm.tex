@@ -1507,7 +1507,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[Projective pinching inequality]
     \label{thm:projective_povm_pinching}
-    \lean{projectivePOVM_pinching}
+    \lean{projectivePOVM_pinching, Matrix.PosSemidef.le_card_smul_sum_mul_mul}
     \leanok
     \uses{def:density_matrices, def:orthogonal_projection_channel}
     Let $\rho\in\MN{d}$ be a density matrix and let
@@ -1521,12 +1521,14 @@ Theorem~\ref{thm:trace_norm_abs}.
         \rho & \le kT(\rho).
         \label{eq:projective_pinching}
     \end{align}
-    This is \cite[Chapter~8, Eq.~(8.56)]{Wolf2012Quantum}.
+    This is \cite[Chapter~8, Eq.~(8.56)]{Wolf2012Quantum}. The inequality
+    holds more generally for every positive semidefinite $\rho$ and Hermitian
+    matrices $P_1,\ldots,P_k$ with $\sum_{i=1}^k P_i=\Id$.
 \end{theorem}
 
 \begin{proof}\leanok
     For $A_{ij}=P_i-P_j$, positivity of $\rho$ gives
-    $A_{ij}\rho A_{ij}^{\dagger}\ge 0$.  Since the projections are
+    $A_{ij}\rho A_{ij}^{\dagger}\ge 0$.  Since the $P_i$ are
     Hermitian and sum to the identity, expansion and collection of the four
     double sums gives
     \begin{align}
@@ -2117,8 +2119,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{ProperCone.finiteProjectiveDistance}
     \leanok
     \uses{def:lower_cone_ratio}
-    Write $D_C(x,y)=-\log(\inf(x/y)\inf(y/x))$ for the real formula
-    representing Hilbert's projective distance when both ratios are positive.
+    Write
+    \[
+        D_C(x,y)=-\log\bigl(\inf(x/y)\inf(y/x)\bigr)
+    \]
+    for the real formula representing Hilbert's projective distance when both ratios are positive.
     This is not a definition of the distance for incomparable vectors.
 \end{definition}
 
@@ -9656,26 +9661,23 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{def:extended_projective_diameter}
     Let $C$ be a closed salient cone in a finite-dimensional real normed space
-    $E$ with a nonzero interior point $u_0\in C^\circ$. Every linear map
-    $T\colon E\to E$ mapping $C\setminus\{0\}$ into $C^\circ$ has finite
-    interior projective diameter $\Delta(T)<+\infty$.
+    $E$. Every linear map $T\colon E\to E$ mapping $C\setminus\{0\}$ into
+    $C^\circ$ has finite interior projective diameter $\Delta(T)<+\infty$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:hilbert_metric_interior_surjective,lem:salient_cone_ratios,
-        thm:birkhoff_relaxed_interior_residuals,
-        thm:finite_projective_distance_le_sandwich,
-        thm:extended_projective_distance_finite}
+    \uses{lem:salient_cone_ratios,thm:extended_projective_distance_finite}
     The unit section $S=\{x\in C:\lVert x\rVert=1\}$ is compact in finite
-    dimensions. For each $x\in S$, $Tx\in C^\circ$ admits $0<m_x\le M_x$ with
-    $Tx-m_x\,Tu_0,M_x\,Tu_0-Tx\in C^\circ$; by continuity of $T$, these open
-    neighborhoods cover $S$, and a finite subcover supplies uniform constants
-    $0<m_0\le M_0$ with
+    dimensions, so $T(S)$ is a compact subset of the open set $C^\circ$. Hence
+    there is $\delta>0$ such that $C$ contains every point at distance at most
+    $\delta$ from $T(S)$, and there is $B>0$ with $\lVert v\rVert\le B$ for all
+    $v\in T(S)$. With $r=\delta/B$ this gives $Tx-r\,Ty\in C$ for all
+    $x,y\in S$, and by scaling
     \begin{align}
-        m_0\lVert z\rVert Tu_0 \le_C Tz \le_C M_0\lVert z\rVert Tu_0
+        r\,\frac{\lVert x\rVert}{\lVert y\rVert}\,Ty \le_C Tx
     \end{align}
-    for all $z\in C\setminus\{0\}$. Comparing any two interior images $Tx,Ty$
-    through $Tu_0$ yields $\overline D_C(Tx,Ty)\le 2\log(M_0/m_0)$, so
-    $\Delta(T)\le 2\log(M_0/m_0)<+\infty$.
+    for all $x,y\in C\setminus\{0\}$. Using this for $(x,y)$ and for $(y,x)$
+    yields $\overline D_C(Tx,Ty)\le-\log r^2$, so
+    $\Delta(T)\le-2\log r<+\infty$.
 \end{proof}
 
 \begin{proposition}[Obstructions to boundary and pointwise readings of uniqueness]
@@ -9711,7 +9713,6 @@ Theorem~\ref{thm:trace_norm_abs}.
         thm:extended_projective_distance_finite,
         thm:birkhoff_extended_interior_diameter,
         thm:birkhoff_contraction_finite_distance_boundary,
-        thm:projective_diameter_bounds_boundary_images,
         lem:salient_cone_ratios}
     For the first claim, set $D'(x,y)=0$ when $\overline D_C(x,y)=0$ and
     $D'(x,y)=1+\overline D_C(x,y)$ otherwise. By
@@ -9724,19 +9725,19 @@ Theorem~\ref{thm:trace_norm_abs}.
     $f(0)=0$, while Lemma~\ref{lem:hilbert_metric_interior_surjective} forces
     $f(t)=1+t$ for all $t>0$, violating continuity at $0$.
 
-    For the second claim on $C=\mathbb R_+^3$, set $D'(x,y)=\overline D_C(x,y)$
-    for $x,y\in C^\circ$, $D'(x,y)=2\overline D_C(x,y)$ for
-    $x,y\in\partial C\setminus\{0\}$, and $D'(x,y)=+\infty$ for mixed pairs.
-    Any finite right-hand side in the triangle inequality forces all three
-    points into the same stratum, so $D'$ inherits the triangle inequality from
-    $\overline D_C$. By Lemma~\ref{lem:strictly_positive_finite_diameter},
-    every strictly positive map $T$ has $\Delta(T)<\infty$, so
-    $k=k(\Delta(T))<1$ obeys
-    $D'(Tx,Ty)=\overline D_C(Tx,Ty)\le k\,\overline D_C(x,y)\le k\,D'(x,y)$
-    on $(C\setminus\{0\})\times(C\setminus\{0\})$ by
-    Theorem~\ref{thm:birkhoff_contraction_finite_distance_boundary} at finite
-    distance and Theorem~\ref{thm:projective_diameter_bounds_boundary_images}
-    when $k=0$. The interior pair $(1,1,1),(1,2,1)$ and the boundary pair
+    For the second claim on $C=\mathbb R_+^3$, set
+    $D'(x,y)=w(x)\,\overline D_C(x,y)$, where $w=1$ on $C^\circ$ and $w=2$ on
+    $\partial C\setminus\{0\}$. Two points at finite distance are both interior
+    or both on the boundary, so $w(x)=w(y)$ whenever
+    $\overline D_C(x,y)<\infty$. Hence $D'$ inherits symmetry and the triangle
+    inequality from $\overline D_C$. By
+    Lemma~\ref{lem:strictly_positive_finite_diameter}, every strictly positive
+    map $T$ has $\Delta(T)<\infty$, so
+    $k=\max\{\tanh(\Delta(T)/4),\tfrac12\}<1$. At finite distance
+    Theorem~\ref{thm:birkhoff_contraction_finite_distance_boundary} gives
+    $D'(Tx,Ty)=\overline D_C(Tx,Ty)\le k\,\overline D_C(x,y)\le k\,D'(x,y)$,
+    and at infinite distance $k\,D'(x,y)=\infty$ because $k>0$.
+    The interior pair $(1,1,1),(1,2,1)$ and the boundary pair
     $(1,1,0),(1,2,0)$ both have Hilbert distance $\log 2$, while $D'$ equals
     $\log 2$ and $2\log 2$ respectively, ruling out $D'=f(\overline D_C)$.
 \end{proof}

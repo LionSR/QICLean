@@ -71,7 +71,6 @@ theorem IsCloseTo.map_of_nested_contract {δ Δ : ℝ} {U T Tplus : Submodule �
     (hlow : ∀ t ∈ T, ‖t‖ ≤ ‖K t‖)
     (hhigh : ∀ q ∈ Tplusᗮ, ‖K q‖ ^ 2 ≤ Δ * ‖q‖ ^ 2) :
     IsCloseTo (Δ / (1 - δ) ^ 2) (U.map K.toLinearMap) T := by
-  have : CompleteSpace E := FiniteDimensional.completeSpace 𝕜 E
   rw [isCloseTo_iff]
   intro t ht
   -- A preimage `r ∈ T` of `t` under `K`.
@@ -183,7 +182,6 @@ theorem IsCloseTo.map_of_nested_contract_sharp {δ Δ : ℝ} {U T Tplus : Submod
     (hlow : ∀ t ∈ T, ‖t‖ ≤ ‖K t‖)
     (hhigh : ∀ q ∈ Tplusᗮ, ‖K q‖ ^ 2 ≤ Δ * ‖q‖ ^ 2) :
     IsCloseTo (Δ * δ / (1 - δ + Δ * δ)) (U.map K.toLinearMap) T := by
-  have : CompleteSpace E := FiniteDimensional.completeSpace 𝕜 E
   have hc : 0 < 1 - δ := by linarith
   have hd : 0 < 1 - δ + Δ * δ := by positivity
   rw [isCloseTo_iff]

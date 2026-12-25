@@ -194,7 +194,6 @@ theorem hierarchyMajorant_le {e s : ℝ} (he0 : 0 < e) (he1 : e ≤ 1) (hs0 : 0 
     rw [hierarchyMajorant_succ]
     refine Real.sqrt_le_iff.mpr ⟨?_, ?_⟩
     · have : (1 : ℝ) ≤ 3 ^ (m + 1) := one_le_pow₀ (by norm_num)
-      have := Real.rpow_pos_of_pos he0 (s ^ (m + 1))
       nlinarith
     · have h3' := pow_le_pow_left₀ hβ h3 2
       have h2' := pow_le_pow_left₀ hpow h2 2

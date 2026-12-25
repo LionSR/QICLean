@@ -203,7 +203,6 @@ private theorem card_bounded_marker_runs_le (k m : ℕ) (hm : m ≤ k) :
   let R := {a : Fin (m + 1) → Fin (k + 1) // (∑ h, (a h).val) + m ≤ k}
   let C := ↥(Finset.piAntidiag (Finset.univ : Finset (Fin (m + 2))) (k - m))
   have hsum (a : R) : (∑ h, (a.val h).val) ≤ k - m := by
-    have ha := a.property
     omega
   let encode (a : R) : C :=
     ⟨Fin.cons (k - m - ∑ h, (a.val h).val) (fun h ↦ (a.val h).val), by
@@ -266,7 +265,6 @@ theorem card_twoMarkerMiddleIndex_two_binomial_le (k i j rU rV : ℕ) :
   · exact (card_twoMarkerMiddleIndex_marker_run_le k i j rU rV h).trans
       (marker_run_two_binomial_bound k i j rU rV)
   · let : IsEmpty (TwoMarkerMiddleIndex k i j rU rV) := ⟨fun p ↦ by
-      have hp := p.property.2.2
       omega⟩
     rw [Fintype.card_eq_zero]
     exact Nat.zero_le _

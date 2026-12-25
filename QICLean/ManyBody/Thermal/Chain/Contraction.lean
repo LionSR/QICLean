@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Thermal.Chain.Transfer
+import Mathlib.Analysis.CStarAlgebra.SpecialFunctions.PosPart
 import QICLean.Analysis.TraceInequality.TraceMulBound
 import QICLean.ManyBody.Sites.Twirl
 import QICLean.Channel.KrausMap.ConditionNumberInterpolation
@@ -49,7 +50,6 @@ private theorem exists_transfer_constants {u κ q θ K₀ : ℝ} (hu : 1 ≤ u) 
         (u ^ 4)⁻¹ / 2 ≤ (u ^ 4)⁻¹ * (1 - K * θ ^ n) - u ^ 2 * (2 * u * κ * θ ^ N *
           (u ^ 4 * q ^ (n + 1) + (u ^ 4 * q ^ (n + 1) + 1) * (K * θ ^ n)) +
             u ^ 2 * (K * θ ^ n)) := by
-  have hu0 : 0 < u := by linarith
   have h1 := tendsto_pow_atTop_nhds_zero_of_lt_one hθ.le hθ1
   have h2 := tendsto_pow_atTop_nhds_zero_of_lt_one (mul_nonneg hq hθ.le) hqθ
   have h3 : Tendsto (fun n : ℕ ↦ 4 * u ^ 3 * κ * (u ^ 4 * q * (q * θ) ^ n + θ ^ n)) atTop
@@ -353,7 +353,7 @@ private theorem exists_initial [Nonempty (Config X)] (h : Φ.IsLayered pos J D) 
   set E := halfExp (Φ.fromHam pos m) with hEdef
   set F := halfExp (Φ.fromHam pos 0)
   set u := cutBound J
-  set R := fromRegion pos m with hR
+  set R := fromRegion pos m
   have hQB : Q * B ∈ supportedOperators X (betweenRegion pos 0 m) := mul_mem hQ hBm
   have hQBE : Q * F = E * (Q * B) * U := by
     rw [hE, hc.eq, ← mul_assoc E Q,
@@ -472,9 +472,6 @@ theorem exists_norm_covariance_le (hJ0 : 0 ≤ J) (hD0 : 0 < D) :
   have hsmul (z : ℂ) (A : Matrix (Config X) (Config X) ℂ) : cov (z • A) = z * cov A := by
     simp only [cov, smul_mul_assoc, mul_smul_comm, trace_smul, smul_eq_mul]
     ring
-  have hone : cov 1 = 0 := by
-    simp only [cov, one_mul, mul_one]
-    ring
   -- positive operators
   have hpos (A : Matrix (Config X) (Config X) ℂ)
       (hA : A ∈ supportedOperators X (betweenRegion pos 0 a)) (hA0 : 0 ≤ A) :
@@ -513,43 +510,28 @@ theorem exists_norm_covariance_le (hJ0 : 0 ≤ J) (hD0 : 0 < D) :
     have h3 : 0 ≤ (1 - η) ^ n := by positivity
     calc _ ≤ 2 * (1 - η) ^ n * ‖C‖ * (H.trace.re * ‖A‖ * H.trace.re) := by gcongr
       _ = _ := by ring
-  have hherm (A : Matrix (Config X) (Config X) ℂ)
-      (hA : A ∈ supportedOperators X (betweenRegion pos 0 a)) (hAh : A.IsHermitian) :
-      ‖cov A‖ ≤ 4 * (1 - η) ^ n * ‖C‖ * ‖A‖ * H.trace.re ^ 2 := by
-    have h1 := nonneg_add_smul_one_of_norm_le hAh le_rfl
-    rw [← Complex.coe_smul] at h1
-    have h2 := hpos _ (add_mem hA (Subalgebra.smul_mem (supportedOperators X _).toSubalgebra
-      (one_mem _) _)) h1
-    rw [hadd, hsmul, hone, mul_zero, add_zero] at h2
-    refine h2.trans ?_
-    have h3 : ‖A + ((‖A‖ : ℝ) : ℂ) • (1 : Matrix (Config X) (Config X) ℂ)‖ ≤ 2 * ‖A‖ := by
-      refine (norm_add_le _ _).trans_eq ?_
-      rw [norm_smul, norm_one, Complex.norm_real, norm_norm]
-      ring
-    calc _ ≤ 2 * (1 - η) ^ n * ‖C‖ * (2 * ‖A‖) * H.trace.re ^ 2 := by gcongr
-      _ = _ := by ring
-  have hstar : Aᴴ ∈ supportedOperators X (betweenRegion pos 0 a) := star_mem hA
-  let 𝓐 := (supportedOperators X (betweenRegion pos 0 a)).toSubalgebra
-  have hre := hherm (realPart A) (by
-    rw [realPart_apply_coe, ← Complex.coe_smul]
-    exact Subalgebra.smul_mem 𝓐 (add_mem hA hstar) _) (realPart A).property
-  have him := hherm (imaginaryPart A) (by
-    rw [imaginaryPart_apply_coe, ← Complex.coe_smul]
-    exact Subalgebra.smul_mem 𝓐 (Subalgebra.smul_mem 𝓐 (sub_mem hA hstar) _) _)
-    (imaginaryPart A).property
-  have hn1 : ‖(realPart A : Matrix (Config X) (Config X) ℂ)‖ ≤ ‖A‖ := realPart.norm_le A
-  have hn2 : ‖(imaginaryPart A : Matrix (Config X) (Config X) ℂ)‖ ≤ ‖A‖ := imaginaryPart.norm_le A
+  -- the general case, by the expectation of a sum of four positive operators
+  obtain ⟨x, hx0, hxA, hx⟩ := CStarAlgebra.exists_sum_four_nonneg A
+  have hterm (i : Fin 4) : ‖cov (regionExpectation (betweenRegion pos 0 a) (x i))‖ ≤
+      2 * (1 - η) ^ n * ‖C‖ * ‖A‖ * H.trace.re ^ 2 := by
+    refine (hpos _ (regionExpectation_mem_supportedOperators _ _) (nonneg_iff_posSemidef.2
+      (posSemidef_regionExpectation (nonneg_iff_posSemidef.1 (hx0 i))))).trans ?_
+    gcongr
+    exact (norm_regionExpectation_le _).trans (hxA i)
   have hη0 : 0 ≤ (1 - η) ^ n := by positivity
-  calc _ = ‖cov A‖ := rfl
-    _ ≤ ‖cov (realPart A)‖ + ‖cov (imaginaryPart A)‖ := by
-        nth_rewrite 1 [← realPart_add_I_smul_imaginaryPart A]
-        rw [hadd, hsmul Complex.I]
-        refine (norm_add_le _ _).trans_eq ?_
-        rw [norm_mul, Complex.norm_I, one_mul]
-    _ ≤ 4 * (1 - η) ^ n * ‖C‖ * ‖A‖ * H.trace.re ^ 2 +
-          4 * (1 - η) ^ n * ‖C‖ * ‖A‖ * H.trace.re ^ 2 := by
-        refine add_le_add (hre.trans ?_) (him.trans ?_) <;> gcongr
-    _ = 8 * (1 - η) ^ n * ‖C‖ * ‖A‖ * H.trace.re ^ 2 := by ring
+  calc _ = ‖cov (regionExpectation (betweenRegion pos 0 a) A)‖ := by
+        rw [regionExpectation_of_mem_supportedOperators hA]
+    _ ≤ ∑ i : Fin 4, ‖cov (regionExpectation (betweenRegion pos 0 a) (x i))‖ := by
+        nth_rewrite 1 [hx]
+        simp only [Fin.sum_univ_four, regionExpectation_add, regionExpectation_smul, hadd, hsmul]
+        refine (norm_add₄_le ..).trans_eq ?_
+        simp only [norm_mul, norm_pow, Complex.norm_I, one_pow, one_mul]
+    _ ≤ ∑ _i : Fin 4, 2 * (1 - η) ^ n * ‖C‖ * ‖A‖ * H.trace.re ^ 2 :=
+        Finset.sum_le_sum fun i _ ↦ hterm i
+    _ = 8 * (1 - η) ^ n * ‖C‖ * ‖A‖ * H.trace.re ^ 2 := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+        push_cast
+        ring
     _ ≤ 8 * ((1 - η)⁻¹ * Real.exp (-((b - a : ℕ) / (ℓ / -Real.log (1 - η))))) * ‖C‖ * ‖A‖ *
           H.trace.re ^ 2 := by gcongr
     _ = _ := by ring

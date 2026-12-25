@@ -53,7 +53,6 @@ theorem PosSemidef.le_supportProj_of_norm_le_one (hA : A.PosSemidef)
     (hnorm : ‖A‖ ≤ 1) : A ≤ hA.supportProj := by
   cases isEmpty_or_nonempty n with
   | inl hn =>
-    have := hn
     exact le_of_eq (Subsingleton.elim _ _)
   | inr hn =>
     have := hn

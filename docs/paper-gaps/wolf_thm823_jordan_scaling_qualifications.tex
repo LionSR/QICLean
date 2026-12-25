@@ -319,12 +319,10 @@ the fixed-point observation under $T^*(1)=1$.
 The missing global Jordan-normal-form infrastructure and channel theorems are
 now formalized:
 \begin{enumerate}
-    \item \emph{Existence of complex Jordan normal form:} every nilpotent
-          complex endomorphism admits a Jordan basis (by strong induction on
-          dimension pulling back a Jordan basis of its range and extending a
-          basis of the kernel intersection), so every finite-dimensional
-          complex endomorphism admits a Jordan basis and every complex square
-          matrix admits a similarity $X=PJQ$ to a normalized Jordan matrix. In
+    \item \emph{Existence of complex Jordan normal form:} every
+          finite-dimensional complex endomorphism admits a Jordan basis (by the
+          structure theorem for finitely generated torsion modules over
+          $\mathbb C[x]$), so every complex square matrix admits a similarity $X=PJQ$ to a normalized Jordan matrix. In
           particular, $\mathcal C_X\neq\varnothing$ unconditionally and
           $\kappa_X\ge1$ on nonzero spaces.\footnote{Formal declarations:
           \leanid{Module.End.exists_jordanBasis_of_isNilpotent},

@@ -77,7 +77,7 @@ noncomputable def groundStaggeredOrderParameter (n : ℕ) (J : Fin 3 → Torus d
   1 / ((2 * m : ℕ) : ℝ) ^ d *
     ∑ x, siteSign x * groundCorrelation n (fun i x y ↦ J i (x - y)) 2 0 x
 
-private theorem neighbourCoupling_symm {ℓ : ℕ} [NeZero ℓ] (c : Fin 3 → ℝ) (i : Fin 3)
+private theorem neighbourCoupling_symm {ℓ : ℕ} (c : Fin 3 → ℝ) (i : Fin 3)
     (x y : Torus d ℓ) : neighbourCoupling c i (x - y) = neighbourCoupling c i (y - x) := by
   rw [← neighbourCoupling_neg, neg_sub]
 
@@ -133,7 +133,6 @@ theorem exists_groundOrderParameter_ge (hd : 2 ≤ d) :
   · obtain ⟨m₀, hm₀⟩ := exists_latticeSum_two_le
     set N : ℕ := max m₀ 1000 with hN
     have hNpos : (0 : ℝ) < ((2 * N : ℕ) : ℝ) ^ 2 := by
-      have : 0 < N := by omega
       positivity
     refine ⟨min (1 / 1000000) (1 / 4 / ((2 * N : ℕ) : ℝ) ^ 2), lt_min (by norm_num) (by positivity),
       fun n hn J h2 h02 h01 h1 h m _ ↦ ?_⟩

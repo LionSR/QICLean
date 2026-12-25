@@ -44,7 +44,7 @@ theorem exists_lt_natAbs_valMinAbs_add {n : ℕ} [NeZero n] {q : ℕ} (hq : 0 < 
   have hn := NeZero.pos n
   set c := (b - a).val with hc
   have hcL : c < n := ZMod.val_lt (b - a)
-  set h := n / 2 with hh
+  set h := n / 2
   have hval (t : ℕ) : (b + ((q * t : ℕ) : ZMod n) - a).val = (q * t + c) % n := by
     rw [← ZMod.val_natCast, Nat.cast_add, hc, ZMod.natCast_zmod_val]
     congr 1

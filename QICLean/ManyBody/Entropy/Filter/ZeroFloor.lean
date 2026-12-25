@@ -53,7 +53,6 @@ theorem isFeasibleFilter_floorRaise {m : Type*} [Fintype m] [DecidableEq m] [Non
     IsFeasibleFilter (δ / Fintype.card m) a
       (U * diagonal (fun i ↦ ((((1 - δ) * y i + δ / Fintype.card m) ^ (a / 2) : ℝ) : ℂ)) *
         Uᴴ) := by
-  have hd : (0 : ℝ) < Fintype.card m := by exact_mod_cast Fintype.card_pos
   refine ⟨U, fun i ↦ (1 - δ) * y i + δ / Fintype.card m, hU, fun i ↦ ?_, ?_, rfl⟩
   · have : 0 ≤ (1 - δ) * y i := mul_nonneg (by linarith) (hy i)
     linarith

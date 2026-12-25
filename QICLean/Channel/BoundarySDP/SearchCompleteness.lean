@@ -163,6 +163,17 @@ theorem exists_rationalApproxCertificateTestValues_of_mem_searchGrid
   · intro i j
     exact eq_complex_of_rationalComplexCoordinates (hGN i j)
 
+/-- Replacing `M` by a nearby `M'` adds the entrywise distance to the error of an approximate
+Gram factor. -/
+private lemma norm_add_smul_one_sub_gram_le {m k : Type*} [DecidableEq m] [Fintype k]
+    {M M' : Matrix m m ℂ} {Q : Matrix m k ℂ} {ε θ ζ : ℝ} (hM : ∀ i j, ‖(M - M') i j‖ ≤ θ)
+    (hQ : ∀ i j, ‖(M + (ε : ℂ) • (1 : Matrix m m ℂ) - Q * Qᴴ) i j‖ ≤ ζ) (i j : m) :
+    ‖(M' + (ε : ℂ) • (1 : Matrix m m ℂ) - Q * Qᴴ) i j‖ ≤ θ + ζ := by
+  rw [show M' + (ε : ℂ) • (1 : Matrix m m ℂ) - Q * Qᴴ =
+    (M + (ε : ℂ) • (1 : Matrix m m ℂ) - Q * Qᴴ) - (M - M') by module, Matrix.sub_apply,
+    add_comm θ]
+  exact (norm_sub_le _ _).trans (add_le_add (hQ i j) (hM i j))
+
 /-- Simultaneous concrete rounding of the three primary matrices and their three Gram
 factors preserves the unified certificate after explicit enlargement of every affected
 tolerance.  This is the finite-search completeness statement for the rounded algebraic
@@ -214,45 +225,9 @@ theorem IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_explicit
     h.exists_explicit_primary_search hZ hθA hθb
   obtain ⟨QA, hQAgrid, QP, hQPgrid, QN, hQNgrid, hQAclose, hQPclose, hQNclose⟩ :=
     h.exists_rational_gram_search hζA hζb
-  have hAclose' : ∀ i j, ‖(A' - A) i j‖ ≤ θA := by
-    intro i j
-    rw [Matrix.sub_apply, norm_sub_rev]
-    exact hAclose i j
-  have hPclose' : ∀ i j, ‖(P' - P) i j‖ ≤ θb := by
-    intro i j
-    rw [Matrix.sub_apply, norm_sub_rev]
-    exact hPclose i j
-  have hNclose' : ∀ i j, ‖(N' - N) i j‖ ≤ θb := by
-    intro i j
-    rw [Matrix.sub_apply, norm_sub_rev]
-    exact hNclose i j
-  have hAfactor : ∀ i j,
-      ‖(A' + (ε : ℂ) • (1 : Matrix (Fin n) (Fin n) ℂ) - QA * QAᴴ) i j‖ ≤
-        θA + ζA := by
-    intro i j
-    have hid : A' + (ε : ℂ) • (1 : Matrix (Fin n) (Fin n) ℂ) - QA * QAᴴ =
-        (A' - A) + (A + (ε : ℂ) • (1 : Matrix (Fin n) (Fin n) ℂ) - QA * QAᴴ) := by
-      module
-    rw [hid, Matrix.add_apply]
-    exact (norm_add_le _ _).trans (add_le_add (hAclose' i j) (hQAclose i j))
-  have hPfactor : ∀ i j,
-      ‖(P' + (εb : ℂ) • (1 : Matrix (s × b) (s × b) ℂ) - QP * QPᴴ) i j‖ ≤
-        θb + ζb := by
-    intro i j
-    have hid : P' + (εb : ℂ) • (1 : Matrix (s × b) (s × b) ℂ) - QP * QPᴴ =
-        (P' - P) + (P + (εb : ℂ) • (1 : Matrix (s × b) (s × b) ℂ) - QP * QPᴴ) := by
-      module
-    rw [hid, Matrix.add_apply]
-    exact (norm_add_le _ _).trans (add_le_add (hPclose' i j) (hQPclose i j))
-  have hNfactor : ∀ i j,
-      ‖(N' + (εb : ℂ) • (1 : Matrix (s × b) (s × b) ℂ) - QN * QNᴴ) i j‖ ≤
-        θb + ζb := by
-    intro i j
-    have hid : N' + (εb : ℂ) • (1 : Matrix (s × b) (s × b) ℂ) - QN * QNᴴ =
-        (N' - N) + (N + (εb : ℂ) • (1 : Matrix (s × b) (s × b) ℂ) - QN * QNᴴ) := by
-      module
-    rw [hid, Matrix.add_apply]
-    exact (norm_add_le _ _).trans (add_le_add (hNclose' i j) (hQNclose i j))
+  have hAfactor := norm_add_smul_one_sub_gram_le hAclose hQAclose
+  have hPfactor := norm_add_smul_one_sub_gram_le hPclose hQPclose
+  have hNfactor := norm_add_smul_one_sub_gram_le hNclose hQNclose
   have hAmin := neg_le_minEigenvalue_of_approx_gram_factor
     (ε₀ := ε) (ε := ε + ((n : ℝ) + 1) * (θA + ζA))
     (ζ := θA + ζA) hA'Herm (add_nonneg hθA.le hζA.le) QA hAfactor
@@ -347,124 +322,6 @@ theorem
   · simpa only [two_mul] using hAfactor
   · simpa only [two_mul] using hPfactor
   · simpa only [two_mul] using hNfactor
-
-/-- A feasible rational-input certificate yields an accepted code in the executable
-rational-tolerance grid.  The boundary tolerance carries the explicit `r²` factor used
-to pass from entrywise residual tests to trace norm. -/
-theorem
-    IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_accepted_rational_code
-    {a s b : Type*} [Fintype a] [Fintype s] [Fintype b]
-    [DecidableEq s] [DecidableEq b] [Nonempty (s × b)]
-    {n : ℕ} [Nonempty (Fin n)]
-    (Z : RationalRectMatrixCode ((a × s) × b) (Fin n))
-    (K : RationalRectMatrixCode (Fin n) (Fin n))
-    (X : RationalRectMatrixCode (s × b) (s × b))
-    {η E κ ε εb δ ω Et : ℚ} {A : Matrix (Fin n) (Fin n) ℂ}
-    {P N : Matrix (s × b) (s × b) ℂ}
-    (h : IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy
-      (RationalRectMatrixCode.decode Z) (RationalRectMatrixCode.decode K)
-      (RationalRectMatrixCode.decode X)
-      (η : ℝ) (E : ℝ) (κ : ℝ) (ε : ℝ) (εb : ℝ) (δ : ℝ) A P N)
-    (hZ : (RationalRectMatrixCode.decode Z)ᴴ *
-      RationalRectMatrixCode.decode Z = 1)
-    (hω : 0 < ω)
-    (hEt : (E : ℝ) + ‖RationalRectMatrixCode.decode K‖ * (ω : ℝ) ≤ (Et : ℝ)) :
-    let r := Fintype.card (s × b)
-    let θA := rationalUniformCertificateRoundingMesh n ω
-    let θb := rationalUniformCertificateRoundingMesh r ω
-    ∃ c ∈ rationalCertificateCodeGridOfTolerances (s × b) n η κ ε εb ω,
-      (c.testValues Z K X ε εb).Accepts
-        (η + ω) Et (κ + ω) (ε + ω) (εb + ω)
-        ((r : ℚ) ^ 2 * (δ + 2 * ω)) (δ + 2 * ω)
-        ε (2 * θA) εb (2 * θb) εb (2 * θb) := by
-  dsimp only
-  let r := Fintype.card (s × b)
-  let θA := rationalUniformCertificateRoundingMesh n ω
-  let θb := rationalUniformCertificateRoundingMesh r ω
-  have hωreal : (0 : ℝ) < (ω : ℝ) := by exact_mod_cast hω
-  obtain ⟨A', hA', P', hP', N', hN', QA, hQA, QP, hQP, QN, hQN,
-      hrounded, hgrid, hAfactor, hPfactor, hNfactor⟩ :=
-    h.exists_uniformly_rounded_certificate hZ hωreal
-  obtain ⟨c, hc, hdecode⟩ := exists_code_of_mem_uniformCertificateSearchGrid hgrid
-  have hc' : c ∈ rationalCertificateCodeGridOfTolerances (s × b) n η κ ε εb ω := by
-    rw [← uniformCertificateCodeSearchGrid_eq_of_rational_tolerances]
-    · exact hc
-    · exact_mod_cast h.hε
-    · exact_mod_cast h.hεb
-    · exact hω
-  refine ⟨c, hc', ?_⟩
-  have hdecodeA := congrArg (fun x ↦ x.1) hdecode
-  have hdecodeP := congrArg (fun x ↦ x.2.1) hdecode
-  have hdecodeN := congrArg (fun x ↦ x.2.2.1) hdecode
-  have hdecodeQA := congrArg (fun x ↦ x.2.2.2.1) hdecode
-  have hdecodeQP := congrArg (fun x ↦ x.2.2.2.2.1) hdecode
-  have hdecodeQN := congrArg (fun x ↦ x.2.2.2.2.2) hdecode
-  have hcA : c.1.decode = A' := by
-    simpa [RationalCertificateCode.decode] using hdecodeA
-  have hcP : c.2.1.decode = P' := by
-    simpa [RationalCertificateCode.decode] using hdecodeP
-  have hcN : c.2.2.1.decode = N' := by
-    simpa [RationalCertificateCode.decode] using hdecodeN
-  have hcQA : c.2.2.2.1.decode = QA := by
-    simpa [RationalCertificateCode.decode] using hdecodeQA
-  have hcQP : c.2.2.2.2.1.decode = QP := by
-    simpa [RationalCertificateCode.decode] using hdecodeQP
-  have hcQN : c.2.2.2.2.2.decode = QN := by
-    simpa [RationalCertificateCode.decode] using hdecodeQN
-  have hδ : 0 ≤ δ := by
-    exact_mod_cast (traceNorm_nonneg _).trans h.hresidual
-  have hε : 0 ≤ ε := by exact_mod_cast h.hε
-  have hεb : 0 ≤ εb := by exact_mod_cast h.hεb
-  have hθA : (θA : ℝ) = uniformCertificateRoundingMesh n (ω : ℝ) := by
-    exact rationalUniformCertificateRoundingMesh_cast n ω
-  have hθb : (θb : ℝ) = uniformCertificateRoundingMesh r (ω : ℝ) := by
-    exact rationalUniformCertificateRoundingMesh_cast r ω
-  have hnBudget : ε + ((n : ℚ) + 1) * (2 * θA) ≤ ε + ω := by
-    have hn := (uniformCertificateRoundingMesh_bounds n hωreal.le).2.1
-    rw [← hθA] at hn
-    have hnq : (2 * ((n : ℚ) + 1)) * θA ≤ ω := by exact_mod_cast hn
-    calc
-      ε + ((n : ℚ) + 1) * (2 * θA) = ε + (2 * ((n : ℚ) + 1)) * θA := by ring
-      _ ≤ ε + ω := by linarith
-  have hrBudget : εb + ((r : ℚ) + 1) * (2 * θb) ≤ εb + ω := by
-    have hr := (uniformCertificateRoundingMesh_bounds r hωreal.le).2.1
-    rw [← hθb] at hr
-    have hrq : (2 * ((r : ℚ) + 1)) * θb ≤ ω := by exact_mod_cast hr
-    calc
-      εb + ((r : ℚ) + 1) * (2 * θb) = εb + (2 * ((r : ℚ) + 1)) * θb := by ring
-      _ ≤ εb + ω := by linarith
-  apply c.testValues_accepts_of_bounds Z K X ε εb
-  · linarith
-  · linarith
-  · linarith
-  · dsimp only [θA, rationalUniformCertificateRoundingMesh]
-    positivity
-  · dsimp only [θb, rationalUniformCertificateRoundingMesh]
-    positivity
-  · dsimp only [θb, rationalUniformCertificateRoundingMesh]
-    positivity
-  · rw [hcA]
-    exact_mod_cast hrounded.htrace
-  · intro i j
-    rw [hcA, hcQA]
-    simpa [hθA] using hAfactor i j
-  · exact hnBudget
-  · intro i j
-    rw [hcP, hcQP]
-    simpa [hθb] using hPfactor i j
-  · exact hrBudget
-  · intro i j
-    rw [hcN, hcQN]
-    simpa [hθb] using hNfactor i j
-  · exact hrBudget
-  · intro i j
-    rw [hcA, hcP, hcN]
-    exact_mod_cast (norm_apply_le_traceNorm _ i j).trans hrounded.hresidual
-  · exact le_rfl
-  · rw [hcP, hcN]
-    exact_mod_cast hrounded.htraces
-  · rw [hcA]
-    exact hrounded.henergy.trans hEt
 
 /-- Any rounded six-grid certificate for rational fixed data gives an accepted code.
 This separates rational acceptance from the construction of the rounded certificate and
@@ -584,6 +441,42 @@ theorem exists_accepted_rational_code_of_grid_certificate
     exact_mod_cast hcert.htraces
   · rw [hcA]
     exact_mod_cast hcert.henergy
+
+/-- A feasible rational-input certificate yields an accepted code in the executable
+rational-tolerance grid.  The boundary tolerance carries the explicit `r²` factor used
+to pass from entrywise residual tests to trace norm. -/
+theorem
+    IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_accepted_rational_code
+    {a s b : Type*} [Fintype a] [Fintype s] [Fintype b]
+    [DecidableEq s] [DecidableEq b] [Nonempty (s × b)]
+    {n : ℕ} [Nonempty (Fin n)]
+    (Z : RationalRectMatrixCode ((a × s) × b) (Fin n))
+    (K : RationalRectMatrixCode (Fin n) (Fin n))
+    (X : RationalRectMatrixCode (s × b) (s × b))
+    {η E κ ε εb δ ω Et : ℚ} {A : Matrix (Fin n) (Fin n) ℂ}
+    {P N : Matrix (s × b) (s × b) ℂ}
+    (h : IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy
+      (RationalRectMatrixCode.decode Z) (RationalRectMatrixCode.decode K)
+      (RationalRectMatrixCode.decode X)
+      (η : ℝ) (E : ℝ) (κ : ℝ) (ε : ℝ) (εb : ℝ) (δ : ℝ) A P N)
+    (hZ : (RationalRectMatrixCode.decode Z)ᴴ *
+      RationalRectMatrixCode.decode Z = 1)
+    (hω : 0 < ω)
+    (hEt : (E : ℝ) + ‖RationalRectMatrixCode.decode K‖ * (ω : ℝ) ≤ (Et : ℝ)) :
+    let r := Fintype.card (s × b)
+    let θA := rationalUniformCertificateRoundingMesh n ω
+    let θb := rationalUniformCertificateRoundingMesh r ω
+    ∃ c ∈ rationalCertificateCodeGridOfTolerances (s × b) n η κ ε εb ω,
+      (c.testValues Z K X ε εb).Accepts
+        (η + ω) Et (κ + ω) (ε + ω) (εb + ω)
+        ((r : ℚ) ^ 2 * (δ + 2 * ω)) (δ + 2 * ω)
+        ε (2 * θA) εb (2 * θb) εb (2 * θb) := by
+  obtain ⟨A', -, P', -, N', -, QA, -, QP, -, QN, -, hrounded, hgrid, hA', hP', hN'⟩ :=
+    h.exists_uniformly_rounded_certificate hZ (show (0 : ℝ) < ω by exact_mod_cast hω)
+  refine exists_accepted_rational_code_of_grid_certificate Z K X hgrid ?_
+    (by exact_mod_cast h.hε) (by exact_mod_cast h.hεb) hω hA' hP' hN'
+  push_cast
+  exact hrounded.mono le_rfl hEt le_rfl le_rfl le_rfl le_rfl
 
 /-- The executable rational-tolerance search succeeds on every feasible rational-input
 instance.  The returned code is tested using the explicit rounding losses appearing in

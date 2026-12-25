@@ -487,7 +487,7 @@ translates of one term closes the chapter.
         ManyBody.norm_groundCompression_sub_le,
         ManyBody.sum_norm_offDiagonalPartFamily_groundCompression_le}
     \leanok
-    \uses{thm:hastings05_simple_spectrum_basis}
+    \uses{thm:hastings05_offdiagonal_part}
     For an orthonormal family $v$ of length $n>0$, let
     $o_v(A)=\|\operatorname{off}_v(A)\|$. Then
     \begin{align*}
@@ -635,8 +635,7 @@ translates of one term closes the chapter.
 \begin{lemma}[The integer orbit spacing]
     \label{lem:hastings_translation_floor_decay}
     \lean{translation_half_natDiv_lower_bound,
-        exp_neg_half_translation_natDiv_le,
-        translation_finiteOrbit_rate_pos}
+        exp_neg_half_translation_natDiv_le}
     \leanok
     For natural numbers $N$ and $q\ge1$, put $L=\lfloor N/q\rfloor$.
     Then
@@ -646,7 +645,7 @@ translates of one term closes the chapter.
         e^{-\gamma N/(2q)}\qquad(\gamma\ge0).
         \label{eq:hastings_translation_floor_decay}
     \end{align}
-    If $\gamma>0$, the rate $\gamma/(2q)$ is positive. The finite-orbit
+    The finite-orbit
     argument of \cite[lines 1644--1654]{Hastings2006Solving} takes $q=2(m+1)$.
 \end{lemma}
 \begin{proof}\leanok

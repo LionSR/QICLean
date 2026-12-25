@@ -110,8 +110,7 @@ theorem normBound_nonneg (h : PlaneInteraction Λ q R) (hhJ : ∀ X, ‖h.term X
 `μ_R = 2^{v_R - 1}`. Source: area law, `eq:quasilocal-budget`
 (`03-quasilocal.tex`, lines 31–39) and `01-preliminaries.tex`, lines 95–102. -/
 theorem sum_norm_term_containing_le (h : PlaneInteraction Λ q R)
-    (hhJ : ∀ X, ‖h.term X‖ ≤ J) (hJ : 0 ≤ J)
-    (x : ↥Λ) :
+    (hhJ : ∀ X, ‖h.term X‖ ≤ J) (x : ↥Λ) :
     ∑ X ∈ Finset.univ.filter (fun X : AdmissibleSupport Λ R => x ∈ X.val), ‖h.term X‖ ≤
       (2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) * J := by
   classical
@@ -126,20 +125,20 @@ theorem sum_norm_term_containing_le (h : PlaneInteraction Λ q R)
     _ ≤ ((Finset.univ.filter (fun X : AdmissibleSupport Λ R => x ∈ X.val)).card : ℝ) * J := by
       simpa using Finset.sum_le_card_nsmul _ (fun X => ‖h.term X‖) J
         (fun X _ => hhJ X)
-    _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) hJ
+    _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast hcard)
+      (h.normBound_nonneg hhJ ⟨{x}, isAdmissibleSupport_singleton Λ R x⟩)
 
 /-- An interaction of range `R` and strength `J` on a finite domain is uniformly local for the
 induced graph, with supports of at most `v_R = 1 + 2R(R + 1)` sites, site budget `μ_R J`,
 `μ_R = 2^{v_R - 1}`, and spheres of at most `2 (d + 1)²` sites. Source: area law,
 `eq:quasilocal-budget` (`03-quasilocal.tex`, lines 31–39 and 124–126). -/
-theorem isUniformlyLocal (h : PlaneInteraction Λ q R) (hhJ : ∀ X, ‖h.term X‖ ≤ J)
-    (hJ : 0 ≤ J) :
+theorem isUniformlyLocal (h : PlaneInteraction Λ q R) (hhJ : ∀ X, ‖h.term X‖ ≤ J) :
     ManyBody.IsUniformlyLocal (planeDomainGraph Λ) h R (1 + 2 * R * (R + 1))
       ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) * J) 2 2 where
   nonempty X := X.property.1
   edist_le X := X.property.edist_le
   card_le X := X.property.card_le
-  sum_norm_le := h.sum_norm_term_containing_le hhJ hJ
+  sum_norm_le := h.sum_norm_term_containing_le hhJ
   card_sphere_le := card_planeDomainGraph_sphere_le Λ
 
 /-! ### Propagation estimates -/
@@ -166,7 +165,7 @@ theorem norm_commutator_le_graphDistance (h : PlaneInteraction Λ q R)
       2 * Real.exp (μ * R) * ‖A‖ * ‖B‖ *
         Real.exp (2 * (1 + 2 * R * (R + 1) : ℕ) *
           ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) * J) * Real.exp (2 * μ * R) * |t| - μ * n) :=
-  have hΦ := h.isUniformlyLocal hhJ (h.normBound_nonneg hhJ X)
+  have hΦ := h.isUniformlyLocal hhJ
   ManyBody.norm_heisenberg_commutator_le_graphDistance (planeDomainGraph Λ) h hh R hΦ.edist_le _
     hΦ.card_le _ hΦ.sum_norm_le ha hA y hB μ hμ n hn t
 
@@ -209,7 +208,7 @@ theorem norm_sub_regionExpectation_graphBall_le (h : PlaneInteraction Λ q R)
             (1 - Real.exp (-(1 / 2)))) *
           Real.exp (2 * (1 + 2 * R * (R + 1) : ℕ) *
             ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) * J) * Real.exp (2 * R) * |t| - l / 2)) :=
-  have hΦ := h.isUniformlyLocal hhJ (h.normBound_nonneg hhJ X)
+  have hΦ := h.isUniformlyLocal hhJ
   ManyBody.norm_heisenberg_sub_regionExpectation_graphBall_le (planeDomainGraph Λ) h hh R
     hΦ.edist_le _ hΦ.card_le _ hΦ.sum_norm_le 2 2 hΦ.card_sphere_le ha hA l t
 
@@ -269,7 +268,7 @@ lemma exists_quasilocal_lieb_robinson (q : ℕ) (hq : 1 ≤ q) (R : ℕ) (J : �
   refine ⟨fun y B hB => ?_, fun l => ?_⟩
   · have hXY := hLR (planeDomainGraph Λ) h hh
       (fun Y => Y.property.edist_le) (fun Y => Y.property.card_le)
-      (h.sum_norm_term_containing_le hhJ hJ) X a ha A B hA y hB t
+      (h.sum_norm_term_containing_le hhJ) X a ha A B hA y hB t
     refine ⟨fun d hd => (hXY.1 d hd.symm.le).trans ?_, hXY.2⟩
     gcongr
     · exact le_max_left _ _

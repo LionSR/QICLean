@@ -187,11 +187,12 @@ sharp physical profile nor construct a physical output or a running time.
     Retain the parameters of Lemma~\ref{lem:interleaved_output_polynomial}
     and put $K=\max\{K_{\rm t},K_{\rm f}\}$. Define
     \begin{align}
-        C_D          & =e^{K_D},                                      & C_s & =8194(K_D+1),      & J & =1+\gamma^{-1},\notag \\
+        C_D          & =e^{K_D},                                      & C_s & =8194(K_D+1),\notag                               \\
+        J            & =1+\gamma^{-1},\notag                                                                              \\
         C_t          & =1+2^{30}C_D^{24}C_s^{10},                     &
-        C_{\rm t}    & =1+32C_D^{12}C_s^5,                            &
+        C_{\rm t}    & =1+32C_D^{12}C_s^5,\notag                                                                              \\
         K_{\rm cost} & =\max\{C_t,196608J^3\},\notag                                                                         \\
-        b_0          & =16+\log(1/g)+\log(32K_{\rm cost}),            &
+        b_0          & =16+\log(1/g)+\log(32K_{\rm cost}),\notag                                                              \\
         C_B          & =\exp\bigl(K(u^3/g+5g^{-1/4}u)b_0\bigr),\notag                                                        \\
         C_N          & =1+600C_D^{12}J^2,                             & C_M & =C_D^6C_s^3.\notag
     \end{align}
@@ -215,7 +216,7 @@ sharp physical profile nor construct a physical output or a running time.
         \label{eq:interleaved_output_factored_log_coefficient}
     \end{align}
     If also $U\ge1$, $0\le u\le U$, $g\le\gamma$,
-    $\log(1/g)\le U$ and $K_D\le C_D' U^7/g$ with $C_D'\ge0$, then
+    $\log(1/g)\le U$ and $K_D\le C_D' U^7/g$, then
     \begin{align}
         \log\max\{C,1\}\le 7\cdot10^7(K+1)(C_D'+4)U^{10}/g^2.
         \label{eq:interleaved_output_log_coefficient_gap_bound}
