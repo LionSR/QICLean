@@ -26,10 +26,9 @@ and the proved weighted coverings bound the core and shells. The existing
 partial-row theorem then bounds arbitrary prefixes. The input is an estimate
 for every safe rectangle, not for the desired template regions.
 
-These results use natural clearance. The final theorem additionally assumes
-box estimates at every exponent in `(0, 1)`. The corresponding statement
+These results use natural clearance. The corresponding statement
 at one fixed positive exponent and real clearance is proved by
-`template_entropy_bounds_of_real_safe_box` in `TemplateBoxEntropyReal`.
+`template_entropy_bounds_of_real_safe_box`.
 
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 September 24, 2026, Lemma 9.4, `08-scanner.tex`, lines 574–590 and 641–667,
@@ -111,48 +110,6 @@ theorem Template.regionEntropy_prefix_le_of_safe_box
     (hjL.trans hL) Y hY
   have hu := (abs_le.mp hp).2
   linarith
-
-/-- A safe-box estimate explicitly quantified over every source exponent supplies
-one nonnegative constant, uniform over all actual templates, for the core,
-full shells and partial-row prefixes. The geometric factors remain explicit.
-This is conditional on that safe-box input; it does not produce it from the
-existence of a single initial exponent. -/
-theorem exists_template_entropy_bounds_of_arbitrary_safe_box
-    (Λ : Finset (ℤ × ℤ)) (q D₀ : ℕ) (hq : 1 ≤ q) (hD : 1 ≤ D₀)
-    (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (hΩ : ‖Ω‖ = 1) (A : Finset ↥Λ)
-    (hbox : ∀ ε : ℝ, 0 < ε → ε < 1 → ∃ C : ℝ, 0 ≤ C ∧
-      ∀ Q : IntRect, IsSafe Λ A D₀ Q →
-        ManyBody.regionEntropy Ω (rectRegion A Q) ≤ C * (Q.size : ℝ) ^ (1 + ε))
-    (e : ℝ) (he : 0 < e) (he₁ : e < 1) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ {Ctpl : ℝ} {n s₀ : ℕ} (T : Template Ctpl n s₀),
-      24 ≤ Ctpl → T.IsSeparated D₀ (boundaryEndpoints Λ A) →
-      (ManyBody.regionEntropy Ω (A.filter fun x ↦ x.val ∈ T.points) ≤
-        C * (18 + 4 / ((2 : ℝ) ^ e - 1)) * n * (s₀ : ℝ) ^ e) ∧
-      (∀ j L : ℕ, 1 ≤ L → j ≤ L → L ≤ s₀ →
-        ManyBody.regionEntropy Ω
-          (A.filter fun x ↦ x.val ∈ ambientDilation T.points j \ T.points) ≤
-          C * (2 + 14 / ((2 : ℝ) ^ e - 1)) * n * (L : ℝ) ^ e) ∧
-      (∀ j L : ℕ, 1 ≤ j → j ≤ L → L ≤ s₀ →
-        ∀ Y : Finset (ℤ × ℤ),
-          Y ⊆ ambientDilation T.points j \ ambientDilation T.points (j - 1) →
-          ManyBody.regionEntropy Ω
-            (A.filter fun x ↦ x.val ∈ (ambientDilation T.points (j - 1) \ T.points) ∪ Y) ≤
-            C * (2 + 14 / ((2 : ℝ) ^ e - 1)) * n * (L : ℝ) ^ e + n * Real.log q) := by
-  obtain ⟨C, hCbox, hb⟩ := hbox e he he₁
-  refine ⟨C, hCbox, ?_⟩
-  intro Ctpl n s₀ T hC hsep
-  refine ⟨?_, ?_, ?_⟩
-  · exact Template.regionEntropy_core_le_of_safe_box Λ q D₀ Ω hΩ A T hC hsep hD
-      (Nat.log 2 s₀) (Nat.pow_log_le_self 2 (Nat.ne_of_gt T.s₀_pos))
-      (Nat.lt_pow_succ_log_self (by decide) s₀) e C he hCbox hb
-  · intro j L hLpos hj hL
-    exact Template.regionEntropy_shell_le_of_safe_box Λ q D₀ Ω hΩ A T hC hsep hD
-      j L (Nat.log 2 L) hj hL (Nat.pow_log_le_self 2 (by omega))
-      (Nat.lt_pow_succ_log_self (by decide) L) e C he hCbox hb
-  · intro j L hj hjL hL Y hY
-    exact Template.regionEntropy_prefix_le_of_safe_box Λ q D₀ hq Ω hΩ A T hC hsep hD
-      j L (Nat.log 2 L) hj hjL hL (Nat.pow_log_le_self 2 (by omega))
-      (Nat.lt_pow_succ_log_self (by decide) L) Y hY e C he hCbox hb
 
 end ManyBody
 
