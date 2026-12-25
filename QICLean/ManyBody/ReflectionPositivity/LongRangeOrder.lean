@@ -474,22 +474,13 @@ theorem orderParameter_neighbour_ge' (n : ℕ) {β : ℝ} (hβ : 0 < β) {c : Fi
         nlinarith
       exact this.trans (mul_le_mul_of_nonneg_left hg2 (by linarith))
     have hg20 : 0 ≤ g2 := (abs_nonneg _).trans (hg1.trans hg2)
-    rcases h0.eq_or_lt with h | h
-    · have hc1 : c 1 = 0 := by linarith
-      rw [← h, hc1] at hαle
-      have : α = 0 := le_antisymm (by linarith) hα0
-      rw [this, zero_div]; exact hg20
-    · have hpos : 0 < 1 - c 1 / c 0 := by
-        have : c 1 / c 0 ≤ 0 := div_nonpos_of_nonpos_of_nonneg h1' h0
-        linarith
-      rw [div_le_iff₀ hpos]
-      have hle : c 0 - c 1 ≤ 1 - c 1 / c 0 := by
-        have : c 1 / c 0 ≤ c 1 := by
-          rw [div_le_iff₀ h]; nlinarith
-        linarith
-      calc α ≤ (c 0 - c 1) * g2 := hαle
-        _ ≤ (1 - c 1 / c 0) * g2 := by gcongr
-        _ = _ := mul_comm _ _
+    have hc : c 1 / c 0 ≤ c 1 := by
+      rcases h0.eq_or_lt with h | h
+      · rw [← h, div_zero]; linarith
+      · rw [div_le_iff₀ h]; nlinarith
+    refine div_le_of_le_mul₀ (by linarith) hg20 (hαle.trans ?_)
+    rw [mul_comm]
+    exact mul_le_mul_of_nonneg_left (by linarith) hg20
   -- average of the inversion formula over the bond directions
   set Ĝ := cosTransform (spinCorrelation n β
     (fun i (x y : Torus d (2 * m)) ↦ neighbourCoupling c i (x - y)) 0 2 0) with hĜ
