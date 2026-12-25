@@ -5,8 +5,8 @@ Michalakis and Zwolak, *Stability of frustration-free Hamiltonians* (`1109.1588v
 QICLean names are relative to `ManyBody`; names in TNLean are marked.
 
 **How far this was checked.** The source was read once in full. For the entries called proved the
-signature or the docstring was read; only the results on [195–253] added together with this
-comparison were compiled for it. For the entries
+signature or the docstring was read; only the results on [195–253] and [631] added together with
+this comparison were compiled for it. For the entries
 called missing, names and docstrings of both libraries were searched with several keywords, so an
 unusual name can have been overlooked. "(s)" marks work estimated at a few hundred lines or fewer;
 the estimates are untested.
@@ -17,8 +17,8 @@ the estimates are untested.
 | Assumptions and their consequences | 9 | 3 | 0 | 2 | 1 |
 | Transformation | 6 | 2 | 1 | 2 | 0 |
 | Relative bound and final argument | 3 | 1 | 0 | 0 | 0 |
-| Discussion | 1 | 0 | 2 | 1 | 1 |
-| total | 23 | 7 | 3 | 6 | 2 |
+| Discussion | 2 | 1 | 0 | 1 | 1 |
+| total | 24 | 8 | 1 | 6 | 2 |
 
 ## Conventions of the comparison
 
@@ -92,15 +92,10 @@ the estimates are untested.
 
 | Lines | Assertion | Status | Counterpart |
 |---|---|---|---|
-| 631 | stability under symmetric perturbations if the condition holds for symmetric operators | missing | |
+| 631 | stability under symmetric perturbations if the condition holds for symmetric operators | proved | `exists_symmetric_band_stability`; the Ising model with perturbations that commute with the spin flip: `exists_ising_symmetric_stability` |
 | 633 | parent Hamiltonians of matrix product states satisfy local topological order with exponential decay | imprecise | true for normal tensors, in TNLean: `exists_parentRingInteraction_localTQO`. False for several blocks: `not_parentRingInteraction_toTensorFromBlocks_localTQO` |
 | 633 | such Hamiltonians are stable | proved | for injective blocks, in TNLean: `exists_parentRingInteraction_gap_stability`; the GHZ state is a counterexample in general |
-| 635 | a gapped Hamiltonian becomes a frustration-free sum of quasi-local terms with the same ground space | missing | the filter is there; the absolute value and Kato's inequality are not |
+| 635 | a gapped Hamiltonian becomes a frustration-free sum of quasi-local terms with the same ground space | narrower | for one ground state: `Interaction.positiveTerm_mulVec_eq_zero`, `Interaction.smul_one_sub_vecMulVec_le_sum_positiveTerm`, `IsUniformlyLocal.norm_positiveTerm_sub_regionExpectation_graphBall_le`, with \(\lVert\lvert X\rvert-\lvert Y\rvert\rVert\) bounded by a square root in place of Kato's logarithm. For several ground states \(P_0Q_uP_0\) need not be a multiple of \(P_0\), and then no constant \(E_0(Q_u)\) makes the new term vanish on \(P_0\) |
 | 637–648 | open questions | not an assertion | |
 
-## Order of work
-
-1. Symmetric perturbations [631]. The operators in the block decomposition have to be shown to be
-   symmetric.
-2. The frustration-free replacement of a gapped Hamiltonian [635]. It needs a bound for the
-   absolute value of a sum of matrices.
+The one missing entry [267 (v)] is not needed for the theorem.

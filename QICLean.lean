@@ -1689,6 +1689,7 @@ public import QICLean.ManyBody.Hamiltonian.Stability.Indistinguishability
 public import QICLean.ManyBody.Hamiltonian.Stability.OrderedTransformation
 public import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
 public import QICLean.ManyBody.Hamiltonian.Stability.RelativeBound
+public import QICLean.ManyBody.Hamiltonian.Stability.SymmetricIsing
 public import QICLean.ManyBody.Hamiltonian.Stability.Transformation
 public import QICLean.ManyBody.Hamiltonian.Stability.UniqueGroundState
 public import QICLean.ManyBody.Hamiltonian.SupportedGroundCutoff
