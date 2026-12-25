@@ -130,7 +130,7 @@ theorem exists_cut_spectralFlow_cycleGraph {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ
       (fun t ht k ↦ (hΩ t ht k).2) hdecay U hU0 (fun t ht ↦ (hU t ht).1) S A hA l s hs).trans
       (hweak (norm_nonneg _) (Nat.cast_nonneg _) (by linarith) l)
   · obtain ⟨UI, UC, K₁, K₂, hK, hbd, hcomm⟩ := hcut Ω β' b hb le_rfl
-      (fun t ht k ↦ (hΩ t ht k).1) hΩc (fun t ht k ↦ (hΩ t ht k).2) hdecay U hU0
+      (fun t ht k ↦ (hΩ t ht k).1) hΩc (fun t ht k ↦ (hΩ t ht k).2) (by simpa using hdecay) U hU0
       (fun t ht ↦ (hU t ht).1) I a a' l hIa hl hl'
     refine ⟨UI, UC, K₁, K₂, fun s hs ↦ ⟨(hbd s hs).1, (hbd s hs).2.1, (hbd s hs).2.2.trans ?_,
       fun S A hA m ↦ (hconj _ hsphere Ω β' b hb le_rfl (fun t ht k ↦ (hΩ t ht k).1) hΩc

@@ -16,16 +16,16 @@ import QICLean.Analysis.Real.StretchedExponential
 /-!
 # Decay bounds for terms on balls of rapid decay
 
-A family of terms on balls, with norms of rapid decay in the radius, has a decay bound with every
-power of the distance. If the terms of radius above `R` are removed, it has a decay bound with the
-function `e^{-d / (R + 1)} (d + 1)^{-k}`, whose constant does not depend on `R`: on a ball of radius
-`r ≤ R` the exponential is at least `e^{-2}`. The removed terms at one site have a total norm of
-rapid decay in `R`.
+Consider a family of terms on balls, with norms of rapid decay in the radius. If the terms of radius
+above `R` are removed, it has a decay bound with the function `e^{-d / (R + 1)} (d + 1)^{-k}`, whose
+constant does not depend on `R`: on a ball of radius `r ≤ R` the exponential is at least `e^{-2}`.
+The removed terms at one site have a total norm of rapid decay in `R`.
 
 ## Main results
 
 * `ManyBody.hasDecayBound_graphBall_of_le` — terms on balls, for any decay function.
-* `ManyBody.exists_hasDecayBound_graphBall_pow` — rapid decay gives every power.
+* `ManyBody.hasDecayBound_graphBall_truncated_of_tail`, `ManyBody.sum_graphBall_tail_le` — the
+  terms of radius at most `R`, and those of radius above `R`, from a bound of the tails.
 * `ManyBody.exists_hasDecayBound_graphBall_truncated` — the terms of radius at most `R`.
 * `ManyBody.exists_sum_graphBall_tail_le` — the terms of radius above `R` at one site.
 * `ManyBody.IsUniformlyLocal.hasDecayBound` — a uniformly local interaction.
@@ -103,6 +103,113 @@ theorem hasDecayBound_graphBall_of_le
         exact Real.sum_range_one_div_add_one_sq_le N
     _ = _ := by ring
 
+/-- **The terms of radius above `R` at one site**, for terms on balls of norm at most `f r`: their
+total norm is at most `|Kg| φ(R)`, where `φ` bounds the tails of `∑_r (r + 1)^{kg + 1} f(r)`. -/
+theorem sum_graphBall_tail_le
+    (hG : ∀ x (d : ℕ), ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
+      Kg * ((d : ℝ) + 1) ^ kg) {f φ : ℕ → ℝ} (hf0 : ∀ r, 0 ≤ f r)
+    (hφ : ∀ R N : ℕ, ∑ r ∈ Finset.Ico R N, ((r : ℝ) + 1) ^ (kg + 1) * f r ≤ φ R)
+    (R : ℕ) {N : ℕ} {β : V × Fin N → ℝ} (hβ : ∀ k, β k ≤ f k.2) (x : V) :
+    ∑ k : V × Fin N with x ∈ graphBall G k.1 (k.2 : ℕ) ∧ R < (k.2 : ℕ), β k ≤ |Kg| * φ R := by
+  have hg (r : ℕ) : 0 ≤ if R ≤ r then f r else 0 := by
+    split_ifs
+    exacts [hf0 r, le_rfl]
+  calc _ ≤ ∑ k : V × Fin N with x ∈ graphBall G k.1 (k.2 : ℕ),
+        if R ≤ (k.2 : ℕ) then f k.2 else 0 := by
+        rw [← Finset.filter_filter, Finset.sum_filter]
+        refine Finset.sum_le_sum fun k _ ↦ ?_
+        split_ifs with h1 h2 h2
+        · exact hβ k
+        · exact absurd h1.le h2
+        · exact hf0 _
+        · exact le_rfl
+    _ ≤ |Kg| * ∑ r ∈ Finset.range N, ((r : ℝ) + 1) ^ (kg + 1) * if R ≤ r then f r else 0 :=
+        sum_graphBall_le (g := fun r ↦ if R ≤ r then f r else 0) hG hg N x
+    _ = |Kg| * ∑ r ∈ Finset.Ico R N, ((r : ℝ) + 1) ^ (kg + 1) * f r := by
+        congr 1
+        simp only [mul_ite, mul_zero]
+        rw [← Finset.sum_filter]
+        exact Finset.sum_congr (by ext; simp; omega) fun _ _ ↦ rfl
+    _ ≤ _ := mul_le_mul_of_nonneg_left (hφ R N) (abs_nonneg _)
+
+/-- On a ball of radius `r ≤ R` the exponential `e^{-d / (R + 1)}` is at least `e^{-2}`. -/
+private theorem one_le_exp_two_mul_exp {R r d : ℕ} (hr : r ≤ R) (hd : d ≤ 2 * r) :
+    1 ≤ Real.exp 2 * Real.exp (-(1 / ((R : ℝ) + 1) * (d : ℝ) ^ (1 : ℝ))) := by
+  rw [← Real.exp_add, Real.one_le_exp_iff, Real.rpow_one, one_div, inv_mul_eq_div]
+  have h1 : (d : ℝ) ≤ 2 * ((R : ℝ) + 1) := by
+    have : (d : ℝ) ≤ 2 * R := by exact_mod_cast hd.trans (by omega)
+    linarith
+  have h2 : (d : ℝ) / ((R : ℝ) + 1) ≤ 2 := (div_le_iff₀ (by positivity)).mpr h1
+  linarith
+
+/-- **The terms of radius at most `R`**, for terms on balls of norm at most `f r`: if the tails
+`φ(R)` of `∑_r (r + 1)^{kg + 1} f(r)` are at most `B (R + 1)^{-p}`, these terms have a decay bound
+with the function `e^{-d / (R + 1)} (d + 1)^{-p}`, whose constant does not depend on `R`. -/
+theorem hasDecayBound_graphBall_truncated_of_tail
+    (hG : ∀ x (d : ℕ), ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
+      Kg * ((d : ℝ) + 1) ^ kg) {f φ : ℕ → ℝ} (hf0 : ∀ r, 0 ≤ f r)
+    (hφ : ∀ R N : ℕ, ∑ r ∈ Finset.Ico R N, ((r : ℝ) + 1) ^ (kg + 1) * f r ≤ φ R) {B p : ℝ}
+    (hp : 0 ≤ p) (hB : 0 ≤ B) (hφB : ∀ R, φ R ≤ B / ((R : ℝ) + 1) ^ p) (R : ℕ) {N : ℕ}
+    {β : V × Fin N → ℝ} (hβ : ∀ k, β k ≤ if (k.2 : ℕ) ≤ R then f k.2 else 0) :
+    HasDecayBound G (fun k : V × Fin N ↦ graphBall G k.1 (k.2 : ℕ)) β
+      (stretchedDecayFunction (1 / ((R : ℝ) + 1)) 1 p) (|Kg| * (B * 2 ^ p * Real.exp 2)) := by
+  intro x y
+  have hF0 := stretchedDecayFunction_nonneg (1 / ((R : ℝ) + 1)) 1 p (G.edist x y)
+  -- only the balls of radius at least half the distance contain both sites
+  have hedist (k : V × Fin N) (hx : x ∈ graphBall G k.1 (k.2 : ℕ))
+      (hy : y ∈ graphBall G k.1 (k.2 : ℕ)) : G.edist x y ≤ ((2 * (k.2 : ℕ) : ℕ) : ℕ∞) := by
+    calc G.edist x y ≤ G.edist x k.1 + G.edist k.1 y := G.edist_triangle
+      _ ≤ (k.2 : ℕ) + (k.2 : ℕ) := add_le_add
+          (by rw [G.edist_comm]; exact mem_graphBall.mp hx) (mem_graphBall.mp hy)
+      _ = _ := by push_cast; ring
+  by_cases h : ∃ k : V × Fin N, (k.2 : ℕ) ≤ R ∧ x ∈ graphBall G k.1 (k.2 : ℕ) ∧
+      y ∈ graphBall G k.1 (k.2 : ℕ)
+  · obtain ⟨k₀, hk₀, hx₀, hy₀⟩ := h
+    have h₀ := hedist k₀ hx₀ hy₀
+    obtain ⟨d, hd⟩ := ENat.ne_top_iff_exists.mp (ne_top_of_le_ne_top (ENat.natCast_ne_top _) h₀)
+    rw [← hd] at h₀ hedist ⊢
+    set m := (d + 1) / 2 with hm
+    have hg (r : ℕ) : 0 ≤ if m ≤ r then f r else 0 := by
+      split_ifs
+      exacts [hf0 r, le_rfl]
+    have hdm : (d : ℝ) + 1 ≤ 2 * ((m : ℝ) + 1) := by
+      have : d + 1 ≤ 2 * (m + 1) := by omega
+      exact_mod_cast this
+    calc _ ≤ ∑ k : V × Fin N with x ∈ graphBall G k.1 (k.2 : ℕ),
+          if m ≤ (k.2 : ℕ) then f k.2 else 0 := by
+          rw [← Finset.filter_filter, Finset.sum_filter]
+          refine Finset.sum_le_sum fun k hk ↦ ?_
+          split_ifs with h1 h2 h2
+          · refine (hβ k).trans ?_
+            split_ifs
+            exacts [le_rfl, hf0 _]
+          · have h3 := hedist k (Finset.mem_filter.mp hk).2 h1
+            have h4 : d ≤ 2 * (k.2 : ℕ) := by exact_mod_cast h3
+            omega
+          · exact hf0 _
+          · exact le_rfl
+      _ ≤ |Kg| * ∑ r ∈ Finset.range N, ((r : ℝ) + 1) ^ (kg + 1) * if m ≤ r then f r else 0 :=
+          sum_graphBall_le (g := fun r ↦ if m ≤ r then f r else 0) hG hg N x
+      _ = |Kg| * ∑ r ∈ Finset.Ico m N, ((r : ℝ) + 1) ^ (kg + 1) * f r := by
+          congr 1
+          simp only [mul_ite, mul_zero]
+          rw [← Finset.sum_filter]
+          exact Finset.sum_congr (by ext; simp; omega) fun _ _ ↦ rfl
+      _ ≤ |Kg| * (B * 2 ^ p * (1 / ((d : ℝ) + 1) ^ p)) := by
+          gcongr
+          refine (hφ m N).trans ((hφB m).trans ?_)
+          rw [mul_one_div, div_le_div_iff₀ (by positivity) (by positivity), mul_assoc,
+            ← Real.mul_rpow zero_le_two (by positivity)]
+          gcongr
+      _ ≤ |Kg| * (B * 2 ^ p * (1 / ((d : ℝ) + 1) ^ p)) *
+          (Real.exp 2 * Real.exp (-(1 / ((R : ℝ) + 1) * (d : ℝ) ^ (1 : ℝ)))) :=
+          le_mul_of_one_le_right (by positivity)
+            (one_le_exp_two_mul_exp hk₀ (by exact_mod_cast h₀))
+      _ = _ := by rw [stretchedDecayFunction_natCast]; ring
+  · refine (Finset.sum_nonpos fun k hk ↦ ?_).trans (by positivity)
+    obtain ⟨-, hx, hy⟩ := Finset.mem_filter.mp hk
+    exact (hβ k).trans_eq (ite_eq_right fun hk ↦ h ⟨k, hk, hx, hy⟩)
+
 end Ball
 
 variable {f : ℕ → ℝ}
@@ -129,30 +236,6 @@ private theorem exists_pow_mul_le (hf : HasRapidDecay f) (n k : ℕ) :
         gcongr
         exact (le_div_iff₀ (by positivity)).mp (h r)
 
-/-- **Rapid decay gives a decay bound with every power** `(d + 1)^{-k}` of the distance. -/
-theorem exists_hasDecayBound_graphBall_pow (Kg : ℝ) (kg k : ℕ) (hf : HasRapidDecay f) (α : ℝ) :
-    ∃ b : ℝ, 0 ≤ b ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] (G : SimpleGraph V),
-      (∀ x (d : ℕ), ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
-        Kg * ((d : ℝ) + 1) ^ kg) →
-      ∀ (N : ℕ) (β : V × Fin N → ℝ), (∀ k, β k ≤ f k.2) →
-      HasDecayBound G (fun k : V × Fin N ↦ graphBall G k.1 (k.2 : ℕ)) β
-        (stretchedDecayFunction 0 α k) b := by
-  obtain ⟨B, hB, h⟩ := exists_pow_mul_le hf (kg + 3) k
-  refine ⟨2 * |Kg| * B, by positivity, fun G hG N β hβ ↦
-    hasDecayBound_graphBall_of_le hG (stretchedDecayFunction_nonneg _ _ _) hB
-      (fun r d hd ↦ ?_) hβ⟩
-  simpa using h r d hd
-
-/-- On a ball of radius `r ≤ R` the exponential `e^{-d / (R + 1)}` is at least `e^{-2}`. -/
-private theorem one_le_exp_two_mul_exp {R r d : ℕ} (hr : r ≤ R) (hd : d ≤ 2 * r) :
-    1 ≤ Real.exp 2 * Real.exp (-(1 / ((R : ℝ) + 1) * (d : ℝ) ^ (1 : ℝ))) := by
-  rw [← Real.exp_add, Real.one_le_exp_iff, Real.rpow_one, one_div, inv_mul_eq_div]
-  have h1 : (d : ℝ) ≤ 2 * ((R : ℝ) + 1) := by
-    have : (d : ℝ) ≤ 2 * R := by exact_mod_cast hd.trans (by omega)
-    linarith
-  have h2 : (d : ℝ) / ((R : ℝ) + 1) ≤ 2 := (div_le_iff₀ (by positivity)).mpr h1
-  linarith
-
 /-- **The terms of radius at most `R`** have a decay bound with the function
 `e^{-d / (R + 1)} (d + 1)^{-k}`, whose constant does not depend on `R`. -/
 theorem exists_hasDecayBound_graphBall_truncated (Kg : ℝ) (kg k : ℕ) (hf : HasRapidDecay f) :
@@ -167,7 +250,7 @@ theorem exists_hasDecayBound_graphBall_truncated (Kg : ℝ) (kg k : ℕ) (hf : H
     hasDecayBound_graphBall_of_le (g := fun r ↦ if r ≤ R then f r else 0) hG
       (stretchedDecayFunction_nonneg _ _ _) (by positivity) (fun r d hd ↦ ?_) hβ⟩
   split_ifs with hr
-  · rw [stretchedDecayFunction_natCast]
+  · rw [stretchedDecayFunction_natCast, Real.rpow_natCast]
     refine (h r d hd).trans ?_
     calc _ ≤ B * (1 / ((d : ℝ) + 1) ^ k) *
           (Real.exp 2 * Real.exp (-(1 / ((R : ℝ) + 1) * (d : ℝ) ^ (1 : ℝ)))) :=
@@ -190,26 +273,7 @@ theorem exists_sum_graphBall_tail_le (Kg : ℝ) (kg : ℕ) (hf : HasRapidDecay f
     fun r ↦ mul_nonneg (by positivity) (hf0 r)
   refine ⟨fun R ↦ |Kg| * F R, hF.const_mul _, fun R ↦ mul_nonneg (abs_nonneg _) (hF0 R), ?_⟩
   intro V _ _ G hG R N β hβ x
-  have hg (r : ℕ) : 0 ≤ if R ≤ r then f r else 0 := by
-    split_ifs
-    exacts [hf0 r, le_rfl]
-  calc _ ≤ ∑ k : V × Fin N with x ∈ graphBall G k.1 (k.2 : ℕ),
-        if R ≤ (k.2 : ℕ) then f k.2 else 0 := by
-        rw [← Finset.filter_filter, Finset.sum_filter]
-        refine Finset.sum_le_sum fun k _ ↦ ?_
-        split_ifs with h1 h2 h2
-        · exact hβ k
-        · exact absurd h1.le h2
-        · exact hf0 _
-        · exact le_rfl
-    _ ≤ |Kg| * ∑ r ∈ Finset.range N, ((r : ℝ) + 1) ^ (kg + 1) * if R ≤ r then f r else 0 :=
-        sum_graphBall_le (g := fun r ↦ if R ≤ r then f r else 0) hG hg N x
-    _ = |Kg| * ∑ r ∈ Finset.Ico R N, ((r : ℝ) + 1) ^ (kg + 1) * f r := by
-        congr 1
-        simp only [mul_ite, mul_zero]
-        rw [← Finset.sum_filter]
-        exact Finset.sum_congr (by ext; simp; omega) fun _ _ ↦ rfl
-    _ ≤ _ := mul_le_mul_of_nonneg_left (hFs R N) (abs_nonneg _)
+  exact sum_graphBall_tail_le hG hf0 hFs R hβ x
 
 /-- **A uniformly local interaction** has an `F`-decay bound for every nonincreasing `F` that is
 positive on its range `R`. -/
