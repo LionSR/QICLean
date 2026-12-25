@@ -1686,6 +1686,7 @@ public import QICLean.ManyBody.Hamiltonian.Stability.CommutingPauli
 public import QICLean.ManyBody.Hamiltonian.Stability.CommutingStabilizer
 public import QICLean.ManyBody.Hamiltonian.Stability.CommutingTQO
 public import QICLean.ManyBody.Hamiltonian.Stability.Continuity
+public import QICLean.ManyBody.Hamiltonian.Stability.Counterexamples
 public import QICLean.ManyBody.Hamiltonian.Stability.Defs
 public import QICLean.ManyBody.Hamiltonian.Stability.GapOfTransformation
 public import QICLean.ManyBody.Hamiltonian.Stability.GapStability

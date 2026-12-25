@@ -1073,3 +1073,51 @@ and every $R\in\N$.
     of the balls, so $\lVert W\rVert\le JK\sum_rf(r)$, which is at most $\gamma/8$ for $J_0$ small.
     Apply Lemma~\ref{lem:gap_stability_small_norm} with $\eta=\gamma/8$.
 \end{proof}
+
+\begin{definition}[Ising interaction with a field]
+    \label{def:gap_stability_field_ising}
+    \lean{ManyBody.FieldIsing.cost, ManyBody.FieldIsing.interaction, ManyBody.FieldIsing.energy}
+    \leanok
+    \uses{def:hamiltonians_zero_space}
+    Let $\mathcal G$ be a finite graph with a two-level system at every site and let
+    $w:V\to\R$. The interaction $\Phi_w$ has the terms $w(v)\ketbra11_v$ for $v\in V$ and, for
+    every ordered pair $(x,y)$ of neighbours, the projection onto the basis states with
+    $\sigma_x\ne\sigma_y$. The energy of a basis state in a region is the sum of the values of the
+    terms supported there.
+\end{definition}
+
+\begin{theorem}[Neither condition for stability can be dropped]
+    \label{thm:gap_stability_conditions_needed}
+    \lean{ManyBody.exists_unstable_of_hasLocalTQO, ManyBody.exists_unstable_of_hasLocalGap}
+    \leanok
+    \uses{def:gap_stability_field_ising, def:gap_stability_local_tqo,
+        def:gap_stability_local_gap, def:gap_stability_uniformly_local, def:hamiltonians_gap}
+    Let $\mathcal G$ be a finite connected graph whose spheres of radius $d$ have at most
+    $\mathcal K(d+1)^k$ sites. For each of the following two properties there is $w\ge0$ such that $\Phi_w$ has the
+    property, is uniformly local with constants that depend only on $\mathcal K$ and $k$, has the
+    ground space spanned by $\ket{0\cdots0}$ and has a gap at least one.
+    \begin{enumerate}
+        \item $\Phi_w$ has local topological quantum order $\Delta=0$ at all scales.
+        \item $\Phi_w$ has local gaps at least one at all scales.
+    \end{enumerate}
+    In both cases there is a perturbation by one term at every site, of norm at most
+    $1/\lvert V\rvert$, after which the Hamiltonian has no gapped unique ground state. The number of
+    sites is arbitrary, so neither condition can be omitted from
+    Theorem~\ref{thm:gap_stability_unique}. The examples
+    of~\cite{Michalakis2013Stability} are a chain with alternating weak terms for the first property,
+    and for the second the interaction used here on the square lattice.
+\end{theorem}
+\begin{proof}\leanok
+    All terms are diagonal. Take $w=1/\lvert V\rvert$ at every site in the first case and $w=1$ at
+    one site $v_0$ and zero elsewhere in the second. A basis state that is not constant on a ball
+    has two neighbours in the ball with different spins, because every site of the ball is joined to
+    the centre by a path in the ball. Hence its energy in the ball is at least one. The state
+    $\ket{1\cdots1}$ has energy $\sum_vw(v)=1$. This gives the ground state and the gap. In the
+    first case the only basis state of energy zero in a ball is the one with all spins $0$ there, so
+    $POP$ is a multiple of $P$. In the second case a constant spin on a ball has the energy zero or
+    one.
+
+    The perturbation $-\lvert V\rvert^{-1}\sum_v\ketbra11_v$ lowers every energy by at most one, and
+    it lowers that of $\ket{1\cdots1}$ by one. So all energies stay nonnegative, and
+    $\ket{0\cdots0}$ and $\ket{1\cdots1}$ both have energy zero.
+\end{proof}

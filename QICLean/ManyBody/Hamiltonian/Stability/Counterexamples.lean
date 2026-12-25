@@ -119,7 +119,8 @@ theorem energy_nonneg (hw : ∀ v, 0 ≤ w v) (B : Finset V) (σ : Config (fun _
 
 theorem cost_le_energy (hw : ∀ v, 0 ≤ w v) {B : Finset V} {i} (hi : supp G i ⊆ B)
     (σ : Config (fun _ : V ↦ Bool)) : cost G w i σ ≤ energy G w B σ :=
-  Finset.single_le_sum (fun i _ ↦ cost_nonneg hw i σ) (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩)
+  Finset.single_le_sum (fun i _ ↦ cost_nonneg hw i σ)
+    (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩)
 
 theorem energy_eq_zero_of_forall {B : Finset V} {σ : Config (fun _ : V ↦ Bool)}
     (h : ∀ v ∈ B, σ v = false) : energy G w B σ = 0 := by
@@ -281,22 +282,17 @@ theorem trace_regionGroundProjection_univ (hG : G.Connected) (hw : ∀ v, 0 ≤ 
     exact ite_eq_right (by linarith)
   · exact fun h ↦ absurd (Finset.mem_univ _) h
 
-theorem zeroSpace_ne_bot (hG : G.Connected) (hw : ∀ v, 0 ≤ w v) (hw1 : ∑ v, w v = 1) :
-    (interaction G w).zeroSpace ≠ ⊥ := by
-  intro h
-  have htr := trace_regionGroundProjection_univ hG hw hw1
-  have h0 : (interaction G w).regionGroundProjection Finset.univ = 0 := by
-    refine Matrix.ext_of_mulVec_single fun j ↦ ?_
-    have h1 := (Interaction.regionGroundProjection_univ_mulVec_eq_self_iff (term_posSemidef hw)
-      (ψ := WithLp.toLp 2 ((interaction G w).regionGroundProjection Finset.univ *ᵥ
-        Pi.single j 1))).mp (by
-          simp only [mulVec_mulVec]
-          rw [((interaction G w).isStarProjection_regionGroundProjection _).isIdempotentElem.eq])
-    rw [h, Submodule.mem_bot] at h1
-    rw [zero_mulVec]
-    exact congrArg WithLp.ofLp h1
-  rw [h0, trace_zero] at htr
-  exact zero_ne_one htr
+omit [DecidableRel G.Adj] in
+/-- The state with all spins `0` is annihilated by every term. -/
+theorem zeroSpace_ne_bot : (interaction G w).zeroSpace ≠ ⊥ := by
+  refine (Submodule.ne_bot_iff _).mpr ⟨EuclideanSpace.single (fun _ ↦ false) 1,
+    Interaction.mem_zeroSpace_iff.mpr fun i ↦ ?_, by simp⟩
+  have h : cost G w i (fun _ ↦ false) = 0 := by cases i <;> simp [cost]
+  ext σ
+  rw [interaction, mulVec_diagonal, PiLp.single_apply]
+  split_ifs with hσ
+  · simp [hσ, h]
+  · simp
 
 /-- With a field at every site, every ball has a unique ground state, and compressions to it are
 scalar. -/
@@ -442,10 +438,14 @@ theorem not_isGapped_add_field (hG : G.Connected) (hw : ∀ v, 0 ≤ w v) (hw1 :
   have ha0 := congrArg (fun x ↦ x.val (fun _ ↦ false)) ha
   have hb0 := congrArg (fun x ↦ x.val (fun _ ↦ false)) hb
   have hb1 := congrArg (fun x ↦ x.val (fun _ ↦ true)) hb
-  simp [hne] at ha0 hb0 hb1
-  rcases hb0 with h | h
-  · simp [h] at hb1
-  · simp [h] at ha0
+  have ha0 : a * v.val (fun _ ↦ false) = 1 := by simpa using ha0
+  have hb0 : b * v.val (fun _ ↦ false) = 0 := by simpa [hne] using hb0
+  have hb1 : b * v.val (fun _ ↦ true) = 1 := by simpa using hb1
+  rcases mul_eq_zero.mp hb0 with h | h
+  · rw [h, zero_mul] at hb1
+    exact zero_ne_one hb1
+  · rw [h, mul_zero] at ha0
+    exact zero_ne_one ha0
 
 omit [DecidableRel G.Adj] in
 theorem field_isHermitian (c : ℝ) (k) : ((field G c).term k).IsHermitian :=
@@ -464,7 +464,8 @@ end FieldIsing
 
 open FieldIsing
 
-variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj] {Kg : ℝ} {kg : ℕ}
+variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
+  {Kg : ℝ} {kg : ℕ}
 
 /-- **Local topological order without uniform local gaps does not give stability.** On every
 connected graph whose spheres of radius `d` have at most `Kg (d + 1) ^ kg` sites there is an
@@ -491,8 +492,9 @@ theorem exists_unstable_of_hasLocalTQO (hG : G.Connected)
   have hw (v : V) : 0 < (fun _ ↦ (Fintype.card V : ℝ)⁻¹ : V → ℝ) v := by positivity
   have hw1 : ∑ v, (fun _ ↦ (Fintype.card V : ℝ)⁻¹ : V → ℝ) v = 1 := by
     simp [(zero_lt_one.trans_le hV).ne']
-  refine ⟨interaction G _, isUniformlyLocal hGs (fun v ↦ (hw v).le) fun _ ↦ inv_le_one_of_one_le₀ hV,
-    term_posSemidef fun v ↦ (hw v).le, zeroSpace_ne_bot hG (fun v ↦ (hw v).le) hw1,
+  refine ⟨interaction G _, isUniformlyLocal hGs (fun v ↦ (hw v).le)
+    fun _ ↦ inv_le_one_of_one_le₀ hV,
+    term_posSemidef fun v ↦ (hw v).le, zeroSpace_ne_bot,
     trace_regionGroundProjection_univ hG (fun v ↦ (hw v).le) hw1, ?_, hasLocalTQO_zero hw,
     field G _, field_isHermitian _, norm_field_le (by positivity),
     fun δ hδ ↦ not_isGapped_add_field hG (fun v ↦ (hw v).le) hw1 hδ⟩
@@ -529,7 +531,7 @@ theorem exists_unstable_of_hasLocalGap (hG : G.Connected)
     rw [Pi.single_apply]; split_ifs <;> norm_num
   have hw1 : ∑ v, (Pi.single v₀ 1 : V → ℝ) v = 1 := by simp
   refine ⟨interaction G _, isUniformlyLocal hGs hw hw', term_posSemidef hw,
-    zeroSpace_ne_bot hG hw hw1, trace_regionGroundProjection_univ hG hw hw1, ?_,
+    zeroSpace_ne_bot, trace_regionGroundProjection_univ hG hw hw1, ?_,
     hasLocalGap_one v₀, field G _, field_isHermitian _, norm_field_le (by positivity),
     fun δ hδ ↦ not_isGapped_add_field hG hw hw1 hδ⟩
   simpa [Interaction.partialHamiltonian, LocalInteraction.hamiltonian] using
