@@ -643,6 +643,24 @@ Write $q_H(y)=\operatorname{Re}\langle Hy,y\rangle$, and likewise $q_K$.
     product of commuting idempotents is idempotent.
 \end{proof}
 
+\begin{lemma}[Union bound for commuting projections]
+    \label{lem:gap_commuting_projection_union_bound}
+    \lean{IsStarProjection.list_prod, IsStarProjection.one_sub_list_prod_le}
+    \leanok
+    Let $P_1,\dots,P_N$ be pairwise commuting projections in a star-ordered ring, for
+    example orthogonal projections on a finite-dimensional complex inner product space.
+    Then $P_1\cdots P_N$ is a projection and
+    \[
+        1-P_1P_2\cdots P_N\le\sum_{i=1}^N(1-P_i).
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    A product of two commuting projections is a projection. For commuting projections $P$
+    and $R$, the product $(1-P)(1-R)$ is again a projection, hence nonnegative, and
+    $1-PR=(1-P)+(1-R)-(1-P)(1-R)\le(1-P)+(1-R)$. Induction on $N$, with
+    $R=P_2\cdots P_N$, gives the bound.
+\end{proof}
+
 \section{Nachtergaele's martingale method}
 \label{sec:martingale_nachtergaele}
 
