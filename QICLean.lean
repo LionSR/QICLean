@@ -366,6 +366,7 @@ public import QICLean.Analysis.Majorization.SchattenAndRussoDye
 public import QICLean.Analysis.Majorization.VectorMajorization
 public import QICLean.Analysis.Majorization.VectorMajorizationOrthostochastic
 public import QICLean.Analysis.Majorization.VectorSubmajorization
+public import QICLean.Analysis.Measure.FiniteMeasureLimit
 public import QICLean.Analysis.Metric.BallKernel
 public import QICLean.Analysis.Metric.BallNet
 public import QICLean.Analysis.Metric.ExponentialDistanceProfile
