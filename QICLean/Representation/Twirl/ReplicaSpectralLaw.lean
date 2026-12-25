@@ -92,14 +92,6 @@ theorem integrable_specDensity (hd : 0 < d) {t : ℝ} (ht : 0 ≤ t) :
     positivity)
   simpa only [gammaIntegrand_zero] using h
 
-theorem delta_injective : Function.Injective (fun i : Fin d => ((delta d i : ℕ) : ℝ)) := by
-  intro i j h
-  have h' : delta d i = delta d j := by
-    have h'' : ((delta d i : ℕ) : ℝ) = delta d j := h
-    exact_mod_cast h''
-  simp only [shiftedPart, Pi.zero_apply, zero_add] at h'
-  exact Fin.ext (by have := i.isLt; have := j.isLt; omega)
-
 theorem specNorm_pos (hd : 0 < d) {t : ℝ} (ht : 0 < t) : 0 < specNorm d t := by
   have hnn : 0 ≤ specNorm d t := by
     rw [specNorm_eq_integral]
@@ -113,7 +105,7 @@ theorem specNorm_pos (hd : 0 < d) {t : ℝ} (ht : 0 < t) : 0 < specNorm d t := b
   have hG : (0 : ℝ) < ∏ j, Real.Gamma (1 + t * ((delta d j : ℕ) : ℝ)) :=
     prod_pos fun j _ => Real.Gamma_pos_of_pos (by positivity)
   have hf : (d.factorial : ℝ) ≠ 0 := by exact_mod_cast d.factorial_ne_zero
-  have := alternant_delta_ne_zero (delta_injective (d := d))
+  have := alternant_delta_ne_zero (Partition.delta_cast_injective (d := d))
   exact (mul_ne_zero (mul_ne_zero (mul_ne_zero hf (pow_ne_zero _ ht.ne')) hG.ne') this) h.symm
 
 /-- The normalized spectral density, as a nonnegative function. -/
