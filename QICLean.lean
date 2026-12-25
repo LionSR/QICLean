@@ -1409,7 +1409,6 @@ public import QICLean.Kraus.Wielandt.ChoiTraceFactorization
 public import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
 public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
 public import QICLean.Kraus.Wielandt.ConfusabilityKrausRankBound
-public import QICLean.Kraus.Wielandt.ConfusabilityMultiShotBound
 public import QICLean.Kraus.Wielandt.ConfusabilitySpan
 public import QICLean.Kraus.Wielandt.Inequality.Shitov
 public import QICLean.Kraus.Wielandt.KrausIterateChoi
