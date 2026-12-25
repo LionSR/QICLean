@@ -134,4 +134,26 @@ theorem exists_skewHermitian_trace_zero_exp_eq [Nonempty n] {U : Matrix n n ℂ}
     rw [hsum, hk, sub_self]
   · rw [exp_unitary_conj_diagonal hW1 hW2, hexp]
 
+/-- `det e^X = e^{tr X}` for a skew-Hermitian matrix. -/
+theorem det_exp_of_conjTranspose_eq_neg {X : Matrix n n ℂ} (hX : Xᴴ = -X) :
+    (exp X).det = Complex.exp X.trace := by
+  obtain ⟨W, c, hW1, hW2, hc⟩ := exists_unitary_diagonal_of_commute_conjTranspose
+    (fun _ : Unit ↦ X) (fun _ _ ↦ Commute.refl X)
+    (fun _ _ ↦ by rw [hX]; exact (Commute.refl X).neg_right)
+  have hXd : X = W * diagonal (c ()) * Wᴴ := hc ()
+  have hWdet : W.det * Wᴴ.det = 1 := by rw [← det_mul, hW2, det_one]
+  rw [hXd, exp_unitary_conj_diagonal hW1 hW2, det_mul, det_mul, det_diagonal, mul_comm W.det,
+    mul_assoc, hWdet, mul_one, trace_mul_cycle, hW1, Matrix.one_mul, trace_diagonal,
+    Complex.exp_sum]
+
+/-- A traceless skew-Hermitian matrix exponentiates into the special unitary group. -/
+theorem exp_smul_mem_specialUnitaryGroup {X : Matrix n n ℂ} (hX : Xᴴ = -X) (htr : X.trace = 0)
+    (t : ℝ) : exp (t • X) ∈ specialUnitaryGroup n ℂ := by
+  have hX' : (t • X)ᴴ = -(t • X) := by rw [conjTranspose_smul, hX, star_trivial, smul_neg]
+  refine mem_specialUnitaryGroup_iff.mpr ⟨?_, ?_⟩
+  · rw [mem_unitaryGroup_iff, star_eq_conjTranspose, ← exp_conjTranspose, hX',
+      ← exp_add_of_commute (t • X) (-(t • X)) ((Commute.refl (t • X)).neg_right),
+      add_neg_cancel, exp_zero]
+  · rw [det_exp_of_conjTranspose_eq_neg hX', trace_smul, htr, smul_zero, Complex.exp_zero]
+
 end Matrix

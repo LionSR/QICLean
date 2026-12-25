@@ -148,4 +148,94 @@ theorem eq_gibbs_unitaryLattice (S : polynomialFunctions (linkRep E n))
     (continuous_linkRep E n) ?_ S ω hω1 ν hω hν0 hνmul hSD
   exact closure_linkCurve
 
+/-! ### `SU(N)` links -/
+
+variable (E n) in
+/-- The links of an `SU(N)` field configuration as one block-diagonal matrix. -/
+noncomputable def linkRepSU : (E → specialUnitaryGroup n ℂ) →* Matrix (n × E) (n × E) ℂ :=
+  (blockDiagonalRingHom n E ℂ).toMonoidHom.comp
+    (MonoidHom.pi fun e ↦ (specialUnitaryGroup n ℂ).subtype.comp (Pi.evalMonoidHom _ e))
+
+variable (E n) in
+theorem continuous_linkRepSU : Continuous (linkRepSU E n) :=
+  Continuous.matrix_blockDiagonal (continuous_pi fun e ↦
+    continuous_subtypeVal.comp (continuous_apply e))
+
+/-- The one-parameter subgroup `t ↦ e^{tX}` of `SU(N)` at the link `e`, the identity at the
+others. -/
+noncomputable def linkCurveSU (e : E) (X : {X : Matrix n n ℂ // Xᴴ = -X ∧ X.trace = 0})
+    (t : ℝ) : E → specialUnitaryGroup n ℂ :=
+  Pi.mulSingle e ⟨NormedSpace.exp (t • X.val),
+    exp_smul_mem_specialUnitaryGroup X.property.1 X.property.2 t⟩
+
+omit [Fintype E] in
+theorem linkCurveSU_add (e : E) (X : {X : Matrix n n ℂ // Xᴴ = -X ∧ X.trace = 0}) (s t : ℝ) :
+    linkCurveSU e X (s + t) = linkCurveSU e X s * linkCurveSU e X t := by
+  rw [linkCurveSU, linkCurveSU, linkCurveSU, ← Pi.mulSingle_mul]
+  congr 1
+  apply Subtype.ext
+  simp only [Submonoid.coe_mul]
+  rw [add_smul, Matrix.exp_add_of_commute _ _
+    ((Commute.refl X.val).smul_left s |>.smul_right t)]
+
+theorem hasDerivAt_linkRepSU_linkCurveSU
+    (i : E × {X : Matrix n n ℂ // Xᴴ = -X ∧ X.trace = 0}) (a b : n × E) (t : ℝ) :
+    HasDerivAt (fun s ↦ linkRepSU E n (linkCurveSU i.1 i.2 s) a b)
+      ((linkRepSU E n (linkCurveSU i.1 i.2 t) * blockDiagonal (Pi.single i.1 i.2.val)) a b) t := by
+  obtain ⟨e, X⟩ := i
+  rw [show linkRepSU E n (linkCurveSU e X t) = blockDiagonal fun e' ↦
+    (linkCurveSU e X t e' : Matrix n n ℂ) from rfl, ← blockDiagonal_mul]
+  simp only [show ∀ s, linkRepSU E n (linkCurveSU e X s) = blockDiagonal fun e' ↦
+    (linkCurveSU e X s e' : Matrix n n ℂ) from fun _ ↦ rfl, blockDiagonal_apply]
+  by_cases hab : a.2 = b.2
+  · simp only [hab, ite_true]
+    by_cases he : b.2 = e
+    · subst he
+      simpa [linkCurveSU] using hasDerivAt_exp_smul_apply X.val a.1 b.1 t
+    · simpa [linkCurveSU, he, Pi.mulSingle_eq_of_ne, Pi.single_eq_of_ne] using
+        hasDerivAt_const t ((1 : Matrix n n ℂ) a.1 b.1)
+  · simpa [hab] using hasDerivAt_const t (0 : ℂ)
+
+/-- The variation `U_e ↦ U_e e^{εX}` of an `SU(N)` link along a traceless skew-Hermitian `X`
+(arXiv:2404.16925, eq. 2.6). -/
+noncomputable def linkDerivationSU (i : E × {X : Matrix n n ℂ // Xᴴ = -X ∧ X.trace = 0}) :
+    Derivation ℂ (polynomialFunctions (linkRepSU E n)) (polynomialFunctions (linkRepSU E n)) :=
+  derivation (γ := linkCurveSU i.1 i.2) (X := blockDiagonal (Pi.single i.1 i.2.val))
+    (hasDerivAt_linkRepSU_linkCurveSU i) (map_zero_of_map_add (linkCurveSU_add i.1 i.2))
+
+omit [Fintype E] in
+theorem closure_linkCurveSU [Finite E] [Nonempty n] :
+    Subgroup.closure (⋃ i : E × {X : Matrix n n ℂ // Xᴴ = -X ∧ X.trace = 0},
+      Set.range (linkCurveSU i.1 i.2)) = ⊤ := by
+  refine eq_top_iff.mpr fun x _ ↦ Subgroup.pi_mem_of_mulSingle_mem x fun e ↦ ?_
+  obtain ⟨hU, hdet⟩ := mem_specialUnitaryGroup_iff.mp (x e).property
+  obtain ⟨X, hX, htr, hexp⟩ := exists_skewHermitian_trace_zero_exp_eq hU hdet
+  refine Subgroup.subset_closure (Set.mem_iUnion.mpr ⟨(e, ⟨X, hX, htr⟩), 1, ?_⟩)
+  simp only [linkCurveSU, one_smul]
+  congr 1
+  exact Subtype.ext hexp
+
+/-- **Bounded solutions of the Schwinger–Dyson equations of an `SU(N)` lattice gauge field on a
+finite lattice are Gibbs states** (arXiv:2404.16925, Sec. 2, for the full set of polynomial
+functions of the links, not only Wilson loops; see the module docstring). -/
+theorem eq_gibbs_specialUnitaryLattice [Nonempty n] (S : polynomialFunctions (linkRepSU E n))
+    (ω : polynomialFunctions (linkRepSU E n) →ₗ[ℂ] ℂ) (hω1 : ω 1 = 1)
+    (ν : polynomialFunctions (linkRepSU E n) → ℝ) (hω : ∀ a, ‖ω a‖ ≤ ν a) (hν0 : ∀ a, 0 ≤ ν a)
+    (hνmul : ∀ a b, ν (a * b) ≤ ν a * ν b)
+    (hSD : ∀ i g, ω (linkDerivationSU i g + g * linkDerivationSU i S) = 0) :
+    ∫ x, Complex.exp ((S : (E → specialUnitaryGroup n ℂ) → ℂ) x)
+        ∂(Measure.pi fun _ ↦ specialUnitaryHaar n) ≠ 0 ∧
+      ∀ f : polynomialFunctions (linkRepSU E n),
+      ω f = (∫ x, (f : (E → specialUnitaryGroup n ℂ) → ℂ) x * Complex.exp ((S : _ → ℂ) x)
+          ∂(Measure.pi fun _ ↦ specialUnitaryHaar n)) /
+        ∫ x, Complex.exp ((S : (E → specialUnitaryGroup n ℂ) → ℂ) x)
+          ∂(Measure.pi fun _ ↦ specialUnitaryHaar n) := by
+  refine eq_gibbs (ρ := linkRepSU E n) (Measure.pi fun _ : E ↦ specialUnitaryHaar n)
+    (ι := E × {X : Matrix n n ℂ // Xᴴ = -X ∧ X.trace = 0})
+    (γ := fun i ↦ linkCurveSU i.1 i.2) (hγ := fun i ↦ linkCurveSU_add i.1 i.2)
+    (X := fun i ↦ blockDiagonal (Pi.single i.1 i.2.val))
+    (hX := hasDerivAt_linkRepSU_linkCurveSU)
+    (continuous_linkRepSU E n) ?_ S ω hω1 ν hω hν0 hνmul hSD
+  exact closure_linkCurveSU
+
 end SchwingerDyson

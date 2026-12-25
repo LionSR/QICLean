@@ -28,6 +28,7 @@ the integral representation of the replica metrics.
 * `Matrix.norm_apply_le_one_of_mem_unitaryGroup`.
 * `Matrix.isCompact_unitaryGroup`, the `CompactSpace` instance.
 * `Matrix.unitaryHaar` — the Haar probability measure.
+* `Matrix.specialUnitaryHaar` — the same for the special unitary group.
 -/
 
 @[expose] public section
@@ -87,5 +88,43 @@ instance : (unitaryHaar n).IsHaarMeasure := by
 
 instance : IsProbabilityMeasure (unitaryHaar n) :=
   ⟨by simpa [unitaryHaar] using Measure.haarMeasure_self (G := unitaryGroup n ℂ) (K₀ := ⊤)⟩
+
+/-! ### The special unitary group -/
+
+instance : IsTopologicalGroup (specialUnitaryGroup n ℂ) where
+  continuous_mul := continuous_induced_rng.mpr ((continuous_subtypeVal.comp continuous_fst)
+    |>.matrix_mul (continuous_subtypeVal.comp continuous_snd))
+  continuous_inv := continuous_induced_rng.mpr continuous_subtypeVal.star
+
+/-- The special unitary group is compact. -/
+theorem isCompact_specialUnitaryGroup :
+    IsCompact (specialUnitaryGroup n ℂ : Set (Matrix n n ℂ)) :=
+  (isCompact_unitaryGroup n).of_isClosed_subset
+    ((isClosed_unitary (R := Matrix n n ℂ)).inter
+      (isClosed_singleton.preimage continuous_id.matrix_det))
+    specialUnitaryGroup_le_unitaryGroup
+
+instance : CompactSpace (specialUnitaryGroup n ℂ) :=
+  isCompact_iff_compactSpace.mp (isCompact_specialUnitaryGroup n)
+
+instance : SecondCountableTopology (specialUnitaryGroup n ℂ) :=
+  haveI : SecondCountableTopology (Matrix n n ℂ) := inferInstanceAs
+    (SecondCountableTopology (n → n → ℂ))
+  TopologicalSpace.secondCountableTopology_induced _ (Matrix n n ℂ) Subtype.val
+
+noncomputable instance : MeasurableSpace (specialUnitaryGroup n ℂ) := borel _
+
+instance : BorelSpace (specialUnitaryGroup n ℂ) := ⟨rfl⟩
+
+/-- The Haar probability measure on the special unitary group. -/
+noncomputable def specialUnitaryHaar : Measure (specialUnitaryGroup n ℂ) :=
+  Measure.haarMeasure ⊤
+
+instance : (specialUnitaryHaar n).IsHaarMeasure := by
+  unfold specialUnitaryHaar; infer_instance
+
+instance : IsProbabilityMeasure (specialUnitaryHaar n) :=
+  ⟨by simpa [specialUnitaryHaar] using
+    Measure.haarMeasure_self (G := specialUnitaryGroup n ℂ) (K₀ := ⊤)⟩
 
 end Matrix

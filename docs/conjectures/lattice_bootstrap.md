@@ -235,9 +235,11 @@ volume.
     `E → U(N)` with the product of Haar measures. The links are one block-diagonal
     representation, and the variations `U_e ↦ U_e e^{εX}` for every link `e` and
     skew-Hermitian `X` give the derivations. Standard axioms only.
+  * **Finite lattice, `SU(N)` links:** `SchwingerDyson.eq_gibbs_specialUnitaryLattice` (same
+    file), with traceless skew-Hermitian `X`. The compact-group and Haar instances for `SU(N)`
+    are in `QICLean/Probability/Haar/UnitaryHaar.lean`; `det e^X = e^{tr X}` for skew-Hermitian
+    `X` is `Matrix.det_exp_of_conjTranspose_eq_neg`.
 * Not yet formalized:
-  * `SU(N)` links: this needs the compact-group and Haar instances for `SU(N)`; the exp-onto
-    lemma `Matrix.exists_skewHermitian_trace_zero_exp_eq` is in place.
   * The gauge-averaged hierarchy: functionals on Wilson loops only.
   * The rate at finite level `K` as one statement for the lattice. The ingredient
     `SchwingerDyson.norm_truncatedWeight_derivation_le` is proved.
