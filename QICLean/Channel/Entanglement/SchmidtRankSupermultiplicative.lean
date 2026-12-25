@@ -5,11 +5,13 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Algebra.Kronecker.Vectors
 public import QICLean.Channel.Entanglement.BipartiteCopies
 public import QICLean.Channel.Entanglement.Separable
 public import QICLean.Channel.Positive.NPositivityChainStrict
 public import QICLean.Channel.Schmidt.MaximalOverlap
 public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Analysis.Order.GramBlockTwo
 
 /-!
 # Expectation values on vectors of bounded Schmidt rank under tensor products
@@ -35,8 +37,9 @@ The matrix `1 - Ω`, with `Ω` the projection onto the maximally entangled vecto
 
 * arXiv:2612.02372, Supplemental Material. For the least value `m_n(d)` of `(1 - Ω)^{⊗ n}` on unit
   vectors of Schmidt rank at most two, the recursion `m_n ≥ m_{n-1}² / 9` is proved there and
-  `m_n(d) = (1 - 2/d) (1 - 1/d)^{n-1}` is conjectured. The bound `m_n(d) ≥ (1 - 2/d)^n` below lies
-  between the two; it does not prove the conjecture.
+  `m_n(d) = (1 - 2/d) (1 - 1/d)^{n-1}` is conjectured. The bound `m_n(d) ≥ (1 - 2/d)^n` below is
+  weaker; the conjectured value is proved in
+  `QICLean.Channel.Entanglement.SchmidtRankTwoMargin`.
 -/
 
 @[expose] public section
@@ -204,6 +207,22 @@ theorem bipartiteCopies_succ_submatrix (n : ℕ) (σ : Matrix (Fin d × Fin d') 
   ext ⟨⟨x, u⟩, y, v⟩ ⟨⟨x', u'⟩, y', v'⟩
   simp [bipartiteTensor, Fin.prod_univ_succ]
 
+/-- The expectation of `n + 1` copies, with the first copy split off. -/
+theorem quadForm_bipartiteCopies_succ (n : ℕ) (σ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ)
+    (ψ : (Fin (n + 1) → Fin d) × (Fin (n + 1) → Fin d') → ℂ) :
+    star ψ ⬝ᵥ bipartiteCopies (n + 1) σ *ᵥ ψ =
+      star (ψ ∘ (Fin.consEquiv fun _ ↦ Fin d).prodCongr (Fin.consEquiv fun _ ↦ Fin d')) ⬝ᵥ
+        bipartiteTensor σ (bipartiteCopies n σ) *ᵥ
+          (ψ ∘ (Fin.consEquiv fun _ ↦ Fin d).prodCongr (Fin.consEquiv fun _ ↦ Fin d')) := by
+  set e := (Fin.consEquiv (n := n) fun _ ↦ Fin d).prodCongr (Fin.consEquiv (n := n) fun _ ↦ Fin d')
+  have hs : bipartiteTensor σ (bipartiteCopies n σ) = (bipartiteCopies (n + 1) σ).submatrix e e :=
+    (bipartiteCopies_succ_submatrix n σ).symm
+  rw [hs]
+  symm
+  refine Eq.trans ?_ (e.sum_comp fun q ↦ star ψ q * (bipartiteCopies (n + 1) σ *ᵥ ψ) q)
+  refine Finset.sum_congr rfl fun p _ ↦ congrArg (star ψ (e p) * ·) ?_
+  exact e.sum_comp fun q ↦ bipartiteCopies (n + 1) σ (e p) q * ψ q
+
 /-- **One more copy.** If the expectation of a separable `σ` on unit vectors of Schmidt rank at
 most `r` is at least `a`, and that of `σ^{⊗ n}` is at least `b ≥ 0`, then that of `σ^{⊗ (n + 1)}`
 is at least `a b`. -/
@@ -215,25 +234,19 @@ theorem le_quadForm_bipartiteCopies_succ {σ : Matrix (Fin d × Fin d') (Fin d �
       b * (star φ ⬝ᵥ φ).re ≤ (star φ ⬝ᵥ bipartiteCopies n σ *ᵥ φ).re)
     {ψ : (Fin (n + 1) → Fin d) × (Fin (n + 1) → Fin d') → ℂ} (hψ : HasSchmidtRankLE r ψ) :
     a * b * (star ψ ⬝ᵥ ψ).re ≤ (star ψ ⬝ᵥ bipartiteCopies (n + 1) σ *ᵥ ψ).re := by
-  let e : (Fin d × (Fin n → Fin d)) × (Fin d' × (Fin n → Fin d')) ≃
-      (Fin (n + 1) → Fin d) × (Fin (n + 1) → Fin d') :=
-    (Fin.consEquiv fun _ ↦ Fin d).prodCongr (Fin.consEquiv fun _ ↦ Fin d')
-  have hr : HasSchmidtRankLE r (ψ ∘ e) := by
+  have hr : HasSchmidtRankLE r (ψ ∘ (Fin.consEquiv fun _ ↦ Fin d).prodCongr
+      (Fin.consEquiv fun _ ↦ Fin d')) := by
     change ((schmidtCoeffMatrix ψ).submatrix (Fin.consEquiv fun _ ↦ Fin d)
       (Fin.consEquiv fun _ ↦ Fin d')).rank ≤ r
     rw [rank_submatrix]
     exact hψ
   have h := le_quadForm_tensor_of_isSeparable hσ hb ha hn hr
-  have hs : bipartiteTensor σ (bipartiteCopies n σ) = (bipartiteCopies (n + 1) σ).submatrix e e :=
-    (bipartiteCopies_succ_submatrix n σ).symm
-  have h1 : star (ψ ∘ e) ⬝ᵥ (ψ ∘ e) = star ψ ⬝ᵥ ψ :=
-    e.sum_comp fun q ↦ star ψ q * ψ q
-  have h2 : star (ψ ∘ e) ⬝ᵥ (bipartiteCopies (n + 1) σ).submatrix e e *ᵥ (ψ ∘ e) =
-      star ψ ⬝ᵥ bipartiteCopies (n + 1) σ *ᵥ ψ := by
-    refine Eq.trans ?_ (e.sum_comp fun q ↦ star ψ q * (bipartiteCopies (n + 1) σ *ᵥ ψ) q)
-    refine Finset.sum_congr rfl fun p _ ↦ congrArg (star ψ (e p) * ·) ?_
-    exact e.sum_comp fun q ↦ bipartiteCopies (n + 1) σ (e p) q * ψ q
-  rwa [hs, h1, h2] at h
+  have h1 : star (ψ ∘ (Fin.consEquiv fun _ ↦ Fin d).prodCongr (Fin.consEquiv fun _ ↦ Fin d')) ⬝ᵥ
+      (ψ ∘ (Fin.consEquiv fun _ ↦ Fin d).prodCongr (Fin.consEquiv fun _ ↦ Fin d')) =
+        star ψ ⬝ᵥ ψ :=
+    ((Fin.consEquiv fun _ ↦ Fin d).prodCongr (Fin.consEquiv fun _ ↦ Fin d')).sum_comp
+      fun q ↦ star ψ q * ψ q
+  rwa [h1, ← quadForm_bipartiteCopies_succ] at h
 
 /-- If the expectation of a separable `σ` on unit vectors of Schmidt rank at most `r` is at least
 `a ≥ 0`, then that of `σ^{⊗ n}` is at least `a^n`. -/
@@ -282,79 +295,108 @@ theorem one_sub_div_mul_le_quadForm_one_sub_omegaProj (hd : 0 < d) {r : ℕ}
     norm_star_omegaVec_dotProduct_sq, sub_mul, one_mul, div_mul_eq_mul_div, div_eq_inv_mul]
   exact sub_le_sub_left (mul_le_mul_of_nonneg_left htr (by positivity)) _
 
-/-- The projection onto `e_i + z e_j`, without normalization, for a phase `z`. -/
-private theorem posSemidef_phase (i j : Fin d) {z : ℂ} (hz : z * star z = 1) :
-    (single i i (1 : ℂ) + single j j 1 + star z • single i j (1 : ℂ) +
-      z • single j i (1 : ℂ)).PosSemidef := by
-  have hz' : star z * z = 1 := by rw [mul_comm, hz]
-  have h : single i i (1 : ℂ) + single j j 1 + star z • single i j (1 : ℂ) +
-      z • single j i (1 : ℂ) =
-      vecMulVec (Pi.single i 1 + z • Pi.single j 1) (star (Pi.single i 1 + z • Pi.single j 1)) := by
-    simp only [star_add, star_smul, ← Pi.single_star, star_one, add_vecMulVec, vecMulVec_add,
-      smul_vecMulVec, vecMulVec_smul, single_eq_single_vecMulVec_single, smul_add, smul_smul, hz',
-      one_smul]
-    abel
-  rw [h]
-  exact posSemidef_vecMulVec_self_star _
+/-- The product vector `(e_i + ω e_j) ⊗ (e_i - ω̄ e_j)`, for the `k`-th fourth root of unity `ω`. It
+is orthogonal to the maximally entangled vector when `i ≠ j`. -/
+noncomputable def phasePairVec (i j : Fin d) (k : Fin 4) : Fin d × Fin d → ℂ :=
+  vecKronecker (Pi.single i 1 + fourPhase k • Pi.single j 1)
+    (Pi.single i 1 - star (fourPhase k) • Pi.single j 1)
 
-/-- The separable matrix of a pair `i, j` of basis vectors: the mean over the four phases `ω` of the
-projections onto `(e_i + ω e_j) ⊗ (e_i - ω̄ e_j)`. -/
-theorem isSeparable_pairMean (i j : Fin d) :
-    IsSeparable ((single i i (1 : ℂ) + single j j 1) ⊗ₖ (single i i (1 : ℂ) + single j j 1) -
-      single i j (1 : ℂ) ⊗ₖ single i j (1 : ℂ) - single j i (1 : ℂ) ⊗ₖ single j i (1 : ℂ)) := by
-  let T (z : ℂ) : Matrix (Fin d) (Fin d) ℂ := single i i (1 : ℂ) + single j j 1 +
-    star z • single i j (1 : ℂ) + z • single j i (1 : ℂ)
-  have hT {z : ℂ} (hz : z * star z = 1) : IsSeparable (T z ⊗ₖ T (-star z)) :=
-    isSeparable_kronecker (posSemidef_phase i j hz)
-      (posSemidef_phase i j (by rw [star_neg, star_star, neg_mul_neg, mul_comm, hz]))
-  have h := (((hT (z := 1) (by simp)).add (hT (z := -1) (by simp))).add
-    ((hT (z := Complex.I) (by simp)).add (hT (z := -Complex.I) (by simp)))).smul
-      (c := 1 / 4) (by norm_num)
-  convert h using 1
+/-- The projection onto `e_i + z e_j`, without normalization, for a phase `z`. -/
+private theorem vecMulVec_phase (i j : Fin d) {z : ℂ} (hz : z * star z = 1) :
+    vecMulVec (Pi.single i 1 + z • Pi.single j 1) (star (Pi.single i 1 + z • Pi.single j 1)) =
+      single i i (1 : ℂ) + single j j 1 + star z • single i j (1 : ℂ) + z • single j i (1 : ℂ) := by
+  have hz' : star z * z = 1 := by rw [mul_comm, hz]
+  simp only [star_add, star_smul, ← Pi.single_star, star_one, add_vecMulVec, vecMulVec_add,
+    smul_vecMulVec, vecMulVec_smul, single_eq_single_vecMulVec_single, smul_add, smul_smul, hz',
+    one_smul]
+  abel
+
+private theorem vecMulVec_phasePairVec (i j : Fin d) (k : Fin 4) :
+    vecMulVec (phasePairVec i j k) (star (phasePairVec i j k)) =
+      (single i i (1 : ℂ) + single j j 1 + star (fourPhase k) • single i j (1 : ℂ) +
+          fourPhase k • single j i (1 : ℂ)) ⊗ₖ
+        (single i i (1 : ℂ) + single j j 1 + (-fourPhase k) • single i j (1 : ℂ) +
+          (-star (fourPhase k)) • single j i (1 : ℂ)) := by
+  have h2 : (-star (fourPhase k)) * star (-star (fourPhase k)) = 1 := by
+    rw [star_neg, star_star, neg_mul_neg, mul_comm, fourPhase_mul_star]
+  have h := vecMulVec_phase i j h2
+  have hv : (Pi.single i 1 + (-star (fourPhase k)) • Pi.single j 1 : Fin d → ℂ) =
+      Pi.single i 1 - star (fourPhase k) • Pi.single j 1 := by
+    rw [neg_smul, sub_eq_add_neg]
+  rw [star_neg, star_star, hv] at h
+  rw [← h, ← vecMulVec_phase i j (fourPhase_mul_star k), vecMulVec_kronecker_vecMulVec]
+  rfl
+
+/-- The sum over the four phases of the projections onto `(e_i + ω e_j) ⊗ (e_i - ω̄ e_j)`. -/
+private theorem sum_vecMulVec_phasePairVec (i j : Fin d) :
+    ∑ k, vecMulVec (phasePairVec i j k) (star (phasePairVec i j k)) =
+      (4 : ℂ) • ((single i i (1 : ℂ) + single j j 1) ⊗ₖ (single i i (1 : ℂ) + single j j 1) -
+        single i j (1 : ℂ) ⊗ₖ single i j (1 : ℂ) - single j i (1 : ℂ) ⊗ₖ single j i (1 : ℂ)) := by
+  simp only [vecMulVec_phasePairVec, Fin.sum_univ_four, fourPhase, Matrix.cons_val]
   ext ⟨a, b⟩ ⟨a', b'⟩
-  simp only [T, Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, kroneckerMap_apply,
-    smul_eq_mul, star_neg, star_one, Complex.star_def, Complex.conj_I, map_neg, map_one, neg_neg]
-  push_cast
-  linear_combination (-1 / 2 * (single i j (1 : ℂ) a a' - single j i (1 : ℂ) a a') *
+  simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, kroneckerMap_apply,
+    smul_eq_mul, Complex.star_def, Complex.conj_I, map_neg, map_one, neg_neg]
+  linear_combination (2 * (single i j (1 : ℂ) a a' - single j i (1 : ℂ) a a') *
     (single i j (1 : ℂ) b b' - single j i (1 : ℂ) b b')) * Complex.I_sq
+
+/-- **The complement of the maximally entangled projection as a positive combination of
+projections onto product vectors** `e_i ⊗ e_j` and `(e_i + ω e_j) ⊗ (e_i - ω̄ e_j)` with `i ≠ j`. -/
+theorem _root_.Matrix.one_sub_omegaProj_eq_sum (hd : 0 < d) :
+    1 - omegaProj d = ∑ p ∈ (Finset.univ : Finset (Fin d)).offDiag,
+      (((1 / (8 * d) : ℝ) : ℂ) • ∑ k, vecMulVec (phasePairVec p.1 p.2 k)
+          (star (phasePairVec p.1 p.2 k)) +
+        (((d - 1) / d : ℝ) : ℂ) • vecMulVec
+          (vecKronecker (Pi.single p.1 1) (Pi.single p.2 1))
+          (star (vecKronecker (Pi.single p.1 1) (Pi.single p.2 1)))) := by
+  have hd' : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
+  have hs (i j : Fin d) : vecMulVec (vecKronecker (Pi.single i 1) (Pi.single j 1))
+      (star (vecKronecker (Pi.single i 1) (Pi.single j 1))) =
+      single i i (1 : ℂ) ⊗ₖ single j j (1 : ℂ) := by
+    have h (l : Fin d) : single l l (1 : ℂ) =
+        vecMulVec (Pi.single l 1) (star (Pi.single l 1)) := by
+      rw [single_eq_single_vecMulVec_single, ← Pi.single_star, star_one]
+    rw [h i, h j, vecMulVec_kronecker_vecMulVec]
+    rfl
+  obtain ⟨c, hc⟩ : ∃ c : ℂ, c = (d : ℂ)⁻¹ := ⟨_, rfl⟩
+  have hdc : (d : ℂ) * c = 1 := by rw [hc, mul_inv_cancel₀ hd']
+  have h1 : ((1 / (8 * d) : ℝ) : ℂ) = c / 8 := by
+    rw [hc]; push_cast; field_simp
+  have h2 : (((d - 1) / d : ℝ) : ℂ) = 1 - c := by
+    rw [hc]; push_cast; field_simp
+  have hterm (X Y : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
+      (c / 8) • (4 : ℂ) • X + (1 - c) • Y = (c / 2) • (X + (2 * ((d : ℂ) - 1)) • Y) := by
+    rw [smul_add, smul_smul, smul_smul]
+    congr 2
+    · ring
+    · linear_combination -hdc
+  simp only [sum_vecMulVec_phasePairVec, hs, h1, h2, hterm, ← Finset.smul_sum]
+  ext ⟨a, b⟩ ⟨a', b'⟩
+  rw [Matrix.sub_apply, omegaProj_apply_ite, Matrix.smul_apply, Matrix.sum_apply, ← hc,
+    show (Finset.univ : Finset (Fin d)).offDiag = Finset.univ.filter fun p ↦ p.1 ≠ p.2 by ext; simp,
+    Finset.sum_filter, Fintype.sum_prod_type]
+  clear hterm hs hc h1 h2
+  simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, kroneckerMap_apply,
+    single_apply, smul_eq_mul, Matrix.one_apply, Prod.mk.injEq]
+  by_cases h1 : a = a' <;> by_cases h2 : b = b' <;> by_cases h3 : a = b <;>
+    by_cases h4 : a' = b' <;>
+    simp_all [Finset.sum_ite, ite_and, Finset.filter_eq, Finset.filter_ne, mul_add,
+      Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  all_goals grind
 
 /-- **The complement of the maximally entangled projection is separable.** -/
 theorem _root_.Matrix.isSeparable_one_sub_omegaProj (hd : 0 < d) :
     IsSeparable (1 - omegaProj d) := by
-  have hd' : (d : ℂ) ≠ 0 := by exact_mod_cast hd.ne'
-  let G (p : Fin d × Fin d) : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
-    ((single p.1 p.1 (1 : ℂ) + single p.2 p.2 1) ⊗ₖ (single p.1 p.1 (1 : ℂ) + single p.2 p.2 1) -
-      single p.1 p.2 (1 : ℂ) ⊗ₖ single p.1 p.2 (1 : ℂ) -
-      single p.2 p.1 (1 : ℂ) ⊗ₖ single p.2 p.1 (1 : ℂ)) +
-      (((2 * ((d : ℝ) - 1) : ℝ) : ℂ)) • (single p.1 p.1 (1 : ℂ) ⊗ₖ single p.2 p.2 (1 : ℂ))
-  have hG (p : Fin d × Fin d) : IsSeparable (G p) := by
-    have h1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
-    refine (isSeparable_pairMean p.1 p.2).add (IsSeparable.smul (isSeparable_kronecker ?_ ?_)
-      (by linarith))
-    all_goals
-      rw [single_eq_single_vecMulVec_single]
-      convert posSemidef_vecMulVec_self_star (Pi.single _ (1 : ℂ)) using 2
-      rw [← Pi.single_star, star_one]
-  have h := (isSeparable_sum (Finset.univ.filter fun p : Fin d × Fin d ↦ p.1 ≠ p.2)
-    fun p _ ↦ hG p).smul (c := 1 / (2 * d)) (by positivity)
-  convert h using 1
-  ext ⟨a, b⟩ ⟨a', b'⟩
-  obtain ⟨c, hc⟩ : ∃ c : ℂ, c = (d : ℂ)⁻¹ := ⟨_, rfl⟩
-  have hdc : (d : ℂ) * c = 1 := by rw [hc, mul_inv_cancel₀ hd']
-  have hcoef : ((1 / (2 * d) : ℝ) : ℂ) = c / 2 := by
-    rw [hc]
-    push_cast
-    field_simp
-  rw [Matrix.sub_apply, omegaProj_apply_ite, Matrix.smul_apply, Matrix.sum_apply,
-    Finset.sum_filter, Fintype.sum_prod_type, hcoef, ← hc]
-  clear h hG hcoef hc
-  simp only [G, Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, kroneckerMap_apply,
-    single_apply, smul_eq_mul, Matrix.one_apply, Prod.mk.injEq]
-  by_cases h1 : a = a' <;> by_cases h2 : b = b' <;> by_cases h3 : a = b <;>
-    by_cases h4 : a' = b' <;> 
-    simp_all [Finset.sum_ite, ite_and, Finset.filter_eq, Finset.filter_ne, mul_add,
-      Finset.sum_add_distrib, Finset.sum_sub_distrib]
-  all_goals grind
+  have h1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  have hv (u v : Fin d → ℂ) :
+      IsSeparable (vecMulVec (vecKronecker u v) (star (vecKronecker u v))) := by
+    have h := isSeparable_kronecker (posSemidef_vecMulVec_self_star u)
+      (posSemidef_vecMulVec_self_star v)
+    rw [vecMulVec_kronecker_vecMulVec] at h
+    exact h
+  rw [one_sub_omegaProj_eq_sum hd]
+  exact isSeparable_sum _ fun p _ ↦
+    ((isSeparable_sum _ fun k _ ↦ hv _ _).smul (by positivity)).add
+      ((hv _ _).smul (div_nonneg (by linarith) (by linarith)))
 
 /-- **Expectation of `(1 - Ω)^{⊗ n}` on vectors of bounded Schmidt rank.** For `ψ` of Schmidt rank
 at most `r ≤ d`, `⟨ψ|(1 - Ω)^{⊗ n}|ψ⟩ ≥ (1 - r / d)^n ⟨ψ|ψ⟩`. For `r = 2` this is the bound

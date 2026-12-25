@@ -423,6 +423,7 @@ public import QICLean.Analysis.Order.ConePairInterpolation
 public import QICLean.Analysis.Order.DensityMatrix
 public import QICLean.Analysis.Order.FiniteKroneckerOrder
 public import QICLean.Analysis.Order.FloorPin
+public import QICLean.Analysis.Order.GramBlockTwo
 public import QICLean.Analysis.Order.InverseCompressionLowerPin
 public import QICLean.Analysis.Order.LowEnergyPerturbation
 public import QICLean.Analysis.Order.PosSemidefCommute
@@ -739,6 +740,7 @@ public import QICLean.Channel.Entanglement.ReverseBlockCriterion
 public import QICLean.Channel.Entanglement.SchmidtNumber
 public import QICLean.Channel.Entanglement.SchmidtNumberCompact
 public import QICLean.Channel.Entanglement.SchmidtRankSupermultiplicative
+public import QICLean.Channel.Entanglement.SchmidtRankTwoMargin
 public import QICLean.Channel.Entanglement.Separable
 public import QICLean.Channel.Entanglement.SeparableOperation
 public import QICLean.Channel.Entanglement.SeparableOperationPreservation

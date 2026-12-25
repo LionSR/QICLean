@@ -9,7 +9,7 @@ complete. Claims held by other sessions are left out.
 | Claim | Source | Reason |
 |---|---|---|
 | The Fibonacci lower bounds on the number of zero modes of the PXP chain are attained for every length: "These bounds are found to be tight up to system sizes accessible by numerical exact diagonalization, and can be expected to be tight in general." | W. Buijsman, arXiv:2203.09264, abstract; the bounds are from arXiv:1711.03528 and arXiv:1806.10933 | One statement on the nullity of an explicit 0-1 matrix; checked in the source up to `L = 22` |
-| The least value of `(1 - Ω)^{⊗n}` on unit vectors of Schmidt rank at most two is `(1 - 2/d)(1 - 1/d)^{n-1}` for `d ≥ 3` | arXiv:2612.02372, Supplemental Material | One precise inequality for matrices of rank two; see [`schmidt_rank_two_margins.md`](schmidt_rank_two_margins.md) |
+| The least value of `(1 - Ω)^{⊗n}` on unit vectors of Schmidt rank at most two is `(1 - 2/d)(1 - 1/d)^{n-1}` for `d ≥ 3` | arXiv:2612.02372, Supplemental Material | **Proved**, for `d ≥ 2`, in Lean; see [`schmidt_rank_two_margins.md`](schmidt_rank_two_margins.md) |
 
 ## Considered
 

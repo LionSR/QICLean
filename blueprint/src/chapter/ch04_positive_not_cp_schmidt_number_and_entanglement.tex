@@ -632,7 +632,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
   \[
     \langle\psi|(1-\Omega_d)^{\otimes n}|\psi\rangle \ge \Bigl(1-\frac rd\Bigr)^n\|\psi\|^2
   \]
-  for every $n$ and every $\psi$ of Schmidt rank at most $r$. For $r=2$ and $d \ge 3$ the least value $m_n(d)$ on unit vectors is conjectured in \cite{DasBaumlHorodecki2026} to be $(1-\frac2d)(1-\frac1d)^{n-1}$; the bound $m_n(d) \ge (1-\frac2d)^n$ is weaker than the conjecture for $n \ge 2$.
+  for every $n$ and every $\psi$ of Schmidt rank at most $r$. For $r=2$ the sharp bound is Theorem~\ref{thm:schmidt_rank_two_margin}.
 \end{theorem}
 \begin{proof}
   \leanok
@@ -642,6 +642,58 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
     G_{ij} = (E_{ii}+E_{jj})\otimes(E_{ii}+E_{jj}) - E_{ij}\otimes E_{ij} - E_{ji}\otimes E_{ji},
   \]
   and $1-\Omega_d = \frac1{2d}\sum_{i\ne j}\bigl(G_{ij}+2(d-1)E_{ii}\otimes E_{jj}\bigr)$, which is separable. If $\varphi$ has coefficient matrix $C$ of rank at most $r$, then $\langle\varphi|\Omega_d|\varphi\rangle = |\tr C|^2/d \le (r/d)\|\varphi\|^2$, so the hypothesis of Theorem~\ref{thm:schmidt_rank_supermultiplicative} holds with $a = 1-r/d$.
+\end{proof}
+
+\begin{lemma}[Gram blocks of pairs of vectors]
+  \label{lem:gram_blocks_two}
+  \lean{Matrix.two_mul_sqrt_det_mul_det_le_trace_mul, Matrix.detPolar_gram_add_nonneg, Matrix.re_trace_mul_conjTranspose_add_le}
+  \leanok
+  For $2\times2$ matrices let $\langle X,Y\rangle = \frac12(\tr X\tr Y-\tr XY)$, so that $\langle X,X\rangle=\det X$.
+  \begin{enumerate}
+    \item If $G,H\ge0$, then $2\sqrt{\det G\,\det H}\le\tr GH$.
+    \item If $X$ and $Y$ are matrices with two columns and the same number of rows, then $\re\bigl(\langle X^\dagger X,Y^\dagger Y\rangle+\langle X^\dagger Y,Y^\dagger X\rangle\bigr)\ge0$.
+    \item If $\tr X+\tr Y=0$, then $\re\tr(XY^\dagger)+\langle X,X^\dagger\rangle+\langle Y,Y^\dagger\rangle\le0$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  \leanok
+  Part 1 is $\tr GH\ge 2\sqrt{G_{11}G_{22}H_{11}H_{22}}-2|G_{12}||H_{12}|$ together with $(a^2-p^2)(b^2-q^2)\le(ab-pq)^2$. In part 2 the left-hand side is $\frac14$ of the squared norm of $x_1\wedge y_2+y_1\wedge x_2$, where $x_k,y_k$ are the columns. In part 3, with $s=\tr X$, twice the negative of the left-hand side is $\|X-Y-s1\|_2^2$.
+\end{proof}
+
+\begin{theorem}[Least expectation on vectors of Schmidt rank two]
+  \label{thm:schmidt_rank_two_margin}
+  \lean{QuantumInfo.RankTwoBound.tensor, QuantumInfo.margin_mul_le_quadForm_bipartiteCopies, QuantumInfo.isLeast_quadForm_bipartiteCopies}
+  \uses{thm:one_sub_omega_power_bound, lem:gram_blocks_two}
+  \leanok
+  Let $d\ge2$ and $n\ge1$. The least value of $\langle\psi|(1-\Omega_d)^{\otimes n}|\psi\rangle$ on unit vectors $\psi$ of Schmidt rank at most two, between the $n$ first and the $n$ second factors, is
+  \[
+    m_n(d)=\Bigl(1-\frac2d\Bigr)\Bigl(1-\frac1d\Bigr)^{n-1}.
+  \]
+  For $d\ge3$ this was conjectured in \cite{DasBaumlHorodecki2026}.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{thm:one_sub_omega_power_bound, lem:gram_blocks_two}
+  Put $t=1/d$. A vector of Schmidt rank at most two has a coefficient matrix $MN^\dagger$, where $M$ and $N$ have two columns. By induction on $n\ge0$ we show
+  \[
+    (1-t)^n\Bigl[(1-t)\|\psi\|^2-t\bigl(\det M^\dagger M+\det N^\dagger N\bigr)\Bigr]\le(1-t)\,\langle\psi|(1-\Omega_d)^{\otimes n}|\psi\rangle .
+  \]
+  Replacing $M,N$ by $sM,s^{-1}N$ and optimizing over $s>0$, one may replace the sum of the determinants by $2\sqrt{\det M^\dagger M\,\det N^\dagger N}$. This is at most $\tr(M^\dagger M\,N^\dagger N)=\|\psi\|^2$ by Lemma~\ref{lem:gram_blocks_two}, which gives the lower bound for $m_n(d)$. The case $n=0$ is clear.
+
+  For the step, let $A_i$ and $B_i$ be the blocks of $M$ and $N$ in an orthonormal basis $(e_i)$ of the first copy, and $G_{ij}=A_i^\dagger A_j$, $H_{ij}=B_i^\dagger B_j$. Since $1-\Omega_d$ commutes with $U\otimes\bar U$, the basis may be chosen as an eigenbasis of the sum of the marginals of $MM^\dagger$ and $NN^\dagger$, so that $\tr G_{ij}+\tr H_{ij}=0$ for $i\ne j$. By the proof of Theorem~\ref{thm:one_sub_omega_power_bound}, $1-\Omega_d$ is the sum over $i\ne j$ of $\frac t8$ times the projections onto $(e_i+\omega e_j)\otimes(e_i-\bar\omega e_j)$, $\omega^4=1$, and $1-t$ times the projection onto $e_i\otimes e_j$. Apply the induction hypothesis to the components of $\psi$ along these vectors, with the square root of the determinants for $e_i\otimes e_j$ and with their sum for the other vectors. The averages over $\omega$ of the squared norm and of the determinants are
+  \begin{align}
+    & \tr(G_{ii}+G_{jj})(H_{ii}+H_{jj})-2\re\tr G_{ij}H_{ji},
+    &
+    & \det(G_{ii}+G_{jj})+2\langle G_{ij},G_{ji}\rangle
+    \notag
+  \end{align}
+  and the corresponding expression for $H$. Write $\tau_{ij}=\tr G_{ii}H_{jj}$, $e_{ij}=\langle G_{ii},G_{jj}\rangle+\langle H_{ii},H_{jj}\rangle$ and $\theta_{ij}=\langle G_{ij},G_{ji}\rangle+\langle H_{ij},H_{ji}\rangle$. The lemma gives $-\re\tr G_{ij}H_{ji}\ge\theta_{ij}$, $e_{ij}+\theta_{ij}\ge0$ and $2\sqrt{\det G_{ii}\det H_{jj}}\le\tau_{ij}$. Since $2t\le1$, the contribution of the pair $(i,j)$ is therefore at least $(1-t)^n$ times
+  \[
+    \frac t2\Bigl[(1-t)(\tau_{ii}+\tau_{jj}+\tau_{ij}+\tau_{ji})-t(e_{ii}+e_{jj})\Bigr]-t(1-t)e_{ij}+(1-t)(1-2t)\tau_{ij}.
+  \]
+  Summing over $i\ne j$ and using $td=1$ gives $(1-t)\bigl[(1-t)\sum_{i,j}\tau_{ij}-t\sum_{i,j}e_{ij}\bigr]$. Here $\sum_{i,j}\tau_{ij}=\|\psi\|^2$ and $\sum_{i,j}e_{ij}=\det M^\dagger M+\det N^\dagger N$, which proves the step.
+
+  The value is attained at $2^{-1/2}(e_1\otimes e_1+e_2\otimes e_2)\otimes(e_1\otimes e_1)^{\otimes(n-1)}$.
 \end{proof}
 
 \begin{theorem}[Unconditional Shor--Smolin--Terhal nonadditivity]
