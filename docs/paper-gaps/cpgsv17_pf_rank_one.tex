@@ -396,8 +396,6 @@ holds, then $\lambda=1$.
 {\scriptsize\leanid{MPOTensor.closedSectorTraceMatrix_normalized_relations}}
 in \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/MPDO/PhysicalSector/SectorPairingTransfer.html}{\path{TNLean/MPS/MPDO/PhysicalSector/SectorPairingTransfer}};
 {\scriptsize\leanid{MPOTensor.exists_activeTraceMatrix_relations_of_isSAL_of_isSourceZCL}}
-and
-{\scriptsize\leanid{MPOTensor.exists_activeTraceMatrix_relations_of_isSAL_of_literal_ZCL}}
 in \href{https://sirui-lu.com/TNLean/docs/TNLean/MPS/MPDO/PhysicalSector/ActiveSectorTraceMatrixZCL.html}{\path{TNLean/MPS/MPDO/PhysicalSector/ActiveSectorTraceMatrixZCL}}.}
 These relations are all that the source derives before it asserts rank one.
 They do not imply that $T^*$ is idempotent.
@@ -602,9 +600,10 @@ normal tensor satisfying the strong area law and the literal identity
 $\mathcal T_{\mathcal K}^2=\mathcal T_{\mathcal K}$, Lemma~C.5 of
 Ref.~\cite{Cirac2016MPDO_arXiv} holds. Normality and literal zero correlation
 length, together with the positivity and primitivity data, force the sector of
-nonzero weight to be unique, and hence $T^2=T$.\footnote{\sloppy Formal
-declaration:
-{\scriptsize\leanid{MPOTensor.exists_activeSectorTraceMatrix_rank_one_coefficients_of_isSAL_of_literal_ZCL}}.}
+nonzero weight to be unique, and its neighboring trace is one, so $T=(1)$ and
+$T^2=T$. The neighboring traces of all other pairs of sectors are
+zero.\footnote{\sloppy Formal declaration:
+{\scriptsize\leanid{MPOTensor.exists_neighboringOperator_trace_eq_ite_of_isSAL_of_literal_ZCL}}.}
 
 The source quantifies its sector labels without separating those of zero
 weight. In the factorization selected by the construction, a sector with
@@ -630,9 +629,7 @@ isometry $U$ with
 with positive semidefinite neighboring operators and coefficients as in
 Eqs.~\ref{eq:cpgsv17_all_sector_complex_trace_factorization} and
 \ref{eq:cpgsv17_all_sector_coefficient_normalization}.\footnote{\sloppy Formal
-declarations:
-{\scriptsize\leanid{MPOTensor.exists_neighboringOperator_trace_rank_one_coefficients_of_isSAL_of_literal_ZCL}}
-and
+declaration:
 {\scriptsize\leanid{MPOTensor.exists_physicalSectorFactorization_rank_one_coefficients_of_isSAL_of_literal_ZCL}}.
 The orientation in Eq.~\ref{eq:cpgsv17_physical_sector_orientation} is the
 convention of {\scriptsize\leanid{MPOTensor.PhysicalSectorFactorization}}.}
@@ -825,8 +822,14 @@ an arbitrary virtual boundary is
 physCloseN_eq_sum_commonWeightAbsorbedBasis_of_gauge_toTensor}}.}
 
 Since Proposition~\texttt{prop2to3} does not provide the factorizations, the
-printed route from condition~(ii) to condition~(v) is broken. Whether
-condition~(ii) implies condition~(v) by another argument is not decided here.
+printed route from condition~(ii) to condition~(v) is broken. No other argument
+can replace it for the two-site block: condition~(ii) does not imply
+condition~(v). There is a simple tensor in biCF, with saturated area law and
+literal zero correlation length, whose two-site block admits no channel pair
+satisfying Definition~4.1. The example is given in the note
+\href{https://sirui-lu.com/TNLean/paper-gaps/cpsv16_prop_c15_blocking_channel_false.pdf}{\path{cpsv16_prop_c15_blocking_channel_false}}.\footnote{\sloppy
+Formal declaration: {\scriptsize\leanid{MPOTensor.CPSVBlockingChannelCounterexample.printed_propositionC15_and_theorem49_ii_to_v_are_false}}
+in \path{TNLean/MPS/Examples/NonCartesianSectors/CPSVBlockingChannelAmbientCounterexample}.}
 
 \section{Conclusion}
 \label{sec:cpgsv17_conclusion}
