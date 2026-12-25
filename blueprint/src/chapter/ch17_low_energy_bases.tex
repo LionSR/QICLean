@@ -948,7 +948,7 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
     separation at least $\lceil l/R\rceil$.
 \end{proof}
 
-\begin{lemma}[The source's low-energy commutator for the actual truncated terms]
+\begin{lemma}[The source's low-energy commutator for the truncated terms]
     \label{thm:hastings05_growth_free_metric_blecm}
     \lean{ManyBody.norm_groundCompression_commutator_le_metricBalls,
         ManyBody.norm_groundCompression_metric_truncated_commutator_le}
@@ -963,8 +963,7 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
          & \le(4N_j+4)\|W\|\|B\|e^{2\lambda\rho}e^{-\lambda d(i,j)}.
         \label{eq:hastings05_growth_free_metric_blecm}
     \end{align}
-    In particular, for every initial Gaussian parameter $q$, the actual
-    truncated terms at radius $\rho\ge R$ satisfy this bound with
+    In particular, for every initial Gaussian parameter $q$, the truncated terms at radius $\rho\ge R$ satisfy this bound with
     $\|W\|\|B\|$ replaced by $J^2$. The second Gaussian filter is under
     the original Hamiltonian and is chosen independently of $q$.
     The explicit cardinality is the support factor of
@@ -978,7 +977,7 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
     Lemma~\ref{thm:hastings05_growth_free_blecm_separation} so that the
     prefactor uses the second observable's support, and factor
     $e^{-\lambda(d(i,j)-2\rho)}=e^{2\lambda\rho}e^{-\lambda d(i,j)}$.
-    The actual truncated terms have the stated support and norm at most $J$.
+    The truncated terms have the stated support and norm at most $J$.
 \end{proof}
 
 \section{A counterexample to a sharper bound}
@@ -1681,5 +1680,5 @@ matrix and its one-particle bound are not part of these statements.
     The two ground columns give orthonormal coordinates onto its ground
     space, so every orthonormal basis is a unitary change of those coordinates.
     The metric truncation fixes every local term, and the two-level norm
-    bound therefore applies to the actual truncated terms.
+    bound therefore applies to the truncated terms.
 \end{proof}

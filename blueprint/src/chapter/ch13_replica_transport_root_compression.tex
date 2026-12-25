@@ -18,8 +18,7 @@
         \left(\prod_{g=0}^{K-1}A_g\right)Z
         & = Z\left(\prod_{g=0}^{K-1}B_g\right),
     \end{align*}
-    where both products are taken in increasing order. The assertion
-    includes $K=0$ and empty index sets.
+    where both products are taken in increasing order.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -39,14 +38,14 @@
     choice trees, with positive history and conditional weights, old
     partitions in $K$ bands, and moves that transfer subsets of the middle
     regions. For a terminal label $j$ and band $g$, let $A_{j,g}$ be the raw
-    band metric of its actual partition. Assume that metrics from distinct
+    band metric of its partition. Assume that metrics from distinct
     bands commute on the copy-symmetric subspace $\mathcal S_k$.
 
     Write $\Pi$ for the orthogonal projection onto $\mathcal S_k$ and let
     $Z:\mathbb C^r\longrightarrow\mathcal H^{\otimes k}$ satisfy
     $Z^*Z=I$ and $ZZ^*=\Pi$.
     For $p\in\mathbb R$, put $\bar p=\max(0,\min(1,p))$ and let
-    $T_{\bar p}$ be the actual interpolated transport tree. Define
+    $T_{\bar p}$ be the interpolated transport tree. Define
     \begin{align}
         \widetilde A_{j,g}&=\Pi A_{j,g}+(I-\Pi),&
         B_{j,g}&=Z^*A_{j,g}Z,\notag\\
@@ -57,8 +56,8 @@
     \end{align}
     Then $M_p$ is positive definite and $\widehat M_p Z=ZM_p$.
     This is the symmetric-coordinate form of the band factorization in
-    \cite[Sections~7 and~8]{OpenAI2026AreaLaw}; it uses the same tree in
-    every band, including at the endpoints of the interpolation.
+    \cite[Sections~7 and~8]{OpenAI2026AreaLaw}, with the same tree in
+    every band.
 \end{theorem}
 \begin{proof}
     \uses{lem:replica_symmetric_metric,thm:mean_intertwiner_root,thm:mean_tree_properties,

@@ -8,9 +8,7 @@
 Let $F$ be a finite set of factor labels, let $I_a$ be a finite coordinate
 set for each $a\in F$, and let $k\geq 0$ be an integer. Set
 $\mathcal V=\bigotimes_{a\in F}\C^{I_a}$ and
-$\mathcal H=\mathcal V^{\otimes k}$. The coordinate sets may be empty;
-the tensor product over an empty factor set and the zeroth tensor power
-are both $\C$.
+$\mathcal H=\mathcal V^{\otimes k}$; empty tensor products are $\C$.
 
 For $A\subseteq F$, let $U_A(\sigma)$ permute the $k$ copies of the
 factors in $A$, leaving the other factors fixed. Write
@@ -23,8 +21,7 @@ representation, and set
 $F_{A,k}=\sum_\lambda(\log d_\lambda)\pi^\lambda_{A,k}$.
 
 The following identities are consequences of the central-label argument
-in~\cite[Lemma~6.1(2)]{OpenAI2026AreaLaw}. All operators act on the same
-space $\mathcal H$.
+in~\cite[Lemma~6.1(2)]{OpenAI2026AreaLaw}.
 
 \begin{theorem}[Complementary labels inside a union]
     \label{thm:symmetric_union_label_projectors}
@@ -110,7 +107,7 @@ space $\mathcal H$.
          & =\left(\sum_\mu f(\mu)\pi^\mu_{S,k}\right)
         \pi^\lambda_{\{a\},k}.
     \end{align}
-    Empty local coordinate sets and $k=0$ are allowed. This is the
+    This is the
     one-site consequence of~\cite[Lemma~6.1(2)]{OpenAI2026AreaLaw}.
 \end{theorem}
 
@@ -134,7 +131,7 @@ space $\mathcal H$.
         \pi^\lambda_{A,k}\Pi_{B,k}
          & =\Pi_{B,k}\pi^\lambda_{A,k}.
     \end{align}
-    This includes empty coordinate sets and $k=0$, and follows from
+    This follows from
     \cite[Lemma~6.1(2)]{OpenAI2026AreaLaw}.
 \end{theorem}
 
@@ -156,7 +153,7 @@ space $\mathcal H$.
     and fix $k,K\ge0$ and $t\in\R$. Fix transport data consisting of
     a finite history tree with labels in a set $H$, a finite conditional
     choice tree at each $h\in H$, old triples in $K$ bands, and their
-    prescribed moves. The history and choice sets may be arbitrary.
+    prescribed moves.
     For a terminal label $j=(h,\mathrm{old})$ or $j=(h,c,\mathrm{new})$,
     let $\widetilde A_{j,g}$ be the extended band metric of its prescribed
     triple and put
@@ -169,8 +166,7 @@ space $\mathcal H$.
         \pi^\lambda_{\{a\},k}A_j
          & =A_j\pi^\lambda_{\{a\},k}.
     \end{align*}
-    Empty local coordinate sets, zero replicas, and the empty band
-    product are included. This is a consequence of the one-site
+    This is a consequence of the one-site
     commutation in~\cite[Lemma~6.1(2)]{OpenAI2026AreaLaw} for the terminal
     products of~\cite[Proposition~7.4]{OpenAI2026AreaLaw}.
 \end{theorem}
@@ -182,8 +178,7 @@ space $\mathcal H$.
     $X\widetilde A_{j,g}=\widetilde A_{j,g}X$. Repeated multiplication
     gives
     $X\prod_g\widetilde A_{j,g}=(\prod_g\widetilde A_{j,g})X$ in the
-    same order. For an old terminal label this is the old metric; for
-    a new terminal label it is the new metric.
+    same order.
 \end{proof}
 
 \begin{theorem}[One-site labels under filtering]
@@ -211,8 +206,7 @@ space $\mathcal H$.
     where $v(p)=0$ when $x=0$. If
     $\pi^\lambda_{\{a\},k}x=x$ for a site $a$ and a label $\lambda$,
     then $\pi^\lambda_{\{a\},k}v(p)=v(p)$ for every real $p$.
-    The label and initial vector are the same throughout. The filtering
-    is that of~\cite[Proposition~7.4]{OpenAI2026AreaLaw}.
+    The filtering is that of~\cite[Proposition~7.4]{OpenAI2026AreaLaw}.
 \end{theorem}
 
 \begin{proof}

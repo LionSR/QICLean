@@ -24,13 +24,11 @@ Denote their configuration set by $\widehat B$.
     \begin{align*}
         e_k:(A\times E)^k\times\widehat B^k
         &\longrightarrow (A\times\{0,\ldots,d-1\})^k
-        \times\bigl(\{0,\ldots,d-1\}^k\times B^k\bigr),\\
-        e_k((a_j,i_j)_j,(x_j)_j)
-        &=((a_j,\iota(i_j))_j,((x_j(r))_j,((x_j(v))_{v\notin X})_j)).
+        \times\bigl(\{0,\ldots,d-1\}^k\times B^k\bigr),
     \end{align*}
-    Let $U_k f=f\circ e_k$ be the induced unitary between coordinate spaces.
-    With $C$ for the register of $E$, and two copies, $e_2$ collects the
-    exterior sites:
+    which applies $\iota$ to every selected index and collects the coordinates at $r$
+    and those in $X^c$, each in the order of the copies. Let $U_k f=f\circ e_k$ be the
+    induced unitary between coordinate spaces. With $C$ for the register of $E$, $e_2$ is
     \begin{tnmath}
         \[ \tn[up={A,C,A,C,R,R,B,B}, down={A,C,A,C,R,B,R,B}]{ | & | & | & | & | & \times & & | }\,. \]
     \end{tnmath}
@@ -42,7 +40,7 @@ $\chi_E\in\ell^2(E\times B)$.
 Write $\beta_d(a,s)=\beta_E(a,\iota^{-1}(s))$ and
 $\chi_d(s,b)=\chi_E(\iota^{-1}(s),b)$.
 These definitions use the zero-inverse convention when the selected mass
-vanishes; the coordinate identities below require no normalization.
+vanishes.
 
 \begin{theorem}[The Bell and auxiliary projections after collecting the exterior sites]
     \label{thm:schmidt_bell_site_projections}
@@ -93,7 +91,7 @@ vanishes; the coordinate identities below require no normalization.
     $\iota^{-1}\iota$ in every left auxiliary coordinate.
 \end{proof}
 
-\begin{theorem}[The Bell identity on the actual exterior sites]
+\begin{theorem}[The Bell identity on the exterior sites]
     \label{thm:schmidt_bell_site_pin}
     \lean{ManyBody.selectedBellProjection_replicaPrevector_site}
     \leanok

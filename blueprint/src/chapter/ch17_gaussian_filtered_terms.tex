@@ -534,7 +534,7 @@ chapter.
     $u e^{-u}$ at $u=1$ with $u=\delta l/2$.
 \end{proof}
 
-\begin{lemma}[The spectral gap above the actual ground eigenspace]
+\begin{lemma}[The spectral gap above the ground eigenspace]
     \label{thm:hastings05_ground_space_quadratic_gap}
     \lean{ManyBody.groundSpace_gap_le_of_eigenvalues}
     \leanok
@@ -629,7 +629,7 @@ chapter.
     cannot vanish because $2\epsilon\le\Delta/2<\Delta$.
 \end{proof}
 
-\begin{lemma}[Ground-state overlap for the actual metric truncation]
+\begin{lemma}[Ground-state overlap for the metric truncation]
     \label{thm:hastings05_metric_ground_overlap}
     \lean{ManyBody.exists_metric_truncated_groundVector_projection}
     \leanok
@@ -647,9 +647,9 @@ chapter.
         \ln\frac{4\max(NJC,1)}{\Delta\min(\eta,1)}\right\},
         \label{eq:hastings05_metric_ground_overlap_radius}
     \end{align}
-    the actual truncated sum
+    the truncated sum
     $M_\ell=\sum_i M_i(c_1\ell\Delta,\Delta,\ell)$ has a unit ground vector
-    $\phi$ with nonzero projection onto the actual ground eigenspace of
+    $\phi$ with nonzero projection onto the ground eigenspace of
     $H$, and $1-\|P_0\phi\|^2\le\eta$.
     For fixed local parameters and accuracy, the required radius grows
     as $O(\log N)$, as asserted in
@@ -845,7 +845,7 @@ For $\ell\ge R$ put
     $\|h_i\|C e^{-\delta\ell/2}$.
 \end{proof}
 
-\begin{theorem}[Exponential localization of actual truncated terms]
+\begin{theorem}[Exponential localization of truncated terms]
     \label{thm:hastings05_metric_facld}
     \lean{ManyBody.exists_metric_truncated_filter_localization}
     \leanok
