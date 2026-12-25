@@ -486,10 +486,14 @@ eigenbasis. The following statements show that such averages are central label f
 \end{lemma}
 
 \begin{proof}\leanok
-    On the corner of the matrix unit $E^\lambda_{00}$ the operator commutes with every
-    compressed matrix, because the averages $\sum_jE^\lambda_{j0}BE^\lambda_{0j}$ lie in
-    the commutant; hence it is a multiple of the corner projection there. The matrix
-    units $E^\lambda_{i0}$ carry this multiple to the whole block.
+    By the double commutant theorem the operator is the image $\rho(a)$ of some $a$ in
+    the group algebra. Since it commutes with every permutation operator, the average
+    $z=|G|^{-1}\sum_hhah^{-1}$ has the same image, and $z$ is central. A central element
+    acts on each Wedderburn factor as a scalar $c_\lambda$, so $z=\sum_\lambda
+    c_\lambda e_\lambda$ with the central idempotents $e_\lambda$, and its image is
+    $\sum_\lambda c_\lambda\pi^\lambda$. (The same conclusion also follows on the corner of
+    each matrix unit $E^\lambda_{00}$: there the operator commutes with every compressed
+    matrix, hence is a multiple of the corner projection.)
 \end{proof}
 
 \begin{lemma}[The differentiated unitary action]

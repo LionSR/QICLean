@@ -82,6 +82,7 @@ public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 public import QICLean.Algebra.Hermitian.StateSymmetry
 public import QICLean.Algebra.Kronecker.CommutingDecomposition
 public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import QICLean.Algebra.Kronecker.JordanWigner
 public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 public import QICLean.Algebra.Kronecker.KroneckerSandwich
 public import QICLean.Algebra.Kronecker.MatrixRealignment
@@ -1843,6 +1844,7 @@ public import QICLean.ManyBody.Sites.Dyadic.DyadicRefinement
 public import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 public import QICLean.ManyBody.Sites.Dyadic.MixedDyadicSquares
 public import QICLean.ManyBody.Sites.EndFactorization
+public import QICLean.ManyBody.Sites.FermionNet
 public import QICLean.ManyBody.Sites.GraphBall
 public import QICLean.ManyBody.Sites.GraphBoundary
 public import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
@@ -1937,7 +1939,6 @@ public import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
 public import QICLean.ManyBody.Subspace.RegionalTensorMerge
 public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingDimension
 public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingParent
-public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingParentProperties
 public import QICLean.ManyBody.Subspace.Sampling.CanonicalSamplingTrimmingMeasurable
 public import QICLean.ManyBody.Subspace.Sampling.InterleavedFamilyTrimming
 public import QICLean.ManyBody.Subspace.Sampling.NativeFamilyImageCoordinates

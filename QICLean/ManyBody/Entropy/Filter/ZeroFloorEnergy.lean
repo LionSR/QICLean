@@ -9,7 +9,6 @@ public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Topology.Sequences
 public import QICLean.ManyBody.Entropy.Filter.ChainEnergy
 import QICLean.ManyBody.Entropy.Filter.BufferDiscount
-import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.ManyBody.Entropy.Filter.Maximizer
 import QICLean.ManyBody.Entropy.Filter.ZeroFloor
 
@@ -27,10 +26,9 @@ maximizer has nonzero output before it is normalized.
 
 * `exists_max_feasible_chain_mem_of_pos_floor`: a closed condition satisfied by a
   maximizing family at every positive floor persists for some zero-floor maximizer.
-* `exists_max_feasible_chain_zero_floor_abs_energy_sharp`: the sharp homogeneous
-  absolute estimate with weights at most one and inside-support dimensions.
-* `exists_max_feasible_chain_zero_floor_normalized_abs_energy_sharp`: the same
-  family's unit normalized output and sharp absolute energy estimate.
+* `exists_max_feasible_chain_zero_floor_normalized_abs_energy_sharp`: a zero-floor maximizer
+  with unit normalized output and the sharp absolute energy estimate, for weights at most one
+  and inside-support dimensions.
 
 ## References
 
@@ -219,16 +217,16 @@ private theorem normalized_abs_energy_le_iff {ι : Type*} [Fintype ι] [Decidabl
         _ = B := by rw [hi, mul_one]
     rwa [hright] at hmul
 
-/-- Some zero-floor norm maximizer retains the sharp absolute energy bound for
-`0 < a_j ≤ 1`, with the actual inside-support dimensions. The same family is globally
-maximizing, has nonzero output, and obeys the homogeneous estimate. The input need
-only be a nonzero eigenvector; the filters may be singular.
+/-- A sharp zero-floor maximizer has unit normalized output and absolute energy
+error bounded by the inside-support budget, for `0 < a_j ≤ 1`. All conclusions concern
+the same family. No ground-state or gap hypothesis is required. This is the generic
+analytic conclusion corresponding to OpenAI's `EnergyOptimizer.lean`, lines 62–109;
+the source-filter and physical-grid representation comparison is not asserted; see
+`docs/paper-gaps/oai26_zero_floor_energy_scope.tex`.
 
-The compact-limit argument uses the positive-floor bound for both `H` and `-H` before taking the
-limit. The comparison with the source's
-filter representation and its geometric construction is not pursued; see
-`docs/paper-gaps/oai26_zero_floor_energy_scope.tex`. -/
-theorem exists_max_feasible_chain_zero_floor_abs_energy_sharp (D : ℕ → Finset V)
+The compact-limit argument uses the positive-floor bound for both `H` and `-H`, written in a
+homogeneous form that is closed also at zero output, before taking the limit. -/
+theorem exists_max_feasible_chain_zero_floor_normalized_abs_energy_sharp (D : ℕ → Finset V)
     (hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j)
     (a : Fin m → ℝ) (ha : ∀ j, 0 < a j) (ha1 : ∀ j, a j ≤ 1)
     {Ω : EuclideanSpace ℂ (∀ v, Fin (n v))} (hΩ : Ω ≠ 0)
@@ -247,10 +245,11 @@ theorem exists_max_feasible_chain_zero_floor_abs_energy_sharp (D : ℕ → Finse
         ‖toEuclideanLin (liftProd (chainList D K' fun _ ↦ True)) Ω‖ ≤
           ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖) ∧
       let ψ := toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω
-      0 < ‖ψ‖ ∧ |(⟪ψ, toEuclideanLin (∑ i, h i) ψ⟫_ℂ).re - E₀ * ‖ψ‖ ^ 2| ≤
-        (∑ j : Fin m, a j ^ 2 *
-          ∑ i ∈ ManyBody.crossingTerms S (D j),
-            Fintype.card (ManyBody.InnerConfig n (D j) (S i)) ^ 2 * c₀) * ‖ψ‖ ^ 2 := by
+      let φ := ((‖ψ‖⁻¹ : ℝ) : ℂ) • ψ
+      0 < ‖ψ‖ ∧ ‖φ‖ = 1 ∧ |(⟪φ, toEuclideanLin (∑ i, h i) φ⟫_ℂ).re - E₀| ≤
+        ∑ j : Fin m, a j ^ 2 *
+          ∑ i ∈ ManyBody.crossingTerms S (D j), Fintype.card
+              (ManyBody.InnerConfig n (D j) (S i)) ^ 2 * c₀ := by
   classical
   obtain ⟨σ₀, -⟩ : ∃ σ : (∀ v, Fin (n v)), Ω σ ≠ 0 := by
     by_contra hcon
@@ -312,43 +311,11 @@ theorem exists_max_feasible_chain_zero_floor_abs_energy_sharp (D : ℕ → Finse
     refine ⟨K, hK, hmax, ?_⟩
     exact (normalized_abs_energy_le_iff (∑ i, h i)
       (toEuclideanLin_liftProd_chainList_ne_zero D hf hK (fun _ ↦ True) hΩ) E₀ B).mp
-      (abs_re_inner_sub_le_of_max_sharp D hD f a hf ha ha1 hcard K hK hΩ σ₀ hmax
-        h S hsupp hherm hnorm hsingle heig)
+      (abs_re_inner_sub_le_of_max_sharp D hD f a hf ha hcard K hK hΩ σ₀ hmax
+        h S hsupp hherm hnorm hsingle heig ha1)
   obtain ⟨K, hK, hmax, henergy⟩ := exists_max_feasible_chain_mem_of_pos_floor D a
     (fun j ↦ (ha j).le) hne Ω T hT hpos
-  exact ⟨K, hK, hmax, norm_liftProd_pos_of_zero_floor_max D a hne hΩ hmax, henergy⟩
-
-/-- A sharp zero-floor maximizer has unit normalized output and absolute energy
-error bounded by the inside-support budget, for `0 < a_j ≤ 1`. All conclusions concern
-the same family. No ground-state or gap hypothesis is required. This is the generic
-analytic conclusion corresponding to OpenAI's `EnergyOptimizer.lean`, lines 62–109;
-the source-filter and physical-grid representation comparison is not asserted. -/
-theorem exists_max_feasible_chain_zero_floor_normalized_abs_energy_sharp (D : ℕ → Finset V)
-    (hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j)
-    (a : Fin m → ℝ) (ha : ∀ j, 0 < a j) (ha1 : ∀ j, a j ≤ 1)
-    {Ω : EuclideanSpace ℂ (∀ v, Fin (n v))} (hΩ : Ω ≠ 0)
-    {ι : Type*} [Fintype ι] (h : ι → Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
-    (S : ι → Finset V) (hsupp : ∀ i, ManyBody.IsSupportedOn (h i) (S i))
-    (hherm : ∀ i, (h i).IsHermitian) {c₀ : ℝ} (hnorm : ∀ i, ‖h i‖ ≤ c₀)
-    (hsingle : ∀ i, ∀ j ∈ splitIndices (S i) D m,
-      ∀ j' ∈ splitIndices (S i) D m, j = j')
-    {E₀ : ℝ} (heig : toEuclideanLin (∑ i, h i) Ω = (E₀ : ℂ) • Ω) :
-    ∃ K : (j : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j))
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) ℂ,
-      (∀ j : Fin m, IsFeasibleFilter 0 (a j) (K j)) ∧
-      (∀ K' : (j : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j))
-          (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) ℂ,
-        (∀ j : Fin m, IsFeasibleFilter 0 (a j) (K' j)) →
-        ‖toEuclideanLin (liftProd (chainList D K' fun _ ↦ True)) Ω‖ ≤
-          ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖) ∧
-      let ψ := toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω
-      let φ := ((‖ψ‖⁻¹ : ℝ) : ℂ) • ψ
-      0 < ‖ψ‖ ∧ ‖φ‖ = 1 ∧ |(⟪φ, toEuclideanLin (∑ i, h i) φ⟫_ℂ).re - E₀| ≤
-        ∑ j : Fin m, a j ^ 2 *
-          ∑ i ∈ ManyBody.crossingTerms S (D j), Fintype.card
-              (ManyBody.InnerConfig n (D j) (S i)) ^ 2 * c₀ := by
-  obtain ⟨K, hK, hmax, hpos, henergy⟩ := exists_max_feasible_chain_zero_floor_abs_energy_sharp
-    D hD a ha ha1 hΩ h S hsupp hherm hnorm hsingle heig
+  have hpos := norm_liftProd_pos_of_zero_floor_max D a hne hΩ hmax
   refine ⟨K, hK, hmax, hpos, ?_, ?_⟩
   · rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_inv, abs_norm,
       inv_mul_cancel₀ hpos.ne']

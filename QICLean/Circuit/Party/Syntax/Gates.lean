@@ -444,6 +444,16 @@ def toSourceGate (g : PairEffectGate D X Y) : SourceGate D Y X where
   rightEquiv := g.rightEquiv
   outside s hs := (g.outside s hs).symm
 
+/-- The pair effect with the same data as a source, in the opposite direction: the inverse of
+`PairEffectGate.toSourceGate`. -/
+def _root_.QuantumCircuit.Party.SourceGate.toPairEffectGate (g : SourceGate D Y X) :
+    PairEffectGate D X Y where
+  toPairSource := g.toPairSource
+  cell_eq := g.cell_eq
+  leftEquiv := g.leftEquiv
+  rightEquiv := g.rightEquiv
+  outside s hs := (g.outside s hs).symm
+
 /-- The matrix of a pair effect on its cell: `⟨η|` on the removed factors and the identity on
 the remaining ones. -/
 def regionMatrix [∀ s, DecidableEq (Y s)] (g : PairEffectGate D X Y) :
