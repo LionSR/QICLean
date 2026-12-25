@@ -431,11 +431,17 @@ stochastic and doubly substochastic matrices.
     \cite[Theorem~8.9, Equation~(8.23)]{Wolf2012Quantum}.
 \end{theorem}
 \begin{proof}\leanok
-    In an eigenbasis $(v_k)$ of $\rho$ with eigenvalues $\lambda_k$, put
-    $a_{ik}=\langle v_k,P_iv_k\rangle\geq0$. Then $p_i=\sum_ka_{ik}\lambda_k$,
-    $\sum_ia_{ik}=1$ and $\sum_ka_{ik}=\operatorname{tr}P_i=d/m\leq1$.
-    Jensen's inequality with the remaining weight $1-d/m$ on $0$ gives
-    $f(p_i)\leq\sum_ka_{ik}f(\lambda_k)+(1-d/m)f(0)$. Summing over $i$ yields
-    $\sum_if(p_i)\leq\sum_kf(\lambda_k)+(m-d)f(0)\leq\operatorname{tr}f(\rho)$.
+    Fix $i$ and let $t\mapsto f(p_i)+s(t-p_i)$ be a supporting line of $f$ at
+    $p_i$. It lies below $f$, so
+    $f(\rho)\geq(f(p_i)-sp_i)\Id+s\rho$, and pairing with $P_i\geq0$ gives
+    \begin{align*}
+        \operatorname{tr}(P_if(\rho))\geq\tfrac dm\,(f(p_i)-sp_i)+sp_i
+        =f(p_i)-\bigl(1-\tfrac dm\bigr)(f(p_i)-sp_i)
+        \geq f(p_i)-\bigl(1-\tfrac dm\bigr)f(0).
+    \end{align*}
+    The last step is the supporting line at $t=0$ together with $d\leq m$.
+    Summing over $i$ yields
+    $\sum_if(p_i)\leq\operatorname{tr}f(\rho)+(m-d)f(0)
+        \leq\operatorname{tr}f(\rho)$.
 \end{proof}
 
