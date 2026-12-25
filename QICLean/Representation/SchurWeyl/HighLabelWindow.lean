@@ -49,46 +49,6 @@ namespace PermutationRepresentation
 variable {G X : Type*} [Group G] [Fintype G] [Fintype X] [DecidableEq X]
   {φ : G →* Equiv.Perm X} {ρ : Matrix X X ℂ}
 
-private noncomputable def jointWeight (hρ : ρ.PosSemidef)
-    (p : hρ.isHermitian.eigenvalueSet × IrrepLabel G) : ℝ :=
-  (p.1 : ℝ) * finrank ℂ
-    (LinearMap.range (toLin' (hρ.isHermitian.spectralProj p.1 * labelProj φ p.2)))
-
-private theorem jointWeight_nonneg (hρ : ρ.PosSemidef)
-    (p : hρ.isHermitian.eigenvalueSet × IrrepLabel G) :
-    0 ≤ jointWeight (φ := φ) hρ p :=
-  mul_nonneg (eigenvalue_nonneg hρ p.1) (Nat.cast_nonneg _)
-
-private theorem re_trace_mul_joint_hom (hρ : ρ.PosSemidef)
-    (hinv : ∀ g, Commute (permOp φ g) ρ)
-    (f : hρ.isHermitian.eigenvalueSet × IrrepLabel G → ℝ) :
-    (ρ * (isOrthogonalResolution_joint hρ hinv).hom (fun p => (f p : ℂ))).trace.re =
-      ∑ p, jointWeight (φ := φ) hρ p * f p := by
-  let R := isOrthogonalResolution_joint hρ hinv
-  have hρR : ρ = R.hom fun p => ((p.1 : ℝ) : ℂ) := by
-    have h := joint_hom_fst hρ hinv id
-    rw [Matrix.IsHermitian.cfc_id] at h
-    exact h.symm
-  have heq : ρ * R.hom (fun p => (f p : ℂ)) =
-      R.hom ((fun p => ((p.1 : ℝ) : ℂ)) * (fun p => (f p : ℂ))) :=
-    (congrArg (· * R.hom (fun p => (f p : ℂ))) hρR).trans (map_mul R.hom _ _).symm
-  rw [heq, R.trace_hom]
-  simp_rw [trace_joint hρ hinv]
-  simp only [Pi.mul_apply, Complex.re_sum, Complex.mul_re, Complex.ofReal_re,
-    Complex.natCast_re, Complex.ofReal_im, Complex.natCast_im, mul_zero, sub_zero]
-  unfold jointWeight
-  apply Finset.sum_congr rfl
-  intro p _
-  ring
-
-private theorem sum_jointWeight (hρ : ρ.PosSemidef) (htr : ρ.trace = 1)
-    (hinv : ∀ g, Commute (permOp φ g) ρ) :
-    ∑ p, jointWeight (φ := φ) hρ p = 1 := by
-  have h := re_trace_mul_joint_hom hρ hinv (fun _ => 1)
-  have hfun : (fun _ : hρ.isHermitian.eigenvalueSet × IrrepLabel G => ((1 : ℝ) : ℂ)) = 1 := rfl
-  rw [hfun, map_one, Matrix.mul_one, htr, Complex.one_re] at h
-  simpa only [mul_one] using h.symm
-
 private theorem re_trace_surprisalTail_joint (hρ : ρ.PosSemidef)
     (hinv : ∀ g, Commute (permOp φ g) ρ) (a w : ℝ) :
     (ρ * cfc (fun t : ℝ => if w < |t - a| then 1 else 0) (-CFC.log ρ)).trace.re =
@@ -213,7 +173,7 @@ private theorem labelWindow_mass_ge (hρ : ρ.PosSemidef) (htr : ρ.trace = 1)
   have hpartition : (∑ p, jointWeight (φ := φ) hρ p * good p) +
       (∑ p, jointWeight (φ := φ) hρ p * bad p) = 1 := by
     rw [← Finset.sum_add_distrib]
-    convert sum_jointWeight hρ htr hinv using 1
+    convert sum_jointWeight hρ hinv htr using 1
     apply Finset.sum_congr rfl
     intro p _
     by_cases hg : |Real.log p.2.dim - a| ≤ 2 * w

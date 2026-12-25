@@ -10,9 +10,9 @@ public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Dynamics.DecayFunction
 import QICLean.Algebra.PerronFrobenius.RankOne
-import QICLean.Analysis.Real.StretchedExponentialSummability
 import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
 import QICLean.ManyBody.Hamiltonian.Stability.GapStability
+import QICLean.ManyBody.Dynamics.RapidDecay
 
 /-!
 # Stability of a unique gapped ground state
@@ -277,8 +277,8 @@ line and its gap is at least `γ / 4`. Michalakis and Zwolak, arXiv:1109.1588, T
 `thm:main_result`. The system need not be large: on the systems below the size in that theorem the
 norm of the perturbation is at most a constant times `J`. -/
 theorem exists_gap_stability_of_unique (R vR : ℕ) (b₀ Kg : ℝ) (kg m : ℕ) {γ g₀ : ℝ} (hγ : 0 < γ)
-    (hg₀ : 0 < g₀) {Δ : ℕ → ℝ} (hΔ : HasRapidDecay Δ) {f : ℕ → ℝ} {Cf cf α : ℝ} (hcf : 0 < cf)
-    (hα : 0 < α) (hα1 : α ≤ 1) (hf : HasStretchedDecay f Cf cf α) (hf0 : ∀ r, 0 ≤ f r) :
+    (hg₀ : 0 < g₀) {Δ : ℕ → ℝ} (hΔ : HasRapidDecay Δ) {f : ℕ → ℝ} (hf : HasRapidDecay f)
+    (hf0 : ∀ r, 0 ≤ f r) :
     ∃ J₀ : ℝ, 0 < J₀ ∧
       ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
         [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
@@ -293,14 +293,13 @@ theorem exists_gap_stability_of_unique (R vR : ℕ) (b₀ Kg : ℝ) (kg m : ℕ)
         ∃ E : ℝ, IsGapped (Φ.hamiltonian + Ψ.hamiltonian) E (γ / 4) ∧
           Module.finrank ℂ (groundSpace (Φ.hamiltonian + Ψ.hamiltonian) E) = 1 := by
   obtain ⟨J₀, hJ₀, ε, hε, M₁, h⟩ := exists_gap_stability.{uV, uX, uk} R vR b₀ Kg kg m hγ hg₀ hΔ
-    hcf hα hα1 hf hf0
+    hf hf0
   obtain ⟨M₂, hM₂⟩ := Filter.eventually_atTop.mp (hε.eventually_le_const (by linarith : 0 < γ / 4))
   set M₀ := max M₁ M₂
-  have hfs : Summable f := .of_nonneg_of_le hf0 hf <| by
-    simpa using (Real.summable_nat_pow_mul_exp_neg_mul_rpow 0 hcf hα).mul_left Cf
+  obtain ⟨F, -, -, hF0, hFs, -⟩ := hf.exists_antitone_tail hf0
   -- on the systems of linear size less than `M₀` the perturbation is small in norm
-  set B : ℝ := |Kg| * ((M₀ : ℝ) + 1) ^ kg * ∑' r, f r with hB
-  have hf1 : 0 ≤ ∑' r, f r := tsum_nonneg hf0
+  set B : ℝ := |Kg| * ((M₀ : ℝ) + 1) ^ kg * F 0 with hB
+  have hf1 := hF0 0
   have hB0 : 0 ≤ B := by positivity
   refine ⟨min J₀ (γ / (8 * (B + 1))), lt_min hJ₀ (by positivity), ?_⟩
   intro V _ _ X _ _ ι _ T G Φ hΦ hΦp hΦ0 htr hΦγ M hV hTQO hLG N Ψ J hJ hJ1 hΨh hΨ
@@ -325,7 +324,7 @@ theorem exists_gap_stability_of_unique (R vR : ℕ) (b₀ Kg : ℝ) (kg m : ℕ)
         rw [hB]
         gcongr
         · exact Finset.sum_nonneg fun r _ ↦ hf0 r
-        · exact hfs.sum_le_tsum _ fun r _ ↦ hf0 r
+        · simpa using hFs 0 N
       _ ≤ γ / (8 * (B + 1)) * (B + 1) := by
         gcongr
         · exact hJ1.trans (min_le_right _ _)
