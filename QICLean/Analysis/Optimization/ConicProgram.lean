@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Convex.Cone.InnerDual
 public import Mathlib.Analysis.InnerProductSpace.Dual
 public import Mathlib.Analysis.LocallyConvex.Separation
 public import Mathlib.Data.EReal.Basic
+import Mathlib.Algebra.Order.Group.Pointwise.Bounds
 public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.InnerProductSpace.ProdL2
 import Mathlib.RingTheory.Finiteness.Prod
@@ -550,6 +551,7 @@ theorem values_eq_of_isPrimalStrictlyFeasible_of_isGLB
     exists_isDualOptimizer_of_isPrimalStrictlyFeasible_of_isGLB hstrict hp
   rw [primalValue_eq_coe_of_isGLB hp, dualValue_eq_of_isDualOptimizer hyopt, hyobj]
 
+open scoped Pointwise in
 /-- **Dual Slater attainment, corrected.** If Wolf's dual problem is strictly feasible and has
 the finite real optimum `p`, then the primal infimum is attained at objective value `p`.
 
@@ -572,63 +574,32 @@ theorem exists_isPrimalOptimizer_of_isDualStrictlyFeasible_of_isLUB
       have hC : (C : Set (WithLp 2 (V' × V))) =
           e ⁻¹' (Set.univ ×ˢ (ProperCone.innerDual (K : Set V) : Set V)) := by
         ext w
-        constructor
-        · intro hw
-          change w.snd ∈ ProperCone.innerDual (K : Set V) at hw
-          change e w ∈ Set.univ ×ˢ (ProperCone.innerDual (K : Set V) : Set V)
-          exact ⟨Set.mem_univ _, hw⟩
-        · intro hw
-          have hw' : e w ∈
-              Set.univ ×ˢ (ProperCone.innerDual (K : Set V) : Set V) := hw
-          change w.snd ∈ ProperCone.innerDual (K : Set V)
-          exact hw'.2
+        exact ⟨fun hw ↦ ⟨Set.mem_univ _, hw⟩, fun hw ↦ hw.2⟩
       rw [hC, ← e.preimage_interior, interior_prod_eq, interior_univ]
       exact ⟨Set.mem_univ _, hy₀⟩
     · simp [A, z₀, dualAsPrimalMap]
   have hGLB :
       IsGLB ((fun w : WithLp 2 (V' × V) ↦ inner ℝ d w) ''
         {w | w ∈ C ∧ A w = c}) (-p) := by
+    have hd (w : WithLp 2 (V' × V)) : inner ℝ d w = -inner ℝ b w.fst := by
+      rw [WithLp.prod_inner_apply]
+      simp [d]
+    rw [show (fun w : WithLp 2 (V' × V) ↦ inner ℝ d w) '' {w | w ∈ C ∧ A w = c} =
+        -((fun y : V' ↦ inner ℝ b y) '' dualFeasible K T c) from ?_]
+    · exact isGLB_neg.2 (by rwa [neg_neg])
+    ext r
+    rw [Set.mem_neg]
     constructor
-    · rintro _ ⟨w, ⟨hwC, hAw⟩, rfl⟩
-      have hz : w.snd ∈ ProperCone.innerDual (K : Set V) := by
-        exact hwC
-      have hy : w.fst ∈ dualFeasible K T c := by
-        change c - T.toContinuousLinearMap.adjoint w.fst ∈
-          ProperCone.innerDual (K : Set V)
-        have heq : c - T.toContinuousLinearMap.adjoint w.fst = w.snd := by
-          change T.toContinuousLinearMap.adjoint w.fst + w.snd = c at hAw
-          rw [← hAw]
-          abel
-        rw [heq]
-        exact hz
-      have hle := hp.1 ⟨w.fst, hy, rfl⟩
-      have hdw : inner ℝ d w = -inner ℝ b w.fst := by
-        rw [WithLp.prod_inner_apply]
-        simp [d]
-      change -p ≤ inner ℝ d w
-      rw [hdw]
-      linarith
-    · intro a ha
-      have hupper : p ≤ -a := by
-        apply hp.2
-        rintro _ ⟨y, hy, rfl⟩
-        let z : V := c - T.toContinuousLinearMap.adjoint y
-        let w : WithLp 2 (V' × V) := WithLp.toLp 2 (y, z)
-        have hwC : w ∈ C := by
-          change z ∈ ProperCone.innerDual (K : Set V)
-          change c - T.toContinuousLinearMap.adjoint y ∈
-            ProperCone.innerDual (K : Set V) at hy
-          exact hy
-        have hAw : A w = c := by
-          simp [A, w, z, dualAsPrimalMap]
-        have hle := ha ⟨w, ⟨hwC, hAw⟩, rfl⟩
-        have hdw : inner ℝ d w = -inner ℝ b y := by
-          rw [WithLp.prod_inner_apply]
-          simp [d, w]
-        change a ≤ inner ℝ d w at hle
-        rw [hdw] at hle
-        linarith
-      linarith
+    · rintro ⟨w, ⟨hwC, hAw⟩, rfl⟩
+      refine ⟨w.fst, ?_, by simp [hd]⟩
+      change c - T.toContinuousLinearMap.adjoint w.fst ∈ ProperCone.innerDual (K : Set V)
+      rw [← hAw]
+      change T.toContinuousLinearMap.adjoint w.fst + w.snd - _ ∈ _
+      rwa [add_sub_cancel_left]
+    · rintro ⟨y, hy, hr⟩
+      refine ⟨WithLp.toLp 2 (y, c - T.toContinuousLinearMap.adjoint y), ⟨hy, ?_⟩, ?_⟩
+      · simp [A, dualAsPrimalMap]
+      · simpa [hd] using congrArg Neg.neg hr
   obtain ⟨x, hxbound, hxobj⟩ :=
     exists_dual_of_strictlyFeasible_of_isGLB C A d c (-p) hstrict' hGLB
   have hTx : T (-x) = b := by
