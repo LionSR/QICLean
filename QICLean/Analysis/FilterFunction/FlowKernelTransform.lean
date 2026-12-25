@@ -50,7 +50,6 @@ private theorem integrable_mul_exp {f : ℝ → ℝ} (hf : Integrable f) (ω : �
 private theorem tendsto_spectralFlowKernel (hp : 1 ≤ p) (hδ : 0 < δ) {l : Filter ℝ}
     (hl : Tendsto (fun t : ℝ ↦ |t|) l atTop) : Tendsto (spectralFlowKernel p δ) l (𝓝 0) := by
   obtain ⟨C, c, -, hc, hle⟩ := exists_abs_spectralFlowKernel_le_exp hp hδ
-  have hpR : (0 : ℝ) < p := by exact_mod_cast hp
   have h1 : Tendsto (fun t : ℝ ↦ c * |t| ^ ((p : ℝ) / (p + 1))) l atTop :=
     ((tendsto_rpow_atTop (by positivity)).comp hl).const_mul_atTop hc
   have h2 := (Real.tendsto_exp_neg_atTop_nhds_zero.comp h1).const_mul C
@@ -131,13 +130,13 @@ theorem integral_spectralFlowKernel_mul_exp (hp : 1 ≤ p) (hδ : 0 < δ) {ω : 
   linear_combination ((spectralCutoff p δ ω : ℂ) - 1) * Complex.I_sq
 
 /-- The kernel of the flow has integral `0`. -/
-theorem integral_spectralFlowKernel (hp : 1 ≤ p) (hδ : 0 < δ) :
+theorem integral_spectralFlowKernel :
     ∫ t, spectralFlowKernel p δ t = 0 := by
   have h1 : ∫ t, spectralFlowKernel p δ (-t) = -∫ t, spectralFlowKernel p δ t := by
     rw [← integral_neg]
     refine integral_congr_ae ?_
     filter_upwards [compl_mem_ae_iff.2 (measure_singleton (0 : ℝ))] with t ht
-    exact spectralFlowKernel_neg hp hδ ht
+    exact spectralFlowKernel_neg ht
   rw [integral_neg_eq_self] at h1
   linarith
 
@@ -147,7 +146,7 @@ theorem integral_spectralFlowKernel_mul_exp' (hp : 1 ≤ p) (hδ : 0 < δ) (ω :
     ∫ t : ℝ, (spectralFlowKernel p δ t : ℂ) * Complex.exp (t * ω * Complex.I) =
       (1 - spectralCutoff p δ ω) * (Complex.I / ω) := by
   rcases eq_or_ne ω 0 with rfl | hω
-  · simp [integral_complex_ofReal, integral_spectralFlowKernel hp hδ]
+  · simp [integral_complex_ofReal, integral_spectralFlowKernel]
   · exact integral_spectralFlowKernel_mul_exp hp hδ hω
 
 end SpectralFilter

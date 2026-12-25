@@ -26,7 +26,7 @@ bound the logarithm of that rounded exponential. No physical or spectral
 hypothesis is involved. They support the passage from fixed cuts to global
 MPS approximation in ALVV, arXiv:1602.08828v2, lines 1080–1086 and 1096–1105.
 
-Also includes the merged declarations for: The logarithmic bound obtained from a Bell overlap.
+The module also treats: The logarithmic bound obtained from a Bell overlap.
 -/
 
 @[expose] public section

@@ -308,7 +308,6 @@ theorem quasilocalRoots (K : Finset ι) {k : Matrix (ι → Fin q) (ι → Fin q
       norm_rootChannel_kronecker_le hGh hKh hsq B, norm_rootChannel_kronecker_le hGlh hKlh hsql B,
       ?_⟩, fun B hB => ?_⟩
   · refine (norm_rootChannel_kronecker_sub_le G Kr Gl Kl B).trans ?_
-    have hs := Real.sqrt_nonneg ε
     have hB := norm_nonneg B
     have h1 : (‖G‖ + ‖Gl‖) * ‖G - Gl‖ + (‖Kr‖ + ‖Kl‖) * ‖Kr - Kl‖ ≤ 4 * Real.sqrt ε := by
       have a1 : (‖G‖ + ‖Gl‖) * ‖G - Gl‖ ≤ 2 * Real.sqrt ε :=

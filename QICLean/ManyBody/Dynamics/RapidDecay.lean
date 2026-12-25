@@ -49,7 +49,6 @@ theorem add (hf : HasStretchedRate f α) (hg : HasStretchedRate g α) :
   obtain ⟨D, d, hD, hd, h'⟩ := hg
   refine ⟨C + D, min c d, by positivity, lt_min hc hd, fun r ↦ (abs_add_le _ _).trans ?_⟩
   rw [add_mul]
-  have hr : 0 ≤ (r : ℝ) ^ α := by positivity
   refine add_le_add ((h r).trans ?_) ((h' r).trans ?_)
   · gcongr; exact min_le_left _ _
   · gcongr; exact min_le_right _ _
@@ -198,7 +197,6 @@ theorem comp_of_le (hf : HasRapidDecay f) {φ : ℕ → ℕ} (hφ : ∀ r, r ≤
     HasRapidDecay fun r ↦ f (φ r) := fun q ↦ by
   obtain ⟨C, hC0, hC⟩ := hf.exists_nonneg_bound q
   refine ⟨C * 2 ^ q, fun r ↦ (hC (φ r)).trans ?_⟩
-  have hr : (0 : ℝ) < (r : ℝ) + 1 := by positivity
   have h1 : (r : ℝ) + 1 ≤ 2 * ((φ r : ℝ) + 1) := by
     have : (r : ℝ) ≤ 2 * φ r + 1 := by exact_mod_cast hφ r
     linarith

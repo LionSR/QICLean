@@ -254,7 +254,7 @@ theorem exists_interval_shrinking_polynomial_one_sub_le (n : ℕ) {a b u : ℝ}
     · intro x hxb
       rcases le_total x a with hxa | hax
       · exact hnear_left p hleft x hxa
-      set R := √((b - a) * (u - a)) with hRdef
+      set R := √((b - a) * (u - a))
       have hR : 0 < R := Real.sqrt_pos.mpr (mul_pos (sub_pos.mpr hab) hua)
       have hR2 : R ^ 2 = (b - a) * (u - a) :=
         Real.sq_sqrt (mul_pos (sub_pos.mpr hab) hua).le

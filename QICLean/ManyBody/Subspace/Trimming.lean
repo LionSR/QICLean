@@ -319,7 +319,7 @@ theorem localLift_mul_self_of_isStarProjection {E : Finset V}
 /-- **Nesting of the trimming projections.** `trimProj` is an orthogonal projection supported
 in `D j`, and the next factor lies in its range, so `trimProj (j + 1)` is the lift of the
 projection `trimStep j`. -/
-theorem trimProj_props (hD : Monotone D) (hξ : 0 < ξ) (σ₀ : (∀ v, Fin (n v))) (j : ℕ) :
+theorem trimProj_props (hD : Monotone D) (hξ : 0 < ξ) (j : ℕ) :
     (trimProj D ξ u j).IsHermitian ∧ trimProj D ξ u j * trimProj D ξ u j = trimProj D ξ u j ∧
       ManyBody.IsSupportedOn (trimProj D ξ u j) (D j) ∧
       trimProj D ξ u (j + 1) = ManyBody.place (D j) (trimStep D ξ u j) := by
@@ -334,17 +334,16 @@ theorem trimProj_props (hD : Monotone D) (hξ : 0 < ξ) (σ₀ : (∀ v, Fin (n 
       exact ManyBody.place_mem_supportedOperators _
     | succ j ih =>
       obtain ⟨hh, hi, hs⟩ := ih
-      have heq := trimProj_succ_eq_aux hD hξ σ₀ j hh hi hs
+      have heq := trimProj_succ_eq_aux j hi hs
       rw [heq]
       exact ⟨localLift_isHermitian_of_isStarProjection (trimStep_isStarProjection D ξ u j),
         localLift_mul_self_of_isStarProjection (trimStep_isStarProjection D ξ u j),
         (ManyBody.place_mem_supportedOperators _).mono (hD (Nat.le_succ j))⟩
   obtain ⟨hh, hi, hs⟩ := key j
-  exact ⟨hh, hi, hs, trimProj_succ_eq_aux hD hξ σ₀ j hh hi hs⟩
+  exact ⟨hh, hi, hs, trimProj_succ_eq_aux j hi hs⟩
 where
   /-- The inductive step of the nesting. -/
-  trimProj_succ_eq_aux (hD : Monotone D) (hξ : 0 < ξ) (σ₀ : (∀ v, Fin (n v))) (j : ℕ)
-      (hh : (trimProj D ξ u j).IsHermitian)
+  trimProj_succ_eq_aux (j : ℕ)
       (hi : trimProj D ξ u j * trimProj D ξ u j = trimProj D ξ u j)
       (hs : ManyBody.IsSupportedOn (trimProj D ξ u j) (D j)) :
       trimProj D ξ u (j + 1) = ManyBody.place (D j) (trimStep D ξ u j) := by
@@ -361,17 +360,17 @@ where
 
 /-- **The trimming projections decrease.** For `k ≤ j`, `trimProj k * trimProj j = trimProj j`
 and `trimProj j * trimProj k = trimProj j`. -/
-theorem trimProj_mul_trimProj_of_le (hD : Monotone D) (hξ : 0 < ξ) (σ₀ : (∀ v, Fin (n v)))
+theorem trimProj_mul_trimProj_of_le (hD : Monotone D) (hξ : 0 < ξ)
     {k j : ℕ} (hkj : k ≤ j) :
     trimProj D ξ u k * trimProj D ξ u j = trimProj D ξ u j ∧
       trimProj D ξ u j * trimProj D ξ u k = trimProj D ξ u j := by
   induction j, hkj using Nat.le_induction with
   | base =>
-    have := (trimProj_props (u := u) hD hξ σ₀ k).2.1
+    have := (trimProj_props (u := u) hD hξ k).2.1
     exact ⟨this, this⟩
   | succ j hkj ih =>
-    obtain ⟨hh, hi, -, hsucc⟩ := trimProj_props (u := u) hD hξ σ₀ j
-    obtain ⟨hh', -, -, -⟩ := trimProj_props (u := u) hD hξ σ₀ (j + 1)
+    obtain ⟨hh, hi, -, hsucc⟩ := trimProj_props (u := u) hD hξ j
+    obtain ⟨hh', -, -, -⟩ := trimProj_props (u := u) hD hξ (j + 1)
     -- `trimProj j * trimProj (j + 1) = trimProj (j + 1)`
     have h1 : trimProj D ξ u j * trimProj D ξ u (j + 1) = trimProj D ξ u (j + 1) := by
       rw [trimProj_succ, ← Matrix.mul_assoc, hi]
@@ -388,31 +387,31 @@ noncomputable def trimDiff (D : ℕ → Finset V) (ξ : ℝ)
     Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ :=
   trimProj D ξ u j - trimProj D ξ u (j + 1)
 
-theorem trimDiff_isHermitian (hD : Monotone D) (hξ : 0 < ξ) (σ₀ : (∀ v, Fin (n v))) (j : ℕ) :
+theorem trimDiff_isHermitian (hD : Monotone D) (hξ : 0 < ξ) (j : ℕ) :
     (trimDiff D ξ u j).IsHermitian :=
-  (trimProj_props hD hξ σ₀ j).1.sub (trimProj_props hD hξ σ₀ (j + 1)).1
+  (trimProj_props hD hξ j).1.sub (trimProj_props hD hξ (j + 1)).1
 
-theorem trimDiff_mul_self (hD : Monotone D) (hξ : 0 < ξ) (σ₀ : (∀ v, Fin (n v))) (j : ℕ) :
+theorem trimDiff_mul_self (hD : Monotone D) (hξ : 0 < ξ) (j : ℕ) :
     trimDiff D ξ u j * trimDiff D ξ u j = trimDiff D ξ u j := by
-  obtain ⟨h1, h2⟩ := trimProj_mul_trimProj_of_le (u := u) hD hξ σ₀ (Nat.le_succ j)
-  have hi := (trimProj_props (u := u) hD hξ σ₀ j).2.1
-  have hi' := (trimProj_props (u := u) hD hξ σ₀ (j + 1)).2.1
+  obtain ⟨h1, h2⟩ := trimProj_mul_trimProj_of_le (u := u) hD hξ (Nat.le_succ j)
+  have hi := (trimProj_props (u := u) hD hξ j).2.1
+  have hi' := (trimProj_props (u := u) hD hξ (j + 1)).2.1
   simp only [trimDiff, Matrix.sub_mul, Matrix.mul_sub, hi, hi', h1, h2]
   abel
 
 /-- `(1 - trimProj j) * trimDiff j = 0`. -/
-theorem one_sub_trimProj_mul_trimDiff (hD : Monotone D) (hξ : 0 < ξ) (σ₀ : (∀ v, Fin (n v)))
+theorem one_sub_trimProj_mul_trimDiff (hD : Monotone D) (hξ : 0 < ξ)
     (j : ℕ) : (1 - trimProj D ξ u j) * trimDiff D ξ u j = 0 := by
-  obtain ⟨h1, -⟩ := trimProj_mul_trimProj_of_le (u := u) hD hξ σ₀ (Nat.le_succ j)
-  have hi := (trimProj_props (u := u) hD hξ σ₀ j).2.1
+  obtain ⟨h1, -⟩ := trimProj_mul_trimProj_of_le (u := u) hD hξ (Nat.le_succ j)
+  have hi := (trimProj_props (u := u) hD hξ j).2.1
   simp only [trimDiff, Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, hi, h1]
   abel
 
 /-- `trimDiff j = lift (1 - P^{j+1}) * trimProj j`: the part removed at the cut `D j`. -/
-theorem trimDiff_eq (hD : Monotone D) (hξ : 0 < ξ) (σ₀ : (∀ v, Fin (n v))) (j : ℕ) :
+theorem trimDiff_eq (hD : Monotone D) (hξ : 0 < ξ) (j : ℕ) :
     trimDiff D ξ u j = ManyBody.place (D j) (1 - trimStep D ξ u j) * trimProj D ξ u j := by
-  obtain ⟨-, h2⟩ := trimProj_mul_trimProj_of_le (u := u) hD hξ σ₀ (Nat.le_succ j)
-  rw [localLift_sub_one_mul, ← (trimProj_props (u := u) hD hξ σ₀ j).2.2.2, h2, trimDiff]
+  obtain ⟨-, h2⟩ := trimProj_mul_trimProj_of_le (u := u) hD hξ (Nat.le_succ j)
+  rw [localLift_sub_one_mul, ← (trimProj_props (u := u) hD hξ j).2.2.2, h2, trimDiff]
 where
   localLift_sub_one_mul :
       ManyBody.place (D j) (1 - trimStep D ξ u j) * trimProj D ξ u j =
@@ -430,7 +429,7 @@ variable {β : Type*} [Fintype β] [DecidableEq β]
 omit [DecidableEq β] in
 /-- The pieces of `t` removed at the successive cuts are orthogonal and add up to the part of `t`
 removed by all of them: `∑_{j < m} ‖(trimDiff j ⊗ 1) t‖² = ‖((1 - trimProj m) ⊗ 1) t‖²`. -/
-theorem sum_norm_leftApply_trimDiff_sq (hD : Monotone D) (hξ : 0 < ξ) (σ₀ : (∀ v, Fin (n v)))
+theorem sum_norm_leftApply_trimDiff_sq (hD : Monotone D) (hξ : 0 < ξ)
     (m : ℕ) (t : EuclideanSpace ℂ ((∀ v, Fin (n v)) × β)) :
     ∑ j ∈ Finset.range m, ‖leftApply (trimDiff D ξ u j) t‖ ^ 2 =
       ‖leftApply (1 - trimProj D ξ u m) t‖ ^ 2 := by
@@ -446,9 +445,9 @@ theorem sum_norm_leftApply_trimDiff_sq (hD : Monotone D) (hξ : 0 < ξ) (σ₀ :
       abel
     have horth : inner ℂ (leftApply (1 - trimProj D ξ u m) t)
         (leftApply (trimDiff D ξ u m) t) = 0 := by
-      have hh := (trimProj_props (u := u) hD hξ σ₀ m).1
+      have hh := (trimProj_props (u := u) hD hξ m).1
       rw [inner_leftApply_left, conjTranspose_sub, conjTranspose_one, hh.eq,
-        leftApply_leftApply, one_sub_trimProj_mul_trimDiff hD hξ σ₀ m]
+        leftApply_leftApply, one_sub_trimProj_mul_trimDiff hD hξ m]
       rw [leftApply_zero, inner_zero_right]
     rw [hsplit]
     have := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ horth
@@ -457,11 +456,11 @@ theorem sum_norm_leftApply_trimDiff_sq (hD : Monotone D) (hξ : 0 < ξ) (σ₀ :
 omit [DecidableEq β] in
 /-- The removed pieces of `t` at the successive cuts are together no longer than `t`:
 `∑_{j < m} ‖(trimDiff j ⊗ 1) t‖² ≤ ‖t‖²`. -/
-theorem sum_norm_leftApply_trimDiff_sq_le (hD : Monotone D) (hξ : 0 < ξ) (σ₀ : (∀ v, Fin (n v)))
+theorem sum_norm_leftApply_trimDiff_sq_le (hD : Monotone D) (hξ : 0 < ξ)
     (m : ℕ) (t : EuclideanSpace ℂ ((∀ v, Fin (n v)) × β)) :
     ∑ j ∈ Finset.range m, ‖leftApply (trimDiff D ξ u j) t‖ ^ 2 ≤ ‖t‖ ^ 2 := by
-  obtain ⟨hh, hi, -⟩ := trimProj_props (u := u) hD hξ σ₀ m
-  rw [sum_norm_leftApply_trimDiff_sq hD hξ σ₀,
+  obtain ⟨hh, hi, -⟩ := trimProj_props (u := u) hD hξ m
+  rw [sum_norm_leftApply_trimDiff_sq hD hξ,
     ← norm_leftApply_sq_add_norm_leftApply_one_sub_sq hh hi t]
   exact le_add_of_nonneg_left (sq_nonneg _)
 
@@ -509,20 +508,20 @@ omit [DecidableEq β] in
 `lem:trimming`, lines 666–680). Let `w ∈ S ⊗ ℂ^β` and let `t` have Schmidt rank at most `b` across
 the cut `D j`. The part `(trimDiff j ⊗ 1) w` of `w` removed at that cut pairs with `t` to at most
 `ξ √b ‖w‖ ‖(trimDiff j ⊗ 1) t‖`. -/
-theorem norm_inner_leftApply_trimDiff_le (hD : Monotone D) (hξ : 0 < ξ) (σ₀ : (∀ v, Fin (n v)))
+theorem norm_inner_leftApply_trimDiff_le (hD : Monotone D) (hξ : 0 < ξ)
     {S : Submodule ℂ (EuclideanSpace ℂ (∀ v, Fin (n v)))} (bS : OrthonormalBasis (Fin s) ℂ S)
     {w t : EuclideanSpace ℂ ((∀ v, Fin (n v)) × β)} (hw : w ∈ Submodule.prodExt S β) {b : ℕ}
     (j : ℕ) (ht : Matrix.schmidtRank (WithLp.ofLp (cutEnvVector (D j) t)) ≤ b) :
     ‖inner ℂ (leftApply (trimDiff D ξ (fun i ↦ (bS i : _)) j) w) t‖ ≤
       ξ * √b * ‖w‖ * ‖leftApply (trimDiff D ξ (fun i ↦ (bS i : _)) j) t‖ := by
-  set u : Fin s → EuclideanSpace ℂ (∀ v, Fin (n v)) := fun i ↦ (bS i : _) with hu
+  set u : Fin s → EuclideanSpace ℂ (∀ v, Fin (n v)) := fun i ↦ (bS i : _)
   set Δ := trimDiff D ξ u j
   set C : Matrix β (Fin s) ℂ := Matrix.of fun b i ↦
     inner ℂ (bS i : EuclideanSpace ℂ (∀ v, Fin (n v))) (WithLp.toLp 2 fun a ↦ w (a, b))
-  have hΔh : Δ.IsHermitian := trimDiff_isHermitian (u := u) hD hξ σ₀ j
-  have hΔi : Δ * Δ = Δ := trimDiff_mul_self (u := u) hD hξ σ₀ j
+  have hΔh : Δ.IsHermitian := trimDiff_isHermitian (u := u) hD hξ j
+  have hΔi : Δ * Δ = Δ := trimDiff_mul_self (u := u) hD hξ j
   have hΔe : Δ = ManyBody.place (D j) (1 - trimStep D ξ u j) * trimProj D ξ u j :=
-    trimDiff_eq hD hξ σ₀ j
+    trimDiff_eq hD hξ j
   have hwC : w = rightApply C (stackVector u) := eq_rightApply_stackVector bS hw
   -- move `Δ` onto `t`, and `C` onto the other side
   have h1 : inner ℂ (leftApply Δ w) t =
@@ -531,7 +530,7 @@ theorem norm_inner_leftApply_trimDiff_le (hD : Monotone D) (hξ : 0 < ξ) (σ₀
       leftApply_rightApply, inner_rightApply_left]
   -- the part removed from the stacked vector is the discarded part at the cut
   obtain ⟨K, hK⟩ := ManyBody.exists_eq_place_of_mem_supportedOperators
-      ((trimProj_props (u := u) hD hξ σ₀ j).2.2.1)
+      ((trimProj_props (u := u) hD hξ j).2.2.1)
   have hΔeq : Δ = ManyBody.place (D j) ((1 - trimStep D ξ u j) * K) := by
     rw [ManyBody.place_mul, ← hK]
     exact hΔe
@@ -602,9 +601,6 @@ theorem isCloseTo_prodExt_trimSubspace (hD : Monotone D) (hξ : 0 < ξ)
       (trimSubspace D ξ (fun i ↦ (bS i : _)) m) β) T := by
   rw [Submodule.isCloseTo_iff] at hT ⊢
   intro t ht
-  rcases isEmpty_or_nonempty (∀ v, Fin (n v)) with hσ | ⟨⟨σ₀⟩⟩
-  · have : t = 0 := by ext ⟨a, _⟩; exact isEmptyElim a
-    simp [this]
   set u : Fin s → EuclideanSpace ℂ (∀ v, Fin (n v)) := fun i ↦ (bS i : _)
   set ε := ξ * √(m * b) with hε
   set K := Submodule.prodExt S β
@@ -616,7 +612,7 @@ theorem isCloseTo_prodExt_trimSubspace (hD : Monotone D) (hξ : 0 < ξ)
     rw [e, K.inner_starProjection_left_eq_right, ← hwdef, inner_self_eq_norm_sq]
   -- `Q` keeps the part `x` of `w` and removes the part `y`
   set Q := trimProj D ξ u m
-  obtain ⟨hQ, hQi, -⟩ : Q.IsHermitian ∧ Q * Q = Q ∧ _ := trimProj_props (u := u) hD hξ σ₀ m
+  obtain ⟨hQ, hQi, -⟩ : Q.IsHermitian ∧ Q * Q = Q ∧ _ := trimProj_props (u := u) hD hξ m
   have hQ' : (1 - Q).IsHermitian := isHermitian_one.sub hQ
   have hQi' : (1 - Q) * (1 - Q) = 1 - Q := by
     simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one, hQi]; abel
@@ -639,7 +635,7 @@ theorem isCloseTo_prodExt_trimSubspace (hD : Monotone D) (hξ : 0 < ξ)
     calc ‖∑ j ∈ Finset.range m, inner ℂ (leftApply (trimDiff D ξ u j) w) t‖
         ≤ ∑ j ∈ Finset.range m, ξ * √b * ‖w‖ * ‖leftApply (trimDiff D ξ u j) t‖ :=
           (norm_sum_le _ _).trans (Finset.sum_le_sum fun j hj ↦
-            norm_inner_leftApply_trimDiff_le hD hξ σ₀ bS hwK j
+            norm_inner_leftApply_trimDiff_le hD hξ bS hwK j
               (hb t ht j (Finset.mem_range.mp hj)))
       _ = ξ * √b * ‖w‖ * ∑ j ∈ Finset.range m, ‖leftApply (trimDiff D ξ u j) t‖ := by
           rw [Finset.mul_sum]
@@ -649,7 +645,7 @@ theorem isCloseTo_prodExt_trimSubspace (hD : Monotone D) (hξ : 0 < ξ)
           have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.range m) (fun _ ↦ (1 : ℝ))
             (fun j ↦ ‖leftApply (trimDiff D ξ u j) t‖)
           simp only [one_mul, one_pow, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
-            mul_one, sum_norm_leftApply_trimDiff_sq hD hξ σ₀] at hcs
+            mul_one, sum_norm_leftApply_trimDiff_sq hD hξ] at hcs
           refine (pow_le_pow_iff_left₀ (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)
             (by positivity) two_ne_zero).mp ?_
           rwa [mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]
@@ -728,14 +724,6 @@ theorem schmidtRank_cutVector_trimmed_le (hD : Monotone D) (hξ : 0 < ξ)
     ξ ^ 2 * Matrix.schmidtRank (WithLp.ofLp (ManyBody.cutVector (D k)
       (toEuclideanLin (trimProj D ξ (fun i ↦ (bS i : _)) m)
         ((bS i : S) : EuclideanSpace ℂ (∀ v, Fin (n v)))))) ≤ s := by
-  rcases isEmpty_or_nonempty (∀ v, Fin (n v)) with hσ | ⟨⟨σ₀⟩⟩
-  · have : Matrix.schmidtRank (WithLp.ofLp (ManyBody.cutVector (D k)
-        (toEuclideanLin (trimProj D ξ (fun i ↦ (bS i : _)) m)
-          ((bS i : S) : EuclideanSpace ℂ (∀ v, Fin (n v)))))) = 0 := by
-      rw [Matrix.schmidtRank, show schmidtCoeffMatrix _ = 0 from by
-        ext x y; exact isEmptyElim ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) (D k)).symm (x, y))]
-      exact Matrix.rank_zero
-    rw [this]; simp
   set u : Fin s → EuclideanSpace ℂ (∀ v, Fin (n v)) := fun i ↦ (bS i : _)
   set ψ := stackVector u
   set Q := trimProj D ξ u m
@@ -751,8 +739,8 @@ theorem schmidtRank_cutVector_trimmed_le (hD : Monotone D) (hξ : 0 < ξ)
     refine (schmidtRank_cutVector_slice_le (D k) _ i).trans ?_
     -- `Q = lift P_k * Q`
     have hQ : Q = ManyBody.place (D k) (trimStep D ξ u k) * Q := by
-      rw [← (trimProj_props (u := u) hD hξ σ₀ k).2.2.2]
-      exact ((trimProj_mul_trimProj_of_le (u := u) hD hξ σ₀ (Nat.succ_le_of_lt hk)).1).symm
+      rw [← (trimProj_props (u := u) hD hξ k).2.2.2]
+      exact ((trimProj_mul_trimProj_of_le (u := u) hD hξ (Nat.succ_le_of_lt hk)).1).symm
     rw [hQ, ← leftApply_leftApply, cutEnvVector_leftApply_localLift, Matrix.schmidtRank,
       schmidtCoeffMatrix_ofLp_leftApply]
     exact rank_mul_le_left _ _
@@ -770,8 +758,8 @@ theorem schmidtRank_cutVector_trimmed_le (hD : Monotone D) (hξ : 0 < ξ)
       simp [this]
     rw [← hψ]
     gcongr
-    exact norm_leftApply_le_of_isHermitian_idem (trimProj_props (u := u) hD hξ σ₀ k).1
-      (trimProj_props (u := u) hD hξ σ₀ k).2.1 ψ
+    exact norm_leftApply_le_of_isHermitian_idem (trimProj_props (u := u) hD hξ k).1
+      (trimProj_props (u := u) hD hξ k).2.1 ψ
 
 end Entropy
 

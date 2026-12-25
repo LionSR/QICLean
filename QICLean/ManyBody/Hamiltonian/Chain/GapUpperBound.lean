@@ -46,9 +46,8 @@ every natural `m < γ`, and `γ ≤ 1 + log (dim G) / log q`; a ground space of 
   norm at most one.
 * `ManyBody.BondInteraction.pow_le_finrank_ground_of_lt_gap` — `m < γ` implies `m < L` and
   `q ^ m ≤ dim G`.
-* `ManyBody.BondInteraction.gap_le_one_of_finrank_lt`,
-  `ManyBody.BondInteraction.gap_le_one_add_log_div_log` — `γ ≤ 1` when `dim G < q`, and
-  `γ ≤ 1 + log (dim G) / log q`.
+* `ManyBody.BondInteraction.gap_le_one_add_log_div_log` — `γ ≤ 1 + log (dim G) / log q`; in
+  particular `γ ≤ 1` for a unique ground state.
 
 ## References
 
@@ -222,8 +221,6 @@ private theorem card_filter_not_le_le (L c : ℕ) (hc : c ≤ L) :
       rw [Finset.mem_coe, Finset.mem_filter] at hi
       rw [Finset.mem_coe, Finset.mem_range]
       change i.val + 1 - c < L - c
-      have := i.isLt
-      have hi' := hi.2
       omega)
     (by
       intro i hi j hj hij
@@ -370,27 +367,6 @@ theorem BondInteraction.pow_le_finrank_ground_of_lt_gap :
     have := hmain L le_rfl hLγ
     omega
   exact ⟨hmL, hmain m hmL.le hmγ⟩
-
-/-- **A ground space of dimension below the local dimension has gap at most
-one.** In particular a unique ground state has gap at most one.
-Arad–Landau–Vazirani–Vidick, arXiv:1602.08828v2, Assumption (DG), lines 275–279. -/
-theorem BondInteraction.gap_le_one_of_finrank_lt (L q : ℕ)
-    (Φ : BondInteraction L q)
-    (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) (mu nu gamma : ℝ) :
-    let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
-    let hH : H.IsHermitian :=
-      (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-    mu ∈ spectrum ℝ H → nu ∈ spectrum ℝ H → mu < nu →
-    (∀ z ∈ spectrum ℝ H, z = mu ∨ mu + gamma ≤ z) →
-    let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
-    Module.finrank ℂ G < q → gamma ≤ 1 := by
-  intro H hH hmu hnu hmunu hgap G hlt
-  by_contra hγ
-  push Not at hγ
-  have := (BondInteraction.pow_le_finrank_ground_of_lt_gap L q Φ h0 h1 mu nu gamma hmu hnu
-    hmunu hgap 1 (by exact_mod_cast hγ)).2
-  rw [pow_one] at this
-  exact (not_le.mpr hlt) this
 
 /-- **Logarithmic gap bound.** The gap above the ground space of dimension `r`
 satisfies `γ ≤ 1 + log r / log q`. Arad–Landau–Vazirani–Vidick, arXiv:1602.08828v2,

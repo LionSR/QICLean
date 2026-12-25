@@ -64,7 +64,7 @@ theorem regionExpectation_piKronecker_conj {w : (v : V) → Matrix (X v) (X v) �
     (hw : ∀ v, w v ∈ unitaryGroup (X v) ℂ) (A : Matrix (Config X) (Config X) ℂ) :
     regionExpectation D (piKronecker w * A * (piKronecker w)ᴴ) =
       piKronecker w * regionExpectation D A * (piKronecker w)ᴴ := by
-  set W := piKronecker w with hW
+  set W := piKronecker w
   have hE (A B : Matrix (Config X) (Config X) ℂ) (hB : B ∈ supportedOperators X D) :
       (B * regionExpectation D A).trace = (B * A).trace := by
     rw [← trace_regionExpectation (D := D) (B * A)]

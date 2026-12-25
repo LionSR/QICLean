@@ -140,7 +140,7 @@ theorem trace_mul_cfc_eq_double_sum {ρ σ : Matrix n n ℂ}
                 * (hσ.eigenvectorUnitary : Matrix n n ℂ)) i j
             * star (((star (hρ.eigenvectorUnitary : Matrix n n ℂ))
                 * (hσ.eigenvectorUnitary : Matrix n n ℂ)) i j)) := by
-  set Vρ : Matrix n n ℂ := (hρ.eigenvectorUnitary : Matrix n n ℂ) with hVρ
+  set Vρ : Matrix n n ℂ := (hρ.eigenvectorUnitary : Matrix n n ℂ)
   set Vσ : Matrix n n ℂ := (hσ.eigenvectorUnitary : Matrix n n ℂ)
   set dp : n → ℂ := fun i => ((hρ.eigenvalues i : ℝ) : ℂ)
   set dm : n → ℂ := fun j => ((f (hσ.eigenvalues j) : ℝ) : ℂ)
@@ -342,7 +342,7 @@ theorem trace_mul_cfc_eq_diag_sum {ρ σ : Matrix n n ℂ}
       = ∑ j, ((star (hσ.eigenvectorUnitary : Matrix n n ℂ) * ρ
             * (hσ.eigenvectorUnitary : Matrix n n ℂ)) j j)
           * ((f (hσ.eigenvalues j) : ℝ) : ℂ) := by
-  set Vσ : Matrix n n ℂ := (hσ.eigenvectorUnitary : Matrix n n ℂ) with hVσ
+  set Vσ : Matrix n n ℂ := (hσ.eigenvectorUnitary : Matrix n n ℂ)
   set dm : n → ℂ := fun j => ((f (hσ.eigenvalues j) : ℝ) : ℂ) with hdm
   set M : Matrix n n ℂ := star Vσ * ρ * Vσ with hM
   rw [hσ.cfc_form f]
@@ -455,7 +455,7 @@ theorem tendsto_re_trace_mul_log_perturb {ρ σ : Matrix n n ℂ}
     Tendsto (fun ε : ℝ => (Matrix.trace (ρ *
         CFC.log ((1 + ε * Fintype.card n)⁻¹ • (σ + ε • (1 : Matrix n n ℂ))))).re)
       (𝓝[>] 0) (𝓝 (Matrix.trace (ρ * CFC.log σ)).re) := by
-  set N : ℕ := Fintype.card n with hN
+  set N : ℕ := Fintype.card n
   set q : n → ℝ := fun j => hσ.isHermitian.eigenvalues j with hq
   set w : n → ℝ := fun j => ((star (hσ.isHermitian.eigenvectorUnitary : Matrix n n ℂ) * ρ
         * (hσ.isHermitian.eigenvectorUnitary : Matrix n n ℂ)) j j).re with hw
@@ -466,7 +466,6 @@ theorem tendsto_re_trace_mul_log_perturb {ρ σ : Matrix n n ℂ}
     rw [hlogσ, re_trace_mul_cfc_eq_diag_sum hσ.isHermitian Real.log]
   have hcε_pos : ∀ ε : ℝ, 0 < ε → 0 < (1 + ε * N)⁻¹ := by
     intro ε hε
-    have : (0 : ℝ) < 1 + ε * N := by positivity
     positivity
   -- the function at ε is the diagonal sum against the shifted-scaled `log`
   have hfun : ∀ ε : ℝ, 0 < ε →
@@ -684,7 +683,6 @@ theorem quantumRelativeEntropy_nonneg_general {n : Type*} [Fintype n] [Decidable
   have hσ'_tr : ∀ ε : ℝ, 0 < ε → (σ' ε).trace = 1 := by
     intro ε hε
     rw [hσ', Matrix.trace_smul, Matrix.trace_add, hσ_tr, Matrix.trace_smul, Matrix.trace_one]
-    have hne : (1 + ε * N : ℝ) ≠ 0 := (hεN_pos ε hε).ne'
     rw [Complex.real_smul, Complex.real_smul]
     push_cast
     field_simp

@@ -380,7 +380,7 @@ private theorem exists_orthostochastic_of_antitone {n : ℕ}
     rw [transpose_mul]; simp only [Matrix.mul_assoc]
   rw [hconj]
   obtain ⟨hA0, hA⟩ := planeRotation_conj_diagonal hj hc0 hc1 y
-  set A := R * diagonal y * Rᵀ with hAdef
+  set A := R * diagonal y * Rᵀ
   have hAs : ∀ a b : Fin (m + 1), A a.succ b.succ = if a = b then z a else 0 := by
     intro a b
     rw [hA a.succ b.succ (Fin.succ_ne_zero a) (Fin.succ_ne_zero b)]

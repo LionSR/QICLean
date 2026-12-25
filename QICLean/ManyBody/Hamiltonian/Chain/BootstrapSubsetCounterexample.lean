@@ -178,7 +178,7 @@ theorem bellDimerInteraction_term_le_one (m : ℕ) (i : Fin (2 * m - 1)) :
     (bellDimerInteraction m).term i ≤ 1 := by
   dsimp only [bellDimerInteraction]; split_ifs
   · rw [← placeAlong_one (X := fun _ : Fin (2 * m) ↦ Fin 2)
-      (chainWindow (k := 2) i.val (by have := i.isLt; omega))]
+      (chainWindow (k := 2) i.val (by omega))]
     exact placeAlong_le_placeAlong _ bellPairPenalty_le_one
   · exact zero_le_one
 

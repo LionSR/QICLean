@@ -121,8 +121,8 @@ theorem trace_truncated_sub_eq_integral (Φ : Interaction X T) (hΦ : ∀ k, (Φ
   classical
   have hherm : ∀ s : Finset κ, (Φ.partialHamiltonian s).IsHermitian := fun s ↦
     isSelfAdjoint_sum _ fun k _ ↦ (hΦ k).isSelfAdjoint
-  set D := Φ.partialHamiltonian (crossingTerms T B) with hD
-  set F : Finset κ := {k | T k ⊆ B} with hF
+  set D := Φ.partialHamiltonian (crossingTerms T B)
+  set F : Finset κ := {k | T k ⊆ B}
   set K : Finset κ := {k | ¬ T k ⊆ B ∧ k ∉ crossingTerms T B} with hK
   have hsplit : Φ.hamiltonian - D = Φ.partialHamiltonian F + Φ.partialHamiltonian K := by
     have h1 := Φ.partialHamiltonian_filter_add_filter_not (T · ⊆ B)
@@ -172,8 +172,8 @@ theorem norm_trace_gibbsState_sub_truncated_le (Φ : Interaction X T)
   have h1r : 0 < 1 - Real.exp (-(1 / thermalCorrelationLength α β J)) := by
     rw [exp_neg_one_div_thermalCorrelationLength hr0 hr1]; exact sub_pos.2 hr1
   have hl : 0 < Real.log 3 := Real.log_pos (by norm_num)
-  set E := Real.exp (-(L / thermalCorrelationLength α β J)) with hE
-  set q := 1 - Real.exp (-(1 / thermalCorrelationLength α β J)) with hq
+  set E := Real.exp (-(L / thermalCorrelationLength α β J))
+  set q := 1 - Real.exp (-(1 / thermalCorrelationLength α β J))
   -- The covariance with each boundary term, along the whole segment of Hamiltonians.
   set C := 4 * (#(crossingTerms T S) : ℝ) * J * ‖A‖ / (Real.log 3 * q) * E with hC
   have hcov : ∀ s ∈ Set.uIoc (0 : ℝ) 1, ∀ τ ∈ Set.uIoc (0 : ℝ) 1,

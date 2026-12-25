@@ -137,7 +137,6 @@ theorem spectralKernel_eq_fourier {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 <
   simp only [cutoffC, smul_eq_mul]
   rw [mul_comm]
   congr 2
-  have : (2 * π : ℝ) ≠ 0 := by positivity
   push_cast
   field_simp
 
@@ -150,7 +149,6 @@ theorem integral_norm_iteratedDeriv_cutoffC_le {p : ℕ} (hp : 1 ≤ p) {δ : �
     {n k : ℕ} (hnk : n ≤ p * k) :
     ∫ ω, ‖iteratedDeriv n (cutoffC p δ) ω‖ ≤ 2 * δ * ((δ⁻¹) ^ n * derivConst p n k) := by
   set M := (δ⁻¹) ^ n * derivConst p n k
-  have hM : 0 ≤ M := mul_nonneg (by positivity) (derivConst_nonneg _ _ _)
   have hle : ∀ ω, ‖iteratedDeriv n (cutoffC p δ) ω‖ ≤ (Icc (-δ) δ).indicator (fun _ => M) ω := by
     intro ω
     rw [iteratedDeriv_cutoffC hp hδ, Complex.norm_real, Real.norm_eq_abs]

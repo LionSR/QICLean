@@ -420,7 +420,6 @@ private theorem residual_coefficient_le {κ b E η t : ℝ} (hκ : 0 < κ) (hb :
     (Real.exp (-(1 / (2 * κ)) * (t - (η + 3 * b + 1)) - 1) / (1 / (2 * κ))) *
         ((2 * b) / ((η + 3 * b + 1) - (E + η) - 2 * b)) ≤
       4 * κ * (b + 1) * Real.exp (-(t - (η + 3 * b + 1)) / (2 * κ)) := by
-  have hd : 1 ≤ (η + 3 * b + 1) - (E + η) - 2 * b := by linarith
   have hq : (2 * b) / ((η + 3 * b + 1) - (E + η) - 2 * b) ≤ 2 * (b + 1) := by
     apply (div_le_iff₀ (by linarith)).mpr
     nlinarith
@@ -748,8 +747,6 @@ theorem exists_region_hard_truncation_spectral_comparison (Φ : Interaction X T)
     fun i hi ↦ ⟨hF.eigenvalues₀_mono hH hFH i,
       hH.eigenvalues₀_le_add_of_norm_domRestrict_low_le hF (E + η) ξ hresF i hi⟩, ?_⟩
   have hξ : 0 < ξ := by
-    have hκ : 0 < κ := hgk
-    have hb : 0 ≤ b := Finset.sum_nonneg fun i _ ↦ norm_nonneg _
     positivity
   have hresult (δ : ℝ) (hδ : 0 < δ) := by
     have h := hH.groundEnergy_compare_and_isCloseTo_spectralSpanLE_of_norm_domRestrict_le

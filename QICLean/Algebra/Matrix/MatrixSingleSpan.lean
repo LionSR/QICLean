@@ -27,7 +27,7 @@ unit lies in the span, the span is everything.
 Moved from TNLean, `TNLean/Algebra/MatrixSingleSpan.lean` at commit `49b78ed821`
 (Apache-2.0). Changes: the motivating sentence is phrased for an arbitrary spanning family.
 
-Also includes the merged declarations for: Exact completion of a seed-kernel constraint.
+The module also treats: Exact completion of a seed-kernel constraint.
 -/
 
 @[expose] public section

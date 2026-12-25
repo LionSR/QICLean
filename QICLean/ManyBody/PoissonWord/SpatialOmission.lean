@@ -208,7 +208,6 @@ theorem graph_integrable_and_integral_channelWordOmissionDefect_le
   set L := omittedAnchorTailConstant K μ (c / 2) (c / (4 * (2 : ℝ) ^ α)) α
   set γ := min (c / 2) (c / (4 * (2 : ℝ) ^ α)) / 2
   set A₀ := 2 + 8 * Real.sqrt C * Real.exp (c / 2)
-  have hA₀ : 0 ≤ A₀ := by positivity
   have hL : 0 ≤ L := omittedAnchorTailConstant_nonneg hμ _ _ _ _
   classical
   let := ManyBody.graphPseudoEMetricSpace G

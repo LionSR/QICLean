@@ -176,7 +176,6 @@ private theorem norm_self_mul_product_le (he : IsIdempotentElem e) (Z : ℕ → 
   set k := β * β' / (1 - ζ) with hk
   have hk0 : 0 ≤ k := by positivity
   set t := ‖e‖
-  have ht : 0 ≤ t := norm_nonneg _
   induction M with
   | zero =>
     simp only [perturbedProduct_zero, pow_zero, mul_one, hee, sub_self, norm_zero,
@@ -232,7 +231,6 @@ private theorem norm_one_sub_mul_product_le (he : IsIdempotentElem e) (Z : ℕ �
   have h1ζ : 0 < 1 - ζ := by linarith
   set k := β * β' / (1 - ζ) with hk
   set s := ‖1 - e‖
-  have hs : 0 ≤ s := norm_nonneg _
   induction M with
   | zero =>
     simp only [perturbedProduct_zero, complementProduct_zero, pow_zero, mul_one, sub_self,

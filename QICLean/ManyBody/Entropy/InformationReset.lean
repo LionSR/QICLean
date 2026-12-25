@@ -269,7 +269,7 @@ theorem information_reset_of_supported_localization (q : ℕ) (hq : 1 ≤ q)
   let L₀ := max 1 ⌈8 * Real.sqrt 8 * (1 + Real.log (q : ℝ))⌉₊
   refine ⟨Cp, L₀, hCp, le_max_left _ _, ?_⟩
   intro ι _ _ hL H Ω E₀ hH hΩ hgap hspan D C R₀ C₀ hDC hR₀ hC₀ b hI w pr e F K K' N Z hlocal hsep
-  set L := Fintype.card ι with hLdef
+  set L := Fintype.card ι
   have hLn : 1 ≤ L := (le_max_left _ _).trans hL
   have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast hLn
   have hLthreshold : 8 * Real.sqrt 8 * (1 + Real.log (q : ℝ)) ≤ (L : ℝ) :=

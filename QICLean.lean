@@ -456,9 +456,7 @@ public import QICLean.Analysis.Parameter.ReferencePolynomialBound
 public import QICLean.Analysis.Parameter.RefinementOutputPolynomialBound
 public import QICLean.Analysis.Parameter.RoughLowerCoefficient
 public import QICLean.Analysis.Parameter.SoftFamilyCalibration
-public import QICLean.Analysis.Parameter.SoftMemberGrowth
 public import QICLean.Analysis.Parameter.SoftRegionalEnergyParameters
-public import QICLean.Analysis.Parameter.SoftTerminalEnergyParameters
 public import QICLean.Analysis.Parameter.SpectralWindowPrecision
 public import QICLean.Analysis.Parameter.TruncationRadius
 public import QICLean.Analysis.Parameter.ViableFilterTrimmingIteration
@@ -1646,7 +1644,6 @@ public import QICLean.ManyBody.Hamiltonian.KroneckerSum
 public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 public import QICLean.ManyBody.Hamiltonian.LowEnergyBasis
 public import QICLean.ManyBody.Hamiltonian.LowEnergyBasisTruncated
-public import QICLean.ManyBody.Hamiltonian.LowEnergyBasisUniform
 public import QICLean.ManyBody.Hamiltonian.LowEnergyCommutator
 public import QICLean.ManyBody.Hamiltonian.LowEnergyCommutatorExample
 public import QICLean.ManyBody.Hamiltonian.LowEnergyCommutatorSum
@@ -2210,11 +2207,10 @@ public import QICLean.Spectral.Jordan.FittingRange
 public import QICLean.Spectral.Jordan.JordanBasis
 public import QICLean.Spectral.Jordan.JordanUniqueness
 public import QICLean.Spectral.Jordan.Similarity
-public import QICLean.Spectral.LowEnergy.Basis.Construction
-public import QICLean.Spectral.LowEnergy.Basis.Iteration
 public import QICLean.Spectral.LowEnergy.Basis.OffDiagonal
 public import QICLean.Spectral.LowEnergy.Basis.Recursive
 public import QICLean.Spectral.LowEnergy.Basis.SpectralSplit
+public import QICLean.Spectral.LowEnergy.Basis.TwoDimensionalSpread
 public import QICLean.Spectral.LowEnergy.ChebyshevViability
 public import QICLean.Spectral.LowEnergy.ChebyshevViability.PolynomialFamily
 public import QICLean.Spectral.LowEnergy.ChebyshevViability.SoftWindow
