@@ -12,6 +12,7 @@ import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 import QICLean.Entropy.Relative.LiebTraceExponential
 import QICLean.ManyBody.Thermal.PerturbationFormula
+import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
 
 /-!
 # Locality of temperature
