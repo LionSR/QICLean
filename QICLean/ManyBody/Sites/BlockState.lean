@@ -7,7 +7,6 @@ module
 
 public import QICLean.ManyBody.Sites.Block
 public import QICLean.ManyBody.Sites.RegionState
-import QICLean.ManyBody.Sites.Support
 
 /-!
 # States and supported operators of a blocked system

@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import QICLean.Algebra.PartialTrace
-public import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Analysis.Isometry.FramePerturbation
 import QICLean.Analysis.Norm.MatrixKroneckerContraction

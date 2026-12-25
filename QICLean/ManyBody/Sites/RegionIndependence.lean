@@ -6,13 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.ManyBody.Sites.RegionUnion
-public import QICLean.Analysis.Norm.MatrixL2Contraction
-public import QICLean.Analysis.TraceNorm.RectangularTraceNorm
-import QICLean.Analysis.Norm.MatrixKroneckerContraction
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Analysis.TraceNorm.ProductCorrelation
 import QICLean.ManyBody.Sites.NearbyUnitary
+import QICLean.ManyBody.Sites.RegionUnion
 
 /-!
 # Two regions of a many-body system with small correlations

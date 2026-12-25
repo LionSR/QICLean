@@ -6,9 +6,9 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.TraceInequality.ProductPurity
-import Mathlib.Analysis.Matrix.Order
 import QICLean.Analysis.Isometry.FramePerturbation
 import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import QICLean.Analysis.Norm.MatrixL2Contraction
 import QICLean.Analysis.Norm.RootChannel
 
 /-!

@@ -6,9 +6,7 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
-import Mathlib.Analysis.Matrix.Order
 import QICLean.Algebra.Matrix.MatrixAux
 
 /-!

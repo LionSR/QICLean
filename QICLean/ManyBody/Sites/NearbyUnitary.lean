@@ -6,7 +6,6 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Support
-public import QICLean.Analysis.Norm.MatrixL2Contraction
 import QICLean.Analysis.TraceInequality.PowersStormer
 import QICLean.ManyBody.Sites.CutMatrix
 

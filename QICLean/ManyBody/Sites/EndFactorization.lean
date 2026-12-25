@@ -7,13 +7,14 @@ module
 
 public import QICLean.ManyBody.Sites.RegionIndependence
 import QICLean.Analysis.Isometry.FramePerturbation
-import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.MatrixL2Contraction
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Analysis.Norm.RootChannel
-import QICLean.Analysis.Norm.KroneckerOperatorNorm
 import QICLean.Analysis.TraceInequality.ProductFactorization
 import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
 import QICLean.Analysis.TraceNorm.ProductCorrelation
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!

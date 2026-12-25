@@ -5,12 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import QICLean.Algebra.PartialTrace
-public import QICLean.Analysis.Norm.MatrixL2Contraction
-import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.Isometry.FramePerturbation
 import QICLean.Analysis.Norm.KroneckerOperatorNorm
 import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import QICLean.Analysis.Norm.MatrixL2Contraction
 import QICLean.Analysis.Norm.RootChannel
 import QICLean.Analysis.TraceInequality.TraceMulBound
 import QICLean.Analysis.TraceInequality.WeightedSesquilinear
