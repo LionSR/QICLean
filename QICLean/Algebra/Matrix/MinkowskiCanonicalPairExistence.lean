@@ -254,60 +254,18 @@ theorem exists_minkowskiCanonicalPair_of_timelike_eigenvector {C : Matrix (Fin 4
         minkowskiForm_symm (e 1) u₀, minkowskiForm_symm (e 2) u₀, heorth])
   exact ⟨data, X, hXu, hCX, hXM⟩
 
-private theorem minkowski_chain_middle_neg {x y z : Fin 4 → ℝ}
+private theorem minkowskiForm_neg_of_orth_isotropic {y z : Fin 4 → ℝ}
     (hzz : minkowskiForm z z = 0) (hyz : minkowskiForm y z = 0)
-    (hxz : minkowskiForm x z = minkowskiForm y y)
     (hyz_li : ∀ α β : ℝ, α • y + β • z = 0 → α = 0 ∧ β = 0) :
     minkowskiForm y y < 0 := by
-  have hyy_ne : minkowskiForm y y ≠ 0 := fun h ↦
-    not_exists_two_dim_isotropic hyz_li h hyz hzz
-  rcases lt_or_gt_of_ne hyy_ne with hlt | hgt
-  · exact hlt
-  · exfalso
-    let c₁ : ℝ := -minkowskiForm x y / minkowskiForm y y
-    let x₁ : Fin 4 → ℝ := x + c₁ • y
-    have hx1y : minkowskiForm x₁ y = 0 := by
-      simp only [x₁, minkowskiForm_add_left, minkowskiForm_smul_left, c₁]
-      field_simp [hgt.ne']; ring
-    have hx1z : minkowskiForm x₁ z = minkowskiForm y y := by
-      simp only [x₁, minkowskiForm_add_left, minkowskiForm_smul_left, hxz, hyz, mul_zero,
-        add_zero]
-    let c₂ : ℝ := -minkowskiForm x₁ x₁ / (2 * minkowskiForm y y)
-    let x₂ : Fin 4 → ℝ := x₁ + c₂ • z
-    have hx2x2 : minkowskiForm x₂ x₂ = 0 := by
-      simp only [x₂, minkowskiForm_add_left, minkowskiForm_add_right, minkowskiForm_smul_left,
-        minkowskiForm_smul_right, minkowskiForm_symm z x₁, hx1z, hzz, c₂]
-      field_simp [hgt.ne']; ring
-    have hx2y : minkowskiForm x₂ y = 0 := by
-      simp only [x₂, minkowskiForm_add_left, minkowskiForm_smul_left, hx1y,
-        minkowskiForm_symm z y, hyz, mul_zero, add_zero]
-    have hx2z : minkowskiForm x₂ z = minkowskiForm y y := by
-      simp only [x₂, minkowskiForm_add_left, minkowskiForm_smul_left, hx1z, hzz, mul_zero,
-        add_zero]
-    have hli2 : ∀ α β : ℝ, α • (x₂ + z) + β • y = 0 → α = 0 ∧ β = 0 := by
-      intro α β h
-      have h1 : minkowskiForm (α • (x₂ + z) + β • y) y = 0 := by rw [h, minkowskiForm_zero_left]
-      rw [minkowskiForm_add_left, minkowskiForm_smul_left, minkowskiForm_add_left,
-        minkowskiForm_smul_left, hx2y, minkowskiForm_symm z y, hyz] at h1
-      have hβ : β = 0 := by nlinarith only [hgt, h1]
-      rw [hβ, zero_smul, add_zero] at h
-      have h2 : minkowskiForm (α • (x₂ + z)) z = 0 := by rw [h, minkowskiForm_zero_left]
-      rw [minkowskiForm_smul_left, minkowskiForm_add_left, hx2z, hzz] at h2
-      exact ⟨by nlinarith only [hgt, h2], hβ⟩
-    exact not_exists_two_dim_nonneg hli2 fun α β ↦ by
-      have hpos : minkowskiForm (x₂ + z) (x₂ + z) = 2 * minkowskiForm y y := by
-        rw [minkowskiForm_add_left x₂ z (x₂ + z), minkowskiForm_add_right x₂ x₂ z,
-          minkowskiForm_add_right z x₂ z, minkowskiForm_symm z x₂, hx2x2, hx2z, hzz]; ring
-      have horth : minkowskiForm (x₂ + z) y = 0 := by
-        rw [minkowskiForm_add_left x₂ z y, hx2y, minkowskiForm_symm z y, hyz, add_zero]
-      rw [minkowskiForm_add_left (α • (x₂ + z)) (β • y),
-        minkowskiForm_add_right (α • (x₂ + z)) (α • (x₂ + z)) (β • y),
-        minkowskiForm_add_right (β • y) (α • (x₂ + z)) (β • y),
-        minkowskiForm_smul_left, minkowskiForm_smul_right, minkowskiForm_smul_left,
-        minkowskiForm_smul_right, minkowskiForm_smul_left, minkowskiForm_smul_right,
-        minkowskiForm_smul_left, minkowskiForm_smul_right, minkowskiForm_symm y (x₂ + z),
-        hpos, horth]
-      nlinarith only [hgt, sq_nonneg α, sq_nonneg β]
+  by_contra! h
+  refine not_exists_two_dim_nonneg hyz_li fun α β ↦ ?_
+  have : minkowskiForm (α • y + β • z) (α • y + β • z) = α ^ 2 * minkowskiForm y y := by
+    simp only [minkowskiForm_add_left, minkowskiForm_add_right, minkowskiForm_smul_left,
+      minkowskiForm_smul_right, minkowskiForm_symm z y, hyz, hzz]
+    ring
+  rw [this]
+  positivity
 
 private theorem exists_minkowskiCanonicalPair_of_jordanThree_chain
     {C : Matrix (Fin 4) (Fin 4) ℝ} (hC : IsMinkowskiSelfAdjoint C)
@@ -404,7 +362,7 @@ theorem exists_minkowskiCanonicalPair_of_nilpotent_order3 {C : Matrix (Fin 4) (F
     have hα : α = 0 := (smul_eq_zero.mp hNapp).resolve_right hz_ne
     rw [hα, zero_smul, zero_add] at h
     exact ⟨hα, (smul_eq_zero.mp h).resolve_right hz_ne⟩
-  have hyy_neg := minkowski_chain_middle_neg hzz hyz hxz hyz_li
+  have hyy_neg := minkowskiForm_neg_of_orth_isotropic hzz hyz hyz_li
   let α : ℝ := -minkowskiForm y y
   have hα_pos : 0 < α := by linarith
   have hyy_eq : minkowskiForm y y = -α := by ring
@@ -614,6 +572,15 @@ private theorem pow_four_eq_zero_of_mem_maxGenEigenspace {C : Matrix (Fin 4) (Fi
         mulVec_mulVec]
   rwa [hpow 4] at hx
 
+private theorem minkowskiForm_pow_mulVec {N : Matrix (Fin 4) (Fin 4) ℝ}
+    (hN : IsMinkowskiSelfAdjoint N) (x : Fin 4 → ℝ) (i j : ℕ) :
+    minkowskiForm ((N ^ i) *ᵥ x) ((N ^ j) *ᵥ x) = minkowskiForm x ((N ^ (i + j)) *ᵥ x) := by
+  induction i generalizing j with
+  | zero => simp
+  | succ i ih =>
+    rw [pow_succ', ← mulVec_mulVec, minkowskiForm_selfAdjoint hN, mulVec_mulVec, ← pow_succ', ih,
+      Nat.add_right_comm, Nat.add_assoc]
+
 /-- **Four-dimensional real Minkowski canonical-pair theorem (GLR Theorem 5.3 in signature
 `(1, 3)`).** Every `4 × 4` real Minkowski-selfadjoint matrix `C` (`Cᵀ M = M C`) admits an
 invertible real matrix `X` and one of the four canonical data families `data` such that
@@ -653,137 +620,34 @@ theorem exists_minkowskiCanonicalPair {C : Matrix (Fin 4) (Fin 4) ℝ}
         Finset.sum_nonpos hall
       linarith
     obtain ⟨a, _, hfa_pos⟩ := hex_pos
-    let V := Module.End.maxGenEigenspace C.mulVecLin a
+    -- `x` is a timelike generalized eigenvector; the powers of `N` on `x` determine the pattern.
+    let x : Fin 4 → ℝ := f a
     let N : Matrix (Fin 4) (Fin 4) ℝ := C - a • 1
-    have hN : IsMinkowskiSelfAdjoint N := isMinkowskiSelfAdjoint_sub_smul_one hC a
-    have hN3_zero : ∀ x ∈ V, (N ^ 3) *ᵥ x = 0 := by
-      intro x hx
-      by_contra hx3
-      have hx4 : (N ^ 4) *ᵥ x = 0 := pow_four_eq_zero_of_mem_maxGenEigenspace hx
-      let u : Fin 4 → ℝ := (N ^ 2) *ᵥ x
-      let v : Fin 4 → ℝ := (N ^ 3) *ᵥ x
-      have hNu : N *ᵥ u = v := by simp [u, v, pow_succ', mulVec_mulVec]
-      have hNv : N *ᵥ v = 0 := by simpa [v, pow_succ', mulVec_mulVec] using hx4
-      have hli : ∀ α β : ℝ, α • u + β • v = 0 → α = 0 ∧ β = 0 := by
-        intro α β h
-        have h1 : N *ᵥ (α • u + β • v) = 0 := by rw [h, mulVec_zero]
-        rw [mulVec_add, mulVec_smul, mulVec_smul, hNu, hNv, smul_zero, add_zero] at h1
-        have hα : α = 0 := (smul_eq_zero.mp h1).resolve_right hx3
-        rw [hα, zero_smul, zero_add] at h
-        exact ⟨hα, (smul_eq_zero.mp h).resolve_right hx3⟩
-      have huu : minkowskiForm u u = 0 := by
-        have hu_eq : u = N *ᵥ (N *ᵥ x) := by simp [u, sq, mulVec_mulVec]
-        calc minkowskiForm u u
-            = minkowskiForm (N *ᵥ (N *ᵥ x)) u := by conv_lhs => arg 1; rw [hu_eq]
-          _ = minkowskiForm (N *ᵥ x) (N *ᵥ u) := minkowskiForm_selfAdjoint hN (N *ᵥ x) u
-          _ = minkowskiForm (N *ᵥ x) v := by rw [hNu]
-          _ = minkowskiForm x (N *ᵥ v) := minkowskiForm_selfAdjoint hN x v
-          _ = 0 := by rw [hNv, minkowskiForm_zero_right]
-      have huv : minkowskiForm u v = 0 := by
-        have hu_eq : u = N *ᵥ (N *ᵥ x) := by simp [u, sq, mulVec_mulVec]
-        calc minkowskiForm u v
-            = minkowskiForm (N *ᵥ (N *ᵥ x)) v := by rw [hu_eq]
-          _ = minkowskiForm (N *ᵥ x) (N *ᵥ v) := minkowskiForm_selfAdjoint hN (N *ᵥ x) v
-          _ = 0 := by rw [hNv, minkowskiForm_zero_right]
-      have hvv : minkowskiForm v v = 0 := by
-        calc minkowskiForm v v
-            = minkowskiForm (N *ᵥ u) v := by conv_lhs => arg 1; rw [← hNu]
-          _ = minkowskiForm u (N *ᵥ v) := minkowskiForm_selfAdjoint hN u v
-          _ = 0 := by rw [hNv, minkowskiForm_zero_right]
-      exact not_exists_two_dim_isotropic hli huu huv hvv
-    by_cases hord3 : ∃ x ∈ V, (N ^ 2) *ᵥ x ≠ 0
-    · obtain ⟨x, hxV, hx2⟩ := hord3
-      exact exists_minkowskiCanonicalPair_of_nilpotent_order3 hC (hN3_zero x hxV) hx2
-    · push Not at hord3
-      by_cases hfa_eig : N *ᵥ (f a) = 0
-      · have hCfa : C *ᵥ (f a) = a • f a := by
-          have : (C - a • 1) *ᵥ (f a) = 0 := hfa_eig
-          rw [sub_mulVec, smul_mulVec, one_mulVec, sub_eq_zero] at this; exact this
-        exact exists_minkowskiCanonicalPair_of_timelike_eigenvector hC hCfa hfa_pos
-      · let x₀ : Fin 4 → ℝ := f a
-        have hx₀V : x₀ ∈ V := hf_mem a
-        let z₀ : Fin 4 → ℝ := N *ᵥ x₀
-        have hz₀_ne : z₀ ≠ 0 := hfa_eig
-        have hz₀V : z₀ ∈ V := by
-          rw [Module.End.mem_maxGenEigenspace] at hx₀V ⊢
-          obtain ⟨m, hm⟩ := hx₀V
-          refine ⟨m, ?_⟩
-          have hz_eq : z₀ = (C.mulVecLin - a • (1 : Module.End ℝ (Fin 4 → ℝ))) x₀ := by
-            simp [z₀, N, sub_mulVec, smul_mulVec]
-          rw [hz_eq, ← mul_apply_eq_comp, ← pow_succ, pow_succ', mul_apply_eq_comp, hm,
-            map_zero]
-        let w : Fin 4 → ℝ := minkowskiMetric *ᵥ z₀
-        have hw_pair : minkowskiForm w z₀ ≠ 0 := by
-          have hpos : 0 < dotProduct z₀ z₀ := by
-            have hne_i : ∃ i : Fin 4, z₀ i ≠ 0 := by
-              by_contra h0; push Not at h0; exact hz₀_ne (funext h0)
-            obtain ⟨i, hi⟩ := hne_i
-            have hge : z₀ i ^ 2 ≤ ∑ j : Fin 4, z₀ j * z₀ j := by
-              rw [sq]; exact Finset.single_le_sum (fun j _ ↦ mul_self_nonneg (z₀ j))
-                (Finset.mem_univ i)
-            have : 0 < z₀ i ^ 2 := sq_pos_of_ne_zero hi
-            exact lt_of_lt_of_le this hge
-          have heq : minkowskiForm w z₀ = dotProduct z₀ z₀ := by
-            unfold minkowskiForm
-            calc (minkowskiMetric *ᵥ z₀) ⬝ᵥ (minkowskiMetric *ᵥ z₀)
-                = (minkowskiMetric *ᵥ z₀) ᵥ* minkowskiMetric ⬝ᵥ z₀ := by
-                    rw [dotProduct_mulVec]
-              _ = (minkowskiMetric.transpose *ᵥ (minkowskiMetric *ᵥ z₀)) ⬝ᵥ z₀ := by
-                    rw [mulVec_transpose]
-              _ = ((minkowskiMetric * minkowskiMetric) *ᵥ z₀) ⬝ᵥ z₀ := by
-                    rw [minkowskiMetric_transpose, mulVec_mulVec]
-              _ = z₀ ⬝ᵥ z₀ := by rw [minkowskiMetric_mul_self, one_mulVec]
-          rw [heq]; exact hpos.ne'
-        have hw_mem : w ∈ ⨆ b : ℝ, Module.End.maxGenEigenspace C.mulVecLin b := by
-          rw [htop]; trivial
-        rw [Submodule.mem_iSup_iff_exists_finsupp] at hw_mem
-        obtain ⟨g, hg_mem, hg_sum⟩ := hw_mem
-        let y : Fin 4 → ℝ := g a
-        have hyV : y ∈ V := hg_mem a
-        have hy_pair : minkowskiForm y z₀ ≠ 0 := by
-          have hsum_eq : minkowskiForm w z₀ = minkowskiForm y z₀ := by
-            rw [← hg_sum, Finsupp.sum, minkowskiForm_sum_left]
-            by_cases ha : a ∈ g.support
-            · rw [Finset.sum_eq_single a]
-              · intro b _ hba
-                exact minkowskiForm_eq_zero_of_mem_maxGenEigenspace_ne hC hba (hg_mem b) hz₀V
-              · intro ha'; exact absurd ha ha'
-            · have hy0 : y = 0 := Finsupp.notMem_support_iff.mp ha
-              rw [hy0, minkowskiForm_zero_left]
-              refine Finset.sum_eq_zero fun b hb ↦ ?_
-              have hba : b ≠ a := fun h ↦ ha (h ▸ hb)
-              exact minkowskiForm_eq_zero_of_mem_maxGenEigenspace_ne hC hba (hg_mem b) hz₀V
-          rwa [← hsum_eq]
-        have hN_iso : ∀ u₁ ∈ V, ∀ u₂ ∈ V, minkowskiForm (N *ᵥ u₁) (N *ᵥ u₂) = 0 := by
-          intro u₁ hu₁ u₂ hu₂
-          rw [minkowskiForm_selfAdjoint hN, mulVec_mulVec, ← sq, hord3 u₂ hu₂,
-            minkowskiForm_zero_right]
-        have hdep : ¬ (∀ α β : ℝ, α • (N *ᵥ y) + β • z₀ = 0 → α = 0 ∧ β = 0) := fun hli ↦
-          not_exists_two_dim_isotropic hli (hN_iso y hyV y hyV) (hN_iso y hyV x₀ hx₀V)
-            (hN_iso x₀ hx₀V x₀ hx₀V)
-        push Not at hdep
-        obtain ⟨α, β, hlin, hne_ab⟩ := hdep
-        have hα_ne : α ≠ 0 := by
-          intro hα0
-          rw [hα0, zero_smul, zero_add] at hlin
-          have hβ_ne : β ≠ 0 := hne_ab hα0
-          exact hz₀_ne ((smul_eq_zero.mp hlin).resolve_left hβ_ne)
-        have hβ_ne : β ≠ 0 := by
-          intro hβ0
-          rw [hβ0, zero_smul, add_zero] at hlin
-          have hNy0 : N *ᵥ y = 0 := (smul_eq_zero.mp hlin).resolve_left hα_ne
-          apply hy_pair
-          rw [show z₀ = N *ᵥ x₀ from rfl, ← minkowskiForm_selfAdjoint hN, hNy0,
-            minkowskiForm_zero_left]
-        have hNy_eq : N *ᵥ y = (-β / α) • z₀ := by
-          have h1 : α • (N *ᵥ y) = (-β) • z₀ := by
-            ext i; have := congrFun hlin i; simp at this ⊢; linarith
-          calc N *ᵥ y = α⁻¹ • (α • (N *ᵥ y)) := by rw [smul_smul, inv_mul_cancel₀ hα_ne, one_smul]
-            _ = α⁻¹ • ((-β) • z₀) := by rw [h1]
-            _ = (-β / α) • z₀ := by rw [smul_smul]; congr 1; ring
-        have hbeta_ne : minkowskiForm y (N *ᵥ y) ≠ 0 := by
-          rw [hNy_eq, minkowskiForm_smul_right]
-          exact mul_ne_zero (div_ne_zero (neg_ne_zero.mpr hβ_ne) hα_ne) hy_pair
-        exact exists_minkowskiCanonicalPair_of_nilpotent_order2 hC (hord3 y hyV) hbeta_ne
+    have hpow := minkowskiForm_pow_mulVec (isMinkowskiSelfAdjoint_sub_smul_one hC a) x
+    by_cases h1 : N *ᵥ x = 0
+    · rw [sub_mulVec, smul_mulVec, one_mulVec, sub_eq_zero] at h1
+      exact exists_minkowskiCanonicalPair_of_timelike_eigenvector hC h1 hfa_pos
+    by_cases h2 : (N ^ 2) *ᵥ x = 0
+    · -- `N x` is isotropic, hence not orthogonal to the timelike vector `x`.
+      refine exists_minkowskiCanonicalPair_of_nilpotent_order2 hC h2 fun h0 ↦
+        (minkowskiForm_neg_of_orth_timelike hfa_pos h0 h1).ne ?_
+      have h := hpow 1 1
+      rwa [pow_one, h2, minkowskiForm_zero_right] at h
+    · refine exists_minkowskiCanonicalPair_of_nilpotent_order3 hC (by_contra fun h3 ↦ ?_) h2
+      -- Otherwise `N² x` and `N³ x` span an isotropic plane.
+      have h4 : (N ^ 4) *ᵥ x = 0 := pow_four_eq_zero_of_mem_maxGenEigenspace (hf_mem a)
+      have hzero (i : ℕ) : (N ^ (i + 4)) *ᵥ x = 0 := by
+        rw [pow_add, ← mulVec_mulVec, h4, mulVec_zero]
+      refine not_exists_two_dim_isotropic (u := (N ^ 2) *ᵥ x) (v := (N ^ 3) *ᵥ x) (fun α β h ↦ ?_)
+        (by rw [hpow, h4, minkowskiForm_zero_right])
+        (by rw [hpow, hzero 1, minkowskiForm_zero_right])
+        (by rw [hpow, hzero 2, minkowskiForm_zero_right])
+      have hα : α = 0 := by
+        have h' := congrArg (N *ᵥ ·) h
+        simp only [mulVec_add, mulVec_smul, mulVec_mulVec, ← pow_succ', Nat.reduceAdd, h4,
+          smul_zero, add_zero, mulVec_zero] at h'
+        exact (smul_eq_zero.mp h').resolve_right h3
+      rw [hα, zero_smul, zero_add] at h
+      exact ⟨hα, (smul_eq_zero.mp h).resolve_right h3⟩
 
 end Matrix
