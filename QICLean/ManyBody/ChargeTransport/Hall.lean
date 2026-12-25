@@ -526,9 +526,6 @@ theorem exists_hasRapidDecay_mul_hallConductance (d : ℕ) {w δ : ℝ} (hδ : 0
   have hN0 : 0 ≤ N L := zero_le_one.trans (hN1 L)
   have hcard (S : Finset (Fin d → ZMod L)) : (S.card : ℝ) ≤ N L := card_finset_torus_le S
   have hV : (Fintype.card (Fin d → ZMod L) : ℝ) ≤ N L := hcard Finset.univ
-  have hlV : L / 16 ≤ Fintype.card (Fin d → ZMod L) := by
-    rw [Fintype.card_fun, ZMod.card, Fintype.card_fin]
-    exact (Nat.div_le_self _ _).trans (Nat.le_self_pow (Fin.pos j₁).ne' L)
   have hQn (D : Finset (Fin d → ZMod L)) : ‖regionCharge q D‖ ≤ N L * |m| :=
     (norm_regionCharge_le_card_univ hm D).trans (by gcongr)
   -- the strips
@@ -545,7 +542,7 @@ theorem exists_hasRapidDecay_mul_hallConductance (d : ℕ) {w δ : ℝ} (hδ : 0
   -- the generator of flux threading in the direction `j₂`
   obtain ⟨κ, _, S, Ψ, hSne, hΨh, hΨc, hΨdec, hΨham, hΨmem⟩ :=
     hgen hΦ hHerm hq hm hcons (halfTorus j₂) (halfTorus j₂ ∩ torusStrip j₂ 0 (L / 8))
-      {i | T i ⊆ torusStrip j₂ 0 (2 * R)} hlV
+      {i | T i ⊆ torusStrip j₂ 0 (2 * R)} (L / 16)
   have hΨS := hΨmem (torusStrip j₂ 0 (L / 8)) Finset.inter_subset_right fun i hi ↦
     (graphNeighborhood_mono_left (Finset.mem_filter.mp hi).2).trans
       ((graphNeighborhood_torusStrip_subset j₂ _ _ _).trans (hsub _ _ _ _ (by omega)))

@@ -10,7 +10,7 @@ of long proofs in the other directories
   Mathlib or of this library that replaces a part of it, or a step repeated elsewhere? For the
   listed proofs the answer was no, or the saving was too small to be worth a change. The list is
   kept so that they need not be read again for this purpose.
-- The proofs in `ManyBody/ChargeTransport` were not read, except the two modules listed below.
+- The proofs in `ManyBody/ChargeTransport` were not read, except the modules listed below.
 - Outside these two directories, proofs under 80 lines are not covered systematically.
 
 A proof leaves the list when its statement changes or when a new general lemma applies to it.
@@ -25,6 +25,8 @@ A proof leaves the list when its statement changes or when a new general lemma a
   `ClusterExpansion.norm_trace_mul_clusterPart_neg_one_le`.
 - `ManyBody/ChargeTransport/Additivity`: the composition of two transports in one system is a lemma,
   one constant bounds both transported charges, and one error function bounds all other errors.
+- `ManyBody/ChargeTransport/FluxGenerator`: the shells stop at the cutoff radius, and the currents are
+  those of the restricted interaction, so no term is set to zero by hand; the cutoff needs no bound.
 - `ManyBody/ChargeTransport/TorusGapped`: the index theorem on the torus is the theorem on graphs for
   the two strips, with a nonincreasing majorant of the error function.
 - `ManyBody/Sites/SupportedDecomposition`: `IsSupportedOn.hasProductDecomposition_inner` bounds the
