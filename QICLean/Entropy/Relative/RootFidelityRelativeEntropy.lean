@@ -14,6 +14,7 @@ import QICLean.Entropy.Relative.KleinInequality
 import QICLean.Entropy.Relative.Relations
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.TraceInequality.TraceHolder
 
 /-!
 # Root fidelity bounded below by relative entropy
@@ -114,7 +115,7 @@ theorem exp_neg_quantumRelativeEntropy_div_two_le_rootFidelity {ρ σ : Matrix n
   have hWW : W * star W = 1 := by
     rw [hW, star_mul, star_star, Matrix.mul_assoc, ← Matrix.mul_assoc Vσ, hVσu,
       Matrix.one_mul, hVρu]
-  have hrow : ∀ i, ∑ j, P i j = 1 := KleinInequality.row_sum_normSq_eq_one hWW
+  have hrow : ∀ i, ∑ j, P i j = 1 := Matrix.sum_normSq_row_of_mul_conjTranspose hWW
   have hpsum : ∑ i, p i = 1 := by
     rw [hρ_tr] at htrsum
     have h2 : ((∑ i, p i : ℝ) : ℂ) = 1 := by push_cast; exact htrsum.symm

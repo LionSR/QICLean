@@ -163,7 +163,7 @@ theorem sum_martingaleDifference_eq_id (N : ℕ)
 
 /-- The squared norm of a martingale-difference sum over any finite index set
 is the sum of the squared norms of its terms. -/
-theorem norm_sq_sum_martingaleDifference_finset (s : Finset ℕ) (v : E) :
+theorem norm_sq_sum_martingaleDifference (s : Finset ℕ) (v : E) :
     ‖∑ n ∈ s, G.martingaleDifference n v‖ ^ 2 =
       ∑ n ∈ s, ‖G.martingaleDifference n v‖ ^ 2 := by
   let V : (n : ℕ) →
@@ -179,13 +179,6 @@ theorem norm_sq_sum_martingaleDifference_finset (s : Finset ℕ) (v : E) :
     exact G.inner_martingaleDifference_eq_zero hmn x' y'
   simpa [V] using hV.norm_sum
     (fun n ↦ ⟨G.martingaleDifference n v, ⟨v, rfl⟩⟩) s
-
-/-- The squared norm of an initial martingale-difference sum is the sum of the
-squared norms of its terms. -/
-theorem norm_sq_sum_martingaleDifference (N : ℕ) (v : E) :
-    ‖∑ n ∈ Finset.range N, G.martingaleDifference n v‖ ^ 2 =
-      ∑ n ∈ Finset.range N, ‖G.martingaleDifference n v‖ ^ 2 :=
-  G.norm_sq_sum_martingaleDifference_finset (Finset.range N) v
 
 /-- A vector orthogonal to the final ground space is reconstructed by the
 truncated martingale-difference sum. This is `resolutionpsi` in the proof of
@@ -212,7 +205,7 @@ theorem norm_sq_eq_sum_martingaleDifference_of_mem_orthogonal (N : ℕ) (v : E)
     ‖v‖ ^ 2 = ‖∑ n ∈ Finset.range N, G.martingaleDifference n v‖ ^ 2 := by
       rw [G.sum_martingaleDifference_apply_of_mem_orthogonal N v hzero hv]
     _ = ∑ n ∈ Finset.range N, ‖G.martingaleDifference n v‖ ^ 2 :=
-      G.norm_sq_sum_martingaleDifference N v
+      G.norm_sq_sum_martingaleDifference _ v
 
 end NestedGroundProjections
 

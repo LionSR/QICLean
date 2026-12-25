@@ -187,7 +187,7 @@ theorem rectSpan_nilpIndex_eq_mulLeft_image_of_finrank_eq
     intro Y hY
     obtain ⟨X, hX, rfl⟩ := Submodule.mem_map.mp hY
     simp only [LinearMap.mulLeft_apply]
-    exact mulLeft_mem_rectSpan_nilpIndex_succ K i₀ n hX
+    exact RectSpanGrowth.mulLeft_mem_rectSpan_pow_succ_of_exp K i₀ _ n hX
 
 end StrictGrowthReduction
 

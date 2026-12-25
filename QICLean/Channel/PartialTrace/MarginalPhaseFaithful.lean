@@ -11,6 +11,7 @@ public import QICLean.Channel.PartialTrace.MarginalPhaseSetup
 public import QICLean.Analysis.Resolvent.PhaseGap
 import Mathlib.Analysis.Matrix.PosDef
 import QICLean.Analysis.FunctionalCalculus.SpectralFunUnique
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The resolvent compression of a faithful state on three systems

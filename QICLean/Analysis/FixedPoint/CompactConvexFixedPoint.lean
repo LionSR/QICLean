@@ -36,11 +36,10 @@ It is therefore a continuous retraction, so
 * `CompactConvex.metricProjection`: a nearest point of a nonempty compact set.
 * `CompactConvex.metricProjection_lipschitzWith`: convex metric projection is
   `1`-Lipschitz.
-* `fixedPoint_of_compact_convex`: the coordinate-free compact-convex theorem.
-* `brouwer_fixedPoint_compactConvex`: Wolf Theorem 6.10 for
-  `S ⊆ Fin n → ℝ`.
-* `fixedPoint_of_compact_retract_fin`, `fixedPoint_of_compact_retract`: fixed points on compact
-  retracts of finite-dimensional real normed spaces.
+* `brouwer_fixedPoint_compactConvex`: Wolf Theorem 6.10, for a nonempty compact convex subset of
+  a finite-dimensional real normed space.
+* `fixedPoint_of_compact_retract`: fixed points on compact retracts of finite-dimensional real
+  normed spaces.
 -/
 
 @[expose] public section
@@ -62,7 +61,7 @@ open scoped Topology
 
 /-- A compact subset of `Fin n → ℝ` that is a retract of the ambient space has the
 fixed-point property. -/
-theorem fixedPoint_of_compact_retract_fin
+private theorem fixedPoint_of_compact_retract_fin
     {n : ℕ}
     {K : Set (Fin n → ℝ)} (hK_comp : IsCompact K)
     {r : (Fin n → ℝ) → (Fin n → ℝ)} (hr_cont : Continuous r)
@@ -275,79 +274,27 @@ theorem metricProjection_eq_self
 
 end CompactConvex
 
-/-- Wolf Theorem 6.10 in a finite-dimensional real inner-product space. -/
-theorem fixedPoint_of_compact_convex
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    {K : Set E} (hK_ne : K.Nonempty) (hK_comp : IsCompact K) (hK_conv : Convex ℝ K)
-    {f : E → E} (hf_cont : ContinuousOn f K) (hf_maps : Set.MapsTo f K K) :
-    ∃ x ∈ K, f x = x := by
-  exact fixedPoint_of_compact_retract hK_comp
-    (CompactConvex.continuous_metricProjection K hK_comp hK_ne hK_conv)
-    (fun x _ => CompactConvex.metricProjection_mem K hK_comp hK_ne x)
-    (fun _ hx => CompactConvex.metricProjection_eq_self hK_comp hK_ne hK_conv hx)
-    hf_cont hf_maps
-
-/-- Wolf Theorem 6.10 in its printed form for a subset of `ℝⁿ`. -/
+/-- **Brouwer's fixed-point theorem** (Wolf Theorem 6.10): a continuous self-map of a nonempty
+compact convex subset of a finite-dimensional real normed space has a fixed point. Wolf states it
+for `ℝⁿ`; dimension zero is included. -/
 theorem brouwer_fixedPoint_compactConvex
-    {n : ℕ} {S : Set (Fin n → ℝ)}
-    (hS_ne : S.Nonempty) (hS_comp : IsCompact S) (hS_conv : Convex ℝ S)
-    {T : (Fin n → ℝ) → (Fin n → ℝ)}
-    (hT_cont : ContinuousOn T S) (hT_maps : Set.MapsTo T S S) :
-    ∃ x ∈ S, T x = x := by
-  let e : EuclideanSpace ℝ (Fin n) ≃L[ℝ] (Fin n → ℝ) :=
-    EuclideanSpace.equiv (Fin n) ℝ
-  let S' : Set (EuclideanSpace ℝ (Fin n)) := e ⁻¹' S
-  let T' : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) :=
-    fun x => e.symm (T (e x))
-  have hS'_ne : S'.Nonempty := by
-    obtain ⟨x, hx⟩ := hS_ne
-    exact ⟨e.symm x, by simpa [S'] using hx⟩
-  have hS'_comp : IsCompact S' := by
-    rw [show S' = e.symm '' S by
-      ext x
-      constructor
-      · intro hx
-        exact ⟨e x, hx, by simp⟩
-      · rintro ⟨y, hy, rfl⟩
-        simpa [S'] using hy]
-    exact hS_comp.image e.symm.continuous
-  have hS'_conv : Convex ℝ S' := by
-    exact hS_conv.linear_preimage e.toLinearMap
-  have he_maps : Set.MapsTo e S' S := by
-    intro x hx
-    exact hx
-  have hT'_cont : ContinuousOn T' S' := by
-    have hcomp : ContinuousOn (fun x => T (e x)) S' :=
-      hT_cont.comp e.continuous.continuousOn he_maps
-    exact e.symm.continuous.comp_continuousOn hcomp
-  have hT'_maps : Set.MapsTo T' S' S' := by
-    intro x hx
-    change e (e.symm (T (e x))) ∈ S
-    simpa using hT_maps hx
-  obtain ⟨x, hx, hfixed⟩ :=
-    fixedPoint_of_compact_convex hS'_ne hS'_comp hS'_conv hT'_cont hT'_maps
-  refine ⟨e x, hx, ?_⟩
-  apply e.symm.injective
-  simpa [T'] using hfixed
-
-/-- Brouwer's theorem transported by a continuous linear coordinate equivalence
-to any finite-dimensional real normed space, including dimension zero. -/
-theorem brouwer_fixedPoint_compactConvex_of_finiteDimensional
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {S : Set E} (hne : S.Nonempty) (hcomp : IsCompact S) (hconv : Convex ℝ S)
     {f : E → E} (hcont : ContinuousOn f S) (hmaps : Set.MapsTo f S S) :
     ∃ x ∈ S, f x = x := by
-  let e : E ≃L[ℝ] (Fin (Module.finrank ℝ E) → ℝ) :=
+  -- transport the metric projection of the Euclidean space of the same dimension
+  let e : E ≃L[ℝ] EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) :=
     ContinuousLinearEquiv.ofFinrankEq (by simp)
-  have he : Set.MapsTo e.symm (e '' S) S := by
-    rintro _ ⟨x, hx, rfl⟩
-    simpa using hx
-  have hcont' : ContinuousOn (fun y ↦ e (f (e.symm y))) (e '' S) :=
-    e.continuous.comp_continuousOn (hcont.comp e.symm.continuous.continuousOn he)
-  have hmaps' : Set.MapsTo (fun y ↦ e (f (e.symm y))) (e '' S) (e '' S) :=
-    fun _ hy ↦ Set.mem_image_of_mem _ (hmaps (he hy))
-  obtain ⟨y, hy, hfixed⟩ := brouwer_fixedPoint_compactConvex
-    (hne.image e) (hcomp.image e.continuous) (hconv.linear_image e.toLinearMap) hcont' hmaps'
-  exact ⟨e.symm y, he hy, e.injective (hfixed.trans (e.apply_symm_apply y).symm)⟩
+  have hc := hcomp.image e.continuous
+  have hn := hne.image e
+  have hv : Convex ℝ (e '' S) := hconv.linear_image e.toLinearMap
+  refine fixedPoint_of_compact_retract hcomp
+    (r := fun x ↦ e.symm (CompactConvex.metricProjection (e '' S) hc hn (e x)))
+    (e.symm.continuous.comp
+      ((CompactConvex.continuous_metricProjection _ hc hn hv).comp e.continuous))
+    (fun x _ ↦ ?_) (fun x hx ↦ ?_) hcont hmaps
+  · obtain ⟨y, hy, h⟩ := CompactConvex.metricProjection_mem _ hc hn (e x)
+    simpa only [← h, e.symm_apply_apply] using hy
+  · simp [CompactConvex.metricProjection_eq_self hc hn hv (Set.mem_image_of_mem e hx)]
 
 end CompactConvexFixedPoint

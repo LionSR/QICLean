@@ -72,6 +72,8 @@ Extracted from various files for reusability.
 - `Matrix.exists_diagonal_ne_zero_of_trace_eq_one`: a trace-one matrix has a
   nonzero diagonal entry
 - `Continuous.matrix_kronecker`: joint continuity of the Kronecker product in both factors
+- `Matrix.mul_eq_mul_mul_of_one_sub_mul_mul_eq_zero`: a vanishing block `(1 - P) A P` in the
+  form `A P = P A P`
 -/
 
 @[expose] public section
@@ -103,6 +105,30 @@ theorem star_dotProduct_mulVec {m n : Type*} [Fintype m] [Fintype n]
     star x ⬝ᵥ (A *ᵥ y) = star (Aᴴ *ᵥ x) ⬝ᵥ y := by
   rw [star_mulVec, conjTranspose_conjTranspose, ← Matrix.dotProduct_mulVec]
 
+/-- The same identity with the matrix on the conjugated side. -/
+theorem star_mulVec_dotProduct {m n : Type*} [Fintype m] [Fintype n]
+    (A : Matrix m n ℂ) (x : n → ℂ) (y : m → ℂ) :
+    star (A *ᵥ x) ⬝ᵥ y = star x ⬝ᵥ (Aᴴ *ᵥ y) := by
+  rw [star_mulVec, ← Matrix.dotProduct_mulVec]
+
+/-- Conjugating a rank-one outer product `|z⟩⟨u|` by a rectangular matrix `A` produces
+`|A z⟩⟨A u|`. -/
+theorem mul_vecMulVec_mul_conjTranspose {m n : Type*} [Fintype n]
+    (A : Matrix m n ℂ) (z u : n → ℂ) :
+    A * vecMulVec z (star u) * Aᴴ = vecMulVec (A *ᵥ z) (star (A *ᵥ u)) := by
+  rw [mul_vecMulVec, vecMulVec_mul, ← star_mulVec]
+
+/-- The trace of a Hermitian matrix is real. -/
+theorem IsHermitian.trace_eq_ofReal_re {n : Type*} [Fintype n] {A : Matrix n n ℂ}
+    (hA : A.IsHermitian) : A.trace = (A.trace.re : ℂ) :=
+  (Complex.conj_eq_iff_re.mp ((trace_conjTranspose A).symm.trans (congrArg trace hA.eq))).symm
+
+/-- The trace of a product of two Hermitian matrices is real. -/
+theorem IsHermitian.trace_mul_eq_ofReal_re {n : Type*} [Fintype n] {A B : Matrix n n ℂ}
+    (hA : A.IsHermitian) (hB : B.IsHermitian) : (A * B).trace = ((A * B).trace.re : ℂ) :=
+  (Complex.conj_eq_iff_re.mp <| (trace_conjTranspose (A * B)).symm.trans <| by
+    rw [conjTranspose_mul, hA.eq, hB.eq, trace_mul_comm]).symm
+
 /-! ## Euclidean norms and the L² operator norm -/
 
 open scoped Matrix.Norms.L2Operator InnerProductSpace
@@ -124,18 +150,6 @@ theorem l2_opNorm_le_of_forall {m n : Type*} [Fintype m] [Fintype n] [DecidableE
   refine ContinuousLinearMap.opNorm_le_bound _ hr fun x ↦ ?_
   exact h x.ofLp
 
-/-- The modulus of an entry is at most the operator norm. -/
-theorem l2_opNorm_entry_le {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
-    (A : Matrix m n ℂ) (i : m) (j : n) : ‖A i j‖ ≤ ‖A‖ := by
-  have h1 := A.l2_opNorm_mulVec (EuclideanSpace.single j (1 : ℂ))
-  have hsing : ‖(EuclideanSpace.single j (1 : ℂ) : EuclideanSpace ℂ n)‖ = 1 := by simp
-  rw [hsing, mul_one] at h1
-  have h2 : A i j = ((EuclideanSpace.equiv m ℂ).symm
-      (A *ᵥ (EuclideanSpace.single j (1 : ℂ)).ofLp)) i := by
-    simp only [PiLp.coe_symm_continuousLinearEquiv, WithLp.ofLp_toLp, mulVec, dotProduct]
-    rw [Finset.sum_eq_single j (fun k _ hk ↦ by simp [EuclideanSpace.single, hk]) (by simp)]; simp
-  rw [h2]; exact (PiLp.norm_apply_le _ i).trans h1
-
 /-- The squared Euclidean mass of one column is bounded by the squared L² operator norm. -/
 theorem sum_column_norm_sq_le_norm_sq {α : Type*} [Fintype α] [DecidableEq α]
     (A : Matrix α α ℂ) (j : α) :
@@ -153,7 +167,7 @@ theorem norm_trace_le_card_mul_norm {n : Type*} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℂ) :
     ‖A.trace‖ ≤ (Fintype.card n : ℝ) * ‖A‖ :=
   (norm_sum_le _ _).trans <|
-    (Finset.sum_le_sum fun i _ ↦ l2_opNorm_entry_le A i i).trans_eq (by simp)
+    (Finset.sum_le_sum fun i _ ↦ norm_apply_le_l2_opNorm A i i).trans_eq (by simp)
 
 /-- The quadratic form of `Kᴴ * K` is bounded by the squared L² operator norm
 of `K` times the self-pairing. -/
@@ -776,3 +790,8 @@ theorem Matrix.commute_sub_smul_one {n : Type*} [Fintype n] [DecidableEq n]
     Commute (X - (x : ℂ) • 1) (Y - (y : ℂ) • 1) :=
   (hXY.sub_left ((Commute.one_left Y).smul_left (x : ℂ))).sub_right
     ((Commute.one_right _).smul_right (y : ℂ))
+
+/-- A matrix whose block below `P` vanishes, `(1 - P) A P = 0`, maps `P` into itself. -/
+theorem Matrix.mul_eq_mul_mul_of_one_sub_mul_mul_eq_zero {n R : Type*} [Fintype n] [DecidableEq n]
+    [Ring R] {P A : Matrix n n R} (h : (1 - P) * A * P = 0) : A * P = P * A * P := by
+  rwa [Matrix.sub_mul, Matrix.one_mul, Matrix.sub_mul, sub_eq_zero] at h

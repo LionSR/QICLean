@@ -53,6 +53,11 @@ theorem sum_normSq_row_of_mul_conjTranspose {W : Matrix n n ℂ} (hW : W * Wᴴ 
     rfl
   exact_mod_cast h2
 
+/-- The squared moduli of the entries of a unitary matrix in each column sum to one. -/
+theorem sum_normSq_col_of_conjTranspose_mul {W : Matrix n n ℂ} (hW : Wᴴ * W = 1) (j : n) :
+    ∑ i, Complex.normSq (W i j) = 1 := by
+  simpa using sum_normSq_row_of_mul_conjTranspose (W := Wᴴ) (by simpa using hW) j
+
 /-- **Doubly stochastic expansion of a trace.** If `A = U diag(a) U*` and `B = V diag(b) V*`
 with unitary `U, V`, then `Tr (A B) = ∑_{ij} a_i b_j |(U* V)_{ij}|²`. -/
 theorem trace_mul_eq_sum_mul_normSq {U V : Matrix n n ℂ} (a b : n → ℝ) :
@@ -88,10 +93,7 @@ theorem re_trace_mul_le_of_spectral {U V : Matrix n n ℂ} (hU' : Uᴴ * U = 1)
     simp only [W, conjTranspose_mul, conjTranspose_conjTranspose]
     rw [Matrix.mul_assoc, ← Matrix.mul_assoc V, hV, Matrix.one_mul, hU']
   have hWW' : Wᴴ * W = 1 := mul_eq_one_comm.mp hWW
-  have hcol (j : n) : ∑ i, Complex.normSq (W i j) = 1 := by
-    have h := sum_normSq_row_of_mul_conjTranspose (W := Wᴴ)
-      (by rw [conjTranspose_conjTranspose]; exact hWW') j
-    simpa [conjTranspose_apply, Complex.normSq_conj] using h
+  have hcol (j : n) : ∑ i, Complex.normSq (W i j) = 1 := sum_normSq_col_of_conjTranspose_mul hWW' j
   set w : n × n → ℝ := fun x ↦ Complex.normSq (W x.1 x.2)
   have hw : ∀ x, 0 ≤ w x := fun x ↦ Complex.normSq_nonneg _
   have htr : (U * diagonal (fun i ↦ (a i : ℂ)) * Uᴴ *

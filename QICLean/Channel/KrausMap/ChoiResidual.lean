@@ -58,14 +58,6 @@ theorem rectangularChoi_eq_smul_choiMatrix_swap
     Prod.swap_prod_mk, ChoiRectangular.choiMatrix_apply_single, smul_eq_mul,
     mul_inv_cancel_left₀ (Nat.cast_ne_zero.2 (Fin.pos i).ne')]
 
-/-- Rectangular complete positivity also makes the unnormalized Choi matrix positive. -/
-theorem rectangularChoi_posSemidef
-    {T : Matrix (Fin b) (Fin b) ℂ →ₗ[ℂ] Matrix (Fin a) (Fin a) ℂ}
-    (hT : IsCPMap T) : (rectangularChoi T).PosSemidef := by
-  rw [rectangularChoi_eq_smul_choiMatrix_swap]
-  exact (((ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef T).1 hT).submatrix
-    Prod.swap).smul (by positivity)
-
 /-- The trace of the unnormalized Choi matrix records the input dimension and trace scale. -/
 theorem trace_rectangularChoi_of_scaledTrace
     (T : Matrix (Fin b) (Fin b) ℂ →ₗ[ℂ] Matrix (Fin a) (Fin a) ℂ) (t : ℝ)
@@ -83,7 +75,7 @@ theorem norm_linearMapMatrix_le_of_isCPMap_scaledTrace
     (hT : IsCPMap T) (t : ℝ) (ht : 0 ≤ t)
     (htr : ∀ X, (T X).trace = (t : ℂ) * X.trace) :
     ‖linearMapMatrix T‖ ≤ b * t := by
-  have hC := rectangularChoi_posSemidef hT
+  have hC := (isCPMap_iff_rectangularChoi_posSemidef T).1 hT
   apply (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (Nat.cast_nonneg b) ht)).mp
   calc ‖linearMapMatrix T‖ ^ 2
       ≤ ((linearMapMatrix T)ᴴ * linearMapMatrix T).trace.re :=

@@ -275,7 +275,7 @@ theorem norm_birthKernel_le_one {V : Matrix (BT × BE) U ℂ} (hV : V.IsIsometry
     rw [birthEffect_eq_submatrix]
     simp [teuShuffle]
   rw [h]
-  exact (l2_opNorm_reindex_le _ _ _).trans (norm_birthEffect_le_one hV hs)
+  exact (l2_opNorm_reindex _ _ _).le.trans (norm_birthEffect_le_one hV hs)
 
 omit [Fintype T] [Fintype E] [DecidableEq E] [Fintype U] in
 /-- An operator acting on `E` alone, `(1_T ⊗ R) ⊗ 1_U`, in the coordinates `(e, (t, u))`. -/

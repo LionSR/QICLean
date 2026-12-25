@@ -324,13 +324,13 @@ theorem abs_re_inner_sub_re_inner_le (M : Matrix ι ι ℂ) {φ ψ : EuclideanSp
     rw [inner_sub_left, map_sub, inner_sub_right]; ring
   have h1 : ‖⟪φ - ψ, toEuclideanLin M φ⟫_ℂ‖ ≤ ‖M‖ * ‖φ - ψ‖ := by
     refine (norm_inner_le_norm _ _).trans ?_
-    have := Entropy.norm_toEuclideanLin_le M φ
+    have := Matrix.norm_toEuclideanLin_apply_le M φ
     rw [hφ, mul_one] at this
     nlinarith only [this, norm_nonneg (φ - ψ)]
   have h2 : ‖⟪ψ, toEuclideanLin M (φ - ψ)⟫_ℂ‖ ≤ ‖M‖ * ‖φ - ψ‖ := by
     refine (norm_inner_le_norm _ _).trans ?_
     rw [hψ, one_mul]
-    exact Entropy.norm_toEuclideanLin_le M _
+    exact Matrix.norm_toEuclideanLin_apply_le M _
   rw [← Complex.sub_re, e]
   calc |(⟪φ - ψ, toEuclideanLin M φ⟫_ℂ + ⟪ψ, toEuclideanLin M (φ - ψ)⟫_ℂ).re|
       ≤ ‖⟪φ - ψ, toEuclideanLin M φ⟫_ℂ + ⟪ψ, toEuclideanLin M (φ - ψ)⟫_ℂ‖ :=

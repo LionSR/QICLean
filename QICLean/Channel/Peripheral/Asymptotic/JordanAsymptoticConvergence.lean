@@ -127,7 +127,7 @@ private theorem l2_opNNNorm_subperipheralJordanMatrix_pow {K : ℕ}
         ‖blockDiagonal' (fun i : Fin K ↦
           if ‖a i‖ < 1 then jordanBlock (D i) (a i) else 0) ^ n‖ := by
     rw [hre, ← map_pow (Matrix.reindexAlgEquiv ℂ ℂ e.symm) _ n]
-    exact Matrix.l2_opNorm_reindex_equiv e.symm _
+    exact Matrix.l2_opNorm_reindex e.symm e.symm _
   have hnn_eq :
       ‖subperipheralJordanMatrix D a e ^ n‖₊ =
         ‖blockDiagonal' (fun i : Fin K ↦

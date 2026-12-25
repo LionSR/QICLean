@@ -252,15 +252,6 @@ theorem trace_tensorPow_mul_eq_confusability {ι : Type*} [Fintype ι]
         rw [← hprod]
         simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
 
-private lemma trace_vecMulVec_mul_vecMulVec {n : Type*} [Fintype n] (x y : n → ℂ) :
-    (vecMulVec x (star x) * vecMulVec y (star y)).trace =
-      ((‖dotProduct (star x) y‖ ^ 2 : ℝ) : ℂ) := by
-  rw [Matrix.trace_vecMulVec_mul, Matrix.vecMulVec_mulVec, dotProduct_smul,
-    MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op]
-  have hconj : dotProduct (star y) x = star (dotProduct (star x) y) := by
-    rw [star_dotProduct]
-  rw [hconj, Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-
 private lemma trace_vecMulVec_mul_mapLM_vecMulVec {ι n : Type*}
     [Fintype ι] [Fintype n] (A : ι → Matrix n n ℂ) (φ ψ : n → ℂ) :
     (vecMulVec φ (star φ) * mapLM A (vecMulVec ψ (star ψ))).trace =
@@ -775,11 +766,6 @@ variable {D : ℕ} {B P : Matrix (Fin D) (Fin D) ℂ}
 lemma mul_eq_zero_of_range_eq_ker
     (h : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin) : B * P = 0 :=
   mulVecLin_injective <| by rw [mulVecLin_mul, mulVecLin_zero, ← LinearMap.range_le_ker_iff, h]
-
-/-- An idempotent \(P\) onto the range of \(B\) satisfies \(P B = B\). -/
-lemma proj_mul_eq_self_of_range_eq (hP : P * P = P)
-    (h : LinearMap.range P.mulVecLin = LinearMap.range B.mulVecLin) : P * B = B :=
-  proj_mul_eq_self_of_col_mem_range hP fun j ↦ h ▸ ⟨Pi.single j 1, by ext a; simp⟩
 
 /-- An idempotent \(P\) onto the kernel of \(B\) fixes every \(Z\) with \(B Z = 0\). -/
 lemma proj_mul_eq_self_of_range_eq_ker (hP : P * P = P)

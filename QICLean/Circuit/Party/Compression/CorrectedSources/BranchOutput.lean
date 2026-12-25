@@ -385,8 +385,8 @@ theorem hasSchmidtOutput_partialSchmidtOutput (hw : w.IsLocalContractive)
   let N := reindex (Equiv.refl _) (Equiv.prodPUnit _)
     ((1 : Matrix (∀ i : cross, w.crossingSlotBasis S i false)
       (∀ i : cross, w.crossingSlotBasis S i false) ℂ) ⊗ₖ cE)
-  have hM : ‖M‖ ≤ 1 := (l2_opNorm_reindex_le _ _ _).trans (l2_opNorm_kronecker_le_one h1 hcA)
-  have hN : ‖N‖ ≤ 1 := (l2_opNorm_reindex_le _ _ _).trans (l2_opNorm_kronecker_le_one h1 hcE)
+  have hM : ‖M‖ ≤ 1 := (l2_opNorm_reindex _ _ _).le.trans (l2_opNorm_kronecker_le_one h1 hcA)
+  have hN : ‖N‖ ≤ 1 := (l2_opNorm_reindex _ _ _).le.trans (l2_opNorm_kronecker_le_one h1 hcE)
   obtain ⟨PA, PE, hPA, hPE, hprod⟩ := Matrix.exists_contraction_of_injective_prod
     (fun a : RegionConfig (blockSystem side FS) {true} ×
         ComplConfig (blockSystem side FS) {true} ↦

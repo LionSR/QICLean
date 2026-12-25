@@ -20,6 +20,7 @@ import QICLean.ManyBody.Dynamics.RapidDecay
 import QICLean.ManyBody.Hamiltonian.ExponentialClustering
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.Projection
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # The rational index of charge transport

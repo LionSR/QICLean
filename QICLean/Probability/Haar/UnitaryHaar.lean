@@ -25,7 +25,6 @@ the integral representation of the replica metrics.
 
 ## Main declarations
 
-* `Matrix.norm_apply_le_one_of_mem_unitaryGroup`.
 * `Matrix.isCompact_unitaryGroup`, the `CompactSpace` instance.
 * `Matrix.unitaryHaar` — the Haar probability measure.
 -/
@@ -38,12 +37,6 @@ namespace Matrix
 
 variable (n : Type*) [Fintype n] [DecidableEq n]
 
-variable {n} in
-/-- Every entry of a unitary matrix has modulus at most one. -/
-theorem norm_apply_le_one_of_mem_unitaryGroup {U : Matrix n n ℂ} (hU : U ∈ unitaryGroup n ℂ)
-    (i j : n) : ‖U i j‖ ≤ 1 :=
-  _root_.entry_norm_bound_of_unitary hU i j
-
 /-- The unitary group is compact. -/
 theorem isCompact_unitaryGroup : IsCompact (unitaryGroup n ℂ : Set (Matrix n n ℂ)) := by
   have hK : IsCompact ((Set.univ.pi fun _ : n => Set.univ.pi fun _ : n =>
@@ -51,7 +44,7 @@ theorem isCompact_unitaryGroup : IsCompact (unitaryGroup n ℂ : Set (Matrix n n
     isCompact_univ_pi fun _ => isCompact_univ_pi fun _ => isCompact_closedBall 0 1
   refine hK.of_isClosed_subset (isClosed_unitary (R := Matrix n n ℂ)) fun U hU => ?_
   simp only [Set.mem_pi, Set.mem_univ, Metric.mem_closedBall, dist_zero_right, forall_const]
-  exact fun i j => norm_apply_le_one_of_mem_unitaryGroup hU i j
+  exact entry_norm_bound_of_unitary hU
 
 instance : CompactSpace (unitaryGroup n ℂ) :=
   isCompact_iff_compactSpace.mp (isCompact_unitaryGroup n)

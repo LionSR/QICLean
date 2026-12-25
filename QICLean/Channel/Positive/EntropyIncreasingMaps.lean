@@ -47,10 +47,6 @@ private lemma diagonal_spectral_sum (a : n → ℝ) :
     diagonal (fun j ↦ (a j : ℂ)) = ∑ j, (a j : ℂ) • single j j (1 : ℂ) := by
   simp only [smul_single, smul_eq_mul, mul_one, sum_single_eq_diagonal]
 
-private lemma trace_unitary_conj (u : unitary (Matrix n n ℂ)) (A : Matrix n n ℂ) :
-    trace (Unitary.conjStarAlgAut ℂ _ u A) = trace A := by
-  rw [Unitary.conjStarAlgAut_apply, trace_mul_cycle, Unitary.coe_star_mul_self, one_mul]
-
 private lemma positive_unitary_conj (u : unitary (Matrix n n ℂ)) :
     IsPositiveMap (Unitary.conjStarAlgAut ℂ _ u).toAlgEquiv.toLinearMap := by
   intro A hA
@@ -132,8 +128,8 @@ theorem IsPositiveMap.trace_concave_le
   have hStr : IsTracePreservingMap S := by
     intro X
     change trace (V.symm (T (U X))) = trace X
-    rw [Unitary.conjStarAlgAut_symm, Matrix.trace_unitary_conj, htr,
-      Matrix.trace_unitary_conj]
+    rw [Unitary.conjStarAlgAut_symm, Matrix.trace_map', htr,
+      Matrix.trace_map']
   have hab : S (diagonal (fun j ↦ (hA.isHermitian.eigenvalues j : ℂ))) =
       diagonal (fun i ↦ (hB.eigenvalues i : ℂ)) := by
     change V.symm (T (U _)) = _

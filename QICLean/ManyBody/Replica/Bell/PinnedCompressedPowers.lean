@@ -244,7 +244,7 @@ theorem exists_replicaMetric_compressed_bell_inverse_norm_bound {S : Type*}
     let hn := (replicaMetric_bandProduct_bellPin
       β X C R ht.le k K U Y hdisj hnest b T).1
     Matrix.norm_projected_le_of_isometric_intertwine
-      (hp.1.rpow_isHermitian (-s)) (hn.rpow_isHermitian (-s))
+      (isHermitian_rpow _ (-s)) (isHermitian_rpow _ (-s))
       (isStarProjection_bellInsertion_symProj β X C R k b hb)
       hZ (hp.2 (-s)) u
   have hupper := hC k K (fun j g ↦ E (U j g)) (fun j g ↦ E (Y j g))

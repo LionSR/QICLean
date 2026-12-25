@@ -153,8 +153,8 @@ the actual mass of $I_T^c$ under $\mu_0=\delta_0$ is zero.
 
 \begin{theorem}[Continuity, integrability, and constant norm]
     \label{thm:gaussian_integrand}
-    \lean{GaussianFilter.continuous_intertwinerIntegrand,
-        GaussianFilter.norm_intertwinerIntegrand,
+    \lean{SpectralFilter.continuous_hermitianUnitaryPath_conj,
+        SpectralFilter.norm_hermitianUnitaryPath_conj,
         GaussianFilter.integrable_intertwinerIntegrand,
         GaussianFilter.integrable_intertwinerIntegrand_restrict}
     \leanok
@@ -257,7 +257,7 @@ the actual mass of $I_T^c$ under $\mu_0=\delta_0$ is zero.
 
 \begin{theorem}[Matrix elements and the Gaussian multiplier]
     \label{thm:gaussian_filter_multiplier}
-    \lean{GaussianFilter.dotProduct_intertwinerIntegrand_mulVec,
+    \lean{SpectralFilter.dotProduct_conj_mulVec,
         GaussianFilter.dotProduct_gaussianIntertwiner_mulVec,
         GaussianFilter.inner_gaussianIntertwiner}
     \leanok
