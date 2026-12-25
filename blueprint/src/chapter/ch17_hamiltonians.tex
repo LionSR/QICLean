@@ -15,7 +15,7 @@ one-dimensional ground space.
 
 \begin{definition}[Ground space and gap]
     \label{def:hamiltonians_gap}
-    \lean{ManyBody.groundSpace, ManyBody.mem_groundSpace_iff,
+    \lean{ManyBody.groundSpace, ManyBody.mem_groundSpace_iff, ManyBody.groundSpace_eq_ker,
         ManyBody.mem_groundSpace_iff_mulVec, ManyBody.IsGapped}
     \leanok
     Let $H$ be a complex $n\times n$ matrix and $E_0\in\R$. The ground space
@@ -526,6 +526,46 @@ kernel, either from the quadratic form or from the norm.
     with $K_x=U_x$ gives the norm bound with $\max(\Delta',\Delta_2/2)>0$ on
     $U_x^\perp$ near $x_0$, and Theorem~\ref{thm:hamiltonians_subspace_gap} turns
     it into $\ker H_x=U_x$ and the bound on the eigenvalues.
+\end{proof}
+
+\begin{theorem}[Limits of ground vectors]
+    \label{thm:hamiltonians_ground_vector_limit}
+    \lean{ManyBody.mem_groundSpace_of_tendsto, ManyBody.span_eq_of_tendsto_groundSpace}
+    \leanok
+    \uses{def:hamiltonians_gap}
+    Let $H_n\to H$ be Hermitian matrices with least eigenvalues $E_n$ and $E$, and
+    let $u_n\to u$ with $H_nu_n=E_nu_n$. Then $Hu=Eu$. If moreover $u\neq0$ and
+    $\ker(H-E)=\C w$, then $\C w=\C u$.
+\end{theorem}
+\begin{proof}\leanok
+    Let $w\neq0$ satisfy $Hw=Ew$. Since $E_n$ is the least eigenvalue of $H_n$,
+    \begin{align}
+        \langle u_n,H_nu_n\rangle\,\|w\|^2=E_n\|u_n\|^2\|w\|^2
+        \le\langle w,H_nw\rangle\,\|u_n\|^2 .
+    \end{align}
+    In the limit $\langle u,Hu\rangle\le E\|u\|^2$, so
+    $\langle u,(H-E)u\rangle=0$ with $H-E\ge0$, and $(H-E)u=0$.
+\end{proof}
+
+\begin{theorem}[A symmetry on a connected family of ground lines]
+    \label{thm:hamiltonians_ground_line_eigenvalue}
+    \lean{ManyBody.exists_eigenvalue_of_groundSpace_eq_span}
+    \leanok
+    \uses{def:hamiltonians_gap}
+    Let $t\mapsto H_t$ be a continuous family of Hermitian matrices on a
+    nonempty connected sequential space, with least eigenvalues $E_t$, and let
+    $\ker(H_t-E_t)=\C v_t$ for every $t$. If $W$ commutes with every $H_t$, there is
+    one $z\in\C$ with $Wv_t=zv_t$ for all $t$. The vectors $v_t$ need not depend
+    continuously on $t$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:hamiltonians_ground_vector_limit}
+    Each $v_t$ is an eigenvector of $W$, with an eigenvalue $f(t)$ in the finite
+    spectrum of $W$. The set $f^{-1}(z)$ is closed: if $t_n\to t$ with $f(t_n)=z$,
+    a subsequence of $v_{t_n}/\|v_{t_n}\|$ converges to a unit vector $u$ with
+    $Wu=zu$, which spans $\C v_t$ by
+    Theorem~\ref{thm:hamiltonians_ground_vector_limit}. Hence $f$ is locally
+    constant, and constant on a connected space.
 \end{proof}
 
 \begin{lemma}[Uniform bounds from local bounds on a compact set]
