@@ -29,11 +29,13 @@ solves `U' = i H(t) U`, `U(0) = 1`. For operators `A` and `B` on disjoint region
 
 `‖[U(t)ᴴ A U(t), B]‖ ≤ 2 ‖A‖ ‖B‖ C⁻¹ (e^{2bCt} - 1) ∑_{x ∈ Y} ∑_{y ∈ Z} F(d(x, y))`.
 
-The proof bounds, for every support `T k`, the largest commutator of `B` with an evolved operator
-of norm one on `T k`. These numbers satisfy a linear system of Volterra inequalities, and the right
-side above, with the number of common sites of `T k` and `Z` added, is a supersolution of it. The
-derivative of the evolved operator involves the same propagator only, so no propagator between two
-intermediate times is needed.
+The terms and `A` belong to an observable net and `B` to the operators of its regions, which for
+spin systems are the same algebras; for lattice fermions the terms and `A` are even, and `B` may be
+odd. The proof bounds, for every support `T k`, the largest commutator of `B` with an evolved
+operator of norm one on `T k`. These numbers satisfy a linear system of Volterra inequalities, and
+the right side above, with the number of common sites of `T k` and `Z` added, is a supersolution of
+it. The derivative of the evolved operator involves the same propagator only, so no propagator
+between two intermediate times is needed.
 
 ## Main results
 
@@ -101,45 +103,52 @@ end Weights
 
 section Commutator
 
-variable {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
+omit [Fintype V] [DecidableEq V]
+
+variable {n : Type*} [Fintype n] [DecidableEq n]
+  {𝓡 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)}
 
 /-- The map `A ↦ [Wᴴ A W, B]` on the operators supported on `S`. -/
-private noncomputable def conjCommutatorMap (B : Matrix (Config X) (Config X) ℂ) (S : Finset V)
-    (W : Matrix (Config X) (Config X) ℂ) :
-    (supportedOperators X S).toSubalgebra.toSubmodule →L[ℂ] Matrix (Config X) (Config X) ℂ :=
+private noncomputable def conjCommutatorMap (B : Matrix n n ℂ) (S : Finset V)
+    (W : Matrix n n ℂ) :
+    (𝓡 S).toSubalgebra.toSubmodule →L[ℂ] Matrix n n ℂ :=
   (((ContinuousLinearMap.mul ℂ _).flip B - ContinuousLinearMap.mul ℂ _ B).comp
     (ContinuousLinearMap.mulLeftRight ℂ _ (star W) W)).comp (Submodule.subtypeL _)
 
-private theorem continuous_conjCommutatorMap (B : Matrix (Config X) (Config X) ℂ)
-    (S : Finset V) : Continuous (conjCommutatorMap B S) := by
+private theorem continuous_conjCommutatorMap (B : Matrix n n ℂ)
+    (S : Finset V) : Continuous (conjCommutatorMap (𝓡 := 𝓡) B S) := by
   unfold conjCommutatorMap
   fun_prop
 
 private theorem norm_commutator_le_norm_conjCommutatorMap
-    (B W : Matrix (Config X) (Config X) ℂ) {S : Finset V} {A : Matrix (Config X) (Config X) ℂ}
-    (hA : A ∈ supportedOperators X S) :
-    ‖Wᴴ * A * W * B - B * (Wᴴ * A * W)‖ ≤ ‖conjCommutatorMap B S W‖ * ‖A‖ :=
-  (conjCommutatorMap B S W).le_opNorm ⟨A, hA⟩
+    (B W : Matrix n n ℂ) {S : Finset V} {A : Matrix n n ℂ}
+    (hA : A ∈ 𝓡 S) :
+    ‖Wᴴ * A * W * B - B * (Wᴴ * A * W)‖ ≤ ‖conjCommutatorMap (𝓡 := 𝓡) B S W‖ * ‖A‖ :=
+  (conjCommutatorMap (𝓡 := 𝓡) B S W).le_opNorm ⟨A, hA⟩
 
-private theorem norm_conjCommutatorMap_le {B W : Matrix (Config X) (Config X) ℂ} {S : Finset V}
-    {M : ℝ} (hM : 0 ≤ M) (h : ∀ A ∈ supportedOperators X S,
-      ‖Wᴴ * A * W * B - B * (Wᴴ * A * W)‖ ≤ M * ‖A‖) : ‖conjCommutatorMap B S W‖ ≤ M :=
-  (conjCommutatorMap B S W).opNorm_le_bound hM fun A ↦ h A.val A.property
+private theorem norm_conjCommutatorMap_le {B W : Matrix n n ℂ} {S : Finset V}
+    {M : ℝ} (hM : 0 ≤ M) (h : ∀ A ∈ 𝓡 S,
+      ‖Wᴴ * A * W * B - B * (Wᴴ * A * W)‖ ≤ M * ‖A‖) : ‖conjCommutatorMap (𝓡 := 𝓡) B S W‖ ≤ M :=
+  (conjCommutatorMap (𝓡 := 𝓡) B S W).opNorm_le_bound hM fun A ↦ h A.val A.property
 
 end Commutator
 
 section Propagation
 
-variable {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {κ : Type*} [Fintype κ]
-  {T : κ → Finset V} {Φ : ℝ → Interaction X T} {β : κ → ℝ}
-  {U : ℝ → Matrix (Config X) (Config X) ℂ}
+variable {n : Type*} [Fintype n] [DecidableEq n]
+  {𝓡 𝓕 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)} [IsObservableNet 𝓡 𝓕] {κ : Type*} [Fintype κ]
+  {T : κ → Finset V} {Φ : ℝ → LocalInteraction 𝓡 T} {β : κ → ℝ}
+  {U : ℝ → Matrix n n ℂ}
 
+omit [Fintype V] [DecidableEq V] in
 /-- The Hamiltonian of a continuous family of interactions is continuous. -/
-theorem Interaction.continuousOn_hamiltonian {I : Set ℝ}
+theorem LocalInteraction.continuousOn_hamiltonian {I : Set ℝ}
     (hcont : ∀ k, ContinuousOn (fun t ↦ (Φ t).term k) I) :
     ContinuousOn (fun t ↦ (Φ t).hamiltonian) I :=
   continuousOn_finsetSum _ fun k _ ↦ hcont k
 
+omit [Fintype V] in
+include 𝓕 in
 /-- **The commutator recursion for a propagator.** The norm of `[U(t)ᴴ A U(t), B]` grows at most
 by the integral of `2 ‖A‖ ∑ β_k g_k` over the terms meeting the support of `A`, where `g_k(s)`
 bounds the commutators of `B` with the evolved operators of norm one on `T k`. -/
@@ -149,17 +158,17 @@ private theorem norm_commutator_propagator_le_add_integral
     (hβ : ∀ t ∈ Icc (0 : ℝ) 1, ∀ k, ‖(Φ t).term k‖ ≤ β k) (hU0 : U 0 = 1)
     (hU : ∀ t ∈ Icc (0 : ℝ) 1,
       HasDerivWithinAt U (Complex.I • ((Φ t).hamiltonian * U t)) (Icc 0 1) t)
-    {Y : Finset V} {A : Matrix (Config X) (Config X) ℂ} (B : Matrix (Config X) (Config X) ℂ)
-    (hA : A ∈ supportedOperators X Y) {g : κ → ℝ → ℝ} (hg : ∀ k, Continuous (g k))
-    (hgB : ∀ s ∈ Icc (0 : ℝ) 1, ∀ k, ‖conjCommutatorMap B (T k) (U s)‖ ≤ g k s) {t : ℝ}
+    {Y : Finset V} {A : Matrix n n ℂ} (B : Matrix n n ℂ)
+    (hA : A ∈ 𝓡 Y) {g : κ → ℝ → ℝ} (hg : ∀ k, Continuous (g k))
+    (hgB : ∀ s ∈ Icc (0 : ℝ) 1, ∀ k, ‖conjCommutatorMap (𝓡 := 𝓡) B (T k) (U s)‖ ≤ g k s) {t : ℝ}
     (ht : t ∈ Icc (0 : ℝ) 1) :
     ‖(U t)ᴴ * A * U t * B - B * ((U t)ᴴ * A * U t)‖ ≤ ‖A * B - B * A‖ +
       2 * ‖A‖ * ∑ k, if Disjoint Y (T k) then 0 else β k * ∫ s in (0 : ℝ)..t, g k s := by
   classical
-  set HY : ℝ → Matrix (Config X) (Config X) ℂ :=
+  set HY : ℝ → Matrix n n ℂ :=
     fun s ↦ ∑ k, if Disjoint Y (T k) then 0 else (Φ s).term k with hHY
   have hHherm (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : ((Φ s).hamiltonian).IsHermitian :=
-    Interaction.isHermitian_hamiltonian (hHerm s hs)
+    LocalInteraction.isHermitian_hamiltonian (hHerm s hs)
   have hHYherm (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : (HY s).IsHermitian := by
     refine (isSelfAdjoint_sum _ fun k _ ↦ ?_).isHermitian
     split_ifs
@@ -174,8 +183,8 @@ private theorem norm_commutator_propagator_le_add_integral
       ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     split_ifs with h
-    · rw [(commute_of_mem_supportedOperators_of_disjoint hA ((Φ s).mem k) h).eq, sub_self,
-        mul_zero, zero_mul, sub_zero]
+    · rw [((IsObservableNet.toIsLocalNet (region := 𝓡) (field := 𝓕)).commute_of_disjoint h hA
+        ((Φ s).mem k)).eq, sub_self, mul_zero, zero_mul, sub_zero]
     · rfl
   refine (MatrixEvolution.norm_commutator_le_add_integral hHherm hHYc hHYherm hU0 hU hcomm
     (φ := fun s ↦ ∑ k, if Disjoint Y (T k) then 0 else β k * g k s) ?_ (fun s hs ↦ ?_)
@@ -193,7 +202,7 @@ private theorem norm_commutator_propagator_le_add_integral
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k _ ↦ ?_)
     split_ifs
     · simp
-    · refine (norm_commutator_le_norm_conjCommutatorMap B (U s) ((Φ s).mem k)).trans ?_
+    · refine (norm_commutator_le_norm_conjCommutatorMap (𝓡 := 𝓡) B (U s) ((Φ s).mem k)).trans ?_
       rw [mul_comm]
       exact mul_le_mul (hβ s hs k) (hgB s hs k) (norm_nonneg _)
         ((norm_nonneg _).trans (hβ s hs k))
@@ -299,6 +308,7 @@ private theorem HasDecayBound.eq_zero_of_neg {G : SimpleGraph V} {F : ℕ∞ →
   have h := (Finset.sum_nonneg fun k _ ↦ hβ k).trans (hb x y)
   nlinarith [hF (G.edist x y)]
 
+omit [Fintype V] in
 /-- **Propagation bound from a supersolution of the recursion.** Let `B` act on `Z` and let the
 continuous functions `ψ k` satisfy
 `1_{T k ∩ Z ≠ ∅} + 2 ∑_j β_j ∫₀ˢ ψ j ≤ ψ k s`, where the sum is over the terms that meet `T k`.
@@ -310,8 +320,8 @@ theorem norm_commutator_propagator_le_of_supersolution
     (hβ : ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ‖(Φ t).term k‖ ≤ β k) (hU0 : U 0 = 1)
     (hU : ∀ t ∈ Set.Icc (0 : ℝ) 1,
       HasDerivWithinAt U (Complex.I • ((Φ t).hamiltonian * U t)) (Set.Icc 0 1) t)
-    {Y Z : Finset V} (hYZ : Disjoint Y Z) {A B : Matrix (Config X) (Config X) ℂ}
-    (hA : A ∈ supportedOperators X Y) (hB : B ∈ supportedOperators X Z) {ψ : κ → ℝ → ℝ}
+    {Y Z : Finset V} (hYZ : Disjoint Y Z) {A B : Matrix n n ℂ}
+    (hA : A ∈ 𝓡 Y) (hB : B ∈ 𝓕 Z) {ψ : κ → ℝ → ℝ}
     (hψ : ∀ k, Continuous (ψ k))
     (hψs : ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ k, (if Disjoint (T k) Z then (0 : ℝ) else 1) +
       2 * ∑ j, (if Disjoint (T k) (T j) then 0 else β j * ∫ u in (0 : ℝ)..s, ψ j u) ≤ ψ k s)
@@ -320,15 +330,15 @@ theorem norm_commutator_propagator_le_of_supersolution
       (2 * ∑ j, if Disjoint Y (T j) then 0 else β j * ∫ u in (0 : ℝ)..t, ψ j u) := by
   have hβ0 (k : κ) : 0 ≤ β k := (norm_nonneg _).trans (hβ 0 ⟨le_rfl, zero_le_one⟩ k)
   -- the propagator, extended continuously to all times
-  set P : ℝ → Matrix (Config X) (Config X) ℂ := IccExtend zero_le_one fun s ↦ U s.val with hP
+  set P : ℝ → Matrix n n ℂ := IccExtend zero_le_one fun s ↦ U s.val with hP
   have hPU (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : P s = U s := IccExtend_of_mem zero_le_one _ hs
   have hPc : Continuous P := Continuous.Icc_extend'
     (continuousOn_iff_continuous_domRestrict.mp fun s hs ↦ (hU s hs).continuousWithinAt)
-  set g : κ → ℝ → ℝ := fun k s ↦ ‖conjCommutatorMap B (T k) (P s)‖ with hg
+  set g : κ → ℝ → ℝ := fun k s ↦ ‖conjCommutatorMap (𝓡 := 𝓡) B (T k) (P s)‖ with hg
   have hgc (k : κ) : Continuous (g k) :=
-    ((continuous_conjCommutatorMap B (T k)).comp hPc).norm
+    ((continuous_conjCommutatorMap (𝓡 := 𝓡) B (T k)).comp hPc).norm
   have hgB (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) (k : κ) :
-      ‖conjCommutatorMap B (T k) (U s)‖ ≤ g k s := by rw [hg, ← hPU s hs]
+      ‖conjCommutatorMap (𝓡 := 𝓡) B (T k) (U s)‖ ≤ g k s := by rw [hg, ← hPU s hs]
   -- the recursion for the supports of the terms
   have hrec : ∀ s ∈ Icc (0 : ℝ) 1, ∀ k, g k s ≤
       2 * ‖B‖ * (if Disjoint (T k) Z then (0 : ℝ) else 1) +
@@ -345,12 +355,12 @@ theorem norm_commutator_propagator_le_of_supersolution
     rw [hPU s hs]
     refine norm_conjCommutatorMap_le
       (add_nonneg (by split_ifs <;> positivity) hnn) fun A hA ↦ ?_
-    refine (norm_commutator_propagator_le_add_integral hHerm hcont hβ hU0 hU B hA hgc hgB
+    refine (norm_commutator_propagator_le_add_integral (𝓕 := 𝓕) hHerm hcont hβ hU0 hU B hA hgc hgB
       hs).trans ?_
     rw [add_mul]
     refine add_le_add ?_ (le_of_eq ?_)
     · split_ifs with hd
-      · simp [(commute_of_mem_supportedOperators_of_disjoint hA hB hd).eq]
+      · simp [(IsObservableNet.commute_field hd hA hB).eq]
       · simpa only [mul_one] using norm_commutator_le A B
     · rw [Finset.mul_sum, Finset.sum_mul]
       refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -373,10 +383,10 @@ theorem norm_commutator_propagator_le_of_supersolution
       · simp
       · rw [intervalIntegral.integral_const_mul]
         ring)
-  refine (norm_commutator_propagator_le_add_integral hHerm hcont hβ hU0 hU B hA
+  refine (norm_commutator_propagator_le_add_integral (𝓕 := 𝓕) hHerm hcont hβ hU0 hU B hA
     (g := fun k s ↦ 2 * ‖B‖ * ψ k s) (fun k ↦ (hψ k).const_mul _)
     (fun s hs k ↦ (hgB s hs k).trans (hcomp s hs k)) ht).trans_eq ?_
-  rw [(commute_of_mem_supportedOperators_of_disjoint hA hB hYZ).eq, sub_self, norm_zero, zero_add,
+  rw [(IsObservableNet.commute_field hYZ hA hB).eq, sub_self, norm_zero, zero_add,
     Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   split_ifs
@@ -390,15 +400,15 @@ the propagator `U` satisfies
 `‖[U(t)ᴴ A U(t), B]‖ ≤ 2 ‖A‖ ‖B‖ C⁻¹ (e^{2bCt} - 1) ∑_{x ∈ Y} ∑_{y ∈ Z} F(d(x, y))`. Bachmann,
 Michalakis, Nachtergaele and Sims, arXiv:1102.0842, Theorem `thm:lrbtdints`. -/
 theorem norm_commutator_propagator_le (G : SimpleGraph V) {F : ℕ∞ → ℝ} {N C : ℝ}
-    (hF : IsDecayFunction G F N C) (hC : 0 < C) (Φ : ℝ → Interaction X T) (β : κ → ℝ) {b : ℝ}
+    (hF : IsDecayFunction G F N C) (hC : 0 < C) (Φ : ℝ → LocalInteraction 𝓡 T) (β : κ → ℝ) {b : ℝ}
     (hHerm : ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ((Φ t).term k).IsHermitian)
     (hcont : ∀ k, ContinuousOn (fun t ↦ (Φ t).term k) (Set.Icc 0 1))
     (hβ : ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ‖(Φ t).term k‖ ≤ β k) (hb : HasDecayBound G T β F b)
-    (U : ℝ → Matrix (Config X) (Config X) ℂ) (hU0 : U 0 = 1)
+    (U : ℝ → Matrix n n ℂ) (hU0 : U 0 = 1)
     (hU : ∀ t ∈ Set.Icc (0 : ℝ) 1,
       HasDerivWithinAt U (Complex.I • ((Φ t).hamiltonian * U t)) (Set.Icc 0 1) t)
-    {Y Z : Finset V} (hYZ : Disjoint Y Z) {A B : Matrix (Config X) (Config X) ℂ}
-    (hA : A ∈ supportedOperators X Y) (hB : B ∈ supportedOperators X Z) {t : ℝ}
+    {Y Z : Finset V} (hYZ : Disjoint Y Z) {A B : Matrix n n ℂ}
+    (hA : A ∈ 𝓡 Y) (hB : B ∈ 𝓕 Z) {t : ℝ}
     (ht : t ∈ Set.Icc (0 : ℝ) 1) :
     ‖(U t)ᴴ * A * U t * B - B * ((U t)ᴴ * A * U t)‖ ≤
       2 * ‖A‖ * ‖B‖ * ((Real.exp (2 * b * C * t) - 1) / C) *
@@ -424,14 +434,14 @@ theorem norm_commutator_propagator_le (G : SimpleGraph V) {F : ℕ∞ → ℝ} {
 the evolution at the time `t` is the propagator at the time `1` of the interaction `-t Φ`.
 Bachmann, Michalakis, Nachtergaele and Sims, arXiv:1102.0842, Theorem `thm:lrbtdints`. -/
 theorem norm_commutator_heisenbergEvolution_le (G : SimpleGraph V) {F : ℕ∞ → ℝ} {N C : ℝ}
-    (hF : IsDecayFunction G F N C) (hC : 0 < C) (Φ : Interaction X T) {b : ℝ}
+    (hF : IsDecayFunction G F N C) (hC : 0 < C) (Φ : LocalInteraction 𝓡 T) {b : ℝ}
     (hHerm : ∀ k, (Φ.term k).IsHermitian) (hb : HasDecayBound G T (fun k ↦ ‖Φ.term k‖) F b)
-    {Y Z : Finset V} (hYZ : Disjoint Y Z) {A B : Matrix (Config X) (Config X) ℂ}
-    (hA : A ∈ supportedOperators X Y) (hB : B ∈ supportedOperators X Z) (t : ℝ) :
+    {Y Z : Finset V} (hYZ : Disjoint Y Z) {A B : Matrix n n ℂ}
+    (hA : A ∈ 𝓡 Y) (hB : B ∈ 𝓕 Z) (t : ℝ) :
     ‖heisenbergEvolution Φ.hamiltonian t A * B - B * heisenbergEvolution Φ.hamiltonian t A‖ ≤
       2 * ‖A‖ * ‖B‖ * ((Real.exp (2 * b * C * |t|) - 1) / C) *
         ∑ x ∈ Y, ∑ y ∈ Z, F (G.edist x y) := by
-  let Ψ : Interaction X T :=
+  let Ψ : LocalInteraction 𝓡 T :=
     ⟨fun k ↦ ((-t : ℝ) : ℂ) • Φ.term k, fun k ↦ Subalgebra.smul_mem _ (Φ.mem k) _⟩
   have hΨH : Ψ.hamiltonian = ((-t : ℝ) : ℂ) • Φ.hamiltonian :=
     (Finset.smul_sum (r := ((-t : ℝ) : ℂ))).symm
@@ -443,7 +453,7 @@ theorem norm_commutator_heisenbergEvolution_le (G : SimpleGraph V) {F : ℕ∞ �
       hermitianUnitaryPath Ψ.hamiltonian s = hermitianUnitaryPath Φ.hamiltonian (-t * s) := by
     rw [hΨH, hermitianUnitaryPath, hermitianUnitaryPath, smul_comm Complex.I, Complex.coe_smul,
       smul_smul, mul_comm s]
-  have hH : Φ.hamiltonian.IsHermitian := Interaction.isHermitian_hamiltonian hHerm
+  have hH : Φ.hamiltonian.IsHermitian := LocalInteraction.isHermitian_hamiltonian hHerm
   have hadj : (hermitianUnitaryPath Φ.hamiltonian (-t))ᴴ =
       hermitianUnitaryPath Φ.hamiltonian t := by
     rw [hermitianUnitaryPath, hermitianUnitaryPath, ← Matrix.exp_conjTranspose]

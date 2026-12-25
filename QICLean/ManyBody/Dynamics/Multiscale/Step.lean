@@ -84,7 +84,7 @@ theorem IsBallPropagator.exists_restrict (h : IsBallPropagator G a r Φ β U) (p
     · simpa [hk] using h.continuousOn k
     · simpa [hk] using continuousOn_const
   obtain ⟨W, hW0, hW, -⟩ := MatrixEvolution.exists_unitary_solution_Icc zero_le_one
-    (G := fun t ↦ ((Φ t).restrict p).hamiltonian) (Interaction.continuousOn_hamiltonian hc)
+    (G := fun t ↦ ((Φ t).restrict p).hamiltonian) (LocalInteraction.continuousOn_hamiltonian hc)
     fun s hs ↦ Interaction.isHermitian_hamiltonian (hH s hs)
   refine ⟨W, h.subset, hH, hc, fun s hs k ↦ ?_, hW0, hW⟩
   by_cases hk : p k

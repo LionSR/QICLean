@@ -304,7 +304,8 @@ private theorem exists_norm_ballPropagator_sub_regionExpectation_le (Kg : ℝ) (
   · obtain ⟨Cg, cg, hCg, hcg, hgr⟩ := hr
     obtain ⟨C₄, hC₄, hdec⟩ := exists_hasDecayBound_graphBall.{uV} Kg kg hCg hα hα1
       (by positivity : 0 ≤ cg / 4) (two_rpow_mul_quarter_lt hcg hα1)
-    obtain ⟨C₅, hC₅, hprop⟩ := exists_norm_propagator_sub_regionExpectation_le.{uV, uX, uV} Kg kg
+    obtain ⟨C₅, hC₅, hprop⟩ :=
+        exists_norm_propagator_sub_regionExpectation_le.{uV, max uV uX, uV} Kg kg
       C₄ (by positivity : 0 < cg / 4) hα hα1
     have hE : HasStretchedRate (fun l : ℕ ↦ C₄ * (C₅ * Real.exp (-(cg / 4 * (l : ℝ) ^ α)))) α :=
       ((hasStretchedRate_exp_rpow (by positivity) α).const_mul C₅).const_mul C₄

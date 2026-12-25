@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
-public import QICLean.ManyBody.Sites.RegionExpectation
+public import QICLean.ManyBody.Sites.LocalExpectation
 public import QICLean.ManyBody.Dynamics.DecayFunction
 public import QICLean.ManyBody.Sites.GraphBall
 public import QICLean.ManyBody.Dynamics.Interaction
@@ -21,7 +21,9 @@ The propagator of a time-dependent interaction with a decay bound moves an opera
 `S` into a larger region `D`, up to an error given by the decay function between `S` and the
 complement of `D`. For a stretched-exponential decay function and `D = N_l(S)`, the neighbourhood
 of radius `l`, the error is `b ‖A‖ |S| C e^{-c l^α}`. It is proportional to the strength `b` of the
-interaction, and it has the rate `c` of the interaction.
+interaction, and it has the rate `c` of the interaction. The interaction belongs to an observable
+net with localizing expectations `E_D`: the region expectations of a spin system, or the
+expectations onto the even algebras of lattice fermions.
 
 ## Main results
 
@@ -66,22 +68,26 @@ theorem exp_sub_one_div_le {b b₁ C t : ℝ} (hb0 : 0 ≤ b) (hb : b ≤ b₁) 
 
 section General
 
-variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
-  [∀ v, DecidableEq (X v)] {κ : Type*} [Fintype κ] {T : κ → Finset V}
+variable {V : Type*} [Fintype V] [DecidableEq V] {n : Type*} [Fintype n]
+  [DecidableEq n] {𝓡 𝓕 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)}
+  {E : Finset V → Matrix n n ℂ → Matrix n n ℂ} [IsLocalExpectation 𝓡 𝓕 E]
+  {κ : Type*} [Fintype κ] {T : κ → Finset V}
 
-/-- The region expectation error of an operator whose commutators with the operators at a site
+include 𝓡 𝓕 E
+
+/-- The error of the expectation of an operator whose commutators with the operators at a site
 `y ∉ D` have the propagation bound of an operator on `S` at time `t`. -/
 private theorem norm_sub_regionExpectation_le_sum {G : SimpleGraph V} {F : ℕ∞ → ℝ} {N C b t : ℝ}
     (hF : IsDecayFunction G F N C) (hC : 0 < C) (hb0 : 0 ≤ b) (ht : 0 ≤ t) {S D : Finset V}
-    {M A : Matrix (Config X) (Config X) ℂ}
-    (h : ∀ y ∉ D, ∀ B ∈ supportedOperators X {y}, ‖M * B - B * M‖ ≤
+    {M A : Matrix n n ℂ}
+    (h : ∀ y ∉ D, ∀ B ∈ 𝓕 {y}, ‖M * B - B * M‖ ≤
       2 * ‖A‖ * ‖B‖ * ((Real.exp (2 * b * C * t) - 1) / C) *
         ∑ x ∈ S, ∑ y ∈ {y}, F (G.edist x y)) :
-    ‖M - regionExpectation D M‖ ≤ 2 * ‖A‖ * ((Real.exp (2 * b * C * t) - 1) / C) *
+    ‖M - E D M‖ ≤ 2 * ‖A‖ * ((Real.exp (2 * b * C * t) - 1) / C) *
       ∑ x ∈ S, ∑ y ∈ Dᶜ, F (G.edist x y) := by
   have hE : 0 ≤ (Real.exp (2 * b * C * t) - 1) / C :=
     div_nonneg (sub_nonneg.mpr (Real.one_le_exp (by positivity))) hC.le
-  refine (norm_sub_regionExpectation_le D _
+  refine (IsLocalExpectation.norm_sub_le (region := 𝓡) D _
     (fun y ↦ 2 * ‖A‖ * ((Real.exp (2 * b * C * t) - 1) / C) * ∑ x ∈ S, F (G.edist x y))
     fun y hy B hB hBu ↦ ?_).trans_eq ?_
   · have h := h y hy B hB
@@ -94,38 +100,40 @@ private theorem norm_sub_regionExpectation_le_sum {G : SimpleGraph V} {F : ℕ�
   · rw [← Finset.mul_sum, Finset.sum_comm]
 
 /-- **Localization onto a region.** An operator on `S`, evolved by the propagator of an interaction
-with an `F`-decay bound `b`, differs from its region expectation on `D ⊇ S` by at most
+with an `F`-decay bound `b`, differs from its expectation onto `D ⊇ S` by at most
 `2 ‖A‖ C⁻¹ (e^{2bCt} - 1) ∑_{x ∈ S} ∑_{y ∉ D} F(d(x, y))`. -/
-theorem norm_propagator_sub_regionExpectation_le (G : SimpleGraph V) {F : ℕ∞ → ℝ} {N C : ℝ}
-    (hF : IsDecayFunction G F N C) (hC : 0 < C) (Φ : ℝ → Interaction X T) (β : κ → ℝ) {b : ℝ}
+theorem norm_propagator_sub_regionExpectation_le [IsObservableNet 𝓡 𝓕]
+    (G : SimpleGraph V) {F : ℕ∞ → ℝ} {N C : ℝ}
+    (hF : IsDecayFunction G F N C) (hC : 0 < C) (Φ : ℝ → LocalInteraction 𝓡 T) (β : κ → ℝ) {b : ℝ}
     (hb0 : 0 ≤ b) (hHerm : ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ((Φ t).term k).IsHermitian)
     (hcont : ∀ k, ContinuousOn (fun t ↦ (Φ t).term k) (Set.Icc 0 1))
     (hβ : ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ‖(Φ t).term k‖ ≤ β k) (hb : HasDecayBound G T β F b)
-    (U : ℝ → Matrix (Config X) (Config X) ℂ) (hU0 : U 0 = 1)
+    (U : ℝ → Matrix n n ℂ) (hU0 : U 0 = 1)
     (hU : ∀ t ∈ Set.Icc (0 : ℝ) 1,
       HasDerivWithinAt U (Complex.I • ((Φ t).hamiltonian * U t)) (Set.Icc 0 1) t)
-    {S D : Finset V} (hSD : S ⊆ D) {A : Matrix (Config X) (Config X) ℂ}
-    (hA : A ∈ supportedOperators X S) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
-    ‖(U t)ᴴ * A * U t - regionExpectation D ((U t)ᴴ * A * U t)‖ ≤
+    {S D : Finset V} (hSD : S ⊆ D) {A : Matrix n n ℂ}
+    (hA : A ∈ 𝓡 S) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    ‖(U t)ᴴ * A * U t - E D ((U t)ᴴ * A * U t)‖ ≤
       2 * ‖A‖ * ((Real.exp (2 * b * C * t) - 1) / C) *
         ∑ x ∈ S, ∑ y ∈ Dᶜ, F (G.edist x y) := by
-  refine norm_sub_regionExpectation_le_sum hF hC hb0 ht.1 fun y hy B hB ↦ ?_
+  refine norm_sub_regionExpectation_le_sum (𝓡 := 𝓡) hF hC hb0 ht.1 fun y hy B hB ↦ ?_
   exact norm_commutator_propagator_le G hF hC Φ β hHerm hcont hβ hb U hU0 hU
     (Finset.disjoint_singleton_right.mpr fun h ↦ hy (hSD h)) hA hB ht
 
 /-- **Localization of the Heisenberg evolution onto a region**, at all times. An operator on `S`
-evolved by a time-independent interaction with an `F`-decay bound `b` differs from its region
-expectation on `D ⊇ S` by at most `2 ‖A‖ C⁻¹ (e^{2bC|t|} - 1) ∑_{x ∈ S} ∑_{y ∉ D} F(d(x, y))`. -/
-theorem norm_heisenbergEvolution_sub_regionExpectation_le (G : SimpleGraph V) {F : ℕ∞ → ℝ}
-    {N C : ℝ} (hF : IsDecayFunction G F N C) (hC : 0 < C) (Φ : Interaction X T) {b : ℝ}
+evolved by a time-independent interaction with an `F`-decay bound `b` differs from its
+expectation onto `D ⊇ S` by at most `2 ‖A‖ C⁻¹ (e^{2bC|t|} - 1) ∑_{x ∈ S} ∑_{y ∉ D} F(d(x, y))`. -/
+theorem norm_heisenbergEvolution_sub_regionExpectation_le [IsObservableNet 𝓡 𝓕]
+    (G : SimpleGraph V) {F : ℕ∞ → ℝ}
+    {N C : ℝ} (hF : IsDecayFunction G F N C) (hC : 0 < C) (Φ : LocalInteraction 𝓡 T) {b : ℝ}
     (hb0 : 0 ≤ b) (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (hb : HasDecayBound G T (fun k ↦ ‖Φ.term k‖) F b) {S D : Finset V} (hSD : S ⊆ D)
-    {A : Matrix (Config X) (Config X) ℂ} (hA : A ∈ supportedOperators X S) (t : ℝ) :
+    {A : Matrix n n ℂ} (hA : A ∈ 𝓡 S) (t : ℝ) :
     ‖heisenbergEvolution Φ.hamiltonian t A -
-        regionExpectation D (heisenbergEvolution Φ.hamiltonian t A)‖ ≤
+        E D (heisenbergEvolution Φ.hamiltonian t A)‖ ≤
       2 * ‖A‖ * ((Real.exp (2 * b * C * |t|) - 1) / C) *
         ∑ x ∈ S, ∑ y ∈ Dᶜ, F (G.edist x y) := by
-  refine (norm_sub_regionExpectation_le_sum hF hC hb0 (abs_nonneg t) fun y hy B hB ↦ ?_)
+  refine (norm_sub_regionExpectation_le_sum (𝓡 := 𝓡) hF hC hb0 (abs_nonneg t) fun y hy B hB ↦ ?_)
   exact norm_commutator_heisenbergEvolution_le G hF hC Φ hHerm hb
     (Finset.disjoint_singleton_right.mpr fun h ↦ hy (hSD h)) hA hB t
 
@@ -145,7 +153,7 @@ theorem sum_stretchedDecayFunction_neighborhood_le {V : Type*} [Fintype V] [Deci
     sum_stretchedDecayFunction_le_exp hc hα hG x fun y hy ↦
       (lt_edist_of_notMem_graphNeighborhood (Finset.mem_compl.mp hy) hx).le
 
-universe uV uX uk
+universe uV un uk
 
 /-- **Locality of the flow.** The evolution by a propagator with stretched-exponential decay moves
 an operator on `S` into the neighbourhoods of `S`, up to a stretched-exponential error proportional
@@ -155,26 +163,28 @@ arXiv:1102.0842, Theorem `thm:lrbpe`; Michalakis and Zwolak, arXiv:1109.1588,
 Lemma `lemma:local`. -/
 theorem exists_norm_propagator_sub_regionExpectation_le (Kg : ℝ) (kg : ℕ) (b₁ : ℝ) {c α : ℝ}
     (hc : 0 < c) (hα : 0 < α) (hα1 : α ≤ 1) :
-    ∃ C : ℝ, 0 < C ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX}
-      [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {κ : Type uk} [Fintype κ] {T : κ → Finset V}
+    ∃ C : ℝ, 0 < C ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {n : Type un}
+      [Fintype n] [DecidableEq n] {𝓡 𝓕 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)}
+      {E : Finset V → Matrix n n ℂ → Matrix n n ℂ} [IsObservableNet 𝓡 𝓕]
+      [IsLocalExpectation 𝓡 𝓕 E] {κ : Type uk} [Fintype κ] {T : κ → Finset V}
       (G : SimpleGraph V),
       (∀ x (d : ℕ), ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
         Kg * ((d : ℝ) + 1) ^ kg) →
-      ∀ (Φ : ℝ → Interaction X T) (β : κ → ℝ) (b : ℝ), 0 ≤ b → b ≤ b₁ →
+      ∀ (Φ : ℝ → LocalInteraction 𝓡 T) (β : κ → ℝ) (b : ℝ), 0 ≤ b → b ≤ b₁ →
       (∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ((Φ t).term k).IsHermitian) →
       (∀ k, ContinuousOn (fun t ↦ (Φ t).term k) (Set.Icc 0 1)) →
       (∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ‖(Φ t).term k‖ ≤ β k) →
       HasDecayBound G T β (stretchedDecayFunction c α (kg + 2)) b →
-      ∀ U : ℝ → Matrix (Config X) (Config X) ℂ, U 0 = 1 →
+      ∀ U : ℝ → Matrix n n ℂ, U 0 = 1 →
       (∀ t ∈ Set.Icc (0 : ℝ) 1,
         HasDerivWithinAt U (Complex.I • ((Φ t).hamiltonian * U t)) (Set.Icc 0 1) t) →
-      ∀ (S : Finset V), ∀ A ∈ supportedOperators X S, ∀ (l : ℕ), ∀ t ∈ Set.Icc (0 : ℝ) 1,
+      ∀ (S : Finset V), ∀ A ∈ 𝓡 S, ∀ (l : ℕ), ∀ t ∈ Set.Icc (0 : ℝ) 1,
         ‖(U t)ᴴ * A * U t -
-            regionExpectation (graphNeighborhood G S l) ((U t)ᴴ * A * U t)‖ ≤
+            E (graphNeighborhood G S l) ((U t)ᴴ * A * U t)‖ ≤
           b * ‖A‖ * S.card * (C * Real.exp (-(c * (l : ℝ) ^ α))) := by
   obtain ⟨N, C, -, hC, hF⟩ := exists_isDecayFunction_stretchedDecayFunction.{uV} Kg kg
   refine ⟨8 * |Kg| * Real.exp (2 * b₁ * C) + 1, by positivity, ?_⟩
-  intro V _ _ X _ _ κ _ T G hG Φ β b hb0 hb₁ hHerm hcont hβ hb U hU0 hU S A hA l t ht
+  intro V _ _ n _ _ 𝓡 𝓕 E _ _ κ _ T G hG Φ β b hb0 hb₁ hHerm hcont hβ hb U hU0 hU S A hA l t ht
   refine (norm_propagator_sub_regionExpectation_le G (hF G hG c α hc.le hα hα1) hC Φ β hb0 hHerm
     hcont hβ hb U hU0 hU subset_graphNeighborhood hA ht).trans ?_
   have hsum := sum_stretchedDecayFunction_neighborhood_le hc.le hα.le hG S l
@@ -194,27 +204,29 @@ theorem exists_norm_propagator_sub_regionExpectation_le (Kg : ℝ) (kg : ℕ) (b
 `(d + 1)^{-(kg + q + 2)}` of the distance, the evolution at the times in `[0, 1]` moves an operator
 on `S` into the neighbourhood of radius `l` of `S` up to `‖A‖ |S| C (l + 1)^{-q}`. -/
 theorem exists_norm_propagator_sub_regionExpectation_le_pow (Kg : ℝ) (kg q : ℕ) (b : ℝ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX}
-      [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {κ : Type uk} [Fintype κ] {T : κ → Finset V}
+    ∃ C : ℝ, 0 < C ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {n : Type un}
+      [Fintype n] [DecidableEq n] {𝓡 𝓕 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)}
+      {E : Finset V → Matrix n n ℂ → Matrix n n ℂ} [IsObservableNet 𝓡 𝓕]
+      [IsLocalExpectation 𝓡 𝓕 E] {κ : Type uk} [Fintype κ] {T : κ → Finset V}
       (G : SimpleGraph V),
       (∀ x (d : ℕ), ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
         Kg * ((d : ℝ) + 1) ^ kg) →
-      ∀ (Φ : ℝ → Interaction X T) (β : κ → ℝ), 0 ≤ b →
+      ∀ (Φ : ℝ → LocalInteraction 𝓡 T) (β : κ → ℝ), 0 ≤ b →
       (∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ((Φ t).term k).IsHermitian) →
       (∀ k, ContinuousOn (fun t ↦ (Φ t).term k) (Set.Icc 0 1)) →
       (∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ‖(Φ t).term k‖ ≤ β k) →
       HasDecayBound G T β (stretchedDecayFunction 0 1 (kg + q + 2)) b →
-      ∀ U : ℝ → Matrix (Config X) (Config X) ℂ, U 0 = 1 →
+      ∀ U : ℝ → Matrix n n ℂ, U 0 = 1 →
       (∀ t ∈ Set.Icc (0 : ℝ) 1,
         HasDerivWithinAt U (Complex.I • ((Φ t).hamiltonian * U t)) (Set.Icc 0 1) t) →
-      ∀ (S : Finset V), ∀ A ∈ supportedOperators X S, ∀ (l : ℕ), ∀ t ∈ Set.Icc (0 : ℝ) 1,
+      ∀ (S : Finset V), ∀ A ∈ 𝓡 S, ∀ (l : ℕ), ∀ t ∈ Set.Icc (0 : ℝ) 1,
         ‖(U t)ᴴ * A * U t -
-            regionExpectation (graphNeighborhood G S l) ((U t)ᴴ * A * U t)‖ ≤
+            E (graphNeighborhood G S l) ((U t)ᴴ * A * U t)‖ ≤
           ‖A‖ * S.card * (C / ((l : ℝ) + 1) ^ q) := by
   obtain ⟨N, C, -, hC, hF⟩ := exists_isDecayFunction_stretchedDecayFunction.{uV} |Kg| (kg + q)
   push_cast at hF
   refine ⟨8 * |Kg| * |b| * Real.exp (2 * b * C) + 1, by positivity, ?_⟩
-  intro V _ _ X _ _ κ _ T G hG Φ β hb0 hHerm hcont hβ hb U hU0 hU S A hA l t ht
+  intro V _ _ n _ _ 𝓡 𝓕 E _ _ κ _ T G hG Φ β hb0 hHerm hcont hβ hb U hU0 hU S A hA l t ht
   have hG' (x : V) (d : ℕ) : ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
       |Kg| * ((d : ℝ) + 1) ^ (kg + q) :=
     (hG x d).trans (mul_le_mul (le_abs_self _) (pow_le_pow_right₀ (by simp) (Nat.le_add_right _ _))
@@ -264,21 +276,23 @@ system or on the rate `c`. Bachmann, Michalakis, Nachtergaele and Sims, arXiv:11
 `thm:lrbtdints`. -/
 theorem exists_norm_heisenbergEvolution_sub_graphNeighborhood_le (Kg : ℝ) (kg : ℕ) (b₁ : ℝ) :
     ∃ C v : ℝ, 0 < C ∧ 0 < v ∧ ∀ {c α : ℝ}, 0 < c → 0 < α → α ≤ 1 →
-      ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX}
-      [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {κ : Type uk} [Fintype κ] {T : κ → Finset V}
+      ∀ {V : Type uV} [Fintype V] [DecidableEq V] {n : Type un}
+      [Fintype n] [DecidableEq n] {𝓡 𝓕 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)}
+      {E : Finset V → Matrix n n ℂ → Matrix n n ℂ} [IsObservableNet 𝓡 𝓕]
+      [IsLocalExpectation 𝓡 𝓕 E] {κ : Type uk} [Fintype κ] {T : κ → Finset V}
       (G : SimpleGraph V),
       (∀ x (d : ℕ), ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
         Kg * ((d : ℝ) + 1) ^ kg) →
-      ∀ (Φ : Interaction X T) (b : ℝ), 0 ≤ b → b ≤ b₁ → (∀ k, (Φ.term k).IsHermitian) →
+      ∀ (Φ : LocalInteraction 𝓡 T) (b : ℝ), 0 ≤ b → b ≤ b₁ → (∀ k, (Φ.term k).IsHermitian) →
       HasDecayBound G T (fun k ↦ ‖Φ.term k‖) (stretchedDecayFunction c α (kg + 2)) b →
-      ∀ S : Finset V, ∀ A ∈ supportedOperators X S, ∀ (l : ℕ) (t : ℝ),
+      ∀ S : Finset V, ∀ A ∈ 𝓡 S, ∀ (l : ℕ) (t : ℝ),
         ‖heisenbergEvolution Φ.hamiltonian t A -
-            regionExpectation (graphNeighborhood G S l)
+            E (graphNeighborhood G S l)
               (heisenbergEvolution Φ.hamiltonian t A)‖ ≤
           ‖A‖ * S.card * C * Real.exp (v * |t| - c * (l : ℝ) ^ α) := by
   obtain ⟨N, C, -, hC, hF⟩ := exists_isDecayFunction_stretchedDecayFunction.{uV} Kg kg
   refine ⟨4 * |Kg| / C + 1, 2 * |b₁| * C + 1, by positivity, by positivity, ?_⟩
-  intro c α hc hα hα1 V _ _ X _ _ κ _ T G hG Φ b hb0 hb₁ hHerm hb S A hA l t
+  intro c α hc hα hα1 V _ _ n _ _ 𝓡 𝓕 E _ _ κ _ T G hG Φ b hb0 hb₁ hHerm hb S A hA l t
   refine (norm_heisenbergEvolution_sub_regionExpectation_le G (hF G hG c α hc.le hα hα1) hC Φ hb0
     hHerm hb subset_graphNeighborhood hA t).trans ?_
   have hE : (Real.exp (2 * b * C * |t|) - 1) / C ≤
