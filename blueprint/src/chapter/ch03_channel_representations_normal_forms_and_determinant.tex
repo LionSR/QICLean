@@ -1890,12 +1890,11 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \end{theorem}
 
 \begin{proof}\leanok
-    If $\tr(X)\neq0$, trace preservation gives $\mu=1$. Otherwise decompose
-    $X$ into trace-zero Hermitian and skew-Hermitian parts. Each Hermitian
-    part is a scalar multiple of the difference of two density matrices.
-    Positivity and trace preservation keep all iterates of those density
-    matrices in the compact set of density matrices, so the orbit of $X$ is
-    bounded. Since $T^n(X)=\mu^nX$, this is impossible when $|\mu|>1$.
+    The iterates of a positive semidefinite matrix are positive
+    semidefinite with the same trace, so they stay bounded. Positive
+    semidefinite matrices span $\MN{D}$, so the orbit of every matrix is
+    bounded. For an eigenvector $X$ one has $T^n(X)=\mu^nX$, which is
+    unbounded when $|\mu|>1$.
 \end{proof}
 
 \begin{theorem}[Real determinant interval for positive trace-preserving maps]
