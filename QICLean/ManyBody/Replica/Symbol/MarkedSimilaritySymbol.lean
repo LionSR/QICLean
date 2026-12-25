@@ -214,13 +214,7 @@ theorem norm_markedScalarSymbol_sub_le [∀ v, NeZero (n v)] {t δ s : ℝ} (ht0
     intro Q c hd
     have hc := norm_nonneg c
     refine ⟨(norm_regionPow_sandwich_sub_le ht0 ht1 hδ hs0 Q hθ c hp hq).trans ?_, ?_⟩
-    · have h1 : (1 + s) *
-        (√((Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) Q) : ℝ) * δ ^ (1 - 2 * t)) +
-        s) ≤
-          2 * (s + s) := by
-        gcongr
-        · linarith
-      nlinarith only [hs1, hd, hc, mul_nonneg hc hs0]
+    · nlinarith only [hs1, hd, hc, mul_nonneg hc hs0]
     · refine (hmv _ _).trans ?_
       refine (mul_le_mul (l2_opNorm_regionPow_le_one ht0 Q hθ) ((hmv _ _).trans
         (mul_le_mul_of_nonneg_left (norm_regionPow_neg_mulVec_le ht1 Q hθ) hc))

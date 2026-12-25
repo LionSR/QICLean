@@ -148,8 +148,7 @@ theorem IsCloseTo.exists_mem_starProjection_eq_and_norm_sq_le
     rcases eq_or_lt_of_le (norm_nonneg (r : E)) with hzero | hpos
     · rw [← hzero, zero_mul]
       exact norm_nonneg _
-    · have hb : (1 - δ) * ‖(r : E)‖ ^ 2 ≤ ‖t‖ * ‖(r : E)‖ := h1.trans h2
-      nlinarith only [h1, h2, hpos]
+    · nlinarith only [h1, h2, hpos]
   refine ⟨S.starProjection r, S.starProjection_apply_mem _, hrt,
     (S.norm_starProjection_apply_le _).trans hr_bound, ?_⟩
   calc

@@ -143,8 +143,7 @@ theorem exists_ordered_product_halfExp [Nonempty (Config X)] (hΦ : ∀ i, (Φ.t
           _ = B * E * (T k * T' k) * e * T k * (1 + D) := by rw [hTT, mul_one, hcE.eq]
           _ = _ := by simp only [e', mul_assoc]
       refine ⟨e' + D + e' * D, ?_, ?_⟩
-      · have hpow : 0 ≤ (1 + a) ^ k - 1 := sub_nonneg.2 (one_le_pow₀ (by linarith))
-        calc _ ≤ ‖e'‖ + ‖D‖ + ‖e'‖ * ‖D‖ :=
+      · calc _ ≤ ‖e'‖ + ‖D‖ + ‖e'‖ * ‖D‖ :=
               norm_add₃_le.trans (by gcongr; exact norm_mul_le _ _)
           _ ≤ a + ((1 + a) ^ k - 1) + a * ((1 + a) ^ k - 1) := by gcongr
           _ = _ := by ring

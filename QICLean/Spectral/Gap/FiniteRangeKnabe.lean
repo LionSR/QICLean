@@ -371,7 +371,7 @@ Writing `H = ∑ i, h i`, the total term satisfies the quadratic-form gap
 
 `δ * Re ⟪H v, v⟫ ≤ Re ⟪H v, H v⟫,  δ = (m * γ - (R - 1) ^ 2) / (m - R + 1),`
 
-whenever the numerator is positive, `(R - 1) ^ 2 < m * γ`.  For `R = 2` this
+which is a gap estimate when `(R - 1) ^ 2 < m * γ`.  For `R = 2` this
 is Knabe's nearest-neighbor coefficient `(m * γ - 1) / (m - 1)`.
 
 The nearest-neighbor threshold `γ > 1 / m` goes back to Knabe, J. Stat. Phys.
@@ -388,7 +388,6 @@ theorem quadraticForm_sum_projections_of_cyclic_knabe
     (hcomm : ∀ d : ℕ, R ≤ d → d + R ≤ N → ∀ i : ZMod N, ∀ v : E,
       h i (h ((i + (d : ZMod N))) v) = h ((i + (d : ZMod N))) (h i v))
     {γ δ : ℝ} (hδ : δ = (m * γ - (R - 1) ^ 2) / (m - R + 1))
-    (_hnum : (R - 1) ^ 2 < m * γ)
     (hgap : ∀ s : ZMod N, ∀ v : E,
       γ * RCLike.re ⟪cyclicWindowSum h m s v, v⟫_𝕜 ≤
         RCLike.re ⟪cyclicWindowSum h m s v, cyclicWindowSum h m s v⟫_𝕜)
@@ -579,7 +578,7 @@ theorem quadraticForm_sum_projections_of_cyclic_knabe_nearest_neighbor
     (hN : 2 * m ≤ N) (hm : 2 ≤ m)
     (hcomm : ∀ d : ℕ, 2 ≤ d → d + 2 ≤ N → ∀ i : ZMod N, ∀ v : E,
       h i (h ((i + (d : ZMod N))) v) = h ((i + (d : ZMod N))) (h i v))
-    {γ : ℝ} (hnum : 1 < m * γ)
+    {γ : ℝ}
     (hgap : ∀ s : ZMod N, ∀ v : E,
       γ * RCLike.re ⟪cyclicWindowSum h m s v, v⟫_𝕜 ≤
         RCLike.re ⟪cyclicWindowSum h m s v, cyclicWindowSum h m s v⟫_𝕜)
@@ -589,8 +588,6 @@ theorem quadraticForm_sum_projections_of_cyclic_knabe_nearest_neighbor
   apply quadraticForm_sum_projections_of_cyclic_knabe h hh hN (R := 2)
     (by norm_num) hm hcomm (γ := γ) (δ := (m * γ - 1) / (m - 1))
   · ring
-  · norm_num
-    exact hnum
   · exact hgap
 
 end CyclicFamily

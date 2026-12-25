@@ -118,7 +118,7 @@ noncomputable def snakePrefix (L w k : ℕ) : Finset ↥(rectangularDomain L w) 
   simp only [snakePrefix, Finset.mem_map_equiv, Finset.mem_filter, Finset.mem_univ, true_and]
 
 /-- A prefix of the snake order contains every column before the one it ends in. -/
-theorem stripInterval_subset_snakePrefix {L w k : ℕ} (_hw : 1 ≤ w) :
+theorem stripInterval_subset_snakePrefix {L w k : ℕ} :
     stripInterval L w 0 (k / w) ⊆ snakePrefix L w k := by
   intro x hx
   let i := (snakeEquiv L w).symm x
@@ -132,7 +132,7 @@ theorem stripInterval_subset_snakePrefix {L w k : ℕ} (_hw : 1 ≤ w) :
   exact absurd (Nat.div_le_div_right (c := w) (not_lt.mp hik)) (by omega)
 
 /-- A prefix of the snake order meets no column after the one it ends in. -/
-theorem snakePrefix_subset_stripInterval {L w k : ℕ} (_hw : 1 ≤ w) :
+theorem snakePrefix_subset_stripInterval {L w k : ℕ} :
     snakePrefix L w k ⊆ stripInterval L w 0 (k / w + 1) := by
   intro x hx
   have hik := mem_snakePrefix.mp hx
@@ -144,13 +144,13 @@ theorem snakePrefix_subset_stripInterval {L w k : ℕ} (_hw : 1 ≤ w) :
 
 /-- A prefix of the snake order differs from the columns before the one it ends in by at most
 `w` sites. -/
-theorem card_snakePrefix_sdiff_le {L w k : ℕ} (hw : 1 ≤ w) :
+theorem card_snakePrefix_sdiff_le {L w k : ℕ} :
     (snakePrefix L w k \ stripInterval L w 0 (k / w)).card ≤ w := by
   classical
   have hsub : snakePrefix L w k \ stripInterval L w 0 (k / w) ⊆
       stripInterval L w (k / w) (k / w + 1) := by
     intro x hx
-    have hcol := mem_stripInterval.mp (snakePrefix_subset_stripInterval hw
+    have hcol := mem_stripInterval.mp (snakePrefix_subset_stripInterval
       (Finset.mem_sdiff.mp hx).1)
     have hn := (Finset.mem_sdiff.mp hx).2
     simp only [mem_stripInterval] at hn ⊢

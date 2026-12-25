@@ -430,8 +430,7 @@ theorem card_crossing_intervals_le {N : ℕ} (p : Fin N) (r : ℕ) :
       omega
     rw [hempty]
     exact Nat.zero_le _
-  · have hr : 2 ≤ r := by omega
-    have hne (C : T) : C.val.Nonempty := ⟨p, (mem_filter.mp C.property).2.1⟩
+  · have hne (C : T) : C.val.Nonempty := ⟨p, (mem_filter.mp C.property).2.1⟩
     have hb (C : T) : p.val - (C.val.min' (hne C)).val < r - 1 ∧
         (C.val.max' (hne C)).val - p.val < r - 1 := by
       have hc := (mem_filter.mp C.property).2

@@ -158,7 +158,6 @@ subspace-level agreement of two BNT families into a *matrix* equation whose asym
 -/
 lemma exists_invertible_changeBasis
     (v w : Fin g → V)
-    (_hv : LinearIndependent ℂ v)
     (hw : LinearIndependent ℂ w)
     (hspan : Submodule.span ℂ (Set.range v) = Submodule.span ℂ (Set.range w)) :
     ∃ U : Matrix (Fin g) (Fin g) ℂ,

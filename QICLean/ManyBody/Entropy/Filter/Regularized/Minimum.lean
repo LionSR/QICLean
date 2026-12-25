@@ -455,7 +455,6 @@ theorem exists_mem_iSup_dependentRegionCylinder_norm_sub_le
     (regions : Fin m → Finset V) (hregions : Monotone regions)
     (a : Fin m → ℝ) (ha : ∀ j, 0 ≤ a j) {b : ℝ} (hb : 0 < b)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    (_hΩ : ‖Ω‖ = 1)
     {x : ∀ j, Matrix ((w : regions j) → Out w.val)
       ((w : regions j) → Out w.val) ℂ}
     (hx : x ∈ regularizedPatchDomain (Out := Out) regions) :

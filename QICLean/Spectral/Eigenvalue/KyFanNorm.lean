@@ -148,9 +148,7 @@ private theorem isHermitian_idem_diag_mem_unitInterval {n : Type*} [Fintype n]
   have him : (Q i i).im = 0 := by rw [hsum, Complex.im_sum]; simp
   refine ⟨him, ?_, ?_⟩
   · rw [hre]; exact Finset.sum_nonneg fun j _ => Complex.normSq_nonneg _
-  · have hpos : (0 : ℝ) ≤ (Q i i).re := by
-      rw [hre]; exact Finset.sum_nonneg fun j _ => Complex.normSq_nonneg _
-    have hsingle : Complex.normSq (Q i i) ≤ ∑ j, Complex.normSq (Q i j) :=
+  · have hsingle : Complex.normSq (Q i i) ≤ ∑ j, Complex.normSq (Q i j) :=
       Finset.single_le_sum (f := fun j => Complex.normSq (Q i j))
         (fun j _ => Complex.normSq_nonneg _) (Finset.mem_univ i)
     rw [← hre] at hsingle

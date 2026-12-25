@@ -372,8 +372,7 @@ private theorem exists_nilpotent_jordanBasis_aux :
             · rfl
             · have hj1 : (j : ℕ) - 1 < D₀ i₀ := by omega
               simp [v, hi, i₀, hj1]
-          · have hj_eq : (j : ℕ) = D₀ i₀ := by have := j.isLt; omega
-            have hj0 : (j : ℕ) ≠ 0 := by have := hD₀ i₀; omega
+          · have hj0 : (j : ℕ) ≠ 0 := by have := hD₀ i₀; omega
             have hv_eq : v ⟨i, j⟩ = u i₀ := by simp [v, hi, i₀, hj]
             rw [hv_eq, hu i₀, dite_eq_right hj0]
             have hj1 : (j : ℕ) - 1 < D₀ i₀ := by have := hD₀ i₀; omega

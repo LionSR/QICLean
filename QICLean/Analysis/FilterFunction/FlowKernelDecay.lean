@@ -67,7 +67,7 @@ namespace SpectralFilter
 variable {p : ℕ} {δ : ℝ}
 
 /-- The kernel of the flow is odd away from the jump at `0`. -/
-theorem spectralFlowKernel_neg (_hp : 1 ≤ p) (_hδ : 0 < δ) {t : ℝ} (ht : t ≠ 0) :
+theorem spectralFlowKernel_neg {t : ℝ} (ht : t ≠ 0) :
     spectralFlowKernel p δ (-t) = -spectralFlowKernel p δ t := by
   have key (s : ℝ) :
       ∫ ξ in Iio (-s), spectralKernel p δ ξ = ∫ ξ in Ioi s, spectralKernel p δ ξ := by
@@ -179,7 +179,7 @@ theorem exists_abs_spectralFlowKernel_le_exp (hp : 1 ≤ p) (hδ : 0 < δ) :
     rcases le_or_gt 0 t with ht | ht
     · exact hpos t ht
     · have h := hpos (-t) (by linarith)
-      rwa [spectralFlowKernel_neg hp hδ ht.ne, abs_neg, abs_neg] at h
+      rwa [spectralFlowKernel_neg ht.ne, abs_neg, abs_neg] at h
   refine hmain.trans ?_
   gcongr
   linarith
