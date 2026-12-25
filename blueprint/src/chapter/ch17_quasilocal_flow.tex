@@ -42,7 +42,7 @@ filtered operator of Definition~\ref{def:filter_integral}.
 
 \begin{theorem}[Locality of the generator]
     \label{thm:quasilocal_generator}
-    \lean{ManyBody.exists_norm_spectralFlowGenerator_sub_regionExpectation_le,
+    \lean{ManyBody.exists_norm_heisenbergAverage_sub_regionExpectation_le,
         ManyBody.exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le}
     \leanok
     \uses{def:spectral_flow_generator, def:gap_stability_uniformly_local,
@@ -308,14 +308,15 @@ $\lVert V_{u,r}\rVert\le Jf(r)$.
         def:gap_stability_uniformly_local}
     Let $c_f>0$ and $0<\alpha\le1$. There are $b,c>0$, depending on these numbers, on $C_f$
     and on $R,v_R,b_0,\mathcal K,k$, with the following property. Let $\Phi$ be uniformly local
-    with the constants $R,v_R,b_0,\mathcal K,k$, and let $(V_{u,r})$ be a perturbation on balls of
-    strength $J\le1$ and profile $f(r)\le C_fe^{-c_fr^\alpha}$. For $\lvert s\rvert\le1$ the terms
-    of $\Phi$ together with $(sV_{u,r})$ have an $F_{c,\alpha,k+2}$-decay bound $b$.
+    with the constants $R,v_R,b_0,\mathcal K,k$, and let $V_{u,r}$ be operators on the balls
+    $b_u(r)$ with $\lVert V_{u,r}\rVert\le C_fe^{-c_fr^\alpha}$. The terms of $\Phi$ together with
+    $(V_{u,r})$ have an $F_{c,\alpha,k+2}$-decay bound $b$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:decay_bound_neighborhoods}
-    Decay bounds of two families add. Theorem~\ref{thm:decay_bound_neighborhoods} gives one
-    for the supports of $\Phi$, with neighbourhoods of radius $0$, and one for balls.
+    Decay bounds of two families add. The supports of $\Phi$ have diameter at most $R$, so their
+    terms have the decay bound $\lvert b_0\rvert/F_{c,\alpha,k+2}(R)$.
+    Theorem~\ref{thm:decay_bound_neighborhoods} gives a bound for the balls.
 \end{proof}
 
 For terms that decay faster than every power of the radius, but not like a stretched exponential,
