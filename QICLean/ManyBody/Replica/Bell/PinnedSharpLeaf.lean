@@ -458,12 +458,10 @@ theorem exists_log_re_inner_replicaPinnedFactor_post_le
           ((Fintype.card (ManyBody.RegionConfig β Y) : ℝ) ^ 2 / 6) *
             Real.log ((k : ℝ) + 1) := by
   classical
-  obtain ⟨x, _⟩ : ∃ x, Ω x ≠ 0 := by
-    by_contra! h; simp [show Ω = 0 from PiLp.ext h] at hΩ
+  obtain ⟨x⟩ := ManyBody.nonempty_config_of_norm_eq_one hΩ
   let : ∀ v, Nonempty (β v) := fun v ↦ ⟨x v⟩
-  have hE : E.Nonempty := Finset.ne_empty_iff_nonempty.mp fun he ↦ by
-    simp [he, Matrix.IsHermitian.spectralRestrictionMass] at hz
-  let : Nonempty E := ⟨⟨Classical.choose hE, Classical.choose_spec hE⟩⟩
+  have hE : E.Nonempty := Matrix.IsHermitian.nonempty_of_spectralRestrictionMass_pos hz
+  let : Nonempty E := hE.coe_sort
   let : Nonempty (Fin E.card) := ⟨⟨0, Finset.card_pos.mpr hE⟩⟩
   let ι₀ := addedSiteSpace (addedSiteSpace β E) (Fin E.card)
   obtain ⟨C, hC, hweight⟩ := exists_replicaPinnedFactor_le_exp ι₀

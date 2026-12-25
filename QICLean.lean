@@ -228,6 +228,7 @@ public import QICLean.Analysis.Calculus.SpectralCornerRamp
 public import QICLean.Analysis.Calculus.Volterra
 public import QICLean.Analysis.Calculus.VolterraComparison
 public import QICLean.Analysis.ClusterExpansion.ClusterPart
+public import QICLean.Analysis.ClusterExpansion.CommutingTerms
 public import QICLean.Analysis.ClusterExpansion.Factorization
 public import QICLean.Analysis.ClusterExpansion.Path
 public import QICLean.Analysis.ClusterExpansion.Percolation
@@ -1410,7 +1411,6 @@ public import QICLean.Kraus.Wielandt.ChoiTraceFactorization
 public import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
 public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
 public import QICLean.Kraus.Wielandt.ConfusabilityKrausRankBound
-public import QICLean.Kraus.Wielandt.ConfusabilityMultiShotBound
 public import QICLean.Kraus.Wielandt.ConfusabilitySpan
 public import QICLean.Kraus.Wielandt.Inequality.Shitov
 public import QICLean.Kraus.Wielandt.KrausIterateChoi
@@ -1455,6 +1455,7 @@ public import QICLean.Kraus.WordSpan
 public import QICLean.ManyBody.ChargeTransport.Additivity
 public import QICLean.ManyBody.ChargeTransport.Bloch
 public import QICLean.ManyBody.ChargeTransport.Charge
+public import QICLean.ManyBody.ChargeTransport.CircleLayer
 public import QICLean.ManyBody.ChargeTransport.ConnectedTransport
 public import QICLean.ManyBody.ChargeTransport.ConservedShells
 public import QICLean.ManyBody.ChargeTransport.Fluctuations
@@ -1463,12 +1464,12 @@ public import QICLean.ManyBody.ChargeTransport.GappedIndex
 public import QICLean.ManyBody.ChargeTransport.Hall
 public import QICLean.ManyBody.ChargeTransport.Index
 public import QICLean.ManyBody.ChargeTransport.LiebSchultzMattis
+public import QICLean.ManyBody.ChargeTransport.LiebSchultzMattisGroundState
 public import QICLean.ManyBody.ChargeTransport.PatchIndex
 public import QICLean.ManyBody.ChargeTransport.TopologicalOrder
 public import QICLean.ManyBody.ChargeTransport.Torus
 public import QICLean.ManyBody.ChargeTransport.TorusConnected
 public import QICLean.ManyBody.ChargeTransport.TorusGapped
-public import QICLean.ManyBody.Dynamics.BallDecomposition
 public import QICLean.ManyBody.Dynamics.BoundedDegreeImaginaryTime
 public import QICLean.ManyBody.Dynamics.ChannelWord.ComponentOscillation
 public import QICLean.ManyBody.Dynamics.ChannelWord.ExponentialShells
@@ -1494,6 +1495,7 @@ public import QICLean.ManyBody.Dynamics.DecayPropagation
 public import QICLean.ManyBody.Dynamics.DecayPropagationInverse
 public import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
 public import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
+public import QICLean.ManyBody.Dynamics.DyadicShell
 public import QICLean.ManyBody.Dynamics.GraphGrowth
 public import QICLean.ManyBody.Dynamics.GraphLocalization
 public import QICLean.ManyBody.Dynamics.GraphPropagation
@@ -1509,12 +1511,15 @@ public import QICLean.ManyBody.Dynamics.OrderedLocality.DifferenceBound
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Identities
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Piecewise
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Supremum
+public import QICLean.ManyBody.Dynamics.PowerDecay
 public import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
 public import QICLean.ManyBody.Dynamics.QuasiLocalConjugation
 public import QICLean.ManyBody.Dynamics.RapidDecay
 public import QICLean.ManyBody.Dynamics.RegionShell
 public import QICLean.ManyBody.Dynamics.RemovedTerms
+public import QICLean.ManyBody.Dynamics.SiteWeights
 public import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
+public import QICLean.ManyBody.Dynamics.TailPropagation
 public import QICLean.ManyBody.Dynamics.TruncatedEvolution
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Entropy.AGSPRegionalEntropy
@@ -1660,9 +1665,9 @@ public import QICLean.ManyBody.Hamiltonian.SpectralFlow.FlowInteraction
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.GroundProjection
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Locality
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.PowerDecayLocality
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Projection
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.QuasiLocalFlow
-public import QICLean.ManyBody.Hamiltonian.SpectralFlow.RapidDecayLocality
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.TransformedHamiltonian
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Unitary
 public import QICLean.ManyBody.Hamiltonian.Stability.BlockDecomposition
@@ -1815,6 +1820,7 @@ public import QICLean.ManyBody.Replica.Symbol.SkewSymbolBound
 public import QICLean.ManyBody.Sites.BinarySpinParity
 public import QICLean.ManyBody.Sites.Block
 public import QICLean.ManyBody.Sites.BlockState
+public import QICLean.ManyBody.Sites.CircleCoordinate
 public import QICLean.ManyBody.Sites.CompressedSiteCoordinates
 public import QICLean.ManyBody.Sites.Config
 public import QICLean.ManyBody.Sites.ConfigurationMap
@@ -1945,7 +1951,9 @@ public import QICLean.ManyBody.Thermal.Chain.Mass
 public import QICLean.ManyBody.Thermal.Chain.OrderedProduct
 public import QICLean.ManyBody.Thermal.Chain.RegionTrace
 public import QICLean.ManyBody.Thermal.Chain.Transfer
+public import QICLean.ManyBody.Thermal.ClusterWeight
 public import QICLean.ManyBody.Thermal.Clustering
+public import QICLean.ManyBody.Thermal.CommutingClustering
 public import QICLean.ManyBody.Thermal.ConnectingDistance
 public import QICLean.ManyBody.Thermal.GeneralizedCovariance
 public import QICLean.ManyBody.Thermal.KMS

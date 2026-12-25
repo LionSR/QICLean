@@ -369,21 +369,12 @@ local supports, and geometric movement of the chain cut are separate steps.
 See `docs/paper-gaps/aklv13_interpolation_and_word_count.tex`.
 -/
 
-private theorem rank_one_le {l n : Type*} [Fintype l] [Finite n]
-    [DecidableEq (l × n)] : operatorSchmidtRank (1 : Matrix (l × n) (l × n) ℂ) ≤ 1 := by
-  classical
-  exact operatorSchmidtRank_le_of_hasOperatorSchmidtDecomposition
-    ⟨fun _ : Fin 1 ↦ (1 : Matrix l l ℂ), fun _ : Fin 1 ↦ (1 : Matrix n n ℂ),
-      by ext i j; simp [Matrix.one_apply]⟩
-
 private theorem rank_pow_le_one {l n : Type*} [Fintype l] [Fintype n]
-    [DecidableEq (l × n)] (A : Matrix (l × n) (l × n) ℂ)
+    [inst : DecidableEq (l × n)] (A : Matrix (l × n) (l × n) ℂ)
     (hA : operatorSchmidtRank A ≤ 1) (a : ℕ) : operatorSchmidtRank (A ^ a) ≤ 1 := by
-  induction a with
-  | zero => simpa only [pow_zero] using (rank_one_le (l := l) (n := n))
-  | succ a ih =>
-    rw [pow_succ]
-    exact (operatorSchmidtRank_mul_le _ _).trans (Nat.mul_le_mul ih hA)
+  classical
+  obtain rfl : inst = instDecidableEqProd := Subsingleton.elim _ _
+  exact (operatorSchmidtRank_pow_le A a).trans (by simpa using Nat.pow_le_pow_left hA a)
 
 private theorem rank_commuting_gap_form_le {l n : Type*} [Fintype l] [Fintype n]
     [DecidableEq (l × n)] (A B T : Matrix (l × n) (l × n) ℂ)

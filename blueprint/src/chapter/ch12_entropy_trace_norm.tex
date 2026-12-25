@@ -1848,24 +1848,20 @@ Theorem~\ref{thm:trace_norm_abs}.
     of closed sets are closed.
 \end{proof}
 
-\begin{lemma}[Attainment and bounds for cone ratios]
+\begin{lemma}[Norm bound for cone ratios]
     \label{lem:lower_cone_ratio_bounds}
-    \lean{ProperCone.lowerRatio_bddAbove, ProperCone.lowerRatio_mem,
-        ProperCone.le_lowerRatio, ProperCone.lowerRatio_le_norm_div,
-        ProperCone.lowerRatio_mul_le_one}
+    \lean{ProperCone.le_lowerRatio, ProperCone.lowerRatio_le_norm_div}
     \leanok
     \uses{def:lower_cone_ratio}
-    Let $b\in C$ with $b\ne0$, and let $a$ be any vector in the ambient space.
-    The admissible set $S=\{t\ge0:a-tb\in C\}$ is bounded above. Every $t\in S$ satisfies $t\le\inf(a/b)$.
-    If additionally $a\in C$, then $S$ contains zero, its supremum is attained,
-    and $0\le\inf(a/b)\le\|a\|/\|b\|$.
-    If also $a\ne0$, then $\inf(a/b)\inf(b/a)\le1$.
+    Let the norm be monotone on $C$, let $b\in C$ with $b\ne0$, and let $a$ be any vector in
+    the ambient space. Every $t\ge0$ with $a-tb\in C$ satisfies $t\le\inf(a/b)$.
+    If $a\in C$, then $\inf(a/b)\le\|a\|/\|b\|$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:salient_cone_ratios,lem:monotone_cone_norm_implies_salience}
     Lemma~\ref{lem:monotone_cone_norm_implies_salience} supplies salience;
-    Lemma~\ref{lem:salient_cone_ratios} gives boundedness, attainment, and
-    the product bound. For each admissible $t$, norm monotonicity also gives
+    Lemma~\ref{lem:salient_cone_ratios} gives boundedness and attainment. For each
+    admissible $t$, norm monotonicity gives
     \begin{align}
         t\lVert b\rVert\le\lVert tb+(a-tb)\rVert=\lVert a\rVert,
     \end{align}

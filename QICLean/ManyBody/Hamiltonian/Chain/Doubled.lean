@@ -132,27 +132,21 @@ theorem Interaction.partialSwap_term_difference_spec {J : ℝ}
       let T := Matrix.reindex e e (M ⊗ₖ N)
       let K := F * T * Fᴴ - T
       IsSupportedOn (X := fun _ ↦ Fin (q * q)) K (S i) ∧ K.IsHermitian ∧ ‖K‖ ≤ 2 * J := by
+    let g := siteConfigurationEquiv (X' := fun _ : V ↦ Fin (q * q))
+      (Equiv.refl V) fun _ ↦ finProdFinEquiv
+    have hMN := reindex_kronecker_mem_supportedOperators hM hN
+    rw [Finset.union_self] at hMN
+    have hg {A : Matrix (V → Fin q × Fin q) (V → Fin q × Fin q) ℂ}
+        (hA : A ∈ supportedOperators (fun _ ↦ Fin q × Fin q) (S i)) :
+        Matrix.reindex g g A ∈ supportedOperators (fun _ ↦ Fin (q * q)) (S i) :=
+      reindex_siteConfigurationEquiv_mem_supportedOperators _ _ (fun _ ↦ Iff.rfl) hA
     have hT : Matrix.reindex e e (M ⊗ₖ N) ∈
-        supportedOperators (fun _ ↦ Fin (q * q)) (S i) := by
-      have h := reindex_siteConfigurationEquiv_mem_supportedOperators
-        (Equiv.refl V) (X' := fun _ ↦ Fin (q * q)) (fun _ ↦ finProdFinEquiv)
-        (fun _ ↦ Iff.rfl) (reindex_kronecker_mem_supportedOperators hM hN)
-      rw [Finset.union_self] at h
-      convert h using 1
-      ext x y
-      simp [e, pr, siteConfigurationEquiv]
+        supportedOperators (fun _ ↦ Fin (q * q)) (S i) := hg hMN
     -- in the coordinates pairing the two copies of every site, `F` is the exchange of the
     -- copies on `D`, which keeps the support of the paired product `M ⊗ N`
     have hFT : F * Matrix.reindex e e (M ⊗ₖ N) * Fᴴ ∈
         supportedOperators (fun _ ↦ Fin (q * q)) (S i) := by
-      have h := reindex_siteConfigurationEquiv_mem_supportedOperators
-        (Equiv.refl V) (X' := fun _ ↦ Fin (q * q)) (fun _ ↦ finProdFinEquiv)
-        (fun _ ↦ Iff.rfl) (pairSwapOp_mul_mul_conjTranspose_mem_supportedOperators D
-          (reindex_kronecker_mem_supportedOperators hM hN))
-      rw [Finset.union_self] at h
-      convert h using 1
-      let g := siteConfigurationEquiv (X' := fun _ : V ↦ Fin (q * q))
-        (Equiv.refl V) fun _ ↦ finProdFinEquiv
+      convert hg (pairSwapOp_mul_mul_conjTranspose_mem_supportedOperators D hMN) using 1
       change Matrix.reindex g g (pairSwapOp D) *
           Matrix.reindex g g (Matrix.reindex pr.symm pr.symm (M ⊗ₖ N)) *
           (Matrix.reindex g g (pairSwapOp D))ᴴ = _
@@ -337,15 +331,7 @@ theorem ChainInteraction.partialSwap_boundary_spec
       (∀ x ∈ Z, ∃ p ∈ boundaryEdges L D, Nat.dist x.val p ≤ R) ∧
       ‖K‖ ≤ 2 * J * (chainCrossConst R : ℝ) * ((boundaryEdges L D).card : ℝ) := by
   classical
-  let pr := Equiv.arrowProdEquivProdArrow (Fin L) (fun _ ↦ Fin q) fun _ ↦ Fin q
-  let e := pr.symm.trans (Equiv.arrowCongr (Equiv.refl (Fin L)) finProdFinEquiv)
-  let F := Matrix.reindex e e (Matrix.reindex pr pr (pairSwapOp D))
-  let C := crossingTerms (fun X : ChainSupport L R ↦ X.val) D
-  let Z := C.biUnion (fun X ↦ X.val)
-  let K := F * h.doubledFin.hamiltonian * Fᴴ - h.doubledFin.hamiltonian
-  change IsSupportedOn (X := fun _ ↦ Fin (q * q)) K Z ∧
-    (∀ x ∈ Z, ∃ p ∈ boundaryEdges L D, Nat.dist x.val p ≤ R) ∧
-      ‖K‖ ≤ 2 * J * (chainCrossConst R : ℝ) * ((boundaryEdges L D).card : ℝ)
+  intro pr e F C Z K
   have hzone : ∀ x ∈ Z, ∃ p ∈ boundaryEdges L D, Nat.dist x.val p ≤ R := by
     intro x hx
     obtain ⟨X, hXC, hxX⟩ := Finset.mem_biUnion.mp hx

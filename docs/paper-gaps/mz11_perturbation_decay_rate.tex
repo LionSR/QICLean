@@ -5,7 +5,7 @@
 \input{command}
 \title{Michalakis--Zwolak: the Decay of the Perturbation}
 \author{}
-\date{2026-12-24}
+\date{2026-12-25}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -20,16 +20,24 @@ the authors leave its rate open. In a remark before the theorem they say that on
 $\mathbb Z^d$ a polynomial decay faster than $(1+r)^{-(d+2)}$ suffices.
 
 \section{What is proved}
-The theorem \leanid{ManyBody.exists_gap_stability} in
-\doclink{QICLean/ManyBody/Hamiltonian/Stability/GapStability} assumes that $f$
-decays faster than every power:
-\begin{align*}
-    f\ge0,\qquad \sup_r\,(r+1)^qf(r)<\infty\quad\text{for every }q\in\mathbb N .
-\end{align*}
-This is the theorem of the source with ``rapidly decaying'' in the usual sense. The
-error of the local topological quantum order has the same decay, and the local gaps
-may close polynomially, as in the source. Only the remark on power laws is not
-proved.
+Let the spheres of radius $r$ of the graph have at most $K(r+1)^{D-1}$ sites, so that $D$ is the
+dimension for $\mathbb Z^D$ and the balls have at most $K(r+1)^D$ sites, and let the system have
+at most $K(M+1)^D$ sites. For the radii up to $M$ let the Hamiltonian of a ball of radius $r$ have
+the gap $g_0(r+1)^{-m}$ above its kernel, and let local topological quantum order hold with the
+error $\Delta$. The theorem \leanid{ManyBody.exists_gap_stability_of_hasPowerDecay} proves the
+stability of the gap if, for some constant $C$ and all $r$,
+\begin{align}\label{eq:powers}
+    0\le f(r)     & \le C(r+1)^{-q},      & q      & >3D+m+1,\notag\\
+    |\Delta(r)| & \le C(r+1)^{-\omega}, & \omega & >2(D+m).
+\end{align}
+The threshold for $J$ and the bound on the width of the patch depend only on these constants, on
+those of the uniformly local interaction, and on the gap. The theorem
+\leanid{ManyBody.exists_band_stability_of_hasPowerDecay} also compares all eigenvalues. Both are in
+\doclink{QICLean/ManyBody/Hamiltonian/Stability/GapStability}.
+
+The theorem \leanid{ManyBody.exists_gap_stability} assumes that $f$ and $\Delta$ decay
+faster than every power. This is the theorem of the source with ``rapidly decaying'' in the usual
+sense, and it follows from the theorem for powers. Only the exponent of the remark is not reached.
 
 \section{The remark in the source}
 The source gives no proof of the remark. It refers to the requirement that $f$
@@ -37,29 +45,57 @@ decay fast enough for a Lieb--Robinson bound, and its appendix on these bounds
 treats exponentially decaying interactions. The later steps of the proof use that
 the profiles of the transformed operators again decay rapidly, without an exponent.
 
-\section{Why the present proof does not give it}
-The generator of the spectral flow is an average $\int W(t)\,e^{itH}Ke^{-itH}\,dt$,
-where $W$ decreases like a stretched exponential. To localize it on the ball of
-radius $\ell$ about the support of $K$, the proof removes the terms of radius
-greater than $\rho$ from $H$. The remaining Hamiltonian has a velocity that does
-not depend on $\rho$, and the error is small if $\ell/\rho$ grows like a power
-of $\ell$. The removed terms change the average by a constant times the number of
-sites of the ball of radius $\ell$ times the sum of their norms at one site.
+\section{Differences from the proof in the source}
+The proof follows the source, with explicit exponents in every step. Write $a-$ for an exponent
+that can be taken as any number less than $a$.
+\begin{enumerate}
+    \item \emph{The filtered terms.} The terms of $V$ of radius greater than $R=l^{1-\eta}$ are
+          removed. The others have a Lieb--Robinson velocity that does not depend on $R$. When the
+          radius $R$ is less than the range of $H_0$, all terms of $H_0$ are kept and only terms of
+          $V$ are removed, so the constants also depend on the range of $H_0$. The removed terms at
+          a site have total norm of the order $R^{-(q-D-1)}$. The number of sites of the ball of
+          radius $l$ does not enter, because the commutators of the evolved unitaries at two sites
+          are summable over one of the sites, with a sum polynomial in the time. The filtered
+          operators are localized with the exponent $(q-D-1)-$.
+    \item \emph{The generator of the flow.} For every centre $u$ the sum of the filtered terms is
+          decomposed into terms on the balls about $u$ whose radii are powers of two. This avoids
+          the loss of one power in a sum over all radii. The sum over the centres of the balls that
+          contain a site costs $D$ powers, so the flow is localized with the exponent
+          $(q-2D-1)-$. Conjugation by the flow costs no further power.
+    \item \emph{The block decomposition.} The transformed perturbation is a sum of operators
+          $Y_u$ that commute with the ground projection. Again with radii that are powers of two,
+          $Y_u$ is a sum of a constant, a remainder, and operators on balls that annihilate the
+          ground projections of these balls. The exponent of their norms is the smaller one of
+          $(q-2D-1)-$ and $\omega/2$; the square root comes from topological order applied to
+          $A^*A$.
+    \item \emph{The relative bound.} The local gaps and the number of balls that contain a term of
+          $H_0$ cost $D+m$ powers. The sum over the radii is finite under \eqref{eq:powers}, and the
+          remainders, summed over at most $K(M+1)^D$ sites, tend to zero.
+\end{enumerate}
 
-Let $f(r)=(1+r)^{-q}$ on $\mathbb Z^d$. The sum of the norms at one site is of the
-order $\rho^{d+1-q}$, and even with $\rho$ close to $\ell$ the error is of the order
-$\ell^{2d+1-q}$. The next step needs a propagation bound for the generator itself,
-whose terms on balls of radius $\ell$ have this size. Their norms at one site are
-summable only if $q>3d+2$, which excludes the exponents between $d+2$ and $3d+2$.
-The conjugation with the flow loses further powers. At the end, the sizes of the
-transformed terms are divided by the local gaps, so the sufficient exponent also
-depends on the power with which these gaps close.
+\section{What is missing for the remark}
+The exponent $q>D+2$ of the remark is not reached, for two reasons.
+
+\emph{Two factors of the volume.} The total norm at one site of the terms of $V$ of radius
+greater than $R$ is of the order $R^{D+1-q}$. The filtered terms about one centre have the same
+tail. In the second step above the sum over the centres $u$ of the balls that contain a site
+multiplies it by $R^D$, and in the fourth step the sum over the centres multiplies the result by
+another $R^D$. For the first factor, note that a term of $V$ of radius $R$ need not commute with
+the $V_u$, where $V_u=\sum_rV_u(r)$, for all centres $u$ in a ball of radius of the order $R$. An estimate by norms therefore counts it that many
+times. To avoid this one would have to use cancellations between
+these commutators, or another method.
+
+\emph{The local gaps.} Suppose that the perturbation is already a sum of operators
+$W_u(r)$ that annihilate the ground projections of their balls, with
+$\|W_u(r)\|\le J(r+1)^{-q}$. Then no transformation is needed, but the relative bound still requires
+$\sum_r(r+1)^{D+m-q}<\infty$, that is $q>D+m+1$. For $m\ge1$ this is stronger than the condition in the
+remark, which does not mention the rate of the local gaps. This is a limit of the method and
+not a counterexample.
 
 \section{Removing the restriction}
-For large $q$ the proof should apply with explicit exponents in place of rapid
-decay. This would give a theorem for power laws with a larger exponent than the
-one in the remark. The exponent $d+2$ needs an estimate of the generator that does
-not lose the number of sites of the ball, or a proof by another method.
+The note stays open until the exponent of the remark is proved or refuted. This needs an argument
+that avoids the two factors of the volume; the present proof cannot reach
+$q>D+2$ by better constants or by another choice of the radii.
 
 \bibliographystyle{plain}
 \bibliography{references}

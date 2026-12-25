@@ -325,17 +325,10 @@ theorem exists_measurable_randomRangeSubspace_half_trim_event
   have hGood : MeasurableSet Good := hGood0.preimage hmp.measurable
   have hBad : Matrix.rankUnitaryHaar d Goodᶜ ≤
       ENNReal.ofReal (Submodule.bootstrapFailure D q (finrank ℂ Graw)) := by
-    calc
-      Matrix.rankUnitaryHaar d Goodᶜ = Matrix.unitaryHaar (Fin q) Good0ᶜ := by
-        change Matrix.rankUnitaryHaar d (eval ⁻¹' Good0)ᶜ = _
-        rw [← Set.preimage_compl]
-        exact hmp.measure_preimage hGood0.compl.nullMeasurableSet
-      _ ≤ _ := hBad0
+    exact (hmp.measure_preimage hGood0.compl.nullMeasurableSet).trans_le hBad0
   have hSuccess : 1 - ENNReal.ofReal (Submodule.bootstrapFailure D q (finrank ℂ Graw)) ≤
       Matrix.rankUnitaryHaar d Good := by
-    rw [show Matrix.rankUnitaryHaar d Good = Matrix.unitaryHaar (Fin q) Good0 from
-      hmp.measure_preimage hGood0.nullMeasurableSet]
-    exact hSuccess0
+    exact hSuccess0.trans_eq (hmp.measure_preimage hGood0.nullMeasurableSet).symm
   have hEvent (U : Matrix.rankUnitaryProduct d) (hU : U ∈ Good) :
       (∀ x, Submodule.IsCloseTo (4 * Delta / alpha ^ 2)
         (Submodule.prodExt (image U) β) (T x)) ∧
@@ -344,15 +337,8 @@ theorem exists_measurable_randomRangeSubspace_half_trim_event
     simpa only [himage U, houtput U] using hEvent0 (eval U) hU
   refine ⟨hs, halpha, halpha1, ?_, Good, hGood, hBad, hSuccess, hEvent, ?_⟩
   · intro U
-    obtain ⟨hsub, hsDim, hiDim, hoDim⟩ := hdim (eval U)
-    have hsRank := congrArg
-      (fun S : Submodule ℂ (EuclideanSpace ℂ (∀ v, Fin (n v))) ↦ finrank ℂ S) (hsample U)
-    have hiRank := congrArg
-      (fun S : Submodule ℂ (EuclideanSpace ℂ (∀ v, Fin (n v))) ↦ finrank ℂ S) (himage U)
-    have hoRank := congrArg
-      (fun S : Submodule ℂ (EuclideanSpace ℂ (∀ v, Fin (n v))) ↦ finrank ℂ S) (houtput U)
-    exact ⟨by simpa only [hsample U] using hsub,
-      hsRank.symm.trans hsDim, hiRank ▸ hiDim, hoRank ▸ hoDim⟩
+    have h := hdim (eval U)
+    rwa [hsample U, himage U, houtput U] at h
   · exact (measure_mono (μ := Matrix.rankUnitaryHaar d)
       (show {U | ¬ Submodule.IsCloseTo (3 / 200) (Submodule.prodExt (output U) β) Graw} ⊆
         Goodᶜ from fun U hbad hU ↦ hbad (hEvent U hU).2.2)).trans hBad
@@ -434,21 +420,9 @@ theorem measurableSet_canonicalHalfSamplingRawGood
     measurableSet_le measurable_const (Matrix.measurable_rank.comp (hstate j))
   change MeasurableSet {z | (∀ j : Fin (R + 1), close 0.04 z j.val) ∧
     ∀ i : Fin R, threshold ≤ (state z i.val).rank → close (3 / 200) z (i.val + 1)}
-  have h0 : MeasurableSet {z | ∀ j : Fin (R + 1), close 0.04 z j.val} := by
-    have he : {z | ∀ j : Fin (R + 1), close 0.04 z j.val} =
-        ⋂ j : Fin (R + 1), {z | close 0.04 z j.val} := by ext z; simp
-    exact Eq.mpr (congrArg MeasurableSet he)
-      (MeasurableSet.iInter (fun j : Fin (R + 1) ↦ hclose 0.04 j.val))
-  have h1 : MeasurableSet {z | ∀ i : Fin R, threshold ≤ (state z i.val).rank →
-      close (3 / 200) z (i.val + 1)} := by
-    have he : {z | ∀ i : Fin R, threshold ≤ (state z i.val).rank →
-        close (3 / 200) z (i.val + 1)} = ⋂ i : Fin R,
-        {z | threshold ≤ (state z i.val).rank → close (3 / 200) z (i.val + 1)} := by
-      ext z; simp
-    exact Eq.mpr (congrArg MeasurableSet he)
-      (MeasurableSet.iInter (fun i : Fin R ↦
-        (hactive i.val).imp (hclose (3 / 200) (i.val + 1))))
-  exact h0.inter h1
+  simp only [Set.ofPred_and, Set.ofPred_forall]
+  exact (MeasurableSet.iInter fun j : Fin (R + 1) ↦ hclose 0.04 j).inter
+    (MeasurableSet.iInter fun i : Fin R ↦ (hactive i).imp (hclose (3 / 200) (i + 1)))
 
 end Entropy
 
@@ -483,17 +457,12 @@ private theorem joint_failure_le_of_step
         (Submodule.prodExt ((Matrix.toEuclideanLin
           (canonicalHalfSampleTrimMatrix e cuts xi k D threshold F Q u)).range.map
           (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).toLinearMap) β) Graw} ≤ beta) :
-    let state := fun (U : Fin R → Matrix.rankUnitaryProduct d) j ↦
-      canonicalHalfSampleTrimIterate e cuts xi k D threshold F P (halfSamplingSeedSequence U) j
-    let good := {U | (∀ j : Fin (R + 1), Submodule.IsCloseTo 0.04
-      (Submodule.prodExt ((Matrix.toEuclideanLin (state U j.val)).range.map
-        (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).toLinearMap) β) Graw) ∧
-      ∀ i : Fin R, threshold ≤ (state U i.val).rank → Submodule.IsCloseTo (3 / 200)
-        (Submodule.prodExt ((Matrix.toEuclideanLin (state U (i.val + 1))).range.map
-          (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).toLinearMap) β) Graw}
+    let good := canonicalHalfSamplingRawGood (R := R) e cuts xi k D threshold F P Graw
     MeasurableSet good ∧
       Measure.pi (fun _ : Fin R ↦ Matrix.rankUnitaryHaar d) goodᶜ ≤ (R : ℝ≥0∞) * beta := by
-  intro state good
+  intro good
+  let state := fun (U : Fin R → Matrix.rankUnitaryProduct d) j ↦
+    canonicalHalfSampleTrimIterate e cuts xi k D threshold F P (halfSamplingSeedSequence U) j
   let close := fun delta U j ↦ Submodule.IsCloseTo delta
     (Submodule.prodExt ((Matrix.toEuclideanLin (state U j)).range.map
       (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).toLinearMap) β) Graw
@@ -504,11 +473,9 @@ private theorem joint_failure_le_of_step
   have hactive (j : ℕ) : MeasurableSet {U | threshold ≤ (state U j).rank} :=
     measurableSet_le measurable_const (Matrix.measurable_rank.comp
       (measurable_canonicalHalfSampleTrimIterate_finite_seed e cuts xi k D threshold F P j))
-  have hgood : MeasurableSet good := by
-    let input := fun U : Fin R → Matrix.rankUnitaryProduct d ↦ (P, U)
-    have hInput : Measurable input := measurable_const.prodMk measurable_id
-    exact (measurableSet_canonicalHalfSamplingRawGood (R := R)
-      e cuts xi k D threshold F Graw).preimage (f := input) hInput
+  have hgood : MeasurableSet good :=
+    (measurableSet_canonicalHalfSamplingRawGood (R := R) e cuts xi k D threshold F Graw).preimage
+      (f := fun U ↦ (P, U)) (measurable_const.prodMk measurable_id)
   let bad := fun i : Fin R ↦ {U | close 0.04 U i.val ∧
     threshold ≤ (state U i.val).rank ∧ ¬ close (3 / 200) U (i.val + 1)}
   have hbad (i : Fin R) : MeasurableSet (bad i) :=
@@ -545,10 +512,8 @@ private theorem joint_failure_le_of_step
   have hinclusion : goodᶜ ⊆ ⋃ i ∈ List.finRange R, bad i := by
     intro U hU
     by_contra hnotUnion
-    have hnot (i : Fin R) : U ∉ bad i := by
-      intro hi
-      apply hnotUnion
-      exact Set.mem_iUnion.mpr ⟨i, Set.mem_iUnion.mpr ⟨by simp, hi⟩⟩
+    have hnot (i : Fin R) : U ∉ bad i := fun hi ↦
+      hnotUnion (Set.mem_iUnion₂.mpr ⟨i, List.mem_finRange i, hi⟩)
     have hall (j : ℕ) : j ≤ R → close 0.04 U j := by
       induction j with
       | zero => intro _; exact hInitial
@@ -731,27 +696,14 @@ theorem canonicalHalfSamplingParent_joint_probability_of_threshold
   obtain ⟨hGood, hFailure⟩ := joint_failure_le_of_step (R := rounds)
     e cuts xi k D threshold F P Graw (ENNReal.ofReal (eta / ((N : ℝ) + 2) ^ a))
       hInitial hStep
-  have hthreshold : 2 ≤ threshold := by
-    have hr : 1 ≤ r + 1 := by omega
-    have hp : 1 ≤ K * (r + 1) := Nat.mul_le_mul hK hr
-    have hN2 : 2 ≤ N + 2 := by omega
-    have hN : 2 ≤ (N + 2) ^ 2 := hN2.trans (le_self_pow₀ (by omega) (by decide))
-    exact Nat.mul_le_mul hp hN
-  have hDreal : (2 : ℝ) ≤ D := by exact_mod_cast hD
-  have hDsq : (4 : ℝ) ≤ (D : ℝ) ^ 2 := by
-    calc
-      (4 : ℝ) = 2 ^ 2 := by norm_num
-      _ ≤ (D : ℝ) ^ 2 := pow_le_pow_left₀ (by norm_num) hDreal 2
-  have hfrac0 : (0 : ℝ) ≤ (3 / 100) / (D : ℝ) ^ 2 := by positivity
-  have hfrac : (3 / 100 : ℝ) / (D : ℝ) ^ 2 ≤ 1 / 2 :=
-    (div_le_iff₀ (by linarith only [hDsq] : (0 : ℝ) < (D : ℝ) ^ 2)).mpr
-      (by linarith only [hDsq])
+  have hthreshold : 2 ≤ threshold :=
+    Nat.mul_le_mul (Nat.mul_le_mul hK r.succ_pos)
+      ((Nat.le_add_left 2 N).trans (Nat.le_self_pow two_ne_zero _))
   have hepsilonSmall : epsilon ≤ 1 / 200 := by
-    calc
-      epsilon ≤ ((3 / 100 : ℝ) / (D : ℝ) ^ 2) ^ 2 / 100 := hepsilon
-      _ ≤ (1 / 2 : ℝ) ^ 2 / 100 :=
-        div_le_div_of_nonneg_right (pow_le_pow_left₀ hfrac0 hfrac 2) (by norm_num)
-      _ ≤ 1 / 200 := by norm_num
+    have hD1 : (1 : ℝ) ≤ (D : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast (by omega : 1 ≤ D))
+    have h := pow_le_pow_left₀ (by positivity)
+      (div_le_self (by norm_num : (0 : ℝ) ≤ 3 / 100) hD1) 2
+    linarith
   have hRawSoftSmall (x) : Submodule.IsCloseTo (1 / 200) Graw (T x) :=
     (hRawSoft x).of_le hepsilonSmall
   have hOnGood (U) (hU : U ∈ good) :

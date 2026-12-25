@@ -184,20 +184,10 @@ end SalientCone
 variable {C} (hm : C.NormMonotone) {a b : E}
 include hm
 
-/-- Admissible scales are bounded above when the cone has a monotone norm. -/
-lemma lowerRatio_bddAbove (hb : b ∈ C) (hb0 : b ≠ 0) :
-    BddAbove {t : ℝ | 0 ≤ t ∧ a - t • b ∈ C} :=
-  lowerRatio_bddAbove_of_salient hm.salient hb hb0
-
-/-- The lower cone ratio is attained, including when it is zero. -/
-lemma lowerRatio_mem (ha : a ∈ C) (hb : b ∈ C) (hb0 : b ≠ 0) :
-    0 ≤ C.lowerRatio a b ∧ a - C.lowerRatio a b • b ∈ C :=
-  lowerRatio_mem_of_salient hm.salient ha hb hb0
-
 /-- Every admissible nonnegative scale is bounded by the lower ratio. -/
 lemma le_lowerRatio (hb : b ∈ C) (hb0 : b ≠ 0)
     {t : ℝ} (ht : 0 ≤ t) (hab : a - t • b ∈ C) : t ≤ C.lowerRatio a b :=
-  le_csSup (lowerRatio_bddAbove hm hb hb0) ⟨ht, hab⟩
+  le_csSup (lowerRatio_bddAbove_of_salient hm.salient hb hb0) ⟨ht, hab⟩
 
 /-- Wolf's asymmetric estimate (8.66), valid for any two admissible scales. -/
 lemma norm_sub_le_of_scales {μ ν : ℝ}
@@ -222,8 +212,8 @@ theorem norm_sub_le_lowerRatio (ha : a ∈ C) (hb : b ∈ C)
     (ha0 : a ≠ 0) (hb0 : b ≠ 0) :
     ‖a - b‖ ≤ |1 - C.lowerRatio b a| * ‖a‖ + |1 - C.lowerRatio a b| * ‖b‖ +
       min (|1 - C.lowerRatio b a| * ‖a‖) (|1 - C.lowerRatio a b| * ‖b‖) := by
-  have hν := (lowerRatio_mem hm hb ha ha0).2
-  have hμ := (lowerRatio_mem hm ha hb hb0).2
+  have hν := (lowerRatio_mem_of_salient hm.salient hb ha ha0).2
+  have hμ := (lowerRatio_mem_of_salient hm.salient ha hb hb0).2
   have h₁ := norm_sub_le_of_scales hm hν hμ
   have h₂ := norm_sub_le_of_scales hm hμ hν
   rw [norm_sub_rev b a] at h₂
@@ -240,10 +230,10 @@ theorem norm_sub_le_lowerRatio_average (ha : a ∈ C) (hb : b ∈ C)
     (hν : C.lowerRatio b a ≤ 1) (hμ : C.lowerRatio a b ≤ 1) :
     ‖a - b‖ ≤ 3 / 2 * (‖a‖ + ‖b‖ -
       (C.lowerRatio b a * ‖a‖ + C.lowerRatio a b * ‖b‖)) := by
-  have h₁ := norm_sub_le_of_scales hm (lowerRatio_mem hm hb ha ha0).2
-    (lowerRatio_mem hm ha hb hb0).2
-  have h₂ := norm_sub_le_of_scales hm (lowerRatio_mem hm ha hb hb0).2
-    (lowerRatio_mem hm hb ha ha0).2
+  have h₁ := norm_sub_le_of_scales hm (lowerRatio_mem_of_salient hm.salient hb ha ha0).2
+    (lowerRatio_mem_of_salient hm.salient ha hb hb0).2
+  have h₂ := norm_sub_le_of_scales hm (lowerRatio_mem_of_salient hm.salient ha hb hb0).2
+    (lowerRatio_mem_of_salient hm.salient hb ha ha0).2
   rw [norm_sub_rev b a] at h₂
   simp only [abs_of_nonneg (sub_nonneg.mpr hν), abs_of_nonneg (sub_nonneg.mpr hμ)] at h₁ h₂
   linarith
@@ -255,8 +245,8 @@ theorem norm_sub_le_lowerRatio_sqrt (ha : a ∈ C) (hb : b ∈ C)
     ‖a - b‖ ≤ 3 * ((‖a‖ + ‖b‖) / 2 -
       Real.sqrt (C.lowerRatio b a * ‖a‖ * (C.lowerRatio a b * ‖b‖))) := by
   have h := norm_sub_le_lowerRatio_average hm ha hb ha0 hb0 hν hμ
-  have hx := mul_nonneg (lowerRatio_mem hm hb ha ha0).1 (norm_nonneg a)
-  have hy := mul_nonneg (lowerRatio_mem hm ha hb hb0).1 (norm_nonneg b)
+  have hx := mul_nonneg (lowerRatio_mem_of_salient hm.salient hb ha ha0).1 (norm_nonneg a)
+  have hy := mul_nonneg (lowerRatio_mem_of_salient hm.salient ha hb hb0).1 (norm_nonneg b)
   have hs := Real.sq_sqrt (mul_nonneg hx hy)
   have hp := Real.sqrt_nonneg (C.lowerRatio b a * ‖a‖ * (C.lowerRatio a b * ‖b‖))
   have hd := sq_nonneg (C.lowerRatio b a * ‖a‖ - C.lowerRatio a b * ‖b‖)
@@ -291,15 +281,10 @@ theorem lowerRatio_le_map {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 /-- Lower cone ratios are bounded by the ratio of norms. -/
 lemma lowerRatio_le_norm_div (ha : a ∈ C) (hb : b ∈ C) (hb0 : b ≠ 0) :
     C.lowerRatio a b ≤ ‖a‖ / ‖b‖ := by
-  obtain ⟨hr, hmem⟩ := lowerRatio_mem hm ha hb hb0
+  obtain ⟨hr, hmem⟩ := lowerRatio_mem_of_salient hm.salient ha hb hb0
   have h := hm (C.smul_mem hb hr) hmem
   simp only [add_sub_cancel, norm_smul, Real.norm_eq_abs, abs_of_nonneg hr] at h
   exact (le_div_iff₀ (norm_pos_iff.mpr hb0)).mpr h
-
-/-- The product of the two lower ratios lies below one. -/
-lemma lowerRatio_mul_le_one (ha : a ∈ C) (hb : b ∈ C)
-    (ha0 : a ≠ 0) (hb0 : b ≠ 0) : C.lowerRatio a b * C.lowerRatio b a ≤ 1 :=
-  lowerRatio_mul_le_one_of_salient hm.salient ha hb ha0 hb0
 
 /-- Positive linear maps cannot increase the finite logarithmic projective distance.
 No strict positivity of the vectors, or finite-dimensionality of either space,

@@ -24,3 +24,22 @@ constructions.
   types are allowed; trace one is then impossible. These objects do not
   themselves specify a minimizing tuple, ordered regional product,
   entropy-tail bound, or tensor-network approximation.
+
+## Translation along a circle
+
+- **Declarations:** `ManyBody.IsCircleTranslation`, `ManyBody.circleSlice`,
+  `ManyBody.circleStrip` and `ManyBody.circleHalf` in
+  `QICLean/ManyBody/Sites/CircleCoordinate.lean`; `ManyBody.layerCharge` in
+  `QICLean/ManyBody/ChargeTransport/CircleLayer.lean`.
+- **Meaning:** A function π from the sites of a graph to ℤ_L that changes by at
+  most one along an edge, and a permutation s of the sites that moves each site
+  by at most one step with π(s x) = π(x) + 1. Slices, strips and half circles
+  are the preimages under π of points and arcs.
+- **Source:** arXiv:2001.06458, Section `sec: flsm`, for the product of a circle
+  with a graph.
+- **Examples:** `ManyBody.isCircleTranslation_boxProd` for the product of a circle
+  with any graph; `ManyBody.isCircleTranslation_torusShift` for the torus ℤ_L^d
+  in each direction.
+- **Boundaries:** The permutation s need not be a graph automorphism. The number
+  of sites is not bounded in terms of L; the theorems on charge transport assume
+  a polynomial bound separately.
