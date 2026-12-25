@@ -10,7 +10,7 @@ public import Mathlib.Topology.Order.OrderClosed
 public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Analysis.TraceNorm.TraceNormAbs
 import QICLean.Analysis.Isometry.FramePerturbation
-import QICLean.Analysis.TraceInequality.TraceMulBound
+import QICLean.Analysis.Order.DensityMatrix
 
 /-!
 # Contraction duality and triangle inequality for the trace norm
