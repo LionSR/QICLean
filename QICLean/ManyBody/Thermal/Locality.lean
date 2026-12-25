@@ -137,7 +137,7 @@ theorem trace_truncated_sub_eq_integral (Φ : Interaction X T) (hΦ : ∀ k, (Φ
         simp only [hK, mem_union, mem_filter, mem_univ, true_and]
         have : k ∈ crossingTerms T B → ¬ T k ⊆ B := fun h hs ↦ notMem_crossingTerms_of_subset hs h
         tauto
-      rw [hun, partialHamiltonian, sum_union]
+      rw [hun, LocalInteraction.partialHamiltonian, sum_union]
       · rfl
       · exact Finset.disjoint_left.2 fun k hk hk' ↦ (mem_filter.1 hk').2.2 hk
     rw [← h1, h2]
@@ -204,7 +204,7 @@ theorem norm_trace_gibbsState_sub_truncated_le_of_covariance_le (Φ : Interactio
       rw [LocalInteraction.hamiltonian, sum_congr rfl fun k _ ↦ this k, sum_sub_distrib,
         ← sum_filter, filter_mem_eq_inter, univ_inter, ← smul_sum]
       rfl
-    rw [← hΨ, partialHamiltonian, generalizedCovariance_sum_left]
+    rw [← hΨ, LocalInteraction.partialHamiltonian, generalizedCovariance_sum_left]
     refine (norm_sum_le _ _).trans ((sum_le_card_nsmul _ _ C fun k hk ↦
       hC Ψ hΨh hΨJ (fun k ↦ ?_) τ hτ.1.le hτ.2 k hk).trans_eq (nsmul_eq_mul _ _))
     dsimp only [Ψ]

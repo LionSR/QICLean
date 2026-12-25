@@ -212,9 +212,9 @@ theorem BondInteraction.norm_exp_conjugation_shift_le_two {L q c : ℕ}
   classical
   intro H
   have hH : H = ∑ i ∈ I, (Φ.restrict (· ∈ I)).term i :=
-    (Interaction.partialHamiltonian_restrict_of_forall fun _ hi ↦ hi).symm
+    (LocalInteraction.partialHamiltonian_restrict_of_forall fun _ hi ↦ hi).symm
   rw [hH]
-  exact (Φ.restrict (· ∈ I)).norm_exp_conjugation_shift_le_two I (k := 2) (g := 2)
+  exact Interaction.norm_exp_conjugation_shift_le_two (Φ.restrict (· ∈ I)) I (k := 2) (g := 2)
     (fun i ↦ by by_cases hi : i ∈ I <;> simp [hi, h0])
     (fun i ↦ by by_cases hi : i ∈ I <;> simp [hi, h1])
     (fun i ↦ by simpa using card_interval_le (L := L) i.val (i.val + 2))

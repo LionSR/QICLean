@@ -114,21 +114,24 @@ or the local dimensions.
 
 \begin{definition}[Partial Hamiltonians]
     \label{def:dynamics_partial_hamiltonian}
-    \lean{ManyBody.Interaction.partialHamiltonian}
+    \lean{ManyBody.LocalInteraction.partialHamiltonian}
     \leanok
     \uses{def:dynamics_interaction}
     For an interaction $\Phi=(h_i)_{i\in I}$ and a finite set $s\subseteq I$ of indices,
-    the partial Hamiltonian of $s$ is $H_s=\sum_{i\in s}h_i$~\cite{Hastings2007AreaLaw}.
+    the partial Hamiltonian of $s$ is $H_s=\sum_{i\in s}h_i$~\cite{Hastings2007AreaLaw}. This
+    definition, the real multiples and the restrictions below are used for the interactions of any
+    net of matrix algebras, such as the even algebras of lattice fermions.
 \end{definition}
 
 \begin{lemma}[Partial Hamiltonians]
     \label{lem:dynamics_partial_hamiltonian}
-    \lean{ManyBody.Interaction.partialHamiltonian_empty,
-        ManyBody.Interaction.partialHamiltonian_univ,
-        ManyBody.Interaction.partialHamiltonian_filter_add_filter_not,
+    \lean{ManyBody.LocalInteraction.partialHamiltonian_empty,
+        ManyBody.LocalInteraction.partialHamiltonian_univ,
+        ManyBody.LocalInteraction.partialHamiltonian_filter_add_filter_not,
+        ManyBody.LocalInteraction.partialHamiltonian_mem,
         ManyBody.Interaction.partialHamiltonian_mem_supportedOperators,
-        ManyBody.Interaction.isHermitian_partialHamiltonian,
-        ManyBody.Interaction.norm_partialHamiltonian_le}
+        ManyBody.LocalInteraction.isHermitian_partialHamiltonian,
+        ManyBody.LocalInteraction.norm_partialHamiltonian_le}
     \leanok
     \uses{def:dynamics_partial_hamiltonian, def:sites_supported}
     $H_\varnothing=0$, $H_I=H_\Phi$ for finite $I$, and $H_\Phi$ is the sum of the
@@ -145,7 +148,7 @@ or the local dimensions.
 
 \begin{definition}[Real multiples of an interaction]
     \label{def:dynamics_interaction_smul}
-    \lean{ManyBody.Interaction.smul_term}
+    \lean{ManyBody.LocalInteraction.smul_term}
     \leanok
     \uses{def:dynamics_interaction}
     For a real number $c$, the interaction $c\Phi=(ch_i)_{i\in I}$ has the supports of
@@ -154,8 +157,9 @@ or the local dimensions.
 
 \begin{lemma}[Real multiples of an interaction]
     \label{lem:dynamics_interaction_smul}
-    \lean{ManyBody.Interaction.hamiltonian_smul, ManyBody.Interaction.isHermitian_smul_term,
-        ManyBody.Interaction.norm_smul_term}
+    \lean{ManyBody.LocalInteraction.hamiltonian_smul,
+        ManyBody.LocalInteraction.isHermitian_smul_term,
+        ManyBody.LocalInteraction.norm_smul_term}
     \leanok
     \uses{def:dynamics_interaction_smul}
     $H_{c\Phi}=cH_\Phi$; the term $ch_i$ is Hermitian when $h_i$ is, and
@@ -393,8 +397,9 @@ or the local dimensions.
 
 \begin{definition}[Restriction to a set of indices]
     \label{def:dynamics_interaction_restrict}
-    \lean{ManyBody.Interaction.restrict, ManyBody.Interaction.restrict_term,
-        ManyBody.Interaction.restrict_term_of_pos, ManyBody.Interaction.restrict_term_of_neg}
+    \lean{ManyBody.LocalInteraction.restrict, ManyBody.LocalInteraction.restrict_term,
+        ManyBody.LocalInteraction.restrict_term_of_pos,
+        ManyBody.LocalInteraction.restrict_term_of_neg}
     \leanok
     \uses{def:dynamics_interaction_map_term}
     For a property $P$ of the indices, the restriction of $\Phi$ to $P$ is the termwise map
@@ -403,14 +408,15 @@ or the local dimensions.
 
 \begin{lemma}[Restriction to a set of indices]
     \label{lem:dynamics_interaction_restrict}
-    \lean{ManyBody.Interaction.forall_restrict_term,
-        ManyBody.Interaction.partialHamiltonian_restrict,
-        ManyBody.Interaction.hamiltonian_restrict,
-        ManyBody.Interaction.partialHamiltonian_restrict_of_forall,
-        ManyBody.Interaction.partialHamiltonian_restrict_eq_zero,
-        ManyBody.Interaction.isHermitian_restrict_term,
-        ManyBody.Interaction.restrict_term_nonneg, ManyBody.Interaction.restrict_term_le_one,
-        ManyBody.Interaction.norm_restrict_term_le}
+    \lean{ManyBody.LocalInteraction.forall_restrict_term,
+        ManyBody.LocalInteraction.partialHamiltonian_restrict,
+        ManyBody.LocalInteraction.hamiltonian_restrict,
+        ManyBody.LocalInteraction.partialHamiltonian_restrict_of_forall,
+        ManyBody.LocalInteraction.partialHamiltonian_restrict_eq_zero,
+        ManyBody.LocalInteraction.isHermitian_restrict_term,
+        ManyBody.LocalInteraction.restrict_term_nonneg,
+        ManyBody.LocalInteraction.restrict_term_le_one,
+        ManyBody.LocalInteraction.norm_restrict_term_le}
     \leanok
     \uses{def:dynamics_interaction_restrict, def:dynamics_partial_hamiltonian}
     The partial Hamiltonian of the restriction over a finite set $s$ of indices is the

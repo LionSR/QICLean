@@ -95,7 +95,7 @@ private theorem isHermitian_smul_sitePart (hΨ : ∀ k, (Ψ.term k).IsHermitian)
 private theorem hamiltonian_append_smul {ι : Type*} [Fintype ι] {T : ι → Finset V}
     (Φ : Interaction X T) (s : ℝ) :
     (Φ.append (s • Ψ)).hamiltonian = Φ.hamiltonian + (s : ℂ) • Ψ.hamiltonian := by
-  rw [Interaction.hamiltonian_append, Interaction.hamiltonian_smul,
+  rw [Interaction.hamiltonian_append, LocalInteraction.hamiltonian_smul,
     RCLike.real_smul_eq_coe_smul (K := ℂ)]
   rfl
 
@@ -204,9 +204,9 @@ private theorem exists_norm_filtered_sitePart_sub_le {p : ℕ} (hp : 1 ≤ p) {�
     rw [abs_of_nonneg (mul_nonneg hs.1 hs₀.1)]
     exact (mul_le_of_le_one_left hs₀.1 hs.2).trans hs₀.2
   have hloc (r : Fin N) (l : ℕ) := hgen G Φ hΦ hΦh N ((s * s₀) • Ψ)
-    (fun k ↦ Interaction.isHermitian_smul_term _ (hΨh k))
+    (fun k ↦ LocalInteraction.isHermitian_smul_term _ (hΨh k))
     (fun k ↦ by
-      rw [Interaction.norm_smul_term]
+      rw [LocalInteraction.norm_smul_term]
       exact (mul_le_of_le_one_left (norm_nonneg _) hss).trans
         ((hΨ k).trans (mul_le_of_le_one_left (hf0 _) hJ1)))
     (graphBall G u r) ((s₀ : ℂ) • Ψ.term (u, r))

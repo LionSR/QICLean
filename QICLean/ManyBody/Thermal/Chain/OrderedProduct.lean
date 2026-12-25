@@ -249,7 +249,7 @@ theorem exists_ordered_product_gibbsState (β : ℝ) {J : ℝ} (hJ0 : 0 ≤ J) (
   have hH := Ψ.isHermitian_hamiltonian hΨ
   let pos : Fin L → ℕ := fun x ↦ x.val / r'
   obtain ⟨Q, hQ, hprod⟩ := exists_ordered_product_halfExp (Φ := (2 * β) • Ψ) (pos := pos) (J := J')
-    (fun k ↦ isHermitian_smul_term _ (hΨ k))
+    (fun k ↦ LocalInteraction.isHermitian_smul_term _ (hΨ k))
     (fun k x hx y hy ↦ div_le_div_add_one hr' ((hT k y hy x hx).trans (by omega)))
     (fun j ↦ by convert Ψ.sum_norm_smul_block_le hr' (2 * β) hJ0 hJ j)
     (N := N) (by omega) (Real.exp_pos (-1)) (Real.exp_le_one_iff.2 (by norm_num))
@@ -268,7 +268,8 @@ theorem exists_ordered_product_gibbsState (β : ℝ) {J : ℝ} (hJ0 : 0 ≤ J) (
     have h4 : 0 ≤ L * a := by positivity
     nlinarith
   have hhalf : halfExp ((2 * β) • Ψ).hamiltonian = NormedSpace.exp (-β • Ψ.hamiltonian) := by
-    rw [hamiltonian_smul, halfExp, ← Complex.coe_smul, smul_smul, neg_smul, ← Complex.coe_smul β]
+    rw [LocalInteraction.hamiltonian_smul, halfExp, ← Complex.coe_smul, smul_smul, neg_smul,
+      ← Complex.coe_smul β]
     congr 3
     push_cast
     ring

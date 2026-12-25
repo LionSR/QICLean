@@ -653,7 +653,7 @@ theorem optimalFreeEnergy_sub_medFreeEnergy_le_crossing [∀ v, Nonempty (X v)]
   have hE : regionExpect (A ∪ B) ω_AB H_L + regionExpect (B ∪ C) ω_BC H_R = ∑ i, e i := by
     have hHR_eq : H_R = Φ.partialHamiltonian (Finset.univ.filter fun i ↦ ¬ S i ⊆ A ∪ B) := by
       rw [hHR, hHL, ← Φ.partialHamiltonian_filter_add_filter_not (fun i ↦ S i ⊆ A ∪ B)]; abel
-    simp only [hHL, hHR_eq, Interaction.partialHamiltonian, e, Finset.sum_ite, regionExpect,
+    simp only [hHL, hHR_eq, LocalInteraction.partialHamiltonian, e, Finset.sum_ite, regionExpect,
       Matrix.trace_sum, Finset.mul_sum, Complex.re_sum]
   have h := optimalFreeEnergy_le_add_crossing hpart Φ hH hβ hcons e
     (fun i hi ↦ ite_eq_left (hi.trans Finset.subset_union_left))
@@ -743,7 +743,7 @@ theorem optimalFreeEnergy_sub_optimalMedFreeEnergy_eq_zero_of_beta_mul_zero [∀
     · exact h0
     · have hH0 : Φ.hamiltonian = 0 := Finset.sum_eq_zero fun i _ ↦ hΦ i
       have hL0 : H_L = 0 := by
-        rw [hHL, Interaction.partialHamiltonian]; exact Finset.sum_eq_zero fun i _ ↦ hΦ i
+        rw [hHL, LocalInteraction.partialHamiltonian]; exact Finset.sum_eq_zero fun i _ ↦ hΦ i
       have hR0 : H_R = 0 := by rw [hHR, hH0, hL0, sub_self]
       rw [show optimalFreeEnergy β Φ.hamiltonian = optimalFreeEnergy 0 Φ.hamiltonian by
             simp [optimalFreeEnergy, freeEnergy, hH0],

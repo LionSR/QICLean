@@ -91,7 +91,8 @@ theorem exists_norm_gibbs_covariance_chain_le (β : ℝ) {J : ℝ} (hJ0 : 0 ≤ 
   have hH := Ψ.isHermitian_hamiltonian hΨ
   let pos : Fin L → ℕ := fun x ↦ x.val / r'
   have hlay : (β • Ψ).IsLayered pos (|β| * (r' * J)) (max q 1 ^ r') := by
-    refine ⟨fun k ↦ isHermitian_smul_term _ (hΨ k), fun k x hx y hy ↦ ?_, fun j ↦ ?_, fun j ↦ ?_⟩
+    refine ⟨fun k ↦ LocalInteraction.isHermitian_smul_term _ (hΨ k), fun k x hx y hy ↦ ?_,
+      fun j ↦ ?_, fun j ↦ ?_⟩
     · exact div_le_div_add_one hr' ((hT k y hy x hx).trans (by omega))
     · convert Ψ.sum_norm_smul_block_le hr' β hJ0 hJ j
     · calc _ ≤ ∏ x with pos x = j, max q 1 :=
@@ -138,7 +139,7 @@ theorem exists_norm_gibbs_covariance_chain_le (β : ℝ) {J : ℝ} (hJ0 : 0 ≤ 
       supportedOperators_mono (fun x hx ↦ mem_fromRegion.2
         (Nat.div_le_div_right (mem_interval.1 hx).1)) hB
     have h1 := hmain hlay a' b' hab A hA' B hB'
-    rw [hamiltonian_smul] at h1
+    rw [LocalInteraction.hamiltonian_smul] at h1
     have hZ : 0 < (NormedSpace.exp (-(β • Ψ.hamiltonian))).trace.re :=
       (Complex.lt_def.1 (hH.smul (IsSelfAdjoint.all β)).neg.posDef_exp.trace_pos).1
     rw [gibbs_covariance_eq β hH, norm_div, norm_pow, Complex.norm_real,
