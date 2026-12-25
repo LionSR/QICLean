@@ -20,7 +20,7 @@ For every $a\geq0$,
  \operatorname{Re}\operatorname{Tr}\bigl(\rho_G e^{a(D_C+D_R-G)}\bigr)
  \leq\operatorname{Re}\operatorname{Tr}\bigl(\rho_G e^{a(D_C+D_R)}\bigr).
 \end{align*}
-The vector $u$ need not be symmetric or normalized. This is the
+This is the
 physical spectral restriction used in
 \cite[Section~8, lines~501--555]{OpenAI2026AreaLaw}.
 \end{theorem}
@@ -48,15 +48,13 @@ If $a\geq0$ and $2a\leq1$, then
  \leq
  \frac{(m+1)^{(d_Qd_C)^2}+(m+1)^{(d_Vd_R)^2}}{2}\,\|w\|^2.
 \end{align*}
-The component $w$ may vanish. No normalization of $u$ or $w$ is
-required, and the conclusion includes $m=0$. This is the rough
+This is the rough
 good-copy moment estimate in
 \cite[Section~8, lines~520--555]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}
 \leanok
 \uses{thm:replica_good_physical_exponential_removal,thm:replica_good_configuration_merge_moment_bound}
-Remove the physical deficit by the preceding theorem, and apply the
-two-merge moment estimate to the same good-copy density.
-Its mass is the squared norm of the same component $w$.
+Theorems~\ref{thm:replica_good_physical_exponential_removal}
+and~\ref{thm:replica_good_configuration_merge_moment_bound}.
 \end{proof}

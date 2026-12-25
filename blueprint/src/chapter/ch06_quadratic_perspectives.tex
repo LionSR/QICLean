@@ -13,7 +13,6 @@
         \left(\sum_i w_iL_i\right)
         \leq \sum_i w_iL_i^\dagger R_i^{-1}L_i.
     \]
-    There is no normalization condition on the weights.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -37,9 +36,7 @@
     More generally, if $h$ is an affine rectangular-matrix-valued map on $D$,
     then $R\mapsto h(R)^\dagger g(R)^{-1}h(R)$ is operator convex.
     For Hermitian $L$ this is the quadratic case of the perspective in
-    \cite[Theorem~5.14]{Wolf2012Quantum}. The assertion here concerns this
-    quadratic case; the theorem for a general operator convex function is
-    a separate result.
+    \cite[Theorem~5.14]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -74,7 +71,6 @@
     condition is insufficient; positivity and invertibility restore the
     preceding perspective theorem
     \cite{gap:wolf_ch5_quadratic_perspective_domain}.
-    Singular denominators with negative powers are not included.
 \end{corollary}
 
 \begin{proof}\leanok
@@ -100,23 +96,16 @@
     \leanok
     For complex square matrices $A,B,K$ of the same size, put
     $v_K=\sum_{i,j}K_{ij}\lvert i\rangle\otimes\lvert j\rangle$. Then
-    \[
-        \langle v_K,(A\otimes B)v_K\rangle
-        =\tr(K^\dagger A K B^T).
-    \]
-    This is \cite[Equation~(5.48)]{Wolf2012Quantum}. No positivity assumption
-    is needed for the identity.
+    \begin{tnmath}
+        \[ \langle v_K,(A\otimes B)v_K\rangle = \tn{ \cap & \\ K^\dagger & | \\ A & B \\ K & | \\ \cup & }
+        = \tn[trace]{ K^\dagger : matrix & A : matrix & K : matrix & B^T } = \tr(K^\dagger A K B^T). \]
+    \end{tnmath}
+    This is \cite[Equation~(5.48)]{Wolf2012Quantum}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Expand the quadratic form in the product basis. Its summands are
-    $\overline{K_{ij}}A_{ik}B_{jl}K_{kl}$, which also give the trace on the right.
-    The vector $v_K$ is $K$ applied to one half of $\sum_j\lvert j\rangle\otimes\lvert j\rangle$, and moving $B$ around the
-    loop transposes it:
-    \begin{tnmath}
-        \[ \tn{ \cap & \\ K^\dagger & | \\ A & B \\ K & | \\ \cup & }
-        = \tn[trace]{ K^\dagger : matrix & A : matrix & K : matrix & B^T }\,. \]
-    \end{tnmath}
+    $v_K$ is $K$ applied to one half of $\sum_j\lvert j\rangle\otimes\lvert j\rangle$,
+    and moving $B$ around the loop transposes it.
 \end{proof}
 
 \begin{theorem}[Joint convexity of two tensor powers]

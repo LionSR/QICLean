@@ -31,15 +31,8 @@
 \end{theorem}
 \begin{proof}
     \leanok
-    Continuity gives a minimizer on the nonempty compact unit sphere.
-    For nonzero $x$, normalize the input and rescale:
-    \begin{align}
-        \lVert Ax\rVert
-          &= \lVert x\rVert\,\left\lVert A\frac{x}{\lVert x\rVert}\right\rVert
-           \ge g(A)\lVert x\rVert.
-    \end{align}
-    At zero the inequality is equality. Evaluate any competing lower bound
-    at a unit minimizer.
+    Continuity gives a minimizer on the nonempty compact unit sphere, and
+    $\lVert Ax\rVert$ scales with $\lVert x\rVert$.
 \end{proof}
 
 \begin{corollary}[Positive gain and injectivity]
@@ -47,17 +40,12 @@
     \lean{Matrix.l2MinGain_pos_iff_injective}
     \leanok
     A rectangular matrix with a nonzero input space is injective exactly
-    when its minimum gain is positive. Unlike the smallest \emph{nonzero}
-    singular value, the gain vanishes for a noninjective map.
+    when its minimum gain is positive.
 \end{corollary}
 \begin{proof}
     \leanok
     \uses{thm:rectangular_l2_min_gain_attainment}
-    When $g(A)>0$ the lower bound gives
-    \begin{align}
-        x\in\ker A &\implies 0=\lVert Ax\rVert\ge g(A)\lVert x\rVert
-                     \implies x=0.
-    \end{align}
+    If $g(A)>0$ and $Ax=0$, then $0\ge g(A)\lVert x\rVert$ gives $x=0$.
     If $A$ is injective, its unit minimizer cannot have zero output.
 \end{proof}
 
@@ -67,19 +55,15 @@
     \leanok
     For every rectangular $A$, $\lVert Ax\rVert\le\lVert A\rVert_\infty\lVert x\rVert$.
     For matrices $A,B$ with compatible inputs $x,y$,
-    $(A\otimes B)(x\otimes y)=Ax\otimes By$.
+    \begin{tnmath}
+        \begin{equation} (A\otimes B)(x\otimes y) = \tn{ A & B \\ x & y } = Ax\otimes By . \label{eq:kronecker_action_product_vector} \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{lem:kronecker_vectors}
-    The first bound is the defining bound for the operator norm. For the
-    second identity, evaluate the product at the output pair $(i,j)$:
-    \begin{align}
-        ((A\otimes B)(x\otimes y))_{i,j}
-          &= \sum_{a,b} A_{ia}B_{jb}x_a y_b \\
-          &= \left(\sum_a A_{ia}x_a\right)\left(\sum_b B_{jb}y_b\right)
-           = (Ax)_i(By)_j .
-    \end{align}
+    The first bound defines the operator norm, and the second is
+    $\sum_{a,b} A_{ia}B_{jb}x_a y_b=(Ax)_i(By)_j$.
 \end{proof}
 
 \begin{lemma}[Stability of minimum gain]
@@ -87,7 +71,7 @@
     \lean{Matrix.abs_l2MinGain_sub_le}
     \leanok
     Matrices $A,B$ of the same size satisfy
-    $|g(A)-g(B)|\le\lVert A-B\rVert_\infty$, including in zero input dimension.
+    $|g(A)-g(B)|\le\lVert A-B\rVert_\infty$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -143,11 +127,7 @@
     \uses{def:rectangular_l2_min_gain, thm:rectangular_l2_min_gain_attainment,
       lem:kronecker_action_lower_gain, lem:kronecker_vectors, lem:rectangular_action_on_vectors}
     The lower bound on arbitrary inputs gives one inequality. For the other,
-    choose unit minimizers $x,y$ and use
-    $(A\otimes B)(x\otimes y)=Ax\otimes By$, that is
-    \begin{tnmath}
-        \[ (A\otimes B)(x\otimes y) = \tn{ A & B \\ x & y }\,, \]
-    \end{tnmath}
+    choose unit minimizers $x,y$ and use (\ref{eq:kronecker_action_product_vector})
     with $\lVert Ax\otimes By\rVert=\lVert Ax\rVert\lVert By\rVert$.
     If an input space is zero, the product input is zero and both sides of
     the gain formula vanish by convention.
@@ -165,8 +145,8 @@
     \leanok
     \uses{thm:rectangular_l2_min_gain_attainment, thm:rectangular_kronecker_min_gain,
       lem:matrix_euclidean_action}
-    The identity preserves the norm of every input, so it has gain one
-    by unit attainment. Multiplicativity gives both equalities.
+    The identity preserves norms, so it has gain one. Apply
+    Theorem~\ref{thm:rectangular_kronecker_min_gain}.
 \end{proof}
 
 \begin{corollary}[Injectivity of rectangular tensor products]
@@ -180,6 +160,6 @@
     \leanok
     \uses{cor:rectangular_l2_min_gain_pos_injective, thm:rectangular_kronecker_min_gain,
       thm:rectangular_l2_min_gain_attainment}
-    The gains are nonnegative, so their product is positive exactly
-    when each is positive. Apply the injectivity criterion.
+    The gains are nonnegative, so $g(A)g(B)>0$ exactly when both are positive. Apply
+    Corollary~\ref{cor:rectangular_l2_min_gain_pos_injective}.
 \end{proof}

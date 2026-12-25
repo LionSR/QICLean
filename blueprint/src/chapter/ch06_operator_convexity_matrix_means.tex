@@ -4,17 +4,10 @@
     \tndeclare{J,J^*}{matrix, yellow}
 \end{tntensors}
 
-This section follows the first part of the transport section of
-\cite{OpenAI2026AreaLaw} (Section~7, Lemma~7.1). For positive definite
-matrices $A,B$ and a real parameter $p$, the weighted geometric mean is the
-operation of Kubo and Ando~\cite{KuboAndo1980Means}
-\begin{align}
-    A\#_p B = A^{1/2}\bigl(A^{-1/2}BA^{-1/2}\bigr)^p A^{1/2}.
-    \notag
-\end{align}
-Finite binary trees of such means carry perturbations from the leaves to the
-root. Only positive definite inputs occur; the mean is never evaluated on
-singular matrices.
+Finite binary trees of the geometric means of Kubo and
+Ando~\cite{KuboAndo1980Means} carry perturbations from the leaves to the root, as in
+the first part of the transport section of
+\cite{OpenAI2026AreaLaw} (Section~7, Lemma~7.1).
 
 \begin{definition}[Weighted geometric mean]\label{def:weighted_geometric_mean}
     \lean{Matrix.geomMean}
@@ -68,13 +61,6 @@ singular matrices.
     commuting positive definite matrices is the product of the powers.
 \end{proof}
 
-A weighted binary tree is a finite rooted binary tree with a parameter
-$p\in[0,1]$ at each internal vertex, whose two outgoing edges have weights
-$1-p$ and $p$. Its leaves carry labels $j$, and the terminal weight $w_j$ of a
-label is the sum, over the leaves carrying it, of the products of edge weights
-along the root-to-leaf paths. Assigning positive definite matrices $A_j$ to the
-labels and evaluating each internal vertex by $\#_p$ defines the root $M$. The
-tree is part of the data; no associativity of matrix means is used.
 
 \begin{definition}[Weighted binary tree of means]\label{def:mean_tree}
     \lean{Matrix.MeanTree, Matrix.MeanTree.eval, Matrix.MeanTree.weight}
@@ -84,7 +70,9 @@ tree is part of the data; no associativity of matrix means is used.
     vertex with a parameter $p\in[0,1]$ and two subtrees. Its root on inputs
     $(A_j)$ is $A_j$ at a leaf and $M_l\#_pM_r$ at an internal vertex with
     subtree roots $M_l$, $M_r$. The terminal weights are $\delta_j$ at a leaf
-    and $(1-p)w^{(l)}+p\,w^{(r)}$ at an internal vertex. For example, the tree
+    and $(1-p)w^{(l)}+p\,w^{(r)}$ at an internal vertex: the two edges at a vertex
+    have weights $1-p$ and $p$, and $w_j$ sums the products of the edge weights over
+    the paths from the root to the leaves with label $j$. For example, the tree
     \begin{tnmath}
         \[ \tree{ ((A_1 A_2)_{p:left} A_3)_q } \]
     \end{tnmath}
@@ -169,16 +157,13 @@ whenever $g\ne h$. Then
  \log(A_0\cdots A_{G-1})=\sum_{g=0}^{G-1}\log A_g.
  \notag
 \end{align}
-The empty product is the identity and the empty sum is zero; repeated
-operator values are allowed. This is the logarithmic identity used to
+This is the logarithmic identity used to
 separate commuting bands in \cite[Sections~7 and~8]{OpenAI2026AreaLaw}.
 \end{theorem}
 
 \begin{proof}\leanok
-Induct on $G$. The empty case is $\log I=0$. For the induction step,
-$B=A_1\cdots A_{G-1}$ is positive definite and commutes with $A_0$.
-The functional-calculus identity $\log(A_0B)=\log A_0+\log B$ and the
-induction hypothesis give the result.
+Induct on $G$: $B=A_1\cdots A_{G-1}$ is positive definite and commutes with $A_0$,
+so $\log(A_0B)=\log A_0+\log B$.
 \end{proof}
 
 \begin{theorem}[Logarithmic bounds after adding a floor]
@@ -227,8 +212,7 @@ Then
  0\le\ell-\log b&\le\max\{0,U-\log b\}+\log(3/2).
  \notag
 \end{align}
-The constants are independent of the tree and its terminal probabilities.
-Zero weights and repeated leaf labels are allowed. These are the uniform
+These are the uniform
 scalar estimates preceding the logarithmic lower comparison in
 \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{theorem}
@@ -424,8 +408,7 @@ semidefinite matrices.
 Throughout this subsection, the matrices act on finite-dimensional complex
 Hilbert spaces $\mathcal H_1$ and $\mathcal H_2$, and
 $J:\mathcal H_2\to\mathcal H_1$ is an arbitrary linear map. Its adjoint is
-denoted by $J^*$. No injectivity, surjectivity or isometry assumption is imposed.
-The identities concern the geometric means and derivative maps used in
+denoted by $J^*$. The identities concern the geometric means and derivative maps used in
 \cite[Section~7]{OpenAI2026AreaLaw}.
 
 \begin{theorem}[Adjoints and sandwiches of Hermitian intertwiners]
@@ -435,18 +418,12 @@ The identities concern the geometric means and derivative maps used in
 \leanok
 Let $L_1$ and $L_2$ be Hermitian and satisfy $L_1J=JL_2$.
 Then $L_2J^*=J^*L_1$, and for every matrix $H$ on $\mathcal H_2$,
-\begin{align}
- L_1(JHJ^*)L_1&=J(L_2HL_2)J^*.
- \label{eq:mean_intertwiner_sandwich}
-\end{align}
+\begin{tnmath}
+\begin{equation} \tn{ L_1 & J & H & J^* & L_1 } = \tn{ J & L_2 & H & L_2 & J^* }\,. \label{eq:mean_intertwiner_sandwich} \end{equation}
+\end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
-Taking adjoints gives the first identity. Substitute $L_1J=JL_2$ and
-$J^*L_1=L_2J^*$ into the left side of
-(\ref{eq:mean_intertwiner_sandwich}):
-\begin{tnmath}
-    \[ \tn{ L_1 & J & H & J^* & L_1 } = \tn{ J & L_2 & H & L_2 & J^* }\,. \]
-\end{tnmath}
+$J^*L_1=L_2J^*$ is the adjoint of $L_1J=JL_2$. Move both $L_1$ inwards.
 \end{proof}
 
 \begin{theorem}[Real powers along an intertwiner]
@@ -487,7 +464,6 @@ $A_1J=JA_2$ and $B_1J=JB_2$. For every real $p$,
 Let $T$ be a fixed weighted binary tree whose vertex weights lie in $[0,1]$.
 If its positive definite inputs $A_j,B_j$ satisfy $A_jJ=JB_j$ for every
 label $j$, and its roots are $M_A=T(A)$ and $M_B=T(B)$, then $M_AJ=JM_B$.
-Repeated labels and zero vertex weights are permitted.
 \end{theorem}
 \begin{proof}\leanok
 \uses{thm:mean_intertwiner_power,thm:mean_tree_properties}
@@ -512,7 +488,6 @@ $X$ on $\mathcal H_1$,
  J^*\mathcal D_p(A)[X]J&=\mathcal D_p(B)[J^*XJ].
  \label{eq:mean_power_derivative_compress}
 \end{align}
-The directions need not be Hermitian.
 \end{theorem}
 \begin{proof}\leanok
 \uses{thm:mean_intertwiner_sandwich,lem:rpow_frechet_derivative}
@@ -545,8 +520,6 @@ $\nu\in\{L,R\}$ and arbitrary matrices $H$ and $X$ on the respective spaces,
    &=\mathcal G_{p,\nu}(A_2,B_2)[J^*XJ].
  \label{eq:mean_vertex_derivative_compress}
 \end{align}
-The same common intertwiner is used for both positive input pairs.
-The directions in the two arguments may be chosen independently.
 \end{theorem}
 \begin{proof}\leanok
 \uses{thm:mean_intertwiner_sandwich,thm:mean_intertwiner_power,
@@ -592,9 +565,7 @@ respective spaces,
  J^*\Phi_j^A(X)J&=\Phi_j^B(J^*XJ).
  \label{eq:mean_leaf_map_compress}
 \end{align}
-Repeated labels are retained in the recursive sums. Zero total label weights
-are permitted, with reciprocal weight interpreted as zero; the normalized
-map of such a label is zero.
+For $w_j=0$ the normalized map is zero.
 \end{theorem}
 \begin{proof}\leanok
 \uses{thm:mean_intertwiner_root,thm:mean_intertwiner_vertex_derivative,
@@ -618,20 +589,15 @@ the trace adjoints obey, for every matrix $\rho$ on $\mathcal H_2$,
    &=J(\Phi_j^B)^\dagger(\rho)J^*.
  \label{eq:mean_leaf_adjoint_embed}
 \end{align}
-Repeated labels and zero total label weights are permitted. This is an
-embedding identity for arbitrary $J$; it does not assert preservation of trace.
 \end{theorem}
 \begin{proof}\leanok
 \uses{thm:mean_intertwiner_leaf_map,lem:weighted_channel_transport_identities}
-Applying $\Phi_j^A$ and then compressing gives the same result as
-compressing first and applying $\Phi_j^B$:
+By (\ref{eq:mean_leaf_map_compress}) the diagram commutes:
 \begin{tnmath}
     \[ \diagram{ X & \Phi_j^A(X) \\ J^*XJ & J^*\Phi_j^A(X)J\,. \\ \Phi_j^A \wire (1,2), (2,2) \\ \wire (1,2), (1,1) \\
     \wire (2,2), (2,1) \\ \Phi_j^B : below \wire (1,1), (2,1) } \]
 \end{tnmath}
-Take trace adjoints, reversing
-the composition order. The trace adjoint of
-$X\mapsto J^*XJ$ is $\rho\mapsto J\rho J^*$.
+Take trace adjoints; that of $X\mapsto J^*XJ$ is $\rho\mapsto J\rho J^*$.
 \end{proof}
 
 \subsection{The hyperbolic-sine Fourier multipliers}
@@ -806,8 +772,6 @@ $y$ in the corresponding Hilbert space, define, for $q\in\{A,B\}$,
  \Sigma_{j,u}^A(Jv)&=J\Sigma_{j,u}^B(v)J^*.
  \label{eq:transport_intertwiner_state}
 \end{align}
-The vector need not be normalized; repeated labels and zero total label weights
-are permitted. No isometry condition on $J$ is required.
 \end{theorem}
 \begin{proof}\leanok
 \uses{thm:mean_intertwiner_root,thm:mean_intertwiner_leaf_adjoint}
@@ -840,10 +804,8 @@ denominator is zero, so the identities include $x=0$.
 \end{theorem}
 \begin{proof}\leanok
 \uses{thm:mean_intertwiner_power}
-Apply real-power intertwining at exponent $-1/4$. When $J^*J=I$, the norm
-of every image $Jy$ equals the norm of $y$, so both normalization scalars
-coincide. Scalar multiplication commutes with $J$, including the zero-scalar
-case.
+Apply real-power intertwining at exponent $-1/4$. When $J^*J=I$, $J$ preserves
+norms.
 \end{proof}
 
 \begin{lemma}[Energy of the filtered vector for one term]\label{lem:transport_energy_block}

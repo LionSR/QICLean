@@ -1,7 +1,7 @@
 \section{The paired merge operators in the good-copy density}
 \label{sec:replica_good_configuration_merge_transport}
 \begin{tntensors}
-    \tndeclare{L}{gate, orange}
+    \tndeclare{\phi}{gate, orange}
     \tndeclare{e^{aD_{QC}},e^{aD_{VR}}}{gate, orange, wide=2}
 \end{tntensors}
 
@@ -18,32 +18,21 @@ $\phi_L,\phi_R,\phi_B$. These are the actions in
 \label{thm:five_factor_pair_middle_label_observable}
 \lean{TensorPower.fiveFactorPairMiddle_labelObservable}
 \leanok
-For every real function $f$ on the irreducible labels, the observables
-of $\{Q\},\{C\},\{Q,C\}$, expressed in the coordinates $e$, are
-respectively
-\begin{align*}
- L_{\phi_L^{QC}}(f)\otimes I_{VR}\otimes I_Y,\quad
- L_{\phi_R^{QC}}(f)\otimes I_{VR}\otimes I_Y,\quad
- L_{\phi_B^{QC}}(f)\otimes I_{VR}\otimes I_Y.
-\end{align*}
-Those of $\{V\},\{R\},\{V,R\}$ are respectively
-\begin{align*}
- I_{QC}\otimes L_{\phi_L^{VR}}(f)\otimes I_Y,\quad
- I_{QC}\otimes L_{\phi_R^{VR}}(f)\otimes I_Y,\quad
- I_{QC}\otimes L_{\phi_B^{VR}}(f)\otimes I_Y.
-\end{align*}
-All spaces in these formulas comprise the same $m$ good copies.
+For every real function $f$ on the irreducible labels, the observables $L_S(f)$ are
+in the coordinates $e$, with one line for the $m$ good copies of each factor,
+\begin{tnmath}
+\begin{gather*}
+ \{Q\}:\ \tn{ \phi_L^{QC} & | & | & | & | } \qquad \{C\}:\ \tn{ | & \phi_R^{QC} & | & | & | } \qquad \{Q,C\}:\ \tn{ \phi_B^{QC} : wide=2 & & | & | & | } \\
+ \{V\}:\ \tn{ | & | & \phi_L^{VR} & | & | } \qquad \{R\}:\ \tn{ | & | & | & \phi_R^{VR} & | } \qquad \{V,R\}:\ \tn{ | & | & \phi_B^{VR} : wide=2 & & | }
+\end{gather*}
+\end{tnmath}
+where the lines are $Q,C,V,R,Y$ and the box $\phi$ stands for $L_\phi(f)$.
 \end{theorem}
 \begin{proof}\leanok
 \uses{def:five_factor_pair_middle_equiv,thm:group_algebra_product_coordinates}
 The coordinate map intertwines each subsystem permutation with the
 specified action on its pair. Extend these identities linearly to the
-group algebra and apply them to the central label observables. With the
-lines in the order $Q,C,V,R,Y$, each of them for the $m$ good copies, the first three observables are
-\begin{tnmath}
-    \[ \tn{ L & | & | & | & | }\,, \qquad \tn{ | & L & | & | & | }\,, \qquad \tn{ L : wide=2 & & | & | & | }\,, \]
-\end{tnmath}
-where $L$ is the label observable of the permutations of the copies on its own lines.
+group algebra and apply them to the central label observables.
 \end{proof}
 
 \begin{theorem}[The two merge deficits]
@@ -69,17 +58,14 @@ observable from the sum of the two separate-action observables.
 \label{thm:five_factor_pair_middle_merge_exponential}
 \lean{TensorPower.fiveFactorPairMiddle_exp_sum_mergeDeficit}
 \leanok
-For every real $a$,
-\begin{align*}
- \bigl(e^{a(\Delta_{QC}+\Delta_{VR})}\bigr)_e
- =e^{a(D_{QC}+D_{VR})}\otimes I_Y.
-\end{align*}
+For every real $a$, with the lines $Q,C,V,R,Y$,
+\begin{tnmath}
+\[ \bigl(e^{a(\Delta_{QC}+\Delta_{VR})}\bigr)_e
+ = \tn{ e^{aD_{QC}} & & e^{aD_{VR}} & & | } = e^{a(D_{QC}+D_{VR})}\otimes I_Y. \]
+\end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
 \uses{thm:five_factor_pair_middle_merge_deficits}
-The matrix exponential respects a coordinate permutation and adjoining
-an identity factor. The two deficits act on different pairs, so the exponential is, in the order $Q,C,V,R,Y$,
-\begin{tnmath}
-    \[ \tn{ e^{aD_{QC}} & & e^{aD_{VR}} & & | }\,. \]
-\end{tnmath}
+Exponentiate Theorem~\ref{thm:five_factor_pair_middle_merge_deficits}; the two
+deficits act on different pairs.
 \end{proof}

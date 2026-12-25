@@ -20,12 +20,10 @@ real $a$,
  =\operatorname{Tr}\bigl(\rho_{\mathrm{pair}}
    e^{a(D_{QC}+D_{VR})}\bigr).
 \end{align*}
-No normalization or permutation invariance is needed for this identity.
 \end{theorem}
 \begin{proof}\leanok
 \uses{thm:five_factor_pair_middle_merge_exponential,thm:replica_good_configuration_pair_expectation}
-Change coordinates by $e$, preserving the trace, and trace the good
-middle physical coordinates. In the order $Q,C,V,R,Y$ of the lines, with $\rho_e$ the density in these coordinates,
+In the coordinates $e$, with the lines $Q,C,V,R,Y$ and the density $\rho_e$,
 \begin{tnmath}
     \[ \tn[trace=y]{ e^{aD_{QC}} & & e^{aD_{VR}} & & | \\ \rho_e & & & & }
     = \tn[trace=y]{ e^{aD_{QC}} & & e^{aD_{VR}} & \\ \rho_{\mathrm{pair}} & & & }\,. \]
@@ -47,13 +45,12 @@ $m=|B^c|$. If $a\in\mathbb R$ and $2a\leq1$, then
  \leq \frac{(m+1)^{(d_Qd_C)^2}+(m+1)^{(d_Vd_R)^2}}{2}\,
    \|w\|^2.
 \end{align*}
-The vector $u$ need not be normalized, and $w$ may vanish. Negative
-$a$ and zero good copies are included. This is the arithmetic-mean
+This is the arithmetic-mean
 consequence of the paired moments in
 \cite[Section~8, lines~520--555]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
 \uses{thm:replica_good_configuration_merge_expectation,thm:replica_two_merge_moment}
-Apply the two-merge moment estimate to the common good-pair
-marginal. Its mass is the squared norm of the same component $w$.
+Apply Theorem~\ref{thm:replica_two_merge_moment} to $\rho_{\mathrm{pair}}$, whose
+trace is $\|w\|^2$.
 \end{proof}
