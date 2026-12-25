@@ -477,9 +477,9 @@ theorem one_le_clog_and_le_pow_clog {d B : ℕ} (hd : 2 ≤ d) (hB : Nat.card (F
   exact ⟨Nat.clog_pos (by omega) (by omega), Nat.le_pow_clog (by omega) B⟩
 
 /-- **Uniform-`B` bounded asymptotic conversion compiles to `portRing` on the original physical
-ports.** If `ρ N` converts asymptotically to `σ N` on `Geometry.ring N` with a **uniform** local
-dimension bound `B` quantified strictly before `N` and constant physical qudits `Fin d` (`2 ≤ d`),
-then setting `k = ⌈log_d B⌉` uniformly in `N`, the conversion is realised asymptotically by
+ports.** Let `ρ N` convert asymptotically to `σ N` on `Geometry.ring N` with the local dimension
+bound `B`, the same for all `N`, on constant physical qudits `Fin d` (`2 ≤ d`). With
+`k = ⌈log_d B⌉` for this `B`, the conversion is realised asymptotically by
 fixed-physical-qudit unitary dilations on `portRing N (2 * k + 1)` with environments on
 `nonPortWires N (2 * k + 1)`, explicit intersite depth `2 * ⌈log_d B⌉ * T(N)` (still
 `O(polylog N)`), and trace-norm error at most `ε(N)` on the `portWireEmbedding`-encoded states.
@@ -487,12 +487,11 @@ fixed-physical-qudit unitary dilations on `portRing N (2 * k + 1)` with environm
 Source: arXiv:2103.13367, paragraph "Phases of matter" and Supplement, proof of Proposition 2,
 p. 8. -/
 theorem IsBoundedAsymptoticConversion.exists_portRing {d : ℕ} [NeZero d] (hd : 2 ≤ d)
-    {ρ σ : ∀ N, Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ}
-    (h : IsBoundedAsymptoticConversion (fun N ↦ Geometry.ring N) ρ σ) :
-    ∃ (B p : ℕ) (C : ℝ) (ε : ℕ → ℝ),
-      1 ≤ Nat.clog d B ∧ B ≤ d ^ Nat.clog d B ∧ 0 ≤ C ∧ Tendsto ε atTop (𝓝 0) ∧
-      ∀ᶠ N : ℕ in atTop, ∃ (T : ℕ) (Φ' : _),
-        (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧
+    {B : ℕ} {ρ σ : ∀ N, Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ}
+    (h : IsPolylogAsymptoticBy fun N T ε ↦
+      IsBoundedApproxConversion (Geometry.ring N) B T ε (ρ N) (σ N)) :
+    1 ≤ Nat.clog d B ∧
+      IsPolylogAsymptoticBy fun N T ε ↦ ∃ Φ' : _,
         IsUnitaryDilation (Geometry.portRing N (2 * Nat.clog d B + 1))
           (nonPortWires N (2 * Nat.clog d B + 1)) d (2 * Nat.clog d B * T) Φ' ∧
         traceNorm
@@ -505,39 +504,37 @@ theorem IsBoundedAsymptoticConversion.exists_portRing {d : ℕ} [NeZero d] (hd :
               (blockConfigEquiv Prod.fst
                 (Qudits (Fin N × Fin (2 * Nat.clog d B + 1)) d)))
             ((encodeCircuit (Geometry.ring N)
-              (portWireEmbedding N (Nat.clog d B) d)).map KrausGate.ev (σ N))) ≤ ε N := by
-  obtain ⟨B, p, C, ε, hC, hε, hev⟩ := h
+              (portWireEmbedding N (Nat.clog d B) d)).map KrausGate.ev (σ N))) ≤ ε := by
+  obtain ⟨p, C, ε, hC, hε, hev⟩ := h
   obtain ⟨N₀, ⟨_, _, _, hΦ₀, _⟩, hN₀⟩ := (hev.and (eventually_ge_atTop 2)).exists
   obtain ⟨hk1, hBk⟩ := one_le_clog_and_le_pow_clog hd (hΦ₀.dimension_bounds.1 ⟨0, by omega⟩).2
   set k := Nat.clog d B
-  refine ⟨B, p, C, ε, hk1, hBk, hC, hε, ?_⟩
+  refine ⟨hk1, p, C, ε, hC, hε, ?_⟩
   filter_upwards [hev, eventually_ge_atTop 2] with N ⟨T, hT, Φ, hΦ, herr⟩ hN2
   obtain ⟨Φ', hΦ', hm⟩ := hΦ.exists_portRing_of_code (k := k) hN2 hBk
     (portWireEmbedding N k d) (portWireEmbedding N k d)
     (nonPortWires N (2 * k + 1)) (exists_mem_nonPortWires (by omega))
-  exact ⟨T, Φ', hT, hΦ', (traceNorm_map_encode_sub_encode hm _ _).trans_le herr⟩
+  exact ⟨T, hT, Φ', hΦ', (traceNorm_map_encode_sub_encode hm _ _).trans_le herr⟩
 
 /-- **Pure unit-product form of uniform-`B` asymptotic compilation to `portRing`.** For unit pure
-states `ψ N` and `φ N` on `Qudits (Fin N) d` (`2 ≤ d`), a uniform-`B` bounded asymptotic
-conversion on the ring compiles with `k = ⌈log_d B⌉` (independent of `N`) to polylog-depth
+states `ψ N` and `φ N` on `Qudits (Fin N) d` (`2 ≤ d`), an asymptotic conversion on the ring with
+the local dimension bound `B`, the same for all `N`, compiles with `k = ⌈log_d B⌉` to polylog-depth
 fixed-physical-qudit unitary circuits on `portRing N (2 * k + 1)` of depth `≤ 2 * k * T(N)` with
 local ancillas only on `nonPortWires N (2 * k + 1)`, mapping `J_{port}(ψ N) ⊗ e₀` to within
-Euclidean distance `√(2 * ε(N)) → 0` of `J_{port}(φ N) ⊗ η` for a unit environment vector `η`.
+Euclidean distance `√(2 * ε(N))` of `J_{port}(φ N) ⊗ η` for a unit environment vector `η`,
+where `ε(N) → 0`.
 
 Source: arXiv:2103.13367, paragraphs "State transformations with QC and LOCC" and "Phases of
 matter", and Supplement, proof of Proposition 2, p. 8. -/
 theorem IsBoundedAsymptoticConversion.exists_portRing_unit_product_approx {d : ℕ} [NeZero d]
-    (hd : 2 ≤ d)
+    (hd : 2 ≤ d) {B : ℕ}
     {ψ φ : ∀ N, EuclideanSpace ℂ (Config (Qudits (Fin N) d))}
     (hψ : ∀ N, ‖ψ N‖ = 1) (hφ : ∀ N, ‖φ N‖ = 1)
-    (h : IsBoundedAsymptoticConversion (fun N ↦ Geometry.ring N)
-      (fun N ↦ vecMulVec (WithLp.ofLp (ψ N)) (star (WithLp.ofLp (ψ N))))
-      (fun N ↦ vecMulVec (WithLp.ofLp (φ N)) (star (WithLp.ofLp (φ N))))) :
-    ∃ (B p : ℕ) (C : ℝ) (ε : ℕ → ℝ),
-      1 ≤ Nat.clog d B ∧ B ≤ d ^ Nat.clog d B ∧ 0 ≤ C ∧
-      Tendsto (fun N ↦ Real.sqrt (2 * ε N)) atTop (𝓝 0) ∧
-      ∀ᶠ N : ℕ in atTop, ∃ (T : ℕ),
-        (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧
+    (h : IsPolylogAsymptoticBy fun N T ε ↦ IsBoundedApproxConversion (Geometry.ring N) B T ε
+      (vecMulVec (WithLp.ofLp (ψ N)) (star (WithLp.ofLp (ψ N))))
+      (vecMulVec (WithLp.ofLp (φ N)) (star (WithLp.ofLp (φ N))))) :
+    1 ≤ Nat.clog d B ∧
+      IsPolylogAsymptoticBy fun N T ε ↦
         ∃ (E F : Fin N × Fin (2 * Nat.clog d B + 1) → Type) (_ : ∀ s, Fintype (E s))
           (_ : ∀ s, DecidableEq (E s)) (_ : ∀ s, Fintype (F s)) (_ : ∀ s, DecidableEq (F s))
           (e₀ : ∀ s, E s)
@@ -566,15 +563,12 @@ theorem IsBoundedAsymptoticConversion.exists_portRing_unit_product_approx {d : �
                     WithLp.ofLp (φ N)) (fun s ↦ (w s).1) * η (fun s ↦ (w s).2)) :
                 EuclideanSpace ℂ (Config fun s ↦
                   Qudits (Fin N × Fin (2 * Nat.clog d B + 1)) d s × F s))‖ ≤
-              Real.sqrt (2 * ε N) := by
-  obtain ⟨B, p, C, ε, hC, hε, hev⟩ := h
+              Real.sqrt (2 * ε) := by
+  obtain ⟨p, C, ε, hC, hε, hev⟩ := h
   obtain ⟨N₀, ⟨_, _, _, hΦ₀, _⟩, hN₀⟩ := (hev.and (eventually_ge_atTop 2)).exists
   obtain ⟨hk1, hBk⟩ := one_le_clog_and_le_pow_clog hd (hΦ₀.dimension_bounds.1 ⟨0, by omega⟩).2
   set k := Nat.clog d B
-  have hsqrt : Tendsto (fun N ↦ Real.sqrt (2 * ε N)) atTop (𝓝 0) := by
-    simpa only [Real.sqrt_zero, Function.comp_def] using
-      (Real.continuous_sqrt.tendsto 0).comp (by simpa using hε.const_mul 2)
-  refine ⟨B, p, C, ε, hk1, hBk, hC, hsqrt, ?_⟩
+  refine ⟨hk1, p, C, ε, hC, hε, ?_⟩
   filter_upwards [hev, eventually_ge_atTop 2] with N ⟨T, hT, Φ, hΦ, herr⟩ hN2
   obtain ⟨E, F, i₁, i₂, i₃, i₄, e₀, c, hD', hB', hu, hb, hd', -, hη⟩ :=
     hΦ.exists_portRing_unit_product_approx (k := k) hN2 hBk

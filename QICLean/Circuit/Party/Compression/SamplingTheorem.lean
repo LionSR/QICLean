@@ -300,19 +300,20 @@ theorem integral_actualCorrectedSourceTerm_le (w : SourceCircuit X Y)
 
 open Classical in
 /-- **The corrected term obeys the lifetime and physical-dimension bound**
-`(B ^ (4 b) D ^ 4) ^ |S| k ^ (-|S| / 2)`: every party takes part in at most `b` gates, every
-gate has absolute coefficient sum at most `B ≥ 1`, and every physical dimension is at most
-`D ≥ 1`. The frames `E s ξ`, `F s ξ` have rows indexed by the bases of the two registers of the
+`(B ^ (4 b) D ^ 4) ^ |S| k ^ (-|S| / 2)`: every endpoint of a position in `S` takes part in at
+most `b` gates and has physical dimension at most `D ≥ 1`, and every gate acting on such an
+endpoint has absolute coefficient sum at most `B ≥ 1`; the other parties and gates are
+unrestricted. The frames `E s ξ`, `F s ξ` have rows indexed by the bases of the two registers of the
 source slot `s`, columns indexed by the Schmidt index, and orthonormal columns. No private
 dimension enters. Source: Theorem 5.2, `eq:compression-choice-cost`, `04-compression.tex`,
 lines 137–151, 356–381 and 409–549. -/
 theorem integral_actualCorrectedSourceTerm_le_lifetime (e : ∀ p, Y p ≃ Fin (d p) × G p)
     (w : SourceCircuit X Y) (hw : w.IsLocalContractive)
-    (lifetime : ℕ) (B D : ℝ≥0) (hB : 1 ≤ B) (hD : 1 ≤ D)
-    (hlifetime : ∀ p, w.participationCount p ≤ lifetime)
-    (hcoeff : ∀ j : w.gateLocations, ∑ ξ : w.branchLabels j, ‖w.branchCoefficient j ξ‖ ≤ B)
-    (hphysical : ∀ p, (d p : ℝ≥0) ≤ D)
-    (S : Finset w.sourceLocations) (k : ℕ) (hk : 0 < k)
+    (lifetime : ℕ) (B D : ℝ≥0) (hB : 1 ≤ B) (hD : 1 ≤ D) (S : Finset w.sourceLocations)
+    (hlifetime : ∀ p ∈ correctedParties w.endpoints S, w.participationCount p ≤ lifetime)
+    (hcoeff : ∀ j : w.gateLocations, IsTouched (correctedMask w S) w j →
+      ∑ ξ : w.branchLabels j, ‖w.branchCoefficient j ξ‖ ≤ B)
+    (hphysical : ∀ p ∈ correctedParties w.endpoints S, (d p : ℝ≥0) ≤ D) (k : ℕ) (hk : 0 < k)
     (lam : ∀ s : w.sourceLocations, w.branchLabels s.1 →
       Fin (min (w.sourceDims s).1 (w.sourceDims s).2) → ℝ)
     (E : ∀ s : w.sourceLocations, w.branchLabels s.1 →
@@ -339,11 +340,10 @@ theorem integral_actualCorrectedSourceTerm_le_lifetime (e : ∀ p, Y p ≃ Fin (
     rw [card_regionConfig_fin, Nat.cast_prod, Finset.prod_pow]
   refine h.trans (mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg (Nat.cast_nonneg k) _))
   rw [hdim]
-  refine coefficient_physical_cost_le w S d lifetime B D hB hD (fun p _ ↦ ?_) (fun j _ ↦ ?_)
-    fun p _ ↦ hphysical p
-  · exact hlifetime p
-  · apply NNReal.coe_le_coe.mp
-    simpa only [NNReal.coe_sum, coe_nnNorm] using hcoeff j
+  refine coefficient_physical_cost_le w S d lifetime B D hB hD hlifetime (fun j hj ↦ ?_)
+    hphysical
+  apply NNReal.coe_le_coe.mp
+  simpa only [NNReal.coe_sum, coe_nnNorm] using hcoeff j hj
 
 end QuantumCircuit.Party.SourceCircuit
 
@@ -416,8 +416,8 @@ theorem exists_sourceSample_lifetime_error_le (e : ∀ p, Y p ≃ Fin (d p) × G
     (euclideanOuterProduct (Matrix.toEuclideanLin p₀.op (WithLp.toLp 2 fun _ ↦ 1))
       (Matrix.toEuclideanLin p₀.op (WithLp.toLp 2 fun _ ↦ 1)))
   obtain ⟨ω, hω⟩ := key fun S _ ↦ by
-    have h := integral_actualCorrectedSourceTerm_le_lifetime e w hw lifetime B D hB hD hlifetime
-      hcoeff hphysical S k hk lam E F
+    have h := integral_actualCorrectedSourceTerm_le_lifetime e w hw lifetime B D hB hD S
+      (fun p _ ↦ hlifetime p) (fun j _ ↦ hcoeff j) (fun p _ ↦ hphysical p) k hk lam E F
       (fun s ξ ↦ (hframes s ξ).1) (fun s ξ ↦ (hframes s ξ).2.1)
       (fun s ξ ↦ (hframes s ξ).2.2.1) (fun s ξ ↦ (hframes s ξ).2.2.2.1)
       (fun s ξ ↦ (hframes s ξ).2.2.2.2) p₀ hp₀ hp₀s
