@@ -260,7 +260,7 @@ public import QICLean.Analysis.CyclicInequality.Recursion
 public import QICLean.Analysis.CyclicInequality.SingularBoundary
 public import QICLean.Analysis.CyclicInequality.TwoMaxima
 public import QICLean.Analysis.CyclicInequality.Yamagami
-public import QICLean.Analysis.Exponential.ApproximateEigenvector
+public import QICLean.Analysis.Exponential.AlmostInvariantProjection
 public import QICLean.Analysis.Exponential.CommutingTransport
 public import QICLean.Analysis.Exponential.CommutingTransportTrace
 public import QICLean.Analysis.Exponential.ContinuousSemigroup
@@ -286,6 +286,7 @@ public import QICLean.Analysis.Exponential.ReflectionPositiveTrace
 public import QICLean.Analysis.Exponential.RelativeExponential
 public import QICLean.Analysis.Exponential.TraceExpAlternatingSum
 public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+public import QICLean.Analysis.Exponential.TransportComposition
 public import QICLean.Analysis.Exponential.UnitaryEvolution
 public import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
 public import QICLean.Analysis.Exponential.VectorVariance
@@ -1463,6 +1464,7 @@ public import QICLean.Kraus.Wielandt.ZeroErrorDichotomy
 public import QICLean.Kraus.Word
 public import QICLean.Kraus.WordCompression
 public import QICLean.Kraus.WordSpan
+public import QICLean.ManyBody.ChargeTransport.Additivity
 public import QICLean.ManyBody.ChargeTransport.Bloch
 public import QICLean.ManyBody.ChargeTransport.Charge
 public import QICLean.ManyBody.ChargeTransport.ConnectedTransport
@@ -1618,6 +1620,7 @@ public import QICLean.ManyBody.Hamiltonian.GaussianFilter
 public import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
 public import QICLean.ManyBody.Hamiltonian.GaussianFilterMetric
 public import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
+public import QICLean.ManyBody.Hamiltonian.GroundPatch
 public import QICLean.ManyBody.Hamiltonian.GroundPerturbation
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreNumber
@@ -1703,7 +1706,6 @@ public import QICLean.ManyBody.PoissonWord.LocalConstraintProducts
 public import QICLean.ManyBody.PoissonWord.Omission
 public import QICLean.ManyBody.PoissonWord.SpatialGrowth
 public import QICLean.ManyBody.PoissonWord.SpatialOmission
-public import QICLean.ManyBody.PoissonWord.Thinning
 public import QICLean.ManyBody.ReflectionPositivity.ContinuousSymmetryOrder
 public import QICLean.ManyBody.ReflectionPositivity.CorrelationInequality
 public import QICLean.ManyBody.ReflectionPositivity.GaussianDomination

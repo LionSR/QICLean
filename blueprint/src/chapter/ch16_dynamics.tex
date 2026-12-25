@@ -780,8 +780,8 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
 \begin{lemma}[Monotonicity and stabilization of graph balls]
     \label{lem:dynamics_graph_ball}
     \lean{ManyBody.graphBall_mono, ManyBody.notMem_graphBall_of_edist_eq_top,
-        ManyBody.coe_graphBall_eq_reachable_of_sup_dist_le,
-        ManyBody.exists_graphBall_eq_reachable}
+        ManyBody.componentFinset, ManyBody.mem_componentFinset,
+        ManyBody.graphBall_eq_componentFinset}
     \leanok
     \uses{def:dynamics_graph_ball}
     The balls $N_l(a)$ increase with $l$ and contain no site at infinite

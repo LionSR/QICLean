@@ -521,10 +521,12 @@ and its ground space is spanned by a unit vector $\Omega$.
     within $g(L)$ of an integer.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:charge_transport_gapped, lem:torus_interactions,
+    \uses{thm:rational_index_torus, lem:ground_state_patch,
         lem:gap_stability_rapid_decay_operations}
-    For large $L$ apply Theorem~\ref{thm:charge_transport_gapped} to the strips of half width $2R$ and
-    $L/8$ around $0$ and $L/2$, with $l=r=\lfloor L/16\rfloor$.
+    By Lemma~\ref{lem:ground_state_patch} the projection $P$ onto the line through $\Omega$ is a
+    low-energy patch of rank one and width zero, $\Tr(PT_-)=\langle\Omega,T_-\Omega\rangle$, and
+    $\lVert[U,P]\rVert\le2\sqrt{f(L)}$. This is the case $p=1$ of
+    Theorem~\ref{thm:rational_index_torus}.
 \end{proof}
 
 \section{The Lieb--Schultz--Mattis theorem}
@@ -566,11 +568,9 @@ $\{x_j=a\}$ is denoted by $[a]$.
     integer~\cite[Section~3]{BachmannBolsDeRoeckFraas2020}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:charge_transport_torus_gapped, lem:torus_translation}
-    Apply Theorem~\ref{thm:charge_transport_torus_gapped} to $U=W_j^\dagger$ with $T_-=-Q_{[0]}$ and
-    $T_+=Q_{[\lfloor L/2\rfloor]}$. The operator $Q_\Gamma-Q_{[0]}$ is a sum of on-site charges, so
-    that its eigenvalues are integers. Since $W_j$ commutes with the Hamiltonian, $\Omega$ is an
-    eigenvector of $U$.
+    \uses{thm:fractional_lsm, lem:ground_state_patch}
+    This is the case $p=1$ of Theorem~\ref{thm:fractional_lsm}, by
+    Lemma~\ref{lem:ground_state_patch}.
 \end{proof}
 
 \begin{lemma}[Conserved quantities of a unique ground state]
@@ -595,12 +595,9 @@ $\{x_j=a\}$ is denoted by $[a]$.
     $Q\Omega=Lk\,\Omega$ for the total charge $Q$ and $\langle\Omega,Q_{[0]}\Omega\rangle=k$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:charge_transport_lsm, lem:conserved_ground_state}
-    By Lemma~\ref{lem:conserved_ground_state} the vector $\Omega$ is an eigenvector of $Q$ and of
-    $W_j$. The eigenvalue $N$ of $Q$ is an integer, and all slices have the same expected charge
-    $N/L$. The distance from $N/L$ to the integer $k$ in
-    Theorem~\ref{thm:charge_transport_lsm} is a multiple of $1/L$, and it is smaller than $1/L$ for
-    large $L$.
+    \uses{thm:fractional_lsm_exact, lem:conserved_ground_state, lem:ground_state_patch}
+    By Lemma~\ref{lem:conserved_ground_state} the vector $\Omega$ is an eigenvector of $Q$, and its
+    eigenvalue is given by the case $p=1$ of Theorem~\ref{thm:fractional_lsm_exact}.
 \end{proof}
 
 \begin{theorem}[No uniform gap at noninteger filling]
@@ -633,11 +630,9 @@ $\{x_j=a\}$ is denoted by $[a]$.
     then the Hamiltonian does not have a unique ground state with a gap $\delta$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:charge_transport_integer_filling, lem:conserved_ground_state}
-    The operators $q_v=S_v+\tfrac12$ are on-site charges. A unique ground state $\Omega$ is an
-    eigenvector of $\sum_vS_v$ and of $R$, so that the eigenvalue of $\sum_vS_v$ is $0$ and that of
-    $Q$ is $L^d/2$. By Theorem~\ref{thm:charge_transport_integer_filling} it is $Lk$, and
-    $L^{d-1}=2k$ is even.
+    \uses{thm:half_integer_spin_even_degeneracy, lem:ground_state_patch}
+    The projection onto a unique ground state has rank one, which is odd. This contradicts
+    Theorem~\ref{thm:half_integer_spin_even_degeneracy}.
 \end{proof}
 
 \section{Unitary operators connected to the identity}
@@ -737,7 +732,8 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
     This is~\cite[Theorem~3.3]{BachmannBolsDeRoeckFraas2020}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:connected_transport_torus, thm:charge_transport_torus_gapped, lem:region_transport}
+    \uses{thm:connected_transport_torus, thm:charge_transport_torus_gapped, lem:region_transport,
+        lem:almost_invariant_projection}
     The vector $\Omega$ is an eigenvector of $U=e^{-itH}$, so the variance of $U$ vanishes. By
     Theorems~\ref{thm:connected_transport_torus} and~\ref{thm:charge_transport_torus_gapped} the number
     $\langle\Omega,T_-(t)\Omega\rangle$ is close to an integer for all $t\in[0,1]$, with an error that
@@ -751,50 +747,57 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
 
 \begin{definition}[Hall conductance]
     \label{def:hall_conductance}
-    \lean{ManyBody.torusFluctuation, ManyBody.hallConductance}
+    \lean{ManyBody.torusFluctuation, ManyBody.hallConductance, ManyBody.hallConductance_vecMulVec,
+        ManyBody.exists_real_hallConductance}
     \leanok
     \uses{def:charge_current, def:torus_strips}
     For a direction $j$ let $Q^{(j)}$ be the charge of the half torus
     $\{0\le x_j<\lfloor L/2\rfloor\}$. Let $K_-^{(j)}$ be its local fluctuation operator with the
     radius $\lfloor L/16\rfloor$ for the terms in the strip of half width $2R$ around $\{x_j=0\}$. The
-    Hall conductance in the vector $\Omega$ for the directions $j_1$ and $j_2$ is
+    average Hall conductance in the range of an orthogonal projection $P$ of rank $p\ge1$ for the
+    directions $j_1$ and $j_2$ is the real number
     \[
-        \kappa=i\,\langle\Omega,[K_-^{(j_1)},K_-^{(j_2)}]\Omega\rangle .
+        \sigma=\frac ip\Tr\bigl(P[K_-^{(j_1)},K_-^{(j_2)}]\bigr) .
     \]
+    For the projection onto the line through a unit vector $\Omega$ it is
+    $i\,\langle\Omega,[K_-^{(j_1)},K_-^{(j_2)}]\Omega\rangle$.
 \end{definition}
 
-\begin{lemma}[Approximate eigenvectors and commutators]
-    \label{lem:approximate_eigenvector}
-    \lean{Matrix.norm_inner_commutator_le, Matrix.norm_inner_conj_hermitianUnitaryPath_sub_le,
-        Matrix.norm_inner_commutator_sub_commutator_le,
-        Matrix.vectorVariance_hermitianUnitaryPath_two_pi_le}
+\begin{lemma}[Almost invariant projections and commutators]
+    \label{lem:almost_invariant_projection}
+    \lean{Matrix.norm_trace_projection_mul_le, Matrix.norm_trace_mul_commutator_le,
+        Matrix.norm_commutator_hermitianUnitaryPath_le,
+        Matrix.norm_trace_conj_hermitianUnitaryPath_sub_le,
+        Matrix.norm_trace_commutator_sub_commutator_le,
+        Matrix.norm_commutator_hermitianUnitaryPath_two_pi_le}
     \leanok
-    \uses{def:vector_variance}
-    Let $\psi$ be a unit vector and let $A$ be Hermitian with
-    $\operatorname{Var}_\psi(A)\le\varepsilon^2$.
+    Let $P$ be an orthogonal projection of rank $p$ and let $A$ be a matrix with
+    $\lVert[A,P]\rVert\le\kappa$.
     \begin{enumerate}
-        \item $\lvert\langle\psi,[A,B]\psi\rangle\rvert\le2\varepsilon\lVert B\rVert$ and
-            $\lvert\langle\psi,(e^{itA}Be^{-itA}-B)\psi\rangle\rvert
-            \le2\lvert t\rvert\varepsilon\lVert B\rVert$ for every $B$.
+        \item $\lvert\Tr(PB)\rvert\le p\lVert B\rVert$ and
+            $\lvert\Tr(P[B,A])\rvert\le2p\kappa\lVert B\rVert$ for every $B$. If $A$ is Hermitian, then
+            $\lVert[e^{itA},P]\rVert\le\lvert t\rvert\kappa$ and
+            $\lvert\Tr(P(e^{itA}Be^{-itA}-B))\rvert\le2p\lvert t\rvert\kappa\lVert B\rVert$.
         \item Let $A=Q-K-K'$ and $G_1+G_2=Q_2+Q_2'-K_2$. Assume that $K'$ commutes with $G_1$ and
             $Q_2$, that $Q$ commutes with $Q_2$, that $K$ commutes with $Q_2'$, and that
             $\lVert[G_2,K]\rVert\le\zeta$. Then
             \[
-                \bigl\lvert\langle\psi,[G_1,Q]\psi\rangle-\langle\psi,[K,K_2]\psi\rangle\bigr\rvert
-                \le2\varepsilon(\lVert G_1\rVert+\lVert Q_2\rVert)+\zeta .
+                \bigl\lvert\Tr(P[G_1,Q])-\Tr(P[K,K_2])\bigr\rvert
+                \le p\bigl(2\kappa(\lVert G_1\rVert+\lVert Q_2\rVert)+\zeta\bigr) .
             \]
-        \item Let $A=G+P+G'$ with commuting Hermitian summands and $e^{2\pi iP}=1$. If the
-            expectation of the product of $U=e^{-2\pi iG}$ and $U'=e^{-2\pi iG'}$ differs from the
-            product of their expectations by at most $\zeta$, then
-            $\operatorname{Var}_\psi(U)\le(2\pi\varepsilon)^2+2\zeta$.
+        \item Let $A=G+N+G'$ with commuting Hermitian summands and $e^{2\pi iN}=1$. If
+            $\lVert Pe^{itG'}(1-P)e^{itG}P\rVert\le\zeta$ for all $t$, then
+            $\lVert[e^{-2\pi iG},P]\rVert\le2\sqrt{(2\pi\kappa)^2+2\zeta}$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:vector_variance_basic, lem:vector_variance_factor, lem:vector_variance_function}
-    There is a real number $a$ with $\lVert(A-a)\psi\rVert\le\varepsilon$, and $A$ may be replaced by
-    $A-a$ in a commutator. The second bound in (1) follows from the first by integration. For (2),
+    \uses{lem:compression_leakage}
+    With $C=[A,P]$ one has $\Tr(P[B,A])=\Tr(PCB)+\Tr(PBC)$. For Hermitian $A$ let $R=1-2P$. Then
+    $[e^{itA},R]=R(e^{itRAR}-e^{itA})$, and $\lVert RAR-A\rVert=\lVert[A,R]\rVert=2\lVert[A,P]\rVert$.
+    The last bound in (1) is the second one for $B e^{-itA}$ and $e^{itA}$. For (2),
     $[G_1,Q]=[G_1,A]+[G_1,K]$ and $[G_1,K]=[Q_2,K]-[K_2,K]-[G_2,K]$, where $[Q_2,K]=-[Q_2,A]$. For
-    (3), $UU'=e^{-2\pi iA}$, and the variance of the factor $U$ is controlled by that of the product.
+    (3), $e^{itG'}e^{itG}=e^{itA}$ for $t=\pm2\pi$, and Lemma~\ref{lem:compression_leakage}(3)
+    controls the factor $e^{itG}$.
 \end{proof}
 
 \begin{theorem}[The generator of flux threading]
@@ -824,6 +827,44 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
     operators on the complement.
 \end{proof}
 
+\begin{theorem}[Fractional quantization of the Hall conductance]
+    \label{thm:fractional_hall_conductance}
+    \lean{ManyBody.exists_hasRapidDecay_mul_hallConductance}
+    \leanok
+    \uses{def:hall_conductance, def:low_energy_patch, def:gap_stability_uniformly_local,
+        def:gap_stability_rapid_decay}
+    Fix $d$, a gap $\delta>0$, a width $w$ with $\delta>2w$, a rank $p\ge1$, the constants of the
+    interaction and the bound $m$ on the on-site charges. There is a function $g$ of rapid decay such
+    that the following holds for every $L\ge1$ and all directions $j_1$ and $j_2$. Let $P$ be a
+    low-energy patch of rank $p$ and width $w$ below the gap $\delta$ of the Hamiltonian of a
+    uniformly local interaction on $\Z_L^d$ whose terms commute with the total charge. Then
+    $2\pi p\sigma$ is within $g(L)$ of an integer. This is the rational index
+    of~\cite{BachmannBolsDeRoeckFraas2020RationalIndices} for the unitary operator that threads one
+    quantum of flux through the torus.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:flux_generator, thm:connected_transport_torus, thm:rational_index_torus,
+        lem:almost_invariant_projection, thm:local_charge_generator, thm:patch_clustering,
+        lem:region_transport}
+    Let $Q_-^{(2)}$ be the charge of the part of the half torus for $j_2$ in the strip of half width
+    $L/8$ around $\{x_{j_2}=0\}$. Put $G=Q_-^{(2)}-K_-^{(2)}$ and $U=e^{-2\pi iG}$. By
+    Theorem~\ref{thm:flux_generator} the operator $G$ satisfies the assumptions of
+    Theorem~\ref{thm:connected_transport_torus}. By Theorem~\ref{thm:local_charge_generator} the
+    operator $A=Q^{(2)}-K_-^{(2)}-K_+^{(2)}$ almost commutes with $P$, and it is the sum
+    of $G$, a charge, and an operator at the other boundary. By
+    Lemma~\ref{lem:almost_invariant_projection}(3) and Theorem~\ref{thm:patch_clustering} the
+    operator $U$ almost commutes with $P$. Hence $\Tr(PT_-)$ is close to an integer, where
+    $T_-$ is the charge transported through $\{x_{j_1}=0\}$.
+
+    It remains to compare this number with $2\pi p\sigma$. Let $G_-$ be the sum of the terms of $G$ in
+    the strip of half width $L/8$ around $\{x_{j_1}=0\}$, and let $J=-i[G_-,Q^{(1)}]$. The evolutions
+    of $J$ generated by $G_-$, by $G$ and by $A$ agree up to small errors, and the last one does not
+    change $\Tr(PJ)$ much, by Lemma~\ref{lem:almost_invariant_projection}(1). So
+    $\Tr(PT_-)$ is close to $-2\pi\Tr(PJ)=2\pi i\Tr(P[G_-,Q^{(1)}])$. By
+    Lemma~\ref{lem:almost_invariant_projection}(2) for the direction $j_1$, this is close to
+    $2\pi i\Tr(P[K_-^{(1)},K_-^{(2)}])=2\pi p\sigma$.
+\end{proof}
+
 \begin{theorem}[Quantization of the Hall conductance]
     \label{thm:hall_conductance}
     \lean{ManyBody.exists_hasRapidDecay_hallConductance}
@@ -834,31 +875,13 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
     charges. There is a function $g$ of rapid decay such that the following holds for every $L\ge1$
     and all directions $j_1$ and $j_2$. Let $\Omega$ be the unique gapped ground state of the
     Hamiltonian of a uniformly local interaction on $\Z_L^d$ whose terms commute with the total
-    charge. Then $2\pi\kappa$ is within $g(L)$ of an integer. For $d=2$ this is the quantization
+    charge. Then $2\pi\sigma$ is within $g(L)$ of an integer. For $d=2$ this is the quantization
     in~\cite[Theorem~3.2]{BachmannBolsDeRoeckFraas2020}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:flux_generator, thm:connected_transport_torus, thm:charge_transport_torus_gapped,
-        lem:approximate_eigenvector, thm:local_charge_fluctuations, thm:exponential_clustering,
-        lem:region_transport}
-    Let $Q_-^{(2)}$ be the charge of the part of the half torus for $j_2$ in the strip of half width
-    $L/8$ around $\{x_{j_2}=0\}$. Put $G=Q_-^{(2)}-K_-^{(2)}$ and $U=e^{-2\pi iG}$. By
-    Theorem~\ref{thm:flux_generator} the operator $G$ satisfies the assumptions of
-    Theorem~\ref{thm:connected_transport_torus}. By Theorem~\ref{thm:local_charge_fluctuations} the
-    vector $\Omega$ is an approximate eigenvector of $A=Q^{(2)}-K_-^{(2)}-K_+^{(2)}$, which is the sum
-    of $G$, a charge, and an operator at the other boundary. By
-    Lemma~\ref{lem:approximate_eigenvector}(3) and Theorem~\ref{thm:exponential_clustering} the
-    variance of $U$ is small. Hence $\langle\Omega,T_-\Omega\rangle$ is close to an integer, where
-    $T_-$ is the charge transported through $\{x_{j_1}=0\}$.
-
-    It remains to compare this number with $2\pi\kappa$. Let $G_-$ be the sum of the terms of $G$ in
-    the strip of half width $L/8$ around $\{x_{j_1}=0\}$, and let $J=-i[G_-,Q^{(1)}]$. The evolutions
-    of $J$ generated by $G_-$, by $G$ and by $A$ agree up to small errors, and the last one does not
-    change the expectation in $\Omega$ much, by Lemma~\ref{lem:approximate_eigenvector}(1). So
-    $\langle\Omega,T_-\Omega\rangle$ is close to $-2\pi\langle\Omega,J\Omega\rangle
-    =2\pi i\langle\Omega,[G_-,Q^{(1)}]\Omega\rangle$. By Lemma~\ref{lem:approximate_eigenvector}(2)
-    for the approximate eigenvector equation in the direction $j_1$, this is close to
-    $2\pi i\langle\Omega,[K_-^{(1)},K_-^{(2)}]\Omega\rangle=2\pi\kappa$.
+    \uses{thm:fractional_hall_conductance, lem:ground_state_patch}
+    This is the case $p=1$ of Theorem~\ref{thm:fractional_hall_conductance}, by
+    Lemma~\ref{lem:ground_state_patch}.
 \end{proof}
 
 \section{The rational index}
@@ -1053,4 +1076,225 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
     $\mathbb E_{S_-}(U^\dagger q_xU-q_x)$. Each of them is almost supported on $x$, since the region
     expectation does not enlarge supports. Therefore $PT_-P$ is close to $\tfrac1p\Tr(PT_-)P$, and
     Theorem~\ref{thm:rational_index} applies.
+\end{proof}
+
+\begin{lemma}[Ground spaces as low-energy patches]
+    \label{lem:ground_state_patch}
+    \lean{ManyBody.IsGapped.isLowEnergyPatch, ManyBody.trace_groundProjection,
+        ManyBody.IsGapped.isLowEnergyPatch_vecMulVec, Matrix.trace_vecMulVec_star_mul,
+        Matrix.norm_commutator_vecMulVec_le}
+    \leanok
+    \uses{def:low_energy_patch, def:hamiltonians_gap, def:vector_variance}
+    If $H$ is Hermitian and gapped with gap $\delta$, the projection onto its ground space is a
+    low-energy patch of width zero below the gap $\delta$, and its rank is the dimension of the ground
+    space. If this space is the line through a unit vector $\Omega$ and $P$ is the projection onto it,
+    then $\Tr(PA)=\langle\Omega,A\Omega\rangle$, and
+    $\lVert[U,P]\rVert\le2\sqrt{\operatorname{Var}_\Omega(U)}$ for unitary $U$.
+\end{lemma}
+\begin{proof}\leanok
+    Every eigenvector in the range of the projection has the least eigenvalue, and the others have
+    eigenvalues larger by at least $\delta$. With $\eta=(U-\langle\Omega,U\Omega\rangle)\Omega$ the
+    norm of $(U-\langle\Omega,U\Omega\rangle)P$ is $\lVert\eta\rVert$, and $U^\dagger$ has the same
+    variance as $U$.
+\end{proof}
+
+\begin{definition}[Charge transport on the torus]
+    \label{def:torus_transport}
+    \lean{ManyBody.IsTorusTransport}
+    \leanok
+    \uses{def:onsite_charge, def:torus_strips}
+    Let $Q$ be the charge of the half torus in a direction of $\Z_L^d$, $P$ an orthogonal projection,
+    $f$ a function on $\N$, $C\in\R$ and $r\in\N$. A unitary operator $U$ transports the charges
+    $T_-$ and $T_+$ with error $f$, constant $C$ and width $r$ if $T_\pm$ are Hermitian and supported
+    in the strips of half width $r$ around the two boundaries of the half torus, and
+    \begin{enumerate}
+        \item for $A$ supported on $S$ and every $n$ there is $A'$, supported on the neighbourhood of
+              radius $n$ of $S$, with $\lVert U^\dagger AU-A'\rVert\le f(n)\lVert A\rVert\lvert S\rvert$;
+        \item $\lVert[U,P]\rVert\le f(L)$;
+        \item $\lVert U^\dagger QU-Q-T_--T_+\rVert\le f(L)$,
+              $\lVert e^{2\pi i(Q+T_-)}-1\rVert\le f(L)$ and $\lVert T_-\rVert\le CL^d$.
+    \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Rational index on the torus]
+    \label{thm:rational_index_torus}
+    \lean{ManyBody.exists_hasRapidDecay_trace_transportedCharge_torus}
+    \leanok
+    \uses{def:torus_transport, def:low_energy_patch, def:gap_stability_uniformly_local,
+        def:gap_stability_rapid_decay}
+    Fix $d$, $\gamma>2w$ with $\gamma>0$, a rank $p\ge1$, the constants of a uniformly local
+    interaction, the bound $m$ on the on-site charges, a function $f$ of rapid decay and $C\in\R$.
+    There is a function $g$ of rapid decay such that the following holds for every $L\ge1$ and every
+    direction. Let $P$ be a low-energy patch of rank $p$ and width $w$ below the gap $\gamma$ of the
+    Hamiltonian of such an interaction on $\Z_L^d$ with Hermitian terms commuting with the total
+    charge. If a unitary operator transports the charges $T_-$ and $T_+$ with error $f$, constant $C$
+    and width $L/8$, then $\Tr(PT_-)$ is within $g(L)$ of an integer.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:rational_index_finite, lem:torus_interactions,
+        lem:gap_stability_rapid_decay_operations}
+    For large $L$ apply Theorem~\ref{thm:rational_index_finite} to the strips of half width $2R$ and
+    $L/8$ around $0$ and $L/2$, with $l=r=\lfloor L/16\rfloor$. For small $L$ take $g\ge1$.
+\end{proof}
+
+\section{Additivity of the index}
+\label{sec:charge_transport_additivity}
+
+\begin{lemma}[Normalization of a composed transport]
+    \label{lem:composed_transport_normalization}
+    \lean{Matrix.norm_hermitianUnitaryPath_transport_add_sub_one_le}
+    \leanok
+    Let $Q=Q_-+Q_+$ with $e^{2\pi iQ}=e^{2\pi iQ_+}=1$, and let $Q_-$, $T_-$ and $T_1'$ commute with
+    $Q_+$ and $T_+$, all of them Hermitian. Let $U$ be unitary and $T_1$ Hermitian with
+    \[
+        \lVert U^\dagger QU-Q-T_--T_+\rVert\le\varepsilon,\quad
+        \lVert U^\dagger T_1U-T_1'\rVert\le\theta,\quad
+        \lVert e^{2\pi i(Q+T_-)}-1\rVert\le\eta,\quad
+        \lVert e^{2\pi i(Q+T_1)}-1\rVert\le\eta_1 .
+    \]
+    Then $\lVert e^{2\pi i(Q+T_1'+T_-)}-1\rVert\le\eta_1+\eta+2\pi(2\varepsilon+\theta)$.
+\end{lemma}
+\begin{proof}\leanok
+    Put $a=e^{2\pi i(Q_-+T_-)}$, $b=e^{2\pi i(Q_++T_+)}$ and $c=e^{2\pi i(Q_-+T_1'+T_-)}$. Then
+    $a=e^{2\pi i(Q+T_-)}$ and $c=e^{2\pi i(Q+T_1'+T_-)}$. The product $ab$ is within
+    $2\pi\varepsilon$ of $U^\dagger e^{2\pi iQ}U=1$, and $cb$ is within $2\pi(\varepsilon+\theta)$ of
+    $U^\dagger e^{2\pi i(Q+T_1)}U$. Since $b$ is unitary, $\lVert c-a\rVert=\lVert cb-ab\rVert$.
+\end{proof}
+
+\begin{theorem}[Additivity of the index]
+    \label{thm:index_additivity}
+    \lean{ManyBody.exists_hasRapidDecay_isTorusTransport_mul}
+    \leanok
+    \uses{def:torus_transport, def:gap_stability_rapid_decay}
+    Fix $d$, a function $f$ of rapid decay, $C\in\R$ and the bound $m$ on the on-site charges. There
+    is a function $g$ of rapid decay such that the following holds for every $L\ge1$, every direction
+    and every orthogonal projection $P$ of rank $p$. Let $U_1$ and $U_2$ transport the charges
+    $T_{1,\pm}$ and $T_{2,\pm}$ with error $f$, constant $C$ and width $L/16$. Then $U_1U_2$
+    transports charges $T_\pm$ with error $g$, constant $2C$ and width $L/8$, such that
+    \[
+        \lVert T_--(U_2^\dagger T_{1,-}U_2+T_{2,-})\rVert\le g(L),\qquad
+        \bigl\lvert\Tr(PT_-)-\Tr(PT_{1,-})-\Tr(PT_{2,-})\bigr\rvert\le p\,g(L) .
+    \]
+    This is the additivity of the index in~\cite{BachmannBolsDeRoeckFraas2020RationalIndices}, for
+    spin systems and on-site charges.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:composed_transport_normalization, lem:almost_invariant_projection,
+        def:sites_region_expectation, lem:torus_strips, lem:gap_stability_rapid_decay_operations}
+    Let $T_\pm$ be the sum of $T_{2,\pm}$ and of the region expectation of
+    $U_2^\dagger T_{1,\pm}U_2$ onto the strip of half width $L/8$. Since $U_2$ is almost local, the
+    region expectation changes $U_2^\dagger T_{1,\pm}U_2$ by a rapidly decaying error. The splitting of
+    the transported charge follows from
+    \[
+        U_2^\dagger U_1^\dagger QU_1U_2-Q
+        =U_2^\dagger(U_1^\dagger QU_1-Q)U_2+(U_2^\dagger QU_2-Q) .
+    \]
+    Lemma~\ref{lem:composed_transport_normalization} fixes the additive constant; $Q_-$ is the charge
+    of the half torus inside the first strip. An almost local operator maps the image of an observable
+    under another one to an almost local observable, because balls grow polynomially. Finally
+    $\Tr(P(U_2^\dagger T_{1,-}U_2-T_{1,-}))$ is the trace of $P$ times the commutator of
+    $U_2^\dagger T_{1,-}$ with $U_2$, which is small by
+    Lemma~\ref{lem:almost_invariant_projection}(1).
+\end{proof}
+
+\section{The fractional Lieb--Schultz--Mattis theorem}
+\label{sec:charge_transport_fractional_lsm}
+
+The notation is that of Section~\ref{sec:charge_transport_lsm}. In all statements the terms of a
+uniformly local interaction on $\Z_L^d$ commute with the total charge $Q$, its Hamiltonian commutes
+with the translation $W_j$, the on-site charges satisfy $W_jq_vW_j^\dagger=q_{v+e_j}$, and $P$ is a
+low-energy patch of rank $p\ge1$ and width $w$ below a gap $\gamma>0$ with $\gamma>2w$. The constants
+are $d$, $\gamma$, $w$, $p$, the constants of the interaction and the bound $m$ on the on-site
+charges. No assumption is made on the local distinguishability of the states in the range of $P$.
+
+\begin{theorem}[Fractional Lieb--Schultz--Mattis theorem]
+    \label{thm:fractional_lsm}
+    \lean{ManyBody.exists_hasRapidDecay_trace_sliceCharge}
+    \leanok
+    \uses{def:onsite_charge, lem:torus_translation, def:low_energy_patch,
+        def:gap_stability_uniformly_local, def:gap_stability_rapid_decay}
+    There is a function $g$ of rapid decay, depending only on the constants, such that $\Tr(PQ_{[0]})$
+    is within $g(L)$ of an integer for every $L\ge1$. This is the fractional Lieb--Schultz--Mattis
+    theorem of~\cite{BachmannBolsDeRoeckFraas2020RationalIndices} for spin systems on tori with equal
+    side lengths.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:rational_index_torus, lem:torus_translation}
+    Apply Theorem~\ref{thm:rational_index_torus} to $U=W_j^\dagger$ with $T_-=-Q_{[0]}$ and
+    $T_+=Q_{[\lfloor L/2\rfloor]}$. The operator $Q_\Gamma-Q_{[0]}$ is a sum of on-site charges, so
+    that its eigenvalues are integers. Since $W_j$ commutes with the Hamiltonian, it commutes with the
+    spectral projection $P$.
+\end{proof}
+
+\begin{theorem}[Exact filling of a low-energy patch]
+    \label{thm:fractional_lsm_exact}
+    \lean{ManyBody.exists_forall_trace_charge_eq_mul}
+    \leanok
+    \uses{def:onsite_charge, lem:torus_translation, def:low_energy_patch,
+        def:gap_stability_uniformly_local}
+    There is $L_0$, depending only on the constants, such that for $L\ge L_0$ there is an integer $k$
+    with $\Tr(PQ)=Lk$ and $\Tr(PQ_{[a]})=k$ for every slice.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:fractional_lsm}
+    The total charge commutes with $P$ and has integer eigenvalues, so $\Tr(PQ)$ is an integer $N$. By
+    translation invariance $\Tr(PQ_{[a]})=N/L$ for every $a$. The distance from $N/L$ to the integer in
+    Theorem~\ref{thm:fractional_lsm} is a multiple of $1/L$, and it is smaller than $1/L$ for large
+    $L$.
+\end{proof}
+
+\begin{theorem}[Degeneracy at fractional filling]
+    \label{thm:fractional_filling_degeneracy}
+    \lean{ManyBody.exists_forall_den_dvd_of_filling, ManyBody.exists_forall_den_dvd_of_density}
+    \leanok
+    \uses{def:onsite_charge, lem:torus_translation, def:low_energy_patch,
+        def:gap_stability_uniformly_local}
+    There is $L_0$, depending only on the constants, such that the following holds for $L\ge L_0$.
+    \begin{enumerate}
+        \item If the average charge of a slice is a rational number $\nu$, that is
+            $\Tr(PQ)=p\,L\nu$, then the denominator of $\nu$ divides $p$.
+        \item If the average charge density is a rational number $\rho$, that is
+            $\Tr(PQ)=p\,L^d\rho$, and the denominator of $\rho$ is coprime to $L^{d-1}$, then it
+            divides $p$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:fractional_lsm_exact}
+    By Theorem~\ref{thm:fractional_lsm_exact} the number $p\nu$ is an integer. In the second case
+    $pL^{d-1}\rho$ is an integer, so the denominator of $\rho$ divides $pL^{d-1}$.
+\end{proof}
+
+\begin{theorem}[Density of a sequence of two-dimensional systems]
+    \label{thm:fractional_density}
+    \lean{ManyBody.exists_int_mul_density_eq}
+    \leanok
+    \uses{def:onsite_charge, lem:torus_translation, def:low_energy_patch,
+        def:gap_stability_uniformly_local}
+    Let $d=2$, let a system with the same constants be given for every side length $L\ge1$, and let
+    $\rho_L=\Tr(PQ)/(pL^2)$ be its average density. If $L(\rho_L-\rho)\to0$ for a real number $\rho$,
+    then $p\rho$ is an integer. This is the consequence for the density
+    in~\cite{BachmannBolsDeRoeckFraas2020RationalIndices} for tori with equal side lengths.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:fractional_lsm}
+    By Theorem~\ref{thm:fractional_lsm} the distance from $pL\rho$ to the integers tends to zero. The
+    differences for $L+1$ and $L$ show that $p\rho$ itself is arbitrarily close to an integer.
+\end{proof}
+
+\begin{theorem}[Even degeneracy for half-odd-integer spins]
+    \label{thm:half_integer_spin_even_degeneracy}
+    \lean{ManyBody.exists_forall_even_of_halfOddInteger}
+    \leanok
+    \uses{def:low_energy_patch, lem:torus_translation, def:gap_stability_uniformly_local}
+    There is $L_0$, depending only on the constants, such that the following holds. Let the operators
+    $S_v$, the interaction and the operator $R$ be as in
+    Theorem~\ref{thm:charge_transport_half_integer_spin}, and let $P$ be a low-energy patch of rank
+    $p$ and width $w$ below the gap $\gamma$. If $L\ge L_0$ and $L^{d-1}$ is odd, then $p$ is even.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:fractional_filling_degeneracy}
+    The operator $R$ commutes with $P$ and reverses the sign of $\sum_vS_v$, so
+    $\Tr(P\sum_vS_v)=0$. For the on-site charges $q_v=S_v+\tfrac12$ this gives $\Tr(PQ)=pL^d/2$,
+    so the average density is $\tfrac12$. Its denominator is coprime to the odd number $L^{d-1}$ and
+    divides $p$ by Theorem~\ref{thm:fractional_filling_degeneracy}(2).
 \end{proof}

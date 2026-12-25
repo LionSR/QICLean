@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Sites.Config
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.ManyBody.Dynamics.UniformlyLocal
 import QICLean.ManyBody.Sites.Lattice.SupportCounting
 import QICLean.ManyBody.Dynamics.GraphLocalization
 import QICLean.ManyBody.Dynamics.GraphPropagation
@@ -35,6 +36,8 @@ graph; sites joined only through a hole are far apart.
 
 ## Main results
 
+* `ManyBody.PlaneInteraction.isUniformlyLocal`: the support, budget and growth bounds of a
+  finite-range interaction on a finite domain, bundled.
 * `ManyBody.PlaneInteraction.norm_commutator_le_graphDistance`: the explicit
   commutator bound.
 * `ManyBody.PlaneInteraction.commutator_eq_zero_of_edist_eq_top`: exact vanishing
@@ -125,34 +128,19 @@ theorem sum_norm_term_containing_le (h : PlaneInteraction Λ q R)
         (fun X _ => hhJ X)
     _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) hJ
 
-/-- The terms of `h` as an interaction on the sites of `Λ`, with Hamiltonian `h.hamiltonian`. -/
-private noncomputable def interaction (h : PlaneInteraction Λ q R) :
-    ManyBody.Interaction (fun _ : ↥Λ ↦ Fin q) (fun X : AdmissibleSupport Λ R ↦ X.val) :=
-  ⟨h.term, fun X ↦ (h.mem X)⟩
-
-/-- An anchor family that takes the prescribed value `a` at `X` and an arbitrary site of
-every other support. -/
-private noncomputable def anchors (X : AdmissibleSupport Λ R) (a : ↥Λ) :
-    AdmissibleSupport Λ R → ↥Λ := by
-  classical
-  exact Function.update (fun Y => Y.property.1.choose) X a
-
-private theorem anchors_mem {X : AdmissibleSupport Λ R} {a : ↥Λ} (ha : a ∈ X.val)
-    (Y : AdmissibleSupport Λ R) : anchors X a Y ∈ Y.val := by
-  classical
-  unfold anchors
-  by_cases hY : Y = X
-  · subst hY
-    convert ha
-    exact Function.update_self ..
-  · convert Y.property.1.choose_spec
-    exact Function.update_of_ne hY ..
-
-private theorem anchors_self (X : AdmissibleSupport Λ R) (a : ↥Λ) :
-    anchors X a X = a := by
-  classical
-  unfold anchors
-  convert Function.update_self ..
+/-- An interaction of range `R` and strength `J` on a finite domain is uniformly local for the
+induced graph, with supports of at most `v_R = 1 + 2R(R + 1)` sites, site budget `μ_R J`,
+`μ_R = 2^{v_R - 1}`, and spheres of at most `2 (d + 1)²` sites. Source: area law,
+`eq:quasilocal-budget` (`03-quasilocal.tex`, lines 31–39 and 124–126). -/
+theorem isUniformlyLocal (h : PlaneInteraction Λ q R) (hhJ : ∀ X, ‖h.term X‖ ≤ J)
+    (hJ : 0 ≤ J) :
+    ManyBody.IsUniformlyLocal (planeDomainGraph Λ) h R (1 + 2 * R * (R + 1))
+      ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) * J) 2 2 where
+  nonempty X := X.property.1
+  edist_le X := X.property.edist_le
+  card_le X := X.property.card_le
+  sum_norm_le := h.sum_norm_term_containing_le hhJ hJ
+  card_sphere_le := card_planeDomainGraph_sphere_le Λ
 
 /-! ### Propagation estimates -/
 
@@ -178,13 +166,9 @@ theorem norm_commutator_le_graphDistance (h : PlaneInteraction Λ q R)
       2 * Real.exp (μ * R) * ‖A‖ * ‖B‖ *
         Real.exp (2 * (1 + 2 * R * (R + 1) : ℕ) *
           ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) * J) * Real.exp (2 * μ * R) * |t| - μ * n) :=
-  ManyBody.norm_heisenberg_commutator_le_graphDistance (planeDomainGraph Λ) h.interaction
-    (anchors X a) (anchors_mem ha) hh R
-    (fun Y => Y.property.edist_le) _ (fun Y => Y.property.card_le) _
-    (h.sum_norm_term_containing_le hhJ (h.normBound_nonneg hhJ X)) X
-    hA y
-    (by assumption) μ hμ n
-    (by rwa [anchors_self]) t
+  have hΦ := h.isUniformlyLocal hhJ (h.normBound_nonneg hhJ X)
+  ManyBody.norm_heisenberg_commutator_le_graphDistance (planeDomainGraph Λ) h hh R hΦ.edist_le _
+    hΦ.card_le _ hΦ.sum_norm_le ha hA y hB μ hμ n hn t
 
 /-- **Exact vanishing between components.** If the anchor `a` and the site `y` lie in
 different connected components of the induced domain graph, then `τ_t(A)` commutes with
@@ -201,11 +185,8 @@ theorem commutator_eq_zero_of_edist_eq_top (h : PlaneInteraction Λ q R)
     ManyBody.heisenbergEvolution h.hamiltonian t A * B - B * ManyBody.heisenbergEvolution
         h.hamiltonian t
         A = 0 :=
-  ManyBody.heisenberg_commutator_eq_zero_of_edist_eq_top (planeDomainGraph Λ) h.interaction
-    (anchors X a) (anchors_mem ha) R (fun Y => Y.property.edist_le) X
-    hA y
-    (by assumption)
-    (by rwa [anchors_self]) t
+  ManyBody.heisenberg_commutator_eq_zero_of_edist_eq_top (planeDomainGraph Λ) h R
+    (fun Y => Y.property.edist_le) ha hA y hB hy t
 
 /-- **Localization onto graph balls**, explicit form, for the finite-domain Hamiltonian.
 With `v_R = 1 + 2R(R + 1)`, `μ_R = 2^{v_R - 1}` and the sphere growth constant `2` in
@@ -227,14 +208,10 @@ theorem norm_sub_regionExpectation_graphBall_le (h : PlaneInteraction Λ q R)
         (2 * Real.exp R * 2 * (2 ^ 2 * 2 ! * Real.exp (1 / 2) /
             (1 - Real.exp (-(1 / 2)))) *
           Real.exp (2 * (1 + 2 * R * (R + 1) : ℕ) *
-            ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) * J) * Real.exp (2 * R) * |t| - l / 2)) := by
-  have hBound := ManyBody.norm_heisenberg_sub_regionExpectation_graphBall_le
-    (planeDomainGraph Λ) h.interaction (anchors X a) (anchors_mem ha) hh
-    R (fun Y => Y.property.edist_le) _ (fun Y => Y.property.card_le) _
-    (h.sum_norm_term_containing_le hhJ (h.normBound_nonneg hhJ X)) 2 2
-    (fun x d => card_planeDomainGraph_sphere_le Λ x d) X
-    hA l t
-  rwa [anchors_self] at hBound
+            ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) * J) * Real.exp (2 * R) * |t| - l / 2)) :=
+  have hΦ := h.isUniformlyLocal hhJ (h.normBound_nonneg hhJ X)
+  ManyBody.norm_heisenberg_sub_regionExpectation_graphBall_le (planeDomainGraph Λ) h hh R
+    hΦ.edist_le _ hΦ.card_le _ hΦ.sum_norm_le 2 2 hΦ.card_sphere_le ha hA l t
 
 end ManyBody.PlaneInteraction
 
@@ -290,12 +267,9 @@ lemma exists_quasilocal_lieb_robinson (q : ℕ) (hq : 1 ≤ q) (R : ℕ) (J : �
   intro Λ h hh hhJ X a ha A hA t
   have hJ := h.normBound_nonneg hhJ X
   refine ⟨fun y B hB => ?_, fun l => ?_⟩
-  · have hXY := hLR (planeDomainGraph Λ) h.interaction (ManyBody.PlaneInteraction.anchors X a)
-      (ManyBody.PlaneInteraction.anchors_mem ha) hh
+  · have hXY := hLR (planeDomainGraph Λ) h hh
       (fun Y => Y.property.edist_le) (fun Y => Y.property.card_le)
-      (h.sum_norm_term_containing_le hhJ hJ) X A B hA y
-      (by assumption) t
-    rw [ManyBody.PlaneInteraction.anchors_self] at hXY
+      (h.sum_norm_term_containing_le hhJ hJ) X a ha A B hA y hB t
     refine ⟨fun d hd => (hXY.1 d hd.symm.le).trans ?_, hXY.2⟩
     gcongr
     · exact le_max_left _ _

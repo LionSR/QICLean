@@ -14,6 +14,8 @@ import QICLean.Analysis.Exponential.MatrixFilter
 import QICLean.Analysis.Exponential.ProjectedEvolution
 import QICLean.Analysis.Exponential.ProjectionCompression
 import QICLean.Analysis.Exponential.UnitaryEvolution
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Integrality of the transport for a projection of finite rank
@@ -80,7 +82,7 @@ private theorem exists_commuting_approximation {V : Matrix n p ℂ} (hV : Vᴴ *
     rw [hP, Matrix.mul_assoc, ← Matrix.mul_assoc Vᴴ, hV, Matrix.one_mul]
   have hPV : P * V = V := by rw [hP, Matrix.mul_assoc, hV, Matrix.mul_one]
   have hP1 : ‖P‖ ≤ 1 := by
-    have h1 := norm_le_one_of_conjTranspose_mul_self hV
+    have h1 := l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hV
     refine (l2_opNorm_mul _ _).trans ?_
     rw [l2_opNorm_conjTranspose]
     exact (mul_le_of_le_one_left (norm_nonneg _) h1).trans h1
@@ -213,7 +215,7 @@ private theorem norm_compression_transport_sub_le {V : Matrix n p ℂ} (hV : V�
     have h5 : Vᴴ * E t * V - G t = Vᴴ * (E t - e Q' t * D * e Q' (-t)) * V := by
       rw [h1, Matrix.mul_sub Vᴴ, Matrix.sub_mul]
     rw [h5]
-    refine (norm_compression_le hV _).trans ?_
+    refine (l2_opNorm_isometricCompression_le _ hV _).trans ?_
     rw [h2]
     linarith [norm_add_le ((e (A + R) t - e Q' t) * D * e (A + R) (-t))
       (e Q' t * D * (e (A + R) (-t) - e Q' (-t)))]
@@ -230,7 +232,7 @@ private theorem norm_compression_transport_sub_le {V : Matrix n p ℂ} (hV : V�
     have h3 : ‖Vᴴ * Z t * V * (Vᴴ * E t * V) - Vᴴ * Z t * V * G t‖ ≤ 1 * (4 * s * κ * ‖D‖) := by
       rw [← mul_sub]
       refine (norm_mul_le _ _).trans ?_
-      have := (norm_compression_le hV (Z t)).trans (hZu t)
+      have := (l2_opNorm_isometricCompression_le _ hV (Z t)).trans (hZu t)
       have := hGE t ht
       gcongr
     have h4 : ‖leakage V (e A t * e A' (-t))‖ * ‖E t‖ ≤ μ * ‖D‖ :=
@@ -294,7 +296,7 @@ private theorem norm_trace_compression_sub_le {V : Matrix n p ℂ} (hV : Vᴴ * 
   have hM : 0 ≤ M := (norm_nonneg _).trans hK
   have hν0 : 0 ≤ ν := (norm_nonneg _).trans hν
   have hUn := CStarRing.norm_le_one_of_mem_unitary hU
-  have hun : ‖u‖ ≤ 1 := (norm_compression_le hV U).trans hUn
+  have hun : ‖u‖ ≤ 1 := (l2_opNorm_isometricCompression_le _ hV U).trans hUn
   have huU : Vᴴ * Uᴴ * V = uᴴ := by
     rw [hu, conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
   have h1 : ‖Vᴴ * (Uᴴ * K * U) * V - uᴴ * k * u‖ ≤ 2 * M * ν := by
@@ -317,7 +319,7 @@ private theorem norm_trace_compression_sub_le {V : Matrix n p ℂ} (hV : Vᴴ * 
     have h3 := norm_compression_conjTranspose_mul_self_sub_one hV (Unitary.star_mem hU)
     rw [star_eq_conjTranspose, huU, conjTranspose_conjTranspose, norm_sub_rev] at h3
     rw [h3]
-    have := (norm_compression_le hV K).trans hK
+    have := (l2_opNorm_isometricCompression_le _ hV K).trans hK
     gcongr
   have h3 : (Vᴴ * K * V).trace - (Vᴴ * K' * V).trace =
       (Vᴴ * (Uᴴ * K * U - K') * V + (-(Vᴴ * (Uᴴ * K * U) * V - uᴴ * k * u) +
@@ -330,7 +332,7 @@ private theorem norm_trace_compression_sub_le {V : Matrix n p ℂ} (hV : Vᴴ * 
   rw [h3]
   refine (norm_trace_le_card_mul_norm _).trans ?_
   gcongr
-  refine (norm_add_le _ _).trans (add_le_add ((norm_compression_le hV _).trans hK')
+  refine (norm_add_le _ _).trans (add_le_add ((l2_opNorm_isometricCompression_le _ hV _).trans hK')
     ((norm_add_le _ _).trans (add_le_add ?_ h2)))
   rwa [norm_neg]
 
@@ -455,13 +457,13 @@ private theorem norm_compression_two_pi_sub_le {V : Matrix n p ℂ} (hV : Vᴴ *
   have hX1' : ‖Xᴴ‖ ≤ 1 := by rwa [l2_opNorm_conjTranspose]
   set u := Vᴴ * U * V with hu
   set x := Vᴴ * X * V with hx
-  have hu1 : ‖u‖ ≤ 1 := (norm_compression_le hV U).trans hU1
+  have hu1 : ‖u‖ ≤ 1 := (l2_opNorm_isometricCompression_le _ hV U).trans hU1
   have hx1 : ‖xᴴ‖ ≤ 1 := by
     rw [l2_opNorm_conjTranspose]
-    exact (norm_compression_le hV X).trans hX1
+    exact (l2_opNorm_isometricCompression_le _ hV X).trans hX1
   have h1 : ‖Vᴴ * (W * Xᴴ) * V - Vᴴ * (Uᴴ * X * U * Xᴴ) * V‖ ≤ a := by
     rw [← Matrix.sub_mul, ← Matrix.mul_sub, ← sub_mul]
-    exact (norm_compression_le hV _).trans ((norm_mul_le _ _).trans
+    exact (l2_opNorm_isometricCompression_le _ hV _).trans ((norm_mul_le _ _).trans
       ((mul_le_of_le_one_right (norm_nonneg _) hX1').trans h))
   have h2 := norm_compression_mul_sub_le hV (Uᴴ * X * U) Xᴴ
   have h3 := norm_compression_mul_sub_le hV (Uᴴ * X) U
@@ -536,8 +538,8 @@ private theorem norm_exp_trace_sub_one_le {𝓐 𝓑 : StarSubalgebra ℂ (Matri
     isHermitian_conjTranspose_mul_mul V (hAH.add hR)
   have hdH : (Vᴴ * (A' - A) * V).IsHermitian :=
     isHermitian_conjTranspose_mul_mul V (hAH'.sub hAH)
-  have hdet := norm_det_sub_one_le ((norm_compression_le hV U).trans hU1)
-    ((norm_compression_le hV _).trans (norm_path_le hAH s))
+  have hdet := norm_det_sub_one_le ((l2_opNorm_isometricCompression_le _ hV U).trans hU1)
+    ((l2_opNorm_isometricCompression_le _ hV _).trans (norm_path_le hAH s))
     (norm_mul_le_one (norm_path_le (hqH.add hdH) s) (norm_path_le hqH (-s)))
     ((norm_sub_le_norm_sub_add_norm_sub _ _ _).trans (add_le_add hode hz))
     ((norm_compression_conjTranspose_mul_self_sub_one hV hU).trans_le
