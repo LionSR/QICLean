@@ -257,7 +257,7 @@ theorem IsSeparable.trace_swapMatrix_mul_nonneg {X : Joint} (hX : IsSeparable X)
     exact (hAB i).1.trace_mul_nonneg (hAB i).2
 
 /-- The symmetric Werner–Holevo channel breaks entanglement for every reference. -/
-theorem symmetricTransposeDepolarizing_isEntanglementBreaking [NeZero d] :
+theorem symmetricTransposeDepolarizing_isEntanglementBreaking :
     IsEntanglementBreaking (symmetricTransposeDepolarizing d) :=
   isEntanglementBreaking_of_isSeparable_choiMatrix
     isSeparable_choiMatrix_symmetricTransposeDepolarizing

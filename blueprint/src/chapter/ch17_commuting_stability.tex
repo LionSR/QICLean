@@ -307,6 +307,9 @@ $\tau\in\mathbb F_2^V$. Write $a\cdot b=\sum_va_vb_v$ for $a,b\in\mathbb F_2^V$.
         \item every product of the strings $X^{x_i}Z^{z_i}$ that is supported on $b_u(r)$ is, up to a
               phase, a product of those with $T_i\subseteq b_u(r+w)$.
     \end{itemize}
+    Under these two conditions, let $P_B$ be the projection onto the common kernel of the terms with
+    $T_i\subseteq B$. For $r\le M$, $l\ge R+w$ and every operator $O$ on $b_u(r)$, the compression
+    $P_{b_u(r+l)}OP_{b_u(r+l)}$ is a multiple of $P_{b_u(r+l)}$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:commuting_band_stability, thm:stabilizer_compression, lem:pauli_string_algebra}
@@ -442,10 +445,10 @@ from zero on the circle.
     $a'_pg_p=g_{p+e_1}a_p$, then
     \begin{align*}
         a'_{p+e_2}g_{p+e_2}
-        =a'_{p+e_2}b'_pg_pb_p^{-1}
+         & =a'_{p+e_2}b'_pg_pb_p^{-1}
         =b'_{p+e_1}a'_pg_pb_p^{-1}
-        =b'_{p+e_1}g_{p+e_1}a_pb_p^{-1}
-        =g_{p+e_1+e_2}b_{p+e_1}a_pb_p^{-1}
+        =b'_{p+e_1}g_{p+e_1}a_pb_p^{-1} \\
+         & =g_{p+e_1+e_2}b_{p+e_1}a_pb_p^{-1}
         =g_{p+e_1+e_2}a_{p+e_2}
     \end{align*}
     by flatness of both connections at $p$. So the first equation of the gauge transformation passes

@@ -140,18 +140,20 @@ weight does not affect any probability or trace below.
     Tuples containing a zero weight contribute zero to the sum.
 \end{theorem}
 \begin{proof}\leanok
-    Define $X(i)=-\log p_i$ when $p_i>0$, and $X(i)=0$ otherwise. Since
-    $p_i\le1$, the variable $X$ lies in $[0,M]$, where
-    $M=1+\sum_i|X(i)|>0$. Its expectation under the law $(p_i)_i$ is $H$.
-    For independent samples $X_0,\ldots,X_{k-1}$, Hoeffding's inequality gives
+    Set $d_i=-\log p_i-H-1$ when $p_i>0$ and $\varphi(s)=\sum_{i:\,p_i>0} p_ie^{sd_i}$.
+    Then $\varphi(0)=1$ and $\varphi'(0)=\sum_ip_id_i=-1$, so
+    $0<\varphi(s)<1$ for some $s>0$. On every tuple of positive weight,
     \begin{align*}
-        \mathbb P\!\left(\sum_{j=0}^{k-1}(X_j-H)\ge k\right)
-         & \le \exp\!\left(-\frac{2k}{M^2}\right).
+        \sum_{j=0}^{k-1}d_{x_j}
+         & =-\log\prod_{j=0}^{k-1}p_{x_j}-k(H+1),
     \end{align*}
-    On every tuple of positive probability, the sum of the surprisals equals
-    the surprisal of the product weight. The strict event in the statement is
-    contained in the displayed event. Thus $c=2/M^2$ is admissible, including
-    when the probability law is concentrated at a single point.
+    which is positive on the event in the statement. The left side of the
+    claim is therefore at most
+    \begin{align*}
+        \sum_{x}\prod_{j=0}^{k-1}p_{x_j}e^{sd_{x_j}}
+         & =\varphi(s)^k.
+    \end{align*}
+    Thus $c=-\log\varphi(s)$ is admissible.
 \end{proof}
 
 \begin{theorem}[The upper tail of a density matrix]

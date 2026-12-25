@@ -347,16 +347,17 @@ theorem sum_rpow_le_card_rpow_mul_sum_rpow {ι : Type*} (s : Finset ι) (p : ι 
 
 /-- **Power sums under geometric tail constraints.** Let `p` be a nonnegative vector on `Fin N`
 of total mass at most one whose mass on the entries of index at least `K D^{2n}` is at most
-`x^{n+1}` for every `n`, with `K ≥ 1`, `D ≥ 2` and `x ≥ 0`. For `0 < α < 1` with
+`x^{n+1}` for every `n`, with `K ≥ 1` and `D ≥ 2`. For `0 < α < 1` with
 `r = (D²)^{1-α} x^α < 1`, `∑ p^α ≤ K^{1-α} / (1 - r)`.
 Hastings, arXiv:0705.2024v4, proof of Lemma 2, lines 397–405. -/
 theorem sum_rpow_le_of_geometric_tails {N K D : ℕ} (p : Fin N → ℝ) (hp : ∀ a, 0 ≤ p a)
-    (hsum : ∑ a, p a ≤ 1) (hK : 1 ≤ K) (hD : 2 ≤ D) {x α : ℝ} (hx : 0 ≤ x) (hα0 : 0 < α)
+    (hsum : ∑ a, p a ≤ 1) (hK : 1 ≤ K) (hD : 2 ≤ D) {x α : ℝ} (hα0 : 0 < α)
     (hα1 : α < 1) (hr : ((D : ℝ) ^ 2) ^ (1 - α) * x ^ α < 1)
     (htail : ∀ n : ℕ,
       ∑ a ∈ univ.filter (fun a : Fin N ↦ K * D ^ (2 * n) ≤ a.val), p a ≤ x ^ (n + 1)) :
     ∑ a, p a ^ α ≤ (K : ℝ) ^ (1 - α) / (1 - ((D : ℝ) ^ 2) ^ (1 - α) * x ^ α) := by
   classical
+  have hx : 0 ≤ x := by simpa using (sum_nonneg fun a _ ↦ hp a).trans (htail 0)
   set T : ℕ → ℕ := fun n ↦ K * D ^ (2 * n) with hT
   set r : ℝ := ((D : ℝ) ^ 2) ^ (1 - α) * x ^ α with hr_def
   have hTmono : StrictMono T := fun i j hij ↦
@@ -453,11 +454,11 @@ theorem sum_rpow_le_of_geometric_tails {N K D : ℕ} (p : Fin N → ℝ) (hp : �
 
 /-- **Rényi entropy under geometric tail constraints.** Let `p` be a probability vector on
 `Fin N` whose mass on the entries of index at least `K D^{2n}` is at most `x^{n+1}` for every
-`n`, with `K ≥ 1`, `D ≥ 2` and `x ≥ 0`. For `0 < α < 1` with `(D²)^{1-α} x^α < 1`, the Rényi
+`n`, with `K ≥ 1` and `D ≥ 2`. For `0 < α < 1` with `(D²)^{1-α} x^α < 1`, the Rényi
 entropy `(1 - α)⁻¹ ln ∑ p^α` is at most `ln K - ln(1 - (D²)^{1-α} x^α) / (1 - α)`.
 Hastings, arXiv:0705.2024v4, proof of Lemma 2, lines 397–410. -/
 theorem renyiEntropy_le_of_geometric_tails {N K D : ℕ} (p : Fin N → ℝ) (hp : ∀ a, 0 ≤ p a)
-    (hsum : ∑ a, p a = 1) (hK : 1 ≤ K) (hD : 2 ≤ D) {x α : ℝ} (hx : 0 ≤ x) (hα0 : 0 < α)
+    (hsum : ∑ a, p a = 1) (hK : 1 ≤ K) (hD : 2 ≤ D) {x α : ℝ} (hα0 : 0 < α)
     (hα1 : α < 1) (hr : ((D : ℝ) ^ 2) ^ (1 - α) * x ^ α < 1)
     (htail : ∀ n : ℕ,
       ∑ a ∈ univ.filter (fun a : Fin N ↦ K * D ^ (2 * n) ≤ a.val), p a ≤ x ^ (n + 1)) :
@@ -468,7 +469,7 @@ theorem renyiEntropy_le_of_geometric_tails {N K D : ℕ} (p : Fin N → ℝ) (hp
       Real.self_le_rpow_of_le_one (hp a)
         (hsum ▸ single_le_sum (fun b _ ↦ hp b) (mem_univ a)) hα1.le
     linarith
-  have hbound := sum_rpow_le_of_geometric_tails p hp hsum.le hK hD hx hα0 hα1 hr htail
+  have hbound := sum_rpow_le_of_geometric_tails p hp hsum.le hK hD hα0 hα1 hr htail
   have hKr : (0 : ℝ) < K := by exact_mod_cast hK
   have h1r : 0 < 1 - ((D : ℝ) ^ 2) ^ (1 - α) * x ^ α := by linarith
   have h1α : 0 < 1 - α := by linarith
@@ -503,7 +504,7 @@ theorem renyiEntropy_le_of_scale_tails {N k D m : ℕ} (p : Fin N → ℝ) (hp :
     ring
   have hK : 1 ≤ k * D ^ (2 * (m + 1)) :=
     Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by positivity))
-  have hbound := renyiEntropy_le_of_geometric_tails p hp hsum hK hD (Real.exp_pos _).le hα0 hα1
+  have hbound := renyiEntropy_le_of_geometric_tails p hp hsum hK hD hα0 hα1
     (hxα ▸ hconv) (fun n ↦ by
       have h := htail n
       rw [show k * D ^ (2 * (m + 1)) * D ^ (2 * n) = k * D ^ (2 * (m + 1 + n)) by ring]

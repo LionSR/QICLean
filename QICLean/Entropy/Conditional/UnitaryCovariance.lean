@@ -246,7 +246,7 @@ theorem flatten_norm_unitary_rotate (C : Matrix m n ℂ)
 variable {X Y P F : Type*} [Fintype X] [Fintype Y] [Fintype P] [Fintype F]
   [DecidableEq X] [DecidableEq Y] [DecidableEq P] [DecidableEq F]
 
-theorem one_copy_move_unitary_image [Nonempty X] [Nonempty P]
+theorem one_copy_move_unitary_image [Nonempty X]
     (W : Matrix Y (X × (P × F)) ℂ) (r : Y → ℝ) (hr : ∀ i, 0 ≤ r i)
     (hW : W * W.conjTranspose = diagonal (fun y => (r y : ℂ))) (hrsum : ∑ i, r i = 1)
     (p : P → ℝ) (hp : ∀ i, 0 ≤ p i) (hpsum : ∑ i, p i = 1)
@@ -379,7 +379,7 @@ variable {X Y P F : Type*} [Fintype X] [Fintype Y] [Fintype P] [Fintype F]
   [DecidableEq X] [DecidableEq Y] [DecidableEq P] [DecidableEq F]
 
 omit [DecidableEq F] in
-theorem one_copy_move_cfc [Nonempty X] [Nonempty P]
+theorem one_copy_move_cfc [Nonempty X]
     (C : Matrix (X × Y) (P × F) ℂ) (hC : frobeniusNormSq C = 1)
     (σ : Matrix (X × P) (X × P) ℂ) (τ : Matrix (X × Y) (X × Y) ℂ)
     (hσ : σ.PosSemidef) (hτ : τ.PosSemidef)

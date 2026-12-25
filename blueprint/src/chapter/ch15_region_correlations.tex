@@ -171,10 +171,36 @@ In the pictures time runs upwards for operators on a vector, and to the right in
 \section{Operators near two far regions}
 \label{sec:region_correlations_factorization}
 
+\begin{lemma}[Product output of an isometry]
+    \label{lem:isometry_through_third_system}
+    \lean{Matrix.norm_trace_mul_isometry_conj_sub_le_of_product_output}
+    \leanok
+    Let $S$ be an isometry from $b$ to $k\otimes b$, let $X$ be a contraction from $c$ to
+    $k\otimes c$ and $Y$ a contraction of $c\otimes b$. Let $\rho_b$ and $\rho_c$ be states, $\sigma_b$
+    and $\sigma_c$ matrices, and $\varepsilon,\varepsilon'\ge0$. Suppose that
+    \begin{align*}
+        \tr\bigl((\rho_c\otimes\rho_b)(S-XY)^\dagger(S-XY)\bigr) & \le\varepsilon^2, \\
+        \bigl\lvert\tr\bigl((\rho_c\otimes\rho_b)Y^\dagger ZY\bigr)
+        -\tr\bigl((\sigma_c\otimes\sigma_b)Z\bigr)\bigr\rvert
+        & \le\varepsilon'\lVert Z\rVert\quad\text{for all }Z,
+    \end{align*}
+    where $S$ acts trivially on $c$ and $X$ acts trivially on $b$. Then, for all $Z$,
+    \[
+        \bigl\lvert\tr(ZS\rho_bS^\dagger)
+        -\tr\bigl(Z(\tr_c(X\sigma_cX^\dagger)\otimes\sigma_b)\bigr)\bigr\rvert
+        \le(2\varepsilon+\varepsilon')\lVert Z\rVert .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:state_weighted_cauchy_schwarz}
+    By the Cauchy--Schwarz inequality in the state $\rho_c\otimes\rho_b$, replacing $S$ by $XY$ in
+    $\tr((\rho_c\otimes\rho_b)S^\dagger ZS)$ costs at most $2\varepsilon\lVert Z\rVert$. The second
+    hypothesis for $X^\dagger ZX$ in place of $Z$ gives the remaining error.
+\end{proof}
+
 \begin{lemma}[Isometries with nearly product output]
     \label{lem:isometry_product_output}
-    \lean{Matrix.norm_trace_mul_isometry_conj_sub_le_of_product_output,
-        Matrix.exists_unit_vector_le_re_trace_of_isometry_conj,
+    \lean{Matrix.exists_unit_vector_le_re_trace_of_isometry_conj,
         Matrix.PosSemidef.exists_star_dotProduct_mulVec_eq_norm}
     \leanok
     Let $S$ be an isometry from $b$ to $k\otimes b$, let $\rho_b$ be a matrix with
@@ -203,7 +229,7 @@ In the pictures time runs upwards for operators on a vector, and to the right in
     Let $W$ be an isometry of $a\otimes b$, and let $X$ and $Y$ be contractions of $a\otimes c$ and of
     $c\otimes b$. Let $\rho_a$, $\rho_b$, $\rho_c$ and $\sigma_b$ be states, let $\sigma_c$ be positive
     semidefinite, and suppose that $\langle v,\rho_bv\rangle=p>0$ for a unit vector $v$ and
-    $\lVert\sigma_b\rVert\le p$. Suppose that
+    $\lVert\sigma_b\rVert\le p$. Let $\varepsilon,\varepsilon'\ge0$, and suppose that
     \begin{align*}
         \tr\bigl((\rho_a\otimes\rho_b\otimes\rho_c)(W-XY)^\dagger(W-XY)\bigr) & \le\varepsilon^2, \\
         \bigl\lvert\tr\bigl((\rho_c\otimes\rho_b)Y^\dagger ZY\bigr)
@@ -221,12 +247,12 @@ In the pictures time runs upwards for operators on a vector, and to the right in
     \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:isometry_product_output, thm:state_weighted_cauchy_schwarz}
+    \uses{lem:isometry_through_third_system, lem:isometry_product_output,
+        thm:state_weighted_cauchy_schwarz}
     Purify $\rho_a$ by a second copy $a'$ of $a$, and let $S$ be the isometry from $b$ to
     $(a\otimes a')\otimes b$ that adjoins this purification and applies $W$. In the state
     $\rho_c\otimes\rho_b$ the operator $S$ is within $\varepsilon$ of the same operator with $XY$ in
-    place of $W$. Here $Y$ produces a state close to $\sigma_c\otimes\sigma_b$, and $X$ does not act on
-    $b$, so $S\rho_bS^\dagger$ is within $2\varepsilon+\varepsilon'$ of a product
+    place of $W$. By Lemma~\ref{lem:isometry_through_third_system} the matrix $S\rho_bS^\dagger$ is within $2\varepsilon+\varepsilon'$ of a product
     $\mu\otimes\sigma_b$. By Lemma~\ref{lem:isometry_product_output} it has a large overlap with a
     unit vector $\alpha$ of $a\otimes a'$. Read $W(\sqrt{\rho_a}\otimes\sqrt{\rho_b})$ as a
     matrix from the indices of $b$ to those of $a$. The overlap says that it is close in

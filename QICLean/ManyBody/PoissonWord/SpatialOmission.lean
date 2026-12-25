@@ -61,7 +61,7 @@ open scoped BigOperators Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
 namespace ManyBody
 
-variable {q : ℕ} {ι Aux : Type*} [Fintype ι] [DecidableEq ι] [NeZero q]
+variable {q : ℕ} {ι Aux : Type*} [Fintype ι] [DecidableEq ι]
   [Fintype Aux] [DecidableEq Aux]
 
 /-- The finite shell sum controls the localized channel error in
@@ -180,7 +180,7 @@ theorem graph_integrable_and_integral_channelWordOmissionDefect_le
     {C K μ c α : ℝ} (hC : 0 ≤ C) (hK : 0 ≤ K) (hμ : 0 ≤ μ)
     (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1)
     {ι κ Aux : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
-    [Fintype Aux] [DecidableEq Aux] {q : ℕ} [NeZero q]
+    [Fintype Aux] [DecidableEq Aux] {q : ℕ}
     (G : SimpleGraph ι) (a : κ → ι) {k : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ}
     (hk₀ : ∀ i, 0 ≤ k i) (hk₁ : ∀ i, k i ≤ 1)
     (hball : ∀ x l, ((ManyBody.graphBall G x l).card : ℝ) ≤ K * ((l : ℝ) + 1) ^ 2)
