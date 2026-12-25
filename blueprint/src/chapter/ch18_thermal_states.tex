@@ -459,10 +459,15 @@ connected if it is connected in the graph joining terms whose supports meet.
     and for disjoint $B,C\subseteq K$ put
     $g_{B,C}=\sum_{D\subseteq C}(-1)^{|D|}g\bigl(K\setminus(B\cup D)\bigr)$. Let
     the family of large sets be closed under passing to larger sets, and suppose
-    that $g(D)=0$ whenever no cluster of $D$ is large. If
-    $\|g_{B,C}\|\le M w^{|C|}$ for all disjoint $B$ and $C$, then
+    that $g(D)=0$ whenever no cluster of $D$ is large. Let $f(C)\ge0$. If
     \begin{align}
-        \|g(K)\|\le M\Bigl(\exp\Bigl(\sum_Cw^{|C|}\Bigr)-1\Bigr),
+        \|g_{B,C}\|\le M\prod_{C'\in U}f(C'),
+        \qquad B=\bigcup_{C'\in U}\partial C',\quad C=\bigcup_{C'\in U}C',
+        \notag
+    \end{align}
+    for every admissible family $U$ of large connected sets, then
+    \begin{align}
+        \|g(K)\|\le M\Bigl(\exp\Bigl(\sum_Cf(C)\Bigr)-1\Bigr),
         \label{eq:set_function_parts}
     \end{align}
     where $C$ runs over the large connected sets.
@@ -478,20 +483,21 @@ connected if it is connected in the graph joining terms whose supports meet.
     $(-1)^{|U|}g_{B,C}$ over the admissible families $U$ of large connected
     sets, with $C=\bigcup U$ and $B$ the union of the boundaries, vanishes. The
     empty family contributes $g(K)$, and the others at most
-    $M\prod_{C\in U}w^{|C|}$ each.
+    $M\prod_{C'\in U}f(C')$ each.
 \end{proof}
 
 \begin{lemma}[Alternating sum of a trace with two factors]
     \label{lem:trace_two_factor_alternating}
     \lean{Matrix.norm_trace_sum_powerset_mul_exp_mul_mul_exp_le,
+        ClusterExpansion.re_trace_exp_sum_le,
         ClusterExpansion.norm_setPart_trace_mul_exp_mul_exp_le}
     \leanok
     \uses{lem:set_function_parts}
-    Let $y_k\ge0$ with $\|y_k\|\le c$ for $k\in K$, let $p,q\ge0$ with $p+q=1$,
-    and let $g(S)=\Tr(O_1e^{pY_S}O_2e^{qY_S})$ with $Y_S=\sum_{k\in S}y_k$. For
+    Let $m\ge0$, and for $k\in K$ let $y_k$ be Hermitian with $y_k\ge-m$ and
+    $\|y_k\|\le c$. Let $p,q\ge0$ with $p+q=1$, and let $g(S)=\Tr(O_1e^{pY_S}O_2e^{qY_S})$ with $Y_S=\sum_{k\in S}y_k$. For
     disjoint $B$ and $C$,
     \begin{align}
-        |g_{B,C}|\le\|O_1\|\,\|O_2\|\,(e^c-1)^{|C|}\,\Tr e^{Y_K}.
+        |g_{B,C}|\le\|O_1\|\,\|O_2\|\,(e^c-1)^{|C|}\,e^{m|B\cup C|}\,\Tr e^{Y_K}.
         \notag
     \end{align}
 \end{lemma}
@@ -502,7 +508,59 @@ connected if it is connected in the graph joining terms whose supports meet.
     using H\"older's inequality for the resulting product bounds the
     alternating sum by
     $\|O_1\|\|O_2\|\prod_{k\in C}(e^{\|y_k\|}-1)\Tr e^{Y_S}$ with
-    $S=K\setminus(B\cup C)$. Since $y_k\ge0$, $\Tr e^{Y_S}\le\Tr e^{Y_K}$.
+    $S=K\setminus(B\cup C)$. Since $y_k+m\ge0$, one has
+    $Y_S\le Y_K+m|B\cup C|$, and therefore
+    $\Tr e^{Y_S}\le e^{m|B\cup C|}\Tr e^{Y_K}$.
+\end{proof}
+
+\begin{definition}[Weight of a cluster]
+    \label{def:cluster_weight}
+    \lean{ManyBody.HasClusterWeight}
+    \leanok
+    \uses{def:terms_distance_growth}
+    Let $b,\Lambda,w\ge0$. Terms of norm at most $b$ with the supports $T_k$
+    have \emph{cluster weight} $w$ with constant $\Lambda$ if there is an
+    $s\in[0,b]$ such that every connected set $C$ of terms satisfies
+    \begin{align}
+        (e^{b+s}-1)^{|C|}\,e^{(b-s)|C\cup\partial C|}\le\Lambda\,w^{|C|},
+        \label{eq:cluster_weight}
+    \end{align}
+    where $\partial C$ is the set of the terms outside $C$ whose supports meet
+    the support of a term of $C$.
+\end{definition}
+
+The left side is what a cluster contributes after the multiple $s$ of the
+identity has been added to each term: the first factor bounds the terms of $C$,
+and the second is the cost of switching off the terms of $C\cup\partial C$.
+
+\begin{lemma}[Two weights]
+    \label{lem:two_cluster_weights}
+    \lean{ManyBody.hasClusterWeight_shifted,
+        ManyBody.hasClusterWeight_two_copies,
+        ManyBody.card_union_boundary_le,
+        ManyBody.hasClusterWeight_of_degree_le}
+    \leanok
+    \uses{def:cluster_weight}
+    Terms of norm at most $b$ have cluster weight $e^{2b}-1$ with constant $1$.
+    Suppose that every support has at most $\nu$ sites and that every site lies
+    in at most $g\ge1$ supports. Then every connected set $C$ of terms satisfies
+    \begin{align}
+        |C\cup\partial C|\le(\nu-1)(g-1)|C|+g,
+        \label{eq:cluster_closure}
+    \end{align}
+    and the terms have cluster weight $(e^b-1)e^{b(\nu-1)(g-1)}$ with constant
+    $e^{bg}$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    For the first weight take $s=b$ in~(\ref{eq:cluster_weight}). For the
+    second take $s=0$ and use~(\ref{eq:cluster_closure}), which is proved by
+    adding the terms of $C$ one at a time, each overlapping one of the earlier
+    ones. The first term has at most $\nu$ sites, each in at most $g-1$ further
+    terms, which gives at most $1+\nu(g-1)=(\nu-1)(g-1)+g$ terms. Each later
+    term already belongs to the boundary of the earlier ones and has at most
+    $\nu-1$ new sites, each in at most $g-1$ further terms.
 \end{proof}
 
 \begin{lemma}[Covariance without a connecting cluster]
@@ -530,11 +588,67 @@ connected if it is connected in the graph joining terms whose supports meet.
     normalized traces.
 \end{proof}
 
+\begin{theorem}[Clustering for a given weight of the clusters]
+    \label{thm:thermal_clustering_weight}
+    \lean{ClusterExpansion.trace_doubled_eq,
+        ClusterExpansion.prod_weight_le,
+        ClusterExpansion.norm_thermalCovarianceNumerator_le,
+        ManyBody.Interaction.norm_generalizedCovariance_le_exp_sub_one_of_hasClusterWeight,
+        ManyBody.Interaction.norm_generalizedCovariance_le_of_hasClusterWeight}
+    \leanok
+    \uses{def:generalized_covariance, def:cluster_weight}
+    Let $\|h_k\|\le J$, let the growth constant be at most $\alpha$, let terms
+    of norm at most $2|\beta|J$ with the supports $T_k$ have cluster weight $w$
+    with constant $\Lambda$, and suppose that $r=\alpha w<1$. Let $A$ and $B$
+    act on disjoint regions $R$ and $R'$, let
+    $a=\min(|\partial R|,|\partial R'|)$, and let $L\le d(R,R')$. For every
+    $\tau\in[0,1]$,
+    \begin{align}
+        \bigl|\operatorname{cov}_\rho^\tau(A,B)\bigr|\le
+        2\|A\|\|B\|\Bigl(\exp\Bigl(\frac{\Lambda a\,r^L}{1-r}\Bigr)-1\Bigr).
+        \label{eq:thermal_clustering_weight_exp}
+    \end{align}
+    If moreover $\Lambda a\,r^L\le\ln3\,(1-r)$, then
+    \begin{align}
+        \bigl|\operatorname{cov}_\rho^\tau(A,B)\bigr|\le
+        \frac{4\Lambda a\,\|A\|\|B\|}{\ln3\,(1-r)}\,r^L.
+        \label{eq:thermal_clustering_weight}
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:generalized_covariance_gibbs, lem:sum_connecting_sets,
+        lem:set_function_parts, lem:trace_two_factor_alternating,
+        lem:covariance_no_connecting_cluster}
+    Let $s\in[0,2|\beta|J]$ be the number in
+    Definition~\ref{def:cluster_weight}, and put
+    $y_k=-\beta h_k+\tfrac s2\mathbf 1$, so that $\|y_k\|\le|\beta|J+\tfrac s2$
+    and $y_k\ge-(|\beta|J-\tfrac s2)$. By
+    Lemma~\ref{lem:generalized_covariance_gibbs} the
+    covariance is the quotient~(\ref{eq:generalized_covariance_gibbs}) with
+    $Y=\sum_ky_k$. On two copies of the system, with
+    $\hat A=A\otimes\mathbf 1-\mathbf 1\otimes A$ and
+    $\hat y_k=y_k\otimes\mathbf 1+\mathbf 1\otimes y_k$, twice its numerator is
+    $\Tr(\hat Ae^{(1-\tau)\hat Y}\hat Be^{\tau\hat Y})$. Consider this trace as
+    a function of the set of terms, and call a set of terms large if it has a
+    term meeting $R$ and a term meeting $R'$. By
+    Lemma~\ref{lem:covariance_no_connecting_cluster} the function vanishes on
+    sets without a large cluster. Apply
+    Lemma~\ref{lem:trace_two_factor_alternating} to the terms $\hat y_k$, with
+    $c=2|\beta|J+s$ and $m=2|\beta|J-s$. The terms in or next to an admissible
+    family of sets are at most the sum of $|C\cup\partial C|$ over the family,
+    so Lemma~\ref{lem:set_function_parts} applies with $f(C)$ the left side
+    of~(\ref{eq:cluster_weight}), and Lemma~\ref{lem:sum_connecting_sets} bounds
+    the sum of $\Lambda w^{|C|}$ over the connecting sets. This
+    is~(\ref{eq:thermal_clustering_weight_exp}). By convexity
+    $e^x-1\le2x/\ln3$ for $0\le x\le\ln3$, which
+    gives~(\ref{eq:thermal_clustering_weight}).
+\end{proof}
+
 \begin{theorem}[Clustering of correlations with modified constants]
     \label{thm:thermal_clustering}
-    \lean{ClusterExpansion.trace_doubled_eq,
-        ClusterExpansion.norm_thermalCovarianceNumerator_le,
-        ManyBody.clusteringRatio_lt_one_iff,
+    \lean{ManyBody.clusteringRatio_lt_one_iff,
         ManyBody.Interaction.norm_generalizedCovariance_le_exp_sub_one,
         ManyBody.Interaction.norm_generalizedCovariance_le}
     \leanok
@@ -568,25 +682,55 @@ connected if it is connected in the graph joining terms whose supports meet.
 
 \begin{proof}
     \leanok
-    \uses{lem:generalized_covariance_gibbs, lem:sum_connecting_sets,
-        lem:set_function_parts, lem:trace_two_factor_alternating,
-        lem:covariance_no_connecting_cluster}
-    Put $y_k=-\beta h_k+|\beta|J\,\mathbf 1$, so that $0\le y_k$ and
-    $\|y_k\|\le2|\beta|J$. By Lemma~\ref{lem:generalized_covariance_gibbs} the
-    covariance is the quotient~(\ref{eq:generalized_covariance_gibbs}) with
-    $Y=\sum_ky_k$. On two copies of the system, with
-    $\hat A=A\otimes\mathbf 1-\mathbf 1\otimes A$ and
-    $\hat y_k=y_k\otimes\mathbf 1+\mathbf 1\otimes y_k$, twice its numerator is
-    $\Tr(\hat Ae^{(1-\tau)\hat Y}\hat Be^{\tau\hat Y})$. Consider this trace as
-    a function of the set of terms, and call a set of terms large if it has a
-    term meeting $R$ and a term meeting $R'$. By
-    Lemma~\ref{lem:covariance_no_connecting_cluster} the function vanishes on
-    sets without a large cluster. Lemma~\ref{lem:trace_two_factor_alternating}
-    with $c=4|\beta|J$ and Lemma~\ref{lem:set_function_parts} bound it, and
-    Lemma~\ref{lem:sum_connecting_sets} bounds the sum over the connecting
-    sets. This is~(\ref{eq:thermal_clustering_exp}). By convexity
-    $e^x-1\le2x/\ln3$ for $0\le x\le\ln3$, which
-    gives~(\ref{eq:thermal_clustering}).
+    \uses{thm:thermal_clustering_weight, lem:two_cluster_weights}
+    By Lemma~\ref{lem:two_cluster_weights} with $b=2|\beta|J$, the terms have
+    cluster weight $w=e^{4|\beta|J}-1$ with constant $1$. Then
+    $\alpha w=e^{-1/\xi}$, which is less than $1$ exactly when
+    $|\beta|<\beta^*$. Apply Theorem~\ref{thm:thermal_clustering_weight}.
+\end{proof}
+
+\begin{remark}[Supports of bounded size and multiplicity]
+    If every term acts on at most $\nu$ sites and every site lies in at most
+    $g$ terms, Theorem~\ref{thm:thermal_clustering_weight} also applies with
+    \begin{align}
+        w=(e^{2|\beta|J}-1)\,e^{2|\beta|J(\nu-1)(g-1)},\qquad
+        \Lambda=e^{2|\beta|Jg}.
+        \notag
+    \end{align}
+    For two-site terms on a chain $(\nu-1)(g-1)=1$, and $\alpha w<1$ is the
+    condition printed in the source. In general neither of the two conditions
+    contains the other: the first one is weaker when $\alpha$ is small compared
+    with $(\nu-1)(g-1)$, and the second one for nearest-neighbour terms on
+    $\Z^d$ with $\alpha=2de$, where $(\nu-1)(g-1)=2d-1$.
+\end{remark}
+
+\begin{corollary}[Locality of temperature for a given weight of the clusters]
+    \label{cor:locality_of_temperature_weight}
+    \lean{ManyBody.Interaction.norm_trace_gibbsState_sub_truncated_le_of_hasClusterWeight,
+        ManyBody.Interaction.traceNorm_regionMatrix_gibbsState_sub_truncated_le_of_hasClusterWeight}
+    \leanok
+    \uses{def:cluster_weight}
+    Let $\alpha$, $J$, $\beta$, $w$, $\Lambda$ and $r=\alpha w<1$ be as in
+    Theorem~\ref{thm:thermal_clustering_weight}. Let $S\subseteq R$ be regions,
+    let $1\le L\le d(S,\partial R)$, and let
+    $\Lambda|\partial S|r^L\le\ln3\,(1-r)$. The marginals on $S$ of
+    the thermal states of $H$ and of the truncated Hamiltonian $H_R$ satisfy
+    \begin{align}
+        \|\rho[H]_S-\rho[H_R]_S\|_1\le
+        \frac{4\Lambda|\partial S||\partial R|}{\ln3}\,
+        \frac{|\beta|J}{1-r}\,r^L.
+        \notag
+    \end{align}
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:thermal_truncation_formula, thm:thermal_clustering_weight}
+    Every Hamiltonian $H-(1-s)H_{\partial R}$ with $s\in[0,1]$ is a sum of terms
+    of norm at most $J$ with the same supports. Apply
+    Theorem~\ref{thm:thermal_clustering_weight} to each of the terms
+    of $H_{\partial R}$ in~(\ref{eq:thermal_truncation_formula}), and take the
+    supremum over the operators $A$ on $S$ with $\|A\|\le1$.
 \end{proof}
 
 \begin{corollary}[Locality of temperature with modified constants]
@@ -613,42 +757,39 @@ connected if it is connected in the graph joining terms whose supports meet.
 
 \begin{proof}
     \leanok
-    \uses{thm:thermal_truncation_formula, thm:thermal_clustering}
-    Every Hamiltonian $H-(1-s)H_{\partial R}$ with $s\in[0,1]$ is a sum of terms
-    of norm at most $J$ with the same supports. Apply
-    Theorem~\ref{thm:thermal_clustering} to each of the terms
-    of $H_{\partial R}$ in~(\ref{eq:thermal_truncation_formula}), and take the
-    supremum over the operators $A$ on $S$ with $\|A\|\le1$.
+    \uses{cor:locality_of_temperature_weight, lem:two_cluster_weights}
+    Apply Corollary~\ref{cor:locality_of_temperature_weight} with the weight
+    $e^{4|\beta|J}-1$ and the constant $1$ of
+    Lemma~\ref{lem:two_cluster_weights}; then $r=e^{-1/\xi}$.
 \end{proof}
 
 \section{Approximation by operators in product form}
 \label{sec:thermal_product_form}
 
-\begin{theorem}[Approximation of a thermal state with modified constants]
-    \label{thm:thermal_product_form}
+\begin{theorem}[Approximation for a given weight of the clusters]
+    \label{thm:thermal_product_form_weight}
     \lean{ManyBody.ClusterExpansion.exists_productForm_smul_truncatedExp_card_index,
-        ManyBody.Interaction.exists_productForm_traceNorm_gibbsState_sub_le}
+        ManyBody.Interaction.exists_productForm_traceNorm_gibbsState_sub_le_of_hasClusterWeight}
     \leanok
-    \uses{def:terms_distance_growth}
+    \uses{def:cluster_weight}
     Let $\|h_k\|\le J$ for the $N$ terms of $H$, let the growth constant be at
-    most $\alpha$, and let $r=\alpha(e^{2|\beta|J}-1)<1$. For every $L\ge1$
-    there is a Hermitian operator $\rho_L$ with
+    most $\alpha$, let terms of norm at most $|\beta|J$ with the supports $T_k$
+    have cluster weight $w$ with constant $\Lambda$, and suppose that
+    $r=\alpha w<1$. For every $L\ge1$ there is a Hermitian operator $\rho_L$
+    with
     \begin{align}
-        \|\rho-\rho_L\|_1\le\exp\Bigl(\frac{N\,r^L}{1-r}\Bigr)-1
-        \label{eq:thermal_product_form}
+        \|\rho-\rho_L\|_1\le\exp\Bigl(\frac{\Lambda N\,r^L}{1-r}\Bigr)-1
+        \label{eq:thermal_product_form_weight}
     \end{align}
     of the form
     \begin{align}
         \rho_L=\sum_k\Bigl(\prod_xa_x(k)\Bigr)\bigotimes_xb_x(k_x),
-        \notag
+        \label{eq:thermal_product_form_operator}
     \end{align}
     where $a_x(k)$ depends only on the indices $k_{x'}$ at sites $x'$ with
     $d(x,x')<L$. The index $k_x$ takes at most $(2^{M_x}+1)d_x^2$ values, where
     $d_x$ is the dimension at $x$ and $M_x$ is the number of terms acting on a
-    site at distance less than $L$ from $x$. The
-    source~\cite{Kliesch2014Locality,Hastings2006Solving} has
-    $\alpha e^{|\beta|J}(e^{|\beta|J}-1)$ in place of $r$, and $d_x^2$ values of
-    the index \cite{gap:kgkre14_cluster_boundary_cost}.
+    site at distance less than $L$ from $x$.
 \end{theorem}
 
 \begin{proof}
@@ -656,8 +797,10 @@ connected if it is connected in the graph joining terms whose supports meet.
     \uses{thm:hastings_truncation_inclusion_exclusion,
         lem:trace_two_factor_alternating, lem:sum_connecting_sets,
         lem:set_function_parts}
-    Shift the terms by a multiple of the identity so that
-    $y_k=-\beta h_k\ge0$ and $\|y_k\|\le2|\beta|J$; the thermal state does not
+    Let $s\in[0,|\beta|J]$ be the number in
+    Definition~\ref{def:cluster_weight}. Shift the terms by a multiple of the
+    identity so that $y_k=-\beta h_k$ satisfies $\|y_k\|\le|\beta|J+s$ and
+    $y_k\ge-(|\beta|J-s)$; the thermal state does not
     change. Call a set of terms large if its supports contain two sites at
     distance at least $L$; a large connected set has at least $L$ terms. Let
     $\rho_L$ be the truncated operator of
@@ -669,6 +812,34 @@ connected if it is connected in the graph joining terms whose supports meet.
     $O_2=\mathbf 1$, and then Lemma~\ref{lem:sum_connecting_sets}. The product
     form is that of Hastings: the index at a site is the label of the cluster
     containing the site together with a matrix unit.
+\end{proof}
+
+\begin{theorem}[Approximation of a thermal state with modified constants]
+    \label{thm:thermal_product_form}
+    \lean{ManyBody.Interaction.exists_productForm_traceNorm_gibbsState_sub_le}
+    \leanok
+    \uses{def:terms_distance_growth}
+    Let $\|h_k\|\le J$ for the $N$ terms of $H$, let the growth constant be at
+    most $\alpha$, and let $r=\alpha(e^{2|\beta|J}-1)<1$. For every $L\ge1$
+    there is a Hermitian operator $\rho_L$ of the
+    form~(\ref{eq:thermal_product_form_operator}), with the same locality of the
+    coefficients and the same number of index values as in
+    Theorem~\ref{thm:thermal_product_form_weight}, such that
+    \begin{align}
+        \|\rho-\rho_L\|_1\le\exp\Bigl(\frac{N\,r^L}{1-r}\Bigr)-1.
+        \label{eq:thermal_product_form}
+    \end{align}
+    The source~\cite{Kliesch2014Locality,Hastings2006Solving} has
+    $\alpha e^{|\beta|J}(e^{|\beta|J}-1)$ in place of $r$, and $d_x^2$ values of
+    the index \cite{gap:kgkre14_cluster_boundary_cost}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:thermal_product_form_weight, lem:two_cluster_weights}
+    By Lemma~\ref{lem:two_cluster_weights} with $b=|\beta|J$ the terms have
+    cluster weight $e^{2|\beta|J}-1$ with constant $1$. Apply
+    Theorem~\ref{thm:thermal_product_form_weight}.
 \end{proof}
 
 \section{Imaginary-time evolution in one dimension}

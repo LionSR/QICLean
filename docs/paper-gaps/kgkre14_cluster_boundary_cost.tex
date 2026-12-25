@@ -87,6 +87,105 @@ $\alpha(x^2-1)$ and $\alpha(x^2-x)$; they have the same behaviour up to a
 factor $1+1/x\le2$. The remaining constants of the source, including the
 threshold $L_0$ and the factor $4/\ln3$, are unchanged.
 
+\section{A second restriction, with the boundary counted}
+Put $b=2|\beta|J$ for the covariance and $b=|\beta|J$ for the product operator.
+Let every term act on at most $k$ sites, let every site lie in at most $g$
+terms, and put $\kappa=(k-1)(g-1)$. A connected set $G$ of terms satisfies
+\begin{align}
+  |G\cup\partial G|\le\kappa|G|+g:
+  \label{eq:kgkre14_closure}
+\end{align}
+one term has at most $1+k(g-1)=\kappa+g$ terms in or next to it, and a further
+term that overlaps the earlier ones was already counted and brings at most
+$k-1$ new sites, each with at most $g-1$ further terms. Without a shift of the
+terms, switching off $G\cup\partial G$ costs at most $e^{b|G\cup\partial G|}$.
+Hence the three theorems hold for
+\begin{align}
+  \alpha(e^b-1)e^{b\kappa}<1,
+  \label{eq:kgkre14_counted}
+\end{align}
+with an additional constant $e^{bg}$ for each cluster. The printed condition is
+(\ref{eq:kgkre14_counted}) with $\kappa=1$. It is reached for two-site terms on
+a chain, where $k=g=2$; there the range of the source is correct, and only the
+constant differs.
+
+Neither of the conditions (\ref{eq:kgkre14_counted}) and
+$\alpha(e^{2b}-1)<1$ contains the other. The shifted terms are better when
+$\alpha$ is small compared with $\kappa$. For nearest-neighbour terms on
+$\mathbb Z^d$, with $\kappa=2d-1$ and the value $\alpha=2de$, the critical
+inverse temperature of (\ref{eq:kgkre14_counted}), divided by that of the
+shifted terms and by the printed one, is
+\begin{center}
+\begin{tabular}{lccccc}
+$d$ & $1$ & $2$ & $3$ & $5$ & $20$\\
+relative to the shifted terms & $1.75$ & $1.63$ & $1.59$ & $1.56$ & $1.52$\\
+relative to the printed value & $1.00$ & $0.88$ & $0.84$ & $0.81$ & $0.77$
+\end{tabular}
+\end{center}
+
+A shift of all terms by the same number $s\in[0,b]$ leads to the weight
+$(e^{b+s}-1)e^{(b-s)\kappa}$. As a function of $s$ it first increases and then
+decreases, or is monotone, so its minimum is at $s=0$ or $s=b$, and no
+intermediate shift improves on the two conditions. If both signs $\pm J\mathbf 1$ occur among
+the terms, both costs occur as well. For large $\kappa$ a bound that treats the
+terms one at a time with a common shift therefore does not reach the printed
+range.
+
+\section{Cases in which more is true}
+The statements of this section are proved here only on paper.
+
+\paragraph{Classical terms.}
+Let all terms be diagonal in one product basis. Then the correlations decay in
+the printed range, and in fact for $\alpha(1-e^{-2|\beta|J})<1$; this contains
+the printed range because $1-1/x\le x^2-x$ for $x=e^{2|\beta|J}\ge1$.
+
+Put $c=|\beta|J$. For a configuration $\sigma$ write
+$e^{-\beta h_\lambda(\sigma)}=e^{-c}+f_\lambda(\sigma)$ with $f_\lambda\ge0$, and
+call $\lambda$ closed or open according to the summand chosen. This defines a
+joint distribution of $\sigma$ and the states of the terms, in which, given
+$\sigma$, the states are independent and $\lambda$ is closed with probability
+$e^{-c}/e^{-\beta h_\lambda(\sigma)}\ge e^{-2c}$. Take two copies, conditioned
+on different values of $\sigma$ on $D=\operatorname{supp}A$. As long as an
+unexplored term $\lambda$ meets $D$, decide with one common uniform variable
+whether $\lambda$ is closed in each copy, according to the conditional
+probabilities given the past. With probability at least $e^{-2c}$ it is closed
+in both copies, and then no longer acts. Otherwise reveal both configurations on
+all sites of $\lambda$ and add these sites to $D$. When no unexplored term meets
+$D$, the remaining sites have the same distribution in both copies, and the
+copies can be taken equal there. The two copies can therefore differ on
+$\operatorname{supp}B$ only if overlapping terms that are open in one of the
+copies join $\operatorname{supp}A$ to $\operatorname{supp}B$, and these terms
+are dominated by independent percolation with probability $p=1-e^{-2c}$. If the
+distance of the supports is at least $L$, this gives
+\begin{align}
+  |\operatorname{Cov}(A,B)|\le2\|A\|\|B\|
+  \sum_{\lambda\cap\operatorname{supp}A\ne\emptyset}\ \sum_{m\ge L}(\alpha p)^m.
+  \notag
+\end{align}
+Observables that are not diagonal give nothing more: since their supports are
+disjoint, only their diagonal parts contribute to the covariance.
+
+\paragraph{Commuting terms.}
+Let the terms commute, and let $A$ and $B$ be arbitrary. On two copies of the
+system write
+$e^{-\beta h_\lambda}\otimes e^{-\beta h_\lambda}=e^{-2c}+F_\lambda$ with
+$F_\lambda\ge0$, and expand the product over $\lambda$. The operators
+$F_\lambda$ commute, so their products are positive, and the expansion defines a
+probability distribution on the sets of open terms, in which each term is
+closed with conditional probability at least $e^{-4c}$ given the others. If no
+open terms join $\operatorname{supp}A$ to $\operatorname{supp}B$, the exchange
+of the two copies on the part joined to $\operatorname{supp}A$ changes the sign
+of $A\otimes\mathbf 1-\mathbf 1\otimes A$, and the contribution vanishes. Hence
+$\operatorname{Tr}(\rho AB)-\operatorname{Tr}(\rho A)\operatorname{Tr}(\rho B)$
+decays for $\alpha(1-e^{-4|\beta|J})<1$. This contains the range
+$\alpha(e^{4|\beta|J}-1)<1$ proved above, but for small $|\beta|J$ not the
+printed one.
+
+For terms that do not commute the products of the $F_\lambda$ need not be
+positive, and the expansion no longer defines a probability distribution. A
+proof of the printed range along these lines would have to begin with a
+substitute for this positivity.
+
 \section{Range of the index of the product operator}
 The source calls an operator $A$ a matrix product operator of tensor size
 $d^{2r}$ if its coefficients in a product basis have the form
@@ -105,15 +204,23 @@ values, and none is claimed here.
 The source constants would follow from a bound
 $|\operatorname{Tr}(A\rho(G))|\le\|A\|\,Z(\beta)\,y(\beta J)^{|G|}$ after a
 choice of the scalar shifts of the terms, or from a cluster expansion of
-$\ln Z$ that divides out the boundary cost. Neither is available; the
-restricted theorems are recorded as such in the blueprint.
+$\ln Z$ that divides out the boundary cost. Neither is available, and no
+Hamiltonian is known to us for which a theorem fails in the printed range. The
+printed range is settled above for $\kappa\le1$ and, for the decay of
+correlations, for classical terms; in general it is open. The restricted
+theorems are recorded as such in the blueprint.
 
 \section{Formalization}
 The restricted theorems are
 \leanid{ManyBody.Interaction.norm_generalizedCovariance_le},
 \leanid{ManyBody.Interaction.traceNorm_regionMatrix_gibbsState_sub_truncated_le} and
-\leanid{ManyBody.Interaction.exists_productForm_traceNorm_gibbsState_sub_le}. The bound by the
-shifted terms is
+\leanid{ManyBody.Interaction.exists_productForm_traceNorm_gibbsState_sub_le}. They are special
+cases of statements for an arbitrary bound of the contribution of a cluster,
+\leanid{ManyBody.HasClusterWeight}. The two bounds are
+\leanid{ManyBody.hasClusterWeight_shifted} for the shifted terms and
+\leanid{ManyBody.hasClusterWeight_of_degree_le} for (\ref{eq:kgkre14_counted}); the count
+(\ref{eq:kgkre14_closure}) is \leanid{ManyBody.card_union_boundary_le}. The
+estimate of one cluster is
 \leanid{ClusterExpansion.norm_setPart_trace_mul_exp_mul_exp_le}. The
 perturbation formula and the truncation formula of the source do not use the
 cluster expansion and are proved as stated.
