@@ -92,9 +92,9 @@ entries of Appendix B on Werner states were not recomputed.
 
 | Place | Assertion | Status | Counterpart |
 |---|---|---|---|
-| (66), (67) | the inequalities of Fuchs and van de Graaf | proved | `Matrix.one_sub_rootFidelity_le_traceDistance`, `Matrix.traceDistance_le_sqrt_one_sub_rootFidelity_sq` (new) |
+| (66), (67) | the inequalities of Fuchs and van de Graaf | proved | `Matrix.one_sub_rootFidelity_le_traceDistance`, `Matrix.traceDistance_le_sqrt_one_sub_rootFidelity_sq` |
 | Prop. 18 | fidelity against Hilbert's metric | proved | `Matrix.sqrt_one_sub_rootFidelity_sq_le` (new) |
-| proof of Prop. 18 | the fidelity is reached by measurements | proved | the inequality used is `Matrix.rootFidelity_le_sum_sqrt` (new) |
+| proof of Prop. 18 | the fidelity is reached by measurements | proved | `POVM.isLeast_bhattacharyya_outcomeProb` |
 | (76)–(78) | the norm for grouped measurements | proved | `distinguishabilityNorm_groupedEffects` (new) |
 | Prop. 19 | the same chain for restricted measurements | proved | `one_sub_measurementFidelity_le` (new) |
 | before Prop. 20 | the quantum Chernoff theorem | proved | `Matrix.tendsto_chernoffErrorRate_iid` |

@@ -951,7 +951,6 @@ public import QICLean.Channel.Positive.DepolarizingReferenceProjective
 public import QICLean.Channel.Positive.EnsembleEquivalence
 public import QICLean.Channel.Positive.EntropyIncreasingMaps
 public import QICLean.Channel.Positive.Examples
-public import QICLean.Channel.Positive.FuchsVanDeGraaf
 public import QICLean.Channel.Positive.MeasurePrepareBinary
 public import QICLean.Channel.Positive.NPositiveIntegral
 public import QICLean.Channel.Positive.NPositivityChainStrict

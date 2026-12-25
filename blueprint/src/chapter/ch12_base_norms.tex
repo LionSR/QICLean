@@ -427,7 +427,7 @@ The base of $C$ is $B=\{x\in C:e(x)=1\}$.
     \label{thm:fuchs_van_de_graaf}
     \lean{Matrix.one_sub_rootFidelity_le_traceDistance,
         Matrix.traceDistance_le_sqrt_one_sub_rootFidelity_sq,
-        Matrix.rootFidelity_le_sum_sqrt}
+        POVM.isLeast_bhattacharyya_outcomeProb}
     \leanok
     \uses{def:root_fidelity,def:trace_distance}
     Density matrices satisfy
@@ -435,19 +435,20 @@ The base of $C$ is $B=\{x\in C:e(x)=1\}$.
         1-F(\rho,\sigma)\le\tfrac12\lVert\rho-\sigma\rVert_{\tr}
           \le\sqrt{1-F(\rho,\sigma)^2}.
     \end{align}
-    For positive semidefinite $E_i$ with $\sum_iE_i=\Id$ one has
-    $F(\rho,\sigma)\le\sum_i\sqrt{\operatorname{tr}(E_i\rho)\operatorname{tr}(E_i\sigma)}$.
+    Moreover $F(\rho,\sigma)$ is the least value of
+    $\sum_i\sqrt{\operatorname{tr}(E_i\rho)\operatorname{tr}(E_i\sigma)}$ over all
+    finite measurements $(E_i)$.
     See \cite[Equation~(67)]{ReebKastoryanoWolf2011Hilbert}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:root_fidelity_variational,lem:classical_fidelity_total_variation}
-    Choose a unitary $U$ with
-    $F(\rho,\sigma)=\operatorname{tr}(U\sqrt\rho\sqrt\sigma)$, insert
-    $\sum_iE_i$ and apply the Cauchy--Schwarz inequality to each term. For the
-    upper bound measure the two spectral projections of $\rho-\sigma$ and use the
-    classical inequality. For the lower bound use
-    $F(\rho,\sigma)\ge\operatorname{tr}(\sqrt\rho\sqrt\sigma)
-    \ge1-\tfrac12\lVert\rho-\sigma\rVert_{\tr}$.
+    A measurement does not decrease the fidelity, and a measurement in an
+    eigenbasis of the operator geometric mean attains it. With this measurement
+    the lower bound follows from
+    Lemma~\ref{lem:classical_fidelity_total_variation}. For the upper bound
+    choose purifications whose overlap is $F(\rho,\sigma)$. Two unit vectors
+    with overlap $F$ have trace distance $\sqrt{1-F^2}$, and the partial trace
+    does not increase it.
 \end{proof}
 
 \begin{lemma}[Fidelity of probability distributions]
