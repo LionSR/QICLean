@@ -70,6 +70,41 @@ theorem finiteProjectiveDistance_nonneg_of_salient
   neg_nonneg.mpr (Real.log_nonpos (mul_pos hxy hyx).le
     (lowerRatio_mul_le_one_of_salient hC hx hy hx₀ hy₀))
 
+/-- If the lower order ratios of a pair in one cone are the products of those of two pairs in two
+other cones, then its distance is the sum of the two distances, the value \(\infty\) included. -/
+theorem projectiveEDist_eq_add_of_lowerRatio_eq_mul {F G : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G] {K : ProperCone ℝ F}
+    {L : ProperCone ℝ G} (hC : (C : ConvexCone ℝ E).Salient) (hK : (K : ConvexCone ℝ F).Salient)
+    (hx : x ∈ C) (hy : y ∈ C) (hx₀ : x ≠ 0) (hy₀ : y ≠ 0) {u v : F} (hu : u ∈ K) (hv : v ∈ K)
+    (hu₀ : u ≠ 0) (hv₀ : v ≠ 0) {p q : G} (hp₀ : p ≠ 0) (hq₀ : q ≠ 0)
+    (hpq : L.lowerRatio p q = C.lowerRatio x y * K.lowerRatio u v)
+    (hqp : L.lowerRatio q p = C.lowerRatio y x * K.lowerRatio v u) :
+    L.projectiveEDist p q = C.projectiveEDist x y + K.projectiveEDist u v := by
+  have h₁ := (lowerRatio_mem_of_salient hC hx hy hy₀).1
+  have h₂ := (lowerRatio_mem_of_salient hC hy hx hx₀).1
+  have h₃ := (lowerRatio_mem_of_salient hK hu hv hv₀).1
+  have h₄ := (lowerRatio_mem_of_salient hK hv hu hu₀).1
+  by_cases h : (0 < C.lowerRatio x y ∧ 0 < C.lowerRatio y x) ∧
+      0 < K.lowerRatio u v ∧ 0 < K.lowerRatio v u
+  · obtain ⟨⟨p₁, p₂⟩, p₃, p₄⟩ := h
+    rw [projectiveEDist_eq_ofReal hx₀ hy₀ p₁ p₂, projectiveEDist_eq_ofReal hu₀ hv₀ p₃ p₄,
+      projectiveEDist_eq_ofReal hp₀ hq₀ (hpq ▸ mul_pos p₁ p₃) (hqp ▸ mul_pos p₂ p₄),
+      ← ENNReal.ofReal_add (finiteProjectiveDistance_nonneg_of_salient hC hx hy hx₀ hy₀ p₁ p₂)
+        (finiteProjectiveDistance_nonneg_of_salient hK hu hv hu₀ hv₀ p₃ p₄),
+      finiteProjectiveDistance, finiteProjectiveDistance, finiteProjectiveDistance, hpq, hqp,
+      mul_mul_mul_comm, Real.log_mul (mul_pos p₁ p₂).ne' (mul_pos p₃ p₄).ne', neg_add]
+  · have hL : L.projectiveEDist p q = ⊤ := by
+      by_contra hL
+      obtain ⟨q₁, q₂⟩ := (projectiveEDist_ne_top_iff hp₀ hq₀).1 hL
+      rw [hpq] at q₁
+      rw [hqp] at q₂
+      exact h ⟨⟨pos_of_mul_pos_left q₁ h₃, pos_of_mul_pos_left q₂ h₄⟩,
+        pos_of_mul_pos_right q₁ h₁, pos_of_mul_pos_right q₂ h₂⟩
+    rw [hL, eq_comm, ENNReal.add_eq_top]
+    by_contra! hn
+    exact h ⟨(projectiveEDist_ne_top_iff hx₀ hy₀).1 hn.1,
+      (projectiveEDist_ne_top_iff hu₀ hv₀).1 hn.2⟩
+
 /-- The extended distance satisfies the triangle inequality on the cone,
 including pairs on incomparable rays and the zero vector. -/
 theorem projectiveEDist_triangle

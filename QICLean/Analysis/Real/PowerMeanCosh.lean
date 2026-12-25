@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+import QICLean.Init.EmptyIndex
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.Convex.SpecificFunctions.Pow
