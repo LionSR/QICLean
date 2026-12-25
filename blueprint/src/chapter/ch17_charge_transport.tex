@@ -794,15 +794,93 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
     $W$. The last formula is the fundamental theorem of calculus.
 \end{proof}
 
+\begin{lemma}[Duhamel's comparison of two flows]
+    \label{lem:connected_transport_duhamel}
+    \lean{ManyBody.norm_commutator_hamiltonian_sub_restrict_le_add,
+        ManyBody.norm_commutator_hamiltonian_sub_restrict_le,
+        ManyBody.norm_propagator_conj_sub_le, ManyBody.norm_propagator_sum_chargeCurrent_sub_le,
+        ManyBody.norm_propagator_regionCharge_sub_le}
+    \leanok
+    \uses{def:sites_region_expectation, def:charge_current}
+    Let $G(s)=\sum_k\Psi_k(s)$, $s\in[0,1]$, be a family of interactions with Hermitian terms and
+    let $U$ solve $\partial_sU(s)=iG(s)U(s)$, $U(0)=1$. Let $G_W(s)$ be the sum of the terms in a
+    region $W$, with flow $U_W$. Assume that outside a set $N$ of terms with
+    $\sum_{k\in N}\lVert\Psi_k(s)\rVert\le\eta$ every term lies in $W$ or misses a region $D$, and
+    that $\sum_k\lVert\Psi_k(s)\rVert\le h$. If $U_W(t)U_W(r)^\dagger$ moves $B$ to within $\theta$ of
+    an operator on $D$ for all $r\le t$, then
+    \[
+        \lVert U(t)^\dagger BU(t)-U_W(t)^\dagger BU_W(t)\rVert\le(2h\theta+2\eta\lVert B\rVert)\,t .
+    \]
+    Consequently, for two disjoint regions $W_1$, $W_2$ that contain, up to the terms in $N$, every
+    term with a current through the boundary of $\Gamma$, and for the currents $J_j(s)$ of the terms
+    in $W_j$, if $\lVert U_j(s)^\dagger J_j(s)U_j(s)-U(s)^\dagger J_j(s)U(s)\rVert\le e$ for
+    $s\le t$ then
+    \[
+        \bigl\lVert U(t)^\dagger Q_\Gamma U(t)-Q_\Gamma-\textstyle\sum_{j=1,2}
+            (U_j(t)^\dagger Q_\Gamma U_j(t)-Q_\Gamma)\bigr\rVert\le(2e+2\lVert Q_\Gamma\rVert\eta)\,t .
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Let $V(s)=U_W(t)U_W(s)^\dagger$. The derivative of
+    $s\mapsto U(s)^\dagger V(s)^\dagger BV(s)U(s)$ is
+    $U(s)^\dagger i[V(s)^\dagger BV(s),G(s)-G_W(s)]U(s)$, of norm at most
+    $2h\theta+2\eta\lVert B\rVert$, because the terms outside $W$ and $N$ commute with the
+    expectation onto $D$ of $V(s)^\dagger BV(s)$. The derivative of $U(s)^\dagger Q_\Gamma U(s)$ is the evolved sum of the
+    currents, which splits into the currents of the terms in $W_1$, in $W_2$ and in $N$.
+\end{proof}
+
 \begin{theorem}[Transport through two boundaries]
     \label{thm:connected_transport_torus}
+    \lean{ManyBody.exists_hasRapidDecay_propagatorTransport}
+    \leanok
+    \uses{def:torus_strips, def:decay_bound, def:gap_stability_rapid_decay,
+        lem:connected_transport_duhamel}
+    Fix $d$, $m$, $c>0$, $0<\alpha\le1$ and $b_1$. There is a function $f\ge0$ of rapid decay such
+    that the following holds for every $L\ge1$ and every direction. Let $G(s)=\sum_k\Psi_k(s)$,
+    $s\in[0,1]$, be a family of interactions on $\Z_L^d$, continuous in $s$, whose Hermitian terms
+    have nonempty supports, commute with the total charge and satisfy
+    $\lVert\Psi_k(s)\rVert\le\beta_k$, where
+    \[
+        \sum_{k:\,x,y\in S_k}\beta_k\le
+            b\,\frac{e^{-c\,d(x,y)^\alpha}}{(1+d(x,y))^{d+2}}
+        \qquad\text{for all sites }x,y,
+    \]
+    with $0\le b\le b_1$, and let the on-site charges have norm at most $m$. Let $U$ solve
+    $\partial_sU(s)=iG(s)U(s)$, $U(0)=1$, and let $U_\pm$ solve the same equation with the sums
+    $G_\pm(s)$ of the terms in the strips $S_\pm$ of half width $L/8$. Let $Q$ be the charge of the
+    half torus and $T_\pm(t)=U_\pm(t)^\dagger QU_\pm(t)-Q$. Then for $t\in[0,1]$
+    \begin{enumerate}
+        \item $U(t)^\dagger AU(t)$ is within $f(n)\lVert A\rVert\lvert S\rvert$ of an operator
+            supported on the neighbourhood of radius $n$ of $S$, for every $A$ supported on $S$ and
+            every $n$;
+        \item $\lVert U(t)^\dagger QU(t)-Q-T_-(t)-T_+(t)\rVert\le f(L)$;
+        \item $\lVert U_\pm(t)^\dagger J_\pm U_\pm(t)-U(t)^\dagger J_\pm U(t)\rVert\le b\,f(L)$, where
+            $J_\pm=-i[G_\pm(t),Q]$.
+    \end{enumerate}
+    This is~\cite[Proposition~2.5]{BachmannBolsDeRoeckFraas2020} and the corollary after it, at
+    $t=1$; the source writes the flow as $i\partial_sU=G(s)U$, which is the flow above for $-G$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:torus_strips, lem:charge_current, thm:decaying_localization,
+        thm:decay_bound_neighborhoods}
+    The first assertion is the Lieb--Robinson bound for interactions with stretched-exponential
+    decay, applied also to the flows $U_\pm(t)U_\pm(r)^\dagger$ between two times, which solve the
+    equation with the generator shifted in time. A term with a nonzero current meets the half torus
+    and its complement. Outside a set of terms of diameter at least $L/64$, whose norms add up to a
+    rapidly decaying number, such a term lies in a strip of half width $2(L/64)$ around a boundary,
+    and every other term lies in $S_\pm$ or misses the neighbourhood of radius $L/64$ of that strip.
+    By the Lieb--Robinson bound the flows of the currents stay, up to a small error, in this
+    neighbourhood, and Lemma~\ref{lem:connected_transport_duhamel} gives (3) and then (2).
+\end{proof}
+
+\begin{corollary}[Transport through two boundaries, constant generator]
+    \label{cor:connected_transport_torus_constant}
     \lean{ManyBody.exists_hasRapidDecay_regionTransport}
     \leanok
-    \uses{def:region_transport, def:torus_strips, def:decay_bound,
-        def:gap_stability_rapid_decay}
+    \uses{def:region_transport, thm:connected_transport_torus}
     Fix $d$, $m$, $\tau\ge0$, $c>0$, $0<\alpha\le1$ and $b_1$. There is a function $f\ge0$ of rapid
     decay such that the following holds for every $L\ge1$ and every direction. Let the terms
-    $\Psi_k$ have nonempty supports in $\Z_L^d$ and satisfy
+    $\Psi_k$ of $G$ have nonempty supports in $\Z_L^d$, commute with the total charge and satisfy
     \[
         \sum_{k:\,x,y\in S_k}\lVert\Psi_k\rVert\le
             b_1\frac{e^{-c\,d(x,y)^\alpha}}{(1+d(x,y))^{d+2}}
@@ -818,19 +896,11 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
         \item $\lVert e^{itG_\pm}J_\pm e^{-itG_\pm}-\tau_t(J_\pm)\rVert\le f(L)$, where $G_\pm$ is the
             sum of the terms in $S_\pm$ and $J_\pm=-i[G_\pm,Q]$.
     \end{enumerate}
-    This is~\cite[Proposition~2.5]{BachmannBolsDeRoeckFraas2020} for a generator that does not depend
-    on time.
-\end{theorem}
+\end{corollary}
 \begin{proof}\leanok
-    \uses{lem:region_transport, lem:torus_strips, lem:charge_current,
-        thm:decay_bound_neighborhoods}
-    The first assertion is the Lieb--Robinson bound for interactions with stretched-exponential decay.
-    A term with a nonzero current meets the half torus and its complement. Outside a set of terms of
-    diameter at least $L/64$, whose norms add up to a rapidly decaying number, such a term lies in a
-    strip of half width of order $L/64$ around a boundary. By the Lieb--Robinson bound the evolution
-    of its current stays, up to a small error, in the strip of half width $L/16$, where the evolutions
-    generated by $G$ and by $G_\pm$ agree up to a small error by Duhamel's formula. This gives (3),
-    and integration over the time gives (2).
+    Apply Theorem~\ref{thm:connected_transport_torus} to the constant family $-tG$, with
+    $\beta_k=\lvert t\rvert\lVert\Psi_k\rVert$ and $b=\lvert t\rvert b_1$, at the time $1$; the
+    third bound is divided by $\lvert t\rvert$.
 \end{proof}
 
 \section{Bloch's theorem}
@@ -854,10 +924,11 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
     This is~\cite[Theorem~3.3]{BachmannBolsDeRoeckFraas2020}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:connected_transport_torus, thm:charge_transport_torus_gapped, lem:region_transport,
-        lem:almost_invariant_projection}
+    \uses{cor:connected_transport_torus_constant, thm:charge_transport_torus_gapped,
+        lem:region_transport, lem:almost_invariant_projection}
     The vector $\Omega$ is an eigenvector of $U=e^{-itH}$, so the variance of $U$ vanishes. By
-    Theorems~\ref{thm:connected_transport_torus} and~\ref{thm:charge_transport_torus_gapped} the number
+    Corollary~\ref{cor:connected_transport_torus_constant} and
+    Theorem~\ref{thm:charge_transport_torus_gapped} the number
     $\langle\Omega,T_-(t)\Omega\rangle$ is close to an integer for all $t\in[0,1]$, with an error that
     does not depend on $t$. Since $\Omega$ is stationary, this number is
     $-t\langle\Omega,J_-\Omega\rangle$ up to a small error. A real number $x$ such that $tx$ is within
@@ -965,13 +1036,14 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
     quantum of flux through the torus.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:flux_generator, thm:connected_transport_torus, thm:rational_index_torus,
+    \uses{thm:flux_generator, cor:connected_transport_torus_constant, thm:rational_index_torus,
         lem:almost_invariant_projection, thm:local_charge_generator, thm:patch_clustering,
         lem:region_transport}
     Let $Q_-^{(2)}$ be the charge of the part of the half torus for $j_2$ in the strip of half width
     $L/8$ around $\{x_{j_2}=0\}$. Put $G=Q_-^{(2)}-K_-^{(2)}$ and $U=e^{-2\pi iG}$. By
     Theorem~\ref{thm:flux_generator} the operator $G$ satisfies the assumptions of
-    Theorem~\ref{thm:connected_transport_torus}. By Theorem~\ref{thm:local_charge_generator} the
+    Corollary~\ref{cor:connected_transport_torus_constant}. By
+    Theorem~\ref{thm:local_charge_generator} the
     operator $A=Q^{(2)}-K_-^{(2)}-K_+^{(2)}$ almost commutes with $P$, and it is the sum
     of $G$, a charge, and an operator at the other boundary. By
     Lemma~\ref{lem:almost_invariant_projection}(3) and Theorem~\ref{thm:patch_clustering} the
