@@ -11,6 +11,7 @@ public import Mathlib.LinearAlgebra.UnitaryGroup
 public import QICLean.ManyBody.Sites.Placement.Basic
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Sites.RegionState
 
 /-!
 # Gaps of a Kronecker sum
@@ -377,6 +378,7 @@ factors were indexed by `Fin (n + 1)` and the summands were written with a separ
 
 ### Main results
 
+* `ManyBody.exists_isGapped_factor_of_place_add` — the factorization along one cut.
 * `ManyBody.exists_isGapped_factors_of_sum_place` — the factorization of the ground vector.
 
 ### References
@@ -442,7 +444,44 @@ private theorem place_mulVec_siteProduct (u : ∀ v, EuclideanSpace ℂ (RegionC
   rw [hv, Pi.smul_apply, smul_eq_mul, siteProduct, ← Finset.mul_prod_erase _ _ (Finset.mem_univ v),
     mul_assoc]
 
-/-- At one site, the Kronecker-sum factorization gives the gap and the ground line of the
+/-- **A gapped unique ground vector factorizes along a cut.** Let `K` be a Hermitian matrix of the
+region `D` and `B` a Hermitian operator supported outside `D`, and let `K ⊗ 1 + B` be gapped at
+`E₀` with gap `Δ` and ground space the line through the unit vector `Ω`. Then `Ω = u ⊗ w` along
+the cut, and `K` is gapped with the same gap `Δ` and ground space the line through the unit vector
+`u`. OpenAI, *A two-dimensional area law from a global spectral gap*, Lemma 2.2
+(`lem:zero-boundary`), `01-preliminaries.tex`, lines 123–134. -/
+theorem exists_isGapped_factor_of_place_add {D : Finset V}
+    {K : Matrix (RegionConfig X D) (RegionConfig X D) ℂ}
+    (hK : K.IsHermitian) {B : Matrix (Config X) (Config X) ℂ} (hB : B.IsHermitian)
+    (hBs : B ∈ supportedOperators X Dᶜ) {E₀ Δ : ℝ} {Ω : EuclideanSpace ℂ (Config X)}
+    (hΩ : ‖Ω‖ = 1) (hgs : IsGapped (place D K + B) E₀ Δ)
+    (hspan : groundSpace (place D K + B) E₀ = Submodule.span ℂ {Ω}) :
+    ∃ (a : ℝ) (u : EuclideanSpace ℂ (RegionConfig X D)) (w : EuclideanSpace ℂ (ComplConfig X D)),
+      (∀ p, Ω ((cutEquiv X D).symm p) = u p.1 * w p.2) ∧
+        ‖u‖ = 1 ∧ IsGapped K a Δ ∧ groundSpace K a = Submodule.span ℂ {u} := by
+  set c := cutEquiv X D
+  obtain ⟨x₀⟩ := nonempty_config_of_norm_eq_one hΩ
+  obtain ⟨L, hL⟩ := exists_eq_one_kronecker_of_mem_supportedOperators (D := D)
+    disjoint_compl_left hBs
+  have hLherm : L.IsHermitian := by
+    rw [show L = B.submatrix (fun b ↦ c.symm ((c x₀).1, b)) fun b ↦ c.symm ((c x₀).1, b) by
+      ext; simp [hL, c]]
+    exact hB.submatrix _
+  have hcut : (place D K + B).submatrix c.symm c.symm =
+      K ⊗ₖ (1 : Matrix (ComplConfig X D) (ComplConfig X D) ℂ) +
+        (1 : Matrix (RegionConfig X D) (RegionConfig X D) ℂ) ⊗ₖ L := by
+    rw [hL]
+    ext i j
+    simp [c, place, reindex_apply]
+  have hgs' := (isGapped_submatrix_iff c.symm).mpr hgs
+  have hspan' := groundSpace_submatrix_eq_span c.symm hspan
+  rw [hcut] at hgs' hspan'
+  obtain ⟨a, -, u, w, -, hprod, hu, -⟩ := exists_isGapped_factors_of_kronecker_sum hK hLherm
+    ((LinearIsometryEquiv.norm_map _ _).trans hΩ) hgs' hspan'
+  exact ⟨a, u, w, fun p ↦ by
+    simpa [LinearIsometryEquiv.piLpCongrLeft_apply, Equiv.piCongrLeft'] using hprod p, hu⟩
+
+/-- At one site, the factorization along the cut gives the gap and the ground line of the
 single-site Hamiltonian, and its eigenvalue on the ground vector. -/
 private theorem exists_site_factor {H : ∀ v, Matrix (RegionConfig X {v}) (RegionConfig X {v}) ℂ}
     (hH : ∀ v, (H v).IsHermitian) {E₀ Δ : ℝ} {Ω : EuclideanSpace ℂ (Config X)}
@@ -451,60 +490,20 @@ private theorem exists_site_factor {H : ∀ v, Matrix (RegionConfig X {v}) (Regi
     ∃ (a : ℝ) (u : EuclideanSpace ℂ (RegionConfig X {v})), ‖u‖ = 1 ∧ IsGapped (H v) a Δ ∧
       groundSpace (H v) a = Submodule.span ℂ {u} ∧
       place {v} (H v) *ᵥ WithLp.ofLp Ω = (a : ℂ) • WithLp.ofLp Ω := by
-  classical
-  set c := cutEquiv X {v}
-  have hne : Nonempty (Config X) := by
-    by_contra h
-    rw [not_nonempty_iff] at h
-    have : Ω = 0 := by
-      apply WithLp.ofLp_injective 2
-      funext x
-      exact isEmptyElim x
-    simp [this] at hΩ
-  obtain ⟨x₀⟩ := hne
-  let r₀ : RegionConfig X {v} := (c x₀).1
-  let B := ∑ w ∈ Finset.univ.erase v, place {w} (H w)
-  have hsplit : ∑ w, place {w} (H w) = place {v} (H v) + B :=
-    (Finset.add_sum_erase _ _ (Finset.mem_univ v)).symm
-  have hB : B ∈ supportedOperators X ({v}ᶜ) := by
-    refine sum_mem fun w hw ↦ supportedOperators_mono ?_ (place_mem_supportedOperators _)
-    simpa [eq_comm] using Finset.ne_of_mem_erase hw
-  obtain ⟨B₂, hB₂⟩ := exists_eq_one_kronecker_of_mem_supportedOperators
-    (D := {v}) disjoint_compl_left hB
-  have hBherm : B.IsHermitian :=
+  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ v)] at hgs hspan
+  obtain ⟨a, u, w, hprod, hu1, hgap, hu⟩ := exists_isGapped_factor_of_place_add (hH v)
     (isSelfAdjoint_sum _ fun w _ ↦ (isHermitian_place (hH w)).isSelfAdjoint).isHermitian
-  have hA : place {v} (H v) =
-      ((H v) ⊗ₖ (1 : Matrix (ComplConfig X {v}) (ComplConfig X {v}) ℂ)).submatrix c c := by
-    simp [place, reindex_apply, c]
-  have hcut : (∑ w, place {w} (H w)).submatrix c.symm c.symm =
-      H v ⊗ₖ (1 : Matrix (ComplConfig X {v}) (ComplConfig X {v}) ℂ) +
-        (1 : Matrix (RegionConfig X {v}) (RegionConfig X {v}) ℂ) ⊗ₖ B₂ := by
-    rw [hsplit, hA, hB₂]
-    ext i j
-    simp [c]
-  have hB₂herm : B₂.IsHermitian := by
-    have hK : ((1 : Matrix (RegionConfig X {v}) (RegionConfig X {v}) ℂ) ⊗ₖ B₂).IsHermitian := by
-      have := hBherm.submatrix c.symm
-      rwa [hB₂, submatrix_submatrix, Equiv.self_comp_symm, submatrix_id_id] at this
-    refine IsHermitian.ext fun i j ↦ ?_
-    simpa only [kroneckerMap_apply, one_apply_eq, one_mul] using hK.apply (r₀, i) (r₀, j)
-  have hgs' := (isGapped_submatrix_iff c.symm).mpr hgs
-  have hspan' := groundSpace_submatrix_eq_span c.symm hspan
-  rw [hcut] at hgs' hspan'
-  have hn' : ‖LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ c.symm.symm Ω‖ = 1 :=
-    (LinearIsometryEquiv.norm_map _ _).trans hΩ
-  obtain ⟨a, b, u, w, -, hprod, hu, -⟩ :=
-    exists_isGapped_factors_of_kronecker_sum (hH v) hB₂herm hn' hgs' hspan'
-  refine ⟨a, u, hu.1, hu.2.1, hu.2.2, ?_⟩
-  have hΩc : WithLp.ofLp Ω ∘ c.symm = fun p ↦ u p.1 * w p.2 := by
-    funext p
-    simpa [LinearIsometryEquiv.piLpCongrLeft_apply, Equiv.piCongrLeft'] using hprod p
-  have hu' := mulVec_eq_of_groundSpace_eq_span hu.2.2
-  rw [hA, submatrix_mulVec_equiv, hΩc, kronecker_mulVec_mul, one_mulVec, hu']
-  funext σ
-  have hσ := congrFun hΩc (c σ)
-  simp only [Function.comp_apply, Equiv.symm_apply_apply] at hσ
-  simp only [Function.comp_apply, Pi.smul_apply, smul_eq_mul, hσ, mul_assoc]
+    (sum_mem fun w hw ↦ supportedOperators_mono
+      (by simpa [eq_comm] using Finset.ne_of_mem_erase hw) (place_mem_supportedOperators _))
+    hΩ hgs hspan
+  refine ⟨a, u, hu1, hgap, hu, funext fun σ ↦ ?_⟩
+  have h := congrFun (mulVec_eq_of_groundSpace_eq_span hu) (cutEquiv X {v} σ).1
+  have hσ := hprod (cutEquiv X {v} σ)
+  rw [Equiv.symm_apply_apply] at hσ
+  simp only [mulVec, dotProduct, Pi.smul_apply, smul_eq_mul] at h
+  simp only [place_mulVec_apply, Pi.smul_apply, smul_eq_mul, hprod, hσ, ← mul_assoc,
+    ← Finset.sum_mul]
+  exact congrArg (· * _) h
 
 /-- **A gapped unique ground vector of a sum of single-site Hamiltonians is a product.** Let
 `Hᵥ` be Hermitian on the site `v` of a nonempty finite set of sites, and let

@@ -825,9 +825,8 @@ treats the argument for an abstract decreasing family of projections.
     are omitted on the left.
 \end{lemma}
 \begin{proof}\leanok
-    With $k=n-m$, each pair in the double sum has $0\le k\le l$. For fixed $k$, the map
-    $n\mapsto n-k$ is injective with image in $\{0,\dots,N-1\}$, so nonnegativity bounds
-    its contribution by $\sum_{m=0}^{N-1}a_m$; summing over the $l+1$ values of $k$
+    Exchange the two sums. A coefficient $a_m$ with $m<N$ occurs in the windows of the
+    indices $n$ with $m\le n\le m+l$ only, which are at most $l+1$; nonnegativity
     gives~(\ref{eq:martingale_moving_window}). This is the count after \textup{Enpsi2}
     in the proof of~\cite[Theorem~2.1(i), lines 1220--1255]{Nachtergaele1996Spectral}:
     for $a_m=\lVert E_m\psi\rVert^2$, each term occurs in at most $l+1$ windows. For

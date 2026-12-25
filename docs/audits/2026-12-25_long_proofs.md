@@ -114,6 +114,23 @@ A proof leaves the list when its statement changes or when a new general lemma a
   `ManyBody/Replica/NormComparison/Bounds` (`exists_sharp_upper`): one chain of estimates replaces
   two, existing identities are rewritten in place, and one relabelling serves both operators.
 
+- `ManyBody/Hamiltonian/DisjointRegionalGround`: the product of the projections onto regional
+  minimizers has nonzero trace, because the normalized trace is multiplicative on disjoint regions;
+  its columns are common ground vectors.
+- `ManyBody/Hamiltonian/KroneckerSum` (`exists_site_factor`) and `ManyBody/Entropy/RegionEntropy`:
+  both use one factorization of a gapped ground vector along a cut.
+- `ManyBody/Hamiltonian/SpectralFlow/Projection` and `ManyBody/Entropy/Filter/Stationarity`: the
+  commutation follows from the entries in an eigenbasis, or from functional calculus.
+- `ManyBody/Sites/Product/ProductOperatorTrace`: a multilinear functional is determined by its values
+  on a basis of Hermitian matrices.
+- `ManyBody/Hamiltonian/Martingale/MovingWindowCount`: the two sums are exchanged and the windows
+  containing one index are counted; the version for full windows is a part of the general sum.
+- `ManyBody/Entropy/Filter/Optimizer` (`IsFeasibleFilter.of_common_basis`): the traces of functions
+  of the filter in the two bases replace a comparison of eigenvectors.
+- `ManyBody/Dynamics/OrderedLocality/Piecewise`: the fundamental theorem of calculus outside a
+  countable set is in Mathlib, and the derivatives of the adjoint evolutions are adjoints of the
+  derivatives.
+
 ## Long proofs that stay, with the reason
 
 - `op_birthWord`: the factors at the two parties and at all others have different forms, and each is
@@ -509,3 +526,26 @@ A proof leaves the list when its statement changes or when a new general lemma a
 The long proofs of these modules were read as well: `Entropy/Classical/TailEntropy`,
 `Analysis/TraceInequality/TraceHolderSchatten`, `Channel/LorentzNormalForm/LorentzSVD`,
 `Spectral/Gap/FiniteRangeKnabe` and `Kraus/Wielandt/ConfusabilityDeterminantalBound`.
+
+## Second reading of `ManyBody`
+
+The following proofs were read again or for the first time, with no shorter argument found. They
+combine existing lemmas under explicit constants, verify coordinates of a fixed identification of
+configurations, or treat cases whose estimates differ.
+
+- `Hamiltonian`: `Stability/OrderedTransformation` (the ramp functions and the transformation),
+  `Stability/Indistinguishability`, `Stability/CommutingGauge`, `LowEnergyBasis`, `Translation`,
+  `Chain/GapUpperBound`, `Chain/ConsecutiveRegions`, `Chain/Doubled`, and in `KroneckerSum` the
+  ground space of a Kronecker sum.
+- `Entropy`: `ConditionalTwoFamilies`, `LocalTopologicalOrder`, `RegionStrongSubadditivity`,
+  `Filter/Clipping`, `Filter/Power`, and in `Filter/PatchStationarity` the stationarity on a patch.
+  The order relation `PosSemidef.le_trace_smul_add_smul_one_of_forall_density` also follows in a
+  common eigenbasis, by a proof of the same length.
+- `Sites`: `OrderedNorm`, `FermionExpectation`, `SpectatorSiteExpectation`, `Lattice/IntegerBox`,
+  `Template/Polygons`.
+- `Dynamics`: `PowerDecay` (`exists_sum_Ico_dyadic_le`).
+- `Thermal`: `Clustering`, `PerturbationFormula`.
+- `Replica`: `Metric/Similarity`, `Metric/MarkedRatio`, `Metric/GroupedInverse`,
+  `Label/CommonSchurCutoffs`, `Configuration/RegionalPhysicalMarginals`,
+  `Configuration/RegionalFiveFactorCoordinates`.
+- `ReflectionPositivity`: `LatticeSums`.
