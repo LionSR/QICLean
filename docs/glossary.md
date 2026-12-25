@@ -84,3 +84,18 @@ constructions.
 - **Boundaries:** The permutation s need not be a graph automorphism. The number
   of sites is not bounded in terms of L; the theorems on charge transport assume
   a polynomial bound separately.
+
+## Blocks of a ring and classical boundaries
+
+`ManyBody.IsRingInvariant ρ` says that a matrix on the ring `ℤ_N` of identical sites does not change
+when both configurations are translated by one site. The block of `L` consecutive sites that starts
+at `a` is `ManyBody.ringBlock a L`; it is meant for `L ≤ N`.
+
+- Source: arXiv:0704.3906, the paragraph on saturation of the mutual information.
+- Used in: `QICLean/ManyBody/Thermal/RingEntropy.lean`.
+
+`ManyBody.interactionBoundary S A` is the set of sites of `A` that lie in a support `S i` not
+contained in `A`. It counts sites, not terms: a site in several crossing supports counts once.
+
+- Source: arXiv:0704.3906, before eq. `boundaryC`.
+- Used in: `QICLean/ManyBody/Thermal/ClassicalMarkovField.lean`.

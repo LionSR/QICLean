@@ -70,22 +70,20 @@ Euclidean norm. -/
     ‖relabelVector e f Ω‖ = ‖Ω‖ :=
   (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (siteConfigurationEquiv e f)).norm_map Ω
 
-/-- Covariance of a regional pure-state matrix under site and basis-label
-bijections. The vector need not be normalized. -/
-theorem regionState_relabel (D : Finset V) (D' : Finset V') (e : V ≃ V')
+/-- Covariance of the reduced matrices under site and basis-label bijections. -/
+theorem regionMatrix_relabel (D : Finset V) (D' : Finset V') (e : V ≃ V')
     (hD : ∀ v, v ∈ D ↔ e v ∈ D')
     (f : ∀ v, X v ≃ X' (e v))
-    (Ω : EuclideanSpace ℂ (Config X)) :
-    regionState (relabelVector e f Ω) D' =
-      (regionState Ω D).submatrix
+    (ρ : Matrix (Config X) (Config X) ℂ) :
+    regionMatrix (ρ.submatrix (siteConfigurationEquiv e f).symm
+        (siteConfigurationEquiv e f).symm) D' =
+      (regionMatrix ρ D).submatrix
         (regionConfigurationEquiv D D' e hD f).symm
         (regionConfigurationEquiv D D' e hD f).symm := by
-  rw [regionState_eq_partialTraceRight_cutVector, regionState_eq_partialTraceRight_cutVector]
   refine Eq.trans ?_ (Matrix.partialTraceRight_submatrix_prod_equiv
     (regionConfigurationEquiv D D' e hD f)
     (complementConfigurationEquiv D D' e hD f)
-    (Matrix.vecMulVec (WithLp.ofLp (cutVector D Ω))
-      (star (WithLp.ofLp (cutVector D Ω)))))
+    (ρ.submatrix (cutEquiv X D).symm (cutEquiv X D).symm))
   have hcut (σ : Config X') :
       cutEquiv X D ((siteConfigurationEquiv e f).symm σ) =
         ((regionConfigurationEquiv D D' e hD f).prodCongr
@@ -100,8 +98,20 @@ theorem regionState_relabel (D : Finset V) (D' : Finset V') (e : V ≃ V')
     simpa only [Equiv.apply_symm_apply] using hcut ((cutEquiv X' D').symm a)
   refine congrArg Matrix.partialTraceRight ?_
   ext a b
-  simp only [Matrix.vecMulVec_apply, Matrix.submatrix_apply, Pi.star_apply,
-    relabelVector, WithLp.ofLp_toLp, hinv]
+  simp only [Matrix.submatrix_apply, hinv]
+
+/-- Covariance of a regional pure-state matrix under site and basis-label
+bijections. The vector need not be normalized. -/
+theorem regionState_relabel (D : Finset V) (D' : Finset V') (e : V ≃ V')
+    (hD : ∀ v, v ∈ D ↔ e v ∈ D')
+    (f : ∀ v, X v ≃ X' (e v))
+    (Ω : EuclideanSpace ℂ (Config X)) :
+    regionState (relabelVector e f Ω) D' =
+      (regionState Ω D).submatrix
+        (regionConfigurationEquiv D D' e hD f).symm
+        (regionConfigurationEquiv D D' e hD f).symm :=
+  regionMatrix_relabel D D' e hD f
+    (Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))
 
 variable [∀ v, DecidableEq (X v)] [∀ v, DecidableEq (X' v)]
 
