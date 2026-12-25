@@ -44,11 +44,11 @@ open scoped ComplexOrder Kronecker
 
 namespace Matrix
 
-variable {m n : Type*} [Fintype m] [Fintype n]
+variable {m n : Type*}
 
 /-- For `G ≥ 0` and a nonzero traceless Hermitian `X`, there is a largest `b` with `G + b X ≥ 0`,
 and `s ≤ b r` whenever `r G + s X ≥ 0` with `r ≥ 0`. -/
-private theorem PosSemidef.exists_max_add_smul {G X : Matrix n n ℂ} (hG : G.PosSemidef)
+private theorem PosSemidef.exists_max_add_smul [Fintype n] {G X : Matrix n n ℂ} (hG : G.PosSemidef)
     (hX : X.IsHermitian) (htr : X.trace = 0) (hX0 : X ≠ 0) :
     ∃ b : ℝ, (G + (b : ℂ) • X).PosSemidef ∧ ∀ r s : ℝ, 0 ≤ r →
       ((r : ℂ) • G + (s : ℂ) • X).PosSemidef → s ≤ b * r := by
@@ -80,12 +80,14 @@ private theorem PosSemidef.exists_max_add_smul {G X : Matrix n n ℂ} (hG : G.Po
 
 /-- The positive semidefinite matrices in a space `V` of dimension at most two are the nonnegative
 combinations of two of them, with coefficients given by linear functionals. -/
-private theorem exists_generators_of_finrank_le_two (V : Submodule ℂ (Matrix n n ℂ))
+private theorem exists_generators_of_finrank_le_two [Finite n]
+    (V : Submodule ℂ (Matrix n n ℂ))
     (hV : Module.finrank ℂ V ≤ 2) :
     ∃ (σ : Fin 2 → Matrix n n ℂ) (φ : Fin 2 → Matrix n n ℂ →ₗ[ℂ] ℂ),
       (∀ t, σ t ∈ V ∧ (σ t).PosSemidef) ∧
       ∀ Z ∈ V, Z.PosSemidef → (∀ t, 0 ≤ φ t Z) ∧ Z = ∑ t, φ t Z • σ t := by
   classical
+  have := Fintype.ofFinite n
   by_cases h : ∃ G ∈ V, G.PosSemidef ∧ ∀ Z ∈ V, Z.PosSemidef → Z = Z.trace • G
   · obtain ⟨G, hGV, hG, h⟩ := h
     refine ⟨![G, 0], ![traceLinearMap n ℂ ℂ, 0], ?_, fun Z hZV hZ ↦ ⟨?_, ?_⟩⟩
@@ -170,12 +172,15 @@ two. There are positive semidefinite `σ₀, σ₁` in `V` such that every posit
 bipartite matrix with all its blocks in `V` is `τ₀ ⊗ σ₀ + τ₁ ⊗ σ₁` with positive semidefinite
 `τ₀, τ₁`. The factors `σ₀, σ₁` depend only on `V`; compare the remark on fixed local matrices in
 the proof of arXiv:1903.05373, Theorem 2. -/
-theorem exists_posSemidef_pair_of_finrank_le_two (V : Submodule ℂ (Matrix n n ℂ))
+theorem exists_posSemidef_pair_of_finrank_le_two [Finite m] [Finite n]
+    (V : Submodule ℂ (Matrix n n ℂ))
     (hV : Module.finrank ℂ V ≤ 2) :
     ∃ σ : Fin 2 → Matrix n n ℂ, (∀ t, σ t ∈ V ∧ (σ t).PosSemidef) ∧
       ∀ ρ : Matrix (m × n) (m × n) ℂ, ρ.PosSemidef → (∀ i j, operatorBlock ρ i j ∈ V) →
         ∃ τ : Fin 2 → Matrix m m ℂ, (∀ t, (τ t).PosSemidef) ∧ ρ = ∑ t, τ t ⊗ₖ σ t := by
   classical
+  have := Fintype.ofFinite m
+  have := Fintype.ofFinite n
   obtain ⟨σ, φ, hσ, hφ⟩ := exists_generators_of_finrank_le_two V hV
   refine ⟨σ, hσ, fun ρ hρ hblock ↦ ?_⟩
   -- the contraction of `ρ` with a vector `w` of the left factor
@@ -185,9 +190,9 @@ theorem exists_posSemidef_pair_of_finrank_le_two (V : Submodule ℂ (Matrix n n 
     convert hρ.conjTranspose_mul_mul_same (of fun (p : m × n) l ↦ if p.2 = l then w p.1 else 0)
     ext k l
     simp only [C, Matrix.sum_apply, Matrix.smul_apply, operatorBlock_apply, smul_eq_mul,
-      Matrix.mul_apply, conjTranspose_apply, of_apply, Fintype.sum_prod_type, apply_ite star, star_zero,
-      ite_mul, zero_mul, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
-      Finset.sum_mul]
+      Matrix.mul_apply, conjTranspose_apply, of_apply, Fintype.sum_prod_type, apply_ite star,
+      star_zero, ite_mul, zero_mul, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
+      ite_true, Finset.sum_mul]
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ by ring
   have hquad (w : m → ℂ) (A : Matrix m m ℂ) :
@@ -215,7 +220,8 @@ theorem exists_posSemidef_pair_of_finrank_le_two (V : Submodule ℂ (Matrix n n 
 semidefinite bipartite matrix that is a sum of two product terms, with arbitrary factors, is a sum
 of two product terms with positive semidefinite factors. -/
 theorem PosSemidef.exists_posSemidef_factors_of_operatorSchmidtRank_le_two
-    {ρ : Matrix (m × n) (m × n) ℂ} (hρ : ρ.PosSemidef) (h : operatorSchmidtRank ρ ≤ 2) :
+    [Fintype m] [Finite n] {ρ : Matrix (m × n) (m × n) ℂ} (hρ : ρ.PosSemidef)
+    (h : operatorSchmidtRank ρ ≤ 2) :
     ∃ (τ : Fin 2 → Matrix m m ℂ) (σ : Fin 2 → Matrix n n ℂ),
       (∀ t, (τ t).PosSemidef ∧ (σ t).PosSemidef) ∧ ρ = ∑ t, τ t ⊗ₖ σ t := by
   rw [operatorSchmidtRank_eq_finrank_operatorBlockSpan] at h
