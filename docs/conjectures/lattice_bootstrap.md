@@ -208,8 +208,10 @@ volume.
   * the rate `SchwingerDyson.norm_truncatedWeight_derivation_le`: the boundary term is at most
     `ν(S)^K/K! · ν(f DS)` for any nonnegative submultiplicative bound `ν`
     (`QICLean/Analysis/Norm/SchwingerDysonRate.lean`).
+  * `exp` onto `U(N)` and `SU(N)`: `Matrix.exists_skewHermitian_exp_eq`,
+    `Matrix.exists_skewHermitian_trace_zero_exp_eq`
+    (`QICLean/Spectral/Eigenvalue/UnitaryLogarithm.lean`).
 * Not yet formalized, for the finite lattice:
-  * `exp` onto for `U(N)` and `SU(N)`, via the unitary diagonalization of a normal matrix;
   * the derivation `X̂` on polynomial functions in `U_ij`, `conj U_ij`, and the identity
     `f ∘ R_{exp tX} = exp(t X̂) f` on the finite-dimensional space of polynomials of bounded
     degree;

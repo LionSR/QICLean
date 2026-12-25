@@ -289,7 +289,6 @@ public import QICLean.Analysis.Exponential.TraceExpAlternatingSum
 public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
 public import QICLean.Analysis.Exponential.UnitaryEvolution
 public import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
-public import QICLean.Analysis.Exponential.UnitaryLogarithm
 public import QICLean.Analysis.Exponential.VectorVariance
 public import QICLean.Analysis.FilterFunction.Cutoff
 public import QICLean.Analysis.FilterFunction.Decay
@@ -2134,6 +2133,7 @@ public import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
 public import QICLean.Spectral.Eigenvalue.StampfliDerivationNorm
 public import QICLean.Spectral.Eigenvalue.SupportCompressionNorming
 public import QICLean.Spectral.Eigenvalue.TailTraceNorm
+public import QICLean.Spectral.Eigenvalue.UnitaryLogarithm
 public import QICLean.Spectral.Eigenvalue.VariationalBound
 public import QICLean.Spectral.Eigenvalue.WordAlgebra
 public import QICLean.Spectral.Filter.ChebyshevSpectralFilter

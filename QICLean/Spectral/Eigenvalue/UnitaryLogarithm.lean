@@ -84,7 +84,8 @@ theorem exp_unitary_conj_diagonal {W : Matrix n n ℂ} (hW1 : Wᴴ * W = 1) (hW2
   funext i
   simp [Complex.exp_eq_exp_ℂ, Pi.exp_def]
 
-theorem conjTranspose_unitary_conj_diagonal (W : Matrix n n ℂ) {θ : n → ℂ} (hθ : ∀ i, (θ i).re = 0) :
+theorem conjTranspose_unitary_conj_diagonal (W : Matrix n n ℂ) {θ : n → ℂ}
+    (hθ : ∀ i, (θ i).re = 0) :
     (W * diagonal θ * Wᴴ)ᴴ = -(W * diagonal θ * Wᴴ) := by
   have hstar : star θ = -θ := by
     funext i
