@@ -59,7 +59,6 @@
     Let $K$ be a complex square matrix with $K\notin\C\Id$.
     There exists $\varepsilon>0$ such that
     $e^{itK}\notin\C\Id$ whenever $0<|t|<\varepsilon$.
-    Hermiticity of $K$ is not required.
 \end{theorem}
 \begin{proof}\leanok
     Since the common commutant of the matrix units consists of scalar
@@ -78,13 +77,8 @@
     \leanok
     \uses{def:hermitian_exponential_path}
     For complex square matrices $X,Y$, of possibly different sizes,
-    \begin{align}
-        e^{X\otimes\Id+\Id\otimes Y} & =e^X\otimes e^Y,\notag \\
-        e^{X\otimes\Id}              & =e^X\otimes\Id,\notag  \\
-        e^{\Id\otimes Y}             & =\Id\otimes e^Y,\notag \\
-        e^{\overline X}              & =\overline{e^X}.
-        \notag
-    \end{align}
+    \[ e^{X\otimes\Id+\Id\otimes Y}=e^X\otimes e^Y,\qquad e^{X\otimes\Id}=e^X\otimes\Id,\qquad
+       e^{\Id\otimes Y}=\Id\otimes e^Y,\qquad e^{\overline X}=\overline{e^X}. \]
     In particular, for every complex square matrix $H$ and $t\in\R$,
     \begin{align}
         e^{it(H\otimes\Id-\Id\otimes\overline H)}
@@ -94,9 +88,7 @@
 \end{theorem}
 \begin{proof}\leanok
     The continuous homomorphisms $X\mapsto X\otimes\Id$ and
-    $Y\mapsto\Id\otimes Y$ preserve the exponential series.
-    The two tensor-factor actions commute, so the exponential addition
-    formula gives the first identity:
+    $Y\mapsto\Id\otimes Y$ preserve the exponential series, and their images commute:
     \begin{tnmath}
         \[ e^{X\otimes\Id+\Id\otimes Y} = \tn{ e^X & | \\ | & e^Y } = \tn{ | & e^Y \\ e^X & | } = \tn{ e^X & e^Y }\,. \]
     \end{tnmath}
@@ -131,10 +123,9 @@
     $X=(Y^{-1}X_0)_{aa}Y$ and $\alpha(M)X=XM$ for every matrix $M$.
 \end{theorem}
 \begin{proof}\leanok
-    Since $(YE_{ja}Y^{-1}X_0)_{ia}=Y_{ij}(Y^{-1}X_0)_{aa}$,
-    the formula follows entrywise; in this entry the matrix unit $E_{ja}$ cuts the line,
+    The matrix unit $E_{ja}$ cuts the line,
     \begin{tnmath}
-        \[ \tn{ \langle i| & Y & |j\rangle & \langle a| & Y^{-1} & X_0 & |a\rangle }\,. \]
+        \[ X_{ij} = \tn{ \langle i| & Y & |j\rangle & \langle a| & Y^{-1} & X_0 & |a\rangle } = Y_{ij}(Y^{-1}X_0)_{aa}. \]
     \end{tnmath}
     A scalar multiple of $Y$ obeys
     the same intertwining relation as $Y$.
@@ -180,7 +171,6 @@
          & =i(HM-MH).
         \label{eq:inner_action_derivative}
     \end{align}
-    No regularity of the matrices $V_t$ is required.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:matrix_unit_conjugator_intertwines}
