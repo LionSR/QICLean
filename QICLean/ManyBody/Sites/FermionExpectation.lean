@@ -76,6 +76,20 @@ theorem conjAverage_append (l l' : List (Matrix n n ℂ)) (B : Matrix n n ℂ) :
   | nil => rfl
   | cons g l ih => rw [List.cons_append, conjAverage_cons, ih, ← conjAverage_cons]
 
+/-- The averages do not change the trace against a matrix commuting with the listed matrices. -/
+theorem trace_conjAverage_mul {l : List (Matrix n n ℂ)} (hl : ∀ g ∈ l, g * g = 1)
+    (B : Matrix n n ℂ) {C : Matrix n n ℂ} (hC : ∀ g ∈ l, Commute g C) :
+    (conjAverage l B * C).trace = (B * C).trace := by
+  induction l with
+  | nil => rfl
+  | cons g l ih =>
+    have h := ih (fun h hh ↦ hl h (.tail _ hh)) fun h hh ↦ hC h (.tail _ hh)
+    have h1 : (g * conjAverage l B * g * C).trace = (conjAverage l B * C).trace := by
+      rw [mul_assoc, (hC g (.head _)).eq, ← mul_assoc, trace_mul_comm, ← mul_assoc, ← mul_assoc,
+        hl g (.head _), one_mul]
+    rw [conjAverage_cons, smul_mul_assoc, add_mul, trace_smul, trace_add, h1, h, smul_eq_mul]
+    ring
+
 /-- A matrix commuting with the listed matrices is fixed. -/
 theorem conjAverage_eq_self {l : List (Matrix n n ℂ)} (hl : ∀ g ∈ l, g * g = 1)
     {B : Matrix n n ℂ} (hB : ∀ g ∈ l, Commute g B) : conjAverage l B = B := by
@@ -629,6 +643,14 @@ instance isLocalExpectation_fermionExpectation :
     · exact mul_self_of_mem_majorana hg
     · exact (commute_of_mem_evenAlgebra_of_mem_fermionAlgebra
         (D := site ⁻¹' D) (D' := (site ⁻¹' D)ᶜ) disjoint_compl_right hB
+        (mem_fermionAlgebra_of_mem_majorana (a := a) (by simpa using ha) hg)).symm
+  trace_mul D B C hC := by
+    rw [fermionExpectation_eq]
+    refine trace_conjAverage_mul (fun g hg ↦ ?_) B (fun g hg ↦ ?_)
+    all_goals obtain ⟨a, ha, hg⟩ := (mem_outside site).mp hg
+    · exact mul_self_of_mem_majorana hg
+    · exact (commute_of_mem_evenAlgebra_of_mem_fermionAlgebra
+        (D := site ⁻¹' D) (D' := (site ⁻¹' D)ᶜ) disjoint_compl_right hC
         (mem_fermionAlgebra_of_mem_majorana (a := a) (by simpa using ha) hg)).symm
   norm_sub_le D B ε hε := by
     rw [fermionExpectation_eq, ← Finset.sum_map_toList]

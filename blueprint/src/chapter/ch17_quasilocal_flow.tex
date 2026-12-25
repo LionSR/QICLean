@@ -72,14 +72,15 @@ filtered operator of Definition~\ref{def:filter_integral}.
     \label{def:region_shell}
     \lean{ManyBody.regionShell}
     \leanok
-    \uses{def:sites_region_expectation, def:dynamics_graph_neighborhood}
-    The shells of an operator $A$ about $S\subseteq V$ are
+    \uses{def:sites_local_expectation, def:dynamics_graph_neighborhood}
+    Let $E_D$ be localizing expectations for a net of observables, for instance the region
+    expectations of a spin system. The shells of an operator $A$ about $S\subseteq V$ are
     $\sigma_0(A)=E_{S}(A)$ and $\sigma_{l+1}(A)=E_{N_{l+1}(S)}(A)-E_{N_l(S)}(A)$.
 \end{definition}
 
 \begin{lemma}[Sum and size of the shells]
     \label{lem:region_shell}
-    \lean{ManyBody.regionShell_mem_supportedOperators, ManyBody.sum_regionShell,
+    \lean{ManyBody.regionShell_mem, ManyBody.sum_regionShell,
         ManyBody.graphNeighborhood_eq_of_card_le,
         ManyBody.regionExpectation_graphNeighborhood_eq_self,
         ManyBody.isHermitian_regionShell, ManyBody.continuous_regionShell,
@@ -87,8 +88,9 @@ filtered operator of Definition~\ref{def:filter_integral}.
         ManyBody.commute_regionShell}
     \leanok
     \uses{def:region_shell}
-    The shell $\sigma_l(A)$ is supported on $N_l(S)$, is Hermitian if $A$ is, commutes with every
-    product of on-site unitaries that commutes with $A$, and depends continuously on $A$. If
+    The shell $\sigma_l(A)$ of an observable $A$ is an observable of $N_l(S)$. The shell is Hermitian
+    if $A$ is and depends continuously on $A$. For a spin system it commutes with every product of
+    on-site unitaries that commutes with $A$. If
     $\lVert A-E_{N_l(S)}(A)\rVert$ is at most $E(l)$ for all $l$, with $E(l)\to0$, then
     $\sum_{l\le\lvert V\rvert}\sigma_l(A)=A$. Let $\lVert A\rVert\le a$.
     \begin{enumerate}

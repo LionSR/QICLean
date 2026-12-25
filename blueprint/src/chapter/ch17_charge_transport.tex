@@ -301,7 +301,7 @@ contains the identity matrix.
     \label{thm:charge_transport_choice}
     \lean{ManyBody.exists_real_norm_hermitianUnitaryPath_sub_one_le}
     \leanok
-    \uses{def:local_charge, def:sites_local_expectation}
+    \uses{def:onsite_charge, def:sites_local_expectation}
     Consider a net of local algebras $\mathcal A$ with localizing expectations, for instance a spin
     system or the even algebras of lattice fermions. Let $Q$ be the charge of a region $\Gamma$ for
     local charges $q_Z$, let $S_1\subseteq S_1'$ and $S_2\subseteq S_2'$ with $S_1'$ and $S_2'$
@@ -1046,14 +1046,32 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
     controls the factor $e^{itG}$.
 \end{proof}
 
+\begin{lemma}[Expectations preserve the conserved charge]
+    \label{lem:expectation_charge}
+    \lean{ManyBody.commute_expectation_regionCharge, ManyBody.commute_regionShell_regionCharge}
+    \leanok
+    \uses{def:onsite_charge, def:sites_local_expectation, def:region_shell}
+    Consider a net with localizing expectations and on-site charges. If an observable commutes with
+    the total charge, then so do its expectations $E_D$ and its shells.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:sites_local_expectation_module}
+    Let $Q=Q_D+Q_{V\setminus D}$ be the total charge. Applying $E_D$ to $AQ=QA$ gives
+    $E_D(A)Q_D+E_D(AQ_{V\setminus D})=Q_DE_D(A)+E_D(Q_{V\setminus D}A)$ by
+    Lemma~\ref{lem:sites_local_expectation_module}, and the two terms with $Q_{V\setminus D}$ are
+    equal. So $E_D(A)$ commutes with $Q_D$, and it commutes with $Q_{V\setminus D}$ by locality.
+\end{proof}
+
 \begin{theorem}[The generator of flux threading]
     \label{thm:flux_generator}
-    \lean{ManyBody.exists_interaction_regionCharge_sub_localFluctuation}
+    \lean{ManyBody.exists_localInteraction_regionCharge_sub_localFluctuation,
+        ManyBody.exists_interaction_regionCharge_sub_localFluctuation}
     \leanok
-    \uses{def:charge_current, def:gap_stability_uniformly_local, def:decay_bound}
+    \uses{def:charge_current, def:sites_local_expectation, def:gap_stability_uniformly_local, def:decay_bound}
     Fix a gap parameter $\delta$, the constants of a uniformly local interaction and the bound $m$ on
-    the on-site charges. There are $C,c>0$ such that, for every such interaction with Hermitian terms
-    commuting with the total charge, all regions $\Gamma$ and $\Gamma_0$, every set $I$ of terms and
+    the on-site charges. There are $C,c>0$ such that, for every such interaction on an observable net
+    with localizing expectations, for instance a spin system or the even algebras of lattice
+    fermions, with Hermitian terms commuting with the total charge, all regions $\Gamma$ and $\Gamma_0$, every set $I$ of terms and
     every radius $l$, the operator $Q_{\Gamma_0}-K_I$ is a sum of Hermitian operators
     $\Psi_k$ with nonempty supports $S_k$ that commute with the total charge and satisfy
     \[
@@ -1061,16 +1079,16 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
             C\frac{e^{-c\sqrt{d(x,y)}}}{(1+d(x,y))^{k_g+2}} ,
     \]
     where $k_g$ is the growth exponent of the graph. Here $K_I$ is the local fluctuation operator of
-    $\Gamma$. Every $\Psi_k$ is supported on each region that contains $\Gamma_0$ and the
+    $\Gamma$. Every $\Psi_k$ is an observable of each region that contains $\Gamma_0$ and the
     neighbourhoods of radius $l$ of the supports $T_i$ with $i\in I$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:quasilocal_generator, lem:charge_current, lem:region_shell}
-    The $\Psi_k$ are the on-site charges of $\Gamma_0$ and the differences of the region expectations
+    \uses{thm:quasilocal_generator, lem:charge_current_range, lem:region_shell,
+        lem:expectation_charge}
+    The $\Psi_k$ are the on-site charges of $\Gamma_0$ and the differences of the expectations
     of $-D(H,J_i)$ onto the neighbourhoods of $T_i$ of consecutive radii up to $l$. The norms of the
-    differences decay by the locality of the generator. The region expectation of an operator that
-    commutes with the total charge commutes with it as well, because the partial trace is cyclic for
-    operators on the complement.
+    differences decay by the locality of the generator. They commute with the total charge by
+    Lemma~\ref{lem:expectation_charge}.
 \end{proof}
 
 \begin{theorem}[Fractional quantization of the Hall conductance]

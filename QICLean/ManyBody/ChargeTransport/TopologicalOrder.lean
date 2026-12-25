@@ -12,7 +12,6 @@ public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Hamiltonian.PatchClustering
 public import QICLean.ManyBody.Sites.GraphBall
 import QICLean.Analysis.Exponential.AlmostInvariantProjection
-import QICLean.ManyBody.ChargeTransport.ConservedShells
 import QICLean.ManyBody.ChargeTransport.Index
 import QICLean.ManyBody.ChargeTransport.PatchIndex
 import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
@@ -195,8 +194,8 @@ private theorem norm_deviation_transportedCharge_le
         have hf : 0 ≤ f n := nonneg_of_mul_nonneg_left
           (by rw [← mul_assoc]; exact (norm_nonneg _).trans hn) (mul_pos hq0 hZ0)
         refine ⟨((M : ℝ) : ℂ)⁻¹ • regionExpectation S₁ (A' - q Z), SMulMemClass.smul_mem _
-          (regionExpectation_mem_of_mem (sub_mem hA' (supportedOperators_mono
-            subset_graphNeighborhood (hq.mem Z)))), ?_⟩
+          (supportedOperators_mono Finset.inter_subset_right (IsLocalExpectation.mem_inter _ _ _
+            (sub_mem hA' (supportedOperators_mono subset_graphNeighborhood (hq.mem Z))))), ?_⟩
         rw [← smul_sub, ← regionExpectation_sub, sub_sub_sub_cancel_right, norm_smul, hMn,
           inv_mul_le_iff₀ hM0]
         calc _ ≤ f n * ‖q Z‖ * Z.card := (norm_regionExpectation_le _).trans hn
