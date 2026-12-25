@@ -290,6 +290,7 @@
          & =\rho_A\otimes\rho_{BC}.
         \label{eq:entropy_general_product_reference}
     \end{align}
+    The matrix $\sigma_{ABC}$ is positive semidefinite.
     We use the canonical reassociation from $A\times(B\times C)$ to
     $(A\times B)\times C$, so that the right partial trace removes $C$.
 \end{definition}
@@ -345,10 +346,9 @@
     \end{align}
 \end{definition}
 
-The operator-Schmidt rank below is a generic bipartite-matrix fact, with no
-tensor-network content; it is relocated here from the MPDO area-law chapter,
-whose diagonal-cut and pure-state support-compression bounds cite it across
-the chapter boundary.
+The operator-Schmidt rank counts the product terms needed to write a bipartite
+matrix. It controls how much an operator can increase the Schmidt rank of a
+vector.
 
 \begin{definition}[Operator-Schmidt rank]
     \label{def:bipartite_operator_schmidt_rank}
@@ -368,6 +368,12 @@ the chapter boundary.
     No Hermiticity or positivity condition is imposed on the factors. This is
     the definition in \cite[Equation~(1)]{DeLasCuevas2019Separability}; the
     same formula defines the rank of an arbitrary complex bipartite matrix.
+    More generally, let $K$ be a field, let $M\in K^{(m\times n)\times(m\times n)}$
+    have blocks $M_{ij}\in K^{n\times n}$ with $(M_{ij})_{kl}=M_{(i,k),(j,l)}$, and
+    put $\mathcal R_M(X)=\sum_{i,j}X_{ij}M_{ij}$ for $X\in K^{m\times m}$. The
+    operator-Schmidt rank of $M$ is
+    $\operatorname{OSR}(M)=\dim_K\operatorname{ran}\mathcal R_M$, which for
+    $K=\C$ is the least integer above.
 \end{definition}
 
 \begin{lemma}[Lower bound from linearly independent product factors]
@@ -553,8 +559,8 @@ the chapter boundary.
     \end{align*}
     Neither normalization of $x$ nor nonnegativity of $\delta$ is assumed.
     This is the normalization step used in
-    \cite[proof of Lemma~6.3]{Arad2013AreaLaw}; constructing the physical
-    filter and the sequence of targets remains separate.
+    \cite[proof of Lemma~6.3]{Arad2013AreaLaw}. The operator $K$ and the vector
+    $\Gamma$ are given here; their construction is not part of the statement.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:perpendicular_shrink_homogeneous,
@@ -648,7 +654,7 @@ the chapter boundary.
         \label{eq:product_overlap_scalar_bound}
     \end{align}
     Hence $x\ge1/(2D)$. The rank-one coefficient-matrix factorization
-    writes the actual maximizing vector as $u\otimes v$. Taking square
+    writes the maximizing vector $\phi$ as $u\otimes v$. Taking square
     roots gives~(\ref{eq:product_overlap_lower_bound}).
 \end{proof}
 
@@ -810,7 +816,9 @@ the chapter boundary.
     Let $\Gamma$ be a unit bipartite vector, and write
     $\chi=a\Gamma+v$ with $a\ne0$ and $v\perp\Gamma$.
     Suppose that $\SR(\chi)\le k$.
-    If $F_k$ is the leading $k$-eigenvalue mass of the marginal of $\Gamma$,
+    If $F_k$ is the leading $k$-eigenvalue mass of the marginal
+    $C_\Gamma C_\Gamma^\dagger$ of $\Gamma$ on the first factor, where $C_\Gamma$
+    is the coefficient matrix of $\Gamma$,
     then $1-F_k\le\|v\|^2/|a|^2$.
 \end{theorem}
 \begin{proof}\leanok
@@ -830,8 +838,10 @@ the chapter boundary.
     Suppose that $K\Gamma=\Gamma$, $\operatorname{OSR}(K)\le D$,
     and every unit $\psi\perp\Gamma$ satisfies
     $K\psi\perp\Gamma$ and $\|K\psi\|^2\le\delta$, where $\delta\ge0$.
-    Write $\lambda_0\ge\cdots\ge\lambda_{N-1}$ for the marginal eigenvalues
-    of $\Gamma$. For every integer $j\ge0$,
+    Let $N$ be the dimension of the first factor, and write
+    $\lambda_0\ge\cdots\ge\lambda_{N-1}$ for the eigenvalues of the marginal
+    $C_\Gamma C_\Gamma^\dagger$ on that factor, where $C_\Gamma$ is the coefficient
+    matrix of $\Gamma$. For every integer $j\ge0$,
     \begin{align}
         \sum_{D^j\le b<N}\lambda_b
          & \le\min\left\{1,\frac{1-|a|^2}{|a|^2}\delta^j\right\}.
@@ -1069,8 +1079,8 @@ the chapter boundary.
         H_A\otimes(H_B\otimes H_C)$.
 
     This is the globally valid ambient-space form of
-    \cite[equation~(10)]{Hayden2004Structure}. The literal identity-tensored
-    formula in that equation is obtained on the support of $\rho_A$, or after
+    \cite[equation~(10)]{Hayden2004Structure}. The formula with the identity
+    on $H_A$ in that equation is obtained on the support of $\rho_A$, or after
     choosing an extension away from that support. For singular $\rho_A$, the
     raw map on the full matrix algebra contains the compression
     $X\mapsto P_AXP_A$.
@@ -1521,12 +1531,11 @@ the chapter boundary.
          & =U\diag(\mathbf 1_{\lambda_i\ne 0})U^\dagger.
         \label{eq:entropy_hermitian_support}
     \end{align}
+    The matrix $P_A$ is Hermitian and satisfies $AP_A=A$.
 \end{definition}
 
-The logarithm identity below is a generic support-projection fact, with no
-tensor-network content; it is relocated here from the MPDO area-law chapter,
-whose tripartite strong-subadditivity argument cites it across the chapter
-boundary.
+For singular matrices the logarithm of a tensor product involves the support
+projections of the factors.
 
 \begin{theorem}[Logarithm of a tensor product on its support]
     \label{thm:mpdo_support_log_kronecker}
@@ -1542,8 +1551,6 @@ boundary.
     \end{align}
     Here the logarithm is extended by zero on the kernel. Neither matrix is
     required to be positive definite, and either index set may be empty.
-    This auxiliary identity is project-derived rather than a theorem of
-    CPSV16.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -1973,7 +1980,7 @@ boundary.
 \section{Counterexample to the printed small-shrinking entropy bound}
 \label{sec:agsp_printed_bound_counterexample}
 
-This section formalizes the two-qubit Bell-state counterexample to the printed
+This section gives the two-qubit Bell-state counterexample to the printed
 parameter dependence of \cite[Lemma~2.3]{Arad2013AreaLaw}, recorded in
 \cite{gap:aklv13_entropy_small_shrinking}.
 

@@ -77,31 +77,18 @@ The empty product has one element.
     \end{align*}
 \end{proof}
 
-\begin{theorem}[Regional von Neumann entropy respects region equality]
-    \label{thm:region_matrix_entropy_congr_region}
-    \lean{ManyBody.regionMatrix_vonNeumannEntropy_congr_region}
-    \leanok
-    \uses{def:von_neumann_entropy, def:sites_config}
-    For any Hermitian matrix $\rho$ on $\C^{E_\Lambda}$ and equal regions
-    $R=T\subseteq\Lambda$, the reduced matrices satisfy
-    $S(\rho_R)=S(\rho_T)$.
-\end{theorem}
-\begin{proof}\leanok
-    Substitute $R=T$ directly.
-\end{proof}
-
 \begin{theorem}[Mixed-state regional subadditivity]
     \label{thm:region_matrix_entropy_subadditivity}
-    \lean{ManyBody.regionMatrix_vonNeumannEntropy_union_le}
+    \lean{ManyBody.regionMatrix_vonNeumannEntropy_union_le,
+        ManyBody.regionMatrix_vonNeumannEntropy_congr_region}
     \leanok
-    \uses{def:von_neumann_entropy, def:sites_config,
-        thm:entropy_subadditivity_trivial_B}
+    \uses{def:von_neumann_entropy, def:sites_config}
     Let $\rho$ be a density matrix on $\C^{E_\Lambda}$ (positive semidefinite
     with $\tr(\rho)=1$) and let $R,T\subseteq\Lambda$ be disjoint regions. Then
     $S(\rho_{R\cup T})\le S(\rho_R)+S(\rho_T)$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:entropy_subadditivity_trivial_B}
+    \uses{thm:mutual_information_nonneg}
     Reindex $\rho_{R\cup T}$ into the product coordinates $E_R\times E_T$. The
     reindexed matrix is positive semidefinite with unit trace, and its right
     and left partial traces are $\rho_R$ and $\rho_T$. Applying bipartite
