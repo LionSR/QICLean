@@ -156,6 +156,19 @@ theorem sum_add_one_pow_mul_exp_neg_le {γ : ℝ} (hγ : 0 < γ) (k : ℕ) (τ :
         exact h
     _ = shellSumConst γ k := by rw [shellSumConst, hM, hr]; ring
 
+/-- An error `a^B / b^Q` with `B ≤ (1 + ε) Q` is at most `(a^{1+ε} / b)^P` for `P ≤ Q`, unless the
+latter is at least `1`. -/
+theorem one_le_or_rpow_div_rpow_le {a b ε P Q B : ℝ} (ha : 1 ≤ a) (hb : 0 < b)
+    (hP : 0 ≤ P) (hPQ : P ≤ Q) (hB : B ≤ (1 + ε) * Q) :
+    1 ≤ (a ^ (1 + ε) / b) ^ P ∨ a ^ B / b ^ Q ≤ (a ^ (1 + ε) / b) ^ P := by
+  have ha0 : 0 < a := one_pos.trans_le ha
+  have hx : 0 < a ^ (1 + ε) / b := by positivity
+  rcases le_total 1 (a ^ (1 + ε) / b) with h | h
+  · exact Or.inl (one_le_rpow h hP)
+  · refine Or.inr (le_trans ?_ (rpow_le_rpow_of_exponent_ge hx h hPQ))
+    rw [div_rpow (by positivity) hb.le, ← rpow_mul ha0.le]
+    gcongr
+
 end Real
 
 section TranslationSpacing

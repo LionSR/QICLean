@@ -65,19 +65,6 @@ namespace ManyBody
 
 /-! ### Powers of the radius -/
 
-/-- An error `a^B / b^Q` with `B ≤ (1 + ε) Q` is at most `(a^{1+ε} / b)^P` for `P ≤ Q`, unless the
-latter is at least `1`. -/
-private theorem one_le_or_rpow_div_rpow_le {a b ε P Q B : ℝ} (ha : 1 ≤ a) (hb : 0 < b)
-    (hP : 0 ≤ P) (hPQ : P ≤ Q) (hB : B ≤ (1 + ε) * Q) :
-    1 ≤ (a ^ (1 + ε) / b) ^ P ∨ a ^ B / b ^ Q ≤ (a ^ (1 + ε) / b) ^ P := by
-  have ha0 : 0 < a := one_pos.trans_le ha
-  have hx : 0 < a ^ (1 + ε) / b := by positivity
-  rcases le_total 1 (a ^ (1 + ε) / b) with h | h
-  · exact Or.inl (Real.one_le_rpow h hP)
-  · refine Or.inr (le_trans ?_ (Real.rpow_le_rpow_of_exponent_ge hx h hPQ))
-    rw [Real.div_rpow (by positivity) hb.le, ← Real.rpow_mul ha0.le]
-    gcongr
-
 /-- A stretched exponential is smaller than every power. -/
 private theorem exists_exp_neg_rpow_le {c β : ℝ} (hc : 0 < c) (hβ : 0 < β) {Q : ℝ} (hQ : 0 ≤ Q) :
     ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 0 ≤ x → Real.exp (-(c * x ^ β)) ≤ C / (1 + x) ^ Q := by
@@ -321,7 +308,7 @@ private theorem exists_norm_filtered_sub_graphBall_le {p : ℕ} (hp : 1 ≤ p) {
     have h2 := mul_nonneg (norm_nonneg A) hC2.le
     rw [hC, mul_add]
     linarith
-  rcases one_le_or_rpow_div_rpow_le (B := (kg + 1 : ℕ) + Q) (ε := ε) ha
+  rcases Real.one_le_or_rpow_div_rpow_le (B := (kg + 1 : ℕ) + Q) (ε := ε) ha
     (by positivity : (0 : ℝ) < ρ + 1) hP hPQ (by push_cast; linarith) with h1 | h1
   · exact htriv.trans (by gcongr; exact le_mul_of_one_le_right (by positivity) h1)
   rcases le_total ρ r with hρ | hρ
@@ -702,7 +689,7 @@ private theorem exists_norm_conj_term_sub_le (Kg : ℝ) (kg : ℕ) {ε ν C₁ :
   have hb0 : (0 : ℝ) < (ρ : ℝ) + 1 := by positivity
   set y := (((r : ℝ) + 1) ^ (1 + 2 * ε) / ((ρ : ℝ) + 1)) ^ ν with hy
   have hy0 : 0 < y := by positivity
-  rcases one_le_or_rpow_div_rpow_le (B := (1 + ε) * ν + E) (ε := 2 * ε) ha hb0 hν0.le hνQ
+  rcases Real.one_le_or_rpow_div_rpow_le (B := (1 + ε) * ν + E) (ε := 2 * ε) ha hb0 hν0.le hνQ
     (by rw [hE]; nlinarith) with h1 | h1
   · have h2 : ‖Uᴴ * B * U‖ ≤ K * C₁ := by
       rwa [MatrixEvolution.norm_conjTranspose_mul_mul_eq hU hU]
