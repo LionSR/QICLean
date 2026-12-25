@@ -6,8 +6,8 @@ in brackets are source lines.
 
 **How far this was checked.** The source was read once in full. For the entries called proved the
 signature was read. For the entries called missing, names and docstrings of both libraries were
-searched with several keywords, so an unusual name can have been overlooked. Theorem 1 and
-its corollary on channels were formalized together with this comparison. The proof of the first
+searched with several keywords, so an unusual name can have been overlooked. Theorems 1
+and 2 and the corollary on channels were formalized together with this comparison. The proof of the first
 remark below is by hand and not formalized; the example against the method
 and the equality of the two ranks were also checked numerically in one case each. The numbers of
 lines are estimates for Lean and are untested.
@@ -16,13 +16,13 @@ lines are estimates for Lean and are untested.
 |---|---|---|---|---|
 | Decompositions and ranks | 1 | 2 | 7 | 0 |
 | Separable states and minimal operator systems | 1 | 0 | 5 | 0 |
-| Two sites | 1 | 0 | 6 | 1 |
+| Two sites | 1 | 1 | 5 | 1 |
 | Consequences | 3 | 0 | 1 | 0 |
-| Several sites | 0 | 0 | 7 | 0 |
-| total | 6 | 2 | 26 | 1 |
+| Several sites | 2 | 0 | 5 | 0 |
+| total | 8 | 3 | 23 | 1 |
 
-The library has the theorem for two sites and its consequence for channels. It has no form for
-several sites, and no separable rank or purification rank.
+The library has both main theorems and the consequence for channels. It has no separable rank and no
+purification rank.
 
 ## Two remarks on the source
 
@@ -88,7 +88,7 @@ does this only when all vectors are proportional.
 | 743–838 | the method | wrong in case 2 | see above; as an algorithm it is not needed for the theorem |
 | 845–880 | the example \(\tfrac12(I\otimes I+\sigma_x\otimes\sigma_x)\) | missing | 40 lines |
 | 907–926 | for diagonal \(\rho\) the ranks are the rank, the nonnegative rank and the positive semidefinite rank of a matrix | missing | 150 lines with the two definitions |
-| 930–934 | rank two of a nonnegative matrix implies nonnegative rank two | missing | 50 lines, directly by the cone in the plane or from the theorem |
+| 930–934 | rank two of a nonnegative matrix implies nonnegative rank two | narrower | `Matrix.exists_nonneg_factors_of_rank_le_two` for the nonnegative rank; the positive semidefinite rank is not defined |
 | 940–955 | \(\mathrm{osr}=2\), \(\mathrm{hosr}=2\) and \(\mathrm{sep}=2\) are equivalent and imply \(\mathrm{puri}=2\) | missing | 50 lines after the entries above |
 | 980–988 | states of operator Schmidt rank three with unbounded purification rank | missing | rests on a family of nonnegative matrices of another article; several hundred lines |
 
@@ -105,21 +105,10 @@ does this only when all vectors are proportional.
 
 | Lines | Assertion | Status | Counterpart |
 |---|---|---|---|
-| 273–299 | Hermitian operator Schmidt rank two implies separable with bond dimension two | missing | 150 lines, see the last section |
+| 273–299 | Hermitian operator Schmidt rank two implies separable with bond dimension two | proved | `ManyBody.exists_posSemidef_factors_of_cutRank_le_two`, with rank at most two at every cut in place of Hermitian local matrices |
 | 321–331 | \(\mathrm{osr}\le\mathrm{hosr}\) and \(\mathrm{osr}\le\) tensor rank | missing | 30 lines |
 | 1211–1216 | \(\mathrm{hosr}\le2^{n-1}\mathrm{osr}\) | missing, improvable | equality holds, see above; 150 lines |
 | 1248–1271 | several Hermitian matrices with common factors | missing | follows from the same argument, with \(L_k\) for all \(\rho_i\) together |
-| 1279–1291 | separable for linearly independent local matrices | missing | a special case of the theorem once the ranks agree |
+| 1279–1291 | separable for linearly independent local matrices | proved | a special case of the previous declaration: a decomposition of bond dimension two bounds the rank at every cut by two |
 | 1303–1318 | \(\mathrm{hosr}=2\) and \(\mathrm{sep}=2\) are equivalent and imply \(\mathrm{puri}=2\) | missing | 40 lines after the entries above |
 | 1338–1343 | a family with \(\mathrm{osr}=3\) and unbounded purification rank | missing | a result of another article |
-
-## The theorem for several sites
-
-It needs neither spectrahedra nor Hermitian factors. Let \(V_k\) be the span of the matrices
-\((\varphi\otimes\mathrm{id})(\rho)\) on the sites after the first \(k\). Then
-\(V_k\subseteq\mathcal M\otimes V_{k+1}\), and \(\dim V_k\le2\) by assumption. For each \(k\),
-`Matrix.exists_posSemidef_pair_of_finrank_le_two` gives positive semidefinite
-\(\sigma^k_0,\sigma^k_1\in V_k\), which depend only on \(V_k\). Applied to
-\(\sigma^k_\alpha\in\mathcal M\otimes V_{k+1}\), it gives
-\(\sigma^k_\alpha=\sum_\beta\tau^{[k+1]}_{\alpha,\beta}\otimes\sigma^{k+1}_\beta\) with positive
-semidefinite \(\tau^{[k+1]}_{\alpha,\beta}\). These are the local matrices of bond dimension two.

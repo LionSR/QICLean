@@ -1885,6 +1885,7 @@ public import QICLean.ManyBody.Sites.LocalNet
 public import QICLean.ManyBody.Sites.NearbyUnitary
 public import QICLean.ManyBody.Sites.OneMagnon
 public import QICLean.ManyBody.Sites.OperatorSchmidtRank
+public import QICLean.ManyBody.Sites.OperatorSchmidtRankTwo
 public import QICLean.ManyBody.Sites.OrderedNorm
 public import QICLean.ManyBody.Sites.PairSwap
 public import QICLean.ManyBody.Sites.PairSwapPermutation

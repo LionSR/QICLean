@@ -8,6 +8,7 @@ module
 public import QICLean.Algebra.OperatorSchmidt.Basic
 public import QICLean.Channel.Entanglement.EntanglementBreaking
 import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Algebra.Matrix.MatrixRankBaseChange
 import QICLean.Algebra.Module.FinSpanOfFinrank
 
 /-!
@@ -31,6 +32,8 @@ bounded closed interval, and the matrices at its two ends generate the cone.
 * `Matrix.PosSemidef.isSeparable_of_operatorSchmidtRank_le_two`: the matrix is separable.
 * `Matrix.isEntanglementBreaking_of_finrank_range_le_two`: a completely positive map with an image
   of dimension at most two is entanglement breaking.
+* `Matrix.exists_nonneg_factors_of_rank_le_two`: a matrix with nonnegative entries and rank at most
+  two has a nonnegative factorization through two columns.
 
 ## References
 
@@ -257,4 +260,37 @@ theorem isEntanglementBreaking_of_finrank_range_le_two {a b : ℕ}
         ext k l; exact (ChoiRectangular.choiMatrix_apply ..).symm⟩
   exact operatorSchmidtRank_le_of_hasOperatorSchmidtDecomposition ⟨_, A, hA⟩
 
+/-- **A nonnegative matrix of rank at most two has nonnegative rank at most two**
+(arXiv:1903.05373, proposition on nonnegative matrices, from Fawzi, Gouveia, Parrilo, Robinson and
+Thomas): the case of diagonal matrices in the theorem on operator Schmidt rank two. -/
+theorem exists_nonneg_factors_of_rank_le_two [Finite m] [Finite n] {M : Matrix m n ℝ}
+    (hM : ∀ i j, 0 ≤ M i j) (h : M.rank ≤ 2) :
+    ∃ (W : Matrix m (Fin 2) ℝ) (H : Matrix (Fin 2) n ℝ),
+      (∀ i t, 0 ≤ W i t) ∧ (∀ t j, 0 ≤ H t j) ∧ M = W * H := by
+  classical
+  have := Fintype.ofFinite m
+  have := Fintype.ofFinite n
+  let C : Matrix m n ℂ := M.map (algebraMap ℝ ℂ)
+  let ρ : Matrix (m × n) (m × n) ℂ := diagonal fun p ↦ C p.1 p.2
+  have hρ : ρ.PosSemidef := PosSemidef.diagonal fun p ↦ Complex.zero_le_real.2 (hM p.1 p.2)
+  have hr : operatorSchmidtRank ρ ≤ 2 := by
+    refine le_trans ?_ ((rank_map_algebraMap (L := ℂ) M).le.trans h)
+    rw [operatorSchmidtRank_eq_finrank_operatorBlockSpan, ← finrank_span_range_row]
+    refine (Submodule.finrank_mono (Submodule.span_le.2 ?_)).trans
+      (Submodule.finrank_map_le (diagonalLinearMap n ℂ ℂ) _)
+    rintro _ ⟨⟨i, j⟩, rfl⟩
+    by_cases hij : i = j
+    · refine ⟨_, Submodule.subset_span ⟨i, rfl⟩, ?_⟩
+      ext k l
+      simp [ρ, C, hij, diagonal_apply, row]
+    · have h0 : operatorBlock ρ i j = 0 := by ext k l; simp [ρ, hij]
+      simp only [h0, SetLike.mem_coe, Submodule.zero_mem]
+  obtain ⟨τ, σ, hτσ, H⟩ := hρ.exists_posSemidef_factors_of_operatorSchmidtRank_le_two hr
+  refine ⟨of fun i t ↦ (τ t i i).re, of fun t j ↦ (σ t j j).re,
+    fun i t ↦ (Complex.nonneg_iff.1 (hτσ t).1.diag_nonneg).1,
+    fun t j ↦ (Complex.nonneg_iff.1 (hτσ t).2.diag_nonneg).1, ?_⟩
+  ext i j
+  have h1 := congrArg Complex.re (congrFun (congrFun H (i, j)) (i, j))
+  have h2 (t) : (τ t i i).im = 0 := (Complex.nonneg_iff.1 (hτσ t).1.diag_nonneg).2.symm
+  simpa [ρ, C, Matrix.sum_apply, Matrix.mul_apply, h2] using h1
 end Matrix
