@@ -98,7 +98,7 @@ theorem partialHamiltonian_eq (B : Finset V) :
     (interaction G w).partialHamiltonian {i | supp G i ⊆ B} =
       diagonal fun σ ↦ (energy G w B σ : ℂ) := by
   ext σ τ
-  rw [Interaction.partialHamiltonian, Matrix.sum_apply]
+  rw [LocalInteraction.partialHamiltonian, Matrix.sum_apply]
   by_cases h : σ = τ
   · subst h
     simp [interaction, energy]
@@ -389,7 +389,7 @@ theorem hamiltonian_add_field_eq (c : ℝ) :
       diagonal fun σ ↦ ((energy G w Finset.univ σ - ∑ v, if σ v then c else 0 : ℝ) : ℂ) := by
   have h1 : (interaction G w).hamiltonian = diagonal fun σ ↦ (energy G w Finset.univ σ : ℂ) := by
     rw [← partialHamiltonian_eq]
-    simp [Interaction.partialHamiltonian, LocalInteraction.hamiltonian]
+    simp [LocalInteraction.partialHamiltonian, LocalInteraction.hamiltonian]
   have h2 : (field G c).hamiltonian =
       diagonal fun σ ↦ ((-∑ v, if σ v then c else 0 : ℝ) : ℂ) := by
     ext σ τ
@@ -511,7 +511,7 @@ theorem exists_unstable_of_hasLocalTQO (hG : G.Connected)
     trace_regionGroundProjection_univ hG (fun v ↦ (hw v).le) hw1, ?_, hasLocalTQO_zero hw,
     field G _, field_isHermitian _, norm_field_le (by positivity),
     fun δ hδ ↦ not_isGapped_add_field hG (fun v ↦ (hw v).le) hw1 hδ⟩
-  simpa [Interaction.partialHamiltonian, LocalInteraction.hamiltonian] using
+  simpa [LocalInteraction.partialHamiltonian, LocalInteraction.hamiltonian] using
     smul_one_sub_le (G := G) (B := Finset.univ) fun σ ↦ by
       by_cases hσ : σ = fun _ ↦ false
       · exact .inl (energy_eq_zero_of_forall fun _ _ ↦ by rw [hσ])
@@ -548,7 +548,7 @@ theorem exists_unstable_of_hasLocalGap (hG : G.Connected)
     hasLocalGap_one (fun v ↦ by rw [Pi.single_apply]; split_ifs <;> simp), field G _,
     field_isHermitian _, norm_field_le (by positivity),
     fun δ hδ ↦ not_isGapped_add_field hG hw hw1 hδ⟩
-  simpa [Interaction.partialHamiltonian, LocalInteraction.hamiltonian] using
+  simpa [LocalInteraction.partialHamiltonian, LocalInteraction.hamiltonian] using
     smul_one_sub_le (G := G) (B := Finset.univ) fun σ ↦ by
       by_cases hσ : σ = fun _ ↦ false
       · exact .inl (energy_eq_zero_of_forall fun _ _ ↦ by rw [hσ])

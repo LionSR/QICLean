@@ -248,7 +248,7 @@ theorem exists_ising_symmetric_stability (Kg : ℝ) (kg : ℕ) {f : ℕ → ℝ}
   obtain ⟨P, e, hP, hc, htr, h1, h2, -⟩ := h G (interaction G 0)
     (isUniformlyLocal hGs (fun _ ↦ le_rfl) fun _ ↦ zero_le_one)
     (term_posSemidef fun _ ↦ le_rfl) zeroSpace_ne_bot
-    (by simpa [hR, Interaction.partialHamiltonian, LocalInteraction.hamiltonian] using
+    (by simpa [hR, LocalInteraction.partialHamiltonian, LocalInteraction.hamiltonian] using
       hgap R u R le_rfl) M hM hV {fun _ ↦ spinFlip}
     (by rintro _ rfl _; exact spinFlip_mem_unitaryGroup)
     (by rintro _ rfl; exact commute_flip_hamiltonian) (hasSymmetricLocalTQO hG hMu)
