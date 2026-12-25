@@ -530,6 +530,7 @@ public import QICLean.Analysis.Real.LogClipping
 public import QICLean.Analysis.Real.LogMoments
 public import QICLean.Analysis.Real.LogPowerAbsorption
 public import QICLean.Analysis.Real.LogRankRounding
+public import QICLean.Analysis.Real.LogarithmicWeight
 public import QICLean.Analysis.Real.MeasurementFidelity
 public import QICLean.Analysis.Real.OptimizedPureTraceError
 public import QICLean.Analysis.Real.PositiveMatrixProjectiveDiameter
@@ -1508,10 +1509,12 @@ public import QICLean.ManyBody.Dynamics.CutPropagatorDecay
 public import QICLean.ManyBody.Dynamics.CutPropagatorRing
 public import QICLean.ManyBody.Dynamics.CutPropagatorSupport
 public import QICLean.ManyBody.Dynamics.DecayFunction
+public import QICLean.ManyBody.Dynamics.DecayFunction.InteractionBounds
 public import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
 public import QICLean.ManyBody.Dynamics.DecayFunction.Perturbation
 public import QICLean.ManyBody.Dynamics.DecayFunction.RapidDecay
 public import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
+public import QICLean.ManyBody.Dynamics.DecayFunction.Transformations
 public import QICLean.ManyBody.Dynamics.DecayPropagation
 public import QICLean.ManyBody.Dynamics.DecayPropagationInverse
 public import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
@@ -1540,6 +1543,7 @@ public import QICLean.ManyBody.Dynamics.OrderedLocality.Piecewise
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Supremum
 public import QICLean.ManyBody.Dynamics.PowerDecay
 public import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
+public import QICLean.ManyBody.Dynamics.PropagatorDifference
 public import QICLean.ManyBody.Dynamics.QuasiLocalConjugation
 public import QICLean.ManyBody.Dynamics.RapidDecay
 public import QICLean.ManyBody.Dynamics.RegionShell
