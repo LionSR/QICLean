@@ -125,11 +125,7 @@ noncomputable def multiplicity (l : IrrepLabel G) : ℕ :=
 /-- The trace of an idempotent matrix is the dimension of its range. -/
 theorem trace_eq_finrank_range_of_mul_self {M : Matrix X X ℂ} (hM : M * M = M) :
     M.trace = finrank ℂ (LinearMap.range (toLin' M)) := by
-  have hid : IsIdempotentElem (toLin' M) := by
-    rw [IsIdempotentElem, Module.End.mul_eq_comp, toLin'_apply', ← mulVecLin_mul, hM]
-  rw [← (LinearMap.IsIdempotentElem.isProj_range _ hid).trace,
-    LinearMap.trace_eq_matrix_trace ℂ (Pi.basisFun ℂ X),
-    LinearMap.toMatrix_eq_toMatrix', toLin'_apply', toMatrix'_mulVecLin]
+  rw [trace_eq_rank_of_idempotent M hM, toLin'_apply', Matrix.finrank_range_mulVecLin]
 
 omit [DecidableEq X] in
 /-- An idempotent matrix with zero trace is zero. -/
