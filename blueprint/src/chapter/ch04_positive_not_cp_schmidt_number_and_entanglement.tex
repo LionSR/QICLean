@@ -612,6 +612,38 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
   By Theorem~\ref{thm:two_qubit_bell_fraction_recurrence}, $K$-copy distillability of $\rho'$ is the existence of local filters $K_A, K_B$ after which the Bell overlap exceeds half the trace. Both sides of this inequality scale by $c$, so the filters $K_A V_A$ and $K_B V_B$ show that $\rho$ is $N$-copy distillable. For the last assertion, $m$ copies of $\rho^{\otimes N}$ are $mN$ copies of $\rho$, and $\iota_0(\rho) = (V \otimes V')\rho(V \otimes V')^\dagger$ for the local inclusions $V, V'$ of the sector $0$, so that the filters are the powers $V^{\otimes K}, V'^{\otimes K}$. For $N = 0$ the operator $\rho^{\otimes 0}$ is PPT.
 \end{proof}
 
+\begin{theorem}[Expectation values on vectors of bounded Schmidt rank]
+  \label{thm:schmidt_rank_supermultiplicative}
+  \lean{QuantumInfo.le_quadForm_tensor_of_isSeparable, QuantumInfo.pow_le_quadForm_bipartiteCopies}
+  \leanok
+  Let $r \in \N$, let $\sigma$ be a separable operator on $\C^d \otimes \C^{d'}$ and $\rho$ an operator on $\C^A \otimes \C^B$. Suppose that $\re\langle\varphi|\sigma|\varphi\rangle \ge a\|\varphi\|^2$ and $\re\langle\varphi|\rho|\varphi\rangle \ge b\|\varphi\|^2$, with $b \ge 0$, for all $\varphi$ of Schmidt rank at most $r$. Then $\re\langle\psi|\sigma\otimes\rho|\psi\rangle \ge ab\,\|\psi\|^2$ for all $\psi$ of Schmidt rank at most $r$ between $\C^d\otimes\C^A$ and $\C^{d'}\otimes\C^B$. In particular, if $a \ge 0$, then $\re\langle\psi|\sigma^{\otimes n}|\psi\rangle \ge a^n\|\psi\|^2$ for all such $\psi$ and all $n$.
+\end{theorem}
+\begin{proof}
+  \leanok
+  Write $\sigma = \sum_k E_k^\dagger E_k$ with product operators $E_k = C_k \otimes D_k$. Then $\langle\psi|\sigma\otimes\rho|\psi\rangle$ is the sum over $k$ and over the basis vectors $e$ of the first pair of factors of $\langle\varphi_{k,e}|\rho|\varphi_{k,e}\rangle$, where $\varphi_{k,e}$ is the component of $(E_k\otimes 1)\psi$ along $e$. Each component has Schmidt rank at most $r$, so the sum is at least $b\sum_{k,e}\|\varphi_{k,e}\|^2 = b\,\langle\psi|\sigma\otimes 1|\psi\rangle$. The last expectation is the sum of the expectations of $\sigma$ in the components of $\psi$ along the basis vectors of $\C^A\otimes\C^B$, which again have Schmidt rank at most $r$, and is at least $a\|\psi\|^2$. The bound for powers follows by induction on $n$.
+\end{proof}
+
+\begin{theorem}[Powers of the complement of the maximally entangled projection]
+  \label{thm:one_sub_omega_power_bound}
+  \lean{Matrix.isSeparable_one_sub_omegaProj, QuantumInfo.one_sub_div_pow_mul_le_quadForm_bipartiteCopies}
+  \uses{thm:schmidt_rank_supermultiplicative}
+  \leanok
+  Let $d \ge 1$, $r \le d$, and let $\Omega_d$ be the projection onto the maximally entangled vector of $\C^d\otimes\C^d$. The operator $1-\Omega_d$ is separable, and
+  \[
+    \langle\psi|(1-\Omega_d)^{\otimes n}|\psi\rangle \ge \Bigl(1-\frac rd\Bigr)^n\|\psi\|^2
+  \]
+  for every $n$ and every $\psi$ of Schmidt rank at most $r$. For $r=2$ and $d \ge 3$ the least value $m_n(d)$ on unit vectors is conjectured in \cite{DasBaumlHorodecki2026} to be $(1-\frac2d)(1-\frac1d)^{n-1}$; the bound $m_n(d) \ge (1-\frac2d)^n$ is weaker than the conjecture for $n \ge 2$.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{thm:schmidt_rank_supermultiplicative}
+  For $i \ne j$ the mean over the phases $\omega \in \{1,-1,\mathrm i,-\mathrm i\}$ of the projections onto $(e_i+\omega e_j)\otimes(e_i-\bar\omega e_j)$, without normalization, is
+  \[
+    G_{ij} = (E_{ii}+E_{jj})\otimes(E_{ii}+E_{jj}) - E_{ij}\otimes E_{ij} - E_{ji}\otimes E_{ji},
+  \]
+  and $1-\Omega_d = \frac1{2d}\sum_{i\ne j}\bigl(G_{ij}+2(d-1)E_{ii}\otimes E_{jj}\bigr)$, which is separable. If $\varphi$ has coefficient matrix $C$ of rank at most $r$, then $\langle\varphi|\Omega_d|\varphi\rangle = |\tr C|^2/d \le (r/d)\|\varphi\|^2$, so the hypothesis of Theorem~\ref{thm:schmidt_rank_supermultiplicative} holds with $a = 1-r/d$.
+\end{proof}
+
 \begin{theorem}[Unconditional Shor--Smolin--Terhal nonadditivity]
   \label{thm:sst_nonadditivity}
   \lean{QuantumCircuit.exists_ppt_entangled_distillableEntanglement_superadditive_of_npt_undistillable}

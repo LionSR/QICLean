@@ -738,6 +738,7 @@ public import QICLean.Channel.Entanglement.RankOneCoherence
 public import QICLean.Channel.Entanglement.ReverseBlockCriterion
 public import QICLean.Channel.Entanglement.SchmidtNumber
 public import QICLean.Channel.Entanglement.SchmidtNumberCompact
+public import QICLean.Channel.Entanglement.SchmidtRankSupermultiplicative
 public import QICLean.Channel.Entanglement.Separable
 public import QICLean.Channel.Entanglement.SeparableOperation
 public import QICLean.Channel.Entanglement.SeparableOperationPreservation
