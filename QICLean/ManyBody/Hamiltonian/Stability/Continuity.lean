@@ -10,7 +10,7 @@ public import Mathlib.Analysis.Matrix.Order
 import QICLean.Analysis.Order.WeylMonotonicity
 import QICLean.Spectral.Projection.ContinuousSpectralProjection
 import QICLean.Spectral.Projection.ProjectionBounds
-import Mathlib.Analysis.Normed.Algebra.GelfandRadius
+import Mathlib.Analysis.CStarAlgebra.Spectrum
 
 /-!
 # The continuity argument for the stability of the gap
@@ -111,107 +111,60 @@ theorem gap_of_unitary_transformation {H₀ P₀ H U W D : Matrix n n ℂ} (hH�
     (hW1 : -((c : ℂ) • H₀) ≤ W) (hW2 : W ≤ (c : ℂ) • H₀) (hD : ‖D‖ ≤ η) :
     ‖(H - (e : ℂ) • 1) * (U * P₀ * Uᴴ)‖ ≤ η ∧
       ((e + ((1 - c) * γ - η) : ℝ) : ℂ) • (1 - U * P₀ * Uᴴ) ≤ H * (1 - U * P₀ * Uᴴ) := by
-  have hUU : Uᴴ * U = 1 := mem_unitaryGroup_iff'.mp hU
-  have hUU' : U * Uᴴ = 1 := mem_unitaryGroup_iff.mp hU
-  have hWP : W * P₀ = 0 := mul_eq_zero_of_abs_le hHP hW1 hW2
-  have hP₀s : P₀ᴴ = P₀ := hP₀.isSelfAdjoint.star_eq
-  have hP₀P₀ : P₀ * P₀ = P₀ := hP₀.isIdempotentElem.eq
-  have hcs : ((c : ℂ) • H₀).IsHermitian := hH₀.smul (Complex.conj_ofReal c)
-  have hWh : W.IsHermitian := by
-    have h1 := (Matrix.le_iff.mp hW2).isHermitian
-    simpa using hcs.sub h1
-  have heh : ((e : ℂ) • (1 : Matrix n n ℂ)).IsHermitian :=
-    isHermitian_one.smul (Complex.conj_ofReal e)
+  -- conjugation with `U†`, an automorphism that preserves the norm and the order
+  let φ := Unitary.conjStarAlgAut ℂ (Matrix n n ℂ) (star ⟨U, hU⟩)
+  have hφ (M : Matrix n n ℂ) : φ M = Uᴴ * M * U := by
+    simp [φ, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose]
+  have hφP : φ (U * P₀ * Uᴴ) = P₀ := by
+    have h := mem_unitaryGroup_iff'.mp hU
+    rw [star_eq_conjTranspose] at h
+    rw [hφ, Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mul_assoc, h, Matrix.mul_one,
+      ← Matrix.mul_assoc, h, Matrix.one_mul]
   set A := H₀ + W + D with hA
-  have hAe : Uᴴ * H * U - (e : ℂ) • 1 = A := by rw [hHU, add_sub_cancel_right]
-  have hAh : A.IsHermitian := by
-    rw [← hAe]; exact (isHermitian_conjTranspose_mul_mul U hH).sub heh
-  have hDh : D.IsHermitian := by
-    have h1 : D = A - H₀ - W := by rw [hA]; abel
-    rw [h1]; exact (hAh.sub hH₀).sub hWh
-  have hHA : H - (e : ℂ) • 1 = U * A * Uᴴ := by
-    rw [← hAe]
-    calc H - (e : ℂ) • 1 = (U * Uᴴ) * H * (U * Uᴴ) - (e : ℂ) • (U * Uᴴ) := by
-          rw [hUU', Matrix.one_mul, Matrix.mul_one]
-      _ = _ := by simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc, Matrix.mul_smul,
-          Matrix.smul_mul, Matrix.one_mul]
-  have hAP : A * P₀ = D * P₀ := by rw [hA, Matrix.add_mul, Matrix.add_mul, hHP, hWP]; simp
-  -- `A` commutes with `P₀`
+  have hφH : φ (H - (e : ℂ) • 1) = A := by
+    rw [map_sub, map_smul, map_one, hφ, hHU, add_sub_cancel_right]
+  have hsa : (H - (e : ℂ) • 1).IsHermitian :=
+    hH.sub (isHermitian_one.smul (Complex.conj_ofReal e))
   have hAc : A * P₀ = P₀ * A := by
-    have h1 : (H - (e : ℂ) • 1) * (U * P₀ * Uᴴ) = U * P₀ * Uᴴ * (H - (e : ℂ) • 1) :=
+    have h : Commute (H - (e : ℂ) • 1) (U * P₀ * Uᴴ) :=
       hcomm.sub_left ((Commute.one_left _).smul_left _)
-    rw [hHA] at h1
-    have h2 : U * (A * P₀) * Uᴴ = U * (P₀ * A) * Uᴴ := by
-      calc U * (A * P₀) * Uᴴ = U * A * (Uᴴ * U) * P₀ * Uᴴ := by
-            rw [hUU]; simp only [Matrix.mul_assoc, Matrix.one_mul]
-        _ = U * A * Uᴴ * (U * P₀ * Uᴴ) := by simp only [Matrix.mul_assoc]
-        _ = U * P₀ * (Uᴴ * U) * A * Uᴴ := by rw [h1]; simp only [Matrix.mul_assoc]
-        _ = _ := by rw [hUU]; simp only [Matrix.mul_assoc, Matrix.one_mul]
-    have h3 (M : Matrix n n ℂ) : Uᴴ * (U * M * Uᴴ) * U = M := by
-      calc _ = (Uᴴ * U) * M * (Uᴴ * U) := by simp only [Matrix.mul_assoc]
-        _ = M := by rw [hUU, Matrix.one_mul, Matrix.mul_one]
-    rw [← h3 (A * P₀), h2, h3]
-  have hUn : ‖U‖ ≤ 1 := CStarRing.norm_le_one_of_mem_unitary hU
-  have hUn' : ‖Uᴴ‖ ≤ 1 := by rwa [l2_opNorm_conjTranspose]
-  refine ⟨?_, ?_⟩
-  · have h1 : (H - (e : ℂ) • 1) * (U * P₀ * Uᴴ) = U * (D * P₀) * Uᴴ := by
-      rw [hHA, ← hAP]
-      calc U * A * Uᴴ * (U * P₀ * Uᴴ) = U * A * (Uᴴ * U) * P₀ * Uᴴ := by
-            simp only [Matrix.mul_assoc]
-        _ = _ := by rw [hUU]; simp only [Matrix.mul_assoc, Matrix.one_mul]
-    rw [h1]
-    calc _ ≤ ‖U‖ * (‖D‖ * ‖P₀‖) * ‖Uᴴ‖ := (norm_mul_le _ _).trans
-          (mul_le_mul_of_nonneg_right ((norm_mul_le _ _).trans
-            (mul_le_mul_of_nonneg_left (norm_mul_le _ _) (norm_nonneg _))) (norm_nonneg _))
-      _ ≤ 1 * (η * 1) * 1 := by
-          have hη : 0 ≤ η := (norm_nonneg _).trans hD
-          gcongr
-          exact hP₀.norm_le
-      _ = η := by ring
-  · have hQ := hP₀.one_sub
-    -- the bound on the complement before the transformation
-    have h1 : (((1 - c) * γ - η : ℝ) : ℂ) • (1 - P₀) ≤ A * (1 - P₀) := by
-      have h2 : (((1 - c) * γ : ℝ) : ℂ) • (1 - P₀) - (η : ℂ) • 1 ≤ A := by
-        have h3 : (((1 - c) * γ : ℝ) : ℂ) • (1 - P₀) ≤ ((1 - c : ℝ) : ℂ) • H₀ := by
-          rw [Matrix.le_iff, Complex.ofReal_mul, mul_smul, ← smul_sub]
-          exact (Matrix.le_iff.mp hgap).smul (Complex.zero_le_real.mpr (sub_nonneg.mpr hc))
-        have h4 : ((1 - c : ℝ) : ℂ) • H₀ ≤ H₀ + W := by
-          rw [Complex.ofReal_sub, Complex.ofReal_one, sub_smul, one_smul, sub_eq_add_neg]
-          exact add_le_add_right hW1 _
-        have h5 : -((η : ℂ) • (1 : Matrix n n ℂ)) ≤ D := by
-          have h6 : -D ≤ (η : ℂ) • (1 - (0 : Matrix n n ℂ)) :=
-            hDh.neg.le_smul_one_sub_of_mul_eq_zero (.zero _) (Matrix.mul_zero _)
-              (by rwa [norm_neg])
-          rw [sub_zero] at h6
-          exact neg_le.mp h6
-        rw [hA, sub_eq_add_neg]
-        exact add_le_add (h3.trans h4) h5
-      have h7 := hQ.isSelfAdjoint.conjugate_le_conjugate h2
-      have h8 : (1 - P₀) * A * (1 - P₀) = A * (1 - P₀) := by
-        have h9 : (1 - P₀) * A = A * (1 - P₀) := by
-          rw [Matrix.sub_mul, Matrix.mul_sub, hAc, Matrix.one_mul, Matrix.mul_one]
-        rw [h9, Matrix.mul_assoc, hQ.isIdempotentElem.eq]
-      have h10 : (1 - P₀) * ((((1 - c) * γ : ℝ) : ℂ) • (1 - P₀) - (η : ℂ) • 1) * (1 - P₀) =
-          (((1 - c) * γ - η : ℝ) : ℂ) • (1 - P₀) := by
-        have h11 : (1 - P₀) * (1 - P₀) = 1 - P₀ := hQ.isIdempotentElem.eq
-        generalize 1 - P₀ = Q at h11
-        rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_smul,
-          Matrix.smul_mul, Matrix.mul_one, h11, h11, ← sub_smul, ← Complex.ofReal_sub]
-      rwa [h8, h10] at h7
-    have h2 : (1 : Matrix n n ℂ) - U * P₀ * Uᴴ = U * (1 - P₀) * Uᴴ := by
-      rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, hUU']
-    have h3 : H * (1 - U * P₀ * Uᴴ) =
-        U * (A * (1 - P₀)) * Uᴴ + (e : ℂ) • (U * (1 - P₀) * Uᴴ) := by
-      have h4 : H = U * A * Uᴴ + (e : ℂ) • 1 := by rw [← hHA, sub_add_cancel]
-      rw [h2, h4, Matrix.add_mul, Matrix.smul_mul, Matrix.one_mul]
-      congr 1
-      calc U * A * Uᴴ * (U * (1 - P₀) * Uᴴ) = U * A * (Uᴴ * U) * (1 - P₀) * Uᴴ := by
-            simp only [Matrix.mul_assoc]
-        _ = _ := by rw [hUU]; simp only [Matrix.mul_assoc, Matrix.one_mul]
-    rw [h3, h2, Complex.ofReal_add, add_smul, add_comm]
-    refine add_le_add_left ?_ _
-    have h5 := star_right_conjugate_le_conjugate h1 U
-    rwa [star_eq_conjTranspose, Matrix.mul_smul, Matrix.smul_mul] at h5
+    simpa only [map_mul, hφH, hφP] using congrArg φ h.eq
+  have hDh : D.IsHermitian := by
+    have hW : W.IsHermitian := by
+      simpa using (hH₀.smul (Complex.conj_ofReal c)).sub (Matrix.le_iff.mp hW2).isHermitian
+    have hAh : A.IsHermitian := by
+      rw [← hφH]; exact (hsa.isSelfAdjoint.map φ).isHermitian
+    rw [show D = A - H₀ - W by rw [hA]; abel]
+    exact (hAh.sub hH₀).sub hW
+  constructor
+  · rw [← StarAlgEquiv.norm_map φ, map_mul, hφH, hφP, hA, Matrix.add_mul, Matrix.add_mul, hHP,
+      mul_eq_zero_of_abs_le hHP hW1 hW2, add_zero, zero_add]
+    exact (norm_mul_le _ _).trans
+      ((mul_le_of_le_one_right (norm_nonneg _) hP₀.norm_le).trans hD)
+  have h1 : (((1 - c) * γ - η : ℝ) : ℂ) • (1 - P₀) ≤ A * (1 - P₀) := by
+    have hQ := hP₀.one_sub
+    have h2 : (((1 - c) * γ : ℝ) : ℂ) • (1 - P₀) - (η : ℂ) • 1 ≤ A := by
+      have h3 := smul_le_smul_of_nonneg_left hgap (Complex.zero_le_real.mpr (sub_nonneg.mpr hc))
+      have h5 : -D ≤ (η : ℂ) • (1 - (0 : Matrix n n ℂ)) :=
+        hDh.neg.le_smul_one_sub_of_mul_eq_zero (.zero _) (Matrix.mul_zero _) (by rwa [norm_neg])
+      rw [sub_zero] at h5
+      calc _ = ((1 - c : ℝ) : ℂ) • (γ : ℂ) • (1 - P₀) + -((η : ℂ) • 1) := by
+            rw [smul_smul, ← Complex.ofReal_mul, sub_eq_add_neg]
+        _ ≤ ((1 - c : ℝ) : ℂ) • H₀ + D := add_le_add h3 (neg_le.mp h5)
+        _ = H₀ + -((c : ℂ) • H₀) + D := by push_cast; rw [sub_smul, one_smul, sub_eq_add_neg]
+        _ ≤ A := add_le_add_left (add_le_add_right hW1 _) _
+    have h7 := hQ.isSelfAdjoint.conjugate_le_conjugate h2
+    have hAQ : Commute A (1 - P₀) := (Commute.one_right A).sub_right hAc
+    have hQQ : (1 - P₀) * (1 - P₀) = 1 - P₀ := hQ.isIdempotentElem.eq
+    rw [← hAQ.eq, Matrix.mul_assoc A, hQQ] at h7
+    refine le_trans (le_of_eq ?_) h7
+    generalize 1 - P₀ = Q at hQQ
+    simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
+      hQQ, Complex.ofReal_sub, sub_smul]
+  refine (map_le_map_iff φ).mp ?_
+  rw [map_smul, map_mul, map_sub, map_one, hφP, hφ, hHU, Matrix.add_mul, Matrix.smul_mul,
+    Matrix.one_mul, Complex.ofReal_add, add_smul, add_comm]
+  exact add_le_add_left h1 _
 
 /-- **The ordered eigenvalues after the transformation.** If a unitary `U` carries the Hermitian
 matrix `H` to `H₀ + W + D + e` with `±W ≤ c H₀`, `0 ≤ c ≤ 1`, and `‖D‖ ≤ η`, then the `i`-th
@@ -421,39 +374,11 @@ theorem exists_gap_of_transformation {n : Type*} [Fintype n] [DecidableEq n]
           (IsHermitian.continuousOn_eigenvalues₀ hH hHc.continuousOn i₁)) ?_ fun s₀ hs₀ hg ↦ ?_
       · rw [hev0, hev0, hi₁]; linarith
       obtain ⟨P, hPc, hP0, hP⟩ := hpatch s₀ hs₀.1 hg
-      obtain ⟨e, -, h1, h2, -⟩ := hstep s₀ hs₀ P hPc hP0 fun s hs ↦ (hP s hs).1
-      have hs₀' : s₀ ∈ Set.Icc 0 s₀ := ⟨hs₀.1, le_rfl⟩
-      have hgs := hg s₀ hs₀'
-      -- the energy below the gap
-      obtain ⟨v, hv0, hv⟩ := (hH s₀).exists_mulVec_eq_eigenvalues₀_smul i₁
-      have hPv : P s₀ *ᵥ v = v := by
-        rcases (hP s₀ hs₀').2 _ v hv0 hv with h3 | h3
-        · exact h3.2
-        · linarith [h3.1]
-      have hlowE : (hH s₀).eigenvalues₀ i₁ ≤ e + η := by
-        have h3 : ((H s₀ - (e : ℂ) • 1) * P s₀) *ᵥ v =
-            (((hH s₀).eigenvalues₀ i₁ - e : ℝ) : ℂ) • v := by
-          rw [← mulVec_mulVec, hPv, sub_mulVec, hv, smul_mulVec, one_mulVec, ← sub_smul,
-            ← Complex.ofReal_sub]
-        have h4 := l2_opNorm_mulVec ((H s₀ - (e : ℂ) • 1) * P s₀) (WithLp.toLp 2 v)
-        have h5 : 0 < ‖(WithLp.toLp 2 v : EuclideanSpace ℂ n)‖ :=
-          norm_pos_iff.mpr fun h6 ↦ hv0 (by simpa using h6)
-        rw [WithLp.ofLp_toLp, h3] at h4
-        change ‖WithLp.toLp 2 ((((hH s₀).eigenvalues₀ i₁ - e : ℝ) : ℂ) • v)‖ ≤ _ at h4
-        rw [WithLp.toLp_smul, norm_smul, Complex.norm_real] at h4
-        have h6 := (le_of_mul_le_mul_right h4 h5).trans h1
-        linarith [le_abs_self ((hH s₀).eigenvalues₀ i₁ - e), h6,
-          Real.norm_eq_abs ((hH s₀).eigenvalues₀ i₁ - e)]
-      -- the energy above the gap
-      obtain ⟨w, hw0, hw⟩ := (hH s₀).exists_mulVec_eq_eigenvalues₀_smul i₀
-      have hPw : P s₀ *ᵥ w = 0 := by
-        rcases (hP s₀ hs₀').2 _ w hw0 hw with h3 | h3
-        · linarith [h3.1]
-        · exact h3.2
-      have hQw : (1 - P s₀) *ᵥ w = w := by rw [sub_mulVec, hPw, one_mulVec, sub_zero]
-      have hhighE := le_of_smul_le_of_mulVec_eq h2 hw0 hQw
-        (by rw [← mulVec_mulVec, hQw]; exact hw)
-      linarith
+      obtain ⟨e, -, -, -, h3⟩ := hstep s₀ hs₀ P hPc hP0 fun s hs ↦ (hP s hs).1
+      have h4 := (abs_le.mp (h3 i₁)).2
+      have h5 := (abs_le.mp (h3 i₀)).1
+      rw [hi₁] at h4
+      nlinarith
     obtain ⟨P, hPc, hP0, hP⟩ := hpatch 1 zero_le_one fun s hs ↦ (hopen s hs).le
     exact ⟨P, hPc, hP0, fun s hs ↦ (hP s hs).1⟩
   have h11 : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
