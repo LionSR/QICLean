@@ -24,3 +24,38 @@ constructions.
   types are allowed; trace one is then impossible. These objects do not
   themselves specify a minimizing tuple, ordered regional product,
   entropy-tail bound, or tensor-network approximation.
+
+## Charge transport
+
+- **Declaration:** `ManyBody.IsChargeTransport` in
+  `QICLean/ManyBody/ChargeTransport/Transport.lean`.
+- **Meaning:** An almost local unitary operator U that almost commutes with a
+  projection P and moves the charge Q of a region of a graph by T₋ and T₊ through
+  two regions S₋ and S₊: Uᴴ Q U - Q is close to T₋ + T₊, and exp(2πi(Q + T₋)) to 1.
+  The errors are f(n) at distance n for the locality of U and f(ℓ) for the rest.
+- **Source:** arXiv:2001.06458, Assumption `ass: unitary`, with eqs.
+  `eq: splitting` and `choice of T-`.
+- **Used by:** the rational index
+  `ManyBody.exists_hasRapidDecay_trace_transportedCharge_of_hasChargeRange` and its
+  additivity `ManyBody.exists_hasRapidDecay_isChargeTransport_mul`.
+- **Boundaries:** The structure does not assume that S₋ and S₊ are distant, that P
+  is a projection, or that Q is the charge of a region; the theorems do.
+
+## Translation along a circle
+
+- **Declarations:** `ManyBody.IsCircleTranslation`, `ManyBody.circleSlice`,
+  `ManyBody.circleStrip` and `ManyBody.circleHalf` in
+  `QICLean/ManyBody/Sites/CircleCoordinate.lean`; `ManyBody.layerCharge` in
+  `QICLean/ManyBody/ChargeTransport/CircleLayer.lean`.
+- **Meaning:** A function π from the sites of a graph to ℤ_L that changes by at
+  most one along an edge, and a permutation s of the sites that moves each site
+  by at most one step with π(s x) = π(x) + 1. Slices, strips and half circles
+  are the preimages under π of points and arcs.
+- **Source:** arXiv:2001.06458, Section `sec: flsm`, for the product of a circle
+  with a graph.
+- **Examples:** `ManyBody.isCircleTranslation_boxProd` for the product of a circle
+  with any graph; `ManyBody.isCircleTranslation_torusShift` for the torus ℤ_L^d
+  in each direction.
+- **Boundaries:** The permutation s need not be a graph automorphism. The number
+  of sites is not bounded in terms of L; the theorems on charge transport assume
+  a polynomial bound separately.

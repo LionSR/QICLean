@@ -10,13 +10,25 @@ of long proofs in the other directories
   Mathlib or of this library that replaces a part of it, or a step repeated elsewhere? For the
   listed proofs the answer was no, or the saving was too small to be worth a change. The list is
   kept so that they need not be read again for this purpose.
-- The proofs in `ManyBody/ChargeTransport` were not read.
+- In `ManyBody/ChargeTransport` only the two modules listed below as shortened and the two longest
+  assembly proofs were read; see the section on charge transport. The other proofs there are not
+  covered.
 - Outside these two directories, proofs under 80 lines are not covered systematically.
 
 A proof leaves the list when its statement changes or when a new general lemma applies to it.
 
 ## Shortened in this pass
 
+- `ManyBody/Thermal/ClusterWeight`: `card_union_boundary_le` counts the pairs of a term and a site
+  of the connected set in two ways. The induction over connected sets only gives the number of
+  sites, `card_biUnion_add_card_le`.
+- `ManyBody/Thermal/ProductApproximation`: the shifted terms `-β h_k + s` are expanded at inverse
+  temperature `-1`, which removes the case `β = 0`; the bound on one cluster is
+  `ClusterExpansion.norm_trace_mul_clusterPart_neg_one_le`.
+- `ManyBody/ChargeTransport/Additivity`: the composition of two transports in one system is a lemma,
+  one constant bounds both transported charges, and one error function bounds all other errors.
+- `ManyBody/ChargeTransport/TorusGapped`: the index theorem on the torus is the theorem on graphs for
+  the two strips, with a nonincreasing majorant of the error function.
 - `ManyBody/Sites/SupportedDecomposition`: `IsSupportedOn.hasProductDecomposition_inner` bounds the
   norms of the factors as norms of submatrices, instead of through two auxiliary isometries.
 - `ManyBody/Replica/BandMetric/RelativePinBound`: the two directions of the moving case in
@@ -133,8 +145,9 @@ A proof leaves the list when its statement changes or when a new general lemma a
   estimated differently, and no step occurs twice.
 - `exists_ordered_product_gibbsState` and `exists_ordered_product_halfExp`: the first applies the
   second; they are not two cases of one statement.
-- `Interaction.exists_productForm_traceNorm_gibbsState_sub_le`: a shift of the terms by scalars
-  followed by the cluster expansion, which is already a lemma.
+- `Interaction.exists_productForm_traceNorm_gibbsState_sub_le_of_hasClusterWeight`: after the change
+  above, a shift of the terms by scalars, then the cluster expansion and the bound on each cluster,
+  which are already lemmas.
 - `exists_quasilocal_transformation` (`Stability/Transformation`), `exists_metric_truncated_filter_budget`
   and `graph_integrable_and_integral_channelWordOmissionDefect_le`: the constants are fixed before the
   system, and the rest applies existing lemmas in turn.
@@ -192,6 +205,22 @@ A proof leaves the list when its statement changes or when a new general lemma a
 - `eventually_exists_commonLabelCutoff_compressedTypical_bell_vector` and
   `exists_globalReplicaLowDefectProjection_sharp_lower_pin`: long statements; the proofs verify the
   hypotheses of one existing theorem.
+
+## ManyBody/ChargeTransport
+
+- `exists_hasRapidDecay_mul_hallConductance` (`Hall`): an assembly of four existing theorems: the
+  fluctuations at the two boundaries, the flux generator, the transport of a unitary connected to
+  the identity and the index theorem on the torus. Each step is one application, and the long part
+  is the choice of the three rapidly decaying errors and the function that dominates them. That
+  choice depends on the constants of all four theorems at once, and splitting it out would only
+  pass the same dozen quantities to a lemma. The error function itself is already a separate lemma,
+  `hasRapidDecay_hall_error`.
+- `exists_hasRapidDecay_propagatorTransport` (`TorusConnected`, formerly the proof of
+  `exists_hasRapidDecay_regionTransport`): the geometry of the strips, the Duhamel comparison and
+  the current through one boundary are separate lemmas (`section Strips`,
+  `norm_propagator_conj_sub_le`, `norm_propagator_sum_chargeCurrent_sub_le`). What remains is the
+  choice of the exceptional terms of diameter at least `L / 64` and of the rapidly decaying
+  function from the constants of the Lieb--Robinson bound, as in the Hall conductance.
 
 ## Possible small savings, not carried out
 
@@ -315,7 +344,7 @@ A proof leaves the list when its statement changes or when a new general lemma a
 - `Chain/Decay`: `exists_norm_gibbs_covariance_chain_le`
 - `Chain/OrderedProduct`: `exists_ordered_product_gibbsState`, `exists_ordered_product_halfExp`
 - `Chain/Transfer`: `exists_transfer`
-- `ProductApproximation`: `Interaction.exists_productForm_traceNorm_gibbsState_sub_le`
+- `ProductApproximation`: `Interaction.exists_productForm_traceNorm_gibbsState_sub_le_of_hasClusterWeight`
 
 ## Other directories
 

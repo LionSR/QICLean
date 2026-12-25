@@ -492,7 +492,8 @@ connected if it is connected in the graph joining terms whose supports meet.
     \label{lem:trace_two_factor_alternating}
     \lean{Matrix.norm_trace_sum_powerset_mul_exp_mul_mul_exp_le,
         ClusterExpansion.re_trace_exp_sum_le,
-        ClusterExpansion.norm_setPart_trace_mul_exp_mul_exp_le}
+        ClusterExpansion.norm_setPart_trace_mul_exp_mul_exp_le,
+        ClusterExpansion.norm_trace_mul_clusterPart_neg_one_le}
     \leanok
     \uses{lem:set_function_parts}
     Let $m\ge0$, and for $k\in K$ let $y_k$ be Hermitian with $y_k\ge-m$ and
@@ -539,6 +540,7 @@ and the second is the cost of switching off the terms of $C\cup\partial C$.
     \label{lem:two_cluster_weights}
     \lean{ManyBody.hasClusterWeight_shifted,
         ManyBody.hasClusterWeight_two_copies,
+        ManyBody.card_biUnion_add_card_le,
         ManyBody.card_union_boundary_le,
         ManyBody.hasClusterWeight_of_degree_le}
     \leanok
@@ -557,12 +559,15 @@ and the second is the cost of switching off the terms of $C\cup\partial C$.
 \begin{proof}
     \leanok
     For the first weight take $s=b$ in~(\ref{eq:cluster_weight}). For the
-    second take $s=0$ and use~(\ref{eq:cluster_closure}), which is proved by
-    adding the terms of $C$ one at a time, each overlapping one of the earlier
-    ones. The first term has at most $\nu$ sites, each in at most $g-1$ further
-    terms, which gives at most $1+\nu(g-1)=(\nu-1)(g-1)+g$ terms. Each later
-    term already belongs to the boundary of the earlier ones and has at most
-    $\nu-1$ new sites, each in at most $g-1$ further terms.
+    second take $s=0$ and use~(\ref{eq:cluster_closure}), which is proved as
+    follows. Let $S=\bigcup_{k\in C}T_k$. Adding the terms of $C$ one at a time,
+    each overlapping one of the earlier ones, gives
+    $|S|+|C|\le\sum_{k\in C}|T_k|+1$, and hence $|S|\le(\nu-1)|C|+1$. Count the
+    pairs of a site of $S$ and a term containing it. Each site lies in at most
+    $g$ terms, the terms of $C$ contribute $\sum_{k\in C}|T_k|$ pairs, and each
+    term of $\partial C$ at least one, so
+    $\sum_{k\in C}|T_k|+|\partial C|\le g|S|$. Therefore
+    $|C|+|\partial C|\le(g-1)|S|+1\le(\nu-1)(g-1)|C|+g$.
 \end{proof}
 
 \begin{lemma}[Covariance without a connecting cluster]

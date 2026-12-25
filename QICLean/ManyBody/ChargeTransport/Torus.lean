@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.ChargeTransport.Charge
+public import QICLean.ManyBody.Sites.CircleCoordinate
 public import QICLean.ManyBody.Sites.GraphBall
 public import QICLean.ManyBody.Dynamics.DecayFunction
 public import QICLean.Analysis.Exponential.VectorVariance
@@ -26,9 +27,11 @@ systems, and so does the distance of the transported charge from the integers.
 * `ManyBody.torusGraph` — the nearest-neighbour graph of the discrete torus.
 * `ManyBody.torusStrip` — the sites whose `j`-th coordinate is within a distance of a given one.
 * `ManyBody.halfTorus` — the sites with `j`-th coordinate in `[0, L / 2)`.
+* `ManyBody.torusShift` — the translation by one site in a direction of the torus.
 
 ## Main results
 
+* `ManyBody.isCircleTranslation_torusShift` — the coordinates of the torus and its translations.
 * `ManyBody.exists_hasRapidDecay_transportedCharge` — the index theorem.
 
 ## References
@@ -58,82 +61,72 @@ variable [NeZero L]
 
 /-- The strip of sites whose `j`-th coordinate is within `w` of `a`, on the circle `ℤ_L`. -/
 def torusStrip (j : Fin d) (a : ZMod L) (w : ℕ) : Finset (Fin d → ZMod L) :=
-  {x | (x j - a).valMinAbs.natAbs ≤ w}
+  circleStrip (fun x ↦ x j) a w
 
 theorem mem_torusStrip {j : Fin d} {a : ZMod L} {w : ℕ} {x : Fin d → ZMod L} :
-    x ∈ torusStrip j a w ↔ (x j - a).valMinAbs.natAbs ≤ w := by
-  simp [torusStrip]
+    x ∈ torusStrip j a w ↔ (x j - a).valMinAbs.natAbs ≤ w := mem_circleStrip
 
 /-- The half torus of sites with `j`-th coordinate in `[0, L / 2)`. Bachmann, Bols, De Roeck and
 Fraas, arXiv:1810.07351, Section `sec: spatiall setup`, where it is denoted `Γ`. -/
 def halfTorus (j : Fin d) : Finset (Fin d → ZMod L) := {x | (x j).val < L / 2}
 
-omit [NeZero L] in
-/-- The triangle inequality on the circle. -/
-theorem natAbs_valMinAbs_sub_le (a b c : ZMod L) :
-    (a - c).valMinAbs.natAbs ≤ (a - b).valMinAbs.natAbs + (b - c).valMinAbs.natAbs := by
-  have h := ZMod.natAbs_valMinAbs_add_le (a - b) (b - c)
-  rw [sub_add_sub_cancel] at h
-  exact h.trans (Int.natAbs_add_le _ _)
+/-- The half torus is the half circle of the `j`-th coordinate that starts at `0`. -/
+theorem circleHalf_eq_halfTorus (j : Fin d) :
+    circleHalf (fun x : Fin d → ZMod L ↦ x j) 0 = halfTorus j := by
+  ext x
+  simp [mem_circleHalf, halfTorus]
 
 theorem torusStrip_subset {j : Fin d} {a b : ZMod L} {w w' : ℕ}
-    (h : w + (a - b).valMinAbs.natAbs ≤ w') :
-    torusStrip j a w ⊆ torusStrip j b w' := fun x hx ↦ by
-  rw [mem_torusStrip] at hx ⊢
-  exact (natAbs_valMinAbs_sub_le _ a _).trans (by omega)
+    (h : w + (a - b).valMinAbs.natAbs ≤ w') : torusStrip j a w ⊆ torusStrip j b w' :=
+  circleStrip_subset h
 
-/-- The `j`-th coordinates of two sites are no further apart than the sites. -/
-theorem natAbs_valMinAbs_sub_le_torusGraph_edist (j : Fin d) (x y : Fin d → ZMod L) :
-    ((y j - x j).valMinAbs.natAbs : ℕ∞) ≤ (torusGraph d L).edist x y := by
-  have hone : ((1 : ZMod L)).valMinAbs.natAbs ≤ 1 := by
-    rcases Nat.lt_or_ge L 2 with hL | hL
-    · have hL1 : L = 1 := by have := NeZero.ne L; omega
-      subst hL1
-      rw [Subsingleton.elim (1 : ZMod 1) 0]
-      simp
-    · have := ZMod.valMinAbs_natCast_of_le_half (n := L) (a := 1) (by omega)
-      rw [Nat.cast_one] at this
-      simp [this]
-  have h := SimpleGraph.natAbs_valMinAbs_sub_le_edist (Γ := torusGraph d L)
-    (by decide : 0 < (1 : ℕ)) (fun x ↦ x j) (fun u v huv ↦ ?_) x y
-  · simpa using h
-  · have hunit (i : Fin d) :
-        ((Pi.single i 1 : Fin d → ZMod L) j).valMinAbs.natAbs ≤ 1 := by
+/-- The translation `x ↦ x + e_j` of the torus. -/
+def torusShift (L : ℕ) (j : Fin d) : Equiv.Perm (Fin d → ZMod L) :=
+  Equiv.addRight (Pi.single j 1)
+
+omit [NeZero L] in
+theorem torusShift_apply (j : Fin d) (x : Fin d → ZMod L) :
+    torusShift L j x = x + Pi.single j 1 := rfl
+
+/-- **The torus** `ℤ_L^d` is translated along the circle of its `j`-th coordinate. -/
+theorem isCircleTranslation_torusShift (j : Fin d) :
+    IsCircleTranslation (torusGraph d L) (fun x ↦ x j) (torusShift L j) where
+  natAbs_valMinAbs_sub_le_one x y hxy := by
+    have hunit (i : Fin d) : ((Pi.single i 1 : Fin d → ZMod L) j).valMinAbs.natAbs ≤ 1 := by
       rcases eq_or_ne i j with rfl | hi
-      · simpa using hone
+      · simpa using natAbs_valMinAbs_one_le
       · simp [Pi.single_eq_of_ne hi.symm]
-    rw [torusGraph, SimpleGraph.circulantGraph_adj] at huv
-    obtain ⟨-, ⟨i, hi⟩ | ⟨i, hi⟩⟩ := huv
+    rw [torusGraph, SimpleGraph.circulantGraph_adj] at hxy
+    obtain ⟨-, ⟨i, hi⟩ | ⟨i, hi⟩⟩ := hxy
     · rw [← ZMod.natAbs_valMinAbs_neg, neg_sub, ← Pi.sub_apply, ← hi]
       exact hunit i
     · rw [← Pi.sub_apply, ← hi]
       exact hunit i
+  map_apply x := by simp [torusShift_apply]
+  edist_apply_le x := by
+    rcases eq_or_ne x (torusShift L j x) with h | h
+    · rw [← h, SimpleGraph.edist_self]
+      exact zero_le
+    · refine (SimpleGraph.edist_eq_one_iff_adj.mpr ?_).le
+      rw [torusGraph, SimpleGraph.circulantGraph_adj]
+      exact ⟨h, Or.inr ⟨j, by rw [torusShift_apply, add_sub_cancel_left]⟩⟩
+
+/-- The `j`-th coordinates of two sites are no further apart than the sites. -/
+theorem natAbs_valMinAbs_sub_le_torusGraph_edist (j : Fin d) (x y : Fin d → ZMod L) :
+    ((y j - x j).valMinAbs.natAbs : ℕ∞) ≤ (torusGraph d L).edist x y :=
+  (isCircleTranslation_torusShift j).natAbs_valMinAbs_sub_le_edist x y
 
 /-- The neighbourhood of a strip is contained in the wider strip. -/
 theorem graphNeighborhood_torusStrip_subset (j : Fin d) (a : ZMod L) (w r : ℕ) :
-    graphNeighborhood (torusGraph d L) (torusStrip j a w) r ⊆ torusStrip j a (w + r) := by
-  intro y hy
-  obtain ⟨x, hx, hxy⟩ := mem_graphNeighborhood.mp hy
-  rw [mem_torusStrip] at hx ⊢
-  have h1 : (y j - x j).valMinAbs.natAbs ≤ r := by
-    exact_mod_cast (natAbs_valMinAbs_sub_le_torusGraph_edist j x y).trans hxy
-  have h2 := natAbs_valMinAbs_sub_le (y j) (x j) a
-  omega
-
-omit [NeZero L] in
-/-- The coordinates `0` and `L / 2` are at distance `L / 2` on the circle. -/
-theorem natAbs_valMinAbs_half : (((L / 2 : ℕ) : ZMod L)).valMinAbs.natAbs = L / 2 := by
-  rw [ZMod.valMinAbs_natCast_of_le_half le_rfl, Int.natAbs_natCast]
+    graphNeighborhood (torusGraph d L) (torusStrip j a w) r ⊆ torusStrip j a (w + r) :=
+  graphNeighborhood_circleStrip_subset
+    (isCircleTranslation_torusShift j).natAbs_valMinAbs_sub_le_edist a w r
 
 /-- Sites in the strips around `0` and around `L / 2` have distant `j`-th coordinates. -/
 theorem le_natAbs_valMinAbs_sub_of_mem_torusStrip {j : Fin d} {w w' : ℕ} {x y : Fin d → ZMod L}
     (hx : x ∈ torusStrip j 0 w) (hy : y ∈ torusStrip j ((L / 2 : ℕ) : ZMod L) w') :
-    L / 2 - (w + w') ≤ (y j - x j).valMinAbs.natAbs := by
-  rw [mem_torusStrip] at hx hy
-  have h1 := natAbs_valMinAbs_sub_le ((L / 2 : ℕ) : ZMod L) (y j) 0
-  have h2 := natAbs_valMinAbs_sub_le (y j) (x j) 0
-  rw [sub_zero, natAbs_valMinAbs_half, ← ZMod.natAbs_valMinAbs_neg, neg_sub] at h1
-  omega
+    L / 2 - (w + w') ≤ (y j - x j).valMinAbs.natAbs :=
+  le_natAbs_valMinAbs_sub_of_mem_circleStrip hx hy
 
 end
 
