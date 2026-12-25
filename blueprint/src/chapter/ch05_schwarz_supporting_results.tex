@@ -211,17 +211,11 @@ Theorem~\ref{thm:positive_retraction_finite_star_algebra}.
 \begin{proof}
     \leanok
     The assertion is immediate when $\psi=0$. Otherwise set
-    $s=\langle\psi,\psi\rangle$, $P=\ketbra{\psi}{\psi}$, and $Q=s^{-1}P$.
-    Then $Q$ is the orthogonal projection onto $\C\psi$. Write
-    $B=cP-A\geq0$. Since $A+B=cP$ vanishes on the kernel of $Q$, positivity
-    implies $A(\Id-Q)=0$.
-    Taking adjoints gives $(\Id-Q)A=0$, and therefore $A=QAQ$. Finally,
+    $s=\langle\psi,\psi\rangle$ and $P=\ketbra{\psi}{\psi}$, so $P^2=sP$. Since
+    $0\leq A\leq cP$, the kernel of $P$ is contained in that of $A$, and
+    $P(s\Id-P)=0$ gives $AP=sA$. Taking adjoints gives $PA=sA$. Hence
     \begin{align}
-        PAP
-         & =\langle\psi,A\psi\rangle P, \notag \\
-        A
-         & =s^{-2}\langle\psi,A\psi\rangle P.
-        \notag
+        s^2A=PAP=\langle\psi,A\psi\rangle P. \notag
     \end{align}
     The coefficient is non-negative because $A\geq0$ and $s>0$.
 \end{proof}
