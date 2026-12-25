@@ -972,13 +972,13 @@ functions on $(0,\infty)$ \cite[Theorem~5.9, Equation~(5.19)]{Wolf2012Quantum}
 and the integral characterization of operator-convex functions on $[0,\infty)$
 associated with \cite[Theorem~5.8, Equation~(5.18)]{Wolf2012Quantum}. The
 implication from operator monotonicity to the integral representation follows
-Hansen's Krein--Milman argument \cite{Hansen2013FastTrack}: Duhamel expansions
-and Fourier divided-difference formulas yield Kraus's theorem for smooth
-operator-convex functions; operator-monotone duality and smooth mollification
+Hansen's Krein--Milman argument \cite{Hansen2013FastTrack}: Jensen's inequality
+yields Kraus's theorem on divided differences of operator-convex functions;
+operator-monotone duality and smooth mollification
 produce Hansen's splitting lemma; Krein--Milman and Prokhorov compactness yield
 the integral representation on $[0,\infty)$; and a shift-and-limit argument
 passes to $(0,\infty)$. The converse from Pick analytic continuations uses the
-Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
+Poisson formula on the unit disk.
 
 \subsection{Duhamel expansions and Kraus's divided-difference theorem}
 
@@ -1046,6 +1046,7 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
 \begin{theorem}[Kraus's theorem and L\"owner matrix criterion]
     \label{thm:kraus_divided_diff}
     \lean{Matrix.isOperatorMonotoneOn_of_loewnerMatrix_posSemidef,
+        Matrix.IsOperatorConvexOn.isOperatorMonotoneOn_dividedDiff,
         Matrix.isOperatorMonotoneOn_div_of_isOperatorConvexOn}
     \leanok
     \uses{def:operator_convex_monotone, lem:duhamel_exponential}
@@ -1054,25 +1055,56 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
         \item If $q\in C^4(I)$ has positive semidefinite L\"owner matrix
               $\bigl(q^{[1]}(\lambda_i,\lambda_j)\bigr)_{i,j}$ for every finite
               family $(\lambda_i)$ in $I$, then $q$ is operator monotone on $I$.
-        \item If $0\in I$, $f\in C^5(I)$ is operator convex on $I$, and
-              $f(0)=0$, then $q(x)=f^{[1]}(x,0)$ is operator monotone on $I$.
+        \item If $0\in I$, $f$ is operator convex on $I$ and differentiable at
+              $0$, and $f(0)=0$, then $q(x)=f^{[1]}(x,0)$ is operator monotone on $I$.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:fourier_divided_diff}
+    \uses{lem:fourier_divided_diff, cor:wolf_cor_5_3_convex}
     For (1), let $A\le B$ have spectra in $I$ and set $A_s=(1-s)A+sB$. By the
     Fourier series representation and the first-order Duhamel identity, the
     directional derivative $\frac{d}{ds}q(A_s)$ is the Schur product of the
     L\"owner matrix of $q$ at the eigenvalues of $A_s$ with $B-A$ in the
     eigenbasis of $A_s$, which is positive semidefinite by the Schur product
     theorem. Integrating from $0$ to $1$ gives $q(A)\le q(B)$.
-    For (2), applying operator convexity to $A\pm tH$ and letting $t\to 0$
-    via the second-order Duhamel formula shows that the second derivative
-    quadratic form of $f$ is positive semidefinite; taking $H$ to be the
-    rank-two star-graph perturbation
-    $H=\begin{pmatrix}0&\mathbf 1^\top\\\mathbf 1&0\end{pmatrix}$ coupling $0$
-    to an arbitrary finite tuple $(\lambda_i)$ yields positivity of the
-    L\"owner matrix of $q$, and (1) concludes the proof.
+
+    For (2), first let $A\le B$ be invertible with spectra in $I$ and
+    $B^{-1}\le A^{-1}$. Let $P$ and $M$ be the functions of $A$ equal to
+    $x^{-1/2}$ on $x>0$ and to $(-x)^{-1/2}$ on $x<0$, and zero elsewhere, and
+    let $P'$ and $M'$ be those of $B$. Then $P^2-M^2=A^{-1}$ and
+    $PAP-MAM=\Id$, and similarly for $B$. Hence, with $S=P^2+M'^2$,
+    \begin{align}
+        S-(M^2+P'^2)&=A^{-1}-B^{-1}\ge 0,
+        &
+        PAP+M'BM'&=MAM+P'BP'.
+        \notag
+    \end{align}
+    Since $S+(M^2+P'^2)=\lvert A\rvert^{-1}+\lvert B\rvert^{-1}$ is positive
+    definite, so is $S$. Moreover $M'S^{-1}P=0$. Indeed, let $E$ be the
+    spectral projection of $A$ on $(0,\infty)$ and put
+    $Z_1=E-PS^{-1}P$ and $Z_2=M'S^{-1}P$. Then $PZ_1=M'Z_2$, and
+    \begin{align}
+        Z_1^\dagger Z_1&=(PZ_1)^\dagger A(PZ_1)
+        \le (M'Z_2)^\dagger B(M'Z_2)=-Z_2^\dagger Z_2,
+        \notag
+    \end{align}
+    so both vanish. It follows that $PS^{-1/2}$ and $M'S^{-1/2}$ intertwine
+    $Z=S^{-1/2}(PAP+M'BM')S^{-1/2}$ with $A$ and $B$, and
+    \begin{align}
+        S^{-1/2}\bigl(Pf(A)P+M'f(B)M'\bigr)S^{-1/2}&=f(Z)
+        \le S^{-1/2}\bigl(Mf(A)M+P'f(B)P'\bigr)S^{-1/2}
+        \notag
+    \end{align}
+    by Jensen's inequality for the subunital maps given by $MS^{-1/2}$ and
+    $P'S^{-1/2}$. Rearranging gives $f(A)A^{-1}\le f(B)B^{-1}$.
+
+    Next let $A\le B$ with $A$ invertible, and let $A_t=A+t(B-A)$. If $A_t$ is
+    invertible for all $t\in[s,s']$, then $A_{s'}^{-1}\le A_s^{-1}$, so
+    $q(A_s)\le q(A_{s'})$ by the first step. The matrix $A_t$ is singular for
+    only finitely many $t$, and $t\mapsto q(A_t)$ is continuous on $[0,1]$
+    because $q$ is continuous on $I$. Hence $q(A)\le q(B)$. In general, apply
+    this to $A+\eta\Id$ and $B+\eta\Id$ for small $\eta>0$ with $A+\eta\Id$
+    invertible, and let $\eta\to 0$.
 \end{proof}
 
 \subsection{Duality, Hansen's splitting lemma, and the Krein--Milman representation}
