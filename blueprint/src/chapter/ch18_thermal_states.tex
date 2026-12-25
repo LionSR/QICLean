@@ -721,7 +721,8 @@ connected if it is connected in the graph joining terms whose supports meet.
         ManyBody.connectingDist,
         ManyBody.termsDist,
         ManyBody.HasGrowthConstant,
-        ManyBody.hasGrowthConstant_of_degree_le}
+        ManyBody.hasGrowthConstant_of_degree_le,
+        ManyBody.hasGrowthConstant_of_degree_le_exp}
     \leanok
     \uses{def:hastings_cluster_of_terms, def:sites_crossing_terms}
     The \emph{distance} $d(R,R')$ of two regions is $0$ if they meet, and
@@ -731,7 +732,8 @@ connected if it is connected in the graph joining terms whose supports meet.
     $\min_{k\in F}d(R,T_k)$. The supports have \emph{growth constant} at most
     $\alpha$ if for every term $k$ and every $m$ at most $\alpha^m$ connected
     sets of $m$ terms contain $k$~\cite{Kliesch2014Locality}. If every support
-    meets at most $\Delta$ others, $\max(1,\Delta^2)$ is a growth constant.
+    meets at most $\Delta$ others, $\max(1,\Delta^2)$ is a growth constant, and
+    so is $e\Delta$ if $\Delta\ge1$.
 \end{definition}
 
 \begin{lemma}[Sum over the connecting sets]
@@ -1288,6 +1290,42 @@ and the second is the cost of switching off the terms of $C\cup\partial C$.
     By Lemma~\ref{lem:two_cluster_weights} with $b=|\beta|J$ the terms have
     cluster weight $e^{2|\beta|J}-1$ with constant $1$. Apply
     Theorem~\ref{thm:thermal_product_form_weight}.
+\end{proof}
+
+\begin{theorem}[Number of index values for a given error]
+    \label{thm:thermal_product_form_error}
+    \lean{ManyBody.Interaction.exists_productForm_traceNorm_gibbsState_sub_le_epsilon,
+        ManyBody.Interaction.exists_productForm_traceNorm_gibbsState_sub_le_epsilon_chain}
+    \leanok
+    \uses{def:cluster_weight, def:terms_distance_growth}
+    In the situation of Theorem~\ref{thm:thermal_product_form_weight}, suppose
+    that for every site $x$ and every $L\ge1$ at most $ML^D$ terms act on a site
+    at distance less than $L$ from $x$. Let $0<\varepsilon\le1$ and
+    \begin{align}
+        \ell=\frac{\log(1+CN/\varepsilon)}{\log(1/r)},\qquad
+        C=\frac{2\Lambda}{1-r}.
+        \label{eq:thermal_product_form_length}
+    \end{align}
+    There are an $L$ and a Hermitian operator $\rho_L$ of the
+    form~(\ref{eq:thermal_product_form_operator}) with
+    $\|\rho-\rho_L\|_1\le\varepsilon$ whose index $k_x$ takes at most
+    $(2^{M(\ell+1)^D}+1)d_x^2$ values~\cite{Kliesch2014Locality}. For $D=1$ this
+    number is polynomial in $N/\varepsilon$: it is at most
+    \begin{align}
+        \Bigl(2^M\bigl(1+CN/\varepsilon\bigr)^{M\log2/\log(1/r)}+1\Bigr)d_x^2.
+        \label{eq:thermal_product_form_chain}
+    \end{align}
+    For $r=0$ the quotients by $\log(1/r)$ are read as $0$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:thermal_product_form_weight}
+    Take $L=\lfloor\ell\rfloor+1$. Then $r^L\le\varepsilon/(CN)$, so the
+    exponent in~(\ref{eq:thermal_product_form_weight}) is at most
+    $\varepsilon/2$, and $e^t-1\le2t$ for $0\le t\le1$. The number of index
+    values is that of Theorem~\ref{thm:thermal_product_form_weight} with
+    $M_x\le ML^D\le M(\ell+1)^D$.
 \end{proof}
 
 \section{Imaginary-time evolution in one dimension}
