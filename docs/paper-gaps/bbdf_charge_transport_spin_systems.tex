@@ -65,6 +65,11 @@ additivity of the index), remain stated for spin systems. For lattice fermions t
 Lieb--Robinson bound for even interactions, which the source takes from the literature (Section
 \texttt{sec:setup}, subsection Locality), and the ground-state theory for even interactions.
 
+For spin systems, the index theorem \texttt{thm:Index} and Corollary \texttt{cor: top order} hold
+for the charges of finite range of Section \texttt{sec:charge}. The additivity of the index and the
+Lieb--Schultz--Mattis theorem are still stated for on-site charges, and the terms of the
+Hamiltonian are assumed to conserve the total charge one by one.
+
 The commutator recursion of the Lieb--Robinson bound uses only the locality
 (\ref{eq:bbdf_locality}) and norms. The step that localizes an operator onto a region $D$ uses the
 expectation onto $D$, the normalized partial trace, which has no counterpart in the even algebras
@@ -151,9 +156,16 @@ distance of $S'_-$ and $S'_+$. The on-site statements, such as
 The source assumes $[Q_\Lambda,H]=0$ and chooses the terms $h_Z$ so that $[Q_\Lambda,h_Z]=0$
 (Section \texttt{sec:charge}). The theorems take terms with this property as given; the passage from
 $[Q_\Lambda,H]=0$ to such terms, by averaging each term over the conjugations by
-$e^{i\theta Q_\Lambda}$, is not formalized. Corollary \texttt{cor: top order}
-(\leanid{ManyBody.exists_hasRapidDecay_transportedCharge_of_topologicalOrder}), the additivity of the
-index and the Lieb--Schultz--Mattis theorem are still stated for on-site charges.
+$e^{i\theta Q_\Lambda}$, is not formalized.
+
+Corollary \texttt{cor: top order} holds for these charges as well:
+\leanid{ManyBody.exists_hasRapidDecay_transportedCharge_of_topologicalOrder_of_hasChargeRange} in
+\doclink{QICLean/ManyBody/ChargeTransport/TopologicalOrder}. Assumption \texttt{ass: toporder} is
+used for the nonempty regions of diameter at most $R_q$, that is, with the constant $C=R_q+1$ of
+the source. The on-site statement
+\leanid{ManyBody.exists_hasRapidDecay_transportedCharge_of_topologicalOrder} is the case $R_q=0$,
+where these regions are the sites. The additivity of the index and the Lieb--Schultz--Mattis theorem
+are still stated for on-site charges.
 
 \section{Applications of the rational index}
 The applications in arXiv:2001.06458 are proved for tori $\mathbb Z_L^d$ with equal side lengths.
