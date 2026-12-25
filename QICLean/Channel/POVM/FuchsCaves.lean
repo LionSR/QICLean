@@ -7,6 +7,7 @@ module
 
 public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 public import QICLean.Channel.Distance.Fidelity
+import QICLean.Analysis.Norm.CStarCompletion
 import QICLean.Analysis.Real.MeasurementFidelity
 public import QICLean.Channel.POVM.Helstrom
 public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
@@ -231,175 +232,124 @@ theorem exists_bhattacharyya_eq_rootFidelity {ρ σ : Matrix (Fin D) (Fin D) ℂ
     (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
     ∃ E : POVM D D, bhattacharyya (E.outcomeProb ρ) (E.outcomeProb σ) =
       Matrix.rootFidelity ρ σ := by
-  classical
-  -- Functional calculus of `σ`.
-  have hcont (f : ℝ → ℝ) : ContinuousOn f (spectrum ℝ σ) :=
-    σ.finite_real_spectrum.continuousOn f
-  have hmul (f g : ℝ → ℝ) : cfc f σ * cfc g σ = cfc (fun x ↦ f x * g x) σ :=
-    (cfc_mul f g σ (hcont f) (hcont g)).symm
-  have hcongr (f g : ℝ → ℝ) (h : ∀ x, f x = g x) : cfc f σ = cfc g σ :=
-    cfc_congr fun x _ ↦ h x
-  have hherm (f : ℝ → ℝ) : (cfc f σ)ᴴ = cfc f σ :=
-    (cfc_predicate f σ : IsSelfAdjoint (cfc f σ)).isHermitian.eq
-  set s := CFC.sqrt σ with hs_def
-  have hs : s = cfc Real.sqrt σ := by rw [hs_def, CFC.sqrt_eq_real_sqrt σ hσ.nonneg, cfcₙ_eq_cfc]
-  set R := cfc (fun x : ℝ ↦ (Real.sqrt x)⁻¹) σ with hR_def
-  set P := cfc (fun x : ℝ ↦ (Real.sqrt x)⁻¹ * Real.sqrt x) σ with hP_def
-  have sH : sᴴ = s := by rw [hs]; exact hherm _
-  have RH : Rᴴ = R := hherm _
-  have PH : Pᴴ = P := hherm _
-  have hRs : R * s = P := by rw [hs, hmul]
-  have hsR : s * R = P := by rw [hs, hmul]; exact hcongr _ _ fun x ↦ mul_comm _ _
-  have hsP : s * P = s := by
-    rw [hs, hP_def, hmul]
-    exact hcongr _ _ fun x ↦ by rcases eq_or_ne (Real.sqrt x) 0 with h | h <;> simp [h]
-  have hPs : P * s = s := by
-    have h := congrArg conjTranspose hsP
-    rwa [conjTranspose_mul, sH, PH] at h
-  have hRP : R * P = R := by
-    rw [hP_def, hmul]
-    exact hcongr _ _ fun x ↦ by rcases eq_or_ne (Real.sqrt x) 0 with h | h <;> simp [h]
-  have hPR : P * R = R := by
-    have h := congrArg conjTranspose hRP
-    rwa [conjTranspose_mul, RH, PH] at h
-  have hPP : P * P = P := by
-    rw [hP_def, hmul]
-    exact hcongr _ _ fun x ↦ by rcases eq_or_ne (Real.sqrt x) 0 with h | h <;> simp [h]
-  have hσss : σ = s * s := (CFC.sqrt_mul_sqrt_self σ hσ.nonneg).symm
-  have hPσ : P * σ = σ := by rw [hσss, ← Matrix.mul_assoc, hPs]
-  have hσP : σ * P = σ := by rw [hσss, Matrix.mul_assoc, hsP]
-  -- The matrix `X = √σ ρ √σ` and its square root `Y`.
-  set X := s * ρ * s with hX_def
-  have hX : X.PosSemidef := by
-    have h := hρ.conjTranspose_mul_mul_same s
-    rwa [sH] at h
-  have hXP : X * P = X := by rw [hX_def, Matrix.mul_assoc, hsP]
-  set Y := CFC.sqrt X with hY_def
-  have hY : Y.PosSemidef := nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg X)
-  have YH : Yᴴ = Y := hY.isHermitian.eq
-  have hYY : Y * Y = X := CFC.sqrt_mul_sqrt_self X hX.nonneg
-  have hYP : Y * P = Y := by
-    have hZ : (Y * (1 - P))ᴴ * (Y * (1 - P)) = 0 := by
-      rw [conjTranspose_mul, YH, conjTranspose_sub, conjTranspose_one, PH, Matrix.mul_assoc,
-        ← Matrix.mul_assoc Y Y, hYY, Matrix.mul_sub X, Matrix.mul_one, hXP, sub_self,
-        Matrix.mul_zero]
-    have h := conjTranspose_mul_self_eq_zero.mp hZ
-    rw [Matrix.mul_sub, Matrix.mul_one, sub_eq_zero] at h
-    exact h.symm
-  -- The Fuchs–Caves operator `M = R Y R`.
-  set M := R * Y * R with hM_def
-  have hM : M.PosSemidef := by
-    have h := hY.conjTranspose_mul_mul_same R
-    rwa [RH] at h
-  have hPM : P * M = M := by rw [hM_def, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hPR]
-  have hMP : M * P = M := by rw [hM_def, Matrix.mul_assoc, hRP]
-  have hMσM : M * σ * M = P * ρ * P := by
-    calc
-      M * σ * M = R * (Y * ((R * s) * (s * R)) * Y) * R := by
-        rw [hM_def, hσss]; simp only [Matrix.mul_assoc]
-      _ = R * X * R := by rw [hRs, hsR, ← Matrix.mul_assoc Y P P, hYP, hYP, hYY]
-      _ = (R * s) * ρ * (s * R) := by rw [hX_def]; simp only [Matrix.mul_assoc]
-      _ = P * ρ * P := by rw [hRs, hsR]
-  have hTr : (M * σ).trace = (Matrix.rootFidelity ρ σ : ℂ) := by
-    have h1 : (M * σ).trace = (Y * (R * σ * R)).trace := by
-      rw [hM_def, Matrix.mul_assoc, Matrix.mul_assoc, trace_mul_comm R, Matrix.mul_assoc]
-    have h2 : R * σ * R = P := by
-      rw [hσss, ← Matrix.mul_assoc, hRs, Matrix.mul_assoc, hsR, hPP]
-    rw [h1, h2, hYP, hY_def, hX_def, hs_def, trace_sqrt_eq_rootFidelity σ hρ,
-      rootFidelity_comm]
-  -- A common eigenbasis of `P` and `M`.
-  obtain ⟨W, x, y, hW, hW', hPd, hMd⟩ := exists_unitary_diagonal_of_commute
-    (show P.IsHermitian from PH) hM.isHermitian (hPM.trans hMP.symm)
-  set Dx : Matrix (Fin D) (Fin D) ℂ := diagonal fun i ↦ (x i : ℂ)
-  set Dy : Matrix (Fin D) (Fin D) ℂ := diagonal fun i ↦ (y i : ℂ)
-  have hconj (A B : Matrix (Fin D) (Fin D) ℂ) :
-      Wᴴ * (A * B) * W = (Wᴴ * A * W) * (Wᴴ * B * W) := by
-    simp only [Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc W Wᴴ, hW', Matrix.one_mul]
-  have hPW : Wᴴ * P * W = Dx := by
-    rw [hPd]; simp only [Matrix.mul_assoc]; rw [hW, Matrix.mul_one, ← Matrix.mul_assoc, hW,
-      Matrix.one_mul]
-  have hMW : Wᴴ * M * W = Dy := by
-    rw [hMd]; simp only [Matrix.mul_assoc]; rw [hW, Matrix.mul_one, ← Matrix.mul_assoc, hW,
-      Matrix.one_mul]
-  set ρ' := Wᴴ * ρ * W
-  set σ' := Wᴴ * σ * W
-  have e1 : Dy * σ' * Dy = Dx * ρ' * Dx := by
-    rw [← hPW, ← hMW, ← hconj, ← hconj, ← hconj, ← hconj, hMσM]
-  have e2 : Dx * Dy = Dy := by rw [← hPW, ← hMW, ← hconj, hPM]
-  have e3 : Dx * Dx = Dx := by rw [← hPW, ← hconj, hPP]
-  have e4 : Dx * σ' * Dx = σ' := by rw [← hPW, ← hconj, ← hconj, hPσ, hσP]
-  have e5 : (Dy * σ').trace = (Matrix.rootFidelity ρ σ : ℂ) := by
-    rw [← hMW, ← hconj, ← hTr, Matrix.mul_assoc, trace_mul_comm, Matrix.mul_assoc, hW',
-      Matrix.mul_one]
-  have hy0 (i : Fin D) : 0 ≤ y i := by
+  -- `A` and `B = √σ` have Gram matrices `ρ` and `σ`, and `Y = A B` is the absolute value of
+  -- `√ρ √σ`.
+  obtain ⟨V, hV⟩ := exists_unitary_polar_factor (CFC.sqrt ρ * CFC.sqrt σ)
+  set U := (V : Matrix (Fin D) (Fin D) ℂ)
+  have hU : Uᴴ * U = 1 := mem_unitaryGroup_iff'.1 V.property
+  have hU' : U * Uᴴ = 1 := mem_unitaryGroup_iff.1 V.property
+  have hρ' : (CFC.sqrt ρ)ᴴ = CFC.sqrt ρ := (CFC.sqrt_nonneg ρ).posSemidef.isHermitian.eq
+  have hσ' : (CFC.sqrt σ)ᴴ = CFC.sqrt σ := (CFC.sqrt_nonneg σ).posSemidef.isHermitian.eq
+  have hYe : Uᴴ * CFC.sqrt ρ * CFC.sqrt σ = CFC.sqrt (CFC.sqrt σ * ρ * CFC.sqrt σ) := by
+    conv_lhs => rw [Matrix.mul_assoc, hV, ← Matrix.mul_assoc, hU, Matrix.one_mul]
+    rw [conjTranspose_mul, hρ', hσ', Matrix.mul_assoc, ← Matrix.mul_assoc (CFC.sqrt ρ),
+      CFC.sqrt_mul_sqrt_self ρ hρ.nonneg, Matrix.mul_assoc]
+  have hY : (Uᴴ * CFC.sqrt ρ * CFC.sqrt σ).PosSemidef := hYe ▸ (CFC.sqrt_nonneg _).posSemidef
+  have htr : (Uᴴ * CFC.sqrt ρ * CFC.sqrt σ).trace = (rootFidelity ρ σ : ℂ) := by
+    rw [hYe, trace_sqrt_eq_rootFidelity σ hρ, rootFidelity_comm]
+  set B := CFC.sqrt σ
+  set A := Uᴴ * CFC.sqrt ρ
+  have hBB : Bᴴ * B = σ := by rw [hσ']; exact CFC.sqrt_mul_sqrt_self σ hσ.nonneg
+  have hAA : Aᴴ * A = ρ := by
+    rw [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc, ← Matrix.mul_assoc U,
+      hU', Matrix.one_mul, hρ']
+    exact CFC.sqrt_mul_sqrt_self ρ hρ.nonneg
+  -- On the support of `σ`, `A = B M` with `M = σ^{-1/2} Y σ^{-1/2}`.
+  set R := hσ.supportInvSqrt
+  set P := hσ.supportProj
+  have hR : Rᴴ = R := hσ.supportInvSqrt_isHermitian.eq
+  have hBR : B * R = P := hσ.sqrt_mul_supportInvSqrt
+  have hBP : B * P = B := hσ.sqrt_mul_supportProj
+  have hPB : P * B = B := hσ.supportProj_mul_sqrt
+  set M := R * (A * B) * R
+  have hM : M.PosSemidef := by simpa only [hR] using hY.conjTranspose_mul_mul_same R
+  have hPM : P * M = M := by
+    simp only [M, ← Matrix.mul_assoc, P, R, hσ.supportProj_mul_supportInvSqrt]
+  have hBM : B * M = A * P := by
+    have h : A * B = B * Aᴴ := by
+      have := hY.isHermitian.eq
+      rwa [conjTranspose_mul, hσ', eq_comm] at this
+    calc B * M = B * R * (A * B) * R := by simp only [M, Matrix.mul_assoc]
+      _ = A * P := by rw [hBR, h, ← Matrix.mul_assoc, hPB, ← h, Matrix.mul_assoc, hBR]
+  have hP : P.IsHermitian := hσ.supportProj_posSemidef.isHermitian
+  clear_value M P R A B
+  -- In a common eigenbasis of `P` and `M` the columns of `A` and `B` are proportional.
+  have hMP : M * P = M := by
+    simpa only [conjTranspose_mul, hM.isHermitian.eq, hP.eq] using congrArg Matrix.conjTranspose hPM
+  obtain ⟨W, x, y, hW, hW', hPd, hMd⟩ := exists_unitary_diagonal_of_commute hP
+    hM.isHermitian (hPM.trans hMP.symm)
+  have hcol {X : Matrix (Fin D) (Fin D) ℂ} {z : Fin D → ℝ}
+      (h : X = W * diagonal (fun i ↦ (z i : ℂ)) * Wᴴ) :
+      X * W = W * diagonal (fun i ↦ (z i : ℂ)) := by
+    rw [h, Matrix.mul_assoc, hW, Matrix.mul_one]
+  have hB (a i) : (B * W) a i * x i = (B * W) a i := by
+    have h : B * W * diagonal (fun i ↦ (x i : ℂ)) = B * W := by
+      rw [Matrix.mul_assoc, ← hcol hPd, ← Matrix.mul_assoc, hBP]
+    simpa only [mul_diagonal] using congrFun (congrFun h a) i
+  have hAB (a i) : (A * W) a i * x i = (B * W) a i * y i := by
+    have h : A * W * diagonal (fun i ↦ (x i : ℂ)) = B * W * diagonal (fun i ↦ (y i : ℂ)) := by
+      rw [Matrix.mul_assoc, ← hcol hPd, Matrix.mul_assoc B, ← hcol hMd, ← Matrix.mul_assoc,
+        ← Matrix.mul_assoc, hBM]
+    simpa only [mul_diagonal] using congrFun (congrFun h a) i
+  have hy (i) : 0 ≤ y i := by
     have h := hM.conjTranspose_mul_mul_same W
-    rw [hMW] at h
-    exact_mod_cast posSemidef_diagonal_iff.mp h i
-  -- The measurement in this basis.
+    rw [Matrix.mul_assoc, hcol hMd, ← Matrix.mul_assoc, hW, Matrix.one_mul] at h
+    exact_mod_cast posSemidef_diagonal_iff.1 h i
+  -- Measure in this basis.
   let E : POVM D D :=
-    { ops := fun i ↦ W * diagonal (Pi.single i 1) * Wᴴ
-      posSemidef := fun i ↦ (posSemidef_diagonal_iff.mpr fun j ↦ by
-        by_cases h : j = i
-        · subst h; simp
-        · simp [h]).mul_mul_conjTranspose_same W
+    { ops := fun i ↦ W * single i i 1 * Wᴴ
+      posSemidef := fun i ↦ (show (single i i (1 : ℂ)).PosSemidef by
+        rw [← diagonal_single]
+        exact posSemidef_diagonal_iff.2 fun j ↦ by rw [Pi.single_apply]; split_ifs <;> simp)
+          |>.mul_mul_conjTranspose_same W
       sum_eq_one := by
-        have h1 : ∑ i : Fin D, diagonal (Pi.single i (1 : ℂ)) = 1 := by
-          ext a b
-          by_cases hab : a = b
-          · subst hab; simp [Matrix.sum_apply, Pi.single_apply]
-          · simp [Matrix.sum_apply, diagonal_apply_ne _ hab, one_apply_ne hab]
-        rw [← Finset.sum_mul, ← Finset.mul_sum, h1, Matrix.mul_one, hW'] }
-  have hout (τ : Matrix (Fin D) (Fin D) ℂ) (i : Fin D) :
-      E.outcomeProb τ i = ((Wᴴ * τ * W) i i).re := by
-    change ((W * diagonal (Pi.single i 1) * Wᴴ * τ).trace).re = _
-    rw [Matrix.mul_assoc, Matrix.mul_assoc, trace_mul_comm, Matrix.mul_assoc]
-    simp [trace, diagonal_mul, Pi.single_apply, Matrix.mul_assoc]
+        rw [← Finset.sum_mul, ← Finset.mul_sum, sum_single_one, Matrix.mul_one, hW'] }
+  have hout {C τ : Matrix (Fin D) (Fin D) ℂ} (h : Cᴴ * C = τ) (i : Fin D) :
+      E.outcomeProb τ i = ∑ a, ‖(C * W) a i‖ ^ 2 := by
+    change ((W * single i i 1 * Wᴴ * τ).trace).re = _
+    rw [Matrix.mul_assoc, Matrix.mul_assoc, trace_mul_comm, Matrix.mul_assoc, trace_single_mul,
+      ← h, show Wᴴ * (Cᴴ * C) * W = (C * W)ᴴ * (C * W) by
+        simp only [conjTranspose_mul, Matrix.mul_assoc]]
+    generalize C * W = X
+    simp only [one_smul, Matrix.mul_apply, conjTranspose_apply, Complex.re_sum]
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
+    rw [Complex.star_def, Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re]
+  have hterm (i) : √(E.outcomeProb ρ i * E.outcomeProb σ i) = y i * E.outcomeProb σ i := by
+    rw [hout hAA, hout hBB]
+    by_cases hx : x i = 1
+    · have h (a) : ‖(A * W) a i‖ ^ 2 = y i ^ 2 * ‖(B * W) a i‖ ^ 2 := by
+        have := hAB a i
+        rw [hx, Complex.ofReal_one, mul_one] at this
+        rw [this, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs, mul_comm]
+      simp only [h, ← Finset.mul_sum]
+      rw [mul_assoc, ← sq, ← mul_pow, Real.sqrt_sq (mul_nonneg (hy i) (by positivity))]
+    · have h (a) : (B * W) a i = 0 := by
+        by_contra h
+        exact hx (by exact_mod_cast (mul_eq_left₀ h).1 (hB a i))
+      simp [h]
   refine ⟨E, ?_⟩
-  -- Entrywise relations on the diagonal of the common eigenbasis.
-  have hdiag (A : Matrix (Fin D) (Fin D) ℂ) (a b : Fin D → ℝ) (i : Fin D) :
-      (diagonal (fun j ↦ (a j : ℂ)) * A * diagonal (fun j ↦ (b j : ℂ))) i i =
-        (a i : ℂ) * A i i * (b i : ℂ) := by
-    simp [diagonal_mul, mul_diagonal]
-  have hterm (i : Fin D) :
-      Real.sqrt (E.outcomeProb ρ i * E.outcomeProb σ i) = y i * E.outcomeProb σ i := by
-    have hq0 : 0 ≤ E.outcomeProb σ i := E.outcomeProb_nonneg hσ i
-    have h3 : (x i : ℂ) * x i = x i := by
-      simpa [Dx, diagonal_mul_diagonal] using congrFun (congrFun e3 i) i
-    have h3' : x i * x i = x i := by exact_mod_cast h3
-    rcases (show x i = 0 ∨ x i = 1 by
-      rcases mul_eq_zero.mp (show x i * (x i - 1) = 0 by linarith) with h | h
-      · exact Or.inl h
-      · exact Or.inr (by linarith)) with hx | hx
-    · -- On the kernel of `σ` the outcome has probability zero under `σ`.
-      have h4 := congrFun (congrFun e4 i) i
-      rw [hdiag, hx] at h4
-      have hq : E.outcomeProb σ i = 0 := by
-        rw [hout]
-        change (σ' i i).re = 0
-        rw [← h4]; simp
-      rw [hq, mul_zero, mul_zero, Real.sqrt_zero]
-    · have h1 := congrFun (congrFun e1 i) i
-      rw [hdiag, hdiag, hx] at h1
-      have hp : E.outcomeProb ρ i = y i ^ 2 * E.outcomeProb σ i := by
-        rw [hout, hout]
-        change (ρ' i i).re = y i ^ 2 * (σ' i i).re
-        rw [← Complex.re_ofReal_mul]
-        have : (ρ' i i) = ((y i ^ 2 : ℝ) : ℂ) * σ' i i := by
-          rw [Complex.ofReal_one] at h1
-          push_cast
-          linear_combination -h1
-        rw [this]
-      rw [hp, show y i ^ 2 * E.outcomeProb σ i * E.outcomeProb σ i =
-          (y i * E.outcomeProb σ i) ^ 2 by ring,
-        Real.sqrt_sq (mul_nonneg (hy0 i) hq0)]
   rw [bhattacharyya, Finset.sum_congr rfl fun i _ ↦ hterm i]
-  have h5 := congrArg Complex.re e5
-  rw [Complex.ofReal_re] at h5
-  rw [← h5, trace, Complex.re_sum]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [hout]
-  simp [Dy, diagonal_mul, σ']
+  have h : (A * B).trace = ∑ i, (y i * E.outcomeProb σ i : ℝ) := by
+    calc (A * B).trace = ((A * W) * (B * W)ᴴ).trace := by
+          rw [conjTranspose_mul, hσ', Matrix.mul_assoc A, ← Matrix.mul_assoc W, hW',
+            Matrix.one_mul]
+      _ = ∑ i, ∑ a, (A * W) a i * star ((B * W) a i) := by
+          rw [Finset.sum_comm]; rfl
+      _ = _ := by
+          push_cast
+          refine Finset.sum_congr rfl fun i _ ↦ ?_
+          rw [hout hBB, Complex.ofReal_sum, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun a _ ↦ ?_
+          calc (A * W) a i * star ((B * W) a i)
+              = (A * W) a i * x i * star ((B * W) a i) := by
+                conv_lhs => rw [← hB a i]
+                simp only [star_mul', Complex.star_def, Complex.conj_ofReal]
+                ring
+            _ = _ := by
+                rw [hAB, mul_right_comm, Complex.star_def, Complex.mul_conj', mul_comm]
+                push_cast
+                rfl
+  exact_mod_cast (h.symm.trans htr)
 
 end POVM
 
