@@ -60,11 +60,19 @@ Schmidt rank at most $k$.
 
 \begin{proof}
     \leanok
-    Form the $2\times 2$ block matrix
-    $(\begin{smallmatrix} \Id & X \\ X^\dagger & X^\dagger X \end{smallmatrix})\ge0$.
-    Apply $E\otimes\id_{2}$ (positive by $2$-positivity) and take the Schur
-    complement of the top-left identity block:
-    $E(X^\dagger X)-E(X)^\dagger E(X)\ge0$.
+    The $2\times 2$ block matrix
+    $(\begin{smallmatrix} X^\dagger X & X^\dagger \\ X & \Id \end{smallmatrix})
+        =(\begin{smallmatrix} X^\dagger \\ \Id \end{smallmatrix})
+        (\begin{smallmatrix} X & \Id \end{smallmatrix})$
+    is positive. Apply $E\otimes\id_{2}$, which is positive by $2$-positivity,
+    and conjugate the result by the column
+    $W=(\begin{smallmatrix} \Id \\ -E(X) \end{smallmatrix})$:
+    \begin{align}
+        W^\dagger
+        \begin{pmatrix} E(X^\dagger X) & E(X)^\dagger \\ E(X) & \Id \end{pmatrix}
+        W=E(X^\dagger X)-E(X)^\dagger E(X)\ge0.
+        \notag
+    \end{align}
 \end{proof}
 
 \begin{theorem}[$k$-positivity as positivity of the ampliation]

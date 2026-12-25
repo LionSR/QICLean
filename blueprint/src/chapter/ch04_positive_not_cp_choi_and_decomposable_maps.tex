@@ -1676,22 +1676,15 @@ positive.
 \begin{proof}
     \leanok
     \uses{thm:normalized_decomposable_witness_compact_convex,
-        thm:exists_isHermitian_trace_form_re,
+        thm:hermitian_trace_separation,
         lem:partial_transpose_left_trace_adjoint}
     Let $\mathcal D_1$ be the compact convex set in
     Theorem~\ref{thm:normalized_decomposable_witness_compact_convex}.
-    Since $W\notin\mathcal D_1$, strict separation gives a real-linear
-    functional $f$ and a constant $c$ such that
-    \begin{align}
-        f(W)&<c<f(D) \qquad (D\in\mathcal D_1).
-        \notag
-    \end{align}
-    Represent $f$ on Hermitian operators as $f(X)=\re\tr(XH)$, with $H$
-    Hermitian, and put $R=H-c\Id$. Since $W$ and every $D\in\mathcal D_1$
-    have trace one,
+    Since $W\notin\mathcal D_1$,
+    Theorem~\ref{thm:hermitian_trace_separation} gives a Hermitian $R$ with
     \begin{align}
         \re\tr(WR)&<0,
-        &\re\tr(DR)&\geq0 \qquad (D\in\mathcal D_1).
+        &\re\tr(DR)&>0 \qquad (D\in\mathcal D_1).
         \notag
     \end{align}
     At the endpoint $a=1$, this gives $\re\tr(PR)\geq0$ for every positive

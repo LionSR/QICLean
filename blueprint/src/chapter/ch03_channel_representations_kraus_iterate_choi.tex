@@ -4,7 +4,6 @@
 \begin{tntensors}
     \tndeclare{K}{mps, gray}
     \tndeclare{X}{matrix, yellow}
-    \tndeclare{B}{matrix, violet}
     \tndeclare{L}{matrix, violet}
     \tndeclare{R,\rho}{matrix, green}
 \end{tntensors}
@@ -178,34 +177,23 @@ product is the identity matrix.
     \leanok
     \uses{cor:kraus_iterate_eventual_choi_posdef}
     Irreducibility gives a positive-definite density matrix $\rho$ fixed by
-    $E$. Put $N=E-P_\rho$, where
-    $P_\rho(X)=\operatorname{tr}(X)\rho$, and define
-    \begin{align*}
-        Q_F(B)&=\sum_{i,k}(B^\dagger F(e_{ik})B)_{ik}.
-    \end{align*}
-    For every word length $m$,
+    $E$. Put $P_\rho(X)=\operatorname{tr}(X)\rho$ and $N=E-P_\rho$. The trivial
+    peripheral spectrum implies $N^m\to0$, while $E^m=P_\rho+N^m$ for
+    $m\geq1$, because $P_\rho N=NP_\rho=0$. So
     \begin{tnmath}
-        \[ \sum_{\sigma\in I^m}\left|\operatorname{tr}(B^\dagger K_\sigma)\right|^2
-            = \tn[trace]{ B^\dagger & K & K & \cdots & K \\ \bar B^\dagger & \bar K & \bar K & \cdots & \bar K } = \operatorname{Re}Q_{E^m}(B) . \]
+        \[ E^m = \tn{ K & K & \cdots & K \\ \bar K & \bar K & \cdots & \bar K } \longrightarrow \tn{ \rho) & ( \\ & } = P_\rho . \]
     \end{tnmath}
-    The trivial peripheral spectrum implies $\lVert N^m\rVert\to0$, while
-    $E^m=P_\rho+N^m$ for $m\geq1$, because $P_\rho N=NP_\rho=0$. Compactness of
-    the unit sphere gives a constant
-    $\delta>0$ such that
-    \begin{align*}
-        \operatorname{Re}Q_{P_\rho}(B)&\geq
-        \delta\lVert B\rVert^2,
-    \end{align*}
-    and the operator-norm estimate gives
-    \begin{align*}
-        \left|\operatorname{Re}Q_{N^m}(B)\right|&\leq
-        D^3\lVert N^m\rVert\lVert B\rVert^2.
-    \end{align*}
-    Hence, for all sufficiently large $m$, $\operatorname{Re}Q_{E^m}(B)>0$ for
-    every nonzero $B$: no nonzero functional $\operatorname{tr}(B^\dagger\,\cdot\,)$
-    annihilates $\mathcal S_m$, so $\mathcal S_m=\MN{D}$.
-    Corollary~\ref{cor:kraus_iterate_eventual_choi_posdef} gives the Choi
-    statement.
+    The Choi matrix depends linearly, hence continuously, on the map, so
+    \begin{align}
+        \tau_{E^m}&\longrightarrow\tau_{P_\rho}
+        =\tfrac1D\,\rho\otimes\Id>0.
+        \notag
+    \end{align}
+    The matrices $\tau_{E^m}$ are Hermitian, and Hermitian matrices close to a
+    positive-definite matrix are positive definite. Thus $\tau_{E^m}>0$ for
+    every sufficiently large $m$, and
+    Corollary~\ref{cor:kraus_iterate_eventual_choi_posdef} gives
+    $\mathcal S_m=\MN{D}$.
 \end{proof}
 
 \begin{theorem}[Eventual Choi positivity gives eventual vector spread]

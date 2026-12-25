@@ -14,6 +14,7 @@ of long proofs in the other directories
   transport.
 - In `Analysis`, `Algebra`, `Spectral`, `Representation` and `Probability` the proofs of 60 to 80 lines
   were read; the section on proofs of 60 to 80 lines lists them and names the exceptions.
+- In `Channel` and `Kraus` the last section lists the proofs of 60 lines or more that were read.
 - In the other directories, proofs under 80 lines are not covered systematically.
 
 A proof leaves the list when its statement changes or when a new general lemma applies to it.
@@ -213,6 +214,30 @@ A proof leaves the list when its statement changes or when a new general lemma a
   from the first by adjoints.
 - `Spectral/Filter/DensityPowerIteration`: with the phase `ā / |a|` the squared distance is `2 (1 - t)`
   for the overlap `t`, so no minimization over phases is needed.
+- `Channel/Dilation/OrderedCP`: the contraction in `Aᴴ A ≤ Bᴴ B ⇒ A = C B` is `C = A R Bᴴ` with `R` the
+  inverse of `Bᴴ B` on its support; no unitary completion is needed.
+- `Channel/POVM/QuantumSteering`: the POVM comes from this factorization applied to the stacked square
+  roots of the summands, and the instrument from the POVM.
+- `Channel/POVM/FuchsCaves`: the measurement is read off from a common eigenbasis in which the columns
+  of `Uᴴ √ρ` and `√σ` are proportional.
+- `Channel/Positive/BreuerHallMap`: the matrix with columns `v` and `w` has a diagonal Gram matrix, so
+  `v vᴴ + w wᴴ ≤ ‖v‖²` follows from the bound on the Gram matrix.
+- `Channel/Entanglement/EntanglementWitness` and `PPTIndecomposable`: the separation of a matrix from a
+  compact convex set of trace-one matrices is one theorem, `exists_isHermitian_trace_separation`.
+- `Channel/Schwarz/TwoPositive`: the Kadison–Schwarz inequality is the congruence of the amplified block
+  matrix by the column `(1, -E X)`.
+- `Channel/Irreducible/CollatzWielandt`: the improved feasible value comes from
+  `exists_critical_scalar`, applied to the two positive definite matrices of the growth theorem.
+- `Channel/FixedPoint/Algebra/ConditionalExpectation`: the Choi matrix of `X ↦ tr(σ X) / tr σ` is a
+  multiple of `1 ⊗ σᵀ`.
+- `Channel/Measurement/NoInformationWithoutDisturbance`: `sum_convex_measurement_le` uses a supporting
+  line of `f` at `tr (Pᵢ ρ)` in the functional calculus, without an eigenbasis.
+- `Channel/Distance/DiamondNormTensor`: the lower bound takes the two suprema one after the other through
+  `superopTraceNorm_smul`, without cases on vanishing norms.
+- `Kraus/Transfer`: `L = ∑ Aᵢᴴ Aᵢ` in the rank-one form is read off from traces.
+- `Kraus/Wielandt/Primitivity/VectorSpreadToPrimitive`: the Choi matrices of the powers converge to a
+  positive definite matrix, and positive definiteness is an open condition on Hermitian matrices.
+- `Kraus/Wielandt/SpanGrowth/VectorToMatrixSpan`: a word is padded with the letter of the eigenvector.
 
 ## Long proofs that stay, with the reason
 
@@ -909,3 +934,19 @@ Not read in this pass:
 - `Probability/Concentration/MatrixBernstein`
 - `Probability/Concentration/MatrixCumulantSubadditivity`
 - `Probability/Sampling/ViableSubspaceSampleOrFull`
+
+## Proofs of 60 lines or more in `Channel` and `Kraus`
+
+Read without a shorter argument.
+
+- `Channel/Entanglement/DecomposableWitness`:
+  `isDecomposablePositiveMap_iff_choiMatrix_traceAdjointMap_isDecomposableWitness`
+- `Channel/Entanglement/OperatorSchmidtRankTwo`: `exists_generators_of_finrank_le_two`
+- `Channel/Entanglement/Superactivation`:
+  `klcWitnessCopies_nonDecomposable_and_exists_ppt_entangled_superactivation`
+- `Channel/ChoiTypeMap/HaBlockTranspose`: `haBlockTransposeDecomposition_apply`
+- `Channel/OperatorMean/EnergyBlock`: `norm_sq_errorVec_le`
+- `Channel/OperatorMean/ErrorFourier`: `nsq_conj_sub_le`
+- `Channel/OperatorMean/NormDerivative`: `hasDerivAt_neg_log_filteredNormSq_of_hasDerivAt`
+- `Channel/Positive/ClassicalChernoffConverse`: `exists_min_iid_ge_exp`
+- `Channel/Wigner/PureStatePreserver`: `exists_unitary_conj_or_transpose_of_map_pureStateMatrix`
