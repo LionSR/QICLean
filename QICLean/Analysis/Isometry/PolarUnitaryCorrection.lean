@@ -254,11 +254,6 @@ section SameSpace
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 local notation "L" => toEuclideanCLM (n := ι) (𝕜 := ℂ)
 
-/-- The Euclidean operator of a conjugate transpose is the adjoint operator. -/
-private theorem toEuclideanCLM_conjTranspose (A : Matrix ι ι ℂ) :
-    L Aᴴ = ContinuousLinearMap.adjoint (L A) := by
-  rw [← star_eq_conjTranspose, map_star, ContinuousLinearMap.star_eq_adjoint]
-
 /-- **`eq:amplification-direct-error`.** For unit vectors `φ, η`, an adjoint error
 `‖R'ᴴ η - φ‖ ≤ a` and a direct bound `‖R' φ‖ ≤ 1 + b` give
 `‖R' φ - η‖² ≤ 2a + 2b + b²`. The real overlap `Re ⟨η, R' φ⟩` is at least `1 - a`.
@@ -269,7 +264,7 @@ theorem norm_sub_sq_le_of_adjoint_error (R : Matrix ι ι ℂ)
     ‖L R φ - η‖ ^ 2 ≤ 2 * a + 2 * b + b ^ 2 := by
   have hinner : RCLike.re (inner ℂ (L R φ) η) =
       RCLike.re (inner ℂ φ φ) + RCLike.re (inner ℂ φ (L Rᴴ η - φ)) := by
-    rw [toEuclideanCLM_conjTranspose, inner_sub_right,
+    rw [← star_eq_conjTranspose, map_star, ContinuousLinearMap.star_eq_adjoint, inner_sub_right,
       ContinuousLinearMap.adjoint_inner_right, map_sub]
     ring
   have hφφ : RCLike.re (inner ℂ φ φ) = 1 := by
