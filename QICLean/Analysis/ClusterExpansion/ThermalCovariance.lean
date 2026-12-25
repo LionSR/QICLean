@@ -18,23 +18,26 @@ import QICLean.Analysis.Norm.KroneckerOperatorNorm
 /-!
 # The cluster expansion of thermal correlations
 
-Let `y_k`, `k ∈ κ`, be positive semidefinite matrices with `‖y_k‖ ≤ c`, and write
+Let `y_k`, `k ∈ κ`, be Hermitian matrices with `‖y_k‖ ≤ c` and `y_k ≥ -m`, `m ≥ 0`, and write
 `Y_S = ∑_{k ∈ S} y_k` for a set `S` of terms. For matrices `A`, `B` and `p + q = 1`, the function
 
 `g(S) = Tr(A e^{pY_S} B e^{qY_S}) Tr e^{Y_S} - Tr(A e^{Y_S}) Tr(B e^{Y_S})`
 
 is `(Tr e^{Y_S})²` times the generalized covariance of `A` and `B` in the state proportional to
 `e^{Y_S}`. It is half the trace `Tr(Â e^{pŶ_S} B̂ e^{qŶ_S})` on two copies of the system, with
-`Â = A ⊗ 1 - 1 ⊗ A` and `Ŷ_S = Y_S ⊗ 1 + 1 ⊗ Y_S`. Hence its part at a cluster `C` is at most
-`2 ‖A‖ ‖B‖ (e^{2c} - 1)^{|C|} (Tr e^Y)²`, and if `g` vanishes on the sets of terms that do not
-connect `A` with `B`, the inclusion and exclusion over the connecting clusters bounds it.
+`Â = A ⊗ 1 - 1 ⊗ A` and `Ŷ_S = Y_S ⊗ 1 + 1 ⊗ Y_S`. Hence its part at a cluster `C` with boundary
+`∂C` is at most `2 ‖A‖ ‖B‖ (e^{2c} - 1)^{|C|} e^{2m |C ∪ ∂C|} (Tr e^Y)²`, and if `g`
+vanishes on the sets of terms that do not connect `A` with `B`, the inclusion and exclusion over the
+connecting clusters bounds it.
 
-The terms being positive, `Tr e^{Y_S} ≤ Tr e^Y` for every set `S`, so switching off the boundary
-of a cluster costs nothing. A Hamiltonian with terms of norm at most `J` has this form after a
-multiple of the identity is added to each term, with `c = 2 |β| J`.
+Switching off the terms of a cluster and of its boundary costs a factor `e^m` for each term, where
+`y_k ≥ -m`. For positive terms the boundary costs nothing. The terms `-β h_k` of a Hamiltonian with
+`‖h_k‖ ≤ J` have `m = c = |β| J`; after `|β| J` times the identity is added to each of them,
+`m = 0` and `c = 2 |β| J`.
 
 ## Main results
 
+* `ClusterExpansion.re_trace_exp_sum_le`: the cost of removing terms.
 * `ClusterExpansion.norm_setPart_trace_mul_exp_mul_exp_le`: the part at one cluster of
   `Tr(O₁ e^{pY_S} O₂ e^{qY_S})`.
 * `ClusterExpansion.norm_thermalCovarianceNumerator_le`: the bound by the connecting clusters.
@@ -54,17 +57,39 @@ namespace ClusterExpansion
 
 variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 
-/-- **One cluster between two thermal factors.** For positive semidefinite terms `y_k` with
+/-- **Removing terms bounded below.** For Hermitian terms `y_k ≥ -m`, removing the terms outside
+`S` costs at most a factor `e^m` for each:
+`Tr e^{Y_S} ≤ e^{m |Sᶜ|} Tr e^Y`. -/
+theorem re_trace_exp_sum_le {y : κ → Matrix ι ι ℂ} (hherm : ∀ k, (y k).IsHermitian) {m : ℝ}
+    (hy : ∀ k, 0 ≤ y k + m • 1) (S : Finset κ) :
+    (NormedSpace.exp (∑ k ∈ S, y k)).trace.re ≤
+      Real.exp (m * #Sᶜ) * (NormedSpace.exp (∑ k, y k)).trace.re := by
+  have hsum : ∀ S : Finset κ, (∑ k ∈ S, y k).IsHermitian := fun S ↦
+    (isSelfAdjoint_sum S fun k _ ↦ (hherm k).isSelfAdjoint).isHermitian
+  set t : ℝ := m * #Sᶜ
+  have hle : ∑ k ∈ S, y k ≤ ∑ k, y k + t • 1 := by
+    have h : 0 ≤ ∑ k ∈ Sᶜ, (y k + m • 1) := sum_nonneg fun k _ ↦ hy k
+    rw [sum_add_distrib, sum_const, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, mul_comm] at h
+    rw [← sum_add_sum_compl S y, add_assoc]
+    exact le_add_of_nonneg_right h
+  have ht : (t • (1 : Matrix ι ι ℂ)).IsHermitian :=
+    Matrix.isHermitian_one.smul (IsSelfAdjoint.all t)
+  refine ((hsum S).re_trace_exp_le ((hsum univ).add ht) hle).trans_eq ?_
+  rw [exp_add_smul_one, trace_smul, Complex.real_smul, Complex.re_ofReal_mul]
+
+/-- **One cluster between two thermal factors.** For Hermitian terms `y_k ≥ -m` with
 `‖y_k‖ ≤ c`, `p, q ≥ 0` with `p + q = 1`, and disjoint `B`, `C`, the part at `C` with boundary `B`
-of `S ↦ Tr(O₁ e^{pY_S} O₂ e^{qY_S})` is at most `‖O₁‖ ‖O₂‖ Tr e^Y (e^c - 1)^{|C|}`. The boundary
-does not enter, since `Tr e^{Y_S} ≤ Tr e^Y`. -/
-theorem norm_setPart_trace_mul_exp_mul_exp_le {y : κ → Matrix ι ι ℂ} (hy : ∀ k, 0 ≤ y k) {c : ℝ}
+of `S ↦ Tr(O₁ e^{pY_S} O₂ e^{qY_S})` is at most
+`‖O₁‖ ‖O₂‖ Tr e^Y (e^c - 1)^{|C|} e^{m |B ∪ C|}`. For positive semidefinite terms, `m = 0` and the
+boundary does not enter. -/
+theorem norm_setPart_trace_mul_exp_mul_exp_le {y : κ → Matrix ι ι ℂ}
+    (hherm : ∀ k, (y k).IsHermitian) {m : ℝ} (hy : ∀ k, 0 ≤ y k + m • 1) {c : ℝ}
     (hc : ∀ k, ‖y k‖ ≤ c) {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) (hpq : p + q = 1)
     (O₁ O₂ : Matrix ι ι ℂ) {B C : Finset κ} (hBC : Disjoint B C) :
     ‖setPart (fun S ↦ (O₁ * NormedSpace.exp (p • ∑ k ∈ S, y k) *
         (O₂ * NormedSpace.exp (q • ∑ k ∈ S, y k))).trace) B C‖ ≤
-      ‖O₁‖ * ‖O₂‖ * (NormedSpace.exp (∑ k, y k)).trace.re * (Real.exp c - 1) ^ #C := by
-  have hherm : ∀ k, (y k).IsHermitian := fun k ↦ (Matrix.nonneg_iff_posSemidef.mp (hy k)).1
+      ‖O₁‖ * ‖O₂‖ * (NormedSpace.exp (∑ k, y k)).trace.re *
+        ((Real.exp c - 1) ^ #C * Real.exp (m * #(B ∪ C))) := by
   have hsum : ∀ S : Finset κ, (∑ k ∈ S, y k).IsHermitian := fun S ↦
     (isSelfAdjoint_sum S fun k _ ↦ (hherm k).isSelfAdjoint).isHermitian
   have hYR := hsum (B ∪ C)ᶜ
@@ -95,9 +120,8 @@ theorem norm_setPart_trace_mul_exp_mul_exp_le {y : κ → Matrix ι ι ℂ} (hy 
       ← Int.cast_smul_eq_zsmul ℂ]
     push_cast
     rfl
-  have hle : ∑ k ∈ (B ∪ C)ᶜ, y k ≤ ∑ k, y k :=
-    sum_le_sum_of_subset_of_nonneg (subset_univ _) fun k _ _ ↦ hy k
-  have hmono := hYR.re_trace_exp_le (hsum univ) hle
+  have hmono := re_trace_exp_sum_le hherm hy (B ∪ C)ᶜ
+  rw [compl_compl] at hmono
   have hprod : ∏ i ∈ C, (Real.exp ‖-y i‖ - 1) ≤ (Real.exp c - 1) ^ #C := by
     rw [← prod_const]
     exact prod_le_prod₀ (fun i _ ↦ sub_nonneg.2 (Real.one_le_exp (norm_nonneg _)))
@@ -108,7 +132,8 @@ theorem norm_setPart_trace_mul_exp_mul_exp_le {y : κ → Matrix ι ι ℂ} (hy 
   refine (norm_trace_sum_powerset_mul_exp_mul_mul_exp_le C hYR.neg (fun i ↦ -y i)
     (fun i _ ↦ (hherm i).neg) hp hq hpq O₁ O₂).trans ?_
   rw [neg_neg]
-  calc _ ≤ ‖O₁‖ * ‖O₂‖ * (Real.exp c - 1) ^ #C * (NormedSpace.exp (∑ k, y k)).trace.re := by
+  calc _ ≤ ‖O₁‖ * ‖O₂‖ * (Real.exp c - 1) ^ #C *
+          (Real.exp (m * #(B ∪ C)) * (NormedSpace.exp (∑ k, y k)).trace.re) := by
         have := hYR.re_trace_exp_nonneg
         have := h0.trans hprod
         gcongr
@@ -165,45 +190,89 @@ theorem trace_doubled_eq (y : κ → Matrix ι ι ℂ) {p q : ℝ} (hpq : p + q 
     trace_kronecker, h1, h2, hPQ]
   ring
 
-/-- **Decay of thermal correlations by the connecting clusters.** Let `y_k` be positive
-semidefinite with `‖y_k‖ ≤ c`, let `p, q ≥ 0` with `p + q = 1`, and let largeness of a set of terms
+omit [Fintype κ] [DecidableEq κ] in
+private theorem norm_kronecker_one_le (M : Matrix ι ι ℂ) :
+    ‖M ⊗ₖ (1 : Matrix ι ι ℂ)‖ ≤ ‖M‖ ∧ ‖(1 : Matrix ι ι ℂ) ⊗ₖ M‖ ≤ ‖M‖ := by
+  have h1 : ‖(1 : Matrix ι ι ℂ)‖ ≤ 1 := (IsStarProjection.one _).norm_le
+  rw [l2_opNorm_kronecker, l2_opNorm_kronecker]
+  exact ⟨mul_le_of_le_one_right (norm_nonneg _) h1, mul_le_of_le_one_left (norm_nonneg _) h1⟩
+
+/-- `‖M ⊗ 1 - 1 ⊗ M‖ ≤ 2 ‖M‖`. -/
+theorem norm_kronecker_one_sub_le (M : Matrix ι ι ℂ) :
+    ‖M ⊗ₖ (1 : Matrix ι ι ℂ) - (1 : Matrix ι ι ℂ) ⊗ₖ M‖ ≤ 2 * ‖M‖ :=
+  (norm_sub_le _ _).trans (by linarith [(norm_kronecker_one_le M).1, (norm_kronecker_one_le M).2])
+
+/-- `‖M ⊗ 1 + 1 ⊗ M‖ ≤ 2 ‖M‖`. -/
+theorem norm_doubled_le (M : Matrix ι ι ℂ) :
+    ‖M ⊗ₖ (1 : Matrix ι ι ℂ) + (1 : Matrix ι ι ℂ) ⊗ₖ M‖ ≤ 2 * ‖M‖ :=
+  (norm_add_le _ _).trans (by linarith [(norm_kronecker_one_le M).1, (norm_kronecker_one_le M).2])
+
+omit [Fintype ι] in
+theorem isHermitian_doubled {M : Matrix ι ι ℂ} (hM : M.IsHermitian) :
+    (M ⊗ₖ (1 : Matrix ι ι ℂ) + (1 : Matrix ι ι ℂ) ⊗ₖ M).IsHermitian := by
+  simp only [IsHermitian, conjTranspose_add, conjTranspose_kronecker, conjTranspose_one, hM.eq]
+
+omit [DecidableEq κ] in
+/-- On two copies of the system the trace of the exponential is `(Tr e^Y)²`. -/
+theorem trace_re_exp_sum_doubled {y : κ → Matrix ι ι ℂ} (hherm : ∀ k, (y k).IsHermitian) :
+    (NormedSpace.exp (∑ k, (y k ⊗ₖ (1 : Matrix ι ι ℂ) + (1 : Matrix ι ι ℂ) ⊗ₖ y k))).trace.re =
+      (NormedSpace.exp (∑ k, y k)).trace.re ^ 2 := by
+  have hY : (∑ k, y k).IsHermitian := isSelfAdjoint_sum _ fun k _ ↦ (hherm k).isSelfAdjoint
+  have him : (NormedSpace.exp (∑ k, y k)).trace.im = 0 := by
+    have h := congrArg trace hY.exp.eq
+    rw [trace_conjTranspose] at h
+    exact Complex.conj_eq_iff_im.mp h
+  rw [sum_doubled, exp_kronecker_sum, trace_kronecker, Complex.mul_re, him]
+  ring
+
+/-- **The weight of a family of clusters.** The terms in or next to the clusters of an admissible
+family are counted at most once for each cluster, so `w^{|C|} e^{m |C ∪ ∂C|}` for the union of the
+family is at most the product over the family. -/
+theorem prod_weight_le (G : SimpleGraph κ) [DecidableRel G.Adj] {w m : ℝ}
+    (hw : 0 ≤ w) (hm : 0 ≤ m) {U : Finset (Finset κ)} (hU : IsAdmissible G U)
+    (hconn : ∀ C ∈ U, (G.induce (C : Set κ)).Connected) :
+    w ^ #(U.biUnion id) * Real.exp (m * #(U.biUnion (boundary G) ∪ U.biUnion id)) ≤
+      ∏ C ∈ U, w ^ #C * Real.exp (m * #(C ∪ boundary G C)) := by
+  rw [prod_mul_distrib, prod_pow_eq_pow_sum, card_biUnion_of_admissible G hU hconn,
+    ← Real.exp_sum, ← mul_sum]
+  gcongr
+  have h : U.biUnion (boundary G) ∪ U.biUnion id = U.biUnion fun C ↦ C ∪ boundary G C := by
+    ext k
+    simp only [mem_union, mem_biUnion, id_eq]
+    grind
+  rw [h]
+  exact_mod_cast card_biUnion_le
+
+/-- **Decay of thermal correlations by the connecting clusters.** Let `y_k ≥ -m`, `m ≥ 0`, be
+Hermitian with `‖y_k‖ ≤ c`, let `p, q ≥ 0` with `p + q = 1`, and let largeness of a set of terms
 pass to larger sets. If `thermalCovarianceNumerator` vanishes on every set of terms without a large
 cluster, then on the set of all terms it is at most
-`2 ‖A‖ ‖B‖ (Tr e^Y)² (exp(∑_C (e^{2c} - 1)^{|C|}) - 1)`, with `C` over the large connected sets. -/
+`2 ‖A‖ ‖B‖ (Tr e^Y)² (exp(∑_C (e^{2c} - 1)^{|C|} e^{2m |C ∪ ∂C|}) - 1)`, with `C` over the large
+connected sets and `∂C` the set of terms outside `C` adjacent to `C`. -/
 theorem norm_thermalCovarianceNumerator_le (G : SimpleGraph κ) [DecidableRel G.Adj]
     {large : Finset κ → Prop} (hlarge : ∀ C C', C ⊆ C' → large C → large C')
-    {y : κ → Matrix ι ι ℂ} (hy : ∀ k, 0 ≤ y k) {c : ℝ} (hc0 : 0 ≤ c) (hc : ∀ k, ‖y k‖ ≤ c)
+    {y : κ → Matrix ι ι ℂ} (hherm : ∀ k, (y k).IsHermitian) {m : ℝ} (hm : 0 ≤ m)
+    (hy : ∀ k, 0 ≤ y k + m • 1) {c : ℝ} (hc0 : 0 ≤ c) (hc : ∀ k, ‖y k‖ ≤ c)
     {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) (hpq : p + q = 1) (A B : Matrix ι ι ℂ)
     (hvan : ∀ D, NoLargeCluster G large D → thermalCovarianceNumerator y p q A B D = 0) :
     ‖thermalCovarianceNumerator y p q A B univ‖ ≤
       2 * ‖A‖ * ‖B‖ * (NormedSpace.exp (∑ k, y k)).trace.re ^ 2 *
-        (Real.exp (∑ C ∈ largeConnected G large, (Real.exp (2 * c) - 1) ^ #C) - 1) := by
-  have h2 : ∀ M : Matrix ι ι ℂ, ‖M ⊗ₖ (1 : Matrix ι ι ℂ)‖ ≤ ‖M‖ ∧
-      ‖(1 : Matrix ι ι ℂ) ⊗ₖ M‖ ≤ ‖M‖ := fun M ↦ by
-    have h1 : ‖(1 : Matrix ι ι ℂ)‖ ≤ 1 := (IsStarProjection.one _).norm_le
-    rw [l2_opNorm_kronecker, l2_opNorm_kronecker]
-    exact ⟨mul_le_of_le_one_right (norm_nonneg _) h1, mul_le_of_le_one_left (norm_nonneg _) h1⟩
-  have hdiff : ∀ M : Matrix ι ι ℂ,
-      ‖M ⊗ₖ (1 : Matrix ι ι ℂ) - (1 : Matrix ι ι ℂ) ⊗ₖ M‖ ≤ 2 * ‖M‖ := fun M ↦
-    (norm_sub_le _ _).trans (by linarith [(h2 M).1, (h2 M).2])
+        (Real.exp (∑ C ∈ largeConnected G large,
+          (Real.exp (2 * c) - 1) ^ #C * Real.exp (2 * m * #(C ∪ boundary G C))) - 1) := by
   let z : κ → Matrix (ι × ι) (ι × ι) ℂ := fun k ↦
     y k ⊗ₖ (1 : Matrix ι ι ℂ) + (1 : Matrix ι ι ℂ) ⊗ₖ y k
-  have hz : ∀ k, 0 ≤ z k := fun k ↦ by
+  have hzh : ∀ k, (z k).IsHermitian := fun k ↦ isHermitian_doubled (hherm k)
+  have hz : ∀ k, 0 ≤ z k + (2 * m) • 1 := fun k ↦ by
     have := Matrix.nonneg_iff_posSemidef.mp (hy k)
-    exact add_nonneg (this.kronecker PosSemidef.one).nonneg (PosSemidef.one.kronecker this).nonneg
+    have h := add_nonneg (this.kronecker PosSemidef.one).nonneg
+      (PosSemidef.one.kronecker this).nonneg
+    convert h using 1
+    simp only [z, add_kronecker, kronecker_add, smul_kronecker, kronecker_smul, one_kronecker_one,
+      two_mul, add_smul]
+    abel
   have hzc : ∀ k, ‖z k‖ ≤ 2 * c := fun k ↦
-    (norm_add_le _ _).trans (by linarith [(h2 (y k)).1, (h2 (y k)).2, hc k])
+    (norm_doubled_le (y k)).trans (by linarith [hc k])
   have hw : 0 ≤ Real.exp (2 * c) - 1 := sub_nonneg.2 (Real.one_le_exp (by positivity))
-  -- The trace of the exponential of the doubled terms.
-  have hY : (∑ k, y k).IsHermitian :=
-    (isSelfAdjoint_sum _ fun k _ ↦ (Matrix.nonneg_iff_posSemidef.mp (hy k)).1.isSelfAdjoint)
-  have hZ : (NormedSpace.exp (∑ k, z k)).trace.re = (NormedSpace.exp (∑ k, y k)).trace.re ^ 2 := by
-    have him : (NormedSpace.exp (∑ k, y k)).trace.im = 0 := by
-      have h := congrArg trace hY.exp.eq
-      rw [trace_conjTranspose] at h
-      exact Complex.conj_eq_iff_im.mp h
-    rw [sum_doubled, exp_kronecker_sum, trace_kronecker, Complex.mul_re, him]
-    ring
   have hg := norm_le_exp_sum_largeConnected_sub_one G hlarge
     (g := fun S ↦ ((A ⊗ₖ (1 : Matrix ι ι ℂ) - (1 : Matrix ι ι ℂ) ⊗ₖ A) *
         NormedSpace.exp (p • ∑ k ∈ S, z k) *
@@ -211,11 +280,15 @@ theorem norm_thermalCovarianceNumerator_le (G : SimpleGraph κ) [DecidableRel G.
         NormedSpace.exp (q • ∑ k ∈ S, z k))).trace)
     (fun D hD ↦ by rw [trace_doubled_eq y hpq, hvan D hD, mul_zero])
     (K := 2 * ‖A‖ * (2 * ‖B‖) * (NormedSpace.exp (∑ k, y k)).trace.re ^ 2)
-    (by positivity) hw fun B' C hBC ↦ by
-      refine (norm_setPart_trace_mul_exp_mul_exp_le hz hzc hp hq hpq _ _ hBC).trans ?_
-      rw [hZ]
+    (by positivity) (f := fun C ↦
+      (Real.exp (2 * c) - 1) ^ #C * Real.exp (2 * m * #(C ∪ boundary G C)))
+    (fun C ↦ by positivity) fun U hU hadm ↦ by
+      refine (norm_setPart_trace_mul_exp_mul_exp_le hzh hz hzc hp hq hpq _ _ hadm).trans ?_
+      rw [trace_re_exp_sum_doubled hherm]
       gcongr
-      exacts [hdiff A, hdiff B]
+      exacts [norm_kronecker_one_sub_le A, norm_kronecker_one_sub_le B,
+        prod_weight_le G hw (by positivity) hadm fun C hC ↦
+        ((mem_largeConnected G).1 (hU hC)).1]
   rw [trace_doubled_eq y hpq, norm_mul, Complex.norm_ofNat] at hg
   linarith
 

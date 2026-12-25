@@ -38,7 +38,7 @@ A proof leaves the list when its statement changes or when a new general lemma a
   lemma, and the two sums over the matching are one identity.
 - `ManyBody/Hamiltonian/DisjointRegionalGround`: the ground energy bounds of the full and of the
   truncated Hamiltonian are one statement about clipped sums.
-- `ManyBody/Dynamics/CutPropagatorDecay` and `ManyBody/Hamiltonian/SpectralFlow/RapidDecayLocality`:
+- `ManyBody/Dynamics/CutPropagatorDecay` and `ManyBody/Hamiltonian/SpectralFlow/PowerDecayLocality`:
   the volume bound for a neighbourhood is a lemma, and the double sum over a neighbourhood and its
   complement uses the existing estimate. The rest of both proofs stays as it is, see below.
 - `ManyBody/Hamiltonian/Martingale/NachtergaeleLowerEndpoint`: the kernels and the sum of the local
@@ -74,6 +74,10 @@ A proof leaves the list when its statement changes or when a new general lemma a
   `Circuit/Party/Source/LocalPartCoarsen`: known norms and trace identities replace computations, and
   a repeated identification of systems is stated once.
 
+- `ManyBody/Dynamics/SiteWeights`: the weight of a pair of sites is a definition, with one lemma for
+  its sum over the sites and one for the bound at each distance.
+- `ManyBody/Dynamics/PowerDecay`: the comparison of the rounded radii at a power of two is a lemma on
+  integers.
 - `ManyBody/Hamiltonian/Martingale/AbstractCriterion`: the norm lower bound follows from positivity
   of `H` at `H w - γ w` and from the hypothesis at `w`, without the spectral theorem.
 - `ManyBody/Entropy/AGSPRegionalEntropy`: `Real.sum_min_one_mul_pow_le` splits the sum at one index
@@ -106,7 +110,18 @@ A proof leaves the list when its statement changes or when a new general lemma a
   the system, and the cases of radius zero and of scale zero are separate because topological order
   is assumed only at distances at least one. The two steps that hold for general operators, the
   bound on a larger ball and the telescoping sum, are already lemmas.
-- `exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay`: three errors of different nature (the
+- `exists_siteWeight` (`Dynamics/SiteWeights`): the weight, its sum and the threshold for the time
+  are lemmas; what remains is the choice of the constants and one use of the bound at a distance.
+- `exists_norm_filtered_sitePart_sub_le` (`Stability/Transformation`) and
+  `exists_gap_of_quasilocal_transformation` (`Stability/GapOfTransformation`): the rates and the
+  constants are fixed before the system, and the rest applies existing lemmas in turn.
+- `exists_real_norm_mul_regionGroundProjection_le` (`Stability/BlockDecomposition`): one chain from
+  the ground space of the whole system to those of the balls; the two estimates that use the
+  topological order are already lemmas.
+- `exists_norm_propagator_sub_regionExpectation_le_of_tail` (`Dynamics/TailPropagation`): the removed
+  terms and the localization of the remaining evolution are already lemmas, and the rest verifies
+  their hypotheses.
+- `exists_norm_heisenbergAverage_sub_le_of_tail`: three errors of different nature (the
   removed terms, short times, long times) are each used once.
 - `exists_norm_propagator_sub_cut_le`: the crossing terms near and far from the boundary need
   different estimates, and the general localization is already a lemma.
@@ -224,7 +239,7 @@ A proof leaves the list when its statement changes or when a new general lemma a
 - `Martingale/NachtergaeleLowerEndpoint`: `not_unrestrictedNachtergaeleEstimate`
 - `NegativeFrequency`: `norm_commutator_gaussianNegativeFrequencyOperator_le`
 - `PatchClustering`: `exists_shifted_filter`, `norm_patch_entry_le`
-- `SpectralFlow/RapidDecayLocality`: `exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay`
+- `SpectralFlow/PowerDecayLocality`: `exists_norm_heisenbergAverage_sub_le_of_tail`
 - `Stability/BlockDecomposition`: `exists_local_block_decomposition`
 - `Stability/CommutingPauli`: `exists_compression_eq_smul_of_pauli`
 - `Stability/Continuity`: `exists_gap_of_transformation`
