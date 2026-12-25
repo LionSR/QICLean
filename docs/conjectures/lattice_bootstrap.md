@@ -217,10 +217,33 @@ volume.
     when the functional annihilates the derivatives along one-parameter subgroups covering the
     group, as `exp` gives for `U(N)` and `SU(N)`)
     (`QICLean/Analysis/Topology/HaarInvariantFunctional.lean`).
-* Not yet formalized, for the finite lattice:
-  * the space of polynomial functions in `U_ij`, `conj U_ij` of bounded degree, its stability
-    under translations, and the derivation `X̂` with `d/dt f(U e^{tX}) = (X̂ f)(U e^{tX})`;
-  * the assembly with the Schwinger–Dyson lemmas, one edge and then a finite edge set.
+  * The full weight `ω' f = ∑ₖ (-1)^k/k! ω(f S^k)`: it converges, vanishes on derivatives
+    (`SchwingerDyson.weight_derivation`), and inverts, `ω f = ∑ₖ ω'(f S^k)/k!`
+    (`SchwingerDyson.eq_tsum_weight`) (`QICLean/Analysis/Norm/SchwingerDysonRate.lean`).
+  * Polynomial functions in the matrix coefficients of a representation and their conjugates,
+    of bounded degree (finite-dimensional) and in all, with the derivative along a
+    one-parameter subgroup as a derivation (`MatrixCoefficient.derivation`,
+    `QICLean/Analysis/Calculus/MatrixCoefficientDerivation.lean`).
+  * **One link, any compact group:** `SchwingerDyson.eq_gibbs`
+    (`QICLean/Analysis/Norm/SchwingerDysonGibbs.lean`). A linear functional `ω`, `ω 1 = 1`, on
+    the polynomial functions of a continuous representation of a compact group, bounded by a
+    nonnegative submultiplicative `ν`, satisfying `ω(Dg + g DS) = 0` for the derivatives along
+    one-parameter subgroups that generate the group, satisfies `∫ e^S ≠ 0` and
+    `ω f = ∫ f e^S / ∫ e^S`.
+  * **Finite lattice, `U(N)` links:** `SchwingerDyson.eq_gibbs_unitaryLattice`
+    (`QICLean/Probability/Haar/SchwingerDysonLattice.lean`). The configuration space is
+    `E → U(N)` with the product of Haar measures. The links are one block-diagonal
+    representation, and the variations `U_e ↦ U_e e^{εX}` for every link `e` and
+    skew-Hermitian `X` give the derivations. Standard axioms only.
+* Not yet formalized:
+  * `SU(N)` links: this needs the compact-group and Haar instances for `SU(N)`; the exp-onto
+    lemma `Matrix.exists_skewHermitian_trace_zero_exp_eq` is in place.
+  * The gauge-averaged hierarchy: functionals on Wilson loops only.
+  * The rate at finite level `K` as one statement for the lattice. The ingredient
+    `SchwingerDyson.norm_truncatedWeight_derivation_le` is proved.
+  * The boundedness hypothesis is abstract (a submultiplicative `ν` with `‖ω a‖ ≤ ν a`). For
+    the bootstrap, `ν` is the ℓ¹ norm of the coefficients in a basis of loop products, and
+    `|ω(loop)| ≤ 1` gives `‖ω a‖ ≤ ν a`. The bound is not uniform in the volume.
 * For infinite lattices, steps 4–5 of the first proof would need an Archimedean representation
   theorem and the uniqueness of left-invariant distributions. Neither is in Mathlib; this part
   stays on paper.
