@@ -28,7 +28,7 @@ rapid decay in `R`.
 * `ManyBody.exists_hasDecayBound_graphBall_pow` — rapid decay gives every power.
 * `ManyBody.exists_hasDecayBound_graphBall_truncated` — the terms of radius at most `R`.
 * `ManyBody.exists_sum_graphBall_tail_le` — the terms of radius above `R` at one site.
-* `ManyBody.IsUniformlyLocal.exists_hasDecayBound` — a uniformly local interaction.
+* `ManyBody.IsUniformlyLocal.hasDecayBound` — a uniformly local interaction.
 -/
 
 public section

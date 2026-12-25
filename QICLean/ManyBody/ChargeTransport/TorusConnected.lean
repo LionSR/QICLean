@@ -23,7 +23,6 @@ transported by the terms inside the two strips, up to errors of rapid decay in t
 
 ## Main results
 
-* `ManyBody.IsUniformlyLocal.hasDecayBound` — an interaction of finite range has a decay bound.
 * `ManyBody.exists_hasRapidDecay_regionTransport` — the locality of the evolution and the
   decomposition of the transported charge.
 
@@ -45,33 +44,6 @@ section Decay
 variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
   [∀ v, DecidableEq (X v)] {κ : Type*} [Fintype κ] {T : κ → Finset V} {Ψ : Interaction X T}
   {G : SimpleGraph V}
-
-/-- An interaction of finite range satisfies a decay bound for every stretched-exponential decay
-function, with a strength that depends only on its constants. -/
-theorem IsUniformlyLocal.hasDecayBound {R vR : ℕ} {b₀ Kg : ℝ} {kg : ℕ}
-    (hΨ : IsUniformlyLocal G Ψ R vR b₀ Kg kg) (k : ℕ) :
-    HasDecayBound G T (fun i ↦ ‖Ψ.term i‖) (stretchedDecayFunction 1 1 k)
-      (|b₀| * (Real.exp R * ((R : ℝ) + 1) ^ k)) := by
-  intro x y
-  have hF := stretchedDecayFunction_nonneg 1 1 k (G.edist x y)
-  by_cases h : ∃ i, x ∈ T i ∧ y ∈ T i
-  · obtain ⟨i, hx, hy⟩ := h
-    have hd := hΨ.edist_le i x hx y hy
-    obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp (ne_top_of_le_ne_top (ENat.natCast_ne_top R) hd)
-    have hnR : n ≤ R := by rw [← hn] at hd; exact_mod_cast hd
-    have h1 : 1 ≤ Real.exp R * ((R : ℝ) + 1) ^ k *
-        stretchedDecayFunction 1 1 k (G.edist x y) := by
-      rw [← hn, stretchedDecayFunction_natCast, Real.rpow_one, one_mul, Real.exp_neg,
-        inv_eq_one_div, div_div, mul_one_div, le_div_iff₀ (by positivity), one_mul]
-      gcongr
-    calc _ ≤ ∑ i with x ∈ T i, ‖Ψ.term i‖ :=
-          Finset.sum_le_sum_of_subset_of_nonneg
-            (Finset.monotone_filter_right _ fun _ _ h ↦ h.1) fun _ _ _ ↦ norm_nonneg _
-      _ ≤ |b₀| * 1 := by rw [mul_one]; exact (hΨ.sum_norm_le x).trans (le_abs_self _)
-      _ ≤ |b₀| * _ := mul_le_mul_of_nonneg_left h1 (abs_nonneg _)
-      _ = _ := by ring
-  · rw [Finset.sum_eq_zero fun i hi ↦ absurd ⟨i, (Finset.mem_filter.mp hi).2⟩ h]
-    positivity
 
 /-- A decay bound is inherited by restrictions of the interaction. -/
 theorem HasDecayBound.restrict {F : ℕ∞ → ℝ} {b : ℝ}
