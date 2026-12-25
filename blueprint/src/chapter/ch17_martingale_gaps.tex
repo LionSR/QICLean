@@ -889,24 +889,27 @@ treats the argument for an abstract decreasing family of projections.
     $S=\sum_{m=n_0-l}^{n_0-1}\lVert E_mv\rVert^2$. The reconstruction
     $v=\sum_{n=0}^{N-1}E_nv$ of Lemma~\ref{lem:martingale_reconstruction} and the
     cancellation~(\ref{eq:martingale_outside_window}) reduce the identity
-    \textup{Enpsi} at each index $n_0\le n<N$ to the window $n-l\le m\le n$. Apply
-    Lemma~\ref{lem:martingale_weighted_inner} with parameters $c_1,c_2>0$, then C2 and,
-    through Lemma~\ref{lem:martingale_c3_projection}, C3, and sum over
-    $n_0\le n<N$. Lemma~\ref{lem:martingale_pythagorean} splits each window norm into
-    its summands, and~(\ref{eq:martingale_moving_window_threshold}) bounds the double
-    sum by $(l+1)(S+P)$. With C1 this gives
+    \textup{Enpsi} at each index $n_0\le n<N$ to the window $n-l\le m\le n$. Put
+    $s=\sqrt{l+1}$, $c=1-\epsilon_ls$ and $w_n=\sum_{m=n-l}^{n}E_mv$. The first inner
+    product in \textup{Enpsi} is bounded by Lemma~\ref{lem:martingale_weighted_inner}
+    with weight $c$ and C2. By Lemma~\ref{lem:martingale_c3_projection} and C3, the
+    second is at most
     \begin{align*}
-        \Bigl(2-c_1-\frac{\epsilon_l^2}{c_2}-(l+1)c_2\Bigr)P
-        \le\frac{d_{l+1}}{c_1\gamma_{l+1}}\operatorname{Re}\langle Hv,v\rangle+(l+1)c_2S.
+        \epsilon_l\lVert w_n\rVert\lVert E_nv\rVert
+        \le\frac{\epsilon_l}{2s}\lVert w_n\rVert^2+\frac{\epsilon_ls}2\lVert E_nv\rVert^2.
     \end{align*}
-    For $\epsilon_l>0$, the choice $c_1=1-\epsilon_l\sqrt{l+1}$ and
-    $c_2=\epsilon_l/\sqrt{l+1}$ gives $\epsilon_l^2/c_2=(l+1)c_2=\epsilon_l\sqrt{l+1}$
-    and a left factor $1-\epsilon_l\sqrt{l+1}$; multiplying by
-    $c_1\gamma_{l+1}/d_{l+1}$ gives~(\ref{eq:martingale_threshold_estimate}). For
-    $\epsilon_l=0$ the choice $c_2=0$ is not admissible; instead C3 gives $Q_nE_n=0$, so
-    the second inner product in \textup{Enpsi} vanishes, and the first weighted estimate
-    with $c_1=1$ gives $P\le(d_{l+1}/\gamma_{l+1})\operatorname{Re}\langle Hv,v\rangle$,
-    which is~(\ref{eq:martingale_threshold_estimate}) with vanishing correction. This
+    Sum over $n_0\le n<N$. Lemma~\ref{lem:martingale_pythagorean} splits each window norm
+    into its summands, and~(\ref{eq:martingale_moving_window_threshold}) bounds the double
+    sum by $s^2(S+P)$. With C1 this gives
+    \begin{align*}
+        (1-\epsilon_ls)P
+        \le\frac{d_{l+1}}{c\,\gamma_{l+1}}\operatorname{Re}\langle Hv,v\rangle+\epsilon_lsS,
+    \end{align*}
+    and multiplying by $c\,\gamma_{l+1}/d_{l+1}$
+    gives~(\ref{eq:martingale_threshold_estimate}). For $\epsilon_l>0$ these are the
+    source's weights $c_1=1-\epsilon_l\sqrt{l+1}$ and $c_2=\epsilon_l/\sqrt{l+1}$. The
+    source requires $c_2>0$, which excludes $\epsilon_l=0$; taking $\epsilon_l$ out of
+    the second inner product before the weighted estimate covers this case as well. This
     local fix of the zero constant is recorded
     in~\cite{gap:nachtergaele96_theorem_2_1_lower_endpoint}.
 \end{proof}
