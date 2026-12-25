@@ -136,6 +136,19 @@ A proof leaves the list when its statement changes or when a new general lemma a
   its complement on the symmetric subspace is `replicaMetric_factors_symProj`.
 - `ManyBody/Dynamics/TruncatedEvolution` and `ManyBody/Hamiltonian/GaussianFilterTruncation`: the
   interaction of the kept terms is the restriction of the interaction.
+- `Spectral/Jordan/BlockPower`: the powers of a Jordan block are the binomial theorem for commuting
+  matrices, with the shift as the first summand; the entries of a power of the shift are one sum with
+  one nonzero term.
+- `Spectral/Jordan/JordanUniqueness`: conjugate matrices and relabelled matrices have the same rank,
+  hence kernels of the same dimension.
+- `Spectral/Jordan/FittingRange`: a generalized eigenspace for a nonzero eigenvalue is mapped onto
+  itself, so no induction over the sum of these spaces is needed.
+- `Spectral/Jordan/BlockAsymptotics` and `Spectral/Gap/FiniteRangeKnabe`: a sum is bounded by its
+  number of terms times the largest one, and one term is split off a sum by the lemma for this.
+- `Spectral/Projection/ExponentialDrop`: `e^{aH}` is the square of `e^{aH/2}`, which commutes with `G`,
+  so the inequality is the bound of `e^{-aG}` by the identity on the retained subspace.
+- `Spectral/Filter/PositiveReplacement`: an eigenvector of `H` is orthogonal to the ground vector, or
+  the gap inequality is an equality in the Cauchy--Schwarz inequality.
 
 ## Long proofs that stay, with the reason
 
@@ -568,3 +581,9 @@ configurations, or treat cases whose estimates differ.
   `Metric/SymmetricBandCommute`, `Label/SubsystemLabelCoordinates`, `BandMetric/IntegratedEntropy`,
   `BandMetric/Energy`, `Symbol/RegionPowerSymbol`.
 - `Subspace/RegionalTensorMerge` and `Sites/Template/RectangleShellCounts`.
+
+In `Spectral`: `LowEnergy/Cluster`, `LowEnergy/RelativeLowEnergyCloseness`,
+`LowEnergy/WindowExtraction`, `LowEnergy/Coordinates`, `LowEnergy/Basis/SpectralSplit`,
+`Radius/NonnegativeSpectralRadius`, `Filter/GroundSpaceAffineFilter`, `Filter/KernelLocality`,
+`Projection/ContinuousSpectralProjection`, `Eigenvalue/SemisimpleTracePowers`,
+`Eigenvalue/WordAlgebra`, `Gap/EigenvalueGap`, `Gap/ReducingProjectionGap`, `Gap/IsometricGapTransfer`.
