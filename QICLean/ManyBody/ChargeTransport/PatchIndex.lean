@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.ChargeTransport.Charge
+public import QICLean.ManyBody.ChargeTransport.Transport
 public import QICLean.ManyBody.Dynamics.DecayFunction
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Hamiltonian.PatchClustering
@@ -441,18 +442,12 @@ lowest eigenvalues lie in an interval of length `w` and be separated from the ot
 `γ`, and let `P` be the projection onto their eigenvectors. Let `Q` be the charge of a region `Γ`
 whose boundary consists of two parts at a large distance: every term of `H` is outside `Γ`, in
 `B₋`, in `B₊`, or has its `R_q`-neighbourhood inside `Γ`, the distance between `B₋` and `B₊` is at
-least `ℓ`, and `|Λ| ≤ C (1 + ℓ)^D`. Let `U` be a unitary operator such that
-
-* `U` is almost local: for `A` supported on `S` and every radius `n` there is `A'`, supported on the
-  `n`-neighbourhood of `S`, with `‖Uᴴ A U - A'‖ ≤ f(n) ‖A‖ |S|`;
-* `‖[U, P]‖ ≤ f(ℓ)`;
-* `‖Uᴴ Q U - Q - T₋ - T₊‖ ≤ f(ℓ)` with `T₋` and `T₊` Hermitian and supported on the
-  `ℓ/4`-neighbourhoods of `B₋` and `B₊`, where the choice of `T₋` is such that
-  `‖e^{2πi (Q + T₋)} - 1‖ ≤ f(ℓ)` and `‖T₋‖ ≤ C |Λ|`.
-
-Then `tr(P T₋)` is within `g(ℓ)` of an integer. Bachmann, Bols, De Roeck and Fraas,
-arXiv:2001.06458, Theorem `thm:Index`, where the distance of the two parts of the boundary is
-proportional to the diameter `L` of the graph.
+least `ℓ`, and `|Λ| ≤ C (1 + ℓ)^D`. Let `U` be a unitary operator that is almost local, almost
+commutes with `P`, and transports the charge `Q` by `T₋` and `T₊`, supported on the
+`ℓ/4`-neighbourhoods of `B₋` and `B₊`, with errors `f(ℓ)`, see `IsChargeTransport`. Then `tr(P T₋)`
+is within `g(ℓ)` of an integer. Bachmann, Bols, De Roeck and Fraas, arXiv:2001.06458, Theorem
+`thm:Index`, where the distance of the two parts of the boundary is proportional to the diameter `L`
+of the graph.
 
 **Scope restriction (spin systems):** the source treats spin systems and lattice fermions on the
 same footing. This is the statement for spin systems, with the charges of Section `sec:charge`.
@@ -474,19 +469,9 @@ theorem exists_hasRapidDecay_trace_transportedCharge_of_hasChargeRange {w γ : �
       (Fintype.card V : ℝ) ≤ C * (1 + ℓ) ^ D →
       (∀ i, graphNeighborhood G (T i) Rq ⊆ Γ ∨ Disjoint (T i) Γ ∨ T i ⊆ Bm ∨ T i ⊆ Bp) →
       (∀ x ∈ Bm, ∀ y ∈ Bp, (ℓ : ℕ∞) ≤ G.edist x y) →
-      -- the unitary operator
-      U ∈ unitaryGroup (Config X) ℂ →
-      (∀ S, ∀ A ∈ supportedOperators X S, ∀ n : ℕ,
-        ∃ A' ∈ supportedOperators X (graphNeighborhood G S n),
-          ‖Uᴴ * A * U - A'‖ ≤ f n * ‖A‖ * S.card) →
-      ‖U * P - P * U‖ ≤ f ℓ →
-      -- the transported charge
-      Tm.IsHermitian → Tp.IsHermitian →
-      Tm ∈ supportedOperators X (graphNeighborhood G Bm (ℓ / 4)) →
-      Tp ∈ supportedOperators X (graphNeighborhood G Bp (ℓ / 4)) →
-      ‖Uᴴ * totalCharge q Γ * U - totalCharge q Γ - Tm - Tp‖ ≤ f ℓ →
-      ‖hermitianUnitaryPath (totalCharge q Γ + Tm) (2 * Real.pi) - 1‖ ≤ f ℓ →
-      ‖Tm‖ ≤ C * Fintype.card V →
+      -- the unitary operator and the transported charge
+      IsChargeTransport G (totalCharge q Γ) (graphNeighborhood G Bm (ℓ / 4))
+        (graphNeighborhood G Bp (ℓ / 4)) f ℓ C P U Tm Tp →
       ∃ k : ℤ, ‖(P * Tm).trace - k‖ ≤ g ℓ := by
   obtain ⟨C₀, c, hC₀, hc, hidx⟩ :=
     exists_int_norm_trace_transportedCharge_sub_le_of_isLowEnergyPatch_of_hasChargeRange.{uV, uX,
@@ -507,17 +492,16 @@ theorem exists_hasRapidDecay_trace_transportedCharge_of_hasChargeRange {w γ : �
   refine ⟨fun ℓ ↦ (if ℓ < 8 * (2 * Rq + 1) then 1 else 0) + A * (N ℓ * (N ℓ * (N ℓ * F ℓ))),
     (hasRapidDecay_ite _).add ((hNmul (hNmul (hNmul hFr))).const_mul _), ?_⟩
   intro V _ _ X _ _ ι _ T G Φ q P U Tm Tp Γ Bm Bp ℓ hΦ hHerm hq hqR hm hcons hP hp hcard hgeo hdist
-    hU hloc hUP hTm hTp hTmS hTpS hT hexp hTmn
+    ⟨hU, hloc, hTm, hTp, hTmS, hTpS, hT, hexp, hTmn, hUP⟩
   have hN0 : 0 ≤ N ℓ := zero_le_one.trans (hN1 ℓ)
   have hF0 : 0 ≤ F ℓ := by positivity
   have hrest : 0 ≤ A * (N ℓ * (N ℓ * (N ℓ * F ℓ))) := by positivity
   beta_reduce
   rcases Nat.lt_or_ge ℓ (8 * (2 * Rq + 1)) with hℓ | hℓ
-  · obtain ⟨x, hx⟩ := exists_real_trace_mul hP.isStarProjection hTm
-    refine ⟨round x, ?_⟩
-    rw [hx, ← Complex.ofReal_intCast, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
-      ite_eq_left hℓ]
-    linarith [abs_sub_round x]
+  · obtain ⟨k, hk⟩ := exists_int_norm_trace_mul_sub_le_one hP.isStarProjection hTm
+    refine ⟨k, hk.trans ?_⟩
+    rw [ite_eq_left hℓ]
+    linarith
   rw [ite_eq_right (by omega), zero_add]
   have hVN : (Fintype.card V : ℝ) ≤ N ℓ := by
     refine hcard.trans ?_
@@ -584,18 +568,11 @@ lowest eigenvalues lie in an interval of length `w` and be separated from the ot
 `γ`, and let `P` be the projection onto their eigenvectors. Let `Q` be the charge of a region `Γ`
 whose boundary consists of two parts at a large distance: every term of `H` is supported inside `Γ`,
 outside `Γ`, in `B₋` or in `B₊`, the distance between `B₋` and `B₊` is at least `ℓ`, and
-`|Λ| ≤ C (1 + ℓ)^D`. Let `U` be a unitary operator such that
-
-* `U` is almost local: for `A` supported on `S` and every radius `n` there is `A'`, supported on the
-  `n`-neighbourhood of `S`, with `‖Uᴴ A U - A'‖ ≤ f(n) ‖A‖ |S|`;
-* `‖[U, P]‖ ≤ f(ℓ)`;
-* `‖Uᴴ Q U - Q - T₋ - T₊‖ ≤ f(ℓ)` with `T₋` and `T₊` Hermitian and supported on the
-  `ℓ/4`-neighbourhoods of `B₋` and `B₊`, where the choice of `T₋` is such that
-  `‖e^{2πi (Q + T₋)} - 1‖ ≤ f(ℓ)` and `‖T₋‖ ≤ C |Λ|`.
-
-Then `tr(P T₋)` is within `g(ℓ)` of an integer. Bachmann, Bols, De Roeck and Fraas,
-arXiv:2001.06458, Theorem `thm:Index`, where the distance of the two parts of the boundary is
-proportional to the diameter `L` of the graph.
+`|Λ| ≤ C (1 + ℓ)^D`. Let `U` be a unitary operator that is almost local, almost commutes with `P`,
+and transports the charge `Q` by `T₋` and `T₊`, supported on the `ℓ/4`-neighbourhoods of `B₋` and
+`B₊`, with errors `f(ℓ)`, see `IsChargeTransport`. Then `tr(P T₋)` is within `g(ℓ)` of an integer.
+Bachmann, Bols, De Roeck and Fraas, arXiv:2001.06458, Theorem `thm:Index`, where the distance of the
+two parts of the boundary is proportional to the diameter `L` of the graph.
 
 **Scope restriction (spin systems, on-site charges):** the source treats spin systems and lattice
 fermions on the same footing, and its charges are sums of commuting terms of bounded range with
@@ -619,28 +596,16 @@ theorem exists_hasRapidDecay_trace_transportedCharge {w γ : ℝ} (hγ0 : 0 < γ
       (Fintype.card V : ℝ) ≤ C * (1 + ℓ) ^ D →
       (∀ i, T i ⊆ Γ ∨ Disjoint (T i) Γ ∨ T i ⊆ Bm ∨ T i ⊆ Bp) →
       (∀ x ∈ Bm, ∀ y ∈ Bp, (ℓ : ℕ∞) ≤ G.edist x y) →
-      -- the unitary operator
-      U ∈ unitaryGroup (Config X) ℂ →
-      (∀ S, ∀ A ∈ supportedOperators X S, ∀ n : ℕ,
-        ∃ A' ∈ supportedOperators X (graphNeighborhood G S n),
-          ‖Uᴴ * A * U - A'‖ ≤ f n * ‖A‖ * S.card) →
-      ‖U * P - P * U‖ ≤ f ℓ →
-      -- the transported charge
-      Tm.IsHermitian → Tp.IsHermitian →
-      Tm ∈ supportedOperators X (graphNeighborhood G Bm (ℓ / 4)) →
-      Tp ∈ supportedOperators X (graphNeighborhood G Bp (ℓ / 4)) →
-      ‖Uᴴ * regionCharge q Γ * U - regionCharge q Γ - Tm - Tp‖ ≤ f ℓ →
-      ‖hermitianUnitaryPath (regionCharge q Γ + Tm) (2 * Real.pi) - 1‖ ≤ f ℓ →
-      ‖Tm‖ ≤ C * Fintype.card V →
+      -- the unitary operator and the transported charge
+      IsChargeTransport G (regionCharge q Γ) (graphNeighborhood G Bm (ℓ / 4))
+        (graphNeighborhood G Bp (ℓ / 4)) f ℓ C P U Tm Tp →
       ∃ k : ℤ, ‖(P * Tm).trace - k‖ ≤ g ℓ := by
   obtain ⟨g, hg, h⟩ := exists_hasRapidDecay_trace_transportedCharge_of_hasChargeRange.{uV, uX, uk}
     hγ0 hγ hp1 R vR b₀ Kg |m| kg 0 hf C D
   refine ⟨g, hg, ?_⟩
   intro V _ _ X _ _ ι _ T G Φ q P U Tm Tp Γ Bm Bp ℓ hΦ hHerm hq hm hcons hP hp hcard hgeo hdist hU
-    hloc hUP hTm hTp hTmS hTpS hT hexp hTmn
   have hQ : totalCharge (onSiteCharge q) = regionCharge q := funext (totalCharge_onSiteCharge q)
   exact h hΦ hHerm hq.isLocalCharge (hasChargeRange_onSiteCharge G q) (norm_onSiteCharge_le hm)
-    (by rwa [hQ]) hP hp hcard (fun i ↦ by simpa using hgeo i) hdist hU hloc hUP hTm hTp hTmS hTpS
-    (by rwa [hQ]) (by rwa [hQ]) hTmn
+    (by rwa [hQ]) hP hp hcard (fun i ↦ by simpa using hgeo i) hdist (by rwa [hQ])
 
 end ManyBody

@@ -189,11 +189,12 @@ Corollary \texttt{cor: top order} holds for these charges as well:
 used for the nonempty regions of diameter at most $R_q$, that is, with the constant $C=R_q+1$ of
 the source. The on-site statement
 \leanid{ManyBody.exists_hasRapidDecay_transportedCharge_of_topologicalOrder} is the case $R_q=0$,
-where these regions are the sites. On the torus, the index theorem
-\leanid{ManyBody.exists_hasRapidDecay_trace_transportedCharge_torus_of_hasChargeRange} and the
-additivity of the index
-\leanid{ManyBody.exists_hasRapidDecay_isTorusTransport_mul_of_hasChargeRange} hold for these
-charges, with the on-site statements as the case $R_q=0$.
+where these regions are the sites. The index theorem on the torus,
+\leanid{ManyBody.exists_hasRapidDecay_trace_transportedCharge_torus_of_hasChargeRange}, and the
+additivity of the index, \leanid{ManyBody.exists_hasRapidDecay_isChargeTransport_mul}, hold for these
+charges; the on-site statements are the case $R_q=0$. The assumptions on $U$ and $T_\pm$ in all these
+theorems are \leanid{ManyBody.IsChargeTransport} in
+\doclink{QICLean/ManyBody/ChargeTransport/Transport}.
 
 The Lieb--Schultz--Mattis theorem of the source uses the identity
 \begin{align}
@@ -230,17 +231,21 @@ the function of rapid decay and in $L_0$; they do not appear in the
 statements.
 
 \section{Applications of the rational index}
-The additivity of the index and the Hall conductance are proved for tori $\mathbb Z_L^d$ with equal
-side lengths, the fractional Lieb--Schultz--Mattis theorem for the graphs of the source.
+The additivity of the index and the fractional Lieb--Schultz--Mattis theorem are proved for the graphs
+of the source. The quantization of the Hall conductance is proved for the tori $\mathbb Z_L^d$ with
+equal side lengths, the spatial setting of arXiv:1810.07351; arXiv:2001.06458 refers to that paper for
+it.
 
 \paragraph{Additivity.}
 Proposition \texttt{Prop:Additivity} is
-\leanid{ManyBody.exists_hasRapidDecay_isTorusTransport_mul_of_hasChargeRange} in
-\doclink{QICLean/ManyBody/ChargeTransport/Additivity}, for charges of range $R_q$; the on-site
-statement \leanid{ManyBody.exists_hasRapidDecay_isTorusTransport_mul} is the case $R_q=0$. The transported charge of $U_1U_2$ is
-$U_2^\dagger T_{1,-}U_2+T_{2,-}$ up to a rapidly decaying error. The source works with supports up to
-such errors; the formal statement has strictly supported operators, in strips of half width $L/16$
-for the factors and $L/8$ for the product.
+\leanid{ManyBody.exists_hasRapidDecay_isChargeTransport_mul} in
+\doclink{QICLean/ManyBody/ChargeTransport/Additivity}, for charges of range $R_q$ on graphs whose
+spheres and whose number of sites grow polynomially. The transported charge of $U_1U_2$ is
+$U_2^\dagger T_{1,-}U_2+T_{2,-}$ up to a rapidly decaying error. The source writes the product as
+$U_2U_1$, but computes with $U_2^\dagger U_1^\dagger QU_1U_2$, which is the conjugation by $U_1U_2$.
+It works with supports up to rapidly decaying errors; the formal statement has strictly supported
+operators, in regions $S_\pm$ at distance at least $3\ell$ for the factors and in their
+$\ell$-neighbourhoods for the product.
 
 \paragraph{The fractional Lieb--Schultz--Mattis theorem.}
 Corollary \texttt{cor:LSM} concerns a product $\mathbb T\,\square\,\Lambda'$ of a circle of length
@@ -314,8 +319,8 @@ statement has to fix these choices.
     \item The covariance $F(\Phi,\Phi')\Theta=\Theta F(\Phi+\phi,\Phi'+\phi)$ follows from the
         uniqueness of the solution of a linear differential equation.
     \item Given these, (\ref{eq:bbdf_adz}) with the choices above follows from additivity and the index
-        theorem for $U$. The strips widen in every composition, so the additivity theorem has to be
-        stated for strips whose half width is an arbitrary fraction of $L$.
+        theorem for $U$. The strips widen in every composition; the additivity theorem allows this,
+        since its length $\ell$ may be any fraction of the distance of the two boundaries.
 \end{enumerate}
 
 \bibliographystyle{plain}

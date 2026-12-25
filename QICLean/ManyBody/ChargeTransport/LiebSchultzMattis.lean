@@ -16,6 +16,7 @@ import QICLean.Analysis.Exponential.ProjectionCompression
 import QICLean.Analysis.Norm.ContractionChain
 import QICLean.ManyBody.ChargeTransport.Fluctuations
 import QICLean.ManyBody.ChargeTransport.PatchIndex
+import QICLean.ManyBody.ChargeTransport.Transport
 import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
 import QICLean.ManyBody.Dynamics.RapidDecay
 import QICLean.ManyBody.Hamiltonian.GroundPatch
@@ -69,19 +70,6 @@ namespace ManyBody
 variable {V : Type*} [Fintype V] [DecidableEq V] {L : ℕ}
 
 /-! ### The theorem -/
-
-/-- The trace of a Hermitian matrix against a projection is real, hence within `1` of an integer. -/
-private theorem exists_int_norm_trace_mul_sub_le_one {n : Type*} [Fintype n]
-    {P A : Matrix n n ℂ} (hP : IsStarProjection P) (hA : A.IsHermitian) :
-    ∃ k : ℤ, ‖(P * A).trace - k‖ ≤ 1 := by
-  have h : star (P * A).trace = (P * A).trace := by
-    rw [← trace_conjTranspose, conjTranspose_mul, hA.eq, show Pᴴ = P from hP.isSelfAdjoint,
-      trace_mul_comm]
-  obtain ⟨x, hx⟩ : ∃ x : ℝ, (P * A).trace = x := ⟨_, (Complex.conj_eq_iff_re.mp h).symm⟩
-  refine ⟨round x, ?_⟩
-  rw [hx, show (x : ℂ) - ((round x : ℤ) : ℂ) = ((x - round x : ℝ) : ℂ) by push_cast; ring,
-    Complex.norm_real, Real.norm_eq_abs]
-  linarith [abs_sub_round x]
 
 section Covariance
 
@@ -211,14 +199,13 @@ theorem exists_hasRapidDecay_trace_layerCharge {w γ : ℝ} (hγ0 : 0 < γ) (hγ
       _ ≤ _ := by
           gcongr
           exact le_add_of_nonneg_right (by positivity)
-  obtain ⟨k, hk⟩ := h (U := Wᴴ) (Tm := -layerCharge q π 0)
-    (Tp := ∑ Z with Z ⊆ circleHalf π 1 ∧ ¬Z ⊆ circleHalf π 0, q Z) (Γ := circleHalf π 0)
-    (ℓ := L / 4) hΦ hHerm hq hqR hm hcons hP hp hcard hgeo
-    (fun x hx y hy ↦ le_trans (by
-      have := le_natAbs_valMinAbs_sub_of_mem_circleStrip hx hy
-      exact_mod_cast (show L / 4 ≤ _ by omega)) (hπ x y))
-    (Unitary.star_mem hWu)
-    (fun S A hA n ↦ by
+  have hTr : IsChargeTransport G (totalCharge q (circleHalf π 0))
+      (graphNeighborhood G (circleStrip π 0 (2 * R')) (L / 4 / 4))
+      (graphNeighborhood G (circleStrip π ((L / 2 : ℕ) : ZMod L) (2 * R')) (L / 4 / 4))
+      (fun n ↦ if n < 1 then 1 else 0) (L / 4) C' P Wᴴ (-layerCharge q π 0)
+      (∑ Z with Z ⊆ circleHalf π 1 ∧ ¬Z ⊆ circleHalf π 0, q Z) := {
+    mem_unitaryGroup := Unitary.star_mem hWu
+    exists_norm_conj_sub_le := fun S A hA n ↦ by
       rw [conjTranspose_conjTranspose]
       have h1 := sitePermOp_mul_mul_conjTranspose_mem_supportedOperators s hA
       rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -230,27 +217,25 @@ theorem exists_hasRapidDecay_trace_layerCharge {w γ : ℝ} (hγ0 : 0 < γ) (hγ
       · refine ⟨_, supportedOperators_mono ((hs.image_subset S).trans
           (graphNeighborhood_mono _ _ hn)) h1, ?_⟩
         rw [hW, sub_self, norm_zero, ite_eq_right (by omega)]
-        simp)
-    (by
-      rw [hf]
-      exact (norm_eq_zero.mpr (sub_eq_zero.mpr hWP.eq)).le)
-    hlayer.neg (hq.isHermitian_sum _)
-    (neg_mem (sum_mem fun Z hZ ↦ hstrip 0 Z (Finset.mem_filter.mp hZ).2.2))
-    (sum_mem fun Z hZ ↦ by
+        simp
+    isHermitian_minus := hlayer.neg
+    isHermitian_plus := hq.isHermitian_sum _
+    minus_mem := neg_mem (sum_mem fun Z hZ ↦ hstrip 0 Z (Finset.mem_filter.mp hZ).2.2)
+    plus_mem := sum_mem fun Z hZ ↦ by
       obtain ⟨-, h1, h2⟩ := Finset.mem_filter.mp hZ
       obtain ⟨x, hxZ, hx⟩ := Finset.not_subset.mp h2
       refine hstrip ((L / 2 : ℕ) : ZMod L) Z
         (Finset.not_disjoint_iff.mpr ⟨x, hxZ, mem_circleSlice.mpr ?_⟩)
       exact (eq_of_mem_circleHalf_add_one (a := 0) (by rw [zero_add]; exact h1 hxZ) hx).trans
-        (zero_add _))
-    (by
+        (zero_add _)
+    norm_conj_sub_le := by
       rw [conjTranspose_conjTranspose, hs.conj_totalCharge_circleHalf_sub hcov, hf]
       refine le_of_eq (norm_eq_zero.mpr ?_)
-      abel)
-    (by
+      abel
+    norm_exp_sub_one_le := by
       rw [← sub_eq_add_neg, totalCharge_circleHalf_sub_layerCharge,
-        hq.hermitianUnitaryPath_sum_two_pi, sub_self, norm_zero, hf])
-    (by
+        hq.hermitianUnitaryPath_sum_two_pi, sub_self, norm_zero, hf]
+    norm_minus_le := by
       rcases isEmpty_or_nonempty V with hV0 | hV0
       · simp [layerCharge]
       have hm0 : 0 ≤ m := (norm_nonneg _).trans (hm ∅)
@@ -266,7 +251,14 @@ theorem exists_hasRapidDecay_trace_layerCharge {w γ : ℝ} (hγ0 : 0 < γ) (hγ
         _ = |m| * (1 + 2 ^ K) * Fintype.card V := by ring
         _ ≤ C' * Fintype.card V := by
             gcongr
-            exact le_add_of_nonneg_left (by positivity))
+            exact le_add_of_nonneg_left (by positivity)
+    norm_commutator_le := by
+      rw [hf]
+      exact (norm_eq_zero.mpr (sub_eq_zero.mpr hWP.eq)).le }
+  obtain ⟨k, hk⟩ := h hΦ hHerm hq hqR hm hcons hP hp hcard hgeo
+    (fun x hx y hy ↦ le_trans (by
+      have := le_natAbs_valMinAbs_sub_of_mem_circleStrip hx hy
+      exact_mod_cast (show L / 4 ≤ _ by omega)) (hπ x y)) hTr
   refine ⟨-k, ?_⟩
   rw [mul_neg, trace_neg] at hk
   rw [← norm_neg]

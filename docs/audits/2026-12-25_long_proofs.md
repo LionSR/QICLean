@@ -10,8 +10,9 @@ of long proofs in the other directories
   Mathlib or of this library that replaces a part of it, or a step repeated elsewhere? For the
   listed proofs the answer was no, or the saving was too small to be worth a change. The list is
   kept so that they need not be read again for this purpose.
-- In `ManyBody/ChargeTransport` only the two longest assembly proofs were read; see the section
-  on charge transport. The other proofs there are not covered.
+- In `ManyBody/ChargeTransport` only the two modules listed below as shortened and the two longest
+  assembly proofs were read; see the section on charge transport. The other proofs there are not
+  covered.
 - Outside these two directories, proofs under 80 lines are not covered systematically.
 
 A proof leaves the list when its statement changes or when a new general lemma applies to it.
@@ -24,6 +25,10 @@ A proof leaves the list when its statement changes or when a new general lemma a
 - `ManyBody/Thermal/ProductApproximation`: the shifted terms `-β h_k + s` are expanded at inverse
   temperature `-1`, which removes the case `β = 0`; the bound on one cluster is
   `ClusterExpansion.norm_trace_mul_clusterPart_neg_one_le`.
+- `ManyBody/ChargeTransport/Additivity`: the composition of two transports in one system is a lemma,
+  one constant bounds both transported charges, and one error function bounds all other errors.
+- `ManyBody/ChargeTransport/TorusGapped`: the index theorem on the torus is the theorem on graphs for
+  the two strips, with a nonincreasing majorant of the error function.
 - `ManyBody/Sites/SupportedDecomposition`: `IsSupportedOn.hasProductDecomposition_inner` bounds the
   norms of the factors as norms of submatrices, instead of through two auxiliary isometries.
 - `ManyBody/Replica/BandMetric/RelativePinBound`: the two directions of the moving case in
