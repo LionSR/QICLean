@@ -49,16 +49,11 @@ leanblueprint web
 nightly run checks them against the compiled library.  The PDF and web builds regenerate `blueprint/print/` and
 `blueprint/web/`.
 
-Tensor-network pictures use the immutable companion revision in `tenkz.toml`.
-Both print and standalone web rendering load `.deps/tenkz`; an existing local
-checkout can be selected with `TENKZ_ROOT`. The fetch helper manages only
-`.deps/tenkz` and resets that generated checkout to the pin. Do not store local
-edits there. It does not change the Lean toolchain or Lake dependencies.
-
-The web build compiles every picture with XeLaTeX and dvisvgm (or Poppler's `pdftocairo`) and
-keeps it under a hash of its source. The nightly run rejects pages with a missing picture and
-opens every page in a browser (`scripts/check_blueprint_site.py`). The diagram infrastructure is
-copied from LionSR/TNLean (Apache-2.0).
+Tensor networks and circuits are written in tenkz 2, at the revision in `tenkz.toml`; `scripts/fetch_tenkz.py`
+puts it in `.deps/tenkz`, which it resets, so keep no edits there. `.deps/tenkz/v2/README.md` describes the
+language and `.deps/tenkz/v2/blueprint/README.md` how it is used here. LuaLaTeX sets the formulas for print and
+for the web, where `pdftocairo` turns them into pictures. The nightly run opens every page in a browser
+(`scripts/check_blueprint_site.py`).
 
 ## Writing Conventions
 

@@ -326,23 +326,38 @@ label. Redirect genuine dependencies to the retained parent result, and keep
 all declaration links on that result so that formalization coverage remains
 visible.
 
-Tensor-network diagram conventions are recorded in the manual of the companion
-[tenkz](https://github.com/LionSR/tenkz) package. The blueprint loads `tenkz` directly. Chapter
-sources write native grid, lattice, commutative-diagram, or free-placement
-bodies beside the mathematics they depict; there is no central figure
-catalogue. The generic web bridge captures those same bodies verbatim and
-compiles them against the repository package.
+### Draw it instead of describing it
 
-Every diagram source must include adjacent comments stating the represented
-formula or source passage, the ink-to-index correspondence, the contracted and
-open legs, and the resulting boundary signature. Prefer exact mathematics to
-a decorative picture when the source does not specify an unambiguous network.
+Where a picture can say it, the blueprint draws a picture and does not repeat it in words: a map is the picture of its
+Kraus operators, a partial trace is a closed line, a proof is a chain of pictures with a reason beside each step. What
+stays in words is what no picture shows, such as a hypothesis, a choice, an estimate, or the theorem that a step cites.
+No picture is decoration: each says exactly one formula or one geometry.
 
-Blueprint statements should keep the relevant tensor-network diagram
-attached to the theorem, lemma, or definition whose content it depicts. If the
-source paper proves a step by a diagrammatic equality or a blocked-region
-picture, the blueprint entry should contain the corresponding native diagram and
-the proof sketch should name the regions or inserted tensors appearing in it.
+The pictures are symbols in formulas, in the language of tenkz 2. `.deps/tenkz/v2/README.md` describes it, and
+`.deps/tenkz/v2/blueprint/README.md` the environments `tntensors` and `tnmath`, the formulas used most, and the rules for
+labels. This book writes
+
+| Formula | Picture |
+|---|---|
+| $\sum_iK_iXK_i^\dagger$, $\sum_iK_i^\dagger YK_i$ | `\tn{ K & X) \\ \bar K & }`, `\tn{ (Y & K \\ & \bar K }` |
+| the Choi matrix | `\tn{ K : left=a, right=i \\ \bar K : left=b, right=j }` |
+| $V^\dagger(\rho\otimes\mathbb 1)V$, $\operatorname{Tr}_B\rho$ | `\tn{ V^\dagger & \\ \rho & \| \\ V & }`, `\tn{ \| & \cap & \\ \rho : wide=2 & & \| \\ \| & \cup & }` |
+| $\langle\psi\vert E\otimes M\vert\psi\rangle$ | `\tn{ \bar\psi : down & \\ E & M \\ \psi & }` |
+
+with the declarations
+
+```tex
+\tndeclare{K}{mps, gray} \tndeclare{L}{mps, blue} \tndeclare{X,Y}{matrix, yellow}
+\tndeclare{\rho,\sigma}{gate, green} \tndeclare{\psi,\Omega}{state, green, wide=2}
+\tndeclare{V}{isometry, yellow} \tndeclare{V^\dagger}{coisometry, yellow} \tndeclare{E,M}{gate, orange}
+```
+
+Two scripts help:
+
+```bash
+python3 .deps/tenkz/v2/blueprint/check_pictures.py                                      # labels, and formulas within formulas
+.deps/tenkz/v2/blueprint/typeset_chapter.sh /tmp/out ch12_entropy_physical_buffer_overlap  # as in print: /tmp/out/chapter.pdf
+```
 
 ## Lean Blueprint Macros
 - `\lean{Namespace.DeclName}` — links to Lean declaration
