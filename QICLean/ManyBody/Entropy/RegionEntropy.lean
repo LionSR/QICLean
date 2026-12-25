@@ -590,14 +590,7 @@ theorem entropy_eq_zero_of_forall_subset_or_disjoint {Φ : Interaction X S}
     ManyBody.regionEntropy Ω B = 0 := by
   classical
   set c := cutEquiv X B
-  obtain ⟨x₀⟩ : Nonempty (Config X) := by
-    by_contra h
-    rw [not_nonempty_iff] at h
-    have : Ω = 0 := by
-      apply WithLp.ofLp_injective 2
-      funext x
-      exact isEmptyElim x
-    simp [this] at hΩ
+  obtain ⟨x₀⟩ := nonempty_config_of_norm_eq_one hΩ
   set s := Finset.univ.filter fun i ↦ S i ⊆ B
   set Hin := ∑ i ∈ s, Φ.term i
   set Hout := ∑ i ∈ Finset.univ.filter (fun i ↦ ¬ S i ⊆ B), Φ.term i
@@ -616,21 +609,13 @@ theorem entropy_eq_zero_of_forall_subset_or_disjoint {Φ : Interaction X S}
   have hA : Hin = (K ⊗ₖ (1 : Matrix (ComplConfig X B) (ComplConfig X B) ℂ)).submatrix c c := by
     simp [hK, place, reindex_apply, c]
   have hKherm : K.IsHermitian := by
-    have hK' : (K ⊗ₖ (1 : Matrix (ComplConfig X B) (ComplConfig X B) ℂ)).IsHermitian := by
-      have := (hsumH s).submatrix c.symm
-      rwa [show ∑ i ∈ s, Φ.term i = Hin from rfl, hA, submatrix_submatrix,
-        Equiv.self_comp_symm, submatrix_id_id] at this
-    refine IsHermitian.ext fun i j ↦ ?_
-    simpa only [kroneckerMap_apply, one_apply_eq, mul_one] using
-      hK'.apply (i, (c x₀).2) (j, (c x₀).2)
+    rw [show K = Hin.submatrix (fun a ↦ c.symm (a, (c x₀).2)) fun a ↦ c.symm (a, (c x₀).2) by
+      ext; simp [hA]]
+    exact (hsumH s).submatrix _
   have hLherm : L.IsHermitian := by
-    have hL' : ((1 : Matrix (RegionConfig X B) (RegionConfig X B) ℂ) ⊗ₖ L).IsHermitian := by
-      have := (hsumH (Finset.univ.filter fun i ↦ ¬ S i ⊆ B)).submatrix c.symm
-      rwa [show ∑ i ∈ Finset.univ.filter (fun i ↦ ¬ S i ⊆ B), Φ.term i = Hout from rfl, hL,
-        submatrix_submatrix, Equiv.self_comp_symm, submatrix_id_id] at this
-    refine IsHermitian.ext fun i j ↦ ?_
-    simpa only [kroneckerMap_apply, one_apply_eq, one_mul] using
-      hL'.apply ((c x₀).1, i) ((c x₀).1, j)
+    rw [show L = Hout.submatrix (fun b ↦ c.symm ((c x₀).1, b)) fun b ↦ c.symm ((c x₀).1, b) by
+      ext; simp [hL, c]]
+    exact (hsumH _).submatrix _
   have hcut : Φ.hamiltonian.submatrix c.symm c.symm =
       K ⊗ₖ (1 : Matrix (ComplConfig X B) (ComplConfig X B) ℂ) +
         (1 : Matrix (RegionConfig X B) (RegionConfig X B) ℂ) ⊗ₖ L := by

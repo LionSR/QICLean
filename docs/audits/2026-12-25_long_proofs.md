@@ -1,9 +1,8 @@
 # Audit: long proofs without a shorter argument
 
 **Date:** 2026-12-25
-**Scope:** proofs of at least 80 lines in `QICLean/ManyBody/`, of at least 70 lines in
-`QICLean/Circuit/` and `QICLean/ManyBody/Dynamics/`, and a selection of long proofs in the other
-directories
+**Scope:** proofs of at least 70 lines in `QICLean/ManyBody/` and `QICLean/Circuit/`, and a selection
+of long proofs in the other directories
 
 ## Summary
 
@@ -12,7 +11,7 @@ directories
   listed proofs the answer was no, or the saving was too small to be worth a change. The list is
   kept so that they need not be read again for this purpose.
 - The proofs in `ManyBody/ChargeTransport` were not read.
-- Outside these directories, proofs under 80 lines are not covered systematically.
+- Outside these two directories, proofs under 80 lines are not covered systematically.
 
 A proof leaves the list when its statement changes or when a new general lemma applies to it.
 
@@ -75,6 +74,19 @@ A proof leaves the list when its statement changes or when a new general lemma a
   `Circuit/Party/Source/LocalPartCoarsen`: known norms and trace identities replace computations, and
   a repeated identification of systems is stated once.
 
+- `ManyBody/Hamiltonian/Martingale/AbstractCriterion`: the norm lower bound follows from positivity
+  of `H` at `H w - γ w` and from the hypothesis at `w`, without the spectral theorem.
+- `ManyBody/Entropy/AGSPRegionalEntropy`: `Real.sum_min_one_mul_pow_le` splits the sum at one index
+  and needs no cases.
+- `ManyBody/Hamiltonian/KroneckerSum`: a ground vector is annihilated by both nonnegative summands,
+  so its rows and columns are ground vectors of the factors.
+- `ManyBody/Entropy/Filter/PatchStationarity`: the bound `G ≤ λ` is tested on the positive part of
+  `G - λ`, without a common eigenbasis.
+- `ManyBody/Hamiltonian/PlaneLocalization`, `ManyBody/Hamiltonian/Chain/RegionalTruncation`,
+  `ManyBody/Hamiltonian/Chain/Doubled`, `ManyBody/Entropy/RegionEntropy`,
+  `ManyBody/Replica/Bell/PinnedTreeAction` and `ManyBody/Replica/Metric/Similarity`: existing lemmas
+  replace computations, and finite identities are decided.
+
 ## Long proofs that stay, with the reason
 
 - `op_birthWord`: the factors at the two parties and at all others have different forms, and each is
@@ -118,13 +130,37 @@ A proof leaves the list when its statement changes or when a new general lemma a
   entry by entry at each site; the two computations have different index types.
 - `exists_markedRatio_inv_sub_clipped_sq_le`: the estimates above and below the clipping value are
   different, and the scalar inequalities are already lemmas.
+- `exists_replicaMetric_symmetric_floor`: one chain, in which the bound on the inverse, the
+  commutations and the floor of the square each occur once.
+- `pow_le_sum_norm_offDiagonalEntry_localTerm`: the compressed terms at the last two depths differ.
+- `regional_physicalBuffer_filter`: the transport of an existing filter along one relabelling.
+- `norm_trace_gibbsState_sub_truncated_le`: the integral formula and the covariance bound are already
+  lemmas, and the rest verifies their hypotheses for the interpolated interaction.
+- `hasCommutingParentHamiltonian_of_isDecorrelated`: the two support projections are placed on
+  opposite sides of their blocks.
+- `exists_norm_ground_correlation_le`: the constants are fixed before the system.
+- `trace_regionGroundProjection_cssInteraction`: a group average and two different trace identities.
+- `exists_max_feasible_chain_zero_floor_normalized_abs_energy_sharp`: a closed condition and the limit
+  of positive floors.
+- `noncommProd_placeAlong_apply`: one induction step with one surviving configuration.
+- `norm_medStripFun_half_add_im_le`: one trace computation with consistent marginals.
+- `abs_re_inner_sub_chain_conj_le_of_local_bound`: the chain is decomposed differently with and
+  without a split index.
+- `PosSemidef.hasDerivAt_add_smul_add_smul_one_rpow_of_commute`: a joint diagonalization and the
+  derivatives of the scalar powers, each once.
+- `hasDerivWithinAt_of_isSpectralPatch_at` (`SpectralFlow/Projection`): the diagonal and the
+  off-diagonal blocks need different arguments.
+- `sum_abs_meanCos_pow_two_le` (`ReflectionPositivity/TorusMoments`): two different sums of sines.
+- `quasilocal_region_localization` (`Hamiltonian/PlaneLocalization`): what remains after the change
+  above is the choice of the radius and one chain of estimates.
+- `exists_block_layer_bounded`: four factors of one decomposition, each with its own hypotheses.
 
 ## Possible small savings, not carried out
 
 - `ManyBody/Hamiltonian/PatchClustering`, `exists_shifted_filter`: a shorter proof changes a
   definition that TNLean uses.
 - `ManyBody/Replica/Symbol/MarkedSimilaritySymbol`: about 20 lines, by grouping the norm estimates
-  that precede `norm_pairing_approx_le`.
+  that precede `norm_pairing_approx_le`; `norm_markedScalarSymbol_sub_le` would use the same bounds.
 - `Entropy/Conditional/RelativeLogMoments` and `Entropy/Conditional/UnitaryCovariance`: about 20
   lines of a common computation.
 
@@ -132,8 +168,14 @@ A proof leaves the list when its statement changes or when a new general lemma a
 
 **`Circuit/Compile`**
 
-- `QCccAdaptiveBlockCompile`: `exists_leaf_block`
+- `Block`: `exists_block_layer_bounded`
+- `QCccAdaptiveBlockCompile`: `exists_leaf_block`, `exists_sequential_teleportation_block`, `IsUniformNormalControl.exists_portRing_isQCccBlock_zero`
 - `UnblockPort`: `IsBoundedProtocol.unblock_portRing_direct`
+- `UnblockPortGate`: `exists_unblock_single_region`
+
+**`Circuit/Gate`**
+
+- `Givens`: `isTwoLevelWord_of_fixesOutside`
 
 **`Circuit/Model`**
 
@@ -176,6 +218,7 @@ A proof leaves the list when its statement changes or when a new general lemma a
 
 - `Chain/GapUpperBound`: `BondInteraction.pow_le_finrank_ground_of_lt_gap`
 - `ClusterExpansion/ProductForm`: `sum_prod_clusterCoeff`
+- `DisjointRegionalGround`: `exists_region_hard_truncation_residuals`
 - `GaussianFilterMetric`: `exists_metric_truncated_filter_budget`
 - `Martingale/NachtergaeleFullRangeEstimate`: `energy_lower_bound_of_nachtergaele_c1_c3_threshold`
 - `Martingale/NachtergaeleLowerEndpoint`: `not_unrestrictedNachtergaeleEstimate`
@@ -217,6 +260,7 @@ A proof leaves the list when its statement changes or when a new general lemma a
 
 **`ManyBody/Sites`**
 
+- `EndFactorization`: `exists_contractions_norm_sub_sq_le`
 - `Lattice/ChainCut`: `exists_interval_subset_boundaryEdges_sdiff_ssubset`
 - `Lattice/TorusConnection`: `exists_gauge_eq_one_of_isFlatAt`
 - `Template/DyadicRows`: `Template.card_mixedDyadicIndices_sample_dilation_le`
