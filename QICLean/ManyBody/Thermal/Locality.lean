@@ -26,6 +26,8 @@ small in the distance between the observable and the boundary of `B`.
 * `ManyBody.regionMatrix_gibbsState_place`: the Gibbs state of a Hamiltonian acting on `B` only,
   reduced to `B`, is the Gibbs state on `B`.
 * `ManyBody.Interaction.trace_truncated_sub_eq_integral`: the truncation formula.
+* `ManyBody.Interaction.norm_trace_gibbsState_sub_truncated_le_of_covariance_le`: the error by the
+  covariances with the deleted terms.
 * `ManyBody.Interaction.norm_trace_gibbsState_sub_truncated_le_of_hasClusterWeight`,
   `ManyBody.Interaction.traceNorm_regionMatrix_gibbsState_sub_truncated_le_of_hasClusterWeight`: the
   error for a given weight of the clusters.
@@ -152,29 +154,22 @@ theorem trace_truncated_sub_eq_integral (Φ : Interaction X T) (hΦ : ∀ k, (Φ
   rw [← h, hsplit, trace_gibbsState_add_mul disjoint_compl_right (hherm _) (hherm _)
     (Φ.partialHamiltonian_mem_supportedOperators fun k hk ↦ (mem_filter.1 hk).2) hK' hA]
 
-/-- **The error of truncating the Hamiltonian for a given weight of the clusters**: the bound of
-`Interaction.traceNorm_regionMatrix_gibbsState_sub_truncated_le_of_hasClusterWeight` for one
-observable. -/
-theorem norm_trace_gibbsState_sub_truncated_le_of_hasClusterWeight (Φ : Interaction X T)
-    (hΦ : ∀ k, (Φ.term k).IsHermitian) {J : ℝ} (hJ0 : 0 ≤ J) (hJ : ∀ k, ‖Φ.term k‖ ≤ J)
-    {α : ℝ} (hα0 : 0 ≤ α) (hα : HasGrowthConstant T α) {β K w : ℝ}
-    (hw : HasClusterWeight T (2 * |β| * J) K w) (hr : α * w < 1) {S B : Finset V} (hSB : S ⊆ B)
-    {L : ℕ} (hL1 : 0 < L) (hL : (L : ℕ∞) ≤ termsDist T S (crossingTerms T B))
-    (hL0 : K * #(crossingTerms T S) * (α * w) ^ L ≤ Real.log 3 * (1 - α * w))
-    {A : Matrix (Config X) (Config X) ℂ} (hA : A ∈ supportedOperators X S) :
+omit [DecidableEq κ] in
+/-- **The error of truncating the Hamiltonian by the covariance with the deleted terms.** Suppose
+that for every interaction whose terms are multiples of those of `Φ` and have norm at most `J`, the
+generalized covariances of an observable `A` on `B` with the terms of `Φ` crossing the boundary of
+`B` are at most `C`. Then the truncation of the Hamiltonian to `B` changes the expectation value of
+`A` by at most `|β| |∂B| C`. -/
+theorem norm_trace_gibbsState_sub_truncated_le_of_covariance_le (Φ : Interaction X T)
+    (hΦ : ∀ k, (Φ.term k).IsHermitian) {J : ℝ} (hJ : ∀ k, ‖Φ.term k‖ ≤ J) {β : ℝ} {B : Finset V}
+    {A : Matrix (Config X) (Config X) ℂ} (hA : A ∈ supportedOperators X B) {C : ℝ}
+    (hC : ∀ Ψ : Interaction X T, (∀ k, (Ψ.term k).IsHermitian) → (∀ k, ‖Ψ.term k‖ ≤ J) →
+      (∀ k, ∃ s : ℝ, Ψ.term k = s • Φ.term k) → ∀ τ : ℝ, 0 ≤ τ → τ ≤ 1 → ∀ k ∈ crossingTerms T B,
+        ‖generalizedCovariance (gibbsState β Ψ.hamiltonian) τ (Φ.term k) A‖ ≤ C) :
     ‖(gibbsState β (Φ.partialHamiltonian {k | T k ⊆ B}) * A).trace -
-        (gibbsState β Φ.hamiltonian * A).trace‖ ≤
-      4 * K * #(crossingTerms T S) * #(crossingTerms T B) / Real.log 3 * |β| * J /
-          (1 - α * w) * (α * w) ^ L * ‖A‖ := by
+        (gibbsState β Φ.hamiltonian * A).trace‖ ≤ |β| * (#(crossingTerms T B) * C) := by
   classical
-  have h1r : 0 < 1 - α * w := sub_pos.2 hr
-  have hl : 0 < Real.log 3 := Real.log_pos (by norm_num)
-  have hK0 := hw.1
-  have hr0 : 0 ≤ α * w := mul_nonneg hα0 hw.2.1
-  set E := (α * w) ^ L
-  set q := 1 - α * w
   -- The covariance with each boundary term, along the whole segment of Hamiltonians.
-  set C := 4 * K * (#(crossingTerms T S) : ℝ) * J * ‖A‖ / (Real.log 3 * q) * E with hC
   have hcov : ∀ s ∈ Set.uIoc (0 : ℝ) 1, ∀ τ ∈ Set.uIoc (0 : ℝ) 1,
       ‖generalizedCovariance (gibbsState β
         (Φ.hamiltonian - (1 - s) • Φ.partialHamiltonian (crossingTerms T B))) τ
@@ -210,22 +205,13 @@ theorem norm_trace_gibbsState_sub_truncated_le_of_hasClusterWeight (Φ : Interac
         ← sum_filter, filter_mem_eq_inter, univ_inter, ← smul_sum]
       rfl
     rw [← hΨ, partialHamiltonian, generalizedCovariance_sum_left]
-    refine (norm_sum_le _ _).trans ((sum_le_card_nsmul _ _ C fun k hk ↦ ?_).trans_eq
-      (nsmul_eq_mul _ _))
-    have hdist : (L : ℕ∞) ≤ connectingDist T S (T k) := hL.trans (termsDist_le hk)
-    have hdisj : Disjoint S (T k) :=
-      disjoint_of_connectingDist_pos (lt_of_lt_of_le (by exact_mod_cast hL1) hdist)
-    have hmin : ((min #(crossingTerms T (T k)) #(crossingTerms T S) : ℕ) : ℝ) ≤
-        #(crossingTerms T S) := by exact_mod_cast min_le_right _ _
-    have h := Ψ.norm_generalizedCovariance_le_of_hasClusterWeight hΨh hJ0 hΨJ hα0 hα hw hr
-      hdisj.symm (Φ.mem k) hA
-      (connectingDist_comm (T := T) S (T k) ▸ hdist)
-      (le_trans (by gcongr) hL0) hτ.1.le hτ.2
-    refine h.trans ?_
-    rw [hC]
-    have := hJ k
-    gcongr
-  rw [Φ.trace_truncated_sub_eq_integral hΦ β B (supportedOperators_mono hSB hA), norm_mul,
+    refine (norm_sum_le _ _).trans ((sum_le_card_nsmul _ _ C fun k hk ↦
+      hC Ψ hΨh hΨJ (fun k ↦ ?_) τ hτ.1.le hτ.2 k hk).trans_eq (nsmul_eq_mul _ _))
+    dsimp only [Ψ]
+    split_ifs
+    · exact ⟨s, rfl⟩
+    · exact ⟨1, (one_smul _ _).symm⟩
+  rw [Φ.trace_truncated_sub_eq_integral hΦ β B (hA), norm_mul,
     Complex.norm_real, Real.norm_eq_abs]
   have hint : ∀ τ ∈ Set.uIoc (0 : ℝ) 1, ‖∫ s in (0 : ℝ)..1, generalizedCovariance (gibbsState β
       (Φ.hamiltonian - (1 - s) • Φ.partialHamiltonian (crossingTerms T B))) τ
@@ -234,9 +220,60 @@ theorem norm_trace_gibbsState_sub_truncated_le_of_hasClusterWeight (Φ : Interac
       (by rw [sub_zero, abs_one, mul_one])
   have h2 := intervalIntegral.norm_integral_le_of_norm_le_const hint
   rw [sub_zero, abs_one, mul_one] at h2
-  refine (mul_le_mul_of_nonneg_left h2 (abs_nonneg β)).trans_eq ?_
-  rw [hC]
-  field_simp
+  exact mul_le_mul_of_nonneg_left h2 (abs_nonneg β)
+
+omit [Fintype κ] [DecidableEq κ] in
+/-- A bound of the expectation values of all observables on `S` in two Gibbs states bounds the trace
+norm of the difference of the reductions to `S`. -/
+theorem _root_.ManyBody.traceNorm_regionMatrix_gibbsState_sub_le {β : ℝ}
+    {H H' : Matrix (Config X) (Config X) ℂ} (hH : H.IsHermitian) (hH' : H'.IsHermitian)
+    {S : Finset V} {C : ℝ} (hC0 : 0 ≤ C) (hC : ∀ A ∈ supportedOperators X S,
+      ‖(gibbsState β H * A).trace - (gibbsState β H' * A).trace‖ ≤ C * ‖A‖) :
+    Matrix.traceNorm (regionMatrix (gibbsState β H) S - regionMatrix (gibbsState β H') S) ≤ C := by
+  have hρ : ∀ {H : Matrix (Config X) (Config X) ℂ}, H.IsHermitian →
+      (regionMatrix (gibbsState β H) S).IsHermitian := fun hH ↦
+    (regionMatrix_posSemidef X (gibbsState_posSemidef β hH) S).1
+  refine Matrix.traceNorm_le_of_forall_contraction _ _ fun U hU ↦ ?_
+  rw [((hρ hH).sub (hρ hH')).eq, Matrix.sub_mul, Matrix.trace_sub, ← trace_mul_place,
+    ← trace_mul_place]
+  exact (hC _ (place_mem_supportedOperators U)).trans
+    (mul_le_of_le_one_right hC0 ((norm_place_le U).trans hU))
+
+/-- **The error of truncating the Hamiltonian for a given weight of the clusters**: the bound of
+`Interaction.traceNorm_regionMatrix_gibbsState_sub_truncated_le_of_hasClusterWeight` for one
+observable. -/
+theorem norm_trace_gibbsState_sub_truncated_le_of_hasClusterWeight (Φ : Interaction X T)
+    (hΦ : ∀ k, (Φ.term k).IsHermitian) {J : ℝ} (hJ0 : 0 ≤ J) (hJ : ∀ k, ‖Φ.term k‖ ≤ J)
+    {α : ℝ} (hα0 : 0 ≤ α) (hα : HasGrowthConstant T α) {β K w : ℝ}
+    (hw : HasClusterWeight T (2 * |β| * J) K w) (hr : α * w < 1) {S B : Finset V} (hSB : S ⊆ B)
+    {L : ℕ} (hL1 : 0 < L) (hL : (L : ℕ∞) ≤ termsDist T S (crossingTerms T B))
+    (hL0 : K * #(crossingTerms T S) * (α * w) ^ L ≤ Real.log 3 * (1 - α * w))
+    {A : Matrix (Config X) (Config X) ℂ} (hA : A ∈ supportedOperators X S) :
+    ‖(gibbsState β (Φ.partialHamiltonian {k | T k ⊆ B}) * A).trace -
+        (gibbsState β Φ.hamiltonian * A).trace‖ ≤
+      4 * K * #(crossingTerms T S) * #(crossingTerms T B) / Real.log 3 * |β| * J /
+          (1 - α * w) * (α * w) ^ L * ‖A‖ := by
+  classical
+  have h1r : 0 < 1 - α * w := sub_pos.2 hr
+  have hl : 0 < Real.log 3 := Real.log_pos (by norm_num)
+  have hK0 := hw.1
+  have hr0 : 0 ≤ α * w := mul_nonneg hα0 hw.2.1
+  set E := (α * w) ^ L
+  set q := 1 - α * w
+  refine (Φ.norm_trace_gibbsState_sub_truncated_le_of_covariance_le hΦ hJ
+    (supportedOperators_mono hSB hA)
+    (C := 4 * K * (#(crossingTerms T S) : ℝ) * J * ‖A‖ / (Real.log 3 * q) * E)
+    fun Ψ hΨh hΨJ _ τ hτ0 hτ1 k hk ↦ ?_).trans_eq (by field_simp)
+  have hdist : (L : ℕ∞) ≤ connectingDist T S (T k) := hL.trans (termsDist_le hk)
+  have hdisj : Disjoint S (T k) :=
+    disjoint_of_connectingDist_pos (lt_of_lt_of_le (by exact_mod_cast hL1) hdist)
+  have hmin : ((min #(crossingTerms T (T k)) #(crossingTerms T S) : ℕ) : ℝ) ≤
+      #(crossingTerms T S) := by exact_mod_cast min_le_right _ _
+  refine (Ψ.norm_generalizedCovariance_le_of_hasClusterWeight hΨh hJ0 hΨJ hα0 hα hw hr
+    hdisj.symm (Φ.mem k) hA (connectingDist_comm (T := T) S (T k) ▸ hdist)
+    (le_trans (by gcongr) hL0) hτ0 hτ1).trans ?_
+  have := hJ k
+  gcongr
 
 /-- **Universal locality for a given weight of the clusters.** Let the terms of a Hermitian
 interaction have norm at most `J`, let its supports have growth constant at most `α`, and let terms
@@ -256,23 +293,14 @@ theorem traceNorm_regionMatrix_gibbsState_sub_truncated_le_of_hasClusterWeight
         regionMatrix (gibbsState β Φ.hamiltonian) S) ≤
       4 * K * #(crossingTerms T S) * #(crossingTerms T B) / Real.log 3 * |β| * J /
           (1 - α * w) * (α * w) ^ L := by
-  classical
-  have hherm : ∀ s : Finset κ, (Φ.partialHamiltonian s).IsHermitian := fun s ↦
-    isSelfAdjoint_sum _ fun k _ ↦ (hΦ k).isSelfAdjoint
-  have hρ : ∀ {H : Matrix (Config X) (Config X) ℂ}, H.IsHermitian →
-      (regionMatrix (gibbsState β H) S).IsHermitian := fun hH ↦
-    (regionMatrix_posSemidef X (gibbsState_posSemidef β hH) S).1
-  refine Matrix.traceNorm_le_of_forall_contraction _ _ fun U hU ↦ ?_
-  rw [((hρ (hherm _)).sub (hρ (isHermitian_hamiltonian hΦ))).eq, Matrix.sub_mul, Matrix.trace_sub,
-    ← trace_mul_place, ← trace_mul_place]
-  refine (Φ.norm_trace_gibbsState_sub_truncated_le_of_hasClusterWeight hΦ hJ0 hJ hα0 hα hw hr hSB
-    hL1 hL hL0 (place_mem_supportedOperators U)).trans ?_
-  refine mul_le_of_le_one_right ?_ ((norm_place_le U).trans hU)
   have h1r : 0 < 1 - α * w := sub_pos.2 hr
   have hl : 0 < Real.log 3 := Real.log_pos (by norm_num)
   have hK0 := hw.1
   have hr0 : 0 ≤ α * w := mul_nonneg hα0 hw.2.1
-  positivity
+  exact traceNorm_regionMatrix_gibbsState_sub_le
+    (isSelfAdjoint_sum _ fun k _ ↦ (hΦ k).isSelfAdjoint) (isHermitian_hamiltonian hΦ)
+    (by positivity) fun A hA ↦ Φ.norm_trace_gibbsState_sub_truncated_le_of_hasClusterWeight hΦ hJ0
+      hJ hα0 hα hw hr hSB hL1 hL hL0 hA
 
 omit [DecidableEq κ] in
 /-- **The error of truncating the Hamiltonian at high temperature**: the bound of

@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Entropy.GibbsMarkov.ComplexPower
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import QICLean.Analysis.Exponential.TraceExponentialPerturbation
@@ -58,6 +59,17 @@ theorem generalizedCovariance_one {ρ : Matrix α α ℂ} (hρ : ρ.PosDef) (A B
     generalizedCovariance ρ 1 A B = (ρ * (A * B)).trace - (ρ * A).trace * (ρ * B).trace := by
   rw [generalizedCovariance, sub_self, Complex.ofReal_one, Complex.ofReal_zero, posDefPow_zero,
     posDefPow_one hρ, Matrix.mul_one, Matrix.mul_assoc]
+
+/-- If `A` commutes with `ρ`, the generalized covariance does not depend on `τ`: it is
+`Tr(ρ A B) - Tr(ρ A) Tr(ρ B)`. -/
+theorem generalizedCovariance_eq_of_commute {ρ : Matrix α α ℂ} (hρ : ρ.PosDef)
+    {A : Matrix α α ℂ} (hA : Commute ρ A) (τ : ℝ) (B : Matrix α α ℂ) :
+    generalizedCovariance ρ τ A B = (ρ * (A * B)).trace - (ρ * A).trace * (ρ * B).trace := by
+  have hlog : Commute (CFC.log ρ) A := hA.cfc_real Real.log
+  have hpow : Commute (posDefPow ρ (1 - τ : ℝ)) A := (hlog.smul_left _).exp_left
+  rw [generalizedCovariance, Matrix.mul_assoc (posDefPow ρ τ), ← hpow.eq, ← Matrix.mul_assoc,
+    ← posDefPow_add, ← Complex.ofReal_add, add_sub_cancel, Complex.ofReal_one, posDefPow_one hρ,
+    Matrix.mul_assoc]
 
 /-- The generalized covariance is additive in its first argument. -/
 theorem generalizedCovariance_sum_left {ι : Type*} (s : Finset ι) (ρ : Matrix α α ℂ) (τ : ℝ)
