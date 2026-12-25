@@ -990,9 +990,9 @@ $N$ in asymptotic phase equivalence.
               \end{align}
         \item Choosing $j=\lfloor N/2\rfloor$ for every family $D_N\subseteq\Fin{N}\times\Fin{W}$
               yields states $\sigma_N$ prepared from $\rho_N=\ketbra{0\cdots0}{0\cdots0}$ by
-              asymptotic $\mathrm{QCcc}$ conversion ($k=1$, depth $0$, error $0$) with unit-norm
-              observables $A_N\in\mathcal{A}_{C(\{0\})}$,
-              $B_N\in\mathcal{A}_{C(\{\lfloor N/2\rfloor\})}$ at distance greater than
+              asymptotic $\mathrm{QCcc}$ conversion, and observables
+              $A_N\in\mathcal{A}_{C(\{0\})}$, $B_N\in\mathcal{A}_{C(\{\lfloor N/2\rfloor\})}$ of
+              norm at most one, at distance greater than
               $\lfloor N/2\rfloor-1$, which tends to infinity, whose connected
               correlation equals $\frac{1}{4}$ for
               all $N\ge2$, so it does not tend to $0$, and no non-adaptive asymptotic conversion
@@ -1007,8 +1007,8 @@ $N$ in asymptotic phase equivalence.
     $\Phi(\rho_0)=\frac{1}{2}\bigl(\ketbra{0\cdots0}{0\cdots0}
         +\ketbra{\mathbf{x}_{0,j}}{\mathbf{x}_{0,j}}\bigr)$ where $\mathbf{x}_{0,j}$ equals $1$ on
     $(0,0)$ and $(j,0)$ and $0$ elsewhere, giving $\tr(\Phi(\rho_0)A)=\tr(\Phi(\rho_0)B)=
-        \tr(\Phi(\rho_0)AB)=\frac{1}{2}$ and connected correlation $\frac{1}{4}$. For~(2), if a
-    non-adaptive asymptotic conversion existed with depth $T_N\le C(1+\log(N+1))^p$ and error
+        \tr(\Phi(\rho_0)AB)=\frac{1}{2}$ and connected correlation $\frac{1}{4}$. For~(2), this
+    single block of depth $0$ is a conversion with error $0$. If a non-adaptive asymptotic conversion existed with depth $T_N\le C(1+\log(N+1))^p$ and error
     $\varepsilon_N\to0$, then for large $N$ both $2T_N\le\lfloor N/2\rfloor-1$ and
     $\varepsilon_N<\frac{1}{16}$, contradicting Theorem~\ref{thm:qccc_port_ring_light_cone}(3),
     which gives $\frac{1}{4}\le\varepsilon_N(3+\varepsilon_N)<\frac{1}{4}$.
@@ -1035,9 +1035,9 @@ $N$ in asymptotic phase equivalence.
               $\ketbra{\mathrm{GHZ}_M^{\mathrm{anc}}}{\mathrm{GHZ}_M^{\mathrm{anc}}}$ exactly from
               $\rho_M$.
         \item For every $M\ge3$, the resulting $1$-block depth-$2$ pure-state $\mathrm{QCcc}$
-              output has unit-norm single-site projectors $A,B$ at ring sites $0$ and
-              $2\lfloor M/2\rfloor$, at distance greater than $2\lfloor M/2\rfloor-1$, with
-              connected correlation
+              output $\sigma_M$ admits operators $A$ and $B$ of norm at most one, supported on the
+              ring sites $0$ and $2\lfloor M/2\rfloor$ at distance greater than
+              $2\lfloor M/2\rfloor-1$, with connected correlation
               \begin{align}
                   \tr(\sigma_M AB)-\tr(\sigma_M A)\tr(\sigma_M B) & =\frac{1}{4}.
                   \notag
@@ -1566,8 +1566,9 @@ $N$ in asymptotic phase equivalence.
               ring of $N$ sites and $W$ wires per site, for any environment set $D$ and dimension
               bound $B_{\mathrm{port}}$.
         \item On the $4$-qubit ring ($N=4$), there exists a depth-$0$, $B=2$ bounded $\mathrm{QCcc}$
-              block $\Phi$ that is not a depth-$0$ $\mathrm{QCcc}$ block on the ring of $4$ sites
-              for any environment set $D\subseteq\Fin{4}$ and any dimension bound
+              block $\Phi$ in the sense of Definition~\ref{def:port_bounded_adaptive} that is not a
+              depth-$0$ $\mathrm{QCcc}$ block in the sense of Definition~\ref{def:qccc_protocol} on
+              the ring of $4$ sites for any environment set $D\subseteq\Fin{4}$ and any dimension bound
               $B\in\N$~\cite{Piroli2021LOCC}.
     \end{enumerate}
 \end{theorem}

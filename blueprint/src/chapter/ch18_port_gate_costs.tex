@@ -987,8 +987,9 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
         \item \emph{Bounded sequential classical control} on the ring with remaining unmeasured
               site budget $R\subseteq\Fin{N}$ is generated inductively by: (i) the identity channel
               on bases of cardinality in $[1,B]$; (ii) prefixing any onsite layer of trace-preserving
-              families between bases of cardinality in $[1,B]$; and (iii) measuring a single site
-              $s_0\in R$ via a trace-preserving Kraus family $M$ at $s_0$ and branching on the
+              families between bases of cardinality in $[1,B]$; and (iii) on bases of cardinality in
+              $[1,B]$, measuring a single site $s_0\in R$ via a trace-preserving Kraus family $M$
+              from the space at $s_0$ to itself and branching on the
               outcome $m$ to a bounded sequential classical-control continuation on the reduced
               budget $R\setminus\{s_0\}$. This enforces internal causal ordering and the
               one-measurement-per-site rule of~\cite{Piroli2021LOCC}.
@@ -1088,8 +1089,10 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
         \item A \emph{port block} of depth $T$ composes a depth-$T$ unitary dilation (environments
               in $D$, dimension bound $d$ outside $D$) with port sequential classical control on
               $\Fin{N}$.
-        \item A \emph{$K$-block port adaptive protocol} of depth $T$ composes $K$ port blocks (with
-              a trailing unitary dilation at $K=0$) whose quantum depths sum to at most $T$.
+        \item A \emph{$K$-block port adaptive protocol} of depth $T$ is the composition of $K$
+              port blocks followed by a trailing unitary dilation (environments in $D$, dimension
+              bound $d$ outside $D$), the depths of the blocks and of the trailing dilation summing
+              to at most $T$.
     \end{enumerate}
     Every port sequential classical-control map is an adaptive protocol of depth $0$ on the port
     ring, and every $K$-block port adaptive protocol of depth $T$ is an adaptive protocol of depth
