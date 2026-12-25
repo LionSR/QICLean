@@ -460,7 +460,9 @@ theorem pieceEvolution_map_conj (p : Finset (integerBox a b) → Prop) [Decidabl
     pieceEvolution p β
         (P.map fun s ↦ ⟨s.duration, s.duration_nonneg, s.ham.conj W hW_unit hW_supp⟩) t =
       Wᴴ * pieceEvolution p β P t * W := by
-  have hWW : W * Wᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hW_unit
+  have hWW (M : Matrix (Config X) (Config X) ℂ) : W * (Wᴴ * M) = M := by
+    rw [← Matrix.mul_assoc, show W * Wᴴ = 1 from Matrix.mem_unitaryGroup_iff.mp hW_unit,
+      Matrix.one_mul]
   have hWW' : Wᴴ * W = 1 := by
     simpa [star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp hW_unit
   induction P generalizing t with
@@ -470,14 +472,7 @@ theorem pieceEvolution_map_conj (p : Finset (integerBox a b) → Prop) [Decidabl
     split_ifs
     · exact stepEvolution_conj p step.ham W hW_unit hW_supp β t
     · rw [ih (t - step.duration), stepEvolution_conj p step.ham W hW_unit hW_supp β step.duration]
-      calc (Wᴴ * pieceEvolution p β rest (t - step.duration) * W) *
-              (Wᴴ * stepEvolution p step.ham β step.duration * W)
-          = Wᴴ * pieceEvolution p β rest (t - step.duration) * (W * Wᴴ) *
-              stepEvolution p step.ham β step.duration * W := by
-            simp only [Matrix.mul_assoc]
-        _ = Wᴴ * (pieceEvolution p β rest (t - step.duration) *
-              stepEvolution p step.ham β step.duration) * W := by
-            rw [hWW, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+      simp only [Matrix.mul_assoc, hWW]
 
 theorem pieceEvolution_conjAfterSteps_le (p : Finset (integerBox a b) → Prop) [DecidablePred p]
     (W : Matrix (Config X) (Config X) ℂ)
@@ -507,7 +502,9 @@ theorem pieceEvolution_conjAfterSteps_ge (p : Finset (integerBox a b) → Prop) 
     pieceEvolution p β (conjAfterSteps W hW_unit hW_supp P r) t =
       Wᴴ * (pieceEvolution p β P t * (pieceEvolution p β P r)ᴴ) * W *
         pieceEvolution p β P r := by
-  have hWW : W * Wᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hW_unit
+  have hWW (M : Matrix (Config X) (Config X) ℂ) : W * (Wᴴ * M) = M := by
+    rw [← Matrix.mul_assoc, show W * Wᴴ = 1 from Matrix.mem_unitaryGroup_iff.mp hW_unit,
+      Matrix.one_mul]
   have hWW' : Wᴴ * W = 1 := by
     simpa [star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp hW_unit
   induction P generalizing r t with
@@ -539,46 +536,16 @@ theorem pieceEvolution_conjAfterSteps_ge (p : Finset (integerBox a b) → Prop) 
           simp only [pieceEvolution, htr, hsub_gt, htd, hle, ↓reduceIte]
           rw [show t - r - (step.duration - r) = t - step.duration by ring,
             pieceEvolution_map_conj, stepEvolution_conj, hsub_ev]
-          calc (Wᴴ * pieceEvolution p β rest (t - step.duration) * W) *
-                  (Wᴴ * (stepEvolution p step.ham β step.duration *
-                    (stepEvolution p step.ham β r)ᴴ) * W) *
-                  stepEvolution p step.ham β r
-              = Wᴴ * pieceEvolution p β rest (t - step.duration) * (W * Wᴴ) *
-                  (stepEvolution p step.ham β step.duration *
-                    (stepEvolution p step.ham β r)ᴴ) * W *
-                  stepEvolution p step.ham β r := by
-                simp only [Matrix.mul_assoc]
-            _ = Wᴴ * (pieceEvolution p β rest (t - step.duration) *
-                  stepEvolution p step.ham β step.duration *
-                  (stepEvolution p step.ham β r)ᴴ) * W *
-                  stepEvolution p step.ham β r := by
-                rw [hWW, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+          simp only [Matrix.mul_assoc, hWW]
     · have hr_gt : step.duration < r := not_le.mp hle
       have ht_gt : step.duration < t := lt_of_lt_of_le hr_gt hrt
       simp only [pieceEvolution, not_le.mpr hr_gt, not_le.mpr ht_gt, ↓reduceIte]
       rw [ih (sub_nonneg.mpr hr_gt.le) (sub_le_sub_right hrt step.duration)]
-      have hU0 : stepEvolution p step.ham β step.duration *
-          (stepEvolution p step.ham β step.duration)ᴴ = 1 :=
-        Matrix.mem_unitaryGroup_iff.mp (stepEvolution_mem_unitaryGroup p step.ham β step.duration)
-      rw [Matrix.conjTranspose_mul]
-      calc Wᴴ * (pieceEvolution p β rest (t - step.duration) *
-              (pieceEvolution p β rest (r - step.duration))ᴴ) * W *
-              pieceEvolution p β rest (r - step.duration) *
-              stepEvolution p step.ham β step.duration
-          = Wᴴ * (pieceEvolution p β rest (t - step.duration) *
-              (stepEvolution p step.ham β step.duration *
-                (stepEvolution p step.ham β step.duration)ᴴ) *
-              (pieceEvolution p β rest (r - step.duration))ᴴ) * W *
-              (pieceEvolution p β rest (r - step.duration) *
-                stepEvolution p step.ham β step.duration) := by
-            rw [hU0, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-        _ = Wᴴ * (pieceEvolution p β rest (t - step.duration) *
-              stepEvolution p step.ham β step.duration *
-              ((stepEvolution p step.ham β step.duration)ᴴ *
-                (pieceEvolution p β rest (r - step.duration))ᴴ)) * W *
-              (pieceEvolution p β rest (r - step.duration) *
-                stepEvolution p step.ham β step.duration) := by
-            simp only [Matrix.mul_assoc]
+      have hU0 (M : Matrix (Config X) (Config X) ℂ) : stepEvolution p step.ham β step.duration *
+          ((stepEvolution p step.ham β step.duration)ᴴ * M) = M := by
+        rw [← Matrix.mul_assoc, ← star_eq_conjTranspose, Matrix.mem_unitaryGroup_iff.mp
+          (stepEvolution_mem_unitaryGroup p step.ham β step.duration), Matrix.one_mul]
+      simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc, hU0]
 
 /-! ### Piecewise differentiation and FTC -/
 
