@@ -1361,6 +1361,11 @@ public import QICLean.Entropy.Renyi.SchmidtRankMixture
 public import QICLean.Entropy.Renyi.Smooth
 public import QICLean.Entropy.Renyi.Tail
 public import QICLean.Entropy.Renyi.VonNeumannBound
+public import QICLean.Entropy.StringNet.DoubledFibonacci
+public import QICLean.Entropy.StringNet.FrameAverage
+public import QICLean.Entropy.StringNet.IntegerEntropy
+public import QICLean.Entropy.StringNet.NoOrthogonalPair
+public import QICLean.Entropy.StringNet.PentagonSums
 public import QICLean.Entropy.StrongSubadditivity.Basic
 public import QICLean.Entropy.StrongSubadditivity.EntropyMarkovReverse
 public import QICLean.Entropy.StrongSubadditivity.MarkovChain
