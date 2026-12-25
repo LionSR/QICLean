@@ -334,11 +334,10 @@ proof sketch lines 359--370. For a density operator `ρ` with purification
 `{Tᵢ}` acting on Bob's system realizing the decomposition: tracing out
 Bob's system after applying `id ⊗ Tᵢ` to `|ψ⟩⟨ψ|` recovers `λᵢ ρᵢ`.
 
-The trace hypothesis on `ρ` is carried for fidelity to Wolf's "density
-operator" hypothesis even though the proof below only needs `ρ.PosSemidef`;
-the convex decomposition already forces `ρ.trace = 1` (it is a convex
-combination of trace-one operators). -/
-theorem exists_instrument_of_isConvexDecomposition (hρ : ρ.PosSemidef)
+That `ρ` is a density operator need not be assumed: it is positive semidefinite
+because it has a purification, and has trace one because it is a convex
+combination of trace-one operators. -/
+theorem exists_instrument_of_isConvexDecomposition
     {ψ : Fin dA × Fin dB → ℂ} (hpsi : IsPurification ρ ψ)
     {lam : Fin n → ℝ} {rho' : Fin n → Matrix (Fin dA) (Fin dA) ℂ}
     (hdecomp : IsConvexDecomposition ρ lam rho') :
@@ -350,6 +349,7 @@ theorem exists_instrument_of_isConvexDecomposition (hρ : ρ.PosSemidef)
   have hCC : C * Cᴴ = ρ := by
     rw [hCdef, ← partialTraceRight_vecMulVec_eq]
     exact hpsi
+  have hρ : ρ.PosSemidef := hCC ▸ posSemidef_self_mul_conjTranspose C
   have hn0 : n ≠ 0 := by
     rintro rfl
     simp at hlamsum

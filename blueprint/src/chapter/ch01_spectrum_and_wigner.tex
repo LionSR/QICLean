@@ -590,12 +590,29 @@ $v$ is multiplied by a nonzero scalar.
 \end{theorem}
 
 \begin{proof}\leanok
-    The canonical linear isometry between $\C^d$ and its Euclidean-space
-    realization induces inverse maps on rays. This identification preserves
-    transition probabilities and commutes with both the unitary action and
-    coordinatewise conjugation. Apply projective Wigner rigidity on the
-    Euclidean-space realization and return the two alternatives through the
-    inverse identification.
+    For $d=0$ there are no rays, so let $d\geq1$. The rays $[e_i]$ of the
+    standard basis are mutually orthogonal, hence so are their images, and
+    there is a unitary $V$ with $f([e_i])=V\cdot[e_i]$ for all $i$. The map
+    $p\mapsto V^\dagger\cdot f(p)$ preserves transition probabilities and
+    fixes every $[e_i]$, so it preserves the moduli of the coordinates of
+    normalized representatives. It therefore sends $[e_0+e_i]$ to
+    $[e_0+c_ie_i]$ with $|c_i|=1$. With $D=\operatorname{diag}(1,c_1,\ldots,c_{d-1})$,
+    the map $g(p)=D^\dagger V^\dagger\cdot f(p)$ also fixes every
+    $[e_0+e_i]$.
+
+    Comparing transition probabilities with $[e_0+e_i]$ shows that $g$
+    preserves $\operatorname{Re}(\overline{x_0}x_i)$ for normalized
+    representatives $x$. Hence $g$ fixes the rays $[e_0+e_i+e_j]$, then
+    the rays $[e_i+e_j]$, and so it preserves
+    $\operatorname{Re}(\overline{x_i}x_j)$ for all $i,j$. Since the moduli
+    are preserved as well, $\operatorname{Im}(\overline{x_i}x_j)$ is
+    preserved up to sign; in particular
+    $g([e_i+\mathrm{i}e_j])=[e_i\pm\mathrm{i}e_j]$. The sign is the same for
+    all pairs: the image $y$ of the vector $\sum_a(1+\mathrm{i}a)e_a$, all of
+    whose products $\overline{x_i}x_j$ with $i\ne j$ have nonzero imaginary part, satisfies
+    $\overline{y_i}y_j\,\overline{y_j}y_k=|y_j|^2\,\overline{y_i}y_k$, and
+    this identity excludes mixed signs. So $g$ is the identity or the
+    coordinatewise conjugation on all rays, and $f(p)=VD\cdot g(p)$.
 \end{proof}
 
 \begin{theorem}[Wigner's theorem]\label{thm:wigner}

@@ -103,11 +103,11 @@ reduced state.
 \end{theorem}
 
 \begin{proof}\leanok
-    Tracing out the second factor of $(\id\otimes T)(\ketbra{\psi}{\psi})$
-    applies $T$ to each rank-one block $\ketbra{a}{b}\mapsto C_{i,a}\,
-    \overline{C_{j,b}}$ of the coefficient matrix and takes its trace; the
-    trace-pairing identity $\tr[T(M)]=\tr[M\,T^*(\Id)]$ turns this into the
-    displayed bilinear form in the rows of $C$. Wolf derives this identity
+    The $(i,j)$ entry of the left-hand side is
+    $\sum_{a,b}C_{ia}\overline{C_{jb}}\,\tr[T(\ketbra{a}{b})]$. By the
+    trace-pairing identity,
+    $\tr[T(\ketbra{a}{b})]=\tr[\ketbra{a}{b}\,T^*(\Id)]=(T^*(\Id))_{ba}$, so
+    this entry is $\bigl(C\,(T^*(\Id))^{\mathsf T}C^\dagger\bigr)_{ij}$. Wolf derives this identity
     for the canonical purification $\psi=(\sqrt\rho\otimes\Id)\ket\Omega$;
     the argument here uses only the coefficient matrix of $\psi$ and
     linearity, so it holds for an arbitrary purification.
@@ -244,9 +244,9 @@ weight can $\rho_1$ carry in a convex decomposition of $\rho$?
     Lemma~\ref{lem:ker_subset_of_convex_decomposition}.
 
     The existence of a decomposition with weight $c$ on $\rho_1$ is
-    equivalent to $\rho-c\rho_1\ge0$: given the kernel inclusion, the
-    remaining terms of the decomposition sum to $\rho-c\rho_1$, itself a
-    positive-semidefinite combination; conversely, when
+    equivalent to $\rho-c\rho_1\ge0$: given a
+    decomposition, its remaining terms sum to $\rho-c\rho_1$, which is
+    therefore positive semidefinite; conversely, when
     $\rho-c\rho_1\ge0$ its trace is $1-c\ge0$, so either $c=1$ and
     $\rho=\rho_1$ (a zero-trace positive-semidefinite matrix vanishes), or
     $c<1$ and $\sigma:=(1-c)^{-1}(\rho-c\rho_1)$ is a density operator with
