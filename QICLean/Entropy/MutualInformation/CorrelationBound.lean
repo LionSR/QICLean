@@ -21,6 +21,7 @@ correlation of any two observables by the mutual information.
 
 ## Main results
 
+* `Entropy.mutualInformation_nonneg`: the mutual information of a state is nonnegative.
 * `Matrix.half_mul_traceNorm_sub_sq_le_mutualInformation`: the distance to the product of the
   marginals.
 * `Matrix.norm_correlation_sq_le_mutualInformation`: the bound of correlations (arXiv:0704.3906,
@@ -78,3 +79,10 @@ theorem norm_correlation_sq_le_mutualInformation {ρ : Matrix (L × R) (L × R) 
     _ ≤ _ := by gcongr
 
 end Matrix
+
+/-- **Nonnegativity of the mutual information.** For every density matrix `ρ_AB`,
+`I(A:B) = S(ρ_A) + S(ρ_B) - S(ρ_AB) ≥ 0`. -/
+theorem Entropy.mutualInformation_nonneg {dA dB : ℕ}
+    {ρ : Matrix (Fin dA × Fin dB) (Fin dA × Fin dB) ℂ} (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) :
+    0 ≤ mutualInformation ρ hρ.isHermitian :=
+  le_trans (by positivity) (Matrix.half_mul_traceNorm_sub_sq_le_mutualInformation hρ hρ1)
