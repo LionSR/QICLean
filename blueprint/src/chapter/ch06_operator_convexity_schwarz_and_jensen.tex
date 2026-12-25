@@ -258,122 +258,10 @@ matrix-order tools used independently of the Fundamental Theorem.
 
 \section{Operator Jensen inequality for positive maps}
 
-\begin{definition}[Finite-POVM dilation construction]\label{def:operator_jensen_povm_aux}
-    \lean{Matrix.povmIsometry, Matrix.povmDiagonal}
-    \leanok
-    For a finite family of matrices $\{C_i\}_{i\in\iota}$ and a defect block
-    $S$, one forms an isometric dilation whose rows are the adjoints of the
-    matrices $C_i$ together with the adjoint of $S$. One also forms the scalar
-    block-diagonal matrix whose $\iota$-blocks carry prescribed weights and
-    whose defect block carries a single scalar.
-\end{definition}
-
-\begin{lemma}[Compression auxiliary for Jensen]\label{lem:operator_jensen_inverse_compression}
-    \lean{Matrix.PosDef.inverse_compression_le}
-    \leanok
-    Let $Y$ be positive definite and let $W$ be an isometry. Then
-    \begin{align}
-        (W^\dagger YW)^{-1}
-        \le W^\dagger Y^{-1}W.
-        \label{eq:opconv_inverse_compression_le}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Apply the Schur-complement criterion to the block matrix
-    $\begin{psmallmatrix}Y^{-1}&W\\W^\dagger&W^\dagger YW\end{psmallmatrix}$.
-    The lower-right Schur complement is zero, hence positive semidefinite, and
-    compressing the resulting upper-left Schur complement by $W$ gives
-    (\ref{eq:opconv_inverse_compression_le}).
-\end{proof}
-
-\begin{lemma}[Finite-POVM compression identities]\label{lem:operator_jensen_povm_compression}
-    \lean{Matrix.povmIsometry_star_mul,
-        Matrix.povmIsometry_compress_diagonal,
-        Matrix.povm_sum_add_defect,
-        Matrix.povmDiagonal_posDef,
-        Matrix.povmDiagonal_inv,
-        Matrix.povmIsometry_compress_diagonal_inv}
-    \leanok
-    If the defect block satisfies
-    \begin{align}
-        SS^\dagger
-        =\Id-\sum_{i\in\iota}C_iC_i^\dagger,
-        \label{eq:opconv_defect_block_relation}
-    \end{align}
-    then the dilation is an isometry, and compressing the weighted scalar
-    block-diagonal matrix gives
-    $\sum_{i\in\iota}w_iC_iC_i^\dagger+tSS^\dagger$.
-    The defect relation can also be written as
-    $\sum_{i\in\iota}C_iC_i^\dagger+SS^\dagger=\Id$.
-    Strict positivity of all weights together with $t>0$ implies positive
-    definiteness of the scalar block-diagonal matrix. If all weights are
-    nonzero and the defect scalar is nonzero, the inverse diagonal has
-    reciprocal weights, and compressing this inverse gives
-    $\sum_{i\in\iota}w_i^{-1}C_iC_i^\dagger+t^{-1}SS^\dagger$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Expand the block matrix multiplication entrywise. The defect identity
-    (\ref{eq:opconv_defect_block_relation}) gives the isometry relation after
-    summing the $\iota$-blocks and the defect block, and the weighted
-    compression identity follows from the same expansion with the scalar
-    diagonal inserted. Positive definiteness uses strict positivity of every
-    diagonal entry, while the inverse formula uses the nonvanishing of every
-    diagonal entry.
-\end{proof}
-
-\begin{lemma}[Finite-POVM resolvent inequality]\label{lem:operator_jensen_povm_resolvent}
-    \lean{Matrix.povm_resolvent_inv_le}
-    \leanok
-    \uses{lem:operator_jensen_povm_compression, lem:operator_jensen_inverse_compression}
-    Let $w_i\ge0$ and $t>0$. If the defect block satisfies
-    $SS^\dagger=\Id-\sum_{i\in\iota}C_iC_i^\dagger$, then
-    \begin{align}
-        \left(\sum_{i\in\iota}w_iC_iC_i^\dagger+t\Id\right)^{-1}
-        \le
-        \sum_{i\in\iota}(w_i+t)^{-1}C_iC_i^\dagger+t^{-1}SS^\dagger.
-        \label{eq:opconv_povm_resolvent_bound}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:operator_jensen_povm_compression, lem:operator_jensen_inverse_compression}
-    Apply the compression inequality
-    (\ref{eq:opconv_inverse_compression_le}) to the positive definite
-    scalar block-diagonal matrix with entries $w_i+t$ and defect entry $t$.
-    The compression identities rewrite the compressed matrix as
-    $\sum_iw_iC_iC_i^\dagger+t\Id$ and its inverse compression as the upper
-    bound in (\ref{eq:opconv_povm_resolvent_bound}).
-\end{proof}
-
-\begin{lemma}[Spectral finite-POVM resolution]\label{lem:operator_jensen_spectral_resolution}
-    \lean{Matrix.posSemidef_spectral_resolution}
-    \leanok
-    Let $A\ge0$ be a finite matrix. There are positive semidefinite matrices
-    $P_i$ and non-negative real numbers $\lambda_i$ such that
-    \begin{align}
-        \sum_iP_i&=\Id, \notag\\
-        A&=\sum_i\lambda_iP_i.
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Diagonalize the Hermitian matrix $A$ by a unitary matrix. The matrices
-    $P_i$ are the conjugates of the rank-one diagonal matrix units, their sum is
-    the identity, and positive semidefiniteness of $A$ gives $\lambda_i\ge0$.
-\end{proof}
-
 \begin{lemma}[Positive-map resolvent inequality]\label{lem:operator_jensen_positive_map_resolvent}
     \lean{Matrix.positiveMap_resolvent_inv_le}
     \leanok
-    \uses{lem:operator_jensen_povm_resolvent,
-        lem:operator_jensen_spectral_resolution}
+    \uses{thm:wolf_thm_5_11_subunital_jensen}
     Let $T$ be a positive subunital map, let $A\ge0$, and let $t>0$. Then
     \begin{align}
         (T(A)+t\Id)^{-1}
@@ -385,40 +273,11 @@ matrix-order tools used independently of the Fundamental Theorem.
 
 \begin{proof}
     \leanok
-    \uses{lem:operator_jensen_povm_resolvent,
-        lem:operator_jensen_spectral_resolution}
-    Use the spectral resolution $A=\sum_i\lambda_iP_i$. The matrices
-    $T(P_i)$ are positive semidefinite and sum to $T(\Id)\le\Id$. Write each
-    $T(P_i)$ as $C_iC_i^\dagger$ using the positive square root, and write the
-    defect $\Id-\sum_iT(P_i)$ as $SS^\dagger$. The finite-POVM resolvent
-    inequality gives the desired estimate after substituting the spectral
-    formula for $(A+t\Id)^{-1}$.
-\end{proof}
-
-\begin{lemma}[Positive-map real-power integrand inequality]
-    \label{lem:operator_jensen_positive_map_rpow_integrand}
-    \lean{Matrix.positiveMap_rpowIntegrand₀₁_jensen}
-    \leanok
-    \uses{lem:operator_jensen_positive_map_resolvent}
-    Let $T$ be a positive subunital map, let $A\ge0$, let
-    $p\in(0,1)$, and let $t>0$. Then
-    \begin{align}
-        T\!\left(f_{p,t}(A)\right)
-        &\le f_{p,t}(T(A)), \notag\\
-        f_{p,t}(x)
-        &=t^p\left(t^{-1}-(t+x)^{-1}\right).
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:operator_jensen_positive_map_resolvent}
-    Rewrite the continuous functional calculus in resolvent form as
-    $f_{p,t}(X)=t^{p-1}\Id-t^p(t\Id+X)^{-1}$.
-    After applying the linear map $T$, the difference
-    $f_{p,t}(T(A))-T(f_{p,t}(A))$ is exactly $t^p$ times the positive matrix
-    supplied by the positive-map resolvent inequality.
+    \uses{thm:wolf_thm_5_11_subunital_jensen}
+    The function $x\mapsto(x+t)^{-1}$ is operator convex on $[0,\infty)$, since
+    $x\mapsto-(x+t)^{-1}$ is operator monotone there. Its value at $0$ is
+    $t^{-1}$, so the subunital Jensen inequality with defect term
+    (\ref{eq:wolf_subunital_defect}) is the assertion.
 \end{proof}
 
 \begin{lemma}[Positive-map convex real-power integrand inequality]
@@ -478,22 +337,11 @@ matrix-order tools used independently of the Fundamental Theorem.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:operator_jensen_positive_map_rpow_integrand, lem:ordered-integral-linear-map}
-    For $p=0$ the assertion is the subunitality condition
-    $T(\Id)\le\Id$. For $p=1$ it is an equality. For $0<p<1$, use Carlen's
-    integral representation of $A^p$ by the functions
-    $f_{p,t}(x)=t^p(t^{-1}-(t+x)^{-1})$. The pointwise inequality
-    $T(f_{p,t}(A))\le f_{p,t}(T(A))$ is
-    Lemma~\ref{lem:operator_jensen_positive_map_rpow_integrand}. Put
-    $F(t)=f_{p,t}(A)$ and $G(t)=f_{p,t}(T(A))$; both are integrable by the
-    representation theorem. Apply Lemma~\ref{lem:ordered-integral-linear-map}
-    to $-F$ and $-G$, using $-G(t)\leq T(-F(t))$, to obtain
-    \begin{align}
-        -\int G\,d\mu&\leq -T\!\left(\int F\,d\mu\right),\notag\\
-        T(A^p)&=T\!\left(\int F\,d\mu\right)
-        \leq\int G\,d\mu=(T(A))^p.
-        \label{eq:ch06_concave_power_integral_jensen}
-    \end{align}
+    \uses{lem:standard_operator_monotone_convex, thm:wolf_thm_5_13_monotone_jensen}
+    The function $x\mapsto x^p$ is operator monotone on $[0,\infty)$ and
+    nonnegative at $0$, so this is the operator Jensen inequality for
+    operator-monotone functions,
+    Theorem~\ref{thm:wolf_thm_5_13_monotone_jensen}.
 \end{proof}
 
 \begin{theorem}[Jensen for convex real powers]\label{thm:posMap_rpow_convex_jensen}
@@ -507,25 +355,10 @@ matrix-order tools used independently of the Fundamental Theorem.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:operator_jensen_positive_map_rpow_integrand_convex,
-        lem:ordered-integral-linear-map}
-    For $p=1$ the assertion is an equality. For $1<p<2$, use Carlen's
-    integral representation of $A^p$ by the convex integrands
-    $g_{p,t}(x)=t^{p-2}x+t^p(t+x)^{-1}-t^{p-1}$. The pointwise inequality
-    $g_{p,t}(T(A))\le T(g_{p,t}(A))$ is
-    Lemma~\ref{lem:operator_jensen_positive_map_rpow_integrand_convex}.
-    Lemma~\ref{lem:ordered-integral-linear-map} integrates the pointwise
-    inequality and commutes $T$ with the integral, giving
-    \begin{align}
-        (T(A))^p&=\int g_{p,t}(T(A))\,d\mu(t)
-        \leq T\!\left(\int g_{p,t}(A)\,d\mu(t)\right)=T(A^p).
-        \label{eq:ch06_convex_power_integral_jensen}
-    \end{align}
-    Both integrands are integrable by the representing-measure theorem.
-    The endpoint $p=2$ follows by taking the limit $q\to2^-$ in
-    $(T(A))^q\le T(A^q)$: since $M^q\to M^2$ in the operator norm as
-    $q\to2^-$ for any positive semidefinite $M$, and the Loewner order is
-    closed, this gives $(T(A))^2\le T(A^2)$.
+    \uses{lem:standard_operator_monotone_convex, thm:wolf_thm_5_11_subunital_jensen}
+    The function $x\mapsto x^p$ is operator convex on $[0,\infty)$ and vanishes
+    at $0$, so this is the subunital operator Jensen inequality,
+    Theorem~\ref{thm:wolf_thm_5_11_subunital_jensen}.
 \end{proof}
 
 \begin{theorem}[Jensen for concave log]\label{thm:posMap_log_concave_jensen}
