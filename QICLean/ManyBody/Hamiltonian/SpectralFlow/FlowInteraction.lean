@@ -73,7 +73,8 @@ theorem exists_interaction_spectralFlowGenerator {p : ℕ} (hp : 1 ≤ p) {δ : 
             (∀ i, Commute (piKronecker w) ((Ψ s).term i)) →
             ∀ k, Commute (piKronecker w) ((Ω s).term k) := by
   obtain ⟨C, c, hC, hc, h⟩ :=
-    exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le.{uV, uX, uk} hp hδ R vR b₀ Kg kg
+    exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le.{uV, max uV uX, uk} hp hδ
+      R vR b₀ Kg kg
   set α : ℝ := (p : ℝ) / (p + 1)
   have hα : 0 < α := kernelExponent_pos hp
   have hα1 : α ≤ 1 := kernelExponent_le_one p
@@ -84,7 +85,7 @@ theorem exists_interaction_spectralFlowGenerator {p : ℕ} (hp : 1 ≤ p) {δ : 
   let D (s : ℝ) (i : ι) : Matrix (Config X) (Config X) ℂ :=
     spectralFlowGenerator p δ (Φ s).hamiltonian ((Ψ s).term i)
   refine ⟨fun s ↦ shellInteraction G T (D s), fun k ↦ ?_, fun s hs ↦ ?_⟩
-  · exact (continuous_regionShell G (T k.1) k.2).comp_continuousOn
+  · exact (continuous_regionShell (𝓡 := supportedOperators X) G (T k.1) k.2).comp_continuousOn
       (continuousOn_spectralFlowGenerator hp hδ
         (fun s hs ↦ Interaction.isHermitian_hamiltonian (hI s hs).2.1)
         (continuousOn_finsetSum _ fun i _ ↦ hΦc i) (hΨc k.1))
@@ -94,13 +95,14 @@ theorem exists_interaction_spectralFlowGenerator {p : ℕ} (hp : 1 ≤ p) {δ : 
       ‖D s i - regionExpectation (graphNeighborhood G (T i) l) (D s i)‖ ≤
         ‖(Ψ s).term i‖ * C * Real.exp (-(c * (l : ℝ) ^ α)) :=
     (h G (Φ s) hΦ hΦh (T i) (hΦ.card_le i) _ ((Ψ s).mem i) l).trans_eq (mul_assoc _ _ _).symm
-  refine ⟨fun k ↦ isHermitian_regionShell _ _ (isHermitian_spectralFlowGenerator p δ hH (hΨh _)) _,
+  refine ⟨fun k ↦ isHermitian_regionShell (𝓡 := supportedOperators X) _ _
+      (isHermitian_spectralFlowGenerator p δ hH (hΨh _)) _,
     ?_, fun k ↦ ?_, fun w hw hwΦ hwΨ k ↦ commute_regionShell _ _ hw
       (commute_spectralFlowGenerator hp hδ hH (Commute.sum_right _ _ _ fun i _ ↦ hwΦ i)
         (hwΨ _)) _⟩
-  · rw [hamiltonian_shellInteraction hc hα hloc]
+  · rw [hamiltonian_shellInteraction _ hc hα hloc]
     exact (spectralFlowGenerator_sum hp hδ hH _ _).symm
-  · refine (norm_regionShell_le (by positivity) hc.le hα hα1
+  · refine (norm_regionShell_le (𝓡 := supportedOperators X) (by positivity) hc.le hα hα1
       (norm_spectralFlowGenerator_le hp hδ hH _) (hloc k.1) k.2).trans_eq ?_
     ring
 

@@ -117,17 +117,3 @@ theorem star_mulVec_dotProduct_mulVec_of_conjTranspose_mul_eq_one {ι κ : Type*
 end Norm
 
 end Matrix
-
-section
-
-open scoped Matrix BigOperators ComplexOrder
-
-open Matrix
-
-namespace Matrix
-
-universe u
-
-end Matrix
-
-end

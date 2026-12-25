@@ -25,7 +25,7 @@ output, and in a common eigenbasis its eigenvalue ratios are clipped:
 
 * `Entropy.IsFeasibleFilter`, `Entropy.IsFeasibleFilter.conj`, `Entropy.IsFeasibleFilter.posDef`.
 * `Entropy.IsFeasibleFilter.of_common_basis`: transfer to another diagonalizing basis.
-* `Entropy.exists_clipped_of_isMaxOn_feasible`: commutation and clipping of a maximizer.
+* `Entropy.exists_clipped_of_max_feasible`: commutation and clipping of a maximizer.
 * `Entropy.isFeasibleFilter_union_kronecker`: trial filters on a disjoint union of regions.
 
 ## References

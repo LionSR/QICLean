@@ -27,7 +27,7 @@ the gap $g_0(r+1)^{-m}$ above its kernel, and let local topological quantum orde
 error $\Delta$. The theorem \leanid{ManyBody.exists_gap_stability_of_hasPowerDecay} proves the
 stability of the gap if, for some constant $C$ and all $r$,
 \begin{align}\label{eq:powers}
-    0\le f(r)     & \le C(r+1)^{-q},      & q      & >3D+m+1,\notag\\
+    0\le f(r)     & \le C(r+1)^{-q},      & q      & >D+m+1,\notag\\
     |\Delta(r)| & \le C(r+1)^{-\omega}, & \omega & >2(D+m).
 \end{align}
 The threshold for $J$ and the bound on the width of the patch depend only on these constants, on
@@ -37,7 +37,8 @@ those of the uniformly local interaction, and on the gap. The theorem
 
 The theorem \leanid{ManyBody.exists_gap_stability} assumes that $f$ and $\Delta$ decay
 faster than every power. This is the theorem of the source with ``rapidly decaying'' in the usual
-sense, and it follows from the theorem for powers. Only the exponent of the remark is not reached.
+sense, and it follows from the theorem for powers. For $m\le1$ the condition \eqref{eq:powers} on $f$
+is implied by $q>D+2$, the exponent of the remark. For $m>1$ that exponent is not reached.
 
 \section{The remark in the source}
 The source gives no proof of the remark. It refers to the requirement that $f$
@@ -46,56 +47,72 @@ treats exponentially decaying interactions. The later steps of the proof use tha
 the profiles of the transformed operators again decay rapidly, without an exponent.
 
 \section{Differences from the proof in the source}
-The proof follows the source, with explicit exponents in every step. Write $a-$ for an exponent
-that can be taken as any number less than $a$.
+The source follows the spectral flow along the path $H_0+sV$. The transformed perturbation is a sum of
+operators $Y_u$ about the sites. With explicit exponents, this path gives $Y_u$ a localization error on
+the ball of radius $r$ of the order $(r+1)^{-\nu}$ for $\nu<q-2D-1$ only, and hence the condition
+$q>3D+m+1$. Two powers of $D$ are avoided by another path. Write
+\begin{align*}
+    H(s)=H_0+\sum_{u,r}\chi_r(s)V_u(r),
+\end{align*}
+where $\chi_r$ grows smoothly from $0$ to $1$ between the times $\tau_r$ and $\tau_{2r+1}$, with
+$\tau_r=1-(r+1)^{-\sigma}$ and a small $\sigma>0$. The terms are switched on in the order of their radii.
+Until the terms of radius $r$ are switched on, only terms of radius at most $2r+1$ are present. All
+coefficients lie in $[0,1]$, so the bounds on the perturbation hold along the whole path with the same
+constants, and $\lvert\chi_r'\rvert$ is at most a constant times $(r+1)^\sigma$.
 \begin{enumerate}
-    \item \emph{The filtered terms.} The terms of $V$ of radius greater than $R=l^{1-\eta}$ are
-          removed. The others have a Lieb--Robinson velocity that does not depend on $R$. When the
-          radius $R$ is less than the range of $H_0$, all terms of $H_0$ are kept and only terms of
-          $V$ are removed, so the constants also depend on the range of $H_0$. The removed terms at
-          a site have total norm of the order $R^{-(q-D-1)}$. The number of sites of the ball of
-          radius $l$ does not enter, because the commutators of the evolved unitaries at two sites
-          are summable over one of the sites, with a sum polynomial in the time. The filtered
-          operators are localized with the exponent $(q-D-1)-$.
+    \item \emph{The propagation bound.} A Lieb--Robinson bound in terms of the distance of two sites
+          needs that the total norm of the terms containing both is summable over one of them. This
+          total norm is of the order $(d+1)^{D-p}$ if the terms about a site of radius at least $r$ have
+          total norm $(r+1)^{-p}$, so the condition is $p>2D$. The condition $p>D$ is reached by
+          an induction on the largest radius $R$. The terms of radius above $\rho=(R+1)^\gamma$, with
+          $D/p<\gamma<1$, are written in the interaction picture of the others. Their total norm
+          $(\rho+1)^{-p}$ about a site is small compared with $(R+1)^{-D}$, so that they are localized at
+          the length $R+1$ for times of order one. The result is an evolution at the time $t$ that is
+          localized up to a polynomial in $|t|$ times $((R+1)^{1+\epsilon}/(l+1))^P$, for every
+          $\epsilon>0$ and $P\ge0$. It is proved in
+          \doclink{QICLean/ManyBody/Dynamics/MultiscalePropagation}.
+    \item \emph{The filtered terms.} The terms of $V$ about a site of radius at least $r$ have total
+          norm of the order $(r+1)^{1-q}$, so the propagation bound applies for $q>D+1$. While the terms
+          of radius $r$ are switched on, a filtered term of radius $r$ is therefore localized on the
+          ball of radius $\rho$ about its centre up to a constant times its norm times
+          $((r+1)^{1+\epsilon}/(\rho+1))^P$.
     \item \emph{The generator of the flow.} For every centre $u$ the sum of the filtered terms is
-          decomposed into terms on the balls about $u$ whose radii are powers of two. This avoids
-          the loss of one power in a sum over all radii. The sum over the centres of the balls that
-          contain a site costs $D$ powers, so the flow is localized with the exponent
-          $(q-2D-1)-$. Conjugation by the flow costs no further power.
-    \item \emph{The block decomposition.} The transformed perturbation is a sum of operators
-          $Y_u$ that commute with the ground projection. Again with radii that are powers of two,
-          $Y_u$ is a sum of a constant, a remainder, and operators on balls that annihilate the
-          ground projections of these balls. The exponent of their norms is the smaller one of
-          $(q-2D-1)-$ and $\omega/2$; the square root comes from topological order applied to
-          $A^*A$.
+          decomposed into terms on the balls about $u$ whose radii are powers of two. If only radii up
+          to $R$ have occurred, the error on the ball of radius $\rho$ is at most a constant times the
+          minimum of $(\rho+1)^{-\nu}$ and $(R+1)^{(1+\epsilon)\mu}(\rho+1)^{-\mu}$, for every $\nu<q-1$
+          and every $\mu$. The first bound with $\nu>D$ gives constants of the flow that do not
+          depend on $R$. The second one localizes the flow up to a power of $R^{1+\epsilon}/l$ of every
+          given order.
+    \item \emph{The conjugated terms.} The part $Y_{u,r}$ of $Y_u$ that comes from $V_u(r)$ involves
+          the flow only up to times at which the radii are at most $2r+1$. It is again localized as in
+          the first step, with $2\epsilon$ in place of $\epsilon$. The sum over $r$ of
+          $(r+1)^{\sigma-q}\,((r+1)^{1+2\epsilon}/(\rho+1))^{\nu}$ is of the order $(\rho+1)^{-\nu}$ if
+          $\nu<q-1$ and $\sigma$ and $\epsilon$ are small. No factor of the volume is lost.
+    \item \emph{The block decomposition.} The operators $Y_u$ commute with the ground projection.
+          Again with radii that are powers of two, $Y_u$ is a sum of a constant, a remainder, and
+          operators on balls that annihilate the ground projections of these balls. The exponent of
+          their norms is the smaller one of $\nu$ and $\omega/2$; the square root comes from
+          topological order applied to $A^*A$.
     \item \emph{The relative bound.} The local gaps and the number of balls that contain a term of
-          $H_0$ cost $D+m$ powers. The sum over the radii is finite under \eqref{eq:powers}, and the
-          remainders, summed over at most $K(M+1)^D$ sites, tend to zero.
+          $H_0$ cost $D+m$ powers. The sum over the radii is finite for $\nu>D+m$, which is possible
+          under \eqref{eq:powers}, and the remainders, summed over at most $K(M+1)^D$ sites, tend to
+          zero.
 \end{enumerate}
+The path is constructed in
+\doclink{QICLean/ManyBody/Hamiltonian/Stability/OrderedTransformation}. For a rapidly decaying $f$ the
+path $H_0+sV$ of the source is kept.
 
 \section{What is missing for the remark}
-The exponent $q>D+2$ of the remark is not reached, for two reasons.
-
-\emph{Two factors of the volume.} The total norm at one site of the terms of $V$ of radius
-greater than $R$ is of the order $R^{D+1-q}$. The filtered terms about one centre have the same
-tail. In the second step above the sum over the centres $u$ of the balls that contain a site
-multiplies it by $R^D$, and in the fourth step the sum over the centres multiplies the result by
-another $R^D$. For the first factor, note that a term of $V$ of radius $R$ need not commute with
-the $V_u$, where $V_u=\sum_rV_u(r)$, for all centres $u$ in a ball of radius of the order $R$. An estimate by norms therefore counts it that many
-times. To avoid this one would have to use cancellations between
-these commutators, or another method.
-
-\emph{The local gaps.} Suppose that the perturbation is already a sum of operators
-$W_u(r)$ that annihilate the ground projections of their balls, with
-$\|W_u(r)\|\le J(r+1)^{-q}$. Then no transformation is needed, but the relative bound still requires
-$\sum_r(r+1)^{D+m-q}<\infty$, that is $q>D+m+1$. For $m\ge1$ this is stronger than the condition in the
-remark, which does not mention the rate of the local gaps. This is a limit of the method and
-not a counterexample.
+For $m\le1$, that is for local gaps of order $(r+1)^{-1}$ or larger, the exponent of the remark is
+proved. For $m>1$ the condition \eqref{eq:powers} is $q>D+m+1$ in place of $q>D+2$. Suppose that the
+perturbation is already a sum of operators $W_u(r)$ that annihilate the ground projections of their
+balls, with $\|W_u(r)\|\le J(r+1)^{-q}$. Then no transformation is needed, but the relative bound
+still requires $\sum_r(r+1)^{D+m-q}<\infty$, that is $q>D+m+1$. The remark does not mention the rate
+of the local gaps. This is a limit of the method and not a counterexample.
 
 \section{Removing the restriction}
-The note stays open until the exponent of the remark is proved or refuted. This needs an argument
-that avoids the two factors of the volume; the present proof cannot reach
-$q>D+2$ by better constants or by another choice of the radii.
+The note stays open until the exponent of the remark is proved or refuted for $m>1$. A proof would
+have to replace the relative bound.
 
 \bibliographystyle{plain}
 \bibliography{references}

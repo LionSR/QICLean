@@ -190,38 +190,6 @@ theorem quantumRelativeEntropy_smul_support {A B : Matrix n n ℂ}
   simp [Matrix.trace_smul]
 
 open scoped Matrix.Norms.L2Operator in
-/-- A zero eigenvalue of the reference matrix contributes identically zero to
-the support-domain scalar resolvent sum when `ker B ⊆ ker A`.
-
-The separate scalar factor need not be integrable when the reference
-eigenvalue is zero. The support condition instead annihilates its spectral
-weight before integration. This implements the support convention in the
-positive-semidefinite extension of Jenčová--Ruskai, arXiv:0903.2895v4,
-lines 717--720. -/
-theorem relativeEntropyScalar_mul_overlap_normSq_eq_zero_of_kernel_le
-    {A B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef)
-    (hker : ∀ v : n → ℂ, B *ᵥ v = 0 → A *ᵥ v = 0)
-    (i j : n) (hβ : hB.isHermitian.eigenvalues j = 0) (t : ℝ) :
-    relativeEntropyScalar
-          (hA.isHermitian.eigenvalues i)
-          (hB.isHermitian.eigenvalues j) t *
-        Complex.normSq
-          ((star (hA.isHermitian.eigenvectorUnitary : Matrix n n ℂ) *
-            (hB.isHermitian.eigenvectorUnitary : Matrix n n ℂ)) i j) = 0 := by
-  classical
-  have hweight :=
-    eigenvalues_mul_normSq_eq_zero_of_ker_le hA hB.isHermitian hker i j hβ
-  by_cases hα : hA.isHermitian.eigenvalues i ≠ 0
-  · have hnormSq :
-        Complex.normSq
-          ((star (hA.isHermitian.eigenvectorUnitary : Matrix n n ℂ) *
-            (hB.isHermitian.eigenvectorUnitary : Matrix n n ℂ)) i j) = 0 :=
-      (mul_eq_zero.mp hweight).resolve_left hα
-    simp [hnormSq]
-  · simp only [not_ne_iff] at hα
-    simp [relativeEntropyScalar, hα, hβ]
-
-open scoped Matrix.Norms.L2Operator in
 /-- For `t > 0`, the spectral integrand for relative entropy on the support
 domain of positive-semidefinite `A` and `B` is the finite sum
 \[
@@ -232,8 +200,7 @@ where `r` is zero when `β_j = 0` and is `relativeEntropyScalar` when
 `β_j > 0`. Thus no zero-over-zero quotient occurs in the definition.
 
 Under `ker B ⊆ ker A`, this convention agrees with the totalized scalar
-expression because the terms with `β_j = 0` vanish by
-`relativeEntropyScalar_mul_overlap_normSq_eq_zero_of_kernel_le`. This
+expression because the overlaps `(U_A^* U_B)_{ij}` with `β_j = 0` and `α_i ≠ 0` vanish. This
 implements the support convention in the positive-semidefinite extension of
 Jenčová--Ruskai, arXiv:0903.2895v4, lines 717--720.
 

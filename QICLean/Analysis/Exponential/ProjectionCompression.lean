@@ -356,6 +356,15 @@ theorem exists_real_trace_mul {P A : Matrix n n ℂ}
   obtain ⟨x, hx⟩ := Complex.conj_eq_iff_real.mp h
   exact ⟨x, hx⟩
 
+omit [DecidableEq n] in
+/-- The trace of a Hermitian matrix against a projection is real, hence within `1` of an integer. -/
+theorem exists_int_norm_trace_mul_sub_le_one {P A : Matrix n n ℂ} (hP : IsStarProjection P)
+    (hA : A.IsHermitian) : ∃ k : ℤ, ‖(P * A).trace - k‖ ≤ 1 := by
+  obtain ⟨x, hx⟩ := exists_real_trace_mul hP hA
+  refine ⟨round x, ?_⟩
+  rw [hx, ← Complex.ofReal_intCast, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+  linarith [abs_sub_round x]
+
 /-- **A conserved charge in a subspace.** Let `Q` be a Hermitian matrix with integer eigenvalues, in
 the form `e^{2πi Q} = 1`, that commutes with a projection `P`. Then `tr(P Q)` is an integer. -/
 theorem exists_int_trace_mul_eq {P Q : Matrix n n ℂ} (hP : IsStarProjection P)

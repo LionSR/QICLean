@@ -11,6 +11,7 @@ public import QICLean.ManyBody.Dynamics.DyadicShell
 import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
 import QICLean.Spectral.Projection.ProjectionBounds
 import QICLean.ManyBody.Dynamics.RapidDecay
+import QICLean.ManyBody.Dynamics.CutPropagatorSupport
 
 /-!
 # The local block decomposition
@@ -62,11 +63,14 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Finty
 namespace Interaction
 
 /-- **A local Hermitian operator is nearly a constant on the ground space.** Michalakis and Zwolak,
-arXiv:1109.1588, Definition `def:local_tqo`, compressed to the ground space of all sites. -/
-theorem HasLocalTQO.exists_real_norm_compression_sub_le (h : Φ.HasLocalTQO G Δ M)
+arXiv:1109.1588, Definition `def:local_tqo`, compressed to the ground space of all sites, for
+symmetric operators. -/
+theorem HasSymmetricLocalTQO.exists_real_norm_compression_sub_le
+    {𝒮 : Set ((v : V) → Matrix (X v) (X v) ℂ)} (h : Φ.HasSymmetricLocalTQO 𝒮 G Δ M)
     (hΦ : ∀ i, (Φ.term i).PosSemidef) (hne : Φ.zeroSpace ≠ ⊥) {u : V} {r l : ℕ} (hr : r ≤ M)
     (hl : 1 ≤ l) (hlM : l ≤ M) {O : Matrix (Config X) (Config X) ℂ}
-    (hO : O ∈ supportedOperators X (graphBall G u r)) (hOh : O.IsHermitian) :
+    (hO : O ∈ supportedOperators X (graphBall G u r)) (hOh : O.IsHermitian)
+    (hOs : ∀ w ∈ 𝒮, Commute (piKronecker w) O) :
     ∃ e : ℝ, |e| ≤ ‖O‖ + ‖O‖ * Δ l ∧
       ‖Φ.regionGroundProjection Finset.univ * (O - (e : ℂ) • 1) *
         Φ.regionGroundProjection Finset.univ‖ ≤ ‖O‖ * Δ l := by
@@ -85,7 +89,7 @@ theorem HasLocalTQO.exists_real_norm_compression_sub_le (h : Φ.HasLocalTQO G Δ
     have h2 : (starRingEnd ℂ) P.trace = P.trace := by
       rw [starRingEnd_apply, ← trace_conjTranspose, show Pᴴ = P from hP.isSelfAdjoint.star_eq]
     rw [map_div₀, h1, h2]
-  have hmain : ‖P * O * P - c • P‖ ≤ ‖O‖ * Δ l := h u r l hr hl hlM O hO
+  have hmain : ‖P * O * P - c • P‖ ≤ ‖O‖ * Δ l := h u r l hr hl hlM O hO hOs
   have hcomp : P₀ * (O - (c.re : ℂ) • 1) * P₀ = P₀ * (P * O * P - c • P) * P₀ := by
     calc P₀ * (O - (c.re : ℂ) • 1) * P₀
         = P₀ * P * O * (P * P₀) - c • (P₀ * P * P₀) := by
@@ -112,6 +116,33 @@ theorem HasLocalTQO.exists_real_norm_compression_sub_le (h : Φ.HasLocalTQO G Δ
   exact (norm_sub_le _ _).trans (add_le_add
     ((norm_mul_projection_le _ hP₀).trans (norm_projection_mul_le _ hP₀)) hsmall)
 
+/-- **A local Hermitian operator is nearly a constant on the ground space.** Michalakis and Zwolak,
+arXiv:1109.1588, Definition `def:local_tqo`, compressed to the ground space of all sites. -/
+theorem HasLocalTQO.exists_real_norm_compression_sub_le (h : Φ.HasLocalTQO G Δ M)
+    (hΦ : ∀ i, (Φ.term i).PosSemidef) (hne : Φ.zeroSpace ≠ ⊥) {u : V} {r l : ℕ} (hr : r ≤ M)
+    (hl : 1 ≤ l) (hlM : l ≤ M) {O : Matrix (Config X) (Config X) ℂ}
+    (hO : O ∈ supportedOperators X (graphBall G u r)) (hOh : O.IsHermitian) :
+    ∃ e : ℝ, |e| ≤ ‖O‖ + ‖O‖ * Δ l ∧
+      ‖Φ.regionGroundProjection Finset.univ * (O - (e : ℂ) • 1) *
+        Φ.regionGroundProjection Finset.univ‖ ≤ ‖O‖ * Δ l :=
+  (h.hasSymmetricLocalTQO ∅).exists_real_norm_compression_sub_le hΦ hne hr hl hlM hO hOh (by simp)
+
+/-- **The norm on the ground space of a larger ball.** Michalakis and Zwolak, arXiv:1109.1588,
+Corollary `cor:local_tqo`, for symmetric operators. -/
+theorem HasSymmetricLocalTQO.norm_mul_regionGroundProjection_sq_le
+    {𝒮 : Set ((v : V) → Matrix (X v) (X v) ℂ)} (h : Φ.HasSymmetricLocalTQO 𝒮 G Δ M)
+    (hΦ : ∀ i, (Φ.term i).PosSemidef) (hne : Φ.zeroSpace ≠ ⊥) {u : V} {r l : ℕ} (hr : r ≤ M)
+    (hl : 1 ≤ l) (hlM : l ≤ M) {O : Matrix (Config X) (Config X) ℂ}
+    (hO : O ∈ supportedOperators X (graphBall G u r))
+    (hOs : ∀ w ∈ 𝒮, Commute (piKronecker w) (Oᴴ * O)) :
+    ‖O * Φ.regionGroundProjection (graphBall G u (r + l))‖ ^ 2 ≤
+      ‖O * Φ.regionGroundProjection Finset.univ‖ ^ 2 + 2 * (‖O‖ ^ 2 * Δ l) := by
+  have h1 := h u r l hr hl hlM (Oᴴ * O) (mul_mem (star_mem hO) hO) hOs
+  rw [l2_opNorm_conjTranspose_mul_self, ← sq] at h1
+  exact norm_mul_projection_sq_le_of_compression (Φ.isStarProjection_regionGroundProjection _)
+    (Φ.isStarProjection_regionGroundProjection _) (regionGroundProjection_univ_ne_zero hΦ hne)
+    (regionGroundProjection_mul_of_superset hΦ (Finset.subset_univ _)) h1
+
 /-- **The norm on the ground space of a larger ball.** Michalakis and Zwolak, arXiv:1109.1588,
 Corollary `cor:local_tqo`. -/
 theorem HasLocalTQO.norm_mul_regionGroundProjection_sq_le (h : Φ.HasLocalTQO G Δ M)
@@ -119,23 +150,21 @@ theorem HasLocalTQO.norm_mul_regionGroundProjection_sq_le (h : Φ.HasLocalTQO G 
     (hl : 1 ≤ l) (hlM : l ≤ M) {O : Matrix (Config X) (Config X) ℂ}
     (hO : O ∈ supportedOperators X (graphBall G u r)) :
     ‖O * Φ.regionGroundProjection (graphBall G u (r + l))‖ ^ 2 ≤
-      ‖O * Φ.regionGroundProjection Finset.univ‖ ^ 2 + 2 * (‖O‖ ^ 2 * Δ l) := by
-  have h1 := h u r l hr hl hlM (Oᴴ * O) (mul_mem (star_mem hO) hO)
-  rw [l2_opNorm_conjTranspose_mul_self, ← sq] at h1
-  exact norm_mul_projection_sq_le_of_compression (Φ.isStarProjection_regionGroundProjection _)
-    (Φ.isStarProjection_regionGroundProjection _) (regionGroundProjection_univ_ne_zero hΦ hne)
-    (regionGroundProjection_mul_of_superset hΦ (Finset.subset_univ _)) h1
+      ‖O * Φ.regionGroundProjection Finset.univ‖ ^ 2 + 2 * (‖O‖ ^ 2 * Δ l) :=
+  (h.hasSymmetricLocalTQO ∅).norm_mul_regionGroundProjection_sq_le hΦ hne hr hl hlM hO (by simp)
 
 /-- The preceding bound without squares: if `‖O‖ ≤ K` and the error of the topological order at the
 distance `l` is at most `ε`, the norm on the ground space of the larger ball exceeds the norm on the
 ground space by at most `K √(2 ε)`. -/
-theorem HasLocalTQO.norm_mul_regionGroundProjection_le (h : Φ.HasLocalTQO G Δ M)
+theorem HasSymmetricLocalTQO.norm_mul_regionGroundProjection_le
+    {𝒮 : Set ((v : V) → Matrix (X v) (X v) ℂ)} (h : Φ.HasSymmetricLocalTQO 𝒮 G Δ M)
     (hΦ : ∀ i, (Φ.term i).PosSemidef) (hne : Φ.zeroSpace ≠ ⊥) {u : V} {r l : ℕ} (hr : r ≤ M)
     (hl : 1 ≤ l) (hlM : l ≤ M) {O : Matrix (Config X) (Config X) ℂ}
-    (hO : O ∈ supportedOperators X (graphBall G u r)) {K a ε : ℝ} (hK : ‖O‖ ≤ K)
+    (hO : O ∈ supportedOperators X (graphBall G u r))
+    (hOs : ∀ w ∈ 𝒮, Commute (piKronecker w) (Oᴴ * O)) {K a ε : ℝ} (hK : ‖O‖ ≤ K)
     (ha : ‖O * Φ.regionGroundProjection Finset.univ‖ ≤ a) (hε0 : 0 ≤ ε) (hε : Δ l ≤ ε) :
     ‖O * Φ.regionGroundProjection (graphBall G u (r + l))‖ ≤ a + K * √(2 * ε) := by
-  have h1 := h.norm_mul_regionGroundProjection_sq_le hΦ hne (u := u) hr hl hlM hO
+  have h1 := h.norm_mul_regionGroundProjection_sq_le hΦ hne (u := u) hr hl hlM hO hOs
   have hK0 : 0 ≤ K := (norm_nonneg _).trans hK
   have h3 : ‖O‖ ^ 2 * Δ l ≤ K ^ 2 * ε :=
     (mul_le_mul_of_nonneg_left hε (sq_nonneg _)).trans
@@ -147,6 +176,18 @@ theorem HasLocalTQO.norm_mul_regionGroundProjection_le (h : Φ.HasLocalTQO G Δ 
   refine le_of_sq_le_sq ?_ (add_nonneg h4 h5)
   have h7 := pow_le_pow_left₀ (norm_nonneg _) ha 2
   nlinarith [mul_nonneg h4 h5]
+
+/-- The bound `HasLocalTQO.norm_mul_regionGroundProjection_sq_le` without squares: if `‖O‖ ≤ K` and
+the error of the topological order at the distance `l` is at most `ε`, the norm on the ground space
+of the larger ball exceeds the norm on the ground space by at most `K √(2 ε)`. -/
+theorem HasLocalTQO.norm_mul_regionGroundProjection_le (h : Φ.HasLocalTQO G Δ M)
+    (hΦ : ∀ i, (Φ.term i).PosSemidef) (hne : Φ.zeroSpace ≠ ⊥) {u : V} {r l : ℕ} (hr : r ≤ M)
+    (hl : 1 ≤ l) (hlM : l ≤ M) {O : Matrix (Config X) (Config X) ℂ}
+    (hO : O ∈ supportedOperators X (graphBall G u r)) {K a ε : ℝ} (hK : ‖O‖ ≤ K)
+    (ha : ‖O * Φ.regionGroundProjection Finset.univ‖ ≤ a) (hε0 : 0 ≤ ε) (hε : Δ l ≤ ε) :
+    ‖O * Φ.regionGroundProjection (graphBall G u (r + l))‖ ≤ a + K * √(2 * ε) :=
+  (h.hasSymmetricLocalTQO ∅).norm_mul_regionGroundProjection_le hΦ hne hr hl hlM hO (by simp) hK ha
+    hε0 hε
 
 /-- **The telescoping sum of compressions.** Let `P_r` be the ground projection of the ball of
 radius `r` about `u`, let `A_r` be Hermitian operators on these balls, and let `ρ q ≤ q` be a
@@ -265,14 +306,15 @@ end BlockRate
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
   [∀ v, DecidableEq (X v)] {ι : Type*} [Fintype ι] {T : ι → Finset V}
+  {𝒮 : Set ((v : V) → Matrix (X v) (X v) ℂ)}
 
 /-- The constant of the decomposition, from the topological order at the scale `M / 2`. -/
 private theorem exists_real_norm_compression_sub_le_mul {Δ E : ℕ → ℝ} (hΔE : ∀ r, Δ r ≤ E r)
     (hEa : Antitone E) (hE0 : ∀ r, 0 ≤ E r) (hE1 : 1 ≤ E 0) {G : SimpleGraph V}
     {Φ : Interaction X T} (hΦ : ∀ i, (Φ.term i).PosSemidef) (hne : Φ.zeroSpace ≠ ⊥) {M : ℕ}
-    (hTQO : Φ.HasLocalTQO G Δ M) (u : V) {K : ℝ} (hK : 0 ≤ K)
+    (hTQO : Φ.HasSymmetricLocalTQO 𝒮 G Δ M) (u : V) {K : ℝ} (hK : 0 ≤ K)
     {S : Matrix (Config X) (Config X) ℂ} (hSs : S ∈ supportedOperators X (graphBall G u (M / 2)))
-    (hSh : S.IsHermitian) (hSn : ‖S‖ ≤ K) :
+    (hSh : S.IsHermitian) (hSc : ∀ w ∈ 𝒮, Commute (piKronecker w) S) (hSn : ‖S‖ ≤ K) :
     ∃ e : ℝ, |e| ≤ K * (1 + E 0) ∧ ‖Φ.regionGroundProjection Finset.univ * (S - (e : ℂ) • 1) *
       Φ.regionGroundProjection Finset.univ‖ ≤ K * E (M / 2) := by
   have hP₀ := Φ.isStarProjection_regionGroundProjection Finset.univ
@@ -283,7 +325,7 @@ private theorem exists_real_norm_compression_sub_le_mul {Δ E : ℕ → ℝ} (h�
     exact ((norm_mul_projection_le _ hP₀).trans (norm_projection_mul_le _ hP₀)).trans
       (hSn.trans (le_mul_of_one_le_right hK (by simpa using hE1)))
   · obtain ⟨e, h1, h2⟩ := hTQO.exists_real_norm_compression_sub_le hΦ hne (u := u)
-      (r := M / 2) (l := M - M / 2) (by omega) (by omega) (by omega) hSs hSh
+      (r := M / 2) (l := M - M / 2) (by omega) (by omega) (by omega) hSs hSh hSc
     have h3 : ‖S‖ * Δ (M - M / 2) ≤ K * E (M / 2) :=
       (mul_le_mul_of_nonneg_left ((hΔE _).trans (hEa (by omega))) (norm_nonneg _)).trans
         (mul_le_mul_of_nonneg_right hSn (hE0 _))
@@ -311,8 +353,10 @@ private theorem exists_real_norm_mul_regionGroundProjection_le {Δ E g : ℕ →
     (hΔE : ∀ r, Δ r ≤ E r) (hEa : Antitone E) (hE0 : ∀ r, 0 ≤ E r) (hE1 : 1 ≤ E 0)
     (hga : Antitone g) (hg0 : ∀ r, 0 ≤ g r) (G : SimpleGraph V) (Φ : Interaction X T)
     (hΦ : ∀ i, (Φ.term i).PosSemidef) (hne : Φ.zeroSpace ≠ ⊥) {M : ℕ}
-    (hTQO : Φ.HasLocalTQO G Δ M) (u : V) {J : ℝ} (hJ : 0 ≤ J)
+    (h𝒮 : ∀ w ∈ 𝒮, ∀ v, w v ∈ unitaryGroup (X v) ℂ) (hTQO : Φ.HasSymmetricLocalTQO 𝒮 G Δ M)
+    (u : V) {J : ℝ} (hJ : 0 ≤ J)
     {Y : Matrix (Config X) (Config X) ℂ} (hYh : Y.IsHermitian)
+    (hYs : ∀ w ∈ 𝒮, Commute (piKronecker w) Y)
     (hcomm : Commute Y (Φ.regionGroundProjection Finset.univ)) (hYn : ‖Y‖ ≤ J * g 0)
     (hY : ∀ r : ℕ, ‖Y - regionExpectation (graphBall G u r) Y‖ ≤ J * g r) :
     ∃ e : ℝ, (∀ q, ‖regionExpectation (graphBall G u q) Y - (e : ℂ) • 1‖ ≤ J * blockRate E g 0) ∧
@@ -342,9 +386,11 @@ private theorem exists_real_norm_mul_regionGroundProjection_le {Δ E g : ℕ →
   have hSh (j : ℕ) : (S j).IsHermitian := isHermitian_regionExpectation hYh
   have hSs (j : ℕ) : S j ∈ supportedOperators X (graphBall G u j) :=
     regionExpectation_mem_supportedOperators _ _
+  have hSc (j : ℕ) (w) (hw : w ∈ 𝒮) : Commute (piKronecker w) (S j) :=
+    commute_regionExpectation_of_commute_piKronecker (h𝒮 w hw) (hYs w hw)
   -- the constant `e`
   obtain ⟨e, he, heP⟩ := exists_real_norm_compression_sub_le_mul hΔE hEa hE0 hE1 hΦ hne hTQO u
-    (mul_nonneg hJ (hg0 0)) (hSs (M / 2)) (hSh _) (hSn _)
+    (mul_nonneg hJ (hg0 0)) (hSs (M / 2)) (hSh _) (hSc _) (hSn _)
   rw [mul_assoc J] at heP
   set A : ℕ → Matrix (Config X) (Config X) ℂ := fun j ↦ S j - (e : ℂ) • 1 with hA
   have heh : ((e : ℂ) • (1 : Matrix (Config X) (Config X) ℂ)).IsHermitian :=
@@ -352,6 +398,11 @@ private theorem exists_real_norm_mul_regionGroundProjection_le {Δ E g : ℕ →
   have hAh (j : ℕ) : (A j).IsHermitian := (hSh j).sub heh
   have hAs (j : ℕ) : A j ∈ supportedOperators X (graphBall G u j) :=
     sub_mem (hSs j) (SMulMemClass.smul_mem _ (one_mem _))
+  have hAc (j : ℕ) (w) (hw : w ∈ 𝒮) : Commute (piKronecker w) ((A j)ᴴ * A j) := by
+    have h : Commute (piKronecker w) (A j) :=
+      (hSc j w hw).sub_right ((Commute.one_right _).smul_right _)
+    rw [(hAh j).eq]
+    exact h.mul_right h
   have hAn (j : ℕ) : ‖A j‖ ≤ J * K := by
     have h1 : ‖(e : ℂ) • (1 : Matrix (Config X) (Config X) ℂ)‖ ≤ |e| := by
       rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
@@ -391,7 +442,7 @@ private theorem exists_real_norm_mul_regionGroundProjection_le {Δ E g : ℕ →
       linarith [mul_le_mul_of_nonneg_left hEj (hg0 0)]
     have hball : ‖A j * P q‖ ≤ J * (2 * g j + g 0 * E j) + J * K * √(2 * E j) := by
       have h1 := hTQO.norm_mul_regionGroundProjection_le hΦ hne (u := u) (r := j)
-        (l := q - j) (by omega) (by omega) (by omega) (hAs j) (hAn j) hAground (hE0 j)
+        (l := q - j) (by omega) (by omega) (by omega) (hAs j) (hAc j) (hAn j) hAground (hE0 j)
         ((hΔE _).trans (hEa (by omega)))
       rwa [show j + (q - j) = q by omega] at h1
     have h8 : A q * P q = A j * P q + (S q - S j) * P q := by
@@ -407,7 +458,8 @@ private theorem exists_real_norm_mul_regionGroundProjection_le {Δ E g : ℕ →
 
 /-- **Local block decomposition.** Let `E` and `g` be nonnegative and nonincreasing, with `E 0 ≥ 1`.
 Consider an interaction with positive semidefinite terms, nonzero zero space and local topological
-quantum order with an error `Δ ≤ E` up to the scale `M`. Let `Y` be a Hermitian operator that
+quantum order for operators with the on-site unitary symmetries `𝒮`, with an error `Δ ≤ E` up to the
+scale `M`. Let `Y` be a Hermitian operator with these symmetries that
 commutes with the ground projection, has norm at most `J g(0)`, and is localized on the balls
 `B_r(u)` up to `J g(r)`. Then `Y = ∑_{r ≤ M} W_r + D + e` with Hermitian `W_r` on the balls of
 radius `r` that annihilate the ground projections of these balls. Only the terms whose radius is
@@ -417,8 +469,10 @@ Lemma `lemma:D_u` and the lemma after it. -/
 theorem exists_local_block_decomposition {Δ E g : ℕ → ℝ} (hΔE : ∀ r, Δ r ≤ E r) (hEa : Antitone E)
     (hE0 : ∀ r, 0 ≤ E r) (hE1 : 1 ≤ E 0) (hga : Antitone g) (hg0 : ∀ r, 0 ≤ g r)
     (G : SimpleGraph V) (Φ : Interaction X T) (hΦ : ∀ i, (Φ.term i).PosSemidef)
-    (hne : Φ.zeroSpace ≠ ⊥) {M : ℕ} (hTQO : Φ.HasLocalTQO G Δ M) (u : V) {J : ℝ} (hJ : 0 ≤ J)
+    (hne : Φ.zeroSpace ≠ ⊥) {M : ℕ} (h𝒮 : ∀ w ∈ 𝒮, ∀ v, w v ∈ unitaryGroup (X v) ℂ)
+    (hTQO : Φ.HasSymmetricLocalTQO 𝒮 G Δ M) (u : V) {J : ℝ} (hJ : 0 ≤ J)
     {Y : Matrix (Config X) (Config X) ℂ} (hYh : Y.IsHermitian)
+    (hYs : ∀ w ∈ 𝒮, Commute (piKronecker w) Y)
     (hcomm : Commute Y (Φ.regionGroundProjection Finset.univ)) (hYn : ‖Y‖ ≤ J * g 0)
     (hY : ∀ r : ℕ, ‖Y - regionExpectation (graphBall G u r) Y‖ ≤ J * g r) :
     ∃ (W : ℕ → Matrix (Config X) (Config X) ℂ) (D : Matrix (Config X) (Config X) ℂ) (e : ℝ),
@@ -431,7 +485,7 @@ theorem exists_local_block_decomposition {Δ E g : ℕ → ℝ} (hΔE : ∀ r, �
   have hw0 := blockRate_nonneg hE0 hg0
   have hwa := antitone_blockRate hEa hE0 hga hg0
   obtain ⟨e, hAn, hAP⟩ := exists_real_norm_mul_regionGroundProjection_le hΔE hEa hE0 hE1 hga hg0 G Φ
-    hΦ hne hTQO u hJ hYh hcomm hYn hY
+    hΦ hne h𝒮 hTQO u hJ hYh hYs hcomm hYn hY
   set P : ℕ → Matrix (Config X) (Config X) ℂ := fun q ↦ Φ.regionGroundProjection (graphBall G u q)
   have hP (q : ℕ) : IsStarProjection (P q) := Φ.isStarProjection_regionGroundProjection _
   set S : ℕ → Matrix (Config X) (Config X) ℂ := fun j ↦ regionExpectation (graphBall G u j) Y
