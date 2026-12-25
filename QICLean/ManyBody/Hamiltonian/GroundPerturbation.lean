@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.Analysis.Order.LowEnergyPerturbation
 import QICLean.Spectral.Perturbation.GapPerturbation
 import QICLean.Spectral.Eigenvalue.GlobalGap
 import QICLean.Spectral.LowEnergy.HierarchyEnergy
@@ -64,28 +65,10 @@ theorem groundSpace_gap_le_of_eigenvalues {H : Matrix n n ℂ} (hH : H.IsHermiti
   let y := ψ - K.starProjection ψ
   have hb (k : n) : H *ᵥ WithLp.ofLp (b k) = (hH.eigenvalues k : ℂ) • WithLp.ofLp (b k) :=
     (by rw [hH.mulVec_eigenvectorBasis, Complex.coe_smul])
-  have hcoef (k : n) : ⟪b k, toEuclideanLin H ψ⟫_ℂ =
-      (hH.eigenvalues k : ℂ) * ⟪b k, ψ⟫_ℂ := by
-    have hs := isSymmetric_toEuclideanLin_iff.mpr hH
-    have heig : toEuclideanLin H (b k) = (hH.eigenvalues k : ℂ) • b k := by
-      exact (WithLp.ofLp_injective 2) (hb k)
-    rw [← hs, heig, inner_smul_left, Complex.conj_ofReal]
   have henergy : (⟪ψ, toEuclideanLin H ψ⟫_ℂ).re =
       ∑ k, hH.eigenvalues k * ‖⟪b k, ψ⟫_ℂ‖ ^ 2 := by
-    rw [← b.sum_inner_mul_inner ψ (toEuclideanLin H ψ)]
-    change Complex.reAddGroupHom (∑ k, ⟪ψ, b k⟫_ℂ * ⟪b k, toEuclideanLin H ψ⟫_ℂ) = _
-    rw [map_sum]
-    apply Finset.sum_congr rfl
-    intro k _
-    rw [hcoef, ← inner_conj_symm ψ (b k)]
-    have heq : (starRingEnd ℂ) ⟪b k, ψ⟫_ℂ *
-        ((hH.eigenvalues k : ℂ) * ⟪b k, ψ⟫_ℂ) =
-        ((hH.eigenvalues k * ‖⟪b k, ψ⟫_ℂ‖ ^ 2 : ℝ) : ℂ) := by
-      calc _ = (hH.eigenvalues k : ℂ) *
-          ((starRingEnd ℂ) ⟪b k, ψ⟫_ℂ * ⟪b k, ψ⟫_ℂ) := by ring
-        _ = _ := by rw [Complex.conj_mul']; push_cast; rfl
-    rw [heq]
-    rfl
+    simpa only [b.repr_apply_apply] using b.re_inner_apply_eq_sum_of_eigen hH.eigenvalues
+      (toEuclideanLin H) (fun k ↦ WithLp.ofLp_injective 2 (hb k)) ψ
   have henergySub : (⟪ψ, toEuclideanLin H ψ⟫_ℂ).re - E₀ * ‖ψ‖ ^ 2 =
       ∑ k, (hH.eigenvalues k - E₀) * ‖⟪b k, ψ⟫_ℂ‖ ^ 2 := by
     rw [henergy, ← b.sum_sq_norm_inner_right ψ, Finset.mul_sum, ← Finset.sum_sub_distrib]
