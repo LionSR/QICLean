@@ -186,8 +186,7 @@ theorem re_inner_normalized_le_twentyFive_mul_sqrt {P : Matrix m m ℂ}
     rw [norm_inner_symm]
     nlinarith [norm_nonneg ⟪Ω, ψ⟫_ℂ]
   have huψ : 1 - 4 * η ≤ ‖⟪u, ψ⟫_ℂ‖ := by
-    have h := one_sub_two_mul_add_le_norm_inner (𝕜 := ℂ) hu hψ hΩ hη0 (by linarith) hη0
-      (by linarith) hover hψΩ
+    have h := one_sub_two_mul_add_le_norm_inner (𝕜 := ℂ) hu hψ hΩ hover hψΩ
     linarith
   -- The norm of the trimmed vector is at least `1 - 4 η`.
   have hEY := hP.norm_inner_le_re_inner_normalized u hu huD
