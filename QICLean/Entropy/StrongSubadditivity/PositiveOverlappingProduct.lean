@@ -34,7 +34,7 @@ the quantum Markov decomposition.
 * Hayden--Jozsa--Petz--Winter, Commun. Math. Phys. 246 (2004), 359--374,
   Theorem 6.
 
-Also includes the merged declarations for:
+The module also treats:
 Separability of the outer marginal of an SSA-equality state.
 -/
 

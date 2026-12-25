@@ -210,7 +210,7 @@ theorem factorization_integral_eq
     (fun K s ↦ (pieceEvolution (fun Z ↦ Z ⊆ A ∪ B) β P s)ᴴ * differenceOp B C β P s (KR K) *
       ((pieceEvolution (fun Z ↦ Z ⊆ B ∪ C) β P s)ᴴ * pieceEvolution (fun Z ↦ Z ⊆ B) β P s))
     fun K ↦ Continuous.continuousOn <| by
-      have h1 := hU (fun Z ↦ Z ⊆ A ∪ B); have h2 := hU (fun _ ↦ True)
+      have h2 := hU (fun _ ↦ True)
       have h3 := hU (fun Z ↦ Z ⊆ B ∪ C); have h4 := hU (fun Z ↦ Z ⊆ B)
       unfold differenceOp pieceHeisenberg
       fun_prop
@@ -218,7 +218,7 @@ theorem factorization_integral_eq
     (pieceEvolution (fun Z ↦ Z ⊆ A ∪ B) β P s)ᴴ * pieceEvolution (fun _ ↦ True) β P s *
       ((pieceEvolution (fun Z ↦ Z ⊆ B ∪ C) β P s)ᴴ * pieceEvolution (fun Z ↦ Z ⊆ B) β P s))
     (by
-      have h1 := hU (fun Z ↦ Z ⊆ A ∪ B); have h2 := hU (fun _ ↦ True)
+      have h2 := hU (fun _ ↦ True)
       have h3 := hU (fun Z ↦ Z ⊆ B ∪ C); have h4 := hU (fun Z ↦ Z ⊆ B)
       fun_prop) hint fun s hs ↦ ?_)
   · simp

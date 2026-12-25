@@ -57,7 +57,7 @@ theorem IsGapped.isLowEnergyPatch (hH : H.IsHermitian) (h : IsGapped H E δ) :
 theorem trace_groundProjection (hH : H.IsHermitian) :
     (kernelProjection (H - (E : ℂ) • 1)).trace = Module.finrank ℂ (groundSpace H E) := by
   have hid := (isStarProjection_kernelProjection (H - (E : ℂ) • 1)).isIdempotentElem
-  set K := kernelProjection (H - (E : ℂ) • 1) with hK
+  set K := kernelProjection (H - (E : ℂ) • 1)
   rw [trace_eq_rank_of_idempotent K hid, ← finrank_range_mulVecLin]
   congr 1
   refine LinearEquiv.finrank_eq ((WithLp.linearEquiv 2 ℂ (n → ℂ)).symm.ofSubmodules _ _ ?_)

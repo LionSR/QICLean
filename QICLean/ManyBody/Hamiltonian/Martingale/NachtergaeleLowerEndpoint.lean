@@ -456,7 +456,6 @@ theorem not_unrestrictedNachtergaeleEstimate (k : ℕ) :
   have hfinal : (chain k).projection (k + 1 + 1) = 0 := by
     rw [chain_projection, ← diagonal_zero (k + 2)]
     refine diagonal_congr _ fun i ↦ ?_
-    have hi : (i : ℕ) < k + 2 := i.isLt
     simp only [groundWeight]
     split_ifs with h
     · exact absurd h (Nat.not_le.mpr (by omega))

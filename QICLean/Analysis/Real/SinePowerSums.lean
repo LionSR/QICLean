@@ -79,8 +79,7 @@ private theorem abs_sin_pow_sub_le (n : ℕ) (x y : ℝ) :
 theorem sum_abs_sin_pow_le (n N : ℕ) (θ : ℝ) :
     ∑ j ∈ Finset.range N, |sin (π * (θ + j / N))| ^ n ≤ N * sinePowerMean n + n * π := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
-  · have := pi_pos
-    rw [Finset.range_zero, Finset.sum_empty, Nat.cast_zero, zero_mul, zero_add]
+  · rw [Finset.range_zero, Finset.sum_empty, Nat.cast_zero, zero_mul, zero_add]
     positivity
   have hN' : (0 : ℝ) < N := Nat.cast_pos.mpr hN
   set g : ℝ → ℝ := fun x ↦ |sin (π * x)| ^ n with hg
@@ -102,7 +101,7 @@ theorem sum_abs_sin_pow_le (n N : ℕ) (θ : ℝ) :
         have h2 : |a j - x| ≤ 1 / N := by
           rw [abs_sub_comm, abs_of_nonneg (by linarith [hx.1]), ← hstep j]; linarith [hx.2]
         have h3 : (n : ℝ) * π * |a j - x| ≤ n * π * (1 / N) := by
-          have := pi_pos; gcongr
+          gcongr
         rw [mul_one_div] at h3
         simp only [hg] at h1 ⊢
         linarith

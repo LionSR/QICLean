@@ -30,7 +30,7 @@ high-energy restriction rather than supply the desired final moment.
 These estimates support ALVV, arXiv:1602.08828v2, `def:soft-trunc` and
 `lem:exp-approx`, lines 1178–1255.
 
-Also includes the merged declarations for: Spectral exponential weights and truncation excesses.
+The module also treats: Spectral exponential weights and truncation excesses.
 -/
 
 @[expose] public section

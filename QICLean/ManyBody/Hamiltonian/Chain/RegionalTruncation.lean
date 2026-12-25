@@ -368,7 +368,6 @@ private theorem two_block_tail_coefficient_le {c ε t : ℝ} (hc : c ≤ 2) :
     (Real.exp (-(1 / 8) * (t - (ε + 5)) - 1) / (1 / 8)) *
       ((2 * c) / ((ε + 5) - ε - 2 * c)) ≤
         32 * Real.exp (-(t - ε) / 8) := by
-  have hd : 1 ≤ (ε + 5) - ε - 2 * c := by linarith
   have hq : (2 * c) / ((ε + 5) - ε - 2 * c) ≤ 4 := by
     apply (div_le_iff₀ (by linarith : 0 < (ε + 5) - ε - 2 * c)).mpr
     linarith

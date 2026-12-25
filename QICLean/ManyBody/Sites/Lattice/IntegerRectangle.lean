@@ -159,7 +159,6 @@ theorem toFinset_dilate_mono {d e : ℕ} (h : d ≤ e) :
     (Q.dilate d).toFinset ⊆ (Q.dilate e).toFinset := by
   intro p hp
   rw [mem_dilate] at hp ⊢
-  have : (d : ℤ) ≤ e := by exact_mod_cast h
   omega
 
 /-- A point at sup-norm distance at most `k` from a point of `Q^{+d}` lies in `Q^{+(d+k)}`. -/
@@ -275,7 +274,6 @@ theorem card_dilate_sdiff_le (Q : IntRect) {d k : ℕ} (hk : k ≤ d) :
   have e4 : (Q.y₁ + (d - k) + 1 - (Q.y₀ - (d - k))).toNat = (H + 2 * d - 2 * k).toNat := by
     congr 1; ring
   rw [e1, e2, e3, e4]
-  have hkz : (k : ℤ) ≤ d := by exact_mod_cast hk
   zify
   rw [Nat.cast_sub (by
     apply Nat.mul_le_mul <;> omega)]

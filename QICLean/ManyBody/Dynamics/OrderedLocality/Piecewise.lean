@@ -535,8 +535,7 @@ theorem pieceEvolution_conjAfterSteps_ge (p : Finset (integerBox a b) → Prop) 
         · have hsub_le : t - r ≤ step.duration - r := sub_le_sub_right htd r
           simp only [pieceEvolution, htr, hsub_le, htd, hle, ↓reduceIte,
             stepEvolution_conj, hsub_ev]
-        · have hd_lt : step.duration < t := not_le.mp htd
-          have hsub_gt : ¬ (t - r ≤ step.duration - r) := by linarith
+        · have hsub_gt : ¬ (t - r ≤ step.duration - r) := by linarith
           simp only [pieceEvolution, htr, hsub_gt, htd, hle, ↓reduceIte]
           rw [show t - r - (step.duration - r) = t - step.duration by ring,
             pieceEvolution_map_conj, stepEvolution_conj, hsub_ev]

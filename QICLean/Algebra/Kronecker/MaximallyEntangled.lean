@@ -96,7 +96,7 @@ theorem inv_sqrt_mul_inv_sqrt (d : ℕ) :
   rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt d.cast_nonneg, Complex.ofReal_natCast]
 
 /-- The squared maximally-entangled normalization coefficient is `1 / d`. -/
-theorem omegaCoeff_eq_inv (_hd : 0 < d) :
+theorem omegaCoeff_eq_inv :
     (((1 : ℂ) / ((d : ℝ).sqrt : ℂ)) *
       star ((1 : ℂ) / ((d : ℝ).sqrt : ℂ))) =
       1 / (d : ℂ) := by
@@ -134,7 +134,7 @@ theorem omegaSlice_eq_single (i₂ j₂ : Fin d) :
       Matrix.single i₂ j₂
         (((1 : ℂ) / ((d : ℝ).sqrt : ℂ)) *
           star ((1 : ℂ) / ((d : ℝ).sqrt : ℂ))) := by
-  rw [Matrix.bipartiteSlice_omegaProj, omegaCoeff_eq_inv (Fin.pos i₂), Matrix.smul_single, one_div,
+  rw [Matrix.bipartiteSlice_omegaProj, omegaCoeff_eq_inv, Matrix.smul_single, one_div,
     smul_eq_mul, mul_one]
 
 end MaximallyEntangled

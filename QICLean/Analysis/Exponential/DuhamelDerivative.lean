@@ -115,8 +115,6 @@ private theorem hasDerivAt_re_trace_mul {F : ℝ → Matrix n n ℂ} (C : Matrix
   open scoped Matrix.Norms.Operator in
   have hc : Continuous fun s : ℝ ↦ NormedSpace.exp (s • (M + t₀ • B)) * B *
       NormedSpace.exp ((1 - s) • (M + t₀ • B)) := by
-    have hexp : Continuous (NormedSpace.exp : Matrix n n ℂ → Matrix n n ℂ) :=
-      NormedSpace.exp_continuous
     fun_prop
   open scoped Matrix.Norms.Operator in
   have h := (L.hasFDerivAt (x := NormedSpace.exp (M + t₀ • B))).comp_hasDerivAt t₀

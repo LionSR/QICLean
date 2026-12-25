@@ -37,7 +37,7 @@ the supports of its marginals.
 * M. B. Hastings, *An area law for one-dimensional quantum systems*, J. Stat. Mech. (2007)
   P08024, arXiv:0705.2024v4, lines 463--477 (equation `LU`).
 
-Also includes the merged declarations for: A controlled overlap on the original physical buffer.
+The module also treats: A controlled overlap on the original physical buffer.
 
 * OpenAI, *A two-dimensional area law from a global spectral gap*, September 24, 2026,
   `02-information.tex`, lines 355–424, equations `eq:info-split-overlap` and

@@ -272,7 +272,6 @@ private theorem exists_dual_of_strictlyFeasible_of_isGLB
     have hp_le : p ≤ inner ℝ d x :=
       hp.1 ⟨x, ⟨hxC, hAx⟩, rfl⟩
     change 0 ≤ s at hs
-    have hx_le : inner ℝ d x ≤ p - ε / 2 := by linarith
     linarith
   let S : Set ℝ := (fun x : W ↦ inner ℝ d x) '' {x | x ∈ C ∧ A x = r}
   change IsGLB S p at hp

@@ -336,7 +336,6 @@ theorem norm_heisenberg_sub_regionExpectation_graphBall_le
         hDiam vR hCard b₀ hBudget ha hA y hU 1 zero_le_one (D y) hn t
       simp only [one_mul, mul_one] at hLR
       refine hLR.trans ?_
-      have : 0 ≤ 2 * Real.exp R * ‖A‖ * Real.exp (v * |t| - D y) := by positivity
       calc
         2 * Real.exp R * ‖A‖ * ‖U‖ *
             Real.exp (2 * vR * b₀ * Real.exp (2 * R) * |t| - D y) ≤

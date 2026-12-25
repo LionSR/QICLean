@@ -83,7 +83,6 @@ theorem exists_norm_gibbs_covariance_chain_le (β : ℝ) {J : ℝ} (hJ0 : 0 ≤ 
   have hr' : 0 < r' := by omega
   obtain ⟨c, ξ, hc, hξ, hmain⟩ := exists_norm_covariance_le (J := |β| * (r' * J))
     (D := max q 1 ^ r') (by positivity) (by positivity)
-  have hr'' : (0 : ℝ) < r' := Nat.cast_pos.2 hr'
   refine ⟨(c + 2) * Real.exp (2 / ξ), r' * ξ, by positivity, by positivity, ?_⟩
   intro L Y _ _ κ _ T Ψ hq hΨ hT hJ a b A hA B hB
   rcases isEmpty_or_nonempty (Config Y) with h0 | h0

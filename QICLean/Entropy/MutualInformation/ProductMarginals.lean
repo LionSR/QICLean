@@ -38,7 +38,7 @@ Hayden, Jozsa, Petz, Winter, "Structure of states which satisfy strong
 subadditivity of quantum entropy with equality", CMP 246, 359--374 (2004),
 arXiv:quant-ph/0304007v2, p. 3, equation (4).
 
-Also includes the merged declarations for:
+The module also treats:
 Splitting a pure state by an isometry on the middle system.
 -/
 

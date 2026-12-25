@@ -103,7 +103,6 @@ theorem exists_gap_of_quasilocal_transformation (R vR : ℕ) (b₀ Kg : ℝ) (kg
           ((r : ℝ) + 1) ^ (m + (kg + 1)) * w r := by
           rw [Finset.mul_sum]
           refine Finset.sum_congr rfl fun r _ ↦ ?_
-          have hr : ((r : ℝ) + 1) ^ m ≠ 0 := by positivity
           rw [pow_add, div_div_eq_mul_div]
           ring
       _ ≤ S := by

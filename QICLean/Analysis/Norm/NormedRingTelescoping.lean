@@ -118,7 +118,6 @@ theorem norm_prod_range_sub_prod_range_le_of_forall_norm_prod_le {R : Type*} [No
     (hδ : ∀ k, ‖X k - Y k‖ ≤ δ) (M : ℕ) :
     ‖((List.range M).map X).prod - ((List.range M).map Y).prod‖ ≤
       c * ((1 + c * δ) ^ M - 1) := by
-  have hc0 : 0 ≤ c := (norm_nonneg _).trans (hY 0 0)
   have hδ0 : 0 ≤ δ := (norm_nonneg _).trans (hδ 0)
   -- The closed form `b n = c ((1 + cδ)^n - 1)` solves `b n = ∑_{k<n} (c + b k) c δ`.
   have hclosed : ∀ n : ℕ, ∑ k ∈ Finset.range n, (c + c * ((1 + c * δ) ^ k - 1)) * δ * c =
@@ -200,7 +199,6 @@ theorem norm_pow_sub_pow_le_of_isIdempotentElem {R : Type*} [NormedRing R] {E X 
 `eq:finished`, `ε_q + ε_q² (1 + ε_q/M)^{M-2} = ε_q + ε_q² e^{ε_q} (1 + O(ε_q/M))`. -/
 theorem one_add_pow_sub_one_le_mul_exp {y : ℝ} (hy : 0 ≤ y) (M : ℕ) :
     (1 + y) ^ M - 1 ≤ M * y * Real.exp (M * y) := by
-  have ht : 0 ≤ (M : ℝ) * y := mul_nonneg M.cast_nonneg hy
   have h1 : (1 + y) ^ M ≤ Real.exp (M * y) := by
     calc (1 + y) ^ M ≤ Real.exp y ^ M := by
           gcongr

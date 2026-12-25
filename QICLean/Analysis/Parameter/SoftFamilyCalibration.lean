@@ -32,9 +32,6 @@ This is a scalar auxiliary for ALVV, arXiv:1602.08828v2,
 half-dimension resampling followed by original-target trimming. It does
 not establish the sample-once iteration, the printed fourth-order
 parameter choice, the Generate algorithm or a quasi-polynomial running-time bound.
-For gap width `0 < w ≤ 1`, gap `w²/2` and budgets `(24,10,10)`, the natural
-scale in this corrected calibration is bounded by a constant depending only
-on the local dimension times `(1 + w⁻¹)^4`.
 
 This is a new sufficient scalar calibration; it replaces no step of the
 source. The source specifies the window and filter scales of its
@@ -243,7 +240,6 @@ private theorem soft_family_log_bounds {q u : ℕ} (hq : 2 ≤ q) (hu : 1 ≤ u)
       push_cast
       ring
     rw [hlogD]
-    have hlog2 : 0 ≤ log (2 : ℝ) := log_nonneg (by norm_num)
     have hextend := mul_le_mul_of_nonneg_right (one_le_pow₀ hv (n := 8))
       (by positivity : 0 ≤ log 2 + 26 * log v)
     nlinarith only [hfirst, hextend]
@@ -261,60 +257,6 @@ noncomputable def softFamilyThreshold (q : ℕ) (g : ℝ) (a b c : ℕ) : ℝ :=
   max (((|52 + g| + 2 * |90|) / 1) ^ 2)
     (max (((|A| + 2 * |B|) / (1 / 64)) ^ 2)
       (max (exp 1) (max (156 + 2 * g) (max (g / 40 + 24) (1 / g)))))
-
-/-- At gap `w²/2` and budgets `(24,10,10)`, the sufficient threshold grows at
-most quartically in inverse width. The constant is deliberately coarse. -/
-theorem softFamilyThreshold_half_sq_le (q : ℕ) (hq : 2 ≤ q) {w : ℝ}
-    (hw : 0 < w) (hw' : w ≤ 1) :
-    softFamilyThreshold q (w ^ 2 / 2) 24 10 10 ≤
-      (64 * (5000000 + 1440 * (q : ℝ))) ^ 2 * (1 + w⁻¹) ^ 4 := by
-  let z := (1 + w⁻¹) ^ 2
-  let K := 64 * (5000000 + 1440 * (q : ℝ))
-  have hz : 1 ≤ z := one_le_pow₀ (by linarith only [inv_pos.mpr hw])
-  have hg : w ^ 2 / 2 ≤ 1 := by linarith only [mul_nonneg hw.le (sub_nonneg.mpr hw'), hw']
-  have hlog : |log (w ^ 2 / 2 / 2000000)| ≤ 4000000 * z := by
-    rw [abs_of_nonpos (log_nonpos (by positivity) (by linarith only [hg]))]
-    rw [← log_inv]
-    have hi : (w ^ 2 / 2 / 2000000)⁻¹ = 4000000 * (w⁻¹)^2 := by
-      field_simp
-      ring
-    rw [hi]
-    have hl := log_le_sub_one_of_pos (by positivity : 0 < 4000000 * (w⁻¹)^2)
-    dsimp [z]
-    linarith only [hl, inv_pos.mpr hw]
-  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast (by omega : 1 ≤ q)
-  have hA := log_le_sub_one_of_pos (zero_lt_one.trans_le hq1)
-  have h2 := log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2)
-  have hK : 1000000 ≤ K := by dsimp [K]; linarith only [Nat.cast_nonneg (α := ℝ) q]
-  have hK0 : 0 ≤ K := by linarith only [hK]
-  have hKz : K ≤ K * z := le_mul_of_one_le_right hK0 hz
-  have hlarge : 1000000 * z ≤ (K * z)^2 := by
-    have h := mul_le_mul_of_nonneg_right hK (by linarith only [hz] : 0 ≤ z)
-    linarith only [h, hKz, hK, mul_nonneg (show 0 ≤ K*z by positivity)
-      (show 0 ≤ K*z-1 by linarith only [hKz, hK])]
-  have he : exp 1 ≤ 3 := exp_one_lt_three.le
-  have hi : 1 / (w ^ 2 / 2) = 2 * (w⁻¹)^2 := by field_simp
-  have hiz : 1 / (w ^ 2 / 2) ≤ 2*z := by rw [hi]; dsimp [z]; nlinarith only [inv_pos.mpr hw]
-  have hsq : K^2 * (1 + w⁻¹)^4 = (K*z)^2 := by dsimp [z]; ring
-  change _ ≤ K^2 * (1+w⁻¹)^4
-  rw [hsq]
-  unfold softFamilyThreshold
-  simp only [max_le_iff]
-  norm_num only [Nat.cast_ofNat]
-  rw [abs_of_nonneg (by positivity : 0 ≤ 52 + w^2/2),
-    abs_of_nonneg (by have := log_nonneg hq1; positivity : 0 ≤ (36:ℝ)*(log 2+40*log (q:ℝ)) +
-      (200+w^2/2+|log (w^2/2/2000000)|))]
-  refine ⟨?_, ?_, by linarith only [he, hlarge, hz],
-    by linarith only [hg, hlarge, hz], by linarith only [hg, hlarge, hz],
-    by linarith only [hiz, hlarge, hz]⟩
-  · norm_num
-    apply pow_le_pow_left₀ (by positivity)
-    linarith only [hg, hKz, hK]
-  · apply pow_le_pow_left₀ (by positivity)
-    dsimp [K]
-    have hmul := mul_le_mul_of_nonneg_left hz
-      (show 0 ≤ 500000 + 1440*(q:ℝ) by positivity)
-    linarith only [hlog, hg, hA, h2, hmul, hz]
 
 /-- The calibrated scale bounds the logarithmic costs of the dimension and energy budgets. -/
 theorem soft_family_log_budgets_of_threshold (q : ℕ) (hq : 2 ≤ q)
@@ -498,25 +440,5 @@ theorem exists_soft_family_calibration (q : ℕ) (hq : 2 ≤ q)
   have h : softFamilyThreshold q g a b c ≤ (u : ℝ) :=
     (Nat.le_ceil _).trans (Nat.cast_le.mpr (le_max_right ..))
   exact ⟨u, hu, soft_family_calibration_of_threshold q hq g hg a b c u hu h⟩
-
-/-- For inverse-width estimates, a polynomially bounded natural scale meets the
-threshold of `soft_family_calibration_of_threshold` for the budgets `(24,10,10)`. -/
-theorem exists_soft_family_scale_half_sq (q : ℕ) (hq : 2 ≤ q) {w : ℝ}
-    (hw : 0 < w) (hw' : w ≤ 1) :
-    ∃ u : ℕ, 2 ≤ u ∧ softFamilyThreshold q (w^2 / 2) 24 10 10 ≤ u ∧
-      (u : ℝ) ≤ ((64 * (5000000 + 1440 * (q : ℝ))) ^ 2 + 2) * (1 + w⁻¹) ^ 4 := by
-  let K := 64 * (5000000 + 1440 * (q : ℝ))
-  let z := (1 + w⁻¹) ^ 4
-  have hz : 1 ≤ z := one_le_pow₀ (by linarith only [inv_pos.mpr hw])
-  let u := max 2 ⌈K^2*z⌉₊
-  refine ⟨u, le_max_left .., (softFamilyThreshold_half_sq_le q hq hw hw').trans
-    ((Nat.le_ceil _).trans (Nat.cast_le.mpr (le_max_right ..))), ?_⟩
-  change (↑(max 2 ⌈K^2*z⌉₊) : ℝ) ≤ (K^2 + 2)*z
-  rw [Nat.cast_max, max_le_iff]
-  have hpos : 0 ≤ K^2*z := mul_nonneg (sq_nonneg _) (by linarith only [hz])
-  constructor
-  · norm_num
-    linarith only [hpos, hz]
-  · linarith only [Nat.ceil_lt_add_one hpos, hz]
 
 end Real

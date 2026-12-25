@@ -244,7 +244,6 @@ theorem norm_sub_re_le_of_phase_bounds {f : ℂ → ℂ} (hf : Differentiable �
     ‖f t‖ - (f t).re ≤
       t ^ 2 * (8 * Real.pi ^ 2 * R ^ 2 + 12288 * Real.exp (Real.pi ^ 2 + 1) * ℓ ^ 2 * √(min 1 R))
           := by
-  have hℓ0 : 0 < ℓ := by linarith
   set b : ℝ := 1 / (8 * ℓ) with hb
   have hb0 : 0 < b := by positivity
   have hb8 : b ≤ 1 / 8 := by rw [hb, div_le_div_iff₀ (by positivity) (by norm_num)]; linarith

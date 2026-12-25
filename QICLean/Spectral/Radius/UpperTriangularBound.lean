@@ -296,7 +296,6 @@ lemma wordProd_apply_eq_zero_of_shift (Λ N : Matrix (Fin D) (Fin D) R)
       simpa [h_countN_zero] using hshift
     have hij : i ≠ j := by
       intro h_eq
-      have : (i : ℕ) = (j : ℕ) := congrArg Fin.val h_eq
       omega
     rw [show w = fun i => False.elim (i.elim0) from Subsingleton.elim _ _]
     simp only [wordProd_zero, Matrix.one_apply, hij, ↓reduceIte]

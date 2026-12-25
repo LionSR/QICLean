@@ -182,7 +182,6 @@ theorem sum_connects_pow_le [Fintype κ] {α w : ℝ} (hα0 : 0 ≤ α)
       have h2 : 0 < #C := card_pos.2 ((hF C hC).2.1.imp fun _ h ↦ h.1)
       omega
     refine (sum_pow_le_of_card_le hcard hcount (Nat.cast_nonneg _) hα0 hw hαw).trans ?_
-    have : 0 < 1 - α * w := sub_pos.2 hαw
     gcongr _ * (?_ / _)
     exact pow_le_pow_of_le_one hr0 hαw.le (by omega)
   rcases min_choice #(crossingTerms T A) #(crossingTerms T B) with h | h <;> rw [h]

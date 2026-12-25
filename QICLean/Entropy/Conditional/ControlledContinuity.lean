@@ -245,7 +245,7 @@ theorem abs_conditionalEntropy_sub_le {ρ σ : Matrix (m × n) (m × n) ℂ} (h�
     |conditionalEntropy ρ hρ.isHermitian - conditionalEntropy σ hσ.isHermitian| ≤
       2 * traceDistance ρ σ * Real.log (Fintype.card m) +
         (1 + traceDistance ρ σ) * binEntropy (traceDistance ρ σ / (1 + traceDistance ρ σ)) := by
-  set δ := traceDistance ρ σ with hδ
+  set δ := traceDistance ρ σ
   rw [one_add_mul_binEntropy_div_one_add (traceDistance_nonneg ρ σ)]
   let P : Matrix (m × n) (m × n) ℂ := (ρ - σ)⁺
   let N : Matrix (m × n) (m × n) ℂ := (ρ - σ)⁻

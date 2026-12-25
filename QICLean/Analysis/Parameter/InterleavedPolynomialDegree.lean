@@ -38,7 +38,6 @@ theorem interleaved_count_coefficient_le (A U g : ℝ)
     (hA : 0 ≤ A) (hU : 1 ≤ U) (hg : 0 < g) (hg1 : g ≤ 1) :
     A * ((U + 17) ^ 7 / g + (U + 17) ^ 4 / sqrt g) ≤
       (A * (18 ^ 7 + 18 ^ 4)) * U ^ 7 / g := by
-  have hU0 : 0 ≤ U := by linarith only [hU]
   have hU17 : U + 17 ≤ 18 * U := by linarith only [hU]
   have hpow : U ^ 4 ≤ U ^ 7 := by gcongr; norm_num
   have hsqrt : g ≤ sqrt g := by

@@ -148,7 +148,6 @@ theorem exists_orderParameter_ge {d : ℕ} (hd : 3 ≤ d) :
   obtain ⟨m₀, hm₀⟩ := exists_latticeSum_le hd
   set N : ℕ := max m₀ 100 with hN
   have hNpos : (0 : ℝ) < ((2 * N : ℕ) : ℝ) ^ d := by
-    have : 0 < N := by omega
     positivity
   set c : ℝ := min (1 / 2000) (1 / 4 / ((2 * N : ℕ) : ℝ) ^ d) with hc
   refine ⟨1000 * C / d, by positivity, c, lt_min (by norm_num) (by positivity), ?_⟩

@@ -125,12 +125,9 @@ theorem subset_window_of_mem_cutBufferSupports {j m : ℕ} {X : ChainSupport L R
   obtain ⟨y, hyX, hy⟩ := Finset.not_subset.mp hR
   rw [mem_interval] at hx hy
   intro z hz
-  have hzy := X.property.2 z hz y hyX
-  have hxz := X.property.2 x hxX z hz
   have hyz := X.property.2 y hyX z hz
   have hzx := X.property.2 z hz x hxX
   rw [mem_interval]
-  have := y.isLt
   omega
 
 /-- There are at most `2 (m + R) 2^{2R+1}` buffer supports, linearly many in the buffer

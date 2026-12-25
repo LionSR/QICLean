@@ -246,8 +246,6 @@ theorem inner_insertAt_insertAt {η : EuclideanSpace ℂ ι} (hη : ‖η‖ = 1
     (v w : EuclideanSpace ℂ ι) :
     ⟪insertAt η j v, insertAt η k w⟫_ℂ =
       if j = k then ⟪v, w⟫_ℂ else ⟪v, η⟫_ℂ * ⟪η, w⟫_ℂ := by
-  have hηη : ⟪η, η⟫_ℂ = 1 := by
-    rw [inner_self_eq_norm_sq_to_K, hη]; norm_num
   rw [insertAt_apply, insertAt_apply, inner_piTensor]
   split_ifs with hjk
   · subst hjk

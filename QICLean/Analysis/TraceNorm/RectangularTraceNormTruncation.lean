@@ -245,7 +245,7 @@ theorem traceNorm_mul_transpose_le (A : Matrix α γ ℂ) (B : Matrix β γ ℂ)
 private theorem tail_sq_sum_le (s : ℕ → ℝ) (hs : Antitone s) (h0 : ∀ i, 0 ≤ s i) (n k : ℕ) :
     (k + 1) * ∑ i ∈ Finset.range n, (if k ≤ i then s i ^ 2 else 0) ≤
       (∑ i ∈ Finset.range n, s i) ^ 2 := by
-  set C := ∑ i ∈ Finset.range n, s i with hCdef
+  set C := ∑ i ∈ Finset.range n, s i
   have hC : 0 ≤ C := Finset.sum_nonneg fun i _ ↦ h0 i
   by_cases hkn : n ≤ k
   · have hzero : ∑ i ∈ Finset.range n, (if k ≤ i then s i ^ 2 else 0) = 0 :=

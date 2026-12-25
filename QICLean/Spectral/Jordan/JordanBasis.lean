@@ -125,7 +125,7 @@ private theorem linearIndependent_jordanChainExtension
           c ⟨Fin.natAdd K₀ s, j⟩ • N (v ⟨Fin.natAdd K₀ s, j⟩) = 0 := by
       refine Finset.sum_eq_zero fun s _ ↦ Finset.sum_eq_zero fun j _ ↦ ?_
       rw [hv_action]
-      have hj0 : (j : ℕ) = 0 := by have := j.isLt; have := hD_right s; omega
+      have hj0 : (j : ℕ) = 0 := by have := hD_right s; omega
       rw [dite_eq_left hj0, smul_zero]
     rw [hright_zero, add_zero]
     refine Finset.sum_congr rfl fun i₀ _ ↦ ?_
@@ -372,8 +372,7 @@ private theorem exists_nilpotent_jordanBasis_aux :
             · rfl
             · have hj1 : (j : ℕ) - 1 < D₀ i₀ := by omega
               simp [v, hi, i₀, hj1]
-          · have hj_eq : (j : ℕ) = D₀ i₀ := by have := j.isLt; omega
-            have hj0 : (j : ℕ) ≠ 0 := by have := hD₀ i₀; omega
+          · have hj0 : (j : ℕ) ≠ 0 := by have := hD₀ i₀; omega
             have hv_eq : v ⟨i, j⟩ = u i₀ := by simp [v, hi, i₀, hj]
             rw [hv_eq, hu i₀, dite_eq_right hj0]
             have hj1 : (j : ℕ) - 1 < D₀ i₀ := by have := hD₀ i₀; omega

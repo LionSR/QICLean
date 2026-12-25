@@ -30,7 +30,7 @@ Skolem--Noether then realizes it as conjugation by a unitary matrix.
   Appendix C.4, lines 1955--1997
 * [Wolf--Perez-Garcia 2010] arXiv:1005.4545, Theorem 8
 
-Also includes the merged declarations for:
+The module also treats:
 Decomposable positive maps preserve positivity on PPT states.
 -/
 

@@ -170,8 +170,6 @@ theorem conjTranspose_factor_mulVec (X : AdmissibleSupport Λ R) :
 theorem sweepOp_mulVec_self
     (c : SupportColouring Λ R) :
     hff.sweepOp c *ᵥ WithLp.ofLp Ω = WithLp.ofLp Ω := by
-  have := retainedProd_mulVec_eq_self (T := fun X : AdmissibleSupport Λ R ↦ X.val)
-    hff.factor_mulVec ∅ (sweepWord c)
   -- every factor of the word meets no site of the empty region, so the sweep is the full product
   suffices hs : ∀ l : List (AdmissibleSupport Λ R),
       sweepProd (fun X ↦ 1 - hff.termProj X) l *ᵥ WithLp.ofLp Ω = WithLp.ofLp Ω from hs _

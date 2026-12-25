@@ -12,7 +12,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.Covering.Besicovitch
 import Mathlib.MeasureTheory.Measure.RegularityCompacts
 import QICLean.Channel.Convexity.HerglotzNevanlinna
 import Mathlib.Topology.Separation.CompletelyRegular
@@ -424,25 +424,15 @@ end RepToPick
 
 section PickToRep
 
-private theorem integrable_shifted_poissonKernel {Ω : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} [IsFiniteMeasure μ] {f : Ω → ℝ} (hf : Measurable f)
-    {ε : ℝ} (hε : 0 < ε) : Integrable (fun x ↦ ε / (ε ^ 2 + f x ^ 2)) μ := by
-  have hden : Measurable (fun x ↦ ε ^ 2 + f x ^ 2) :=
-    measurable_const.add (hf.pow_const 2)
-  have hmeas : Measurable (fun x ↦ ε / (ε ^ 2 + f x ^ 2)) := measurable_const.div hden
-  refine Integrable.of_bound hmeas.aestronglyMeasurable ε⁻¹ (Eventually.of_forall fun x ↦ ?_)
-  have hε₂ := sq_pos_of_pos hε
-  have hle : ε ^ 2 ≤ ε ^ 2 + f x ^ 2 := le_add_of_nonneg_right (sq_nonneg _)
-  rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg hε.le (hε₂.le.trans hle))]
-  exact (div_le_div_of_nonneg_left hε.le hε₂ hle).trans_eq (by field_simp [hε.ne'])
-
-private theorem poissonKernel_integral_le_nevanlinna_im {F : ℂ → ℂ} {a b : ℝ}
+/-- The boundary behaviour of a Nevanlinna representation controls its measure: the interval of
+radius `ε` about `x` has measure at most `2ε Im F(x + iε)`, because the kernel of the
+representation is at least `1/(2ε)` there. -/
+private theorem measureReal_closedBall_le_nevanlinna_im {F : ℂ → ℂ} {a b : ℝ}
     (μ : Measure ℝ) [IsFiniteMeasure μ] (hb : 0 ≤ b)
     (hF_rep : ∀ z : ℂ, 0 < z.im → F z = (a : ℂ) + (b : ℂ) * z +
       ∫ y : ℝ, (1 + z * (y : ℂ)) / ((y : ℂ) - z) ∂μ)
-    (c d ε : ℝ) (hε : 0 < ε) (x : ℝ) :
-    ∫ y in Set.Ioo c d, ε / (ε ^ 2 + (x - y) ^ 2) ∂μ ≤
-      (F ((x : ℂ) + (ε : ℂ) * I)).im := by
+    {ε : ℝ} (hε : 0 < ε) (x : ℝ) :
+    μ.real (closedBall x ε) ≤ 2 * ε * (F ((x : ℂ) + (ε : ℂ) * I)).im := by
   have hz : 0 < ((x : ℂ) + (ε : ℂ) * I).im := by simp [hε]
   have hker_int : Integrable (fun y : ℝ ↦
       (1 + ((x : ℂ) + (ε : ℂ) * I) * (y : ℂ)) /
@@ -451,33 +441,32 @@ private theorem poissonKernel_integral_le_nevanlinna_im {F : ℂ → ℂ} {a b :
       (z := (x : ℂ) + (ε : ℂ) * I) fun y _ ↦ by
         simpa [abs_of_pos hε] using norm_sub_ofReal_ge_im y ((x : ℂ) + (ε : ℂ) * I)
     simpa using this
+  have him (y : ℝ) : ((1 + ((x : ℂ) + (ε : ℂ) * I) * (y : ℂ)) /
+      ((y : ℂ) - ((x : ℂ) + (ε : ℂ) * I))).im =
+        (1 + y ^ 2) * ε / ((y - x) ^ 2 + ε ^ 2) := by
+    simpa using im_nevanlinnaKernel y ((x : ℂ) + (ε : ℂ) * I)
+  have hint : Integrable (fun y : ℝ ↦ (1 + y ^ 2) * ε / ((y - x) ^ 2 + ε ^ 2)) μ :=
+    (Complex.imCLM.integrable_comp hker_int).congr (Eventually.of_forall him)
   have him_eq : (F ((x : ℂ) + (ε : ℂ) * I)).im =
       b * ε + ∫ y : ℝ, (1 + y ^ 2) * ε / ((y - x) ^ 2 + ε ^ 2) ∂μ := by
     rw [hF_rep _ hz]
     simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re,
       Complex.I_re, Complex.I_im, mul_zero, mul_one, zero_mul, add_zero, zero_add]
     rw [← Complex.imCLM_apply, ← Complex.imCLM.integral_comp_comm hker_int]
-    congr 1
-    refine integral_congr_ae (Eventually.of_forall fun y ↦ ?_)
-    simpa using im_nevanlinnaKernel y ((x : ℂ) + (ε : ℂ) * I)
+    simp only [Complex.imCLM_apply, him]
+  have hball : closedBall x ε ⊆
+      {y : ℝ | (2 * ε)⁻¹ ≤ (1 + y ^ 2) * ε / ((y - x) ^ 2 + ε ^ 2)} := fun y hy ↦ by
+    rw [Real.closedBall_eq_Icc] at hy
+    have hsq : (y - x) ^ 2 ≤ ε ^ 2 := sq_le_sq' (by linarith [hy.1]) (by linarith [hy.2])
+    rw [Set.mem_ofPred_eq, inv_eq_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [sq_nonneg (y * ε)]
+  have hmarkov := (mul_le_mul_of_nonneg_left (measureReal_mono (μ := μ) hball)
+    (inv_nonneg.mpr (by positivity : 0 ≤ 2 * ε))).trans
+      (mul_meas_ge_le_integral_of_nonneg (Eventually.of_forall fun y ↦ by positivity) hint _)
+  rw [inv_mul_le_iff₀ (by positivity)] at hmarkov
   rw [him_eq]
-  have hint_all : Integrable (fun y : ℝ ↦ (1 + y ^ 2) * ε / ((y - x) ^ 2 + ε ^ 2)) μ := by
-    refine (Complex.imCLM.integrable_comp hker_int).congr (Eventually.of_forall fun y ↦ ?_)
-    simpa using im_nevanlinnaKernel y ((x : ℂ) + (ε : ℂ) * I)
-  have hint_sub : IntegrableOn (fun y : ℝ ↦ ε / (ε ^ 2 + (x - y) ^ 2)) (Set.Ioo c d) μ :=
-    integrable_shifted_poissonKernel (μ := μ.restrict (Set.Ioo c d))
-      (f := fun y ↦ x - y) (measurable_const.sub measurable_id) hε
-  have hstep1 : ∫ y in Set.Ioo c d, ε / (ε ^ 2 + (x - y) ^ 2) ∂μ ≤
-      ∫ y in Set.Ioo c d, (1 + y ^ 2) * ε / ((y - x) ^ 2 + ε ^ 2) ∂μ := by
-    refine setIntegral_mono_on hint_sub hint_all.integrableOn measurableSet_Ioo fun y _ ↦ ?_
-    have hden_eq : ε ^ 2 + (x - y) ^ 2 = (y - x) ^ 2 + ε ^ 2 := by ring
-    rw [hden_eq]
-    refine div_le_div_of_nonneg_right ?_ (by positivity)
-    nlinarith only [hε]
-  have hstep2 : ∫ y in Set.Ioo c d, (1 + y ^ 2) * ε / ((y - x) ^ 2 + ε ^ 2) ∂μ ≤
-      ∫ y : ℝ, (1 + y ^ 2) * ε / ((y - x) ^ 2 + ε ^ 2) ∂μ :=
-    setIntegral_le_integral hint_all (Eventually.of_forall fun y ↦ by positivity)
-  linarith [mul_nonneg hb hε.le]
+  exact hmarkov.trans (mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (mul_nonneg hb hε.le))
+    (by positivity))
 
 private theorem real_boundary_nevanlinna {f : ℝ → ℝ} {F : ℂ → ℂ} {a b : ℝ}
     (μ : Measure ℝ) [IsFiniteMeasure μ]
@@ -592,163 +581,45 @@ private theorem exists_nevanlinna_Iic_of_extension {f : ℝ → ℝ} {F : ℂ �
   have hF_uhp : DifferentiableOn ℂ F {z : ℂ | 0 < z.im} :=
     hF_diff.mono fun z hz ↦ Or.inl (ne_of_gt hz)
   obtain ⟨a, b, μ, hb, hμ_fin, hF_rep⟩ := nevanlinna_representation_upperHalfPlane hF_uhp hF_im
-  -- Step 1: Stieltjes vanishing on `(0, ∞)` (`μ (Set.Iic 0)ᶜ = 0`)
-  have hμ_Ioo : ∀ c d : ℝ, 0 < c → c < d → μ (Set.Ioo c d) = 0 := by
-    intro c d hc hcd
-    -- Compact rectangle `[c, d] × [0, 1]` inside the slit plane `Ω`
-    let Krect : Set ℂ := (fun p : ℝ × ℝ ↦ (p.1 : ℂ) + (p.2 : ℂ) * I) ''
-      (Set.Icc c d ×ˢ Set.Icc (0 : ℝ) 1)
-    have hK_comp : IsCompact Krect :=
-      (isCompact_Icc.prod isCompact_Icc).image (by fun_prop)
-    have hK_sub : Krect ⊆ {z : ℂ | z.im ≠ 0 ∨ 0 < z.re} := by
-      rintro _ ⟨⟨x, y⟩, ⟨hx, _⟩, rfl⟩
-      exact Or.inr (by simp; linarith [hx.1])
-    have hFim_uc : UniformContinuousOn (fun z : ℂ ↦ (F z).im) Krect :=
-      hK_comp.uniformContinuousOn_of_continuous
-        (Complex.continuous_im.comp_continuousOn (hF_diff.continuousOn.mono hK_sub))
-    -- `∫ x in c..d, (F (x + ε * I)).im → 0` as `ε ↓ 0`
-    have hlhs_lim : Tendsto (fun ε : ℝ ↦ ∫ x in c..d, (F ((x : ℂ) + (ε : ℂ) * I)).im)
-        (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-      rw [Metric.tendsto_nhdsWithin_nhds]
-      intro η hη
-      obtain ⟨δ, hδ, hclose⟩ := Metric.uniformContinuousOn_iff.mp hFim_uc
-        (η / (2 * (d - c))) (by positivity)
-      refine ⟨min δ 1, lt_min hδ zero_lt_one, fun ε hε hεd ↦ ?_⟩
-      have hε_pos : 0 < ε := hε
-      have hε_lt_δ : ε < δ := by
-        rw [Real.dist_eq, sub_zero, abs_of_pos hε_pos] at hεd
-        exact lt_of_lt_of_le hεd (min_le_left _ _)
-      have hε_le_1 : ε ≤ 1 := by
-        rw [Real.dist_eq, sub_zero, abs_of_pos hε_pos] at hεd
-        exact le_of_lt (lt_of_lt_of_le hεd (min_le_right _ _))
-      have hbd : ∀ x ∈ Set.Icc c d, (F ((x : ℂ) + (ε : ℂ) * I)).im ≤ η / (2 * (d - c)) := by
-        intro x hx
-        have hmem1 : (x : ℂ) + (ε : ℂ) * I ∈ Krect :=
-          ⟨(x, ε), ⟨hx, ⟨hε_pos.le, hε_le_1⟩⟩, rfl⟩
-        have hmem2 : (x : ℂ) + ((0 : ℝ) : ℂ) * I ∈ Krect :=
-          ⟨(x, 0), ⟨hx, ⟨le_rfl, zero_le_one⟩⟩, rfl⟩
-        have hdist_pts : dist ((x : ℂ) + (ε : ℂ) * I) ((x : ℂ) + ((0 : ℝ) : ℂ) * I) < δ := by
-          rw [dist_eq_norm]
-          have hsub : (x : ℂ) + (ε : ℂ) * I - ((x : ℂ) + ((0 : ℝ) : ℂ) * I) = (ε : ℂ) * I := by
-            simp
-          rw [hsub, norm_mul, Complex.norm_I, mul_one, Complex.norm_real,
-            Real.norm_of_nonneg hε_pos.le]
-          exact hε_lt_δ
-        have hc0 := hclose _ hmem1 _ hmem2 hdist_pts
-        have hF0 : (F ((x : ℂ) + ((0 : ℝ) : ℂ) * I)).im = 0 := by
-          simp [hF_agree x (by linarith [hx.1])]
-        rw [hF0, Real.dist_eq, sub_zero, abs_of_nonneg (hF_im _ (by simp [hε_pos]))] at hc0
-        exact hc0.le
-      have hcont_x : ContinuousOn (fun x : ℝ ↦ (F ((x : ℂ) + (ε : ℂ) * I)).im) (Set.Icc c d) := by
-        refine Complex.continuous_im.comp_continuousOn ?_
-        refine hF_diff.continuousOn.comp (by fun_prop) fun x hx ↦ ?_
-        exact Or.inr (by simp; linarith [hx.1])
-      have hnn : 0 ≤ ∫ x in c..d, (F ((x : ℂ) + (ε : ℂ) * I)).im :=
-        intervalIntegral.integral_nonneg hcd.le fun x hx ↦ hF_im _ (by simp [hε_pos])
-      have hle : ∫ x in c..d, (F ((x : ℂ) + (ε : ℂ) * I)).im ≤
-          ∫ _ in c..d, (η / (2 * (d - c))) :=
-        intervalIntegral.integral_mono_on hcd.le (hcont_x.intervalIntegrable_of_Icc hcd.le)
-          intervalIntegrable_const hbd
-      rw [intervalIntegral.integral_const, smul_eq_mul] at hle
-      have hval : (d - c) * (η / (2 * (d - c))) = η / 2 := by
-        field_simp [show d - c ≠ 0 by linarith]
-      rw [hval] at hle
-      rw [Real.dist_eq, sub_zero, abs_of_nonneg hnn]
-      linarith
-    -- Lower bound: `∫ y in Ioo c d, (arctan ((d - y)/ε) - arctan ((c - y)/ε)) ∂μ ≤ ∫ x in c..d`
-    have hlower : ∀ ε > 0,
-        ∫ y in Set.Ioo c d, (Real.arctan ((d - y) / ε) - Real.arctan ((c - y) / ε)) ∂μ ≤
-          ∫ x in c..d, (F ((x : ℂ) + (ε : ℂ) * I)).im := by
-      intro ε hε
-      have hpt := poissonKernel_integral_le_nevanlinna_im μ hb hF_rep c d ε hε
-      -- Swap `x` and `y` integrals via Fubini
-      have hprod_int : Integrable (Function.uncurry fun x y : ℝ ↦ ε / (ε ^ 2 + (x - y) ^ 2))
-          ((volume.restrict (Set.Ioc c d)).prod (μ.restrict (Set.Ioo c d))) :=
-        integrable_shifted_poissonKernel (f := fun p : ℝ × ℝ ↦ p.1 - p.2)
-          (measurable_fst.sub measurable_snd) hε
-      have hswap := integral_integral_swap hprod_int
-      have hinner : ∀ y : ℝ, ∫ x in Set.Ioc c d, ε / (ε ^ 2 + (x - y) ^ 2) ∂volume =
-          Real.arctan ((d - y) / ε) - Real.arctan ((c - y) / ε) := fun y ↦ by
-        rw [← intervalIntegral.integral_of_le hcd.le,
-          intervalIntegral.integral_comp_sub_right (fun u ↦ ε / (ε ^ 2 + u ^ 2)) y,
-          integral_div_sq_add_sq]
-      simp_rw [hinner] at hswap
-      rw [← hswap, intervalIntegral.integral_of_le hcd.le]
-      have hint_L : IntegrableOn (fun x : ℝ ↦ ∫ y in Set.Ioo c d, ε / (ε ^ 2 + (x - y) ^ 2) ∂μ)
-          (Set.Ioc c d) volume := hprod_int.integral_prod_left
-      have hint_R : IntegrableOn (fun x : ℝ ↦ (F ((x : ℂ) + (ε : ℂ) * I)).im)
-          (Set.Ioc c d) volume := by
-        have hcont : ContinuousOn (fun x : ℝ ↦ (F ((x : ℂ) + (ε : ℂ) * I)).im) (Set.Icc c d) :=
-          Complex.continuous_im.comp_continuousOn
-            (hF_diff.continuousOn.comp (by fun_prop) fun x hx ↦ Or.inr (by simp; linarith [hx.1]))
-        exact hcont.integrableOn_Icc.mono_set Set.Ioc_subset_Icc_self
-      exact setIntegral_mono_on hint_L hint_R measurableSet_Ioc fun x _ ↦ hpt x
-    -- Pass `ε ↓ 0` in the lower bound to obtain `π * μ (Ioo c d) ≤ 0`
-    have hrhs_lim : Tendsto
-        (fun ε : ℝ ↦ ∫ y in Set.Ioo c d, (Real.arctan ((d - y) / ε) - Real.arctan ((c - y) / ε)) ∂μ)
-        (𝓝[>] (0 : ℝ)) (𝓝 (π * (μ (Set.Ioo c d)).toReal)) := by
-      have hlim_pt : ∀ y ∈ Set.Ioo c d,
-          Tendsto (fun ε : ℝ ↦ Real.arctan ((d - y) / ε) - Real.arctan ((c - y) / ε))
-            (𝓝[>] (0 : ℝ)) (𝓝 π) := fun y hy ↦ by
-        have hd_pos : 0 < d - y := sub_pos.mpr hy.2
-        have hc_neg : c - y < 0 := sub_neg.mpr hy.1
-        have h1 : Tendsto (fun ε : ℝ ↦ (d - y) / ε) (𝓝[>] (0 : ℝ)) atTop := by
-          simpa [div_eq_mul_inv] using Filter.Tendsto.const_mul_atTop hd_pos tendsto_inv_nhdsGT_zero
-        have h2 : Tendsto (fun ε : ℝ ↦ (c - y) / ε) (𝓝[>] (0 : ℝ)) atBot := by
-          simpa [div_eq_mul_inv] using Filter.Tendsto.const_mul_atTop_of_neg hc_neg
-            tendsto_inv_nhdsGT_zero
-        have ha1 : Tendsto (fun ε : ℝ ↦ Real.arctan ((d - y) / ε)) (𝓝[>] (0 : ℝ)) (𝓝 (π / 2)) :=
-          (Real.tendsto_arctan_atTop.mono_right nhdsWithin_le_nhds).comp h1
-        have ha2 : Tendsto (fun ε : ℝ ↦ Real.arctan ((c - y) / ε)) (𝓝[>] (0 : ℝ)) (𝓝 (-(π / 2))) :=
-          (Real.tendsto_arctan_atBot.mono_right nhdsWithin_le_nhds).comp h2
-        simpa [sub_neg_eq_add, add_halves] using ha1.sub ha2
-      have hdom := tendsto_integral_filter_of_dominated_convergence (fun _ ↦ π)
-        (μ := μ.restrict (Set.Ioo c d)) (l := 𝓝[>] (0 : ℝ))
-        (Eventually.of_forall fun ε ↦
-          ((Real.continuous_arctan.comp ((continuous_const.sub continuous_id).div_const ε)).sub
-            (Real.continuous_arctan.comp
-              ((continuous_const.sub continuous_id).div_const ε))).aestronglyMeasurable)
-        (Eventually.of_forall fun ε ↦ Eventually.of_forall fun y ↦ by
-          rw [Real.norm_eq_abs]
-          calc |Real.arctan ((d - y) / ε) - Real.arctan ((c - y) / ε)|
-              ≤ |Real.arctan ((d - y) / ε)| + |Real.arctan ((c - y) / ε)| := abs_sub _ _
-            _ ≤ π / 2 + π / 2 := add_le_add
-                (abs_lt.mpr ⟨Real.neg_pi_div_two_lt_arctan _, Real.arctan_lt_pi_div_two _⟩).le
-                (abs_lt.mpr ⟨Real.neg_pi_div_two_lt_arctan _, Real.arctan_lt_pi_div_two _⟩).le
-            _ = π := add_halves π)
-        (integrable_const π)
-        ((ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall hlim_pt))
-      simpa [setIntegral_const, smul_eq_mul, mul_comm, measureReal_def] using hdom
-    have hle_lim : π * (μ (Set.Ioo c d)).toReal ≤ 0 :=
-      le_of_tendsto_of_tendsto hrhs_lim hlhs_lim
-        (eventually_nhdsWithin_iff.mpr (Eventually.of_forall fun ε hε ↦ hlower ε hε))
-    have htoReal0 : (μ (Set.Ioo c d)).toReal = 0 :=
-      le_antisymm (nonpos_of_mul_nonpos_right hle_lim Real.pi_pos) ENNReal.toReal_nonneg
-    exact (ENNReal.toReal_eq_zero_iff _).mp htoReal0 |>.resolve_right (measure_ne_top μ _)
+  -- `Im F` vanishes at every `x > 0`, so `μ` has density zero with respect to Lebesgue measure
+  -- there, and a covering argument gives `μ (0, ∞) = 0`.
+  have hμ_Ioo (R : ℝ) : μ (Set.Ioo 0 R) = 0 := by
+    have hle (η : ℝ≥0) (hη : 0 < η) : μ (Set.Ioo 0 R) ≤ η * volume (Set.Ioo 0 R) := by
+      refine (Besicovitch.vitaliFamily μ).measure_le_of_frequently_le (η • volume)
+        Measure.AbsolutelyContinuous.rfl _ fun x hx ↦
+          (Besicovitch.tendsto_filterAt μ x).frequently (Eventually.frequently ?_)
+      have hlim : Tendsto (fun ε : ℝ ↦ (F ((x : ℂ) + (ε : ℂ) * I)).im) (𝓝[>] 0) (𝓝 0) := by
+        have hopen : IsOpen {z : ℂ | z.im ≠ 0 ∨ 0 < z.re} :=
+          (isOpen_ne_fun Complex.continuous_im continuous_const).union
+            (isOpen_lt continuous_const Complex.continuous_re)
+        have hcont : ContinuousAt F (x : ℂ) :=
+          hF_diff.continuousOn.continuousAt (hopen.mem_nhds (Or.inr (by simpa using hx.1)))
+        have harg : Tendsto (fun ε : ℝ ↦ (x : ℂ) + (ε : ℂ) * I) (𝓝[>] 0) (𝓝 (x : ℂ)) :=
+          ((by fun_prop : Continuous fun ε : ℝ ↦ (x : ℂ) + (ε : ℂ) * I).tendsto' 0 _
+            (by simp)).mono_left nhdsWithin_le_nhds
+        simpa [hF_agree x hx.1, Function.comp_def] using
+          (Complex.continuous_im.tendsto _).comp (hcont.tendsto.comp harg)
+      filter_upwards [hlim.eventually_lt_const (NNReal.coe_pos.mpr hη), self_mem_nhdsWithin]
+        with ε hε_im (hε : 0 < ε)
+      have h := (measureReal_closedBall_le_nevanlinna_im μ hb hF_rep hε x).trans
+        (mul_le_mul_of_nonneg_left hε_im.le (by positivity))
+      rw [smul_apply, Real.volume_closedBall, ← ofReal_measureReal]
+      refine (ENNReal.ofReal_le_ofReal h).trans_eq ?_
+      rw [mul_comm, ENNReal.ofReal_mul η.coe_nonneg, ENNReal.ofReal_coe_nnreal]
+      rfl
+    have hlim : Tendsto (fun η : ℝ≥0 ↦ (η : ℝ≥0∞) * volume (Set.Ioo 0 R)) (𝓝[>] 0) (𝓝 0) := by
+      have := ENNReal.Tendsto.mul_const (b := volume (Set.Ioo 0 R))
+        ((ENNReal.continuous_coe.tendsto (0 : ℝ≥0)).mono_left
+          (nhdsWithin_le_nhds (s := Set.Ioi 0))) (Or.inr measure_Ioo_lt_top.ne)
+      simpa using this
+    exact le_antisymm (ge_of_tendsto hlim (eventually_nhdsWithin_of_forall hle)) zero_le
   have hμ_supp : μ (Set.Iic (0 : ℝ))ᶜ = 0 := by
-    have hunion : (Set.Iic (0 : ℝ))ᶜ = ⋃ n : ℕ, Set.Ioo (((n : ℝ) + 2)⁻¹) ((n : ℝ) + 2) := by
+    have hunion : (Set.Iic (0 : ℝ))ᶜ = ⋃ n : ℕ, Set.Ioo (0 : ℝ) n := by
       ext y
-      simp only [Set.mem_compl_iff, Set.mem_Iic, not_le, Set.mem_iUnion, Set.mem_Ioo]
-      constructor
-      · intro hy
-        obtain ⟨n₁, hn₁⟩ := exists_nat_one_div_lt hy
-        obtain ⟨n₂, hn₂⟩ := exists_nat_gt y
-        refine ⟨max n₁ n₂, ?_, ?_⟩
-        · have hle : (n₁ : ℝ) ≤ ((max n₁ n₂ : ℕ) : ℝ) :=
-            Nat.cast_le.mpr (le_max_left n₁ n₂)
-          have h1 : (((max n₁ n₂ : ℕ) : ℝ) + 2)⁻¹ ≤ ((n₁ : ℝ) + 1)⁻¹ :=
-            inv_anti₀ (by positivity) (by linarith)
-          rw [one_div] at hn₁
-          exact lt_of_le_of_lt h1 hn₁
-        · have hle : (n₂ : ℝ) ≤ ((max n₁ n₂ : ℕ) : ℝ) :=
-            Nat.cast_le.mpr (le_max_right n₁ n₂)
-          linarith
-      · rintro ⟨n, h1, _⟩
-        exact lt_trans (by positivity) h1
+      simp only [Set.mem_compl_iff, Set.mem_Iic, not_le, Set.mem_iUnion, Set.mem_Ioo,
+        exists_and_left, exists_nat_gt, and_true]
     rw [hunion]
-    refine measure_iUnion_null fun n ↦ hμ_Ioo _ _ (by positivity) ?_
-    have hlt1 : (((n : ℝ) + 2)⁻¹) < 1 := inv_lt_one_of_one_lt₀ (by linarith)
-    linarith
+    exact measure_iUnion_null fun n ↦ hμ_Ioo n
   have hμ_rest : μ.restrict (Set.Iic (0 : ℝ)) = μ :=
     Measure.restrict_eq_self_of_ae_mem (by rw [ae_iff]; exact hμ_supp)
   refine ⟨a, b, μ, hb, hμ_fin, hμ_supp, fun z hz ↦ ?_, fun x hx ↦ ?_⟩
