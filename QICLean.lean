@@ -38,6 +38,7 @@ public import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
 public import QICLean.Algebra.Cohomology.StabilizerTransition
 public import QICLean.Algebra.Cohomology.SymmetryParity
 public import QICLean.Algebra.Combinatorics.BinaryCharacterSum
+public import QICLean.Algebra.Combinatorics.BinaryRearrangement
 public import QICLean.Algebra.Combinatorics.CommonBufferLength
 public import QICLean.Algebra.Combinatorics.ConnectedSetCount
 public import QICLean.Algebra.Combinatorics.DependentProducts
@@ -1358,6 +1359,11 @@ public import QICLean.Entropy.Renyi.SchmidtRankMixture
 public import QICLean.Entropy.Renyi.Smooth
 public import QICLean.Entropy.Renyi.Tail
 public import QICLean.Entropy.Renyi.VonNeumannBound
+public import QICLean.Entropy.Stabilizer.BoxWeightBound
+public import QICLean.Entropy.Stabilizer.CubeCertificate
+public import QICLean.Entropy.Stabilizer.CubeWeight
+public import QICLean.Entropy.Stabilizer.NonlocalEntropy
+public import QICLean.Entropy.Stabilizer.StabilizerPurity
 public import QICLean.Entropy.StrongSubadditivity.Basic
 public import QICLean.Entropy.StrongSubadditivity.EntropyMarkovReverse
 public import QICLean.Entropy.StrongSubadditivity.MarkovChain

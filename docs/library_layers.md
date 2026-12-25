@@ -225,6 +225,7 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Entropy/Recovery` | recovery and the equality case of data processing, Petz recovery at equality in strong subadditivity |
 | `Entropy/Relative` | relative entropy and its integral representations |
 | `Entropy/Renyi` | Rényi entropies |
+| `Entropy/Stabilizer` | the stabilizer Rényi entropy of order two, its sum over cubes, and its minimum over local unitaries |
 | `Entropy/StrongSubadditivity` | strong subadditivity, subadditivity, monotonicity of mutual information and data processing |
 | `Entropy/Surprisal` | surprisal moments of a bipartite vector |
 | `Entropy/Typical` | typical subspaces and states of i.i.d. sources |

@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Init.EmptyIndex
 public import Mathlib.Data.Nat.Bitwise
 
 /-!

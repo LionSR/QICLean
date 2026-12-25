@@ -185,7 +185,8 @@ theorem boxWeight_le_one {A : ℕ → Finset (Fin n → ZMod 2)} (hmono : Monoto
     · exact tri 1 2 4 7 (by decide) (up (h12.trans (h24.trans h47)) p1)
         (up (h24.trans h47) p2) (up h47 p4)
   calc boxWeight (U ∘ g) L ≤ boxWeight (U ∘ g) L' := h1
-    _ = boxWeight (fun _ ↦ 1) L' := by rw [hL' (U ∘ g) fun j ↦ hU _, hL' (fun _ ↦ 1) fun _ ↦ one_mem _]
+    _ = boxWeight (fun _ ↦ 1) L' := by
+        rw [hL' (U ∘ g) fun j ↦ hU _, hL' (fun _ ↦ 1) fun _ ↦ one_mem _]
     _ ≤ boxWeight (fun _ ↦ 1) L := h2
 
 /-! ### Complements of a chain -/
@@ -200,7 +201,7 @@ private theorem labelSet_lt (S : Fin 8 → Finset (Fin n → ZMod 2)) (l : Fin 8
 private theorem testBit_labelSet (S : Fin 8 → Finset (Fin n → ZMod 2))
     (l : Fin 8 → Fin n → ZMod 2) (j : Fin 8) :
     (labelSet S l).testBit j = decide (l j ∈ S j) := by
-  rw [labelSet, Nat.testBit_ofBits_lt _ _ j.2]
+  rw [labelSet, Nat.testBit_ofBits_lt _ _ j.isLt]
 
 private theorem labelSet_eq_zero {S : Fin 8 → Finset (Fin n → ZMod 2)}
     {l : Fin 8 → Fin n → ZMod 2} : labelSet S l = 0 ↔ ∀ j, l j ∉ S j := by
@@ -442,7 +443,8 @@ private theorem planeTerm_le_one {A : ℕ → Finset (Fin n → ZMod 2)} (hmono 
 private theorem exists_order (κ : ℕ → ℕ) (h01 : κ 0 ≤ κ 1) (h12 : κ 1 ≤ κ 2) (h23 : κ 2 ≤ κ 3)
     (h24 : κ 2 ≤ κ 4) (h45 : κ 4 ≤ κ 5) (h46 : κ 4 ≤ κ 6) (h47 : κ 4 ≤ κ 7) :
     ∃ ρ ∈ orders, ρ.Pairwise fun a b ↦ a ≠ b ∧ a < 8 ∧ b < 8 ∧ κ a ≤ κ b := by
-  have hp : ∃ x y z, [x, y, z] ∈ [[5, 6, 7], [5, 7, 6], [6, 5, 7], [6, 7, 5], [7, 5, 6], [7, 6, 5]] ∧
+  have hp : ∃ x y z,
+      [x, y, z] ∈ [[5, 6, 7], [5, 7, 6], [6, 5, 7], [6, 7, 5], [7, 5, 6], [7, 6, 5]] ∧
       κ 4 ≤ κ x ∧ κ x ≤ κ y ∧ κ y ≤ κ z ∧ 5 ≤ x ∧ 5 ≤ y ∧ 5 ≤ z ∧ x < 8 ∧ y < 8 ∧ z < 8 ∧
         x ≠ y ∧ x ≠ z ∧ y ≠ z := by
     rcases le_total (κ 5) (κ 6) with a | a <;> rcases le_total (κ 5) (κ 7) with b | b <;>
@@ -523,8 +525,8 @@ private theorem closed_of_cube {A : ℕ → Finset (Fin n → ZMod 2)} (hmono : 
   have hpv : e = planeVertex a b c := by
     apply Fin.ext
     rw [he, planeVertex, Fin.xor_val, Fin.xor_val]
-    have h1 : (a : ℕ) ^^^ (b : ℕ) < 8 := Nat.xor_lt_two_pow (n := 3) a.2 b.2
-    have h2 : (a : ℕ) ^^^ (b : ℕ) ^^^ (c : ℕ) < 8 := Nat.xor_lt_two_pow (n := 3) h1 c.2
+    have h1 : (a : ℕ) ^^^ (b : ℕ) < 8 := Nat.xor_lt_two_pow (n := 3) a.isLt b.isLt
+    have h2 : (a : ℕ) ^^^ (b : ℕ) ^^^ (c : ℕ) < 8 := Nat.xor_lt_two_pow (n := 3) h1 c.isLt
     rw [Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2]
   refine (has_labelSet (check_lt_one e)).mpr fun j hj ↦ ?_
   rw [(check_one e j).mp hj]
@@ -574,7 +576,8 @@ private theorem boxWeight_compl_le_one_of_sorted {A : ℕ → Finset (Fin n → 
       boxWeight V (fun j ↦ (S j)ᶜ) + partSum V oddSets + partSum V planeVertexSets =
         partSum V evenSets + partSum V planeSets + X V := by
     simp only [partSum, X, hempty]
-    rw [← sum_count V S fun K hK ↦ heven K (Or.inr hK), ← sum_count V S fun K hK ↦ heven K (Or.inl hK),
+    rw [← sum_count V S fun K hK ↦ heven K (Or.inr hK),
+      ← sum_count V S fun K hK ↦ heven K (Or.inl hK),
       ← sum_count V S fun K hK ↦ check_planeVertexSets K (List.mem_append_left _ hK),
       ← sum_count V S fun K hK ↦ check_planeVertexSets K (List.mem_append_right _ hK)]
     simp only [← Finset.sum_add_distrib]
@@ -595,7 +598,8 @@ private theorem boxWeight_compl_le_one_of_sorted {A : ℕ → Finset (Fin n → 
     rw [← mul_add]
     refine mul_le_mul_of_nonneg_left ?_ (Complex.normSq_nonneg _)
     exact_mod_cast (excess_bound hρ (labelSet_lt S l)).1
-  have hX1 : X (fun _ ↦ 1) + partSum (fun _ ↦ 1) (greedyNeg ρ) = partSum (fun _ ↦ 1) (greedyPos ρ) := by
+  have hX1 : X (fun _ ↦ 1) + partSum (fun _ ↦ 1) (greedyNeg ρ) =
+      partSum (fun _ ↦ 1) (greedyPos ρ) := by
     simp only [partSum, X]
     rw [← sum_count _ S fun K hK ↦ hgreedy K (Or.inr hK),
       ← sum_count _ S fun K hK ↦ hgreedy K (Or.inl hK), ← Finset.sum_add_distrib]

@@ -1,0 +1,224 @@
+\section{The stabilizer R\'enyi entropy and local unitaries}
+
+Write $\mathbb{F}_2=\{0,1\}$ for the field with two elements. A basis vector of
+$n$ qubits is labelled by $x\in\mathbb{F}_2^n$, which is also read as the
+integer $\sum_i x_i2^i$. The \emph{binary order} on $\mathbb{F}_2^n$ is the order
+of these integers.
+
+\begin{theorem}[Rearrangement for linear forms over $\mathbb{F}_2$]
+    \label{thm:binary_rearrangement}
+    \lean{BinaryRearrangement.linearFormSum_le_of_isBinaryDecreasing}
+    \leanok
+    Let $L_1,\dots,L_r$ be linear forms with coefficients in $\mathbb{F}_2$ in
+    the variables $x_1,\dots,x_m\in\mathbb{F}_2^n$, and let
+    $f_1,\dots,f_r\colon\mathbb{F}_2^n\to[0,\infty)$. Let $f_j^*$ be the
+    rearrangement of $f_j$ that decreases in the binary order. Then
+    \begin{align}
+        \sum_{x}\prod_{j=1}^rf_j(L_j(x))
+         & \le\sum_{x}\prod_{j=1}^rf_j^*(L_j(x)).
+        \label{eq:binary_rearrangement}
+    \end{align}
+\end{theorem}
+\begin{proof}
+    \leanok
+    Let $e\ne0$ and let $i$ be its highest nonzero bit. On each pair
+    $\{y,y+e\}$ write $f_j=a_j+b_j(-1)^{y_i}$ with $a_j\ge0$ and $b_j$ invariant
+    under the translation by $e$. Expand the product. The term in which the
+    factors $b_j$, $j\in S$, occur carries the sign of the linear form
+    $\sum_{j\in S}L_j$; it vanishes by translating a variable by $e$ if this
+    form is not zero, and otherwise it does not decrease when $b_j$ is replaced
+    by $|b_j|$. This replacement sorts every $f_j$ on every pair. Among the
+    permutations of the functions for which the sum is not smaller than the left
+    side, choose one with the least value of
+    $\sum_j\sum_yy\,f_j(y)$. It is sorted on all pairs, for all $e$. If $x<y$
+    and $e=x+y$, then $x_i=0$ and $y_i=1$, so a function sorted on all pairs is
+    decreasing.
+\end{proof}
+
+\begin{definition}[Stabilizer purity and stabilizer R\'enyi entropy]
+    \label{def:stabilizer_renyi_entropy}
+    \lean{StabilizerEntropy.stabilizerPurity,
+        StabilizerEntropy.stabilizerRenyiEntropy}
+    \leanok
+    For a vector $\psi$ of $N$ qubits put
+    \begin{align}
+        P(\psi)   & =2^{-N}\sum_Q\bra\psi Q\ket\psi^4,
+                  &
+        M_2(\psi) & =-\log_2P(\psi),
+        \label{eq:stabilizer_renyi_entropy}
+    \end{align}
+    where $Q$ runs over the $4^N$ Hermitian Pauli strings
+    \cite{Sierant2026Spectral}.
+\end{definition}
+
+\begin{theorem}[The stabilizer purity as a sum over cubes]
+    \label{thm:stabilizer_purity_cubes}
+    \lean{StabilizerEntropy.stabilizerPurity_eq_gowersCubeSum}
+    \leanok
+    \uses{def:stabilizer_renyi_entropy}
+    Let $C$ be the complex conjugation. For $\psi\colon\mathbb{F}_2^N\to\C$,
+    \begin{align}
+        P(\psi)
+         & =\sum_{x,u_1,u_2,u_3\in\mathbb{F}_2^N}\ \prod_{j\in\{0,1\}^3}
+        C^{j_1+j_2+j_3}\psi(x+j_1u_1+j_2u_2+j_3u_3).
+        \label{eq:stabilizer_purity_cubes}
+    \end{align}
+    The right side is $2^{4N}$ times the eighth power of the Gowers norm $U^3$ of
+    $\psi$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Expand the fourth power of the expectation value of $X^aZ^b$. The sum
+    over $b$ forces the four summation variables to add up to zero, so that they
+    are $x$, $x+u_1$, $x+u_2$, $x+u_1+u_2$, and $a=u_3$.
+\end{proof}
+
+\begin{theorem}[Permutations and phases of basis vectors]
+    \label{thm:stabilizer_purity_rearrangement}
+    \lean{StabilizerEntropy.stabilizerPurity_le_of_rearrangement,
+        StabilizerEntropy.stabilizerPurity_le_schmidtState_of_norm_eq}
+    \leanok
+    \uses{def:stabilizer_renyi_entropy}
+    Among all vectors of $N$ qubits whose amplitudes have given moduli up to a
+    permutation, the stabilizer purity is largest for the vector with nonnegative
+    amplitudes decreasing in the binary order. If the moduli are
+    $\mu_0\ge\mu_1\ge\cdots\ge0$ followed by zeros, with at most
+    $2^{\min(n_A,n_B)}$ nonzero terms and $N=n_A+n_B$, the maximum is also attained
+    at $\sum_k\mu_k\ket k\otimes\ket k$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:binary_rearrangement, thm:stabilizer_purity_cubes}
+    Bound the sum over cubes by the same sum for the moduli and apply the
+    rearrangement inequality to the eight forms $x+j_1u_1+j_2u_2+j_3u_3$. The sum
+    over cubes of a function supported on a subgroup only involves cubes in the
+    subgroup, so the vectors $\sum_k\mu_k\ket k$ and
+    $\sum_k\mu_k\ket k\otimes\ket k$ have the same purity.
+\end{proof}
+
+\begin{theorem}[Marginals of eight unitary matrices]
+    \label{thm:cube_marginals}
+    \lean{StabilizerEntropy.boxWeight_frame,
+        StabilizerEntropy.boxWeight_plane_add_vertex}
+    \leanok
+    Let $U_j$, $j\in\{0,1\}^3$, be unitary matrices with rows and columns
+    labelled by $\mathbb{F}_2^n$. For labels $l=(l_j)$ put
+    $F(l)=\bigl|\sum_c\prod_jU_j(c_j,l_j)\bigr|^2$, where $c$ runs over the cubes
+    $c_j=x+j_1u_1+j_2u_2+j_3u_3$.
+    \begin{enumerate}
+        \item If four vertices do not lie in an affine plane, the sum of
+              $F$ over the labels at the four other vertices is $1$.
+        \item If $\Pi$ is an affine plane and $j\notin\Pi$, the sum of $F$ over
+              the labels at the three remaining vertices does not depend on $l_j$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    Expand the square as a sum over two cubes $c$, $c'$. Summing over the label at
+    a vertex $j$ gives $c_j=c_j'$. Four vertices outside a plane determine a
+    cube, and their complement does not lie in a plane either, which proves the
+    first assertion. In the second one, equality at three vertices that lie
+    outside $\Pi\cup\{j\}$ gives $c_j=c'_j$, since these
+    vertices and $j$ form a plane; a translation of the side of the cube
+    transversal to $\Pi$ then moves $c_j$ to any other point without
+    changing the points at $\Pi$.
+\end{proof}
+
+\begin{theorem}[Dyadic ranks and their complements]
+    \label{thm:cube_box_bound}
+    \lean{StabilizerEntropy.boxWeight_le_one,
+        StabilizerEntropy.boxWeight_compl_le_one}
+    \leanok
+    Let $A_0\subseteq A_1\subseteq\cdots\subseteq\mathbb{F}_2^n$ be closed under
+    sums of three elements, and let $k_j\ge0$ for $j\in\{0,1\}^3$. With $F$ as in
+    Theorem~\ref{thm:cube_marginals}, the sum of $F(l)$ over all $l$ with
+    $l_j\in A_{k_j}$ for every $j$ is at most the number of cubes $c$ with
+    $c_j\in A_{k_j}$ for every $j$. If $4|A_{k_j}|\le2^n$ for every $j$, the same
+    holds with every $A_{k_j}$ replaced by its complement.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:cube_marginals}
+    Choose vertices $a,b,c,d$ greedily, each with the smallest possible $k$, such
+    that they do not lie in a plane. Dropping the condition at the other vertices
+    gives the bound $|A_{k_a}||A_{k_b}||A_{k_c}||A_{k_d}|$. A cube with points in these
+    four sets has all its points in the given sets, since each further point is the
+    sum of three points in smaller sets. This proves the first assertion.
+
+    For the second one, let $G_K$ be the sum of $F(l)$ over the labels with
+    $l_j\in A_{k_j}$ for $j\in K$. By inclusion--exclusion the sum in question is
+    $\sum_K(-1)^{|K|}G_K$. If $K$ lies in a set of four vertices outside a
+    plane, $G_K$ does not depend on the matrices. The terms of a plane $\Pi$ and
+    of $\Pi$ with one more vertex add up to
+    $G_\Pi\bigl(1-2^{-n}\sum_{j\notin\Pi}|A_{k_j}|\bigr)$, where the bracket is not
+    negative, and $G_\Pi$ is largest for the identity matrices by the argument of the
+    first part. For the sets with at least six elements, order the vertices
+    by $k$ and let $B(K)$ be the first four vertices of $K$ outside a plane chosen
+    greedily in this order. The sum of the terms with $|K|\ge6$ is at most
+    $\sum_{|K|\ge6}(-1)^{|K|}G_{B(K)}$, with equality for the identity matrices.
+    This follows from a comparison of the two sides for each set of vertices
+    $j$ with $l_j\in A_{k_j}$, which is a finite verification for each of thirty
+    orderings.
+\end{proof}
+
+\begin{definition}[Nonlocal stabilizer R\'enyi entropy]
+    \label{def:nonlocal_stabilizer_entropy}
+    \lean{StabilizerEntropy.nonlocalEntropy,
+        StabilizerEntropy.localUnitary,
+        StabilizerEntropy.schmidtState}
+    \leanok
+    \uses{def:stabilizer_renyi_entropy}
+    For a vector $\psi$ of $n_A+n_B$ qubits let $M_{\mathrm{NL}}(\psi)$ be the
+    infimum of $M_2((U_A\otimes U_B)\psi)$ over all unitary matrices $U_A$ on the
+    first $n_A$ and $U_B$ on the last $n_B$ qubits.
+\end{definition}
+
+It is conjectured in \cite{Sierant2026Spectral} that
+$M_{\mathrm{NL}}(\psi)=M_2(\sum_k\mu_k\ket k\otimes\ket k)$ for every vector $\psi$
+with Schmidt coefficients $\mu_0\ge\mu_1\ge\cdots$. The next two theorems are the
+cases of this statement proved here.
+
+\begin{theorem}[Dyadic staircases]
+    \label{thm:nonlocal_entropy_dyadic}
+    \lean{StabilizerEntropy.nonlocalEntropy_eq_of_dyadic}
+    \leanok
+    \uses{def:nonlocal_stabilizer_entropy}
+    Let $\psi$ be a vector of $n_A+n_B$ qubits with Schmidt coefficients
+    $\mu_0\ge\mu_1\ge\cdots$, $\mu_0>0$, such that $\mu_r\ne\mu_{r-1}$ only if $r$ is a
+    power of two. Then
+    \begin{align}
+        M_{\mathrm{NL}}(\psi)
+         & =M_2\Bigl(\sum_k\mu_k\ket k\otimes\ket k\Bigr).
+        \label{eq:nonlocal_entropy_dyadic}
+    \end{align}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:stabilizer_purity_cubes, thm:cube_box_bound}
+    Expand the sum over cubes for $(U_A\otimes U_B)\sum_k\mu_k\ket k\otimes\ket k$
+    in the labels of the Schmidt vectors. It is the sum over $l$ of
+    $\prod_j\mu_{l_j}$ times a product of an amplitude of $U_A$ and one of
+    $U_B$, up to complex conjugates, so by $|zw|\le(|z|^2+|w|^2)/2$ it suffices to
+    bound $\sum_l\prod_j\mu_{l_j}F(l)$ for each side. Write $\mu$ as a sum
+    of multiples of the indicators of $\{0,\dots,r-1\}$ over its steps $r$, with
+    nonnegative coefficients. For $r=2^k$ these sets form a chain of subgroups.
+\end{proof}
+
+\begin{theorem}[Steps at complements of powers of two]
+    \label{thm:nonlocal_entropy_codyadic}
+    \lean{StabilizerEntropy.nonlocalEntropy_eq_of_codyadic}
+    \leanok
+    \uses{def:nonlocal_stabilizer_entropy}
+    Let $\psi$ be a vector of $n+n$ qubits with Schmidt coefficients
+    $\mu_0\ge\mu_1\ge\cdots\ge\mu_{2^n-1}\ge0$, $\mu_0>0$, such that for $0<r<2^n$ one has
+    $\mu_r\ne\mu_{r-1}$ only if $r=2^n-2^i$ with $0\le i\le n-2$. Then
+    $M_{\mathrm{NL}}(\psi)=M_2\bigl(\sum_k\mu_k\ket k\otimes\ket k\bigr)$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:stabilizer_purity_cubes, thm:cube_box_bound}
+    Argue as for Theorem~\ref{thm:nonlocal_entropy_dyadic}. The complement of
+    $\{0,\dots,2^n-2^i-1\}$ is a translate of a subgroup by the string with all
+    entries $1$, hence closed under sums of three elements, and these sets
+    form a chain.
+\end{proof}

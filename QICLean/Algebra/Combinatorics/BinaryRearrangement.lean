@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Init.EmptyIndex
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Basic.Real.Basic
@@ -39,8 +40,8 @@ The proof sorts all functions simultaneously on the pairs `{x, x + e}`, where `e
 string and `i` its highest nonzero bit, so that the larger value is at the string whose `i`-th bit
 vanishes. On each pair the sum is the case of one bit, where a function is `a + b (-1)^x` with
 `a ≥ 0`; expanding the product, only the products of the numbers `b` over dependent sets of forms
-survive, and sorting replaces `b` by `|b|`. A function sorted on all these pairs is decreasing in the
-binary order.
+survive, and sorting replaces `b` by `|b|`. A function sorted on all these pairs is decreasing in
+the binary order.
 
 ## Main definitions
 
@@ -89,7 +90,7 @@ theorem testBit_binaryIndex (x : Fin n → ZMod 2) (i : Fin n) :
 
 theorem testBit_binaryIndex_of_le (x : Fin n → ZMod 2) {i : ℕ} (hi : n ≤ i) :
     (binaryIndex x : ℕ).testBit i = false :=
-  Nat.testBit_lt_two_pow ((binaryIndex x).2.trans_le (Nat.pow_le_pow_right (by norm_num) hi))
+  Nat.testBit_lt_two_pow ((binaryIndex x).isLt.trans_le (Nat.pow_le_pow_right (by norm_num) hi))
 
 /-- A bit string is below another one when they agree above the bit `i`, where the first is `0` and
 the second is `1`. -/
