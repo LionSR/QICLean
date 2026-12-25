@@ -381,7 +381,7 @@ theorem exists_label_sequence_replicaPrevector {A S : Type*}
       (((1 : Matrix (Fin k → S) (Fin k → S) ℂ) ⊗ₖ labelProj (copyPerm (Fin d) k) l) *ᵥ
         (fun x : (Fin k → S) × (Fin k → Fin d) => ∏ i, ψ (x.1 i, x.2 i)))‖ ^ 2
   have hex (k : ℕ) : ∃ l : IrrepLabel (Equiv.Perm (Fin k)), 0 < mass k l := by
-    have hρk := piKronecker_posSemidef (fun _ : Fin k => ρ) (fun _ => hρ)
+    have hρk := PosSemidef.piKronecker fun _ : Fin k => hρ
     have htrk : (piKronecker (fun _ : Fin k => ρ)).trace = 1 := by
       change Matrix.trace (fun x y : Fin k → Fin d => ∏ i, ρ (x i) (y i)) = 1
       rw [trace_piProduct (fun _ : Fin k => ρ)]
@@ -499,7 +499,6 @@ private theorem partialTraceLeft_compressedTypicalPureState_equivFin_swap (hz : 
       congrArg (fun M : Matrix E E ℂ =>
         M ((Finset.equivFin E).symm r) ((Finset.equivFin E).symm s))
         (Matrix.partialTraceRight_compressedTypicalPureState Ω E hz)
-
 
 omit [Fintype A] [Fintype B] [DecidableEq A] [DecidableEq B] in
 private theorem bellPinPrevector_equivFin (a : A) (b : B) (c r : Fin E.card) :

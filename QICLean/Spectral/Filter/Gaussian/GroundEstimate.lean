@@ -53,23 +53,6 @@ identities. No OpenAI Lean proof text is copied or adapted.
 
 section GroundEstimate
 
-/-
-Source: peps-02-information-adc7f124.tex, lines 426–443.
-Reuse: local integral coefficients, local Gaussian spectral decay, Mathlib operator norm.
-
-Source: peps-02-information-adc7f124.tex, lines 426–443.
-Reuse: forward estimate, local swapped-generator adjoint, Mathlib inner-product adjoint.
-
-Source: peps-02-information-adc7f124.tex, lines 402–443.
-Reuse: two-sided estimate, local integral contraction, real-scalar conjugation.
-
-Source: peps-02-information-adc7f124.tex, lines 443–452.
-Reuse: local Gaussian tail bound, forward ground estimate, norm triangle inequality.
-
-Source: peps-02-information-adc7f124.tex, lines 426–452.
-Reuse: truncated forward estimate and the swapped-generator adjoint identity.
--/
-
 open Complex Matrix
 open scoped InnerProductSpace Matrix.Norms.L2Operator NNReal ComplexOrder
 
@@ -266,12 +249,6 @@ full reset conclusion is asserted. No OpenAI Lean proof text is copied or adapte
 
 Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
--/
-
-/-
-Source: peps-02-information-adc7f124.tex, lines 443–452.
-Reuse: local scalar parameter choice, actual two-sided truncated integral estimate,
-and the local unrenormalized integral contraction bound.
 -/
 
 open Complex Matrix

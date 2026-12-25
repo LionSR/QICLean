@@ -71,6 +71,7 @@ public import QICLean.Algebra.Combinatorics.ZModDisplacement
 public import QICLean.Algebra.Combinatorics.ZModIntCast
 public import QICLean.Algebra.Hermitian.BinaryProjectionFamily
 public import QICLean.Algebra.Hermitian.CornerCompression
+public import QICLean.Algebra.Hermitian.EigenvalueTracePower
 public import QICLean.Algebra.Hermitian.FrameOperator
 public import QICLean.Algebra.Hermitian.HermitianDilation
 public import QICLean.Algebra.Hermitian.HermitianPartSum
@@ -116,7 +117,6 @@ public import QICLean.Algebra.Matrix.MatrixRankBaseChange
 public import QICLean.Algebra.Matrix.MatrixRankOfFactor
 public import QICLean.Algebra.Matrix.MatrixReindex
 public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import QICLean.Algebra.Matrix.MatrixStabilization
 public import QICLean.Algebra.Matrix.MatrixSubspaceFactorization
 public import QICLean.Algebra.Matrix.MatrixTracePairing
 public import QICLean.Algebra.Matrix.MinkowskiCanonicalPair
@@ -164,6 +164,7 @@ public import QICLean.Algebra.OperatorSchmidt.TwoMarkerMiddleFactors
 public import QICLean.Algebra.OperatorSchmidt.WeightedFrequencySchmidtRank
 public import QICLean.Algebra.PartialTrace
 public import QICLean.Algebra.PerronFrobenius.Idempotent
+public import QICLean.Algebra.PerronFrobenius.MatrixStabilization
 public import QICLean.Algebra.PerronFrobenius.PerronVector
 public import QICLean.Algebra.PerronFrobenius.RankOne
 public import QICLean.Algebra.PerronFrobenius.Substochastic
@@ -216,7 +217,6 @@ public import QICLean.Algebra.Word.WordMultiplicity
 public import QICLean.Analysis.Calculus.CauchyTransform
 public import QICLean.Analysis.Calculus.IntegralGronwall
 public import QICLean.Analysis.Calculus.Kernel
-public import QICLean.Analysis.Calculus.LiebScalarIntegral
 public import QICLean.Analysis.Calculus.MatrixEntrywiseDeriv
 public import QICLean.Analysis.Calculus.MatrixFrameDeriv
 public import QICLean.Analysis.Calculus.MatrixLinearODE
@@ -246,9 +246,6 @@ public import QICLean.Analysis.Complex.SkewFromPhases
 public import QICLean.Analysis.Complex.StripPoisson
 public import QICLean.Analysis.Complex.StripQuadratic
 public import QICLean.Analysis.Convexity.ConvexHullCompact
-public import QICLean.Analysis.Convexity.LiebIntegrandConcave
-public import QICLean.Analysis.Convexity.LiebOperatorConcave
-public import QICLean.Analysis.Convexity.LiebOperatorIntegral
 public import QICLean.Analysis.Convexity.OperatorConvexity
 public import QICLean.Analysis.Convexity.QuadraticPerspective
 public import QICLean.Analysis.Convexity.RpowConvexity
@@ -385,9 +382,9 @@ public import QICLean.Analysis.Norm.MatrixKroneckerContraction
 public import QICLean.Analysis.Norm.MatrixL2Contraction
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
 public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Analysis.Norm.MinimumGain
 public import QICLean.Analysis.Norm.NormedRingTelescoping
 public import QICLean.Analysis.Norm.PiKroneckerNorm
-public import QICLean.Analysis.Norm.PrincipalSubmatrixNorm
 public import QICLean.Analysis.Norm.RootChannel
 public import QICLean.Analysis.Norm.SchattenNorm
 public import QICLean.Analysis.Norm.UnitNormalizationDistance
@@ -427,6 +424,7 @@ public import QICLean.Analysis.Order.DensityMatrix
 public import QICLean.Analysis.Order.FiniteKroneckerOrder
 public import QICLean.Analysis.Order.FloorPin
 public import QICLean.Analysis.Order.InverseCompressionLowerPin
+public import QICLean.Analysis.Order.LoewnerInverse
 public import QICLean.Analysis.Order.LowEnergyPerturbation
 public import QICLean.Analysis.Order.PosSemidefCommute
 public import QICLean.Analysis.Order.PositiveExtension
@@ -435,7 +433,6 @@ public import QICLean.Analysis.Order.ProjectionQuadraticBound
 public import QICLean.Analysis.Order.ProjectiveDiameterCounterexample
 public import QICLean.Analysis.Order.QuadraticScalarShift
 public import QICLean.Analysis.Order.SchwarzIsomorphism
-public import QICLean.Analysis.Order.SuperoperatorResolvent
 public import QICLean.Analysis.Order.WeylMonotonicity
 public import QICLean.Analysis.Parameter.InterleavedOutputPolynomialBound
 public import QICLean.Analysis.Parameter.InterleavedPolynomialCoefficient
@@ -1049,19 +1046,12 @@ public import QICLean.Channel.TransferMatrix.NormalForm
 public import QICLean.Channel.TransferMatrix.SelfDual
 public import QICLean.Channel.Twirl.ComplementaryWeylTwirl
 public import QICLean.Channel.Twirl.WeylTwirl
-public import QICLean.Channel.Wigner.ProjectiveCarrierBridge
 public import QICLean.Channel.Wigner.ProjectivePureState
+public import QICLean.Channel.Wigner.PureStatePreserver
 public import QICLean.Channel.Wigner.RankPreservation
 public import QICLean.Channel.Wigner.RankPreserver
 public import QICLean.Channel.Wigner.Rigidity
 public import QICLean.Channel.Wigner.TwoPureStateCharpoly
-public import QICLean.Channel.Wigner.Upstream.CocycleConsistency
-public import QICLean.Channel.Wigner.Upstream.ComplexReconstruction
-public import QICLean.Channel.Wigner.Upstream.FrameReduction
-public import QICLean.Channel.Wigner.Upstream.PhaseNormalization
-public import QICLean.Channel.Wigner.Upstream.TransitionProbability
-public import QICLean.Channel.Wigner.Upstream.Unitary
-public import QICLean.Channel.Wigner.Upstream.WignerRigidity
 public import QICLean.Circuit.Algorithm.PhaseAmplitude
 public import QICLean.Circuit.Algorithm.PhaseEstimation
 public import QICLean.Circuit.Algorithm.QFT

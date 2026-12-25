@@ -228,6 +228,26 @@ theorem re_deriv_eq_zero_of_symm {f : ℂ → ℂ} (hf : Differentiable ℂ f)
   simp only [neg_re, conj_re] at hre
   linarith
 
+/-- If a function bounded by `K` on the strip `0 ≤ Re z ≤ b` is bounded by `K r` on the imaginary
+axis, `r ≤ 1`, then it is bounded by `K √r` on the left half of the strip. -/
+private theorem norm_le_mul_sqrt_of_strip {F : ℂ → ℂ} (hF : Differentiable ℂ F) {K r b : ℝ}
+    (hK : 0 < K) (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (hb : 0 < b)
+    (hstrip : ∀ z : ℂ, |z.re| ≤ b → ‖F z‖ ≤ K) (him : ∀ u : ℝ, ‖F (u * I)‖ ≤ K * r)
+    {z : ℂ} (hz0 : 0 ≤ z.re) (hz1 : z.re ≤ b / 2) : ‖F z‖ ≤ K * √r := by
+  have h3 := HadamardThreeLines.norm_le_interp_of_mem_verticalClosedStrip' hb
+    (z := z) ⟨hz0, by linarith⟩ hF.diffContOnCl
+    ⟨K, by rintro _ ⟨w, ⟨hw0, hw1⟩, rfl⟩; exact hstrip w (by rwa [abs_of_nonneg hw0])⟩
+    (a := K * r) (b := K) (fun w (hw : w.re = 0) ↦ by
+      rw [show w = (w.im : ℂ) * I by apply Complex.ext <;> simp [hw]]; exact him w.im)
+    (fun w (hw : w.re = b) ↦ hstrip w (by rw [hw, abs_of_pos hb]))
+  rw [sub_zero, sub_zero] at h3
+  have hs : z.re / b ≤ 1 / 2 := by rw [div_le_iff₀ hb]; linarith
+  refine h3.trans ?_
+  rw [Real.mul_rpow hK.le hr0, mul_right_comm, ← Real.rpow_add hK, sub_add_cancel, Real.rpow_one,
+    Real.sqrt_eq_rpow]
+  exact mul_le_mul_of_nonneg_left
+    (Real.rpow_le_rpow_of_exponent_ge' hr0 hr1 (by norm_num) (by linarith)) hK.le
+
 /-- **Departure from the positive axis.**  Let `f` be entire with `f(-conj z) = conj f(z)`,
 `‖f(iy)‖ ≤ 1`, `‖f z‖ ≤ m` on `|Re z| ≤ 1/4` (with `1 ≤ m`, `1 ≤ ℓ`, `log m ≤ 2ℓ`), and
 `f 0 = p ≥ 0`, and suppose `‖f(iu) - p‖ ≤ 2√p E + E²` with `E = 2 |sinh π u| R`.  Then
@@ -247,202 +267,106 @@ theorem norm_sub_re_le_of_phase_bounds {f : ℂ → ℂ} (hf : Differentiable �
   set b : ℝ := 1 / (8 * ℓ) with hb
   have hb0 : 0 < b := by positivity
   have hb8 : b ≤ 1 / 8 := by rw [hb, div_le_div_iff₀ (by positivity) (by norm_num)]; linarith
-  set m' := min 1 R
-  have hm'0 : 0 ≤ m' := le_min zero_le_one hR
-  have hm'1 : m' ≤ 1 := min_le_left _ _
-  have hp1 : p ≤ 1 := by
-    have := him 0
-    simpa [hf0, abs_of_nonneg hp] using this
-  -- the narrow strip bound
-  have hnarrow : ∀ z : ℂ, |z.re| ≤ b → ‖f z‖ ≤ Real.exp 1 := fun z hz => by
-    simpa using norm_le_exp_one_mul_of_strip hf zero_le_one hm hℓ hlog him
-      (fun w hw => by simpa using hstrip w hw) hz
-  -- the Gaussian-damped function
-  set F : ℂ → ℂ := fun z => (f z - p) * Complex.exp (z ^ 2)
+  set r := min 1 R
+  have hr0 : 0 ≤ r := le_min zero_le_one hR
+  have hpn : ‖(p : ℂ)‖ ≤ 1 := by simpa [hf0] using him 0
+  have hsub (z : ℂ) : ‖f z - p‖ ≤ ‖f z‖ + 1 := (norm_sub_le _ _).trans (by gcongr)
+  have hE1 : 1 ≤ Real.exp 1 := Real.one_le_exp zero_le_one
+  set K : ℝ := 8 * Real.exp (Real.pi ^ 2)
+  have hK : 2 ≤ K := by linarith [Real.one_le_exp (sq_nonneg Real.pi)]
+  -- The Gaussian-damped function, on the imaginary axis and on the narrow strip.
+  set F : ℂ → ℂ := fun z ↦ (f z - p) * Complex.exp (z ^ 2)
   have hF : Differentiable ℂ F :=
     (hf.sub (differentiable_const _)).mul (differentiable_exp.comp (differentiable_id.pow 2))
-  set K1 : ℝ := 8 * Real.exp (Real.pi ^ 2)
-  have hK1 : 2 ≤ K1 := by
-    have : 1 ≤ Real.exp (Real.pi ^ 2) := Real.one_le_exp (sq_nonneg _)
-    simp only [K1]; linarith
-  have hnormexp : ∀ z : ℂ, ‖Complex.exp (z ^ 2)‖ = Real.exp (z.re ^ 2 - z.im ^ 2) := by
-    intro z; rw [Complex.norm_exp]; congr 1; simp [sq]
-  -- the imaginary axis
-  have hFim : ∀ u : ℝ, ‖F (u * I)‖ ≤ K1 * m' := by
-    intro u
-    have hnorm : ‖F (u * I)‖ = ‖f (u * I) - p‖ * Real.exp (-u ^ 2) := by
-      simp only [F, norm_mul, hnormexp]; congr 2; simp
+  have hFnorm (z : ℂ) : ‖F z‖ = ‖f z - p‖ * Real.exp (z.re ^ 2 - z.im ^ 2) := by
+    simp only [F, norm_mul, Complex.norm_exp]; congr 2; simp [sq]
+  have hFim (u : ℝ) : ‖F (u * I)‖ ≤ K * r := by
+    have hnorm : ‖F (u * I)‖ = ‖f (u * I) - p‖ * Real.exp (-u ^ 2) := by simp [hFnorm]
     rw [hnorm]
     rcases le_total R 1 with hR1 | hR1
-    · have hm' : m' = R := min_eq_right hR1
-      rw [hm']
-      have h1 := hphase u
-      rw [hf0] at h1
-      have hsp : √p ≤ 1 := Real.sqrt_le_one.mpr hp1
-      calc ‖f (u * I) - p‖ * Real.exp (-u ^ 2)
-          ≤ (4 * |Real.sinh (Real.pi * u)| * R + 4 * Real.sinh (Real.pi * u) ^ 2 * R ^ 2) *
-              Real.exp (-u ^ 2) := by
-            refine mul_le_mul_of_nonneg_right (h1.trans ?_) (Real.exp_pos _).le
-            have : 4 * √p * |Real.sinh (Real.pi * u)| * R ≤ 4 * 1 * |Real.sinh (Real.pi * u)| * R
-                := by
-              gcongr
-            linarith
-        _ ≤ K1 * R := phaseError_mul_exp_le hR hR1 u
-    · have hm' : m' = 1 := min_eq_left hR1
-      rw [hm', mul_one]
-      have h2 : ‖f (u * I) - p‖ ≤ 2 := by
-        calc ‖f (u * I) - p‖ ≤ ‖f (u * I)‖ + ‖(p : ℂ)‖ := norm_sub_le _ _
-          _ ≤ 1 + 1 := by
+    · rw [show r = R from min_eq_right hR1]
+      refine (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le).trans
+        (phaseError_mul_exp_le hR hR1 u)
+      have hsp : √p ≤ 1 := Real.sqrt_le_one.mpr (by simpa [abs_of_nonneg hp] using hpn)
+      rw [← hf0]
+      refine (hphase u).trans ?_
+      gcongr
+      linarith
+    · rw [show r = 1 from min_eq_left hR1, mul_one]
+      calc _ ≤ (1 + 1) * 1 := by
             gcongr
-            · exact him u
-            · rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hp]; exact hp1
-          _ = 2 := by norm_num
-      calc ‖f (u * I) - p‖ * Real.exp (-u ^ 2) ≤ 2 * 1 := by
-            gcongr
-            exact Real.exp_le_one_iff.2 (by linarith [sq_nonneg u])
-        _ ≤ K1 := by linarith
-  -- the line `Re z = b` and the strip bound
-  have hFstrip : ∀ z : ℂ, |z.re| ≤ b → ‖F z‖ ≤ K1 := by
-    intro z hz
-    have h1 := hnarrow z hz
-    have hz2 : z.re ^ 2 - z.im ^ 2 ≤ 1 / 64 := by
-      have : z.re ^ 2 ≤ b ^ 2 := by rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hz 2
-      have : b ^ 2 ≤ 1 / 64 := by nlinarith only [hb0, hb8]
-      linarith [sq_nonneg z.im]
-    have hexp : Real.exp (z.re ^ 2 - z.im ^ 2) ≤ Real.exp 1 :=
-      Real.exp_le_exp.2 (hz2.trans (by norm_num))
-    have hE1 : 1 ≤ Real.exp 1 := Real.one_le_exp zero_le_one
+            · exact (hsub _).trans (by linarith [him u])
+            · exact Real.exp_le_one_iff.2 (by linarith [sq_nonneg u])
+        _ ≤ K := by linarith
+  have hFstrip (z : ℂ) (hz : |z.re| ≤ b) : ‖F z‖ ≤ K := by
+    have h1 : ‖f z‖ ≤ Real.exp 1 := by
+      simpa using norm_le_exp_one_mul_of_strip hf zero_le_one hm hℓ hlog him
+        (fun w hw ↦ by simpa using hstrip w hw) hz
+    have hz2 : z.re ^ 2 - z.im ^ 2 ≤ 1 := by
+      nlinarith only [sq_abs z.re, abs_nonneg z.re, hz, hb8, sq_nonneg z.im]
     have hE2 : Real.exp 1 * Real.exp 1 ≤ Real.exp (Real.pi ^ 2) := by
-      rw [← Real.exp_add]; apply Real.exp_le_exp.2
+      rw [← Real.exp_add, Real.exp_le_exp]
       nlinarith only [Real.two_le_pi]
-    calc ‖F z‖ = ‖f z - p‖ * Real.exp (z.re ^ 2 - z.im ^ 2) := by
-          simp only [F, norm_mul, hnormexp]
-      _ ≤ (Real.exp 1 + 1) * Real.exp 1 := by
+    calc ‖F z‖ ≤ (Real.exp 1 + 1) * Real.exp 1 := by
+          rw [hFnorm]
           gcongr
-          calc ‖f z - p‖ ≤ ‖f z‖ + ‖(p : ℂ)‖ := norm_sub_le _ _
-            _ ≤ Real.exp 1 + 1 := by
-              gcongr
-              rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hp]; exact hp1
-      _ ≤ K1 := by simp only [K1]; nlinarith only [hE1, hE2]
-  -- three lines on `0 ≤ Re z ≤ b`
-  have hthree : ∀ z : ℂ, 0 ≤ z.re → z.re ≤ b / 2 → ‖F z‖ ≤ K1 * √m' := by
-    intro z hz0 hz1
-    have hzS : z ∈ HadamardThreeLines.verticalClosedStrip 0 b := ⟨hz0, by linarith⟩
-    have hB : BddAbove ((norm ∘ F) '' HadamardThreeLines.verticalClosedStrip 0 b) := by
-      refine ⟨K1, ?_⟩
-      rintro _ ⟨w, ⟨hw0, hw1⟩, rfl⟩
-      exact hFstrip w (by rw [abs_of_nonneg hw0]; exact hw1)
-    have ha : ∀ w ∈ re ⁻¹' {(0 : ℝ)}, ‖F w‖ ≤ K1 * m' := by
-      intro w hw
-      have hw' : w = (w.im : ℂ) * I := by
-        apply Complex.ext <;> simp [show w.re = 0 from hw]
-      rw [hw']; exact hFim w.im
-    have hb' : ∀ w ∈ re ⁻¹' {b}, ‖F w‖ ≤ K1 := by
-      intro w hw
-      exact hFstrip w (by rw [show w.re = b from hw, abs_of_pos hb0])
-    have h3 := HadamardThreeLines.norm_le_interp_of_mem_verticalClosedStrip' hb0 hzS
-      hF.diffContOnCl hB ha hb'
-    set s := (z.re - 0) / (b - 0)
-    have hs0 : 0 ≤ s := div_nonneg (by linarith) (by linarith)
-    have hs1 : s ≤ 1 / 2 := by
-      rw [div_le_iff₀ (by linarith)]; linarith
-    have hK10 : 0 < K1 := by linarith
-    have hsplit : (K1 * m') ^ (1 - s) * K1 ^ s = K1 * m' ^ (1 - s) := by
-      rw [Real.mul_rpow hK10.le hm'0, mul_comm (K1 ^ (1 - s)), mul_assoc, ← Real.rpow_add hK10]
-      simp [mul_comm]
-    rw [hsplit] at h3
-    have hpow : m' ^ (1 - s) ≤ m' ^ (1 / 2 : ℝ) :=
-      Real.rpow_le_rpow_of_exponent_ge' hm'0 hm'1 (by norm_num) (by linarith)
-    rw [Real.sqrt_eq_rpow]
-    exact h3.trans (mul_le_mul_of_nonneg_left hpow hK10.le)
-  -- the reflection
-  have hFsymm : ∀ w : ℂ, F (-(conj w)) = conj (F w) := by
-    intro w
-    simp only [F, map_mul, map_sub, Complex.conj_ofReal, hsymm, ← Complex.exp_conj, map_pow,
-      neg_sq]
-  have hthree' : ∀ z : ℂ, |z.re| ≤ b / 2 → ‖F z‖ ≤ K1 * √m' := by
-    intro z hz
+          exact (hsub z).trans (by gcongr)
+      _ ≤ K := by simp only [K]; nlinarith only [hE1, hE2]
+  -- Three lines, on both halves of the strip by the reflection `z ↦ -conj z`.
+  have hthree (z : ℂ) (hz : |z.re| ≤ b / 2) : ‖F z‖ ≤ K * √r := by
+    have h (w : ℂ) := norm_le_mul_sqrt_of_strip hF (by linarith) hr0 (min_le_left _ _) hb0
+      hFstrip hFim (z := w)
     rcases le_total 0 z.re with h0 | h0
-    · exact hthree z h0 ((le_abs_self _).trans hz)
-    · have h := hthree (-(conj z)) (by simp; linarith) (by simp; linarith [neg_abs_le z.re])
-      rwa [hFsymm, Complex.norm_conj] at h
-  -- the disk bound for `f - p`
-  set M : ℝ := Real.exp 1 * (K1 * √m')
-  have hdisk : ∀ z ∈ closedBall (0 : ℂ) (b / 2), ‖f z - p‖ ≤ M := by
+    · exact h z h0 ((le_abs_self _).trans hz)
+    · have hsymmF : F (-(conj z)) = conj (F z) := by
+        simp only [F, map_mul, map_sub, Complex.conj_ofReal, hsymm, ← Complex.exp_conj, map_pow,
+          neg_sq]
+      have h' := h (-(conj z)) (by simpa using h0) (by simpa [abs_of_nonpos h0] using hz)
+      rwa [hsymmF, Complex.norm_conj] at h'
+  have hdisk : ∀ z ∈ closedBall (0 : ℂ) (b / 2), ‖f z - p‖ ≤ Real.exp 1 * (K * √r) := by
     intro z hz
     have hzn : ‖z‖ ≤ b / 2 := by simpa using hz
-    have hre : |z.re| ≤ b / 2 := (abs_re_le_norm z).trans hzn
-    have heq : f z - p = F z * Complex.exp (-(z ^ 2)) := by
-      simp only [F, mul_assoc, ← Complex.exp_add, add_neg_cancel, Complex.exp_zero, mul_one]
-    rw [heq, norm_mul, Complex.norm_exp]
-    have hexp : Real.exp (-(z ^ 2)).re ≤ Real.exp 1 := by
-      apply Real.exp_le_exp.2
-      have : -(z ^ 2).re ≤ ‖z‖ ^ 2 := by
-        have := abs_re_le_norm (z ^ 2); rw [norm_pow] at this
-        linarith [neg_abs_le (z ^ 2).re]
-      have : ‖z‖ ^ 2 ≤ 1 := by nlinarith only [hb8, hzn, norm_nonneg z]
-      simp only [neg_re]; linarith
-    calc ‖F z‖ * Real.exp (-(z ^ 2)).re ≤ (K1 * √m') * Real.exp 1 :=
-          mul_le_mul (hthree' z hre) hexp (Real.exp_pos _).le (by positivity)
-      _ = M := by ring
-  -- the Taylor remainder
+    have hexp : 1 ≤ Real.exp 1 * Real.exp (z.re ^ 2 - z.im ^ 2) := by
+      rw [← Real.exp_add]
+      refine Real.one_le_exp ?_
+      nlinarith only [sq_abs z.im, abs_nonneg z.im, (abs_im_le_norm z).trans hzn, hb8,
+        sq_nonneg z.re]
+    calc ‖f z - p‖ ≤ ‖f z - p‖ * (Real.exp 1 * Real.exp (z.re ^ 2 - z.im ^ 2)) :=
+          le_mul_of_one_le_right (norm_nonneg _) hexp
+      _ = Real.exp 1 * ‖F z‖ := by rw [hFnorm]; ring
+      _ ≤ _ := by gcongr; exact hthree z ((abs_re_le_norm z).trans hzn)
+  -- The Taylor remainder.
   set D := deriv f 0
-  have hg : Differentiable ℂ (fun z => f z - p) := hf.sub (differentiable_const _)
-  have hgd : deriv (fun z => f z - p) 0 = D := by
-    simp [D, deriv_sub_const]
   have htn : ‖(t : ℂ)‖ ≤ b / 2 := by
     rw [Complex.norm_real, Real.norm_eq_abs]
-    calc |t| ≤ 1 / (16 * ℓ) := ht
-      _ = b / 2 := by rw [hb]; field_simp; ring
-  have htaylor := norm_sub_sub_deriv_le hg (by positivity) hdisk htn
-  rw [hgd] at htaylor
-  simp only [hf0, sub_self, sub_zero] at htaylor
-  have hD := norm_deriv_le_of_phase hf hphase
+    exact ht.trans_eq (by rw [hb]; field_simp; ring)
+  have htaylor := norm_sub_sub_deriv_le (g := fun z ↦ f z - p)
+    (hf.sub (differentiable_const _)) (by positivity) hdisk htn
+  rw [show deriv (fun z ↦ f z - p) 0 = D by simp [D, deriv_sub_const]] at htaylor
+  simp only [hf0, sub_self, sub_zero, Complex.norm_real, Real.norm_eq_abs, sq_abs] at htaylor
+  set Q := f t - p - t * D
+  have hQ : 2 * ‖Q‖ ≤ t ^ 2 * (12288 * Real.exp (Real.pi ^ 2 + 1) * ℓ ^ 2 * √r) :=
+    (mul_le_mul_of_nonneg_left htaylor zero_le_two).trans_eq (by
+      simp only [K, hb, Real.exp_add]; field_simp; ring)
+  -- The linear part: `t D` is imaginary, with square at most `2 p` times the claimed error.
   have hReD : D.re = 0 := re_deriv_eq_zero_of_symm hf hsymm
-  set Rm := f t - p - t * D
-  have hft : f t = p + t * D + Rm := by simp only [Rm]; ring
-  -- the linear part
-  have hlin : ‖(p : ℂ) + t * D‖ - p ≤ 8 * Real.pi ^ 2 * t ^ 2 * R ^ 2 := by
-    have hnormD : ‖D‖ = |D.im| := by
-      rw [Complex.norm_eq_sqrt_sq_add_sq, hReD]; simp [Real.sqrt_sq_eq_abs]
-    have hsq : ‖(p : ℂ) + t * D‖ ^ 2 = p ^ 2 + t ^ 2 * ‖D‖ ^ 2 := by
-      rw [Complex.sq_norm, Complex.normSq_apply, hnormD, sq_abs]
+  have hlin : ‖(p : ℂ) + t * D‖ ≤ p + 8 * Real.pi ^ 2 * t ^ 2 * R ^ 2 := by
+    have hD2 : D.im ^ 2 ≤ 16 * Real.pi ^ 2 * p * R ^ 2 := by
+      have h := pow_le_pow_left₀ (abs_nonneg _)
+        ((abs_im_le_norm D).trans (norm_deriv_le_of_phase hf hphase)) 2
+      rw [sq_abs, mul_pow, mul_pow, mul_pow, Real.sq_sqrt hp] at h
+      linarith only [h]
+    refine le_of_sq_le_sq ?_ (by positivity)
+    have hsq : ‖(p : ℂ) + t * D‖ ^ 2 = p ^ 2 + t ^ 2 * D.im ^ 2 := by
+      rw [Complex.sq_norm, Complex.normSq_apply]
       simp [hReD]; ring
-    rcases hp.eq_or_lt with hp0 | hp0
-    · subst hp0
-      have : ‖D‖ ≤ 0 := by simpa using hD
-      have hD0 : ‖D‖ = 0 := le_antisymm this (norm_nonneg _)
-      rw [norm_eq_zero] at hD0
-      simp only [hD0, ofReal_zero, zero_add, sub_zero, norm_zero, mul_zero]
-      positivity
-    · have hD2 : t ^ 2 * ‖D‖ ^ 2 ≤ t ^ 2 * (16 * Real.pi ^ 2 * p * R ^ 2) := by
-        gcongr
-        calc ‖D‖ ^ 2 ≤ (4 * Real.pi * √p * R) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hD 2
-          _ = 16 * Real.pi ^ 2 * p * R ^ 2 := by
-            rw [mul_pow, mul_pow, mul_pow, Real.sq_sqrt hp0.le]; ring
-      have hbound : ‖(p : ℂ) + t * D‖ ≤ p + 8 * Real.pi ^ 2 * t ^ 2 * R ^ 2 := by
-        rw [← pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero, hsq]
-        linarith [sq_nonneg (8 * Real.pi ^ 2 * t ^ 2 * R ^ 2)]
-      linarith
-  -- assemble
-  have hRe : (f t).re = p + Rm.re := by rw [hft]; simp [hReD]
-  have hnorm : ‖f t‖ ≤ ‖(p : ℂ) + t * D‖ + ‖Rm‖ := by rw [hft]; exact norm_add_le _ _
-  have hRmre : -‖Rm‖ ≤ Rm.re := by
-    have := abs_re_le_norm Rm; linarith [neg_abs_le Rm.re]
-  have hb2 : (b / 2) ^ 2 = 1 / (256 * ℓ ^ 2) := by rw [hb]; field_simp; ring
-  have htn2 : ‖(t : ℂ)‖ ^ 2 = t ^ 2 := by rw [Complex.norm_real, Real.norm_eq_abs, sq_abs]
-  have hRm : 2 * ‖Rm‖ ≤ t ^ 2 * (12288 * Real.exp (Real.pi ^ 2 + 1) * ℓ ^ 2 * √m') := by
-    have h := htaylor
-    rw [htn2, hb2] at h
-    have hM : M = Real.exp 1 * (8 * Real.exp (Real.pi ^ 2) * √m') := rfl
-    have he : Real.exp (Real.pi ^ 2 + 1) = Real.exp (Real.pi ^ 2) * Real.exp 1 := Real.exp_add _ _
-    calc 2 * ‖Rm‖ ≤ 2 * (3 * M * t ^ 2 / (1 / (256 * ℓ ^ 2))) := by gcongr
-      _ = t ^ 2 * (12288 * Real.exp (Real.pi ^ 2 + 1) * ℓ ^ 2 * √m') := by
-          rw [hM, he]; field_simp; ring
-  calc ‖f t‖ - (f t).re ≤ (‖(p : ℂ) + t * D‖ - p) + 2 * ‖Rm‖ := by rw [hRe]; linarith
-    _ ≤ 8 * Real.pi ^ 2 * t ^ 2 * R ^ 2 +
-        t ^ 2 * (12288 * Real.exp (Real.pi ^ 2 + 1) * ℓ ^ 2 * √m') := add_le_add hlin hRm
-    _ = _ := by ring
+    rw [hsq]
+    nlinarith only [mul_le_mul_of_nonneg_left hD2 (sq_nonneg t),
+      sq_nonneg (8 * Real.pi ^ 2 * t ^ 2 * R ^ 2)]
+  have hft : f t = p + t * D + Q := by simp only [Q]; ring
+  have hRe : (f t).re = p + Q.re := by rw [hft]; simp [hReD]
+  have hnorm : ‖f t‖ ≤ ‖(p : ℂ) + t * D‖ + ‖Q‖ := by rw [hft]; exact norm_add_le _ _
+  linarith [neg_abs_le Q.re, abs_re_le_norm Q]
 
 end Complex
 

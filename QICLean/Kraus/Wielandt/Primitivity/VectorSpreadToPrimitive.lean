@@ -374,21 +374,6 @@ private theorem wordSpan_eq_top_of_tracePairBilin_re_pos
       (Bᴴ * ((mapLM K) ^ n) (Matrix.single i k 1) * B) i k).re := rfl
   linarith [hident, hdef]
 
-/-- Entry bound for the `l∞`-operator norm: `‖M i j‖ ≤ ‖M‖`. -/
-private theorem linftyOp_norm_entry_le
-    (M : Matrix (Fin D) (Fin D) ℂ) (i j : Fin D) :
-    ‖M i j‖ ≤ ‖M‖ := by
-  have h : ‖M i j‖₊ ≤ ‖M‖₊ := by
-    rw [Matrix.linfty_opNNNorm_def]
-    have h1 : ‖M i j‖₊ ≤ ∑ k : Fin D, ‖M i k‖₊ :=
-      Finset.single_le_sum (f := fun k ↦ ‖M i k‖₊)
-        (fun k _ ↦ (zero_le : 0 ≤ ‖M i k‖₊)) (Finset.mem_univ j)
-    have h2 : ∑ k : Fin D, ‖M i k‖₊ ≤
-        Finset.univ.sup (fun a : Fin D ↦ ∑ k : Fin D, ‖M a k‖₊) :=
-      Finset.le_sup (f := fun a : Fin D ↦ ∑ k : Fin D, ‖M a k‖₊) (Finset.mem_univ i)
-    exact h1.trans h2
-  exact_mod_cast h
-
 /-- The `l∞`-operator norm of a standard basis matrix is `≤ 1`. -/
 private theorem linftyOp_norm_single_le
     (i k : Fin D) :
@@ -438,7 +423,7 @@ private theorem norm_tracePairBilin_le
               ‖Φ (Matrix.single p.fst p.snd (1 : ℂ))‖ := rfl
           calc ‖(Bᴴ * F (Matrix.single p.fst p.snd 1) * B) p.fst p.snd‖
               ≤ ‖Bᴴ * F (Matrix.single p.fst p.snd 1) * B‖ :=
-                linftyOp_norm_entry_le _ p.fst p.snd
+                Matrix.norm_apply_le_linfty_opNorm _ p.fst p.snd
             _ ≤ ‖Bᴴ‖ * ‖F (Matrix.single p.fst p.snd 1)‖ * ‖B‖ := by
                 calc ‖Bᴴ * F (Matrix.single p.fst p.snd 1) * B‖
                     = ‖Bᴴ * (F (Matrix.single p.fst p.snd 1) * B)‖ := by
@@ -557,7 +542,7 @@ private theorem norm_conjTranspose_le_card_mul
     calc ∑ b : Fin D, ‖(Bᴴ) a b‖₊
         ≤ ∑ _ : Fin D, ‖B‖₊ := Finset.sum_le_sum fun b _ ↦ by
           simp only [Matrix.conjTranspose_apply, nnNorm_star]
-          exact_mod_cast linftyOp_norm_entry_le B b a
+          exact_mod_cast Matrix.norm_apply_le_linfty_opNorm B b a
       _ = Fintype.card (Fin D) • ‖B‖₊ := by
             rw [Finset.sum_const, Finset.card_univ]
   have h2 := NNReal.coe_le_coe.mpr h

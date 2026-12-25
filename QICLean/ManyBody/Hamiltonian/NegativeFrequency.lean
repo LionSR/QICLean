@@ -205,7 +205,6 @@ section SharpNegativeFrequency
 open Matrix
 open scoped Matrix.Norms.L2Operator InnerProductSpace
 
-
 namespace ManyBody
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
@@ -411,7 +410,7 @@ theorem continuous_gaussianNegativeFrequencyIntegrand
   apply Continuous.fun_smul
   · exact (by fun_prop : Continuous fun t : ℝ ↦ (ε : ℂ) - Complex.I * t).inv₀
       (cauchyDenominator_ne_zero hε)
-  · exact SpectralFilter.continuous_hermitianUnitaryPath_conj H A
+  · exact SpectralFilter.continuous_hermitianUnitaryPath_conj H H A
 
 /-- Unitary conjugation bounds the integrand by the inverse positive
 regularizer times the observable norm. Source: Hastings–Koma,
@@ -421,7 +420,7 @@ theorem norm_gaussianNegativeFrequencyIntegrand_le
     {ε : ℝ} (hε : 0 < ε) (t : ℝ) :
     ‖gaussianNegativeFrequencyIntegrand H A ε t‖ ≤ ε⁻¹ * ‖A‖ := by
   rw [gaussianNegativeFrequencyIntegrand, norm_smul, heisenbergEvolution,
-    SpectralFilter.norm_hermitianUnitaryPath_conj hH A t]
+    SpectralFilter.norm_hermitianUnitaryPath_conj hH hH A t]
   exact mul_le_mul_of_nonneg_right (norm_inv_cauchyDenominator_le hε t) (norm_nonneg A)
 
 /-- The operator-valued integrand is Bochner integrable for every
@@ -583,7 +582,7 @@ theorem norm_commutator_gaussianNegativeFrequencyOperator_le
       _ ≤ ‖a t‖ * ‖B‖ + ‖B‖ * ‖a t‖ :=
         add_le_add (norm_mul_le _ _) (norm_mul_le _ _)
       _ = D := by
-        rw [SpectralFilter.norm_hermitianUnitaryPath_conj hH A t]
+        rw [SpectralFilter.norm_hermitianUnitaryPath_conj hH hH A t]
         dsimp only [D]
         ring
   have hshort (t : ℝ) (ht : t ∈ Set.Icc (-T) T) : ‖L (f t)‖ ≤ M := by
@@ -652,7 +651,6 @@ section GroundLimits
 
 open MeasureTheory ProbabilityTheory Complex Matrix Filter
 open scoped Matrix.Norms.L2Operator InnerProductSpace NNReal Topology
-
 
 namespace ManyBody
 
@@ -859,7 +857,6 @@ section ConnectedCorrelation
 
 open MeasureTheory ProbabilityTheory Matrix GaussianFilter Filter
 open scoped Matrix.Norms.L2Operator InnerProductSpace NNReal Topology
-
 
 namespace ManyBody
 

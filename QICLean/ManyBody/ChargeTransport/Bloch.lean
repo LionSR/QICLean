@@ -114,7 +114,8 @@ theorem exists_hasRapidDecay_current (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR :
       ‖Ω‖ = 1 → IsGapped Φ.hamiltonian E δ →
       groundSpace Φ.hamiltonian E = Submodule.span ℂ {Ω} →
       ‖⟪Ω, toEuclideanCLM (𝕜 := ℂ)
-        (∑ i with T i ⊆ torusStrip j 0 (2 * R), chargeCurrent Φ q (halfTorus j) i) Ω⟫_ℂ‖ ≤ g L := by
+        (∑ i with T i ⊆ torusStrip j 0 (2 * R), chargeCurrent Φ (regionCharge q) (halfTorus j) i)
+          Ω⟫_ℂ‖ ≤ g L := by
   have hm₀ : 0 < stretchedDecayFunction 1 1 (d + 2) R := by
     rw [stretchedDecayFunction_natCast]; positivity
   set b₁ : ℝ := |b₀| / stretchedDecayFunction 1 1 (d + 2) R with hb₁
@@ -143,7 +144,8 @@ theorem exists_hasRapidDecay_current (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR :
     rw [hΩ, one_mul]
     exact ((toEuclideanCLM (𝕜 := ℂ) A).le_opNorm Ω).trans_eq (by rw [hΩ, mul_one]; rfl)
   have hJn : ‖⟪Ω, toEuclideanCLM (𝕜 := ℂ)
-      (∑ i with T i ⊆ torusStrip j 0 (2 * R), chargeCurrent Φ q (halfTorus j) i) Ω⟫_ℂ‖ ≤ M * P := by
+      (∑ i with T i ⊆ torusStrip j 0 (2 * R), chargeCurrent Φ (regionCharge q) (halfTorus j) i)
+        Ω⟫_ℂ‖ ≤ M * P := by
     refine (hexp_le _).trans ((norm_sum_le_of_le _ fun i _ ↦ norm_chargeCurrent_le hq
       (fun v ↦ (hm v).trans (le_abs_self m)) (abs_nonneg m) (hΦ.card_le i) _).trans ?_)
     rw [← Finset.mul_sum]
@@ -168,10 +170,13 @@ theorem exists_hasRapidDecay_current (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR :
       linarith
     linarith
   -- the current inside the wide strip
-  set J := ∑ i with T i ⊆ torusStrip j 0 (L / 8), chargeCurrent Φ q (halfTorus j) i with hJ
+  set J := ∑ i with T i ⊆ torusStrip j 0 (L / 8), chargeCurrent Φ (regionCharge q) (halfTorus j) i
+    with hJ
   have hsub : torusStrip j (0 : ZMod L) (2 * R) ⊆ torusStrip j 0 (L / 8) :=
     torusStrip_subset (by simp only [sub_self, ZMod.valMinAbs_zero, Int.natAbs_zero]; omega)
-  have hJeq : ∑ i with T i ⊆ torusStrip j 0 (2 * R), chargeCurrent Φ q (halfTorus j) i = J := by
+  have hJeq :
+      ∑ i with T i ⊆ torusStrip j 0 (2 * R),
+        chargeCurrent Φ (regionCharge q) (halfTorus j) i = J := by
     refine Finset.sum_subset (Finset.monotone_filter_right _ fun i _ h ↦ h.trans hsub)
       fun i hi hi' ↦ ?_
     have hiW := (Finset.mem_filter.mp hi).2
@@ -195,7 +200,7 @@ theorem exists_hasRapidDecay_current (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR :
   have hdec := hΦ.hasDecayBound (antitone_stretchedDecayFunction zero_le_one zero_le_one (d + 2))
     (stretchedDecayFunction_nonneg _ _ _) hm₀ le_rfl
   have hJh : J.IsHermitian := (isSelfAdjoint_sum _ fun i _ ↦
-    (isHermitian_chargeCurrent hHerm hq _ i).isSelfAdjoint).isHermitian
+    (isHermitian_chargeCurrent hHerm (hq.isHermitian_regionCharge _) i).isSelfAdjoint).isHermitian
   set x : ℝ := (⟪Ω, toEuclideanCLM (𝕜 := ℂ) J Ω⟫_ℂ).re
   have hx : ((x : ℝ) : ℂ) = ⟪Ω, toEuclideanCLM (𝕜 := ℂ) J Ω⟫_ℂ :=
     (isSymmetric_toEuclideanLin_iff.mpr hJh).coe_re_inner_self_apply Ω

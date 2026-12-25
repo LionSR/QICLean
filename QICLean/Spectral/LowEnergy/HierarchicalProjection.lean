@@ -168,7 +168,7 @@ theorem norm_sub_mul_sq_le_of_isStarProjection {P : Matrix ι ι ℂ} (hP : IsSt
     rw [← LinearMap.adjoint_inner_left, ← toEuclideanLin_conjTranspose_eq_adjoint, hH, map_sub,
       ← toEuclideanLin_mul_apply, hP.isIdempotentElem.eq, sub_self, inner_zero_left]
   have hcontr : ‖toEuclideanLin P w‖ ≤ ‖w‖ :=
-    (Entropy.norm_toEuclideanLin_le P w).trans
+    (Matrix.norm_toEuclideanLin_apply_le P w).trans
       (mul_le_of_le_one_left (norm_nonneg _) (IsStarProjection.norm_le hP))
   rw [hsplit, ← sq_abs, abs_norm, sq, norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _
     horth]
@@ -280,12 +280,6 @@ theorem ofReal_smul_one_eq_algebraMap (c : ℝ) :
   rw [Algebra.algebraMap_eq_smul_one, ← Complex.coe_smul]
 
 omit [Fintype ι] in
-/-- `M - c` is Hermitian for a Hermitian `M` and a real `c`. -/
-theorem isHermitian_sub_ofReal_smul_one {M : Matrix ι ι ℂ} (hM : M.IsHermitian) (c : ℝ) :
-    (M - (c : ℂ) • 1).IsHermitian := by
-  rw [IsHermitian, conjTranspose_sub, conjTranspose_smul, conjTranspose_one, hM.eq,
-    Complex.star_def, Complex.conj_ofReal]
-
 /-- The window projection `P^1` of arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 640–642:
 the spectral projection of `M` onto its eigenvalues `λ` with `|λ - c| ≤ x`. In the source
 `c = ⟨Ψ_a, M Ψ_a⟩`. -/
@@ -295,7 +289,7 @@ noncomputable def windowProjection (M : Matrix ι ι ℂ) (c x : ℝ) : Matrix �
 /-- The window projection of a Hermitian matrix is an orthogonal projection. -/
 theorem isStarProjection_windowProjection {M : Matrix ι ι ℂ} (hM : M.IsHermitian) (c x : ℝ) :
     IsStarProjection (windowProjection M c x) :=
-  isStarProjection_spectralCutoff (isHermitian_sub_ofReal_smul_one hM c) x
+  isStarProjection_spectralCutoff (hM.sub_smul_one (Complex.conj_ofReal c)) x
 
 /-- The later-level window projection inside the range of `Q`, rather than on the whole
 ambient space. Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 673–685. -/
@@ -369,7 +363,7 @@ theorem norm_sub_windowProjection_le {M : Matrix ι ι ℂ} (hM : M.IsHermitian)
     (hx : 0 < x) (ψ : EuclideanSpace ℂ ι) :
     ‖ψ - toEuclideanLin (windowProjection M c x) ψ‖ ≤
       ‖toEuclideanLin (M - (c : ℂ) • 1) ψ‖ / x :=
-  norm_sub_spectralCutoff_le (isHermitian_sub_ofReal_smul_one hM c) hx ψ
+  norm_sub_spectralCutoff_le (hM.sub_smul_one (Complex.conj_ofReal c)) hx ψ
 
 /-- **The expectation bound of the first level**, arXiv:cond-mat/0508554v3, `proj3new.tex`,
 lines 645–657: for a unit vector `ψ`, `⟨ψ, P ψ⟩ ≥ 1 - ‖(M - c) ψ‖ / x`. With
@@ -431,7 +425,7 @@ theorem norm_toEuclideanLin_le_add (N : Matrix ι ι ℂ) (φ ψ : EuclideanSpac
     rw [map_sub]
     abel
   rw [e]
-  exact (norm_add_le _ _).trans (add_le_add_right (Entropy.norm_toEuclideanLin_le N _) _)
+  exact (norm_add_le _ _).trans (add_le_add_right (Matrix.norm_toEuclideanLin_apply_le N _) _)
 
 /-- `‖M - c‖ ≤ ‖M‖ + |c|`. -/
 theorem norm_sub_ofReal_smul_one_le (M : Matrix ι ι ℂ) (c : ℝ) :
@@ -453,7 +447,7 @@ theorem abs_re_inner_toEuclideanLin_le (M : Matrix ι ι ℂ) {ψ : EuclideanSpa
     (hψ : ‖ψ‖ = 1) : |(⟪ψ, toEuclideanLin M ψ⟫_ℂ).re| ≤ ‖M‖ := by
   refine (Complex.abs_re_le_norm _).trans ((norm_inner_le_norm (𝕜 := ℂ) _ _).trans ?_)
   rw [hψ, one_mul]
-  simpa [hψ] using Entropy.norm_toEuclideanLin_le M ψ
+  simpa [hψ] using Matrix.norm_toEuclideanLin_apply_le M ψ
 
 /-- **One level combined.** If `‖(M - c) ψ‖ ≤ ε`, `‖φ - ψ‖ ≤ η` and `x > 0`, the window
 projection of `M` at `c` and `x` moves `φ` by at most `(ε + ‖M - c‖ η) / x`. With `ψ = Ψ_a`,
@@ -482,7 +476,7 @@ theorem norm_toEuclideanLin_compress_sub_le {Q : Matrix ι ι ℂ} (hQ : IsStarP
     simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
       toEuclideanLin_mul_apply, toEuclideanLin_one_apply, hφ]
   rw [h]
-  exact (Entropy.norm_toEuclideanLin_le Q _).trans
+  exact (Matrix.norm_toEuclideanLin_apply_le Q _).trans
     (mul_le_of_le_one_left (norm_nonneg _) (IsStarProjection.norm_le hQ))
 
 /-- The spectral window inside the preceding subspace moves a vector in that subspace by

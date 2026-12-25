@@ -233,7 +233,7 @@ theorem hamiltonian_relabel [Fintype ι] :
 
 /-- The relabelled terms have the norms of the original terms. -/
 theorem norm_relabel_term (i : ι) : ‖(Φ.relabel e f T hT).term i‖ = ‖Φ.term i‖ :=
-  Matrix.l2_opNorm_reindex_equiv _ _
+  Matrix.l2_opNorm_reindex _ _ _
 
 variable {Φ} in
 /-- The relabelled terms of Hermitian terms are Hermitian. -/
@@ -343,7 +343,7 @@ theorem hamiltonian_doubled [Fintype ι] :
 
 /-- Each doubled term has norm at most twice the norm of the original term. -/
 theorem norm_doubled_term_le (i : ι) : ‖Φ.doubled.term i‖ ≤ 2 * ‖Φ.term i‖ := by
-  rw [doubled_term, Matrix.l2_opNorm_reindex_equiv, doubledHamiltonian, two_mul]
+  rw [doubled_term, Matrix.l2_opNorm_reindex, doubledHamiltonian, two_mul]
   exact (norm_add_le _ _).trans
     (add_le_add (l2_opNorm_kronecker_one_le _) (l2_opNorm_one_kronecker_le _))
 

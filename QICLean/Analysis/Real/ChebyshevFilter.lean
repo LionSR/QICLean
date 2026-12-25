@@ -49,6 +49,35 @@ equation `eq:cheb-1b`, lines 839–843, and Theorem `thm:Cheby-AGSP`, item 2, li
 
 namespace Polynomial.Chebyshev
 
+/-- The hyperbolic-cosine formula for `T_n` on `[1, ∞)`. -/
+private theorem eval_T_eq_cosh (n : ℕ) {x : ℝ} (hx : 1 ≤ x) :
+    (T ℝ (n : ℤ)).eval x = Real.cosh (n * Real.arcosh x) := by
+  simpa only [T_real_cosh, Int.cast_natCast] using
+    (congrArg (fun z : ℝ ↦ (T ℝ (n : ℤ)).eval z) (Real.cosh_arcosh hx)).symm
+
+/-- `T_n` is monotone on `[1, ∞)`. -/
+private theorem eval_T_le_eval_T (n : ℕ) {x y : ℝ} (hx : 1 ≤ x) (hxy : x ≤ y) :
+    (T ℝ (n : ℤ)).eval x ≤ (T ℝ (n : ℤ)).eval y := by
+  have hy := hx.trans hxy
+  rw [eval_T_eq_cosh n hx, eval_T_eq_cosh n hy, Real.cosh_le_cosh,
+    abs_of_nonneg (mul_nonneg n.cast_nonneg (Real.arcosh_nonneg hx)),
+    abs_of_nonneg (mul_nonneg n.cast_nonneg (Real.arcosh_nonneg hy))]
+  exact mul_le_mul_of_nonneg_left
+    ((Real.arcosh_le_arcosh (by linarith) (by linarith)).mpr hxy) n.cast_nonneg
+
+/-- The value of `√(y² - 1)` at the image `y` of `a` under the affine map that sends `[b, u]` to
+`[-1, 1]` and reverses the order. -/
+private theorem sqrt_affine_sq_sub_one {a b u : ℝ} (hab : a < b) (hbu : b < u) :
+    √(((u + b - 2 * a) / (u - b)) ^ 2 - 1) = 2 * √((b - a) * (u - a)) / (u - b) := by
+  have hden : 0 < u - b := sub_pos.mpr hbu
+  have h : 0 ≤ (b - a) * (u - a) :=
+    mul_nonneg (sub_pos.mpr hab).le (sub_pos.mpr (hab.trans hbu)).le
+  rw [← Real.sqrt_sq (show 0 ≤ 2 * √((b - a) * (u - a)) / (u - b) by positivity), div_pow, div_pow,
+    mul_pow, Real.sq_sqrt h]
+  congr 1
+  field_simp
+  ring
+
 /-- AKLV, arXiv:1301.1162v1, source lines 561–571; ALVV,
 arXiv:1602.08828v2, eq:cheb-1b, source lines 839–843.
 The endpoint x = 1 and degree zero are included. -/
@@ -78,14 +107,11 @@ theorem half_exp_sqrt_le_eval_T (n : ℕ) {x : ℝ} (hx : 1 ≤ x) :
     have hseries : r ≤ (1 / 2 : ℝ) * Real.log y := by
       simpa using Real.sum_range_le_log_div hr0 hr1 1
     exact (show 2 * r ≤ Real.arcosh x by linarith only [hseries, hlog])
-  have hT : Real.cosh ((n : ℝ) * Real.arcosh x) = (T ℝ (n : ℤ)).eval x := by
-    simpa only [T_real_cosh, Int.cast_natCast] using
-      congrArg (fun z : ℝ ↦ (T ℝ (n : ℤ)).eval z) (Real.cosh_arcosh hx)
   have hexp : Real.exp (2 * (n : ℝ) * Real.sqrt ((x - 1) / (x + 1))) ≤
       Real.exp ((n : ℝ) * Real.arcosh x) :=
     Real.exp_le_exp.mpr (by
       linarith only [mul_le_mul_of_nonneg_left hcompare (Nat.cast_nonneg n)])
-  rw [← hT, Real.cosh_eq]
+  rw [eval_T_eq_cosh n hx, Real.cosh_eq]
   linarith only [hexp, (Real.exp_pos (-((n : ℝ) * Real.arcosh x))).le]
 
 /-- The ratio `sinh (n s) / sinh s` is monotone for `s ≥ 0`, written without division.
@@ -148,14 +174,10 @@ theorem sqrt_mul_eval_T_sub_le (n : ℕ) {y y₀ : ℝ} (hy : 1 ≤ y) (hyy₀ :
     √(y₀ ^ 2 - 1) * ((T ℝ (n : ℤ)).eval y₀ - (T ℝ (n : ℤ)).eval y) ≤
       n * (y₀ - y) * (T ℝ (n : ℤ)).eval y₀ := by
   have hy₀ : 1 ≤ y₀ := hy.trans hyy₀
-  have hT (z : ℝ) (hz : 1 ≤ z) :
-      (T ℝ (n : ℤ)).eval z = Real.cosh (n * Real.arcosh z) := by
-    simpa only [T_real_cosh, Int.cast_natCast] using
-      (congrArg (fun w : ℝ ↦ (T ℝ (n : ℤ)).eval w) (Real.cosh_arcosh hz)).symm
   have hmain := sinh_mul_cosh_nat_mul_sub_le n (Real.arcosh_nonneg hy)
     ((Real.arcosh_le_arcosh (by linarith) (by linarith)).mpr hyy₀)
   rw [Real.sinh_arcosh hy₀, Real.cosh_arcosh hy₀, Real.cosh_arcosh hy] at hmain
-  rw [hT y₀ hy₀, hT y hy]
+  rw [eval_T_eq_cosh n hy₀, eval_T_eq_cosh n hy]
   have hsc := (Real.sinh_lt_cosh (x := n * Real.arcosh y₀)).le
   have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   linarith [mul_le_mul_of_nonneg_left hsc (mul_nonneg hn (sub_nonneg.mpr hyy₀))]
@@ -202,104 +224,56 @@ theorem exists_interval_shrinking_polynomial_one_sub_le (n : ℕ) {a b u : ℝ}
   rcases lt_or_eq_of_le hbu with hbu | rfl
   · have hden : 0 < u - b := sub_pos.mpr hbu
     have hua : 0 < u - a := sub_pos.mpr (hab.trans hbu)
+    let y : ℝ → ℝ := fun x ↦ (u + b - 2 * x) / (u - b)
     let f : ℝ[X] := Polynomial.C ((u + b) / (u - b)) + Polynomial.C (-2 / (u - b)) * X
-    have hf_eval (x : ℝ) : f.eval x = (u + b - 2 * x) / (u - b) := by
-      simp only [f, eval_add, eval_C, eval_mul, eval_X]
+    have hf_eval (x : ℝ) : f.eval x = y x := by
+      simp only [f, y, eval_add, eval_C, eval_mul, eval_X]
       ring
     have hf_degree : f.natDegree = 1 := by
       simpa only [f, natDegree_C_add] using
         natDegree_C_mul_X (-2 / (u - b)) (div_ne_zero (by norm_num) hden.ne')
-    have hfa : 1 < f.eval a := (hf_eval a).symm ▸
-      (lt_div_iff₀ hden).mpr (by linarith)
-    have hf_mono (x y : ℝ) (hxy : x ≤ y) : f.eval y ≤ f.eval x :=
-      (hf_eval y).trans_le ((div_le_div_of_nonneg_right
-        (show u + b - 2 * y ≤ u + b - 2 * x by linarith) hden.le).trans_eq
-          (hf_eval x).symm)
-    have hf_interval (x : ℝ) (hx : x ∈ Set.Icc b u) : |f.eval x| ≤ 1 :=
-      (hf_eval x).symm ▸ abs_le.mpr
-        ⟨(le_div_iff₀ hden).mpr (by linarith [hx.2]),
-          (div_le_iff₀ hden).mpr (by linarith [hx.1])⟩
-    have hf_scaled : f.eval a * (u - b) = u + b - 2 * a :=
-      (eq_div_iff hden.ne').mp (hf_eval a)
-    have hf_ratio : (f.eval a - 1) / (f.eval a + 1) = (b - a) / (u - a) :=
-      (div_eq_div_iff (show f.eval a + 1 ≠ 0 by linarith) hua.ne').mpr
-        (by linarith only [hf_scaled])
-    let d := (T ℝ (n : ℤ)).eval (f.eval a)
-    have hd : 0 < d := lt_of_lt_of_le zero_lt_one (one_le_eval_T_real (n : ℤ) hfa.le)
+    have hy_anti {x x' : ℝ} (h : x ≤ x') : y x' ≤ y x :=
+      div_le_div_of_nonneg_right (by linarith) hden.le
+    have hy1 {x : ℝ} (h : x ≤ b) : 1 ≤ y x := (le_div_iff₀ hden).mpr (by linarith)
+    let d := (T ℝ (n : ℤ)).eval (y a)
+    have hd : 0 < d := zero_lt_one.trans_le (one_le_eval_T_real (n : ℤ) (hy1 hab.le))
     let p : ℝ[X] := d⁻¹ • (T ℝ (n : ℤ)).comp f
-    have hp_eval (x : ℝ) : p.eval x = (T ℝ (n : ℤ)).eval (f.eval x) / d := by
-      simp only [p, eval_smul, smul_eq_mul, eval_comp, div_eq_mul_inv, mul_comm]
-    have hp_degree : p.natDegree = n := by
-      simpa only [natDegree_comp, natDegree_T, Int.natAbs_natCast, hf_degree, mul_one] using
+    have hp_eval (x : ℝ) : p.eval x = (T ℝ (n : ℤ)).eval (y x) / d := by
+      simp only [p, eval_smul, smul_eq_mul, eval_comp, hf_eval, div_eq_inv_mul]
+    have hleft (x : ℝ) (hx : x ≤ a) : 1 ≤ p.eval x := by
+      rw [hp_eval, one_le_div hd]
+      exact eval_T_le_eval_T n (hy1 hab.le) (hy_anti hx)
+    refine ⟨p, ?_, by rw [hp_eval, div_self hd.ne'], hleft, fun x hxb ↦ ?_, fun x hx ↦ ?_⟩
+    · simpa only [natDegree_comp, natDegree_T, Int.natAbs_natCast, hf_degree, mul_one] using
         natDegree_smul ((T ℝ (n : ℤ)).comp f) (inv_ne_zero hd.ne')
-    have hpa : p.eval a = 1 := by rw [hp_eval, div_self hd.ne']
-    have hT_eval (y : ℝ) (hy : 1 ≤ y) :
-        Real.cosh ((n : ℝ) * Real.arcosh y) = (T ℝ (n : ℤ)).eval y := by
-      simpa only [T_real_cosh, Int.cast_natCast] using
-        congrArg (fun z : ℝ ↦ (T ℝ (n : ℤ)).eval z) (Real.cosh_arcosh hy)
-    have hleft : ∀ x : ℝ, x ≤ a → 1 ≤ p.eval x := by
-      intro x hx
-      have hfx : f.eval a ≤ f.eval x := hf_mono x a hx
-      have hfx1 : 1 ≤ f.eval x := hfa.le.trans hfx
-      rw [hp_eval, le_div_iff₀ hd, one_mul]
-      change (T ℝ (n : ℤ)).eval (f.eval a) ≤ (T ℝ (n : ℤ)).eval (f.eval x)
-      rw [← hT_eval (f.eval a) hfa.le, ← hT_eval (f.eval x) hfx1]
-      exact Real.cosh_strictMonoOn.monotoneOn
-        (mul_nonneg (Nat.cast_nonneg n) (Real.arcosh_nonneg hfa.le))
-        (mul_nonneg (Nat.cast_nonneg n) (Real.arcosh_nonneg hfx1))
-        (mul_le_mul_of_nonneg_left
-          ((Real.arcosh_le_arcosh (zero_lt_one.trans_le hfa.le)
-            (zero_lt_one.trans_le hfx1)).mpr hfx) (Nat.cast_nonneg n))
-    refine ⟨p, hp_degree, hpa, hleft, ?_, ?_⟩
-    · intro x hxb
-      rcases le_total x a with hxa | hax
+    · rcases le_total x a with hxa | hax
       · exact hnear_left p hleft x hxa
+      have key := sqrt_mul_eval_T_sub_le n (hy1 hxb) (hy_anti hax)
+      rw [sqrt_affine_sq_sub_one hab hbu] at key
       set R := √((b - a) * (u - a))
       have hR : 0 < R := Real.sqrt_pos.mpr (mul_pos (sub_pos.mpr hab) hua)
-      have hR2 : R ^ 2 = (b - a) * (u - a) :=
-        Real.sq_sqrt (mul_pos (sub_pos.mpr hab) hua).le
-      have hfx1 : 1 ≤ f.eval x := (hf_eval x).symm ▸ (le_div_iff₀ hden).mpr (by linarith)
-      have hsq : f.eval a ^ 2 - 1 = (2 * R / (u - b)) ^ 2 := by
-        rw [hf_eval, div_pow, div_pow, mul_pow, hR2]
+      rw [hp_eval, abs_of_nonneg (sub_nonneg.mpr hax), le_div_iff₀ hd, sub_mul, one_mul,
+        sub_le_comm, div_mul_eq_mul_div, le_div_iff₀ hR]
+      calc (d - (T ℝ (n : ℤ)).eval (y x)) * R
+          = (u - b) / 2 * (2 * R / (u - b) * (d - (T ℝ (n : ℤ)).eval (y x))) := by field_simp
+        _ ≤ (u - b) / 2 * (n * (y a - y x) * d) := mul_le_mul_of_nonneg_left key (by positivity)
+        _ = n * (x - a) * d := by simp only [y]; field_simp; ring
+    · have hratio : (y a - 1) / (y a + 1) = (b - a) / (u - a) := by
+        have : y a + 1 ≠ 0 := by linarith only [hy1 hab.le]
+        rw [div_eq_div_iff this hua.ne']
+        simp only [y]
         field_simp
         ring
-      have hsqrt : √(f.eval a ^ 2 - 1) = 2 * R / (u - b) := by
-        rw [hsq, Real.sqrt_sq (by positivity)]
-      have key := sqrt_mul_eval_T_sub_le n hfx1 (hf_mono a x hax)
-      rw [hsqrt] at key
-      have hgap : f.eval a - f.eval x = 2 / (u - b) * (x - a) := by
-        rw [hf_eval, hf_eval]
-        field_simp
-        ring
-      have key' : 2 / (u - b) * (R * (d - (T ℝ (n : ℤ)).eval (f.eval x))) ≤
-          2 / (u - b) * (n * (x - a) * d) := by
-        have e1 : 2 * R / (u - b) * (d - (T ℝ (n : ℤ)).eval (f.eval x)) =
-            2 / (u - b) * (R * (d - (T ℝ (n : ℤ)).eval (f.eval x))) := by ring
-        have e2 : (n : ℝ) * (f.eval a - f.eval x) * d = 2 / (u - b) * (n * (x - a) * d) := by
-          rw [hgap]
-          ring
-        linarith [key, e1, e2]
-      have key'' := le_of_mul_le_mul_left key' (by positivity)
-      have hdiv : d - (T ℝ (n : ℤ)).eval (f.eval x) ≤ n * (x - a) * d / R :=
-        (le_div_iff₀ hR).mpr (by linarith)
-      rw [hp_eval, abs_of_nonneg (sub_nonneg.mpr hax), le_div_iff₀ hd]
-      have e3 : (1 - n * (x - a) / R) * d = d - n * (x - a) * d / R := by ring
-      linarith
-    · have hdlower : (1 / 2 : ℝ) * Real.exp
-          (2 * (n : ℝ) * Real.sqrt ((b - a) / (u - a))) ≤ d := by
-        simpa only [hf_ratio] using half_exp_sqrt_le_eval_T n hfa.le
-      have hdinv : 1 / d ≤ 2 * Real.exp
-          (-2 * (n : ℝ) * Real.sqrt ((b - a) / (u - a))) := by
-        simpa only [neg_mul, Real.exp_neg, div_eq_mul_inv] using
-          (div_le_div_iff₀ hd (Real.exp_pos
-            (2 * (n : ℝ) * Real.sqrt ((b - a) / (u - a))))).mpr
-              (show 1 * Real.exp (2 * (n : ℝ) *
-                Real.sqrt ((b - a) / (u - a))) ≤ 2 * d by
-                  nlinarith only [hdlower])
-      intro x hx
-      rw [hp_eval, abs_div, abs_of_pos hd]
-      exact (div_le_div_of_nonneg_right
-        (abs_eval_T_real_le_one (n : ℤ) (hf_interval x hx)) hd.le).trans hdinv
+      have hdlower := half_exp_sqrt_le_eval_T n (hy1 hab.le)
+      rw [hratio] at hdlower
+      have hyx : |y x| ≤ 1 := abs_le.mpr
+        ⟨(le_div_iff₀ hden).mpr (by linarith [hx.2]), (div_le_iff₀ hden).mpr (by linarith [hx.1])⟩
+      rw [hp_eval, abs_div, abs_of_pos hd, div_le_iff₀ hd]
+      refine (abs_eval_T_real_le_one (n : ℤ) hyx).trans ?_
+      calc (1 : ℝ) = 2 * Real.exp (-2 * n * √((b - a) / (u - a))) *
+            (1 / 2 * Real.exp (2 * n * √((b - a) / (u - a)))) := by
+              rw [mul_mul_mul_comm, ← Real.exp_add]; ring_nf; simp
+        _ ≤ _ := mul_le_mul_of_nonneg_left hdlower (by positivity)
   · have hden : 0 < b - a := sub_pos.mpr hab
     let g : ℝ[X] := Polynomial.C (b / (b - a)) + Polynomial.C (-1 / (b - a)) * X
     have hg_eval (x : ℝ) : g.eval x = (b - x) / (b - a) := by
@@ -390,15 +364,11 @@ theorem eval_T_div_eval_T_le_two_mul_exp {k : ℕ} (hk : 1 ≤ k) {η₀ η₁ u
   have hy1 : 1 ≤ y := (le_div_iff₀ hden).mpr (by linarith)
   have hyy₀ : y ≤ y₀ := div_le_div_of_nonneg_right (by linarith) hden.le
   have hy₀1 : 1 ≤ y₀ := hy1.trans hyy₀
-  have hT (z : ℝ) (hz : 1 ≤ z) :
-      (T ℝ (k : ℤ)).eval z = Real.cosh (k * Real.arcosh z) := by
-    simpa only [T_real_cosh, Int.cast_natCast] using
-      (congrArg (fun w : ℝ ↦ (T ℝ (k : ℤ)).eval w) (Real.cosh_arcosh hz)).symm
   set s := Real.arcosh y with hs
   set s₀ := Real.arcosh y₀ with hs₀
   have hs0 : 0 ≤ s := Real.arcosh_nonneg hy1
   have hss₀ : s ≤ s₀ := (Real.arcosh_le_arcosh (by linarith) (by linarith)).mpr hyy₀
-  rw [hT y hy1, hT y₀ hy₀1]
+  rw [eval_T_eq_cosh k hy1, eval_T_eq_cosh k hy₀1]
   -- `cosh (k s) / cosh (k s₀) ≤ 2 exp (-(k (s₀ - s)))`
   have hratio : Real.cosh (k * s) / Real.cosh (k * s₀) ≤ 2 * Real.exp (-(k * (s₀ - s))) := by
     have hnum : Real.cosh (k * s) ≤ Real.exp (k * s) := by
@@ -421,14 +391,9 @@ theorem eval_T_div_eval_T_le_two_mul_exp {k : ℕ} (hk : 1 ≤ k) {η₀ η₁ u
   rw [neg_le_neg_iff]
   set R := √((η₁ - η₀) * (u - η₀)) with hRdef
   have hR : 0 < R := Real.sqrt_pos.mpr (mul_pos hγ hua)
-  have hR2 : R ^ 2 = (η₁ - η₀) * (u - η₀) := Real.sq_sqrt (mul_pos hγ hua).le
-  have hsq : y₀ ^ 2 - 1 = (2 * R / (u - η₁)) ^ 2 := by
-    rw [hy₀, div_pow, div_pow, mul_pow, hR2]
-    field_simp
-    ring
   have htan := cosh_sub_cosh_le_sinh_mul hss₀
-  rw [Real.cosh_arcosh hy₀1, Real.cosh_arcosh hy1, Real.sinh_arcosh hy₀1, hsq,
-    Real.sqrt_sq (by positivity)] at htan
+  rw [Real.cosh_arcosh hy₀1, Real.cosh_arcosh hy1, Real.sinh_arcosh hy₀1, hy₀,
+    sqrt_affine_sq_sub_one h01 h1u, ← hy₀, ← hRdef] at htan
   have hgap : y₀ - y = 2 / (u - η₁) * ((η₁ - η₀) / k) := by
     rw [hy₀, hy, hx₁]
     field_simp

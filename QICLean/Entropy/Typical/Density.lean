@@ -138,7 +138,7 @@ theorem IsHermitian.normalizedSpectralRestriction_eq (hρ : ρ.IsHermitian) (E :
 theorem PosSemidef.spectralRestrictionMass_le_one (hρ : ρ.PosSemidef)
     (htr : ρ.trace = 1) (E : Finset n) : hρ.isHermitian.spectralRestrictionMass E ≤ 1 := by
   rw [IsHermitian.spectralRestrictionMass,
-    ← posSemidef_trace_one_eigenvalues_sum_one hρ htr]
+    ← hρ.isHermitian.sum_eigenvalues_eq_one htr]
   exact Finset.sum_le_sum_of_subset_of_nonneg E.subset_univ
     (fun i _ _ ↦ hρ.eigenvalues_nonneg i)
 

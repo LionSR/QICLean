@@ -202,7 +202,7 @@ theorem subregionPlace_mem_supportedOperators :
 theorem norm_subregionPlace_le : ‖subregionPlace hRU K‖ ≤ ‖K‖ := by
   classical
   refine (norm_place_le (X := fun w : {v // v ∈ U} ↦ X w.val) _).trans_eq ?_
-  exact Matrix.l2_opNorm_reindex_equiv _ K
+  exact Matrix.l2_opNorm_reindex _ _ K
 
 variable (R U) in
 /-- The extension from `R` to `U ⊇ R` as a unital `*`-homomorphism of matrix algebras: the
@@ -236,7 +236,7 @@ theorem subregionPlace_injective : Function.Injective (subregionPlace (X := X) h
 theorem norm_subregionPlace : ‖subregionPlace hRU K‖ = ‖K‖ := by
   classical
   rw [subregionPlace, norm_place (X := fun w : {v // v ∈ U} ↦ X w.val),
-    Matrix.l2_opNorm_reindex_equiv]
+    Matrix.l2_opNorm_reindex]
 
 end Algebra
 

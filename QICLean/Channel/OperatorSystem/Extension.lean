@@ -91,7 +91,7 @@ theorem isCPMapDirectSum_of_functional_nonneg
     (T : (∀ k : Fin r, Matrix (Fin (d k)) (Fin (d k)) ℂ) →ₗ[ℂ] Matrix (Fin p) (Fin p) ℂ)
     (hT : ∀ A a b, T A a b = ψ fun k ↦ A k ⊗ₖ Matrix.single a b 1) : IsCPMapDirectSum T := by
   intro j X hX
-  refine posSemidef_of_forall_star_dotProduct_mulVec_nonneg fun ξ ↦ ?_
+  refine posSemidef_iff_dotProduct_mulVec_of_complex.mpr fun ξ ↦ ?_
   let V (k : Fin r) : Matrix (Fin (d k) × Fin j) (Fin (d k) × Fin p) ℂ :=
     1 ⊗ₖ Matrix.of fun s a ↦ ξ (a, s)
   have hV : (fun k ↦ (V k)ᴴ * X k * V k) = ∑ u, ∑ v, (star (ξ u) * ξ v) • fun k ↦

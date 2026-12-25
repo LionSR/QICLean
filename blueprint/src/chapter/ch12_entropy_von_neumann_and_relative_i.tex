@@ -522,13 +522,13 @@
     \label{thm:relative_entropy_joint_convexity}
     \lean{RelativeEntropyConvexity.convexOn_quantumRelativeEntropy}
     \leanok
-    \uses{def:quantum_relative_entropy, cor:lieb_concavity_id}
+    \uses{def:quantum_relative_entropy, thm:lieb_concavity_psd}
     On pairs of positive definite matrices in $\MN{D}$, the map
     $(\rho,\sigma)\mapsto D(\rho\Vert\sigma)$ is jointly convex.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{cor:lieb_concavity_id}
+    \uses{thm:lieb_concavity_psd}
     For $s\in[0,1)$ consider the approximant
     \begin{align}
         g_s(\rho,\sigma)
@@ -538,7 +538,7 @@
     The trace $\tr\rho$ is real-affine in the pair, hence convex,
     while $(\rho,\sigma)\mapsto\re\tr(\rho^s\sigma^{1-s})$ is jointly concave by
     the $K=\Id$ case of the Lieb concavity theorem
-    (Corollary~\ref{cor:lieb_concavity_id}). Their difference, scaled by the
+    (Theorem~\ref{thm:lieb_concavity_psd} with $K=\Id$). Their difference, scaled by the
     non-negative factor $(1-s)^{-1}$, is therefore jointly convex, so each
     $g_s$ is convex.
 

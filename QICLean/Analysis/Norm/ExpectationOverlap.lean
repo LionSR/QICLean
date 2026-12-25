@@ -20,6 +20,9 @@ expectations of `T` is controlled by the overlap and the two variances:
 This estimate can replace the trace-distance and fidelity argument of arXiv:2307.01696,
 Supplemental Material, "Proof of Theorem 1" (eqs. (auxdp), (auxdp3), (inequax)).
 
+The norm of a vector decreases when its component along a unit vector is removed
+(`norm_sub_inner_smul_le`).
+
 Moved from TNLean, `TNLean/Algebra/ExpectationOverlap.lean` at commit `49b78ed821`
 (Apache-2.0). Changes: docstrings only.
 
@@ -36,6 +39,21 @@ TNLean, `TNLean/Algebra/TensorProductContraction.lean` at commit `49b78ed821` (A
 section ExpectationOverlapSection
 
 open scoped InnerProductSpace
+
+/-- Removing its component along a unit vector `η` makes a vector orthogonal to `η`. -/
+theorem inner_sub_inner_smul_eq_zero {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    {η : E} (hη : ‖η‖ = 1) (v : E) : ⟪η, v - ⟪η, v⟫_ℂ • η⟫_ℂ = 0 := by
+  rw [inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K, hη]
+  simp
+
+/-- Removing the component along a unit vector does not increase the norm. -/
+theorem norm_sub_inner_smul_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    {η : E} (hη : ‖η‖ = 1) (v : E) : ‖v - ⟪η, v⟫_ℂ • η‖ ≤ ‖v‖ := by
+  have h0 : ⟪v - ⟪η, v⟫_ℂ • η, ⟪η, v⟫_ℂ • η⟫_ℂ = 0 := by
+    rw [inner_smul_right, inner_eq_zero_symm.1 (inner_sub_inner_smul_eq_zero hη v), mul_zero]
+  have h := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ h0
+  rw [sub_add_cancel] at h
+  nlinarith only [h, norm_nonneg v]
 
 namespace LinearMap.IsSymmetric
 

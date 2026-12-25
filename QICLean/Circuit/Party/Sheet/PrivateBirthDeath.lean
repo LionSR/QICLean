@@ -80,7 +80,7 @@ private theorem exists_privateBirthMatrix [Fintype P]
     let a := siteEquiv (S.system q) P₀
     let L := reindex a a M
     have hL : ‖L‖ ≤ 1 :=
-      (l2_opNorm_reindex_le _ _ _).trans ((l2_opNorm_reindex_le _ _ _).trans hn)
+      (l2_opNorm_reindex _ _ _).le.trans ((l2_opNorm_reindex _ _ _).le.trans hn)
     let w : Word (S.system q) (S.system q) := PartyCircuit.localOp P₀ (fun _ _ ↦ rfl) L
     refine ⟨L, hL, ?_⟩
     change w.op = _

@@ -163,9 +163,11 @@ theorem exists_hasRapidDecay_regionTransport (d : ℕ) {c α : ℝ} (hc : 0 < c)
           regionTransport Ψ q (halfTorus j) (torusStrip j ((L / 2 : ℕ) : ZMod L) (L / 8)) t‖ ≤ f L ∧
       ∀ a : ZMod L, a = 0 ∨ a = ((L / 2 : ℕ) : ZMod L) →
         ‖heisenbergEvolution (Ψ.restrict fun k ↦ T k ⊆ torusStrip j a (L / 8)).hamiltonian t
-            (∑ k with T k ⊆ torusStrip j a (L / 8), chargeCurrent Ψ q (halfTorus j) k) -
+            (∑ k with T k ⊆ torusStrip j a (L / 8),
+              chargeCurrent Ψ (regionCharge q) (halfTorus j) k) -
           heisenbergEvolution Ψ.hamiltonian t
-            (∑ k with T k ⊆ torusStrip j a (L / 8), chargeCurrent Ψ q (halfTorus j) k)‖ ≤ f L := by
+            (∑ k with T k ⊆ torusStrip j a (L / 8),
+              chargeCurrent Ψ (regionCharge q) (halfTorus j) k)‖ ≤ f L := by
   obtain ⟨C, v, hC, hv, hloc⟩ :=
     exists_norm_heisenbergEvolution_sub_graphNeighborhood_le (2 ^ d) d b₁
   set P : ℕ → ℝ := fun L ↦ ((L : ℝ) + 1) ^ d with hP
@@ -237,7 +239,7 @@ theorem exists_hasRapidDecay_regionTransport (d : ℕ) {c α : ℝ} (hc : 0 < c)
     simp [halfTorus, h0]
   have hsub (a : ZMod L) (w : ℕ) (hw : w ≤ L / 8) : torusStrip j a w ⊆ torusStrip j a (L / 8) :=
     torusStrip_subset (by simpa using hw)
-  have hcur (k : κ) (hk : k ∉ N) : chargeCurrent Ψ q (halfTorus j) k = 0 ∨
+  have hcur (k : κ) (hk : k ∉ N) : chargeCurrent Ψ (regionCharge q) (halfTorus j) k = 0 ∨
       T k ⊆ torusStrip j 0 (2 * (L / 64)) ∨
       T k ⊆ torusStrip j ((L / 2 : ℕ) : ZMod L) (2 * (L / 64)) := by
     rcases subset_halfTorus_or_subset_torusStrip j (hdiam k hk) with h | h | h
@@ -245,7 +247,7 @@ theorem exists_hasRapidDecay_regionTransport (d : ℕ) {c α : ℝ} (hc : 0 < c)
     · exact .inl (chargeCurrent_eq_zero hq (hcons k) (.inr h))
     · exact .inr h
   have hcross (a : ZMod L) (ha : a = 0 ∨ a = ((L / 2 : ℕ) : ZMod L)) (k : κ) (hk : k ∉ N)
-      (hkW : T k ⊆ torusStrip j a (L / 8)) : chargeCurrent Ψ q (halfTorus j) k = 0 ∨
+      (hkW : T k ⊆ torusStrip j a (L / 8)) : chargeCurrent Ψ (regionCharge q) (halfTorus j) k = 0 ∨
         T k ⊆ torusStrip j a (2 * (L / 64)) := by
     by_cases hL : 2 ≤ L
     · obtain ⟨x, hx⟩ := hTne k
@@ -261,9 +263,11 @@ theorem exists_hasRapidDecay_regionTransport (d : ℕ) {c α : ℝ} (hc : 0 < c)
     · exact .inl (chargeCurrent_eq_zero hq (hcons k) (.inr (by rw [hempty hL]; simp)))
   have hcurrent (a : ZMod L) (ha : a = 0 ∨ a = ((L / 2 : ℕ) : ZMod L)) (s : ℝ) (hs : |s| ≤ |τ|) :
       ‖heisenbergEvolution (Ψ.restrict fun k ↦ T k ⊆ torusStrip j a (L / 8)).hamiltonian s
-          (∑ k with T k ⊆ torusStrip j a (L / 8), chargeCurrent Ψ q (halfTorus j) k) -
+          (∑ k with T k ⊆ torusStrip j a (L / 8),
+            chargeCurrent Ψ (regionCharge q) (halfTorus j) k) -
         heisenbergEvolution Ψ.hamiltonian s
-          (∑ k with T k ⊆ torusStrip j a (L / 8), chargeCurrent Ψ q (halfTorus j) k)‖ ≤ e L := by
+          (∑ k with T k ⊆ torusStrip j a (L / 8),
+            chargeCurrent Ψ (regionCharge q) (halfTorus j) k)‖ ≤ e L := by
     refine (norm_heisenbergEvolution_sum_chargeCurrent_sub_le hHerm hq hNsum hsum
       (B := torusStrip j a (2 * (L / 64)))
       (D := graphNeighborhood (torusGraph d L) (torusStrip j a (2 * (L / 64))) (L / 64))

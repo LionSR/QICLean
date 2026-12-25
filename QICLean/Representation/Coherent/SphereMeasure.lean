@@ -179,11 +179,6 @@ theorem coherentMeasure_apply {s : Set (CoherentSphere Ω)} (hs : MeasurableSet 
   rw [coherentMeasure, Measure.map_apply (continuous_coherentSphereMap a).measurable hs,
     withDensity_apply _ ((continuous_coherentSphereMap a).measurable hs)]
 
-/-- Continuous real symbols are integrable against the finite coherent measure. -/
-theorem integrable_coherentMeasure {f : CoherentSphere Ω → ℝ} (hf : Continuous f) :
-    Integrable f (coherentMeasure k a ρ) :=
-  hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-
 /-- Integration against the literal coherent measure agrees with the accepted
 real coherent integral for a positive semidefinite matrix. -/
 theorem integral_coherentMeasure (hρ : ρ.PosSemidef)

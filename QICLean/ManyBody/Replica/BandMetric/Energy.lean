@@ -530,7 +530,7 @@ theorem exists_energy_le_of_splitSkewBoundAt {c Csym esym : ℝ}
     change 2 * (star (M ^ (-(1 / 4) : ℝ) *ᵥ v) ⬝ᵥ
       (E.replicaEnergy k *ᵥ (M ^ (1 / 4 : ℝ) *ᵥ v))).re = 2 * E₀
     rw [hHv, dotProduct_smul, Matrix.star_mulVec, ← Matrix.dotProduct_mulVec,
-      (hM.rpow_isHermitian _).eq, Matrix.mulVec_mulVec, hM.rpow_neg_mul_rpow,
+      (isHermitian_rpow _ _).eq, Matrix.mulVec_mulVec, hM.rpow_neg_mul_rpow,
       Matrix.one_mulVec, smul_eq_mul, Complex.re_ofReal_mul, hv1, mul_one]
   -- the integrated symbol cost at one split term--leaf pair
   have hint : ∀ i, ∀ j ∈ D.splitLeaves E i,

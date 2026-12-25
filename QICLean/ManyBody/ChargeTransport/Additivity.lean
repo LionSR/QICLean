@@ -12,6 +12,7 @@ import QICLean.Analysis.Exponential.MatrixFilter
 import QICLean.Analysis.Exponential.TransportComposition
 import QICLean.ManyBody.ChargeTransport.Fluctuations
 import QICLean.ManyBody.Dynamics.RapidDecay
+import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
 
 /-!
 # Additivity of the index of charge transport
@@ -56,11 +57,6 @@ private theorem IsTorusTransport.norm_conj_sub_regionExpectation_le
         exact h'.trans (by gcongr; exact le_abs_self _)
     _ = _ := by ring
 
-private theorem norm_conj_eq (hU : U ∈ unitaryGroup (Config X) ℂ)
-    (A : Matrix (Config X) (Config X) ℂ) : ‖Uᴴ * A * U‖ = ‖A‖ := by
-  rw [CStarRing.norm_mul_mem_unitary _ hU, ← star_eq_conjTranspose,
-    CStarRing.norm_mem_unitary_mul _ (Unitary.star_mem hU)]
-
 /-- The neighbourhoods of radius `n` in the torus grow polynomially. -/
 private theorem card_graphNeighborhood_torusGraph_le (S : Finset (Fin d → ZMod L)) (n : ℕ) :
     ((graphNeighborhood (torusGraph d L) S n).card : ℝ) ≤ 2 ^ d * ((n : ℝ) + 1) ^ d * S.card := by
@@ -85,7 +81,8 @@ private theorem IsTorusTransport.exists_norm_mul_conj_sub_le {U₁ U₂ T₁ T�
   set B := regionExpectation S₁ (U₁ᴴ * A * U₁) with hB
   have hB1 := h₁.norm_conj_sub_regionExpectation_le (S' := S₁) (n := n / 2) subset_rfl hA
   have hBn : ‖B‖ ≤ ‖A‖ :=
-    (norm_regionExpectation_le _).trans (norm_conj_eq h₁.mem_unitaryGroup A).le
+    (norm_regionExpectation_le _).trans
+      (MatrixEvolution.norm_conjTranspose_mul_mul_eq h₁.mem_unitaryGroup h₁.mem_unitaryGroup A).le
   have hsub : graphNeighborhood (torusGraph d L) S₁ (n / 2) ⊆
       graphNeighborhood (torusGraph d L) S n := fun z hz ↦ by
     obtain ⟨y, hy, hyz⟩ := mem_graphNeighborhood.mp hz
@@ -105,7 +102,7 @@ private theorem IsTorusTransport.exists_norm_mul_conj_sub_le {U₁ U₂ T₁ T�
     abel
   rw [hsplit]
   refine (norm_add_le _ _).trans ?_
-  rw [norm_conj_eq h₂.mem_unitaryGroup]
+  rw [MatrixEvolution.norm_conjTranspose_mul_mul_eq h₂.mem_unitaryGroup h₂.mem_unitaryGroup]
   have hcard : (S₁.card : ℝ) ≤ 2 ^ d * ((n : ℝ) + 1) ^ d * S.card := by
     refine (card_graphNeighborhood_torusGraph_le S (n / 2)).trans ?_
     gcongr
@@ -139,7 +136,7 @@ private theorem IsTorusTransport.norm_plus_le (h : IsTorusTransport q j r f C P 
           (add_le_add_left (norm_sub_le _ _) _)) h.norm_conj_sub_le)
     _ ≤ |m| * ((L : ℝ) + 1) ^ d + |m| * ((L : ℝ) + 1) ^ d + |C| * ((L : ℝ) + 1) ^ d +
         |f L| * ((L : ℝ) + 1) ^ d := by
-        rw [norm_conj_eq h.mem_unitaryGroup]
+        rw [MatrixEvolution.norm_conjTranspose_mul_mul_eq h.mem_unitaryGroup h.mem_unitaryGroup]
         gcongr
         exacts [h.norm_minus_le_abs,
           (le_abs_self _).trans (le_mul_of_one_le_right (abs_nonneg _) hN1)]
@@ -285,7 +282,7 @@ theorem exists_hasRapidDecay_isTorusTransport_mul (d : ℕ) {f : ℕ → ℝ} (h
       rw [h3]
       refine (norm_add_le _ _).trans ((add_le_add ((norm_add_le _ _).trans (add_le_add
         (norm_add_le _ _) hEl)) hEl').trans (hsmall _ ?_))
-      rw [norm_conj_eq h₂.mem_unitaryGroup]
+      rw [MatrixEvolution.norm_conjTranspose_mul_mul_eq h₂.mem_unitaryGroup h₂.mem_unitaryGroup]
       linarith [h₁.norm_conj_sub_le.trans (le_abs_self _),
         h₂.norm_conj_sub_le.trans (le_abs_self _)]
     · rw [← hQ]
@@ -329,7 +326,9 @@ theorem exists_hasRapidDecay_isTorusTransport_mul (d : ℕ) {f : ℕ → ℝ} (h
       nlinarith [Real.pi_lt_d2, Real.pi_pos]
     · refine (norm_add_le _ _).trans ?_
       have h3 : ‖E‖ ≤ ‖T₁‖ :=
-        (norm_regionExpectation_le _).trans (norm_conj_eq h₂.mem_unitaryGroup T₁).le
+        (norm_regionExpectation_le _).trans
+          (MatrixEvolution.norm_conjTranspose_mul_mul_eq h₂.mem_unitaryGroup
+            h₂.mem_unitaryGroup T₁).le
       linarith [h₁.norm_minus_le, h₂.norm_minus_le]
     · have h3 : U₁ * U₂ * P - P * (U₁ * U₂) =
           U₁ * (U₂ * P - P * U₂) + (U₁ * P - P * U₁) * U₂ := by

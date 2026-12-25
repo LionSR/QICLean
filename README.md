@@ -52,7 +52,7 @@ import QICLean
 
 ### States, channels, and entanglement (Wolf Ch. 1–4)
 
-- **Foundations of finite-dimensional quantum mechanics:** density matrices, partial traces, POVMs and measurements, the Schmidt decomposition, purification and steering, and Wigner's theorem (`wigner_rigidity`, `wolf_wigner_pureStateMatrix`).
+- **Foundations of finite-dimensional quantum mechanics:** density matrices, partial traces, POVMs and measurements, the Schmidt decomposition, purification and steering, and Wigner's theorem (`wigner_rigidity_fin`, `wolf_wigner_pureStateMatrix`).
 - **Channel representations and normal forms:** positive and completely positive maps (`IsPositiveMap`, `IsCPMap`, `IsChannel`), the Choi–Jamiołkowski correspondence, Kraus representation and freedom, Stinespring dilation (`stinespring_schrodinger_representation`, `stinespring_dual_representation`), Lorentz normal form, and Koashi–Imoto decompositions.
 - **Entanglement and conic structure:** positive-but-not-completely-positive maps, entanglement witnesses, Schmidt number, separability, partial transpose and reduction criteria, operator systems, and duality for conic and semidefinite programs.
 

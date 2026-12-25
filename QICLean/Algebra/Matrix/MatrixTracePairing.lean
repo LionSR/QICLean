@@ -563,17 +563,7 @@ theorem inner_toEuclideanLin_eq_trace {m : Type*} [Fintype m] [DecidableEq m]
   simp only [star_def]
   ring
 
-/-- Matrices with the same trace pairing against every matrix are equal. -/
-theorem eq_of_forall_trace_mul_eq {m : Type*} [Fintype m] {M N : Matrix m m ℂ}
-    (h : ∀ A : Matrix m m ℂ, (M * A).trace = (N * A).trace) : M = N := by
-  classical
-  ext i j
-  have hM : ∀ Y : Matrix m m ℂ, (Y * single j i (1 : ℂ)).trace = Y i j := fun Y ↦ by
-    simp [trace, Matrix.mul_apply, single_apply, ite_and, Finset.sum_ite_eq]
-  rw [← hM M, ← hM N, h]
-
 end Matrix
-
 
 end
 
@@ -691,3 +681,11 @@ theorem Matrix.trace_vecMulVec_mul {β : Type*} [Fintype β]
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   ring
+
+/-- The Hilbert–Schmidt pairing of two rank-one projections: `tr(|x⟩⟨x| |y⟩⟨y|) = |⟨x, y⟩|²`. -/
+theorem Matrix.trace_vecMulVec_mul_vecMulVec {β : Type*} [Fintype β] (x y : β → ℂ) :
+    (Matrix.vecMulVec x (star x) * Matrix.vecMulVec y (star y)).trace =
+      ((‖star x ⬝ᵥ y‖ ^ 2 : ℝ) : ℂ) := by
+  rw [Matrix.trace_vecMulVec_mul, Matrix.vecMulVec_mulVec, dotProduct_smul,
+    MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op, Matrix.star_dotProduct y x, Complex.star_def,
+    Complex.mul_conj, Complex.normSq_eq_norm_sq]

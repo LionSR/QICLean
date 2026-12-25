@@ -70,10 +70,6 @@ theorem bitSign_sum {ι : Type*} (s : Finset ι) (f : ι → ZMod 2) :
 
 variable {V : Type*} [Fintype V]
 
-omit [Fintype V] in
-private theorem self_add_self (a : V → ZMod 2) : a + a = 0 :=
-  funext fun v ↦ CharTwo.add_self_eq_zero (a v)
-
 /-- **The Pauli string** `X^a Z^b` on the qubits `V`, the matrix with
 `X^a Z^b |τ⟩ = (-1)^{b·τ} |τ + a⟩`. -/
 def pauliString (a b : V → ZMod 2) : Matrix (V → ZMod 2) (V → ZMod 2) ℂ :=
@@ -128,7 +124,7 @@ theorem conjTranspose_pauliString (a b : V → ZMod 2) :
     (pauliString a b)ᴴ = bitSign (a ⬝ᵥ b) • pauliString a b := by
   ext σ τ
   have h : τ = σ + a ↔ σ = τ + a := by
-    constructor <;> rintro rfl <;> rw [add_assoc, self_add_self, add_zero]
+    constructor <;> rintro rfl <;> rw [add_assoc, ZModModule.add_self, add_zero]
   simp only [conjTranspose_apply, pauliString_apply, Matrix.smul_apply, smul_eq_mul, h,
     apply_ite star, star_bitSign, star_zero]
   split_ifs with h1
@@ -172,14 +168,14 @@ theorem sum_trace_mul_pauliString (A : Matrix (V → ZMod 2) (V → ZMod 2) ℂ)
       Finset.mem_univ, ite_true]
   simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, h, pauliString_apply]
   rw [Finset.sum_eq_single (τ + σ)]
-  · have h1 : σ = τ + (τ + σ) := by rw [← add_assoc, self_add_self, zero_add]
+  · have h1 : σ = τ + (τ + σ) := by rw [← add_assoc, ZModModule.add_self, zero_add]
     simp only [← h1, ite_true, Finset.sum_mul]
     rw [Finset.sum_comm, Finset.sum_eq_single τ]
     · simp only [← h1, mul_right_comm _ (A σ τ), bitSign_mul_self, one_mul, Finset.sum_const,
         Finset.card_univ, Fintype.card_fun, ZMod.card, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat]
     · intro ρ _ hρ
       have h2 : ρ + τ ≠ 0 := fun h ↦ hρ (by
-        rw [← add_zero ρ, ← self_add_self τ, ← add_assoc, h, zero_add])
+        rw [← add_zero ρ, ← ZModModule.add_self τ, ← add_assoc, h, zero_add])
       have h3 := sum_bitSign_dotProduct (ρ + τ)
       rw [ite_eq_right h2] at h3
       calc _ = A (ρ + (τ + σ)) ρ * ∑ b : V → ZMod 2, bitSign ((ρ + τ) ⬝ᵥ b) := by
@@ -192,7 +188,7 @@ theorem sum_trace_mul_pauliString (A : Matrix (V → ZMod 2) (V → ZMod 2) ℂ)
     refine Finset.sum_eq_zero fun b _ ↦ ?_
     rw [ite_eq_right, mul_zero]
     rintro rfl
-    exact ha (by rw [← add_assoc, self_add_self, zero_add])
+    exact ha (by rw [← add_assoc, ZModModule.add_self, zero_add])
   · simp
 
 end Matrix

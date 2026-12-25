@@ -8,7 +8,9 @@ module
 public import QICLean.Analysis.Norm.BipartiteDecomposition
 public import QICLean.ManyBody.Sites.Support
 import QICLean.Analysis.Norm.L2OpNormReindex
-import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import QICLean.Analysis.Norm.ContractionChain
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # One-sided and product decompositions of supported operators across a cut
@@ -142,81 +144,6 @@ def innerPart (x : (v : {v // v ∈ B}) → Fin (n v)) : ManyBody.InnerConfig n 
 def outerPart (x : (v : {v // v ∈ B}) → Fin (n v)) : ManyBody.OuterConfig n B D :=
   fun w ↦ x ⟨w.val, w.property.2⟩
 
-omit [Fintype V] in
-theorem eq_glueConfig_iff (x : (v : {v // v ∈ B}) → Fin (n v)) (a : ManyBody.InnerConfig n B D)
-    (q : ManyBody.OuterConfig n B D) :
-    x = ManyBody.glueConfig a q ↔ a = ManyBody.innerPart x ∧ q = ManyBody.outerPart x := by
-  constructor
-  · rintro rfl
-    refine ⟨funext fun w ↦ ?_, funext fun w ↦ ?_⟩
-    · simp [ManyBody.innerPart, ManyBody.glueConfig, w.property.1]
-    · simp [ManyBody.outerPart, ManyBody.glueConfig, w.property.1]
-  · rintro ⟨rfl, rfl⟩
-    funext v
-    by_cases h : v.val ∈ D <;> simp [ManyBody.glueConfig, ManyBody.innerPart, ManyBody.outerPart, h]
-
-omit [Fintype V] in
-@[simp] theorem outerPart_glueConfig (a : ManyBody.InnerConfig n B D)
-    (q : ManyBody.OuterConfig n B D) : ManyBody.outerPart (ManyBody.glueConfig a q) = q :=
-  (((ManyBody.eq_glueConfig_iff _ a q).mp rfl).2).symm
-
-/-- The isometry `ℂ^{B \ D} → ℂ^B`, `e_q ↦ e_{(a, q)}`. -/
-noncomputable def glueIsometry (a : ManyBody.InnerConfig n B D) :
-    Matrix ((v : {v // v ∈ B}) → Fin (n v)) (ManyBody.OuterConfig n B D) ℂ :=
-  fun x q ↦ if x = ManyBody.glueConfig a q then 1 else 0
-
-/-- The isometry `ℂ^{Bᶜ} → ℂ^B ⊗ ℂ^{Bᶜ}`, `e_y ↦ e_{x} ⊗ e_y`. -/
-noncomputable def sliceIsometry (x₀ : (v : {v // v ∈ B}) → Fin (n v)) :
-    Matrix (((v : {v // v ∈ B}) → Fin (n v)) × ((v : {v // v ∉ B}) → Fin (n v)))
-      ((v : {v // v ∉ B}) → Fin (n v)) ℂ :=
-  fun z y ↦ if z = (x₀, y) then 1 else 0
-
-/-- The gluing isometry is the inclusion of basis vectors along `q ↦ glueConfig a q`. -/
-theorem glueIsometry_conjTranspose_mul_self (a : ManyBody.InnerConfig n B D) :
-    (ManyBody.glueIsometry a)ᴴ * ManyBody.glueIsometry a = 1 := by
-  have he : ManyBody.glueIsometry a = basisInclusion ⟨ManyBody.glueConfig a, fun q q' h ↦ by
-      rw [← ManyBody.outerPart_glueConfig a q, h, ManyBody.outerPart_glueConfig]⟩ := by
-    ext x q
-    simp [ManyBody.glueIsometry, basisInclusion, Matrix.one_apply]; rfl
-  rw [he]
-  exact basisInclusion_isIsometry _
-
-/-- The slice isometry is the inclusion of basis vectors along `y ↦ (x₀, y)`. -/
-theorem sliceIsometry_conjTranspose_mul_self (x₀ : (v : {v // v ∈ B}) → Fin (n v)) :
-    (ManyBody.sliceIsometry x₀)ᴴ * ManyBody.sliceIsometry x₀ = 1 := by
-  have he : ManyBody.sliceIsometry x₀ =
-      basisInclusion ⟨fun y ↦ (x₀, y), Prod.mk_right_injective x₀⟩ := by
-    ext z y
-    simp [ManyBody.sliceIsometry, basisInclusion, Matrix.one_apply]
-  rw [he]
-  exact basisInclusion_isIsometry _
-
-theorem glueIsometry_mul_conjTranspose_apply (a b : ManyBody.InnerConfig n B D)
-    (x x' : (v : {v // v ∈ B}) → Fin (n v)) :
-    (ManyBody.glueIsometry a * (ManyBody.glueIsometry b)ᴴ) x x' =
-      if a = ManyBody.innerPart x ∧ b = ManyBody.innerPart x' ∧ ManyBody.outerPart (D :=
-          D) x = ManyBody.outerPart x' then 1
-      else 0 := by
-  simp only [Matrix.mul_apply, conjTranspose_apply, ManyBody.glueIsometry, apply_ite (star : ℂ → ℂ),
-      star_one,
-    star_zero]
-  rw [Finset.sum_eq_single (ManyBody.outerPart x)]
-  · simp only [ManyBody.eq_glueConfig_iff, and_true]
-    split_ifs <;> simp_all
-  · intro q _ hq
-    simp [ManyBody.eq_glueConfig_iff, hq]
-  · simp
-
-theorem sliceIsometry_conj_apply (X : Matrix (((v : {v // v ∈ B}) → Fin (n v)) ×
-      ((v : {v // v ∉ B}) → Fin (n v))) (((v : {v // v ∈ B}) → Fin (n v)) ×
-      ((v : {v // v ∉ B}) → Fin (n v))) ℂ) (x₀ x₁ : (v : {v // v ∈ B}) → Fin (n v))
-    (y y' : (v : {v // v ∉ B}) → Fin (n v)) :
-    ((ManyBody.sliceIsometry x₀)ᴴ * X * ManyBody.sliceIsometry x₁) y y' = X (x₀, y) (x₁, y') := by
-  simp only [Matrix.mul_apply, conjTranspose_apply, ManyBody.sliceIsometry,
-    apply_ite (star : ℂ → ℂ), star_one, star_zero, ite_mul, one_mul, zero_mul,
-      mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-    Finset.mem_univ, ite_true]
-
 /-- The dimension of the configurations on the inside portion of a designated support.
 Polynomial-PEPS manuscript, `03-patches.tex`, lines 302–309. -/
 theorem card_innerConfig :
@@ -246,85 +173,61 @@ theorem IsSupportedOn.hasProductDecomposition_inner {X : Matrix
     Matrix.HasProductDecomposition (ManyBody.cutOperator B X) c₀ (Fintype.card
         (ManyBody.InnerConfig n B D) ^ 2) := by
   classical
-  set q₀ : ManyBody.OuterConfig n B D := ManyBody.outerPart ((ManyBody.cutEquiv (fun v ↦ Fin (n v))
-      B) σ₀).1
-  set e := Fintype.equivFin (ManyBody.InnerConfig n B D × ManyBody.InnerConfig n B D)
-  set c : ManyBody.InnerConfig n B D × ManyBody.InnerConfig n B D → Matrix ((v : {v // v ∈ B}) → Fin
-      (n v))
-      ((v : {v // v ∈ B}) → Fin (n v)) ℂ :=
-    fun p ↦ ManyBody.glueIsometry p.1 * (ManyBody.glueIsometry p.2)ᴴ
-  set d : ManyBody.InnerConfig n B D × ManyBody.InnerConfig n B D → Matrix ((v : {v // v ∉ B}) → Fin
-      (n v))
-      ((v : {v // v ∉ B}) → Fin (n v)) ℂ :=
-    fun p ↦ (ManyBody.sliceIsometry (ManyBody.glueConfig p.1 q₀))ᴴ * ManyBody.cutOperator B X *
-      ManyBody.sliceIsometry (ManyBody.glueConfig p.2 q₀)
-  refine ⟨Fintype.card (ManyBody.InnerConfig n B D × ManyBody.InnerConfig n B D), fun k ↦ c
-      (e.symm k),
-    fun k ↦ d (e.symm k), ?_, ?_, fun k ↦ ?_⟩
-  · simp [Fintype.card_prod, sq]
+  set q₀ : ManyBody.OuterConfig n B D :=
+    ManyBody.outerPart ((ManyBody.cutEquiv (fun v ↦ Fin (n v)) B) σ₀).1
+  -- the pair of restrictions to `D ∩ B` and `B \ D` determines a configuration of `B`
+  have hr : Function.Injective fun x : (v : {v // v ∈ B}) → Fin (n v) ↦
+      (ManyBody.innerPart (D := D) x, ManyBody.outerPart (D := D) x) := fun x x' h ↦ by
+    funext v
+    by_cases hv : v.val ∈ D
+    · exact congrFun (Prod.ext_iff.mp h).1 ⟨v, hv, v.property⟩
+    · exact congrFun (Prod.ext_iff.mp h).2 ⟨v, hv, v.property⟩
+  have hs (x₀ : (v : {v // v ∈ B}) → Fin (n v)) : Function.Injective
+      fun y : (v : {v // v ∉ B}) → Fin (n v) ↦ (x₀, y) := Prod.mk_right_injective x₀
+  set I := ManyBody.InnerConfig n B D × ManyBody.InnerConfig n B D
+  set e := Fintype.equivFin I
+  set c : I → Matrix ((v : {v // v ∈ B}) → Fin (n v)) ((v : {v // v ∈ B}) → Fin (n v)) ℂ :=
+    fun p ↦ (single p.1 p.2 1 ⊗ₖ
+        (1 : Matrix (ManyBody.OuterConfig n B D) (ManyBody.OuterConfig n B D) ℂ)).submatrix
+      (fun x ↦ (ManyBody.innerPart x, ManyBody.outerPart x))
+      fun x ↦ (ManyBody.innerPart x, ManyBody.outerPart x)
+  set d : I → Matrix ((v : {v // v ∉ B}) → Fin (n v)) ((v : {v // v ∉ B}) → Fin (n v)) ℂ :=
+    fun p ↦ (ManyBody.cutOperator B X).submatrix (fun y ↦ (ManyBody.glueConfig p.1 q₀, y))
+      fun y ↦ (ManyBody.glueConfig p.2 q₀, y)
+  refine ⟨Fintype.card I, fun k ↦ c (e.symm k), fun k ↦ d (e.symm k), ?_, ?_, fun k ↦ ?_⟩
+  · simp [I, Fintype.card_prod, sq]
   · rw [Equiv.sum_comp e.symm (fun p ↦ c p ⊗ₖ d p)]
     ext ⟨x, y⟩ ⟨x', y'⟩
-    rw [Matrix.sum_apply]
-    change _ = ∑ p, c p x x' * d p y y'
-    simp only [c, d, ManyBody.glueIsometry_mul_conjTranspose_apply,
-        ManyBody.sliceIsometry_conj_apply, ite_mul,
-      one_mul, zero_mul]
-    rw [Finset.sum_eq_single (ManyBody.innerPart x, ManyBody.innerPart x')]
-    · simp only [true_and]
+    rw [Matrix.sum_apply, Finset.sum_eq_single (ManyBody.innerPart x, ManyBody.innerPart x')]
+    · change _ = single _ _ (1 : ℂ) _ _ * (1 : Matrix _ _ ℂ) (ManyBody.outerPart x)
+        (ManyBody.outerPart x') * ManyBody.cutOperator B X _ _
+      rw [single_apply_same, one_mul, Matrix.one_apply, ite_mul, one_mul, zero_mul]
       split_ifs with hq
-      · refine hX.apply_eq (fun v hv ↦ ?_) (fun v hv ↦ ?_) (fun v hv ↦ ?_)
-        · by_cases hvB : v ∈ B
-          · simp only [ManyBody.cutEquiv_symm_apply_mem _ _ hvB]
-            simp [ManyBody.glueConfig, hv, ManyBody.innerPart]
-          · simp only [ManyBody.cutEquiv_symm_apply_not_mem _ _ hvB]
-        · by_cases hvB : v ∈ B
-          · simp only [ManyBody.cutEquiv_symm_apply_mem _ _ hvB]
-            simp [ManyBody.glueConfig, hv, ManyBody.innerPart]
-          · simp only [ManyBody.cutEquiv_symm_apply_not_mem _ _ hvB]
-        · by_cases hvB : v ∈ B
-          · simp only [ManyBody.cutEquiv_symm_apply_mem _ _ hvB]
-            have hxv : x ⟨v, hvB⟩ = x' ⟨v, hvB⟩ := congrFun hq ⟨v, hv, hvB⟩
-            simp [ManyBody.glueConfig, hv, hxv]
-          · simp only [ManyBody.cutEquiv_symm_apply_not_mem _ _ hvB]
+      · refine hX.apply_eq (fun v hv ↦ ?_) (fun v hv ↦ ?_) (fun v hv ↦ ?_) <;>
+          by_cases hvB : v ∈ B
+        · simp [ManyBody.cutEquiv_symm_apply_mem _ _ hvB, ManyBody.glueConfig, hv,
+            ManyBody.innerPart]
+        · simp only [ManyBody.cutEquiv_symm_apply_not_mem _ _ hvB]
+        · simp [ManyBody.cutEquiv_symm_apply_mem _ _ hvB, ManyBody.glueConfig, hv,
+            ManyBody.innerPart]
+        · simp only [ManyBody.cutEquiv_symm_apply_not_mem _ _ hvB]
+        · have hxv : x ⟨v, hvB⟩ = x' ⟨v, hvB⟩ := congrFun hq ⟨v, hv, hvB⟩
+          simp [ManyBody.cutEquiv_symm_apply_mem _ _ hvB, ManyBody.glueConfig, hv, hxv]
+        · simp only [ManyBody.cutEquiv_symm_apply_not_mem _ _ hvB]
       · obtain ⟨w, hw⟩ := Function.ne_iff.mp hq
         refine hX.1 _ _ ⟨w.val, w.property.1, ?_⟩
         rwa [ManyBody.cutEquiv_symm_apply_mem _ _ w.property.2,
           ManyBody.cutEquiv_symm_apply_mem _ _ w.property.2]
     · rintro ⟨a, b⟩ _ hab
-      refine ite_eq_right_of_eq_false _ _ (eq_false ?_)
-      rintro ⟨rfl, rfl, -⟩
-      exact hab rfl
+      have h0 : single a b (1 : ℂ) (ManyBody.innerPart x) (ManyBody.innerPart x') = 0 :=
+        single_apply_of_ne _ _ _ _ _ fun h ↦ hab (Prod.ext h.1 h.2)
+      exact mul_eq_zero_of_left (mul_eq_zero_of_left h0 _) _
     · simp
-  · have hc : ‖c (e.symm k)‖ ≤ 1 := by
-      refine (l2_opNorm_mul _ _).trans ?_
-      rw [l2_opNorm_conjTranspose]
-      have h1 := Matrix.l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one
-        (ManyBody.glueIsometry_conjTranspose_mul_self (e.symm k).1)
-      have h2 := Matrix.l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one
-        (ManyBody.glueIsometry_conjTranspose_mul_self (e.symm k).2)
-      nlinarith [norm_nonneg (ManyBody.glueIsometry (B := B) (e.symm k).1),
-        norm_nonneg (ManyBody.glueIsometry (B := B) (e.symm k).2)]
-    have hd : ‖d (e.symm k)‖ ≤ ‖X‖ := by
-      have h1 := Matrix.l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one
-        (ManyBody.sliceIsometry_conjTranspose_mul_self (n := n)
-            (ManyBody.glueConfig (e.symm k).1 q₀))
-      have h2 := Matrix.l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one
-        (ManyBody.sliceIsometry_conjTranspose_mul_self (n := n)
-            (ManyBody.glueConfig (e.symm k).2 q₀))
-      have h3 : ‖ManyBody.cutOperator B X‖ = ‖X‖ := Matrix.l2_opNorm_reindex_equiv _ X
-      calc ‖d (e.symm k)‖ ≤ ‖(ManyBody.sliceIsometry (ManyBody.glueConfig (e.symm k).1 q₀))ᴴ‖ *
-            ‖ManyBody.cutOperator B X‖
-                * ‖ManyBody.sliceIsometry (ManyBody.glueConfig (e.symm k).2 q₀)‖ := by
-            refine (l2_opNorm_mul _ _).trans ?_
-            gcongr
-            exact l2_opNorm_mul _ _
-        _ ≤ 1 * ‖X‖ * 1 := by
-            rw [l2_opNorm_conjTranspose, h3]
-            gcongr
-        _ = ‖X‖ := by ring
-    calc ‖c (e.symm k)‖ * ‖d (e.symm k)‖ ≤ 1 * ‖X‖ :=
-          mul_le_mul hc hd (norm_nonneg _) zero_le_one
-      _ ≤ c₀ := by rw [one_mul]; exact hXn
+  · have hc : ‖c (e.symm k)‖ ≤ 1 := (l2_opNorm_submatrix_le_of_injective _ hr hr).trans
+      (l2_opNorm_kronecker_le_one (l2_opNorm_single_one _ _).le (IsStarProjection.one _).norm_le)
+    have hd : ‖d (e.symm k)‖ ≤ ‖X‖ := (l2_opNorm_submatrix_le_of_injective _ (hs _) (hs _)).trans
+      (Matrix.l2_opNorm_reindex _ _ X).le
+    exact (mul_le_mul hc hd (norm_nonneg _) zero_le_one).trans (by rwa [one_mul])
 
 /-- The full designated-support bound follows from the inside-support matrix-unit count.
 Area-law manuscript, proof of Lemma 3.1, `02-initial.tex`, lines 126–133. -/

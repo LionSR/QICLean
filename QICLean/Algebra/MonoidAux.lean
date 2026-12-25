@@ -9,8 +9,10 @@ public import Mathlib.Algebra.Group.Conj
 public import Mathlib.Algebra.Group.Pi.Basic
 public import Mathlib.Basic.Finite.Defs
 public import Mathlib.Util.Delaborators
+public import Mathlib.Data.ZMod.Basic
 public import QICLean.Init.EmptyIndex
 import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Group.TypeTags.Finite
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Algebra.Group.Commute.Hom
 
@@ -25,6 +27,7 @@ import Mathlib.Algebra.Group.Commute.Hom
 * A multiplicatively closed predicate containing the identity and every single-coordinate
   function holds on every element of a finite product of monoids, without commutativity
   assumptions.
+* The elements of the groups `Z₂` and `Z₂ × Z₂`, written multiplicatively.
 
 Moved from TNLean, `TNLean/Algebra/ConjClassesConjugation.lean`,
 `TNLean/Algebra/MonoidHomCommutingWeight.lean` and `TNLean/Algebra/PiMulSingleInduction.lean`
@@ -35,6 +38,7 @@ at commit `49b78ed821` (Apache-2.0). Changes: the three modules are merged.
 * `ConjClasses.mk_conjugate`
 * `MonoidHom.mul_commuting_pow_mul`, `MonoidHom.mul_weight_mul_weight_mul`
 * `Pi.mulSingle_induction_noncomm`
+* `Multiplicative.zmod2_cases`, `Multiplicative.zmod2sq_cases`
 -/
 
 @[expose] public section
@@ -93,3 +97,21 @@ theorem mulSingle_induction_noncomm {ι : Type*} [Finite ι] [DecidableEq ι]
   simpa using h Finset.univ
 
 end Pi
+
+namespace Multiplicative
+
+/-- Every element of `Multiplicative (ZMod 2)` is either `1` or `ofAdd 1`. -/
+lemma zmod2_cases (g : Multiplicative (ZMod 2)) :
+    g = 1 ∨ g = Multiplicative.ofAdd 1 := by
+  revert g
+  decide
+
+/-- Every element of `Multiplicative (ZMod 2 × ZMod 2)` is one of the four group
+elements `1`, `ofAdd (1, 0)`, `ofAdd (0, 1)`, `ofAdd (1, 1)`. -/
+lemma zmod2sq_cases (g : Multiplicative (ZMod 2 × ZMod 2)) :
+    g = 1 ∨ g = Multiplicative.ofAdd (1, 0) ∨ g = Multiplicative.ofAdd (0, 1) ∨
+      g = Multiplicative.ofAdd (1, 1) := by
+  revert g
+  decide
+
+end Multiplicative

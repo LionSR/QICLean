@@ -12,6 +12,7 @@ import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
 import QICLean.Algebra.Matrix.SkewSymmetricMatrix
 import QICLean.Analysis.Isometry.UnitaryCongruence
 import QICLean.Analysis.Isometry.UnitaryKronecker
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # Orthogonal and symplectic gauges of conjugation-covariant unitaries
@@ -392,11 +393,6 @@ theorem exists_phase_of_kronecker_mul_map_star_eq [Nonempty L] [Nonempty R]
       map_inv₀, ← mul_inv, hkey, Matrix.mul_smul]
 
 omit [Fintype L] [Fintype R] [DecidableEq L] [DecidableEq R] in
-theorem smul_kronecker_inv_smul {w : ℂ} (hw : w ≠ 0) (a : Matrix L L ℂ) (b : Matrix R R ℂ) :
-    (w • a) ⊗ₖ (w⁻¹ • b) = a ⊗ₖ b := by
-  rw [smul_kronecker, kronecker_smul, smul_smul, mul_inv_cancel₀ hw, one_smul]
-
-omit [Fintype L] [Fintype R] [DecidableEq L] [DecidableEq R] in
 theorem conjTranspose_inv_smul_kronecker_conjTranspose_smul {w : ℂ} (hw : ‖w‖ = 1)
     (a : Matrix L L ℂ) (b : Matrix R R ℂ) :
     (w⁻¹ • b)ᴴ ⊗ₖ (w • a)ᴴ = bᴴ ⊗ₖ aᴴ := by
@@ -449,7 +445,7 @@ theorem exists_orthogonal_factors_of_kronecker_mul [Nonempty L] [Nonempty R]
   have hOr : (w⁻¹ • b).map (starRingEnd ℂ) = w⁻¹ • b := by simpa using hwb
   refine ⟨w • a, w⁻¹ • b, smul_mem_unitaryGroup_of_norm_eq_one hw ha, hOℓ,
     smul_mem_unitaryGroup_of_norm_eq_one hwinv hb, hOr,
-    (smul_kronecker_inv_smul hw0 a b).symm, ?_⟩
+    (smul_kronecker_smul_inv_eq a b hw0).symm, ?_⟩
   rw [← conjTranspose_eq_transpose_of_map_star_eq hOℓ,
     ← conjTranspose_eq_transpose_of_map_star_eq hOr,
     conjTranspose_inv_smul_kronecker_conjTranspose_smul hw]
@@ -489,7 +485,7 @@ theorem exists_symplectic_factors_of_kronecker_mul {ℓ r : ℕ} (hℓ : Even �
   have hSr := smul_mem_unitaryGroup_of_norm_eq_one hwinv hb
   exact ⟨w • a, w⁻¹ • b, hSℓ, transpose_mul_mul_eq_of_map_star_mul_eq hSℓ hwa,
     hSr, transpose_mul_mul_eq_of_map_star_mul_eq hSr hwb,
-    (smul_kronecker_inv_smul hw0 a b).symm,
+    (smul_kronecker_smul_inv_eq a b hw0).symm,
     (conjTranspose_inv_smul_kronecker_conjTranspose_smul hw a b).symm⟩
 
 end Uniqueness

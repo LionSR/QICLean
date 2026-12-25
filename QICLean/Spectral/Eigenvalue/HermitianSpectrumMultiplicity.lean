@@ -15,6 +15,7 @@ public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Algebra.Hermitian.EigenvalueTracePower
 
 /-!
 # Recovering spectral multiplicities from simple spectrum

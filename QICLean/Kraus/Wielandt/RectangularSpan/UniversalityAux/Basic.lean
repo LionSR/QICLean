@@ -98,14 +98,8 @@ open Matrix
 
 variable {ι : Type*} {D : ℕ}
 
-/-- **More general power membership**: `(K i₀)^k ∈ wordSpan K k` for any `k`. -/
-theorem pow_mem_wordSpan' (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι) (k : ℕ) :
-    (K i₀) ^ k ∈ wordSpan K k := by
-  have h := evalWord_mem_wordSpan K (List.replicate k i₀)
-  rwa [Kraus.evalWord_replicate, List.length_replicate] at h
-
 /-- **More general version**: eigenvector lies in the range of any power `k`. -/
-theorem eigenvector_mem_range_toLin_pow'
+theorem eigenvector_mem_range_toLin_pow
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι) (k : ℕ)
     {φ : Fin D → ℂ} {μ : ℂ} (hμ : μ ≠ 0)
     (heig : K i₀ *ᵥ φ = μ • φ) :
