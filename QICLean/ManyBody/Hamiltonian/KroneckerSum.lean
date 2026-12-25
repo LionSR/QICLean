@@ -9,6 +9,8 @@ public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import QICLean.ManyBody.Sites.Placement.Basic
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Gaps of a Kronecker sum
@@ -185,73 +187,51 @@ theorem groundSpace_kronecker_add_eq_span {A : Matrix α α ℂ} {B : Matrix β 
     (hv : groundSpace B b = Submodule.span ℂ {v}) :
     groundSpace (A ⊗ₖ (1 : Matrix β β ℂ) + (1 : Matrix α α ℂ) ⊗ₖ B) (a + b) =
       Submodule.span ℂ {WithLp.toLp 2 fun p : α × β ↦ u p.1 * v p.2} := by
-  set U : Matrix α α ℂ := (hA.eigenvectorUnitary : Matrix α α ℂ)
-  set V : Matrix β β ℂ := (hB.eigenvectorUnitary : Matrix β β ℂ)
-  have hUu : U ∈ unitaryGroup α ℂ := hA.eigenvectorUnitary.property
-  have hVu : V ∈ unitaryGroup β ℂ := hB.eigenvectorUnitary.property
-  have hA' : A = U * diagonal (fun i ↦ (hA.eigenvalues i : ℂ)) * Uᴴ := by
-    conv_lhs => rw [hA.spectral_theorem]
-    rfl
-  have hB' : B = V * diagonal (fun j ↦ (hB.eigenvalues j : ℂ)) * Vᴴ := by
-    conv_lhs => rw [hB.spectral_theorem]
-    rfl
-  -- The images of the ground basis vectors lie on the given lines.
-  have hUe (i : α) (hi : hA.eigenvalues i = a) :
-      ∃ c : ℂ, c • u = toEuclideanLin U (EuclideanSpace.single i 1) := by
-    have hmem : toEuclideanLin U (EuclideanSpace.single i 1) ∈ groundSpace A a := by
-      rw [hA', groundSpace_unitary_conj hUu]
-      refine Submodule.mem_map_of_mem ((mem_groundSpace_diagonal_iff _ _ _).mpr fun k hk ↦ ?_)
-      have hki : k ≠ i := fun h ↦ hk (by rw [h, hi])
-      simp [hki]
-    rw [hu] at hmem
-    exact Submodule.mem_span_singleton.mp hmem
-  have hVe (j : β) (hj : hB.eigenvalues j = b) :
-      ∃ c : ℂ, c • v = toEuclideanLin V (EuclideanSpace.single j 1) := by
-    have hmem : toEuclideanLin V (EuclideanSpace.single j 1) ∈ groundSpace B b := by
-      rw [hB', groundSpace_unitary_conj hVu]
-      refine Submodule.mem_map_of_mem ((mem_groundSpace_diagonal_iff _ _ _).mpr fun k hk ↦ ?_)
-      have hkj : k ≠ j := fun h ↦ hk (by rw [h, hj])
-      simp [hkj]
-    rw [hv] at hmem
-    exact Submodule.mem_span_singleton.mp hmem
   apply le_antisymm
-  · rw [hA.kronecker_add_eq_conj hB, groundSpace_unitary_conj (kronecker_mem_unitary hUu hVu),
-      Submodule.map_le_iff_le_comap]
-    intro y hy
-    rw [Submodule.mem_comap]
-    rw [← (EuclideanSpace.basisFun (α × β) ℂ).sum_repr y, map_sum]
-    refine Submodule.sum_mem _ fun p _ ↦ ?_
-    rw [map_smul]
-    by_cases hp : hA.eigenvalues p.1 + hB.eigenvalues p.2 = a + b
-    · refine Submodule.smul_mem _ _ ?_
-      have h1 := le_eigenvalues_of_isGapped hA hgA hΔa p.1
-      have h2 := le_eigenvalues_of_isGapped hB hgB hΔb p.2
-      obtain ⟨c, hc⟩ := hUe p.1 (by linarith)
-      obtain ⟨d, hd⟩ := hVe p.2 (by linarith)
-      have hsingle : (EuclideanSpace.basisFun (α × β) ℂ p : EuclideanSpace ℂ (α × β)) =
-          WithLp.toLp 2 fun q : α × β ↦ (EuclideanSpace.single p.1 (1 : ℂ) : α → ℂ) q.1 *
-            (EuclideanSpace.single p.2 (1 : ℂ) : β → ℂ) q.2 := by
-        apply WithLp.ofLp_injective 2
-        funext q
-        rw [EuclideanSpace.basisFun_apply]
-        by_cases h1 : q.1 = p.1 <;> by_cases h2 : q.2 = p.2 <;>
-          simp [PiLp.single_apply, h1, h2, Prod.ext_iff]
-      rw [hsingle]
-      refine Submodule.mem_span_singleton.mpr ⟨c * d, ?_⟩
-      apply WithLp.ofLp_injective 2
-      simp only [toLpLin_apply, WithLp.ofLp_toLp, WithLp.ofLp_smul, kronecker_mulVec_mul]
-      have hc' := congrArg WithLp.ofLp hc
-      have hd' := congrArg WithLp.ofLp hd
-      simp only [toLpLin_apply, WithLp.ofLp_toLp, WithLp.ofLp_smul] at hc' hd'
-      rw [← hc', ← hd']
-      funext q
-      simp only [Pi.smul_apply, smul_eq_mul]
-      ring
-    · have hy0 : (EuclideanSpace.basisFun (α × β) ℂ).repr y p = 0 := by
-        rw [EuclideanSpace.basisFun_repr]
-        exact (mem_groundSpace_diagonal_iff _ _ _).mp hy p (by exact_mod_cast hp)
-      rw [hy0, zero_smul]
-      exact Submodule.zero_mem _
+  · intro y hy
+    rw [mem_groundSpace_iff_mulVec] at hy
+    -- Both nonnegative summands annihilate `y`, so its columns and rows are ground vectors.
+    have hA0 := (hA.posSemidef_sub_smul_one_of_le_eigenvalues
+      (le_eigenvalues_of_isGapped hA hgA hΔa)).kronecker (PosSemidef.one (n := β))
+    have hB0 := (PosSemidef.one (n := α)).kronecker
+      (hB.posSemidef_sub_smul_one_of_le_eigenvalues (le_eigenvalues_of_isGapped hB hgB hΔb))
+    have hsum : ((A - (a : ℂ) • 1) ⊗ₖ (1 : Matrix β β ℂ) +
+        (1 : Matrix α α ℂ) ⊗ₖ (B - (b : ℂ) • 1)) *ᵥ WithLp.ofLp y = 0 := by
+      have h : (A - (a : ℂ) • 1) ⊗ₖ (1 : Matrix β β ℂ) + (1 : Matrix α α ℂ) ⊗ₖ (B - (b : ℂ) • 1) =
+          A ⊗ₖ (1 : Matrix β β ℂ) + (1 : Matrix α α ℂ) ⊗ₖ B - ((a + b : ℝ) : ℂ) • 1 := by
+        rw [sub_eq_add_neg A, sub_eq_add_neg B, add_kronecker, kronecker_add, ← neg_smul,
+          ← neg_smul, smul_kronecker, kronecker_smul, one_kronecker_one, Complex.ofReal_add]
+        module
+      rw [h, sub_mulVec, hy, smul_mulVec, one_mulVec, sub_self]
+    have hcol (j : β) : WithLp.toLp 2 (fun i ↦ y (i, j)) ∈ groundSpace A a := by
+      rw [mem_groundSpace_iff_mulVec, ← sub_eq_zero]
+      funext i
+      simpa [mulVec, dotProduct, Fintype.sum_prod_type, Matrix.one_apply, sub_mul,
+        Finset.sum_sub_distrib] using
+          congrFun (PosSemidef.mulVec_eq_zero_left hA0 hB0 _ hsum) (i, j)
+    have hrow (i : α) : WithLp.toLp 2 (fun j ↦ y (i, j)) ∈ groundSpace B b := by
+      rw [mem_groundSpace_iff_mulVec, ← sub_eq_zero]
+      funext j
+      rw [add_comm] at hsum
+      simpa [mulVec, dotProduct, Fintype.sum_prod_type, Matrix.one_apply, sub_mul,
+        Finset.sum_sub_distrib] using
+          congrFun (PosSemidef.mulVec_eq_zero_left hB0 hA0 _ hsum) (i, j)
+    simp only [hu, hv, Submodule.mem_span_singleton] at hcol hrow
+    choose c hc using hcol
+    choose d hd using hrow
+    have hc' (i : α) (j : β) : c j * u i = y (i, j) := congrArg (fun w ↦ w.ofLp i) (hc j)
+    have hd' (i : α) (j : β) : d i * v j = y (i, j) := congrArg (fun w ↦ w.ofLp j) (hd i)
+    rw [Submodule.mem_span_singleton]
+    by_cases hu0 : ∃ i, u i ≠ 0
+    · obtain ⟨i₀, hi₀⟩ := hu0
+      refine ⟨d i₀ / u i₀, WithLp.ofLp_injective 2 (funext fun p ↦ ?_)⟩
+      change d i₀ / u i₀ * (u p.1 * v p.2) = y (p.1, p.2)
+      rw [← hc', div_mul_eq_mul_div, div_eq_iff hi₀]
+      linear_combination u p.1 * (hd' i₀ p.2 - hc' i₀ p.2)
+    · push Not at hu0
+      exact ⟨0, WithLp.ofLp_injective 2 (funext fun p ↦ by
+        change 0 * _ = y (p.1, p.2)
+        rw [← hc', hu0, zero_mul, mul_zero])⟩
   · rw [Submodule.span_le, Set.singleton_subset_iff, SetLike.mem_coe, mem_groundSpace_iff_mulVec]
     have hAu := mulVec_eq_of_groundSpace_eq_span hu
     have hBv := mulVec_eq_of_groundSpace_eq_span hv
@@ -572,12 +552,11 @@ theorem exists_isGapped_factors_of_sum_place [Nonempty V]
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hψ
   have hc' : siteProduct u = c • WithLp.ofLp Ω := by
     simpa using (congrArg WithLp.ofLp hc).symm
-  have hΩ1 : star (WithLp.ofLp Ω) ⬝ᵥ WithLp.ofLp Ω = 1 := by
-    simpa only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] using
-      inner_self_eq_one_of_norm_eq_one (𝕜 := ℂ) hΩ
+  have hcn : ‖c‖ = 1 := by
+    rw [← mul_one ‖c‖, ← hΩ, ← norm_smul, hc]
+    exact (EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct hψ1).trans hΩ.symm
   have hcc : star c * c = 1 := by
-    rw [hc', star_smul, smul_dotProduct, dotProduct_smul, hΩ1] at hψ1
-    simpa [mul_comm] using hψ1
+    rw [Complex.star_def, Complex.conj_mul', hcn, Complex.ofReal_one, one_pow]
   -- Absorb the phase into one factor.
   obtain ⟨v₀⟩ := ‹Nonempty V›
   let ω : ∀ v, EuclideanSpace ℂ (RegionConfig X {v}) := Function.update u v₀ (star c • u v₀)
@@ -600,15 +579,7 @@ theorem exists_isGapped_factors_of_sum_place [Nonempty V]
     · subst hv
       rw [hω₀]
       refine ⟨?_, hgap v, ?_⟩
-      · rw [norm_smul, hu1, mul_one]
-        have h2 : ((Complex.normSq c : ℝ) : ℂ) = 1 := by
-          rw [← Complex.mul_conj, mul_comm]
-          exact hcc
-        have h3 : ‖c‖ ^ 2 = 1 := by
-          rw [← Complex.normSq_eq_norm_sq]
-          exact_mod_cast h2
-        rw [norm_star]
-        nlinarith only [h3, norm_nonneg c]
+      · rw [norm_smul, norm_star, hcn, hu1, one_mul]
       · rw [hsp, Submodule.span_singleton_smul_eq (IsUnit.mk0 _ hcne)]
     · rw [hω v hv]
       exact ⟨hu1 v, hgap v, hsp v⟩

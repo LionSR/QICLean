@@ -360,22 +360,25 @@ theorem localPartOp_coarsen_of_fiber : {X Y : P → Type} → [∀ p, Fintype (X
         (coarsenFiberEquiv f hf w (blockFiberEquiv f hf X))
   | _, _, _, _, .done X => (submatrix_one_equiv (blockFiberEquiv f hf X)).symm
   | X, Y, _, _, @PartyCircuit.gate _ _ _ _ _ _ D hY g => by
+    -- Away from the cell of the gate, only the identification of the systems remains.
+    have haway (hl : p ≠ g.left) (hr : p ≠ g.right) (hXY : blockSystem f Y b = blockSystem f X b)
+        (y : blockSystem f Y b) :
+        cast (addPair_of_ne g.distinct g.leftBasis g.rightBasis hl hr).symm
+          ((cast hXY y : blockSystem f X b) ⟨p, mem_blockPreimage_of_fiber f hf⟩) =
+            g.toAddPair p (y ⟨p, mem_blockPreimage_of_fiber f hf⟩) := by
+      have hpD : p ∉ D := by rw [g.cell_eq]; simp [hl, hr]
+      have hAB : (fun v : {v // v ∈ blockPreimage f {b}} ↦ Y v.val) = fun v ↦ X v.val :=
+        funext fun v ↦ hY v.val (by
+          rw [eq_of_mem_blockPreimage_of_fiber f hf v.property]
+          exact hpD)
+      rw [g.toAddPair_of_notMem hpD, cast_pi_apply hAB]
     by_cases h : f g.left = f g.right
     · rw [coarsenFiberEquiv_gate_of_eq f hf hY g _ h]
       refine localPartOp_transport (dite_eq_left h) _ _ _ ?_
       obtain ⟨hpl, hpr⟩ := ne_of_fiber_of_eq f hf g.distinct h
       have hb : b ≠ f g.left := fun e ↦ hpl ((hf g.left).mp e.symm).symm
-      have hpD : p ∉ D := by rw [g.cell_eq]; simp [hpl, hpr]
-      have hAB : (fun v : {v // v ∈ blockPreimage f {b}} ↦ Y v.val) = fun v ↦ X v.val :=
-        funext fun v ↦ hY v.val (by
-              rw [eq_of_mem_blockPreimage_of_fiber f hf v.property]
-              exact hpD)
       rw [localPartOp_localOp, PartyCircuit.localOpFamily_of_ne _ _ _ hb, localPartOp_gate]
-      refine toMatrix_eq_submatrix_of_apply fun y ↦ ?_
-      change cast (addPair_of_ne g.distinct g.leftBasis g.rightBasis hpl hpr).symm
-        ((cast _ y : blockSystem f X b) ⟨p, mem_blockPreimage_of_fiber f hf⟩) =
-          g.toAddPair p (y ⟨p, mem_blockPreimage_of_fiber f hf⟩)
-      rw [g.toAddPair_of_notMem hpD, cast_pi_apply hAB]
+      exact toMatrix_eq_submatrix_of_apply fun y ↦ haway hpl hpr _ y
     · rw [coarsenFiberEquiv_gate_of_ne f hf hY g _ h]
       refine localPartOp_transport (dite_eq_right h) _ _ _ ?_
       rw [localPartOp_gate, localPartOp_gate]
@@ -403,20 +406,12 @@ theorem localPartOp_coarsen_of_fiber : {X Y : P → Type} → [∀ p, Fintype (X
           exact congrArg _ (Prod.ext rfl (freshBlockEquiv_apply_snd_self
             (mem_blockPreimage_of_fiber f hf) (fun v hv hve ↦
               absurd (eq_of_mem_blockPreimage_of_fiber f hf hv) hve) g.rightEquiv y))
-        · have hpD : p ∉ D := by rw [g.cell_eq]; simp [hl, hr]
-          have hbl : b ≠ f g.left := fun e ↦ hl ((hf g.left).mp e.symm).symm
+        · have hbl : b ≠ f g.left := fun e ↦ hl ((hf g.left).mp e.symm).symm
           have hbr : b ≠ f g.right := fun e ↦ hr ((hf g.right).mp e.symm).symm
           have hbD : b ∉ D.image f := by rw [g.image_eq f]; simp [hbl, hbr]
-          have hAB : (fun v : {v // v ∈ blockPreimage f {b}} ↦ Y v.val) = fun v ↦ X v.val :=
-            funext fun v ↦ hY v.val (by
-              rw [eq_of_mem_blockPreimage_of_fiber f hf v.property]
-              exact hpD)
           refine (addPairFiberEquiv_apply_of_ne f hf g.distinct h _ _ _ hbl hbr hl hr _).trans ?_
           erw [hO hbD y, cast_cast, cast_eq]
-          change cast (addPair_of_ne g.distinct g.leftBasis g.rightBasis hl hr).symm
-            ((cast _ y : blockSystem f X b) ⟨p, mem_blockPreimage_of_fiber f hf⟩) =
-              g.toAddPair p (y ⟨p, mem_blockPreimage_of_fiber f hf⟩)
-          rw [g.toAddPair_of_notMem hpD, cast_pi_apply hAB]
+          exact haway hl hr _ y
   | _, _, _, _, @PartyCircuit.localOp _ _ _ _ _ _ q hY A =>
     partyOp_coarsen_of_fiber f (PartyCircuit.localOp q hY A) (by trivial) hf
   | _, _, _, _, @PartyCircuit.localOps _ _ _ _ _ _ A =>

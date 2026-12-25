@@ -212,6 +212,7 @@ theorem exists_norm_propagator_sub_regionExpectation_le_pow (Kg : ℝ) (kg q : �
             regionExpectation (graphNeighborhood G S l) ((U t)ᴴ * A * U t)‖ ≤
           ‖A‖ * S.card * (C / ((l : ℝ) + 1) ^ q) := by
   obtain ⟨N, C, -, hC, hF⟩ := exists_isDecayFunction_stretchedDecayFunction.{uV} |Kg| (kg + q)
+  push_cast at hF
   refine ⟨8 * |Kg| * |b| * Real.exp (2 * b * C) + 1, by positivity, ?_⟩
   intro V _ _ X _ _ κ _ T G hG Φ β hb0 hHerm hcont hβ hb U hU0 hU S A hA l t ht
   have hG' (x : V) (d : ℕ) : ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
@@ -234,7 +235,8 @@ theorem exists_norm_propagator_sub_regionExpectation_le_pow (Kg : ℝ) (kg q : �
             | coe d =>
               have hl' : (l : ℝ) ≤ d := by exact_mod_cast hl
               rw [stretchedDecayFunction_natCast, stretchedDecayFunction_natCast, add_right_comm,
-                pow_add _ (kg + 2) q, one_div_mul_eq_div, div_div]
+                Real.rpow_add (by positivity) _ (q : ℝ), Real.rpow_natCast, one_div_mul_eq_div,
+                div_div]
               gcongr
       _ = 1 / ((l : ℝ) + 1) ^ q * ∑ x ∈ S, ∑ y ∈ (graphNeighborhood G S l)ᶜ,
           stretchedDecayFunction 0 1 (kg + 2) (G.edist x y) := by simp only [Finset.mul_sum]

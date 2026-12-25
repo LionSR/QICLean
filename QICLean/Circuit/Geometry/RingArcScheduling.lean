@@ -158,59 +158,24 @@ private theorem exists_buckets_of_sorted_notMem_zero {ι : Type*} (a : ι → Fi
       · simp_all; omega
       · exact hi
     obtain ⟨B, hB_disj, hB_perm⟩ := ih h0_rest hcov_rest hsorted.2
-    classical
-    let bad : Finset (Fin k) :=
-      Finset.univ.filter fun c ↦ ∃ g' ∈ B c, ¬ Disjoint (ringArc (a g) (sep g))
-        (ringArc (a g') (sep g'))
-    have hbad_le : ∀ c ∈ bad,
-        1 ≤ ((B c).filter fun g' ↦ decide (a g ∈ ringArc (a g') (sep g'))).length := by
-      intro c hc
-      obtain ⟨g', hg'B, hov⟩ := (Finset.mem_filter.mp hc).2
-      have hg'rest : g' ∈ rest :=
-        hB_perm.subset (List.mem_flatMap.mpr ⟨c, List.mem_finRange c, hg'B⟩)
-      have hmem : a g ∈ ringArc (a g') (sep g') :=
-        start_mem_of_not_disjoint_ringArc h0_g (h0_rest g' hg'rest) (hsorted.1 g' hg'rest) hov
-      have hne : ((B c).filter fun g' ↦ decide (a g ∈ ringArc (a g') (sep g'))) ≠ [] := by
-        intro hemp
-        have : g' ∈ (B c).filter fun g' ↦ decide (a g ∈ ringArc (a g') (sep g')) :=
-          List.mem_filter.mpr ⟨hg'B, decide_eq_true hmem⟩
-        rw [hemp] at this
-        simp at this
-      exact List.length_pos_iff.mpr hne
-    have hcard_lt : bad.card < Fintype.card (Fin k) := by
+    -- If every bucket met the arc of `g`, the site `a g` would lie in `k + 1` arcs.
+    obtain ⟨c₀, hdisj_c₀⟩ : ∃ c₀ : Fin k,
+        ∀ g' ∈ B c₀, Disjoint (ringArc (a g) (sep g)) (ringArc (a g') (sep g')) := by
+      by_contra! hall
       have hcov_ag := hcov (a g)
       rw [List.filter_cons, decide_eq_true (start_mem_ringArc (a g) (sep g)), ite_eq_left rfl,
-        List.length_cons] at hcov_ag
-      have hperm_len :
-          (((List.finRange k).flatMap B).filter
-            fun g' ↦ decide (a g ∈ ringArc (a g') (sep g'))).length =
-          (rest.filter fun g' ↦ decide (a g ∈ ringArc (a g') (sep g'))).length :=
-        (hB_perm.filter _).length_eq
-      have hsum_le : bad.card ≤
-          ∑ c : Fin k, ((B c).filter fun g' ↦ decide (a g ∈ ringArc (a g') (sep g'))).length := by
-        calc bad.card = ∑ _c ∈ bad, 1 := by simp
-          _ ≤ ∑ c ∈ bad, ((B c).filter fun g' ↦ decide (a g ∈ ringArc (a g') (sep g'))).length :=
-            Finset.sum_le_sum hbad_le
-          _ ≤ ∑ c : Fin k, ((B c).filter fun g' ↦ decide (a g ∈ ringArc (a g') (sep g'))).length :=
-            Finset.sum_le_univ_sum_of_nonneg fun _ ↦ Nat.zero_le _
-      have hlen_eq :
-          ∑ c : Fin k, ((B c).filter fun g' ↦ decide (a g ∈ ringArc (a g') (sep g'))).length =
-          (((List.finRange k).flatMap B).filter
-            fun g' ↦ decide (a g ∈ ringArc (a g') (sep g'))).length := by
-        rw [List.filter_flatMap, List.length_flatMap, ← Fin.sum_univ_def]
-      rw [Fintype.card_fin]
+        List.length_cons, ← (hB_perm.filter _).length_eq, List.filter_flatMap,
+        List.length_flatMap, ← Fin.sum_univ_def] at hcov_ag
+      have hsum : ∑ _c : Fin k, 1 ≤
+          ∑ c : Fin k, ((B c).filter fun g' ↦ decide (a g ∈ ringArc (a g') (sep g'))).length :=
+        Finset.sum_le_sum fun c _ ↦ by
+          obtain ⟨g', hg', hov⟩ := hall c
+          have hrest : g' ∈ rest :=
+            hB_perm.subset (List.mem_flatMap.mpr ⟨c, List.mem_finRange c, hg'⟩)
+          exact List.length_pos_of_mem (List.mem_filter.mpr ⟨hg', decide_eq_true
+            (start_mem_of_not_disjoint_ringArc h0_g (h0_rest g' hrest) (hsorted.1 g' hrest) hov)⟩)
+      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one] at hsum
       omega
-    have hne_univ : bad ≠ Finset.univ := fun heq ↦ by
-      rw [heq, Finset.card_univ] at hcard_lt
-      exact lt_irrefl _ hcard_lt
-    obtain ⟨c₀, hc₀⟩ : ∃ c₀ : Fin k, c₀ ∉ bad := by
-      by_contra hall
-      push Not at hall
-      exact hne_univ (Finset.eq_univ_iff_forall.mpr hall)
-    have hdisj_c₀ : ∀ g' ∈ B c₀, Disjoint (ringArc (a g) (sep g)) (ringArc (a g') (sep g')) := by
-      intro g' hg'
-      by_contra hov
-      exact hc₀ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, g', hg', hov⟩)
     refine ⟨Function.update B c₀ (g :: B c₀), fun c ↦ ?_, ?_⟩
     · by_cases hcc : c = c₀
       · subst hcc

@@ -215,14 +215,16 @@ theorem exists_hasRapidDecay_regionTransport (d : ℕ) {c α : ℝ} (hc : 0 < c)
   have hE64' := hE0 (L / 64)
   have hQ : ‖regionCharge q (halfTorus j)‖ ≤ P L * |m| :=
     (norm_regionCharge_le (fun v ↦ (hm v).trans (le_abs_self m)) _).trans (by gcongr; exact hcard _)
+  have hb' : HasDecayBound (torusGraph d L) T (fun k ↦ ‖Ψ.term k‖)
+      (stretchedDecayFunction c α ((d + 2 : ℕ) : ℝ)) b := by exact_mod_cast hb
   -- the exceptional terms
   set N : Finset κ := {k | ∃ x ∈ T k, ∃ y ∈ T k, ((L / 64 : ℕ) : ℕ∞) ≤ (torusGraph d L).edist x y}
     with hN
   have hNsum : ∑ k ∈ N, ‖Ψ.term k‖ ≤ P L ^ 2 * |b₁| * E (L / 64) :=
-    (hb.sum_norm_term_of_lt_edist_le hc.le hα.le hb0 fun k hk ↦ (Finset.mem_filter.mp hk).2).trans
+    (hb'.sum_norm_term_of_lt_edist_le hc.le hα.le hb0 fun k hk ↦ (Finset.mem_filter.mp hk).2).trans
       (by gcongr)
   have hsum : ∑ k, ‖Ψ.term k‖ ≤ P L * |b₁| :=
-    (hb.sum_norm_term_le hc.le hb0 hTne).trans (by gcongr)
+    (hb'.sum_norm_term_le hc.le hb0 hTne).trans (by gcongr)
   have hdiam (k : κ) (hk : k ∉ N) : ∀ x ∈ T k, ∀ y ∈ T k,
       (torusGraph d L).edist x y ≤ (L / 64 : ℕ) := fun x hx y hy ↦ by
     by_contra h

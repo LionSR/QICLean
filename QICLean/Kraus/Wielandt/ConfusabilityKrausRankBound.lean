@@ -7,7 +7,7 @@ module
 
 public import QICLean.Kraus.Wielandt.ConfusabilitySpan
 public import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
-import QICLean.Kraus.Wielandt.ConfusabilityMultiShotBound
+import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional

@@ -14,23 +14,21 @@ For an original circuit with `M` nonprivate gates, the gate budget `δ = ε / (8
 (`sourceGateBudget`, with `M` replaced by `1` when there is no gate) makes the physical density
 of the source-only replacement differ from that of the circuit by at most `ε / 2` in trace norm
 (`traceNorm_sourceOnly_density_sub_le_half`), for every input of norm at most one,
-in particular for a product of unit vectors of the parties (the source's input, lines 137–139),
-and for the regional readout of one physical register of dimension `d p` at every party
-(`regionalReadout`).
+in particular for a product of unit vectors of the parties (the source's input, lines 137–139).
+The readout of one physical register of dimension `d p` at every party is `physicalReadout`.
 
 ## Main definitions
 
 * `QuantumCircuit.Party.sourceGateBudget`.
-* `QuantumCircuit.Party.physicalSystem`, `physicalReadout`, `regionalReadoutEquiv`,
-  `regionalReadout` — one physical register `Fin (d p)` in front of a private register `V p` at
-  every party, read on the whole system or on a region.
+* `QuantumCircuit.Party.physicalSystem`, `physicalReadout` — one physical register
+  `Fin (d p)` in front of a private register `V p` at every party, and its readout.
 
 ## Main results
 
 * `QuantumCircuit.Party.sourceGateBudget_pos`, `sourceGateBudget_spec`,
   `sourceGateBudget_eq_of_pos`.
 * `QuantumCircuit.Party.OriginalCircuit.traceNorm_sourceOnly_density_sub_le` and its
-  forms `_half`, `_half_of_count_le`, `_wholeParty_…`, `_regional_…`.
+  forms `_half`, `_half_of_count_le`, `_wholeParty_…`.
 
 ## References
 
@@ -80,7 +78,7 @@ theorem sourceGateBudget_eq_of_pos (ε : ℝ) {M : ℕ} (hM : 0 < M) :
 
 variable {P : Type} [Fintype P] [DecidableEq P]
 
-/-! ### Physical registers and regional readouts -/
+/-! ### Physical registers and their readout -/
 
 section Readout
 
@@ -90,14 +88,6 @@ omit [Fintype P] [DecidableEq P] [∀ p, Fintype (V p)] [∀ p, DecidableEq (V p
 /-- One physical register of dimension `d p` in front of the private register `V p` at every party.
 Source: `04-compression.tex`, lines 148–150. -/
 abbrev physicalSystem : P → Type := fun p ↦ Fin (d p) × V p
-
-/-- The coordinates of the physical system, regrouped into the physical configuration of the region
-`A`, and the physical configuration outside `A` with the private registers. -/
-def regionalReadoutEquiv (A : Finset P) :
-    Config (physicalSystem d V) ≃
-      RegionConfig (fun p ↦ Fin (d p)) A × (ComplConfig (fun p ↦ Fin (d p)) A × Config V) :=
-  (Equiv.arrowProdEquivProdArrow P _ _).trans
-    (((cutEquiv (fun p ↦ Fin (d p)) A).prodCongr (Equiv.refl _)).trans (Equiv.prodAssoc _ _ _))
 
 /-- The whole readout: the coordinates of the physical system read as a physical configuration and a
 configuration of the private registers, the second being the discarded factor. Source:
@@ -117,27 +107,6 @@ theorem toEuclideanLin_physicalReadout_apply
     Matrix.toEuclideanLin (physicalReadout d V) x (s, i) =
       x ((Equiv.arrowProdEquivProdArrow P (fun p ↦ Fin (d p)) V).symm (s, i)) := by
   simp [physicalReadout, Matrix.ofLp_toLpLin, mulVec, dotProduct, PEquiv.toMatrix_apply]
-
-/-- The regional readout: the coordinates read along `regionalReadoutEquiv`, the exterior physical
-coordinates and the private registers grouped into the discarded factor. Source:
-`04-compression.tex`, lines 148–150, 223–227 and 357–363. -/
-def regionalReadout (A : Finset P) :
-    Matrix (RegionConfig (fun p ↦ Fin (d p)) A × (ComplConfig (fun p ↦ Fin (d p)) A × Config V))
-      (Config (physicalSystem d V)) ℂ :=
-  (regionalReadoutEquiv d V A).symm.toPEquiv.toMatrix
-
-/-- The regional readout is a contraction. -/
-theorem norm_regionalReadout_le_one (A : Finset P) : ‖regionalReadout d V A‖ ≤ 1 :=
-  l2_opNorm_toMatrix_toPEquiv_le _
-
-/-- The regional coordinates split the configuration of every party. -/
-theorem toEuclideanLin_regionalReadout_apply (A : Finset P)
-    (x : EuclideanSpace ℂ (Config (physicalSystem d V)))
-    (s : RegionConfig (fun p ↦ Fin (d p)) A) (t : ComplConfig (fun p ↦ Fin (d p)) A)
-    (i : Config V) :
-    Matrix.toEuclideanLin (regionalReadout d V A) x (s, t, i) =
-      x ((regionalReadoutEquiv d V A).symm (s, t, i)) := by
-  simp [regionalReadout, Matrix.ofLp_toLpLin, mulVec, dotProduct, PEquiv.toMatrix_apply]
 
 omit [Fintype P] in
 /-- The physical configurations of a region. Source: `04-compression.tex`, lines 148–150. -/

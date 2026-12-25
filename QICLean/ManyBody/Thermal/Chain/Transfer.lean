@@ -211,6 +211,50 @@ theorem norm_conj_sub_regionExpectation_le {N : ℕ} {C U W G G' : Matrix (Confi
       (isHermitian_mul_mul_conjTranspose W hG'h))
   rwa [mul_sub, sub_mul, regionExpectation_sub] at h
 
+/-- **The transfer across a cut.** Let `e^{-H_{[k,∞)}/2} = B E U` with `B = e^{-H_{[k,m)}/2}` and
+`E = e^{-H_{[m,∞)}/2}`, and let `Q` be supported on the positions in `[k, m)`. The partial trace of
+`Q B (U G Uᴴ) (Q B)ᴴ` onto the positions from `m` on has the same pairing with the operators `C`
+there as `G` with `Qᴴ Q C`. The normalized trace of `Q B (Q B)ᴴ` is controlled by the mass of
+`Qᴴ Q`. -/
+theorem trace_transfer_cut (hkm : k ≤ m) {Q U : Matrix (Config X) (Config X) ℂ}
+    (hQ : Q ∈ supportedOperators X (betweenRegion pos k m))
+    (hU : halfExp (Φ.fromHam pos k) =
+      halfExp (Φ.betweenHam pos k m) * halfExp (Φ.fromHam pos m) * U) :
+    (∀ G, ∀ C ∈ supportedOperators X (fromRegion pos m),
+      (halfExp (Φ.fromHam pos m) * regionExpectation (fromRegion pos m)
+        (Q * halfExp (Φ.betweenHam pos k m) * (U * G * Uᴴ) *
+          (Q * halfExp (Φ.betweenHam pos k m))ᴴ) * halfExp (Φ.fromHam pos m) * C).trace =
+        (halfExp (Φ.fromHam pos k) * G * halfExp (Φ.fromHam pos k) * (Qᴴ * Q * C)).trace) ∧
+      normTr (Q * halfExp (Φ.betweenHam pos k m) * (Q * halfExp (Φ.betweenHam pos k m))ᴴ) ≤
+        cutBound J ^ 2 * (Φ.mass pos k (Qᴴ * Q) / Φ.mass pos m 1) := by
+  have hEm := conjTranspose_halfExp (isHermitian_fromHam (pos := pos) hΦ m)
+  have hEk := conjTranspose_halfExp (isHermitian_fromHam (pos := pos) hΦ k)
+  have hc := commute_halfExp_between_from (Φ := Φ) (pos := pos) (k := k) (m := m)
+  have hE : halfExp (Φ.fromHam pos m) ∈ supportedOperators X (fromRegion pos m) :=
+    halfExp_mem (fromHam_mem _)
+  have hd := disjoint_betweenRegion_fromRegion pos k m
+  refine ⟨fun G C hC ↦ ?_, ?_⟩
+  · set B := halfExp (Φ.betweenHam pos k m)
+    set E := halfExp (Φ.fromHam pos m)
+    set F := halfExp (Φ.fromHam pos k)
+    have hF : E * (Q * B) * U = Q * F := by
+      rw [hU, hc.eq, ← mul_assoc E Q, ← (commute_of_mem_supportedOperators_of_disjoint hQ hE hd).eq]
+      simp only [mul_assoc]
+    have h : E * regionExpectation (fromRegion pos m) (Q * B * (U * G * Uᴴ) * (Q * B)ᴴ) * E =
+        regionExpectation (fromRegion pos m) (Q * F * G * (Q * F)ᴴ) := by
+      rw [← regionExpectation_mul_mul hE hE, ← hF, conjTranspose_mul (E * (Q * B)),
+        conjTranspose_mul E, hEm]
+      simp only [mul_assoc]
+    rw [h, trace_regionExpectation_mul _ hC, conjTranspose_mul, hEk,
+      show Q * F * G * (F * Qᴴ) * C = Q * (F * G * F * (Qᴴ * C)) by simp only [mul_assoc],
+      trace_mul_comm Q, mul_assoc (F * G * F), mul_assoc Qᴴ C,
+      ← (commute_of_mem_supportedOperators_of_disjoint hQ hC hd).eq, ← mul_assoc Qᴴ]
+  · have h := (mass_cut_le hΦ hS hJ hkm (star_mul_self_nonneg Q) (mul_mem (star_mem hQ) hQ)).1
+    rw [normTr_mul_comm, conjTranspose_mul,
+      conjTranspose_halfExp (isHermitian_betweenHam (pos := pos) hΦ k m), ← mul_div_assoc]
+    refine (le_div_iff₀ (mass_one_pos hΦ)).2 ?_
+    simpa only [star_eq_conjTranspose, mul_assoc] using h
+
 /-- **One step of the transfer map.** For `m = k + ℓ` there is a map `T` from the operators on the
 positions from `k` on to those from `m` on that preserves the pairing with every operator from `m`
 on. It improves the regularity of an operator up to an additive constant, and the image of a regular
@@ -238,52 +282,26 @@ theorem exists_transfer (hD : ∀ j, ∏ v with pos v = j, Fintype.card (X v) �
   have hJ0 : 0 ≤ J := (sum_nonneg fun _ _ ↦ norm_nonneg _).trans (hJ 0)
   have hu1 := one_le_cutBound hJ0
   have hBh := conjTranspose_halfExp (isHermitian_betweenHam (pos := pos) hΦ k (k + ℓ))
-  have hEm := conjTranspose_halfExp (isHermitian_fromHam (pos := pos) hΦ (k + ℓ))
-  have hEk := conjTranspose_halfExp (isHermitian_fromHam (pos := pos) hΦ k)
-  have hc := commute_halfExp_between_from (Φ := Φ) (pos := pos) (k := k) (m := k + ℓ)
-  have hcut (P : Matrix (Config X) (Config X) ℂ) (hP : 0 ≤ P)
-    (hPm : P ∈ supportedOperators X (betweenRegion pos k (k + ℓ))) :=
-    mass_cut_le hΦ hS hJ (Nat.le_add_right k ℓ) hP hPm
   have hBm : halfExp (Φ.betweenHam pos k (k + ℓ)) ∈
     supportedOperators X (betweenRegion pos k (k + ℓ)) := halfExp_mem (betweenHam_mem _ _)
-  have hEmem : halfExp (Φ.fromHam pos (k + ℓ)) ∈ supportedOperators X (fromRegion pos (k + ℓ)) :=
-    halfExp_mem (fromHam_mem _)
   have hd : Disjoint (betweenRegion pos k (k + ℓ)) (fromRegion pos (k + ℓ)) :=
     disjoint_betweenRegion_fromRegion _ _ _
   have hwk := mass_one_pos (Φ := Φ) (pos := pos) (k := k) hΦ
   have hwm := mass_one_pos (Φ := Φ) (pos := pos) (k := k + ℓ) hΦ
   have hκ := cutTail_nonneg (J := J) hJ0
   have hC0 (n : ℕ) := windowBound_nonneg J D n
+  obtain ⟨hpair, hb⟩ := trace_transfer_cut hΦ hS hJ (Nat.le_add_right k ℓ) (one_mem _) hE
+  simp only [one_mul, conjTranspose_one] at hpair hb
   set B := halfExp (Φ.betweenHam pos k (k + ℓ))
-  set E := halfExp (Φ.fromHam pos (k + ℓ))
-  set F := halfExp (Φ.fromHam pos k)
   set u := cutBound J
   set R := fromRegion pos (k + ℓ)
   let T : Matrix (Config X) (Config X) ℂ → Matrix (Config X) (Config X) ℂ :=
     fun G ↦ regionExpectation R (B * (U * G * Uᴴ) * Bᴴ)
-  have hF : F = E * B * U := by rw [hE, hc.eq]
-  have hF' : F = Uᴴ * Bᴴ * E := by
-    rw [← hEk, hF, conjTranspose_mul, conjTranspose_mul, hEm, mul_assoc]
-  have hpair (G C : Matrix (Config X) (Config X) ℂ) (hC : C ∈ supportedOperators X R) :
-      (E * T G * E * C).trace = (F * G * F * C).trace := by
-    have h : E * T G * E = regionExpectation R (F * G * F) := by
-      rw [← regionExpectation_mul_mul hEmem hEmem]
-      congr 1
-      nth_rewrite 1 [hF]
-      rw [hF']
-      simp only [mul_assoc]
-    rw [h, trace_regionExpectation_mul _ hC]
   have hmass (G : Matrix (Config X) (Config X) ℂ) :
       Φ.mass pos (k + ℓ) (T G) = Φ.mass pos k G := by
     have h := hpair G 1 (one_mem _)
     rw [mul_one, mul_one] at h
     rw [mass, normTr, h, mass, normTr]
-  -- the normalized trace of `B Bᴴ`
-  have hb : normTr (B * Bᴴ) ≤ u ^ 2 * (Φ.mass pos k 1 / Φ.mass pos (k + ℓ) 1) := by
-    have h := (hcut 1 zero_le_one (one_mem _)).1
-    rw [mul_one] at h
-    rw [hBh, ← mul_div_assoc]
-    exact (le_div_iff₀ hwm).2 h
   have hmap (Y : Matrix (Config X) (Config X) ℂ) (hY : Y.IsHermitian) :
       ‖regionExpectation R (B * Y * Bᴴ)‖ ≤
         ‖Y‖ * (u ^ 2 * (Φ.mass pos k 1 / Φ.mass pos (k + ℓ) 1)) := by
@@ -372,7 +390,8 @@ theorem exists_transfer (hD : ∀ j, ∏ v with pos v = j, Fintype.card (X v) �
       linarith
     have hlow3 : (u ^ 4)⁻¹ * (1 - K * θ ^ n) * (g / w') ≤
         (u ^ 2)⁻¹ * normTr (B * G' * Bᴴ) := by
-      have h3 := hmG'.trans (hcut G' hG' hGm').2
+      have h3 := hmG'.trans
+        (mass_cut_le hΦ hS hJ (Nat.le_add_right k ℓ) hG' hGm').2
       rw [hBh]
       rw [show (u ^ 4)⁻¹ * (1 - K * θ ^ n) * (g / w') =
         (u ^ 2)⁻¹ * ((1 - K * θ ^ n) * g / (u ^ 2 * w')) by field_simp]

@@ -234,13 +234,8 @@ private theorem bellState_approx_bound_of_circuit {N W B d R : ℕ} [NeZero B] [
     basisInclusion embA *ᵥ Pi.single (0 : Config (Qudits (Fin N) d)) (1 : ℂ)
   let φ' : Config (Qudits (Fin N × Fin W) d) → ℂ := basisInclusion embB *ᵥ bellState N B hN
   have hψ₀ : ‖(WithLp.toLp 2 (Pi.single (0 : Config (Qudits (Fin N) d)) (1 : ℂ)) :
-      EuclideanSpace ℂ (Config (Qudits (Fin N) d)))‖ = 1 := by
-    have hsq : ‖(WithLp.toLp 2 (Pi.single (0 : Config (Qudits (Fin N) d)) (1 : ℂ)) :
-        EuclideanSpace ℂ (Config (Qudits (Fin N) d)))‖ ^ 2 = 1 := by
-      rw [EuclideanSpace.norm_sq_eq, Finset.sum_eq_single (0 : Config (Qudits (Fin N) d))] <;>
-        simp [Pi.single_apply]
-    nlinarith [norm_nonneg (WithLp.toLp 2 (Pi.single (0 : Config (Qudits (Fin N) d)) (1 : ℂ)) :
-      EuclideanSpace ℂ (Config (Qudits (Fin N) d)))]
+      EuclideanSpace ℂ (Config (Qudits (Fin N) d)))‖ = 1 :=
+    (PiLp.norm_single _ _ _ _).trans norm_one
   have hψ'_norm : ‖(WithLp.toLp 2 ψ' : EuclideanSpace ℂ _)‖ = 1 :=
     (Matrix.norm_toLp_mulVec_of_isometry (basisInclusion embA) (basisInclusion_isIsometry embA)
       (WithLp.toLp 2 (Pi.single (0 : Config (Qudits (Fin N) d)) (1 : ℂ)))).trans hψ₀
@@ -257,19 +252,14 @@ private theorem bellState_approx_bound_of_circuit {N W B d R : ℕ} [NeZero B] [
   have hsum_norm : ∑ p : c.Index,
       ‖(WithLp.toLp 2 (c.kraus KrausGate.ev p *ᵥ ψ') :
         EuclideanSpace ℂ (Config (Qudits (Fin N × Fin W) d)))‖ ^ 2 = 1 := by
-    have htr1 : ρ_out.trace = 1 := by
-      have htp := c.trace_map KrausGate.ev hcTP (vecMulVec ψ' (star ψ'))
-      rw [trace_vecMulVec_self_star (WithLp.toLp 2 ψ'), hψ'_norm, Complex.ofReal_one,
-        one_pow] at htp
-      exact htp
-    have htr2 : ρ_out.trace =
-        ((∑ p : c.Index, ‖(WithLp.toLp 2 (c.kraus KrausGate.ev p *ᵥ ψ') :
-          EuclideanSpace ℂ (Config (Qudits (Fin N × Fin W) d)))‖ ^ 2 : ℝ) : ℂ) := by
-      rw [hρ_sum, Matrix.trace_sum, Complex.ofReal_sum]
-      exact Finset.sum_congr rfl fun p _ ↦
-        (trace_vecMulVec_self_star (WithLp.toLp 2 _)).trans (Complex.ofReal_pow _ _).symm
-    have hre := congrArg Complex.re (htr2.symm.trans htr1)
-    simpa only [Complex.ofReal_re, Complex.one_re] using hre
+    have htp := c.trace_map KrausGate.ev hcTP (vecMulVec ψ' (star ψ'))
+    change ρ_out.trace = _ at htp
+    rw [trace_vecMulVec_self_star (WithLp.toLp 2 ψ'), hψ'_norm, hρ_sum, Matrix.trace_sum] at htp
+    apply Complex.ofReal_injective
+    rw [Complex.ofReal_sum]
+    exact ((Finset.sum_congr rfl fun p _ ↦
+      (Complex.ofReal_pow _ _).trans (trace_vecMulVec_self_star (WithLp.toLp 2 _)).symm).trans
+        htp).trans (by simp)
   let F : ℝ := ∑ p : c.Index,
     ‖@inner ℂ _ _ (WithLp.toLp 2 φ' : EuclideanSpace ℂ (Config (Qudits (Fin N × Fin W) d)))
       (WithLp.toLp 2 (c.kraus KrausGate.ev p *ᵥ ψ'))‖ ^ 2
@@ -285,13 +275,9 @@ private theorem bellState_approx_bound_of_circuit {N W B d R : ℕ} [NeZero B] [
   have hdiff : ((ρ_out - σ) * σ).trace = ((F - 1 : ℝ) : ℂ) := by
     rw [Matrix.sub_mul, Matrix.trace_sub, htr_out, htr_σ, Complex.ofReal_sub, Complex.ofReal_one]
   have habs : |F - 1| ≤ ε := by
-    calc
-      |F - 1| = ‖((F - 1 : ℝ) : ℂ)‖ := by rw [Complex.norm_real, Real.norm_eq_abs]
-      _ = ‖((ρ_out - σ) * σ).trace‖ := by rw [hdiff]
-      _ ≤ ‖σ‖ * traceNorm (ρ_out - σ) :=
-          norm_trace_mul_le_l2_opNorm_mul_traceNorm (ρ_out - σ) σ
-      _ ≤ 1 * ε := mul_le_mul hσ_proj.norm_le herr' (traceNorm_nonneg _) zero_le_one
-      _ = ε := one_mul ε
+    rw [← Real.norm_eq_abs, ← Complex.norm_real, ← hdiff]
+    exact (norm_trace_mul_le_l2_opNorm_mul_traceNorm (ρ_out - σ) σ).trans
+      ((mul_le_of_le_one_left (traceNorm_nonneg _) hσ_proj.norm_le).trans herr')
   have hF_le : F ≤ (R : ℝ) / (B : ℝ) := by
     calc
       F ≤ ∑ p : c.Index, ((R : ℝ) / (B : ℝ)) *

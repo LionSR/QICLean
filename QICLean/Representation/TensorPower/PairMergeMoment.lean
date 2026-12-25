@@ -9,6 +9,7 @@ public import Mathlib.Logic.Equiv.Fin.Basic
 public import QICLean.Representation.Permutation.LabelProjectors
 import QICLean.Representation.TensorPower.MergeMoment
 import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
 # Merge moments on paired copy spaces
@@ -193,12 +194,6 @@ private lemma trace_submatrix {X Y : Type*} [Fintype X] [Fintype Y]
     (e : X ≃ Y) (M : Matrix Y Y ℂ) : (M.submatrix e e).trace = M.trace := by
   exact Fintype.sum_equiv e _ _ (fun _ => rfl)
 
-private lemma commute_submatrix {X Y : Type*} [Fintype X] [Fintype Y]
-    (e : X ≃ Y) {M N : Matrix Y Y ℂ} (h : Commute M N) :
-    Commute (M.submatrix e e) (N.submatrix e e) := by
-  change M.submatrix e e * N.submatrix e e = N.submatrix e e * M.submatrix e e
-  simp only [submatrix_mul_equiv, h.eq]
-
 private lemma card_pairFamily [Fintype Q] [Fintype C] :
     Fintype.card ((i : Fin 2) → pairFamily Q C i) = Fintype.card Q * Fintype.card C := by
   simpa using Fintype.card_congr ((piFinTwoEquiv (pairFamily Q C)).trans
@@ -226,12 +221,12 @@ theorem pair_merge_moment_le
   have hρQ' : ∀ σ, Commute (permOp (subsystemPerm m (pairFamily Q C) {0}) σ)
       (ρ.submatrix e e) := by
     intro σ
-    have h := commute_submatrix e (hρQ σ)
+    have h := Commute.submatrix_equiv (hρQ σ) e
     rwa [permOp_submatrix e _ _ (pairConfig_left Q C m)] at h
   have hρC' : ∀ σ, Commute (permOp (subsystemPerm m (pairFamily Q C) {0}ᶜ) σ)
       (ρ.submatrix e e) := by
     intro σ
-    have h := commute_submatrix e (hρC σ)
+    have h := Commute.submatrix_equiv (hρC σ) e
     rwa [permOp_submatrix e _ _ (pairConfig_right Q C m)] at h
   have h := merge_moment_le (ι := pairFamily Q C) (k := m) {0} (hρ.submatrix e)
     (by rw [trace_submatrix e, htr]) hρQ' hρC' hb

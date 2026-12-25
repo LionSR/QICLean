@@ -376,15 +376,9 @@ theorem replicaMetric_conj_siteOp_mul {t : ℝ} (ht : 0 ≤ t) (m : ℕ) {P Y : 
   have hRP : markedRatio (fun v => Fin (n v)) t m P = WP * VP⁻¹ := rfl
   have hRY : markedRatio (fun v => Fin (n v)) t m Y = WY * VY⁻¹ := rfl
   have hRPi : (markedRatio (fun v => Fin (n v)) t m P)⁻¹ = VP * WP⁻¹ := by
-    refine Matrix.inv_eq_left_inv ?_
-    rw [hRP]
-    calc VP * WP⁻¹ * (WP * VP⁻¹) = VP * (WP⁻¹ * WP) * VP⁻¹ := by simp only [mul_assoc]
-      _ = 1 := by rw [hWP1, mul_one, hVP2]
+    rw [hRP, Matrix.mul_inv_rev, Matrix.inv_eq_left_inv hVP2]
   have hRYi : (markedRatio (fun v => Fin (n v)) t m Y)⁻¹ = VY * WY⁻¹ := by
-    refine Matrix.inv_eq_left_inv ?_
-    rw [hRY]
-    calc VY * WY⁻¹ * (WY * VY⁻¹) = VY * (WY⁻¹ * WY) * VY⁻¹ := by simp only [mul_assoc]
-      _ = 1 := by rw [hWY1, mul_one, hVY1]
+    rw [hRY, Matrix.mul_inv_rev, Matrix.inv_eq_left_inv hVY1]
   have eP : markedRatio (fun v => Fin (n v)) t m P * a' *
       (markedRatio (fun v => Fin (n v)) t m P)⁻¹ = WP * a' * WP⁻¹ := by
     rw [hRPi, hRP]
@@ -559,9 +553,6 @@ theorem exists_norm_markedSimilarity_mulVec_le {t : ℝ} (ht0 : 0 < t) (ht1 : t 
   have hRherm : ∀ Q, (markedRatio (fun v => Fin (n v)) t m Q).IsHermitian := fun Q => by
     rw [markedRatio_eq_hom _ ht0.le]
     exact (isOrthogonalResolution_branch m Q).isHermitian_hom (isHermitian_branch _ m Q) _
-  have hRiherm : ∀ Q, ((markedRatio (fun v => Fin (n v)) t m Q)⁻¹).IsHermitian := fun Q => by
-    rw [markedRatio_inv_eq_hom _ ht0.le]
-    exact (isOrthogonalResolution_branch m Q).isHermitian_hom (isHermitian_branch _ m Q) _
   have hCR0 : 0 ≤ CR := (norm_nonneg _).trans (hCR m P)
   have hstep : ∀ (Q : Finset V) (c : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
       (x : Config (m + 1) (fun v => Fin (n v)) → ℂ),
@@ -593,7 +584,7 @@ theorem exists_norm_markedSimilarity_mulVec_le {t : ℝ} (ht0 : 0 < t) (ht1 : t 
     set RY := markedRatio (fun v => Fin (n v)) t m Y
     have hadj : (RY⁻¹ * siteOp (Fin.last m) (b i) * RY)ᴴ =
         RY * siteOp (Fin.last m) (b i)ᴴ * RY⁻¹ := by
-      rw [conjTranspose_mul, conjTranspose_mul, (hRherm Y).eq, (hRiherm Y).eq,
+      rw [conjTranspose_mul, conjTranspose_mul, (hRherm Y).eq, (hRherm Y).inv.eq,
         conjTranspose_siteOp, mul_assoc]
     rw [← mulVec_mulVec, dotProduct_mulVec, ← conjTranspose_conjTranspose
       (RY⁻¹ * siteOp (Fin.last m) (b i) * RY), ← star_mulVec, hadj]
