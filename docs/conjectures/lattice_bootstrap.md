@@ -346,8 +346,16 @@ torus.
 * The torus, `L` even (so that `p + L/2` is a site plane), `D ≥ 2`, and levels growing with
   `d · |links|` are all used.
 * The source's remark concerns `N = ∞`, an infinite lattice and a fixed level.
-* Not yet checked: whether the source imposes site or link reflections. With link reflections the
-  fixed planes contain no links, and step 1 must be replaced.
+* The source imposes three reflection positivities: "site-reflection, link-reflection, and
+  diagonal-reflection" (`.tex` lines 622–625; table at line 705; line 797: "four types of
+  positivity conditions are imposed, three of which are reflection positivities"). Site
+  reflection alone, used here, is one of them. The sentence answered is at line 924. Lines
+  625–655 define the inner product.
+* For a functional on gauge-invariant polynomials the hypothesis is `ω(P(ΘF · F)) ≥ 0` for `F`
+  in the half `Λ₊`. This is what the source imposes for open Wilson lines ending in the plane.
+  Averaging over the gauge transformations at interior sites of the two halves acts on `F` and
+  `ΘF` separately. Averaging over the sites in the fixed planes contracts the open ends of `F`
+  with those of `ΘF`, which gives the sum over the components of the source's inner product.
 
 **Prior work.**
 * The maximizer argument is the standard proof of the chessboard estimate: Fröhlich, Israel,
