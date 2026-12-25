@@ -79,6 +79,36 @@ Wolf, Theorem "Relation among relative entropies",
 def tsallisRelativeEntropy (α : ℝ) (ρ σ : Matrix n n ℂ) : ℝ :=
   (ρ - ρ ^ α * σ ^ (1 - α)).trace.re / (1 - α)
 
+/-- The trace in Wolf's `S⁽ᵅ⁾`, Equation (8.37), as a double sum over the two spectra. -/
+theorem re_trace_sub_rpow_mul_rpow_eq_double_sum {ρ σ : Matrix n n ℂ}
+    (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) (a : ℝ) :
+    (ρ - ρ ^ a * σ ^ (1 - a)).trace.re =
+      ∑ i, ∑ j,
+        (hρ.isHermitian.eigenvalues i -
+          hρ.isHermitian.eigenvalues i ^ a * hσ.isHermitian.eigenvalues j ^ (1 - a)) *
+        Complex.normSq (((star (hρ.isHermitian.eigenvectorUnitary : Matrix n n ℂ)) *
+          (hσ.isHermitian.eigenvectorUnitary : Matrix n n ℂ)) i j) := by
+  have hρh := hρ.isHermitian
+  have hσh := hσ.isHermitian
+  have hone : (1 : Matrix n n ℂ) = hσh.cfc (fun _ ↦ 1) := by
+    rw [← hσh.cfc_eq, cfc_const_one ℝ σ]
+  have htrρ : ρ.trace.re =
+      ∑ i, ∑ j, id (hρh.eigenvalues i) * 1 *
+        Complex.normSq (((star (hρh.eigenvectorUnitary : Matrix n n ℂ)) *
+          (hσh.eigenvectorUnitary : Matrix n n ℂ)) i j) := by
+    rw [← re_trace_cfc_mul_cfc_eq_double_sum hρh hσh id (fun _ ↦ 1), hρh.cfc_id, ← hone,
+      Matrix.mul_one]
+  have hpow : (ρ ^ a * σ ^ (1 - a)).trace.re =
+      ∑ i, ∑ j, hρh.eigenvalues i ^ a * hσh.eigenvalues j ^ (1 - a) *
+        Complex.normSq (((star (hρh.eigenvectorUnitary : Matrix n n ℂ)) *
+          (hσh.eigenvectorUnitary : Matrix n n ℂ)) i j) := by
+    rw [← re_trace_cfc_mul_cfc_eq_double_sum hρh hσh (· ^ a) (· ^ (1 - a)),
+      CFC.rpow_eq_cfc_real hρ.nonneg, CFC.rpow_eq_cfc_real hσ.nonneg, hρh.cfc_eq, hσh.cfc_eq]
+  rw [trace_sub, Complex.sub_re, htrρ, hpow]
+  simp only [id, mul_one, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+  ring
+
 /-- Under `ker σ ⊆ ker ρ`, every eigenvector of `σ` with eigenvalue zero is
 orthogonal to every eigenvector of `ρ` with nonzero eigenvalue. -/
 theorem eigenvalues_mul_normSq_eq_zero_of_ker_le {ρ σ : Matrix n n ℂ}
@@ -152,31 +182,10 @@ theorem re_trace_sub_le_mul_quantumRelativeEntropy {ρ σ : Matrix n n ℂ}
   set P : n → n → ℝ := fun i j => Complex.normSq
     (((star (hρh.eigenvectorUnitary : Matrix n n ℂ)) *
       (hσh.eigenvectorUnitary : Matrix n n ℂ)) i j) with hP
-  have hone : (1 : Matrix n n ℂ) = hσh.cfc (fun _ => 1) := by
-    rw [← hσh.cfc_eq, cfc_const_one ℝ σ]
-  have htrρ : ρ.trace.re = ∑ i, ∑ j, id (hρh.eigenvalues i) * 1 * P i j := by
-    rw [← re_trace_cfc_mul_cfc_eq_double_sum hρh hσh id (fun _ => 1), hρh.cfc_id, ← hone,
-      Matrix.mul_one]
-  have hpow : (ρ ^ a * σ ^ (1 - a)).trace.re =
-      ∑ i, ∑ j, hρh.eigenvalues i ^ a * hσh.eigenvalues j ^ (1 - a) * P i j := by
-    rw [← re_trace_cfc_mul_cfc_eq_double_sum hρh hσh (· ^ a) (· ^ (1 - a)),
-      CFC.rpow_eq_cfc_real hρ.nonneg, CFC.rpow_eq_cfc_real hσ.nonneg, hρh.cfc_eq, hσh.cfc_eq]
-  have hlogρ : (ρ * CFC.log ρ).trace.re =
-      ∑ i, ∑ j, (hρh.eigenvalues i * Real.log (hρh.eigenvalues i)) * 1 * P i j := by
-    rw [← re_trace_cfc_mul_cfc_eq_double_sum hρh hσh (fun x => x * Real.log x) (fun _ => 1),
-      ← hone, Matrix.mul_one]
-    congr 2
-    calc ρ * CFC.log ρ = hρh.cfc id * hρh.cfc Real.log := by
-          rw [hρh.cfc_id, CFC.log, hρh.cfc_eq]
-      _ = hρh.cfc (fun x => id x * Real.log x) := (hρh.cfc_mul id Real.log).symm
-  have hlogσ : (ρ * CFC.log σ).trace.re =
-      ∑ i, ∑ j, id (hρh.eigenvalues i) * Real.log (hσh.eigenvalues j) * P i j := by
-    rw [← re_trace_cfc_mul_cfc_eq_double_sum hρh hσh id Real.log, hρh.cfc_id, CFC.log,
-      hσh.cfc_eq]
-  rw [quantumRelativeEntropy_eq_trace_mul_log_sub, trace_sub, Complex.sub_re, htrρ, hpow,
-    hlogρ, hlogσ, ← sub_nonneg]
-  simp only [id, mul_one, ← Finset.sum_sub_distrib, Finset.mul_sum]
-  refine Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => ?_
+  rw [re_trace_sub_rpow_mul_rpow_eq_double_sum hρ hσ, quantumRelativeEntropy_spectral hρh hσh]
+  simp only [Finset.mul_sum]
+  refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
+  change _ * P i j ≤ (1 - a) * (_ * P i j)
   have hPnn : 0 ≤ P i j := Complex.normSq_nonneg _
   have hl := hρ.eigenvalues_nonneg i
   have hm := hσ.eigenvalues_nonneg j

@@ -77,7 +77,7 @@ noncomputable def groundStaggeredOrderParameter (n : ℕ) (J : Fin 3 → Torus d
   1 / ((2 * m : ℕ) : ℝ) ^ d *
     ∑ x, siteSign x * groundCorrelation n (fun i x y ↦ J i (x - y)) 2 0 x
 
-private theorem neighbourCoupling_symm {ℓ : ℕ} [NeZero ℓ] (c : Fin 3 → ℝ) (i : Fin 3)
+private theorem neighbourCoupling_symm {ℓ : ℕ} (c : Fin 3 → ℝ) (i : Fin 3)
     (x y : Torus d ℓ) : neighbourCoupling c i (x - y) = neighbourCoupling c i (y - x) := by
   rw [← neighbourCoupling_neg, neg_sub]
 

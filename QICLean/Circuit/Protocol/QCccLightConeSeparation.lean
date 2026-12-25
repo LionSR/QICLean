@@ -77,13 +77,6 @@ private theorem vecMulVec_piSingle_eq_single {α : Type*} [DecidableEq α] (x : 
   · subst ha; by_cases hb : b = a <;> simp [hb, Ne.symm]
   · simp [ha, Ne.symm ha]
 
-private theorem traceNorm_single_diag {α : Type*} [Fintype α] [DecidableEq α]
-    (x : α) : traceNorm (Matrix.single x x (1 : ℂ)) = 1 := by
-  have hpsd : (Matrix.single x x (1 : ℂ)).PosSemidef := by
-    rw [← vecMulVec_piSingle_eq_single]; exact Matrix.posSemidef_vecMulVec_self_star _
-  rw [traceNorm_eq_re_trace_of_posSemidef hpsd, Matrix.trace_single_eq_same,
-    Complex.one_re]
-
 private theorem place_singleton_single_zero_eq_diagonal {S : Type} [Fintype S] [DecidableEq S]
     {d : ℕ} [NeZero d] (s₀ : S) :
     place (X := Qudits S d) {s₀} (Matrix.single (fun _ ↦ (0 : Fin d)) (fun _ ↦ 0) (1 : ℂ)) =

@@ -79,7 +79,7 @@ def IsPositivityImproving (E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) : Prop
 
 /-- On \(M_D(\mathbb{C})\) with \(D > 0\), positivity improvement is equivalent to mapping
 every density matrix to a positive definite matrix. -/
-theorem isPositivityImproving_iff_densityMatrices {D : ℕ} [NeZero D]
+theorem isPositivityImproving_iff_densityMatrices {D : ℕ}
     (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
     IsPositivityImproving E ↔ ∀ ρ ∈ densityMatrices D, (E ρ).PosDef := by
   constructor

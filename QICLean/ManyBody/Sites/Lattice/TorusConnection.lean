@@ -68,7 +68,7 @@ private theorem transport_step {a b a' b' : ZMod m × ZMod n → G} {p : ZMod m 
       rw [hg]; group
     _ = _ := by rw [h]; group
 
-private theorem val_add_one {k : ℕ} [NeZero k] {t : ZMod k} (h : t.val + 1 < k) :
+private theorem val_add_one {k : ℕ} {t : ZMod k} (h : t.val + 1 < k) :
     (t + 1).val = t.val + 1 := by
   have h2 : 1 < k := by omega
   have h1 : (1 : ZMod k).val = 1 := by

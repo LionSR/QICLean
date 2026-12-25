@@ -327,45 +327,27 @@ theorem norm_inner_sub_le_of_projector_factorization {Ω : EuclideanSpace ℂ n}
   have hPΩ : T P Ω = Ω := by
     rw [show T P Ω = ⟪Ω, Ω⟫_ℂ • Ω from toEuclideanLin_vecMulVec_star_self_apply Ω Ω,
       inner_self_eq_norm_sq_to_K, hΩ]; simp
-  -- `‖Y Ω - Ω‖ ≤ ε` for the product `Y = O_B O_L O_R`
-  have hYΩ : ‖T (OB * OL * OR) Ω - Ω‖ ≤ ε := by
-    calc ‖T (OB * OL * OR) Ω - Ω‖ = ‖T (OB * OL * OR - P) Ω‖ := by
-          rw [map_sub, _root_.sub_apply, hPΩ]
-      _ ≤ ‖OB * OL * OR - P‖ * ‖Ω‖ := (T _).le_opNorm Ω
-      _ ≤ ε := by rw [hΩ, mul_one]; exact hprod
-  have hY1 : 1 - ε ≤ ‖T (OB * OL * OR) Ω‖ := by
-    have := norm_sub_norm_le Ω (Ω - T (OB * OL * OR) Ω)
-    rw [sub_sub_cancel, norm_sub_rev, hΩ] at this
-    linarith
   have hcontr (M N : Matrix n n ℂ) (hM : ‖M‖ ≤ 1) (hN : ‖N‖ ≤ 1) : ‖M * N‖ ≤ 1 :=
     (norm_mul_le M N).trans (by nlinarith only [hM, hN, norm_nonneg N])
-  have hlowR : 1 - ε ≤ ‖T OR Ω‖ := by
-    refine hY1.trans ?_
-    rw [map_mul, mul_apply_eq_comp]
-    calc ‖T (OB * OL) (T OR Ω)‖ ≤ ‖OB * OL‖ * ‖T OR Ω‖ := (T _).le_opNorm _
-      _ ≤ ‖T OR Ω‖ := mul_le_of_le_one_left (norm_nonneg _) (hcontr _ _ hOB1 hOL1)
-  have hlowL : 1 - ε ≤ ‖T OL Ω‖ := by
-    refine hY1.trans ?_
-    rw [mul_assoc, hLR.eq, ← mul_assoc, map_mul, mul_apply_eq_comp]
-    calc ‖T (OB * OR) (T OL Ω)‖ ≤ ‖OB * OR‖ * ‖T OL Ω‖ := (T _).le_opNorm _
-      _ ≤ ‖T OL Ω‖ := mul_le_of_le_one_left (norm_nonneg _) (hcontr _ _ hOB1 hOR1)
-  have hlowB : 1 - ε ≤ ‖T OB Ω‖ := by
-    have h1 : ‖⟪Ω, T (OB * OL * OR) Ω⟫_ℂ - 1‖ ≤ ε := by
-      calc ‖⟪Ω, T (OB * OL * OR) Ω⟫_ℂ - 1‖ = ‖⟪Ω, T (OB * OL * OR) Ω - Ω⟫_ℂ‖ := by
-            rw [inner_sub_right, inner_self_eq_norm_sq_to_K, hΩ]; simp
-        _ ≤ ‖Ω‖ * ‖T (OB * OL * OR) Ω - Ω‖ := norm_inner_le_norm _ _
-        _ ≤ ε := by rw [hΩ, one_mul]; exact hYΩ
-    have h2 : ‖⟪Ω, T (OB * OL * OR) Ω⟫_ℂ‖ ≤ ‖T OB Ω‖ := by
-      rw [mul_assoc, map_mul, mul_apply_eq_comp, ← hOB.isHermitian.inner_toEuclideanCLM_left]
-      calc ‖⟪T OB Ω, T (OL * OR) Ω⟫_ℂ‖ ≤ ‖T OB Ω‖ * ‖T (OL * OR) Ω‖ := norm_inner_le_norm _ _
-        _ ≤ ‖T OB Ω‖ * 1 := by
-          gcongr
-          calc ‖T (OL * OR) Ω‖ ≤ ‖OL * OR‖ * ‖Ω‖ := (T _).le_opNorm _
-            _ ≤ 1 := by rw [hΩ, mul_one]; exact hcontr _ _ hOL1 hOR1
-        _ = ‖T OB Ω‖ := mul_one _
-    have := norm_sub_norm_le (1 : ℂ) (1 - ⟪Ω, T (OB * OL * OR) Ω⟫_ℂ)
-    rw [sub_sub_cancel, norm_sub_rev, norm_one] at this
-    linarith
+  -- the last factor of a product near `P` almost fixes the norm of `Ω`
+  have hlow (M O : Matrix n n ℂ) (hM : ‖M‖ ≤ 1) (h : ‖M * O - P‖ ≤ ε) : 1 - ε ≤ ‖T O Ω‖ := by
+    have h1 : ‖T (M * O) Ω - Ω‖ ≤ ε := by
+      calc ‖T (M * O) Ω - Ω‖ = ‖T (M * O - P) Ω‖ := by rw [map_sub, _root_.sub_apply, hPΩ]
+        _ ≤ ‖M * O - P‖ * ‖Ω‖ := (T _).le_opNorm Ω
+        _ ≤ ε := by rw [hΩ, mul_one]; exact h
+    have h2 : ‖T (M * O) Ω‖ ≤ ‖T O Ω‖ := by
+      rw [map_mul, mul_apply_eq_comp]
+      exact ((T M).le_opNorm _).trans (mul_le_of_le_one_left (norm_nonneg _) hM)
+    have h3 := norm_sub_norm_le Ω (T (M * O) Ω)
+    rw [norm_sub_rev, hΩ] at h3
+    linarith only [h1, h2, h3]
+  have hlowR := hlow _ OR (hcontr _ _ hOB1 hOL1) hprod
+  have hlowL := hlow (OB * OR) OL (hcontr _ _ hOB1 hOR1)
+    (by rwa [mul_assoc, ← hLR.eq, ← mul_assoc])
+  have hlowB := hlow (OR * OL) OB (hcontr _ _ hOR1 hOL1) (by
+    rw [← l2_opNorm_conjTranspose]
+    simpa only [P, conjTranspose_sub, conjTranspose_mul, conjTranspose_vecMulVec, star_star,
+      hOB.isHermitian.eq, hOL.isHermitian.eq, hOR.isHermitian.eq, mul_assoc] using hprod)
   have dB := norm_toEuclideanCLM_sub_self_le_of_posSemidef hOB hOB1 hΩ hlowB
   have dL := norm_toEuclideanCLM_sub_self_le_of_posSemidef hOL hOL1 hΩ hlowL
   have dR := norm_toEuclideanCLM_sub_self_le_of_posSemidef hOR hOR1 hΩ hlowR

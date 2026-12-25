@@ -491,7 +491,7 @@ from a complex ⋆-algebra `A` with a proper star onto a product of nonzero comp
 every coordinate central idempotent `φ⁻¹(eᵢ)` is automatically self-adjoint.
 Source: Schumacher--Werner, arXiv:quant-ph/0405174, Proposition `Csform`, lines 2082--2098. -/
 theorem star_symm_piSingle_one_eq_self {A : Type*} [Ring A] [Algebra ℂ A] [StarRing A]
-    [StarModule ℂ A] [IsProperStar A] {ι : Type*} [DecidableEq ι]
+    [IsProperStar A] {ι : Type*} [DecidableEq ι]
     {d : ι → ℕ} (hd : ∀ i, NeZero (d i))
     (φ : A ≃ₐ[ℂ] ∀ i : ι, Matrix (Fin (d i)) (Fin (d i)) ℂ) (i : ι) :
     star (φ.symm (Pi.single i 1)) = φ.symm (Pi.single i 1) := by

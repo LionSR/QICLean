@@ -47,7 +47,7 @@ attribute [local instance]
 
 namespace WolfTheorem67
 
-variable {D : ℕ} [NeZero D]
+variable {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 local notation "End" => Module.End ℂ Mat
@@ -76,7 +76,6 @@ def HasSimpleFaithfulPeripheralSpectrum (T : End) : Prop :=
   ∃ σ ∈ densityMatrices D, σ.PosDef ∧ T σ = σ ∧
     T.peripheralSubspace = ℂ ∙ σ
 
-omit [NeZero D] in
 /-- The generalized peripheral-line condition is exactly the literal spectral
 clause of Wolf Theorem 6.7(4): the peripheral set is `{1}`, the root `1` of
 the characteristic polynomial has multiplicity one, and its eigenvector can
@@ -162,7 +161,7 @@ theorem irreduciblePowers_of_strictlyPositivePower
 
 /-- Wolf Theorem 6.7, (2) implies (4). Irreducibility of the peripheral
 projection makes its entire range a faithful stationary line. -/
-theorem simpleFaithfulPeripheralSpectrum_of_irreduciblePowers
+theorem simpleFaithfulPeripheralSpectrum_of_irreduciblePowers [NeZero D]
     (T : End) (hT : IsPositiveMap T) (hTP : IsTracePreservingMap T)
     (h : HasIrreduciblePowers T) : HasSimpleFaithfulPeripheralSpectrum T := by
   let P := T.peripheralProjection
@@ -211,7 +210,7 @@ theorem convergesToFaithfulDensity_of_simpleFaithfulPeripheralSpectrum
     rfl
   exact hadd.congr (fun n ↦ (heq n).symm)
 
-private theorem tendsto_apply_of_density_convergence
+private theorem tendsto_apply_of_density_convergence [NeZero D]
     (T : End) {σ : Mat}
     (hconv : ∀ ρ ∈ densityMatrices D,
       Tendsto (fun n : ℕ ↦ (T ^ n) ρ) atTop (𝓝 σ)) (X : Mat) :
@@ -246,7 +245,7 @@ private theorem tendsto_apply_of_density_convergence
 
 /-- Wolf Theorem 6.7, (3) implies (1). Finite-dimensional operator-norm
 convergence and compactness give one exponent for all density matrices. -/
-theorem strictlyPositivePower_of_convergesToFaithfulDensity
+theorem strictlyPositivePower_of_convergesToFaithfulDensity [NeZero D]
     (T : End) (hT : IsPositiveMap T)
     (h : ConvergesToFaithfulDensity T) : HasStrictlyPositivePower T := by
   obtain ⟨σ, hσ, hσpd, hconv⟩ := h
@@ -284,7 +283,6 @@ theorem strictlyPositivePower_of_convergesToFaithfulDensity
   exact (hT.pow N ρ hρ.1).posDef_iff_det_ne_zero.mpr
     (hball (by simpa only [Metric.mem_ball, dist_eq_norm] using hsmall))
 
-omit [NeZero D] in
 /-- Wolf Theorem 6.7(1) is equivalent to uniform eventual strict positivity:
 one threshold works for every later iterate and every density matrix. -/
 theorem strictlyPositivePower_iff_uniform_eventual
@@ -305,7 +303,7 @@ theorem strictlyPositivePower_iff_uniform_eventual
 trace-preserving maps. Clause (2) quantifies over positive iterates, and
 clause (4) explicitly requires characteristic-polynomial multiplicity one.
 Source: Wolf Chapter 6, lines 835--890. -/
-theorem wolf_theorem_6_7_tfae
+theorem wolf_theorem_6_7_tfae [NeZero D]
     (T : End) (hT : IsPositiveMap T) (hTP : IsTracePreservingMap T) :
     List.TFAE [
       ∃ n : ℕ, ∀ ρ ∈ densityMatrices D, ((T ^ n) ρ).PosDef,

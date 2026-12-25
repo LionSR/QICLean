@@ -58,7 +58,7 @@ theorem isInjective_conjugate {D : ℕ}
 omit [Fintype ι] in
 /-- If a nonzero matrix `X` satisfies `X * (B k)ᴴ = μ • ((A k)ᴴ * X)` for an injective family `B`,
 then `X` has trivial kernel, so the source dimension is at most the target dimension. -/
-theorem dim_le_of_gauged_intertwining [NeZero D₂]
+theorem dim_le_of_gauged_intertwining
     (A : ι → Matrix (Fin D₁) (Fin D₁) ℂ)
     (B : ι → Matrix (Fin D₂) (Fin D₂) ℂ)
     (X : Matrix (Fin D₁) (Fin D₂) ℂ) (μ : ℂ)
@@ -75,7 +75,7 @@ theorem dim_le_of_gauged_intertwining [NeZero D₂]
 omit [Fintype ι] in
 /-- Generic rectangular dimension comparison: the two intertwining relations force equality of
 dimensions once both gauged tensor families are injective. -/
-theorem dim_eq_of_gauged_intertwining [NeZero D₁] [NeZero D₂]
+theorem dim_eq_of_gauged_intertwining
     (A : ι → Matrix (Fin D₁) (Fin D₁) ℂ)
     (B : ι → Matrix (Fin D₂) (Fin D₂) ℂ)
     (X : Matrix (Fin D₁) (Fin D₂) ℂ) (μ : ℂ)

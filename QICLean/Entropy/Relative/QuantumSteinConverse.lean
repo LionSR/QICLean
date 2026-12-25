@@ -270,59 +270,19 @@ theorem hasDerivAt_log_petzOverlap_one_add {ρ σ : Matrix m m ℂ}
       rw [Real.rpow_zero, one_mul, Real.log_div hi.ne' hj.ne']
       ring
     · exact hasDerivAt_const 0 0
-  have hdg : HasDerivAt g
-      (∑ i : m, ∑ j : m,
-        if 0 < hρ.isHermitian.eigenvalues i ∧ 0 < hσ.isHermitian.eigenvalues j then
-          hρ.isHermitian.eigenvalues i *
-            (Real.log (hρ.isHermitian.eigenvalues i) -
-              Real.log (hσ.isHermitian.eigenvalues j)) * P i j
-        else 0) 0 :=
-    HasDerivAt.fun_sum fun i _ ↦ HasDerivAt.fun_sum fun j _ ↦ hterm i j
-  have hderiv_eq : (∑ i : m, ∑ j : m,
-      if 0 < hρ.isHermitian.eigenvalues i ∧ 0 < hσ.isHermitian.eigenvalues j then
-        hρ.isHermitian.eigenvalues i *
-          (Real.log (hρ.isHermitian.eigenvalues i) -
-            Real.log (hσ.isHermitian.eigenvalues j)) * P i j
-      else 0) = quantumRelativeEntropy ρ σ := by
-    rw [quantumRelativeEntropy_eq_trace_mul_log_sub]
-    have h1 : (ρ * CFC.log ρ).trace.re =
-        ∑ i : m, ∑ j : m, hρ.isHermitian.eigenvalues i *
-          Real.log (hρ.isHermitian.eigenvalues i) * P i j := by
-      have hρlog : ρ * CFC.log ρ =
-          hρ.isHermitian.cfc (fun x : ℝ ↦ x * Real.log x) *
-            hσ.isHermitian.cfc (fun _ ↦ 1) := by
-        rw [← hρ.isHermitian.cfc_eq, ← hσ.isHermitian.cfc_eq,
-          cfc_const_one ℝ σ, Matrix.mul_one,
-          CFC.log, cfc_mul _ _ ρ (ρ.finite_real_spectrum.continuousOn _)
-            (ρ.finite_real_spectrum.continuousOn _),
-          cfc_id' ℝ ρ (isSelfAdjoint_iff.mpr hρ.isHermitian)]
-      rw [hρlog, re_trace_cfc_mul_cfc_eq_double_sum hρ.isHermitian hσ.isHermitian]
-      simp [P]
-    have h2 : (ρ * CFC.log σ).trace.re =
-        ∑ i : m, ∑ j : m, hρ.isHermitian.eigenvalues i *
-          Real.log (hσ.isHermitian.eigenvalues j) * P i j := by
-      have hρσ : ρ * CFC.log σ =
-          hρ.isHermitian.cfc id * hσ.isHermitian.cfc Real.log := by
-        rw [← hρ.isHermitian.cfc_eq, ← hσ.isHermitian.cfc_eq,
-          cfc_id ℝ ρ (isSelfAdjoint_iff.mpr hρ.isHermitian), CFC.log]
-      rw [hρσ, re_trace_cfc_mul_cfc_eq_double_sum hρ.isHermitian hσ.isHermitian]
-      rfl
-    rw [h1, h2, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
+  have hd_ov : HasDerivAt (fun s : ℝ ↦ petzOverlap (1 + s) ρ σ)
+      (quantumRelativeEntropy ρ σ) 0 := by
+    rw [quantumRelativeEntropy_spectral hρ.isHermitian hσ.isHermitian]
+    refine ((HasDerivAt.fun_sum fun i _ ↦ HasDerivAt.fun_sum fun j _ ↦ hterm i j).congr_deriv
+      (Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_)).congr_of_eventuallyEq hev
+    change _ = _ * P i j
     rcases (hρ.eigenvalues_nonneg i).eq_or_lt with hi0 | hipos
     · simp [← hi0]
     · rcases (hσ.eigenvalues_nonneg j).eq_or_lt with hj0 | hjpos
-      · have hzero :=
-          eigenvalues_mul_normSq_eq_zero_of_ker_le hρ hσ.isHermitian hsupp i j hj0.symm
-        have hP0 : P i j = 0 := (mul_eq_zero.mp hzero).resolve_left hipos.ne'
+      · have hP0 : P i j = 0 := (mul_eq_zero.mp (eigenvalues_mul_normSq_eq_zero_of_ker_le hρ
+          hσ.isHermitian hsupp i j hj0.symm)).resolve_left hipos.ne'
         simp [← hj0, hP0]
-      · simp only [hipos, hjpos, and_self, ↓reduceIte]; ring
-  have hd_ov : HasDerivAt (fun s : ℝ ↦ petzOverlap (1 + s) ρ σ)
-      (quantumRelativeEntropy ρ σ) 0 := by
-    rw [← hderiv_eq]
-    exact hdg.congr_of_eventuallyEq hev
+      · simp [hipos, hjpos]
   have hval0 : petzOverlap (1 + (0 : ℝ)) ρ σ = 1 := by
     rw [add_zero, petzOverlap_one hρ hσ, hρ1, Complex.one_re]
   have hd_log := hd_ov.log (by rw [hval0]; exact one_ne_zero)

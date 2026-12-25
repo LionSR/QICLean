@@ -185,7 +185,7 @@ closed subspace `K` with orthonormal basis `v : Fin n → E`, so that every `u �
 `P M P` in the basis. Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 476–491; the
 first term is the one bounded by eq. `facld`
 (`norm_sub_starProjection_apply_le_of_gaussianFilteredTerm`). -/
-theorem norm_apply_sub_inner_smul_le_add_offDiagonalPartFamily [CompleteSpace E]
+theorem norm_apply_sub_inner_smul_le_add_offDiagonalPartFamily
     (K : Submodule 𝕜 E) [K.HasOrthogonalProjection] {v : Fin n → E} (hv : Orthonormal 𝕜 v)
     (hvK : ∀ b, v b ∈ K) (hspan : ∀ u ∈ K, u = ∑ b, ⟪v b, u⟫_𝕜 • v b) (M : E →L[𝕜] E)
     (a : Fin n) :

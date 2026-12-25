@@ -64,7 +64,7 @@ at infinite distance from the initial support. The initial coefficient is
 derived from the supported physical blocks of `B`, with no Hermiticity or
 nonempty spectator hypothesis. Source: area law, `09-amplification.tex`,
 lines 161–188. -/
-theorem integrable_and_integral_siteOscillation_le_of_graph_kernel [NeZero q]
+theorem integrable_and_integral_siteOscillation_le_of_graph_kernel
     (G : SimpleGraph ι) (k : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ)
     (A : ι → ι → ℝ) {β α v : ℝ}
     (hβ : 0 ≤ β) (hα : 0 < α) (hα₁ : α ≤ 1) (hv : 0 ≤ v)
@@ -121,7 +121,7 @@ operator `B` acting on `S` and a finite spectator, the expected oscillation at `
 is at most `e^{v t} · 2 ‖B‖ · e^{-c / (4 · 2^α) d(y, S)^α}`, with
 `v = channelEventRowConstant C K μ c α`, and the oscillation is zero for every word when `y` is
 at infinite distance from `S`. Source: area law, `09-amplification.tex`, lines 139–188. -/
-theorem integrable_and_integral_siteOscillation_le_of_forall_tail [NeZero q]
+theorem integrable_and_integral_siteOscillation_le_of_forall_tail
     (G : SimpleGraph ι) (a : κ → ι) {k : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ}
     (hk₀ : ∀ i, 0 ≤ k i) (hk₁ : ∀ i, k i ≤ 1)
     {C K μ c α : ℝ} (hC : 0 ≤ C) (hK : 0 ≤ K) (hμ : 0 ≤ μ) (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1)

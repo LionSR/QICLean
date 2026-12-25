@@ -306,7 +306,7 @@ private theorem bellState_approx_bound_of_circuit {N W B d R : ℕ} [NeZero B] [
   have h1 : 1 - ε ≤ (R : ℝ) / (B : ℝ) := by linarith [(abs_le.mp habs).1]
   exact (le_div_iff₀ hBpos).mp h1
 
-private theorem cutRank_basisInclusion_single_le_one {N W d : ℕ} [NeZero W] [NeZero d]
+private theorem cutRank_basisInclusion_single_le_one {N W d : ℕ} [NeZero d]
     (a : ∀ i, Fin d ↪ blockSystem Prod.fst (Qudits (Fin N × Fin W) d) i) :
     cutRank (siteCut (interval N 0 1) W)
       (basisInclusion ((Function.Embedding.piCongrRight a).trans
@@ -441,7 +441,7 @@ end QCccDepthBounds
 section QCccAsymptoticSeparation
 
 private theorem not_isQCccAsymptoticConversion_of_approx_bound {d c : ℕ} [NeZero d] (hd : 2 ≤ d)
-    (hc : 0 < c) (W : ℕ → ℕ) [∀ N, NeZero (W N)]
+    (hc : 0 < c) (W : ℕ → ℕ)
     (G : ∀ N, Geometry (Fin N × Fin (W N))) (D : ∀ N, Finset (Fin N × Fin (W N)))
     (a : ∀ N i, Fin d ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (W N)) d) i)
     (b : ∀ N i, Fin (d ^ N) ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (W N)) d) i)

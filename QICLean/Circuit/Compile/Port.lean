@@ -228,7 +228,7 @@ private theorem depth_portLayer (C : Finset (Fin N))
 
 /-- The depth of a layer on the ring is `1` if it uses a cell and `0` otherwise. -/
 private theorem depth_ring {G : Finset (Fin N) → (Fin N → Type) → (Fin N → Type) → Type 1}
-    [GateFamily G] {X Y : Fin N → Type} (L : Layer (Geometry.ring N) G X Y) :
+    {X Y : Fin N → Type} (L : Layer (Geometry.ring N) G X Y) :
     L.depth = if L.cells.Nonempty then 1 else 0 := by
   rw [Layer.depth, Finset.filter_true_of_mem fun b _ ↦ Geometry.ring_cost_pos b]
 

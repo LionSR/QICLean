@@ -8,7 +8,6 @@ module
 public import QICLean.Analysis.Parameter.InterleavedPolynomialDegree
 import QICLean.Analysis.Parameter.InterleavedPolynomialCosts
 import QICLean.Analysis.Parameter.InterleavedPolynomialCoefficient
-import QICLean.Analysis.Parameter.RefinementOutputPolynomialBound
 import Mathlib.Algebra.Order.Algebra
 import Mathlib.Algebra.Order.Ring.Star
 import QICLean.Analysis.Parameter.ReferencePolynomialBound

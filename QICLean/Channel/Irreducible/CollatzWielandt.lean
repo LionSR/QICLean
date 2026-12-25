@@ -401,7 +401,7 @@ open scoped Matrix.Norms.L2Operator
 map.  Indeed, every positive semidefinite matrix is dominated by a positive
 multiple of the given positive-definite matrix, and arbitrary matrices are
 complex linear combinations of four positive ones. -/
-theorem eq_zero_of_map_posDef_eq_zero [NeZero D]
+theorem eq_zero_of_map_posDef_eq_zero
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
     {X : Mat} (hX : X.PosDef) (hTX : T X = 0) :
     T = 0 := by

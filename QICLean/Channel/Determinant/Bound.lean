@@ -86,7 +86,7 @@ private theorem positiveTracePreserving_bounded_orbit
 This is the unit-disk conclusion of Wolf, *Quantum Channels & Operations*,
 Proposition 6.1; local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 73--91. -/
-theorem IsPositiveMap.eigenvalue_norm_le_one_of_tracePreserving [NeZero d]
+theorem IsPositiveMap.eigenvalue_norm_le_one_of_tracePreserving
     {T : MatrixEnd d} (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T)
     (μ : ℂ) (hμ : Module.End.HasEigenvalue T μ) :
     ‖μ‖ ≤ 1 := by

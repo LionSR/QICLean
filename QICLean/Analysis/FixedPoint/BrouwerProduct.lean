@@ -36,7 +36,7 @@ noncomputable def closedCubeHomeomorphUnitCube
 
 /-- Every continuous self-map of the unit cube has a fixed point. -/
 theorem exists_fixedPoint_unitCube
-    (I : Type*) [Finite I] [Inhabited I] [LinearOrder I]
+    (I : Type*) [Finite I]
     (f : UnitCube I → UnitCube I) (hf : Continuous f) :
     ∃ x : UnitCube I, f x = x := by
   let := Fintype.ofFinite I
@@ -58,7 +58,7 @@ theorem exists_fixedPoint_unitCube
 
 /-- Every continuous self-map of the cube `[-R,R]^I` has a fixed point. -/
 theorem exists_fixedPoint_closedCube
-    (I : Type*) [Finite I] [Inhabited I] [LinearOrder I] {R : ℝ} (hR : 0 < R)
+    (I : Type*) [Finite I] {R : ℝ} (hR : 0 < R)
     (f : ClosedCube I R → ClosedCube I R) (hf : Continuous f) :
     ∃ x : ClosedCube I R, f x = x := by
   let := Fintype.ofFinite I

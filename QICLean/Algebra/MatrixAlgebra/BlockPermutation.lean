@@ -91,10 +91,10 @@ end PiTwoSidedIdeals
 section BlockPermutation
 
 variable {ι : Type*} [Finite ι] [DecidableEq ι]
-variable {R : ι → Type*} [∀ i, Ring (R i)] [∀ i, IsSimpleRing (R i)]
+variable {R : ι → Type*} [∀ i, Ring (R i)]
 
 /-- The `i`-th *block ideal* in the product ring `∀ j, R j`. -/
-noncomputable def blockIdeal (R : ι → Type*) [∀ i, Ring (R i)] [∀ i, IsSimpleRing (R i)] (i : ι) :
+noncomputable def blockIdeal (R : ι → Type*) [∀ i, Ring (R i)] (i : ι) :
     TwoSidedIdeal (∀ j, R j) :=
   (twoSidedIdealPiOrderIso (R := R)).symm
     (Function.update (⊥ : ∀ j, TwoSidedIdeal (R j)) i ⊤)
@@ -135,6 +135,8 @@ theorem pi_single_mem_blockIdeal {i : ι} (x : R i) :
     twoSidedIdealPiOrderIso (R := R) (blockIdeal R i) =
       Function.update (⊥ : ∀ j, TwoSidedIdeal (R j)) i ⊤ := by
   simp [blockIdeal]
+
+variable [∀ i, IsSimpleRing (R i)]
 
 /-- Each block ideal is an atom in the lattice of two-sided ideals. -/
 theorem isAtom_blockIdeal (i : ι) : IsAtom (blockIdeal R i) := by
@@ -224,8 +226,8 @@ end BlockPermutation
 section BlockComponentMap
 
 variable {ι κ : Type*} [Finite ι] [DecidableEq ι] [Finite κ] [DecidableEq κ]
-variable {R : ι → Type*} [∀ i, Ring (R i)] [∀ i, IsSimpleRing (R i)]
-variable {S : κ → Type*} [∀ j, Ring (S j)] [∀ j, IsSimpleRing (S j)]
+variable {R : ι → Type*} [∀ i, Ring (R i)]
+variable {S : κ → Type*} [∀ j, Ring (S j)]
 
 /-- The component map from one simple factor to its paired factor under a
 ring isomorphism of finite products.

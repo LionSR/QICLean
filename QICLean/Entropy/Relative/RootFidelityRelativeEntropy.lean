@@ -11,6 +11,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.ERealExp
 public import QICLean.Analysis.TraceInequality.RootFidelity
 public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.Relative.KleinInequality
+import QICLean.Entropy.Relative.Relations
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Analysis.TraceNorm.TraceNormAbs
 import QICLean.Analysis.TraceInequality.TraceHolder
@@ -94,13 +95,9 @@ theorem exp_neg_quantumRelativeEntropy_div_two_le_rootFidelity {ρ σ : Matrix n
     Real.exp (-(quantumRelativeEntropy ρ σ / 2)) ≤ rootFidelity ρ σ := by
   have hρH := hρ.isHermitian
   have hσH := hσ.isHermitian
-  have hcross := KleinInequality.re_trace_mul_cfc_eq_double_sum hρH hσH Real.log
-  have hvn := vonNeumannEntropy_eq_neg_trace_mul_log hρH
+  have hD := quantumRelativeEntropy_spectral hρH hσH
   have htr0 := IsHermitian.trace_cfc_mul_cfc_eq_double_sum hρH hσH Real.sqrt Real.sqrt
-  have hρform := hρH.spectral_form
   have htrsum := hρH.trace_eq_sum_eigenvalues
-  have hlogσ : CFC.log σ = hσH.cfc Real.log := by
-    rw [CFC.log]; exact hσH.cfc_eq Real.log
   have hsqρ : CFC.sqrt ρ = hρH.cfc Real.sqrt := hρ.sqrt_eq_cfc_real_sqrt
   have hsqσ : CFC.sqrt σ = hσH.cfc Real.sqrt := hσ.sqrt_eq_cfc_real_sqrt
   set p := hρH.eigenvalues with hp
@@ -124,46 +121,12 @@ theorem exp_neg_quantumRelativeEntropy_div_two_le_rootFidelity {ρ σ : Matrix n
     have h2 : ((∑ i, p i : ℝ) : ℂ) = 1 := by push_cast; exact htrsum.symm
     exact_mod_cast h2
   -- The support condition kills every weight `p i * P i j` at a zero eigenvalue of `σ`.
-  have hzero : ∀ i j, q j = 0 → p i * P i j = 0 := by
-    intro i j hqj
-    have hσv : σ *ᵥ ⇑(hσH.eigenvectorBasis j) = 0 := by
-      rw [hσH.mulVec_eigenvectorBasis j, ← hq, hqj, zero_smul]
-    have hρv := hsupp _ hσv
-    have hDW : star Vρ * ρ * Vσ = diagonal (fun i => (p i : ℂ)) * W := by
-      conv_lhs => rw [hρform]
-      rw [hW]
-      simp only [← Matrix.mul_assoc, hVρu, Matrix.one_mul]
-    have hentry : (star Vρ * ρ * Vσ) i j = 0 := by
-      rw [Matrix.mul_assoc, Matrix.mul_apply]
-      refine Finset.sum_eq_zero fun k _ => ?_
-      have hk : (ρ * Vσ) k j = (ρ *ᵥ ⇑(hσH.eigenvectorBasis j)) k := by
-        rw [Matrix.mul_apply, Matrix.mulVec, dotProduct]
-        refine Finset.sum_congr rfl fun l _ => ?_
-        rw [hVσ, hσH.eigenvectorUnitary_apply l j]
-      rw [hk, hρv, Pi.zero_apply, mul_zero]
-    rw [hDW, diagonal_mul] at hentry
-    rcases mul_eq_zero.1 hentry with h | h
-    · rw [Complex.ofReal_eq_zero.1 h, zero_mul]
-    · simp only [hP, h, map_zero, mul_zero]
+  have hzero : ∀ i j, q j = 0 → p i * P i j = 0 :=
+    fun i j ↦ eigenvalues_mul_normSq_eq_zero_of_ker_le hρ hσH hsupp i j
   -- Double-sum form of the trace of `√ρ √σ`.
   have htr : (CFC.sqrt ρ * CFC.sqrt σ).trace
       = ((∑ i, ∑ j, √(p i) * √(q j) * P i j : ℝ) : ℂ) := by
     rw [hsqρ, hsqσ, htr0]
-  -- Double-sum form of the relative entropy.
-  have hD : quantumRelativeEntropy ρ σ
-      = ∑ i, ∑ j, p i * P i j * (Real.log (p i) - Real.log (q j)) := by
-    have hself : (ρ * CFC.log ρ).trace.re = ∑ i, p i * Real.log (p i) := by
-      rw [vonNeumannEntropy] at hvn
-      simp only [Real.negMulLog, neg_mul, Finset.sum_neg_distrib] at hvn
-      linarith
-    rw [quantumRelativeEntropy_eq_trace_mul_log_sub, hself, hlogσ, hcross,
-      ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    have hi : p i * Real.log (p i) = ∑ j, p i * P i j * Real.log (p i) := by
-      rw [← Finset.sum_mul, ← Finset.mul_sum, hrow i, mul_one]
-    rw [hi, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    ring
   -- Jensen's inequality for the exponential over the weights `p i * P i j`.
   set w : n × n → ℝ := fun x => p x.1 * P x.1 x.2 with hw
   set y : n × n → ℝ := fun x => (Real.log (q x.2) - Real.log (p x.1)) / 2 with hy
