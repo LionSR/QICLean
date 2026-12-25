@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import QICLean.Init.EmptyIndex
-import Mathlib.Analysis.SpecialFunctions.Stirling
+import Mathlib.Analysis.SpecialFunctions.Log.Sum
 
 /-!
 # The hook-type dimension formula and its entropy asymptotics
@@ -39,38 +39,18 @@ namespace Real
 
 /-- Stirling lower bound: `log n! ≥ n log n - n`. -/
 theorem log_factorial_sub_nonneg (n : ℕ) : 0 ≤ log n.factorial - (n * log n - n) := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp
-  have h := Stirling.le_log_factorial_stirling hn.ne'
-  have h1 : 0 ≤ log n := log_nonneg (by exact_mod_cast hn)
-  have h2 : 0 ≤ log (2 * π) := log_nonneg (by linarith [two_le_pi])
-  linarith
+  linarith [le_sum_log_nat (N := n), sum_log_eq_log_factorial (N := n)]
 
 /-- Stirling upper bound: `log n! ≤ n log n - n + log(n+2) + 1`. -/
 theorem log_factorial_sub_le (n : ℕ) :
     log n.factorial - (n * log n - n) ≤ log (n + 2) + 1 := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · have := log_nonneg (show (1 : ℝ) ≤ 2 by norm_num)
-    norm_num
-    linarith
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  have hanti := Stirling.stirlingSeq'_antitone (Nat.zero_le m)
-  simp only [Function.comp_apply, Stirling.stirlingSeq_one] at hanti
-  have hpos : (0 : ℝ) < (m + 1 : ℕ) := by positivity
-  have hden : 0 < √(2 * ((m + 1 : ℕ) : ℝ)) * (((m + 1 : ℕ) : ℝ) / exp 1) ^ (m + 1) := by
-    positivity
-  rw [Stirling.stirlingSeq, div_le_iff₀ hden] at hanti
-  have hlog := log_le_log (by positivity) hanti
-  rw [log_mul (by positivity) (by positivity), log_mul (by positivity) (by positivity),
-    log_div (by positivity) (by positivity), log_exp, log_pow, log_div (by positivity)
-    (by positivity), log_exp, log_sqrt (by positivity), log_sqrt (by positivity),
-    log_mul (by norm_num) hpos.ne'] at hlog
-  have h3 : log ((m + 1 : ℕ) : ℝ) ≤ log ((m + 1 : ℕ) + 2) :=
-    log_le_log hpos (by linarith)
-  have h4 : 0 ≤ log ((m + 1 : ℕ) : ℝ) :=
-    log_nonneg (by push_cast; linarith [(m.cast_nonneg : (0 : ℝ) ≤ m)])
-  push_cast at hlog h3 h4 ⊢
-  linarith [log_nonneg (show (1 : ℝ) ≤ 2 by norm_num)]
+  · norm_num
+    linarith [log_nonneg (show (1 : ℝ) ≤ 2 by norm_num)]
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have h := sum_log_le hn1
+  rw [Nat.floor_natCast, sum_log_eq_log_factorial] at h
+  linarith [log_le_log (by linarith) (by linarith : (n : ℝ) ≤ n + 2)]
 
 /-- `(a + s) log (a + s) - a log a ∈ [0, s (log (a + s) + 1)]` for natural numbers. -/
 theorem mul_log_add_sub_bounds (a s : ℕ) :

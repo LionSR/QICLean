@@ -193,9 +193,9 @@ private theorem card_star_plaquette_le (e : Qubit L) :
     rwa [← isNear_neg, neg_sub]
   obtain s | p := i
   · have h1 := isNear_of_star_ne_zero (mem_bitSupport.mp hi')
-    exact mem_box.mpr ⟨hsym _ _ h1.1, hsym _ _ h1.2⟩
+    exact mem_torusBox.mpr ⟨hsym _ _ h1.1, hsym _ _ h1.2⟩
   · have h1 := isNear_of_plaquette_ne_zero (mem_bitSupport.mp hi')
-    exact mem_box.mpr ⟨hsym _ _ h1.1, hsym _ _ h1.2⟩
+    exact mem_torusBox.mpr ⟨hsym _ _ h1.1, hsym _ _ h1.2⟩
 
 /-- **The toric codes on all tori are local with the same constants.** -/
 theorem isUniformlyLocal_interaction (hL : 2 ≤ L) :
@@ -210,15 +210,15 @@ theorem isUniformlyLocal_interaction (hL : 2 ≤ L) :
   edist_le i e he f hf := by
     have h (h1 : IsNear 1 (f.1.1 - e.1.1) ∧ IsNear 1 (f.1.2 - e.1.2)) :
         (edgeGraph L).edist e f ≤ (1 : ℕ) :=
-      mem_graphBall.mp (box_subset_graphBall e le_rfl (mem_box.mpr h1))
+      mem_graphBall.mp (box_subset_graphBall e le_rfl (mem_torusBox.mpr h1))
     obtain s | p := i
     · exact h (isNear_sub_of_star_ne_zero (mem_bitSupport.mp he) (mem_bitSupport.mp hf))
     · exact h (isNear_sub_of_plaquette_ne_zero (mem_bitSupport.mp he) (mem_bitSupport.mp hf))
   card_le i := by
     obtain s | p := i
-    · exact (Finset.card_le_card fun e he ↦ mem_box.mpr
+    · exact (Finset.card_le_card fun e he ↦ mem_torusBox.mpr
         (isNear_of_star_ne_zero (mem_bitSupport.mp he))).trans (card_box_le s 1)
-    · exact (Finset.card_le_card fun e he ↦ mem_box.mpr
+    · exact (Finset.card_le_card fun e he ↦ mem_torusBox.mpr
         (isNear_of_plaquette_ne_zero (mem_bitSupport.mp he))).trans (card_box_le p 1)
   sum_norm_le e := by
     calc _ ≤ ∑ i with e ∈ Sum.elim (fun s ↦ bitSupport (star (L := L) s))
@@ -230,26 +230,26 @@ theorem isUniformlyLocal_interaction (hL : 2 ≤ L) :
   card_sphere_le e d := by
     have h1 : (Finset.univ.filter fun f ↦ (edgeGraph L).edist e f = d).card ≤
         2 * (2 * d + 1) ^ 2 :=
-      (Finset.card_le_card fun f hf ↦ graphBall_edgeGraph_subset e d
+      (Finset.card_le_card fun f hf ↦ graphBall_torusBoxGraph_subset e d
         (mem_graphBall.mpr (Finset.mem_filter.mp hf).2.le)).trans (card_box_le e.1 d)
     calc _ ≤ ((2 * (2 * d + 1) ^ 2 : ℕ) : ℝ) := by exact_mod_cast h1
       _ ≤ _ := by push_cast; nlinarith [(Nat.cast_nonneg d : (0 : ℝ) ≤ d)]
 
 /-! ### Local topological quantum order -/
 
-/-- **Local topological quantum order of the toric code.** On the `L × L` torus let `4 r + 2 ≤ L`
+/-- **Local topological quantum order of the toric code.** On the `L × L` torus let `2 r + 3 ≤ L`
 and `1 ≤ l`. The compression of an operator on the ball of radius `r` about an edge to the ground
 space of the ball of radius `r + l` is a multiple of the identity. Bravyi, Hastings and Michalakis,
 arXiv:1001.0344, Section `subs:stabilizer`, leave this to the reader. -/
-theorem exists_compression {r l : ℕ} (hr : 4 * r + 2 ≤ L) (hl : 1 ≤ l) (u : Qubit L)
+theorem exists_compression {r l : ℕ} (hr : 2 * r + 3 ≤ L) (hl : 1 ≤ l) (u : Qubit L)
     {O : Matrix (Qubit L → ZMod 2) (Qubit L → ZMod 2) ℂ}
     (hO : O ∈ supportedOperators (fun _ : Qubit L ↦ ZMod 2) (graphBall (edgeGraph L) u r)) :
     ∃ w : ℂ, (interaction L).regionGroundProjection (graphBall (edgeGraph L) u (r + l)) * O *
       (interaction L).regionGroundProjection (graphBall (edgeGraph L) u (r + l)) =
         w • (interaction L).regionGroundProjection (graphBall (edgeGraph L) u (r + l)) := by
   have hbox : box u.1 (r + 1) ⊆ graphBall (edgeGraph L) u (r + l) :=
-    (box_mono _ (by omega)).trans (box_subset_graphBall u (by omega))
-  have hball := graphBall_edgeGraph_subset u r
+    (torusBox_mono _ _ (by omega)).trans (box_subset_graphBall u (by omega))
+  have hball : graphBall (edgeGraph L) u r ⊆ box u.1 r := graphBall_torusBoxGraph_subset u r
   refine exists_compression_cssInteraction (fun a ha h ↦ ?_) (fun b hb h ↦ ?_) hO
   · obtain ⟨c, hc, rfl⟩ := exists_eq_sum_star hr (fun e he ↦ ha e fun h' ↦ he (hball h'))
       fun p hp ↦ h p fun e he ↦ hbox (hp e (mem_bitSupport.mp he))
@@ -257,15 +257,15 @@ theorem exists_compression {r l : ℕ} (hr : 4 * r + 2 ≤ L) (hl : 1 ≤ l) (u 
     by_cases h0 : c s = 0
     · rw [h0, zero_smul]; exact zero_mem _
     refine Submodule.smul_mem _ _ (Submodule.subset_span ⟨s, fun e he ↦ hbox ?_, rfl⟩)
-    exact box_subset_box (d := 0) (mem_box.mpr (hc s h0))
-      (mem_box.mpr (isNear_of_star_ne_zero (mem_bitSupport.mp he)))
+    exact torusBox_subset_torusBox (e := (s, 0)) (mem_torusBox.mpr (hc s h0))
+      (mem_torusBox.mpr (isNear_of_star_ne_zero (mem_bitSupport.mp he)))
   · obtain ⟨c, hc, rfl⟩ := exists_eq_sum_plaquette hr (fun e he ↦ hb e fun h' ↦ he (hball h'))
       fun s hs ↦ h s fun e he ↦ hbox (hs e (mem_bitSupport.mp he))
     refine Submodule.sum_mem _ fun p _ ↦ ?_
     by_cases h0 : c p = 0
     · rw [h0, zero_smul]; exact zero_mem _
     refine Submodule.smul_mem _ _ (Submodule.subset_span ⟨p, fun e he ↦ hbox ?_, rfl⟩)
-    exact box_subset_box (d := 0) (mem_box.mpr (hc p h0))
-      (mem_box.mpr (isNear_of_plaquette_ne_zero (mem_bitSupport.mp he)))
+    exact torusBox_subset_torusBox (e := (p, 0)) (mem_torusBox.mpr (hc p h0))
+      (mem_torusBox.mpr (isNear_of_plaquette_ne_zero (mem_bitSupport.mp he)))
 
 end ManyBody.ToricCode

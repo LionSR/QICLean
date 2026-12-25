@@ -80,6 +80,13 @@ open scoped Matrix BigOperators ComplexOrder Kronecker Matrix.Norms.Frobenius Ma
 
 namespace Matrix
 
+/-- A matrix sends the span of `s` into a submodule `p` as soon as it sends every element
+of `s` into `p`. -/
+theorem mulVec_mem_of_mem_span {R m n : Type*} [CommSemiring R] [Fintype n] {M : Matrix m n R}
+    {s : Set (n → R)} {p : Submodule R (m → R)} (h : ∀ x ∈ s, M *ᵥ x ∈ p) {w : n → R}
+    (hw : w ∈ Submodule.span R s) : M *ᵥ w ∈ p :=
+  (Submodule.span_le (p := p.comap M.mulVecLin)).mpr h hw
+
 /-! ## Hermitian matrix action -/
 
 /-- A Hermitian matrix may be moved between the two arguments of the complex

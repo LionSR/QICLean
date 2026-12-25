@@ -13,6 +13,7 @@ import QICLean.ManyBody.Entropy.Filter.Maximizer
 import QICLean.Analysis.Norm.L2OpNormReindex
 import QICLean.Entropy.Surprisal.MarginalTails
 import QICLean.ManyBody.Entropy.SupportedMarginalTails
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Excitation energy of an optimized nested product

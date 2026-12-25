@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
 public import QICLean.ManyBody.Sites.Lattice.Chain
+import QICLean.ManyBody.Thermal.Chain.Blocks
 import QICLean.ManyBody.Thermal.Chain.Contraction
 import QICLean.Init.EmptyIndex
 import QICLean.Entropy.Relative.LiebTraceExponential
@@ -90,41 +91,14 @@ theorem exists_norm_gibbs_covariance_chain_le (β : ℝ) {J : ℝ} (hJ0 : 0 ≤ 
     positivity
   have hH := Ψ.isHermitian_hamiltonian hΨ
   let pos : Fin L → ℕ := fun x ↦ x.val / r'
-  have hfib (j : ℕ) : #{x : Fin L | pos x = j} ≤ r' := by
-    refine (card_le_card (t := interval L (j * r') (j * r' + r')) fun x hx ↦ ?_).trans
-      ((card_interval_le _ _).trans (by omega))
-    have h1 : x.val / r' = j := (mem_filter.1 hx).2
-    rw [Nat.div_eq_iff hr'] at h1
-    exact mem_interval.2 (by omega)
   have hlay : (β • Ψ).IsLayered pos (|β| * (r' * J)) (max q 1 ^ r') := by
     refine ⟨fun k ↦ isHermitian_smul_term _ (hΨ k), fun k x hx y hy ↦ ?_, fun j ↦ ?_, fun j ↦ ?_⟩
-    · have h1 := hT k y hy x hx
-      calc x.val / r' ≤ (y.val + r') / r' := Nat.div_le_div_right (by omega)
-        _ = _ := Nat.add_div_right _ hr'
-    · simp only [norm_smul_term]
-      rw [← mul_sum]
-      gcongr
-      calc _ ≤ ∑ x with pos x = j, ∑ k with x ∈ T k, ‖Ψ.term k‖ := by
-            simp only [sum_filter (s := (univ : Finset κ))]
-            rw [sum_comm]
-            refine sum_le_sum fun k _ ↦ ?_
-            have h0 (x : Fin L) : 0 ≤ if x ∈ T k then ‖Ψ.term k‖ else 0 := by
-              split_ifs <;> positivity
-            split_ifs with hk
-            · obtain ⟨x, hx, hxj⟩ := hk
-              have h1 := single_le_sum (s := {x : Fin L | pos x = j}) (fun x _ ↦ h0 x)
-                (mem_filter.2 ⟨mem_univ x, hxj⟩)
-              rwa [ite_eq_left hx] at h1
-            · exact sum_nonneg fun x _ ↦ h0 x
-        _ ≤ ∑ x with pos x = j, J := sum_le_sum fun x _ ↦ hJ x
-        _ ≤ r' * J := by
-            rw [sum_const, nsmul_eq_mul]
-            gcongr
-            exact hfib j
+    · exact div_le_div_add_one hr' ((hT k y hy x hx).trans (by omega))
+    · convert Ψ.sum_norm_smul_block_le hr' β hJ0 hJ j
     · calc _ ≤ ∏ x with pos x = j, max q 1 :=
             prod_le_prod fun x _ ↦ (hq x).trans (le_max_left _ _)
         _ = max q 1 ^ #{x : Fin L | pos x = j} := prod_const _
-        _ ≤ _ := Nat.pow_le_pow_right (by omega) (hfib j)
+        _ ≤ _ := Nat.pow_le_pow_right (by omega) (card_block_le hr' j)
   -- the positions of the two regions
   set a' := (a + (r' - 1)) / r'
   set b' := b / r'

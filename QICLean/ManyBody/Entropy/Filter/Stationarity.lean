@@ -15,6 +15,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import QICLean.Entropy.Surprisal.MarginalTails
 import QICLean.ManyBody.Sites.SupportedDecomposition
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Stationarity of a filter under unitary conjugation
