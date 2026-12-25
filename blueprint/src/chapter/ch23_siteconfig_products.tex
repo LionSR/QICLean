@@ -163,17 +163,13 @@ otherwise.
     Let $\sigma$ be a permutation of the configurations of a system with any
     bases $X_v$ such that $\sigma(x)$ agrees with $x$ outside a region $S$ and
     $\sigma(x)|_S$ depends only on $x|_S$. Then its permutation matrix
-    $(P_\sigma v)(x)=v(\sigma x)$ is supported on $S$. For permutations
-    $\tau_i$ of the labels of the sites $i=0,\dots,N-1$,
-    $(\bigotimes_i P_{\tau_i}v)(x)=v(\tau_0(x_0),\dots,\tau_{N-1}(x_{N-1}))$.
+    $(P_\sigma v)(x)=v(\sigma x)$ is supported on $S$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:elementary_tensor_power_label_map}
     The entry $(P_\sigma)_{x,y}=\delta_{y,\sigma(x)}$ vanishes when $x$ and $y$
     differ outside $S$, and depends only on $x|_S$ and $y|_S$ when $x$ and
-    $y$ agree outside $S$. Finally
-    $(\bigotimes_i P_{\tau_i})_{x,y}=\prod_i\delta_{y_i,\tau_i(x_i)}$.
+    $y$ agree outside $S$.
 \end{proof}
 
 \begin{lemma}[Placed operators acting on configurations]
