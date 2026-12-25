@@ -20,6 +20,7 @@ import QICLean.ManyBody.Dynamics.DecayFunction.Perturbation
 import QICLean.ManyBody.Dynamics.DecayFunction.RapidDecay
 import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
 import QICLean.ManyBody.Dynamics.RapidDecay
+import QICLean.ManyBody.Dynamics.PowerDecay
 import QICLean.ManyBody.Dynamics.SiteWeights
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.Locality
 import QICLean.Analysis.FilterFunction.FlowKernelDecay
@@ -27,7 +28,7 @@ import QICLean.Analysis.Real.StretchedExponentialSummability
 import Mathlib.Analysis.PSeries
 
 /-!
-# Locality of time averages for perturbations of rapid decay
+# Locality of time averages for perturbations with power decay
 
 Let `H` be the Hamiltonian of a uniformly local interaction with a perturbation on balls. The
 propagation bound with a power of the distance has the error `e^{v|t|} l^{-q}`, which is useful only
@@ -37,14 +38,15 @@ propagation bound with the error `e^{v|t| - l / (R + 1)}` and a velocity `v` tha
 `R`. The removed terms change the evolution of an operator on `S` by at most `|S|` times a power of
 `1 + |t|` and the tail `φ(R)` of the norms of the perturbation at one site. Hence the average
 against a kernel with stretched-exponential decay is localized on the neighbourhood of radius `l`
-up to `e^{-c (l / (R + 1))^β} + φ(R)`. For rapid decay the cutoff `R = √l` suffices.
+up to `e^{-c (l / (R + 1))^β} + φ(R)`. The cutoff is a power `R = l^{1 - η}` of the radius. A power
+law keeps every smaller exponent, and rapid decay is kept.
 
 ## Main results
 
 * `ManyBody.exists_norm_heisenbergAverage_sub_le_of_tail` — a general kernel, with the error in
   terms of the tails of the perturbation.
-* `ManyBody.exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay` — a general kernel.
-* `ManyBody.exists_norm_spectralFlowGenerator_sub_le_of_hasRapidDecay` — the generator of the
+* `ManyBody.exists_norm_heisenbergAverage_sub_le_of_hasPowerDecay` — a general kernel.
+* `ManyBody.exists_norm_spectralFlowGenerator_sub_le_of_hasPowerDecay` — the generator of the
   spectral flow and the spectral filter.
 
 ## References
@@ -264,30 +266,18 @@ theorem exists_norm_heisenbergAverage_sub_le_of_tail {β C₀ c₀ : ℝ} (hβ :
         · exact le_add_of_nonneg_left (by positivity)
     _ = _ := by ring
 
-/-- `e^{-c (l / (√l + 1))^β}` has rapid decay in `l`. -/
-private theorem hasRapidDecay_exp_div_sqrt {c β : ℝ} (hc : 0 < c) (hβ : 0 < β) :
-    HasRapidDecay fun l : ℕ ↦
-      Real.exp (-(c * (1 / ((l.sqrt : ℝ) + 1) * (l : ℝ) ^ (1 : ℝ)) ^ β)) := by
-  have h := ((hasRapidDecay_exp_rpow (c := c * (1 / 2) ^ β) (by positivity) hβ).comp_sqrt)
-  refine h.mono fun l ↦ ?_
-  rw [Real.abs_exp, Real.abs_exp, Real.exp_le_exp, neg_le_neg_iff, mul_assoc,
-    ← Real.mul_rpow (by norm_num) (Nat.cast_nonneg _), Real.rpow_one]
-  gcongr c * ?_ ^ β
-  rw [one_div, one_div, inv_mul_eq_div, inv_mul_eq_div, div_le_div_iff₀ two_pos (by positivity)]
-  have h1 : (l.sqrt : ℝ) * l.sqrt ≤ l := by exact_mod_cast l.sqrt_le
-  have h2 : (l.sqrt : ℝ) ≤ l := by exact_mod_cast l.sqrt_le_self
-  linarith
-
-/-- **Locality of time averages for a perturbation of rapid decay.** Let `Φ` be uniformly local and
-let `Ψ` have terms on the balls `B_r(u)` of norm at most `f r`, where `f` decays faster than every
-power. For a kernel `k` with `|k t| ≤ C₀ e^{-c₀ |t|^β}`, the average of the evolution of an operator
-`A` on `S` under the two interactions together is localized on the neighbourhood of radius `l` of
-`S` up to `‖A‖ (|S| + 1) E l`. The function `E` has rapid decay and depends on the listed parameters
-only. -/
-theorem exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay {β C₀ c₀ : ℝ} (hβ : 0 < β)
+/-- **Locality of time averages for a perturbation with power decay.** Let `Φ` be uniformly local
+and let `Ψ` have terms on the balls `B_r(u)` of norm at most `f r`, where `f` decays with the
+exponent `q > 3 (kg + 1) + 1`. For a kernel `k` with `|k t| ≤ C₀ e^{-c₀ |t|^β}`, the average of the
+evolution of an operator `A` on `S` under the two interactions together is localized on the
+neighbourhood of radius `l` of `S` up to `‖A‖ (|S| + 1) E l`. The function `E` decays with the given
+exponent `ν < q - (kg + 2)` and depends on the listed parameters only. If `f` decays rapidly, so
+does `E`. -/
+theorem exists_norm_heisenbergAverage_sub_le_of_hasPowerDecay {β C₀ c₀ : ℝ} (hβ : 0 < β)
     (hβ1 : β ≤ 1) (hC₀ : 0 ≤ C₀) (hc₀ : 0 < c₀) (R₀ vR : ℕ) (b₀ Kg : ℝ) (kg : ℕ) {f : ℕ → ℝ}
-    (hf : HasRapidDecay f) (hf0 : ∀ r, 0 ≤ f r) :
-    ∃ E : ℕ → ℝ, HasRapidDecay E ∧ (∀ l, 0 ≤ E l) ∧
+    {q ν : ℝ} (hf : HasPowerDecay f q) (hf0 : ∀ r, 0 ≤ f r) (hq : 3 * ((kg : ℝ) + 1) + 1 < q)
+    (hν : ν < q - (kg + 2)) :
+    ∃ E : ℕ → ℝ, (∀ l, 0 ≤ E l) ∧ HasPowerDecay E ν ∧ (HasRapidDecay f → HasRapidDecay E) ∧
       ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
         [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
         (G : SimpleGraph V) (Φ : Interaction X T), IsUniformlyLocal G Φ R₀ vR b₀ Kg kg →
@@ -300,29 +290,34 @@ theorem exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay {β C₀ c₀ : �
               regionExpectation (graphNeighborhood G S l)
                 (heisenbergAverage k (Φ.append Ψ).hamiltonian A)‖ ≤
             ‖A‖ * (S.card + 1) * E l := by
-  obtain ⟨φ, hφ, -, hφ0, hφs, -⟩ := (hf.pow_mul (kg + 1)).exists_antitone_tail
-    fun r ↦ mul_nonneg (by positivity) (hf0 r)
-  obtain ⟨B, hB, hφB⟩ := hφ.exists_nonneg_bound (2 * kg + 3)
+  have hkg : (0 : ℝ) ≤ kg := Nat.cast_nonneg _
+  obtain ⟨B, hB, hs⟩ := exists_sum_Ico_pow_mul_le hf (k := kg + 1) (by push_cast; linarith)
+  simp only [abs_of_nonneg (hf0 _)] at hs
+  obtain ⟨φ, -, hφ0, hφs, hφ, hφr, -⟩ := exists_antitone_tail_of_sum_le
+    (fun r ↦ mul_nonneg (by positivity) (hf0 r)) hs
+  obtain ⟨B', hB', hφB⟩ := hφ.exists_nonneg_bound
   obtain ⟨C, c, hC, hc, h⟩ := exists_norm_heisenbergAverage_sub_le_of_tail.{uV, uX, uk} hβ hβ1 hC₀
-    hc₀ R₀ vR b₀ Kg kg hf0 hφ0 hφs (a := ((2 * kg + 3 : ℕ) : ℝ)) hB (by push_cast; linarith)
-    fun R ↦ by rw [Real.rpow_natCast]; exact (le_abs_self _).trans (hφB R)
-  refine ⟨fun l ↦ C * (Real.exp (-(c * (1 / ((l.sqrt : ℝ) + 1) * (l : ℝ) ^ (1 : ℝ)) ^ β)) +
-    φ l.sqrt), ((hasRapidDecay_exp_div_sqrt hc hβ).add hφ.comp_sqrt).const_mul C, fun l ↦ ?_, ?_⟩
-  · have := hφ0 l.sqrt
-    positivity
-  · intro V _ _ X _ _ ι _ T G Φ hΦ hΦh N Ψ hΨh hΨ k hk hki S A hA l
-    simpa only [Real.rpow_one] using h G Φ hΦ hΦh N Ψ hΨh hΨ k hk hki S A hA l l.sqrt
+    hc₀ R₀ vR b₀ Kg kg hf0 hφ0 hφs hB' (by push_cast; linarith)
+    fun R ↦ (le_abs_self _).trans (hφB R)
+  obtain ⟨E, ρ, hE0, hE, hEr, hle⟩ := hφ.exists_cutoff_profile hφ0 (ν := ν) (by push_cast; linarith)
+    (by push_cast; linarith) hC.le hc hβ
+  refine ⟨E, hE0, hE, fun h ↦ hEr (hφr (h.pow_mul _)), ?_⟩
+  intro V _ _ X _ _ ι _ T G Φ hΦ hΦh N Ψ hΨh hΨ k hk hki S A hA l
+  exact (h G Φ hΦ hΦh N Ψ hΨh hΨ k hk hki S A hA l (ρ l)).trans
+    (mul_le_mul_of_nonneg_left (hle l) (by positivity))
 
-/-- **Locality of the spectral flow and of the filter for a perturbation of rapid decay.** Let `Φ`
-be uniformly local and let `Ψ` have terms on the balls `B_r(u)` of norm at most `f r`. The generator
-of the spectral flow and the filtered operator of the two interactions together have the error
-`‖A‖ (|S| + 1) E l` on the neighbourhood of radius `l` of the support `S` of `A`. The function `E`
-decays rapidly if `f` does. If `f` decays like a stretched exponential with the exponent `α`, so
-does `E` with the exponent `α p / (p + 1)`. -/
-theorem exists_norm_spectralFlowGenerator_sub_le_of_hasRapidDecay {p : ℕ} (hp : 1 ≤ p) {δ : ℝ}
-    (hδ : 0 < δ) (R₀ vR : ℕ) (b₀ Kg : ℝ) (kg : ℕ) {f : ℕ → ℝ} (hf : HasRapidDecay f)
-    (hf0 : ∀ r, 0 ≤ f r) {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) :
-    ∃ E : ℕ → ℝ, HasRapidDecay E ∧ (∀ l, 0 ≤ E l) ∧
+/-- **Locality of the spectral flow and of the filter for a perturbation with power decay.** Let `Φ`
+be uniformly local and let `Ψ` have terms on the balls `B_r(u)` of norm at most `f r`, where `f`
+decays with the exponent `q > 3 (kg + 1) + 1`. The generator of the spectral flow and the filtered
+operator of the two interactions together have the error `‖A‖ (|S| + 1) E l` on the neighbourhood of
+radius `l` of the support `S` of `A`. The function `E` decays with the given exponent
+`ν < q - (kg + 2)`. It decays rapidly if `f` does. If `f` decays like a stretched exponential with
+the exponent `α`, so does `E` with the exponent `α p / (p + 1)`. -/
+theorem exists_norm_spectralFlowGenerator_sub_le_of_hasPowerDecay {p : ℕ} (hp : 1 ≤ p) {δ : ℝ}
+    (hδ : 0 < δ) (R₀ vR : ℕ) (b₀ Kg : ℝ) (kg : ℕ) {f : ℕ → ℝ} {q ν : ℝ} (hf : HasPowerDecay f q)
+    (hf0 : ∀ r, 0 ≤ f r) (hq : 3 * ((kg : ℝ) + 1) + 1 < q) (hν : ν < q - (kg + 2)) {α : ℝ}
+    (hα : 0 < α) (hα1 : α ≤ 1) :
+    ∃ E : ℕ → ℝ, (∀ l, 0 ≤ E l) ∧ HasPowerDecay E ν ∧ (HasRapidDecay f → HasRapidDecay E) ∧
       (HasStretchedRate f α → HasStretchedRate E (α * (p / (p + 1)))) ∧
       ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
         [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
@@ -347,16 +342,18 @@ theorem exists_norm_spectralFlowGenerator_sub_le_of_hasRapidDecay {p : ℕ} (hp 
       exists_norm_spectralFlowGenerator_sub_le_of_hasDecayBound.{uV, uX, max uk uV} hp hδ Kg kg b₁
         hc₁ hα hα1
     have hE := (hasStretchedRate_exp_rpow hc (α * (p / (p + 1)))).const_mul C
-    refine ⟨_, hE.hasRapidDecay (mul_pos hα (kernelExponent_pos hp)), fun l ↦ by positivity,
+    have hEr := hE.hasRapidDecay (mul_pos hα (kernelExponent_pos hp))
+    refine ⟨_, fun l ↦ by positivity, hasRapidDecay_iff_forall_hasPowerDecay.mp hEr ν, fun _ ↦ hEr,
       fun _ ↦ hE, ?_⟩
     intro V _ _ X _ _ ι _ T G Φ hΦ hΦh N Ψ hΨh hΨ S A hA l
     exact hgen G hΦ.card_sphere_le (Φ.append Ψ) b₁ hb₁.le le_rfl
       (Interaction.forall_append_term hΦh hΨh)
       (hdec G Φ hΦ N Ψ fun k ↦ (hΨ k).trans ((le_abs_self _).trans (hfr _))) S A hA l
   · obtain ⟨C₀, c₀, hC₀, hc₀, hW, hw⟩ := exists_abs_kernels_le_exp hp hδ
-    obtain ⟨E, hE, hE0, h⟩ := exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay.{uV, uX, uk}
-      (kernelExponent_pos hp) (kernelExponent_le_one p) hC₀.le hc₀ R₀ vR b₀ Kg kg hf hf0
-    refine ⟨E, hE, hE0, fun h ↦ absurd h hr, ?_⟩
+    obtain ⟨E, hE0, hE, hEr, h⟩ :=
+      exists_norm_heisenbergAverage_sub_le_of_hasPowerDecay.{uV, uX, uk} (kernelExponent_pos hp)
+        (kernelExponent_le_one p) hC₀.le hc₀ R₀ vR b₀ Kg kg hf hf0 hq hν
+    refine ⟨E, hE0, hE, hEr, fun h ↦ absurd h hr, ?_⟩
     intro V _ _ X _ _ ι _ T G Φ hΦ hΦh N Ψ hΨh hΨ S A hA l
     refine ⟨h G Φ hΦ hΦh N Ψ hΨh hΨ _ hW (integrable_spectralFlowKernel hp hδ) S A hA l, ?_⟩
     rw [filterIntegral_eq_heisenbergAverage]
