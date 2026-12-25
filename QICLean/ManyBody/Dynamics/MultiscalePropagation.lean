@@ -562,19 +562,20 @@ private theorem IsLocalizing.norm_commutator_sum_le {V : Type*} [Fintype V] [Dec
   have hMn : ‖M‖ = ‖A‖ := MatrixEvolution.norm_conjTranspose_mul_mul_eq hU hU A
   have hS1 : (S.card : ℝ) ≤ S.card ^ 2 := by exact_mod_cast Nat.le_self_pow two_ne_zero _
   have hβ0 (k) : 0 ≤ β k := (norm_nonneg _).trans (hβ k)
-  have hsum : ∑ m ∈ Finset.range (Fintype.card V + 1), regionShell G S M m = M := by
-    rw [sum_regionShell]
+  set σ := regionShell regionExpectation G S M with hσ
+  have hsum : ∑ m ∈ Finset.range (Fintype.card V + 1), σ m = M := by
+    rw [hσ, sum_regionShell]
     refine regionExpectation_graphNeighborhood_eq_self
-      (E := fun l ↦ ‖A‖ * S.card * (B / ((l : ℝ) + 1) ^ (kg + 3))) ?_ (hloc S A hA) le_rfl
+      (ε := fun l ↦ ‖A‖ * S.card * (B / ((l : ℝ) + 1) ^ (kg + 3))) ?_ (hloc S A hA) le_rfl
     have h1 : Filter.Tendsto (fun l : ℕ ↦ ((l : ℝ) + 1) ^ (kg + 3)) Filter.atTop Filter.atTop :=
       (Filter.tendsto_pow_atTop (by omega)).comp
         (Filter.tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop)
     simpa using (h1.const_div_atTop B).const_mul (‖A‖ * S.card)
   have hcard (m : ℕ) := card_graphNeighborhood_le_of_card_sphere_le hG S m
-  have h0 : ‖regionShell G S M 0‖ ≤ ‖A‖ := (norm_regionExpectation_le _).trans hMn.le
-  have h1 (m : ℕ) : ‖regionShell G S M (m + 1)‖ ≤
+  have h0 : ‖σ 0‖ ≤ ‖A‖ := (norm_regionExpectation_le _).trans hMn.le
+  have h1 (m : ℕ) : ‖σ (m + 1)‖ ≤
       ‖A‖ * S.card * (2 * B / ((m : ℝ) + 1) ^ (kg + 3)) := by
-    rw [regionShell, ← sub_sub_sub_cancel_left _ _ M]
+    rw [hσ, regionShell, ← sub_sub_sub_cancel_left _ _ M]
     refine (norm_sub_le _ _).trans ((add_le_add (hloc S A hA m) (hloc S A hA (m + 1))).trans ?_)
     have h2 : B / (((m + 1 : ℕ) : ℝ) + 1) ^ (kg + 3) ≤ B / ((m : ℝ) + 1) ^ (kg + 3) := by
       gcongr
@@ -582,13 +583,13 @@ private theorem IsLocalizing.norm_commutator_sum_le {V : Type*} [Fintype V] [Dec
     calc _ ≤ ‖A‖ * S.card * (B / ((m : ℝ) + 1) ^ (kg + 3)) +
           ‖A‖ * S.card * (B / ((m : ℝ) + 1) ^ (kg + 3)) := by gcongr
       _ = _ := by ring
-  calc _ = ‖∑ m ∈ Finset.range (Fintype.card V + 1), (regionShell G S M m * ∑ k ∈ s, h k -
-        (∑ k ∈ s, h k) * regionShell G S M m)‖ := by
+  calc _ = ‖∑ m ∈ Finset.range (Fintype.card V + 1), (σ m * ∑ k ∈ s, h k -
+        (∑ k ∈ s, h k) * σ m)‖ := by
         rw [Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.mul_sum, hsum]
-    _ ≤ ∑ m ∈ Finset.range (Fintype.card V + 1), 2 * ‖regionShell G S M m‖ *
+    _ ≤ ∑ m ∈ Finset.range (Fintype.card V + 1), 2 * ‖σ m‖ *
           (S.card * (|Kg| * ((m : ℝ) + 1) ^ (kg + 1)) * θ) :=
         norm_sum_le_of_le _ fun m _ ↦ (norm_commutator_sum_le_card hh hβ hθ
-          (regionShell_mem_supportedOperators G S M m)).trans
+          (regionShell_mem G S m)).trans
           (by gcongr; exact hcard m)
     _ ≤ 2 * ‖A‖ * (S.card * |Kg| * θ) + ∑ m ∈ Finset.range (Fintype.card V),
           ‖A‖ * S.card ^ 2 * (2 * |Kg| * (2 ^ (kg + 2) * B) * θ) * (1 / ((m : ℝ) + 1) ^ 2) := by
