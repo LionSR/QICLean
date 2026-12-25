@@ -53,11 +53,8 @@ private theorem mergeResolution (hcomm : ∀ g h, Commute (φQ g) (φE h))
     (isOrthogonalResolution_labelProj φQE) (fun p ν => ?_)
   · exact commute_groupAlgebraRep_of_commute φQ φE hcomm _ _
   · apply Commute.mul_left
-    · exact commute_groupAlgebraRep_of_eq_mul φQ φE φQE hprod hcomm
-        (IrrepLabel.centralIdem_mem_center p.1) _
-    · exact commute_groupAlgebraRep_of_eq_mul φE φQ φQE
-        (fun g => by rw [hprod, (hcomm g g).eq])
-        (fun g h => (hcomm h g).symm) (IrrepLabel.centralIdem_mem_center p.2) _
+    · exact commute_labelProj_left_of_eq_mul hprod hcomm p.1 _
+    · exact commute_labelProj_right_of_eq_mul hprod hcomm p.2 _
 
 /-- The first marginal of the joint label resolution gives the first label observable.
 OpenAI area-law manuscript, `05-replicas.tex`, lines 112–115, and
@@ -206,11 +203,8 @@ theorem posSemidef_mergeDeficit (hcomm : ∀ g h, Commute (φQ g) (φE h))
   refine R.posSemidef_hom_of_ne_zero (fun p => ?_) fun p hp => ?_
   · have hQE := commute_groupAlgebraRep_of_commute φQ φE hcomm
         (IrrepLabel.centralIdem p.1.1) (IrrepLabel.centralIdem p.1.2)
-    have hQboth := commute_groupAlgebraRep_of_eq_mul φQ φE φQE hprod hcomm
-        (IrrepLabel.centralIdem_mem_center p.1.1) (IrrepLabel.centralIdem p.2)
-    have hEboth := commute_groupAlgebraRep_of_eq_mul φE φQ φQE
-        (fun g => by rw [hprod, (hcomm g g).eq])
-        (fun g h => (hcomm h g).symm) (IrrepLabel.centralIdem_mem_center p.1.2)
+    have hQboth := commute_labelProj_left_of_eq_mul hprod hcomm p.1.1 (IrrepLabel.centralIdem p.2)
+    have hEboth := commute_labelProj_right_of_eq_mul hprod hcomm p.1.2
         (IrrepLabel.centralIdem p.2)
     have hHerm := ((isHermitian_labelProj φQ p.1.1).commute_iff
       (isHermitian_labelProj φE p.1.2)).mp hQE
