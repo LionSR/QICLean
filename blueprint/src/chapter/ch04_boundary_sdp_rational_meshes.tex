@@ -1,11 +1,8 @@
 \section{Rational coordinates, matrix encodings and Gram meshes}
 \label{sec:boundary_sdp_rational_meshes}
 
-To discretize the compressed boundary semidefinite program into a finite
-decidable search over rational inputs and certificates, this section builds
-Gaussian-rational grids with explicit numerator/denominator height bounds,
-exact rational test predicates, matrix codes, bounded rational meshes, Gram
-certificate nets, and rational encodings of the fixed SDP input data.
+Rational grids of bounded height turn the compressed boundary semidefinite
+program into a finite decidable search.
 
 \begin{definition}[Rational grids, heights and Gaussian-rational coordinates]
     \label{def:boundary_sdp_rational_coordinates}
@@ -233,9 +230,8 @@ certificate nets, and rational encodings of the fixed SDP input data.
     matrix grids of explicitly bounded cardinality and entry height.
 \end{lemma}
 \begin{proof}\leanok
-    Each matrix operation reduces entrywise to finite sums and products of
-    Gaussian rationals, so both the height bounds and the decoding
-    commutation identities follow directly from the scalar height calculus of
+    Entrywise each operation is a finite sum of products of
+    Gaussian rationals; apply the height bounds of
     Definition~\ref{def:boundary_sdp_rational_coordinates}.
 \end{proof}
 

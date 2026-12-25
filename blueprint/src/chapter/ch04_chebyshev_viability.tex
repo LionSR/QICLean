@@ -16,6 +16,10 @@ These are the closed spectral conditions used in error reduction; positivity
 of the unsquared filter is not required
 \cite{gap:alvv16_spectral_projector_boundary,gap:alvv16_chebyshev_filter_positivity}.
 
+\begin{tntensors}
+    \tndeclare{A}{gate, orange, right}
+    \tndeclare{B}{gate, blue, left}
+\end{tntensors}
 \begin{theorem}[A common matrix family gives Chebyshev improvement]
     \label{thm:matrix_family_chebyshev_viability}
     \lean{Matrix.aeval_conjEuclideanCLM,
@@ -46,8 +50,7 @@ of the unsquared filter is not required
     \end{align}
     The family $(W_r)$ is fixed before the spectral data and before $S$;
     only the complementary matrices $M_r(Q)$ depend on $Q$.
-    The supplied polynomial identity is an explicit hypothesis. This is a
-    finite-dimensional consequence supporting the polynomial decomposition
+    This is used in the polynomial decomposition
     and error-reduction steps of~\cite[Proposition 5.7 and Lemma 2.9]{Arad2016RigorousRG}.
 \end{theorem}
 
@@ -90,19 +93,19 @@ of the unsquared filter is not required
         V_a      & \text{ is }\frac{\Delta^a}{(1-\delta)^2}\text{-viable for }T.
         \label{eq:operator_word_power_improvement}
     \end{align}
-    Neither the factors nor their summands need commute. The empty word
-    and empty alphabet are included. No identity action of $K$ on $T$
-    is required.
+    The empty word and the empty alphabet are included.
 \end{lemma}
 \begin{proof}\leanok
     In a common eigenbasis $Kb_j=k_jb_j$, one has $K^ab_j=k_j^ab_j$.
-    Distributing the noncommutative product gives
-    \begin{align}
-        K^a=\left(\sum_{i\in I}A_i\otimes B_i\right)^a
-        =\sum_{w\in I^a}A_w\otimes B_w.
-        \label{eq:operator_word_power_expansion}
-    \end{align}
-    The two tensor factors retain the same order. Applying error reduction
+    The line between $A$ and $B$ is the sum over $i\in I$, and $a$ of them
+    are the sum over $w\in I^a$:
+    \begin{tnmath}
+        \begin{equation}
+            K^a = \tn{ A : right=w_1 & B \\ \vdots & \vdots \\ A : right=w_a & B } = \sum_{w\in I^a}A_w\otimes B_w .
+            \label{eq:operator_word_power_expansion}
+        \end{equation}
+    \end{tnmath}
+    Applying error reduction
     to (\ref{eq:operator_word_power_expansion}) gives
     (\ref{eq:operator_word_power_improvement}).
 \end{proof}
@@ -128,11 +131,11 @@ of the unsquared filter is not required
     Then there are operators $R_1,\ldots,R_N$ on $\C^E$ such that
     $K=\sum_r W_r\otimes R_r$ preserves $TG_{\eta_0}$ and its orthogonal
     complement and satisfies
-    \begin{align}
+    \begin{align*}
         \|Kt\|\ge\|t\|\quad(t\in TG_{\eta_0}),
         \qquad
         \|Kz\|^2\le\Delta\|z\|^2\quad(z\in(TG_{\eta_0})^\perp).
-    \end{align}
+    \end{align*}
     For every $a\ge0$ and every $\delta$-viable $S$ for $TG_{\eta_0}$ with
     $\delta<1$, the image sum $V_a=\sum_{w\in\{1,\ldots,N\}^a}W_{w_1}\cdots
     W_{w_a}S$ has dimension at most $C^a\dim S$ and is
@@ -165,11 +168,9 @@ of the unsquared filter is not required
     Then $a\ge2$, $D^2s\le D^a\le D^3s$ and
     $(D^a)^2s\le D^6s^3$.
     If $1\le Q\le D^{12}s^6$ and $\delta\le1/4$, then
-    \begin{align}
+    \begin{align*}
         \frac{(1-\delta)\min(s,Q)}{8Q} & \ge\frac{3}{32D^{12}s^5}>0.
-    \end{align}
-    These are scalar estimates; no sampling event or recursive family is
-    part of the hypotheses or conclusion.
+        \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     The defining inequalities for the upper integer logarithm give the
@@ -184,10 +185,10 @@ of the unsquared filter is not required
     Let $E$ be an inner product space, $K:E\to E$ continuous linear,
     $T\subseteq E$ a subspace and $\Delta\ge0$. Suppose $K$ preserves
     $T$ and $T^\perp$, and satisfies
-    \begin{align}
+    \begin{align*}
         \|t\|&\le\|Kt\| \quad(t\in T),&
         \|Kz\|^2&\le\Delta\|z\|^2 \quad(z\in T^\perp).
-    \end{align}
+    \end{align*}
     For every integer $r\ge0$, $K^r$ preserves these same subspaces,
     has minimum gain one on $T$, and satisfies
     $\|K^rz\|^2\le\Delta^r\|z\|^2$ on $T^\perp$.
@@ -206,7 +207,6 @@ of the unsquared filter is not required
     $T$ and squared norm bound $\Delta\|z\|^2$ on $T^\perp$, with
     $\Delta\in\mathbb R$. Then $K'=IKI^{-1}$ preserves $IT,(IT)^\perp$,
     has minimum gain one on $IT$ and the same squared bound on $(IT)^\perp$.
-    No scalar action on $T$ is required.
 \end{lemma}
 \begin{proof}\leanok
     A surjective isometry maps $T^\perp$ onto $(IT)^\perp$ and preserves
@@ -223,19 +223,17 @@ of the unsquared filter is not required
     satisfies $\|Kz\|^2\le\Delta\|z\|^2$ on $T^\perp$, with $\Delta\ge0$.
     Fix $r\ge0$. If $S\subseteq M$ is $\delta$-viable for $T$ and
     $\delta<1$, set $V_r=\sum_{w\in I^r}A_wS$. Then
-    \begin{align}
+    \begin{align*}
         \dim V_r&\le |I|^r\dim S,&
         V_r&\text{ is }\frac{\Delta^r}{(1-\delta)^2}\text{-viable for }T.
-    \end{align}
-    No common spectral basis, positivity, polynomial representation or
-    identity action of $K$ on $T$ is assumed.
+        \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:invariant_operator_bounds_pow,thm:spectral_operator_word_powers,
         thm:viable_tensor_decomposition}
-    Expand the actual power as $K^r=\sum_w A_w\otimes B_w$, in the same
-    order in both factors. Apply Lemma~\ref{lem:invariant_operator_bounds_pow}
-    and error reduction once to this fixed powered decomposition.
+    By (\ref{eq:operator_word_power_expansion}), $K^r=\sum_w A_w\otimes B_w$. Apply
+    Lemma~\ref{lem:invariant_operator_bounds_pow}
+    and error reduction to this decomposition.
 \end{proof}
 
 \begin{theorem}[Soft low-density window closeness and Chebyshev viability]

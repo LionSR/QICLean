@@ -1,10 +1,9 @@
 \section{Uniform thresholds, stopping rounds, and total failure}
 
-The following numerical bounds choose all scalar constants before the chain
-length and target multiplicity. They support finite repeated sampling in
-\cite[lines 749--755 and 1777--1817]{Arad2016RigorousRG}; no sampling-success
-or running-time assertion is made. The failure function retains the complex
-sphere correction in~\cite{gap:alvv16_random_sampling_net_count}.
+All scalar constants of the repeated sampling in
+\cite[lines 749--755 and 1777--1817]{Arad2016RigorousRG} are chosen before the
+chain length and the target multiplicity. The failure function has the complex
+sphere correction of~\cite{gap:alvv16_random_sampling_net_count}.
 
 \begin{theorem}[The total inverse-square failure budget]
     \label{thm:interval_sampling_failure_budget}
@@ -52,8 +51,7 @@ sphere correction in~\cite{gap:alvv16_random_sampling_net_count}.
         \le\frac{1}{(N+1)^2}
         \label{eq:uniform_interval_sampling_total_failure}
     \end{align}
-    also holds in the extended nonnegative reals. No sampling carrier,
-    retained subspace, or successful event is an input to these choices.
+    also holds in the extended nonnegative reals.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:bootstrap_failure_polynomial_threshold,
