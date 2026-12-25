@@ -140,14 +140,8 @@ theorem exists_interleaved_output_polynomial_bound_with_constants
   let Cpoly := 1 + 1000000 * (Ccommon * CN) ^ 2 * CM ^ 2
   have hCD : 1 ≤ CD := one_le_exp_iff.mpr hKD
   have hCs : 1 ≤ Cs := by dsimp only [Cs]; linarith only [hKD]
-  have hCt : 1 ≤ Ct := by
-    have hnonneg : 0 ≤ 1073741824 * CD ^ 24 * Cs ^ 10 := by positivity
-    dsimp only [Ct]
-    linarith only [hnonneg]
-  have hCNtree : 1 ≤ CNtree := by
-    have hnonneg : 0 ≤ 32 * CD ^ 12 * Cs ^ 5 := by positivity
-    dsimp only [CNtree]
-    linarith only [hnonneg]
+  have hCt : 1 ≤ Ct := le_add_of_nonneg_right (by positivity)
+  have hCNtree : 1 ≤ CNtree := le_add_of_nonneg_right (by positivity)
   have hKcost : 1 ≤ Kcost := hCt.trans (le_max_left Ct Ke)
   have hCpoly : 0 < Cpoly := by dsimp only [Cpoly]; positivity
   have hlogPoly := log_interleavedOutputPolynomialCoefficient_le gamma g u K KD
