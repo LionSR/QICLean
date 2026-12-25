@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Norm.GroupAverage
+public import QICLean.Analysis.Norm.SchwingerDysonPositivity
 public import QICLean.Probability.Haar.UnitaryHaar
 public import QICLean.Spectral.Eigenvalue.UnitaryLogarithm
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
@@ -42,7 +43,8 @@ the passage to the gauge-averaged hierarchy is recorded in `docs/conjectures/lat
 
 @[expose] public section
 
-open MeasureTheory MatrixCoefficient Matrix
+open MeasureTheory MatrixCoefficient Matrix Filter Topology
+open scoped ComplexOrder
 
 namespace SchwingerDyson
 
@@ -309,5 +311,182 @@ theorem eq_gibbs_specialUnitaryLattice [Nonempty n] (S : polynomialFunctions (li
     (hX := hasDerivAt_linkRepSU_linkCurveSU)
     (continuous_linkRepSU E n) ?_ S ω hω1 R C hR hC hSD
   exact closure_linkCurveSU
+
+/-! ### `SU(N)` gauge transformations -/
+
+section GaugeSU
+
+variable {V : Type*} [Fintype V] (src tgt : E → V)
+
+/-- The gauge transformation `U_e ↦ h_{s(e)}⁻¹ U_e h_{t(e)}` of `SU(N)` links. -/
+def gaugeActSU (x : E → specialUnitaryGroup n ℂ) (h : V → specialUnitaryGroup n ℂ) :
+    E → specialUnitaryGroup n ℂ :=
+  fun e ↦ (h (src e))⁻¹ * x e * h (tgt e)
+
+omit [Fintype E] [DecidableEq E] [Fintype V] in
+theorem gaugeActSU_gaugeActSU (x : E → specialUnitaryGroup n ℂ)
+    (h h' : V → specialUnitaryGroup n ℂ) :
+    gaugeActSU src tgt (gaugeActSU src tgt x h') h = gaugeActSU src tgt x (h' * h) := by
+  funext e; simp only [gaugeActSU, Pi.mul_apply, _root_.mul_inv_rev]; group
+
+omit [Fintype E] [DecidableEq E] [Fintype V] in
+theorem continuous_gaugeActSU (x : E → specialUnitaryGroup n ℂ) :
+    Continuous (gaugeActSU src tgt x) :=
+  continuous_pi fun e ↦ ((continuous_apply (src e)).inv.mul continuous_const).mul
+    (continuous_apply (tgt e))
+
+omit [Fintype V] in
+theorem linkRepSU_gaugeActSU (x : E → specialUnitaryGroup n ℂ)
+    (h : V → specialUnitaryGroup n ℂ) :
+    linkRepSU E n (gaugeActSU src tgt x h) =
+      blockDiagonal (fun e ↦ ((h (src e))⁻¹ : specialUnitaryGroup n ℂ).val) * linkRepSU E n x *
+        blockDiagonal (fun e ↦ (h (tgt e)).val) := by
+  rw [show linkRepSU E n x = blockDiagonal fun e ↦ (x e).val from rfl, ← blockDiagonal_mul,
+    ← blockDiagonal_mul]
+  rfl
+
+/-- The gauge average for `SU(N)` links. -/
+noncomputable def gaugeExpectationSU :
+    polynomialFunctions (linkRepSU E n) →ₗ[ℂ]
+      GroupAverage.invariants (linkRepSU E n) (gaugeActSU src tgt) :=
+  GroupAverage.conditionalExpectation (Measure.pi fun _ : V ↦ specialUnitaryHaar n)
+    (continuous_linkRepSU E n) (continuous_gaugeActSU src tgt) (gaugeActSU_gaugeActSU src tgt)
+    _ _ (linkRepSU_gaugeActSU src tgt)
+
+end GaugeSU
+
+/-! ### Convergence of the levels of the bootstrap -/
+
+section Levels
+
+theorem blockDiagonal_mem_unitaryGroup {M : E → Matrix n n ℂ}
+    (hM : ∀ e, M e ∈ unitaryGroup n ℂ) : blockDiagonal M ∈ unitaryGroup (n × E) ℂ := by
+  rw [mem_unitaryGroup_iff, star_eq_conjTranspose, blockDiagonal_conjTranspose,
+    ← blockDiagonal_mul, ← blockDiagonal_one]
+  congr 1; funext e
+  have := mem_unitaryGroup_iff.mp (hM e)
+  rwa [star_eq_conjTranspose] at this
+
+/-- **The levels of the bootstrap with Hermitian-conjugation positivity converge, `U(N)` links**
+(arXiv:2404.16925, Sec. 2, for the full set of polynomial functions of the links). -/
+theorem tendsto_gibbs_unitaryLattice (S : polynomialFunctions (linkRep E n))
+    (ω : ℕ → polynomialFunctions (linkRep E n) →ₗ[ℂ] ℂ) (hω1 : ∀ k, ω k 1 = 1)
+    (hpos : ∀ k (p : polynomialFunctions (linkRep E n)),
+      (p : (E → unitaryGroup n ℂ) → ℂ) ∈ degreeLE (linkRep E n) k → 0 ≤ ω k (conj p * p))
+    (hSD : ∀ k i (g : polynomialFunctions (linkRep E n)),
+      (g : (E → unitaryGroup n ℂ) → ℂ) ∈ degreeLE (linkRep E n) k →
+        ω k (linkDerivation i g + g * linkDerivation i S) = 0) :
+    ∫ x, Complex.exp ((S : (E → unitaryGroup n ℂ) → ℂ) x) ∂(Measure.pi fun _ ↦ unitaryHaar n) ≠ 0 ∧
+      ∀ f : polynomialFunctions (linkRep E n), Tendsto (fun k ↦ ω k f) atTop
+        (𝓝 ((∫ x, (f : (E → unitaryGroup n ℂ) → ℂ) x * Complex.exp ((S : _ → ℂ) x)
+          ∂(Measure.pi fun _ ↦ unitaryHaar n)) /
+          ∫ x, Complex.exp ((S : (E → unitaryGroup n ℂ) → ℂ) x)
+            ∂(Measure.pi fun _ ↦ unitaryHaar n))) := by
+  refine tendsto_gibbs_of_nonneg (ρ := linkRep E n) (Measure.pi fun _ : E ↦ unitaryHaar n)
+    (ι := E × {X : Matrix n n ℂ // Xᴴ = -X})
+    (γ := fun i ↦ linkCurve i.1 i.2) (hγ := fun i ↦ linkCurve_add i.1 i.2)
+    (X := fun i ↦ linkGenerator i.1 i.2) (hX := hasDerivAt_linkRep_linkCurve)
+    (continuous_linkRep E n) (fun x ↦ blockDiagonal_mem_unitaryGroup fun e ↦ (x e).property)
+    ?_ S ω hω1 hpos hSD
+  exact closure_linkCurve
+
+/-- **The levels of the bootstrap with Hermitian-conjugation positivity converge, `SU(N)`
+links** (arXiv:2404.16925, Sec. 2, for the full set of polynomial functions of the links). -/
+theorem tendsto_gibbs_specialUnitaryLattice [Nonempty n]
+    (S : polynomialFunctions (linkRepSU E n))
+    (ω : ℕ → polynomialFunctions (linkRepSU E n) →ₗ[ℂ] ℂ) (hω1 : ∀ k, ω k 1 = 1)
+    (hpos : ∀ k (p : polynomialFunctions (linkRepSU E n)),
+      (p : (E → specialUnitaryGroup n ℂ) → ℂ) ∈ degreeLE (linkRepSU E n) k → 0 ≤ ω k (conj p * p))
+    (hSD : ∀ k i (g : polynomialFunctions (linkRepSU E n)),
+      (g : (E → specialUnitaryGroup n ℂ) → ℂ) ∈ degreeLE (linkRepSU E n) k →
+        ω k (linkDerivationSU i g + g * linkDerivationSU i S) = 0) :
+    ∫ x, Complex.exp ((S : (E → specialUnitaryGroup n ℂ) → ℂ) x)
+      ∂(Measure.pi fun _ ↦ specialUnitaryHaar n) ≠ 0 ∧
+      ∀ f : polynomialFunctions (linkRepSU E n), Tendsto (fun k ↦ ω k f) atTop
+        (𝓝 ((∫ x, (f : (E → specialUnitaryGroup n ℂ) → ℂ) x * Complex.exp ((S : _ → ℂ) x)
+          ∂(Measure.pi fun _ ↦ specialUnitaryHaar n)) /
+          ∫ x, Complex.exp ((S : (E → specialUnitaryGroup n ℂ) → ℂ) x)
+            ∂(Measure.pi fun _ ↦ specialUnitaryHaar n))) := by
+  refine tendsto_gibbs_of_nonneg (ρ := linkRepSU E n)
+    (Measure.pi fun _ : E ↦ specialUnitaryHaar n)
+    (ι := E × {X : Matrix n n ℂ // Xᴴ = -X ∧ X.trace = 0})
+    (γ := fun i ↦ linkCurveSU i.1 i.2) (hγ := fun i ↦ linkCurveSU_add i.1 i.2)
+    (X := fun i ↦ blockDiagonal (Pi.single i.1 i.2.val))
+    (hX := hasDerivAt_linkRepSU_linkCurveSU) (continuous_linkRepSU E n)
+    (fun x ↦ blockDiagonal_mem_unitaryGroup fun e ↦
+      (mem_specialUnitaryGroup_iff.mp (x e).property).1) ?_ S ω hω1 hpos hSD
+  exact closure_linkCurveSU
+
+variable {V : Type*} [Fintype V] (src tgt : E → V)
+
+/-- **The gauge-invariant bootstrap with Hermitian-conjugation positivity converges, `U(N)`
+links.** The functionals `ω_k` are defined on the gauge-invariant polynomial functions only,
+with `ω_k (P (p̄ p)) ≥ 0` and the gauge-averaged Schwinger–Dyson equations at level `k`
+(arXiv:2404.16925, Sec. 2; the identification of the averaged equations with the loop
+equations is on paper, `docs/conjectures/lattice_bootstrap.md`). -/
+theorem tendsto_gibbs_unitaryLattice_gaugeInvariant (S : polynomialFunctions (linkRep E n))
+    (ω : ℕ → GroupAverage.invariants (linkRep E n) (gaugeAct src tgt) →ₗ[ℂ] ℂ)
+    (hω1 : ∀ k, ω k 1 = 1)
+    (hpos : ∀ k (p : polynomialFunctions (linkRep E n)),
+      (p : (E → unitaryGroup n ℂ) → ℂ) ∈ degreeLE (linkRep E n) k →
+        0 ≤ ω k (gaugeExpectation src tgt (conj p * p)))
+    (hSD : ∀ k i (g : polynomialFunctions (linkRep E n)),
+      (g : (E → unitaryGroup n ℂ) → ℂ) ∈ degreeLE (linkRep E n) k →
+        ω k (gaugeExpectation src tgt (linkDerivation i g + g * linkDerivation i S)) = 0) :
+    ∫ x, Complex.exp ((S : (E → unitaryGroup n ℂ) → ℂ) x) ∂(Measure.pi fun _ ↦ unitaryHaar n) ≠ 0 ∧
+      ∀ f : GroupAverage.invariants (linkRep E n) (gaugeAct src tgt),
+      Tendsto (fun k ↦ ω k f) atTop
+        (𝓝 ((∫ x, ((f : polynomialFunctions (linkRep E n)) : (E → unitaryGroup n ℂ) → ℂ) x *
+          Complex.exp ((S : _ → ℂ) x) ∂(Measure.pi fun _ ↦ unitaryHaar n)) /
+          ∫ x, Complex.exp ((S : (E → unitaryGroup n ℂ) → ℂ) x)
+            ∂(Measure.pi fun _ ↦ unitaryHaar n))) := by
+  refine tendsto_gibbs_of_nonneg_of_projection (ρ := linkRep E n)
+    (Measure.pi fun _ : E ↦ unitaryHaar n)
+    (ι := E × {X : Matrix n n ℂ // Xᴴ = -X})
+    (γ := fun i ↦ linkCurve i.1 i.2) (hγ := fun i ↦ linkCurve_add i.1 i.2)
+    (X := fun i ↦ linkGenerator i.1 i.2) (hX := hasDerivAt_linkRep_linkCurve)
+    (continuous_linkRep E n) (fun x ↦ blockDiagonal_mem_unitaryGroup fun e ↦ (x e).property)
+    ?_ _ (gaugeExpectation src tgt) (GroupAverage.conditionalExpectation_of_mem _ _ _ _ _ _ _)
+    S ω hω1 hpos hSD
+  exact closure_linkCurve
+
+/-- **The gauge-invariant bootstrap with Hermitian-conjugation positivity converges, `SU(N)`
+links**, the setting of arXiv:2404.16925 (Sec. 2; SU(2) and SU(3) in its examples). The
+functionals `ω_k` are defined on the gauge-invariant polynomial functions only, with
+`ω_k (P (p̄ p)) ≥ 0` and the gauge-averaged Schwinger–Dyson equations at level `k`; the
+identification of the averaged equations with the loop equations is on paper
+(`docs/conjectures/lattice_bootstrap.md`). -/
+theorem tendsto_gibbs_specialUnitaryLattice_gaugeInvariant [Nonempty n]
+    (S : polynomialFunctions (linkRepSU E n))
+    (ω : ℕ → GroupAverage.invariants (linkRepSU E n) (gaugeActSU src tgt) →ₗ[ℂ] ℂ)
+    (hω1 : ∀ k, ω k 1 = 1)
+    (hpos : ∀ k (p : polynomialFunctions (linkRepSU E n)),
+      (p : (E → specialUnitaryGroup n ℂ) → ℂ) ∈ degreeLE (linkRepSU E n) k →
+        0 ≤ ω k (gaugeExpectationSU src tgt (conj p * p)))
+    (hSD : ∀ k i (g : polynomialFunctions (linkRepSU E n)),
+      (g : (E → specialUnitaryGroup n ℂ) → ℂ) ∈ degreeLE (linkRepSU E n) k →
+        ω k (gaugeExpectationSU src tgt (linkDerivationSU i g + g * linkDerivationSU i S)) = 0) :
+    ∫ x, Complex.exp ((S : (E → specialUnitaryGroup n ℂ) → ℂ) x)
+      ∂(Measure.pi fun _ ↦ specialUnitaryHaar n) ≠ 0 ∧
+      ∀ f : GroupAverage.invariants (linkRepSU E n) (gaugeActSU src tgt),
+      Tendsto (fun k ↦ ω k f) atTop
+        (𝓝 ((∫ x,
+          ((f : polynomialFunctions (linkRepSU E n)) : (E → specialUnitaryGroup n ℂ) → ℂ) x *
+          Complex.exp ((S : _ → ℂ) x) ∂(Measure.pi fun _ ↦ specialUnitaryHaar n)) /
+          ∫ x, Complex.exp ((S : (E → specialUnitaryGroup n ℂ) → ℂ) x)
+            ∂(Measure.pi fun _ ↦ specialUnitaryHaar n))) := by
+  refine tendsto_gibbs_of_nonneg_of_projection (ρ := linkRepSU E n)
+    (Measure.pi fun _ : E ↦ specialUnitaryHaar n)
+    (ι := E × {X : Matrix n n ℂ // Xᴴ = -X ∧ X.trace = 0})
+    (γ := fun i ↦ linkCurveSU i.1 i.2) (hγ := fun i ↦ linkCurveSU_add i.1 i.2)
+    (X := fun i ↦ blockDiagonal (Pi.single i.1 i.2.val))
+    (hX := hasDerivAt_linkRepSU_linkCurveSU) (continuous_linkRepSU E n)
+    (fun x ↦ blockDiagonal_mem_unitaryGroup fun e ↦
+      (mem_specialUnitaryGroup_iff.mp (x e).property).1)
+    ?_ _ (gaugeExpectationSU src tgt)
+    (GroupAverage.conditionalExpectation_of_mem _ _ _ _ _ _ _) S ω hω1 hpos hSD
+  exact closure_linkCurveSU
+
+end Levels
 
 end SchwingerDyson

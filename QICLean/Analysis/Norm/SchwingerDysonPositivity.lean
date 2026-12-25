@@ -243,4 +243,33 @@ theorem tendsto_gibbs_of_nonneg (hρ : Continuous ρ) (hU : ∀ x, ρ x ∈ Matr
   exact norm_apply_le_one_of_nonneg hU (ω k) k (hpos k) (hω1 k)
     (Set.pow_subset_pow_right (Set.mem_insert _ _) (by omega) hj)
 
+/-- **The gauge-averaged bootstrap with Hermitian-conjugation positivity converges.** Let `B` be
+a subalgebra of the polynomial functions (the gauge-invariant ones) and `P` a linear map onto it
+that fixes `B` (the gauge average). Let `ω_k` be linear functionals on `B` alone with
+`ω_k 1 = 1`, `ω_k (P (p̄ p)) ≥ 0` for `p` of degree at most `k`, and the averaged
+Schwinger–Dyson equations `ω_k (P (D g + g D S)) = 0` for `g` of degree at most `k`. Then
+`ω_k f → ∫ f e^S / ∫ e^S` for every `f ∈ B`. -/
+theorem tendsto_gibbs_of_nonneg_of_projection (hρ : Continuous ρ)
+    (hU : ∀ x, ρ x ∈ Matrix.unitaryGroup n ℂ)
+    (hgen : Subgroup.closure (⋃ i, Set.range (γ i)) = ⊤)
+    (B : Subalgebra ℂ (polynomialFunctions ρ)) (P : polynomialFunctions ρ →ₗ[ℂ] B)
+    (hP : ∀ b : B, P b = b) (S : polynomialFunctions ρ) (ω : ℕ → B →ₗ[ℂ] ℂ)
+    (hω1 : ∀ k, ω k 1 = 1)
+    (hpos : ∀ k (p : polynomialFunctions ρ), (p : G → ℂ) ∈ degreeLE ρ k →
+      0 ≤ ω k (P (conj p * p)))
+    (hSD : ∀ k i (g : polynomialFunctions ρ), (g : G → ℂ) ∈ degreeLE ρ k →
+      ω k (P (derivation (hX i) (map_zero_of_map_add (hγ i)) g +
+        g * derivation (hX i) (map_zero_of_map_add (hγ i)) S)) = 0) :
+    ∫ x, Complex.exp ((S : G → ℂ) x) ∂μ ≠ 0 ∧ ∀ f : B,
+      Tendsto (fun k ↦ ω k f) atTop
+        (𝓝 ((∫ x, ((f : polynomialFunctions ρ) : G → ℂ) x * Complex.exp ((S : G → ℂ) x) ∂μ) /
+          ∫ x, Complex.exp ((S : G → ℂ) x) ∂μ)) := by
+  have h1 (k : ℕ) : (ω k ∘ₗ P) 1 = 1 := by
+    rw [LinearMap.comp_apply,
+      show (1 : polynomialFunctions ρ) = ((1 : B) : polynomialFunctions ρ) from rfl, hP, hω1]
+  obtain ⟨hZ, hlim⟩ := tendsto_gibbs_of_nonneg μ γ hγ X hX hρ hU hgen S (fun k ↦ ω k ∘ₗ P) h1
+    hpos hSD
+  refine ⟨hZ, fun f ↦ ?_⟩
+  simpa [hP] using hlim f
+
 end SchwingerDyson
