@@ -1145,6 +1145,23 @@ $D$. This section places a matrix between two such systems.
     with every matrix on $B$ proves the partial-trace identity.
 \end{proof}
 
+\begin{lemma}[States and supports after blocking]
+    \label{lem:sites_block_state}
+    \lean{ManyBody.blockVector, ManyBody.regionState_blockVector, ManyBody.regionEntropy_blockVector,
+        ManyBody.reindex_blockConfigEquiv_symm_mem_supportedOperators}
+    \leanok
+    \uses{def:sites_block, def:sites-regional-state, def:sites_supported}
+    Merge the sites of a finite system into blocks along a map $f$ of sites, and let $D'$ be a set of
+    blocks. In the blocked system a vector $\psi$ has on $D'$ the state that it has on the union
+    $f^{-1}(D')$ of the blocks, and the same entropy. An operator supported on $T$ is supported on
+    the set $f(T)$ of blocks.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The cut of the blocked system along $D'$ is the cut of the system along $f^{-1}(D')$. For the
+    supports, $T\subseteq f^{-1}(f(T))$.
+\end{proof}
+
 \begin{theorem}[Regional partial traces on subsets]
     \label{thm:sites_regionMatrix_eq_on_subset}
     \lean{ManyBody.regionMatrix_eq_on_subset}

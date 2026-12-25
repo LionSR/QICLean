@@ -13,6 +13,8 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import QICLean.Analysis.Optimization.DensitySimplex
 import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Complex powers of filters and the vector three-lines argument
@@ -222,7 +224,7 @@ theorem norm_chainPow_le (hW : ∀ j, (W j)ᴴ * W j = 1) (k : ℕ) {z : ℂ} (h
   induction k with
   | zero =>
     rw [chainPow_zero_length, Finset.prod_range_zero]
-    exact norm_le_one_of_conjTranspose_mul_self (by simp)
+    exact l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one (by simp)
   | succ k ih =>
     rw [chainPow_succ, Finset.prod_range_succ, mul_comm (∏ i ∈ Finset.range k, _)]
     refine (norm_mul_le _ _).trans (mul_le_mul ?_ ih (norm_nonneg _) (by positivity))

@@ -16,6 +16,7 @@ import QICLean.Spectral.LowEnergy.Coordinates
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import QICLean.Spectral.Eigenvalue.GlobalGap
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Upper bounds for the gap of an open chain
@@ -96,7 +97,7 @@ theorem Interaction.gap_le_sum_of_mem {V : Type*} [Fintype V] [DecidableEq V] {X
     simpa only [K, place_mul, place_conjTranspose, place_one] using
       congrArg (place (X := X) {x}) hUunit
   have hφ : ‖toEuclideanLin K Ω‖ = 1 :=
-    (Entropy.norm_toEuclideanLin_of_conjTranspose_mul_self hK Ω).trans hΩ
+    (Matrix.norm_toEuclideanLin_of_conjTranspose_mul_self hK Ω).trans hΩ
   have horth : ⟪Ω, toEuclideanLin K Ω⟫_ℂ = 0 := by
     simpa only [K, inner_place] using hU
   have hgap : Δ ≤
@@ -117,7 +118,7 @@ theorem Interaction.gap_le_sum_of_mem {V : Type*} [Fintype V] [DecidableEq V] {X
       (place_mem_supportedOperators (X := X) (U : Matrix _ _ ℂ)) (Φ.mem i)
       (Finset.disjoint_singleton_left.mpr hi)
     rw [← LinearMap.adjoint_inner_right, ← toEuclideanLin_conjTranspose_eq_adjoint,
-      ← Entropy.toEuclideanLin_mul_apply, ← Entropy.toEuclideanLin_mul_apply, Matrix.mul_assoc,
+      ← Matrix.toEuclideanLin_mul_apply, ← Matrix.toEuclideanLin_mul_apply, Matrix.mul_assoc,
       ← hc.eq, ← Matrix.mul_assoc, hK, Matrix.one_mul]
   have hsum := Finset.sum_le_sum (s := Finset.univ) (f := fun i ↦
       (⟪toEuclideanLin K Ω, toEuclideanLin (Φ.term i) (toEuclideanLin K Ω)⟫_ℂ).re -

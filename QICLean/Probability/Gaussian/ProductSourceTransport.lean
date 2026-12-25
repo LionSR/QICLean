@@ -75,16 +75,6 @@ private theorem integral_sandwich_entry {Ω m n r s : Type*} [MeasurableSpace Ω
   rw [integral_finsetSum _ (fun i _ ↦ ((hf i j).const_mul _).mul_const _)]
   simp only [integral_mul_const, integral_const_mul]
 
-private theorem integrable_matrix_of_entries {Ω m n : Type*} [MeasurableSpace Ω]
-    [Fintype m] [Fintype n] (μ : Measure Ω) (f : Ω → Matrix m n ℂ)
-    (hf : ∀ i j, Integrable (fun x ↦ f x i j) μ) : Integrable f μ := by
-  have hpi : Integrable (fun x ↦ ((fun i j ↦ f x i j) : m → n → ℂ)) μ :=
-    Integrable.of_eval fun i ↦ Integrable.of_eval fun j ↦ hf i j
-  have hMatrix : AEStronglyMeasurable f μ :=
-    (show Continuous (Matrix.of (m := m) (n := n) (α := ℂ)) from
-      continuous_id.matrixOf).comp_aestronglyMeasurable hpi.aestronglyMeasurable
-  exact hpi.congr'_eNorm hMatrix (Filter.Eventually.of_forall fun _ ↦ rfl)
-
 omit [Fintype X] [Fintype Z] [DecidableEq A] [DecidableEq C] in
 theorem integrable_ambientSourceU (k : ℕ) (lam : A → ℝ) (mu : C → ℝ)
     (E : Matrix W A ℂ) (Et : Matrix Y C ℂ) (j : Fin k) :
