@@ -192,7 +192,7 @@ theorem norm_starProjection_starProjection_le_of_friedrichs_bound
   · exact starProjection_mem_orthogonal_of_le V (U ⊓ V) inf_le_right hvInter
 
 private theorem friedrichs_anticommutator_reduced
-    (U V : Submodule ℂ E) {η : ℝ} (hη : 0 ≤ η) (hηle : η ≤ 1)
+    (U V : Submodule ℂ E) {η : ℝ} (hη : 0 ≤ η)
     (hAngle : IsFriedrichsBound U V η)
     {v : E} (hvInter : v ∈ (U ⊓ V)ᗮ) :
     -η * (RCLike.re (⟪Uᗮ.starProjection v, v⟫_ℂ) +
@@ -290,8 +290,24 @@ private theorem friedrichs_anticommutator_reduced
     exact norm_add_sq a b
   linarith [heSq]
 
-private theorem friedrichs_anticommutator_of_le_one
-    (U V : Submodule ℂ E) {η : ℝ} (hη : 0 ≤ η) (hηle : η ≤ 1)
+/-- A Friedrichs bound for two ground-space ranges gives the anticommutator lower bound
+for their complementary excitation projections.
+
+Let `U` and `V` be the ranges of the ground-space projections `qᵢ` and `qⱼ`. Then
+`Uᗮ.starProjection` and `Vᗮ.starProjection` are the complementary excitation projections
+`hᵢ = 1 - qᵢ` and `hⱼ = 1 - qⱼ`. If the Friedrichs overlap of `U` and `V`, with their
+common intersection removed, is at most `η`, then
+`hᵢhⱼ + hⱼhᵢ ≥ -η(hᵢ + hⱼ)` as a quadratic-form inequality.
+
+This is the generic two-projection reduction from the ground-space
+principal-angle estimate to arXiv:2011.12127, Section IV.C,
+`eq:4:martingale-2` (lines 2176--2182). It does not assert the false all-vector
+norm compression bound for the excitation product. The MPS-specific task is only
+to supply the uniform ground-space Friedrichs bound in the chosen blocking
+convention, as recorded
+in `https://sirui-lu.com/TNLean/paper-gaps/cpgsv21_martingale_overlap.pdf`. -/
+theorem re_inner_anticommutator_starProjection_orthogonal_ge_neg_of_friedrichs_bound
+    (U V : Submodule ℂ E) {η : ℝ} (hη : 0 ≤ η)
     (hAngle : IsFriedrichsBound U V η) (v : E) :
     -η * (RCLike.re (⟪Uᗮ.starProjection v, v⟫_ℂ) +
       RCLike.re (⟪Vᗮ.starProjection v, v⟫_ℂ)) ≤
@@ -328,51 +344,9 @@ private theorem friedrichs_anticommutator_of_le_one
     change ‖Vᗮ.starProjection z‖ ^ 2 = ‖Vᗮ.starProjection v‖ ^ 2
     rw [hVz]
   have h :=
-    friedrichs_anticommutator_reduced U V hη hηle hAngle hzInter
+    friedrichs_anticommutator_reduced U V hη hAngle hzInter
   rw [hUdiag, hVdiag, hUz, hVz] at h
   exact h
-
-/-- A Friedrichs bound for two ground-space ranges gives the anticommutator lower bound
-for their complementary excitation projections.
-
-Let `U` and `V` be the ranges of the ground-space projections `qᵢ` and `qⱼ`. Then
-`Uᗮ.starProjection` and `Vᗮ.starProjection` are the complementary excitation projections
-`hᵢ = 1 - qᵢ` and `hⱼ = 1 - qⱼ`. If the Friedrichs overlap of `U` and `V`, with their
-common intersection removed, is at most `η`, then
-`hᵢhⱼ + hⱼhᵢ ≥ -η(hᵢ + hⱼ)` as a quadratic-form inequality.
-
-This is the generic two-projection reduction from the ground-space
-principal-angle estimate to arXiv:2011.12127, Section IV.C,
-`eq:4:martingale-2` (lines 2176--2182). It does not assert the false all-vector
-norm compression bound for the excitation product. The MPS-specific task is only
-to supply the uniform ground-space Friedrichs bound in the chosen blocking
-convention, as recorded
-in `https://sirui-lu.com/TNLean/paper-gaps/cpgsv21_martingale_overlap.pdf`. -/
-theorem re_inner_anticommutator_starProjection_orthogonal_ge_neg_of_friedrichs_bound
-    (U V : Submodule ℂ E) {η : ℝ} (hη : 0 ≤ η)
-    (hAngle : IsFriedrichsBound U V η) (v : E) :
-    -η * (RCLike.re (⟪Uᗮ.starProjection v, v⟫_ℂ) +
-      RCLike.re (⟪Vᗮ.starProjection v, v⟫_ℂ)) ≤
-      RCLike.re (⟪Uᗮ.starProjection v, Vᗮ.starProjection v⟫_ℂ) +
-      RCLike.re (⟪Vᗮ.starProjection v, Uᗮ.starProjection v⟫_ℂ) := by
-  by_cases hηle : η ≤ 1
-  · exact friedrichs_anticommutator_of_le_one U V hη hηle hAngle v
-  · have hOne : IsFriedrichsBound U V 1 := by
-      intro x _ _ y _ _
-      simpa using norm_inner_le_norm x y
-    have h :=
-      friedrichs_anticommutator_of_le_one U V (η := 1) zero_le_one le_rfl hOne v
-    have hdiag : 0 ≤ RCLike.re (⟪Uᗮ.starProjection v, v⟫_ℂ) +
-        RCLike.re (⟪Vᗮ.starProjection v, v⟫_ℂ) :=
-      add_nonneg (Uᗮ.re_inner_starProjection_nonneg v)
-        (Vᗮ.re_inner_starProjection_nonneg v)
-    calc
-      -η * (RCLike.re (⟪Uᗮ.starProjection v, v⟫_ℂ) +
-          RCLike.re (⟪Vᗮ.starProjection v, v⟫_ℂ)) ≤
-          -1 * (RCLike.re (⟪Uᗮ.starProjection v, v⟫_ℂ) +
-            RCLike.re (⟪Vᗮ.starProjection v, v⟫_ℂ)) := by
-        exact mul_le_mul_of_nonneg_right (neg_le_neg_iff.mpr (le_of_not_ge hηle)) hdiag
-      _ ≤ _ := h
 
 /-- On the reduced range of the first projection, a Friedrichs overlap bound
 gives the directional compression estimate

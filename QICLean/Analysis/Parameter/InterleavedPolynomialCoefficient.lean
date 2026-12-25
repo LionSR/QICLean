@@ -222,7 +222,7 @@ theorem interleaved_log_coefficient_bound_le
     (U u gamma g K KD CK : ℝ)
     (hU : 1 ≤ U) (hu : 0 ≤ u) (huU : u ≤ U)
     (hg : 0 < g) (hg1 : g ≤ 1) (hggamma : g ≤ gamma)
-    (hlog : log (1 / g) ≤ U) (hK : 0 ≤ K) (hKD : 0 ≤ KD) (hCK : 0 ≤ CK)
+    (hlog : log (1 / g) ≤ U) (hK : 0 ≤ K) (hKD : 0 ≤ KD)
     (hcount : KD ≤ CK * U ^ 7 / g) :
     10000000 * (K + 1) * (u ^ 3 / g + 5 * (1 / g) ^ (1 / 4 : ℝ) * u + 1) *
       (1 + KD + log (1 / g) + log (1 + 1 / gamma)) ≤
