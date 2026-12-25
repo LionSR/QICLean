@@ -1086,9 +1086,10 @@ are embedded.
     the image of every layer on which it holds holds on the image of every circuit
     on which it holds. A cost of layers that does not grow from a layer to its
     image does not grow from a circuit to its image, and one that does not change from a
-    layer to its image does not change from a circuit to its image. If a map $\Phi$ of matrices between the
-    configurations of $X$ and of $X'$ sends $1$ to $1$ and products to products, and
-    every Kraus operator of the image of a layer is $\Phi$ of the corresponding Kraus
+    layer to its image does not change from a circuit to its image. For any two
+    systems $X$ and $Z$ with images $X'$ and $Z'$, let $\Phi$ send the matrices from the
+    configurations of $X$ to those of $Z$ to matrices from the configurations of $X'$ to those
+    of $Z'$, with $\Phi(1)=1$ and $\Phi(AB)=\Phi(A)\Phi(B)$. If every Kraus operator of the image of a layer is $\Phi$ of the corresponding Kraus
     operator of the layer, the same holds for circuits. The image of a composition is
     the composition of the images.
 \end{theorem}

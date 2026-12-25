@@ -2119,8 +2119,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{ProperCone.finiteProjectiveDistance}
     \leanok
     \uses{def:lower_cone_ratio}
-    Write $D_C(x,y)=-\log(\inf(x/y)\inf(y/x))$ for the real formula
-    representing Hilbert's projective distance when both ratios are positive.
+    Write
+    \[
+        D_C(x,y)=-\log\bigl(\inf(x/y)\inf(y/x)\bigr)
+    \]
+    for the real formula representing Hilbert's projective distance when both ratios are positive.
     This is not a definition of the distance for incomparable vectors.
 \end{definition}
 

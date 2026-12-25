@@ -409,7 +409,10 @@ of a power of $l$. The terms of radius greater than $\sqrt l$ are therefore trea
     \begin{align}
         \lVert B-E_{N_l(S)}(B)\rVert\le\lVert A\rVert(|S|+1)\,E(l) \notag
     \end{align}
-    for $B=D(H,A)$ and for $B=\mathcal F_H(A)$.
+    for $B=D(H,A)$ and for $B=\mathcal F_H(A)$. More generally, let $0<\beta\le1$, $C_0\ge0$ and
+    $c_0>0$. There is a function $E\ge0$ of rapid decay, depending on $\beta,C_0,c_0$, on $f$ and on
+    $R,v_R,b_0,\mathcal K,k$ only, such that the same bound holds for $B=\int g(t)\tau_t(A)\,dt$ and
+    every measurable real function $g$ with $\lvert g(t)\rvert\le C_0e^{-c_0\lvert t\rvert^\beta}$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:rapid_decay_bound_balls, thm:removed_terms, thm:decaying_generator_locality,

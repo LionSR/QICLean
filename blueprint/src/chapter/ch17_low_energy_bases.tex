@@ -1412,8 +1412,8 @@ matrix and its one-particle bound are not part of these statements.
 \begin{proof}\leanok
     \uses{thm:hastings_tree_edge_fibers}
     By Theorem~\ref{thm:hastings_tree_edge_fibers}, the child map bijects edges
-    onto nonroot vertices, so $\sum_v\sum_{c:p(c)=v}V_c=\sum_c V_c=\sum_{v\ne r}V_v$
-    and therefore
+    onto nonroot vertices. Hence $\sum_v\sum_{c:p(c)=v}V_c=\sum_c V_c$, which equals
+    $\sum_{v\ne r}V_v$, and therefore
     \[
         \sum_v T_v=\sum_{v\ne r}V_v-\sum_c V_c=\sum_{v\ne r}V_v-\sum_{v\ne r}V_v=0.
     \]
