@@ -1341,8 +1341,11 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
               the adjacent-port cell $\{(i,0),(i+1,0)\}$ of the port ring at identical cost
               $1=1$.
         \item For every local dimension $d\ge 1$, the \emph{port-zero configuration embedding}
-              $\iota_{\mathrm{port},0}\colon (\Fin{N}\to\Fin{d})\hookrightarrow
-                  (\Fin{N}\times\Fin{W}\to\Fin{d})$ sends each configuration
+              \[
+                  \iota_{\mathrm{port},0}\colon (\Fin{N}\to\Fin{d})\hookrightarrow
+                  (\Fin{N}\times\Fin{W}\to\Fin{d})
+              \]
+              sends each configuration
               $x\colon\Fin{N}\to\Fin{d}$ to the wire configuration placing $x_i$ on port wire
               $(i,0)$ and $0$ on every non-port wire $(i,w)$ ($w\ne 0$), inducing the isometric
               encoding channel

@@ -102,10 +102,11 @@ product coordinate bijection.
     \lean{finTupleProdEquiv, finTupleProdEquiv_apply}
     \leanok
     For every $N$, the product coordinates give the pointwise splitting
+    \[
+        (\Fin{N}\to\Fin{de})\simeq(\Fin{N}\to\Fin{d})\times(\Fin{N}\to\Fin{e}),
+    \]
+    which sends $\sigma$ to the pair $(\sigma_d,\sigma_e)$ with
     \begin{align}
-        (\Fin{N}\to\Fin{de})
-                  & \simeq(\Fin{N}\to\Fin{d})\times(\Fin{N}\to\Fin{e}),
-        \qquad \sigma\longmapsto(\sigma_d,\sigma_e), \notag             \\
         \sigma(n) & =\pi_{d,e}(\sigma_d(n),\sigma_e(n)).
         \label{eq:elementary_tuple_product_split}
     \end{align}
