@@ -250,8 +250,8 @@ volume.
     * It is defined for any compact group acting by `ρ(x·h) = M₁(h) ρ(x) M₂(h)`.
     * The abstract step is `SchwingerDyson.eq_gibbs_of_conditionalExpectation`.
 * Not yet formalized:
-  * The identification of the span of the averaged equations `ω(P(Dg + gDS)) = 0`, for `g`
-    with gauge-covariant structure, with the span of the loop equations of the source. This is
+  * The identification of the span of the averaged equations `ω(P(Dg + gDS)) = 0` with the
+    span of the loop equations of the source. This is
     the first fundamental theorem of invariant theory, on paper only. Also on paper: Wilson
     loops span the invariant polynomial functions.
   * The gauge-invariant version for `SU(N)` links: it is the same argument with the gauge group
