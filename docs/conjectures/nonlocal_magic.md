@@ -88,7 +88,9 @@ assignments and all unrestricted top segments. It solves these linear programs w
 point. For a strict ordering it uses the polytope with ratio at least 1. Where that fails (270 cases,
 all with three or four type A vertices), it splits into every weak ordering with ratio at least 2.
 **Every case has a certificate**: 15330 cases (ordering, types, unrestricted top segment), with 36480
-linear programs for weak orderings (run of 2026-12-25, four workers, about 18 minutes). Caveats:
+linear programs for weak orderings (run of 2026-12-25, four workers, about 18 minutes). The rule for the sets of vertices a cube can
+produce was checked against all cubes for `n = 3, 4` in 75 random assignments: it never excludes a
+pattern that occurs. Caveats:
 these are floating-point feasibility results, not exact rational certificates, and none of this is
 in Lean.
 
@@ -113,9 +115,13 @@ in Lean.
 * An exact (rational) version of the certificates above, and their formalization.
 * The class `2^n - 2^i` at unbalanced cuts. By the padding argument of the source this is
   equivalent to balanced optimality for spectra with steps at `2^m - 2^i` and `2^m` inside `n > m`
-  bits: an ambient-dimension question. Its linear program (three states per vertex, 6561 rows) did
-  not finish in eight minutes per instance; the eight-matrix inequality for `n_A = 3`, `n_B = 4` and
-  three spectra of rank at most seven held in about 70 ascent runs.
+  bits: an ambient-dimension question. The analogue of the linear program has three states per
+  vertex (outside `B_m`, in `B_m` outside the coset, in the coset) and 6561 rows. With the exact
+  support of the cubes it is feasible for flat rank 3 at the cut `2|3`, but one instance takes
+  about 75 s, and the coarse closure rule for the support used in the balanced case is too large
+  here (349 patterns against 213), which makes the program infeasible. A uniform certificate over
+  all cases has not been attempted. Separately, the eight-matrix inequality at `n_A = 3`,
+  `n_B = 4` held for three spectra of rank at most seven in about 70 ascent runs.
 * A tempting induction over qubits fails in its simplest form: if one qubit is split off and the rest of
   the code state is replaced by an arbitrary vector, the comparison with block-diagonal operators in
   fixed bases is violated by about `7 · 10⁻⁵`.
