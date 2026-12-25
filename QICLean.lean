@@ -409,6 +409,7 @@ public import QICLean.Analysis.Optimization.ProbabilitySimplex
 public import QICLean.Analysis.Optimization.ProbabilityTripleCenter
 public import QICLean.Analysis.Optimization.ProbabilityVectorTraceRepair
 public import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
+public import QICLean.Analysis.Optimization.PsdBaseNorm
 public import QICLean.Analysis.Optimization.QuantumNeymanPearson
 public import QICLean.Analysis.Optimization.RadiusOfUnitPhaseHull
 public import QICLean.Analysis.Optimization.SemidefiniteDuality
@@ -506,6 +507,7 @@ public import QICLean.Analysis.Real.ChebyshevFilter
 public import QICLean.Analysis.Real.ComplexSqrt
 public import QICLean.Analysis.Real.ConeBaseNorm
 public import QICLean.Analysis.Real.ConeBaseNormContraction
+public import QICLean.Analysis.Real.ConeBaseNormSharpness
 public import QICLean.Analysis.Real.CycleLaplacianFourier
 public import QICLean.Analysis.Real.Dirichlet
 public import QICLean.Analysis.Real.DistinguishabilityNorm

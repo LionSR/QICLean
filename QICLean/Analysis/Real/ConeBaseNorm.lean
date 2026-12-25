@@ -70,6 +70,12 @@ theorem negativity_le (he : ∀ x ∈ C, 0 ≤ e x) {v c : E} (hc : c ∈ C) (hv
     C.negativity e v ≤ e c :=
   csInf_le ⟨0, fun _ ⟨_, hc, _, hr⟩ ↦ hr ▸ he _ hc⟩ ⟨c, hc, hvc, rfl⟩
 
+/-- An optimal decomposition computes the negativity. -/
+theorem negativity_eq_of_forall_le (he : ∀ x ∈ C, 0 ≤ e x) {v c : E} (hc : c ∈ C)
+    (hvc : v + c ∈ C) (h : ∀ d ∈ C, v + d ∈ C → e c ≤ e d) : C.negativity e v = e c :=
+  (negativity_le he hc hvc).antisymm
+    (le_csInf ⟨_, c, hc, hvc, rfl⟩ fun _ ⟨d, hd, hvd, hr⟩ ↦ hr ▸ h d hd hvd)
+
 /-- A cone with nonempty interior is generating. -/
 theorem exists_mem_add_mem (hC : (interior (C : Set E)).Nonempty) (v : E) :
     ∃ c ∈ C, v + c ∈ C := by

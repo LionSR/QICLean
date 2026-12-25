@@ -105,6 +105,32 @@ theorem projectiveEDist_eq_add_of_lowerRatio_eq_mul {F G : Type*} [NormedAddComm
     exact h ⟨(projectiveEDist_ne_top_iff hx₀ hy₀).1 hn.1,
       (projectiveEDist_ne_top_iff hu₀ hv₀).1 hn.2⟩
 
+/-- Hilbert's distance of two points of a cone does not increase when the cone is enlarged
+(arXiv:1102.5170, Section 4). -/
+theorem projectiveEDist_le_of_le {L : ProperCone ℝ E} (hC : (C : ConvexCone ℝ E).Salient)
+    (hLC : L ≤ C) (hx : x ∈ L) (hy : y ∈ L) :
+    C.projectiveEDist x y ≤ L.projectiveEDist x y := by
+  by_cases h : L.projectiveEDist x y = ⊤
+  · rw [h]
+    exact le_top
+  by_cases hx₀ : x = 0
+  · have hy₀ : y = 0 := by
+      by_contra hy₀
+      exact h (hx₀ ▸ projectiveEDist_zero_left L hy₀)
+    simp [hx₀, hy₀]
+  have hy₀ : y ≠ 0 := fun hy₀ ↦ h (hy₀ ▸ projectiveEDist_zero_right L hx₀)
+  have hmono {a b : E} (ha : a ∈ L) (hb : b ∈ L) (hb₀ : b ≠ 0) :
+      L.lowerRatio a b ≤ C.lowerRatio a b :=
+    csSup_le_csSup (lowerRatio_bddAbove_of_salient hC (hLC hb) hb₀)
+      ⟨0, le_rfl, by simpa using ha⟩ fun t ht ↦ ⟨ht.1, hLC ht.2⟩
+  obtain ⟨hxy, hyx⟩ := (projectiveEDist_ne_top_iff hx₀ hy₀).1 h
+  have h₁ := hmono hx hy hy₀
+  have h₂ := hmono hy hx hx₀
+  rw [projectiveEDist_eq_ofReal hx₀ hy₀ hxy hyx,
+    projectiveEDist_eq_ofReal hx₀ hy₀ (hxy.trans_le h₁) (hyx.trans_le h₂)]
+  exact ENNReal.ofReal_le_ofReal (neg_le_neg (Real.log_le_log (mul_pos hxy hyx)
+    (mul_le_mul h₁ h₂ hyx.le (hxy.trans_le h₁).le)))
+
 /-- The extended distance satisfies the triangle inequality on the cone,
 including pairs on incomparable rays and the zero vector. -/
 theorem projectiveEDist_triangle
