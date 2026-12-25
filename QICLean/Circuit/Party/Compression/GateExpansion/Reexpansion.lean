@@ -32,8 +32,8 @@ function of the gate alone, while here the new expansion is chosen per occurrenc
 ## Main results
 
 * `QuantumCircuit.Party.EffectCircuit.evalWithGateMaps_reexpand`.
-* `QuantumCircuit.Party.EffectCircuit.participants_reexpand`, `gateCells_reexpand`,
-  `numGates_reexpand`, `participationCount_reexpand`.
+* `QuantumCircuit.Party.EffectCircuit.participants_reexpand`, `numGates_reexpand`,
+  `participationCount_reexpand`.
 
 ## References
 
@@ -129,17 +129,6 @@ theorem participants_reexpand : {X Y : P → Type} → (c : EffectCircuit X Y) �
   | _, _, PartyCircuit.comp c c', lists, g => by
     rcases g with g | g
     exacts [participants_reexpand c lists.1 g, participants_reexpand c' lists.2 g]
-
-/-- The reexpansion has the cells of the circuit, in chronological order. Source: Theorem 5.2,
-`04-compression.tex`, lines 25–27 and 590–598. -/
-theorem gateCells_reexpand : {X Y : P → Type} → (c : EffectCircuit X Y) →
-    (lists : c.GateLists) → (c.reexpand lists).gateCells = c.gateCells
-  | _, _, PartyCircuit.done _, _ => rfl
-  | _, _, PartyCircuit.gate _ _ _, _ => rfl
-  | _, _, PartyCircuit.localOp _ _ _, _ => rfl
-  | _, _, PartyCircuit.localOps _, _ => rfl
-  | _, _, PartyCircuit.comp c c', lists =>
-    congrArg₂ (· ++ ·) (gateCells_reexpand c lists.1) (gateCells_reexpand c' lists.2)
 
 /-- The reexpansion neither adds nor removes gates, every gate counted. Source: Theorem 5.2,
 `04-compression.tex`, lines 137, 199–202 and 590–598. -/
