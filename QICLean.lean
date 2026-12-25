@@ -217,6 +217,7 @@ public import QICLean.Algebra.Word.WordMultiplicity
 public import QICLean.Analysis.Calculus.CauchyTransform
 public import QICLean.Analysis.Calculus.Kernel
 public import QICLean.Analysis.Calculus.LiebScalarIntegral
+public import QICLean.Analysis.Calculus.MatrixCoefficientDerivation
 public import QICLean.Analysis.Calculus.MatrixEntrywiseDeriv
 public import QICLean.Analysis.Calculus.MatrixFrameDeriv
 public import QICLean.Analysis.Calculus.MatrixLinearODE
