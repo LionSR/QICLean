@@ -48,7 +48,7 @@ variable {V : Submodule ℂ (G → ℂ)}
 
 /-- The right translate of an element of `V`. -/
 def translate (hV : IsTranslationStable V) (g : G) (f : V) : V :=
-  ⟨fun x ↦ (f : G → ℂ) (x * g), hV.translate_mem f f.2 g⟩
+  ⟨fun x ↦ (f : G → ℂ) (x * g), hV.translate_mem f f.property g⟩
 
 /-- The evaluation at a point, as a functional on `V`. -/
 def eval (x : G) : V →ₗ[ℂ] ℂ where
@@ -78,7 +78,7 @@ theorem eq_smul_integral [FiniteDimensional ℂ V] (hV : IsTranslationStable V) 
     | mem ψ hψ =>
       obtain ⟨x, rfl⟩ := hψ
       simp only [eval, translate, LinearMap.coe_mk, AddHom.coe_mk, one_mul]
-      exact ⟨(hV.continuous f f.2).comp (continuous_const.mul continuous_id),
+      exact ⟨(hV.continuous f f.property).comp (continuous_const.mul continuous_id),
         integral_mul_left_eq_self (fun y ↦ (f : G → ℂ) y) x⟩
     | zero => simp [continuous_const]
     | add ψ₁ ψ₂ _ _ h₁ h₂ =>
