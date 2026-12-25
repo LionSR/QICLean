@@ -67,13 +67,13 @@ non-bubble fragments have are 1 and 2.
 
 ## Status
 
-* **Proved in Lean for L = 10**: `FragmentedChain.not_bubble_spans_top_energy` in
-  `QICLean/ManyBody/Hamiltonian/Fragmented/BubbleEigenstates.lean`. It shows `⌊10/5⌋ = 2`, that the
+* **Proved in Lean for L = 10, 12, 14**: `FragmentedChain.not_bubble_spans_top_energy` in
+  `QICLean/ManyBody/Hamiltonian/Fragmented/BubbleEigenstates.lean`. It shows `⌊L/5⌋ = 2`, that the
   cycle vector is nonzero with `H₃ v = 2 v`, and that `v` is orthogonal to every vector supported on
-  bubble Fock states. It depends only on the standard axioms. The finite facts about the cycle are
-  checked in the kernel (`decide +kernel`). For `L = 12` and `14` that check ran out of memory, so
-  these two lengths are proved on paper only, by the argument above. Either way, the conjecture as
-  stated, "for any L", is false.
+  bubble Fock states. It depends only on the standard axioms. Translation invariance reduces the
+  facts about the cycle to the two configurations `{0, 3}` and `{0, 2, 4}`, which are checked in
+  the kernel for each of the three lengths. The conjecture as stated, "for any L", is false.
+* On paper only: that the cycle vector has eigenvalue 2 for every `L ≥ 8`.
 * **Open:** the claim for `L ≥ 16`, which the counterexample does not touch. It would follow if no
   non-bubble fragment had an integer eigenvalue `≥ 3`. That is consistent with the data up to
   `L = 20`, but there is no proof.

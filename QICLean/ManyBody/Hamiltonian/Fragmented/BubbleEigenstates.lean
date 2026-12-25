@@ -9,6 +9,8 @@ public import QICLean.Init.EmptyIndex
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.ZMod.Defs
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Integer energies of the fragmented chain `H₃`
@@ -25,8 +27,10 @@ for every `L` the eigenstates at energy `n₀` are bubble eigenstates.
 For every `L ≥ 8` the `2L` configurations whose `↑` sites are `{i, i + 3}` or `{i, i + 2, i + 4}`
 form a cycle under `H₃`. The vector equal to one on them is therefore an eigenvector with
 eigenvalue `2`, and none of these configurations is a bubble Fock state. Since `⌊L/5⌋ = 2` for
-`L = 10, 12, 14`, the conjecture fails for these lengths. This file proves it for `L = 10`, where
-the finite facts about the cycle are checked by evaluation in the kernel.
+`L = 10, 12, 14`, the conjecture fails for these lengths, as this file proves. By translation
+invariance the facts about the cycle reduce to two configurations, which are checked by evaluation
+in the kernel for each length. That the cycle vector has eigenvalue 2 for every `L ≥ 8` is shown
+on paper in `docs/conjectures/fragmented_chain_bubbles.md`, not here.
 
 ## Main definitions
 
@@ -37,15 +41,18 @@ the finite facts about the cycle are checked by evaluation in the kernel.
 ## Main results
 
 * `FragmentedChain.hamiltonian_mulVec_cycleVector`: `H₃ v = 2 v` whenever the finite facts
-  `FragmentedChain.CycleFacts L` hold, as they do for `L = 10`.
+  `FragmentedChain.CycleFacts L` hold; `FragmentedChain.cycleFacts_of_baseFacts` reduces them
+  to two configurations by translation, and they hold for `L = 10, 12, 14`.
 * `FragmentedChain.cycleVector_orthogonal_bubble`: `v` is orthogonal to every vector supported on
   bubble Fock states.
-* `FragmentedChain.not_bubble_spans_top_energy`: the conjecture fails for `L = 10`.
+* `FragmentedChain.not_bubble_spans_top_energy`: the conjecture fails for `L = 10, 12, 14`.
 -/
 
 @[expose] public section
 
 namespace FragmentedChain
+
+open Fin.CommRing
 
 variable {L : ℕ} [NeZero L]
 
@@ -176,7 +183,117 @@ def CycleFacts (L : ℕ) [NeZero L] : Prop :=
 
 instance : Decidable (CycleFacts L) := by unfold CycleFacts; infer_instance
 
-theorem cycleFacts_ten : CycleFacts 10 := by decide +kernel
+/-! ### Reduction to two configurations by translation -/
+
+/-- The configuration `σ` translated by `i`. -/
+def shift (i : Fin L) (σ : Fin L → Bool) : Fin L → Bool := fun x ↦ σ (x - i)
+
+theorem shift_shift (i k : Fin L) (σ : Fin L → Bool) :
+    shift i (shift k σ) = shift (k + i) σ := by
+  funext x; simp only [shift, sub_sub, add_comm i k]
+
+theorem ups_eq_shift_three (i : Fin L) : ups [i, i + 3] = shift i (ups [0, 3]) := by
+  funext x; simp [ups, shift, sub_eq_iff_eq_add']
+
+theorem ups_eq_shift_four (i : Fin L) : ups [i, i + 2, i + 4] = shift i (ups [0, 2, 4]) := by
+  funext x; simp [ups, shift, sub_eq_iff_eq_add']
+
+theorem isActive_shift (i j : Fin L) (σ : Fin L → Bool) :
+    IsActive j (shift i σ) ↔ IsActive (j - i) σ := by
+  simp only [IsActive, shift, sub_right_comm j 2 i, sub_right_comm j 1 i, add_sub_right_comm j 2 i,
+    add_sub_right_comm j 1 i]
+
+theorem flip_shift (i j : Fin L) (σ : Fin L → Bool) :
+    flip j (shift i σ) = shift i (flip (j - i) σ) := by
+  funext x
+  simp only [flip, shift, sub_right_comm j i 1, ← add_sub_right_comm j 1 i, sub_left_inj]
+
+theorem isBubbleUnit_shift (i a : Fin L) (σ : Fin L → Bool) :
+    IsBubbleUnit (shift i σ) a ↔ IsBubbleUnit σ (a - i) := by
+  simp only [IsBubbleUnit, shift, sub_right_comm a 1 i, add_sub_right_comm a 1 i]
+
+theorem cycDist_sub (i a b : Fin L) : cycDist (a - i) (b - i) = cycDist a b := by
+  simp only [cycDist, sub_sub_sub_cancel_right]
+
+/-- The finite facts about the two configurations `↑` on `{0, 3}` and on `{0, 2, 4}`, from which
+`CycleFacts` follows by translation. -/
+def BaseFacts (L : ℕ) [NeZero L] : Prop :=
+  Separated L ∧
+    (∀ j : Fin L, IsActive j (ups [0, 3]) →
+      ∃ k : Fin L, flip j (ups [0, 3]) = shift k (ups [0, 3]) ∨
+        flip j (ups [0, 3]) = shift k (ups [0, 2, 4])) ∧
+    (∀ j : Fin L, IsActive j (ups [0, 2, 4]) →
+      ∃ k : Fin L, flip j (ups [0, 2, 4]) = shift k (ups [0, 3]) ∨
+        flip j (ups [0, 2, 4]) = shift k (ups [0, 2, 4])) ∧
+    (Finset.univ.filter fun j : Fin L ↦ IsActive j (ups [0, 3])).card = 2 ∧
+    (Finset.univ.filter fun j : Fin L ↦ IsActive j (ups [0, 2, 4])).card = 2 ∧
+    (¬ ∃ a a' : Fin L, (0 = a - 1 ∨ 0 = a ∨ 0 = a + 1) ∧ (3 = a' - 1 ∨ 3 = a' ∨ 3 = a' + 1) ∧
+      IsBubbleUnit (ups [0, 3]) a ∧ IsBubbleUnit (ups [0, 3]) a' ∧ (a = a' ∨ 5 ≤ cycDist a a')) ∧
+    (¬ ∃ a a' : Fin L, (0 = a - 1 ∨ 0 = a ∨ 0 = a + 1) ∧ (4 = a' - 1 ∨ 4 = a' ∨ 4 = a' + 1) ∧
+      IsBubbleUnit (ups [0, 2, 4]) a ∧ IsBubbleUnit (ups [0, 2, 4]) a' ∧
+        (a = a' ∨ 5 ≤ cycDist a a'))
+
+instance : Decidable (BaseFacts L) := by unfold BaseFacts; infer_instance
+
+theorem mem_cycleSet_iff {σ : Fin L → Bool} :
+    σ ∈ cycleSet L ↔ ∃ k, σ = shift k (ups [0, 3]) ∨ σ = shift k (ups [0, 2, 4]) := by
+  simp only [cycleSet, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and,
+    ups_eq_shift_three, ups_eq_shift_four]
+  constructor
+  · rintro (⟨k, rfl⟩ | ⟨k, rfl⟩)
+    exacts [⟨k, Or.inl rfl⟩, ⟨k, Or.inr rfl⟩]
+  · rintro ⟨k, rfl | rfl⟩
+    exacts [Or.inl ⟨k, rfl⟩, Or.inr ⟨k, rfl⟩]
+
+private theorem card_filter_shift (i : Fin L) (σ : Fin L → Bool) :
+    (Finset.univ.filter fun j : Fin L ↦ IsActive j (shift i σ)).card =
+      (Finset.univ.filter fun j : Fin L ↦ IsActive j σ).card := by
+  simp only [Finset.card_filter, isActive_shift]
+  exact Fintype.sum_equiv (Equiv.subRight i) _ _ fun _ ↦ rfl
+
+theorem cycleFacts_of_baseFacts (h : BaseFacts L) : CycleFacts L := by
+  obtain ⟨hsep, hc1, hc2, hd1, hd2, hn1, hn2⟩ := h
+  refine ⟨hsep, fun τ hτ j hj ↦ ?_, fun τ hτ ↦ ?_, fun i ⟨a, a', h1, h2, h3, h4, h5⟩ ↦ ?_,
+    fun i ⟨a, a', h1, h2, h3, h4, h5⟩ ↦ ?_⟩
+  · obtain ⟨i, rfl | rfl⟩ := mem_cycleSet_iff.mp hτ
+    · rw [isActive_shift] at hj
+      obtain ⟨k, hk | hk⟩ := hc1 _ hj <;>
+        exact mem_cycleSet_iff.mpr ⟨k + i, by simp [flip_shift, hk, shift_shift]⟩
+    · rw [isActive_shift] at hj
+      obtain ⟨k, hk | hk⟩ := hc2 _ hj <;>
+        exact mem_cycleSet_iff.mpr ⟨k + i, by simp [flip_shift, hk, shift_shift]⟩
+  · obtain ⟨i, rfl | rfl⟩ := mem_cycleSet_iff.mp hτ
+    · rw [card_filter_shift, hd1]
+    · rw [card_filter_shift, hd2]
+  · rw [ups_eq_shift_three, isBubbleUnit_shift] at h3 h4
+    refine hn1 ⟨a - i, a' - i, ?_, ?_, h3, h4, ?_⟩
+    · rcases h1 with h | h | h
+      exacts [Or.inl (by linear_combination h), Or.inr (Or.inl (by linear_combination h)),
+        Or.inr (Or.inr (by linear_combination h))]
+    · rcases h2 with h | h | h
+      exacts [Or.inl (by linear_combination h), Or.inr (Or.inl (by linear_combination h)),
+        Or.inr (Or.inr (by linear_combination h))]
+    · rcases h5 with h | h
+      · exact Or.inl (by rw [h])
+      · exact Or.inr (by rwa [cycDist_sub])
+  · rw [ups_eq_shift_four, isBubbleUnit_shift] at h3 h4
+    refine hn2 ⟨a - i, a' - i, ?_, ?_, h3, h4, ?_⟩
+    · rcases h1 with h | h | h
+      exacts [Or.inl (by linear_combination h), Or.inr (Or.inl (by linear_combination h)),
+        Or.inr (Or.inr (by linear_combination h))]
+    · rcases h2 with h | h | h
+      exacts [Or.inl (by linear_combination h), Or.inr (Or.inl (by linear_combination h)),
+        Or.inr (Or.inr (by linear_combination h))]
+    · rcases h5 with h | h
+      · exact Or.inl (by rw [h])
+      · exact Or.inr (by rwa [cycDist_sub])
+
+theorem cycleFacts_ten : CycleFacts 10 := cycleFacts_of_baseFacts (by decide +kernel)
+
+theorem cycleFacts_twelve : CycleFacts 12 := cycleFacts_of_baseFacts (by decide +kernel)
+
+theorem cycleFacts_fourteen : CycleFacts 14 := cycleFacts_of_baseFacts (by decide +kernel)
+
 
 /-- **The cycle vector has eigenvalue two.** -/
 theorem hamiltonian_mulVec_cycleVector (hF : CycleFacts L) :
@@ -222,17 +339,18 @@ theorem cycleVector_orthogonal_bubble (hF : CycleFacts L) (w : (Fin L → Bool) 
   · rw [mul_zero]
 
 /-- **The conjecture of arXiv:2106.14897 (Section `sec:bubblestates`, after Table `table1`) fails
-for `L = 10`.** The paper conjectures that for every `L` the eigenstates of `H₃` at the energy
-`n₀ = ⌊L/5⌋` are bubble eigenstates. For `L = 10` one has `n₀ = 2`, and the cycle vector is a
+for `L = 10, 12, 14`.** The paper conjectures that for every `L` the eigenstates of `H₃` at the
+energy `n₀ = ⌊L/5⌋` are bubble eigenstates. For these lengths `n₀ = 2`, and the cycle vector is a
 nonzero eigenvector at energy `n₀` that is orthogonal to every vector supported on bubble Fock
-states. The same argument gives `L = 12, 14` (`docs/conjectures/fragmented_chain_bubbles.md`);
-evaluating `CycleFacts` for these lengths in the kernel needs more memory than was available. -/
-theorem not_bubble_spans_top_energy (hL : L = 10) :
+states. -/
+theorem not_bubble_spans_top_energy (hL : L = 10 ∨ L = 12 ∨ L = 14) :
     L / 5 = 2 ∧ cycleVector L ≠ 0 ∧
       (hamiltonian L).mulVec (cycleVector L) = (L / 5 : ℕ) • cycleVector L ∧
       ∀ w : (Fin L → Bool) → ℤ, (∀ σ, w σ ≠ 0 → IsBubbleFock σ) →
         ∑ σ, w σ * cycleVector L σ = 0 := by
-  have hF : CycleFacts L := by subst hL; exact cycleFacts_ten
+  have hF : CycleFacts L := by
+    rcases hL with rfl | rfl | rfl
+    exacts [cycleFacts_ten, cycleFacts_twelve, cycleFacts_fourteen]
   have h5 : L / 5 = 2 := by omega
   refine ⟨h5, fun h ↦ ?_, by rw [h5]; exact hamiltonian_mulVec_cycleVector hF,
     cycleVector_orthogonal_bubble hF⟩
