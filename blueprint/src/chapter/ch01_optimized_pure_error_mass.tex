@@ -7,11 +7,9 @@
   \leanok
   Let $f\le1$ and $\delta<1$. If the scalar optimized full trace error
   satisfies $T(f)\le\delta$, then
-  \begin{align}
-    \label{eq:optimized_pure_error_mass}
+  \begin{align*}
     1-f&\le\frac{\delta}{2}.
-  \end{align}
-  No separate lower bound on $f$ is required.
+  \end{align*}
 \end{theorem}
 \begin{proof}\leanok
   \uses{def:optimized_pure_trace_error}
@@ -22,4 +20,5 @@
 
 This is a scalar consequence of the optimized-error formula in
 \cite{Schuch2008EntropyScaling}, lines 160--173 of the source.
-It does not identify that scalar function with a matrix minimization problem.
+Theorem~\ref{thm:optimized_pure_trace_minimum} identifies $T(f)$ with the
+minimum of a trace norm.

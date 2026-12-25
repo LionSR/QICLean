@@ -1,8 +1,7 @@
 \section{Expectations in a unitary diagonal basis}
 
 Let $A=U\operatorname{diag}(\lambda_i)U^\dagger$ on a finite-dimensional complex
-space. Multiplicities are allowed and the entries need not lie on a circle.
-In unitary discrimination the entries are phases; the reduction to this spectrum
+space. In unitary discrimination the entries are phases; the reduction to this spectrum
 is used in \cite[Theorem~3.57]{Watrous2018TheoryQuantumInformation}.
 
 \begin{lemma}[Weights of a density matrix in a unitary basis]
@@ -18,19 +17,16 @@ is used in \cite[Theorem~3.57]{Watrous2018TheoryQuantumInformation}.
 
 \begin{proof}
     \leanok
-    Conjugation preserves positive semidefiniteness, so every diagonal
-    entry is nonnegative. It also preserves the trace, which is the sum
-    of those entries. Cycle the unitary to the other end of the trace
-    to obtain $\operatorname{tr}(\operatorname{diag}(\lambda_i)U^\dagger\rho U)$,
+    Conjugation by $U$ preserves positive semidefiniteness and the trace, so the
+    weights are nonnegative and sum to $\operatorname{tr}(\rho)$. By cyclicity
     \begin{tntensors}
         \tndeclare{\rho}{matrix, green}
         \tndeclare{\lambda}{matrix, gray}
         \tndeclare{U,U^\dagger}{matrix, violet}
     \end{tntensors}
     \begin{tnmath}
-        \[ \operatorname{tr}(A\rho) = \tn[trace]{ U & \lambda & U^\dagger & \rho } = \tn[trace]{ \lambda & U^\dagger & \rho & U } , \]
+        \[ \operatorname{tr}(A\rho) = \tn[trace]{ U & \lambda & U^\dagger & \rho } = \tn[trace]{ \lambda & U^\dagger & \rho & U } = \sum_ip_i\lambda_i . \]
     \end{tnmath}
-    and expand the diagonal.
 \end{proof}
 
 \begin{lemma}[Realizing a probability vector by one pure state]
@@ -73,7 +69,7 @@ is used in \cite[Theorem~3.57]{Watrous2018TheoryQuantumInformation}.
     The operator norm of $A-cI$ equals the sup norm of $(\lambda_i-c)_i$.
     Thus for $R\ge0$, the bound $\|A-cI\|_{\mathrm{op}}\le R$ is equivalent
     to containment of all entries $\lambda_i$ in the closed disk of radius $R$
-    about $c$. The sup norm of the empty family is zero.
+    about $c$.
 \end{theorem}
 
 \begin{proof}

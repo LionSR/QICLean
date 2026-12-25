@@ -1,10 +1,9 @@
 \section{Unconditional stopping of the canonical resampling iteration}
 
-The following dimension statements hold on every sampling history. They
-support the repeated resampling interpretation of
-\cite[lines 749--755]{Arad2016RigorousRG}; they do not identify this
-operation with the sample-once Figure~\texttt{fig:merge-prime} or assert
-that viability is preserved. See~\cite{gap:alvv16_bootstrap_constants}.
+The following dimension bounds hold on every sampling history. They belong to
+the repeated resampling of
+\cite[lines 749--755]{Arad2016RigorousRG}, which differs from the
+sample-once Figure~\texttt{fig:merge-prime}; see~\cite{gap:alvv16_bootstrap_constants}.
 
 \begin{lemma}[Dimension of the canonical range trim]
     \label{lem:canonical_range_trim_dimension}
@@ -14,9 +13,8 @@ that viability is preserved. See~\cite{gap:alvv16_bootstrap_constants}.
     and any prescribed cuts, has dimension at most $\operatorname{rank}P$.
 \end{lemma}
 \begin{proof}\leanok
-    Basis independence identifies the same trim with the trim of any
-    orthonormal basis of the range. The trimmed space is a linear image
-    of that range, whose dimension cannot increase.
+    The trim does not depend on the orthonormal basis of the range, and it is a
+    linear image of that range.
 \end{proof}
 
 \begin{lemma}[Rank of one actual stopped round]
@@ -38,7 +36,7 @@ that viability is preserved. See~\cite{gap:alvv16_bootstrap_constants}.
         \end{cases}
     \]
     This includes $D=0$, with the natural quotient interpreted as zero,
-    and zero-rank inputs. There is no target or viability premise.
+        and zero-rank inputs.
 \end{lemma}
 \begin{proof}\leanok
     The sample has dimension $s$, the family image has dimension at most
@@ -55,8 +53,7 @@ that viability is preserved. See~\cite{gap:alvv16_bootstrap_constants}.
     trim used in that round. The input need not be an orthogonal projection.
 \end{lemma}
 \begin{proof}\leanok
-    Relabel the range and use the fact that the range of the orthogonal
-    projection onto a subspace is that subspace.
+    The range of the orthogonal projection onto a subspace is that subspace.
 \end{proof}
 
 \begin{lemma}[A prescribed stopping count]
@@ -78,7 +75,6 @@ that viability is preserved. See~\cite{gap:alvv16_bootstrap_constants}.
     \uses{lem:canonical_half_sampling_rank_step, lem:stopped_halving_chain}
     If $h\ge2$ and the initial rank is at most $q^L$, then $qL$ prescribed
     rounds suffice to give rank less than $h$, for every seed sequence.
-    This counts rounds only; it does not bound their computational cost.
 \end{lemma}
 \begin{proof}\leanok
     Use $q^L\le2^{qL}$ and the preceding halving rule.
@@ -90,12 +86,8 @@ that viability is preserved. See~\cite{gap:alvv16_bootstrap_constants}.
     \uses{lem:canonical_half_sampling_rank_step}
     For the same actual stopped iteration, every intermediate rank is at
     most the initial rank, for every seed sequence. Only the bound
-    $|I|\le D^2$ on the fixed family is required; there is no viability,
-    success, positive-rank or stopping-threshold hypothesis. Thus a bound
-    on the initial rank supplies a common ceiling independently of the
-    ambient dimension.
+    $|I|\le D^2$ on the fixed family is required.
 \end{lemma}
 \begin{proof}\leanok
-    Induct on the round count. Each step either halves rank or retains the
-    preceding matrix, so it cannot increase the preceding rank.
+    Each step halves the rank or retains the preceding matrix.
 \end{proof}

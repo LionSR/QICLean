@@ -23,10 +23,9 @@
     \]
     Since every summand on the left is non-negative, equality in
     Cauchy--Schwarz holds precisely when every difference $x_i-x_j$ vanishes.
-    This argument also includes the empty and singleton cases.
 \end{proof}
 
-This criterion is the equality condition invoked for the off-diagonal overlaps
+This is the equality condition for the off-diagonal overlaps
 and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
     equations~(2.31)--(2.32)]{Wolf2012Quantum}.
 
@@ -55,12 +54,12 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
 \begin{proof}\leanok
     Let $\lambda_0,\ldots,\lambda_{D-1}$ be the eigenvalues of $Q$.
     The spectral theorem and finite Cauchy--Schwarz give
-    \begin{align}
+    \begin{align*}
         \tr(Q)^2
         =\left(\sum_i\lambda_i\right)^2
         \le D\sum_i\lambda_i^2
         =D\tr(Q^2).
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{theorem}[Equality in the Hermitian trace-square inequality]
@@ -74,10 +73,8 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
 
 \begin{proof}\leanok
     \uses{thm:finite_cauchy_schwarz_equality}
-    Equality holds precisely when all eigenvalues of $Q$ coincide. If their
-    common value is $r$, unitary diagonalization gives
-    $Q=U(r\Id)U^\dagger=r\Id$. The converse follows by direct substitution.
-    When $D=0$, every matrix is the zero matrix, so the same conclusion holds.
+    Equality holds precisely when all eigenvalues of $Q$ coincide, that is, when
+    $Q=U(r\Id)U^\dagger=r\Id$ for their common value $r$.
 \end{proof}
 
 \begin{theorem}[Trace bound at unit purity]
@@ -90,11 +87,11 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
 
 \begin{proof}\leanok
     Write the non-negative eigenvalues of $P$ as $\lambda_i$. Then
-    \begin{align}
+    \begin{align*}
         1=\sum_i\lambda_i^2
         \le\left(\sum_i\lambda_i\right)^2
         =\tr(P)^2.
-    \end{align}
+    \end{align*}
     Since $\tr(P)=\sum_i\lambda_i\ge0$, the assertion follows.
 \end{proof}
 
@@ -109,14 +106,13 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
 
 \begin{proof}\leanok
     If $\tr(P)=1$, the non-negative eigenvalues satisfy
-    \begin{align}
+    \begin{align*}
         \sum_i\lambda_i=\sum_i\lambda_i^2=1.
-    \end{align}
+    \end{align*}
     Each $\lambda_i$ lies in $[0,1]$, and
     $\sum_i\lambda_i(1-\lambda_i)=0$. Hence every eigenvalue is either zero
-    or one. Thus $P^2=P$, and its rank equals its trace, namely one. Conversely,
-    a rank-one orthogonal projection has one unit eigenvalue and all remaining
-    eigenvalues zero, so its trace is one.
+    or one. Thus $P^2=P$, and its rank equals its trace, namely one. The
+    converse is clear.
 \end{proof}
 
 \section{The SIC--POVM overlap bound}
@@ -140,17 +136,17 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
     Put $Q=\sum_iP_i$ and
     $T=\sum_{i\ne j}\tr(P_iP_j)$. Positivity gives
     $\tr(P_iP_j)\ge0$ and $\tr(P_i)\ge1$. Hence
-    \begin{align}
+    \begin{align*}
         n^2
         \le \tr(Q)^2
         \le d\tr(Q^2)
         =d(n+T),
-    \end{align}
+    \end{align*}
     so $T\ge n(n-d)/d$. Finite Cauchy--Schwarz, applied to the
     $n(n-1)$ off-diagonal overlaps, gives
-    \begin{align}
+    \begin{align*}
         T^2\le n(n-1)\sum_{i\ne j}\tr(P_iP_j)^2.
-    \end{align}
+    \end{align*}
     Combining the two estimates proves~(\ref{eq:sic_povm_overlap_bound}).
 \end{proof}
 
@@ -161,11 +157,11 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
     \uses{def:sic_rank_one_orthogonal_projection}
     Under the hypotheses of Theorem~\ref{thm:sic_povm_overlap_bound}, equality
     holds in~(\ref{eq:sic_povm_overlap_bound}) if and only if
-    \begin{align}
+    \begin{align*}
          & P_i\text{ is a rank-one orthogonal projection for every }i, \\
          & \sum_iP_i=\frac nd\Id,                                      \\
          & \tr(P_iP_j)=\frac{n-d}{(n-1)d}\qquad(i\ne j).
-    \end{align}
+    \end{align*}
 \end{theorem}
 
 \begin{proof}\leanok
@@ -197,11 +193,11 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
     \uses{thm:sic_povm_overlap_bound_equality}
     Suppose $\sum_i c_iP_i=0$. Taking the trace gives $\sum_i c_i=0$.
     Taking the trace after multiplication by $P_j$ gives
-    \begin{align}
+    \begin{align*}
         0
         =c_j+\frac{n-d}{(n-1)d}\sum_{i\ne j}c_i
         =\left(1-\frac{n-d}{(n-1)d}\right)c_j.
-    \end{align}
+    \end{align*}
     For $n\ge2$ this prefactor is nonzero precisely when $d>1$. Hence every
     $c_j$ vanishes.
 \end{proof}
@@ -215,8 +211,7 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
 \end{theorem}
 
 \begin{proof}\leanok
-    The unit-purity identity implies $P\ne0$, and a singleton containing a
-    nonzero vector is linearly independent.
+    The unit-purity identity implies $P\ne0$.
 \end{proof}
 
 \section{Symmetric informationally complete measurements}
@@ -232,11 +227,11 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
     \leanok
     Let $d\ge1$. A symmetric informationally complete family in dimension $d$
     consists of $d^2$ rank-one orthogonal projections $P_i\in\MN{d}$ satisfying
-    \begin{align}
+    \begin{align*}
         \sum_iP_i=d\Id,
         \qquad
         \tr(P_iP_j)=\frac{1}{d+1}\quad(i\ne j).
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{theorem}[POVM effects and Kraus operators]
@@ -246,26 +241,26 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
     \leanok
     \uses{def:sic_povm_family}
     For a symmetric informationally complete family $(P_i)_i$, the operators
-    \begin{align}
+    \begin{align*}
         E_i=\frac1dP_i,
         \qquad
         K_i=\frac1{\sqrt d}P_i
-    \end{align}
+    \end{align*}
     are, respectively, the effects of a POVM and a trace-preserving Kraus
     family.
 \end{theorem}
 
 \begin{proof}\leanok
     Positivity of the $E_i$ follows from positivity of the projections, and
-    \begin{align}
+    \begin{align*}
         \sum_iE_i=\frac1d\sum_iP_i=\Id.
-    \end{align}
+    \end{align*}
     Since the $P_i$ are Hermitian and idempotent,
-    \begin{align}
+    \begin{align*}
         \sum_iK_i^\dagger K_i
         =\frac1d\sum_iP_i^2
         =\Id.
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{theorem}[Operator-basis property]
@@ -281,10 +276,10 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
 \begin{proof}\leanok
     Suppose that $\sum_i c_iP_i=0$. Taking the trace gives
     $\sum_i c_i=0$. Pairing with $P_j$ and using the constant overlaps gives
-    \begin{align}
+    \begin{align*}
         0=c_j+\frac1{d+1}\sum_{i\ne j}c_i
         =\frac d{d+1}c_j.
-    \end{align}
+    \end{align*}
     Since $d\ge1$, every $c_j$ vanishes. Thus the projectors are linearly
     independent. Since $\dim\MN{d}=d^2$, they form a basis.
 \end{proof}
@@ -305,26 +300,23 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
 
 \begin{proof}\leanok
     Define
-    \begin{align}
+    \begin{align*}
         F(X)=\sum_i\tr(P_iX)P_i.
-    \end{align}
+    \end{align*}
     For every $j$, the constant-overlap identity and $\sum_iP_i=d\Id$ give
-    \begin{align}
+    \begin{align*}
         F(P_j)
          & =P_j+\frac1{d+1}\sum_{i\ne j}P_i \\
          & =\frac{d}{d+1}(P_j+\Id).
-    \end{align}
-    The operator-basis property therefore yields
-    \begin{align}
-        F(X)=\frac{d}{d+1}\left(X+\tr(X)\Id\right)
-    \end{align}
-    for every $X\in\MN{d}$, that is,
+    \end{align*}
+    The $P_j$ are a basis, so $F(X)=\frac{d}{d+1}\left(X+\tr(X)\Id\right)$ for
+    every $X\in\MN{d}$:
     \begin{tnmath}
         \[ \sum_i\; \tn{ P_i) & (P_i \\ & } = \frac d{d+1} \Bigl(\; \tn{ - \\ - } + \tn{ ) & ( \\ & } \;\Bigr) . \]
     \end{tnmath}
-    Expanding the right-hand side of
-    \eqref{eq:sic_povm_diagonal_representation} and substituting this identity
-    gives $\rho$.
+    With $\sum_iP_i=d\Id$, the right-hand side of
+    \eqref{eq:sic_povm_diagonal_representation} is
+    $\frac{d+1}dF(\rho)-\tr(\rho)\Id=\rho$.
 \end{proof}
 
 \begin{theorem}[SIC Kraus channel]
@@ -335,26 +327,20 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
     \leanok
     \uses{thm:sic_povm_diagonal_representation, thm:sic_povm_normalizations}
     For every $\rho\in\MN{d}$,
-    \begin{align}
+    \begin{align*}
         \frac1d\sum_{i=1}^{d^2}P_i\rho P_i
         =\frac{\Id\tr(\rho)+\rho}{d+1}.
-        \label{eq:sic_povm_kraus_channel}
-    \end{align}
+    \end{align*}
     Equivalently, the left-hand side is the quantum channel with Kraus
     operators $K_i=P_i/\sqrt d$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Rank-one sandwiching gives
-    \begin{align}
-        P_i\rho P_i=\tr(\rho P_i)P_i,
-    \end{align}
+    Since $P_i$ has rank one,
     \begin{tnmath}
-        \[ \tn{ P_i & \rho) \\ \bar P_i & } = \tn{ P_i) & (P_i & \rho) \\ & & } . \]
+        \[ P_i\rho P_i = \tn{ P_i & \rho) \\ \bar P_i & } = \tn{ P_i) & (P_i & \rho) \\ & & } = \tr(P_i\rho)P_i , \]
     \end{tnmath}
-    Summing this identity and applying the frame-operator formula in the proof
-    of Theorem~\ref{thm:sic_povm_diagonal_representation} proves
-    \eqref{eq:sic_povm_kraus_channel}. The Kraus normalization in
-    Theorem~\ref{thm:sic_povm_normalizations} proves that this map is a quantum
-    channel.
+    and the sum over $i$ is $F(\rho)$ in the proof of
+    Theorem~\ref{thm:sic_povm_diagonal_representation}. The map is a channel by
+    Theorem~\ref{thm:sic_povm_normalizations}.
 \end{proof}

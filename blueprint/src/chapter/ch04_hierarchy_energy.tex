@@ -1,10 +1,9 @@
 \section{Hierarchical window energies, closing links and edge partitions}
 \label{sec:hierarchy_energy}
 
-In hierarchical low-energy constructions, a Hermitian operator is partitioned
-across scales or edges, and the energy of a state approximated by window
-projections or a closing-link window is tracked by telescoping sums and
-rank-trace counts \cite{Arad2016RigorousRG,Hastings2007AreaLaw}.
+A Hermitian operator is partitioned
+across scales or edges, and the energy of a state is followed through window
+projections and a closing link \cite{Arad2016RigorousRG,Hastings2007AreaLaw}.
 
 \begin{definition}[Hierarchical level sums and nearby-vector energy bounds]
     \label{def:hierarchy_sum_and_levels}
@@ -85,7 +84,6 @@ rank-trace counts \cite{Arad2016RigorousRG,Hastings2007AreaLaw}.
     the corresponding triangle-inequality bounds.
 \end{lemma}
 \begin{proof}\leanok
-    The partition sum identity follows from decomposing a finite sum over a
-    disjoint union of subsets. Hermiticity, centering, and operator-norm
-    bounds follow termwise from the triangle inequality.
+    The sum is one over a disjoint union of blocks; the norm bounds are the
+    triangle inequality.
 \end{proof}

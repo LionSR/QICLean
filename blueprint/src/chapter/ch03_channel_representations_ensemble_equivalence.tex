@@ -3,17 +3,13 @@
 \label{sec:ensemble_equivalence_unitary}
 %% =========================================================
 
-\cite[Proposition~2.4, Equation~(2.10)]{Wolf2012Quantum} states the equivalence
-of ensembles without any relation between the two cardinalities: two ensembles
-of not necessarily normalized vectors $\{\psi_j\}$ and
-$\{\widetilde\psi_\ell\}$ satisfy $\sum_j \ketbra{\psi_j}{\psi_j} = \sum_\ell
-\ketbra{\widetilde\psi_\ell}{\widetilde\psi_\ell}$ iff there is a
-\emph{unitary} $U$ with $\psi_j = \sum_\ell U_{j\ell}\widetilde\psi_\ell$,
-where the smaller family is padded with zero vectors so that both are indexed
-by one common set. Theorem~\ref{thm:pureEnsembleDensity_eq_iff_exists_isometric_mixing}
-carries the cardinality hypothesis $|\iota_2| \le |\iota_1|$ and delivers a
-tall isometry; this section removes both restrictions. With the vectors as the
-columns of matrices, the statement is
+By \cite[Proposition~2.4, Equation~(2.10)]{Wolf2012Quantum}, two ensembles of
+not necessarily normalized vectors $\{\psi_j\}$ and $\{\widetilde\psi_\ell\}$,
+of any two cardinalities, have the same density iff a \emph{unitary} mixes one
+into the other, once the smaller family is padded with zero vectors.
+Theorem~\ref{thm:pureEnsembleDensity_eq_iff_exists_isometric_mixing} has the
+hypothesis $|\iota_2| \le |\iota_1|$ and gives a tall isometry; this section
+removes both restrictions. With the padded vectors as the columns of matrices,
 \begin{tntensors}
     \tndeclare{\psi}{matrix, green, box, right[violet]}
     \tndeclare{\psi^\dagger}{matrix, green, box, left[violet]}
@@ -39,22 +35,8 @@ columns of matrices, the statement is
 \begin{proof}
     \leanok
     \uses{def:pureEnsembleDensity}
-    \begin{align}
-        \sum_{k \in \iota} \ketbra{\Psi_k}{\Psi_k}
-        = \sum_{k \in e(\iota_1)} \ketbra{\Psi_k}{\Psi_k}
-        = \sum_{i \in \iota_1} \ketbra{\Psi_{e(i)}}{\Psi_{e(i)}}
-        = \sum_{i \in \iota_1} \ketbra{\psi_i}{\psi_i}.
-    \end{align}
-    The first equality drops the terms outside the image of $e$, which vanish
-    because $\ketbra{0}{0} = 0$; the second reindexes along $e$, which is
-    injective; the third substitutes $\Psi_{e(i)} = \psi_i$.
+    The terms outside the image of $e$ vanish, and $e$ is injective.
 \end{proof}
-
-Two instances of Lemma~\ref{lem:pureEnsembleDensity_of_extendZero} supply the
-paddings used below: extension by zero along the two inclusions of
-$\iota_1$ and $\iota_2$ into the disjoint union $\iota_1 \sqcup \iota_2$, and
-extension by zero of a family of $m$ vectors to a family of $\max(m,n)$
-vectors.
 
 \begin{lemma}[Padding onto a disjoint union preserves the density]
     \label{lem:pureEnsembleDensity_sumElim_zero}
@@ -74,8 +56,7 @@ vectors.
     \uses{lem:pureEnsembleDensity_of_extendZero}
     Apply Lemma~\ref{lem:pureEnsembleDensity_of_extendZero} to the two
     inclusions $\iota_1 \hookrightarrow \iota_1 \sqcup \iota_2$ and
-    $\iota_2 \hookrightarrow \iota_1 \sqcup \iota_2$, which are injective and
-    have complementary images.
+    $\iota_2 \hookrightarrow \iota_1 \sqcup \iota_2$.
 \end{proof}
 
 \begin{definition}[Zero padding along an enumerated index set]
@@ -84,10 +65,8 @@ vectors.
     \leanok
     Let $\{\psi_k\}_{k < m}$ be an ensemble and let $n$ be a natural number.
     The padded ensemble $\{\psi_k^{\mathrm{pad}}\}_{k < n}$ is $\psi_k$ for
-    $k < m$ and the zero vector for $m \le k < n$. For $m \le n$ the padded
-    family agrees with $\psi$ on every index $k < m$ and retains the whole
-    ensemble; for $n < m$ only the first $n$ vectors survive. The intended use
-    is $m \le n$.
+    $k < m$ and the zero vector for $m \le k < n$. For $n < m$ only the first
+    $n$ vectors survive.
 \end{definition}
 
 \begin{lemma}[Padding to a longer family preserves the density]
@@ -114,10 +93,7 @@ vectors.
     Let $\{\Psi_k\}_{k \in \iota}$ and $\{\Phi_k\}_{k \in \iota}$ be ensembles
     on one common finite index set whose density operators agree with those of
     $\{\psi_i\}_{i \in \iota_1}$ and $\{\phi_j\}_{j \in \iota_2}$ respectively.
-    Then
-    \begin{align}
-        \sum_i \ketbra{\psi_i}{\psi_i} = \sum_j \ketbra{\phi_j}{\phi_j}
-    \end{align}
+    Then $\sum_i \ketbra{\psi_i}{\psi_i} = \sum_j \ketbra{\phi_j}{\phi_j}$
     iff there is a unitary $U \in \C^{\iota \times \iota}$ with
     $\Psi_k = \sum_\ell U_{k\ell}\Phi_\ell$.
 \end{theorem}
@@ -126,26 +102,14 @@ vectors.
     \leanok
     \uses{thm:exists_isometric_mixing_of_pureEnsembleDensity_eq,
         thm:pureEnsembleDensity_eq_of_isometric_mixing}
-    Suppose the two density operators agree. The hypotheses on $\Psi$ and
-    $\Phi$ then give $\sum_k \ketbra{\Psi_k}{\Psi_k} = \sum_k
-    \ketbra{\Phi_k}{\Phi_k}$, and both families are indexed by the same finite
-    set, so the cardinality hypothesis of
-    Theorem~\ref{thm:exists_isometric_mixing_of_pureEnsembleDensity_eq} holds
-    with equality. That theorem supplies $U \in \C^{\iota\times\iota}$ with
-    $U^\dagger U = \Id$ and $\Psi_k = \sum_\ell U_{k\ell}\Phi_\ell$. A square
-    matrix over a finite index set with $U^\dagger U = \Id$ also satisfies
-    $U U^\dagger = \Id$, so $U$ is unitary.
-
-    Conversely, a unitary $U$ satisfies $U^\dagger U = \Id$, so
-    Theorem~\ref{thm:pureEnsembleDensity_eq_of_isometric_mixing} gives
-    $\sum_k \ketbra{\Psi_k}{\Psi_k} = \sum_k \ketbra{\Phi_k}{\Phi_k}$. Together
-    with the two density agreements this reads
-    \begin{align}
-        \sum_i \ketbra{\psi_i}{\psi_i}
-        = \sum_k \ketbra{\Psi_k}{\Psi_k}
-        = \sum_k \ketbra{\Phi_k}{\Phi_k}
-        = \sum_j \ketbra{\phi_j}{\phi_j}.
-    \end{align}
+    By hypothesis, the assertion concerns
+    $\sum_k \ketbra{\Psi_k}{\Psi_k} = \sum_k \ketbra{\Phi_k}{\Phi_k}$, where both
+    families have the same finite index set. If it holds,
+    Theorem~\ref{thm:exists_isometric_mixing_of_pureEnsembleDensity_eq}
+    gives $U \in \C^{\iota\times\iota}$ with $U^\dagger U = \Id$ and
+    $\Psi_k = \sum_\ell U_{k\ell}\Phi_\ell$, and a square isometry is unitary.
+    The converse is
+    Theorem~\ref{thm:pureEnsembleDensity_eq_of_isometric_mixing}.
 \end{proof}
 
 \begin{theorem}[Equivalence of ensembles]
@@ -156,16 +120,15 @@ vectors.
     \uses{def:pureEnsembleDensity, def:padZero}
     Two ensembles $\{\psi_j\}$ and $\{\widetilde\psi_\ell\}$ of not necessarily
     normalized vectors satisfy
-    \begin{align}
+    \[
         \sum_j \ketbra{\psi_j}{\psi_j}
         = \sum_\ell \ketbra{\widetilde\psi_\ell}{\widetilde\psi_\ell}
-    \end{align}
+    \]
     iff there is a unitary $U$ with
     $\psi_j = \sum_\ell U_{j\ell}\widetilde\psi_\ell$, where both families are
-    first padded with zero vectors onto one common index set. No relation
-    between the two cardinalities is assumed. Two paddings are recorded: onto
-    the disjoint union $\iota_1 \sqcup \iota_2$ of the two index sets, and, for
-    ensembles of $m$ and $n$ vectors, onto $\{k : k < \max(m,n)\}$.
+    first padded with zero vectors onto one common index set: onto the disjoint
+    union $\iota_1 \sqcup \iota_2$ of the two index sets, or, for ensembles of
+    $m$ and $n$ vectors, onto $\{k : k < \max(m,n)\}$.
 \end{theorem}
 
 \begin{proof}
@@ -173,8 +136,8 @@ vectors.
     \uses{lem:pureEnsembleDensity_sumElim_zero,
         lem:pureEnsembleDensity_padZero,
         thm:pureEnsembleDensity_eq_iff_exists_unitary_mixing_of_pad}
-    Lemmas~\ref{lem:pureEnsembleDensity_sumElim_zero}
-    and~\ref{lem:pureEnsembleDensity_padZero} show that either padding leaves
-    both density operators unchanged, which is exactly the hypothesis of
+    By Lemmas~\ref{lem:pureEnsembleDensity_sumElim_zero}
+    and~\ref{lem:pureEnsembleDensity_padZero}, either padding leaves both
+    density operators unchanged. Apply
     Theorem~\ref{thm:pureEnsembleDensity_eq_iff_exists_unitary_mixing_of_pad}.
 \end{proof}

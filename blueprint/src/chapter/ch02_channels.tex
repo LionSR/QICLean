@@ -2,14 +2,10 @@
 
 This chapter develops positive and completely positive maps between matrix
 algebras and quantum channels, following
-\cite[Chapters~1 and~2]{Wolf2012Quantum}. A map given by Kraus operators is
-completely positive, and it is a channel when it also preserves the trace. The
-chapter treats maps between rectangular matrix algebras and their trace
-adjoints, maps acting on one tensor factor, the partial trace, the transfer map
-of a finite family of matrices, and the extension of completely positive maps
-from operator systems.
+\cite[Chapters~1 and~2]{Wolf2012Quantum}, from Kraus operators to the extension
+of completely positive maps from operator systems.
 
-Formulas that contract matrices are also drawn. A matrix is a box with two
+Contractions are drawn. A matrix is a box with two
 lines, the left one for its rows and the right one for its columns; a line
 between two boxes is summed over, and a closed line is a trace. The matrices of
 a finite family $(K_i)$ have a third line for the index $i$. The map
@@ -33,11 +29,11 @@ rows above and the columns below, so that a product is read from above:
     \[ \rho_{AB} = \tn{ \rho : up={A,B}, down={A,B} } \qquad (M\otimes\Id)\rho = \tn{ M & | \\ \rho & }
         \qquad \tr_A\rho = \tn[trace=y_1]{ \rho & } \qquad \tr_B\rho = \tn[trace=y_2]{ \rho & } . \]
 \end{tnmath}
-Between a family and its conjugate a matrix takes the index of $K$, its column, to the index
-of $\bar K$, its row, and a product is read from $K$ to $\bar K$:
+Between $K$ and $\bar K$ the order is the opposite one: a matrix takes the index of $K$, its column,
+to that of $\bar K$, its row, so $C$ above $C^\dagger$ is $C^\dagger C$. The names at the lines say the same:
 \begin{tnmath}
-    \[ \sum_{k,l}C_{lk}\,K_kXK_l^\dagger = \tn{ K & X) \\ C & \\ \bar K & } \qquad\quad
-        \sum_{k,l}(C^\dagger C)_{lk}\,K_kXK_l^\dagger = \tn{ K & X) \\ C & \\ C^\dagger & \\ \bar K & } . \]
+    \[ \sum_{k,l}C_{lk}\,K_kXK_l^\dagger = \tn[rowgap=1.3]{ K : down=k & X) \\ C : down=l & \\ \bar K & } \qquad\quad
+        \sum_{k,l}(C^\dagger C)_{lk}\,K_kXK_l^\dagger = \tn[rowgap=1.3]{ K : down=k & X) \\ C : down=m & \\ C^\dagger : down=l & \\ \bar K & } . \]
 \end{tnmath}
 
 \input{chapter/ch02_channels_positive_map_and_channel_foundations}

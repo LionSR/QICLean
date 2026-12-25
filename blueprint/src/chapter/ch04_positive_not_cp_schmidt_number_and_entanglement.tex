@@ -1,25 +1,15 @@
 \section{The Schmidt number and the full reduction criterion}
 
 The Schmidt number of a bipartite state is the smallest $n$ for which the state has
-a convex decomposition into pure states each of Schmidt rank at most $n$. Separable
-states are precisely those of Schmidt number one, and a state of Schmidt number at
-most $n$ satisfies the reduction criterion
-\begin{align}
-    n\,\rho_1\otimes\Id & \ge\rho,
-    \notag                         \\
-    n\,\Id\otimes\rho_2 & \ge\rho,
-    \notag
-\end{align}
-which is \cite[Equation~(3.18)]{Wolf2012Quantum}. The bound on the Schmidt number is
-recorded as a finite sum of pure-state projectors of Schmidt rank at most $n$, the
-unnormalized form of the convex decomposition; rescaling a vector by the square root
-of its weight scales its coefficient matrix and so leaves the Schmidt rank unchanged.
+a convex decomposition into pure states of Schmidt rank at most $n$; it is one for separable states. Below, the
+weights are absorbed into the vectors, which leaves the Schmidt rank unchanged.
 
 \begin{tntensors}
     \tndeclare{\rho}{gate, green, wide=2}
     \tndeclare{\sigma}{block, green, tall=2, left*2, right*2}
     \tndeclare{X^{\mathsf T},\bar X,M_\psi,M_\psi^{\mathsf T}}{gate, yellow}
     \tndeclare{K,L,R,L^\dagger,R^\dagger}{gate, gray}
+    \tndeclare{T}{block, orange, tall=2, left*2, right*2}
     \tndeclare{A,\bar A,B^\dagger,B^{\mathsf T}}{matrix, violet}
     \tndeclare{Z^uX^v}{gate, blue}
     \tndeclare[circuit]{U_1,U_2,\bar U_1,\bar U_2}{op, blue}
@@ -30,13 +20,11 @@ of its weight scales its coefficient matrix and so leaves the Schmidt rank uncha
     \leanok
     \uses{def:schmidt_rank}
     A bipartite matrix $\rho$ on $\MN{d}\otimes\MN{d'}$ has Schmidt number at most $n$
-    when it is a finite sum of pure-state projectors of Schmidt rank at most $n$,
-    \begin{align}
-        \rho        & =\sum_i\ket{\psi_i}\bra{\psi_i},
-        \notag                                         \\
-        \SR(\psi_i) & \le n.
-        \notag
-    \end{align}
+    when
+    \[
+        \rho=\sum_i\ket{\psi_i}\bra{\psi_i},\qquad \SR(\psi_i)\le n,
+    \]
+    is a finite sum.
 \end{definition}
 
 The closure and compactness properties of the Schmidt-number sets are proved
@@ -54,14 +42,11 @@ in Section~\ref{sec:app_positive_not_cp_schmidt_number_geometry}.
 
 \begin{proof}
     \leanok
-    A pure state of Schmidt rank at most one has a coefficient matrix of rank at most
-    one, which factors as $\psi(i,j)=u_i v_j$; its projector is the Kronecker product
-    $\ket{u}\bra{u}\otimes\ket{v}\bra{v}$ of two rank-one positive semidefinite
-    matrices, hence separable, and separable matrices are closed under addition.
-    Conversely a Kronecker product $A\otimes B$ of positive semidefinite matrices,
-    after expanding each factor into rank-one projectors, is a double sum of
-    product-vector projectors, each of Schmidt rank at most one, so it has Schmidt
-    number at most one; a separable matrix is a finite sum of such products.
+    A pure state of Schmidt rank at most one has a coefficient matrix
+    $\psi(i,j)=u_i v_j$ of rank at most one; its projector is the Kronecker product
+    $\ket{u}\bra{u}\otimes\ket{v}\bra{v}$, and separable matrices are closed under addition.
+    Conversely, expanding the factors of $A\otimes B$ into rank-one projectors gives a sum of
+    product-vector projectors, each of Schmidt rank at most one.
 \end{proof}
 
 \begin{theorem}[Pure-state step for a general positive map]
@@ -74,8 +59,7 @@ in Section~\ref{sec:app_positive_not_cp_schmidt_number_geometry}.
         thm:choi_right_compression_quadratic_form, thm:schmidt_rank_choi_test_iff}
     For a pure state $\ket{\psi}\bra{\psi}$ on
     $\MN{d}\otimes\MN{k}$ with $\SR(\psi)\le n$ and any $n$-positive map
-    $T\colon\MN{d}\to\MN{r}$, applying $T$ to the first factor keeps the result
-    positive semidefinite:
+    $T\colon\MN{d}\to\MN{r}$,
     $(T\otimes\id_k)(\ket{\psi}\bra{\psi})\ge 0$.
 \end{theorem}
 
@@ -90,11 +74,9 @@ in Section~\ref{sec:app_positive_not_cp_schmidt_number_geometry}.
         \[ (T\otimes\id)(\ket\psi\bra\psi) = \frac1d\; \tn{ K : left=@x & | \\ | & X^{\mathsf T} \\ \cup & \\ \cap & \\ | & \bar X \\ L : left=@x & | }
             = \frac1d\; \tn{ | & X^{\mathsf T} \\ K : left=@x & | \\ \cup & \\ \cap & \\ L : left=@x & | \\ | & \bar X } = R_XC_TR_X^\dagger . \]
     \end{tnmath}
-    Its quadratic form on a vector $\eta$ equals the Choi quadratic form
-    $C_T$ of $T$ evaluated on $R_X^\dagger\eta$, a vector of Schmidt rank at most
-    $\rank(X)\le n$. Because $T$ is $n$-positive,
-    $\langle R_X^\dagger\eta,\, C_T\, R_X^\dagger\eta\rangle\ge 0$, so the
-    compression is positive semidefinite.
+    For every vector $\eta$, $R_X^\dagger\eta$ has Schmidt rank at most
+    $\rank(X)\le n$, and since $T$ is $n$-positive,
+    $\langle R_X^\dagger\eta,\, C_T\, R_X^\dagger\eta\rangle\ge 0$.
 \end{proof}
 
 \begin{theorem}[Positive maps and entanglement, only-if direction]
@@ -112,10 +94,8 @@ in Section~\ref{sec:app_positive_not_cp_schmidt_number_geometry}.
 
 \begin{proof}
     \leanok
-    The state is a finite sum of pure-state projectors of Schmidt rank at most $n$.
-    Applying $T$ to the first factor is linear, so it distributes over the sum; the
-    pure-state step makes each summand positive semidefinite, and a finite sum of
-    positive semidefinite matrices is positive semidefinite.
+    The state is a finite sum of pure-state projectors of Schmidt rank at most $n$, and
+    Theorem~\ref{thm:tensor_map_id_posSemidef_pure} applies to each.
 \end{proof}
 
 \begin{theorem}[Reduction step from the Schmidt-number premise]
@@ -130,9 +110,8 @@ in Section~\ref{sec:app_positive_not_cp_schmidt_number_geometry}.
 
 \begin{proof}
     \leanok
-    The map $T_n$ on $\MN{d}$ is $n$-positive
-    (Theorem~\ref{thm:reduction_map_threshold}), so Theorem~\ref{thm:has_schmidt_number_le_tensor_map_id}
-    gives $(T_n\otimes\id_{d'})(\rho)\ge 0$.
+    $T_n$ is $n$-positive by Theorem~\ref{thm:reduction_map_threshold}; apply
+    Theorem~\ref{thm:has_schmidt_number_le_tensor_map_id}.
 \end{proof}
 
 \begin{theorem}[Reduction criterion with the Schmidt-number premise]
@@ -143,35 +122,22 @@ in Section~\ref{sec:app_positive_not_cp_schmidt_number_geometry}.
     \uses{def:has_schmidt_number_le, def:reduction_map,
         thm:has_schmidt_number_le_tensor_map_id_reduction, thm:reduction_criterion}
     Let $n\ge1$. On a general bipartite system $\MN{d}\otimes\MN{d'}$, a state of
-    Schmidt number at most $n$ satisfies the reduction criterion
-    \begin{align}
-        n\,\Id\otimes\rho_2 & \ge\rho,
-        &
-        n\,\rho_1\otimes\Id & \ge\rho,
-        \notag
-    \end{align}
-    with $\rho_1$ and $\rho_2$ the reduced densities on the first and second factors.
+    Schmidt number at most $n$ satisfies the reduction criterion of \cite[Equation~(3.18)]{Wolf2012Quantum},
     \begin{tnmath}
-        \[ n\; \tn[trace=y_2]{ | & \rho & } \;\ge\; \tn{ \rho } \qquad\qquad n\; \tn[trace=y_2]{ \rho & & | } \;\ge\; \tn{ \rho } \]
+        \[ n\; \tn[trace=y_2]{ | & \rho & } \;\ge\; \tn{ \rho } \qquad\qquad n\; \tn[trace=y_2]{ \rho & & | } \;\ge\; \tn{ \rho } . \]
     \end{tnmath}
-    No relation is imposed between $n$, $d$ and $d'$. This is
-    \cite[Equation~(3.18)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    The Schmidt-number premise gives $(T_n\otimes\id)(\rho)\ge 0$ on the general system
-    (first step), and the dimension-general operator implication then yields
-    $n\,\Id\otimes\rho_2\ge\rho$. The factor swap of a state of Schmidt number at most
-    $n$ again has Schmidt number at most $n$, since it sends each pure summand $\psi$ to
-    $\psi\circ\mathrm{swap}$, whose Schmidt coefficient matrix is the transpose
-    $M_{\psi\circ\mathrm{swap}}=M_\psi^{\mathsf T}$ of that of $\psi$,
+    Theorem~\ref{thm:has_schmidt_number_le_tensor_map_id_reduction} gives $(T_n\otimes\id)(\rho)\ge 0$, and
+    Theorem~\ref{thm:reduction_criterion} the first inequality. The factor swap transposes the
+    coefficient matrix $M_\psi$ of each pure summand,
     \begin{tnmath}
         \[ \psi\circ\mathrm{swap} = \tn{ \times & \\ M_\psi & | \\ \cup & } = \tn{ | & M_\psi \\ \cup & } = \tn{ M_\psi^{\mathsf T} & | \\ \cup & } , \]
     \end{tnmath}
-    and so has the same
-    rank; applying the first step to the swapped state (whose first factor is $d'$) and
-    the operator implication in its symmetric form gives $n\,\rho_1\otimes\Id\ge\rho$.
+    and keeps its rank. So $\rho^F$ has Schmidt number at most $n$, and the same two theorems give
+    $n\,\rho_1\otimes\Id\ge\rho$.
 \end{proof}
 
 
@@ -194,8 +160,7 @@ proved in Section~\ref{sec:app_positive_not_cp_schmidt_number_geometry}.
         \notag
     \end{align}
     This is the corrected form of Wolf's Proposition~3.3
-    \cite[Chapter~3, Proposition~3.3]{Wolf2012Quantum}: a state has Schmidt number
-    larger than $n$ exactly when it is detected by an entanglement witness for $S_n$.
+    \cite[Chapter~3, Proposition~3.3]{Wolf2012Quantum}.
     The source prints exact Schmidt rank $n$, while the convex set and proof require
     Schmidt rank at most $n$; the defect is recorded in
     \cite{gap:wolf_prop3_1_exact_schmidt_rank_scope}.
@@ -203,13 +168,11 @@ proved in Section~\ref{sec:app_positive_not_cp_schmidt_number_geometry}.
 
 \begin{proof}
     \leanok
-    The forward implication is the separating-hyperplane construction
-    (\ref{thm:exists_entanglement_witness}). For the converse, suppose $\rho$ had Schmidt
-    number at most $n$, so $\rho=\sum_i\ket{\psi_i}\bra{\psi_i}$ with each $\psi_i$ of
-    Schmidt rank at most $n$. By linearity of the trace,
-    $\re\tr(W\rho)=\sum_i\re\tr\!(W\ket{\psi_i}\bra{\psi_i})$,
-    a sum of non-negative terms, contradicting $\re\tr(W\rho)<0$. This
-    converse uses no density-matrix hypotheses on $\rho$.
+    The forward implication is the separating-hyperplane construction of
+    Theorem~\ref{thm:exists_entanglement_witness}. Conversely, if
+    $\rho=\sum_i\ket{\psi_i}\bra{\psi_i}$ with each $\psi_i$ of
+    Schmidt rank at most $n$, then
+    $\re\tr(W\rho)=\sum_i\re\bra{\psi_i}W\ket{\psi_i}\ge0$.
 \end{proof}
 
 The Choi correspondence and trace-pairing identities used below are proved in
@@ -232,16 +195,16 @@ Section~\ref{sec:app_positive_not_cp_witness_choi}.
 
 \begin{proof}
     \leanok
-    The entanglement witness $W$ for $\rho$ (\ref{thm:exists_entanglement_witness}) is the
+    The entanglement witness $W$ for $\rho$ of Theorem~\ref{thm:exists_entanglement_witness} is the
     Choi matrix of an $n$-positive map $P\colon\MN{d'}\to\MN{d}$
-    (\ref{thm:exists_isNPositiveMap_choiMatrix_eq}).
-    Its trace-pairing adjoint $T=P^{*}$ is again $n$-positive
-    (\ref{thm:k_positive_trace_pairing_adjoint}). By the Choi trace pairing through the
-    trace-pairing adjoint (\ref{thm:trace_choiMatrix_omega_quadratic_adjoint}),
-    $\bra{\Omega_{d'}}(T\otimes\Id_{d'})(\rho)\ket{\Omega_{d'}}=\tr(W\rho)$,
-    whose real part is
-    negative. A positive semidefinite matrix has non-negative quadratic forms, so
-    $(T\otimes\Id)(\rho)$ is not positive semidefinite.
+    (Theorem~\ref{thm:exists_isNPositiveMap_choiMatrix_eq}), whose trace-pairing adjoint $T=P^{*}$ is again
+    $n$-positive (Theorem~\ref{thm:k_positive_trace_pairing_adjoint}). By
+    Theorem~\ref{thm:trace_choiMatrix_omega_quadratic_adjoint}
+    \begin{tnmath}
+        \[ \bra{\Omega_{d'}}(T\otimes\Id_{d'})(\rho)\ket{\Omega_{d'}}
+            = \frac1{d'}\; \tn[trace]{ T & \rho : block, wide=1, tall=2, left*2, right*2 \\ & } = \tr(W\rho) , \]
+    \end{tnmath}
+    whose real part is negative.
 \end{proof}
 
 \begin{theorem}[Positive maps and entanglement]
@@ -263,22 +226,19 @@ Section~\ref{sec:app_positive_not_cp_witness_choi}.
 
 \begin{proof}
     \leanok
-    The forward implication is
-    Theorem~\ref{thm:has_schmidt_number_le_tensor_map_id}. For the converse, if the
-    Schmidt number exceeded $n$, Theorem~\ref{thm:exists_isNPositiveMap_detects}
-    would supply an $n$-positive $T\colon\MN{d}\to\MN{d'}$ for which the displayed
-    ampliation is not positive semidefinite, contradicting the universal hypothesis.
+    Combine Theorem~\ref{thm:has_schmidt_number_le_tensor_map_id} with
+    Theorem~\ref{thm:exists_isNPositiveMap_detects}.
 \end{proof}
 
 \subsection{Finite-copy distillability, witnesses, and operational LOCC equivalence}
 
-Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finite-copy distillability via partial-transpose witnesses of Schmidt rank at most $2$ on party-major tensor powers $\rho^{\otimes N}$, connect it to bipartite Choi operators, completely PPT-preserving maps, and entanglement witnesses \cite{Cirac2001Entangling, Kraus2002Characterization}, and establish equivalence with operational single-pair distillation across finite-round LOCC, its closure, and separable operations \cite{Dur2000Distillability, Lewenstein2000Primer, Piroli2021LOCC}.
+A state is distillable from $N$ copies when $(\rho^{\otimes N})^{T_1}$ is negative on a vector of Schmidt rank at most $2$ \cite{Dur2000Distillability, Lewenstein2000Primer}. This is related to bipartite Choi operators and entanglement witnesses \cite{Cirac2001Entangling, Kraus2002Characterization}, and it is equivalent to operational single-pair distillation by finite-round LOCC, its closure, and separable operations \cite{Dur2000Distillability, Lewenstein2000Primer, Piroli2021LOCC}. Tensor powers $\rho^{\otimes N}$ are party-major: all of Alice's factors stand before all of Bob's.
 
 \begin{definition}[Finite-copy distillability]
   \label{def:finite_copy_distillability}
   \lean{QuantumInfo.IsNDistillable, QuantumInfo.IsNUndistillable, QuantumInfo.IsFiniteCopyDistillable, QuantumInfo.IsFiniteCopyUndistillable, QuantumInfo.exists_unit_schmidtRankLE_two_neg_iff}
   \leanok
-  A bipartite operator $\rho$ is \emph{$N$-copy distillable} if $N > 0$ and there exists a vector $\psi$ of Schmidt rank at most $2$ across the $N$-copy cut satisfying $\re\bra{\psi}(\rho^{\otimes N})^{T_1}\ket{\psi} < 0$; equivalently, since scaling preserves Schmidt rank bounds and the sign of quadratic forms, such a witness may be chosen with unit norm. It is \emph{$N$-copy undistillable} (for any $N \ge 0$) if $\re\bra{\psi}(\rho^{\otimes N})^{T_1}\ket{\psi} \ge 0$ for every vector $\psi$ of Schmidt rank at most $2$. Furthermore, $\rho$ is \emph{finite-copy distillable} if it is $N$-copy distillable for some $N$, and \emph{finite-copy undistillable} if it is $N$-copy undistillable for all $N$.
+  A bipartite operator $\rho$ is \emph{$N$-copy distillable} if $N > 0$ and there exists a vector $\psi$ of Schmidt rank at most $2$ across the $N$-copy cut satisfying $\re\bra{\psi}(\rho^{\otimes N})^{T_1}\ket{\psi} < 0$; equivalently, $\psi$ may be chosen with unit norm. It is \emph{$N$-copy undistillable} (for any $N \ge 0$) if $\re\bra{\psi}(\rho^{\otimes N})^{T_1}\ket{\psi} \ge 0$ for every vector $\psi$ of Schmidt rank at most $2$. Furthermore, $\rho$ is \emph{finite-copy distillable} if it is $N$-copy distillable for some $N$, and \emph{finite-copy undistillable} if it is $N$-copy undistillable for all $N$.
 \end{definition}
 
 \begin{theorem}[Two-qubit reduction criteria]
@@ -290,7 +250,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \end{theorem}
 \begin{proof}
   \leanok
-  A Hermitian matrix fails to be positive semidefinite if and only if it admits a vector with strictly negative real quadratic form. The two matrices on the first factor move through the crossing of the partial transpose and exchange their lines, which gives the local partial-transpose identity
+  A Hermitian matrix fails to be positive semidefinite if and only if it admits a vector with strictly negative real quadratic form. The matrices on the first factor move through the crossing of the partial transpose:
     \begin{tnmath}
         \begin{align*} \bigl((A \otimes B)\sigma(A \otimes B)^\dagger\bigr)^{T_1} &= \tn{ \times : tall=2 & A & \sigma & B^{\mathsf T} \\ & \bar A & & B^\dagger }
             = \tn{ \bar A & \times : tall=2 & \sigma & B^{\mathsf T} \\ A & & & B^\dagger } \\ &= (\bar A \otimes B)\sigma^{T_1}(\bar A \otimes B)^\dagger . \end{align*}
@@ -307,7 +267,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \end{theorem}
 \begin{proof}
   \leanok
-  For $N = 0$, the party-major zero-copy partial transpose has nonnegative quadratic form automatically, and for every $N \ge 1$, partial transposition commutes with party-major tensor powers so $(\rho^{\otimes N})^{T_1} \simeq (\rho^{T_1})^{\otimes N}$ remains positive semidefinite, forcing all real quadratic forms to be nonnegative.
+  Partial transposition commutes with party-major tensor powers, so $(\rho^{\otimes N})^{T_1} \simeq (\rho^{T_1})^{\otimes N} \ge 0$ for every $N \ge 0$.
 \end{proof}
 
 \begin{theorem}[Tensor powers of separable operations]
@@ -318,7 +278,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \end{theorem}
 \begin{proof}
   \leanok
-  Expanding matrix entries in the $n$-copy product basis and rearranging finite sums and products identifies the multi-index Kraus expansion of $\mathcal{S}^{\otimes n}(\rho^{\otimes n})$ entrywise with $(\mathcal{S}(\rho))^{\otimes n}$, including the one-term $n = 0$ case.
+  The Kraus operators of $\mathcal{S}^{\otimes n}$ are the products over the copies, so its action on $\rho^{\otimes n}$ factors copy by copy.
 \end{proof}
 
 \begin{theorem}[Bell-fraction characterization and two-qubit recurrence]
@@ -351,7 +311,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
         \[ \ket{\operatorname{vec}(L)}\bra{\operatorname{vec}(L)} \boxtimes \ket{\operatorname{vec}(R)}\bra{\operatorname{vec}(R)}
             = \tn[up={A',A,B',B}, down={A',A,B',B}]{ L & | & R & | \\ \cup & & \cup & \\ \cap & & \cap & \\ L^\dagger & | & R^\dagger & | } , \]
     \end{tnmath}
-    yielding equivalence between separable Kraus decompositions and separability of $E_\Phi$, and hence ancilla-assisted separability preservation by evaluating on local maximally entangled ancillas. Conjugating $\Phi$ by partial transposition on Alice's input and output spaces applies partial transposition across Alice's joint factor $A'A$ to $E_\Phi$, so complete positivity of both $\Phi$ and $T_{A'} \circ \Phi \circ T_A$ is equivalent to $E_\Phi \ge 0$ and $E_\Phi^{T_{A'A}} \ge 0$. Direct coordinate expansion verifies the local Bell-filter recovery identity.
+    so separable Kraus decompositions of $\Phi$ correspond to separable decompositions of $E_\Phi$; ancilla-assisted separability preservation is tested on local maximally entangled ancillas. The Choi operator of $T_{A'} \circ \Phi \circ T_A$ is $E_\Phi^{T_{A'A}}$, which gives the second equivalence. The recovery identity follows by expansion in coordinates.
 \end{proof}
 
 \begin{theorem}[Distillation witnesses, superactivation, and non-decomposable witnesses]
@@ -394,11 +354,14 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
   \label{def:flagged_half_mixture}
   \lean{QuantumInfo.flagLeft, QuantumInfo.flagRight, QuantumInfo.flaggedHalf, QuantumInfo.flagLeftVec, QuantumInfo.flagRightVec, QuantumInfo.flag01}
   \leanok
-  Let $A, B, C, D$ be index sets, with disjoint unions $A \sqcup C$ and $B \sqcup D$. For bipartite matrices $\rho \in \C^{(A \times B) \times (A \times B)}$ and $\sigma \in \C^{(C \times D) \times (C \times D)}$, define the orthogonal local-flag sector embeddings $\iota_0(\rho), \iota_1(\sigma) \in \C^{((A \sqcup C) \times (B \sqcup D)) \times ((A \sqcup C) \times (B \sqcup D))}$ by placing $\rho$ in the $(A \times B) \times (A \times B)$ block, placing $\sigma$ in the $(C \times D) \times (C \times D)$ block, and setting all remaining entries to zero, and define their equally weighted mixture
-  \begin{align}
-    \tau(\rho, \sigma) & = \frac{1}{2}\,\iota_0(\rho) + \frac{1}{2}\,\iota_1(\sigma).
-    \notag
-  \end{align}
+  Let $A, B, C, D$ be index sets, with disjoint unions $A \sqcup C$ and $B \sqcup D$. For bipartite matrices $\rho \in \C^{(A \times B) \times (A \times B)}$ and $\sigma \in \C^{(C \times D) \times (C \times D)}$, define matrices on the four sectors $A \times B$, $C \times D$, $A \times D$, $C \times B$ of $(A \sqcup C) \times (B \sqcup D)$, in this order, by
+  \[
+    \iota_0(\rho) = \rho \oplus 0 \oplus 0 \oplus 0,
+    \qquad
+    \iota_1(\sigma) = 0 \oplus \sigma \oplus 0 \oplus 0,
+    \qquad
+    \tau(\rho, \sigma) = \tfrac{1}{2}\,\iota_0(\rho) + \tfrac{1}{2}\,\iota_1(\sigma).
+  \]
   For vectors $v \in \C^{A \times B}$ and $w \in \C^{C \times D}$, let $\iota_0(v), \iota_1(w) \in \C^{(A \sqcup C) \times (B \sqcup D)}$ denote their zero extensions to the $A \times B$ and $C \times D$ sectors. For $(a, c) \in A \times C$, define the two-copy flag-$01$ coordinate map $\eta_{01}(a, c) \in (A \sqcup C)^{\{0,1\}}$ by $\eta_{01}(a, c)(0) = a \in A \subseteq A \sqcup C$ and $\eta_{01}(a, c)(1) = c \in C \subseteq A \sqcup C$.
 \end{definition}
 
@@ -422,7 +385,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \begin{proof}
   \leanok
   \uses{def:flagged_half_mixture}
-  Summing the diagonal entries over $(A \sqcup C) \times (B \sqcup D)$ leaves only the $A \times B$ diagonal entries for $\iota_0(\rho)$ and the $C \times D$ diagonal entries for $\iota_1(\sigma)$, giving the trace identities and $\tr(\tau(\rho, \sigma)) = \frac{1}{2}\tr(\rho) + \frac{1}{2}\tr(\sigma) = 1$. Decomposing $\rho = \sum_i \ketbra{v_i}{v_i}$ and $\sigma = \sum_j \ketbra{w_j}{w_j}$ gives $\iota_0(\rho) = \sum_i \ketbra{\iota_0(v_i)}{\iota_0(v_i)} \ge 0$ and $\iota_1(\sigma) = \sum_j \ketbra{\iota_1(w_j)}{\iota_1(w_j)} \ge 0$, so their convex combination $\tau(\rho, \sigma)$ is positive semidefinite. Evaluating $\eta_{01}(a, c)$ at $0$ and $1$ recovers $a$ and $c$, proving injectivity. In the party-major two-copy product over $\{0,1\}$, index $0$ selects the $A \times B$ sector with weight $1/2$ and index $1$ selects the $C \times D$ sector with weight $1/2$, so the two-copy entry factors as $\bigl(\frac{1}{2}\rho_{(a,b),(a',b')}\bigr)\bigl(\frac{1}{2}\sigma_{(c,d),(c',d')}\bigr) = \frac{1}{4}(\rho \boxtimes \sigma)_{((a,c),(b,d)),\,((a',c'),(b',d'))}$.
+  The first two assertions hold for direct sums of matrices. Evaluating $\eta_{01}(a, c)$ at $0$ and $1$ recovers $a$ and $c$, proving injectivity. Index $0$ selects the $A \times B$ sector and index $1$ the $C \times D$ sector, so the two-copy entry is $\bigl(\frac{1}{2}\rho_{(a,b),(a',b')}\bigr)\bigl(\frac{1}{2}\sigma_{(c,d),(c',d')}\bigr) = \frac{1}{4}(\rho \boxtimes \sigma)_{((a,c),(b,d)),\,((a',c'),(b',d'))}$.
 \end{proof}
 
 \begin{theorem}[Positive distillable entanglement via achievable rates]
@@ -433,7 +396,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \end{theorem}
 \begin{proof}
   \leanok
-  In $[0, \infty]$, the strict inequality $0 < E_D^{\mathcal{P}}(\rho)$ is equivalent to $E_D^{\mathcal{P}}(\rho) \ne 0$. Because $E_D^{\mathcal{P}}(\rho)$ is defined as the supremum of all operationally achievable rates $r \in [0, \infty)$, it equals $0$ if and only if no rate $r > 0$ is achievable; negating that characterization gives the equivalence.
+  $E_D^{\mathcal{P}}(\rho)$ is the supremum of the operationally achievable rates $r \in [0, \infty)$, so it equals $0$ if and only if no rate $r > 0$ is achievable.
 \end{proof}
 
 \begin{theorem}[Zero distillable entanglement of PPT states]
@@ -446,7 +409,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \begin{proof}
   \leanok
   \uses{thm:finite_copy_ppt, thm:operational_locc_distillability}
-  By Theorem~\ref{thm:finite_copy_ppt}, $\rho^{T_1} \ge 0$ implies that $\rho$ is finite-copy undistillable. Combining finite-copy undistillability with $\rho \ge 0$, $\tr(\rho) = 1$, and $\mathcal{P} \subseteq \overline{\mathrm{SEP}}$ yields $E_D^{\mathcal{P}}(\rho) = 0$ by Theorem~\ref{thm:operational_locc_distillability}. On $\{0, \ldots, d_A - 1\} \times \{0, \ldots, d_B - 1\}$, the PPT predicate coincides with $\rho^{T_1} \ge 0$.
+  By Theorem~\ref{thm:finite_copy_ppt}, $\rho$ is finite-copy undistillable, and Theorem~\ref{thm:operational_locc_distillability} gives $E_D^{\mathcal{P}}(\rho) = 0$.
 \end{proof}
 
 \begin{theorem}[Conditional rate criterion for strict superadditivity of distillable entanglement]
@@ -462,7 +425,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \begin{proof}
   \leanok
   \uses{thm:distillable_entanglement_pos_iff}
-  Substituting $E_D^{\mathcal{P}}(\rho) = E_D^{\mathcal{P}}(\sigma) = 0$ reduces the left-hand side to $0$, and the operationally achievable rate $r > 0$ for $\rho \boxtimes \sigma$ gives $0 < E_D^{\mathcal{P}}(\rho \boxtimes \sigma)$ by Theorem~\ref{thm:distillable_entanglement_pos_iff}.
+  The left-hand side is $0$, and $0 < E_D^{\mathcal{P}}(\rho \boxtimes \sigma)$ by Theorem~\ref{thm:distillable_entanglement_pos_iff}.
 \end{proof}
 
 \begin{definition}[Choi witness]
@@ -520,10 +483,11 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
   \lean{QuantumInfo.bellVec, QuantumInfo.bellProj, QuantumInfo.bellTensorVec, QuantumInfo.bellTensorProj}
   \uses{def:maximally_entangled}
   \leanok
-  For each two-bit label $b = (u, v) \in \mathbb{F}_2^2$, define the normalized two-qubit Bell ket $\ket{\Phi_{u,v}} = (Z^u X^v \otimes \Id)\ket{\Omega_2} \in \C^2 \otimes \C^2$, whose entry at $(a, b') \in \{0, 1\}^2$ is $\frac{1}{\sqrt{2}}(-1)^{u a}$ when $a = b' \oplus v$ and $0$ otherwise, together with its rank-one projector $P_b = \ketbra{\Phi_b}{\Phi_b}$:
+  For each two-bit label $b = (u, v) \in \mathbb{F}_2^2$, the normalized two-qubit Bell ket and its projector are
     \begin{tnmath}
-        \[ \ket{\Phi_{u,v}} = \frac1{\sqrt2}\; \tn{ Z^uX^v & | \\ \cup & } . \]
+        \[ \ket{\Phi_{u,v}} = (Z^u X^v \otimes \Id)\ket{\Omega_2} = \frac1{\sqrt2}\; \tn{ Z^uX^v & | \\ \cup & } , \qquad P_b = \ketbra{\Phi_b}{\Phi_b} ; \]
     \end{tnmath}
+    the entry of $\ket{\Phi_{u,v}}$ at $(a, b') \in \{0, 1\}^2$ is $\frac{1}{\sqrt{2}}(-1)^{u a}$ when $a = b' \oplus v$ and $0$ otherwise.
     For $n \in \N$ and a string $x \in (\mathbb{F}_2^2)^n$, define the party-major $n$-pair Bell ket $\ket{\Phi_x} = \bigotimes_{j=0}^{n-1} \ket{\Phi_{x_j}}$ and its rank-one projector $P_x = \ketbra{\Phi_x}{\Phi_x}$ on $(\C^2)^{\otimes n} \otimes (\C^2)^{\otimes n}$.
 \end{definition}
 
@@ -543,7 +507,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \begin{proof}
   \leanok
   \uses{def:bell_basis_tensor, def:maximally_entangled}
-  Evaluating the entries of $\sum_b w_f(b)\,P_b$ on the $16$ computational-basis pairs $(a, b'; c, d')$ matches the isotropic operator $f\,\Omega_2 + \frac{1-f}{3}(\Id - \Omega_2)$ directly. Taking the $n$-fold party-major tensor product and expanding the product of sums over $x \in (\mathbb{F}_2^2)^n$ gives the $n$-copy Bell-diagonal decomposition.
+  The four $P_b$ are orthogonal projectors with sum $\Id$ and $P_{(0,0)} = \Omega_2$, so $\sum_b w_f(b)\,P_b = f\,\Omega_2 + \frac{1-f}{3}(\Id - \Omega_2) = \rho_f$. Expanding the $n$-fold tensor product over $x \in (\mathbb{F}_2^2)^n$ gives the second identity.
 \end{proof}
 
 \begin{definition}[One-way bilateral Bell hashing circuit]
@@ -552,11 +516,10 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
   \uses{def:bell_basis_tensor}
   \leanok
   For $m, r \in \N$, let $\mathcal{S}_{m,r}$ denote the finite set of hashing schedules with $m$ output pairs and $r$ checks, where each schedule $S \in \mathcal{S}_{m,r}$ is a sequence of $r$ parity-check vectors $s_k \in (\mathbb{F}_2^2)^{m + r - k}$ ($0 \le k < r$). On an input Bell string $x \in (\mathbb{F}_2^2)^{m+r}$, each check step $s$ extracts the $\mathbb{F}_2$-inner product $s \cdot x = \sum_j (s_{j,1} x_{j,1} + s_{j,2} x_{j,2}) \bmod 2$, applies the single-qubit Cliffords $U_j \in \{I, H, H S\}$ on Alice and their entrywise complex conjugates $\overline{U_j}$ on Bob (determined by $s_j$) followed by bilateral CNOT fan-in onto a pivot pair (the first nonzero coordinate of $s$, or the last pair if $s = 0$), and discards the measured pivot pair to form the updated residual string; iterating all $r$ checks defines the deterministic syndrome $\operatorname{syn}_S(x) \in \mathbb{F}_2^r$ and residual string $\operatorname{res}_S(x) \in (\mathbb{F}_2^2)^m$. Given a classical decoder $D \colon \mathbb{F}_2^r \to (\mathbb{F}_2^2)^m$, the adaptive finite-round bipartite LOCC hashing circuit $\mathcal{H}_{S,D}$ executes the $r$ trace-preserving bilateral parity-measurement layers with classical feed-forward followed by the local Pauli correction $Z^u X^v$ specified by $D(\operatorname{syn})$ on Alice's $m$ surviving qubits \cite[Section~III.B.2]{Bennett1996Mixed}.
-    For two pairs with $s_1,s_2\ne0$ the first pair is the pivot, and one check is
+    For two pairs with $s_1,s_2\ne0$ the first pair is the pivot, and one check on Alice's qubits $a_1,a_2$ and Bob's $b_1,b_2$ is
     \begin{tnmath}
-        \[ \circuit{ a_2 : qubit & U_2 & \bullet & \\ a_1 : qubit & U_1 & \oplus & \meter : bit=a \\ b_1 : qubit & \bar U_1 & \oplus & \meter : bit=b \\ b_2 : qubit & \bar U_2 & \bullet & } \qquad\quad a\oplus b=s\cdot x , \]
+        \[ \circuit{ a_2 : qubit & U_2 & \bullet & \\ a_1 : qubit & U_1 & \oplus & \meter : right=a \\ b_1 : qubit & \bar U_1 & \oplus & \meter : right=b \\ b_2 : qubit & \bar U_2 & \bullet & } \qquad\quad a\oplus b=s\cdot x . \]
     \end{tnmath}
-    where Alice holds the qubits $a_1,a_2$ and Bob the qubits $b_1,b_2$.
 \end{definition}
 
 \begin{theorem}[Deterministic Bell action and collision bound of one-way hashing]
@@ -583,7 +546,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \begin{proof}
   \leanok
   \uses{def:bdsw_hashing_circuit}
-  Local trace preservation follows by induction on $r$, since each bilateral Clifford--CNOT--$Z$-measurement layer and the final local Pauli layer are trace-preserving. For the Bell-projector identity, after the local Cliffords and bilateral CNOT fan-in transform $x$ into $z$, measuring the pivot pair in the computational basis maps $P_x$ to the sum over the two outcomes $(a, b) \in \{0, 1\}^2$ satisfying $a \oplus b = z_{\mathrm{pivot}, 2}$, each weighted by $1/2$ and leaving the updated residual Bell state on the remaining pairs. When $s \neq 0$, the pivot bit satisfies $z_{\mathrm{pivot}, 2} = s \cdot x$, so the classical feed-forward supplies $a \oplus b = s \cdot x$; when $s = 0$, the measurement outcomes instead satisfy $a \oplus b = x_{\mathrm{pivot}, 2}$ on the last pair, and the classical post-processing explicitly outputs the constant syndrome bit $0 = 0 \cdot x$ regardless of $(a, b)$. In both cases the two branches recombine with total weight $1$ and pass $s \cdot x$ to the remaining $r - 1$ rounds, and the final local Pauli layer shifts the residual Bell string by $D(\operatorname{syn}_S(x))$. For the collision bound, induct on $r$: when $x \neq y$, the nonzero difference $d = x \oplus y$ has $s \cdot d = 0$ on exactly half of all first-step check vectors $s$, and each step maps equal pairs to equal pairs, so the induction hypothesis halves the collision fraction at every round.
+  Every layer is trace-preserving. For the Bell-projector identity, after the local Cliffords and bilateral CNOT fan-in transform $x$ into $z$, measuring the pivot pair in the computational basis maps $P_x$ to the sum over the two outcomes $(a, b) \in \{0, 1\}^2$ satisfying $a \oplus b = z_{\mathrm{pivot}, 2}$, each weighted by $1/2$ and leaving the updated residual Bell state on the remaining pairs. When $s \neq 0$, the pivot bit satisfies $z_{\mathrm{pivot}, 2} = s \cdot x$, so $a \oplus b = s \cdot x$; when $s = 0$, the syndrome bit is set to $0 = 0 \cdot x$ regardless of $(a, b)$. In both cases the two branches recombine with total weight $1$ and pass $s \cdot x$ to the remaining $r - 1$ rounds, and the final local Pauli layer shifts the residual Bell string by $D(\operatorname{syn}_S(x))$. For the collision bound, induct on $r$: when $x \neq y$, the nonzero difference $d = x \oplus y$ has $s \cdot d = 0$ on exactly half of all first-step check vectors $s$, and each step maps equal pairs to equal pairs, so the induction hypothesis halves the collision fraction at every round.
 \end{proof}
 
 \begin{theorem}[Finite-round LOCC realization of the $12$-element isotropic twirl]
@@ -605,7 +568,10 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \end{theorem}
 \begin{proof}
   \leanok
-  Because $\tau \ge 0$, both $\tr(\tau)$ and $\tr(\Omega_2 \tau)$ are nonnegative real numbers; composing the $4$-element Pauli twirl (which projects onto X-shaped matrices) with the $3$-element tetrahedral twirl yields $\mathcal{T}_{12}(\tau) = 12\,\re\tr(\tau)\,\rho_F$. A two-round adaptive finite-round LOCC circuit realizes $\frac{1}{12}\mathcal{T}_{12}$ by having Alice apply the $12$-outcome trace-preserving Kraus family $\bigl\{\frac{1}{\sqrt{12}}\overline{U}\bigr\}$ in round $1$ while Bob applies $\Id$, and communicating the outcome so Bob applies $U$ in round $2$ while Alice applies $\Id$.
+  Because $\tau \ge 0$, both $\tr(\tau)$ and $\tr(\Omega_2 \tau)$ are nonnegative real numbers; composing the $4$-element Pauli twirl (which projects onto X-shaped matrices) with the $3$-element tetrahedral twirl yields $\mathcal{T}_{12}(\tau) = 12\,\re\tr(\tau)\,\rho_F$. Two rounds realize $\frac{1}{12}\mathcal{T}_{12}$: Alice applies the trace-preserving Kraus family with the $12$ outcomes $U$ and tells Bob the outcome,
+    \begin{tnmath}
+        \[ \circuit{ \text{Alice} : qubit & \tfrac1{\sqrt{12}}\bar U : name=a & & \\ \text{Bob} : qubit & & U : name=b & \\ \wire a, b : dashes, > } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Hashing distillation at rate $1/2$]
@@ -708,7 +674,11 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
     \item For each two-bit label $b = (b_0, b_1) \in \{0, 1\}^2$, define the diagonal projector $\Pi_b$ on $\C^{(A \sqcup C)^{\{0,1\}}}$ selecting basis tuples $f$ with $(\chi(f(0)), \chi(f(1))) = b$, and let $\mathcal{M}_{\mathrm{flag}} = \{\Pi_b\}_{b \in \{0,1\}^2}$ be the four-outcome local projective flag measurement. For $M \in \N$ and $b = (b_0, \ldots, b_{M-1}) \in (\{0, 1\}^2)^M$, define the parallel $M$-pair projector $\Pi_b^{(M)} = \bigotimes_{j=0}^{M-1} \Pi_{b_j}$ and the parallel measurement family $\mathcal{M}_{\mathrm{flag}}^{(M)} = \{\Pi_b^{(M)}\}_b$.
     \item Define the local co-isometry $V_{01} \colon \C^{(A \sqcup C)^{\{0,1\}}} \to \C^{A \times C}$ by $(V_{01})_{p, f} = 1$ if $f = \eta_{01}(p)$ and $0$ otherwise. For finite sets $X, Y$ and $y_0 \in Y$, define the constant-state preparation Kraus family $\mathcal{K}_{\mathrm{const}}(y_0) = \{\ketbra{y_0}{x}\}_{x \in X}$.
     \item Augment the target basis with a heralded abort symbol $\bot$, forming $(A \times C) \sqcup \{\bot\}$ and $(B \times D) \sqcup \{\bot\}$, and let $\iota_{\mathrm{ok}}$ embed matrices on $(A \times C) \times (B \times D)$ into the heralded success sector. Define the heralded extraction Kraus family $\mathcal{E}_{\mathrm{her}}$ sending the $(0, 1)$-sector via $V_{01}$ into $A \times C$ and sending every orthogonal basis state $f$ to $\ket{\bot}$, and for fixed fallback points $a_0 \in A, c_0 \in C$ define the fallback extraction family $\mathcal{E}_{\mathrm{fb}}(a_0, c_0)$ sending the $(0, 1)$-sector via $V_{01}$ and every orthogonal basis state to $\ket{a_0, c_0}$.
-    \item Define the two-round adaptive bipartite circuit $\mathcal{C}_{01}$ on $(A \sqcup C)^{\{0,1\}} \times (B \sqcup D)^{\{0,1\}}$ as follows: in Round~1, Alice and Bob locally perform $\mathcal{M}_{\mathrm{flag}}$ and exchange their two-bit outcomes $(b_A, b_B)$; in Round~2, if $b_A = b_B = (0, 1)$ both parties apply $\mathcal{E}_{\mathrm{her}}$, and otherwise both parties apply $\mathcal{K}_{\mathrm{const}}(\bot)$.
+    \item The two-round adaptive bipartite circuit $\mathcal{C}_{01}$ on $(A \sqcup C)^{\{0,1\}} \times (B \sqcup D)^{\{0,1\}}$ is
+    \begin{tnmath}
+        \[ \circuit[rowgap=1.4]{ \text{Alice} : qubit & \mathcal M_{\mathrm{flag}} : name=a, note=b_A & & \mathcal R : name=c & \\ \text{Bob} : qubit & \mathcal M_{\mathrm{flag}} : name=b, note=b_B & & \mathcal R : name=d & \\ \wire a, d : dashes, > \\ \wire b, c : dashes, > }
+            \qquad \mathcal R = \begin{cases} \mathcal E_{\mathrm{her}} , & b_A = b_B = (0,1) , \\ \mathcal K_{\mathrm{const}}(\bot) , & \text{otherwise} . \end{cases} \]
+    \end{tnmath}
   \end{enumerate}
 \end{definition}
 
@@ -740,7 +710,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \begin{proof}
   \leanok
   \uses{thm:flagged_half_two_copies_extract}
-  The projectors $\Pi_b$ are orthogonal idempotents summing to $\Id$, so $\mathcal{M}_{\mathrm{flag}}$ and its $M$-fold tensor product $\mathcal{M}_{\mathrm{flag}}^{(M)}$ are trace-preserving. For $V_{01}$, injectivity of $\eta_{01}$ (Theorem~\ref{thm:flagged_half_two_copies_extract}) yields $V_{01}^\dagger V_{01} = \Pi_{(0,1)}$, so adding rank-one Kraus operators mapping each basis vector outside the $(0, 1)$-subspace to $\ket{\bot}$ or $\ket{a_0, c_0}$ completes the resolution of the identity and proves trace preservation of $\mathcal{E}_{\mathrm{her}}$ and $\mathcal{E}_{\mathrm{fb}}$; similarly $\sum_x \ketbra{x}{y_0}\ketbra{y_0}{x} = \Id$ proves trace preservation of $\mathcal{K}_{\mathrm{const}}(y_0)$. Evaluating $(V_{01}^A \otimes V_{01}^B)\tau(\rho, \sigma)^{\otimes 2}(V_{01}^A \otimes V_{01}^B)^\dagger$ entrywise reduces directly to the submatrix identity of Theorem~\ref{thm:flagged_half_two_copies_extract}. Because $\tau(\rho, \sigma)$ has vanishing entries whenever Alice's and Bob's local flags disagree, every branch $b_A \neq b_B$ vanishes; on each matched branch $b_A = b_B = b$, the diagonal sum factors over the two copies as $\frac{1}{2}\cdot\frac{1}{2} = \frac{1}{4}$ when $\tr(\rho) = \tr(\sigma) = 1$. On the $(0, 1)$-branch, all complement Kraus operators of $\mathcal{E}_{\mathrm{her}}$ or $\mathcal{E}_{\mathrm{fb}}$ are annihilated by $\Pi_{(0,1)}$, collapsing the branch to $\frac{1}{4}\iota_{\mathrm{ok}}(\rho \boxtimes \sigma)$ (or $\frac{1}{4}(\rho \boxtimes \sigma)$), while the three remaining matched branches $(0,0)$, $(1,0)$, $(1,1)$ each have trace $1/4$ and are mapped by $\mathcal{K}_{\mathrm{const}}(\bot)$ to $\frac{1}{4}\ketbra{\bot,\bot}{\bot,\bot}$, summing to $\frac{3}{4}\ketbra{\bot,\bot}{\bot,\bot}$.
+  The projectors $\Pi_b$ sum to $\Id$, so $\mathcal{M}_{\mathrm{flag}}$ and $\mathcal{M}_{\mathrm{flag}}^{(M)}$ are trace-preserving. Injectivity of $\eta_{01}$ (Theorem~\ref{thm:flagged_half_two_copies_extract}) yields $V_{01}^\dagger V_{01} = \Pi_{(0,1)}$, so adding rank-one Kraus operators mapping each basis vector outside the $(0, 1)$-subspace to $\ket{\bot}$ or $\ket{a_0, c_0}$ makes $\mathcal{E}_{\mathrm{her}}$ and $\mathcal{E}_{\mathrm{fb}}$ trace-preserving; $\sum_x \ketbra{x}{y_0}\ketbra{y_0}{x} = \Id$ does so for $\mathcal{K}_{\mathrm{const}}(y_0)$. The compression by $V_{01}^A \otimes V_{01}^B$ is the submatrix of Theorem~\ref{thm:flagged_half_two_copies_extract}. Because $\tau(\rho, \sigma)$ has vanishing entries whenever Alice's and Bob's local flags disagree, every branch $b_A \neq b_B$ vanishes; on each matched branch $b_A = b_B = b$, the diagonal sum factors over the two copies as $\frac{1}{2}\cdot\frac{1}{2} = \frac{1}{4}$ when $\tr(\rho) = \tr(\sigma) = 1$. On the $(0, 1)$-branch, all complement Kraus operators of $\mathcal{E}_{\mathrm{her}}$ or $\mathcal{E}_{\mathrm{fb}}$ are annihilated by $\Pi_{(0,1)}$, collapsing the branch to $\frac{1}{4}\iota_{\mathrm{ok}}(\rho \boxtimes \sigma)$ (or $\frac{1}{4}(\rho \boxtimes \sigma)$), while the three remaining matched branches $(0,0)$, $(1,0)$, $(1,1)$ each have trace $1/4$ and are mapped by $\mathcal{K}_{\mathrm{const}}(\bot)$ to $\frac{1}{4}\ketbra{\bot,\bot}{\bot,\bot}$, summing to $\frac{3}{4}\ketbra{\bot,\bot}{\bot,\bot}$.
 \end{proof}
 
 \begin{definition}[Bipartite copy-truncation and partial-trace LOCC circuits]
@@ -775,7 +745,7 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \begin{proof}
   \leanok
   \uses{thm:flag01_heralded_locc_extraction}
-  Direct calculation of the local partial-trace Kraus sum gives $\Phi_{\mathcal{T}_{\mathrm{disc}}}(\rho \boxtimes \sigma) = \tr(\sigma)\,\rho$; splitting $\rho^{\otimes n}$ into $\rho^{\otimes k} \boxtimes \rho^{\otimes (n - k)}$ and using $\tr(\rho^{\otimes(n-k)}) = \tr(\rho)^{n-k} = 1$ yields $\Phi_{\mathcal{T}_{n \to k}}(\rho^{\otimes n}) = \rho^{\otimes k}$. Rate $0$ is realized by constant-state preparation onto the $0$-copy space (Theorem~\ref{thm:flag01_heralded_locc_extraction}). Given finite-round LOCC distillation protocols $\Lambda_{1,n}, \Lambda_{2,n}$ for $\rho, \sigma$ at rates $r_1, r_2$ and any $r' < r_1 + r_2$, for all sufficiently large $n$ one has $\lfloor r' n \rfloor \le \lfloor r_1 n \rfloor + \lfloor r_2 n \rfloor$. Running $\Lambda_{1,n}$ on the $n$ copies of $\rho$ and $\Lambda_{2,n}$ in parallel on the $n$ copies of $\sigma$, concatenating the resulting two-qubit registers, and truncating via $\mathcal{T}_{k_1 + k_2 \to \lfloor r' n \rfloor}$ gives a finite-round LOCC circuit whose trace-norm error is bounded by
+  The partial trace gives $\Phi_{\mathcal{T}_{\mathrm{disc}}}(\rho \boxtimes \sigma) = \tr(\sigma)\,\rho$, and applied to $\rho^{\otimes n} = \rho^{\otimes k} \boxtimes \rho^{\otimes (n - k)}$ it gives $\Phi_{\mathcal{T}_{n \to k}}(\rho^{\otimes n}) = \rho^{\otimes k}$. Rate $0$ is realized by constant-state preparation onto the $0$-copy space (Theorem~\ref{thm:flag01_heralded_locc_extraction}). Given finite-round LOCC distillation protocols $\Lambda_{1,n}, \Lambda_{2,n}$ for $\rho, \sigma$ at rates $r_1, r_2$ and any $r' < r_1 + r_2$, for all sufficiently large $n$ one has $\lfloor r' n \rfloor \le \lfloor r_1 n \rfloor + \lfloor r_2 n \rfloor$. Running $\Lambda_{1,n}$ on the $n$ copies of $\rho$ and $\Lambda_{2,n}$ in parallel on the $n$ copies of $\sigma$, concatenating the resulting two-qubit registers, and truncating via $\mathcal{T}_{k_1 + k_2 \to \lfloor r' n \rfloor}$ gives a finite-round LOCC circuit whose trace-norm error is bounded by
   \begin{align}
     \bigl\|\Lambda_{1,n}(\rho^{\otimes n}) \boxtimes \Lambda_{2,n}(\sigma^{\otimes n}) - \Omega_2^{\otimes k_1} \boxtimes \Omega_2^{\otimes k_2}\bigr\|_1
     & \le \bigl\|\Lambda_{1,n}(\rho^{\otimes n}) - \Omega_2^{\otimes k_1}\bigr\|_1 + \bigl\|\Lambda_{2,n}(\sigma^{\otimes n}) - \Omega_2^{\otimes k_2}\bigr\|_1
@@ -813,5 +783,5 @@ Following \cite{Dur2000Distillability, Lewenstein2000Primer}, we formulate finit
 \begin{proof}
   \leanok
   \uses{thm:flag01_heralded_locc_extraction, thm:bipartite_parallel_rate_transfer, thm:flagged_half_two_copies_extract, thm:distillable_entanglement_pos_iff, thm:distillable_entanglement_zero_ppt, thm:distillable_entanglement_strict_superadditivity, thm:operational_locc_distillability, thm:sst_nonadditivity}
-  Given $r' < r / 8$, choose an intermediate threshold $c = \frac{1}{2}\bigl(\frac{1}{4} + \frac{2 r'}{r}\bigr) \in \bigl(\frac{2 r'}{r}, \frac{1}{4}\bigr)$. On $n$ copies of $\tau(\rho, \sigma)$, set $M = \lfloor n / 2 \rfloor$, $m = \lfloor c M \rfloor$, $k = \lfloor r' n \rfloor$, and $k_m = \lfloor r m \rfloor$; for all sufficiently large $n$, $k \le k_m$. The adaptive finite-round LOCC protocol truncates to $2 M$ copies via $\mathcal{T}_{n \to 2M}$, groups them into $M$ pairs, and performs the parallel flag measurement $\mathcal{M}_{\mathrm{flag}}^{(M)}$ on both parties. Every mismatched outcome string $b_A \neq b_B$ vanishes by Theorem~\ref{thm:flag01_heralded_locc_extraction}, while every matched string $b \in (\{0, 1\}^2)^M$ occurs with weight $4^{-M}$. If $b$ contains at least $m$ occurrences of $(0, 1)$, Alice and Bob classically agree on a permutation moving $m$ such pairs to the prefix, discard the remaining $M - m$ pairs via $\mathcal{T}_{M \to m}$, apply $\mathcal{E}_{\mathrm{fb}}^{\otimes m}$ to recover $m$ exact copies of $\rho \boxtimes \sigma$ (Theorem~\ref{thm:flag01_heralded_locc_extraction}), execute the finite-round LOCC distillation circuit for $\rho \boxtimes \sigma$ on $m$ copies, and truncate via $\mathcal{T}_{k_m \to k}$; on the remaining strings they prepare a fixed computational basis state on $(\C^2)^{\otimes k} \otimes (\C^2)^{\otimes k}$. By Chebyshev's inequality for the count of $(0, 1)$ symbols in a uniform string over $\{0, 1\}^2$ (mean $M/4$, variance $3M/16$), the abort weight is at most $\frac{3}{16 M (1/4 - c)^2}$, contributing at most $\frac{3}{8 M (1/4 - c)^2}$ in trace norm, while the good branches contribute at most the $m$-copy distillation error of $\rho \boxtimes \sigma$. Both vanish as $n \to \infty$, proving achievability of $r'$ and, by taking the supremum over $r$, the inequality $\frac{1}{8}E_D^{\mathrm{LOCC}_{\mathbb{N}}}(\rho \boxtimes \sigma) \le E_D^{\mathrm{LOCC}_{\mathbb{N}}}(\tau(\rho, \sigma))$. Applying this at $r = 3/2$ to $\Omega_2 \boxtimes \Omega_2$ (Theorem~\ref{thm:bipartite_parallel_rate_transfer}) gives rate $1/8$ for $\tau(\Omega_2, \Omega_2)$. Finally, for any NPT finite-copy undistillable $\rho$, Theorem~\ref{thm:sst_nonadditivity} and Theorem~\ref{thm:distillable_entanglement_pos_iff} supply a PPT entangled partner $\sigma$ and a positive $\mathrm{LOCC}_{\mathbb{N}}$-achievable rate $r > 0$ on $\rho^{\otimes N} \boxtimes \sigma$, which discharges Theorem~\ref{thm:distillable_entanglement_strict_superadditivity} and transfers rate $r / 16 > 0$ to $\tau(\rho^{\otimes N}, \sigma)$; meanwhile $\iota_0(\rho^{\otimes N})$ inherits finite-copy undistillability via the local isometric embedding $A \hookrightarrow A \sqcup C$, $B \hookrightarrow B \sqcup D$ and $\iota_1(\sigma)$ preserves partial-transpose positivity, so both have zero distillable entanglement across $\mathrm{LOCC}_{\mathbb{N}} \subseteq \mathcal{P} \subseteq \overline{\mathrm{SEP}}$ by Theorems~\ref{thm:operational_locc_distillability} and~\ref{thm:distillable_entanglement_zero_ppt}.
+  Given $r' < r / 8$, choose an intermediate threshold $c = \frac{1}{2}\bigl(\frac{1}{4} + \frac{2 r'}{r}\bigr) \in \bigl(\frac{2 r'}{r}, \frac{1}{4}\bigr)$. On $n$ copies of $\tau(\rho, \sigma)$, set $M = \lfloor n / 2 \rfloor$, $m = \lfloor c M \rfloor$, $k = \lfloor r' n \rfloor$, and $k_m = \lfloor r m \rfloor$; for all sufficiently large $n$, $k \le k_m$. The adaptive finite-round LOCC protocol truncates to $2 M$ copies via $\mathcal{T}_{n \to 2M}$, groups them into $M$ pairs, and performs the parallel flag measurement $\mathcal{M}_{\mathrm{flag}}^{(M)}$ on both parties. Every mismatched outcome string $b_A \neq b_B$ vanishes by Theorem~\ref{thm:flag01_heralded_locc_extraction}, while every matched string $b \in (\{0, 1\}^2)^M$ occurs with weight $4^{-M}$. If $b$ contains at least $m$ occurrences of $(0, 1)$, Alice and Bob classically agree on a permutation moving $m$ such pairs to the prefix, discard the remaining $M - m$ pairs via $\mathcal{T}_{M \to m}$, apply $\mathcal{E}_{\mathrm{fb}}^{\otimes m}$ to recover $m$ exact copies of $\rho \boxtimes \sigma$ (Theorem~\ref{thm:flag01_heralded_locc_extraction}), execute the finite-round LOCC distillation circuit for $\rho \boxtimes \sigma$ on $m$ copies, and truncate via $\mathcal{T}_{k_m \to k}$; on the remaining strings they prepare a fixed computational basis state on $(\C^2)^{\otimes k} \otimes (\C^2)^{\otimes k}$. By Chebyshev's inequality for the count of $(0, 1)$ symbols in a uniform string over $\{0, 1\}^2$ (mean $M/4$, variance $3M/16$), the abort weight is at most $\frac{3}{16 M (1/4 - c)^2}$, contributing at most $\frac{3}{8 M (1/4 - c)^2}$ in trace norm, while the good branches contribute at most the $m$-copy distillation error of $\rho \boxtimes \sigma$. Both vanish as $n \to \infty$, proving achievability of $r'$ and, by taking the supremum over $r$, the inequality $\frac{1}{8}E_D^{\mathrm{LOCC}_{\mathbb{N}}}(\rho \boxtimes \sigma) \le E_D^{\mathrm{LOCC}_{\mathbb{N}}}(\tau(\rho, \sigma))$. Applying this at $r = 3/2$ to $\Omega_2 \boxtimes \Omega_2$ (Theorem~\ref{thm:bipartite_parallel_rate_transfer}) gives rate $1/8$ for $\tau(\Omega_2, \Omega_2)$. Finally, for any NPT finite-copy undistillable $\rho$, Theorem~\ref{thm:sst_nonadditivity} and Theorem~\ref{thm:distillable_entanglement_pos_iff} supply a PPT entangled partner $\sigma$ and a positive $\mathrm{LOCC}_{\mathbb{N}}$-achievable rate $r > 0$ on $\rho^{\otimes N} \boxtimes \sigma$, which is the hypothesis of Theorem~\ref{thm:distillable_entanglement_strict_superadditivity} and transfers rate $r / 16 > 0$ to $\tau(\rho^{\otimes N}, \sigma)$; meanwhile $\iota_0(\rho^{\otimes N})$ inherits finite-copy undistillability via the local isometric embedding $A \hookrightarrow A \sqcup C$, $B \hookrightarrow B \sqcup D$ and $\iota_1(\sigma)$ preserves partial-transpose positivity, so both have zero distillable entanglement across $\mathrm{LOCC}_{\mathbb{N}} \subseteq \mathcal{P} \subseteq \overline{\mathrm{SEP}}$ by Theorems~\ref{thm:operational_locc_distillability} and~\ref{thm:distillable_entanglement_zero_ppt}.
 \end{proof}

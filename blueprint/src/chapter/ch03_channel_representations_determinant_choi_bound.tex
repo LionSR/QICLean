@@ -15,16 +15,13 @@
     \lean{choiPurity, choiPurity_nonneg, choiPurity_eq_sum}\leanok
     \uses{def:choi_matrix_rect}
     For a linear map $T : \MN{D} \to \MN{D}$ with Choi--Jamio\l{}kowski
-    operator $\tau$, the \emph{purity} of $\tau$ is $\tr[\tau^\dagger\tau]$,
-    the sum
+    operator $\tau$, the \emph{purity} of $\tau$ is the nonnegative number
     \begin{align}
         \tr[\tau^\dagger\tau]
         &= \sum_{i_1,j_1,i_2,j_2}
-            \bigl|\tau_{(i_1,j_1),(i_2,j_2)}\bigr|^2
+            \bigl|\tau_{(i_1,j_1),(i_2,j_2)}\bigr|^2.
         \label{eq:representations_purity_entries}
     \end{align}
-    of the squared moduli of the entries of $\tau$; in particular it is
-    non-negative.
 \end{definition}
 
 \begin{lemma}[Reshuffling]\label{lem:channel_matrix_eq_reshuffled_choi}
@@ -33,37 +30,29 @@
     \uses{def:channel_det, def:choi_matrix_rect}
     Let $T : \MN{D} \to \MN{D}$ be a linear map, $\widehat{T}$ its matrix with
     respect to the matrix-unit basis and $\tau$ its Choi--Jamio\l{}kowski
-    operator. Then
-    \begin{align}
-        \widehat{T}_{(i_1,i_2),(j_1,j_2)}
-        &= D\,\tau_{(i_1,j_1),(i_2,j_2)}.
-        \label{eq:representations_reshuffling}
-    \end{align}
-    Equivalently $\widehat{T}=D\,\tau^{\Gamma}$, where the involution
+    operator. Read from right to left and from below to above, the two matrices
+    are one tensor,
+    \begin{tnmath}
+        \begin{equation}
+            \widehat{T}_{(i_1,i_2),(j_1,j_2)} = \tn{ T : left={i_1,i_2}, right={j_1,j_2} \\ } = D\; \tn{ \tau : up={i_1,j_1}, down={i_2,j_2} } ,
+            \label{eq:representations_reshuffling}
+        \end{equation}
+    \end{tnmath}
+    that is, $\widehat{T}=D\,\tau^{\Gamma}$, where the involution
     $\tau\mapsto\tau^{\Gamma}$ is defined by
     $\bra{m,n}\tau^{\Gamma}\ket{k,\ell}=\bra{m,k}\tau\ket{n,\ell}$.
-    This is \cite[Eq.~(2.22)]{Wolf2012Quantum}. The two matrices are one
-    tensor, read from right to left and from below to above:
-    \begin{tnmath}
-        \[ \tn{ T : left={i_1,i_2}, right={j_1,j_2} \\ } = D\; \tn{ \tau : up={i_1,j_1}, down={i_2,j_2} } . \]
-    \end{tnmath}
+    This is \cite[Eq.~(2.22)]{Wolf2012Quantum}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Both sides are computed on the matrix units $E_{ij}$:
-    \begin{align}
+    By the definitions of the two matrices, on the matrix units $E_{ij}$,
+    \begin{align*}
         \widehat{T}_{(i_1,i_2),(j_1,j_2)}
         &= \bigl(T(E_{j_1j_2})\bigr)_{i_1i_2},
-        \label{eq:representations_channel_matrix_entries}\\
-        \tau_{(i_1,i_2),(j_1,j_2)}
-        &= \frac1D\bigl(T(E_{i_2j_2})\bigr)_{i_1j_1}.
-        \label{eq:representations_choi_entries}
-    \end{align}
-    Substituting $(i_1,j_1)$ for the row pair and $(i_2,j_2)$ for the column
-    pair in (\ref{eq:representations_choi_entries}) gives
-    $\frac1D\bigl(T(E_{j_1j_2})\bigr)_{i_1i_2}$, which by
-    (\ref{eq:representations_channel_matrix_entries}) is
-    $\frac1D\widehat{T}_{(i_1,i_2),(j_1,j_2)}$.
+        &
+        \tau_{(i_1,j_1),(i_2,j_2)}
+        &= \frac1D\bigl(T(E_{j_1j_2})\bigr)_{i_1i_2}.
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Purity and the matrix representation]
@@ -83,18 +72,15 @@
 
 \begin{proof}\leanok
     \uses{lem:channel_matrix_eq_reshuffled_choi}
-    The trace $\tr[A^\dagger A]$ is the sum of the squared moduli of the
-    entries of $A$, so (\ref{eq:representations_reshuffling}) gives
-    \begin{align}
+    By (\ref{eq:representations_reshuffling}),
+    \begin{align*}
         \tr[\widehat{T}^\dagger\widehat{T}]
         &= \sum_{i_1,i_2,j_1,j_2}
             \bigl|\widehat{T}_{(i_1,i_2),(j_1,j_2)}\bigr|^2
          = D^2\sum_{i_1,i_2,j_1,j_2}
-            \bigl|\tau_{(i_1,j_1),(i_2,j_2)}\bigr|^2.
-        \label{eq:representations_purity_entry_sum}
-    \end{align}
-    Reshuffling permutes the index quadruples $(i_1,i_2,j_1,j_2)$ without
-    repetition, so the remaining sum is $\tr[\tau^\dagger\tau]$ by
+            \bigl|\tau_{(i_1,j_1),(i_2,j_2)}\bigr|^2
+    \end{align*}
+    and the last sum is $\tr[\tau^\dagger\tau]$ by
     (\ref{eq:representations_purity_entries}).
 \end{proof}
 
@@ -115,8 +101,7 @@
     The matrix $A^\dagger A$ is positive semidefinite and
     $\det(A^\dagger A)=|\det A|^2$, so
     (\ref{eq:representations_trace_det_amgm}) applied to $M=A^\dagger A$ is the
-    asserted bound. In the singular values $s_1,\dots,s_n$ of $A$ it reads
-    $n^n\prod_i s_i^2\leq\bigl(\sum_i s_i^2\bigr)^n$.
+    asserted bound.
 \end{proof}
 
 \begin{theorem}[Determinant and Choi--Jamio\l{}kowski operator]
@@ -126,10 +111,9 @@
     \uses{def:channel_det, def:choi_purity}
     Let $T:\MN{D}\to\MN{D}$ be a linear map and $\tau$ the corresponding
     Choi--Jamio\l{}kowski operator. Then
-    \begin{align}
+    \begin{align*}
         |\det T| &\le \tr[\tau^\dagger\tau]^{D^2/2}.
-        \label{eq:representations_det_choi_bound}
-    \end{align}
+    \end{align*}
     No positivity, trace preservation or unitality is assumed. This is
     \cite[Eq.~(6.27)]{Wolf2012Quantum}.
 \end{theorem}
@@ -139,13 +123,10 @@
     The matrix $\widehat{T}$ is indexed by the $D^2$ matrix units and
     $\det T=\det\widehat{T}$, so (\ref{eq:representations_det_sq_hs_bound}) with
     $n=D^2$, followed by (\ref{eq:representations_purity_factor}), gives
-    \begin{align}
+    \begin{align*}
         (D^2)^{D^2}\,|\det T|^2
         &\le \tr[\widehat{T}^\dagger\widehat{T}]^{D^2}
         = (D^2)^{D^2}\,\tr[\tau^\dagger\tau]^{D^2}.
-        \notag
-    \end{align}
-    Cancelling the positive factor $(D^2)^{D^2}$ gives
-    $|\det T|^2\le\tr[\tau^\dagger\tau]^{D^2}$, and taking square roots gives
-    the stated bound.
+    \end{align*}
+    Cancel the positive factor $(D^2)^{D^2}$ and take square roots.
 \end{proof}

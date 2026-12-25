@@ -1,15 +1,10 @@
 \section{Density support coordinates and norming vectors}
 
-A positive density need not be invertible. Rather than cancel the
-density on its whole space, we compress it to its support, where it
-becomes positive definite. The same support frame transports trace
-expectations and lifts vector expectations. For a density supported in
+A density matrix need not be invertible; compressed to its support it is
+positive definite. For a density supported in
 the top eigenspace of $A^*A$, this is the finite-dimensional support
 restriction behind the maximal numerical range discussed in
 \cite[Lemma~2]{Stampfli1970NormDerivation}.
-No assertion that a particular mixed expectation has a pure witness
-is needed for the support restriction.
-
 \begin{lemma}[Annihilation on the support]
     \label{lem:matrix_density_support_annihilation}
     \lean{Matrix.mul_posSemidef_eq_zero_iff_mul_supportProj_eq_zero,
@@ -49,33 +44,28 @@ is needed for the support restriction.
     \label{thm:matrix_density_support_compression}
     \lean{Matrix.exists_density_support_compression, Matrix.PosSemidef.rank_pos_of_trace_one}
     \leanok
-    Let $\rho$ be positive semidefinite with trace one and rank $r$.
-    Then $r>0$. There is an isometry $U$ from the $r$-dimensional
-    coordinate space onto the support of $\rho$, and a positive
-    definite trace-one matrix $D$ with $\rho=UDU^*$, such that for every
-    $B$ of the original size
-    \begin{align}
-      \operatorname{tr}(\rho B)=\operatorname{tr}(D(U^*BU)).
-    \end{align}
-    In these same coordinates, $H\rho=c\rho$ holds if and only if
-    $HU=cU$, for every $H$ and $c$.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{lem:matrix_positive_diagonal_support_frame,lem:matrix_density_support_annihilation}
-    Take the positive eigenvalues, with multiplicity, for the
-    diagonal of $D$. Their eigenvectors are the columns of $U$.
     \begin{tntensors}
         \tndeclare{\rho,D}{matrix, green}
         \tndeclare{B}{matrix, yellow}
         \tndeclare{U}{matrix, violet, taper-left}
         \tndeclare{U^*}{matrix, violet, taper-right}
     \end{tntensors}
-    Cyclically move $U$ across the trace to get the required identity,
+    Let $\rho$ be positive semidefinite with trace one and rank $r$.
+    Then $r>0$. There is an isometry $U$ from the $r$-dimensional
+    coordinate space onto the support of $\rho$, and a positive
+    definite trace-one matrix $D$ with $\rho=UDU^*$, such that for every
+    $B$ of the original size
     \begin{tnmath}
-        \[ \operatorname{tr}(\rho B) = \tn[trace]{ \rho & B } = \tn[trace]{ U & D & U^* & B } = \tn[trace]{ D & U^* & B & U } = \operatorname{tr}(D(U^*BU)) , \]
+        \[ \tn[trace]{ \rho & B } = \tn[trace]{ D & U^* & B & U } . \]
     \end{tnmath}
-    and specialize to the identity matrix for trace one. Trace one
-    rules out an empty coordinate space. The left-action equivalence
+    In these same coordinates, $H\rho=c\rho$ holds if and only if
+    $HU=cU$, for every $H$ and $c$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:matrix_positive_diagonal_support_frame,lem:matrix_density_support_annihilation}
+    Take the positive eigenvalues, with multiplicity, for the
+    diagonal of $D$. Their eigenvectors are the columns of $U$. Then $\rho=UDU^*$, the trace
+    identity is cyclicity, and $B=I$ gives $\operatorname{tr}D=1$, so $r>0$. The left-action equivalence
     follows because $U$ spans the support.
 \end{proof}
 
@@ -89,9 +79,8 @@ is needed for the support restriction.
     gives $Hv=cv$.
 \end{lemma}
 \begin{proof}\leanok
-    Move the two occurrences of $U$ across the vector pairing.
-    The norm statement uses $U^*U=I$ and the eigenvalue statement
-    follows by evaluating the frame relation on $w$.
+    Substitute $v=Uw$; the norm statement is the case $B=I$, by $U^*U=I$, and
+    the eigenvalue statement is the frame relation applied to $w$.
 \end{proof}
 
 \begin{theorem}[Lifting from the top Gram eigenspace]
@@ -110,8 +99,7 @@ is needed for the support restriction.
 \begin{proof}\leanok
     \uses{thm:matrix_density_support_compression,lem:matrix_density_support_vector_lift}
     For a unit vector in the eigenspace,
-    $\|Av\|^2=v^*A^*Av=s^2$. Both norms are nonnegative.
-    The density equation transports to $(A^*A)U=s^2U$ on the support
+    $\|Av\|^2=v^*A^*Av=s^2$. The density equation transports to $(A^*A)U=s^2U$ on the support
     frame; hence every lifted unit vector satisfies the eigenvalue
     equation, and lifting preserves the stated expectations.
 \end{proof}
