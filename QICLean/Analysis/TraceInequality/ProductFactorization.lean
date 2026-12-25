@@ -16,7 +16,7 @@ import QICLean.Analysis.Norm.RootChannel
 
 Let `W` be a unitary of `a ⊗ b` that agrees, on a product state `ρ_a ⊗ ρ_b ⊗ ρ_c`, with a product
 `X Y` of an operator `X` of `a ⊗ c` and an operator `Y` of `c ⊗ b`. If `Y` maps `ρ_c ⊗ ρ_b` close to a
-product state whose factor on `b` has norm at most an eigenvalue of `ρ_b`, then `W` is close to a
+product state whose factor on `b` has norm at most that of `ρ_b`, then `W` is close to a
 product `A ⊗ B` of operators of `a` and of `b` on `ρ_a ⊗ ρ_b`.
 
 The proof purifies `ρ_a` by a second copy of `a`. The operator `W` maps this purification and `ρ_b`
@@ -377,8 +377,8 @@ private theorem reshape_factorizationDefect_mul (W : Matrix (a × b) (a × b) �
 /-- **A unitary that factors through a third system is nearly a product.** Let `W` be an isometry
 of `a ⊗ b`, let `X` and `Y` be contractions of `a ⊗ c` and `c ⊗ b`, and let `ρ_a`, `ρ_b`, `ρ_c` be
 states such that `W` and `X Y` are within `ε` of one another on `ρ_a ⊗ ρ_b ⊗ ρ_c`. Suppose that
-`Y (ρ_c ⊗ ρ_b) Yᴴ` is within `ε'` of a product `σ_c ⊗ σ_b`, where `ρ_b` has the eigenvalue `p > 0`
-and `σ_b` is a state of norm at most `p`. Then there are contractions `A` of `a` and `B` of `b`
+`Y (ρ_c ⊗ ρ_b) Yᴴ` is within `ε'` of a product `σ_c ⊗ σ_b`, where `ρ_b` has the expectation `p > 0`
+in a unit vector and `σ_b` is a state of norm at most `p`. Then there are contractions `A` of `a` and `B` of `b`
 with `‖(W - A ⊗ B) √(ρ_a ⊗ ρ_b)‖₂² ≤ 2 (2 ε + ε') (1 + 1 / p)`. -/
 theorem exists_contractions_re_trace_sub_kronecker_le {W : Matrix (a × b) (a × b) ℂ}
     (hW : Wᴴ * W = 1) {X : Matrix (a × c) (a × c) ℂ} (hX : ‖X‖ ≤ 1)
@@ -387,7 +387,7 @@ theorem exists_contractions_re_trace_sub_kronecker_le {W : Matrix (a × b) (a ×
     (hρb : ρb.PosSemidef) (hρc : ρc.PosSemidef) (hσc : σc.PosSemidef) (hρa1 : ρa.trace = 1)
     (hρb1 : ρb.trace = 1) (hρc1 : ρc.trace = 1) (hσb1 : σb.trace = 1) {p ε ε' : ℝ} (hp : 0 < p)
     (hε : 0 ≤ ε) (hε' : 0 ≤ ε') (hσp : ‖σb‖ ≤ p)
-    {v : b → ℂ} (hv : star v ⬝ᵥ v = 1) (hvp : ρb *ᵥ v = (p : ℂ) • v)
+    {v : b → ℂ} (hv : star v ⬝ᵥ v = 1) (hvp : star v ⬝ᵥ ρb *ᵥ v = p)
     (h₁ : (((ρa ⊗ₖ ρb) ⊗ₖ ρc) *
       ((factorizationDefect W X Y)ᴴ * factorizationDefect W X Y)).trace.re ≤ ε ^ 2)
     (h₂ : ∀ Z : Matrix (c × b) (c × b) ℂ, ‖((ρc ⊗ₖ ρb) * (Yᴴ * Z * Y)).trace -

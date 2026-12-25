@@ -20,8 +20,8 @@ import QICLean.Analysis.TraceNorm.TraceDistance
 # Isometries whose output is nearly a product state
 
 Let `S` be an isometry from `b` to `k ⊗ b`, and suppose that `S ρ_b Sᴴ` is close to a product state
-`μ ⊗ σ_b` with `‖σ_b‖` at most an eigenvalue `p` of `ρ_b`. The spectrum of `S ρ_b Sᴴ` contains `p`, so
-`‖μ‖ p` is nearly at least `p`, and `μ` is nearly pure. The output is close to a product when `S`
+`μ ⊗ σ_b` with `‖σ_b‖ ≤ p`, where `p` is the expectation of `ρ_b` in a unit vector. The norm of `S ρ_b Sᴴ` is
+at least `p`, so `‖μ‖ p` is nearly at least `p`, and `μ` is nearly pure. The output is close to a product when `S`
 factors as `X Y` through a third system `c`, where `X` does not act on `b` and `Y` maps the state of
 `c ⊗ b` close to a product.
 
@@ -182,13 +182,13 @@ theorem norm_trace_mul_isometry_conj_sub_le_of_product_output {S : Matrix (k × 
     _ = _ := by ring
 
 /-- **An isometry with nearly product output has a nearly pure output factor.** Let `S` be an
-isometry from `b` to `k ⊗ b`, let `ρ_b` have the eigenvalue `p > 0`, and let `σ_b` be a state of norm
-at most `p`. If `S ρ_b Sᴴ` is within `δ` of `μ ⊗ σ_b`, then it has overlap at least
+isometry from `b` to `k ⊗ b`, let `ρ_b` have the expectation `p > 0` in some unit vector, and let
+`σ_b` be a state of norm at most `p`. If `S ρ_b Sᴴ` is within `δ` of `μ ⊗ σ_b`, then it has overlap at least
 `1 - δ (1 + 1 / p)` with a pure state of `k`. -/
 theorem exists_unit_vector_le_re_trace_of_isometry_conj {S : Matrix (k × b) b ℂ}
     (hS : Sᴴ * S = 1) {ρb σb : Matrix b b ℂ} {μ : Matrix k k ℂ} (hμ0 : μ.PosSemidef)
     (hσb1 : σb.trace = 1) {p δ : ℝ} (hp : 0 < p) (hδ : 0 ≤ δ) (hσp : ‖σb‖ ≤ p)
-    {v : b → ℂ} (hv : star v ⬝ᵥ v = 1) (hvp : ρb *ᵥ v = (p : ℂ) • v)
+    {v : b → ℂ} (hv : star v ⬝ᵥ v = 1) (hvp : star v ⬝ᵥ ρb *ᵥ v = p)
     (key : ∀ Z : Matrix (k × b) (k × b) ℂ,
       ‖(Z * (S * ρb * Sᴴ)).trace - (Z * (μ ⊗ₖ σb)).trace‖ ≤ δ * ‖Z‖) :
     ∃ α : k → ℂ, star α ⬝ᵥ α = 1 ∧ 1 - δ * (1 + 1 / p) ≤
@@ -224,8 +224,7 @@ theorem exists_unit_vector_le_re_trace_of_isometry_conj {S : Matrix (k × b) b �
               simp only [hZ, Matrix.mul_assoc]
           _ = _ := by rw [hS, Matrix.mul_one]; simp only [Matrix.mul_assoc]
       rw [this, trace_mul_comm, ← Matrix.mul_assoc, hS, Matrix.one_mul, trace_mul_comm,
-        mul_vecMulVec, hvp, trace_vecMulVec, smul_dotProduct, dotProduct_comm, hv, smul_eq_mul,
-        mul_one]
+        mul_vecMulVec, trace_vecMulVec, dotProduct_comm, hvp]
     have e2 : ‖(Z * (μ ⊗ₖ σb)).trace‖ ≤ ‖μ‖ * p := by
       refine (hZ0.norm_trace_mul_le _).trans ?_
       rw [hZt, Complex.one_re, one_mul, l2_opNorm_kronecker]
