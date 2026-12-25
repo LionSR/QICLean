@@ -932,6 +932,7 @@ public import QICLean.Channel.Positive.MeasurePrepareBinary
 public import QICLean.Channel.Positive.NPositiveIntegral
 public import QICLean.Channel.Positive.NPositivityChainStrict
 public import QICLean.Channel.Positive.ParallelTransposeDepolarizing
+public import QICLean.Channel.Positive.PetzOverlapProjective
 public import QICLean.Channel.Positive.PositiveConditionalExpectation
 public import QICLean.Channel.Positive.PositiveConditionalExpectationDirectSum
 public import QICLean.Channel.Positive.PositiveSkolemNoether
