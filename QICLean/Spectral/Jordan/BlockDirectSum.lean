@@ -89,7 +89,7 @@ theorem eventually_l2_opNorm_jordanBlockDirectSum_pow_eq
 /-- A finite direct sum with all eigenvalues zero vanishes at and after the
 largest block dimension. This also covers an empty family. -/
 theorem jordanBlockDirectSum_zero_pow_eq_zero
-    (D : ι → ℕ) [∀ i, NeZero (D i)] (n : ℕ) (hn : Finset.univ.sup D ≤ n) :
+    (D : ι → ℕ) (n : ℕ) (hn : Finset.univ.sup D ≤ n) :
     jordanBlockDirectSum D (fun _ ↦ 0) ^ n = 0 := by
   rw [jordanBlockDirectSum, ← blockDiagonal'_pow]
   have hzero : (fun i ↦ jordanBlock (D i) 0) ^ n = 0 := by
@@ -101,7 +101,7 @@ theorem jordanBlockDirectSum_zero_pow_eq_zero
 /-- If the selected maximal modulus is zero, the whole sum vanishes from
 the selected maximal block dimension onward, rather than at every positive power. -/
 theorem jordanBlockDirectSum_pow_eq_zero_of_maximal_zero
-    (D : ι → ℕ) [∀ i, NeZero (D i)] (a : ι → ℂ) (k : ι)
+    (D : ι → ℕ) (a : ι → ℂ) (k : ι)
     (hmod : ∀ i, ‖a i‖ ≤ ‖a k‖)
     (hdim : ∀ i, ‖a i‖ = ‖a k‖ → D i ≤ D k)
     (hk0 : ‖a k‖ = 0) (n : ℕ) (hn : D k ≤ n) :

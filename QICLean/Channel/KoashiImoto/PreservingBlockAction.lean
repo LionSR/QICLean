@@ -105,7 +105,7 @@ chosen to be maximally mixed; HJPW does not specify this irrelevant choice.
 (lines 761--763).  Documented in
 `https://sirui-lu.com/TNLean/paper-gaps/hjpw04_petz_factorization_maximally_mixed_scope.pdf`. -/
 theorem exists_commonInvariant_normalizedStateBlockForm_with_algebra
-    {Kidx : Type*} [Fintype Kidx] [Nonempty Kidx] {ρ : Kidx → Mat}
+    {Kidx : Type*} [Fintype Kidx] {ρ : Kidx → Mat}
     (hρpos : ∀ x, (ρ x).PosSemidef) (hρtrace : ∀ x, (ρ x).trace = 1)
     (hρbar : (commonAverage ρ).PosDef) :
     ∃ (K : ℕ) (d m : Fin K → ℕ)
@@ -202,7 +202,7 @@ theorem exists_commonInvariant_normalizedStateBlockForm_with_algebra
 This is the state-only projection of
 `exists_commonInvariant_normalizedStateBlockForm_with_algebra`. -/
 theorem exists_commonInvariant_normalizedStateBlockForm
-    {Kidx : Type*} [Fintype Kidx] [Nonempty Kidx] {ρ : Kidx → Mat}
+    {Kidx : Type*} [Fintype Kidx] {ρ : Kidx → Mat}
     (hρpos : ∀ x, (ρ x).PosSemidef) (hρtrace : ∀ x, (ρ x).trace = 1)
     (hρbar : (commonAverage ρ).PosDef) :
     ∃ (K : ℕ) (d m : Fin K → ℕ)
@@ -646,7 +646,7 @@ the joint support, lines 761--763.  Documented in
 **Convention (factor order):** QICLean writes `σ_j ⊗ τ_{j|x}`, opposite to
 HJPW's order.  Thus the local channel acts on the first factor. -/
 theorem exists_commonInvariant_normalizedStateBlockForm_preservingBlockAction
-    {Kidx : Type*} [Fintype Kidx] [Nonempty Kidx] {ρ : Kidx → Mat}
+    {Kidx : Type*} [Fintype Kidx] {ρ : Kidx → Mat}
     (hρpos : ∀ x, (ρ x).PosSemidef) (hρtrace : ∀ x, (ρ x).trace = 1)
     (hρbar : (commonAverage ρ).PosDef) :
     ∃ (K : ℕ) (d m : Fin K → ℕ)

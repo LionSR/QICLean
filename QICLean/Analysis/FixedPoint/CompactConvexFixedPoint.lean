@@ -63,7 +63,7 @@ open scoped Topology
 /-- A compact subset of `Fin n → ℝ` that is a retract of the ambient space has the
 fixed-point property. -/
 theorem fixedPoint_of_compact_retract_fin
-    {n : ℕ} [NeZero n]
+    {n : ℕ}
     {K : Set (Fin n → ℝ)} (hK_comp : IsCompact K)
     {r : (Fin n → ℝ) → (Fin n → ℝ)} (hr_cont : Continuous r)
     (hr_maps : Set.MapsTo r Set.univ K)
@@ -186,13 +186,13 @@ noncomputable def metricProjection
   Classical.choose (exists_metricProjection K hK_comp hK_ne x)
 
 theorem metricProjection_mem
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {E : Type*} [NormedAddCommGroup E]
     (K : Set E) (hK_comp : IsCompact K) (hK_ne : K.Nonempty) (x : E) :
     metricProjection K hK_comp hK_ne x ∈ K :=
   (Classical.choose_spec (exists_metricProjection K hK_comp hK_ne x)).1
 
 theorem metricProjection_isMinOn
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {E : Type*} [NormedAddCommGroup E]
     (K : Set E) (hK_comp : IsCompact K) (hK_ne : K.Nonempty) (x : E) :
     IsMinOn (fun z : E => ‖x - z‖ ^ 2) K (metricProjection K hK_comp hK_ne x) :=
   (Classical.choose_spec (exists_metricProjection K hK_comp hK_ne x)).2

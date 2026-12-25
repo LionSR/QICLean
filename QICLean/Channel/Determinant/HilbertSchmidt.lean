@@ -113,7 +113,7 @@ theorem channel_all_eigenvalues_norm_one_of_positive_tracePreserving
 
 /-- CPTP specialization of
 `channel_all_eigenvalues_norm_one_of_positive_tracePreserving`. -/
-theorem channel_all_eigenvalues_norm_one [NeZero d]
+theorem channel_all_eigenvalues_norm_one
     (hT : IsChannel T) (hdet : ‖channelDet T‖ = 1) :
     ∀ μ : ℂ, Module.End.HasEigenvalue T μ → ‖μ‖ = 1 :=
   channel_all_eigenvalues_norm_one_of_positive_tracePreserving
