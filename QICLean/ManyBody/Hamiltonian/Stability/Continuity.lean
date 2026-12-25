@@ -316,32 +316,27 @@ theorem exists_gap_of_transformation {n : Type*} [Fintype n] [DecidableEq n]
     have hdich (i : Fin (Fintype.card n)) : hH₀.eigenvalues₀ i = 0 ∨ γ ≤ hH₀.eigenvalues₀ i := by
       obtain ⟨v, hv0, hv⟩ := hH₀.exists_mulVec_eq_eigenvalues₀_smul i
       exact (eigenvalue_dichotomy hH₀ hγ hP₀ hHP hgap hv0 hv).imp And.left And.left
+    -- if `P₀` is `0` or `1`, the constant family is one of patches
+    have hconst (hP : P₀ = 0 ∨ P₀ = 1) : ∃ P : ℝ → Matrix n n ℂ, ContinuousOn P (Set.Icc 0 1) ∧
+        P 0 = P₀ ∧ ∀ s ∈ Set.Icc (0 : ℝ) 1, IsSpectralPatch (H s) (P s) (γ / 2) := by
+      refine ⟨fun _ ↦ P₀, continuousOn_const, rfl, fun s _ ↦
+        ⟨hP₀, ?_, fun a b v w hv0 hw0 _ hPv _ hPw ↦ ?_⟩⟩ <;> rcases hP with hP | hP
+      · exact hP ▸ Commute.zero_right _
+      · exact hP ▸ Commute.one_right _
+      · exact absurd (by rw [← hPv, hP, zero_mulVec]) hv0
+      · exact absurd (by rw [← hPw, hP, one_mulVec]) hw0
     by_cases hlow : ∃ i, hH₀.eigenvalues₀ i = 0
     swap
-    · -- no energy at zero: `P₀ = 0`
-      have hP₀0 : P₀ = 0 := hH₀.ext_of_mulVec_eigenvector fun x v hv0 hv ↦ by
-        obtain ⟨i, rfl⟩ := hH₀.exists_eigenvalues₀_eq_of_mulVec_eq_smul hv0 hv
-        rcases eigenvalue_dichotomy hH₀ hγ hP₀ hHP hgap hv0 hv with h1 | h1
-        · exact absurd ⟨i, h1.1⟩ hlow
-        · rw [h1.2, zero_mulVec]
-      refine ⟨fun _ ↦ P₀, continuousOn_const, rfl, fun s _ ↦ ⟨hP₀, ?_, ?_⟩⟩
-      · rw [hP₀0]; exact Commute.zero_right _
-      · intro a b v w hv0 _ _ hPv
-        rw [hP₀0, zero_mulVec] at hPv
-        exact absurd hPv.symm hv0
+    · refine hconst (Or.inl (hH₀.ext_of_mulVec_eigenvector fun x v hv0 hv ↦ ?_))
+      obtain ⟨i, rfl⟩ := hH₀.exists_eigenvalues₀_eq_of_mulVec_eq_smul hv0 hv
+      rw [((eigenvalue_dichotomy hH₀ hγ hP₀ hHP hgap hv0 hv).resolve_left
+        fun h1 ↦ hlow ⟨i, h1.1⟩).2, zero_mulVec]
     by_cases hhigh : ∃ i, γ ≤ hH₀.eigenvalues₀ i
     swap
-    · -- no energy above zero: `P₀ = 1`
-      have hP₀1 : P₀ = 1 := hH₀.ext_of_mulVec_eigenvector fun x v hv0 hv ↦ by
-        obtain ⟨i, rfl⟩ := hH₀.exists_eigenvalues₀_eq_of_mulVec_eq_smul hv0 hv
-        rcases eigenvalue_dichotomy hH₀ hγ hP₀ hHP hgap hv0 hv with h1 | h1
-        · rw [h1.2, one_mulVec]
-        · exact absurd ⟨i, h1.1⟩ hhigh
-      refine ⟨fun _ ↦ P₀, continuousOn_const, rfl, fun s _ ↦ ⟨hP₀, ?_, ?_⟩⟩
-      · rw [hP₀1]; exact Commute.one_right _
-      · intro a b v w _ hw0 _ _ _ hPw
-        rw [hP₀1, one_mulVec] at hPw
-        exact absurd hPw hw0
+    · refine hconst (Or.inr (hH₀.ext_of_mulVec_eigenvector fun x v hv0 hv ↦ ?_))
+      obtain ⟨i, rfl⟩ := hH₀.exists_eigenvalues₀_eq_of_mulVec_eq_smul hv0 hv
+      rw [((eigenvalue_dichotomy hH₀ hγ hP₀ hHP hgap hv0 hv).resolve_right
+        fun h1 ↦ hhigh ⟨i, h1.1⟩).2, one_mulVec]
     obtain ⟨i₀, i₁, hi, hi₀, hi₁⟩ :=
       exists_consecutive_drop hH₀.eigenvalues₀_antitone hγ hdich hlow hhigh
     have hev0 (i : Fin (Fintype.card n)) : (hH 0).eigenvalues₀ i = hH₀.eigenvalues₀ i := by
@@ -392,10 +387,6 @@ theorem exists_gap_of_transformation {n : Type*} [Fintype n] [DecidableEq n]
   rw [h4 (hH 1) hH1] at h3
   refine ⟨P 1, e, hp.isStarProjection, hp.commute, htr, h1, le_trans ?_ h2, h3⟩
   rw [Matrix.le_iff, ← sub_smul, ← Complex.ofReal_sub]
-  have hQ : (1 - P 1).PosSemidef := by
-    have h3 := posSemidef_conjTranspose_mul_self (1 - P 1)
-    rwa [show (1 - P 1)ᴴ = 1 - P 1 from hp.isStarProjection.one_sub.isSelfAdjoint.star_eq,
-      hp.isStarProjection.one_sub.isIdempotentElem.eq] at h3
-  exact hQ.smul (Complex.zero_le_real.mpr (by linarith))
+  exact hp.isStarProjection.one_sub.nonneg.posSemidef.smul (Complex.zero_le_real.mpr (by linarith))
 
 end ManyBody
