@@ -2233,6 +2233,7 @@ public import QICLean.Spectral.LowEnergy.ExponentialWeightRestriction
 public import QICLean.Spectral.LowEnergy.HierarchicalProjection
 public import QICLean.Spectral.LowEnergy.HierarchyEnergy
 public import QICLean.Spectral.LowEnergy.HierarchyLevels
+public import QICLean.Spectral.LowEnergy.NearGroundVectors
 public import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
 public import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
 public import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
