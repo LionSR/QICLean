@@ -1,9 +1,13 @@
 \section{Complete positivity from positivity}
 
 For a linear map $T:\MN{D}\to\MN{D'}$, write $T^*$ for its trace-pairing adjoint
-(Definition~\ref{def:trace_pairing_adjoint}). Complete positivity is in
-general strictly stronger than positivity, but the two coincide once $T$'s
-range, or its adjoint's range, is commutative.
+(Definition~\ref{def:trace_pairing_adjoint}). Positivity implies complete
+positivity once the range of $T$, or of $T^*$, is commutative.
+
+\begin{tntensors}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{X,Y}{matrix, yellow}
+\end{tntensors}
 
 \begin{definition}[Commutative range]\label{def:commutative_range}
     \lean{PositiveOnAbelian.HasCommutingRange}
@@ -55,9 +59,9 @@ range, or its adjoint's range, is commutative.
 \begin{proof}\leanok
     \uses{thm:choi_rect_cp, lem:block_positivity_commuting_images}
     The Choi matrix of $T$ is the block matrix of the images of the blocks of
-    $\ketbra{\Omega}{\Omega}\ge0$. It is positive semidefinite by
-    Lemma~\ref{lem:block_positivity_commuting_images}, so $T$ is completely
-    positive by Theorem~\ref{thm:choi_rect_cp}.
+    $\ketbra{\Omega}{\Omega}\ge0$, positive semidefinite by
+    Lemma~\ref{lem:block_positivity_commuting_images}. Apply
+    Theorem~\ref{thm:choi_rect_cp}.
 \end{proof}
 
 \begin{lemma}[Positivity is trace-adjoint invariant]
@@ -69,12 +73,8 @@ range, or its adjoint's range, is commutative.
 \end{lemma}
 
 \begin{proof}\leanok
-    For $X\ge0$, $T^*(X)$ is Hermitian since $T$ preserves the adjoint. For
-    every $B\ge0$, the trace-pairing identity $\tr[T^*(X)B]=\tr[X\,T(B)]$
-    and positivity of $X$ and of $T(B)$ (as $T$ is positive) give
-    $\tr[T^*(X)B]\ge0$; a Hermitian matrix with nonnegative trace pairing
-    against every positive semidefinite matrix is itself positive
-    semidefinite, so $T^*(X)\ge0$.
+    For $X\ge0$, $T^*(X)$ is Hermitian since $T$ preserves the adjoint, and
+    $\tr[T^*(X)B]=\tr[X\,T(B)]\ge0$ for every $B\ge0$. Hence $T^*(X)\ge0$.
 \end{proof}
 
 \begin{lemma}[Complete positivity is trace-adjoint invariant]
@@ -88,11 +88,12 @@ range, or its adjoint's range, is commutative.
 \end{lemma}
 
 \begin{proof}\leanok
-    If $T(X)=\sum_i K_i X K_i^\dagger$ with $K_i\in\C^{m\times n}$, then the
-    trace-pairing adjoint acts by $T^*(Y)=\sum_i K_i^\dagger Y K_i$, so
-    complete positivity is preserved by the trace-pairing adjoint. Since
-    $(T^*)^*=T$, the two directions are the same statement applied to $T$
-    and to $T^*$.
+    One tensor gives both maps,
+    \begin{tnmath}
+        \[ T(X) = \tn{ K & X) \\ \bar K & } \qquad\Longleftrightarrow\qquad T^*(Y) = \tn{ (Y & K \\ & \bar K } , \]
+    \end{tnmath}
+    with the Kraus operators $K_i\in\C^{m\times n}$ of $T$ and
+    $K_i^\dagger$ of $T^*$.
 \end{proof}
 
 \begin{lemma}[Complete positivity from positivity, commutative domain]
@@ -109,11 +110,10 @@ range, or its adjoint's range, is commutative.
 \begin{proof}\leanok
     \uses{lem:positive_map_traceAdjointMap,
       lem:cp_from_positivity_commutative_codomain, lem:cp_traceAdjointMap_iff}
-    By Lemma~\ref{lem:positive_map_traceAdjointMap}, $T^*$ is positive, and
-    by hypothesis it has commutative range, so
-    Lemma~\ref{lem:cp_from_positivity_commutative_codomain} gives that $T^*$
-    is completely positive. Lemma~\ref{lem:cp_traceAdjointMap_iff} then
-    gives that $T$ is completely positive.
+    $T^*$ is positive by Lemma~\ref{lem:positive_map_traceAdjointMap}, hence
+    completely positive by
+    Lemma~\ref{lem:cp_from_positivity_commutative_codomain}, and so is $T$ by
+    Lemma~\ref{lem:cp_traceAdjointMap_iff}.
 \end{proof}
 
 \begin{theorem}[Complete positivity from positivity]\label{thm:cp_from_positivity_commutative}
@@ -123,35 +123,19 @@ range, or its adjoint's range, is commutative.
       def:trace_pairing_adjoint}
     Let $T:\MN{D}\to\MN{D'}$ be a positive linear map. If $T$ has commutative
     range, or $T^*$ has commutative range, then $T$ is completely positive.
-    This is \cite[Proposition~1.6]{Wolf2012Quantum}; the commutative-range
-    hypothesis is the range-only reading of Wolf's ``$\mathcal A$ or
-    $\mathcal B$ commutative'' hypothesis that his own proof establishes and
-    that his remark immediately after the proof licenses for an arbitrary
-    operator system mapping into a commutative algebra. See
-    \cite{gap:wolf_prop16_cp_positivity_commutative_side}
-    for the precise relationship between the two phrasings.
+    This is \cite[Proposition~1.6]{Wolf2012Quantum}, with his hypothesis
+    ``$\mathcal A$ or $\mathcal B$ commutative'' read on the ranges
+    \cite{gap:wolf_prop16_cp_positivity_commutative_side}.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{lem:cp_from_positivity_commutative_codomain,
       lem:cp_from_positivity_commutative_domain}
-    If $T$ has commutative range, apply
-    Lemma~\ref{lem:cp_from_positivity_commutative_codomain}. If instead
-    $T^*$ has commutative range, apply
+    Apply Lemma~\ref{lem:cp_from_positivity_commutative_codomain} or
     Lemma~\ref{lem:cp_from_positivity_commutative_domain}.
 \end{proof}
 
 \section{Partial trace over subsystems}
-
-The following support-projector absorption theorems and the partial trace
-over the left factor of a bipartite space are generic bipartite-operator
-facts, with no tensor-network content; they are relocated here from the
-parent-Hamiltonian marginal-support chapter (the tripartite-lift content
-stays in TNLean and cites them across the chapter boundary).
-
-The next two adjoint identities and the positivity statement are likewise
-generic bipartite-operator facts, relocated here from the same chapter for
-the same reason.
 
 \begin{tntensors}
     \tndeclare{K}{mps, gray}
@@ -169,17 +153,15 @@ the same reason.
     \lean{Matrix.trace_leftKroneckerEmbed_mul}
     \leanok
     For every operator $M$ on $H_L$ and every operator $\rho$ on
-    $H_L\otimes H_R$, one has
-    $\tr((M\otimes\Id_R)\rho)=\tr(M\tr_R\rho)$.
+    $H_L\otimes H_R$,
+    \begin{tnmath}
+        \[ \tr((M\otimes\Id_R)\rho) = \tn[trace=y]{ M & | \\ \rho & } = \tr\Bigl(M\cdot \tn[trace=y_2]{ \rho & }\Bigr) = \tr(M\tr_R\rho) . \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Both sides are the same contraction, in which the line of $H_R$ is closed
-    after or before the one of $H_L$:
-    \begin{tnmath}
-        \[ \tn[trace=y]{ M & | \\ \rho & } = \tr\Bigl(M\cdot \tn[trace=y_2]{ \rho & }\Bigr) . \]
-    \end{tnmath}
+    The line of $H_R$ is closed after or before the one of $H_L$.
 \end{proof}
 
 \begin{theorem}[Positivity of the left partial trace]
@@ -193,15 +175,8 @@ the same reason.
 
 \begin{proof}
     \leanok
-    If $\rho^{(k)}$ is the principal submatrix indexed by
-    $\{k\}\times H_R$, then
-    \begin{align}
-        (\tr_L\rho)_{r,s}
-        &=\sum_k\rho_{(k,r),(k,s)} =\sum_k\rho^{(k)}_{r,s}.
-        \notag
-    \end{align}
-    Each $\rho^{(k)}$ is positive semidefinite, and hence so is their finite
-    sum.
+    $\tr_L\rho=\sum_k\rho^{(k)}$ with the principal submatrices
+    $\rho^{(k)}_{r,s}=\rho_{(k,r),(k,s)}$, which are positive semidefinite.
 \end{proof}
 
 \begin{lemma}[Adjoint identity for the left partial trace]
@@ -209,23 +184,15 @@ the same reason.
     \lean{Matrix.trace_rightKroneckerEmbed_mul}
     \leanok
     \uses{def:partial_trace_left}
-    For every operator $M$ on $H_R$, one has
-    $\tr((\Id_L\otimes M)\rho)=\tr(M\tr_L\rho)$.
+    For every operator $M$ on $H_R$,
+    \begin{tnmath}
+        \[ \tr((\Id_L\otimes M)\rho) = \tn[trace=y]{ | & M \\ \rho & } = \tr\Bigl(M\cdot \tn[trace=y_1]{ \rho & }\Bigr) = \tr(M\tr_L\rho) . \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Expanding in product bases gives
-    \begin{align}
-        \tr((\Id_L\otimes M)\rho)
-        &=\sum_{l,r}\sum_{k,s}\delta_{l,k}M_{rs}
-          \rho_{(k,s),(l,r)} =\sum_{r,s}M_{rs}\sum_l\rho_{(l,s),(l,r)} =\tr(M\tr_L\rho),
-        \notag
-    \end{align}
-    which is
-    \begin{tnmath}
-        \[ \tn[trace=y]{ | & M \\ \rho & } = \tr\Bigl(M\cdot \tn[trace=y_1]{ \rho & }\Bigr) . \]
-    \end{tnmath}
+    The line of $H_L$ is closed after or before the one of $H_R$.
 \end{proof}
 
 \begin{theorem}[Left absorption by the marginal support projector]
@@ -235,21 +202,18 @@ the same reason.
     \uses{lem:trace_lift_left_factor_mul}
     Let $\rho$ be positive semidefinite on $H_L\otimes H_R$, and let $P_L$ be
     the orthogonal projector onto the support of $\tr_R\rho$. Then
-    $(P_L\otimes\Id_R)\rho=\rho$,
     \begin{tnmath}
-        \[ \tn{ P_L & | \\ \rho & } = \tn{ \rho & } . \]
+        \[ (P_L\otimes\Id_R)\rho = \tn{ P_L & | \\ \rho & } = \tn{ \rho & } . \]
     \end{tnmath}
 \end{theorem}
 
 \begin{proof}
     \leanok
-    Set $Q_L=\Id_L-P_L$. Since $Q_L\tr_R\rho=0$, the adjoint identity gives
+    Set $Q_L=\Id_L-P_L$. By Lemma~\ref{lem:trace_lift_left_factor_mul},
     \begin{tnmath}
-        \[ \tr((Q_L\otimes\Id_R)\rho) = \tn[trace=y]{ Q_L & | \\ \rho & } = \tr(Q_L\tr_R\rho) = 0 . \]
+        \[ \tn[trace=y]{ Q_L & | \\ \rho & } = \tr(Q_L\tr_R\rho) = 0 , \]
     \end{tnmath}
-    Positivity of $\rho$ then implies
-    $(Q_L\otimes\Id_R)\rho=0$. Finally,
-    $\Id_{L\otimes R}-(Q_L\otimes\Id_R)=P_L\otimes\Id_R$ gives the claim.
+    so $(Q_L\otimes\Id_R)\rho=0$ by positivity of $\rho$.
 \end{proof}
 
 \begin{theorem}[Right absorption by the marginal support projector]
@@ -258,9 +222,8 @@ the same reason.
     \leanok
     \uses{thm:marginal_support_left_absorption}
     Under the same assumptions,
-    $\rho(P_L\otimes\Id_R)=\rho$,
     \begin{tnmath}
-        \[ \tn{ \rho & \\ P_L & | } = \tn{ \rho & } . \]
+        \[ \rho(P_L\otimes\Id_R) = \tn{ \rho & \\ P_L & | } = \tn{ \rho & } . \]
     \end{tnmath}
     For $H_L=H_A\otimes H_X$ and $H_R=H_B$, the two absorption identities are
     precisely the $P_{AX}$ support-projector identities in
@@ -269,14 +232,7 @@ the same reason.
 
 \begin{proof}
     \leanok
-    Apply $(\cdot)^\dagger$ to the left absorption identity. Since
-    $\rho^\dagger=\rho$ and
-    $(P_L\otimes\Id_R)^\dagger=P_L\otimes\Id_R$,
-    \begin{align}
-        \rho(P_L\otimes\Id_R)
-        &=[(P_L\otimes\Id_R)\rho]^\dagger =\rho^\dagger =\rho.
-        \notag
-    \end{align}
+    Take adjoints in Theorem~\ref{thm:marginal_support_left_absorption}.
 \end{proof}
 
 \begin{definition}[Partial trace over the left factor]
@@ -284,9 +240,8 @@ the same reason.
     \lean{Matrix.partialTraceLeft, Matrix.partialTraceLeft_apply}
     \leanok
     For an operator $\rho$ on $H_L\otimes H_R$, define
-    $(\tr_L\rho)_{r,s}:=\sum_l\rho_{(l,r),(l,s)}$,
     \begin{tnmath}
-        \[ \tr_L\rho = \tn[trace=y_1, up=r, down=s]{ \rho & } . \]
+        \[ (\tr_L\rho)_{r,s} = \tn[trace=y_1, up=r, down=s]{ \rho & } = \sum_l\rho_{(l,r),(l,s)} . \]
     \end{tnmath}
 \end{definition}
 
@@ -297,21 +252,18 @@ the same reason.
     \uses{thm:partial_trace_left_pos,lem:trace_lift_right_factor_mul}
     Let $\rho$ be positive semidefinite. If $P_R$ is the support projector of
     $\tr_L\rho$, then
-    $(\Id_L\otimes P_R)\rho=\rho$,
     \begin{tnmath}
-        \[ \tn{ | & P_R \\ \rho & } = \tn{ \rho & } . \]
+        \[ (\Id_L\otimes P_R)\rho = \tn{ | & P_R \\ \rho & } = \tn{ \rho & } . \]
     \end{tnmath}
 \end{theorem}
 
 \begin{proof}
     \leanok
-    Set $Q=\Id_R-P_R$. The preceding trace identity gives
+    Set $Q=\Id_R-P_R$. By Lemma~\ref{lem:trace_lift_right_factor_mul},
     \begin{tnmath}
-        \[ \tr((\Id_L\otimes Q)\rho) = \tn[trace=y]{ | & Q \\ \rho & } = \tr(Q\tr_L\rho) = 0 , \]
+        \[ \tn[trace=y]{ | & Q \\ \rho & } = \tr(Q\tr_L\rho) = 0 , \]
     \end{tnmath}
-    since $P_R$ is the support projector of $\tr_L\rho$. Positivity of
-    $\rho$ then gives $(\Id_L\otimes Q)\rho=0$, and hence
-    $(\Id_L\otimes P_R)\rho=\rho$.
+    so $(\Id_L\otimes Q)\rho=0$ by positivity of $\rho$.
 \end{proof}
 
 \begin{theorem}[Right absorption by the right marginal support]
@@ -325,7 +277,7 @@ the same reason.
 
 \begin{proof}
     \leanok
-    Take adjoints in the left absorption identity.
+    Take adjoints in Theorem~\ref{thm:right_marginal_support_left_absorption}.
 \end{proof}
 
 \begin{definition}[State-preparation map]
@@ -334,20 +286,12 @@ the same reason.
     \leanok
     Let $\rho$ be a matrix on a finite-dimensional space $B$. The
     state-preparation map from matrices on $A$ to matrices on $A\otimes B$ is
-    \begin{align}
-        \mathcal P_\rho(X)&=X\otimes\rho.
-        \notag
-    \end{align}
     \begin{tnmath}
-        \[ \tn{ X } \longmapsto \tn{ X & \rho : wide=1 } \]
+        \[ \mathcal P_\rho:\ \tn{ X } \longmapsto \tn{ X & \rho : wide=1 } = X\otimes\rho . \]
     \end{tnmath}
     This is the elementary preparation operation used in the maps
     $\mathcal T_1$ and $\mathcal S_1$ of
     \cite[Appendix~C.2, lines~1527--1533 and~1551--1555]{Cirac2016MPDO_arXiv}.
-    It is relocated here from the MPDO renormalization chapter; its
-    Kraus-action and conditional-expectation consequences for the
-    density-operator setting appear in
-    Section~\ref{sec:aux_kraus_composition} below.
 \end{definition}
 
 \begin{theorem}[Left partial trace of a Kronecker product]
@@ -356,16 +300,13 @@ the same reason.
     \leanok
     \uses{def:partial_trace_left}
     For square matrices $X$ on $A$ and $Y$ on $B$,
-    $\tr_{A}(X\otimes Y)=\tr(X)Y$.
     \begin{tnmath}
-        \[ \tn[trace=y_1]{ X & Y } = \tn[trace=y]{ X }\; \tn{ Y } \]
+        \[ \tr_A(X\otimes Y) = \tn[trace=y_1]{ X & Y } = \tn[trace=y]{ X }\; \tn{ Y } = \tr(X)\,Y . \]
     \end{tnmath}
 \end{theorem}
 \begin{proof}
     \leanok
-    For all $i,j$,
-    $[\tr_{A}(X\otimes Y)]_{ij}
-    =\sum_t X_{tt}Y_{ij}=\tr(X)Y_{ij}$.
+    $\sum_t X_{tt}Y_{ij}=\tr(X)Y_{ij}$.
 \end{proof}
 
 \begin{theorem}[Positivity of the maximally mixed matrix]
@@ -377,7 +318,7 @@ the same reason.
 \end{theorem}
 \begin{proof}
     \leanok
-    The identity matrix is positive semidefinite, and $m^{-1}$ is nonnegative.
+    $\mathbb1_m\geq0$ and $m^{-1}\geq0$.
 \end{proof}
 
 \begin{theorem}[Trace of the maximally mixed matrix]
@@ -388,7 +329,7 @@ the same reason.
 \end{theorem}
 \begin{proof}
     \leanok
-    Since $\tr(\mathbb1_m)=m$, scalar linearity of the trace gives the result.
+    $\tr(\mathbb1_m)=m$.
 \end{proof}
 
 % Wolf ch01 source lines 616--626; one-block retraction from Proposition 1.5,
@@ -401,21 +342,15 @@ the same reason.
     \uses{def:channel, def:is_conditional_expectation}
     Let $m\geq1$. The linear map
     $E:\MN{m}\otimes\MN{d}\to\MN{m}\otimes\MN{d}$ defined by
-    \begin{align}
-        E(A)&=\mathbb1_m\otimes\bigl(m^{-1}\tr_{m}(A)\bigr),
-        \notag
-    \end{align}
     \begin{tnmath}
-        \[ E(A) = \frac1m\; \tn[trace=y_2]{ | & A : gate, yellow, wide=2 & } \]
+        \[ E(A) = \frac1m\; \tn[trace=y_2]{ | & A : gate, yellow, wide=2 & } = \mathbb1_m\otimes\bigl(m^{-1}\tr_{m}(A)\bigr) \]
     \end{tnmath}
     is trace-preserving and completely positive. It is a conditional
     expectation onto the unital $*$-subalgebra
     $\mathbb1_m\otimes\MN{d}$: it is unital and idempotent, its range lies
     in that subalgebra, and it fixes the subalgebra pointwise. This is the
     one-block trace-preserving choice in the family described by
-    \cite[Proposition~1.5 and Equation~(1.40)]{Wolf2012Quantum}; it supplies
-    the corresponding one-block codomain retraction for the extension
-    theorem, not the general finite-dimensional codomain construction.
+    \cite[Proposition~1.5 and Equation~(1.40)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -428,24 +363,19 @@ the same reason.
       lem:is_kraus_cp_basic,
       thm:cp_is_positive,
       thm:mpdo_left_partial_trace_kronecker}
-    Interchange the two tensor factors, trace out the new right factor,
-    prepare the maximally mixed state $m^{-1}\mathbb1_m$, and interchange
-    the factors back. Theorem~\ref{thm:maximally_mixed_pos} and
-    Theorem~\ref{thm:maximally_mixed_trace} show that the prepared matrix is
-    positive semidefinite and has trace one. Theorem~\ref{thm:mpdo_equiv_reindex_cptp},
-    Lemma~\ref{lem:mpdo_right_partial_trace_cptp},
-    Lemma~\ref{lem:mpdo_state_preparation_cptp}, and
-    Lemma~\ref{lem:is_kraus_cptp_comp} then show that the resulting map is
-    trace-preserving and completely positive. Expanding the composition gives
-    \begin{align}
-        E(A)&=\mathbb1_m\otimes\bigl(m^{-1}\tr_{m}(A)\bigr).
-        \notag
-    \end{align}
-    The Kronecker-product partial-trace identity gives
-    $\tr_{m}(\mathbb1_m\otimes X)=mX$, a closed line being $m$,
-    so $E(\mathbb1_m\otimes X)=\mathbb1_m\otimes X$. Pointwise fixation
-    gives both idempotence and unitality, while the evaluation identity gives
-    the range inclusion.
+    $E$ interchanges the two factors
+    (Theorem~\ref{thm:mpdo_equiv_reindex_cptp}), traces out the new right factor
+    (Lemma~\ref{lem:mpdo_right_partial_trace_cptp}), prepares
+    $m^{-1}\mathbb1_m$ (Lemma~\ref{lem:mpdo_state_preparation_cptp}, by
+    Theorems~\ref{thm:maximally_mixed_pos} and~\ref{thm:maximally_mixed_trace}),
+    and interchanges the factors back. Each step is trace-preserving and
+    completely positive, and so is $E$ by Lemma~\ref{lem:is_kraus_cptp_comp}.
+    A closed line is $m$, so
+    \begin{tnmath}
+        \[ E(\mathbb1_m\otimes X) = \frac1m\; \tn{ | }\;\; \tn[trace=y]{ | }\;\; \tn{ X } = \mathbb1_m\otimes X . \]
+    \end{tnmath}
+    Hence $E$ fixes the subalgebra, which contains its range and the unit, and
+    is idempotent and unital.
 \end{proof}
 
 % Coordinate finite-direct-sum consequence of the preceding one-block result.
@@ -464,11 +394,7 @@ the same reason.
     \leanok
     \uses{def:channel, def:is_conditional_expectation}
     Let $K$ be finite, let $m_k\geq1$, and set
-    \begin{align}
-        \mathcal H
-        &=\bigoplus_{k\in K}\bigl(\C^{m_k}\otimes\C^{d_k}\bigr).
-        \notag
-    \end{align}
+    $\mathcal H=\bigoplus_{k\in K}\bigl(\C^{m_k}\otimes\C^{d_k}\bigr)$.
     For $A\in\End(\mathcal H)$, write $A_{kk}$ for its $k$-th diagonal
     block. The map
     \begin{align}
@@ -488,32 +414,22 @@ the same reason.
         \notag
     \end{align}
     Thus its range lies in this subalgebra, it fixes the subalgebra pointwise,
-    and it is unital and idempotent. This is the normalized trace-preserving
-    coordinate choice obtained by
-    specializing the block densities in
-    \cite[Proposition~1.5 and Equation~(1.40)]{Wolf2012Quantum} to maximally
-    mixed densities. Relative to
-    Wolf's $\MN{d_k}\otimes\mathbb1_{m_k}$ convention, the displayed
-    $\mathbb1_{m_k}\otimes\MN{d_k}$ order is obtained by interchanging the
-    tensor factors. This theorem concerns only the displayed direct-sum
-    coordinates; it does not conjugate the subalgebra by an arbitrary unitary
-    or corestrict the codomain. This coordinate restriction is documented in
-    \cite{gap:wolf_prop1_5_one_factor_scope}.
+    and it is unital and idempotent. This is
+    \cite[Proposition~1.5 and Equation~(1.40)]{Wolf2012Quantum} with maximally
+    mixed block densities, in the displayed direct-sum coordinates only
+    \cite{gap:wolf_prop1_5_one_factor_scope}, and with the tensor factors of
+    Wolf's $\MN{d_k}\otimes\mathbb1_{m_k}$ interchanged.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:right_factor_conditional_expectation, lem:direct_sum_kraus_composition_schwarz, thm:direct_sum_full_matrix_extension_compatibility, thm:direct_sum_extension_embedding_fixed, def:channel, lem:is_kraus_cp_basic, thm:cp_is_positive}
-    Compress $A$ to the family $(A_{kk})_{k\in K}$ and apply the normalized
-    partial-trace expectation from
-    Theorem~\ref{thm:right_factor_conditional_expectation} in each coordinate.
-    The coordinatewise Kraus theorem makes the resulting map on the finite
-    sum completely positive, and its canonical full-matrix extension discards
-    the off-diagonal blocks. Each coordinate preserves trace, so preservation
-    of the total block trace implies preservation of the trace on
-    $\End(\mathcal H)$. The displayed formula shows that the range lies in the
-    coordinate subalgebra. The one-block fixation identity holds in every
-    summand, hence $E$ fixes that subalgebra pointwise; idempotence and
-    unitality follow.
+    Compress $A$ to the family $(A_{kk})_{k\in K}$ and apply
+    Theorem~\ref{thm:right_factor_conditional_expectation} in each block.
+    The map on the direct sum is completely positive since each of its blocks
+    is, and its extension to $\End(\mathcal H)$ discards the off-diagonal
+    blocks. The trace is the sum of the block traces, which are preserved. The
+    range lies in the coordinate subalgebra, which $E$ fixes block by block;
+    idempotence and unitality follow.
 \end{proof}
 
 % Unitary coordinate changes associated with Equation (1.39).
@@ -524,23 +440,12 @@ the same reason.
     \leanok
     Let $e:H\simeq I$ be an equivalence of finite index sets and let
     $U$ be a unitary matrix indexed by $I$. The mutually inverse coordinate
-    changes
-    \begin{align}
-        \Phi(A)&=e^{-1}(U^\dagger A U)
-        \notag
-    \end{align}
-    and
-    \begin{align}
-        \Phi^{-1}(X)&=Ue(X)U^\dagger
-        \notag
-    \end{align}
+    changes $\Phi(A)=e^{-1}(U^\dagger A U)$ and $\Phi^{-1}(X)=Ue(X)U^\dagger$
     both preserve positive semidefiniteness.
 \end{theorem}
 
 \begin{proof}\leanok
-    Unitary conjugation preserves positive semidefiniteness, as does
-    reindexing a matrix along an equivalence. Apply these facts in the two
-    possible orders.
+    Unitary conjugation and reindexing preserve positive semidefiniteness.
 \end{proof}
 
 \begin{theorem}[Unitary block-coordinate channels]
@@ -550,28 +455,19 @@ the same reason.
     \leanok
     \uses{def:channel}
     Let $e:H\simeq I$ be an equivalence of finite index sets and let
-    $U$ be a unitary matrix indexed by $I$. Define
-    \begin{align}
-        \Phi(A)&=e^{-1}(U^\dagger A U)
-        \notag
-    \end{align}
-    and
-    \begin{align}
-        \Phi^{-1}(X)&=Ue(X)U^\dagger.
-        \notag
-    \end{align}
-    Both $\Phi$ and $\Phi^{-1}$ are trace-preserving and completely positive.
+    $U$ be a unitary matrix indexed by $I$. Both
+    $\Phi(A)=e^{-1}(U^\dagger A U)$ and $\Phi^{-1}(X)=Ue(X)U^\dagger$ are
+    trace-preserving and completely positive.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:mpdo_equiv_reindex_cptp,
       thm:mpdo_single_kraus_map_cptp,
       lem:is_kraus_cptp_comp}
-    The forward map is the composition of conjugation by $U^\dagger$ with
-    reindexing by $e^{-1}$, while the inverse is reindexing by $e$ followed
-    by conjugation by $U$. Unitarity makes both single-Kraus conjugations
-    trace preserving. Equivalence reindexing is trace preserving and
-    completely positive, and composition preserves these properties.
+    Conjugation by a unitary and reindexing are channels
+    (Theorems~\ref{thm:mpdo_single_kraus_map_cptp}
+    and~\ref{thm:mpdo_equiv_reindex_cptp}), and so are their compositions
+    (Lemma~\ref{lem:is_kraus_cptp_comp}).
 \end{proof}
 
 % Wolf ch01 source lines 539--577: combine the unital block form (1.39),
@@ -597,25 +493,15 @@ the same reason.
       lem:is_kraus_cptp_comp,
       lem:is_kraus_cp_basic,
       thm:cp_is_positive}
-    By the finite-dimensional block form, choose unitary coordinates in
-    which
-    \begin{align}
-        \mathcal B
-        &=\bigoplus_k\bigl(\mathbb1_{m_k}\otimes\MN{d_k}\bigr).
-        \notag
-    \end{align}
-    Let $E_0$ be the coordinate direct-sum expectation and set
-    \begin{align}
-        E&=\Phi^{-1}\circ E_0\circ\Phi.
-        \notag
-    \end{align}
-    Theorem~\ref{thm:unitary_reindex_channels} and closure under composition
-    show that $E$ is trace-preserving and completely positive. The identities
-    $\Phi\Phi^{-1}=\id$ and $E_0^2=E_0$ give $E^2=E$, and all three maps are
-    unital. Finally, the block-membership equivalence identifies
-    $\Phi(\mathcal B)$ with the coordinate subalgebra. Thus the range of $E$
-    lies in $\mathcal B$, and the pointwise fixation of that coordinate
-    subalgebra by $E_0$ implies $E(B)=B$ for every $B\in\mathcal B$.
+    By Theorem~\ref{thm:starSubalgebra_unitary_block_diagonal_iff}, choose
+    unitary coordinates $\Phi$ in which
+    $\Phi(\mathcal B)=\bigoplus_k\bigl(\mathbb1_{m_k}\otimes\MN{d_k}\bigr)$. Let
+    $E_0$ be the expectation of
+    Theorem~\ref{thm:coordinate_direct_sum_conditional_expectation} onto
+    $\Phi(\mathcal B)$ and set $E=\Phi^{-1}\circ E_0\circ\Phi$. The three maps
+    are unital channels (Theorem~\ref{thm:unitary_reindex_channels}), hence so
+    is $E$. Since $E_0$ is idempotent with range $\Phi(\mathcal B)$, which it
+    fixes, $E$ is idempotent with range $\mathcal B$, which it fixes.
 \end{proof}
 
 \section{Extending completely positive maps from operator systems}
@@ -757,28 +643,17 @@ write $X_{ab}=\bigl((X_k)_{ab}\bigr)_{k<r}\in\mathcal A$ for its $(a,b)$ entry.
 
 \begin{proof}\leanok
     \uses{def:cp_map, def:channel, lem:is_kraus_cp_basic, thm:mpdo_equiv_reindex_cptp, lem:is_kraus_cptp_comp}
-    Expanding matrix entries gives
-    \begin{align}
-        (\Phi\otimes\id_j)(X)
-        &=\sum_i(A_i\otimes\mathbb1_j)X
-            (A_i\otimes\mathbb1_j)^\dagger. \notag
-    \end{align}
     \begin{tnmath}
         \[ (\Phi\otimes\id_j)(X) = \tn{ A : left=@i & | \\ X : wide=2 & \\ A^\dagger : left=@i & | } \qquad\quad
             (\id_j\otimes\Phi)(X) = \tn{ | & A : right=@i \\ X : wide=2 & \\ | & A^\dagger : right=@i } \]
     \end{tnmath}
-    Each summand preserves positive semidefiniteness, and so does their sum.
-    When $\sum_i A_i^\dagger A_i=\mathbb1$, taking adjoints and summing yields
-    \begin{align}
-        \sum_i(A_i\otimes\mathbb1_j)^\dagger(A_i\otimes\mathbb1_j)
-        &=\Bigl(\sum_i A_i^\dagger A_i\Bigr)\otimes\mathbb1_j
-         =\mathbb1\otimes\mathbb1_j,
-        \notag
-    \end{align}
-    so $\Phi\otimes\id_j$ is also trace-preserving.
-    For the other ordering, conjugate the lifted channel by the input
-    and output factor swaps. These reindexings are CPTP, so the resulting
-    map $\id_j\otimes\Phi$ is CPTP.
+    Each summand preserves positive semidefiniteness. When
+    $\sum_i A_i^\dagger A_i=\mathbb1$,
+    \begin{tnmath}
+        \[ \sum_i(A_i\otimes\mathbb1_j)^\dagger(A_i\otimes\mathbb1_j) = \tn{ A^\dagger : left=@i & | \\ A : left=@i & | } = \tn{ | & | } , \]
+    \end{tnmath}
+    so $\Phi\otimes\id_j$ is trace-preserving. Conjugation by the swaps of the
+    input and output factors, which are channels, gives $\id_j\otimes\Phi$.
 \end{proof}
 
 % Wolf Chapter 1, lines 616--626: matrix-realized finite-dimensional codomain.
@@ -794,14 +669,9 @@ write $X_{ab}=\bigl((X_k)_{ab}\bigr)_{k<r}\in\mathcal A$ for its $(a,b)$ entry.
 
 \begin{proof}\leanok
     \uses{thm:kraus_cp_tensor_id}
-    At each matrix level $j$, the ampliations satisfy
-    \begin{align}
-        ((E\circ F)\otimes\id_j)(X)
-        &=(E\otimes\id_j)((F\otimes\id_j)(X)).
-    \end{align}
-    If every component of $X$ is positive semidefinite, complete positivity
-    of $F$ makes the inner matrix positive semidefinite. The Kraus
-    representation of $E\otimes\id_j$ then preserves its positivity.
+    $(E\circ F)\otimes\id_j=(E\otimes\id_j)\circ(F\otimes\id_j)$ for every $j$.
+    The second factor preserves positivity by complete positivity of $F$, the
+    first by Theorem~\ref{thm:kraus_cp_tensor_id}.
 \end{proof}
 
 \begin{theorem}[Extension with range in a matrix subalgebra]
@@ -844,11 +714,7 @@ write $X_{ab}=\bigl((X_k)_{ab}\bigr)_{k<r}\in\mathcal A$ for its $(a,b)$ entry.
     $\mathcal B\subseteq\MN{p}$ be a unital $*$-subalgebra, and let
     $T:S\to\mathcal B$ be completely positive, where positivity in
     $\mathcal B$ is read through its inclusion in $\MN{p}$. Then there is a
-    linear map
-    \begin{align}
-        \widetilde T:
-        \bigoplus_{k<r}M_{d_k}(\C)&\longrightarrow\mathcal B
-    \end{align}
+    linear map $\widetilde T:\bigoplus_{k<r}M_{d_k}(\C)\to\mathcal B$
     whose inclusion into $\MN{p}$ is completely positive and which satisfies
     $\widetilde T|_S=T$.
 \end{theorem}
@@ -857,19 +723,11 @@ write $X_{ab}=\bigl((X_k)_{ab}\bigr)_{k<r}\in\mathcal A$ for its $(a,b)$ entry.
     \uses{thm:extend_cp_operator_system_subalgebra_range}
     Apply Theorem~\ref{thm:extend_cp_operator_system_subalgebra_range} to the
     composite of $T$ with the inclusion $\mathcal B\hookrightarrow\MN{p}$.
-    Since the resulting ambient map $G$ takes every value in $\mathcal B$, it
-    defines a map $\widetilde T$ with codomain $\mathcal B$. Its composite
-    with the inclusion is $G$, hence is completely positive, and equality in
-    $\MN{p}$ gives $\widetilde T|_S=T$.
+    The map $G$ takes its values in $\mathcal B$ and is $\widetilde T$.
 \end{proof}
 
 \section{Composition and preparation of completely positive Kraus maps}%
 \label{sec:aux_kraus_composition}
-
-The single-Kraus, rectangular-Kraus, reindexing, controlled, and
-partial-trace closure results below are statements about completely positive
-and trace-preserving completely positive maps on finite-dimensional matrix
-spaces.
 
 \begin{lemma}[Identity map is trace-preserving completely positive]
     \label{lem:is_kraus_cptp_id}
@@ -881,8 +739,7 @@ spaces.
 \end{lemma}
 \begin{proof}
     \leanok
-    Take $r=1$ and $A_0=I$; then $\id(X)=IXI^\dagger=X$ and
-    $A_0^\dagger A_0=I$.
+    $IXI^\dagger=X$ and $I^\dagger I=I$.
 \end{proof}
 
 \begin{theorem}[Conjugation by an isometry is trace-preserving completely positive]
@@ -892,20 +749,14 @@ spaces.
     \uses{def:channel}
     Let $H$ and $K$ be finite-dimensional complex vector spaces, and let
     $V:H\to K$ satisfy $V^\dagger V=I_H$. Then the map
-    \begin{align}
-        \Phi_V:\End_{\C}(H)&\longrightarrow\End_{\C}(K),
-        \notag\\
-        \Phi_V(X)&=VXV^\dagger,
-        \notag
-    \end{align}
+    $\Phi_V:\End_{\C}(H)\to\End_{\C}(K)$, $\Phi_V(X)=VXV^\dagger$,
     is trace-preserving and completely positive. This is the general
-    one-isometry form of the local basis change used in
+    form of the local basis change used in
     \cite[Appendix~C.2, lines~1439 and~1520]{Cirac2016MPDO_arXiv}.
 \end{theorem}
 \begin{proof}
     \leanok
-    Take the sole Kraus operator to be $V$. Its resolution of the identity is
-    precisely $V^\dagger V=I_H$.
+    $V$ is the only Kraus operator, and $V^\dagger V=I_H$.
 \end{proof}
 
 \begin{definition}[Single-Kraus map]
@@ -913,10 +764,7 @@ spaces.
     \lean{singleKrausMap}
     \leanok
     For a rectangular matrix $V:H\to K$, define the linear map
-    \begin{align}
-        \Phi_V(X)&=VXV^\dagger.
-        \notag
-    \end{align}
+    $\Phi_V(X)=VXV^\dagger$.
 \end{definition}
 
 \begin{lemma}[Evaluation of the single-Kraus map]
@@ -928,7 +776,7 @@ spaces.
 \end{lemma}
 
 \begin{proof}\leanok
-    This is the defining formula for $\Phi_V$.
+    This is the definition.
 \end{proof}
 
 \begin{theorem}[The single-Kraus map of an isometry is a channel]
@@ -941,8 +789,7 @@ spaces.
 \end{theorem}
 
 \begin{proof}\leanok
-    Apply Theorem~\ref{thm:mpdo_single_kraus_isometry_cptp} to the single Kraus
-    operator $V$.
+    This is Theorem~\ref{thm:mpdo_single_kraus_isometry_cptp}.
 \end{proof}
 
 \begin{lemma}[A single-Kraus map is completely positive]
@@ -964,12 +811,8 @@ spaces.
     \leanok
     Let $e:I\simeq J$ be an equivalence of index sets. The associated
     matrix reindexing is the linear map
-    $R_e:\C^{I\times I}\to\C^{J\times J}$ determined by
-    \begin{align}
-        [R_e(X)]_{j,j'}
-        &=X_{e^{-1}(j),e^{-1}(j')}.
-        \notag
-    \end{align}
+    $R_e:\C^{I\times I}\to\C^{J\times J}$,
+    $[R_e(X)]_{j,j'}=X_{e^{-1}(j),e^{-1}(j')}$.
 \end{definition}
 
 \begin{theorem}[Equivalence reindexing is trace-preserving completely positive]
@@ -984,7 +827,7 @@ spaces.
     \leanok
     Let $P_e:\C^I\to\C^J$ be the permutation matrix of $e$. Then
     $R_e(X)=P_eXP_e^\dagger$ and $P_e^\dagger P_e=I_{\C^I}$.
-    The claim follows from the preceding isometry lemma.
+    Apply Theorem~\ref{thm:mpdo_single_kraus_isometry_cptp}.
 \end{proof}
 
 % The concrete dependent-sum equivalences for T_0, S_0, T_2, and S_2 are
@@ -1002,15 +845,8 @@ spaces.
 \begin{proof}
     \leanok
     \uses{lem:is_kraus_cp_comp}
-    Complete positivity of $\mathcal{S}\circ\mathcal{T}$ follows from
-    Lemma~\ref{lem:is_kraus_cp_comp},    and trace preservation holds by
-    \begin{align}
-        \tr\bigl((\mathcal{S}\circ\mathcal{T})(X)\bigr)
-        &= \tr\bigl(\mathcal{S}(\mathcal{T}(X))\bigr)
-        = \tr\bigl(\mathcal{T}(X)\bigr)
-        = \tr(X).
-        \notag
-    \end{align}
+    Complete positivity is Lemma~\ref{lem:is_kraus_cp_comp}, and
+    $\tr(\mathcal{S}(\mathcal{T}(X)))=\tr(\mathcal{T}(X))=\tr(X)$.
 \end{proof}
 
 \begin{lemma}[Composition of completely positive maps]
@@ -1027,9 +863,7 @@ spaces.
 \end{lemma}
 
 \begin{proof}\leanok
-    Expanding the two Kraus sums gives
-    $\sum_{i,j}A_iB_jX(A_iB_j)^\dagger$ since
-    $(A_iB_j)^\dagger=B_j^\dagger A_i^\dagger$.
+    $A_i(B_jXB_j^\dagger)A_i^\dagger=A_iB_jX(A_iB_j)^\dagger$.
 \end{proof}
 
 \begin{definition}[Finite Kraus family]
@@ -1043,9 +877,8 @@ spaces.
     \uses{def:transfer_map, def:tp_kraus}
     A finite Kraus family from $\C^I$ to $\C^J$ is a finite set $\Omega$ of
     outcomes together with matrices $(K_\omega\in\C^{J\times I})_{\omega\in\Omega}$,
-    with no normalization imposed \cite[Theorem~2.1]{Wolf2012Quantum}. Its map is
-    the rectangular Kraus map $\rho\mapsto\sum_\omega K_\omega\rho K_\omega^\dagger$
-    and its effect is $E=\sum_\omega K_\omega^\dagger K_\omega$,
+    with no normalization imposed \cite[Theorem~2.1]{Wolf2012Quantum}. Its map
+    and its effect $E=\sum_\omega K_\omega^\dagger K_\omega$ are
     \begin{tnmath}
         \[ \rho \longmapsto \tn{ K & \rho) : matrix, wide=1 \\ \bar K & } \qquad\qquad \tn{ (E : matrix, orange \\ } = \tn{ ( & K \\ & \bar K } . \]
     \end{tnmath}
@@ -1064,13 +897,8 @@ spaces.
     \uses{def:kraus_family}
     For a finite Kraus family $\{K_i\}$ from $\C^\alpha$ to $\C^\beta$, a matrix $\rho$ on
     $\C^\alpha$ and a matrix $A$ on $\C^\beta$,
-    \begin{align}
-        \operatorname{tr}\Bigl(\sum_iK_i\rho K_i^\dagger\,A\Bigr)
-        &=\operatorname{tr}\Bigl(\rho\sum_iK_i^\dagger AK_i\Bigr).
-        \notag
-    \end{align}
     \begin{tnmath}
-        \[ \tn{ (A : matrix, violet & K & \rho) : matrix, wide=1 \\ & \bar K & } \]
+        \[ \tr\Bigl(\sum_iK_i\rho K_i^\dagger\,A\Bigr) = \tn{ (A : matrix, violet & K & \rho) : matrix, wide=1 \\ & \bar K & } = \tr\Bigl(\rho\sum_iK_i^\dagger AK_i\Bigr) . \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
@@ -1108,10 +936,8 @@ spaces.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:kraus_family_trace_effect}
-    Enumerating the outcomes gives a Kraus representation with
-    $\sum_\omega K_\omega^\dagger K_\omega=1$. For the trace,
-    $\operatorname{tr}\sum_\omega K_\omega\rho K_\omega^\dagger
-    =\operatorname{tr}(E\rho)=\operatorname{tr}\rho$. A trace-preserving family is
+    The trace is $\operatorname{tr}(E\rho)=\operatorname{tr}\rho$ by
+    Lemma~\ref{lem:kraus_family_trace_effect}. A trace-preserving family is
     trace-nonincreasing because $E=1\leq1$. Between one-element bases the map is
     $\rho\mapsto(\sum_\omega\lvert K_\omega\rvert^2)\rho=E\rho=\rho$. A unitary family has
     $E=V^\dagger V=1$.
@@ -1183,9 +1009,7 @@ spaces.
 \end{theorem}
 \begin{proof}
     \leanok
-    Reindexing the finite sum gives
-    $\sum_{b\in I'}A_{e^{-1}(b)}XA_{e^{-1}(b)}^\dagger
-    =\sum_{a\in I}A_aXA_a^\dagger$.
+    Reindex the finite sum.
 \end{proof}
 
 \begin{definition}[Orthogonally controlled Kraus map]
@@ -1197,11 +1021,7 @@ spaces.
     $(A_{k,a}:H_k\to K_k)_a$ be a finite family of operators, and let
     $\widetilde A_{k,a}:H\to K$ agree with $A_{k,a}$ on $H_k$ and vanish on
     every other summand. The orthogonally controlled Kraus map is
-    \begin{align}
-        \mathcal C(X)
-        &=\sum_{k,a}\widetilde A_{k,a}X\widetilde A_{k,a}^\dagger.
-        \notag
-    \end{align}
+    $\mathcal C(X)=\sum_{k,a}\widetilde A_{k,a}X\widetilde A_{k,a}^\dagger$.
     In particular, $\mathcal C(X)_{kl}=0$ for $k\ne l$. This is the sector
     control in the definitions of $\mathcal T_1$ and $\mathcal S_1$ in
     \cite[Appendix~C.2, lines~1523--1535 and~1548--1555]
@@ -1215,19 +1035,14 @@ spaces.
     \uses{def:mpdo_controlled_kraus_map,
       def:transfer_map}
     Let $X_{kk}:H_k\to H_k$ denote the $k$th diagonal block of $X$. Then
-    \begin{align}
-        \mathcal C(X)_{kk}
-        &=\sum_a A_{k,a}X_{kk}A_{k,a}^\dagger
-          =\E_{A_k}(X_{kk}).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \mathcal C(X)_{kk} = \tn{ A_k : mps & X_{kk}) : matrix, yellow \\ \bar A_k : mps & } = \E_{A_k}(X_{kk}) . \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}
     \leanok
-    If $j\ne k$, then every zero-extended Kraus operator satisfies
-    $[\widetilde A_{j,a}X\widetilde A_{j,a}^\dagger]_{(k,b),(k,c)}=0$.
-    Hence only the $j=k$ terms survive, and
-    $[\mathcal C(X)]_{kk}=\sum_a A_{k,a}X_{kk}A_{k,a}^\dagger$.
+    $\widetilde A_{j,a}X\widetilde A_{j,a}^\dagger$ has only the diagonal block
+    $j$, which is $A_{j,a}X_{jj}A_{j,a}^\dagger$.
 \end{proof}
 
 \begin{theorem}[Off-diagonal blocks of an orthogonally controlled map]
@@ -1239,9 +1054,8 @@ spaces.
 \end{theorem}
 \begin{proof}
     \leanok
-    For every $(j,a)$ and $k\ne l$, the zero-extended operator satisfies
-    $[\widetilde A_{j,a}X\widetilde A_{j,a}^\dagger]_{(k,b),(l,c)}=0$.
-    Therefore $[\mathcal C(X)]_{kl}=\sum_{j,a}0=0$.
+    $\widetilde A_{j,a}X\widetilde A_{j,a}^\dagger$ has only the diagonal block
+    $j$.
 \end{proof}
 
 \begin{theorem}[Orthogonal control preserves trace-preserving complete positivity]
@@ -1257,15 +1071,9 @@ spaces.
 \begin{proof}
     \leanok
     \uses{thm:transfer_channel}
-    Each embedded operator has support in one summand, and therefore
-    \begin{align}
-        \sum_{k,a}\widetilde A_{k,a}^\dagger\widetilde A_{k,a}
-        &=\bigoplus_k\left(\sum_a A_{k,a}^\dagger A_{k,a}\right)
-          =\bigoplus_k I_{H_k}=I_H.
-        \notag
-    \end{align}
-    Apply Theorem~\ref{thm:transfer_channel} to the combined
-    rectangular Kraus family $(\widetilde A_{k,a})_{k,a}$.
+    $\sum_{k,a}\widetilde A_{k,a}^\dagger\widetilde A_{k,a}
+    =\bigoplus_k\sum_a A_{k,a}^\dagger A_{k,a}=\bigoplus_k I_{H_k}=I_H$. Apply
+    Theorem~\ref{thm:transfer_channel} to $(\widetilde A_{k,a})_{k,a}$.
 \end{proof}
 
 % Classification: conditional helper.
@@ -1280,25 +1088,16 @@ spaces.
     Let $(P_s)_{s\in I}$ be a finite family of orthogonal projections on
     $H$ such that $\sum_sP_s=I_H$. For each $s$, let
     $\Phi_s:\End_{\C}(H)\to\End_{\C}(K)$ be trace-preserving and completely
-    positive. Then
-    \begin{align}
-        \Phi(X)&=\sum_s\Phi_s(P_sXP_s)
-        \notag
-    \end{align}
-    is trace-preserving and completely positive.
+    positive. Then $\Phi(X)=\sum_s\Phi_s(P_sXP_s)$ is trace-preserving and
+    completely positive.
 \end{theorem}
 \begin{proof}
     \leanok
     \uses{thm:transfer_channel}
     Choose Kraus operators $(A_{s,a})_a$ for $\Phi_s$, and set
-    $B_{s,a}=A_{s,a}P_s$. These operators give the displayed map, and
-    \begin{align}
-        \sum_{s,a}B_{s,a}^\dagger B_{s,a}
-        &=\sum_sP_s^\dagger
-          \left(\sum_aA_{s,a}^\dagger A_{s,a}\right)P_s
-          =\sum_sP_s=I_H.
-        \notag
-    \end{align}
+    $B_{s,a}=A_{s,a}P_s$. These are Kraus operators of $\Phi$, and
+    $\sum_{s,a}B_{s,a}^\dagger B_{s,a}
+    =\sum_sP_s\bigl(\sum_aA_{s,a}^\dagger A_{s,a}\bigr)P_s=\sum_sP_s=I_H$.
     Apply Theorem~\ref{thm:transfer_channel}.
 \end{proof}
 
@@ -1308,17 +1107,11 @@ spaces.
     \leanok
     For a matrix $X$ on $A\otimes B$, the right partial trace is the linear map
     from matrices on $A\otimes B$ to matrices on $A$ given by
-    \begin{align}
-        [\tr_B(X)]_{ij}
-        &=\sum_k X_{(i,k),(j,k)}.
-        \notag
-    \end{align}
     \begin{tnmath}
-        \[ \tr_B(X) = \tn[trace=y_2, up=i, down=j]{ X : wide=2 & } \]
+        \[ [\tr_B(X)]_{ij} = \tn[trace=y_2, up=i, down=j]{ X : wide=2 & } = \sum_kX_{(i,k),(j,k)} . \]
     \end{tnmath}
-    After the retained and discarded subspins have been regrouped as
-    $A\otimes B$, this is the partial-trace ingredient of the maps
-    $\mathcal T_0$ and $\mathcal S_0$ in
+    With $A$ the retained and $B$ the discarded subspins, it occurs in
+    $\mathcal T_0$ and $\mathcal S_0$ of
     \cite[Appendix~C.2, lines~1521--1522 and~1547]{Cirac2016MPDO_arXiv}.
 \end{definition}
 
@@ -1328,16 +1121,13 @@ spaces.
     \leanok
     \uses{def:mpdo_right_partial_trace_map}
     For square matrices $X$ on $A$ and $Y$ on $B$,
-    $\tr_B(X\otimes Y)=\tr(Y)X$.
     \begin{tnmath}
-        \[ \tn[trace=y_2]{ X & Y } = \tn{ X }\; \tn[trace=y]{ Y } \]
+        \[ \tr_B(X\otimes Y) = \tn[trace=y_2]{ X & Y } = \tn{ X }\; \tn[trace=y]{ Y } = \tr(Y)\,X . \]
     \end{tnmath}
 \end{theorem}
 \begin{proof}
     \leanok
-    For all $i,j$,
-    $[\tr_B(X\otimes Y)]_{ij}
-    =\sum_t X_{ij}Y_{tt}=\tr(Y)X_{ij}$.
+    $\sum_t X_{ij}Y_{tt}=\tr(Y)X_{ij}$.
 \end{proof}
 
 \begin{lemma}[The right partial trace is trace-preserving completely positive]
@@ -1352,32 +1142,20 @@ spaces.
 \begin{proof}
     \leanok
     \uses{thm:transfer_channel}
-    For each basis vector $e_k$ of $B$, define
-    $V_k:A\otimes B\to A$ by
-    $V_k(e_i\otimes e_\ell)=\delta_{k\ell}e_i$. Then
-    \begin{align}
-        \sum_k V_kXV_k^\dagger&=\tr_B(X),
-        \notag\\
-        \sum_k V_k^\dagger V_k&=I_{A\otimes B}.
-        \notag
-    \end{align}
-    Theorem~\ref{thm:transfer_channel} applies.
+    The operators $V_k:A\otimes B\to A$,
+    $V_k(e_i\otimes e_\ell)=\delta_{k\ell}e_i$, satisfy
+    $\sum_k V_kXV_k^\dagger=\tr_B(X)$ and
+    $\sum_k V_k^\dagger V_k=I_{A\otimes B}$. Apply
+    Theorem~\ref{thm:transfer_channel}.
 \end{proof}
-
-The state-preparation map $\mathcal P_\rho(X)=X\otimes\rho$ from matrices on
-$A$ to matrices on $A\otimes B$, the elementary preparation operation used
-in the maps $\mathcal T_1$ and $\mathcal S_1$ of
-\cite[Appendix~C.2, lines~1527--1533 and~1551--1555]{Cirac2016MPDO_arXiv},
-is a fully generic construction with no MPDO-specific content, stated as
-Definition~\ref{def:mpdo_state_preparation_map} above.
 
 \begin{definition}[Preparation Kraus operators]
     \label{def:mpdo_state_preparation_kraus}
     \lean{Matrix.preparationKraus}
     \leanok
-    Let $R=\sqrt\rho$. For an orthonormal basis $(e_j)_j$ of $B$, define
+    For an orthonormal basis $(e_j)_j$ of $B$, define
     rectangular operators $A_j:A\to A\otimes B$ by
-    $A_j(e_a)=e_a\otimes Re_j$,
+    $A_j(e_a)=e_a\otimes\sqrt\rho\,e_j$,
     \begin{tnmath}
         \[ A_j = \tn{ | & \sqrt\rho : down=j } . \]
     \end{tnmath}
@@ -1391,20 +1169,11 @@ Definition~\ref{def:mpdo_state_preparation_map} above.
       def:mpdo_state_preparation_map,
       def:mpdo_state_preparation_kraus}
     If $\rho\succeq0$ and $A_j(e_a)=e_a\otimes\sqrt\rho\,e_j$, then
-    \begin{align}
-        \sum_j A_jXA_j^\dagger&=X\otimes\rho.
-        \notag
-    \end{align}
+    $\sum_j A_jXA_j^\dagger=X\otimes\rho$.
 \end{theorem}
 \begin{proof}
     \leanok
-    Put $R=\sqrt\rho$. Since $R$ is Hermitian and $R^2=\rho$, the
-    $((a,s),(b,t))$ entry of the left-hand side is
-    \begin{align}
-        X_{ab}\sum_jR_{sj}\overline{R_{tj}}
-        &=X_{ab}(R^2)_{st}=X_{ab}\rho_{st},
-        \notag
-    \end{align}
+    Since $\sqrt\rho$ is Hermitian,
     \begin{tnmath}
         \[ \sum_jA_jXA_j^\dagger = \tn{ | & \sqrt\rho \\ X & | \\ | & \sqrt\rho } = \tn{ X & \rho : wide=1 } . \]
     \end{tnmath}
@@ -1420,7 +1189,7 @@ Definition~\ref{def:mpdo_state_preparation_map} above.
 \end{theorem}
 \begin{proof}
     \leanok
-    Since $R$ is Hermitian and $R^2=\rho$,
+    Since $\sqrt\rho$ is Hermitian,
     \begin{tnmath}
         \[ \sum_jA_j^\dagger A_j = \tn{ | }\;\; \tn[trace=y]{ \sqrt\rho \\ \sqrt\rho } = \tr(\rho)\; \tn{ | } = \tn{ | } . \]
     \end{tnmath}
@@ -1433,13 +1202,12 @@ Definition~\ref{def:mpdo_state_preparation_map} above.
     \uses{def:cp_map, def:mpdo_state_preparation_map,
       thm:mpdo_state_preparation_kraus_action}
     If $\rho\geq0$, then the map $X\mapsto X\otimes\rho$ is completely
-    positive. No trace normalization is required.
+    positive.
 \end{lemma}
 
 \begin{proof}\leanok
-    The columns of $\sqrt\rho$ give the preparation family in
-    Theorem~\ref{thm:mpdo_state_preparation_kraus_action}. Its Kraus sum
-    is $X\otimes\rho$, which proves complete positivity.
+    Theorem~\ref{thm:mpdo_state_preparation_kraus_action} is a Kraus
+    representation.
 \end{proof}
 
 \begin{lemma}[State preparation is trace-preserving completely positive]
@@ -1457,9 +1225,8 @@ Definition~\ref{def:mpdo_state_preparation_map} above.
     \uses{thm:transfer_channel,
       thm:mpdo_state_preparation_kraus_action,
       thm:mpdo_state_preparation_kraus_resolution}
-    Theorem~\ref{thm:mpdo_state_preparation_kraus_action} identifies the map
-    with the rectangular Kraus family $(A_j)_j$, and
-    Theorem~\ref{thm:mpdo_state_preparation_kraus_resolution} gives
-    $\sum_j A_j^\dagger A_j=I_A$. Apply
+    By Theorem~\ref{thm:mpdo_state_preparation_kraus_action} the $A_j$ are
+    Kraus operators of the map, and $\sum_j A_j^\dagger A_j=I_A$ by
+    Theorem~\ref{thm:mpdo_state_preparation_kraus_resolution}. Apply
     Theorem~\ref{thm:transfer_channel}.
 \end{proof}
