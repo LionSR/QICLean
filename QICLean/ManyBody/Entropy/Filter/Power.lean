@@ -341,7 +341,7 @@ theorem norm_toEuclideanLin_chainPow_le_rpow (σ₀ : (∀ v, Fin (n v)))
     refine ⟨C, ?_⟩
     rintro _ ⟨z, hz, rfl⟩
     simp only [HadamardThreeLines.verticalClosedStrip, Set.mem_preimage, Set.mem_Icc] at hz
-    calc ‖f z‖ ≤ ‖chainPow T W l k z‖ * ‖ξ‖ := norm_toEuclideanLin_le _ _
+    calc ‖f z‖ ≤ ‖chainPow T W l k z‖ * ‖ξ‖ := Matrix.norm_toEuclideanLin_apply_le _ _
       _ ≤ C * 1 := by rw [hξ]; gcongr; exact norm_chainPow_le hW k hz.1 hz.2
       _ = C := mul_one C
   have h0 : ∀ z ∈ re ⁻¹' {0}, ‖f z‖ ≤ 1 := by

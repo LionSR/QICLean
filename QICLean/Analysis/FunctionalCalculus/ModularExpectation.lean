@@ -201,12 +201,6 @@ theorem modularExpectation_sum {ι : Type*} (t : Finset ι) (Θ : EuclideanSpace
 
 /-! ### The strip bound for product observables -/
 
-/-- The Euclidean operator norm bounds the action of a matrix on a vector. -/
-theorem norm_toEuclideanLin_le {m : Type*} [Fintype m] [DecidableEq m] (A : Matrix m m ℂ)
-    (v : EuclideanSpace ℂ m) : ‖toEuclideanLin A v‖ ≤ ‖A‖ * ‖v‖ := by
-  rw [← coe_toEuclideanCLM_eq_toEuclideanLin, ← l2_opNorm_toEuclideanCLM]
-  exact ContinuousLinearMap.le_opNorm _ _
-
 /-- Row entries of a matrix have square sum at most the squared operator norm. -/
 theorem sum_norm_apply_sq_le_right {m : Type*} [Fintype m] [DecidableEq m] (A : Matrix m m ℂ)
     (j : m) : ∑ k, ‖A j k‖ ^ 2 ≤ ‖A‖ ^ 2 := by
@@ -353,7 +347,7 @@ theorem sum_add_mul_norm_unitRow_le {Θ : EuclideanSpace ℂ (α × β)} {s : α
         norm_inner_symm]
     simp only [hD]
     refine (sum_norm_inner_unitRow_sq_le hs hΘ _).trans ?_
-    have h := (norm_toEuclideanLin_le dᴴ (ω j)).trans
+    have h := (dᴴ.l2_opNorm_mulVec (ω j)).trans
       (mul_le_of_le_one_right (norm_nonneg _) (norm_unitRow_le hs hΘ j))
     rw [l2_opNorm_conjTranspose] at h
     exact pow_le_pow_left₀ (norm_nonneg _) h 2
@@ -361,7 +355,7 @@ theorem sum_add_mul_norm_unitRow_le {Θ : EuclideanSpace ℂ (α × β)} {s : α
     refine sum_mul_le_of_sum_sq_le _ _ _ (norm_nonneg _) (norm_nonneg _)
       (Matrix.sum_column_norm_sq_le_norm_sq c k) ?_
     refine (sum_norm_inner_unitRow_sq_le hs hΘ _).trans ?_
-    have h := (norm_toEuclideanLin_le d (ω k)).trans
+    have h := (d.l2_opNorm_mulVec (ω k)).trans
       (mul_le_of_le_one_right (norm_nonneg _) (norm_unitRow_le hs hΘ k))
     exact pow_le_pow_left₀ (norm_nonneg _) h 2
   calc ∑ j, ∑ k, (s j + s k) * (‖c j k‖ * ‖D j k‖)

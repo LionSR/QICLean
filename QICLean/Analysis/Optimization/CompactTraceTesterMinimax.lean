@@ -10,6 +10,8 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.Topology.Instances.Matrix
 public import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Minimax for compact families of trace testers
@@ -49,15 +51,6 @@ def traceTesterScores (H : ι → Matrix n n ℂ) :
     · simp [trace_smul, smul_eq_mul]
     · simp [Matrix.mul_smul, trace_smul, smul_eq_mul, Finset.mul_sum]
 
-/-- The trace mixer is continuous in the coordinate topology. -/
-theorem continuous_traceTesterScores (H : ι → Matrix n n ℂ) :
-    Continuous (traceTesterScores H) := by
-  refine Continuous.prodMk ?_ ?_
-  · exact continuous_pi fun i ↦ Complex.continuous_re.comp
-      ((continuous_id.matrix_trace).comp (continuous_apply i))
-  · exact continuous_finsetSum _ fun i _ ↦ Complex.continuous_re.comp
-      (continuous_const.matrix_mul (continuous_apply i)).matrix_trace
-
 variable [DecidableEq n]
 
 /-- The payoff after subtracting the outcome's probability times the identity
@@ -94,7 +87,7 @@ theorem exists_attained_traceTester_minimax [Nonempty ι] (H : ι → Matrix n n
       ∀ q ∈ probabilitySimplex ι,
         traceTesterDualPayoff H W ≤ traceTesterPayoff H q W := by
   let L := traceTesterScores H
-  have hL : Continuous L.toAffineMap := continuous_traceTesterScores H
+  have hL : Continuous L.toAffineMap := LinearMap.continuous_of_finiteDimensional _
   have hA (W) : L.toAffineMap W = traceTesterScores H W := rfl
   simpa only [hA, ← traceTesterPayoff_eq_simplexAffinePayoff,
     show ∀ W, SimplexAffineGame.dualPayoff (traceTesterScores H W) =
@@ -110,7 +103,7 @@ theorem sInf_sSup_traceTesterPayoff_eq_sSup_traceTesterDualPayoff [Nonempty ι]
         probabilitySimplex ι) =
       sSup ((traceTesterDualPayoff H) '' K) := by
   let L := traceTesterScores H
-  have hL : Continuous L.toAffineMap := continuous_traceTesterScores H
+  have hL : Continuous L.toAffineMap := LinearMap.continuous_of_finiteDimensional _
   have hprim (p : ι → ℝ) :
       (traceTesterPayoff H p) '' K = (SimplexAffineGame.payoff p) '' (L.toAffineMap '' K) := by
     rw [Set.image_image]

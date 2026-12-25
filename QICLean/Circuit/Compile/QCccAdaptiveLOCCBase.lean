@@ -10,6 +10,7 @@ public import QICLean.Circuit.Core.Qudit
 public import QICLean.ManyBody.Sites.Product.ProductVector
 public import QICLean.Circuit.Compile.PortAdaptive
 import QICLean.Channel.KrausMap.ProjectiveResolution
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Sitewise product-LOCC channels and qubit no-information-gain primitives
@@ -49,11 +50,6 @@ section LOCCBase
 
 /-! ### Elementary `2 × 2` no-information-gain and pure-product lemmas -/
 
-theorem star_mulVec_dotProduct {α β : Type} [Fintype α] [Fintype β]
-    (A : Matrix β α ℂ) (u : α → ℂ) (w : β → ℂ) :
-    star (A *ᵥ u) ⬝ᵥ w = star u ⬝ᵥ (Aᴴ *ᵥ w) := by
-  rw [star_mulVec, dotProduct_mulVec]
-
 /-- **No-information-gain lemma for a qubit:** if `Kᴴ * K` has vanishing off-diagonal entry in both
 the `Z` basis and the `X` (Hadamard) basis, then `Kᴴ * K = c • 1` for some real `c ≥ 0`. -/
 theorem conjTranspose_mul_self_eq_smul_one {α : Type} [Fintype α]
@@ -83,18 +79,13 @@ theorem conjTranspose_mul_self_eq_smul_one {α : Type} [Fintype α]
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.smul_apply, hZ, h10, ← hdiag, h00]
 
-theorem singleKrausMap_vecMulVec {α β : Type} [Fintype α]
-    (K : Matrix β α ℂ) (u : α → ℂ) :
-    K * vecMulVec u (star u) * Kᴴ = vecMulVec (K *ᵥ u) (star (K *ᵥ u)) := by
-  rw [mul_vecMulVec, vecMulVec_mul, ← star_mulVec]
-
 private theorem sum_kraus_vecMulVec_diag {α β : Type} [Fintype α] {k : ℕ}
     (A : Fin k → Matrix β α ℂ) (u : α → ℂ) (z : β) :
     (∑ a, A a * vecMulVec u (star u) * (A a)ᴴ) z z =
       ((∑ a, Complex.normSq ((A a *ᵥ u) z) : ℝ) : ℂ) := by
   rw [Matrix.sum_apply, Complex.ofReal_sum]
   exact Finset.sum_congr rfl fun a _ ↦ by
-    rw [singleKrausMap_vecMulVec, vecMulVec_apply, Pi.star_apply, Complex.star_def,
+    rw [mul_vecMulVec_mul_conjTranspose, vecMulVec_apply, Pi.star_apply, Complex.star_def,
       Complex.mul_conj]
 
 theorem isChannel_vecMulVec_diag {α β : Type} [Fintype α] [Fintype β]

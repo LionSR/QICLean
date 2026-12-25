@@ -11,6 +11,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Analysis.CStarAlgebra.Classes
 import QICLean.Analysis.Resolvent.Mellin
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Imaginary powers of a compression and the resolvent discrepancy

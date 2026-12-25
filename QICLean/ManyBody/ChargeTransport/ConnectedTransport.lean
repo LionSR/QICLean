@@ -180,7 +180,7 @@ theorem norm_regionTransport_le (hΨ : ∀ k, (Ψ.term k).IsHermitian) (Γ W : F
 the charge. -/
 theorem sum_chargeCurrent_restrict (Ψ : Interaction X T)
     (q : V → Matrix (Config X) (Config X) ℂ) (Γ W : Finset V) :
-    ∑ k with T k ⊆ W, chargeCurrent Ψ q Γ k =
+    ∑ k with T k ⊆ W, chargeCurrent Ψ (regionCharge q) Γ k =
       -Complex.I • ((Ψ.restrict fun k ↦ T k ⊆ W).hamiltonian * regionCharge q Γ -
         regionCharge q Γ * (Ψ.restrict fun k ↦ T k ⊆ W).hamiltonian) := by
   rw [Interaction.hamiltonian_restrict]
@@ -191,7 +191,7 @@ omit [Fintype κ] in
 /-- The norm of a current is at most `2 ‖Q‖ ‖Ψ_k‖`. -/
 theorem norm_chargeCurrent_le_mul (Ψ : Interaction X T)
     (q : V → Matrix (Config X) (Config X) ℂ) (Γ : Finset V) (k : κ) :
-    ‖chargeCurrent Ψ q Γ k‖ ≤ 2 * ‖regionCharge q Γ‖ * ‖Ψ.term k‖ := by
+    ‖chargeCurrent Ψ (regionCharge q) Γ k‖ ≤ 2 * ‖regionCharge q Γ‖ * ‖Ψ.term k‖ := by
   rw [chargeCurrent, norm_smul, norm_neg, Complex.norm_I, one_mul]
   refine ((_root_.norm_commutator_le _ _).trans_eq (mul_right_comm _ _ _)).trans_eq ?_
   ring
@@ -201,7 +201,7 @@ theorem regionTransport_eq_integral (Ψ : Interaction X T)
     (q : V → Matrix (Config X) (Config X) ℂ) (Γ W : Finset V) (t : ℝ) :
     regionTransport Ψ q Γ W t = ∫ s in (0 : ℝ)..t,
       -heisenbergEvolution (Ψ.restrict fun k ↦ T k ⊆ W).hamiltonian s
-        (∑ k with T k ⊆ W, chargeCurrent Ψ q Γ k) := by
+        (∑ k with T k ⊆ W, chargeCurrent Ψ (regionCharge q) Γ k) := by
   rw [regionTransport, heisenbergEvolution_sub_eq_integral]
   refine intervalIntegral.integral_congr fun s _ ↦ ?_
   rw [sum_chargeCurrent_restrict, neg_smul, heisenbergEvolution, heisenbergEvolution, mul_neg,
@@ -218,15 +218,16 @@ term that meets a region `D` is supported inside `W`. If the evolution generated
 current through the boundary inside `W` hardly depends on the terms outside `W`. -/
 theorem norm_heisenbergEvolution_sum_chargeCurrent_sub_le (hΨ : ∀ k, (Ψ.term k).IsHermitian)
     (hq : IsOnSiteCharge q) (hN : ∑ k ∈ N, ‖Ψ.term k‖ ≤ η) (hh : ∑ k, ‖Ψ.term k‖ ≤ h)
-    (hcross : ∀ k ∉ N, T k ⊆ W → chargeCurrent Ψ q Γ k = 0 ∨ T k ⊆ B)
+    (hcross : ∀ k ∉ N, T k ⊆ W → chargeCurrent Ψ (regionCharge q) Γ k = 0 ∨ T k ⊆ B)
     (hD : ∀ k ∉ N, T k ⊆ W ∨ Disjoint (T k) D) (hθ : 0 ≤ θ)
     (hloc : ∀ A ∈ supportedOperators X B, ∀ s : ℝ, |s| ≤ τ →
       ‖heisenbergEvolution (Ψ.restrict fun k ↦ T k ⊆ W).hamiltonian s A - regionExpectation D
         (heisenbergEvolution (Ψ.restrict fun k ↦ T k ⊆ W).hamiltonian s A)‖ ≤ θ * ‖A‖)
     {s : ℝ} (hs : |s| ≤ τ) :
     ‖heisenbergEvolution (Ψ.restrict fun k ↦ T k ⊆ W).hamiltonian s
-        (∑ k with T k ⊆ W, chargeCurrent Ψ q Γ k) -
-      heisenbergEvolution Ψ.hamiltonian s (∑ k with T k ⊆ W, chargeCurrent Ψ q Γ k)‖ ≤
+        (∑ k with T k ⊆ W, chargeCurrent Ψ (regionCharge q) Γ k) -
+      heisenbergEvolution Ψ.hamiltonian s
+        (∑ k with T k ⊆ W, chargeCurrent Ψ (regionCharge q) Γ k)‖ ≤
       4 * ‖regionCharge q Γ‖ * (h * (h * θ + η) * τ + η) := by
   classical
   have hKh := Interaction.isHermitian_hamiltonian (Φ := Ψ.restrict fun k ↦ T k ⊆ W) fun k ↦
@@ -236,11 +237,12 @@ theorem norm_heisenbergEvolution_sum_chargeCurrent_sub_le (hΨ : ∀ k, (Ψ.term
   have hh0 : 0 ≤ h := (Finset.sum_nonneg fun k _ ↦ norm_nonneg _).trans hh
   set M := ‖regionCharge q Γ‖
   set S : Finset κ := {k | T k ⊆ W}
-  have hsplit : ∑ k ∈ S, chargeCurrent Ψ q Γ k =
-      ∑ k ∈ S \ N, chargeCurrent Ψ q Γ k + ∑ k ∈ S ∩ N, chargeCurrent Ψ q Γ k :=
+  have hsplit : ∑ k ∈ S, chargeCurrent Ψ (regionCharge q) Γ k =
+      ∑ k ∈ S \ N, chargeCurrent Ψ (regionCharge q) Γ k +
+        ∑ k ∈ S ∩ N, chargeCurrent Ψ (regionCharge q) Γ k :=
     by rw [add_comm, Finset.sum_inter_add_sum_sdiff]
-  set A := ∑ k ∈ S \ N, chargeCurrent Ψ q Γ k with hA
-  set A' := ∑ k ∈ S ∩ N, chargeCurrent Ψ q Γ k with hA'
+  set A := ∑ k ∈ S \ N, chargeCurrent Ψ (regionCharge q) Γ k with hA
+  set A' := ∑ k ∈ S ∩ N, chargeCurrent Ψ (regionCharge q) Γ k with hA'
   have hAB : A ∈ supportedOperators X B := sum_mem fun k hk ↦ by
     obtain ⟨hkS, hkN⟩ := Finset.mem_sdiff.mp hk
     rcases hcross k hkN (Finset.mem_filter.mp hkS).2 with h | h
@@ -281,13 +283,15 @@ is close to `-t a`. Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, the di
 theorem norm_trace_regionTransport_add_le {e ε : ℝ} {P : Matrix (Config X) (Config X) ℂ} {p : ℕ}
     (hP : IsStarProjection P) (hp : P.trace = p) {a : ℂ}
     (he : ∀ s : ℝ, |s| ≤ τ → ‖heisenbergEvolution (Ψ.restrict fun k ↦ T k ⊆ W).hamiltonian s
-        (∑ k with T k ⊆ W, chargeCurrent Ψ q Γ k) -
-      heisenbergEvolution Ψ.hamiltonian s (∑ k with T k ⊆ W, chargeCurrent Ψ q Γ k)‖ ≤ e)
+        (∑ k with T k ⊆ W, chargeCurrent Ψ (regionCharge q) Γ k) -
+      heisenbergEvolution Ψ.hamiltonian s
+        (∑ k with T k ⊆ W, chargeCurrent Ψ (regionCharge q) Γ k)‖ ≤ e)
     (ha : ∀ s : ℝ, |s| ≤ τ → ‖(P * heisenbergEvolution Ψ.hamiltonian s
-      (∑ k with T k ⊆ W, chargeCurrent Ψ q Γ k)).trace - a‖ ≤ ε) {t : ℝ} (ht : |t| ≤ τ) :
+      (∑ k with T k ⊆ W, chargeCurrent Ψ (regionCharge q) Γ k)).trace - a‖ ≤ ε) {t : ℝ}
+    (ht : |t| ≤ τ) :
     ‖(P * regionTransport Ψ q Γ W t).trace + t * a‖ ≤ (p * e + ε) * |t| := by
   set K := (Ψ.restrict fun k ↦ T k ⊆ W).hamiltonian
-  set J := ∑ k with T k ⊆ W, chargeCurrent Ψ q Γ k
+  set J := ∑ k with T k ⊆ W, chargeCurrent Ψ (regionCharge q) Γ k
   let φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] ℂ :=
     traceLinearMap (Config X) ℂ ℂ ∘ₗ LinearMap.mulLeft ℂ P
   have hφ (A : Matrix (Config X) (Config X) ℂ) :
@@ -331,24 +335,27 @@ inside `W₁` and inside `W₂`. Bachmann, Bols, De Roeck and Fraas, arXiv:1810.
 theorem norm_heisenbergEvolution_regionCharge_sub_le (hΨ : ∀ k, (Ψ.term k).IsHermitian)
     (hq : IsOnSiteCharge q) {N : Finset κ} {η e τ : ℝ} (hN : ∑ k ∈ N, ‖Ψ.term k‖ ≤ η)
     {W₁ W₂ : Finset V} (hW : Disjoint W₁ W₂)
-    (hcross : ∀ k ∉ N, chargeCurrent Ψ q Γ k = 0 ∨ T k ⊆ W₁ ∨ T k ⊆ W₂)
+    (hcross : ∀ k ∉ N, chargeCurrent Ψ (regionCharge q) Γ k = 0 ∨ T k ⊆ W₁ ∨ T k ⊆ W₂)
     (he₁ : ∀ s : ℝ, |s| ≤ τ → ‖heisenbergEvolution (Ψ.restrict fun k ↦ T k ⊆ W₁).hamiltonian s
-        (∑ k with T k ⊆ W₁, chargeCurrent Ψ q Γ k) -
-      heisenbergEvolution Ψ.hamiltonian s (∑ k with T k ⊆ W₁, chargeCurrent Ψ q Γ k)‖ ≤ e)
+        (∑ k with T k ⊆ W₁, chargeCurrent Ψ (regionCharge q) Γ k) -
+      heisenbergEvolution Ψ.hamiltonian s
+        (∑ k with T k ⊆ W₁, chargeCurrent Ψ (regionCharge q) Γ k)‖ ≤ e)
     (he₂ : ∀ s : ℝ, |s| ≤ τ → ‖heisenbergEvolution (Ψ.restrict fun k ↦ T k ⊆ W₂).hamiltonian s
-        (∑ k with T k ⊆ W₂, chargeCurrent Ψ q Γ k) -
-      heisenbergEvolution Ψ.hamiltonian s (∑ k with T k ⊆ W₂, chargeCurrent Ψ q Γ k)‖ ≤ e)
+        (∑ k with T k ⊆ W₂, chargeCurrent Ψ (regionCharge q) Γ k) -
+      heisenbergEvolution Ψ.hamiltonian s
+        (∑ k with T k ⊆ W₂, chargeCurrent Ψ (regionCharge q) Γ k)‖ ≤ e)
     {t : ℝ} (ht : |t| ≤ τ) :
     ‖heisenbergEvolution Ψ.hamiltonian t (regionCharge q Γ) - regionCharge q Γ -
         regionTransport Ψ q Γ W₁ t - regionTransport Ψ q Γ W₂ t‖ ≤
       (2 * e + 2 * ‖regionCharge q Γ‖ * η) * |t| := by
   classical
-  set J := fun W : Finset V ↦ ∑ k with T k ⊆ W, chargeCurrent Ψ q Γ k with hJ
+  set J := fun W : Finset V ↦ ∑ k with T k ⊆ W, chargeCurrent Ψ (regionCharge q) Γ k with hJ
   set K := fun W : Finset V ↦ (Ψ.restrict fun k ↦ T k ⊆ W).hamiltonian with hK
   -- the current through the rest of the boundary
-  have hrest : ‖∑ k, chargeCurrent Ψ q Γ k - J W₁ - J W₂‖ ≤ 2 * ‖regionCharge q Γ‖ * η := by
-    have h1 : ∑ k, chargeCurrent Ψ q Γ k - J W₁ - J W₂ =
-        ∑ k with ¬ T k ⊆ W₁ ∧ ¬ T k ⊆ W₂, chargeCurrent Ψ q Γ k := by
+  have hrest :
+      ‖∑ k, chargeCurrent Ψ (regionCharge q) Γ k - J W₁ - J W₂‖ ≤ 2 * ‖regionCharge q Γ‖ * η := by
+    have h1 : ∑ k, chargeCurrent Ψ (regionCharge q) Γ k - J W₁ - J W₂ =
+        ∑ k with ¬ T k ⊆ W₁ ∧ ¬ T k ⊆ W₂, chargeCurrent Ψ (regionCharge q) Γ k := by
       rw [hJ, sub_sub, sub_eq_iff_eq_add]
       simp only [Finset.sum_filter, ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun k _ ↦ ?_
@@ -356,15 +363,15 @@ theorem norm_heisenbergEvolution_regionCharge_sub_le (hΨ : ∀ k, (Ψ.term k).I
       · have hempty : T k = ∅ := by
           rw [← Finset.subset_empty, ← Finset.disjoint_iff_inter_eq_empty.mp hW]
           exact Finset.subset_inter h₁ h₂
-        have h0 : chargeCurrent Ψ q Γ k = 0 := by
+        have h0 : chargeCurrent Ψ (regionCharge q) Γ k = 0 := by
           rw [chargeCurrent_eq_inter hq, hempty, Finset.inter_empty, chargeCurrent, regionCharge,
             Finset.sum_empty, mul_zero, zero_mul, sub_zero, smul_zero]
         simp [h0]
       all_goals simp [h₁, h₂]
     rw [h1]
-    have h2 : ∑ k with ¬ T k ⊆ W₁ ∧ ¬ T k ⊆ W₂, ‖chargeCurrent Ψ q Γ k‖ ≤
+    have h2 : ∑ k with ¬ T k ⊆ W₁ ∧ ¬ T k ⊆ W₂, ‖chargeCurrent Ψ (regionCharge q) Γ k‖ ≤
         ∑ k ∈ N, 2 * ‖regionCharge q Γ‖ * ‖Ψ.term k‖ := by
-      calc _ ≤ ∑ k ∈ N, ‖chargeCurrent Ψ q Γ k‖ := by
+      calc _ ≤ ∑ k ∈ N, ‖chargeCurrent Ψ (regionCharge q) Γ k‖ := by
             rw [Finset.sum_filter, ← Finset.sum_filter_add_sum_filter_not Finset.univ (· ∈ N)]
             refine (add_le_add (Finset.sum_le_sum fun k _ ↦ ?_)
               (Finset.sum_nonpos fun k hk ↦ ?_)).trans_eq (by
@@ -381,7 +388,8 @@ theorem norm_heisenbergEvolution_regionCharge_sub_le (hΨ : ∀ k, (Ψ.term k).I
     (continuous_heisenbergEvolution H B).neg.intervalIntegrable _ _
   have hint : heisenbergEvolution Ψ.hamiltonian t (regionCharge q Γ) - regionCharge q Γ -
       regionTransport Ψ q Γ W₁ t - regionTransport Ψ q Γ W₂ t =
-      ∫ s in (0 : ℝ)..t, (-heisenbergEvolution Ψ.hamiltonian s (∑ k, chargeCurrent Ψ q Γ k) -
+      ∫ s in (0 : ℝ)..t,
+        (-heisenbergEvolution Ψ.hamiltonian s (∑ k, chargeCurrent Ψ (regionCharge q) Γ k) -
         -heisenbergEvolution (K W₁) s (J W₁) - -heisenbergEvolution (K W₂) s (J W₂)) := by
     rw [intervalIntegral.integral_sub ((hcont _ _).sub (hcont _ _)) (hcont _ _),
       intervalIntegral.integral_sub (hcont _ _) (hcont _ _),
@@ -398,12 +406,12 @@ theorem norm_heisenbergEvolution_regionCharge_sub_le (hΨ : ∀ k, (Ψ.term k).I
     have h2 := Set.abs_sub_left_of_mem_uIcc (Set.uIoc_subset_uIcc hs)
     simp only [sub_zero] at h2
     exact h2.trans ht
-  have hsub : -heisenbergEvolution Ψ.hamiltonian s (∑ k, chargeCurrent Ψ q Γ k) -
+  have hsub : -heisenbergEvolution Ψ.hamiltonian s (∑ k, chargeCurrent Ψ (regionCharge q) Γ k) -
       -heisenbergEvolution (K W₁) s (J W₁) - -heisenbergEvolution (K W₂) s (J W₂) =
       (heisenbergEvolution (K W₁) s (J W₁) - heisenbergEvolution Ψ.hamiltonian s (J W₁)) +
         (heisenbergEvolution (K W₂) s (J W₂) - heisenbergEvolution Ψ.hamiltonian s (J W₂)) -
         heisenbergEvolution Ψ.hamiltonian s
-          (∑ k, chargeCurrent Ψ q Γ k - J W₁ - J W₂) := by
+          (∑ k, chargeCurrent Ψ (regionCharge q) Γ k - J W₁ - J W₂) := by
     simp only [heisenbergEvolution, mul_sub, sub_mul]
     abel
   rw [hsub]

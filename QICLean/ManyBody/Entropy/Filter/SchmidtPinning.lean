@@ -156,7 +156,7 @@ theorem regionState_eq_sum_pinProj {X T : Finset V} (hXT : Disjoint X T)
     (Ω : EuclideanSpace ℂ (∀ v, Fin (n v))) :
     ManyBody.regionState Ω T =
       ∑ i, ManyBody.regionState (toEuclideanLin (ManyBody.place X (pinProj U i)) Ω) T := by
-  refine eq_of_forall_trace_mul_eq fun A ↦ ?_
+  refine Matrix.ext_iff_trace_mul_right.mpr fun A ↦ ?_
   rw [← ManyBody.inner_place, inner_localLift_eq_sum_pinProj hXT hU hU' A Ω, Finset.sum_mul,
     trace_sum]
   simp only [ManyBody.inner_place]

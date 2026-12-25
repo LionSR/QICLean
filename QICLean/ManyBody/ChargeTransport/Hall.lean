@@ -121,7 +121,7 @@ Section `sec: example three`, where it is denoted `K_-^{(j)}`. -/
 noncomputable def torusFluctuation (Φ : Interaction X T)
     (q : (Fin d → ZMod L) → Matrix (Config X) (Config X) ℂ) (δ : ℝ) (R : ℕ) (j : Fin d) :
     Matrix (Config X) (Config X) ℂ :=
-  localFluctuation (torusGraph d L) Φ q (halfTorus j) δ (L / 16)
+  localFluctuation (torusGraph d L) Φ (regionCharge q) (halfTorus j) δ (L / 16)
     {i | T i ⊆ torusStrip j 0 (2 * R)}
 
 /-- **The Hall conductance** `σ = i ⟨[K^{(j₁)}, K^{(j₂)}]⟩_P` for the directions `j₁` and `j₂`,
@@ -156,8 +156,10 @@ theorem exists_real_hallConductance {Φ : Interaction X T}
     {q : (Fin d → ZMod L) → Matrix (Config X) (Config X) ℂ} (hΦ : ∀ i, (Φ.term i).IsHermitian)
     (hq : IsOnSiteCharge q) (δ : ℝ) (R : ℕ) (j₁ j₂ : Fin d) {P : Matrix (Config X) (Config X) ℂ}
     (hP : IsStarProjection P) : ∃ x : ℝ, hallConductance Φ q δ R j₁ j₂ P = x := by
-  have h₁ : (torusFluctuation Φ q δ R j₁).IsHermitian := isHermitian_localFluctuation hΦ hq
-  have h₂ : (torusFluctuation Φ q δ R j₂).IsHermitian := isHermitian_localFluctuation hΦ hq
+  have h₁ : (torusFluctuation Φ q δ R j₁).IsHermitian :=
+    isHermitian_localFluctuation hΦ (hq.isHermitian_regionCharge _)
+  have h₂ : (torusFluctuation Φ q δ R j₂).IsHermitian :=
+    isHermitian_localFluctuation hΦ (hq.isHermitian_regionCharge _)
   rw [hallConductance]
   set K₁ := torusFluctuation Φ q δ R j₁
   set K₂ := torusFluctuation Φ q δ R j₂
@@ -301,8 +303,8 @@ private theorem exists_torusFluctuation_bounds (d : ℕ) {δ : ℝ} (hδ : 0 < �
   have hmem' (i : ι) : i ∈ I' ↔ ¬ T i ⊆ torusStrip j 0 (2 * R) ∧
       T i ⊆ torusStrip j ((L / 2 : ℕ) : ZMod L) (2 * R) := by simp [hI']
   refine ⟨(hn I).trans (by gcongr; linarith),
-    localFluctuation (torusGraph d L) Φ q (halfTorus j) δ (L / 16) I',
-    isHermitian_localFluctuation hHerm hq, ?_, ?_⟩
+    localFluctuation (torusGraph d L) Φ (regionCharge q) (halfTorus j) δ (L / 16) I',
+    isHermitian_localFluctuation hHerm (hq.isHermitian_regionCharge _), ?_, ?_⟩
   · refine supportedOperators_mono ((graphNeighborhood_torusStrip_subset j _ (2 * R) _).trans
       (torusStrip_subset ?_)) (localFluctuation_mem fun i hi ↦ ((hmem' i).mp hi).2)
     simp only [sub_self, ZMod.valMinAbs_zero, Int.natAbs_zero]
@@ -391,7 +393,8 @@ private theorem norm_hallConductance_add_current_le (hL : 128 * (R + 1) ≤ L)
     (hNmem : ∀ k ∉ N, ∀ x ∈ S k, ∀ y ∈ S k, (torusGraph d L).edist x y ≤ (L / 64 : ℕ))
     (hN : ∑ k ∈ N, ‖Ψ.term k‖ ≤ η) :
     ‖p * hallConductance Φ q δ R j₁ j₂ P +
-        (P * ∑ k with S k ⊆ torusStrip j₁ 0 (L / 8), chargeCurrent Ψ q (halfTorus j₁) k).trace‖ ≤
+        (P * ∑ k with S k ⊆ torusStrip j₁ 0 (L / 8),
+          chargeCurrent Ψ (regionCharge q) (halfTorus j₁) k).trace‖ ≤
       p * (2 * ε * (‖(Ψ.restrict fun k ↦ S k ⊆ torusStrip j₁ 0 (L / 8)).hamiltonian‖ +
         ‖regionCharge q (halfTorus j₂ ∩ torusStrip j₂ 0 (L / 8) ∩ torusStrip j₁ 0 (L / 8))‖) +
         2 * η * ‖torusFluctuation Φ q δ R j₁‖) := by
@@ -400,7 +403,8 @@ private theorem norm_hallConductance_add_current_le (hL : 128 * (R + 1) ≤ L)
   have hdisj := disjoint_torusStrip_eighth (by omega : 2 ≤ L) j₁
   have hKmem := torusFluctuation_mem Φ q δ R j₁
   set GW := (Ψ.restrict fun k ↦ S k ⊆ torusStrip j₁ 0 (L / 8)).hamiltonian with hGW
-  set J := ∑ k with S k ⊆ torusStrip j₁ 0 (L / 8), chargeCurrent Ψ q (halfTorus j₁) k with hJ
+  set J := ∑ k with S k ⊆ torusStrip j₁ 0 (L / 8),
+    chargeCurrent Ψ (regionCharge q) (halfTorus j₁) k with hJ
   have hJeq : J = -Complex.I • (GW * regionCharge q (halfTorus j₁) -
       regionCharge q (halfTorus j₁) * GW) := sum_chargeCurrent_restrict Ψ q _ _
   have hGW₁ : GW ∈ supportedOperators X (torusStrip j₁ 0 (L / 8)) :=
@@ -532,7 +536,8 @@ theorem exists_hasRapidDecay_mul_hallConductance (d : ℕ) {w δ : ℝ} (hδ : 0
       torusStrip j a w ⊆ torusStrip j a w' := torusStrip_subset (by simpa using hw)
   -- the fluctuations at both boundaries
   set K : Fin d → Matrix (Config X) (Config X) ℂ := torusFluctuation Φ q δ R with hK
-  have hKh (j : Fin d) : (K j).IsHermitian := isHermitian_localFluctuation hHerm hq
+  have hKh (j : Fin d) : (K j).IsHermitian :=
+    isHermitian_localFluctuation hHerm (hq.isHermitian_regionCharge _)
   choose hKn K' hK'h hK'mem hvar using
     hfl (by omega) hΦ hHerm hq hm hcons hP
   have hAh (j : Fin d) : (regionCharge q (halfTorus j) - K j - K' j).IsHermitian :=
@@ -600,7 +605,8 @@ theorem exists_hasRapidDecay_mul_hallConductance (d : ℕ) {w δ : ℝ} (hδ : 0
       norm_commutator_le := hvarU }
   -- the current through the boundary
   set GW := (Ψ.restrict fun k ↦ S k ⊆ torusStrip j₁ 0 (L / 8)).hamiltonian with hGW
-  set J := ∑ k with S k ⊆ torusStrip j₁ 0 (L / 8), chargeCurrent Ψ q (halfTorus j₁) k with hJ
+  set J := ∑ k with S k ⊆ torusStrip j₁ 0 (L / 8),
+    chargeCurrent Ψ (regionCharge q) (halfTorus j₁) k with hJ
   have hJeq : J = -Complex.I • (GW * regionCharge q (halfTorus j₁) -
       regionCharge q (halfTorus j₁) * GW) := sum_chargeCurrent_restrict Ψ q _ _
   have hGW₂ : GW ∈ supportedOperators X (torusStrip j₂ 0 (L / 8)) := sum_mem fun k _ ↦

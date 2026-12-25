@@ -56,11 +56,6 @@ namespace Matrix
 
 variable {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
 
-omit [DecidableEq n] [DecidableEq m] in
-theorem star_mulVec_dotProduct (W : Matrix n m ℂ) (x : m → ℂ) (y : n → ℂ) :
-    star (W *ᵥ x) ⬝ᵥ y = star x ⬝ᵥ (Wᴴ *ᵥ y) := by
-  rw [star_mulVec, ← dotProduct_mulVec]
-
 /-- The data of a resolvent compression: positive definite `A = U_A diag(λ) U_A*` and
 `B = U_B diag(μ) U_B*`, an isometry `V` with `V* A V = B`, and a vector `b₀`.
 Area-law manuscript, proof of Lemma 5.2, `04-conditional.tex`, lines 352–367. -/

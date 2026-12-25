@@ -50,13 +50,13 @@ compact convex subsets.\footnote{Formal declarations:
 \doclink{QICLean/Analysis/FixedPoint/BrouwerProduct},
 \leanid{fixedPoint\_of\_compact\_retract} in
 \doclink{QICLean/Analysis/FixedPoint/CompactConvexFixedPoint}, and
-\leanid{fixedPoint\_of\_compact\_convex} and
 \leanid{brouwer\_fixedPoint\_compactConvex} in
 \doclink{QICLean/Analysis/FixedPoint/CompactConvexFixedPoint}.}
 
-The last two declarations prove, respectively, a coordinate-free theorem and
-Wolf's printed theorem for arbitrary nonempty compact convex
-$S\subseteq\mathbb R^n$. The proof uses metric projection. For each ambient
+The last declaration proves Wolf's printed theorem for an arbitrary nonempty
+compact convex subset $S$ of a finite-dimensional real normed space, in
+particular for $S\subseteq\mathbb R^n$. The proof uses metric projection in
+Euclidean coordinates. For each ambient
 point, compactness supplies a minimizer of the squared distance over $S$.
 Convexity gives the first-order variational inequality, from which the chosen
 projection is 1-Lipschitz. The projection restricts to the identity on $S$, so
@@ -84,8 +84,8 @@ independently.
 
 \emph{Resolved.} Wolf's general compact-convex statement
 (\ref{eq:wolf_brouwer_general_compact_convex_fixed_point}) is formalized as
-\leanid{brouwer\_fixedPoint\_compactConvex}. The coordinate-free theorem and
-the reusable nonexpansive metric projection are formalized with it.
+\leanid{brouwer\_fixedPoint\_compactConvex}. The
+reusable nonexpansive metric projection is formalized with it.
 
 \bibliographystyle{alpha}
 \bibliography{references}

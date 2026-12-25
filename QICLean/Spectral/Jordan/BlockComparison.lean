@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import QICLean.Spectral.Jordan.BlockPower
 import QICLean.Spectral.Jordan.BlockAsymptotics
-import QICLean.Analysis.Norm.PrincipalSubmatrixNorm
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
 import Mathlib.Tactic.Positivity.Finset
 
 /-!
@@ -58,7 +58,7 @@ theorem jordanBlock_pow_submatrix_castLE {D E : ℕ} (h : D ≤ E) (a : ℂ) (n 
 theorem l2_opNorm_jordanBlock_pow_mono_dim {D E : ℕ} (h : D ≤ E)
     (a : ℂ) (n : ℕ) : ‖jordanBlock D a ^ n‖ ≤ ‖jordanBlock E a ^ n‖ := by
   rw [← jordanBlock_pow_submatrix_castLE h a n]
-  exact l2_opNorm_principal_submatrix_le _ _ (Fin.castLE_injective h)
+  exact l2_opNorm_submatrix_le_of_injective _ (Fin.castLE_injective h) (Fin.castLE_injective h)
 
 private theorem jordanBlock_phase_intertwine (D : ℕ) (u r : ℂ) :
     jordanBlock D (u * r) * diagonal (fun i : Fin D ↦ u ^ (i : ℕ)) =

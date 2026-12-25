@@ -288,7 +288,7 @@ theorem selectedBellPost_inverse_norm_le_physical
   have hn := (replicaMetric_bandProduct_bellPin
     β X E (Fin E.card) ht k G U Y hdisj hnest b T).1
   have hnorm := Matrix.norm_projected_le_of_isometric_intertwine
-    (hp.1.rpow_isHermitian (-s)) (hn.rpow_isHermitian (-s))
+    (isHermitian_rpow _ (-s)) (isHermitian_rpow _ (-s))
     (isStarProjection_bellInsertion_symProj β X E (Fin E.card) k b hb)
     hZ (hp.2 (-s)) v
   change ‖toEuclideanLin (N ^ (-s)) (toEuclideanLin P v)‖ ≤

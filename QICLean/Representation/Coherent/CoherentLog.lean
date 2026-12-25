@@ -394,16 +394,16 @@ theorem coherentProj_mul_symProj (θ : Ω → ℂ) :
   have h := congrArg conjTranspose (symProj_mul_coherentProj k θ)
   rwa [conjTranspose_mul, (isHermitian_symProj (k := k)).eq, (isHermitian_coherentProj k θ).eq] at h
 
-/-- Left multiplication by a fixed matrix commutes with the Haar integral. -/
-theorem mul_integral {X : Type*} [Fintype X] [DecidableEq X] (B : Matrix X X ℂ)
-    {F : unitaryGroup Ω ℂ → Matrix X X ℂ} (hF : Integrable F (unitaryHaar Ω)) :
-    B * ∫ U, F U ∂(unitaryHaar Ω) = ∫ U, B * F U ∂(unitaryHaar Ω) :=
+/-- Left multiplication commutes with a Bochner integral. -/
+theorem mul_integral {α X : Type*} [MeasurableSpace α] {μ : Measure α} [Fintype X]
+    [DecidableEq X] (B : Matrix X X ℂ) {F : α → Matrix X X ℂ} (hF : Integrable F μ) :
+    B * ∫ x, F x ∂μ = ∫ x, B * F x ∂μ :=
   ((ContinuousLinearMap.mul ℂ (Matrix X X ℂ)) B).integral_comp_comm hF |>.symm
 
-/-- Right multiplication by a fixed matrix commutes with the Haar integral. -/
-theorem integral_mul {X : Type*} [Fintype X] [DecidableEq X] (B : Matrix X X ℂ)
-    {F : unitaryGroup Ω ℂ → Matrix X X ℂ} (hF : Integrable F (unitaryHaar Ω)) :
-    (∫ U, F U ∂(unitaryHaar Ω)) * B = ∫ U, F U * B ∂(unitaryHaar Ω) :=
+/-- Right multiplication commutes with a Bochner integral. -/
+theorem integral_mul {α X : Type*} [MeasurableSpace α] {μ : Measure α} [Fintype X]
+    [DecidableEq X] (B : Matrix X X ℂ) {F : α → Matrix X X ℂ} (hF : Integrable F μ) :
+    (∫ x, F x ∂μ) * B = ∫ x, F x * B ∂μ :=
   ((ContinuousLinearMap.mul ℂ (Matrix X X ℂ)).flip B).integral_comp_comm hF |>.symm
 
 theorem symProj_mul_coherentAverage {f : (Ω → ℂ) → ℝ} (hf : Continuous f) :
@@ -470,18 +470,6 @@ theorem coherentAverage_mono {f g : (Ω → ℂ) → ℝ} (hf : Continuous f) (h
   have := coherentAverage_nonneg k a (f := fun θ => g θ - f θ) fun U => sub_nonneg.mpr (hfg U)
   rwa [coherentAverage_sub k a hg hf, sub_nonneg] at this
 
-/-- Left multiplication commutes with a Bochner integral. -/
-theorem mul_integral' {α X : Type*} [MeasurableSpace α] {μ : Measure α} [Fintype X]
-    [DecidableEq X] (B : Matrix X X ℂ) {F : α → Matrix X X ℂ} (hF : Integrable F μ) :
-    B * ∫ x, F x ∂μ = ∫ x, B * F x ∂μ :=
-  ((ContinuousLinearMap.mul ℂ (Matrix X X ℂ)) B).integral_comp_comm hF |>.symm
-
-/-- Right multiplication commutes with a Bochner integral. -/
-theorem integral_mul' {α X : Type*} [MeasurableSpace α] {μ : Measure α} [Fintype X]
-    [DecidableEq X] (B : Matrix X X ℂ) {F : α → Matrix X X ℂ} (hF : Integrable F μ) :
-    (∫ x, F x ∂μ) * B = ∫ x, F x * B ∂μ :=
-  ((ContinuousLinearMap.mul ℂ (Matrix X X ℂ)).flip B).integral_comp_comm hF |>.symm
-
 /-- **Schwarz step** (`06-transport.tex` lines 526--540): if `X` is Hermitian, supported on
 `𝒮_k`, and `X 𝒬_k(g) X = X`, then `X ≤ 𝒬_k(g⁻¹)`. Pointwise,
 `g (X - g⁻¹) P_θ (X - g⁻¹) ≥ 0`; integrating gives `X - 2X + 𝒬_k(g⁻¹) ≥ 0`. -/
@@ -531,8 +519,8 @@ theorem le_coherentAverage_inv {g : (Ω → ℂ) → ℝ} (hg : Continuous g) (h
       X * (((1 : ℝ) : ℂ) • coherentProj k (θ U)) - ((1 : ℝ) : ℂ) • coherentProj k (θ U) * X +
       (((g (θ U))⁻¹ : ℝ) : ℂ) • coherentProj k (θ U)) ∂μ := integral_nonneg fun U => hpt U
   rw [integral_add, integral_sub, integral_sub,
-    ← integral_mul' X h0, ← mul_integral' X hFg, ← mul_integral' X hF1,
-    ← integral_mul' X hF1] at hint
+    ← integral_mul X h0, ← mul_integral X hFg, ← mul_integral X hF1,
+    ← integral_mul X hF1] at hint
   rotate_left
   · exact h1
   · exact h2
@@ -727,7 +715,7 @@ theorem coherentAverage_log_le_of_pos {f : (Ω → ℂ) → ℝ} (hf : Continuou
   have hint1 := ((ContinuousLinearMap.mul ℂ _) P).integrable_comp hintY
   have hint2 := ((ContinuousLinearMap.mul ℂ _).flip P).integrable_comp hint1
   simp only [ContinuousLinearMap.mul_apply', ContinuousLinearMap.flip_apply] at hint1 hint2
-  rw [hlogY, mul_integral' P hintY, integral_mul' P hint1, hlogQ, ← sub_nonneg,
+  rw [hlogY, mul_integral P hintY, integral_mul P hint1, hlogQ, ← sub_nonneg,
     ← integral_sub hint2 hintQ]
   refine integral_nonneg_of_ae ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs

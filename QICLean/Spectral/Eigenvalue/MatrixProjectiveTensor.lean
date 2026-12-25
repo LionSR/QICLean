@@ -14,6 +14,7 @@ import QICLean.Analysis.Optimization.MatrixProjectiveDistance
 import QICLean.Analysis.Order.FiniteKroneckerOrder
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Analysis.Support.ProjectiveUpperScale
+import QICLean.Analysis.Convexity.TraceConvexFunctions
 
 /-!
 # Tensor products of matrix order scales
@@ -94,12 +95,6 @@ theorem PosSemidef.exists_upperScale_rayleigh_eq {A B : Matrix m m ℂ}
     simpa only [R, sub_mulVec, smul_mulVec] using hRx
   exact ⟨x, hx, (sub_eq_zero.mp heq).symm⟩
 
-omit [DecidableEq m] [Nonempty m] in
-private theorem re_quadratic_smul (A : Matrix m m ℂ) (r : ℝ) (x : m → ℂ) :
-    (star x ⬝ᵥ (r • A) *ᵥ x).re = r * (star x ⬝ᵥ A *ᵥ x).re := by
-  rw [smul_mulVec, ← Complex.coe_smul, dotProduct_smul, smul_eq_mul, Complex.mul_re]
-  simp
-
 /-- Least upper order scales multiply on Kronecker products with positive
 definite references and nonzero positive semidefinite numerators. -/
 theorem PosSemidef.isLeast_upperScale_kronecker [Nonempty n]
@@ -134,7 +129,7 @@ theorem PosSemidef.isLeast_upperScale_kronecker [Nonempty n]
     have hdy := hD.dotProduct_mulVec_pos hy
     have hc := Complex.pos_iff.mp hcx
     have hd := Complex.pos_iff.mp hdy
-    rw [re_quadratic_smul] at hle
+    rw [re_dotProduct_smul_mulVec] at hle
     dsimp only [z] at hle
     rw [star_dotProduct_kronecker_mulVec_prod, star_dotProduct_kronecker_mulVec_prod,
       hxa, hyb, ← Complex.coe_smul, dotProduct_smul, ← Complex.coe_smul, dotProduct_smul] at hle

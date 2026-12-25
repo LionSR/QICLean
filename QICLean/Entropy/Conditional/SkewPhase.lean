@@ -17,6 +17,7 @@ import QICLean.Analysis.Order.ProjectionQuadraticBound
 import QICLean.Entropy.Conditional.ConditionalEntropy
 import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The conditional skew estimate

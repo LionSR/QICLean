@@ -397,7 +397,7 @@ private theorem l2_opNorm_submatrix_pow {α : Type*} [Fintype α] [DecidableEq �
   have hre : A.submatrix e e = Matrix.reindexAlgEquiv ℂ ℂ e.symm A := by
     ext i j; simp
   rw [hre, ← map_pow (Matrix.reindexAlgEquiv ℂ ℂ e.symm) A n]
-  exact Matrix.l2_opNorm_reindex_equiv e.symm (A ^ n)
+  exact Matrix.l2_opNorm_reindex e.symm e.symm (A ^ n)
 
 /-- Invariance of the Jordan-power operator norm: any two admissible normalized
 Jordan forms similar to the same matrix `X` satisfy `‖J₁ ^ n‖ = ‖J₂ ^ n‖` for

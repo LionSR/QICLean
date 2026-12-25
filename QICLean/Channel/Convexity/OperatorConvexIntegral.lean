@@ -188,7 +188,7 @@ theorem IsOperatorConvexOn.isOperatorMonotoneOn_div_of_Ici {f : ℝ → ℝ}
   let K : Matrix (Fin d) (Fin d) ℂ := A ^ (1 / 2 : ℝ) * B ^ (-(1 / 2 : ℝ))
   have hK_conj : Kᴴ = B ^ (-(1 / 2 : ℝ)) * A ^ (1 / 2 : ℝ) := by
     dsimp [K]
-    rw [conjTranspose_mul, (hA_pd.rpow_isHermitian _).eq, (hB_pd.rpow_isHermitian _).eq]
+    rw [conjTranspose_mul, (isHermitian_rpow _ _).eq, (isHermitian_rpow _ _).eq]
   have hB_inv : B ^ (-(1 / 2 : ℝ)) * B * B ^ (-(1 / 2 : ℝ)) = 1 := by
     have h1 : B ^ (-(1 / 2 : ℝ)) * B = B ^ (1 / 2 : ℝ) := by
       conv_lhs => arg 2; rw [← hB_pd.rpow_one]
@@ -225,7 +225,7 @@ theorem IsOperatorConvexOn.isOperatorMonotoneOn_div_of_Ici {f : ℝ → ℝ}
     have hrew : A ^ (-(1 / 2 : ℝ)) * T (cfc f₀ B) * A ^ (-(1 / 2 : ℝ)) -
         A ^ (-(1 / 2 : ℝ)) * cfc f₀ A * A ^ (-(1 / 2 : ℝ)) =
         (A ^ (-(1 / 2 : ℝ)))ᴴ * (T (cfc f₀ B) - cfc f₀ A) * A ^ (-(1 / 2 : ℝ)) := by
-      rw [(hA_pd.rpow_isHermitian _).eq, Matrix.mul_sub, Matrix.sub_mul]
+      rw [(isHermitian_rpow _ _).eq, Matrix.mul_sub, Matrix.sub_mul]
     rw [hrew]
     exact hjensen.conjTranspose_mul_mul_same _
   have hrhs : A ^ (-(1 / 2 : ℝ)) * T (cfc f₀ B) * A ^ (-(1 / 2 : ℝ)) =

@@ -316,7 +316,7 @@ theorem information_reset_of_supported_localization (q : ℕ) (hq : 1 ≤ q)
     ext x y
     rfl
   have hV : ‖V‖ ≤ 1 :=
-    (Matrix.l2_opNorm_reindex_equiv φ _).trans_le ((ManyBody.norm_place_le W).trans hW)
+    (Matrix.l2_opNorm_reindex φ φ _).trans_le ((ManyBody.norm_place_le W).trans hW)
   let η := Real.toNNReal (A * B)
   let M₀V := GaussianFilter.gaussianIntertwinerTruncated η (T₀ * B) (FV * KV * FVᴴ) KV
     (ManyBody.place (Q.disjSum Q) W)
@@ -353,7 +353,7 @@ theorem information_reset_of_supported_localization (q : ℕ) (hq : 1 ≤ q)
     have h : MV - M₀V = Matrix.reindex φ.symm φ.symm (M - M₀) := by
       ext i j
       simp [MV, hM₀]
-    rw [h, Matrix.l2_opNorm_reindex_equiv]
+    rw [h, Matrix.l2_opNorm_reindex]
     exact hMclose
   have hΨ : ‖Ψ‖ = 1 := by
     rw [ManyBody.norm_sumSitesProduct, hΩ, mul_one]
@@ -392,7 +392,6 @@ theorem information_reset_of_supported_localization (q : ℕ) (hq : 1 ≤ q)
       exact hc.trans hsq
     rw [Real.log_mul (Real.exp_pos 1).ne' (by positivity), Real.log_exp, Real.log_pow]
     exact add_le_add (le_refl (1 : ℝ)) (mul_le_mul_of_nonneg_right hcard hlogq)
-
 
 /-- Contiguous-chain information reset from the original full-system gap.
 Source: TNLean note, Lemma `lem:reset`, `part2a_mps_information.tex`, lines 319–435. -/
