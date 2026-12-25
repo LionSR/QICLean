@@ -1302,13 +1302,13 @@ $N$ in asymptotic phase equivalence.
               $(K+1)$-block $\mathrm{QCcc}$ protocol of per-block depth at most $2mT$ on the port
               ring with environments on $D_N$ and port dimension bound $d$. The block
               count $K+1$ is independent of $N$.
-        \item For $d\ge2$ and families of states on $N$ physical $d$-level qudits, every
-              fixed-order bounded adaptive asymptotic conversion with uniform bound $B$ lifts to
-              asymptotic $\mathrm{QCcc}$ conversion on the port ring with $2\lceil\log_d B\rceil+1$
-              wires per site, environments on $D_N$, and port dimension $d$; mutual fixed-order
-              bounded adaptive phase equivalence with directional bounds $B_1,B_2$ lifts to
-              $\mathrm{QCcc}$ phase equivalence on the common port ring with
-              $2\lceil\log_d\max(B_1,B_2)\rceil+1$ wires per site~\cite{Piroli2021LOCC}.
+        \item Let $d\ge2$ and consider families of states on $N$ physical $d$-level qudits. For every
+              fixed-order bounded adaptive asymptotic conversion there is $m\ge1$, independent of
+              $N$, such that it lifts to an asymptotic $\mathrm{QCcc}$ conversion on the port ring
+              with $2m+1$ wires per site, environments on $D_N$, and port dimension $d$. For
+              every fixed-order bounded adaptive phase equivalence there is one such $m$ for which
+              it lifts to a $\mathrm{QCcc}$ phase equivalence on the port ring with $2m+1$ wires per
+              site~\cite{Piroli2021LOCC}.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
@@ -1333,8 +1333,11 @@ $N$ in asymptotic phase equivalence.
     Lemma~\ref{lem:qccc_normal_form_and_teleport}(2), and prepend the depth-$2mT_1$ unitary dilation
     of its circuit to the block of~(1) by Lemma~\ref{lem:qccc_normal_form_and_teleport}(1). For~(3),
     compose the $K$ blocks and one more for the final circuit; the input is decoded at depth $0$
-    inside the first block and the output is coded in the last. For~(4), take
-    $m=\lceil\log_d B\rceil$, or $m=\lceil\log_d\max(B_1,B_2)\rceil$ for both directions. The code of
+    inside the first block and the output is coded in the last. For~(4), let
+    $B$ be the dimension bound of the conversion and take $m=\lceil\log_d B\rceil$; for a phase
+    equivalence with the bounds $B_1$ and $B_2$ in the two directions, take
+    $m=\lceil\log_d\max(B_1,B_2)\rceil$. Since the local dimension $d\ge2$ is at most these bounds,
+    $m\ge1$. The code of
     the sites is an isometry, so it keeps the trace-norm error, and the depth is multiplied by the
     constant $2m$.
 \end{proof}
