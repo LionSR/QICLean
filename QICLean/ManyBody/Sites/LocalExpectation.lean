@@ -16,7 +16,8 @@ The dynamics of a finite system is localized with a family of contractions `E_D`
 region `D`, which map the observables onto those of `D`. The only quantitative input is the error
 bound `‖B - E_D(B)‖ ≤ ∑_{y ∉ D} ε y`, valid when `B` commutes up to `ε y` with the unitaries of
 the field algebra of every single site `y ∉ D`. For a system of sites with finite basis types `E_D`
-is the normalized partial trace `ManyBody.regionExpectation`.
+is the normalized partial trace `ManyBody.regionExpectation`. For lattice fermions it is
+`ManyBody.fermionExpectation`, in `QICLean.ManyBody.Sites.FermionExpectation`.
 
 For lattice fermions the unitaries have to be taken from the full algebra of the site and not from
 its even part: an operator that commutes with the even operators outside `D` may still contain the

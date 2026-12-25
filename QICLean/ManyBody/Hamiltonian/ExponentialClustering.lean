@@ -19,7 +19,10 @@ import QICLean.ManyBody.Hamiltonian.NegativeFrequency
 The correlation of two observables in the unique ground state of a Hamiltonian with a spectral gap
 decreases exponentially with the distance of their supports. The constants depend on the gap and on
 the local constants of the interaction only. For several low-energy states below a gap the same
-holds for the part of the correlation which passes through the energies above the gap.
+holds for the part of the correlation which passes through the energies above the gap. The
+interaction may be given on any observable net (`ManyBody.IsObservableNet`); the first observable
+belongs to the net and the second to its field operators. For spin systems both are the supported
+operators.
 
 ## Main results
 

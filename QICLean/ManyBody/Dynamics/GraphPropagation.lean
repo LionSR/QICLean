@@ -70,6 +70,11 @@ arbitrary system of sites in place of a family of terms on `ι → Fin q`; the s
 `T`, are regions `Finset V`; the time-reversed family is `-Φ`; the region closed under the
 interaction in the exact-vanishing argument is a `Finset`.
 
+The results hold for every observable net `𝓡` with field operators `𝓕`,
+`ManyBody.IsObservableNet 𝓡 𝓕`: "supported on `S`" means `A ∈ 𝓡 S` for the evolved operator and
+`B ∈ 𝓕 S` for the other one. An `Interaction X T` on a system of sites is the case
+`𝓡 = 𝓕 = supportedOperators X`.
+
 ## Main results
 
 * `ManyBody.norm_heisenberg_commutator_le_graphDistance`: the explicit

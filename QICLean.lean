@@ -1840,6 +1840,7 @@ public import QICLean.ManyBody.Sites.Dyadic.DyadicRefinement
 public import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 public import QICLean.ManyBody.Sites.Dyadic.MixedDyadicSquares
 public import QICLean.ManyBody.Sites.EndFactorization
+public import QICLean.ManyBody.Sites.FermionExpectation
 public import QICLean.ManyBody.Sites.FermionNet
 public import QICLean.ManyBody.Sites.GraphBall
 public import QICLean.ManyBody.Sites.GraphBoundary
@@ -1872,6 +1873,7 @@ public import QICLean.ManyBody.Sites.Lattice.SupportColouring
 public import QICLean.ManyBody.Sites.Lattice.SupportCounting
 public import QICLean.ManyBody.Sites.Lattice.TorusBox
 public import QICLean.ManyBody.Sites.Lattice.TorusConnection
+public import QICLean.ManyBody.Sites.LocalExpectation
 public import QICLean.ManyBody.Sites.LocalNet
 public import QICLean.ManyBody.Sites.NearbyUnitary
 public import QICLean.ManyBody.Sites.OneMagnon

@@ -24,9 +24,9 @@ import QICLean.Analysis.Exponential.MatrixFilter
 /-!
 # The local commutator recursion
 
-Let `Φ` be an interaction on a system of sites `X`, with terms `hⱼ` supported on the regions
-`Tⱼ`, and let `H = ∑ⱼ hⱼ` be its Hamiltonian. For a fixed operator `B`, the norm of the
-commutator map `A ↦ [τ_t(A), B]`, restricted to operators `A` supported on a region `S`,
+Let `Φ` be an interaction on a net `𝓡` of local algebras, with terms `hⱼ` in the algebras of the
+regions `Tⱼ`, and let `H = ∑ⱼ hⱼ` be its Hamiltonian. For a fixed operator `B`, the norm of the
+commutator map `A ↦ [τ_t(A), B]`, restricted to operators `A` in the algebra of a region `S`,
 obeys a Volterra inequality whose coefficients are the norms of the terms meeting `S`. No
 positivity, spectral-gap or ground-energy hypothesis is used, the terms are indexed by an
 arbitrary finite type, and no constant depends on the Hilbert-space dimension.
@@ -42,6 +42,10 @@ is deduced from the estimate for a general unitary evolution; the statements abo
 interaction `Φ : Interaction X T` with supports `T : κ → Finset V` on an arbitrary system of
 sites, in place of a family `h : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ` with supports
 `T : κ → Set ι`, and use `ManyBody.supportedOperators` and `ManyBody.heisenbergEvolution`.
+
+The net is any family of `*`-subalgebras of a matrix algebra with `ManyBody.IsLocalNet`. Where `B`
+is localized as well, it belongs to a second family `𝓕`, `ManyBody.IsObservableNet 𝓡 𝓕`. For a
+system of sites `X` both are `ManyBody.supportedOperators X`, and `Φ : Interaction X T`.
 
 ## Main definitions
 
@@ -164,7 +168,7 @@ variable {V n : Type*} [Fintype n] [DecidableEq n]
   {𝓡 𝓕 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)}
 
 /-- The norm of the Heisenberg commutator map `A ↦ [τ_t(A), B]`, with
-`τ_t(A) = e^{itH} A e^{-itH}`, restricted to operators supported on the region `S`. This is
+`τ_t(A) = e^{itH} A e^{-itH}`, restricted to the operators of `𝓡 S`. This is
 the finite-volume quantity of Hastings–Koma, arXiv:math-ph/0507008, Appendix A, (A.13), and
 the function `F(X, t)` in the proof of OpenAI, *A two-dimensional area law from a global
 spectral gap*, Lemma 4.1 (`03-quasilocal.tex`, lines 70–74). -/

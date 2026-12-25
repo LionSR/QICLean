@@ -23,7 +23,9 @@ If the Heisenberg evolution of `A` is approximated by its region expectation ont
 generator of the spectral flow is the case `f = W` with `β = p / (p + 1)`. For an interaction of
 bounded range on a graph with spheres of polynomial size, the Lieb–Robinson bound supplies the
 hypothesis with `D` the neighbourhood of radius `l` of the support of `A` and `m = l / 2`. The
-constants depend on the parameters of the interaction and not on the number of sites.
+constants depend on the parameters of the interaction and not on the number of sites. This last
+statement holds for every observable net with localizing expectations
+(`ManyBody.IsLocalExpectation`), of which the region expectations of a spin system are a case.
 
 The statement for the average against the even kernel is
 `SpectralFilter.norm_filterIntegral_sub_map_le_filterLocalityConst_mul`.

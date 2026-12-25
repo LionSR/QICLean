@@ -55,6 +55,10 @@ arbitrary system of sites in place of a family of terms on `ι → Fin q`; the r
 `ManyBody.regionExpectation` in place of `siteExpectation q`, so the hypothesis `[NeZero q]`
 is gone; the graph ball is in `QICLean.ManyBody.Sites.GraphBall`.
 
+The estimates hold for every observable net with localizing expectations `E`,
+`ManyBody.IsLocalExpectation`. For a system of sites `E` is `ManyBody.regionExpectation`; the
+statements on the chain and for sums of perturbations are formulated for that case.
+
 ## Main results
 
 * `ManyBody.sum_pow_mul_exp_neg_le`: the polynomial-times-exponential tail

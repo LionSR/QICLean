@@ -72,8 +72,12 @@ in ground states and in low-energy patches, and the locality of the generator of
 all for interactions of bounded range. For lattice fermions $\mathcal A(D)$ is the even part of the
 algebra $\mathcal F(D)$ of the modes of $D$. The localization also uses maps onto the algebras of
 the regions with the error bound described below (\leanid{ManyBody.IsLocalExpectation} in
-\doclink{QICLean/ManyBody/Sites/LocalExpectation}). They are constructed for spin systems; for
-lattice fermions the construction below is not yet formalized.
+\doclink{QICLean/ManyBody/Sites/LocalExpectation}). For spin systems they are the normalized
+partial traces, and for lattice fermions they are constructed as described below
+(\leanid{ManyBody.isLocalExpectation_fermionExpectation} in
+\doclink{QICLean/ManyBody/Sites/FermionExpectation}). So these locality estimates hold for lattice
+fermions with even interactions of bounded range. The index theorems built on them are not yet
+restated for a net.
 
 For spin systems, the index theorem \texttt{thm:Index}, Corollary \texttt{cor: top order}, the
 additivity of the index and the fractional Lieb--Schultz--Mattis theorem (Corollary
@@ -91,7 +95,7 @@ section on unitary operators connected to the identity.
 The commutator recursion of the Lieb--Robinson bound uses only the locality
 (\ref{eq:bbdf_locality}) and norms. The step that localizes an operator onto a region $D$ uses the
 expectation onto $D$, the normalized partial trace, which has no counterpart in the even algebras
-of lattice fermions as a tensor factor. A replacement is the average of the conjugations by all
+of lattice fermions as a tensor factor. The replacement is the average of the conjugations by all
 Majorana monomials of the modes outside $D$, odd ones included. An even element of the algebra of
 $D$ commutes with every such monomial, so it is fixed. Averaging over the even monomials alone is
 not enough: the parity $P_{D^c}$ of the complement is even and commutes with the whole algebra of

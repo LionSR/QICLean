@@ -36,7 +36,9 @@ constructions.
   `‖B - E D B‖` is at most the sum over `y ∉ D` of bounds for the commutators of `B` with the
   unitaries of `field {y}`.
 - **Instances:** For a system of sites with finite basis types both families are
-  `ManyBody.supportedOperators` and `E` is `ManyBody.regionExpectation`. The Lieb–Robinson bounds,
+  `ManyBody.supportedOperators` and `E` is `ManyBody.regionExpectation`. For lattice fermions
+  `region` is `ManyBody.siteEvenAlgebra`, `field` is `ManyBody.siteFermionAlgebra` and `E` is
+  `ManyBody.fermionExpectation`. The Lieb–Robinson bounds,
   the localization of the dynamics, exponential clustering and the locality of the spectral-flow
   generator are stated for the two predicates, so the statements for spin systems are cases of
   them.
