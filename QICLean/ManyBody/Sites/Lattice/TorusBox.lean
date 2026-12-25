@@ -53,8 +53,6 @@ theorem IsNear.add {r s : ℕ} {a b : ZMod L} (ha : IsNear r a) (hb : IsNear s b
 theorem isNear_neg {r : ℕ} {a : ZMod L} : IsNear r (-a) ↔ IsNear r a := by
   rw [IsNear, IsNear, ZMod.natAbs_valMinAbs_neg]
 
-@[simp] theorem isNear_zero (r : ℕ) : IsNear r (0 : ZMod L) := by simp [IsNear]
-
 theorem isNear_intCast {r : ℕ} {m : ℤ} (h : m.natAbs ≤ r) : IsNear r (m : ZMod L) := by
   obtain rfl | hL := Nat.eq_zero_or_pos L
   · exact h
