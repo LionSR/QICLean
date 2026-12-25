@@ -8,7 +8,7 @@ Nachtergaele and Sims~\cite{BachmannMichalakisNachtergaeleSims2012} for interact
 bounded range, and then the stability theorem of Michalakis and
 Zwolak~\cite{Michalakis2013Stability}: the gap of a frustration-free Hamiltonian with
 local topological quantum order and local gaps persists under small perturbations whose
-range has a stretched-exponential tail.
+terms decay faster than every power of their radius.
 
 The site spaces are arbitrary finite-dimensional spaces, and no constant depends on their
 dimension. $\mathcal G$ is a finite graph with sites $V$, $N_l(S)$ is the neighbourhood of
@@ -81,21 +81,28 @@ filtered operator of Definition~\ref{def:filter_integral}.
         ManyBody.graphNeighborhood_eq_of_card_le,
         ManyBody.regionExpectation_graphNeighborhood_eq_self,
         ManyBody.isHermitian_regionShell, ManyBody.continuous_regionShell,
-        ManyBody.norm_regionShell_le, ManyBody.commute_regionShell}
+        ManyBody.norm_regionShell_le, ManyBody.norm_regionShell_le_of_antitone,
+        ManyBody.commute_regionShell}
     \leanok
     \uses{def:region_shell}
     The shell $\sigma_l(A)$ is supported on $N_l(S)$, is Hermitian if $A$ is, commutes with every
-    product of on-site unitaries that commutes with $A$, and depends continuously on $A$. Let $c>0$ and $0<\alpha\le1$. If
-    $\lVert A-E_{N_l(S)}(A)\rVert\le Ke^{-cl^\alpha}$ for all $l$, then
-    $\sum_{l\le\lvert V\rvert}\sigma_l(A)=A$, and if also $\lVert A\rVert\le a$, then
-    $\lVert\sigma_l(A)\rVert\le(a+2Ke^c)e^{-cl^\alpha}$.
+    product of on-site unitaries that commutes with $A$, and depends continuously on $A$. If
+    $\lVert A-E_{N_l(S)}(A)\rVert$ is at most $E(l)$ for all $l$, with $E(l)\to0$, then
+    $\sum_{l\le\lvert V\rvert}\sigma_l(A)=A$. Let $\lVert A\rVert\le a$.
+    \begin{enumerate}
+        \item If the errors are at most $Ke^{-cl^\alpha}$ with $c\ge0$ and $0<\alpha\le1$, then
+              $\lVert\sigma_l(A)\rVert\le(a+2Ke^c)e^{-cl^\alpha}$.
+        \item If the errors are at most $aE(l)$ with $E$ nonincreasing and $E(0)\ge1$, then
+              $\lVert\sigma_l(A)\rVert\le2aE(\max(l-1,0))$.
+    \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
     The region expectation is covariant under products of on-site unitaries, which gives the
     commutation. The sum telescopes to $E_{N_l(S)}(A)$ with $l=\lvert V\rvert$. A shortest path has fewer
     than $\lvert V\rvert$ edges, so $N_l(S)$ is the same set for all $l\ge\lvert V\rvert$, and
-    the hypothesis for $l\to\infty$ gives $A=E_{N_l(S)}(A)$. The bound follows from
-    $l^\alpha\le(l-1)^\alpha+1$ for $l\ge1$.
+    the hypothesis for $l\to\infty$ gives $A=E_{N_l(S)}(A)$. For $l\ge1$ the shell $\sigma_l(A)$ is
+    the difference of the errors at the radii $l-1$ and $l$, which gives the second bound, and
+    with $l^\alpha\le(l-1)^\alpha+1$ the first.
 \end{proof}
 
 \begin{theorem}[The generator as an interaction]
@@ -231,66 +238,63 @@ $P(s)$ is a continuous family of spectral patches of $H(s)$ with separation $\de
     \label{lem:ball_shell}
     \lean{ManyBody.graphNeighborhood_graphBall_subset,
         ManyBody.ballShell_mem_supportedOperators, ManyBody.isHermitian_ballShell,
-        ManyBody.continuousOn_ballShell, ManyBody.sum_ballShell, ManyBody.norm_ballShell_le,
-        ManyBody.exists_norm_ballShell_le}
+        ManyBody.continuousOn_ballShell, ManyBody.sum_ballShell, ManyBody.norm_ballShell_le}
     \leanok
     \uses{def:ball_shell}
     The operator $Z_u(q)$ is supported on $b_u(q)$, is Hermitian if all $Y_r$ are, and is
     continuous in a parameter if all $Y_r$ are. Let $Y_r=0$ for $r\ge N$.
     \begin{enumerate}
-        \item If $\lVert Y_r-E_{N_l(b_u(r))}(Y_r)\rVert\le K_re^{-cl^\alpha}$ with
-              $c,\alpha>0$, then
+        \item If $\lVert Y_r-E_{N_l(b_u(r))}(Y_r)\rVert\le K_rE(l)$ with $E(l)\to0$, then
               $\sum_{q<N+\lvert V\rvert}Z_u(q)=\sum_{r<N}Y_r$.
-        \item Let $0<\alpha'\le\alpha\le1$, $c_f,c>0$, $a,K\ge0$ and $n\in\N$. There are
-              $C,c'>0$ such that, for every $f\ge0$ with
-              $f(r)\le C_fe^{-c_fr^\alpha}$ and every $J\ge0$, the bounds
-              $\lVert Y_r\rVert\le Jf(r)a$ and
-              $\lVert Y_r-E_{N_l(b_u(r))}(Y_r)\rVert\le Jf(r)(r+1)^nKe^{-cl^{\alpha'}}$ imply
-              $\lVert Z_u(q)\rVert\le J\,Ce^{-c'q^{\alpha'}}$.
+        \item Let $D,E:\N\to[0,\infty)$ be nonincreasing with $E(0)\ge1$ and let $K\ge0$. If
+              $\lVert Y_r\rVert\le KD(r)$ and
+              $\lVert Y_r-E_{N_l(b_u(r))}(Y_r)\rVert\le KD(r)E(l)$ for all $r$ and $l$, then
+              \begin{align}
+                  \lVert Z_u(q)\rVert\le2K(q+1)\bigl(E(0)D(\lfloor q/2\rfloor)
+                  +D(0)E(\lfloor q/2\rfloor)\bigr).\notag
+              \end{align}
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:region_shell}
     The ball $b_u(r+l)$ contains $N_l(b_u(r))$. The first part rearranges a finite double sum
-    and uses Lemma~\ref{lem:region_shell} for every $r$. For the second, absorb $(r+1)^n$ in
-    half of the exponent of $f$. By Lemma~\ref{lem:region_shell} the term with $r+l=q$ is at
-    most a constant times $Je^{-c_3(r^{\alpha'}+l^{\alpha'})}\le Je^{-c_3q^{\alpha'}}$ with
-    $c_3=\min(c,c_f/2)$, and the number $q+1$ of terms is absorbed in half of this
-    exponent.
+    and uses Lemma~\ref{lem:region_shell} for every $r$. For the second, let $r+l=q$. By
+    Lemma~\ref{lem:region_shell} the shell $\sigma_l^{(r)}(Y_r)$ has norm at most
+    $2KD(r)E(\max(l-1,0))$. If $r\ge\lfloor q/2\rfloor$, then
+    $D(r)\le D(\lfloor q/2\rfloor)$, and otherwise $l-1\ge\lfloor q/2\rfloor$. There are $q+1$
+    terms.
 \end{proof}
 
 \begin{lemma}[Conjugation by a quasi-local unitary]
     \label{lem:quasilocal_conjugation}
-    \lean{ManyBody.exists_norm_conj_sub_regionExpectation_graphBall_le}
+    \lean{ManyBody.norm_conj_sub_regionExpectation_graphBall_le}
     \leanok
     \uses{def:sites_region_expectation, def:dynamics_graph_neighborhood}
-    Let $C\ge0$, $c>0$ and $0<\alpha\le1$, and let the spheres of radius $d$ in $\mathcal G$
-    have at most $\mathcal K(d+1)^k$ sites. There are $C',c'>0$, depending on these numbers
-    only, with the following property. Let $U$ be a unitary with
+    Let the spheres of radius $d$ in $\mathcal G$ have at most $\mathcal K(d+1)^k$ sites, let
+    $F:\N\to[0,\infty)$, and let $U$ be a unitary with
     \begin{align}
         \lVert U^\dagger AU-E_{N_l(S)}(U^\dagger AU)\rVert
-         & \le\lVert A\rVert\,\lvert S\rvert\,Ce^{-cl^\alpha}\notag
+         & \le\lVert A\rVert\,\lvert S\rvert\,F(l)\notag
     \end{align}
     for all $S$, all $A$ supported on $S$ and all $l$. Let $Y$ be an operator with
     $\lVert Y\rVert\le a$ and
-    $\lVert Y-E_{N_l(b_u(r))}(Y)\rVert\le Ke^{-cl^\alpha}$ for all $l$. Then
+    $\lVert Y-E_{N_l(b_u(r))}(Y)\rVert\le E(l)$ for all $l$. Then, with $m=\lfloor l/2\rfloor$,
     \begin{align}
         \lVert U^\dagger YU-E_{N_l(b_u(r))}(U^\dagger YU)\rVert
-         & \le\bigl(a(r+1)^{k+1}+K\bigr)C'e^{-c'l^\alpha}.\notag
+         & \le2\bigl(a\lvert\mathcal K\rvert(r+1)^{k+1}(m+1)^{k+1}F(m)+E(m)\bigr).\notag
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Let $m=\lfloor l/2\rfloor$ and $Y_0=E_{N_m(b_u(r))}(Y)$. The operator $U^\dagger YU$
-    differs from $U^\dagger Y_0U$ by at most $Ke^{-cm^\alpha}$ in norm. The latter is
+    Let $Y_0=E_{N_m(b_u(r))}(Y)$. The operator $U^\dagger YU$
+    differs from $U^\dagger Y_0U$ by at most $E(m)$ in norm. The latter is
     localized on $N_m(N_m(b_u(r)))\subseteq N_l(b_u(r))$ up to
-    $a\lvert N_m(b_u(r))\rvert Ce^{-cm^\alpha}$, and
+    $a\lvert N_m(b_u(r))\rvert F(m)$, and
     $\lvert N_m(b_u(r))\rvert\le\lvert\mathcal K\rvert(r+1)^{k+1}(m+1)^{k+1}$. For $B$
-    supported on a region $S'$, $\lVert Z-E_{S'}(Z)\rVert\le2\lVert Z-B\rVert$. Finally,
-    $l^\alpha\le1+2m^\alpha$.
+    supported on a region $S'$, $\lVert Z-E_{S'}(Z)\rVert\le2\lVert Z-B\rVert$.
 \end{proof}
 
-\section{The transformation of a perturbed Hamiltonian}
-\label{sec:quasilocal_flow_perturbation}
+\section{Perturbations of rapid decay}
+\label{sec:quasilocal_flow_rapid}
 
 A perturbation on balls is a family of Hermitian operators $V_{u,r}$ supported on
 $b_u(r)$, $u\in V$, $r<N$. It has strength $J$ and profile $f$ if
@@ -314,6 +318,122 @@ $\lVert V_{u,r}\rVert\le Jf(r)$.
     for the supports of $\Phi$, with neighbourhoods of radius $0$, and one for balls.
 \end{proof}
 
+For terms that decay faster than every power of the radius, but not like a stretched exponential,
+the propagation bound with a power of the distance has the error $e^{v\lvert t\rvert}l^{-n}$. It is small
+only for $|t|$ of the order of $\log l$. The averages of the spectral flow need times of the order
+of a power of $l$. The terms of radius greater than $\sqrt l$ are therefore treated separately.
+
+\begin{lemma}[One bound for all powers]
+    \label{lem:rapid_decay_envelope}
+    \lean{ManyBody.exists_hasRapidDecay_envelope, ManyBody.HasRapidDecay.comp_sqrt}
+    \leanok
+    \uses{def:gap_stability_rapid_decay}
+    For real numbers $C_0,C_1,\dots$ there is a function $F\ge0$ of rapid decay such that, for
+    $r\in\N$, $a\ge0$ and $x\in\R$, the bounds $x\le aC_n(r+1)^{-n}$ for all $n$ imply
+    $x\le aF(r)$. If $f$ decays rapidly, so does $r\mapsto f(\lfloor\sqrt r\rfloor)$.
+\end{lemma}
+\begin{proof}\leanok
+    Take $F(r)=\inf_n|C_n|(r+1)^{-n}$. For the second claim use
+    $(\lfloor\sqrt r\rfloor+1)^2\ge r+1$.
+\end{proof}
+
+\begin{theorem}[Terms on balls of rapid decay]
+    \label{thm:rapid_decay_bound_balls}
+    \lean{ManyBody.hasDecayBound_graphBall_of_le,
+        ManyBody.exists_hasDecayBound_graphBall_pow,
+        ManyBody.exists_hasDecayBound_graphBall_truncated,
+        ManyBody.exists_sum_graphBall_tail_le}
+    \leanok
+    \uses{def:decay_bound, def:stretched_decay_function, def:dynamics_graph_ball,
+        def:gap_stability_rapid_decay}
+    Let $f\ge0$ decay rapidly and let $\mathcal K$, $k$ and $n\in\N$ be given. There are $b\ge0$ and a
+    function $\varepsilon\ge0$ of rapid decay with the following property on every finite graph
+    whose spheres have at most $\mathcal K(r+1)^k$ sites. Let $\beta_{x,r}\le f(r)$, $r<M$, be weights of
+    the balls $b_x(r)$.
+    \begin{enumerate}
+        \item The balls have the $F_{0,1,n}$-decay bound $b$.
+        \item For every $\rho\in\N$, the balls of radius at most $\rho$ have the
+              $F_{1/(\rho+1),1,n}$-decay bound $b$. The number $b$ does not depend on $\rho$.
+        \item For every $\rho\in\N$, the weights of the balls of radius greater than $\rho$ that
+              contain a site sum to at most $\varepsilon(\rho)$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:stretched_decay_tail, lem:gap_stability_rapid_decay_operations}
+    Two sites of a ball of radius $r$ have distance $d\le2r$, and a site lies in at most
+    $\lvert\mathcal K\rvert(r+1)^{k+1}$ balls of radius $r$. Since $(r+1)^{k+3+n}f(r)$ is bounded,
+    $f(r)\le B(r+1)^{-(k+3)}(d+1)^{-n}$, and the sum over $r$ converges. For
+    $r\le\rho$ one has $e^{-d/(\rho+1)}\ge e^{-2}$, so the exponential factor costs only the
+    constant $e^2$. The third part is a tail sum of $(r+1)^{k+1}f(r)$.
+\end{proof}
+
+\begin{theorem}[Removing terms from an interaction]
+    \label{thm:removed_terms}
+    \lean{ManyBody.norm_heisenbergEvolution_sub_restrict_le}
+    \leanok
+    \uses{def:decay_function, def:decay_bound, def:dynamics_heisenberg}
+    Let $\Phi$ be a Hermitian interaction with Hamiltonian $H$, and let $H'$ be the Hamiltonian of
+    a part $\Phi'$ of its terms. Suppose that $\Phi'$ has an $F$-decay bound $b\ge0$ for a decay
+    function $F$ with convolution constant $C>0$, and that at every site the norms of the removed
+    terms sum to at most $\varepsilon$. For $A$ supported on $S\subseteq D$ and $t\in\R$,
+    \begin{align}
+        \lVert\tau^H_t(A)-\tau^{H'}_t(A)\rVert\le2\lVert A\rVert\,\varepsilon\,|t|
+        \Bigl(|D|+\frac{e^{2bC|t|}-1}{C}\sum_{x\in S}\sum_{y\notin D}F(d(x,y))\Bigr). \notag
+    \end{align}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_propagation}
+    By Duhamel's formula the difference is at most $|t|$ times the supremum over $|s|\le|t|$ of
+    $\sum_i\lVert[\tau^{H'}_s(A),h_i]\rVert$, summed over the removed terms. If $T_i$ meets $D$,
+    the commutator is at most $2\lVert A\rVert\lVert h_i\rVert$. Otherwise
+    Theorem~\ref{thm:decaying_propagation} bounds it by a sum over $y\in T_i$. Exchange the sums
+    over the terms and over the sites.
+\end{proof}
+
+\begin{theorem}[Locality of the generator for a perturbation of rapid decay]
+    \label{thm:rapid_generator_locality}
+    \lean{ManyBody.exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay,
+        ManyBody.exists_norm_spectralFlowGenerator_sub_le_of_hasRapidDecay,
+        ManyBody.IsUniformlyLocal.hasDecayBound}
+    \leanok
+    \uses{def:spectral_flow_generator, def:gap_stability_uniformly_local,
+        def:gap_stability_rapid_decay, def:gap_stability_stretched_rate,
+        def:sites_region_expectation, def:dynamics_graph_neighborhood}
+    Let $\delta>0$, $p\ge1$ and $0<\alpha\le1$, and let $f\ge0$ decay rapidly. There is a function
+    $E\ge0$ of rapid decay, depending on these data and on $R,v_R,b_0,\mathcal K,k$ only, with the
+    following property. If $f$ has the stretched-exponential rate $\alpha$, then $E$ has the rate
+    $\alpha p/(p+1)$. Let $\Phi$ be uniformly local with the constants $R,v_R,b_0,\mathcal K,k$, let
+    $V_{u,r}$ be operators on the balls $b_u(r)$ of norm at most $f(r)$, all terms Hermitian, and
+    let $H$ be the sum of all terms. For $A$ supported on $S$ and $l\in\N$,
+    \begin{align}
+        \lVert B-E_{N_l(S)}(B)\rVert\le\lVert A\rVert(|S|+1)\,E(l) \notag
+    \end{align}
+    for $B=D(H,A)$ and for $B=\mathcal F_H(A)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:rapid_decay_bound_balls, thm:removed_terms, thm:decaying_generator_locality,
+        thm:decaying_localization_all_times, thm:spectral_flow_kernel_decay,
+        thm:spectral_kernel_decay, lem:kernel_locality, lem:rapid_decay_envelope,
+        lem:perturbed_decay_bound, lem:gap_stability_rapid_decay_operations}
+    If $f$ has the rate $\alpha$, use Lemma~\ref{lem:perturbed_decay_bound} and
+    Theorem~\ref{thm:decaying_generator_locality}. In general, let $\rho=\lfloor\sqrt l\rfloor$ and
+    let $H'$ be the sum of all terms except the $V_{u,r}$ with $r>\rho$. By
+    Theorem~\ref{thm:rapid_decay_bound_balls} the terms of $H'$ have an $F_{1/(\rho+1),1,k+2}$-decay
+    bound that does not depend on $\rho$, and by Theorem~\ref{thm:stretched_decay_function} neither
+    does the convolution constant. The velocity $v$ is therefore uniform in $\rho$. By
+    Theorem~\ref{thm:decaying_generator_locality} the average for $H'$ has an error
+    $C'e^{-c'(l/(\rho+1))^{p/(p+1)}}$, which decays rapidly in $l$.
+
+    The removed terms at a site sum to at most $\varepsilon(\rho)$. For $v|t|\le l/(\rho+1)$
+    Theorem~\ref{thm:removed_terms} with $D=N_l(S)$ bounds the difference of the two evolutions of
+    $A$ by a constant times $\lVert A\rVert|S|(l+1)^{k+1}\varepsilon(\rho)|t|$. For larger $|t|$ it
+    is at most $2\lVert A\rVert$. The kernel has finite first moment, and its tail beyond
+    $l/(v(\rho+1))$ decays rapidly in $l$.
+\end{proof}
+
+\section{The transformation of a perturbed Hamiltonian}
+\label{sec:quasilocal_flow_perturbation}
+
 \begin{theorem}[Locality of the flow of a perturbed Hamiltonian]
     \label{thm:perturbed_flow_locality}
     \lean{ManyBody.exists_norm_perturbedFlow_sub_regionExpectation_le}
@@ -321,28 +441,36 @@ $\lVert V_{u,r}\rVert\le Jf(r)$.
     \uses{def:spectral_flow_generator, def:gap_stability_uniformly_local,
         def:sites_region_expectation}
     \cite{Michalakis2013Stability}.
-    Let $c_f>0$, $0<\alpha\le1$ and $\alpha'=\alpha p/(p+1)$. There are $C,c>0$, depending on
-    these numbers, on $C_f$, $\delta$ and on $R,v_R,b_0,\mathcal K,k$, with the following property.
-    Let $\Phi$ and $(V_{u,r})$ be as in Lemma~\ref{lem:perturbed_decay_bound}, with Hermitian
-    terms and $f\ge0$, let $H_0$ be the Hamiltonian of $\Phi$ and $W=\sum_{u,r}V_{u,r}$, and let
+    Let $f\ge0$ decay rapidly. There is a function $E\ge0$ of rapid decay, depending on $f$, $p$,
+    $\delta$ and $R,v_R,b_0,\mathcal K,k$ only, with the following property. If $0<\alpha\le1$ is
+    given and $f$ has the stretched-exponential rate $\alpha$, one can take $E$ with the rate
+    $\alpha p/(p+1)$.
+    Let $\Phi$ be uniformly local with the constants $R,v_R,b_0,\mathcal K,k$ and $(V_{u,r})$ a
+    perturbation on balls of strength $J\le1$ and profile $f$, both with Hermitian
+    terms, let $H_0$ be the Hamiltonian of $\Phi$ and $W=\sum_{u,r}V_{u,r}$, and let
     $s_0\in[0,1]$. If $U(0)=1$ and $U'(s)=i\,D(H_0+ss_0W,s_0W)\,U(s)$ on $[0,1]$, then
     \begin{align}
         \lVert U(s)^\dagger AU(s)-E_{N_l(S)}(U(s)^\dagger AU(s))\rVert
-         & \le\lVert A\rVert\,\lvert S\rvert\,Ce^{-cl^{\alpha'}}\notag
+         & \le\lVert A\rVert\,\lvert S\rvert\,E(l)\notag
     \end{align}
     for $0\le s\le1$, $S\subseteq V$, $A$ supported on $S$ and $l\in\N$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:perturbed_decay_bound, thm:decaying_generator_locality, lem:ball_shell,
-        thm:decay_bound_neighborhoods, thm:decaying_localization}
-    Let $Y_{u,r}(s)=D(H_0+ss_0W,s_0V_{u,r})$. By Lemma~\ref{lem:perturbed_decay_bound},
-    Theorem~\ref{thm:decaying_generator_locality} applies to $H_0+ss_0W$. Since a ball of
-    radius $r$ has at most $\lvert\mathcal K\rvert(r+1)^{k+1}$ sites, $Y_{u,r}(s)$ is localized
-    on $N_l(b_u(r))$ up to a constant times $Jf(r)(r+1)^{k+1}e^{-cl^{\alpha'}}$. By
+    \uses{thm:rapid_generator_locality, lem:ball_shell, thm:decay_bound_neighborhoods,
+        thm:rapid_decay_bound_balls, thm:decaying_localization,
+        thm:decaying_localization_power, lem:rapid_decay_envelope,
+        lem:gap_stability_rapid_decay_operations}
+    Let $Y_{u,r}(s)=D(H_0+ss_0W,s_0V_{u,r})$. Since a ball of
+    radius $r$ has at most $\lvert\mathcal K\rvert(r+1)^{k+1}$ sites,
+    Theorem~\ref{thm:rapid_generator_locality} localizes $Y_{u,r}(s)$
+    on $N_l(b_u(r))$ up to $Jf(r)(r+1)^{k+1}E_1(l)$ with $E_1$ of rapid decay. By
     Lemma~\ref{lem:ball_shell} the generator is the Hamiltonian of an interaction on balls
-    whose terms on $b_u(q)$ have norm at most $JCe^{-c'q^{\alpha'}}$, uniformly in $s$. This
-    interaction has a decay bound proportional to $J\le1$, and
-    Theorem~\ref{thm:decaying_localization} gives the claim.
+    whose terms on $b_u(q)$ have norm at most $g(q)$, uniformly in $s$, with $g$ of rapid decay.
+    By Theorem~\ref{thm:rapid_decay_bound_balls} this interaction has a decay bound for every power
+    of the distance. The times are at most one, so Theorem~\ref{thm:decaying_localization_power}
+    gives an error $\lVert A\rVert\lvert S\rvert C_n(l+1)^{-n}$ for every $n$, and
+    Lemma~\ref{lem:rapid_decay_envelope} gives $E$. If $f$ has a stretched-exponential rate, so has
+    $g$, and Theorems~\ref{thm:decay_bound_neighborhoods} and~\ref{thm:decaying_localization} apply.
 \end{proof}
 
 \begin{theorem}[The transformation]
@@ -350,11 +478,12 @@ $\lVert V_{u,r}\rVert\le Jf(r)$.
     \lean{ManyBody.exists_quasilocal_transformation}
     \leanok
     \uses{def:spectral_patch, def:gap_stability_uniformly_local}
-    In the situation of Theorem~\ref{thm:perturbed_flow_locality} there are $C,c>0$,
-    depending on the same numbers, with the following property. Let $P(s)$,
+    In the situation of Theorem~\ref{thm:perturbed_flow_locality} there is a function $g\ge0$ of
+    rapid decay, depending on the same data, with the following property. If $f$ has the
+    stretched-exponential rate $\alpha$, one can take $g$ with the rate $\alpha p/(p+1)$. Let $P(s)$,
     $0\le s\le s_0$, be a continuous family of spectral patches of $H_0+sW$ with
     separation $\delta$. There are a unitary $U$, a number $N'\in\N$ and Hermitian operators
-    $Z_u(q)$ supported on $b_u(q)$ with $\lVert Z_u(q)\rVert\le J\,Ce^{-cq^{\alpha'}}$ such
+    $Z_u(q)$ supported on $b_u(q)$ with $\lVert Z_u(q)\rVert\le J\,g(q)$ such
     that $\sum_{q<N'}Z_u(q)$ commutes with $P(0)$ for every $u\in V$ and
     \begin{align}
         P(s_0)=UP(0)U^\dagger,\quad
@@ -363,8 +492,8 @@ $\lVert V_{u,r}\rVert\le Jf(r)$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:spectral_flow, thm:spectral_flow_frame, thm:spectral_flow_frame_bound,
-        thm:perturbed_flow_locality, thm:decaying_generator_locality,
-        lem:perturbed_decay_bound, lem:quasilocal_conjugation, lem:ball_shell}
+        thm:perturbed_flow_locality, thm:rapid_generator_locality,
+        lem:quasilocal_conjugation, lem:ball_shell, lem:gap_stability_rapid_decay_operations}
     Let $U(s)$ be the spectral flow of the path $s\mapsto H_0+ss_0W$, $0\le s\le1$, and
     $U=U(1)$. By Theorem~\ref{thm:spectral_flow_frame},
     $U^\dagger(H_0+s_0W)U=H_0+\sum_{u,r}X_{u,r}$ with
@@ -374,9 +503,9 @@ $\lVert V_{u,r}\rVert\le Jf(r)$.
     and every $X_{u,r}$ commutes with $P(0)$. By
     Theorem~\ref{thm:spectral_flow_frame_bound}, $\lVert X_{u,r}\rVert$ is at most
     $\lVert w\rVert_1Jf(r)$. The filtered operator is localized about $b_u(r)$ by
-    Theorem~\ref{thm:decaying_generator_locality}, so its conjugate by $U(s)$ is by
-    Lemma~\ref{lem:quasilocal_conjugation}, up to a constant times
-    $Jf(r)(r+1)^{k+1}e^{-cl^{\alpha'}}$ for every $s$, and so is the integral. The $Z_u(q)$
+    Theorem~\ref{thm:rapid_generator_locality}, so its conjugate by $U(s)$ is by
+    Lemma~\ref{lem:quasilocal_conjugation}, up to
+    $Jf(r)(r+1)^{k+1}E_2(l)$ for every $s$, with $E_2$ of rapid decay, and so is the integral. The $Z_u(q)$
     are the collected shells of the $X_{u,r}$, and Lemma~\ref{lem:ball_shell} applies.
 \end{proof}
 
@@ -390,11 +519,11 @@ $\lVert V_{u,r}\rVert\le Jf(r)$.
     \uses{def:gap_stability_uniformly_local, def:gap_stability_local_tqo,
         def:gap_stability_local_gap, def:gap_stability_rapid_decay,
         def:gap_stability_stretched_rate, def:hamiltonians_zero_space}
-    Let $R,v_R,k,m\in\N$, $b_0,\mathcal K\in\R$ and $\gamma,g_0>0$, let $\Delta$ decay rapidly and
-    let $0\le f(r)\le C_fe^{-c_fr^\alpha}$ with $c_f>0$ and $0<\alpha\le1$. Let
-    $0<\beta<\alpha$. There are $J_0>0$, $c_1\ge0$, a function $\varepsilon:\N\to\R$ of rapid
-    decay and $M_0\in\N$, depending on these data only, with the following property. If
-    $\Delta$ has the stretched-exponential rate $\beta$, so has $\varepsilon$.
+    Let $R,v_R,k,m\in\N$, $b_0,\mathcal K\in\R$ and $\gamma,g_0>0$, let $\Delta$ and
+    $f\ge0$ decay rapidly, and let $0<\beta<\alpha\le1$. There are $J_0>0$, $c_1\ge0$, a function $\varepsilon:\N\to\R$ of rapid
+    decay and $M_0\in\N$, depending on these data only, with the following property. If $f$
+    has the stretched-exponential rate $\alpha$ and $\Delta$ the rate $\beta$, then $\varepsilon$ has
+    the rate $\beta$.
 
     Let $\Phi$ be uniformly local with the constants $R,v_R,b_0,\mathcal K,k$ and terms
     $h_i\ge0$, with Hamiltonian $H_0$ and a nonzero common kernel of its terms, and let
@@ -419,8 +548,9 @@ $\lVert V_{u,r}\rVert\le Jf(r)$.
         lem:gap_stability_stretched_rate_operations}
     Choose $p\ge1$ with $\alpha p/(p+1)\ge\beta$. Theorem~\ref{thm:quasilocal_transformation} with
     this $p$ and $\delta=\gamma/2$ gives the transformation that
-    Theorem~\ref{thm:gap_stability_transformation} requires, with the profile
-    $Ce^{-cq^{\alpha p/(p+1)}}$, which has the rate $\beta$.
+    Theorem~\ref{thm:gap_stability_transformation} requires, with a
+    profile $g$ of rapid decay. If $f$ has the rate $\alpha$, then $g$ has the rate
+    $\alpha p/(p+1)$, hence also the rate $\beta$.
 \end{proof}
 
 \begin{theorem}[Stability of the gap of a frustration-free Hamiltonian]
@@ -431,8 +561,8 @@ $\lVert V_{u,r}\rVert\le Jf(r)$.
         def:gap_stability_local_gap, def:gap_stability_rapid_decay,
         def:hamiltonians_zero_space}
     \cite{Michalakis2013Stability}.
-    Let $R,v_R,k,m$, $b_0,\mathcal K,\gamma,g_0$, $\Delta$ and $f$ be as in
-    Theorem~\ref{thm:band_stability}. There are $J_0>0$, a function $\varepsilon:\N\to\R$ with
+    Let $R,v_R,k,m$, $b_0,\mathcal K,\gamma,g_0$ and the rapidly decaying $\Delta$ and $f\ge0$ be as
+    in Theorem~\ref{thm:band_stability}. There are $J_0>0$, a function $\varepsilon:\N\to\R$ with
     $\varepsilon(M)\to0$ and $M_0\in\N$, depending on these data only, such that for all $\Phi$,
     $M$ and $W$ as in that theorem there are an orthogonal projection $P$ commuting with $H_0+W$ and
     $e\in\R$ with
@@ -444,7 +574,7 @@ $\lVert V_{u,r}\rVert\le Jf(r)$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:band_stability, lem:gap_stability_rapid_decay_operations}
-    Apply Theorem~\ref{thm:band_stability} with $\beta=\alpha/2$.
+    Apply Theorem~\ref{thm:band_stability} with $\alpha=1$ and $\beta=\frac12$.
 \end{proof}
 
 \begin{lemma}[A patch with one state]
