@@ -11,6 +11,7 @@ import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
 import QICLean.Analysis.Exponential.DuhamelDerivative
+import QICLean.Analysis.Exponential.ExponentialSeries
 import QICLean.Entropy.Relative.LiebTraceExponential
 
 /-!
@@ -40,17 +41,6 @@ namespace ManyBody
 
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
 
-omit [Fintype α] [DecidableEq α] [Nonempty α] in
-private theorem isHermitian_segment {H V : Matrix α α ℂ} (hH : H.IsHermitian) (hV : V.IsHermitian)
-    (s : ℝ) : (H + s • V).IsHermitian :=
-  hH.add (hV.smul (IsSelfAdjoint.all s))
-
-omit [Nonempty α] in
-private theorem continuous_exp_matrix :
-    Continuous (NormedSpace.exp : Matrix α α ℂ → Matrix α α ℂ) :=
-  let _ : NormedAlgebra ℚ (Matrix α α ℂ) := NormedAlgebra.restrictScalars ℚ ℂ _
-  NormedSpace.exp_continuous
-
 private theorem trace_exp_re_pos {Y : Matrix α α ℂ} (hY : Y.IsHermitian) :
     0 < (NormedSpace.exp Y).trace.re :=
   (Complex.pos_iff.mp hY.posDef_exp.trace_pos).1
@@ -62,10 +52,10 @@ theorem continuous_generalizedCovariance_segment (β : ℝ) {H V : Matrix α α 
     Continuous fun x : ℝ × ℝ ↦
       generalizedCovariance (gibbsState β (H + x.2 • V)) x.1 A B := by
   have h : ∀ x : ℝ × ℝ, generalizedCovariance (gibbsState β (H + x.2 • V)) x.1 A B = _ :=
-    fun x ↦ generalizedCovariance_gibbsState_eq β 0 (isHermitian_segment hH hV x.2) rfl x.1 A B
+    fun x ↦ generalizedCovariance_gibbsState_eq β 0 (hH.add (hV.smul (.all x.2))) rfl x.1 A B
   simp_rw [h]
   have hE : ∀ f : ℝ × ℝ → Matrix α α ℂ, Continuous f →
-      Continuous fun x ↦ NormedSpace.exp (f x) := fun f hf ↦ continuous_exp_matrix.comp hf
+      Continuous fun x ↦ NormedSpace.exp (f x) := fun f hf ↦ Matrix.continuous_exp.comp hf
   have hY : Continuous fun x : ℝ × ℝ ↦ -β • (H + x.2 • V) + (0 : ℝ) • (1 : Matrix α α ℂ) := by
     fun_prop
   have h1 := hE _ hY
@@ -77,7 +67,7 @@ theorem continuous_generalizedCovariance_segment (β : ℝ) {H V : Matrix α α 
       ((continuous_const.mul h1).matrix_trace.mul (continuous_const.mul h1).matrix_trace))
     ((Complex.continuous_ofReal.comp (Complex.continuous_re.comp h1.matrix_trace)).pow 2)
     fun x ↦ pow_ne_zero 2 (Complex.ofReal_ne_zero.2 (trace_exp_re_pos ?_).ne')
-  exact ((isHermitian_segment hH hV x.2).smul (IsSelfAdjoint.all _)).add
+  exact ((hH.add (hV.smul (.all x.2))).smul (IsSelfAdjoint.all _)).add
     (Matrix.isHermitian_one.smul (IsSelfAdjoint.all _))
 
 /-- **The derivative of a thermal expectation value** along `H + s V`:
@@ -90,7 +80,7 @@ theorem hasDerivAt_trace_gibbsState_mul (β : ℝ) {H V : Matrix α α ℂ} (hH 
   set K : ℝ → Matrix α α ℂ := fun s ↦ -β • H + s • (-β • V) with hK
   have hKs : ∀ s, -β • (H + s • V) = K s := fun s ↦ by rw [hK, smul_add, smul_comm]
   have hKH : ∀ s, (K s).IsHermitian := fun s ↦ by
-    rw [← hKs]; exact (isHermitian_segment hH hV s).smul (IsSelfAdjoint.all (-β))
+    rw [← hKs]; exact (hH.add (hV.smul (.all s))).smul (IsSelfAdjoint.all (-β))
   have hZ : ∀ s, (NormedSpace.exp (K s)).trace ≠ 0 := fun s ↦ by
     rw [trace_exp_eq_ofReal_re (hKH s)]
     exact Complex.ofReal_ne_zero.2 (trace_exp_re_pos (hKH s)).ne'
@@ -101,8 +91,8 @@ theorem hasDerivAt_trace_gibbsState_mul (β : ℝ) {H V : Matrix α α ℂ} (hH 
   have hE := NormedSpace.hasDerivAt_exp_add_smul (-β • H) (-β • V) s
   have hcE : Continuous fun τ : ℝ ↦ NormedSpace.exp (τ • K s) * (-β • V) *
       NormedSpace.exp ((1 - τ) • K s) :=
-    ((continuous_exp_matrix.comp (by fun_prop)).mul continuous_const).mul
-      (continuous_exp_matrix.comp (by fun_prop))
+    ((Matrix.continuous_exp.comp (by fun_prop)).mul continuous_const).mul
+      (Matrix.continuous_exp.comp (by fun_prop))
   -- Trace functionals commute with the derivative and with the integral.
   have hL : ∀ M : Matrix α α ℂ, HasDerivAt (fun s ↦ (NormedSpace.exp (K s) * M).trace)
       (∫ τ in (0 : ℝ)..1, (NormedSpace.exp (τ • K s) * (-β • V) *
@@ -127,7 +117,7 @@ theorem hasDerivAt_trace_gibbsState_mul (β : ℝ) {H V : Matrix α α ℂ} (hH 
   rw [funext hρ]
   refine (h1.div h2 (hZ s)).congr_deriv ?_
   have hcov : ∀ τ : ℝ, generalizedCovariance (gibbsState β (H + s • V)) τ V A =
-      _ := fun τ ↦ generalizedCovariance_gibbsState_eq β 0 (isHermitian_segment hH hV s)
+      _ := fun τ ↦ generalizedCovariance_gibbsState_eq β 0 (hH.add (hV.smul (.all s)))
         (Y := K s) (by rw [hKs, zero_smul, add_zero]) τ V A
   have hint : ∀ τ : ℝ, -(β : ℂ) * generalizedCovariance (gibbsState β (H + s • V)) τ V A =
       (NormedSpace.exp (τ • K s) * (-β • V) * NormedSpace.exp ((1 - τ) • K s) * A).trace /
