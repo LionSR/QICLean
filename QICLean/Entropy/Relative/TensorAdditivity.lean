@@ -317,8 +317,8 @@ theorem ker_piKronecker_le {ρ σ : Matrix m m ℂ} (hρ : ρ.PosSemidef) (hσ :
         (fun y ↦ (piKronecker (fun _ : Fin (N + 1) ↦ σ)) (e p) y * v y)
         (fun _ ↦ rfl)]
       exact h
-    have hρv' := ker_kronecker_le hρ hσ (piKronecker_posSemidef _ fun _ ↦ hρ)
-      (piKronecker_posSemidef _ fun _ ↦ hσ) hsupp ih (v ∘ e) hv'
+    have hρv' := ker_kronecker_le hρ hσ (PosSemidef.piKronecker fun _ ↦ hρ)
+      (PosSemidef.piKronecker fun _ ↦ hσ) hsupp ih (v ∘ e) hv'
     rw [← hρ_sub] at hρv'
     funext x
     have h := congrFun hρv' (e.symm x)
@@ -384,10 +384,10 @@ theorem quantumRelativeEntropy_piKronecker_of_ker_le {ρ σ : Matrix m m ℂ}
     simp [h1]
   | succ N ih =>
     let e := Fin.consEquiv (fun _ : Fin (N + 1) ↦ m)
-    have hρN := piKronecker_posSemidef (fun _ : Fin N ↦ ρ) (fun _ ↦ hρ)
-    have hσN := piKronecker_posSemidef (fun _ : Fin N ↦ σ) (fun _ ↦ hσ)
-    have hρS := piKronecker_posSemidef (fun _ : Fin (N + 1) ↦ ρ) (fun _ ↦ hρ)
-    have hσS := piKronecker_posSemidef (fun _ : Fin (N + 1) ↦ σ) (fun _ ↦ hσ)
+    have hρN := PosSemidef.piKronecker fun _ : Fin N ↦ hρ
+    have hσN := PosSemidef.piKronecker fun _ : Fin N ↦ hσ
+    have hρS := PosSemidef.piKronecker fun _ : Fin (N + 1) ↦ hρ
+    have hσS := PosSemidef.piKronecker fun _ : Fin (N + 1) ↦ hσ
     have hre := quantumRelativeEntropy_submatrix_equiv hρS.isHermitian hσS.isHermitian e.symm
     simp only [Equiv.symm_symm] at hre
     rw [← hre, show (piKronecker (fun _ : Fin (N + 1) ↦ ρ)).submatrix e e =

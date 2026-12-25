@@ -233,7 +233,7 @@ theorem geomMeanDerivLeft_sandwich_log {A B : Matrix n n ℂ} (hA : A.PosDef) (h
   have hC : C.PosDef := hA.whiten hB
   set S := A ^ (1 / 2 : ℝ)
   have hS : S.PosDef := hA.rpow _
-  have hSs : star S = S := hA.star_rpow _
+  have hSs : star S = S := isHermitian_rpow _ _
   have hSA : S * 1 * S = A := by rw [Matrix.mul_one]; exact hA.rpow_half_mul_rpow_half
   have hSB : S * C * S = B := by
     have h1 : S * A ^ (-(1 / 2) : ℝ) = 1 := hA.rpow_mul_rpow_neg _
@@ -247,7 +247,7 @@ theorem geomMeanDerivLeft_sandwich_log {A B : Matrix n n ℂ} (hA : A.PosDef) (h
     ((hC.hasDerivAt_rpow_exponent 0).const_mul _).mul_const _
   have hX0 : X 0 = A := by simp only [X, hC.rpow_zero]; exact hSA
   have hXh : ∀ δ, (X δ).IsHermitian := fun δ => by
-    simp only [X, IsHermitian, conjTranspose_mul, (hC.rpow_isHermitian δ).eq]
+    simp only [X, IsHermitian, conjTranspose_mul, (isHermitian_rpow _ δ).eq]
     rw [show Sᴴ = S from hSs, Matrix.mul_assoc]
   have h1 := hasDerivAt_geomMean_of_hasDerivAt hp hX (hasDerivAt_const (0 : ℝ) B) hXh
     (fun _ => hB.isHermitian) (hX0 ▸ hA) hB

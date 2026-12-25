@@ -7,7 +7,7 @@ module
 
 public import QICLean.Channel.Wigner.ProjectivePureState
 import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Algebra.PerronFrobenius.RankOne
+import QICLean.Algebra.Hermitian.EigenvalueTracePower
 import QICLean.Channel.Wigner.PureStatePreserver
 import QICLean.Spectral.Perturbation.ClusterNormPerturbation
 
@@ -231,8 +231,8 @@ theorem exists_unitary_conj_or_transpose_of_preserves_hermitian_spectrum
   have hsq (A : Matrix (Fin d) (Fin d) ℂ) (hA : A.IsHermitian) :
       (T A * T A).trace = (A * A).trace := by
     have heig := ((hHermitian A hA).eigenvalues_eq_eigenvalues_iff hA).2 (hcharpoly A hA)
-    rw [← sq, ← sq, (hHermitian A hA).trace_sq_eq_sum_eigenvalues_sq,
-      hA.trace_sq_eq_sum_eigenvalues_sq, heig]
+    rw [← sq, ← sq, (hHermitian A hA).trace_pow_eq_sum_eigenvalues_pow,
+      hA.trace_pow_eq_sum_eigenvalues_pow, heig]
   refine exists_unitary_conj_or_transpose_of_map_pureStateMatrix T himage fun p q hpq ↦ ?_
   obtain ⟨p', hp'⟩ := himage p
   obtain ⟨q', hq'⟩ := himage q

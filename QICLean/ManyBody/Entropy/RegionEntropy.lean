@@ -245,17 +245,12 @@ section Triple
 
 variable {A B C : Finset V} (hAB : Disjoint A B) (hAC : Disjoint A C) (hBC : Disjoint B C)
 
-omit [Fintype V] in
-/-- `A` is disjoint from `B ∪ C`. -/
-theorem disjoint_union_of_disjoint (hAB : Disjoint A B) (hAC : Disjoint A C) :
-    Disjoint A (B ∪ C) := Finset.disjoint_union_right.mpr ⟨hAB, hAC⟩
-
 /-- The configurations of `A ∪ (B ∪ C)` as triples. -/
 def tripleEquiv : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (A ∪ (B ∪ C))) ≃
     (ManyBody.RegionConfig (fun v ↦ Fin (n v)) A) ×
         ((ManyBody.RegionConfig (fun v ↦ Fin (n v)) B) ×
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) C)) :=
-  (regionUnionEquiv (disjoint_union_of_disjoint hAB hAC)).trans
+  (regionUnionEquiv (Finset.disjoint_union_right.mpr ⟨hAB, hAC⟩)).trans
     (Equiv.prodCongr (Equiv.refl _) (regionUnionEquiv hBC))
 
 omit [Fintype V] in
@@ -329,15 +324,15 @@ theorem partialTraceLeft_tripleState (Ω : EuclideanSpace ℂ (∀ v, Fin (n v))
     partialTraceLeft (tripleState hAB hAC hBC Ω) =
       (ManyBody.regionState Ω (B ∪ C)).submatrix (regionUnionEquiv hBC).symm
         (regionUnionEquiv hBC).symm := by
-  refine eq_of_forall_trace_mul_eq fun N ↦ ?_
+  refine Matrix.ext_iff_trace_mul_right.mpr fun N ↦ ?_
   rw [tripleState, trace_partialTraceLeft_mul, trace_regionState_submatrix_mul,
     trace_regionState_submatrix_mul]
   have h :
       ((1 : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) A)
       (ManyBody.RegionConfig (fun v ↦ Fin (n v)) A) ℂ) ⊗ₖ N).submatrix
       (tripleEquiv hAB hAC hBC) (tripleEquiv hAB hAC hBC) =
-      reindex (regionUnionEquiv (disjoint_union_of_disjoint hAB hAC)).symm
-        (regionUnionEquiv (disjoint_union_of_disjoint hAB hAC)).symm
+      reindex (regionUnionEquiv (Finset.disjoint_union_right.mpr ⟨hAB, hAC⟩)).symm
+        (regionUnionEquiv (Finset.disjoint_union_right.mpr ⟨hAB, hAC⟩)).symm
         ((1 : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) A)
             (ManyBody.RegionConfig (fun v ↦ Fin (n v)) A) ℂ) ⊗ₖ
           N.submatrix (regionUnionEquiv hBC) (regionUnionEquiv hBC)) := by
@@ -352,7 +347,7 @@ theorem partialTraceRight_reassoc_tripleState (Ω : EuclideanSpace ℂ (∀ v, F
     partialTraceRight (reassoc (tripleState hAB hAC hBC Ω)) =
       (ManyBody.regionState Ω (A ∪ B)).submatrix (regionUnionEquiv hAB).symm
         (regionUnionEquiv hAB).symm := by
-  refine eq_of_forall_trace_mul_eq fun M ↦ ?_
+  refine Matrix.ext_iff_trace_mul_right.mpr fun M ↦ ?_
   have hre : reassoc (tripleState hAB hAC hBC Ω) =
       (ManyBody.regionState Ω (A ∪ (B ∪ C))).submatrix
         ((tripleEquiv hAB hAC hBC).trans (Equiv.prodAssoc _ _ _).symm).symm
@@ -410,7 +405,6 @@ theorem regionEntropy_cond_anti {X T' T : Finset V} (hXT : Disjoint X T) (hT' : 
   linarith
 
 end Entropy
-
 
 namespace ManyBody
 
@@ -679,7 +673,6 @@ open ManyBody (ChainSupport DomainSupport DomainSupport.toChainSupport
   ChainInteraction DomainInteraction)
 
 open ManyBody (IsGapped groundSpace)
-
 
 section
 

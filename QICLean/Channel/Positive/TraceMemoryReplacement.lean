@@ -14,6 +14,7 @@ import QICLean.Analysis.TraceNorm.UnitDyadTesting
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 import QICLean.Analysis.TraceNorm.TraceNormAbs
 import QICLean.Analysis.TraceNorm.Variational
+import QICLean.Channel.Choi.TraceNormNet
 
 /-!
 # Trace-memory coefficient and replacement
@@ -47,13 +48,6 @@ def inducedTraceNormRatios (T : Mat a →ₗ[ℂ] Mat b) : Set ℝ :=
 def inducedTraceNorm (T : Mat a →ₗ[ℂ] Mat b) : ℝ :=
   sSup (inducedTraceNormRatios T)
 
-open scoped Matrix.Norms.Frobenius in
-private theorem norm_entry_le_traceNorm (X : Mat a) (i j : Fin a) :
-    ‖X i j‖ ≤ traceNorm X := by
-  apply le_trans _ (frobenius_norm_le_traceNorm X)
-  exact (PiLp.norm_apply_le (WithLp.toLp 2 (X i)) j).trans
-    (PiLp.norm_apply_le (WithLp.toLp 2 (fun k => WithLp.toLp 2 (X k))) i)
-
 private theorem inducedTraceNormRatios_bddAbove (T : Mat a →ₗ[ℂ] Mat b) :
     BddAbove (inducedTraceNormRatios T) := by
   refine ⟨∑ ij : Fin a × Fin a, traceNorm (T (Matrix.single ij.1 ij.2 1)), ?_⟩
@@ -62,7 +56,7 @@ private theorem inducedTraceNormRatios_bddAbove (T : Mat a →ₗ[ℂ] Mat b) :
   rw [mul_comm, Finset.mul_sum]
   exact (traceNorm_linearMap_le_sum_entry T X).trans
     (Finset.sum_le_sum fun ij _ => mul_le_mul_of_nonneg_right
-      (norm_entry_le_traceNorm X ij.1 ij.2) (traceNorm_nonneg _))
+      (norm_apply_le_traceNorm X ij.1 ij.2) (traceNorm_nonneg _))
 
 /-- The induced trace norm is nonnegative, also on the zero-dimensional domain. -/
 theorem inducedTraceNorm_nonneg (T : Mat a →ₗ[ℂ] Mat b) :

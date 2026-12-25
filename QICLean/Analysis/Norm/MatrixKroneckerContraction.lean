@@ -88,12 +88,12 @@ theorem l2_opNorm_toMatrix_toPEquiv_le (f : m ≃ n) :
     rw [← Matrix.mul_one (f.toPEquiv.toMatrix : Matrix m n ℂ), PEquiv.toMatrix_toPEquiv_mul]
     rfl
   rw [h]
-  exact (l2_opNorm_reindex_le _ _ _).trans (IsStarProjection.one _).norm_le
+  exact (l2_opNorm_reindex _ _ _).le.trans (IsStarProjection.one _).norm_le
 
 /-- Relabelling both coordinates of a square matrix along one equivalence does not increase
 the operator norm. -/
 theorem norm_submatrix_equiv_le (M : Matrix n n ℂ) (e : m ≃ n) : ‖M.submatrix e e‖ ≤ ‖M‖ :=
-  l2_opNorm_reindex_le e.symm e.symm M
+  (l2_opNorm_reindex e.symm e.symm M).le
 
 end Norms
 
@@ -217,7 +217,6 @@ theorem norm_pairMap_le [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq 
 end Pair
 
 end EuclideanSpace
-
 
 /-! ### Bijections and injections of coordinates -/
 

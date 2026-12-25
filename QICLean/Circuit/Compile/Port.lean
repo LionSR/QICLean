@@ -767,14 +767,18 @@ private theorem routed_code (C : Finset (Fin N)) (τ : Equiv.Perm (Fin N × Fin 
   · funext w
     rw [key, h, Function.comp_apply, Equiv.apply_symm_apply]
 
-/-- The data code on the wires is conjugation by the isometry of the data embedding. -/
-private theorem dataCode_apply
-    (ρ : Matrix (Config fun _ : Fin N ↦ Fin k → Fin d) (Config fun _ : Fin N ↦ Fin k → Fin d) ℂ) :
+omit [NeZero d] in
+/-- A code of the sites, read on the wires, is the conjugation by the isometry of the composite
+embedding. -/
+theorem reindex_map_encodeCircuit {α : Fin N → Type} [∀ i, Fintype (α i)]
+    [∀ i, DecidableEq (α i)] {Γ : Geometry (Fin N)}
+    (a : ∀ i, α i ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) i)
+    (ρ : Matrix (Config α) (Config α) ℂ) :
     (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)))
-        ((encodeCircuit (Geometry.ring N) (portDataEmbedding N k d)).map KrausGate.ev ρ) =
-      basisInclusion ((Function.Embedding.piCongrRight (portDataEmbedding N k d)).trans
+        ((encodeCircuit Γ a).map KrausGate.ev ρ) =
+      basisInclusion ((Function.Embedding.piCongrRight a).trans
           (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding) * ρ *
-        (basisInclusion ((Function.Embedding.piCongrRight (portDataEmbedding N k d)).trans
+        (basisInclusion ((Function.Embedding.piCongrRight a).trans
           (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding))ᴴ := by
   rw [map_encodeCircuit, reindexAlgEquiv_eq_basisInclusion_mul,
     ← basisInclusion_mul_basisInclusion]
@@ -858,7 +862,7 @@ theorem Layer.exists_portRing (hN : 2 ≤ N)
   · rw [depth_ring L]
     ring
   · simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply]
-    rw [dataCode_apply, dataCode_apply, hFm,
+    rw [reindex_map_encodeCircuit, reindex_map_encodeCircuit, hFm,
       show P * (J * ρ * Jᴴ) * Pᴴ = (P * J) * ρ * (P * J)ᴴ by
         simp only [conjTranspose_mul, Matrix.mul_assoc], hmid, hBm]
     simp only [conjTranspose_mul, ← Matrix.mul_assoc, hPP, Matrix.one_mul]

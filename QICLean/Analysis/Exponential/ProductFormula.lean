@@ -113,23 +113,15 @@ variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸] [CompleteSpac
 
 /-! ### Derivatives of exponentials along a real parameter -/
 
-private theorem hasDerivAt_exp_smul (x : 𝔸) (t : ℝ) :
-    HasDerivAt (fun u : ℝ ↦ exp (u • x)) (exp (t • x) * x) t :=
-  hasDerivAt_exp_smul_const (𝕂 := ℝ) x t
-
-private theorem hasDerivAt_exp_smul' (x : 𝔸) (t : ℝ) :
-    HasDerivAt (fun u : ℝ ↦ exp (u • x)) (x * exp (t • x)) t :=
-  hasDerivAt_exp_smul_const' (𝕂 := ℝ) x t
-
 private theorem hasDerivAt_exp_sub_smul (x : 𝔸) (c t : ℝ) :
     HasDerivAt (fun u : ℝ ↦ exp ((c - u) • x)) (-(exp ((c - t) • x) * x)) t := by
   simpa only [Function.comp_def, neg_smul, one_smul] using
-    (hasDerivAt_exp_smul x (c - t)).scomp t ((hasDerivAt_id' t).const_sub c)
+    (hasDerivAt_exp_smul_const x (c - t)).scomp t ((hasDerivAt_id' t).const_sub c)
 
 private theorem hasDerivAt_exp_sub_smul' (x : 𝔸) (c t : ℝ) :
     HasDerivAt (fun u : ℝ ↦ exp ((c - u) • x)) (-(x * exp ((c - t) • x))) t := by
   simpa only [Function.comp_def, neg_smul, one_smul] using
-    (hasDerivAt_exp_smul' x (c - t)).scomp t ((hasDerivAt_id' t).const_sub c)
+    (hasDerivAt_exp_smul_const' x (c - t)).scomp t ((hasDerivAt_id' t).const_sub c)
 
 /-- `exp(z x / n)^n = exp(z x)` for `n ≠ 0`. -/
 theorem exp_smul_div_pow {n : ℕ} (hn : n ≠ 0) (z : ℂ) (x : 𝔸) :
@@ -146,7 +138,7 @@ theorem norm_exp_smul_sub_one_le {x : 𝔸} {M : ℝ}
     ‖exp (s • x) - 1‖ ≤ M * ‖x‖ * s := by
   have h := norm_image_sub_le_of_norm_deriv_le_segment' (f := fun u : ℝ ↦ exp (u • x))
     (f' := fun u ↦ exp (u • x) * x) (a := 0) (b := s) (C := M * ‖x‖)
-    (fun u _ ↦ (hasDerivAt_exp_smul x u).hasDerivWithinAt)
+    (fun u _ ↦ (hasDerivAt_exp_smul_const x u).hasDerivWithinAt)
     (fun u hu ↦ (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right
       (hx u ⟨hu.1, hu.2.le.trans hs.2⟩) (norm_nonneg _))) s ⟨hs.1, le_rfl⟩
   simpa using h
@@ -157,7 +149,7 @@ theorem norm_mul_exp_sub_exp_mul_le (x : 𝔸) {y : 𝔸} {M : ℝ}
     ‖x * exp (s • y) - exp (s • y) * x‖ ≤ M ^ 2 * ‖x * y - y * x‖ * s := by
   have hG : ∀ u, HasDerivAt (fun u : ℝ ↦ exp ((s - u) • y) * x * exp (u • y))
       (exp ((s - u) • y) * (x * y - y * x) * exp (u • y)) u := fun u ↦
-    (((hasDerivAt_exp_sub_smul y s u).mul_const x).mul (hasDerivAt_exp_smul' y u)).congr_deriv
+    (((hasDerivAt_exp_sub_smul y s u).mul_const x).mul (hasDerivAt_exp_smul_const' y u)).congr_deriv
       (by noncomm_ring)
   have hbound : ∀ u ∈ Ico (0 : ℝ) s,
       ‖exp ((s - u) • y) * (x * y - y * x) * exp (u • y)‖ ≤ M ^ 2 * ‖x * y - y * x‖ := by
@@ -186,7 +178,7 @@ theorem norm_mul_exp_sub_exp_mul_sub_smul_le (x : 𝔸) {y : 𝔸} {M : ℝ}
       (exp ((s - u) • y) * c * exp (u • y) - c) u := by
     intro u
     refine ((((hasDerivAt_exp_sub_smul y s u).mul_const x).mul
-      (hasDerivAt_exp_smul' y u)).sub ((hasDerivAt_id' u).smul_const c)).congr_deriv ?_
+      (hasDerivAt_exp_smul_const' y u)).sub ((hasDerivAt_id' u).smul_const c)).congr_deriv ?_
     subst hc
     rw [one_smul]
     noncomm_ring
@@ -234,7 +226,7 @@ theorem norm_exp_mul_exp_sub_exp_add_le {x y : 𝔸} {M : ℝ}
     ‖exp x * exp y - exp (x + y)‖ ≤ M ^ 4 / 2 * ‖x * y - y * x‖ := by
   have hF : ∀ s : ℝ, HasDerivAt (fun s : ℝ ↦ exp (s • x) * exp (s • y) * exp ((1 - s) • (x + y)))
       (exp (s • x) * (x * exp (s • y) - exp (s • y) * x) * exp ((1 - s) • (x + y))) s :=
-    fun s ↦ (((hasDerivAt_exp_smul x s).mul (hasDerivAt_exp_smul y s)).mul
+    fun s ↦ (((hasDerivAt_exp_smul_const x s).mul (hasDerivAt_exp_smul_const y s)).mul
       (hasDerivAt_exp_sub_smul' (x + y) 1 s)).congr_deriv
         (by simp only [Pi.mul_apply]; noncomm_ring)
   have hM : 0 ≤ M := (norm_nonneg _).trans (hx 0 ⟨le_rfl, zero_le_one⟩)
@@ -277,8 +269,9 @@ private theorem norm_exp_mul_exp_mul_exp_sub_exp_le {h y : 𝔸} {M : ℝ} (hM1 
         exp (s • y) * (y * exp (s • h) - exp (s • h) * y)) * exp ((1 - s) • (h + h + y))) s := by
     intro s
     have key : exp (s • h) * h = h * exp (s • h) := (((Commute.refl h).smul_left s).exp_left).eq
-    refine (((hasDerivAt_exp_smul h s).mul ((hasDerivAt_exp_smul y s).mul
-      (hasDerivAt_exp_smul h s))).mul (hasDerivAt_exp_sub_smul' (h + h + y) 1 s)).congr_deriv ?_
+    refine (((hasDerivAt_exp_smul_const h s).mul ((hasDerivAt_exp_smul_const y s).mul
+      (hasDerivAt_exp_smul_const h s))).mul (hasDerivAt_exp_sub_smul' (h + h + y) 1 s)).congr_deriv
+      ?_
     simp only [Pi.mul_apply, mul_add, add_mul, mul_sub, sub_mul, mul_neg, mul_assoc]
     rw [← mul_assoc (exp (s • h)) h (exp ((1 - s) • (h + h + y))), key, mul_assoc]
     noncomm_ring

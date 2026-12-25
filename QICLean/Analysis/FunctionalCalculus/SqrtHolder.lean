@@ -118,10 +118,6 @@ theorem le_abs_of_isSelfAdjoint {a : A} (ha : IsSelfAdjoint a) : a ≤ abs a := 
   rw [← sub_nonneg, abs_sub_self a ha]
   exact smul_nonneg (by norm_num) (negPart_nonneg a)
 
-/-- The square of a self-adjoint element is positive. -/
-theorem mul_self_nonneg_of_isSelfAdjoint {x : A} (hx : IsSelfAdjoint x) : 0 ≤ x * x := by
-  simpa [hx.star_eq] using star_mul_self_nonneg x
-
 /-- **Absolute values of nearby self-adjoint elements** (`03-quasilocal.tex`,
 lines 323–328): `‖|a| - |b|‖ ≤ √((‖a‖ + ‖b‖) ‖a - b‖)`. -/
 theorem norm_abs_sub_abs_le {a b : A} (ha : IsSelfAdjoint a) (hb : IsSelfAdjoint b) :
@@ -130,8 +126,8 @@ theorem norm_abs_sub_abs_le {a b : A} (ha : IsSelfAdjoint a) (hb : IsSelfAdjoint
     intro x hx
     rw [abs, hx.star_eq]
   rw [habs a ha, habs b hb]
-  refine (norm_sqrt_sub_sqrt_le (mul_self_nonneg_of_isSelfAdjoint ha)
-    (mul_self_nonneg_of_isSelfAdjoint hb)).trans ?_
+  refine (norm_sqrt_sub_sqrt_le ha.mul_self_nonneg
+    hb.mul_self_nonneg).trans ?_
   refine Real.sqrt_le_sqrt ?_
   have hdecomp : a * a - b * b = a * (a - b) + (a - b) * b := by
     rw [mul_sub, sub_mul]; abel
@@ -275,7 +271,6 @@ section
 open scoped Matrix Kronecker ComplexOrder MatrixOrder BigOperators NNReal ENNReal
 
 open Matrix
-
 
 section
 

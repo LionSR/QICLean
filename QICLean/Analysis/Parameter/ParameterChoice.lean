@@ -43,20 +43,6 @@ reused.
 
 @[expose] public section
 
-/-
-Source: peps-02-information-adc7f124.tex, lines 443–452.
-Reuse: Mathlib positive square root and ordered-field arithmetic.
-
-Source: peps-02-information-adc7f124.tex, lines 443–452.
-Reuse: Mathlib exponential monotonicity and positive-base real powers.
-
-Source: peps-02-information-adc7f124.tex, lines 443–452.
-Reuse: explicit fixed constants and scalar error bounds in this module.
-
-Source: peps-02-information-adc7f124.tex, lines 425–452.
-Reuse: the uniform parameter theorem with the manuscript exponent `2 * p + 10`.
--/
-
 namespace GaussianFilter
 
 /-- The fixed constants required in `02-information.tex`, `lem:reset`, lines

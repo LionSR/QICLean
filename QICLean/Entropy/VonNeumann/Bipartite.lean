@@ -8,6 +8,7 @@ module
 public import QICLean.Entropy.VonNeumann.Entropy
 public import QICLean.Channel.Schmidt.Rank
 import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Entropy of bipartite states with arbitrary finite bases
@@ -107,7 +108,7 @@ theorem pure_marginal_entropy_eq (ψ : α × β → ℂ) :
   have hMM : (M * Mᴴ).IsHermitian := Matrix.isHermitian_mul_conjTranspose_self M
   have hMHM : (Mᴴ * M).IsHermitian := Matrix.isHermitian_conjTranspose_mul_self M
   have hconj : ((Mᴴ * M).map (starRingEnd ℂ)).IsHermitian := by
-    rw [isHermitian_map_conj_eq_transpose hMHM]
+    rw [← hMHM.transpose_eq_map_conj]
     exact hMHM.transpose
   rw [vonNeumannEntropy_congr (Matrix.partialTraceRight_vecMulVec_eq ψ) _ hMM,
     vonNeumannEntropy_congr (partialTraceLeft_vecMulVec_eq_map_conj ψ) _ hconj]

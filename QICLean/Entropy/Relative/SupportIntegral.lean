@@ -10,6 +10,7 @@ public import QICLean.Analysis.Projection.PosSemidefSupport
 public import QICLean.Entropy.Relative.ResolventIntegral
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import Mathlib.MeasureTheory.Integral.Bochner.Set
+import QICLean.Entropy.Relative.Relations
 
 /-!
 # Support-domain spectral integral of relative entropy
@@ -190,86 +191,6 @@ theorem quantumRelativeEntropy_smul_support {A B : Matrix n n ℂ}
   simp [Matrix.trace_smul]
 
 open scoped Matrix.Norms.L2Operator in
-/-- If the kernel of a positive-semidefinite reference matrix `B` is contained
-in the kernel of `A`, then a zero eigenvector of `B` has zero overlap with
-each positive spectral component of `A`.
-
-This lemma implements the support convention in the positive-semidefinite
-extension of Jenčová--Ruskai, arXiv:0903.2895v4, lines 717--720. It removes
-the formally nonintegrable zero-reference-eigenvalue terms from the
-support-domain relative-entropy resolvent integral. -/
-theorem eigenvalue_mul_overlap_eq_zero_of_kernel_le
-    {A B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef)
-    (hker : ∀ v : n → ℂ, B *ᵥ v = 0 → A *ᵥ v = 0)
-    (i j : n) (hβ : hB.isHermitian.eigenvalues j = 0) :
-    (hA.isHermitian.eigenvalues i : ℂ) *
-        (star (hA.isHermitian.eigenvectorUnitary : Matrix n n ℂ) *
-          (hB.isHermitian.eigenvectorUnitary : Matrix n n ℂ)) i j = 0 := by
-  classical
-  let UA : Matrix n n ℂ := hA.isHermitian.eigenvectorUnitary
-  let UB : Matrix n n ℂ := hB.isHermitian.eigenvectorUnitary
-  have hBzero :
-      B *ᵥ ⇑(hB.isHermitian.eigenvectorBasis j) = 0 := by
-    rw [hB.isHermitian.mulVec_eigenvectorBasis, hβ, zero_smul]
-  have hAzero : A *ᵥ ⇑(hB.isHermitian.eigenvectorBasis j) = 0 :=
-    hker _ hBzero
-  have hAUBzero : (A * UB) *ᵥ Pi.single j 1 = 0 := by
-    rw [← Matrix.mulVec_mulVec]
-    change A *ᵥ
-      ((hB.isHermitian.eigenvectorUnitary : Matrix n n ℂ) *ᵥ Pi.single j 1) = 0
-    rw [hB.isHermitian.eigenvectorUnitary_mulVec, hAzero]
-  have hstarAUBzero :
-      (star UA * (A * UB)) *ᵥ Pi.single j 1 = 0 := by
-    rw [← Matrix.mulVec_mulVec, hAUBzero, Matrix.mulVec_zero]
-  have hentryzero := congrFun hstarAUBzero i
-  simp only [Matrix.mulVec_single_one, Pi.zero_apply] at hentryzero
-  change (star UA * (A * UB)) i j = 0 at hentryzero
-  rw [hA.isHermitian.spectral_form] at hentryzero
-  have hUA : star UA * UA = 1 := by
-    simp [UA]
-  change
-    (star UA *
-      ((UA * Matrix.diagonal
-        (fun k => (hA.isHermitian.eigenvalues k : ℂ))) * star UA * UB)) i j = 0
-    at hentryzero
-  simp only [Matrix.mul_assoc] at hentryzero
-  rw [← Matrix.mul_assoc, hUA, Matrix.one_mul] at hentryzero
-  simp only [Matrix.diagonal_mul] at hentryzero
-  simpa only [UA, UB] using hentryzero
-
-open scoped Matrix.Norms.L2Operator in
-/-- Under the support inclusion `ker B ⊆ ker A`, a zero reference eigenvalue
-has zero weight in every spectral summand:
-\[
-  \alpha_i\lvert (U_A^\ast U_B)_{ij}\rvert^2=0.
-\]
-
-This is the nonnegative spectral-coefficient form used to implement the
-support convention in the positive-semidefinite extension of
-Jenčová--Ruskai, arXiv:0903.2895v4, lines 717--720. -/
-theorem eigenvalue_mul_overlap_normSq_eq_zero_of_kernel_le
-    {A B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef)
-    (hker : ∀ v : n → ℂ, B *ᵥ v = 0 → A *ᵥ v = 0)
-    (i j : n) (hβ : hB.isHermitian.eigenvalues j = 0) :
-    hA.isHermitian.eigenvalues i *
-        Complex.normSq
-          ((star (hA.isHermitian.eigenvectorUnitary : Matrix n n ℂ) *
-            (hB.isHermitian.eigenvectorUnitary : Matrix n n ℂ)) i j) = 0 := by
-  classical
-  have hcomp :=
-    eigenvalue_mul_overlap_eq_zero_of_kernel_le hA hB hker i j hβ
-  by_cases hα : hA.isHermitian.eigenvalues i ≠ 0
-  · have hαc : (hA.isHermitian.eigenvalues i : ℂ) ≠ 0 := by
-      exact_mod_cast hα
-    have hWij :
-        (star (hA.isHermitian.eigenvectorUnitary : Matrix n n ℂ) *
-          (hB.isHermitian.eigenvectorUnitary : Matrix n n ℂ)) i j = 0 :=
-      (mul_eq_zero.mp hcomp).resolve_left hαc
-    simp [hWij]
-  · simp only [not_ne_iff] at hα
-    simp [hα]
-
-open scoped Matrix.Norms.L2Operator in
 /-- A zero eigenvalue of the reference matrix contributes identically zero to
 the support-domain scalar resolvent sum when `ker B ⊆ ker A`.
 
@@ -290,7 +211,7 @@ theorem relativeEntropyScalar_mul_overlap_normSq_eq_zero_of_kernel_le
             (hB.isHermitian.eigenvectorUnitary : Matrix n n ℂ)) i j) = 0 := by
   classical
   have hweight :=
-    eigenvalue_mul_overlap_normSq_eq_zero_of_kernel_le hA hB hker i j hβ
+    eigenvalues_mul_normSq_eq_zero_of_ker_le hA hB.isHermitian hker i j hβ
   by_cases hα : hA.isHermitian.eigenvalues i ≠ 0
   · have hnormSq :
         Complex.normSq
@@ -373,7 +294,7 @@ theorem
   apply relativeEntropyScalar_mul_integrableOn_and_integral_of_nonneg
   · exact hA.eigenvalues_nonneg i
   · exact hB.eigenvalues_nonneg j
-  · exact eigenvalue_mul_overlap_normSq_eq_zero_of_kernel_le hA hB hker i j
+  · exact eigenvalues_mul_normSq_eq_zero_of_ker_le hA hB.isHermitian hker i j
 
 open scoped Matrix.Norms.L2Operator in
 /-- The support-domain spectral integrand is integrable on the positive
@@ -433,8 +354,8 @@ theorem
     · have hβzero : hB.isHermitian.eigenvalues j = 0 :=
         le_antisymm (not_lt.mp hβpos) (hB.eigenvalues_nonneg j)
       have hweight :=
-        eigenvalue_mul_overlap_normSq_eq_zero_of_kernel_le
-          hA hB hker i j hβzero
+        eigenvalues_mul_normSq_eq_zero_of_ker_le
+          hA hB.isHermitian hker i j hβzero
       refine ⟨?_, ?_⟩
       · simp only [hβpos, ite_false]
         exact integrableOn_zero

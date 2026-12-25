@@ -124,15 +124,6 @@ end RectSpanGrowth
 
 /-! ## Specialization to the nilpotent-index power `(K i₀) ^ r` -/
 
-/-- Left-multiplying a `rectSpan ((K i₀)^r) K n` element by `K i₀` raises the
-word level by `1`, where `r = nilpIndex (Matrix.toLin' (K i₀))`. -/
-theorem mulLeft_mem_rectSpan_nilpIndex_succ
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι) (n : ℕ)
-    {X : Matrix (Fin D) (Fin D) ℂ}
-    (hX : X ∈ rectSpan ((K i₀) ^ Wielandt.nilpIndex (Matrix.toLin' (K i₀))) K n) :
-    (K i₀) * X ∈ rectSpan ((K i₀) ^ Wielandt.nilpIndex (Matrix.toLin' (K i₀))) K (n + 1) :=
-  RectSpanGrowth.mulLeft_mem_rectSpan_pow_succ_of_exp K i₀ _ n hX
-
 /-- Linear map sending `rectSpan ((K i₀)^r) K n` to `rectSpan ((K i₀)^r) K (n+1)`
 by left multiplication with `K i₀`, where `r = nilpIndex (Matrix.toLin' (K i₀))`. -/
 noncomputable def rectSpanNilpIndexLeftStep

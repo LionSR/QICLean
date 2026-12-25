@@ -219,23 +219,6 @@ def portWireEmbedding (i : Fin N) :
     simpa using this
 
 omit [NeZero d] in
-/-- A code of the sites, read on the wires, is the conjugation by the isometry of the composite
-embedding. -/
-theorem reindex_map_encodeCircuit {α : Fin N → Type} [∀ i, Fintype (α i)]
-    [∀ i, DecidableEq (α i)] {Γ : Geometry (Fin N)}
-    (a : ∀ i, α i ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) i)
-    (ρ : Matrix (Config α) (Config α) ℂ) :
-    (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)))
-        ((encodeCircuit Γ a).map KrausGate.ev ρ) =
-      basisInclusion ((Function.Embedding.piCongrRight a).trans
-          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding) * ρ *
-        (basisInclusion ((Function.Embedding.piCongrRight a).trans
-          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding))ᴴ := by
-  rw [map_encodeCircuit, reindexAlgEquiv_eq_basisInclusion_mul,
-    ← basisInclusion_mul_basisInclusion]
-  simp only [conjTranspose_mul, Matrix.mul_assoc]
-
-omit [NeZero d] in
 /-- **Coding the sites keeps the error of a conversion.** If `Φ'` acts on coded states as `Φ`
 acts on the states, then it converts the code of `ρ` into the code of `σ` with the error with which
 `Φ` converts `ρ` into `σ`: the code is an isometry. -/

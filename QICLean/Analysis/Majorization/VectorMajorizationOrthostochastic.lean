@@ -95,13 +95,6 @@ theorem sum_le_vectorPrefix_decreasingSort (z : Fin d → ℝ) (S : Finset (Fin 
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   simp [decreasingSort, π]
 
-/-- Reindexing an orthogonal matrix along two equivalences gives an orthogonal matrix. -/
-theorem submatrix_mem_orthogonalGroup {n : Type*} [Fintype n] [DecidableEq n]
-    {O : Matrix n n ℝ} (hO : O ∈ orthogonalGroup n ℝ) (e f : n ≃ n) :
-    O.submatrix e f ∈ orthogonalGroup n ℝ := by
-  rw [mem_orthogonalGroup_iff] at hO ⊢
-  rw [transpose_submatrix, submatrix_mul_equiv O Oᵀ e f e, hO, submatrix_one_equiv]
-
 /-- Rotating two rows of an orthogonal matrix moves the two orthostochastic averages of `y` to any
 pair of values between them with the same sum, and leaves the other averages unchanged. -/
 private theorem exists_rotate_rows {O : Matrix (Fin d) (Fin d) ℝ}
@@ -216,7 +209,7 @@ theorem VectorMajorized.exists_orthostochastic {x y : Fin d → ℝ} (h : Vector
     (fun i ↦ by simp [Matrix.one_apply]) h.1
     (by rw [sum_decreasingSort, sum_decreasingSort, h.2])
   refine ⟨O.submatrix (decreasingPerm x).symm (decreasingPerm y).symm,
-    submatrix_mem_orthogonalGroup hO _ _, fun i ↦ ?_⟩
+    submatrix_equiv_mem_unitary.mpr hO, fun i ↦ ?_⟩
   have h := hOx ((decreasingPerm x).symm i)
   simp only [decreasingSort, Function.comp_apply, Equiv.apply_symm_apply] at h
   rw [h]

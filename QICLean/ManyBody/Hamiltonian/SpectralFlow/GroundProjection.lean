@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
 public import QICLean.Spectral.Projection.KernelCompletion
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Spectral.Projection.ProjectionBounds
 import QICLean.Spectral.Projection.KernelProjection
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
@@ -42,11 +43,6 @@ namespace ManyBody
 
 variable {n : Type*} [Fintype n] [DecidableEq n] {H K : Matrix n n ℂ} {E F δ : ℝ}
 
-omit [Fintype n] in
-private theorem isHermitian_sub_smul_one (hH : H.IsHermitian) (E : ℝ) :
-    (H - (E : ℂ) • (1 : Matrix n n ℂ)).IsHermitian :=
-  hH.sub (isHermitian_one.smul (Complex.conj_ofReal E))
-
 private theorem sub_smul_one_mulVec_eq_zero_iff (E : ℝ) (v : n → ℂ) :
     (H - (E : ℂ) • (1 : Matrix n n ℂ)) *ᵥ v = 0 ↔ H *ᵥ v = (E : ℂ) • v := by
   rw [sub_mulVec, smul_mulVec, one_mulVec, sub_eq_zero]
@@ -54,7 +50,7 @@ private theorem sub_smul_one_mulVec_eq_zero_iff (E : ℝ) (v : n → ℂ) :
 /-- The range of the ground projection is the ground space. -/
 theorem groundProjection_mulVec_eq_self_iff (hH : H.IsHermitian) {v : n → ℂ} :
     kernelProjection (H - (E : ℂ) • 1) *ᵥ v = v ↔ WithLp.toLp 2 v ∈ groundSpace H E := by
-  rw [kernelProjection_mulVec_eq_self_iff (isHermitian_sub_smul_one hH E),
+  rw [kernelProjection_mulVec_eq_self_iff (hH.sub_smul_one (Complex.conj_ofReal E)),
     sub_smul_one_mulVec_eq_zero_iff, mem_groundSpace_iff_mulVec]
 
 /-- An eigenvalue of a gapped Hermitian matrix is the ground energy or lies above the gap. -/
@@ -71,7 +67,7 @@ theorem IsGapped.eq_or_le_of_mulVec_eq (h : IsGapped H E δ) {b : ℝ} {w : n �
 /-- **The ground projection is a spectral patch.** -/
 theorem isSpectralPatch_groundProjection (hH : H.IsHermitian) (h : IsGapped H E δ) :
     IsSpectralPatch H (kernelProjection (H - (E : ℂ) • 1)) δ := by
-  have hA := isHermitian_sub_smul_one hH E
+  have hA := hH.sub_smul_one (Complex.conj_ofReal E)
   refine ⟨isStarProjection_kernelProjection _, ?_, fun a b v w hv hw hHv hPv hHw hPw ↦ ?_⟩
   · have h1 := mul_kernelProjection_self hA
     have h2 := kernelProjection_mul_self hA
@@ -121,7 +117,7 @@ theorem abs_sub_le_of_isGapped (hH : H.IsHermitian) (hK : K.IsHermitian) (hδ : 
 private theorem norm_one_sub_groundProjection_mul_le (hH : H.IsHermitian) (hδ : 0 < δ)
     (h : IsGapped H E δ) (X : Matrix n n ℂ) :
     ‖(1 - kernelProjection (H - (E : ℂ) • 1)) * X‖ ≤ ‖(H - (E : ℂ) • 1) * X‖ / δ := by
-  have hA := isHermitian_sub_smul_one hH E
+  have hA := hH.sub_smul_one (Complex.conj_ofReal E)
   have hinv : ‖cfc (fun t : ℝ ↦ t⁻¹) (H - (E : ℂ) • (1 : Matrix n n ℂ))‖ ≤ δ⁻¹ := by
     refine norm_cfc_le (by positivity) fun x hx ↦ ?_
     rw [hA.spectrum_real_eq_range_eigenvalues] at hx
@@ -153,7 +149,7 @@ private theorem norm_one_sub_groundProjection_mul_groundProjection_le (hH : H.Is
   set Q := kernelProjection (K - (F : ℂ) • 1)
   have h1 : (H - (E : ℂ) • 1) * Q = ((H - K) - ((E - F : ℝ) : ℂ) • 1) * Q := by
     have h2 : (K - (F : ℂ) • 1) * Q = 0 :=
-      mul_kernelProjection_self (isHermitian_sub_smul_one hK F)
+      mul_kernelProjection_self (hK.sub_smul_one (Complex.conj_ofReal F))
     rw [← sub_zero ((H - (E : ℂ) • 1) * Q), ← h2, ← sub_mul, Complex.ofReal_sub, sub_smul]
     congr 1
     abel

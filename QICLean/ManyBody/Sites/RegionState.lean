@@ -131,7 +131,7 @@ theorem partialTraceRight_regionState_union {B C : Finset V} (hBC : Disjoint B C
     partialTraceRight ((regionState Ω (B ∪ C)).submatrix (regionUnionEquiv hBC).symm
       (regionUnionEquiv hBC).symm) = regionState Ω B := by
   classical
-  refine eq_of_forall_trace_mul_eq fun N ↦ ?_
+  refine Matrix.ext_iff_trace_mul_right.mpr fun N ↦ ?_
   rw [trace_partialTraceRight_mul, trace_regionState_submatrix_mul, ← inner_place]
   have h : (N ⊗ₖ (1 : Matrix (RegionConfig X C) (RegionConfig X C) ℂ)).submatrix
       (regionUnionEquiv hBC) (regionUnionEquiv hBC) =
@@ -189,7 +189,7 @@ theorem regionState_toEuclideanLin_of_mem_supportedOperators {S : Finset V}
   have hmul (A B : Matrix (Config X) (Config X) ℂ) (x : EuclideanSpace ℂ (Config X)) :
       toEuclideanLin A (toEuclideanLin B x) = toEuclideanLin (A * B) x := by
     simp [toLpLin_apply, mulVec_mulVec]
-  refine eq_of_forall_trace_mul_eq fun N ↦ ?_
+  refine Matrix.ext_iff_trace_mul_right.mpr fun N ↦ ?_
   have hc := commute_of_mem_supportedOperators_of_disjoint hU
     (place_mem_supportedOperators (D := D) N) hSD
   rw [← inner_place, ← inner_place, ← LinearMap.adjoint_inner_right,
@@ -220,29 +220,15 @@ end Entropy
 
 section
 
-
 section SequentialTruncation
 
 open Matrix
 
 open scoped ComplexOrder InnerProductSpace Kronecker
 
-
 namespace Entropy
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {n : V → ℕ}
-
-/-- A lift from a smaller region is a lift from any larger region. -/
-theorem exists_localLift_eq_localLift_of_subset {D D' : Finset V} (hDD : D ⊆ D')
-    (K : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ) :
-    ∃ K' : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D')
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D') ℂ,
-      ManyBody.place D K = ManyBody.place D' K' := by
-  rcases isEmpty_or_nonempty (∀ v, Fin (n v)) with _ | ⟨⟨σ₀⟩⟩
-  · exact ⟨0, Subsingleton.elim _ _⟩
-  · exact ManyBody.exists_eq_place_of_mem_supportedOperators
-      ((ManyBody.place_mem_supportedOperators K).mono hDD)
 
 omit [Fintype V] in
 private theorem conjTranspose_mul_self_of_isStarProjection {D : Finset V}

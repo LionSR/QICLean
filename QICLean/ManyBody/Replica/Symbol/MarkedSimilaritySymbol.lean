@@ -258,13 +258,6 @@ theorem hasMarkedSymbol_polyWord (P Y : Finset V) {N : ℕ}
     ((((hJ Y q).mul (HasMarkedSymbol.center (b i))).mul (hJ Y p)).mul
       (((hJ P p).mul (HasMarkedSymbol.center (a i))).mul (hJ P q)))
 
-omit [Fintype V] [DecidableEq V] in
-theorem commute_symProj_of_forall {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
-    {M : Matrix (Fin k → Ω) (Fin k → Ω) ℂ}
-    (h : ∀ τ, Commute (permOp (copyPerm Ω k) τ) M) : Commute (symProj (copyPerm Ω k)) M := by
-  rw [symProj]
-  exact (Commute.sum_left _ _ _ fun τ _ => h τ).smul_left _
-
 variable [∀ v, NeZero (n v)]
 
 theorem isHermitian_markedRatio {t : ℝ} (ht : 0 ≤ t) (m : ℕ) (Q : Finset V) :

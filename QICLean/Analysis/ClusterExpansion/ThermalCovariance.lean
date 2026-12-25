@@ -180,7 +180,7 @@ theorem norm_thermalCovarianceNumerator_le (G : SimpleGraph κ) [DecidableRel G.
         (Real.exp (∑ C ∈ largeConnected G large, (Real.exp (2 * c) - 1) ^ #C) - 1) := by
   have h2 : ∀ M : Matrix ι ι ℂ, ‖M ⊗ₖ (1 : Matrix ι ι ℂ)‖ ≤ ‖M‖ ∧
       ‖(1 : Matrix ι ι ℂ) ⊗ₖ M‖ ≤ ‖M‖ := fun M ↦ by
-    have h1 : ‖(1 : Matrix ι ι ℂ)‖ ≤ 1 := l2_opNorm_one_le
+    have h1 : ‖(1 : Matrix ι ι ℂ)‖ ≤ 1 := (IsStarProjection.one _).norm_le
     rw [l2_opNorm_kronecker, l2_opNorm_kronecker]
     exact ⟨mul_le_of_le_one_right (norm_nonneg _) h1, mul_le_of_le_one_left (norm_nonneg _) h1⟩
   have hdiff : ∀ M : Matrix ι ι ℂ,

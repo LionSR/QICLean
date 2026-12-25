@@ -122,20 +122,17 @@
 
 \begin{theorem}[Tensor and transpose operator norms]
     \label{thm:detailed_balance_tensor_norm}
-    \lean{Matrix.l2_opNorm_transpose, Matrix.l2_opNorm_kronecker_one,
-      Matrix.l2_opNorm_one_kronecker_le}
+    \lean{Matrix.l2_opNorm_transpose, Matrix.l2_opNorm_one_kronecker_le}
     \leanok
     For square complex matrices, transposition preserves the operator norm.
-    Tensoring on the right with the identity of a nonzero finite-dimensional
-    space also preserves it. For rectangular complex matrices $B$, tensoring on
+    For rectangular complex matrices $B$, tensoring on
     the left with an identity does not increase the operator norm:
     $\lVert I\otimes B\rVert_\infty\le\lVert B\rVert_\infty$.
 \end{theorem}
 \begin{proof}
     \leanok
     Transposition is an injective $*$-algebra homomorphism into the opposite
-    algebra, and $A\mapsto A\otimes I$ is an injective $*$-algebra
-    homomorphism. Both preserve the norm. For rectangular $B$,
+    algebra, hence preserves the norm. For rectangular $B$,
     $\lVert I\otimes B\rVert_\infty\le\lVert B\rVert_\infty$ follows from
     $\lVert B\otimes I\rVert_\infty\le\lVert B\rVert_\infty$ by permuting the
     tensor factors.
@@ -191,7 +188,7 @@
 
 \begin{corollary}[Rectangular identity amplification]
     \label{cor:rectangular_kronecker_identity_isometry}
-    \lean{Matrix.l2_opNorm_kronecker_one_rect, Matrix.l2_opNorm_one_kronecker_rect}
+    \lean{Matrix.l2_opNorm_kronecker_one}
     \leanok
     Tensoring a rectangular matrix on either side with the identity of
     a nonzero finite-dimensional space preserves its operator norm.
@@ -204,7 +201,7 @@
 
 \begin{lemma}[Operator norm under rectangular relabelling]
     \label{lem:rectangular_l2_norm_reindex}
-    \lean{Matrix.l2_opNorm_reindex_rect}
+    \lean{Matrix.l2_opNorm_reindex}
     \leanok
     Bijections of the rows and columns, chosen independently, preserve the
     Euclidean operator norm of a rectangular matrix.

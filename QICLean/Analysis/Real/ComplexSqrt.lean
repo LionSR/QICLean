@@ -116,11 +116,4 @@ theorem invSqrtTwo_mul_sqrtTwo : invSqrtTwo * (↑(Real.sqrt 2) : ℂ) = 1 := in
 /-- The complex coercion of `√2` times the complex number `1 / √2` is one. -/
 theorem sqrtTwo_mul_invSqrtTwo : (↑(Real.sqrt 2) : ℂ) * invSqrtTwo = 1 := sqrt_mul_invSqrt two_pos
 
-/-- The complex number `1 / √2` is real, so complex conjugation fixes it. -/
-@[simp] theorem conj_invSqrtTwo : starRingEnd ℂ invSqrtTwo = invSqrtTwo := conj_invSqrt 2
-
-/-- The `star` spelling of `conj_invSqrtTwo`, for rewriting after
-`Matrix.conjTranspose_smul`. -/
-@[simp] theorem star_invSqrtTwo : star invSqrtTwo = invSqrtTwo := star_invSqrt 2
-
 end Complex
