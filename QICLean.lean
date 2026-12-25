@@ -1454,6 +1454,7 @@ public import QICLean.Kraus.WordSpan
 public import QICLean.ManyBody.ChargeTransport.Additivity
 public import QICLean.ManyBody.ChargeTransport.Bloch
 public import QICLean.ManyBody.ChargeTransport.Charge
+public import QICLean.ManyBody.ChargeTransport.CircleIndex
 public import QICLean.ManyBody.ChargeTransport.CircleLayer
 public import QICLean.ManyBody.ChargeTransport.ConnectedTransport
 public import QICLean.ManyBody.ChargeTransport.ConservedShells
