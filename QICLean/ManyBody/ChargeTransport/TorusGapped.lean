@@ -173,11 +173,6 @@ theorem subset_halfTorus_or_subset_torusStrip (j : Fin d) {R : ℕ} {S : Finset 
 
 /-! ### The index theorem -/
 
-private theorem HasRapidDecay.div_sixteen {f : ℕ → ℝ} (hf : HasRapidDecay f) :
-    HasRapidDecay fun r ↦ f (r / 16) := by
-  have h := hf.half.half.half.half
-  simpa only [Nat.div_div_eq_div_mul] using h
-
 /-- **Charge transport on the torus.** The unitary operator `U` moves charge through the two
 boundaries of the half torus `{0 ≤ x_j < L / 2}` by `T₋` and `T₊`, with errors measured by the
 function `f` and almost preserving the range of the projection `P`:
@@ -260,10 +255,11 @@ theorem exists_hasRapidDecay_trace_transportedCharge_torus (d : ℕ) {w γ : ℝ
   set F : ℕ → ℝ := fun L ↦ |f L| + |f L| + P L * |f (L / 2 / 16)| + |f L| +
     Real.exp (-(c * √(L / 16 : ℕ))) + Real.exp (-(c * (L / 16 : ℕ))) with hF
   have hf32 : HasRapidDecay fun L ↦ |f (L / 2 / 16)| :=
-    hf.div_sixteen.half.abs
+    (hf.div_two_pow 4).half.abs
   have hFrapid : HasRapidDecay F :=
     ((((hf.abs.add hf.abs).add (hf32.pow_mul d)).add hf.abs).add
-      he₁.div_sixteen).add (hasRapidDecay_exp hc).div_sixteen
+      (he₁.div_two_pow 4)).add
+        ((hasRapidDecay_exp hc).div_two_pow 4)
   refine ⟨fun L ↦ (if L < 128 * (R + 1) then 1 else 0) + C₀ * (p ! * p ^ 2) * (1 + |C|) * 4 *
     (P L * (P L * (P L * F L))), (hasRapidDecay_ite _).add
       ((((hFrapid.pow_mul d).pow_mul d).pow_mul d).const_mul _), ?_⟩
