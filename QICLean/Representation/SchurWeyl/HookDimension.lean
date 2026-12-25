@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Representation.SchurWeyl.BranchingPieri
+public import QICLean.Representation.SchurWeyl.ExteriorPieri
 public import QICLean.Representation.Partition.HookFormula
 import QICLean.Representation.Partition.HookRecursion
 
