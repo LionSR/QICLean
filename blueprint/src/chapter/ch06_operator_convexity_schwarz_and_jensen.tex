@@ -1130,6 +1130,8 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
     \label{thm:loewner_krein_milman}
     \lean{Matrix.loewnerElem, Matrix.isOperatorMonotoneOn_loewnerElem,
         Matrix.loewnerSlice, Matrix.exists_loewnerElem_integral_of_mem_loewnerSlice,
+        Matrix.HasCompactLoewnerRep, Matrix.HasCompactLoewnerRep.of_tendsto,
+        Matrix.IsOperatorMonotoneOn.hasCompactLoewnerRep,
         Matrix.IsOperatorMonotoneOn.exists_loewner_integral_representation}
     \leanok
     \uses{def:operator_convex_monotone}
@@ -1142,6 +1144,15 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
                   h(t)&=\int_{[0,1]}\frac{t}{(1-u)+ut}\,d\nu(u).
                   \notag
               \end{align}
+        \item Every operator-monotone function $f$ on $(0,\infty)$ admits a
+              finite positive Borel measure $\rho$ on $[0,1]$ such that for all
+              $x>0$,
+              \begin{align}
+                  f(x)&=f(1)+\int_{[0,1]}\frac{x-1}{(1-u)+ux}\,d\rho(u).
+                  \label{eq:loewner_compact_form}
+              \end{align}
+              If functions of this form converge pointwise on $(0,\infty)$,
+              then the limit has this form.
         \item Every operator-monotone function $f$ on $(0,\infty)$ admits
               $a\in\R$, $b\ge 0$, and a finite positive Borel measure $\mu$
               supported on $(-\infty,0]$ such that for all $x>0$,
@@ -1159,13 +1170,34 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
     of $K$ is one of the elementary kernels $t\mapsto t/((1-u)+ut)$ for
     $u\in[0,1]$ (or $\mathbf 1_{(0,\infty)}$ at $u=1$). By the Krein--Milman
     theorem and Prokhorov compactness of probability measures on $[0,1]$, this
-    gives (1). For (2), if $f(1)=f(2)$ then applying (1) to shifted slices
-    forces $f$ to be constant on $(0,\infty)$. Otherwise, applying (1) to
-    $t\mapsto(f(t+a_k)-f(a_k))/(f(1+a_k)-f(a_k))$ with $a_k=(k+3)^{-1}\downarrow 0$,
-    re-normalizing at $x=1,2$, taking a weak-$*$ cluster point $\rho$ on
-    $[0,1]$ (supported on $[0,1/2]$), splitting off the atom at $0$ into $bx$,
-    and pulling back $(0,1/2]$ via $y=2-v^{-1}\in(-\infty,0]$ produces
-    (\ref{eq:wolf_5_19_bp}).
+    gives (1).
+
+    For the limit statement in (2), let $f_n$ have the form
+    (\ref{eq:loewner_compact_form}) with measures $\rho_n$, and let
+    $f_n\to f$ pointwise. At $x=2$ the kernel is $1/(1+u)\ge 1/2$, so
+    $\rho_n([0,1])\le 2(f_n(2)-f_n(1))$ is bounded, and the measures $\rho_n$
+    have a weak limit point $\rho$. For each $x>0$ the kernel is continuous in
+    $u\in[0,1]$, so $\rho$ represents $f$. If $f$ is operator monotone on
+    $[0,\infty)$, then (1), applied to
+    $t\mapsto(f(t)-f(0))/(f(1)-f(0))$, gives (\ref{eq:loewner_compact_form}),
+    because
+    \begin{align}
+        \frac{t}{(1-u)+ut}-1&=(1-u)\,\frac{t-1}{(1-u)+ut};
+        \notag
+    \end{align}
+    if $f(0)=f(1)$, then $f$ is constant on $(0,\infty)$. For $f$ operator
+    monotone on $(0,\infty)$, the functions $x\mapsto f(x+1/k)$ are
+    operator monotone on $[0,\infty)$ and converge to $f$, because $f$ is
+    continuous on $(0,\infty)$ (Lemma~\ref{lem:hansen_duality_splitting}(1)).
+
+    For (3), let $b=\rho(\{0\})$, and on $(0,1]$ substitute $y=1-u^{-1}$. With
+    $w(u)=(u^2+(1-u)^2)^{-1}$,
+    \begin{align}
+        \frac{x-1}{(1-u)+ux}&=(2u-1)\,w(u)+w(u)\,\frac{1+xy}{y-x},
+        \notag
+    \end{align}
+    so (\ref{eq:wolf_5_19_bp}) holds with $\mu$ the image of
+    $w\,\rho|_{(0,1]}$.
 \end{proof}
 
 \subsection{Herglotz--Nevanlinna representation and L\"owner's theorem}
@@ -1196,12 +1228,15 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    For (1), on each smaller disk $B(0,R_k)$ with $R_k=1-(k+2)^{-1}\uparrow 1$,
-    the Poisson--Herglotz integral has the same real part as $g$ and agrees
-    with $g$ at $0$, hence equals $g$ on $B(0,R_k)$ because holomorphic
-    functions with zero real part are constant. Extracting a weak-$*$ cluster
-    point of the normalized boundary densities on $[0,2\pi]$ yields the
-    representation on $\mathbb D$. For (2), pull back $g(w)=-i F(i(1+w)/(1-w))$
+    For (1), let $0<r<1$. On $\{\lvert w\rvert<r\}$ the integral of $\re g$
+    over the circle of radius $r$ against the kernel $(\zeta+w)/(\zeta-w)$ has
+    the same real part as $g$, by the Poisson formula, and is real at $w=0$.
+    Holomorphic functions with zero real part are constant, so the integral is
+    $g(w)-i\operatorname{Im} g(0)$. The kernel is invariant under dilation;
+    hence $w\mapsto g(rw)$ is represented on $\mathbb D$ by the measure with
+    density $(2\pi)^{-1}\re g(re^{i\theta})$ on $[0,2\pi]$, whose mass is
+    $\re g(0)$. A weak limit point of these measures as $r\uparrow 1$
+    represents $g$, and dividing it by its mass gives $\rho$. For (2), pull back $g(w)=-i F(i(1+w)/(1-w))$
     by the Cayley transform $w=(z-i)/(z+i)$: the boundary atoms at
     $\theta\in\{0,2\pi\}$ yield $bz$, and on $(0,2\pi)$ the substitution
     $y=-\cot(\theta/2)$ transforms $i(e^{i\theta}+w)/(e^{i\theta}-w)$ directly
@@ -1240,35 +1275,56 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:ordered-integral-linear-map, lem:finite-spectrum-integral,
-        thm:loewner_krein_milman, thm:herglotz_nevanlinna}
-    $(1)\Rightarrow(3)$ is Theorem~\ref{thm:loewner_krein_milman}(2).
+        thm:loewner_krein_milman}
+    $(1)\Rightarrow(3)$ is Theorem~\ref{thm:loewner_krein_milman}(3).
     For $(3)\Rightarrow(1)$, each kernel
     $(1+xy)/(y-x)=-y-(1+y^2)(x-y)^{-1}$ ($y\le 0$) is operator monotone on
     $(0,\infty)$ by inverse antitonicity, and ordered integration
     (Lemma~\ref{lem:ordered-integral-linear-map}) together with
     Lemma~\ref{lem:finite-spectrum-integral} assembles the integral.
-    For $(3)\Rightarrow(2)$, differentiating under the integral sign gives
-    holomorphicity of $F(z)=a+bz+\int_{(-\infty,0]}(1+zy)/(y-z)\,d\mu(y)$ on
-    $\C\setminus(-\infty,0]$, with
-    $\operatorname{Im} F(z)=b\operatorname{Im} z+\int_{(-\infty,0]}(1+y^2)\operatorname{Im} z\,\lvert y-z\rvert^{-2}\,d\mu(y)\ge 0$,
-    strictly positive whenever $b>0$ or $\mu\neq 0$ (i.e.\ whenever $f$ is not
-    constant).
-    For $(2)\Rightarrow(3)$, Theorem~\ref{thm:herglotz_nevanlinna}(2) represents
-    $F$ on $\mathbb H$ by a finite measure $\mu$ on $\R$. For $x\in\R$ and
-    $\varepsilon>0$, the integrand
-    $(1+y^2)\varepsilon/((y-x)^2+\varepsilon^2)$ of
-    $\operatorname{Im} F(x+i\varepsilon)$ is at least $1/(2\varepsilon)$ when
-    $\lvert y-x\rvert\le\varepsilon$, so
-    $\mu([x-\varepsilon,x+\varepsilon])\le
-    2\varepsilon\operatorname{Im} F(x+i\varepsilon)$. For $x>0$ the last
-    factor tends to $\operatorname{Im} F(x)=0$ as $\varepsilon\downarrow 0$.
-    Hence, for every $\eta>0$, each $x>0$ is the centre of arbitrarily short
-    intervals whose $\mu$-measure is at most $\eta$ times their length, and
-    the Besicovitch covering theorem gives $\mu((0,R))\le\eta R$ for every
-    $R>0$. Therefore $\mu((0,\infty))=0$; dominated convergence as
-    $\varepsilon\downarrow 0$ yields (\ref{eq:wolf_5_19_bp}). If $f\equiv c$ is
-    constant, taking $x=2$ minus $x=1$ forces $b=0$ and $\mu=0$, hence
-    $\operatorname{Im} F(i)=0$.
+    For $(1)\Rightarrow(2)$, let $\rho$ be the measure of
+    (\ref{eq:loewner_compact_form}). The function
+    $F(z)=f(1)+\int_{[0,1]}(z-1)/((1-u)+uz)\,d\rho(u)$ is holomorphic on
+    $\C\setminus(-\infty,0]$ by differentiation under the integral sign, and
+    \begin{align}
+        \operatorname{Im} F(z)&=\int_{[0,1]}
+        \frac{\operatorname{Im} z}{\lvert(1-u)+uz\rvert^{2}}\,d\rho(u)
+        \ge 0
+        \notag
+    \end{align}
+    for $\operatorname{Im} z>0$, with strict inequality unless $\rho=0$, that
+    is, unless $f$ is constant on $(0,\infty)$.
+
+    For $(2)\Rightarrow(3)$, it suffices to obtain
+    (\ref{eq:loewner_compact_form}), since (3) follows from it as in
+    Theorem~\ref{thm:loewner_krein_milman}. Let $0<r<1$. The map
+    $w\mapsto((1+w)/(1-w))^2$ sends the unit disk to $\C\setminus(-\infty,0]$
+    and $0$ to $1$, so $H(w)=F(((1+rw)/(1-rw))^2)$ is holomorphic near the
+    closed unit disk with $H(0)=f(1)$. Let
+    \begin{align}
+        g(w)&=(1-w^2)\,\frac{H(w)-H(0)}{w}.
+        \notag
+    \end{align}
+    On the unit circle $w=e^{i\theta}$ this is
+    $-2i\sin\theta\,(H(w)-H(0))$, whose real part
+    $2\sin\theta\operatorname{Im} H(e^{i\theta})$ is nonnegative, because
+    $((1+rw)/(1-rw))^2$ has positive or negative imaginary part according to
+    the sign of $\sin\theta$, and $F(\bar z)=\overline{F(z)}$. The Poisson
+    formula for $g$ at the real point $x=(\sqrt s-1)/(\sqrt s+1)$, together
+    with
+    \begin{align}
+        \frac{x}{1-2x\cos\theta+x^2}&=\frac14\,\frac{s-1}{(1-u)+us},
+        \qquad u=\frac{1-\cos\theta}{2},
+        \notag
+    \end{align}
+    gives (\ref{eq:loewner_compact_form}) for the function
+    $s\mapsto H(x)$. As $r\uparrow 1$ these functions converge to $f$
+    pointwise on $(0,\infty)$, and
+    Theorem~\ref{thm:loewner_krein_milman}(2) applies.
+
+    Finally, a holomorphic continuation of a constant function is constant on
+    $\C\setminus(-\infty,0]$ by the identity theorem, so its imaginary part
+    is zero.
 \end{proof}
 
 \subsection{Integral characterization of operator-convex functions on \texorpdfstring{${[0,\infty)}$}{the nonnegative half-line}}

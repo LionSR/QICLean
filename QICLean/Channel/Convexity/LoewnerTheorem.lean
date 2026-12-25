@@ -5,21 +5,21 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Channel.Convexity.LoewnerRepresentation
 public import QICLean.Channel.Convexity.OperatorConvexJensen
 public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Analysis.Analytic.IsolatedZeros
+import Mathlib.Analysis.Calculus.Deriv.Star
 import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import Mathlib.MeasureTheory.Covering.Besicovitch
-import Mathlib.MeasureTheory.Measure.RegularityCompacts
-import QICLean.Channel.Convexity.HerglotzNevanlinna
-import Mathlib.Topology.Separation.CompletelyRegular
-import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import Mathlib.Analysis.Complex.Convex
+import Mathlib.Analysis.Convex.PathConnected
+import Mathlib.Analysis.Complex.Poisson
+import Mathlib.Analysis.Complex.RemovableSingularity
+import QICLean.Analysis.Measure.FiniteMeasureLimit
 import QICLean.Channel.Convexity.IntegralJensen
 import QICLean.Channel.Convexity.LoewnerKreinMilman
-import QICLean.Channel.Convexity.LoewnerRepresentation
 import QICLean.Channel.Convexity.OperatorMonotoneDual
 
 /-!
@@ -58,8 +58,9 @@ continuation or Loewner integral representation is analytic on `(0, ∞)`.
 * `Matrix.LoewnerIntegralRep`, `Matrix.HasPickContinuation`, `Matrix.HasStrictPickContinuation`
 * `Matrix.LoewnerIntegralRep.isOperatorMonotoneOn`: `(3) ⇒ (1)`.
 * `Matrix.LoewnerIntegralRep.hasPickContinuation` and `.hasStrictPickContinuation`: `(3) ⇒ (2)`.
-* `Matrix.HasPickContinuation.loewnerIntegralRep`: `(2) ⇒ (3)` via Herglotz--Nevanlinna and
-  Stieltjes vanishing on `(0, ∞)`.
+* `Matrix.HasPickContinuation.loewnerIntegralRep`: `(2) ⇒ (3)`. The substitution
+  `z = ((1 + w) / (1 - w)) ^ 2` maps the unit disk to the slit plane, and the Poisson formula for
+  `(1 - w ^ 2) * (F z - F 1) / w` is the compact form `Matrix.HasCompactLoewnerRep`.
 * `Matrix.loewner_tfae` and `Matrix.loewner_tfae_of_not_const`: Wolf, Theorem 5.9.
 * `Matrix.not_hasStrictPickContinuation_const`: constant-function boundary refutation.
 
@@ -72,7 +73,7 @@ continuation or Loewner integral representation is analytic on `(0, ∞)`.
 @[expose] public section
 
 open Complex Filter MeasureTheory Metric Real Set Topology
-open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator ENNReal NNReal
+open scoped Matrix ComplexConjugate ComplexOrder MatrixOrder Matrix.Norms.L2Operator ENNReal NNReal
 
 namespace Matrix
 
@@ -102,7 +103,7 @@ def HasStrictPickContinuation (f : ℝ → ℝ) : Prop :=
     (∀ x : ℝ, 0 < x → F (x : ℂ) = (f x : ℂ)) ∧
     ∀ z : ℂ, 0 < z.im → 0 < (F z).im
 
-/-! ### Auxiliary bounds for the Nevanlinna--Pick kernel -/
+/-! ### Auxiliary bound for the Loewner kernel -/
 
 section KernelAux
 
@@ -119,87 +120,6 @@ private theorem abs_loewnerKernel_real_le {x y : ℝ} (hx : 0 < x) (hy : y ≤ 0
   have hsq : 0 ≤ x ^ 2 := sq_nonneg x
   have hinv : 0 ≤ x⁻¹ * (-y) := mul_nonneg (inv_nonneg.mpr hx.le) (by linarith)
   linarith
-
-private theorem norm_sub_ofReal_ge_im (y : ℝ) (z : ℂ) : |z.im| ≤ ‖(y : ℂ) - z‖ := by
-  have h := Complex.abs_im_le_norm ((y : ℂ) - z)
-  simpa using h
-
-private theorem norm_sub_ofReal_ge_re (y : ℝ) (z : ℂ) : |y - z.re| ≤ ‖(y : ℂ) - z‖ := by
-  have h := Complex.abs_re_le_norm ((y : ℂ) - z)
-  simpa using h
-
-private theorem norm_nevanlinnaKernel_le {z : ℂ} {y r : ℝ} (hr : 0 < r)
-    (hdist : r ≤ ‖(y : ℂ) - z‖) :
-    ‖(1 + z * (y : ℂ)) / ((y : ℂ) - z)‖ ≤ r⁻¹ + ‖z‖ * (1 + ‖z‖ / r) := by
-  have hden_pos : 0 < ‖(y : ℂ) - z‖ := lt_of_lt_of_le hr hdist
-  rw [norm_div, div_le_iff₀ hden_pos]
-  have hy_le : |y| ≤ ‖(y : ℂ) - z‖ + ‖z‖ := by
-    calc |y| = |(y - z.re) + z.re| := by ring_nf
-      _ ≤ |y - z.re| + |z.re| := abs_add_le _ _
-      _ ≤ ‖(y : ℂ) - z‖ + ‖z‖ := add_le_add (norm_sub_ofReal_ge_re y z) (Complex.abs_re_le_norm z)
-  have hnum : ‖1 + z * (y : ℂ)‖ ≤ 1 + ‖z‖ * |y| := by
-    calc ‖1 + z * (y : ℂ)‖ ≤ ‖(1 : ℂ)‖ + ‖z * (y : ℂ)‖ := norm_add_le _ _
-      _ = 1 + ‖z‖ * |y| := by rw [norm_one, norm_mul, Complex.norm_real, Real.norm_eq_abs]
-  have h1 : 1 ≤ r⁻¹ * ‖(y : ℂ) - z‖ := by
-    rw [inv_mul_eq_div, one_le_div hr]; exact hdist
-  have h2 : ‖z‖ ≤ (‖z‖ / r) * ‖(y : ℂ) - z‖ := by
-    rw [div_mul_eq_mul_div, le_div_iff₀ hr]
-    exact mul_le_mul_of_nonneg_left hdist (norm_nonneg z)
-  have h3 : |y| ≤ (1 + ‖z‖ / r) * ‖(y : ℂ) - z‖ := by linarith
-  have h4 : ‖z‖ * |y| ≤ ‖z‖ * (1 + ‖z‖ / r) * ‖(y : ℂ) - z‖ := by
-    rw [mul_assoc]; exact mul_le_mul_of_nonneg_left h3 (norm_nonneg z)
-  linarith
-
-private theorem im_nevanlinnaKernel (y : ℝ) (z : ℂ) :
-    ((1 + z * (y : ℂ)) / ((y : ℂ) - z)).im =
-      (1 + y ^ 2) * z.im / ((y - z.re) ^ 2 + z.im ^ 2) := by
-  have hnsq : Complex.normSq ((y : ℂ) - z) = (y - z.re) ^ 2 + z.im ^ 2 := by
-    simp [Complex.normSq_apply]; ring
-  rw [Complex.div_im, hnsq]
-  simp only [Complex.add_re, Complex.one_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-    mul_zero, sub_zero, Complex.add_im, Complex.one_im, Complex.mul_im, zero_add,
-    Complex.sub_re, Complex.sub_im]
-  ring
-
-private theorem norm_nevanlinnaKernel_deriv_le {z : ℂ} {y r : ℝ} (hr : 0 < r)
-    (hdist : r ≤ ‖(y : ℂ) - z‖) :
-    ‖(1 + (y : ℂ) ^ 2) / ((y : ℂ) - z) ^ 2‖ ≤ r⁻¹ ^ 2 + (1 + ‖z‖ / r) ^ 2 := by
-  have hden_pos : 0 < ‖(y : ℂ) - z‖ := lt_of_lt_of_le hr hdist
-  have hy_le : |y| ≤ (1 + ‖z‖ / r) * ‖(y : ℂ) - z‖ := by
-    have h1 : |y| ≤ ‖(y : ℂ) - z‖ + ‖z‖ := by
-      calc |y| = |(y - z.re) + z.re| := by ring_nf
-        _ ≤ |y - z.re| + |z.re| := abs_add_le _ _
-        _ ≤ ‖(y : ℂ) - z‖ + ‖z‖ := add_le_add (norm_sub_ofReal_ge_re y z) (Complex.abs_re_le_norm z)
-    have h2 : ‖z‖ ≤ (‖z‖ / r) * ‖(y : ℂ) - z‖ := by
-      rw [div_mul_eq_mul_div, le_div_iff₀ hr]
-      exact mul_le_mul_of_nonneg_left hdist (norm_nonneg z)
-    linarith
-  have hysq : y ^ 2 ≤ (1 + ‖z‖ / r) ^ 2 * ‖(y : ℂ) - z‖ ^ 2 := by
-    have hsq := mul_self_le_mul_self (abs_nonneg y) hy_le
-    have hsq' : |y| ^ 2 ≤ ((1 + ‖z‖ / r) * ‖(y : ℂ) - z‖) ^ 2 := by simpa only [sq] using hsq
-    rw [sq_abs, mul_pow] at hsq'
-    exact hsq'
-  have h1sq : 1 ≤ r⁻¹ ^ 2 * ‖(y : ℂ) - z‖ ^ 2 := by
-    have h1 : 1 ≤ r⁻¹ * ‖(y : ℂ) - z‖ := by rw [inv_mul_eq_div, one_le_div hr]; exact hdist
-    have := mul_self_le_mul_self zero_le_one h1
-    simpa [sq, mul_mul_mul_comm] using this
-  have hnum : ‖1 + (y : ℂ) ^ 2‖ = 1 + y ^ 2 := by
-    rw [show (1 : ℂ) + (y : ℂ) ^ 2 = ((1 + y ^ 2 : ℝ) : ℂ) by push_cast; rfl,
-      Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-  rw [norm_div, norm_pow, hnum, div_le_iff₀ (sq_pos_of_pos hden_pos)]
-  linarith
-
-private theorem integrable_nevanlinnaKernel_of_dist {μ : Measure ℝ} [IsFiniteMeasure μ]
-    {z : ℂ} {s : Set ℝ} {r : ℝ} (hr : 0 < r) (hs : MeasurableSet s)
-    (hdist : ∀ y ∈ s, r ≤ ‖(y : ℂ) - z‖) :
-    IntegrableOn (fun y : ℝ ↦ (1 + z * (y : ℂ)) / ((y : ℂ) - z)) s μ := by
-  have hmeas : AEStronglyMeasurable (fun y : ℝ ↦ (1 + z * (y : ℂ)) / ((y : ℂ) - z))
-      (μ.restrict s) :=
-    ((measurable_const.add (measurable_const.mul Complex.continuous_ofReal.measurable)).div
-      (Complex.continuous_ofReal.measurable.sub measurable_const)).aestronglyMeasurable
-  refine Integrable.of_bound hmeas (r⁻¹ + ‖z‖ * (1 + ‖z‖ / r)) ?_
-  refine (ae_restrict_iff' hs).mpr (Eventually.of_forall fun y hy ↦ ?_)
-  exact norm_nevanlinnaKernel_le hr (hdist y hy)
 
 end KernelAux
 
@@ -246,177 +166,143 @@ theorem LoewnerIntegralRep.isOperatorMonotoneOn {f : ℝ → ℝ} (hf : LoewnerI
 
 end RepToOpMon
 
+/-! ### The slit plane -/
+
+private theorem setOf_im_ne_zero_or_re_pos :
+    {z : ℂ | z.im ≠ 0 ∨ 0 < z.re} = slitPlane :=
+  Set.ext fun _ ↦ or_comm
+
+/-- Two holomorphic functions on the slit plane which agree on `(0, ∞)` are equal. -/
+private theorem eqOn_slitPlane_of_eq_ofReal {F G : ℂ → ℂ} (hF : DifferentiableOn ℂ F slitPlane)
+    (hG : DifferentiableOn ℂ G slitPlane) (h : ∀ x : ℝ, 0 < x → F x = G x) :
+    EqOn F G slitPlane := by
+  refine (hF.analyticOnNhd isOpen_slitPlane).eqOn_of_preconnected_of_frequently_eq
+    (hG.analyticOnNhd isOpen_slitPlane) 
+    (starConvex_one_slitPlane.isPathConnected one_mem_slitPlane).isConnected.isPreconnected
+    one_mem_slitPlane ?_
+  have hlim : Tendsto (fun k : ℕ ↦ ((1 + 1 / ((k : ℝ) + 1) : ℝ) : ℂ)) atTop (𝓝[≠] 1) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, Eventually.of_forall fun k ↦ ?_⟩
+    · refine (Complex.continuous_ofReal.tendsto' 1 1 Complex.ofReal_one).comp ?_
+      simpa using tendsto_const_nhds.add (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+    · rw [Set.mem_compl_singleton_iff, ← Complex.ofReal_one, Ne, Complex.ofReal_inj]
+      have : (0 : ℝ) < 1 / ((k : ℝ) + 1) := by positivity
+      linarith
+  exact hlim.frequently (Frequently.of_forall fun k ↦ h _ (by positivity))
+
 /-! ### Direction `(3) ⇒ (2)`: integral representation implies Pick continuation -/
 
 section RepToPick
 
-private theorem LoewnerIntegralRep.exists_pick_extension {f : ℝ → ℝ}
-    {a b : ℝ} {μ : Measure ℝ} [IsFiniteMeasure μ]
-    (hrep : ∀ x > 0, f x = a + b * x + ∫ y in Set.Iic (0 : ℝ), (1 + x * y) / (y - x) ∂μ) :
-    let F : ℂ → ℂ := fun z ↦
-      (a : ℂ) + (b : ℂ) * z + ∫ y in Set.Iic (0 : ℝ), (1 + z * (y : ℂ)) / ((y : ℂ) - z) ∂μ
-    DifferentiableOn ℂ F {z : ℂ | z.im ≠ 0 ∨ 0 < z.re} ∧
-    (∀ x : ℝ, 0 < x → F (x : ℂ) = (f x : ℂ)) ∧
-    (∀ z : ℂ, 0 < z.im →
-      (F z).im = b * z.im +
-        ∫ y in Set.Iic (0 : ℝ), (1 + y ^ 2) * z.im / ((y - z.re) ^ 2 + z.im ^ 2) ∂μ) := by
-  intro F
-  refine ⟨?_, ?_, ?_⟩
-  · -- Holomorphicity on the slit plane `Ω = {z | z.im ≠ 0 ∨ 0 < z.re}`
-    intro z₀ hz₀
-    have hr_ex : ∃ r > 0, ∀ z ∈ ball z₀ r, ∀ y ∈ Set.Iic (0 : ℝ), r ≤ ‖(y : ℂ) - z‖ := by
-      rcases hz₀ with him | hre
-      · refine ⟨|z₀.im| / 2, half_pos (abs_pos.mpr him), fun z hz y _ ↦ ?_⟩
-        have hsub : |z₀.im - z.im| < |z₀.im| / 2 := by
-          calc |z₀.im - z.im| = |(z₀ - z).im| := by simp
-            _ ≤ ‖z₀ - z‖ := Complex.abs_im_le_norm _
-            _ = dist z z₀ := by rw [dist_comm, dist_eq_norm]
-            _ < |z₀.im| / 2 := hz
-        have him_ge : |z₀.im| / 2 ≤ |z.im| := by
-          have := abs_sub_abs_le_abs_sub z₀.im z.im
-          linarith
-        exact him_ge.trans (norm_sub_ofReal_ge_im y z)
-      · refine ⟨z₀.re / 2, half_pos hre, fun z hz y hy ↦ ?_⟩
-        have hsub : |z₀.re - z.re| < z₀.re / 2 := by
-          calc |z₀.re - z.re| = |(z₀ - z).re| := by simp
-            _ ≤ ‖z₀ - z‖ := Complex.abs_re_le_norm _
-            _ = dist z z₀ := by rw [dist_comm, dist_eq_norm]
-            _ < z₀.re / 2 := hz
-        have hre_ge : z₀.re / 2 ≤ z.re := by linarith [(abs_lt.mp hsub).2]
-        have hy_le : y ≤ 0 := hy
-        have habs : z₀.re / 2 ≤ |y - z.re| := by
-          rw [abs_of_neg (by linarith)]; linarith
-        exact habs.trans (norm_sub_ofReal_ge_re y z)
-    obtain ⟨r, hr, hdist⟩ := hr_ex
-    let M : ℝ := ‖z₀‖ + r
-    have hdiff_int : HasDerivAt
-        (fun z : ℂ ↦ ∫ y in Set.Iic (0 : ℝ), (1 + z * (y : ℂ)) / ((y : ℂ) - z) ∂μ)
-        (∫ y in Set.Iic (0 : ℝ), (1 + (y : ℂ) ^ 2) / ((y : ℂ) - z₀) ^ 2 ∂μ) z₀ := by
-      refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le
-        (μ := μ.restrict (Set.Iic (0 : ℝ)))
-        (F := fun (z : ℂ) (y : ℝ) ↦ (1 + z * (y : ℂ)) / ((y : ℂ) - z))
-        (F' := fun (z : ℂ) (y : ℝ) ↦ (1 + (y : ℂ) ^ 2) / ((y : ℂ) - z) ^ 2)
-        (bound := fun (_ : ℝ) ↦ r⁻¹ ^ 2 + (1 + M / r) ^ 2)
-        (ball_mem_nhds z₀ hr) ?_ ?_ ?_ ?_ ?_ ?_).2
-      · refine Eventually.of_forall fun z ↦ ?_
-        exact ((measurable_const.add
-          (measurable_const.mul Complex.continuous_ofReal.measurable)).div
-          (Complex.continuous_ofReal.measurable.sub measurable_const)).aestronglyMeasurable
-      · exact integrable_nevanlinnaKernel_of_dist hr measurableSet_Iic
-          (fun y hy ↦ hdist z₀ (mem_ball_self hr) y hy)
-      · exact ((measurable_const.add (Complex.continuous_ofReal.measurable.pow_const 2)).div
-          ((Complex.continuous_ofReal.measurable.sub measurable_const).pow_const
-            2)).aestronglyMeasurable
-      · refine (ae_restrict_iff' measurableSet_Iic).mpr (Eventually.of_forall fun y hy z hz ↦ ?_)
-        have hz_norm : ‖z‖ ≤ M := by
-          have : ‖z - z₀‖ < r := by simpa [dist_eq_norm] using hz
-          calc ‖z‖ = ‖(z - z₀) + z₀‖ := by ring_nf
-            _ ≤ ‖z - z₀‖ + ‖z₀‖ := norm_add_le _ _
-            _ ≤ M := by dsimp [M]; linarith
-        calc ‖(1 + (y : ℂ) ^ 2) / ((y : ℂ) - z) ^ 2‖
-            ≤ r⁻¹ ^ 2 + (1 + ‖z‖ / r) ^ 2 := norm_nevanlinnaKernel_deriv_le hr (hdist z hz y hy)
-          _ ≤ r⁻¹ ^ 2 + (1 + M / r) ^ 2 := by
-              gcongr
-      · exact integrable_const _
-      · refine (ae_restrict_iff' measurableSet_Iic).mpr (Eventually.of_forall fun y hy z hz ↦ ?_)
-        have hne : (y : ℂ) - z ≠ 0 := norm_pos_iff.mp (lt_of_lt_of_le hr (hdist z hz y hy))
-        have h1 : HasDerivAt (fun w : ℂ ↦ 1 + w * (y : ℂ)) (y : ℂ) z := by
-          simpa using ((hasDerivAt_id z).mul_const (y : ℂ)).const_add 1
-        have h2 : HasDerivAt (fun w : ℂ ↦ (y : ℂ) - w) (-1 : ℂ) z := by
-          simpa using (hasDerivAt_id z).const_sub (y : ℂ)
-        have hq := h1.div h2 hne
-        refine hq.congr_deriv ?_
-        congr 1; ring
-    have hF_deriv : HasDerivAt F
-        ((b : ℂ) + ∫ y in Set.Iic (0 : ℝ), (1 + (y : ℂ) ^ 2) / ((y : ℂ) - z₀) ^ 2 ∂μ) z₀ := by
-      have hlin : HasDerivAt (fun z : ℂ ↦ (a : ℂ) + (b : ℂ) * z) (b : ℂ) z₀ := by
-        simpa using ((hasDerivAt_id z₀).const_mul (b : ℂ)).const_add (a : ℂ)
-      exact hlin.add hdiff_int
-    exact hF_deriv.differentiableAt.differentiableWithinAt
-  · -- Agreement with `f` on `(0, ∞)`
-    intro x hx
-    dsimp only [F]
-    rw [hrep x hx]
-    push_cast
-    congr 1
-    have hint : IntegrableOn (fun y : ℝ ↦ (1 + x * y) / (y - x)) (Set.Iic (0 : ℝ)) μ := by
-      have hmeas : AEStronglyMeasurable (fun y : ℝ ↦ (1 + x * y) / (y - x))
-          (μ.restrict (Set.Iic (0 : ℝ))) :=
-        ((measurable_const.add (measurable_const.mul measurable_id)).div
-          (measurable_id.sub measurable_const)).aestronglyMeasurable
-      refine Integrable.of_bound hmeas (x + x⁻¹) ?_
-      exact (ae_restrict_iff' measurableSet_Iic).mpr (Eventually.of_forall fun y hy ↦ by
-        rw [Real.norm_eq_abs]; exact abs_loewnerKernel_real_le hx hy)
-    have hcomm := Complex.ofRealCLM.integral_comp_comm hint
-    simpa [Function.comp_def] using hcomm
-  · -- Imaginary part formula on `{z | 0 < z.im}`
-    intro z hz
-    have hint : IntegrableOn (fun y : ℝ ↦ (1 + z * (y : ℂ)) / ((y : ℂ) - z)) (Set.Iic (0 : ℝ)) μ :=
-      integrable_nevanlinnaKernel_of_dist (μ := μ) hz measurableSet_Iic
-        (fun y _ ↦ by simpa [abs_of_pos hz] using norm_sub_ofReal_ge_im y z)
-    have him_int := Complex.imCLM.integral_comp_comm hint
-    have hcongr : Set.EqOn (fun y : ℝ ↦ ((1 + z * (y : ℂ)) / ((y : ℂ) - z)).im)
-        (fun y : ℝ ↦ (1 + y ^ 2) * z.im / ((y - z.re) ^ 2 + z.im ^ 2)) (Set.Iic (0 : ℝ)) :=
-      fun y _ ↦ im_nevanlinnaKernel y z
-    change ((a : ℂ) + (b : ℂ) * z +
-      ∫ y in Set.Iic (0 : ℝ), (1 + z * (y : ℂ)) / ((y : ℂ) - z) ∂μ).im = _
-    simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re, zero_mul,
-      add_zero, zero_add]
-    congr 1
-    rw [← Complex.imCLM_apply, ← him_int]
-    exact setIntegral_congr_fun measurableSet_Iic hcongr
+private theorem compactLoewnerDenom_ne_zero {z : ℂ} (hz : z ∈ slitPlane) (u : Icc (0 : ℝ) 1) :
+    (1 - (u.val : ℂ)) + u.val * z ≠ 0 := by
+  intro h
+  have hre := congrArg Complex.re h
+  have him := congrArg Complex.im h
+  simp only [Complex.add_re, Complex.sub_re, Complex.one_re, Complex.ofReal_re, Complex.mul_re,
+    Complex.ofReal_im, zero_mul, sub_zero, Complex.zero_re, Complex.add_im, Complex.sub_im,
+    Complex.one_im, Complex.mul_im, add_zero, zero_add, Complex.zero_im, mul_eq_zero] at hre him
+  rcases hz with hz | hz
+  · exact (loewnerElem_denom_pos u.property hz).ne' hre
+  · rw [him.resolve_right hz] at hre
+    norm_num at hre
 
-/-- `(3) ⇒ (2)` of Wolf, Theorem 5.9 (unrestricted): every function admitting a Loewner integral
-representation has a Pick analytic continuation mapping the upper half-plane into
-`{z | 0 ≤ z.im}`. -/
+private theorem differentiableOn_integral_compactLoewnerKernel (ρ : Measure (Icc (0 : ℝ) 1))
+    [IsFiniteMeasure ρ] :
+    DifferentiableOn ℂ (fun z : ℂ ↦ ∫ u, (z - 1) / ((1 - (u.val : ℂ)) + u.val * z) ∂ρ)
+      slitPlane := by
+  have hK (z : ℂ) (hz : z ∈ slitPlane) (u : Icc (0 : ℝ) 1) :
+      HasDerivAt (fun z : ℂ ↦ (z - 1) / ((1 - (u.val : ℂ)) + u.val * z))
+        (((1 - (u.val : ℂ)) + u.val * z) ^ 2)⁻¹ z := by
+    have h := ((hasDerivAt_id z).sub_const 1).div
+      (((hasDerivAt_id z).const_mul (u.val : ℂ)).const_add (1 - (u.val : ℂ)))
+      (compactLoewnerDenom_ne_zero hz u)
+    refine h.congr_deriv ?_
+    rw [inv_eq_one_div]
+    congr 1
+    simp only [id]
+    ring
+  have hden : Continuous fun p : ℂ × Icc (0 : ℝ) 1 ↦ (1 - (p.2.val : ℂ)) + p.2.val * p.1 := by
+    fun_prop
+  have hne (p : ℂ × Icc (0 : ℝ) 1) (hp : p ∈ slitPlane ×ˢ (univ : Set (Icc (0 : ℝ) 1))) :
+      (1 - (p.2.val : ℂ)) + p.2.val * p.1 ≠ 0 :=
+    compactLoewnerDenom_ne_zero hp.1 p.2
+  have hKc : ContinuousOn (fun p : ℂ × Icc (0 : ℝ) 1 ↦
+      (p.1 - 1) / ((1 - (p.2.val : ℂ)) + p.2.val * p.1)) (slitPlane ×ˢ univ) :=
+    (by fun_prop : Continuous fun p : ℂ × Icc (0 : ℝ) 1 ↦ p.1 - 1).continuousOn.div
+      hden.continuousOn hne
+  have hK'c : ContinuousOn (fun p : ℂ × Icc (0 : ℝ) 1 ↦
+      ContinuousLinearMap.toSpanSingleton ℂ (((1 - (p.2.val : ℂ)) + p.2.val * p.1) ^ 2)⁻¹)
+      (slitPlane ×ˢ univ) :=
+    (ContinuousLinearMap.toSpanSingletonCLE (𝕜 := ℂ) (E := ℂ)).continuous.comp_continuousOn
+      ((hden.pow 2).continuousOn.inv₀ fun p hp ↦ pow_ne_zero 2 (hne p hp))
+  intro z hz
+  have h := hasFDerivAt_integral_of_continuousOn_fderiv (𝕜 := ℂ) (μ := ρ)
+    (F := fun (z : ℂ) (u : Icc (0 : ℝ) 1) ↦ (z - 1) / ((1 - (u.val : ℂ)) + u.val * z))
+    (isOpen_slitPlane.mem_nhds hz) isCompact_univ MeasurableSet.univ (measure_ne_top _ _)
+    Subset.rfl hKc (fun u _ y hy ↦ (hK y hy u).differentiableAt.differentiableWithinAt)
+    (hK'c.congr fun p hp ↦ (hK p.1 hp.1 p.2).hasFDerivAt.fderiv)
+  simp only [Measure.restrict_univ] at h
+  exact h.differentiableAt.differentiableWithinAt
+
+/-- The function `z ↦ f 1 + ∫ u, (z - 1) / ((1 - u) + u * z) ∂ρ` continues `f` to the slit plane.
+The imaginary part of the integrand is `Im z / |(1 - u) + u * z| ^ 2`. -/
+private theorem HasCompactLoewnerRep.exists_pick_extension {f : ℝ → ℝ}
+    (hf : HasCompactLoewnerRep f) :
+    ∃ F : ℂ → ℂ, DifferentiableOn ℂ F slitPlane ∧ (∀ x : ℝ, 0 < x → F x = f x) ∧
+      (∀ z : ℂ, 0 < z.im → 0 ≤ (F z).im) ∧
+      ((¬∃ c : ℝ, ∀ x > 0, f x = c) → ∀ z : ℂ, 0 < z.im → 0 < (F z).im) := by
+  obtain ⟨ρ, hρ⟩ := hf
+  let K : ℂ → Icc (0 : ℝ) 1 → ℂ := fun z u ↦ (z - 1) / ((1 - (u.val : ℂ)) + u.val * z)
+  have hKu {z : ℂ} (hz : z ∈ slitPlane) : Continuous (K z) :=
+    Continuous.div (by fun_prop) (by fun_prop) (compactLoewnerDenom_ne_zero hz)
+  have hKint {z : ℂ} (hz : z ∈ slitPlane) : Integrable (K z) (ρ : Measure _) :=
+    integrable_of_continuous_of_compactSpace (hKu hz) _
+  let q : ℂ → Icc (0 : ℝ) 1 → ℝ := fun z u ↦
+    z.im / Complex.normSq ((1 - (u.val : ℂ)) + u.val * z)
+  have hqpos {z : ℂ} (hz : 0 < z.im) (u : Icc (0 : ℝ) 1) : 0 < q z u :=
+    div_pos hz (Complex.normSq_pos.mpr (compactLoewnerDenom_ne_zero (Or.inr hz.ne') u))
+  have hqc {z : ℂ} (hz : 0 < z.im) : Continuous (q z) :=
+    continuous_const.div (Complex.continuous_normSq.comp (by fun_prop)) fun u ↦
+      (Complex.normSq_pos.mpr (compactLoewnerDenom_ne_zero (Or.inr hz.ne') u)).ne'
+  have him {z : ℂ} (hz : 0 < z.im) :
+      ((f 1 : ℂ) + ∫ u, K z u ∂(ρ : Measure _)).im = ∫ u, q z u ∂(ρ : Measure _) := by
+    rw [Complex.add_im, Complex.ofReal_im, zero_add, ← Complex.imCLM_apply,
+      ← Complex.imCLM.integral_comp_comm (hKint (Or.inr hz.ne'))]
+    refine integral_congr_ae (Eventually.of_forall fun u ↦ ?_)
+    simp only [K, q, Complex.imCLM_apply, Complex.div_im, ← sub_div, Complex.add_re,
+      Complex.sub_re, Complex.one_re, Complex.ofReal_re, Complex.mul_re, Complex.ofReal_im,
+      zero_mul, sub_zero, Complex.add_im, Complex.sub_im, Complex.one_im, Complex.mul_im, add_zero,
+      zero_add]
+    congr 1
+    ring
+  refine ⟨fun z ↦ f 1 + ∫ u, K z u ∂(ρ : Measure _), fun z hz ↦ ?_, fun x hx ↦ ?_,
+    fun z hz ↦ ?_, fun hnc z hz ↦ ?_⟩
+  · exact (differentiableOn_integral_compactLoewnerKernel (ρ : Measure _) z hz).const_add _
+  · rw [hρ x hx, Complex.ofReal_add, ← integral_complex_ofReal]
+    simp [K]
+  · rw [him hz]
+    exact integral_nonneg fun u ↦ (hqpos hz u).le
+  · rw [him hz]
+    refine (integral_nonneg fun u ↦ (hqpos hz u).le).lt_of_ne fun h ↦ hnc ⟨f 1, fun x hx ↦ ?_⟩
+    rw [hρ x hx, finiteMeasure_eq_zero_of_integral_eq_zero (hqc hz) (hqpos hz) h.symm,
+      integral_zero_measure, add_zero]
+
+/-- `(3) ⇒ (2)` of Wolf, Theorem 5.9: every function with a Loewner integral representation has a
+Pick continuation. -/
 theorem LoewnerIntegralRep.hasPickContinuation {f : ℝ → ℝ} (hf : LoewnerIntegralRep f) :
     HasPickContinuation f := by
-  obtain ⟨a, b, μ, hb, hμ_fin, -, hrep⟩ := hf
-  have ⟨hdiff, hagree, him⟩ := LoewnerIntegralRep.exists_pick_extension hrep
-  refine ⟨_, hdiff, hagree, fun z hz ↦ ?_⟩
-  rw [him z hz]
-  refine add_nonneg (mul_nonneg hb hz.le) ?_
-  refine setIntegral_nonneg measurableSet_Iic fun y _ ↦ ?_
-  positivity
+  obtain ⟨F, hF, hagree, him, -⟩ :=
+    hf.isOperatorMonotoneOn.hasCompactLoewnerRep.exists_pick_extension
+  exact ⟨F, setOf_im_ne_zero_or_re_pos ▸ hF, hagree, him⟩
 
 /-- `(3) ⇒ (2)` of Wolf, Theorem 5.9 (strict Pick positivity for non-constant functions):
 a non-constant function with a Loewner integral representation has a strict Pick continuation
 with `0 < (F z).im` on the open upper half-plane. -/
 theorem LoewnerIntegralRep.hasStrictPickContinuation {f : ℝ → ℝ} (hf : LoewnerIntegralRep f)
     (hnc : ¬∃ c : ℝ, ∀ x > 0, f x = c) : HasStrictPickContinuation f := by
-  obtain ⟨a, b, μ, hb, hμ_fin, hsupp, hrep⟩ := hf
-  have ⟨hdiff, hagree, him⟩ := LoewnerIntegralRep.exists_pick_extension hrep
-  refine ⟨_, hdiff, hagree, fun z hz ↦ ?_⟩
-  rw [him z hz]
-  have hint_nn : 0 ≤ ∫ y in Set.Iic (0 : ℝ),
-      (1 + y ^ 2) * z.im / ((y - z.re) ^ 2 + z.im ^ 2) ∂μ :=
-    setIntegral_nonneg measurableSet_Iic fun y _ ↦ by positivity
-  rcases eq_or_lt_of_le hb with rfl | hb_pos
-  · rw [zero_mul, zero_add]
-    have hμ_ne : μ.restrict (Set.Iic (0 : ℝ)) ≠ 0 := by
-      intro h0
-      refine hnc ⟨a, fun x hx ↦ ?_⟩
-      rw [hrep x hx, h0]; simp
-    have hpos_fn : ∀ y : ℝ, 0 < (1 + y ^ 2) * z.im / ((y - z.re) ^ 2 + z.im ^ 2) :=
-      fun y ↦ by positivity
-    have hint_fn : Integrable
-        (fun y : ℝ ↦ (1 + y ^ 2) * z.im / ((y - z.re) ^ 2 + z.im ^ 2))
-        (μ.restrict (Set.Iic (0 : ℝ))) := by
-      have hker := integrable_nevanlinnaKernel_of_dist (μ := μ) (s := Set.Iic (0 : ℝ))
-        hz measurableSet_Iic
-        (fun y _ ↦ by simpa [abs_of_pos hz] using norm_sub_ofReal_ge_im y z)
-      have him_int := Complex.imCLM.integrable_comp hker
-      refine him_int.congr ?_
-      exact (ae_restrict_iff' measurableSet_Iic).mpr (Eventually.of_forall fun y _ ↦
-        im_nevanlinnaKernel y z)
-    rw [integral_pos_iff_support_of_nonneg (fun y ↦ (hpos_fn y).le) hint_fn]
-    have hsupp_eq : Function.support
-        (fun y : ℝ ↦ (1 + y ^ 2) * z.im / ((y - z.re) ^ 2 + z.im ^ 2)) = Set.univ := by
-      ext y; simp only [Function.mem_support, Set.mem_univ, iff_true]; exact (hpos_fn y).ne'
-    rw [hsupp_eq, pos_iff_ne_zero]
-    intro huniv0
-    exact hμ_ne (Measure.measure_univ_eq_zero.mp huniv0)
-  · linarith [mul_pos hb_pos hz]
+  obtain ⟨F, hF, hagree, -, him⟩ :=
+    hf.isOperatorMonotoneOn.hasCompactLoewnerRep.exists_pick_extension
+  exact ⟨F, setOf_im_ne_zero_or_re_pos ▸ hF, hagree, him hnc⟩
 
 end RepToPick
 
@@ -424,295 +310,275 @@ end RepToPick
 
 section PickToRep
 
-/-- The boundary behaviour of a Nevanlinna representation controls its measure: the interval of
-radius `ε` about `x` has measure at most `2ε Im F(x + iε)`, because the kernel of the
-representation is at least `1/(2ε)` there. -/
-private theorem measureReal_closedBall_le_nevanlinna_im {F : ℂ → ℂ} {a b : ℝ}
-    (μ : Measure ℝ) [IsFiniteMeasure μ] (hb : 0 ≤ b)
-    (hF_rep : ∀ z : ℂ, 0 < z.im → F z = (a : ℂ) + (b : ℂ) * z +
-      ∫ y : ℝ, (1 + z * (y : ℂ)) / ((y : ℂ) - z) ∂μ)
-    {ε : ℝ} (hε : 0 < ε) (x : ℝ) :
-    μ.real (closedBall x ε) ≤ 2 * ε * (F ((x : ℂ) + (ε : ℂ) * I)).im := by
-  have hz : 0 < ((x : ℂ) + (ε : ℂ) * I).im := by simp [hε]
-  have hker_int : Integrable (fun y : ℝ ↦
-      (1 + ((x : ℂ) + (ε : ℂ) * I) * (y : ℂ)) /
-        ((y : ℂ) - ((x : ℂ) + (ε : ℂ) * I))) μ := by
-    have := integrable_nevanlinnaKernel_of_dist (μ := μ) (s := Set.univ) hε MeasurableSet.univ
-      (z := (x : ℂ) + (ε : ℂ) * I) fun y _ ↦ by
-        simpa [abs_of_pos hε] using norm_sub_ofReal_ge_im y ((x : ℂ) + (ε : ℂ) * I)
-    simpa using this
-  have him (y : ℝ) : ((1 + ((x : ℂ) + (ε : ℂ) * I) * (y : ℂ)) /
-      ((y : ℂ) - ((x : ℂ) + (ε : ℂ) * I))).im =
-        (1 + y ^ 2) * ε / ((y - x) ^ 2 + ε ^ 2) := by
-    simpa using im_nevanlinnaKernel y ((x : ℂ) + (ε : ℂ) * I)
-  have hint : Integrable (fun y : ℝ ↦ (1 + y ^ 2) * ε / ((y - x) ^ 2 + ε ^ 2)) μ :=
-    (Complex.imCLM.integrable_comp hker_int).congr (Eventually.of_forall him)
-  have him_eq : (F ((x : ℂ) + (ε : ℂ) * I)).im =
-      b * ε + ∫ y : ℝ, (1 + y ^ 2) * ε / ((y - x) ^ 2 + ε ^ 2) ∂μ := by
-    rw [hF_rep _ hz]
-    simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re,
-      Complex.I_re, Complex.I_im, mul_zero, mul_one, zero_mul, add_zero, zero_add]
-    rw [← Complex.imCLM_apply, ← Complex.imCLM.integral_comp_comm hker_int]
-    simp only [Complex.imCLM_apply, him]
-  have hball : closedBall x ε ⊆
-      {y : ℝ | (2 * ε)⁻¹ ≤ (1 + y ^ 2) * ε / ((y - x) ^ 2 + ε ^ 2)} := fun y hy ↦ by
-    rw [Real.closedBall_eq_Icc] at hy
-    have hsq : (y - x) ^ 2 ≤ ε ^ 2 := sq_le_sq' (by linarith [hy.1]) (by linarith [hy.2])
-    rw [Set.mem_ofPred_eq, inv_eq_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
-    nlinarith [sq_nonneg (y * ε)]
-  have hmarkov := (mul_le_mul_of_nonneg_left (measureReal_mono (μ := μ) hball)
-    (inv_nonneg.mpr (by positivity : 0 ≤ 2 * ε))).trans
-      (mul_meas_ge_le_integral_of_nonneg (Eventually.of_forall fun y ↦ by positivity) hint _)
-  rw [inv_mul_le_iff₀ (by positivity)] at hmarkov
-  rw [him_eq]
-  exact hmarkov.trans (mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (mul_nonneg hb hε.le))
-    (by positivity))
+/-- A Pick continuation is symmetric under conjugation, so `Im F` has the sign of `Im z` on the
+whole slit plane. -/
+private theorem im_mul_im_nonneg_of_pick {f : ℝ → ℝ} {F : ℂ → ℂ}
+    (hF : DifferentiableOn ℂ F slitPlane) (hagree : ∀ x : ℝ, 0 < x → F x = f x)
+    (him : ∀ z : ℂ, 0 < z.im → 0 ≤ (F z).im) {z : ℂ} (hz : z ∈ slitPlane) :
+    0 ≤ z.im * (F z).im := by
+  have hconj_mem {w : ℂ} (hw : w ∈ slitPlane) : conj w ∈ slitPlane := by
+    simpa [mem_slitPlane_iff] using hw
+  have hconj : EqOn (conj ∘ F ∘ conj) F slitPlane := by
+    refine eqOn_slitPlane_of_eq_ofReal (fun w hw ↦ ?_) hF fun x hx ↦ by simp [hagree x hx]
+    have h := (hF.differentiableAt (isOpen_slitPlane.mem_nhds (hconj_mem hw))).conj_conj
+    rw [Complex.conj_conj] at h
+    exact h.differentiableWithinAt
+  rcases lt_trichotomy z.im 0 with h | h | h
+  · have h1 := him (conj z) (by simpa using h)
+    have h2 := congrArg Complex.im (hconj hz)
+    simp only [Function.comp_apply, Complex.conj_im] at h2
+    exact mul_nonneg_of_nonpos_of_nonpos h.le (by linarith)
+  · simp [h]
+  · exact mul_nonneg h.le (him z h)
 
-private theorem real_boundary_nevanlinna {f : ℝ → ℝ} {F : ℂ → ℂ} {a b : ℝ}
-    (μ : Measure ℝ) [IsFiniteMeasure μ]
-    (hμ_rest : μ.restrict (Set.Iic (0 : ℝ)) = μ)
-    (hF_diff : DifferentiableOn ℂ F {z : ℂ | z.im ≠ 0 ∨ 0 < z.re})
-    (hF_agree : ∀ x : ℝ, 0 < x → F (x : ℂ) = (f x : ℂ))
-    (hF_rep : ∀ z : ℂ, 0 < z.im → F z = (a : ℂ) + (b : ℂ) * z +
-      ∫ y : ℝ, (1 + z * (y : ℂ)) / ((y : ℂ) - z) ∂μ)
-    (x : ℝ) (hx : 0 < x) :
-    f x = a + b * x + ∫ y in Set.Iic (0 : ℝ), (1 + x * y) / (y - x) ∂μ := by
-  have hpath : Tendsto (fun ε : ℝ ↦ (x : ℂ) + (ε : ℂ) * I) (𝓝[>] (0 : ℝ)) (𝓝 (x : ℂ)) := by
-    have hcont : Continuous (fun ε : ℝ ↦ (x : ℂ) + (ε : ℂ) * I) := by fun_prop
-    simpa using (hcont.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
-  have hF_lim : Tendsto (fun ε : ℝ ↦ F ((x : ℂ) + (ε : ℂ) * I)) (𝓝[>] (0 : ℝ)) (𝓝 (f x : ℂ)) := by
-    rw [← hF_agree x hx]
-    have hzero : Continuous (fun _ : ℂ ↦ (0 : ℝ)) := continuous_const
-    have hopen : IsOpen {z : ℂ | z.im ≠ 0 ∨ 0 < z.re} :=
-      (isOpen_ne_fun Complex.continuous_im hzero).union (isOpen_lt hzero Complex.continuous_re)
-    have hca : ContinuousAt F (x : ℂ) :=
-      hF_diff.continuousOn.continuousAt (hopen.mem_nhds (Or.inr (by simpa using hx)))
-    exact hca.tendsto.comp hpath
-  have hint_lim : Tendsto
-      (fun ε : ℝ ↦ ∫ y in Set.Iic (0 : ℝ),
-        (1 + ((x : ℂ) + (ε : ℂ) * I) * (y : ℂ)) / ((y : ℂ) - ((x : ℂ) + (ε : ℂ) * I)) ∂μ)
-      (𝓝[>] (0 : ℝ))
-      (𝓝 (∫ y in Set.Iic (0 : ℝ), (1 + (x : ℂ) * (y : ℂ)) / ((y : ℂ) - (x : ℂ)) ∂μ)) := by
-    refine tendsto_integral_filter_of_dominated_convergence
-      (fun _ ↦ x⁻¹ + (x + 1) * (1 + (x + 1) / x))
-      (μ := μ.restrict (Set.Iic (0 : ℝ))) (l := 𝓝[>] (0 : ℝ))
-      (Eventually.of_forall fun ε ↦
-        ((measurable_const.add (measurable_const.mul Complex.continuous_ofReal.measurable)).div
-          (Complex.continuous_ofReal.measurable.sub measurable_const)).aestronglyMeasurable)
-      ?_ (integrable_const _) ?_
-    · filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with ε hε
-      refine (ae_restrict_iff' measurableSet_Iic).mpr (Eventually.of_forall fun y hy ↦ ?_)
-      have hy_le : y ≤ 0 := hy
-      have hdist : x ≤ ‖(y : ℂ) - ((x : ℂ) + (ε : ℂ) * I)‖ := by
-        have habs : x ≤ |y - ((x : ℂ) + (ε : ℂ) * I).re| := by
-          simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, mul_zero,
-            Complex.ofReal_im, Complex.I_im, mul_one, sub_self, add_zero]
-          rw [abs_of_neg (by linarith)]; linarith
-        exact habs.trans (norm_sub_ofReal_ge_re y _)
-      have hnorm_z : ‖(x : ℂ) + (ε : ℂ) * I‖ ≤ x + 1 := by
-        calc ‖(x : ℂ) + (ε : ℂ) * I‖ ≤ ‖(x : ℂ)‖ + ‖(ε : ℂ) * I‖ := norm_add_le _ _
-          _ = x + ε := by
-              rw [Complex.norm_real, Real.norm_of_nonneg hx.le, norm_mul, Complex.norm_I, mul_one,
-                Complex.norm_real, Real.norm_of_nonneg hε.1.le]
-          _ ≤ x + 1 := by linarith [hε.2]
-      calc ‖(1 + ((x : ℂ) + (ε : ℂ) * I) * (y : ℂ)) / ((y : ℂ) - ((x : ℂ) + (ε : ℂ) * I))‖
-          ≤ x⁻¹ + ‖(x : ℂ) + (ε : ℂ) * I‖ * (1 + ‖(x : ℂ) + (ε : ℂ) * I‖ / x) :=
-            norm_nevanlinnaKernel_le hx hdist
-        _ ≤ x⁻¹ + (x + 1) * (1 + (x + 1) / x) := by gcongr
-    · refine (ae_restrict_iff' measurableSet_Iic).mpr (Eventually.of_forall fun y hy ↦ ?_)
-      have hy_le : y ≤ 0 := hy
-      have hne : (y : ℂ) - (x : ℂ) ≠ 0 := by
-        rw [← Complex.ofReal_sub]; exact Complex.ofReal_ne_zero.mpr (by linarith)
-      have hmul : ContinuousAt (fun z : ℂ ↦ z * (y : ℂ)) (x : ℂ) :=
-        continuousAt_id.mul continuousAt_const
-      have hnum : ContinuousAt (fun z : ℂ ↦ 1 + z * (y : ℂ)) (x : ℂ) :=
-        continuousAt_const.add hmul
-      have hden : ContinuousAt (fun z : ℂ ↦ (y : ℂ) - z) (x : ℂ) :=
-        continuousAt_const.sub continuousAt_id
-      have hcont : ContinuousAt (fun z : ℂ ↦ (1 + z * (y : ℂ)) / ((y : ℂ) - z)) (x : ℂ) :=
-        hnum.div hden hne
-      exact hcont.tendsto.comp hpath
-  have hrhs_lim : Tendsto
-      (fun ε : ℝ ↦ (a : ℂ) + (b : ℂ) * ((x : ℂ) + (ε : ℂ) * I) +
-        ∫ y in Set.Iic (0 : ℝ),
-          (1 + ((x : ℂ) + (ε : ℂ) * I) * (y : ℂ)) / ((y : ℂ) - ((x : ℂ) + (ε : ℂ) * I)) ∂μ)
-      (𝓝[>] (0 : ℝ))
-      (𝓝 ((a : ℂ) + (b : ℂ) * (x : ℂ) +
-        ∫ y in Set.Iic (0 : ℝ), (1 + (x : ℂ) * (y : ℂ)) / ((y : ℂ) - (x : ℂ)) ∂μ)) := by
-    have hlin : Tendsto (fun ε : ℝ ↦ (a : ℂ) + (b : ℂ) * ((x : ℂ) + (ε : ℂ) * I))
-        (𝓝[>] (0 : ℝ)) (𝓝 ((a : ℂ) + (b : ℂ) * (x : ℂ))) := by
-      have hcont : Continuous (fun ε : ℝ ↦ (a : ℂ) + (b : ℂ) * ((x : ℂ) + (ε : ℂ) * I)) := by
-        fun_prop
-      simpa using (hcont.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
-    exact hlin.add hint_lim
-  have heq_C : (f x : ℂ) = (a : ℂ) + (b : ℂ) * (x : ℂ) +
-      ∫ y in Set.Iic (0 : ℝ), (1 + (x : ℂ) * (y : ℂ)) / ((y : ℂ) - (x : ℂ)) ∂μ := by
-    refine tendsto_nhds_unique hF_lim (hrhs_lim.congr' ?_)
-    filter_upwards [self_mem_nhdsWithin] with ε hε
-    have hε' : 0 < ε := hε
-    rw [hμ_rest]
-    exact (hF_rep ((x : ℂ) + (ε : ℂ) * I) (by simp [hε'])).symm
-  have hint_real : IntegrableOn (fun y : ℝ ↦ (1 + x * y) / (y - x)) (Set.Iic (0 : ℝ)) μ := by
-    have hmeas : AEStronglyMeasurable (fun y : ℝ ↦ (1 + x * y) / (y - x))
-        (μ.restrict (Set.Iic (0 : ℝ))) :=
-      ((measurable_const.add (measurable_const.mul measurable_id)).div
-        (measurable_id.sub measurable_const)).aestronglyMeasurable
-    refine Integrable.of_bound hmeas (x + x⁻¹) ?_
-    exact (ae_restrict_iff' measurableSet_Iic).mpr (Eventually.of_forall fun y hy ↦ by
-      rw [Real.norm_eq_abs]; exact abs_loewnerKernel_real_le hx hy)
-  have hcomm := Complex.ofRealCLM.integral_comp_comm hint_real
-  have hcast_eq : ∫ y in Set.Iic (0 : ℝ), (1 + (x : ℂ) * (y : ℂ)) / ((y : ℂ) - (x : ℂ)) ∂μ =
-      ((∫ y in Set.Iic (0 : ℝ), (1 + x * y) / (y - x) ∂μ : ℝ) : ℂ) := by
-    simpa [Function.comp_def] using hcomm
-  rw [hcast_eq] at heq_C
-  exact_mod_cast heq_C
+/-- The map `w ↦ ((1 + w) / (1 - w)) ^ 2` sends the open unit disk into the slit plane, and
+preserves the sign of the imaginary part. -/
+private theorem sq_cayley_mem_slitPlane {w : ℂ} (hw : ‖w‖ < 1) :
+    ((1 + w) / (1 - w)) ^ 2 ∈ slitPlane ∧
+      ∃ c > 0, (((1 + w) / (1 - w)) ^ 2).im = c * w.im := by
+  have hne : 1 - w ≠ 0 := fun h ↦ by
+    rw [← sub_eq_zero.mp h, norm_one] at hw
+    exact lt_irrefl _ hw
+  have hN : 0 < Complex.normSq (1 - w) := Complex.normSq_pos.mpr hne
+  have hsq : w.re * w.re + w.im * w.im < 1 := by
+    rw [← Complex.normSq_apply, Complex.normSq_eq_norm_sq]
+    exact pow_lt_one₀ (norm_nonneg _) hw two_ne_zero
+  have hre : ((1 + w) / (1 - w)).re =
+      (1 - (w.re * w.re + w.im * w.im)) / Complex.normSq (1 - w) := by
+    simp only [Complex.div_re, ← add_div, Complex.add_re, Complex.sub_re, Complex.one_re,
+      Complex.add_im, Complex.sub_im, Complex.one_im]
+    congr 1
+    ring
+  have him : ((1 + w) / (1 - w)).im = 2 / Complex.normSq (1 - w) * w.im := by
+    simp only [Complex.div_im, ← sub_div, Complex.add_re, Complex.sub_re, Complex.one_re,
+      Complex.add_im, Complex.sub_im, Complex.one_im]
+    rw [div_mul_eq_mul_div]
+    congr 1
+    ring
+  have hre0 : 0 < ((1 + w) / (1 - w)).re := hre ▸ div_pos (by linarith) hN
+  set m := (1 + w) / (1 - w)
+  refine ⟨?_, 2 * m.re * (2 / Complex.normSq (1 - w)), by positivity, ?_⟩
+  · rw [mem_slitPlane_iff, sq, Complex.mul_re, Complex.mul_im]
+    by_cases h : m.im = 0
+    · left
+      rw [h]
+      nlinarith
+    · right
+      rw [mul_comm m.im, ← two_mul]
+      exact mul_ne_zero two_ne_zero (mul_ne_zero hre0.ne' h)
+  · rw [sq, Complex.mul_im, him]
+    ring
 
+/-- Let `x = (√s - 1) / (√s + 1)`, so that `s = ((1 + x) / (1 - x)) ^ 2`. For `0 < r < 1` the
+function `s ↦ f (((1 + r * x) / (1 - r * x)) ^ 2)` has the compact form of the Loewner
+representation: this is the Poisson formula for
+`(1 - w ^ 2) * (H w - H 0) / w`, where `H w = F (((1 + r * w) / (1 - r * w)) ^ 2)`. On the unit
+circle the real part of this function at `exp (θ * I)` is `2 * sin θ * Im (H (exp (θ * I)))`, which
+is nonnegative, and the Poisson kernel becomes the kernel of the representation with
+`u = (1 - cos θ) / 2`. -/
+private theorem hasCompactLoewnerRep_dilation_of_pick {f : ℝ → ℝ} {F : ℂ → ℂ}
+    (hF : DifferentiableOn ℂ F slitPlane) (hagree : ∀ x : ℝ, 0 < x → F x = f x)
+    (him : ∀ z : ℂ, 0 < z.im → 0 ≤ (F z).im) {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
+    HasCompactLoewnerRep fun s ↦
+      f (((1 + r * ((√s - 1) / (√s + 1))) / (1 - r * ((√s - 1) / (√s + 1)))) ^ 2) := by
+  let H : ℂ → ℂ := fun w ↦ F (((1 + r * w) / (1 - r * w)) ^ 2)
+  have hrw {w : ℂ} (hw : w ∈ ball (0 : ℂ) r⁻¹) : ‖(r : ℂ) * w‖ < 1 := by
+    rw [mem_ball_zero_iff] at hw
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hr0.le]
+    exact (mul_lt_mul_of_pos_left hw hr0).trans_eq (mul_inv_cancel₀ hr0.ne')
+  have hH : DifferentiableOn ℂ H (ball 0 r⁻¹) := by
+    refine hF.comp (fun w hw ↦ ?_) fun w hw ↦ (sq_cayley_mem_slitPlane (hrw hw)).1
+    have hne : 1 - (r : ℂ) * w ≠ 0 := fun h ↦ by
+      have := hrw hw
+      rw [← sub_eq_zero.mp h, norm_one] at this
+      exact lt_irrefl _ this
+    exact ((by fun_prop : DifferentiableAt ℂ (fun w ↦ 1 + (r : ℂ) * w) w).div
+      (by fun_prop) hne).pow 2 |>.differentiableWithinAt
+  have hH0 : H 0 = f 1 := by simpa [H] using hagree 1 one_pos
+  let g : ℂ → ℂ := fun w ↦ (1 - w ^ 2) * dslope H 0 w
+  have hball : closedBall (0 : ℂ) 1 ⊆ ball 0 r⁻¹ :=
+    closedBall_subset_ball ((one_lt_inv₀ hr0).mpr hr1)
+  have hg : DifferentiableOn ℂ g (ball 0 r⁻¹) :=
+    (by fun_prop : DifferentiableOn ℂ (fun w : ℂ ↦ 1 - w ^ 2) _).mul
+      ((differentiableOn_dslope (ball_mem_nhds 0 (inv_pos.mpr hr0))).mpr hH)
+  have hcirc (θ : ℝ) : circleMap 0 1 θ ∈ closedBall (0 : ℂ) 1 :=
+    circleMap_mem_closedBall 0 zero_le_one θ
+  have hmc : Continuous fun θ : ℝ ↦ (g (circleMap 0 1 θ)).re :=
+    Complex.continuous_re.comp (hg.continuousOn.comp_continuous (continuous_circleMap 0 1)
+      fun θ ↦ hball (hcirc θ))
+  have hζ (θ : ℝ) : circleMap 0 1 θ = Real.cos θ + Real.sin θ * I := by
+    simp [circleMap, Complex.exp_mul_I]
+  have hm0 (θ : ℝ) : 0 ≤ (g (circleMap 0 1 θ)).re := by
+    have hζ0 : circleMap 0 1 θ ≠ 0 := circleMap_ne_center one_ne_zero
+    have h1 : g (circleMap 0 1 θ) = -(2 * Real.sin θ * I) * (H (circleMap 0 1 θ) - f 1) := by
+      simp only [g]
+      rw [dslope_of_ne _ hζ0, slope_def_field, hH0, sub_zero, mul_div_assoc', mul_div_right_comm]
+      congr 1
+      rw [div_eq_iff hζ0, hζ θ]
+      have hcs : (Real.cos θ : ℂ) ^ 2 + (Real.sin θ : ℂ) ^ 2 = 1 := by
+        exact_mod_cast Real.cos_sq_add_sin_sq θ
+      linear_combination -hcs + (Real.sin θ : ℂ) ^ 2 * Complex.I_sq
+    obtain ⟨hmem, c, hc, hcim⟩ := sq_cayley_mem_slitPlane (hrw (hball (hcirc θ)))
+    have h2 := im_mul_im_nonneg_of_pick hF hagree him hmem
+    have hs : ((r : ℂ) * circleMap 0 1 θ).im = r * Real.sin θ := by
+      rw [Complex.im_ofReal_mul, hζ θ]
+      simp [-Complex.ofReal_sin, -Complex.ofReal_cos]
+    rw [hcim, hs, show c * (r * Real.sin θ) * (F (((1 + r * circleMap 0 1 θ) /
+      (1 - r * circleMap 0 1 θ)) ^ 2)).im = c * r * (Real.sin θ * (H (circleMap 0 1 θ)).im) by
+        simp only [H]; ring] at h2
+    have h3 := nonneg_of_mul_nonneg_right h2 (mul_pos hc hr0)
+    rw [h1]
+    simp only [Complex.mul_re, Complex.neg_re, Complex.neg_im, Complex.mul_im, Complex.I_re,
+      Complex.I_im, Complex.sub_im, Complex.ofReal_im, Complex.ofReal_re, Complex.re_ofNat,
+      Complex.im_ofNat]
+    linarith
+  obtain ⟨ρ, hρ⟩ := exists_finiteMeasure_integral_eq (β := Icc (0 : ℝ) 1)
+    (ν := volume.restrict (Ioc 0 (2 * π)))
+    (w := fun θ ↦ (2 * π)⁻¹ * ((g (circleMap 0 1 θ)).re / 4))
+    (((continuous_const.mul (hmc.div_const 4)).integrableOn_Icc).mono_set Ioc_subset_Icc_self)
+    (fun θ ↦ by have := hm0 θ; positivity)
+    (φ := fun θ ↦ ⟨(1 - Real.cos θ) / 2, by linarith [Real.cos_le_one θ],
+      by linarith [Real.neg_one_le_cos θ]⟩) (by fun_prop)
+  refine ⟨ρ, fun s hs ↦ ?_⟩
+  set p := √s
+  have hp : 0 < p := Real.sqrt_pos.mpr hs
+  have hps : s = p ^ 2 := (Real.sq_sqrt hs.le).symm
+  set x : ℝ := (p - 1) / (p + 1) with hx
+  have hxp : x * (p + 1) = p - 1 := div_mul_cancel₀ _ (by positivity)
+  have hx1 : |x| < 1 := by
+    rw [hx, abs_div, abs_of_pos (by positivity : 0 < p + 1), div_lt_one (by positivity), abs_lt]
+    constructor <;> linarith
+  have hxball : (x : ℂ) ∈ ball (0 : ℂ) 1 := by simpa using hx1
+  have hx2 : 0 < 1 - x ^ 2 := by nlinarith [sq_abs x, abs_nonneg x]
+  -- the Poisson formula at the real point `x`
+  have hP : (2 * π)⁻¹ * ∫ θ in Ioc 0 (2 * π),
+      (1 - x ^ 2) / (1 - 2 * x * Real.cos θ + x ^ 2) * (g (circleMap 0 1 θ)).re = (g x).re := by
+    have h := congrArg Complex.re ((hg.diffContOnCl_ball hball).circleAverage_poissonKernel_smul
+      hxball)
+    rw [Real.circleAverage_def, Complex.smul_re, smul_eq_mul,
+      intervalIntegral.integral_of_le Real.two_pi_pos.le, ← Complex.reCLM_apply,
+      ← Complex.reCLM.integral_comp_comm] at h
+    · rw [← h]
+      congr 1
+      refine integral_congr_ae (Eventually.of_forall fun θ ↦ ?_)
+      have hden : ‖circleMap 0 1 θ - x‖ ^ 2 = 1 - 2 * x * Real.cos θ + x ^ 2 := by
+        rw [← Complex.normSq_eq_norm_sq, hζ θ, Complex.normSq_apply]
+        simp only [Complex.sub_re, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
+          Complex.I_im, Complex.ofReal_im, Complex.sub_im, Complex.add_im, Complex.mul_im]
+        linear_combination Real.cos_sq_add_sin_sq θ
+      have hP0 : poissonKernel 0 (x : ℂ) (circleMap 0 1 θ) =
+          (1 - x ^ 2) / (1 - 2 * x * Real.cos θ + x ^ 2) := by
+        rw [poissonKernel_def, sub_zero, sub_zero, hden, Complex.norm_real, Real.norm_eq_abs,
+          sq_abs]
+        simp
+      beta_reduce
+      rw [Pi.smul_apply', hP0, Complex.reCLM_apply, Complex.smul_re, smul_eq_mul]
+    · refine (Continuous.integrableOn_Icc ?_).mono_set Ioc_subset_Icc_self
+      refine Continuous.smul ?_ (hg.continuousOn.comp_continuous (continuous_circleMap 0 1)
+        fun θ ↦ hball (hcirc θ))
+      simp only [poissonKernel_def]
+      refine Continuous.div (by fun_prop) (by fun_prop) fun θ h0 ↦ ?_
+      rw [sq_eq_zero_iff, norm_eq_zero, sub_sub_sub_cancel_right, sub_eq_zero] at h0
+      have : ‖circleMap 0 1 θ‖ < 1 := by rw [h0]; simpa using hx1
+      simp at this
+  have hgx : x * (g x).re = (1 - x ^ 2) * (f (((1 + r * x) / (1 - r * x)) ^ 2) - f 1) := by
+    have h1 : (x : ℂ) * g x = (1 - x ^ 2) * (H x - f 1) := by
+      rw [← hH0, ← sub_smul_dslope H 0 (x : ℂ), smul_eq_mul, sub_zero]
+      simp only [g]
+      ring
+    have hrx : |r * x| < 1 := by
+      rw [abs_mul, abs_of_pos hr0]
+      nlinarith [abs_nonneg x]
+    have h2 : H x = f (((1 + r * x) / (1 - r * x)) ^ 2) := by
+      have hpos : 0 < ((1 + r * x) / (1 - r * x)) ^ 2 :=
+        pow_pos (div_pos (by linarith [(abs_lt.mp hrx).1]) (by linarith [(abs_lt.mp hrx).2])) 2
+      simpa [H] using hagree _ hpos
+    rw [h2] at h1
+    have h3 := congrArg Complex.re h1
+    rw [Complex.re_ofReal_mul] at h3
+    rw [h3]
+    norm_cast
+  have hone :
+      ((1 + r * ((√1 - 1) / (√1 + 1))) / (1 - r * ((√1 - 1) / (√1 + 1)))) ^ 2 = (1 : ℝ) := by
+    simp
+  beta_reduce
+  rw [hone, ← sub_eq_iff_eq_add', hρ _ (continuous_compactLoewnerKernel hs)]
+  simp only [smul_eq_mul]
+  refine mul_left_cancel₀ hx2.ne' (hgx.symm.trans ?_)
+  rw [← hP, ← integral_const_mul, ← integral_const_mul, ← integral_const_mul]
+  refine integral_congr_ae (Eventually.of_forall fun θ ↦ ?_)
+  have hu : 0 < 1 - (1 - Real.cos θ) / 2 + (1 - Real.cos θ) / 2 * s :=
+    loewnerElem_denom_pos ⟨by linarith [Real.cos_le_one θ], by linarith [Real.neg_one_le_cos θ]⟩ hs
+  have hden : (1 - 2 * x * Real.cos θ + x ^ 2) * (p + 1) ^ 2 =
+      4 * (1 - (1 - Real.cos θ) / 2 + (1 - Real.cos θ) / 2 * s) := by
+    rw [hps]
+    linear_combination (x * (p + 1) + (p - 1) - 2 * Real.cos θ * (p + 1)) * hxp
+  have hnum : x * (p + 1) ^ 2 = s - 1 := by
+    rw [hps]
+    linear_combination (p + 1) * hxp
+  have hden0 : 1 - 2 * x * Real.cos θ + x ^ 2 ≠ 0 := fun h ↦ by
+    rw [h, zero_mul] at hden
+    linarith
+  clear_value x
+  have key : x / (1 - 2 * x * Real.cos θ + x ^ 2) =
+      (s - 1) / (1 - (1 - Real.cos θ) / 2 + (1 - Real.cos θ) / 2 * s) / 4 := by
+    rw [div_div, div_eq_div_iff hden0 (by positivity), ← hnum]
+    linear_combination -x * hden
+  beta_reduce
+  linear_combination (2 * π)⁻¹ * (1 - x ^ 2) * (g (circleMap 0 1 θ)).re * key
 
-private theorem exists_nevanlinna_Iic_of_extension {f : ℝ → ℝ} {F : ℂ → ℂ}
-    (hF_diff : DifferentiableOn ℂ F {z : ℂ | z.im ≠ 0 ∨ 0 < z.re})
-    (hF_agree : ∀ x : ℝ, 0 < x → F (x : ℂ) = (f x : ℂ))
-    (hF_im : ∀ z : ℂ, 0 < z.im → 0 ≤ (F z).im) :
-    ∃ (a b : ℝ) (μ : Measure ℝ),
-      0 ≤ b ∧ IsFiniteMeasure μ ∧ μ (Set.Iic (0 : ℝ))ᶜ = 0 ∧
-      (∀ z : ℂ, 0 < z.im →
-        F z = (a : ℂ) + (b : ℂ) * z +
-          ∫ y in Set.Iic (0 : ℝ), (1 + z * (y : ℂ)) / ((y : ℂ) - z) ∂μ) ∧
-      (∀ x > 0, f x = a + b * x + ∫ y in Set.Iic (0 : ℝ), (1 + x * y) / (y - x) ∂μ) := by
-  have hF_uhp : DifferentiableOn ℂ F {z : ℂ | 0 < z.im} :=
-    hF_diff.mono fun z hz ↦ Or.inl (ne_of_gt hz)
-  obtain ⟨a, b, μ, hb, hμ_fin, hF_rep⟩ := nevanlinna_representation_upperHalfPlane hF_uhp hF_im
-  -- `Im F` vanishes at every `x > 0`, so `μ` has density zero with respect to Lebesgue measure
-  -- there, and a covering argument gives `μ (0, ∞) = 0`.
-  have hμ_Ioo (R : ℝ) : μ (Set.Ioo 0 R) = 0 := by
-    have hle (η : ℝ≥0) (hη : 0 < η) : μ (Set.Ioo 0 R) ≤ η * volume (Set.Ioo 0 R) := by
-      refine (Besicovitch.vitaliFamily μ).measure_le_of_frequently_le (η • volume)
-        Measure.AbsolutelyContinuous.rfl _ fun x hx ↦
-          (Besicovitch.tendsto_filterAt μ x).frequently (Eventually.frequently ?_)
-      have hlim : Tendsto (fun ε : ℝ ↦ (F ((x : ℂ) + (ε : ℂ) * I)).im) (𝓝[>] 0) (𝓝 0) := by
-        have hopen : IsOpen {z : ℂ | z.im ≠ 0 ∨ 0 < z.re} :=
-          (isOpen_ne_fun Complex.continuous_im continuous_const).union
-            (isOpen_lt continuous_const Complex.continuous_re)
-        have hcont : ContinuousAt F (x : ℂ) :=
-          hF_diff.continuousOn.continuousAt (hopen.mem_nhds (Or.inr (by simpa using hx.1)))
-        have harg : Tendsto (fun ε : ℝ ↦ (x : ℂ) + (ε : ℂ) * I) (𝓝[>] 0) (𝓝 (x : ℂ)) :=
-          ((by fun_prop : Continuous fun ε : ℝ ↦ (x : ℂ) + (ε : ℂ) * I).tendsto' 0 _
-            (by simp)).mono_left nhdsWithin_le_nhds
-        simpa [hF_agree x hx.1, Function.comp_def] using
-          (Complex.continuous_im.tendsto _).comp (hcont.tendsto.comp harg)
-      filter_upwards [hlim.eventually_lt_const (NNReal.coe_pos.mpr hη), self_mem_nhdsWithin]
-        with ε hε_im (hε : 0 < ε)
-      have h := (measureReal_closedBall_le_nevanlinna_im μ hb hF_rep hε x).trans
-        (mul_le_mul_of_nonneg_left hε_im.le (by positivity))
-      rw [smul_apply, Real.volume_closedBall, ← ofReal_measureReal]
-      refine (ENNReal.ofReal_le_ofReal h).trans_eq ?_
-      rw [mul_comm, ENNReal.ofReal_mul η.coe_nonneg, ENNReal.ofReal_coe_nnreal]
-      rfl
-    have hlim : Tendsto (fun η : ℝ≥0 ↦ (η : ℝ≥0∞) * volume (Set.Ioo 0 R)) (𝓝[>] 0) (𝓝 0) := by
-      have := ENNReal.Tendsto.mul_const (b := volume (Set.Ioo 0 R))
-        ((ENNReal.continuous_coe.tendsto (0 : ℝ≥0)).mono_left
-          (nhdsWithin_le_nhds (s := Set.Ioi 0))) (Or.inr measure_Ioo_lt_top.ne)
-      simpa using this
-    exact le_antisymm (ge_of_tendsto hlim (eventually_nhdsWithin_of_forall hle)) zero_le
-  have hμ_supp : μ (Set.Iic (0 : ℝ))ᶜ = 0 := by
-    have hunion : (Set.Iic (0 : ℝ))ᶜ = ⋃ n : ℕ, Set.Ioo (0 : ℝ) n := by
-      ext y
-      simp only [Set.mem_compl_iff, Set.mem_Iic, not_le, Set.mem_iUnion, Set.mem_Ioo,
-        exists_and_left, exists_nat_gt, and_true]
-    rw [hunion]
-    exact measure_iUnion_null fun n ↦ hμ_Ioo n
-  have hμ_rest : μ.restrict (Set.Iic (0 : ℝ)) = μ :=
-    Measure.restrict_eq_self_of_ae_mem (by rw [ae_iff]; exact hμ_supp)
-  refine ⟨a, b, μ, hb, hμ_fin, hμ_supp, fun z hz ↦ ?_, fun x hx ↦ ?_⟩
-  · rw [hμ_rest]; exact hF_rep z hz
-  · exact real_boundary_nevanlinna μ hμ_rest hF_diff hF_agree hF_rep x hx
+/-- A function with a Pick continuation has the compact form of the Loewner representation. -/
+theorem HasPickContinuation.hasCompactLoewnerRep {f : ℝ → ℝ} (hf : HasPickContinuation f) :
+    HasCompactLoewnerRep f := by
+  obtain ⟨F, hF, hagree, him⟩ := hf
+  rw [setOf_im_ne_zero_or_re_pos] at hF
+  have hr (k : ℕ) : 0 < 1 / ((k : ℝ) + 2) ∧ 1 / ((k : ℝ) + 2) < 1 :=
+    ⟨by positivity, by rw [div_lt_one (by positivity)]; linarith [(k.cast_nonneg : (0 : ℝ) ≤ k)]⟩
+  refine .of_tendsto (fun k ↦ hasCompactLoewnerRep_dilation_of_pick hF hagree him
+    (sub_pos.mpr (hr k).2) (sub_lt_self 1 (hr k).1)) fun s hs ↦ ?_
+  have hlim : Tendsto (fun k : ℕ ↦ 1 - 1 / ((k : ℝ) + 2)) atTop (𝓝 1) := by
+    simpa using tendsto_const_nhds.sub ((tendsto_const_nhds (x := (1 : ℝ))).div_atTop
+      (tendsto_natCast_atTop_atTop.atTop_add (tendsto_const_nhds (x := (2 : ℝ)))))
+  have hp : 0 < √s := Real.sqrt_pos.mpr hs
+  have hne : 1 - 1 * ((√s - 1) / (√s + 1)) ≠ 0 := by
+    rw [one_mul, one_sub_div (by positivity)]
+    exact (div_pos (by linarith) (by positivity)).ne'
+  have hval : ((1 + 1 * ((√s - 1) / (√s + 1))) / (1 - 1 * ((√s - 1) / (√s + 1)))) ^ 2 = s := by
+    rw [one_mul] at hne ⊢
+    rw [show (1 + (√s - 1) / (√s + 1)) / (1 - (√s - 1) / (√s + 1)) = √s by
+      rw [div_eq_iff hne]; field_simp; ring, Real.sq_sqrt hs.le]
+  have hfc : ContinuousAt f s := by
+    have h1 : ContinuousAt (fun x : ℝ ↦ (F x).re) s :=
+      Complex.continuous_re.continuousAt.comp ((hF.differentiableAt (isOpen_slitPlane.mem_nhds
+        (ofReal_mem_slitPlane.mpr hs))).continuousAt.comp Complex.continuous_ofReal.continuousAt)
+    refine h1.congr ?_
+    filter_upwards [Ioi_mem_nhds hs] with x hx
+    rw [hagree x hx, Complex.ofReal_re]
+  have hT : ContinuousAt (fun r : ℝ ↦
+      ((1 + r * ((√s - 1) / (√s + 1))) / (1 - r * ((√s - 1) / (√s + 1)))) ^ 2) 1 :=
+    ((by fun_prop : Continuous fun r : ℝ ↦ 1 + r * ((√s - 1) / (√s + 1))).continuousAt.div
+      (by fun_prop : Continuous fun r : ℝ ↦ 1 - r * ((√s - 1) / (√s + 1))).continuousAt hne).pow 2
+  have h := hT.tendsto.comp hlim
+  rw [hval] at h
+  exact hfc.tendsto.comp h
 
 /-- `(2) ⇒ (3)` of Wolf, Theorem 5.9: every function admitting a Pick analytic continuation
 admits a Loewner integral representation. -/
 theorem HasPickContinuation.loewnerIntegralRep {f : ℝ → ℝ} (hf : HasPickContinuation f) :
-    LoewnerIntegralRep f := by
-  obtain ⟨F, hF_diff, hF_agree, hF_im⟩ := hf
-  obtain ⟨a, b, μ, hb, hμ_fin, hsupp, -, hrep⟩ :=
-    exists_nevanlinna_Iic_of_extension hF_diff hF_agree hF_im
-  exact ⟨a, b, μ, hb, hμ_fin, hsupp, hrep⟩
+    LoewnerIntegralRep f :=
+  hf.hasCompactLoewnerRep.exists_integral_Iic
 
 /-- Constant functions on `(0, ∞)` do not admit a strict Pick continuation (`0 < (F z).im`),
-refuting the printed strict inequality in Wolf Theorem 5.9 (2) for constant functions. -/
+refuting the printed strict inequality in Wolf Theorem 5.9 (2) for constant functions: by the
+identity theorem the continuation is constant. -/
 theorem not_hasStrictPickContinuation_const (c : ℝ) :
     ¬HasStrictPickContinuation (fun _ ↦ c) := by
-  intro ⟨F, hF_diff, hF_agree, hF_im_pos⟩
-  obtain ⟨a, b, μ, hb, hμ_fin, hsupp, hF_rep, hrep⟩ :=
-    exists_nevanlinna_Iic_of_extension hF_diff hF_agree (fun z hz ↦ (hF_im_pos z hz).le)
-  have hint : ∀ x > 0, IntegrableOn (fun y : ℝ ↦ (1 + x * y) / (y - x)) (Set.Iic (0 : ℝ)) μ :=
-    fun x hx ↦ by
-      have hmeas : AEStronglyMeasurable (fun y : ℝ ↦ (1 + x * y) / (y - x))
-          (μ.restrict (Set.Iic (0 : ℝ))) :=
-        ((measurable_const.add (measurable_const.mul measurable_id)).div
-          (measurable_id.sub measurable_const)).aestronglyMeasurable
-      refine Integrable.of_bound hmeas (x + x⁻¹) ?_
-      exact (ae_restrict_iff' measurableSet_Iic).mpr (Eventually.of_forall fun y hy ↦ by
-        rw [Real.norm_eq_abs]; exact abs_loewnerKernel_real_le hx hy)
-  have h1 := hrep 1 zero_lt_one
-  have h2 := hrep 2 (by norm_num)
-  have hdiff : b + ∫ y in Set.Iic (0 : ℝ), (1 + y ^ 2) / ((2 - y) * (1 - y)) ∂μ = 0 := by
-    have hsub : (∫ y in Set.Iic (0 : ℝ), (1 + 2 * y) / (y - 2) ∂μ) -
-        (∫ y in Set.Iic (0 : ℝ), (1 + 1 * y) / (y - 1) ∂μ) =
-        ∫ y in Set.Iic (0 : ℝ), (1 + y ^ 2) / ((2 - y) * (1 - y)) ∂μ := by
-      rw [← integral_sub (hint 2 (by norm_num)) (hint 1 zero_lt_one)]
-      refine setIntegral_congr_fun measurableSet_Iic fun y hy ↦ ?_
-      have hy_le : y ≤ 0 := hy
-      have h2y : y - 2 ≠ 0 := by linarith
-      have h1y : y - 1 ≠ 0 := by linarith
-      rw [div_sub_div _ _ h2y h1y]
-      have hden : (y - 2) * (y - 1) = (2 - y) * (1 - y) := by ring
-      rw [hden]; congr 1; ring
-    linarith
-  have hint_nn : 0 ≤ ∫ y in Set.Iic (0 : ℝ), (1 + y ^ 2) / ((2 - y) * (1 - y)) ∂μ :=
-    setIntegral_nonneg measurableSet_Iic fun y hy ↦ by
-      have hy' : y ≤ 0 := hy
-      have h2y : 0 < 2 - y := by linarith
-      have h1y : 0 < 1 - y := by linarith
-      positivity
-  have hb0 : b = 0 := by linarith
-  have hint0 : ∫ y in Set.Iic (0 : ℝ), (1 + y ^ 2) / ((2 - y) * (1 - y)) ∂μ = 0 := by linarith
-  have hint_pos : IntegrableOn (fun y : ℝ ↦ (1 + y ^ 2) / ((2 - y) * (1 - y)))
-      (Set.Iic (0 : ℝ)) μ := by
-    have hmeas : AEStronglyMeasurable (fun y : ℝ ↦ (1 + y ^ 2) / ((2 - y) * (1 - y)))
-        (μ.restrict (Set.Iic (0 : ℝ))) :=
-      ((measurable_const.add (measurable_id.pow_const 2)).div
-        ((measurable_const.sub measurable_id).mul
-          (measurable_const.sub measurable_id))).aestronglyMeasurable
-    refine Integrable.of_bound hmeas 2 ?_
-    refine (ae_restrict_iff' measurableSet_Iic).mpr (Eventually.of_forall fun y hy ↦ ?_)
-    have hy_le : y ≤ 0 := hy
-    have h2y : 0 < 2 - y := by linarith
-    have h1y : 0 < 1 - y := by linarith
-    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity), div_le_iff₀ (by positivity)]
-    nlinarith only [hy_le]
-  have hae := (integral_eq_zero_iff_of_nonneg_ae
-    ((ae_restrict_iff' measurableSet_Iic).mpr (Eventually.of_forall fun y hy ↦ by
-      have hy' : y ≤ 0 := hy
-      have h2y : 0 < 2 - y := by linarith
-      have h1y : 0 < 1 - y := by linarith
-      positivity)) hint_pos).mp hint0
-  have hμIic0 : μ (Set.Iic (0 : ℝ)) = 0 := by
-    have hnull : (μ.restrict (Set.Iic (0 : ℝ))) (Set.Iic (0 : ℝ)) = 0 := by
-      refine measure_mono_null (fun y hy ↦ ?_) (ae_iff.mp hae)
-      have hy_le : y ≤ 0 := hy
-      have h2y : 0 < 2 - y := by linarith
-      have h1y : 0 < 1 - y := by linarith
-      have hpos : 0 < (1 + y ^ 2) / ((2 - y) * (1 - y)) := by positivity
-      exact hpos.ne'
-    simpa using hnull
-  have hμ0 : μ = 0 := by
-    rw [← Measure.measure_univ_eq_zero, ← Set.union_compl_self (Set.Iic (0 : ℝ))]
-    exact measure_mono_null Set.Subset.rfl (measure_union_null hμIic0 hsupp)
-  have hFI : F I = (a : ℂ) := by
-    have h := hF_rep I (by simp)
-    rw [hb0, hμ0] at h
-    simpa using h
-  have hpos := hF_im_pos I (by simp)
-  rw [hFI, Complex.ofReal_im] at hpos
-  exact lt_irrefl 0 hpos
+  intro ⟨F, hF, hagree, him⟩
+  rw [setOf_im_ne_zero_or_re_pos] at hF
+  have h := him I (by simp)
+  rw [eqOn_slitPlane_of_eq_ofReal hF (differentiableOn_const (c : ℂ)) hagree
+    (Or.inr (by simp)), Complex.ofReal_im] at h
+  exact lt_irrefl _ h
 
 end PickToRep
 
