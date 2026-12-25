@@ -1609,6 +1609,7 @@ public import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
 public import QICLean.ManyBody.Hamiltonian.Constraint.PositiveConstraints
 public import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
 public import QICLean.ManyBody.Hamiltonian.ExponentialClustering
+public import QICLean.ManyBody.Hamiltonian.Fragmented.BubbleEigenstates
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.ManyBody.Hamiltonian.FrustrationFreeSweep
 public import QICLean.ManyBody.Hamiltonian.GaussianFilter

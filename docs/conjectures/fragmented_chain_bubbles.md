@@ -61,15 +61,19 @@ For `L ≥ 16` one has `n₀ ≥ 3`, so this family no longer reaches `n₀`. Th
 
 Float exact diagonalization per fragment: dense eigenvalues for fragments of at most 1500 states,
 shift-invert near `n₀` for larger ones. The multiplicity of `E = n₀` equals the number of bubble
-eigenstates for `L = 16, 18, 20, 22, 24, 26` (16, 60, 5, 55, 210, 26), and every hit lies in a
+eigenstates for `L = 16, 18, 20, 22, 24, 26, 28` (16, 60, 5, 55, 210, 26, 196), and every hit lies in a
 bubble fragment, of size `2^{n₀}`. Up to `L = 20`, the only integer eigenvalues between 1 and `n₀ + 2` that
 non-bubble fragments have are 1 and 2.
 
 ## Status
 
-* **Proved (on paper, above): a counterexample for L = 10, 12, 14.** The conjecture as stated, "for
-  any L", is false.
+* **Proved in Lean for L = 10**: `FragmentedChain.not_bubble_spans_top_energy` in
+  `QICLean/ManyBody/Hamiltonian/Fragmented/BubbleEigenstates.lean`. It shows `⌊10/5⌋ = 2`, that the
+  cycle vector is nonzero with `H₃ v = 2 v`, and that `v` is orthogonal to every vector supported on
+  bubble Fock states. It depends only on the standard axioms. The finite facts about the cycle are
+  checked in the kernel (`decide +kernel`). For `L = 12` and `14` that check ran out of memory, so
+  these two lengths are proved on paper only, by the argument above. Either way, the conjecture as
+  stated, "for any L", is false.
 * **Open:** the claim for `L ≥ 16`, which the counterexample does not touch. It would follow if no
   non-bubble fragment had an integer eigenvalue `≥ 3`. That is consistent with the data up to
   `L = 20`, but there is no proof.
-* Not in Lean.
