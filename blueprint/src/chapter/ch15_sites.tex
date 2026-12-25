@@ -1065,7 +1065,8 @@ $D$. This section places a matrix between two such systems.
     $D\subseteq V$, are localizing expectations for them when every $E_D$ is linear with
     $\lVert E_D(B)\rVert\le\lVert B\rVert$ and $E_D(B^\dagger)=E_D(B)^\dagger$, maps
     $\mathcal A(D')$ to $\mathcal A(D\cap D')$ for every $D'\subseteq V$ and fixes
-    $\mathcal A(D)$, when $\mathcal A(\emptyset)=\C1$, and when
+    $\mathcal A(D)$, satisfies $\Tr(E_D(B)C)=\Tr(BC)$ for $C\in\mathcal A(D)$, when
+    $\mathcal A(\emptyset)=\C1$, and when
     \begin{align*}
         \lVert B-E_D(B)\rVert\leq\sum_{y\notin D}\varepsilon(y)
     \end{align*}
@@ -1084,7 +1085,7 @@ $D$. This section places a matrix between two such systems.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:sites_region_expectation, thm:sites_region_expectation_localization}
-    The bounds and the values on $\mathcal A(D)$ are
+    The bounds, the traces and the values on $\mathcal A(D)$ are
     Theorems~\ref{thm:sites_region_expectation}
     and~\ref{thm:sites_region_expectation_localization}. Let $B$ be supported on $D'$ and
     $y\notin D\cap D'$. An operator $U$ on the site $y$ commutes with $E_D(B)$: if $y\notin D$
@@ -1092,6 +1093,23 @@ $D$. This section places a matrix between two such systems.
     $E_D(B)U=E_D(BU)=E_D(UB)=UE_D(B)$. By the error bound $E_D(B)$ is fixed by the expectation onto
     $D\cap D'$. An operator supported on $\emptyset$ commutes with every operator, so it is a multiple
     of the identity.
+\end{proof}
+
+\begin{lemma}[Module property]
+    \label{lem:sites_local_expectation_module}
+    \lean{StarSubalgebra.eq_of_forall_trace_mul_eq, ManyBody.IsLocalExpectation.mul_right,
+        ManyBody.IsLocalExpectation.mul_left, ManyBody.IsLocalExpectation.mul_comm_of_disjoint}
+    \leanok
+    \uses{def:sites_local_expectation}
+    Let $E_D$ be localizing expectations for $\mathcal A$ and $B\in\mathcal A(V)$. For
+    $C\in\mathcal A(D)$, $E_D(BC)=E_D(B)C$ and $E_D(CB)=CE_D(B)$. For $C\in\mathcal A(D')$ with
+    $D\cap D'=\emptyset$, $E_D(CB)=E_D(BC)$.
+\end{lemma}
+\begin{proof}\leanok
+    An element $Z$ of the $*$-algebra $\mathcal A(D)$ with $\Tr(ZC')=0$ for all
+    $C'\in\mathcal A(D)$ vanishes, since $\Tr(ZZ^\dagger)=0$. Both sides of each identity lie in
+    $\mathcal A(D)$ and have the same traces against $C'\in\mathcal A(D)$. In the last case this is
+    $\Tr(CBC')=\Tr(BC'C)=\Tr(BCC')$.
 \end{proof}
 
 \begin{lemma}[Approximation by localizing expectations]
@@ -1128,7 +1146,8 @@ $D$. This section places a matrix between two such systems.
     \label{thm:sites_fermion_expectation}
     \lean{ManyBody.isObservableNet_siteEvenAlgebra, ManyBody.isLocalExpectation_fermionExpectation,
         ManyBody.norm_sub_conjAverage_le, ManyBody.norm_sub_conjAverage_flatMap_le,
-        ManyBody.commute_conjAverage_of_mem, ManyBody.conjAverage_conjTranspose}
+        ManyBody.commute_conjAverage_of_mem, ManyBody.conjAverage_conjTranspose,
+        ManyBody.trace_conjAverage_mul}
     \leanok
     \uses{def:sites_fermion_expectation, def:sites_local_expectation, def:sites_observable_net}
     The even algebras $\mathcal A(D)$ are an observable net with field operators $\mathcal F(D)$, and
@@ -1149,7 +1168,8 @@ $D$. This section places a matrix between two such systems.
     $\mathcal F(\{y\})$. Telescoping over the sites outside $D$ gives the error bound.
 
     An even operator of $D$ commutes with the Majorana operators outside $D$ and is fixed by $E_D$.
-    The maps $R_g$ commute with the adjoint, and $\mathcal F(\emptyset)=\C1$.
+    If $C$ commutes with $g$, then $\Tr(gBgC)=\Tr(BC)$, so $\Tr(R_g(B)C)=\Tr(BC)$; this gives the
+    traces against $C\in\mathcal A(D)$. The maps $R_g$ commute with the adjoint, and $\mathcal F(\emptyset)=\C1$.
     It remains to show that $A=E_D(B)$ lies in $\mathcal A(D\cap D')$ for $B\in\mathcal A(D')$. The matrix $R_g(B)$
     commutes with $g$, and $R_g$ preserves the matrices commuting with $h$ when $gh=\pm hg$. So $A$
     commutes with $P$ and with $c_b$, $c_b^\dagger$ for all modes $b$ outside $D$. For the modes $b$ of $D$

@@ -119,7 +119,7 @@ theorem spacedShell_bounds {u : V} {w : ℕ} (hw : 0 < w)
   constructor
   · rw [sum_spacedShell]
     simp only [← graphNeighborhood_singleton] at hloc ⊢
-    refine regionExpectation_graphNeighborhood_eq_self (E := fun s ↦
+    refine regionExpectation_graphNeighborhood_eq_self (ε := fun s ↦
       g * (2 * Real.exp 32 * Real.exp (-(16 * s / w)))) ?_ hloc (Nat.le_mul_of_pos_right _ hw)
     have h1 : Filter.Tendsto (fun s : ℕ ↦ 16 * (s : ℝ) / w) Filter.atTop Filter.atTop :=
       (tendsto_natCast_atTop_atTop.const_mul_atTop (by norm_num)).atTop_div_const hw'
