@@ -1508,10 +1508,12 @@ public import QICLean.ManyBody.Dynamics.CutPropagatorDecay
 public import QICLean.ManyBody.Dynamics.CutPropagatorRing
 public import QICLean.ManyBody.Dynamics.CutPropagatorSupport
 public import QICLean.ManyBody.Dynamics.DecayFunction
+public import QICLean.ManyBody.Dynamics.DecayFunction.InteractionBounds
 public import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
 public import QICLean.ManyBody.Dynamics.DecayFunction.Perturbation
 public import QICLean.ManyBody.Dynamics.DecayFunction.RapidDecay
 public import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
+public import QICLean.ManyBody.Dynamics.DecayFunction.Transformations
 public import QICLean.ManyBody.Dynamics.DecayPropagation
 public import QICLean.ManyBody.Dynamics.DecayPropagationInverse
 public import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
