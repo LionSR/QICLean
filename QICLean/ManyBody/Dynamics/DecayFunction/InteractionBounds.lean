@@ -12,15 +12,15 @@ public import QICLean.ManyBody.Sites.GraphBall
 # Sums of the terms of an interaction with a decay bound
 
 Let the weights `β k ≥ 0` of supports `T k` have an `F`-decay bound `b`. The weights of the supports
-near a region, far from it, of large diameter, and of the neighbourhoods of the supports are
+near a region and far from it, of large diameter, and of the neighbourhoods of the supports are
 bounded by sums of `F`. The bounds use only that `b F(d(x, y))` bounds the weight of the supports
 containing `x` and `y`, and count each support at least once.
 
 ## Main results
 
-* `ManyBody.HasDecayBound.sum_near_le`, `ManyBody.HasDecayBound.sum_far_mul_sum_le`: supports near
-  a region and far from it.
-* `ManyBody.HasDecayBound.sum_far_norm_commutator_le`: commutators with the far terms.
+* `ManyBody.HasDecayBound.sum_meeting_le`, `ManyBody.HasDecayBound.sum_mul_sum_sum_le`: supports
+  that meet given regions.
+* `ManyBody.HasDecayBound.sum_norm_commutator_le`: commutators with these terms.
 * `ManyBody.HasDecayBound.sum_card_rpow_mul_le`: moments of the terms of large diameter.
 * `ManyBody.HasDecayBound.sum_mul_sum_neighborhood_le`: weighted sums over neighbourhoods.
 
@@ -39,73 +39,76 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {κ : Type*
 namespace HasDecayBound
 
 omit [Fintype V] in
-/-- **One term.** A support containing `x` and `y` has a weight at most `b F(d(x, y))`; for two sites
-at the largest distance this is the decay in the diameter. Nachtergaele, Sims and Young,
+/-- **One term.** A support containing `x` and `y` has a weight at most `b F(d(x, y))`; for two
+sites at the largest distance this is the decay in the diameter. Nachtergaele, Sims and Young,
 arXiv:1810.02428, eq. `Fnorm_term_bd`. -/
 theorem weight_le (hb : HasDecayBound G T β F b) (hβ : ∀ k, 0 ≤ β k) {k : κ} {x y : V}
     (hx : x ∈ T k) (hy : y ∈ T k) : β k ≤ b * F (G.edist x y) :=
   (Finset.single_le_sum (f := β) (fun j _ ↦ hβ j) (by simp [hx, hy])).trans (hb x y)
 
-/-- **Terms near a region.** The supports that meet `X` have a total weight at most
-`b ∑_{x ∈ X} ∑_y F(d(x, y))`. For the supports at a distance at most `R` from a region, `X` is the
-neighbourhood of radius `R`. Nachtergaele, Sims and Young, arXiv:1810.02428, eq. `RclosetoX`. -/
-theorem sum_near_le (hb : HasDecayBound G T β F b) (hβ : ∀ k, 0 ≤ β k) (hF : ∀ d, 0 ≤ F d)
-    (hb0 : 0 ≤ b) (X : Finset V) :
-    ∑ k with ¬ Disjoint X (T k), β k ≤ b * ∑ x ∈ X, ∑ y, F (G.edist x y) := calc
-  _ ≤ ∑ k, ∑ x ∈ X, if x ∈ T k ∧ x ∈ T k then β k else 0 := by
-    have h0 (k : κ) (x : V) : 0 ≤ if x ∈ T k ∧ x ∈ T k then β k else 0 := by
+omit [Fintype V] in
+/-- **Terms that meet two regions.** The supports that meet `X` and `R` have a total weight at most
+`b ∑_{x ∈ X} ∑_{y ∈ R} F(d(x, y))`. For the supports at a distance at most `r` from a region, take
+for `X` its neighbourhood of radius `r` and for `R` all sites. Nachtergaele, Sims and Young,
+arXiv:1810.02428, eq. `RclosetoX`. -/
+theorem sum_meeting_le (hb : HasDecayBound G T β F b) (hβ : ∀ k, 0 ≤ β k) (X R : Finset V) :
+    ∑ k with ¬ Disjoint X (T k) ∧ ¬ Disjoint R (T k), β k ≤
+      b * ∑ x ∈ X, ∑ y ∈ R, F (G.edist x y) := calc
+  _ ≤ ∑ k, ∑ x ∈ X, ∑ y ∈ R, if x ∈ T k ∧ y ∈ T k then β k else 0 := by
+    have h0 (k : κ) (x y : V) : 0 ≤ if x ∈ T k ∧ y ∈ T k then β k else 0 := by
       split_ifs; exacts [hβ k, le_rfl]
     rw [Finset.sum_filter]
     refine Finset.sum_le_sum fun k _ ↦ ?_
     split_ifs with h
-    · exact Finset.sum_nonneg fun x _ ↦ h0 k x
-    · obtain ⟨x, hx, hxk⟩ := Finset.not_disjoint_iff.mp h
-      exact (by simp [hxk] : β k ≤ if x ∈ T k ∧ x ∈ T k then β k else 0).trans
-        (Finset.single_le_sum (fun x _ ↦ h0 k x) hx)
-  _ ≤ ∑ x ∈ X, b * F (G.edist x x) := by
+    · obtain ⟨x, hx, hxk⟩ := Finset.not_disjoint_iff.mp h.1
+      obtain ⟨y, hy, hyk⟩ := Finset.not_disjoint_iff.mp h.2
+      calc β k = if x ∈ T k ∧ y ∈ T k then β k else 0 := by simp [hxk, hyk]
+        _ ≤ _ := Finset.single_le_sum (fun y _ ↦ h0 k x y) hy
+        _ ≤ _ := Finset.single_le_sum (fun x _ ↦ Finset.sum_nonneg fun y _ ↦ h0 k x y) hx
+    · exact Finset.sum_nonneg fun x _ ↦ Finset.sum_nonneg fun y _ ↦ h0 k x y
+  _ = ∑ x ∈ X, ∑ y ∈ R, ∑ k with x ∈ T k ∧ y ∈ T k, β k := by
     rw [Finset.sum_comm]
-    refine Finset.sum_le_sum fun x _ ↦ ?_
-    rw [← Finset.sum_filter]
-    exact hb x x
+    refine Finset.sum_congr rfl fun x _ ↦ ?_
+    rw [Finset.sum_comm]
+    simp only [Finset.sum_filter]
   _ ≤ _ := by
-    rw [← Finset.mul_sum]
-    exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun x _ ↦
-      Finset.single_le_sum (f := fun y ↦ F (G.edist x y)) (fun _ _ ↦ hF _) (Finset.mem_univ x)) hb0
+    simp only [Finset.mul_sum]
+    exact Finset.sum_le_sum fun x _ ↦ Finset.sum_le_sum fun y _ ↦ hb x y
 
-/-- **Terms far from a region.** Let `F₁` and `F` be compatible:
-`∑_z F₁(d(x, z)) F(d(z, y)) ≤ C₁₂ F₁₂(d(x, y))`. The nonempty supports disjoint from `D`, weighted
-with `∑_{x ∈ X} ∑_{z ∈ T k} F₁(d(x, z))`, contribute at most
-`C₁₂ b ∑_{x ∈ X} ∑_{y ∉ D} F₁₂(d(x, y))`. Nachtergaele, Sims and Young, arXiv:1810.02428,
-eqs. `RfarfromX` and `compat_Fs`; there `D` is a neighbourhood of `X`. -/
-theorem sum_far_mul_sum_le (hb : HasDecayBound G T β F b) (hβ : ∀ k, 0 ≤ β k)
+/-- **Weighted terms that meet a region.** Let `F₁` and `F` be compatible:
+`∑_z F₁(d(x, z)) F(d(z, y)) ≤ C₁₂ F₁₂(d(x, y))`. The supports that meet `R`, weighted with
+`∑_{x ∈ X} ∑_{z ∈ T k} F₁(d(x, z))`, contribute at most
+`C₁₂ b ∑_{x ∈ X} ∑_{y ∈ R} F₁₂(d(x, y))`. A nonempty support at a distance larger than `r` from `X`
+meets the complement `R` of the neighbourhood of radius `r`. Nachtergaele, Sims and Young,
+arXiv:1810.02428, eqs. `RfarfromX` and `compat_Fs`. -/
+theorem sum_mul_sum_sum_le (hb : HasDecayBound G T β F b) (hβ : ∀ k, 0 ≤ β k)
     {F₁ F₁₂ : ℕ∞ → ℝ} {C₁₂ : ℝ} (hF₁ : ∀ d, 0 ≤ F₁ d) (hb0 : 0 ≤ b)
     (hc : ∀ x y, ∑ z, F₁ (G.edist x z) * F (G.edist z y) ≤ C₁₂ * F₁₂ (G.edist x y))
-    (hT : ∀ k, (T k).Nonempty) (X D : Finset V) :
-    ∑ k with Disjoint D (T k), β k * ∑ x ∈ X, ∑ z ∈ T k, F₁ (G.edist x z) ≤
-      C₁₂ * b * ∑ x ∈ X, ∑ y ∈ Dᶜ, F₁₂ (G.edist x y) := calc
-  _ ≤ ∑ k, ∑ x ∈ X, ∑ y ∈ Dᶜ, ∑ z,
+    (X R : Finset V) :
+    ∑ k with ¬ Disjoint R (T k), β k * ∑ x ∈ X, ∑ z ∈ T k, F₁ (G.edist x z) ≤
+      C₁₂ * b * ∑ x ∈ X, ∑ y ∈ R, F₁₂ (G.edist x y) := calc
+  _ ≤ ∑ k, ∑ x ∈ X, ∑ y ∈ R, ∑ z,
         F₁ (G.edist x z) * if z ∈ T k ∧ y ∈ T k then β k else 0 := by
     have h0 (k : κ) (x z y : V) : 0 ≤ F₁ (G.edist x z) * if z ∈ T k ∧ y ∈ T k then β k else 0 :=
       mul_nonneg (hF₁ _) (by split_ifs; exacts [hβ k, le_rfl])
     rw [Finset.sum_filter]
     refine Finset.sum_le_sum fun k _ ↦ ?_
     split_ifs with h
-    · obtain ⟨y, hy⟩ := hT k
-      have hyD : y ∈ Dᶜ := Finset.mem_compl.mpr fun hyD ↦ Finset.disjoint_left.mp h hyD hy
-      rw [Finset.mul_sum]
-      refine Finset.sum_le_sum fun x _ ↦ le_trans (le_of_eq ?_) (Finset.single_le_sum
-        (fun y _ ↦ Finset.sum_nonneg fun z _ ↦ h0 k x z y) hyD)
-      simp [hy, Finset.sum_mul, mul_comm (β k)]
     · exact Finset.sum_nonneg fun x _ ↦ Finset.sum_nonneg fun y _ ↦ Finset.sum_nonneg fun z _ ↦
         h0 k x z y
-  _ = ∑ x ∈ X, ∑ y ∈ Dᶜ, ∑ z, F₁ (G.edist x z) * ∑ k with z ∈ T k ∧ y ∈ T k, β k := by
+    · obtain ⟨y, hyR, hy⟩ := Finset.not_disjoint_iff.mp h
+      rw [Finset.mul_sum]
+      refine Finset.sum_le_sum fun x _ ↦ le_trans (le_of_eq ?_) (Finset.single_le_sum
+        (fun y _ ↦ Finset.sum_nonneg fun z _ ↦ h0 k x z y) hyR)
+      simp [hy, Finset.sum_mul, mul_comm (β k)]
+  _ = ∑ x ∈ X, ∑ y ∈ R, ∑ z, F₁ (G.edist x z) * ∑ k with z ∈ T k ∧ y ∈ T k, β k := by
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun x _ ↦ ?_
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun y _ ↦ ?_
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun z _ ↦ by rw [← Finset.mul_sum, Finset.sum_filter]
-  _ ≤ ∑ x ∈ X, ∑ y ∈ Dᶜ, C₁₂ * b * F₁₂ (G.edist x y) := by
+  _ ≤ ∑ x ∈ X, ∑ y ∈ R, C₁₂ * b * F₁₂ (G.edist x y) := by
     refine Finset.sum_le_sum fun x _ ↦ Finset.sum_le_sum fun y _ ↦ ?_
     calc _ ≤ ∑ z, b * (F₁ (G.edist x z) * F (G.edist z y)) := Finset.sum_le_sum fun z _ ↦
           (mul_le_mul_of_nonneg_left (hb z y) (hF₁ _)).trans_eq (by ring)
@@ -115,24 +118,24 @@ theorem sum_far_mul_sum_le (hb : HasDecayBound G T β F b) (hβ : ∀ k, 0 ≤ �
       _ = _ := by ring
   _ = _ := by simp only [Finset.mul_sum]
 
-/-- **Commutators with the far terms.** Let `M` satisfy a propagation bound with the function `F₁`:
-its commutator with an element `B` of weight `β k` on `T k`, disjoint from `D`, is at most
-`a E β k ∑_{x ∈ X} ∑_{z ∈ T k} F₁(d(x, z))`. Then the commutators with all these terms sum to at
-most `a E C₁₂ b ∑_{x ∈ X} ∑_{y ∉ D} F₁₂(d(x, y))`. Nachtergaele, Sims and Young, arXiv:1810.02428,
+/-- **Commutators with the terms that meet a region.** Let `M` satisfy a propagation bound with the
+function `F₁`: its commutator with the element `B k` of weight `β k` on `T k`, where `T k` meets
+`R`, is at most `a β k ∑_{x ∈ X} ∑_{z ∈ T k} F₁(d(x, z))`. Then these commutators sum to at most
+`a C₁₂ b ∑_{x ∈ X} ∑_{y ∈ R} F₁₂(d(x, y))`. Nachtergaele, Sims and Young, arXiv:1810.02428,
 Corollary `app:cor:int_bd`, at one time; the source integrates both sides over the time. -/
-theorem sum_far_norm_commutator_le {A : Type*} [NormedRing A] (hb : HasDecayBound G T β F b)
-    (hβ : ∀ k, 0 ≤ β k) {F₁ F₁₂ : ℕ∞ → ℝ} {C₁₂ a E : ℝ} (hF₁ : ∀ d, 0 ≤ F₁ d) (hb0 : 0 ≤ b)
+theorem sum_norm_commutator_le {A : Type*} [NormedRing A] (hb : HasDecayBound G T β F b)
+    (hβ : ∀ k, 0 ≤ β k) {F₁ F₁₂ : ℕ∞ → ℝ} {C₁₂ a : ℝ} (hF₁ : ∀ d, 0 ≤ F₁ d) (hb0 : 0 ≤ b)
     (hc : ∀ x y, ∑ z, F₁ (G.edist x z) * F (G.edist z y) ≤ C₁₂ * F₁₂ (G.edist x y))
-    (hT : ∀ k, (T k).Nonempty) (haE : 0 ≤ a * E) {X D : Finset V} {M : A} {B : κ → A}
-    (hM : ∀ k, Disjoint D (T k) →
-      ‖M * B k - B k * M‖ ≤ a * E * (β k * ∑ x ∈ X, ∑ z ∈ T k, F₁ (G.edist x z))) :
-    ∑ k with Disjoint D (T k), ‖M * B k - B k * M‖ ≤
-      a * E * (C₁₂ * b * ∑ x ∈ X, ∑ y ∈ Dᶜ, F₁₂ (G.edist x y)) := calc
-  _ ≤ ∑ k with Disjoint D (T k), a * E * (β k * ∑ x ∈ X, ∑ z ∈ T k, F₁ (G.edist x z)) :=
+    (ha : 0 ≤ a) {X R : Finset V} {M : A} {B : κ → A}
+    (hM : ∀ k, ¬ Disjoint R (T k) →
+      ‖M * B k - B k * M‖ ≤ a * (β k * ∑ x ∈ X, ∑ z ∈ T k, F₁ (G.edist x z))) :
+    ∑ k with ¬ Disjoint R (T k), ‖M * B k - B k * M‖ ≤
+      a * (C₁₂ * b * ∑ x ∈ X, ∑ y ∈ R, F₁₂ (G.edist x y)) := calc
+  _ ≤ ∑ k with ¬ Disjoint R (T k), a * (β k * ∑ x ∈ X, ∑ z ∈ T k, F₁ (G.edist x z)) :=
     Finset.sum_le_sum fun k hk ↦ hM k (Finset.mem_filter.mp hk).2
   _ ≤ _ := by
     rw [← Finset.mul_sum]
-    exact mul_le_mul_of_nonneg_left (hb.sum_far_mul_sum_le hβ hF₁ hb0 hc hT X D) haE
+    exact mul_le_mul_of_nonneg_left (hb.sum_mul_sum_sum_le hβ hF₁ hb0 hc X R) ha
 
 /-- **Moments of the terms of large diameter.** Let the balls of radius `n` have at most `v n` sites
 and let `δ k` be the diameter of `T k`. The supports that contain `x` and have a diameter at least
