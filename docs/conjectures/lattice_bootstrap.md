@@ -158,16 +158,31 @@ finite lattice.
    is a compact interval.
 
 **Remarks.**
-* The theorem concerns the full Hermitian-positivity hierarchy (condition 3). For lattice YM the
-  source imposes positivity only for Wilson lines based at the origin, together with reflection
-  positivity (2404.16925, Sec. `sec: hierachy`). That smaller hierarchy is not covered, and its
-  convergence remains open.
-* For `W` a Wilson loop, `A^{gauge}` is spanned by products of Wilson loops (first fundamental
-  theorem of invariant theory for `U(N)`, `SU(N)`; Procesi). This is needed only to phrase the
-  hierarchy in loop variables, not for the proof.
-* Reflection positivity is not used. Adding it only shrinks each `I_n` and keeps the limit
-  (Gibbs measures that are also reflection positive), but then the converse in step 6 holds only
-  for reflection-positive Gibbs measures.
+* *Which operators are needed.* Fix a base vertex `x` and gauge-fix on a spanning tree. The
+  gauge-invariant polynomials are then the polynomials in the holonomies `U_γ` of a set of
+  generating loops based at `x` that are invariant under simultaneous conjugation. For such
+  `p`, decompose `p` into isotypic components under conjugation. Then `avg |p|²` is a sum
+  `∑_ρ d_ρ⁻¹ tr(P_ρ† P_ρ)`, where `P_ρ` runs over covariant tensors in the irreducible
+  representations `ρ` of `G` with trivial central character. Each such `ρ` lies in
+  `End(V^{⊗m}) = (V ⊗ V*)^{⊗m}` for some `m`. Hence condition 3 is equivalent to the `m`-index
+  conditions `eq: HerPos` of the source **for all `m`**, with `O_i` open lines based at `x` and
+  coefficients that are polynomials in Wilson loops. The theorem holds for this hierarchy.
+* *Single-trace operators (`m = 1`).* These are `O = ∑ c_C U_C` over lines based at `x`, the
+  practice of the source for lattice YM. Their positivity controls only the trivial and adjoint
+  isotypic parts. Whether, together with all Schwinger–Dyson equations and trace identities, they
+  still force a measure in the limit is **open**. In the SU(3) one-matrix model they do
+  numerically: the bounds above converge with single-trace positivity alone. No counterexample in a
+  system with two or more independent holonomies was attempted.
+* *Bounded `m` is not enough at fixed level.* At level 1, positivity with 3 and with 4 index pairs
+  strictly sharpens the bound obtained with 2 (SU(3), above). So the number of traces needed at
+  fixed level exceeds `N - 1`, and also exceeds `N`.
+* *Reflection positivity and symmetries.* Adding constraints that hold for the Gibbs measures of
+  interest keeps the argument. If reflection positivity and lattice symmetries are imposed at every
+  level, the intervals decrease to the range of `E_μ W` over the gauge-invariant Gibbs measures
+  that are reflection positive and symmetric. Step 6 then applies to those measures only.
+* For `W` a Wilson loop, the gauge-invariant polynomials are spanned by products of Wilson loops
+  (first fundamental theorem of invariant theory for `U(N)`, `SU(N)`; Procesi). This is needed
+  only to phrase the hierarchy in loop variables, not for the proof.
 
 **Lean status.** Not formalized. Step 4 needs a Positivstellensatz-type representation theorem
 for Archimedean quadratic modules, and step 5 needs the uniqueness of distributions invariant
