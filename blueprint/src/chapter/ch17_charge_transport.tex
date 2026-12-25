@@ -180,16 +180,21 @@ argument.
 
 \begin{definition}[On-site charges]
     \label{def:onsite_charge}
-    \lean{ManyBody.IsOnSiteCharge, ManyBody.regionCharge}
+    \lean{ManyBody.IsLocalCharge, ManyBody.IsOnSiteCharge, ManyBody.regionCharge,
+        ManyBody.IsOnSiteCharge.isLocalCharge}
     \leanok
-    \uses{def:sites_supported}
-    On-site charges are Hermitian operators $q_v$, one for each site $v$, with $q_v$ supported on
-    $\{v\}$ and with integer eigenvalues. The charge of a region $D$ is $Q_D=\sum_{v\in D}q_v$.
+    \uses{def:sites_supported, def:sites_local_net}
+    Let $D\mapsto\mathcal A(D)$ be a net of local algebras. Local charges are Hermitian operators
+    $q_v$, one for each site $v$, with $q_v\in\mathcal A(\{v\})$ and with integer eigenvalues. For a
+    spin system, with $\mathcal A(D)$ the operators supported on $D$, they are called on-site
+    charges. The charge of a region $D$ is $Q_D=\sum_{v\in D}q_v$.
 \end{definition}
 
 \begin{lemma}[Charge of a region]
     \label{lem:region_charge}
-    \lean{ManyBody.IsOnSiteCharge.regionCharge_mem,
+    \lean{ManyBody.IsLocalCharge.regionCharge_mem, ManyBody.IsLocalCharge.isHermitian_regionCharge,
+        ManyBody.IsLocalCharge.commute, ManyBody.IsLocalCharge.commute_regionCharge,
+        ManyBody.IsLocalCharge.hermitianUnitaryPath_two_pi, ManyBody.IsOnSiteCharge.regionCharge_mem,
         ManyBody.IsOnSiteCharge.isHermitian_regionCharge, ManyBody.IsOnSiteCharge.commute,
         ManyBody.IsOnSiteCharge.commute_regionCharge,
         ManyBody.IsOnSiteCharge.hermitianUnitaryPath_two_pi, ManyBody.regionCharge_union,
@@ -207,10 +212,13 @@ argument.
 
 \begin{theorem}[Index of charge transport, one finite system]
     \label{thm:charge_transport_index}
-    \lean{ManyBody.exists_int_norm_transportedCharge_sub_le}
+    \lean{ManyBody.exists_int_norm_transportedCharge_sub_le_of_isLocalNet,
+        ManyBody.exists_int_norm_transportedCharge_sub_le}
     \leanok
     \uses{def:onsite_charge, def:vector_variance}
-    Let $Q$ be the charge of a region $\Gamma$ of a finite spin system, $S_1$ and $S_2$ disjoint
+    Let $D\mapsto\mathcal A(D)$ be a net of local algebras of matrices with local charges, for
+    instance a finite spin system, where ``supported on $S$'' means ``in $\mathcal A(S)$''. Let $Q$
+    be the charge of a region $\Gamma$, $S_1$ and $S_2$ disjoint
     regions, $U$ a unitary operator and $\Omega$ a unit vector. Let $T_j$ and $K_j$ be Hermitian
     operators supported on $S_j$, for $j=1,2$, and assume that
     \begin{enumerate}
@@ -287,12 +295,15 @@ argument.
 
 \begin{theorem}[Index of charge transport on the torus]
     \label{thm:charge_transport_torus}
-    \lean{ManyBody.exists_hasRapidDecay_transportedCharge}
+    \lean{ManyBody.exists_hasRapidDecay_transportedCharge_of_isLocalNet,
+        ManyBody.exists_hasRapidDecay_transportedCharge}
     \leanok
     \uses{def:onsite_charge, def:vector_variance, def:torus_strips, def:gap_stability_rapid_decay}
     Let $d\in\N$, let $f$ be a function of rapid decay, and let $C\in\R$ and $c>0$. There is a function
     $g$ of rapid decay such that the following holds for every $L\ge1$, every direction $j$ and every
-    spin system on $\Lambda=\Z_L^d$ with on-site charges. Let $Q$ be the charge of the half torus, let $S_-$ and
+    net of local algebras of matrices on $\Lambda=\Z_L^d$ with local charges, where ``supported on
+    $S$'' means ``in $\mathcal A(S)$''; examples are spin systems and lattice fermions with their even
+    algebras (Lemma~\ref{lem:sites_fermion_net}). Let $Q$ be the charge of the half torus, let $S_-$ and
     $S_+$ be the strips of half width $L/8$ around $0$ and $L/2$, let $U$ be a unitary operator and
     $\Omega$ a unit vector. Assume that
     \begin{enumerate}
@@ -313,7 +324,8 @@ argument.
               are at distance at least $r$.
     \end{enumerate}
     Then $\langle\Omega,T_-\Omega\rangle$ is within $g(L)$ of an integer. This
-    is~\cite[Section~2.2]{BachmannBolsDeRoeckFraas2020} for spin systems.
+    is~\cite[Section~2.2]{BachmannBolsDeRoeckFraas2020}, which treats spin systems and lattice
+    fermions on the same footing through the two properties of a net of local algebras.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:charge_transport_index, lem:torus_strips, lem:gap_stability_rapid_decay_operations}
