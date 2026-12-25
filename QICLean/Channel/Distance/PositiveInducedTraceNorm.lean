@@ -49,7 +49,6 @@ noncomputable section
 variable {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 
 set_option linter.unusedFintypeInType false in
-set_option linter.unusedFintypeInType false in
 omit [DecidableEq m] [DecidableEq n] in
 /-- **Cauchy–Schwarz inequality of a positive map**: for a positive map `T` and vectors
 `w, x, y`,
