@@ -571,20 +571,20 @@ Definition~\ref{def:spectral_patch}.
     \lean{ManyBody.exists_gap_of_transformation}
     \leanok
     \uses{def:spectral_patch}
-    Let $H_0$ and $K$ be Hermitian matrices, $\gamma>0$, and $P_0$ an orthogonal projection
-    with $H_0P_0=0$ and $\gamma(1-P_0)\le H_0$. Let $0\le c\le1/3$ and $\eta\le\gamma/13$, and
-    write $H(s)=H_0+sK$. Suppose that for every $s_0\in[0,1]$ and every continuous family
+    Let $H(s)$, $s\in\R$, be a continuous family of Hermitian matrices, $H_0=H(0)$, $\gamma>0$, and
+    $P_0$ an orthogonal projection with $H_0P_0=0$ and $\gamma(1-P_0)\le H_0$. Let $0\le c\le1/3$
+    and $\eta\le\gamma/13$. Suppose that for every $s_0\in[0,1]$ and every continuous family
     $P(s)$, $s\in[0,s_0]$, of spectral patches of $H(s)$ with separation $\gamma/2$ and
     $P(0)=P_0$ there are a unitary $U$, matrices $W$ and $D$ and $e\in\R$ with
     \begin{align*}
         P(s_0)=UP_0U^\dagger,\quad U^\dagger H(s_0)U=H_0+W+D+e1,\quad
         -cH_0\le W\le cH_0,\quad\lVert D\rVert\le\eta.
     \end{align*}
-    Then there are an orthogonal projection $P$ commuting with $H_0+K$ and $e\in\R$ with
-    $\tr P=\tr P_0$, $\lVert(H_0+K-e)P\rVert\le\eta$ and
-    $(e+\gamma/2)(1-P)\le(H_0+K)(1-P)$. Moreover,
-    $\lvert\lambda_i(H_0+K)-e-\lambda_i(H_0)\rvert\le c\lambda_i(H_0)+\eta$ for the eigenvalues in
-    decreasing order. The statement on $P$ is the final argument
+    Then there are an orthogonal projection $P$ commuting with $H(1)$ and $e\in\R$ with
+    $\tr P=\tr P_0$, $\lVert(H(1)-e)P\rVert\le\eta$ and
+    $(e+\gamma/2)(1-P)\le H(1)(1-P)$. Moreover,
+    $\lvert\lambda_i(H(1))-e-\lambda_i(H_0)\rvert\le c\lambda_i(H_0)+\eta$ for the eigenvalues in
+    decreasing order. For $H(s)=H_0+sK$ the statement on $P$ is the final argument
     of~\cite{Michalakis2013Stability}.
 \end{theorem}
 \begin{proof}\leanok
@@ -646,20 +646,20 @@ Definition~\ref{def:spectral_patch}.
     Let $\Phi$ be uniformly local with the constants $R,v_R,b_0,\mathcal K,k$ and have a
     nonzero zero space, let $\gamma(1-P_0)\le H$, and let $M\ge M_0$ be such that
     $\lvert V\rvert\le\mathcal K(M+1)^{k+1}$ and $\Phi$ has local topological quantum order $\Delta$
-    and local gaps $g_0(r+1)^{-m}$ up to the scale $M$. Let $K$ be Hermitian and
-    $0\le J\le J_0$. Suppose that for every $s_0\in[0,1]$ and every continuous family $P(s)$,
-    $s\in[0,s_0]$, of spectral patches of $H+sK$ with separation $\gamma/2$ and $P(0)=P_0$
-    there are a unitary $U$ and Hermitian operators $Y_u$, $u\in V$, that commute with $P_0$, with
+    and local gaps $g_0(r+1)^{-m}$ up to the scale $M$. Let $H(s)$, $s\in\R$, be a continuous family
+    of Hermitian operators with $H(0)=H$, and let $0\le J\le J_0$. Suppose that for every
+    $s_0\in[0,1]$ and every continuous family $P(s)$, $s\in[0,s_0]$, of spectral patches of $H(s)$
+    with separation $\gamma/2$ and $P(0)=P_0$ there are a unitary $U$ and Hermitian operators $Y_u$, $u\in V$, that commute with $P_0$, with
     $\lVert Y_u\rVert\le Jg(0)$, $\lVert Y_u-E_{b_u(r)}(Y_u)\rVert\le Jg(r)$ for all $r$, and
     \begin{align*}
         P(s_0)=UP_0U^\dagger,\quad
-        U^\dagger(H+s_0K)U=H+\sum_{u\in V}Y_u.
+        U^\dagger H(s_0)U=H+\sum_{u\in V}Y_u.
     \end{align*}
-    Then there are an orthogonal projection $P$ commuting with $H+K$ and $e\in\R$ with
-    $\tr P=\tr P_0$, $\lVert(H+K-e)P\rVert\le\varepsilon(M)$ and
-    $(e+\gamma/2)(1-P)\le(H+K)(1-P)$, and
-    $\lvert\lambda_i(H+K)-e-\lambda_i(H)\rvert\le c_1J\lambda_i(H)+\varepsilon(M)$ for the eigenvalues
-    in decreasing order. The statement on $P$ is the argument
+    Then there are an orthogonal projection $P$ commuting with $H(1)$ and $e\in\R$ with
+    $\tr P=\tr P_0$, $\lVert(H(1)-e)P\rVert\le\varepsilon(M)$ and
+    $(e+\gamma/2)(1-P)\le H(1)(1-P)$, and
+    $\lvert\lambda_i(H(1))-e-\lambda_i(H)\rvert\le c_1J\lambda_i(H)+\varepsilon(M)$ for the eigenvalues
+    in decreasing order. For $H(s)=H+sK$ the statement on $P$ is the argument
     of~\cite{Michalakis2013Stability} after the construction of the unitary.
 \end{theorem}
 \begin{proof}\leanok
