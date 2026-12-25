@@ -229,7 +229,7 @@ theorem isNPositiveMap_derivLabel (hA : ∀ i, (A i).PosDef) (T : MeanTree ι) (
     unfold derivLabel
     split_ifs
     · exact isNPositiveMap_id k
-    · simpa using IsNPositiveMap.zero (n := n) k
+    · simpa using IsNPositiveMap.zero (n := n) (n' := n) k
   | node p l r ihl ihr =>
     have h1 := isNPositiveMap_geomMeanDerivLeft (posDef_eval hA l) (posDef_eval hA r) p.property k
     have h2 := isNPositiveMap_geomMeanDerivRight (posDef_eval hA l) (posDef_eval hA r) p.property k

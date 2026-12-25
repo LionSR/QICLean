@@ -74,6 +74,8 @@ up to the associator and the exchange of the first two factors.
         \delta'=\frac{(1-\delta)s}{8q},\qquad\nu=\sqrt{\delta'},\qquad
         \eta=\Big(1+\frac2\nu\Big)^{2r}qe^{-s/16}.
     \]
+    If $W=0$, put $\delta'=0$. If $\delta'\le0$, put $\nu=0$ and read
+    $2/\nu$ as $0$.
     Then the Haar probability that $W'_U$ is not $(1-\delta')$-viable for
     $T$ is at most $\eta$. This is Lemma~l:rs
     of~\cite[lines 532--547]{Arad2016RigorousRG} with the failure
@@ -85,7 +87,7 @@ up to the associator and the exchange of the first two factors.
 
 \begin{proof}
     \leanok
-    If $\delta'=0$ every subspace is $1$-viable. Otherwise choose a
+    If $\delta'\le0$ every subspace is $(1-\delta')$-viable. Otherwise choose a
     $\nu$-net $C$ of the unit sphere of $T$ with at most $(1+2/\nu)^{2r}$
     points. For $v\in C$ let $w$ be the projection of $v$ onto $W\otimes F$,
     so $\lVert w\rVert^2\ge1-\delta$ and
@@ -129,15 +131,17 @@ up to the associator and the exchange of the first two factors.
     basis, where $\delta\le1$. Sample $\min\{s,Q\}$ coordinate vectors
     after a Haar unitary. There is a measurable event on which the
     resulting space is $(1-c)$-viable, where
-    $c=(1-\delta)\min\{s,Q\}/(8Q)$.
+    $c=(1-\delta)\min\{s,Q\}/(8Q)$, with $c=0$ when $Q=0$.
     Its complement has measure at most
     \[
         \eta=\begin{cases}
             0,          & Q\le s, \\
             \bigl(1+2/\sqrt{(1-\delta)s/(8Q)}\bigr)^{2\dim T}
-            Qe^{-s/16}, & s<Q.
+            Qe^{-s/16}, & s<Q,
         \end{cases}
     \]
+    where the quotient by the square root is read as $0$ if $\delta=1$ or
+    $s=0$.
     The event has measure at least $1-\max\{\eta,0\}$.
     For $Q\le s$ the sample is exactly $W$ for every unitary.
     This assertion concerns a fixed input space; it does not assert
@@ -159,14 +163,14 @@ up to the associator and the exchange of the first two factors.
         Submodule.exists_measurable_sampledWordImage_event_of_nested}
     \leanok
     \uses{thm:viable_sample_or_full}
-    Suppose a fixed family of $N$ operators has the following property:
-    the span of all length-$a$ word images of a $\delta$-viable space
-    for $T$ is $\Delta^a/(1-\delta)^2$-viable for a second target $T'$,
-    whenever $\delta<1$. The case $T'=T$ is allowed.
+    Fix an integer $a\ge0$, and suppose a fixed family of $N$ operators has
+    the following property for every $\delta<1$:
+    the span of all length-$a$ word images of any $\delta$-viable space
+    for $T$ is $\Delta^a/(1-\delta)^2$-viable for a second target $T'$. The case $T'=T$ is allowed.
     Apply the family to the actual sample above. On its measurable
     success event the span of the actual length-$a$ images is
     $\Delta^a/c^2$-viable for $T'$ and has dimension at most
-    $N^a\min\{s,Q\}$, provided $a,s\ge1$, $W\ne0$ and $\delta<1$.
+    $N^a\min\{s,Q\}$, provided $s\ge1$, $W\ne0$ and $\delta<1$.
     The operators and both targets precede the input and the Haar unitary.
 \end{lemma}
 \begin{proof}\leanok

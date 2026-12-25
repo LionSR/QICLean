@@ -174,8 +174,8 @@ sorted in descending order -- the quantity in Ky Fan's maximum principle
 value stabilizes at the real trace once `k` reaches the matrix dimension.
 
 This equals the genuine Ky-Fan `k`-norm (the sum of the `k` largest *singular*
-values) exactly on the positive-semidefinite cone, where eigenvalues and
-singular values coincide.  For an indefinite Hermitian matrix the two differ
+values) for every `k` exactly when `A` is positive semidefinite, where eigenvalues
+and singular values coincide.  For an indefinite Hermitian matrix the two differ
 (for `diag(1, -2)` this sum is `1` at `k = 1`, while the Ky-Fan `1`-norm is
 `2`), so the name `kyFanNorm` is faithful only on positive-semidefinite `A`. -/
 noncomputable def kyFanNorm (hA : A.IsHermitian) (k : ℕ) : ℝ :=

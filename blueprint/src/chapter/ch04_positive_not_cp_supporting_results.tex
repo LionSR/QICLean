@@ -59,8 +59,8 @@ denotes the inverse of the positive square root of a positive definite matrix.
 \end{theorem}
 
 \begin{proof}\leanok
-    By Lemma~\ref{lem:mpdo_single_kraus_map_cp},
-    $X\rho X^\dagger$ is completely positive, hence positive whenever $\rho$ is positive; positivity
+    By Lemma~\ref{lem:mpdo_single_kraus_map_cp}, the map
+    $\rho\mapsto X\rho X^\dagger$ is completely positive, hence positive; positivity
     of $T$ therefore makes the filtered map positive. For trace preservation, the
     trace-pairing adjoint identity and cyclicity of the trace give
     \begin{align}
@@ -327,8 +327,9 @@ for the sum introduced in Definition~\ref{def:ky_fan_norm}.
 
 \begin{proof}\leanok
     \uses{def:ky_fan_norm}
-    Conjugating $P$ by $U$ gives an orthogonal projection $Q$ of the same
-    rank, and $\re\tr(PA)=\sum_iw_i\lambda_i$, where $w_i$ are the diagonal
+    Let $U$ be a unitary whose columns are eigenvectors of $A$ for
+    $\lambda_1\ge\cdots\ge\lambda_D$. Then $Q=U^\dagger PU$ is an orthogonal
+    projection of the same rank, and $\re\tr(PA)=\sum_iw_i\lambda_i$, where $w_i$ are the diagonal
     entries of $Q$. Each $w_i$ lies in $[0,1]$ and the weights sum to
     $\tr(P)=k$. With the threshold $c=\lambda_{\min(k+1,D)}$,
     \begin{align}
@@ -725,13 +726,14 @@ Theorem~\ref{thm:rank_k_right_projection_choi_criterion}.
 \label{sec:app_positive_not_cp_k_positive_closure}
 
 The next results record the monotonicity and elementary convex-cone properties
-used with the positivity hierarchy in Chapter~\ref{ch:positive_not_cp}.
+used with the positivity hierarchy in Chapter~\ref{ch:positive_not_cp}. In this
+section all maps are linear maps $\MN{D}\to\MN{D'}$, and $k\ge0$.
 
 \begin{theorem}[$(k\!+\!1)$-positive implies $k$-positive]
     \label{thm:k_positive_mono_succ}
     \lean{IsNPositiveMap.mono}
     \leanok
-    Positivity under amplification is monotone in $k$.
+    Every $(k+1)$-positive map is $k$-positive.
 \end{theorem}
 
 \begin{proof}
@@ -849,8 +851,8 @@ in the witness criterion of Theorem~\ref{thm:not_has_schmidt_number_le_iff_exist
     \lean{Matrix.convex_setOf_hasSchmidtNumberLE}
     \leanok
     \uses{def:has_schmidt_number_le}
-    For each $n$ the set $S_n$ of bipartite states of Schmidt number at most $n$ is
-    convex.
+    For each $n$ the set of bipartite matrices of Schmidt number at most $n$,
+    without normalization of the trace, is convex.
 \end{theorem}
 
 \begin{proof}
@@ -859,6 +861,8 @@ in the witness criterion of Theorem~\ref{thm:not_has_schmidt_number_le_iff_exist
     scaled states of Schmidt number at most $n$, and that bound is preserved under
     non-negative scaling and under addition; rescaling a vector by a non-negative
     scalar scales its coefficient matrix and so does not increase the Schmidt rank.
+    Intersecting with the affine subspace $\tr\rho=1$, the subset of trace-one states
+    is convex as well.
 \end{proof}
 
 \begin{theorem}[Compactness of the Schmidt-number state set]

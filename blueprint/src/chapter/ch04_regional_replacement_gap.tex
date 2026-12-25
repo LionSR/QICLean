@@ -1,13 +1,15 @@
 \section{Regional replacement and collapsed-layer frustration-free gaps}
 \label{sec:regional_replacement_gap}
 
-Let $\mathcal H$ be a finite-dimensional complex Hilbert space and let
-$(Q_i)_{i\in I}$ be a family of orthogonal projections on $\mathcal H$,
-corresponding to local terms $P_i=I-Q_i$ of a frustration-free projector
-Hamiltonian. Replacing the terms on a subset of indices by the single
-orthogonal projection onto their joint kernel preserves the frustration-free
-ground space and bounds the spectral gap via the detectability lemma
-\cite{Anshu2016Simple,Arad2013AreaLaw}.
+Let $(h_i)_{i\ge0}$ be orthogonal projections on a real or complex Hilbert
+space, the terms of a frustration-free Hamiltonian $\sum_{i<m}h_i$. As in
+Definition~\ref{def:complement_product}, put
+$\Pi_n(h)=(1-h_{n-1})\cdots(1-h_0)$. Replacing the terms of a commuting layer in
+a region by the single projection $1-P$, where $P$ projects onto their common
+kernel, preserves the ground space, and the detectability lemma and its
+converse \cite{Anshu2016Simple,Arad2013AreaLaw} bound the new spectral gap from
+below. The construction is that
+of~\cite[Section~6.1]{Arad2016RigorousRG}.
 
 \begin{definition}[Restricted terms, regional projections and regional replacement]
     \label{def:regional_replacement}
@@ -24,16 +26,29 @@ ground space and bounds the spectral gap via the detectability lemma
         ContinuousLinearMap.isPositive_regionalReplacement,
         ContinuousLinearMap.regionalProjection_mul_complement}
     \leanok
-    Given a finite family of orthogonal projections $(Q_i)$ and a subset $R$
-    of indices, the restricted term for $i$ sets $Q_i$ on $R$ and $I$ outside
-    $R$, remaining an orthogonal projection and inheriting commutation from
-    $(Q_i)$. The regional projection $P_R$ is the orthogonal projection onto
-    $\bigcap_{i\in R}\operatorname{ran}Q_i$, so $(I-P_R)v=0$ if and only if
-    $Q_iv=v$ for all $i\in R$. The regional replacement replaces the sum of
-    the terms $I-Q_i$ over $R$ by $I-P_R$ while leaving the remaining terms
-    unchanged; it is positive semidefinite, frustration-free, has the same
-    kernel as the original sum, and satisfies $P_R(I-Q_i)=0$ for every
-    $i\in R$.
+    \uses{def:complement_product,thm:commuting_complement_product,
+        thm:complement_product_common_kernel}
+    For a finite set $S$ of indices, the restricted family is $h^S_i=h_i$ for
+    $i\in S$ and $h^S_i=0$ otherwise. It consists of orthogonal projections, and
+    its members commute if the $h_i$, $i\in S$, commute. Put
+    $P_S=\Pi_m(h^S)$, the ordered product of the $1-h_i$ with $i\in S$, $i<m$.
+    \begin{enumerate}
+        \item $(1-P_S)x=0$ if and only if $h_ix=0$ for all $i\in S$ with $i<m$.
+              If the $h_i$, $i\in S$, commute, then $P_S$ is an orthogonal
+              projection.
+        \item If all $h_i$ commute, then
+              $P_SP_{\{0,\dots,m-1\}\setminus S}=\Pi_m(h)$.
+        \item For finite sets $S,T$ of indices the regional replacement is
+              \begin{align}
+                  H_{S,T}=\sum_{i<m,\,i\notin S\cup T}h_i+(1-P_S)+(1-P_T).
+                  \label{eq:regional_replacement}
+              \end{align}
+              A vector annihilated by all $h_i$ is annihilated by $1-P_S$, by
+              $1-P_T$ and by every remaining term. If the $h_i$, $i\in S$,
+              commute with each other, and so do the $h_i$, $i\in T$, then
+              $H_{S,T}\ge0$, and $H_{S,T}x=0$ if and only if $h_ix=0$ for all
+              $i<m$; thus $\ker H_{S,T}=\ker\sum_{i<m}h_i$.
+    \end{enumerate}
 \end{definition}
 
 \begin{theorem}[Collapsed layers and parity-ordered detectability gap]
@@ -53,22 +68,62 @@ ground space and bounds the spectral gap via the detectability lemma
         ContinuousLinearMap.gap_ratio_le}
     \leanok
     \uses{def:regional_replacement}
-    When a finite family of orthogonal projections is partitioned into layers
-    of mutually commuting projections (in particular, two parity-ordered
-    layers of commuting projections), collapsing each layer into the product
-    of its projections produces commuting orthogonal projections whose
-    complement product and sum control the original Hamiltonian. Every vector
-    orthogonal to the common ground space remains orthogonal after applying
-    the complement product, and the converse detectability inequality yields
-    a spectral-gap lower bound and explicit gap-ratio estimate for the
-    collapsed-layer replacement.
+    Let $(e_i)_{i\ge0}$ and $(o_i)_{i\ge0}$ be two families of orthogonal
+    projections, each pairwise commuting, let $S,T$ be finite sets of indices
+    and $m\ge0$.
+    \begin{enumerate}
+        \item The collapsed layer of $e$ has the terms $e_i$ for $i<m$,
+              $i\notin S$, the term $0$ for $i<m$, $i\in S$, the term $1-P^e_S$
+              at $i=m$, and $0$ for $i>m$, where $P^e_S$ is the regional
+              projection of $e$. These are pairwise commuting orthogonal
+              projections. Their complementary product over $i\le m$ is
+              $\Pi_m(e)$, and their sum over $i\le m$ is
+              $\sum_{i<m,i\notin S}e_i+(1-P^e_S)$.
+        \item Put
+              \begin{align}
+                  H'=\sum_{i<m,\,i\notin S}e_i+(1-P^e_S)
+                  +\sum_{i<m,\,i\notin T}o_i+(1-P^o_T).
+                  \label{eq:collapsed_hamiltonian}
+              \end{align}
+              Then $1-3\langle x,H'x\rangle\le\|\Pi_m(e)\Pi_m(o)x\|^2$ for every
+              unit vector $x$.
+        \item Let $q_i=o_i$ for $i<m$ and $q_i=e_{i-m}$ for $i\ge m$. These are
+              orthogonal projections with $\Pi_{2m}(q)=\Pi_m(e)\Pi_m(o)$ and
+              $\sum_{i<2m}q_i=\sum_{i<m}(e_i+o_i)$. For any sequence $(h_i)$ of
+              orthogonal projections, $\Pi_n(h)$ maps the orthogonal complement of
+              $\bigcap_{i<n}\ker h_i$ into itself.
+        \item Let $\gamma>0$, let $K=\bigcap_{i<2m}\ker q_i$, and suppose that
+              every $q_i$, $i<2m$, fails to commute with at most $g$ of the
+              others and that
+              $\langle y,\sum_{i<m}(e_i+o_i)y\rangle\ge\gamma\|y\|^2$ for all
+              $y\in K^\perp$. Then every unit vector $x\in K^\perp$ satisfies
+              \begin{align}
+                  \langle x,H'x\rangle\ge\frac{\gamma}{3(\gamma+g^2)}.
+                  \label{eq:collapsed_layer_gap}
+              \end{align}
+              For $g=2$ and $0<\gamma\le1$ the right side is at least
+              $\gamma/15$.
+    \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    Within each layer, mutually commuting orthogonal projections multiply to
-    an orthogonal projection onto the intersection of their ranges, whose sum
-    and complement product compare directly with the original terms. Applying
-    the detectability lemma and its converse to the parity-ordered layers
-    yields the spectral-gap lower bound and ratio inequality.
+    \uses{thm:detectability_lemma,thm:detectability_lemma_converse,
+        thm:commuting_complement_product}
+    In one commuting layer the factors $1-e_i$ with $i\in S$ can be moved
+    together; their product is $P^e_S=1-(1-P^e_S)$, so collapsing does not change
+    the complementary product. The second part is the converse of the
+    detectability lemma for the two collapsed layers. Each factor $1-h_i$ is
+    self-adjoint and fixes the common kernel, so it preserves the orthogonal
+    complement.
+
+    For the gap, put $y=\Pi_{2m}(q)x\in K^\perp$. The gap hypothesis and the
+    detectability lemma give
+    \begin{align*}
+        \gamma\|y\|^2\le\Bigl\langle y,\sum_{i<2m}q_iy\Bigr\rangle
+        \le g^2(1-\|y\|^2),
+    \end{align*}
+    hence $\|y\|^2\le g^2/(\gamma+g^2)$. Combine this with
+    $\|y\|^2\ge1-3\langle x,H'x\rangle$. The last claim is
+    $3(\gamma+4)\le15$.
 \end{proof}
 
 \begin{lemma}[Union of regional projections and quadratic complement bounds]
@@ -78,17 +133,21 @@ ground space and bounds the spectral gap via the detectability lemma
         ContinuousLinearMap.re_inner_one_sub_mul_mul_le}
     \leanok
     \uses{def:regional_replacement}
-    For two subsets $R_1,R_2$ of indices, the regional projection of
-    $R_1\cup R_2$ is the orthogonal projection onto
-    $\operatorname{ran}P_{R_1}\cap\operatorname{ran}P_{R_2}$. Moreover, for
-    orthogonal projections $P,Q$ (and $P,Q,R$), the real quadratic form of
-    $I-PQ$ (respectively $I-PQR$) is bounded above by the corresponding
-    positive linear combinations of the complement quadratic forms of $I-P$,
-    $I-Q$ (and $I-R$).
+    Let $S,T$ be disjoint finite sets of indices such that the $h_i$,
+    $i\in S\cup T$, commute. Then $P_{S\cup T}=P_SP_T$. Moreover, for pairwise
+    commuting orthogonal projections $P,Q,R$ and every vector $x$,
+    \begin{align*}
+        \langle x,(1-PQ)x\rangle  & \le\langle x,(1-P)x\rangle
+        +\langle x,(1-Q)x\rangle,                              \\
+        \langle x,(1-PQR)x\rangle & \le\langle x,(1-P)x\rangle
+        +\langle x,(1-Q)x\rangle+\langle x,(1-R)x\rangle.
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    The intersection of two intersections of ranges equals the intersection
-    over their union. Expanding $I-PQ=(I-P)+P(I-Q)$ (and iterating for a
-    triple product) and applying the Cauchy--Schwarz inequality with
-    $\|P\|\le1$ bounds the quadratic form by the complement energies.
+    The factors of $P_{S\cup T}$ commute and can be sorted into those of $S$ and
+    those of $T$. For the first inequality write $1-PQ=(1-P)+P(1-Q)$. Since $P$
+    and $Q$ commute, $P(1-Q)$ is an orthogonal projection and
+    $\langle x,P(1-Q)x\rangle=\|P(1-Q)x\|^2\le\|(1-Q)x\|^2
+        =\langle x,(1-Q)x\rangle$. Apply this to $P$ and $QR$, and then to $Q$
+    and $R$, for the second inequality.
 \end{proof}
