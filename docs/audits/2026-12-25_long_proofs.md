@@ -17,6 +17,12 @@ A proof leaves the list when its statement changes or when a new general lemma a
 
 ## Shortened in this pass
 
+- `ManyBody/Thermal/ClusterWeight`: `card_union_boundary_le` counts the pairs of a term and a site
+  of the connected set in two ways. The induction over connected sets only gives the number of
+  sites, `card_biUnion_add_card_le`.
+- `ManyBody/Thermal/ProductApproximation`: the shifted terms `-β h_k + s` are expanded at inverse
+  temperature `-1`, which removes the case `β = 0`; the bound on one cluster is
+  `ClusterExpansion.norm_trace_mul_clusterPart_neg_one_le`.
 - `ManyBody/Sites/SupportedDecomposition`: `IsSupportedOn.hasProductDecomposition_inner` bounds the
   norms of the factors as norms of submatrices, instead of through two auxiliary isometries.
 - `ManyBody/Replica/BandMetric/RelativePinBound`: the two directions of the moving case in
@@ -133,8 +139,9 @@ A proof leaves the list when its statement changes or when a new general lemma a
   estimated differently, and no step occurs twice.
 - `exists_ordered_product_gibbsState` and `exists_ordered_product_halfExp`: the first applies the
   second; they are not two cases of one statement.
-- `Interaction.exists_productForm_traceNorm_gibbsState_sub_le`: a shift of the terms by scalars
-  followed by the cluster expansion, which is already a lemma.
+- `Interaction.exists_productForm_traceNorm_gibbsState_sub_le_of_hasClusterWeight`: after the change
+  above, a shift of the terms by scalars, then the cluster expansion and the bound on each cluster,
+  which are already lemmas.
 - `exists_quasilocal_transformation` (`Stability/Transformation`), `exists_metric_truncated_filter_budget`
   and `graph_integrable_and_integral_channelWordOmissionDefect_le`: the constants are fixed before the
   system, and the rest applies existing lemmas in turn.
@@ -315,7 +322,7 @@ A proof leaves the list when its statement changes or when a new general lemma a
 - `Chain/Decay`: `exists_norm_gibbs_covariance_chain_le`
 - `Chain/OrderedProduct`: `exists_ordered_product_gibbsState`, `exists_ordered_product_halfExp`
 - `Chain/Transfer`: `exists_transfer`
-- `ProductApproximation`: `Interaction.exists_productForm_traceNorm_gibbsState_sub_le`
+- `ProductApproximation`: `Interaction.exists_productForm_traceNorm_gibbsState_sub_le_of_hasClusterWeight`
 
 ## Other directories
 

@@ -28,6 +28,7 @@ the family is not small compared with `(k-1)(g-1)`, as on the lattices `ℤ^d`.
 
 * `ManyBody.HasClusterWeight`: the bound `K w^{|C|}` of the contribution of a connected set.
 * `ManyBody.hasClusterWeight_shifted`: the weight `e^{2b} - 1`.
+* `ManyBody.card_biUnion_add_card_le`: the number of sites of a connected set of terms.
 * `ManyBody.card_union_boundary_le`: the bound `(k-1)(g-1) |C| + g` of the terms in or next to `C`.
 * `ManyBody.hasClusterWeight_of_degree_le`: the weight `(e^b - 1) e^{b (k-1)(g-1)}`.
 
@@ -64,93 +65,80 @@ theorem hasClusterWeight_shifted {b : ℝ} (hb : 0 ≤ b) :
 
 variable {T}
 
+omit [Fintype κ] [DecidableEq κ] in
+/-- **The sites of a connected set of terms.** If the terms of `C` are connected through common
+sites, then `|⋃_{i ∈ C} T_i| + |C| ≤ ∑_{i ∈ C} |T_i| + 1`: each term after the first shares a site
+with the earlier ones. -/
+theorem card_biUnion_add_card_le [Finite κ] {C : Finset κ}
+    (hC : ((overlapGraph T).induce (C : Set κ)).Connected) :
+    #(C.biUnion T) + #C ≤ ∑ i ∈ C, #(T i) + 1 := by
+  classical
+  cases nonempty_fintype κ
+  obtain ⟨⟨i₀, hi₀⟩⟩ := hC.nonempty
+  -- A largest nonempty subset of `C` that satisfies the bound.
+  obtain ⟨D, hD, hmax⟩ := exists_max_image
+    (C.powerset.filter fun D ↦ D.Nonempty ∧ #(D.biUnion T) + #D ≤ ∑ i ∈ D, #(T i) + 1) card
+    ⟨{i₀}, mem_filter.2 ⟨mem_powerset.2 (singleton_subset_iff.2 hi₀), singleton_nonempty _,
+      by simp⟩⟩
+  obtain ⟨hDC, hDne, hDb⟩ := mem_filter.1 hD
+  have hDC := mem_powerset.1 hDC
+  -- It is all of `C`, since otherwise a term of `C` that overlaps it could be added.
+  suffices hCD : C ⊆ D by rwa [Subset.antisymm hCD hDC]
+  refine subset_of_connected_of_disjoint_boundary (overlapGraph T) hC
+    (by rwa [inter_eq_right.2 hDC]) (Finset.disjoint_left.2 fun i hi hi' ↦ ?_)
+  obtain ⟨hiD, l, hl, -, v, hv⟩ := (mem_boundary _).1 hi'
+  have hv := mem_inter.1 hv
+  have h1 := card_union_add_card_inter (T i) (D.biUnion T)
+  have h2 : 0 < #(T i ∩ D.biUnion T) :=
+    card_pos.2 ⟨v, mem_inter.2 ⟨hv.1, mem_biUnion.2 ⟨l, hl, hv.2⟩⟩⟩
+  have h3 := hmax (insert i D) (mem_filter.2 ⟨mem_powerset.2 (insert_subset hi hDC),
+    insert_nonempty _ _, by
+      rw [biUnion_insert, card_insert_of_notMem hiD, sum_insert hiD]
+      omega⟩)
+  rw [card_insert_of_notMem hiD] at h3
+  omega
+
 /-- **The terms in or next to a connected set.** If every term acts on at most `k` sites and every
 site lies in at most `g ≥ 1` terms, then `|C ∪ ∂C| ≤ (k - 1)(g - 1) |C| + g` for every connected set
-`C` of terms: a term added to `C` brings at most `k - 1` new sites, each with at most `g - 1`
-further terms. -/
+`C` of terms. The terms that contain a site of `S = ⋃_{i ∈ C} T_i`, counted with the number of these
+sites, are at most `g |S|`; the terms of `C` contribute `∑_{i ∈ C} |T_i| ≥ |S| + |C| - 1`, and those
+of `∂C` at least `|∂C|`. -/
 theorem card_union_boundary_le {k g : ℕ} (hg : 0 < g) (hk : ∀ i, #(T i) ≤ k)
     (hT : ∀ v, #{i | v ∈ T i} ≤ g) {C : Finset κ}
     (hC : ((overlapGraph T).induce (C : Set κ)).Connected) :
     #(C ∪ boundary (overlapGraph T) C) ≤ (k - 1) * (g - 1) * #C + g := by
-  -- One more term adds at most `(g - 1)` terms for each of its new sites.
-  have hnew : ∀ (i : κ) (R : Finset V),
-      #((T i \ R).biUnion fun v ↦ ({j | v ∈ T j} : Finset κ).erase i) ≤ #(T i \ R) * (g - 1) :=
-    fun i R ↦ card_biUnion_le_card_mul _ _ _ fun v hv ↦ by
-      rw [card_erase_of_mem (by simpa using (mem_sdiff.1 hv).1)]
-      exact Nat.sub_le_sub_right (hT v) 1
-  -- A largest subset of `C` that satisfies the bound.
-  let P : Finset κ → Prop := fun D ↦ D.Nonempty ∧
-    #(D ∪ boundary (overlapGraph T) D) ≤ (k - 1) * (g - 1) * #D + g
-  obtain ⟨i₀, hi₀⟩ : C.Nonempty := by
-    obtain ⟨x⟩ := hC.nonempty
-    exact ⟨x, x.property⟩
-  have h0 : P {i₀} := by
-    refine ⟨singleton_nonempty _, ?_⟩
-    have hsub : ({i₀} : Finset κ) ∪ boundary (overlapGraph T) {i₀} ⊆
-        insert i₀ ((T i₀ \ ∅).biUnion fun v ↦ ({j | v ∈ T j} : Finset κ).erase i₀) := by
-      intro j hj
-      rcases mem_union.1 hj with hj | hj
-      · exact mem_insert.2 (.inl (mem_singleton.1 hj))
-      · obtain ⟨hj1, i, hi, -, v, hv⟩ := (mem_boundary _).1 hj
-        rw [mem_singleton.1 hi, mem_inter] at hv
-        exact mem_insert_of_mem (mem_biUnion.2 ⟨v, by simpa using hv.2,
-          mem_erase.2 ⟨fun h ↦ hj1 (mem_singleton.2 h), by simpa using hv.1⟩⟩)
-    have h1 := (card_le_card hsub).trans (card_insert_le _ _)
-    have h2 := hnew i₀ ∅
-    have h3 : #(T i₀ \ ∅) * (g - 1) ≤ (k - 1) * (g - 1) + (g - 1) := by
-      rw [sdiff_empty, ← Nat.succ_mul]
-      exact Nat.mul_le_mul_right _ ((hk i₀).trans (by omega))
-    rw [card_singleton, mul_one]
-    omega
-  obtain ⟨D, hD, hmax⟩ := exists_max_image (C.powerset.filter P) card
-    ⟨{i₀}, mem_filter.2 ⟨mem_powerset.2 (singleton_subset_iff.2 hi₀), h0⟩⟩
-  obtain ⟨hDC, hDne, hDb⟩ := mem_filter.1 hD
-  have hDC := mem_powerset.1 hDC
-  -- It is all of `C`, since otherwise a term of `C` next to it could be added.
-  have hCD : C ⊆ D := by
-    refine subset_of_connected_of_disjoint_boundary (overlapGraph T) hC
-      (by rwa [inter_eq_right.2 hDC]) (Finset.disjoint_left.2 fun i hiC hiD ↦ ?_)
-    obtain ⟨hinD, l, hl, -, v, hv⟩ := (mem_boundary _).1 hiD
-    rw [mem_inter] at hv
-    have hsub : insert i D ∪ boundary (overlapGraph T) (insert i D) ⊆
-        (D ∪ boundary (overlapGraph T) D) ∪
-          (T i \ D.biUnion T).biUnion fun v ↦ ({j | v ∈ T j} : Finset κ).erase i := by
-      have hold : ∀ j, (∃ l ∈ D, (T j ∩ T l).Nonempty) →
-          j ∈ D ∪ boundary (overlapGraph T) D := fun j ⟨l, hl, hjl⟩ ↦ by
-        by_cases hjD : j ∈ D
-        · exact mem_union_left _ hjD
-        · exact mem_union_right _ ((mem_boundary _).2 ⟨hjD, l, hl, fun h ↦ hjD (h ▸ hl), hjl⟩)
-      intro j hj
-      rcases mem_union.1 hj with hj | hj
-      · rcases mem_insert.1 hj with rfl | hj
-        · exact mem_union_left _ (mem_union_right _ hiD)
-        · exact mem_union_left _ (mem_union_left _ hj)
-      · obtain ⟨hj1, l', hl', -, u, hu⟩ := (mem_boundary _).1 hj
-        rcases mem_insert.1 hl' with rfl | hl'
-        · rw [mem_inter] at hu
-          by_cases huD : u ∈ D.biUnion T
-          · obtain ⟨m, hm, hum⟩ := mem_biUnion.1 huD
-            exact mem_union_left _ (hold j ⟨m, hm, u, mem_inter.2 ⟨hu.1, hum⟩⟩)
-          · exact mem_union_right _ (mem_biUnion.2 ⟨u, mem_sdiff.2 ⟨hu.2, huD⟩,
-              mem_erase.2 ⟨fun h ↦ hj1 (h ▸ mem_insert_self _ _), by simpa using hu.1⟩⟩)
-        · exact mem_union_left _ (hold j ⟨l', hl', u, hu⟩)
-    have h1 := (card_le_card hsub).trans (card_union_le _ _)
-    have h2 := hnew i (D.biUnion T)
-    have h3 : #(T i \ D.biUnion T) ≤ k - 1 := by
-      have : #(T i \ D.biUnion T) < #(T i) :=
-        card_lt_card ⟨sdiff_subset, fun h ↦
-          (mem_sdiff.1 (h hv.1)).2 (mem_biUnion.2 ⟨l, hl, hv.2⟩)⟩
-      have := hk i
+  have hdisj : Disjoint C (boundary (overlapGraph T) C) :=
+    Finset.disjoint_left.2 fun i hi hi' ↦ ((mem_boundary _).1 hi').1 hi
+  set S := C.biUnion T
+  have hS : #S + #C ≤ _ := card_biUnion_add_card_le hC
+  have hcount : ∑ i ∈ C, #(T i) + #(boundary (overlapGraph T) C) ≤ #S * g := by
+    calc _ ≤ ∑ i ∈ C, #{v ∈ S | v ∈ T i} +
+          ∑ i ∈ boundary (overlapGraph T) C, #{v ∈ S | v ∈ T i} := by
+          refine add_le_add (sum_le_sum fun i hi ↦ card_le_card fun v hv ↦
+            mem_filter.2 ⟨mem_biUnion.2 ⟨i, hi, hv⟩, hv⟩) ?_
+          rw [card_eq_sum_ones]
+          refine sum_le_sum fun i hi ↦ card_pos.2 ?_
+          obtain ⟨-, l, hl, -, v, hv⟩ := (mem_boundary _).1 hi
+          have hv := mem_inter.1 hv
+          exact ⟨v, mem_filter.2 ⟨mem_biUnion.2 ⟨l, hl, hv.2⟩, hv.1⟩⟩
+      _ ≤ ∑ i, #{v ∈ S | v ∈ T i} := by
+          rw [← sum_union hdisj]
+          exact sum_le_univ_sum_of_nonneg fun _ ↦ Nat.zero_le _
+      _ = ∑ v ∈ S, #{i | v ∈ T i} := by
+          simp only [card_filter]
+          exact sum_comm
+      _ ≤ #S * g := sum_le_card_nsmul _ _ _ fun v _ ↦ hT v
+  have hsum : ∑ i ∈ C, #(T i) ≤ #C * k := sum_le_card_nsmul _ _ _ fun i _ ↦ hk i
+  rw [card_union_of_disjoint hdisj]
+  obtain ⟨g, rfl⟩ := Nat.exists_eq_add_of_lt hg
+  have hSk : #S ≤ (k - 1) * #C + 1 := by
+    rcases k with _ | k
+    · rw [Nat.zero_sub, Nat.zero_mul]
       omega
-    have h4 := Nat.mul_le_mul_right (g - 1) h3
-    have hPi : P (insert i D) := by
-      refine ⟨insert_nonempty _ _, ?_⟩
-      rw [card_insert_of_notMem hinD, Nat.mul_succ]
-      omega
-    have := hmax _ (mem_filter.2 ⟨mem_powerset.2 (insert_subset hiC hDC), hPi⟩)
-    rw [card_insert_of_notMem hinD] at this
-    omega
-  rwa [Subset.antisymm hCD hDC]
+    · rw [Nat.add_sub_cancel]
+      linarith
+  simp only [zero_add, Nat.add_sub_cancel] at hcount ⊢
+  nlinarith [Nat.mul_le_mul_right g hSk]
 
 /-- **The weight without a shift.** If every term acts on at most `k` sites and every site lies in
 at most `g ≥ 1` terms, then the weight is `(e^b - 1) e^{b (k-1)(g-1)}`, with constant `e^{b g}`.
