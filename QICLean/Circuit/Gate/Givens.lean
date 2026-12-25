@@ -371,30 +371,22 @@ theorem isTwoLevelWord_of_fixesOutside :
       rw [hY, ← Matrix.mul_assoc, (show Wᴴ * W = 1 from (Unitary.mem_iff.mp hWu).1),
         Matrix.one_mul]
     rcases T.eq_empty_or_nonempty with rfl | ⟨b, hb⟩
-    · -- `Y` is the identity
-      have hY1 : Y = 1 := by
-        have hdiag : Y = diagonal fun x => if x = a then lam else 1 := by
-          ext x y
-          rw [diagonal_apply]
-          by_cases hxy : x = y
-          · subst hxy
-            by_cases hxa : x = a
-            · subst hxa; simp [hlam]
-            · rw [hYfix x x (Or.inl (by simp [hxa])), ite_eq_left rfl, ite_eq_left rfl,
-                ite_eq_right hxa]
-          · rw [ite_eq_right hxy]
-            by_cases hxa : x = a
-            · subst hxa; exact hrow y (Ne.symm hxy)
-            · rw [hYfix x y (Or.inl (by simp [hxa])), ite_eq_right hxy]
-        have hl : lam = 1 := by
-          rw [← hYdet, hdiag, det_diagonal, Finset.prod_eq_single a]
-          · simp
-          · intro x _ hxa; rw [ite_eq_right hxa]
-          · simp
-        rw [hdiag, hl]
-        simp
-      rw [hXW, hY1, Matrix.mul_one]
-      exact hW.conjTranspose.mono (by simp)
+    · -- `X` is diagonal with one entry different from `1`, which is its determinant
+      have hdiag : X = diagonal fun x => X x x := by
+        ext x y
+        rw [diagonal_apply]
+        split_ifs with hxy
+        · rw [hxy]
+        · rw [hXfix x y (by by_cases hxa : x = a <;> grind), ite_eq_right hxy]
+      have hprod : ∏ x, X x x = X a a := Finset.prod_eq_single a
+        (fun x _ hxa => by simpa using hXfix x x (Or.inl (by simp [hxa]))) (by simp)
+      have haa : X a a = 1 := by rw [← hprod, ← det_diagonal, ← hdiag, hXdet]
+      have hX1 : X = 1 := fixesOutside_empty fun x y _ => by
+        by_cases h : x = a ∧ y = a
+        · rw [h.1, h.2, haa, ite_eq_left rfl]
+        · exact hXfix x y (by grind)
+      rw [hX1]
+      exact IsTwoLevelWord.one _
     · have hab : a ≠ b := fun h => haT (h ▸ hb)
       set G := twoLevel a b (diagTwo (star lam)) with hG
       have hGspec : IsSpecialTwo (diagTwo (star lam)) :=
