@@ -12,6 +12,7 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.Topology.Instances.Matrix
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import QICLean.Init.EmptyIndex
+public import QICLean.Algebra.Matrix.MatrixRankBaseChange
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.LinearAlgebra.Trace
 
@@ -42,8 +43,8 @@ the four files are merged.
 
 ## Main results
 
-* `Matrix.trace_eq_rank_of_idempotent`, `Matrix.exists_open_constantRank_of_idempotent`: the
-  rank of a continuous family of idempotents is locally constant.
+* `Matrix.exists_open_constantRank_of_idempotent`: the rank of a continuous family of
+  idempotents is locally constant (its trace, `Matrix.trace_eq_rank_of_idempotent`, is).
 * `Matrix.exists_fixedSection_of_rank`, `Matrix.exists_open_fixedSection_range`: fixed sections
   of constant-rank families.
 * `Matrix.gramLeftInverse_mul`, `Matrix.continuous_gramLeftInverse`: the Gram left inverse.
@@ -57,17 +58,6 @@ the four files are merged.
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder
 
 namespace Matrix
-
-/-- The trace of a complex idempotent is its rank. Hermiticity is unnecessary. -/
-theorem trace_eq_rank_of_idempotent {n : ℕ}
-    (P : Matrix (Fin n) (Fin n) ℂ) (hP : IsIdempotentElem P) :
-    P.trace = (P.rank : ℂ) := by
-  have hLin : IsIdempotentElem P.mulVecLin := by
-    change P.mulVecLin.comp P.mulVecLin = P.mulVecLin
-    rw [← Matrix.mulVecLin_mul, hP.eq]
-  have hTrace := (LinearMap.IsIdempotentElem.isProj_range _ hLin).trace
-  rw [Matrix.trace_mulVecLin_eq] at hTrace
-  simpa only [Matrix.finrank_range_mulVecLin] using hTrace
 
 /-- A continuous family of complex idempotents has locally constant rank. -/
 theorem exists_open_constantRank_of_idempotent
