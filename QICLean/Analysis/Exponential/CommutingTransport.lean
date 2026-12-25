@@ -641,8 +641,7 @@ theorem exists_int_norm_inner_transport_sub_le {𝓐 𝓑 : StarSubalgebra ℂ (
     rw [hdreal, hD3]
     exact norm_inner_sub_inner_transport_le hΩ hU hu1 hν hu hU₁ hMK
   have hDnorm : ‖D‖ ≤ 3 * M + εU := by
-    have h1 : D = T₁ + K₁ - Uᴴ * K₁ * U + (Uᴴ * K₁ * U - K₁') := by
-      rw [hDdef, hAdef, hAdef']; abel
+    have h1 : D = T₁ + K₁ - Uᴴ * K₁ * U + (Uᴴ * K₁ * U - K₁') := by rw [hD3]; abel
     have h2 : ‖Uᴴ * K₁ * U‖ ≤ M :=
       (norm_mul_le _ _).trans ((mul_le_of_le_one_right (norm_nonneg _)
         (CStarRing.norm_le_one_of_mem_unitary hU)).trans ((norm_mul_le _ _).trans

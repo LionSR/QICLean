@@ -10,6 +10,7 @@ public import QICLean.Channel.Choi.RectangularChoi
 public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Analysis.Order.FiniteKroneckerOrder
 import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Map-level reverse-block criterion and finite tensor-product extension
@@ -501,18 +502,6 @@ theorem Matrix.isCPMap_piTensorMap_add_sub
     convert hPsub.submatrix (Equiv.arrowProdEquivProdArrow (Fin N) α β).symm using 1
     ext ⟨x, a⟩ ⟨y, b⟩
     rfl
-
-omit [DecidableEq ν] [∀ k, Fintype (α k)] [∀ k, DecidableEq (α k)] in
-/-- The rank-one outer product of a finite product vector factors as a `piKronecker`
-product of rank-one outer products. -/
-theorem Matrix.vecMulVec_piProd_star
-    (u : (k : ν) → α k → ℂ) :
-    Matrix.vecMulVec (fun x : (k : ν) → α k => ∏ k, u k (x k))
-      (star (fun x : (k : ν) → α k => ∏ k, u k (x k))) =
-      Matrix.piKronecker fun k => Matrix.vecMulVec (u k) (star (u k)) := by
-  ext x y
-  simp only [Matrix.vecMulVec_apply, Pi.star_apply, star_prod, Matrix.piKronecker_apply,
-    Finset.prod_mul_distrib]
 
 /-- **Heterogeneous `N`-copy reverse-block criterion.**
 If `Cᵢ + Sᵢ` and `Cᵢ - Sᵢ` are completely positive, `Sᵢ` is completely copositive, and

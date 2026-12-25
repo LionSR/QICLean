@@ -12,6 +12,7 @@ import QICLean.Analysis.Resolvent.Defect
 import QICLean.Algebra.Matrix.MatrixAux
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import QICLean.Analysis.TraceNorm.TraceDistance
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # The scalar function of the conditional skew estimate
@@ -329,15 +330,6 @@ theorem posSemidef_liftH {h : Matrix (P₀ × X) (P₀ × X) ℂ} (hh : h.PosSem
     (liftH (P₁ := P₁) (U := U) (F := F) h).PosSemidef :=
   (hh.kronecker PosSemidef.one).submatrix _
 
-theorem norm_le_one_of_nonneg_le_one {a : ℂ} (h0 : 0 ≤ a) (h1 : a ≤ 1) : ‖a‖ ≤ 1 := by
-  rw [Complex.nonneg_iff] at h0
-  rw [Complex.le_def] at h1
-  have him : a.im = 0 := h0.2.symm
-  rw [Complex.norm_eq_sqrt_sq_add_sq, him]
-  simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero]
-  rw [Real.sqrt_sq h0.1]
-  simpa using h1.1
-
 /-- `|f(iy)| ≤ 1` for `0 ≤ h ≤ 1` and a unit vector `θ`.  Area-law manuscript,
 `04-conditional.tex`, lines 531–532. -/
 theorem norm_skewFun_imag_le (hθ : star θ ⬝ᵥ θ = 1) (hh0 : 0 ≤ h) (hh1 : h ≤ 1) (y : ℝ) :
@@ -350,7 +342,7 @@ theorem norm_skewFun_imag_le (hθ : star θ ⬝ᵥ θ = 1) (hh0 : 0 ≤ h) (hh1 
   have hH1 : liftH (P₁ := P₁) (U := U) (F := F) h ≤ 1 := by
     rw [le_iff, ← liftH_one, ← liftH_sub]
     exact posSemidef_liftH (le_iff.1 hh1)
-  refine norm_le_one_of_nonneg_le_one (hH0.dotProduct_mulVec_nonneg v) ?_
+  refine (CStarAlgebra.norm_le_one_iff_of_nonneg _ (hH0.dotProduct_mulVec_nonneg v)).mpr ?_
   simpa only [one_mulVec, hv] using Matrix.dotProduct_mulVec_le_of_le hH1 v
 
 /-- `f(0) = ⟨θ, h θ⟩ ≥ 0`. -/

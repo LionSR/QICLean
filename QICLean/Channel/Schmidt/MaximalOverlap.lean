@@ -13,6 +13,7 @@ public import Mathlib.Analysis.Matrix.Spectrum
 import QICLean.Analysis.Projection.PosSemidefSupport
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.CStarAlgebra.Classes
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Maximal overlap with a fixed Schmidt rank

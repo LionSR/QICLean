@@ -268,7 +268,7 @@ theorem forall_hasOneShotZeroErrorBit_or_isNormal [NeZero D] {ι : Type*} [Finty
       exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hX0)
     have hChp := isChannel_pow E hCh p
     have hρ'p : (E ^ p) ρ' = ρ' := by
-      rw [Module.End.pow_apply, Function.iterate_fixed hρ'fix]
+      rw [pow_apply_eq_iterate, Function.iterate_fixed hρ'fix]
     obtain ⟨σ, hσ, hσfix, hne⟩ :=
       exists_posSemidef_fixed_not_smul (E ^ p) hChp.pos hChp.tp hpowX hXne
     obtain ⟨τ₀, hτ₀, τ₁, hτ₁, f₀, f₁, horth⟩ :=

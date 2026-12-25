@@ -10,8 +10,8 @@ public import QICLean.ManyBody.Entropy.Filter.PatchStationarity
 public import QICLean.ManyBody.Entropy.Filter.Chain
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Analysis.Convexity.LiebOperatorIntegral
 import QICLean.Analysis.Real.LogClipping
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 
 /-!
 # Ordered patch outputs in canonical coordinates
@@ -117,17 +117,11 @@ theorem PosSemidef.exists_unitary_diagonal_clipped_of_forall_density
   have hshift : x + b • (1 : Matrix k k ℂ) =
       Φ (diagonal (fun i ↦ ((s i + b : ℝ) : ℂ))) := by
     rw [hshiftDiag, map_add, map_smul, map_one, hΦ, ← hxs]
-  have hD : (diagonal (fun i ↦ ((s i + b : ℝ) : ℂ))).PosSemidef :=
-    posSemidef_diagonal_iff.mpr fun i ↦ Complex.zero_le_real.mpr (add_nonneg (hs i) hb.le)
-  have hpowD : (diagonal (fun i ↦ ((s i + b : ℝ) : ℂ))) ^ (-1 : ℝ) =
-      diagonal (fun i ↦ (((s i + b)⁻¹ : ℝ) : ℂ)) := by
-    simpa only [CFC.rpow_eq_cfc_real hD.nonneg, Real.rpow_neg_one] using
-      cfc_diagonal (fun i ↦ s i + b) (fun t : ℝ ↦ t ^ (-1 : ℝ))
-        ((Set.finite_range _).continuousOn _)
   have hpow : (x + b • (1 : Matrix k k ℂ)) ^ (-1 : ℝ) =
       Φ (diagonal (fun i ↦ (((s i + b)⁻¹ : ℝ) : ℂ))) := by
-    simpa only [hshift, hΦ, Uu, star_eq_conjTranspose, hpowD] using
-      rpow_conj_unitary hD (-1) Uu
+    simpa only [hshift, hΦ, Real.rpow_neg_one] using
+      rpow_unitary_mul_diagonal_mul hU (mul_eq_one_comm.mp hU)
+        (fun i ↦ add_nonneg (hs i) hb.le) (-1)
   have hpair (q : k → ℝ) :
       (ρ * (x + b • (1 : Matrix k k ℂ)) ^ (-1 : ℝ) *
         Φ (diagonal (fun i ↦ (q i : ℂ)))).trace.re =
@@ -234,10 +228,9 @@ theorem exists_clipped_rpow_add_smul_one_of_diagonal_max
       Unitary.coe_star, u, star_eq_conjTranspose] using (congrArg e hd).symm
   have hfilter : (x + b • (1 : Matrix ι ι ℂ)) ^ (-a / 2) =
       e (diagonal (fun i ↦ (((s i + b) ^ (-a / 2) : ℝ) : ℂ))) := by
-    simpa only [hshift, e, Unitary.conjStarAlgAut_apply, Unitary.coe_star,
-      rpow_diagonal hg] using
-      rpow_conj_unitary (PosSemidef.diagonal fun i ↦ Complex.zero_le_real.mpr (hg i).le)
-        (-a / 2) u
+    simpa only [hshift, e, Unitary.conjStarAlgAut_apply, Unitary.coe_star, u,
+      star_eq_conjTranspose] using
+      rpow_unitary_mul_diagonal_mul hU (mul_eq_one_comm.mp hU) (fun i ↦ (hg i).le) (-a / 2)
   have hlogPos (i k : ι) (hi : 0 < p i) (hk : 0 < p k) :
       |Real.log ((s i + b) ^ (a / 2)) - Real.log ((s k + b) ^ (a / 2))| ≤
         a / 2 * |Real.log (p i) - Real.log (p k)| := by

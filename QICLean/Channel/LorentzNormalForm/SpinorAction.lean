@@ -12,6 +12,7 @@ public import QICLean.Channel.LorentzNormalForm.QubitNormalForm
 public import Mathlib.Algebra.Star.Module
 public import Mathlib.GroupTheory.Abelianization.Defs
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The spinor action on qubit Pauli coordinates

@@ -232,13 +232,6 @@ private theorem sum_norm_mul_norm_le (A B : Matrix n n ℂ) (k l : n) :
   exact (Real.sum_mul_le_sqrt_mul_sqrt _ _ _).trans
     (mul_le_mul hrow (hcol B l) (Real.sqrt_nonneg _) (norm_nonneg _))
 
-private theorem norm_conj_le_of_unitary {W : Matrix n n ℂ} (hW : Wᴴ * W = 1) (M : Matrix n n ℂ) :
-    ‖Wᴴ * M * W‖ ≤ ‖M‖ := by
-  have hW1 : ‖W‖ ≤ 1 := l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hW
-  have hW1' : ‖Wᴴ‖ ≤ 1 := by rwa [l2_opNorm_conjTranspose]
-  exact (norm_mul_le _ _).trans ((mul_le_of_le_one_right (norm_nonneg _) hW1).trans
-    ((norm_mul_le _ _).trans (mul_le_of_le_one_left (norm_nonneg _) hW1')))
-
 /-- A Hermitian matrix and a commuting projection have a common orthonormal eigenbasis. -/
 private theorem exists_common_eigenbasis {H P : Matrix n n ℂ} (hH : H.IsHermitian)
     (hP : IsStarProjection P) (hc : Commute H P) :
@@ -298,7 +291,7 @@ private theorem norm_patch_entry_le {H P : Matrix n n ℂ} {w γ : ℝ}
       2 * Real.exp (-q / 2) * (‖A‖ * ‖B‖) +
         kernel (q / η ^ 2).toNNReal⁻¹ 0 * (C * v * Real.exp (v * T) +
           (4 * ‖A‖ * ‖B‖ / T) * Real.exp (-T ^ 2 / (2 * ((q / η ^ 2).toNNReal : ℝ)))) := by
-  have hnorm := norm_conj_le_of_unitary hW
+  have hnorm := l2_opNorm_isometricCompression_le _ hW
   set A' := Wᴴ * A * W with hA'
   set B' := Wᴴ * B * W with hB'
   set K : ℝ := kernel (q / η ^ 2).toNNReal⁻¹ 0 * (C * v * Real.exp (v * T) +
@@ -449,7 +442,7 @@ theorem IsLowEnergyPatch.norm_connected_le {H P : Matrix n n ℂ} {w γ : ℝ}
     exact norm_patch_entry_le hP hH hq hη hηγ hT hC hv A B hLR hW hW' hb hne hHv hPv hk hl
   rw [hPE]
   calc ‖W * E * Wᴴ‖ ≤ ‖E‖ := by
-        have h1 := norm_conj_le_of_unitary (W := Wᴴ) (by rwa [conjTranspose_conjTranspose]) E
+        have h1 := l2_opNorm_isometricCompression_le Wᴴ (by rwa [conjTranspose_conjTranspose]) E
         rwa [conjTranspose_conjTranspose] at h1
     _ ≤ ∑ k, ∑ l, b k * b l * (2 * Real.exp (-q / 2) * (‖A‖ * ‖B‖) + K) :=
         (l2_opNorm_le_sum_norm_entry E).trans

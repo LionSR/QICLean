@@ -767,11 +767,6 @@ lemma mul_eq_zero_of_range_eq_ker
     (h : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin) : B * P = 0 :=
   mulVecLin_injective <| by rw [mulVecLin_mul, mulVecLin_zero, ← LinearMap.range_le_ker_iff, h]
 
-/-- An idempotent \(P\) onto the range of \(B\) satisfies \(P B = B\). -/
-lemma proj_mul_eq_self_of_range_eq (hP : P * P = P)
-    (h : LinearMap.range P.mulVecLin = LinearMap.range B.mulVecLin) : P * B = B :=
-  proj_mul_eq_self_of_col_mem_range hP fun j ↦ h ▸ ⟨Pi.single j 1, by ext a; simp⟩
-
 /-- An idempotent \(P\) onto the kernel of \(B\) fixes every \(Z\) with \(B Z = 0\). -/
 lemma proj_mul_eq_self_of_range_eq_ker (hP : P * P = P)
     (h : LinearMap.range P.mulVecLin = LinearMap.ker B.mulVecLin)

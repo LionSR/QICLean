@@ -16,6 +16,7 @@ import QICLean.Analysis.Projection.MatrixStarProjection
 import QICLean.Analysis.Real.LogPowerAbsorption
 import QICLean.Circuit.Compile.QCccPort
 import QICLean.ManyBody.Sites.CutOverlap
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Multi-block `QCcc` entanglement-capacity depth lower bounds and asymptotic separation

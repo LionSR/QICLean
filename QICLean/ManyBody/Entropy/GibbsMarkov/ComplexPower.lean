@@ -14,6 +14,7 @@ import Mathlib.Analysis.CStarAlgebra.Hom
 import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
 import QICLean.Analysis.TraceInequality.TraceMulBound
 import QICLean.Entropy.Relative.LiebTraceExponential
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Complex matrix powers and tripartition trace factorization

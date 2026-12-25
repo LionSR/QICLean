@@ -767,6 +767,23 @@ private theorem routed_code (C : Finset (Fin N)) (τ : Equiv.Perm (Fin N × Fin 
   · funext w
     rw [key, h, Function.comp_apply, Equiv.apply_symm_apply]
 
+omit [NeZero d] in
+/-- A code of the sites, read on the wires, is the conjugation by the isometry of the composite
+embedding. -/
+theorem reindex_map_encodeCircuit {α : Fin N → Type} [∀ i, Fintype (α i)]
+    [∀ i, DecidableEq (α i)] {Γ : Geometry (Fin N)}
+    (a : ∀ i, α i ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) i)
+    (ρ : Matrix (Config α) (Config α) ℂ) :
+    (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)))
+        ((encodeCircuit Γ a).map KrausGate.ev ρ) =
+      basisInclusion ((Function.Embedding.piCongrRight a).trans
+          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding) * ρ *
+        (basisInclusion ((Function.Embedding.piCongrRight a).trans
+          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding))ᴴ := by
+  rw [map_encodeCircuit, reindexAlgEquiv_eq_basisInclusion_mul,
+    ← basisInclusion_mul_basisInclusion]
+  simp only [conjTranspose_mul, Matrix.mul_assoc]
+
 /-- **Routing a layer of the ring to the ports.** Let `L` be a layer of trace-preserving gates on
 the ring of `N ≥ 2` sites, each site holding a register of `k` digits. On the ring with ports and
 `2k + 1` wires per site, with the register of every site in its data wires, `L` is realised by a

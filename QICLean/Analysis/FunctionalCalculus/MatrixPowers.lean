@@ -40,6 +40,7 @@ commuting positive definite matrices.
 * `Matrix.MeanTree.posDef_listProd_ofFn` — an ordered product of pairwise commuting
   positive definite matrices is positive definite.
 * `Matrix.PosSemidef.rpow_intertwine`: rectangular intertwining of real matrix powers.
+* `Matrix.rpow_unitary_mul_diagonal_mul`: real powers of a unitarily diagonalized matrix.
 * `Matrix.PosSemidef.rpow_mulVec_zero`: kernel inclusion under a positive real matrix power.
 * `Matrix.cfc_log_listProd_ofFn`: the logarithm of an ordered commuting product.
 * `Matrix.PosDef.cfc_log_mul`, `Matrix.IsHermitian.cfc_neg_log_eq`: logarithm of a product of
@@ -380,5 +381,32 @@ end Matrix
 end
 
 end CfcLogListProduct
+
+section Diagonalized
+
+open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
+
+namespace Matrix
+
+variable {n : Type*} [Fintype n] [DecidableEq n]
+
+/-- Real powers of a unitarily diagonalized matrix with nonnegative eigenvalues act on the
+eigenvalues. -/
+theorem rpow_unitary_mul_diagonal_mul {U : Matrix n n ℂ} (hU : Uᴴ * U = 1) (hU' : U * Uᴴ = 1)
+    {d : n → ℝ} (hd : ∀ i, 0 ≤ d i) (r : ℝ) :
+    (U * diagonal (fun i ↦ (d i : ℂ)) * Uᴴ) ^ r =
+      U * diagonal (fun i ↦ ((d i ^ r : ℝ) : ℂ)) * Uᴴ := by
+  have hUu : U ∈ unitary (Matrix n n ℂ) := Unitary.mem_iff.mpr
+    ⟨by simpa [star_eq_conjTranspose] using hU, by simpa [star_eq_conjTranspose] using hU'⟩
+  have hD : (diagonal (fun i ↦ (d i : ℂ))).PosSemidef :=
+    posSemidef_diagonal_iff.mpr fun i ↦ Complex.zero_le_real.mpr (hd i)
+  have h := rpow_conj_unitary hD r ⟨U, hUu⟩
+  simp only [star_eq_conjTranspose] at h
+  rw [h, CFC.rpow_eq_cfc_real hD.nonneg,
+    cfc_diagonal d (fun t : ℝ ↦ t ^ r) ((Set.finite_range d).continuousOn _)]
+
+end Matrix
+
+end Diagonalized
 
 end MatrixPowers

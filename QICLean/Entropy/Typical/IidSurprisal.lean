@@ -71,31 +71,31 @@ OpenAI area-law manuscript, `07-comparators.tex`, lines 255–263,
 theorem PosSemidef.re_trace_piKronecker_mul_cfc_surprisal (hρ : ρ.PosSemidef)
     (k : ℕ) (f : ℝ → ℝ) :
     let p := hρ.isHermitian.eigenvalues
-    let ρk := piKronecker (fun _ : Fin k ↦ ρ)
+    let ρk := Matrix.piKronecker (fun _ : Fin k ↦ ρ)
     (ρk * cfc f (-CFC.log ρk)).trace.re =
       ∑ x : Fin k → n, (∏ j, p (x j)) * f (-Real.log (∏ j, p (x j))) := by
   let U := hρ.isHermitian.eigenvectorUnitary
   let Uk : unitary (Matrix (Fin k → n) (Fin k → n) ℂ) :=
-    ⟨piKronecker (fun _ : Fin k ↦ (U : Matrix n n ℂ)),
+    ⟨Matrix.piKronecker (fun _ : Fin k ↦ (U : Matrix n n ℂ)),
       piKronecker_mem_unitaryGroup fun _ : Fin k ↦ U.property⟩
   let q : (Fin k → n) → ℝ := fun x ↦ ∏ j, hρ.isHermitian.eigenvalues (x j)
-  have hconj : piKronecker (fun _ : Fin k ↦ ρ) =
+  have hconj : Matrix.piKronecker (fun _ : Fin k ↦ ρ) =
       (Uk : Matrix (Fin k → n) (Fin k → n) ℂ) * diagonal (fun x ↦ (q x : ℂ)) *
         star (Uk : Matrix (Fin k → n) (Fin k → n) ℂ) :=
     piKronecker_spectral_form fun _ ↦ hρ.isHermitian
-  have hk : (piKronecker (fun _ : Fin k ↦ ρ)).IsHermitian :=
+  have hk : (Matrix.piKronecker (fun _ : Fin k ↦ ρ)).IsHermitian :=
     (PosSemidef.piKronecker (fun _ ↦ hρ)).isHermitian
-  have hcomp : cfc f (-CFC.log (piKronecker (fun _ : Fin k ↦ ρ))) =
-      cfc (fun t ↦ f (-Real.log t)) (piKronecker (fun _ : Fin k ↦ ρ)) := by
+  have hcomp : cfc f (-CFC.log (Matrix.piKronecker (fun _ : Fin k ↦ ρ))) =
+      cfc (fun t ↦ f (-Real.log t)) (Matrix.piKronecker (fun _ : Fin k ↦ ρ)) := by
     rw [CFC.log, ← cfc_neg]
-    exact (cfc_comp' f (fun t : ℝ ↦ -Real.log t) (piKronecker (fun _ : Fin k ↦ ρ))
-      (((piKronecker (fun _ : Fin k ↦ ρ)).finite_real_spectrum.image _).continuousOn f)
-      ((piKronecker (fun _ : Fin k ↦ ρ)).finite_real_spectrum.continuousOn _)
+    exact (cfc_comp' f (fun t : ℝ ↦ -Real.log t) (Matrix.piKronecker (fun _ : Fin k ↦ ρ))
+      (((Matrix.piKronecker (fun _ : Fin k ↦ ρ)).finite_real_spectrum.image _).continuousOn f)
+      ((Matrix.piKronecker (fun _ : Fin k ↦ ρ)).finite_real_spectrum.continuousOn _)
       hk.isSelfAdjoint).symm
   have hD : (diagonal (fun x ↦ (q x : ℂ))).IsHermitian := by
     simp [isHermitian_diagonal_iff, IsSelfAdjoint]
-  change ((piKronecker (fun _ : Fin k ↦ ρ)) *
-    cfc f (-CFC.log (piKronecker (fun _ : Fin k ↦ ρ)))).trace.re =
+  change ((Matrix.piKronecker (fun _ : Fin k ↦ ρ)) *
+    cfc f (-CFC.log (Matrix.piKronecker (fun _ : Fin k ↦ ρ)))).trace.re =
       ∑ x, q x * f (-Real.log (q x))
   rw [hcomp, hk.cfc_eq, hk.self_mul_cfc, ← hk.cfc_eq, hconj]
   rw [cfc_conj_unitary hD _ Uk,
@@ -148,7 +148,7 @@ theorem PosSemidef.re_trace_surprisalTail_piKronecker_le (hρ : ρ.PosSemidef)
     (htr : ρ.trace = 1) (k : ℕ) {w : ℝ} (hw : 0 < w) :
     let S := vonNeumannEntropy ρ hρ.isHermitian
     let p := hρ.isHermitian.eigenvalues
-    let ρk := piKronecker (fun _ : Fin k ↦ ρ)
+    let ρk := Matrix.piKronecker (fun _ : Fin k ↦ ρ)
     (ρk * cfc (fun t : ℝ ↦ if w < |t - (k : ℝ) * S| then 1 else 0)
       (-CFC.log ρk)).trace.re ≤
         (k : ℝ) * (∑ i, p i * (-Real.log (p i) - S) ^ 2) / w ^ 2 := by
@@ -165,7 +165,7 @@ theorem PosSemidef.re_trace_surprisalTail_piKronecker_three_quarters_le
     (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) {k : ℕ} (hk : 0 < k) :
     let S := vonNeumannEntropy ρ hρ.isHermitian
     let p := hρ.isHermitian.eigenvalues
-    let ρk := piKronecker (fun _ : Fin k ↦ ρ)
+    let ρk := Matrix.piKronecker (fun _ : Fin k ↦ ρ)
     (ρk * cfc (fun t : ℝ ↦ if (k : ℝ) ^ (3 / 4 : ℝ) < |t - (k : ℝ) * S|
       then 1 else 0) (-CFC.log ρk)).trace.re ≤
         (∑ i, p i * (-Real.log (p i) - S) ^ 2) / Real.sqrt k := by
@@ -323,7 +323,7 @@ theorem PosSemidef.exists_re_trace_surprisal_upper_tail_piKronecker_le_exp
     (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) :
     ∃ c : ℝ, 0 < c ∧ ∀ k : ℕ, 1 ≤ k →
       let S := vonNeumannEntropy ρ hρ.isHermitian
-      let ρk := piKronecker (fun _ : Fin k ↦ ρ)
+      let ρk := Matrix.piKronecker (fun _ : Fin k ↦ ρ)
       (ρk * cfc (fun t : ℝ ↦ if (k : ℝ) * (S + 1) < t then 1 else 0)
         (-CFC.log ρk)).trace.re ≤ Real.exp (-c * (k : ℝ)) := by
   obtain ⟨c, hc, htail⟩ := Entropy.exists_surprisal_upper_tail_pi_le_exp
@@ -387,7 +387,7 @@ densities, arbitrary centers and zero copies are included. Source:
 `07-comparators.tex`, lines 218--238. -/
 theorem PosSemidef.re_trace_piKronecker_exp_centered_surprisal
     {ρ : Matrix n n ℂ} (hρ : ρ.PosSemidef) (k : ℕ) (u s : ℝ) :
-    let ρk := piKronecker (fun _ : Fin k ↦ ρ)
+    let ρk := Matrix.piKronecker (fun _ : Fin k ↦ ρ)
     (ρk * NormedSpace.exp ((u : ℂ) • (-CFC.log ρk - (s : ℂ) • 1))).trace.re =
       Real.exp (-u * s) * Entropy.surprisalMoment hρ.isHermitian.eigenvalues u ^ k := by
   intro ρk

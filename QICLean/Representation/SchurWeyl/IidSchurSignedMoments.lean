@@ -233,7 +233,7 @@ theorem PosSemidef.exists_re_trace_one_sub_labelCutoff_piKronecker_le_exp
   obtain ⟨c, hc, htail⟩ := hρ.exists_re_trace_surprisal_upper_tail_piKronecker_le_exp htr
   refine ⟨c, hc, ?_⟩
   intro k hk
-  let ρk := piKronecker (fun _ : Fin k ↦ ρ)
+  let ρk := Matrix.piKronecker (fun _ : Fin k ↦ ρ)
   have hρk : ρk.PosSemidef :=
     PosSemidef.piKronecker (fun _ ↦ hρ)
   have htrk : ρk.trace = 1 := by

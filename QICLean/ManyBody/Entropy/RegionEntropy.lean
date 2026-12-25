@@ -245,17 +245,12 @@ section Triple
 
 variable {A B C : Finset V} (hAB : Disjoint A B) (hAC : Disjoint A C) (hBC : Disjoint B C)
 
-omit [Fintype V] in
-/-- `A` is disjoint from `B ∪ C`. -/
-theorem disjoint_union_of_disjoint (hAB : Disjoint A B) (hAC : Disjoint A C) :
-    Disjoint A (B ∪ C) := Finset.disjoint_union_right.mpr ⟨hAB, hAC⟩
-
 /-- The configurations of `A ∪ (B ∪ C)` as triples. -/
 def tripleEquiv : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (A ∪ (B ∪ C))) ≃
     (ManyBody.RegionConfig (fun v ↦ Fin (n v)) A) ×
         ((ManyBody.RegionConfig (fun v ↦ Fin (n v)) B) ×
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) C)) :=
-  (regionUnionEquiv (disjoint_union_of_disjoint hAB hAC)).trans
+  (regionUnionEquiv (Finset.disjoint_union_right.mpr ⟨hAB, hAC⟩)).trans
     (Equiv.prodCongr (Equiv.refl _) (regionUnionEquiv hBC))
 
 omit [Fintype V] in
@@ -336,8 +331,8 @@ theorem partialTraceLeft_tripleState (Ω : EuclideanSpace ℂ (∀ v, Fin (n v))
       ((1 : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) A)
       (ManyBody.RegionConfig (fun v ↦ Fin (n v)) A) ℂ) ⊗ₖ N).submatrix
       (tripleEquiv hAB hAC hBC) (tripleEquiv hAB hAC hBC) =
-      reindex (regionUnionEquiv (disjoint_union_of_disjoint hAB hAC)).symm
-        (regionUnionEquiv (disjoint_union_of_disjoint hAB hAC)).symm
+      reindex (regionUnionEquiv (Finset.disjoint_union_right.mpr ⟨hAB, hAC⟩)).symm
+        (regionUnionEquiv (Finset.disjoint_union_right.mpr ⟨hAB, hAC⟩)).symm
         ((1 : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) A)
             (ManyBody.RegionConfig (fun v ↦ Fin (n v)) A) ℂ) ⊗ₖ
           N.submatrix (regionUnionEquiv hBC) (regionUnionEquiv hBC)) := by

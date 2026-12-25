@@ -7,7 +7,7 @@ module
 
 public import QICLean.Channel.Convexity.OperatorConvexJensen
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.Analysis.Order.SuperoperatorResolvent
+import QICLean.Analysis.Order.LoewnerInverse
 import QICLean.Channel.Convexity.DividedDifferenceDerivative
 import QICLean.Channel.Convexity.OperatorMonotoneJensen
 import Aesop.Main

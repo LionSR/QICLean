@@ -82,11 +82,6 @@ noncomputable instance instFintypeThinningFiber (u : Word ι) (v : Word κ) :
     Fintype (thinningFiber u v) :=
   Fintype.ofFinset (thinningWords u v) (mem_thinningWords u v)
 
-/-- A pair of finite filtered words has finitely many interleavings, even over
-infinite alphabets. -/
-lemma finite_thinningEvent (u : Word ι) (v : Word κ) : (thinningEvent u v).Finite :=
-  Set.toFinite _
-
 /-- Every word in the joint fiber has the sum of the prescribed lengths. -/
 lemma length_eq_add_of_mem_thinningEvent {u : Word ι} {v : Word κ}
     {w : Word (ι ⊕ κ)} (h : w ∈ thinningEvent u v) : w.1 = u.1 + v.1 := by

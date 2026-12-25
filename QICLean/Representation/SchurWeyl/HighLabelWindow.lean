@@ -286,7 +286,7 @@ private theorem exists_labelProj_iid_of_tail_error (hρ : ρ.PosSemidef)
         ((piKronecker (fun _ : Fin k => ρ)) * labelProj (copyPerm Ω k) l).trace.re ∧
       |Real.log l.dim - (k : ℝ) * vonNeumannEntropy ρ hρ.isHermitian| ≤
         2 * (k : ℝ) ^ (3 / 4 : ℝ) := by
-  have hρk := PosSemidef.piKronecker (fun _ => hρ)
+  have hρk := PosSemidef.piKronecker fun _ : Fin k => hρ
   apply exists_labelProj_mass_entropy_window hρk (trace_piKronecker_const htr k)
     (fun σ => (Matrix.commute_piKronecker_const_permOp ρ k σ).symm)
     ((k : ℝ) * vonNeumannEntropy ρ hρ.isHermitian) (Real.rpow_nonneg (Nat.cast_nonneg _) _)

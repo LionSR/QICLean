@@ -217,7 +217,6 @@ public import QICLean.Algebra.Word.WordMultiplicity
 public import QICLean.Analysis.Calculus.CauchyTransform
 public import QICLean.Analysis.Calculus.IntegralGronwall
 public import QICLean.Analysis.Calculus.Kernel
-public import QICLean.Analysis.Calculus.LiebScalarIntegral
 public import QICLean.Analysis.Calculus.MatrixEntrywiseDeriv
 public import QICLean.Analysis.Calculus.MatrixFrameDeriv
 public import QICLean.Analysis.Calculus.MatrixLinearODE
@@ -247,9 +246,6 @@ public import QICLean.Analysis.Complex.SkewFromPhases
 public import QICLean.Analysis.Complex.StripPoisson
 public import QICLean.Analysis.Complex.StripQuadratic
 public import QICLean.Analysis.Convexity.ConvexHullCompact
-public import QICLean.Analysis.Convexity.LiebIntegrandConcave
-public import QICLean.Analysis.Convexity.LiebOperatorConcave
-public import QICLean.Analysis.Convexity.LiebOperatorIntegral
 public import QICLean.Analysis.Convexity.OperatorConvexity
 public import QICLean.Analysis.Convexity.QuadraticPerspective
 public import QICLean.Analysis.Convexity.RpowConvexity
@@ -428,6 +424,7 @@ public import QICLean.Analysis.Order.DensityMatrix
 public import QICLean.Analysis.Order.FiniteKroneckerOrder
 public import QICLean.Analysis.Order.FloorPin
 public import QICLean.Analysis.Order.InverseCompressionLowerPin
+public import QICLean.Analysis.Order.LoewnerInverse
 public import QICLean.Analysis.Order.LowEnergyPerturbation
 public import QICLean.Analysis.Order.PosSemidefCommute
 public import QICLean.Analysis.Order.PositiveExtension
@@ -436,7 +433,6 @@ public import QICLean.Analysis.Order.ProjectionQuadraticBound
 public import QICLean.Analysis.Order.ProjectiveDiameterCounterexample
 public import QICLean.Analysis.Order.QuadraticScalarShift
 public import QICLean.Analysis.Order.SchwarzIsomorphism
-public import QICLean.Analysis.Order.SuperoperatorResolvent
 public import QICLean.Analysis.Order.WeylMonotonicity
 public import QICLean.Analysis.Parameter.InterleavedOutputPolynomialBound
 public import QICLean.Analysis.Parameter.InterleavedPolynomialCoefficient

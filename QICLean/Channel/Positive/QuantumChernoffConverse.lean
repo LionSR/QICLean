@@ -11,6 +11,7 @@ public import QICLean.Channel.Positive.QuantumChernoff
 import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 
 /-!
 # Quantum Chernoff converse and asymptotic rate equality
@@ -142,17 +143,10 @@ private theorem rpow_eq_conj_diagonal_eigenvalues {ρ : Matrix m m ℂ} (hρ : �
     ρ ^ s = (hρ.isHermitian.eigenvectorUnitary : Matrix m m ℂ) *
       diagonal (fun i ↦ ((hρ.isHermitian.eigenvalues i ^ s : ℝ) : ℂ)) *
       (hρ.isHermitian.eigenvectorUnitary : Matrix m m ℂ)ᴴ := by
-  let U := hρ.isHermitian.eigenvectorUnitary
-  let d : Matrix m m ℂ := diagonal (fun i ↦ (hρ.isHermitian.eigenvalues i : ℂ))
-  have hd_psd : d.PosSemidef := posSemidef_diagonal_iff.mpr fun i ↦ by
-    exact_mod_cast hρ.eigenvalues_nonneg i
-  have hspec : ρ = (U : Matrix m m ℂ) * d * (U : Matrix m m ℂ)ᴴ := by
-    conv_lhs => rw [hρ.isHermitian.spectral_theorem]
-    rfl
-  conv_lhs => rw [hspec, ← star_eq_conjTranspose]
-  rw [rpow_conj_unitary hd_psd s U, star_eq_conjTranspose, CFC.rpow_eq_cfc_real hd_psd.nonneg,
-    cfc_diagonal hρ.isHermitian.eigenvalues (fun x : ℝ ↦ x ^ s)
-      ((Set.finite_range _).continuousOn _)]
+  have hU := hρ.isHermitian.eigenvectorUnitary.property
+  conv_lhs => rw [hρ.isHermitian.spectral_theorem]
+  exact rpow_unitary_mul_diagonal_mul (mem_unitaryGroup_iff'.mp hU) (mem_unitaryGroup_iff.mp hU)
+    hρ.eigenvalues_nonneg s
 
 /-- **Nussbaum–Szkoła overlap identity.** For positive-semidefinite matrices `ρ, σ` and every
 `s ∈ [0, 1]`, the ordinary Petz overlap equals the classical overlap of the Nussbaum–Szkoła

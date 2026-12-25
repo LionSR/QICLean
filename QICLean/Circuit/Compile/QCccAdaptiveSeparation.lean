@@ -9,6 +9,7 @@ public import QICLean.Circuit.Compile.QCccAdaptiveLOCCBase
 public import QICLean.Circuit.Model.QCcc
 import QICLean.Circuit.Compile.QCccAdaptiveCoarsen
 import QICLean.Circuit.Compile.QCccAdaptiveObstruction
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Adaptive measurement-order separation from depth-zero `QCcc`
@@ -196,7 +197,7 @@ private theorem resetAt_outputsAt_of_supported {N : ℕ} {out s : Fin N} (hne : 
       rw [hzero, zero_mul]
     · rw [hu x hxs, mul_zero]
   have hent := congrFun (congrFun (mul_vecMulVec_mul_conjTranspose
-    ((Layer.ofOnsite (Γ := Geometry.ring N) (G := KrausGate) o).kraus KrausGate.ev idx) u) z) z
+    ((Layer.ofOnsite (Γ := Geometry.ring N) (G := KrausGate) o).kraus KrausGate.ev idx) u u) z) z
   simp only [vecMulVec_apply, Pi.star_apply, hmulvec, zero_mul] at hent
   exact hent
 

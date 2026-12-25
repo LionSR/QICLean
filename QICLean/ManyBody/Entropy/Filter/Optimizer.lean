@@ -65,9 +65,6 @@ theorem IsFeasibleFilter.conj {f a : ℝ} {K V : Matrix m m ℂ} (hK : IsFeasibl
   · rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Vᴴ, hV, Matrix.one_mul, hU]
   · rw [conjTranspose_mul]; simp only [Matrix.mul_assoc]
 
-theorem unitary_mul_conjTranspose {U : Matrix m m ℂ} (hU : Uᴴ * U = 1) : U * Uᴴ = 1 :=
-  mul_eq_one_comm.mp hU
-
 /-- A feasible filter at a positive floor is positive definite. -/
 theorem IsFeasibleFilter.posDef {f a : ℝ} (hf : 0 < f) {K : Matrix m m ℂ}
     (hK : IsFeasibleFilter f a K) : K.PosDef := by
@@ -76,7 +73,7 @@ theorem IsFeasibleFilter.posDef {f a : ℝ} (hf : 0 < f) {K : Matrix m m ℂ}
     posDef_diagonal_iff.mpr fun i ↦ by
       have := Real.rpow_pos_of_pos (hf.trans_le (hy i)) (a / 2)
       exact_mod_cast this
-  have hU' := unitary_mul_conjTranspose hU
+  have hU' := mul_eq_one_comm.mp hU
   have h := hD.conjTranspose_mul_mul_same (B := Uᴴ) (fun v w hvw ↦ by
     have := congrArg (U *ᵥ ·) hvw
     simpa [mulVec_mulVec, hU'] using this)
@@ -86,7 +83,7 @@ theorem IsFeasibleFilter.posDef {f a : ℝ} (hf : 0 < f) {K : Matrix m m ℂ}
 theorem trace_cfc_conj_diagonal {U : Matrix m m ℂ} (hU : Uᴴ * U = 1) (d : m → ℝ)
     (g : ℝ → ℝ) :
     (cfc g (U * diagonal (fun i ↦ (d i : ℂ)) * Uᴴ)).trace = ∑ i, (g (d i) : ℂ) := by
-  have hU' := unitary_mul_conjTranspose hU
+  have hU' := mul_eq_one_comm.mp hU
   set Uu : unitary (Matrix m m ℂ) := ⟨U, by
     rw [Unitary.mem_iff, star_eq_conjTranspose]; exact ⟨hU, hU'⟩⟩
   have h := cfc_conj_unitary (A := diagonal (fun i ↦ (d i : ℂ)))
@@ -102,7 +99,7 @@ theorem IsFeasibleFilter.of_common_basis {f a : ℝ} (hf : 0 < f) (ha : 0 < a)
     (hKW : K = W * diagonal (fun i ↦ (k i : ℂ)) * Wᴴ) :
     ∃ x : m → ℝ, (∀ i, f ≤ x i) ∧ ∑ i, x i = 1 ∧ ∀ i, k i = x i ^ (a / 2) := by
   obtain ⟨U, y, hU, hy, hs, hKU⟩ := hK
-  have hU' := unitary_mul_conjTranspose hU
+  have hU' := mul_eq_one_comm.mp hU
   have hypos : ∀ i, 0 < y i := fun i ↦ hf.trans_le (hy i)
   -- every `k i` is some `y j ^ (a/2)`
   have hk : ∀ i, ∃ j, k i = y j ^ (a / 2) := by

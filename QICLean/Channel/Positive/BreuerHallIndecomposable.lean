@@ -11,6 +11,7 @@ public import QICLean.Algebra.Kronecker.PartialTranspose
 import QICLean.Algebra.Combinatorics.FinSum
 import QICLean.Channel.Positive.PositiveSkolemNoether
 import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Indecomposability of the Breuer-Hall map

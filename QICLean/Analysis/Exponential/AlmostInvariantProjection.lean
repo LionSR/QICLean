@@ -16,6 +16,7 @@ import QICLean.Analysis.Isometry.FramePerturbation
 import QICLean.Analysis.Norm.ApproximateProjector
 import QICLean.Analysis.Norm.MatrixL2Contraction
 import QICLean.Analysis.TraceInequality.TraceMulBound
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Commutators and evolutions with an almost invariant projection

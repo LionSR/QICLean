@@ -679,18 +679,6 @@ theorem regularizedState_isHermitian {n : Type*} [Fintype n] [DecidableEq n]
   (hω.smul (IsSelfAdjoint.all (1 - ε))).add
     (Matrix.isHermitian_one.smul (IsSelfAdjoint.all (ε / (Fintype.card n : ℝ))))
 
-private theorem eigenvalues_mem_Icc_of_posSemidef_trace_one {n : Type*} [Fintype n] [DecidableEq n]
-    {ρ : Matrix n n ℂ} (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) (i : n) :
-    hρ.isHermitian.eigenvalues i ∈ Set.Icc (0 : ℝ) 1 := by
-  refine ⟨hρ.eigenvalues_nonneg i, ?_⟩
-  have hsum : ∑ j : n, hρ.isHermitian.eigenvalues j = 1 := by
-    have h := hρ.isHermitian.trace_cfc_eq_sum_re id
-    rw [hρ.isHermitian.cfc_id, RCLike.re_eq_complex_re, hρ1, Complex.one_re] at h
-    exact h.symm
-  calc hρ.isHermitian.eigenvalues i ≤ ∑ j : n, hρ.isHermitian.eigenvalues j :=
-        Finset.single_le_sum (fun j _ ↦ hρ.eigenvalues_nonneg j) (Finset.mem_univ i)
-    _ = 1 := hsum
-
 variable {V : Type*} [Fintype V] [DecidableEq V]
   {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
 
@@ -787,8 +775,9 @@ theorem tendsto_medFreeEnergy_regularized [∀ v, Nonempty (X v)] {A B C : Finse
       ContinuousOn (fun ε : ℝ ↦ vonNeumannEntropy (regularizedState ω ε)
         (regularizedState_isHermitian hω.isHermitian ε)) (Set.Icc 0 1) := fun hω hω1 ↦
     Matrix.continuousOn_vonNeumannEntropy _ (hcont_reg _).continuousOn fun ε hε i ↦
-      eigenvalues_mem_Icc_of_posSemidef_trace_one
-        (regularizedState_posSemidef hω hε.1 hε.2) (regularizedState_trace hω1 ε) i
+      ⟨(regularizedState_posSemidef hω hε.1 hε.2).eigenvalues_nonneg i,
+        posSemidef_trace_one_eigenvalues_le_one (regularizedState_posSemidef hω hε.1 hε.2)
+          (regularizedState_trace hω1 ε) i⟩
   have hcont_E : ∀ (R : Finset V) (ω : Matrix (RegionConfig X R) (RegionConfig X R) ℂ)
       (M : Matrix (Config X) (Config X) ℂ),
       Continuous (fun ε : ℝ ↦ ((Fintype.card (ComplConfig X R) : ℂ)⁻¹ *

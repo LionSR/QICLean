@@ -356,8 +356,8 @@ theorem exists_quantumSteinError_le_exp {ρ σ : Matrix m m ℂ}
       (lt_mem_nhds (by linarith : D - η < D)))).exists
   have hb_rpos : (0 : ℝ) < (block : ℝ) := Nat.cast_pos.mpr hb_pos
   rw [lt_inv_mul_iff₀ hb_rpos] at hb_lt
-  have hρm := PosSemidef.piKronecker (fun _ ↦ hρ)
-  have hσm := PosSemidef.piKronecker (fun _ ↦ hσ)
+  have hρm := PosSemidef.piKronecker fun _ : Fin block ↦ hρ
+  have hσm := PosSemidef.piKronecker fun _ : Fin block ↦ hσ
   have hρm1 : (piKronecker fun _ : Fin block ↦ ρ).trace = 1 := by simp [trace_piKronecker, hρ1]
   obtain ⟨K₀, hK₀⟩ := exists_effect_of_lt_quantumRelativeEntropy_spectralPinch hρm hρm1 hσm
     (ker_piKronecker_le hρ hσ hsupp block) hb_lt hε.1

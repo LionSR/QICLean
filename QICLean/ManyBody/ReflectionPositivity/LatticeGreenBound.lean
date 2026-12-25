@@ -59,9 +59,6 @@ variable {ℓ : ℕ} [NeZero ℓ]
 /-- The distance of a residue to `0`. -/
 private def cycDist (a : ZMod ℓ) : ℕ := min a.val (ℓ - a.val)
 
-omit [NeZero ℓ] in
-private theorem cycDist_nonneg (a : ZMod ℓ) : (0 : ℝ) ≤ cycDist a := Nat.cast_nonneg _
-
 private theorem one_le_cycDist {a : ZMod ℓ} (h : a ≠ 0) : 1 ≤ cycDist a := by
   have h1 : 0 < a.val := Nat.pos_of_ne_zero fun h' ↦ h ((ZMod.val_eq_zero a).mp h')
   have h2 := ZMod.val_lt a
@@ -72,7 +69,7 @@ private theorem one_sub_cos_ge (a : ZMod ℓ) :
   have hℓ : (0 : ℝ) < ℓ := Nat.cast_pos.mpr (NeZero.pos ℓ)
   have hlt := ZMod.val_lt a
   set x : ℝ := cycDist a / ℓ with hx
-  have hx0 : 0 ≤ x := div_nonneg (cycDist_nonneg a) hℓ.le
+  have hx0 : 0 ≤ x := div_nonneg (Nat.cast_nonneg _) hℓ.le
   have hx2 : x ≤ 1 / 2 := by
     rw [hx, div_le_iff₀ hℓ]
     have : 2 * cycDist a ≤ ℓ := by unfold cycDist; omega

@@ -153,13 +153,4 @@ theorem Template.exists_sample_in_row_within {Ctpl : ℝ} {n s₀ : ℕ}
   dsimp [L, U] at *
   omega
 
-/-- A sampled point can be moved to any occupied adjacent row while changing
-its horizontal coordinate by at most one. -/
-theorem Template.exists_nearby_sample_in_row {Ctpl : ℝ} {n s₀ : ℕ}
-    (T : Template Ctpl n s₀) (i : Fin T.pieceCount) {x y z : ℤ}
-    (hp : (x, y) ∈ T.sample i) (hyz : y - 1 ≤ z ∧ z ≤ y + 1)
-    (hz : (latticeRow (T.sample i) z).Nonempty) :
-    ∃ w : ℤ, (w, z) ∈ T.sample i ∧ x - 1 ≤ w ∧ w ≤ x + 1 :=
-  T.exists_sample_in_row_within i hp hyz hz
-
 end ManyBody

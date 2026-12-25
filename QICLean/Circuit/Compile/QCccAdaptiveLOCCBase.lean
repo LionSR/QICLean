@@ -10,6 +10,7 @@ public import QICLean.Circuit.Core.Qudit
 public import QICLean.ManyBody.Sites.Product.ProductVector
 public import QICLean.Circuit.Compile.PortAdaptive
 import QICLean.Channel.KrausMap.ProjectiveResolution
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Sitewise product-LOCC channels and qubit no-information-gain primitives

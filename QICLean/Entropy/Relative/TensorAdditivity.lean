@@ -384,10 +384,10 @@ theorem quantumRelativeEntropy_piKronecker_of_ker_le {ρ σ : Matrix m m ℂ}
     simp [h1]
   | succ N ih =>
     let e := Fin.consEquiv (fun _ : Fin (N + 1) ↦ m)
-    have hρN := PosSemidef.piKronecker (fun _ ↦ hρ)
-    have hσN := PosSemidef.piKronecker (fun _ ↦ hσ)
-    have hρS := PosSemidef.piKronecker (fun _ ↦ hρ)
-    have hσS := PosSemidef.piKronecker (fun _ ↦ hσ)
+    have hρN := PosSemidef.piKronecker fun _ : Fin N ↦ hρ
+    have hσN := PosSemidef.piKronecker fun _ : Fin N ↦ hσ
+    have hρS := PosSemidef.piKronecker fun _ : Fin (N + 1) ↦ hρ
+    have hσS := PosSemidef.piKronecker fun _ : Fin (N + 1) ↦ hσ
     have hre := quantumRelativeEntropy_submatrix_equiv hρS.isHermitian hσS.isHermitian e.symm
     simp only [Equiv.symm_symm] at hre
     rw [← hre, show (piKronecker (fun _ : Fin (N + 1) ↦ ρ)).submatrix e e =

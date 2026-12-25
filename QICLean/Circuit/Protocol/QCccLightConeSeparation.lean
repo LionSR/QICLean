@@ -17,6 +17,7 @@ import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Circuit.Model.Conversion
 import QICLean.Circuit.Model.QCccOneRound
 import QICLean.ManyBody.Sites.Lattice.Ring
+import QICLean.Analysis.TraceNorm.SubmatrixTraceNorm
 
 /-!
 # Classical-feedforward light-cone violations and `QCcc` phase separation
@@ -521,7 +522,7 @@ theorem exists_isQCccAsymptoticConversion_not_tendsto_connectedCorrelation_portR
       (fun _ ↦ Matrix.trace_single_eq_same _ _) hconv
       (fun x hx y hy ↦ lt_of_le_of_lt (Nat.cast_le.mpr (by omega : 2 * T ≤ N / 2 - 1))
         (hsep x hx y hy)) hA hB
-    rw [hcorr, piKronecker_single_zero, traceNorm_single_diag] at hbd
+    rw [hcorr, piKronecker_single_zero, traceNorm_single_one_eq_one] at hbd
     have hε0 : 0 ≤ ε N := by
       obtain ⟨_, -, herr⟩ := hconv; exact (traceNorm_nonneg _).trans herr
     exact absurd_quarter_le_approx_bound hε0 hεN hAn (norm_nonneg _) hBn
@@ -784,7 +785,7 @@ theorem not_isAsymptoticConversion_zero_withZeroAncillas_ghzState :
     (fun _ ↦ Matrix.trace_single_eq_same _ _) hconv
     (fun x hx y hy ↦ lt_of_le_of_lt (Nat.cast_le.mpr (by omega : 2 * T ≤ 2 * (M / 2) - 1))
       (hsep x hx y hy)) hA hB
-  rw [hcorr, piKronecker_single_zero, traceNorm_single_diag] at hbd
+  rw [hcorr, piKronecker_single_zero, traceNorm_single_one_eq_one] at hbd
   have hε0 : 0 ≤ ε M := by
     obtain ⟨_, -, herr⟩ := hconv; exact (traceNorm_nonneg _).trans herr
   exact absurd_quarter_le_approx_bound hε0 hεM hAn (norm_nonneg _) hBn

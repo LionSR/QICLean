@@ -197,7 +197,7 @@ theorem eval_mono (hA : ∀ j, (A j).PosDef) (hAA' : ∀ j, A j ≤ A' j) (T : M
   | node p l r ihl ihr =>
     calc geomMean p (l.eval A) (r.eval A)
         ≤ geomMean p (l.eval A) (r.eval A') :=
-          geomMean_mono_right (posDef_eval hA l) p.property ihr
+          geomMean_mono_right p.property ihr
       _ ≤ geomMean p (l.eval A') (r.eval A') :=
           geomMean_mono_left (posDef_eval hA l) (posDef_eval hA' r) p.property ihl
 

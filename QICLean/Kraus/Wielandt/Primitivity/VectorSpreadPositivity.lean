@@ -51,11 +51,6 @@ variable {ι : Type*} {D : ℕ}
 
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
-private lemma sandwich_vecMulVec (M : Mat) (φ : Fin D → ℂ) :
-    M * vecMulVec φ (star φ) * Mᴴ =
-      vecMulVec (M *ᵥ φ) (star (M *ᵥ φ)) := by
-  rw [Matrix.mul_assoc, vecMulVec_mul, ← star_mulVec M φ, mul_vecMulVec]
-
 /-- The image of a rank-one matrix under an iterated finite Kraus map is the sum
 of the rank-one matrices associated with all words of that length. -/
 theorem mapLM_pow_rankOne_eq_sum [Fintype ι] (K : ι → Mat) (q : ℕ) (φ : Fin D → ℂ) :
@@ -66,7 +61,7 @@ theorem mapLM_pow_rankOne_eq_sum [Fintype ι] (K : ι → Mat) (q : ℕ) (φ : F
   rw [mapLM_pow_apply]
   congr 1
   ext σ : 1
-  exact sandwich_vecMulVec (Kraus.evalWord K (List.ofFn σ)) φ
+  exact mul_vecMulVec_mul_conjTranspose (Kraus.evalWord K (List.ofFn σ)) φ φ
 
 /-- A fixed-length full vector spread makes the corresponding iterate of the
 Kraus map positive definite on every nonzero rank-one positive matrix. -/

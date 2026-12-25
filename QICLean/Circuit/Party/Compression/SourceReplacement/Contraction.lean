@@ -11,6 +11,7 @@ public import QICLean.Algebra.Kronecker.KroneckerSandwich
 public import Mathlib.LinearAlgebra.Multilinear.Basic
 public import Mathlib.Basic.Complex.Basic
 import QICLean.Algebra.Matrix.MatrixDensitySum
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Source contractions of prepared densities

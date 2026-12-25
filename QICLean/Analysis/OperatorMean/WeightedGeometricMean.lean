@@ -132,8 +132,9 @@ theorem geomMean_star_conj (hA : A.PosDef) (hB : B.PosDef) {S : Matrix n n ℂ}
     geomMean p (star S * A * S) (star S * B * S) = star S * geomMean p A B * S := by
   have hAh : (star S * A * S).PosDef := (Matrix.IsUnit.posDef_star_left_conjugate_iff hS).mpr hA
   have hC : (A ^ (-(1 / 2) : ℝ) * B * A ^ (-(1 / 2) : ℝ)).PosDef := hA.whiten hB
-  have ha := (isHermitian_rpow A (1 / 2)).eq
-  have hhi := (isHermitian_rpow (star S * A * S) (-(1 / 2))).eq
+  have ha : star (A ^ (1 / 2 : ℝ)) = A ^ (1 / 2 : ℝ) := isHermitian_rpow _ _
+  have hhi : star ((star S * A * S) ^ (-(1 / 2) : ℝ)) = (star S * A * S) ^ (-(1 / 2) : ℝ) :=
+    isHermitian_rpow _ _
   have haai := hA.rpow_mul_rpow_neg (1 / 2)
   have haia := hA.rpow_neg_mul_rpow (1 / 2)
   have hhhi := hAh.rpow_mul_rpow_neg (1 / 2)
@@ -240,7 +241,7 @@ theorem geomMean_comm (hA : A.PosDef) (hB : B.PosDef) (p : ℝ) :
 Area-law paper, Lemma 7.1 (`transport:means`), proof, `06-transport.tex`
 lines 77--86, using the operator monotonicity of `C ↦ C ^ p`
 (`CFC.rpow_le_rpow`). -/
-theorem geomMean_mono_right (hA : A.PosDef) {B' : Matrix n n ℂ}
+theorem geomMean_mono_right {B' : Matrix n n ℂ}
     {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) (hBB' : B ≤ B') :
     geomMean p A B ≤ geomMean p A B' := by
   have hwhite : A ^ (-(1 / 2) : ℝ) * B * A ^ (-(1 / 2) : ℝ) ≤
@@ -262,7 +263,7 @@ theorem geomMean_mono_left (hA : A.PosDef) (hB : B.PosDef) {A' : Matrix n n ℂ}
     have hd : (A' - A).PosSemidef := Matrix.nonneg_iff_posSemidef.mp (sub_nonneg.mpr hAA')
     simpa using hA.add_posSemidef hd
   rw [geomMean_comm hA hB, geomMean_comm hA' hB]
-  exact geomMean_mono_right hB ⟨by linarith [hp.2], by linarith [hp.1]⟩ hAA'
+  exact geomMean_mono_right ⟨by linarith [hp.2], by linarith [hp.1]⟩ hAA'
 
 omit [DecidableEq n] in
 /-- A quadratic form of a Hermitian sandwich `a * X * a` is the quadratic form of `X` at

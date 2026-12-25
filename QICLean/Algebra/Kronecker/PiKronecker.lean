@@ -33,6 +33,7 @@ coisometries, unitaries and basis inclusions.
 * `Matrix.conjTranspose_piKronecker`, `Matrix.transpose_piKronecker`,
   `Matrix.trace_piKronecker`, `Matrix.piKronecker_diagonal`.
 * `Matrix.piKronecker_eq_zero_iff`, `Matrix.piKronecker_ne_zero`.
+* `Matrix.vecMulVec_piProd_star` — the rank-one matrix of a product vector.
 * `Matrix.piKronecker_mulVec_prod`, `Matrix.piKronecker_permMatrix_mulVec` — the action on
   product vectors and of on-site permutations.
 * `Matrix.IsIsometry.piKronecker`, `Matrix.IsCoisometry.piKronecker`,
@@ -64,6 +65,14 @@ def piKronecker (K : (k : ν) → Matrix (ι k) (κ k) ℂ) :
 @[simp] theorem piKronecker_apply (K : (k : ν) → Matrix (ι k) (κ k) ℂ) (x : (k : ν) → ι k)
     (y : (k : ν) → κ k) : piKronecker K x y = ∏ k, K k (x k) (y k) :=
   rfl
+
+/-- The rank-one matrix of a product vector is the Kronecker product of the on-site rank-one
+matrices. -/
+theorem vecMulVec_piProd_star (u : (k : ν) → ι k → ℂ) :
+    vecMulVec (fun x : (k : ν) → ι k ↦ ∏ k, u k (x k)) (star fun x : (k : ν) → ι k ↦
+      ∏ k, u k (x k)) = piKronecker fun k ↦ vecMulVec (u k) (star (u k)) := by
+  ext x y
+  simp only [vecMulVec_apply, Pi.star_apply, star_prod, piKronecker_apply, Finset.prod_mul_distrib]
 
 /-- Kronecker products of composable families multiply sitewise. -/
 theorem piKronecker_mul [∀ k, Fintype (κ k)] [DecidableEq ν]

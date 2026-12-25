@@ -252,7 +252,7 @@ theorem exists_auxBlock {A h : Matrix n n ℂ} (hA : A.PosDef) (hh : h.PosSemide
     have hQB : Commute Q B :=
       ((hQUr _).mul_right (hC.commute_rpow_left hQC.symm _).symm).mul_right (hQUr _)
     have hQBi : Commute Q Bi := (hB.commute_rpow_left hQB.symm _).symm
-    have hYZ := auxY_conjTranspose_mul_auxZ hB hh
+    have hYZ := auxY_conjTranspose_mul_auxZ (A := A) hB hh
     refine ⟨B, hB, hYZ, ?_, fun h' => absurd h' hc⟩
     have hYY : (auxY A B h)ᴴ * auxY A B h = ai * T * B * T * ai := by
       rw [auxY, conjTranspose_mul, conjTranspose_mul, ← hTdef, hT, (isHermitian_rpow _ _).eq,

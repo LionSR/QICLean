@@ -184,11 +184,6 @@ namespace PermutationRepresentation
 variable {G X : Type*} [Group G] [Fintype G] [Fintype X] [DecidableEq X]
 
 omit [Fintype G] [DecidableEq X] in
-theorem isHermitian_mul_of_commute {A B : Matrix X X ℂ} (hAB : Commute A B)
-    (hA : A.IsHermitian) (hB : B.IsHermitian) : (A * B).IsHermitian := by
-  rw [IsHermitian, conjTranspose_mul, hA.eq, hB.eq, hAB.eq]
-
-omit [Fintype G] [DecidableEq X] in
 private theorem re_trace_mul_nonneg {ρ E : Matrix X X ℂ} (hρ : ρ.PosSemidef) (hE : E.IsHermitian)
     (hEE : E * E = E) : 0 ≤ (ρ * E).trace.re :=
   hρ.re_trace_mul_nonneg (by
@@ -222,7 +217,7 @@ theorem merge_conditional_le (hcomm : ∀ g h, Commute (φQ g) (φE h))
     rw [mul_assoc, ← mul_assoc (labelProj φE μ), ← hlμ.eq, mul_assoc, labelProj_mul_self,
       ← mul_assoc, labelProj_mul_self]
   have hPH : P.IsHermitian :=
-    isHermitian_mul_of_commute hlμ (isHermitian_labelProj _ _) (isHermitian_labelProj _ _)
+    ((isHermitian_labelProj _ _).commute_iff (isHermitian_labelProj _ _)).mp hlμ
   set Z := labelProj φQE ν * P
   have hZeq : labelProj φQ l * labelProj φE μ * labelProj φQE ν = Z := hPν.eq
   rw [hZeq]
@@ -230,7 +225,7 @@ theorem merge_conditional_le (hcomm : ∀ g h, Commute (φQ g) (φE h))
     simp only [Z]
     rw [mul_assoc, ← mul_assoc P, hPν.eq, mul_assoc, hPP, ← mul_assoc, labelProj_mul_self]
   have hZH : Z.IsHermitian :=
-    isHermitian_mul_of_commute hPν.symm (isHermitian_labelProj _ _) hPH
+    ((isHermitian_labelProj _ _).commute_iff hPH).mp hPν.symm
   have hZ0 := re_trace_mul_nonneg hρ hZH hZZ
   have hP0 := re_trace_mul_nonneg hρ hPH hPP
   -- `Z` lies in the joint span.
@@ -316,9 +311,9 @@ theorem re_trace_merge_nonneg (hcomm : ∀ g h, Commute (φQ g) (φE h))
     rw [mul_assoc, ← mul_assoc (labelProj φE μ), ← hlμ.eq, mul_assoc, labelProj_mul_self,
       ← mul_assoc, labelProj_mul_self]
   have hPν := hνl.mul_left hνμ
-  refine re_trace_mul_nonneg hρ (isHermitian_mul_of_commute hPν
-    (isHermitian_mul_of_commute hlμ (isHermitian_labelProj _ _) (isHermitian_labelProj _ _))
-    (isHermitian_labelProj _ _)) ?_
+  refine re_trace_mul_nonneg hρ
+    (((((isHermitian_labelProj _ _).commute_iff (isHermitian_labelProj _ _)).mp hlμ).commute_iff
+      (isHermitian_labelProj _ _)).mp hPν) ?_
   generalize labelProj φQ l * labelProj φE μ = P at hPP hPν ⊢
   rw [mul_assoc, ← mul_assoc (labelProj φQE ν), ← hPν.eq, mul_assoc, labelProj_mul_self,
     ← mul_assoc, hPP]
@@ -346,8 +341,8 @@ theorem merge_moment_le_sum_multiplicity (hcomm : ∀ g h, Commute (φQ g) (φE 
       have hq : 0 ≤ (ρ * (labelProj φQ l * labelProj φE μ)).trace.re := by
         have hlμ : Commute (labelProj φQ l) (labelProj φE μ) :=
           commute_groupAlgebraRep_of_commute φQ φE hcomm _ _
-        refine re_trace_mul_nonneg hρ (isHermitian_mul_of_commute hlμ
-          (isHermitian_labelProj _ _) (isHermitian_labelProj _ _)) ?_
+        refine re_trace_mul_nonneg hρ
+          (((isHermitian_labelProj _ _).commute_iff (isHermitian_labelProj _ _)).mp hlμ) ?_
         rw [mul_assoc, ← mul_assoc (labelProj φE μ), ← hlμ.eq, mul_assoc, labelProj_mul_self,
           ← mul_assoc, labelProj_mul_self]
       positivity
@@ -407,9 +402,8 @@ theorem merge_conditional_le (Q : Finset F) {ρ : Matrix (Config k ι) (Config k
   have h := PermutationRepresentation.merge_conditional_le hcomm (copyPerm_eq_mul_compl Q)
     hρ hρQ hρE l μ ν
   refine h.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right ?_ (by positivity))
-    (re_trace_mul_nonneg hρ (isHermitian_mul_of_commute
-      (commute_groupAlgebraRep_of_commute _ _ hcomm _ _) (isHermitian_labelProj _ _)
-      (isHermitian_labelProj _ _)) ?_))
+    (re_trace_mul_nonneg hρ (((isHermitian_labelProj _ _).commute_iff
+      (isHermitian_labelProj _ _)).mp (commute_groupAlgebraRep_of_commute _ _ hcomm _ _)) ?_))
   · have hle : multiplicity (copyPerm ((f : F) → ι f) k) ν ≤
         ∑ ν', multiplicity (copyPerm ((f : F) → ι f) k) ν' :=
       Finset.single_le_sum (f := fun ν' => multiplicity (copyPerm ((f : F) → ι f) k) ν')

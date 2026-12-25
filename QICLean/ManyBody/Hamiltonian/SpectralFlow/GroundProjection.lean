@@ -43,7 +43,6 @@ namespace ManyBody
 
 variable {n : Type*} [Fintype n] [DecidableEq n] {H K : Matrix n n ℂ} {E F δ : ℝ}
 
-omit [Fintype n] in
 private theorem sub_smul_one_mulVec_eq_zero_iff (E : ℝ) (v : n → ℂ) :
     (H - (E : ℂ) • (1 : Matrix n n ℂ)) *ᵥ v = 0 ↔ H *ᵥ v = (E : ℂ) • v := by
   rw [sub_mulVec, smul_mulVec, one_mulVec, sub_eq_zero]

@@ -108,12 +108,6 @@ theorem fourPartition_of_isPartition {π : PYF V} (hπ : π.IsPartition) {x : Fi
     · exact Or.inr (Or.inr (Or.inl (Finset.mem_sdiff.mpr ⟨hv, hvx⟩)))
     · exact Or.inr (Or.inr (Or.inr hv))
 
-theorem norm_toLp_eq_one {θ : (∀ v, Fin (n v)) → ℂ} (hθ : star θ ⬝ᵥ θ = 1) :
-    ‖(WithLp.toLp 2 θ : EuclideanSpace ℂ (∀ v, Fin (n v)))‖ = 1 := by
-  have h := EuclideanSpace.norm_toLp_sq_eq_re θ
-  rw [hθ, Complex.one_re] at h
-  nlinarith [norm_nonneg (WithLp.toLp 2 θ : EuclideanSpace ℂ (∀ v, Fin (n v)))]
-
 /-- `-log (K (k + 2)^N)⁻¹ = O(log (k + 1))`. -/
 theorem isBigO_neg_log_inv_poly {K N : ℝ} (hK : 0 < K) :
     (fun k : ℕ => -Real.log (K * ((k : ℝ) + 2) ^ N)⁻¹) =O[atTop]
@@ -187,7 +181,7 @@ theorem relativePinBoundAt :
     refine smul_vecMulVec_le_of_forall isHermitian_one fun w => ?_
     have hz : ‖(EuclideanSpace.equiv _ ℂ).symm (tensorVec k θ)‖ = 1 := by
       rw [norm_tensorVec, show (EuclideanSpace.equiv _ ℂ).symm θ = WithLp.toLp 2 θ from rfl,
-        norm_toLp_eq_one hθ, one_pow]
+        EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct hθ, one_pow]
     have hcs := norm_star_dotProduct_sq_le_inv PosDef.one (tensorVec k θ) w
     rw [inv_one, one_mulVec, one_mulVec] at hcs
     have hzz : (star (tensorVec k θ) ⬝ᵥ tensorVec k θ).re = 1 := by
@@ -223,7 +217,7 @@ theorem relativePinBoundAt :
     rw [hM]
     refine smul_coherentProj_le_of_pin
       (posDef_relativeMetric_and_inv ht0' k h4.moveParts).1.isHermitian hK fun w => ?_
-    have := H' k (WithLp.toLp 2 θ) (norm_toLp_eq_one hθ) w
+    have := H' k (WithLp.toLp 2 θ) (EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct hθ) w
     rw [regionalMovementEta_eq_cmi_left h4, ← logDim_eq] at this
     simpa [moveEta, Move.subsystem, Real.rpow_two] using this
   | toF x =>
@@ -242,7 +236,7 @@ theorem relativePinBoundAt :
     rw [hM]
     refine smul_coherentProj_le_of_pin
       (posDef_relativeMetric_and_inv ht0' k h4.swap.moveParts).1.isHermitian hK fun w => ?_
-    have := H' k (WithLp.toLp 2 θ) (norm_toLp_eq_one hθ) w
+    have := H' k (WithLp.toLp 2 θ) (EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct hθ) w
     rw [regionalMovementEta_eq_cmi_left h4.swap, ← logDim_eq] at this
     simpa [moveEta, Move.subsystem, Real.rpow_two] using this
 

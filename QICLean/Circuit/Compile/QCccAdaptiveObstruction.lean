@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Compile.QCccAdaptiveLOCCBase
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Fixed-order sitewise LOCC obstruction theorem

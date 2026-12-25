@@ -17,6 +17,7 @@ import QICLean.Representation.Permutation.MergeExponential
 import QICLean.Representation.Replica.PermutationCovariance
 import QICLean.Analysis.Exponential.KroneckerExponential
 import QICLean.Spectral.Filter.Gaussian.Reindex
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Merge moments in the actual five-factor good density

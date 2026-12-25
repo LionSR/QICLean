@@ -13,6 +13,7 @@ import QICLean.Channel.Schwarz.Closure
 import QICLean.Channel.PSDConeAutomorphism.UnitalChannelRank
 import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Channel.Schwarz.TwoPositive
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 
 /-!
 # Rigidity and rank bounds for roots of irreducible positive maps

@@ -13,6 +13,7 @@ import QICLean.Analysis.Norm.MatrixKroneckerContraction
 import QICLean.ManyBody.Replica.Metric.Lift
 import QICLean.ManyBody.Replica.RelativePinCompensator
 import Mathlib.MeasureTheory.Function.L1Space.Integrable
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The relative coherent pin (Lemma 6.3)

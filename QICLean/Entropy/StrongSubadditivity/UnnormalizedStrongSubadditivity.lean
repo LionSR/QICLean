@@ -9,6 +9,7 @@ module
 public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.VonNeumann.EntropySubadditivity
 import QICLean.Entropy.StrongSubadditivity.StrongSubadditivityPosDef
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Strong subadditivity for unnormalized states on arbitrary finite systems

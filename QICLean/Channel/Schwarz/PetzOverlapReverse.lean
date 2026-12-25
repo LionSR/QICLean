@@ -20,6 +20,7 @@ import QICLean.Channel.Dilation.Stinespring
 import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 import QICLean.Channel.KrausMap.KrausCPTP
 import QICLean.Analysis.Support.MarginalSupport
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Reverse data processing for the Petz overlap and Wolf Equation (8.55)

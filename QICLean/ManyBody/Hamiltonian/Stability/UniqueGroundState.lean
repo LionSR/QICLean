@@ -16,6 +16,7 @@ import QICLean.Spectral.LowEnergy.HierarchicalProjection
 import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
 import QICLean.ManyBody.Hamiltonian.Stability.GapStability
 import QICLean.ManyBody.Dynamics.RapidDecay
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Stability of a unique gapped ground state

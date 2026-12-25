@@ -283,9 +283,10 @@ open scoped MatrixOrder in
 /-- Weighting the traced factor by a positive semidefinite matrix `B` keeps the partial trace of a
 positive semidefinite matrix positive semidefinite: `tr₁((B ⊗ 1) M) = tr₁((√B ⊗ 1) M (√B ⊗ 1))`. -/
 theorem PosSemidef.partialTraceLeft_kronecker_one_mul {m r : Type*} [Fintype m] [Fintype r]
-    [DecidableEq m] [DecidableEq r] {B : Matrix m m ℂ} (hB : B.PosSemidef)
+    [DecidableEq r] {B : Matrix m m ℂ} (hB : B.PosSemidef)
     {M : Matrix (m × r) (m × r) ℂ} (hM : M.PosSemidef) :
     (Matrix.partialTraceLeft ((B ⊗ₖ (1 : Matrix r r ℂ)) * M)).PosSemidef := by
+  classical
   have hS : (CFC.sqrt B)ᴴ = CFC.sqrt B :=
     (nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg B)).isHermitian.eq
   have h := (hM.mul_mul_conjTranspose_same (CFC.sqrt B ⊗ₖ (1 : Matrix r r ℂ))).partialTraceLeft
