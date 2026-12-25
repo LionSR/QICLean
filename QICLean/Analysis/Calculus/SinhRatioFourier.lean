@@ -59,67 +59,41 @@ theorem cosh_two_pi_mul_add_cos_eq_zero {s : ℝ} (hs : s ∈ Ioo (0 : ℝ) (1 /
     (h0 : 0 ≤ w.im) (h1 : w.im ≤ 1)
     (hψ : cosh (2 * Real.pi * w) + Real.cos (2 * Real.pi * s) = 0) :
     w = ((1 / 2 - s : ℝ) : ℂ) * I ∨ w = ((1 / 2 + s : ℝ) : ℂ) * I := by
-  have hθ : 2 * π * s ∈ Ioo 0 π :=
-    ⟨by nlinarith only [pi_pos, hs.1], by nlinarith only [pi_pos, hs.2]⟩
-  have hsθ : 0 < Real.sin (2 * π * s) := sin_pos_of_pos_of_lt_pi hθ.1 hθ.2
-  have hw : (2 * Real.pi * w : ℂ) = ((2 * π * w.re : ℝ) : ℂ) + ((2 * π * w.im : ℝ) : ℂ) * I := by
-    conv_lhs => rw [← re_add_im w]
+  have hcos : cos (2 * π * w * I) = cos (((π - 2 * π * s : ℝ) : ℂ)) := by
+    rw [cos_mul_I, ← ofReal_cos, Real.cos_pi_sub, ofReal_neg]
+    exact eq_neg_of_add_eq_zero_left hψ
+  -- `w = i(k - 1/2 + s)` or `w = i(1/2 - s - k)`, and the strip determines `k`.
+  have hi {a : ℝ} (h : (a : ℂ) = w * I) : w = ((-a : ℝ) : ℂ) * I := by
+    push_cast
+    linear_combination I * h + w * I_sq
+  have hπ : (2 * π : ℂ) ≠ 0 := by simp [pi_ne_zero]
+  obtain ⟨k, hk | hk⟩ := cos_eq_cos_iff.mp hcos
+  · have hw := hi (a := 1 / 2 - s - k) (mul_left_cancel₀ hπ (by
+      push_cast at hk ⊢
+      linear_combination hk))
+    rw [hw] at h0 h1 ⊢
+    simp only [mul_im, ofReal_re, I_im, mul_one, ofReal_im, I_re, mul_zero, add_zero] at h0 h1
+    have h2 : k = 1 := by
+      have h3 : (0 : ℝ) < k := by linarith [hs.2]
+      have h4 : (k : ℝ) < 2 := by linarith [hs.1]
+      norm_cast at h3 h4
+      omega
+    right
+    subst h2
     push_cast; ring
-  rw [hw, cosh_ofReal_add_ofReal_mul_I] at hψ
-  have hre := congrArg re hψ
-  have him := congrArg im hψ
-  simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_zero,
-    zero_re, add_im, mul_im, zero_add, add_zero, zero_im] at hre him
-  rcases mul_eq_zero.mp him with hsh | hsin
-  · rw [Real.sinh_eq_zero] at hsh
-    have hwre : w.re = 0 := by
-      have : (2 * π) * w.re = 0 := by linarith
-      rcases mul_eq_zero.mp this with h | h
-      · exact absurd h (by positivity)
-      · exact h
-    rw [hsh, Real.cosh_zero, one_mul] at hre
-    have hcos : Real.cos (2 * π * w.im) = Real.cos (π - 2 * π * s) := by
-      rw [Real.cos_pi_sub]; linarith
-    obtain ⟨k, hk | hk⟩ := Real.cos_eq_cos_iff.mp hcos
-    · -- `π - θ = 2kπ + 2πb`
-      have hlin : 1 - 2 * s = 2 * k + 2 * w.im := by
-        have : π * (1 - 2 * s) = π * (2 * k + 2 * w.im) := by linarith
-        exact mul_left_cancel₀ pi_ne_zero this
-      have hk0 : k = 0 := by
-        have h1' : (k : ℝ) < 1 / 2 := by linarith [hs.1]
-        have h2' : -1 < (k : ℝ) := by linarith [hs.2]
-        have : k < 1 := by exact_mod_cast (show (k : ℝ) < 1 by linarith)
-        have : -1 < k := by exact_mod_cast h2'
-        omega
-      subst hk0
-      left
-      apply Complex.ext <;> simp [hwre]
-      push_cast at hlin; linarith
-    · -- `π - θ = 2kπ - 2πb`
-      have hlin : 1 - 2 * s = 2 * k - 2 * w.im := by
-        have : π * (1 - 2 * s) = π * (2 * k - 2 * w.im) := by linarith
-        exact mul_left_cancel₀ pi_ne_zero this
-      have hk1 : k = 1 := by
-        have h1' : (0 : ℝ) < (k : ℝ) := by linarith [hs.2]
-        have h2' : (k : ℝ) < 3 / 2 := by linarith [hs.1]
-        have : 0 < k := by exact_mod_cast h1'
-        have : k < 2 := by exact_mod_cast (show (k : ℝ) < 2 by linarith)
-        omega
-      subst hk1
-      right
-      apply Complex.ext <;> simp [hwre]
-      push_cast at hlin; linarith
-  · exfalso
-    have hc2 : Real.cos (2 * π * w.im) ^ 2 = 1 := by
-      have := Real.sin_sq_add_cos_sq (2 * π * w.im); rw [hsin] at this; linarith
-    have hcθ : Real.cos (2 * π * s) ^ 2 < 1 := by
-      have := Real.sin_sq_add_cos_sq (2 * π * s); nlinarith only [hsθ, this]
-    have hch : 1 ≤ Real.cosh (2 * π * w.re) := Real.one_le_cosh _
-    have : (Real.cosh (2 * π * w.re) * Real.cos (2 * π * w.im)) ^ 2 =
-        Real.cos (2 * π * s) ^ 2 := by rw [show Real.cosh (2 * π * w.re) *
-          Real.cos (2 * π * w.im) = -Real.cos (2 * π * s) by linarith]; ring
-    rw [mul_pow, hc2, mul_one] at this
-    nlinarith only [hcθ, hch, this]
+  · have hw := hi (a := k - (1 / 2 - s)) (mul_left_cancel₀ hπ (by
+      push_cast at hk ⊢
+      linear_combination -hk))
+    rw [hw] at h0 h1 ⊢
+    simp only [mul_im, ofReal_re, I_im, mul_one, ofReal_im, I_re, mul_zero, add_zero] at h0 h1
+    have h2 : k = 0 := by
+      have h3 : (-1 : ℝ) < k := by linarith [hs.2]
+      have h4 : (k : ℝ) < 1 := by linarith [hs.1]
+      norm_cast at h3 h4
+      omega
+    left
+    subst h2
+    push_cast; ring
 
 /-- **Local form of a simple pole.** If `φ` and `ψ` are entire, `ψ p = 0` and
 `ψ'(p) ≠ 0`, then `φ/ψ - (φ(p)/ψ'(p)) (w - p)⁻¹` agrees near `p` (away from `p`) with a

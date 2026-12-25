@@ -159,14 +159,16 @@ $v$ of Schmidt rank $B$.
     in~\cite[Lemma~2.5, source lines 493--505]{Landau2013PolynomialTime}.
 \end{theorem}
 \begin{proof}\leanok
-    Choose an orthonormal eigenbasis $\{b_j\}$ with eigenvalues $\lambda_j$.
-    Positivity and trace one give $\lambda_j\ge0$ and
-    $\sum_j\lambda_j=1$, so at most one index has $\lambda_j>1/2$.
-    If $\sigma w=\alpha w$, then
-    $(\lambda_j-\alpha)\langle b_j,w\rangle=0$ for every $j$.
-    For a unit eigenvector with $\alpha>1/2$, some coefficient is nonzero,
-    and all other coefficients vanish. Both $u$ and $v$ therefore belong
-    to the same one-dimensional eigenspace. Their unit norms give $|z|=1$.
+    Let $a$ be a unit vector with $\sigma a=\alpha a$. The matrix
+    $\sigma-\alpha\lvert a\rangle\langle a\rvert
+        =(1-\lvert a\rangle\langle a\rvert)\sigma(1-\lvert a\rangle\langle a\rvert)$
+    is positive semidefinite with trace $1-\alpha$, so its norm is at most $1-\alpha$, and it
+    agrees with $\sigma$ on $a^\perp$. Hence $\lVert\sigma w\rVert\le(1-\alpha)\lVert w\rVert$ for
+    $w\perp a$. If also $\sigma w=\beta w$ and $\alpha,\beta>1/2$, then
+    $\beta\lVert w\rVert\le(1-\alpha)\lVert w\rVert$ with $1-\alpha<\beta$, so $w=0$.
+    If $\mu\ne\nu$, then $v\perp u$, and $v=0$, a contradiction. Thus $\mu=\nu$, and
+    $w=v-\langle u,v\rangle u$ is orthogonal to $u$ with $\sigma w=\mu w$, so $w=0$ and
+    $v=zu$ with $z=\langle u,v\rangle$. The unit norms give $|z|=1$.
 \end{proof}
 
 \begin{theorem}[The leading eigenvector of a near-optimal left state]

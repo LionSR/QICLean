@@ -128,7 +128,7 @@ theorem exists_unique_projected_unitary_solution
     (isHermitian_projectedGenerator P hPherm hH hB)
     (‖P.toContinuousLinearMap‖₊ * ‖B‖₊) fun t ↦
       (P.toContinuousLinearMap.le_opNorm _).trans_eq
-        (congrArg _ (SpectralFilter.norm_hermitianUnitaryPath_conj hH B t))
+        (congrArg _ (SpectralFilter.norm_hermitianUnitaryPath_conj hH hH B t))
 
 /-- Differentiating the explicit interaction-picture product gives its actual
 time-dependent generator. Exponential cancellation proves the identity

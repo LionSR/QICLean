@@ -8,10 +8,13 @@ module
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
 public import Mathlib.LinearAlgebra.Matrix.Rank
 import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Order.DensityMatrix
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Analysis.Projection.PosSemidefSupport
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.Matrix.PosDef
 import QICLean.Algebra.Hermitian.EigenvalueTracePower
 
@@ -149,6 +152,7 @@ theorem PosSemidef.one_le_trace_re_of_trace_sq_eq_one
   rw [hsum]
   nlinarith
 
+open scoped MatrixOrder Matrix.Norms.L2Operator in
 /-- Under unit squared trace norm, a positive semidefinite matrix has trace one
 precisely when it is a rank-one orthogonal projection.
 
@@ -159,59 +163,18 @@ theorem PosSemidef.trace_re_eq_one_iff_isRankOneOrthogonalProjection
     {P : Matrix (Fin D) (Fin D) ℂ} (hP : P.PosSemidef)
     (hpurity : (P ^ 2).trace = 1) :
     P.trace.re = 1 ↔ IsRankOneOrthogonalProjection P := by
-  let lam : Fin D → ℝ := hP.isHermitian.eigenvalues
-  have htrace : P.trace.re = ∑ i, lam i := hP.isHermitian.trace_re_eq_sum_eigenvalues
-  have hsq : ∑ i, (lam i) ^ 2 = 1 := by
-    have h := hP.isHermitian.trace_sq_re_eq_sum_eigenvalues_sq
-    rw [hpurity] at h
-    simpa using h.symm
   constructor
   · intro htrace_one
-    have hsum : ∑ i, lam i = 1 := htrace.symm.trans htrace_one
-    have hnonneg : ∀ i, 0 ≤ lam i := hP.eigenvalues_nonneg
-    have hle_one : ∀ i, lam i ≤ 1 := by
-      intro i
-      calc
-        lam i ≤ ∑ j, lam j :=
-          Finset.single_le_sum (fun j _ ↦ hnonneg j) (Finset.mem_univ i)
-        _ = 1 := hsum
-    have hterm_nonneg : ∀ i, 0 ≤ lam i * (1 - lam i) := fun i ↦
-      mul_nonneg (hnonneg i) (sub_nonneg.mpr (hle_one i))
-    have hsum_term : ∑ i, lam i * (1 - lam i) = 0 := by
-      calc
-        ∑ i, lam i * (1 - lam i) = (∑ i, lam i) - ∑ i, (lam i) ^ 2 := by
-          simp_rw [mul_sub, mul_one, pow_two]
-          rw [Finset.sum_sub_distrib]
-        _ = 0 := by rw [hsum, hsq]; norm_num
-    have heig_idem : ∀ i, (lam i) ^ 2 = lam i := by
-      intro i
-      have hi := congrFun
-        (Fintype.sum_eq_zero_iff_of_nonneg hterm_nonneg |>.mp hsum_term) i
-      have hi' : lam i * (1 - lam i) = 0 := by simpa using hi
-      linarith
+    have htr : P.trace = 1 := by
+      rw [Complex.eq_re_of_ofReal_le hP.trace_nonneg, htrace_one, Complex.ofReal_one]
+    have hle : (1 - P).PosSemidef := by
+      refine Matrix.le_iff.1 ((CStarAlgebra.norm_le_one_iff_of_nonneg P hP.nonneg).1 ?_)
+      exact hP.l2_opNorm_le_trace_re.trans_eq htrace_one
     have hidem : P * P = P := by
-      let U := hP.isHermitian.eigenvectorUnitary
-      let Δ : Matrix (Fin D) (Fin D) ℂ :=
-        Matrix.diagonal (RCLike.ofReal ∘ hP.isHermitian.eigenvalues)
-      have hspec : P = (Unitary.conjStarAlgAut ℂ (Matrix (Fin D) (Fin D) ℂ) U) Δ := by
-        simpa [Δ, U] using hP.isHermitian.spectral_theorem
-      have hΔidem : Δ * Δ = Δ := by
-        rw [Matrix.diagonal_mul_diagonal]
-        congr 1
-        funext i
-        change (lam i : ℂ) * (lam i : ℂ) = (lam i : ℂ)
-        have hi := heig_idem i
-        rw [pow_two] at hi
-        exact_mod_cast hi
-      calc
-        P * P =
-            (Unitary.conjStarAlgAut ℂ (Matrix (Fin D) (Fin D) ℂ) U) Δ *
-              (Unitary.conjStarAlgAut ℂ (Matrix (Fin D) (Fin D) ℂ) U) Δ := by
-                rw [hspec]
-        _ = (Unitary.conjStarAlgAut ℂ (Matrix (Fin D) (Fin D) ℂ) U) (Δ * Δ) := by
-          rw [map_mul]
-        _ = (Unitary.conjStarAlgAut ℂ (Matrix (Fin D) (Fin D) ℂ) U) Δ := by rw [hΔidem]
-        _ = P := hspec.symm
+      have h := PosSemidef.mul_eq_zero_of_trace_mul_eq_zero hP hle (by
+        rw [Matrix.mul_sub, Matrix.mul_one, trace_sub, htr, ← pow_two, hpurity, sub_self])
+      rw [Matrix.mul_sub, Matrix.mul_one] at h
+      exact (sub_eq_zero.1 h).symm
     refine ⟨⟨hP.isHermitian, hidem⟩, ?_⟩
     have hrank_re := hP.isHermitian.rank_eq_trace_re_of_idem hidem
     rw [htrace_one] at hrank_re

@@ -304,18 +304,17 @@ identified with the diagonal density matrix with entries $p(\sigma)$.
         ManyBody.classicalGibbs,
         ManyBody.classicalGibbs_nonneg,
         ManyBody.sum_classicalGibbs,
-        ManyBody.gibbsState_diagonal,
-        ManyBody.interactionBoundary,
-        ManyBody.interactionBoundary_subset}
+        ManyBody.gibbsState_diagonal}
     \leanok
+    \uses{def:interaction_boundary}
     Let $h_i$ be finitely many real functions of the configuration, where
     $h_i$ depends only on the sites in $S_i$. The Gibbs distribution at the
     inverse temperature $\beta$ is
     $p(\sigma)=e^{-\beta\sum_ih_i(\sigma)}/\mathcal Z$. Its diagonal matrix is
     the thermal state of the diagonal Hamiltonian $\sum_ih_i$. For a region
     $R$, $p_R(\sigma)$ is the sum of $p$ over the configurations that agree
-    with $\sigma$ on $R$. The boundary $\partial A$ of a region consists of the
-    sites of $A$ that lie in a set $S_i\not\subseteq A$.
+    with $\sigma$ on $R$. The boundary $\partial A$ of a region is taken for
+    the sets $S_i$, as in Definition~\ref{def:interaction_boundary}.
 \end{definition}
 
 \begin{lemma}[Entropy of classical marginals]

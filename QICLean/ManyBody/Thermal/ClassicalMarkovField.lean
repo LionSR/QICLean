@@ -294,15 +294,6 @@ theorem classicalGibbs_markov (β : ℝ) (hS : ∀ i, DependsOn (h i) (S i : Set
   rw [hFG]
   exact classicalMarginal_mul_eq_of_factor hF hG hAC hAB σ
 
-/-- The sites of `A` that an interaction term connects to the exterior of `A`. -/
-noncomputable def interactionBoundary (S : ι → Finset V) (A : Finset V) : Finset V :=
-  {a ∈ A | ∃ i, a ∈ S i ∧ ¬ S i ⊆ A}
-
-omit [Fintype V] in
-/-- The boundary of a region is part of the region. -/
-theorem interactionBoundary_subset (S : ι → Finset V) (A : Finset V) :
-    interactionBoundary S A ⊆ A := Finset.filter_subset _ _
-
 /-- Replacing a region by its boundary does not change the mutual information. -/
 private theorem stateMutualInformation_boundary_left (β : ℝ)
     (hS : ∀ i, DependsOn (h i) (S i : Set V))
@@ -319,7 +310,7 @@ private theorem stateMutualInformation_boundary_left (β : ℝ)
     obtain ⟨a, ha, haD⟩ := Finset.not_disjoint_iff.mp hi
     by_contra hc
     rw [Finset.mem_sdiff] at haD
-    exact haD.2 (Finset.mem_filter.mpr ⟨haD.1, i, ha, hc⟩)
+    exact haD.2 (mem_interactionBoundary.mpr ⟨haD.1, i, ha, hc⟩)
   obtain ⟨F, G, hFG, hF, hG⟩ := exists_factor_classicalGibbs β hS hsep
   have hp := classicalGibbs_nonneg β h
   simp only [hFG] at hp hH ⊢

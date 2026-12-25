@@ -105,14 +105,10 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
 \end{theorem}
 
 \begin{proof}\leanok
-    If $\tr(P)=1$, the non-negative eigenvalues satisfy
-    \begin{align*}
-        \sum_i\lambda_i=\sum_i\lambda_i^2=1.
-    \end{align*}
-    Each $\lambda_i$ lies in $[0,1]$, and
-    $\sum_i\lambda_i(1-\lambda_i)=0$. Hence every eigenvalue is either zero
-    or one. Thus $P^2=P$, and its rank equals its trace, namely one. The
-    converse is clear.
+    If $\tr(P)=1$, then every eigenvalue of $P$ is at most $1$, so $\Id-P\geq0$.
+    Moreover $\tr(P(\Id-P))=\tr(P)-\tr(P^2)=0$. Two positive semidefinite
+    matrices whose product has trace zero have product zero. Thus $P^2=P$, and
+    its rank equals its trace, namely one. The converse is clear.
 \end{proof}
 
 \section{The SIC--POVM overlap bound}

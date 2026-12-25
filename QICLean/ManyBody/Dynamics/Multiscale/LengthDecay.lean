@@ -224,25 +224,40 @@ theorem norm_propagator_sub_regionExpectation_le_of_length
           refine mul_le_mul_of_nonneg_left ?_ h2
           rw [← mul_assoc 2]
           exact mul_le_of_le_one_left h3 hbM
+  -- the terms that cross the boundary of a region are among those that meet it
+  have hcross (Y : Finset V) (y : V) (s : ℝ) (hs : 0 ≤ s) :
+      2 * ∑ k, (if Disjoint Y (T k) ∨ T k ⊆ Y then 0 else ∫ x in (0 : ℝ)..s, β k *
+        (Real.exp x * (Real.exp (2 * r k / ℓ) * lengthDecay ℓ (G.edist (a k) y)))) ≤
+      2 * ∑ k, (if Disjoint Y (T k) then 0 else β k * ∫ x in (0 : ℝ)..s, Real.exp x *
+        (Real.exp (2 * r k / ℓ) * lengthDecay ℓ (G.edist (a k) y))) := by
+    refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun k _ ↦ ?_) zero_le_two
+    rw [intervalIntegral.integral_const_mul]
+    have h0 : 0 ≤ β k * ∫ x in (0 : ℝ)..s, Real.exp x *
+        (Real.exp (2 * r k / ℓ) * lengthDecay ℓ (G.edist (a k) y)) :=
+      mul_nonneg (hβ0 k) (intervalIntegral.integral_nonneg hs fun x _ ↦ mul_nonneg
+        (Real.exp_pos _).le (mul_nonneg (Real.exp_pos _).le (lengthDecay_nonneg _ _)))
+    split_ifs with h1 h2 h2
+    exacts [le_rfl, h0, (h1 (.inl h2)).elim, le_rfl]
   refine (norm_sub_regionExpectation_le _ _
     (fun y ↦ 4 * ‖A‖ * ∑ x ∈ S, lengthDecay ℓ (G.edist x y)) fun y hy B hB hBu ↦ ?_).trans ?_
   · have hyS : Disjoint S {y} := Finset.disjoint_singleton_right.mpr fun h ↦
       hy (subset_graphNeighborhood h)
     have hB1 := CStarRing.norm_le_one_of_mem_unitary hBu
-    refine (norm_commutator_propagator_le_of_supersolution hHerm hcont hβ hU0 hU hyS hA hB
+    refine (norm_commutator_propagator_le_of_supersolution (β := fun k _ ↦ β k) hHerm hcont
+      (fun _ ↦ continuous_const) (fun _ _ ↦ hβ0) (fun t ht k _ ↦ hβ t ht k) hU0 hU hyS hA hB
       (ψ := fun k s ↦ Real.exp s * (Real.exp (2 * r k / ℓ) * lengthDecay ℓ (G.edist (a k) y)))
-      (fun k ↦ by fun_prop) (fun s hs k ↦ ?_) ht).trans ?_
-    · refine (add_le_add ?_ (key y s hs.1 (hT k))).trans_eq
-        (b := Real.exp (2 * r k / ℓ) * lengthDecay ℓ (G.edist (a k) y) + _) (by ring)
-      split_ifs with hd
-      · exact mul_nonneg (Real.exp_pos _).le (lengthDecay_nonneg _ _)
-      · have h1 := mem_graphBall.mp (hT k (by simpa using hd))
-        have h2 := lengthDecay_le_mul hℓ (d := (0 : ℕ)) (by simpa using h1)
-        rw [lengthDecay_natCast, Nat.cast_zero, zero_div, neg_zero, Real.exp_zero] at h2
-        refine h2.trans ?_
-        gcongr
-        · exact lengthDecay_nonneg _ _
-        · linarith [Nat.cast_nonneg (α := ℝ) (r k)]
+      (fun k ↦ by fun_prop) (fun s hs k hd ↦ ?_) (fun s hs k _ ↦ ?_) ht).trans
+      ((mul_le_mul_of_nonneg_left (hcross S y t ht.1) (by positivity)).trans ?_)
+    · have h1 := mem_graphBall.mp (hT k (by simpa using hd))
+      have h2 := lengthDecay_le_mul hℓ (d := (0 : ℕ)) (by simpa using h1)
+      rw [lengthDecay_natCast, Nat.cast_zero, zero_div, neg_zero, Real.exp_zero] at h2
+      refine one_le_mul_of_one_le_of_one_le (Real.one_le_exp hs.1) (h2.trans ?_)
+      gcongr
+      · exact lengthDecay_nonneg _ _
+      · linarith [Nat.cast_nonneg (α := ℝ) (r k)]
+    · refine ((hcross (T k) y s hs.1).trans (key y s hs.1 (hT k))).trans ?_
+      exact mul_le_mul_of_nonneg_right (sub_le_self _ zero_le_one)
+        (mul_nonneg (Real.exp_pos _).le (lengthDecay_nonneg _ _))
     · have h1 : 2 * ∑ j, (if Disjoint S (T j) then 0 else β j * ∫ x in (0 : ℝ)..t, Real.exp x *
           (Real.exp (2 * r j / ℓ) * lengthDecay ℓ (G.edist (a j) y))) ≤
           2 * ∑ x ∈ S, lengthDecay ℓ (G.edist x y) := by

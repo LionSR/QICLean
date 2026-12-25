@@ -173,7 +173,7 @@ theorem projectiveEDist_map_le_diameter_factor_of_cone_finite
       projectiveContractionFactor (C.projectiveDiameter K T.toLinearMap) *
         C.projectiveEDist x y := by
   obtain ⟨hm, hn⟩ := (projectiveEDist_ne_top_iff hx₀ hy₀).1 hf
-  obtain ⟨_, hlo⟩ := lowerRatio_mem_of_salient hC hx hy hy₀
+  obtain ⟨M, hmM, hlo, hhi, hdist⟩ := exists_upperScale_log_div_lowerRatio hC hx hy hx₀ hy₀ hn
   obtain ⟨_, hrev⟩ := lowerRatio_mem_of_salient hC hy hx hx₀
   have hvanish {a b : E} {r : ℝ} (hr : 0 < r) (hab : a - r • b ∈ C)
       (hb : b ∈ C) (hTa : T a = 0) : T b = 0 := by
@@ -195,16 +195,6 @@ theorem projectiveEDist_map_le_diameter_factor_of_cone_finite
   have hd : projectiveContractionFactor δ * C.projectiveEDist x y ≠ ⊤ :=
     ENNReal.mul_ne_top (projectiveContractionFactor_ne_top δ) hf
   let m := C.lowerRatio x y
-  let M := (C.lowerRatio y x)⁻¹
-  have hmM : m ≤ M := by
-    rw [show M = 1 / C.lowerRatio y x by simp [M]]
-    apply (le_div_iff₀ hn).2
-    exact lowerRatio_mul_le_one_of_salient hC hx hy hx₀ hy₀
-  have hhi : M • y - x ∈ C :=
-    (inv_lowerRatio_isLeast_upperScale_of_salient hC hx hy hx₀ hn).1.2
-  have hdist : Real.log (M / m) = C.finiteProjectiveDistance x y := by
-    change Real.log ((C.lowerRatio y x)⁻¹ / m) = -Real.log (m * C.lowerRatio y x)
-    rw [div_eq_mul_inv, ← mul_inv_rev, Real.log_inv]
   let X (t : ℝ) := x + (t * m) • u
   let Y (t : ℝ) := y + t • u
   let l : Filter ℝ := 𝓝[>] (0 : ℝ)
