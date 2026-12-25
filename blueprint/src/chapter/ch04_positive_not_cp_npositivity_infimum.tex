@@ -3,10 +3,9 @@
 \cite[Chapter~3, Proposition~3.2]{Wolf2012Quantum} states the spectral
 criterion for $n$-positivity as two inequalities for
 $\inf_\psi\bra{\psi}\tau\ket{\psi}$, the infimum being taken over the
-normalized vectors of Schmidt rank $n$. Those vectors are the ones obtained by
+normalized vectors of Schmidt rank $n$. Wolf obtains them by
 embedding $\C^n$ in the second factor $\C^{D}$, so they are the vectors of
-Schmidt rank at most $n$: this is the set on which $n$-positivity of a
-Hermitian map is tested, and the set whose expectations are collected below.
+Schmidt rank at most $n$.
 
 \begin{definition}[Expectations at bounded Schmidt rank]
     \label{def:schmidt_rank_le_expectations}
@@ -14,16 +13,13 @@ Hermitian map is tested, and the set whose expectations are collected below.
     \leanok
     \uses{def:schmidt_rank}
     For a matrix $\tau$ on $\C^{D'}\otimes\C^{D}$ and a bound $n$, the set
-    \begin{align}
+    \[
         E_n(\tau)
-         & =\{\Re\bra{\psi}\tau\ket{\psi}:\|\psi\|=1,\ \SR(\psi)\le n\}
+        =\{\Re\bra{\psi}\tau\ket{\psi}:\|\psi\|=1,\ \SR(\psi)\le n\}
         \subseteq\R
-        \label{eq:channel_schmidt_rank_le_expectations}
-    \end{align}
-    collects the real parts of the quadratic forms of $\tau$ in the normalized
-    vectors of Schmidt rank at most $n$. For Hermitian $\tau$, the setting of
-    every statement below, the quadratic form is real and $E_n(\tau)$ is the
-    set of expectations of $\tau$ in those vectors.
+    \]
+    collects the expectations of $\tau$ in the normalized vectors of Schmidt rank at most $n$. Below,
+    $\tau$ is Hermitian and the real part is the expectation itself.
 \end{definition}
 
 \begin{lemma}[The expectation set has an infimum]
@@ -45,8 +41,7 @@ Hermitian map is tested, and the set whose expectations are collected below.
     A normalized product vector has Schmidt rank one, hence Schmidt rank at
     most $n$, so $E_n(\tau)$ is nonempty. For the lower bound,
     Theorem~\ref{thm:spectral_bound_schmidt_rank_top} gives
-    $\nu_{\min}\le\bra{\psi}\tau\ket{\psi}$ for every normalized $\psi$,
-    without any Schmidt-rank restriction.
+    $\nu_{\min}\le\bra{\psi}\tau\ket{\psi}$ for every normalized $\psi$.
 \end{proof}
 
 \begin{theorem}[Lower bound on the Schmidt-rank infimum]
@@ -74,9 +69,8 @@ Hermitian map is tested, and the set whose expectations are collected below.
         lem:schmidt_rank_le_expectations_inf_exists}
     Theorem~\ref{thm:spectral_lower_bound_schmidt_rank} bounds
     $\bra{\psi}\tau\ket{\psi}$ below by the left-hand side at every normalized
-    $\psi$ of Schmidt rank at most $n$, that is, at every element of
-    $E_n(\tau)$. A lower bound for every element of a nonempty set is a lower
-    bound for its infimum.
+    $\psi$ of Schmidt rank at most $n$, that is, every element of the nonempty set
+    $E_n(\tau)$.
 \end{proof}
 
 \begin{theorem}[Upper bound on the Schmidt-rank infimum]
@@ -88,11 +82,10 @@ Hermitian map is tested, and the set whose expectations are collected below.
     With $\tau$, $\phi_i$ and $\rho_i$ as above and $D',D\ge1$, let
     $n\ge1$ and suppose every eigenvalue of $\tau$ is at most $\nu$. Then,
     for every eigenvector index $j$,
-    \begin{align}
+    \[
         \inf E_n(\tau)
-         & \le\nu+(\nu_j-\nu)\|\rho_j\|_{(n)}.
-        \label{eq:channel_spectral_infimum_upper}
-    \end{align}
+        \le\nu+(\nu_j-\nu)\|\rho_j\|_{(n)}.
+    \]
     Taking $\nu$ to be the largest positive eigenvalue and $j$ the index of the
     unique non-positive eigenvalue $\nu_-$, which is the situation in which all
     other eigenvalues are strictly positive, gives
@@ -105,9 +98,8 @@ Hermitian map is tested, and the set whose expectations are collected below.
     \uses{thm:spectral_upper_bound_schmidt_rank,
         lem:schmidt_rank_le_expectations_inf_exists}
     Theorem~\ref{thm:spectral_upper_bound_schmidt_rank} supplies a normalized
-    $\psi$ of Schmidt rank at most $n$ whose expectation is at most the
-    right-hand side. Its expectation lies in $E_n(\tau)$, so the infimum of
-    $E_n(\tau)$ is at most that expectation, hence at most the right-hand side.
+    $\psi$ of Schmidt rank at most $n$ whose expectation, an element of $E_n(\tau)$, is at most the
+    right-hand side.
 \end{proof}
 
 \begin{theorem}[The Schmidt-rank infimum at the top index]
@@ -117,11 +109,9 @@ Hermitian map is tested, and the set whose expectations are collected below.
     \uses{def:schmidt_rank_le_expectations}
     Assume $D',D\ge1$. Once the Schmidt-rank bound reaches the dimension $D'$ of
     the first tensor factor the constraint is vacuous, and for $n\ge D'$
-    \begin{align}
-        \inf E_n(\tau)
-         & =\nu_{\min}.
-        \label{eq:channel_spectral_infimum_top}
-    \end{align}
+    \[
+        \inf E_n(\tau)=\nu_{\min}.
+    \]
     At these indices $\|\rho_i\|_{(n)}=\tr\rho_i=1$. The right-hand side of~(3.8)
     is then $\nu_-=\nu_{\min}$, so~(3.8) is an equality. The left-hand side
     of~(\ref{eq:channel_spectral_infimum_lower}) can be strictly smaller than
