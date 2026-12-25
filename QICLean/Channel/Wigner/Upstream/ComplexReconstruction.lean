@@ -19,8 +19,9 @@ The upstream single source file was split mechanically at semantic section
 boundaries, preserving declaration order, to satisfy the module-size policy.
 Ordinary imports and public declarations replace the upstream module-system commands.
 Further adaptations are limited to formatting, explicit qualification, documentation, and
-style-linter compliance. Declaration order, theorem statements, and proof structure are
-preserved.
+style-linter compliance, and `diagReducedMap_complex_probe` is derived from
+`diagReducedMap_complex_probe_general`, which it now follows. Otherwise declaration order,
+theorem statements, and proof structure are preserved.
 -/
 
 @[expose] public section
@@ -502,130 +503,6 @@ theorem eq_bconj_of_flips_complex
   exact (Projectivization.mk_eq_mk_iff' ℂ φ (bConjVec b ψ) hφne (bConjVec_ne_zero b hψ)).mpr
     ⟨mu, hφmu.symm⟩
 
-/-! ### The complex probe: the branch-distinguishing local dichotomy -/
-
-/-- **HEADLINE (the complex probe).** For `i ≠ i₀` the diagonally reduced map sends
-the complex probe ray `mk (b i₀ + I • b i)` to *either* itself (**plus** branch)
-*or* `mk (b i₀ - I • b i)` (**minus** branch).
-
-Unlike the real probes of pieces 1–2, the complex probe ray is *not* invariant
-under coordinatewise conjugation (`conjVec (b i₀ + I • b i) = b i₀ - I • b i`), so
-it **distinguishes** the unitary branch (`+`) from the antiunitary branch (`-`).
-
-Proof. Stage-1 moduli restrict the image `φ` to support `{i₀, i}` with equal
-coordinate moduli. The anchored real relation
-(`diagReducedMap_two_level_relphase`) at the source coordinates `c_{i₀} = 1`,
-`c_i = I` gives `Re(conj d_{i₀} · d_i) = 0`, so the ratio `ε := d_i / d_{i₀}` has
-zero real part and unit modulus, hence `ε = ± I` (`unit_re_zero_eq_I_or_negI`).
-The two signs are the two branches. No ℂ-linearity is assumed. -/
-theorem diagReducedMap_complex_probe
-    (hf : TransProbPreserving f)
-    (b : OrthonormalBasis (Fin N) ℂ (EuclideanSpace ℂ (Fin N)))
-    {i₀ i : Fin N} (hii : i₀ ≠ i) :
-    diagReducedMap hf b i₀
-        (Projectivization.mk ℂ (b i₀ + Complex.I • b i) (Iadd_basis_ne_zero b hii))
-      = Projectivization.mk ℂ (b i₀ + Complex.I • b i) (Iadd_basis_ne_zero b hii)
-    ∨ diagReducedMap hf b i₀
-        (Projectivization.mk ℂ (b i₀ + Complex.I • b i) (Iadd_basis_ne_zero b hii))
-      = Projectivization.mk ℂ (b i₀ - Complex.I • b i) (subI_basis_ne_zero b hii) := by
-  have hg : TransProbPreserving (diagReducedMap hf b i₀) :=
-    diagReducedMap_transProbPreserving hf b i₀
-  have hfixb : ∀ k, diagReducedMap hf b i₀ (srcPoint b k) = srcPoint b k := fun k => by
-    rw [srcPoint_eq]; exact diagReducedMap_fixes_basis hf b i₀ k
-  set w : EuclideanSpace ℂ (Fin N) := b i₀ + Complex.I • b i with hw
-  have hwne : w ≠ 0 := Iadd_basis_ne_zero b hii
-  have hwnorm : ‖w‖ ^ 2 = 2 := Iadd_basis_norm_sq b hii
-  -- coordinates of `w`
-  have hw_i0 : b.repr w i₀ = 1 := by
-    rw [hw, b.repr_apply_apply, inner_add_right, inner_smul_right,
-        orthonormal_iff_ite.mp b.orthonormal i₀ i₀, ite_eq_left rfl,
-        orthonormal_iff_ite.mp b.orthonormal i₀ i, ite_eq_right hii, mul_zero, add_zero]
-  have hw_i : b.repr w i = Complex.I := by
-    rw [hw, b.repr_apply_apply, inner_add_right, inner_smul_right,
-        orthonormal_iff_ite.mp b.orthonormal i i₀, ite_eq_right (Ne.symm hii),
-        orthonormal_iff_ite.mp b.orthonormal i i, ite_eq_left rfl, mul_one, zero_add]
-  have hw_zero : ∀ k, k ≠ i₀ → k ≠ i → b.repr w k = 0 := by
-    intro k hk0 hki
-    rw [hw, b.repr_apply_apply, inner_add_right, inner_smul_right,
-        orthonormal_iff_ite.mp b.orthonormal k i₀, ite_eq_right hk0,
-        orthonormal_iff_ite.mp b.orthonormal k i, ite_eq_right hki, mul_zero, add_zero]
-  set φ := (diagReducedMap hf b i₀ (Projectivization.mk ℂ w hwne)).rep with hφ
-  have hφne : φ ≠ 0 := Projectivization.rep_ne_zero _
-  have hφpos : (0 : ℝ) < ‖φ‖ ^ 2 := pow_pos (norm_pos_iff.mpr hφne) 2
-  have hden : ‖φ‖ ^ 2 ≠ 0 := ne_of_gt hφpos
-  have hcm : ∀ k, ‖b.repr φ k‖ ^ 2 / ‖φ‖ ^ 2 = ‖b.repr w k‖ ^ 2 / ‖w‖ ^ 2 := by
-    intro k
-    have h := coord_modulus_of_fixes_basis hg b hfixb hwne k
-    rwa [← hφ] at h
-  -- support of `φ` is `{i₀, i}`
-  have hsupp : ∀ k, k ≠ i₀ → k ≠ i → b.repr φ k = 0 := by
-    intro k hk0 hki
-    have hm := hcm k
-    rw [hw_zero k hk0 hki, norm_zero, zero_pow (by norm_num), zero_div] at hm
-    have hz : ‖b.repr φ k‖ ^ 2 = 0 := by
-      rcases div_eq_zero_iff.mp hm with h | h
-      · exact h
-      · exact absurd h hden
-    rwa [pow_eq_zero_iff (by norm_num), norm_eq_zero] at hz
-  -- `d_{i₀} ≠ 0` and modulus equality
-  have ha : b.repr φ i₀ ≠ 0 := by
-    intro h0
-    have hm := hcm i₀
-    rw [h0, norm_zero, zero_pow (by norm_num), zero_div, hw_i0, norm_one, one_pow, hwnorm] at hm
-    norm_num at hm
-  have hmod : ‖b.repr φ i‖ = ‖b.repr φ i₀‖ := by
-    have hi := hcm i
-    have hi0 := hcm i₀
-    rw [hw_i, Complex.norm_I, one_pow, hwnorm] at hi
-    rw [hw_i0, norm_one, one_pow, hwnorm] at hi0
-    have hd := hi.trans hi0.symm
-    rw [div_eq_div_iff hden hden] at hd
-    have heq2 : ‖b.repr φ i‖ ^ 2 = ‖b.repr φ i₀‖ ^ 2 := mul_right_cancel₀ hden hd
-    rw [← Real.sqrt_sq (norm_nonneg (b.repr φ i)),
-        ← Real.sqrt_sq (norm_nonneg (b.repr φ i₀)), heq2]
-  -- the phase `ε := d_i / d_{i₀}` and `d_i = ε · d_{i₀}`
-  set ε : ℂ := b.repr φ i / b.repr φ i₀ with hε
-  have hεnorm : ‖ε‖ = 1 := by rw [hε, norm_div, hmod, div_self (norm_ne_zero_iff.mpr ha)]
-  have hdi : b.repr φ i = ε * b.repr φ i₀ := by rw [hε, div_mul_cancel₀ _ ha]
-  -- the anchored real relation forces `Re ε = 0`
-  have hrel := diagReducedMap_two_level_relphase hf b i₀ hii hwne
-  rw [← hφ, hw_i0, hw_i, hwnorm, map_one, one_mul, Complex.I_re, zero_div] at hrel
-  have hRe : ((starRingEnd ℂ) (b.repr φ i₀) * b.repr φ i).re = 0 := by
-    rcases div_eq_zero_iff.mp hrel with h | h
-    · exact h
-    · exact absurd h hden
-  have hεre : ε.re = 0 := by
-    rw [hdi] at hRe
-    have hr : (starRingEnd ℂ) (b.repr φ i₀) * (ε * b.repr φ i₀)
-        = ε * ((‖b.repr φ i₀‖ ^ 2 : ℝ) : ℂ) := by
-      rw [show (starRingEnd ℂ) (b.repr φ i₀) * (ε * b.repr φ i₀)
-            = ε * ((starRingEnd ℂ) (b.repr φ i₀) * b.repr φ i₀) from by
-              ring,
-          RCLike.conj_mul]
-      norm_cast
-    rw [hr, Complex.re_mul_ofReal] at hRe
-    have hpos : (0 : ℝ) < ‖b.repr φ i₀‖ ^ 2 := pow_pos (norm_pos_iff.mpr ha) 2
-    exact (mul_eq_zero.mp hRe).resolve_right (ne_of_gt hpos)
-  -- the reconstruction of `mk w`'s image and the ± dichotomy
-  have hgw : diagReducedMap hf b i₀ (Projectivization.mk ℂ w hwne)
-      = Projectivization.mk ℂ φ hφne := (Projectivization.mk_rep _).symm
-  have hpair : φ = b.repr φ i₀ • b i₀ + b.repr φ i • b i :=
-    repr_eq_pair_of_support b φ hii hsupp
-  rcases unit_re_zero_eq_I_or_negI hεnorm hεre with hI | hnI
-  · left
-    have hval : b.repr φ i₀ • w = φ := by
-      conv_rhs => rw [hpair, hdi, hI]
-      rw [hw]; module
-    rw [hgw]
-    exact (Projectivization.mk_eq_mk_iff' ℂ φ w hφne hwne).mpr ⟨b.repr φ i₀, hval⟩
-  · right
-    have hval : b.repr φ i₀ • (b i₀ - Complex.I • b i) = φ := by
-      conv_rhs => rw [hpair, hdi, hnI]
-      module
-    rw [hgw]
-    exact (Projectivization.mk_eq_mk_iff' ℂ φ (b i₀ - Complex.I • b i) hφne
-      (subI_basis_ne_zero b hii)).mpr ⟨b.repr φ i₀, hval⟩
-
 /-! ### The reduced-map dichotomy (conditional on the global complex sign) -/
 
 /-- The diagonally reduced map fixes **every** real two-level ray `mk (b i + b j)`,
@@ -707,7 +584,16 @@ theorem diagReducedMap_relphase_all
     (fun k => by rw [srcPoint_eq]; exact diagReducedMap_fixes_basis hf b i₀ k)
     hij (diagReducedMap_fixes_real_all hf b i₀ i j hij) hψ
 
-/-- Every two-coordinate complex probe is either fixed or coordinate-conjugated. -/
+/-! ### The complex probe: the branch-distinguishing local dichotomy -/
+
+/-- Every two-coordinate complex probe is either fixed or coordinate-conjugated.
+
+Proof. Stage-1 moduli restrict the image `φ` to support `{i, j}` with equal
+coordinate moduli. The real relation (`diagReducedMap_relphase_all`) at the source
+coordinates `c_i = 1`, `c_j = I` gives `Re(conj d_i · d_j) = 0`, so the ratio
+`ε := d_j / d_i` has zero real part and unit modulus, hence `ε = ± I`
+(`unit_re_zero_eq_I_or_negI`). The two signs are the two branches. No ℂ-linearity
+is assumed. -/
 theorem diagReducedMap_complex_probe_general
     (hf : TransProbPreserving f)
     (b : OrthonormalBasis (Fin N) ℂ (EuclideanSpace ℂ (Fin N))) (i₀ : Fin N)
@@ -806,6 +692,25 @@ theorem diagReducedMap_complex_probe_general
     rw [hgw]
     exact (Projectivization.mk_eq_mk_iff' ℂ φ (b i - Complex.I • b j) hφne
       (subI_basis_ne_zero b hij)).mpr ⟨b.repr φ i, hval⟩
+
+/-- **HEADLINE (the complex probe).** For `i ≠ i₀` the diagonally reduced map sends
+the complex probe ray `mk (b i₀ + I • b i)` to *either* itself (**plus** branch)
+*or* `mk (b i₀ - I • b i)` (**minus** branch).
+
+Unlike the real probes of pieces 1–2, the complex probe ray is *not* invariant
+under coordinatewise conjugation (`conjVec (b i₀ + I • b i) = b i₀ - I • b i`), so
+it **distinguishes** the unitary branch (`+`) from the antiunitary branch (`-`). -/
+theorem diagReducedMap_complex_probe
+    (hf : TransProbPreserving f)
+    (b : OrthonormalBasis (Fin N) ℂ (EuclideanSpace ℂ (Fin N)))
+    {i₀ i : Fin N} (hii : i₀ ≠ i) :
+    diagReducedMap hf b i₀
+        (Projectivization.mk ℂ (b i₀ + Complex.I • b i) (Iadd_basis_ne_zero b hii))
+      = Projectivization.mk ℂ (b i₀ + Complex.I • b i) (Iadd_basis_ne_zero b hii)
+    ∨ diagReducedMap hf b i₀
+        (Projectivization.mk ℂ (b i₀ + Complex.I • b i) (Iadd_basis_ne_zero b hii))
+      = Projectivization.mk ℂ (b i₀ - Complex.I • b i) (subI_basis_ne_zero b hii) :=
+  diagReducedMap_complex_probe_general hf b i₀ hii
 
 /-- Gram datum for a fixed complex ray. -/
 theorem diagReducedMap_gram_of_fixed

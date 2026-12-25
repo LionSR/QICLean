@@ -535,7 +535,7 @@ theorem IsConversion.block_trans [∀ s, Nonempty (X s)] (hB : Γ.Blocking Γ' f
   refine ⟨_, (hΦ.block hB).comp hΨ, ?_⟩
   simp
 
-private theorem card_blockPreimage_divNat {M k : ℕ} [NeZero M] [NeZero k] (s' : Fin M) :
+private theorem card_blockPreimage_divNat {M k : ℕ} [NeZero k] (s' : Fin M) :
     (blockPreimage (Fin.divNat (m := M) (n := k)) {s'}).card = k := by
   have hk : 0 < k := NeZero.pos k
   let g : Fin k → Fin (M * k) := fun j ↦

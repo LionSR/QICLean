@@ -298,7 +298,7 @@ private theorem projectiveEDist_nonnegOrthant3_eq_log_two {c : ℝ} (hc : 0 ≤ 
 /-- A nonzero point of a closed salient cone at finite Hilbert distance from an interior point is an
 interior point. -/
 private theorem mem_interior_of_projectiveEDist_ne_top
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {C : ProperCone ℝ E} (hC : (C : ConvexCone ℝ E).Salient) {x y : E} (hy : y ∈ C)
     (hx₀ : x ≠ 0) (hy₀ : y ≠ 0) (h : C.projectiveEDist x y ≠ ⊤)
     (hx : x ∈ interior (C : Set E)) : y ∈ interior (C : Set E) := by

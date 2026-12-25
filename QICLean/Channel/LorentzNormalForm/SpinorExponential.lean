@@ -50,7 +50,7 @@ namespace Wolf
 exponential series of `a` sums to `E` and the odd subseries to `O`, then
 `exp a = E + O`. -/
 theorem exp_eq_add_of_even_odd {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸]
-    [CompleteSpace 𝔸] (a E O : 𝔸)
+    (a E O : 𝔸)
     (hE : HasSum (fun n ↦ NormedSpace.expSeries ℝ 𝔸 (2 * n) (fun _ ↦ a)) E)
     (hO : HasSum (fun n ↦ NormedSpace.expSeries ℝ 𝔸 (2 * n + 1) (fun _ ↦ a)) O) :
     NormedSpace.exp a = E + O := by
@@ -210,7 +210,7 @@ theorem rotationGenerator_cube (n : Fin 3 → ℝ) (hn : ∑ k, n k ^ 2 = 1) :
 /-- Exponential closed form for a scalar multiple of an element whose square is
 `ε • 1`. -/
 theorem exp_smul_eq_of_sq_smul {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸]
-    [CompleteSpace 𝔸] (q : 𝔸) (ε t c s : ℝ) (hq : q ^ 2 = ε • 1)
+    (q : 𝔸) (ε t c s : ℝ) (hq : q ^ 2 = ε • 1)
     (hc : HasSum (fun n ↦ ε ^ n * t ^ (2 * n) / (2 * n)!) c)
     (hs : HasSum (fun n ↦ ε ^ n * t ^ (2 * n + 1) / (2 * n + 1)!) s) :
     NormedSpace.exp (t • q) = c • 1 + s • q := by
@@ -244,7 +244,7 @@ theorem exp_smul_eq_of_sq_smul {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra �
 /-- Exponential closed form for a scalar multiple of an element satisfying
 `q³ = ε • q`. -/
 theorem exp_smul_eq_of_cubic_smul {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸]
-    [CompleteSpace 𝔸] (q : 𝔸) (ε t c₂ s : ℝ) (hq : q ^ 3 = ε • q)
+    (q : 𝔸) (ε t c₂ s : ℝ) (hq : q ^ 3 = ε • q)
     (hc : HasSum (fun n ↦ ε ^ n * t ^ (2 * (n + 1)) / (2 * (n + 1))!) c₂)
     (hs : HasSum (fun n ↦ ε ^ n * t ^ (2 * n + 1) / (2 * n + 1)!) s) :
     NormedSpace.exp (t • q) = 1 + c₂ • q ^ 2 + s • q := by

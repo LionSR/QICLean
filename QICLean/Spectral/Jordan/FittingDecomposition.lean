@@ -144,7 +144,7 @@ theorem fittingDecomposition
 theorem nilpotent_pow_eq_zero_on_maxGenEigenspace_zero
     {K : Type*} {V : Type*}
     [Field K] [AddCommGroup V] [Module K V]
-    [IsAlgClosed K] [FiniteDimensional K V]
+    [FiniteDimensional K V]
     (f : End K V) :
     (f.restrict (mapsTo_maxGenEigenspace_self f 0)) ^
       (finrank K ↥(f.maxGenEigenspace 0)) = 0 :=
@@ -211,7 +211,7 @@ theorem range_pow_antitone
 theorem range_pow_eq_of_nilpIndex_le
     {K : Type*} {V : Type*}
     [Field K] [AddCommGroup V] [Module K V]
-    [IsAlgClosed K] [FiniteDimensional K V]
+    [FiniteDimensional K V]
     (f : End K V) {k : ℕ} (hk : nilpIndex f ≤ k) :
     LinearMap.range (f ^ k) = LinearMap.range (f ^ nilpIndex f) := by
   apply Submodule.eq_of_le_of_finrank_eq
@@ -225,7 +225,7 @@ theorem range_pow_eq_of_nilpIndex_le
 theorem nilpIndex_pos_of_not_isUnit
     {K : Type*} {V : Type*}
     [Field K] [AddCommGroup V] [Module K V]
-    [IsAlgClosed K] [FiniteDimensional K V]
+    [FiniteDimensional K V]
     (f : End K V) (hf : ¬IsUnit f) :
     0 < nilpIndex f := by
   by_contra h
@@ -244,7 +244,7 @@ theorem nilpIndex_pos_of_not_isUnit
 theorem finrank_range_pow_nilpIndex_add
     {K : Type*} {V : Type*}
     [Field K] [AddCommGroup V] [Module K V]
-    [IsAlgClosed K] [FiniteDimensional K V]
+    [FiniteDimensional K V]
     (f : End K V) :
     finrank K ↥(LinearMap.range (f ^ nilpIndex f)) +
       finrank K ↥(f.maxGenEigenspace 0) = finrank K V := by
@@ -259,7 +259,7 @@ to show the kernel sequence stabilizes by dimension `s = dim(V₀)`. -/
 theorem nilpIndex_le_finrank_maxGenEigenspace_zero
     {K : Type*} {V : Type*}
     [Field K] [AddCommGroup V] [Module K V]
-    [IsAlgClosed K] [FiniteDimensional K V]
+    [FiniteDimensional K V]
     (f : End K V) :
     nilpIndex f ≤ finrank K ↥(f.maxGenEigenspace 0) := by
   set s := finrank K ↥(f.maxGenEigenspace 0)
