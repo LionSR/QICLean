@@ -50,11 +50,22 @@ This is the low-defect construction in
 \cite[Section~8, \textup{(comparator:defect-mass)}]{OpenAI2026AreaLaw}.
 \end{definition}
 
+\begin{definition}[Vectors in the auxiliary label sectors]
+\label{def:replica_label_sector}
+\lean{Matrix.IsReplicaLabelSector}
+\leanok
+\uses{def:replica_joint_copy_action}
+A vector $u$ has simultaneous copy symmetry and both original auxiliary
+labels when it is fixed by $U^A_\sigma\otimes(U^C_\sigma\otimes U^R_\sigma)$
+for every $\sigma\in S_k$, by $I_A\otimes(E_C\otimes I_R)$, and by
+$I_A\otimes(I_C\otimes E_R)$.
+\end{definition}
+
 \begin{theorem}[Orthogonality and retained conditions]
 \label{thm:replica_low_defect_projection_conditions}
 \lean{Matrix.isStarProjection_replicaLowDefectProjection,Matrix.replicaLowDefectProjection_fixed_conditions}
 \leanok
-\uses{def:replica_low_defect_projection}
+\uses{def:replica_low_defect_projection,def:replica_label_sector}
 If $\|\Omega\|=1$, then $P$ is an orthogonal projection.
 Every vector $u$ satisfying $Pu=u$ lies in the range of $Q$, has both
 original auxiliary labels, and is fixed by every simultaneous copy
@@ -75,7 +86,7 @@ each of the two original auxiliary label sectors.
 \label{thm:replica_low_defect_projection_on_sector}
 \lean{Matrix.replicaLowDefectProjection_mulVec_of_sector}
 \leanok
-\uses{def:replica_low_defect_projection}
+\uses{def:replica_low_defect_projection,def:replica_label_sector}
 For arbitrary $\Omega$, if $u$ has both original auxiliary labels and
 simultaneous copy symmetry, then $Pu=Qu$.
 \end{theorem}
@@ -89,6 +100,7 @@ Apply the factors of $P$ in their defining order.
 \label{thm:replica_low_defect_projection_gap_mass}
 \lean{Matrix.replicaLowDefectProjection_gap_mass_ge}
 \leanok
+\uses{def:replica_low_defect_projection,def:replica_label_sector}
 Suppose $\|\Omega\|=1$, $g>0$, $k>0$, $\tau>0$, and
 \begin{align}
  H-E_0I\ge g(I-|\Omega\rangle\langle\Omega|).
@@ -115,6 +127,7 @@ physical gap.
 \label{thm:replica_low_defect_compression_from_components}
 \lean{Matrix.replicaLowDefectProjection_compression_le_of_component_bounds}
 \leanok
+\uses{def:replica_low_defect_projection,def:replica_label_sector}
 Let $\|\Omega\|=1$, $0\le\tau\le\tfrac12$, $c\ge0$, and $H\ge0$.
 For $B\subseteq\{0,\ldots,k-1\}$, let $R_B$ be the physical projection
 onto precisely the copies in $B$ being orthogonal to $\Omega$.

@@ -13,6 +13,7 @@ public import QICLean.ManyBody.Sites.GraphBall
 import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Analysis.Exponential.CommutingTransportTrace
 import QICLean.Analysis.Exponential.ProjectionCompression
+import QICLean.Analysis.Norm.MatrixL2Contraction
 import QICLean.ManyBody.ChargeTransport.Fluctuations
 import QICLean.ManyBody.ChargeTransport.Index
 import QICLean.ManyBody.Dynamics.RapidDecay
@@ -115,7 +116,7 @@ theorem exists_int_norm_trace_transportedCharge_sub_le (hq : IsOnSiteCharge q)
         _ = Wᴴ * P * A * (1 - P) * B * (P * W) := by rw [h1, h2, hWP]
         _ = _ := by simp only [Matrix.mul_assoc]
     rw [h3]
-    exact (norm_compression_le hW _).trans (hclus A hA B hB)
+    exact (l2_opNorm_isometricCompression_le _ hW _).trans (hclus A hA B hB)
   rw [hQ] at hT hc hK
   rw [← hWP] at hinv hK
   have hmain := exists_int_norm_trace_transport_sub_le (𝓐 := supportedOperators X S₁)
@@ -142,7 +143,7 @@ end OneSystem
 /-- The part of a Hermitian operator `Q` which is resolved by its commutator with `H` carries all of
 the commutator of `Q` with a spectral patch, so an approximation `K₁ + K₂` of this part does so up
 to an error. Bachmann, Bols, De Roeck and Fraas, arXiv:2001.06458, eq. `QbarP`. -/
-private theorem norm_commutator_sub_le_of_isSpectralPatch {n : Type*} [Fintype n] [DecidableEq n]
+theorem norm_commutator_sub_le_of_isSpectralPatch {n : Type*} [Fintype n] [DecidableEq n]
     {δ : ℝ} (hδ : 0 < δ) {H P Q K₁ K₂ : Matrix n n ℂ} (hH : H.IsHermitian)
     (hP : IsSpectralPatch H P δ) {ε : ℝ}
     (h : ‖spectralFlowGenerator 1 δ H (-Complex.I • (H * Q - Q * H)) - (K₁ + K₂)‖ ≤ ε) :
@@ -409,10 +410,7 @@ theorem exists_hasRapidDecay_trace_transportedCharge {w γ : ℝ} (hγ0 : 0 < γ
   have hrest : 0 ≤ A * (N ℓ * (N ℓ * (N ℓ * F ℓ))) := by positivity
   beta_reduce
   rcases Nat.lt_or_ge ℓ 8 with hℓ | hℓ
-  · have hreal : star (P * Tm).trace = (P * Tm).trace := by
-      rw [← trace_conjTranspose, conjTranspose_mul, hTm.eq,
-        show Pᴴ = P from hP.isStarProjection.isSelfAdjoint, trace_mul_comm]
-    obtain ⟨x, hx⟩ := Complex.conj_eq_iff_real.mp hreal
+  · obtain ⟨x, hx⟩ := exists_real_trace_mul hP.isStarProjection hTm
     refine ⟨round x, ?_⟩
     rw [hx, ← Complex.ofReal_intCast, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
       ite_eq_left hℓ]

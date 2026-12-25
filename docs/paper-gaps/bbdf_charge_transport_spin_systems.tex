@@ -5,7 +5,7 @@
 \input{command}
 \title{Bachmann--Bols--De Roeck--Fraas: Spin Systems and Lattice Fermions}
 \author{}
-\date{2026-12-24}
+\date{2026-12-25}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -82,6 +82,78 @@ writes $Q$ as the sum of its parts in the strips $S_\pm$ and in the rest. For th
 part in a slightly larger strip, and the commutator of $Q_S$ with a term of the Hamiltonian away from
 the boundary of $S$ vanishes as before. The definition of the on-site charge has to be replaced by
 (\ref{eq:bbdf_range_charge}) in all theorems of the chapter to remove this restriction.
+
+\section{Applications of the rational index}
+The applications in arXiv:2001.06458 are proved for tori $\mathbb Z_L^d$ with equal side lengths.
+
+\paragraph{Additivity.}
+Proposition \texttt{Prop:Additivity} is
+\leanid{ManyBody.exists_hasRapidDecay_isTorusTransport_mul} in
+\doclink{QICLean/ManyBody/ChargeTransport/Additivity}. The transported charge of $U_1U_2$ is
+$U_2^\dagger T_{1,-}U_2+T_{2,-}$ up to a rapidly decaying error. The source works with supports up to
+such errors; the formal statement has strictly supported operators, in strips of half width $L/16$
+for the factors and $L/8$ for the product.
+
+\paragraph{The fractional Lieb--Schultz--Mattis theorem.}
+Corollary \texttt{cor:LSM} concerns a product $\mathbb T\,\square\,\Lambda'$ of a circle with an
+arbitrary graph, and its consequence (\texttt{eq: lsm physical}) concerns $L_1\times L_2$ tori. The
+theorems \leanid{ManyBody.exists_hasRapidDecay_trace_sliceCharge} and
+\leanid{ManyBody.exists_int_mul_density_eq} in
+\doclink{QICLean/ManyBody/ChargeTransport/LiebSchultzMattis} treat $\Lambda'=\mathbb Z_L^{d-1}$ and
+$L_1=L_2$. The index theorem \leanid{ManyBody.exists_hasRapidDecay_trace_transportedCharge} holds for
+all graphs, so the restriction is removed by proving the statements on strips and slices for the
+product graph $\mathbb T\,\square\,\Lambda'$ instead of the torus.
+
+\paragraph{The Hall conductance.}
+The source states that the index of the unitary operator threading a flux through the torus is the
+number of flux quanta times the Hall conductance, and refers to arXiv:1810.07351 for the proof in
+the case of a unique ground state. The theorem
+\leanid{ManyBody.exists_hasRapidDecay_mul_hallConductance} in
+\doclink{QICLean/ManyBody/ChargeTransport/Hall} proves for a low-energy patch $P$ of rank $p$ that
+\begin{align}
+    2\pi p\,\sigma & \in\mathbb Z+O(L^{-\infty}), &
+    \sigma & =\frac ip\operatorname{Tr}\bigl(P[K^{(1)},K^{(2)}]\bigr) .
+    \label{eq:bbdf_hall}
+\end{align}
+The threading operator is $e^{-2\pi i(Q-K)}$ at one boundary, as in arXiv:1810.07351, and not the
+parallel transport $F(\Phi,\Phi')$ along a family $H_\Phi$.
+
+\section{The Avron--Dana--Zak relation}
+Theorem \texttt{thm:Covariant Index} of arXiv:2001.06458 is not proved. It concerns a $C^1$ family of
+Hamiltonians with $H_{\Phi+2\pi}=H_\Phi$ and $\Theta^\dagger H_\Phi\Theta=H_{\Phi+\phi}$, where
+$\Theta$ is the translation and $\phi=2\pi m/n$ with coprime $m$ and $n$. For the parallel transport
+$F=F(n\phi,0)$ it asserts
+\begin{align}
+    \frac pn\bigl(\operatorname{Ind}_P(\Theta^n)+\operatorname{Ind}_P(F)\bigr)
+    & \in\mathbb Z+O(L^{-\infty}) .
+    \label{eq:bbdf_adz}
+\end{align}
+
+\paragraph{The choice of the integer constant.}
+The conditions which determine $T_-$, namely the splitting
+$U^\dagger QU-Q\approx T_-+T_+$, the normalization $e^{2\pi i(Q+T_\pm)}\approx1$ and the bound
+$\|T_\pm\|\le C|\Lambda|$, still hold when $T_\pm$ is replaced by $T_\pm\pm1$. So the index is
+determined only up to an integer. This does not affect the index theorem or additivity, but it
+changes the left side of (\ref{eq:bbdf_adz}) by a multiple of $p/n$, which need not be an integer.
+The relation (\ref{eq:bbdf_adz}) therefore holds for compatible choices only: with
+$U=\Theta F(\phi,0)$ and $U^n=\Theta^nF$, the operators $T_-$ of $\Theta^n$ and of $F$ have to compose
+to the operator which is obtained from $T_-$ of $U$ by applying the additivity $n-1$ times. The
+natural choices are $-Q_{[0]}-\dots-Q_{[n-1]}$ for $\Theta^n$ and, for $F$, the charge
+$F_-^\dagger QF_--Q$ transported by the part $F_-$ of the evolution near the first boundary. A formal
+statement has to fix these choices.
+
+\paragraph{What is missing.}
+\begin{enumerate}
+    \item The parallel transport is the flow of the quasi-adiabatic generators
+        $A_\Phi=\int W(t)e^{itH_\Phi}\dot H_\Phi e^{-itH_\Phi}\,dt$, which depend on $\Phi$. Its locality
+        and the splitting of the charge it transports need the results of the section on unitary
+        operators connected to the identity for a time-dependent generator (\ref{eq:bbdf_flow}).
+    \item The covariance $F(\Phi,\Phi')\Theta=\Theta F(\Phi+\phi,\Phi'+\phi)$ follows from the
+        uniqueness of the solution of a linear differential equation.
+    \item Given these, (\ref{eq:bbdf_adz}) with the choices above follows from additivity and the index
+        theorem for $U$. The strips widen in every composition, so the additivity theorem has to be
+        stated for strips whose half width is an arbitrary fraction of $L$.
+\end{enumerate}
 
 \bibliographystyle{plain}
 \bibliography{references}
