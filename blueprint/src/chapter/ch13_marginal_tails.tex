@@ -759,8 +759,9 @@ depend on the common values there.
 \begin{proof}\leanok
     Unitary conjugation preserves feasibility, so Lemma~\ref{lem:filter_stationarity}
     gives commutation. In a common eigenbasis the eigenvalues of $K$ are
-    $x^{a/2}$ with $x\ge f$, $\sum x=1$, by comparing $\Tr K^{2/a}$ in the two
-    bases, and diagonal variations in that basis are feasible.
+    $x^{a/2}$ with $x\ge f$, $\sum x=1$: comparing the traces of functions of $K$
+    in the two bases, the indicator of an eigenvalue shows that it is some
+    $y_j^{a/2}$, and the power $2/a$ gives $\sum x=\sum y$. Moreover diagonal variations in that basis are feasible.
     Lemma~\ref{lem:filter_clipping} applies with $\sum q=\lVert\psi\rVert^2>0$.
 \end{proof}
 
