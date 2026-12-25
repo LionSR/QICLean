@@ -83,10 +83,11 @@ possible. It decays rapidly if `f` and `Δ` do. If `f` decays like a stretched e
 exponent `α`, and `Δ` with an exponent `β < α`, then `ε` decays like a stretched exponential with
 the exponent `β`. None of `J₀`, `c₁` and `ε` depends on the system.
 
-For the nearest-neighbour graph of the torus `(ℤ / L)^D` one takes `kg = D - 1` and `M = ⌊L / 2⌋`:
+For the nearest-neighbour graph of the torus `(ℤ / L)^D` one takes `kg = D - 1` and `M = ⌊L / 4⌋`:
 the spheres of radius `d` have at most `Kg (d + 1)^{D - 1}` sites and the volume is
 `L^D ≤ Kg (M + 1)^D`, with a constant `Kg` that depends on `D` only. The condition on `f` is then
-`q > 3 D + m + 1` for the dimension `D`.
+`q > 3 D + m + 1` for the dimension `D`. Any fixed fraction of `L` can be the scale `M`. The
+topological order involves balls of radius up to `2 M`, and `M = ⌊L / 4⌋` keeps this at most `L / 2`.
 
 This is Michalakis and Zwolak, arXiv:1109.1588, Theorem `thm:main_result`, with an explicit power in
 place of rapid decay. The remark of the source on power laws asserts a smaller power without a
