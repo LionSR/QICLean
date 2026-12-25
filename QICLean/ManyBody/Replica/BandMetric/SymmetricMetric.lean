@@ -13,6 +13,7 @@ import Aesop.Main
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 import QICLean.Representation.TensorPower.SchurLabelCommutation
+import QICLean.ManyBody.Replica.Metric.LaminarBandMetrics
 
 /-!
 # Band metrics on the symmetric subspace
@@ -317,17 +318,6 @@ section NestedPartitions
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {n : V → ℕ}
 
-private theorem product_mul_projection_congr {ι : Type*} [Fintype ι]
-    {A A' B B' E : Matrix ι ι ℂ} (hA : A * E = A' * E)
-    (hB : B * E = B' * E) (hB' : Commute E B') :
-    (A * B) * E = (A' * B') * E := by
-  calc
-    (A * B) * E = A * (B * E) := mul_assoc _ _ _
-    _ = A * (B' * E) := by rw [hB]
-    _ = (A * E) * B' := by rw [← hB'.eq, mul_assoc]
-    _ = (A' * E) * B' := by rw [hA]
-    _ = (A' * B') * E := by rw [mul_assoc, hB'.eq, mul_assoc]
-
 variable [∀ v, NeZero (n v)] {t : ℝ}
 
 private theorem commute_labelObservable_bandMetric (ht : 0 ≤ t) (k : ℕ)
@@ -387,25 +377,9 @@ theorem bandMetric_commute_on_symmetric_of_nested (ht : 0 ≤ t) (k : ℕ)
     exact ((hP.mul_left hF).mul_left hY).pow_left 2
   have heq : bandMetric n t k π * symProj (copyPerm (∀ v, Fin (n v)) k) =
       bandMetric n t k πm * symProj (copyPerm (∀ v, Fin (n v)) k) := by
-    have hi := labelObservable_subsystemPerm_mul_symProj_compl (fun v => Fin (n v)) k π.F
-      (fun l => (replicaLabelWeight (fun v => Fin (n v)) t l)⁻¹)
-    have hroot : leafRoot n t k π.P π.Y π.F * symProj (copyPerm (∀ v, Fin (n v)) k) =
-        leafRoot n t k π.P π.Y π.Fᶜ * symProj (copyPerm (∀ v, Fin (n v)) k) := by
-      unfold leafRoot
-      simp only [replicaMetric_inv_eq ht]
-      exact product_mul_projection_congr
-        (product_mul_projection_congr rfl hi
-          (commute_labelObservable_symProj (fun v => Fin (n v)) k _ _).symm)
-        rfl (commute_labelObservable_symProj (fun v => Fin (n v)) k _ _).symm
-    have hc : Commute (symProj (copyPerm (∀ v, Fin (n v)) k))
-        (leafRoot n t k π.P π.Y π.Fᶜ) := by
-      unfold leafRoot
-      simp only [replicaMetric_inv_eq ht]
-      exact (((commute_labelObservable_symProj (fun v => Fin (n v)) k _ _).symm).mul_right
-        (commute_labelObservable_symProj (fun v => Fin (n v)) k _ _).symm).mul_right
-        (commute_labelObservable_symProj (fun v => Fin (n v)) k _ _).symm
-    simpa only [bandMetric, leafMetric, πm, pow_two] using
-      product_mul_projection_congr hroot hroot hc
+    obtain ⟨-, hD, hA⟩ := replicaMetric_factors_symProj (fun v => Fin (n v)) ht k π.P π.Y
+    rw [← hD.eq, ← hFc, compl_compl] at hA
+    exact hA
   intro w hw
   have hwE := symProj_mulVec_of_mem (copyPerm (∀ v, Fin (n v)) k) hw
   have hc := commute_symProj_bandMetric (n := n) t k π'
@@ -413,13 +387,8 @@ theorem bandMetric_commute_on_symmetric_of_nested (ht : 0 ≤ t) (k : ℕ)
       symProj (copyPerm (∀ v, Fin (n v)) k) =
       (bandMetric n t k π' * bandMetric n t k π) *
         symProj (copyPerm (∀ v, Fin (n v)) k) := by
-    calc
-      _ = (bandMetric n t k πm * bandMetric n t k π') *
-          symProj (copyPerm (∀ v, Fin (n v)) k) :=
-        product_mul_projection_congr heq rfl hc
-      _ = (bandMetric n t k π' * bandMetric n t k πm) *
-          symProj (copyPerm (∀ v, Fin (n v)) k) := by rw [hcomm.eq]
-      _ = _ := by rw [mul_assoc, ← heq, mul_assoc]
+    rw [mul_assoc, ← hc.eq, ← mul_assoc, heq, mul_assoc, hc.eq, ← mul_assoc, hcomm.eq,
+      mul_assoc, ← heq, mul_assoc]
   have hv := congrArg (fun M => M *ᵥ w) hright
   simpa only [← Matrix.mulVec_mulVec, hwE] using hv
 
