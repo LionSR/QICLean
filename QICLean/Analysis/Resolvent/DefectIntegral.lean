@@ -26,9 +26,10 @@ write `pₖ = |(U_A* a₀)ₖ|²` and `qⱼ = |(U_B* b₀)ⱼ|²`.  Then
 
 ## Main results
 
-* `Matrix.ResolventCompression.defect_le_inv` and
-  `Matrix.ResolventCompression.defect_le_div_sq` — the tail bounds.
-* `Matrix.ResolventCompression.integral_defect` — the logarithmic resolvent formula.
+* `Matrix.ResolventCompression.defect_le_invQuadA` and
+  `Matrix.ResolventCompression.defect_le_quadB_div_sq` — the tail bounds.
+* `Matrix.ResolventCompression.integrableOn_defect_and_integral` — the logarithmic resolvent
+  formula.
 
 ## References
 

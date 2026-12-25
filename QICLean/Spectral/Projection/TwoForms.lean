@@ -259,46 +259,6 @@ theorem PosSemidef.supportWhitening_mul_supportWhiteningInv {H : Matrix ι ι �
     Matrix.add_mul, Matrix.mul_add, Matrix.mul_add,
     hH.supportInvSqrt_mul_cfc_sqrt, h1, h2, h3, add_zero, zero_add, add_sub_cancel]
 
-/-- Left inverse identity `supportWhiteningInv * supportWhitening = 1`. -/
-theorem PosSemidef.supportWhiteningInv_mul_supportWhitening {H : Matrix ι ι ℂ}
-    (hH : H.PosSemidef) :
-    hH.supportWhiteningInv * hH.supportWhitening = 1 := by
-  have h := congrArg Matrix.conjTranspose hH.supportWhitening_mul_supportWhiteningInv
-  simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_one,
-    hH.supportWhitening_isHermitian.eq, hH.supportWhiteningInv_isHermitian.eq] using h
-
-/-- The support whitening operator is always positive definite (even when `H` is singular or
-zero). -/
-theorem PosSemidef.supportWhitening_posDef {H : Matrix ι ι ℂ} (hH : H.PosSemidef) :
-    hH.supportWhitening.PosDef := by
-  have hcompHerm : (1 - hH.supportProj).IsHermitian :=
-    Matrix.isHermitian_one.sub hH.supportProj_isHermitian
-  have hcompPSD : (1 - hH.supportProj).PosSemidef := by
-    refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg hcompHerm fun x ↦ ?_
-    calc
-      0 ≤ star ((1 - hH.supportProj) *ᵥ x) ⬝ᵥ ((1 - hH.supportProj) *ᵥ x) :=
-        dotProduct_star_self_nonneg _
-      _ = star x ⬝ᵥ ((1 - hH.supportProj) * (1 - hH.supportProj)) *ᵥ x := by
-        rw [← Matrix.mulVec_mulVec, hcompHerm.star_mulVec_dotProduct]
-      _ = star x ⬝ᵥ (1 - hH.supportProj) *ᵥ x := by
-        have hidem : (1 - hH.supportProj) * (1 - hH.supportProj) = 1 - hH.supportProj :=
-          hH.isHermitian.one_sub_supportProj_idem
-        rw [hidem]
-  have hPSD : hH.supportWhitening.PosSemidef := hH.supportInvSqrt_posSemidef.add hcompPSD
-  refine Matrix.PosDef.of_dotProduct_mulVec_pos hH.supportWhitening_isHermitian fun x hx ↦ ?_
-  have hnonneg : 0 ≤ star x ⬝ᵥ hH.supportWhitening *ᵥ x := hPSD.dotProduct_mulVec_nonneg x
-  refine lt_of_le_of_ne hnonneg ?_
-  intro hzero
-  have hmul : hH.supportWhitening *ᵥ x = 0 := hPSD.dotProduct_mulVec_zero_iff.mp hzero.symm
-  have hx0 : x = 0 := by
-    calc
-      x = (1 : Matrix ι ι ℂ) *ᵥ x := (Matrix.one_mulVec x).symm
-      _ = (hH.supportWhiteningInv * hH.supportWhitening) *ᵥ x := by
-        rw [hH.supportWhiteningInv_mul_supportWhitening]
-      _ = hH.supportWhiteningInv *ᵥ (hH.supportWhitening *ᵥ x) := (Matrix.mulVec_mulVec ..).symm
-      _ = 0 := by rw [hmul, Matrix.mulVec_zero]
-  exact hx hx0
-
 /-- Sandwiching `H` by its support whitening operator produces its support projection:
 `N * H * N = Q`. -/
 theorem PosSemidef.supportWhitening_mul_self_mul_supportWhitening {H : Matrix ι ι ℂ}

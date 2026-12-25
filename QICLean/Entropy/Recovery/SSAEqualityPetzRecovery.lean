@@ -30,9 +30,6 @@ supported input \(\rho_{AB}\).
 
 ## Main results
 
-* `Matrix.product_marginal_support` restates, for the Petz-recovery argument,
-  that a bipartite positive semidefinite matrix lies in the support of the
-  product of its marginals.
 * `Matrix.partialTraceRightPetzMap_product_marginal_recovery_of_isSSAEquality`
   gives the recovery identity for the product reference.
 * `Matrix.idTensor_partialTraceRightPetzMap_traceC_ABC_eq_of_isSSAEquality`

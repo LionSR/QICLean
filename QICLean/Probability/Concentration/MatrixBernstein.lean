@@ -85,8 +85,7 @@ and `d` the dimension.
 
 Derived directly from the unrestricted one-sided theorem
 `integral_re_trace_exp_smul_sum_le_of_le_smul_one` in
-`QICLean.Probability.Concentration.MatrixBernsteinOneSided` (resolving the former two-sided
-scope restriction recorded in `docs/paper-gaps/tropp12_bounded_summands_scope.tex`). -/
+`QICLean.Probability.Concentration.MatrixBernsteinOneSided`. -/
 theorem integral_re_trace_exp_smul_sum_le [IsProbabilityMeasure μ] {ι : Type*} [Fintype ι]
     {Y : ι → Ω → Matrix n n ℂ} (hind : iIndepFun Y μ) (hYm : ∀ k, Measurable (Y k))
     (hY : ∀ k, ∀ᵐ ω ∂μ, (Y k ω).IsHermitian) (hmean : ∀ k, ∫ ω, Y k ω ∂μ = 0) {R : ℝ}
@@ -110,8 +109,7 @@ at most `d exp (-(t²/2) / (σ² + Rt/3))`.
 
 Derived directly from the unrestricted one-sided theorem
 `measureReal_exists_le_mem_spectrum_sum_le_of_le_smul_one` in
-`QICLean.Probability.Concentration.MatrixBernsteinOneSided` (resolving the former two-sided
-scope restriction recorded in `docs/paper-gaps/tropp12_bounded_summands_scope.tex`). -/
+`QICLean.Probability.Concentration.MatrixBernsteinOneSided`. -/
 theorem measureReal_exists_le_mem_spectrum_sum_le [IsProbabilityMeasure μ] {ι : Type*}
     [Fintype ι] {Y : ι → Ω → Matrix n n ℂ} (hind : iIndepFun Y μ) (hYm : ∀ k, Measurable (Y k))
     (hY : ∀ k, ∀ᵐ ω ∂μ, (Y k ω).IsHermitian) (hmean : ∀ k, ∫ ω, Y k ω ∂μ = 0) {R : ℝ}

@@ -38,9 +38,8 @@ It also contains the following results.
 
 * `lipschitzOnWith_of_isLeast`, `lower_envelope_le_affine_of_hasDerivWithinAt`:
   Lipschitz continuity and affine growth bounds for attained lower envelopes.
-* `ManyBody.lipschitzOnWith_log_regularizedPatchMinimum_exp_neg`,
-  `ManyBody.absolutelyContinuousOnInterval_log_regularizedPatchMinimum_exp_neg`: regularity of
-  the original logarithmic patch minimum.
+* `ManyBody.lipschitzOnWith_log_regularizedPatchMinimum_exp_neg`: regularity of the original
+  logarithmic patch minimum.
 -/
 
 @[expose] public section
@@ -413,20 +412,6 @@ theorem lipschitzOnWith_log_regularizedPatchMinimum_exp_neg
           κ / 2 * (2 : ℝ) ^ (κ / 2) * Real.exp (κ * T / 2)
       rw [hd.deriv, Real.norm_eq_abs]
       exact hbound
-
-/-- The logarithm of the original patch minimum is absolutely continuous on
-every bounded nonnegative radius interval, including a singleton interval.
-Source: polynomial-PEPS manuscript, `03-patches.tex`, lines 433–451. -/
-theorem absolutelyContinuousOnInterval_log_regularizedPatchMinimum_exp_neg
-    (a : Fin m → ℝ) (ha : ∀ j, 0 ≤ a j)
-    (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    (hΩ : ‖Ω‖ = 1) (T : ℝ) (hT : 0 ≤ T) :
-    AbsolutelyContinuousOnInterval
-      (fun R : ℝ ↦ Real.log (regularizedPatchMinimum regions a (Real.exp (-R)) Ω))
-      0 T := by
-  have h := lipschitzOnWith_log_regularizedPatchMinimum_exp_neg regions a ha Ω hΩ T hT
-  rw [← uIcc_of_le hT] at h
-  exact h.absolutelyContinuousOnInterval
 
 end ManyBody
 

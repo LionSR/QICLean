@@ -38,9 +38,9 @@ Proof outline:
 * `skewSquare_input_eq_symBandMetric` — at a split leaf only the exceptional band fails to
   commute, and the other factors cancel in `O_{i,j}` (lines 732--735);
 * `splitEta_eq_splitBandEta` — `η_{i,j}` is the split entropy of the exceptional band;
-* `trace_state_skewSquare_le` — Lemma 6.4 at every split term--leaf pair, with one common
-  remainder (display `transport:symbol-cost`, lines 736--748);
-* `exists_trace_skewSquare_le_of_splitSkewBoundAt`, `exists_energy_le_of_splitSkewBoundAt` —
+* `exists_trace_skewSquare_le_of_splitSkewBoundAt` — Lemma 6.4 at every split term--leaf pair,
+  with one common remainder (display `transport:symbol-cost`, lines 736--748), and
+  `exists_energy_le_of_splitSkewBoundAt` —
   the symbol cost and the energy estimate with constants given by those of Lemma 6.4;
 * `transport_of_relativePinBoundAt_of_splitSkewBoundAt` — Proposition 7.4 (`prop:transport`)
   assembling the derivative, entropy-gain, and energy estimates.
