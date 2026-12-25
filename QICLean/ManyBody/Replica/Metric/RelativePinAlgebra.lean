@@ -30,7 +30,8 @@ The proofs are written from the paper; no Lean source was adapted.
 * `TensorPower.norm_star_dotProduct_sq_le_inv` — inverse Cauchy–Schwarz.
 * `TensorPower.relativeMetric` — `C_{x,k}`.
 * `TensorPower.moveWord` — `W_{Px} W_{xY₀} W_P^{-1} W_{Y₀}^{-1}`.
-* `TensorPower.re_dotProduct_relativeMetric_inv` — `⟨z, C^{-1} z⟩ = ‖moveWord z‖²`.
+* `TensorPower.norm_star_dotProduct_sq_le_moveWord` — inverse Cauchy–Schwarz for `C`, with
+  `⟨z, C^{-1} z⟩ = ‖moveWord z‖²`.
 -/
 
 @[expose] public section

@@ -128,10 +128,6 @@ private theorem toNat_min_le_toNat_min_add (n r : ℕ) (a b : ℕ∞) (h : a ≤
       rw [toNat_min_natCast, toNat_min_natCast]
       omega
 
-private theorem toNat_min_le_of_le (n r : ℕ) (a : ℕ∞) (h : a ≤ r) :
-    (min (n : ℕ∞) a).toNat ≤ r :=
-  ENat.toNat_le_of_le_natCast ((min_le_right _ _).trans h)
-
 private theorem toNat_min_eq_of_le (n : ℕ) (a : ℕ∞) (h : (n : ℕ∞) ≤ a) :
     (min (n : ℕ∞) a).toNat = n := by
   rw [min_eq_left h, ENat.toNat_natCast]

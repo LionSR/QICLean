@@ -333,10 +333,9 @@ variable {Λ : Finset (ℤ × ℤ)} {q R : ℕ}
 TNLean `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Setting"): every term
 satisfies `0 ≤ h_X ≤ J`, `Ω` is a unit vector, the Hamiltonian is gapped at energy zero with gap
 `Δ`, and the zero space of the interaction `ManyBody.Interaction.zeroSpace`, the common kernel of
-the terms, is the line through `Ω`. The terms then annihilate `Ω` (`mulVec_eq_zero`), the ground
-space at energy zero is the line through `Ω` (`groundSpace_eq`), the interaction is frustration
-free in the sense of `ManyBody.Interaction.IsFrustrationFree` (`isFrustrationFree`), and for
-`Δ > 0` these are
+the terms, is the line through `Ω`. The terms then annihilate `Ω`, the ground space at energy
+zero is the line through `Ω` (`groundSpace_eq`), the interaction is frustration free in the sense
+of `ManyBody.Interaction.IsFrustrationFree` (`isFrustrationFree`), and for `Δ > 0` these are
 exactly the conditions `0 ≤ h_X ≤ J`, `h_X Ω = 0`, `‖Ω‖ = 1`, `H ≥ Δ (1 - |Ω⟩⟨Ω|)` of the note
 (`iff_model`). -/
 structure IsFrustrationFreeGapped (h : PlaneInteraction Λ q R) (J Δ : ℝ)

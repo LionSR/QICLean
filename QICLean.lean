@@ -165,7 +165,6 @@ public import QICLean.Algebra.OperatorSchmidt.WeightedFrequencySchmidtRank
 public import QICLean.Algebra.PartialTrace
 public import QICLean.Algebra.PerronFrobenius.Idempotent
 public import QICLean.Algebra.PerronFrobenius.MatrixStabilization
-public import QICLean.Algebra.PerronFrobenius.PerronVector
 public import QICLean.Algebra.PerronFrobenius.RankOne
 public import QICLean.Algebra.PerronFrobenius.Substochastic
 public import QICLean.Algebra.Polynomial.ConstantPowerSums
@@ -197,7 +196,6 @@ public import QICLean.Algebra.StarSubalgebra.StarClosedSemisimple
 public import QICLean.Algebra.StarSubalgebra.TensorSupportAlgebra
 public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
 public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
-public import QICLean.Algebra.Unitary.MatrixGramConjugation
 public import QICLean.Algebra.Unitary.MatrixGramUnitary
 public import QICLean.Algebra.Unitary.MatrixIsometryEntries
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
@@ -581,7 +579,6 @@ public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
 public import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
 public import QICLean.Analysis.TensorProduct.OperatorPower
 public import QICLean.Analysis.TensorProduct.ProductSource
-public import QICLean.Analysis.TensorProduct.TensorProductContraction
 public import QICLean.Analysis.TensorProduct.Weights
 public import QICLean.Analysis.Topology.ContinuousIdempotentFrames
 public import QICLean.Analysis.Topology.KroneckerLocalSection
@@ -1420,8 +1417,6 @@ public import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
 public import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
 public import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 public import QICLean.Kraus.Wielandt.QuantumWielandt
-public import QICLean.Kraus.Wielandt.RankOne.BoundedWord
-public import QICLean.Kraus.Wielandt.RankOne.Construction
 public import QICLean.Kraus.Wielandt.RectangularSpan.Basic
 public import QICLean.Kraus.Wielandt.RectangularSpan.Growth
 public import QICLean.Kraus.Wielandt.RectangularSpan.Universality
@@ -1549,7 +1544,6 @@ public import QICLean.ManyBody.Entropy.Filter.PlaneMarginalTails
 public import QICLean.ManyBody.Entropy.Filter.Power
 public import QICLean.ManyBody.Entropy.Filter.Prefix
 public import QICLean.ManyBody.Entropy.Filter.Regularized.Coordinate
-public import QICLean.ManyBody.Entropy.Filter.Regularized.DiagonalVariation
 public import QICLean.ManyBody.Entropy.Filter.Regularized.ListCoordinates
 public import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
 public import QICLean.ManyBody.Entropy.Filter.Regularized.MinimizerStationarity

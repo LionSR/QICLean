@@ -284,18 +284,6 @@ theorem continuous_hamiltonian_chainTranslates (R N : ℕ) :
   exact (placeAlongHom (X := fun _ : Fin N ↦ α) _).toAlgHom.toLinearMap
     |>.continuous_of_finiteDimensional
 
-/-- For a local matrix on no sites, every term of the open-chain translates is the scalar entry
-of the matrix times the identity. -/
-theorem chainTranslates_fin_zero_term {N : ℕ} (K : Matrix (Fin 0 → α) (Fin 0 → α) ℂ)
-    (i : Fin (N + 1 - 0)) : (chainTranslates 0 N K).term i = K default default • 1 := by
-  have hK : K = K default default • 1 := by
-    ext a b
-    rw [Subsingleton.elim a default, Subsingleton.elim b default]
-    simp
-  rw [chainTranslates, ofPlaceAlong_term]
-  conv_lhs => rw [hK]
-  rw [placeAlong_smul, placeAlong_one]
-
 /-- **The counting bound of condition C1.** On the open chain, each window of `R` sites lies in
 at most `W - R + 1` of the intervals `[n - W, n)`, `W ≤ n ≤ N`; summing the Hamiltonians of the
 restrictions of the translates of a positive matrix to the windows inside these intervals gives
