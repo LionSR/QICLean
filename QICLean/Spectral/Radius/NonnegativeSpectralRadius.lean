@@ -11,6 +11,7 @@ public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 import QICLean.Analysis.FixedPoint.CompactConvexFixedPoint
+import QICLean.Analysis.Optimization.ProbabilitySimplex
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 
 /-!
@@ -142,132 +143,70 @@ theorem exists_nonneg_mulVec_eq_spectralRadius_smul [Nonempty ι] {M : Matrix ι
   obtain ⟨μ, hμ, hmax, hρ⟩ := exists_mem_spectrum_spectralRadius_eq (M.map ((↑) : ℝ → ℂ))
   rw [hρ, ENNReal.toReal_ofReal (norm_nonneg _)]
   set ρ := ‖μ‖
-  have hmulVec : ∀ (x : ι → ℝ) i, (M *ᵥ x) i = ∑ j, M i j * x j := fun _ _ => rfl
-  -- a nonnegative vector `w = |u|` with `M w ≥ ρ w`
-  obtain ⟨u, hu0, hu⟩ := exists_eigenvector_of_mem_spectrum hμ
-  set w : ι → ℝ := fun i => ‖u i‖ with hw
-  have hw0 : ∀ i, 0 ≤ w i := fun i => norm_nonneg _
-  have hwM : ∀ i, ρ * w i ≤ (M *ᵥ w) i := fun i => by
-    rw [hmulVec]; exact norm_mul_norm_le_of_eigenvector hM hu i
-  have hwsum : 0 < ∑ i, w i := by
-    obtain ⟨i, hi⟩ := Function.ne_iff.1 hu0
-    exact Finset.sum_pos' (fun j _ => hw0 j) ⟨i, Finset.mem_univ _, norm_pos_iff.2 hi⟩
-  -- the compact convex set `K` and the map `f`
-  set B : Matrix ι ι ℝ := M + 1 with hB
-  have hB0 : ∀ i j, 0 ≤ B i j := fun i j => by
-    rw [hB, Matrix.add_apply, Matrix.one_apply]
-    exact add_nonneg (hM i j) (by split_ifs <;> norm_num)
-  have hBx : ∀ (x : ι → ℝ) i, (B *ᵥ x) i = (M *ᵥ x) i + x i := fun x i => by
-    rw [hB, Matrix.add_mulVec, Matrix.one_mulVec, Pi.add_apply]
-  have hBnonneg : ∀ y : ι → ℝ, (∀ j, 0 ≤ y j) → ∀ i, 0 ≤ (B *ᵥ y) i := fun y hy i =>
-    Finset.sum_nonneg fun j _ => mul_nonneg (hB0 i j) (hy j)
-  have hMnonneg : ∀ y : ι → ℝ, (∀ j, 0 ≤ y j) → ∀ i, 0 ≤ (M *ᵥ y) i := fun y hy i =>
-    Finset.sum_nonneg fun j _ => mul_nonneg (hM i j) (hy j)
-  let K : Set (ι → ℝ) := {x | (∀ i, 0 ≤ x i) ∧ ∑ i, x i = 1 ∧ ∀ i, ρ * x i ≤ (M *ᵥ x) i}
-  let g : (ι → ℝ) → ℝ := fun x => ∑ i, (B *ᵥ x) i
-  let f : (ι → ℝ) → (ι → ℝ) := fun x => (g x)⁻¹ • (B *ᵥ x)
-  have hg : ∀ x ∈ K, 1 ≤ g x := fun x hx => by
-    calc (1 : ℝ) = ∑ i, x i := hx.2.1.symm
-      _ ≤ g x := Finset.sum_le_sum fun i _ => by
-          rw [hBx]; linarith [hMnonneg x hx.1 i]
-  have hcontMul : ∀ A : Matrix ι ι ℝ, Continuous fun x : ι → ℝ => A *ᵥ x := fun A =>
-    Continuous.matrix_mulVec continuous_const continuous_id
-  have hgcont : Continuous g :=
-    continuous_finsetSum _ fun i _ => (continuous_apply i).comp (hcontMul B)
-  -- `K` is nonempty
-  have hK_ne : K.Nonempty := by
-    refine ⟨(∑ i, w i)⁻¹ • w, fun i => ?_, ?_, fun i => ?_⟩
-    · exact mul_nonneg (inv_nonneg.2 hwsum.le) (hw0 i)
+  have hM' {y : ι → ℝ} (hy : 0 ≤ y) : 0 ≤ M *ᵥ y := fun i ↦
+    Finset.sum_nonneg fun j _ ↦ mul_nonneg (hM i j) (hy j)
+  have hcont : Continuous fun x : ι → ℝ ↦ M *ᵥ x := continuous_const.matrix_mulVec continuous_id
+  -- the compact convex set `K` of probability vectors with `M x ≥ ρ x`
+  let K : Set (ι → ℝ) := probabilitySimplex ι ∩ {x | 0 ≤ M *ᵥ x - ρ • x}
+  have hK_comp : IsCompact K := isCompact_probabilitySimplex.inter_right <|
+    isClosed_le continuous_const (hcont.sub (continuous_const_smul ρ))
+  have hK_conv : Convex ℝ K := convex_probabilitySimplex.inter fun x hx y hy a b ha hb _ ↦ by
+    have : M *ᵥ (a • x + b • y) - ρ • (a • x + b • y) =
+        a • (M *ᵥ x - ρ • x) + b • (M *ᵥ y - ρ • y) := by
+      rw [mulVec_add, mulVec_smul, mulVec_smul]
+      module
+    rw [Set.mem_ofPred_eq, this]
+    exact add_nonneg (smul_nonneg ha hx) (smul_nonneg hb hy)
+  -- normalizing a nonzero nonnegative vector `y` with `M y ≥ ρ y` gives a point of `K`
+  have hK_mem {y : ι → ℝ} (hy : 0 ≤ y) (hsum : 0 < ∑ i, y i) (hMy : 0 ≤ M *ᵥ y - ρ • y) :
+      (∑ i, y i)⁻¹ • y ∈ K := by
+    refine ⟨⟨smul_nonneg (inv_nonneg.2 hsum.le) hy, ?_⟩, ?_⟩
     · simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum]
-      exact inv_mul_cancel₀ hwsum.ne'
-    · rw [Matrix.mulVec_smul, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul,
-        mul_left_comm]
-      exact mul_le_mul_of_nonneg_left (hwM i) (inv_nonneg.2 hwsum.le)
-  -- `K` is compact
-  have hK_closed : IsClosed K := by
-    have h1 : IsClosed {x : ι → ℝ | ∀ i, 0 ≤ x i} := by
-      rw [show {x : ι → ℝ | ∀ i, 0 ≤ x i} = ⋂ i, {x | 0 ≤ x i} by ext; simp]
-      exact isClosed_iInter fun i => isClosed_le continuous_const (continuous_apply i)
-    have h2 : IsClosed {x : ι → ℝ | ∑ i, x i = 1} :=
-      isClosed_eq (continuous_finsetSum _ fun i _ => continuous_apply i) continuous_const
-    have h3 : IsClosed {x : ι → ℝ | ∀ i, ρ * x i ≤ (M *ᵥ x) i} := by
-      rw [show {x : ι → ℝ | ∀ i, ρ * x i ≤ (M *ᵥ x) i} = ⋂ i, {x | ρ * x i ≤ (M *ᵥ x) i} by
-        ext; simp]
-      exact isClosed_iInter fun i =>
-        isClosed_le (continuous_const.mul (continuous_apply i))
-          ((continuous_apply i).comp (hcontMul M))
-    exact h1.inter (h2.inter h3)
-  have hK_comp : IsCompact K := by
-    refine (isCompact_univ_pi fun _ : ι => isCompact_Icc (a := (0 : ℝ)) (b := 1)).of_isClosed_subset
-      hK_closed fun x hx i _ => ⟨hx.1 i, ?_⟩
-    rw [← hx.2.1]
-    exact Finset.single_le_sum (fun j _ => hx.1 j) (Finset.mem_univ i)
-  -- `K` is convex
-  have hK_conv : Convex ℝ K := by
-    intro x hx y hy a b ha hb hab
-    refine ⟨fun i => ?_, ?_, fun i => ?_⟩
-    · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-      exact add_nonneg (mul_nonneg ha (hx.1 i)) (mul_nonneg hb (hy.1 i))
-    · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_add_distrib,
-        ← Finset.mul_sum, hx.2.1, hy.2.1, mul_one, hab]
-    · rw [Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul]
-      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-      linarith [mul_le_mul_of_nonneg_left (hx.2.2 i) ha,
-        mul_le_mul_of_nonneg_left (hy.2.2 i) hb]
-  -- `f` maps `K` into itself
-  have hmaps : Set.MapsTo f K K := by
-    intro x hx
-    have hgx := hg x hx
-    have hgpos : 0 < g x := by linarith
-    refine ⟨fun i => ?_, ?_, fun i => ?_⟩
-    · exact mul_nonneg (inv_nonneg.2 hgpos.le) (hBnonneg x hx.1 i)
-    · simp only [f, Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum]
-      exact inv_mul_cancel₀ hgpos.ne'
-    · -- `M B x - ρ B x = B (M x - ρ x) ≥ 0`
-      have hcomm : M * B = B * M := by rw [hB, mul_add, add_mul, mul_one, one_mul]
-      have hdiff : ∀ j, 0 ≤ (M *ᵥ x - ρ • x) j := fun j => by
-        simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]; linarith [hx.2.2 j]
-      have key : 0 ≤ (M *ᵥ (B *ᵥ x)) i - ρ * (B *ᵥ x) i := by
-        have := hBnonneg _ hdiff i
-        rwa [Matrix.mulVec_sub, Matrix.mulVec_smul, Matrix.mulVec_mulVec, ← hcomm,
-          ← Matrix.mulVec_mulVec, Pi.sub_apply, Pi.smul_apply, smul_eq_mul] at this
-      simp only [f, Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul]
-      rw [mul_left_comm]
-      exact mul_le_mul_of_nonneg_left (by linarith) (inv_nonneg.2 hgpos.le)
-  -- `f` is continuous on `K`
-  have hfcont : ContinuousOn f K :=
-    ContinuousOn.smul (hgcont.continuousOn.inv₀ fun x hx => (by linarith [hg x hx] : g x ≠ 0))
-      (hcontMul B).continuousOn
-  obtain ⟨x, hx, hfx⟩ := exists_fixedPoint_of_compact_convex_pi hK_ne hK_comp hK_conv hfcont hmaps
+      exact inv_mul_cancel₀ hsum.ne'
+    · rw [Set.mem_ofPred_eq, mulVec_smul, smul_comm ρ, ← smul_sub]
+      exact smul_nonneg (inv_nonneg.2 hsum.le) hMy
+  -- the entrywise moduli of an eigenvector for `μ` give a point of `K`
+  obtain ⟨u, hu0, hu⟩ := exists_eigenvector_of_mem_spectrum hμ
+  have hK_ne : K.Nonempty := by
+    obtain ⟨i, hi⟩ := Function.ne_iff.1 hu0
+    exact ⟨_, hK_mem (y := fun i ↦ ‖u i‖) (fun i ↦ norm_nonneg _)
+      (Finset.sum_pos' (fun j _ ↦ norm_nonneg _) ⟨i, Finset.mem_univ _, norm_pos_iff.2 hi⟩)
+      fun i ↦ sub_nonneg.2 (norm_mul_norm_le_of_eigenvector hM hu i)⟩
+  -- a fixed point of the normalization of `x + M x`
+  let g : (ι → ℝ) → ℝ := fun x ↦ ∑ i, (x + M *ᵥ x) i
+  have hg {x : ι → ℝ} (hx : x ∈ K) : 0 < g x := by
+    have h : g x = 1 + ∑ i, (M *ᵥ x) i := by
+      simp only [g, Pi.add_apply, Finset.sum_add_distrib, hx.1.2]
+    rw [h]
+    exact add_pos_of_pos_of_nonneg one_pos (Finset.sum_nonneg fun i _ ↦ hM' hx.1.1 i)
+  obtain ⟨x, hx, hfx⟩ := exists_fixedPoint_of_compact_convex_pi
+    (f := fun x ↦ (g x)⁻¹ • (x + M *ᵥ x)) hK_ne hK_comp hK_conv
+    (ContinuousOn.smul (ContinuousOn.inv₀ (Continuous.continuousOn (by fun_prop))
+      fun x hx ↦ (hg hx).ne') (continuous_id.add hcont).continuousOn)
+    fun x hx ↦ hK_mem (add_nonneg hx.1.1 (hM' hx.1.1)) (hg hx) (by
+      have : M *ᵥ (x + M *ᵥ x) - ρ • (x + M *ᵥ x) =
+          (M *ᵥ x - ρ • x) + M *ᵥ (M *ᵥ x - ρ • x) := by
+        rw [mulVec_add, mulVec_sub, mulVec_smul]
+        module
+      rw [this]
+      exact add_nonneg hx.2 (hM' hx.2))
   -- the fixed point is an eigenvector with eigenvalue `g x - 1 = ρ`
-  have hgpos : 0 < g x := by linarith [hg x hx]
-  have hBeig : B *ᵥ x = g x • x := by
-    have := congrArg (fun y => g x • y) hfx
-    simpa [f, smul_smul, mul_inv_cancel₀ hgpos.ne'] using this
   have hMeig : M *ᵥ x = (g x - 1) • x := by
-    ext i
-    have := congrFun hBeig i
-    rw [hBx, Pi.smul_apply, smul_eq_mul] at this
-    rw [Pi.smul_apply, smul_eq_mul, sub_mul, one_mul]
-    linarith
+    rw [sub_smul, one_smul, eq_sub_iff_add_eq', ← inv_smul_eq_iff₀ (hg hx).ne']
+    exact hfx
   have hx0 : x ≠ 0 := by
-    intro h0
-    have := hx.2.1
-    simp [h0] at this
+    rintro rfl
+    simpa using hx.1.2
   have hle : g x - 1 ≤ ρ := by
     have := hmax _ (ofReal_mem_spectrum_of_mulVec_eq hx0 hMeig)
-    rw [Complex.norm_real, Real.norm_eq_abs] at this
+    rw [Complex.norm_real] at this
     exact (le_abs_self _).trans this
   have hge : ρ ≤ g x - 1 := by
-    obtain ⟨i, hi⟩ : ∃ i, 0 < x i := by
-      by_contra hcon
-      push Not at hcon
-      have : ∀ i, x i = 0 := fun i => le_antisymm (hcon i) (hx.1 i)
-      exact hx0 (funext this)
-    have h1 := hx.2.2 i
-    rw [hMeig, Pi.smul_apply, smul_eq_mul] at h1
-    exact le_of_mul_le_mul_right h1 hi
-  exact ⟨x, hx0, hx.1, by rw [hMeig, le_antisymm hle hge]⟩
+    obtain ⟨i, hi⟩ := Function.ne_iff.1 hx0
+    have h1 := hx.2 i
+    rw [hMeig, ← sub_smul] at h1
+    exact sub_nonneg.1 (nonneg_of_mul_nonneg_left h1 ((hx.1.1 i).lt_of_ne' hi))
+  exact ⟨x, hx0, hx.1.1, by rw [hMeig, le_antisymm hle hge]⟩
 
 omit [DecidableEq ι] in
 /-- **Uniqueness of the positive eigenvector of a positive matrix.** If a real matrix `M` with
