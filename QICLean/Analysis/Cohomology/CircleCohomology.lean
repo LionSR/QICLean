@@ -20,7 +20,7 @@ complex numbers into the nonzero complex numbers induces an equivalence
 
 The proof is algebraic.  The unit phase of a nonzero complex number is a
 retraction of `Circle.toUnits`, so the induced map is injective for every
-group.  For a finite group, the positive norm part of a complex-valued
+group, in every degree.  For a finite group, the positive norm part of a complex-valued
 cocycle is a coboundary by the positive permutation two-cocycle theorem.
 Dividing by this coboundary gives a unit-modulus representative.
 
@@ -52,6 +52,10 @@ theorem Complex.unitsPhase_toUnits (z : Circle) :
   rw [Circle.norm_coe]
   change (z : ℂ) / (1 : ℂ) = (z : ℂ)
   exact div_one _
+
+/-- The inclusion of the circle into the nonzero complex numbers is injective. -/
+theorem Circle.toUnits_injective : Function.Injective Circle.toUnits :=
+  Function.LeftInverse.injective Complex.unitsPhase_toUnits
 
 /-- Polar decomposition of a nonzero complex number, expressed in the unit
 group: the quotient by its unit phase is its positive norm. -/
@@ -203,33 +207,33 @@ theorem ScalarCocycle.H2π_map_circlePhaseMathlibCocycle
   exact (ScalarCocycle.H2π_circlePhaseInclusion hω).symm
 
 /-- Taking coefficient phase after coefficient inclusion is the identity on
-`H²(G, U(1))`.  No finiteness hypothesis on `G` is needed. -/
-theorem ScalarCohomology.complexUnitsPhase_map_leftInverse (G : Type) [Group G] :
+`Hⁿ(G, U(1))`, in every degree and for every group `G`. -/
+theorem ScalarCohomology.complexUnitsPhase_map_leftInverse (G : Type) [Group G] (n : ℕ) :
     Function.LeftInverse (groupCohomology.map (A := Rep.ofMulDistribMulAction G ℂˣ)
         (B := Rep.ofMulDistribMulAction G Circle) (MonoidHom.id G)
-        (complexUnitsPhaseRepHom G) 2)
+        (complexUnitsPhaseRepHom G) n)
       (groupCohomology.map (A := Rep.ofMulDistribMulAction G Circle)
         (B := Rep.ofMulDistribMulAction G ℂˣ) (MonoidHom.id G)
-        (circleToComplexUnitsRepHom G) 2) := by
+        (circleToComplexUnitsRepHom G) n) := by
   intro x
   change (groupCohomology.map (A := Rep.ofMulDistribMulAction G Circle)
         (B := Rep.ofMulDistribMulAction G ℂˣ) (MonoidHom.id G)
-        (circleToComplexUnitsRepHom G) 2 ≫
+        (circleToComplexUnitsRepHom G) n ≫
     groupCohomology.map (A := Rep.ofMulDistribMulAction G ℂˣ)
         (B := Rep.ofMulDistribMulAction G Circle) (MonoidHom.id G)
-        (complexUnitsPhaseRepHom G) 2) x = x
+        (complexUnitsPhaseRepHom G) n) x = x
   rw [← groupCohomology.map_id_comp,
     circleToComplexUnitsRepHom_comp_complexUnitsPhaseRepHom]
   rw [groupCohomology.map_id]
   rfl
 
-/-- Coefficient inclusion is injective on degree-two group cohomology for any
-group. -/
-theorem ScalarCohomology.circleToComplexUnits_map_injective (G : Type) [Group G] :
+/-- Coefficient inclusion `U(1) ↪ ℂˣ` is injective on `Hⁿ(G, ·)`, in every degree and
+for every group `G`. -/
+theorem ScalarCohomology.circleToComplexUnits_map_injective (G : Type) [Group G] (n : ℕ) :
     Function.Injective (groupCohomology.map (A := Rep.ofMulDistribMulAction G Circle)
         (B := Rep.ofMulDistribMulAction G ℂˣ) (MonoidHom.id G)
-        (circleToComplexUnitsRepHom G) 2) :=
-  (complexUnitsPhase_map_leftInverse G).injective
+        (circleToComplexUnitsRepHom G) n) :=
+  (complexUnitsPhase_map_leftInverse G n).injective
 
 /-- For a finite group, every `ℂˣ`-valued degree-two cohomology class has the
 included pointwise-phase cocycle as a `U(1)`-valued representative. -/
@@ -261,4 +265,4 @@ theorem ScalarCohomology.circleToComplexUnits_map_bijective (G : Type) [Group G]
       (groupCohomology.map (A := Rep.ofMulDistribMulAction G Circle)
         (B := Rep.ofMulDistribMulAction G ℂˣ) (MonoidHom.id G)
         (circleToComplexUnitsRepHom G) 2) :=
-  ⟨circleToComplexUnits_map_injective G, circleToComplexUnits_map_surjective G⟩
+  ⟨circleToComplexUnits_map_injective G 2, circleToComplexUnits_map_surjective G⟩

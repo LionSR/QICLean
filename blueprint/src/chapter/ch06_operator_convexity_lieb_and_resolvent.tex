@@ -10,16 +10,15 @@ $(A,B)\mapsto A^x\otimes B^y$ for $x,y\ge0$ with $x+y\le1$.
     Let $s\in[0,1]$, let $K$ be an $m\times n$ matrix, and let $A_1,A_2\ge0$ and
     $B_1,B_2\ge0$ be of sizes $m$ and $n$. Write
     $F_s(A,B):=\Re\tr(K^\dagger A^s K B^{1-s})$. This map is jointly
-    concave. For $t\in[0,1]$, set
-    $A_t:=tA_1+(1-t)A_2$ and $B_t:=tB_1+(1-t)B_2$. Then
+    concave: for $t\in[0,1]$, $A_t:=tA_1+(1-t)A_2$, and $B_t:=tB_1+(1-t)B_2$,
     \begin{align}
         tF_s(A_1,B_1)+(1-t)F_s(A_2,B_2)
         &\le F_s(A_t,B_t).
         \label{eq:opconv_lieb_joint_concavity}
     \end{align}
-    This is the Ando--Lieb theorem
-    \cite{Lieb1973Convex,Ando1979Concavity}, \cite[Theorem~5.15]{Wolf2012Quantum}
-    on the boundary line $x+y=1$ (with $x=s$, $y=1-s$).
+    See \cite{Lieb1973Convex,Ando1979Concavity}. This is the boundary line
+    $x+y=1$ of \cite[Theorem~5.15]{Wolf2012Quantum}; the region $x+y\le1$ is
+    Theorem~\ref{thm:lieb_concavity_subboundary}.
 \end{theorem}
 
 \begin{proof}\leanok

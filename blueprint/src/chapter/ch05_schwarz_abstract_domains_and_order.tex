@@ -6,7 +6,7 @@
     \label{def:abstract_schwarz_inequality}
     \lean{IsSchwarzMap}
     \leanok
-    A complex-linear map $E:\MN{D}\to\MN{D}$ satisfies the Schwarz
+    A complex-linear map $E:\MN{D}\to\MN{D'}$ satisfies the Schwarz
     inequality if, for every $A\in\MN{D}$,
     \begin{align}
         E(A^\dagger A)-E(A^\dagger)E(A)
@@ -22,7 +22,7 @@
         SchwarzMap.leftMultiplicativeDomain,
         SchwarzMap.multiplicativeDomain}
     \leanok
-    For a complex-linear map $E:\MN{D}\to\MN{D}$, set
+    For a complex-linear map $E:\MN{D}\to\MN{D'}$, set
     \begin{align}
         \mc{A}_R(E)
          & =\{A:E(XA)=E(X)E(A)\text{ for every }X\}, \notag \\
@@ -36,6 +36,23 @@
     source's convention that the subscript records the side on which $A$
     multiplies the varying matrix.
 \end{definition}
+
+\begin{lemma}[Vanishing linear coefficients of a nonnegative matrix quadratic]
+    \label{thm:eq_zero_of_forall_quadratic_posSemidef}
+    \lean{SchwarzMap.eq_zero_of_forall_quadratic_posSemidef}
+    \leanok
+    Let $L,R,Q\in\MN{D}$. If $cL+\overline cR+\lvert c\rvert^2Q$ is positive
+    semidefinite for every $c\in\C$, then $L=R=0$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Fix a vector $x$ and let $l,r,q$ be the values of the forms $L,R,Q$ at $x$,
+    so that $cl+\overline cr+\lvert c\rvert^2q\ge0$ for every $c$. A real quadratic
+    $bt+at^2$ that is nonnegative for all $t\in\mathbb R$ has $b=0$; with $c=t$ and
+    $c=it$ this gives $\re(l+r)=0$ and $\operatorname{Im}(l-r)=0$. The imaginary parts at
+    $c=\pm1$ and $c=\pm i$ give $\operatorname{Im}(l+r)=0$ and $\re(l-r)=0$. Hence $l=r=0$ for
+    every $x$, and $L=R=0$ by polarization.
+\end{proof}
 
 \begin{theorem}[Abstract multiplicative-domain characterization]
     \label{thm:abstract_md_characterization}
@@ -61,29 +78,18 @@
 
 \begin{proof}
     \leanok
-    \uses{def:abstract_schwarz_inequality}
-    Suppose first that equality holds at $A^\dagger A$. Apply
-    (\ref{eq:schwarz_abstract_inequality}) to $A+tY$ and $A+itY$ for real
-    $t$. Set
+    \uses{def:abstract_schwarz_inequality,
+        thm:eq_zero_of_forall_quadratic_posSemidef}
+    Suppose first that equality holds at $A^\dagger A$. Set
     \begin{align}
         L & =E(A^\dagger Y)-E(A^\dagger)E(Y), \notag  \\
         R & =E(Y^\dagger A)-E(Y^\dagger)E(A), \notag  \\
-        Q & =E(Y^\dagger Y)-E(Y^\dagger)E(Y)\succeq0.
+        Q & =E(Y^\dagger Y)-E(Y^\dagger)E(Y).
         \notag
     \end{align}
-    Expansion and the equality at $A^\dagger A$ give, for every real $t$,
-    \begin{align}
-        t(L+R)+t^2Q  & \succeq0, \notag \\
-        it(L-R)+t^2Q & \succeq0.
-        \notag
-    \end{align}
-    Nonnegativity for both signs of every real parameter forces $L+R=0$ and
-    $L-R=0$. Hence $L=R=0$, which is precisely
-    \begin{align}
-        E(A^\dagger Y) & =E(A^\dagger)E(Y), \notag \\
-        E(Y^\dagger A) & =E(Y^\dagger)E(A).
-        \notag
-    \end{align}
+    The Schwarz inequality (\ref{eq:schwarz_abstract_inequality}) at $A+cY$ reads
+    $cL+\overline cR+\lvert c\rvert^2Q\succeq0$ for every $c\in\C$, so $L=R=0$ by
+    Lemma~\ref{thm:eq_zero_of_forall_quadratic_posSemidef}.
     Replacing $Y$ by $X^\dagger$ yields $E(XA)=E(X)E(A)$.
     The second characterization follows by applying the same argument to
     $A^\dagger$. The converse implications follow by evaluating the defining
@@ -120,7 +126,7 @@
         SchwarzMap.leftMultiplicativeDomainSubalgebra}
     \leanok
     \uses{def:abstract_one_sided_multiplicative_domains}
-    For a unital complex-linear map $E:\MN{D}\to\MN{D}$, both $\mc{A}_R(E)$
+    For a unital complex-linear map $E:\MN{D}\to\MN{D'}$, both $\mc{A}_R(E)$
     and $\mc{A}_L(E)$ are unital subalgebras of $\MN{D}$.
 \end{theorem}
 
@@ -561,7 +567,7 @@ positivity.
     \lean{SchwarzTwoVariable.HasSchwarzInequalityFor}
     \leanok
     \uses{def:pinv}
-    A complex-linear map $E:\MN{D}\to\MN{D}$ and a fixed $B\in\MN{D}$
+    A complex-linear map $E:\MN{D}\to\MN{D'}$ and a fixed $B\in\MN{D}$
     satisfy the per-$B$ Schwarz hypothesis when
     \begin{align}
         E(A^\dagger B)\,E(B^\dagger B)^{+}\,E(B^\dagger A)
@@ -585,32 +591,12 @@ positivity.
     \end{align}
 \end{definition}
 
-\begin{theorem}[Vanishing linear coefficient of a nonnegative matrix quadratic]
-    \label{thm:eq_zero_of_forall_quadratic_posSemidef}
-    \lean{SchwarzMap.eq_zero_of_forall_quadratic_posSemidef}
-    \leanok
-    Let $m$ be finite and $B,D\in\MN{m}$. If
-    $tB+t^2D$ is positive semidefinite for every $t\in\mathbb R$, then
-    $B=0$.
-\end{theorem}
-
-\begin{proof}\leanok
-    Testing the quadratic form on a vector $x$ reduces to the scalar
-    statement: if $tb+t^2d\ge0$ for every real $t$, where
-    $b=x^\dagger Bx$ and $d=x^\dagger Dx\ge0$, then $b=0$. Evaluating at
-    $t=\pm1$ forces $d\ge0$; evaluating at $t=-\operatorname{Re}(b)/(d+1)$
-    and completing the square forces $\operatorname{Re}(b)=0$, and
-    comparing the imaginary parts at $t=\pm1$ forces
-    $\operatorname{Im}(b)=0$. Since this holds for every $x$, $B=0$ by
-    polarization.
-\end{proof}
-
 \begin{theorem}[Equality in the operator Schwarz inequality]
     \label{thm:two_variable_schwarz_equality}
     \lean{SchwarzTwoVariable.schwarz_equality_criterion}
     \leanok
     \uses{def:has_schwarz_inequality_for, def:equality_attaining}
-    Let $E:\MN{D}\to\MN{D}$ be a positive linear map such that, for a
+    Let $E:\MN{D}\to\MN{D'}$ be a positive linear map such that, for a
     given $B\in\MN{D}$, the per-$B$ Schwarz hypothesis holds
     (Definition~\ref{def:has_schwarz_inequality_for}). Then for every
     $A\in\mc{A}_B$ (Definition~\ref{def:equality_attaining}) and every
@@ -636,13 +622,8 @@ positivity.
         \ge 0.
         \notag
     \end{align}
-    Taking $c=t\in\mathbb R$ and applying
-    Lemma~\ref{thm:eq_zero_of_forall_quadratic_posSemidef} to the linear
-    coefficient $Q(A,X)+Q(X,A)$ and the fixed nonnegative quadratic
-    coefficient $Q(X,X)$ shows $Q(A,X)+Q(X,A)$ vanishes; taking $c=tI$ and
-    applying the same lemma to $I\,Q(A,X) - I\,Q(X,A)$ shows this also
-    vanishes. Combining the two gives $Q(A,X)=0$, which is the displayed
-    identity.
+    By Lemma~\ref{thm:eq_zero_of_forall_quadratic_posSemidef}, $Q(A,X)=0$, which is
+    the displayed identity.
 \end{proof}
 
 \begin{corollary}[Converse of the equality criterion]

@@ -12,28 +12,19 @@
 
 \begin{proof}
     \leanok
-    \uses{lem:tensor_map_id_pos}
-    Choose a rectangular Stinespring isometry for $\Phi_A$. Conjugating by
-    $W=V_A\otimes\id_B$ gives
-    $\omega_{A'EB}=W\rho_{AB}W^\dagger$. Since
-    $W=V_A\otimes\id_B$ and $V_A^\dagger V_A=\id_A$, its marginals satisfy
-    \begin{align}
-        \omega_{A'E} & =V_A\rho_A V_A^\dagger, \notag \\
-        \omega_B     & =\rho_B.
-        \notag
-    \end{align}
-    Entropy is preserved by the isometry $W$, and also by $V_A$ on the first
-    marginal. Therefore
-    \begin{align}
-        S(\omega_{A'EB}) & =S(\rho_{AB}), \notag \\
-        S(\omega_{A'E})  & =S(\rho_A), \notag    \\
-        S(\omega_B)      & =S(\rho_B).
-        \notag
-    \end{align}
-    Hence $I(A'E:B)_\omega=I(A:B)_\rho$. The defining Stinespring identity is
-    $\tr_E(\omega_{A'EB})=(\Phi_A\otimes\id_B)(\rho_{AB})$.
-    Strong subadditivity in the form $I(R:A')\leq I(R:A'E)$ proves the stated
-    inequality with $R=B$.
+    \uses{lem:tensor_map_id_pos, thm:relative_entropy_product_marginals,
+        lem:product_marginal_support, thm:relative_entropy_cptp_and_tensor_additivity}
+    By Theorem~\ref{thm:relative_entropy_product_marginals},
+    $I(A:B)_\rho=D(\rho_{AB}\,\|\,\rho_A\otimes\rho_B)$. The output
+    $\omega=(\Phi_A\otimes\id_B)(\rho)$ has marginals
+    $\omega_{A'}=\Phi_A(\rho_A)$ and $\omega_B=\rho_B$, so
+    \[
+        (\Phi_A\otimes\id_B)(\rho_A\otimes\rho_B)=\omega_{A'}\otimes\omega_B .
+    \]
+    The support of $\rho_{AB}$ lies in that of $\rho_A\otimes\rho_B$ by
+    Lemma~\ref{lem:product_marginal_support}, and data processing for the
+    relative entropy, Theorem~\ref{thm:relative_entropy_cptp_and_tensor_additivity},
+    gives the inequality.
 \end{proof}
 
 \begin{theorem}[Data processing on the second tensor factor]
@@ -49,8 +40,8 @@
 
 \begin{proof}\leanok
     \uses{lem:id_tensor_map_pos, thm:mutual_information_data_processing_left}
-    Exchange the two tensor factors and apply
-    Theorem~\ref{thm:mutual_information_data_processing_left}.
+    The proof of Theorem~\ref{thm:mutual_information_data_processing_left}
+    applies with the two tensor factors exchanged.
 \end{proof}
 
 \begin{theorem}[Data processing for bipartite mutual information]

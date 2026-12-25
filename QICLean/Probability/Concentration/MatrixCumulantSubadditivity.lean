@@ -43,8 +43,11 @@ values in a compact Loewner interval `[e^{-R}, e^R]` of positive definite matric
 
 **Scope restriction (bounded summands):** Tropp 2012, Corollary 3.3 and Lemma 3.4, assume only
 that the matrix moment generating functions exist. Both theorems of this module assume the
-random matrices almost surely bounded in operator norm, the setting of the matrix Bernstein
-inequality. Documented in `docs/paper-gaps/tropp12_bounded_summands_scope.tex`.
+random matrices almost surely bounded in operator norm. The statements under the source's
+hypothesis are `Matrix.integral_re_trace_exp_add_le_of_integrable_exp` and
+`Matrix.integral_re_trace_exp_add_sum_le_of_integrable_exp` in
+`QICLean.Probability.Concentration.MatrixBernsteinOneSided`, which are derived from these.
+Documented in `docs/paper-gaps/tropp12_bounded_summands_scope.tex`.
 
 ## Main results
 

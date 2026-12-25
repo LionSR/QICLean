@@ -6,8 +6,7 @@
 
 \input{./command.tex}
 
-\title{Cross-Band Commutation in the Transport Estimate of the Area-Law Paper\\
-{\large (restriction resolved 2026-10-08)}}
+\title{Cross-Band Commutation in the Transport Estimate of the Area-Law Paper}
 \author{}
 \date{2026-10-08}
 
@@ -30,14 +29,12 @@ metric algebras commute only after complementary labels are identified on the
 symmetric space, using $W_{Q,k}=W_{Q^c,k}$ on $\mathcal S_k$
 (\path{05-replicas.tex}, line~312).
 
-\section{The former formal restriction}
+\section{Commutation on the full tensor power is stronger}
 
 The formal band metric is the operator
 $(W_P^{-1}W_F^{-1}W_Y)^2$ on the full tensor power
 $\mathcal V^{\otimes k}$. It commutes with the copy permutations, so it
-preserves $\mathcal S_k$ and restricts there to the source metric. The first
-formal cross-band hypothesis asked for commutation of these operators on all of
-$\mathcal V^{\otimes k}$, for every $k$.
+preserves $\mathcal S_k$ and restricts there to the source metric.
 
 Commutation on the full tensor power implies commutation on $\mathcal S_k$,
 but the converse fails. Central label functions of two subsystems $Q,Q'$
@@ -56,25 +53,25 @@ bands is nested or disjoint, except $F_g=RV_g$ and $P_{g'}=CXU_{g'}$, which
 overlap in $V_g\cap U_{g'}$ without nesting. The remaining factors of each
 band commute with every factor of the other band, so the full-space
 commutation of $A_g$ and $A_{g'}$ reduces to that of $W_{RV_g}$ and
-$W_{CXU_{g'}}$, which fails in general. The first formal theorem therefore proved
-Proposition~7.4 under a commutation hypothesis that the source does not
-impose and that its multi-band application need not satisfy.
+$W_{CXU_{g'}}$, which fails in general. Commutation on the full tensor power is
+therefore a hypothesis that the source does not impose and that its multi-band
+application need not satisfy.
 
-\section{Resolution}
+\section{The formal hypothesis}
 
 Let $\Pi$ be the projection onto $\mathcal S_k$. Each band metric $A$ commutes
-with $\Pi$, and the mean trees now take as inputs the products over bands of
+with $\Pi$, and the mean trees take as inputs the products over bands of
 the operators
 \[
   \widetilde A=\Pi A+(I-\Pi),
 \]
 which equal $A$ on $\mathcal S_k$ and the identity on its orthogonal
 complement.\footnote{Formal declarations:
-\leanid{TensorPower.ReplicaTransport.symBandMetric} and the restated
+\leanid{TensorPower.ReplicaTransport.symBandMetric} and
 \leanid{TensorPower.ReplicaTransport.TransportData.CrossBandCommute} in
 \path{QICLean/ManyBody/Replica/BandMetric/Setup.lean}, with the properties below
 in \path{QICLean/ManyBody/Replica/BandMetric/SymmetricMetric.lean}.}
-The cross-band hypothesis is now the source condition: $AA'w=A'Aw$ for every
+The cross-band hypothesis is the source condition: $AA'w=A'Aw$ for every
 $w\in\mathcal S_k$ and all metrics $A,A'$ of different bands. The following
 facts make the transport argument go through unchanged.
 \begin{enumerate}
@@ -98,12 +95,6 @@ facts make the transport argument go through unchanged.
 On $\mathcal S_k$ the roots, the filtered vectors and the transport states are
 those of the source, since every input preserves $\mathcal S_k$ and agrees there
 with the source's metric.
-
-\section{Verdict}
-
-\textbf{Verdict: resolved.} The transport estimate is formalized with the
-source's cross-band commutation condition on $\mathcal S_k$. Commutation on
-the full tensor power is no longer assumed.
 
 \bibliographystyle{alpha}
 \bibliography{references}

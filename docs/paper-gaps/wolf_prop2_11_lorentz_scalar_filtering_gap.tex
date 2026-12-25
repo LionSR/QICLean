@@ -86,40 +86,16 @@ representative trace preserving.
 
 \section{The point at issue}
 
-A former local theorem required determinant-one matrices for both filters and
-simultaneously required the filtered map to be a qubit channel in one of the
-three canonical forms; it has been removed.
-The scalar identity
-(\ref{eq:wolf_prop2_11_lorentz_scalar_filtering_gap_two_filter_scalar}) shows
-that this determinant-one hypothesis does not provide the normalization used
-in Proposition~2.11 of Ref.~\cite{Wolf2012Quantum}. The local theorem was
-therefore removed rather than presented as a formalization of the source
-proposition.
-
-The formal development contains the three canonical-form predicates and the
-square full-Kraus-rank minimization theorem.\footnote{Formal declarations:
-\leanid{Wolf.IsLorentzDiagonal},
-\leanid{Wolf.IsLorentzNonDiagonal},
-\leanid{Wolf.IsLorentzSingular}, and
-\leanid{Wolf.exists_normal_form_generic} in
-\doclink{QICLean/Channel/LorentzNormalForm}.}
-It also contains the Pauli--Minkowski equivalence, the
-$\operatorname{SL}(2,\C)$ congruence action, its image in
-$\operatorname{SO}^{+}(1,3)$, and the transfer-matrix action
-$L_2\widehat T L_1$.\footnote{Formal declarations:
-\leanid{Wolf.pauliMinkowskiEquiv},
-\leanid{Wolf.spinorMatrix_isSpecialOrthochronousLorentz}, and
-\leanid{Wolf.pauliTransferMatrixReal_slFiltering} in
-\doclink{QICLean/Channel/LorentzNormalForm/SpinorAction};
-\leanid{Wolf.spinorCoverHom_surjective},
-\leanid{Wolf.spinorCoverHom_eq_iff_eq_or_eq_neg}, and
-\leanid{Wolf.boostSpinor_posDef} in
-\doclink{QICLean/Channel/LorentzNormalForm/SpinorCover}; and
-\leanid{Wolf.spinorMatrix_boostExpSL2} and
-\leanid{Wolf.spinorMatrix_rotationExpSL2} in
-\doclink{QICLean/Channel/LorentzNormalForm/SpinorExponential}.}
-The theorem asserting a canonical representative for every qubit channel
-remains open.
+Proposition~2.11 of Ref.~\cite{Wolf2012Quantum} is therefore not a statement
+about determinant-one filters: by
+(\ref{eq:wolf_prop2_11_lorentz_scalar_filtering_gap_two_filter_scalar}), such
+filters do not supply the normalization that makes the canonical
+representative trace preserving. The formal statement uses the invertible
+filters
+(\ref{eq:wolf_prop2_11_lorentz_scalar_filtering_gap_general_filter})--%
+(\ref{eq:wolf_prop2_11_lorentz_scalar_filtering_gap_invertible_matrix}) of the
+source.\footnote{Formal declarations: \leanid{Wolf.InvertibleFilter} and
+\leanid{Wolf.InvertibleFilter.filteredMap_eq_normSq_smul}.}
 
 \section{Canonical representatives and parameter conditions}
 
@@ -226,9 +202,11 @@ The resulting channel has
         &=\#\{i\mid q_i\neq0\}.
     \label{eq:wolf_prop2_11_lorentz_scalar_filtering_gap_diagonal_rank}
 \end{align}
-This formula retains every rank-drop boundary. No necessity theorem for
-complete positivity is formalized because the definition uses $\sqrt{q_i}$
-and therefore clips a negative candidate weight to zero.
+This formula retains every rank-drop boundary. Conversely, if a completely
+positive map has the transfer matrix
+(\ref{eq:wolf_prop2_11_lorentz_scalar_filtering_gap_diagonal_transfer}), then
+all four weights $q_i$ are nonnegative. This necessity statement is proved
+within the classification theorem below.
 
 Under the ordering assumed in Equation~(2.40) of
 Ref.~\cite{Wolf2012Quantum},
@@ -288,93 +266,26 @@ Ref.~\cite{WolfCirac2008Dividing}.\footnote{Formal declarations:
 \leanid{Wolf.singularMap}, and
 \leanid{Wolf.choiRank_singularMap} in
 \doclink{QICLean/Channel/LorentzNormalForm/CanonicalQubitChannels}.}
-These bounded constructions prove sufficiency after $x\in[0,1]$ has been
-supplied. They do not derive this range or classify Lorentz orbits.
+These constructions show that every listed parameter value gives a channel.
+That the list is exhaustive is part of the classification theorem.
 
-\section{Elimination plan}
+\section{Classification}
 
-A source-faithful proof requires the following steps.
-\begin{enumerate}
-    \item[$\checkmark$] General invertible Kraus-rank-one completely positive
-    filters are formalized by \leanid{Wolf.InvertibleFilter}. For every
-    nonzero dimension, the declaration
-    \leanid{Wolf.InvertibleFilter.exists_scalar_slFiltering} gives
-    \begin{align}
-        X
-            &=cS,
-        \label{eq:wolf_prop2_11_lorentz_scalar_filtering_gap_general_dimension_factorization}\\
-        c
-            &\in\C\setminus\{0\},
-        \label{eq:wolf_prop2_11_lorentz_scalar_filtering_gap_nonzero_scalar}\\
-        c^d
-            &=\det X,
-        \label{eq:wolf_prop2_11_lorentz_scalar_filtering_gap_general_dimension_root}\\
-        S
-            &\in\operatorname{SL}(d,\C),
-        \label{eq:wolf_prop2_11_lorentz_scalar_filtering_gap_general_dimension_sl}\\
-        \Phi_X
-            &=|c|^2\Phi_S,
-        \label{eq:wolf_prop2_11_lorentz_scalar_filtering_gap_general_dimension_filter}\\
-        |c|^2
-            &>0.
-        \label{eq:wolf_prop2_11_lorentz_scalar_filtering_gap_positive_scalar}
-    \end{align}
-    The two-filter scalar identity is
-    \leanid{Wolf.InvertibleFilter.filteredMap_eq_normSq_smul}.
+Cone positivity of the Gram matrix $\widehat T M\widehat T^{\mathsf T}$, with
+$M$ the Minkowski form, and the classification of Minkowski canonical pairs
+bring $\widehat T$ to one of the three forms by a two-sided
+$\operatorname{SO}^{+}(1,3)$ action and a positive scalar $s^{-1}$. The two
+Lorentz factors lift to $\operatorname{SL}(2,\C)$ through the spinor cover, and
+the scalar is absorbed into general invertible filters. Complete positivity of
+the resulting channel gives the four weight inequalities in the diagonal case
+and $x\in[0,1]$ in the non-diagonal case.\footnote{Formal declarations:
+\leanid{Wolf.exists_lorentz_transfer_normal_form_of_isChannel} in
+\doclink{QICLean/Channel/LorentzNormalForm/LorentzSVD}, and
+\leanid{Wolf.exists_lorentzNormalForm_qubit} and
+\leanid{Wolf.exists_lorentzNormalForm_qubit_canonical} in
+\doclink{QICLean/Channel/LorentzNormalForm/QubitClassification}.}
 
-    \item[$\checkmark$] Future-cone positivity of the Pauli-transfer Minkowski
-    Gram matrix $\widehat T M \widehat T^{\mathsf T}$ for positive qubit maps
-    is proved directly in
-    \doclink{QICLean/Channel/LorentzNormalForm/LorentzFrame}
-    (\leanid{Wolf.pauliTransferMatrixReal_gram_cone_nonneg}), avoiding any
-    detour through determinant-one minimization or partial-transpose signs.
-
-    \item[$\checkmark$] The Hermitian congruence
-    \begin{align}
-        M
-            &\longmapsto SMS^\dagger,
-            \qquad S\in\operatorname{SL}(2,\C),
-        \label{eq:wolf_prop2_11_lorentz_scalar_filtering_gap_spinor_congruence}
-    \end{align}
-    is identified with the real Minkowski transformation
-    \leanid{Wolf.spinorMatrix}. Its image satisfies the three defining
-    conditions of $\operatorname{SO}^{+}(1,3)$, and two-sided filtering acts
-    on transfer matrices as $L_2\widehat T L_1$.
-
-    \item[$\checkmark$] The spinor homomorphism onto
-    $\operatorname{SO}^{+}(1,3)$ is surjective and has the exact fibres
-    $\{S,-S\}$. The boost and rotation exponential identities from
-    Equation~(2.44) of Ref.~\cite{Wolf2012Quantum} are formalized. Hence
-    arbitrary source Lorentz factors can be lifted through the proved spinor
-    cover without extrapolating from the $\operatorname{SU}(2)$ rotation
-    case.
-
-    \item[$\checkmark$] The four-dimensional Minkowski canonical-pair theorem
-    (\leanid{Matrix.exists_minkowskiCanonicalPair}) and cone-positivity
-    exclusion (\leanid{Matrix.exists_lorentz_gram_normal_form_of_cone_nonneg})
-    reduce $\widehat T$ via two-sided $\operatorname{SO}^{+}(1,3)$ action and
-    a positive scalar factor $s^{-1}$ into the diagonal, non-diagonal
-    $(2/3,1/3)$, or singular $(1,0)$ transfer matrix
-    (\leanid{Wolf.exists_lorentz_transfer_normal_form_of_isChannel} in
-    \doclink{QICLean/Channel/LorentzNormalForm/LorentzSVD}).
-
-    \item[$\checkmark$] Lifting $(L_1,L_2,s)$ to general invertible
-    Kraus-rank-one filters $\Phi_1,\Phi_2\in\text{\leanid{Wolf.InvertibleFilter}}\;2$
-    yields a completely positive, trace-preserving canonical channel whose
-    Choi matrix enforces the Bell-diagonal weight inequalities in the diagonal
-    case and $\alpha=\beta$, $|\alpha|\le 1/\sqrt{3}$ (hence $x\in[0,1]$
-    after a $z$-axis $\pi$-rotation when $\alpha<0$) in the non-diagonal case.
-
-    \item[$\checkmark$] The full classification into the three canonical
-    representatives with exact complete-positivity bounds and Choi/Kraus ranks
-    (\leanid{Wolf.exists_lorentzNormalForm_qubit_canonical}) and the
-    three-predicate statement matching Proposition~2.11 of
-    Ref.~\cite{Wolf2012Quantum} (\leanid{Wolf.exists_lorentzNormalForm_qubit})
-    are formalized in
-    \doclink{QICLean/Channel/LorentzNormalForm/QubitClassification}.
-\end{enumerate}
-
-The gap is now resolved. Every qubit quantum channel admits general invertible
+The gap is resolved. Every qubit quantum channel admits general invertible
 Kraus-rank-one filters $\Phi_1,\Phi_2$ bringing it to one of the three
 canonical Lorentz normal forms of Proposition~2.11 of
 Ref.~\cite{Wolf2012Quantum} and Theorem~8 of

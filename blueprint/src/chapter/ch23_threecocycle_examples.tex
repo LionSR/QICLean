@@ -521,9 +521,7 @@ generator is the phase of an interchange of domain walls.
 
 \begin{theorem}[Circle and nonzero-complex coefficients in degree three]
     \label{thm:asymex_circle_complex_units_h3}
-    \lean{ScalarCohomology.circleInclusionRepHom,
-        ScalarCohomology.exists_real_coboundary₃_of_cocycle₃,
-        ScalarCohomology.circleInclusion_mapH3_injective,
+    \lean{ScalarCohomology.exists_real_coboundary₃_of_cocycle₃,
         ScalarCohomology.circleInclusion_mapH3_surjective,
         ScalarCohomology.circleInclusion_mapH3_bijective,
         ScalarCohomology.circleToComplexUnitsH3Equiv,
@@ -548,11 +546,9 @@ generator is the phase of an interchange of domain walls.
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:mpug_h3_group_cohomology, thm:mpug_h3_coefficient_action_eq, thm:mpug_cochain_restriction}
-    The unit-modulus phase $q(z)=z/|z|$ is a homomorphism
-    $\C^\times\to U(1)$ satisfying $q\circ i=\operatorname{id}_{U(1)}$.
-    Functoriality on $H^3$ gives $q_*\circ i_*=\operatorname{id}$, so $i_*$
-    is injective for every group $G$.
+    \uses{thm:mpug_h3_group_cohomology, thm:mpug_h3_coefficient_action_eq, thm:mpug_cochain_restriction, thm:mpug_circle_complex_units_h2}
+    Let $q(z)=z/|z|$. Injectivity of $i_*$ is the case $n=3$ of
+    Lemma~\ref{thm:mpug_circle_complex_units_h2}.
 
     When $G$ is finite and $a:G^3\to\R$ satisfies the additive three-cocycle
     equation

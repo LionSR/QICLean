@@ -920,12 +920,11 @@ by one measurement, and bounds the trace distance below by the overlap.
     \lean{Matrix.quantumRelativeEntropy_map_le_of_ker_le,
         Matrix.ker_kronecker_le,
         Matrix.ker_piKronecker_le,
-        Matrix.quantumRelativeEntropy_kronecker_of_ker_le,
         Matrix.quantumRelativeEntropy_piKronecker_of_ker_le}
     \leanok
     \uses{def:quantum_relative_entropy,
         thm:relative_entropy_data_processing_support,
-        lem:trace_function_double_sum}
+        thm:relative_entropy_ancilla_additivity_support}
     Let $\rho,\sigma,\rho_1,\sigma_1,\rho_2,\sigma_2$ be positive semidefinite
     matrices on finite coordinate spaces.
     \begin{enumerate}
@@ -942,15 +941,7 @@ by one measurement, and bounds the trace distance below by the overlap.
               and, for every $n\in\mathbb{N}$,
               $\ker\sigma^{\otimes n}\subseteq\ker\rho^{\otimes n}$ whenever
               $\ker\sigma\subseteq\ker\rho$.
-        \item Under $\ker\sigma_1\subseteq\ker\rho_1$ and
-              $\ker\sigma_2\subseteq\ker\rho_2$,
-              \begin{align}
-                  D(\rho_1\otimes\rho_2\Vert\sigma_1\otimes\sigma_2)
-                    &= (\operatorname{Re}\tr\rho_2)\,D(\rho_1\Vert\sigma_1)
-                      + (\operatorname{Re}\tr\rho_1)\,D(\rho_2\Vert\sigma_2),
-                  \label{eq:relative_entropy_kronecker_add}
-              \end{align}
-              and if $\tr\rho=1$ and $\ker\sigma\subseteq\ker\rho$, then
+        \item If $\tr\rho=1$ and $\ker\sigma\subseteq\ker\rho$, then
               $D(\rho^{\otimes n}\Vert\sigma^{\otimes n})=n\,D(\rho\Vert\sigma)$
               for all $n\in\mathbb{N}$.
     \end{enumerate}
@@ -967,14 +958,9 @@ by one measurement, and bounds the trace distance below by the overlap.
     for some $c_k\ge 0$, whence $\rho_1\otimes\rho_2\le (c_1c_2)(\sigma_1\otimes\sigma_2)$
     and $\ker(\sigma_1\otimes\sigma_2)\subseteq\ker(\rho_1\otimes\rho_2)$; induction
     on $n$ gives the $n$-fold statement.
-    For (3), using Lemma~\ref{lem:trace_function_double_sum} in the product
-    eigenbases of $\rho_1\otimes\rho_2$ and $\sigma_1\otimes\sigma_2$, the
-    logarithm splits on strictly positive eigenvalue products as
-    $\log(\lambda_1\lambda_2)=\log\lambda_1+\log\lambda_2$ and
-    $\log(\mu_1\mu_2)=\log\mu_1+\log\mu_2$, while kernel inclusion kills every
-    cross term with $\mu_1\mu_2=0$ and $\lambda_1\lambda_2>0$. Factoring the
-    unitary overlap sums yields (\ref{eq:relative_entropy_kronecker_add}), and
-    induction on $n$ with $\tr\rho=1$ gives $D(\rho^{\otimes n}\Vert\sigma^{\otimes n})=nD(\rho\Vert\sigma)$.
+    For (3), apply (\ref{eq:entropy_tensor_additivity}) of
+    Theorem~\ref{thm:relative_entropy_ancilla_additivity_support} and induct on
+    $n$, using $\tr\rho=1$ and the kernel inclusion of (2).
 \end{proof}
 
 \begin{definition}[Spectral pinching channel]
@@ -1278,12 +1264,13 @@ by one measurement, and bounds the trace distance below by the overlap.
     for large $n$. Combining this upper bound with
     Theorem~\ref{thm:quantum_stein_converse} yields (\ref{eq:wolf_8_50_finite}).
 
-    For (2), choose a unit vector $u\in\ker\sigma$ with $\rho u\neq 0$, set
-    $P_1=\ketbra{u}{u}$ and $Q_1=\Id-P_1$, and define
-    $P_n=\Id-Q_1^{\otimes n}$. Then $0\le P_n\le\Id$, $\sigma Q_1=\sigma$ gives
-    $\sigma^{\otimes n}P_n=0$, and
-    $\operatorname{Re}\tr[\rho^{\otimes n}(\Id-P_n)]=(\operatorname{Re}\tr[\rho Q_1])^n
-    =(1-\braket{u}{\rho u})^n\to 0$, so $\beta_n(\varepsilon)=0$ for all large $n$.
+    For (2), let $Q$ be the support projection of $\sigma$ and put
+    $q=\tr[\rho Q]\in[0,1]$. If $q=1$, then $\tr[\rho(\Id-Q)]=0$, hence
+    $\rho=\rho Q$ and $\ker\sigma\subseteq\ker\rho$, contrary to assumption; so
+    $q<1$. The projection $P_n=\Id-Q^{\otimes n}$ satisfies
+    $\sigma^{\otimes n}P_n=0$, since $\sigma Q=\sigma$, and
+    $\tr[\rho^{\otimes n}(\Id-P_n)]=q^n\to 0$, so $\beta_n(\varepsilon)=0$ for
+    all large $n$.
 
     Part~(3) follows immediately from (1) (where $\beta_n(\varepsilon)>0$
     eventually by Theorem~\ref{thm:quantum_stein_converse}) and (2) (where

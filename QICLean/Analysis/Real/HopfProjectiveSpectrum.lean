@@ -265,7 +265,13 @@ theorem hasOrderInterval_map_of_projectiveDiameter_ne_top
 
 /-- The corrected projective spectral bound, in real and imaginary
 coordinates. Either finite diameter or an interior fixed cone vector
-suffices. The finite-diameter case also allows boundary fixed vectors. -/
+suffices. The finite-diameter case also allows boundary fixed vectors.
+
+**Corrected (false-source, boundary fixed point with infinite diameter):** Wolf's Eq. (8.91) is
+printed for every nonzero fixed vector of the cone, with no condition on the diameter. With
+`tanh ∞ = 1` it fails for `(x, y) ↦ (x, 2y)` on the quadrant, which fixes `(1, 0)` and has the
+eigenvalue `2`; see `ProjectiveDiameterCounterexample.boundary_fixed_point_counterexample` and
+`docs/paper-gaps/wolf_ch8_projective_spectral_bound.tex`. -/
 theorem norm_le_diameter_factor_of_complex_eigenpair
     (hC : (C : ConvexCone ℝ E).Salient) {T : E →L[ℝ] E}
     (hT : ∀ z ∈ C, T z ∈ C) {u c a b : E} (hu : u ∈ interior (C : Set E))

@@ -109,7 +109,13 @@ $f(0)\leq 0$ and $A\leq 0$.\footnote{Formal declarations in
 \leanid{Matrix.IsOperatorMonotoneOn.jensen_subunital},
 \leanid{Matrix.IsOperatorAntitoneOn.jensen_subunital}, and
 \leanid{Matrix.IsOperatorMonotoneOn.jensen_subunital_Iic}.}
-\item \textbf{Corollary~5.3(1) on $[0,\infty)$:} assembling the family
+\item \textbf{Corollary~5.3(1) on intervals unbounded above:} the printed
+statement holds for every interval $I\ni0$ that is unbounded above. After a
+translation, the case of $[0,\infty)$ shows that $-f$ is operator convex on $I$,
+and Corollary~5.3(2) applies to $-f$.\footnote{Formal declaration:
+\leanid{Matrix.IsOperatorMonotoneOn.jensen_sum_subunital_of_isUpperSet} in
+\doclink{QICLean/Channel/Convexity/OperatorMonotoneDual}.}
+On $[0,\infty)$, assembling the family
 $(T_i)$ on block-diagonal matrices yields
 $\sum_i T_i(f(A_i))\leq f(\sum_i T_i(A_i))$ for operator-monotone $f$ on
 $[0,\infty)$ with $f(0)\geq 0$ and $A_i\geq 0$, together with the anti-monotone

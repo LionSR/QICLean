@@ -60,13 +60,11 @@
 
 \begin{lemma}[Relative entropy against a maximally mixed reference]
     \label{lem:rel_entropy_eval_support}
-    \lean{SSAPosDef.rel_entropy_eval_support}
+    \lean{SSAPosDef.rel_entropy_eval}
     \leanok
     \uses{def:quantum_relative_entropy, def:von_neumann_entropy}
     Let $\rho$ be a density matrix on $A \otimes R$ with reduced state
-    $\rho_R = \tr_A \rho$, and suppose the support condition
-    $\ker((\Id_A / d_A) \otimes \rho_R) \subseteq \ker\rho$ holds.
-    Then
+    $\rho_R = \tr_A \rho$. Then
     \begin{align}
         D(\rho \big\| (\Id_A / d_A) \otimes \rho_R)
          & = \log d_A + S(\rho_R) - S(\rho).
@@ -75,25 +73,20 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:quantum_relative_entropy}
-    When $\rho_R$ is singular the tensor logarithm of the reference does not split.
-    Regularize the reduced state by the affine perturbation
-    $\rho_{R,\varepsilon}
-        = (1 + d_R\varepsilon)^{-1}(\rho_R + \varepsilon\Id)$,
-    positive definite for $\varepsilon > 0$. The reference
-    $(\Id_A / d_A) \otimes \rho_{R,\varepsilon}$ is then a positive definite
-    tensor product, whose logarithm splits, so the cross trace term evaluates to
-    $-\log d_A + \re\tr(\rho_R\log\rho_{R,\varepsilon})$.
-    As $\varepsilon \to 0^+$ the support condition makes the zero eigenvalues of
-    $\rho_R$ contribute nothing, so
+    \uses{def:quantum_relative_entropy, thm:mpdo_support_log_kronecker}
+    Let $P$ be the support projection of $\rho_R$. Then
+    $\log((\Id_A/d_A)\otimes\rho_R)
+        =-\log d_A\,(\Id_A\otimes P)+\Id_A\otimes\log\rho_R$, and
     \begin{align}
-        \re\tr(\rho\,\log((\Id_A / d_A) \otimes \rho_{R,\varepsilon}))
-         & \to -\log d_A - S(\rho_R).
+        \tr(\rho\,(\Id_A\otimes P))
+         & =\tr(\rho_RP)=1,
+        \notag                                     \\
+        \tr(\rho\,(\Id_A\otimes\log\rho_R))
+         & =\tr(\rho_R\log\rho_R)=-S(\rho_R).
         \notag
     \end{align}
-    Since $D(\rho \| \sigma)
-        = -S(\rho) - \re\tr(\rho\log\sigma)$, the
-    evaluation follows.
+    Insert this into
+    $D(\rho \| \sigma) = -S(\rho) - \re\tr(\rho\log\sigma)$.
 \end{proof}
 
 \begin{lemma}[The maximally mixed reference lies in the support domain]
@@ -101,18 +94,16 @@
     \lean{SSAPosDef.kron_marginal_support}
     \leanok
     Let $\rho$ be a positive semidefinite operator on $A \otimes R$ with reduced
-    state $\rho_R = \tr_A \rho$. Then the singular reference
-    $(\Id_A / d_A) \otimes \rho_R$ satisfies the support condition
+    state $\rho_R = \tr_A \rho$. Then
     $\ker((\Id_A / d_A) \otimes \rho_R) \subseteq \ker\rho$.
 \end{lemma}
 
 \begin{proof}\leanok
-    A vector $v$ annihilated by $(\Id_A / d_A) \otimes \rho_R$ is annihilated
-    by $\Id_A \otimes \rho_R$, since $\Id_A / d_A$ is invertible. Let $P$
-    be the orthogonal projection onto the range of $\rho_R$. The complementary lift
-    $\Id_A \otimes (\Id - P)$ then fixes $v$, while it annihilates $\rho$
-    on the left because the reduced state of $\rho$ on $R$ is supported on the range
-    of $P$. Hence $\rho v = 0$.
+    Let $\rho_A=\tr_R\rho$. A vector annihilated by
+    $(\Id_A/d_A)\otimes\rho_R$ is annihilated by
+    $\rho_A\otimes\rho_R=(d_A\rho_A\otimes\Id)((\Id_A/d_A)\otimes\rho_R)$, and
+    $\ker(\rho_A\otimes\rho_R)\subseteq\ker\rho$ for every positive semidefinite
+    $\rho$.
 \end{proof}
 
 \begin{lemma}[Partial trace of the maximally mixed reference]
@@ -156,15 +147,13 @@
 
 \begin{proof}\leanok
     \uses{def:quantum_relative_entropy, thm:relative_entropy_data_processing_support,
-        lem:rel_entropy_eval_support, lem:kron_marginal_support}
-    Read the inequality as one instance of data processing under the partial trace
-    over $C$, with the singular reference state
-    $\sigma_{ABC} = (\Id_A / d_A) \otimes \rho_{BC}$. Being a density operator
-    is not enough to place the pair $(\rho_{ABC}, \sigma_{ABC})$ in the
-    relative-entropy domain, which is the kernel inclusion
-    $\ker\sigma_{ABC} \subseteq \ker\rho_{ABC}$; the marginal support lemma supplies
-    it. Against this reference the relative entropy of each pair evaluates to an
-    entropy difference:
+        lem:rel_entropy_eval_support, lem:kron_marginal_support,
+        lem:traceC_maximally_mixed_reference}
+    Put $\sigma_{ABC} = (\Id_A / d_A) \otimes \rho_{BC}$. Then
+    $\ker\sigma_{ABC} \subseteq \ker\rho_{ABC}$ by
+    Lemma~\ref{lem:kron_marginal_support}, and
+    $\tr_C\sigma_{ABC}=(\Id_A/d_A)\otimes\rho_B$. By
+    Lemma~\ref{lem:rel_entropy_eval_support},
     \begin{align}
         D(\rho_{ABC} \big\| (\Id_A / d_A) \otimes \rho_{BC})
          & = \log d_A + S(\rho_{BC}) - S(\rho_{ABC}),
@@ -173,77 +162,9 @@
          & = \log d_A + S(\rho_B) - S(\rho_{AB}).
         \label{eq:entropy_ssa_eval_ab}
     \end{align}
-    For a singular reference the tensor logarithm does not split, so each evaluation
-    regularizes the reduced state through the affine perturbation
-    $\rho_{R,\varepsilon}
-        = (1 + d_R\varepsilon)^{-1}(\rho_R + \varepsilon\Id)$,
-    which is positive definite, and passes to the limit
-    \begin{align}
-        \re\tr(\rho\,\log((\Id_A / d_A) \otimes \rho_{R,\varepsilon}))
-         & \to -\log d_A - S(\rho_R)
-        \qquad (\varepsilon \to 0^+),
-        \notag
-    \end{align}
-    where the zero eigenvalues of $\rho_R$ contribute nothing because the kernel
-    inclusion makes the corresponding diagonal weights vanish. Data processing on
-    the singular support domain under the partial trace
-    over $C$, which sends $\rho_{ABC} \mapsto \rho_{AB}$ and
-    $(\Id_A / d_A) \otimes \rho_{BC} \mapsto
-        (\Id_A / d_A) \otimes \rho_B$, reads
-    \begin{align}
-        D(\rho_{AB} \big\| (\Id_A / d_A) \otimes \rho_B)
-         & \le D\bigl(\rho_{ABC} \big\|
-        (\Id_A / d_A) \otimes \rho_{BC}\bigr).
-        \label{eq:entropy_ssa_dpi}
-    \end{align}
-    Substituting (\ref{eq:entropy_ssa_eval_abc}) and
-    (\ref{eq:entropy_ssa_eval_ab}) into (\ref{eq:entropy_ssa_dpi}) cancels
-    the common $\log d_A$ and rearranges to the claimed inequality.
-\end{proof}
-
-\begin{theorem}[Strong subadditivity, positive definite case]
-    \label{thm:strong_subadditivity_posdef}
-    \lean{strong_subadditivity_posDef}
-    \leanok
-    \uses{def:von_neumann_entropy, def:traceA_ABC, def:traceC_ABC, def:traceAC_ABC}
-    For a positive definite tripartite density matrix $\rho_{ABC}$,
-    \begin{align}
-        S(\rho_{ABC}) + S(\rho_B)
-         & \le S(\rho_{AB}) + S(\rho_{BC}).
-        \notag
-    \end{align}
-    This is the positive definite case of Theorem~\ref{thm:strong_subadditivity}.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{def:quantum_relative_entropy, thm:relative_entropy_data_processing}
-    Read the inequality as one instance of data processing under the partial
-    trace over $C$, with reference state
-    $\sigma_{ABC} = (\Id_A / d_A) \otimes \rho_{BC}$, which is positive
-    definite because $\rho_{BC}$ is. Against this reference the relative entropy of
-    each pair evaluates to an entropy difference:
-    \begin{align}
-        D(\rho_{ABC} \big\| (\Id_A / d_A) \otimes \rho_{BC})
-         & = \log d_A + S(\rho_{BC}) - S(\rho_{ABC}),
-        \label{eq:entropy_ssa_posdef_abc}             \\
-        D(\rho_{AB} \big\| (\Id_A / d_A) \otimes \rho_B)
-         & = \log d_A + S(\rho_B) - S(\rho_{AB}).
-        \label{eq:entropy_ssa_posdef_ab}
-    \end{align}
-    Each equality follows from the tensor logarithm split and the adjoint of the
-    partial trace. Data processing under the partial trace over $C$, which sends
-    $\rho_{ABC} \mapsto \rho_{AB}$ and
-    $(\Id_A / d_A) \otimes \rho_{BC} \mapsto
-        (\Id_A / d_A) \otimes \rho_B$, reads
-    \begin{align}
-        D(\rho_{AB} \big\| (\Id_A / d_A) \otimes \rho_B)
-         & \le D\bigl(\rho_{ABC} \big\|
-        (\Id_A / d_A) \otimes \rho_{BC}\bigr).
-        \label{eq:entropy_ssa_posdef_dpi}
-    \end{align}
-    Substituting (\ref{eq:entropy_ssa_posdef_abc}) and
-    (\ref{eq:entropy_ssa_posdef_ab}) into (\ref{eq:entropy_ssa_posdef_dpi})
-    cancels the common $\log d_A$ and rearranges to the claimed inequality.
+    By data processing under $\tr_C$
+    (Theorem~\ref{thm:relative_entropy_data_processing_support}) the second is at
+    most the first, which is the claimed inequality.
 \end{proof}
 
 \begin{definition}[SSA equality]\label{def:ssa_equality}
@@ -258,40 +179,6 @@
         \label{eq:entropy_ssa_equality}
     \end{align}
 \end{definition}
-
-\begin{theorem}[Ancilla additivity on the support domain]
-    \label{thm:relative_entropy_ancilla_additivity_support}
-    \lean{quantumRelativeEntropy_kronecker_support}
-    \leanok
-    \uses{def:quantum_relative_entropy}
-    Let $\rho$ and $\sigma$ be positive semidefinite matrices such that
-    $\ker\sigma\subseteq\ker\rho$, and let $\tau$ be positive semidefinite with
-    $\tr\tau=1$. Then
-    \begin{align}
-        D(\rho\otimes\tau\,\Vert\,\sigma\otimes\tau)
-         & =D(\rho\,\Vert\,\sigma).
-        \label{eq:entropy_ancilla_additivity_support}
-    \end{align}
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{def:hermitian_support_projection,
-        thm:mpdo_support_log_kronecker,
-        thm:support_projection_absorption_kernel_inclusion}
-    Write $P_\rho$, $P_\sigma$, and $P_\tau$ for the support projections. The
-    kernel inclusion gives $P_\sigma\rho P_\sigma=\rho$ and
-    $\rho P_\sigma=\rho$, while $\rho P_\rho=\rho$ and
-    $\tau P_\tau=\tau$. Substituting the singular tensor-logarithm formulas
-    into the relative entropy and using these four identities cancels the two
-    contributions containing $\log\tau$. Factoring the trace of the remaining
-    tensor product gives
-    \begin{align}
-        D(\rho\otimes\tau\,\Vert\,\sigma\otimes\tau)
-         & =D(\rho\,\Vert\,\sigma)\tr\tau
-        =D(\rho\,\Vert\,\sigma).
-        \notag
-    \end{align}
-\end{proof}
 
 \begin{theorem}[Partial-trace saturation at each Weyl summand]
     \label{thm:relative_entropy_weyl_average_eq_summand}

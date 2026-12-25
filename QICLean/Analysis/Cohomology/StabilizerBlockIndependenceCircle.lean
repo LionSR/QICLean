@@ -115,7 +115,7 @@ theorem ScalarCohomology.mem_range_map_circleRepresentationRes_iff [Finite G] (f
     exact ⟨_, (circleToComplexUnits_map_res_apply f a).symm⟩
   · rintro ⟨b, hb⟩
     obtain ⟨a, rfl⟩ := circleToComplexUnits_map_surjective G b
-    refine ⟨a, circleToComplexUnits_map_injective S ?_⟩
+    refine ⟨a, circleToComplexUnits_map_injective S 2 ?_⟩
     exact (circleToComplexUnits_map_res_apply f a).trans hb
 
 end Restriction

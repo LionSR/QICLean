@@ -196,19 +196,17 @@ theorem sandwichedRenyiTwoTrace_support_compression
     rw [← map_mul]
   rw [hsquare, Matrix.trace_mul_mul_conjTranspose_of_conjTranspose_mul_eq_one V hV]
 
-/-- A faithful-reference density-operator proof of
-$D(\rho\Vert\omega)\leq\log Q_2(\rho,\omega)$ reduces the support-restricted
-case to the support compression.  Both ambient matrices have trace one, and
-isometric trace preservation supplies the corresponding normalizations for
-the compressed matrices.  The faithful inequality is an explicit hypothesis
-and is not proved here. -/
-theorem quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace_of_faithful
+/-- The support-restricted order-two sandwiched comparison.
+
+For a density matrix \(\rho\) and a positive semidefinite \(\omega\) with
+\(\ker\omega\subseteq\ker\rho\), Umegaki relative entropy is bounded by the
+logarithm of the order-two sandwiched trace. The proof compresses to the
+support of \(\omega\), where the reference is positive definite, and applies
+`quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace_posDef`. -/
+theorem quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace
     {ρ ω : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef) (hω : ω.PosSemidef)
-    (hρtr : ρ.trace = 1) (hωtr : ω.trace = 1)
-    (hker : ∀ v : Fin D → ℂ, ω *ᵥ v = 0 → ρ *ᵥ v = 0)
-    (hfaithful : ∀ {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℂ),
-      A.PosSemidef → B.PosDef → A.trace = 1 → B.trace = 1 →
-        quantumRelativeEntropy A B ≤ Real.log (sandwichedRenyiTwoTrace A B)) :
+    (hρtr : ρ.trace = 1)
+    (hker : ∀ v : Fin D → ℂ, ω *ᵥ v = 0 → ρ *ᵥ v = 0) :
     quantumRelativeEntropy ρ ω ≤ Real.log (sandwichedRenyiTwoTrace ρ ω) := by
   obtain ⟨k, V, hV, hRange⟩ := hω.isOrthogonalProjection_supportProj.exists_range_isometry
   let ρc := Vᴴ * ρ * V
@@ -225,46 +223,19 @@ theorem quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace_of_faithful
     simpa only [ρc] using
       hρ.eq_expansion_compression_of_kernel_le_of_mul_conjTranspose_eq_supportProj
         hω hker V hRange
-  have hωexpand : V * ωc * Vᴴ = ω := by
-    simpa only [ωc] using
-      hω.eq_expansion_compression_of_kernel_le_of_mul_conjTranspose_eq_supportProj hω
-        (fun _ hv => hv) V hRange
   have hρctr : ρc.trace = 1 := by
     calc
       ρc.trace = (V * ρc * Vᴴ).trace :=
         (Matrix.trace_mul_mul_conjTranspose_of_conjTranspose_mul_eq_one V hV ρc).symm
       _ = ρ.trace := congrArg Matrix.trace hρexpand
       _ = 1 := hρtr
-  have hωctr : ωc.trace = 1 := by
-    calc
-      ωc.trace = (V * ωc * Vᴴ).trace :=
-        (Matrix.trace_mul_mul_conjTranspose_of_conjTranspose_mul_eq_one V hV ωc).symm
-      _ = ω.trace := congrArg Matrix.trace hωexpand
-      _ = 1 := hωtr
-  have hcompressed := hfaithful ρc ωc hρc hωc hρctr hωctr
+  have hcompressed := quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace_posDef hρc hωc hρctr
   calc
     quantumRelativeEntropy ρ ω = quantumRelativeEntropy ρc ωc :=
       quantumRelativeEntropy_support_compression hρ hω hker V hV hRange
     _ ≤ Real.log (sandwichedRenyiTwoTrace ρc ωc) := hcompressed
     _ = Real.log (sandwichedRenyiTwoTrace ρ ω) := congrArg Real.log
       (sandwichedRenyiTwoTrace_support_compression hρ hω hker V hV hRange).symm
-
-/-- The support-restricted order-two sandwiched comparison.
-
-For density matrices \(\rho,\omega\) with
-\(\ker\omega\subseteq\ker\rho\), Umegaki relative entropy is bounded by the
-logarithm of the order-two sandwiched trace. The proof compresses to the
-support of \(\omega\), where the reference is positive definite, and applies
-`quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace_posDef`. -/
-theorem quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace
-    {ρ ω : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef) (hω : ω.PosSemidef)
-    (hρtr : ρ.trace = 1) (hωtr : ω.trace = 1)
-    (hker : ∀ v : Fin D → ℂ, ω *ᵥ v = 0 → ρ *ᵥ v = 0) :
-    quantumRelativeEntropy ρ ω ≤ Real.log (sandwichedRenyiTwoTrace ρ ω) := by
-  exact quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace_of_faithful
-    hρ hω hρtr hωtr hker
-    (fun A B hA hB hAtr _hBtr =>
-      quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace_posDef hA hB hAtr)
 
 end
 
@@ -559,10 +530,6 @@ theorem mutualInformation_le_log_operatorSchmidtRank
       Real.log (Matrix.operatorSchmidtRank ρ) := by
   let ω := Matrix.partialTraceRight ρ ⊗ₖ Matrix.partialTraceLeft ρ
   have hω : ω.PosSemidef := hρ.1.partialTraceRight.kronecker hρ.1.partialTraceLeft
-  have hωtr : ω.trace = 1 := by
-    dsimp only [ω]
-    rw [Matrix.trace_kronecker, Matrix.trace_partialTraceRight,
-      Matrix.trace_partialTraceLeft, hρ.2, one_mul]
   have hker : ∀ v : Fin dA × Fin dB → ℂ, ω *ᵥ v = 0 → ρ *ᵥ v = 0 := by
     simpa only [ω] using hρ.1.productMarginals_kernel_le
   let e : (Fin dA × Fin dB) ≃ Fin (dA * dB) := finProdFinEquiv
@@ -573,15 +540,12 @@ theorem mutualInformation_le_log_operatorSchmidtRank
   have hρtr' : ρ'.trace = 1 := by
     dsimp only [ρ']
     rw [Matrix.trace_submatrix_equiv, hρ.2]
-  have hωtr' : ω'.trace = 1 := by
-    dsimp only [ω']
-    rw [Matrix.trace_submatrix_equiv, hωtr]
   have hker' : ∀ v : Fin (dA * dB) → ℂ, ω' *ᵥ v = 0 → ρ' *ᵥ v = 0 := by
     simpa only [ρ', ω'] using Matrix.mulVec_submatrix_support e hker
   have hrelative' :
       quantumRelativeEntropy ρ' ω' ≤ Real.log (Entropy.sandwichedRenyiTwoTrace ρ' ω') :=
     Entropy.quantumRelativeEntropy_le_log_sandwichedRenyiTwoTrace
-      hρ' hω' hρtr' hωtr' hker'
+      hρ' hω' hρtr' hker'
   have hrelative :
       quantumRelativeEntropy ρ ω ≤ Real.log (Entropy.sandwichedRenyiTwoTrace ρ ω) := by
     calc

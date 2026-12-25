@@ -89,10 +89,8 @@ different transfer object. Even up to scalar normalization, idempotence of
 $\mathcal E_M$ classifies tensors through the doubled-index MPS transfer rather
 than through the MPDO ZCL diagram.
 
-\paragraph{Classification: resolved definition drift.}
-An earlier formal definition of ZCL was doubled-index CP-transfer idempotence,
-whereas the source definition uses the physical-trace transfer. The source
-definition is now formalized by
+\paragraph{The formal definition.}
+The source definition uses the physical-trace transfer. It is formalized by
 \leanid{MPOTensor.IsPhysicalTraceIdempotent}, whose equation characterization
 is
 \begin{align}
@@ -104,7 +102,7 @@ The predicate \leanid{MPOTensor.IsSourceZCL} records a separate,
 scale-invariant up-to-scalar relation. It is distinct from both the paper's
 literal diagram and the doubled-index predicate.
 
-The development witnesses this deviation through
+The two conditions are different, by
 \leanid{MPOTensor.exists_isPRFP_not_isTransferIdempotent}. Take
 $d=d_K=2$, $D'=D=1$, and
 \begin{align}
@@ -201,15 +199,14 @@ Two normalization conventions are used in the theorems below:
     source's ZCL transfer.
 \end{enumerate}
 
-The source definition and the scale-invariant relation are now both
-formalized. The declaration
+The declaration
 \leanid{MPOTensor.IsPhysicalTraceIdempotent} records the literal fixed-tensor
 diagram, \leanid{MPOTensor.IsSourceZCL} records the nonzero up-to-scalar
 relation, and \leanid{MPSTensor.IsTransferIdempotent} records the doubled-index
 CP-transfer condition. These predicates must remain distinct.
 
 For the renormalization condition in Definition~4.1 of
-Ref.~\cite{Cirac2016MPDO_arXiv}, Proposition~\texttt{propsimple} is now proved
+Ref.~\cite{Cirac2016MPDO_arXiv}, Proposition~\texttt{propsimple} is proved
 at the explicit normalization boundary: every positive-length ring is
 positive semidefinite and has nonzero trace. The primary source-facing
 declarations are \leanid{MPOTensor.IsPhysicalTraceIdempotent} for
@@ -232,10 +229,10 @@ omitted.
 In Theorem~4.9 of Ref.~\cite{Cirac2016MPDO_arXiv}, the literal implication
 (iv)$\Rightarrow$(v) is refuted by the unequal repeated-copy example described
 below. The source route (ii)$\Rightarrow$(iv)$\Rightarrow$(v) also breaks at
-its first step, as explained in
-\path{docs/paper-gaps/cpgsv17_pf_rank_one.tex}.
+its first step, and the implication (ii)$\Rightarrow$(v) is itself false, as
+explained in \path{docs/paper-gaps/cpgsv17_pf_rank_one.tex}.
 
-\paragraph{Amendment for the fixed-tensor implication in Theorem~4.9.}
+\paragraph{The fixed-tensor implication in Theorem~4.9.}
 The first convention is scale invariant at the level of the generated state
 family, but it cannot be substituted unchanged into the implication to the
 exact trace-preserving maps of Definition~4.1 in
@@ -318,10 +315,7 @@ Literal physical-trace idempotence implies normalized ZCL only together with
 $\mathcal T_M\ne0$, or an equivalent generated-MPDO nondegeneracy assumption.
 Without that clause, the zero transfer is idempotent but does not satisfy
 Eqs.~(\ref{eq:zcl_scale_invariant_nonzero}) and
-(\ref{eq:zcl_scale_invariant_quasi_idempotence}). Every source-facing
-description that calls the doubled-index literal notion ``definitionally zero
-correlation length'' must be weakened to a separate bridge with the nonzero
-hypothesis stated explicitly.
+(\ref{eq:zcl_scale_invariant_quasi_idempotence}).
 
 \paragraph{Definition~4.1 gives the forward physical-trace equation.}
 The theorem
@@ -355,24 +349,14 @@ canonical-form and normalized-MPDO assumptions.
 
 \paragraph{Effect on the purification witness.}
 The diagonal purification in Eq.~(\ref{eq:zcl_purification_tensor}) has
-$\mathcal T_M=1$ and therefore already satisfies the source ZCL equation. The
-earlier claim that this witness fails zero correlation length resulted from
-using $\mathcal E_M=\tfrac12\operatorname{id}$ in place of the physical-trace
-transfer. Under the scale-invariant repaired interpretation, it is a positive
-example showing that the up-to-scalar condition captures the maximally mixed
-product state. This conclusion does not identify that condition with the
+$\mathcal T_M=1$ and therefore satisfies the source ZCL equation, although
+$\mathcal E_M=\tfrac12\operatorname{id}$ is not idempotent. Under the
+scale-invariant repaired interpretation, it is a positive example showing that
+the up-to-scalar condition captures the maximally mixed product state. This conclusion does not identify that condition with the
 paper's literal fixed-representative diagram.
 
-\paragraph{Historical resolution of the doubled-index coercion.}
-Commit \texttt{43fb8749} introduced the former blocked-RFP construction, whose
-proof treated doubled-index idempotence as the zero-correlation-length clause
-of Theorem~4.9 in Ref.~\cite{Cirac2016MPDO_arXiv}. Commit
-\texttt{74fb83dd} marked that dependence as unfaithful. Commit
-\texttt{32482c47} removed the coercion and the paper-facing theorem chain, and
-commit \texttt{fc135934} removed the remaining obsolete module. No such
-coercion route remains in the development.
-
-The present formalization separates the three transfer notions. The literal
+\paragraph{The transfer notions and Theorem~4.9.}
+Three transfer notions are kept separate. The literal
 Definition~4.2 conclusion
 \begin{align}
     \mathcal T_M^2
@@ -412,23 +396,22 @@ linked exactly by
 \leanid{MPOTensor.weight_copy_independent_of_isPhysicalTraceIdempotent}, with
 its simple-canonical existential form supplied by
 \leanid{MPOTensor.IsSimpleCanonicalForm.exists_weight_copy_independent_of_isPhysicalTraceIdempotent}.
-Both results follow directly from the literal weighted-block equation. The
-older \leanid{MPOTensor.IsSourceZCL} declarations remain separate scale-invariant
-generalizations and are no longer used as source nodes. When the factorizations
-of condition~(iv) are supplied as a hypothesis, the Proposition~C.7 channel
+Both results follow directly from the literal weighted-block equation. When
+the factorizations of condition~(iv) are supplied as a hypothesis, the Proposition~C.7 channel
 pairs combine, through the mutually orthogonal outer physical supports, into a
 single pair of trace-preserving completely positive maps:
 \leanid{MPOTensor.%
 blockTwo_isRFPViaTS_of_commonWeightAbsorbedBNTChannels_of_orthogonalSupports}.
-Whether (ii)$\Rightarrow$(v) holds by another argument is not decided.
+Without them, (ii)$\Rightarrow$(v) is false:
+\leanid{MPOTensor.CPSVBlockingChannelCounterexample.%
+printed_propositionC15_and_theorem49_ii_to_v_are_false} gives a tensor
+satisfying condition~(ii) and the standing hypotheses whose two-site block is
+not a renormalization fixed point.
 
-By contrast, the raw implication (iv)$\Rightarrow$(v) is not a remaining
-assembly problem. It is a refuted \emph{unfaithful statement}, and treating
-the one-factorization result as though outer-sector assembly would prove it is
-\emph{proof-path drift}. The hidden use of ZCL through
-\texttt{lemmus} in the proof of \texttt{prop3to4} in
-Ref.~\cite{Cirac2016MPDO_arXiv} is a separate instance of the same proof-path
-drift. The former doubled-index theorem was removed rather than renamed.
+The implication (iv)$\Rightarrow$(v) is false without the common-weight
+hypothesis, by the repeated-copy example above. The proof of
+\texttt{prop3to4} in Ref.~\cite{Cirac2016MPDO_arXiv} uses ZCL through
+\texttt{lemmus}, although ZCL is not among its hypotheses.
 
 \bibliographystyle{alpha}
 \bibliography{references}

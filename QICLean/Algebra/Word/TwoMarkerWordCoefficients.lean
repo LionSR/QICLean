@@ -219,7 +219,7 @@ coefficients is required, and noncommutative products retain their order.
 interpolation; evaluated operator families need not be bases. This is the
 finite scalar recovery supplied by QICLean. The source distinction is
 recorded at:
-https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf
+docs/paper-gaps/aklv13_interpolation_and_word_count.tex
 
 ### References
 

@@ -21,20 +21,8 @@
 Appendix C.2 of Cirac--P\'erez-Garc\'ia--Schuch--Verstraete relates the strong
 area law and zero correlation length for a simple matrix product density
 operator to an outer-product factorization of a finite trace matrix
-\cite[Appendix~C.2, Lemmas~C.3--C.4]{Cirac2016MPDO_arXiv}.\footnote{For
-traceability, this note corresponds to
-\href{https://github.com/LionSR/TNLean/issues/1041}{issue \#1041}. The
-underlying question was isolated in
-\href{https://github.com/LionSR/TNLean/issues/832}{issue \#832}; the finite
-counterexample was added in
-\href{https://github.com/LionSR/TNLean/pull/849}{pull request \#849}; and the
-positive-semidefinite replacement theorem was added in
-\href{https://github.com/LionSR/TNLean/pull/917}{pull request \#917}. The
-inverse-map provenance question is recorded in
-\href{https://github.com/LionSR/TNLean/issues/4270}{issue \#4270}; the
-preceding audit and obstruction verdict are recorded in
-\href{https://github.com/LionSR/TNLean/issues/3593}{issue \#3593}. The source
-passage is \path{Papers/1606.00608/MPDO-22-12-17-2.tex:1394--1499}.}
+\cite[Appendix~C.2, Lemmas~C.4--C.5]{Cirac2016MPDO_arXiv}.\footnote{Source
+passage: \path{Papers/1606.00608/MPDO-22-12-17-2.tex:1394--1499}.}
 
 The paper constructs positive semidefinite neighboring operators
 $\eta_{k,h}$ and defines the trace matrix $T$ by
@@ -759,7 +747,7 @@ transferMap_posDef_eigenvalue_lt_one}}.}
 By itself this tensor therefore violates the source's convention that some
 coefficient has unit modulus.
 
-\subsection{Resolution of the Case-II source-context assertion (2026-08-29)}
+\subsection{An ambient tensor that refutes the Case-II conclusion}
 \label{sec:cpgsv17_caseii_resolution}
 
 A fifth letter supplies the missing sector. The resulting ambient tensor has
@@ -776,9 +764,7 @@ semidefinite neighboring operators and normalized rank-one neighboring traces
 $\tr(\eta_{k,h})=a_kb_h$, $\sum_k a_kb_k=1$.\footnote{\sloppy Formal
 declaration:
 {\scriptsize\leanid{MPOTensor.NeighboringTraceObstructionAmbientCounterexample.%
-printed_theorem49_ii_to_iv_is_false}}, added in
-\href{https://github.com/LionSR/TNLean/pull/7405}{TNLean pull request \#7405}
-for \href{https://github.com/LionSR/TNLean/issues/6775}{TNLean issue \#6775}.}
+printed_theorem49_ii_to_iv_is_false}}.}
 This refutes the representativewise conclusion of
 Proposition~\texttt{prop2to3}, and with it the implication from condition~(ii)
 to condition~(iv) of Theorem~4.9.
@@ -825,8 +811,23 @@ an arbitrary virtual boundary is
 physCloseN_eq_sum_commonWeightAbsorbedBasis_of_gauge_toTensor}}.}
 
 Since Proposition~\texttt{prop2to3} does not provide the factorizations, the
-printed route from condition~(ii) to condition~(v) is broken. Whether
-condition~(ii) implies condition~(v) by another argument is not decided here.
+printed route from condition~(ii) to condition~(v) is broken. The implication
+itself is false as well. For a five-letter tensor $K$ of the form constructed
+in Section~\ref{sec:cpgsv17_caseii_resolution}, which satisfies condition~(ii)
+and all the standing hypotheses recalled there, no trace-preserving completely
+positive map sends the two-site closure of $K$ to its three-site closure for
+every virtual boundary matrix, and none sends the two-site closure to the
+four-site closure for every virtual boundary matrix. Hence the two-site block
+of $K$ does not satisfy Definition~4.1, which contradicts condition~(v). The
+first assertion also refutes Proposition~\texttt{prop2to5}. The proof exhibits
+a virtual boundary matrix for which the trace norm of the closure increases
+with the length.\footnote{\sloppy Formal
+declaration:
+{\scriptsize\leanid{MPOTensor.CPSVBlockingChannelCounterexample.%
+printed_propositionC15_and_theorem49_ii_to_v_are_false}} in
+\path{TNLean/MPS/Examples/NonCartesianSectors/CPSVBlockingChannelAmbientCounterexample.lean}.
+The calculation is given in the TNLean note
+\url{https://sirui-lu.com/TNLean/paper-gaps/cpsv16_prop_c15_blocking_channel_false.pdf}.}
 
 \section{Conclusion}
 \label{sec:cpgsv17_conclusion}
@@ -839,7 +840,9 @@ conclusion holds under positive semidefiniteness, under linear independence of
 one of the closed tensor families, and, for the source's own trace matrix, in
 Case~I, where the tensor is injective and normal. In Case~II the conclusion is
 false for absorbed representatives, by the five-letter tensor of
-Section~\ref{sec:cpgsv17_caseii_resolution}.
+Section~\ref{sec:cpgsv17_caseii_resolution}. Of the implications of
+Theorem~4.9, (ii)$\Rightarrow$(iv), (ii)$\Rightarrow$(v) and
+(iv)$\Rightarrow$(v) are false as printed.
 
 \bibliographystyle{alpha}
 \bibliography{references}

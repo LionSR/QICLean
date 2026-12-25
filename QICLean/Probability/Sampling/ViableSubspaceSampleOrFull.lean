@@ -129,12 +129,7 @@ This supports ALVV, arXiv:1602.08828v2, Lemma `l:rs`, lines 530–558,
 and the merge analysis, lines 1777–1817.
 
 The event is constructed for a fixed input. No measurability of its choice
-as the input space varies, or of an adaptive randomized tree, is asserted.
-
-**Local fix (complex sphere net count):** The failure estimate retains the
-corrected exponent `2 * dim(T)` and net scale, as documented in
-`docs/paper-gaps/alvv16_random_sampling_net_count.tex`.
--/
+as the input space varies, or of an adaptive randomized tree, is asserted. -/
 
 open scoped TensorProduct
 open MeasureTheory

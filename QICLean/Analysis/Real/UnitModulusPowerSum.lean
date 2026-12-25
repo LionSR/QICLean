@@ -15,7 +15,6 @@ import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 import Mathlib.Tactic.NormNum.BigOperators
 import Mathlib.Tactic.Positivity.Finset
-import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 
 /-!
 # Power-sum non-decay for unit-modulus complex families
@@ -48,7 +47,7 @@ overlaps with a fixed block decay.  It is not the equal-MPV coefficient
 comparison of lines 1184--1192.
 
 The module is purely about complex power sums; it has no MPS
-dependencies and uses no `sorry`/`axiom`/`unsafe`.
+dependencies.
 
 ## Main results
 

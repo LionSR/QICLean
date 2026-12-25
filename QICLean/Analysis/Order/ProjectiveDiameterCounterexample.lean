@@ -10,19 +10,20 @@ public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.Analysis.Normed.Group.Constructions
 public import Mathlib.Algebra.Order.Monoid.Prod
 public import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Algebra.Order.Ring.Prod
 
 /-!
 # A boundary fixed point does not bound the spectrum
 
 Wolf, *Quantum Channels & Operations*, Eq. (8.91), local source
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 1028–1037.
-The bracketed source note proposes allowing a boundary fixed point and infinite
-projective diameter. The positive map `(x,y) ↦ (x,2y)` fixes `(1,0)` but has eigenvalue
-`2` on `(0,1)`. Thus an unrestricted extension with the convention \(\tanh(\infty) = 1\) fails.
+The printed theorem allows a boundary fixed point and infinite projective diameter.
+The positive map `(x,y) ↦ (x,2y)` fixes `(1,0)` but has eigenvalue `2` on `(0,1)`. Thus the
+printed bound fails with the convention \(\tanh(\infty) = 1\).
 Without an infinite-diameter convention, the displayed expression is undefined
-on this example. The finite-diameter/interior-fixed-point theorem is not refuted,
-and no corrected spectral-diameter theorem is supplied.
+on this example. The bound with finite diameter or an interior fixed point is
+`ProperCone.norm_le_diameter_factor_of_complex_eigenpair` in
+`QICLean/Analysis/Real/HopfProjectiveSpectrum.lean`. See
+`docs/paper-gaps/wolf_ch8_projective_spectral_bound.tex`.
 -/
 
 @[expose] public section
@@ -48,7 +49,7 @@ lemma diagonalMap_positive (x : ℝ × ℝ) (hx : x ∈ quadrant) :
     diagonalMap x ∈ quadrant := by
   exact ⟨hx.1, mul_nonneg (by norm_num) hx.2⟩
 
-/-- The fixed-point and eigenvector conditions of the proposed unrestricted extension,
+/-- The fixed-point and eigenvector conditions of the printed theorem,
 with an eigenvalue exceeding every coefficient bounded by one. -/
 theorem boundary_fixed_point_counterexample :
     (∀ x ∈ quadrant, diagonalMap x ∈ quadrant) ∧

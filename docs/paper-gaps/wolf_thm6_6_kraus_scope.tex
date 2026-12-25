@@ -26,13 +26,11 @@ satisfies $T(U^k)=\gamma^kU^k$ for all $k\in\mathbb{N}$, and its spectral
 projections satisfy $T(P_{k+1})=P_k$, where $\gamma=\exp(2\pi i/m)$.
 Neither complete positivity nor trace preservation is assumed.
 
-\section{Elimination of the earlier restrictions}
+\section{The general theorem}
 
-The earlier cyclicity theorem assumed a finite Kraus representation and a
-supplied positive-definite fixed point of the adjoint. Those Kraus-restricted
-compatibility wrappers have since been retired in favor of the abstract
-Schwarz-map declarations. The abstract theorem proves all four clauses
-without either assumption or trace preservation of $T$.\footnote{Formal
+The formal theorem proves all four clauses without assuming a finite Kraus
+representation, a positive-definite fixed point of the adjoint, or trace
+preservation of $T$.\footnote{Formal
 declarations: \leanid{SchwarzMap.wolf_theorem_6_6},
 \leanid{SchwarzMap.peripheral_isRootOfUnity}, and
 \leanid{SchwarzMap.exists_cyclic_decomposition} in
@@ -80,9 +78,8 @@ assembled statement.
 
 \textbf{Verdict: resolved scope restriction.} The source-general theorem
 contains all four conclusions, the canonical phase, and the bound
-$m\leq D^2$, and the retired finite-Kraus cyclicity and peripheral-unitary
-wrappers have been replaced by the abstract Schwarz-map development. The
-theorem states ordinary one-dimensional eigenspaces, as requested; no
+$m\leq D^2$. The
+theorem states ordinary one-dimensional eigenspaces, as in the source; no
 assertion about algebraic multiplicity is inferred merely from geometric
 simplicity.
 

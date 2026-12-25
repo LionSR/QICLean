@@ -371,7 +371,8 @@
     \leanok
     \uses{thm:wolf_upper_triangular_word_bound}
     Under the hypotheses of Theorem~\ref{thm:wolf_upper_triangular_word_bound},
-    suppose in addition that $\nu(\Lambda)\le 1$.  If $D-1\le n$, then
+    suppose in addition that $\nu(\Lambda)\le 1$, and that $\nu(\Lambda)\ne0$ or
+    $D-1\le n$.  Then
     \begin{align}
       \nu\bigl((\Lambda+N)^n\bigr)
       \le \nu(\Lambda^n)
@@ -386,21 +387,15 @@
     \leanok
     \uses{thm:wolf_upper_triangular_word_bound}
     Apply Theorem~\ref{thm:wolf_upper_triangular_word_bound}.  For
-    $1\le k\le D-1$, bound $\binom{n}{k}$ by $n^{D-1}$ and bound
+    $1\le k\le\min\{n,D-1\}$, bound $\binom{n}{k}$ by $n^{D-1}$ and bound
     $\nu(N)^k$ by $\max\{\nu(N),\nu(N)^{D-1}\}$.  Since
-    $0\le\nu(\Lambda)\le1$ and $D-1\le n$,
+    $0\le\nu(\Lambda)\le1$ and $n-k\ge n-D+1$,
     \begin{align}
       \nu(\Lambda)^{n-k}\le\nu(\Lambda)^{n-D+1}.
     \end{align}
-    There are $D-1$ possible positive values of $k$, which gives the first
+    There are at most $D-1$ possible values of $k$, which gives the first
     constant.  If $2(D-1)\le n$, the binomial coefficients are increasing for
     $1\le k\le D-1$, so each is at most $\binom{n}{D-1}$.
-
-% Wolf prints the first estimate for every $n\in\mathbb N$, although the
-% exponent $n-D+1$ is negative when $n<D-1$ and is undefined at
-% $\nu(\Lambda)=0$ without an additional convention.  The estimate above is
-% therefore stated in the range $D-1\le n$, where the displayed
-% natural-power derivation is meaningful.
 \end{proof}
 
 \begin{lemma}[Operator norm of matrix powers]
@@ -459,7 +454,7 @@
       lem:l2_operator_norm_matrix_power}
     Let $\Lambda,N\in M_D(\mathbb C)$, where $\Lambda$ is diagonal and $N$ is
     strictly upper triangular.  Suppose
-    $\lVert\Lambda\rVert_\infty=\mu\le1$.  If $D-1\le n$, then
+    $\lVert\Lambda\rVert_\infty=\mu\le1$, and $\mu\ne0$ or $D-1\le n$.  Then
     \begin{align}
       \lVert(\Lambda+N)^n\rVert_\infty
       \le \mu^n
@@ -478,29 +473,6 @@
     $\ell^2$ operator norm, use submultiplicativity to bound
     $\lVert\Lambda^n\rVert_\infty\le\lVert\Lambda\rVert_\infty^n$, and
     substitute the norm of the diagonal part.
-\end{proof}
-
-\begin{corollary}[Schur estimate with Wolf's subperipheral modulus]
-    \label{cor:wolf_schur_form_subperipheral_modulus}
-    \lean{Matrix.wolf_eq_111_schur_form_subperipheralModulus,
-      Matrix.wolf_eq_111_schur_form_subperipheralModulus_refined}
-    \leanok
-    \uses{def:wolf_subperipheral_modulus,
-      thm:wolf_schur_form_spectral_radius_estimate}
-    Let $T$ be a complex endomorphism on the same $D$-dimensional coordinate
-    space as $\Lambda,N\in M_D(\mathbb C)$, and take
-    $\mu=\mu(T)$ from Definition~\ref{def:wolf_subperipheral_modulus}.
-    If $\Lambda$ is diagonal, $N$ is strictly upper triangular, and
-    $\lVert\Lambda\rVert_\infty=\mu$, then the coarse and refined estimates of
-    Theorem~\ref{thm:wolf_schur_form_spectral_radius_estimate} hold with this
-    shared source-shaped $\mu$.
-\end{corollary}
-
-\begin{proof}
-    \leanok
-    The shared modulus satisfies $\mu\le1$, including the empty-spectrum
-    convention $\mu=0$.  Apply the coarse estimate when $D-1\le n$ and the
-    refined estimate when $2(D-1)\le n$.
 \end{proof}
 
 \begin{lemma}[Positive-power nonperipheral identity]
@@ -542,7 +514,7 @@
     compatibility with products and powers give the second statement.
 \end{proof}
 
-\begin{theorem}[Asymptotic convergence II: natural-exponent form]
+\begin{theorem}[Asymptotic convergence II]
     \label{thm:wolf_asymptotic_convergence_ii}
     \lean{IsPositiveMap.hasEigenvalue_sub_peripheralWeightedProjection_iff,
       IsPositiveMap.hilbertSchmidtOperatorNorm_le_sqrt_dim,
@@ -575,7 +547,7 @@
       \lVert\Lambda\rVert_\infty&=\mu,
       &\lVert N\rVert_\infty&\le\mu+2\sqrt d.
     \end{align}
-    For every $n\in\mathbb N$ satisfying $d^2-1\le n$,
+    For every $n\in\mathbb N$, provided $\mu\ne0$ or $d^2-1\le n$,
     \begin{align}
       \lVert\widehat T^{\,n}-\widehat T_\varphi^{\,n}\rVert_\infty
       \le{}&\mu^n
@@ -587,9 +559,8 @@
     $(d^2-1)n^{d^2-1}$ may be replaced by
     $(d^2-1)\binom{n}{d^2-1}$.
 
-    The statement includes $\mu=0$ without division.  When $d=1$ and $n=0$,
-    both estimates reduce to $0\le1$; this boundary is included even though
-    the auxiliary positive-power identity does not hold there.
+    The proviso only excludes a negative power of zero, for which the
+    right-hand side is undefined.
 \end{theorem}
 
 \begin{proof}
@@ -620,14 +591,8 @@
         +\lVert\widehat T_\varphi\rVert_\infty
       \le \mu+2\sqrt d.
     \end{align}
-    If $n=0$, the range hypothesis forces $d=1$, and the desired inequality
-    reduces directly to $0\le1$.  If $n>0$, use
+    If $n=0$, the left-hand side is zero.  If $n>0$, use
     $\widehat T^{\,n}-\widehat T_\varphi^{\,n}
       =\widehat{T-T_\varphi}^{\,n}$,
     unitary invariance, and the corresponding Schur-form estimate above.
 \end{proof}
-
-% Wolf states the coarse formula for every natural n.  The exponent
-% n-d^2+1 is then negative below d^2-1, with no convention at mu=0.  The
-% formalized natural-power theorem records the valid range; see
-% docs/paper-gaps/wolf_ch8_eq_8_103_negative_exponent.tex.

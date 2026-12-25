@@ -65,7 +65,7 @@ theorem transpose_canonical_pair {C H J P S : Matrix n n ℝ} (hS : IsUnit S)
       _ = P := by rw [ht, hSS, one_mul, mul_one]
 
 /-- Block reversal restores the upper-Jordan orientation while preserving the metric.
-All reversal identities are hypotheses, so this does not fix the unverified GLR signature. -/
+All reversal identities are hypotheses. -/
 theorem reverse_transpose_canonical_pair {C H J P S W : Matrix n n ℝ}
     (hS : IsUnit S) (hC : C.transpose = S⁻¹ * J * S)
     (hH : H = S.transpose * P * S) (hW : W * W = 1)

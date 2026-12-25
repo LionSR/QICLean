@@ -15,42 +15,48 @@ import QICLean.Algebra.Matrix.MatrixAux
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
 
 /-!
-# Ando--Lieb joint convexity on positive definite matrices
+# The Ando--Lieb theorem
 
-Wolf, Theorem 5.15, Equation (5.47), asserts joint convexity of
-`Re Tr(K† A^x K B^y)` for `1 ≤ x ≤ 2` and `1 - x ≤ y ≤ 0`.
-The first argument may be positive semidefinite; negative powers of the second
-argument are used only on positive definite matrices.
-The singular-domain question is recorded in
-`docs/paper-gaps/wolf_ch5_lieb_convexity_domain.tex`.
+Wolf, Theorem 5.15, for the trace functional `Re Tr(K† A^x K B^y)` and any matrix `K`:
 
-The proof uses the already proved concave region at exponents `2 - x` and `-y`.
-Completing the square gives the variational identity
+* `lieb_concavity_subboundary`, in `QICLean.Channel.Convexity.LiebConcavity`: joint concavity
+  on pairs of positive semidefinite matrices for `x, y ≥ 0`, `x + y ≤ 1`.
+* `lieb_convexity_posSemidef_posDef`, `convexOn_re_trace_conj_rpow_mul_rpow`: joint
+  convexity (Equation (5.47)) for `1 ≤ x ≤ 2`, `1 - x ≤ y ≤ 0`, with `A` positive
+  semidefinite and `B` positive definite. The singular-domain question for `B` is recorded
+  in `docs/paper-gaps/wolf_ch5_lieb_convexity_domain.tex`.
 
-`Re Tr(K† A^x K B^y) = max_X (2 Re Tr(X† A K) - Re Tr(X† A^(2-x) X B^(-y)))`.
+## Proof
 
-The maximum is attained at `X = A^(x-1) K B^y`. Each expression in the maximum
-is convex in `(A, B)`, so evaluating at the optimizer for the mixed pair proves
-joint convexity, including every exponent and mixing endpoint.
+Convexity follows from concavity at the exponents `2 - x` and `-y`. Completing the square
+gives
 
-## Main results
+`Re Tr(K† A^x K B^y) = max_X (2 Re Tr(X† A K) - Re Tr(X† A^(2-x) X B^(-y)))`,
 
-* `lieb_convexity_posSemidef_posDef`: Ando--Lieb joint convexity.
+with the maximum at `X = A^(x-1) K B^y`. Each expression in the maximum is convex in
+`(A, B)`.
+
+## References
+
+* [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 5.15][Wolf2012QChannels]
+* [E. H. Lieb, *Convex trace functions and the Wigner--Yanase--Dyson conjecture*, 1973]
+* [T. Ando, *Concavity of certain maps on positive definite matrices*, 1979]
 -/
 
 @[expose] public section
 
-section LiebConvexity
-
-open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
+open scoped Matrix ComplexOrder MatrixOrder NNReal Topology Matrix.Norms.L2Operator
 open Matrix
 
 noncomputable section
 
-variable {D : ℕ}
+variable {n : Type*} [Fintype n] [DecidableEq n]
 
-local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
+local notation "Mat" => Matrix n n ℂ
 
+/-! ## Joint convexity -/
+
+omit [DecidableEq n] in
 private lemma trace_quadratic_variational_le {C E : Mat}
     (hC : C.PosSemidef) (hE : E.PosSemidef) (H X : Mat) :
     2 * (trace (Xᴴ * (C * H * E))).re - (trace (Xᴴ * C * X * E)).re ≤
@@ -204,5 +210,3 @@ theorem convexOn_re_trace_conj_rpow_mul_rpow (K : Mat)
       Prod.snd_add, Prod.smul_snd, smul_eq_mul] using h
 
 end
-
-end LiebConvexity

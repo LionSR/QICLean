@@ -28,7 +28,7 @@ Here $U(1)$ carries the trivial action.
 
 \section{General degree-three comparison and resolution}
 
-The classification was first formalized with coefficients in the multiplicative
+The classification is proved first with coefficients in the multiplicative
 group $\mathbb{C}^\times$ with trivial action, yielding
 \begin{align}
     H^3(\mathbb{Z}_2\times\mathbb{Z}_2,\mathbb{C}^\times) & \cong\mathbb{Z}_2^3,
@@ -40,7 +40,7 @@ cyclic invariants $\omega(g,e,g)\,\omega(g,g,g)$ for $g\neq e$.\footnote{
     and \leanid{ScalarCohomology.kleinH3Equiv} in
     \doclink{QICLean/Algebra/Cohomology/KleinCocycleCompleteness}.}
 
-The degree-three coefficient comparison is now formalized for every finite
+The degree-three coefficient comparison holds for every finite
 group $G$ with trivial action. Let $i:U(1)\hookrightarrow\mathbb{C}^\times$ be
 inclusion and let $q:\mathbb{C}^\times\to U(1)$ be the unit-modulus phase map
 $q(z)=z/|z|$. Because $q\circ i=\operatorname{id}_{U(1)}$, functoriality gives
@@ -83,7 +83,7 @@ only if their three diagonal values $\omega(g,g,g)$ ($g\neq e$) agree.\footnote{
     \leanid{ScalarCohomology.H3_circle_eq_iff_klein_three_cyclicInvariants},
     \leanid{ScalarCohomology.H3_circle_eq_iff_klein_diagonal_eq},
     and \leanid{ScalarCohomology.kleinCircleH3Equiv} in
-    \doclink{QICLean/Algebra/Cohomology/KleinCocycleCircle}.}
+    \doclink{QICLean/Analysis/Cohomology/KleinCocycleCircle}.}
 
 \textbf{Verdict: resolved scope restriction.} Both the general finite-group
 comparison $H^3(G,U(1))\cong H^3(G,\mathbb{C}^\times)$ and the circle-valued

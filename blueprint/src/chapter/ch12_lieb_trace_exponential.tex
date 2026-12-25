@@ -21,34 +21,6 @@ trace normalization.
     into the trace.
 \end{proof}
 
-\begin{theorem}[Klein's inequality without trace normalization]
-    \label{thm:klein_inequality_unnormalized}
-    \lean{re_trace_sub_re_trace_le_quantumRelativeEntropy}
-    \leanok
-    \uses{thm:klein_inequality, thm:relative_entropy_scale_reference}
-    Let $X,Y\in\MN{D}$ be positive definite. Then
-    $\re\tr X-\re\tr Y\le D(X\Vert Y)$.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:klein_inequality, thm:relative_entropy_scale_reference}
-    On the zero-dimensional space both sides vanish. Otherwise $a=\tr X$ and
-    $b=\tr Y$ are positive, and $\rho=X/a$, $\sigma=Y/b$ are positive definite
-    density matrices. Since $Y=(b/a)\,a\sigma$,
-    Theorem~\ref{thm:relative_entropy_scale_reference} gives the first equality
-    below, and $\log(a\rho)-\log(a\sigma)=\log\rho-\log\sigma$ gives the
-    second:
-    \begin{align}
-        D(X\Vert Y)
-         & =D\bigl(a\rho\Vert a\sigma\bigr)-a\log\frac{b}{a}
-        =aD(\rho\Vert\sigma)-a\log\frac{b}{a}.
-        \notag
-    \end{align}
-    Klein's inequality (Theorem~\ref{thm:klein_inequality}) gives
-    $D(\rho\Vert\sigma)\ge0$, and $\log(b/a)\le b/a-1$ gives
-    $-a\log(b/a)\ge a-b$.
-\end{proof}
-
 \begin{theorem}[Variational formula for the trace exponential]
     \label{thm:trace_exp_variational}
     \lean{quantumRelativeEntropy_exp_add_log,
@@ -56,7 +28,7 @@ trace normalization.
         re_trace_mul_sub_quantumRelativeEntropy_add_re_trace_exp_add_log,
         isGreatest_re_trace_exp_add_log}
     \leanok
-    \uses{thm:klein_inequality_unnormalized}
+    \uses{lem:klein_inequality_trace}
     Let $H\in\MN{D}$ be Hermitian and $A\in\MN{D}$. For every positive definite
     $X\in\MN{D}$,
     \begin{align}
@@ -70,7 +42,7 @@ trace normalization.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:klein_inequality_unnormalized}
+    \uses{lem:klein_inequality_trace}
     Put $M=H+\log A$, a Hermitian matrix, and $Y=e^M$, which is positive
     definite with $\log Y=M$. Expanding the trace,
     \begin{align}
@@ -79,7 +51,7 @@ trace normalization.
         =D(X\Vert A)-\re\tr XH.
         \notag
     \end{align}
-    The inequality is therefore Theorem~\ref{thm:klein_inequality_unnormalized}
+    The inequality is therefore Lemma~\ref{lem:klein_inequality_trace}
     for the pair $(X,Y)$. At $X=Y$ the display reads
     $0=D(Y\Vert A)-\re\tr YH$, which is the equality case.
 \end{proof}

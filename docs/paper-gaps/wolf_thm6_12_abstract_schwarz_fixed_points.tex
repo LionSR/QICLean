@@ -43,9 +43,7 @@ The proof is at local source lines~1395--1417. It invokes Proposition~6.9 on
 positive fixed points, at local source lines~1161--1192, to replace the
 full-rank witness by a positive-definite fixed point before applying the
 weighted-trace argument. The complete source theorem also invokes the explicit
-block realization in source Equation~(1.39) of Ref.~\cite{Wolf2012Quantum}. This note concerns only the
-$*$-algebra conclusion in
-(\ref{eq:wolf_thm6_12_abstract_schwarz_fixed_points_source_algebra_conclusion}).
+block realization in source Equation~(1.39) of Ref.~\cite{Wolf2012Quantum}.
 
 The source theorem does not repeat the word ``positive'' because positivity is
 part of the Chapter~5 definition of a Schwarz map. Making positivity explicit
@@ -115,23 +113,12 @@ declarations:
 \leanid{SchwarzMap.fixedPointsStarSubalgebra} in
 \doclink{QICLean/Channel/FixedPoint/Algebra/AbstractAlgebra}.}
 
-\section{Comparison with the Kraus specialization}
-
-The earlier declaration \leanid{Kraus.fixedPointsStarSubalgebra} assumed a
-Kraus representation, which is stronger than the Schwarz-map hypothesis of
-Theorem~6.12 in Ref.~\cite{Wolf2012Quantum}. It has been retired in favor of
-\leanid{SchwarzMap.fixedPointsStarSubalgebra}; the Heisenberg-picture wrapper
-\leanid{Kraus.adjointFixedPointsStarSubalgebra} in
-\doclink{QICLean/Channel/FixedPoint/Algebra/Algebra} delegates directly to the
-abstract Schwarz-map theorem.
-
 \section{Verdict}
 
-The earlier Kraus-only attribution was a \emph{scope restriction}, and the
-abstract lemma removes that restriction. The second restriction, the
-positive-definite invariant weight in
-(\ref{eq:wolf_thm6_12_abstract_schwarz_fixed_points_invariant_weight}), is now
-removed as well. The trace adjoint $T=E^*$ of a positive unital map is
+The scope restriction is resolved. The positive-definite invariant weight in
+(\ref{eq:wolf_thm6_12_abstract_schwarz_fixed_points_invariant_weight}) is
+obtained from the full-rank fixed point of the source as follows. The trace
+adjoint $T=E^*$ of a positive unital map is
 positive and trace preserving, so by the maximal-support form of
 Proposition~6.9 \cite{Wolf2012Quantum} it has a positive semidefinite fixed
 point $\rho_0$ whose support projection $Q$ satisfies $QXQ=X$ for every fixed
@@ -147,10 +134,7 @@ declarations:
 \leanid{SchwarzMap.exists_unitary_conj_blockDiagonal_iff_fixedPoint_of_isUnit}
 in \doclink{QICLean/Channel/FixedPoint/Algebra/FullRankFixedPointAlgebra}.} Full rank
 is stated as invertibility of the fixed point. Theorem~6.12 is therefore
-formalized with its source hypotheses. The downstream
-Schr{\"o}dinger-picture density-block classification, support reduction, and
-zero-block assembly required for Theorem~6.14 are complete; see
-\path{docs/paper-gaps/wolf_theorem6_14_fixed_point_projection_gap.tex}.
+formalized with its source hypotheses.
 
 \bibliographystyle{alpha}
 \bibliography{references}

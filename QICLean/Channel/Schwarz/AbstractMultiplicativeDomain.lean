@@ -10,7 +10,6 @@ public import QICLean.Channel.Basic
 public import QICLean.Channel.Schwarz.PositiveMapProperties
 import QICLean.Analysis.TraceInequality.TracePurity
 import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Multiplicative domains of abstract Schwarz maps
@@ -31,11 +30,8 @@ representation or complete-positivity hypothesis is imposed.
 
 * `SchwarzMap.mem_rightMultiplicativeDomain_iff`: Wolf, Equation (5.13).
 * `SchwarzMap.mem_leftMultiplicativeDomain_iff`: Wolf, Equation (5.14).
-* `SchwarzMap.eq_zero_of_forall_quadratic_posSemidef`: a matrix-valued
-  quadratic in a real parameter, positive semidefinite for every value of
-  the parameter and with zero constant term, has zero linear coefficient;
-  the completing-the-square step reused by the Wolf Ch5 line-198 equality
-  criterion for the two-variable operator Schwarz inequality.
+* `SchwarzMap.eq_zero_of_forall_quadratic_posSemidef`: a matrix quadratic
+  `c L + c̄ R + |c|² Q` that is positive semidefinite for every `c : ℂ` has `L = R = 0`.
 * `IsPositiveMap.map_one_eq_one_of_tracePreserving_of_isSchwarzMap`: trace-preserving Schwarz maps
   are unital.
 
@@ -55,9 +51,7 @@ section AbstractMultiplicativeDomain
 
 open Matrix
 
-variable {n : Type*} [Fintype n]
-
-local notation "Mat" => Matrix n n ℂ
+variable {m n : Type*} [Fintype m] [Fintype n]
 
 /-- A complex-linear matrix map satisfies the Schwarz inequality when
 
@@ -67,7 +61,7 @@ is positive semidefinite for every \(A\).
 
 This is Wolf, Equation (5.2), local source
 `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 156--164. -/
-def IsSchwarzMap (E : Mat →ₗ[ℂ] Mat) : Prop :=
+def IsSchwarzMap (E : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) : Prop :=
   ∀ A, (E (Aᴴ * A) - E Aᴴ * E A).PosSemidef
 
 namespace SchwarzMap
@@ -77,7 +71,7 @@ it consists of those \(A\) for which right multiplication by \(A\) is preserved.
 
 Source: Wolf, Equation (5.11), local source
 `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 383--386. -/
-def rightMultiplicativeDomain (E : Mat →ₗ[ℂ] Mat) : Set Mat :=
+def rightMultiplicativeDomain (E : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) : Set (Matrix m m ℂ) :=
   {A | ∀ X, E (X * A) = E X * E A}
 
 /-- The left multiplicative domain of \(E\), following Wolf's convention:
@@ -85,111 +79,62 @@ it consists of those \(A\) for which left multiplication by \(A\) is preserved.
 
 Source: Wolf, Equation (5.12), local source
 `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 387--389. -/
-def leftMultiplicativeDomain (E : Mat →ₗ[ℂ] Mat) : Set Mat :=
+def leftMultiplicativeDomain (E : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) : Set (Matrix m m ℂ) :=
   {A | ∀ X, E (A * X) = E A * E X}
 
 /-- The multiplicative domain is the intersection of the right and left domains.
 
 Source: Wolf, local source
 `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 391--392. -/
-def multiplicativeDomain (E : Mat →ₗ[ℂ] Mat) : Set Mat :=
+def multiplicativeDomain (E : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) : Set (Matrix m m ℂ) :=
   rightMultiplicativeDomain E ∩ leftMultiplicativeDomain E
 
-/-- A matrix-valued quadratic which is positive semidefinite for every real
-parameter and has zero constant term must have zero linear coefficient. -/
-theorem eq_zero_of_forall_quadratic_posSemidef
-    {m : Type*} [Finite m] {B D : Matrix m m ℂ}
-    (h : ∀ t : ℝ,
-      (((t : ℂ) • B) + ((t ^ 2 : ℝ) : ℂ) • D).PosSemidef) :
-    B = 0 := by
+omit [Fintype n] in
+/-- A matrix-valued quadratic which is positive semidefinite for every complex parameter and
+has zero constant term has zero linear coefficients. -/
+theorem eq_zero_of_forall_quadratic_posSemidef [Finite n] {L R Q : Matrix n n ℂ}
+    (h : ∀ c : ℂ, (c • L + star c • R + (star c * c) • Q).PosSemidef) :
+    L = 0 ∧ R = 0 := by
   classical
-  let := Fintype.ofFinite m
-  apply Matrix.eq_zero_of_forall_star_dotProduct_mulVec_eq_zero
-  intro x
-  let b : ℂ := star x ⬝ᵥ B *ᵥ x
-  let d : ℂ := star x ⬝ᵥ D *ᵥ x
-  have hq (t : ℝ) : 0 ≤ (t : ℂ) * b + ((t ^ 2 : ℝ) : ℂ) * d := by
-    have ht := (h t).dotProduct_mulVec_nonneg x
-    simpa [b, d, Matrix.add_mulVec, Matrix.smul_mulVec, dotProduct_add,
-      dotProduct_smul, smul_eq_mul] using ht
-  have hbre : b.re = 0 := by
-    apply linear_eq_zero_of_quadratic_nonneg b.re d.re
-    intro t
-    have ht := (Complex.nonneg_iff.mp (hq t)).1
-    simpa only [Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-      Complex.ofReal_im, zero_mul, sub_zero] using ht
-  have hbim : b.im = 0 := by
-    have hplus := (Complex.nonneg_iff.mp (hq 1)).2
-    have hminus := (Complex.nonneg_iff.mp (hq (-1))).2
-    norm_num [Complex.mul_im] at hplus hminus
-    linarith
-  exact Complex.ext hbre hbim
+  have := Fintype.ofFinite n
+  -- For each vector, the scalar quadratics at `c = t` and `c = t i` are nonnegative for real `t`.
+  have key : ∀ x, star x ⬝ᵥ L *ᵥ x = 0 ∧ star x ⬝ᵥ R *ᵥ x = 0 := by
+    intro x
+    have hq (c : ℂ) : 0 ≤ c * (star x ⬝ᵥ L *ᵥ x) + star c * (star x ⬝ᵥ R *ᵥ x) +
+        star c * c * (star x ⬝ᵥ Q *ᵥ x) := by
+      simpa [Matrix.add_mulVec, Matrix.smul_mulVec, dotProduct_add, dotProduct_smul,
+        smul_eq_mul] using (h c).dotProduct_mulVec_nonneg x
+    generalize star x ⬝ᵥ L *ᵥ x = l at hq
+    generalize star x ⬝ᵥ R *ᵥ x = r at hq
+    generalize star x ⬝ᵥ Q *ᵥ x = q at hq
+    have h1 : l.re + r.re = 0 := linear_eq_zero_of_quadratic_nonneg _ q.re fun t ↦ by
+      have := (Complex.nonneg_iff.mp (hq t)).1
+      simp at this
+      linarith
+    have h2 : r.im - l.im = 0 := linear_eq_zero_of_quadratic_nonneg _ q.re fun t ↦ by
+      have := (Complex.nonneg_iff.mp (hq (t * Complex.I))).1
+      simp at this
+      linarith
+    have h3 := (Complex.nonneg_iff.mp (hq 1)).2
+    have h4 := (Complex.nonneg_iff.mp (hq (-1))).2
+    have h5 := (Complex.nonneg_iff.mp (hq Complex.I)).2
+    have h6 := (Complex.nonneg_iff.mp (hq (-Complex.I))).2
+    simp at h3 h4 h5 h6
+    constructor <;> apply Complex.ext <;> simp <;> linarith
+  exact ⟨Matrix.eq_zero_of_forall_star_dotProduct_mulVec_eq_zero fun x ↦ (key x).1,
+    Matrix.eq_zero_of_forall_star_dotProduct_mulVec_eq_zero fun x ↦ (key x).2⟩
 
 private theorem schwarz_cross_terms
-    (E : Mat →ₗ[ℂ] Mat) (hE : IsSchwarzMap E)
-    (A : Mat)
-    (hA : E (Aᴴ * A) = E Aᴴ * E A) (Y : Mat) :
-    E (Aᴴ * Y) = E Aᴴ * E Y ∧
-      E (Yᴴ * A) = E Yᴴ * E A := by
-  let L : Mat := E (Aᴴ * Y) - E Aᴴ * E Y
-  let R : Mat := E (Yᴴ * A) - E Yᴴ * E A
-  let Q : Mat := E (Yᴴ * Y) - E Yᴴ * E Y
-  have hreal (t : ℝ) :
-      (((t : ℂ) • (L + R)) + ((t ^ 2 : ℝ) : ℂ) • Q).PosSemidef := by
-    have hexpand :
-        E ((A + (t : ℂ) • Y)ᴴ * (A + (t : ℂ) • Y)) -
-            E (A + (t : ℂ) • Y)ᴴ * E (A + (t : ℂ) • Y) =
-          ((t : ℂ) • (L + R)) + ((t ^ 2 : ℝ) : ℂ) • Q := by
-      simp only [Matrix.conjTranspose_add, Matrix.conjTranspose_smul]
-      rw [show star (t : ℂ) = (t : ℂ) by simp]
-      simp only [Matrix.add_mul, Matrix.mul_add, Matrix.mul_smul,
-        Matrix.smul_mul, map_add, map_smul]
-      rw [hA]
-      simp only [smul_add, Complex.coe_smul, Complex.ofReal_pow]
+    (E : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) (hE : IsSchwarzMap E) (A : Matrix m m ℂ)
+    (hA : E (Aᴴ * A) = E Aᴴ * E A) (Y : Matrix m m ℂ) :
+    E (Aᴴ * Y) = E Aᴴ * E Y ∧ E (Yᴴ * A) = E Yᴴ * E A := by
+  have h := eq_zero_of_forall_quadratic_posSemidef (L := E (Aᴴ * Y) - E Aᴴ * E Y)
+    (R := E (Yᴴ * A) - E Yᴴ * E A) (Q := E (Yᴴ * Y) - E Yᴴ * E Y) fun c ↦ by
+      convert hE (A + c • Y) using 1
+      simp only [Matrix.conjTranspose_add, Matrix.conjTranspose_smul, Matrix.add_mul,
+        Matrix.mul_add, Matrix.mul_smul, Matrix.smul_mul, map_add, map_smul, hA]
       module
-    rw [← hexpand]
-    exact hE (A + (t : ℂ) • Y)
-  have hsum : L + R = 0 := eq_zero_of_forall_quadratic_posSemidef hreal
-  have himag (t : ℝ) :
-      (((t : ℂ) • ((Complex.I : ℂ) • L - (Complex.I : ℂ) • R)) +
-        ((t ^ 2 : ℝ) : ℂ) • Q).PosSemidef := by
-    have hexpand :
-        E ((A + ((t : ℂ) * Complex.I) • Y)ᴴ *
-              (A + ((t : ℂ) * Complex.I) • Y)) -
-            E (A + ((t : ℂ) * Complex.I) • Y)ᴴ *
-              E (A + ((t : ℂ) * Complex.I) • Y) =
-          ((t : ℂ) • ((Complex.I : ℂ) • L - (Complex.I : ℂ) • R)) +
-            ((t ^ 2 : ℝ) : ℂ) • Q := by
-      simp only [Matrix.conjTranspose_add, Matrix.conjTranspose_smul]
-      rw [show star ((t : ℂ) * Complex.I) = -((t : ℂ) * Complex.I) by simp]
-      simp only [Matrix.add_mul, Matrix.mul_add, Matrix.mul_smul,
-        Matrix.smul_mul, map_add, map_smul]
-      rw [hA]
-      simp only [neg_smul, smul_add, smul_neg, Complex.coe_smul,
-        Complex.ofReal_pow]
-      have hz :
-          -(((t : ℂ) * Complex.I) * ((t : ℂ) * Complex.I)) =
-            ((t ^ 2 : ℝ) : ℂ) := by
-        calc
-          -(((t : ℂ) * Complex.I) * ((t : ℂ) * Complex.I)) =
-              -((t : ℂ) ^ 2 * Complex.I ^ 2) := by ring
-          _ = ((t ^ 2 : ℝ) : ℂ) := by rw [Complex.I_sq]; norm_num
-      simp only [smul_smul]
-      simp_rw [← neg_smul]
-      rw [hz]
-      module
-    rw [← hexpand]
-    exact hE (A + ((t : ℂ) * Complex.I) • Y)
-  have hdiff : (Complex.I : ℂ) • L - (Complex.I : ℂ) • R = 0 :=
-    eq_zero_of_forall_quadratic_posSemidef himag
-  have hL : L = 0 := by
-    have hR : R = -L := eq_neg_of_add_eq_zero_right hsum
-    rw [hR, smul_neg, sub_neg_eq_add, ← add_smul] at hdiff
-    exact (smul_eq_zero.mp hdiff).resolve_left (by norm_num)
-  have hR : R = 0 := by
-    rw [hL, zero_add] at hsum
-    exact hsum
-  exact ⟨sub_eq_zero.mp hL, sub_eq_zero.mp hR⟩
+  exact ⟨sub_eq_zero.mp h.1, sub_eq_zero.mp h.2⟩
 
 /-- Wolf's right multiplicative-domain characterization.
 
@@ -200,7 +145,7 @@ equality at \(A^\dagger A\) is equivalent to preservation of every product
 Source: Wolf, Equation (5.13), local source
 `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 399--410. -/
 theorem mem_rightMultiplicativeDomain_iff
-    (E : Mat →ₗ[ℂ] Mat) (hE : IsSchwarzMap E) (A : Mat) :
+    (E : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) (hE : IsSchwarzMap E) (A : Matrix m m ℂ) :
     A ∈ rightMultiplicativeDomain E ↔
       E (Aᴴ * A) = E Aᴴ * E A := by
   constructor
@@ -218,7 +163,7 @@ equality at \(AA^\dagger\) is equivalent to preservation of every product
 Source: Wolf, Equation (5.14), local source
 `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 399--410. -/
 theorem mem_leftMultiplicativeDomain_iff
-    (E : Mat →ₗ[ℂ] Mat) (hE : IsSchwarzMap E) (A : Mat) :
+    (E : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) (hE : IsSchwarzMap E) (A : Matrix m m ℂ) :
     A ∈ leftMultiplicativeDomain E ↔
       E (A * Aᴴ) = E A * E Aᴴ := by
   constructor
@@ -233,7 +178,7 @@ equality in both one-sided Schwarz inequalities.
 Source: Wolf, Equations (5.13)--(5.14), local source
 `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 399--410. -/
 theorem mem_multiplicativeDomain_iff
-    (E : Mat →ₗ[ℂ] Mat) (hE : IsSchwarzMap E) (A : Mat) :
+    (E : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) (hE : IsSchwarzMap E) (A : Matrix m m ℂ) :
     A ∈ multiplicativeDomain E ↔
       E (Aᴴ * A) = E Aᴴ * E A ∧
         E (A * Aᴴ) = E A * E Aᴴ := by
@@ -243,7 +188,7 @@ theorem mem_multiplicativeDomain_iff
 
 section AlgebraicStructure
 
-variable [DecidableEq n]
+variable [DecidableEq m] [DecidableEq n]
 
 /-- For a unital complex-linear map `E`, the right multiplicative domain
 $\mathcal{A}_R(E) = \{A \mid \forall X,\, E(XA) = E(X)E(A)\}$ is a unital subalgebra.
@@ -251,7 +196,7 @@ $\mathcal{A}_R(E) = \{A \mid \forall X,\, E(XA) = E(X)E(A)\}$ is a unital subalg
 Source: Wolf, Theorem 5.7, local source
 `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 383--410. -/
 noncomputable def rightMultiplicativeDomainSubalgebra
-    (E : Mat →ₗ[ℂ] Mat) (hE1 : E 1 = 1) : Subalgebra ℂ Mat where
+    (E : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) (hE1 : E 1 = 1) : Subalgebra ℂ (Matrix m m ℂ) where
   carrier := rightMultiplicativeDomain E
   zero_mem' X := by simp
   add_mem' {A B} hA hB X := by
@@ -268,7 +213,7 @@ $\mathcal{A}_L(E) = \{A \mid \forall X,\, E(AX) = E(A)E(X)\}$ is a unital subalg
 Source: Wolf, Theorem 5.7, local source
 `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 383--410. -/
 noncomputable def leftMultiplicativeDomainSubalgebra
-    (E : Mat →ₗ[ℂ] Mat) (hE1 : E 1 = 1) : Subalgebra ℂ Mat where
+    (E : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) (hE1 : E 1 = 1) : Subalgebra ℂ (Matrix m m ℂ) where
   carrier := leftMultiplicativeDomain E
   zero_mem' X := by simp
   add_mem' {A B} hA hB X := by
@@ -285,8 +230,8 @@ $\mathcal{A}(E) = \mathcal{A}_R(E) \cap \mathcal{A}_L(E)$ is a `*`-subalgebra.
 Source: Wolf, Theorem 5.7, local source
 `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 383--410. -/
 noncomputable def multiplicativeDomainStarSubalgebra
-    (E : Mat →ₗ[ℂ] Mat) (hEpos : IsPositiveMap E) (hE1 : E 1 = 1) :
-    StarSubalgebra ℂ Mat where
+    (E : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) (hEpos : IsPositiveMap E) (hE1 : E 1 = 1) :
+    StarSubalgebra ℂ (Matrix m m ℂ) where
   toSubalgebra :=
     rightMultiplicativeDomainSubalgebra E hE1 ⊓
       leftMultiplicativeDomainSubalgebra E hE1
@@ -300,17 +245,18 @@ noncomputable def multiplicativeDomainStarSubalgebra
         Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using h
 
 @[simp] theorem mem_rightMultiplicativeDomainSubalgebra
-    (E : Mat →ₗ[ℂ] Mat) (hE1 : E 1 = 1) (A : Mat) :
+    (E : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) (hE1 : E 1 = 1) (A : Matrix m m ℂ) :
     A ∈ rightMultiplicativeDomainSubalgebra E hE1 ↔ A ∈ rightMultiplicativeDomain E :=
   Iff.rfl
 
 @[simp] theorem mem_leftMultiplicativeDomainSubalgebra
-    (E : Mat →ₗ[ℂ] Mat) (hE1 : E 1 = 1) (A : Mat) :
+    (E : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) (hE1 : E 1 = 1) (A : Matrix m m ℂ) :
     A ∈ leftMultiplicativeDomainSubalgebra E hE1 ↔ A ∈ leftMultiplicativeDomain E :=
   Iff.rfl
 
 @[simp] theorem mem_multiplicativeDomainStarSubalgebra
-    (E : Mat →ₗ[ℂ] Mat) (hEpos : IsPositiveMap E) (hE1 : E 1 = 1) (A : Mat) :
+    (E : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) (hEpos : IsPositiveMap E) (hE1 : E 1 = 1)
+    (A : Matrix m m ℂ) :
     A ∈ multiplicativeDomainStarSubalgebra E hEpos hE1 ↔ A ∈ multiplicativeDomain E :=
   Iff.rfl
 
@@ -320,24 +266,24 @@ is a `*`-algebra homomorphism.
 Source: Wolf, Theorem 5.7, local source
 `Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex`, lines 383--410. -/
 noncomputable def multiplicativeDomainStarAlgHom
-    (E : Mat →ₗ[ℂ] Mat) (hEpos : IsPositiveMap E) (hE1 : E 1 = 1) :
-    ↥(multiplicativeDomainStarSubalgebra E hEpos hE1) →⋆ₐ[ℂ] Mat where
-  toFun A := E (A : Mat)
+    (E : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) (hEpos : IsPositiveMap E) (hE1 : E 1 = 1) :
+    ↥(multiplicativeDomainStarSubalgebra E hEpos hE1) →⋆ₐ[ℂ] Matrix n n ℂ where
+  toFun A := E (A : Matrix m m ℂ)
   map_one' := hE1
-  map_mul' A B := A.property.2 (B : Mat)
+  map_mul' A B := A.property.2 (B : Matrix m m ℂ)
   map_zero' := map_zero E
-  map_add' A B := map_add E (A : Mat) (B : Mat)
+  map_add' A B := map_add E (A : Matrix m m ℂ) (B : Matrix m m ℂ)
   commutes' μ := by
     simp only [Algebra.algebraMap_eq_smul_one, SetLike.val_smul, OneMemClass.coe_one, map_smul,
       hE1]
   map_star' A := by
-    change E (A : Mat)ᴴ = (E (A : Mat))ᴴ
-    exact hEpos.map_conjTranspose (A : Mat)
+    change E (A : Matrix m m ℂ)ᴴ = (E (A : Matrix m m ℂ))ᴴ
+    exact hEpos.map_conjTranspose (A : Matrix m m ℂ)
 
 @[simp] theorem multiplicativeDomainStarAlgHom_apply
-    (E : Mat →ₗ[ℂ] Mat) (hEpos : IsPositiveMap E) (hE1 : E 1 = 1)
+    (E : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) (hEpos : IsPositiveMap E) (hE1 : E 1 = 1)
     (A : ↥(multiplicativeDomainStarSubalgebra E hEpos hE1)) :
-    multiplicativeDomainStarAlgHom E hEpos hE1 A = E (A : Mat) :=
+    multiplicativeDomainStarAlgHom E hEpos hE1 A = E (A : Matrix m m ℂ) :=
   rfl
 
 end AlgebraicStructure

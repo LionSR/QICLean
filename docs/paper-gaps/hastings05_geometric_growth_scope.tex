@@ -10,7 +10,7 @@
 \date{October 28, 2026}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{resolved}
+\gapnote{false-source}{resolved}
 
 \section{The hypotheses in the source}
 
@@ -22,11 +22,11 @@ distance $R$ of each site. It does not assume polynomial growth of balls or
 spheres. A spectral gap and a bounded ground-space dimension do not imply
 such geometric growth either.
 
-Two distinct uses of growth must be separated. The exponential form of the
+Two conclusions of the source must be separated. The exponential form of the
 truncated approximation, eq.~(facld), holds on the source's arbitrary finite
-metric spaces, by a weighted-tail argument in place of a count of the omitted
-shell. In contrast, the summed basis estimate,
-eq.~(oibu), is proved under the uniform sphere bound
+metric spaces, by a weighted-tail argument. The summed basis estimate,
+eq.~(oibu), is false in this generality, and is proved under the uniform
+sphere bound
 \begin{equation}
  \#\{y:d_G(x,y)=r\}\le K_g(r+1)^k.
  \label{eq:hastings05_geometric_growth_scope_spheres}
@@ -90,41 +90,46 @@ one. Thus every basis has
 which is unbounded when $0<\gamma<\log2$.
 This abstract family shows that
 pointwise decay, finite ground-space dimension and a local norm budget do
-not by themselves remove the growth hypothesis from the present basis
-argument. A separate physical construction on a $256$-ary tree now
-disproves the unrestricted source claim: it has a two-dimensional ground
+not by themselves imply a uniform basis sum. A physical construction on a
+$256$-ary tree disproves the unrestricted source claim: it has a two-dimensional ground
 space, a uniform positive gap and bounded radius-one interaction terms,
 but every basis has $\sum_i o(M_i)\ge2^{L-2}$. The actual localized terms
-equal the interaction terms at $l_{\rm proj}=R=1$. Its complete mathematical
-proof is in
+equal the interaction terms at $l_{\rm proj}=R=1$. The proof is in
 \href{https://sirui-lu.com/QICLean/paper-gaps/hastings05_tree_basis_counterexample.pdf}
-{the tree counterexample note}, and its formalization is
-\leanid{ManyBody.HardCore.RootedTree.hastings_tree_counterexample}.
+{the tree counterexample note}.\footnote{Declaration:
+\leanid{ManyBody.HardCore.RootedTree.hastings_tree_counterexample} in
+\doclink{QICLean/ManyBody/Hamiltonian/HardCore/RootedTreeEveryBasis}, with tree
+depth $L=n+2$ and lower bound $2^n$.}
 
-\section{Current scope and elimination plan}
+\section{The corrected statements}
 
 The finite-dimensional spectral splitting and recursive construction of an
-orthonormal basis are proved without geometric hypotheses. The physical
-summed estimates in ground-space dimension two and in arbitrary fixed
-dimension use \eqref{eq:hastings05_geometric_growth_scope_spheres}. The
-direct estimate for the actual truncated terms also fixes their support
-parameters. The perturbative estimate permits growing supports when the
-total truncation error stays bounded; its original-term basis estimate
-still assumes \eqref{eq:hastings05_geometric_growth_scope_spheres}.
-The pairwise estimate, eq.~(blecm), needs no growth hypothesis:
-\path{QICLean/ManyBody/Hamiltonian/LowEnergyCommutator.lean} proves it for the
-actual truncated operators on every finite metric space, with the explicit
-support cardinality prescribed in the source. This pointwise conclusion
-does not justify a uniform sum over all sites. None of the summed estimates
-is a formalization of eq.~(oibu) on every metric lattice of lines 169--190. The counterexample
-shows that the extra growth assumption is a correction of a false
-unrestricted assertion, not merely a hypothesis awaiting removal.
+orthonormal basis need no geometric hypothesis. The summed estimates, in every
+fixed ground-space dimension, use
+\eqref{eq:hastings05_geometric_growth_scope_spheres}. The estimate for the
+actual truncated terms also fixes their support parameters. A perturbative
+estimate permits growing supports when the total truncation error stays
+bounded; it is still based on the sum for the original terms, and so on
+\eqref{eq:hastings05_geometric_growth_scope_spheres}.\footnote{Declarations:
+\leanid{ManyBody.exists_groundSpaceBasis_sum_norm_offDiagonalPartFamily_truncated_le}
+and
+\leanid{ManyBody.exists_groundSpaceBasis_sum_norm_offDiagonalPartFamily_truncated_perturbation_le}
+in \doclink{QICLean/ManyBody/Hamiltonian/LowEnergyBasisTruncated}.}
+
+The pointwise commutator estimate, eq.~(blecm), needs no growth hypothesis for
+the actual truncated operators on a finite metric space with the support
+cardinality prescribed in the source.\footnote{Declaration:
+\leanid{ManyBody.norm_groundCompression_metric_truncated_commutator_le} in
+\doclink{QICLean/ManyBody/Hamiltonian/LowEnergyCommutator}.} It does not give a
+uniform sum over all sites. The growth hypothesis in the summed estimates is a
+correction of a false assertion, not a hypothesis awaiting removal.
 
 \subsection{The general metric truncation estimate}
 
-The general metric form of eq.~(facld) is proved in
-\path{QICLean/ManyBody/Hamiltonian/GaussianFilterMetric.lean}. The constants are chosen before
-the finite metric space and Hamiltonian. Here is the argument and one explicit
+The general metric form of eq.~(facld) is proved with constants chosen before
+the finite metric space and Hamiltonian.\footnote{Declaration:
+\leanid{ManyBody.exists_metric_truncated_filter_localization} in
+\doclink{QICLean/ManyBody/Hamiltonian/GaussianFilterMetric}.} Here is the argument and one explicit
 choice of constants. Let $R>0$, $J\ge0$ and $\Delta>0$. Join two distinct sites
 when their physical distance is at most $R$. The resulting graph $G$ has degree
 at most $S$, every interaction support has graph diameter at most two, and the
@@ -183,11 +188,8 @@ filtering rate depends on the gap and velocity and can be smaller than the
 exponential volume-growth rate; repeated spectral splits weaken it further.
 The preceding matrix family excludes an argument based only on the present
 pointwise decay estimate, and the physical construction cited above shows
-that the general metric version of eq.~(oibu) is false. The polynomial-growth
-basis theorem is the proved corrected statement. The resolved verdict records
-two separate outcomes: eq.~(facld) now holds with the source's general metric
-hypotheses, while the unrestricted basis assertion is false and its
-polynomial-growth correction is proved.
+that the general metric version of eq.~(oibu) is false. The basis theorem under
+polynomial growth is the corrected statement.
 
 \bibliographystyle{unsrt}
 \bibliography{references}

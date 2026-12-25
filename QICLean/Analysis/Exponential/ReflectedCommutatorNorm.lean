@@ -17,20 +17,12 @@ A unit vector gives an explicit Hermitian unitary which detects the component
 of its image perpendicular to the vector. A norming vector with zero centered
 expectation therefore certifies both the optimal scalar approximation and
 the norm of the matrix derivation, with the same norm after adjoining any
-nonempty finite identity. The existence of such a vector is not proved in
-this layer; it is established unconditionally in
-`QICLean/Spectral/Eigenvalue/StampfliDerivationNorm.lean`.
+nonempty finite identity. Such a vector always exists (`Matrix.exists_centered_norming_pair`),
+which gives Stampfli's Theorem 4 (`Matrix.norm_commutatorCLM_eq_two_mul_inf_shift`); both are in
+`QICLean.Spectral.Eigenvalue.StampfliDerivationNorm`.
 
 The reflection estimate is the finite-dimensional form of the construction
 in Stampfli, *The norm of a derivation*, Lemma 3 and Theorem 4.
-
-**Scope restriction (centered norming vector; resolved):**
-`norm_commutatorCLM_eq_of_centered_norming` and `norm_commutatorCLM_kronecker_one_attained`
-take a centered norming unit vector `(c, v)` as an explicit hypothesis here.
-Unconditional existence of `(c, v)` and Stampfli's unconditional Theorem 4 are proved
-in `QICLean/Spectral/Eigenvalue/StampfliDerivationNorm.lean`
-(`Matrix.exists_centered_norming_pair`, `Matrix.norm_commutatorCLM_eq_two_mul_inf_shift`),
-resolving `docs/paper-gaps/stampfli70_centered_norming.tex`.
 -/
 
 @[expose] public section

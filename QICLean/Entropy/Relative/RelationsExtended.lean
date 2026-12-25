@@ -154,7 +154,7 @@ theorem extendedTsallisRelativeEntropy_of_one_lt_of_not_ker_le {α : ℝ} (hα :
     ite_eq_left_iff.mpr (fun h ↦ absurd hα h),
     ite_eq_right_iff.mpr (fun h ↦ absurd h hnsupp)]
 
-/-! ### Spectral double sums and kernel mass -/
+/-! ### Mass on the kernel -/
 
 /-- When \(\ker\sigma \not\subseteq \ker\rho\) for positive-semidefinite
 \(\rho, \sigma\), the spectral mass of \(\rho\) on \(\ker\sigma\) is strictly
@@ -248,80 +248,6 @@ theorem sum_eigenvalues_mul_normSq_ker_pos_of_not_ker_le {ρ σ : Matrix n n ℂ
     _ = 0 := by rw [hMw, Matrix.mulVec_zero]
 
 /-! ### Limit at \(\alpha = 1\) -/
-
-private theorem tendsto_sub_rpow_mul_rpow_div_one_sub {l m : ℝ} (hl : 0 < l) (hm : 0 < m) :
-    Tendsto (fun α : ℝ ↦ (l - l ^ α * m ^ (1 - α)) / (1 - α))
-      (𝓝[≠] 1) (𝓝 (l * (Real.log l - Real.log m))) := by
-  let f : ℝ → ℝ := fun α ↦ l ^ α * m ^ (1 - α)
-  have hf1 : f 1 = l := by
-    simp [f]
-  have hderiv1 : HasDerivAt (fun α : ℝ ↦ l ^ α) (l * Real.log l) 1 := by
-    simpa [Real.rpow_one] using (Real.hasStrictDerivAt_const_rpow hl 1).hasDerivAt
-  have hderiv2 : HasDerivAt (fun α : ℝ ↦ m ^ (1 - α)) (-Real.log m) 1 := by
-    have hlin : HasDerivAt (fun α : ℝ ↦ (1 : ℝ) - α) (-1) 1 := by
-      simpa using (hasDerivAt_id (1 : ℝ)).const_sub (1 : ℝ)
-    simpa [sub_self, Real.rpow_zero] using hlin.const_rpow hm
-  have hf_deriv : HasDerivAt f (l * (Real.log l - Real.log m)) 1 := by
-    convert hderiv1.mul hderiv2 using 1
-    simp only [sub_self, Real.rpow_zero, Real.rpow_one]
-    ring
-  have hslope := hasDerivAt_iff_tendsto_slope.mp hf_deriv
-  refine hslope.congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with α hα
-  have hne : α - 1 ≠ 0 := sub_ne_zero.mpr hα
-  have hne' : 1 - α ≠ 0 := sub_ne_zero.mpr (Ne.symm hα)
-  simp only [slope_def_field, hf1, f]
-  field_simp [hne, hne']
-  ring
-
-/-- **Finite limit at \(\alpha = 1\) (Wolf Section 8.4, lines 472–473).**
-For positive-semidefinite \(\rho, \sigma\) satisfying
-\(\ker\sigma \subseteq \ker\rho\),
-\(S^{(\alpha)}(\rho \vert \sigma) \to D(\rho \Vert \sigma)\) as
-\(\alpha \to 1\) (\(\alpha \ne 1\)). -/
-theorem tendsto_tsallisRelativeEntropy_one {ρ σ : Matrix n n ℂ}
-    (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef)
-    (hsupp : ∀ v : n → ℂ, σ *ᵥ v = 0 → ρ *ᵥ v = 0) :
-    Tendsto (fun α : ℝ ↦ tsallisRelativeEntropy α ρ σ)
-      (𝓝[≠] 1) (𝓝 (quantumRelativeEntropy ρ σ)) := by
-  have hρh := hρ.isHermitian
-  have hσh := hσ.isHermitian
-  set P : n → n → ℝ := fun i j ↦ Complex.normSq
-    (((star (hρh.eigenvectorUnitary : Matrix n n ℂ)) *
-      (hσh.eigenvectorUnitary : Matrix n n ℂ)) i j)
-  have htsallis : ∀ α : ℝ,
-      tsallisRelativeEntropy α ρ σ =
-        ∑ i, ∑ j,
-          ((hρh.eigenvalues i - hρh.eigenvalues i ^ α * hσh.eigenvalues j ^ (1 - α)) /
-            (1 - α)) * P i j := fun α ↦ by
-    rw [tsallisRelativeEntropy, re_trace_sub_rpow_mul_rpow_eq_double_sum hρ hσ α,
-      Finset.sum_div]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [Finset.sum_div]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [mul_div_right_comm]
-  simp_rw [htsallis]
-  rw [quantumRelativeEntropy_spectral hρh hσh]
-  refine tendsto_finsetSum Finset.univ fun i _ ↦ tendsto_finsetSum Finset.univ fun j _ ↦ ?_
-  by_cases hPz : P i j = 0
-  · simp [hPz, show Complex.normSq (((star (hρh.eigenvectorUnitary : Matrix n n ℂ)) *
-        (hσh.eigenvectorUnitary : Matrix n n ℂ)) i j) = 0 from hPz]
-  rcases (hρ.eigenvalues_nonneg i).eq_or_lt with hli | hli
-  · rw [← hli]
-    simp only [zero_mul]
-    refine tendsto_const_nhds.congr' ?_
-    have hIoi : Set.Ioi (0 : ℝ) ∈ 𝓝[≠] (1 : ℝ) :=
-      nhdsWithin_le_nhds (Ioi_mem_nhds zero_lt_one)
-    filter_upwards [hIoi] with α hα
-    have hαne : α ≠ 0 := ne_of_gt hα
-    simp [Real.zero_rpow hαne]
-  · have hμpos : 0 < hσh.eigenvalues j := by
-      rcases (hσ.eigenvalues_nonneg j).eq_or_lt with hmj | hmj
-      · exfalso
-        have hzero := eigenvalues_mul_normSq_eq_zero_of_ker_le hρ hσh hsupp i j hmj.symm
-        exact hli.ne' ((mul_eq_zero.mp hzero).resolve_right hPz)
-      · exact hmj
-    exact (tendsto_sub_rpow_mul_rpow_div_one_sub hli hμpos).mul_const (P i j)
 
 /-- **Divergence from the left at \(\alpha = 1\) outside the support domain.**
 For positive-semidefinite \(\rho, \sigma\) with

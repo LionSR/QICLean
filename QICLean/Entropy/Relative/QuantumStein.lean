@@ -13,7 +13,6 @@ import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Analysis.TraceNorm.JordanSupport
 import QICLean.Entropy.Relative.RelativeEntropyUnitaryInvariance
 import QICLean.Entropy.Relative.TensorAdditivity
 
@@ -39,23 +38,17 @@ Section 8.5, Theorem "Quantum Stein Lemma", Equation (8.50),
    `exists_quantumSteinError_ge_exp` and `exists_quantumSteinError_le_exp` gives
    `-(1 / n) log β_n(ε) → D(ρ ‖ σ)` on `ker σ ⊆ ker ρ`.
 3. **Unconditional `EReal` theorem (`tendsto_quantumSteinErrorRate`):** When
-   `ker σ ⊄ ker ρ`, a rank-one projection `P₁` in `ker σ` with `tr[ρ P₁] > 0`
-   yields `P_n = 1 - (1 - P₁)^{⊗n}` with zero type-II error and exponentially
+   `ker σ ⊄ ker ρ`, the support projection `Q` of `σ` has `tr[ρ Q] < 1`, so
+   `P_n = 1 - Q^{⊗n}` is a test with zero type-II error and exponentially
    vanishing type-I error (`exists_quantumSteinError_eq_zero_of_not_ker_le`),
    so the extended-real rate converges to `⊤ = extendedRelativeEntropy ρ σ`.
 
-## Scope and support conventions
+## Support convention
 
-**Scope restriction (finite support domain):** The real-valued achievability
-and convergence theorems in this module
-(`Matrix.exists_quantumSteinError_le_exp` and
-`Matrix.tendsto_neg_inv_mul_log_quantumSteinError`) restrict to `ker σ ⊆ ker ρ`,
-the exact domain where the Umegaki relative entropy is finite and agrees with
-the totalized functional calculus `quantumRelativeEntropy`. The remaining
-declarations (`Matrix.quantumSteinErrorRate`,
-`Matrix.exists_quantumSteinError_eq_zero_of_not_ker_le`, and the full
-extended-real Quantum Stein Lemma `Matrix.tendsto_quantumSteinErrorRate`) are
-unconditional for arbitrary density matrices. See
+`quantumRelativeEntropy` uses the totalized logarithm `log 0 = 0` and equals the Umegaki
+relative entropy exactly when `ker σ ⊆ ker ρ`; the real-valued achievability and convergence
+theorems assume this. The extended-real form `Matrix.tendsto_quantumSteinErrorRate` is the source
+statement, for arbitrary density matrices. See
 `docs/paper-gaps/wolf_ch8_petz_reverse_and_stein_domain.tex`.
 
 ## Main definitions
@@ -473,154 +466,53 @@ theorem exists_quantumSteinError_eq_zero_of_not_ker_le {ρ σ : Matrix m m ℂ}
     (hnot : ¬ ∀ v : m → ℂ, σ *ᵥ v = 0 → ρ *ᵥ v = 0)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ N₀ : ℕ, ∀ n ≥ N₀, quantumSteinError n ρ σ ε = 0 := by
-  push Not at hnot
-  obtain ⟨v, hσv, hρv⟩ := hnot
-  have hv_ne : v ≠ 0 := fun h0 ↦ hρv (by simp [h0])
-  have hv_norm_pos : 0 < (star v ⬝ᵥ v).re := by
-    have hre : (star v ⬝ᵥ v).re = ∑ i : m, Complex.normSq (v i) := by
-      simp only [dotProduct, Pi.star_apply, Complex.re_sum]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [Complex.star_def, ← Complex.normSq_eq_conj_mul_self, Complex.ofReal_re]
-    rw [hre]
-    obtain ⟨i₀, hi₀⟩ := Function.ne_iff.mp hv_ne
-    exact lt_of_lt_of_le (Complex.normSq_pos.mpr hi₀)
-      (Finset.single_le_sum (fun i _ ↦ Complex.normSq_nonneg (v i)) (Finset.mem_univ i₀))
-  let c : ℝ := (Real.sqrt (star v ⬝ᵥ v).re)⁻¹
-  let u : m → ℂ := (c : ℂ) • v
-  have hu_unit : star u ⬝ᵥ u = 1 := by
-    have him : (star v ⬝ᵥ v).im = 0 := by
-      simp only [dotProduct, Pi.star_apply, Complex.im_sum]
-      refine Finset.sum_eq_zero fun i _ ↦ ?_
-      rw [Complex.star_def, ← Complex.normSq_eq_conj_mul_self, Complex.ofReal_im]
-    have hcoe : ((star v ⬝ᵥ v).re : ℂ) = star v ⬝ᵥ v := Complex.ext rfl him.symm
-    have hc_sq : c * c * (star v ⬝ᵥ v).re = 1 := by
-      have hsq := Real.sq_sqrt hv_norm_pos.le
-      have hne := (Real.sqrt_pos.mpr hv_norm_pos).ne'
-      simp only [c]; field_simp [hne]; linarith
-    have hdot_u : star u ⬝ᵥ u = (c : ℂ) * (c : ℂ) * (star v ⬝ᵥ v) := by
-      simp only [u, dotProduct, Pi.star_apply, Pi.smul_apply, smul_eq_mul, star_mul',
-        Complex.star_def, Complex.conj_ofReal, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i _ ↦ by ring
-    calc star u ⬝ᵥ u = (c : ℂ) * (c : ℂ) * (star v ⬝ᵥ v) := hdot_u
-      _ = ((c * c * (star v ⬝ᵥ v).re : ℝ) : ℂ) := by rw [← hcoe]; push_cast; rfl
-      _ = 1 := by rw [hc_sq, Complex.ofReal_one]
-  have hσu : σ *ᵥ u = 0 := by simp [u, mulVec_smul, hσv]
-  have hρu : ρ *ᵥ u ≠ 0 := by
-    have hc_ne : (c : ℂ) ≠ 0 :=
-      Complex.ofReal_ne_zero.mpr (inv_ne_zero (Real.sqrt_pos.mpr hv_norm_pos).ne')
-    intro h0
-    apply hρv
-    have h1 : (c : ℂ) • (ρ *ᵥ v) = 0 := by simpa [u, mulVec_smul] using h0
-    exact (smul_eq_zero.mp h1).resolve_left hc_ne
-  let P₁ : Matrix m m ℂ := Matrix.vecMulVec u (star u)
-  have hP₁_herm : P₁ᴴ = P₁ := by
-    ext i j
-    simp [P₁, vecMulVec_apply, conjTranspose_apply, mul_comm]
-  have hP₁_idem : P₁ * P₁ = P₁ := by
-    ext i j
-    simp only [P₁, Matrix.mul_apply, vecMulVec_apply, Pi.star_apply]
-    have h1 : ∑ k : m, u i * star (u k) * (u k * star (u j)) =
-        u i * (star u ⬝ᵥ u) * star (u j) := by
-      simp only [dotProduct, Pi.star_apply, Finset.mul_sum, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun k _ ↦ by ring
-    rw [h1, hu_unit, mul_one]
-  let Q₁ : Matrix m m ℂ := 1 - P₁
-  have hQ₁_herm : Q₁ᴴ = Q₁ := by simp [Q₁, hP₁_herm]
-  have hQ₁_idem : Q₁ * Q₁ = Q₁ := by
-    simp only [Q₁, Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one, hP₁_idem]
-    abel
-  have hQ₁_psd : Q₁.PosSemidef := by
-    have h : Q₁ = Q₁ᴴ * Q₁ := by rw [hQ₁_herm, hQ₁_idem]
-    rw [h]
-    exact posSemidef_conjTranspose_mul_self Q₁
-  have hσP₁ : σ * P₁ = 0 := by
-    ext i j
-    have h1 : (σ * P₁) i j = (σ *ᵥ u) i * star (u j) := by
-      simp only [P₁, Matrix.mul_apply, vecMulVec_apply, Pi.star_apply, mulVec, dotProduct,
-        Finset.sum_mul]
-      refine Finset.sum_congr rfl fun k _ ↦ by ring
-    rw [h1, hσu, Pi.zero_apply, zero_mul, Matrix.zero_apply]
-  have hα_pos : 0 < (ρ * P₁).trace.re := by
-    have htr : (ρ * P₁).trace = star u ⬝ᵥ (ρ *ᵥ u) := by
-      simp only [P₁, Matrix.trace, Matrix.diag, Matrix.mul_apply, vecMulVec_apply,
-        dotProduct, Pi.star_apply, mulVec, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun k _ ↦ by ring
-    rw [htr]
-    have hquad_nn : 0 ≤ star u ⬝ᵥ (ρ *ᵥ u) := hρ.dotProduct_mulVec_nonneg u
-    have hnn : 0 ≤ (star u ⬝ᵥ (ρ *ᵥ u)).re := (Complex.nonneg_iff.mp hquad_nn).1
-    refine lt_of_le_of_ne hnn fun h0 ↦ hρu ?_
-    have him : (star u ⬝ᵥ (ρ *ᵥ u)).im = 0 := (Complex.nonneg_iff.mp hquad_nn).2.symm
-    have hquad0 : star u ⬝ᵥ (ρ *ᵥ u) = 0 := Complex.ext h0.symm him
-    have hR := hρ.cfc_sqrt_mul_self
-    have hRh := hρ.cfc_sqrt_isHermitian
-    let R : Matrix m m ℂ := hρ.isHermitian.cfc Real.sqrt
-    have hRu_zero : R *ᵥ u = 0 := by
-      have hdot : star (R *ᵥ u) ⬝ᵥ (R *ᵥ u) = 0 := by
-        calc star (R *ᵥ u) ⬝ᵥ (R *ᵥ u)
-            = (star u ᵥ* Rᴴ) ⬝ᵥ (R *ᵥ u) := by rw [star_mulVec]
-          _ = star u ⬝ᵥ (Rᴴ *ᵥ (R *ᵥ u)) := (dotProduct_mulVec _ _ _).symm
-          _ = star u ⬝ᵥ ((R * R) *ᵥ u) := by rw [hRh.eq, mulVec_mulVec]
-          _ = star u ⬝ᵥ (ρ *ᵥ u) := by rw [hR]
-          _ = 0 := hquad0
-      ext i
-      have hsum : ∑ j : m, Complex.normSq ((R *ᵥ u) j) = 0 := by
-        have hre := congrArg Complex.re hdot
-        rw [Complex.zero_re] at hre
-        have hlhs :
-            (star (R *ᵥ u) ⬝ᵥ (R *ᵥ u)).re = ∑ j : m, Complex.normSq ((R *ᵥ u) j) := by
-          simp only [dotProduct, Pi.star_apply, Complex.re_sum]
-          refine Finset.sum_congr rfl fun j _ ↦ ?_
-          rw [Complex.star_def, ← Complex.normSq_eq_conj_mul_self, Complex.ofReal_re]
-        linarith
-      have hle : Complex.normSq ((R *ᵥ u) i) ≤ 0 := by
-        rw [← hsum]
-        exact Finset.single_le_sum (fun j _ ↦ Complex.normSq_nonneg _) (Finset.mem_univ i)
-      exact Complex.normSq_eq_zero.mp (le_antisymm hle (Complex.normSq_nonneg _))
-    calc ρ *ᵥ u = (R * R) *ᵥ u := by rw [hR]
-      _ = R *ᵥ (R *ᵥ u) := by rw [← mulVec_mulVec]
-      _ = 0 := by rw [hRu_zero, mulVec_zero]
-  let q : ℝ := (ρ * Q₁).trace.re
-  have hq_nn : 0 ≤ q := hρ.re_trace_mul_nonneg hQ₁_psd
+  let Q := hσ.isHermitian.supportProj
+  have hQ : Q.PosSemidef := hσ.supportProj_posSemidef
+  have hQQ : Q * Q = Q := hσ.isHermitian.supportProj_idem
+  have hσQ : σ * Q = σ := hσ.isHermitian.mul_supportProj_self
+  let q : ℝ := (ρ * Q).trace.re
+  have hq0 := hρ.trace_mul_nonneg hQ
+  have hq_nn : 0 ≤ q := (Complex.nonneg_iff.mp hq0).1
+  have hq_coe : (q : ℂ) = (ρ * Q).trace :=
+    Complex.ext rfl (Complex.nonneg_iff.mp hq0).2
+  -- The support projection of `σ` does not carry all of `ρ`.
   have hq_lt1 : q < 1 := by
-    have h1 : q = 1 - (ρ * P₁).trace.re := by
-      simp only [q, Q₁, Matrix.mul_sub, Matrix.mul_one, trace_sub, Complex.sub_re, hρ1,
-        Complex.one_re]
-    linarith
-  have hpow : Tendsto (fun n : ℕ ↦ q ^ n) atTop (𝓝 0) :=
-    tendsto_pow_atTop_nhds_zero_of_lt_one hq_nn hq_lt1
-  obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.mp (hpow.eventually (gt_mem_nhds hε))
+    have h1Q : (1 - Q).PosSemidef := hσ.one_sub_supportProj_posSemidef
+    have htr : (ρ * (1 - Q)).trace = ((1 - q : ℝ) : ℂ) := by
+      rw [Matrix.mul_sub, Matrix.mul_one, trace_sub, hρ1, ← hq_coe]
+      push_cast
+      rfl
+    have hnn := hρ.trace_mul_nonneg h1Q
+    rw [htr, Complex.zero_le_real] at hnn
+    refine lt_of_le_of_ne (by linarith) fun hq1 ↦ hnot fun v hv ↦ ?_
+    have hzero : ρ * (1 - Q) = 0 :=
+      hρ.mul_eq_zero_of_trace_mul_eq_zero h1Q (by rw [htr, hq1]; simp)
+    rw [Matrix.mul_sub, Matrix.mul_one, sub_eq_zero] at hzero
+    rw [hzero, ← mulVec_mulVec, hσ.isHermitian.supportProj_mulVec_eq_zero_of_mulVec_eq_zero v hv,
+      mulVec_zero]
+  obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.mp
+    ((tendsto_pow_atTop_nhds_zero_of_lt_one hq_nn hq_lt1).eventually (gt_mem_nhds hε))
   refine ⟨N₀, fun n hn ↦ ?_⟩
-  let Qn : Matrix (Fin n → m) (Fin n → m) ℂ := piKronecker fun _ : Fin n ↦ Q₁
+  let Qn : Matrix (Fin n → m) (Fin n → m) ℂ := piKronecker fun _ : Fin n ↦ Q
   let Pn : Matrix (Fin n → m) (Fin n → m) ℂ := 1 - Qn
-  have hQn_psd : Qn.PosSemidef :=
-    PosSemidef.piKronecker (fun _ ↦ hQ₁_psd)
-  have h1Pn_psd : (1 - Pn).PosSemidef := by simpa [Pn] using hQn_psd
+  have hQn : Qn.PosSemidef := PosSemidef.piKronecker fun _ : Fin n ↦ hQ
+  have h1Pn_psd : (1 - Pn).PosSemidef := by simpa [Pn] using hQn
   have hPn_psd : Pn.PosSemidef := by
-    have hQn_h : Qnᴴ = Qn := by
-      simp only [Qn, conjTranspose_piKronecker, hQ₁_herm]
-    have hQn_id : Qn * Qn = Qn := by
-      simp only [Qn, piKronecker_mul, hQ₁_idem]
     have hPn_eq : Pn = Pnᴴ * Pn := by
-      simp only [Pn, conjTranspose_sub, conjTranspose_one, hQn_h,
-        Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one, hQn_id]
+      have hQnQn : Qn * Qn = Qn := by simp only [Qn, piKronecker_mul, hQQ]
+      simp only [Pn, conjTranspose_sub, conjTranspose_one, hQn.isHermitian.eq,
+        Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one, hQnQn]
       abel
     rw [hPn_eq]
     exact posSemidef_conjTranspose_mul_self Pn
   have htypeI : ((piKronecker fun _ : Fin n ↦ ρ) * (1 - Pn)).trace.re ≤ ε := by
-    have h1 : ((piKronecker fun _ : Fin n ↦ ρ) * (1 - Pn)).trace =
-        ((ρ * Q₁).trace) ^ n := by
+    have h1 : ((piKronecker fun _ : Fin n ↦ ρ) * (1 - Pn)).trace = ((q ^ n : ℝ) : ℂ) := by
       simp only [Pn, sub_sub_cancel, Qn, piKronecker_mul, trace_piKronecker,
-        Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-    have him : (ρ * Q₁).trace.im = 0 :=
-      (Complex.nonneg_iff.mp (hρ.trace_mul_nonneg hQ₁_psd)).2.symm
-    have hcoe : (q : ℂ) = (ρ * Q₁).trace := Complex.ext rfl him.symm
-    rw [h1, ← hcoe, ← Complex.ofReal_pow, Complex.ofReal_re]
+        Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← hq_coe, Complex.ofReal_pow]
+    rw [h1, Complex.ofReal_re]
     exact (hN₀ n hn).le
   have htypeII : ((piKronecker fun _ : Fin n ↦ σ) * Pn).trace.re = 0 := by
-    have hσQ₁ : σ * Q₁ = σ := by simp [Q₁, Matrix.mul_sub, hσP₁]
-    have hmul : (piKronecker fun _ : Fin n ↦ σ) * Pn = 0 := by
-      simp only [Pn, Matrix.mul_sub, Matrix.mul_one, Qn, piKronecker_mul, hσQ₁, sub_self]
-    simp [hmul]
+    simp [Pn, Matrix.mul_sub, Qn, piKronecker_mul, hσQ]
   have hle0 : quantumSteinError n ρ σ ε ≤ 0 := by
     rw [← htypeII]
     exact quantumSteinError_le_of_effect hσ hPn_psd h1Pn_psd htypeI

@@ -74,12 +74,7 @@ The structural growth theorem \leanid{growth_posDef_of_irreducible}, the
 trace-adjoint theorem \leanid{IsIrreducibleMap.traceAdjointMap}, and the
 spectral-radius theorem
 \leanid{spectralRadius_eq_of_posDef_eigenvector_of_positive} assume only
-positivity. Earlier completely positive specializations have been retired onto
-the positive-map declarations in
-\doclink{QICLean/Channel/Irreducible/Growth/KernelDescent},
-\doclink{QICLean/Channel/Irreducible/CollatzWielandt},
-\doclink{QICLean/Channel/Irreducible/Ergodicity}, and
-\doclink{QICLean/Channel/Irreducible/SpectralRadius}.
+positivity.
 
 Here ``non-degenerate'' means that the ordinary eigenspace is
 one-dimensional, exactly as established by the boundary argument at local
@@ -236,9 +231,8 @@ Ref.~\cite{Wolf2012Quantum} identifies its spectral radius as one, which gives
 
 \section{Verdict}
 
-\textbf{Verdict: resolved, with two source corrections.} The former
-complete-positivity restriction has been removed: Theorem~6.3 is formalized
-for arbitrary positive maps. At the one-dimensional zero-map boundary, the
+\textbf{Verdict: resolved, with two source corrections.} Theorem~6.3 is
+formalized for arbitrary positive maps, without complete positivity. At the one-dimensional zero-map boundary, the
 assumption-free theorem requires $r\geq0$; the printed conclusion $r>0$
 requires the additional hypothesis $T\neq0$. The second global extremum at
 local source lines~617--619 is an infimum rather than a supremum, and the

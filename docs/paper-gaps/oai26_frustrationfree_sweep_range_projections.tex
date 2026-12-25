@@ -10,7 +10,7 @@
 
 \title{The sweep of the frustration-free area law through range projections}
 \author{}
-\date{November 20, 2026 (resolved December 1, 2026)}
+\date{November 20, 2026}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{resolved}
@@ -34,31 +34,12 @@ where $d$ bounds the number of supports meeting a given support. Together with
 the exact light cone of a product of $t$ such sweeps, this replaces the
 Poisson-clock filtering of (10.3)--(10.4) of the manuscript.
 
-\paragraph{Initial formalization.}
-The initial formalization proved \eqref{eq:sweep} only when every $k_i$ is an
-orthogonal projection, for which $G_i=\Id-k_i$, using the projection
-detectability lemma of Anshu, Arad and Vidick with the count $d$ of
-non-commuting partners. The frustration-free area-law amplification step runs
-with the range projections $\Pi_i$ of the terms $h_i$ in place of the $k_i$.
-These satisfy the three properties the amplification step uses of its filters:
-\begin{itemize}
-    \item $\Pi_i\Omega=0$, since $\Pi_i=h_i^{-1}h_i$ in the functional calculus;
-    \item $\Pi_i$ acts on the support of $h_i$;
-    \item $\Pi_i\ge h_i/J$ when $0\le h_i\le J\Id$, so that
-          $\sum_i\Pi_i\ge g(\Id-P)$ with the same $g=\Delta/J$.
-\end{itemize}
-Hence the projection case of \eqref{eq:sweep}, applied to the $\Pi_i$, gives
-the same contraction factor $\theta$ for the sweep operator
-$(\Id-\Pi_N)\cdots(\Id-\Pi_1)$, leaving the area law of Theorem~1.1 in this
-specialization unaffected.
-
-\paragraph{Resolution.}
-The general positive-contraction detectability lemma and the sweep-contraction
-estimate \eqref{eq:sweep} are now formalized on any complex Hilbert space
-without requiring the terms $k_i$ to be orthogonal projections. For positive
+\paragraph{The proved estimate.}
+The estimate \eqref{eq:sweep} is proved on any complex Hilbert space, without
+requiring the $k_i$ to be orthogonal projections. For positive
 contractions $0\le k_0,\dots,k_{m-1}\le\Id$, put $G_i=(\Id-k_i)^{1/2}$,
 $K_i=k_i^{1/2}$, $D_n=G_{n-1}\cdots G_0$, $v_n=D_nx$, and $u_i=\|K_iv_i\|$.
-The formal proof establishes:
+The steps are:
 \begin{itemize}
     \item the per-factor mass identity $\|G_iv_i\|^2=\|v_i\|^2-u_i^2$ and its
           telescoping sum $\sum_{i=0}^{m-1}u_i^2=\|x\|^2-\|D_mx\|^2$;
@@ -85,6 +66,15 @@ complementary projection product.\footnote{See
 \leanid{ContinuousLinearMap.norm_pow_sqrtComplementProd_mul_one_sub_le}, and
 \leanid{ContinuousLinearMap.norm_pow_sqrtComplementProd_le_of_gap} in
 \doclink{QICLean/Analysis/Projection/PositiveContractionDetectability}.}
+
+\paragraph{Range projections.}
+The amplification step is run with the range projections $\Pi_i$ of the terms
+$h_i$ in place of the $k_i$. They have the three properties it uses:
+$\Pi_i\Omega=0$; $\Pi_i$ acts on the support of $h_i$; and $\Pi_i\ge h_i/J$ when
+$0\le h_i\le J\Id$, so that $\sum_i\Pi_i\ge g(\Id-P)$ with the same $g=\Delta/J$.
+The sweep operator is then $(\Id-\Pi_N)\cdots(\Id-\Pi_1)$, with the same
+contraction factor $\theta$, and Theorem~1.1 in this specialization is
+unaffected.
 
 \bibliographystyle{alpha}
 \bibliography{references}

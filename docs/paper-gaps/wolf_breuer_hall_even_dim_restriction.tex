@@ -14,7 +14,7 @@ of the Breuer--Hall Map (Wolf Example~3.1)}
 
 \begin{document}
 \maketitle
-\gapnote{local-correction}{resolved}
+\gapnote{false-source}{resolved}
 
 \section{Source statement}
 
@@ -34,7 +34,7 @@ Wolf's Chapter~3, Example~3.1 defines the Breuer--Hall map by
 The source identifies this formula as Equation~(3.19)
 \cite[Chapter~3, Example~3.1]{Wolf2012Quantum}.\footnote{Local source:
 \path{Notes/WolfNoteTexSource/ch03_positive_not_completely.tex}, lines
-344--355. Formalization issue: \ghissue{16}.}
+344--355.}
 
 Wolf states that antisymmetric unitaries exist when $d$ is even and satisfy
 ``$U^\dagger=U^{-1}=-\overline U$''. The source then states, without an
@@ -97,7 +97,8 @@ Substitution into
     \label{eq:wolf_breuer_hall_even_dim_restriction_dimension_two_zero}
 \end{align}
 for every $X\in M_2(\C)$. The zero map is completely positive and therefore
-decomposable. Hence $d>2$ is necessary.
+decomposable. The printed indecomposability assertion is therefore false at
+$d=2$.
 
 An antisymmetric unitary can exist only in even dimension. Indeed,
 $U^{\mathsf T}=-U$ implies
@@ -177,79 +178,18 @@ declarations:
 \leanid{Matrix.breuerHallMap\_isPositiveMap} in
 \doclink{QICLean/Channel/Positive/BreuerHallMap}.}
 
-The source gives no proof. The formalized argument uses PPT detection. Let
-$F$ be the swap operator on $\C^d\otimes\C^d$, and let $\ket{\Psi}$ be the
-$U$-twisted maximally entangled vector with coordinates
-$\Psi(i,k)=U(i,k)$. Define the unnormalized projector and witness state by
-\begin{align}
-    P_0
-        &=\ket{\Psi}\bra{\Psi},
-    \label{eq:wolf_breuer_hall_even_dim_restriction_twisted_projector}\\
-    \rho
-        &=(\Id+F)+P_0.
-    \label{eq:wolf_breuer_hall_even_dim_restriction_witness_state}
-\end{align}
-Both terms in
-(\ref{eq:wolf_breuer_hall_even_dim_restriction_witness_state}) are positive
-semidefinite. Let $P_1$ denote the untwisted maximally entangled projector.
-Antisymmetry and unitarity give
-\begin{align}
-    (\Id+F)^{T_1}
-        &=\Id+P_1,
-    \label{eq:wolf_breuer_hall_even_dim_restriction_swap_partial_transpose}\\
-    P_0^{T_1}
-        &=(U^\dagger\otimes\Id)(\Id+F)(U\otimes\Id)-\Id.
-    \label{eq:wolf_breuer_hall_even_dim_restriction_twisted_partial_transpose}
-\end{align}
-Therefore
-\begin{align}
-    \rho^{T_1}
-        &=P_1+(U^\dagger\otimes\Id)(\Id+F)(U\otimes\Id),
-    \label{eq:wolf_breuer_hall_even_dim_restriction_witness_partial_transpose}\\
-    \rho^{T_1}
-        &\geq0.
-    \label{eq:wolf_breuer_hall_even_dim_restriction_witness_ppt}
-\end{align}
-Thus $\rho$ is a PPT state.
-
-Expanding the tensor indices and using $U^\dagger U=\Id$ gives, for every
-bipartite matrix $\sigma$,
-\begin{align}
-    \tr\!\left[(T_{\mathrm{BH}}\otimes\operatorname{id})(\sigma)P_0\right]
-        &=\tr(\sigma)-\tr(\sigma P_0)-\tr(F\sigma).
-    \label{eq:wolf_breuer_hall_even_dim_restriction_pairing_identity}
-\end{align}
-For $\sigma=\rho$, antisymmetry gives
-$F\ket{\Psi}=-\ket{\Psi}$, and the required traces are
-\begin{align}
-    \tr(\rho)
-        &=d^2+2d,
-    \label{eq:wolf_breuer_hall_even_dim_restriction_witness_trace}\\
-    \tr(\rho P_0)
-        &=d^2,
-    \label{eq:wolf_breuer_hall_even_dim_restriction_projector_pairing}\\
-    \tr(F\rho)
-        &=d^2.
-    \label{eq:wolf_breuer_hall_even_dim_restriction_swap_pairing}
-\end{align}
-Substitution into
-(\ref{eq:wolf_breuer_hall_even_dim_restriction_pairing_identity}) yields
+The source gives no proof. The formal argument is the standard PPT detection.
+With $F$ the swap operator on $\C^d\otimes\C^d$ and
+$P_0=\ket{\Psi}\bra{\Psi}$, where $\Psi(i,k)=U(i,k)$, the matrix
+$\rho=\Id+F+P_0$ is positive semidefinite and has positive semidefinite partial
+transpose, while
 \begin{align}
     \tr\!\left[(T_{\mathrm{BH}}\otimes\operatorname{id})(\rho)P_0\right]
         &=d(2-d),
-    \label{eq:wolf_breuer_hall_even_dim_restriction_negative_detection_value}\\
-    \tr\!\left[(T_{\mathrm{BH}}\otimes\operatorname{id})(\rho)P_0\right]
-        &<0
-        \qquad(d>2).
-    \label{eq:wolf_breuer_hall_even_dim_restriction_negative_detection}
+    \label{eq:wolf_breuer_hall_even_dim_restriction_negative_detection_value}
 \end{align}
-Hence $(T_{\mathrm{BH}}\otimes\operatorname{id})(\rho)$ is not positive
-semidefinite. Decomposable maps preserve positivity on PPT
-states.\footnote{Formal declarations:
-\leanid{IsDecomposablePositiveMap.tensorMapId\_posSemidef\_of\_isPPT} and
-\leanid{not\_isDecomposablePositiveMap\_of\_isPPT\_not\_tensorMapId\_posSemidef}
-in \doclink{QICLean/Channel/Positive/PositiveSkolemNoether}.}
-Therefore $T_{\mathrm{BH}}$ is not decomposable.
+which is negative exactly when $d>2$. Decomposable maps preserve positivity on
+PPT states, so $T_{\mathrm{BH}}$ is not decomposable.
 
 \section{Conclusion}
 

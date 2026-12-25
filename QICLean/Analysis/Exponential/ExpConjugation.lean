@@ -24,7 +24,9 @@ public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.Analytic.Binomial
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 
 /-!
@@ -50,7 +52,10 @@ positive `h` instead of a positive contraction, are added here.
 * `Matrix.norm_exp_conjugation_le_two_of_growth` — the conjugation bound from factorial growth.
 * `Matrix.hasDerivAt_exp_mul_mul_exp`, `Matrix.hasDerivAt_star_exp_mul_mul_exp` — the derivatives of
   `t ↦ e^{tX} P e^{tY}` and `t ↦ (e^{tX})† P e^{tX}` at zero.
-* `Matrix.norm_commutator_le_of_nonneg` — commutators with a positive matrix.
+* `Matrix.norm_exp_conjugation_le_of_commute_right` — conjugation by the exponential of `P + K`,
+  for `K` commuting with the operator, from a bound on the evolved commutators.
+* `Matrix.norm_sub_half_norm_le`, `Matrix.norm_commutator_le_of_nonneg` — commutators with a
+  positive matrix.
 
 ## References
 
@@ -208,11 +213,103 @@ theorem hasDerivAt_star_exp_mul_mul_exp (X P : Matrix n n ℂ) :
   simpa only [star_eq_conjTranspose, ← Matrix.exp_conjTranspose, conjTranspose_smul,
     star_trivial] using hasDerivAt_exp_mul_mul_exp (𝕂 := ℝ) Xᴴ P X
 
-/-- If `0 ≤ h`, then `‖hO - Oh‖ ≤ ‖h‖ ‖O‖` for every `O`: the matrix `h - ‖h‖/2` has norm at
-most `‖h‖/2`. AKL14, arXiv:1406.3898, proof of `lem:Hadamard-bound`, `low70.tex`,
-lines 831–837. -/
-theorem norm_commutator_le_of_nonneg (h O : Matrix n n ℂ) (h0 : 0 ≤ h) :
-    ‖h * O - O * h‖ ≤ ‖h‖ * ‖O‖ := by
+/-- **Conjugation in the interaction picture.** Let `K` commute with `A`, let `0 < a` and
+`0 ≤ s` with `as < 1`, and suppose that for `0 ≤ t ≤ s` the commutator with
+`e^{tK} P e^{-tK}` has norm at most `R/(1 - at)`. Then
+`‖e^{s(P + K)} A e^{-s(P + K)}‖ ≤ ‖A‖ (1 - as)^{-R/a}`.
+
+The path `F(u) = e^{(s-u)K} e^{u(P+K)} A e^{-u(P+K)} e^{-(s-u)K}` runs from `A` to the conjugate
+of `A`, and its derivative is the commutator of `e^{(s-u)K} P e^{-(s-u)K}` with `F(u)`. -/
+theorem norm_exp_conjugation_le_of_commute_right (P K A : Matrix n n ℂ) (hKA : Commute K A)
+    {a R s : ℝ} (ha : 0 < a) (hs0 : 0 ≤ s) (hs : a * s < 1)
+    (hP : ∀ t ∈ Set.Icc 0 s, ∀ Z : Matrix n n ℂ,
+      ‖NormedSpace.exp (t • K) * P * NormedSpace.exp (-(t • K)) * Z -
+        Z * (NormedSpace.exp (t • K) * P * NormedSpace.exp (-(t • K)))‖ ≤
+        R / (1 - a * t) * ‖Z‖) :
+    ‖NormedSpace.exp (s • (P + K)) * A * NormedSpace.exp (-(s • (P + K)))‖ ≤
+      ‖A‖ * (1 - a * s) ^ (-(R / a)) := by
+  set H := P + K with hH
+  have hinv (X : Matrix n n ℂ) : NormedSpace.exp (-X) * NormedSpace.exp X = 1 := by
+    rw [← Matrix.exp_add_of_commute _ _ (Commute.refl X).neg_left, neg_add_cancel,
+      NormedSpace.exp_zero]
+  let W : ℝ → Matrix n n ℂ := fun u ↦ NormedSpace.exp ((s - u) • K) * NormedSpace.exp (u • H)
+  let V : ℝ → Matrix n n ℂ := fun u ↦ NormedSpace.exp (-(u • H)) * NormedSpace.exp (-((s - u) • K))
+  have hexp (X : Matrix n n ℂ) (u : ℝ) : HasDerivAt (fun u : ℝ ↦ NormedSpace.exp (u • X))
+      (NormedSpace.exp (u • X) * X) u := hasDerivAt_exp_smul_const X u
+  have hexp' (X : Matrix n n ℂ) (u : ℝ) : HasDerivAt (fun u : ℝ ↦ NormedSpace.exp (u • X))
+      (X * NormedSpace.exp (u • X)) u := hasDerivAt_exp_smul_const' X u
+  have hsub (u : ℝ) : HasDerivAt (fun u : ℝ ↦ s - u) (-1) u := by
+    simpa using (hasDerivAt_id u).const_sub s
+  have hW (u : ℝ) : HasDerivAt W
+      (NormedSpace.exp ((s - u) • K) * P * NormedSpace.exp (u • H)) u := by
+    refine (((hexp K (s - u)).scomp u (hsub u)).mul (hexp' H u)).congr_deriv ?_
+    simp only [Function.comp_apply, hH, neg_smul, one_smul]; noncomm_ring
+  have hV (u : ℝ) : HasDerivAt V
+      (-(NormedSpace.exp (-(u • H)) * P * NormedSpace.exp (-((s - u) • K)))) u := by
+    have h := (hexp (-H) u).mul ((hexp' (-K) (s - u)).scomp u (hsub u))
+    simp only [Function.comp_def, smul_neg] at h
+    refine h.congr_deriv ?_
+    simp only [hH, neg_smul, one_smul]; noncomm_ring
+  have hF (u : ℝ) : HasDerivAt (fun u ↦ W u * A * V u)
+      (NormedSpace.exp ((s - u) • K) * P * NormedSpace.exp (-((s - u) • K)) * (W u * A * V u) -
+        (W u * A * V u) *
+          (NormedSpace.exp ((s - u) • K) * P * NormedSpace.exp (-((s - u) • K)))) u := by
+    convert ((hW u).mul_const A).mul (hV u) using 1
+    have h1 := hinv ((s - u) • K)
+    calc _ = NormedSpace.exp ((s - u) • K) * P *
+            (NormedSpace.exp (-((s - u) • K)) * NormedSpace.exp ((s - u) • K)) *
+            NormedSpace.exp (u • H) * A * V u - W u * A * NormedSpace.exp (-(u • H)) *
+            (NormedSpace.exp (-((s - u) • K)) * NormedSpace.exp ((s - u) • K)) * P *
+            NormedSpace.exp (-((s - u) • K)) := by simp only [W, V, mul_assoc]
+      _ = _ := by rw [h1]; simp only [mul_one, mul_assoc, mul_neg, sub_eq_add_neg]
+  have hy {u : ℝ} (hu : u ∈ Set.Icc 0 s) : 0 < 1 - a * (s - u) := by
+    nlinarith [mul_nonneg ha.le hu.1]
+  have hy0 : 0 < 1 - a * s := by linarith
+  have key (ε : ℝ) (hε : 0 < ε) :
+      ‖NormedSpace.exp (s • H) * A * NormedSpace.exp (-(s • H))‖ ≤
+        (‖A‖ + ε) * (1 - a * s) ^ (-((R + ε) / a)) := by
+    let C := (‖A‖ + ε) * (1 - a * s) ^ (-((R + ε) / a))
+    have hC : 0 < C := mul_pos (by positivity) (Real.rpow_pos_of_pos hy0 _)
+    have hB (u : ℝ) (hu : u ∈ Set.Icc 0 s) :
+        HasDerivAt (fun u ↦ C * (1 - a * (s - u)) ^ ((R + ε) / a))
+          ((R + ε) / (1 - a * (s - u)) * (C * (1 - a * (s - u)) ^ ((R + ε) / a))) u := by
+      have h1 : HasDerivAt (fun u ↦ 1 - a * (s - u)) a u := by
+        simpa using ((hsub u).const_mul a).const_sub 1
+      convert (h1.rpow_const (p := (R + ε) / a) (Or.inl (hy hu).ne')).const_mul C using 1
+      rw [Real.rpow_sub_one (hy hu).ne']
+      have := (hy hu).ne'
+      field_simp
+    have h := image_norm_le_of_norm_deriv_right_lt_deriv_boundary' (a := 0) (b := s)
+      (f := fun u ↦ W u * A * V u) (fun u _ ↦ (hF u).continuousAt.continuousWithinAt)
+      (fun u _ ↦ (hF u).hasDerivWithinAt) (B := fun u ↦ C * (1 - a * (s - u)) ^ ((R + ε) / a))
+      ?_ (fun u hu ↦ (hB u hu).continuousAt.continuousWithinAt)
+      (fun u hu ↦ (hB u (Set.Ico_subset_Icc_self hu)).hasDerivWithinAt) ?_
+      (Set.right_mem_Icc.mpr hs0)
+    · simpa [W, V, C] using h
+    · have hA : NormedSpace.exp (s • K) * A * NormedSpace.exp (-(s • K)) = A := by
+        rw [((hKA.smul_left s).exp_left).eq, mul_assoc, ← neg_neg (s • K), neg_neg (-(s • K)),
+          hinv, mul_one]
+      simp only [W, V, C, sub_zero, zero_smul, neg_zero, NormedSpace.exp_zero, mul_one, one_mul, hA]
+      rw [mul_assoc, ← Real.rpow_add hy0, neg_add_cancel, Real.rpow_zero, mul_one]
+      linarith
+    · intro u hu hEq
+      have hu' := Set.Ico_subset_Icc_self hu
+      refine (hP (s - u) ⟨by linarith [hu.2], by linarith [hu.1]⟩ _).trans_lt ?_
+      rw [hEq]
+      have := mul_pos hC (Real.rpow_pos_of_pos (hy hu') ((R + ε) / a))
+      exact mul_lt_mul_of_pos_right (div_lt_div_of_pos_right (by linarith) (hy hu')) this
+  have hlim : Filter.Tendsto (fun ε : ℝ ↦ (‖A‖ + ε) * (1 - a * s) ^ (-((R + ε) / a)))
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds (‖A‖ * (1 - a * s) ^ (-(R / a)))) := by
+    have : ContinuousAt (fun ε : ℝ ↦ (‖A‖ + ε) * (1 - a * s) ^ (-((R + ε) / a))) 0 := by
+      refine (by fun_prop : ContinuousAt (fun ε : ℝ ↦ ‖A‖ + ε) 0).mul
+        (ContinuousAt.rpow continuousAt_const (by fun_prop) (Or.inl hy0.ne'))
+    simpa using this.tendsto.mono_left nhdsWithin_le_nhds
+  exact ge_of_tendsto hlim (Filter.eventually_of_mem self_mem_nhdsWithin key)
+
+/-- If `0 ≤ h`, then `h - ‖h‖/2` has norm at most `‖h‖/2`. AKL14, arXiv:1406.3898, proof of
+`lem:Hadamard-bound`, `low70.tex`, lines 831–837. -/
+theorem norm_sub_half_norm_le (h : Matrix n n ℂ) (h0 : 0 ≤ h) :
+    ‖h - (‖h‖ / 2 : ℝ) • 1‖ ≤ ‖h‖ / 2 := by
   let c : Matrix n n ℂ := (‖h‖ / 2 : ℝ) • 1
   have hsplit : (‖h‖ : ℝ) • (1 : Matrix n n ℂ) = c + c := by
     dsimp [c]
@@ -236,10 +333,17 @@ theorem norm_commutator_le_of_nonneg (h O : Matrix n n ℂ) (h0 : 0 ≤ h) :
         rw [norm_smul, Real.norm_of_nonneg (by positivity)]
       _ ≤ ‖h‖ / 2 * 1 := mul_le_mul_of_nonneg_left hnorm1 (by positivity)
       _ = ‖h‖ / 2 := mul_one _
-  have hcenternorm : ‖h - c‖ ≤ ‖h‖ / 2 := by
-    refine le_trans ?_ hcnorm
-    simpa only [norm_neg, max_self] using
-      (IsSelfAdjoint.norm_le_max_of_le_of_le hlo hhi hcenterself)
+  refine le_trans ?_ hcnorm
+  simpa only [norm_neg, max_self] using
+    (IsSelfAdjoint.norm_le_max_of_le_of_le hlo hhi hcenterself)
+
+/-- If `0 ≤ h`, then `‖hO - Oh‖ ≤ ‖h‖ ‖O‖` for every `O`: the matrix `h - ‖h‖/2` has norm at
+most `‖h‖/2`. AKL14, arXiv:1406.3898, proof of `lem:Hadamard-bound`, `low70.tex`,
+lines 831–837. -/
+theorem norm_commutator_le_of_nonneg (h O : Matrix n n ℂ) (h0 : 0 ≤ h) :
+    ‖h * O - O * h‖ ≤ ‖h‖ * ‖O‖ := by
+  let c : Matrix n n ℂ := (‖h‖ / 2 : ℝ) • 1
+  have hcenternorm : ‖h - c‖ ≤ ‖h‖ / 2 := norm_sub_half_norm_le h h0
   have hcomm : h * O - O * h = (h - c) * O - O * (h - c) := by
     dsimp [c]
     simp only [sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm, one_mul, mul_one]

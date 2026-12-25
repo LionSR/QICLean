@@ -30,7 +30,7 @@ slice is a reciprocal inequality valid for an arbitrary permutation.  The
 complete bottom slice \(n=1\) is proved in `QICLean.Channel.ChoiTypeMap.Positivity`.
 The middle range \(2\le n\le d-3\), and hence positivity throughout Wolf's
 range, is proved in `QICLean.Channel.ChoiTypeMap.YamagamiPositivity`.
-The final indecomposability theorem remains separate.
+Indecomposability is proved in `QICLean.Channel.ChoiTypeMap.Indecomposable`.
 
 ## References
 
@@ -451,12 +451,8 @@ Choi-type map at the top of Wolf's range is positive: for `3 ≤ d`, the map
 \(T_C\) with `n = d - 2` sends every positive semidefinite matrix to a
 positive semidefinite matrix.
 
-**Scope restriction:** See
-`docs/paper-gaps/wolf_ex3_1_choi_positivity_subcase_scope.tex`.  This proves
-the case `n = d - 2` of the positivity assertion for every `d ≥ 3`, subsuming
-the earlier \(d=3,n=1\) case.  The remaining range \(2\le n\le d-3\) is still
-open; its classical proof is the variational argument of Yamagami
-[Proc. Amer. Math. Soc. 118 (1993), 521–527]. -/
+The full range \(1\le n\le d-2\) is `Matrix.choiTypeMap_isPositiveMap`, by the variational
+argument of Yamagami [Proc. Amer. Math. Soc. 118 (1993), 521–527]. -/
 theorem choiTypeMap_isPositiveMap_sub_two (hd : 3 ≤ d) :
     IsPositiveMap (choiTypeMap d (d - 2)) :=
   isPositiveMap_of_forall_vecMulVec_posSemidef _ fun w =>

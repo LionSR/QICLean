@@ -47,8 +47,8 @@ in (\ref{eq:lieb_convexity_variational}), with equality at $X=H$.
 The bound is formalized by \leanid{lieb_convexity_variational_le}.
 
 For $y\in[1-x,0]$, the exponents $2-x$ and $-y$ are nonnegative and sum
-to at most one. The already proved concave Ando--Lieb region therefore makes
-the expression in braces convex in $(A,B)$ for each fixed $X$.
+to at most one. The concave Ando--Lieb region, \leanid{lieb_concavity_subboundary},
+therefore makes the expression in braces convex in $(A,B)$ for each fixed $X$.
 Using the optimizer of the mixed pair proves joint convexity.
 Only powers of $B$ are cancelled against negative powers; the powers of $A$
 are multiplied using their nonnegative exponents. Thus singular $A$ is allowed.
@@ -68,8 +68,7 @@ would require $2\leq\tfrac12$.
 For $y=0$, invertibility of $B$ is unnecessary since $B^0=\Id$.
 For $y<0$, a singular extension requires an extended-real value and a support
 condition, or another explicitly specified domain. No such extension is
-asserted by these declarations. The other results grouped with Theorem~5.15
-in the Chapter~5 trace-function package remain separate obligations.
+asserted by these declarations.
 
 \bibliographystyle{alpha}
 \bibliography{references}

@@ -53,9 +53,9 @@ The source allows this block-pair representation to vanish because a block
 identity need not equal the identity on
 $\mathcal H$~\cite{SchumacherWerner2004QCA}.
 
-\section{The original single-block specialization}
+\section{The single-block case}
 
-The initial formalization took one unital block in each factor. Let $I$ be a
+Take one unital block in each factor. Let $I$ be a
 finite nonempty set, let
 $\mathcal A,\mathcal B\subseteq M_I(\mathbb C)$ be unital star-subalgebras,
 and assume
@@ -78,7 +78,7 @@ $M_{pq}(\mathbb C)$ makes it injective. Consequently,
      & ={(pq)}^2.
     \label{eq:gnvw12_cscom_single_block_scope_join_dimension}
 \end{align}
-These declarations remain for the immediate single-block application in
+This is the case applied in
 Ref.~\cite{Gross2012IndexTheory}, lines 1270--1308, where two commuting full
 matrix factors span a copy of $M_{pq}(\mathbb C)$.\footnote{Single-block
     declarations:
@@ -87,7 +87,7 @@ matrix factors span a copy of $M_{pq}(\mathbb C)$.\footnote{Single-block
     \leanid{StarSubalgebra.finrank_sup_of_equiv_matrix} in
     \doclink{QICLean/Algebra/StarSubalgebra/CommutingProduct}.}
 
-That specialization alone did not formalize the direct sums in
+The single-block case does not contain the direct sums in
 (\ref{eq:gnvw12_cscom_single_block_scope_left_decomposition}) and
 (\ref{eq:gnvw12_cscom_single_block_scope_right_decomposition}), the
 possibility of zero block-pair representations, the multiplicity identity
@@ -101,9 +101,9 @@ ambient multiplicity relation
 
 \section{Resolution}
 
-The full direct-sum theorem and multiplicity equation are now formalized in
-\doclink{QICLean/Algebra/StarSubalgebra/CommutingDirectSum}, eliminating the
-single-block scope restriction in all parts.
+The full direct-sum theorem and multiplicity equation are formalized in
+\doclink{QICLean/Algebra/StarSubalgebra/CommutingDirectSum}, without the
+single-block restriction.
 
 \subsection{Direct-sum block-pair decomposition}
 

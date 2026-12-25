@@ -621,9 +621,10 @@ For a linear map `T : M_D(ℂ) → M_D(ℂ)` the following are equivalent:
 
 The direction (3) ⇒ (1) is recorded here: both standard forms — conjugation
 `Ad_Y(X) = Y X Y†` and its transpose variant `X ↦ Y Xᵀ Y†` — map the positive
-semidefinite cone onto itself when `Y` is invertible. The reverse implications
-(1) ⇒ (2) ⇒ (3) rest on the spectrum-preserving classification (Wolf Cor. 1.1)
-and are not formalized here. -/
+semidefinite cone onto itself when `Y` is invertible. The implication
+(1) ⇒ (2) is `MapsPSDConeOnto.rank_eq_of_isHermitian`, and (2) ⇒ (3) is
+`IsPositiveMap.exists_isUnit_det_conj_or_transpose_of_preserves_hermitian_rank`, both in
+`QICLean.Channel.Wigner`. -/
 
 section ConePreservation
 

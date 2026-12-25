@@ -15,7 +15,6 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Channel.Convexity.DividedDifferenceDerivative
 import QICLean.Channel.Convexity.OperatorMonotoneJensen
-import Mathlib.Analysis.Calculus.BumpFunction.SmoothApprox
 
 /-!
 # Smooth mollification and Hansen's splitting lemma for operator-monotone functions
@@ -267,7 +266,8 @@ private theorem one_sub_dividedDiff_opMon {ε : ℝ} (hε : 0 < ε) {f : ℝ →
     IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) (fun t ↦ 1 - dividedDiff f t 1) := by
   let φ : ℝ → ℝ := fun s ↦ -f (s + 1) + 1
   have hφ_conv : IsOperatorConvexOn (Set.Ioi (-1 - ε)) φ := by
-    have h1 := hf_mon.isOperatorConvexOn_neg_Ioi.comp_add_const
+    have h1 := IsOperatorConvexOn.comp_add_const
+      (hf_mon.isOperatorConvexOn_neg_of_isUpperSet (IsUpperSet.Ioi _))
       (I := Set.Ioi (-1 - ε)) (c := 1) fun s hs ↦ by
         have hs' : -1 - ε < s := hs
         change -ε < s + 1; linarith

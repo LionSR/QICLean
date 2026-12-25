@@ -69,13 +69,7 @@ theorem forall_trace_pow_pow_eq_one_of_forall_trace_pow_eq_one_of_one_lt
 value of `A` equals one.
 
 This is the set-spectrum part of arXiv:1703.09188, Proposition
-`prop:normal-tensor`, lines 349--354.
-
-**Scope restriction (set spectrum only):** This theorem proves only that every
-nonzero spectral value equals one; set equality alone does not record algebraic
-multiplicity. See `https://sirui-lu.com/TNLean/paper-gaps/cpsv17_transfer_trace_power.pdf`. The exact
-multiplicity and characteristic-polynomial conclusion is
-`Matrix.charpoly_eq_X_pow_pred_mul_X_sub_one_of_forall_trace_pow_eq_one_of_one_lt`. -/
+`prop:normal-tensor`, lines 349--354. -/
 theorem eq_one_of_mem_spectrum_of_forall_trace_pow_eq_one_of_one_lt
     (A : Matrix n n ℂ)
     (h : ∀ k : ℕ, 1 < k → trace (A ^ k) = 1)
@@ -109,12 +103,7 @@ theorem eq_one_of_mem_spectrum_of_forall_trace_pow_eq_one_of_one_lt
 spectrum of `A`.
 
 This is the existence part of the spectral conclusion in arXiv:1703.09188,
-Proposition `prop:normal-tensor`, lines 349--354.
-
-**Scope restriction (set spectrum only):** This theorem proves only that `1` is
-a spectral value; it does not record algebraic multiplicity. See
-`https://sirui-lu.com/TNLean/paper-gaps/cpsv17_transfer_trace_power.pdf`. The exact conclusion is
-`Matrix.charpoly_eq_X_pow_pred_mul_X_sub_one_of_forall_trace_pow_eq_one_of_one_lt`. -/
+Proposition `prop:normal-tensor`, lines 349--354. -/
 theorem one_mem_spectrum_of_forall_trace_pow_eq_one_of_one_lt
     (A : Matrix n n ℂ)
     (h : ∀ k : ℕ, 1 < k → trace (A ^ k) = 1) :
@@ -139,13 +128,7 @@ theorem one_mem_spectrum_of_forall_trace_pow_eq_one_of_one_lt
 spectrum of `A` is the singleton `{1}`.
 
 This is the set-spectrum consequence used in arXiv:1703.09188,
-Proposition `prop:normal-tensor`, lines 349--354.
-
-**Scope restriction (set spectrum only):** This theorem proves only equality of
-the nonzero spectrum as a set; set equality alone does not assert algebraic
-multiplicity. See `https://sirui-lu.com/TNLean/paper-gaps/cpsv17_transfer_trace_power.pdf`. The exact
-multiplicity and characteristic-polynomial conclusion is
-`Matrix.charpoly_eq_X_pow_pred_mul_X_sub_one_of_forall_trace_pow_eq_one_of_one_lt`. -/
+Proposition `prop:normal-tensor`, lines 349--354. -/
 theorem spectrum_diff_zero_eq_singleton_of_forall_trace_pow_eq_one_of_one_lt
     (A : Matrix n n ℂ)
     (h : ∀ k : ℕ, 1 < k → trace (A ^ k) = 1) :

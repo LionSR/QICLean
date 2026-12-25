@@ -36,7 +36,7 @@ of AKLV enters only when they are applied to the blocks of a chain Hamiltonian.
   bounded by its clipped energy.
 * `Matrix.projected_energy_le_clipped_energy_add_sqrt`: AKLV Lemma 6.5(2), with the cross term
   entering through its unsquared modulus (the printed proof squares it; the correction is
-  recorded in `https://sirui-lu.com/QICLean/paper-gaps/aklv13_robustness_constants.pdf`).
+  recorded in `docs/paper-gaps/aklv13_robustness_constants.tex`).
 * `Matrix.orthogonal_clipped_energy_ge_of_inverse_gap_cutoff`,
   `Matrix.exists_ground_gap_twoSidedEnergyTruncation_of_inverse_gap_cutoff`: AKLV Theorem 6.1(a),
   the gap of the clipped operator, at a cutoff of the order of the inverse gap.
@@ -231,7 +231,7 @@ theorem PosSemidef.norm_le_of_le_smul_one {n : Type*} [Fintype n]
 /-- The corrected Cauchy--Schwarz bound in AKLV, arXiv:1301.1162v1,
 the proof of Lemma 6.5(2): the unsquared modulus is at most twice the
 square root of clipped energy divided by the cutoff. The source typo is
-recorded in `https://sirui-lu.com/QICLean/paper-gaps/aklv13_robustness_constants.pdf`. -/
+recorded in `docs/paper-gaps/aklv13_robustness_constants.tex`. -/
 theorem norm_low_high_boundary_inner_le_sqrt_clipped_energy
     {n : Type*} [Fintype n] [DecidableEq n]
     (L N R A : Matrix n n ℂ) (hL : L.PosSemidef) (hN : N.PosSemidef)

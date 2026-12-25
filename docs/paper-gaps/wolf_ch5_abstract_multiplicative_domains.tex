@@ -16,7 +16,7 @@
 
 \section{Source statement}
 
-Let $E\colon\MD\to\MD$ be a complex-linear map. Wolf assumes the one-variable
+Let $E\colon\MD\to\mathcal M_{D'}(\C)$ be a complex-linear map. Wolf assumes the one-variable
 Schwarz inequality
 \begin{align}
     E(A^\dagger A)-E(A^\dagger)E(A)&\succeq 0
@@ -64,10 +64,7 @@ $2$-positivity.
 
 \section{Formalization}
 
-An earlier formal characterization assumed a unital Kraus family. These
-hypotheses do not occur in Wolf's abstract theorem
-\cite[Chapter~5, Equations~(5.11)--(5.14)]{Wolf2012Quantum}.
-The formalization now assumes only complex linearity and the
+The formalization allows $D\neq D'$ and assumes only complex linearity and the
 Schwarz inequality in
 Eq.~\ref{eq:wolf_ch5_abstract_multiplicative_domains_schwarz_inequality}.\footnote{
 Formal declarations:
@@ -78,7 +75,7 @@ Formal declarations:
 \leanid{SchwarzMap.mem_leftMultiplicativeDomain_iff} in
 \doclink{QICLean/Channel/Schwarz/AbstractMultiplicativeDomain}.}
 
-\section{Remaining Chapter~5 boundary}
+\section{Relation to the two-variable inequality}
 
 Wolf's preceding two-variable operator Schwarz inequality and its equality
 criterion involve the inverse of $E(B^\dagger B)$ on its range
@@ -98,18 +95,9 @@ directly to
 
 The two-variable inverse-on-range inequality is treated separately in
 \path{docs/paper-gaps/wolf_ch5_two_variable_unconditional.tex}. Its equality
-criterion remains separate work and is not needed for the one-variable
-multiplicative-domain theorem.
-
-\section{Verdict}
-
-The interchange of the one-sided domain names is a notational clarification.
-The two conventions assign opposite labels to the same pair of sets, and their
-full multiplicative domains coincide. The source-faithful one-variable theorem
-is complete under exactly the abstract hypotheses used by Wolf
-\cite[Chapter~5, Equations~(5.2) and (5.11)--(5.14)]{Wolf2012Quantum}. The
-two-variable inequality and its equality criterion are separate from this
-resolved clarification.
+criterion, also for $D\neq D'$, is
+\leanid{SchwarzTwoVariable.schwarz_equality_criterion} in
+\doclink{QICLean/Channel/Schwarz/TwoVariableEquality}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

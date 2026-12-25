@@ -33,13 +33,13 @@ rectangular case via the Hermitian dilations `𝒟(Z_k)` (norm `‖Z_k‖`, squa
 `diag (Z_k Z_k*, Z_k* Z_k)`). The average form for independent identically distributed summands,
 quoted by Landau, Vazirani and Vidick, follows by rescaling.
 
-The original two-sided bound `‖Y_k‖ ≤ R` on the Hermitian theorems of this module was a scope
-restriction relative to Tropp 2012, Theorem 6.1; that restriction has been lifted by the one-sided
-theorems `integral_re_trace_exp_smul_sum_le_of_le_smul_one` and
+**Scope restriction (two-sided bound):** the Hermitian theorems of this module assume
+`‖Y_k‖ ≤ R`, where Tropp 2012, Theorem 6.1, assumes only `λ_max(Y_k) ≤ R`. The statements under
+the one-sided bound are `integral_re_trace_exp_smul_sum_le_of_le_smul_one` and
 `measureReal_exists_le_mem_spectrum_sum_le_of_le_smul_one` in
-`QICLean.Probability.Concentration.MatrixBernsteinOneSided`, as recorded in
-`docs/paper-gaps/tropp12_bounded_summands_scope.tex` (resolved). The rectangular theorem and the
-average form carry the hypotheses of their sources.
+`QICLean.Probability.Concentration.MatrixBernsteinOneSided`; see
+`docs/paper-gaps/tropp12_bounded_summands_scope.tex`. The rectangular theorem and the average
+form carry the hypotheses of their sources.
 
 The index types of the matrices are assumed nonempty in the rectangular theorem and the average
 form. With both index types empty, every matrix is zero and the event `‖∑ₖ Z_k‖ ≥ 0` is certain,
@@ -83,7 +83,7 @@ matrices, almost surely Hermitian, centred, with `‖Y_k‖ ≤ R` almost surely
 `θ ≥ 0`, `E Tr e^{θ ∑ₖ Y_k} ≤ d e^{g(θ) σ²}` with `σ² = ‖∑ₖ E Y_k²‖`, `g = Real.bernsteinFactor R`
 and `d` the dimension.
 
-Derived directly from the unrestricted one-sided theorem
+Derived from the one-sided theorem
 `integral_re_trace_exp_smul_sum_le_of_le_smul_one` in
 `QICLean.Probability.Concentration.MatrixBernsteinOneSided`. -/
 theorem integral_re_trace_exp_smul_sum_le [IsProbabilityMeasure μ] {ι : Type*} [Fintype ι]
@@ -107,7 +107,7 @@ specialization of Tropp 2012, Theorem 6.1 and Theorem 1.4). Let `Y_k` be indepen
 `σ² = ‖∑ₖ E Y_k²‖`. For `t ≥ 0`, the probability that `∑ₖ Y_k` has an eigenvalue at least `t` is
 at most `d exp (-(t²/2) / (σ² + Rt/3))`.
 
-Derived directly from the unrestricted one-sided theorem
+Derived from the one-sided theorem
 `measureReal_exists_le_mem_spectrum_sum_le_of_le_smul_one` in
 `QICLean.Probability.Concentration.MatrixBernsteinOneSided`. -/
 theorem measureReal_exists_le_mem_spectrum_sum_le [IsProbabilityMeasure μ] {ι : Type*}

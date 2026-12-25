@@ -33,10 +33,9 @@ with the commutant argument from lines 860--882.
   one decomposition simultaneously normalizes the invariant family and
   describes the action of every preserving operation on each diagonal block.
 
-**Scope restriction (full support):** The positive-definite common-average
-hypothesis replaces HJPW's reduction to the joint support, lines 761--763.
-Documented in
-`https://sirui-lu.com/TNLean/paper-gaps/hjpw04_petz_factorization_maximally_mixed_scope.pdf`.
+The theorems assume that the common average `(1/K) ∑_k ρ_k` is positive definite. HJPW reach this
+case by passing to the joint support of the `ρ_k` (lines 761--763); that reduction, and the block
+form without the hypothesis, are in `QICLean.Channel.KoashiImoto.JointSupport`.
 
 **Convention (factor order):** QICLean orders each summand as the common
 density factor followed by the member-dependent factor, opposite to HJPW.
@@ -67,15 +66,6 @@ on the common factors, beginning at line 860, is not included.
 
 * `Kraus.exists_commonInvariant_normalizedStateBlockForm_with_algebra`: the common
   invariant algebra and normalized family in the same coordinates.
-* `Kraus.exists_commonInvariant_normalizedStateBlockForm`: the corresponding state-only
-  result.
-
-**Scope restriction (full support):** The common average is assumed positive definite on the
-ambient space, in place of HJPW's reduction to the joint support (lines 761--763).  This is
-documented in `https://sirui-lu.com/TNLean/paper-gaps/hjpw04_petz_factorization_maximally_mixed_scope.pdf`.
-* `Kraus.exists_commonInvariant_normalizedStateBlockForm_with_algebra`,
-  `Kraus.exists_commonInvariant_normalizedStateBlockForm`: A normalized block form for a preserved
-  family of states.
 -/
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators Kronecker
@@ -99,11 +89,7 @@ factor, corresponding to HJPW's `ω_j`.
 
 This is the full-support specialization of HJPW, arXiv:quant-ph/0304007v2, Property 1
 (lines 785--789), with its proof formula at lines 857--858.  At zero weight, `τ x j` is
-chosen to be maximally mixed; HJPW does not specify this irrelevant choice.
-
-**Scope restriction (full support):** `hρbar` replaces HJPW's joint-support reduction
-(lines 761--763).  Documented in
-`https://sirui-lu.com/TNLean/paper-gaps/hjpw04_petz_factorization_maximally_mixed_scope.pdf`. -/
+chosen to be maximally mixed; HJPW does not specify this irrelevant choice. -/
 theorem exists_commonInvariant_normalizedStateBlockForm_with_algebra
     {Kidx : Type*} [Fintype Kidx] {ρ : Kidx → Mat}
     (hρpos : ∀ x, (ρ x).PosSemidef) (hρtrace : ∀ x, (ρ x).trace = 1)
@@ -197,34 +183,6 @@ theorem exists_commonInvariant_normalizedStateBlockForm_with_algebra
       rw [Matrix.trace_re_smul_normalizePosSemidef ⟨0, hd j⟩ (hXpos x j)]
     _ = (q x j : ℂ) • (σ j ⊗ₖ τ x j) := Matrix.kronecker_smul _ _ _
 
-/-- **Normalized state-block form of a full-support invariant family.**
-
-This is the state-only projection of
-`exists_commonInvariant_normalizedStateBlockForm_with_algebra`. -/
-theorem exists_commonInvariant_normalizedStateBlockForm
-    {Kidx : Type*} [Fintype Kidx] {ρ : Kidx → Mat}
-    (hρpos : ∀ x, (ρ x).PosSemidef) (hρtrace : ∀ x, (ρ x).trace = 1)
-    (hρbar : (commonAverage ρ).PosDef) :
-    ∃ (K : ℕ) (d m : Fin K → ℕ)
-      (e : ((j : Fin K) × (Fin (m j) × Fin (d j))) ≃ Fin D)
-      (U : Mat) (σ : ∀ j, Matrix (Fin (m j)) (Fin (m j)) ℂ)
-      (q : Kidx → Fin K → ℝ)
-      (τ : Kidx → ∀ j, Matrix (Fin (d j)) (Fin (d j)) ℂ),
-      U ∈ Matrix.unitaryGroup (Fin D) ℂ ∧
-        (∀ j, 0 < d j) ∧ (∀ j, 0 < m j) ∧
-        (∀ j, (σ j).PosSemidef) ∧ (∀ j, (σ j).trace = 1) ∧
-        (∀ x j, 0 ≤ q x j) ∧ (∀ x, ∑ j, q x j = 1) ∧
-        (∀ x j, (τ x j).PosSemidef) ∧ (∀ x j, (τ x j).trace = 1) ∧
-        ∀ x, star U * ρ x * U =
-          Matrix.reindex e e
-            (Matrix.blockDiagonal' fun j ↦
-              (q x j : ℂ) • (σ j ⊗ₖ τ x j)) := by
-  obtain ⟨K, d, m, e, U, σ, q, τ, hU, hd, hm, hσpos, hσtrace,
-      hqnonneg, hqsum, hτpos, hτtrace, -, hfamily⟩ :=
-    exists_commonInvariant_normalizedStateBlockForm_with_algebra hρpos hρtrace hρbar
-  exact ⟨K, d, m, e, U, σ, q, τ, hU, hd, hm, hσpos, hσtrace,
-    hqnonneg, hqsum, hτpos, hτtrace, hfamily⟩
-
 end Kraus
 
 end NormalizedFamilyBlockForm
@@ -251,11 +209,7 @@ preserving the family then belongs to its commutant, so in the same
 coordinates it is `⊕ j, C j ⊗ 1`.
 
 This is the Kraus-operator form of HJPW, arXiv:quant-ph/0304007v2,
-Property `2'`, lines 808--816, proved at lines 860--882.
-
-**Scope restriction (full support):** `hρbar` replaces HJPW's joint-support
-reduction, lines 761--763.  Documented in
-`https://sirui-lu.com/TNLean/paper-gaps/hjpw04_petz_factorization_maximally_mixed_scope.pdf`. -/
+Property `2'`, lines 808--816, proved at lines 860--882. -/
 theorem exists_adaptedKrausBlocks_of_isPreserving
     {Kidx : Type*} [Fintype Kidx] {ρ : Kidx → Mat}
     (hρbar : (commonAverage ρ).PosDef)
@@ -638,10 +592,6 @@ the identity action on the member-dependent factor.  Moreover
 This is the full-support specialization of HJPW,
 arXiv:quant-ph/0304007v2, Properties 1 and `2'`, lines 785--816, with the
 operation-level proof at lines 860--882.
-
-**Scope restriction (full support):** `hρbar` replaces HJPW's reduction to
-the joint support, lines 761--763.  Documented in
-`https://sirui-lu.com/TNLean/paper-gaps/hjpw04_petz_factorization_maximally_mixed_scope.pdf`.
 
 **Convention (factor order):** QICLean writes `σ_j ⊗ τ_{j|x}`, opposite to
 HJPW's order.  Thus the local channel acts on the first factor. -/

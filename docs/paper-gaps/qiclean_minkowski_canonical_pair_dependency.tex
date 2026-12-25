@@ -59,7 +59,7 @@ $M^2=I$ imply
         &=MC^{\mathsf T}.
     \label{eq:qiclean_minkowski_canonical_pair_dependency_transpose_selfadjoint}
 \end{align}
-The convention translation below is conditional on an invertible real matrix
+The translation to this convention starts from an invertible real matrix
 $S$, a real Jordan matrix $J$, and a canonical signed metric
 $P_{\varepsilon,J}$ satisfying
 \begin{align}
@@ -112,7 +112,10 @@ preserves each metric block:
 \end{align}
 for a real block, with the same identity for an unsigned conjugate-pair block.
 Thus $N_J:=P_{\varepsilon,J}$ has the required orientation and sign
-convention. These inverse, transpose, and reversal operations are essential.
+convention.\footnote{The transposition and reversal steps are
+\leanid{Matrix.transpose_canonical_pair} and
+\leanid{Matrix.reverse_transpose_canonical_pair} in
+\doclink{QICLean/Algebra/Matrix/MinkowskiReduction}.} These inverse, transpose, and reversal operations are essential.
 An ordinary Euclidean singular value decomposition does not prove
 (\ref{eq:qiclean_minkowski_canonical_pair_dependency_similarity})--%
 (\ref{eq:qiclean_minkowski_canonical_pair_dependency_metric_congruence}).
@@ -150,160 +153,36 @@ The phrase ``orthogonal $2\times2$ block'' in the second case denotes the real
 block for a non-real conjugate eigenvalue pair. It does not mean that the block
 is an orthogonal matrix for the Euclidean scalar product.
 
-\section{Formalized infrastructure}
-
-The formal development contains reversal matrices, their signed variants, and
-explicit congruences that expose the signatures of $P_2$, $P_3$, and $P_4$.
-It also defines real Jordan blocks and realifications of non-real
-conjugate-pair Jordan chains. The formalized block identities are
-\begin{align}
-    (\varepsilon P_n)J_n(a)
-        &=J_n(a)^{\mathsf T}(\varepsilon P_n),
-    \label{eq:qiclean_minkowski_canonical_pair_dependency_real_jordan_metric_identity}\\
-    P_{2m}J_m(a,\tau)
-        &=J_m(a,\tau)^{\mathsf T}P_{2m}.
-    \label{eq:qiclean_minkowski_canonical_pair_dependency_complex_jordan_metric_identity}
-\end{align}
-The matrix $M$, the condition
-(\ref{eq:qiclean_minkowski_canonical_pair_dependency_m_selfadjoint}), and the
-four target block patterns are represented directly.\footnote{Formal
-declarations in
-\doclink{QICLean/Algebra/Matrix/MinkowskiCanonicalPair} include
-\leanid{Matrix.signedSipMatrix}, \leanid{Matrix.realJordanBlock},
-\leanid{Matrix.realConjugatePairJordanBlock},
-\leanid{Matrix.signedSipMatrix_mul_realJordanBlock},
-\leanid{Matrix.complexPairSipMatrix_mul_realConjugatePairJordanBlock},
-\leanid{Matrix.minkowskiMetric}, \leanid{Matrix.IsMinkowskiSelfAdjoint}, and
-\leanid{Matrix.GLRFourDimensionalPattern}.}
-
-\section{Conditional change of basis and invertible Gram recovery}
-
-Here $C,H,J,P,S,W$ are real square matrices of the same finite size,
-with $S$ invertible. The arbitrary matrix $H$ replaces the earlier Minkowski
-metric $M$; $P$ is a supplied metric matrix.
-The algebraic translation is now proved for a supplied pair: from
-$C^{\mathsf T}=S^{-1}JS$ and $H=S^{\mathsf T}PS$, it derives
-$C=S^{\mathsf T}J^{\mathsf T}S^{-\mathsf T}$ and
-$S^{-\mathsf T}HS^{-1}=P$. Given also $W^2=I$,
-$WJ^{\mathsf T}W=J$, and $WPW^{\mathsf T}=P$, it constructs
-$X=WS^{-\mathsf T}$ and proves both required identities. These are
-implications between explicitly assumed equations, not a declaration of the
-unverified existence clause.\footnote{The transpose and reversal assertions
-are \leanid{Matrix.transpose_canonical_pair} and
-\leanid{Matrix.reverse_transpose_canonical_pair} in
-\doclink{QICLean/Algebra/Matrix/MinkowskiReduction}.}
-
-There is also a complete conditional decomposition for real square matrices
-of any finite size. Let $H,R,J,N,X,O,\Sigma$ be such matrices;
-$N$ denotes the supplied transformed metric and $\Sigma$ a supplied Gram
-factor, rather than any specific canonical square root. Assume $H^2=I$,
-invertible $X$ and $\Sigma$, and
-\begin{align}
-    HRHR^{\mathsf T}&=X^{-1}JX,
-    \label{eq:qiclean_minkowski_canonical_pair_dependency_decomposition_similarity}\\
-    XHX^{\mathsf T}&=N,
-    \label{eq:qiclean_minkowski_canonical_pair_dependency_decomposition_congruence}\\
-    O^{\mathsf T}O&=I,
-    \label{eq:qiclean_minkowski_canonical_pair_dependency_decomposition_orthogonal}\\
-    ONO^{\mathsf T}&=H,
-    \label{eq:qiclean_minkowski_canonical_pair_dependency_decomposition_normalization}\\
-    H(OJO^{\mathsf T})&=\Sigma H\Sigma^{\mathsf T}.
-    \label{eq:qiclean_minkowski_canonical_pair_dependency_decomposition_square_root}
-\end{align}
-Set $Y=OX$. Equations
-(\ref{eq:qiclean_minkowski_canonical_pair_dependency_decomposition_congruence}) and
-(\ref{eq:qiclean_minkowski_canonical_pair_dependency_decomposition_normalization})
-give $YHY^{\mathsf T}=O(XHX^{\mathsf T})O^{\mathsf T}=H$.
-Since $H^2=I$, the two isometry orientations agree, so
-$L_1=Y^{\mathsf T}$ also preserves $H$.
-By (\ref{eq:qiclean_minkowski_canonical_pair_dependency_decomposition_orthogonal}),
-$O$ is invertible, hence so is $Y$.
-Equations
-(\ref{eq:qiclean_minkowski_canonical_pair_dependency_decomposition_similarity}) and
-(\ref{eq:qiclean_minkowski_canonical_pair_dependency_decomposition_orthogonal})
-give $Y(HRHR^{\mathsf T})=(OJO^{\mathsf T})Y$.
-Using this normalized similarity, $YHY^{\mathsf T}=H$, $H^2=I$, and
-(\ref{eq:qiclean_minkowski_canonical_pair_dependency_decomposition_square_root}),
-the Gram calculation yields
-$RHR^{\mathsf T}=Y^{\mathsf T}\Sigma H\Sigma^{\mathsf T}Y
-=(L_1\Sigma)H(L_1\Sigma)^{\mathsf T}$.
-For an invertible factor $B=L_1\Sigma$, take
-$L_2=(B^{-1}R)^{\mathsf T}$. This proves
-$R=L_1\Sigma L_2^{\mathsf T}$ and $L_iHL_i^{\mathsf T}=H$.
-\footnote{The conditional decomposition is
-\leanid{Matrix.exists_decomposition_of_canonical_pair_of_isUnit} in
-\doclink{QICLean/Algebra/Matrix/MinkowskiReduction}.}
-
-This result supplies neither the canonical data nor their normalization nor
-$\Sigma$. It assumes the invertibility of $\Sigma$, so it does not treat
-singular normal forms or the rank-drop alternatives. For $H=M$ it gives
-factors in $O(1,3)$ only: determinant $+1$ and time orientation still require
-proof. In particular it does not close issues 426, 378, 379, or 1.
-
-The source gate was rechecked on 2026-11-16. The Internet Archive record
-\url{https://archive.org/details/matricesindefini0000gohb} identifies the
-1983 edition, but its PDF and OCR text are restricted. The accessible VDDM
-text identifies the dependency; it does not discharge the requirement to
-inspect the exact GLR clause. A legible authorized copy of Theorem~5.3,
-including its preceding block conventions, remains necessary.
-
-\section{The remaining obstruction}
-
-The formal library has no real Jordan canonical-form existence theorem that
-constructs $J$ and a similarity matrix for an arbitrary real $4\times4$
-matrix. More importantly, it has no formal canonical-pair theorem that
-simultaneously controls the similarity and the congruence class of the
-indefinite metric, including the sign characteristic. Sylvester's law for
-quadratic forms applies only after $N_J$ and the congruence in
-(\ref{eq:qiclean_minkowski_canonical_pair_dependency_metric_congruence}) have
-been constructed; it cannot provide the missing simultaneous reduction.
-
-No theorem with additional hypotheses is presented as the cited result. The
-existence statements
-(\ref{eq:qiclean_minkowski_canonical_pair_dependency_similarity}) and
-(\ref{eq:qiclean_minkowski_canonical_pair_dependency_metric_congruence}), and
-the exhaustiveness of the four cases, remain unformalized. Closing the gap
-requires either a source-faithful real Jordan theorem followed by a
-finite-dimensional proof of the cited canonical-pair theorem, or a direct
-four-dimensional proof preserving the same block, sign, transpose, and inverse
-conventions. Before fixing the final formal signature, the exact existence
-clause in the cited edition must also be transcribed verbatim. The present
-translation of conventions is a high-confidence reconstruction from the
-statement context and proof, not a verbatim quotation.
-
 \section{Resolution}
 
-The four-dimensional Minkowski canonical-pair existence theorem is now proved
-directly in signature $(1,3)$ without additional hypotheses.
-\begin{enumerate}
-    \item The bilinear-form geometry of signature $(1,3)$, negative-definite
-    $M$-orthonormal eigenbases, generalized-eigenspace $M$-orthogonality, and
-    the column-basis assembly lemma are formalized in
-    \doclink{QICLean/Algebra/Matrix/MinkowskiForm}.\footnote{Key
-    declarations: \leanid{Matrix.minkowskiForm},
-    \leanid{Matrix.minkowskiForm_neg_of_orth_timelike},
-    \leanid{Matrix.not_exists_two_dim_nonneg},
-    \leanid{Matrix.not_exists_two_dim_isotropic},
-    \leanid{Matrix.exists_neg_orthonormal_eigenbasis},
-    \leanid{Matrix.iSup_maxGenEigenspace_eq_top_of_forall_eigenvalue_im_eq_zero},
-    and \leanid{Matrix.exists_canonical_pair_of_column_basis}.}
-    \item The simultaneous similarity--congruence theorem in signature $(1,3)$
-    is formalized as \leanid{Matrix.exists_minkowskiCanonicalPair} in
-    \doclink{QICLean/Algebra/Matrix/MinkowskiCanonicalPairExistence}. For
-    every real $4\times4$ matrix $C$ with $C^{\mathsf T}M=MC$, it constructs
-    an invertible real matrix $X$ and one of the four canonical data families
-    \leanid{Matrix.MinkowskiCanonicalData} (matching the four patterns in
-    \leanid{Matrix.GLRFourDimensionalPattern}) such that
-    $C=X^{-1}JX$ and $XMX^{\mathsf T}=N_J$.
-    \item Future-cone positivity of the Minkowski Gram matrix $RMR^{\mathsf T}$
-    excludes every pattern incompatible with the closed future cone and reduces
-    $(L^{-1}R)M(L^{-1}R)^{\mathsf T}$ for some $L\in\operatorname{SO}^{+}(1,3)$
-    to either the diagonal Gram matrix or the $(0,3)$ Jordan-2 Gram matrix
-    \leanid{Matrix.nonDiagonalGramBlock}. This is formalized as
-    \leanid{Matrix.exists_lorentz_gram_normal_form_of_cone_nonneg} in
-    \doclink{QICLean/Algebra/Matrix/MinkowskiConeExclusion}.
-\end{enumerate}
-The downstream Lorentz singular value decomposition and qubit channel
+The canonical-pair theorem is proved directly in signature $(1,3)$, without
+additional hypotheses.\footnote{Formal declaration:
+\leanid{Matrix.exists_minkowskiCanonicalPair} in
+\doclink{QICLean/Algebra/Matrix/MinkowskiCanonicalPairExistence}. The four
+families of canonical data are \leanid{Matrix.MinkowskiCanonicalData} in
+\doclink{QICLean/Algebra/Matrix/MinkowskiForm}, and their patterns are
+\leanid{Matrix.GLRFourDimensionalPattern} in
+\doclink{QICLean/Algebra/Matrix/MinkowskiCanonicalPair}.} For every real
+$4\times4$ matrix $C$ satisfying
+(\ref{eq:qiclean_minkowski_canonical_pair_dependency_m_selfadjoint}), there are
+an invertible real matrix $X$ and canonical data $(J,N_J)$ of one of the four
+patterns above such that
+(\ref{eq:qiclean_minkowski_canonical_pair_dependency_similarity}) and
+(\ref{eq:qiclean_minkowski_canonical_pair_dependency_metric_congruence}) hold.
+The proof uses the geometry of a form of signature $(1,3)$ instead of the
+general theorem of Gohberg--Lancaster--Rodman, which is not formalized. Their
+clause is restated here from its use in the proof of Theorem~3 of
+Verstraete--Dehaene--De Moor and has not been compared with the printed text.
+
+For the application, positivity of the Gram matrix $RMR^{\mathsf T}$ on the
+future cone excludes the patterns incompatible with that cone. For some
+$L\in\operatorname{SO}^{+}(1,3)$ it reduces $(L^{-1}R)M(L^{-1}R)^{\mathsf T}$
+either to a diagonal matrix or to one Gram matrix containing a real Jordan
+block of size two.\footnote{Formal declarations:
+\leanid{Matrix.exists_lorentz_gram_normal_form_of_cone_nonneg} and
+\leanid{Matrix.nonDiagonalGramBlock} in
+\doclink{QICLean/Algebra/Matrix/MinkowskiConeExclusion}.}
+The resulting Lorentz singular value decomposition and qubit channel
 classification are proved in
 \doclink{QICLean/Channel/LorentzNormalForm/LorentzSVD} and
 \doclink{QICLean/Channel/LorentzNormalForm/QubitClassification}.

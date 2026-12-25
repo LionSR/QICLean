@@ -489,11 +489,8 @@ complementary zero summand without imposing an additional property on `T`.
 Source: Wolf, “Restriction to full rank fixed points,” Eq. (6.51); local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1306--1336.
 
-**Scope restriction (supported fixed space):** this auxiliary statement takes
-the support property of every fixed point as a hypothesis. The source-faithful
-choice `ρ = T∞(1)` and the derivation of that property are packaged in
-`exists_maximalSupportCompression`. The distinction is recorded in
-`docs/paper-gaps/wolf_theorem6_14_fixed_point_projection_gap.tex`. -/
+The support property of the fixed points is a hypothesis of this auxiliary statement;
+for `ρ = T∞(1)` it is proved in `exists_maximalSupportCompression`. -/
 theorem fixedPoint_iff_exists_fixedPoint_stationarySupportCompression
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
     {ρ : Mat} (hρ : ρ.PosSemidef) (hρfix : T ρ = ρ)

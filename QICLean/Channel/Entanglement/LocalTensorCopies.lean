@@ -17,8 +17,7 @@ import QICLean.Algebra.Matrix.KroneckerEmbed
 
 This file provides reusable infrastructure connecting party-major `N`-copy tensor products
 of local rectangular maps `L ⊗ M` to copy-major `Matrix.piTensorMap` and
-`QuantumInfo.bipartiteCopies`, together with trace-adjoint pullbacks and exact
-multiplicativity of rank-one matrix elements under tensor powers.
+`QuantumInfo.bipartiteCopies`, together with trace-adjoint pullbacks.
 
 ## Main definitions
 
@@ -27,8 +26,6 @@ multiplicativity of rank-one matrix elements under tensor powers.
   built from `Matrix.piTensorMap`, `Matrix.tensorMapIdLM`, and `Matrix.idTensorMapLM`.
 * `QuantumInfo.bipartiteVecCopies` — party-major `N`-copy tensor power of a bipartite
   vector `u : A × B → ℂ`.
-* `QuantumInfo.vecPower` — `t`-fold tensor power of a vector `(Fin N → α) → ℂ` on
-  `Fin (N * t) → α`.
 
 ## Main results
 
@@ -40,8 +37,6 @@ multiplicativity of rank-one matrix elements under tensor powers.
   for `localTensorCopies N L M`.
 * `QuantumInfo.isCPMap_localTensorCopies` — complete positivity of `localTensorCopies N L M`.
 * `QuantumInfo.localTensorCopies_vecMulVec_eq_bipartiteCopies` — action on `|u^{⊗ N}⟩⟨u^{⊗ N}|`.
-* `QuantumInfo.quad_bipartiteCopies_mul_vecPower` — exact `t`-th power multiplicativity of
-  rank-one matrix elements under `bipartiteCopies (N * t)`.
 -/
 
 @[expose] public section
@@ -49,11 +44,7 @@ multiplicativity of rank-one matrix elements under tensor powers.
 open Matrix Finset
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker
 
-/-! ## Section 1: Vector Kronecker products and trace-adjoint complete positivity -/
-
-
-
-/-! ## Section 2: Party-major local tensor copies -/
+/-! ## Party-major local tensor copies -/
 
 section LocalTensorCopies
 
@@ -312,108 +303,3 @@ theorem QuantumInfo.bipartiteCopies_smul {A B : Type} (N : ℕ) (c : ℂ)
     Finset.prod_mul_distrib]
 
 end LocalTensorCopies
-
-/-! ## Section 3: Exact tensor-power multiplicativity of rank-one matrix elements -/
-
-section RankOneMultiplicativity
-
-/-- `t`-fold tensor power of a vector `f : (Fin N → α) → ℂ`, indexed on `Fin (N * t) → α`
-via `finProdFinEquiv : Fin N × Fin t ≃ Fin (N * t)`. -/
-def QuantumInfo.vecPower {α : Type} {N : ℕ} (t : ℕ) (f : (Fin N → α) → ℂ) :
-    (Fin (N * t) → α) → ℂ :=
-  fun x => ∏ r : Fin t, f (fun i : Fin N => x (finProdFinEquiv (i, r)))
-
-/-- **Exact multiplicativity of rank-one matrix elements under `bipartiteCopies (N * t)`.**
-For any bipartite matrix `R` and any local filter vectors `fA, gA, fB, gB` on `N` copies,
-the matrix element of `bipartiteCopies (N * t) R` between `vecPower t` product vectors is
-the exact `t`-th power of the `N`-copy matrix element. -/
-theorem QuantumInfo.quad_bipartiteCopies_mul_vecPower
-    {A B : Type} [Fintype A] [Fintype B]
-    (R : Matrix (A × B) (A × B) ℂ) (N t : ℕ)
-    (fA gA : (Fin N → A) → ℂ) (fB gB : (Fin N → B) → ℂ) :
-    star (Matrix.vecKronecker (QuantumInfo.vecPower t fA) (QuantumInfo.vecPower t fB)) ⬝ᵥ
-        QuantumInfo.bipartiteCopies (N * t) R *ᵥ
-          Matrix.vecKronecker (QuantumInfo.vecPower t gA) (QuantumInfo.vecPower t gB) =
-      (star (Matrix.vecKronecker fA fB) ⬝ᵥ
-        QuantumInfo.bipartiteCopies N R *ᵥ Matrix.vecKronecker gA gB) ^ t := by
-  let eA : (Fin (N * t) → A) ≃ (Fin t → Fin N → A) :=
-    { toFun := fun x r i => x (finProdFinEquiv (i, r))
-      invFun := fun g k => g (finProdFinEquiv.symm k).2 (finProdFinEquiv.symm k).1
-      left_inv := fun x => by funext k; exact congrArg x (finProdFinEquiv.apply_symm_apply k)
-      right_inv := fun g => by funext r i; simp }
-  let eB : (Fin (N * t) → B) ≃ (Fin t → Fin N → B) :=
-    { toFun := fun x r i => x (finProdFinEquiv (i, r))
-      invFun := fun g k => g (finProdFinEquiv.symm k).2 (finProdFinEquiv.symm k).1
-      left_inv := fun x => by funext k; exact congrArg x (finProdFinEquiv.apply_symm_apply k)
-      right_inv := fun g => by funext r i; simp }
-  let Q := ((Fin N → A) × (Fin N → B)) × ((Fin N → A) × (Fin N → B))
-  let F : Q → ℂ := fun q =>
-    star (fA q.1.1 * fB q.1.2) *
-      QuantumInfo.bipartiteCopies N R q.1 q.2 *
-      (gA q.2.1 * gB q.2.2)
-  have hrhs :
-      (star (Matrix.vecKronecker fA fB) ⬝ᵥ
-          QuantumInfo.bipartiteCopies N R *ᵥ Matrix.vecKronecker gA gB) ^ t =
-        ∑ p : Fin t → Q, ∏ r : Fin t, F (p r) := by
-    have hterm :
-        star (Matrix.vecKronecker fA fB) ⬝ᵥ
-            QuantumInfo.bipartiteCopies N R *ᵥ Matrix.vecKronecker gA gB =
-          ∑ q : Q, F q := by
-      rw [Fintype.sum_prod_type F]
-      simp only [dotProduct, Matrix.mulVec, Pi.star_apply, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
-      rcases x with ⟨xA, xB⟩
-      rcases y with ⟨yA, yB⟩
-      simp only [F, Matrix.vecKronecker_apply, mul_assoc]
-    rw [hterm]
-    calc
-      (∑ q : Q, F q) ^ t = ∏ _r : Fin t, ∑ q : Q, F q := by
-        rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-      _ = ∑ p : Fin t → Q, ∏ r : Fin t, F (p r) := Fintype.prod_sum (fun _ q => F q)
-  have hlhs :
-      star (Matrix.vecKronecker (QuantumInfo.vecPower t fA) (QuantumInfo.vecPower t fB)) ⬝ᵥ
-          QuantumInfo.bipartiteCopies (N * t) R *ᵥ
-            Matrix.vecKronecker (QuantumInfo.vecPower t gA) (QuantumInfo.vecPower t gB) =
-        ∑ q : (((Fin (N * t) → A) × (Fin (N * t) → B)) ×
-               ((Fin (N * t) → A) × (Fin (N * t) → B))),
-          ∏ r : Fin t, F ((eA q.1.1 r, eB q.1.2 r), (eA q.2.1 r, eB q.2.2 r)) := by
-    rw [Fintype.sum_prod_type (fun q : (((Fin (N * t) → A) × (Fin (N * t) → B)) ×
-        ((Fin (N * t) → A) × (Fin (N * t) → B))) =>
-      ∏ r : Fin t, F ((eA q.1.1 r, eB q.1.2 r), (eA q.2.1 r, eB q.2.2 r)))]
-    simp only [dotProduct, Matrix.mulVec, Pi.star_apply, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
-    rcases x with ⟨xA, xB⟩
-    rcases y with ⟨yA, yB⟩
-    have hRprod :
-        QuantumInfo.bipartiteCopies (N * t) R (xA, xB) (yA, yB) =
-          ∏ r : Fin t, QuantumInfo.bipartiteCopies N R
-            (eA xA r, eB xB r) (eA yA r, eB yB r) := by
-      rw [QuantumInfo.bipartiteCopies_apply]
-      rw [← finProdFinEquiv.prod_comp (fun k : Fin (N * t) => R (xA k, xB k) (yA k, yB k))]
-      rw [Fintype.prod_prod_type_right]
-      refine Finset.prod_congr rfl fun r _ => ?_
-      rw [QuantumInfo.bipartiteCopies_apply]
-      rfl
-    simp only [Matrix.vecKronecker_apply, hRprod, QuantumInfo.vecPower,
-      star_mul', star_prod, ← Finset.prod_mul_distrib]
-    refine Finset.prod_congr rfl fun r _ => ?_
-    simp only [F, eA, eB, Equiv.coe_fn_mk, star_mul']
-    ring
-  rw [hlhs, hrhs]
-  let eDir :
-      ((((Fin (N * t) → A) × (Fin (N * t) → B)) ×
-        ((Fin (N * t) → A) × (Fin (N * t) → B)))) ≃
-      (Fin t → Q) :=
-    { toFun := fun q r => ((eA q.1.1 r, eB q.1.2 r), (eA q.2.1 r, eB q.2.2 r))
-      invFun := fun p =>
-        ((eA.symm (fun r => (p r).1.1), eB.symm (fun r => (p r).1.2)),
-         (eA.symm (fun r => (p r).2.1), eB.symm (fun r => (p r).2.2)))
-      left_inv := fun q => by
-        rcases q with ⟨⟨xA, xB⟩, ⟨yA, yB⟩⟩
-        simp
-      right_inv := fun p => by
-        funext r
-        simp }
-  exact Fintype.sum_equiv eDir _ _ fun q => rfl
-
-end RankOneMultiplicativity

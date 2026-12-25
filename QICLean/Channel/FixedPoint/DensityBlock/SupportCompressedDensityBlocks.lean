@@ -65,12 +65,9 @@ This is the full-support retraction step in the proof of Wolf's Theorem 6.14,
 local source `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines
 1483--1492.
 
-**Scope restriction (full support):** The general theorem first restricts to
-the support of a maximum-rank fixed point and later adjoins its orthogonal
-complement as the zero block.  Here the fixed point is assumed positive
-definite on the ambient space.  The support reduction and zero-block
-construction are documented in
-`docs/paper-gaps/wolf_theorem6_14_fixed_point_projection_gap.tex`. -/
+The fixed point is assumed positive definite here. The theorem for an arbitrary
+fixed-point space, with its complementary zero block, is
+`IsPositiveMap.exists_fixedPoints_densityBlocks_with_zero` below. -/
 theorem IsPositiveMap.exists_block_densities_of_adjoint_meanErgodicProjection
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hT : IsPositiveMap T) (hTP : IsTracePreservingMap T)
@@ -238,11 +235,8 @@ proof of Theorem 6.14 and Equation (6.63); local sources
 `Notes/WolfNoteTexSource/ch01_deconstructing_quantum.tex`, lines 536--570,
 and `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1483--1494.
 
-**Scope restriction (full support):** The fixed point is positive definite on
-the ambient space.  The subsequent maximal-support reduction and the
-complementary zero summand are completed in the section on fixed-point density blocks
-below; their construction is recorded in
-`docs/paper-gaps/wolf_theorem6_14_fixed_point_projection_gap.tex`.
+The fixed point is assumed positive definite here; the general case is
+`IsPositiveMap.exists_fixedPoints_densityBlocks_with_zero` below.
 
 **Convention (factor order):** Wolf writes the algebra and density factors in
 the opposite order.  Each summand is indexed by
