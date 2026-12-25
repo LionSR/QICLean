@@ -49,7 +49,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Finty
 /-- The currents of charge-conserving terms conserve the total charge. -/
 theorem commute_chargeCurrent (hq : IsOnSiteCharge q) {i : ι}
     (hcons : Commute (Φ.term i) (regionCharge q Finset.univ)) (Γ : Finset V) :
-    Commute (chargeCurrent Φ q Γ i) (regionCharge q Finset.univ) := by
+    Commute (chargeCurrent Φ (regionCharge q) Γ i) (regionCharge q Finset.univ) := by
   have h := hq.commute_regionCharge Γ Finset.univ
   exact ((hcons.mul_left h).sub_left (h.mul_left hcons)).smul_left _
 
@@ -80,7 +80,7 @@ theorem exists_interaction_regionCharge_sub_localFluctuation {δ : ℝ} (hδ : 0
         (∀ k, (S k).Nonempty) ∧ (∀ k, (Ψ.term k).IsHermitian) ∧
         (∀ k, Commute (Ψ.term k) (regionCharge q Finset.univ)) ∧
         HasDecayBound G S (fun k ↦ ‖Ψ.term k‖) (stretchedDecayFunction c (1 / 2) (kg + 2)) C ∧
-        Ψ.hamiltonian = regionCharge q Γ₀ - localFluctuation G Φ q Γ δ l I ∧
+        Ψ.hamiltonian = regionCharge q Γ₀ - localFluctuation G Φ (regionCharge q) Γ δ l I ∧
         ∀ D : Finset V, Γ₀ ⊆ D → (∀ i ∈ I, graphNeighborhood G (T i) l ⊆ D) →
           ∀ k, Ψ.term k ∈ supportedOperators X D := by
   obtain ⟨C₀, c, hC₀, hc, hloc⟩ :=
@@ -102,9 +102,10 @@ theorem exists_interaction_regionCharge_sub_localFluctuation {δ : ℝ} (hδ : 0
   classical
   have hH := Φ.isHermitian_hamiltonian hHerm
   set A : ι → Matrix (Config X) (Config X) ℂ := fun i ↦
-    spectralFlowGenerator 1 δ Φ.hamiltonian (chargeCurrent Φ q Γ i) with hA
+    spectralFlowGenerator 1 δ Φ.hamiltonian (chargeCurrent Φ (regionCharge q) Γ i) with hA
   have hAherm (i : ι) : (A i).IsHermitian :=
-    isHermitian_spectralFlowGenerator 1 δ hH (isHermitian_chargeCurrent hHerm hq Γ i)
+    isHermitian_spectralFlowGenerator 1 δ hH
+      (isHermitian_chargeCurrent hHerm (hq.isHermitian_regionCharge Γ) i)
   have hAcomm (i : ι) : Commute (A i) (regionCharge q Finset.univ) :=
     (commute_spectralFlowGenerator le_rfl hδ hH
       (Commute.sum_right _ _ _ fun i _ ↦ (hcons i).symm)
@@ -171,7 +172,8 @@ theorem exists_interaction_regionCharge_sub_localFluctuation {δ : ℝ} (hδ : 0
       · have hJ := norm_chargeCurrent_le (Φ := Φ) hq (fun v ↦ (hm v).trans (le_abs_self m))
           (abs_nonneg m) (hΦ.card_le k.1) Γ
         have h3 := norm_regionShell_le (G := G) (S := T k.1) (A := A k.1)
-          (a := W * ‖chargeCurrent Φ q Γ k.1‖) (K := ‖chargeCurrent Φ q Γ k.1‖ * C₀)
+          (a := W * ‖chargeCurrent Φ (regionCharge q) Γ k.1‖)
+          (K := ‖chargeCurrent Φ (regionCharge q) Γ k.1‖ * C₀)
           (by positivity) hc.le (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
           (norm_spectralFlowGenerator_le le_rfl hδ hH _) (fun r ↦ by
             have h := hloc G Φ hΦ hHerm (T k.1) (hΦ.card_le k.1) _
@@ -182,7 +184,7 @@ theorem exists_interaction_regionCharge_sub_localFluctuation {δ : ℝ} (hδ : 0
               rw [Interaction.norm_smul_term, abs_neg, abs_one, one_mul]
               exact Interaction.norm_restrict_term_le Ψ₀ _ k
           _ ≤ _ := h3
-          _ = ‖chargeCurrent Φ q Γ k.1‖ * ((W + 2 * C₀ * Real.exp c) *
+          _ = ‖chargeCurrent Φ (regionCharge q) Γ k.1‖ * ((W + 2 * C₀ * Real.exp c) *
               Real.exp (-(c * ((k.2 : ℕ) : ℝ) ^ (1 / 2 : ℝ)))) := by ring
           _ ≤ _ := by gcongr
     have h3 := h1.sumElim h2

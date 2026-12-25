@@ -130,14 +130,30 @@ eq.~\texttt{commutations pm}. The range condition enters only as the hypothesis 
 meeting $S_\pm$ lies in $S'_\pm$, and the correlations are assumed small between the algebras of
 $S'_-$ and $S'_+$. The on-site statements are the case $S'_\pm=S_\pm$.
 
-The theorems on graphs and tori which build the operators $K_\pm$ from the Hamiltonian,
-\leanid{ManyBody.exists_int_norm_trace_transportedCharge_sub_le_of_isLowEnergyPatch},
-\leanid{ManyBody.exists_hasRapidDecay_trace_transportedCharge} and their consequences, are still
-stated for on-site charges. Their local fluctuation operators, in
-\doclink{QICLean/ManyBody/ChargeTransport/Fluctuations}, are built from the commutators of the
-on-site charges with the terms of the Hamiltonian; for the charges (\ref{eq:bbdf_range_charge}) the
-commutator of $Q_S$ with a term away from the boundary of $S$ vanishes as before, and the strips are
-enlarged by the range of the charges.
+The theorems on graphs which build the operators $K_\pm$ from the Hamiltonian hold for these
+charges as well, when $q_Z=0$ unless the graph diameter of $Z$ is at most $R_q$
+(\leanid{ManyBody.HasChargeRange}) and $\lVert q_Z\rVert\le m_Q$:
+\leanid{ManyBody.exists_int_norm_trace_transportedCharge_sub_le_of_isLowEnergyPatch_of_hasChargeRange}
+and \leanid{ManyBody.exists_hasRapidDecay_trace_transportedCharge_of_hasChargeRange} in
+\doclink{QICLean/ManyBody/ChargeTransport/PatchIndex}. The local fluctuation operators of
+\doclink{QICLean/ManyBody/ChargeTransport/Fluctuations} are built from the commutators
+$-i[h_Z,Q_\Gamma]$ of the terms with the charge of the region
+(\leanid{ManyBody.exists_norm_spectralFlowGenerator_sub_localFluctuation_le_of_hasChargeRange}).
+Only the $q_{Z'}$ meeting $Z$ enter this commutator, so it lies in the $R_q$-neighbourhood of $Z$
+and its norm is at most $2^{N+1}m_Q\lVert h_Z\rVert$, where $N$ is the number of sites of that
+neighbourhood; the growth of the graph bounds $N$ in terms of the range of the interaction and
+$R_q$. The commutator vanishes for a term outside $\Gamma$ and, since the term conserves the total
+charge, for a term whose $R_q$-neighbourhood lies inside $\Gamma$. The strips $S_\pm$ of the index
+theorem are enlarged to $S'_\pm$, their $R_q$-neighbourhoods, and the distance of the strips is the
+distance of $S'_-$ and $S'_+$. The on-site statements, such as
+\leanid{ManyBody.exists_hasRapidDecay_trace_transportedCharge}, are the case $R_q=0$.
+
+The source assumes $[Q_\Lambda,H]=0$ and chooses the terms $h_Z$ so that $[Q_\Lambda,h_Z]=0$
+(Section \texttt{sec:charge}). The theorems take terms with this property as given; the passage from
+$[Q_\Lambda,H]=0$ to such terms, by averaging each term over the conjugations by
+$e^{i\theta Q_\Lambda}$, is not formalized. Corollary \texttt{cor: top order}
+(\leanid{ManyBody.exists_hasRapidDecay_transportedCharge_of_topologicalOrder}), the additivity of the
+index and the Lieb--Schultz--Mattis theorem are still stated for on-site charges.
 
 \section{Applications of the rational index}
 The applications in arXiv:2001.06458 are proved for tori $\mathbb Z_L^d$ with equal side lengths.
