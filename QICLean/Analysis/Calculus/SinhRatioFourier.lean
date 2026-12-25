@@ -68,7 +68,9 @@ theorem cosh_two_pi_mul_add_cos_eq_zero {s : ℝ} (hs : s ∈ Ioo (0 : ℝ) (1 /
     linear_combination I * h + w * I_sq
   have hπ : (2 * π : ℂ) ≠ 0 := by simp [pi_ne_zero]
   obtain ⟨k, hk | hk⟩ := cos_eq_cos_iff.mp hcos
-  · have hw := hi (a := 1 / 2 - s - k) (mul_left_cancel₀ hπ (by push_cast at hk ⊢; linear_combination hk))
+  · have hw := hi (a := 1 / 2 - s - k) (mul_left_cancel₀ hπ (by
+      push_cast at hk ⊢
+      linear_combination hk))
     rw [hw] at h0 h1 ⊢
     simp only [mul_im, ofReal_re, I_im, mul_one, ofReal_im, I_re, mul_zero, add_zero] at h0 h1
     have h2 : k = 1 := by
@@ -79,7 +81,9 @@ theorem cosh_two_pi_mul_add_cos_eq_zero {s : ℝ} (hs : s ∈ Ioo (0 : ℝ) (1 /
     right
     subst h2
     push_cast; ring
-  · have hw := hi (a := k - (1 / 2 - s)) (mul_left_cancel₀ hπ (by push_cast at hk ⊢; linear_combination -hk))
+  · have hw := hi (a := k - (1 / 2 - s)) (mul_left_cancel₀ hπ (by
+      push_cast at hk ⊢
+      linear_combination -hk))
     rw [hw] at h0 h1 ⊢
     simp only [mul_im, ofReal_re, I_im, mul_one, ofReal_im, I_re, mul_zero, add_zero] at h0 h1
     have h2 : k = 0 := by
