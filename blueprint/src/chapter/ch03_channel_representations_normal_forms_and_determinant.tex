@@ -166,9 +166,9 @@ characteristic of Gohberg--Lancaster--Rodman, Theorem~5.3.
     A real-eigenvalue block is the ordinary real Jordan block $J_n(a)$
     with eigenvalue $a$ and ones on its first superdiagonal.  If
     $a\pm\tau i$ is a non-real conjugate pair, put
-    \begin{align}
+    \begin{align*}
         B(a,\tau)&=\begin{pmatrix}a&\tau\\-\tau&a\end{pmatrix}.
-    \end{align}
+    \end{align*}
     Its real Jordan chain of length $m$ has $B(a,\tau)$ on the block
     diagonal and $I_2$ on the first block superdiagonal.  On the product
     indexing of this $2m$-dimensional real block, its unsigned metric
@@ -184,10 +184,10 @@ characteristic of Gohberg--Lancaster--Rodman, Theorem~5.3.
     \leanok
     \uses{def:signed_sip_metric_blocks, def:real_canonical_jordan_blocks}
     For every sign $\varepsilon$ and every real Jordan block,
-    \begin{align}
+    \begin{align*}
         (\varepsilon P_n)J_n(a)
         &=J_n(a)^{\mathsf T}(\varepsilon P_n).
-    \end{align}
+    \end{align*}
     The real Jordan chain for a non-real conjugate pair satisfies the
     analogous identity with its unsigned $2m$-dimensional reversal metric.
 \end{theorem}
@@ -205,9 +205,9 @@ characteristic of Gohberg--Lancaster--Rodman, Theorem~5.3.
     \lean{Matrix.minkowskiMetric, Matrix.IsMinkowskiSelfAdjoint}
     \leanok
     Let
-    \begin{align}
+    \begin{align*}
         M&=\operatorname{diag}(1,-1,-1,-1).
-    \end{align}
+    \end{align*}
     A real matrix $C\in M_4(\mathbb R)$ is \emph{$M$-selfadjoint} when
     $C^{\mathsf T}M=MC$.
 \end{definition}
@@ -241,19 +241,19 @@ characteristic of Gohberg--Lancaster--Rodman, Theorem~5.3.
     \leanok
     \uses{def:four_dimensional_minkowski_selfadjoint, def:vddm_four_block_patterns}
     The \emph{Minkowski bilinear form} on $\mathbb R^4$ is
-    \begin{align}
+    \begin{align*}
         \langle u,v\rangle_M
         &=u^{\mathsf T}Mv
          =u_0v_0-u_1v_1-u_2v_2-u_3v_3.
-    \end{align}
+    \end{align*}
     It is symmetric and bilinear, and an $M$-selfadjoint matrix $C$ satisfies
     $\langle Cu,v\rangle_M=\langle u,Cv\rangle_M$ for all $u,v\in\mathbb R^4$.
     For a finite family $v_1,\dots,v_k\in\mathbb R^4$, its
     \emph{$M$-orthogonal complement} is the subspace
-    \begin{align}
+    \begin{align*}
         \{v_1,\dots,v_k\}^{\perp_M}
         &=\{x\in\mathbb R^4:\langle v_i,x\rangle_M=0\text{ for all }i\}.
-    \end{align}
+    \end{align*}
     The \emph{canonical-pair data} $(J,N_J)$ associated with the four patterns
     of Definition~\ref{def:vddm_four_block_patterns} consist of the
     corresponding block-diagonal real Jordan matrix $J\in M_4(\mathbb R)$ and
@@ -377,10 +377,10 @@ characteristic of Gohberg--Lancaster--Rodman, Theorem~5.3.
     ($C^{\mathsf T}M=MC$), there exist an invertible real matrix $X\in\mathrm{GL}(4,\mathbb R)$
     and canonical data $(J,N_J)$ belonging to one of the four signature-$(1,3)$
     block patterns of Definition~\ref{def:vddm_four_block_patterns} such that
-    \begin{align}
+    \begin{align*}
         C&=X^{-1}JX,
         &XMX^{\mathsf T}&=N_J.
-    \end{align}
+    \end{align*}
     This is the four-dimensional signature-$(1,3)$ specialization of
     Gohberg--Lancaster--Rodman Theorem~5.3 invoked in
     \cite[Theorem~3]{VerstraeteDehaeneDeMoor2001LocalFiltering}; see
@@ -437,7 +437,7 @@ characteristic of Gohberg--Lancaster--Rodman, Theorem~5.3.
               $d_0\ge 0$, $d_k\le d_0$ for $k=1,2,3$, and $d_k\ge 0$ whenever
               $d_0>0$; or
         \item the $(0,3)$ Jordan-2 Gram block
-              \begin{align}
+              \begin{align*}
                   G(a,d_2,d_3)
                   &=\begin{pmatrix}
                       a+\tfrac12 & 0 & 0 & -\tfrac12\\
@@ -445,7 +445,7 @@ characteristic of Gohberg--Lancaster--Rodman, Theorem~5.3.
                       0 & 0 & -d_3 & 0\\
                       -\tfrac12 & 0 & 0 & -a+\tfrac12
                     \end{pmatrix}
-              \end{align}
+              \end{align*}
               with $0\le d_2,d_3\le a$.
     \end{enumerate}
 \end{theorem}
@@ -631,11 +631,11 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \leanok
     Let $H,R,J,N,X,O,\Sigma$ be real square matrices of the same size.
     Suppose $H^2=I$, both $X$ and $\Sigma$ are invertible, and
-    \begin{align}
+    \begin{align*}
         HRHR^{\mathsf T}&=X^{-1}JX,& XHX^{\mathsf T}&=N,\\
         O^{\mathsf T}O&=I,& ONO^{\mathsf T}&=H,\\
         H(OJO^{\mathsf T})&=\Sigma H\Sigma^{\mathsf T}.
-    \end{align}
+    \end{align*}
     There are $L_1,L_2$ satisfying $L_iHL_i^{\mathsf T}=H$ for
     $i=1,2$ and $R=L_1\Sigma L_2^{\mathsf T}$.
 \end{theorem}
@@ -688,16 +688,14 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \uses{def:pauli_transfer_matrix}
     Define Pauli time reversal by
     $\Theta(X)=\tr(X)\Id-X$.  Its Pauli transfer matrix is
-    \begin{align}
+    \begin{align*}
         D&=\diag(1,-1,-1,-1).
-        \label{eq:pauli_time_reversal_diagonal}
-    \end{align}
+    \end{align*}
     For a linear map $T:\MN{2}\to\MN{2}$, define its
     \emph{Pauli-block diagonal truncation} by
-    \begin{align}
+    \begin{align*}
         T'&=\frac{T+\Theta\circ T\circ\Theta}{2}.
-        \label{eq:pauli_block_truncation}
-    \end{align}
+    \end{align*}
     This is the truncation in
     \cite[Proposition~2.10, Section~2.4]{Wolf2012Quantum}; see also the local
     source \path{Notes/WolfNoteTexSource/ch02_representations.tex},
@@ -715,7 +713,7 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     Let $T:\MN{2}\to\MN{2}$ be Hermiticity preserving, and let $T'$ be its
     Pauli-block diagonal truncation.  If $\widehat T$ is written as in
     \eqref{eq:pauli_transfer_blocks}, then
-    \begin{align}
+    \begin{align*}
         \widehat{T'}
         &=\frac{\widehat T+D\widehat T D}{2}
           =\begin{pmatrix}
@@ -723,8 +721,7 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
               0&\Delta
             \end{pmatrix}
           =\widehat T_{00}\oplus\Delta.
-        \label{eq:pauli_block_truncation_matrix}
-    \end{align}
+    \end{align*}
     Equivalently, entrywise,
     \begin{align}
         \widehat{T'}_{ij}
@@ -761,10 +758,9 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     statements as equivalences, but its proof establishes only the forward
     implications in Theorem~\ref{thm:pauli_block_truncation_forward}.  Indeed,
     consider
-    \begin{align}
+    \begin{align*}
         T(X)&=\tr(X)\diag(3/2,-1/2).
-        \label{eq:pauli_block_truncation_counterexample}
-    \end{align}
+    \end{align*}
     This map is Hermiticity preserving but not positive, since
     $T(\Id/2)=\diag(3/2,-1/2)$.  Its Pauli-block diagonal truncation is the
     completely depolarizing channel
@@ -815,11 +811,10 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
         Wolf.SLFiltering.toInvertibleFilter_map}\leanok
     An \emph{invertible filtering operation} on $\MN{D}$ is a completely
     positive map
-    \begin{align}
+    \begin{align*}
         \Phi_X(A)=XAX^\dagger,
         \qquad X\in\GL(D,\C).
-        \label{eq:representations_invertible_filter}
-    \end{align}
+    \end{align*}
     If $T:\MN{d_1}\to\MN{d_2}$, pre- and postfiltering are written in
     Wolf's order as $\Phi_2\circ T\circ\Phi_1$.  The matrices $X$ are
     retained as part of the data; in particular, matrices which differ by a
@@ -838,12 +833,10 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
         Wolf.InvertibleFilter.exists_scalar_slFiltering}\leanok
     Let $D\geq1$ and let $X\in\GL(D,\C)$.  There are a nonzero
     $c\in\C$ and $S\in\SL(D,\C)$ such that
-    \begin{align}
-        c^D&=\det X, & X&=cS,
-        \label{eq:representations_filter_scalar_matrix}\\
+    \begin{align*}
+        c^D&=\det X, & X&=cS,\\
         \Phi_X&=|c|^2\Phi_S, & |c|^2&>0.
-        \label{eq:representations_filter_scalar_map}
-    \end{align}
+    \end{align*}
     Moreover, $\Phi_X$ has Kraus rank exactly one.  The matrix scalar $c$
     is complex and need not be positive real; positivity applies only to the
     map scalar $|c|^2$.
@@ -865,12 +858,11 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     Suppose $X_i=c_iS_i$, where $c_i\neq0$ and
     $S_i\in\SL(d_i,\C)$.  For every linear map
     $T:\MN{d_1}\to\MN{d_2}$,
-    \begin{align}
+    \begin{align*}
         \Phi_{X_2}\circ T\circ\Phi_{X_1}
         =|c_1c_2|^2
           \bigl(\Phi_{S_2}\circ T\circ\Phi_{S_1}\bigr).
-        \label{eq:representations_filter_two_scalar}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -933,12 +925,11 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     Denoting the eigenvalues of $A^{\dagger}A$ by
     $\lambda_{1},\ldots,\lambda_{D}\geq0$, the arithmetic-geometric mean
     inequality gives
-    \begin{align}
+    \begin{align*}
         \frac{\lambda_{1}+\cdots+\lambda_{D}}{D}
         &\geq(\lambda_{1}\cdots\lambda_{D})^{1/D}
          =1.
-        \notag
-    \end{align}
+    \end{align*}
     Therefore
     $\tr(A^{\dagger}A)=\lambda_{1}+\cdots+\lambda_{D}\geq D$.
 \end{proof}
@@ -973,11 +964,10 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     lem:kronecker_hilbert_schmidt_trace}
     For a positive-definite operator $\tau$ on $\C^{d_2}\otimes\C^{d_1}$,
     the infimum of
-    \begin{align}
+    \begin{align*}
         \tr\!\left[(S_{2}\otimes_{k}S_{1})\tau
             (S_{2}\otimes_{k}S_{1})^{\dagger}\right]
-        \notag
-    \end{align}
+    \end{align*}
     over $S_{1}\in\MN{d_1}$ and $S_{2}\in\MN{d_2}$ with
     $\det S_{1}=\det S_{2}=1$ is attained.  The two tensor factors may have
     different dimensions.
@@ -992,7 +982,7 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     Hilbert--Schmidt trace. For each $i\in\{1,2\}$,
     Lemma~\ref{lem:det_amgm_hilbert_schmidt_bound} supplies the first row.
     Together,
-    \begin{align}
+    \begin{align*}
         \tr(S_i^\dagger S_i)
         &=\|S_i\|^2\geq d_i,
         \notag\\
@@ -1004,8 +994,7 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
         \notag\\
         &\geq\lambda_{\min}(\tau)\,d_j\,\|S_i\|^2
           \qquad (j\neq i).
-        \notag
-    \end{align}
+    \end{align*}
     Hence any point
     whose value is at most the value at the identity lies in a fixed
     Frobenius ball $\{\,\|S\|\leq C\,\}$. Intersecting with the closed set
@@ -1033,11 +1022,10 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \begin{proof}\leanok
     Apply the weighted arithmetic--geometric-mean inequality with uniform
     weights $1/D$:
-    \begin{align}
+    \begin{align*}
         \left(\prod_{i}f_{i}\right)^{1/D}
         &\leq\frac{1}{D}\sum_{i}f_{i}.
-        \notag
-    \end{align}
+    \end{align*}
     Raising both sides to the $D$-th power gives
     (\ref{eq:representations_amgm_prod_sum}).
 \end{proof}
@@ -1083,19 +1071,17 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \uses{lem:infimum_is_attained, lem:trace_det_amgm}
     Let $\tau\in\mathcal{B}(\C^{d_2}\otimes\C^{d_1})$ be positive-definite. Then
     there exist $S_i\in\mathrm{SL}(d_i,\C)$ which attain the infimum
-    \begin{align}
+    \begin{align*}
         p
         &:={\inf}_{X_i\in\mathrm{SL}(d_i,\C)}
           \tr\!\left[(X_2\otimes X_1)\tau
           (X_2\otimes X_1)^\dagger\right].
-        \label{eq:representations_generic_tau_infimum}
-    \end{align}
+    \end{align*}
     In particular, for
-    \begin{align}
+    \begin{align*}
         \tau'
         &:=(S_2\otimes S_1)\tau(S_2\otimes S_1)^\dagger,
-        \notag
-    \end{align}
+    \end{align*}
     \begin{tnmath}
         \[ \tau' = \tn{ S_2 & S_1 \\ \tau & \\ S_2^\dagger & S_1^\dagger } , \]
     \end{tnmath}
@@ -1114,13 +1100,12 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \uses{lem:infimum_is_attained, lem:trace_det_amgm}
     Choose a minimizing pair $(S_1,S_2)$ by
     Lemma~\ref{lem:infimum_is_attained}. Hold $S_2$ fixed and set
-    \begin{align}
+    \begin{align*}
         \rho_2
         &:=(S_2\otimes\Id_{d_1})\tau
           (S_2\otimes\Id_{d_1})^\dagger,
         &M_1&:=\tr_2[\rho_2].
-        \notag
-    \end{align}
+    \end{align*}
     Positive-definiteness of $\tau$ and invertibility of $S_2$ imply that
     $M_1$ is positive-definite. The defining minimality of $(S_1,S_2)$ says
     that $S_1$ minimizes $\tr(XM_1X^\dagger)$ over
@@ -1158,11 +1143,10 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \uses{lem:infimum_is_attained, lem:trace_det_amgm}
     Let $\tau$ be the Choi matrix of $T$ and take the minimiser
     $(S_{1},S_{2})$ of
-    \begin{align}
+    \begin{align*}
         \tr\!\left[(S_{2}\otimes_{k}S_{1})\tau
             (S_{2}\otimes_{k}S_{1})^{\dagger}\right]
-        \notag
-    \end{align}
+    \end{align*}
     over $\det S_{1}=\det S_{2}=1$ from
     Lemma~\ref{lem:infimum_is_attained}. Set $\Phi_{1},\Phi_{2}$ to be the
     filterings with matrices $S_{1}^{\mathsf T}$ and $S_{2}$, so that the Choi
@@ -1243,7 +1227,7 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     $T' : \MN{2} \to \MN{2}$, write $\widehat{T'}$ in the normalized
     Pauli basis. The channel is in \emph{non-diagonal Lorentz normal form}
     when, for some $x \in [0,1]$,
-    \begin{align}
+    \begin{align*}
         \widehat{T'}
         &=
         \begin{pmatrix}
@@ -1252,8 +1236,7 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
             0   & 0          & x/\sqrt{3} & 0   \\
             2/3 & 0          & 0          & 1/3
         \end{pmatrix}.
-        \label{eq:representations_lorentz_nondiagonal}
-    \end{align}
+    \end{align*}
     Trace preservation supplies the first row of the displayed matrix.
 \end{definition}
 
@@ -1262,7 +1245,7 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     For a completely positive, trace-preserving qubit channel
     $T' : \MN{2} \to \MN{2}$, write $\widehat{T'}$ in the normalized
     Pauli basis. The channel is in \emph{singular Lorentz normal form} when
-    \begin{align}
+    \begin{align*}
         \widehat{T'}
         &=
         \begin{pmatrix}
@@ -1271,8 +1254,7 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
             0 & 0 & 0 & 0 \\
             1 & 0 & 0 & 0
         \end{pmatrix},
-        \label{eq:representations_lorentz_singular}
-    \end{align}
+    \end{align*}
     equivalently, every input state is mapped to $(1+\sigma_{3})/2$.
     Trace preservation supplies the first row of the displayed matrix.
 \end{definition}
@@ -1320,20 +1302,20 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     Put $q_i=p_i^2$ for the Pauli coefficients in
     \cite[Theorem~8, Eq.~(18)]{VerstraeteVerschelde2002QuantumChannels},
     specialized to $A=B=\Id$.  Direct conjugation of the Pauli basis gives
-    \begin{align}
+    \begin{align*}
         s_1 & =q_0+q_1-q_2-q_3, &
         s_2 & =q_0-q_1+q_2-q_3, \\
         s_3 & =q_0-q_1-q_2+q_3, &
         1   & =q_0+q_1+q_2+q_3.
-    \end{align}
+    \end{align*}
     Thus, in Wolf's Pauli-transfer convention, the four candidate Bell weights
     are
-    \begin{align}
+    \begin{align*}
         q_0 & =\frac{1+s_1+s_2+s_3}{4}, &
         q_1 & =\frac{1+s_1-s_2-s_3}{4},   \\
         q_2 & =\frac{1-s_1+s_2-s_3}{4}, &
         q_3 & =\frac{1-s_1-s_2+s_3}{4}.
-    \end{align}
+    \end{align*}
     Verstraete--Verschelde instead print
     $1-s_1-s_2-s_3\geq0$ in Theorem~8.  Their preceding Equation~(16) uses
     $R_\Phi$ as the Bloch transfer matrix, so the identity channel has
@@ -1361,18 +1343,18 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     For every $x\in[0,1]$, the three Kraus operators displayed in
     \cite[Theorem~8, Eq.~(19)]{VerstraeteVerschelde2002QuantumChannels}
     define the non-diagonal representative
-    \begin{align}
+    \begin{align*}
         \Delta
         &=\operatorname{diag}(x/\sqrt{3},x/\sqrt{3},1/3),
         &v&=(0,0,2/3).
-    \end{align}
+    \end{align*}
     Its Choi rank, equivalently its minimal Kraus rank, is $3$ when
     $x<1$ and $2$ when $x=1$.  The third normal form in
     \cite[Theorem~8, Eq.~(17)]{VerstraeteVerschelde2002QuantumChannels}
     is the singular trace-to-state channel
-    \begin{align}
+    \begin{align*}
         X\longmapsto \tr(X)\,\lvert0\rangle\!\langle0\rvert;
-    \end{align}
+    \end{align*}
     it has $\Delta=0$, $v=(0,0,1)$, and Choi/Kraus rank $2$.
 
     These are constructions and rank calculations for the representatives in
@@ -1591,19 +1573,16 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
         def:minkowski_form_and_canonical_data}
     Every Hermitian matrix $M\in M_2^\dagger(\C)$ has unique real Pauli
     coordinates $x=(x_0,x_1,x_2,x_3)$ such that
-    \begin{align}
+    \begin{align*}
         M&=M(x):=\sum_{i=0}^{3}x_i\sigma_i,
         &x_i&=\frac12\tr(\sigma_iM).
-        \label{eq:representations_pauli_minkowski_coordinates}
-    \end{align}
+    \end{align*}
     This identifies $M_2^\dagger(\C)$ with $\R^4$.  Write
-    \begin{align}
+    \begin{align*}
         q(x)&=x_0^2-x_1^2-x_2^2-x_3^2,
-        &\eta&=\diag(1,-1,-1,-1),
-        \label{eq:representations_minkowski_form}\\
+        &\eta&=\diag(1,-1,-1,-1),\\
         \mathcal C_+&=\{x\in\R^4:x_0\geq0,\ q(x)\geq0\}
-        \label{eq:representations_future_cone}
-    \end{align}
+    \end{align*}
     for the Minkowski quadratic form, its matrix, and the closed future cone.
     These are the coordinates used immediately before
     \cite[Eq.~(2.41)]{Wolf2012Quantum}; see also the local source
@@ -1617,12 +1596,10 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \leanok
     \uses{def:pauli_minkowski_identification}
     For every $x\in\R^4$,
-    \begin{align}
-        \det M(x)&=q(x)=\langle x,\eta x\rangle,
-        \label{eq:representations_pauli_minkowski_determinant}\\
+    \begin{align*}
+        \det M(x)&=q(x)=\langle x,\eta x\rangle,\\
         M(x)\geq0&\iff x\in\mathcal C_+.
-        \label{eq:representations_pauli_future_cone}
-    \end{align}
+    \end{align*}
 \end{theorem}
 
 \begin{proof}\leanok
@@ -1645,16 +1622,14 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \uses{def:pauli_minkowski_identification}
     For $X\in\SL(2,\C)$, let $L(X)$ be the real linear transformation of
     $\R^4$ determined by Wolf's Hermitian congruence
-    \begin{align}
+    \begin{align*}
         M(x)&\longmapsto XM(x)X^\dagger=M(L(X)x).
-        \label{eq:representations_spinor_congruence}
-    \end{align}
+    \end{align*}
     Its Pauli-basis entries are
-    \begin{align}
+    \begin{align*}
         L(X)_{ij}
         &=\frac12\tr\!\left(\sigma_iX\sigma_jX^\dagger\right).
-        \label{eq:representations_spinor_entries}
-    \end{align}
+    \end{align*}
     \begin{tnmath}
         \[ L(X)_{ij} = \frac12\; \tn{ (\sigma_i : matrix, green & X & \sigma_j) : matrix, green \\ & \bar X & } \]
     \end{tnmath}
@@ -1688,12 +1663,11 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
         def:spinor_action_minkowski}
     The assignment $X\mapsto L(X)$ is multiplicative, and for every
     $X\in\SL(2,\C)$,
-    \begin{align}
+    \begin{align*}
         \det L(X)&=1,
         &L(X)\eta L(X)^{\mathsf T}&=\eta,
         &L(X)_{00}&>0.
-        \label{eq:representations_spinor_lorentz_membership}
-    \end{align}
+    \end{align*}
     Hence $L(X)\in\mathrm{SO}^+(1,3)$.  It preserves both the Minkowski
     form and the closed future cone, and $L(-X)=L(X)$.
 \end{theorem}
@@ -1863,11 +1837,10 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     If $T$ preserves Hermiticity, then $\widehat T$ has real entries, and
     Equation~\ref{eq:representations_pauli_transfer_spinor_action} is the real
     identity
-    \begin{align}
+    \begin{align*}
         \widehat{\Phi_{X_2}\circ T\circ\Phi_{X_1}}
         &=L_2\,\widehat T\,L_1,
-        \label{eq:representations_pauli_transfer_spinor_action_real}
-    \end{align}
+    \end{align*}
     in the exact order of \cite[Eq.~(2.43)]{Wolf2012Quantum}.
 \end{theorem}
 
@@ -2000,14 +1973,14 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
         def:mpdo_single_kraus_map}
     Let $D>0$ and let $T:\MN{D}\to\MN{D}$ be positive and
     trace-preserving.  Then
-    \begin{align}
+    \begin{align*}
         |\det T|=1
         \quad\Longleftrightarrow\quad
         \exists U\in\mc{U}(D),\quad
         T(A)=UAU^\dagger
         \ \text{or}\
         T(A)=UA^{\mathsf T}U^\dagger .
-    \end{align}
+    \end{align*}
     This is \cite[Theorem~6.1(2)]{Wolf2012Quantum}.
 \end{theorem}
 
@@ -2045,10 +2018,10 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \uses{thm:channelDet_norm_eq_one_iff_positive_tp,
         thm:channel_det_unitary_eq_one}
     Ordinary transposition on $\MN{D}$ satisfies
-    \begin{align}
+    \begin{align*}
         \det(A\mapsto A^{\mathsf T})
         =(-1)^{D(D-1)/2}.
-    \end{align}
+    \end{align*}
     Consequently it has determinant $-1$ exactly when
     $\lfloor D/2\rfloor$ is odd.  For a positive trace-preserving $T$ in
     positive dimension, $\det T=-1$ exactly when that parity condition holds
@@ -2072,9 +2045,9 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \lean{channelDet_comp}\leanok
     \uses{def:channel_det}
     For linear maps $T_1,T_2:\MN{D}\to\MN{D}$,
-    \begin{align}
+    \begin{align*}
         \det(T_1T_2)=\det(T_1)\det(T_2),
-    \end{align}
+    \end{align*}
     where $T_1T_2=T_1\circ T_2$, so $T_2$ acts first.  This is
     \cite[Equation~(6.22)]{Wolf2012Quantum}.
 \end{theorem}
@@ -2090,14 +2063,14 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
         channelDet_norm_comp_eq_iff}\leanok
     \uses{def:channel_det, def:positive_map, def:trace_preserving}
     Let $T_1,T_2:\MN{D}\to\MN{D}$ be positive and trace-preserving.  Then
-    \begin{align}
+    \begin{align*}
         |\det(T_1T_2)|\leq |\det T_1|.
-    \end{align}
+    \end{align*}
     For arbitrary linear maps, the equality
     $|\det(T_1T_2)|=|\det T_1|$ holds exactly when
-    \begin{align}
+    \begin{align*}
         \det T_1=0 \quad\text{or}\quad |\det T_2|=1.
-    \end{align}
+    \end{align*}
     This is the multiplicative and determinant-bound part of the
     monotonicity corollary following
     \cite[Theorem~6.1]{Wolf2012Quantum}.
@@ -2190,11 +2163,11 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     Let $D>0$, and let $T:\MN{D}\to\MN{D}$ be positive, trace preserving,
     and bijective.  Then $T^{-1}$ is positive if and only if there is a
     unitary $U$ for which
-    \begin{align}
+    \begin{align*}
         T(A)=UAU^\dagger
         \qquad\text{or}\qquad
         T(A)=UA^{\mathsf T}U^\dagger.
-    \end{align}
+    \end{align*}
     This is the corollary ``Positive invertible maps'' following
     \cite[Theorem~6.1]{Wolf2012Quantum}.
 \end{theorem}
@@ -2215,12 +2188,11 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \lean{channelDet_norm_eq_one_iff_exists_unitaryChannel}\leanok
     \uses{def:channel, def:channel_det, def:mpdo_single_kraus_map}
     For a CPTP map $T : \MN{D} \to \MN{D}$,
-    \begin{align}
+    \begin{align*}
         |\det T|=1
         &\iff
         \exists\,U \in \mc{U}(D),\quad T(\rho)=U\rho U^\dagger.
-        \label{eq:representations_det_unitary_iff}
-    \end{align}
+    \end{align*}
     This is the CPTP specialization of
     \cite[Theorem~6.1(2)]{Wolf2012Quantum}; complete positivity excludes the
     genuinely transpose-type branch.
@@ -2252,10 +2224,10 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \uses{def:cp_map, def:kraus_rank_rect, def:channel_det}
     Let $T:\MN{d}\to\MN{d}$ be a completely positive linear map with
     Kraus rank at most two. Then
-    \begin{align}
+    \begin{align*}
         \det T
         &\geq0.
-    \end{align}
+    \end{align*}
     No trace-preservation hypothesis is assumed. This is the proposition
     ``Positive determinant for small Kraus rank'' in
     \cite[Chapter~6, Equation~(6.26)]{Wolf2012Quantum}.
@@ -2269,10 +2241,10 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     By minimality of Kraus rank and zero-padding, write
     $T(X)=AXA^\dagger+BXB^\dagger$, including Kraus ranks zero and one.
     Wolf writes
-    \begin{align}
+    \begin{align*}
         \widehat T
         &=A\otimes\overline A+B\otimes\overline B.
-    \end{align}
+    \end{align*}
     With the column-stacking convention of
     Definition~\ref{def:mpu_transfer_matrix}, the two
     Kronecker factors are swapped, so
@@ -2280,11 +2252,11 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 
     First suppose $\det A\neq0$ and put $C=A^{-1}B$. Equation~(6.26), in
     this convention, is the exact factorization
-    \begin{align}
+    \begin{align*}
         \widehat T
         &=(\overline A\otimes A)
         (\Id+\overline C\otimes C),
-    \end{align}
+    \end{align*}
     \begin{tnmath}
         \[ \widehat T = \tn{ A \\ \bar A } + \tn{ B \\ \bar B } = \tn{ A \\ \bar A } \Bigl(\; \tn{ - \\ - } + \tn{ C \\ \bar C } \;\Bigr) . \]
     \end{tnmath}
@@ -2293,10 +2265,10 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     For the second factor, take a unitary Schur decomposition
     $C=URU^\dagger$ with diagonal entries $\lambda_i=R_{ii}$. Unitary
     similarity reduces its determinant to
-    \begin{align}
+    \begin{align*}
         \prod_{i,j}
         \bigl(1+\overline{\lambda_i}\lambda_j\bigr).
-    \end{align}
+    \end{align*}
     Each off-diagonal factor is paired with its complex conjugate, while the
     diagonal factors are $1+|\lambda_i|^2$, so this product is nonnegative.
 

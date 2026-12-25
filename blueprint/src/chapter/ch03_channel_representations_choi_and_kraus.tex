@@ -2,12 +2,6 @@
 \label{sec:representations_infrastructure}
 %% =========================================================
 
-Section~\ref{sec:choi_jamiolkowski} established the maximally entangled state, the
-Choi matrix, the Choi criterion for complete positivity, and unitary mixing of
-Kraus operators. This chapter develops the remaining finite-dimensional
-representation results from~\cite[Chapter~2]{Wolf2012Quantum}, beginning with
-partial traces.
-
 \begin{tntensors}
     \tndeclare{X}{gate, yellow, wide=2}
     \tndeclare{Y}{matrix, yellow}
@@ -26,17 +20,9 @@ partial traces.
     $(\{0,\ldots,d-1\} \times \{0,\ldots,d'-1\})^2$.
     The \emph{left partial trace} $\tr_A(X)$ (Definition~\ref{def:partial_trace_left})
     and \emph{right partial trace} $\tr_B(X)$ are the
-    $d' \times d'$ and $d \times d$ matrices defined by
-    \begin{align}
-        (\tr_A(X))_{ij}
-        &= \sum_{k} X_{(k,i),(k,j)},
-        \notag\\
-        (\tr_B(X))_{ij}
-        &= \sum_{k} X_{(i,k),(j,k)}.
-        \notag
-    \end{align}
+    $d' \times d'$ and $d \times d$ matrices
     \begin{tnmath}
-        \[ \tr_A(X) = \tn[trace=y_1, up=i, down=j]{ X & } \qquad\qquad \tr_B(X) = \tn[trace=y_2, up=i, down=j]{ X & } \]
+        \[ (\tr_A(X))_{ij} = \tn[trace=y_1, up=i, down=j]{ X & } \qquad\qquad (\tr_B(X))_{ij} = \tn[trace=y_2, up=i, down=j]{ X & } . \]
     \end{tnmath}
 \end{definition}
 
@@ -48,19 +34,17 @@ partial traces.
     \leanok
     Let $I$ be a finite index set and let $C\in\mathbb C^{I\times I}$ be
     invertible. Congruence by $C$ is the complex-linear equivalence
-    \begin{align}
+    \begin{align*}
         \mathcal C_C:\mathbb C^{I\times I}&\longrightarrow
             \mathbb C^{I\times I},
         &
         \mathcal C_C(X)&=CXC^\dagger,
-        \notag
-    \end{align}
+    \end{align*}
     whose inverse is
-    \begin{align}
+    \begin{align*}
         \mathcal C_C^{-1}(X)
         &=C^{-1}X(C^\dagger)^{-1}.
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{definition}[Frobenius vectorization]
@@ -68,17 +52,12 @@ partial traces.
     \lean{Matrix.frobeniusEquivEuclidean}
     \leanok
     For finite index sets $I$ and $J$, define
-    \begin{align}
-        U_{I,J}&:\mathbb C^{I\times J}\longrightarrow\ell^2(J\times I),
-        \qquad
-        \bigl(U_{I,J}(A)\bigr)_{(j,i)}=A_{ij}.
-        \notag
-    \end{align}
+    $U_{I,J}:\mathbb C^{I\times J}\to\ell^2(J\times I)$ by
     \begin{tnmath}
-        \[ U_{I,J}(A) = \tn[up={j,i}]{ | & A \\ \cup & } \]
+        \[ \bigl(U_{I,J}(A)\bigr)_{(j,i)} = \tn[up={j,i}]{ | & A \\ \cup & } = A_{ij} . \]
     \end{tnmath}
-    This is a complex-linear isometric equivalence when the matrix space is
-    equipped with the Frobenius norm.
+    It is a complex-linear isometric equivalence for the Frobenius norm on
+    $\mathbb C^{I\times J}$.
 \end{definition}
 
 \begin{lemma}[Frobenius vectorization and the Hilbert--Schmidt pairing]
@@ -87,11 +66,10 @@ partial traces.
     \leanok
     \uses{def:frobenius_vectorization}
     For finite matrices $A$ and $B$ of the same shape,
-    \begin{align}
+    \begin{align*}
         \left\langle U_{I,J}(A),U_{I,J}(B)\right\rangle
         &=\tr(A^\dagger B).
-        \notag
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
@@ -113,11 +91,10 @@ partial traces.
     For a complex-linear map
     $E:\mathbb C^{I\times I}\to\mathbb C^{J\times J}$, define its Frobenius
     transport by
-    \begin{align}
+    \begin{align*}
         \widehat E
         &=U_{J,J}\circ E\circ U_{I,I}^{-1}.
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{theorem}[Composition under Frobenius transport]
@@ -128,21 +105,16 @@ partial traces.
     For complex-linear maps
     $E:\mathbb C^{I\times I}\to\mathbb C^{J\times J}$ and
     $F:\mathbb C^{J\times J}\to\mathbb C^{K\times K}$,
-    \begin{align}
+    \begin{align*}
         \widehat{F\circ E}
         &=\widehat F\circ\widehat E.
-        \notag
-    \end{align}
+    \end{align*}
 \end{theorem}
 
 \begin{proof}
     \leanok
     \uses{def:frobenius_vectorization}
-    Insert $U_{J,J}^{-1}U_{J,J}=\Id$ between the two transported maps. In
-    coordinates both sides are the matrix product
-    \begin{tnmath}
-        \[ \tn{ F & E \\ & } . \]
-    \end{tnmath}
+    Insert $U_{J,J}^{-1}U_{J,J}=\Id$ between the two maps.
 \end{proof}
 
 \begin{theorem}[Hilbert adjoint of a transported Kraus map]
@@ -154,10 +126,9 @@ partial traces.
     Let $E:\mathbb C^{I\times I}\to\mathbb C^{J\times J}$ be a completely
     positive map with a Kraus representation, and let $E^*$ be its
     trace-pairing adjoint. Then the Hilbert-space adjoint of $\widehat E$ is
-    \begin{align}
+    \begin{align*}
         \widehat E^\dagger&=\widehat{E^*}.
-        \notag
-    \end{align}
+    \end{align*}
     This is the adjoint identity used in the direct exponent-two
     specialization of \cite[Theorem~6, Equation~(18)]{Beigi2013Sandwiched}.
 \end{theorem}
@@ -168,20 +139,14 @@ partial traces.
         lem:frobenius_vectorization_inner,
         thm:trace_pairing_adjoint_identity,
         def:frobenius_superoperator_transport}
-    Complete positivity implies that $E^*$ preserves adjoints. Therefore, for
+    A completely positive map $E^*$ preserves adjoints. Therefore, for
     $X\in\mathbb C^{J\times J}$ and $Y\in\mathbb C^{I\times I}$,
-    \begin{align}
-        \tr\!\left((E^*(X))^\dagger Y\right)
-        &=\tr\!\left(E^*(X^\dagger)Y\right)
-         =\tr\!\left(X^\dagger E(Y)\right),
-        \notag
-    \end{align}
-    the last two traces being the two ways to read
     \begin{tnmath}
-        \[ \tn{ (X^\dagger : matrix, wide=1 & E & Y) \\ & & } . \]
+        \[ \tr\bigl((E^*(X))^\dagger Y\bigr) = \tr\bigl(E^*(X^\dagger)Y\bigr) = \tn{ (X^\dagger : matrix, wide=1 & E & Y) \\ & & }
+            = \tr\bigl(X^\dagger E(Y)\bigr) . \]
     \end{tnmath}
-    The preceding lemma transports this identity to the Euclidean inner
-    products and proves the assertion.
+    By Lemma~\ref{lem:frobenius_vectorization_inner} these traces are the inner
+    products of the vectorized matrices.
 \end{proof}
 
 \begin{lemma}[Transport identities for weighted channel maps]
@@ -220,12 +185,8 @@ partial traces.
     \lean{Kraus.mapLM_pow_apply}
     \leanok
     Let $I$ be finite, let $(K_i)_{i\in I}$ be a family in $\MN{D}$, and set
-    $E(X)=\sum_i K_iXK_i^\dagger$. For every non-negative integer $N$,
-    \[
-        E^N(X)=\sum_{\sigma\in I^N}
-        K_{\sigma_0}\cdots K_{\sigma_{N-1}}X
-        K_{\sigma_{N-1}}^\dagger\cdots K_{\sigma_0}^\dagger.
-    \]
+    $E(X)=\sum_i K_iXK_i^\dagger$. For every non-negative integer $N$, summed
+    over $\sigma\in I^N$,
     \begin{tnmath}
         \[ E^N(X) = \tn{ K : note=\sigma_0 & K : note=\sigma_1 & \cdots & K : note=\sigma_{N-1} & X) : matrix, wide=1 \\ \bar K & \bar K & \cdots & \bar K & } \]
     \end{tnmath}
@@ -234,10 +195,7 @@ partial traces.
 
 \begin{proof}
     \leanok
-    The assertion for $N=0$ is immediate. For the induction step, apply $E$
-    to the expansion for $E^N(X)$ and distribute the finite sums. Prepending
-    one letter to each word of length $N$ gives every word of length $N+1$
-    exactly once.
+    By induction: applying $E$ puts one more column on the left of the picture.
 \end{proof}
 
 \begin{theorem}[Spectral bound for a vectorized unital Kraus map]
@@ -256,9 +214,8 @@ partial traces.
     \uses{thm:unital_kraus_eigenvalue_bound,
         def:frobenius_superoperator_transport, thm:kraus_tp_spectral_radius_bound}
     A unital completely positive map is contractive in the matrix operator
-    norm, so every eigenvalue has modulus at most one.  The spectral radius
-    is the supremum of the eigenvalue moduli, so it is at most one as well,
-    and similarity under Frobenius vectorization preserves the spectrum.
+    norm, so every eigenvalue has modulus at most one, and similarity under
+    Frobenius vectorization preserves the spectrum.
 \end{proof}
 
 \begin{definition}[Full-support weighted channel map]
@@ -268,10 +225,9 @@ partial traces.
     For matrices $\sigma\in\mathbb C^{I\times I}$ and
     $\tau\in\mathbb C^{J\times J}$ and a complex-linear map
     $\Phi:\mathbb C^{I\times I}\to\mathbb C^{J\times J}$, define
-    \begin{align}
+    \begin{align*}
         L(X)&=\tau^{-1/4}\Phi(\sigma^{1/4}X\sigma^{1/4})\tau^{-1/4}.
-        \notag
-    \end{align}
+    \end{align*}
     For $\Phi(Y)=\sum_iK_iYK_i^\dagger$ and Hermitian $\sigma$, $\tau$, this is
     \begin{tnmath}
         \[ L(X) = \tn{ \tau^{-\frac14} & K & \sigma^{\frac14} & X) : matrix, wide=1 \\ \bar\tau^{-\frac14} & \bar K & \bar\sigma^{\frac14} & } . \]
@@ -287,17 +243,15 @@ partial traces.
     Let $I$ and $J$ be finite index sets, let
     $\Phi:\mathbb C^{I\times I}\to\mathbb C^{J\times J}$ be completely
     positive and trace preserving, and let $\sigma$ and $\tau$ be positive
-    definite matrices satisfying $\Phi(\sigma)=\tau$.  Then, for every $X$,
-    \begin{align}
-        \left\|\tau^{-1/4}
-          \Phi(\sigma^{1/4}X\sigma^{1/4})\tau^{-1/4}\right\|_2
-        &\leq \|X\|_2.
-        \notag
-    \end{align}
-    Equivalently, $L$ is a Hilbert--Schmidt contraction.  This is the
-    full-support exponent-two specialization of
-    \cite[Theorem~6, Equation~(18)]{Beigi2013Sandwiched}; it does not assert
-    the support-compressed form for a singular output weight.
+    definite matrices satisfying $\Phi(\sigma)=\tau$.  Then the map $L$ of
+    Definition~\ref{def:weighted_hilbert_schmidt_map} is a Hilbert--Schmidt
+    contraction,
+    \[
+        \|L(X)\|_2\leq \|X\|_2\qquad\text{for every } X.
+    \]
+    This is the exponent-two specialization of
+    \cite[Theorem~6, Equation~(18)]{Beigi2013Sandwiched} for a positive definite
+    output weight.
 \end{theorem}
 
 \begin{proof}
@@ -308,11 +262,10 @@ partial traces.
         thm:is_kraus_cptp_trace_adjoint_one,
         def:weighted_hilbert_schmidt_map}
     Write $\Gamma_a(X)=aXa$.  The completely positive map
-    \begin{align}
+    \begin{align*}
         E&=\Phi^*\circ\Gamma_{\tau^{1/2}}^{-1}
              \circ\Phi\circ\Gamma_{\sigma^{1/2}}
-        \notag
-    \end{align}
+    \end{align*}
     is unital because $\Phi(\sigma)=\tau$ and trace preservation gives
     $\Phi^*(\Id)=\Id$.  The adjoint-square of the Frobenius transport of $L$
     is similar, by congruence with $\sigma^{1/4}$, to the Frobenius transport
@@ -321,9 +274,8 @@ partial traces.
         \[ \widehat L^\dagger\widehat L = \tn{ \sigma^{\frac14} & K^\dagger & \tau^{-\frac12} & K & \sigma^{\frac14} \\ \bar\sigma^{\frac14} & \bar K^\dagger & \bar\tau^{-\frac12} & \bar K & \bar\sigma^{\frac14} }
             \qquad\quad \widehat E = \tn{ K^\dagger & \tau^{-\frac12} & K & \sigma^{\frac12} \\ \bar K^\dagger & \bar\tau^{-\frac12} & \bar K & \bar\sigma^{\frac12} } . \]
     \end{tnmath}
-     Its spectral radius is therefore at most one.  Positivity and
-    self-adjointness of the adjoint-square identify its spectral radius with
-    its operator norm, which proves the contraction estimate.
+    Its spectral radius is therefore at most one, and it equals the operator
+    norm $\|\widehat L\|^2$ because $\widehat L^\dagger\widehat L$ is positive.
 \end{proof}
 
 \begin{theorem}[Functional calculus under support compression]
@@ -347,13 +299,12 @@ partial traces.
     $\tau^{-1/2}_{\operatorname{supp}}P
     =\tau^{-1/2}_{\operatorname{supp}}$.  If, in addition,
     $V^\dagger V=\Id$, then
-    \begin{align}
+    \begin{align*}
         V^\dagger\tau^{-1/2}_{\operatorname{supp}}V
-        &=(\sqrt{V^\dagger\tau V})^{-1}, \notag \\
+        &=(\sqrt{V^\dagger\tau V})^{-1}, \\
         V^\dagger\tau^{-1/4}_{\operatorname{supp}}V
         &=(\sqrt{\sqrt{V^\dagger\tau V}})^{-1}.
-        \notag
-    \end{align}
+    \end{align*}
     Independently, if $W:\mathbb C^L\to\mathbb C^J$ satisfies
     $W^\dagger W=\Id$, then $\|WZW^\dagger\|_2=\|Z\|_2$ for every
     $Z\in\mathbb C^{L\times L}$.
@@ -414,13 +365,12 @@ partial traces.
     $\tau^{-1/4}_{\operatorname{supp}}$ acts by $x^{-1/4}$ on every positive
     eigenspace and vanishes on the kernel.  For a complex-linear map $\Phi$,
     define
-    \begin{align}
+    \begin{align*}
         L_{\operatorname{supp}}(X)
         &=\tau^{-1/4}_{\operatorname{supp}}
           \Phi(\sigma^{1/4}X\sigma^{1/4})
           \tau^{-1/4}_{\operatorname{supp}}.
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{theorem}[Support-weighted Hilbert--Schmidt contraction]
@@ -431,16 +381,12 @@ partial traces.
     \uses{def:channel, def:supported_weighted_hilbert_schmidt_map}
     Let $\Phi:\mathbb C^{I\times I}\to\mathbb C^{J\times J}$ be completely
     positive and trace preserving, let $\sigma>0$, and set
-    $\tau=\Phi(\sigma)$.  Then, for every $X$,
-    \begin{align}
-        \left\|\tau^{-1/4}_{\operatorname{supp}}
-          \Phi(\sigma^{1/4}X\sigma^{1/4})
-          \tau^{-1/4}_{\operatorname{supp}}\right\|_2
-        &\leq \|X\|_2.
-        \notag
-    \end{align}
-    Equivalently, $L_{\operatorname{supp}}$ is a Hilbert--Schmidt
-    contraction.  This is the exponent-two specialization of
+    $\tau=\Phi(\sigma)$.  Then $L_{\operatorname{supp}}$ is a Hilbert--Schmidt
+    contraction,
+    \[
+        \|L_{\operatorname{supp}}(X)\|_2\leq \|X\|_2\qquad\text{for every } X.
+    \]
+    This is the exponent-two specialization of
     \cite[Theorem~6, Equation~(18)]{Beigi2013Sandwiched}, including singular
     output weights.
 \end{theorem}
@@ -451,16 +397,14 @@ partial traces.
         thm:functional_calculus_support_compression,
         thm:channel_output_support_from_faithful_input}
     Let $P$ be the support projection of $\tau$, and choose an isometry
-    $V:\operatorname{supp}\tau\to\mathbb C^J$ with $VV^\dagger=P$.  Since
-    $\sigma$ is positive definite, every Kraus operator of $\Phi$ has range
-    in $\operatorname{supp}\tau$.  Hence
+    $V:\operatorname{supp}\tau\to\mathbb C^J$ with $VV^\dagger=P$.  By
+    Theorem~\ref{thm:channel_output_support_from_faithful_input},
     $\Psi(A)=V^\dagger\Phi(A)V$ is completely positive and trace preserving,
     while $\tau_c=V^\dagger\tau V$ is positive definite and
     $\Psi(\sigma)=\tau_c$.  The full-support estimate applies to $\Psi$.
     Functional calculus on the support gives
     $V^\dagger\tau^{-1/4}_{\operatorname{supp}}V=\tau_c^{-1/4}$, and
-    expansion by $V$ preserves the Hilbert--Schmidt norm.  Transporting the
-    compressed estimate along $V$ proves the result.
+    $Z\mapsto VZV^\dagger$ preserves the Hilbert--Schmidt norm.
 \end{proof}
 
 %% =========================================================
@@ -468,8 +412,7 @@ partial traces.
 \label{sec:representation_corollaries}
 %% =========================================================
 
-The next three corollaries support channel decompositions and correspond to
-\cite[Propositions~2.2--2.4]{Wolf2012Quantum}.
+These corollaries correspond to \cite[Propositions~2.2--2.4]{Wolf2012Quantum}.
 
 \begin{tntensors}
     \tndeclare{\psi}{matrix, green, box, right[violet]}
@@ -484,29 +427,25 @@ The next three corollaries support channel decompositions and correspond to
     \lean{WolfProps.polarization_sandwich}
     \leanok
     For any $A, B, X \in \MN{D}$,
-    \begin{align}
+    \begin{align*}
         4\,A X B^\dagger
         &= (A+B) X (A+B)^\dagger - (A-B) X (A-B)^\dagger
         \notag\\
         &\quad
         + i\,(A + iB) X (A + iB)^\dagger
         - i\,(A - iB) X (A - iB)^\dagger.
-        \label{eq:representations_polarization}
-    \end{align}
-    Each of the four summands on the right is a single-Kraus CP map, so
-    every sesquilinear sandwich decomposes into a signed complex linear
-    combination of CP maps.
+    \end{align*}
+    Each of the four summands on the right is a single-Kraus CP map of $X$.
 \end{theorem}
 
 \begin{proof}
     \leanok
     Working entrywise reduces the claim to the scalar polarization identity
-    \begin{align}
+    \begin{align*}
         4\,\alpha\,\overline{\delta}
         &= \sum_{k=0}^{3} i^k
         (\alpha + i^k \beta)\overline{(\gamma + i^k \delta)}
-        \notag
-    \end{align}
+    \end{align*}
     in $\C$, which holds after substituting $i^2 = -1$.
 \end{proof}
 
@@ -518,10 +457,9 @@ The next three corollaries support channel decompositions and correspond to
     For any finite Kraus-like families $\{A_i\}, \{B_i\}$, the map
     $T(X) = \sum_i A_i X B_i^\dagger$ satisfies
     $4\,T = T_1 - T_2 + i\,T_3 - i\,T_4$ with each $T_k$ a CP map given
-    explicitly by a single-side Kraus sum of the combined families. The
-    hypothesis is that $T$ is presented in sandwich-sum form on a single
-    matrix algebra $\MN{D}$; Theorem~\ref{thm:choi_rect_cp_decomposition}
-    decomposes an arbitrary linear map $\MN{d}\to\MN{d'}$.
+    by the Kraus operators $A_i\pm B_i$ and $A_i\pm iB_i$. An arbitrary linear
+    map $\MN{d}\to\MN{d'}$ is decomposed in
+    Theorem~\ref{thm:choi_rect_cp_decomposition}.
 \end{theorem}
 
 \begin{proof}
@@ -555,17 +493,13 @@ The next three corollaries support channel decompositions and correspond to
     \leanok
     Let $E$ be a complex vector space and let
     $T,S:\MN{D}\to E$ be complex-linear maps. If
-    \begin{align}
-        T(\ketbra{v}{v})=S(\ketbra{v}{v})
-    \end{align}
-    for every $v\in\C^D$, then $T=S$.
+    $T(\ketbra{v}{v})=S(\ketbra{v}{v})$ for every $v\in\C^D$, then $T=S$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Polarization expresses every outer product $\ketbra{u}{v}$ as a
-    complex linear combination of four self-outer-products. Thus $T$
-    and $S$ agree on all outer products, in particular on every matrix
-    unit. Linearity then gives $T=S$ on all of $\MN{D}$.
+    Polarization expresses every outer product $\ketbra{u}{v}$, in particular
+    every matrix unit, as a complex linear combination of four
+    self-outer-products.
 \end{proof}
 
 \begin{definition}[Pure-state ensemble density]
@@ -573,14 +507,13 @@ The next three corollaries support channel decompositions and correspond to
     \lean{WolfProps.pureEnsembleDensity}
     \leanok
     Given a finite family $\{\psi_i\}_{i \in \iota}$ of (unnormalized)
-    vectors in $\C^D$, its \emph{pure-ensemble density} is
-    $\rho = \sum_i \ketbra{\psi_i}{\psi_i}$. Weights
-    $p_i \geq 0$ with $\sum p_i = 1$ can be absorbed by replacing
-    $\psi_i \mapsto \sqrt{p_i} \psi_i$. With the vectors as the columns of
-    one matrix $\psi$,
+    vectors in $\C^D$, the columns of a matrix $\psi$, its
+    \emph{pure-ensemble density} is
     \begin{tnmath}
-        \[ \rho = \tn{ \psi & \psi^\dagger } . \]
+        \[ \rho = \sum_i \ketbra{\psi_i}{\psi_i} = \tn{ \psi & \psi^\dagger } . \]
     \end{tnmath}
+    Weights $p_i \geq 0$ with $\sum p_i = 1$ are absorbed by
+    $\psi_i \mapsto \sqrt{p_i} \psi_i$.
 \end{definition}
 
 \begin{theorem}[Isometric mixing preserves the density]
@@ -601,9 +534,7 @@ The next three corollaries support channel decompositions and correspond to
     \leanok
     \uses{def:pureEnsembleDensity}
     The relation $\psi_i=\sum_jV_{ij}\phi_j$ is $\psi=\phi V^{\mathsf T}$, and
-    $V^\dagger V = \Id$ is the orthogonality relation
-    $\sum_i V_{ij}\overline{V_{ij'}} = \delta_{j j'}$, that is,
-    $V^{\mathsf T}\bar V=\Id$. Hence
+    $V^\dagger V = \Id$ is $V^{\mathsf T}\bar V=\Id$. Hence
     \begin{tnmath}
         \[ \sum_i \ketbra{\psi_i}{\psi_i} = \tn{ \psi & \psi^\dagger } = \tn{ \phi & V^{\mathsf T} & \bar V & \phi^\dagger } = \tn{ \phi & \phi^\dagger } = \sum_j \ketbra{\phi_j}{\phi_j} . \]
     \end{tnmath}
@@ -619,10 +550,7 @@ The next three corollaries support channel decompositions and correspond to
     operator and $|\iota_2| \le |\iota_1|$, then there exists a tall
     isometric mixing matrix
     $V \in \C^{\iota_1 \times \iota_2}$ with
-    $V^\dagger V = \Id$ and $\psi_i = \sum_j V_{ij} \phi_j$. The
-    cardinality hypothesis is what makes $V$ a tall isometry; the
-    symmetric case $|\iota_1| \le |\iota_2|$ follows by swapping the
-    roles of the ensembles.
+    $V^\dagger V = \Id$ and $\psi_i = \sum_j V_{ij} \phi_j$.
 \end{theorem}
 
 \begin{proof}
@@ -670,10 +598,8 @@ The next three corollaries support channel decompositions and correspond to
 \end{tntensors}
 
 A Kraus representation writes the channel as
-$T(\rho)=\sum_i K_i\rho K_i^\dagger$. In index form,
-$T(\rho)_{ab}=\sum_{i,c,d}(K_i)_{ac}\rho_{cd}\overline{(K_i)_{bd}}$,
 \begin{tnmath}
-    \[ T(\rho) = \tn{ K : left=a & \rho) \\ \bar K : left=b & } . \]
+    \[ T(\rho) = \sum_i K_i\rho K_i^\dagger = \tn{ K & \rho) \\ \bar K & } . \]
 \end{tnmath}
 
 \begin{theorem}[Trace preservation implies Kraus normalization]\label{thm:kraus_sum_conjTranspose_mul_of_tp}
@@ -702,25 +628,16 @@ $T(\rho)_{ab}=\sum_{i,c,d}(K_i)_{ac}\rho_{cd}\overline{(K_i)_{bd}}$,
     \uses{def:channel, thm:kraus_sum_conjTranspose_mul_of_tp}
     Every quantum channel $E : \MN{D} \to \MN{D}$ admits a finite family
     $(K_i)_i$ in $\MN{D}$ such that, for every $X \in \MN{D}$,
-    \[
-        E(X)=\sum_i K_i X K_i^\dagger,
-    \]
-    and
-    \[
-        \sum_i K_i^\dagger K_i=\Id.
-    \]
     \begin{tnmath}
-        \[ E(X) = \tn{ K & X) \\ \bar K & } \qquad\qquad \tn{ ( & K \\ & \bar K } = \tn{ ( \\ } \]
+        \[ E(X) = \tn{ K & X) \\ \bar K & } \qquad\qquad \sum_i K_i^\dagger K_i = \tn{ ( & K \\ & \bar K } = \tn{ ( \\ } = \Id . \]
     \end{tnmath}
 \end{theorem}
 
 \begin{proof}
     \leanok
     \uses{def:channel, thm:kraus_sum_conjTranspose_mul_of_tp}
-    Complete positivity gives a finite Kraus family satisfying
-    $E(X)=\sum_i K_i X K_i^\dagger$. Since $E$ is trace-preserving,
-    Theorem~\ref{thm:kraus_sum_conjTranspose_mul_of_tp} gives
-    $\sum_i K_i^\dagger K_i=\Id$.
+    Complete positivity gives the finite Kraus family, and
+    Theorem~\ref{thm:kraus_sum_conjTranspose_mul_of_tp} its normalization.
 \end{proof}
 
 \begin{theorem}[Kraus normalization implies trace preservation]\label{thm:kraus_tp_of_sum_conjTranspose_mul}
@@ -733,7 +650,7 @@ $T(\rho)_{ab}=\sum_{i,c,d}(K_i)_{ac}\rho_{cd}\overline{(K_i)_{bd}}$,
 
 \begin{proof}
     \leanok
-    One has, by cyclicity of the trace,
+    By cyclicity of the trace,
     \begin{tnmath}
         \[ \tr(T(X)) = \tn{ ( & K & X) \\ & \bar K & } = \tn{ ( & X) \\ & } = \tr(X) . \]
     \end{tnmath}
@@ -755,9 +672,6 @@ $T(\rho)_{ab}=\sum_{i,c,d}(K_i)_{ac}\rho_{cd}\overline{(K_i)_{bd}}$,
     \end{tnmath}
 \end{proof}
 
-Isometric mixing between Kraus index spaces preserves the corresponding
-completely positive map.
-
 \begin{theorem}[Isometric mixing preserves the Kraus map]
     \label{thm:kraus_same_map_of_isometry_combination}
     \lean{kraus_same_map_of_isometry_combination}
@@ -770,8 +684,7 @@ completely positive map.
 \end{theorem}
 
 \begin{proof}\leanok
-    The matrix $W$ stands on the line of the Kraus index, and $W^\dagger W=\Id$
-    removes it:
+    Since $W^\dagger W=\Id$,
     \begin{tnmath}
         \[ \sum_jK_jXK_j^\dagger = \tn{ K & X) \\ \bar K & } = \tn{ \widetilde K & X) \\ W & \\ W^\dagger & \\ \bar{\widetilde K} & } = \tn{ \widetilde K & X) \\ \bar{\widetilde K} & } . \]
     \end{tnmath}
@@ -790,10 +703,9 @@ completely positive map.
 
 \begin{proof}
     \leanok
-    Expand $\tr(K_j^\dagger K_i)$ using the change of basis.
-    Hilbert--Schmidt orthonormality of both Kraus families identifies
-    the Gram matrix with the identity, yielding the matrix identity
-    $U U^\dagger = \Id_r$, hence also $U^\dagger U = \Id_r$.
+    By orthonormality of both families,
+    $\delta_{ij}=\tr(K_j^\dagger K_i)=\sum_{\ell,m}U_{i\ell}\overline{U_{jm}}
+    \tr(K_m'^\dagger K'_\ell)=(UU^\dagger)_{ij}$, and $U$ is square.
 \end{proof}
 
 \begin{theorem}[Dual map equality from primal map equality]\label{thm:kraus_dual_eq_of_map_eq}
@@ -857,15 +769,11 @@ completely positive map.
     Let $\{B_\alpha\}_{\alpha \in \iota_1}$ and $\{A_j\}_{j \in \iota_2}$
     be finite Kraus families with $|\iota_2| \le |\iota_1|$.
     Then the following are equivalent:
-    \begin{enumerate}
-        \item $\sum_\alpha B_\alpha X B_\alpha^\dagger
-                  = \sum_j A_j X A_j^\dagger$ for all $X \in \MN{D}$.
-        \item There exists a matrix $V = (V_{\alpha j})$ with
-              $V^\dagger V = \Id$ such that
-              $B_\alpha = \sum_j V_{\alpha j} A_j$ for every $\alpha$.
-    \end{enumerate}
     \begin{tnmath}
-        \[ (1)\quad \tn{ B & X) \\ \bar B & } = \tn{ A & X) \\ \bar A & } \text{ for all } X \qquad\qquad (2)\quad \tn{ B } = \tn{ A \\ V } , \quad \tn{ V^\dagger \\ V } = \tn{ | } \]
+        \begin{gather*}
+            (1)\quad \tn{ B & X) \\ \bar B & } = \tn{ A & X) \\ \bar A & } \quad\text{for all } X\in\MN{D} ; \\
+            (2)\quad \tn{ B : down=\alpha } = \tn{ A \\ V : down=\alpha } \quad\text{for some matrix } V=(V_{\alpha j}) \text{ with}\quad \tn{ V^\dagger \\ V } = \tn{ | } .
+        \end{gather*}
     \end{tnmath}
 \end{theorem}
 
@@ -897,10 +805,8 @@ completely positive map.
 
 \begin{proof}
     \leanok
-    Apply Theorem~\ref{thm:kraus_isometry_freedom_iff} with
-    $|\iota| = |\iota|$.
-    In the square case an isometry matrix is unitary, and the converse is
-    immediate.
+    This is Theorem~\ref{thm:kraus_isometry_freedom_iff}, since a square
+    isometry is unitary.
 \end{proof}
 
 \begin{remark}[Choi rank and minimal Kraus cardinality]
@@ -910,25 +816,19 @@ completely positive map.
         Channel.hasKrausRankLE_choiRank_of_cptp}
     \leanok
     \uses{def:choi_matrix_rect, def:cp_map, def:kraus_rank_rect}
-    If a completely positive map admits a Kraus representation with exactly $r$
-    operators, then its Choi matrix is a sum of $r$ rank-one outer products.
-    Consequently, $\rank(\tau_E) \le r$.
-    Conversely, diagonalizing the positive semidefinite Choi matrix and keeping
-    only the nonzero eigenvalue summands produces a Kraus family with exactly
-    $\rank(\tau_E)$ operators. Hence the Choi rank is precisely
-    the minimal Kraus cardinality.
+    If a completely positive map $E$ admits a Kraus representation with exactly
+    $r$ operators, then $\rank(\tau_E) \le r$, and it admits one with exactly
+    $\rank(\tau_E)$ operators. Hence the Choi rank is the minimal Kraus
+    cardinality.
 \end{remark}
 
 \begin{proof}
     \leanok
     \uses{thm:kraus_rect_rank_minimal}
-    For the forward implication, expand the Choi matrix using the Kraus formula
-    and write $\tau_E = \sum_j v_j v_j^\dagger$ with one vector $v_j$ for each
-    Kraus operator. The column space of this sum lies in the span of the $r$
-    vectors $\{v_j\}$, so the rank is at most $r$. For the converse, use the
-    spectral decomposition of the positive semidefinite Choi matrix,
-    discard the zero-eigenvalue terms, and rescale the remaining eigenvectors
-    into Kraus operators.
+    The Kraus formula writes $\tau_E = \sum_j v_j v_j^\dagger$ with one vector
+    $v_j$ for each Kraus operator, so $\rank(\tau_E)\le r$. Conversely, the
+    rescaled eigenvectors of the positive semidefinite matrix $\tau_E$ for its
+    nonzero eigenvalues are Kraus operators.
 \end{proof}
 
 %% =========================================================

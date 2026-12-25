@@ -9,23 +9,15 @@
     \tndeclare{R,\rho}{matrix, green}
 \end{tntensors}
 
-Let $D\geq1$, let $(K_i)_{i\in I}$ be a finite family in $\MN{D}$, and define
-\begin{align}
-    E(X)&=\sum_{i\in I}K_iXK_i^\dagger.
-    \notag
-\end{align}
-For a word $\sigma=(\sigma_0,\ldots,\sigma_{m-1})\in I^m$, write
-\begin{align}
-    K_\sigma&=K_{\sigma_0}\cdots K_{\sigma_{m-1}},
-    &
-    \mathcal S_m&=\operatorname{span}\{K_\sigma:\sigma\in I^m\}.
-    \notag
-\end{align}
-The empty product is the identity matrix. In pictures,
+Let $D\geq1$, let $(K_i)_{i\in I}$ be a finite family in $\MN{D}$, and let
+$E(X)=\sum_{i\in I}K_iXK_i^\dagger$. For a word
+$\sigma=(\sigma_0,\ldots,\sigma_{m-1})\in I^m$, write
 \begin{tnmath}
     \[ K_\sigma = \tn{ K : up=\sigma_0 & K : up=\sigma_1 & \cdots & K : up=\sigma_{m-1} } \qquad\quad
-        E^m(X) = \tn{ K & K & \cdots & K & X) \\ \bar K & \bar K & \cdots & \bar K & } . \]
+        E^m(X) = \tn{ K & K & \cdots & K & X) \\ \bar K & \bar K & \cdots & \bar K & } \]
 \end{tnmath}
+and $\mathcal S_m=\operatorname{span}\{K_\sigma:\sigma\in I^m\}$. The empty
+product is the identity matrix.
 
 \begin{definition}[Eventually full vector spread]
     \label{def:kraus_eventually_full_vector_spread}
@@ -33,14 +25,8 @@ The empty product is the identity matrix. In pictures,
     \leanok
     \uses{def:vector_spread_span}
     For $\psi\in\C^D$ and $m\in\mathbb N$, define
-    \begin{align}
-        H_m(K,\psi)
-        &=\operatorname{span}\{K_\sigma\psi:\sigma\in I^m\},
-        \notag
-    \end{align}
-    the span of the vectors
     \begin{tnmath}
-        \[ \tn{ K : up=\sigma_0 & K : up=\sigma_1 & \cdots & K : up=\sigma_{m-1} & |\psi\rangle } . \]
+        \[ H_m(K,\psi) = \operatorname{span}\Bigl\{ \tn{ K : up=\sigma_0 & K : up=\sigma_1 & \cdots & K : up=\sigma_{m-1} & |\psi\rangle } : \sigma\in I^m \Bigr\} . \]
     \end{tnmath}
     The Kraus family has eventually full vector spread if, for every
     sufficiently large $m$ and every nonzero $\psi\in\C^D$,
@@ -59,14 +45,9 @@ The empty product is the identity matrix. In pictures,
 
 \begin{proof}
     \leanok
-    Choose $k$ with $\psi_k\neq0$. For $v\in\C^D$, the matrix
-    \begin{align}
-        X&=\sum_{j=0}^{D-1}\frac{v_j}{\psi_k}E_{jk}
-        \notag
-    \end{align}
-    satisfies $X\psi=v$. Hence the map $X\mapsto X\psi$ from $\MN{D}$ to
-    $\C^D$ is surjective. If $\mathcal S_m=\MN{D}$, its image is precisely
-    $H_m(K,\psi)$.
+    The map $X\mapsto X\psi$ from $\MN{D}$ to $\C^D$ is surjective: if
+    $\psi_k\neq0$, then $X=\psi_k^{-1}\ketbra{v}{k}$ satisfies $X\psi=v$. It
+    sends $\mathcal S_m=\MN{D}$ onto $H_m(K,\psi)$.
 \end{proof}
 
 \begin{theorem}[Eventually full word span gives eventual vector spread]
@@ -82,8 +63,8 @@ The empty product is the identity matrix. In pictures,
 \begin{proof}
     \leanok
     \uses{thm:kraus_vector_spread_of_word_span}
-    Apply Theorem~\ref{thm:kraus_vector_spread_of_word_span} at every
-    sufficiently large length.
+    Apply Theorem~\ref{thm:kraus_vector_spread_of_word_span} for every large
+    $m$.
 \end{proof}
 
 \begin{theorem}[Positive-definite Choi matrix at a fixed iterate]
@@ -109,23 +90,15 @@ The empty product is the identity matrix. In pictures,
         thm:choi_kraus_outer_product,
         thm:finite_frame_posdef}
     The Kraus operators of $E^m$ are the matrices $K_\sigma$ with
-    $\sigma\in I^m$. Hence
-    \begin{align}
-        \tau_{E^m}
-        &=\sum_{\sigma\in I^m}\ketbra{v_\sigma}{v_\sigma},
-        &
-        (v_\sigma)_{(a,b)}
-        &=D^{-1/2}(K_\sigma)_{ab},
-        \notag
-    \end{align}
-    that is, the $((a,b),(a',b'))$ entry of $\tau_{E^m}$ is
+    $\sigma\in I^m$. Hence, by Theorem~\ref{thm:choi_kraus_outer_product}, with
+    $(v_\sigma)_{(a,b)}=D^{-1/2}(K_\sigma)_{ab}$,
     \begin{tnmath}
-        \[ \frac1D\; \tn{ K : left=a & K & \cdots & K : right=b \\ \bar K : left=a' & \bar K & \cdots & \bar K : right=b' } . \]
+        \[ \bigl(\tau_{E^m}\bigr)_{(a,b),(a',b')} = \frac1D\; \tn{ K : left=a & K & \cdots & K : right=b \\ \bar K : left=a' & \bar K & \cdots & \bar K : right=b' }
+            = \sum_{\sigma\in I^m}(v_\sigma)_{(a,b)}\overline{(v_\sigma)_{(a',b')}} . \]
     \end{tnmath}
-    The matrix indices retain their row--column order. Since $D^{-1/2}\neq0$,
-    the vectors $v_\sigma$ span $\C^{D\times D}$ exactly when the matrices
-    $K_\sigma$ span $\MN{D}$. The finite-frame criterion now gives
-    Equation~\eqref{eq:kraus_iterate_choi_posdef_iff_word_span}.
+    By the finite-frame criterion, Theorem~\ref{thm:finite_frame_posdef}, this
+    is positive definite exactly when the vectors $v_\sigma$ span
+    $\C^{D\times D}$, that is, when the matrices $K_\sigma$ span $\MN{D}$.
 \end{proof}
 
 \begin{theorem}[Choi matrix of a trace-factorized map]
@@ -135,24 +108,19 @@ The empty product is the identity matrix. In pictures,
     \leanok
     \uses{def:choi_matrix_rect}
     Let $L,R\in\MN{D}$ and let $T(X)=\tr(LX)R$. Then
-    \begin{align}
+    \begin{align*}
         \tau_T&=D^{-1}(R\otimes L^{\mathsf T}).
-        \label{eq:choi_trace_factors}
-    \end{align}
+    \end{align*}
     If $L>0$ and $R>0$, then $\tau_T>0$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    By the definition of the normalized Choi matrix, its entry at
-    $((i,j),(k,l))$ is $D^{-1}T(E_{jl})_{ik}$.
-    Since $\tr(LE_{jl})=L_{lj}$, this entry is $D^{-1}R_{ik}L_{lj}$,
-    which proves~(\ref{eq:choi_trace_factors}). Transposition and tensor
-    products preserve positive definiteness, and $D^{-1}>0$. In pictures, with
-    the entry $((i,j),(k,l))$ on the right,
+    The entry of $\tau_T$ at $((i,j),(k,l))$ is $D^{-1}T(E_{jl})_{ik}$, so
     \begin{tnmath}
-        \[ T(X) = \tn{ R) & (L & X) \\ & & } \qquad\qquad \tau_T = \frac1D\; \tn{ R) : left={i,k} & (L : right={j,l} \\ & } = \frac1D\; \tn{ R : gate, up=i, down=k & L^{\mathsf T} : gate, up=j, down=l } . \]
+        \[ T(X) = \tn{ R) & (L & X) \\ & & } \qquad\qquad (\tau_T)_{(i,j),(k,l)} = \frac1D\; \tn{ R) : left={i,k} & (L : right={j,l} \\ & } = \frac1D\; \tn{ R : gate, up=i, down=k & L^{\mathsf T} : gate, up=j, down=l } . \]
     \end{tnmath}
+    Transposition and tensor products preserve positive definiteness.
 \end{proof}
 
 \begin{theorem}[Positive-definite trace factors imply injectivity]
@@ -162,7 +130,6 @@ The empty product is the identity matrix. In pictures,
     \uses{def:injective,def:transfer_map}
     Suppose that $E(X)=\tr(LX)R$ for every $X\in\MN{D}$, where
     $L,R>0$. Then the matrices $K_i$ span $\MN{D}$.
-    Neither trace preservation nor idempotence is required.
 \end{theorem}
 
 \begin{proof}
@@ -189,9 +156,8 @@ The empty product is the identity matrix. In pictures,
 \begin{proof}
     \leanok
     \uses{thm:kraus_iterate_choi_posdef_iff_word_span}
-    Apply
-    Equation~\eqref{eq:kraus_iterate_choi_posdef_iff_word_span} pointwise for
-    every sufficiently large $m$.
+    This is \eqref{eq:kraus_iterate_choi_posdef_iff_word_span} for every large
+    $m$.
 \end{proof}
 
 \begin{theorem}[Primitive irreducible channels]
@@ -202,19 +168,10 @@ The empty product is the identity matrix. In pictures,
     \uses{lem:kraus_normal_iff_eventually_full_word_span, def:irreducible_cp,
         def:primitive_channel}
     Suppose that $K$ is trace preserving and that its Kraus map $E$ is
-    irreducible with peripheral spectrum $\{1\}$. This is the implication from
-    item~1 to items~3 and~4 of
-    \cite[Theorem~6.8(1,3,4)]{Wolf2012Quantum}. Then, for every sufficiently
-    large $m$,
-    \begin{align}
-        \mathcal S_m&=\MN{D}.
-        \notag
-    \end{align}
-    Moreover,
-    \begin{align}
-        \tau_{E^m}&>0.
-        \notag
-    \end{align}
+    irreducible with peripheral spectrum $\{1\}$. Then, for every sufficiently
+    large $m$, $\mathcal S_m=\MN{D}$ and $\tau_{E^m}>0$. This is the implication
+    from item~1 to items~3 and~4 of
+    \cite[Theorem~6.8(1,3,4)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
@@ -223,39 +180,29 @@ The empty product is the identity matrix. In pictures,
     Irreducibility gives a positive-definite density matrix $\rho$ fixed by
     $E$. Put $N=E-P_\rho$, where
     $P_\rho(X)=\operatorname{tr}(X)\rho$, and define
-    \begin{align}
+    \begin{align*}
         Q_F(B)&=\sum_{i,k}(B^\dagger F(e_{ik})B)_{ik}.
-        \notag
-    \end{align}
-    For every word length $m$, expansion of the Kraus-map power gives
-    \begin{align}
-        \sum_{\sigma\in I^m}
-        \left|\operatorname{tr}(B^\dagger K_\sigma)\right|^2
-        &=\operatorname{Re}Q_{E^m}(B),
-        \notag
-    \end{align}
-    where the left-hand side is
+    \end{align*}
+    For every word length $m$,
     \begin{tnmath}
-        \[ \tn[trace]{ B^\dagger & K & K & \cdots & K \\ \bar B^\dagger & \bar K & \bar K & \cdots & \bar K } . \]
+        \[ \sum_{\sigma\in I^m}\left|\operatorname{tr}(B^\dagger K_\sigma)\right|^2
+            = \tn[trace]{ B^\dagger & K & K & \cdots & K \\ \bar B^\dagger & \bar K & \bar K & \cdots & \bar K } = \operatorname{Re}Q_{E^m}(B) . \]
     \end{tnmath}
     The trivial peripheral spectrum implies $\lVert N^m\rVert\to0$, while
     $E^m=P_\rho+N^m$. Compactness of the unit sphere gives a constant
     $\delta>0$ such that
-    \begin{align}
+    \begin{align*}
         \operatorname{Re}Q_{P_\rho}(B)&\geq
         \delta\lVert B\rVert^2,
-        \notag
-    \end{align}
+    \end{align*}
     and the operator-norm estimate gives
-    \begin{align}
+    \begin{align*}
         \left|\operatorname{Re}Q_{N^m}(B)\right|&\leq
         D^3\lVert N^m\rVert\lVert B\rVert^2.
-        \notag
-    \end{align}
-    Hence $\operatorname{Re}Q_{E^m}(B)>0$ for every nonzero $B$ and all
-    sufficiently large $m$. The trace-pairing identity then excludes a
-    nonzero functional annihilating $\mathcal S_m$, so
-    $\mathcal S_m=\MN{D}$. Finally,
+    \end{align*}
+    Hence, for all sufficiently large $m$, $\operatorname{Re}Q_{E^m}(B)>0$ for
+    every nonzero $B$: no nonzero functional $\operatorname{tr}(B^\dagger\,\cdot\,)$
+    annihilates $\mathcal S_m$, so $\mathcal S_m=\MN{D}$.
     Corollary~\ref{cor:kraus_iterate_eventual_choi_posdef} gives the Choi
     statement.
 \end{proof}
