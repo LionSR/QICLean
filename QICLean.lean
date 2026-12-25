@@ -82,6 +82,7 @@ public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 public import QICLean.Algebra.Hermitian.StateSymmetry
 public import QICLean.Algebra.Kronecker.CommutingDecomposition
 public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import QICLean.Algebra.Kronecker.JordanWigner
 public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 public import QICLean.Algebra.Kronecker.KroneckerSandwich
 public import QICLean.Algebra.Kronecker.MatrixRealignment
@@ -1844,6 +1845,7 @@ public import QICLean.ManyBody.Sites.Dyadic.DyadicRefinement
 public import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 public import QICLean.ManyBody.Sites.Dyadic.MixedDyadicSquares
 public import QICLean.ManyBody.Sites.EndFactorization
+public import QICLean.ManyBody.Sites.FermionNet
 public import QICLean.ManyBody.Sites.GraphBall
 public import QICLean.ManyBody.Sites.GraphBoundary
 public import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
