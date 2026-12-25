@@ -1,12 +1,10 @@
 \section{A strict comparison of successive least dimensions}
 
-The following auxiliary gives the dimension argument in
+This is the dimension argument in
 \cite[Proposition~prop:albootstrap-ld, lines 1112--1128]{Arad2016RigorousRG}
-for nested targets and improving families. Its hypotheses describe the
-families explicitly; their construction for a physical Hamiltonian is
-separate. The sample size corrects the missing strict decrease in the
-displayed source argument, as explained
-in~\cite{gap:alvv16_low_density_sampling}.
+for nested targets and given improving families. The sample size supplies the
+strict decrease that the displayed source argument
+misses~\cite{gap:alvv16_low_density_sampling}.
 
 \begin{theorem}[A bound from nested improving families]
     \label{thm:viable_dyadic_minimum_bound}
@@ -40,11 +38,9 @@ in~\cite{gap:alvv16_low_density_sampling}.
     $s=\lfloor p_k/(2D_k^2)\rfloor$.
     Its improving image is $3/200$-viable for $T_k$ and has dimension
     at most $p_k/2<p_k$, contradicting the minimum property of $p_k$.
-    The sample dimension uses $p_k$, whereas the space in which it is
-    sampled has dimension $p_{k+1}$.
 \end{proof}
 
-\begin{theorem}[The actual dyadic ceiling counts]
+\begin{theorem}[The dyadic ceiling counts]
     \label{thm:viable_dyadic_filter_minimum_bound}
     \lean{Submodule.exists_isViable_finrank_le_of_dyadic_filter_families}
     \leanok
@@ -56,8 +52,7 @@ in~\cite{gap:alvv16_low_density_sampling}.
     suppression and improvement conditions of
     Theorem~\ref{thm:viable_dyadic_minimum_bound}.
     Then a $3/200$-viable space $W$ for $T_0$ satisfies
-    $\dim W\le rD_0^3$. No count comparison or finite count bound
-    is an additional hypothesis.
+    $\dim W\le rD_0^3$.
 \end{theorem}
 \begin{proof}
     \leanok

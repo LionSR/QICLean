@@ -4,7 +4,7 @@
 The nonnegative occupation identities above also give real expectation
 identities for bounded defect kernels.  Here integrability is proved
 before converting either side to a real integral.  Let $I$ be a finite
-alphabet, $T\geq0$, and let $\mu_{I,T}$ be the actual atomic word law.
+alphabet, $T\geq0$, and let $\mu_{I,T}$ be the atomic word law.
 All assertions include $T=0$ and an empty alphabet.
 
 \begin{lemma}[Integrable word length]
@@ -76,8 +76,7 @@ The sum is bounded by $|A|C$ on an interval of finite volume.
 \lean{PoissonWord.integrable_sum_prefix, PoissonWord.integral_sum_prefix}
 \leanok
 \uses{lem:poisson_word_real_length, lem:poisson_word_real_time_integrable}
-For $F:\mathcal W_I\times I\to[0,C]$ with $C<\infty$, the actual
-marked-prefix sum is integrable and satisfies
+For $F:\mathcal W_I\times I\to[0,C]$ with $C<\infty$, the marked-prefix sum is integrable and satisfies
 \begin{equation}
 \label{eq:poisson_word_real_prefix}
 \begin{aligned}
@@ -121,7 +120,7 @@ The marked sum, inner kernels, and time integrand are integrable.
 The composed kernel $F(R_p(u),i)$ obeys the same uniform bound, so its
 marked sum is integrable by length domination.  Convert the existing
 nonnegative retained-prefix identity using the integrability just proved.
-That identity already derives the retained law from actual subset thinning.
+That identity already derives the retained law from subset thinning.
 \end{proof}
 
 \begin{corollary}[Real occupation at omitted labels]

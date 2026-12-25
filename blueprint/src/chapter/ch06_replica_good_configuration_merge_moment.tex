@@ -10,7 +10,7 @@
 \label{thm:replica_good_configuration_merge_expectation}
 \lean{Matrix.trace_replicaGoodConfigurationMarginal_exp_sum_mergeDeficit}
 \leanok
-Let $\rho_G$ be the actual five-factor good-copy density of an
+Let $\rho_G$ be the five-factor good-copy density of an
 excitation component $w$, and let $\rho_{\mathrm{pair}}$ be its
 common good-pair marginal. With the deficits of
 Theorem~\ref{thm:five_factor_pair_middle_merge_deficits}, for every
@@ -32,7 +32,7 @@ middle physical coordinates. In the order $Q,C,V,R,Y$ of the lines, with $\rho_e
 \end{tnmath}
 \end{proof}
 
-\begin{theorem}[Arithmetic-mean bound for the actual merge moments]
+\begin{theorem}[Arithmetic-mean bound for the merge moments]
 \label{thm:replica_good_configuration_merge_moment_bound}
 \lean{Matrix.replicaGoodConfigurationMarginal_exp_sum_mergeDeficit_le}
 \leanok
@@ -54,6 +54,6 @@ consequence of the paired moments in
 \end{theorem}
 \begin{proof}\leanok
 \uses{thm:replica_good_configuration_merge_expectation,thm:replica_two_merge_moment}
-Apply the two-merge moment estimate to the actual common good-pair
+Apply the two-merge moment estimate to the common good-pair
 marginal. Its mass is the squared norm of the same component $w$.
 \end{proof}

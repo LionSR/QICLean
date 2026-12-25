@@ -21,7 +21,6 @@
         \sum_{\substack{0\le a<|\sigma|\\R\le a}}p_a&\le\delta.
         \label{eq:unit_cut_spectral_tail}
     \end{align}
-    The distribution is determined before the choices of $\delta,S,R$.
     This is the finite-dimensional spectral step in
     \cite[proof of Theorem~4.9]{Arad2016RigorousRG}.
 \end{theorem}
@@ -42,7 +41,7 @@
     \tndeclare{P}{gate, violet}
     \tndeclare{\rho}{gate, green, wide=2}
 \end{tntensors}
-\begin{theorem}[The actual regional marginal in tensor coordinates]
+\begin{theorem}[The regional marginal in tensor coordinates]
     \label{thm:actual_region_split_entropy}
     \lean{Submodule.actualRegionSplit_marginal_and_entropy}
     \leanok
@@ -55,28 +54,20 @@
     $\C^\beta\otimes\C^\sigma$ by separating the exterior coordinates,
     and then with $\C^\sigma\otimes\C^\beta$ by exchanging tensor factors.
     For an arbitrary vector $\psi$, let $C$ be its coefficient matrix in
-    these coordinates. Then
-    \begin{align}
-        C_{ab}&=\psi(a\cup b), &
-        CC^\dagger&=\tr_{J^c}\ketbra{\psi}{\psi}, &
-        S(CC^\dagger)&=S(\rho_J).
-        \label{eq:actual_region_split_entropy}
-    \end{align}
+    these coordinates, and let $\rho_J=\tr_{J^c}\ketbra{\psi}{\psi}$. Then
+    $C_{ab}=\psi(a\cup b)$, where $a\cup b$ is the full configuration with
+    restrictions $a,b$, and
     \begin{tnmath}
-        \[ \psi = \tn[up={a,b}]{ \psi & } = \tn[up={a,b}]{ C & | \\ \cup & } \qquad\qquad
-            \tr_{J^c}\ketbra{\psi}{\psi} = \tn[trace=y_2]{ \psi & \\ \bar\psi & } = \tn{ C \\ C^\dagger } \]
+        \begin{equation} \psi = \tn[up={a,b}]{ \psi & } = \tn[up={a,b}]{ C & | \\ \cup & } , \qquad
+            CC^\dagger = \tn{ C \\ C^\dagger } = \tn[trace=y_2]{ \psi & \\ \bar\psi & } = \rho_J , \qquad S(CC^\dagger)=S(\rho_J) . \label{eq:actual_region_split_entropy} \end{equation}
     \end{tnmath}
-    Here $a\cup b$ is the full configuration with restrictions $a,b$, and
-    $\rho_J=\tr_{J^c}\ketbra{\psi}{\psi}$.
-    Neither normalization nor a nonempty region is assumed.
 \end{theorem}
 \begin{proof}
     \leanok
     \uses{thm:tensor_exchange_product_coordinates, thm:complementary_reduced_ranks}
-    Tensor exchange gives $C_{ab}=\psi(a\cup b)$.
-    Thus $(CC^\dagger)_{aa'}=\sum_b\psi(a\cup b)\overline{\psi(a'\cup b)}$,
-    which is precisely the partial trace. Equality of the matrices gives
-    equality of their entropies.
+    Tensor exchange gives $C_{ab}=\psi(a\cup b)$, and
+    $(CC^\dagger)_{aa'}=\sum_b\psi(a\cup b)\overline{\psi(a'\cup b)}$ is the partial
+    trace.
 \end{proof}
 
 \begin{theorem}[Projection matrix onto a coordinate extension]
@@ -126,9 +117,8 @@
         \sum_{\substack{0\le a<|\sigma|\\R\le a}}p_a&\le\delta.
         \label{eq:mixed_cut_spectral_tail}
     \end{align}
-    This extends Theorem~\ref{thm:unit_cut_spectral_probability} to arbitrary
-    density matrices supported on $G$ and supplies the mixed-state spectral
-    step in \cite[proof of Theorem~4.9]{Arad2016RigorousRG} via Ky Fan's
+    This is Theorem~\ref{thm:unit_cut_spectral_probability} for
+    density matrices supported on $G$, the mixed-state spectral step in \cite[proof of Theorem~4.9]{Arad2016RigorousRG} via Ky Fan's
     principle \cite[Chapter~3, Lemma~3.1]{Wolf2012Quantum}.
 \end{theorem}
 \begin{proof}
@@ -142,9 +132,8 @@
     \begin{tnmath}
         \[ \tr(P\rho_\sigma) = \tn[trace=y]{ P & | \\ \rho & } = \tr(Q\rho) \]
     \end{tnmath}
-    the loop on the right is the partial trace over $\C^\beta$, and
-    Theorem~\ref{thm:star_projection_matrix_prod_ext} identifies $Q$ in cut
-    coordinates with the orthogonal projection onto $S\otimes\C^\beta$.
+    $Q$ is, by Theorem~\ref{thm:star_projection_matrix_prod_ext}, the orthogonal
+    projection onto $S\otimes\C^\beta$ in cut coordinates.
     Expanding $\re\tr(Q\rho)$ in an orthonormal eigenbasis $\{v_k\}$ of $\rho$
     with eigenvalues $\{\lambda_k\}$ gives
     \begin{align}

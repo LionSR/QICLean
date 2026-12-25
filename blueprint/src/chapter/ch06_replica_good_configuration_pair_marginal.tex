@@ -24,12 +24,12 @@ for the paired merge estimate in
 \cite[Section~8, lines~513--549]{OpenAI2026AreaLaw}.
 \end{definition}
 
-\begin{theorem}[The actual density and its common marginal]
+\begin{theorem}[The density and its common marginal]
 \label{thm:replica_good_configuration_pair_marginal}
 \lean{Matrix.posSemidef_replicaGoodConfigurationMarginal,Matrix.partialTraceRight_replicaGoodConfigurationMarginal_pairMiddle,Matrix.trace_replicaGoodConfigurationMarginal}
 \leanok
 \uses{def:replica_good_configuration_marginal,def:replica_good_pair_marginal}
-Let $w$ be the actual excitation component for a subset $B$ of the
+Let $w$ be the excitation component for a subset $B$ of the
 copies. Let $\rho$ be its reduced density retaining all five good
 factors $Q_G,Y_G,V_G,C_G,R_G$, and tracing only the bad physical and
 auxiliary coordinates. In the coordinates of $e$, denote this matrix
@@ -38,7 +38,7 @@ by $\rho_e$. Then $\rho$ is positive semidefinite,
  \operatorname{Tr}_{Y_G}\rho_e&=\rho_{\mathrm{pair}},\\
  \operatorname{Tr}\rho&=\|w\|^2,
 \end{align*}
-where $\rho_{\mathrm{pair}}$ is the actual common good-pair marginal.
+where $\rho_{\mathrm{pair}}$ is the common good-pair marginal.
 Neither the original vector nor its component is required to be
 normalized or permutation invariant. This is the common density used
 in \cite[Section~8, lines~513--549]{OpenAI2026AreaLaw}.
