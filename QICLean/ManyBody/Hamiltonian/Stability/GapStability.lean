@@ -77,11 +77,11 @@ with an exponent `q > 3 D + m + 1`, and `Δ` with an exponent `ω > 2 (D + m)`. 
 perturbation on balls with terms of norm at most `J f r`, `J ≤ J₀`, the `i`-th eigenvalue of the
 Hamiltonian becomes `e + λᵢ`, up to an error `J c₁ λᵢ + ε M`, where `M` is the linear size of the
 system. A patch `P` of the spectrum of the dimension of the ground space, within `ε M` of `e`, is
-separated from the rest of the spectrum by `γ / 2`. The function `ε` decays with every given exponent `κ` such that
-`κ + D < q - (2 D + 1)` and `κ + D ≤ ω / 2`; the choice `κ = m` is always possible. It decays
-rapidly if `f` and `Δ` do. If `f` decays like a stretched exponential with an exponent `α`, and `Δ`
-with an exponent `β < α`, then `ε` decays like a stretched exponential with the exponent `β`. None
-of `J₀`, `c₁` and `ε` depends on the system.
+separated from the rest of the spectrum by `γ / 2`. The function `ε` decays with every given
+exponent `κ` such that `κ + D < q - (2 D + 1)` and `κ + D ≤ ω / 2`; the choice `κ = m` is always
+possible. It decays rapidly if `f` and `Δ` do. If `f` decays like a stretched exponential with an
+exponent `α`, and `Δ` with an exponent `β < α`, then `ε` decays like a stretched exponential with
+the exponent `β`. None of `J₀`, `c₁` and `ε` depends on the system.
 
 For the nearest-neighbour graph of the torus `(ℤ / L)^D` one takes `kg = D - 1` and `M = ⌊L / 2⌋`:
 the spheres of radius `d` have at most `Kg (d + 1)^{D - 1}` sites and the volume is
