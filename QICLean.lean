@@ -1570,6 +1570,7 @@ public import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
 public import QICLean.ManyBody.Entropy.GibbsMarkov.GlobalMarkov
 public import QICLean.ManyBody.Entropy.GibbsMarkov.StripFunction
 public import QICLean.ManyBody.Entropy.InformationReset
+public import QICLean.ManyBody.Entropy.LocalTopologicalOrder
 public import QICLean.ManyBody.Entropy.MixedRegionEntropy
 public import QICLean.ManyBody.Entropy.MovementEtaRegional
 public import QICLean.ManyBody.Entropy.MutualInformationPerturbation
