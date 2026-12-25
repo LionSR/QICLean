@@ -50,6 +50,11 @@ A proof leaves the list when its statement changes or when a new general lemma a
 - `ManyBody/Replica/Bell`: `nonempty_config_of_norm_eq_one` and
   `IsHermitian.nonempty_of_spectralRestrictionMass_pos` replace the opening lines of the proofs on
   selected Bell states; the first also serves three proofs in `ManyBody/Entropy/Filter`.
+- `ManyBody/Dynamics/OrderedLocality`: the recursion of the partial sums is a shift of the index, and
+  the Gronwall kernel of the short-time bound takes the largest exponential from the start. The
+  composition rules for conjugated schedules cancel the unitaries by one identity.
+- `ManyBody/Subspace/Sampling/StoppedHalfSamplingProbability`: the bounds on the half-sampling event
+  are preimages under evaluation, and the joint failure bound uses the existing event.
 
 ## Long proofs that stay, with the reason
 
@@ -79,6 +84,9 @@ A proof leaves the list when its statement changes or when a new general lemma a
   weighted Volterra comparison, each once.
 - `BondInteraction.pow_le_finrank_ground_of_lt_gap`: a dimension count on one cut; the eigenvectors
   of the placed operator and the comparison of dimensions are already lemmas.
+- `orderedNorm_differenceOp_KR_le`, `log_orderedNorm_pieceEvolution_le_linear` and
+  `orderedNorm_duhamel_term_le`: the Duhamel step over a schedule and the Gronwall inequality are
+  already lemmas; the three proofs bound different integrands.
 - `exists_markedRatio_inv_sub_clipped_sq_le`: the estimates above and below the clipping value are
   different, and the scalar inequalities are already lemmas.
 
