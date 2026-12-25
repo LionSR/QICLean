@@ -389,6 +389,7 @@ public import QICLean.Analysis.Norm.MatrixToEuclidean
 public import QICLean.Analysis.Norm.NormedRingTelescoping
 public import QICLean.Analysis.Norm.PiKroneckerNorm
 public import QICLean.Analysis.Norm.PrincipalSubmatrixNorm
+public import QICLean.Analysis.Norm.ReflectionPositivityBound
 public import QICLean.Analysis.Norm.RootChannel
 public import QICLean.Analysis.Norm.SchattenNorm
 public import QICLean.Analysis.Norm.SchwingerDysonGibbs
