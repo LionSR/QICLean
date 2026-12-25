@@ -13,7 +13,7 @@ In the pictures of this section a product of matrices on a horizontal line is re
     \tndeclare{b}{mps, green, left=none}
     \tndeclare{a'}{mps, gray, right=none}
     \tndeclare{b'}{mps, green, right=none}
-    \tndeclare{g}{matrix, yellow}
+    \tndeclare{g^{\mathsf T}}{matrix, yellow}
 \end{tntensors}
 
 \begin{definition}[Embedding replacing an occupied frame]
@@ -298,7 +298,7 @@ In the pictures of this section a product of matrices on a horizontal line is re
     with $a_\mu=\sum_\nu g_{\mu\nu}b_\nu$. If moreover $(b_\nu)$ is linearly
     independent, then $b'_\nu=\sum_\mu g_{\mu\nu}a'_\mu$ with the same $g$:
     \begin{tnmath}
-        \[ \tn{ a : right=\mu } = \tn{ b & g : right=\mu }\,, \qquad\qquad \tn{ b' : left=\nu } = \tn{ g : left=\nu & a' }\,. \]
+        \[ \tn{ a : right=\mu } = \tn{ b & g^{\mathsf T} : right=\mu }\,, \qquad\qquad \tn{ b' : left=\nu } = \tn{ g^{\mathsf T} : left=\nu & a' }\,. \]
     \end{tnmath}
     If $(a_\mu)$ is linearly independent, $a=gb$ and $b=g'a$, then
     $gg'=I$.
