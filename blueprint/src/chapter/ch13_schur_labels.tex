@@ -483,10 +483,10 @@ these formulas.
 \end{lemma}
 
 \begin{proof}\leanok
-    The lower bound is Stirling's inequality
-    $n!\ge\sqrt{2\pi n}(n/e)^n$. The upper bound follows because the Stirling
-    sequence $n!/(\sqrt{2n}(n/e)^n)$ decreases and equals $e/\sqrt2$ at
-    $n=1$. For the second statement use $\log(1+s/a)\le s/a$.
+    Compare $\log n!=\sum_{j=1}^n\log j$ with $\int_1^n\log x\,dx
+    =n\log n-n+1$: since $\log$ is increasing, the sum lies between
+    $n\log n-n$ and $n\log n-n+\log n+1$, and $\log n\le\log(n+2)$.
+    For the second statement use $\log(1+s/a)\le s/a$.
 \end{proof}
 
 \begin{lemma}[Entropy asymptotics of the dimension formula]
