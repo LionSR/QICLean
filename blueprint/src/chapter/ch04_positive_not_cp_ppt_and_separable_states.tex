@@ -467,6 +467,84 @@ the product positive operators, which is the form used below.
     is the joint output on the maximally entangled projector.
 \end{proof}
 
+\begin{lemma}[Two positive factors for a space of dimension two]
+    \label{lem:positive_factors_dimension_two}
+    \lean{Matrix.exists_posSemidef_pair_of_finrank_le_two}
+    \leanok
+    Let $V$ be a space of complex $n\times n$ matrices with $\dim V\le 2$.
+    There are positive semidefinite $\sigma_0,\sigma_1\in V$, depending only
+    on $V$, such that every positive semidefinite
+    $\rho\in\MN{m}\otimes V$ is
+    $\tau_0\otimes\sigma_0+\tau_1\otimes\sigma_1$ with positive semidefinite
+    $\tau_0,\tau_1$.
+\end{lemma}
+\begin{proof}\leanok
+    First describe the cone of the positive semidefinite matrices in $V$.
+    Suppose there is $G$ in it with $Z=\tr(Z)\,G$ for every $Z$ in the cone.
+    Then take $\sigma_0=G$ and $\sigma_1=0$. Otherwise there are $G\ge0$ in
+    $V$ of trace one and $Z_0\ge0$ in $V$ such that $X=Z_0-\tr(Z_0)G$ is
+    nonzero. The matrix $X$ is Hermitian and traceless, and $G,X$ is a basis
+    of $V$. As $X$ is not semidefinite, the real $x$ with $G+xX\ge0$ form a
+    bounded closed interval $[-a,b]$ containing $0$. The matrix $Z_0$ shows
+    that $b>0$. Put
+    \[
+        \sigma_0=G-aX,\qquad \sigma_1=G+bX.
+    \]
+    If $Z=rG+sX\ge0$, then $r=\tr Z\ge0$, $s$ is real, and
+    $-ar\le s\le br$: for $r>0$ divide by $r$, and for $r=0$ the matrix $Z$
+    has trace zero, so $s=0$. Hence
+    \[
+        Z=\frac{br-s}{a+b}\,\sigma_0+\frac{ar+s}{a+b}\,\sigma_1
+    \]
+    with nonnegative coefficients. In both cases there are linear
+    functionals $\varphi_0,\varphi_1$ with $\varphi_t(Z)\ge0$ and
+    $Z=\sum_t\varphi_t(Z)\sigma_t$ for all $Z\ge0$ in $V$.
+
+    Now let $\rho=\sum_{i,j}\ket{i}\bra{j}\otimes\rho_{ij}\ge0$ with
+    $\rho_{ij}\in V$, and let $(\tau_t)_{ij}=\varphi_t(\rho_{ij})$. For
+    $w\in\C^m$ the matrix $C_w=\sum_{i,j}\overline{w_i}w_j\rho_{ij}$ is
+    positive semidefinite and lies in $V$. So
+    $\langle w,\tau_tw\rangle=\varphi_t(C_w)\ge0$. Moreover, $\rho$ and
+    $\sum_t\tau_t\otimes\sigma_t$ have the same matrices $C_w$ for all $w$.
+    By polarization they are equal.
+\end{proof}
+
+\begin{theorem}[Operator-Schmidt rank two implies separability]
+    \label{thm:operator_schmidt_rank_two_separable}
+    \lean{Matrix.PosSemidef.exists_posSemidef_factors_of_operatorSchmidtRank_le_two,
+        Matrix.PosSemidef.isSeparable_of_operatorSchmidtRank_le_two}
+    \leanok
+    \uses{def:bipartite_operator_schmidt_rank,def:is_separable}
+    Let $\rho\ge0$ be a bipartite matrix with
+    $\rho=A_1\otimes B_1+A_2\otimes B_2$ for arbitrary matrices $A_t,B_t$.
+    Then $\rho=\tau_1\otimes\sigma_1+\tau_2\otimes\sigma_2$ with positive
+    semidefinite $\tau_t,\sigma_t$. In particular $\rho$ is separable. This is
+    \cite[Theorem~1]{DeLasCuevas2019Separability}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:positive_factors_dimension_two}
+    Apply Lemma~\ref{lem:positive_factors_dimension_two} to the span of the
+    blocks $\rho_{ij}$. Its dimension is the operator-Schmidt rank.
+\end{proof}
+
+\begin{corollary}[Maps with an image of dimension two]
+    \label{cor:rank_two_entanglement_breaking}
+    \lean{Matrix.isEntanglementBreaking_of_finrank_range_le_two}
+    \leanok
+    \uses{def:entanglement_breaking_map}
+    A completely positive map whose image has dimension at most two is
+    entanglement breaking. For channels this is a corollary in
+    \cite{DeLasCuevas2019Separability}.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:operator_schmidt_rank_two_separable,thm:entanglement_breaking_separable_choi,
+        thm:operator_schmidt_prescribed_factors}
+    The Choi matrix is positive semidefinite. Its blocks in the output factor
+    are multiples of the images of matrix units, so its operator-Schmidt rank
+    is at most the dimension of the image. By
+    Theorem~\ref{thm:operator_schmidt_rank_two_separable} it is separable.
+\end{proof}
+
 \begin{definition}[Phase Gram matrices and coordinate correction]
     \label{def:fourth_phase_gram}
     \lean{Matrix.fourthPhaseGram,Matrix.phaseDiagonalCorrection}
