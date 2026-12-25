@@ -599,6 +599,9 @@ public import QICLean.Analysis.TraceInequality.FalkBruch
 public import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
 public import QICLean.Analysis.TraceInequality.NormalizedTrace
 public import QICLean.Analysis.TraceInequality.PatchRegulator
+public import QICLean.Analysis.TraceInequality.PowersStormer
+public import QICLean.Analysis.TraceInequality.ProductFactorization
+public import QICLean.Analysis.TraceInequality.ProductPurity
 public import QICLean.Analysis.TraceInequality.RestoringCoefficientBound
 public import QICLean.Analysis.TraceInequality.RootFidelity
 public import QICLean.Analysis.TraceInequality.SICPOVMBound
@@ -608,6 +611,7 @@ public import QICLean.Analysis.TraceInequality.TraceHolder
 public import QICLean.Analysis.TraceInequality.TraceHolderSchatten
 public import QICLean.Analysis.TraceInequality.TraceMulBound
 public import QICLean.Analysis.TraceInequality.TracePurity
+public import QICLean.Analysis.TraceInequality.WeightedSesquilinear
 public import QICLean.Analysis.TraceInequality.WeightedTraceHolder
 public import QICLean.Analysis.TraceNorm.BlockDiagonal
 public import QICLean.Analysis.TraceNorm.ColumnSelection
@@ -617,6 +621,7 @@ public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
 public import QICLean.Analysis.TraceNorm.OffDiagonalHermitianDouble
 public import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
 public import QICLean.Analysis.TraceNorm.PowerBound
+public import QICLean.Analysis.TraceNorm.ProductCorrelation
 public import QICLean.Analysis.TraceNorm.ProjectiveTraceBound
 public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
 public import QICLean.Analysis.TraceNorm.RectangularTraceNorm
@@ -1815,6 +1820,7 @@ public import QICLean.ManyBody.Replica.Symbol.RegionPowerSymbol
 public import QICLean.ManyBody.Replica.Symbol.SkewSymbolBound
 public import QICLean.ManyBody.Sites.BinarySpinParity
 public import QICLean.ManyBody.Sites.Block
+public import QICLean.ManyBody.Sites.BlockState
 public import QICLean.ManyBody.Sites.CompressedSiteCoordinates
 public import QICLean.ManyBody.Sites.Config
 public import QICLean.ManyBody.Sites.ConfigurationMap
@@ -1831,6 +1837,7 @@ public import QICLean.ManyBody.Sites.Dyadic.DyadicOrigin
 public import QICLean.ManyBody.Sites.Dyadic.DyadicRefinement
 public import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 public import QICLean.ManyBody.Sites.Dyadic.MixedDyadicSquares
+public import QICLean.ManyBody.Sites.EndFactorization
 public import QICLean.ManyBody.Sites.GraphBall
 public import QICLean.ManyBody.Sites.GraphBoundary
 public import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
@@ -1863,6 +1870,7 @@ public import QICLean.ManyBody.Sites.Lattice.SupportCounting
 public import QICLean.ManyBody.Sites.Lattice.TorusBox
 public import QICLean.ManyBody.Sites.Lattice.TorusConnection
 public import QICLean.ManyBody.Sites.LocalNet
+public import QICLean.ManyBody.Sites.NearbyUnitary
 public import QICLean.ManyBody.Sites.OneMagnon
 public import QICLean.ManyBody.Sites.OperatorSchmidtRank
 public import QICLean.ManyBody.Sites.OrderedNorm
@@ -1882,6 +1890,7 @@ public import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
 public import QICLean.ManyBody.Sites.Product.ProductVector
 public import QICLean.ManyBody.Sites.Product.RetainedProduct
 public import QICLean.ManyBody.Sites.RegionExpectation
+public import QICLean.ManyBody.Sites.RegionIndependence
 public import QICLean.ManyBody.Sites.RegionMatrix
 public import QICLean.ManyBody.Sites.RegionState
 public import QICLean.ManyBody.Sites.RegionUnion
