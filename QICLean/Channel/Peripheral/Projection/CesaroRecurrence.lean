@@ -207,7 +207,7 @@ theorem tendsto_pow_apply_zero_of_norm_lt_one {f : Module.End ℂ V} {μ : ℂ}
 
 /-- **Decay of powers on a maximal generalized eigenspace of modulus `< 1`.** -/
 theorem tendsto_pow_apply_zero_of_mem_maxGenEigenspace_of_norm_lt_one
-    [FiniteDimensional ℂ V] {f : Module.End ℂ V} {μ : ℂ} (hμ : ‖μ‖ < 1) {x : V}
+    {f : Module.End ℂ V} {μ : ℂ} (hμ : ‖μ‖ < 1) {x : V}
     (hx : x ∈ f.maxGenEigenspace μ) :
     Tendsto (fun n : ℕ ↦ (f ^ n) x) atTop (𝓝 0) := by
   obtain ⟨l, hl⟩ := (f.mem_maxGenEigenspace μ x).mp hx

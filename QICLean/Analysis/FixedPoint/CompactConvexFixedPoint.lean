@@ -174,14 +174,14 @@ open scoped RealInnerProductSpace Topology
 namespace CompactConvex
 
 theorem exists_metricProjection
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {E : Type*} [NormedAddCommGroup E]
     (K : Set E) (hK_comp : IsCompact K) (hK_ne : K.Nonempty) (x : E) :
     ∃ p ∈ K, IsMinOn (fun z : E => ‖x - z‖ ^ 2) K p := by
   exact hK_comp.exists_isMinOn hK_ne (by fun_prop)
 
 /-- A nearest point in a nonempty compact set, chosen by minimizing squared distance. -/
 noncomputable def metricProjection
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {E : Type*} [NormedAddCommGroup E]
     (K : Set E) (hK_comp : IsCompact K) (hK_ne : K.Nonempty) (x : E) : E :=
   Classical.choose (exists_metricProjection K hK_comp hK_ne x)
 

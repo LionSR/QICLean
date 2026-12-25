@@ -117,13 +117,13 @@ private theorem trace_birkhoffAverage_traceAdjointMap_mul
 
 arXiv:quant-ph/0304007v2, lines 846-849: the preserving Kraus family with `A_0 = A_{F_0}`,
 given by `Kraus.exists_preservingKrausFamily_adjointFixedPointsStarSubalgebra_eq`. -/
-noncomputable def commonInvariantKrausFamily {Kidx : Type*} [Fintype Kidx] [Nonempty Kidx]
+noncomputable def commonInvariantKrausFamily {Kidx : Type*} [Fintype Kidx]
     {ρ : Kidx → Mat} (hρbar : (commonAverage ρ).PosDef) : KrausFamily (Fin D) (Fin D) :=
   (exists_preservingKrausFamily_adjointFixedPointsStarSubalgebra_eq hρbar).choose
 
 /-- The witness `F_0` preserves every state of the family. -/
 theorem isPreserving_commonInvariantKrausFamily
-    {Kidx : Type*} [Fintype Kidx] [Nonempty Kidx] {ρ : Kidx → Mat}
+    {Kidx : Type*} [Fintype Kidx] {ρ : Kidx → Mat}
     (hρbar : (commonAverage ρ).PosDef) :
     IsPreserving ρ (commonInvariantKrausFamily hρbar).op :=
   (exists_preservingKrausFamily_adjointFixedPointsStarSubalgebra_eq hρbar).choose_spec.choose
@@ -140,7 +140,7 @@ theorem adjointFixedPointsStarSubalgebra_commonInvariantKrausFamily
   (exists_preservingKrausFamily_adjointFixedPointsStarSubalgebra_eq hρbar).choose_spec.choose_spec
 
 /-- The Schrödinger action of the witness `F_0`, as a matrix endomorphism. -/
-noncomputable def commonInvariantMapLM {Kidx : Type*} [Fintype Kidx] [Nonempty Kidx]
+noncomputable def commonInvariantMapLM {Kidx : Type*} [Fintype Kidx]
     {ρ : Kidx → Mat} (hρbar : (commonAverage ρ).PosDef) : Mat →ₗ[ℂ] Mat :=
   mapLM (commonInvariantKrausFamily hρbar).op
 

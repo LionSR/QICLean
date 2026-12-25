@@ -86,7 +86,7 @@ private lemma norm_eq_one_of_prod_norm_eq_one
 /-- For a positive trace-preserving map with `‖det T‖ = 1`, every eigenvalue
 has modulus exactly `1`. This is the phase-spectrum step in Wolf's determinant
 extremality proof. -/
-theorem channel_all_eigenvalues_norm_one_of_positive_tracePreserving [NeZero d]
+theorem channel_all_eigenvalues_norm_one_of_positive_tracePreserving
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T)
     (hdet : ‖channelDet T‖ = 1) :
     ∀ μ : ℂ, Module.End.HasEigenvalue T μ → ‖μ‖ = 1 := by
