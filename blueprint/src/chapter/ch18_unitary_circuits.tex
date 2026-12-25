@@ -18,6 +18,7 @@ elsewhere.
 \begin{tntensors}
     \tndeclare[circuit]{U}{op, blue}
     \tndeclare[circuit]{W}{op, blue, wide=2, label=none}
+    \tndeclare[circuit]{G,G^\dagger}{op, blue, wide=2}
     \tndeclare[circuit]{U_1,U_2,U_A,U_B,U_A^\dagger,U_B^\dagger,U^\dagger}{op, blue}
     \tndeclare[circuit]{V}{op, orange}
     \tndeclare[circuit]{v,w,v^\dagger,w^\dagger,u,vwv^\dagger w^\dagger,J,Z}{op, yellow}
@@ -199,10 +200,11 @@ elsewhere.
     cone of $R$ through the circuit; when every cell has positive cost and the depth is
     at most $T$, on the $T$-fold neighbourhood $\mathcal N^T(R)$
     \cite[Theorem~1]{Malz2024Preparation}.
-    For two layers of gates on neighbouring pairs,
+    For two layers of gates on neighbouring pairs, every gate outside the light cone cancels
+    against its adjoint:
     \begin{tnmath}
-        \[ U^\dagger AU = \circuit[upward]{ & W & & W & & W & \\ W & & W & & W & & \\ & & & A & & & \\ W & & W & & W & & \\ & W & & W & & W & }
-            = \circuit[upward]{ & W & & W & & & \\ & & W & & & & \\ & & & A & & & \\ & & W & & & & \\ & W & & W & & & }\,. \]
+        \[ U^\dagger AU = \circuit[upward]{ & G^\dagger & & G^\dagger & & G^\dagger & \\ G^\dagger & & G^\dagger & & G^\dagger & & \\ & & & A & & & \\ G & & G & & G & & \\ & G & & G & & G & }
+            = \circuit[upward]{ & G^\dagger & & G^\dagger & & & \\ & & G^\dagger & & & & \\ & & & A & & & \\ & & G & & & & \\ & G & & G & & & }\,. \]
     \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
@@ -755,7 +757,7 @@ of two sites is the operator of the transposition of the sites.
     initial state, an operator $U$ cleanly implements $Z$ when $UJ=JZ$: it acts as $Z$ on
     every logical input, including inputs entangled with a reference, and returns the
     workspace to its initial state.
-    With the workspace on the lower wire,
+    With the workspace on the lower wire and its initial state $\ket0$,
     \begin{tnmath}
         \[ \circuit{ & & U : tall=2 & \\ & |0\rangle & & } = \circuit{ & Z & & \\ & & |0\rangle & }\,. \]
     \end{tnmath}
