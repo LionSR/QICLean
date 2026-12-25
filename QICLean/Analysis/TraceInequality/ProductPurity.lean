@@ -20,10 +20,10 @@ import QICLean.Analysis.TraceNorm.TraceDistance
 # Isometries whose output is nearly a product state
 
 Let `S` be an isometry from `b` to `k ⊗ b`, and suppose that `S ρ_b Sᴴ` is close to a product state
-`μ ⊗ σ_b` with `‖σ_b‖ ≤ p`, where `p` is the expectation of `ρ_b` in a unit vector. The norm of `S ρ_b Sᴴ` is
-at least `p`, so `‖μ‖ p` is nearly at least `p`, and `μ` is nearly pure. The output is close to a product when `S`
-factors as `X Y` through a third system `c`, where `X` does not act on `b` and `Y` maps the state of
-`c ⊗ b` close to a product.
+`μ ⊗ σ_b` with `‖σ_b‖ ≤ p`, where `p` is the expectation of `ρ_b` in a unit vector. The norm of
+`S ρ_b Sᴴ` is at least `p`, so `‖μ‖ p` is nearly at least `p`, and `μ` is nearly pure. The output
+is close to a product when `S` factors as `X Y` through a third system `c`, where `X` does not act
+on `b` and `Y` maps the state of `c ⊗ b` close to a product.
 
 ## Main results
 
@@ -183,8 +183,8 @@ theorem norm_trace_mul_isometry_conj_sub_le_of_product_output {S : Matrix (k × 
 
 /-- **An isometry with nearly product output has a nearly pure output factor.** Let `S` be an
 isometry from `b` to `k ⊗ b`, let `ρ_b` have the expectation `p > 0` in some unit vector, and let
-`σ_b` be a state of norm at most `p`. If `S ρ_b Sᴴ` is within `δ` of `μ ⊗ σ_b`, then it has overlap at least
-`1 - δ (1 + 1 / p)` with a pure state of `k`. -/
+`σ_b` be a state of norm at most `p`. If `S ρ_b Sᴴ` is within `δ` of `μ ⊗ σ_b`, then it has overlap
+at least `1 - δ (1 + 1 / p)` with a pure state of `k`. -/
 theorem exists_unit_vector_le_re_trace_of_isometry_conj {S : Matrix (k × b) b ℂ}
     (hS : Sᴴ * S = 1) {ρb σb : Matrix b b ℂ} {μ : Matrix k k ℂ} (hμ0 : μ.PosSemidef)
     (hσb1 : σb.trace = 1) {p δ : ℝ} (hp : 0 < p) (hδ : 0 ≤ δ) (hσp : ‖σb‖ ≤ p)
@@ -209,7 +209,8 @@ theorem exists_unit_vector_le_re_trace_of_isometry_conj {S : Matrix (k × b) b �
     set Z := S * vecMulVec v (star v) * Sᴴ with hZ
     have hZ0 : Z.PosSemidef := (posSemidef_vecMulVec_self_star v).mul_mul_conjTranspose_same S
     have hS1 : ‖S‖ ≤ 1 := IsIsometry.l2_opNorm_le_one hS
-    have hSv : ‖S * vecMulVec v (star v)‖ ≤ 1 := l2_opNorm_mul_le_one S _ hS1 (norm_vecMulVec_self_star_le_one hv)
+    have hSv : ‖S * vecMulVec v (star v)‖ ≤ 1 :=
+      l2_opNorm_mul_le_one S _ hS1 (norm_vecMulVec_self_star_le_one hv)
     have hS2 : ‖Sᴴ‖ ≤ 1 := by rwa [l2_opNorm_conjTranspose]
     have hZn : ‖Z‖ ≤ 1 := by
       rw [hZ]

@@ -17,11 +17,11 @@ import QICLean.ManyBody.Sites.NearbyUnitary
 /-!
 # Two regions of a many-body system with small correlations
 
-Two unit vectors that have the same state on a region `P`, and nearly the same expectations of every
-product `A B` of an operator of `P` and an operator of a disjoint region `Q`, have nearly the same
-expectations of every operator of `P ∪ Q`, provided that the state on `P` is carried by a subspace of
-small dimension `D` up to a small weight. The number `D` enters through `D²` times the error on
-products. The projection onto this subspace is applied on one region only, so nothing is
+Two unit vectors that have the same state on a region `P`, and nearly the same expectations of
+every product `A B` of an operator of `P` and an operator of a disjoint region `Q`, have nearly the
+same expectations of every operator of `P ∪ Q`, provided that the state on `P` is carried by a
+subspace of small dimension `D` up to a small weight. The number `D` enters through `D²` times the
+error on products. The projection onto this subspace is applied on one region only, so nothing is
 assumed of the rank of the state on `Q`.
 
 By Uhlmann's theorem a unitary supported outside `P ∪ Q` then maps one vector close to the other.
@@ -144,9 +144,9 @@ theorem norm_inner_sub_inner_conj_projection_le {ψ : EuclideanSpace ℂ (Config
 /-- **Expectations agree on two regions when they agree on product operators and one region has a
 small rank.** Let `ψ` and `φ` be unit vectors with the same state on `P`, and let `P₀` be a
 projection of rank `D` on `P` outside which this state has weight at most `τ`. If the expectations
-in `ψ` and in `φ` of `A B` differ by at most `ε ‖A‖ ‖B‖` for `A` supported on `P` and `B` supported on
-`Q`, then those of an operator `Z` supported on `P ∪ Q` differ by at most
-`(D² ε + 4 √τ) ‖Z‖`. -/
+in `ψ` and in `φ` of `A B` differ by at most `ε ‖A‖ ‖B‖` for `A` supported on `P` and `B` supported
+on `Q`, then those of an operator `Z` supported on `P ∪ Q` differ by at most `(D² ε + 4 √τ) ‖Z‖`.
+-/
 theorem norm_inner_sub_inner_le_of_product {ψ φ : EuclideanSpace ℂ (Config X)} (h : Disjoint P Q)
     (hψ : ‖ψ‖ = 1) (hφ : ‖φ‖ = 1) (hP : regionState ψ P = regionState φ P) {ε τ : ℝ} (hε : 0 ≤ ε)
     (hprod : ∀ A ∈ supportedOperators X P, ∀ B ∈ supportedOperators X Q,
@@ -201,9 +201,9 @@ theorem norm_inner_sub_inner_le_of_product {ψ φ : EuclideanSpace ℂ (Config X
 
 /-- **Vectors that agree on product operators of two regions are related by a unitary outside the
 regions.** Let `ψ` and `φ` be unit vectors with the same state on `P`, and let `P₀` be a projection
-of rank `D` on `P` outside which this state has weight at most `τ`. If the expectations in `ψ` and in
-`φ` of `A B` differ by at most `ε ‖A‖ ‖B‖` for `A` supported on `P` and `B` supported on `Q`, then a
-unitary `U` supported outside `P ∪ Q` satisfies `‖U ψ - φ‖² ≤ D² ε + 4 √τ`. -/
+of rank `D` on `P` outside which this state has weight at most `τ`. If the expectations in `ψ` and
+in `φ` of `A B` differ by at most `ε ‖A‖ ‖B‖` for `A` supported on `P` and `B` supported on `Q`,
+then a unitary `U` supported outside `P ∪ Q` satisfies `‖U ψ - φ‖² ≤ D² ε + 4 √τ`. -/
 theorem exists_supported_unitary_norm_sub_sq_le_of_product {ψ φ : EuclideanSpace ℂ (Config X)}
     (h : Disjoint P Q) (hψ : ‖ψ‖ = 1) (hφ : ‖φ‖ = 1) (hP : regionState ψ P = regionState φ P)
     {ε τ : ℝ} (hε : 0 ≤ ε)

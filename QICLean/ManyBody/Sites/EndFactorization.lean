@@ -20,11 +20,11 @@ import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 # Factorization of an operator supported near two far regions
 
 Let `a`, `b` and `c` be three disjoint regions of a many-body system in a state with small
-correlations. Suppose that on this state a unitary `W` of `a ∪ b` acts as a product `X Y`, where `X`
-is supported on `a ∪ c` and `Y` on `c ∪ b`. The region `c` is then only an intermediary: `W` acts on
-the state as a product `A B` of an operator of `a` and an operator of `b`. In the application `a`
-and `b` surround the two ends of an arc of a ring, `c` lies in the middle of the arc, and `W`
-implements a symmetry on the arc.
+correlations. Suppose that on this state a unitary `W` of `a ∪ b` acts as a product `X Y`, where
+`X` is supported on `a ∪ c` and `Y` on `c ∪ b`. The region `c` is then only an intermediary: `W`
+acts on the state as a product `A B` of an operator of `a` and an operator of `b`. In the
+application `a` and `b` surround the two ends of an arc of a ring, `c` lies in the middle of the
+arc, and `W` implements a symmetry on the arc.
 
 The states on the regions enter only through their dimension and through the norm of the state on
 `b`, and the error is the square root of the correlations times the square of the dimension.
@@ -256,12 +256,12 @@ private theorem traceNorm_tripleState_sub_le (hab : Disjoint a b) (hc : Disjoint
     exact traceNorm_pairState_sub_le hab hη h₁
 
 /-- **An operator on two far regions that factors through a third one is a product on the state.**
-Let `a`, `b` and `c` be disjoint regions with at most `D` configurations each, and let `ψ` and `φ` be
-unit vectors with correlations at most `η` between them. Let `W` be a unitary supported on `a ∪ b`,
-and let `X` and `Y` be contractions supported on `a ∪ c` and on `c ∪ b` such that `W ψ` is within
-`ε` of `X Y ψ` and `Y ψ` is within `ε` of `φ`. If the state of `φ` on `b` has at most the norm of the
-state `ρ_b` of `ψ`, then there are contractions `A` supported on `a` and `B` supported on `b` with
-`‖W ψ - A B ψ‖² ≤ (8 ε + 20 D² √η) (1 + 1 / ‖ρ_b‖)`. -/
+Let `a`, `b` and `c` be disjoint regions with at most `D` configurations each, and let `ψ` and `φ`
+be unit vectors with correlations at most `η` between them. Let `W` be a unitary supported on
+`a ∪ b`, and let `X` and `Y` be contractions supported on `a ∪ c` and on `c ∪ b` such that `W ψ` is
+within `ε` of `X Y ψ` and `Y ψ` is within `ε` of `φ`. If the state of `φ` on `b` has at most the
+norm of the state `ρ_b` of `ψ`, then there are contractions `A` supported on `a` and `B` supported
+on `b` with `‖W ψ - A B ψ‖² ≤ (8 ε + 20 D² √η) (1 + 1 / ‖ρ_b‖)`. -/
 theorem exists_contractions_norm_sub_sq_le (hab : Disjoint a b) (hac : Disjoint a c)
     (hcb : Disjoint c b) {W K L : Matrix (Config X) (Config X) ℂ}
     (hW : W ∈ supportedOperators X (a ∪ b)) (hWu : Wᴴ * W = 1)

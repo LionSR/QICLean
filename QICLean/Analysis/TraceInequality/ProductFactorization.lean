@@ -15,15 +15,15 @@ import QICLean.Analysis.Norm.RootChannel
 # A unitary that factors through a third system is nearly a product
 
 Let `W` be a unitary of `a ⊗ b` that agrees, on a product state `ρ_a ⊗ ρ_b ⊗ ρ_c`, with a product
-`X Y` of an operator `X` of `a ⊗ c` and an operator `Y` of `c ⊗ b`. If `Y` maps `ρ_c ⊗ ρ_b` close to a
-product state whose factor on `b` has norm at most that of `ρ_b`, then `W` is close to a
+`X Y` of an operator `X` of `a ⊗ c` and an operator `Y` of `c ⊗ b`. If `Y` maps `ρ_c ⊗ ρ_b` close
+to a product state whose factor on `b` has norm at most that of `ρ_b`, then `W` is close to a
 product `A ⊗ B` of operators of `a` and of `b` on `ρ_a ⊗ ρ_b`.
 
 The proof purifies `ρ_a` by a second copy of `a`. The operator `W` maps this purification and `ρ_b`
-to a state of `(a ⊗ a) ⊗ b` that is nearly a product, since `Y` does so first and `X` does not act on
-`b`. The factor on `a ⊗ a` is nearly pure (`QICLean.Analysis.TraceInequality.ProductPurity`), so the
-matrix of `W √(ρ_a ⊗ ρ_b)` read from `b ⊗ b` to `a ⊗ a` has rank nearly one. The operators `A` and `B`
-are the parts of `W` along the two vectors of this rank-one matrix.
+to a state of `(a ⊗ a) ⊗ b` that is nearly a product, since `Y` does so first and `X` does not act
+on `b`. The factor on `a ⊗ a` is nearly pure (`QICLean.Analysis.TraceInequality.ProductPurity`), so
+the matrix of `W √(ρ_a ⊗ ρ_b)` read from `b ⊗ b` to `a ⊗ a` has rank nearly one. The operators `A`
+and `B` are the parts of `W` along the two vectors of this rank-one matrix.
 
 ## Main definitions
 
@@ -378,8 +378,8 @@ private theorem reshape_factorizationDefect_mul (W : Matrix (a × b) (a × b) �
 of `a ⊗ b`, let `X` and `Y` be contractions of `a ⊗ c` and `c ⊗ b`, and let `ρ_a`, `ρ_b`, `ρ_c` be
 states such that `W` and `X Y` are within `ε` of one another on `ρ_a ⊗ ρ_b ⊗ ρ_c`. Suppose that
 `Y (ρ_c ⊗ ρ_b) Yᴴ` is within `ε'` of a product `σ_c ⊗ σ_b`, where `ρ_b` has the expectation `p > 0`
-in a unit vector and `σ_b` is a state of norm at most `p`. Then there are contractions `A` of `a` and `B` of `b`
-with `‖(W - A ⊗ B) √(ρ_a ⊗ ρ_b)‖₂² ≤ 2 (2 ε + ε') (1 + 1 / p)`. -/
+in a unit vector and `σ_b` is a state of norm at most `p`. Then there are contractions `A` of `a`
+and `B` of `b` with `‖(W - A ⊗ B) √(ρ_a ⊗ ρ_b)‖₂² ≤ 2 (2 ε + ε') (1 + 1 / p)`. -/
 theorem exists_contractions_re_trace_sub_kronecker_le {W : Matrix (a × b) (a × b) ℂ}
     (hW : Wᴴ * W = 1) {X : Matrix (a × c) (a × c) ℂ} (hX : ‖X‖ ≤ 1)
     {Y : Matrix (c × b) (c × b) ℂ} (hY : ‖Y‖ ≤ 1)

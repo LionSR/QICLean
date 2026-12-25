@@ -1,0 +1,258 @@
+\chapter{Regions with small correlations}
+\label{ch:region_correlations}
+
+In a ground state with exponentially decaying correlations two far regions are independent up to a
+small error, as long as one tests with products of local operators. This chapter turns such bounds
+into statements about all operators of the two regions, and into statements about operators that
+act near two far regions. The dimension of a region enters as a power multiplying the
+correlations, so the bounds are useful for regions that are small compared with their distance.
+
+They are applied to a ring of sites on which a symmetry acts sitewise. The symmetry restricted to an
+arc acts on the ground state as an operator $W$ supported near the two ends of the arc, and $W$ is a
+product of an operator at one end and an operator at the other. Schuch, P\'erez-Garc\'ia and
+Cirac~\cite{Schuch2011Phases} read the phase of a symmetric matrix product
+state off such operators.
+
+Here $\lVert\cdot\rVert$ is the operator norm of a matrix, $\lVert\cdot\rVert_{\tr}$ its trace norm,
+and a contraction is a matrix with $\lVert X\rVert\le1$.
+
+\section{Close expectations and nearby unitaries}
+\label{sec:region_correlations_unitary}
+
+\begin{lemma}[A dual form of the Powers--St{\o}rmer inequality]
+    \label{lem:powers_stormer_dual}
+    \lean{Matrix.PosSemidef.exists_trace_sub_sq_le}
+    \leanok
+    Let $A$ and $B$ be positive semidefinite matrices of the same size. There is a contraction $Z$
+    with
+    \[
+        \tr\bigl((A-B)^2\bigr)\le\operatorname{Re}\tr\bigl(Z(A^2-B^2)\bigr).
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    This is the argument of Powers and St{\o}rmer~\cite{PowersStormer1970}. Let $Z$ be the sign of
+    $A-B$ and write $A-B=S_1-S_2$ with $S_1$, $S_2$ its positive and negative parts. Since $Z$
+    commutes with $A-B$, the right-hand side is $\tr\bigl((S_1+S_2)(A+B)\bigr)$, and
+    $(S_1+S_2)\pm(A-B)$ and $(A+B)\pm(A-B)$ are positive semidefinite.
+\end{proof}
+
+\begin{theorem}[Uhlmann's theorem for expectations]
+    \label{thm:uhlmann_expectations}
+    \lean{Matrix.exists_mem_unitaryGroup_trace_mul_sub_le, Matrix.traceNorm_sqrt_mul_sqrt_eq}
+    \leanok
+    \uses{lem:powers_stormer_dual, thm:trace_norm_variational}
+    Let $M$ and $N$ be matrices of the same size, and suppose that
+    $\lvert\tr(ZMM^\dagger)-\tr(ZNN^\dagger)\rvert\le\varepsilon$ for every contraction $Z$. Then
+    there is a unitary $V$ with
+    \[
+        \operatorname{Re}\tr\bigl((MV-N)^\dagger(MV-N)\bigr)\le\varepsilon.
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:powers_stormer_dual, thm:trace_norm_variational}
+    Choose the unitary $V$ with
+    $\tr(V^\dagger M^\dagger N)=\lVert M^\dagger N\rVert_{\tr}
+    =\lVert\sqrt{MM^\dagger}\sqrt{NN^\dagger}\rVert_{\tr}
+    \ge\operatorname{Re}\tr(\sqrt{MM^\dagger}\sqrt{NN^\dagger})$. The left-hand side is then at most
+    the trace of $(\sqrt{MM^\dagger}-\sqrt{NN^\dagger})^2$, and Lemma~\ref{lem:powers_stormer_dual}
+    applies.
+\end{proof}
+
+\begin{theorem}[A unitary outside a region]
+    \label{thm:nearby_unitary_outside_region}
+    \lean{ManyBody.exists_supported_unitary_norm_sub_sq_le,
+        ManyBody.reindex_one_kronecker_mem_supportedOperators}
+    \leanok
+    \uses{thm:uhlmann_expectations, def:sites_supported}
+    Let $\psi$ and $\varphi$ be vectors of a many-body system and let $D$ be a region. If
+    $\lvert\langle\psi,Z\psi\rangle-\langle\varphi,Z\varphi\rangle\rvert\le\varepsilon$ for every
+    contraction $Z$ supported on $D$, then there is a unitary $U$ supported on the complement of $D$
+    with $\lVert U\psi-\varphi\rVert^2\le\varepsilon$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:uhlmann_expectations}
+    Read $\psi$ and $\varphi$ as matrices $M$ and $N$ from the configurations outside $D$ to those of
+    $D$ and apply Theorem~\ref{thm:uhlmann_expectations}. Multiplication by $V$ on the right is the
+    action of a unitary supported outside $D$.
+\end{proof}
+
+\section{From product operators to all operators}
+\label{sec:region_correlations_products}
+
+\begin{lemma}[Extension from product operators]
+    \label{lem:product_functional_extension}
+    \lean{Matrix.norm_map_conj_isometry_le, Matrix.norm_map_conj_projection_le}
+    \leanok
+    Let $F$ be a linear functional on the operators of $p\otimes q$ with
+    $\lvert F(X\otimes Y)\rvert\le\varepsilon\lVert X\rVert\lVert Y\rVert$ for all $X$ and $Y$. If $P$
+    is a projection of rank $D$ on $p$, then for every operator $Z$ of $p\otimes q$
+    \[
+        \bigl\lvert F\bigl((P\otimes\Id)Z(P\otimes\Id)\bigr)\bigr\rvert
+        \le D^2\varepsilon\lVert Z\rVert.
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Let $w_1,\dots,w_D$ be an orthonormal basis of the range of $P$. Then
+    $(P\otimes\Id)Z(P\otimes\Id)=\sum_{i,j}\lvert w_i\rangle\langle w_j\rvert\otimes Z_{ij}$ with
+    $\lVert Z_{ij}\rVert\le\lVert Z\rVert$, a sum of $D^2$ products.
+\end{proof}
+
+\begin{theorem}[Trace norm from products]
+    \label{thm:trace_norm_product_correlation}
+    \lean{Matrix.traceNorm_le_of_forall_kronecker}
+    \leanok
+    \uses{lem:product_functional_extension, def:trace_norm}
+    If $\lvert\tr(A(X\otimes Y))\rvert\le\varepsilon\lVert X\rVert\lVert Y\rVert$ for all operators
+    $X$ of $p$ and $Y$ of $q$, then $\lVert A\rVert_{\tr}\le(\dim p)^2\varepsilon$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:product_functional_extension, thm:trace_norm_variational}
+    Apply Lemma~\ref{lem:product_functional_extension} with $P=\Id$ to the unitary at which the
+    trace norm is attained.
+\end{proof}
+
+\begin{theorem}[Two vectors that agree on products]
+    \label{thm:regions_agree_on_products}
+    \lean{ManyBody.norm_inner_sub_inner_le_of_product, ManyBody.placePair,
+        ManyBody.norm_inner_sub_inner_conj_projection_le}
+    \leanok
+    \uses{lem:product_functional_extension, def:sites-regional-state, lem:sites-regional-union}
+    Let $P$ and $Q$ be disjoint regions, and let $\psi$ and $\varphi$ be unit vectors with the same
+    state $\rho_P$ on $P$. Let $\varepsilon\ge0$ be such that
+    \[
+        \lvert\langle\psi,AB\psi\rangle-\langle\varphi,AB\varphi\rangle\rvert
+        \le\varepsilon\lVert A\rVert\lVert B\rVert
+    \]
+    for $A$ supported on $P$ and $B$ supported on $Q$. Let $P_0$ be a projection of rank $D$ on $P$
+    with $\tr((\Id-P_0)\rho_P)\le\tau$. Then for every $Z$ supported on $P\cup Q$
+    \[
+        \lvert\langle\psi,Z\psi\rangle-\langle\varphi,Z\varphi\rangle\rvert
+        \le\bigl(D^2\varepsilon+4\sqrt\tau\bigr)\lVert Z\rVert.
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:product_functional_extension, lem:sites-regional-expectations}
+    The projection $P_0$ moves each of $\psi$ and $\varphi$ by at most $\sqrt\tau$, so replacing $Z$ by
+    $P_0ZP_0$ changes each expectation by at most $2\sqrt\tau\lVert Z\rVert$. The rest is
+    Lemma~\ref{lem:product_functional_extension} for the difference of the two expectations.
+\end{proof}
+
+\begin{corollary}[A unitary outside two regions]
+    \label{cor:unitary_outside_two_regions}
+    \lean{ManyBody.exists_supported_unitary_norm_sub_sq_le_of_product}
+    \leanok
+    \uses{thm:regions_agree_on_products, thm:nearby_unitary_outside_region}
+    Under the hypotheses of Theorem~\ref{thm:regions_agree_on_products} there is a unitary $U$
+    supported outside $P\cup Q$ with $\lVert U\psi-\varphi\rVert^2\le D^2\varepsilon+4\sqrt\tau$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:regions_agree_on_products, thm:nearby_unitary_outside_region}
+    Combine the two theorems.
+\end{proof}
+
+\section{Operators near two far regions}
+\label{sec:region_correlations_factorization}
+
+\begin{lemma}[Isometries with nearly product output]
+    \label{lem:isometry_product_output}
+    \lean{Matrix.norm_trace_mul_isometry_conj_sub_le_of_product_output,
+        Matrix.exists_unit_vector_le_re_trace_of_isometry_conj,
+        Matrix.PosSemidef.exists_star_dotProduct_mulVec_eq_norm}
+    \leanok
+    Let $S$ be an isometry from $b$ to $k\otimes b$, let $\rho_b$ be a matrix with
+    $\langle v,\rho_bv\rangle=p>0$ for a unit vector $v$, and let $\sigma_b$ be a state with
+    $\lVert\sigma_b\rVert\le p$. Suppose that
+    $\lvert\tr(ZS\rho_bS^\dagger)-\tr(Z(\mu\otimes\sigma_b))\rvert\le\delta\lVert Z\rVert$ for all
+    $Z$, where $\mu$ is positive semidefinite. Then there is a unit vector $\alpha$ of $k$ with
+    \[
+        \operatorname{Re}\tr\bigl((\lvert\alpha\rangle\langle\alpha\rvert\otimes\Id)
+        S\rho_bS^\dagger\bigr)\ge1-\delta\Bigl(1+\frac1p\Bigr).
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    Test with $Z=S\lvert v\rangle\langle v\rvert S^\dagger$. Its pairing with $S\rho_bS^\dagger$ is
+    $p$, and its pairing with $\mu\otimes\sigma_b$ is at most $\lVert\mu\rVert p$. Hence
+    $\lVert\mu\rVert\ge1-\delta/p$. Let $\alpha$ be a unit vector with
+    $\langle\alpha,\mu\alpha\rangle=\lVert\mu\rVert$, and test with
+    $Z=\lvert\alpha\rangle\langle\alpha\rvert\otimes\Id$.
+\end{proof}
+
+\begin{theorem}[A unitary that factors through a third system]
+    \label{thm:unitary_through_third_system}
+    \lean{Matrix.exists_contractions_re_trace_sub_kronecker_le, Matrix.factorizationDefect}
+    \leanok
+    \uses{lem:isometry_product_output}
+    Let $W$ be an isometry of $a\otimes b$, and let $X$ and $Y$ be contractions of $a\otimes c$ and of
+    $c\otimes b$. Let $\rho_a$, $\rho_b$, $\rho_c$ and $\sigma_b$ be states, let $\sigma_c$ be positive
+    semidefinite, and suppose that $\langle v,\rho_bv\rangle=p>0$ for a unit vector $v$ and
+    $\lVert\sigma_b\rVert\le p$. Suppose that
+    \begin{align*}
+        \tr\bigl((\rho_a\otimes\rho_b\otimes\rho_c)(W-XY)^\dagger(W-XY)\bigr) & \le\varepsilon^2, \\
+        \bigl\lvert\tr\bigl((\rho_c\otimes\rho_b)Y^\dagger ZY\bigr)
+        -\tr\bigl((\sigma_c\otimes\sigma_b)Z\bigr)\bigr\rvert
+        & \le\varepsilon'\lVert Z\rVert\quad\text{for all }Z.
+    \end{align*}
+    Then there are contractions $A$ of $a$ and $B$ of $b$ with
+    \[
+        \operatorname{Re}\tr\bigl((\rho_a\otimes\rho_b)(W-A\otimes B)^\dagger(W-A\otimes B)\bigr)
+        \le2(2\varepsilon+\varepsilon')\Bigl(1+\frac1p\Bigr).
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:isometry_product_output, thm:state_weighted_cauchy_schwarz}
+    Purify $\rho_a$ by a second copy $a'$ of $a$, and let $S$ be the isometry from $b$ to
+    $(a\otimes a')\otimes b$ that adjoins this purification and applies $W$. In the state
+    $\rho_c\otimes\rho_b$ the operator $S$ is within $\varepsilon$ of the same operator with $XY$ in
+    place of $W$. Here $Y$ produces a state close to $\sigma_c\otimes\sigma_b$, and $X$ does not act on
+    $b$, so $S\rho_bS^\dagger$ is within $2\varepsilon+\varepsilon'$ of a product
+    $\mu\otimes\sigma_b$. By Lemma~\ref{lem:isometry_product_output} it has a large overlap with a
+    unit vector $\alpha$ of $a\otimes a'$. Read $W(\sqrt{\rho_a}\otimes\sqrt{\rho_b})$ as a
+    matrix from the indices of $b$ to those of $a$. The overlap says that it is close in
+    Hilbert--Schmidt norm to $\lvert\alpha\rangle\langle\beta\rvert$, where
+    $\langle\beta\rvert$ is $\langle\alpha\rvert$ applied to it, and
+    $\lVert\beta\rVert\le1$. The matrix $B$ is $\langle\alpha\rvert S$, and $A$ is obtained in the
+    same way from the direction of $\beta$. Both are contractions as compressions of $W$.
+\end{proof}
+
+\begin{definition}[Small correlations]
+    \label{def:has_correlations_le}
+    \lean{ManyBody.HasCorrelationsLE}
+    \leanok
+    \uses{def:sites_supported}
+    A vector $\psi$ has correlations at most $\eta$ between the regions $P$ and $Q$ if
+    \[
+        \lvert\langle\psi,AB\psi\rangle-\langle\psi,A\psi\rangle\langle\psi,B\psi\rangle\rvert
+        \le\eta\lVert A\rVert\lVert B\rVert
+    \]
+    for all $A$ supported on $P$ and $B$ supported on $Q$.
+\end{definition}
+
+\begin{theorem}[Operators near two far regions are products]
+    \label{thm:far_regions_factorization}
+    \lean{ManyBody.exists_contractions_norm_sub_sq_le}
+    \leanok
+    \uses{def:has_correlations_le, def:sites-regional-state}
+    Let $a$, $b$ and $c$ be disjoint regions with at most $D$ configurations each. Let $\psi$ and
+    $\varphi$ be unit vectors such that $\psi$ has correlations at most $\eta\le1$ between $a$ and
+    $b$, between $a\cup b$ and $c$, and between $c$ and $b$, and $\varphi$ has correlations at most
+    $\eta$ between $c$ and $b$. Suppose that the state of $\varphi$ on $b$ has at most the norm of the
+    state $\rho_b$ of $\psi$ on $b$. Let $W$ be a unitary supported on $a\cup b$, and let $X$ and $Y$
+    be contractions supported on $a\cup c$ and on $c\cup b$ with
+    $\lVert W\psi-XY\psi\rVert\le\varepsilon$ and $\lVert Y\psi-\varphi\rVert\le\varepsilon$. Then
+    there are contractions $A$ supported on $a$ and $B$ supported on $b$ with
+    \[
+        \lVert W\psi-AB\psi\rVert^2
+        \le\bigl(8\varepsilon+20D^2\sqrt\eta\bigr)\Bigl(1+\frac1{\lVert\rho_b\rVert}\Bigr).
+    \]
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:unitary_through_third_system, thm:trace_norm_product_correlation,
+        lem:sites-regional-union}
+    By Theorem~\ref{thm:trace_norm_product_correlation} the state of $\psi$ on $a\cup b\cup c$ is
+    within $2D^4\eta$ of $\rho_a\otimes\rho_b\otimes\rho_c$ in trace norm, and the states of $\psi$ and
+    $\varphi$ on $c\cup b$ are within $D^2\eta$ of products. This gives the hypotheses of
+    Theorem~\ref{thm:unitary_through_third_system} with $\sigma_c$ and $\sigma_b$ the states of
+    $\varphi$, with $\varepsilon+3D^2\sqrt\eta$ in place of $\varepsilon$ and with
+    $2\varepsilon+2D^2\eta$ in place of $\varepsilon'$. Its conclusion is transferred back from
+    $\rho_a\otimes\rho_b$ to $\psi$ in the same way.
+\end{proof}
