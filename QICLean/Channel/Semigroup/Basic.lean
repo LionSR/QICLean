@@ -304,13 +304,6 @@ theorem hasSum_expSemigroup
   simp only [map_smul, map_pow, expSemigroup_toCLM]
   exact NormedSpace.exp_series_hasSum_exp' (𝕂 := ℂ) ((t : ℂ) • endEquiv L)
 
-/-- The exponential series of a semigroup at a matrix. -/
-theorem hasSum_expSemigroup_apply
-    (L : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) (t : ℝ)
-    (X : Matrix (Fin D) (Fin D) ℂ) :
-    HasSum (fun n : ℕ ↦ (n.factorial : ℂ)⁻¹ • (((t : ℂ) • L) ^ n) X) (expSemigroup L t X) :=
-  (ContinuousLinearMap.apply ℂ (Matrix (Fin D) (Fin D) ℂ) X).hasSum (hasSum_expSemigroup L t)
-
 /-- A genuine eigenvector of the generator stays an eigenvector for the whole semigroup. -/
 theorem expSemigroup_apply_eigenvector
     (L : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)

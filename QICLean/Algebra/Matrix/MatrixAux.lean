@@ -169,20 +169,6 @@ theorem norm_trace_le_card_mul_norm {n : Type*} [Fintype n] [DecidableEq n]
   (norm_sum_le _ _).trans <|
     (Finset.sum_le_sum fun i _ ↦ norm_apply_le_l2_opNorm A i i).trans_eq (by simp)
 
-/-- The quadratic form of `Kᴴ * K` is bounded by the squared L² operator norm
-of `K` times the self-pairing. -/
-theorem re_star_dotProduct_mulVec_le_opNorm_sq {m n : Type*} [Fintype m] [Fintype n]
-    [DecidableEq n] (K : Matrix m n ℂ) (v : n → ℂ) :
-    RCLike.re (star (K *ᵥ v) ⬝ᵥ (K *ᵥ v)) ≤
-      ‖K‖ ^ 2 * RCLike.re (star v ⬝ᵥ v) := by
-  rw [re_star_dotProduct_self_eq_norm_sq, re_star_dotProduct_self_eq_norm_sq]
-  have h := l2_opNorm_mulVec K ((EuclideanSpace.equiv n ℂ).symm v)
-  rw [PiLp.coe_symm_continuousLinearEquiv, WithLp.ofLp_toLp] at h
-  calc ‖(EuclideanSpace.equiv m ℂ).symm (K *ᵥ v)‖ ^ 2
-      ≤ (‖K‖ * ‖(EuclideanSpace.equiv n ℂ).symm v‖) ^ 2 :=
-        pow_le_pow_left₀ (norm_nonneg _) h _
-    _ = ‖K‖ ^ 2 * ‖(EuclideanSpace.equiv n ℂ).symm v‖ ^ 2 := mul_pow _ _ _
-
 /-! ## Matrix action on product vectors -/
 
 /-- A dependent product of matrices acts componentwise on a pure tensor. -/

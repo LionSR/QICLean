@@ -114,13 +114,6 @@ instance instDecidableEqAuxiliary (m : ℕ) : {X Y : P → Type} → [∀ p, Fin
     letI := instDecidableEqAuxiliary m c' p
     inferInstanceAs (DecidableEq (auxiliary m c p × auxiliary m c' p))
 
-section Rules
-
-variable (m : ℕ) {X Y Z : P → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-  [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-
-end Rules
-
 /-- The configurations of the auxiliary factor of one gate are the inventory of its replaced gate.
 -/
 def gateAuxConfigEquiv (m : ℕ) {D : Finset P} {X Y : P → Type} [∀ s, Fintype (X s)]

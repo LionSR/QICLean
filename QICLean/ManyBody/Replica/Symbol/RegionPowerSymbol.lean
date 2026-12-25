@@ -30,11 +30,10 @@ file proves those one-copy estimates.
 
 * `TensorPower.suppRpow`, `TensorPower.regionPow`, `TensorPower.markedScalarSymbol`.
 * `Entropy.commute_localLift_of_disjoint`, `Entropy.aeval_localLift`.
-* `TensorPower.norm_regionPow_neg_mulVec_sq_le` — `‖ρ_Q^{-t} θ‖² ≤ d_Q`.
-* `TensorPower.norm_regionPow_neg_sub_clip_mulVec_sq_le` —
-  `‖(ρ_Q^{-t} - max(ρ_Q, δ)^{-t}) θ‖² ≤ d_Q δ^{1-2t}`.
-* `TensorPower.l2_opNorm_regionCfc_sub_aeval_le` — polynomial approximation of functions of
+* `TensorPower.norm_regionPow_neg_mulVec_le` — `‖ρ_Q^{-t} θ‖² ≤ d_Q`.
+* `TensorPower.l2_opNorm_localLift_cfc_sub_aeval_le` — polynomial approximation of functions of
   `ρ_Q`.
+* `TensorPower.norm_regionPow_sandwich_sub_le` — the same inside the symbol.
 
 ## References
 

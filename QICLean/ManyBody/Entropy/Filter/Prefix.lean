@@ -29,7 +29,7 @@ and the excitation energy of the optimal prefix.
 * `Entropy.liftProd_chainList_succ`: an optimal prefix splits off its last filter.
 * `Entropy.mul_norm_le_of_overlap`: one step of the comparison.
 * `Entropy.chainOptimum`: the optimal prefix norm `N_k`.
-* `Entropy.pow_mul_chainOptimum_le`: the telescoped comparison.
+* `Entropy.pow_sqrt_mul_chainOptimum_le`: the telescoped comparison.
 * `Entropy.sq_norm_inner_ge_of_gap`, `Entropy.norm_inner_ge_of_gap`: the overlap from the gap
   and the energy, squared and unsquared.
 * `Entropy.PrefixEnergyLE`: the energy bound for the maximizing prefixes, with its quadratic and
