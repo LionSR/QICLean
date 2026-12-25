@@ -30,7 +30,8 @@ $|\psi\rangle\langle\psi|$.
 
 \begin{theorem}[Submodular regional entropy]
     \label{thm:finite_product_entropy_submodular}
-    \lean{ManyBody.regionEntropy_submodular}
+    \lean{ManyBody.regionEntropy_submodular,
+        ManyBody.regionMatrix_vonNeumannEntropy_submodular}
     \leanok
     \uses{def:finite_product_regional_entropy, thm:ssa_unnormalized}
     For arbitrary regions $R,T$,
@@ -38,10 +39,13 @@ $|\psi\rangle\langle\psi|$.
         S_\psi(R\cup T)+S_\psi(R\cap T)&\le S_\psi(R)+S_\psi(T).
         \label{eq:finite_product_entropy_submodular}
     \end{align}
+    The same holds for the entropies $S(\rho_R)$ of the marginals of any
+    positive semidefinite matrix $\rho$ on the finite product.
 \end{theorem}
 \begin{proof}\leanok
     This is~(\ref{eq:finite_product_regional_ssa}) for the disjoint regions
     $X=R\setminus T$, $Z=R\cap T$, $C=T\setminus R$, with $X\cup Z=R$ and $Z\cup C=T$.
+    The argument uses only that the marginals come from one positive semidefinite matrix.
 \end{proof}
 
 \begin{theorem}[Regional information decreases under discarding]

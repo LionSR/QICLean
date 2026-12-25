@@ -529,6 +529,33 @@ $z$ is a purity and is therefore real and nonnegative. Hermiticity of $W$ alone 
     $\|W^\dagger\|=\|W\|$.
 \end{proof}
 
+\begin{theorem}[Energy after the Gaussian filter]
+    \label{thm:gaussian_filter_energy}
+    \lean{Matrix.GaussianFilter.re_inner_normalized_gaussianIntertwiner_le}
+    \leanok
+    \uses{def:gaussian_filter_integrals}
+    Let $\Gamma$ be a unit vector with $H\Gamma=E_0\Gamma$ and
+    $H-E_0\ge\Delta(1-\lvert\Gamma\rangle\langle\Gamma\rvert)$, $\Delta>0$. Let
+    $0<\eta\le1$ and $q=4\log(1/\eta)+24$, let
+    $\lvert E_0-E\rvert\le\Delta/\sqrt q$, and put
+    $A=e^{-q(H-E)^2/(2\Delta^2)}$; this is the Gaussian integral of variance
+    $q/\Delta^2$ for the generators $H-E$ and $0$ and the perturbation $1$.
+    If $\Phi$ is a unit vector with
+    $\lvert\langle\Gamma,\Phi\rangle\rvert\ge19/20$, then
+    $\lVert A\Phi\rVert\ge1/2$, and the unit vector
+    $\varphi=A\Phi/\lVert A\Phi\rVert$ satisfies
+    $\langle\varphi,H\varphi\rangle\le E_0+\eta\Delta/100$. This
+    is~\cite[Lemma~18]{Huang2014PolynomialTime}.
+\end{theorem}
+\begin{proof}\leanok
+    The component of $A\Phi$ along $\Gamma$ has norm at least
+    $\tfrac{19}{20}e^{-1/2}\ge\tfrac12$. For the other eigenvalues $\lambda$ of
+    $H$ one has $x=\lambda-E\ge\Delta/2$ and
+    $\lambda-E_0\le2x$. The excess energy of $\varphi$ is therefore at most
+    $8\max_{x\ge\Delta/2}xe^{-qx^2/\Delta^2}=4\Delta e^{-q/4}
+        =4e^{-6}\eta\Delta\le\eta\Delta/100$.
+\end{proof}
+
 \subsection{The filter on the original physical buffer}
 
 \begin{tntensors}

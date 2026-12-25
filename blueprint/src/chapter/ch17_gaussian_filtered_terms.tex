@@ -990,6 +990,32 @@ For $\ell\ge R$ put
     $L$ start at $v$, since each step has at most $\Delta$ choices.
 \end{proof}
 
+\begin{lemma}[Clusters through a vertex, linear in the degree]
+    \label{lem:connected_set_count_percolation}
+    \lean{SimpleGraph.card_connected_induce_mem_le_exp}
+    \leanok
+    Let $G$ be a finite simple graph in which every vertex has degree at most
+    $\Delta$, where $\Delta\ge1$, and let $v$ be a vertex. At most
+    $(e\Delta)^n$ sets of $n$ vertices contain $v$ and induce a connected
+    subgraph of $G$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:hastings_connected_set_count_mem}
+    For $\Delta=1$ or $n\le1$ there is at most one such set by
+    Lemma~\ref{thm:hastings_connected_set_count_mem}. Let $\Delta,n\ge2$. Open
+    every vertex independently with probability $p$. A connected set
+    $S\ni v$ with outer boundary $\partial S$ consists of open vertices and has
+    a closed boundary with probability $p^{|S|}(1-p)^{|\partial S|}$. These
+    events are disjoint for different $S$: a path from $v$ inside a set $S'$ of
+    open vertices cannot leave $S$ through a closed boundary. So the
+    probabilities have sum at most $1$. Every vertex of $S$ has a neighbour in
+    $S$, hence $|\partial S|\le(\Delta-1)|S|$. For $p=1/\Delta$ each probability
+    is at least $\bigl(\frac1\Delta(1-\frac1\Delta)^{\Delta-1}\bigr)^n
+    \ge(e\Delta)^{-n}$.
+\end{proof}
+
 \begin{lemma}[Clusters of a given size]
     \label{thm:hastings_connected_set_count}
     \lean{SimpleGraph.card_connected_induce_le, SimpleGraph.card_connected_induce_le_exponential}

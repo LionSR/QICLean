@@ -99,61 +99,29 @@ theorem IsFeasibleFilter.of_common_basis {f a : ℝ} (hf : 0 < f) (ha : 0 < a)
     (hKW : K = W * diagonal (fun i ↦ (k i : ℂ)) * Wᴴ) :
     ∃ x : m → ℝ, (∀ i, f ≤ x i) ∧ ∑ i, x i = 1 ∧ ∀ i, k i = x i ^ (a / 2) := by
   obtain ⟨U, y, hU, hy, hs, hKU⟩ := hK
-  have hU' := mul_eq_one_comm.mp hU
-  have hypos : ∀ i, 0 < y i := fun i ↦ hf.trans_le (hy i)
-  -- every `k i` is some `y j ^ (a/2)`
-  have hk : ∀ i, ∃ j, k i = y j ^ (a / 2) := by
-    intro i
-    -- `K (W e_i) = k_i W e_i`, transported to the basis `U`
-    have hD : diagonal (fun j ↦ ((y j ^ (a / 2) : ℝ) : ℂ)) * (Uᴴ * W) =
-        (Uᴴ * W) * diagonal (fun i ↦ (k i : ℂ)) := by
-      have := congrArg (fun X ↦ Uᴴ * X * W) (hKU.symm.trans hKW)
-      rw [show Uᴴ * (U * diagonal (fun j ↦ ((y j ^ (a / 2) : ℝ) : ℂ)) * Uᴴ) * W =
-          (Uᴴ * U) * diagonal (fun j ↦ ((y j ^ (a / 2) : ℝ) : ℂ)) * (Uᴴ * W) by
-          simp only [Matrix.mul_assoc], hU, Matrix.one_mul,
-        show Uᴴ * (W * diagonal (fun i ↦ (k i : ℂ)) * Wᴴ) * W =
-          (Uᴴ * W) * diagonal (fun i ↦ (k i : ℂ)) * (Wᴴ * W) by simp only [Matrix.mul_assoc],
-        hW, Matrix.mul_one] at this
-      exact this
-    -- the column `i` of `Uᴴ W` is nonzero
-    have hcol : ∃ j, (Uᴴ * W) j i ≠ 0 := by
-      by_contra h
-      push Not at h
-      have hWW : ((Uᴴ * W)ᴴ * (Uᴴ * W)) i i = 1 := by
-        rw [conjTranspose_mul, conjTranspose_conjTranspose, show Wᴴ * U * (Uᴴ * W) =
-          Wᴴ * (U * Uᴴ) * W by simp only [Matrix.mul_assoc], hU', Matrix.mul_one, hW,
-          one_apply_eq]
-      rw [Matrix.mul_apply] at hWW
-      simp only [conjTranspose_apply, h, star_zero, zero_mul, Finset.sum_const_zero,
-        zero_ne_one] at hWW
-    obtain ⟨j, hj⟩ := hcol
-    refine ⟨j, ?_⟩
-    have h := congrFun (congrFun hD j) i
-    simp only [diagonal_mul, mul_diagonal] at h
-    have h' : ((y j ^ (a / 2) : ℝ) : ℂ) = (k i : ℂ) :=
-      mul_right_cancel₀ hj (h.trans (mul_comm _ _))
-    exact_mod_cast h'.symm
+  -- the traces of the functions of `K` in the two bases
+  have htr (g : ℝ → ℝ) : ∑ i, g (k i) = ∑ j, g (y j ^ (a / 2)) := by
+    have h1 := trace_cfc_conj_diagonal hW k g
+    rw [← hKW, hKU, trace_cfc_conj_diagonal hU] at h1
+    exact_mod_cast h1.symm
+  have hy' (j : m) : (y j ^ (a / 2)) ^ (2 / a) = y j := by
+    rw [← Real.rpow_mul (hf.trans_le (hy j)).le, show a / 2 * (2 / a) = 1 by field_simp,
+      Real.rpow_one]
+  -- every `k i` is some `y j ^ (a / 2)`: count the values equal to `k i`
+  have hk (i : m) : ∃ j, y j ^ (a / 2) = k i := by
+    by_contra! h
+    have h1 := htr fun t ↦ if t = k i then 1 else 0
+    rw [Finset.sum_eq_zero fun j _ ↦ ite_eq_right (h j)] at h1
+    have h2 := Finset.single_le_sum (f := fun i' ↦ if k i' = k i then (1 : ℝ) else 0)
+      (fun _ _ ↦ by positivity) (Finset.mem_univ i)
+    simp only [h1, ite_true] at h2
+    linarith
   refine ⟨fun i ↦ k i ^ (2 / a), fun i ↦ ?_, ?_, fun i ↦ ?_⟩
-  · dsimp only
-    obtain ⟨j, hj⟩ := hk i
-    rw [hj, ← Real.rpow_mul (hypos j).le, show a / 2 * (2 / a) = 1 by field_simp,
-      Real.rpow_one]
-    exact hy j
-  · -- compare traces of `K^{2/a}` in the two bases
-    have h1 := trace_cfc_conj_diagonal hW k (fun t ↦ t ^ (2 / a))
-    have h2 := trace_cfc_conj_diagonal hU (fun j ↦ y j ^ (a / 2)) (fun t ↦ t ^ (2 / a))
-    rw [← hKW, hKU] at h1
-    rw [h1] at h2
-    have h3 : ∑ j, (((y j ^ (a / 2)) ^ (2 / a) : ℝ) : ℂ) = ∑ j, (y j : ℂ) :=
-      Finset.sum_congr rfl fun j _ ↦ by
-        rw [← Real.rpow_mul (hypos j).le, show a / 2 * (2 / a) = 1 by field_simp,
-          Real.rpow_one]
-    rw [h3, ← Complex.ofReal_sum, ← Complex.ofReal_sum, hs, Complex.ofReal_one] at h2
-    exact_mod_cast h2
-  · dsimp only
-    obtain ⟨j, hj⟩ := hk i
-    rw [hj, ← Real.rpow_mul (hypos j).le, show a / 2 * (2 / a) = 1 by field_simp,
-      Real.rpow_one]
+  · obtain ⟨j, hj⟩ := hk i
+    simpa only [← hj, hy'] using hy j
+  · simpa only [hy', hs] using htr (· ^ (2 / a))
+  · obtain ⟨j, hj⟩ := hk i
+    simp only [← hj, hy']
 
 end Feasible
 

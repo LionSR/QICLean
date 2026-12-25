@@ -257,6 +257,26 @@ In the pictures of operators each wire is a site or a group of sites and time ru
     $\xi\otimes v\in\C\,u\otimes v$, so $\xi\in\C u$. The same argument applies to $B$.
 \end{proof}
 
+\begin{corollary}[Factorization of a gapped unique ground vector along a cut]
+    \label{cor:hamiltonians_cut_product_ground}
+    \lean{ManyBody.exists_isGapped_factor_of_place_add}
+    \leanok
+    \uses{def:hamiltonians_gap, def:sites_place, def:sites_supported}
+    Let $K$ be a Hermitian matrix on $\C^{X_D}$, let $B\in\mathcal A_{V\setminus D}$ be
+    Hermitian, and let $\Omega$ be a unit vector. If $H=K\otimes1+B$ is gapped at
+    $E_0$ with gap $\Delta$ and $\ker(H-E_0)=\C\Omega$, then there are a real
+    number $a$, a unit vector $u$ and a vector $w$ with $\Omega=u\otimes w$ in the
+    coordinates of the cut along $D$, such that $K$ is gapped at $a$ with gap $\Delta$
+    and $\ker(K-a)=\C u$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:hamiltonians_kronecker_sum_product_ground, lem:hamiltonians_gap_reindex,
+        thm:sites_place_range}
+    In these coordinates $B=1\otimes L$ with $L$ Hermitian, and
+    Theorem~\ref{thm:hamiltonians_kronecker_sum_product_ground} applies to
+    $K\otimes1+1\otimes L$.
+\end{proof}
+
 \begin{theorem}[A gapped unique ground vector of a sum of single-site terms]
     \label{thm:hamiltonians_site_sum_product_ground}
     \lean{ManyBody.exists_isGapped_factors_of_sum_place}
@@ -276,13 +296,10 @@ In the pictures of operators each wire is a site or a group of sites and time ru
     Hamiltonian inherits the gap inequality with the same gap.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:hamiltonians_kronecker_sum_product_ground, lem:hamiltonians_gap_reindex,
-        thm:sites_place_range, lem:sites_place_hom, lem:hamiltonians_gap_operator_inequality,
-        thm:hamiltonians_gap_kronecker_sum}
-    Fix $v$. In the coordinates of the cut along $\{v\}$,
-    $H=H_v\otimes1+1\otimes H'$, where $H'$ comes from the sum of the other terms,
-    which are supported off $v$. By
-    Theorem~\ref{thm:hamiltonians_kronecker_sum_product_ground}, $H_v$ is gapped
+    \uses{cor:hamiltonians_cut_product_ground, lem:sites_place_hom,
+        lem:hamiltonians_gap_operator_inequality, thm:hamiltonians_gap_kronecker_sum}
+    Fix $v$. The other terms are supported off $v$. By
+    Corollary~\ref{cor:hamiltonians_cut_product_ground} for the cut along $\{v\}$, $H_v$ is gapped
     at some $a_v$ with gap $\Delta$ and ground line $\C u_v$ for a unit vector
     $u_v$, and $\Omega=u_v\otimes w_v$, so $(H_v\otimes1)\Omega=a_v\Omega$.
     Summing over $v$ gives $E_0=\sum_va_v$. The product
@@ -310,14 +327,13 @@ In the pictures of operators each wire is a site or a group of sites and time ru
     \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:hamiltonians_kronecker_sum_product_ground, thm:sites_place_range,
+    \uses{cor:hamiltonians_cut_product_ground, thm:sites_place_range,
         def:sites-regional-state, thm:entropy_zero_of_rank_le_one}
     Group the terms supported inside $B$ into $H_{\mathrm{in}}$ and the others into
-    $H_{\mathrm{out}}$. In the coordinates of the cut along $B$,
-    $H_{\mathrm{in}}=K\otimes1$ and $H_{\mathrm{out}}=1\otimes L$ with $K,L$
-    Hermitian, so $H_\Phi=K\otimes1+1\otimes L$. By
-    Theorem~\ref{thm:hamiltonians_kronecker_sum_product_ground},
-    $\Omega=u\otimes w$ in these coordinates. The reduction of $\Omega$ to $B$ is
+    $H_{\mathrm{out}}$. Then $H_{\mathrm{in}}=K\otimes1$ with $K$ Hermitian, and
+    $H_{\mathrm{out}}$ is supported outside $B$. By
+    Corollary~\ref{cor:hamiltonians_cut_product_ground},
+    $\Omega=u\otimes w$ in the coordinates of the cut along $B$. The reduction of $\Omega$ to $B$ is
     $\lVert w\rVert^2\lvert u\rangle\langle u\rvert$, a density matrix of rank one,
     whose entropy is zero.
 \end{proof}
@@ -955,22 +971,17 @@ kernel, either from the quadratic form or from the norm.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:sites_supported_mono, thm:sites_place_range, lem:sites_place_hom,
-        lem:sites_place_norm_order, thm:hamiltonians_gap_kronecker_sum,
-        thm:hamiltonians_least_eigenvector, thm:hamiltonians_product_vector_inner,
-        thm:normalized_eigenvector_energies}
-    For a region $S$ and its complement, the cut along $S$ writes the two
-    operators as $A_0\otimes1$ and $1\otimes B_0$, and the product of unit
-    eigenvectors of $A_0$ and $B_0$ for their least eigenvalues attains both
-    minima. For a finite family, induct on the number of regions. For the set $s$ of
-    indices already treated, with common vector $x$,
-    \[
-        B_s=\sum_{i\in s}(A_i-e_i)\ge0,\qquad B_sx=0,
-    \]
-    and $B_s$ is supported on $\bigcup_{i\in s}R_i$, which is disjoint from the
-    region $R_j$ of the next index $j$. The two-region case applied to $B_s$ and
-    $A_j$ gives a new common vector $x'$ with $B_sx'=0$ and $A_jx'=e_jx'$, and since
-    every $A_i-e_i$ is positive, $B_sx'=0$ forces $(A_i-e_i)x'=0$ for every
-    $i\in s$.
+        lem:sites_place_norm_order, lem:sites_supported_commute,
+        thm:hamiltonians_least_eigenvector, lem:sites_product_state_factorization}
+    By Theorem~\ref{thm:sites_place_range}, $A_i=K_i\otimes1$ with $K_i$ Hermitian
+    on $\C^{X_{R_i}}$. Let $e_i$ be the least eigenvalue of $K_i$ and $u_i$ a unit
+    eigenvector for it. Then $A_i\ge e_i$, and $Q_i=\lvert u_i\rangle\langle
+    u_i\rvert\otimes1$ is supported on $R_i$ and satisfies $\Tr Q_i\ne0$ and
+    $A_iQ_i=e_iQ_i$. By Lemma~\ref{lem:sites_product_state_factorization}, with the
+    identity at every site, $\Tr(MN)\Tr1=\Tr M\Tr N$ for operators $M,N$ supported on
+    disjoint regions, so $P=\prod_iQ_i$ has nonzero trace. Operators on disjoint regions
+    commute, hence $A_iP=e_iP$ for every $i\in I$. Every nonzero column of $P$,
+    normalized, is a vector $x$ as required.
 \end{proof}
 
 \begin{theorem}[One set of regional minima for every clipping]

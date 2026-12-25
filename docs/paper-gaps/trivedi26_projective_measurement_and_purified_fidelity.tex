@@ -1,0 +1,188 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{Projective Measurements and the Fidelity of Purifications\\
+in the Preliminaries of Trivedi's NAT3045 Notes}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{Setting}
+
+Let $D\geq1$ and let $M_D(\C)$ be the algebra of complex $D\times D$
+matrices. A state is a positive semidefinite $\rho\in M_D(\C)$ with
+$\tr\rho=1$. For a finite purifying system $\C^R$, a vector
+$\psi\in\C^D\otimes\C^R$ purifies $\rho$ when
+$\tr_R\ketbra{\psi}{\psi}=\rho$.
+
+The preliminaries of Ref.~\cite{Trivedi2026NAT3045} print two definitions
+whose literal reading contradicts assertions made later in the same notes.
+This note records the counterexamples and the corrected definitions that the
+formal development uses. Both corrections are the standard definitions, and
+with them the later assertions hold as printed.
+
+\section{Projective measurements}
+
+\subsection{Printed definition}
+
+Definition~1.3 of Ref.~\cite{Trivedi2026NAT3045} calls a family
+$P_1,\dots,P_n\in M_D(\C)$ a projective measurement when every $P_i$ is
+positive definite and
+\begin{align}
+    P_iP_j
+        &= \delta_{ij}\Id,
+    \label{eq:trivedi26_pvm_printed_orthogonality}\\
+    \sum_{i=1}^nP_i
+        &= \Id.
+    \label{eq:trivedi26_pvm_completeness}
+\end{align}
+
+\subsection{The printed definition admits only the trivial measurement}
+
+Let $P_i$ be positive definite with $P_i^2=\Id$, the diagonal case of
+(\ref{eq:trivedi26_pvm_printed_orthogonality}). Every eigenvalue $\lambda$ of
+$P_i$ is positive and satisfies $\lambda^2=1$, so $\lambda=1$; since $P_i$ is
+diagonalizable, $P_i=\Id$. Then (\ref{eq:trivedi26_pvm_completeness}) reads
+\begin{align}
+    n\,\Id
+        &= \Id,
+    \label{eq:trivedi26_pvm_printed_single_outcome}
+\end{align}
+which forces $n=1$. The only family satisfying the printed definition is the
+one-outcome family $\{\Id\}$.
+
+\subsection{Counterexample to a later assertion}
+
+The remark after Definition~1.3 and the proof of Theorem~1.13 of
+Ref.~\cite{Trivedi2026NAT3045} treat the Helstrom measurement of a Hermitian
+matrix $X$ as a projective measurement: its effects are the projection $P_+$
+onto the span of the eigenvectors of $X$ with positive eigenvalue and the
+complementary projection $\Id-P_+$. Take $D=2$ and
+\begin{align}
+    X
+        &= \ketbra{0}{0}-\ketbra{1}{1}.
+    \label{eq:trivedi26_helstrom_counterexample_matrix}
+\end{align}
+Then $P_+=\ketbra{0}{0}$ has the eigenvalue $0$, so it is not positive
+definite, and
+\begin{align}
+    P_+\left(\Id-P_+\right)
+        &= 0
+         \neq \Id .
+    \label{eq:trivedi26_helstrom_counterexample_orthogonality}
+\end{align}
+Thus the Helstrom measurement of
+(\ref{eq:trivedi26_helstrom_counterexample_matrix}) is not a projective
+measurement in the sense of the printed definition, by
+(\ref{eq:trivedi26_helstrom_counterexample_orthogonality}).
+
+\subsection{Corrected definition}
+
+The formal development uses the standard definition
+\cite[Section~2.2.5]{NielsenChuang2010}: the $P_i$ are Hermitian, they satisfy
+(\ref{eq:trivedi26_pvm_completeness}), and
+\begin{align}
+    P_iP_j
+        &= \delta_{ij}P_i .
+    \label{eq:trivedi26_pvm_corrected_orthogonality}
+\end{align}
+By (\ref{eq:trivedi26_pvm_corrected_orthogonality}) each $P_i$ is an
+orthogonal projection, hence positive semidefinite, so every projective
+measurement is a positive-operator-valued measurement. The effects $P_+$ and
+$\Id-P_+$ of the Helstrom measurement are complementary orthogonal
+projections, so they satisfy (\ref{eq:trivedi26_pvm_completeness}) and
+(\ref{eq:trivedi26_pvm_corrected_orthogonality}).\footnote{Formal
+declarations: \leanid{PVM}, \leanid{PVM.toPOVM}, \leanid{POVM.toPVM} and
+\leanid{POVM.helstromPVM} in \doclink{QICLean/Channel/POVM/PVM}.}
+
+\section{The fidelity as an overlap of purifications}
+
+\subsection{Printed definition}
+
+Definition~1.7 of Ref.~\cite{Trivedi2026NAT3045} defines the fidelity of two
+states as the minimum, over purifications $\psi$ of $\rho$ and $\varphi$ of
+$\sigma$, of the squared overlap:
+\begin{align}
+    F_{\mathrm{printed}}(\rho,\sigma)
+        &= \min_{\psi,\varphi}\,\lvert\braket{\varphi}{\psi}\rvert^2 .
+    \label{eq:trivedi26_fidelity_printed}
+\end{align}
+Theorem~1.8 of the same notes then asserts
+\begin{align}
+    F(\rho,\sigma)
+        &= \bigl\lVert\sqrt\rho\sqrt\sigma\bigr\rVert_1 .
+    \label{eq:trivedi26_fidelity_trace_norm}
+\end{align}
+
+\subsection{Counterexample}
+
+Take $D=2$, a purifying system $\C^R$ with $R=2$, and
+$\rho=\sigma=\ketbra{0}{0}$. The vectors
+\begin{align}
+    \psi
+        &= \ket{0}\otimes\ket{0},
+    \label{eq:trivedi26_fidelity_counterexample_psi}\\
+    \varphi
+        &= \ket{0}\otimes\ket{1}
+    \label{eq:trivedi26_fidelity_counterexample_phi}
+\end{align}
+both purify $\ketbra{0}{0}$, and $\braket{\varphi}{\psi}=0$. Hence
+(\ref{eq:trivedi26_fidelity_printed}) gives
+$F_{\mathrm{printed}}(\rho,\sigma)=0$, while the right side of
+(\ref{eq:trivedi26_fidelity_trace_norm}) is
+$\lVert\ketbra{0}{0}\rVert_1=1$. The printed definition therefore contradicts
+Theorem~1.8.
+
+The square is a second, independent discrepancy. By Uhlmann's theorem
+\cite[Theorem~9.4]{NielsenChuang2010}, the largest overlap satisfies
+\begin{align}
+    \max_{\psi,\varphi}\,\lvert\braket{\varphi}{\psi}\rvert
+        &= \bigl\lVert\sqrt\rho\sqrt\sigma\bigr\rVert_1 ,
+    \label{eq:trivedi26_fidelity_uhlmann}
+\end{align}
+so the maximum of the squared overlap is the square of the right side of
+(\ref{eq:trivedi26_fidelity_trace_norm}), which differs from it whenever
+$0<\lVert\sqrt\rho\sqrt\sigma\rVert_1<1$.
+
+\subsection{Corrected definition}
+
+The formal development defines the fidelity by the right side of
+(\ref{eq:trivedi26_fidelity_trace_norm}) and proves
+(\ref{eq:trivedi26_fidelity_uhlmann}): for every purifying system with
+$D\leq R$, the fidelity is the greatest value of
+$\lvert\braket{\varphi}{\psi}\rvert$ over purifications $\psi$ of $\rho$ and
+$\varphi$ of $\sigma$ on $\C^D\otimes\C^R$, and every pair of purifications,
+on any purifying system, has overlap at most the fidelity. This is
+Definition~1.7 with the maximum of the unsquared overlap, and
+Theorem~1.8 holds for it as printed.\footnote{Formal declarations:
+\leanid{Matrix.isGreatest_norm_star_dotProduct_purification} and
+\leanid{Matrix.norm_star_dotProduct_le_rootFidelity} in
+\doclink{QICLean/Channel/Distance/Fidelity}; the fidelity itself is
+\leanid{Matrix.rootFidelity}.} The condition $D\leq R$ only guarantees that
+purifications exist on $\C^D\otimes\C^R$; it restricts no state.
+
+\section{Verdict}
+
+\textbf{Verdict: resolved false-source.}
+Definitions~1.3 and~1.7 of Ref.~\cite{Trivedi2026NAT3045}, read literally,
+contradict the notes' own later assertions, by
+(\ref{eq:trivedi26_helstrom_counterexample_orthogonality}) and by the
+counterexample (\ref{eq:trivedi26_fidelity_counterexample_psi}),
+(\ref{eq:trivedi26_fidelity_counterexample_phi}). The formal development
+replaces them permanently by the standard definitions
+(\ref{eq:trivedi26_pvm_corrected_orthogonality}) and
+(\ref{eq:trivedi26_fidelity_uhlmann}), under which the later assertions hold
+as printed.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}

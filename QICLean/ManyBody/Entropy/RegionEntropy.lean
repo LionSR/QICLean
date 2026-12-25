@@ -589,11 +589,8 @@ theorem entropy_eq_zero_of_forall_subset_or_disjoint {Φ : Interaction X S}
     (hsplit : ∀ i, S i ⊆ B ∨ Disjoint (S i) B) :
     ManyBody.regionEntropy Ω B = 0 := by
   classical
-  set c := cutEquiv X B
-  obtain ⟨x₀⟩ := nonempty_config_of_norm_eq_one hΩ
-  set s := Finset.univ.filter fun i ↦ S i ⊆ B
-  set Hin := ∑ i ∈ s, Φ.term i
-  set Hout := ∑ i ∈ Finset.univ.filter (fun i ↦ ¬ S i ⊆ B), Φ.term i
+  set Hin := ∑ i with S i ⊆ B, Φ.term i
+  set Hout := ∑ i with ¬ S i ⊆ B, Φ.term i
   have hH : Φ.hamiltonian = Hin + Hout := (Finset.sum_filter_add_sum_filter_not _ _ _).symm
   have hin : Hin ∈ supportedOperators X B :=
     sum_mem fun i hi ↦ supportedOperators_mono (Finset.mem_filter.mp hi).2 (Φ.mem i)
@@ -603,34 +600,13 @@ theorem entropy_eq_zero_of_forall_subset_or_disjoint {Φ : Interaction X S}
       ((hsplit i).resolve_left (Finset.mem_filter.mp hi).2)
   have hsumH (t : Finset ι) : (∑ i ∈ t, Φ.term i).IsHermitian :=
     (isSelfAdjoint_sum _ fun i _ ↦ (hherm i).isSelfAdjoint).isHermitian
+  obtain ⟨x₀⟩ := nonempty_config_of_norm_eq_one hΩ
+  have (v : V) : Nonempty (X v) := ⟨x₀ v⟩
   obtain ⟨K, hK⟩ := exists_eq_place_of_mem_supportedOperators hin
-  obtain ⟨L, hL⟩ := exists_eq_one_kronecker_of_mem_supportedOperators (D := B)
-    disjoint_compl_left hout
-  have hA : Hin = (K ⊗ₖ (1 : Matrix (ComplConfig X B) (ComplConfig X B) ℂ)).submatrix c c := by
-    simp [hK, place, reindex_apply, c]
-  have hKherm : K.IsHermitian := by
-    rw [show K = Hin.submatrix (fun a ↦ c.symm (a, (c x₀).2)) fun a ↦ c.symm (a, (c x₀).2) by
-      ext; simp [hA]]
-    exact (hsumH s).submatrix _
-  have hLherm : L.IsHermitian := by
-    rw [show L = Hout.submatrix (fun b ↦ c.symm ((c x₀).1, b)) fun b ↦ c.symm ((c x₀).1, b) by
-      ext; simp [hL, c]]
-    exact (hsumH _).submatrix _
-  have hcut : Φ.hamiltonian.submatrix c.symm c.symm =
-      K ⊗ₖ (1 : Matrix (ComplConfig X B) (ComplConfig X B) ℂ) +
-        (1 : Matrix (RegionConfig X B) (RegionConfig X B) ℂ) ⊗ₖ L := by
-    rw [hH, hA, hL]
-    ext i j
-    simp [c]
-  have hgs' := (isGapped_submatrix_iff c.symm).mpr hgs
-  have hspan' := groundSpace_submatrix_eq_span c.symm hspan
-  rw [hcut] at hgs' hspan'
-  have hn' : ‖LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ c.symm.symm Ω‖ = 1 :=
-    (LinearIsometryEquiv.norm_map _ _).trans hΩ
-  obtain ⟨-, -, u, w, -, hprod, -, -⟩ :=
-    exists_isGapped_factors_of_kronecker_sum hKherm hLherm hn' hgs' hspan'
-  have hΩc : ∀ p, Ω (c.symm p) = u p.1 * w p.2 := fun p ↦ by
-    simpa [LinearIsometryEquiv.piLpCongrLeft_apply, Equiv.piCongrLeft'] using hprod p
+  rw [hH, hK] at hgs hspan
+  obtain ⟨-, u, w, hΩc, -⟩ := exists_isGapped_factor_of_place_add
+    (place_injective B (by rw [place_conjTranspose, ← hK, (hsumH _).eq])) (hsumH _) hout
+    hΩ hgs hspan
   have hρ : regionState Ω B =
       vecMulVec (WithLp.ofLp u) fun b ↦ star (u b) * ∑ y, w y * star (w y) := by
     ext a b

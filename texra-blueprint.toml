@@ -26,6 +26,7 @@ require_verdict = true
 [paper_gaps.sources]
 spwc10 = "Sanz, Pérez-García, Wolf and Cirac, A quantum version of Wielandt’s inequality, arXiv:0909.5347"
 hastings05 = "Hastings, Solving gapped Hamiltonians locally, Phys. Rev. B 73 (2006) 085115, arXiv:cond-mat/0508554"
+trivedi26 = "Trivedi, NAT3045 lecture notes, Preliminaries (2026)"
 hastings07 = "Hastings, An area law for one-dimensional quantum systems, J. Stat. Mech. (2007) P08024, arXiv:0705.2024"
 qiclean = "internal theorem-surface audit, no single external source"
 wolf    = "Wolf, Quantum Channels & Operations (2012 lecture notes)"
@@ -54,4 +55,5 @@ stampfli70 = "Stampfli, The norm of a derivation, Pacific J. Math. 33 (1970) 737
 mz11    = "Michalakis and Zwolak, Stability of frustration-free Hamiltonians, Commun. Math. Phys. 322 (2013) 277, arXiv:1109.1588"
 bbdf    = "Bachmann, Bols, De Roeck and Fraas, A many-body index for quantum charge transport, Commun. Math. Phys. 375 (2020), arXiv:1810.07351"
 kgkre14 = "Kliesch, Gogolin, Kastoryano, Riera and Eisert, Locality of temperature, Phys. Rev. X 4 (2014) 031019, arXiv:1309.0816"
+osborne06 = "Osborne, Efficient approximation of the dynamics of one-dimensional quantum spin systems, Phys. Rev. Lett. 97 (2006) 157202, arXiv:quant-ph/0508031"
 bu22    = "Björnberg and Ueltschi, Reflection positivity and infrared bounds for quantum spin systems, arXiv:2204.12896 (2022)"
