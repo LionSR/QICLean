@@ -280,7 +280,8 @@ theorem exists_norm_propagator_mul_sub_regionExpectation_le (Kg : ℝ) (kg : ℕ
         ‖(U s * (U r)ᴴ)ᴴ * A * (U s * (U r)ᴴ) -
             regionExpectation (graphNeighborhood G S l) ((U s * (U r)ᴴ)ᴴ * A * (U s * (U r)ᴴ))‖ ≤
           b * ‖A‖ * S.card * (C * Real.exp (-(c * (l : ℝ) ^ α))) := by
-  obtain ⟨C, hC, hloc⟩ := exists_norm_propagator_sub_regionExpectation_le.{uV, max uV uX, uk} Kg kg b₁
+  obtain ⟨C, hC, hloc⟩ :=
+      exists_norm_propagator_sub_regionExpectation_le.{uV, max uV uX, uk} Kg kg b₁
     hc hα hα1
   refine ⟨C, hC, ?_⟩
   intro V _ _ X _ _ κ _ T G hG Φ β b hb0 hb₁ hHerm hcont hβ hb U hU0 hU S A hA l r s hr hrs hs

@@ -364,7 +364,8 @@ theorem exists_norm_cut_conj_sub_regionExpectation_le (Kg : ℝ) (kg : ℕ) (b�
         ‖UI t * UC t * A * (UI t * UC t)ᴴ -
             regionExpectation (graphNeighborhood G S l) (UI t * UC t * A * (UI t * UC t)ᴴ)‖ ≤
           b * ‖A‖ * S.card * (C * Real.exp (-(c * (l : ℝ) ^ α))) := by
-  obtain ⟨C, hC, h⟩ := exists_norm_inverse_propagator_sub_regionExpectation_le.{uV, max uV uX, uk} Kg kg
+  obtain ⟨C, hC, h⟩ :=
+      exists_norm_inverse_propagator_sub_regionExpectation_le.{uV, max uV uX, uk} Kg kg
     b₁ hc hα hα1
   refine ⟨C, hC, ?_⟩
   intro V _ _ X _ _ κ _ T G hG Φ β b hb0 hb₁ hHerm hcont hβ hb I P₁ P₂ Z₁ Z₂ UI UC K₁ K₂ hK S A hA
