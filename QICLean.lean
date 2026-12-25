@@ -1015,6 +1015,7 @@ public import QICLean.Channel.Schwarz.TwoVariableEquality
 public import QICLean.Channel.Schwarz.TwoVariableUnconditional
 public import QICLean.Channel.Schwarz.UnitaryComparison
 public import QICLean.Channel.Schwarz.WeightedHilbertSchmidt
+public import QICLean.Channel.Schwarz.WeightedHilbertSchmidtSupport
 public import QICLean.Channel.Schwarz.WhitenedChoi
 public import QICLean.Channel.Semigroup.Basic
 public import QICLean.Channel.Semigroup.CPClosure

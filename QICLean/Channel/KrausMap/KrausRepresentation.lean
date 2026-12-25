@@ -167,13 +167,10 @@ families are Hilbert–Schmidt orthonormal, then `U` is unitary.
 
 This isolates the linear-algebraic core used in Wolf Theorem 2.1 item 4:
 orthonormal Kraus decompositions have unitary change-of-coordinates.
-
-This lemma is kept in the square form `Matrix (Fin D) (Fin D) ℂ`: it has no
-rectangular duplicate, and its current call sites are all square. -/
+-/
 theorem kraus_transition_unitary_of_hs_orthonormal
-    {D : ℕ} {r : ℕ}
-    (K : Fin r → Matrix (Fin D) (Fin D) ℂ)
-    (K' : Fin r → Matrix (Fin D) (Fin D) ℂ)
+    {d d' r : ℕ}
+    (K K' : Fin r → Matrix (Fin d') (Fin d) ℂ)
     (U : Matrix (Fin r) (Fin r) ℂ)
     (hK : ∀ j, K j = ∑ l, U j l • K' l)
     (horthK : ∀ i j : Fin r,

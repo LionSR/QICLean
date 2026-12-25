@@ -231,8 +231,9 @@ partial traces.
     \label{def:weighted_hilbert_schmidt_map}
     \lean{Matrix.weightedHilbertSchmidtMap}
     \leanok
-    For matrices $\sigma\in\mathbb C^{I\times I}$ and
-    $\tau\in\mathbb C^{J\times J}$ and a complex-linear map
+    For a positive semidefinite matrix $\sigma\in\mathbb C^{I\times I}$, a
+    positive definite matrix $\tau\in\mathbb C^{J\times J}$ and a
+    complex-linear map
     $\Phi:\mathbb C^{I\times I}\to\mathbb C^{J\times J}$, define
     \begin{align}
         L(X)&=\tau^{-1/4}\Phi(\sigma^{1/4}X\sigma^{1/4})\tau^{-1/4}.
@@ -363,8 +364,8 @@ partial traces.
     \leanok
     Let $\tau\geq 0$.  Its support-restricted negative quarter power
     $\tau^{-1/4}_{\operatorname{supp}}$ acts by $x^{-1/4}$ on every positive
-    eigenspace and vanishes on the kernel.  For a complex-linear map $\Phi$,
-    define
+    eigenspace and vanishes on the kernel.  For a complex-linear map $\Phi$ and
+    a positive semidefinite matrix $\sigma$ on its input space, define
     \begin{align}
         L_{\operatorname{supp}}(X)
         &=\tau^{-1/4}_{\operatorname{supp}}
@@ -377,11 +378,13 @@ partial traces.
 \begin{theorem}[Support-weighted Hilbert--Schmidt contraction]
     \label{thm:weighted_hilbert_schmidt_contraction_support}
     \lean{Matrix.supportedWeightedHilbertSchmidtMap_norm_le,
-        Matrix.supportedWeightedHilbertSchmidtMap_isHilbertSchmidtContraction}
+        Matrix.supportedWeightedHilbertSchmidtMap_isHilbertSchmidtContraction,
+        Matrix.supportedWeightedHilbertSchmidtMap_norm_le_of_posSemidef,
+        Matrix.supportedWeightedHilbertSchmidtMap_isHilbertSchmidtContraction_of_posSemidef}
     \leanok
     \uses{def:channel, def:supported_weighted_hilbert_schmidt_map}
     Let $\Phi:\mathbb C^{I\times I}\to\mathbb C^{J\times J}$ be completely
-    positive and trace preserving, let $\sigma>0$, and set
+    positive and trace preserving, let $\sigma\geq0$, and set
     $\tau=\Phi(\sigma)$.  Then, for every $X$,
     \begin{align}
         \left\|\tau^{-1/4}_{\operatorname{supp}}
@@ -392,8 +395,8 @@ partial traces.
     \end{align}
     Equivalently, $L_{\operatorname{supp}}$ is a Hilbert--Schmidt
     contraction.  This is the exponent-two specialization of
-    \cite[Theorem~6, Equation~(18)]{Beigi2013Sandwiched}, including singular
-    output weights.
+    \cite[Theorem~6, Equation~(18)]{Beigi2013Sandwiched}, for singular input
+    and output weights.
 \end{theorem}
 
 \begin{proof}
@@ -401,6 +404,7 @@ partial traces.
     \uses{thm:weighted_hilbert_schmidt_contraction_full_support,
         thm:functional_calculus_support_compression,
         thm:channel_output_support_from_faithful_input}
+    Suppose first that $\sigma>0$.
     Let $P$ be the support projection of $\tau$, and choose an isometry
     $V:\operatorname{supp}\tau\to\mathbb C^J$ with $VV^\dagger=P$.  Since
     $\sigma$ is positive definite, every Kraus operator of $\Phi$ has range
@@ -411,7 +415,15 @@ partial traces.
     Functional calculus on the support gives
     $V^\dagger\tau^{-1/4}_{\operatorname{supp}}V=\tau_c^{-1/4}$, and
     expansion by $V$ preserves the Hilbert--Schmidt norm.  Transporting the
-    compressed estimate along $V$ proves the result.
+    compressed estimate along $V$ proves the result for $\sigma>0$.
+
+    For $\sigma\geq0$ let $W$ be an isometry onto the support of $\sigma$ and
+    put $\sigma'=W^\dagger\sigma W>0$ and $\Phi'(A)=\Phi(WAW^\dagger)$. Then
+    $\Phi'$ is completely positive and trace preserving,
+    $\Phi'(\sigma')=\tau$, and $\sigma^{1/4}=W\sigma'^{1/4}W^\dagger$, so the
+    left-hand side for $(\Phi,\sigma,X)$ is the one for
+    $(\Phi',\sigma',W^\dagger XW)$. The first case bounds it by
+    $\|W^\dagger XW\|_2\leq\|X\|_2$.
 \end{proof}
 
 %% =========================================================
@@ -419,8 +431,13 @@ partial traces.
 \label{sec:representation_corollaries}
 %% =========================================================
 
-The next three corollaries support channel decompositions and correspond to
-\cite[Propositions~2.2--2.4]{Wolf2012Quantum}.
+This section collects the polarization identity, the resulting decomposition
+of sandwich sums, and the equivalence of ensembles, in connection with
+\cite[Propositions~2.2--2.4]{Wolf2012Quantum}. The first proposition is
+Theorem~\ref{thm:choi_rect_cp_decomposition}, the second is
+Theorem~\ref{thm:no_information_without_disturbance}, and the third, for
+ensembles of arbitrary cardinalities, is
+Theorem~\ref{thm:pureEnsembleDensity_eq_iff_exists_unitary_mixing}.
 
 \begin{theorem}[Polarization of sesquilinear sandwiches]
     \label{thm:polarization_sandwich}
@@ -436,9 +453,10 @@ The next three corollaries support channel decompositions and correspond to
         - i\,(A - iB) X (A - iB)^\dagger.
         \label{eq:representations_polarization}
     \end{align}
-    Each of the four summands on the right is a single-Kraus CP map, so
-    every sesquilinear sandwich decomposes into a signed complex linear
-    combination of CP maps.
+    Up to the coefficients $1,-1,i,-i$, each of the four summands on the
+    right is a completely positive map with one Kraus operator, so every
+    sesquilinear sandwich is a complex linear combination of four
+    completely positive maps.
 \end{theorem}
 
 \begin{proof}
@@ -473,25 +491,6 @@ The next three corollaries support channel decompositions and correspond to
     Apply the polarization identity summand-by-summand.
 \end{proof}
 
-\begin{theorem}[No information without disturbance]
-    \label{thm:linearMap_eq_id_of_fixes_rankOne}
-    \lean{WolfProps.linearMap_eq_id_of_fixes_rankOne}
-    \leanok
-    Let $T : \MN{D} \to \MN{D}$ be linear. If $T(\ketbra{v}{v})
-        = \ketbra{v}{v}$ for every $v \in \C^D$, then
-    $T = \id$. In particular, a quantum channel preserving every
-    pure state equals the identity.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:rankone_ray_scalar_rigidity}
-    Rank-one ray scalar rigidity gives $T=c\,\id$ for some $c\in\C$.
-    If $D>0$, evaluating at the first coordinate projector gives
-    $P_{e_0}=T(P_{e_0})=cP_{e_0}$, whose $(0,0)$ entry yields $c=1$.
-    For $D=0$ the matrix algebra is trivial, so the conclusion also holds.
-\end{proof}
-
 \begin{theorem}[Rank-one extensionality for linear maps]
     \label{thm:linearMap_eq_of_eq_on_rankOne}
     \lean{WolfProps.linearMap_eq_of_eq_on_rankOne}
@@ -509,6 +508,26 @@ The next three corollaries support channel decompositions and correspond to
     complex linear combination of four self-outer-products. Thus $T$
     and $S$ agree on all outer products, in particular on every matrix
     unit. Linearity then gives $T=S$ on all of $\MN{D}$.
+\end{proof}
+
+\begin{theorem}[Linear maps fixing all pure states]
+    \label{thm:linearMap_eq_id_of_fixes_rankOne}
+    \lean{WolfProps.linearMap_eq_id_of_fixes_rankOne}
+    \leanok
+    Let $T : \MN{D} \to \MN{D}$ be linear. If $T(\ketbra{v}{v})
+        = \ketbra{v}{v}$ for every $v \in \C^D$, then
+    $T = \id$. In particular, a quantum channel preserving every
+    pure state equals the identity.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:linearMap_eq_of_eq_on_rankOne}
+    The maps $T$ and $\id$ agree on every $\ketbra{v}{v}$. By polarization
+    these matrices span $\MN{D}$, so
+    Theorem~\ref{thm:linearMap_eq_of_eq_on_rankOne} gives $T=\id$. For a
+    channel, preserving the projections onto unit vectors suffices, since both
+    sides scale by $\|v\|^2$.
 \end{proof}
 
 \begin{definition}[Pure-state ensemble density]
