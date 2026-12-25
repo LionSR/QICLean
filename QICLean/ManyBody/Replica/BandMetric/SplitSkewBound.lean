@@ -10,7 +10,6 @@ public import QICLean.ManyBody.Replica.BandMetric.Prerequisites
 public import QICLean.ManyBody.Replica.Symbol.CoherentSymbolFunction
 import QICLean.ManyBody.Replica.BandMetric.RelativePinBound
 import QICLean.ManyBody.Replica.EtaForms
-import Aesop.Main
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 import QICLean.Analysis.FunctionalCalculus.ProjectionCompressionCfc
 import QICLean.ManyBody.Replica.BandMetric.Energy
@@ -213,112 +212,68 @@ theorem eventually_re_trace_skewSquare_le [∀ v, NeZero (n v)] {π : PYF V}
           realCoherentIntegral k (TransportData.base n) ρ (fun θ =>
             splitBandEta n π D ((EuclideanSpace.equiv _ ℂ).symm θ) ^ (1 / 8 : ℝ)) + ε := by
   classical
-  obtain ⟨hPY, hPF, hYF, hcov⟩ := hπ
-  set x := D ∩ π.Y with hxdef
+  set x := D ∩ π.Y
   have hx : x ⊆ π.Y := Finset.inter_subset_right
-  have h4 := fourPartition_of_isPartition ⟨hPY, hPF, hYF, hcov⟩ hx
+  have h4 := fourPartition_of_isPartition hπ hx
   have hY : x ∪ (π.Y \ x) = π.Y := Finset.union_sdiff_of_subset hx
-  have hmem : ∀ v, v ∈ π.P ∨ v ∈ π.Y ∨ v ∈ π.F := fun v => by
+  obtain ⟨hPY, hPF, hYF, hcov⟩ := id hπ
+  have hmem (v : V) : v ∈ π.P ∨ v ∈ π.Y ∨ v ∈ π.F := by
     have hv : v ∈ π.P ∪ π.Y ∪ π.F := hcov ▸ Finset.mem_univ v
-    simp only [Finset.mem_union] at hv
-    tauto
-  have ha : (0 : ℝ) < 2 * t := by positivity
-  have ht2 : 2 * t / 2 = t := by ring
-  have hL : ∀ k, (bandMetric n t k π).PosDef := fun k =>
-    posDef_bandMetric ⟨hPY, hPF, hYF, hcov⟩ ht0.le k
-  -- the comparison of the two skew operators and of the two coherent integrals
-  have hcmp : ∀ (k : ℕ) (ρ : Matrix (Config k fun v => Fin (n v))
-      (Config k fun v => Fin (n v)) ℂ), ρ.PosSemidef → symProj
-          (copyPerm (∀ v, Fin (n v)) k) * ρ = ρ →
-      ((ρ * skewOperator k (markedSimilarity n t k π.P π.Y π.F h)).trace).re =
+    simpa only [Finset.mem_union, or_assoc] using hv
+  have hcmp (k : ℕ) (ρ : Matrix (Config k fun v => Fin (n v)) (Config k fun v => Fin (n v)) ℂ)
+      (hρ : ρ.PosSemidef) (hsym : symProj (copyPerm (∀ v, Fin (n v)) k) * ρ = ρ) :
+      (ρ * skewOperator k (markedSimilarity n t k π.P π.Y π.F h)).trace.re =
         (ρ * Transport.skewSquare (bandMetric n t k π) (copyMean n k h)).trace.re := by
-    intro k ρ hρ hsym
     rw [markedSimilarity, show leafMetric n t k π.P π.Y π.F = bandMetric n t k π from rfl,
-      mul_skewOperator_eq_mul_skewSquare (hL k) (commute_symProj_bandMetric t k π)
-        (commute_symProj_copyMean k h) hρ.isHermitian hsym]
-  have hplace {D' : Finset V} (hDD' : D ⊆ D') :
-      ∃ K, h = ManyBody.place D' K ∧ 0 ≤ K ∧ K ≤ 1 := by
-    obtain ⟨K, rfl⟩ := ManyBody.exists_eq_place_of_mem_supportedOperators (hh.mono hDD')
-    refine ⟨K, rfl, Matrix.nonneg_iff_posSemidef.mpr
-      (ManyBody.posSemidef_place_iff.mp (Matrix.nonneg_iff_posSemidef.mp h0)), ?_⟩
-    rw [Matrix.le_iff] at h1 ⊢
-    rw [one_sub_localLift] at h1
-    exact ManyBody.posSemidef_place_iff.mp h1
-  rcases hsplit with hsp | hsp
-  · -- a split towards `P`
-    set P₀ := π.P ∩ D
-    set P₁ := π.P \ D
-    have hP : P₀ ∪ P₁ = π.P := by rw [Finset.union_comm]; exact Finset.sdiff_union_inter π.P D
-    have hsk : SkewPartition P₀ P₁ x (π.Y \ x) π.F :=
-      ⟨(Finset.disjoint_sdiff_inter π.P D).symm, Finset.disjoint_sdiff, by rw [hP, hY]; exact hPY,
-        by rw [hP]; exact hPF, by rw [hY]; exact hYF, fun v => by rw [hP, hY]; exact hmem v⟩
-    have hDsub : D ⊆ P₀ ∪ x := fun v hv => by
-      rcases hmem v with h' | h' | h'
-      · exact Finset.mem_union_left _ (Finset.mem_inter.mpr ⟨h', hv⟩)
-      · exact Finset.mem_union_right _ (Finset.mem_inter.mpr ⟨hv, h'⟩)
-      · exact absurd h' (Finset.disjoint_left.mp hsp.2.2 hv)
-    have hDeq : P₀ ∪ x = D := Finset.Subset.antisymm
-      (Finset.union_subset Finset.inter_subset_right Finset.inter_subset_left) hDsub
-    have hP₀x : Disjoint P₀ x :=
-      Finset.disjoint_of_subset_left Finset.inter_subset_left (h4.Px)
-    obtain ⟨K, rfl, hK0, hK1⟩ := hplace hDsub
+      mul_skewOperator_eq_mul_skewSquare (posDef_bandMetric hπ ht0.le k)
+        (commute_symProj_bandMetric t k π) (commute_symProj_copyMean k h) hρ.isHermitian hsym]
+  -- the argument for the receiving outer part `A` and the other outer part `B`
+  have key (A B : Finset V) (hAY : Disjoint A π.Y) (hAB : Disjoint A B) (hYB : Disjoint π.Y B)
+      (hcover : ∀ v, v ∈ A ∨ v ∈ π.Y ∨ v ∈ B) (hDB : Disjoint D B)
+      (hsim : ∀ k, markedSimilarity n t k π.P π.Y π.F h = markedSimilarity n t k A π.Y B h)
+      (hη : ∀ θ, splitBandEta n π D θ = regionalMovementEta A x (π.Y \ x) θ) :
+      ∀ᶠ k in atTop, ∀ ρ : Matrix (Config k fun v => Fin (n v)) (Config k fun v => Fin (n v)) ℂ,
+        ρ.PosSemidef → ρ.trace = 1 → symProj (copyPerm (∀ v, Fin (n v)) k) * ρ = ρ →
+        (ρ * Transport.skewSquare (bandMetric n t k π) (copyMean n k h)).trace.re ≤
+          2 * Entropy.ConditionalSkew.skewConst * (2 * t) ^ 2 * logDim n D ^ (4 : ℝ) *
+            realCoherentIntegral k (TransportData.base n) ρ (fun θ =>
+              splitBandEta n π D ((EuclideanSpace.equiv _ ℂ).symm θ) ^ (1 / 8 : ℝ)) + ε := by
+    have hA : A ∩ D ∪ A \ D = A := by rw [Finset.union_comm, Finset.sdiff_union_inter]
+    have hsk : SkewPartition (A ∩ D) (A \ D) x (π.Y \ x) B :=
+      ⟨(Finset.disjoint_sdiff_inter A D).symm, Finset.disjoint_sdiff, by rwa [hA, hY],
+        by rwa [hA], by rwa [hY], by rwa [hA, hY]⟩
+    have hDeq : A ∩ D ∪ x = D := by
+      ext v
+      have := hcover v
+      have : v ∈ D → v ∉ B := fun hv ↦ Finset.disjoint_left.mp hDB hv
+      simp only [x, Finset.mem_union, Finset.mem_inter]
+      tauto
     have hlog : Real.log
-        (Real.exp 1 * (Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) P₀) *
+        (Real.exp 1 * (Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (A ∩ D)) *
         Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) x))) = logDim n D := by
-      rw [log_exp_mul_card_mul_card hP₀x, hDeq]
-    have hev := hsk.eventually_re_trace_skewOperator_le_regionalMovementEta hK0 hK1 ha
-      (by rw [hlog]; exact hsmall) hε
-    filter_upwards [hev] with k hk ρ hρ htr hsym
+      rw [log_exp_mul_card_mul_card (hAY.mono Finset.inter_subset_left hx), hDeq]
+    obtain ⟨K, rfl⟩ := ManyBody.exists_eq_place_of_mem_supportedOperators (hh.mono hDeq.ge)
+    have hK0 : 0 ≤ K := Matrix.nonneg_iff_posSemidef.mpr
+      (ManyBody.posSemidef_place_iff.mp (Matrix.nonneg_iff_posSemidef.mp h0))
+    have hK1 : K ≤ 1 := by
+      rw [Matrix.le_iff, one_sub_localLift] at h1
+      exact Matrix.le_iff.mpr (ManyBody.posSemidef_place_iff.mp h1)
+    filter_upwards [hsk.eventually_re_trace_skewOperator_le_regionalMovementEta hK0 hK1
+      (show 0 < 2 * t by positivity) (by rwa [hlog]) hε] with k hk ρ hρ htr hsym
     have hb := hk (TransportData.base n) ρ hρ htr (permOp_mul_of_symProj_mul hsym)
-    rw [ht2, hP, hY, hcmp k ρ hρ hsym, hlog, re_coherentIntegral_ofReal _ hρ] at hb
-    have hf : (fun θ : (∀ v, Fin (n v)) → ℂ =>
-        regionalMovementEta π.P x (π.Y \ x) (WithLp.toLp 2 θ) ^ (1 / 8 : ℝ)) =
-        fun θ => splitBandEta n π D ((EuclideanSpace.equiv _ ℂ).symm θ) ^ (1 / 8 : ℝ) :=
-      funext fun θ => by
-        rw [regionalMovementEta_eq_cmi_left h4]
-        simp only [splitBandEta, hsp, ↓reduceIte, x]
-        rfl
-    rw [hf, ← Real.rpow_natCast] at hb
+    rw [show 2 * t / 2 = t by ring, hA, hY, ← hsim, hcmp k ρ hρ hsym, hlog,
+      re_coherentIntegral_ofReal _ hρ, ← Real.rpow_natCast] at hb
+    simp only [hη]
     exact_mod_cast hb
-  · -- a split towards `F`: exchange the outer parts
-    have hnP : ¬ π.SplitsToP D := fun h' => by
+  rcases hsplit with hsp | hsp
+  · refine key π.P π.F hPY hPF hYF hmem hsp.2.2 (fun _ ↦ rfl) fun θ ↦ ?_
+    rw [regionalMovementEta_eq_cmi_left h4, splitBandEta, ite_eq_left hsp]
+  · have hnP : ¬ π.SplitsToP D := fun h' ↦ by
       obtain ⟨v, hv⟩ := hsp.2.1
       exact Finset.disjoint_left.mp h'.2.2 (Finset.mem_inter.mp hv).1 (Finset.mem_inter.mp hv).2
-    set P₀ := π.F ∩ D
-    set P₁ := π.F \ D
-    have hP : P₀ ∪ P₁ = π.F := by rw [Finset.union_comm]; exact Finset.sdiff_union_inter π.F D
-    have hsk : SkewPartition P₀ P₁ x (π.Y \ x) π.P :=
-      ⟨(Finset.disjoint_sdiff_inter π.F D).symm, Finset.disjoint_sdiff,
-        by rw [hP, hY]; exact hYF.symm, by rw [hP]; exact hPF.symm, by rw [hY]; exact hPY.symm,
-        fun v => by rw [hP, hY]; rcases hmem v with h' | h' | h' <;> tauto⟩
-    have hDsub : D ⊆ P₀ ∪ x := fun v hv => by
-      rcases hmem v with h' | h' | h'
-      · exact absurd h' (Finset.disjoint_left.mp hsp.2.2 hv)
-      · exact Finset.mem_union_right _ (Finset.mem_inter.mpr ⟨hv, h'⟩)
-      · exact Finset.mem_union_left _ (Finset.mem_inter.mpr ⟨h', hv⟩)
-    have hDeq : P₀ ∪ x = D := Finset.Subset.antisymm
-      (Finset.union_subset Finset.inter_subset_right Finset.inter_subset_left) hDsub
-    have hP₀x : Disjoint P₀ x :=
-      Finset.disjoint_of_subset_left Finset.inter_subset_left (h4.xF.symm)
-    obtain ⟨K, rfl, hK0, hK1⟩ := hplace hDsub
-    have hlog : Real.log
-        (Real.exp 1 * (Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) P₀) *
-        Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) x))) = logDim n D := by
-      rw [log_exp_mul_card_mul_card hP₀x, hDeq]
-    have hev := hsk.eventually_re_trace_skewOperator_le_swap hK0 hK1 ha
-      (by rw [hlog]; exact hsmall) hε
-    filter_upwards [hev] with k hk ρ hρ htr hsym
-    have hb := hk (TransportData.base n) ρ hρ htr (permOp_mul_of_symProj_mul hsym)
-    rw [ht2, hP, hY, hcmp k ρ hρ hsym, hlog, re_coherentIntegral_ofReal _ hρ] at hb
-    have hf : (fun θ : (∀ v, Fin (n v)) → ℂ =>
-        regionalMovementEta π.F x (π.Y \ x) (WithLp.toLp 2 θ) ^ (1 / 8 : ℝ)) =
-        fun θ => splitBandEta n π D ((EuclideanSpace.equiv _ ℂ).symm θ) ^ (1 / 8 : ℝ) :=
-      funext fun θ => by
-        rw [regionalMovementEta_eq_cmi_left h4.swap]
-        simp only [splitBandEta, hnP, ↓reduceIte, x]
-        rfl
-    rw [hf, ← Real.rpow_natCast] at hb
-    exact_mod_cast hb
+    refine key π.F π.P hYF.symm hPF.symm hPY.symm (fun v ↦ by have := hmem v; tauto) hsp.2.2
+      (fun k ↦ (markedSimilarity_comm ht0.le k hPF h).symm) fun θ ↦ ?_
+    rw [regionalMovementEta_eq_cmi_left h4.swap, splitBandEta, ite_eq_right hnP]
 
 /-- The constant `C = 2 skewConst` of Lemma 6.4 at a split leaf (`05-replicas.tex`, display
 `replicas:skew-bound`, lines 640–660), the coefficient in `splitSkewBoundAt`. -/
