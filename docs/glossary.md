@@ -100,13 +100,27 @@ constructions.
 ## Boundary of a region for an interaction
 
 - **Declaration:** `ManyBody.interactionBoundary` in
-  `QICLean/ManyBody/Thermal/ClassicalMarkovField.lean`.
+  `QICLean/ManyBody/Dynamics/LocalInteraction.lean`.
 - **Meaning:** The sites of a region A that lie in the support of an interaction
   term not contained in A.
-- **Source:** arXiv:0704.3906, before eq. `boundaryC`.
-- **Used by:** `ManyBody.stateMutualInformation_classicalGibbs_le`.
+- **Source:** arXiv:0704.3906, before eq. `boundaryC`; arXiv:1810.02428,
+  before Theorem `thm:lrb`.
+- **Used by:** `ManyBody.stateMutualInformation_classicalGibbs_le` and the
+  propagation bound `ManyBody.norm_commutator_propagator_le_of_continuousOn`.
 - **Boundaries:** It counts sites, not terms: a site in several crossing supports
   counts once.
+
+## Logarithmic weight
+
+- **Declaration:** `Real.logWeight` in `QICLean/Analysis/Real/LogarithmicWeight.lean`.
+- **Meaning:** The function r/(log r)^p for r ≥ e^p, continued by its value at
+  e^p for smaller r. It is nonnegative, nondecreasing and subadditive.
+- **Source:** arXiv:1810.02428, Section `sec:3_common_weights`.
+- **Used by:** `Real.logWeight_add_le`; with
+  `ManyBody.IsDecayFunction.mul_weight` it gives decay functions between the
+  stretched exponentials and the exponential.
+- **Boundaries:** The exponent p is positive in the monotonicity and in the
+  subadditivity.
 
 ## Negativity and base norm of a cone
 

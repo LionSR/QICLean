@@ -39,7 +39,7 @@ total weight at most `b (|D₁| + |D₂|) M e^{-c'' m^α}`. The other crossing t
 ## References
 
 * Bachmann, Michalakis, Nachtergaele and Sims, arXiv:1102.0842, Theorems `thm:lrbtdints` and
-  `thm:lrbpe`; Nachtergaele, Sims and Young, arXiv:1810.02428, Section 3.
+  `thm:lrbpe`; Nachtergaele, Sims and Young, arXiv:1810.02428, Theorem `thm:lrb`.
 -/
 
 @[expose] public section

@@ -1,0 +1,118 @@
+\documentclass{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\input{command}
+\providecommand{\gapnote}[2]{\par\noindent\textbf{Verdict:} #1 (#2).\par}
+\providecommand{\leanid}[1]{\textsf{\detokenize{#1}}}
+\title{Four Statements on Decay Functions in Nachtergaele, Sims and Young}
+\author{}
+\date{2026-12-25}
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+The statements are in the Appendix of Nachtergaele, Sims and
+Young~\cite{NachtergaeleSimsYoung2019},
+\href{https://arxiv.org/abs/1810.02428}{arXiv:1810.02428}; labels are those of
+the \TeX\ source. There $(\Gamma,d)$ is a countable metric space, $b_x(n)$ is
+the ball of radius $n$, and an $F$-function is a nonincreasing positive
+function $F$ on $[0,\infty)$ with
+\begin{align}
+  \lVert F\rVert&=\sup_x\sum_yF(d(x,y))<\infty,&
+  C_F&=\sup_{x,y}\sum_z\frac{F(d(x,z))F(d(z,y))}{F(d(x,y))}<\infty.
+  \label{eq:nsy19_decay_function}
+\end{align}
+The space is $\nu$-regular when $|b_x(n)|\le\kappa n^\nu$ for all $x$ and all
+$n\ge1$. The Lieb--Robinson bound and the comparison of dynamics in the source
+do not use the four statements below.
+
+\section{Decay functions and regularity}
+Proposition \path{nu-reg-F-function}~(ii) states that $\Gamma$ is
+$\nu$-regular if $(1+r)^{-(\nu+\epsilon)}$ is an $F$-function for every
+$\epsilon>0$. The proof takes the infimum over $\epsilon$ in
+$|b_x(n)|\le\lVert F\rVert(1+n)^{\nu+\epsilon}$, but $\lVert F\rVert$ depends
+on $\epsilon$ and may diverge as $\epsilon\to0$.
+
+The statement fails. Let $g(r)=r/\log r$ for $r\ge e$ and $g(r)=e$ for
+$0<r\le e$. This function is nondecreasing and subadditive, so
+$d(x,y)=g(|x-y|)$ for $x\ne y$, with $d(x,x)=0$, is a metric on $\mathbb Z$.
+For every $\epsilon>0$,
+\begin{align}
+  \sum_{y}\bigl(1+d(x,y)\bigr)^{-(1+\epsilon)}
+  \le C+2\sum_{r\ge3}\Bigl(\frac{\log r}{r}\Bigr)^{1+\epsilon}<\infty,
+  \label{eq:nsy19_log_metric_sum}
+\end{align}
+uniformly in $x$, and the convolution condition follows from the convexity
+of $t\mapsto t^{1+\epsilon}$ as in the source. All these functions are therefore
+$F$-functions with $\nu=1$. The ball of radius $n$ contains all $y$ with
+$3\le|x-y|\le n\log n$ for large $n$, because
+$g(n\log n)=n\log n/(\log n+\log\log n)\le n$. Its size is not bounded by a
+multiple of $n$, and $(\mathbb Z,d)$ is not $1$-regular.
+
+What the inequality of the proof gives is that $\Gamma$ is $\nu'$-regular for
+every $\nu'>\nu$. The library has the inequality itself,
+$|b_x(n)|\,F(n)\le\lVert F\rVert$, in
+\leanid{ManyBody.IsDecayFunction.card_graphBall_mul_le}.
+
+\section{The remark before the proposition}
+After eq.\ \path{Gballbd} the source states that $\Gamma$ is $\nu$-regular if it
+has an $F$-function with $F(r)\le Cr^{-\nu}$. The inequality must be reversed:
+$F(r)\ge Cr^{-\nu}$ with $C>0$ for $r\ge1$ gives
+$|b_x(n)|\le\lVert F\rVert n^\nu/C$. As printed the claim fails on
+$\mathbb Z^3$: the $F$-function $e^{-r}(1+r)^{-4}$ is at most $r^{-1}$, and
+$\mathbb Z^3$ is not $1$-regular.
+
+\section{Dilation}
+Let $F(r)=e^{-g(r)}(1+r)^{-p}$ with $p\ge1$ and $\tilde F(r)=F(\epsilon r)$.
+Proposition \path{prop:mod_F_2}~(i) states $C_{\tilde F}\le2^p\lVert\tilde F\rVert$.
+The convexity argument gives the convolution constant of the power
+$P_\epsilon(r)=(1+\epsilon r)^{-p}$, and the weight does not increase it, so
+\begin{align}
+  C_{\tilde F}\le2^p\lVert P_\epsilon\rVert
+  \le2^p\max\{1,\epsilon^{-p}\}\lVert P_1\rVert.
+  \label{eq:nsy19_dilation}
+\end{align}
+The norm on the right belongs to the function without the weight and cannot be
+replaced by $\lVert\tilde F\rVert$. Take $\Gamma=\mathbb Z$, $p=3/2$,
+$\epsilon=1$ and $g(r)=ar$. For $x=0$ and $y=n$ the sites $0\le z\le n$ alone give
+\begin{align}
+  C_F\ge\sum_{z=0}^n\Bigl(\frac{1+n}{(1+z)(1+n-z)}\Bigr)^{3/2}
+  \ge2\sum_{z=0}^{3}(1+z)^{-3/2}>3.3
+  \label{eq:nsy19_dilation_counterexample}
+\end{align}
+for $n\ge7$ and every $a$, while $2^{3/2}\lVert F\rVert\to2^{3/2}<2.9$ as
+$a\to\infty$. The corrected bound~(\ref{eq:nsy19_dilation}) is
+\leanid{ManyBody.isDecayFunction_rpow} together with
+\leanid{ManyBody.IsDecayFunction.mul_weight}. That $\tilde F$ is an
+$F$-function, and the bound on $\lVert\tilde F\rVert$, are correct.
+
+\section{Constant values on a ball}
+Proposition \path{prop:mod_F_1} replaces $F(r)$ by $c\ge F(a)$ for $r\le a$ and
+bounds the norm of the result by $c\kappa a^\nu+\lVert F\rVert$. Regularity
+bounds the balls of radius $n\ge1$ only. For $a=0$ the new norm is
+$\lVert F\rVert+c-F(0)$, but the printed bound is $\lVert F\rVert$, which is
+smaller when $c>F(0)$. The bound is correct for $a\ge1$, and
+with $c\sup_x|b_x(a)|+\lVert F\rVert$ for all $a\ge0$. The latter is
+\leanid{ManyBody.IsDecayFunction.step}.
+
+\section{Misprints}
+\begin{itemize}
+  \item In Section \path{app:sec_weight_F} the terms of an interaction adapted
+        to $(1+r)^{-(\nu+\epsilon)}$ decay like
+        $(1+\operatorname{diam}X)^{-(\nu+\epsilon)}$. The printed exponent is
+        $-\nu+\epsilon$.
+  \item After Theorem \path{thm:continuity} the bound on
+        $\tau^\Lambda-\tau^{\Lambda_0}$ is said to be nontrivial if
+        $d(X,\Lambda\setminus\Lambda_0)$ is small. It is nontrivial if this
+        distance is large.
+  \item In the proof of Lemma \path{lem:weight_int_dec} the function $\chi_1$
+        vanishes when $x,y\in X$, although such $X$ contribute to the term
+        $m=0$. It has to be one for $m=0$. The estimates that follow are
+        unaffected.
+\end{itemize}
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}
