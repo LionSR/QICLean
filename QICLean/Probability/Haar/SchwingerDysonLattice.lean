@@ -7,6 +7,7 @@ module
 
 public import QICLean.Analysis.Norm.GroupAverage
 public import QICLean.Analysis.Norm.SchwingerDysonPositivity
+public import QICLean.Analysis.Norm.ReflectionPositivityMonomial
 public import QICLean.Probability.Haar.UnitaryHaar
 public import QICLean.Spectral.Eigenvalue.UnitaryLogarithm
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
@@ -488,5 +489,63 @@ theorem tendsto_gibbs_specialUnitaryLattice_gaugeInvariant [Nonempty n]
   exact closure_linkCurveSU
 
 end Levels
+
+/-! ### Site-reflection positivity alone, on the torus -/
+
+section Torus
+
+open ReflectionTorus
+
+variable {D h : ℕ} [NeZero h]
+
+/-- The site reflection of a `U(N)` configuration on the torus: `(θx)_l = x_{θl}`, and
+`(θx)_l = (x_{θl})^†` for the reversed links of direction `ν`. -/
+def reflectConfig (r : Fin D × ZMod (2 * h)) (x : Link D h → unitaryGroup n ℂ) :
+    Link D h → unitaryGroup n ℂ :=
+  fun l ↦ if l.2 = r.1 then star (x (reflectLink r l)) else x (reflectLink r l)
+
+/-- **The bootstrap with site-reflection positivity alone converges on the torus**, `U(N)` links
+(arXiv:2404.16925, line 924: "The convergence of the bootstrap based on the reflection
+positivity is also non-conclusive"). On the torus `(ℤ_{2h})^D`, `D ≥ 2`, let `ω_k` satisfy
+`ω_k 1 = 1`, the Schwinger–Dyson equations for `g` of degree at most `k`, and site-reflection
+positivity `ω_k (Θ F · F) ≥ 0` for every site reflection and every combination `F` of monomials
+of the closed half with degree at most `k` on every link. No Hermitian-conjugation positivity is
+assumed. Then `ω_k f → ∫ f e^S / ∫ e^S`. -/
+theorem tendsto_gibbs_torus_of_reflection (hD : 2 ≤ D)
+    (S : polynomialFunctions (linkRep (Link D h) n))
+    (ω : ℕ → polynomialFunctions (linkRep (Link D h) n) →ₗ[ℂ] ℂ) (hω1 : ∀ k, ω k 1 = 1)
+    (hRP : ∀ k r (F Q : polynomialFunctions (linkRep (Link D h) n)),
+      F ∈ Submodule.span ℂ (monomial (fun x l ↦ (x l).val) (linkRep_apply (Link D h) n) ''
+        halfMonomials D h n hD r k) →
+      (Q : (Link D h → unitaryGroup n ℂ) → ℂ) =
+        Θ reflectConfig r (F : (Link D h → unitaryGroup n ℂ) → ℂ) * F → 0 ≤ ω k Q)
+    (hSD : ∀ k i (g : polynomialFunctions (linkRep (Link D h) n)),
+      (g : (Link D h → unitaryGroup n ℂ) → ℂ) ∈ degreeLE (linkRep (Link D h) n) k →
+        ω k (linkDerivation i g + g * linkDerivation i S) = 0) :
+    ∫ x, Complex.exp ((S : (Link D h → unitaryGroup n ℂ) → ℂ) x)
+        ∂(Measure.pi fun _ ↦ unitaryHaar n) ≠ 0 ∧
+      ∀ f : polynomialFunctions (linkRep (Link D h) n), Tendsto (fun k ↦ ω k f) atTop
+        (𝓝 ((∫ x, (f : (Link D h → unitaryGroup n ℂ) → ℂ) x * Complex.exp ((S : _ → ℂ) x)
+          ∂(Measure.pi fun _ ↦ unitaryHaar n)) /
+          ∫ x, Complex.exp ((S : (Link D h → unitaryGroup n ℂ) → ℂ) x)
+            ∂(Measure.pi fun _ ↦ unitaryHaar n))) := by
+  have hrefl : ∀ (r : Fin D × ZMod (2 * h)) (x : Link D h → unitaryGroup n ℂ) (l : Link D h),
+      ((reflectConfig r x l : unitaryGroup n ℂ) : Matrix n n ℂ) =
+      if l.2 = r.1 then star ((x (reflectLink r l)).val) else (x (reflectLink r l)).val := by
+    intro r x l; unfold reflectConfig; split_ifs <;> rfl
+  refine tendsto_gibbs (ρ := linkRep (Link D h) n) (Measure.pi fun _ : Link D h ↦ unitaryHaar n)
+    (ι := Link D h × {X : Matrix n n ℂ // Xᴴ = -X})
+    (γ := fun i ↦ linkCurve i.1 i.2) (hγ := fun i ↦ linkCurve_add i.1 i.2)
+    (X := fun i ↦ linkGenerator i.1 i.2) (hX := hasDerivAt_linkRep_linkCurve)
+    (continuous_linkRep (Link D h) n) ?_ S ω hω1 ?_ hSD
+  · exact closure_linkCurve
+  · refine eventually_norm_le_one (D := D) (h := h) (n := n)
+      (G := Link D h → unitaryGroup n ℂ) (ρ := linkRep (Link D h) n)
+      (fun x l ↦ (x l).val) (linkRep_apply (Link D h) n)
+      reflectConfig hrefl hD (fun x l ↦ (x l).property) ω hω1 ?_
+    intro k r F Q hF hQ
+    exact hRP k r F Q hF hQ
+
+end Torus
 
 end SchwingerDyson
