@@ -109,6 +109,14 @@ theorem graphBall_mono (G : SimpleGraph V) (a : V) : Monotone (graphBall G a) :=
   apply mem_graphBall.mpr
   exact (mem_graphBall.mp hx).trans (by exact_mod_cast hmn)
 
+/-- Two sites of a ball of radius `l` are at distance at most `2l`. -/
+theorem edist_le_two_mul_of_mem_graphBall {G : SimpleGraph V} {x y z : V} {l : ℕ}
+    (hy : y ∈ graphBall G x l) (hz : z ∈ graphBall G x l) : G.edist y z ≤ (2 * l : ℕ) := by
+  calc G.edist y z ≤ G.edist y x + G.edist x z := G.edist_triangle
+    _ ≤ (l : ℕ∞) + l := add_le_add
+      (by simpa only [G.edist_comm] using mem_graphBall.mp hy) (mem_graphBall.mp hz)
+    _ = (2 * l : ℕ) := by simp [two_mul]
+
 /-- A site at infinite distance belongs to no finite graph ball. Source: area law,
 `09-amplification.tex`, lines 133–137. -/
 theorem notMem_graphBall_of_edist_eq_top {G : SimpleGraph V} {a y : V}

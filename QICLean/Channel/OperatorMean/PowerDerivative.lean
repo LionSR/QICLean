@@ -15,6 +15,7 @@ import QICLean.Analysis.Calculus.NeumannInverse
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 import QICLean.Analysis.Resolvent.FunctionalCalculus
 import QICLean.Channel.Positive.NPositiveIntegral
+import QICLean.Analysis.Order.LoewnerInverse
 
 /-!
 # The Fréchet derivative of a real power of a positive definite matrix
@@ -141,17 +142,6 @@ theorem rpow_eq_integral {X : Matrix n n ℂ} (hX : X.PosSemidef) {p : ℝ}
         congr 1
         exact setIntegral_congr_fun measurableSet_Ioi fun t ht ↦
           cfc_rpowIntegrand₀₁_eq_rpowIntegrand hX hp ht
-
-set_option linter.unusedFintypeInType false in
-/-- A positive definite matrix dominates a positive multiple of the identity. -/
-theorem PosDef.exists_pos_smul_one_le {C : Matrix n n ℂ} (hC : C.PosDef) :
-    ∃ c : ℝ, 0 < c ∧ c • (1 : Matrix n n ℂ) ≤ C := by
-  cases isEmpty_or_nonempty n with
-  | inl _ => exact ⟨1, one_pos, le_of_eq (Subsingleton.elim _ _)⟩
-  | inr _ =>
-    obtain ⟨c, hc, hcC⟩ := (CFC.exists_pos_algebraMap_le_iff C
-      hC.isHermitian.isSelfAdjoint).mpr fun x hx ↦ hC.isStrictlyPositive.spectrum_pos hx
-    exact ⟨c, hc, by rwa [Algebra.algebraMap_eq_smul_one] at hcC⟩
 
 /-- A lower bound `c • 1 ≤ C` with `c > 0` bounds the shifted inverse:
 `‖(t + C)⁻¹‖ ≤ (t + c)⁻¹` for `t ≥ 0`. -/

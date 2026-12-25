@@ -8,6 +8,7 @@ module
 public import QICLean.Circuit.Protocol.Teleportation.Chains
 public import QICLean.Circuit.Geometry.Graph
 import QICLean.Circuit.Model.UnitaryPlacement
+import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # Gates between distant registers of several sites in constant depth with measurements

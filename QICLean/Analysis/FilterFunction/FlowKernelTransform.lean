@@ -21,9 +21,9 @@ there. The proof integrates by parts on the two half-lines; the jump of `W` at `
 
 ## Main results
 
-* `SpectralFilter.integral_spectralFlowKernel_mul_exp` — the transform at `ω ≠ 0`.
+* `SpectralFilter.integral_spectralFlowKernel_mul_exp_of_ne_zero` — the transform at `ω ≠ 0`.
 * `SpectralFilter.integral_spectralFlowKernel` — `∫ W = 0`.
-* `SpectralFilter.integral_spectralFlowKernel_mul_exp'` — both cases, with `i/0 = 0`.
+* `SpectralFilter.integral_spectralFlowKernel_mul_exp` — both cases, with `i/0 = 0`.
 
 ## References
 
@@ -58,7 +58,8 @@ private theorem tendsto_spectralFlowKernel (hp : 1 ≤ p) (hδ : 0 < δ) {l : Fi
 
 /-- **The Fourier transform of the kernel of the flow.** The time integrations at the end of the
 proof of Bachmann, Michalakis, Nachtergaele and Sims, arXiv:1102.0842, Proposition `prop:main`. -/
-theorem integral_spectralFlowKernel_mul_exp (hp : 1 ≤ p) (hδ : 0 < δ) {ω : ℝ} (hω : ω ≠ 0) :
+theorem integral_spectralFlowKernel_mul_exp_of_ne_zero (hp : 1 ≤ p) (hδ : 0 < δ) {ω : ℝ}
+    (hω : ω ≠ 0) :
     ∫ t : ℝ, (spectralFlowKernel p δ t : ℂ) * Complex.exp (t * ω * Complex.I) =
       (1 - spectralCutoff p δ ω) * (Complex.I / ω) := by
   have hωC : (ω : ℂ) ≠ 0 := by exact_mod_cast hω
@@ -142,11 +143,11 @@ theorem integral_spectralFlowKernel :
 
 /-- The Fourier transform of the kernel of the flow at every frequency; at `ω = 0` both sides
 vanish, with the convention `i/0 = 0`. -/
-theorem integral_spectralFlowKernel_mul_exp' (hp : 1 ≤ p) (hδ : 0 < δ) (ω : ℝ) :
+theorem integral_spectralFlowKernel_mul_exp (hp : 1 ≤ p) (hδ : 0 < δ) (ω : ℝ) :
     ∫ t : ℝ, (spectralFlowKernel p δ t : ℂ) * Complex.exp (t * ω * Complex.I) =
       (1 - spectralCutoff p δ ω) * (Complex.I / ω) := by
   rcases eq_or_ne ω 0 with rfl | hω
   · simp [integral_complex_ofReal, integral_spectralFlowKernel]
-  · exact integral_spectralFlowKernel_mul_exp hp hδ hω
+  · exact integral_spectralFlowKernel_mul_exp_of_ne_zero hp hδ hω
 
 end SpectralFilter
