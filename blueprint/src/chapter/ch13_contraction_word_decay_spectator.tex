@@ -15,8 +15,7 @@ $\xi\in\mathcal H\otimes\mathcal K$ and a spectator coordinate $r$, write
 $\xi_r(i)=\xi(i,r)$. The estimates below give the finite-word spectator
 step in the excited-state argument of
 the section \emph{Amplifying the collar estimate} of
-\cite{OpenAI2026AreaLaw}. No product-vector restriction is
-placed on $\xi$.
+\cite{OpenAI2026AreaLaw}.
 
 \begin{theorem}[Spectator coordinate identities]
     \label{thm:contraction_spectator_slices}
@@ -25,21 +24,15 @@ placed on $\xi$.
         Matrix.norm_sq_toEuclideanLin_kronecker_one_eq_sum}
     \leanok
     For every operator $A$ on $\mathcal H$ and every joint vector $\xi$,
-    \begin{align}
-        ((A\otimes I_{\mathcal K})\xi)_r & = A\xi_r,
-        \label{eq:contraction_spectator_slices}\\
-        \|\xi\|^2 & = \sum_r\|\xi_r\|^2, \notag\\
-        \|(A\otimes I_{\mathcal K})\xi\|^2 & = \sum_r\|A\xi_r\|^2. \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{gather} ((A\otimes I_{\mathcal K})\xi)_r = \tn{ A & \langle r| \\ \xi & }  = A\xi_r\,, \label{eq:contraction_spectator_slices} \\ \|(A\otimes I_{\mathcal K})\xi\|^2 = \tn{ \bar\xi & \\ A^\dagger & | \\ A & | \\ \xi & } = \sum_r\;\tn{ \bar\xi & \\ A^\dagger & |r\rangle \\ A & \langle r| \\ \xi & } = \sum_r\|A\xi_r\|^2\,. \notag \end{gather}
+    \end{tnmath}
+    In particular $\|\xi\|^2=\sum_r\|\xi_r\|^2$.
 \end{theorem}
 \begin{proof}
     \leanok
-    With $\mathcal H$ on the left wire and $\mathcal K$ on the right one, the
-    coordinate $r$ is taken on the wire that $A$ does not meet:
-    \begin{tnmath}
-        \[ ((A\otimes I_{\mathcal K})\xi)_r = \tn{ A & \langle r| \\ \xi & }\,,\qquad\qquad \|(A\otimes I_{\mathcal K})\xi\|^2 = \tn{ \bar\xi & \\ A^\dagger & | \\ A & | \\ \xi & } = \sum_r\;\tn{ \bar\xi & \\ A^\dagger & |r\rangle \\ A & \langle r| \\ \xi & }\,. \]
-    \end{tnmath}
-    With $A=I$ this is the formula for $\|\xi\|^2$.
+    The coordinate $r$ is taken on the wire of $\mathcal K$, which $A$ does not
+    meet, and $\sum_r|r\rangle\langle r|=I_{\mathcal K}$. For $\|\xi\|^2$ take $A=I$.
 \end{proof}
 
 \begin{definition}[Word energy with spectators]
@@ -48,11 +41,9 @@ placed on $\xi$.
     \leanok
     \uses{def:contraction_word}
     For the chronological products $D_m(w)$, define
-    \begin{align}
-        A_m^{\mathcal K}(\xi)
-         & =\sum_{w\in\mathcal I^m}\|(D_m(w)\otimes I_{\mathcal K})\xi\|^2.
-        \label{eq:contraction_spectator_energy}
-    \end{align}
+    \begin{tnmath}
+        \[ A_m^{\mathcal K}(\xi) = \sum_{w\in\mathcal I^m}\|(D_m(w)\otimes I_{\mathcal K})\xi\|^2 = \sum_{w\in\mathcal I^m}\;\tn{ \bar\xi & \\ {D_m(w)^\dagger} : gate, orange & | \\ {D_m(w)} : gate, orange & | \\ \xi & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Word products and slice sums]
@@ -144,15 +135,13 @@ placed on $\xi$.
     Every joint vector whose slices are orthogonal to $\Omega$ is zero.
     If $\|\Omega\|=1$, then
     $((I-|\Omega\rangle\langle\Omega|)\otimes I_{\mathcal K})\zeta=0$
-    for every $\zeta$. These conclusions require no condition on
-    $k_i\Omega$.
+    for every $\zeta$.
 \end{theorem}
 \begin{proof}
     \leanok
     \uses{thm:contraction_word_decay,thm:contraction_spectator_projection}
     For each excited slice $v=\xi_r$, the one-step inequality gives
     $0\le\sum_i\|\sqrt{I-k_i}v\|^2\le(N-g)\|v\|^2$.
-    Since $g>N$, this forces $v=0$; this argument uses no condition on
-    $k_i\Omega$. Thus every joint coordinate is zero. For the projected
+    Since $g>N$, this forces $v=0$. Thus every joint coordinate is zero. For the projected
     statement, normalization gives the required slice orthogonality.
 \end{proof}

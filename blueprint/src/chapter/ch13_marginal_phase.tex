@@ -7,12 +7,10 @@
 \section{Comparing marginal phases}
 \label{ch:marginal_phase}
 
-This section formalizes the resolvent argument behind the marginal-phase
-comparison of~\cite[Lemma~5.2]{OpenAI2026AreaLaw}: a change in products of
-marginal imaginary powers is controlled by a conditional mutual information,
-with constants depending only on the dimension of the moved system. The
-faithful case is proved first and singular states are reached by a faithful
-approximation.
+By the marginal-phase comparison of~\cite[Lemma~5.2]{OpenAI2026AreaLaw}, a
+change in products of marginal imaginary powers is controlled by a conditional
+mutual information, with constants depending only on the dimension of the moved
+system.
 
 \begin{tntensors}
     \tndeclare{\theta}{state, green} \tndeclare{\bar\theta}{state, green, down}
@@ -109,7 +107,6 @@ $\delta_v=(A+v)^{-1}a_0-V(B+v)^{-1}b_0$.
     \lean{Matrix.PosSemidef.le_card_smul_one_kronecker_partialTraceLeft}
     \leanok
     For positive semidefinite $\rho$ on $X\otimes Y$,
-    $\rho\le(\dim X)\,(I_X\otimes\operatorname{tr}_X\rho)$, that is
     \begin{tnmath}
         \[
             \tn[up={X,Y}]{ \rho : wide=2 & }\;\le\;\dim X\;\;\tn[up={X,Y}, trace=y_2]{ | & \rho : wide=2 & }\,.
@@ -210,7 +207,7 @@ the identity on its kernel.
         \]
     \end{tnmath}
     where $\mathcal R_\eta$ is taken with $D=d$. In particular the two phase products
-    agree on $\theta$ if $\eta=0$. The
+    agree on $\theta$ if $\eta=0$, and the
     constant does not depend on $\dim P$, $\dim U$ or $\dim F$.
 \end{theorem}
 

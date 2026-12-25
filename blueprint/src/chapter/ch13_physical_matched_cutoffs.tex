@@ -80,7 +80,6 @@
         \quad\Longrightarrow\quad
         (I\otimes P_Q(k(B_{\rm sh}/z+B_{\rm exc})))\varphi=\varphi.
     \end{align*}
-    No normalization of $\varphi$ is required.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:matched_schur_cutoff_absorption}
@@ -119,11 +118,10 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:exterior_region_symmetric_difference,def:compressed_site_region_coordinates}
-    The set $B\triangle Q$ is disjoint from $X$. For $B\subseteq Q$, with the
-    auxiliary site in red,
+    The set $B\triangle Q$ is disjoint from $X$. For $B\subseteq Q$,
     \begin{tnmath}
         \[ V : \tn[lattice, gap=1.2]{ X : region, gray, above \on (1,1)..(3,1) \\ Q : region, blue, above \on (4,1)..(9,1) \\ \row{1}{11} \\ B : brace, below \on (4,1)..(7,1) \\ B\triangle Q : brace, below \on (8,1)..(9,1) } \qquad
-            \widehat V : \tn[lattice, gap=1.2]{ \widehat Q : region, blue, above \on (4,1)..(9,1) \\ : point, red \at (3,1) \\ \row{4}{11} \\ \widehat B : brace, below \on (4,1)..(7,1) \\ \widehat B\triangle\widehat Q : brace, below \on (8,1)..(9,1) }\,. \]
+            \widehat V : \tn[lattice, gap=1.2]{ \widehat Q : region, blue, above \on (4,1)..(9,1) \\ : point, red \at (3,1) \\ {*} : note, above \on (3,1) \\ \row{4}{11} \\ \widehat B : brace, below \on (4,1)..(7,1) \\ \widehat B\triangle\widehat Q : brace, below \on (8,1)..(9,1) }\,. \]
     \end{tnmath}
     Its exterior configurations are in bijection with its original physical
     configurations, and the auxiliary coordinate does not occur.
@@ -151,7 +149,7 @@
     \begin{align*}
         (I\otimes\widehat P_{\widehat Q}(k(B_{\rm sh}/z+B_{\rm exc})))\varphi=\varphi.
     \end{align*}
-    The vector $\Omega$ need not be normalized. This is the matched-region
+    This is the matched-region
     implication in \cite[Section~8, lines~332--365]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
