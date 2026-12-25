@@ -1156,9 +1156,8 @@
 
 \begin{proof}\leanok
     Diagonalize $A=U\diag(\mu_i)U^\dagger$, set $w=U^\dagger v$, and put
-    $p_i=|w_i|^2$. The expectation of the support projection is
-    $\sum_{\mu_i\ne0}p_i=\langle v,v\rangle=\sum_ip_i$, so every spectral weight at
-    zero vanishes.
+    $p_i=|w_i|^2$. The support condition implies
+    $\mu_i=0\Longrightarrow w_i=0$, so every spectral weight at zero vanishes.
     Thus $p_i\geq0$ for every $i\in S=\{i:\mu_i>0\}$ and
     $\sum_{i\in S}p_i=1$. The spectral formulas give
     \begin{align}
