@@ -69,12 +69,12 @@ open scoped ComplexOrder
 variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
 
 /-- **The Schmidt tail from one mixture.** If a mixture of pure states of Schmidt rank at most
-`K` has normalized overlap at least `1 - η` with the unit vector `Ψ`, then the eigenvalues of
+`K` has normalized overlap at least `1 - η` with the vector `Ψ`, then the eigenvalues of
 `C Cᴴ` beyond the `K` largest add up to at most `η`, where `C` is the coefficient matrix of
 `Ψ`. Hastings, arXiv:0705.2024v4, proof of Lemma 2, lines 333–345 (eq. `constraint`). The
-argument uses neither the normalization `_hΨ` nor the sign `_hη`. -/
+argument needs no normalization of `Ψ`. -/
 theorem one_sub_kyFanNorm_le_of_schmidtRank_mixture (Ψ : m × n → ℂ)
-    (_hΨ : star Ψ ⬝ᵥ Ψ = 1) {K r : ℕ} {η : ℝ} (_hη : 0 ≤ η) (w : Fin r → ℝ)
+    {K r : ℕ} {η : ℝ} (w : Fin r → ℝ)
     (ψ : Fin r → m × n → ℂ) (hw : ∀ i, 0 ≤ w i) (hψ : ∀ i, HasSchmidtRankLE K (ψ i))
     (htot : 0 < ∑ i, w i * (star (ψ i) ⬝ᵥ ψ i).re)
     (hov : (1 - η) * ∑ i, w i * (star (ψ i) ⬝ᵥ ψ i).re ≤ ∑ i, w i * ‖star Ψ ⬝ᵥ ψ i‖ ^ 2) :
@@ -174,7 +174,7 @@ theorem exists_eigenvalues₀_tail_le_of_schmidtRank_mixtures (Ψ : m × n → �
     linarith))
   obtain ⟨r, w, ψ, hw, hψ, htot, hov⟩ := hmix s hlt
   have hky : 1 - η ≤ hρ.kyFanNorm (k * D ^ (2 * s)) := by
-    have := one_sub_kyFanNorm_le_of_schmidtRank_mixture Ψ hΨ (by positivity) w ψ hw hψ htot hov
+    have := one_sub_kyFanNorm_le_of_schmidtRank_mixture Ψ w ψ hw hψ htot hov
     linarith
   have hfilter := hρ.sum_eigenvalues₀_filter_le (k * D ^ (2 * s))
   rw [htrace] at hfilter

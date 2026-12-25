@@ -235,7 +235,7 @@ theorem unitaryHaar_not_isViable_randomSubspace_le (b : OrthonormalBasis ι ℂ 
     have hw : 1 - δ ≤ ‖w‖ ^ 2 := by
       have := (isCloseTo_iff.mp hT) _ v.property
       rwa [hv1, one_pow, mul_one] at this
-    rw [hPw, hμ _ _ (randomSubspace_le b A U)]
+    rw [hPw, hμ]
     calc 4 * c ≤ s / (2 * q) * ‖w‖ ^ 2 := by
           have h4c : 4 * c = s / (2 * q) * (1 - δ) := by
             rw [hc_def]

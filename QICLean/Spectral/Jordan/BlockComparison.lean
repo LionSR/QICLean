@@ -120,7 +120,7 @@ theorem l2_opNorm_jordanBlock_pow_le_of_norm_eq {D E : ℕ} (hDE : D ≤ E)
   exact l2_opNorm_jordanBlock_pow_mono_dim hDE _ n
 
 /-- A zero-eigenvalue block vanishes from its nilpotence index onward. -/
-theorem jordanBlock_zero_pow_eq_zero (D : ℕ) [NeZero D] (n : ℕ) (hn : D ≤ n) :
+theorem jordanBlock_zero_pow_eq_zero (D : ℕ) (n : ℕ) (hn : D ≤ n) :
     jordanBlock D 0 ^ n = 0 := by
   simpa [jordanBlock] using nilpotentShift_pow_eq_zero_of_ge_D D hn
 

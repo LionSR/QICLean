@@ -268,7 +268,7 @@ variable {ι : Type*} [Fintype ι] {D : ℕ}
  to its rank-one fixed-point projection. Source: Nachtergaele,
 arXiv:cond-mat/9410110, equations (3.1)--(3.2b) and Section 6. -/
 theorem Kraus.HasComplementaryFixedPointGap.transferMap_pow_tendsto_fixedPointProj
-    [NeZero D] {A : ι → Matrix (Fin D) (Fin D) ℂ} {ρ : Matrix (Fin D) (Fin D) ℂ}
+    {A : ι → Matrix (Fin D) (Fin D) ℂ} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) :
     let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin D) (Fin D) ℂ)
     Tendsto (fun n : ℕ => Φ ((Kraus.mapLM A) ^ n)) atTop

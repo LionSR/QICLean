@@ -172,13 +172,7 @@ theorem quasilocal_region_localization (q : ℕ) (hq : 1 ≤ q) (R : ℕ) (J : �
             hUu).trans
         (Finset.sum_le_univ_sum_of_nonneg (fun _ ↦ by positivity))
   have hτnorm : ‖ManyBody.heisenbergEvolution h.hamiltonian t A‖ = ‖A‖ :=
-    letI : NormedAlgebra ℚ (Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ) :=
-      .restrictScalars ℚ ℝ (Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ)
-    (CStarRing.norm_mul_mem_unitary
-      (NormedSpace.exp (t • (Complex.I • h.hamiltonian)) * A)
-      (NormedSpace.exp_mem_unitary_of_mem_skewAdjoint (skewAdjoint.smul_mem (-t) hK))).trans
-      (CStarRing.norm_mem_unitary_mul A
-        (NormedSpace.exp_mem_unitary_of_mem_skewAdjoint (skewAdjoint.smul_mem t hK)))
+    ManyBody.norm_heisenbergEvolution (ManyBody.Interaction.isHermitian_hamiltonian hh) t A
   have hTwo : ‖ManyBody.heisenbergEvolution h.hamiltonian t A -
       ManyBody.regionExpectation (graphNeighborhood (planeDomainGraph Λ) S l)
           (ManyBody.heisenbergEvolution h.hamiltonian
