@@ -171,11 +171,6 @@ instance isFiniteMeasure_transportLeafMeasure :
   unfold transportLeafMeasure
   infer_instance
 
-/-- Continuous functions on the unit sphere are integrable against each leaf measure. -/
-theorem integrable_transportLeafMeasure {f : CoherentSphere (∀ v, Fin (n v)) → ℝ}
-    (hf : Continuous f) : Integrable f (D.transportLeafMeasure n t k pre p j) :=
-  hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-
 /-- Under the structural transport hypotheses, taking `ofReal` loses no density,
 including at inactive leaves and outside the open interpolation interval. -/
 theorem transportLeafDensity_nonneg (hD : D.IsAdmissible) (ht : 0 ≤ t)

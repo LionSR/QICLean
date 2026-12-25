@@ -56,7 +56,7 @@ private theorem tail_le_one_sub_normSq_inner {m n : Type*}
   let C := schmidtCoeffMatrix (WithLp.ofLp ψ)
   have hb := normSq_inner_le_kyFanNorm ψ φ hφ D hrank
   have htrace : (C * Cᴴ).trace.re = 1 := by
-    rw [trace_mul_comm, ← star_dotProduct_self_eq_trace_conjTranspose_mul]
+    rw [trace_mul_comm, ← star_dotProduct_eq_trace_conjTranspose_mul]
     rw [dotProduct_comm, ← EuclideanSpace.inner_eq_star_dotProduct,
       inner_self_eq_norm_sq_to_K, hψ]
     simp

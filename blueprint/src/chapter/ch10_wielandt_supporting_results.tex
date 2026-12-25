@@ -60,28 +60,13 @@ section extracts such an eigenvalue from a nonzero trace, and splits an
 endomorphism into its nilpotent and invertible parts, as needed when that word
 is not invertible.
 
-\begin{definition}[Fitting decomposition]\label{def:fitting_decomp}
-    \lean{Wielandt.FittingDecomposition}
+\begin{theorem}[Fitting decomposition]\label{thm:fitting_decomp}
+    \lean{Wielandt.isNilpotent_restrict_maxGenEigenspace_zero,
+        Wielandt.isUnit_restrict_maxGenEigenspace_of_ne_zero}
     \leanok
-    A \emph{Fitting decomposition} of a linear endomorphism
-    $f:V\to V$ on a finite-dimensional vector space over an
-    algebraically closed field is its splitting into generalized eigenspaces
-    with the following properties:
-    \begin{enumerate}
-        \item $f$ is nilpotent on the generalized $0$-eigenspace,
-        \item $f$ is invertible on each generalized $\mu$-eigenspace
-              for $\mu\neq0$,
-        \item the generalized eigenspaces span~$V$,
-        \item the generalized eigenspaces are linearly independent.
-    \end{enumerate}
-\end{definition}
-
-\begin{theorem}[Fitting decomposition exists]\label{thm:fitting_decomp}
-    \lean{Wielandt.fittingDecomposition}
-    \leanok
-    \uses{def:fitting_decomp}
-    Every linear endomorphism on a finite-dimensional vector space
-    over an algebraically closed field admits a Fitting decomposition.
+    Let $f:V\to V$ be a linear endomorphism of a finite-dimensional vector
+    space. Then $f$ is nilpotent on the generalized $0$-eigenspace and
+    invertible on each generalized $\mu$-eigenspace with $\mu\neq0$.
 \end{theorem}
 
 \begin{proof}
@@ -91,8 +76,9 @@ is not invertible.
     Invertibility on nonzero generalized eigenspaces follows
     because $f-\mu$ is nilpotent there, so
     $f=\mu(1-(1-f/\mu))$ is invertible.
-    Spanning and independence are standard results for
-    generalized eigenspaces over algebraically closed fields.
+    Over an algebraically closed field the generalized eigenspaces are
+    independent and span $V$, so these are the two parts of the Fitting
+    decomposition of $f$.
     In~\cite{Sanz2010Quantum} and \cite[Lemma~6.3(b)]{Wolf2012Quantum},
     the Jordan normal form is used directly.
     The argument is phrased in terms of generalized eigenspaces instead.

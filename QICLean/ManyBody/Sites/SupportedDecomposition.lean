@@ -10,7 +10,7 @@ public import QICLean.ManyBody.Sites.Support
 import QICLean.Analysis.Norm.L2OpNormReindex
 import QICLean.Analysis.Norm.MatrixKroneckerContraction
 import QICLean.Analysis.Norm.ContractionChain
-import QICLean.Channel.Choi.OperatorNormFrobenius
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # One-sided and product decompositions of supported operators across a cut
@@ -224,9 +224,9 @@ theorem IsSupportedOn.hasProductDecomposition_inner {X : Matrix
       exact mul_eq_zero_of_left (mul_eq_zero_of_left h0 _) _
     · simp
   · have hc : ‖c (e.symm k)‖ ≤ 1 := (l2_opNorm_submatrix_le_of_injective _ hr hr).trans
-      (l2_opNorm_kronecker_le_one (l2_opNorm_single_one _ _).le l2_opNorm_one_le)
+      (l2_opNorm_kronecker_le_one (l2_opNorm_single_one _ _).le (IsStarProjection.one _).norm_le)
     have hd : ‖d (e.symm k)‖ ≤ ‖X‖ := (l2_opNorm_submatrix_le_of_injective _ (hs _) (hs _)).trans
-      (Matrix.l2_opNorm_reindex_equiv _ X).le
+      (Matrix.l2_opNorm_reindex _ _ X).le
     exact (mul_le_mul hc hd (norm_nonneg _) zero_le_one).trans (by rwa [one_mul])
 
 /-- The full designated-support bound follows from the inside-support matrix-unit count.

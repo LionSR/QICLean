@@ -57,8 +57,13 @@ Proposition 2.1) and for reduced states on contiguous tensor factors.
   definite matrix is positive definite when the traced factor is nonempty
 * `Matrix.PosDef.partialTraceLeft`: the analogous statement for the left
   partial trace
-* `Matrix.trace_partialTraceLeft_mul`: the defining trace-pairing identity for
-  the left partial trace
+* `Matrix.partialTraceRight_kronecker_one_mul`, `Matrix.partialTraceRight_mul_kronecker_one`,
+  `Matrix.partialTraceLeft_one_kronecker_mul`, `Matrix.partialTraceLeft_mul_one_kronecker`:
+  operators on the factor that is kept come out of the partial trace
+* `Matrix.partialTraceLeft_mul_kronecker_one_comm`,
+  `Matrix.partialTraceRight_mul_one_kronecker_comm`: operators on the traced factor may be cycled
+* `Matrix.trace_partialTraceLeft_mul`, `Matrix.trace_partialTraceRight_mul`: the trace-pairing
+  identities for the partial traces
 * `Matrix.trace_kronecker_partialTraceLeft_mul_eq`: the weighted one-summand
   trace-adjoint identity
 * `Matrix.partialTraceRightAlong`: the partial trace after choosing a product
@@ -408,66 +413,6 @@ theorem partialTraceLeft_kronecker_conj_of_left_isometry
   simp only [mul_ite, mul_one, mul_zero, RCLike.star_def, ite_mul,
     zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
 
-/-- The left partial trace is adjoint to tensoring with the identity under the
-bilinear trace pairing:
-$\operatorname{tr}(\operatorname{tr}_\alpha(Y)X)
-=\operatorname{tr}(Y(1_\alpha\otimes X))$. -/
-theorem trace_partialTraceLeft_mul [Fintype β] [DecidableEq α]
-    (X : Matrix β β ℂ) (Y : Matrix (α × β) (α × β) ℂ) :
-    Matrix.trace (Matrix.partialTraceLeft Y * X) =
-      Matrix.trace (Y * ((1 : Matrix α α ℂ) ⊗ₖ X)) := by
-  classical
-  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply,
-    Matrix.partialTraceLeft_apply, Matrix.kroneckerMap_apply, Matrix.one_apply]
-  simp only [Finset.sum_mul]
-  simp_rw [Fintype.sum_prod_type]
-  simp only [ite_mul, one_mul, zero_mul, mul_ite, mul_zero, Finset.sum_ite_irrel,
-    Finset.sum_const_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
-  calc
-    (∑ x : β, ∑ y : β, ∑ i : α, Y (i, x) (i, y) * X y x) =
-        ∑ x : β, ∑ i : α, ∑ y : β, Y (i, x) (i, y) * X y x := by
-      apply Finset.sum_congr rfl
-      intro x _
-      rw [Finset.sum_comm]
-    _ = ∑ i : α, ∑ x : β, ∑ y : β, Y (i, x) (i, y) * X y x := by
-      rw [Finset.sum_comm]
-
-/-- The trace adjoint of the weighted left partial trace sends $B$ to
-$\sigma\otimes\operatorname{tr}_\alpha(B)$.
-
-This is the one-summand trace calculation in Wolf, Equation (1.40); local
-source `Notes/WolfNoteTexSource/ch01_deconstructing_quantum.tex`, lines
-536--570. -/
-theorem trace_kronecker_partialTraceLeft_mul_eq
-    [Fintype β] [DecidableEq α] [DecidableEq β]
-    (σ : Matrix α α ℂ) (A B : Matrix (α × β) (α × β) ℂ) :
-    Matrix.trace ((σ ⊗ₖ Matrix.partialTraceLeft B) * A) =
-      Matrix.trace
-        (B * ((1 : Matrix α α ℂ) ⊗ₖ
-          Matrix.partialTraceLeft (((σ ⊗ₖ (1 : Matrix β β ℂ)) * A)))) := by
-  classical
-  let X := Matrix.partialTraceLeft B
-  let Y := (σ ⊗ₖ (1 : Matrix β β ℂ)) * A
-  calc
-    Matrix.trace ((σ ⊗ₖ X) * A) =
-        Matrix.trace (((σ ⊗ₖ (1 : Matrix β β ℂ)) *
-          ((1 : Matrix α α ℂ) ⊗ₖ X)) * A) := by
-      rw [← Matrix.mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]
-    _ = Matrix.trace (((1 : Matrix α α ℂ) ⊗ₖ X) * Y) := by
-      simp only [Y, ← Matrix.mul_assoc]
-      rw [← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul,
-        Matrix.mul_one, Matrix.one_mul]
-      simp
-    _ = Matrix.trace (Y * ((1 : Matrix α α ℂ) ⊗ₖ X)) :=
-      Matrix.trace_mul_comm _ _
-    _ = Matrix.trace (Matrix.partialTraceLeft Y * X) := by
-      rw [trace_partialTraceLeft_mul]
-    _ = Matrix.trace (X * Matrix.partialTraceLeft Y) :=
-      Matrix.trace_mul_comm _ _
-    _ = Matrix.trace
-        (B * ((1 : Matrix α α ℂ) ⊗ₖ Matrix.partialTraceLeft Y)) := by
-      rw [← trace_partialTraceLeft_mul]
-
 /-- The partial trace over the first factor preserves Hermiticity. -/
 theorem partialTraceLeft_isHermitian {X : Matrix (α × β) (α × β) ℂ}
     (hX : X.IsHermitian) : (partialTraceLeft X).IsHermitian := by
@@ -778,41 +723,123 @@ namespace Matrix
 
 section PartialTrace
 
-variable {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
+variable {α β : Type*} [Fintype α] [Fintype β]
+
+/-! ### Operators on one factor under the partial traces -/
+
+/-- An operator on the first factor comes out of the partial trace over the second on the left. -/
+theorem partialTraceRight_kronecker_one_mul [DecidableEq β] (A : Matrix α α ℂ)
+    (M : Matrix (α × β) (α × β) ℂ) :
+    partialTraceRight ((A ⊗ₖ (1 : Matrix β β ℂ)) * M) = A * partialTraceRight M := by
+  ext i j
+  simp only [partialTraceRight_apply, Matrix.mul_apply, kroneckerMap_apply, Matrix.one_apply,
+    Fintype.sum_prod_type, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
+    Finset.mem_univ, ite_true, Finset.mul_sum]
+  exact Finset.sum_comm
+
+/-- An operator on the first factor comes out of the partial trace over the second on the
+right. -/
+theorem partialTraceRight_mul_kronecker_one [DecidableEq β] (M : Matrix (α × β) (α × β) ℂ)
+    (A : Matrix α α ℂ) :
+    partialTraceRight (M * (A ⊗ₖ (1 : Matrix β β ℂ))) = partialTraceRight M * A := by
+  ext i j
+  simp only [partialTraceRight_apply, Matrix.mul_apply, kroneckerMap_apply, Matrix.one_apply,
+    Fintype.sum_prod_type, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
+    ite_true, Finset.sum_mul]
+  exact Finset.sum_comm
+
+/-- An operator on the second factor comes out of the partial trace over the first on the left. -/
+theorem partialTraceLeft_one_kronecker_mul [DecidableEq α] (B : Matrix β β ℂ)
+    (M : Matrix (α × β) (α × β) ℂ) :
+    partialTraceLeft (((1 : Matrix α α ℂ) ⊗ₖ B) * M) = B * partialTraceLeft M := by
+  ext i j
+  simp only [partialTraceLeft_apply, Matrix.mul_apply, kroneckerMap_apply, Matrix.one_apply,
+    Fintype.sum_prod_type_right, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
+    ite_true, Finset.mul_sum]
+  exact Finset.sum_comm
+
+/-- An operator on the second factor comes out of the partial trace over the first on the
+right. -/
+theorem partialTraceLeft_mul_one_kronecker [DecidableEq α] (M : Matrix (α × β) (α × β) ℂ)
+    (B : Matrix β β ℂ) :
+    partialTraceLeft (M * ((1 : Matrix α α ℂ) ⊗ₖ B)) = partialTraceLeft M * B := by
+  ext i j
+  simp only [partialTraceLeft_apply, Matrix.mul_apply, kroneckerMap_apply, Matrix.one_apply,
+    Fintype.sum_prod_type_right, ite_mul, one_mul, zero_mul, mul_ite, mul_zero,
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true, Finset.sum_mul]
+  exact Finset.sum_comm
+
+/-- An operator on the first factor may be cycled under the partial trace over that factor. -/
+theorem partialTraceLeft_mul_kronecker_one_comm [DecidableEq β] (M : Matrix (α × β) (α × β) ℂ)
+    (A : Matrix α α ℂ) :
+    partialTraceLeft (M * (A ⊗ₖ (1 : Matrix β β ℂ))) =
+      partialTraceLeft ((A ⊗ₖ (1 : Matrix β β ℂ)) * M) := by
+  ext i j
+  simp only [partialTraceLeft_apply, Matrix.mul_apply, kroneckerMap_apply, Matrix.one_apply,
+    Fintype.sum_prod_type, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+
+/-- An operator on the second factor may be cycled under the partial trace over that factor. -/
+theorem partialTraceRight_mul_one_kronecker_comm [DecidableEq α]
+    (M : Matrix (α × β) (α × β) ℂ) (B : Matrix β β ℂ) :
+    partialTraceRight (M * ((1 : Matrix α α ℂ) ⊗ₖ B)) =
+      partialTraceRight (((1 : Matrix α α ℂ) ⊗ₖ B) * M) := by
+  ext i j
+  simp only [partialTraceRight_apply, Matrix.mul_apply, kroneckerMap_apply, Matrix.one_apply,
+    Fintype.sum_prod_type_right, mul_ite, ite_mul, one_mul, mul_zero, zero_mul,
+    Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+
+/-- The right partial trace is adjoint to tensoring with the identity on the
+right: `tr (tr₂(Y) X) = tr (Y (X ⊗ 1))`. -/
+theorem trace_partialTraceRight_mul [DecidableEq β] (X : Matrix α α ℂ)
+    (Y : Matrix (α × β) (α × β) ℂ) :
+    (partialTraceRight Y * X).trace = (Y * (X ⊗ₖ (1 : Matrix β β ℂ))).trace := by
+  rw [← partialTraceRight_mul_kronecker_one, trace_partialTraceRight]
+
+/-- The left partial trace is adjoint to tensoring with the identity on the
+left: `tr (tr₁(Y) X) = tr (Y (1 ⊗ X))`. -/
+theorem trace_partialTraceLeft_mul [DecidableEq α] (X : Matrix β β ℂ)
+    (Y : Matrix (α × β) (α × β) ℂ) :
+    (partialTraceLeft Y * X).trace = (Y * ((1 : Matrix α α ℂ) ⊗ₖ X)).trace := by
+  rw [← partialTraceLeft_mul_one_kronecker, trace_partialTraceLeft]
+
+/-- The trace adjoint of the weighted left partial trace sends $B$ to
+$\sigma\otimes\operatorname{tr}_\alpha(B)$.
+
+This is the one-summand trace calculation in Wolf, Equation (1.40); local
+source `Notes/WolfNoteTexSource/ch01_deconstructing_quantum.tex`, lines
+536--570. -/
+theorem trace_kronecker_partialTraceLeft_mul_eq [DecidableEq α] [DecidableEq β]
+    (σ : Matrix α α ℂ) (A B : Matrix (α × β) (α × β) ℂ) :
+    ((σ ⊗ₖ partialTraceLeft B) * A).trace =
+      (B * ((1 : Matrix α α ℂ) ⊗ₖ
+        partialTraceLeft ((σ ⊗ₖ (1 : Matrix β β ℂ)) * A))).trace := by
+  have h : σ ⊗ₖ partialTraceLeft B =
+      ((1 : Matrix α α ℂ) ⊗ₖ partialTraceLeft B) * (σ ⊗ₖ (1 : Matrix β β ℂ)) := by
+    rw [← mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one]
+  rw [h, Matrix.mul_assoc, trace_mul_comm, ← trace_partialTraceLeft_mul, trace_mul_comm,
+    ← trace_partialTraceLeft_mul]
 
 /-- Conjugating the first factor commutes with the partial trace over the second:
 `tr₂((A ⊗ 1) M (B ⊗ 1)) = A tr₂(M) B`. -/
-theorem partialTraceRight_kronecker_one_mul_mul (A B : Matrix α α ℂ)
+theorem partialTraceRight_kronecker_one_mul_mul [DecidableEq β] (A B : Matrix α α ℂ)
     (M : Matrix (α × β) (α × β) ℂ) :
     partialTraceRight ((A ⊗ₖ (1 : Matrix β β ℂ)) * M * (B ⊗ₖ (1 : Matrix β β ℂ))) =
       A * partialTraceRight M * B := by
-  ext i j
-  simp only [partialTraceRight_apply, Matrix.mul_apply, Fintype.sum_prod_type, kroneckerMap_apply,
-    Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
-    Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Finset.sum_mul, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun a _ ↦ ?_
-  rw [Finset.sum_comm]
+  rw [partialTraceRight_mul_kronecker_one, partialTraceRight_kronecker_one_mul]
 
 /-- The partial trace over the first factor is invariant under a similarity of that
 factor: `tr₁((A ⊗ 1) M (B ⊗ 1)) = tr₁(M)` when `B A = 1`. -/
-theorem partialTraceLeft_kronecker_one_conj [DecidableEq α] {A B : Matrix α α ℂ}
+theorem partialTraceLeft_kronecker_one_conj [DecidableEq α] [DecidableEq β] {A B : Matrix α α ℂ}
     (hBA : B * A = 1) (M : Matrix (α × β) (α × β) ℂ) :
     partialTraceLeft ((A ⊗ₖ (1 : Matrix β β ℂ)) * M * (B ⊗ₖ (1 : Matrix β β ℂ))) =
       partialTraceLeft M := by
-  ext i j
-  simp only [partialTraceLeft_apply, Matrix.mul_apply, Fintype.sum_prod_type, kroneckerMap_apply,
-    Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
-    Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Finset.sum_mul]
-  calc ∑ k, ∑ x, ∑ y, A k y * M (y, i) (x, j) * B x k
-      = ∑ x, ∑ y, M (y, i) (x, j) * (B * A) x y := by
-        simp only [Matrix.mul_apply, Finset.mul_sum]
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun x _ ↦ ?_
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun y _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
-        ring
-    _ = _ := by simp [hBA, Matrix.one_apply]
+  rw [partialTraceLeft_mul_kronecker_one_comm, ← Matrix.mul_assoc, ← mul_kronecker_mul, hBA,
+    Matrix.one_mul, one_kronecker_one, Matrix.one_mul]
 
 end PartialTrace
 

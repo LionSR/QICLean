@@ -45,14 +45,6 @@ namespace Matrix
 variable {p q r : Type*} [Fintype p] [Fintype q] [Fintype r]
   [DecidableEq p] [DecidableEq q] [DecidableEq r]
 
-private theorem norm_single_one_le_one (i j : r) : ‖(single i j 1 : Matrix r r ℂ)‖ ≤ 1 := by
-  refine l2_opNorm_le_one_of_conjTranspose_mul_self_le_one ?_
-  have h : (single i j (1 : ℂ))ᴴ * single i j 1 = single j j 1 := by simp
-  rw [h]
-  have h' : IsStarProjection (single j j (1 : ℂ)) :=
-    ⟨by simp [IsIdempotentElem], by simp [IsSelfAdjoint, star_eq_conjTranspose]⟩
-  exact h'.norm_le
-
 /-- A functional that is at most `ε ‖X‖ ‖Y‖` on the products `X ⊗ Y` is at most `D² ε ‖Z‖` on
 `(W Wᴴ ⊗ 1) Z (W Wᴴ ⊗ 1)` for an isometry `W` from a space of dimension `D` to the first factor. -/
 theorem norm_map_conj_isometry_le (F : Matrix (p × q) (p × q) ℂ →ₗ[ℂ] ℂ) {ε : ℝ}
@@ -85,7 +77,7 @@ theorem norm_map_conj_isometry_le (F : Matrix (p × q) (p × q) ℂ →ₗ[ℂ] 
   have hterm (i j : r) :
       ‖F ((W * single i j (1 : ℂ) * Wᴴ) ⊗ₖ K.submatrix (i, ·) (j, ·))‖ ≤ ε * ‖Z‖ := by
     have h1 : ‖W * single i j (1 : ℂ) * Wᴴ‖ ≤ 1 :=
-      l2_opNorm_mul_le_one _ _ (l2_opNorm_mul_le_one _ _ hW (norm_single_one_le_one i j)) hW'
+      l2_opNorm_mul_le_one _ _ (l2_opNorm_mul_le_one _ _ hW (l2_opNorm_single_one i j).le) hW'
     have h2 : ‖K.submatrix (i, ·) (j, ·)‖ ≤ ‖Z‖ :=
       (l2_opNorm_submatrix_le_of_injective _ (Prod.mk_right_injective i)
         (Prod.mk_right_injective j)).trans hKn

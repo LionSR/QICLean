@@ -7,6 +7,7 @@ module
 
 public import QICLean.Channel.Semigroup.KossakowskiRank
 public import QICLean.Channel.Semigroup.ReducibleQDS.Defs
+import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Channel.Irreducible.Basic
 import QICLean.Channel.Semigroup.ReducibleQDS.GeneratorCompression
 
@@ -60,10 +61,6 @@ private theorem mem_blockUpperTriangularSubspace_iff {P A : Mat} :
   rw [Matrix.mul_assoc]
   rfl
 
-private theorem mul_eq_mul_mul_of_block_eq_zero {P A : Mat} (h : (1 - P) * A * P = 0) :
-    A * P = P * A * P := by
-  rwa [Matrix.sub_mul, Matrix.one_mul, Matrix.sub_mul, sub_eq_zero] at h
-
 private theorem not_isNontrivialProjection_of_eq_smul_one
     {P : Mat} (hP_nt : IsNontrivialProjection P) {c : ℂ}
     (hP : P = c • (1 : Mat)) : False := by
@@ -89,7 +86,7 @@ theorem lower_left_block_vanishes_on_adjoin
       IsIdempotentElem.one_sub_mul_self hP.2, smul_zero]
   | add A B _ _ hA hB => rw [Matrix.mul_add, Matrix.add_mul, hA, hB, add_zero]
   | mul A B _ _ hA hB =>
-    rw [← Matrix.mul_assoc, Matrix.mul_assoc _ B, mul_eq_mul_mul_of_block_eq_zero hB,
+    rw [← Matrix.mul_assoc, Matrix.mul_assoc _ B, mul_eq_mul_mul_of_one_sub_mul_mul_eq_zero hB,
       ← Matrix.mul_assoc, ← Matrix.mul_assoc, hA, Matrix.zero_mul, Matrix.zero_mul]
 
 /--
@@ -137,12 +134,12 @@ theorem hermitian_span_trivial_commutant_implies_no_blockUpperTriangular
     Submodule.span_le.2 (Set.range_subset_iff.2 fun j ↦
       mem_blockUpperTriangularSubspace_iff.2 (hblock j))
   have hcommP (j : Fin F.r) : P * F.L j = F.L j * P := by
-    have hstar := mul_eq_mul_mul_of_block_eq_zero (mem_blockUpperTriangularSubspace_iff.1
+    have hstar := mul_eq_mul_mul_of_one_sub_mul_mul_eq_zero (mem_blockUpperTriangularSubspace_iff.1
       (hblock_span (hHerm _ (Submodule.subset_span ⟨j, rfl⟩))))
     have hstar' := congrArg Matrix.conjTranspose hstar
     rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
       Matrix.conjTranspose_conjTranspose, hP_nt.1.1, ← Matrix.mul_assoc] at hstar'
-    rw [hstar', mul_eq_mul_mul_of_block_eq_zero (hblock j)]
+    rw [hstar', mul_eq_mul_mul_of_one_sub_mul_mul_eq_zero (hblock j)]
   obtain ⟨c, hP_scalar⟩ := hComm P hcommP
   exact not_isNontrivialProjection_of_eq_smul_one hP_nt hP_scalar
 

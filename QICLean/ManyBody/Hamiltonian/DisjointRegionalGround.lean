@@ -537,19 +537,18 @@ private theorem exists_region_hard_truncation_residuals (Φ : Interaction X T) {
     ∑ j, ((if j ∈ U then cfc (fun r : ℝ ↦ min r (e j + t)) (A j) else A j) -
       (e j : ℂ) • (1 : Matrix (Config X) (Config X) ℂ))
   let B (t : ℝ) (U : Finset (Fin 2)) := K t U + Y
-  have hclip (t : ℝ) (ht0 : 0 ≤ t) (U : Finset (Fin 2)) :
-      (K t U).PosSemidef ∧
-        ∃ (E : ℝ) (z : Config X → ℂ),
-          star z ⬝ᵥ z = 1 ∧ B t U *ᵥ z = (E : ℂ) • z ∧
-          (B t U - (E : ℂ) • (1 : Matrix (Config X) (Config X) ℂ)).PosSemidef ∧
+  have hclip (t : ℝ) (ht0 : 0 ≤ t) (U : Finset (Fin 2)) (M : Matrix (Config X) (Config X) ℂ)
+      (hM : B t U = M) : M.IsHermitian ∧ ∃ (E : ℝ) (z : Config X → ℂ),
+        star z ⬝ᵥ z = 1 ∧ M *ᵥ z = (E : ℂ) • z ∧ (M - (E : ℂ) • 1).PosSemidef ∧
           0 ≤ E ∧ E ≤ b := by
+    subst hM
     obtain ⟨hKpos, hKzero⟩ := centered_partially_clipped_sum_posSemidef_and_mulVec_eq_zero
       A e t U (fun j ↦ (hA j).isHermitian) he_le x hxe ht0
     obtain ⟨E, z, hz, hzunit, hElow⟩ :=
       exists_unit_eigenvector_minEigenvalue (hKpos.add hY).isHermitian
     have hEb := groundEnergy_bounds_of_positive_boundary_and_zero_test
       (K t U) Y b E hKpos hY hYb x z hKzero hx hz hzunit hElow
-    exact ⟨hKpos, E, z, hzunit, hz, hElow, hEb.1, hEb.2⟩
+    exact ⟨(hKpos.add hY).isHermitian, E, z, hzunit, hz, hElow, hEb.1, hEb.2⟩
   let H := Φ.hamiltonian - ((e 0 + e 1 : ℝ) : ℂ) • 1
   have hcenter (t : ℝ) : B t ∅ = H := by
     simp only [B, K, H, Finset.notMem_empty, ite_false, Finset.sum_sub_distrib, hsum,
@@ -557,20 +556,11 @@ private theorem exists_region_hard_truncation_residuals (Φ : Interaction X T) {
     push_cast
     rw [add_smul]
     abel
-  obtain ⟨hX0, E, z, hz, hHz, hE, hE0, hEJ⟩ := hclip 0 le_rfl ∅
-  have hHpos : H.PosSemidef := by
-    rw [← hcenter 0]
-    exact hX0.add hY
-  have hHz' : H *ᵥ z = (E : ℂ) • z := by
-    rw [← hcenter 0]
-    exact hHz
-  have hE' : (H - (E : ℂ) • 1).PosSemidef := by
-    rw [← hcenter 0]
-    exact hE
+  obtain ⟨hH, E, z, hz, hHz, hE, hE0, hEJ⟩ := hclip 0 le_rfl ∅ H (hcenter 0)
   refine ⟨e 0, e 1, x, z, E, hx, hxe 0, hxe 1, he 0, he 1,
     (hA 0).nonneg_of_normalized_eigenvector (e 0) x (hxe 0) hx,
     (hA 1).nonneg_of_normalized_eigenvector (e 1) x (hxe 1) hx,
-    hz, hHz', hE', hE0, hEJ, ?_⟩
+    hz, hHz, hE, hE0, hEJ, ?_⟩
   intro η t hη ht F
   have hb0 : 0 ≤ b := Finset.sum_nonneg fun i _ ↦ norm_nonneg _
   have ht0 : 0 ≤ t := by linarith
@@ -590,24 +580,10 @@ private theorem exists_region_hard_truncation_residuals (Φ : Interaction X T) {
   have hFH : F ≤ H := Matrix.le_iff.mpr (by
     rw [hdiff]
     exact Matrix.le_iff.mp ((hA 0).isHermitian.energyTruncation_le (e 0 + t)))
-  obtain ⟨hX1, E', z', hz', hFz₀, hE'₀, hE'0, hE'J⟩ := hclip t ht0 {0}
-  have hFz' : F *ᵥ z' = (E' : ℂ) • z' := by
-    rw [← hmiddle]
-    exact hFz₀
-  have hE'' : (F - (E' : ℂ) • 1).PosSemidef := by
-    rw [← hmiddle]
-    exact hE'₀
-  have hFpos : F.PosSemidef := by
-    rw [← hmiddle]
-    exact hX1.add hY
-  let hH := hHpos.isHermitian
-  let hF := hFpos.isHermitian
-  refine ⟨hH, hF, E', z', hFH, hz', hFz', hE'', hE'0, hE'J, ?_⟩
+  obtain ⟨hF, E', z', hz', hFz', hE', hE'0, hE'J⟩ := hclip t ht0 {0} F hmiddle
+  refine ⟨hH, hF, E', z', hFH, hz', hFz', hE', hE'0, hE'J, ?_⟩
   have hκ : 0 < κ := hgk
-  have hg0 : 0 ≤ g := by
-    by_contra h
-    exact absurd hgk (not_lt.mpr (mul_nonpos_of_nonpos_of_nonneg (le_of_not_ge h)
-      (Nat.cast_nonneg k)))
+  have hg0 : 0 ≤ g := (pos_of_mul_pos_left hgk (Nat.cast_nonneg k)).le
   let s : ℝ := 1 / (2 * κ)
   have hs0 : 0 < s := by positivity
   have hsκ : 2 * (g * k) * s ≤ 1 := by
@@ -632,20 +608,13 @@ private theorem exists_region_hard_truncation_residuals (Φ : Interaction X T) {
           (toEuclideanCLM (n := Config X) (𝕜 := ℂ)) F).domRestrict
         (Submodule.spectralSpanLE hM.eigenvectorBasis hM.eigenvalues (E + η))‖ ≤
           4 * κ * (b + 1) * Real.exp (-(t - (η + 3 * b + 1)) / (2 * κ)) := by
-    have hEigen (v : Config X) : (toEuclideanCLM (n := Config X) (𝕜 := ℂ)) (B t U)
-        (hM.eigenvectorBasis v) = (hM.eigenvalues v : ℂ) • hM.eigenvectorBasis v := by
-      rw [hBM]
-      exact hM.toEuclideanCLM_eigenvectorBasis v
+    subst hBM
     have hsingle := Matrix.norm_partially_clipped_truncation_low_le A
       (fun j ↦ (hA j).isHermitian)
-      (fun i j hij ↦ by
-        fin_cases i <;> fin_cases j
-        · exact absurd rfl hij
-        · exact commute_of_mem_supportedOperators_of_disjoint (hsA 0) (hsA 1) (hR hij)
-        · exact commute_of_mem_supportedOperators_of_disjoint (hsA 1) (hsA 0) (hR hij)
-        · exact absurd rfl hij)
+      (fun i j hij ↦ commute_of_mem_supportedOperators_of_disjoint (hsA i) (hsA j) (hR hij))
       e (fun j ↦ Matrix.le_iff.mpr (he j)) U 0 Y u (E + η) s t (2 * b) hs0
-      (by simp only [u]; linarith) ht hM.eigenvectorBasis hM.eigenvalues hEigen hconj hgap
+      (by simp only [u]; linarith) ht hM.eigenvectorBasis hM.eigenvalues
+      hM.toEuclideanCLM_eigenvectorBasis hconj hgap
     rw [← map_sub, hdiff]
     exact hsingle.trans (residual_coefficient_le hκ hb0 hEJ)
   constructor

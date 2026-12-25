@@ -274,13 +274,13 @@ theorem IsHermitian.normalized_affine_ground_filter_spec
       exact Submodule.starProjection_eq_self_iff.mpr hx
     have hh := congrArg (fun A : Matrix ι ι ℂ ↦ toEuclideanLin A x) hBP
     change toEuclideanLin B x = x
-    simpa only [toEuclideanLin_mul, LinearMap.comp_apply, hPx] using hh
+    simpa only [toLpLin_mul_same, LinearMap.comp_apply, hPx] using hh
   · intro x hx
     apply (Submodule.starProjection_apply_eq_zero_iff (K := G)).mp
     have hPx : G.starProjection x = 0 :=
       (Submodule.starProjection_apply_eq_zero_iff (K := G)).mpr hx
     have hh := congrArg (fun A : Matrix ι ι ℂ ↦ toEuclideanLin A x) hPB
-    rw [toEuclideanLin_mul, LinearMap.comp_apply, hP] at hh
+    rw [toLpLin_mul_same, LinearMap.comp_apply, hP] at hh
     change G.starProjection (toEuclideanLin B x) = G.starProjection x at hh
     change G.starProjection (toEuclideanLin B x) = 0
     simpa only [hPx] using hh

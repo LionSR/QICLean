@@ -284,7 +284,7 @@ def addPairMatrix [Fintype A] [Fintype B] (C : ∀ s, Matrix (Y' s) (Y s) ℂ) (
 theorem norm_addPairMatrix_le [Fintype A] [Fintype B] [∀ s, Fintype (Y s)]
     [∀ s, DecidableEq (Y s)] [∀ s, Fintype (Y' s)] (C : ∀ s, Matrix (Y' s) (Y s) ℂ) (s : P) :
     ‖addPairMatrix hpq A B C s‖ ≤ ‖C s‖ :=
-  (l2_opNorm_reindex_le _ _ _).trans (l2_opNorm_one_kronecker_le (C s))
+  (l2_opNorm_reindex _ _ _).le.trans (l2_opNorm_one_kronecker_le (C s))
 
 /-- **The product of the party operations beside the fresh factors** is `1 ⊗ ⊗_s C s`, read
 along `addPairConfigEquiv`. -/

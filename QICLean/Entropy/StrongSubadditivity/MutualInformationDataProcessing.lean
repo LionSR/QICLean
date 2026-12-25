@@ -580,7 +580,7 @@ theorem IsChannel.mutualInformation_tensorMapId_le
           _root_.mutualInformation
             ((Matrix.tensorMapId S ρ).submatrix Prod.swap Prod.swap)
             (hσ.isHermitian.submatrix Prod.swap) := by
-        exact Entropy.mutualInformation_congr hC _ _
+        simp only [hC]
       _ = _root_.mutualInformation (Matrix.tensorMapId S ρ)
           hσ.isHermitian :=
         mutualInformation_submatrix_swap

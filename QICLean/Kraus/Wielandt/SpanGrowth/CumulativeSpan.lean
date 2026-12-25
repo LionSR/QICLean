@@ -149,16 +149,6 @@ theorem cumulativeSpan_finrank_le
       rw [Module.finrank_matrix, Fintype.card_fin, Module.finrank_self, mul_one]
       ring
 
-/-- Strict growth of cumulative word spans gives strict growth of dimensions. -/
-theorem cumulativeSpan_finrank_strict_mono
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
-    (h : cumulativeSpan K n < cumulativeSpan K (n + 1)) :
-    Module.finrank ℂ (cumulativeSpan K n) <
-      Module.finrank ℂ (cumulativeSpan K (n + 1)) := by
-  let _ : FiniteDimensional ℂ ↥(cumulativeSpan K (n + 1)) :=
-    FiniteDimensional.finiteDimensional_submodule _
-  exact Submodule.finrank_lt_finrank_of_lt h
-
 /-- The identity matrix belongs to every cumulative word span. -/
 theorem one_mem_cumulativeSpan
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :

@@ -11,6 +11,7 @@ public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import QICLean.Analysis.Resolvent.Mellin
 import Mathlib.Algebra.Order.Star.Real
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The integral of the resolvent defect

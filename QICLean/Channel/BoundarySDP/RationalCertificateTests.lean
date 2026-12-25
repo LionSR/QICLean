@@ -87,12 +87,6 @@ theorem real_eq_rationalComplexRealCoordinate {z : ℂ}
   have h := congrArg Complex.re (eq_complex_of_rationalComplexCoordinates hz)
   simpa using h
 
-/-- An ordered comparison between rational numbers is unchanged after coercion to the
-real numbers. -/
-theorem rationalCast_le_iff (x q : ℚ) :
-    (x : ℝ) ≤ (q : ℝ) ↔ x ≤ q := by
-  norm_cast
-
 /-- A trace-defect comparison with rational data is exactly a rational inequality. -/
 theorem rationalTraceDefect_le_iff (x κ : ℚ) :
     |1 - (x : ℝ)| ≤ (κ : ℝ) ↔ |1 - x| ≤ κ := by
@@ -106,7 +100,7 @@ theorem rationalTraceSum_le_iff (x y η : ℚ) :
 /-- A rational threshold comparison after coercion to the reals is decidable by
 rational arithmetic. -/
 def rationalCastLEDecidable (x q : ℚ) : Decidable ((x : ℝ) ≤ (q : ℝ)) :=
-  decidable_of_iff (x ≤ q) (rationalCast_le_iff x q).symm
+  decidable_of_iff (x ≤ q) Rat.cast_le.symm
 
 /-- A rational trace-defect comparison is decidable by rational arithmetic. -/
 def rationalTraceDefectLEDecidable (x κ : ℚ) :

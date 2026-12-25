@@ -17,6 +17,7 @@ import Aesop.Main
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.ManyBody.Dynamics.GraphPropagation
 import QICLean.ManyBody.Sites.Twirl
+import QICLean.Analysis.Exponential.MatrixFilter
 
 /-!
 # Gaussian-filtered terms under truncated dynamics
@@ -101,7 +102,8 @@ theorem norm_gaussianFilteredTerm_sub_le {q ΔE : ℝ} (hq : 0 ≤ q) {H H' : Ma
     rw [integral_sub hI hI']
   have hglob (t : ℝ) : ‖g t‖ ≤ 2 * ‖W‖ := by
     refine (norm_sub_le _ _).trans_eq ?_
-    rw [norm_intertwinerIntegrand hH hH W t, norm_intertwinerIntegrand hH' hH' W t]
+    rw [SpectralFilter.norm_hermitianUnitaryPath_conj hH hH W t,
+      SpectralFilter.norm_hermitianUnitaryPath_conj hH' hH' W t]
     ring
   have hg : Integrable g μ := hI.sub hI'
   rw [heq, ← integral_add_compl (s := Set.Icc (-T) T) measurableSet_Icc hg]
@@ -493,7 +495,7 @@ theorem norm_commutator_heisenbergEvolution_le_anchor_kernel
       _ ≤ C := le_mul_of_one_le_right (by positivity) he
   have hH : Φ.hamiltonian.IsHermitian := Interaction.isHermitian_hamiltonian hHerm
   have hnorm : ‖heisenbergEvolution Φ.hamiltonian t W‖ = ‖W‖ :=
-    norm_intertwinerIntegrand hH hH W t
+    SpectralFilter.norm_hermitianUnitaryPath_conj hH hH W t
   have htriv : ‖B * heisenbergEvolution Φ.hamiltonian t W -
       heisenbergEvolution Φ.hamiltonian t W * B‖ ≤ 2 * ‖W‖ * ‖B‖ := by
     simpa only [hnorm] using norm_commutator_le B

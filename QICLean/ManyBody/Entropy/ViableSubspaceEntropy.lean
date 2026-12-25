@@ -79,7 +79,7 @@ theorem unit_cut_spectral_probability
   have hsum : ∑ a, p a = 1 := by
     simp_rw [← hdesc]
     rw [Fin.sum_univ_eq_sum_range, hρ.isHermitian.sum_descEigenvalue_card]
-    exact posSemidef_trace_one_eigenvalues_sum_one hρ htrace
+    exact hρ.isHermitian.sum_eigenvalues_eq_one htrace
   have hmem : euclideanTensorEquiv σ β w ∈
       G.map (Tm.toLinearEquiv :
         E →ₗ[ℂ] EuclideanSpace ℂ σ ⊗[ℂ] EuclideanSpace ℂ β) := by

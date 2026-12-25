@@ -259,17 +259,6 @@ theorem exists_disjoint_arc_layers_of_notMem_zero {ι : Type*} (a : ι → Fin N
   · rw [← List.flatMap_def]
     exact hB_perm.trans hperm
 
-private theorem perm_filter_append_filter_not {α : Type*} (l : List α) (p : α → Bool) :
-    (l.filter p ++ l.filter fun x ↦ !p x).Perm l := by
-  induction l with
-  | nil => simp
-  | cons x xs ih =>
-    cases hpx : p x <;> simp only [List.filter_cons, hpx, Bool.not_false, Bool.not_true,
-      ↓reduceIte, Bool.false_eq_true]
-    · exact List.perm_middle.trans (ih.cons x)
-    · rw [List.cons_append]
-      exact ih.cons x
-
 /-- **Circular-arc scheduling on the ring.** Any list of arcs on the ring such that every site
 lies in at most `k` arcs partitions into at most `2k` pairwise-disjoint layers: at most `k`
 singleton layers for the arcs containing `0`, and at most `k` layers for the remaining non-wrapping
@@ -307,7 +296,7 @@ theorem exists_disjoint_arc_layers {ι : Type*} (a : ι → Fin N) (sep : ι →
     · exact hnw_disj L hL
   · rw [List.flatten_append, ← List.flatMap_def, List.flatMap_singleton']
     exact (hnw_perm.append_left wrap).trans
-      (perm_filter_append_filter_not gs fun g ↦ decide ((0 : Fin N) ∈ ringArc (a g) (sep g)))
+      (List.filter_append_perm (fun g ↦ decide ((0 : Fin N) ∈ ringArc (a g) (sep g))) gs)
 
 end ArcScheduling
 

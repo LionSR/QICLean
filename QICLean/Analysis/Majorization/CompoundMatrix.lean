@@ -301,18 +301,6 @@ theorem compoundMatrix_posSemidef (k : ℕ) {A : Matrix (Fin d) (Fin d) ℂ} (hA
   simpa [conjTranspose_conjTranspose] using
     hdiag.conjTranspose_mul_mul_same (compoundMatrix k U)ᴴ
 
-private lemma finset_prod_rpow {ι : Type*} (s : Finset ι) (f : ι → ℝ)
-    (hf : ∀ i ∈ s, 0 ≤ f i) (p : ℝ) :
-    (∏ i ∈ s, f i) ^ p = ∏ i ∈ s, f i ^ p := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert a t hat ih =>
-    rw [Finset.prod_insert hat, Finset.prod_insert hat,
-      Real.mul_rpow (hf a (Finset.mem_insert_self a t))
-        (Finset.prod_nonneg fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)),
-      ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
-
 /-- The `k`-th compound matrix commutes with real powers of positive semidefinite
 matrices: `compoundMatrix k (A ^ p) = (compoundMatrix k A) ^ p`. -/
 theorem compoundMatrix_rpow (k : ℕ) {A : Matrix (Fin d) (Fin d) ℂ} (hA : A.PosSemidef) (p : ℝ) :
@@ -352,7 +340,7 @@ theorem compoundMatrix_rpow (k : ℕ) {A : Matrix (Fin d) (Fin d) ℂ} (hA : A.P
   by_cases hIJ : I = J
   · subst hIJ
     simp only [diagonal_apply_eq]
-    rw [finset_prod_rpow Finset.univ _ (fun r _ ↦ hA.eigenvalues_nonneg _) p]
+    rw [← Real.finsetProd_rpow Finset.univ _ (fun r _ ↦ hA.eigenvalues_nonneg _) p]
     push_cast
     rfl
   · simp [diagonal_apply_ne _ hIJ]

@@ -1067,36 +1067,25 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
 
 \begin{theorem}[Brouwer's fixed point theorem]
     \label{thm:brouwer_compact_convex}
-    \lean{brouwer_fixedPoint_compactConvex, fixedPoint_of_compact_convex}
+    \lean{brouwer_fixedPoint_compactConvex}
     \leanok
     Let $T$ be a continuous map from a nonempty, compact, convex set
-    $S\subset\mathbb{R}^n$ into itself. Then there is an $x\in S$ such that
-    $T(x)=x$.
+    $S$ of a finite-dimensional real normed space into itself. Then there is an
+    $x\in S$ such that $T(x)=x$.
 
-    This is \cite[Theorem~6.10]{Wolf2012Quantum}, including the case $n=0$.
+    For $S\subset\mathbb{R}^n$ this is \cite[Theorem~6.10]{Wolf2012Quantum},
+    including the case $n=0$.
 \end{theorem}
 
 \begin{proof}
     \leanok
     \uses{thm:brouwer_compact_retract, lem:compact_convex_nearest_point}
-    By Lemma~\ref{lem:compact_convex_nearest_point}, the nearest-point
-    projection is a continuous retraction of Euclidean space onto $S$, so
+    A linear isomorphism onto a Euclidean space is a homeomorphism that
+    preserves convexity and compactness, so $S$ may be taken in a Euclidean
+    space. By Lemma~\ref{lem:compact_convex_nearest_point}, the nearest-point
+    projection is a continuous retraction of this space onto $S$, so
     Theorem~\ref{thm:brouwer_compact_retract} applies. Wolf states the theorem
     without supplying a proof.
-\end{proof}
-
-\begin{corollary}[Brouwer in a finite-dimensional real normed space]
-    \label{thm:brouwer_compact_convex_normed_space}
-    \lean{brouwer_fixedPoint_compactConvex_of_finiteDimensional}
-    \leanok
-    A continuous self-map of a nonempty compact convex subset of a
-    finite-dimensional real normed space has a fixed point.
-\end{corollary}
-\begin{proof}\leanok
-    \uses{thm:brouwer_compact_convex}
-    Use a continuous linear coordinate equivalence $e$ to transport
-    the set and map to $\mathbb R^n$. If $e\circ T\circ e^{-1}(y)=y$,
-    then $T(e^{-1}y)=e^{-1}y$.
 \end{proof}
 
 \begin{theorem}[Stationary states --- nonlinear]\label{thm:stationary_states}

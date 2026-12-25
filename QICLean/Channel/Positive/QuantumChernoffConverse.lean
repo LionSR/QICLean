@@ -11,6 +11,7 @@ public import QICLean.Channel.Positive.QuantumChernoff
 import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 
 /-!
 # Quantum Chernoff converse and asymptotic rate equality
@@ -142,17 +143,10 @@ private theorem rpow_eq_conj_diagonal_eigenvalues {ρ : Matrix m m ℂ} (hρ : �
     ρ ^ s = (hρ.isHermitian.eigenvectorUnitary : Matrix m m ℂ) *
       diagonal (fun i ↦ ((hρ.isHermitian.eigenvalues i ^ s : ℝ) : ℂ)) *
       (hρ.isHermitian.eigenvectorUnitary : Matrix m m ℂ)ᴴ := by
-  let U := hρ.isHermitian.eigenvectorUnitary
-  let d : Matrix m m ℂ := diagonal (fun i ↦ (hρ.isHermitian.eigenvalues i : ℂ))
-  have hd_psd : d.PosSemidef := posSemidef_diagonal_iff.mpr fun i ↦ by
-    exact_mod_cast hρ.eigenvalues_nonneg i
-  have hspec : ρ = (U : Matrix m m ℂ) * d * (U : Matrix m m ℂ)ᴴ := by
-    conv_lhs => rw [hρ.isHermitian.spectral_theorem]
-    rfl
-  conv_lhs => rw [hspec, ← star_eq_conjTranspose]
-  rw [rpow_conj_unitary hd_psd s U, star_eq_conjTranspose, CFC.rpow_eq_cfc_real hd_psd.nonneg,
-    cfc_diagonal hρ.isHermitian.eigenvalues (fun x : ℝ ↦ x ^ s)
-      ((Set.finite_range _).continuousOn _)]
+  have hU := hρ.isHermitian.eigenvectorUnitary.property
+  conv_lhs => rw [hρ.isHermitian.spectral_theorem]
+  exact rpow_unitary_mul_diagonal_mul (mem_unitaryGroup_iff'.mp hU) (mem_unitaryGroup_iff.mp hU)
+    hρ.eigenvalues_nonneg s
 
 /-- **Nussbaum–Szkoła overlap identity.** For positive-semidefinite matrices `ρ, σ` and every
 `s ∈ [0, 1]`, the ordinary Petz overlap equals the classical overlap of the Nussbaum–Szkoła
@@ -314,8 +308,8 @@ theorem optimalHypothesisTestError_iid_ge_nussbaumSzkola {ρ σ : Matrix m m ℂ
         (piKronecker fun _ : Fin N ↦ σ) := by
   let ρN := piKronecker fun _ : Fin N ↦ ρ
   let σN := piKronecker fun _ : Fin N ↦ σ
-  have hρN : ρN.PosSemidef := piKronecker_posSemidef _ fun _ ↦ hρ
-  have hσN : σN.PosSemidef := piKronecker_posSemidef _ fun _ ↦ hσ
+  have hρN : ρN.PosSemidef := PosSemidef.piKronecker fun _ ↦ hρ
+  have hσN : σN.PosSemidef := PosSemidef.piKronecker fun _ ↦ hσ
   have hρN1 : ρN.trace = 1 := by simp [ρN, trace_piKronecker, hρ1]
   have hσN1 : σN.trace = 1 := by simp [σN, trace_piKronecker, hσ1]
   have hA : (p • ρN - (1 - p) • σN).IsHermitian :=
@@ -551,9 +545,9 @@ theorem optimalHypothesisTestError_iid_eq_zero_of_chernoffOverlapInf_eq_zero {ρ
   have hle := optimalHypothesisTestError_iid_le hρ hσ hρ1 hσ1 hp (s := 1 / 2) (by norm_num) N
   rw [hhalf, zero_pow (by omega), mul_zero] at hle
   have hρN : (piKronecker fun _ : Fin N ↦ ρ).PosSemidef :=
-    piKronecker_posSemidef (fun _ : Fin N ↦ ρ) fun _ ↦ hρ
+    PosSemidef.piKronecker fun _ ↦ hρ
   have hσN : (piKronecker fun _ : Fin N ↦ σ).PosSemidef :=
-    piKronecker_posSemidef (fun _ : Fin N ↦ σ) fun _ ↦ hσ
+    PosSemidef.piKronecker fun _ ↦ hσ
   have hge := optimalHypothesisTestError_nonneg hρN hσN
     (by simp [trace_piKronecker, hρ1]) (by simp [trace_piKronecker, hσ1]) hp
   linarith

@@ -13,6 +13,7 @@ public import Mathlib.Analysis.Matrix.Spectrum
 import QICLean.Analysis.Projection.PosSemidefSupport
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.CStarAlgebra.Classes
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Maximal overlap with a fixed Schmidt rank
@@ -177,15 +178,6 @@ theorem normSq_trace_conjTranspose_mul_le_kyFanNorm_mul_trace
         rw [← normSq_toEuclid]
         exact sq_nonneg _)
 
-/-- A Hermitian matrix has real trace: it equals the real part of its own trace,
-viewed back in the complex numbers. -/
-theorem IsHermitian.trace_eq_ofReal_re {p : Type*} [Fintype p]
-    {M : Matrix p p ℂ} (hM : M.IsHermitian) : M.trace = ((M.trace).re : ℂ) := by
-  classical
-  rw [hM.trace_eq_sum_eigenvalues, Complex.re_sum, Complex.ofReal_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  simp [Complex.ofReal_re]
-
 omit [DecidableEq n] in
 /-- **Achievability of the maximal overlap when the norm is positive.** When the
 Ky-Fan k-norm of ρ = C Cᴴ is positive, scaling the eigenprojection onto the
@@ -281,13 +273,6 @@ theorem star_dotProduct_eq_trace_conjTranspose_mul (φ ψ : m × n → ℂ) :
     conjTranspose_apply, schmidtCoeffMatrix_apply, RCLike.star_def]
   rw [Fintype.sum_prod_type, Finset.sum_comm]
 
-omit [DecidableEq m] [DecidableEq n] in
-/-- The squared norm of ψ is the Frobenius squared norm of its coefficient
-matrix, tr(C_ψᴴ C_ψ). -/
-theorem star_dotProduct_self_eq_trace_conjTranspose_mul (ψ : m × n → ℂ) :
-    star ψ ⬝ᵥ ψ = ((schmidtCoeffMatrix ψ)ᴴ * (schmidtCoeffMatrix ψ)).trace :=
-  star_dotProduct_eq_trace_conjTranspose_mul ψ ψ
-
 omit [DecidableEq n] in
 /-- **Wolf's Chapter 3, Lemma 3.1: maximal overlap with a fixed Schmidt rank.**
 For a normalized bipartite vector φ with reduced density matrix
@@ -306,7 +291,7 @@ theorem maximalSchmidtOverlap_eq_kyFanNorm (φ : m × n → ℂ)
   -- Re tr ρ = ‖φ‖² = 1 > 0.
   have htr : 0 < ((C * Cᴴ).trace).re := by
     have : (C * Cᴴ).trace = star φ ⬝ᵥ φ := by
-      rw [Matrix.trace_mul_comm, ← star_dotProduct_self_eq_trace_conjTranspose_mul]
+      rw [Matrix.trace_mul_comm, ← star_dotProduct_eq_trace_conjTranspose_mul]
     rw [this, hφ, Complex.one_re]; norm_num
   -- Transfer the coefficient-form maximum along the overlap dictionary.
   have hcore := isGreatest_normSq_trace_conjTranspose_mul C hk1 htr
@@ -314,7 +299,7 @@ theorem maximalSchmidtOverlap_eq_kyFanNorm (φ : m × n → ℂ)
   · obtain ⟨B, hBnorm, hBrank, hBeq⟩ := hcore.1
     -- Re-read B as the coefficient matrix of the vector ψ p = B p.1 p.2.
     refine ⟨fun p => B p.1 p.2, ?_, ?_, ?_⟩
-    · rw [star_dotProduct_self_eq_trace_conjTranspose_mul]
+    · rw [star_dotProduct_eq_trace_conjTranspose_mul]
       rw [show schmidtCoeffMatrix (fun p : m × n => B p.1 p.2) = B from rfl, hBnorm]
     · rw [HasSchmidtRankLE, schmidtRank,
         show schmidtCoeffMatrix (fun p : m × n => B p.1 p.2) = B from rfl]
@@ -324,7 +309,7 @@ theorem maximalSchmidtOverlap_eq_kyFanNorm (φ : m × n → ℂ)
       exact hBeq
   · rintro r ⟨ψ, hψnorm, hψrank, rfl⟩
     refine hcore.2 ⟨schmidtCoeffMatrix ψ, ?_, ?_, ?_⟩
-    · rw [← star_dotProduct_self_eq_trace_conjTranspose_mul, hψnorm]
+    · rw [← star_dotProduct_eq_trace_conjTranspose_mul, hψnorm]
     · exact hψrank
     · rw [hC, ← star_dotProduct_eq_trace_conjTranspose_mul]
 
@@ -375,18 +360,5 @@ theorem trace_schmidtCoeffMatrix_mul_conjTranspose_of_norm_one
   change (C * Cᴴ).trace = 1
   rw [hρ.isHermitian.trace_eq_ofReal_re, trace_mul_comm, ← normSq_toEuclid]
   norm_num [C, schmidtCoeffMatrix, toEuclid, hΓ]
-
-open Classical in
-/-- `normSq_inner_le_kyFanNorm_mul` with an unnecessary bound on `k`. -/
-@[deprecated normSq_inner_le_kyFanNorm_mul +typeChanged (since := "2026-12-23")]
-theorem normSq_inner_le_kyFanNorm_mul_normSq
-    {m n : Type*} [Fintype m] [Fintype n]
-    (Γ χ : EuclideanSpace ℂ (m × n)) {k : ℕ}
-    (_hk : k < Fintype.card m)
-    (hrank : schmidtRank (WithLp.ofLp χ) ≤ k) :
-    ‖⟪Γ, χ⟫_ℂ‖ ^ 2 ≤
-      (posSemidef_self_mul_conjTranspose
-        (schmidtCoeffMatrix (WithLp.ofLp Γ))).isHermitian.kyFanNorm k * ‖χ‖ ^ 2 :=
-  normSq_inner_le_kyFanNorm_mul Γ χ hrank
 
 end Matrix

@@ -217,7 +217,7 @@ theorem abs_conditionalEntropy_le_re_trace_mul_log_card {A : Matrix (m × n) (m 
   set t := A.trace.re
   have hB : (t⁻¹ • A).PosSemidef := hA.smul (inv_nonneg.mpr htpos.le)
   have hB1 : (t⁻¹ • A).trace = 1 := by
-    rw [trace_smul, hA.trace_eq_ofReal_re]
+    rw [trace_smul, hA.isHermitian.trace_eq_ofReal_re]
     simp [Complex.ext_iff, t, inv_mul_cancel₀ htpos.ne']
   have hd := abs_conditionalEntropy_le_log_card hB hB1
   have hAeq : A = t • (t⁻¹ • A) := by rw [smul_smul, mul_inv_cancel₀ htpos.ne', one_smul]
@@ -464,11 +464,11 @@ theorem conditional_gram_modulus {k : Type*} [Fintype k] [Nonempty m]
     (by exact_mod_cast Fintype.card_pos_iff.mpr inferInstance)
   have hXtr : (X * Xᴴ).trace = 1 := by
     have hpsd := posSemidef_self_mul_conjTranspose X
-    rw [hpsd.trace_eq_ofReal_re, ← frobeniusNormSq_eq_re_trace_mul_conjTranspose, hX,
+    rw [hpsd.isHermitian.trace_eq_ofReal_re, ← frobeniusNormSq_eq_re_trace_mul_conjTranspose, hX,
       Complex.ofReal_one]
   have hYtr : (Y * Yᴴ).trace = 1 := by
     have hpsd := posSemidef_self_mul_conjTranspose Y
-    rw [hpsd.trace_eq_ofReal_re, ← frobeniusNormSq_eq_re_trace_mul_conjTranspose, hY,
+    rw [hpsd.isHermitian.trace_eq_ofReal_re, ← frobeniusNormSq_eq_re_trace_mul_conjTranspose, hY,
       Complex.ofReal_one]
   have hc := abs_conditionalEntropy_sub_le
     (posSemidef_self_mul_conjTranspose X) (posSemidef_self_mul_conjTranspose Y) hXtr hYtr

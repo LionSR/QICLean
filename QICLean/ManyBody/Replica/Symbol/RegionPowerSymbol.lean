@@ -86,7 +86,7 @@ theorem aeval_localLift {D : Finset V}
 theorem l2_opNorm_localLift_le {D : Finset V}
     (K : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ) : ‖ManyBody.place D K‖ ≤ ‖K‖ := by
-  rw [ManyBody.place, l2_opNorm_reindex_equiv]
+  rw [ManyBody.place, l2_opNorm_reindex]
   exact l2_opNorm_kronecker_one_le K
 
 /-- `⟨θ, lift K θ⟩ = Tr (ρ_{θ,D} K)` in dot-product form. -/

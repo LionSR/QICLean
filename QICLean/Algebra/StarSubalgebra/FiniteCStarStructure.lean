@@ -454,13 +454,6 @@ private theorem piSingle_one_mul_piSingle_one (i j : ι) :
   · subst hij; simp
   · simp [Pi.single_eq_of_ne hij, ite_eq_right hij]
 
-private theorem sum_piSingle_one [Fintype ι] :
-    (∑ i : ι, (Pi.single i 1 : ∀ k : ι, Matrix (Fin (d k)) (Fin (d k)) ℂ)) = 1 := by
-  funext l; rw [Finset.sum_apply, Finset.sum_eq_single l]
-  · simp
-  · intro k _ hkl; simp [Pi.single_eq_of_ne (Ne.symm hkl)]
-  · intro hl; exact absurd (Finset.mem_univ l) hl
-
 private theorem piSingle_one_ne_zero (hd : ∀ i, NeZero (d i)) (i : ι) :
     (Pi.single i 1 : ∀ k : ι, Matrix (Fin (d k)) (Fin (d k)) ℂ) ≠ 0 := fun h0 ↦ by
   have h10 : (1 : Matrix (Fin (d i)) (Fin (d i)) ℂ) = 0 := by simpa using congrFun h0 i
@@ -562,7 +555,7 @@ private theorem centralProjOfAlgEquiv_sum [Fintype ι]
     (hs : ∀ i, star (φ.symm (Pi.single i 1)) = φ.symm (Pi.single i 1)) :
     ∑ i : ι, (centralProjOfAlgEquiv φ i (hs i)).val = 1 := φ.injective <| by
   rw [map_sum, map_one]; dsimp only [centralProjOfAlgEquiv]
-  simp_rw [AlgEquiv.apply_symm_apply]; exact sum_piSingle_one
+  simp_rw [AlgEquiv.apply_symm_apply]; exact Finset.univ_sum_single 1
 
 private noncomputable def centralCutAlgEquivOfPiEquiv
     (φ : A ≃ₐ[ℂ] ∀ i : ι, Matrix (Fin (d i)) (Fin (d i)) ℂ) (i : ι)

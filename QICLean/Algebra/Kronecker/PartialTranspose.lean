@@ -211,7 +211,7 @@ theorem trace_partialTransposeRight (ρ : Matrix (Fin d × Fin d') (Fin d × Fin
 /-! ### Hermiticity preservation -/
 
 /-- The first-factor partial transpose of a Hermitian matrix is Hermitian. -/
-theorem IsHermitian.partialTransposeLeft {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ}
+theorem IsHermitian.partialTransposeLeft {X Y : Type*} {ρ : Matrix (X × Y) (X × Y) ℂ}
     (hρ : ρ.IsHermitian) : (partialTransposeLeft ρ).IsHermitian := by
   apply Matrix.IsHermitian.ext
   intro p q
