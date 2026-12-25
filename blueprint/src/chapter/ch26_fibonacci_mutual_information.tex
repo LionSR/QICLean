@@ -1,0 +1,165 @@
+\chapter{Quantized mutual information in the doubled Fibonacci model}
+\label{ch:fibonacci_mutual_information}
+
+The ground states of the doubled Fibonacci string-net model on the torus form a space of dimension
+four, with a basis of states of definite anyon flux $I,\tau,\bar\tau,\tau\bar\tau$ through a
+non-contractible loop. Korbany, Ellison, Stephen and Piroli~\cite{Korbany2026Topological} show that the
+mutual information between two separated annular regions around such a loop is the Shannon entropy of
+the weights of the state in this basis, and that another loop amounts to applying a product of the
+modular matrices $S$ and $T$. They find states for which all these entropies are integers, and
+conjecture that the ground space has no orthogonal basis of such states. This chapter proves that no
+two orthogonal states have this property.
+
+\section{States and frames}
+
+Let $\varphi=(1+\sqrt5)/2$ and
+\[
+  S=\frac1{1+\varphi^2}\begin{pmatrix}1&\varphi&\varphi&\varphi^2\\ \varphi&-1&\varphi^2&-\varphi\\
+  \varphi&\varphi^2&-1&-\varphi\\ \varphi^2&-\varphi&-\varphi&1\end{pmatrix},\qquad
+  T=\operatorname{diag}(1,e^{4\pi i/5},e^{-4\pi i/5},1).
+\]
+
+\begin{definition}
+  \label{def:quantized_mutual_information}
+  \lean{StringNet.modularS, StringNet.modularT, StringNet.modularProducts, StringNet.entropyBits,
+    StringNet.HasQuantizedMutualInformation}
+  \leanok
+  A vector $\psi=(\psi_0,\psi_1,\psi_2,\psi_3)\in\C^4$ has \emph{quantized mutual information} if for
+  every product $M$ of the matrices $S$ and $T$ the entropy
+  $-\sum_a|(M\psi)_a|^2\log_2|(M\psi)_a|^2$ is an integer.
+\end{definition}
+
+\begin{lemma}
+  \label{lem:modular_invariance}
+  \lean{StringNet.modularProducts_le, StringNet.outer_sum_mulVec,
+    StringNet.hasQuantizedMutualInformation_fixed}
+  \uses{def:quantized_mutual_information}
+  \leanok
+  Every product $M$ of the matrices $S$ and $T$ is unitary, and $(M\psi)_0+(M\psi)_3=\psi_0+\psi_3$.
+  The vector $(1,0,0,1)/\sqrt2$ is fixed by $S$ and $T$ and has quantized mutual information.
+\end{lemma}
+\begin{proof}
+  \leanok
+  Both statements are checked for $S$ and $T$. The entropy of $(\frac12,0,0,\frac12)$ is one.
+\end{proof}
+
+\begin{lemma}
+  \label{lem:integer_entropy_four}
+  \lean{StringNet.uniform_or_half_le_sum_sq}
+  \leanok
+  If the entropy in bits of a probability vector $p$ with four entries is an integer, then
+  $p_a=\frac14$ for all $a$, or $\sum_ap_a^2\ge\frac12$.
+\end{lemma}
+\begin{proof}
+  \leanok
+  The entropy is at most two, with equality only for the uniform vector. If it is at most one, then
+  convexity of the exponential gives $\sum_ap_a^2\ge2^{\sum_ap_a\log_2p_a}\ge\frac12$.
+\end{proof}
+
+\section{States without a uniform frame}
+
+\begin{lemma}
+  \label{lem:frame_average}
+  \lean{StringNet.two_mul_sum_sq_frame, StringNet.sum_sq_harmonics, StringNet.outer_eq_of_half_le}
+  \leanok
+  Let $\psi$ be a unit vector such that $\sum_a|(M\psi)_a|^4\ge\frac12$ for $M=1$ and for $M=ST^j$,
+  $j=0,\dots,4$. Then $\psi$ is a multiple of $(1,0,0,1)$.
+\end{lemma}
+\begin{proof}
+  \leanok
+  Put $s=(\psi_0+\psi_3)/\sqrt2$, $a=|s|^2$, $b=1-a$ and
+  $X=2\psi_1\psi_2+\frac12(\psi_3-\psi_0)^2$. The sums and differences of the weights of $ST^j\psi$ are
+  trigonometric polynomials of degree at most two in the angle $4\pi j/5$. The harmonics of order one
+  to four have vanishing sum over $j$, so
+  \[
+    \sum_M\Bigl(\tfrac12-\sum_a|(M\psi)_a|^4\Bigr)
+    =2ab+\tfrac15b^2+\tfrac35|X|^2-2\re\bar s^2X,
+  \]
+  where $M$ runs over the six matrices. Since $|X|\le2|\psi_1||\psi_2|+\frac12|\psi_3-\psi_0|^2\le b$,
+  the right side is at least $\frac15b^2$. By assumption the left side is at most zero, so $b=0$.
+\end{proof}
+
+\section{States with a uniform frame}
+
+\begin{lemma}
+  \label{lem:pentagon_vertices}
+  \lean{StringNet.pentagon_moments, StringNet.exists_excess_neg, StringNet.vertices_analysis}
+  \leanok
+  Let $\delta,\mu,\nu\in\R$, let $c_j=\cos(\nu+4\pi j/5)$ and $s_j=\sin(\nu+4\pi j/5)$, and put
+  $E_j=\sin^2\delta+c_j\sin\delta\sin\mu-c_j^2$ and
+  \[
+    F_j=\tfrac45\cos^2\!\mu\,(c_j^2\cos^2\!\delta+s_j^2\sin^2\!\delta)-\tfrac12+\tfrac8{25}E_j^2 .
+  \]
+  Suppose that for every $j$ either $F_j\ge0$, or $E_j=0$, $c_j\cos\delta\cos\mu=0$ and
+  $s_j\sin\delta\cos\mu=0$. Then $\cos\mu=0$, $\sin^2\delta=\frac14$, and $E_j=-\frac54$ for some $j$.
+\end{lemma}
+\begin{proof}
+  \leanok
+  The moments of $c_j$ up to the fourth and the sixth do not depend on $\nu$ and the fifth is at most
+  $\frac5{16}$ in absolute value. With them, one of the sums $\sum_jc_j^2F_j$ and $\sum_js_j^2F_j$ is
+  negative, so $F_j<0$ for some $j$, and the second alternative holds there. If $\cos\mu\ne0$, then
+  $\cos\delta=s_j=\sin\mu=0$ or $\sin\delta=c_j=0$; in both cases $F_{j+1}<0$ and $E_{j+1}\ne0$, a
+  contradiction. So $\cos\mu=0$. Then $F_j\ge0$ means $|E_j|\ge\frac54$, while
+  $-\frac54c_j^2\le E_j\le\frac54\sin^2\delta$ always. If no $E_j$ equals $-\frac54$, every $E_j$ is $0$
+  or $\frac54$, and summing $E_j^2=\frac54E_j$ gives
+  $\sin^4\delta-\frac74\sin^2\delta+1=0$, which has no real solution. If $E_j=-\frac54$, then
+  $c_j^2=1$ and $\sin\delta=-\frac12c_j\sin\mu$.
+\end{proof}
+
+\begin{lemma}
+  \label{lem:uniform_frame}
+  \lean{StringNet.exists_frame_of_angles, StringNet.exists_frame_of_uniform}
+  \uses{lem:pentagon_vertices, lem:integer_entropy_four, lem:modular_invariance}
+  \leanok
+  Let $\psi$ have quantized mutual information and $|\psi_a|=\frac12$ for all $a$. Then some product
+  $M$ of the matrices $S$ and $T$ satisfies $M\psi=(x,0,0,y)$ with $|x|^2=|y|^2=\frac12$ and
+  $|x+y|^2=\frac34$.
+\end{lemma}
+\begin{proof}
+  \leanok
+  Up to a phase, $2\psi=(e^{i\delta},e^{i(\mu+\nu)},e^{i(\mu-\nu)},e^{-i\delta})$. The weights $p_a$ of
+  $ST^j\psi$ satisfy $p_0+p_3=\frac12-\frac25E_j$, $p_1+p_2=\frac12+\frac25E_j$,
+  $p_0-p_3=\frac2{\sqrt5}c_j\cos\delta\cos\mu$, $p_1-p_2=-\frac2{\sqrt5}s_j\sin\delta\cos\mu$ and
+  $2\sum_ap_a^2-1=F_j$. By Lemma~\ref{lem:integer_entropy_four} the assumptions of
+  Lemma~\ref{lem:pentagon_vertices} hold. For the index with $E_j=-\frac54$ one gets $p_1=p_2=0$ and
+  $p_0=p_3=\frac12$. Finally $|x+y|^2=|\psi_0+\psi_3|^2=\cos^2\delta=\frac34$.
+\end{proof}
+
+\section{Orthogonal states}
+
+\begin{theorem}
+  \label{thm:quantized_classification}
+  \lean{StringNet.HasQuantizedMutualInformation.classification,
+    StringNet.HasQuantizedMutualInformation.norm_outer_sum}
+  \uses{lem:frame_average, lem:uniform_frame}
+  \leanok
+  A unit vector $\psi$ with quantized mutual information is a multiple of $(1,0,0,1)$, or some product
+  $M$ of the matrices $S$ and $T$ satisfies $M\psi=(x,0,0,y)$ with $|x|^2=|y|^2=\frac12$ and
+  $|x+y|^2=\frac34$. In particular $|\psi_0+\psi_3|^2$ is $2$ or $\frac34$.
+\end{theorem}
+\begin{proof}
+  \leanok
+  If the weights of some $M\psi$ are uniform, apply Lemma~\ref{lem:uniform_frame} to $M\psi$.
+  Otherwise Lemma~\ref{lem:integer_entropy_four} gives the assumption of
+  Lemma~\ref{lem:frame_average}.
+\end{proof}
+
+\begin{theorem}[No orthogonal pair]
+  \label{thm:quantized_not_orthogonal}
+  \lean{StringNet.not_orthogonal, StringNet.not_exists_orthonormalBasis}
+  \uses{thm:quantized_classification, lem:modular_invariance, lem:integer_entropy_four}
+  \leanok
+  No two orthogonal unit vectors of $\C^4$ both have quantized mutual information. In particular,
+  $\C^4$ has no orthonormal basis of vectors with quantized mutual information, as conjectured
+  in~\cite{Korbany2026Topological}.
+\end{theorem}
+\begin{proof}
+  \leanok
+  Let $\psi\perp\phi$ be such vectors. If $\psi$ is a multiple of $(1,0,0,1)$, then $\phi_0+\phi_3=0$,
+  against Theorem~\ref{thm:quantized_classification}. Otherwise apply a product of modular matrices to
+  both so that $\psi=(x,0,0,y)$. Orthogonality gives $|\phi_0|=|\phi_3|$ and
+  $\frac12|\phi_0+\phi_3|^2=|x-y|^2|\phi_3|^2=\frac54|\phi_3|^2$. If $|\phi_0+\phi_3|^2=2$, then
+  $|\phi_3|^2=\frac45$ and $\phi$ is not a unit vector. If $|\phi_0+\phi_3|^2=\frac34$, then
+  $|\phi_0|^2=|\phi_3|^2=\frac3{10}$. These weights are not uniform and the sum of their squares is at
+  most $\frac{18}{100}+\frac{16}{100}<\frac12$, against Lemma~\ref{lem:integer_entropy_four}.
+\end{proof}
