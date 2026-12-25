@@ -87,12 +87,12 @@ for the two low-energy windows of Theorem `t:alg2`, lines 1869–1878; for
 lines 1662–1677.
 No adaptive measurability or physical existence of the family is asserted. -/
 lemma exists_measurable_sampledWordImage_event_of_nested
-    (F : iota → M →L[ℂ] M) (Thi Tlo : Submodule ℂ (M ⊗[ℂ] E)) (Delta : ℝ)
-    (himprove : ∀ (a : ℕ) (S : Submodule ℂ M) (delta : ℝ),
+    (F : iota → M →L[ℂ] M) (Thi Tlo : Submodule ℂ (M ⊗[ℂ] E)) (Delta : ℝ) (power : ℕ)
+    (himprove : ∀ (S : Submodule ℂ M) (delta : ℝ),
       IsViable delta S Thi → delta < 1 →
-      IsViable (Delta ^ a / (1 - delta) ^ 2)
-        (⨆ w : Fin a → iota, S.map (List.ofFn (fun j ↦ F (w j))).prod.toLinearMap) Tlo)
-    (power s : ℕ) (hs : 1 ≤ s) (W : Submodule ℂ M) (hW : W ≠ ⊥)
+      IsViable (Delta ^ power / (1 - delta) ^ 2)
+        (⨆ w : Fin power → iota, S.map (List.ofFn (fun j ↦ F (w j))).prod.toLinearMap) Tlo)
+    (s : ℕ) (hs : 1 ≤ s) (W : Submodule ℂ M) (hW : W ≠ ⊥)
     {delta : ℝ} (hviable : IsViable delta W Thi) (hdelta : delta < 1) :
     let q := Module.finrank ℂ W
     let c := (1 - delta) * (min s q : ℕ) / (8 * q)
@@ -118,7 +118,7 @@ lemma exists_measurable_sampledWordImage_event_of_nested
   refine ⟨Good, hGood, hbad, hprob, ?_⟩
   intro U hU
   refine ⟨finrank_sampledWordImage_le F power s W U, ?_⟩
-  have hfiltered := himprove power _ (1 - c) (hsample U hU) (by linarith)
+  have hfiltered := himprove _ (1 - c) (hsample U hU) (by linarith)
   simpa only [sampledWordImage, sub_sub_cancel] using hfiltered
 
 end Submodule

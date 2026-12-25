@@ -325,9 +325,7 @@ is decomposable exactly when the output-first Choi matrix of its trace adjoint
 `T* : M_{d'}(ℂ) → M_d(ℂ)` belongs to the explicit cone
 `P₁ + P₂^{T₁}`, `P₁, P₂ ≥ 0`.
 
-Only the witness-side input dimension `d'` must be nonzero, as required for
-injectivity and positive surjectivity of the normalized rectangular Choi
-assignment. -/
+No dimension is assumed nonzero: for `d' = 0` both `T` and the Choi matrix vanish. -/
 theorem isDecomposablePositiveMap_iff_choiMatrix_traceAdjointMap_isDecomposableWitness
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) :
     IsDecomposablePositiveMap T ↔

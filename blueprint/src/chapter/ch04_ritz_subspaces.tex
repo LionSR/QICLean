@@ -224,18 +224,24 @@ its derivation by physical filtering and collective trimming is separate.
     \label{lem:kernel_and_zero_spectral_span}
     \lean{Matrix.ker_toEuclideanCLM_eq_span_singleton,
         Matrix.IsHermitian.spectralSpanLE_zero_eq_span_singleton,
-        Matrix.IsHermitian.zero_mem_spectrum_of_mulVec_eq_zero}
+        Matrix.zero_mem_spectrum_of_mulVec_eq_zero}
     \leanok
-    Let $H$ be a positive semidefinite matrix with a nonzero kernel vector
-    $v$ ($Hv=0$). Then $0$ belongs to the real spectrum of $H$. If moreover
-    every vector orthogonal to $v$ has strictly positive energy (or kernel is
-    one-dimensional), then both $\ker H$ and the zero spectral span
-    $T_H(0)$ coincide with the line $\mathbb C v$.
+    Let $H$ be a complex square matrix and let $v$ satisfy $Hv=0$.
+    \begin{enumerate}
+        \item If every vector $x$ with $Hx=0$ lies in $\mathbb Cv$, then
+              $\ker H=\mathbb Cv$.
+        \item Suppose that $H$ is Hermitian with no negative eigenvalue. If
+              every vector $x$ with $Hx=0$ lies in $\mathbb Cv$, then the span
+              $T_H(0)$ of the eigenvectors of eigenvalue at most $0$ is
+              $\mathbb Cv$.
+        \item If $v\ne0$, then $0$ belongs to the spectrum of $H$.
+    \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    A nonzero vector in $\ker H$ witnesses $0\in\operatorname{spec}(H)$.
-    Since $H\ge0$, its zero spectral span equals its kernel, and any
-    orthogonality lower bound off $\mathbb Cv$ forces $\ker H=\mathbb Cv$.
+    The line $\mathbb Cv$ lies in $\ker H$, and the hypothesis is the reverse
+    inclusion. In the second part no eigenvalue is negative, so $T_H(0)$ is
+    spanned by eigenvectors of eigenvalue $0$ and equals $\ker H$. A matrix
+    with a nonzero kernel vector is not invertible.
 \end{proof}
 
 \begin{theorem}[Ritz window extraction from close subspaces]
@@ -244,19 +250,53 @@ its derivation by physical filtering and collective trimming is separate.
         Matrix.low_density_output_accuracy,
         Matrix.exists_orthonormal_ritz_energy_le}
     \leanok
-    Let $H$ be a Hermitian matrix with minimum eigenvalue $E_0$ and low-energy
-    window $G_c=T_H(E_0+c)$ ($c\ge0$). If a subspace $R$ is $d$-close to
-    $G_c$ ($0\le d<1$), then the Ritz subspace of $H$ compressed to $R$ of
-    dimension $\dim G_c$ has every vector bounded in energy by an explicit
-    function of $(c,d,\|H-E_0I\|)$. Choosing $d$ according to the output
-    accuracy trade-off yields an orthonormal basis of this Ritz subspace
-    whose vectors all have energy at most
-    $E_0+c+\delta$~\cite[Theorem~t:alg2]{Arad2016RigorousRG}.
+    \uses{lem:ritz_actual_compression,def:subspace_close,
+        lem:projected_trial_space_energy,lem:projected_positive_energy}
+    Let $H$ be a Hermitian matrix on a nonzero space, with least eigenvalue
+    $E_0$, let $c\ge0$, let $G_c=T_H(E_0+c)$ be the span of the eigenvectors of
+    eigenvalue at most $E_0+c$, and put $A=\|H-E_0I\|$. Let $R$ be a subspace,
+    and let $R_c$ be the span of $\dim G_c$ lowest eigenvectors of the
+    compression of $H$ to $R$.
+    \begin{enumerate}
+        \item If $0\le d<1$ and $R$ is $d$-close to $G_c$, then
+              $V=P_RG_c\subseteq R$ has dimension $\dim G_c$, the spaces $V$ and
+              $G_c$ are $d$-close to each other in both directions, and
+              $R_c\subseteq R$ has dimension $\dim G_c$. For every $\rho>0$ and
+              $x\in R_c$,
+              \begin{align}
+                  \langle x,Hx\rangle\le\left(E_0
+                  +\frac{(1+1/\rho)c+(1+\rho)Ad}{1-d}\right)\|x\|^2.
+                  \label{eq:ritz_window_energy}
+              \end{align}
+        \item Let $\delta>0$ and put
+              \begin{align}
+                  \rho=\frac{3c}\delta+1,\qquad
+                  d=\min\left\{\frac12,
+                  \frac{\delta}{3((1+\rho)A+c+\delta+1)}\right\}.
+                  \label{eq:ritz_window_accuracy}
+              \end{align}
+              Then $\rho>0$, $0<d<1$, and the quotient
+              in~(\ref{eq:ritz_window_energy}) is at most $c+\delta$. If $R$ is
+              $d$-close to $G_c$, then $R_c$ contains an orthonormal family of
+              $\dim G_c$ vectors, each of energy at most $E_0+c+\delta$.
+    \end{enumerate}
+    This is the variational step in the proof
+    of~\cite[Theorem~t:alg2]{Arad2016RigorousRG}; the construction of $R$ is
+    not part of it.
 \end{theorem}
 \begin{proof}\leanok
-    Projecting $G_c$ orthogonally onto $R$ gives a trial subspace of
-    dimension $\dim G_c$ inside $R$ whose maximal Rayleigh quotient bounds
-    the $\dim G_c$ lowest Ritz eigenvalues by the minimax principle. Picking
-    the explicit trade-off parameter $\rho=3c/\delta+1$ and accuracy $d$
-    reduces the energy overhead below $\delta$.
+    Closeness with $d<1$ makes $P_R$ injective on $G_c$, so
+    $\dim V=\dim G_c$. For $g\in G_c$ one has $\|P_Rg\|^2\ge(1-d)\|g\|^2$ and
+    $\|g-P_Rg\|^2\le d\|g\|^2$. Since $H-E_0I\ge0$, the weighted
+    Cauchy--Schwarz inequality for its form gives
+    \begin{align*}
+        \langle P_Rg,(H-E_0I)P_Rg\rangle
+        \le\bigl((1+1/\rho)c+(1+\rho)Ad\bigr)\|g\|^2.
+    \end{align*}
+    Dividing by $1-d$ bounds the energy on $V$, and the variational principle
+    with trial space $V\subseteq R$ gives the same bound on $R_c$. For the
+    second part, $c/\rho\le\delta/3$ and
+    $d\bigl((1+\rho)A+c+\delta\bigr)\le\delta/3$, so
+    $c+c/\rho+(1+\rho)Ad\le(1-d)(c+\delta)$. An orthonormal basis of $R_c$ is
+    the required family.
 \end{proof}

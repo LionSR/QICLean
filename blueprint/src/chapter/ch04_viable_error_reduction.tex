@@ -4,7 +4,8 @@ Arad, Landau, Vazirani and Vidick~\cite[Lemma~l:er]{Arad2016RigorousRG}
 improve a viable set by applying an approximate ground state projection.
 The operator step of their argument holds for any operator that preserves
 the target subspace and its orthogonal complement, does not shrink vectors
-of the target, and contracts its complement.
+of the target, and contracts its complement. The subspaces and linear operators
+below are those of a finite-dimensional real or complex inner-product space.
 
 \begin{theorem}[Monotonicity of closeness]
     \label{thm:subspace_close_mono}
@@ -108,8 +109,8 @@ of the target, and contracts its complement.
     \lean{Submodule.IsCloseTo.map_of_nested_contract_sharp}
     \leanok
     \uses{lem:subspace_close_preimage_squared, thm:subspace_close_iff}
-    Let $T\subseteq T_+$ be finite-dimensional subspaces and let $K$ be a
-    linear operator with $KT\subseteq T$, $K(T_+^\perp)\subseteq T^\perp$,
+    Let $T\subseteq T_+$ be subspaces of a finite-dimensional real or complex
+    inner-product space and let $K$ be a linear operator on it with $KT\subseteq T$, $K(T_+^\perp)\subseteq T^\perp$,
     $\lVert Kt\rVert\ge\lVert t\rVert$ on $T$, and
     $\lVert Kq\rVert^2\le\Delta\lVert q\rVert^2$ on $T_+^\perp$, where
     $\Delta\ge0$. If $U$ is $\delta$-close to $T_+$ and $0\le\delta<1$,

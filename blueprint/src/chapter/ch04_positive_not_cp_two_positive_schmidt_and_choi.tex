@@ -49,7 +49,7 @@ rank-$k$ projection forms of the same condition.
     \lean{kadison_schwarz_2positive}
     \leanok
     \uses{def:k_positive_map}
-    If $E$ is unital ($E(\Id)=\Id$) and two-positive, then for all $X\in\MN{D}$,
+    If $E:\MN{D}\to\MN{D}$ is unital ($E(\Id)=\Id$) and two-positive, then for all $X\in\MN{D}$,
     $E(X^\dagger X)\ge E(X)^\dagger E(X)$.
 \end{theorem}
 
@@ -167,9 +167,10 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     $D$.
 
     The \emph{Ky-Fan $k$-norm} $\|A\|_{(k)}$ is by definition the sum of the
-    $k$ largest \emph{singular values} of $A$. It agrees with $S_k(A)$ exactly
-    when $A$ is positive semidefinite, where eigenvalues and singular values
-    coincide; for an indefinite Hermitian $A$ the two differ. For
+    $k$ largest \emph{singular values} of $A$. It agrees with $S_k(A)$ for
+    every $k$ exactly when $A$ is positive semidefinite, where eigenvalues and
+    singular values coincide; if $A$ has a negative eigenvalue, the two differ
+    at $k=D$. For
     $A=\diag(1,-2)$, one has $S_1(A)=1$ but $\|A\|_{(1)}=2$. The results below
     concern $S_k(A)$ for arbitrary Hermitian $A$, so on the
     positive-semidefinite cone they are statements about the Ky-Fan norm.
@@ -350,7 +351,8 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
 
 \begin{definition}[Trimming projection]
     \label{def:trimming_projection}
-    \lean{Matrix.IsTrimmingProjection, Matrix.leftApply}
+    \lean{Matrix.IsTrimmingProjection, Matrix.leftApply,
+        Matrix.exists_isTrimmingProjection}
     \leanok
     \uses{def:ky_fan_norm}
     Let $\psi\in\mathbb C^m\otimes\mathbb C^n$ have coefficient matrix $C$
@@ -745,7 +747,7 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     eigenvalues $\nu_i$ and normalized eigenvectors $\phi_i$, and write
     $\rho_i=\tr_2\ketbra{\phi_i}{\phi_i}$ for the reduced density operator of
     $\phi_i$ on the first factor. Let $n\ge1$ and let $\nu_0\ge 0$ be a
-    lower bound for the positive eigenvalues (the smallest positive
+    lower bound for the positive eigenvalues (for example the smallest positive
     eigenvalue). Then every normalized vector $\psi$ of Schmidt rank at most
     $n$ satisfies
     \begin{align}
@@ -832,7 +834,8 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
         Matrix.IsHermitian.exists_spectral_lower_bound_top}
     \leanok
     \uses{lem:eigenbasis_rayleigh, lem:eigenbasis_parseval}
-    Every normalized $\psi$ satisfies
+    Let $\tau$ be a Hermitian operator on a nonzero finite-dimensional space,
+    with least eigenvalue $\nu_{\min}$. Every normalized $\psi$ satisfies
     $\nu_{\min}\le\bra{\psi}\tau\ket{\psi}$, and a normalized eigenvector for the
     least eigenvalue attains equality:
     \begin{align}
@@ -1125,8 +1128,8 @@ Section~\ref{sec:app_positive_not_cp_k_positive_closure}.
     \leanok
     \uses{def:tensor_map_id, def:trace_pairing_adjoint,
         thm:trace_pairing_adjoint_identity}
-    For every linear map $E : \MN{D}\to\MN{D}$, the trace-pairing adjoint
-    commutes with ampliation:
+    For every linear map $E : \MN{D}\to\MN{D'}$ and every $k\ge0$, the
+    trace-pairing adjoint commutes with ampliation:
     \begin{align}
         (E^{(k)})^*
          & =(E^*)^{(k)}.
@@ -1136,8 +1139,8 @@ Section~\ref{sec:app_positive_not_cp_k_positive_closure}.
 
 \begin{proof}
     \leanok
-    For block matrices write $\rho_{pq}$ and $X_{pq}$ for their
-    $\MN{D}$-valued blocks. Expanding the trace by blocks and applying
+    For block matrices write $\rho_{pq}\in\MN{D'}$ and $X_{pq}\in\MN{D}$ for
+    their blocks. Expanding the trace by blocks and applying
     (\ref{eq:schwarz_trace_adjoint_pairing}) gives
     \begin{align}
         \tr((E^*)^{(k)}(\rho)X)
@@ -1222,19 +1225,19 @@ Section~\ref{sec:app_positive_not_cp_k_positive_closure}.
     $E\otimes\id_1$ is exactly positivity of $E$.
 \end{proof}
 
-\begin{theorem}[$D$-positive maps on nonzero $\MN{D}$ are completely positive]
+\begin{theorem}[$D$-positive maps on $\MN{D}$ are completely positive]
     \label{thm:d_positive_iff_completely_positive}
     \lean{isCPMap_iff_isNPositiveMap_card}
     \leanok
     \uses{def:k_positive_map, def:cp_map, thm:choi_rect_cp}
-    For maps $E:\MN{D}\to\MN{D}$ with $D\ge 1$, complete positivity is
-    equivalent to $D$-positivity.
+    For linear maps $E:\MN{D}\to\MN{D'}$, complete positivity is
+    equivalent to $D$-positivity, where $D$ is the input dimension.
 \end{theorem}
 
 \begin{proof}
     \leanok
     Complete positivity implies $k$-positivity for every $k$. Conversely,
-    assume $D\ge 1$. If $E$ is $D$-positive, apply $E\otimes\id_D$ to the
+    if $D=0$ then $E=0$ is completely positive. Let $D\ge 1$. If $E$ is $D$-positive, apply $E\otimes\id_D$ to the
     maximally entangled projector $\ketbra{\Omega}{\Omega}$. The result is
     the Choi matrix of $E$, hence it is positive semidefinite. Choi's theorem
     then gives complete positivity.

@@ -39,9 +39,7 @@ first tensor factor.
 * `IsIndecomposablePositiveMap.exists_isPPT_not_isSeparable` constructs a PPT
   entangled density operator from an indecomposable positive map.
 * `exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable` is
-  Wolf Proposition 3.5 in fixed nonzero dimensions.
-* `exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable_all_dimensions`
-  includes the explicit zero-dimensional cases.
+  Wolf Proposition 3.5, in all finite dimensions.
 
 ## References
 
@@ -73,7 +71,7 @@ The map is the `n = 1` detector from the rectangular positive-map criterion
 (Wolf Proposition 3.4). One-positivity is positivity, and decomposable maps
 preserve positivity on PPT states, so a map detected by `ρ` cannot be
 decomposable. -/
-theorem exists_isIndecomposablePositiveMap_of_isPPT_not_isSeparable [NeZero d']
+theorem exists_isIndecomposablePositiveMap_of_isPPT_not_isSeparable
     {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ}
     (hρ : ρ.PosSemidef) (hρtr : ρ.trace = 1) (hPPT : IsPPT ρ)
     (hentangled : ¬ IsSeparable ρ) :
@@ -303,7 +301,6 @@ theorem exists_isPPT_not_isSeparable_of_not_isDecomposableWitness
 The witness is the normalized rectangular Choi matrix of the trace adjoint,
 in Wolf's output-first orientation. -/
 theorem IsIndecomposablePositiveMap.exists_isPPT_not_isSeparable
-    [NeZero d] [NeZero d']
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
     (hT : IsIndecomposablePositiveMap T) :
     ∃ ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ,
@@ -315,6 +312,8 @@ theorem IsIndecomposablePositiveMap.exists_isPPT_not_isSeparable
     apply hT.2
     rw [hTzero]
     exact isDecomposablePositiveMap_zero
+  have : NeZero d := ⟨by rintro rfl; exact hTne (Subsingleton.elim _ _)⟩
+  have : NeZero d' := ⟨by rintro rfl; exact hTne (Subsingleton.elim _ _)⟩
   have hTone : T 1 ≠ 0 := by
     intro hTone
     apply hTne
@@ -392,11 +391,10 @@ theorem IsIndecomposablePositiveMap.exists_isPPT_not_isSeparable
   exact exists_isPPT_not_isSeparable_of_not_isDecomposableWitness
     hW hWtr hWnot hWnonneg
 
-/-- **Wolf Proposition 3.5 in fixed nonzero dimensions.** There exists an
-indecomposable positive map `M_d(ℂ) → M_{d'}(ℂ)` if and only if there
-exists a PPT entangled density operator on `ℂ^d ⊗ ℂ^{d'}`. -/
-theorem exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable
-    [NeZero d] [NeZero d'] :
+/-- **Wolf Proposition 3.5.** There exists an indecomposable positive map
+`M_d(ℂ) → M_{d'}(ℂ)` if and only if there exists a PPT entangled density operator
+on `ℂ^d ⊗ ℂ^{d'}`.  If either dimension is zero, both sides are false. -/
+theorem exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable :
     (∃ T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ,
       IsIndecomposablePositiveMap T) ↔
     ∃ ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ,
@@ -408,42 +406,8 @@ theorem exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable
     exact exists_isIndecomposablePositiveMap_of_isPPT_not_isSeparable
       hρ hρtr hρPPT hρentangled
 
-/-- Wolf Proposition 3.5 in arbitrary finite dimensions.  If either tensor
-factor is zero-dimensional, both sides are empty: every relevant linear map
-is the zero (hence decomposable) map, while a matrix on the empty tensor
-product cannot have trace one. -/
-theorem exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable_all_dimensions
-    (d d' : ℕ) :
-    (∃ T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ,
-      IsIndecomposablePositiveMap T) ↔
-    ∃ ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ,
-      ρ.PosSemidef ∧ ρ.trace = 1 ∧ IsPPT ρ ∧ ¬ IsSeparable ρ := by
-  by_cases hd : d = 0
-  · subst d
-    constructor
-    · rintro ⟨T, hT⟩
-      exfalso
-      apply hT.2
-      have hTzero : T = 0 := Subsingleton.elim _ _
-      rw [hTzero]
-      exact isDecomposablePositiveMap_zero
-    · rintro ⟨ρ, _hρ, hρtr, _hρPPT, _hρentangled⟩
-      exfalso
-      simp at hρtr
-  · by_cases hd' : d' = 0
-    · subst d'
-      constructor
-      · rintro ⟨T, hT⟩
-        exfalso
-        apply hT.2
-        have hTzero : T = 0 := Subsingleton.elim _ _
-        rw [hTzero]
-        exact isDecomposablePositiveMap_zero
-      · rintro ⟨ρ, _hρ, hρtr, _hρPPT, _hρentangled⟩
-        exfalso
-        simp at hρtr
-    · let _ : NeZero d := ⟨hd⟩
-      let _ : NeZero d' := ⟨hd'⟩
-      exact exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable
+@[deprecated (since := "2026-12-25")]
+alias exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable_all_dimensions :=
+  exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable
 
 end Matrix

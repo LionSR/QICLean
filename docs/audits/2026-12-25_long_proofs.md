@@ -158,6 +158,20 @@ A proof leaves the list when its statement changes or when a new general lemma a
 - `Sites/Placement/DependentRegionCoordinates`: the pairing of a placed operator with a regional
   state is `ManyBody.inner_place`.
 - `Replica/BandMetric/States`: disjointness and unions of the moved regions by the lemmas on sets.
+- `Channel/Convexity/OperatorConvexJensen`: Wolf's Theorems 5.10--5.12 all follow from the inequality
+  for the compression by one projection and one dilation of a positive map at a Hermitian matrix.
+- `Channel/Convexity/OperatorMonotoneJensen`: `Wᴴ f(D) W ≤ f((1 + t) Wᴴ D W)` for an isometry `W`
+  gives Theorem 5.13, Eq. (5.36) and concavity on `(0, ∞)`. The unitary dilation, the Schur
+  complements and the separate treatment of a jump at `0` are not needed.
+- `Channel/Convexity/OperatorMonotoneSplitting`: if `h` is operator monotone, `x h(x)` is operator
+  convex. Kraus's theorem for `-h` and `x h(x)` at points where `h` is differentiable gives Hansen's
+  splitting lemma without mollification and duality.
+- `Channel/Convexity/LoewnerKreinMilman`: the splitting on `(0, ∞)` needs no continuity at `0`, so
+  extreme points with a jump at `0` are not a separate case.
+- `Channel/Convexity/OperatorMonotoneDual` and `Channel/Convexity/OperatorConvexIntegral`: with
+  `A = Cᴴ C` and `B = Dᴴ D`, the contraction is `C D⁻¹`, and no fractional powers occur.
+- `Channel/Convexity/OperatorPerspective`: both parts of Theorem 5.14 are one step with a different
+  Jensen inequality, and `x log x` is the limit of `x log(x + ε)`.
 
 ## Long proofs that stay, with the reason
 
@@ -481,8 +495,15 @@ A proof leaves the list when its statement changes or when a new general lemma a
 
 **`Channel/Convexity`**
 
+- `ConvexFunctionalMonotonicity`: `exists_rectangular_unitary_dilation`
+- `DividedDifferenceDerivative`: `exists_hasDerivAt_aeval_add_smul`,
+  `isOperatorMonotoneOn_of_loewnerMatrix_posSemidef`
+- `HerglotzNevanlinna`: `exists_finiteMeasure_herglotz`, `nevanlinna_representation_upperHalfPlane`
+- `KrausTheorem`: `exists_signed_sqrt`, `IsOperatorConvexOn.cfc_div_le_cfc_div_of_inv_le`,
+  `IsOperatorConvexOn.isOperatorMonotoneOn_dividedDiff`
+- `LoewnerRepresentation`: `HasCompactLoewnerRep.exists_integral_Iic`
 - `LoewnerTheorem`: `hasCompactLoewnerRep_dilation_of_pick`
-- `OperatorPerspective`: `rpow_kronecker_rpow_concave_general`
+- `OperatorPerspective`: `rpow_kronecker_rpow_concave_general`, `concaveOn_piKronecker_rpow`
 
 **`Channel/Entanglement`**
 

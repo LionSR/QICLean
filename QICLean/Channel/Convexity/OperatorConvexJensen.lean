@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Basic
+import Mathlib.Algebra.Algebra.Spectrum.Pi
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Analysis.FunctionalCalculus.ProjectionCompressionCfc
@@ -148,97 +149,66 @@ theorem isHermitian_diagonal_ofReal {n : Type*} [DecidableEq n] (g : n → ℝ) 
   · simp [Matrix.conjTranspose_apply, Matrix.diagonal_apply_ne _ hij,
       Matrix.diagonal_apply_ne _ (Ne.symm hij)]
 
-private lemma conj_cfc_isometry {k n : Type*} [Fintype k] [DecidableEq k]
+/-- If an isometry `W` intertwines the Hermitian matrices `Y` and `X`, that is `Y W = W X`, then
+compressing `f(Y)` by `W` gives `f(X)`. -/
+theorem conjTranspose_mul_cfc_mul_of_intertwine {k n : Type*} [Fintype k] [DecidableEq k]
     [Fintype n] [DecidableEq n] {W : Matrix k n ℂ} (hW : Wᴴ * W = 1)
-    {X : Matrix n n ℂ} (hX : X.IsHermitian) (f : ℝ → ℝ) :
-    Wᴴ * cfc f (W * X * Wᴴ) * W = cfc f X := by
-  have hWXW : (W * X * Wᴴ).IsHermitian := by
-    rw [IsHermitian, conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose,
-      hX.eq, Matrix.mul_assoc]
-  have hint : (W * X * Wᴴ) * W = W * X := by
-    rw [Matrix.mul_assoc, Matrix.mul_assoc, hW, Matrix.mul_one]
-  have hcfc := ConditionalMovement.QuantumSSA.cfc_intertwine hWXW hX W hint f
-  calc Wᴴ * cfc f (W * X * Wᴴ) * W
-      = Wᴴ * (cfc f (W * X * Wᴴ) * W) := Matrix.mul_assoc _ _ _
-    _ = Wᴴ * (W * cfc f X) := by rw [hcfc]
-    _ = (Wᴴ * W) * cfc f X := (Matrix.mul_assoc _ _ _).symm
-    _ = cfc f X := by rw [hW, Matrix.one_mul]
+    {Y : Matrix k k ℂ} {X : Matrix n n ℂ} (hY : Y.IsHermitian) (hX : X.IsHermitian)
+    (h : Y * W = W * X) (f : ℝ → ℝ) : Wᴴ * cfc f Y * W = cfc f X := by
+  rw [Matrix.mul_assoc, ConditionalMovement.QuantumSSA.cfc_intertwine hY hX W h f,
+    ← Matrix.mul_assoc, hW, Matrix.one_mul]
 
-private lemma spectral_rankOne_sum {m : Type*} [Fintype m] [DecidableEq m]
+private lemma exists_spectral_weights {m : Type*} [Fintype m] [DecidableEq m]
     {A : Matrix m m ℂ} (hA : A.IsHermitian) :
-    let U : Matrix m m ℂ := (hA.eigenvectorUnitary : Matrix m m ℂ)
-    let Q : m → Matrix m m ℂ := fun i ↦ U * single i i 1 * Uᴴ
-    (∀ i, (Q i).PosSemidef) ∧
-    (∑ i, Q i = 1) ∧
-    (A = ∑ i, hA.eigenvalues i • Q i) ∧
-    (∀ f : ℝ → ℝ, cfc f A = ∑ i, f (hA.eigenvalues i) • Q i) := by
-  intro U Q
-  have hU_mem := hA.eigenvectorUnitary.prop
-  have hU_mul : U * Uᴴ = 1 := by
-    simpa [Matrix.star_eq_conjTranspose] using Unitary.mul_star_self_of_mem hU_mem
-  have hdiag_sum : ∀ d : m → ℝ,
-      U * diagonal (fun i ↦ (d i : ℂ)) * Uᴴ = ∑ i, d i • Q i := by
-    intro d
-    have hdiag :
-        diagonal (fun i ↦ (d i : ℂ)) = ∑ i, (d i : ℂ) • single i i (1 : ℂ) := by
-      ext r s
-      simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, single, of_apply,
-        diagonal_apply]
-      by_cases hrs : r = s
-      · subst hrs
-        simp only [↓reduceIte]
-        rw [Finset.sum_eq_single r]
-        · simp
-        · intro b _ hbr; simp [hbr]
-        · intro hr; exact absurd (Finset.mem_univ r) hr
-      · simp only [hrs, ↓reduceIte]
-        symm
-        refine Finset.sum_eq_zero fun b _ ↦ ?_
-        by_cases hbr : b = r
-        · subst hbr; simp [hrs]
-        · simp [hbr]
-    rw [hdiag, Matrix.mul_sum, Matrix.sum_mul]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    simp only [Q, Matrix.mul_smul, Matrix.smul_mul, Complex.coe_smul]
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · intro i
-    have hsingle : (single i i (1 : ℂ) : Matrix m m ℂ).PosSemidef := by
-      have hEq : (single i i (1 : ℂ) : Matrix m m ℂ) =
-          (single i i (1 : ℂ))ᴴ * single i i (1 : ℂ) := by
-        ext r s
-        simp only [single, of_apply, Matrix.mul_apply, Matrix.conjTranspose_apply]
-        by_cases hri : i = r <;> by_cases hsi : i = s
-        · subst hri; subst hsi
-          simp only [↓reduceIte, and_self]
-          rw [Finset.sum_eq_single i]
-          · simp
-          · intro b _ hbi; simp [Ne.symm hbi]
-          · intro hi; exact absurd (Finset.mem_univ i) hi
-        · subst hri
-          simp only [hsi, and_false, ↓reduceIte]
-          symm
-          refine Finset.sum_eq_zero fun b _ ↦ by simp
-        · subst hsi
-          simp only [hri, false_and, ↓reduceIte]
-          symm
-          refine Finset.sum_eq_zero fun b _ ↦ by simp
-        · simp only [hri, false_and, ↓reduceIte]
-          symm
-          refine Finset.sum_eq_zero fun b _ ↦ by simp
-      rw [hEq]
-      exact posSemidef_conjTranspose_mul_self _
-    have h := hsingle.conjTranspose_mul_mul_same Uᴴ
-    simpa [Q, conjTranspose_conjTranspose] using h
-  · have h1 := hdiag_sum (fun _ ↦ (1 : ℝ))
-    simp only [Complex.ofReal_one, one_smul] at h1
-    rw [← h1, diagonal_one, Matrix.mul_one, hU_mul]
-  · have hspec := hA.spectral_form
-    rw [Matrix.star_eq_conjTranspose] at hspec
-    simpa only [U] using hspec.trans (hdiag_sum hA.eigenvalues)
-  · intro f
-    have hcfc : cfc f A = U * diagonal (fun i ↦ (f (hA.eigenvalues i) : ℂ)) * Uᴴ := by
-      rw [hA.cfc_eq, hA.cfc_form, Matrix.star_eq_conjTranspose]
-    exact hcfc.trans (hdiag_sum (fun i ↦ f (hA.eigenvalues i)))
+    ∃ Q : m → Matrix m m ℂ, (∀ i, (Q i).PosSemidef) ∧
+      ∀ f : ℝ → ℝ, cfc f A = ∑ i, f (hA.eigenvalues i) • Q i := by
+  let U : Matrix m m ℂ := (hA.eigenvectorUnitary : Matrix m m ℂ)
+  refine ⟨fun i ↦ vecMulVec (U.col i) (star (U.col i)),
+    fun i ↦ posSemidef_vecMulVec_self_star _, fun f ↦ ?_⟩
+  rw [hA.cfc_eq, hA.cfc_form]
+  ext r s
+  rw [Matrix.mul_apply]
+  simp only [Matrix.mul_diagonal, Matrix.sum_apply, Matrix.smul_apply, vecMulVec_apply,
+    Matrix.star_apply, Pi.star_apply, Matrix.col_apply, Complex.real_smul, U]
+  exact Finset.sum_congr rfl fun i _ ↦ by ring
+
+/-- Dilation of a positive subunital map at one Hermitian matrix, with an arbitrary value `c` of
+the diagonal matrix on the defect space. -/
+private lemma exists_spectral_dilation {m n : Type*} [Fintype m] [DecidableEq m]
+    [Fintype n] [DecidableEq n] {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
+    (hT : IsPositiveMap T) (hSub : T 1 ≤ 1) {A : Matrix m m ℂ} (hA : A.IsHermitian) (c : ℝ) :
+    ∃ (W : Matrix ((m × n) ⊕ n) n ℂ) (d : ((m × n) ⊕ n) → ℝ),
+      Wᴴ * W = 1 ∧ (∀ k, d k ∈ spectrum ℝ A ∨ d k = c) ∧
+      ∀ f : ℝ → ℝ, Wᴴ * cfc f (diagonal (fun k ↦ (d k : ℂ))) * W =
+        T (cfc f A) + f c • (1 - T 1) := by
+  obtain ⟨Q, hQ, hcfc⟩ := exists_spectral_weights hA
+  choose C hC using fun i ↦ CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (hT _ (hQ i)).nonneg
+  obtain ⟨S, hS⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (sub_nonneg.mpr hSub)
+  let W : Matrix ((m × n) ⊕ n) n ℂ := of fun x q ↦
+    Sum.elim (fun y ↦ C y.1 y.2 q) (fun j ↦ S j q) x
+  let d : ((m × n) ⊕ n) → ℝ := Sum.elim (fun x ↦ hA.eigenvalues x.1) fun _ ↦ c
+  have hW (f : ℝ → ℝ) : Wᴴ * cfc f (diagonal (fun k ↦ (d k : ℂ))) * W =
+      T (cfc f A) + f c • (1 - T 1) := by
+    rw [cfc_diagonal d f ((Set.finite_range d).continuousOn f), hcfc f, map_sum, hS]
+    simp_rw [T.map_smul_of_tower, hC, Matrix.star_eq_conjTranspose]
+    ext r s
+    rw [Matrix.mul_apply, Fintype.sum_sum_type, Fintype.sum_prod_type]
+    simp only [Matrix.mul_diagonal, Matrix.add_apply, Matrix.sum_apply, Matrix.smul_apply,
+      Matrix.mul_apply (M := (C _)ᴴ), Matrix.mul_apply (M := Sᴴ), Complex.real_smul,
+      Finset.mul_sum]
+    congr 1
+    · exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by
+        simp only [W, d, conjTranspose_apply, of_apply, Sum.elim_inl]; ring
+    · exact Finset.sum_congr rfl fun j _ ↦ by
+        simp only [W, d, conjTranspose_apply, of_apply, Sum.elim_inr]; ring
+  refine ⟨W, d, ?_, ?_, hW⟩
+  · have h := hW fun _ ↦ 1
+    have h1 := cfc_const_one ℝ (diagonal fun k ↦ (d k : ℂ)) (isHermitian_diagonal_ofReal d)
+    have h2 : cfc (fun _ : ℝ ↦ (1 : ℝ)) A = 1 := cfc_const_one ℝ A hA
+    rwa [h1, h2, Matrix.mul_one, one_smul, add_sub_cancel] at h
+  · rintro (x | x)
+    · exact Or.inl (hA.eigenvalues_mem_spectrum_real x.1)
+    · exact Or.inr rfl
 
 /-- **Spectral isometric dilation for a positive subunital map.**
 Given a positive subunital map `T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ` and a Hermitian `A`,
@@ -256,235 +226,95 @@ theorem exists_subunital_spectral_dilation {m n : Type*} [Fintype m] [DecidableE
       ∀ f : ℝ → ℝ,
         Wᴴ * cfc f (diagonal (fun k ↦ (d k : ℂ))) * W =
           T (cfc f A) + f 0 • (1 - T 1) := by
-  obtain ⟨hQpsd, hQsum, hAeq, hAcfc⟩ := spectral_rankOne_sum hA
-  let U : Matrix m m ℂ := (hA.eigenvectorUnitary : Matrix m m ℂ)
-  let Q : m → Matrix m m ℂ := fun i ↦ U * single i i 1 * Uᴴ
-  let C : m → Matrix n n ℂ := fun i ↦ CFC.sqrt (T (Q i))
-  let S : Matrix n n ℂ := CFC.sqrt (1 - T 1)
-  have hCsq (i : m) : C i * (C i)ᴴ = T (Q i) := by
-    have hE := hT _ (hQpsd i)
-    have hCh : (C i).IsHermitian :=
-      Matrix.isHermitian_iff_isSelfAdjoint.mpr (CFC.sqrt_nonneg _).isSelfAdjoint
-    rw [hCh.eq]
-    exact CFC.sqrt_mul_sqrt_self _ hE.nonneg
-  have hSsq : S * Sᴴ = 1 - T 1 := by
-    have hD : (1 - T 1).PosSemidef := Matrix.le_iff.mp hSub
-    have hSh : S.IsHermitian :=
-      Matrix.isHermitian_iff_isSelfAdjoint.mpr (CFC.sqrt_nonneg _).isSelfAdjoint
-    rw [hSh.eq]
-    exact CFC.sqrt_mul_sqrt_self _ hD.nonneg
-  let W : Matrix ((m × n) ⊕ n) n ℂ := fun
-    | Sum.inl ⟨i, p⟩, q => star (C i q p)
-    | Sum.inr p, q => star (S q p)
-  let d : ((m × n) ⊕ n) → ℝ := fun
-    | Sum.inl ⟨i, _⟩ => hA.eigenvalues i
-    | Sum.inr _ => 0
-  have hWcomp (g : ℝ → ℝ) :
-      Wᴴ * diagonal (fun k ↦ (g (d k) : ℂ)) * W =
-        (∑ i, g (hA.eigenvalues i) • T (Q i)) + g 0 • (1 - T 1) := by
-    rw [Matrix.mul_assoc]
-    ext r s
-    rw [Matrix.mul_apply]
-    simp only [Matrix.diagonal_mul, Matrix.conjTranspose_apply,
-      Fintype.sum_sum_type, Fintype.sum_prod_type, Matrix.add_apply, Matrix.sum_apply,
-      Matrix.smul_apply, Complex.real_smul]
-    congr 1
-    · refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [← hCsq i, Matrix.mul_apply, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun p _ ↦ ?_
-      simp only [W, d, Matrix.conjTranspose_apply, star_star]
-      ring
-    · rw [← hSsq, Matrix.mul_apply, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun p _ ↦ ?_
-      simp only [W, d, Matrix.conjTranspose_apply, star_star]
-      ring
-  refine ⟨W, d, ?_, ?_, ?_, ?_⟩
-  · have h1 := hWcomp (fun _ ↦ 1)
-    simp only [Complex.ofReal_one, one_smul] at h1
-    have hd1 : diagonal (fun _ : (m × n) ⊕ n ↦ (1 : ℂ)) = 1 := diagonal_one
-    rw [hd1, Matrix.mul_one, ← map_sum, hQsum, add_sub_cancel] at h1
-    exact h1
-  · intro k
-    cases k with
-    | inl ip => exact Or.inl (hA.eigenvalues_mem_spectrum_real ip.1)
-    | inr p => exact Or.inr rfl
-  · have h1 := hWcomp id
-    simp only [id_eq, zero_smul, add_zero] at h1
-    rw [h1]
-    conv_rhs => rw [hAeq]
-    rw [map_sum]
-    refine Finset.sum_congr rfl fun i _ ↦ (T.map_smul_of_tower _ _).symm
-  · intro f
-    have hcfcD : cfc f (diagonal (fun k ↦ (d k : ℂ))) = diagonal (fun k ↦ (f (d k) : ℂ)) :=
-      cfc_diagonal d f ((Set.finite_range d).continuousOn f)
-    rw [hcfcD, hWcomp f]
-    conv_rhs => rw [hAcfc f]
-    rw [map_sum]
-    congr 1
-    refine Finset.sum_congr rfl fun i _ ↦ (T.map_smul_of_tower _ _).symm
+  obtain ⟨W, d, hW, hd, h⟩ := exists_spectral_dilation hT hSub hA 0
+  refine ⟨W, d, hW, hd, ?_, h⟩
+  have h1 := h id
+  rwa [cfc_id ℝ _ (isHermitian_diagonal_ofReal d).isSelfAdjoint, cfc_id ℝ A hA.isSelfAdjoint,
+    id_eq, zero_smul, add_zero] at h1
 
-private lemma exists_unital_spectral_dilation {m n : Type*} [Fintype m] [DecidableEq m]
-    [Fintype n] [DecidableEq n] {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
-    (hT : IsPositiveMap T) (hUnit : T 1 = 1) {A : Matrix m m ℂ} (hA : A.IsHermitian) :
-    ∃ (W : Matrix (m × n) n ℂ) (d : m × n → ℝ),
-      Wᴴ * W = 1 ∧
-      (∀ k, d k ∈ spectrum ℝ A) ∧
-      Wᴴ * diagonal (fun k ↦ (d k : ℂ)) * W = T A ∧
-      ∀ f : ℝ → ℝ,
-        Wᴴ * cfc f (diagonal (fun k ↦ (d k : ℂ))) * W = T (cfc f A) := by
-  obtain ⟨hQpsd, hQsum, hAeq, hAcfc⟩ := spectral_rankOne_sum hA
-  let U : Matrix m m ℂ := (hA.eigenvectorUnitary : Matrix m m ℂ)
-  let Q : m → Matrix m m ℂ := fun i ↦ U * single i i 1 * Uᴴ
-  let C : m → Matrix n n ℂ := fun i ↦ CFC.sqrt (T (Q i))
-  have hCsq (i : m) : C i * (C i)ᴴ = T (Q i) := by
-    have hE := hT _ (hQpsd i)
-    have hCh : (C i).IsHermitian :=
-      Matrix.isHermitian_iff_isSelfAdjoint.mpr (CFC.sqrt_nonneg _).isSelfAdjoint
-    rw [hCh.eq]
-    exact CFC.sqrt_mul_sqrt_self _ hE.nonneg
-  let W : Matrix (m × n) n ℂ := fun ⟨i, p⟩ q ↦ star (C i q p)
-  let d : m × n → ℝ := fun ⟨i, _⟩ ↦ hA.eigenvalues i
-  have hWcomp (g : ℝ → ℝ) :
-      Wᴴ * diagonal (fun k ↦ (g (d k) : ℂ)) * W =
-        ∑ i, g (hA.eigenvalues i) • T (Q i) := by
-    rw [Matrix.mul_assoc]
-    ext r s
-    rw [Matrix.mul_apply]
-    simp only [Matrix.diagonal_mul, Matrix.conjTranspose_apply,
-      Fintype.sum_prod_type, Matrix.sum_apply, Matrix.smul_apply, Complex.real_smul]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [← hCsq i, Matrix.mul_apply, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun p _ ↦ ?_
-    simp only [W, d, Matrix.conjTranspose_apply, star_star]
-    ring
-  refine ⟨W, d, ?_, ?_, ?_, ?_⟩
-  · have h1 := hWcomp (fun _ ↦ 1)
-    simp only [Complex.ofReal_one, one_smul] at h1
-    have hd1 : diagonal (fun _ : m × n ↦ (1 : ℂ)) = 1 := diagonal_one
-    rw [hd1, Matrix.mul_one, ← map_sum, hQsum, hUnit] at h1
-    exact h1
-  · intro ⟨i, _⟩
-    exact hA.eigenvalues_mem_spectrum_real i
-  · have h1 := hWcomp id
-    simp only [id_eq] at h1
-    rw [h1]
-    conv_rhs => rw [hAeq]
-    rw [map_sum]
-    refine Finset.sum_congr rfl fun i _ ↦ (T.map_smul_of_tower _ _).symm
-  · intro f
-    have hcfcD : cfc f (diagonal (fun k ↦ (d k : ℂ))) = diagonal (fun k ↦ (f (d k) : ℂ)) :=
-      cfc_diagonal d f ((Set.finite_range d).continuousOn f)
-    rw [hcfcD, hWcomp f]
-    conv_rhs => rw [hAcfc f]
-    rw [map_sum]
-    refine Finset.sum_congr rfl fun i _ ↦ (T.map_smul_of_tower _ _).symm
+/-- The projection inequality at the range projection of an isometry `W`, with a defect term `c`,
+gives the inequality for the compression by `W`. -/
+private lemma isometry_jensen_of_proj_le {k n : Type*} [Fintype k] [DecidableEq k]
+    [Fintype n] [DecidableEq n] {W : Matrix k n ℂ} (hW : Wᴴ * W = 1)
+    {M : Matrix k k ℂ} (hM : M.IsHermitian) {f : ℝ → ℝ} {c : ℝ}
+    (h : cfc f (W * Wᴴ * M * (W * Wᴴ)) ≤ W * Wᴴ * cfc f M * (W * Wᴴ) + c • (1 - W * Wᴴ)) :
+    cfc f (Wᴴ * M * W) ≤ Wᴴ * cfc f M * W := by
+  have h' := (Matrix.le_iff.mp h).conjTranspose_mul_mul_same W
+  rw [Matrix.mul_sub, Matrix.sub_mul, conjTranspose_mul_cfc_mul_of_intertwine hW
+    (by simpa using isHermitian_mul_mul_conjTranspose (W * Wᴴ) hM)
+    (isHermitian_conjTranspose_mul_mul W hM)
+    (by simp only [Matrix.mul_assoc, hW, Matrix.mul_one])] at h'
+  have hc : Wᴴ * (W * Wᴴ * cfc f M * (W * Wᴴ) + c • (1 - W * Wᴴ)) * W = Wᴴ * cfc f M * W := by
+    simp only [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_sub, Matrix.mul_assoc, hW,
+      Matrix.mul_one, Matrix.one_mul, ← Matrix.mul_assoc Wᴴ W, sub_self, smul_zero, add_zero]
+  rwa [hc, ← Matrix.le_iff] at h'
 
-/-- Averaging `M` with its reflection through a projection `P`: with `U = 2P - 1`, the matrix
-`Y = (M + U M U) / 2` agrees with `M` on the range of `P`, and operator convexity compresses
-`cfc f Y` below `cfc f M` there. This is the common step of Wolf Theorems 5.11 and 5.12. -/
-private lemma reflection_average_le {I : Set ℝ} {f : ℝ → ℝ} (hf : IsOperatorConvexOn I f)
-    {n : Type*} [Fintype n] [DecidableEq n] {P M : Matrix n n ℂ} (hP : P.IsHermitian)
-    (hPP : P * P = P) (hM : M.IsHermitian) (hspM : spectrum ℝ M ⊆ I) :
-    ((1 / 2 : ℝ) • M + (1 / 2 : ℝ) • (((2 : ℝ) • P - 1) * M * ((2 : ℝ) • P - 1))).IsHermitian ∧
-      P * ((1 / 2 : ℝ) • M + (1 / 2 : ℝ) • (((2 : ℝ) • P - 1) * M * ((2 : ℝ) • P - 1))) =
-        P * M * P ∧
-      P * cfc f ((1 / 2 : ℝ) • M + (1 / 2 : ℝ) • (((2 : ℝ) • P - 1) * M * ((2 : ℝ) • P - 1))) *
-        P ≤ P * cfc f M * P := by
-  set U : Matrix n n ℂ := (2 : ℝ) • P - 1
-  have hUh : U.IsHermitian := (hP.smul (IsSelfAdjoint.all (2 : ℝ))).sub isHermitian_one
-  have hUU : U * U = 1 := by
-    have h2 : ((2 : ℝ) • P) * ((2 : ℝ) • P) = (4 : ℝ) • P := by
-      rw [smul_mul_smul_comm, hPP]; norm_num
-    calc U * U = ((2 : ℝ) • P) * ((2 : ℝ) • P) - (2 : ℝ) • P - (2 : ℝ) • P + 1 := by
-          simp only [U, Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one]
-          abel
-      _ = 1 := by rw [h2, ← sub_smul, ← sub_smul]; norm_num
-  have hUmem : U ∈ unitary (Matrix n n ℂ) := by
-    rw [Unitary.mem_iff, Matrix.star_eq_conjTranspose, hUh.eq, hUU]
-    exact ⟨rfl, rfl⟩
-  let Uu : unitary (Matrix n n ℂ) := ⟨U, hUmem⟩
-  have hPU : P * U = P := by
-    calc P * U = (2 : ℝ) • (P * P) - P := by
-          simp only [U, Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one]
-      _ = P := by rw [hPP, two_smul, add_sub_cancel_right]
-  have hUP : U * P = P := by
-    have := congrArg Matrix.conjTranspose hPU
-    rwa [conjTranspose_mul, hUh.eq, hP.eq] at this
-  have hUM_eq : U * M * star U = U * M * U := by rw [Matrix.star_eq_conjTranspose, hUh.eq]
-  have hUMh : (U * M * U).IsHermitian := by
-    rw [IsHermitian, conjTranspose_mul, conjTranspose_mul, hUh.eq, hM.eq, Matrix.mul_assoc]
-  have hspUM : spectrum ℝ (U * M * U) ⊆ I := by
-    rw [← hUM_eq]
-    exact Unitary.spectrum_star_right_conjugate (R := ℝ) (a := M) (U := Uu) ▸ hspM
-  refine ⟨(hM.smul (IsSelfAdjoint.all _)).add (hUMh.smul (IsSelfAdjoint.all _)), ?_, ?_⟩
-  · have h1U : (1 / 2 : ℝ) • (1 + U) = P := by
-      have : (1 : Matrix n n ℂ) + U = (2 : ℝ) • P := by simp only [U]; abel
-      rw [this, smul_smul]; norm_num
-    calc P * ((1 / 2 : ℝ) • M + (1 / 2 : ℝ) • (U * M * U))
-        = (1 / 2 : ℝ) • (P * M) + (1 / 2 : ℝ) • ((P * U) * M * U) := by
-          simp only [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_assoc]
-      _ = (P * M) * ((1 / 2 : ℝ) • (1 + U)) := by
-          rw [hPU, Matrix.mul_smul, Matrix.mul_add, Matrix.mul_one, smul_add]
-      _ = P * M * P := by rw [h1U]
-  · have hconv := hf.apply hM hUMh hspM hspUM (t := 1 / 2) ⟨by norm_num, by norm_num⟩
-    rw [← hUM_eq, cfc_conj_unitary hM f Uu, hUM_eq] at hconv
-    have hrhs : P * ((1 / 2 : ℝ) • cfc f M + (1 - 1 / 2 : ℝ) • (U * cfc f M * U)) * P =
-        P * cfc f M * P := by
-      rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul,
-        Matrix.mul_smul, Matrix.smul_mul]
-      have hterm : P * (U * cfc f M * U) * P = P * cfc f M * P := by
-        calc P * (U * cfc f M * U) * P
-            = (P * U) * cfc f M * (U * P) := by simp only [Matrix.mul_assoc]
-          _ = P * cfc f M * P := by rw [hPU, hUP]
-      rw [hterm, ← add_smul]
-      norm_num
-    have hstar : (Uu : Matrix n n ℂ) * cfc f M * star (Uu : Matrix n n ℂ) = U * cfc f M * U := by
-      change U * cfc f M * star U = _
-      rw [Matrix.star_eq_conjTranspose, hUh.eq]
-    have h12 : (1 - 1 / 2 : ℝ) = 1 / 2 := by norm_num
-    rw [hstar, h12] at hconv
-    rw [h12] at hrhs
-    rw [← hrhs, Matrix.le_iff]
-    have h := (Matrix.le_iff.mp hconv).conjTranspose_mul_mul_same P
-    rwa [hP.eq, Matrix.mul_sub, Matrix.sub_mul] at h
+/-! ### Wolf Theorems 5.10, 5.11, and 5.12 -/
+
+/-- **Wolf Theorem 5.11 (projection inequality from operator convexity, Equation (5.25)).**
+If `f` is operator convex on `I ⊆ ℝ`, `P` is an orthogonal projection (`P.IsHermitian`,
+`P * P = P`), and `A` is Hermitian with `spectrum ℝ A ⊆ I`, then
+`cfc f (P * A * P) ≤ P * cfc f A * P + f 0 • (1 - P)`. The proof averages `A` with its reflection
+through `P`. -/
+theorem IsOperatorConvexOn.cfc_proj_le {I : Set ℝ} {f : ℝ → ℝ}
+    (hf : IsOperatorConvexOn I f) {n : Type*} [Fintype n] [DecidableEq n]
+    {P A : Matrix n n ℂ} (hP : P.IsHermitian) (hPP : P * P = P)
+    (hA : A.IsHermitian) (hspA : spectrum ℝ A ⊆ I) :
+    cfc f (P * A * P) ≤ P * cfc f A * P + f 0 • (1 - P) := by
+  have hproj : IsStarProjection P := ⟨hPP, hP⟩
+  let U : unitary (Matrix n n ℂ) := ⟨2 * P - 1, hproj.two_mul_sub_one_mem_unitary⟩
+  have hUs : star (U : Matrix n n ℂ) = U := by
+    simp [U, two_mul, hproj.isSelfAdjoint.star_eq]
+  have hPU : P * (U : Matrix n n ℂ) = P := by
+    simp only [U, two_mul, Matrix.mul_sub, Matrix.mul_add, hPP, Matrix.mul_one,
+      add_sub_cancel_right]
+  have hUP : (U : Matrix n n ℂ) * P = P := by
+    simp only [U, two_mul, Matrix.sub_mul, Matrix.add_mul, hPP, Matrix.one_mul,
+      add_sub_cancel_right]
+  have hB : ((U : Matrix n n ℂ) * A * star (U : Matrix n n ℂ)).IsHermitian :=
+    isHermitian_mul_mul_conjTranspose _ hA
+  set Y := (1 / 2 : ℝ) • A + (1 - 1 / 2 : ℝ) • ((U : Matrix n n ℂ) * A * star (U : Matrix n n ℂ))
+  have hYh : Y.IsHermitian := (hA.smul (IsSelfAdjoint.all _)).add (hB.smul (IsSelfAdjoint.all _))
+  -- the average agrees with `P A P` on the range of `P`
+  have havg (X : Matrix n n ℂ) : (1 / 2 : ℝ) • X +
+      (1 - 1 / 2 : ℝ) • (X * (U : Matrix n n ℂ)) = X * P := by
+    rw [show (1 - 1 / 2 : ℝ) = 1 / 2 by norm_num, ← smul_add]
+    have : X + X * (U : Matrix n n ℂ) = (2 : ℝ) • (X * P) := by
+      simp only [U, two_mul, Matrix.mul_sub, Matrix.mul_add, Matrix.mul_one, two_smul]
+      abel
+    rw [this, smul_smul]
+    norm_num
+  have hPY : P * Y = P * A * P := by
+    rw [← havg (P * A)]
+    simp only [Y, hUs, Matrix.mul_add, Matrix.mul_smul, ← Matrix.mul_assoc, hPU]
+  have hYP : Y * P = P * A * P := by
+    simpa [hYh.eq, hP.eq, hA.eq, Matrix.mul_assoc] using congrArg conjTranspose hPY
+  have hcomm : Commute P Y := hPY.trans hYP.symm
+  have hsplit := cfc_proj_mul_add hP hPP hYh isHermitian_zero hcomm (Commute.zero_right P) f
+  rw [Matrix.mul_zero, add_zero, hPY, cfc_apply_zero, Algebra.algebraMap_eq_smul_one,
+    Matrix.mul_smul, Matrix.mul_one] at hsplit
+  have hcfc : P * cfc f Y = P * cfc f Y * P := by
+    rw [Matrix.mul_assoc, ← (hcomm.symm.cfc_real f).symm.eq, ← Matrix.mul_assoc, hPP]
+  have hconv := hf.apply hA hB hspA
+    (by rwa [Unitary.spectrum_star_right_conjugate]) (t := 1 / 2) ⟨by norm_num, by norm_num⟩
+  rw [cfc_conj_unitary hA f U] at hconv
+  have h := (Matrix.le_iff.mp hconv).conjTranspose_mul_mul_same P
+  have hP2 : P * ((1 / 2 : ℝ) • cfc f A + (1 - 1 / 2 : ℝ) •
+      ((U : Matrix n n ℂ) * cfc f A * star (U : Matrix n n ℂ))) * P = P * cfc f A * P := by
+    simp only [hUs, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul]
+    rw [show P * ((U : Matrix n n ℂ) * cfc f A * U) * P = P * U * cfc f A * (U * P) by
+      simp only [Matrix.mul_assoc], hPU, hUP, ← add_smul, add_sub_cancel, one_smul]
+  rw [hP.eq, Matrix.mul_sub, Matrix.sub_mul, hP2, ← Matrix.le_iff] at h
+  rw [hsplit, hcfc]
+  exact add_le_add_left h _
 
 private lemma isOperatorConvexOn_isometry_jensen {I : Set ℝ} {f : ℝ → ℝ}
     (hf : IsOperatorConvexOn I f) {k n : Type*} [Fintype k] [DecidableEq k]
     [Fintype n] [DecidableEq n] {W : Matrix k n ℂ} (hW : Wᴴ * W = 1)
     {M : Matrix k k ℂ} (hM : M.IsHermitian) (hspM : spectrum ℝ M ⊆ I) :
-    cfc f (Wᴴ * M * W) ≤ Wᴴ * cfc f M * W := by
-  obtain ⟨P, hP⟩ : ∃ P : Matrix k k ℂ, P = W * Wᴴ := ⟨_, rfl⟩
-  have hPh : P.IsHermitian := by
-    rw [hP, IsHermitian, conjTranspose_mul, conjTranspose_conjTranspose]
-  have hPP : P * P = P := by
-    calc P * P = W * (Wᴴ * W) * Wᴴ := by simp only [hP, Matrix.mul_assoc]
-      _ = P := by rw [hW, Matrix.mul_one, hP]
-  obtain ⟨hYh, hPY, hle⟩ := reflection_average_le hf hPh hPP hM hspM
-  set Y := (1 / 2 : ℝ) • M + (1 / 2 : ℝ) • (((2 : ℝ) • P - 1) * M * ((2 : ℝ) • P - 1))
-  have hPW : P * W = W := by rw [hP, Matrix.mul_assoc, hW, Matrix.mul_one]
-  have hWP : Wᴴ * P = Wᴴ := by rw [hP, ← Matrix.mul_assoc, hW, Matrix.one_mul]
-  have hXh : (Wᴴ * M * W).IsHermitian := by
-    rw [IsHermitian, conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose, hM.eq,
-      Matrix.mul_assoc]
-  have hYP : Y * P = P * M * P := by
-    have := congrArg Matrix.conjTranspose hPY
-    rwa [conjTranspose_mul, hYh.eq, hPh.eq, conjTranspose_mul, conjTranspose_mul, hPh.eq,
-      hM.eq, ← Matrix.mul_assoc] at this
-  have hYW : Y * W = W * (Wᴴ * M * W) := by
-    calc Y * W = Y * P * W := by rw [Matrix.mul_assoc, hPW]
-      _ = W * (Wᴴ * M * W) := by rw [hYP, Matrix.mul_assoc, hPW, hP]; simp only [Matrix.mul_assoc]
-  have hcfc_YW : Wᴴ * cfc f Y * W = cfc f (Wᴴ * M * W) := by
-    rw [Matrix.mul_assoc, ConditionalMovement.QuantumSSA.cfc_intertwine hYh hXh W hYW f,
-      ← Matrix.mul_assoc, hW, Matrix.one_mul]
-  have hconj := (Matrix.le_iff.mp hle).conjTranspose_mul_mul_same W
-  rw [Matrix.mul_sub, Matrix.sub_mul] at hconj
-  have hc : ∀ X : Matrix k k ℂ, Wᴴ * (P * X * P) * W = Wᴴ * X * W := fun X ↦ by
-    calc Wᴴ * (P * X * P) * W = (Wᴴ * P) * X * (P * W) := by simp only [Matrix.mul_assoc]
-      _ = Wᴴ * X * W := by rw [hWP, hPW]
-  rw [hc, hc, hcfc_YW] at hconj
-  exact Matrix.le_iff.mpr hconj
-
-/-! ### Wolf Theorems 5.10, 5.11, and 5.12 -/
+    cfc f (Wᴴ * M * W) ≤ Wᴴ * cfc f M * W :=
+  isometry_jensen_of_proj_le hW hM <| hf.cfc_proj_le (isHermitian_mul_conjTranspose_self W)
+    (by rw [Matrix.mul_assoc, ← Matrix.mul_assoc Wᴴ, hW, Matrix.one_mul]) hM hspM
 
 /-- **Wolf Theorem 5.12 (operator convexity and unital positive maps, Equation (5.30)).**
 If `f` is operator convex on `I ⊆ ℝ` and `T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ` is
@@ -496,60 +326,20 @@ theorem IsOperatorConvexOn.jensen_unital {I : Set ℝ} {f : ℝ → ℝ}
     (hT : IsPositiveMap T) (hUnit : T 1 = 1)
     {A : Matrix m m ℂ} (hA : A.IsHermitian) (hspA : spectrum ℝ A ⊆ I) :
     cfc f (T A) ≤ T (cfc f A) := by
-  obtain ⟨W, d, hW, hd, hTA, hTcfc⟩ := exists_unital_spectral_dilation hT hUnit hA
-  have hspD : spectrum ℝ (diagonal (fun k ↦ (d k : ℂ))) ⊆ I := by
-    rw [spectrum_real_diagonal_ofReal]
-    rintro _ ⟨k, rfl⟩
-    exact hspA (hd k)
-  rw [← hTA, ← hTcfc f]
-  exact isOperatorConvexOn_isometry_jensen hf hW (isHermitian_diagonal_ofReal d) hspD
-
-/-- **Wolf Theorem 5.11 (projection inequality from operator convexity, Equation (5.25)).**
-If `f` is operator convex on `I ⊆ ℝ`, `P` is an orthogonal projection (`P.IsHermitian`,
-`P * P = P`), and `A` is Hermitian with `spectrum ℝ A ⊆ I`, then
-`cfc f (P * A * P) ≤ P * cfc f A * P + f 0 • (1 - P)`. -/
-theorem IsOperatorConvexOn.cfc_proj_le {I : Set ℝ} {f : ℝ → ℝ}
-    (hf : IsOperatorConvexOn I f) {n : Type*} [Fintype n] [DecidableEq n]
-    {P A : Matrix n n ℂ} (hP : P.IsHermitian) (hPP : P * P = P)
-    (hA : A.IsHermitian) (hspA : spectrum ℝ A ⊆ I) :
-    cfc f (P * A * P) ≤ P * cfc f A * P + f 0 • (1 - P) := by
-  obtain ⟨hYh, hPY, hPconj⟩ := reflection_average_le hf hP hPP hA hspA
-  set Y := (1 / 2 : ℝ) • A + (1 / 2 : ℝ) • (((2 : ℝ) • P - 1) * A * ((2 : ℝ) • P - 1))
-  have hPAPh : (P * A * P).IsHermitian := by
-    rw [IsHermitian, conjTranspose_mul, conjTranspose_mul, hP.eq, hA.eq, Matrix.mul_assoc]
-  have hYP : Y * P = P * A * P := by
-    have := congrArg Matrix.conjTranspose hPY
-    rwa [conjTranspose_mul, hYh.eq, hP.eq, hPAPh.eq] at this
-  have hPcommPAP : Commute P (P * A * P) := by
-    change P * (P * A * P) = (P * A * P) * P
-    calc P * (P * A * P) = (P * P) * A * P := by simp only [Matrix.mul_assoc]
-      _ = P * A * P := by rw [hPP]
-      _ = P * A * (P * P) := by rw [hPP]
-      _ = (P * A * P) * P := by simp only [Matrix.mul_assoc]
-  have hPcommY : Commute P Y := by rw [Commute, SemiconjBy, hPY, hYP]
-  have hPcfc : P * cfc f (P * A * P) * P = P * cfc f Y * P := by
-    have heq := mul_cfc_eq_mul_cfc_of_mul_eq hPAPh hYh hPcommY
-      (by rw [hPY, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hPP]) f
-    rw [heq]
-  have hdecomp : cfc f (P * A * P) = P * cfc f (P * A * P) * P + f 0 • (1 - P) := by
-    have hEq : P * (P * A * P) + (1 - P) * 0 = P * A * P := by
-      rw [Matrix.mul_zero, add_zero, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hPP]
-    have hblock := cfc_proj_mul_add hP hPP hPAPh isHermitian_zero hPcommPAP
-      (Commute.zero_right P) f
-    have hcfc0 : cfc f (0 : Matrix n n ℂ) = f 0 • (1 : Matrix n n ℂ) := by
-      have hz : (0 : Matrix n n ℂ) = diagonal (fun _ ↦ ((0 : ℝ) : ℂ)) := diagonal_zero.symm
-      rw [hz, cfc_diagonal _ f ((Set.finite_range _).continuousOn f)]
-      ext i j; by_cases hij : i = j <;> simp [hij, Complex.real_smul]
-    rw [hEq, hcfc0, Matrix.mul_smul, Matrix.mul_one] at hblock
-    have hPcommCfc : Commute P (cfc f (P * A * P)) := (hPcommPAP.symm.cfc_real f).symm
-    have hleft : P * cfc f (P * A * P) = P * cfc f (P * A * P) * P := by
-      calc P * cfc f (P * A * P) = (P * P) * cfc f (P * A * P) := by rw [hPP]
-        _ = P * (P * cfc f (P * A * P)) := Matrix.mul_assoc _ _ _
-        _ = P * (cfc f (P * A * P) * P) := by rw [hPcommCfc.eq]
-        _ = P * cfc f (P * A * P) * P := (Matrix.mul_assoc _ _ _).symm
-    exact hblock.trans (congrArg (· + f 0 • (1 - P)) hleft)
-  rw [hdecomp, hPcfc]
-  exact add_le_add_left hPconj _
+  rcases isEmpty_or_nonempty m with hm | ⟨⟨i⟩⟩
+  · have h0 : (1 : Matrix n n ℂ) = 0 := by rw [← hUnit, Subsingleton.elim 1 0, map_zero]
+    have := subsingleton_of_zero_eq_one h0.symm
+    exact (Subsingleton.elim _ _).le
+  obtain ⟨W, d, hW, hd, h⟩ := exists_spectral_dilation hT hUnit.le hA (hA.eigenvalues i)
+  simp only [hUnit, sub_self, smul_zero, add_zero] at h
+  have hD := isHermitian_diagonal_ofReal d
+  have hTA := h id
+  rw [cfc_id ℝ _ hD.isSelfAdjoint, cfc_id ℝ A hA.isSelfAdjoint] at hTA
+  rw [← hTA, ← h f]
+  refine isOperatorConvexOn_isometry_jensen hf hW hD ?_
+  rw [spectrum_real_diagonal_ofReal]
+  rintro _ ⟨k, rfl⟩
+  exact hspA ((hd k).elim id fun hk ↦ hk ▸ hA.eigenvalues_mem_spectrum_real i)
 
 /-- **Subunital operator Jensen with defect term** (resolving the problem following Wolf
 Corollary 5.1): if `f` is operator convex on `I ∋ 0` and `T` is positive subunital (`T 1 ≤ 1`),
@@ -623,121 +413,30 @@ theorem jensen_subunital_of_proj_le {I : Set ℝ} {f : ℝ → ℝ} (h0 : (0 : �
   have hf0 : f 0 ≤ 0 := eval_zero_nonpos_of_proj_le h0 hproj
   obtain ⟨W, d, hW, hd, hTA, hTcfc⟩ := exists_subunital_spectral_dilation hT hSub hA
   let k := (m × n) ⊕ n
-  let M : Matrix k k ℂ := diagonal (fun x ↦ (d x : ℂ))
-  have hM : M.IsHermitian := isHermitian_diagonal_ofReal d
+  have hM := isHermitian_diagonal_ofReal d
+  set M : Matrix k k ℂ := diagonal (fun x ↦ (d x : ℂ))
   have hspM : spectrum ℝ M ⊆ I := by
     rw [spectrum_real_diagonal_ofReal]
     rintro _ ⟨x, rfl⟩
-    rcases hd x with hx | hx
-    · exact hspA hx
-    · rwa [hx]
-  let P : Matrix k k ℂ := W * Wᴴ
-  have hP : P.IsHermitian := by
-    rw [IsHermitian, conjTranspose_mul, conjTranspose_conjTranspose]
-  have hPP : P * P = P := by
-    calc P * P = W * (Wᴴ * W) * Wᴴ := by simp only [P, Matrix.mul_assoc]
-      _ = P := by rw [hW, Matrix.mul_one]
+    exact (hd x).elim (fun hx ↦ hspA hx) fun hx ↦ hx ▸ h0
+  have hP := isHermitian_mul_conjTranspose_self W
+  have hPP : W * Wᴴ * (W * Wᴴ) = W * Wᴴ := by
+    rw [Matrix.mul_assoc, ← Matrix.mul_assoc Wᴴ, hW, Matrix.one_mul]
   let e : k ≃ Fin (Fintype.card k) := Fintype.equivFin k
-  have hsub_mul (X Y : Matrix k k ℂ) :
-      X.submatrix e.symm e.symm * Y.submatrix e.symm e.symm = (X * Y).submatrix e.symm e.symm :=
-    Matrix.submatrix_mul_equiv X Y _ e.symm _
-  have hproj_k : cfc f (P * M * P) ≤ P * cfc f M * P := by
-    have h := hproj (Fintype.card k) (P.submatrix e.symm e.symm) (M.submatrix e.symm e.symm)
-      (hP.submatrix e.symm) (by rw [hsub_mul, hPP]) (hM.submatrix e.symm)
-      (by rwa [spectrum_submatrix_equiv])
-    have hPMP : (P * M * P).IsHermitian := by
-      rw [IsHermitian, conjTranspose_mul (P * M) P, conjTranspose_mul P M, hP.eq, hM.eq]
-      simp only [Matrix.mul_assoc]
-    have h1 : P.submatrix e.symm e.symm * M.submatrix e.symm e.symm *
-        P.submatrix e.symm e.symm = (P * M * P).submatrix e.symm e.symm := by
-      rw [hsub_mul P M, hsub_mul (P * M) P]
-    have h2 : P.submatrix e.symm e.symm * (cfc f M).submatrix e.symm e.symm *
-        P.submatrix e.symm e.symm = (P * cfc f M * P).submatrix e.symm e.symm := by
-      rw [hsub_mul P (cfc f M), hsub_mul (P * cfc f M) P]
-    rw [h1, cfc_submatrix_equiv hPMP f e, cfc_submatrix_equiv hM f e, h2] at h
-    rw [Matrix.le_iff] at h ⊢
+  have h := hproj (Fintype.card k) ((W * Wᴴ).submatrix e.symm e.symm) (M.submatrix e.symm e.symm)
+    (hP.submatrix e.symm) (by rw [Matrix.submatrix_mul_equiv, hPP]) (hM.submatrix e.symm)
+    (by rwa [spectrum_submatrix_equiv])
+  rw [cfc_submatrix_equiv hM f e] at h
+  simp only [Matrix.submatrix_mul_equiv] at h
+  rw [cfc_submatrix_equiv (by simpa using isHermitian_mul_mul_conjTranspose (W * Wᴴ) hM) f e,
+    Matrix.le_iff] at h
+  rw [← hTA]
+  refine (isometry_jensen_of_proj_le hW hM (c := 0) ?_).trans ?_
+  · rw [zero_smul, add_zero, Matrix.le_iff]
     exact (Matrix.posSemidef_submatrix_equiv e.symm).mp h
-  have hPMP_eq : P * M * P = W * (Wᴴ * M * W) * Wᴴ := by simp only [P, Matrix.mul_assoc]
-  have hTAh : (Wᴴ * M * W).IsHermitian := by
-    rw [IsHermitian, conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose, hM.eq,
-      Matrix.mul_assoc]
-  have hconj : Wᴴ * cfc f (P * M * P) * W ≤ Wᴴ * (P * cfc f M * P) * W := by
-    rw [Matrix.le_iff] at hproj_k ⊢
-    have h := hproj_k.conjTranspose_mul_mul_same W
-    rwa [Matrix.mul_sub, Matrix.sub_mul] at h
-  have hlhs : Wᴴ * cfc f (P * M * P) * W = cfc f (T A) := by
-    rw [hPMP_eq, conj_cfc_isometry hW hTAh f, hTA]
-  have hrhs : Wᴴ * (P * cfc f M * P) * W = T (cfc f A) + f 0 • (1 - T 1) := by
-    calc Wᴴ * (P * cfc f M * P) * W
-        = (Wᴴ * W) * Wᴴ * cfc f M * W * (Wᴴ * W) := by simp only [P, Matrix.mul_assoc]
-      _ = Wᴴ * cfc f M * W := by rw [hW, Matrix.one_mul, Matrix.mul_one]
-      _ = T (cfc f A) + f 0 • (1 - T 1) := hTcfc f
-  rw [hlhs, hrhs] at hconj
-  have hdef : f 0 • (1 - T 1) ≤ 0 := by
-    have hneg : 0 ≤ (-f 0) • (1 - T 1) :=
-      ((Matrix.le_iff.mp hSub).smul (neg_nonneg.mpr hf0)).nonneg
-    simpa [neg_smul] using neg_nonpos.mpr hneg
-  exact hconj.trans (add_le_of_nonpos_right hdef)
-
-/-- **Wolf Theorem 5.10(2):** the projection inequality `cfc f (P * A * P) ≤ P * cfc f A * P`
-on `I ∋ 0` implies that `f` is operator convex on `I`. -/
-theorem isOperatorConvexOn_of_proj_le {I : Set ℝ} {f : ℝ → ℝ} (h0 : (0 : ℝ) ∈ I)
-    (hproj : ∀ (d : ℕ) (P A : Matrix (Fin d) (Fin d) ℂ),
-      P.IsHermitian → P * P = P → A.IsHermitian → spectrum ℝ A ⊆ I →
-      cfc f (P * A * P) ≤ P * cfc f A * P) :
-    IsOperatorConvexOn I f := by
-  intro d A B hA hB hspA hspB t ht
-  let T : Matrix (Fin d ⊕ Fin d) (Fin d ⊕ Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ :=
-    { toFun := fun X ↦ t • X.toBlocks₁₁ + (1 - t) • X.toBlocks₂₂
-      map_add' := fun X Y ↦ by
-        ext i j; simp only [toBlocks₁₁, toBlocks₂₂, of_apply, Matrix.add_apply,
-          Matrix.smul_apply, Complex.real_smul]; ring
-      map_smul' := fun c X ↦ by
-        ext i j; simp only [RingHom.id_apply, toBlocks₁₁, toBlocks₂₂, of_apply,
-          Matrix.add_apply, Matrix.smul_apply, Complex.real_smul, smul_eq_mul]; ring }
-  have hT : IsPositiveMap T := fun X hX ↦
-    ((hX.submatrix Sum.inl).smul ht.1).add ((hX.submatrix Sum.inr).smul (sub_nonneg.mpr ht.2))
-  have hT1 : T 1 ≤ 1 := by
-    have h1 : T 1 = 1 := by
-      have h11 : (1 : Matrix (Fin d ⊕ Fin d) (Fin d ⊕ Fin d) ℂ).toBlocks₁₁ = 1 := by
-        ext i j; simp [toBlocks₁₁, Matrix.one_apply]
-      have h22 : (1 : Matrix (Fin d ⊕ Fin d) (Fin d ⊕ Fin d) ℂ).toBlocks₂₂ = 1 := by
-        ext i j; simp [toBlocks₂₂, Matrix.one_apply]
-      change t • (1 : Matrix (Fin d ⊕ Fin d) (Fin d ⊕ Fin d) ℂ).toBlocks₁₁ +
-        (1 - t) • (1 : Matrix (Fin d ⊕ Fin d) (Fin d ⊕ Fin d) ℂ).toBlocks₂₂ = 1
-      rw [h11, h22, ← add_smul, add_sub_cancel, one_smul]
-    rw [h1]
-  let M : Matrix (Fin d ⊕ Fin d) (Fin d ⊕ Fin d) ℂ := fromBlocks A 0 0 B
-  have hM : M.IsHermitian := by
-    rw [IsHermitian, fromBlocks_conjTranspose, hA.eq, hB.eq, conjTranspose_zero]
-  have hspM : spectrum ℝ M ⊆ I := by
-    intro x hx
-    rw [← spectrum.algebraMap_mem_iff (S := ℂ), Complex.coe_algebraMap,
-      spectrum.mem_iff, Algebra.algebraMap_eq_smul_one] at hx
-    have hEq : (x : ℂ) • (1 : Matrix (Fin d ⊕ Fin d) (Fin d ⊕ Fin d) ℂ) - M =
-        fromBlocks ((x : ℂ) • 1 - A) 0 0 ((x : ℂ) • 1 - B) := by
-      ext i j; cases i <;> cases j <;> simp [M, Matrix.one_apply]
-    rw [hEq, isUnit_iff_isUnit_det, det_fromBlocks_zero₂₁, IsUnit.mul_iff,
-      ← isUnit_iff_isUnit_det, ← isUnit_iff_isUnit_det] at hx
-    push Not at hx
-    by_cases hAunit : IsUnit ((x : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) - A)
-    · have hBnu := hx hAunit
-      have hxB : x ∈ spectrum ℝ B := by
-        rw [← spectrum.algebraMap_mem_iff (S := ℂ), Complex.coe_algebraMap,
-          spectrum.mem_iff, Algebra.algebraMap_eq_smul_one]
-        exact hBnu
-      exact hspB hxB
-    · have hxA : x ∈ spectrum ℝ A := by
-        rw [← spectrum.algebraMap_mem_iff (S := ℂ), Complex.coe_algebraMap,
-          spectrum.mem_iff, Algebra.algebraMap_eq_smul_one]
-        exact hAunit
-      exact hspA hxA
-  have h := jensen_subunital_of_proj_le h0 hproj hT hT1 hM hspM
-  have hTM : T M = t • A + (1 - t) • B := by simp [T, M]
-  have hTcfc : T (cfc f M) = t • cfc f A + (1 - t) • cfc f B := by
-    rw [cfc_fromBlocks_diag hA hB f]
-    simp [T]
-  rwa [hTM, hTcfc] at h
+  · rw [hTcfc f]
+    exact add_le_of_nonpos_right (smul_nonpos_of_nonpos_of_nonneg hf0
+      (Matrix.le_iff.mp hSub).nonneg)
 
 /-! ### Block-diagonal assembly and Wolf Corollary 5.3(2) -/
 
@@ -770,81 +469,46 @@ theorem sumBlockMap_one {ι m n : Type*} [Fintype ι] [DecidableEq ι] [Decidabl
   refine Finset.sum_congr rfl fun i _ ↦ congrArg (T i) ?_
   ext p q; simp [Matrix.one_apply]
 
+/-- `Matrix.blockDiagonal` as a homomorphism of star algebras. -/
+private def blockDiagonalStarAlgHom (ι m : Type*) [Fintype ι] [DecidableEq ι]
+    [Fintype m] [DecidableEq m] : (ι → Matrix m m ℂ) →⋆ₐ[ℂ] Matrix (m × ι) (m × ι) ℂ where
+  __ := Matrix.blockDiagonalRingHom m ι ℂ
+  commutes' c := by
+    simp only [Algebra.algebraMap_eq_smul_one]
+    exact (Matrix.blockDiagonal_smul c 1).trans (by rw [Matrix.blockDiagonal_one])
+  map_star' A := (Matrix.blockDiagonal_conjTranspose A).symm
+
 /-- Functional calculus acts blockwise on `Matrix.blockDiagonal A`. -/
 theorem cfc_blockDiagonal {ι m : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype m] [DecidableEq m] {A : ι → Matrix m m ℂ} (hA : ∀ i, (A i).IsHermitian)
     (f : ℝ → ℝ) :
     cfc f (Matrix.blockDiagonal A) = Matrix.blockDiagonal (fun i ↦ cfc f (A i)) := by
-  let U : Matrix (m × ι) (m × ι) ℂ :=
-    Matrix.blockDiagonal (fun i ↦ ((hA i).eigenvectorUnitary : Matrix m m ℂ))
-  let ev : m × ι → ℝ := fun p ↦ (hA p.2).eigenvalues p.1
-  have hUmem : U ∈ unitary (Matrix (m × ι) (m × ι) ℂ) := by
-    rw [Unitary.mem_iff, Matrix.star_eq_conjTranspose, Matrix.blockDiagonal_conjTranspose,
-      ← Matrix.blockDiagonal_mul, ← Matrix.blockDiagonal_mul]
-    constructor
-    · have h1 : (fun i : ι ↦ ((hA i).eigenvectorUnitary : Matrix m m ℂ)ᴴ *
-          ((hA i).eigenvectorUnitary : Matrix m m ℂ)) = 1 := funext fun i ↦ by
-        simpa [Matrix.star_eq_conjTranspose] using
-          Unitary.star_mul_self_of_mem (hA i).eigenvectorUnitary.prop
-      rw [h1, Matrix.blockDiagonal_one]
-    · have h1 : (fun i : ι ↦ ((hA i).eigenvectorUnitary : Matrix m m ℂ) *
-          ((hA i).eigenvectorUnitary : Matrix m m ℂ)ᴴ) = 1 := funext fun i ↦ by
-        simpa [Matrix.star_eq_conjTranspose] using
-          Unitary.mul_star_self_of_mem (hA i).eigenvectorUnitary.prop
-      rw [h1, Matrix.blockDiagonal_one]
-  let Uu : unitary (Matrix (m × ι) (m × ι) ℂ) := ⟨U, hUmem⟩
-  have hbd_diag (g : m × ι → ℝ) :
-      Matrix.blockDiagonal (fun i ↦ diagonal (fun p ↦ (g (p, i) : ℂ))) =
-        diagonal (fun x ↦ (g x : ℂ)) := by
-    ext ⟨p, i⟩ ⟨q, j⟩
-    by_cases hij : i = j
-    · subst hij; simp [Matrix.blockDiagonal_apply, diagonal_apply]
-    · simp [Matrix.blockDiagonal_apply, hij]
-  have hAeq : Matrix.blockDiagonal A = U * diagonal (fun x ↦ (ev x : ℂ)) * star U := by
-    rw [Matrix.star_eq_conjTranspose, Matrix.blockDiagonal_conjTranspose, ← hbd_diag ev,
-      ← Matrix.blockDiagonal_mul, ← Matrix.blockDiagonal_mul]
-    congr 1; funext i
-    simpa [Matrix.star_eq_conjTranspose] using (hA i).spectral_form
-  rw [hAeq, cfc_conj_unitary (isHermitian_diagonal_ofReal ev) f Uu,
-    cfc_diagonal ev f ((Set.finite_range ev).continuousOn f)]
-  change U * diagonal (fun x ↦ (f (ev x) : ℂ)) * star U =
-    Matrix.blockDiagonal (fun i ↦ cfc f (A i))
-  rw [Matrix.star_eq_conjTranspose, Matrix.blockDiagonal_conjTranspose,
-    ← hbd_diag (fun x ↦ f (ev x)), ← Matrix.blockDiagonal_mul, ← Matrix.blockDiagonal_mul]
-  congr 1; funext i
-  rw [(hA i).cfc_eq, (hA i).cfc_form, Matrix.star_eq_conjTranspose]
+  ext x ⟨q, i⟩
+  -- the inclusion of the block `i` intertwines `Matrix.blockDiagonal A` and `A i`
+  have hmul (B : Matrix (m × ι) (m × ι) ℂ) :
+      B * (1 : Matrix (m × ι) (m × ι) ℂ).submatrix id (fun p ↦ (p, i)) =
+        B.submatrix id fun p ↦ (p, i) := by
+    ext y p
+    simp [Matrix.mul_apply, Matrix.one_apply]
+  have hblock (B : ι → Matrix m m ℂ) :
+      (Matrix.blockDiagonal B).submatrix id (fun p ↦ (p, i)) =
+        (1 : Matrix (m × ι) (m × ι) ℂ).submatrix id (fun p ↦ (p, i)) * B i := by
+    ext ⟨y, j⟩ p
+    by_cases hij : j = i
+    · subst hij; simp [Matrix.mul_apply, Matrix.one_apply, Matrix.blockDiagonal_apply]
+    · simp [Matrix.mul_apply, Matrix.blockDiagonal_apply, hij]
+  have h := ConditionalMovement.QuantumSSA.cfc_intertwine (isHermitian_blockDiagonal_iff.mpr hA)
+    (hA i) _ ((hmul _).trans (hblock A)) f
+  rw [hmul, ← hblock fun i ↦ cfc f (A i)] at h
+  exact congrFun₂ h x q
 
 /-- If every `spectrum ℝ (A i) ⊆ I`, then `spectrum ℝ (Matrix.blockDiagonal A) ⊆ I`. -/
 theorem spectrum_blockDiagonal_subset {ι m : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype m] [DecidableEq m] {I : Set ℝ} {A : ι → Matrix m m ℂ}
     (hsp : ∀ i, spectrum ℝ (A i) ⊆ I) :
-    spectrum ℝ (Matrix.blockDiagonal A) ⊆ I := by
-  intro x hx
-  by_contra hnot
-  have hunit (i : ι) : IsUnit (algebraMap ℝ (Matrix m m ℂ) x - A i) := by
-    by_contra hnu; exact hnot (hsp i hnu)
-  choose u hu using hunit
-  have hdiff : algebraMap ℝ (Matrix (m × ι) (m × ι) ℂ) x - Matrix.blockDiagonal A =
-      Matrix.blockDiagonal (fun i ↦ algebraMap ℝ (Matrix m m ℂ) x - A i) := by
-    rw [Algebra.algebraMap_eq_smul_one, ← Matrix.blockDiagonal_one, ← Matrix.blockDiagonal_smul,
-      ← Matrix.blockDiagonal_sub]
-    congr 1; funext i; simp [Algebra.algebraMap_eq_smul_one]
-  have hinv :
-      IsUnit (algebraMap ℝ (Matrix (m × ι) (m × ι) ℂ) x - Matrix.blockDiagonal A) := by
-    rw [hdiff]
-    refine ⟨⟨Matrix.blockDiagonal (fun i ↦ algebraMap ℝ (Matrix m m ℂ) x - A i),
-      Matrix.blockDiagonal (fun i ↦ ((u i)⁻¹ : (Matrix m m ℂ)ˣ).val), ?_, ?_⟩, rfl⟩
-    · rw [← Matrix.blockDiagonal_mul]
-      have h1 : (fun i ↦ (algebraMap ℝ (Matrix m m ℂ) x - A i) *
-          ((u i)⁻¹ : (Matrix m m ℂ)ˣ).val) = 1 := funext fun i ↦ by
-        rw [← hu i]; exact Units.mul_inv (u i)
-      rw [h1, Matrix.blockDiagonal_one]
-    · rw [← Matrix.blockDiagonal_mul]
-      have h1 : (fun i ↦ ((u i)⁻¹ : (Matrix m m ℂ)ˣ).val *
-          (algebraMap ℝ (Matrix m m ℂ) x - A i)) = 1 := funext fun i ↦ by
-        rw [← hu i]; exact Units.inv_mul (u i)
-      rw [h1, Matrix.blockDiagonal_one]
-  exact hx hinv
+    spectrum ℝ (Matrix.blockDiagonal A) ⊆ I :=
+  (AlgHom.spectrum_apply_subset ((blockDiagonalStarAlgHom ι m).restrictScalars ℝ) A).trans
+    (by rw [Pi.spectrum_eq]; exact Set.iUnion_subset hsp)
 
 /-- `sumBlockMap T (Matrix.blockDiagonal A) = ∑ i, T i (A i)`. -/
 theorem sumBlockMap_blockDiagonal {ι m n : Type*} [Fintype ι] [DecidableEq ι]
@@ -853,6 +517,26 @@ theorem sumBlockMap_blockDiagonal {ι m n : Type*} [Fintype ι] [DecidableEq ι]
   change ∑ i, T i _ = ∑ i, T i (A i)
   refine Finset.sum_congr rfl fun i _ ↦ congrArg (T i) ?_
   ext p q; simp [Matrix.blockDiagonal_apply]
+
+/-- **Wolf Theorem 5.10(2):** the projection inequality `cfc f (P * A * P) ≤ P * cfc f A * P`
+on `I ∋ 0` implies that `f` is operator convex on `I`. -/
+theorem isOperatorConvexOn_of_proj_le {I : Set ℝ} {f : ℝ → ℝ} (h0 : (0 : ℝ) ∈ I)
+    (hproj : ∀ (d : ℕ) (P A : Matrix (Fin d) (Fin d) ℂ),
+      P.IsHermitian → P * P = P → A.IsHermitian → spectrum ℝ A ⊆ I →
+      cfc f (P * A * P) ≤ P * cfc f A * P) :
+    IsOperatorConvexOn I f := by
+  intro d A B hA hB hspA hspB t ht
+  let T : Bool → Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ :=
+    fun i ↦ (cond i t (1 - t)) • LinearMap.id
+  have hT (i) : IsPositiveMap (T i) := fun X hX ↦ by
+    cases i
+    exacts [hX.smul (sub_nonneg.mpr ht.2), hX.smul ht.1]
+  have hA' (i : Bool) : (cond i A B).IsHermitian := by cases i <;> assumption
+  have h := jensen_subunital_of_proj_le h0 hproj (sumBlockMap_isPositive hT)
+    (by simp [sumBlockMap_one, T, ← add_smul]) (isHermitian_blockDiagonal_iff.mpr hA')
+    (spectrum_blockDiagonal_subset fun i ↦ by cases i <;> assumption)
+  rw [cfc_blockDiagonal hA' f, sumBlockMap_blockDiagonal, sumBlockMap_blockDiagonal] at h
+  simpa [T] using h
 
 /-- **Wolf Corollary 5.3(2) (Equation (5.38)).**
 For operator-convex `f` on `I ∋ 0` with `f 0 ≤ 0`, positive `T_i` with `∑ i, T i 1 ≤ 1`,

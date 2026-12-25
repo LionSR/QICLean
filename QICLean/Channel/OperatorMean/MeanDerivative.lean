@@ -136,7 +136,7 @@ theorem isNPositiveMap_rpowDeriv {C : Matrix n n ℂ} (hC : C.PosDef) {p : ℝ}
     (hp : p ∈ Icc (0 : ℝ) 1) (k : ℕ) : IsNPositiveMap k (rpowDeriv p C).toLinearMap := by
   unfold rpowDeriv
   split_ifs with hp0 hp1
-  · simpa using IsNPositiveMap.zero (n := n) k
+  · simpa using IsNPositiveMap.zero (n := n) (n' := n) k
   · exact isNPositiveMap_id k
   · exact isNPositiveMap_rpowFDeriv hC
       ⟨lt_of_le_of_ne hp.1 (Ne.symm hp0), lt_of_le_of_ne hp.2 hp1⟩ k

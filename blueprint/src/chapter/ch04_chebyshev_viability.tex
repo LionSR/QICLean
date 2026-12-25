@@ -245,19 +245,50 @@ of the unsquared filter is not required
         Matrix.soft_low_density_window_closeness,
         Matrix.soft_low_density_chebyshev_viability}
     \leanok
-    \uses{thm:actual_cluster_chebyshev_word_powers}
-    For nonnegative perturbation and truncation parameters $(\xi,\delta,s,b)$
-    with $0<\delta<1$ and $s>0$, the soft window perturbation loss is
-    nonnegative and bounds the closeness of the spectral low-energy window of
-    a softly truncated Hermitian operator to that of the unperturbed operator.
-    Combining this closeness bound with a common polynomial tensor family
-    yields Chebyshev viability improvement for the low-density spectral window
-    of the softly truncated Hamiltonian~\cite{Arad2016RigorousRG}.
+    \uses{def:spectral_span_le, def:subspace_close, def:subspace_viable}
+    \emph{Window closeness.} Let $A,B$ be Hermitian on $\C^\Sigma$ with
+    $\|A-B\|\le\xi$, where $\xi,w>0$. Write $E_A(c)$ and $E_B(c)$ for their
+    spectral subspaces on $(-\infty,c]$, and let
+    $F(c)=\operatorname{span}\{b_j:a_j\le c\}$ for an orthonormal basis $(b_j)$
+    of $\C^\Sigma$ and real numbers $(a_j)$. Put
+    \begin{align}
+        \ell(c) & =\left\lceil\frac{c-\min\{c-1,-(\|A\|+\xi)\}}{2\xi}\right\rceil
+        \frac{(2\xi)^2}{(w/2+\xi)^2}\ge0.
+        \label{eq:soft_window_perturbation_loss}
+    \end{align}
+    Let $e,\mu,\eta,\rho,L_1\in\mathbb R$ and $L_2\ge0$, and suppose that
+    $E_A(\mu+\eta-\tfrac52w+\rho)$ is $L_1$-close to $F(e+\eta-3w)$ and that
+    $F(e+\eta)$ is $L_2$-close to $E_A(\mu+\eta-\tfrac12w)$. Then, with
+    $c_1=\mu+\eta-w$ and $c_0=\mu+\eta-2w+\rho$, the space $F(e+\eta)$ is
+    $2(L_2+\ell(c_1))$-close to $E_B(c_1)$, and $E_B(c_0)$ is
+    $2(\ell(c_0-\tfrac12w)+L_1)$-close to $F(e+\eta-3w)$.
+
+    \emph{Viability.} Let $B$ be Hermitian on $\C^\Sigma$, let
+    $T:\C^\Sigma\to\C^M\otimes\C^E$ be the unitary induced by a bijection
+    $\Sigma\cong E\times M$, and let $W_1,\ldots,W_N$ be matrices on $\C^M$
+    such that~(\ref{eq:cluster_polynomial_family}) holds for every complex
+    polynomial $Q$ of degree at most $k$, with $V_r(Q)$ depending on $Q$. Let
+    $c_0<c_1\le U$ be real numbers with $\|B\|\le U$, and put
+    $\Delta=\bigl(2e^{-2k\sqrt{(c_1-c_0)/(U-c_0)}}\bigr)^2$. If $S$ is
+    $\delta$-viable for $TE_B(c_1)$ and $\delta<1$, then $\sum_rW_rS$ has
+    dimension at most $N\dim S$ and is $\Delta/(1-\delta)^2$-viable for
+    $TE_B(c_0)$. The spectrum of $B$ between $c_0$ and $c_1$ is arbitrary.
+    These are the comparison and filtering steps
+    of~\cite[lines 1424--1457]{Arad2016RigorousRG}.
 \end{theorem}
 \begin{proof}\leanok
-    Nonnegativity of the perturbation loss follows from positivity of each
-    summand. Comparing spectral windows via the soft-truncation residual gives
-    the window-closeness estimate, and composing with
-    Theorem~\ref{thm:actual_cluster_chebyshev_word_powers} establishes
-    Chebyshev viability.
+    \uses{lem:buffered_spectral_norm_pair,thm:subspace_close_trans,
+        thm:chebyshev_nested_polynomial_family}
+    Lemma~\ref{lem:buffered_spectral_norm_pair} with buffer $w/2$ shows that
+    $E_A(c_1+\tfrac12w)$ is $\ell(c_1)$-close to $E_B(c_1)$ and that
+    $E_B(c_0)$ is $\ell(c_0-\tfrac12w)$-close to $E_A(c_0-\tfrac12w)$. Since
+    $c_1+\tfrac12w=\mu+\eta-\tfrac12w$ and
+    $c_0-\tfrac12w=\mu+\eta-\tfrac52w+\rho$, composing with the two hypotheses
+    gives both comparisons, with twice the sum of the losses.
+
+    The second part is Theorem~\ref{thm:chebyshev_nested_polynomial_family}: the Chebyshev polynomial of degree
+    $k$ normalized at $c_0$ is at least one on the spectrum of $B$ below $c_0$
+    and has square at most $\Delta$ on the spectrum in $[c_1,U]$, so it
+    improves viability from $TE_B(c_1)$ to $TE_B(c_0)$ without any condition
+    on the eigenvalues in between.
 \end{proof}
