@@ -35,7 +35,8 @@ For a generator independent of time the propagators are exponentials.
 ## References
 
 * Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, Proposition
-  `prop:Nu if connected to 1` and Corollary `cor: u connected`.
+  `prop:Nu if connected to 1`, and Corollary `cor: u connected` under a stretched-exponential
+  decay bound.
 -/
 
 @[expose] public section
@@ -289,10 +290,14 @@ slice `a`, for `a = 0` and `a = L / 2`. For `t ∈ [0, 1]`
 * the evolution of the current `J_a` through either boundary by `U_a(t)` is, up to `b f(L)`, its
   evolution by `U(t)`.
 
-Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, Proposition `prop:Nu if connected to 1`
-and Corollary `cor: u connected`, at the end time `t = 1`. The source writes the flow as
-`i ∂_s U = G(s) U`: this is the flow above for the interactions `-Ψ(s)`, which have the same norms,
-supports and charge conservation. -/
+Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, Proposition `prop:Nu if connected to 1`,
+at the end time `t = 1`. The source writes the flow as `i ∂_s U = G(s) U`: this is the flow above
+for the interactions `-Ψ(s)`, which have the same norms, supports and charge conservation.
+
+**Scope restriction (decay of the long-range terms):** Corollary `cor: u connected` of the source
+allows terms of every diameter and asks only that `|Λ|⁻¹ ∑_{diam X ≥ R} ‖Φ_X(s)‖` decay faster
+than any power of `R`; here the terms satisfy the stronger pairwise stretched-exponential bound.
+See `docs/paper-gaps/bbdf_charge_transport_spin_systems.tex`. -/
 theorem exists_hasRapidDecay_propagatorTransport (d : ℕ) {c α : ℝ} (hc : 0 < c) (hα : 0 < α)
     (hα1 : α ≤ 1) (b₁ m : ℝ) :
     ∃ f : ℕ → ℝ, HasRapidDecay f ∧ (∀ n, 0 ≤ f n) ∧ ∀ (L : ℕ) [NeZero L] (j : Fin d)
@@ -366,15 +371,17 @@ theorem exists_hasRapidDecay_propagatorTransport (d : ℕ) {c α : ℝ} (hc : 0 
   have hβ0 (k : κ) : 0 ≤ β k := (norm_nonneg _).trans (hβ 0 ⟨le_rfl, zero_le_one⟩ k)
   have hQ : ‖regionCharge q (halfTorus j)‖ ≤ P L * |m| :=
     (norm_regionCharge_le (fun v ↦ (hm v).trans (le_abs_self m)) _).trans (by gcongr; exact hcard _)
+  have hb' : HasDecayBound (torusGraph d L) T β
+      (stretchedDecayFunction c α ((d + 2 : ℕ) : ℝ)) b := by exact_mod_cast hb
   -- the exceptional terms
   set N : Finset κ := {k | ∃ x ∈ T k, ∃ y ∈ T k, ((L / 64 : ℕ) : ℕ∞) ≤ (torusGraph d L).edist x y}
     with hN
   have hNsum (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) :
       ∑ k ∈ N, ‖(Ψ s).term k‖ ≤ P L ^ 2 * b * E (L / 64) :=
-    (Finset.sum_le_sum fun k _ ↦ hβ s hs k).trans ((hb.sum_of_lt_edist_le hβ0 hc.le hα.le hb0
+    (Finset.sum_le_sum fun k _ ↦ hβ s hs k).trans ((hb'.sum_of_lt_edist_le hβ0 hc.le hα.le hb0
       fun k hk ↦ (Finset.mem_filter.mp hk).2).trans (by gcongr))
   have hsum (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : ∑ k, ‖(Ψ s).term k‖ ≤ P L * b :=
-    (Finset.sum_le_sum fun k _ ↦ hβ s hs k).trans ((hb.sum_le hβ0 hc.le hb0 hTne).trans
+    (Finset.sum_le_sum fun k _ ↦ hβ s hs k).trans ((hb'.sum_le hβ0 hc.le hb0 hTne).trans
       (by gcongr))
   have hdiam (k : κ) (hk : k ∉ N) : ∀ x ∈ T k, ∀ y ∈ T k,
       (torusGraph d L).edist x y ≤ (L / 64 : ℕ) := fun x hx y hy ↦ by
@@ -543,8 +550,13 @@ with these bounds, with Hermitian terms of nonempty support that commute with th
   inside the strip around it.
 
 This is `exists_hasRapidDecay_propagatorTransport` for the constant family `-t Ψ` at the time `1`.
-Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, Proposition `prop:Nu if connected to 1`
-and Corollary `cor: u connected`, for a generator independent of time. -/
+Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, Proposition `prop:Nu if connected to 1`,
+for a generator independent of time.
+
+**Scope restriction (decay of the long-range terms):** as for
+`exists_hasRapidDecay_propagatorTransport`, Corollary `cor: u connected` is covered only under a
+pairwise stretched-exponential decay bound. See
+`docs/paper-gaps/bbdf_charge_transport_spin_systems.tex`. -/
 theorem exists_hasRapidDecay_regionTransport (d : ℕ) {c α : ℝ} (hc : 0 < c) (hα : 0 < α)
     (hα1 : α ≤ 1) (b₁ m τ : ℝ) :
     ∃ f : ℕ → ℝ, HasRapidDecay f ∧ (∀ n, 0 ≤ f n) ∧ ∀ (L : ℕ) [NeZero L] (j : Fin d)

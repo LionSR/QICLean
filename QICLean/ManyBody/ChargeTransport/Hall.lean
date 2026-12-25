@@ -587,6 +587,7 @@ theorem exists_hasRapidDecay_mul_hallConductance (d : ℕ) {w δ : ℝ} (hδ : 0
   have hJmem : J ∈ supportedOperators X (torusStrip j₂ 0 (L / 8)) := by
     rw [hJeq]
     exact SMulMemClass.smul_mem _ (commutator_regionCharge_mem hq hGW₂ _)
+  rw [show (d + 2 : ℝ) = ((d + 2 : ℕ) : ℝ) by push_cast; rfl] at hΨdec
   have hGWn : ‖GW‖ ≤ N L * CG := by
     refine (norm_sum_le_of_le _ fun k _ ↦ Ψ.norm_restrict_term_le _ k).trans
       ((hΨdec.sum_le (fun _ ↦ norm_nonneg _) hcG.le hCG.le hSne).trans ?_)
