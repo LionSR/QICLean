@@ -370,6 +370,33 @@ section ChoiCertificateBridge
 
 variable {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
 
+/-- The part of the Choi-certificate bridge that needs no bound on `J + Q`: with
+`S = operatorSchmidtMap Q`, if `J - Q ≥ 0`, `Q^{T_1} ≥ 0` and `(J - Q)(bar u ⊗ I_β) = 0`, then
+`C - S` is completely positive, `S` is completely copositive, and `C(|u⟩⟨u|) = S(|u⟩⟨u|)`. -/
+theorem operatorSchmidtMap_sub_hypotheses
+    {C : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ}
+    {Q : Matrix (α × β) (α × β) ℂ}
+    {u : α → ℂ}
+    (hsub : (Matrix.rectangularChoi C - Q).PosSemidef)
+    (hpt : (Matrix.partialTransposeLeft Q).PosSemidef)
+    (hker : (Matrix.rectangularChoi C - Q) * Matrix.conjVecTensorId β u = 0) :
+    let S := Matrix.operatorSchmidtMap Q
+    IsCPMap (C - S) ∧ IsCompletelyCopositiveMap S ∧
+      C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)) := by
+  intro S
+  have hS : Matrix.rectangularChoi S = Q :=
+    Matrix.rectangularChoi_operatorSchmidtMap Q
+  have hCPsub : IsCPMap (C - S) := by
+    rw [Matrix.isCPMap_iff_rectangularChoi_posSemidef, Matrix.rectangularChoi_sub, hS]
+    exact hsub
+  have hcop : IsCompletelyCopositiveMap S :=
+    (Matrix.isCompletelyCopositiveMap_operatorSchmidtMap_iff Q).mpr hpt
+  refine ⟨hCPsub, hcop, sub_eq_zero.mp ?_⟩
+  have hdiff : (Matrix.rectangularChoi (C - S)).PosSemidef := by
+    rwa [Matrix.rectangularChoi_sub, hS]
+  simpa [LinearMap.sub_apply] using (hdiff.rectangularChoi_mul_conjVecTensorId_eq_zero_iff u).mp
+    (by rwa [Matrix.rectangularChoi_sub, hS])
+
 /-- **Generic Choi-certificate bridge (explicit witness `S = operatorSchmidtMap Q`).**
 Given a finite rectangular linear map `C` with unnormalized input-first Choi matrix
 `J = rectangularChoi C`, a bipartite certificate matrix `Q` on `α × β`, and a complex
@@ -397,21 +424,7 @@ theorem operatorSchmidtMap_satisfies_reverseBlock_hypotheses
   have hCPadd : IsCPMap (C + S) := by
     rw [Matrix.isCPMap_iff_rectangularChoi_posSemidef, Matrix.rectangularChoi_add, hS]
     exact hadd
-  have hCPsub : IsCPMap (C - S) := by
-    rw [Matrix.isCPMap_iff_rectangularChoi_posSemidef, Matrix.rectangularChoi_sub, hS]
-    exact hsub
-  have hcop : IsCompletelyCopositiveMap S :=
-    (Matrix.isCompletelyCopositiveMap_operatorSchmidtMap_iff Q).mpr hpt
-  have hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)) := by
-    have hdiff : (Matrix.rectangularChoi (C - S)).PosSemidef := by
-      rw [Matrix.rectangularChoi_sub, hS]
-      exact hsub
-    have hker' : Matrix.rectangularChoi (C - S) * Matrix.conjVecTensorId β u = 0 := by
-      rw [Matrix.rectangularChoi_sub, hS]
-      exact hker
-    have h0 : (C - S) (Matrix.vecMulVec u (star u)) = 0 :=
-      (hdiff.rectangularChoi_mul_conjVecTensorId_eq_zero_iff u).mp hker'
-    exact sub_eq_zero.mp (by simpa [LinearMap.sub_apply] using h0)
+  obtain ⟨hCPsub, hcop, hu⟩ := operatorSchmidtMap_sub_hypotheses (C := C) hsub hpt hker
   exact ⟨hS, hCPadd, hCPsub, hcop, hu⟩
 
 /-- **Generic Choi-certificate bridge (existential form, kernel hypothesis).** -/
@@ -468,24 +481,7 @@ theorem reverseBlock_posSemidef_of_choiCertificate
       (C (Matrix.vecMulVec v (star w)))
       (C (Matrix.vecMulVec w (star v)))
       (C (Matrix.vecMulVec v (star v)))).PosSemidef := by
-  let S := Matrix.operatorSchmidtMap Q
-  have hS : Matrix.rectangularChoi S = Q :=
-    Matrix.rectangularChoi_operatorSchmidtMap Q
-  have hCPsub : IsCPMap (C - S) := by
-    rw [Matrix.isCPMap_iff_rectangularChoi_posSemidef, Matrix.rectangularChoi_sub, hS]
-    exact hsub
-  have hcop : IsCompletelyCopositiveMap S :=
-    (Matrix.isCompletelyCopositiveMap_operatorSchmidtMap_iff Q).mpr hpt
-  have hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)) := by
-    have hdiff : (Matrix.rectangularChoi (C - S)).PosSemidef := by
-      rw [Matrix.rectangularChoi_sub, hS]
-      exact hsub
-    have hker' : Matrix.rectangularChoi (C - S) * Matrix.conjVecTensorId β u = 0 := by
-      rw [Matrix.rectangularChoi_sub, hS]
-      exact hker
-    have h0 : (C - S) (Matrix.vecMulVec u (star u)) = 0 :=
-      (hdiff.rectangularChoi_mul_conjVecTensorId_eq_zero_iff u).mp hker'
-    exact sub_eq_zero.mp (by simpa [LinearMap.sub_apply] using h0)
+  obtain ⟨hCPsub, hcop, hu⟩ := operatorSchmidtMap_sub_hypotheses (C := C) hsub hpt hker
   exact reverseBlock_posSemidef hCPsub hcop hvw hu
 
 /-- **Heterogeneous `N`-copy reverse-block criterion from Choi certificates.** -/
