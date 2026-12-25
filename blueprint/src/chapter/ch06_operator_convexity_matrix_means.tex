@@ -345,13 +345,13 @@ semidefinite matrices.
     Let a weighted binary tree have distinct leaves with positive definite inputs
     $A_j$, terminal weights $w_j$ and root $M$. The root is Fr\'echet
     differentiable in each input along Hermitian matrices. Composing the
-    normalized vertex maps from a leaf $j$ to the root gives a completely
-    positive map $\Phi_j$, the identity along an empty path, such that
+    normalized vertex maps from a leaf $j$ of positive terminal weight to the root
+    gives a completely positive map $\Phi_j$, the identity along an empty path, such that
     \begin{align}
         M^{-1/2}\,\partial_{A_j}M[A_j^{1/2}ZA_j^{1/2}]\,M^{-1/2}=w_j\Phi_j(Z),
         \notag
     \end{align}
-    and $\Phi_j$ is unital when $w_j>0$.
+    and $\Phi_j$ is unital. For $w_j=0$ we put $\Phi_j=0$.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -370,7 +370,7 @@ semidefinite matrices.
       Matrix.geomMean_fromBlocks_diag, Matrix.rpow_fromBlocks_diag}
     \leanok
     \uses{thm:mean_tree_leaf_maps}
-    If all inputs of a weighted binary tree with distinct leaves are block
+    If all inputs of a weighted binary tree are block
     diagonal for a fixed orthogonal decomposition, the root is block diagonal and
     the normalized leaf maps preserve each matrix block. On the first diagonal
     block they are the normalized leaf maps of the tree of first diagonal blocks,
@@ -710,7 +710,8 @@ $\Phi_j$ are the normalized derivative maps of the interpolated tree.
       Matrix.Transport.posSemidef_transportState, Matrix.Transport.trace_transportState}
     \leanok
     \uses{thm:mean_tree_leaf_maps, cor:mean_tree_leaf_states, lem:sinh_ratio_fourier}
-    The transport states are density matrices. For $0<p<1$,
+    The matrices $\sigma_{j,u}$ are positive semidefinite, and they are density
+    matrices for every leaf $j$ of nonzero terminal weight. For $0<p<1$,
     \[
       -\partial_p\log N(p)^2=\sum_hw_h\int_{\mathbb R}m_{1/4}(u)
       \operatorname{Tr}\bigl(\sigma_{(h,\mathrm{old}),u}\log C_h\bigr)\,du .
@@ -721,12 +722,13 @@ $\Phi_j$ are the normalized derivative maps of the interpolated tree.
     The terminal weights of the interpolated tree are $w_h(1-p)$ at the old leaf
     and $w_hp\,\pi_c^{S_h}$ at the new leaves. Differentiating the vertex
     $A_h\#_pB_h=A_h^{1/2}C_h^pA_h^{1/2}$ and the tree gives
-    $M^{-1/2}\partial_pMM^{-1/2}=\sum_hw_h\Phi_{(h,\mathrm{old})}(\log C_h)$
-    (\texttt{06-transport.tex} lines 442--468). In an eigenbasis of $M$ the
+    $M^{-1/2}\partial_pMM^{-1/2}=\sum_hw_h\Phi_{(h,\mathrm{old})}(\log C_h)$.
+    % 06-transport.tex lines 442--468; next steps lines 470--489 and 490--494
+    In an eigenbasis of $M$ the
     derivative of $\|M^{-1/4}x\|^2$ has coefficients
     $g_{1/4}(\log x_r-\log x_t)$, and the Fourier formula for $g_{1/4}$ turns
-    them into the integral over $u$ (lines 470--489). Passing each map to its
-    trace adjoint gives the stated form (lines 490--494).
+    them into the integral over $u$. Passing each map to its
+    trace adjoint gives the stated form.
 \end{proof}
 
 \begin{lemma}[Integration over closed subintervals]\label{lem:transport_integrated_derivative}
@@ -745,7 +747,7 @@ $\Phi_j$ are the normalized derivative maps of the interpolated tree.
     The derivative is bounded uniformly in $p$ by
     $\sum_hw_h\,\|\log C_h\|\int m_{1/4}$, since the transport states are
     density matrices. The fundamental theorem of calculus applies to the
-    continuous function $-\log N^2$ (\texttt{06-transport.tex} lines 769--779).
+    continuous function $-\log N^2$.
 \end{proof}
 
 \begin{lemma}[Transport states and the commutant]\label{lem:transport_states_commutant}
@@ -753,7 +755,9 @@ $\Phi_j$ are the normalized derivative maps of the interpolated tree.
     \leanok
     \uses{thm:mean_tree_leaf_maps}
     If $Z$ commutes with every input of a mean tree and fixes the vector $v$, then
-    $Z\sigma_{j,u}=\sigma_{j,u}$ for every leaf $j$ and every real $u$.
+    $Z\sigma_{j,u}=\sigma_{j,u}$ for every leaf $j$ and every real $u$. Moreover,
+    if $Z$ commutes with a positive definite $M$ and $Zx=x$, then $Z$ fixes
+    $M^{-1/4}x/\|M^{-1/4}x\|$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -831,8 +835,9 @@ case.
     \uses{thm:mean_tree_leaf_maps_blocks, lem:sinh_ratio_fourier}
     Let a mean tree have positive weights $\pi_j$, positive definite inputs $A_j$
     and root $M$, let $h\ge0$ commute with $A_j$ for every leaf $j$ outside a finite
-    set $S$, and put $W=\sum_{j\in S}\pi_j$. Let $\mathsf D_j$ be the skew square of
-    $O_j=A_j^{-1/2}hA_j^{1/2}$. For every vector $v$,
+    set $S$, and put $W=\sum_{j\in S}\pi_j$. Put $O_j=A_j^{-1/2}hA_j^{1/2}$ and
+    let $\mathsf D_j=|O_j^*|+|O_j|-O_j-O_j^*$ be its \emph{skew square}, where
+    $|X|=(X^*X)^{1/2}$. For every vector $v$,
     \[
       \langle v,hv\rangle\le2\operatorname{Re}\langle M^{-1/4}v,hM^{1/4}v\rangle
       +\tfrac32W\sum_{j\in S}\pi_j\int_{\mathbb R}m_{1/4}(u)
@@ -841,14 +846,20 @@ case.
 \end{lemma}
 
 \begin{proof}\leanok
-    Factor $h=T^*T$ with $T=h^{1/2}$; the source factors through the last copy,
-    and any factorization serves. An auxiliary second diagonal block $B_j$ gives
-    $Y_j^*Z_j=O_j$ with $(Y_j-Z_j)^*(Y_j-Z_j)=\mathsf D_j$, and $Y_j=Z_j$ off $S$
-    (\texttt{06-transport.tex} lines 604--656). On the doubled space a
-    block-rotation identity writes the rotated commutator as
+    % 06-transport.tex lines 604--656 (blocks), 658--729 (errors), 730--766.
+    Put $T=h^{1/2}$. For every positive definite $B_j$ the matrices
+    $Y_j=B_j^{1/2}TA_j^{-1/2}$ and $Z_j=B_j^{-1/2}TA_j^{1/2}$ satisfy
+    $Y_j^*Z_j=O_j$. One can choose $B_j$ with $Y_j^*Y_j=|O_j^*|$ and
+    $Z_j^*Z_j=|O_j|$, so that $(Y_j-Z_j)^*(Y_j-Z_j)=\mathsf D_j$; if $A_j$
+    commutes with $h$, take $B_j=A_j$, and then $Y_j=Z_j=T$. On the space doubled
+    by the second diagonal blocks $B_j$, a block-rotation identity writes the rotated commutator as
     $\sum_{j\in S}\pi_j\widehat\Phi_j(K_j)$. The Fourier densities $q_\pm$,
     Cauchy--Schwarz and the Schwarz inequality for the unital two-positive leaf
     maps bound both error vectors by $\tfrac14W\sum_{j\in S}\pi_j\int
-    m_{1/4}\operatorname{Tr}(\sigma_{j,u}\mathsf D_j)$ (lines 658--729), and the
-    similarity pairing closes the estimate (lines 730--766).
+    m_{1/4}\operatorname{Tr}(\sigma_{j,u}\mathsf D_j)$. With $E_\pm$ the two error
+    operators,
+    $\langle(T+E_+)v,(T+E_-)v\rangle=\langle M^{-1/4}v,hM^{1/4}v\rangle$, and
+    $\operatorname{Re}\langle x+e_+,x+e_-\rangle
+        \ge\tfrac12\|x\|^2-\tfrac32(\|e_+\|^2+\|e_-\|^2)$ with $x=Tv$ and
+    $e_\pm=E_\pm v$ gives the claim.
 \end{proof}

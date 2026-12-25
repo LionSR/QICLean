@@ -32,17 +32,20 @@ operator norm.
         Matrix.IsHermitian.re_trace_exp_add_le}
     \leanok
     \uses{thm:trace_exp_monotone}
-    For any complex matrix $A$ and real scalars $c,e,p,t$ and $a\in\mathbb N$,
-    $e^{A+c\mathbb{1}}=e^ce^A$, and in particular
-    $e^{-(a/t)(A-p\mathbb{1})}=(e^{(p-e)/t})^a e^{-(a/t)(A-e\mathbb{1})}$.
+    For any complex matrix $A$ and $c\in\mathbb R$, $e^{A+c\mathbb{1}}=e^ce^A$.
+    In particular, for $p,q,t\in\mathbb R$ with $t\neq0$ and $a\in\mathbb N$,
+    $e^{-(a/t)(A-p\mathbb{1})}=(e^{(p-q)/t})^a e^{-(a/t)(A-q\mathbb{1})}$.
     Consequently, for Hermitian matrices $X$ and $V$,
     $\operatorname{tr}e^{X+V}\le e^{\|V\|}\operatorname{tr}e^{X}$.
 \end{theorem}
 \begin{proof}\leanok
+    Since $c\mathbb{1}$ commutes with $A$, $e^{A+c\mathbb{1}}=e^{c}e^{A}$; the
+    second identity is the case
+    $-(a/t)(A-p\mathbb{1})=-(a/t)(A-q\mathbb{1})+(a(p-q)/t)\mathbb{1}$.
     Since $V\le\|V\|\,\mathbb{1}$, we have $X+V\le X+\|V\|\,\mathbb{1}$, and
     Theorem~\ref{thm:trace_exp_monotone} gives
     $\operatorname{tr}e^{X+V}\le\operatorname{tr}e^{X+\|V\|\mathbb{1}}
-        =e^{\|V\|}\operatorname{tr}e^{X}$, because the identity commutes with $X$.
+        =e^{\|V\|}\operatorname{tr}e^{X}$.
 \end{proof}
 
 \begin{theorem}[The bound for one perturbation]

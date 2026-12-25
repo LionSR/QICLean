@@ -5,7 +5,7 @@
 \label{thm:replica_good_configuration_merge_expectation}
 \lean{Matrix.trace_replicaGoodConfigurationMarginal_exp_sum_mergeDeficit}
 \leanok
-Let $\rho_G$ be the actual five-factor good-copy density of an
+Let $\rho_G$ be the five-factor good-copy density of an
 excitation component $w$, and let $\rho_{\mathrm{pair}}$ be its
 common good-pair marginal. With the deficits of
 Theorem~\ref{thm:five_factor_pair_middle_merge_deficits}, for every
@@ -19,11 +19,14 @@ No normalization or permutation invariance is needed for this identity.
 \end{theorem}
 \begin{proof}\leanok
 \uses{thm:five_factor_pair_middle_merge_exponential,thm:replica_good_configuration_pair_expectation}
-Change coordinates by $e$, preserving the trace, and trace the good
-middle physical coordinates.
+In the coordinates $e$ the exponential is
+$e^{a(D_{QC}+D_{VR})}\otimes\Id$, with the identity on the good middle physical
+copies, by Theorem~\ref{thm:five_factor_pair_middle_merge_exponential}. The trace
+against $\rho_G$ therefore depends only on the partial trace of $\rho_G$ over
+these copies, which is $\rho_{\mathrm{pair}}$.
 \end{proof}
 
-\begin{theorem}[Arithmetic-mean bound for the actual merge moments]
+\begin{theorem}[Arithmetic-mean bound for the merge moments]
 \label{thm:replica_good_configuration_merge_moment_bound}
 \lean{Matrix.replicaGoodConfigurationMarginal_exp_sum_mergeDeficit_le}
 \leanok
@@ -45,6 +48,11 @@ consequence of the paired moments in
 \end{theorem}
 \begin{proof}\leanok
 \uses{thm:replica_good_configuration_merge_expectation,thm:replica_two_merge_moment}
-Apply the two-merge moment estimate to the actual common good-pair
-marginal. Its mass is the squared norm of the same component $w$.
+By the preceding identity the left side is
+$\operatorname{Re}\operatorname{Tr}(\rho_{\mathrm{pair}}e^{aD_{QC}}e^{aD_{VR}})$.
+The two exponentials commute and are positive, so
+$e^{aD_{QC}}e^{aD_{VR}}\le\frac12(e^{2aD_{QC}}+e^{2aD_{VR}})$. Since $2a\le1$, the
+moment bound for each deficit applies to $2a$ and gives the two terms, with
+$\operatorname{Tr}\rho_{\mathrm{pair}}=\|w\|^2$; this is
+Theorem~\ref{thm:replica_two_merge_moment} for $\rho_{\mathrm{pair}}$.
 \end{proof}

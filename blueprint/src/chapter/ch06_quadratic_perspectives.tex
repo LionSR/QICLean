@@ -120,10 +120,11 @@
 
 \begin{proof}\leanok
     \uses{lem:vec_transpose_kronecker_quadratic, thm:lieb_convexity_posDef}
-    Apply the convex Ando--Lieb inequality with the second input transposed.
-    The vectorization identity tests the resulting operator inequality on
-    every vector. Transpose preserves positive definiteness, so all inverse
-    powers are defined on the required domain.
+    For a vector $v$ choose $K$ with $v=v_K$. By
+    Lemma~\ref{lem:vec_transpose_kronecker_quadratic},
+    $\langle v,(A^x\otimes B^y)v\rangle=\tr(K^\dagger A^xK(B^T)^y)$, which is
+    jointly convex in $(A,B)$ by Theorem~\ref{thm:lieb_convexity_posDef} applied
+    to $(A,B^T)$. Since $v$ is arbitrary, the operator inequality follows.
 \end{proof}
 
 \section{General operator perspectives and multi-factor tensor powers}
@@ -134,7 +135,8 @@
     \leanok
     For $f\colon\R\to\R$ and matrix-valued maps $g\colon E_2\to\MN n$,
     $h\colon E_1\to\MN n$, define the \emph{operator perspective}
-    $F\colon E_1\times E_2\to\MN n$ by
+    $F(L,R)\in\MN n$, for $(L,R)\in E_1\times E_2$ with $g(R)>0$ and $h(L)$
+    Hermitian, by
     \begin{align}
         F(L,R)
           &= g(R)^{1/2}\,f\!\left(g(R)^{-1/2}h(L)g(R)^{-1/2}\right)g(R)^{1/2}.
@@ -237,6 +239,9 @@
     $x\log x$, pass to the limit $p\to 1^+$ in the difference quotient
     $(p-1)^{-1}(X^p-X)$.
 \end{proof}
+
+Powers of positive semidefinite matrices are defined by functional calculus with
+$0^0=1$, so $A^0=\Id$ also for singular $A$.
 
 \begin{corollary}[Operator-perspective power and sum corollaries]
     \label{cor:wolf_cor_5_4_general}
