@@ -1,0 +1,249 @@
+\chapter{Nullspaces without weakly entangled states}
+\label{ch:entangled_nullspaces}
+
+Karle, Serbyn and Michailidis~\cite{Karle2021Nullspaces} conjecture ``that all local Hamiltonians
+with an exponentially degenerate nullspace feature a zero mode with area-law scaling of
+entanglement entropy''. This chapter gives two counterexamples in which every zero mode of a chain
+of $2n$ sites has half-chain entropy at least $n\log2$. The second one has the two symmetries from
+which the nullspace arises in~\cite{Karle2021Nullspaces}: it commutes with the reversal of the
+chain and anticommutes with a product of one-site operators. The same paper also states the
+conjecture for \emph{generic} local Hamiltonians. The Hamiltonians below are special, and that form
+remains open.
+
+Both examples start from the area-weighted Motzkin chain of Zhang, Ahmadain and
+Klich~\cite{ZhangAhmadainKlich2017}, a deformation of the chains of Bravyi, Caha, Movassagh, Nagaj
+and Shor~\cite{BravyiCahaMovassaghNagajShor2012} and of Movassagh and
+Shor~\cite{MovassaghShor2016}.
+
+\section{Area-weighted Motzkin words}
+\label{sec:entangled_nullspaces_words}
+
+\begin{definition}[Amplitudes of Motzkin words]
+    \label{def:motzkin_amplitude}
+    \lean{Motzkin.Letter, Motzkin.step, Motzkin.amp, Motzkin.IsZeroMode}
+    \leanok
+    The letters are $0$, the opening brackets $(_c$ and the closing brackets $)_c$, with a colour
+    $c\in\{1,2\}$. A word is read from left to right with a stack of open brackets; a closing
+    bracket removes the innermost open bracket, which must have the same colour. For a word
+    $w=w_1\cdots w_N$ that starts and ends with the empty stack, let
+    $a(w)=2^{h_0+h_1+\dots+h_{N-1}}$, where $h_i$ is the height of the stack after $i$ letters.
+    For all other words $a(w)=0$.
+
+    A function $g$ of the words of length $N$ satisfies the local relations when, for all words
+    $u,v$ of suitable lengths and all colours $c\ne d$,
+    \begin{align*}
+        g(u\,(_c0\,v)&=2g(u\,0(_c\,v), & g(u\,0)_c\,v)&=2g(u\,)_c0\,v),\\
+        g(u\,(_c)_c\,v)&=2g(u\,00\,v), & g(u\,(_c)_d\,v)&=0,
+    \end{align*}
+    and $g$ vanishes on words that start with a closing or end with an opening bracket.
+\end{definition}
+
+\begin{lemma}[Uniqueness of the amplitudes]
+    \label{lem:motzkin_unique}
+    \lean{Motzkin.isZeroMode_amp, Motzkin.amp_replicate_flat, Motzkin.IsZeroMode.eq_amp}
+    \leanok
+    \uses{def:motzkin_amplitude}
+    The function $a$ satisfies the local relations and $a(0\cdots0)=1$. Every solution is
+    $g=g(0\cdots0)\,a$.
+\end{lemma}
+\begin{proof}\leanok
+    A direct computation gives the first statement. By linearity it is enough that a solution with
+    $g(0\cdots0)=0$ vanishes. The relations show that two words related by a move vanish together.
+    Consider words $(_{c_1}\cdots(_{c_m}0^k\,r$ and argue by induction on the length of $r$.
+    A first letter $0$ of $r$ joins the zeros, and an opening bracket slides to the left over the
+    zeros. A closing bracket slides to the left until it meets $(_{c_m}$; the pair is replaced
+    by $00$ if the colours agree, and $g=0$ if they differ or if $m=0$. If $r$ is empty and
+    $m>0$, the last bracket slides to the right end, where $g=0$.
+\end{proof}
+
+\begin{lemma}[Every stack has a small weight]
+    \label{lem:motzkin_block_weight}
+    \lean{Motzkin.mass, Motzkin.sum_amp_sq, Motzkin.leftMass_eq, Motzkin.blockMass_eq,
+        Motzkin.mass_sq_div_mono, Motzkin.two_pow_mul_blockMass_le}
+    \leanok
+    \uses{def:motzkin_amplitude}
+    For a stack $s$, let $P(s)$ be the sum of $a(w)^2$ over the words $w$ of length $2n$ whose stack
+    after $n$ letters is $s$. Then $2^nP(s)\le\sum_wa(w)^2$.
+\end{lemma}
+\begin{proof}\leanok
+    Define $V_0(m)=\delta_{m,0}$ and
+    $V_{k+1}(m)=4^m\bigl(V_k(m)+2V_k(m+1)+V_k(m-1)\bigr)$, with $V_k(-1)=0$. Reading a letter at the
+    end of the first half, or at the beginning of the second half, gives this recursion for the
+    weights of the two halves, and $P(s)=4^{-m}V_n(m)^2$ for a stack of height $m$. Thus $P(s)$
+    depends only on $m$. By induction on $k$, $V_k(m)=0$ for $m>k$ and $2V_k(m)\le V_k(m+1)$ for
+    $m<k$: if the claim holds for $k$, then $V_{k+1}(m+1)\ge4^{m+1}(V_k(m+1)+V_k(m))$, while
+    $2V_{k+1}(m)\le2\cdot4^m(2V_k(m)+2V_k(m+1))$. Hence $4^{-m}V_n(m)^2$ is largest at
+    $m=n$. There are $2^n$ stacks of height $n$, all with this weight, and their weights add up to
+    at most $\sum_wa(w)^2$.
+\end{proof}
+
+\section{Entropy of a blocked cut}
+\label{sec:entangled_nullspaces_entropy}
+
+\begin{lemma}[Entropy from the weights of the blocks]
+    \label{lem:blocked_cut_entropy}
+    \lean{Matrix.neg_log_le_vonNeumannEntropy, ManyBody.neg_log_le_regionEntropy_of_label}
+    \leanok
+    \uses{def:von_neumann_entropy, def:sites-regional-state}
+    Let $\Omega$ be a unit vector on a finite system of sites, $D$ a region and $\kappa$ a function
+    of the configurations of $D$. Suppose that two configurations $\sigma,\tau$ with
+    $\Omega_\sigma\ne0\ne\Omega_\tau$ that agree outside $D$ satisfy
+    $\kappa(\sigma|_D)=\kappa(\tau|_D)$, and that
+    $\sum_{\kappa(\sigma|_D)=s}\lvert\Omega_\sigma\rvert^2\le\varepsilon$ for every $s$. Then the
+    entropy of $\Omega$ on $D$ is at least $-\log\varepsilon$.
+\end{lemma}
+\begin{proof}\leanok
+    The state on $D$ is block diagonal with respect to $\kappa$, and the trace of the block of $s$
+    is the sum in the hypothesis. Every eigenvalue is at most the trace of a block, hence at most
+    $\varepsilon$, and $-\sum_i\lambda_i\log\lambda_i\ge-\sum_i\lambda_i\log\varepsilon$.
+\end{proof}
+
+\begin{theorem}[Extensive entropy with spectators]
+    \label{thm:motzkin_spectator_entropy}
+    \lean{Motzkin.mul_log_two_le_regionEntropy}
+    \leanok
+    \uses{def:motzkin_amplitude, def:sites-regional-state}
+    Let each of $2n$ sites have the basis of pairs of a letter and an element of a finite set $E$.
+    If a unit vector has the coefficients $\Psi(w,e)=a(w)\varphi(e)$ for some function $\varphi$ on
+    $E^{2n}$, then its half-chain entropy is at least $n\log2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:motzkin_block_weight, lem:blocked_cut_entropy}
+    Let $\kappa$ be the stack after the first $n$ letters. If $a(w)\neq0$, the second half of $w$
+    determines it. The weight of a stack $s$ is
+    $P(s)\lVert\varphi\rVert^2\le2^{-n}\sum_wa(w)^2\lVert\varphi\rVert^2=2^{-n}$.
+\end{proof}
+
+\section{The first counterexample}
+\label{sec:entangled_nullspaces_first}
+
+\begin{theorem}[The kernel of the Motzkin chain]
+    \label{thm:motzkin_kernel}
+    \lean{Motzkin.bondMatrix, Motzkin.wordTerm, Motzkin.posSemidef_wordTerm,
+        Motzkin.wordHamiltonian_mulVec_eq_zero_iff}
+    \leanok
+    \uses{def:motzkin_amplitude}
+    Let $h_j$ be the sum of the operators $\ketbra{v}{v}$ on the sites $j,j+1$ over the vectors
+    $\ket{(_c0}-2\ket{0(_c}$, $\ket{0)_c}-2\ket{)_c0}$, $\ket{(_c)_c}-2\ket{00}$ and
+    $\ket{(_c)_d}$, $c\ne d$, plus the projection onto a closing bracket at the first site on the
+    first bond and the projection onto an opening bracket at the last site on the last bond. For
+    $N\ge2$ sites, the kernel of $\sum_jh_j$ is the line spanned by $\sum_wa(w)\ket w$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:motzkin_unique}
+    All terms are positive semidefinite, so a vector in the kernel of the sum is in the kernel of
+    each term. This is the statement that its coefficients satisfy the local relations.
+\end{proof}
+
+\begin{theorem}[A nullspace without weakly entangled states]
+    \label{thm:entangled_nullspace}
+    \lean{Motzkin.freeQubitChain, Motzkin.exists_extensive_zeroModes,
+        ManyBody.AreaLawZeroModeConjecture, ManyBody.not_areaLawZeroModeConjecture}
+    \leanok
+    \uses{def:hamiltonians_gap, def:sites-regional-state}
+    There are a constant $J$ and, for every $N$, a Hamiltonian $H_N$ on an open chain of $N$ sites
+    with ten basis states each, with Hermitian nearest-neighbour terms of norm at most $J$, such
+    that $\dim\ker H_N\ge2^N$ and, for $n\ge1$, every unit vector in $\ker H_{2n}$ has half-chain
+    entropy at least $n\log2$. Consequently, it is false that for all families of
+    nearest-neighbour Hamiltonians on open chains with uniformly bounded terms and nullspaces of
+    dimension at least $2^{cN}$, $c>0$, there are zero modes with bounded half-chain entropy.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:motzkin_kernel, thm:motzkin_spectator_entropy}
+    Add to each site of the Motzkin chain a qubit on which the Hamiltonian acts trivially. By
+    Theorem~\ref{thm:motzkin_kernel} the kernel consists of the vectors with coefficients
+    $a(w)\varphi(e)$, with $\varphi$ an arbitrary function on $\{0,1\}^N$. Apply
+    Theorem~\ref{thm:motzkin_spectator_entropy}.
+\end{proof}
+
+\section{Inversion and chiral symmetry}
+\label{sec:entangled_nullspaces_symmetric}
+
+\begin{definition}[The signed Motzkin chain]
+    \label{def:signed_motzkin_chain}
+    \lean{Motzkin.coup, Motzkin.commonSign, Motzkin.coupling, Motzkin.signedChain}
+    \leanok
+    \uses{thm:motzkin_kernel}
+    Each of the sites $0,\dots,2n-1$ carries a letter, a sign $s=\pm1$, a bit $r$ and a free qubit.
+    For $t\in\R$ the term on the bond $\{j,j+1\}$ is
+    \begin{align*}
+        \delta_{s_j,s_{j+1}}s_jh_j+t^{\ell_j+1}k_j(s_j,r_j;s_{j+1},r_{j+1}),
+        \qquad \ell_j=\min(j,2n-2-j).
+    \end{align*}
+    Here $k_j=0$ if $(s_j,r_j)=(s_{j+1},r_{j+1})$, and $k_j=3s_j$ if only the bits differ. If the
+    signs differ, $k_j=s_j$ for $j<n-1$, $k_j=-s_j$ for $j>n-1$, and at the centre $j=n-1$ the value
+    is $s_j$ or $-s_j$ according to whether the bits agree or differ.
+\end{definition}
+
+\begin{lemma}[Symmetries of the signed chain]
+    \label{lem:signed_chain_symmetries}
+    \lean{Motzkin.signedChain_apply_flip, Motzkin.signedChain_apply_reflect,
+        Motzkin.wordTerm_reflect}
+    \leanok
+    \uses{def:signed_motzkin_chain}
+    The flip of all signs maps the Hamiltonian to its negative. The Hamiltonian is invariant under
+    the reversal of the chain combined, at each site, with the exchange of $(_c$ and $)_c$ and the
+    flip of the bit $r$ where $s=-1$.
+\end{lemma}
+\begin{proof}\leanok
+    The factors $s_j$ and $k_j$ are odd under the flip of the signs. The reflection permutes the
+    vectors $v$ of Theorem~\ref{thm:motzkin_kernel} and exchanges the boundary terms. That $k_j$ is
+    mapped to $k_{2n-2-j}$ is a finite verification.
+\end{proof}
+
+\begin{theorem}[Zero modes of the signed chain]
+    \label{thm:signed_chain_zero_modes}
+    \lean{Motzkin.tag_eq_of_coeff_eq_zero, Motzkin.exists_coupling,
+        Motzkin.exists_signedChain_zeroMode}
+    \leanok
+    \uses{def:signed_motzkin_chain}
+    For every $n\ge1$ there is $t\in(0,1/3)$ such that every zero mode of the signed chain has
+    coefficients $a(w)\varphi(e)$, where $e$ collects the signs, bits and qubits.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:motzkin_kernel}
+    The Hamiltonian conserves $e$. At fixed $e$ it is $A_e+p_e(t)$, where $A_e$ does not depend on
+    $t$ and $p_e$ is a polynomial without constant term. Suppose that $p_e=0$. The coefficient of
+    $t^{n}$ comes from the central bond only, and it vanishes only if
+    $(s_{n-1},r_{n-1})=(s_n,r_n)$. The coefficient of a lower power is the sum of the values of
+    $k$ on two bonds at equal distance from the centre. If their inner ends carry the same pair
+    $(s,r)$, this sum vanishes only if both outer ends carry the same pair as well. By
+    induction all pairs $(s_j,r_j)$ are equal. If they are not all equal, $p_e$ is therefore not
+    constant, and $-p_e(t)$ is an eigenvalue of $A_e$ for finitely many $t$ only. Choose $t$
+    outside these finite sets for all $e$. Then a zero mode vanishes at every $e$ whose pairs are
+    not all equal. At the other $e$, the Hamiltonian is $\pm\sum_jh_j$, and
+    Theorem~\ref{thm:motzkin_kernel} applies.
+\end{proof}
+
+\begin{theorem}[A counterexample with inversion and chiral symmetry]
+    \label{thm:symmetric_entangled_nullspace}
+    \lean{Motzkin.symmetricChain, Motzkin.exists_symmetricChain,
+        ManyBody.SymmetricAreaLawZeroModeConjecture,
+        ManyBody.not_symmetricAreaLawZeroModeConjecture}
+    \leanok
+    \uses{def:hamiltonians_gap, def:sites-regional-state}
+    There are a constant $J$ and, for every $n$, a Hamiltonian $H$ on a chain of $2n$ sites with
+    $40$ basis states each, with Hermitian nearest-neighbour terms of norm at most $J$, with the
+    following properties. It commutes with the reversal $v\mapsto2n-1-v$ of the sites. It
+    anticommutes with a product of involutive permutations of the bases of the sites. Its nullspace
+    has dimension at least $2^{2n}$, and for $n\ge1$ every normalized zero mode has half-chain
+    entropy at least $n\log2$. Consequently, the statement refuted in
+    Theorem~\ref{thm:entangled_nullspace} is also false for Hamiltonians with these two
+    symmetries.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:signed_chain_symmetries, thm:signed_chain_zero_modes, thm:motzkin_spectator_entropy}
+    Take the signed chain with $t$ from Theorem~\ref{thm:signed_chain_zero_modes}, and relabel the
+    basis of each site of the right half by the one-site part of the reflection in
+    Lemma~\ref{lem:signed_chain_symmetries}. The reflection then becomes the reversal of the
+    sites, and the flip of the signs remains a product of one-site permutations. Relabelling
+    changes neither norms, nor the dimension of the kernel, nor entropies. The functions
+    $a(w)\varphi(e)$ with $\varphi$ supported where all signs are $+1$ and all bits are $0$ give
+    the lower bound for the dimension, and Theorem~\ref{thm:motzkin_spectator_entropy} gives the entropy.
+\end{proof}
+
+The one-site permutations of the chiral symmetry are equal within each half of the chain, but not
+across the centre. For a chiral operator $\Pi$ that is the same at every site, the trace of
+$\Pi$ times the reversal is nonzero, and this forces zero modes~\cite{Karle2021Nullspaces}. In the
+example this trace is zero, and the dimension of the nullspace comes from the free qubits.
+Whether the conjecture holds for uniform chiral operators is not settled here.
