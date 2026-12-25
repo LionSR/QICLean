@@ -51,10 +51,12 @@ side length need not be even. The operators $T_\pm$ of hypothesis (ii) are assum
     \|e^{2\pi i(Q+T_-)}-1\| & \le f(L), & \|T_-\| & \le C|\Lambda| ,
     \label{eq:bbdf_choice}
 \end{align}
-as in the source. The first condition in (\ref{eq:bbdf_choice}) can always be achieved for spin
-systems by moving a constant in $[0,1]$ from $T_-$ to $T_+$, by
-\leanid{ManyBody.exists_real_norm_hermitianUnitaryPath_sub_one_le}; this uses the expectation onto
-a region and is proved for spin systems only.
+as in the source. The first condition in (\ref{eq:bbdf_choice}) can always be achieved, by
+moving a constant in $[0,1]$ from $T_-$ to $T_+$
+(\leanid{ManyBody.exists_real_norm_hermitianUnitaryPath_sub_one_le} in
+\doclink{QICLean/ManyBody/ChargeTransport/Index}). This uses expectations onto the regions and is
+proved for every net which has them, in particular for spin systems and for lattice fermions, and
+for charges of finite range.
 
 \section{What remains}
 The restriction to spin systems is removed for Theorem \texttt{thm:main}. The theorems built on
@@ -76,8 +78,11 @@ the regions with the error bound described below (\leanid{ManyBody.IsLocalExpect
 partial traces, and for lattice fermions they are constructed as described below
 (\leanid{ManyBody.isLocalExpectation_fermionExpectation} in
 \doclink{QICLean/ManyBody/Sites/FermionExpectation}). So these locality estimates hold for lattice
-fermions with even interactions of bounded range. The index theorems built on them are not yet
-restated for a net.
+fermions with even interactions of bounded range. The local fluctuation operators $K_\pm$ of the
+charge, with their distance from the generator $D(H,-i[H,Q_\Gamma])$ and the bound on the variance of
+$Q_\Gamma-K_--K_+$ in a unique gapped ground state (Proposition \texttt{prop:Ks}), are constructed for
+the same nets, in \doclink{QICLean/ManyBody/ChargeTransport/Fluctuations}. The index theorems for
+Hamiltonians are not yet restated for a net.
 
 For spin systems, the index theorem \texttt{thm:Index}, Corollary \texttt{cor: top order}, the
 additivity of the index and the fractional Lieb--Schultz--Mattis theorem (Corollary

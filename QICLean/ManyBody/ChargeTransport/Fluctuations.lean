@@ -11,7 +11,7 @@ public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
 public import QICLean.ManyBody.Sites.GraphBall
-public import QICLean.ManyBody.Sites.RegionExpectation
+public import QICLean.ManyBody.Sites.LocalExpectation
 import QICLean.ManyBody.Dynamics.CommutatorRecursion
 import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
@@ -97,25 +97,26 @@ theorem exists_apply_sub_spectralFlowGenerator_eq_smul (hp : 1 ≤ p) (hδ : 0 <
 
 end Matrices
 
-variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
-  [∀ v, DecidableEq (X v)] {ι : Type*} {T : ι → Finset V}
+variable {V n : Type*} [Fintype V] [DecidableEq V] [Fintype n] [DecidableEq n]
+  {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
+  {𝓡 𝓕 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)} {ι : Type*} {T : ι → Finset V}
 
 /-- **The charge current** `-i [Φ_i, Q_Γ]` of the term `Φ_i` of an interaction out of the region
 `Γ`, where `Q` assigns to each region its charge: `regionCharge q` for on-site charges `q` and
 `totalCharge q` for local charges `q_Z`. Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351,
 Section `sec: case of gapped`, where `J_±` are the sums of these operators over the terms at the two
 boundaries of `Γ`; arXiv:2001.06458, eq. `QbarP`, for the charges of Section `sec:charge`. -/
-noncomputable def chargeCurrent (Φ : Interaction X T)
-    (Q : Finset V → Matrix (Config X) (Config X) ℂ) (Γ : Finset V) (i : ι) :
-    Matrix (Config X) (Config X) ℂ :=
+noncomputable def chargeCurrent (Φ : LocalInteraction 𝓡 T)
+    (Q : Finset V → Matrix n n ℂ) (Γ : Finset V) (i : ι) : Matrix n n ℂ :=
   -Complex.I • (Φ.term i * Q Γ - Q Γ * Φ.term i)
 
 section Current
 
-variable {Φ : Interaction X T} {Q : Finset V → Matrix (Config X) (Config X) ℂ}
-  {q : V → Matrix (Config X) (Config X) ℂ} {Γ : Finset V}
+variable {Φ : Interaction X T} {q : V → Matrix (Config X) (Config X) ℂ} {Γ : Finset V}
 
-theorem isHermitian_chargeCurrent (hΦ : ∀ i, (Φ.term i).IsHermitian) (hQ : (Q Γ).IsHermitian)
+omit [Fintype V] [DecidableEq V] in
+theorem isHermitian_chargeCurrent {Φ : LocalInteraction 𝓡 T} {Q : Finset V → Matrix n n ℂ}
+    (hΦ : ∀ i, (Φ.term i).IsHermitian) (hQ : (Q Γ).IsHermitian)
     (i : ι) : (chargeCurrent Φ Q Γ i).IsHermitian := by
   rw [chargeCurrent, IsHermitian, conjTranspose_smul, conjTranspose_sub, conjTranspose_mul,
     conjTranspose_mul, (hΦ i).eq, hQ.eq, star_neg, Complex.star_def, Complex.conj_I, neg_neg,
@@ -175,35 +176,36 @@ section RangeCurrent
 
 /-! ### The current of a local charge of finite range -/
 
-variable {Φ : Interaction X T} {q : Finset V → Matrix (Config X) (Config X) ℂ} {Γ : Finset V}
+variable [IsLocalNet 𝓡] {Φ : LocalInteraction 𝓡 T} {q : Finset V → Matrix n n ℂ} {Γ : Finset V}
   {G : SimpleGraph V} {Rq : ℕ}
 
+omit [Fintype V] in
 /-- Only the charges `q_Z` meeting the support of a term contribute to its current. -/
-theorem chargeCurrent_totalCharge_eq_sum (hq : IsLocalCharge (supportedOperators X) q)
+theorem chargeCurrent_totalCharge_eq_sum (hq : IsLocalCharge 𝓡 q)
     (Γ : Finset V) (i : ι) : chargeCurrent Φ (totalCharge q) Γ i =
       -Complex.I • ∑ Z ∈ Γ.powerset with ¬Disjoint (T i) Z, (Φ.term i * q Z - q Z * Φ.term i) := by
   rw [chargeCurrent, totalCharge, Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib,
     Finset.sum_filter_of_ne (p := fun Z ↦ ¬Disjoint (T i) Z) fun Z _ h hZ ↦ h ?_]
-  rw [(commute_of_mem_supportedOperators_of_disjoint (Φ.mem i) (hq.mem Z) hZ).eq, sub_self]
+  rw [(IsLocalNet.commute_of_disjoint hZ (Φ.mem i) (hq.mem Z)).eq, sub_self]
 
 /-- **The current of a charge of range `R`** is supported on the `R`-neighbourhood of the support
 of the term. -/
-theorem chargeCurrent_totalCharge_mem (hq : IsLocalCharge (supportedOperators X) q)
+theorem chargeCurrent_totalCharge_mem (hq : IsLocalCharge 𝓡 q)
     (hqR : HasChargeRange G q Rq) (Γ : Finset V) (i : ι) :
-    chargeCurrent Φ (totalCharge q) Γ i ∈ supportedOperators X (graphNeighborhood G (T i) Rq) := by
+    chargeCurrent Φ (totalCharge q) Γ i ∈ 𝓡 (graphNeighborhood G (T i) Rq) := by
   rw [chargeCurrent_totalCharge_eq_sum hq]
   refine SMulMemClass.smul_mem _ (sum_mem fun Z hZ ↦ ?_)
   by_cases h0 : q Z = 0
   · rw [h0, Matrix.mul_zero, Matrix.zero_mul, sub_zero]
     exact zero_mem _
-  have hS := supportedOperators_mono (hqR.subset_graphNeighborhood h0
+  have hS := IsLocalNet.mono (region := 𝓡) (hqR.subset_graphNeighborhood h0
     fun h ↦ (Finset.mem_filter.mp hZ).2 h.symm) (hq.mem Z)
-  have hT := supportedOperators_mono (subset_graphNeighborhood (G := G) (l := Rq)) (Φ.mem i)
+  have hT := IsLocalNet.mono (region := 𝓡) (subset_graphNeighborhood (G := G) (l := Rq)) (Φ.mem i)
   exact sub_mem (mul_mem hT hS) (mul_mem hS hT)
 
 /-- The current of a charge of range `R`, with terms of norm at most `m`, has norm at most
 `2^{N + 1} m ‖Φ_i‖`, where `N` is the number of sites of the `R`-neighbourhood of the term. -/
-theorem norm_chargeCurrent_totalCharge_le (hq : IsLocalCharge (supportedOperators X) q)
+theorem norm_chargeCurrent_totalCharge_le (hq : IsLocalCharge 𝓡 q)
     (hqR : HasChargeRange G q Rq) {m : ℝ} (hm : ∀ Z, ‖q Z‖ ≤ m) (Γ : Finset V) (i : ι) :
     ‖chargeCurrent Φ (totalCharge q) Γ i‖ ≤
       2 * 2 ^ (graphNeighborhood G (T i) Rq).card * m * ‖Φ.term i‖ := by
@@ -225,15 +227,16 @@ theorem norm_chargeCurrent_totalCharge_le (hq : IsLocalCharge (supportedOperator
     _ ≤ ∑ _Z ∈ N.powerset, 2 * m * ‖Φ.term i‖ := Finset.sum_le_sum fun Z _ ↦ hf Z
     _ = _ := by rw [Finset.sum_const, Finset.card_powerset, nsmul_eq_mul]; push_cast; ring
 
+omit [Fintype V] [DecidableEq V] in
 /-- The current of a term outside the region vanishes. -/
-theorem chargeCurrent_totalCharge_eq_zero_of_disjoint (hq : IsLocalCharge (supportedOperators X) q)
+theorem chargeCurrent_totalCharge_eq_zero_of_disjoint (hq : IsLocalCharge 𝓡 q)
     {i : ι} (hT : Disjoint (T i) Γ) : chargeCurrent Φ (totalCharge q) Γ i = 0 := by
-  rw [chargeCurrent, (commute_of_mem_supportedOperators_of_disjoint (Φ.mem i)
-    (hq.totalCharge_mem (isLocalNet_supportedOperators X) Γ) hT).eq, sub_self, smul_zero]
+  rw [chargeCurrent, (IsLocalNet.commute_of_disjoint hT (Φ.mem i)
+    (hq.totalCharge_mem inferInstance Γ)).eq, sub_self, smul_zero]
 
 /-- The current of a term conserving the total charge vanishes when the `R`-neighbourhood of the
 term lies inside the region. -/
-theorem chargeCurrent_totalCharge_eq_zero_of_subset (hq : IsLocalCharge (supportedOperators X) q)
+theorem chargeCurrent_totalCharge_eq_zero_of_subset (hq : IsLocalCharge 𝓡 q)
     (hqR : HasChargeRange G q Rq) {i : ι}
     (hcons : Commute (Φ.term i) (totalCharge q Finset.univ))
     (hT : graphNeighborhood G (T i) Rq ⊆ Γ) : chargeCurrent Φ (totalCharge q) Γ i = 0 := by
@@ -245,7 +248,7 @@ theorem chargeCurrent_totalCharge_eq_zero_of_subset (hq : IsLocalCharge (support
       by_cases h0 : q Z = 0
       · rw [h0]
         exact Commute.zero_right _
-      refine commute_of_mem_supportedOperators_of_disjoint (Φ.mem i) (hq.mem Z) ?_
+      refine IsLocalNet.commute_of_disjoint ?_ (Φ.mem i) (hq.mem Z)
       by_contra hd
       exact (Finset.mem_sdiff.mp hZ).2 (Finset.mem_powerset.mpr
         ((hqR.subset_graphNeighborhood h0 fun h ↦ hd h.symm).trans hT))
@@ -261,8 +264,9 @@ section Sum
 
 variable [Fintype ι]
 
+omit [Fintype V] [DecidableEq V] in
 /-- The sum of the currents is `-i [H, Q_Γ]`. -/
-theorem sum_chargeCurrent (Φ : Interaction X T) (Q : Finset V → Matrix (Config X) (Config X) ℂ)
+theorem sum_chargeCurrent (Φ : LocalInteraction 𝓡 T) (Q : Finset V → Matrix n n ℂ)
     (Γ : Finset V) : ∑ i, chargeCurrent Φ Q Γ i =
       -Complex.I • (Φ.hamiltonian * Q Γ - Q Γ * Φ.hamiltonian) := by
   simp only [chargeCurrent, LocalInteraction.hamiltonian, Finset.sum_mul, Finset.mul_sum,
@@ -277,34 +281,40 @@ variable [Fintype ι]
 generator of the spectral flow with exponent `1` and gap `δ`. For the terms crossing one boundary of
 `Γ` it is the operator `K_±` of Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, eq. `Ks`, with
 the cutoff that makes it strictly local. -/
-noncomputable def localFluctuation (G : SimpleGraph V) (Φ : Interaction X T)
-    (Q : Finset V → Matrix (Config X) (Config X) ℂ) (Γ : Finset V) (δ : ℝ) (l : ℕ) (I : Finset ι) :
-    Matrix (Config X) (Config X) ℂ :=
-  ∑ i ∈ I, regionExpectation (graphNeighborhood G (T i) l)
+noncomputable def localFluctuation {E : Finset V → Matrix n n ℂ → Matrix n n ℂ}
+    [IsLocalExpectation 𝓡 𝓕 E] (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T)
+    (Q : Finset V → Matrix n n ℂ) (Γ : Finset V) (δ : ℝ) (l : ℕ) (I : Finset ι) : Matrix n n ℂ :=
+  ∑ i ∈ I, E (graphNeighborhood G (T i) l)
     (spectralFlowGenerator 1 δ Φ.hamiltonian (chargeCurrent Φ Q Γ i))
 
 section LocalFluctuation
 
-variable {G : SimpleGraph V} {Φ : Interaction X T} {Q : Finset V → Matrix (Config X) (Config X) ℂ}
+variable {E : Finset V → Matrix n n ℂ → Matrix n n ℂ} [IsLocalExpectation 𝓡 𝓕 E]
+  {G : SimpleGraph V} {Φ : LocalInteraction 𝓡 T} {Q : Finset V → Matrix n n ℂ}
   {Γ : Finset V} {δ : ℝ} {l : ℕ} {I : Finset ι}
 
 theorem isHermitian_localFluctuation (hΦ : ∀ i, (Φ.term i).IsHermitian) (hQ : (Q Γ).IsHermitian) :
     (localFluctuation G Φ Q Γ δ l I).IsHermitian :=
-  isSelfAdjoint_sum _ fun i _ ↦ isHermitian_regionExpectation
+  isSelfAdjoint_sum _ fun i _ ↦ IsLocalExpectation.isHermitian (𝓡 := 𝓡) _
     (isHermitian_spectralFlowGenerator 1 δ (Φ.isHermitian_hamiltonian hΦ)
       (isHermitian_chargeCurrent hΦ hQ i))
 
-/-- The local fluctuation operator of terms supported on `B` is supported near `B`. -/
-theorem localFluctuation_mem {B : Finset V} (hI : ∀ i ∈ I, T i ⊆ B) :
-    localFluctuation G Φ Q Γ δ l I ∈ supportedOperators X (graphNeighborhood G B l) :=
-  sum_mem fun i hi ↦ supportedOperators_mono
+/-- The local fluctuation operator of terms localized in `B` is localized near `B`, when the charge
+is an observable. For a system of sites every operator is. -/
+theorem localFluctuation_mem [IsLocalNet 𝓡] {B : Finset V} (hI : ∀ i ∈ I, T i ⊆ B)
+    (hQ : Q Γ ∈ 𝓡 Finset.univ := by simp) :
+    localFluctuation G Φ Q Γ δ l I ∈ 𝓡 (graphNeighborhood G B l) := by
+  have hu {D : Finset V} : 𝓡 D ≤ 𝓡 Finset.univ := IsLocalNet.mono (Finset.subset_univ D)
+  refine sum_mem fun i hi ↦ IsLocalNet.mono (region := 𝓡)
     (Finset.biUnion_subset_biUnion_of_subset_left _ (hI i hi))
-    (regionExpectation_mem_supportedOperators _ _)
+    (IsLocalExpectation.mem _ _ (spectralFlowGenerator_mem _ _ _
+      (Φ.hamiltonian_mem inferInstance fun _ ↦ Finset.subset_univ _) ?_))
+  exact SMulMemClass.smul_mem _ (sub_mem (mul_mem (hu (Φ.mem i)) hQ) (mul_mem hQ (hu (Φ.mem i))))
 
 end LocalFluctuation
 
 /-- The norms of the terms of a uniformly local interaction sum to at most `b₀ |V|`. -/
-theorem IsUniformlyLocal.sum_norm_term_le {G : SimpleGraph V} {Φ : Interaction X T} {R vR : ℕ}
+theorem IsUniformlyLocal.sum_norm_term_le {G : SimpleGraph V} {Φ : LocalInteraction 𝓡 T} {R vR : ℕ}
     {b₀ Kg : ℝ} {kg : ℕ} (hΦ : IsUniformlyLocal G Φ R vR b₀ Kg kg) :
     ∑ i, ‖Φ.term i‖ ≤ b₀ * Fintype.card V := by
   calc ∑ i, ‖Φ.term i‖ ≤ ∑ i, ∑ x ∈ T i, ‖Φ.term i‖ := by
@@ -322,7 +332,7 @@ theorem IsUniformlyLocal.sum_norm_term_le {G : SimpleGraph V} {Φ : Interaction 
 
 /-- The `r`-neighbourhood of a set of at most `v_R` sites, in a graph whose spheres grow
 polynomially, has at most `v_R ⌈|K_g| (r + 1)^{k_g + 1}⌉` sites. -/
-theorem IsUniformlyLocal.card_graphNeighborhood_le {G : SimpleGraph V} {Φ : Interaction X T}
+theorem IsUniformlyLocal.card_graphNeighborhood_le {G : SimpleGraph V} {Φ : LocalInteraction 𝓡 T}
     {R vR : ℕ} {b₀ Kg : ℝ} {kg : ℕ} (hΦ : IsUniformlyLocal G Φ R vR b₀ Kg kg) {S : Finset V}
     (hS : S.card ≤ vR) (r : ℕ) :
     (graphNeighborhood G S r).card ≤ vR * ⌈|Kg| * ((r : ℝ) + 1) ^ (kg + 1)⌉₊ :=
@@ -330,7 +340,7 @@ theorem IsUniformlyLocal.card_graphNeighborhood_le {G : SimpleGraph V} {Φ : Int
     exact_mod_cast (card_graphBall_le_of_card_sphere_le hΦ.card_sphere_le x r).trans
       (Nat.le_ceil _)).trans (Nat.mul_le_mul_right _ hS)
 
-universe uV uX uk
+universe uV uX un uk
 
 /-- **Locality of the generator near a small set.** For an interaction of bounded range, the
 generator `D(H, A)` of an operator `A` supported on the `R_q`-neighbourhood of a set `S` of at most
@@ -339,24 +349,29 @@ generator `D(H, A)` of an operator `A` supported on the `R_q`-neighbourhood of a
 Nachtergaele and Sims, arXiv:1102.0842, Section `sec:lemma`, applied to the `R_q`-neighbourhood. -/
 theorem exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le_of_subset {δ : ℝ} (hδ : 0 < δ)
     (R vR : ℕ) (b₀ Kg : ℝ) (kg Rq : ℕ) :
-    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX}
-      [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
-      (G : SimpleGraph V) (Φ : Interaction X T), IsUniformlyLocal G Φ R vR b₀ Kg kg →
+    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {n : Type un}
+      [Fintype n] [DecidableEq n] {𝓡 𝓕 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)}
+      [IsObservableNet 𝓡 𝓕] {E : Finset V → Matrix n n ℂ → Matrix n n ℂ}
+      [IsLocalExpectation 𝓡 𝓕 E] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
+      (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T), IsUniformlyLocal G Φ R vR b₀ Kg kg →
       (∀ i, (Φ.term i).IsHermitian) → ∀ S : Finset V, S.card ≤ vR →
-      ∀ A ∈ supportedOperators X (graphNeighborhood G S Rq), ∀ l : ℕ,
-        ‖spectralFlowGenerator 1 δ Φ.hamiltonian A - regionExpectation (graphNeighborhood G S l)
+      ∀ A ∈ 𝓡 (graphNeighborhood G S Rq), ∀ l : ℕ,
+        ‖spectralFlowGenerator 1 δ Φ.hamiltonian A - E (graphNeighborhood G S l)
             (spectralFlowGenerator 1 δ Φ.hamiltonian A)‖ ≤
           ‖A‖ * (C * Real.exp (-(c * √l))) := by
   set vS := vR * ⌈|Kg| * ((Rq : ℝ) + 1) ^ (kg + 1)⌉₊
   obtain ⟨C₀, c, hC₀, hc, hloc⟩ := exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le.{uV,
-    max uV uX, uk} le_rfl hδ R (max vR vS) b₀ Kg kg
+    un, uk} le_rfl hδ R (max vR vS) b₀ Kg kg
   set W : ℝ := ∫ t, |spectralFlowKernel 1 δ t|
   have hW0 : 0 ≤ W := MeasureTheory.integral_nonneg fun t ↦ abs_nonneg _
   refine ⟨2 * (W + C₀) * Real.exp (c * √Rq), c, by positivity, hc, ?_⟩
-  intro V _ _ X _ _ ι _ T G Φ hΦ hHerm S hS A hA l
+  intro V _ _ n _ _ 𝓡 𝓕 _ E _ ι _ T G Φ hΦ hHerm S hS A hA l
   have hΦ' : IsUniformlyLocal G Φ R (max vR vS) b₀ Kg kg :=
     { hΦ with card_le := fun i ↦ (hΦ.card_le i).trans (le_max_left _ _) }
   set B := spectralFlowGenerator 1 δ Φ.hamiltonian A
+  have hBu : B ∈ 𝓡 Finset.univ := spectralFlowGenerator_mem _ _ _
+    (Φ.hamiltonian_mem inferInstance fun _ ↦ Finset.subset_univ _)
+    (IsLocalNet.mono (region := 𝓡) (Finset.subset_univ _) hA)
   have hB : ‖B‖ ≤ W * ‖A‖ :=
     norm_spectralFlowGenerator_le le_rfl hδ (Φ.isHermitian_hamiltonian hHerm) A
   have hA0 := norm_nonneg A
@@ -365,8 +380,8 @@ theorem exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le_of_subset {δ
     have := mul_le_mul_of_nonneg_left h hc.le
     exact Real.one_le_exp (by linarith)
   rcases lt_or_ge l Rq with hl | hl
-  · have hE := norm_regionExpectation_le (X := X) (D := graphNeighborhood G S l) B
-    have h1 : ‖B - regionExpectation (graphNeighborhood G S l) B‖ ≤ 2 * (W * ‖A‖) :=
+  · have hE := IsLocalExpectation.norm_le (region := 𝓡) (graphNeighborhood G S l) B
+    have h1 : ‖B - E (graphNeighborhood G S l) B‖ ≤ 2 * (W * ‖A‖) :=
       (norm_sub_le _ _).trans (by linarith)
     have h2 := hexp (Real.sqrt_le_sqrt (Nat.cast_le.mpr hl.le))
     calc _ ≤ 2 * (W * ‖A‖) := h1
@@ -381,13 +396,13 @@ theorem exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le_of_subset {δ
     (hΦ.card_graphNeighborhood_le hS Rq).trans (le_max_right _ _)
   have h := hloc G Φ hΦ' hHerm _ hcard A hA k
   rw [show ((1 : ℕ) : ℝ) / ((1 : ℕ) + 1) = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow] at h
-  have hfix : regionExpectation (graphNeighborhood G S (Rq + k)) (regionExpectation D₀ B) =
-      regionExpectation D₀ B := regionExpectation_of_mem_supportedOperators
-    (supportedOperators_mono hsub (regionExpectation_mem_supportedOperators _ _))
-  have heq : B - regionExpectation (graphNeighborhood G S (Rq + k)) B =
-      (B - regionExpectation D₀ B) -
-        regionExpectation (graphNeighborhood G S (Rq + k)) (B - regionExpectation D₀ B) := by
-    rw [regionExpectation_sub, hfix]
+  have hfix : E (graphNeighborhood G S (Rq + k)) (E D₀ B) =
+      E D₀ B := IsLocalExpectation.eq_self _ _
+    (IsLocalNet.mono (region := 𝓡) hsub (IsLocalExpectation.mem _ _ hBu))
+  have heq : B - E (graphNeighborhood G S (Rq + k)) B =
+      (B - E D₀ B) -
+        E (graphNeighborhood G S (Rq + k)) (B - E D₀ B) := by
+    rw [(IsLocalExpectation.isLinearMap (region := 𝓡) (E := E) _).map_sub, hfix]
     abel
   have hsq : √((Rq + k : ℕ) : ℝ) ≤ √(k : ℝ) + √(Rq : ℝ) := by
     refine Real.sqrt_le_iff.mpr ⟨by positivity, ?_⟩
@@ -400,11 +415,11 @@ theorem exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le_of_subset {δ
     rw [← Real.exp_add]
     have := mul_le_mul_of_nonneg_left hsq hc.le
     exact Real.exp_le_exp.mpr (by linarith)
-  have hE := norm_regionExpectation_le (X := X) (D := graphNeighborhood G S (Rq + k))
-    (B - regionExpectation D₀ B)
+  have hE := IsLocalExpectation.norm_le (region := 𝓡) (graphNeighborhood G S (Rq + k))
+    (B - E D₀ B)
   rw [heq]
-  calc _ ≤ ‖B - regionExpectation D₀ B‖ + ‖B - regionExpectation D₀ B‖ :=
-        (norm_sub_le (B - regionExpectation D₀ B) _).trans (by linarith)
+  calc _ ≤ ‖B - E D₀ B‖ + ‖B - E D₀ B‖ :=
+        (norm_sub_le (B - E D₀ B) _).trans (by linarith)
     _ ≤ 2 * (‖A‖ * (C₀ * Real.exp (-(c * √(k : ℝ))))) := by linarith
     _ ≤ 2 * (‖A‖ * (C₀ * (Real.exp (c * √Rq) * Real.exp (-(c * √((Rq + k : ℕ) : ℝ)))))) := by
         gcongr
@@ -426,12 +441,14 @@ arXiv:2001.06458, Section `sec:charge`; the factor `2^{|N_{R_q}(Z)|}` bounds the
 meeting a term. -/
 theorem exists_norm_spectralFlowGenerator_sub_localFluctuation_le_of_hasChargeRange {δ : ℝ}
     (hδ : 0 < δ) (R vR : ℕ) (b₀ Kg m : ℝ) (kg Rq : ℕ) :
-    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX}
-      [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] [DecidableEq ι]
-      {T : ι → Finset V} {G : SimpleGraph V} {Φ : Interaction X T}
-      {q : Finset V → Matrix (Config X) (Config X) ℂ},
+    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {n : Type un}
+      [Fintype n] [DecidableEq n] {𝓡 𝓕 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)}
+      [IsObservableNet 𝓡 𝓕] {E : Finset V → Matrix n n ℂ → Matrix n n ℂ}
+      [IsLocalExpectation 𝓡 𝓕 E] {ι : Type uk} [Fintype ι] [DecidableEq ι]
+      {T : ι → Finset V} {G : SimpleGraph V} {Φ : LocalInteraction 𝓡 T}
+      {q : Finset V → Matrix n n ℂ},
       IsUniformlyLocal G Φ R vR b₀ Kg kg → (∀ i, (Φ.term i).IsHermitian) →
-      IsLocalCharge (supportedOperators X) q → HasChargeRange G q Rq → (∀ Z, ‖q Z‖ ≤ m) →
+      IsLocalCharge 𝓡 q → HasChargeRange G q Rq → (∀ Z, ‖q Z‖ ≤ m) →
       (∀ i, Commute (Φ.term i) (totalCharge q Finset.univ)) → ∀ (Γ : Finset V) (l : ℕ),
       (∀ I : Finset ι, ‖localFluctuation G Φ (totalCharge q) Γ δ l I‖ ≤ C * Fintype.card V) ∧
       ∀ {I₁ I₂ : Finset ι}, Disjoint I₁ I₂ →
@@ -442,7 +459,7 @@ theorem exists_norm_spectralFlowGenerator_sub_localFluctuation_le_of_hasChargeRa
             localFluctuation G Φ (totalCharge q) Γ δ l I₂)‖ ≤
           C * Fintype.card V * Real.exp (-(c * √l)) := by
   obtain ⟨C₀, c, hC₀, hc, hloc⟩ :=
-    exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le_of_subset.{uV, uX, uk} hδ R vR b₀
+    exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le_of_subset.{uV, un, uk} hδ R vR b₀
       Kg kg Rq
   set W : ℝ := ∫ t, |spectralFlowKernel 1 δ t| with hW
   have hW0 : 0 ≤ W := MeasureTheory.integral_nonneg fun t ↦ abs_nonneg _
@@ -450,7 +467,7 @@ theorem exists_norm_spectralFlowGenerator_sub_localFluctuation_le_of_hasChargeRa
   set B : ℝ := 2 * 2 ^ vS * |m| * |b₀| with hB
   have hB0 : 0 ≤ B := by positivity
   refine ⟨B * W + B * C₀ + 1, c, by positivity, hc, ?_⟩
-  intro V _ _ X _ _ ι _ _ T G Φ q hΦ hHerm hq hqR hm hcons Γ l
+  intro V _ _ n _ _ 𝓡 𝓕 _ E _ ι _ _ T G Φ q hΦ hHerm hq hqR hm hcons Γ l
   have hH := Φ.isHermitian_hamiltonian hHerm
   have hcur (i : ι) : ‖chargeCurrent Φ (totalCharge q) Γ i‖ ≤ 2 * 2 ^ vS * |m| * ‖Φ.term i‖ := by
     refine (norm_chargeCurrent_totalCharge_le hq hqR (fun Z ↦ (hm Z).trans (le_abs_self m)) Γ
@@ -471,7 +488,7 @@ theorem exists_norm_spectralFlowGenerator_sub_localFluctuation_le_of_hasChargeRa
   refine ⟨fun I ↦ ?_, ?_⟩
   · calc ‖localFluctuation G Φ (totalCharge q) Γ δ l I‖ ≤
           ∑ i ∈ I, W * ‖chargeCurrent Φ (totalCharge q) Γ i‖ :=
-          norm_sum_le_of_le _ fun i _ ↦ (norm_regionExpectation_le _).trans
+          norm_sum_le_of_le _ fun i _ ↦ (IsLocalExpectation.norm_le (region := 𝓡) _ _).trans
             (norm_spectralFlowGenerator_le le_rfl hδ hH _)
       _ = W * ∑ i ∈ I, ‖chargeCurrent Φ (totalCharge q) Γ i‖ := by rw [Finset.mul_sum]
       _ ≤ W * (B * Fintype.card V) := by gcongr; exact hsum I
@@ -531,8 +548,8 @@ theorem exists_norm_spectralFlowGenerator_sub_localFluctuation_le {δ : ℝ} (h�
             localFluctuation G Φ (regionCharge q) Γ δ l I₂)‖ ≤
           C * Fintype.card V * Real.exp (-(c * √l)) := by
   obtain ⟨C, c, hC, hc, h⟩ :=
-    exists_norm_spectralFlowGenerator_sub_localFluctuation_le_of_hasChargeRange.{uV, uX, uk} hδ R
-      vR b₀ Kg |m| kg 0
+    exists_norm_spectralFlowGenerator_sub_localFluctuation_le_of_hasChargeRange.{uV, max uV uX, uk}
+      hδ R vR b₀ Kg |m| kg 0
   refine ⟨C, c, hC, hc, ?_⟩
   intro V _ _ X _ _ ι _ _ T G Φ q hΦ hHerm hq hm hcons Γ l
   have hQ : totalCharge (onSiteCharge q) = regionCharge q := funext (totalCharge_onSiteCharge q)
@@ -553,15 +570,17 @@ most `(C |V| e^{-c √l})²`. Bachmann, Bols, De Roeck and Fraas, arXiv:1810.073
 `prop:Ks`, for the charges of arXiv:2001.06458, Section `sec:charge`. -/
 theorem exists_vectorVariance_sub_localFluctuation_le_of_hasChargeRange {δ : ℝ} (hδ : 0 < δ)
     (R vR : ℕ) (b₀ Kg m : ℝ) (kg Rq : ℕ) :
-    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX}
-      [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] [DecidableEq ι]
-      {T : ι → Finset V} {G : SimpleGraph V} {Φ : Interaction X T}
-      {q : Finset V → Matrix (Config X) (Config X) ℂ},
+    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {n : Type un}
+      [Fintype n] [DecidableEq n] {𝓡 𝓕 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)}
+      [IsObservableNet 𝓡 𝓕] {E : Finset V → Matrix n n ℂ → Matrix n n ℂ}
+      [IsLocalExpectation 𝓡 𝓕 E] {ι : Type uk} [Fintype ι] [DecidableEq ι]
+      {T : ι → Finset V} {G : SimpleGraph V} {Φ : LocalInteraction 𝓡 T}
+      {q : Finset V → Matrix n n ℂ},
       IsUniformlyLocal G Φ R vR b₀ Kg kg → (∀ i, (Φ.term i).IsHermitian) →
-      IsLocalCharge (supportedOperators X) q → HasChargeRange G q Rq → (∀ Z, ‖q Z‖ ≤ m) →
+      IsLocalCharge 𝓡 q → HasChargeRange G q Rq → (∀ Z, ‖q Z‖ ≤ m) →
       (∀ i, Commute (Φ.term i) (totalCharge q Finset.univ)) → ∀ (Γ : Finset V) (l : ℕ),
       (∀ I : Finset ι, ‖localFluctuation G Φ (totalCharge q) Γ δ l I‖ ≤ C * Fintype.card V) ∧
-      ∀ {E : ℝ} {Ω : EuclideanSpace ℂ (Config X)}, ‖Ω‖ = 1 → IsGapped Φ.hamiltonian E δ →
+      ∀ {E : ℝ} {Ω : EuclideanSpace ℂ n}, ‖Ω‖ = 1 → IsGapped Φ.hamiltonian E δ →
         groundSpace Φ.hamiltonian E = Submodule.span ℂ {Ω} →
         ∀ {I₁ I₂ : Finset ι}, Disjoint I₁ I₂ →
           (∀ i, i ∉ I₁ → i ∉ I₂ → graphNeighborhood G (T i) Rq ⊆ Γ ∨ Disjoint (T i) Γ) →
@@ -569,10 +588,10 @@ theorem exists_vectorVariance_sub_localFluctuation_le_of_hasChargeRange {δ : �
               localFluctuation G Φ (totalCharge q) Γ δ l I₂) ≤
             (C * Fintype.card V * Real.exp (-(c * √l))) ^ 2 := by
   obtain ⟨C, c, hC, hc, h⟩ :=
-    exists_norm_spectralFlowGenerator_sub_localFluctuation_le_of_hasChargeRange.{uV, uX, uk} hδ R vR
+    exists_norm_spectralFlowGenerator_sub_localFluctuation_le_of_hasChargeRange.{uV, un, uk} hδ R vR
       b₀ Kg m kg Rq
   refine ⟨C, c, hC, hc, ?_⟩
-  intro V _ _ X _ _ ι _ _ T G Φ q hΦ hHerm hq hqR hm hcons Γ l
+  intro V _ _ n _ _ 𝓡 𝓕 _ E _ ι _ _ T G Φ q hΦ hHerm hq hqR hm hcons Γ l
   obtain ⟨hn, hd⟩ := h hΦ hHerm hq hqR hm hcons Γ l
   refine ⟨hn, ?_⟩
   intro E Ω hΩ hgap hline I₁ I₂ hI hcross
@@ -616,8 +635,8 @@ theorem exists_vectorVariance_sub_localFluctuation_le {δ : ℝ} (hδ : 0 < δ) 
               localFluctuation G Φ (regionCharge q) Γ δ l I₂) ≤
             (C * Fintype.card V * Real.exp (-(c * √l))) ^ 2 := by
   obtain ⟨C, c, hC, hc, h⟩ :=
-    exists_vectorVariance_sub_localFluctuation_le_of_hasChargeRange.{uV, uX, uk} hδ R vR b₀ Kg
-      |m| kg 0
+    exists_vectorVariance_sub_localFluctuation_le_of_hasChargeRange.{uV, max uV uX, uk} hδ R vR
+      b₀ Kg |m| kg 0
   refine ⟨C, c, hC, hc, ?_⟩
   intro V _ _ X _ _ ι _ _ T G Φ q hΦ hHerm hq hm hcons Γ l
   have hQ : totalCharge (onSiteCharge q) = regionCharge q := funext (totalCharge_onSiteCharge q)

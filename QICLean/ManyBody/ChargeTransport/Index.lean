@@ -7,7 +7,7 @@ module
 
 public import QICLean.Analysis.Exponential.VectorVariance
 public import QICLean.ManyBody.ChargeTransport.Charge
-public import QICLean.ManyBody.Sites.RegionExpectation
+public import QICLean.ManyBody.Sites.LocalExpectation
 import QICLean.Analysis.Exponential.CommutingTransport
 import QICLean.Analysis.Exponential.MatrixFilter
 import QICLean.Analysis.Exponential.UnitaryEvolution
@@ -156,109 +156,83 @@ theorem exists_int_norm_transportedCharge_sub_le (hq : IsOnSiteCharge q) (hS : D
 
 /-- The region expectation of an operator supported on a disjoint region is a multiple of the
 identity. -/
-theorem exists_regionExpectation_eq_smul_one [Nonempty (Config X)]
-    {A : Matrix (Config X) (Config X) ℂ} (hA : A ∈ supportedOperators X S₁)
-    (hS : Disjoint S₁ S₂) : ∃ c : ℂ, regionExpectation S₂ A = c • 1 := by
-  have hX (v : V) : Nonempty (X v) := ⟨Classical.arbitrary (Config X) v⟩
-  obtain ⟨K, hK⟩ := exists_eq_place_of_mem_supportedOperators
-    (regionExpectation_mem_supportedOperators S₂ A)
-  have hcomm (C : Matrix (RegionConfig X S₂) (RegionConfig X S₂) ℂ) : Commute K C := by
-    have hC := place_mem_supportedOperators (X := X) C
-    have h1 := regionExpectation_mul_mul (A := A) hC (one_mem _)
-    have h2 := regionExpectation_mul_mul (A := A) (one_mem _) hC
-    rw [mul_one, mul_one] at h1
-    rw [one_mul, one_mul,
-      (commute_of_mem_supportedOperators_of_disjoint hA hC hS).eq] at h2
-    refine place_injective S₂ ?_
-    rw [place_mul, place_mul, ← hK, ← h2, h1]
-  obtain ⟨c, hc⟩ := mem_range_scalar_iff_commute_single'.mpr fun i j ↦ (hcomm (single i j 1)).symm
-  exact ⟨c, by rw [hK, ← hc, scalar_apply, ← smul_one_eq_diagonal, place_smul, place_one]⟩
+theorem exists_regionExpectation_eq_smul_one {A : Matrix (Config X) (Config X) ℂ}
+    (hA : A ∈ supportedOperators X S₁) (hS : Disjoint S₁ S₂) :
+    ∃ c : ℂ, regionExpectation S₂ A = c • 1 := by
+  have h := IsLocalExpectation.mem_inter S₂ S₁ A hA
+  rw [Finset.disjoint_iff_inter_eq_empty.mp hS.symm] at h
+  exact IsLocalExpectation.exists_eq_smul_one _ h
 
-/-- An operator supported on `S₁` which is close to an operator supported on a disjoint region is
-close to a multiple of the identity. -/
-private theorem exists_norm_sub_smul_one_le [Nonempty (Config X)]
-    {A B : Matrix (Config X) (Config X) ℂ}
-    (hA : A ∈ supportedOperators X S₁) (hB : B ∈ supportedOperators X S₂) (hS : Disjoint S₁ S₂) :
-    ∃ c : ℂ, ‖A - c • 1‖ ≤ 2 * ‖A - B‖ := by
-  obtain ⟨c, h3⟩ := exists_regionExpectation_eq_smul_one hA hS
-  refine ⟨c, ?_⟩
-  rw [← h3]
-  exact norm_sub_regionExpectation_le_two_mul_norm_sub S₂ A B hB
-
-/-- **The choice of the transported charge.** If `Uᴴ Q U - Q` is within `ε` of `T₁ + T₂`, with `T₁`
-and `T₂` Hermitian and supported on disjoint regions, then a real multiple of the identity can be
-moved from `T₂` to `T₁` after which `e^{2πi (Q + T₁)}` is within `8 π ε` of the identity. Bachmann,
-Bols, De Roeck and Fraas, arXiv:1810.07351, eq. `eq: choice t` and Section `sub:nu`. -/
-theorem exists_real_norm_hermitianUnitaryPath_sub_one_le (hq : IsOnSiteCharge q)
-    (hS : Disjoint S₁ S₂) {U T₁ T₂ : Matrix (Config X) (Config X) ℂ}
-    (hU : U ∈ unitaryGroup (Config X) ℂ) (hT₁ : T₁.IsHermitian) (hT₂ : T₂.IsHermitian)
-    (hT₁S : T₁ ∈ supportedOperators X S₁) (hT₂S : T₂ ∈ supportedOperators X S₂) {ε : ℝ}
-    (hT : ‖Uᴴ * regionCharge q Γ * U - regionCharge q Γ - T₁ - T₂‖ ≤ ε) :
+omit [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] in
+/-- **The choice of the transported charge**, for charges of finite range in a net with localizing
+expectations. Let every charge `q_Z`, `Z ⊆ Γ`, which meets `S_j` lie inside `S_j' ⊇ S_j`, with `S₁'`
+and `S₂'` disjoint. If `Uᴴ Q U - Q` is within `ε` of `T₁ + T₂`, with `T₁` and `T₂` Hermitian
+observables of `S₁` and `S₂`, then a real multiple of the identity can be moved from `T₂` to `T₁`
+after which `e^{2πi (Q + T₁)}` is within `8 π ε` of the identity. Bachmann, Bols, De Roeck and
+Fraas, arXiv:1810.07351, eq. `eq: choice t` and Section `sub:nu`, where the systems are spin systems
+and lattice fermions; the charges are those of arXiv:2001.06458, Section `sec:charge`. On-site
+charges are the case `q = onSiteCharge _` and `S_j' = S_j`. -/
+theorem exists_real_norm_hermitianUnitaryPath_sub_one_le {n : Type*} [Fintype n] [DecidableEq n]
+    {𝓡 𝓕 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)} [hR : IsLocalNet 𝓡]
+    {E : Finset V → Matrix n n ℂ → Matrix n n ℂ} [IsLocalExpectation 𝓡 𝓕 E]
+    {q : Finset V → Matrix n n ℂ} (hq : IsLocalCharge 𝓡 q) {S₁' S₂' : Finset V}
+    (hS : Disjoint S₁' S₂') (hS₁ : S₁ ⊆ S₁') (hS₂ : S₂ ⊆ S₂')
+    (h₁ : ∀ Z ⊆ Γ, q Z ≠ 0 → ¬Disjoint Z S₁ → Z ⊆ S₁')
+    (h₂ : ∀ Z ⊆ Γ, q Z ≠ 0 → ¬Disjoint Z S₂ → Z ⊆ S₂') {U T₁ T₂ : Matrix n n ℂ}
+    (hU : U ∈ unitaryGroup n ℂ) (hT₁ : T₁.IsHermitian) (hT₂ : T₂.IsHermitian)
+    (hT₁S : T₁ ∈ 𝓡 S₁) (hT₂S : T₂ ∈ 𝓡 S₂) {ε : ℝ}
+    (hT : ‖Uᴴ * totalCharge q Γ * U - totalCharge q Γ - T₁ - T₂‖ ≤ ε) :
     ∃ ν ∈ Set.Icc (0 : ℝ) 1,
-      ‖hermitianUnitaryPath (regionCharge q Γ + (T₁ - (ν : ℂ) • 1)) (2 * Real.pi) - 1‖ ≤
+      ‖hermitianUnitaryPath (totalCharge q Γ + (T₁ - (ν : ℂ) • 1)) (2 * Real.pi) - 1‖ ≤
         8 * Real.pi * ε := by
   have hε : 0 ≤ ε := (norm_nonneg _).trans hT
-  rcases isEmpty_or_nonempty (Config X) with hX | hX
+  rcases isEmpty_or_nonempty n with hX | hX
   · refine ⟨0, by simp, ?_⟩
     rw [Subsingleton.elim (hermitianUnitaryPath _ _ - 1) 0, norm_zero]
     positivity
   set s : ℝ := 2 * Real.pi with hs
   have hs0 : 0 ≤ s := by positivity
-  have hQ := regionCharge_eq_add q Γ hS
-  set Q₁ := regionCharge q (Γ ∩ S₁)
-  set Qm := regionCharge q (Γ \ (S₁ ∪ S₂))
-  set Q₂ := regionCharge q (Γ ∩ S₂)
-  have hm : Qm ∈ supportedOperators X (Γ \ (S₁ ∪ S₂)) := hq.regionCharge_mem _
-  have hX₁ : Q₁ + T₁ ∈ supportedOperators X S₁ := add_mem
-    (supportedOperators_mono Finset.inter_subset_right (hq.regionCharge_mem _)) hT₁S
-  have hQ₂S : Q₂ ∈ supportedOperators X S₂ :=
-    supportedOperators_mono Finset.inter_subset_right (hq.regionCharge_mem _)
-  have hX₂ : Q₂ + T₂ ∈ supportedOperators X S₂ := add_mem hQ₂S hT₂S
-  have hQ₂i : hermitianUnitaryPath Q₂ s = 1 := hq.hermitianUnitaryPath_two_pi _
-  have hsum {Y : Matrix (Config X) (Config X) ℂ} (hY : Y ∈ supportedOperators X S₂) :
+  obtain ⟨𝓐, 𝓑, Q₁, Qm, Q₂, h𝓐, h𝓐', h𝓑, h𝓑', hcomm, hQ, hQ₁, hQ₂, hm₁, hm₂, hQ₁H, -, hQ₂H,
+    -, hQmi, hQ₂i⟩ := hq.exists_split hR hS hS₁ hS₂ h₁ h₂
+  have hX₁ : Q₁ + T₁ ∈ 𝓐 := add_mem hQ₁ (h𝓐 hT₁S)
+  have hX₂ : Q₂ + T₂ ∈ 𝓑 := add_mem hQ₂ (h𝓑 hT₂S)
+  have hsum {Y : Matrix n n ℂ} (hY : Y ∈ 𝓑) :
       hermitianUnitaryPath (Q₁ + T₁ + Qm + Y) s =
         hermitianUnitaryPath (Q₁ + T₁) s * hermitianUnitaryPath Y s := by
-    have h1 : Commute (Q₁ + T₁) Qm := commute_of_mem_supportedOperators_of_disjoint hX₁ hm
-      (Finset.disjoint_left.mpr fun v hv hv' ↦
-        (Finset.mem_sdiff.mp hv').2 (Finset.mem_union_left _ hv))
-    have h2 : Commute Qm Y := commute_of_mem_supportedOperators_of_disjoint hm hY
-      (Finset.disjoint_left.mpr fun v hv' hv ↦
-        (Finset.mem_sdiff.mp hv').2 (Finset.mem_union_right _ hv))
-    rw [hermitianUnitaryPath_add_of_commute _ _
-      ((commute_of_mem_supportedOperators_of_disjoint hX₁ hY hS).add_left h2),
-      hermitianUnitaryPath_add_of_commute _ _ h1, hq.hermitianUnitaryPath_two_pi _, mul_one]
-  set E := hermitianUnitaryPath (Q₁ + T₁) s
+    rw [hermitianUnitaryPath_add_of_commute _ _ ((hcomm _ hX₁ Y hY).add_left (hm₂ Y hY)),
+      hermitianUnitaryPath_add_of_commute _ _ (hm₁ _ hX₁), hQmi, mul_one]
+  set E₁ := hermitianUnitaryPath (Q₁ + T₁) s
   set F := hermitianUnitaryPath (Q₂ + T₂) s
-  have hE : hermitianUnitaryPath (regionCharge q Γ + T₁) s = E := by
-    rw [hQ, show Q₁ + Qm + Q₂ + T₁ = Q₁ + T₁ + Qm + Q₂ by abel, hsum hQ₂S, hQ₂i, mul_one]
-  have hEu : E ∈ unitaryGroup (Config X) ℂ := SpectralFilter.hermitianUnitaryPath_mem_unitary
-    ((hq.isHermitian_regionCharge _).add hT₁) s
-  have hFu : F ∈ unitaryGroup (Config X) ℂ := SpectralFilter.hermitianUnitaryPath_mem_unitary
-    ((hq.isHermitian_regionCharge _).add hT₂) s
+  have hE : hermitianUnitaryPath (totalCharge q Γ + T₁) s = E₁ := by
+    rw [hQ, show Q₁ + Qm + Q₂ + T₁ = Q₁ + T₁ + Qm + Q₂ by abel, hsum hQ₂, hQ₂i, mul_one]
+  have hEu : E₁ ∈ unitaryGroup n ℂ := SpectralFilter.hermitianUnitaryPath_mem_unitary
+    (hQ₁H.add hT₁) s
+  have hFu : F ∈ unitaryGroup n ℂ := SpectralFilter.hermitianUnitaryPath_mem_unitary
+    (hQ₂H.add hT₂) s
   -- the two exponentials are inverse to each other up to `2 π ε`
-  have hEF : ‖E * F - 1‖ ≤ s * ε := by
-    have h1 : hermitianUnitaryPath (Uᴴ * regionCharge q Γ * U) s = 1 := by
+  have hEF : ‖E₁ * F - 1‖ ≤ s * ε := by
+    have h1 : hermitianUnitaryPath (Uᴴ * totalCharge q Γ * U) s = 1 := by
       rw [hermitianUnitaryPath_conjTranspose_mul_mul hU, hq.hermitianUnitaryPath_two_pi, mul_one]
       exact mem_unitaryGroup_iff'.mp hU
-    have h2 : Q₁ + T₁ + Qm + (Q₂ + T₂) = regionCharge q Γ + T₁ + T₂ := by rw [hQ]; abel
+    have h2 : Q₁ + T₁ + Qm + (Q₂ + T₂) = totalCharge q Γ + T₁ + T₂ := by rw [hQ]; abel
     rw [← hsum hX₂, ← h1, h2]
-    refine (norm_hermitianUnitaryPath_sub_le (((hq.isHermitian_regionCharge _).add hT₁).add hT₂)
-      (isHermitian_conjTranspose_mul_mul U (hq.isHermitian_regionCharge _)) s).trans ?_
+    refine (norm_hermitianUnitaryPath_sub_le (((hq.isHermitian_totalCharge _).add hT₁).add hT₂)
+      (isHermitian_conjTranspose_mul_mul U (hq.isHermitian_totalCharge _)) s).trans ?_
     rw [abs_of_nonneg hs0, norm_sub_rev, mul_comm]
     refine mul_le_mul_of_nonneg_left (le_of_eq_of_le (congrArg norm ?_) hT) hs0
     abel
-  have hEF' : ‖E - Fᴴ‖ ≤ s * ε := by
-    have h1 : E - Fᴴ = (E * F - 1) * Fᴴ := by
+  have hEF' : ‖E₁ - Fᴴ‖ ≤ s * ε := by
+    have h1 : E₁ - Fᴴ = (E₁ * F - 1) * Fᴴ := by
       rw [sub_mul, mul_assoc, show F * Fᴴ = 1 from mem_unitaryGroup_iff.mp hFu, mul_one, one_mul]
     rw [h1]
     exact (norm_mul_le _ _).trans ((mul_le_of_le_one_right (norm_nonneg _)
       (CStarRing.norm_le_one_of_mem_unitary (Unitary.star_mem hFu))).trans hEF)
-  obtain ⟨c, hc⟩ := exists_norm_sub_smul_one_le (hermitianUnitaryPath_mem_supportedOperators hX₁ s)
-    (star_mem (hermitianUnitaryPath_mem_supportedOperators hX₂ s)) hS
-  replace hc : ‖E - c • 1‖ ≤ 2 * (s * ε) := hc.trans (by gcongr; exact hEF')
+  obtain ⟨c, hc⟩ := IsLocalExpectation.exists_norm_sub_smul_one_le (𝓡 := 𝓡) hS
+    (h𝓐' (hermitianUnitaryPath_mem 𝓐 hX₁ s)) (star_mem (h𝓑' (hermitianUnitaryPath_mem 𝓑 hX₂ s)))
+  replace hc : ‖E₁ - c • 1‖ ≤ 2 * (s * ε) := hc.trans (by gcongr; exact hEF')
   -- the phase of the multiple of the identity
   have hc1 : |1 - ‖c‖| ≤ 2 * (s * ε) := by
-    have h1 := abs_norm_sub_norm_le E (c • 1)
+    have h1 := abs_norm_sub_norm_le E₁ (c • 1)
     rw [CStarRing.norm_of_mem_unitary hEu, norm_smul, norm_one, mul_one] at h1
     exact h1.trans hc
   refine ⟨Int.fract (c.arg / s), ⟨Int.fract_nonneg _, (Int.fract_lt_one _).le⟩, ?_⟩
@@ -276,23 +250,23 @@ theorem exists_real_norm_hermitianUnitaryPath_sub_one_le (hq : IsOnSiteCharge q)
     rw [h1, hs]
     push_cast
     ring
-  have hEw : ‖E - w • 1‖ ≤ 8 * Real.pi * ε := by
-    have h1 : ‖c • (1 : Matrix (Config X) (Config X) ℂ) - w • 1‖ = |1 - ‖c‖| := by
+  have hEw : ‖E₁ - w • 1‖ ≤ 8 * Real.pi * ε := by
+    have h1 : ‖c • (1 : Matrix n n ℂ) - w • 1‖ = |1 - ‖c‖| := by
       have h2 : c - w = ((‖c‖ - 1 : ℝ) : ℂ) * w := by
         conv_lhs => rw [hcw]
         push_cast
         ring
       rw [← sub_smul, norm_smul, norm_one, mul_one, h2, norm_mul, hw1, mul_one, Complex.norm_real,
         Real.norm_eq_abs, abs_sub_comm]
-    have h2 := norm_sub_le_norm_sub_add_norm_sub E (c • 1) (w • 1)
+    have h2 := norm_sub_le_norm_sub_add_norm_sub E₁ (c • 1) (w • 1)
     rw [h1] at h2
     rw [hs] at hc hc1
     linarith
-  have hfin : hermitianUnitaryPath (regionCharge q Γ + (T₁ - (ν : ℂ) • 1)) s - 1 =
-      star w • (E - w • 1) := by
-    have h1 : hermitianUnitaryPath (-((ν : ℂ) • 1) : Matrix (Config X) (Config X) ℂ) s =
+  have hfin : hermitianUnitaryPath (totalCharge q Γ + (T₁ - (ν : ℂ) • 1)) s - 1 =
+      star w • (E₁ - w • 1) := by
+    have h1 : hermitianUnitaryPath (-((ν : ℂ) • 1) : Matrix n n ℂ) s =
         star w • 1 := by
-      have h2 : s • Complex.I • (-((ν : ℂ) • 1) : Matrix (Config X) (Config X) ℂ) =
+      have h2 : s • Complex.I • (-((ν : ℂ) • 1) : Matrix n n ℂ) =
           algebraMap ℂ _ (star (Complex.I * (s * ν : ℝ))) := by
         rw [Algebra.algebraMap_eq_smul_one, ← Complex.coe_smul, ← neg_smul, smul_smul, smul_smul]
         congr 1
@@ -304,7 +278,7 @@ theorem exists_real_norm_hermitianUnitaryPath_sub_one_le (hq : IsOnSiteCharge q)
     have h3 : star w * w = 1 := by
       rw [Complex.star_def, ← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq, hw1]
       simp
-    rw [← add_sub_assoc, sub_eq_add_neg (regionCharge q Γ + T₁),
+    rw [← add_sub_assoc, sub_eq_add_neg (totalCharge q Γ + T₁),
       hermitianUnitaryPath_add_of_commute _ _ ((Commute.one_right _).smul_right _).neg_right, h1,
       hE, mul_smul_comm, mul_one, smul_sub, smul_smul, h3, one_smul]
   rw [hfin, norm_smul, norm_star, hw1, one_mul]

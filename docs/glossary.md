@@ -32,7 +32,8 @@ constructions.
 - **Meaning:** `IsObservableNet region field` says that `region` is a net of local algebras
   (`ManyBody.IsLocalNet`) and that operators of `region D` also commute with those of `field D'`
   for disjoint `D` and `D'`. `IsLocalExpectation region field E` says that `E D` is a linear
-  contraction which maps the observables onto `region D` and fixes these, and that
+  contraction compatible with the adjoint, which maps the observables of `D'` into
+  `region (D ∩ D')` and fixes those of `D`, that `region ∅` consists of scalars, and that
   `‖B - E D B‖` is at most the sum over `y ∉ D` of bounds for the commutators of `B` with the
   unitaries of `field {y}`.
 - **Instances:** For a system of sites with finite basis types both families are

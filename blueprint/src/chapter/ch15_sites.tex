@@ -1029,14 +1029,15 @@ $D$. This section places a matrix between two such systems.
 
 \begin{definition}[Localizing expectations]
     \label{def:sites_local_expectation}
-    \lean{ManyBody.IsLocalExpectation}
+    \lean{ManyBody.IsLocalExpectation, ManyBody.IsLocalExpectation.mem}
     \leanok
     \uses{def:sites_observable_net}
     Let $D\mapsto\mathcal A(D)$ be a net of $*$-subalgebras of a matrix algebra $M_n(\C)$ over a
     finite set $V$ of sites, with field operators $\mathcal F(D)$. Maps $E_D\colon M_n(\C)\to M_n(\C)$,
     $D\subseteq V$, are localizing expectations for them when every $E_D$ is linear with
-    $\lVert E_D(B)\rVert\le\lVert B\rVert$, maps $\mathcal A(V)$ to $\mathcal A(D)$ and fixes
-    $\mathcal A(D)$, and when
+    $\lVert E_D(B)\rVert\le\lVert B\rVert$ and $E_D(B^\dagger)=E_D(B)^\dagger$, maps
+    $\mathcal A(D')$ to $\mathcal A(D\cap D')$ for every $D'\subseteq V$ and fixes
+    $\mathcal A(D)$, when $\mathcal A(\emptyset)=\C1$, and when
     \begin{align*}
         \lVert B-E_D(B)\rVert\leq\sum_{y\notin D}\varepsilon(y)
     \end{align*}
@@ -1055,8 +1056,30 @@ $D$. This section places a matrix between two such systems.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:sites_region_expectation, thm:sites_region_expectation_localization}
-    These are Theorems~\ref{thm:sites_region_expectation}
-    and~\ref{thm:sites_region_expectation_localization}.
+    The bounds and the values on $\mathcal A(D)$ are
+    Theorems~\ref{thm:sites_region_expectation}
+    and~\ref{thm:sites_region_expectation_localization}. Let $B$ be supported on $D'$ and
+    $y\notin D\cap D'$. An operator $U$ on the site $y$ commutes with $E_D(B)$: if $y\notin D$
+    because $E_D(B)$ is supported on $D$, and if $y\in D\setminus D'$ because
+    $E_D(B)U=E_D(BU)=E_D(UB)=UE_D(B)$. By the error bound $E_D(B)$ is fixed by the expectation onto
+    $D\cap D'$. An operator supported on $\emptyset$ commutes with every operator, so it is a multiple
+    of the identity.
+\end{proof}
+
+\begin{lemma}[Approximation by localizing expectations]
+    \label{lem:sites_local_expectation_approx}
+    \lean{ManyBody.IsLocalExpectation.norm_sub_le_two_mul_norm_sub,
+        ManyBody.IsLocalExpectation.exists_norm_sub_smul_one_le}
+    \leanok
+    \uses{def:sites_local_expectation}
+    Let $E_D$ be localizing expectations for $\mathcal A$. If $B\in\mathcal A(D)$, then
+    $\lVert A-E_D(A)\rVert\le2\lVert A-B\rVert$ for every $A$. If $A\in\mathcal A(S)$ and
+    $B\in\mathcal A(S')$ with $S\cap S'=\emptyset$, there is $c\in\C$ with
+    $\lVert A-c\rVert\le2\lVert A-B\rVert$.
+\end{lemma}
+\begin{proof}\leanok
+    $A-E_D(A)=(A-B)-E_D(A-B)$. In the second statement
+    $E_{S'}(A)\in\mathcal A(S\cap S')=\mathcal A(\emptyset)$ is a multiple of the identity.
 \end{proof}
 
 \begin{definition}[Expectations for lattice fermions]
@@ -1077,7 +1100,7 @@ $D$. This section places a matrix between two such systems.
     \label{thm:sites_fermion_expectation}
     \lean{ManyBody.isObservableNet_siteEvenAlgebra, ManyBody.isLocalExpectation_fermionExpectation,
         ManyBody.norm_sub_conjAverage_le, ManyBody.norm_sub_conjAverage_flatMap_le,
-        ManyBody.commute_conjAverage_of_mem}
+        ManyBody.commute_conjAverage_of_mem, ManyBody.conjAverage_conjTranspose}
     \leanok
     \uses{def:sites_fermion_expectation, def:sites_local_expectation, def:sites_observable_net}
     The even algebras $\mathcal A(D)$ are an observable net with field operators $\mathcal F(D)$, and
@@ -1098,9 +1121,11 @@ $D$. This section places a matrix between two such systems.
     $\mathcal F(\{y\})$. Telescoping over the sites outside $D$ gives the error bound.
 
     An even operator of $D$ commutes with the Majorana operators outside $D$ and is fixed by $E_D$.
-    It remains to show that $A=E_D(B)$ lies in $\mathcal A(D)$ for even $B$. The matrix $R_g(B)$
+    The maps $R_g$ commute with the adjoint, and $\mathcal F(\emptyset)=\C1$.
+    It remains to show that $A=E_D(B)$ lies in $\mathcal A(D\cap D')$ for $B\in\mathcal A(D')$. The matrix $R_g(B)$
     commutes with $g$, and $R_g$ preserves the matrices commuting with $h$ when $gh=\pm hg$. So $A$
-    commutes with $P$ and with $c_b$, $c_b^\dagger$ for all modes $b$ outside $D$. These modes are
+    commutes with $P$ and with $c_b$, $c_b^\dagger$ for all modes $b$ outside $D$. For the modes $b$ of $D$
+    outside $D'$ it does so as well, since $B$ does. All these modes are
     removed one at a time. Let $b$ be a mode not in a set $M$ of modes, let $A$ belong to the algebra of
     $M\cup\{b\}$, and let $\mathcal F_M$ be the algebra of $M$. By the
     anticommutation relations
