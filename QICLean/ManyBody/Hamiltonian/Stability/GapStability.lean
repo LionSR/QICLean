@@ -24,7 +24,8 @@ have gaps that decrease at most like `(r + 1)^{-m}` in the radius `r`. Then the 
 perturbation `V` on balls whose terms have norm at most `J f r`, with `f` decaying like a
 sufficiently large power and `J` below a threshold, leaves a patch of the spectrum of `H₀ + V` with
 as many states as the ground space, of a width that tends to zero with the system size, and
-separated by `γ / 2` from the rest of the spectrum. The threshold and the width do not depend on the system.
+separated by `γ / 2` from the rest of the spectrum. The threshold and the width do not depend on
+the system.
 
 The proof combines the quasi-local transformation of the spectral flow with the relative bound of
 the transformed perturbation.
@@ -72,11 +73,11 @@ private theorem card_le_pow_succ {n kg M : ℕ} {Kg : ℝ} (h : (n : ℝ) ≤ Kg
 frustration-free interaction with a gap `γ` above its ground space, local topological quantum order
 with the error `Δ`, and local gaps at least `g₀ (r + 1)^{-m}`. Let the spheres of radius `d` have at
 most `Kg (d + 1)^{kg}` sites, so that `D = kg + 1` bounds the growth of the balls. Let `f` decay
-with an exponent `q > 3 D + m + 1`, and `Δ` with an exponent `ω > 2 (D + m)`. Under every perturbation
-on balls with terms of norm at most `J f r`, `J ≤ J₀`, the `i`-th eigenvalue of the Hamiltonian
-becomes `e + λᵢ`, up to an error `J c₁ λᵢ + ε M`, where `M` is the linear size of the system. A patch `P` of
-the spectrum of the dimension of the ground space, within `ε M` of `e`, is separated from the rest
-of the spectrum by `γ / 2`. The function `ε` decays with every given exponent `κ` such that
+with an exponent `q > 3 D + m + 1`, and `Δ` with an exponent `ω > 2 (D + m)`. Under every
+perturbation on balls with terms of norm at most `J f r`, `J ≤ J₀`, the `i`-th eigenvalue of the
+Hamiltonian becomes `e + λᵢ`, up to an error `J c₁ λᵢ + ε M`, where `M` is the linear size of the
+system. A patch `P` of the spectrum of the dimension of the ground space, within `ε M` of `e`, is
+separated from the rest of the spectrum by `γ / 2`. The function `ε` decays with every given exponent `κ` such that
 `κ + D < q - (2 D + 1)` and `κ + D ≤ ω / 2`; the choice `κ = m` is always possible. It decays
 rapidly if `f` and `Δ` do. If `f` decays like a stretched exponential with an exponent `α`, and `Δ`
 with an exponent `β < α`, then `ε` decays like a stretched exponential with the exponent `β`. None
