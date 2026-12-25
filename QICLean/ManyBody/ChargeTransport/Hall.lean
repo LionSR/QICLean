@@ -614,9 +614,11 @@ theorem exists_hasRapidDecay_mul_hallConductance (d : ℕ) {w δ : ℝ} (hδ : 0
   have hJmem : J ∈ supportedOperators X (torusStrip j₂ 0 (L / 8)) := by
     rw [hJeq]
     exact SMulMemClass.smul_mem _ (commutator_regionCharge_mem hq hGW₂ _)
+  have hΨdec' : HasDecayBound (torusGraph d L) S (fun k ↦ ‖Ψ.term k‖)
+      (stretchedDecayFunction cG (1 / 2) ((d + 2 : ℕ) : ℝ)) CG := by exact_mod_cast hΨdec
   have hGWn : ‖GW‖ ≤ N L * CG := by
     refine (norm_sum_le_of_le _ fun k _ ↦ Ψ.norm_restrict_term_le _ k).trans
-      ((hΨdec.sum_norm_term_le hcG.le hCG.le hSne).trans ?_)
+      ((hΨdec'.sum_norm_term_le hcG.le hCG.le hSne).trans ?_)
     gcongr
   have hJn : ‖J‖ ≤ 2 * (N L * CG) * (N L * |m|) := by
     rw [hJeq, norm_smul, norm_neg, Complex.norm_I, one_mul]
@@ -644,7 +646,7 @@ theorem exists_hasRapidDecay_mul_hallConductance (d : ℕ) {w δ : ℝ} (hδ : 0
         ((L / 64 : ℕ) : ℕ∞) ≤ (torusGraph d L).edist x y}) (fun k hk x hx y hy ↦ by
           by_contra h
           exact hk (Finset.mem_filter.mpr ⟨Finset.mem_univ _, x, hx, y, hy, (not_le.mp h).le⟩))
-      ((hΨdec.sum_norm_term_of_lt_edist_le hcG.le (by norm_num) hCG.le fun k hk ↦
+      ((hΨdec'.sum_norm_term_of_lt_edist_le hcG.le (by norm_num) hCG.le fun k hk ↦
         (Finset.mem_filter.mp hk).2).trans (?_ : _ ≤ N L ^ 2 * CG * e₃ L))).trans ?_
     · gcongr
     · have := hε0 L
