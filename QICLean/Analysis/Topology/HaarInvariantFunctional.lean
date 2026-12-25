@@ -10,8 +10,12 @@ public import Mathlib.MeasureTheory.Group.Integral
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.MeasureTheory.Function.L1Space.Integrable
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Translation-invariant functionals on finite-dimensional spaces of functions
@@ -94,5 +98,76 @@ theorem eq_smul_integral [FiniteDimensional ℂ V] (hV : IsTranslationStable V) 
   have h1 : ∫ g, φ (translate hV g f) ∂μ = φ f := by
     simp only [hφ, integral_const, probReal_univ, one_smul]
   rw [← h1, (key φ f).2]
+
+/-! ### Invariance from derivatives along one-parameter subgroups -/
+
+omit [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G]
+  [BorelSpace G] in
+/-- A functional on `V` is a finite combination of evaluations. -/
+theorem exists_finsupp_eval [FiniteDimensional ℂ V] (φ : V →ₗ[ℂ] ℂ) :
+    ∃ c : G →₀ ℂ, ∀ f : V, φ f = c.sum fun x a ↦ a * (f : G → ℂ) x := by
+  have hspan : Submodule.span ℂ (Set.range (eval (V := V))) = ⊤ := by
+    refine Submodule.span_eq_top_of_ne_zero fun z hz ↦ ?_
+    obtain ⟨x, hx⟩ : ∃ x, (z : G → ℂ) x ≠ 0 := by
+      by_contra h; push Not at h
+      exact hz (Subtype.ext (funext h))
+    exact ⟨eval x, ⟨x, rfl⟩, hx⟩
+  have hφ : φ ∈ Submodule.span ℂ (Set.range (eval (V := V))) := hspan ▸ Submodule.mem_top
+  obtain ⟨c, hc⟩ := (Finsupp.mem_span_range_iff_exists_finsupp).mp hφ
+  refine ⟨c, fun f ↦ ?_⟩
+  rw [← hc]
+  simp [Finsupp.sum, eval]
+
+omit [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G] in
+/-- **A functional that annihilates the derivative along a one-parameter subgroup is invariant
+under its translations.** Here `γ` is a one-parameter subgroup and `D` maps `f ∈ V` to its
+derivative along `γ`: `d/dt f (x γ(t)) = (D f) (x γ(t))`. -/
+theorem translate_oneParameter_invariant [FiniteDimensional ℂ V] (hV : IsTranslationStable V)
+    (γ : ℝ → G) (hγ : ∀ s t, γ (s + t) = γ s * γ t) (D : V →ₗ[ℂ] V)
+    (hD : ∀ f : V, ∀ x t, HasDerivAt (fun t ↦ (f : G → ℂ) (x * γ t)) ((D f : G → ℂ) (x * γ t)) t)
+    (φ : V →ₗ[ℂ] ℂ) (hφ : ∀ f, φ (D f) = 0) (f : V) (t : ℝ) :
+    φ (translate hV (γ t) f) = φ f := by
+  obtain ⟨c, hc⟩ := exists_finsupp_eval φ
+  have hcomm (s t : ℝ) : γ s * γ t = γ t * γ s := by rw [← hγ, ← hγ, add_comm]
+  have hγ0 : γ 0 = 1 := by
+    have := hγ 0 0; rw [add_zero] at this
+    exact mul_eq_left.mp this.symm
+  -- the derivative of `D` commutes with the translations along `γ`
+  have hDt (t : ℝ) : D (translate hV (γ t) f) = translate hV (γ t) (D f) := by
+    apply Subtype.ext; funext y
+    have h1 := hD (translate hV (γ t) f) y 0
+    have h2 := hD f (y * γ t) 0
+    have heq : (fun s ↦ ((translate hV (γ t) f : V) : G → ℂ) (y * γ s)) =
+        fun s ↦ (f : G → ℂ) (y * γ t * γ s) := by
+      funext s; simp only [translate]; rw [mul_assoc, mul_assoc, hcomm]
+    rw [heq] at h1
+    have := h1.unique h2
+    simpa [translate, hγ0] using this
+  have hderiv (t : ℝ) : HasDerivAt (fun t ↦ φ (translate hV (γ t) f))
+      (φ (translate hV (γ t) (D f))) t := by
+    simp only [hc, translate]
+    have := HasDerivAt.sum (u := c.support) (A := fun x t ↦ c x * (f : G → ℂ) (x * γ t))
+      (A' := fun x ↦ c x * (D f : G → ℂ) (x * γ t)) fun x _ ↦ (hD f x t).const_mul (c x)
+    simpa [Finsupp.sum, Finset.sum_fn] using this
+  have hzero (t : ℝ) : φ (translate hV (γ t) (D f)) = 0 := by rw [← hDt, hφ]
+  have hconst := is_const_of_deriv_eq_zero (fun t ↦ (hderiv t).differentiableAt)
+    (fun t ↦ by rw [(hderiv t).deriv, hzero])
+  have h0 : φ (translate hV (γ 0) f) = φ f := by
+    congr 1; apply Subtype.ext; funext y; simp [translate, hγ0]
+  rw [← h0]; exact hconst t 0
+
+/-- **A functional annihilating the derivatives along enough one-parameter subgroups is a
+multiple of the Haar integral.** Every element of `G` is assumed to lie on one of the given
+one-parameter subgroups, as the exponential map gives for `U(N)` and `SU(N)`. -/
+theorem eq_smul_integral_of_derivations [FiniteDimensional ℂ V] (hV : IsTranslationStable V)
+    {ι : Type*} (γ : ι → ℝ → G) (hγ : ∀ i s t, γ i (s + t) = γ i s * γ i t)
+    (hsurj : ∀ g, ∃ i, γ i 1 = g) (D : ι → V →ₗ[ℂ] V)
+    (hD : ∀ i, ∀ f : V, ∀ x t,
+      HasDerivAt (fun t ↦ (f : G → ℂ) (x * γ i t)) ((D i f : G → ℂ) (x * γ i t)) t)
+    (φ : V →ₗ[ℂ] ℂ) (hφ : ∀ i f, φ (D i f) = 0) (f : V) :
+    φ f = φ ⟨_, hV.one_mem⟩ * ∫ x, (f : G → ℂ) x ∂μ := by
+  refine eq_smul_integral μ hV φ (fun g f ↦ ?_) f
+  obtain ⟨i, rfl⟩ := hsurj g
+  exact translate_oneParameter_invariant hV (γ i) (hγ i) (D i) (hD i) φ (hφ i) f 1
 
 end HaarInvariant

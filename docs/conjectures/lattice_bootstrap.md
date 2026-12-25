@@ -211,11 +211,16 @@ volume.
   * `exp` onto `U(N)` and `SU(N)`: `Matrix.exists_skewHermitian_exp_eq`,
     `Matrix.exists_skewHermitian_trace_zero_exp_eq`
     (`QICLean/Spectral/Eigenvalue/UnitaryLogarithm.lean`).
+  * Haar averaging: `HaarInvariant.eq_smul_integral` (a translation-invariant functional on a
+    finite-dimensional translation-stable space of continuous functions on a compact group is
+    `φ(1)·∫ f dμ`), and `HaarInvariant.eq_smul_integral_of_derivations` (the same conclusion
+    when the functional annihilates the derivatives along one-parameter subgroups covering the
+    group, as `exp` gives for `U(N)` and `SU(N)`)
+    (`QICLean/Analysis/Topology/HaarInvariantFunctional.lean`).
 * Not yet formalized, for the finite lattice:
-  * the derivation `X̂` on polynomial functions in `U_ij`, `conj U_ij`, and the identity
-    `f ∘ R_{exp tX} = exp(t X̂) f` on the finite-dimensional space of polynomials of bounded
-    degree;
-  * Haar averaging, edge by edge.
+  * the space of polynomial functions in `U_ij`, `conj U_ij` of bounded degree, its stability
+    under translations, and the derivation `X̂` with `d/dt f(U e^{tX}) = (X̂ f)(U e^{tX})`;
+  * the assembly with the Schwinger–Dyson lemmas, one edge and then a finite edge set.
 * For infinite lattices, steps 4–5 of the first proof would need an Archimedean representation
   theorem and the uniqueness of left-invariant distributions. Neither is in Mathlib; this part
   stays on paper.
