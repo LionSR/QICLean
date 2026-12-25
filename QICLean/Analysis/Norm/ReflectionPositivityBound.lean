@@ -496,8 +496,8 @@ geometry `g`, and `ω 1 = 1`, every monomial of degree at most `d` on every link
 theorem norm_le_one [Finite Dir] [Finite P] (hω0 : ω 0 = 1) {a : V → ℕ} (ha : Bounded lk d a) :
     ‖ω a‖ ≤ 1 := by
   classical
-  haveI := Fintype.ofFinite Dir
-  haveI := Fintype.ofFinite P
+  have := Fintype.ofFinite Dir
+  have := Fintype.ofFinite P
   set S : Finset (V → ℕ) := (Finset.univ.image fun f : V → Fin (d + 1) ↦
     fun v ↦ (f v : ℕ)).filter (Bounded lk d)
   have memS : ∀ b, Bounded lk d b → b ∈ S := fun b hb ↦ Finset.mem_filter.mpr
