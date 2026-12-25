@@ -116,6 +116,35 @@ private theorem IsTorusTransport.exists_norm_mul_conj_sub_le {U₁ U₂ T₁ T�
         gcongr
     _ = _ := by ring
 
+private theorem IsTorusTransport.norm_minus_le_abs (h : IsTorusTransport q j r f C P U Tm Tp) :
+    ‖Tm‖ ≤ |C| * ((L : ℝ) + 1) ^ d :=
+  h.norm_minus_le.trans ((mul_le_mul_of_nonneg_right (le_abs_self C) (by positivity)).trans
+    (mul_le_mul_of_nonneg_left (card_finset_torus_le Finset.univ) (abs_nonneg C)))
+
+/-- The charge transported through the second boundary is bounded like the first one. -/
+private theorem IsTorusTransport.norm_plus_le (h : IsTorusTransport q j r f C P U Tm Tp) {m : ℝ}
+    (hm : ∀ v, ‖q v‖ ≤ m) :
+    ‖Tp‖ ≤ (2 * |m| + |C| + 1 + |f L|) * ((L : ℝ) + 1) ^ d := by
+  have hN1 : 1 ≤ ((L : ℝ) + 1) ^ d := one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) L])
+  set Q := regionCharge q (halfTorus j) with hQ
+  have hQn : ‖Q‖ ≤ |m| * ((L : ℝ) + 1) ^ d := by
+    refine (norm_regionCharge_le (fun v ↦ (hm v).trans (le_abs_self m)) _).trans ?_
+    rw [mul_comm]
+    gcongr
+    exact card_finset_torus_le _
+  have h3 : Tp = Uᴴ * Q * U - Q - Tm - (Uᴴ * Q * U - Q - Tm - Tp) := by abel
+  rw [h3]
+  calc _ ≤ ‖Uᴴ * Q * U‖ + ‖Q‖ + ‖Tm‖ + f L :=
+        (norm_sub_le _ _).trans (add_le_add ((norm_sub_le _ _).trans
+          (add_le_add_left (norm_sub_le _ _) _)) h.norm_conj_sub_le)
+    _ ≤ |m| * ((L : ℝ) + 1) ^ d + |m| * ((L : ℝ) + 1) ^ d + |C| * ((L : ℝ) + 1) ^ d +
+        |f L| * ((L : ℝ) + 1) ^ d := by
+        rw [norm_conj_eq h.mem_unitaryGroup]
+        gcongr
+        exacts [h.norm_minus_le_abs,
+          (le_abs_self _).trans (le_mul_of_one_le_right (abs_nonneg _) hN1)]
+    _ ≤ _ := by nlinarith
+
 /-- The strips around the two boundaries are disjoint. -/
 private theorem disjoint_torusStrip (j : Fin d) (hL : 2 ≤ L) :
     Disjoint (torusStrip j (0 : ZMod L) (L / 8)) (torusStrip j ((L / 2 : ℕ) : ZMod L) (L / 8)) :=
@@ -193,32 +222,8 @@ theorem exists_hasRapidDecay_isTorusTransport_mul (d : ℕ) {f : ℕ → ℝ} (h
   have hsmall (x : ℝ) (hx : x ≤ 16 * |f L| + 16 * θ L) : x ≤ a L + e L :=
     hle x (hx.trans (le_add_of_nonneg_right heL))
   set Q := regionCharge q (halfTorus j) with hQ
-  have hV : (Fintype.card (Fin d → ZMod L) : ℝ) ≤ ((L : ℝ) + 1) ^ d :=
-    card_finset_torus_le Finset.univ
-  have hN1 : 1 ≤ ((L : ℝ) + 1) ^ d := one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) L])
-  -- the norms of the transported charges
-  have hT₁n : ‖T₁‖ ≤ |C| * ((L : ℝ) + 1) ^ d := h₁.norm_minus_le.trans (by
-    refine (mul_le_mul_of_nonneg_right (le_abs_self C) (by positivity)).trans ?_
-    gcongr)
-  have hQn : ‖Q‖ ≤ |m| * ((L : ℝ) + 1) ^ d := by
-    refine (norm_regionCharge_le (fun v ↦ (hm v).trans (le_abs_self m)) _).trans ?_
-    rw [mul_comm]
-    gcongr
-    exact card_finset_torus_le _
-  have hT₁n' : ‖T₁'‖ ≤ (M + |f L|) * ((L : ℝ) + 1) ^ d := by
-    have h3 : T₁' = U₁ᴴ * Q * U₁ - Q - T₁ - (U₁ᴴ * Q * U₁ - Q - T₁ - T₁') := by abel
-    rw [h3]
-    calc _ ≤ ‖U₁ᴴ * Q * U₁‖ + ‖Q‖ + ‖T₁‖ + f L :=
-          (norm_sub_le _ _).trans (add_le_add ((norm_sub_le _ _).trans
-            (add_le_add_left (norm_sub_le _ _) _)) h₁.norm_conj_sub_le)
-      _ ≤ |m| * ((L : ℝ) + 1) ^ d + |m| * ((L : ℝ) + 1) ^ d + |C| * ((L : ℝ) + 1) ^ d +
-          |f L| * ((L : ℝ) + 1) ^ d := by
-          rw [norm_conj_eq h₁.mem_unitaryGroup]
-          gcongr
-          exact (le_abs_self _).trans (le_mul_of_one_le_right hfL hN1)
-      _ ≤ _ := by
-          rw [hM]
-          nlinarith
+  have hT₁n := h₁.norm_minus_le_abs
+  have hT₁n' : ‖T₁'‖ ≤ (M + |f L|) * ((L : ℝ) + 1) ^ d := h₁.norm_plus_le hm
   have hT₁nM : ‖T₁‖ ≤ (M + |f L|) * ((L : ℝ) + 1) ^ d := hT₁n.trans (by
     gcongr
     rw [hM]
