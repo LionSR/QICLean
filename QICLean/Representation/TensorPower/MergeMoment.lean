@@ -209,13 +209,10 @@ theorem merge_conditional_le (hcomm : ∀ g h, Commute (φQ g) (φE h))
     (ρ * (labelProj φQ l * labelProj φE μ * labelProj φQE ν)).trace.re * (l.dim * μ.dim) ≤
       multiplicity φQE ν * ν.dim *
         (ρ * (labelProj φQ l * labelProj φE μ)).trace.re := by
-  have hprod' : ∀ g, φQE g = φE g * φQ g := fun g => by rw [hprod, (hcomm g g).eq]
   have hνl : Commute (labelProj φQ l) (labelProj φQE ν) :=
-    commute_groupAlgebraRep_of_eq_mul φQ φE φQE hprod hcomm
-      (IrrepLabel.centralIdem_mem_center l) _
+    commute_labelProj_left_of_eq_mul hprod hcomm l _
   have hνμ : Commute (labelProj φE μ) (labelProj φQE ν) :=
-    commute_groupAlgebraRep_of_eq_mul φE φQ φQE hprod'
-      (fun g h => (hcomm h g).symm) (IrrepLabel.centralIdem_mem_center μ) _
+    commute_labelProj_right_of_eq_mul hprod hcomm μ _
   have hlμ : Commute (labelProj φQ l) (labelProj φE μ) :=
     commute_groupAlgebraRep_of_commute φQ φE hcomm _ _
   set P := labelProj φQ l * labelProj φE μ
@@ -308,13 +305,10 @@ theorem re_trace_merge_nonneg (hcomm : ∀ g h, Commute (φQ g) (φE h))
     (hprod : ∀ g, φQE g = φQ g * φE g) {ρ : Matrix X X ℂ} (hρ : ρ.PosSemidef)
     (l μ ν : IrrepLabel G) :
     0 ≤ (ρ * (labelProj φQ l * labelProj φE μ * labelProj φQE ν)).trace.re := by
-  have hprod' : ∀ g, φQE g = φE g * φQ g := fun g => by rw [hprod, (hcomm g g).eq]
   have hνl : Commute (labelProj φQ l) (labelProj φQE ν) :=
-    commute_groupAlgebraRep_of_eq_mul φQ φE φQE hprod hcomm
-      (IrrepLabel.centralIdem_mem_center l) _
+    commute_labelProj_left_of_eq_mul hprod hcomm l _
   have hνμ : Commute (labelProj φE μ) (labelProj φQE ν) :=
-    commute_groupAlgebraRep_of_eq_mul φE φQ φQE hprod'
-      (fun g h => (hcomm h g).symm) (IrrepLabel.centralIdem_mem_center μ) _
+    commute_labelProj_right_of_eq_mul hprod hcomm μ _
   have hlμ : Commute (labelProj φQ l) (labelProj φE μ) :=
     commute_groupAlgebraRep_of_commute φQ φE hcomm _ _
   have hPP : labelProj φQ l * labelProj φE μ * (labelProj φQ l * labelProj φE μ) =
