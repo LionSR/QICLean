@@ -10,9 +10,7 @@ public import QICLean.ManyBody.Dynamics.DecayFunction
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Hamiltonian.PatchClustering
 public import QICLean.ManyBody.Sites.GraphBall
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.Exponential.ProjectionCompression
+import QICLean.Analysis.Exponential.AlmostInvariantProjection
 import QICLean.ManyBody.ChargeTransport.ConservedShells
 import QICLean.ManyBody.ChargeTransport.Index
 import QICLean.ManyBody.ChargeTransport.PatchIndex
@@ -77,25 +75,13 @@ private theorem deviation_one (hP : IsStarProjection P) (hp : P.trace = p) (hp1 
 
 private theorem norm_deviation_le (hP : IsStarProjection P) (hp : P.trace = p) (hp1 : 1 ≤ p)
     (A : Matrix n n ℂ) : ‖deviation P p A‖ ≤ 2 * ‖A‖ := by
-  obtain ⟨k, W, hW, hWP⟩ := hP.exists_matrix_range_isometry
-  have hk : k = p := by
-    have h := congrArg trace hWP
-    rw [trace_mul_comm, hW, trace_one, Fintype.card_fin, hp] at h
-    exact_mod_cast h
-  subst hk
-  have htr : ‖(P * A).trace‖ ≤ k * ‖A‖ := by
-    rw [show (P * A).trace = (Wᴴ * A * W).trace by
-      rw [trace_mul_comm (Wᴴ * A), ← Matrix.mul_assoc, hWP]]
-    refine (norm_trace_le_card_mul_norm _).trans ?_
-    rw [Fintype.card_fin]
-    gcongr
-    exact norm_compression_le hW A
-  have hk0 : (0 : ℝ) < k := by exact_mod_cast hp1
+  have htr := norm_trace_projection_mul_le hP hp A
+  have hk0 : (0 : ℝ) < p := by exact_mod_cast hp1
   have hP1 := hP.norm_le
   have h1 : ‖P * A * P‖ ≤ ‖A‖ :=
     (norm_mul_le _ _).trans ((mul_le_of_le_one_right (norm_nonneg _) hP1).trans
       ((norm_mul_le _ _).trans (mul_le_of_le_one_left (norm_nonneg _) hP1)))
-  have h2 : ‖((P * A).trace / k) • P‖ ≤ ‖A‖ := by
+  have h2 : ‖((P * A).trace / p) • P‖ ≤ ‖A‖ := by
     rw [norm_smul, norm_div, Complex.norm_natCast]
     refine (mul_le_of_le_one_right (by positivity) hP1).trans ?_
     rwa [div_le_iff₀ hk0, mul_comm]
