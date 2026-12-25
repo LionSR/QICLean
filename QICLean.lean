@@ -1492,6 +1492,7 @@ public import QICLean.ManyBody.Dynamics.DecayPropagationInverse
 public import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
 public import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
 public import QICLean.ManyBody.Dynamics.DyadicShell
+public import QICLean.ManyBody.Dynamics.FermionPropagation
 public import QICLean.ManyBody.Dynamics.GraphGrowth
 public import QICLean.ManyBody.Dynamics.GraphLocalization
 public import QICLean.ManyBody.Dynamics.GraphPropagation
@@ -1500,6 +1501,10 @@ public import QICLean.ManyBody.Dynamics.Interaction
 public import QICLean.ManyBody.Dynamics.InteractionOperations
 public import QICLean.ManyBody.Dynamics.LocalInteraction
 public import QICLean.ManyBody.Dynamics.MetricGraph
+public import QICLean.ManyBody.Dynamics.Multiscale.LengthDecay
+public import QICLean.ManyBody.Dynamics.Multiscale.Localizing
+public import QICLean.ManyBody.Dynamics.Multiscale.Step
+public import QICLean.ManyBody.Dynamics.MultiscalePropagation
 public import QICLean.ManyBody.Dynamics.OneDimensionalImaginaryTime
 public import QICLean.ManyBody.Dynamics.OrderedLocality
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Bounds
@@ -1559,6 +1564,7 @@ public import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
 public import QICLean.ManyBody.Entropy.GibbsMarkov.GlobalMarkov
 public import QICLean.ManyBody.Entropy.GibbsMarkov.StripFunction
 public import QICLean.ManyBody.Entropy.InformationReset
+public import QICLean.ManyBody.Entropy.LocalTopologicalOrder
 public import QICLean.ManyBody.Entropy.MixedRegionEntropy
 public import QICLean.ManyBody.Entropy.MovementEtaRegional
 public import QICLean.ManyBody.Entropy.MutualInformationPerturbation
@@ -1660,6 +1666,7 @@ public import QICLean.ManyBody.Hamiltonian.SpectralFlow.FlowInteraction
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.GroundProjection
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Locality
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.MultiscaleLocality
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.PowerDecayLocality
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Projection
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.QuasiLocalFlow
@@ -1676,6 +1683,7 @@ public import QICLean.ManyBody.Hamiltonian.Stability.Continuity
 public import QICLean.ManyBody.Hamiltonian.Stability.Defs
 public import QICLean.ManyBody.Hamiltonian.Stability.GapOfTransformation
 public import QICLean.ManyBody.Hamiltonian.Stability.GapStability
+public import QICLean.ManyBody.Hamiltonian.Stability.Indistinguishability
 public import QICLean.ManyBody.Hamiltonian.Stability.OrderedTransformation
 public import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
 public import QICLean.ManyBody.Hamiltonian.Stability.RelativeBound
@@ -1834,7 +1842,9 @@ public import QICLean.ManyBody.Sites.Dyadic.DyadicRefinement
 public import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 public import QICLean.ManyBody.Sites.Dyadic.MixedDyadicSquares
 public import QICLean.ManyBody.Sites.EndFactorization
+public import QICLean.ManyBody.Sites.FermionExpectation
 public import QICLean.ManyBody.Sites.FermionNet
+public import QICLean.ManyBody.Sites.FermionPermutation
 public import QICLean.ManyBody.Sites.GraphBall
 public import QICLean.ManyBody.Sites.GraphBoundary
 public import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
@@ -1866,6 +1876,7 @@ public import QICLean.ManyBody.Sites.Lattice.SupportColouring
 public import QICLean.ManyBody.Sites.Lattice.SupportCounting
 public import QICLean.ManyBody.Sites.Lattice.TorusBox
 public import QICLean.ManyBody.Sites.Lattice.TorusConnection
+public import QICLean.ManyBody.Sites.LocalExpectation
 public import QICLean.ManyBody.Sites.LocalNet
 public import QICLean.ManyBody.Sites.NearbyUnitary
 public import QICLean.ManyBody.Sites.OneMagnon

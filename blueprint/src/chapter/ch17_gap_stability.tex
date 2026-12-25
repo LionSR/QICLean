@@ -365,6 +365,105 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     $O^\dagger O\in\mathcal A_{b_u(r)}$.
 \end{proof}
 
+\begin{lemma}[Compressions and reduced states]
+    \label{lem:gap_stability_compression_reduced_states}
+    \lean{ManyBody.traceNorm_regionState_sub_le_of_compression,
+        ManyBody.norm_compression_sub_le_of_traceNorm_regionState_sub_le,
+        Matrix.norm_le_two_mul_of_forall_norm_inner_le,
+        Matrix.norm_compression_sub_trace_div_smul_le_of_forall_inner}
+    \leanok
+    \uses{thm:sites_supported_subalgebra, def:finite_product_regional_entropy}
+    Let $A\subseteq V$, let $P$ be an orthogonal projection and $\delta\ge0$. For a unit vector
+    $\psi$ let $\rho_\psi(A)$ be its reduced state on $A$.
+    \begin{enumerate}
+        \item If for every $O\in\mathcal A_A$ there is $c\in\C$ with
+            $\lVert POP-cP\rVert\le\lVert O\rVert\delta$, then
+            $\lVert\rho_\psi(A)-\rho_\varphi(A)\rVert_1\le2\delta$ for all unit vectors
+            $\psi,\varphi$ in the range of $P$.
+        \item If $\lVert\rho_\psi(A)-\rho_\varphi(A)\rVert_1\le\delta$ for all unit vectors
+            $\psi,\varphi$ in the range of $P$, then for every $O\in\mathcal A_A$
+            \begin{align*}
+                \Bigl\lVert POP-\frac{\tr(PO)}{\tr P}P\Bigr\rVert\le2\lVert O\rVert\delta.
+            \end{align*}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    For the first part, $\lvert\langle\psi,O\psi\rangle-c\rvert\le\lVert O\rVert\delta$ for unit
+    vectors in the range of $P$. The trace norm of $\rho_\psi(A)-\rho_\varphi(A)$ is the largest
+    absolute value of $\langle\psi,O\psi\rangle-\langle\varphi,O\varphi\rangle$ for
+    $O\in\mathcal A_A$ with $\lVert O\rVert\le1$. For the second part put
+    $\varepsilon=\lVert O\rVert\delta$. The expectations of $O$ in two unit vectors of the range of
+    $P$ differ by at most $\varepsilon$. The number $c=\tr(PO)/\tr P$ is an average of such
+    expectations, so $\lvert\langle v,(POP-cP)v\rangle\rvert\le\varepsilon\lVert v\rVert^2$ for
+    every $v$. By polarization the norm of a matrix is at most twice its numerical radius.
+\end{proof}
+
+\begin{theorem}[Local indistinguishability]
+    \label{thm:gap_stability_local_indistinguishability}
+    \lean{ManyBody.Interaction.HasLocalTQO.traceNorm_regionState_sub_le,
+        ManyBody.Interaction.hasLocalTQO_of_traceNorm_regionState_sub_le}
+    \leanok
+    \uses{def:gap_stability_local_tqo}
+    Let $\Delta\ge0$. If the interaction has local topological quantum order $\Delta$ up to the
+    scale $M$, then for $u\in V$, $r\le M$ and $1\le l\le M$ any two unit vectors
+    $\psi,\varphi$ in the range of $P_{b_u(r+l)}$ satisfy~\cite{Michalakis2013Stability}
+    \begin{align*}
+        \lVert\rho_\psi(b_u(r))-\rho_\varphi(b_u(r))\rVert_1\le2\Delta(l).
+    \end{align*}
+    Conversely, if these trace norms are at most $\Delta(l)$, then the interaction has local
+    topological quantum order $2\Delta$ up to the scale $M$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:gap_stability_compression_reduced_states, lem:gap_stability_region_projection}
+    This is Lemma~\ref{lem:gap_stability_compression_reduced_states} with $P=P_{b_u(r+l)}$.
+\end{proof}
+
+\begin{lemma}[A ground state without entanglement across the ball]
+    \label{lem:gap_stability_product_ground_state}
+    \lean{ManyBody.exists_cutRank_le_one_of_mem_supportedOperators}
+    \leanok
+    \uses{thm:sites_supported_subalgebra}
+    Let $P\in\mathcal A_B$ and $\psi\ne0$ with $P\psi=\psi$. There is a unit vector $\varphi$ with
+    $P\varphi=\varphi$ that is a product of a vector on $B$ and a vector on $V\setminus B$.
+\end{lemma}
+\begin{proof}\leanok
+    Choose a basis configuration $\tau$ of $V\setminus B$ at which $\psi$ does not vanish. The
+    projection $E$ onto $\tau$ commutes with $P$, so $PE\psi=E\psi\ne0$, and $E\psi$ is the
+    product of a vector on $B$ and $\ket\tau$. Normalize it.
+\end{proof}
+
+\begin{theorem}[Local topological order implies an area law]
+    \label{thm:gap_stability_area_law}
+    \lean{ManyBody.Interaction.HasLocalTQO.regionEntropy_le_of_mem_zeroSpace,
+        ManyBody.Interaction.HasLocalTQO.regionEntropy_le,
+        ManyBody.regionEntropy_le_of_compression}
+    \leanok
+    \uses{def:gap_stability_local_tqo, def:hamiltonians_zero_space,
+        def:finite_product_regional_entropy}
+    Let the terms be positive semidefinite, let every sphere of radius $q$ in $G$ have at most
+    $\mathcal K(q+1)^k$ sites and let every site have at most $D$ states. Let the interaction have
+    local topological quantum order $\Delta\ge0$ up to the scale $M$, and let $r\le M$ and
+    $1\le l\le M$ with $\Delta(l)\le l/(r+1)$. Then every unit vector $\psi$ annihilated by all
+    terms satisfies~\cite{Michalakis2013Stability}
+    \begin{align*}
+        S(\rho_\psi(b_u(r)))\le(2^k+4)\,\mathcal K\,l\,(r+1)^k\log D.
+    \end{align*}
+    It suffices that $\psi$ is annihilated by the terms supported in $b_u(r+l)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:gap_stability_product_ground_state, lem:gap_stability_compression_reduced_states,
+        thm:finite_product_araki_lieb, thm:conditional_entropy_continuity,
+        lem:gap_stability_region_projection}
+    Put $A=b_u(r)$ and $B=b_u(r+l)$. If $l>r+1$, the bound follows from
+    $S(\rho_\psi(A))\le\lvert A\rvert\log D$. Let $l\le r+1$, and let $\varphi$ be the vector of
+    Lemma~\ref{lem:gap_stability_product_ground_state} for $P=P_B$. Its entropy on $B$ is zero, so
+    its entropy on $A$ is at most that on $B\setminus A$, which is at most
+    $\lvert B\setminus A\rvert\log D\le\mathcal K\,l\,2^k(r+1)^k\log D$. The trace distance of
+    $\rho_\psi(A)$ and $\rho_\varphi(A)$ is at most $\Delta(l)$. By continuity the two entropies
+    differ by at most $2\Delta(l)\lvert A\rvert\log D+2\log2$, and
+    $\Delta(l)\lvert A\rvert\le\mathcal K\,l\,(r+1)^k$. If $D=1$, the entropy is zero.
+\end{proof}
+
 \begin{lemma}[A telescoping sum of compressions]
     \label{lem:gap_stability_telescoping}
     \lean{ManyBody.Interaction.exists_telescoping_compressions}
@@ -614,7 +713,8 @@ Definition~\ref{def:spectral_patch}.
     \lean{ManyBody.IsUniformlyLocal}
     \leanok
     \uses{def:dynamics_interaction}
-    Let $R,v_R,k\in\N$ and $b_0,\mathcal K\in\R$. The interaction $\Phi$ is uniformly local with
+    Let $R,v_R,k\in\N$ and $b_0,\mathcal K\in\R$. An interaction $\Phi$ with terms $h_i$ in the local
+    algebras of the supports $T_i$ is uniformly local with
     these constants if every support $T_i$ is nonempty, has at most $v_R$ sites and graph
     diameter at most $R$, if $\sum_{i:x\in T_i}\lVert h_i\rVert\le b_0$ for every $x\in V$, and
     if every sphere of radius $d$ in $\mathcal G$ has at most $\mathcal K(d+1)^k$ sites.

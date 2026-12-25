@@ -280,12 +280,13 @@ theorem exists_norm_propagator_mul_sub_regionExpectation_le (Kg : ℝ) (kg : ℕ
         ‖(U s * (U r)ᴴ)ᴴ * A * (U s * (U r)ᴴ) -
             regionExpectation (graphNeighborhood G S l) ((U s * (U r)ᴴ)ᴴ * A * (U s * (U r)ᴴ))‖ ≤
           b * ‖A‖ * S.card * (C * Real.exp (-(c * (l : ℝ) ^ α))) := by
-  obtain ⟨C, hC, hloc⟩ := exists_norm_propagator_sub_regionExpectation_le.{uV, uX, uk} Kg kg b₁
+  obtain ⟨C, hC, hloc⟩ :=
+      exists_norm_propagator_sub_regionExpectation_le.{uV, max uV uX, uk} Kg kg b₁
     hc hα hα1
   refine ⟨C, hC, ?_⟩
   intro V _ _ X _ _ κ _ T G hG Φ β b hb0 hb₁ hHerm hcont hβ hb U hU0 hU S A hA l r s hr hrs hs
   obtain ⟨W, hW0, hW, hWeq⟩ := exists_propagator_shift (G := fun s ↦ (Φ s).hamiltonian)
-    (Interaction.continuousOn_hamiltonian hcont)
+    (LocalInteraction.continuousOn_hamiltonian hcont)
     (fun s hs ↦ Interaction.isHermitian_hamiltonian (hHerm s hs)) hU0 hU hr
   have hmaps (u : ℝ) (hu : u ∈ Icc (0 : ℝ) 1) : min (r + u) 1 ∈ Icc (0 : ℝ) 1 :=
     ⟨le_min (by linarith [hr.1, hu.1]) zero_le_one, min_le_right _ _⟩
