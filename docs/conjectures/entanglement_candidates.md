@@ -1,0 +1,25 @@
+# Candidate claims on constrained and fragmented models
+
+A search on 2026-12-25 of about twenty papers on Hilbert-space fragmentation, scars, zero modes and
+symmetry-resolved entanglement. The TeX sources were read where a quotation is given. The list is not
+complete. Claims held by other sessions are left out.
+
+## Chosen
+
+| Claim | Source | Reason |
+|---|---|---|
+| The Fibonacci lower bounds on the number of zero modes of the PXP chain are attained for every length: "These bounds are found to be tight up to system sizes accessible by numerical exact diagonalization, and can be expected to be tight in general." | W. Buijsman, arXiv:2203.09264, abstract; the bounds are from arXiv:1711.03528 and arXiv:1806.10933 | One statement on the nullity of an explicit 0-1 matrix; checked in the source up to `L = 22` |
+
+## Considered
+
+| Claim | Source | Remark |
+|---|---|---|
+| The sectors of a generic model of quantum fragmentation are labelled by products of dimers and frozen segments: "We conjecture that for a generic QF model …" | arXiv:2604.06461 | "Generic" is not defined |
+| Long-time spin correlations of the `t`-`J_z` chain at infinite temperature are given by the conserved pattern alone | arXiv:1910.06341 | Precise, but needs a limit of long times and of large size in a nonintegrable model |
+| The largest Krylov sector of a dipole-conserving chain is exponentially small in the localized phase, and its complement in the thermal phase | arXiv:2210.02469, "Scaling conjecture" | Asymptotic; the critical filling is derived from it |
+| Inverse scars and the phase diagram of dipole-conserving chains | arXiv:2408.10321 | Numerical and not one statement |
+| A free string of length at least 3 generates a sector close to the size of the symmetry sector | arXiv:2506.10806 | "Close to" is not made precise |
+
+Read without finding a precise unproved claim of this kind: arXiv:2108.10324, 2109.00548, 2604.23659,
+2604.12907, 2604.15820, 2603.02338, 2510.06333, 2403.05515, 2606.15605, 2412.13951, 2605.18119,
+2011.08218, 2602.10205, 2411.03309.
