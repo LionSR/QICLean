@@ -26,6 +26,19 @@
 
 Results with independent content that merely lack a user were kept; see the last section.
 
+## Finding unused declarations
+
+A search for the name misses lemmas that a tactic applies through an attribute (`@[simp]`, `@[grind]`,
+`@[ext]`), and the constants of a proof term miss simp lemmas that hold by `rfl`. So:
+
+- take the constants of all compiled proofs, and count the generated copies of a lemma, such as
+  `isNear_zero._simp_1`, as uses of the lemma;
+- also search the text of this library, the blueprint, the documentation and the libraries that
+  depend on this one;
+- keep a lemma with such an attribute when a dependent library uses the definitions in its
+  statement, unless that library has been built without it;
+- build the whole library after the deletion.
+
 ## Weakened hypotheses
 
 The statements of all surviving declarations were compared with the previous ones: none
