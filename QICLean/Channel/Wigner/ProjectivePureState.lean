@@ -22,13 +22,8 @@ This module identifies a ray in a finite-dimensional complex Hilbert space with
 its normalized rank-one matrix. This is the pure-state model and transition
 probability used in Wolf, Chapter 1, lines 277--285.
 
-The pinned Mathlib provides `Projectivization.Basic`, `Projectivization.Action`,
-and semilinear `Projectivization.map`, but it does not yet provide the
-`TransitionProbability`, projective unitary, coordinate-conjugation, or Wigner
-rigidity modules available in the separately staged `zblore/csd-lean4`
-development. Accordingly, this module supplies only the finite-coordinate
-ray-to-matrix identification and its two elementary actions; it does not restate or prove
-Wigner rigidity.
+It also defines the action of unitaries and of coordinatewise conjugation on rays. Wigner's theorem
+is in `QICLean.Channel.Wigner.Rigidity`.
 
 ## Main declarations
 
