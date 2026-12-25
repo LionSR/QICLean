@@ -369,7 +369,7 @@ theorem reflect_max (r : R) {m : V → ℕ} (hmB : Bounded lk d m)
 
 section Counting
 
-variable [Fintype Dir] [DecidableEq Dir] [Fintype P] [DecidableEq P]
+variable [Fintype Dir] [Fintype P] [DecidableEq P]
 
 /-- The planes of direction `δ` on which the monomial `a` has no factor. -/
 def emptyPlanes (δ : Dir) (a : V → ℕ) : Finset P :=
@@ -378,7 +378,7 @@ def emptyPlanes (δ : Dir) (a : V → ℕ) : Finset P :=
 /-- The number of empty planes, over all directions. -/
 def emptyCount (a : V → ℕ) : ℕ := ∑ δ, (emptyPlanes g δ a).card
 
-omit [DecidableEq V] [Fintype Dir] [DecidableEq Dir] [DecidableEq E] in
+omit [DecidableEq V] [Fintype Dir] [DecidableEq E] in
 theorem emptyPlanes_reflect_other {r : R} {δ : Dir} (hδ : δ ≠ g.dir r) (s : SignType)
     (m : V → ℕ) :
     emptyPlanes g δ m ⊆ emptyPlanes g δ (restrict g r s m + restrict g r s m ∘ g.σ r) := by
@@ -390,7 +390,7 @@ theorem emptyPlanes_reflect_other {r : R} {δ : Dir} (hδ : δ ≠ g.dir r) (s :
     (ht _ (by rw [g.plane_σ_other r δ v hδ, hv])).le)
   simp [h1, h2]
 
-omit [DecidableEq V] [Fintype Dir] [DecidableEq Dir] [DecidableEq E] in
+omit [DecidableEq V] [Fintype Dir] [DecidableEq E] in
 theorem emptyPlanes_reflect {r : R} {s : SignType} (hs : s ≠ 0) (m : V → ℕ) :
     (Finset.univ.filter fun t ↦ g.planeSide r t = 0) ∪
         (emptyPlanes g (g.dir r) m).filter (fun t ↦ g.planeSide r t = s) ∪
@@ -418,7 +418,7 @@ theorem emptyPlanes_reflect {r : R} {s : SignType} (hs : s ≠ 0) (m : V → ℕ
     have h2 := Nat.le_zero.mp ((restrict_le g r s m (g.σ r v)).trans (hE _ hσv).le)
     simp [h1, h2]
 
-omit [DecidableEq V] [Fintype Dir] [DecidableEq Dir] [DecidableEq E] in
+omit [DecidableEq V] [Fintype Dir] [DecidableEq E] in
 theorem card_emptyPlanes_reflect {r : R} {s : SignType} (hs : s ≠ 0) (m : V → ℕ) :
     (Finset.univ.filter fun t ↦ g.planeSide r t = 0).card +
         2 * ((emptyPlanes g (g.dir r) m).filter (fun t ↦ g.planeSide r t = s)).card ≤
@@ -442,7 +442,7 @@ theorem card_emptyPlanes_reflect {r : R} {s : SignType} (hs : s ≠ 0) (m : V �
     Finset.card_image_of_injective _ hinj]
   ring
 
-omit [DecidableEq V] [Fintype Dir] [DecidableEq Dir] [DecidableEq E] in
+omit [DecidableEq V] [Fintype Dir] [DecidableEq E] in
 theorem card_emptyPlanes_split (r : R) (m : V → ℕ) :
     (emptyPlanes g (g.dir r) m).card =
       ((emptyPlanes g (g.dir r) m).filter (fun t ↦ g.planeSide r t = 0)).card +
@@ -462,6 +462,7 @@ theorem fixed_mem_emptyPlanes {r : R} {m : V → ℕ}
     (h2 : emptyCount g (restrict g r SignType.pos m + restrict g r SignType.pos m ∘ g.σ r) ≤
       emptyCount g m)
     {t : P} (ht : g.planeSide r t = 0) : t ∈ emptyPlanes g (g.dir r) m := by
+  classical
   have hsplit (x : V → ℕ) : emptyCount g x = (emptyPlanes g (g.dir r) x).card +
       ∑ δ' ∈ Finset.univ.erase (g.dir r), (emptyPlanes g δ' x).card :=
     (Finset.add_sum_erase _ _ (Finset.mem_univ _)).symm
@@ -486,13 +487,17 @@ theorem fixed_mem_emptyPlanes {r : R} {m : V → ℕ}
     rw [hEq]; simp [ht]
   exact (Finset.mem_filter.mp this).1
 
+omit [DecidableEq P] [Fintype Dir] [Fintype P] in
 include hRP hrow in
 /-- **Reflection positivity in the planes of every direction bounds the monomials**: under the
 hypotheses of reflection positivity and of the row identity for a family of reflections with the
 geometry `g`, and `ω 1 = 1`, every monomial of degree at most `d` on every link has
 `|ω a| ≤ 1`. -/
-theorem norm_le_one (hω0 : ω 0 = 1) {a : V → ℕ} (ha : Bounded lk d a) : ‖ω a‖ ≤ 1 := by
+theorem norm_le_one [Finite Dir] [Finite P] (hω0 : ω 0 = 1) {a : V → ℕ} (ha : Bounded lk d a) :
+    ‖ω a‖ ≤ 1 := by
   classical
+  haveI := Fintype.ofFinite Dir
+  haveI := Fintype.ofFinite P
   set S : Finset (V → ℕ) := (Finset.univ.image fun f : V → Fin (d + 1) ↦
     fun v ↦ (f v : ℕ)).filter (Bounded lk d)
   have memS : ∀ b, Bounded lk d b → b ∈ S := fun b hb ↦ Finset.mem_filter.mpr
