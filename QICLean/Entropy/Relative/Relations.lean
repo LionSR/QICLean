@@ -149,7 +149,7 @@ theorem re_trace_sub_le_mul_quantumRelativeEntropy {ρ σ : Matrix n n ℂ}
     (hsupp : ∀ v : n → ℂ, σ *ᵥ v = 0 → ρ *ᵥ v = 0) (a : ℝ) :
     (ρ - ρ ^ a * σ ^ (1 - a)).trace.re ≤ (1 - a) * quantumRelativeEntropy ρ σ := by
   rw [re_trace_sub_rpow_mul_rpow_eq_double_sum hρ hσ,
-    quantumRelativeEntropy_eq_double_sum hρ.isHermitian hσ.isHermitian]
+    quantumRelativeEntropy_spectral hρ.isHermitian hσ.isHermitian]
   simp only [Finset.mul_sum]
   refine Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ ?_
   set P := Complex.normSq (((star (hρ.isHermitian.eigenvectorUnitary : Matrix n n ℂ)) *
@@ -242,7 +242,7 @@ theorem tendsto_tsallisRelativeEntropy_one {ρ σ : Matrix n n ℂ}
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     rw [mul_div_right_comm]
   simp_rw [htsallis]
-  rw [quantumRelativeEntropy_eq_double_sum hρh hσh]
+  rw [quantumRelativeEntropy_spectral hρh hσh]
   refine tendsto_finsetSum Finset.univ fun i _ ↦ tendsto_finsetSum Finset.univ fun j _ ↦ ?_
   by_cases hPz : P i j = 0
   · simp [hPz, show Complex.normSq (((star (hρh.eigenvectorUnitary : Matrix n n ℂ)) *

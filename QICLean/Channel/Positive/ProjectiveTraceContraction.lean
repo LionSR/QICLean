@@ -467,7 +467,7 @@ private theorem positiveHermitianLift_ne_zero_of_density
 
 /-- For a positive trace-preserving matrix map, every pair of density inputs
 (including singular states) witnesses a lower bound on the interior diameter. -/
-theorem projectiveEDist_density_outputs_le_positiveMapProjectiveDiameter [NeZero D]
+theorem projectiveEDist_density_outputs_le_positiveMapProjectiveDiameter
     {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) {A B : Mat[D]}
     (hA : A ∈ densityMatrices D) (hB : B ∈ densityMatrices D) :
@@ -596,7 +596,7 @@ theorem positiveMapProjectiveDiameter_eq_zero_iff_replacement [NeZero D]
 to have the same kernel, even when both outputs are singular.
 Uses the pairwise support criterion of Wolf, *Quantum Channels & Operations*,
 Proposition 8.4. -/
-theorem kernel_eq_of_positiveMapProjectiveDiameter_ne_top [NeZero D]
+theorem kernel_eq_of_positiveMapProjectiveDiameter_ne_top
     {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) (hd : positiveMapProjectiveDiameter T hT ≠ ⊤)
     {A B : Mat[D]} (hA : A ∈ densityMatrices D) (hB : B ∈ densityMatrices D) :
@@ -729,7 +729,7 @@ private theorem lowerRatio_mul_diagonal_le {x y : Herm[D']}
 
 /-- Two diagonal comparisons on a pair of density outputs lower-bound the
 interior diameter using the product of their two comparison scales. -/
-theorem one_le_exp_diameter_mul_of_output_diagonals [NeZero D]
+theorem one_le_exp_diameter_mul_of_output_diagonals
     {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) (hfin : positiveMapProjectiveDiameter T hT ≠ ⊤)
     {A B : Mat[D]} (hA : A ∈ densityMatrices D) (hB : B ∈ densityMatrices D)

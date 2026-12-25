@@ -535,7 +535,7 @@ namespace ManyBody
 
 /-- The coordinate of a site of the ring, as a residue: subtraction of sites is subtraction of
 residues. -/
-private theorem natCast_val_sub {n : ℕ} [NeZero n] (u v : Fin n) :
+private theorem natCast_val_sub {n : ℕ} (u v : Fin n) :
     (((v - u : Fin n) : ℕ) : ZMod n) = ((v : ℕ) : ZMod n) - ((u : ℕ) : ZMod n) := by
   rw [Fin.val_sub, ZMod.natCast_mod, Nat.cast_add, Nat.cast_sub u.isLt.le, ZMod.natCast_self]
   ring

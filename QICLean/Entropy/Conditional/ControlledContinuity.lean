@@ -416,7 +416,7 @@ theorem abs_mutualInformation_sub_le_sqrt_fin {dA dB : ℕ}
 
 /-- Continuity of conditional entropy for normalized Gram matrices `X Xᴴ` and `Y Yᴴ` in terms of
 the squared Frobenius distance `‖X - Y‖_F²`. -/
-theorem conditional_gram_modulus {k : Type*} [Fintype k] [Nonempty m] [Nonempty n]
+theorem conditional_gram_modulus {k : Type*} [Fintype k] [Nonempty m]
     (X Y : Matrix (m × n) k ℂ) (hX : frobeniusNormSq X = 1) (hY : frobeniusNormSq Y = 1) :
     |conditionalEntropy (X * Xᴴ) (isHermitian_mul_conjTranspose_self X) -
         conditionalEntropy (Y * Yᴴ) (isHermitian_mul_conjTranspose_self Y)| ≤

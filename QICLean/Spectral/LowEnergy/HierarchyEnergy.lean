@@ -356,14 +356,14 @@ theorem sum_edgePartition {α β A : Type*} [Fintype α] [Fintype β] [Decidable
 
 /-- A fibre sum has norm at most the cardinality of the index type times a uniform bound. -/
 theorem norm_edgePartition_le {α β E : Type*} [Fintype α] [DecidableEq β]
-    [NormedAddCommGroup E] (f : α → β) (a : α → E) {J : ℝ} (hJ : 0 ≤ J)
+    [NormedAddCommGroup E] (f : α → β) (a : α → E) {J : ℝ}
     (ha : ∀ i, ‖a i‖ ≤ J) (j : β) : ‖edgePartition f a j‖ ≤ Fintype.card α * J := by
   unfold edgePartition
   calc
     _ ≤ ∑ i ∈ Finset.univ.filter (fun i ↦ f i = j), ‖a i‖ := norm_sum_le _ _
-    _ ≤ ∑ i ∈ Finset.univ.filter (fun i ↦ f i = j), J := Finset.sum_le_sum fun i _ ↦ ha i
-    _ = ((Finset.univ.filter (fun i ↦ f i = j)).card : ℝ) * J := by simp
-    _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast Finset.card_le_univ _) hJ
+    _ ≤ ∑ i, ‖a i‖ := Finset.sum_le_univ_sum_of_nonneg fun i ↦ norm_nonneg _
+    _ ≤ ∑ _i : α, J := Finset.sum_le_sum fun i _ ↦ ha i
+    _ = _ := by simp
 
 section EdgePartitionMatrices
 
@@ -389,7 +389,7 @@ theorem centered_edgePartition (f : α → β) (a : α → Matrix n n ℂ)
 /-- The residual of a fibre sum is bounded by the index cardinality times a uniform residual
 bound. Hastings, arXiv:cond-mat/0508554v3, equation `low`, lines 628–639 and 745–756. -/
 theorem residual_edgePartition_le (f : α → β) (a : α → Matrix n n ℂ)
-    (ψ : EuclideanSpace ℂ n) {ε : ℝ} (hε : 0 ≤ ε)
+    (ψ : EuclideanSpace ℂ n) {ε : ℝ}
     (ha : ∀ i, ‖toEuclideanLin
       (a i - ((⟪ψ, toEuclideanLin (a i) ψ⟫_ℂ).re : ℂ) • 1) ψ‖ ≤ ε) (j : β) :
     ‖toEuclideanLin
@@ -399,29 +399,29 @@ theorem residual_edgePartition_le (f : α → β) (a : α → Matrix n n ℂ)
   rw [centered_edgePartition]
   simp only [edgePartition, map_sum, LinearMap.sum_apply]
   exact norm_edgePartition_le f
-    (fun i ↦ toEuclideanLin (a i - ((⟪ψ, toEuclideanLin (a i) ψ⟫_ℂ).re : ℂ) • 1) ψ) hε ha j
+    (fun i ↦ toEuclideanLin (a i - ((⟪ψ, toEuclideanLin (a i) ψ⟫_ℂ).re : ℂ) • 1) ψ) ha j
 
 /-- Uniform centred-norm bounds give a centred-norm bound on every fibre sum. -/
 theorem centeredNorm_edgePartition_le (f : α → β) (a : α → Matrix n n ℂ)
-    (ψ : EuclideanSpace ℂ n) {K : ℝ} (hK : 0 ≤ K)
+    (ψ : EuclideanSpace ℂ n) {K : ℝ}
     (ha : ∀ i, ‖a i - ((⟪ψ, toEuclideanLin (a i) ψ⟫_ℂ).re : ℂ) • 1‖ ≤ K) (j : β) :
     ‖edgePartition f a j -
       ((⟪ψ, toEuclideanLin (edgePartition f a j) ψ⟫_ℂ).re : ℂ) • 1‖ ≤
       Fintype.card α * K := by
   rw [centered_edgePartition]
-  exact norm_edgePartition_le f _ hK ha j
+  exact norm_edgePartition_le f _ ha j
 
 /-- Uniform operator-norm bounds give the centred-norm bound `2 |α| J` on every fibre sum.
 Hastings, arXiv:cond-mat/0508554v3, lines 676–695 and 745–756. -/
 theorem centeredNorm_edgePartition_le_two_mul (f : α → β) (a : α → Matrix n n ℂ)
-    {ψ : EuclideanSpace ℂ n} (hψ : ‖ψ‖ = 1) {J : ℝ} (hJ : 0 ≤ J)
+    {ψ : EuclideanSpace ℂ n} (hψ : ‖ψ‖ = 1) {J : ℝ}
     (ha : ∀ i, ‖a i‖ ≤ J) (j : β) :
     ‖edgePartition f a j -
       ((⟪ψ, toEuclideanLin (edgePartition f a j) ψ⟫_ℂ).re : ℂ) • 1‖ ≤
       2 * Fintype.card α * J := by
   refine (norm_sub_smul_one_le_two_mul
     (abs_re_inner_toEuclideanLin_le (edgePartition f a j) hψ)).trans ?_
-  linarith [norm_edgePartition_le f a hJ ha j]
+  linarith [norm_edgePartition_le f a ha j]
 
 end EdgePartitionMatrices
 

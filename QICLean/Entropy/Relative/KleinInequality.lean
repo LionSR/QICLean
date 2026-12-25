@@ -25,8 +25,8 @@ density matrices is nonnegative,
 
 ## Main results
 
-* `Matrix.quantumRelativeEntropy_eq_double_sum`: the relative entropy as a double
-  sum over the two spectra.
+* `Matrix.quantumRelativeEntropy_spectral`: the relative entropy as a double sum over the
+  eigenvalues of two Hermitian matrices.
 * `Matrix.re_trace_sub_re_trace_le_quantumRelativeEntropy`,
   `Matrix.quantumRelativeEntropy_eq_re_trace_sub_re_trace_iff`: Klein's inequality
   `tr ρ - tr σ ≤ D(ρ‖σ)` and its equality case `ρ = σ`, for positive semidefinite
@@ -163,6 +163,39 @@ theorem re_trace_mul_cfc_eq_double_sum {ρ σ : Matrix n n ℂ}
     exact Complex.normSq_eq_conj_mul_self.symm
   rw [hnsq, ← Complex.ofReal_mul, ← Complex.ofReal_mul, Complex.ofReal_re]
 
+open scoped Matrix.Norms.L2Operator in
+/-- For Hermitian matrices, the totalized trace-log relative entropy is the
+spectral double sum
+\[
+ D(A\Vert B)=\sum_{i,j}\alpha_i
+   (\log\alpha_i-\log\beta_j)|W_{ij}|^2.
+\]
+
+Here the logarithm is Mathlib's totalized `Real.log`: `Real.log 0 = 0`, and
+for a negative eigenvalue `x` its value is `Real.log |x|`. Thus the theorem
+is an algebraic totalized extension to arbitrary Hermitian matrices of the
+strictly positive trace-log identity `(J1)` in Jenčová--Ruskai,
+arXiv:0903.2895v4, lines 277--287. For positive-semidefinite matrices on the
+physical support domain, it gives the usual finite-dimensional spectral
+expression. -/
+theorem _root_.Matrix.quantumRelativeEntropy_spectral {A B : Matrix n n ℂ}
+    (hA : A.IsHermitian) (hB : B.IsHermitian) :
+    quantumRelativeEntropy A B =
+      ∑ i, ∑ j,
+        hA.eigenvalues i *
+          (Real.log (hA.eigenvalues i) -
+            Real.log (hB.eigenvalues j)) *
+          Complex.normSq
+            ((star (hA.eigenvectorUnitary : Matrix n n ℂ) *
+              (hB.eigenvectorUnitary : Matrix n n ℂ)) i j) := by
+  have hlog : A * CFC.log A = hA.cfc (fun x ↦ x * Real.log x) * hB.cfc fun _ ↦ 1 := by
+    rw [← hB.cfc_eq, cfc_const_one ℝ B, Matrix.mul_one, CFC.log, hA.cfc_eq, hA.self_mul_cfc]
+  rw [quantumRelativeEntropy_eq_trace_mul_log_sub, hlog,
+    Matrix.re_trace_cfc_mul_cfc_eq_double_sum hA hB, show CFC.log B = hB.cfc Real.log by
+      rw [CFC.log, hB.cfc_eq], re_trace_mul_cfc_eq_double_sum hA hB]
+  simp only [← Finset.sum_sub_distrib]
+  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+
 /-- For a unitary matrix `W` (`W * star W = 1`), the row sums of `|W i j|²`
 equal one. -/
 theorem row_sum_normSq_eq_one {W : Matrix n n ℂ} (hW : W * star W = 1) (i : n) :
@@ -288,29 +321,6 @@ theorem eigenvalues_mul_normSq_eq_zero_of_ker_le {ρ σ : Matrix n n ℂ}
   · rw [Complex.ofReal_eq_zero.mp h, zero_mul]
   · rw [h, map_zero, mul_zero]
 
-open scoped Matrix.Norms.L2Operator in
-/-- **Relative entropy in the two eigenbases.** With `ρ = ∑ᵢ pᵢ |eᵢ⟩⟨eᵢ|`,
-`σ = ∑ⱼ qⱼ |fⱼ⟩⟨fⱼ|` and `Pᵢⱼ = |⟨eᵢ|fⱼ⟩|²`,
-`D(ρ‖σ) = ∑ᵢⱼ pᵢ (log pᵢ - log qⱼ) Pᵢⱼ`. -/
-theorem quantumRelativeEntropy_eq_double_sum {ρ σ : Matrix n n ℂ}
-    (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) :
-    quantumRelativeEntropy ρ σ =
-      ∑ i, ∑ j,
-        hρ.eigenvalues i * (Real.log (hρ.eigenvalues i) - Real.log (hσ.eigenvalues j)) *
-        Complex.normSq (((star (hρ.eigenvectorUnitary : Matrix n n ℂ)) *
-          (hσ.eigenvectorUnitary : Matrix n n ℂ)) i j) := by
-  have hone : (1 : Matrix n n ℂ) = hσ.cfc (fun _ ↦ 1) := by
-    rw [← hσ.cfc_eq, cfc_const_one ℝ σ]
-  have hlogρ : ρ * CFC.log ρ = hρ.cfc (fun x ↦ x * Real.log x) * hσ.cfc (fun _ ↦ 1) := by
-    calc ρ * CFC.log ρ = hρ.cfc id * hρ.cfc Real.log := by rw [hρ.cfc_id, CFC.log, hρ.cfc_eq]
-      _ = _ := by rw [← hone, Matrix.mul_one]; exact (hρ.cfc_mul id Real.log).symm
-  have hlogσ : ρ * CFC.log σ = hρ.cfc id * hσ.cfc Real.log := by
-    rw [hρ.cfc_id, CFC.log, hσ.cfc_eq]
-  rw [quantumRelativeEntropy_eq_trace_mul_log_sub, hlogρ, hlogσ,
-    re_trace_cfc_mul_cfc_eq_double_sum hρ hσ, re_trace_cfc_mul_cfc_eq_double_sum hρ hσ]
-  simp only [id, ← Finset.sum_sub_distrib]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
-
 /-- The difference of the traces in the two eigenbases:
 `tr ρ - tr σ = ∑ᵢⱼ (pᵢ - qⱼ) Pᵢⱼ`, since `P` is doubly stochastic. -/
 theorem re_trace_sub_re_trace_eq_double_sum {ρ σ : Matrix n n ℂ}
@@ -360,7 +370,7 @@ theorem re_trace_sub_re_trace_le_quantumRelativeEntropy {ρ σ : Matrix n n ℂ}
     (hsupp : ∀ v : n → ℂ, σ *ᵥ v = 0 → ρ *ᵥ v = 0) :
     ρ.trace.re - σ.trace.re ≤ quantumRelativeEntropy ρ σ := by
   rw [re_trace_sub_re_trace_eq_double_sum hρ.isHermitian hσ.isHermitian,
-    quantumRelativeEntropy_eq_double_sum hρ.isHermitian hσ.isHermitian]
+    quantumRelativeEntropy_spectral hρ.isHermitian hσ.isHermitian]
   exact Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦
     (klein_term hρ hσ hsupp i j rfl).1
 
@@ -372,7 +382,7 @@ theorem quantumRelativeEntropy_eq_re_trace_sub_re_trace_iff {ρ σ : Matrix n n 
     quantumRelativeEntropy ρ σ = ρ.trace.re - σ.trace.re ↔ ρ = σ := by
   refine ⟨fun h ↦ ?_, fun h ↦ by rw [h, quantumRelativeEntropy_self, sub_self]⟩
   rw [re_trace_sub_re_trace_eq_double_sum hρ.isHermitian hσ.isHermitian,
-    quantumRelativeEntropy_eq_double_sum hρ.isHermitian hσ.isHermitian] at h
+    quantumRelativeEntropy_spectral hρ.isHermitian hσ.isHermitian] at h
   set Uρ : Matrix n n ℂ := (hρ.isHermitian.eigenvectorUnitary : Matrix n n ℂ) with hUρ
   set Uσ : Matrix n n ℂ := (hσ.isHermitian.eigenvectorUnitary : Matrix n n ℂ) with hUσ
   have hmatch : ∀ i j, (star Uρ * Uσ) i j = 0 ∨

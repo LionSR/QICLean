@@ -151,7 +151,7 @@ theorem posSemidef_state (hD : D.IsAdmissible) {t : ℝ} (ht : 0 ≤ t) {k : ℕ
 
 omit [Fintype H] [∀ h, Fintype (C h)] in
 /-- The transport state of the zero vector vanishes at every leaf and every parameter. -/
-@[simp] theorem state_zero_pre (n : V → ℕ) [∀ v, NeZero (n v)] (t : ℝ) (k : ℕ) (p : ℝ)
+@[simp] theorem state_zero_pre (n : V → ℕ) (t : ℝ) (k : ℕ) (p : ℝ)
     (j : Σ h, Option (C h)) (u : ℝ) : D.state n t k 0 p j u = 0 := by
   simp [state, Transport.transportState, Transport.filteredVector, Transport.filteredRaw]
 

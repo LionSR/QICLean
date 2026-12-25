@@ -263,7 +263,7 @@ theorem normMap_eq
 The key input is that for PSD matrices, `trace = 0` iff the matrix is zero.
 -/
 theorem normMap_mem_densityMatrices
-    {D : ℕ} [NeZero D]
+    {D : ℕ}
     {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hEpos : IsPositiveMap (n := Fin D) E)
     (hNZ : ∀ ρ ∈ densityMatrices D, E ρ ≠ 0) :
@@ -318,7 +318,7 @@ theorem continuousAt_normMap
 
 /-- `normMap` is continuous on density matrices, assuming the denominator never vanishes there. -/
 theorem continuousOn_normMap_densityMatrices
-    {D : ℕ} [NeZero D]
+    {D : ℕ}
     {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hEpos : IsPositiveMap (n := Fin D) E)
     (hNZ : ∀ ρ ∈ densityMatrices D, E ρ ≠ 0) :

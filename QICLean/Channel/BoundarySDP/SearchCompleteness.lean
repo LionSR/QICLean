@@ -163,6 +163,17 @@ theorem exists_rationalApproxCertificateTestValues_of_mem_searchGrid
   · intro i j
     exact eq_complex_of_rationalComplexCoordinates (hGN i j)
 
+/-- Replacing `M` by a nearby `M'` adds the entrywise distance to the error of an approximate
+Gram factor. -/
+private lemma norm_add_smul_one_sub_gram_le {m k : Type*} [DecidableEq m] [Fintype k]
+    {M M' : Matrix m m ℂ} {Q : Matrix m k ℂ} {ε θ ζ : ℝ} (hM : ∀ i j, ‖(M - M') i j‖ ≤ θ)
+    (hQ : ∀ i j, ‖(M + (ε : ℂ) • (1 : Matrix m m ℂ) - Q * Qᴴ) i j‖ ≤ ζ) (i j : m) :
+    ‖(M' + (ε : ℂ) • (1 : Matrix m m ℂ) - Q * Qᴴ) i j‖ ≤ θ + ζ := by
+  rw [show M' + (ε : ℂ) • (1 : Matrix m m ℂ) - Q * Qᴴ =
+    (M + (ε : ℂ) • (1 : Matrix m m ℂ) - Q * Qᴴ) - (M - M') by module, Matrix.sub_apply,
+    add_comm θ]
+  exact (norm_sub_le _ _).trans (add_le_add (hQ i j) (hM i j))
+
 /-- Simultaneous concrete rounding of the three primary matrices and their three Gram
 factors preserves the unified certificate after explicit enlargement of every affected
 tolerance.  This is the finite-search completeness statement for the rounded algebraic
@@ -214,45 +225,9 @@ theorem IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_explicit
     h.exists_explicit_primary_search hZ hθA hθb
   obtain ⟨QA, hQAgrid, QP, hQPgrid, QN, hQNgrid, hQAclose, hQPclose, hQNclose⟩ :=
     h.exists_rational_gram_search hζA hζb
-  have hAclose' : ∀ i j, ‖(A' - A) i j‖ ≤ θA := by
-    intro i j
-    rw [Matrix.sub_apply, norm_sub_rev]
-    exact hAclose i j
-  have hPclose' : ∀ i j, ‖(P' - P) i j‖ ≤ θb := by
-    intro i j
-    rw [Matrix.sub_apply, norm_sub_rev]
-    exact hPclose i j
-  have hNclose' : ∀ i j, ‖(N' - N) i j‖ ≤ θb := by
-    intro i j
-    rw [Matrix.sub_apply, norm_sub_rev]
-    exact hNclose i j
-  have hAfactor : ∀ i j,
-      ‖(A' + (ε : ℂ) • (1 : Matrix (Fin n) (Fin n) ℂ) - QA * QAᴴ) i j‖ ≤
-        θA + ζA := by
-    intro i j
-    have hid : A' + (ε : ℂ) • (1 : Matrix (Fin n) (Fin n) ℂ) - QA * QAᴴ =
-        (A' - A) + (A + (ε : ℂ) • (1 : Matrix (Fin n) (Fin n) ℂ) - QA * QAᴴ) := by
-      module
-    rw [hid, Matrix.add_apply]
-    exact (norm_add_le _ _).trans (add_le_add (hAclose' i j) (hQAclose i j))
-  have hPfactor : ∀ i j,
-      ‖(P' + (εb : ℂ) • (1 : Matrix (s × b) (s × b) ℂ) - QP * QPᴴ) i j‖ ≤
-        θb + ζb := by
-    intro i j
-    have hid : P' + (εb : ℂ) • (1 : Matrix (s × b) (s × b) ℂ) - QP * QPᴴ =
-        (P' - P) + (P + (εb : ℂ) • (1 : Matrix (s × b) (s × b) ℂ) - QP * QPᴴ) := by
-      module
-    rw [hid, Matrix.add_apply]
-    exact (norm_add_le _ _).trans (add_le_add (hPclose' i j) (hQPclose i j))
-  have hNfactor : ∀ i j,
-      ‖(N' + (εb : ℂ) • (1 : Matrix (s × b) (s × b) ℂ) - QN * QNᴴ) i j‖ ≤
-        θb + ζb := by
-    intro i j
-    have hid : N' + (εb : ℂ) • (1 : Matrix (s × b) (s × b) ℂ) - QN * QNᴴ =
-        (N' - N) + (N + (εb : ℂ) • (1 : Matrix (s × b) (s × b) ℂ) - QN * QNᴴ) := by
-      module
-    rw [hid, Matrix.add_apply]
-    exact (norm_add_le _ _).trans (add_le_add (hNclose' i j) (hQNclose i j))
+  have hAfactor := norm_add_smul_one_sub_gram_le hAclose hQAclose
+  have hPfactor := norm_add_smul_one_sub_gram_le hPclose hQPclose
+  have hNfactor := norm_add_smul_one_sub_gram_le hNclose hQNclose
   have hAmin := neg_le_minEigenvalue_of_approx_gram_factor
     (ε₀ := ε) (ε := ε + ((n : ℝ) + 1) * (θA + ζA))
     (ζ := θA + ζA) hA'Herm (add_nonneg hθA.le hζA.le) QA hAfactor
