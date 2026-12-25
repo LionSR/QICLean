@@ -7,7 +7,6 @@ module
 
 public import QICLean.ManyBody.ChargeTransport.Fluctuations
 public import QICLean.ManyBody.ChargeTransport.Torus
-public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
 public import QICLean.ManyBody.Dynamics.InteractionOperations
 public import QICLean.ManyBody.Hamiltonian.PatchClustering
 import QICLean.Analysis.Exponential.AlmostInvariantProjection

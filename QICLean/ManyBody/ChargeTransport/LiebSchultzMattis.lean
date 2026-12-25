@@ -11,7 +11,6 @@ public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.PatchClustering
 public import QICLean.ManyBody.Sites.Relabel
 import QICLean.Analysis.Exponential.AlmostInvariantProjection
-import QICLean.Analysis.Exponential.MatrixFilter
 import QICLean.Analysis.Exponential.ProjectionCompression
 import QICLean.Analysis.Norm.ContractionChain
 import QICLean.ManyBody.ChargeTransport.Fluctuations

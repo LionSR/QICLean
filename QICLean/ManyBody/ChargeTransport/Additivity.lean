@@ -355,7 +355,7 @@ theorem exists_hasRapidDecay_isTorusTransport_mul (d : ℕ) {f : ℕ → ℝ} (h
       simp only [Matrix.mul_sub, Matrix.mul_add, trace_sub, trace_add]
       ring
     rw [h6]
-    refine (norm_add_le _ _).trans ((add_le_add ((norm_trace_mul_le hP hp _).trans
+    refine (norm_add_le _ _).trans ((add_le_add ((norm_trace_projection_mul_le hP hp _).trans
       (mul_le_mul_of_nonneg_left hdiff (Nat.cast_nonneg p))) h3).trans ?_)
     calc _ ≤ p * θ L + 2 * p * |f L| * (|C| * ((L : ℝ) + 1) ^ d) := by gcongr
       _ = p * (θ L + 2 * |C| * (((L : ℝ) + 1) ^ d * |f L|)) := by ring

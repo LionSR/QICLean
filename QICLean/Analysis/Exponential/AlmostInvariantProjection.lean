@@ -6,13 +6,14 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Exponential.VectorVariance
+import Mathlib.Analysis.Matrix.Order
 import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Algebra.Matrix.MatrixTracePairing
 import QICLean.Analysis.Exponential.MatrixFilter
 import QICLean.Analysis.Exponential.ProjectionCompression
 import QICLean.Analysis.Exponential.UnitaryEvolution
 import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.TraceInequality.TraceMulBound
 
 /-!
 # Commutators and evolutions with an almost invariant projection
@@ -24,7 +25,7 @@ on expectations in `ψ`, and a unitary matrix with small variance in `ψ` almost
 
 ## Main results
 
-* `Matrix.norm_trace_mul_le` — the trace against a projection.
+* `Matrix.norm_trace_projection_mul_le` — the trace against a projection.
 * `Matrix.norm_trace_mul_commutator_le` — the trace of a commutator.
 * `Matrix.norm_trace_conj_hermitianUnitaryPath_sub_le` — the trace of an evolved matrix.
 * `Matrix.norm_commutator_hermitianUnitaryPath_two_pi_le` — the commutator of `e^{-2πi G}` with `P`
@@ -42,7 +43,7 @@ on expectations in `ψ`, and a unitary matrix with small variance in `ψ` almost
 
 @[expose] public section
 
-open scoped Matrix.Norms.L2Operator InnerProductSpace
+open scoped Matrix.Norms.L2Operator InnerProductSpace MatrixOrder
 
 namespace Matrix
 
@@ -51,20 +52,10 @@ variable {n : Type*} [Fintype n] [DecidableEq n] {P A : Matrix n n ℂ} {p : ℕ
 /-! ### Traces against a projection -/
 
 /-- The trace of a matrix against a projection of trace `p` is at most `p` times its norm. -/
-theorem norm_trace_mul_le (hP : IsStarProjection P) (hp : P.trace = p) (B : Matrix n n ℂ) :
-    ‖(P * B).trace‖ ≤ p * ‖B‖ := by
-  obtain ⟨k, W, hW, hWP⟩ := hP.exists_matrix_range_isometry
-  have hk : k = p := by
-    have h := congrArg trace hWP
-    rw [trace_mul_comm, hW, trace_one, Fintype.card_fin, hp] at h
-    exact_mod_cast h
-  subst hk
-  rw [show (P * B).trace = (Wᴴ * B * W).trace by
-    rw [trace_mul_comm (Wᴴ * B), ← Matrix.mul_assoc, hWP]]
-  refine (norm_trace_le_card_mul_norm _).trans ?_
-  rw [Fintype.card_fin]
-  gcongr
-  exact norm_compression_le hW B
+theorem norm_trace_projection_mul_le (hP : IsStarProjection P) (hp : P.trace = p)
+    (B : Matrix n n ℂ) : ‖(P * B).trace‖ ≤ p * ‖B‖ := by
+  have h := (nonneg_iff_posSemidef.mp hP.nonneg).norm_trace_mul_le B
+  rwa [hp, Complex.natCast_re] at h
 
 /-- **The trace of a commutator against an almost invariant projection.** -/
 theorem norm_trace_mul_commutator_le (hP : IsStarProjection P) (hp : P.trace = p)
@@ -85,8 +76,8 @@ theorem norm_trace_mul_commutator_le (hP : IsStarProjection P) (hp : P.trace = p
   have hκ : 0 ≤ κ := (norm_nonneg _).trans h
   rw [h1]
   calc _ ≤ p * (κ * ‖B‖) + p * (‖B‖ * κ) := by
-        refine (norm_add_le _ _).trans (add_le_add ((norm_trace_mul_le hP hp _).trans ?_)
-          ((norm_trace_mul_le hP hp _).trans ?_)) <;>
+        refine (norm_add_le _ _).trans (add_le_add ((norm_trace_projection_mul_le hP hp _).trans ?_)
+          ((norm_trace_projection_mul_le hP hp _).trans ?_)) <;>
         · gcongr
           exact (norm_mul_le _ _).trans (by gcongr)
     _ = _ := by ring
@@ -227,7 +218,7 @@ theorem norm_trace_commutator_sub_commutator_le (hP : IsStarProjection P) (hp : 
   have h2 := norm_trace_mul_commutator_le hP hp h G₁
   have h3 := norm_trace_mul_commutator_le hP hp h Q₂
   have h4 : ‖(P * (G₂ * K₁ - K₁ * G₂)).trace‖ ≤ p * ζ :=
-    (norm_trace_mul_le hP hp _).trans (by gcongr)
+    (norm_trace_projection_mul_le hP hp _).trans (by gcongr)
   refine (norm_sub_le _ _).trans ((add_le_add (norm_sub_le _ _) h4).trans ?_)
   linarith
 

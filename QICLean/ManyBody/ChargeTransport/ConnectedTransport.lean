@@ -321,7 +321,7 @@ theorem norm_trace_regionTransport_add_le {e ε : ℝ} {P : Matrix (Config X) (C
     rw [mul_neg, trace_neg, mul_sub, trace_sub]
     ring
   rw [h2, norm_neg]
-  exact (norm_add_le _ _).trans (add_le_add ((norm_trace_mul_le hP hp _).trans
+  exact (norm_add_le _ _).trans (add_le_add ((norm_trace_projection_mul_le hP hp _).trans
     (mul_le_mul_of_nonneg_left (he s hs') (Nat.cast_nonneg p))) (ha s hs'))
 
 end Boundary

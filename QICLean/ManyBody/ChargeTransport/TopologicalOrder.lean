@@ -10,9 +10,7 @@ public import QICLean.ManyBody.Dynamics.DecayFunction
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Hamiltonian.PatchClustering
 public import QICLean.ManyBody.Sites.GraphBall
-import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.Exponential.AlmostInvariantProjection
-import QICLean.Analysis.Exponential.ProjectionCompression
 import QICLean.ManyBody.ChargeTransport.ConservedShells
 import QICLean.ManyBody.ChargeTransport.Index
 import QICLean.ManyBody.ChargeTransport.PatchIndex
@@ -77,7 +75,7 @@ private theorem deviation_one (hP : IsStarProjection P) (hp : P.trace = p) (hp1 
 
 private theorem norm_deviation_le (hP : IsStarProjection P) (hp : P.trace = p) (hp1 : 1 ≤ p)
     (A : Matrix n n ℂ) : ‖deviation P p A‖ ≤ 2 * ‖A‖ := by
-  have htr := norm_trace_mul_le hP hp A
+  have htr := norm_trace_projection_mul_le hP hp A
   have hk0 : (0 : ℝ) < p := by exact_mod_cast hp1
   have hP1 := hP.norm_le
   have h1 : ‖P * A * P‖ ≤ ‖A‖ :=

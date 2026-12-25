@@ -8,7 +8,6 @@ module
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.PatchClustering
 public import QICLean.Spectral.Projection.KernelCompletion
-import Mathlib.LinearAlgebra.Trace
 import QICLean.Analysis.Norm.ApproximateProjector
 import QICLean.Analysis.Projection.MatrixStarProjection
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.GroundProjection
