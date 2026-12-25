@@ -589,7 +589,7 @@ Hermitian and each supported inside the region `B` or outside it, and let its Ha
 gapped at `E₀` with positive gap and ground space the line through the unit vector `Ω`. Then
 `S_Ω(B) = 0`. Two-dimensional area law, `01-preliminaries.tex`, lines 116–134 (Lemma 2.2). -/
 theorem entropy_eq_zero_of_forall_subset_or_disjoint {Φ : Interaction X S}
-    (hherm : ∀ i, (Φ.term i).IsHermitian) {E₀ Δ : ℝ} (hΔ : 0 < Δ)
+    (hherm : ∀ i, (Φ.term i).IsHermitian) {E₀ Δ : ℝ} (_hΔ : 0 < Δ)
     {Ω : EuclideanSpace ℂ (Config X)} (hΩ : ‖Ω‖ = 1) (hgs : IsGapped Φ.hamiltonian E₀ Δ)
     (hspan : groundSpace Φ.hamiltonian E₀ = Submodule.span ℂ {Ω}) {B : Finset V}
     (hsplit : ∀ i, S i ⊆ B ∨ Disjoint (S i) B) :
@@ -649,7 +649,7 @@ theorem entropy_eq_zero_of_forall_subset_or_disjoint {Φ : Interaction X S}
   have hn' : ‖LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ c.symm.symm Ω‖ = 1 :=
     (LinearIsometryEquiv.norm_map _ _).trans hΩ
   obtain ⟨-, -, u, w, -, hprod, -, -⟩ :=
-    exists_isGapped_factors_of_kronecker_sum hKherm hLherm hΔ hn' hgs' hspan'
+    exists_isGapped_factors_of_kronecker_sum hKherm hLherm hn' hgs' hspan'
   have hΩc : ∀ p, Ω (c.symm p) = u p.1 * w p.2 := fun p ↦ by
     simpa [LinearIsometryEquiv.piLpCongrLeft_apply, Equiv.piCongrLeft'] using hprod p
   have hρ : regionState Ω B =

@@ -182,7 +182,7 @@ theorem exists_hasRapidDecay_transportedCharge_of_isLocalNet (d : ℕ) {f : ℕ 
       {𝓡 : Finset (Fin d → ZMod L) → StarSubalgebra ℂ (Matrix ι ι ℂ)}
       {q : (Fin d → ZMod L) → Matrix ι ι ℂ}
       {U Tm Tp Km Kp : Matrix ι ι ℂ} {Ω : EuclideanSpace ℂ ι},
-      IsLocalNet 𝓡 → IsLocalCharge 𝓡 q → U ∈ unitaryGroup ι ℂ → ‖Ω‖ = 1 →
+      IsLocalNet 𝓡 → IsLocalCharge 𝓡 (onSiteCharge q) → U ∈ unitaryGroup ι ℂ → ‖Ω‖ = 1 →
       -- (i)
       (∀ S, ∀ A ∈ 𝓡 S, ∀ n : ℕ,
         ∃ R ∈ 𝓡 (graphNeighborhood (torusGraph d L) S n),
@@ -281,8 +281,11 @@ theorem exists_hasRapidDecay_transportedCharge_of_isLocalNet (d : ℕ) {f : ℕ 
           · exact hcard S
       _ = _ := by ring
   have hsqrt : √|f L| ^ 2 = |f L| := Real.sq_sqrt (abs_nonneg _)
-  obtain ⟨m, hm⟩ := exists_int_norm_transportedCharge_sub_le_of_isLocalNet hR hq hdisj hΩ hU hTm
-    hTp hKm hKp hTmS hTpS (hR.mono (hKmS'.trans (torusStrip_subset (by simp; omega))) hKmS)
+  rw [← totalCharge_onSiteCharge] at hT hexp hvarK
+  obtain ⟨m, hm⟩ := exists_int_norm_transportedCharge_sub_le_of_isLocalNet hR hq hdisj subset_rfl
+    subset_rfl (fun Z _ ↦ subset_of_onSiteCharge_ne_zero q)
+    (fun Z _ ↦ subset_of_onSiteCharge_ne_zero q) hΩ hU
+    hTm hTp hKm hKp hTmS hTpS (hR.mono (hKmS'.trans (torusStrip_subset (by simp; omega))) hKmS)
     (hR.mono (hKpS'.trans (torusStrip_subset (by simp; omega))) hKpS)
     (hR.mono ((graphNeighborhood_torusStrip_subset _ _ _ _).trans
       (torusStrip_subset (by simp; omega))) hR₁)

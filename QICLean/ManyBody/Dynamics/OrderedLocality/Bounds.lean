@@ -7,8 +7,8 @@ module
 
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Supremum
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import QICLean.Analysis.Calculus.IntegralGronwall
 import QICLean.ManyBody.Dynamics.OrderedLocality.DifferenceBound
-import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Locality of dynamics in the ordered norm (Kim, Section 4, Proposition 2)
@@ -266,9 +266,9 @@ theorem log_orderedLocalitySup_le_shortTime
     rw [← intervalIntegral.integral_const_mul]
     exact intervalIntegral.integral_mono_on hs.1 (hf_int.const_mul β) hrhs_int fun u hu ↦
       orderedNorm_differenceOp_KR_le hd hcover hr hdist hJ hβ hβJ P (activeHam hJ P u) hu.1
-  have hgron := picard_gronwall_le_exp ht hφ_cont
+  have hgron := le_exp_integral_of_le_one_add_integral ht hφ_cont
     (fun s hs ↦ mul_nonneg hK_nn (mul_nonneg hs.1 (Real.exp_pos _).le))
-    hG_int (fun s _ ↦ orderedLocalitySup_le_card_sq hcover r_H J β s) hG_ineq
+    hG_int hG_ineq
   have hint_u : ∫ u in (0 : ℝ)..t, u = t ^ 2 / 2 := by simp
   have hint_φ : ∫ u in (0 : ℝ)..t, φ u ≤
       localityPrefactor D d r_H * (boxBoundary A).card *
@@ -425,14 +425,6 @@ theorem log_orderedNorm_pieceEvolution_le_linear
     have h3 := continuous_pieceEvolution (fun _ ↦ True) β P
     exact (continuous_orderedProductNorm (Finset.union_compl A)).comp
       ((continuous_star.comp (h1.mul h2)).mul h3)
-  have hW_bdd : ∀ s ∈ Set.Icc 0 t, splitNorm A (W s) ≤ (Fintype.card (Config X) : ℝ) ^ 2 := by
-    intro s _
-    have hW_u : W s ∈ Matrix.unitaryGroup (Config X) ℂ :=
-      mul_mem (Unitary.star_mem (mul_mem (pieceEvolution_mem_unitaryGroup _ β P s)
-        (pieceEvolution_mem_unitaryGroup _ β P s))) (pieceEvolution_mem_unitaryGroup _ β P s)
-    have h1 := orderedProductNorm_le_card_sq_mul_norm (Finset.union_compl A) (W s)
-    have h2 := CStarRing.norm_le_one_of_mem_unitary hW_u
-    exact h1.trans (by nlinarith [sq_nonneg (Fintype.card (Config X) : ℝ)])
   have hW_ineq : ∀ s ∈ Set.Icc 0 t,
       splitNorm A (W s) ≤ 1 + ∫ u in (0 : ℝ)..s, C_lin * splitNorm A (W u) := by
     intro s hs
@@ -486,8 +478,9 @@ theorem log_orderedNorm_pieceEvolution_le_linear
                 mul_le_mul_of_nonneg_left
                   (mul_le_mul_of_nonneg_right hkb (orderedProductNorm_nonneg _ _ _)) hβ
             _ = C_lin * splitNorm A (W u) := by simp only [C_lin]; ring
-  have hgron := picard_gronwall_le_exp ht (continuousOn_const : ContinuousOn (fun _ ↦ C_lin) _)
-    (fun _ _ ↦ hC_nn) (hW_cont.intervalIntegrable 0 t) hW_bdd hW_ineq
+  have hgron := le_exp_integral_of_le_one_add_integral ht
+    (continuousOn_const : ContinuousOn (fun _ ↦ C_lin) _) (fun _ _ ↦ hC_nn)
+    (hW_cont.intervalIntegrable 0 t) hW_ineq
   rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_comm t C_lin] at hgron
   have hU_eq : pieceEvolution (fun _ ↦ True) β P t = UA t * (UAc t * W t) := by
     have hU0_id : U0 t * (U0 t)ᴴ = 1 :=
