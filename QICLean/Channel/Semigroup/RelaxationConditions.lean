@@ -43,8 +43,8 @@ def IsLindbladSpanHermitianClosed (F : LindbladForm D) : Prop :=
   ∀ A : Mat, A ∈ lindbladSpan F → Aᴴ ∈ lindbladSpan F
 
 /-- The commutant of the Lindblad family contains only scalar multiples of the
-identity: `{Lⱼ}' = ℂ · 𝟙`.  This means the Lindblad operators act
-irreducibly on the matrix algebra `Mₐ(ℂ)`.
+identity: `{Lⱼ}' = ℂ · 𝟙`.  If the Lindblad span is also closed under Hermitian conjugation, this
+says that the Lindblad operators have no nontrivial common invariant subspace.
 This is the trivial-commutant condition appearing in Wolf Corollary 7.2(2). -/
 def HasLindbladSpanTrivialCommutant (F : LindbladForm D) : Prop :=
   ∀ A : Mat,
@@ -110,7 +110,7 @@ theorem full_algebra_generation_implies_no_blockUpperTriangular
   have hblock : ∀ j : Fin F.r, (1 - P) * F.L j * P = 0 :=
     lindblad_block_of_generatorPreservesCompression hP_nt.1 F hgen
   have hκ_block : (1 - P) * F.toGeneratorDecomp.κ * P = 0 :=
-    kappa_block_of_generatorPreservesCompression hP_nt.1 F hgen hblock
+    kappa_block_of_generatorPreservesCompression hP_nt.1 F hgen
   have hall (A : Mat) : (1 - P) * A * P = 0 := by
     refine lower_left_block_vanishes_on_adjoin hP_nt.1 _ ?_ A (hGen ▸ Algebra.mem_top)
     rintro _ (⟨j, rfl⟩ | rfl)
@@ -234,32 +234,32 @@ theorem not_isReducibleQDS_of_no_blockUpperTriangular_lindblad
 non-reducibility. -/
 theorem not_isReducible_of_generates_full_algebra
     (F : LindbladForm D)
-    (hGKSL : IsGKSLGenerator F.toLinearMap)
     (hGen : Algebra.adjoin ℂ
       (Set.range F.L ∪ ({F.toGeneratorDecomp.κ} : Set Mat)) = ⊤) :
     ¬ HasInvariantCompression F.toLinearMap := by
-  apply not_isReducibleQDS_of_no_blockUpperTriangular_lindblad hGKSL
+  apply not_isReducibleQDS_of_no_blockUpperTriangular_lindblad
+    ((gksl_iff_lindbladForm _).2 ⟨F, rfl⟩)
   exact full_algebra_generation_implies_no_blockUpperTriangular F hGen
 
 /-- Wolf Corollary 7.2 condition (2): Hermitian Lindblad span + trivial
 commutant implies non-reducibility. -/
 theorem not_isReducible_of_hermitian_span_trivial_commutant
     (F : LindbladForm D)
-    (hGKSL : IsGKSLGenerator F.toLinearMap)
     (hHerm : IsLindbladSpanHermitianClosed F)
     (hComm : HasLindbladSpanTrivialCommutant F) :
     ¬ HasInvariantCompression F.toLinearMap := by
-  apply not_isReducibleQDS_of_no_blockUpperTriangular_lindblad hGKSL
+  apply not_isReducibleQDS_of_no_blockUpperTriangular_lindblad
+    ((gksl_iff_lindbladForm _).2 ⟨F, rfl⟩)
   exact hermitian_span_trivial_commutant_implies_no_blockUpperTriangular F hHerm hComm
 
 /-- Wolf Corollary 7.2 condition (3): large Kossakowski rank implies
 non-reducibility. -/
 theorem not_isReducible_of_kossakowski_rank_ge
     (F : LindbladForm D)
-    (hGKSL : IsGKSLGenerator F.toLinearMap)
     (hRank : kossakowskiRank F.toLinearMap + D ≥ D ^ 2 + 1) :
     ¬ HasInvariantCompression F.toLinearMap := by
-  apply not_isReducibleQDS_of_no_blockUpperTriangular_lindblad hGKSL
+  apply not_isReducibleQDS_of_no_blockUpperTriangular_lindblad
+    ((gksl_iff_lindbladForm _).2 ⟨F, rfl⟩)
   exact large_kossakowski_rank_implies_no_blockUpperTriangular F hRank
 
 /-- Wolf, Corollary 7.2(3), in the source notation: if

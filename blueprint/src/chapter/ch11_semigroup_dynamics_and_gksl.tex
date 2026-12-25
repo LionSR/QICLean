@@ -20,7 +20,9 @@
     \uses{def:dyn_semigroup_ch12}
     A dynamical semigroup $T$ is \emph{norm-continuous} if the map
     $t \mapsto T_t$ is continuous in the operator norm topology.
-    In finite dimension this coincides with strong continuity.
+    In finite dimension this coincides with strong continuity. Continuity is
+    required on all of $\R$; a semigroup that is given and continuous only for
+    $t\geq0$ is extended by $T_t=\id$ for $t<0$.
 \end{definition}
 
 \begin{definition}[Exponential semigroup]\label{def:exp_semigroup_ch12}
@@ -50,9 +52,9 @@
 
 \begin{theorem}[Exponential semigroup at time $0$]
     \label{thm:expSemigroupCLM_zero_ch12}
-    \lean{expSemigroupCLM_zero}\leanok
+    \lean{expSemigroupCLM_zero, expSemigroup_zero}\leanok
     \uses{def:exp_semigroup_ch12}
-    The continuous-linear-map exponential satisfies $e^{0L} = \Id$.
+    One has $e^{0L} = \Id$.
 \end{theorem}
 
 \begin{proof}
@@ -113,47 +115,19 @@
     Since $[0,\infty)$ has unique differentials at~$0$, $L = L'$.
 \end{proof}
 
-\begin{theorem}[CLM and linear-map forms coincide]
-    \label{thm:expSemigroup_toCLM_ch12}
-    \lean{expSemigroup_toCLM}\leanok
-    \uses{def:exp_semigroup_ch12}
-    The linear-map exponential semigroup and the continuous-linear-map
-    exponential semigroup agree under the canonical identification of
-    endomorphisms with continuous linear endomorphisms.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    This is a direct unpacking of the definition of the linear-map
-    exponential semigroup.
-\end{proof}
-
 \begin{theorem}[Pointwise derivative formula]
     \label{thm:hasDerivAt_expSemigroup_apply_ch12}
     \lean{hasDerivAt_expSemigroup_apply}\leanok
-    \uses{thm:hasDerivAt_expSemigroupCLM_ch12, thm:expSemigroup_toCLM_ch12}
+    \uses{thm:hasDerivAt_expSemigroupCLM_ch12}
     For every $X \in \MN{D}$ and every $t \in \R$,
     $\frac{d}{dt}(e^{tL}(X)) = e^{tL}(L(X))$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    Evaluate the derivative of the continuous-linear-map semigroup at $X$
-    and transport the statement through
-    Theorem~\ref{thm:expSemigroup_toCLM_ch12}.
-\end{proof}
-
-\begin{theorem}[Linear-map exponential semigroup at time $0$]
-    \label{thm:expSemigroup_zero_ch12}
-    \lean{expSemigroup_zero}\leanok
-    \uses{thm:expSemigroup_toCLM_ch12, thm:expSemigroupCLM_zero_ch12}
-    The linear-map exponential semigroup satisfies $e^{0L} = \Id$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    Transport Theorem~\ref{thm:expSemigroupCLM_zero_ch12} through
-    Theorem~\ref{thm:expSemigroup_toCLM_ch12}.
+    Evaluation at $X$ is a continuous linear map on $\End_{\C}(\MN{D})$, so it may
+    be applied to the derivative in
+    Theorem~\ref{thm:hasDerivAt_expSemigroupCLM_ch12}.
 \end{proof}
 
 \begin{theorem}[Injectivity, commutation and powers of exponentials]
@@ -168,8 +142,7 @@
 
 \begin{proof}
     \leanok
-    \uses{thm:expSemigroupCLM_add_ch12, thm:expSemigroup_zero_ch12,
-        thm:expSemigroup_toCLM_ch12}
+    \uses{thm:expSemigroupCLM_add_ch12, thm:expSemigroupCLM_zero_ch12}
     The exponential group law gives a left inverse:
     \begin{align}
         e^{-tL}e^{tL} &= e^{0L} = \Id.
@@ -183,31 +156,27 @@
         = e^{tL}P.
         \label{eq:semigroup_exp_commutation}
     \end{align}
-    For natural powers, the generic exponential identity
+    For natural powers, the exponential identity
     $\exp(n\cdot X)=(\exp X)^n$ yields
     \begin{align}
         (e^{tL})^n &= e^{n\cdot(tL)} = e^{ntL}.
         \label{eq:semigroup_exp_natural_power}
     \end{align}
-    Transport these identities through
-    Theorem~\ref{thm:expSemigroup_toCLM_ch12}.
 \end{proof}
 
 \begin{theorem}[Exponential semigroup as a dynamical semigroup]
     \label{thm:expSemigroup_isDynSemigroup_ch12}
     \lean{expSemigroup_isDynSemigroup}\leanok
-    \uses{def:dyn_semigroup_ch12, thm:expSemigroup_toCLM_ch12,
-        thm:expSemigroup_zero_ch12, thm:expSemigroupCLM_add_ch12}
+    \uses{def:dyn_semigroup_ch12, thm:expSemigroupCLM_zero_ch12,
+        thm:expSemigroupCLM_add_ch12}
     The family $t \mapsto e^{tL}$ satisfies the semigroup law and the initial
     condition, hence is a dynamical semigroup.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    Transport the continuous-linear-map semigroup law from
-    Theorem~\ref{thm:expSemigroupCLM_add_ch12} through
-    Theorem~\ref{thm:expSemigroup_toCLM_ch12}; the initial condition is
-    Theorem~\ref{thm:expSemigroup_zero_ch12}.
+    The semigroup law is Theorem~\ref{thm:expSemigroupCLM_add_ch12} and the
+    initial condition is Theorem~\ref{thm:expSemigroupCLM_zero_ch12}.
 \end{proof}
 
 \begin{theorem}[Continuous semigroups and exponential group extensions]
@@ -276,11 +245,13 @@
     which gives (\ref{eq:semigroup_duhamel}).
 \end{proof}
 
+In the norm estimates of this section, $\|\cdot\|$ is the operator norm on
+$\End_{\C}(\MN{D})$ induced by the maximal absolute row-sum norm on $\MN{D}$.
+
 \begin{theorem}[Perturbation bound]\label{thm:perturbation_bound_ch12}
     \lean{perturbation_bound_of_duhamel, perturbation_bound}\leanok
     \uses{thm:duhamel_formula_ch12}
-    For $t \ge 0$ and every operator norm induced by a norm on the
-    finite-dimensional state space,
+    For $t \ge 0$,
     \begin{align}
         \bigl\|e^{tL'} - e^{tL}\bigr\|
         &\le t\,\|\Delta\|
@@ -288,8 +259,12 @@
         \cdot \sup_{s \in [0,t]}\|e^{sL'}\|,
         \label{eq:semigroup_perturbation_bound}
     \end{align}
-    where $\Delta = L' - L$.
-    This is \cite[Corollary~7.1]{Wolf2012Quantum}.
+    where $\Delta = L' - L$. This is \cite[Corollary~7.1]{Wolf2012Quantum} for
+    the norm fixed above. The estimate uses only (\ref{eq:semigroup_duhamel}) and
+    submultiplicativity: if continuous families $T_s,T'_s$ in a complete normed
+    algebra satisfy $T'_t-T_t=\int_0^tT_{t-s}\Delta T'_s\,ds$, and
+    $\|T_s\|\leq M$, $\|T'_s\|\leq M'$ for $s\in[0,t]$, then
+    $\|T'_t-T_t\|\leq t\|\Delta\|MM'$.
 \end{theorem}
 
 \begin{proof}
@@ -314,10 +289,26 @@
     by $1$.
 \end{proof}
 
+\begin{definition}[Dyson--Phillips iterates]
+    \label{def:dyson_term_ch12}
+    \lean{dysonTerm}\leanok
+    \uses{def:exp_semigroup_ch12}
+    Let $L,L'\in\End_{\C}(\MN{D})$ and $\Delta=L'-L$. For $t\in\R$ put
+    \begin{align}
+        \widetilde T^{(0)}_t&=e^{tL},
+        \notag\\
+        \widetilde T^{(n+1)}_t
+        &=\int_{[0,t]}e^{(t-s)L}\Delta\,\widetilde T^{(n)}_s\,ds,
+        \label{eq:semigroup_dyson_recursion}
+    \end{align}
+    where the integral is zero for $t<0$. This is the recursion of
+    \cite[Equation~(7.13)]{Wolf2012Quantum}.
+\end{definition}
+
 \begin{theorem}[Factorial norm bound for Dyson iterates]
     \label{thm:norm_dysonTerm_le_ch12}
     \lean{norm_dysonTerm_le}\leanok
-    \uses{def:exp_semigroup_ch12}
+    \uses{def:exp_semigroup_ch12, def:dyson_term_ch12}
     For $s \in [0,t]$ and $M = \sup_{u \in [0,t]} \|e^{uL}\|$,
     \begin{align}
         \|\widetilde{T}^{(n)}_s\|
@@ -338,7 +329,7 @@
 \begin{corollary}[Dyson series summability]
     \label{cor:summable_dysonTerm_ch12}
     \lean{summable_dysonTerm}\leanok
-    \uses{thm:norm_dysonTerm_le_ch12}
+    \uses{def:dyson_term_ch12, thm:norm_dysonTerm_le_ch12}
     The Dyson--Phillips series $\sum_n \widetilde{T}^{(n)}_t$
     converges in operator norm for every $t \ge 0$.
 \end{corollary}
@@ -353,7 +344,7 @@
 \begin{theorem}[Continuity of Dyson iterates]
     \label{thm:dysonTerm_continuous_ch12}
     \lean{dysonTerm_continuous}\leanok
-    \uses{def:exp_semigroup_ch12}
+    \uses{def:exp_semigroup_ch12, def:dyson_term_ch12}
     Each Dyson iterate $t \mapsto \widetilde{T}^{(n)}_t$ is continuous
     in the time parameter.
 \end{theorem}
@@ -372,11 +363,12 @@
 \begin{theorem}[Factorial bound on the Dyson remainder]
     \label{thm:norm_dysonRemainder_le_ch12}
     \lean{norm_dysonRemainder_le}\leanok
-    \uses{thm:duhamel_formula_ch12, thm:norm_dysonTerm_le_ch12}
+    \uses{def:dyson_term_ch12, thm:duhamel_formula_ch12,
+        thm:norm_dysonTerm_le_ch12}
     For $s \in [0,t]$, $M = \sup_{u \in [0,t]}\|e^{uL}\|$,
     and $M' = \sup_{u \in [0,t]}\|e^{uL'}\|$,
     \begin{align}
-        \bigl\|T'_s - \textstyle\sum_{n < N}\widetilde{T}^{(n)}_s\bigr\|
+        \bigl\|e^{sL'} - \textstyle\sum_{n < N}\widetilde{T}^{(n)}_s\bigr\|
         &\le M'\,\frac{(s\,\|\Delta\|\,M)^N}{N!}.
         \label{eq:semigroup_dyson_remainder}
     \end{align}
@@ -396,7 +388,7 @@
 \begin{theorem}[Dyson series identity {\cite[Equation~(7.13)]{Wolf2012Quantum}}]
     \label{thm:dyson_series_eq_ch12}
     \lean{dyson_series_eq}\leanok
-    \uses{thm:norm_dysonRemainder_le_ch12, cor:summable_dysonTerm_ch12}
+    \uses{def:dyson_term_ch12, thm:norm_dysonRemainder_le_ch12, cor:summable_dysonTerm_ch12}
     For $t \ge 0$, the Dyson--Phillips series equals the perturbed
     semigroup:
     \begin{align}
@@ -614,7 +606,9 @@ which shows that such generators have the standard Lindblad form.
         &\ge 0.
         \label{eq:semigroup_choi_projected}
     \end{align}
-    This is \cite[Proposition~7.2]{Wolf2012Quantum}.
+    This is the positivity part of (1)$\Rightarrow$(2) in
+    \cite[Proposition~7.2]{Wolf2012Quantum}; the other part, that $L$ preserves
+    Hermiticity, is immediate from the generator decomposition.
 \end{theorem}
 
 \begin{proof}
@@ -633,7 +627,7 @@ which shows that such generators have the standard Lindblad form.
     $P((L\otimes\id)(\ketbra{\Omega}{\Omega}))P \ge 0$,
     where $P = \Id - \ketbra{\Omega}{\Omega}$,
     then $L$ is CCP.
-    This is \cite[Proposition~7.2]{Wolf2012Quantum}.
+    This is (2)$\Rightarrow$(1) in \cite[Proposition~7.2]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
@@ -653,7 +647,8 @@ which shows that such generators have the standard Lindblad form.
     \lean{cp_semigroup_implies_ccp_generator}\leanok
     \uses{def:cp_map, def:is_ccp, def:exp_semigroup_ch12}
     If $e^{tL}$ is CP for all $t \ge 0$, then $L$ is CCP.
-    This is \cite[Proposition~7.3]{Wolf2012Quantum}.
+    Together with Theorem~\ref{thm:continuousDynSemigroup_eq_exp_ch12} this is
+    one direction of \cite[Proposition~7.3]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
@@ -671,7 +666,7 @@ which shows that such generators have the standard Lindblad form.
     \lean{ccp_generator_implies_cp_semigroup}\leanok
     \uses{def:cp_map, def:is_ccp, def:exp_semigroup_ch12}
     If $L$ is CCP, then $e^{tL}$ is CP for all $t \ge 0$.
-    This is \cite[Proposition~7.3]{Wolf2012Quantum}.
+    This is the other direction of \cite[Proposition~7.3]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
@@ -706,7 +701,8 @@ which shows that such generators have the standard Lindblad form.
 \begin{theorem}[Shift invariance of generators]
     \label{thm:generator_shift_invariance}
     \lean{generator_shift_invariance}\leanok
-    Suppose $\phi(\rho)=\sum_iL_i\rho L_i^\dagger$. If
+    Suppose $\phi(\rho)=\sum_iL_i\rho L_i^\dagger$, and let $c_i\in\C$ and
+    $\lambda\in\R$. If
     \begin{align}
         L_i'&=L_i+c_i\Id, \label{eq:semigroup_kraus_shift}\\
         \kappa'&=\kappa+\sum_i\overline{c_i}L_i+i\lambda\Id
@@ -954,7 +950,7 @@ which shows that such generators have the standard Lindblad form.
 
 \begin{proof}
     \leanok
-    Forward: diagonalize $C=B^\dagger B$ and set
+    Forward: factor $C=B^\dagger B$, which is possible since $C\geq0$, and set
     $L_j=\sum_k B_{jk}F_k$.
     Reverse: keep the same Hamiltonian and family $F_k=L_k$, and take
     $C=\Id$.
@@ -962,15 +958,18 @@ which shows that such generators have the standard Lindblad form.
 
 \begin{theorem}[Generators of channel semigroups in Kossakowski form]
     \label{thm:gksl_iff_basis_kossakowski}
-    \lean{tracelessBasisKossakowski_iff_lindbladForm,
+    \lean{exists_basis_kossakowskiForm_iff_lindbladForm,
+        gksl_iff_basis_kossakowskiForm,
+        tracelessBasisKossakowski_iff_lindbladForm,
         gksl_iff_tracelessBasisKossakowskiForm}\leanok
     \uses{def:is_gksl_generator, def:kossakowski_form,
         thm:gksl_iff_lindblad, thm:kossakowski_iff_lindblad,
         thm:exists_traceless_kraus_shift, thm:generator_shift_invariance}
+    Let $F_1,\ldots,F_{d^2-1}$ be any basis of the space of traceless matrices.
     A linear map $L:\MN{d}\to\MN{d}$ generates a continuous dynamical
     semigroup of quantum channels if and only if it has the
-    Kossakowski form (\ref{eq:semigroup_kossakowski_form}) in a fixed basis of
-    the traceless matrices, with $C\geq 0$.
+    Kossakowski form (\ref{eq:semigroup_kossakowski_form}) in this basis, with
+    $H=H^\dagger$ and $C\geq 0$.
     This is \cite[Theorem~7.1, Equations~(7.20)--(7.23)]{Wolf2012Quantum}.
 \end{theorem}
 

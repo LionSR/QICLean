@@ -111,7 +111,9 @@
     \leanok
     \uses{def:two_pauli_generator}
     Suppose $a\ne b$ and $\gamma_a,\gamma_b>0$. For $X\in\MN{2}$,
-    $\mathcal L_{a,b}(X)=0$ if and only if $X\in\C\Id$.
+    $\mathcal L_{a,b}(X)=0$ if and only if $X\in\C\Id$. The reason is that the
+    matrices $\sigma_x,\sigma_y,\sigma_z$ are linearly independent and none of
+    them is annihilated by $\mathcal L_{a,b}$.
 \end{theorem}
 
 \begin{proof}
@@ -222,6 +224,9 @@
 %% ---------------------------------------------------------
 
 %% Source: \cite[Section~7.1, Proposition~7.5]{Wolf2012Quantum}.
+
+Throughout this section $D\geq1$.
+
 \begin{definition}[Quantum dynamical semigroup]
     \label{def:is_quantum_dyn_semigroup_ch12}
     \lean{IsQuantumDynSemigroup}\leanok
@@ -417,20 +422,23 @@
     fixed points of $T_t$ lie in $\ker L$, and $T_t$ is irreducible.
 \end{proof}
 
-\begin{theorem}[Irreducibility implies primitivity]
+\begin{theorem}[Irreducibility, primitivity and relaxation]
     \label{thm:wolf_prop_7_5_full_equivalence}
     \lean{wolf_prop_7_5_full_equivalence,
         HasSimpleKernel.relaxesTo,
         irreducible_unit_of_relaxesTo}\leanok
     \uses{def:qds_faithful_relaxation,
-        def:is_quantum_dyn_semigroup_ch12}
+        def:is_quantum_dyn_semigroup_ch12, def:primitive_channel,
+        def:irreducible_cp}
     Let $T_t=e^{tL}$, $t\in\R_+$, be a norm-continuous dynamical semigroup
     of trace-preserving completely positive maps.  The following statements
     are equivalent:
     \begin{enumerate}
         \item There is a $t_0>0$ such that $T_{t_0}$ is irreducible.
         \item $T_t$ is irreducible for every $t>0$.
-        \item $T_t$ is primitive for every $t>0$.
+        \item $T_t$ is irreducible and primitive
+              (Definition~\ref{def:primitive_channel}) for every $t>0$; this is
+              primitivity in Wolf's sense, which includes irreducibility.
         \item There is a $\rho_\infty>0$ such that
               Eq.~\eqref{eq:qds_faithful_relaxation} holds for every density
               matrix $\rho$.
