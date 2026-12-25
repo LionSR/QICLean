@@ -103,7 +103,10 @@
         \varrho(T)&\leq\|T(\Id)\|_\infty.
         \tag{6.2}
     \end{align}
-    This is \cite[Proposition~6.1]{Wolf2012Quantum}.
+    This is the first assertion of \cite[Proposition~6.1]{Wolf2012Quantum}; the
+    assertions for unital and for trace-preserving maps are
+    Theorems~\ref{thm:positive_unital_spectral_radius}
+    and~\ref{thm:positive_tp_spectral_radius}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -532,15 +535,20 @@ not be unital. In general one should not expect a single gauge choice to make it
 both unital and trace-preserving.
 
 \begin{remark}[Bi-canonical special case]\label{rem:bicanonical_special_case}\leanok
-    When a Kraus map happens to be both unital and trace-preserving
-    (the ``bi-canonical'' case), the Kadison--Schwarz equality at peripheral
-    eigenvectors (Theorem~\ref{thm:ks_equality_of_peripheral_eigenvector_of_fixedPoint}
-    with $\rho=\Id$) shows directly that the
-    peripheral eigenvalues are closed under powers, and hence are roots of unity
-    by Theorem~\ref{thm:peripheral_powers}. It
-    requires both normalizations simultaneously. The more general adjoint-fixed-point
-    formulation below covers the case where only unitality and a positive definite
-    adjoint fixed point are available.
+    Let a Kraus map $E$ be unital, trace-preserving and irreducible. If
+    $E(X)=\mu X$ with $|\mu|=1$ and $X\neq0$, the Kadison--Schwarz equality
+    (Theorem~\ref{thm:ks_equality_of_peripheral_eigenvector_of_fixedPoint}
+    with $\rho=\Id$) gives $E(X^\dagger X)=X^\dagger X$, so $X^\dagger X$ is a
+    multiple of $\Id$ by irreducibility and $X$ is a multiple of a unitary.
+    Equality in the Kadison--Schwarz inequality also gives
+    $E(X^n)=\mu^nX^n$, and $X^n\neq0$. Hence the peripheral eigenvalues are
+    closed under powers and are roots of unity by
+    Theorem~\ref{thm:peripheral_powers}. Irreducibility cannot be omitted: for
+    $E(X)=UXU^\dagger$ with $U=\operatorname{diag}(1,e^{i\theta})$ and
+    $\theta/2\pi$ irrational, $e^{i\theta}$ is a peripheral eigenvalue and
+    is not a root of unity. The results below replace trace preservation by
+    the faithful invariant state of the adjoint map, which exists for every
+    irreducible positive unital map.
 \end{remark}
 
 \subsection{Peripheral roots of unity for irreducible Schwarz maps}%
@@ -597,18 +605,6 @@ without assuming complete positivity or a supplied adjoint fixed point.
     =K_i X K_i^\dagger$.
 \end{proof}
 
-\begin{theorem}[Irreducibility under conjugate transposition]%
-    \label{thm:irreducible_conjtranspose_family}
-    \leanok
-    \uses{def:kraus_map, def:irreducible_cp, thm:kraus_conjTranspose_irreducible}
-    If the Kraus map associated with $(K_i)_i$ is irreducible, then so is the
-    Kraus map associated with $(K_i^\dagger)_i$.
-\end{theorem}
-
-\begin{proof}\leanok
-    This is Theorem~\ref{thm:kraus_conjTranspose_irreducible}.
-\end{proof}
-
 \begin{theorem}[Peripheral spectrum under conjugate transposition]%
     \label{thm:peripheral_conjtranspose_family}
     \lean{Kraus.peripheralEigenvalues_mapLM_conjTranspose}
@@ -627,10 +623,11 @@ without assuming complete positivity or a supplied adjoint fixed point.
 
 \begin{theorem}[Roots of unity for irreducible trace-preserving maps with Schwarz adjoint]%
     \label{thm:peripheral_roots_irreducible_channel}
-    \lean{IsPositiveMap.peripheral_isRootOfUnity_of_irreducible_of_traceAdjoint_schwarz}
+    \lean{IsPositiveMap.peripheral_isRootOfUnity_of_irreducible_of_traceAdjoint_schwarz,
+        IsChannel.peripheral_isRootOfUnity_of_irreducible}
     \leanok
     \uses{def:positive_map, def:trace_preserving, def:abstract_schwarz_inequality,
-        def:irreducible_cp, def:peripheral_eigenvalues}
+        def:irreducible_cp, def:peripheral_eigenvalues, def:channel}
     Let $D\geq1$, and let $E\colon\MN{D}\to\MN{D}$ be an irreducible positive
     trace-preserving map whose bilinear trace adjoint $E^*$ satisfies the
     Schwarz inequality. Then every peripheral eigenvalue of $E$ is a root of
@@ -644,14 +641,17 @@ without assuming complete positivity or a supplied adjoint fixed point.
     $E^*$ and $E$ have the same eigenvalues, hence the same peripheral
     eigenvalues. Applying Theorem~\ref{thm:peripheral_roots_irred_fp} to
     $E^*$ shows that every peripheral eigenvalue of $E$ is a root of unity.
+    If $E$ is a channel, then $E^*$ is completely positive and unital, so it
+    satisfies the Schwarz inequality.
 \end{proof}
 
 \begin{remark}\label{rem:adjoint_fp_more_general}\leanok
     Theorem~\ref{thm:peripheral_roots_irred_fp} and
     Theorem~\ref{thm:wolf_irreducible_schwarz_peripheral} derive the faithful
     invariant adjoint state from positivity, unitality, and irreducibility
-    alone, covering both the bi-canonical case and the adjoint-fixed-point
-    setting of \cite[Appendix~A]{Cirac2016MPDO_arXiv}.
+    alone. For irreducible completely positive maps they cover both the
+    bi-canonical case and the adjoint-fixed-point setting of
+    \cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     Section~\ref{sec:peripheral_refinements} records the cyclic projection
     decomposition for an arbitrary primitive generator of the peripheral
     spectrum (Theorem~\ref{thm:cyclic_decomposition_irreducible_schwarz}).

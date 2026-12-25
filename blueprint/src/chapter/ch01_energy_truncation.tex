@@ -195,29 +195,89 @@ statement, which does not assume that the matrices are Hermitian.
         Matrix.exists_ground_gap_twoSidedEnergyTruncation_of_inverse_gap_cutoff,
         Matrix.IsHermitian.norm_lowProjection_residual_le}
     \leanok
-    \uses{def:energy_truncation}
-    Let $H=H_L+H_R+B$ be a Hermitian decomposition where $H_L,H_R\ge0$
-    commute and have zero ground energy on a unit ground vector $\Omega$ of
-    $H$, and let $\widetilde H=\min(H_L,t)+\min(H_R,t)+B$ be the two-sided
-    energy truncation at cutoff $t$.
+    \uses{def:energy_truncation, def:closed_threshold_projection}
+    For Hermitian matrices $L,M,R$ on a finite-dimensional complex
+    Euclidean space and
+    $t\in\R$, put
+    \begin{align}
+        K_t(L,M,R)=\min(L,t)+M+\min(R,t).
+    \end{align}
     \begin{enumerate}
-        \item Any uniform quadratic lower bound on the orthogonal complement
-              of the ground line yields the corresponding positive-semidefinite
-              gap inequality for $\widetilde H$.
-        \item For sufficiently large cutoff $t$ (in particular, scaling
-              inversely with the spectral gap and linearly with $\|B\|$),
-              $\widetilde H$ retains a positive spectral gap above its ground
-              energy, and vectors orthogonal to the low-energy ground state
-              have clipped energy bounded below explicitly~\cite{Arad2013AreaLaw}.
-        \item For any Hermitian matrix $A$, the residual norm of a vector
-              under the orthogonal complement of a low-energy spectral
-              projection is controlled by its energy excess above the cutoff.
+        \item Let $e',g'\in\R$ and let $\varphi$ be a
+              vector. If every vector $v$ satisfies
+              \begin{align}
+                  g'\bigl(\|v\|^2-|\langle\varphi,v\rangle|^2\bigr)
+                  \le\operatorname{Re}\langle v,K_t(L,M,R)v\rangle-e'\|v\|^2,
+              \end{align}
+              then $K_t(L,M,R)-e'\Id\ge
+              g'(\Id-|\varphi\rangle\langle\varphi|)$.
+        \item Let $L,N,R,A\ge0$, let $L,N,R$ commute pairwise, and let
+              $A\le2\Id$; the matrix $A$ need not commute with the others.
+              Put $H=L+N+A+R$ and $K=K_t(L,N+A,R)$. Let $\Omega$ be a unit
+              vector, $e\in\R$ and $g>0$, and suppose that every
+              vector $y$ satisfies
+              \begin{align}
+                  g\bigl(\|y\|^2-|\langle\Omega,y\rangle|^2\bigr)
+                  \le\operatorname{Re}\langle y,Hy\rangle-e\|y\|^2.
+              \end{align}
+              If $t\ge0$ and $t\ge e+\tfrac32g+8/g$, then
+              $\operatorname{Re}\langle x,Kx\rangle\ge(e+g/2)\|x\|^2$ for
+              every $x\perp\Omega$. If moreover $H\Omega=e\Omega$, there are
+              $e'\in[0,e]$ and a unit vector $\varphi$ with
+              $K\varphi=e'\varphi$ such that
+              $\operatorname{Re}\langle x,Kx\rangle\ge(e+g/2)\|x\|^2$ for
+              every $x\perp\varphi$, and every vector $x$ satisfies
+              \begin{align}
+                  \bigl(e+\tfrac g2-e'\bigr)
+                  \bigl(\|x\|^2-|\langle\varphi,x\rangle|^2\bigr)
+                  \le\operatorname{Re}\langle x,Kx\rangle-e'\|x\|^2.
+              \end{align}
+              In particular the gap of $K$ above $e'$ is at least $g/2$.
+        \item Let $B$ be Hermitian, let $\|A\|\le2$ and $(B+A)\Omega=e\Omega$
+              with $e\in\R$, and let $u\le t$. Write
+              $Q_s=\mathbf1_{[s,\infty)}(B)$ and $P_s=\Id-Q_s$. If a matrix $K$
+              satisfies $KP_t=(B+A)P_t$ and $\|Q_tAP_u\|\le\delta$, then
+              \begin{align}
+                  \|KP_t\Omega-eP_t\Omega\|
+                  \le\delta\|\Omega\|+2\|Q_u\Omega\|+2\|Q_t\Omega\|.
+              \end{align}
     \end{enumerate}
+    Items 2 and 3 are the matrix form of the robustness argument in
+    \cite[Theorem~6.1]{Arad2013AreaLaw}, with an explicit cutoff.
 \end{theorem}
+
 \begin{proof}\leanok
-    Decompose vectors along the spectral subspaces of $H_L$ and $H_R$ below
-    and above the cutoff $t$, controlling cross terms of $B$ by the
-    Cauchy--Schwarz inequality and the exponential decay of high-energy
-    matrix elements. The low-projection residual estimate follows from
-    Markov's inequality applied to the spectral weights of $A$.
+    The first item is the operator form of the quadratic inequality, since
+    $K_t(L,M,R)$ is Hermitian.
+
+    For the second item let $Q=\mathbf1_{[t,\infty)}(L+N+R)$, $P=\Id-Q$,
+    $p=Px$ and $q=Qx$, where $x\perp\Omega$. The three commuting positive
+    matrices have a joint spectral resolution. On $P$ no clipping occurs, so
+    $Kp=Hp$; on $Q$ the clipped sum is at least $t$, so
+    $\langle q,Kq\rangle\ge t\|q\|^2$; and
+    $\langle p,Kq\rangle=\langle p,Aq\rangle$ has modulus at most
+    $2\|p\|\|q\|$. Since
+    $|\langle\Omega,p\rangle|=|\langle\Omega,q\rangle|\le\|q\|$,
+    the gap of $H$ gives
+    $\langle p,Kp\rangle\ge(e+g)\|p\|^2-g\|q\|^2$. Finally
+    $4\|p\|\|q\|\le\tfrac g2\|p\|^2+\tfrac8g\|q\|^2$, and therefore
+    \begin{align}
+        \langle x,Kx\rangle
+        \ge\bigl(e+\tfrac g2\bigr)\|p\|^2
+        +\bigl(t-g-\tfrac8g\bigr)\|q\|^2
+        \ge\bigl(e+\tfrac g2\bigr)\|x\|^2.
+    \end{align}
+    Moreover $0\le K\le H$, so $\langle\Omega,K\Omega\rangle\le e$. Hence $K$
+    has a unit ground vector $\varphi$ of energy $e'\in[0,e]$, and the lower
+    bound on the hyperplane $\Omega^\perp$ forces every other
+    eigenvalue, counted with multiplicity, to be at least $e+g/2$.
+
+    For the third item, $P_t$ commutes with $B$, so
+    \begin{align}
+        KP_t\Omega-eP_t\Omega
+        =\bigl((B+A)P_t-P_t(B+A)\bigr)\Omega
+        =Q_tAP_t\Omega-P_tAQ_t\Omega.
+    \end{align}
+    Write $P_t=P_u+P_tQ_u$ in the first term and use $\|Q_tAP_u\|\le\delta$
+    and $\|A\|\le2$.
 \end{proof}
