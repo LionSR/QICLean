@@ -74,37 +74,14 @@ theorem groupedCopies_labelEntropy_bounds {m r k : ℕ} (e : Fin m ⊕ Fin r ≃
   have hc : ∀ α β, Commute (labelProj (φ.comp (groupHom₁ e)) α)
       (labelProj (φ.comp (groupHom₂ e)) β) := fun α β =>
     commute_groupAlgebraRep_of_commute _ _ (comp_commute φ (groupHom_commute e)) _ _
-  let hG := isOrthogonalResolution_labelProj (φ.comp (groupHom₁ e))
-  let hB := isOrthogonalResolution_labelProj (φ.comp (groupHom₂ e))
-  let hW := isOrthogonalResolution_labelProj φ
-  let hGB := hG.prod hB hc
-  have hcW : ∀ (p : IrrepLabel (Equiv.Perm (Fin m)) × IrrepLabel (Equiv.Perm (Fin r)))
-      (l : IrrepLabel (Equiv.Perm (Fin k))), Commute
-      (labelProj (φ.comp (groupHom₁ e)) p.1 * labelProj (φ.comp (groupHom₂ e)) p.2)
-      (labelProj φ l) := fun p l =>
-    ((groupedCopies_commute e φ p.1 p.2 l).1).mul_left
-      (groupedCopies_commute e φ p.1 p.2 l).2
-  let R := hGB.prod hW hcW
-  have hHerm : ∀ (p : (IrrepLabel (Equiv.Perm (Fin m)) ×
-      IrrepLabel (Equiv.Perm (Fin r))) × IrrepLabel (Equiv.Perm (Fin k))),
-      ((labelProj (φ.comp (groupHom₁ e)) p.1.1 *
-      labelProj (φ.comp (groupHom₂ e)) p.1.2) * labelProj φ p.2).IsHermitian :=
-    fun p => (((isHermitian_labelProj _ p.1.1).commute_iff
-      (isHermitian_labelProj _ p.1.2)).mp (hc p.1.1 p.1.2)).commute_iff
-        (isHermitian_labelProj _ p.2) |>.mp (hcW p.1 p.2)
-  have hGood : R.hom (fun p => (Real.log p.1.1.dim : ℂ)) =
-      labelEntropy (φ.comp (groupHom₁ e)) :=
-    (hGB.prod_hom_fst hW (hGB.prod hW hcW) (fun p => (Real.log p.1.dim : ℂ))).trans
-      ((hG.prod_hom_fst hB (hG.prod hB hc) (fun α => (Real.log α.dim : ℂ))).trans
-        (labelObservable_eq_hom _ (fun α => Real.log α.dim)).symm)
-  have hBad : R.hom (fun p => (Real.log p.1.2.dim : ℂ)) =
-      labelEntropy (φ.comp (groupHom₂ e)) :=
-    (hGB.prod_hom_fst hW (hGB.prod hW hcW) (fun p => (Real.log p.2.dim : ℂ))).trans
-      ((hG.prod_hom_snd hB (hG.prod hB hc) (fun β => (Real.log β.dim : ℂ))).trans
-        (labelObservable_eq_hom _ (fun β => Real.log β.dim)).symm)
+  obtain ⟨R, hHerm, hRG, hRB, hRW⟩ := exists_labelResolution_three hc
+    (fun α l => commute_labelProj_comp φ _ α l) (fun β l => commute_labelProj_comp φ _ β l)
+  have hGood : R.hom (fun p => (Real.log p.1.1.dim : ℂ)) = labelEntropy (φ.comp (groupHom₁ e)) :=
+    (hRG _).trans (labelObservable_eq_hom _ fun α => Real.log α.dim).symm
+  have hBad : R.hom (fun p => (Real.log p.1.2.dim : ℂ)) = labelEntropy (φ.comp (groupHom₂ e)) :=
+    (hRB _).trans (labelObservable_eq_hom _ fun β => Real.log β.dim).symm
   have hWhole : R.hom (fun p => (Real.log p.2.dim : ℂ)) = labelEntropy φ :=
-    (hGB.prod_hom_snd hW (hGB.prod hW hcW) (fun l => (Real.log l.dim : ℂ))).trans
-      (labelObservable_eq_hom _ (fun l => Real.log l.dim)).symm
+    (hRW _).trans (labelObservable_eq_hom φ fun l => Real.log l.dim).symm
   have hk : m + r = k := by simpa using Fintype.card_congr e
   have hchoose : (0 : ℝ) < k.choose r := by
     exact_mod_cast Nat.choose_pos (show r ≤ k by omega)
