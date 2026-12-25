@@ -57,33 +57,6 @@ open scoped Matrix.Norms.L2Operator InnerProductSpace
 
 namespace ManyBody
 
-section General
-
-variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
-  [∀ v, DecidableEq (X v)] {κ : Type*} [Fintype κ] {T : κ → Finset V} {Ψ : Interaction X T}
-
-/-- A part of the generator that commutes with the rest and with the observable does not contribute
-to the evolution. -/
-theorem heisenbergEvolution_add_of_commute {n : Type*} [Fintype n] [DecidableEq n]
-    {G M A : Matrix n n ℂ} (hGM : Commute G M) (hMA : Commute M A) (t : ℝ) :
-    heisenbergEvolution (G + M) t A = heisenbergEvolution G t A := by
-  have hexp : hermitianUnitaryPath M t * A = A * hermitianUnitaryPath M t := by
-    rw [hermitianUnitaryPath]
-    exact (((hMA.smul_left Complex.I).smul_left t).exp_left).eq
-  have hinv := SpectralFilter.hermitianUnitaryPath_mul_neg M t
-  calc hermitianUnitaryPath (G + M) t * A * hermitianUnitaryPath (G + M) (-t)
-      = hermitianUnitaryPath G t * (hermitianUnitaryPath M t * A) *
-          (hermitianUnitaryPath M (-t) * hermitianUnitaryPath G (-t)) := by
-        rw [hermitianUnitaryPath_add_of_commute G M hGM t, add_comm G M,
-          hermitianUnitaryPath_add_of_commute M G hGM.symm (-t), mul_assoc _ _ A]
-    _ = hermitianUnitaryPath G t * A * (hermitianUnitaryPath M t * hermitianUnitaryPath M (-t)) *
-          hermitianUnitaryPath G (-t) := by
-        rw [hexp]
-        simp only [mul_assoc]
-    _ = _ := by rw [hinv, mul_one]; rfl
-
-end General
-
 variable {d L : ℕ} [NeZero L] {X : (Fin d → ZMod L) → Type*} [∀ v, Fintype (X v)]
   [∀ v, DecidableEq (X v)] {ι : Type*} [Fintype ι] {T : ι → Finset (Fin d → ZMod L)}
 
