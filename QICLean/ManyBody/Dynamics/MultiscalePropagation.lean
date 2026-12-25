@@ -307,4 +307,652 @@ private theorem norm_propagator_sub_regionExpectation_le_of_length
 
 end Length
 
+/-! ### Localizing unitaries -/
+
+section Localizing
+
+variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
+  [∀ v, DecidableEq (X v)] {G : SimpleGraph V}
+
+/-- The conjugation by `U` moves an operator `A` on `S` into the neighbourhood of radius `l` of `S`
+up to `‖A‖ |S| F l`. -/
+private def IsLocalizing (G : SimpleGraph V) (U : Matrix (Config X) (Config X) ℂ) (F : ℕ → ℝ) :
+    Prop :=
+  ∀ S : Finset V, ∀ A ∈ supportedOperators X S, ∀ l : ℕ,
+    ‖Uᴴ * A * U - regionExpectation (graphNeighborhood G S l) (Uᴴ * A * U)‖ ≤ ‖A‖ * S.card * F l
+
+/-- One conjugation of an operator that is approximated by an operator on a neighbourhood. -/
+private theorem IsLocalizing.exists_approx {W : Matrix (Config X) (Config X) ℂ} {F : ℕ → ℝ}
+    (hF : IsLocalizing G W F) (hW : W ∈ unitaryGroup (Config X) ℂ) {S : Finset V} {m l : ℕ}
+    {B A₁ : Matrix (Config X) (Config X) ℂ} {α e : ℝ}
+    (hA₁ : A₁ ∈ supportedOperators X (graphNeighborhood G S m)) (hα : ‖A₁‖ ≤ α)
+    (he : ‖B - A₁‖ ≤ e) (hFl : 0 ≤ F l) :
+    ∃ A₂ ∈ supportedOperators X (graphNeighborhood G S (m + l)), ‖A₂‖ ≤ α ∧
+      ‖Wᴴ * B * W - A₂‖ ≤ e + α * (graphNeighborhood G S m).card * F l := by
+  refine ⟨regionExpectation (graphNeighborhood G (graphNeighborhood G S m) l) (Wᴴ * A₁ * W),
+    supportedOperators_mono graphNeighborhood_graphNeighborhood_subset
+      (regionExpectation_mem_supportedOperators _ _), (norm_regionExpectation_le _).trans ?_, ?_⟩
+  · rwa [MatrixEvolution.norm_conjTranspose_mul_mul_eq hW hW]
+  · refine (norm_sub_le_norm_sub_add_norm_sub _ (Wᴴ * A₁ * W) _).trans (add_le_add ?_ ?_)
+    · rwa [← Matrix.sub_mul, ← Matrix.mul_sub,
+        MatrixEvolution.norm_conjTranspose_mul_mul_eq hW hW]
+    · exact (hF _ A₁ hA₁ l).trans (by gcongr)
+
+/-- The differences of the region expectations of `A` on the balls about `u` whose radii are
+consecutive multiples of `w`. -/
+private noncomputable def spacedShell (G : SimpleGraph V) (u : V) (w : ℕ)
+    (A : Matrix (Config X) (Config X) ℂ) : ℕ → Matrix (Config X) (Config X) ℂ
+  | 0 => regionExpectation (graphBall G u (0 * w)) A
+  | m + 1 => regionExpectation (graphBall G u ((m + 1) * w)) A -
+      regionExpectation (graphBall G u (m * w)) A
+
+private theorem spacedShell_mem (u : V) (w : ℕ) (A : Matrix (Config X) (Config X) ℂ) (m : ℕ) :
+    spacedShell G u w A m ∈ supportedOperators X (graphBall G u (m * w)) := by
+  cases m with
+  | zero => exact regionExpectation_mem_supportedOperators _ _
+  | succ m =>
+    exact sub_mem (regionExpectation_mem_supportedOperators _ _)
+      (supportedOperators_mono (graphBall_mono G u (Nat.mul_le_mul_right w m.le_succ))
+        (regionExpectation_mem_supportedOperators _ _))
+
+private theorem sum_spacedShell (u : V) (w : ℕ) (A : Matrix (Config X) (Config X) ℂ) (N : ℕ) :
+    ∑ m ∈ Finset.range (N + 1), spacedShell G u w A m =
+      regionExpectation (graphBall G u (N * w)) A := by
+  induction N with
+  | zero => simp [spacedShell]
+  | succ N ih => rw [Finset.sum_range_succ, ih, spacedShell, add_sub_cancel]
+
+private theorem isHermitian_spacedShell {A : Matrix (Config X) (Config X) ℂ} (hA : A.IsHermitian)
+    (u : V) (w m : ℕ) : (spacedShell G u w A m).IsHermitian := by
+  cases m with
+  | zero => exact isHermitian_regionExpectation hA
+  | succ m => exact (isHermitian_regionExpectation hA).sub (isHermitian_regionExpectation hA)
+
+private theorem continuous_spacedShell (u : V) (w m : ℕ) :
+    Continuous fun A : Matrix (Config X) (Config X) ℂ ↦ spacedShell G u w A m := by
+  cases m with
+  | zero => exact (regionExpectationCLM _).continuous
+  | succ m => exact (regionExpectationCLM _).continuous.sub (regionExpectationCLM _).continuous
+
+/-- An operator localized about `u` at the length `w / 16` is the sum of its spaced shells, and the
+norms of the shells decay geometrically. -/
+private theorem spacedShell_bounds {u : V} {w : ℕ} (hw : 0 < w)
+    {A : Matrix (Config X) (Config X) ℂ} {g : ℝ} (hA : ‖A‖ ≤ g)
+    (hloc : ∀ s : ℕ, ‖A - regionExpectation (graphBall G u s) A‖ ≤
+      g * (2 * Real.exp 32 * Real.exp (-(16 * s / w)))) :
+    ∑ m ∈ Finset.range (Fintype.card V + 1), spacedShell G u w A m = A ∧
+      ∀ m : ℕ, ‖spacedShell G u w A m‖ ≤ g * (4 * Real.exp 48 * Real.exp (-(16 * m))) := by
+  have hg : 0 ≤ g := (norm_nonneg A).trans hA
+  have hw' : (0 : ℝ) < w := by exact_mod_cast hw
+  constructor
+  · rw [sum_spacedShell]
+    simp only [← graphNeighborhood_singleton] at hloc ⊢
+    refine regionExpectation_graphNeighborhood_eq_self (E := fun s ↦
+      g * (2 * Real.exp 32 * Real.exp (-(16 * s / w)))) ?_ hloc (Nat.le_mul_of_pos_right _ hw)
+    have h1 : Filter.Tendsto (fun s : ℕ ↦ 16 * (s : ℝ) / w) Filter.atTop Filter.atTop :=
+      (tendsto_natCast_atTop_atTop.const_mul_atTop (by norm_num)).atTop_div_const hw'
+    simpa using ((Real.tendsto_exp_neg_atTop_nhds_zero.comp h1).const_mul
+      (2 * Real.exp 32)).const_mul g
+  · intro m
+    cases m with
+    | zero =>
+      refine (norm_regionExpectation_le _).trans (hA.trans (le_mul_of_one_le_right hg ?_))
+      have := Real.one_le_exp (by norm_num : (0 : ℝ) ≤ 48)
+      simp only [Nat.cast_zero, mul_zero, neg_zero, Real.exp_zero, mul_one]
+      linarith
+    | succ m =>
+      have h (m : ℕ) := hloc (m * w)
+      have h1 (m : ℕ) : 16 * ((m * w : ℕ) : ℝ) / w = 16 * m := by push_cast; field_simp
+      simp only [h1] at h
+      have h2 : Real.exp (-(16 * ((m + 1 : ℕ) : ℝ))) ≤ Real.exp (-(16 * (m : ℝ))) := by
+        gcongr
+        simp
+      calc ‖spacedShell G u w A (m + 1)‖ ≤
+            ‖A - regionExpectation (graphBall G u (m * w)) A‖ +
+              ‖A - regionExpectation (graphBall G u ((m + 1) * w)) A‖ := by
+            rw [spacedShell, ← sub_sub_sub_cancel_left _ _ A]
+            exact norm_sub_le _ _
+        _ ≤ g * (2 * Real.exp 32 * Real.exp (-(16 * (m : ℝ)))) +
+              g * (2 * Real.exp 32 * Real.exp (-(16 * (m : ℝ)))) := by
+            refine add_le_add (h m) ((h (m + 1)).trans ?_)
+            gcongr
+        _ = _ := by
+            rw [show -(16 * (m : ℝ)) = 16 + -(16 * ((m + 1 : ℕ) : ℝ)) by push_cast; ring,
+              Real.exp_add, show (48 : ℝ) = 32 + 16 by norm_num, Real.exp_add]
+            ring
+
+/-- An operator on `B_R(u)`, conjugated by a unitary that is localizing at the length
+`8 (ρ + 1) ≤ (R + 1) / 16`, is localized about `u` at the length `(R + 1) / 16`. -/
+private theorem IsLocalizing.conj_ball_bounds {W : Matrix (Config X) (Config X) ℂ} {F₀ : ℝ}
+    {ρ R : ℕ} (hWloc : IsLocalizing G W fun l ↦ F₀ * Real.exp (-(l / (8 * ((ρ : ℝ) + 1)))))
+    (hF₀ : 0 ≤ F₀) (hW : W ∈ unitaryGroup (Config X) ℂ) {u : V}
+    {P : Matrix (Config X) (Config X) ℂ} (hP : P ∈ supportedOperators X (graphBall G u R))
+    {g n : ℝ} (hPn : ‖P‖ ≤ g) (hcard : ((graphBall G u R).card : ℝ) ≤ n)
+    (h1 : 128 * ((ρ : ℝ) + 1) ≤ R + 1)
+    (h2 : n * F₀ * Real.exp (-(R / (8 * ((ρ : ℝ) + 1)))) ≤ 1) :
+    ‖Wᴴ * P * W‖ ≤ g ∧ ∀ m : ℕ,
+      ‖Wᴴ * P * W - regionExpectation (graphBall G u m) (Wᴴ * P * W)‖ ≤
+        g * (2 * Real.exp 32 * Real.exp (-(16 * m / (R + 1 : ℕ)))) := by
+  have hg : 0 ≤ g := (norm_nonneg _).trans hPn
+  have hn : 0 ≤ n := (Nat.cast_nonneg _).trans hcard
+  have hZn : ‖Wᴴ * P * W‖ ≤ g := by
+    rwa [MatrixEvolution.norm_conjTranspose_mul_mul_eq hW hW]
+  refine ⟨hZn, fun m ↦ ?_⟩
+  push_cast
+  rcases le_total m (2 * R) with hm | hm
+  · have hm' : (m : ℝ) ≤ 2 * R := by exact_mod_cast hm
+    have h4 : 16 * (m : ℝ) / (R + 1) ≤ 32 := by
+      rw [div_le_iff₀ (by positivity)]; linarith
+    calc _ ≤ g + g := (norm_sub_le _ _).trans
+          (add_le_add hZn ((norm_regionExpectation_le _).trans hZn))
+      _ = g * (2 * 1) := by ring
+      _ ≤ _ := by
+        rw [mul_assoc 2, ← Real.exp_add]
+        gcongr
+        exact Real.one_le_exp (by linarith)
+  · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hm
+    have h4 := hWloc (graphBall G u R) P hP (R + j)
+    refine (norm_sub_regionExpectation_le_of_subset
+      ((graphNeighborhood_graphBall_subset G u R (R + j)).trans
+        (graphBall_mono G u (by omega))) _).trans ?_
+    have h5 : Real.exp (-(((R + j : ℕ) : ℝ) / (8 * ((ρ : ℝ) + 1)))) ≤
+        Real.exp (-(R / (8 * ((ρ : ℝ) + 1)))) * Real.exp (-(16 * j / (R + 1))) := by
+      rw [← Real.exp_add, Real.exp_le_exp]
+      have h6 : 16 * (j : ℝ) / (R + 1) ≤ j / (8 * ((ρ : ℝ) + 1)) := by
+        rw [div_le_div_iff₀ (by positivity) (by positivity)]
+        nlinarith [Nat.cast_nonneg (α := ℝ) j]
+      push_cast
+      rw [add_div]
+      linarith
+    have h7 : Real.exp (-(16 * (j : ℝ) / (R + 1))) ≤
+        Real.exp 32 * Real.exp (-(16 * ((2 * R + j : ℕ) : ℝ) / (R + 1))) := by
+      rw [← Real.exp_add, Real.exp_le_exp, ← sub_nonneg]
+      have : 32 + -(16 * ((2 * R + j : ℕ) : ℝ) / (R + 1)) - -(16 * (j : ℝ) / (R + 1)) =
+          32 / ((R : ℝ) + 1) := by push_cast; field_simp; ring
+      rw [this]
+      positivity
+    set e := Real.exp (-(16 * (j : ℝ) / (R + 1)))
+    calc _ ≤ 2 * (g * n * (F₀ * (Real.exp (-(R / (8 * ((ρ : ℝ) + 1)))) * e))) := by
+          refine mul_le_mul_of_nonneg_left (h4.trans ?_) zero_le_two
+          gcongr
+          exact mul_le_mul_of_nonneg_left h5 hF₀
+      _ = 2 * g * (n * F₀ * Real.exp (-(R / (8 * ((ρ : ℝ) + 1))))) * e := by ring
+      _ ≤ 2 * g * 1 * e := by gcongr
+      _ ≤ 2 * g * 1 *
+          (Real.exp 32 * Real.exp (-(16 * ((2 * R + j : ℕ) : ℝ) / (R + 1)))) := by gcongr
+      _ = _ := by push_cast; ring
+
+end Localizing
+
+/-! ### The step from one radius to a larger one -/
+
+/-- `U` is the propagator of the Hermitian interaction `Φ` on `[0, 1]`, whose terms act on the balls
+`B_{r k}(a k)` and have norms at most `β k`. -/
+private structure IsBallPropagator {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
+    [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {κ : Type*} [Fintype κ] {T : κ → Finset V}
+    (G : SimpleGraph V) (a : κ → V) (r : κ → ℕ) (Φ : ℝ → Interaction X T) (β : κ → ℝ)
+    (U : ℝ → Matrix (Config X) (Config X) ℂ) : Prop where
+  subset : ∀ k, T k ⊆ graphBall G (a k) (r k)
+  isHermitian : ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ((Φ t).term k).IsHermitian
+  continuousOn : ∀ k, ContinuousOn (fun t ↦ (Φ t).term k) (Set.Icc 0 1)
+  norm_le : ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ‖(Φ t).term k‖ ≤ β k
+  zero : U 0 = 1
+  hasDeriv : ∀ t ∈ Set.Icc (0 : ℝ) 1,
+    HasDerivWithinAt U (Complex.I • ((Φ t).hamiltonian * U t)) (Set.Icc 0 1) t
+
+section Step
+
+variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
+  [∀ v, DecidableEq (X v)] {κ : Type*} [Fintype κ] {T : κ → Finset V} {G : SimpleGraph V}
+  {a : κ → V} {r : κ → ℕ} {Φ : ℝ → Interaction X T} {β : κ → ℝ}
+  {U : ℝ → Matrix (Config X) (Config X) ℂ}
+
+private theorem IsBallPropagator.nonneg (h : IsBallPropagator G a r Φ β U) (k : κ) : 0 ≤ β k :=
+  (norm_nonneg _).trans (h.norm_le 0 ⟨le_rfl, zero_le_one⟩ k)
+
+private theorem IsBallPropagator.mem_unitaryGroup (h : IsBallPropagator G a r Φ β U) {t : ℝ}
+    (ht : t ∈ Set.Icc (0 : ℝ) 1) : U t ∈ unitaryGroup (Config X) ℂ :=
+  MatrixEvolution.mem_unitaryGroup_of_hasDerivWithinAt_Icc
+    (fun s hs ↦ Interaction.isHermitian_hamiltonian (h.isHermitian s hs)) h.zero h.hasDeriv ht
+
+/-- The propagator of the terms with a property. -/
+private theorem IsBallPropagator.exists_restrict (h : IsBallPropagator G a r Φ β U) (p : κ → Prop)
+    [DecidablePred p] : ∃ W, IsBallPropagator G a r (fun t ↦ (Φ t).restrict p)
+      (fun k ↦ if p k then β k else 0) W := by
+  have hH (s) (hs : s ∈ Set.Icc (0 : ℝ) 1) (k) : (((Φ s).restrict p).term k).IsHermitian :=
+    Interaction.isHermitian_restrict_term (h.isHermitian s hs k)
+  have hc (k) : ContinuousOn (fun t ↦ ((Φ t).restrict p).term k) (Set.Icc 0 1) := by
+    by_cases hk : p k
+    · simpa [hk] using h.continuousOn k
+    · simpa [hk] using continuousOn_const
+  obtain ⟨W, hW0, hW, -⟩ := MatrixEvolution.exists_unitary_solution_Icc zero_le_one
+    (G := fun t ↦ ((Φ t).restrict p).hamiltonian) (Interaction.continuousOn_hamiltonian hc)
+    fun s hs ↦ Interaction.isHermitian_hamiltonian (hH s hs)
+  refine ⟨W, h.subset, hH, hc, fun s hs k ↦ ?_, hW0, hW⟩
+  by_cases hk : p k
+  · simpa [hk] using h.norm_le s hs k
+  · simp [hk]
+
+omit [Fintype κ] in
+/-- **A generator that is a sum of localized operators.** Let `Y` be the propagator of `∑_u Z u`,
+where `Z u` has norm at most `g` and is localized about `u` at the length `w / 16`. If
+`g w^{kg + 1}` is small, `Y` is localizing at the length `2 w`. -/
+private theorem isLocalizing_of_sum_localized {w kg : ℕ} (hw : 0 < w) {g C : ℝ} (hg0 : 0 ≤ g)
+    (hM : ∀ ℓ : ℝ, 1 ≤ ℓ → ∀ u, ∑ v, lengthDecay ℓ (G.edist u v) ≤ C * ℓ ^ (kg + 1))
+    (h3 : 2 * (8 * Real.exp 48 * g * (C * (w : ℝ) ^ (kg + 1))) ≤ 1)
+    {Z : ℝ → V → Matrix (Config X) (Config X) ℂ}
+    (hZh : ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ u, (Z s u).IsHermitian)
+    (hZc : ∀ u, ContinuousOn (fun s ↦ Z s u) (Set.Icc 0 1))
+    (hZn : ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ u, ‖Z s u‖ ≤ g)
+    (hZloc : ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ u, ∀ m : ℕ,
+      ‖Z s u - regionExpectation (graphBall G u m) (Z s u)‖ ≤
+        g * (2 * Real.exp 32 * Real.exp (-(16 * m / w))))
+    {Y : ℝ → Matrix (Config X) (Config X) ℂ} (hY0 : Y 0 = 1)
+    (hY : ∀ s ∈ Set.Icc (0 : ℝ) 1,
+      HasDerivWithinAt Y (Complex.I • ((∑ u, Z s u) * Y s)) (Set.Icc 0 1) s) {t : ℝ}
+    (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    IsLocalizing G (Y t) fun l ↦
+      4 * (C * (2 * (w : ℝ)) ^ (kg + 1)) * Real.exp (-(l / (2 * (w : ℝ)))) := by
+  have hw1 : (1 : ℝ) ≤ w := by exact_mod_cast hw
+  have hw0 : (0 : ℝ) < w := one_pos.trans_le hw1
+  let Θ (t : ℝ) : Interaction X
+      (fun k : V × Fin (Fintype.card V + 1) ↦ graphBall G k.1 (k.2 * w)) :=
+    ⟨fun k ↦ spacedShell G k.1 w (Z t k.1) k.2, fun k ↦ spacedShell_mem _ _ _ _⟩
+  have hZb (s) (hs : s ∈ Set.Icc (0 : ℝ) 1) (u) :=
+    spacedShell_bounds hw (hZn s hs u) (hZloc s hs u)
+  have hΘH (s) (hs : s ∈ Set.Icc (0 : ℝ) 1) : (Θ s).hamiltonian = ∑ u, Z s u := by
+    rw [LocalInteraction.hamiltonian, Fintype.sum_prod_type]
+    exact Finset.sum_congr rfl fun u _ ↦
+      (Fin.sum_univ_eq_sum_range (fun m ↦ spacedShell G u w (Z s u) m) _).trans (hZb s hs u).1
+  intro S A hA l
+  refine norm_propagator_sub_regionExpectation_le_of_length
+    (κ := V × Fin (Fintype.card V + 1)) (Φ := Θ) (a := fun k ↦ k.1)
+    (r := fun k ↦ (k.2 : ℕ) * w) (ℓ := (w : ℝ)) (b := 8 * Real.exp 48 * g)
+    (β := fun k ↦ g * (4 * Real.exp 48 * Real.exp (-(16 * ((k.2 : ℕ) : ℝ)))))
+    (fun k ↦ subset_rfl) hw0 (hM _ hw1) (hM _ (by linarith)) (by positivity) h3
+    (fun s hs k ↦ isHermitian_spacedShell (hZh s hs k.1) _ _ _)
+    (fun k ↦ (continuous_spacedShell _ _ _).comp_continuousOn (hZc k.1))
+    (fun s hs k ↦ (hZb s hs k.1).2 k.2) (fun u ↦ ?_) hY0
+    (fun s hs ↦ by rw [hΘH s hs]; exact hY s hs) hA l ht
+  have h4 (m : ℕ) : Real.exp (-(16 * (m : ℝ))) * Real.exp (4 * ((m * w : ℕ) : ℝ) / w) ≤
+      (1 / 2) ^ m := by
+    have h5 : Real.exp (-12) ≤ 1 / 2 := by
+      rw [Real.exp_neg, one_div]
+      exact inv_anti₀ two_pos (by linarith [Real.add_one_le_exp (12 : ℝ)])
+    rw [← Real.exp_add, show -(16 * (m : ℝ)) + 4 * ((m * w : ℕ) : ℝ) / w = m * (-12) by
+      push_cast; field_simp; ring, Real.exp_natCast_mul]
+    gcongr
+  have h6 : ∑ k : V × Fin (Fintype.card V + 1) with k.1 = u,
+      g * (4 * Real.exp 48 * Real.exp (-(16 * ((k.2 : ℕ) : ℝ)))) *
+        Real.exp (4 * ((k.2 * w : ℕ) : ℝ) / w) =
+      ∑ m ∈ Finset.range (Fintype.card V + 1), g * (4 * Real.exp 48 *
+        Real.exp (-(16 * (m : ℝ)))) * Real.exp (4 * ((m * w : ℕ) : ℝ) / w) := by
+    rw [Finset.sum_filter, Fintype.sum_prod_type, Finset.sum_eq_single u (fun v _ hv ↦ by simp [hv])
+      (by simp), ← Fin.sum_univ_eq_sum_range fun m : ℕ ↦ g * (4 * Real.exp 48 *
+        Real.exp (-(16 * (m : ℝ)))) * Real.exp (4 * ((m * w : ℕ) : ℝ) / w)]
+    simp
+  refine h6.trans_le ?_
+  calc _ = 4 * Real.exp 48 * g * ∑ m ∈ Finset.range (Fintype.card V + 1),
+        Real.exp (-(16 * (m : ℝ))) * Real.exp (4 * ((m * w : ℕ) : ℝ) / w) := by
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun m _ ↦ by ring
+    _ ≤ 4 * Real.exp 48 * g * 2 := by
+        gcongr
+        exact (Finset.sum_le_sum fun m _ ↦ h4 m).trans (sum_geometric_two_le _)
+    _ = _ := by ring
+
+/-- **The terms of large radius in the interaction picture.** Let `W` be the propagator of the terms
+of radius at most `ρ`, with the length `8 (ρ + 1) ≤ (R + 1) / 16`, and let the other terms have
+radius at most `R` and total norm at most `g` about each site, with `g (R + 1)^{kg + 1}` small. Then
+`Wᴴ U` is localizing at the length `2 (R + 1)`. -/
+private theorem IsBallPropagator.isLocalizing_conjTranspose_mul (h : IsBallPropagator G a r Φ β U)
+    {ρ R : ℕ} {W : ℝ → Matrix (Config X) (Config X) ℂ}
+    (hW : IsBallPropagator G a r (fun t ↦ (Φ t).restrict fun k ↦ r k ≤ ρ)
+      (fun k ↦ if r k ≤ ρ then β k else 0) W) {F₀ : ℝ} (hF₀ : 0 ≤ F₀)
+    (hWloc : ∀ t ∈ Set.Icc (0 : ℝ) 1,
+      IsLocalizing G (W t) fun l ↦ F₀ * Real.exp (-(l / (8 * ((ρ : ℝ) + 1)))))
+    (hR : ∀ k, R < r k → β k = 0) {g C n : ℝ} {kg : ℕ} (hg0 : 0 ≤ g)
+    (hg : ∀ u, ∑ k with a k = u ∧ ρ < r k, β k ≤ g) (hcard : ∀ u, ((graphBall G u R).card : ℝ) ≤ n)
+    (hM : ∀ ℓ : ℝ, 1 ≤ ℓ → ∀ u, ∑ v, lengthDecay ℓ (G.edist u v) ≤ C * ℓ ^ (kg + 1))
+    (h1 : 128 * ((ρ : ℝ) + 1) ≤ R + 1)
+    (h2 : n * F₀ * Real.exp (-(R / (8 * ((ρ : ℝ) + 1)))) ≤ 1)
+    (h3 : 2 * (8 * Real.exp 48 * g * (C * ((R : ℝ) + 1) ^ (kg + 1))) ≤ 1) {t : ℝ}
+    (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    IsLocalizing G ((W t)ᴴ * U t) fun l ↦
+      4 * (C * (2 * ((R : ℝ) + 1)) ^ (kg + 1)) * Real.exp (-(l / (2 * ((R : ℝ) + 1)))) := by
+  have hR1 : (1 : ℝ) ≤ (R : ℝ) + 1 := by simp
+  have hρ0 : (0 : ℝ) < (ρ : ℝ) + 1 := by positivity
+  -- the terms of large radius about a site
+  let P (t : ℝ) (u : V) := ∑ k with a k = u ∧ ρ < r k, (Φ t).term k
+  let Z (t : ℝ) (u : V) := (W t)ᴴ * P t u * W t
+  have hzero (s) (hs : s ∈ Set.Icc (0 : ℝ) 1) (k) (hk : R < r k) : (Φ s).term k = 0 :=
+    norm_le_zero_iff.mp ((h.norm_le s hs k).trans_eq (hR k hk))
+  have hPmem (s) (hs : s ∈ Set.Icc (0 : ℝ) 1) (u) : P s u ∈ supportedOperators X (graphBall G u R) :=
+    sum_mem fun k hk ↦ by
+      obtain ⟨-, hku, -⟩ := Finset.mem_filter.mp hk
+      by_cases hkR : r k ≤ R
+      · exact supportedOperators_mono ((h.subset k).trans (hku ▸ graphBall_mono G _ hkR))
+          ((Φ s).mem k)
+      · rw [hzero s hs k (not_le.mp hkR)]
+        exact zero_mem _
+  have hPn (s) (hs : s ∈ Set.Icc (0 : ℝ) 1) (u) : ‖P s u‖ ≤ g :=
+    (norm_sum_le_of_le _ fun k _ ↦ h.norm_le s hs k).trans (hg u)
+  have hPh (s) (hs : s ∈ Set.Icc (0 : ℝ) 1) (u) : (P s u).IsHermitian :=
+    (isSelfAdjoint_sum _ fun k _ ↦ (h.isHermitian s hs k).isSelfAdjoint).isHermitian
+  have hZb (s) (hs : s ∈ Set.Icc (0 : ℝ) 1) (u) :=
+    (hWloc s hs).conj_ball_bounds hF₀ (hW.mem_unitaryGroup hs) (hPmem s hs u) (hPn s hs u)
+      (hcard u) h1 h2
+  have hWc : ContinuousOn W (Set.Icc 0 1) := fun s hs ↦ (hW.hasDeriv s hs).continuousWithinAt
+  have hsum (s : ℝ) : (Φ s).hamiltonian =
+      ((Φ s).restrict fun k ↦ r k ≤ ρ).hamiltonian + ∑ u, P s u := by
+    rw [Interaction.hamiltonian_restrict, LocalInteraction.hamiltonian,
+      ← Finset.sum_filter_add_sum_filter_not Finset.univ fun k ↦ r k ≤ ρ,
+      ← Finset.sum_fiberwise (Finset.univ.filter fun k ↦ ¬ r k ≤ ρ) a]
+    refine congrArg _ (Finset.sum_congr rfl fun u _ ↦ Finset.sum_congr ?_ fun _ _ ↦ rfl)
+    ext k
+    simp [and_comm]
+  have hY (s) (hs : s ∈ Set.Icc (0 : ℝ) 1) : HasDerivWithinAt (fun t ↦ (W t)ᴴ * U t)
+      (Complex.I • ((∑ u, Z s u) * ((W s)ᴴ * U s))) (Set.Icc 0 1) s := by
+    have h4 := MatrixEvolution.hasDerivWithinAt_conjTranspose_mul
+      (G := fun s ↦ ((Φ s).restrict fun k ↦ r k ≤ ρ).hamiltonian)
+      (H := fun s ↦ ∑ u, P s u) (Interaction.isHermitian_hamiltonian (hW.isHermitian s hs))
+      (hW.mem_unitaryGroup hs) (hW.hasDeriv s hs)
+      ((h.hasDeriv s hs).congr_deriv (by rw [hsum]))
+    refine h4.congr_deriv ?_
+    simp only [Z, Finset.mul_sum, Finset.sum_mul]
+  have hZc (u : V) : ContinuousOn (fun s ↦ Z s u) (Set.Icc 0 1) :=
+    (hWc.star.mul (continuousOn_finsetSum _ fun k _ ↦ h.continuousOn k)).mul hWc
+  have hY0 : (W 0)ᴴ * U 0 = 1 := by simp [hW.zero, h.zero]
+  have h5 := isLocalizing_of_sum_localized (G := G) (w := R + 1) (kg := kg) (Z := Z) R.succ_pos
+    hg0 hM (by push_cast; exact h3) (fun s hs u ↦ isHermitian_conjTranspose_mul_mul _ (hPh s hs u))
+    hZc (fun s hs u ↦ (hZb s hs u).1) (fun s hs u ↦ (hZb s hs u).2) hY0 hY ht
+  simpa only [Nat.cast_add, Nat.cast_one] using h5
+
+/-- **The step to a larger radius.** The conjugation by the propagator of all terms is the
+conjugation by the propagator of the terms of radius at most `ρ`, followed by the one of the
+interaction picture; each has one half of the distance. The length `8 (ρ + 1)` is replaced by
+`8 (R + 1)`, and the prefactor `F₀` occurs with a numerical constant only. -/
+private theorem IsBallPropagator.isLocalizing_step (h : IsBallPropagator G a r Φ β U)
+    {ρ R : ℕ} {W : ℝ → Matrix (Config X) (Config X) ℂ}
+    (hW : IsBallPropagator G a r (fun t ↦ (Φ t).restrict fun k ↦ r k ≤ ρ)
+      (fun k ↦ if r k ≤ ρ then β k else 0) W) {F₀ : ℝ} (hF₀ : 0 ≤ F₀)
+    (hWloc : ∀ t ∈ Set.Icc (0 : ℝ) 1,
+      IsLocalizing G (W t) fun l ↦ F₀ * Real.exp (-(l / (8 * ((ρ : ℝ) + 1)))))
+    (hR : ∀ k, R < r k → β k = 0) {g C Kg : ℝ} {kg : ℕ} (hg0 : 0 ≤ g) (hC : 0 ≤ C)
+    (hg : ∀ u, ∑ k with a k = u ∧ ρ < r k, β k ≤ g)
+    (hG : ∀ x (d : ℕ), ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
+      Kg * ((d : ℝ) + 1) ^ kg)
+    (hM : ∀ ℓ : ℝ, 1 ≤ ℓ → ∀ u, ∑ v, lengthDecay ℓ (G.edist u v) ≤ C * ℓ ^ (kg + 1))
+    (h1 : 128 * ((ρ : ℝ) + 1) ≤ R + 1)
+    (h2 : |Kg| * ((R : ℝ) + 1) ^ (kg + 1) * F₀ * Real.exp (-(R / (8 * ((ρ : ℝ) + 1)))) ≤ 1)
+    (h3 : 2 * (8 * Real.exp 48 * g * (C * ((R : ℝ) + 1) ^ (kg + 1))) ≤ 1) {t : ℝ}
+    (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    IsLocalizing G (U t) fun l ↦
+      (6 * F₀ + 24 * |Kg| * C * 8 ^ (kg + 1) * (kg + 1) ! * ((R : ℝ) + 1) ^ (2 * (kg + 1))) *
+        Real.exp (-(l / (8 * ((R : ℝ) + 1)))) := by
+  have hY := h.isLocalizing_conjTranspose_mul hW hF₀ hWloc hR hg0 hg
+    (fun u ↦ card_graphBall_le_of_card_sphere_le hG u R) hM h1 h2 h3 ht
+  have hWu := hW.mem_unitaryGroup ht
+  have hYu : (W t)ᴴ * U t ∈ unitaryGroup (Config X) ℂ :=
+    mul_mem (Unitary.star_mem hWu) (h.mem_unitaryGroup ht)
+  have hWW : W t * (W t)ᴴ = 1 := by
+    simpa only [star_eq_conjTranspose] using Unitary.mul_star_self_of_mem hWu
+  intro S A hA l
+  set x := (R : ℝ) + 1 with hx
+  have hρ0 : (0 : ℝ) < (ρ : ℝ) + 1 := by positivity
+  have hx128 : 128 ≤ x := le_trans (by linarith [Nat.cast_nonneg (α := ℝ) ρ]) h1
+  have hx0 : 0 < x := by positivity
+  set E := Real.exp (-(l / (8 * x))) with hE
+  have hE0 : 0 < E := Real.exp_pos _
+  have he3 := Real.exp_one_lt_three.le
+  have hl1 : (l : ℝ) ≤ 2 * ((l / 2 : ℕ) : ℝ) + 1 := by exact_mod_cast (by omega : l ≤ 2 * (l / 2) + 1)
+  have hl2 : 2 * ((l / 2 : ℕ) : ℝ) ≤ l := by exact_mod_cast (by omega : 2 * (l / 2) ≤ l)
+  have hl3 : (l : ℝ) ≤ 2 * ((l - l / 2 : ℕ) : ℝ) := by exact_mod_cast (by omega : l ≤ 2 * (l - l / 2))
+  -- the two factors
+  have h4 : Real.exp (-(((l / 2 : ℕ) : ℝ) / (8 * ((ρ : ℝ) + 1)))) ≤ 3 * E := by
+    refine le_trans ?_ (mul_le_mul_of_nonneg_right he3 hE0.le)
+    rw [hE, ← Real.exp_add, Real.exp_le_exp]
+    have h5 : 16 * ((l / 2 : ℕ) : ℝ) / x ≤ ((l / 2 : ℕ) : ℝ) / (8 * ((ρ : ℝ) + 1)) := by
+      rw [div_le_div_iff₀ hx0 (by positivity)]
+      nlinarith [Nat.cast_nonneg (α := ℝ) (l / 2)]
+    have h6 : (l : ℝ) / (8 * x) ≤ 1 + 16 * ((l / 2 : ℕ) : ℝ) / x := by
+      have h7 : 1 + 16 * ((l / 2 : ℕ) : ℝ) / x = (x + 16 * ((l / 2 : ℕ) : ℝ)) / x := by field_simp
+      rw [h7, div_le_div_iff₀ (by positivity) hx0]
+      nlinarith [Nat.cast_nonneg (α := ℝ) (l / 2)]
+    linarith
+  have h5 : (((l / 2 : ℕ) : ℝ) + 1) ^ (kg + 1) *
+      Real.exp (-(((l - l / 2 : ℕ) : ℝ) / (2 * x))) ≤
+        (kg + 1) ! * (4 * x) ^ (kg + 1) * (3 * E) := by
+    have h6 := Real.pow_div_factorial_le_exp ((((l / 2 : ℕ) : ℝ) + 1) / (4 * x)) (by positivity)
+      (kg + 1)
+    rw [div_pow, div_div, div_le_iff₀ (by positivity)] at h6
+    have h7 : Real.exp ((((l / 2 : ℕ) : ℝ) + 1) / (4 * x)) *
+        Real.exp (-(((l - l / 2 : ℕ) : ℝ) / (2 * x))) ≤ 3 * E := by
+      refine le_trans ?_ (mul_le_mul_of_nonneg_right he3 hE0.le)
+      rw [hE, ← Real.exp_add, ← Real.exp_add, Real.exp_le_exp, ← sub_nonneg]
+      have h8 : 1 + -((l : ℝ) / (8 * x)) - ((((l / 2 : ℕ) : ℝ) + 1) / (4 * x) +
+          -(((l - l / 2 : ℕ) : ℝ) / (2 * x))) =
+          (8 * x - l - 2 * (((l / 2 : ℕ) : ℝ) + 1) + 4 * ((l - l / 2 : ℕ) : ℝ)) / (8 * x) := by
+        field_simp
+        ring
+      rw [h8]
+      exact div_nonneg (by linarith) (by positivity)
+    calc _ ≤ Real.exp ((((l / 2 : ℕ) : ℝ) + 1) / (4 * x)) * ((4 * x) ^ (kg + 1) * (kg + 1) !) *
+          Real.exp (-(((l - l / 2 : ℕ) : ℝ) / (2 * x))) := by gcongr
+      _ = (kg + 1) ! * (4 * x) ^ (kg + 1) * (Real.exp ((((l / 2 : ℕ) : ℝ) + 1) / (4 * x)) *
+          Real.exp (-(((l - l / 2 : ℕ) : ℝ) / (2 * x)))) := by ring
+      _ ≤ _ := by gcongr
+  -- the two conjugations
+  obtain ⟨A₁, hA₁, hA₁n, hA₁e⟩ := (hWloc t ht).exists_approx hWu (S := S) (m := 0) (l := l / 2)
+    (B := A) (α := ‖A‖) (e := 0) (by rwa [graphNeighborhood_zero]) le_rfl (by simp) (by positivity)
+  obtain ⟨A₂, hA₂, -, hA₂e⟩ := hY.exists_approx hYu (l := l - l / 2) hA₁ hA₁n hA₁e (by positivity)
+  have hconj : ((W t)ᴴ * U t)ᴴ * ((W t)ᴴ * A * W t) * ((W t)ᴴ * U t) = (U t)ᴴ * A * U t := by
+    rw [conjTranspose_mul, conjTranspose_conjTranspose]
+    calc _ = (U t)ᴴ * (W t * (W t)ᴴ) * A * (W t * (W t)ᴴ) * U t := by
+          simp only [Matrix.mul_assoc]
+      _ = _ := by rw [hWW, Matrix.mul_one, Matrix.mul_one]
+  rw [hconj] at hA₂e
+  rw [show 0 + l / 2 + (l - l / 2) = l by omega] at hA₂
+  refine (norm_sub_regionExpectation_le_two_mul_norm_sub _ _ _ hA₂).trans ?_
+  have hN := card_graphNeighborhood_le_of_card_sphere_le hG S (l / 2)
+  simp only [zero_add, graphNeighborhood_zero] at hA₂e
+  calc _ ≤ 2 * (‖A‖ * S.card * (F₀ * (3 * E)) +
+        ‖A‖ * (S.card * (|Kg| * (((l / 2 : ℕ) : ℝ) + 1) ^ (kg + 1))) *
+          (4 * (C * (2 * x) ^ (kg + 1)) * Real.exp (-(((l - l / 2 : ℕ) : ℝ) / (2 * x))))) := by
+        refine mul_le_mul_of_nonneg_left (hA₂e.trans ?_) zero_le_two
+        gcongr
+    _ = ‖A‖ * S.card * (6 * F₀ * E + 8 * |Kg| * C * (2 * x) ^ (kg + 1) *
+          ((((l / 2 : ℕ) : ℝ) + 1) ^ (kg + 1) *
+            Real.exp (-(((l - l / 2 : ℕ) : ℝ) / (2 * x))))) := by ring
+    _ ≤ ‖A‖ * S.card * (6 * F₀ * E + 8 * |Kg| * C * (2 * x) ^ (kg + 1) *
+          ((kg + 1) ! * (4 * x) ^ (kg + 1) * (3 * E))) := by gcongr
+    _ = _ := by
+        rw [show (8 : ℝ) ^ (kg + 1) = 2 ^ (kg + 1) * 4 ^ (kg + 1) by
+          rw [← mul_pow]; norm_num, mul_pow, mul_pow, two_mul (kg + 1), pow_add x]
+        ring
+
+end Step
+
+/-! ### All radii, for a small interaction -/
+
+/-- The choice of the smaller radius: a power `(R + 1)^γ` with `D / p < γ < 1`. -/
+private theorem exists_scales {D : ℕ} {p : ℝ} (hp : (D : ℝ) < p) (C₁ C₂ : ℝ) :
+    ∃ R₀ : ℕ, ∀ R : ℕ, R₀ ≤ R → ∃ ρ : ℕ, 128 * ((ρ : ℝ) + 1) ≤ R + 1 ∧
+      C₁ * ((R : ℝ) + 1) ^ (3 * D) * Real.exp (-(R / (8 * ((ρ : ℝ) + 1)))) ≤ 1 ∧
+      C₂ * ((R : ℝ) + 1) ^ D / ((ρ : ℝ) + 1) ^ p ≤ 1 := by
+  have hp0 : 0 < p := (Nat.cast_nonneg D).trans_lt hp
+  obtain ⟨γ, hγ, hγ1⟩ := exists_between ((div_lt_one hp0).mpr hp)
+  rw [div_lt_iff₀ hp0] at hγ
+  have hγ0 : 0 < γ := pos_of_mul_pos_left ((Nat.cast_nonneg D).trans_lt hγ) hp0.le
+  set δ := 1 - γ with hδ
+  have hδ0 : 0 < δ := sub_pos.mpr hγ1
+  have h1 := (tendsto_rpow_atTop hδ0).eventually_ge_atTop 256
+  have h2 : Filter.Tendsto (fun x : ℝ ↦ |C₁| * ((x ^ δ) ^ (3 * D / δ) *
+      Real.exp (-(1 / 32) * x ^ δ))) Filter.atTop (nhds 0) := by
+    simpa using ((tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (3 * D / δ) (1 / 32)
+      (by norm_num)).comp (tendsto_rpow_atTop hδ0)).const_mul |C₁|
+  have h3 : Filter.Tendsto (fun x : ℝ ↦ |C₂| * x ^ (-(γ * p - D))) Filter.atTop (nhds 0) := by
+    simpa using (tendsto_rpow_neg_atTop (sub_pos.mpr hγ)).const_mul |C₂|
+  obtain ⟨x₀, hx₀⟩ := Filter.eventually_atTop.mp (h1.and ((h2.eventually_le_const one_pos).and
+    ((h3.eventually_le_const one_pos).and (Filter.eventually_ge_atTop 2))))
+  obtain ⟨R₀, hR₀⟩ := exists_nat_ge x₀
+  refine ⟨R₀, fun R hR ↦ ?_⟩
+  have hxR : x₀ ≤ (R : ℝ) + 1 := by
+    have : (R₀ : ℝ) ≤ R := by exact_mod_cast hR
+    linarith
+  obtain ⟨h1, h2, h3, hx2⟩ := hx₀ _ hxR
+  set x := (R : ℝ) + 1 with hx
+  have hx0 : 0 < x := by positivity
+  have hxγ : x ^ γ * x ^ δ = x := by rw [← Real.rpow_add hx0, hδ]; simp
+  have hxγ1 : 1 ≤ x ^ γ := Real.one_le_rpow (by linarith) hγ0.le
+  have hρ1 : x ^ γ ≤ (⌊x ^ γ⌋₊ : ℝ) + 1 := (Nat.lt_floor_add_one _).le
+  have hρ2 : (⌊x ^ γ⌋₊ : ℝ) + 1 ≤ 2 * x ^ γ := by
+    linarith [Nat.floor_le (a := x ^ γ) (by positivity)]
+  refine ⟨⌊x ^ γ⌋₊, ?_, ?_, ?_⟩
+  · calc _ ≤ x ^ γ * 256 := by linarith
+      _ ≤ x ^ γ * x ^ δ := by gcongr
+      _ = x := hxγ
+  · refine le_trans ?_ h2
+    have h4 : (x ^ δ) ^ (3 * D / δ) = x ^ (3 * D) := by
+      rw [← Real.rpow_mul hx0.le, mul_div_cancel₀ _ hδ0.ne', ← Real.rpow_natCast]
+      push_cast
+      rfl
+    rw [h4, ← mul_assoc]
+    gcongr
+    · exact le_abs_self _
+    · have h5 : x ^ δ / 32 ≤ R / (8 * ((⌊x ^ γ⌋₊ : ℝ) + 1)) := by
+        rw [div_le_div_iff₀ (by norm_num) (by positivity)]
+        calc _ ≤ x ^ δ * (8 * (2 * x ^ γ)) := by gcongr
+          _ = 16 * (x ^ γ * x ^ δ) := by ring
+          _ = 16 * x := by rw [hxγ]
+          _ ≤ _ := by linarith
+      linarith
+  · refine le_trans ?_ h3
+    rw [Real.rpow_neg hx0.le, Real.rpow_sub hx0, Real.rpow_mul hx0.le, Real.rpow_natCast, inv_div,
+      ← mul_div_assoc]
+    gcongr
+    exact le_abs_self _
+
+/-- **Locality for a small interaction, at every radius.** Let the terms about each site of radius
+at least `R'` have total norm at most `η (R' + 1)^{-p}` with `p > kg + 1` and a small `η`. If all
+radii are at most `R`, the propagator is localizing at the length `8 (R + 1)`, with a power of
+`R + 1` as prefactor. The constants do not depend on `R`. -/
+private theorem exists_isLocalizing_of_small (Kg : ℝ) (kg : ℕ) {p : ℝ} (hp : (kg : ℝ) + 1 < p) :
+    ∃ η K : ℝ, 0 < η ∧ 0 < K ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX}
+      [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {κ : Type uk} [Fintype κ] {T : κ → Finset V}
+      (G : SimpleGraph V), (∀ x (d : ℕ), ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
+        Kg * ((d : ℝ) + 1) ^ kg) →
+      ∀ (a : κ → V) (r : κ → ℕ) (R : ℕ) (Φ : ℝ → Interaction X T) (β : κ → ℝ)
+        (U : ℝ → Matrix (Config X) (Config X) ℂ), IsBallPropagator G a r Φ β U →
+      (∀ u (R' : ℕ), ∑ k with a k = u ∧ R' ≤ r k, β k ≤ η / ((R' : ℝ) + 1) ^ p) →
+      (∀ k, R < r k → β k = 0) → ∀ t ∈ Set.Icc (0 : ℝ) 1, IsLocalizing G (U t) fun l ↦
+        K * ((R : ℝ) + 1) ^ (2 * (kg + 1)) * Real.exp (-(l / (8 * ((R : ℝ) + 1)))) := by
+  obtain ⟨C, hC, hM⟩ := exists_sum_lengthDecay_le.{uV} Kg kg
+  have hC0 : 0 < C := one_pos.trans_le hC
+  have hp0 : 0 < p := lt_trans (by positivity) hp
+  set C₁ := 24 * |Kg| * C * 8 ^ (kg + 1) * (kg + 1) ! with hC₁
+  have hC₁0 : 0 ≤ C₁ := by positivity
+  set K := 2 * C₁ + 4 * C * 2 ^ (kg + 1) with hK
+  have hK0 : 0 < K := by positivity
+  obtain ⟨R₀, hR₀⟩ := exists_scales (D := kg + 1) (p := p) (by push_cast; linarith) (|Kg| * K)
+    (16 * Real.exp 48 * C)
+  set M₀ := 2 * Real.exp 4 * C * ((R₀ : ℝ) + 1) ^ (kg + 1) with hM₀
+  have hM₀0 : 0 < M₀ := by positivity
+  set η := min 1 (1 / M₀) with hη
+  have hη0 : 0 < η := by positivity
+  refine ⟨η, K, hη0, hK0, ?_⟩
+  intro V _ _ X _ _ κ _ T G hG a r R
+  have hM := hM G hG
+  induction R using Nat.strong_induction_on with
+  | _ R ih =>
+  intro Φ β U h htail hR t ht
+  have hx1 : 1 ≤ (R : ℝ) + 1 := by simp
+  have hx0 : 0 < (R : ℝ) + 1 := by positivity
+  rcases lt_or_ge R R₀ with hRR | hRR
+  · -- small radii: the bound at the length `R + 1`
+    have hb (u : V) : ∑ k with a k = u, β k * Real.exp (4 * r k / ((R : ℝ) + 1)) ≤
+        Real.exp 4 * η := by
+      calc _ ≤ ∑ k with a k = u, β k * Real.exp 4 := by
+            refine Finset.sum_le_sum fun k _ ↦ ?_
+            rcases lt_or_ge R (r k) with hk | hk
+            · simp [hR k hk]
+            · have h4 : (r k : ℝ) ≤ R := by exact_mod_cast hk
+              refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (h.nonneg k)
+              rw [div_le_iff₀ hx0]
+              linarith
+        _ ≤ η * Real.exp 4 := by
+            rw [← Finset.sum_mul]
+            have := htail u 0
+            simp only [Nat.zero_le, and_true, Nat.cast_zero, zero_add, Real.one_rpow,
+              div_one] at this
+            gcongr
+        _ = _ := mul_comm _ _
+    have hbM : 2 * (Real.exp 4 * η * (C * ((R : ℝ) + 1) ^ (kg + 1))) ≤ 1 := by
+      have hRR' : (R : ℝ) ≤ R₀ := by exact_mod_cast hRR.le
+      calc _ ≤ 2 * (Real.exp 4 * (1 / M₀) * (C * ((R₀ : ℝ) + 1) ^ (kg + 1))) := by
+            gcongr
+            exact min_le_right _ _
+        _ = 1 / M₀ * M₀ := by rw [hM₀]; ring
+        _ = 1 := by field_simp
+    intro S A hA l
+    refine (norm_propagator_sub_regionExpectation_le_of_length h.subset hx0 (hM _ hx1)
+      (hM _ (by linarith)) (by positivity) hbM h.isHermitian h.continuousOn h.norm_le hb h.zero
+      h.hasDeriv hA l ht).trans ?_
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    calc _ = 4 * C * 2 ^ (kg + 1) * ((R : ℝ) + 1) ^ (kg + 1) *
+          Real.exp (-(l / (2 * ((R : ℝ) + 1)))) := by rw [mul_pow]; ring
+      _ ≤ _ := by
+        have hq : ((R : ℝ) + 1) ^ (kg + 1) ≤ ((R : ℝ) + 1) ^ (2 * (kg + 1)) :=
+          pow_le_pow_right₀ hx1 (by omega)
+        have hCK : 4 * C * 2 ^ (kg + 1) ≤ K := by linarith
+        dsimp only
+        gcongr
+        norm_num
+  · -- the step from `ρ` to `R`
+    obtain ⟨ρ, h1, h2, h3⟩ := hR₀ R hRR
+    have hρ1 : 1 ≤ (ρ : ℝ) + 1 := by simp
+    have hρ0 : 0 < (ρ : ℝ) + 1 := by positivity
+    have hρR : ρ < R := by
+      have : (ρ : ℝ) < R := by linarith
+      exact_mod_cast this
+    obtain ⟨W, hW⟩ := h.exists_restrict fun k ↦ r k ≤ ρ
+    have hWloc := ih ρ hρR _ _ W hW (fun u R' ↦ (Finset.sum_le_sum fun k _ ↦ by
+        split_ifs; exacts [le_rfl, h.nonneg k]).trans (htail u R'))
+      (fun k hk ↦ ite_eq_right (not_le.mpr hk))
+    have hg (u : V) : ∑ k with a k = u ∧ ρ < r k, β k ≤ 1 / ((ρ : ℝ) + 1) ^ p := by
+      refine (htail u (ρ + 1)).trans ?_
+      gcongr
+      · exact min_le_left _ _
+      · simp
+    set F₀ := K * ((ρ : ℝ) + 1) ^ (2 * (kg + 1)) with hF₀
+    have hF₀0 : 0 ≤ F₀ := by positivity
+    have hpow : ((ρ : ℝ) + 1) ^ (2 * (kg + 1)) ≤ ((R : ℝ) + 1) ^ (2 * (kg + 1)) / 128 := by
+      have h4 : (ρ : ℝ) + 1 ≤ ((R : ℝ) + 1) / 128 := by linarith
+      calc _ ≤ (((R : ℝ) + 1) / 128) ^ (2 * (kg + 1)) := by gcongr
+        _ = ((R : ℝ) + 1) ^ (2 * (kg + 1)) / 128 ^ (2 * (kg + 1)) := div_pow _ _ _
+        _ ≤ _ := by
+          gcongr
+          exact le_self_pow₀ (by norm_num) (by omega)
+    have h4 := h.isLocalizing_step hW hF₀0 hWloc hR (by positivity) hC0.le hg hG hM h1 (by
+        refine (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le).trans h2
+        calc _ ≤ |Kg| * ((R : ℝ) + 1) ^ (kg + 1) * (K * ((R : ℝ) + 1) ^ (2 * (kg + 1))) := by
+              rw [hF₀]
+              gcongr
+          _ = _ := by rw [show 3 * (kg + 1) = (kg + 1) + 2 * (kg + 1) by ring, pow_add]; ring)
+      (by
+        refine le_trans (le_of_eq ?_) h3
+        ring) ht
+    intro S A hA l
+    refine (h4 S A hA l).trans ?_
+    dsimp only
+    gcongr
+    rw [← hC₁]
+    calc _ ≤ 6 * (K * (((R : ℝ) + 1) ^ (2 * (kg + 1)) / 128)) +
+          C₁ * ((R : ℝ) + 1) ^ (2 * (kg + 1)) := by rw [hF₀]; gcongr
+      _ = (6 / 128 * K + C₁) * ((R : ℝ) + 1) ^ (2 * (kg + 1)) := by ring
+      _ ≤ _ := by
+        gcongr
+        have : 0 ≤ 4 * C * 2 ^ (kg + 1) := by positivity
+        linarith
+
 end ManyBody
