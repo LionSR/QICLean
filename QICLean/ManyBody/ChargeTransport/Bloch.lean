@@ -9,12 +9,14 @@ public import QICLean.ManyBody.ChargeTransport.Fluctuations
 public import QICLean.ManyBody.ChargeTransport.Torus
 import QICLean.Analysis.Exponential.AlmostInvariantProjection
 import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.Analysis.Norm.ApproximateProjector
 import QICLean.Analysis.Projection.MatrixStarProjection
 import QICLean.ManyBody.ChargeTransport.TorusConnected
 import QICLean.ManyBody.ChargeTransport.TorusGapped
 import QICLean.ManyBody.Dynamics.DecayFunction.RapidDecay
 import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
 import QICLean.ManyBody.Dynamics.RapidDecay
+import QICLean.ManyBody.Hamiltonian.GroundPatch
 
 /-!
 # Bloch's theorem
@@ -121,8 +123,8 @@ theorem exists_hasRapidDecay_current (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR :
   set b₁ : ℝ := |b₀| / stretchedDecayFunction 1 1 (d + 2) R with hb₁
   obtain ⟨f, hf, hf0, hconn⟩ :=
     exists_hasRapidDecay_regionTransport d one_pos one_pos le_rfl b₁ m 1
-  obtain ⟨g₀, hg₀, hidx⟩ := exists_hasRapidDecay_transportedCharge_of_isGapped d hδ R vR b₀ m hf
-    (2 * |m|)
+  obtain ⟨g₀, hg₀, hidx⟩ := exists_hasRapidDecay_trace_transportedCharge_torus d hδ
+    (by rwa [mul_zero] : 2 * (0 : ℝ) < δ) le_rfl R vR b₀ m hf (2 * |m|)
   set M : ℝ := 2 * vR * |m| * |b₀| with hM
   have hM0 : 0 ≤ M := by positivity
   set G : ℕ → ℝ := fun L ↦ |g₀ L| + f L with hG
@@ -138,15 +140,11 @@ theorem exists_hasRapidDecay_current (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR :
   have hG0 := hG0 L
   -- the bound by the norm
   have hV : (Fintype.card (Fin d → ZMod L) : ℝ) ≤ P := card_finset_torus_le Finset.univ
-  have hexp_le (A : Matrix (Config X) (Config X) ℂ) :
-      ‖⟪Ω, toEuclideanCLM (𝕜 := ℂ) A Ω⟫_ℂ‖ ≤ ‖A‖ := by
-    refine (norm_inner_le_norm _ _).trans ?_
-    rw [hΩ, one_mul]
-    exact ((toEuclideanCLM (𝕜 := ℂ) A).le_opNorm Ω).trans_eq (by rw [hΩ, mul_one]; rfl)
   have hJn : ‖⟪Ω, toEuclideanCLM (𝕜 := ℂ)
       (∑ i with T i ⊆ torusStrip j 0 (2 * R), chargeCurrent Φ (regionCharge q) (halfTorus j) i)
         Ω⟫_ℂ‖ ≤ M * P := by
-    refine (hexp_le _).trans ((norm_sum_le_of_le _ fun i _ ↦ norm_chargeCurrent_le hq
+    refine ((norm_inner_toEuclideanCLM_le _ _ _).trans_eq (by rw [hΩ, mul_one, mul_one])).trans
+      ((norm_sum_le_of_le _ fun i _ ↦ norm_chargeCurrent_le hq
       (fun v ↦ (hm v).trans (le_abs_self m)) (abs_nonneg m) (hΦ.card_le i) _).trans ?_)
     rw [← Finset.mul_sum]
     calc _ ≤ 2 * vR * |m| * ∑ i, ‖Φ.term i‖ := by
@@ -172,31 +170,11 @@ theorem exists_hasRapidDecay_current (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR :
   -- the current inside the wide strip
   set J := ∑ i with T i ⊆ torusStrip j 0 (L / 8), chargeCurrent Φ (regionCharge q) (halfTorus j) i
     with hJ
-  have hsub : torusStrip j (0 : ZMod L) (2 * R) ⊆ torusStrip j 0 (L / 8) :=
-    torusStrip_subset (by simp only [sub_self, ZMod.valMinAbs_zero, Int.natAbs_zero]; omega)
-  have hJeq :
-      ∑ i with T i ⊆ torusStrip j 0 (2 * R),
-        chargeCurrent Φ (regionCharge q) (halfTorus j) i = J := by
-    refine Finset.sum_subset (Finset.monotone_filter_right _ fun i _ h ↦ h.trans hsub)
-      fun i hi hi' ↦ ?_
-    have hiW := (Finset.mem_filter.mp hi).2
-    have hiB : ¬ T i ⊆ torusStrip j 0 (2 * R) := fun h ↦
-      hi' (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-    rcases subset_halfTorus_or_subset_torusStrip j (hΦ.edist_le i) with h | h | h | h
-    · exact chargeCurrent_eq_zero hq (hcons i) (.inl h)
-    · exact chargeCurrent_eq_zero hq (hcons i) (.inr h)
-    · exact absurd h hiB
-    · obtain ⟨x, hx⟩ := hΦ.nonempty i
-      by_cases hL2 : 2 ≤ L
-      · have h1 := le_natAbs_valMinAbs_sub_of_mem_torusStrip (hiW hx) (h hx)
-        rw [sub_self, ZMod.valMinAbs_zero, Int.natAbs_zero] at h1
-        omega
-      · refine chargeCurrent_eq_zero hq (hcons i) (.inr ?_)
-        have h0 : L / 2 = 0 := by omega
-        simp [halfTorus, h0]
-  rw [hJeq]
+  rw [sum_chargeCurrent_torusStrip j Φ hq hcons hΦ.nonempty hΦ.edist_le (by omega) (.inl rfl)]
   have hH := Φ.isHermitian_hamiltonian hHerm
   have hmem : Ω ∈ groundSpace Φ.hamiltonian E := hline ▸ Submodule.mem_span_singleton_self Ω
+  have hpatch := hgap.isLowEnergyPatch_vecMulVec hH hΩ hline
+  have htr := (trace_vecMulVec_star_self hΩ).trans Nat.cast_one.symm
   have hdec := hΦ.hasDecayBound (antitone_stretchedDecayFunction zero_le_one zero_le_one (d + 2))
     (stretchedDecayFunction_nonneg _ _ _) hm₀ le_rfl
   have hJh : J.IsHermitian := (isSelfAdjoint_sum _ fun i _ ↦
@@ -209,47 +187,23 @@ theorem exists_hasRapidDecay_current (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR :
     have ht1 : |t| ≤ 1 := by rw [abs_of_nonneg ht.1]; exact ht.2
     have hconn' := hconn L j (by positivity) le_rfl hΦ.nonempty hHerm hdec hq hm hcons
     obtain ⟨hloc, hT, -⟩ := hconn' t ht1
-    have hUH : (hermitianUnitaryPath Φ.hamiltonian (-t))ᴴ =
-        hermitianUnitaryPath Φ.hamiltonian t := by
-      rw [SpectralFilter.hermitianUnitaryPath_conjTranspose hH, neg_neg]
-    have hUU : hermitianUnitaryPath Φ.hamiltonian (-t) ∈ unitaryGroup (Config X) ℂ :=
-      SpectralFilter.hermitianUnitaryPath_mem_unitary hH _
-    have hcardR : ‖regionCharge q (halfTorus j)‖ ≤ |m| * Fintype.card (Fin d → ZMod L) := by
-      refine (norm_regionCharge_le (fun v ↦ (hm v).trans (le_abs_self m)) _).trans ?_
-      rw [mul_comm]
-      gcongr
-      exact Finset.card_le_univ _
-    obtain ⟨k, hk⟩ := hidx L j (Tm := regionTransport Φ q (halfTorus j) (torusStrip j 0 (L / 8)) t)
-      (Tp := regionTransport Φ q (halfTorus j) (torusStrip j ((L / 2 : ℕ) : ZMod L) (L / 8)) t)
-      hΦ hHerm hq hm hcons hΩ hgap hline hUU
-      (fun S A hA n ↦ ⟨_, regionExpectation_mem_supportedOperators _ _, by
-        rw [hUH]; exact hloc S A hA n⟩)
-      (isHermitian_regionTransport hHerm hq _ _ t) (isHermitian_regionTransport hHerm hq _ _ t)
-      (regionTransport_mem hHerm hq _ _ t) (regionTransport_mem hHerm hq _ _ t)
-      (by rw [hUH]; exact hT)
-      (by rw [hermitianUnitaryPath_add_regionTransport hHerm hq, sub_self, norm_zero]; exact hf0 L)
-      ((norm_regionTransport_le hHerm _ _ t).trans (by linarith))
-      (by
-        refine (vectorVariance_le hΩ _
-          (Complex.exp (((-t * E : ℝ) : ℂ) * Complex.I))).trans ?_
-        rw [hermitianUnitaryPath_apply_of_groundSpace hmem, sub_self, norm_zero,
-          zero_pow two_ne_zero]
-        exact hf0 L)
+    have hcomm := (((hpatch.commute.symm.smul_right Complex.I).smul_right (-t)).exp_right).symm
+    obtain ⟨k, hk⟩ := hidx L j hΦ hHerm hq hm hcons hpatch htr
+      (isChargeTransport_regionTransport hHerm hq hm hloc hT (by
+        rw [hermitianUnitaryPath, hcomm.eq, sub_self, norm_zero]
+        exact hf0 L))
     have hcur := norm_trace_regionTransport_add_le (Ψ := Φ) (q := q) (Γ := halfTorus j)
       (W := torusStrip j 0 (L / 8)) (τ := 1) (e := f L) (ε := 0)
-      (isStarProjection_vecMulVec_of_norm_eq_one hΩ)
-      ((trace_vecMulVec_star_self hΩ).trans Nat.cast_one.symm) (a := (x : ℂ))
+      hpatch.isStarProjection htr (a := (x : ℂ))
       (fun s hs ↦ (hconn' s hs).2.2 0 (.inl rfl))
       (fun s _ ↦ by rw [trace_vecMulVec_star_mul, inner_heisenbergEvolution_of_groundSpace hH hmem,
         hx, sub_self, norm_zero])
       ht1
-    rw [trace_vecMulVec_star_mul, Nat.cast_one, one_mul] at hcur
+    rw [Nat.cast_one, one_mul] at hcur
     refine ⟨-k, ?_⟩
+    set Y := (_ * regionTransport Φ q (halfTorus j) (torusStrip j 0 (L / 8)) t).trace
     have h1 : ((t * x - (-k : ℤ) : ℝ) : ℂ) =
-        (⟪Ω, toEuclideanCLM (𝕜 := ℂ)
-          (regionTransport Φ q (halfTorus j) (torusStrip j 0 (L / 8)) t) Ω⟫_ℂ + t * x) -
-        (⟪Ω, toEuclideanCLM (𝕜 := ℂ)
-          (regionTransport Φ q (halfTorus j) (torusStrip j 0 (L / 8)) t) Ω⟫_ℂ - k) := by
+        (Y + t * x) - (Y - k) := by
       push_cast
       ring
     rw [← Real.norm_eq_abs, ← Complex.norm_real, h1]

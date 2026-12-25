@@ -411,7 +411,7 @@ theorem exists_norm_perturbedFlow_sub_regionExpectation_le {p : ℕ} (hp : 1 ≤
 
 /-- An integral over `[0, 1]` of operators with a uniform localization error has the same
 localization error. -/
-private theorem norm_integral_sub_regionExpectation_le {V : Type*} [Fintype V] [DecidableEq V]
+theorem norm_integral_sub_regionExpectation_le {V : Type*} [Fintype V] [DecidableEq V]
     {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
     {g : ℝ → Matrix (Config X) (Config X) ℂ} (hg : ContinuousOn g (Set.Icc 0 1)) {D : Finset V}
     {B : ℝ} (h : ∀ s ∈ Set.Icc (0 : ℝ) 1, ‖g s - regionExpectation D (g s)‖ ≤ B) :

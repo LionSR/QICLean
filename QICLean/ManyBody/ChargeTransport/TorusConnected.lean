@@ -197,30 +197,34 @@ theorem subset_torusStrip_or_disjoint_graphNeighborhood {S : Finset (Fin d → Z
     exact graphNeighborhood_torusStrip_subset j a _ _ (mem_graphNeighborhood.mpr
       ⟨x, graphNeighborhood_torusStrip_subset j a _ _ hxD, hS x hx y hy⟩)
 
-/-- A charge-conserving term of diameter at most `L / 64` has no current through the boundary of
-the half torus unless it lies in the strip of half width `2 (L / 64)` around `0` or `L / 2`. -/
+/-- A charge-conserving term of diameter at most `r` has no current through the boundary of
+the half torus unless it lies in the strip of half width `2 r` around `0` or `L / 2`. -/
 theorem chargeCurrent_eq_zero_or_subset_torusStrip (Φ : Interaction X T)
-    (hq : IsOnSiteCharge q) {k : κ} (hcons : Commute (Φ.term k) (regionCharge q Finset.univ))
-    (hk : ∀ x ∈ T k, ∀ y ∈ T k, (torusGraph d L).edist x y ≤ (L / 64 : ℕ)) :
+    (hq : IsOnSiteCharge q) {r : ℕ} {k : κ}
+    (hcons : Commute (Φ.term k) (regionCharge q Finset.univ))
+    (hk : ∀ x ∈ T k, ∀ y ∈ T k, (torusGraph d L).edist x y ≤ r) :
     chargeCurrent Φ (regionCharge q) (halfTorus j) k = 0 ∨
-      T k ⊆ torusStrip j 0 (2 * (L / 64)) ∨
-      T k ⊆ torusStrip j ((L / 2 : ℕ) : ZMod L) (2 * (L / 64)) := by
+      T k ⊆ torusStrip j 0 (2 * r) ∨
+      T k ⊆ torusStrip j ((L / 2 : ℕ) : ZMod L) (2 * r) := by
   rcases subset_halfTorus_or_subset_torusStrip j hk with h | h | h
   · exact .inl (chargeCurrent_eq_zero hq hcons (.inl h))
   · exact .inl (chargeCurrent_eq_zero hq hcons (.inr h))
   · exact .inr h
 
-/-- Inside the strip of half width `L / 8` around `0` or `L / 2`, a charge-conserving term of
-diameter at most `L / 64` with a current lies in the strip of half width `2 (L / 64)`. -/
+/-- Let `2 r ≤ L / 8`. Inside the strip of half width `L / 8` around `0` or `L / 2`, a
+charge-conserving term of diameter at most `r` with a current lies in the strip of half width
+`2 r`. -/
 theorem chargeCurrent_eq_zero_or_subset_torusStrip_of_subset (Φ : Interaction X T)
-    (hq : IsOnSiteCharge q) {k : κ} (hcons : Commute (Φ.term k) (regionCharge q Finset.univ))
+    (hq : IsOnSiteCharge q) {r : ℕ} {k : κ}
+    (hcons : Commute (Φ.term k) (regionCharge q Finset.univ))
     (hT : (T k).Nonempty)
-    (hk : ∀ x ∈ T k, ∀ y ∈ T k, (torusGraph d L).edist x y ≤ (L / 64 : ℕ)) {a : ZMod L}
-    (ha : a = 0 ∨ a = ((L / 2 : ℕ) : ZMod L)) (hkW : T k ⊆ torusStrip j a (L / 8)) :
+    (hk : ∀ x ∈ T k, ∀ y ∈ T k, (torusGraph d L).edist x y ≤ r) {a : ZMod L}
+    (hr : 2 * r ≤ L / 8) (ha : a = 0 ∨ a = ((L / 2 : ℕ) : ZMod L))
+    (hkW : T k ⊆ torusStrip j a (L / 8)) :
     chargeCurrent Φ (regionCharge q) (halfTorus j) k = 0 ∨
-      T k ⊆ torusStrip j a (2 * (L / 64)) := by
-  have hsub (b : ZMod L) : torusStrip j b (2 * (L / 64)) ⊆ torusStrip j b (L / 8) :=
-    torusStrip_subset (by simp; omega)
+      T k ⊆ torusStrip j a (2 * r) := by
+  have hsub (b : ZMod L) : torusStrip j b (2 * r) ⊆ torusStrip j b (L / 8) :=
+    torusStrip_subset (by simpa using hr)
   by_cases hL : 2 ≤ L
   · obtain ⟨x, hx⟩ := hT
     have hdisj := Finset.disjoint_left.mp (disjoint_torusStrip_div_eight j hL)
@@ -233,6 +237,22 @@ theorem chargeCurrent_eq_zero_or_subset_torusStrip_of_subset (Φ : Interaction X
       · exact absurd (hsub _ (h hx)) (hdisj (hkW hx))
       · exact .inr h
   · exact .inl (chargeCurrent_eq_zero hq hcons (.inr (by rw [halfTorus_eq_empty j hL]; simp)))
+
+/-- The current through one boundary of the half torus, for terms of diameter at most `r` with
+`2 r ≤ L / 8`: the terms in the strip of half width `L / 8` carry the same current as those in the
+strip of half width `2 r`. -/
+theorem sum_chargeCurrent_torusStrip [Fintype κ] (Φ : Interaction X T) (hq : IsOnSiteCharge q)
+    {r : ℕ} (hcons : ∀ k, Commute (Φ.term k) (regionCharge q Finset.univ))
+    (hT : ∀ k, (T k).Nonempty)
+    (hk : ∀ k, ∀ x ∈ T k, ∀ y ∈ T k, (torusGraph d L).edist x y ≤ r) {a : ZMod L}
+    (hr : 2 * r ≤ L / 8) (ha : a = 0 ∨ a = ((L / 2 : ℕ) : ZMod L)) :
+    ∑ k with T k ⊆ torusStrip j a (2 * r), chargeCurrent Φ (regionCharge q) (halfTorus j) k =
+      ∑ k with T k ⊆ torusStrip j a (L / 8), chargeCurrent Φ (regionCharge q) (halfTorus j) k :=
+  Finset.sum_subset (Finset.monotone_filter_right _ fun k _ h ↦
+      h.trans (torusStrip_subset (by simpa using hr)))
+    fun k h h' ↦ (chargeCurrent_eq_zero_or_subset_torusStrip_of_subset j Φ hq (hcons k) (hT k)
+      (hk k) hr ha (Finset.mem_filter.mp h).2).resolve_right fun h1 ↦
+        h' (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h1⟩)
 
 end Strips
 
@@ -419,7 +439,7 @@ theorem exists_hasRapidDecay_propagatorTransport (d : ℕ) {c α : ℝ} (hc : 0 
     have hη0 : 0 ≤ P L ^ 2 * b * E (L / 64) := mul_nonneg (mul_nonneg (by positivity) hb0) hE64.le
     have h1 := norm_propagator_sum_chargeCurrent_sub_le Ψ hHerm hq hNsum hsum
       (fun s hs k hk hkW ↦ chargeCurrent_eq_zero_or_subset_torusStrip_of_subset j (Ψ s) hq
-        (hcons s hs k) (hTne k) (hdiam k hk) ha hkW)
+        (hcons s hs k) (hTne k) (hdiam k hk) (by omega) ha hkW)
       (fun k hk ↦ subset_torusStrip_or_disjoint_graphNeighborhood j (hdiam k hk) a) hθ0 hU0
       (hUa a ha).1 hU (hUa a ha).2
       (fun A hA r s hr hrs hs ↦ (hloc₂ a ha hA hr hrs hs).trans_eq (by ring)) hs
