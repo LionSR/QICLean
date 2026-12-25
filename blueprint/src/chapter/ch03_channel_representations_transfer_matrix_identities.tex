@@ -1,5 +1,13 @@
 \section{Transfer-matrix identities}
 
+\begin{tntensors}
+    \tndeclare{S,T}{block, orange, tall=2, left*2, right*2}
+\end{tntensors}
+
+As a matrix, $\widehat T$ is the tensor with the entries of $T$ on matrix units,
+read from the pair of lines on the right to the pair on the left.
+
+
 \begin{theorem}[Functoriality of transfer matrices]
     \label{thm:transfer_matrix_functoriality}
     \lean{transferMatrix_id,transferMatrix_comp}
@@ -9,6 +17,9 @@
         \widehat{\operatorname{id}} & =\Id,                    \\
         \widehat{S\circ T}          & =\widehat S\,\widehat T.
     \end{align}
+    \begin{tnmath}
+        \[ \widehat{\id} = \tn{ - \\ - } \qquad\qquad \widehat{S\circ T} = \tn{ S & T \\ & } \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
@@ -27,6 +38,9 @@
     \begin{align}
         (\Phi\rvert\widehat T & =(\Phi\rvert.
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ ( & T \\ & } = \tn{ ( \\ } \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
@@ -52,6 +66,9 @@
         \widehat{T^N}   & =(\widehat T)^N,       \\
         \tr(\widehat T) & =\operatorname{Tr}(T),
     \end{align}
+    \begin{tnmath}
+        \[ \widehat{T^N} = \tn{ T & T & \cdots & T \\ & & & } \qquad\qquad \tr(\widehat T) = \tn[trace]{ T \\ } \]
+    \end{tnmath}
     where the second trace is the operator trace of the endomorphism of
     $M_D(\mathbb C)$.
 \end{theorem}

@@ -1,5 +1,10 @@
 \section{Rectangular Choi matrices and range bounds}
 
+\begin{tntensors}
+    \tndeclare{\mathcal L}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{J}{gate, green, wide=2}
+\end{tntensors}
+
 \begin{definition}[Matrix of a linear map in matrix-unit bases]
     \label{def:linear_map_matrix}
     \lean{Matrix.linearMapMatrix}
@@ -28,7 +33,12 @@
         \label{eq:rectangular_choi_entries}
     \end{align}
     When $d=e$, this is $d$ times the normalized Choi matrix convention in
-    \cite[Proposition~2.1]{Wolf2012Quantum}.
+    \cite[Proposition~2.1]{Wolf2012Quantum}. The two matrices are one tensor,
+    read from right to left and from below to above,
+    \begin{tnmath}
+        \[ C(\mathcal L) = \tn{ \mathcal L : left={a,b}, right={i,j} \\ } = \tn{ J : up={i,a}, down={j,b} } = J(\mathcal L) , \]
+    \end{tnmath}
+    and its entries do not depend on the way in which it is read.
 \end{definition}
 
 \begin{theorem}[Frobenius norm under rectangular Choi reshaping]

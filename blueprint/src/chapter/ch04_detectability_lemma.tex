@@ -174,9 +174,16 @@ product $Q_{m-1}\cdots Q_0$ removes from $\psi$. It is Lemma~lem:dl of
     By the previous two theorems with $\|\psi-P\psi\|^2=1-\|P\psi\|^2$.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{Q}{gate, violet, wide=2}
+\end{tntensors}
 For a nearest-neighbour chain whose terms are projectors, the even and the
 odd terms form two such families, and $PP'$ is the operator $\mathrm{DL}(H)$ of
-\cite[Definition def:DLO]{Arad2016RigorousRG}. The converse above holds for
+\cite[Definition def:DLO]{Arad2016RigorousRG}, here on six sites:
+\begin{tnmath}
+    \[ PP' = \tn{ Q_0 & & Q_1 & & Q_2 & \\ | & Q'_0 & & Q'_1 & & | } \]
+\end{tnmath}
+The converse above holds for
 every unit vector, not only for eigenvectors of $H$, and its bound
 $1-3\langle\psi|H|\psi\rangle$ implies the printed bound
 $1-4\langle\psi|H|\psi\rangle$.

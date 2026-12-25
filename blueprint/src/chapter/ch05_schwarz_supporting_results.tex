@@ -58,6 +58,11 @@ duality used by the positive-retraction and fixed-point arguments.
     $\tr(M N) = 0$ for all~$N$ forces every entry of~$M$ to vanish.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{E}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{\rho}{matrix, green}
+    \tndeclare{X}{matrix, yellow}
+\end{tntensors}
 \begin{theorem}[Trace-pairing adjoint identity]\label{thm:trace_pairing_adjoint_identity}
     \lean{Matrix.trace_traceAdjointMap_mul}
     \leanok
@@ -69,6 +74,9 @@ duality used by the positive-retraction and fixed-point arguments.
          & =\tr(\rho E(X)).
         \label{eq:schwarz_trace_adjoint_pairing}
     \end{align}
+    \begin{tnmath}
+        \[ \tr(E^*(\rho)X) = \tn{ (\rho & E & X) \\ & & } = \tr(\rho E(X)) \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
@@ -291,6 +299,10 @@ Theorem~\ref{thm:ks_equality_of_peripheral_eigenvector_of_fixedPoint}. For the
 Kraus map $E$, write $E^*$ for its Kraus adjoint and let $\rho>0$ denote the
 faithful fixed point used there.
 
+\begin{tntensors}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{X,Y}{matrix, yellow}
+\end{tntensors}
 \begin{lemma}[Trace pairing for Kraus map and adjoint map]\label{lem:trace_mul_map_eq_trace_adjointMap_mul}
     \lean{Kraus.trace_mul_map_eq_trace_adjointMap_mul}
     \leanok
@@ -301,5 +313,9 @@ faithful fixed point used there.
 
 \begin{proof}\leanok
     Cycle the last factor $K_i^\dagger$ in
-    $\tr(X K_i Y K_i^\dagger)$ to the front and sum over $i$.
+    $\tr(X K_i Y K_i^\dagger)$ to the front and sum over $i$. Both sides are
+    \begin{tnmath}
+        \[ \tn{ (X & K & Y) \\ & \bar K & } , \]
+    \end{tnmath}
+    where $K$ acts on $Y$ or on $X$.
 \end{proof}

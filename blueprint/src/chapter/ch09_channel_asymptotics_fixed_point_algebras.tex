@@ -9,6 +9,11 @@
     $E:\MN{D}\to\MN{D}$ is $\Fix(E)=\{X\in\MN{D}:E(X)=X\}$.
 \end{definition}
 
+\begin{tntensors}
+    \tndeclare{E}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{\rho}{matrix, green}
+    \tndeclare{X^\dagger X}{matrix, yellow}
+\end{tntensors}
 \begin{theorem}[Fixed points lie in the multiplicative domain]
     \label{thm:fixedPoints_in_multiplicativeDomain}
     \lean{SchwarzMap.mem_multiplicativeDomain_of_mem_fixedPoints}
@@ -26,17 +31,11 @@
     Positivity gives $E(X^\dagger)=E(X)^\dagger=X^\dagger$ for every fixed
     point $X$, and the Schwarz inequality makes the gap
     $\Delta_X=E(X^\dagger X)-E(X^\dagger)E(X)=E(X^\dagger X)-X^\dagger X$
-    positive semidefinite. Since $E^*(\rho)=\rho$, the trace-pairing
-    identity gives
-    \begin{align}
-        \tr(\rho\,\Delta_X)
-         & = \tr\!\left(\rho\,E(X^\dagger X)\right)
-             - \tr\!\left(\rho\,X^\dagger X\right)
-           = \tr\!\left(E^*(\rho)\,X^\dagger X\right)
-             - \tr\!\left(\rho\,X^\dagger X\right)
-           = 0.
-        \notag
-    \end{align}
+    positive semidefinite. The map $E$ closed with $\rho$ on the left is
+    $E^*(\rho)=\rho$, so
+    \begin{tnmath}
+        \[ \tr(\rho\,\Delta_X) = \tn{ (\rho & E & X^\dagger X) \\ & & } - \tn{ (\rho & X^\dagger X) \\ & } = 0 . \]
+    \end{tnmath}
     Lemma~\ref{lem:posDef_weighted_trace_faithful} therefore forces
     $\Delta_X=0$, i.e., $E(X^\dagger X)=E(X)^\dagger E(X)$. Replacing $X$
     by the fixed point $X^\dagger$ gives the symmetric equality
@@ -176,6 +175,10 @@ The left, right, and symmetric absorption variants are
 Theorems~\ref{thm:choi_effros_left}, \ref{thm:choi_effros_right}, and
 \ref{thm:choi_effros_left_eq_right}, respectively.
 
+\begin{tntensors}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{X}{matrix, yellow}
+\end{tntensors}
 \begin{definition}[Adjoint fixed points]\label{def:adjoint_fixed_points}
     \lean{Kraus.adjointFixedPoints}\leanok
     \uses{def:kraus_adjoint_map}
@@ -228,9 +231,10 @@ Theorems~\ref{thm:choi_effros_left}, \ref{thm:choi_effros_right}, and
 \begin{proof}\leanok
     \uses{thm:adjointFixedPointsStarSubalgebra}
     For the inclusion ``$\supseteq$'', if $X$ commutes with all $K_i$ and
-    $K_i^\dagger$, then
-    $E^*(X)=\sum_iK_i^\dagger XK_i
-        =X\sum_iK_i^\dagger K_i=X$ by trace preservation.
+    $K_i^\dagger$, it moves through $K$, and trace preservation gives
+    \begin{tnmath}
+        \[ E^*(X) = \tn{ (X & K \\ & \bar K } = \tn{ ( & K & X \\ & \bar K & } = \tn{ ( & X \\ & } = X . \]
+    \end{tnmath}
     For the inclusion ``$\subseteq$'', any $*$-subalgebra inside
     $\Fix(E^*)$ lies in the Kraus commutant, because for
     $X\in\Fix(E^*)$ with $X^\dagger X\in\Fix(E^*)$ the

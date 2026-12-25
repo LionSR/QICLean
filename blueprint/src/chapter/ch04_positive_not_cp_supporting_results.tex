@@ -173,6 +173,10 @@ quadratic forms.
     factorization.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{C}{gate, yellow}
+    \tndeclare{C^\dagger}{gate, yellow}
+\end{tntensors}
 \begin{lemma}[Coefficient-matrix form of the reduced density]
     \label{lem:reduced_eig_density_factored}
     \lean{Matrix.IsHermitian.reducedEigDensity_eq}
@@ -184,9 +188,11 @@ quadratic forms.
 
 \begin{proof}
     \leanok
-    The partial trace of $\ketbra{\phi_i}{\phi_i}$ over the second factor has
-    entries $\sum_b(C_i)_{a,b}\overline{(C_i)_{a',b}}$, which is the
-    $(a,a')$ entry of $C_iC_i^\dagger$.
+    Draw $\phi_i$ as $C_i$ with its right leg bent upwards. The partial trace
+    over the second factor joins this leg to the one of $C_i^\dagger$:
+    \begin{tnmath}
+        \[ \tr_2\ketbra{\phi_i}{\phi_i} = \tn{ | & \cap & \\ C_i & | & | \\ \cup & & | \\ \cap & & | \\ C_i^\dagger & | & | \\ | & \cup & } = \tn{ C_i \\ C_i^\dagger } = C_iC_i^\dagger . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Reduced density is positive semidefinite]
@@ -359,6 +365,15 @@ $T:\MN{d}\to\MN{d'}$, $X\in M_{d\times k}(\C)$, the Choi matrix acts on
 $\C^{d'}\otimes\C^d$, and the compressed matrix acts on
 $\C^{d'}\otimes\C^k$.
 
+\begin{tntensors}
+    \tndeclare{\tau}{gate, green, wide=2}
+    \tndeclare{\rho^{\mathsf T}}{block, green, tall=2, left*2, right*2}
+    \tndeclare{X^{\mathsf T},\bar X,V^{\mathsf T},\bar V,P^{\mathsf T}}{gate, yellow}
+    \tndeclare{K,K^\dagger}{gate, gray}
+    \tndeclare{E}{gate, green}
+    \tndeclare{\eta}{state, green, wide=2}
+    \tndeclare{P}{block, orange, tall=2, left*2, right*2}
+\end{tntensors}
 \begin{theorem}[Right tensor sandwich formula]
     \label{thm:choi_right_tensor_sandwich}
     \lean{ChoiJamiolkowski.rightTensorMatrix_mul_choiMatrix_mul_conjTranspose_rectangular}
@@ -375,16 +390,11 @@ $\C^{d'}\otimes\C^k$.
 
 \begin{proof}
     \leanok
-    By (\ref{eq:schwarz_right_tensor_factor}), the $(i,p),(j,q)$ entry of the
-    left-hand side of (\ref{eq:schwarz_right_tensor_sandwich}) is
-    \begin{align}
-        \sum_{r,s,a,b}
-        \delta_{i,r}X_{a,p}\tau_{(r,a),(s,b)}
-        \delta_{j,s}\overline{X_{b,q}}
-         & =\sum_{a,b}X_{a,p}\tau_{(i,a),(j,b)}
-        \overline{X_{b,q}}.
-        \notag
-    \end{align}
+    The matrix $R_X$ is $X^{\mathsf T}$ on the second factor, by
+    (\ref{eq:schwarz_right_tensor_factor}), and $R_X^\dagger$ is $\bar X$:
+    \begin{tnmath}
+        \[ R_X\tau R_X^\dagger = \tn[up={i,p}, down={j,q}]{ | & X^{\mathsf T} \\ \tau & \\ | & \bar X } , \]
+    \end{tnmath}
     which is (\ref{eq:schwarz_right_choi_compression}).
 \end{proof}
 
@@ -487,7 +497,11 @@ $\C^{d'}\otimes\C^k$.
 \begin{proof}
     \leanok
     If $\eta$ is read as a $d'\times k$ coefficient matrix $E$, then the
-    coefficient matrix of $R_X^\dagger\eta$ is $EX^\dagger$. Therefore
+    coefficient matrix of $R_X^\dagger\eta$ is $EX^\dagger$:
+    \begin{tnmath}
+        \[ R_X^\dagger\eta = \tn{ | & \bar X \\ \eta & } = \tn{ E & \bar X \\ \cup & } = \tn{ EX^\dagger : gate, green & | \\ \cup & } . \]
+    \end{tnmath}
+    Therefore
     $\rank(EX^\dagger)\le\rank(X^\dagger)=\rank(X)\le k$.
 \end{proof}
 
@@ -551,32 +565,13 @@ $\C^{d'}\otimes\C^k$.
 
 \begin{proof}
     \leanok
-    In entries, both sides are
-    \begin{align}
-        \sum_{a,b}X_{a,p}
-        T\!\left(d^{-1}E_{a,b}\right)_{i,j}
-        \overline{X_{b,q}}.
-        \notag
-    \end{align}
-    If $\psi_{(a,p)}=d^{-1/2}X_{a,p}$, then for fixed $p,q$, the corresponding
-    block of $\ketbra{\psi}{\psi}$ is
-    \begin{align}
-        (\ketbra{\psi}{\psi})_{(\cdot,p),(\cdot,q)}
-         & =d^{-1}\sum_{a,b}X_{a,p}\overline{X_{b,q}}E_{a,b}.
-        \notag
-    \end{align}
-    Hence
-    \begin{align}
-        T\!\left(d^{-1}\sum_{a,b}
-           X_{a,p}\overline{X_{b,q}}E_{a,b}\right)_{i,j}
-         & =d^{-1}\sum_{a,b}X_{a,p}\overline{X_{b,q}}
-                                   (T(E_{a,b}))_{i,j} \notag \\
-         & =\sum_{a,b}X_{a,p}\tau_{(i,a),(j,b)}
-        \overline{X_{b,q}}.
-        \notag
-    \end{align}
-    where the second equality uses
-    $\tau_{(i,a),(j,b)}=d^{-1}(T(E_{a,b}))_{i,j}$.
+    The matrix $X^{\mathsf T}$ stands on the second factor and $T$ acts on the
+    first, so they do not meet. With $T(Y)=\sum_xK_xYL_x$,
+    \begin{tnmath}
+        \[ \tn{ K : left=@x & | \\ | & X^{\mathsf T} \\ \cup & \\ \cap & \\ | & \bar X \\ L : gate, gray, left=@x & | } = \tn{ | & X^{\mathsf T} \\ K : left=@x & | \\ \cup & \\ \cap & \\ L : gate, gray, left=@x & | \\ | & \bar X } = d\; \tn{ | & X^{\mathsf T} \\ \tau & \\ | & \bar X } . \]
+    \end{tnmath}
+    On the left $T$ is applied to $d\,\ketbra{\psi}{\psi}$, and on the right stands
+    $d$ times the compression by $X$.
 \end{proof}
 
 \begin{lemma}[Right-tensor multiplication]
@@ -590,9 +585,10 @@ $\C^{d'}\otimes\C^k$.
 
 \begin{proof}
     \leanok
-    This is an entrywise calculation: the Kronecker delta in the physical
-    index forces the two right-tensor factors to have the same physical
-    coordinate, and the remaining sum is the matrix product $PX$.
+    Both act on the second factor only:
+    \begin{tnmath}
+        \[ R_XR_P = \tn{ | & X^{\mathsf T} \\ | & P^{\mathsf T} : gate, violet } = \Id\otimes(PX)^{\mathsf T} = R_{PX} . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Square sandwich implies fixed rectangular compression]
@@ -648,8 +644,10 @@ $\C^{d'}\otimes\C^k$.
 
 \begin{proof}
     \leanok
-    This is the entrywise calculation obtained by expanding the definition of
-    $R_V$ and summing over the middle physical index.
+    Both act on the second factor only:
+    \begin{tnmath}
+        \[ R_V^\dagger R_V = \tn{ | & \bar V \\ | & V^{\mathsf T} } = \Id\otimes(VV^\dagger)^{\mathsf T} = R_{VV^\dagger} . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Factorized right-tensor Choi sandwich]
@@ -1005,5 +1003,11 @@ Theorem~\ref{thm:exists_isNPositiveMap_detects}.
     ampliation, so moving $P$ across the trace pairing replaces
     $(P\otimes\Id_{d'})$ by $(P^{*}\otimes\Id_{d'})$ acting on $\rho$ and turns the
     pairing against $\ket{\Omega_{d'}}\bra{\Omega_{d'}}$ into the quadratic form
-    $\bra{\Omega_{d'}} \cdot\,\ket{\Omega_{d'}}$.
+    $\bra{\Omega_{d'}} \cdot\,\ket{\Omega_{d'}}$. In both forms the number is
+    \begin{tnmath}
+        \[ \frac1{d'}\; \tn[trace]{ \rho^{\mathsf T} & P \\ & } , \]
+    \end{tnmath}
+    with the first factor of $\rho$ on its right and the second on its left.
+    From the right to the left $P$ is the map $P$, and from the left to the right it is
+    $P^*$.
 \end{proof}

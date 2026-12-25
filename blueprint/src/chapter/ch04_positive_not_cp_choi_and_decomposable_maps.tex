@@ -1102,6 +1102,10 @@ Theorem~\ref{thm:yamagami_cardinal_cyclic}.
     summand belongs to $V_2$ and therefore so does the finite sum.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{\Phi,\Phi_2,\Phi_{\mathrm{ccp}}}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{\rho,A^\sigma,X,Y^{\mathsf T}}{block, green, tall=2, left*2, right*2}
+\end{tntensors}
 \begin{definition}[Tensor-factor exchange and the Eom--Kye pairing]
     \label{def:ha_eom_kye_pairing}
     \lean{Matrix.tensorFactorSwap, Matrix.tensorFactorSwap_apply,
@@ -1155,7 +1159,12 @@ Theorem~\ref{thm:yamagami_cardinal_cyclic}.
 \begin{proof}
     \leanok
     Expanding $A^\sigma$ in matrix units and applying $\Phi$ to its first
-    tensor factor gives~(\ref{eq:ha_eom_kye_factor_swap}) term by term.
+    tensor factor gives~(\ref{eq:ha_eom_kye_factor_swap}) term by term. In both
+    forms the pairing is the closed contraction
+    \begin{tnmath}
+        \[ \sum_{i,j}\tr\bigl(a_{ij}\Phi(e_{ij})^{\mathsf T}\bigr) = \sum_{i,j,k,l} (a_{ij})_{kl}\,\Phi(e_{ij})_{kl} = \tn[trace]{ \Phi & A^\sigma \\ & } , \]
+    \end{tnmath}
+    since $A^\sigma$ carries $i,j$ on its left legs and $k,l$ on its right legs.
     Since the coefficient of $e_i\otimes e_i$ in $\Omega_d$ is
     $d^{-1/2}$, contraction on both sides contributes $d^{-1}$; multiplying
     by $d$ gives~(\ref{eq:ha_eom_kye_omega}). The reindexing assertion
@@ -1368,11 +1377,10 @@ Theorem~\ref{thm:yamagami_cardinal_cyclic}.
     partial-transpose ampliation identity in
     Theorem~\ref{thm:decomposable_map_tensor_id_ppt} and involution of $T_1$
     give
-    \begin{align}
-        (\Phi_2\otimes\id_D)(\rho)
-         & =((\Phi_2\circ\theta)\otimes\id_D)(\rho^{T_1}).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ (\Phi_2\otimes\id_D)(\rho) = \tn{ \Phi_2 & \rho \\ & } = \tn{ \Phi_2 & \times : tall=2 & \times : tall=2 & \rho \\ & & & }
+            = ((\Phi_2\circ\theta)\otimes\id_D)(\rho^{T_1}) . \]
+    \end{tnmath}
     Since $\Phi_2\circ\theta$ is $k$-positive and $\rho^{T_1}$ has Schmidt
     number at most $k$, Theorem~\ref{thm:has_schmidt_number_le_tensor_map_id}
     gives $(\Phi_2\otimes\id_D)(\rho)\ge0$. Adding the two positive
@@ -1663,8 +1671,12 @@ positive map and a completely copositive map.
 
 \begin{proof}
     \leanok
-    Expand the trace in product indices.  Both sides are the same finite
-    fourfold sum after interchanging the two first-factor indices.  Taking
+    Draw $\tr(XY)=\sum X_{(i,k),(j,l)}\,(Y^{\mathsf T})_{(i,k),(j,l)}$ with the
+    first factors joined by the outer lines.  Then
+    \begin{tnmath}
+        \[ \tr\bigl(X^{T_1}Y\bigr) = \tn[trace]{ \times : tall=2 & X & Y^{\mathsf T} \\ & & } = \tn[trace]{ X & Y^{\mathsf T} & \times : tall=2 \\ & & } = \tr\bigl(XY^{T_1}\bigr) , \]
+    \end{tnmath}
+    since the crossing on these lines belongs to $X$ or to $Y$.  Taking
     real parts gives the assertion for the real trace pairing.
 \end{proof}
 
@@ -1735,13 +1747,11 @@ positive map and a completely copositive map.
     $(\Phi_{\mathrm{cp}}\otimes\id)(\rho)\ge0$. For the second summand,
     ampliating $\Phi_{\mathrm{ccp}}$ after transposition equals ampliating $\Phi_{\mathrm{ccp}}$ after the first-factor partial transpose
     of the input,
-    \begin{align}
-        (\Phi_{\mathrm{ccp}}\otimes\id)(\rho)
-         & =((\Phi_{\mathrm{ccp}}\circ\theta)\otimes\id)(\rho^{T_{1}}),
-        \notag
-    \end{align}
-    because both sides evaluate $\Phi_{\mathrm{ccp}}$ on the transposed
-    $(i_{2},j_{2})$-slice of $\rho$. Since $\Phi_{\mathrm{ccp}}\circ\theta$ is
+    \begin{tnmath}
+        \[ (\Phi_{\mathrm{ccp}}\otimes\id)(\rho) = \tn{ \Phi_{\mathrm{ccp}} & \rho \\ & } = \tn{ \Phi_{\mathrm{ccp}} & \times : tall=2 & \times : tall=2 & \rho \\ & & & }
+            = ((\Phi_{\mathrm{ccp}}\circ\theta)\otimes\id)(\rho^{T_{1}}) . \]
+    \end{tnmath}
+    Since $\Phi_{\mathrm{ccp}}\circ\theta$ is
     completely positive and $\rho^{T_{1}}\ge0$ is the PPT hypothesis, the
     right-hand side is positive semidefinite. The sum of the two positive
     images is positive.

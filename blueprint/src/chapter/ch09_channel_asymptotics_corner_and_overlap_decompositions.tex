@@ -1,5 +1,11 @@
 \section{Corner transport and commuting-overlap decompositions}
 
+\begin{tntensors}
+    \tndeclare{V_P,V_Q}{matrix, yellow, taper-right}
+    \tndeclare{V_P^*,V_Q^*}{matrix, yellow, taper-left}
+    \tndeclare{W,W^*}{matrix, blue}
+    \tndeclare{X}{matrix, green}
+\end{tntensors}
 \begin{theorem}[Transport between spatial compressions]%
     \label{thm:corner_compression_partial_isometry_transport}
     \lean{Matrix.exists_partial_isometry_transporting_compressions}
@@ -26,11 +32,12 @@
     Take $U=V_PWV_Q^*$. The four isometry identities give the three support
     identities by direct multiplication. Substitution of the two formulas
     for $\Phi_P$ and $\Phi_Q$ gives
-    \[
-        U\Phi_Q(X)U^*
-        =V_PW(V_Q^*V_Q)X(V_Q^*V_Q)W^*V_P^*
-        =\Phi_P(WXW^*).
-    \]
+    \begin{tnmath}
+        \begin{gather*}
+            U\Phi_Q(X)U^* = \tn{ V_P & W & V_Q^* & V_Q & X & V_Q^* & V_Q & W^* & V_P^* } \\
+            {} = \tn{ V_P & W & X & W^* & V_P^* } = \Phi_P(WXW^*) .
+        \end{gather*}
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Spatial implementation of an isomorphism between corners]%
@@ -69,6 +76,10 @@
     Theorem~\ref{thm:corner_compression_partial_isometry_transport} to $W$
     gives the required matrix $U$.
 \end{proof}
+\begin{tntensors}
+    \tndeclare{X_{AB},R_q}{gate, orange, wide=2}
+    \tndeclare{Y_{BC},S_q}{gate, blue, wide=2}
+\end{tntensors}
 \begin{theorem}[Middle-factor coefficients of commuting overlapping operators]%
     \label{thm:commuting_overlapping_middle_coefficients}
     \lean{Matrix.middleSlices_commute_of_overlappingLifts_commute}
@@ -93,6 +104,10 @@
          & =(\Id_A\otimes Y_{BC})(X_{AB}\otimes\Id_C),
         \label{eq:spectral_overlap_commute}
     \end{align}
+    that is,
+    \begin{tnmath}
+        \[ \tn{ X_{AB} & & | \\ | & Y_{BC} & } = \tn{ | & Y_{BC} & \\ X_{AB} & & | } , \]
+    \end{tnmath}
     then $X_{aa'}Y_{cc'}=Y_{cc'}X_{aa'}$ for every $a,a',c,c'$. This is
     the coefficientwise commutation step in the proof of
     \cite[Lemma~2.1]{Beigi2012Classification}.
@@ -101,15 +116,12 @@
 \begin{proof}
     \leanok
     Evaluate (\ref{eq:spectral_overlap_commute}) between the basis vectors
-    $\ket{a,b,c}$ and $\ket{a',b',c'}$. The identity matrices collapse the
-    sums over the first and third intermediate indices, leaving
-    \begin{align}
-        \sum_r(X_{aa'})_{br}(Y_{cc'})_{rb'}
-         & =\sum_r(Y_{cc'})_{br}(X_{aa'})_{rb'}.
-        \notag
-    \end{align}
-    This is the $(b,b')$ entry of
-    $X_{aa'}Y_{cc'}=Y_{cc'}X_{aa'}$.
+    $\ket{a,b,c}$ and $\ket{a',b',c'}$:
+    \begin{tnmath}
+        \[ \tn[up={a,b,c}, down={a',b',c'}]{ X_{AB} & & | \\ | & Y_{BC} & } = \tn[up={a,b,c}, down={a',b',c'}]{ | & Y_{BC} & \\ X_{AB} & & | } . \]
+    \end{tnmath}
+    With $a,a',c,c'$ fixed, only the middle line is summed over, and the two
+    sides are the $(b,b')$ entries of $X_{aa'}Y_{cc'}$ and $Y_{cc'}X_{aa'}$.
 \end{proof}
 
 \begin{lemma}[Algebra of overlapping lifts]%
@@ -210,6 +222,11 @@
         (\Id_{H_{q,l}}\otimes S_q).
         \label{eq:spectral_overlap_block_actions}
     \end{align}
+    On the block $q$ of $H_B$ the two conjugated operators are therefore
+    \begin{tnmath}
+        \[ \tn[up={A,l,r}]{ R_q & & | } \qquad\qquad \tn[up={l,r,C}]{ | & S_q & } \]
+    \end{tnmath}
+    where $l,r$ stand for $H_{q,l},H_{q,r}$.
     This is the explicit coordinate form of the two block-action identities
     in~\cite[Lemma~2.1]{Beigi2012Classification}.
 \end{theorem}

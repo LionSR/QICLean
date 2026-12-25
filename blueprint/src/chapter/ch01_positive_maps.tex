@@ -153,6 +153,17 @@ The next two adjoint identities and the positivity statement are likewise
 generic bipartite-operator facts, relocated here from the same chapter for
 the same reason.
 
+\begin{tntensors}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{A}{gate, gray}
+    \tndeclare{B,L}{gate, blue}
+    \tndeclare{M,Q,Q_L,P_L,P_R}{gate, violet}
+    \tndeclare{X,Y}{gate, yellow}
+    \tndeclare{\rho}{gate, green, wide=2}
+    \tndeclare{\sigma,\sqrt\rho}{gate, green}
+    \tndeclare{V}{isometry, yellow}
+    \tndeclare{V^\dagger}{coisometry, yellow}
+\end{tntensors}
 \begin{lemma}[Adjoint identity for the right partial trace]
     \label{lem:trace_lift_left_factor_mul}
     \lean{Matrix.trace_leftKroneckerEmbed_mul}
@@ -164,8 +175,11 @@ the same reason.
 
 \begin{proof}
     \leanok
-    Expand both traces in product bases and sum first over the identity entry
-    on $H_R$.
+    Both sides are the same contraction, in which the line of $H_R$ is closed
+    after or before the one of $H_L$:
+    \begin{tnmath}
+        \[ \tn[trace=y]{ M & | \\ \rho & } = \tr\Bigl(M\cdot \tn{ | & \cap & \\ \rho & & | \\ | & \cup & }\Bigr) . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Positivity of the left partial trace]
@@ -205,9 +219,13 @@ the same reason.
     \begin{align}
         \tr((\Id_L\otimes M)\rho)
         &=\sum_{l,r}\sum_{k,s}\delta_{l,k}M_{rs}
-          \rho_{(k,s),(l,r)} =\sum_{r,s}M_{rs}\sum_l\rho_{(l,s),(l,r)} =\tr(M\tr_L\rho).
+          \rho_{(k,s),(l,r)} =\sum_{r,s}M_{rs}\sum_l\rho_{(l,s),(l,r)} =\tr(M\tr_L\rho),
         \notag
     \end{align}
+    which is
+    \begin{tnmath}
+        \[ \tn[trace=y]{ | & M \\ \rho & } = \tr\Bigl(M\cdot \tn{ \cap & & | \\ | & \rho & \\ \cup & & | }\Bigr) . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Left absorption by the marginal support projector]
@@ -217,17 +235,18 @@ the same reason.
     \uses{lem:trace_lift_left_factor_mul}
     Let $\rho$ be positive semidefinite on $H_L\otimes H_R$, and let $P_L$ be
     the orthogonal projector onto the support of $\tr_R\rho$. Then
-    $(P_L\otimes\Id_R)\rho=\rho$.
+    $(P_L\otimes\Id_R)\rho=\rho$,
+    \begin{tnmath}
+        \[ \tn{ P_L & | \\ \rho & } = \tn{ \rho & } . \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
     \leanok
     Set $Q_L=\Id_L-P_L$. Since $Q_L\tr_R\rho=0$, the adjoint identity gives
-    \begin{align}
-        \tr((Q_L\otimes\Id_R)\rho)
-        &=\tr(Q_L\tr_R\rho) =0.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tr((Q_L\otimes\Id_R)\rho) = \tn[trace=y]{ Q_L & | \\ \rho & } = \tr(Q_L\tr_R\rho) = 0 . \]
+    \end{tnmath}
     Positivity of $\rho$ then implies
     $(Q_L\otimes\Id_R)\rho=0$. Finally,
     $\Id_{L\otimes R}-(Q_L\otimes\Id_R)=P_L\otimes\Id_R$ gives the claim.
@@ -239,7 +258,10 @@ the same reason.
     \leanok
     \uses{thm:marginal_support_left_absorption}
     Under the same assumptions,
-    $\rho(P_L\otimes\Id_R)=\rho$.
+    $\rho(P_L\otimes\Id_R)=\rho$,
+    \begin{tnmath}
+        \[ \tn{ \rho & \\ P_L & | } = \tn{ \rho & } . \]
+    \end{tnmath}
     For $H_L=H_A\otimes H_X$ and $H_R=H_B$, the two absorption identities are
     precisely the $P_{AX}$ support-projector identities in
     \cite[Appendix~D.2, lines 2228--2235]{Cirac2016MPDO_arXiv}.
@@ -262,7 +284,10 @@ the same reason.
     \lean{Matrix.partialTraceLeft, Matrix.partialTraceLeft_apply}
     \leanok
     For an operator $\rho$ on $H_L\otimes H_R$, define
-    $(\tr_L\rho)_{r,s}:=\sum_l\rho_{(l,r),(l,s)}$.
+    $(\tr_L\rho)_{r,s}:=\sum_l\rho_{(l,r),(l,s)}$,
+    \begin{tnmath}
+        \[ \tr_L\rho = \tn{ \cap & & | : up=r \\ | & \rho & \\ \cup & & | : down=s } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Left absorption by the right marginal support]
@@ -272,17 +297,18 @@ the same reason.
     \uses{thm:partial_trace_left_pos,lem:trace_lift_right_factor_mul}
     Let $\rho$ be positive semidefinite. If $P_R$ is the support projector of
     $\tr_L\rho$, then
-    $(\Id_L\otimes P_R)\rho=\rho$.
+    $(\Id_L\otimes P_R)\rho=\rho$,
+    \begin{tnmath}
+        \[ \tn{ | & P_R \\ \rho & } = \tn{ \rho & } . \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
     \leanok
     Set $Q=\Id_R-P_R$. The preceding trace identity gives
-    \begin{align}
-        \tr((\Id_L\otimes Q)\rho)
-        &=\tr(Q\tr_L\rho) =0,
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tr((\Id_L\otimes Q)\rho) = \tn[trace=y]{ | & Q \\ \rho & } = \tr(Q\tr_L\rho) = 0 , \]
+    \end{tnmath}
     since $P_R$ is the support projector of $\tr_L\rho$. Positivity of
     $\rho$ then gives $(\Id_L\otimes Q)\rho=0$, and hence
     $(\Id_L\otimes P_R)\rho=\rho$.
@@ -312,6 +338,9 @@ the same reason.
         \mathcal P_\rho(X)&=X\otimes\rho.
         \notag
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ X } \longmapsto \tn{ X & \rho : wide=1 } \]
+    \end{tnmath}
     This is the elementary preparation operation used in the maps
     $\mathcal T_1$ and $\mathcal S_1$ of
     \cite[Appendix~C.2, lines~1527--1533 and~1551--1555]{Cirac2016MPDO_arXiv}.
@@ -328,6 +357,9 @@ the same reason.
     \uses{def:partial_trace_left}
     For square matrices $X$ on $A$ and $Y$ on $B$,
     $\tr_{A}(X\otimes Y)=\tr(X)Y$.
+    \begin{tnmath}
+        \[ \tn{ \cap & & | \\ | & X & Y \\ \cup & & | } = \tn[trace=y]{ X }\; \tn{ Y } \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}
     \leanok
@@ -373,6 +405,9 @@ the same reason.
         E(A)&=\mathbb1_m\otimes\bigl(m^{-1}\tr_{m}(A)\bigr),
         \notag
     \end{align}
+    \begin{tnmath}
+        \[ E(A) = \frac1m\; \tn{ | & \cap & & | \\ | & | & A : gate, yellow, wide=2 & \\ | & \cup & & | } \]
+    \end{tnmath}
     is trace-preserving and completely positive. It is a conditional
     expectation onto the unital $*$-subalgebra
     $\mathbb1_m\otimes\MN{d}$: it is unital and idempotent, its range lies
@@ -407,10 +442,7 @@ the same reason.
         \notag
     \end{align}
     The Kronecker-product partial-trace identity gives
-    \begin{align}
-        \tr_{m}(\mathbb1_m\otimes X)&=mX,
-        \notag
-    \end{align}
+    $\tr_{m}(\mathbb1_m\otimes X)=mX$, a closed line being $m$,
     so $E(\mathbb1_m\otimes X)=\mathbb1_m\otimes X$. Pointwise fixation
     gives both idempotence and unitality, while the evaluation identity gives
     the range inclusion.
@@ -731,6 +763,10 @@ write $X_{ab}=\bigl((X_k)_{ab}\bigr)_{k<r}\in\mathcal A$ for its $(a,b)$ entry.
         &=\sum_i(A_i\otimes\mathbb1_j)X
             (A_i\otimes\mathbb1_j)^\dagger. \notag
     \end{align}
+    \begin{tnmath}
+        \[ (\Phi\otimes\id_j)(X) = \tn{ A : left=@i & | \\ X : wide=2 & \\ A^\dagger : left=@i & | } \qquad\quad
+            (\id_j\otimes\Phi)(X) = \tn{ | & A : right=@i \\ X : wide=2 & \\ | & A^\dagger : right=@i } \]
+    \end{tnmath}
     Each summand preserves positive semidefiniteness, and so does their sum.
     When $\sum_i A_i^\dagger A_i=\mathbb1$, taking adjoints and summing yields
     \begin{align}
@@ -967,7 +1003,7 @@ spaces.
     \leanok
     \uses{lem:is_kraus_cp_comp}
     Complete positivity of $\mathcal{S}\circ\mathcal{T}$ follows from
-    Lemma~\ref{lem:is_kraus_cp_comp}, and trace preservation holds by
+    Lemma~\ref{lem:is_kraus_cp_comp},    and trace preservation holds by
     \begin{align}
         \tr\bigl((\mathcal{S}\circ\mathcal{T})(X)\bigr)
         &= \tr\bigl(\mathcal{S}(\mathcal{T}(X))\bigr)
@@ -985,6 +1021,9 @@ spaces.
     The composition of two completely positive maps is completely positive. If
     the two Kraus families are $(A_i)_i$ and $(B_j)_j$, the composite family is
     $(A_iB_j)_{i,j}$.
+    \begin{tnmath}
+        \[ X \longmapsto \tn{ A : mps & B : mps & X) \\ \bar A : mps & \bar B : mps & } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1006,7 +1045,11 @@ spaces.
     outcomes together with matrices $(K_\omega\in\C^{J\times I})_{\omega\in\Omega}$,
     with no normalization imposed \cite[Theorem~2.1]{Wolf2012Quantum}. Its map is
     the rectangular Kraus map $\rho\mapsto\sum_\omega K_\omega\rho K_\omega^\dagger$
-    and its effect is $E=\sum_\omega K_\omega^\dagger K_\omega$. The family is
+    and its effect is $E=\sum_\omega K_\omega^\dagger K_\omega$,
+    \begin{tnmath}
+        \[ \rho \longmapsto \tn{ K & \rho) : matrix, wide=1 \\ \bar K & } \qquad\qquad \tn{ (E : matrix, orange \\ } = \tn{ ( & K \\ & \bar K } . \]
+    \end{tnmath}
+    The family is
     trace-preserving when $E=1$, which is the trace-preservation condition of
     Definition~\ref{def:tp_kraus} on its operators, and trace-nonincreasing when
     $E\leq1$. A family of one operator $V$ has map $\rho\mapsto V\rho V^\dagger$ and effect $V^\dagger V$; it is trace-nonincreasing exactly
@@ -1026,6 +1069,9 @@ spaces.
         &=\operatorname{tr}\Bigl(\rho\sum_iK_i^\dagger AK_i\Bigr).
         \notag
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ (A : matrix, violet & K & \rho) : matrix, wide=1 \\ & \bar K & } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Cycle the factors under the trace in each summand.
@@ -1041,8 +1087,10 @@ spaces.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:kraus_family_trace_duality}
-    Set $A=1$ in the trace duality identity and use
-    $\operatorname{tr}(\rho E)=\operatorname{tr}(E\rho)$.
+    Set $A=1$ in the trace duality identity,
+    \begin{tnmath}
+        \[ \tr\Phi(\rho) = \tn{ ( & K & \rho) : matrix, wide=1 \\ & \bar K & } = \tn{ (E : matrix, orange & \rho) : matrix, wide=1 \\ & } = \tr(E\rho) . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[A trace-preserving Kraus family is a channel]
@@ -1080,7 +1128,11 @@ spaces.
     $\C^J$ and $(L_\nu)_\nu$ from $\C^{I'}$ to $\C^{J'}$ is the family
     $(K_\omega\otimes L_\nu)_{(\omega,\nu)}$ from $\C^I\otimes\C^{I'}$ to
     $\C^J\otimes\C^{J'}$. The family $K$ on the left factor of $\C^I\otimes\C^W$ is its
-    tensor product with the family of the one operator $1$. The partial trace over
+    tensor product with the family of the one operator $1$,
+    \begin{tnmath}
+        \[ K\otimes L:\ \tn{ K : gate, left & L : right } \qquad\qquad K\otimes1:\ \tn{ K : gate, left & | } . \]
+    \end{tnmath}
+    The partial trace over
     $\C^F$ is the family $(1\otimes\bra f)_{f\in F}$ from $\C^J\otimes\C^F$ to $\C^J$,
     whose operators are the adjoints of the basis inclusions $b\mapsto(b,f)$. For
     bijections $e:I'\to I$ and $f:J'\to J$, the relabelled family has the operators
@@ -1097,7 +1149,12 @@ spaces.
     \leanok
     \uses{def:kraus_family_prod, def:partial_trace}
     The map of the tensor product $K\otimes L$ sends $\rho\otimes\sigma$ to
-    $K(\rho)\otimes L(\sigma)$, and its effect is the tensor product of the effects. A
+    $K(\rho)\otimes L(\sigma)$, and its effect is the tensor product of the effects,
+    \begin{tnmath}
+        \[ \tn{ K : gate, left=@i & L : right=@j \\ \rho : wide=1 & \sigma \\ K^\dagger : gate, left=@i & L^\dagger : right=@j }
+            \qquad\qquad \tn{ K^\dagger : gate, left=@i & L^\dagger : right=@j \\ K : gate, left=@i & L : right=@j } . \]
+    \end{tnmath}
+    A
     linear map on the matrices of $\C^I\otimes\C^{I'}$ is determined by its values on
     tensor products. Tensor products of trace-preserving families are trace-preserving,
     and tensor products of unitary families are unitary; in particular so is a family
@@ -1256,6 +1313,9 @@ spaces.
         &=\sum_k X_{(i,k),(j,k)}.
         \notag
     \end{align}
+    \begin{tnmath}
+        \[ \tr_B(X) = \tn{ | : up=i & \cap & \\ X : wide=2 & & | \\ | : down=j & \cup & } \]
+    \end{tnmath}
     After the retained and discarded subspins have been regrouped as
     $A\otimes B$, this is the partial-trace ingredient of the maps
     $\mathcal T_0$ and $\mathcal S_0$ in
@@ -1269,6 +1329,9 @@ spaces.
     \uses{def:mpdo_right_partial_trace_map}
     For square matrices $X$ on $A$ and $Y$ on $B$,
     $\tr_B(X\otimes Y)=\tr(Y)X$.
+    \begin{tnmath}
+        \[ \tn{ | & \cap & \\ X & Y & | \\ | & \cup & } = \tn{ X }\; \tn[trace=y]{ Y } \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}
     \leanok
@@ -1314,7 +1377,10 @@ Definition~\ref{def:mpdo_state_preparation_map} above.
     \leanok
     Let $R=\sqrt\rho$. For an orthonormal basis $(e_j)_j$ of $B$, define
     rectangular operators $A_j:A\to A\otimes B$ by
-    $A_j(e_a)=e_a\otimes Re_j$.
+    $A_j(e_a)=e_a\otimes Re_j$,
+    \begin{tnmath}
+        \[ A_j = \tn{ | & \sqrt\rho : down=j } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Kraus action of state preparation]
@@ -1336,9 +1402,12 @@ Definition~\ref{def:mpdo_state_preparation_map} above.
     $((a,s),(b,t))$ entry of the left-hand side is
     \begin{align}
         X_{ab}\sum_jR_{sj}\overline{R_{tj}}
-        &=X_{ab}(R^2)_{st}=X_{ab}\rho_{st}.
+        &=X_{ab}(R^2)_{st}=X_{ab}\rho_{st},
         \notag
     \end{align}
+    \begin{tnmath}
+        \[ \sum_jA_jXA_j^\dagger = \tn{ | & \sqrt\rho \\ X & | \\ | & \sqrt\rho } = \tn{ X & \rho : wide=1 } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Preparation Kraus operators resolve the identity]
@@ -1351,9 +1420,10 @@ Definition~\ref{def:mpdo_state_preparation_map} above.
 \end{theorem}
 \begin{proof}
     \leanok
-    Since $R$ is Hermitian and $R^2=\rho$, the diagonal entries of the sum are
-    $\sum_{j,t}\overline{R_{tj}}R_{tj}
-    =\tr(R^2)=\tr(\rho)=1$, while its off-diagonal entries vanish.
+    Since $R$ is Hermitian and $R^2=\rho$,
+    \begin{tnmath}
+        \[ \sum_jA_j^\dagger A_j = \tn{ | }\;\; \tn[trace=y]{ \sqrt\rho \\ \sqrt\rho } = \tr(\rho)\; \tn{ | } = \tn{ | } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Positive state preparation is completely positive]

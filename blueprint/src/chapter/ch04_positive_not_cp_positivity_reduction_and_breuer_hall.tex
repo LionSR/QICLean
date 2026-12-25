@@ -7,6 +7,13 @@ cone and map it onto itself.
 
 \subsection{The reduction map}
 
+\begin{tntensors}
+    \tndeclare{T_\eta,T_1,T_{\mathrm{BH}}}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{\rho}{gate, green, wide=2}
+    \tndeclare{\sigma,\sigma^{T_1}}{gate, green, wide=2}
+    \tndeclare{U,U^\dagger}{gate, blue}
+    \tndeclare{C,C^\dagger}{matrix, yellow}
+\end{tntensors}
 \begin{definition}[Reduction map]
     \label{def:reduction_map}
     \lean{Matrix.reductionMap}
@@ -19,6 +26,9 @@ cone and map it onto itself.
     \end{align}
     with the convention $T_0(X)=\tr(X)\Id$. This is
     \cite[Equation~(3.11)]{Wolf2012Quantum}.
+    \begin{tnmath}
+        \[ \tn{ T_\eta \\ } = \tn{ ) & ( \\ & } - \eta^{-1}\; \tn{ - \\ - } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[The first reduction map is positive]
@@ -71,10 +81,13 @@ cone and map it onto itself.
 \end{theorem}
 
 \begin{proof}\leanok
-    The trace term sends the $(a,b)$ slice of
-    $\ket{\Omega}\bra{\Omega}$ to its trace times the identity, giving
-    the contribution $D^{-1}\Id$. The second term is the Choi matrix of
-    $\eta^{-1}$ times the identity map, namely
+    Bend the left legs of the map upwards and downwards on the left, and the
+    right legs on the right:
+    \begin{tnmath}
+        \[ \tau(T_\eta) = \frac1D\; \tn{ T_\eta : left={i_1,j_1}, right={i_2,j_2} \\ }
+            = \frac1D\; \tn[up={i_1,i_2}, down={j_1,j_2}]{ | & | } - \frac{\eta^{-1}}{D}\; \tn[up={i_1,i_2}, down={j_1,j_2}]{ \cup & \\ \cap & } . \]
+    \end{tnmath}
+    The trace term is $D^{-1}\Id$, and the identity map gives
     $\eta^{-1}\ket{\Omega}\bra{\Omega}$.
 \end{proof}
 
@@ -98,6 +111,11 @@ cone and map it onto itself.
 \end{theorem}
 
 \begin{proof}\leanok
+    The trace of a transposed matrix is its trace, so
+    \begin{tnmath}
+        \[ \tn{ T_1 & \times : tall=2 \\ & } = \tn{ ) & ( & \times : tall=2 \\ & & } - \tn{ \times : tall=2 \\ } = \tn{ ) & ( \\ & } - \tn{ \times : tall=2 \\ } , \]
+    \end{tnmath}
+    and the two terms are $D$ times the Choi matrices $D^{-1}\Id$ and $D^{-1}F$.
     The operator $\Id-F$ is twice the orthogonal projector onto the
     antisymmetric subspace, so it is positive semidefinite. The Choi criterion
     therefore shows that $T_1\circ\theta$ is completely positive, which means
@@ -396,11 +414,10 @@ threshold is the parameter itself.
     the Choi quadratic form on all vectors $\psi$ of Schmidt rank at most $k$.
     Let $C$ be the coefficient matrix of $\psi$. Since
     $\braket{\Omega}{\psi}=D^{-1/2}\tr C$, the Choi matrix of $T_\eta$ gives
-    \begin{align}
-        \bra{\psi}\tau(T_\eta)\ket{\psi}
-         & =D^{-1}\bigl(\tr(C^\dagger C)-\eta^{-1}|\tr C|^2\bigr).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \bra{\psi}\tau(T_\eta)\ket{\psi} = \frac1D\Bigl( \tn[trace]{ C^\dagger & C } - \eta^{-1}\; \tn[trace]{ C^\dagger }\;\tn[trace]{ C } \Bigr)
+            = D^{-1}\bigl(\tr(C^\dagger C)-\eta^{-1}|\tr C|^2\bigr) . \]
+    \end{tnmath}
     If $\rank(C)\le k\le\eta$, Lemma~\ref{lem:trace_sq_le_rank} makes the right
     side non-negative. Conversely let $1\le k\le D$ and let $C$ be the projection
     onto the first $k$ coordinates. Then $\tr(C^\dagger C)=\tr C=k$, and the
@@ -446,26 +463,14 @@ of a bipartite state whose Schmidt number is at most $n$.
 
 \begin{proof}
     \leanok
-    Fix block indices $i_2,j_2$ on the second factor and write $\rho^{(i_2,j_2)}$
-    for the $D\times D$ slice $\rho^{(i_2,j_2)}_{i_1 j_1}=\rho_{(i_1,i_2),(j_1,j_2)}$
-    on the first factor. Its trace is the corresponding entry of $\rho_2$:
-    \begin{align}
-        \tr(\rho^{(i_2,j_2)})
-         & =\sum_{i_1}\rho_{(i_1,i_2),(i_1,j_2)}
-        =(\rho_2)_{i_2 j_2}.
-        \notag
-    \end{align}
-    Applying $T_\eta$ entry by entry gives
-    \begin{align}
-        ((T_\eta\otimes\id)(\rho))_{(i_1,i_2),(j_1,j_2)}
-         & =\tr(\rho^{(i_2,j_2)}) \delta_{i_1 j_1}
-        -\eta^{-1}\rho_{(i_1,i_2),(j_1,j_2)}
-        \notag                                     \\
-         & =(\rho_2)_{i_2 j_2} \delta_{i_1 j_1}
-        -\eta^{-1}\rho_{(i_1,i_2),(j_1,j_2)},
-        \notag
-    \end{align}
-    and the first term is exactly the $(i_1,i_2),(j_1,j_2)$ entry of
+    Applying $T_\eta$ to the two lines of the first factor closes them and adds a
+    free line, and the other term leaves them as they are:
+    \begin{tnmath}
+        \[ (T_\eta\otimes\id)(\rho) = \tn{ T_\eta & \rho : block, wide=1, tall=2, left*2, right*2 \\ & }
+            = \tn{ ) & ( & \rho : block, wide=1, tall=2, left*2, right*2 \\ & & } - \eta^{-1}\; \tn{ \rho : block, wide=1, tall=2, left*2, right*2 \\ }
+            = \tn{ | & \cap & & | \\ | & | & \rho & \\ | & \cup & & | } - \eta^{-1}\; \tn{ \rho } . \]
+    \end{tnmath}
+    The loop is the partial trace over the first factor, so the first term is
     $\Id\otimes\rho_2$.
 \end{proof}
 
@@ -480,19 +485,12 @@ of a bipartite state whose Schmidt number is at most $n$.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    Write $B^{(i_1,j_1)}$ for the second-factor block with entries
-    $B^{(i_1,j_1)}_{i_2 j_2}=\rho_{(i_1,i_2),(j_1,j_2)}$. Its trace is
-    \[
-        \tr(B^{(i_1,j_1)})
-        =\sum_{k_2}\rho_{(i_1,k_2),(j_1,k_2)}
-        =(\rho_1)_{i_1 j_1}.
-    \]
-    Applying $T_\eta$ to that block gives
-    \[
-        ((\id\otimes T_\eta)(\rho))_{(i_1,i_2),(j_1,j_2)}
-        =(\rho_1)_{i_1 j_1}\delta_{i_2 j_2}
-            -\eta^{-1}\rho_{(i_1,i_2),(j_1,j_2)}.
-    \]
+    The same step on the second factor is
+    \begin{tnmath}
+        \[ (\id\otimes T_\eta)(\rho) = \tn{ \rho : block, wide=1, tall=2, left*2, right*2 & T_\eta \\ & }
+            = \tn{ \rho : block, wide=1, tall=2, left*2, right*2 & ) & ( \\ & & } - \eta^{-1}\; \tn{ \rho : block, wide=1, tall=2, left*2, right*2 \\ }
+            = \tn{ | & \cap & & | \\ \rho & & | & | \\ | & \cup & & | } - \eta^{-1}\; \tn{ \rho } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Operator-implication step of the reduction criterion]
@@ -511,7 +509,10 @@ of a bipartite state whose Schmidt number is at most $n$.
     $(\id\otimes T_n)(\rho)\ge0
         \iff(T_n\otimes\id)(\rho^{F})\ge0$, so the second hypothesis is Wolf's
     symmetric condition
-    $(\id\otimes T_n)(\rho)\ge0$ expressed through the swap.
+    $(\id\otimes T_n)(\rho)\ge0$ expressed through the swap:
+    \begin{tnmath}
+        \[ \rho^F = \tn{ \times & \\ \rho & \\ \times & } . \]
+    \end{tnmath}
 
     This is the second step of Wolf's two-step argument for
     \cite[Equation~(3.18)]{Wolf2012Quantum}. The source states the inequalities
@@ -575,6 +576,9 @@ classification of antisymmetric contractions is asserted here.
         T_{\mathrm{BH}}(X) & =\tr(X) \Id-X-U\,X^{\mathsf T}U^{\dagger}.
         \notag
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ T_{\mathrm{BH}} \\ } = \tn{ ) & ( \\ & } - \tn{ - \\ - } - \tn{ U : matrix & \times : tall=2 \\ \bar U : matrix & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The Breuer--Hall map on rank-one operators]
@@ -682,7 +686,11 @@ classification of antisymmetric contractions is asserted here.
     indecomposability, write $F$ for the swap operator on
     $\C^{D}\otimes\C^{D}$ and $\ket{\Psi}$ for the $U$-twisted maximally
     entangled vector, $\Psi(i,k)=U(i,k)$, with unnormalized projector
-    $P_{0}=\ket{\Psi}\bra{\Psi}$. The witness is the bipartite state
+    $P_{0}=\ket{\Psi}\bra{\Psi}$:
+    \begin{tnmath}
+        \[ \ket\Psi = \tn{ U & | \\ \cup & } \qquad\qquad P_0 = \tn{ U & | \\ \cup & \\ \cap & \\ U^\dagger & | } \]
+    \end{tnmath}
+    The witness is the bipartite state
     \begin{align}
         \rho & =(\Id+F)+P_{0},
         \notag
@@ -697,16 +705,27 @@ classification of antisymmetric contractions is asserted here.
     where $P_{1}$ is the untwisted maximally entangled projector: the partial
     transpose of $\Id+F$ is $\Id+P_{1}$, and antisymmetry together with
     unitarity of $U$ gives
-    $P_{0}^{T_{1}}=(U^{\dagger}\otimes\Id)(\Id+F)(U\otimes\Id)-\Id$, so the
-    identity summands cancel and $\rho^{T_{1}}$ is again a sum of positive
+    \begin{tnmath}
+        \[ P_0^{T_1} = \tn{ \times : tall=2 & U : matrix \\ & \bar U : matrix } = \tn{ \bar U : matrix & \times : tall=2 \\ U : matrix & }
+            = (\bar U\otimes\Id)F(U^{\mathsf T}\otimes\Id) = (U^{\dagger}\otimes\Id)(\Id+F)(U\otimes\Id)-\Id , \]
+    \end{tnmath}
+    so the identity summands cancel and $\rho^{T_{1}}$ is again a sum of positive
     semidefinite terms. Hence $\rho$ has the PPT property. The carrying
-    identity, valid for every bipartite $\sigma$ and proved by expanding all
-    tensor indices and contracting against $U^{\dagger}U=\Id$, is
+    identity, valid for every bipartite $\sigma$, is
     \begin{align}
         \tr\!\big[(T_{\mathrm{BH}}\otimes\id)(\sigma)\,P_{0}\big]
          & =\tr(\sigma)-\tr(\sigma P_{0})-\tr(F\sigma).
         \notag
     \end{align}
+    The three terms of $T_{\mathrm{BH}}$ are evaluated between $\bra{\Psi}$ and
+    $\ket{\Psi}$, with $U^{\dagger}U=\Id$ in the first and the last:
+    \begin{tnmath}
+        \begin{gather*}
+            \bra\Psi\,\Id\otimes\sigma_2\ket\Psi = \tr(\sigma_2) = \tr(\sigma) , \qquad\quad \bra\Psi\sigma\ket\Psi = \tr(\sigma P_0) , \\
+            \tn{ \cap & \\ U^\dagger & | \\ U & | \\ \sigma^{T_1} & \\ U^\dagger & | \\ U & | \\ \cup & } = \tn{ \cap & \\ \sigma^{T_1} & \\ \cup & }
+                = \tn[trace=y]{ \times & \\ \sigma & } = \tr(F\sigma) .
+        \end{gather*}
+    \end{tnmath}
     At $\sigma=\rho$ the three traces evaluate to $\tr(\rho)=D^{2}+2D$,
     $\tr(\rho P_{0})=D^{2}$, and $\tr(F\rho)=D^{2}$ --- the last two because
     antisymmetry gives $F\ket{\Psi}=-\ket{\Psi}$ --- and therefore

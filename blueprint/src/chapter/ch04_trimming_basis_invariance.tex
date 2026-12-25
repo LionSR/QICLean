@@ -6,6 +6,12 @@ independent of that basis, as follows from the reduced Gram operators.
 This concerns the literal successive construction
 of~\cite[lines 648--655]{Arad2016RigorousRG}.
 
+\begin{tntensors}
+    \tndeclare{w}{state, green, wide=3}
+    \tndeclare{\bar w}{state, green, down, wide=3}
+    \tndeclare{P,P^*}{gate, violet, wide=2}
+    \tndeclare{\rho}{gate, green, wide=2}
+\end{tntensors}
 \begin{theorem}[The reduced Gram operator after a physical action]
     \label{thm:trimming_reduced_gram}
     \lean{Matrix.leftMarginal_leftApply,
@@ -23,6 +29,10 @@ of~\cite[lines 648--655]{Arad2016RigorousRG}.
     \end{align}
     where $U_D:\mathcal H_A\to\mathcal H_D\otimes\mathcal H_{D^c}$ is the
     isometry that separates configurations on $D$ and $D^c$. No support assumption on $P$ is needed.
+    \begin{tnmath}
+        \[ \operatorname{Tr}_{D^c}\bigl(U_DP\rho P^*U_D^*\bigr) = \tn{ | & \cap & \\ P & & | \\ \rho & & | \\ P^* & & | \\ | & \cup & } \qquad\qquad
+            \rho = \tn{ \rho } = \tn{ | & | & \cap & \\ w & & & | \\ \bar w & & & | \\ | & | & \cup & } \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     The coefficient matrix $C$ of $w$ satisfies $\rho=CC^*$.

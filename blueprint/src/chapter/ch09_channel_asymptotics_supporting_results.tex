@@ -304,6 +304,10 @@ Theorem~\ref{thm:wolf_6_14}.
 
 \section{Rank-one positive projections}
 
+\begin{tntensors}
+    \tndeclare{T}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{L,R}{matrix, green}
+\end{tntensors}
 \begin{theorem}[Positive factorization of a rank-one projection]
     \label{thm:rank_one_positive_projection_factors}
     \lean{IsPositiveMap.exists_posSemidef_trace_factors_of_finrank_range_eq_one_of_idempotent}
@@ -312,7 +316,11 @@ Theorem~\ref{thm:wolf_6_14}.
     Let $D>0$, and let $T:\MN{D}\to\MN{D}$ be a positive linear map
     with one-dimensional range and $T^2=T$. There are positive semidefinite
     matrices $L,R\in\MN{D}$ such that $\tr(LR)=1$ and
-    $T(X)=\tr(LX)R$ for every $X\in\MN{D}$. The conclusion applies, in
+    $T(X)=\tr(LX)R$ for every $X\in\MN{D}$, that is,
+    \begin{tnmath}
+        \[ \tn{ T \\ } = \tn{ R) & (L \\ & } \qquad\qquad \tn{ (L & R) \\ & } = 1 . \]
+    \end{tnmath}
+    The conclusion applies, in
     particular, when $T$ is completely positive.
 \end{theorem}
 

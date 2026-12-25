@@ -279,6 +279,11 @@ subalgebra.
     member of $S$ whose action agrees with $T$ on a basis, hence equals $T$.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{F_k}{coisometry, violet}
+    \tndeclare{A,B_k}{gate, blue}
+    \tndeclare{T,C_k}{gate, orange}
+\end{tntensors}
 \begin{theorem}[Complementary spatial actions of a $*$-subalgebra and its commutant]%
     \label{thm:starSubalgebra_complementary_spatial_actions}
     \lean{StarSubalgebra.exists_complementary_action_orthonormalBasis}
@@ -298,6 +303,11 @@ subalgebra.
         &=\sum_{i'=0}^{m_k-1}(C_k)_{i'i}f_{k,i',j}.
         \label{eq:spec_commutant_action}
     \end{align}
+    With $F_k$ the matrix whose columns are the $f_{k,i,j}$, the line of $i$
+    on the left and the line of $j$ on the right,
+    \begin{tnmath}
+        \[ \tn{ A & \\ F_k & } = \tn{ F_k & \\ | & B_k } \qquad\qquad \tn{ T & \\ F_k & } = \tn{ F_k & \\ C_k & | } \]
+    \end{tnmath}
     Thus the same orthonormal identification realizes $S$ on the second
     tensor factor and its commutant on the complementary first tensor
     factor. This is the finite-dimensional $C^*$-algebra step used in the
@@ -330,6 +340,11 @@ $*$-subalgebra, the unital case of Equation~(1.39) of
 \cite[Theorem~6.14]{Wolf2012Quantum}: up to a unitary change of basis, $S$
 equals the block algebra $\bigoplus_k\Id_{m_k}\otimes\MN{d_k}$.
 
+\begin{tntensors}
+    \tndeclare{F_k}{coisometry, violet}
+    \tndeclare{T,B_k}{gate, blue}
+    \tndeclare{g,C_k}{gate, orange}
+\end{tntensors}
 \begin{theorem}[Full block form of a $*$-subalgebra]%
     \label{thm:starSubalgebra_unitary_block_diagonal_iff}
     \lean{StarSubalgebra.exists_unitary_conj_blockDiagonal_iff}
@@ -412,8 +427,12 @@ equals the block algebra $\bigoplus_k\Id_{m_k}\otimes\MN{d_k}$.
         \notag
     \end{align}
     Thus $g$ has blocks $C_k\otimes\Id_{d_k}$ in the adapted basis,
-    complementary to the blocks of $T$. The two actions commute on every
-    basis vector, so $Tg=gT$. By
+    complementary to the blocks of $T$. With $F_k$ the matrix of the basis
+    vectors $f_{k,i,j}$ as above,
+    \begin{tnmath}
+        \[ \tn{ g & \\ T & \\ F_k & } = \tn{ F_k & \\ C_k & B_k } = \tn{ T & \\ g & \\ F_k & } , \]
+    \end{tnmath}
+    so $Tg=gT$. By
     Lemma~\ref{lem:starSubalgebra_double_commutant}, $T\in S$.
 
     Finally, if $A$ satisfies (\ref{eq:spectral_full_block}), then

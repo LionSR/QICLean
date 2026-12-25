@@ -221,6 +221,11 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
 
 \section{Symmetric informationally complete measurements}
 
+\begin{tntensors}
+    \tndeclare{P_i,P_j}{matrix, violet}
+    \tndeclare{X,\rho}{matrix, yellow}
+\end{tntensors}
+
 \begin{definition}[Symmetric informationally complete family]
     \label{def:sic_povm_family}
     \lean{SICPOVM}
@@ -313,7 +318,11 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
     \begin{align}
         F(X)=\frac{d}{d+1}\left(X+\tr(X)\Id\right)
     \end{align}
-    for every $X\in\MN{d}$. Expanding the right-hand side of
+    for every $X\in\MN{d}$, that is,
+    \begin{tnmath}
+        \[ \sum_i\; \tn{ P_i) & (P_i \\ & } = \frac d{d+1} \Bigl(\; \tn{ - \\ - } + \tn{ ) & ( \\ & } \;\Bigr) . \]
+    \end{tnmath}
+    Expanding the right-hand side of
     \eqref{eq:sic_povm_diagonal_representation} and substituting this identity
     gives $\rho$.
 \end{proof}
@@ -338,8 +347,11 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
 \begin{proof}\leanok
     Rank-one sandwiching gives
     \begin{align}
-        P_i\rho P_i=\tr(\rho P_i)P_i.
+        P_i\rho P_i=\tr(\rho P_i)P_i,
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ P_i & \rho) \\ \bar P_i & } = \tn{ P_i) & (P_i & \rho) \\ & & } . \]
+    \end{tnmath}
     Summing this identity and applying the frame-operator formula in the proof
     of Theorem~\ref{thm:sic_povm_diagonal_representation} proves
     \eqref{eq:sic_povm_kraus_channel}. The Kraus normalization in

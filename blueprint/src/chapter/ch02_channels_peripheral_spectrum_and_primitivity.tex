@@ -303,6 +303,11 @@
     the supremum by $1$.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{A,C}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{X}{matrix, yellow}
+\end{tntensors}
 \begin{definition}[Spectral radius of a rectangular mixed Kraus map]
     \label{def:kraus_mixed_map_spectral_radius}
     \lean{Kraus.mixedMapSpectralRadius}
@@ -315,6 +320,9 @@
          & =\sum_{i=0}^{d-1}A_iXB_i^\dagger.
         \notag
     \end{align}
+    \begin{tnmath}
+        \[ \mathcal M_{A,B}(X) = \tn{ A & X) \\ \bar B & } \]
+    \end{tnmath}
     Its spectral radius is denoted by $\varrho(\mathcal M_{A,B})$.
 \end{definition}
 
@@ -330,6 +338,9 @@
         \sum_{i=0}^{d-1}B_i^\dagger B_i&=\Id_{D_2}.
         \notag
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ ( & A \\ & \bar A } = \tn{ ( \\ } \qquad\qquad \tn{ ( & B \\ & \bar B } = \tn{ ( \\ } \]
+    \end{tnmath}
     Every eigenvalue $\mu$ of $\mathcal M_{A,B}$ satisfies $|\mu|\leq1$.
 \end{theorem}
 
@@ -378,6 +389,11 @@
 
 \section{Fixed-point projection}
 
+\begin{tntensors}
+    \tndeclare{\rho}{matrix, green}
+    \tndeclare{X}{matrix, yellow}
+    \tndeclare{E}{block, orange, tall=2, left*2, right*2}
+\end{tntensors}
 \begin{definition}[Fixed-point projection]\label{def:fixed_point_proj}
     \lean{fixedPointProj}
     \leanok
@@ -389,6 +405,9 @@
          & =\frac{\tr(X)}{\tr(\rho)}\rho.
         \label{eq:channel_fixed_point_proj}
     \end{align}
+    \begin{tnmath}
+        \[ P(X) = \frac1{\tr(\rho)}\; \tn{ \rho) & ( & X) \\ & & } \]
+    \end{tnmath}
     This projects onto the span of $\rho$ along the kernel of the
     trace functional. When the fixed point is unique up to scaling,
     this span is the full fixed-point space.
@@ -410,9 +429,13 @@
 \begin{proof}
     \leanok
     \uses{def:fixed_point_proj}
-    By (\ref{eq:channel_fixed_point_proj}), $P$ is idempotent.
-    The fixed-point relation $E(\rho)=\rho$ gives $E\circ P=P$, and trace
-    preservation gives $P\circ E=P$. These imply
+    By (\ref{eq:channel_fixed_point_proj}), $P$ is idempotent. The
+    fixed-point relation $E(\rho)=\rho$ gives $E\circ P=P$, and trace
+    preservation gives $P\circ E=P$:
+    \begin{tnmath}
+        \[ \tn{ E & \rho) & ( \\ & & } = \tn{ \rho) & ( \\ & } \qquad\qquad \tn{ \rho) & ( & E \\ & & } = \tn{ \rho) & ( \\ & } . \]
+    \end{tnmath}
+    These imply
     $(E-P)\circ P=0$ and $P\circ(E-P)=0$, so in the binomial expansion of
     $(P+(E-P))^n$ all cross terms vanish, yielding
     (\ref{eq:channel_power_decomp}).

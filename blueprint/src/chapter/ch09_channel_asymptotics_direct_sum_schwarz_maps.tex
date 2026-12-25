@@ -401,6 +401,10 @@ matrix-product vectors cites it across the chapter boundary.
 
 % Scope restriction documented in
 % docs/paper-gaps/wolf_theorem6_14_fixed_point_projection_gap.tex.
+\begin{tntensors}
+    \tndeclare{\sigma_k}{gate, green}
+    \tndeclare{A,B}{gate, yellow, wide=2}
+\end{tntensors}
 \begin{theorem}[Weighted block form of the adjoint Ces\`aro projection on full support]%
     \label{thm:adjoint_mean_ergodic_projection_weighted_block_form}
     \lean{IsPositiveMap.exists_block_densities_of_adjoint_meanErgodicProjection}
@@ -423,7 +427,12 @@ matrix-product vectors cites it across the chapter boundary.
              \tr_{m_k}\!\left((\sigma_k\otimes\Id_{d_k})(U^*AU)_{kk}\right)\right)U^*
         \label{eq:spectral_ds_adjoint_projection}
     \end{align}
-    for every $A\in\MN{D}$. This is the full-support
+    for every $A\in\MN{D}$. For a matrix $A$ on
+    $\C^{m_k}\otimes\C^{d_k}$, the operator in the block $k$ is
+    \begin{tnmath}
+        \[ \Id_{m_k}\otimes\tr_{m_k}\!\left((\sigma_k\otimes\Id_{d_k})A\right) = \tn{ | & \cap & & | \\ | & | & \sigma_k & | \\ | & | & A & \\ | & \cup & & | } . \]
+    \end{tnmath}
+    This is the full-support
     conditional-expectation step in the proof of
     \cite[Theorem~6.14]{Wolf2012Quantum}.
 \end{theorem}
@@ -467,6 +476,10 @@ matrix-product vectors cites it across the chapter boundary.
              \tr_{m_k}((U^*BU)_{kk})\right)U^*.
         \label{eq:spectral_ds_density_projection}
     \end{align}
+    For a matrix $B$ on $\C^{m_k}\otimes\C^{d_k}$, the operator in the block $k$ is
+    \begin{tnmath}
+        \[ \sigma_k\otimes\tr_{m_k}(B) = \tn{ | & \cap & & | \\ \sigma_k & | & B & \\ | & \cup & & | } . \]
+    \end{tnmath}
     Consequently,
     \begin{align}
         \Fix(T)
@@ -483,14 +496,17 @@ matrix-product vectors cites it across the chapter boundary.
 \begin{proof}
     \leanok
     \uses{thm:adjoint_mean_ergodic_projection_weighted_block_form}
-    For one summand, cyclicity of the trace and the defining property of the
-    partial trace give
+    For one summand,
     \begin{align}
         \tr\!\left((\sigma_k\otimes\tr_{m_k}B)A\right)
          & =\tr\!\left(B\bigl(\Id_{m_k}\otimes
-        \tr_{m_k}((\sigma_k\otimes\Id_{d_k})A)\bigr)\right).
+            \tr_{m_k}((\sigma_k\otimes\Id_{d_k})A)\bigr)\right),
         \notag
     \end{align}
+    because both sides are the trace over $\C^{d_k}$ of
+    \begin{tnmath}
+        \[ \tn{ \cap & & | \\ | & B & \\ \cup & & | } \cdot \tn{ \cap & & | \\ | & \sigma_k & | \\ | & A & \\ \cup & & | } . \]
+    \end{tnmath}
     Summing over the diagonal summands and applying the unitary change of
     basis proves (\ref{eq:spectral_ds_density_projection}) by
     nondegeneracy of the trace pairing. Its range is

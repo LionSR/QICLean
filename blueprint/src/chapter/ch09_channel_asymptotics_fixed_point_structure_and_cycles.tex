@@ -1,5 +1,9 @@
 \section{Fixed-point structure and cycle decompositions}
 
+\begin{tntensors}
+    \tndeclare{X}{gate, yellow, wide=2}
+    \tndeclare{A,B}{gate, blue}
+\end{tntensors}
 \begin{theorem}[Positive definiteness under the right partial trace]
     \label{thm:posdef_partial_trace_right}
     \lean{Matrix.PosDef.partialTraceRight}
@@ -7,7 +11,10 @@
     Let $I$ and $J$ be finite index sets, and let
     $X\in\C^{(I\times J)\times(I\times J)}$ be positive definite.
     If $J$ is nonempty, then the matrix with entries
-    $(\tr_J X)_{i,i'}=\sum_{j\in J}X_{(i,j),(i',j)}$ is positive definite.
+    $(\tr_J X)_{i,i'}=\sum_{j\in J}X_{(i,j),(i',j)}$ is positive definite:
+    \begin{tnmath}
+        \[ \tr_J X = \tn{ | & \cap & \\ X & & | \\ | & \cup & } \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
@@ -25,7 +32,10 @@
     Let $I$ and $J$ be finite index sets, and let
     $X\in\C^{(I\times J)\times(I\times J)}$ be positive definite.
     If $I$ is nonempty, then the matrix with entries
-    $(\tr_I X)_{j,j'}=\sum_{i\in I}X_{(i,j),(i,j')}$ is positive definite.
+    $(\tr_I X)_{j,j'}=\sum_{i\in I}X_{(i,j),(i,j')}$ is positive definite:
+    \begin{tnmath}
+        \[ \tr_I X = \tn{ \cap & & | \\ | & X & \\ \cup & & | } \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
@@ -49,15 +59,24 @@
     \leanok
     \uses{thm:posdef_partial_trace_left,
         thm:posdef_partial_trace_right}
-    By Theorem~\ref{thm:posdef_partial_trace_left},
-    $\tr_I(A\otimes B)=\tr(A)B=B>0$, and hence $\tr(B)>0$.
-    Theorem~\ref{thm:posdef_partial_trace_right} gives
-    $\tr_J(A\otimes B)=\tr(B)A>0$. Rescaling by the positive number
+    By Theorems~\ref{thm:posdef_partial_trace_left}
+    and~\ref{thm:posdef_partial_trace_right},
+    \begin{tnmath}
+        \[ \tn{ \cap & & | \\ | & A & B \\ \cup & & | } = \tr(A)B=B>0 , \qquad\qquad \tn{ | & \cap & \\ A & B & | \\ | & \cup & } = \tr(B)A>0 . \]
+    \end{tnmath}
+    The first gives $\tr(B)>0$. Rescaling by the positive number
     $\tr(B)^{-1}$ proves $A>0$.
 \end{proof}
 
 % Completed support transport recorded in
 % docs/paper-gaps/wolf_theorem6_14_fixed_point_projection_gap.tex.
+\begin{tntensors}
+    \tndeclare{T,\widetilde T}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{V}{matrix, yellow, taper-right}
+    \tndeclare{V^*}{matrix, yellow, taper-left}
+    \tndeclare{A}{matrix, blue}
+    \tndeclare{B}{matrix, green}
+\end{tntensors}
 \begin{lemma}[Fixed observables after stationary-support restriction]%
     \label{lem:trace_adjoint_stationary_support_compression_fixed}
     \lean{Matrix.traceAdjointMap_stationarySupportCompression_fixed}
@@ -78,14 +97,12 @@
     \uses{thm:stationarySupport_restriction}
     For every $B\in\mathcal B(\mathcal H)$, the support intertwining
     identity $T(VBV^*)=V\widetilde T(B)V^*$ and trace-pairing duality give
-    \begin{align}
-        \tr\!\left[\widetilde T^*(V^*AV)B\right]
-         & =\tr\!\left[V^*AV\widetilde T(B)\right] \\
-         & =\tr\!\left[AT(VBV^*)\right]            \\
-         & =\tr\!\left[T^*(A)VBV^*\right]          \\
-         & =\tr\!\left[V^*AVB\right].
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+            \tr\!\left[\widetilde T^*(V^*AV)B\right] = \tn{ (A & V & \widetilde T & B) \\ & \bar V & & } = \tn{ (A & T & V & B) \\ & & \bar V & } \\
+            {} = \tn{ (A & V & B) \\ & \bar V & } = \tr\!\left[V^*AVB\right] .
+        \end{gather*}
+    \end{tnmath}
     Nondegeneracy of the trace pairing proves
     (\ref{eq:wolf_stationary_support_adjoint_fixed}).
 \end{proof}

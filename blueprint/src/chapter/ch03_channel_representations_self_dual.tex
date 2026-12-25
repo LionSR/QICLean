@@ -11,6 +11,13 @@ pairing of \cite[Section~2.3, Equation~(2.18)]{Wolf2012Quantum}, that is,
 $\tr(G_\beta^\dagger G_{\beta'})=\delta_{\beta\beta'}$; the families are not
 assumed Hermitian.
 
+\begin{tntensors}
+    \tndeclare{T,T^*}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{X,N,\rho}{matrix, yellow}
+    \tndeclare{\sigma_\alpha,\sigma_\beta}{matrix, green}
+\end{tntensors}
+
 \begin{definition}[Hilbert--Schmidt orthonormal family]
     \label{def:hilbert_schmidt_orthonormal}
     \lean{HilbertSchmidtOrthonormal}
@@ -36,6 +43,9 @@ assumed Hermitian.
         \widehat T_{\alpha\beta}
         &= \tr\bigl(\sigma_\alpha^\dagger T(\sigma_\beta)\bigr),
     \end{align}
+    \begin{tnmath}
+        \[ \widehat T_{\alpha\beta} = \tn{ (\sigma_\alpha^\dagger & T & \sigma_\beta) \\ & & } , \]
+    \end{tnmath}
     which is \cite[Equation~(2.20)]{Wolf2012Quantum} with $F_\alpha=G_\alpha$.
 \end{definition}
 
@@ -50,6 +60,9 @@ assumed Hermitian.
         \widehat T_{(j,i),(\ell,k)}
         &:=(T(E_{k\ell}))_{ij}.
     \end{align}
+    \begin{tnmath}
+        \[ \widehat T_{(j,i),(\ell,k)} = \tn{ T : left={i,j}, right={k,\ell} \\ } \]
+    \end{tnmath}
     Equivalently, this is the matrix of $T$ under the column-stacking
     identification $M_D(\mathbb C)\cong\mathbb C^{D^2}$: the matrix-units
     special case of Definition~\ref{def:transfer_matrix_of_basis}.
@@ -65,8 +78,12 @@ assumed Hermitian.
     convention gives
     \begin{align}
         \widehat T
-        &=\sum_j \overline{K_j}\otimes K_j.
+        &=\sum_j \overline{K_j}\otimes K_j,
     \end{align}
+    \begin{tnmath}
+        \[ \widehat T = \tn{ T \\ } = \tn{ K \\ \bar K } , \]
+    \end{tnmath}
+    where the line above is the second factor of the pair.
     Wolf's Equation~(2.21) prints the two Kronecker factors in the opposite
     order; the difference is the simultaneous product-index permutation
     induced by the vectorization convention.
@@ -178,12 +195,9 @@ assumed Hermitian.
 \begin{proof}\leanok
     The candidate $X\mapsto\sum_jK_j^\dagger XK_j$ satisfies the defining
     property of $T^*$: for every $N$, cyclicity of the trace gives
-    \begin{align}
-        \tr\bigl(T^*(X)\,N\bigr)
-        &= \sum_j\tr\bigl(K_j^\dagger XK_j\,N\bigr)
-         = \sum_j\tr\bigl(X\,K_jNK_j^\dagger\bigr)
-         = \tr\bigl(X\,T(N)\bigr),
-    \end{align}
+    \begin{tnmath}
+        \[ \sum_j\tr\bigl(K_j^\dagger XK_j\,N\bigr) = \tn{ (X & K & N) \\ & \bar K & } = \sum_j\tr\bigl(X\,K_jNK_j^\dagger\bigr) = \tr\bigl(X\,T(N)\bigr) , \]
+    \end{tnmath}
     and nondegeneracy of the trace pairing identifies the two maps.
 \end{proof}
 
@@ -255,6 +269,9 @@ chapter boundary.
         \widehat T\,\operatorname{vec}(\rho)
         &=\operatorname{vec}(T(\rho)).
     \end{align}
+    \begin{tnmath}
+        \[ \widehat T\,\operatorname{vec}(\rho) = \tn{ T & \rho) \\ & } = \operatorname{vec}(T(\rho)) \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok

@@ -1,5 +1,11 @@
 \section{Trace-pairing expansion in transfer-matrix form}
 \label{sec:trace_pairing_expansion}
+
+\begin{tntensors}
+    \tndeclare{T}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{\sigma,\sigma_i,\sigma_j}{matrix, green}
+    \tndeclare{X,\rho}{matrix, yellow}
+\end{tntensors}
 %% =========================================================
 
 % Formula/source: Wolf, Eq. (2.20), writes the transfer coefficients for
@@ -25,6 +31,10 @@
         X &= \sum_i \tr(\sigma_i X)\sigma_i.
         \label{eq:representations_self_dual}
     \end{align}
+    Equivalently, $\sum_i\sigma_i\tr(\sigma_i\,\cdot\,)$ is the identity map,
+    \begin{tnmath}
+        \[ \sum_i\; \tn{ \sigma_i) & (\sigma_i \\ & } = \tn{ - \\ - } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Trace-pairing coefficients]\label{def:trace_pairing_coeff}
@@ -33,7 +43,10 @@
     \uses{def:trace_pairing_self_dual_basis}
     For a linear map $T : \MN{D} \to \MN{D}$ and a trace-self-dual basis
     $\{\sigma_i\}$, define coefficients
-    $t_{ij}:=\tr(\sigma_i T(\sigma_j))$.
+    $t_{ij}:=\tr(\sigma_i T(\sigma_j))$,
+    \begin{tnmath}
+        \[ t_{ij} = \tn{ (\sigma_i & T & \sigma_j) \\ & & } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Trace-pairing expansion of a linear map]\label{thm:linearMap_expand_tracePairing}
@@ -57,7 +70,10 @@
     Expand $\rho$ and each $T(\sigma_j)$ in the chosen basis and substitute.
     The trace-self-dual identity (\ref{eq:representations_self_dual}) replaces
     coordinates by traces, giving the double-sum formula
-    (\ref{eq:representations_trace_expansion}).
+    (\ref{eq:representations_trace_expansion}):
+    \begin{tnmath}
+        \[ T(\rho) = \tn{ T & \rho) \\ & } = \sum_{i,j}\; \tn{ \sigma_i) & (\sigma_i & T & \sigma_j) & (\sigma_j & \rho) \\ & & & & & } . \]
+    \end{tnmath}
 \end{proof}
 
 %% =========================================================
@@ -781,6 +797,15 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     $D\geq1$, they have Kraus rank~1.
 \end{definition}
 
+\begin{tntensors}
+    \tndeclare{T}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{X,X_1,X_2}{matrix, violet}
+    \tndeclare{A}{matrix, yellow}
+    \tndeclare{S,S_1,S_2,S_1^{\mathsf T}}{gate, violet}
+    \tndeclare{S_1^\dagger,S_2^\dagger}{gate, violet}
+    \tndeclare{M_1}{gate, yellow}
+    \tndeclare{\tau,\tau'}{gate, green, wide=2}
+\end{tntensors}
 \begin{definition}[Invertible filtering operation]
 \label{def:invertible_filtering}
     \lean{Wolf.InvertibleFilter,
@@ -813,7 +838,10 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     If $T:\MN{d_1}\to\MN{d_2}$, pre- and postfiltering are written in
     Wolf's order as $\Phi_2\circ T\circ\Phi_1$.  The matrices $X$ are
     retained as part of the data; in particular, matrices which differ by a
-    phase are not identified.
+    phase are not identified. In pictures,
+    \begin{tnmath}
+        \[ \Phi_X(A) = \tn{ X & A) \\ \bar X & } \qquad\qquad \Phi_{X_2}\circ T\circ\Phi_{X_1} = \tn{ X_2 & T & X_1 \\ \bar X_2 & & \bar X_1 } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Scalar and determinant-one decomposition]
@@ -1083,6 +1111,9 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
         &:=(S_2\otimes S_1)\tau(S_2\otimes S_1)^\dagger,
         \notag
     \end{align}
+    \begin{tnmath}
+        \[ \tau' = \tn{ S_2 & S_1 \\ \tau & \\ S_2^\dagger & S_1^\dagger } , \]
+    \end{tnmath}
     both partial traces are proportional to the respective identity matrices:
     \begin{align}
         \tr_{2}[\tau']&=\kappa_1\Id_{d_1},
@@ -1112,7 +1143,11 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     the trace--determinant arithmetic--geometric-mean bound, while its equality
     case in Lemma~\ref{lem:trace_det_amgm} forces
     $S_1M_1S_1^\dagger$ to be a scalar matrix. This matrix is
-    $\tr_2[\tau']$. Holding $S_1$ fixed and interchanging the two tensor
+    $\tr_2[\tau']$:
+    \begin{tnmath}
+        \[ S_1M_1S_1^\dagger = \tn{ S_1 \\ M_1 \\ S_1^\dagger } = \tn{ \cap & & | \\ | & S_2 & S_1 \\ | & \tau & \\ | & S_2^\dagger & S_1^\dagger \\ \cup & & | } = \tr_2[\tau'] . \]
+    \end{tnmath}
+    Holding $S_1$ fixed and interchanging the two tensor
     factors gives $\tr_1[\tau']\propto\Id_{d_2}$ in the same way.
 \end{proof}
 
@@ -1191,7 +1226,14 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     determinant-one matrices. Define $\Phi_1,\Phi_2$ to be the filterings with
     matrices $S_1^{\mathsf T}$ and $S_2$, respectively. The Choi matrix of
     $\Phi_2\circ T\circ\Phi_1$ is then the minimizing representative
-    $(S_2\otimes S_1)\tau(S_2\otimes S_1)^\dagger$. Its two partial
+    $(S_2\otimes S_1)\tau(S_2\otimes S_1)^\dagger$, since
+    $S_1^{\mathsf T}$ becomes $S_1$ when its line is bent up: with
+    $T(A)=\sum_iK_iAK_i^\dagger$,
+    \begin{tnmath}
+        \[ \frac1{d_1}\; \tn{ S_2 & \\ K : gate, gray, left=@i & | \\ S_1^{\mathsf T} & | \\ \cup & \\ \cap & \\ \bar S_1 & | \\ K^\dagger : gate, gray, left=@i & | \\ S_2^\dagger & }
+            = \frac1{d_1}\; \tn{ S_2 & S_1 \\ K : gate, gray, left=@i & | \\ \cup & \\ \cap & \\ K^\dagger : gate, gray, left=@i & | \\ S_2^\dagger & S_1^\dagger } . \]
+    \end{tnmath}
+    Its two partial
     traces are scalar by
     Equation~\eqref{eq:representations_generic_tau_marginals}, and the
     rectangular Choi identities
@@ -1628,6 +1670,9 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
         &=\frac12\tr\!\left(\sigma_iX\sigma_jX^\dagger\right).
         \label{eq:representations_spinor_entries}
     \end{align}
+    \begin{tnmath}
+        \[ L(X)_{ij} = \frac12\; \tn{ (\sigma_i : matrix, green & X & \sigma_j) : matrix, green \\ & \bar X & } \]
+    \end{tnmath}
     The trace is real.  This is the four-dimensional action in
     \cite[Eq.~(2.41)]{Wolf2012Quantum}; it is not the three-dimensional
     adjoint action $M\mapsto UMU^{-1}$ on traceless Pauli matrices.
@@ -1847,7 +1892,13 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     multiplies each transfer-matrix column on the left by $L_{2,\C}$, while
     prefiltering by $\Phi_{X_1}$ multiplies each row on the right by
     $L_{1,\C}$. Combining these two finite sums gives
-    Equation~\ref{eq:representations_pauli_transfer_spinor_action}. For a
+    Equation~\ref{eq:representations_pauli_transfer_spinor_action}, the picture
+    being, with $\tfrac12\sum_k\sigma_k\tr(\sigma_k\,\cdot\,)=\id$ between the
+    maps,
+    \begin{tnmath}
+        \[ \tn{ X_2 & T & X_1 \\ \bar X_2 & & \bar X_1 } = \frac14\sum_{k,l}\; \tn{ X_2 & \sigma_k) : matrix, green & (\sigma_k : matrix, green & T & \sigma_l) : matrix, green & (\sigma_l : matrix, green & X_1 \\ \bar X_2 & & & & & & \bar X_1 } . \]
+    \end{tnmath}
+    For a
     Hermiticity-preserving map, the trace of the product of the two Hermitian
     matrices $\sigma_i$ and $T(\sigma_j)$ is real, giving the stated real
     specialization.
@@ -1858,6 +1909,10 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 %% =========================================================
 \section{Determinant of a quantum channel}
 \label{sec:channel_determinant}
+
+\begin{tntensors}
+    \tndeclare{U,A,B,C}{matrix, violet, left, right}
+\end{tntensors}
 %% =========================================================
 
 %% Source: \cite[Section~6.1, Theorem~6.1(2)]{Wolf2012Quantum}.
@@ -1890,7 +1945,11 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 
 \begin{proof}\leanok
     Vectorization identifies $T$ with a Kronecker product
-    $\overline{U}\otimes U$, whose determinant is
+    $\overline{U}\otimes U$,
+    \begin{tnmath}
+        \[ \widehat T = \tn{ U \\ \bar U } , \]
+    \end{tnmath}
+    whose determinant is
     $\overline{\det U}^{\,D}(\det U)^D=1$.
 \end{proof}
 
@@ -2240,8 +2299,11 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \begin{align}
         \widehat T
         &=(\overline A\otimes A)
-          (\Id+\overline C\otimes C).
+        (\Id+\overline C\otimes C),
     \end{align}
+    \begin{tnmath}
+        \[ \widehat T = \tn{ A \\ \bar A } + \tn{ B \\ \bar B } = \tn{ A \\ \bar A } \Bigl(\; \tn{ - \\ - } + \tn{ C \\ \bar C } \;\Bigr) . \]
+    \end{tnmath}
     The determinant of the first factor is
     $\overline{(\det A)^d}(\det A)^d\geq0$.
     For the second factor, take a unitary Schur decomposition

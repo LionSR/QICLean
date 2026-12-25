@@ -8,6 +8,16 @@ Kraus operators. This chapter develops the remaining finite-dimensional
 representation results from~\cite[Chapter~2]{Wolf2012Quantum}, beginning with
 partial traces.
 
+\begin{tntensors}
+    \tndeclare{X}{gate, yellow, wide=2}
+    \tndeclare{Y}{matrix, yellow}
+    \tndeclare{A,B,A^\dagger}{gate, violet}
+    \tndeclare{E,F}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{V,W}{matrix, blue}
+    \tndeclare{\tau,\bar\tau,\sigma}{matrix, green}
+    \tndeclare{P}{matrix, violet}
+\end{tntensors}
 \begin{definition}[Partial traces]\label{def:partial_trace}
     \lean{Matrix.partialTraceRight, Matrix.partialTraceRight_apply}
     \leanok
@@ -25,6 +35,9 @@ partial traces.
         &= \sum_{k} X_{(i,k),(j,k)}.
         \notag
     \end{align}
+    \begin{tnmath}
+        \[ \tr_A(X) = \tn{ \cap & & | : up=i \\ | & X & \\ \cup & & | : down=j } \qquad\qquad \tr_B(X) = \tn{ | : up=i & \cap & \\ X & & | \\ | : down=j & \cup & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Invertible matrix congruence]
@@ -61,6 +74,9 @@ partial traces.
         \bigl(U_{I,J}(A)\bigr)_{(j,i)}=A_{ij}.
         \notag
     \end{align}
+    \begin{tnmath}
+        \[ U_{I,J}(A) = \tn[up={j,i}]{ | & A \\ \cup & } \]
+    \end{tnmath}
     This is a complex-linear isometric equivalence when the matrix space is
     equipped with the Frobenius norm.
 \end{definition}
@@ -82,7 +98,10 @@ partial traces.
     \leanok
     \uses{def:frobenius_vectorization}
     Both sides equal
-    $\sum_{i\in I}\sum_{j\in J}\overline{A_{ij}}B_{ij}$.
+    $\sum_{i\in I}\sum_{j\in J}\overline{A_{ij}}B_{ij}$:
+    \begin{tnmath}
+        \[ \left\langle U_{I,J}(A),U_{I,J}(B)\right\rangle = \tn{ \cap & \\ | & A^\dagger \\ | & B \\ \cup & } = \tr(A^\dagger B) . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Frobenius transport of a matrix superoperator]
@@ -119,7 +138,11 @@ partial traces.
 \begin{proof}
     \leanok
     \uses{def:frobenius_vectorization}
-    Insert $U_{J,J}^{-1}U_{J,J}=\Id$ between the two transported maps.
+    Insert $U_{J,J}^{-1}U_{J,J}=\Id$ between the two transported maps. In
+    coordinates both sides are the matrix product
+    \begin{tnmath}
+        \[ \tn{ F & E \\ & } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Hilbert adjoint of a transported Kraus map]
@@ -150,9 +173,13 @@ partial traces.
     \begin{align}
         \tr\!\left((E^*(X))^\dagger Y\right)
         &=\tr\!\left(E^*(X^\dagger)Y\right)
-         =\tr\!\left(X^\dagger E(Y)\right).
+         =\tr\!\left(X^\dagger E(Y)\right),
         \notag
     \end{align}
+    the last two traces being the two ways to read
+    \begin{tnmath}
+        \[ \tn{ (X^\dagger : matrix, wide=1 & E & Y) \\ & & } . \]
+    \end{tnmath}
     The preceding lemma transports this identity to the Euclidean inner
     products and proves the assertion.
 \end{proof}
@@ -178,7 +205,11 @@ partial traces.
 
 \begin{proof}
     \leanok
-    Associativity proves the single-Kraus composition identity. The two
+    Associativity proves the single-Kraus composition identity,
+    \begin{tnmath}
+        \[ \mathcal K_V\bigl(\mathcal K_W(Y)\bigr) = \tn{ V & W & Y) \\ \bar V & \bar W & } = \mathcal K_{VW}(Y) . \]
+    \end{tnmath}
+    The two
     trace-adjoint assertions follow from cyclicity and non-degeneracy of the
     trace pairing. The transport assertions follow by inserting the
     vectorization and its inverse.
@@ -195,6 +226,9 @@ partial traces.
         K_{\sigma_0}\cdots K_{\sigma_{N-1}}X
         K_{\sigma_{N-1}}^\dagger\cdots K_{\sigma_0}^\dagger.
     \]
+    \begin{tnmath}
+        \[ E^N(X) = \tn{ K : note=\sigma_0 & K : note=\sigma_1 & \cdots & K : note=\sigma_{N-1} & X) : matrix, wide=1 \\ \bar K & \bar K & \cdots & \bar K & } \]
+    \end{tnmath}
     For $N=0$, the product is the identity matrix.
 \end{theorem}
 
@@ -238,6 +272,10 @@ partial traces.
         L(X)&=\tau^{-1/4}\Phi(\sigma^{1/4}X\sigma^{1/4})\tau^{-1/4}.
         \notag
     \end{align}
+    For $\Phi(Y)=\sum_iK_iYK_i^\dagger$ and Hermitian $\sigma$, $\tau$, this is
+    \begin{tnmath}
+        \[ L(X) = \tn{ \tau^{-\frac14} & K & \sigma^{\frac14} & X) : matrix, wide=1 \\ \bar\tau^{-\frac14} & \bar K & \bar\sigma^{\frac14} & } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Full-support weighted Hilbert--Schmidt contraction]
@@ -278,7 +316,12 @@ partial traces.
     is unital because $\Phi(\sigma)=\tau$ and trace preservation gives
     $\Phi^*(\Id)=\Id$.  The adjoint-square of the Frobenius transport of $L$
     is similar, by congruence with $\sigma^{1/4}$, to the Frobenius transport
-    of $E$.  Its spectral radius is therefore at most one.  Positivity and
+    of $E$:
+    \begin{tnmath}
+        \[ \widehat L^\dagger\widehat L = \tn{ \sigma^{\frac14} & K^\dagger & \tau^{-\frac12} & K & \sigma^{\frac14} \\ \bar\sigma^{\frac14} & \bar K^\dagger & \bar\tau^{-\frac12} & \bar K & \bar\sigma^{\frac14} }
+            \qquad\quad \widehat E = \tn{ K^\dagger & \tau^{-\frac12} & K & \sigma^{\frac12} \\ \bar K^\dagger & \bar\tau^{-\frac12} & \bar K & \bar\sigma^{\frac12} } . \]
+    \end{tnmath}
+     Its spectral radius is therefore at most one.  Positivity and
     self-adjointness of the adjoint-square identify its spectral radius with
     its operator norm, which proves the contraction estimate.
 \end{proof}
@@ -330,7 +373,10 @@ partial traces.
     \leanok
     For a matrix $V:\mathbb C^K\to\mathbb C^J$ and a complex-linear map
     $\Phi:\mathbb C^{I\times I}\to\mathbb C^{J\times J}$, define
-    $\Psi(X)=V^\dagger\Phi(X)V$.
+    $\Psi(X)=V^\dagger\Phi(X)V$, that is, for $\Phi(X)=\sum_iK_iXK_i^\dagger$,
+    \begin{tnmath}
+        \[ \Psi(X) = \tn{ V^\dagger & K & X) : matrix, wide=1 \\ \bar V^\dagger & \bar K & } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Channel outputs from a faithful input lie in its image support]
@@ -351,8 +397,11 @@ partial traces.
     \leanok
     Choose Kraus operators $A_i$ for $\Phi$.  The joint column Gram matrix of
     $A_i\sqrt\sigma$ is $\tau$, so its column support is $P$.  Since
-    $\sqrt\sigma$ is invertible, $PA_i=A_i$ for every $i$, which gives the
-    two support identities.  Cyclicity of the trace then shows that compression
+    $\sqrt\sigma$ is invertible, $PA_i=A_i$ for every $i$,
+    \begin{tnmath}
+        \[ \tn{ P & A : mps, gray } = \tn{ A : mps, gray } , \]
+    \end{tnmath}
+    which gives the two support identities.  Cyclicity of the trace then shows that compression
     by $V$ preserves the trace of every output.
 \end{proof}
 
@@ -421,6 +470,14 @@ partial traces.
 
 The next three corollaries support channel decompositions and correspond to
 \cite[Propositions~2.2--2.4]{Wolf2012Quantum}.
+
+\begin{tntensors}
+    \tndeclare{\psi}{matrix, green, box, right[violet]}
+    \tndeclare{\psi^\dagger}{matrix, green, box, left[violet]}
+    \tndeclare{\phi}{matrix, blue, box, right[violet]}
+    \tndeclare{\phi^\dagger}{matrix, blue, box, left[violet]}
+    \tndeclare{V,V^{\mathsf T}}{matrix, violet, bond[violet]}
+\end{tntensors}
 
 \begin{theorem}[Polarization of sesquilinear sandwiches]
     \label{thm:polarization_sandwich}
@@ -519,7 +576,11 @@ The next three corollaries support channel decompositions and correspond to
     vectors in $\C^D$, its \emph{pure-ensemble density} is
     $\rho = \sum_i \ketbra{\psi_i}{\psi_i}$. Weights
     $p_i \geq 0$ with $\sum p_i = 1$ can be absorbed by replacing
-    $\psi_i \mapsto \sqrt{p_i} \psi_i$.
+    $\psi_i \mapsto \sqrt{p_i} \psi_i$. With the vectors as the columns of
+    one matrix $\psi$,
+    \begin{tnmath}
+        \[ \rho = \tn{ \psi & \psi^\dagger } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Isometric mixing preserves the density]
@@ -539,16 +600,13 @@ The next three corollaries support channel decompositions and correspond to
 \begin{proof}
     \leanok
     \uses{def:pureEnsembleDensity}
-    Expanding and applying the orthogonality relation
-    $\sum_i V_{ij}\overline{V_{ij'}} = \delta_{j j'}$ from
-    $V^\dagger V = \Id$ gives
-    \begin{align}
-        \sum_i \ketbra{\psi_i}{\psi_i}
-        &= \sum_{j, j'} \left(\sum_i V_{ij} \overline{V_{ij'}}\right)
-        \ketbra{\phi_j}{\phi_{j'}}
-        = \sum_j \ketbra{\phi_j}{\phi_j}.
-        \notag
-    \end{align}
+    The relation $\psi_i=\sum_jV_{ij}\phi_j$ is $\psi=\phi V^{\mathsf T}$, and
+    $V^\dagger V = \Id$ is the orthogonality relation
+    $\sum_i V_{ij}\overline{V_{ij'}} = \delta_{j j'}$, that is,
+    $V^{\mathsf T}\bar V=\Id$. Hence
+    \begin{tnmath}
+        \[ \sum_i \ketbra{\psi_i}{\psi_i} = \tn{ \psi & \psi^\dagger } = \tn{ \phi & V^{\mathsf T} & \bar V & \phi^\dagger } = \tn{ \phi & \phi^\dagger } = \sum_j \ketbra{\phi_j}{\phi_j} . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Hughston--Jozsa--Wootters converse]
@@ -609,9 +667,21 @@ The next three corollaries support channel decompositions and correspond to
 \label{sec:kraus_representation}
 %% =========================================================
 
+\begin{tntensors}
+    \tndeclare{K,\widetilde K,A,B}{mps, gray}
+    \tndeclare{A,\widetilde K}{mps, blue}
+    \tndeclare{X,Y,N,X^\dagger}{matrix, yellow}
+    \tndeclare{\rho}{matrix, green}
+    \tndeclare{V,W,U}{gate, violet}
+    \tndeclare{X^\dagger}{matrix, yellow}
+\end{tntensors}
+
 A Kraus representation writes the channel as
 $T(\rho)=\sum_i K_i\rho K_i^\dagger$. In index form,
-$T(\rho)_{ab}=\sum_{i,c,d}(K_i)_{ac}\rho_{cd}\overline{(K_i)_{bd}}$.
+$T(\rho)_{ab}=\sum_{i,c,d}(K_i)_{ac}\rho_{cd}\overline{(K_i)_{bd}}$,
+\begin{tnmath}
+    \[ T(\rho) = \tn{ K : left=a & \rho) \\ \bar K : left=b & } . \]
+\end{tnmath}
 
 \begin{theorem}[Trace preservation implies Kraus normalization]\label{thm:kraus_sum_conjTranspose_mul_of_tp}
     \lean{kraus_sum_conjTranspose_mul_of_tp}
@@ -625,14 +695,9 @@ $T(\rho)_{ab}=\sum_{i,c,d}(K_i)_{ac}\rho_{cd}\overline{(K_i)_{bd}}$.
     \leanok
     \uses{def:trace_preserving}
     For any $N$,
-    \begin{align}
-        \tr\left(\left(\sum_i K_i^\dagger K_i\right)N\right)
-        &= \sum_i \tr(K_i^\dagger K_i N)
-         = \sum_i \tr(K_i N K_i^\dagger)
-         = \tr(T(N))
-         = \tr(N).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tr\Bigl(\Bigl(\sum_i K_i^\dagger K_i\Bigr)N\Bigr) = \tn{ ( & K & N) \\ & \bar K & } = \tr(T(N)) = \tr(N) = \tn{ ( & N) \\ & } . \]
+    \end{tnmath}
     Non-degeneracy of the trace pairing forces
     $\sum_i K_i^\dagger K_i = \Id$.
 \end{proof}
@@ -651,6 +716,9 @@ $T(\rho)_{ab}=\sum_{i,c,d}(K_i)_{ac}\rho_{cd}\overline{(K_i)_{bd}}$.
     \[
         \sum_i K_i^\dagger K_i=\Id.
     \]
+    \begin{tnmath}
+        \[ E(X) = \tn{ K & X) \\ \bar K & } \qquad\qquad \tn{ ( & K \\ & \bar K } = \tn{ ( \\ } \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
@@ -672,15 +740,10 @@ $T(\rho)_{ab}=\sum_{i,c,d}(K_i)_{ac}\rho_{cd}\overline{(K_i)_{bd}}$.
 
 \begin{proof}
     \leanok
-    One has
-    \begin{align}
-        \tr(T(X))
-        &= \sum_i \tr(K_i X K_i^\dagger)
-         = \sum_i \tr(K_i^\dagger K_i X)
-         = \tr\left(\left(\sum_i K_i^\dagger K_i\right)X\right)
-         = \tr(X).
-        \notag
-    \end{align}
+    One has, by cyclicity of the trace,
+    \begin{tnmath}
+        \[ \tr(T(X)) = \tn{ ( & K & X) \\ & \bar K & } = \tn{ ( & X) \\ & } = \tr(X) . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Unitality implies Kraus unital normalization]
@@ -693,7 +756,10 @@ $T(\rho)_{ab}=\sum_{i,c,d}(K_i)_{ac}\rho_{cd}\overline{(K_i)_{bd}}$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Evaluate the Kraus formula at the identity matrix.
+    Evaluate the Kraus formula at the identity matrix,
+    \begin{tnmath}
+        \[ T(\Id) = \tn{ K & ) \\ \bar K & } = \tn{ ) \\ } . \]
+    \end{tnmath}
 \end{proof}
 
 Isometric mixing between Kraus index spaces preserves the corresponding
@@ -711,8 +777,11 @@ completely positive map.
 \end{theorem}
 
 \begin{proof}\leanok
-    Expand the Kraus sums, interchange the finite summations, and use
-    $W^\dagger W = \Id$ to collapse the coefficient matrix.
+    The matrix $W$ stands on the line of the Kraus index, and $W^\dagger W=\Id$
+    removes it:
+    \begin{tnmath}
+        \[ \sum_jK_jXK_j^\dagger = \tn{ K & X) \\ \bar K & } = \tn{ \widetilde K & X) \\ W & \\ \bar W & \\ \bar{\widetilde K} & } = \tn{ \widetilde K & X) \\ \bar{\widetilde K} & } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[The transition matrix of orthonormal Kraus families is unitary]\label{thm:kraus_transition_unitary_of_hs_orthonormal}
@@ -747,19 +816,12 @@ completely positive map.
 
 \begin{proof}
     \leanok
-    Use the trace pairing: for all $X$,
-    \begin{align}
-        \tr\left(X^\dagger
-            \left(\sum_\alpha B_\alpha^\dagger Y B_\alpha\right)\right)
-        &= \tr\left(\left(\sum_\alpha
-            B_\alpha X^\dagger B_\alpha^\dagger\right)Y\right)
-        \notag\\
-        &= \tr\left(\left(\sum_j
-            A_j X^\dagger A_j^\dagger\right)Y\right)
-         = \tr\left(X^\dagger
-            \left(\sum_j A_j^\dagger Y A_j\right)\right).
-        \notag
-    \end{align}
+    Use the trace pairing: for all $X$, the equality of the two maps at
+    $X^\dagger$ gives
+    \begin{tnmath}
+        \[ \tr\Bigl(X^\dagger\sum_\alpha B_\alpha^\dagger Y B_\alpha\Bigr) = \tn{ (Y & B & X^\dagger) \\ & \bar B & }
+            = \tn{ (Y & A & X^\dagger) \\ & \bar A & } = \tr\Bigl(X^\dagger\sum_j A_j^\dagger Y A_j\Bigr) . \]
+    \end{tnmath}
     Nondegeneracy of the trace pairing gives the result.
 \end{proof}
 
@@ -773,7 +835,10 @@ completely positive map.
 
 \begin{proof}
     \leanok
-    Specialise Theorem~\ref{thm:kraus_dual_eq_of_map_eq} at $Y = \Id$.
+    Specialise Theorem~\ref{thm:kraus_dual_eq_of_map_eq} at $Y = \Id$,
+    \begin{tnmath}
+        \[ \tn{ ( & B \\ & \bar B } = \tn{ ( & A \\ & \bar A } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Rectangular Kraus freedom with general finite index types]\label{thm:kraus_rectangular_freedom'}
@@ -806,16 +871,19 @@ completely positive map.
               $V^\dagger V = \Id$ such that
               $B_\alpha = \sum_j V_{\alpha j} A_j$ for every $\alpha$.
     \end{enumerate}
+    \begin{tnmath}
+        \[ (1)\quad \tn{ B & X) \\ \bar B & } = \tn{ A & X) \\ \bar A & } \text{ for all } X \qquad\qquad (2)\quad \tn{ B } = \tn{ A \\ V } , \quad \tn{ V \\ \bar V } = \tn{ | } \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
     \leanok
     The implication $(1) \Rightarrow (2)$ is
     Theorem~\ref{thm:kraus_rectangular_freedom'}.
-    Conversely, expand $\sum_\alpha B_\alpha X B_\alpha^\dagger$ using
-    $B_\alpha = \sum_j V_{\alpha j} A_j$, interchange the finite sums,
-    and use $V^\dagger V = \Id$ to collapse the coefficient matrix to the
-    diagonal.
+    Conversely, by (2),
+    \begin{tnmath}
+        \[ \tn{ B & X) \\ \bar B & } = \tn{ A & X) \\ V & \\ \bar V & \\ \bar A & } = \tn{ A & X) \\ \bar A & } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Unitary freedom of Kraus representations]

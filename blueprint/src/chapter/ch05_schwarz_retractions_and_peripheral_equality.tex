@@ -7,6 +7,10 @@ Section~\ref{sec:app_schwarz_retractions}.
 
 % Scope restriction documented in
 % docs/paper-gaps/wolf_prop1_5_one_factor_scope.tex.
+\begin{tntensors}
+    \tndeclare{\rho}{gate, green}
+    \tndeclare{A}{gate, yellow, wide=2}
+\end{tntensors}
 \begin{theorem}[Positive retractions onto one matrix factor]
     \label{thm:positive_retraction_one_matrix_factor}
     \lean{Matrix.exists_density_of_positive_retraction_onto_right_factor}
@@ -22,6 +26,9 @@ Section~\ref{sec:app_schwarz_retractions}.
         \tr_m\!\left((\rho\otimes\Id_d)A\right).
         \label{eq:schwarz_positive_retraction_factor}
     \end{align}
+    \begin{tnmath}
+        \[ E(A) = \tn{ | & \cap & & | \\ | & | & \rho & | \\ | & | & A & \\ | & \cup & & | } \]
+    \end{tnmath}
     This is the one-factor case of
     \cite[Proposition~1.5 and Equation~(1.40)]{Wolf2012Quantum}.
 \end{theorem}
@@ -111,13 +118,11 @@ Section~\ref{sec:app_schwarz_retractions}.
     summand is a positive retraction onto
     $\Id_{m_k}\otimes\MN{d_k}$, so the one-factor theorem gives the density
     matrix $\rho_k$. Taking the direct sum and conjugating back proves
-    (\ref{eq:schwarz_star_algebra_retraction}). Entrywise expansion of the
-    partial trace gives
-    \begin{align}
-        \tr_{m_k}((\rho_k\otimes\Id)A_{kk})
-         & =\tr_{m_k}(A_{kk}(\rho_k\otimes\Id)).
-        \notag
-    \end{align}
+    (\ref{eq:schwarz_star_algebra_retraction}).    In the partial trace $\rho_k$ moves around the loop:
+    \begin{tnmath}
+        \[ \tr_{m_k}((\rho_k\otimes\Id)A_{kk}) = \tn{ \cap & & | \\ | & \rho_k & | \\ | & A_{kk} & \\ \cup & & | } = \tn{ \cap & & | \\ | & A_{kk} & \\ | & \rho_k & | \\ \cup & & | }
+            = \tr_{m_k}(A_{kk}(\rho_k\otimes\Id)) . \]
+    \end{tnmath}
 \end{proof}
 
 
@@ -154,6 +159,11 @@ Section~\ref{sec:app_schwarz_retractions}.
 
 \section{Peripheral Schwarz equality with a faithful fixed point}
 
+\begin{tntensors}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{\rho}{matrix, green}
+    \tndeclare{X^\dagger X}{matrix, yellow}
+\end{tntensors}
 \begin{theorem}[Fixed-point peripheral eigenvectors satisfy KS equality]
     \label{thm:ks_equality_of_peripheral_eigenvector_of_fixedPoint}
     \lean{Kraus.ks_equality_of_peripheral_eigenvector_of_fixedPoint}
@@ -184,9 +194,13 @@ Section~\ref{sec:app_schwarz_retractions}.
         -\tr(\rho(\mu X)^\dagger(\mu X)) \notag \\
          & =\tr(\rho X^\dagger X)
         -|\mu|^2\tr(\rho X^\dagger X)
-        =0.
+        =0,
         \notag
     \end{align}
+    where the first term is
+    \begin{tnmath}
+        \[ \tr(\rho E(X^\dagger X)) = \tn{ (\rho & K & X^\dagger X) \\ & \bar K & } = \tn{ (\rho & X^\dagger X) \\ & } = \tr(\rho X^\dagger X) . \]
+    \end{tnmath}
     Since $\rho>0$ and $G\succeq0$,
     Lemma~\ref{lem:posDef_weighted_trace_faithful} yields
     $G=0$, which is the asserted equality.

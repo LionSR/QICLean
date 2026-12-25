@@ -1,5 +1,12 @@
 \section{Positive and completely positive maps}
 
+\begin{tntensors}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{X}{matrix, yellow}
+    \tndeclare{M}{gate, yellow, wide=2}
+    \tndeclare{E}{block, orange, tall=2, left*2, right*2}
+\end{tntensors}
+
 \begin{definition}[Positive map]\label{def:positive_map}
     \lean{IsPositiveMap}
     \leanok
@@ -28,7 +35,12 @@
     \lean{IsTracePreservingMap}
     \leanok
     A linear map $E : \MN{n} \to \MN{m}$ is \emph{trace-preserving}
-    if $\tr(E(X)) = \tr(X)$ for all $X$.
+    if $\tr(E(X)) = \tr(X)$ for all $X$. With $E$ as a tensor with the
+    entries $E(\ketbra ij)_{ab}$, the pair $a,b$ on the left and $i,j$ on the
+    right, this is
+    \begin{tnmath}
+        \[ \tn{ ( & E & X) \\ & & } = \tn{ ( & X) \\ & } \quad\text{for all } X , \qquad\text{that is,}\qquad \tn{ ( & E \\ & } = \tn{ ( \\ } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{remark}\leanok
@@ -71,6 +83,9 @@
          & = \sum_{i=0}^{r-1} K_i X K_i^\dagger.
         \label{eq:channel_kraus_representation}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ E & X) \\ & } = \tn{ K & X) \\ \bar K & } \]
+    \end{tnmath}
     No trace-preservation normalization is imposed. In the square case
     $n = m = D$, the Kraus representation also gives entrywise positivity on
     every positive block matrix by
@@ -105,6 +120,10 @@ associated completely positive map between matrix $C^*$-algebras.
          & =\sum_i d_i M d_i^\dagger.
         \notag
     \end{align}
+    With the block index as the second line, $d_i=K_i\otimes\Id_k$ and
+    \begin{tnmath}
+        \[ (E(M_{ab}))_{a,b} = \tn{ K : gate, left=@i & | \\ M & \\ K^\dagger : gate, left=@i & | } . \]
+    \end{tnmath}
     Each term on the right is positive because conjugation preserves
     positivity, and a finite sum of positive matrices is positive.
 \end{proof}

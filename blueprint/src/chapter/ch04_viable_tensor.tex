@@ -30,6 +30,9 @@ $E\otimes F$ under the tensor product of the two inclusions.
     of~\cite[lines 433--440]{Arad2016RigorousRG}.
 \end{definition}
 
+\begin{tntensors}
+    \tndeclare{P_{S_1},P_{S_2}}{gate, violet}
+\end{tntensors}
 \begin{theorem}[Tensoring]
     \label{thm:viable_tensoring}
     \lean{Submodule.IsViable.tensorProd}
@@ -46,8 +49,11 @@ $E\otimes F$ under the tensor product of the two inclusions.
 \begin{proof}
     \leanok
     The projections onto $S_1\otimes F\otimes G$ and $E\otimes S_2\otimes G$
-    are $P_{S_1}\otimes1\otimes1$ and $1\otimes P_{S_2}\otimes1$. They
-    commute, and their product $P_{S_1}\otimes P_{S_2}\otimes1$ is the
+    are $P_{S_1}\otimes1\otimes1$ and $1\otimes P_{S_2}\otimes1$. They act on different factors,
+    \begin{tnmath}
+        \[ \tn{ P_{S_1} & | & | \\ | & P_{S_2} & | } = \tn{ | & P_{S_2} & | \\ P_{S_1} & | & | } = \tn{ P_{S_1} & P_{S_2} & | } , \]
+    \end{tnmath}
+    so they commute, and their product $P_{S_1}\otimes P_{S_2}\otimes1$ is the
     projection onto $S_1\otimes S_2\otimes G$, which is therefore the
     intersection of the two subspaces. The closeness of an intersection
     gives the claim.

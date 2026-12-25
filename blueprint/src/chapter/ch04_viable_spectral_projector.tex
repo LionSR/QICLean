@@ -236,6 +236,11 @@ $T=\operatorname{span}\{b_j:h_j\le\eta_0\}$.
     spectral error reduction between the two cutoffs.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{A}{gate, orange, right*1}
+    \tndeclare{B}{gate, orange, left*1}
+    \tndeclare{s,f}{state, green}
+\end{tntensors}
 \begin{lemma}[The image of a finite tensor family]
     \label{lem:tensor_family_image_containment}
     \lean{Submodule.tmul_mem_tensorProd, Submodule.tensorProd_le_iff,
@@ -251,8 +256,10 @@ $T=\operatorname{span}\{b_j:h_j\le\eta_0\}$.
 \begin{proof}\leanok
     A tensor product of subspaces lies in a subspace precisely when all
     its elementary tensors do. For $s\in S$ and $f\in F$,
-    $K(s\otimes f)=\sum_i A_is\otimes B_if$, and every summand belongs
-    to $V\otimes F$.
+    \begin{tnmath}
+        \[ K(s\otimes f) = \tn{ A : right=@i & B : left=@i \\ s & f } = \sum_i A_is\otimes B_if , \]
+    \end{tnmath}
+    and every summand belongs to $V\otimes F$.
 \end{proof}
 
 \begin{lemma}[Normalized reduction by a finite tensor family]

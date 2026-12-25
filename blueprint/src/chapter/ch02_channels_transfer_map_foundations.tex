@@ -1,5 +1,13 @@
 \section{Irreducibility}
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{X}{matrix, yellow}
+    \tndeclare{P,P^\perp,Q}{matrix, violet}
+    \tndeclare{U}{matrix, yellow, taper-left}
+    \tndeclare{U^\dagger}{matrix, yellow, taper-right}
+\end{tntensors}
+
 \begin{definition}[Orthogonal projection]
     \label{def:orthogonal_projection_channel}
     \lean{IsOrthogonalProjection}
@@ -50,14 +58,10 @@
 \begin{proof}\leanok
     Self-adjointness follows from
     $(U^\dagger Q U)^\dagger=U^\dagger Q^\dagger U=U^\dagger Q U$.
-    Idempotence follows from
-    \begin{align}
-        (U^\dagger Q U)^2
-         & =U^\dagger Q(UU^\dagger)QU
-        =U^\dagger Q^2U
-        =U^\dagger Q U.
-        \notag
-    \end{align}
+    Idempotence follows from $UU^\dagger=\Id$ and $Q^2=Q$:
+    \begin{tnmath}
+        \[ \tn{ U^\dagger & Q & U & U^\dagger & Q & U } = \tn{ U^\dagger & Q & Q & U } = \tn{ U^\dagger & Q & U } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Vectorized identity realizes the trace pairing]
@@ -69,6 +73,9 @@
         \operatorname{vec}(\Id)\mathbin{\boldsymbol\cdot}
             \operatorname{vec}(X)&=\tr(X).
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ ( & X) \\ & } = \tn[trace]{ X } \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
@@ -138,6 +145,9 @@ across the chapter boundary.
         &= \sum_{i\in I} A^i X (A^i)^\dagger.
         \label{eq:mps_transfer_map}
     \end{align}
+    \begin{tnmath}
+        \[ \E_A(X) = \tn{ A & X) \\ \bar A & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Injectivity]\label{def:injective}
@@ -157,7 +167,11 @@ across the chapter boundary.
     For a family $A=\{A^i\}_{i\in I}$ of matrices on~$\C^n$ the following are
     equivalent: $A$ is injective; the words of length one span $\MN{n}$; the
     linear map $X\mapsto(\operatorname{tr}(A^iX))_{i\in I}$ from $\MN{n}$ to
-    $\C^I$ is injective.
+    $\C^I$,
+    \begin{tnmath}
+        \[ \tn{ X } \longmapsto \tn[trace]{ A : up=i & X } , \]
+    \end{tnmath}
+    is injective.
 \end{lemma}
 
 \begin{proof}
@@ -182,12 +196,22 @@ across the chapter boundary.
 
 \begin{proof}
     \leanok
-    If $P$ is an invariant projection for $\E_A$, then
-    $(\Id-P)A^iP=0$ for all~$i$. Since the $\{A^i\}$ span $\MN{D}$,
+    If $P$ is an invariant projection for $\E_A$, then, with
+    $P^\perp=\Id-P$,
+    \begin{tnmath}
+        \[ \tn{ P^\perp & A & P } = 0 , \]
+    \end{tnmath}
+    that is, $(\Id-P)A^iP=0$ for all~$i$. Since the $\{A^i\}$ span $\MN{D}$,
     $(\Id-P)MP=0$ for all~$M$, so $P=0$ or $P=\Id$.
 \end{proof}
 
 \section{Transfer maps}
+
+\begin{tntensors}
+    \tndeclare{K,A}{mps, gray}
+    \tndeclare{X}{matrix, yellow}
+    \tndeclare{\rho}{matrix, green}
+\end{tntensors}
 
 \begin{theorem}[Trace adjointness of a Kraus map]
     \label{thm:trace_mul_kraus_map_adjoint}
@@ -199,6 +223,11 @@ across the chapter boundary.
         \tr\!\left(\rho\sum_i K_iXK_i^\dagger\right)
         &=\tr\!\left(\left(\sum_iK_i^\dagger\rho K_i\right)X\right).
     \end{align}
+    Both sides are the contraction
+    \begin{tnmath}
+        \[ \tn{ (\rho & K & X) \\ & \bar K & } , \]
+    \end{tnmath}
+    in which either $\rho$ or $X$ is contracted with the Kraus family first.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -237,14 +266,10 @@ across the chapter boundary.
 
 \begin{proof}\leanok
     \uses{lem:trace_mul_transfer_map_adjoint}
-    Cyclicity of trace gives
-    \begin{align}
-        \tr(\E_A(X))
-        &=\tr\!\left(\left(\sum_i(A^i)^\dagger A^i\right)X\right)
-         =\tr(X),
-        \notag
-    \end{align}
-    since left canonicity makes the sum in parentheses equal to the identity.
+    By cyclicity of the trace and $\sum_i(A^i)^\dagger A^i=\Id$,
+    \begin{tnmath}
+        \[ \tr(\E_A(X)) = \tn{ ( & A & X) \\ & \bar A & } = \tn{ ( & X) \\ & } = \tr(X) . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Transfer map is a channel]\label{thm:transfer_channel}
@@ -259,11 +284,7 @@ across the chapter boundary.
 \begin{proof}\leanok\uses{thm:kraus_map_cp}
     Complete positivity is Theorem~\ref{thm:kraus_map_cp}. Trace preservation
     follows by cyclicity and the normalization hypothesis:
-    \begin{align}
-        \tr(\E_A(X))
-         & =\sum_i\tr(A^iX(A^i)^\dagger)
-        =\tr\!\left(\left(\sum_i(A^i)^\dagger A^i\right)X\right)
-        =\tr(X).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tr(\E_A(X)) = \tn{ ( & A & X) \\ & \bar A & } = \tn{ ( & X) \\ & } = \tr(X) , \qquad\text{as}\qquad \tn{ ( & A \\ & \bar A } = \tn{ ( \\ } . \]
+    \end{tnmath}
 \end{proof}

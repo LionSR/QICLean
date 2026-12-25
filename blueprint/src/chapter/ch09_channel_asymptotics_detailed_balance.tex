@@ -23,6 +23,10 @@
     sides of $\Sigma T^*=T\Sigma$ gives the displayed identity.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{\sqrt\sigma,\overline{\sqrt\sigma}}{matrix, green, left, right}
+    \tndeclare{X}{matrix, yellow}
+\end{tntensors}
 \begin{theorem}[Matrix representation of the square-root sandwich]
     \label{thm:sigma_sandwich_transfer_matrix}
     \lean{transferMatrix_sigmaSandwich_eq_kronecker_and_posDef}
@@ -40,7 +44,11 @@
 \begin{proof}
     \leanok
     Vectorizing conjugation by $\sqrt\sigma$ gives the displayed Kronecker
-    product.  The square root is positive definite, and its entrywise
+    product:
+    \begin{tnmath}
+        \[ \Sigma(X) = \tn{ \sqrt\sigma & X) \\ \overline{\sqrt\sigma} & } \qquad\qquad \widehat\Sigma = \tn{ \sqrt\sigma \\ \overline{\sqrt\sigma} } \]
+    \end{tnmath}
+     The square root is positive definite, and its entrywise
     conjugate is its transpose because it is Hermitian.  Transposition and
     Kronecker products preserve positive definiteness.
 \end{proof}

@@ -5,6 +5,10 @@ Section~\ref{sec:app_wielandt_exact_word_support}. The stabilization and
 spectral linear algebra behind the cumulative estimates are collected in
 Section~\ref{sec:app_wielandt_cumulative_support}.
 
+\begin{tntensors}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{\varphi,\bar\varphi}{end, green}
+\end{tntensors}
 \begin{definition}[Word evaluation for a finite matrix family]
     \label{def:kraus_eval_word}
     \lean{Kraus.evalWord}
@@ -16,7 +20,10 @@ Section~\ref{sec:app_wielandt_cumulative_support}.
         K^w=K^{i_1}\cdots K^{i_n},
         \notag
     \end{align}
-    with the empty word evaluated as the identity matrix.
+    with the empty word evaluated as the identity matrix:
+    \begin{tnmath}
+        \[ K^w = \tn{ K : up=i_1 & K : up=i_2 & \cdots & K : up=i_n } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Fixed-length vector span]\label{def:vector_spread_span}
@@ -26,9 +33,12 @@ Section~\ref{sec:app_wielandt_cumulative_support}.
     The \emph{fixed-length vector span} at length~$n$ is
     \begin{align}
         H_n(K,\varphi)
-         & =\spn_{\C}\{K^w\varphi:|w|=n\}\subseteq\C^D.
-        \notag
+        & =\spn_{\C}\{K^w\varphi:|w|=n\}\subseteq\C^D,
     \end{align}
+    the span of the vectors
+    \begin{tnmath}
+        \[ K^w\varphi = \tn{ K : up=i_1 & K : up=i_2 & \cdots & K : up=i_n & \varphi } . \]
+    \end{tnmath}
     This is $S_n(K)\ket{\varphi}$ in the notation
     of~\cite{Sanz2010Quantum}.
 \end{definition}
@@ -131,9 +141,12 @@ matrices, and let $\E_K$ be its Kraus map.
 
 \begin{proof}\leanok
     \uses{thm:kraus_map_iterate_word_expansion}
-    Expand the Kraus representation of the $q$-fold iterate. Each summand is
-    $K^w\ketbra{\varphi}{\varphi}(K^w)^\dagger
-        =\ketbra{K^w\varphi}{K^w\varphi}$.
+    Draw the $q$-fold iterate, with $q$ matrices in each row:
+    \begin{tnmath}
+        \[ \E_K^q(\ketbra{\varphi}{\varphi}) = \tn{ K & K & \cdots & K & \varphi \\ \bar K & \bar K & \cdots & \bar K & \bar\varphi } = \sum_{|w|=q}\ketbra{K^w\varphi}{K^w\varphi} . \]
+    \end{tnmath}
+    The vertical lines are the letters of $w$; for each $w$ the upper row is
+    $K^w\varphi$ and the lower row its conjugate.
 \end{proof}
 
 \begin{theorem}[Positive rank-one image from vector spreading]
@@ -498,6 +511,10 @@ matrices, and let $\E_K$ be its Kraus map.
     dimension $D$ by step $D-1$.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{\varphi}{end, green}
+\end{tntensors}
 \begin{lemma}[Eigenvector padding for finite families]
     \label{lem:kraus_eigenvector_padding}
     \lean{Kraus.cumulativeVectorSpan_eq_vectorSpreadSpan_of_eigenvector}
@@ -509,10 +526,12 @@ matrices, and let $\E_K$ be its Kraus map.
 \end{lemma}
 
 \begin{proof}\leanok
-    Repeating the letter $i_0$ pads a word of length $m\leq n$ to length $n$.
-    Its action on $\varphi$ gains the nonzero factor $\mu^{n-m}$, so every
-    shorter-word vector belongs to the fixed-length span. The reverse inclusion
-    is immediate.
+    Repeating the letter $i_0$ pads a word of length $m\leq n$ to length $n$:
+    \begin{tnmath}
+        \[ \tn{ K : up=i_1 & \cdots & K : up=i_m & K : up=i_0 & \cdots & K : up=i_0 & \varphi } = \mu^{n-m}\; \tn{ K : up=i_1 & \cdots & K : up=i_m & \varphi } . \]
+    \end{tnmath}
+    The factor $\mu^{n-m}$ is not zero, so every shorter-word vector belongs to
+    the fixed-length span. The reverse inclusion is immediate.
 \end{proof}
 
 \begin{theorem}[Fixed-length spreading from eventual word-span fullness]
@@ -742,6 +761,11 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     Theorem~\ref{thm:wolf_6_9_quantum_wielandt} gives $q\leq d^2$.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{K,K^\dagger}{mps, gray}
+    \tndeclare{\rho_0,\rho_1}{matrix, green}
+\end{tntensors}
+
 \begin{definition}[One zero-error bit in a single use]
     \label{def:one_shot_zero_error_bit}
     \lean{HasOneShotZeroErrorBit}
@@ -749,7 +773,11 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     A linear map $E$ on $\MN{D}$ transmits one bit with zero error in a
     single use if there are density matrices $\rho_0,\rho_1$ with
     $\tr(E(\rho_0)E(\rho_1))=0$. This is $C_0(E)\geq1$ for the one-shot
-    zero-error classical capacity, and its negation is $C_0(E)=0$.
+    zero-error classical capacity, and its negation is $C_0(E)=0$. For
+    $E(X)=\sum_iK_iXK_i^\dagger$ the overlap is
+    \begin{tnmath}
+        \[ \tr(E(\rho_0)E(\rho_1)) = \tn[trace]{ K : up=@i & \rho_0 & K^\dagger : up=@i & K : up=@j & \rho_1 & K^\dagger : up=@j } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[The zero-error dichotomy]
@@ -984,6 +1012,15 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     improvement to every $n\ge q(E)$, excluding orthogonal outputs.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{E}{gate, orange}
+    \tndeclare{X}{gate, yellow, wide=4}
+    \tndeclare{N_0,N_1,N_{k-1}}{gate, violet}
+    \tndeclare{\bar\varphi}{state, green, wide=4, down}
+    \tndeclare{\psi}{state, green, wide=4}
+    \tndeclare{A,A^\dagger}{mps, gray}
+    \tndeclare{\rho_0,\rho_1}{matrix, green}
+\end{tntensors}
 \begin{definition}[Tensor powers and regularized zero-error capacity]
     \label{def:regularized_zero_error_capacity}
     \lean{tensorPowMatrix, tensorPowMatrix_apply, tensorPowLinearMap,
@@ -996,6 +1033,10 @@ rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
     units by $(A_0\otimes\cdots\otimes A_{k-1})\mapsto E(A_0)\otimes\cdots\otimes E(A_{k-1})$,
     and for a finite Kraus family $K$ let $K^{\otimes k}$ denote the family of
     $k$-fold tensor products $K_{\alpha_0}\otimes\cdots\otimes K_{\alpha_{k-1}}$.
+    In the picture each line stands for the matrices $\MN{D}$ of one factor:
+    \begin{tnmath}
+        \[ E^{\otimes k}(X) = \tn{ E & E & \cdots & E \\ X : state & & & } \]
+    \end{tnmath}
     A map $E$ transmits a \emph{$k$-shot zero-error bit} if there are density
     matrices $\rho_0,\rho_1$ on $(\C^D)^{\otimes k}$ with
     $\tr(E^{\otimes k}(\rho_0)E^{\otimes k}(\rho_1))=0$, and has \emph{nonzero
@@ -1206,11 +1247,9 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
         \item The map $\E_K$ transmits a $k$-shot zero-error bit if and only if
               there exist nonzero vectors $\varphi,\psi\in(\C^D)^{\otimes k}$
               such that
-              \begin{align}
-                  \bra{\varphi}(N_0\otimes\cdots\otimes N_{k-1})\ket{\psi}
-                   & = 0
-                  \notag
-              \end{align}
+              \begin{tnmath}
+                  \[ \bra{\varphi}(N_0\otimes\cdots\otimes N_{k-1})\ket{\psi} = \tn{ \bar\varphi & & & \\ N_0 & N_1 & \cdots & N_{k-1} \\ \psi & & & } = 0 \]
+              \end{tnmath}
               for every $k$-tuple $(N_0,\dots,N_{k-1})$ of matrices in $S(K)$
               (cf.~\cite[Lemma~1]{Duan2009SuperActivation}
               and~\cite{Cubitt2009Superactivation}).
@@ -1225,12 +1264,10 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     $\E_K^{\otimes k}=\E_{K^{\otimes k}}$ by
     Theorem~\ref{thm:tensor_power_kraus_and_one_shot} and cycling each outer
     Kraus factor inside the trace gives
-    \begin{align}
-        \tr\bigl(A_f\rho_0 A_f^\dagger A_g\rho_1 A_g^\dagger\bigr)
-         & = \tr\bigl(\rho_0 (A_f^\dagger A_g)\rho_1(A_f^\dagger A_g)^\dagger\bigr),
-        \notag
-    \end{align}
-    and $A_f^\dagger A_g=M^{\otimes k}_{(f,g)}$ yields the trace identity.
+    \begin{tnmath}
+        \[ \tn[trace]{ A : up=@f & \rho_0 & A^\dagger : up=@f & A : up=@g & \rho_1 & A^\dagger : up=@g } = \tn[trace]{ \rho_0 & A^\dagger : up=@f & A : up=@g & \rho_1 & A^\dagger : up=@g & A : up=@f } , \]
+    \end{tnmath}
+    where $A=K^{\otimes k}$, and $A_f^\dagger A_g=M^{\otimes k}_{(f,g)}$ yields the trace identity.
     Decomposing any positive-semidefinite density matrices
     $\rho_0=\sum_a\ketbra{u_a}{u_a}$ and $\rho_1=\sum_b\ketbra{v_b}{v_b}$
     turns the overlap into the nonnegative sum
@@ -1428,6 +1465,13 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     commute and~(2) applies.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{X,Y^\dagger}{gate, yellow}
+    \tndeclare{A}{gate, violet}
+    \tndeclare{B}{gate, blue}
+    \tndeclare{\bar\varphi}{state, green, wide=2, down}
+    \tndeclare{\psi}{state, green, wide=2}
+\end{tntensors}
 \begin{lemma}[Two-shot reshaping and exact rank-sum identity]
     \label{lem:confusability_span_two_shot_rank_sum}
     \lean{Kraus.twoShot_trace_eq, Kraus.finrank_map_add_finrank_inf_range_eq}
@@ -1438,11 +1482,9 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
         \item For all vectors $\varphi,\psi\in(\C^D)^{\otimes 2}$ with reshaped
               matrices $Y_{a,b}=\varphi(a,b)$ and $X_{c,d}=\psi(c,d)$ in
               $\MN{D}$ and all $A,B\in\MN{D}$,
-              \begin{align}
-                  \tr(Y^\dagger A X B^T)
-                   & = \bra{\varphi}(A\otimes B)\ket{\psi}.
-                  \notag
-              \end{align}
+              \begin{tnmath}
+                  \[ \bra{\varphi}(A\otimes B)\ket{\psi} = \tn{ \bar\varphi & \\ A & B \\ \psi & } = \tn{ \cap & \\ Y^\dagger & | \\ A & B \\ X & | \\ \cup & } = \tr(Y^\dagger A X B^T) . \]
+              \end{tnmath}
         \item For every subspace $S\subseteq\MN{D}$ with trace-orthogonal
               complement $W=S^\perp$ and all $X,Y\in\MN{D}$, the two-sided
               multiplication maps $\Phi(A)=Y^\dagger A X$ and
@@ -1457,9 +1499,10 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
 
 \begin{proof}\leanok
     \uses{thm:rect_two_sided_rank_sum_and_bound}
-    For~(1), expanding the matrix product trace and the two-copy inner product
-    in the computational basis pairs each term
-    $\overline{\varphi(a,b)}A_{a,c}\psi(c,d)B_{b,d}$ identically on both sides.
+    For~(1), a vector is its reshaped matrix with the second leg bent. The loop,
+    read downwards from $Y^\dagger$, meets $B$ from below, which gives $B^T$. All
+    three expressions are the sum of
+    $\overline{\varphi(a,b)}A_{a,c}\psi(c,d)B_{b,d}$ over $a,b,c,d$.
     For~(2), specializing the rectangular two-sided rank-nullity identity of
     Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound} to $m=n=D$ yields
     $\dim_{\C}\Phi(S)+\dim_{\C}(W\cap\ran\Psi)=\rank(X)\rank(Y)$ directly,
@@ -1699,6 +1742,11 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     since $\dim_{\C} W_1,\dim_{\C} W_2\le\dim_{\C} W\le 23$, a contradiction.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{X,Y^\dagger}{matrix, yellow}
+    \tndeclare{A}{matrix, violet}
+    \tndeclare{C}{matrix, blue}
+\end{tntensors}
 \begin{theorem}[Rectangular two-sided multiplication and rank-nullity]
     \label{thm:rect_two_sided_rank_sum_and_bound}
     \lean{Kraus.rectTwoSidedMul,
@@ -1725,8 +1773,12 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
 \begin{proof}\leanok
     The square-matrix coincidence $(C\mapsto AC)\circ(C\mapsto CB)=R_{A,B}$
     follows directly from matrix associativity. For the rank-nullity identity,
-    cycling factors inside the trace gives $\tr(\Psi(C)A)=\tr(C\Phi(A))$ for
-    all $A\in\MN{m}$ and $C\in\MN{n}$. By nondegeneracy and reflexivity of the
+    let $A\in\MN{m}$ and $C\in\MN{n}$. The loop
+    \begin{tnmath}
+        \[ \tn[trace]{ X & C & Y^\dagger & A } \]
+    \end{tnmath}
+    is $\tr(\Psi(C)A)$ when cut before $X$, and $\tr(C\Phi(A))$ when cut before
+    $C$. By nondegeneracy and reflexivity of the
     trace pairing on $\MN{m}$ and $\MN{n}$, $(\ran\Psi)^\perp=\ker\Phi$, hence
     $(\ker\Phi)^\perp=\ran\Psi$ and $W\cap\ran\Psi=(S+\ker\Phi)^\perp$.
     Vectorizing matrix spaces identifies $R_{A,B}$ with the Kronecker matrix
@@ -1738,6 +1790,11 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     identity.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{X,Y^\dagger}{gate, yellow}
+    \tndeclare{A}{gate, violet}
+    \tndeclare{B}{gate, blue}
+\end{tntensors}
 \begin{theorem}[Inductive multi-shot witness rank and codimension lower bounds]
     \label{thm:confusability_span_inductive_multishot_bounds}
     \lean{Kraus.exists_reshaped_succShot_rank_bounds}
@@ -1784,12 +1841,9 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     $A\in S$ and every tuple $(M_0,\dots,M_{k-1})\in S^k$, writing
     $B_{t,s}=(M_0\otimes\cdots\otimes M_{k-1})_{e^{-1}(t),e^{-1}(s)}$,
     expanding the matrix product trace gives
-    \begin{align}
-        \tr(Y^\dagger A X B^T)
-         & = \bra{\varphi}\bigl(A\otimes M_0\otimes\cdots\otimes M_{k-1}\bigr)\ket{\psi}
-        = 0.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tr(Y^\dagger A X B^T) = \tn{ \cap & \\ Y^\dagger & | \\ A & B \\ X & | \\ \cup & } = \bra{\varphi}\bigl(A\otimes M_0\otimes\cdots\otimes M_{k-1}\bigr)\ket{\psi} = 0 . \]
+    \end{tnmath}
 
     Set $W=S^\perp$, $\Phi(A)=Y^\dagger A X\in\MN{D^k}$,
     $\Psi(C)=X C Y^\dagger\in\MN{D}$, $W_1=\Phi(S)\subseteq\ran\Phi$, and

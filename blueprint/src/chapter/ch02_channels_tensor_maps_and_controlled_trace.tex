@@ -1,5 +1,12 @@
 \section{Tensor-factor maps and controlled partial traces}
 
+\begin{tntensors}
+    \tndeclare{A,K}{gate, gray}
+    \tndeclare{B}{gate, blue}
+    \tndeclare{X}{gate, yellow, wide=2}
+    \tndeclare{\rho}{gate, green, wide=2}
+\end{tntensors}
+
 \begin{definition}[Reindexing a complex matrix algebra]
     \label{def:matrix_reindex_star_equiv}
     \lean{Matrix.reindexStarAlgEquiv, Matrix.reindexStarAlgEquiv_apply,
@@ -20,7 +27,11 @@
     Let $X$ be a complex matrix indexed by $A\times B$, and let
     $e:A\simeq A'$ and $f:B\simeq B'$ be bijections. Define matrices on the
     first factor by $S_{ij}(X)_{ab}=X_{(a,i),(b,j)}$, and matrices on the
-    second factor by $T_{ab}(X)_{ij}=X_{(a,i),(b,j)}$. Then
+    second factor by $T_{ab}(X)_{ij}=X_{(a,i),(b,j)}$,
+    \begin{tnmath}
+        \[ S_{ij}(X)_{ab} = T_{ab}(X)_{ij} = \tn{ X : up={a,i}, down={b,j} } . \]
+    \end{tnmath}
+    Then
     \begin{align}
         S_{ij}(R_{e\times f}(X))
          & =R_e(S_{f^{-1}(i),f^{-1}(j)}(X)), \notag \\
@@ -47,7 +58,12 @@
         (\Sigma_{AB}(\rho_{AB}))\bigr),
         \notag
     \end{align}
-    where $\Sigma$ denotes the canonical exchange of the two tensor factors.
+    where $\Sigma$ denotes the canonical exchange of the two tensor factors. For
+    $\Psi_B(Y)=\sum_jB_jYB_j^\dagger$ this is
+    \begin{tnmath}
+        \[ (\id_A\otimes\Psi_B)(\rho_{AB}) = \tn{ \times & \\ B : left=@j & | \\ \times & \\ \rho & \\ \times & \\ B^\dagger : left=@j & | \\ \times & }
+            = \tn{ | & B : right=@j \\ \rho & \\ | & B^\dagger : right=@j } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Independent maps on both tensor factors]
@@ -62,6 +78,11 @@
         ((\Phi_A\otimes\id_B)(\rho)).
         \notag
     \end{align}
+    For $\Phi_A(X)=\sum_iA_iXA_i^\dagger$ and $\Psi_B(Y)=\sum_jB_jYB_j^\dagger$,
+    \begin{tnmath}
+        \[ (\Phi_A\otimes\Psi_B)(\rho) = \tn{ | & B : right=@j \\ A : left=@i & | \\ \rho & \\ A^\dagger : left=@i & | \\ | & B^\dagger : right=@j }
+            = \tn{ A : left=@i & B : right=@j \\ \rho & \\ A^\dagger : left=@i & B^\dagger : right=@j } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Positivity under a map on the first tensor factor]
@@ -75,7 +96,11 @@
 
 \begin{proof}\leanok
     If $(A_i)_i$ is a Kraus family for $\Phi_A$, then $(A_i\otimes\Id_B)_i$
-    is one for $\Phi_A\otimes\id_B$. Each summand is positive semidefinite.
+    is one for $\Phi_A\otimes\id_B$,
+    \begin{tnmath}
+        \[ (\Phi_A\otimes\id_B)(\rho) = \tn{ A : left=@i & | \\ \rho & \\ A^\dagger : left=@i & | } . \]
+    \end{tnmath}
+    Each summand is positive semidefinite.
 \end{proof}
 
 \begin{lemma}[Positivity under a map on the second tensor factor]

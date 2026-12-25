@@ -24,6 +24,10 @@
     finite $I$ gives the source's finite tuples.
 \end{definition}
 
+\begin{tntensors}
+    \tndeclare{X}{gate, yellow, wide=2}
+    \tndeclare{W,W^\dagger}{gate, blue}
+\end{tntensors}
 \begin{lemma}[Finite complementary Weyl average]
     \label{lem:convex_functional_weyl_average}
     \lean{Matrix.ConvexMatrixFunctional.weyl_average_eq_partialTraceRight}
@@ -37,6 +41,9 @@
             &=(\tr_C X)\otimes\frac{\Id_C}{m}.
         \label{eq:convex_functional_twirl}
     \end{align}
+    \begin{tnmath}
+        \[ \frac1{m^2}\sum_{a,b}\; \tn{ | & W_{ab} \\ X & \\ | & W_{ab}^\dagger } = \frac1m\; \tn{ | & \cap & & | \\ X & & | & | \\ | & \cup & & | } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -67,6 +74,11 @@
     with the value at the marginal tuple.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{U,U^\dagger}{gate, blue, wide=2}
+    \tndeclare{X}{gate, yellow}
+    \tndeclare{\tau}{gate, green}
+\end{tntensors}
 \begin{theorem}[Rectangular unitary dilation with specified factor order]
     \label{thm:convex_functional_rectangular_dilation}
     \lean{Matrix.exists_rectangular_unitary_dilation}
@@ -83,6 +95,11 @@
     Here $S:\C^d\otimes C\to C\otimes\C^d$ swaps factors and
     $R:(\C^{d'}\otimes\C^r)\otimes\C^d
        \to\C^{d'}\otimes(\C^r\otimes\C^d)$ reassociates them.
+    The lower legs of $U$ are $C$ and $\C^d$, and its upper legs are $\C^{d'}$
+    and $\C^r\otimes\C^d$:
+    \begin{tnmath}
+        \[ T(X) = \tn{ | & \cap & \\ U & & | \\ \tau & X & | \\ U^\dagger & & | \\ | & \cup & } \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}
     \leanok

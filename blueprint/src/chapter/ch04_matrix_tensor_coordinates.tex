@@ -61,6 +61,9 @@ in~\cite[Proposition 5.7, lines 1311--1333]{Arad2016RigorousRG}.
     to obtain the equality through $T=\Phi^{-1}\circ U$.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{A,B}{gate, orange}
+\end{tntensors}
 \begin{theorem}[Exchanging factors in an intertwining decomposition]
     \label{thm:tensor_intertwining_exchange}
     \lean{TensorProduct.intertwining_sum_mapL_commIsometry}
@@ -81,8 +84,10 @@ in~\cite[Proposition 5.7, lines 1311--1333]{Arad2016RigorousRG}.
 
 \begin{proof}\leanok
     The tensor-factor exchange satisfies
-    $S(A_i\otimes B_i)=(B_i\otimes A_i)S$ for every $i$.
-    Sum this identity and apply the supplied intertwining relation.
+    \begin{tnmath}
+        \[ S(A_i\otimes B_i) = \tn{ \times & \\ A_i & B_i } = \tn{ B_i & A_i \\ \times & } = (B_i\otimes A_i)S \]
+    \end{tnmath}
+    for every $i$. Sum this identity and apply the supplied intertwining relation.
     Evaluation at $(T')^{-1}y$ gives the conjugated identity.
 \end{proof}
 

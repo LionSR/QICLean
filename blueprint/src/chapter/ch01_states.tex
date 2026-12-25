@@ -3,6 +3,12 @@
 Every pure state of a bipartite system can be brought into a normal form
 that exhibits its entanglement directly.
 
+\begin{tntensors}
+    \tndeclare{\psi}{state, green, wide=2}
+    \tndeclare{e,f}{gate, violet, down=none}
+    \tndeclare{\sqrt\lambda}{matrix, gray}
+\end{tntensors}
+
 \begin{definition}[Schmidt decomposition]\label{def:schmidt_decomposition}
     \lean{Matrix.IsSchmidtDecomposition}
     \leanok
@@ -15,6 +21,11 @@ that exhibits its entanglement directly.
         \qquad
         \sum_j \lambda_j = \|\psi\|^2.
     \]
+    With $e$ and $f$ the matrices whose columns are the $e_j$ and the $f_j$, the
+    sum over $j$ is the line between them:
+    \begin{tnmath}
+        \[ \tn{ \psi } = \tn{ e : right & \sqrt\lambda & f : left } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Schmidt decomposition, $d_A\le d_B$ case]
@@ -75,11 +86,22 @@ A purification of a density operator lets an observer on the purifying
 system remotely prepare, or ``steer,'' any ensemble consistent with the
 reduced state.
 
+\begin{tntensors}
+    \tndeclare{\psi}{state, green, wide=2}
+    \tndeclare{\bar\psi}{state, green, wide=2, down}
+    \tndeclare{C,\bar C}{matrix, gray, left, right}
+    \tndeclare{E_i}{gate, orange}
+    \tndeclare{\rho}{gate, green}
+\end{tntensors}
+
 \begin{definition}[Purification]\label{def:purification}
     \lean{Matrix.IsPurification}
     \leanok
     A vector $\psi\in\C^{d_A}\otimes\C^{d_B}$ purifies a density operator
-    $\rho\in\MN{d_A}$ if $\tr_B[\ketbra{\psi}{\psi}]=\rho$.
+    $\rho\in\MN{d_A}$ if $\tr_B[\ketbra{\psi}{\psi}]=\rho$,
+    \begin{tnmath}
+        \[ \tn{ | & \cap & \\ \psi & & | \\ \bar\psi & & | \\ | & \cup & } = \tn{ \rho } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Convex decomposition]\label{def:convex_decomposition}
@@ -107,7 +129,13 @@ reduced state.
     applies $T$ to each rank-one block $\ketbra{a}{b}\mapsto C_{i,a}\,
     \overline{C_{j,b}}$ of the coefficient matrix and takes its trace; the
     trace-pairing identity $\tr[T(M)]=\tr[M\,T^*(\Id)]$ turns this into the
-    displayed bilinear form in the rows of $C$. Wolf derives this identity
+    displayed bilinear form in the rows of $C$, since bending the line of the
+    second factor turns $\psi$ into $C$ and the operator $E=T^*(\Id)$ into its
+    transpose:
+    \begin{tnmath}
+        \[ \tn{ | & \cap & \\ | & E : gate, orange & | \\ \psi & & | \\ \bar\psi & & | \\ | & \cup & } = \tn{ C & E^{\mathsf T}) : matrix, orange, wide=1 \\ \bar C & } . \]
+    \end{tnmath}
+    Wolf derives this identity
     for the canonical purification $\psi=(\sqrt\rho\otimes\Id)\ket\Omega$;
     the argument here uses only the coefficient matrix of $\psi$ and
     linearity, so it holds for an arbitrary purification.
@@ -145,7 +173,11 @@ reduced state.
     while making $\sum_i E_i=\Id$. Taking $T_i$ to be the Lüders instrument
     $\sigma\mapsto\sqrt{E_i}\,\sigma\,\sqrt{E_i}$ gives
     $T_i^*(\Id)=E_i$, so $\{T_i\}$ is an instrument, and
-    Theorem~\ref{thm:transpose_trick} recovers the displayed identity.
+    Theorem~\ref{thm:transpose_trick} recovers the displayed identity:
+    \begin{tnmath}
+        \[ \tr_B\bigl[(\id\otimes T_i)(\ketbra{\psi}{\psi})\bigr] = \tn{ | & \cap & \\ | & \sqrt{E_i} : gate, orange & | \\ \psi & & | \\ \bar\psi & & | \\ | & \sqrt{E_i} : gate, orange & | \\ | & \cup & }
+            = \tn{ | & \cap & \\ | & E_i & | \\ \psi & & | \\ \bar\psi & & | \\ | & \cup & } = \tn{ C & E_i^{\mathsf T}) : matrix, orange, wide=1 \\ \bar C & } = \lambda_i\rho_i . \]
+    \end{tnmath}
 
     This route proves the proposition directly for an arbitrary purification
     and an arbitrary convex decomposition, in place of Wolf's route through

@@ -128,6 +128,10 @@ span used throughout Chapter~\ref{ch:wielandt}.
 \label{sec:app_wielandt_blocking_support}
 \label{sec:rectangular_span}
 
+\begin{tntensors}
+    \tndeclare{K,K^{[L]}}{mps, gray}
+    \tndeclare{X}{matrix, yellow}
+\end{tntensors}
 \begin{definition}[Blocked family]
     \label{def:kraus_block}
     \lean{Kraus.block}
@@ -136,7 +140,10 @@ span used throughout Chapter~\ref{ch:wielandt}.
     Let $K=\{K_i\}_{i\in I}$ be a family of matrices on~$\C^n$ and $L\geq0$.
     The \emph{blocked family} $K^{[L]}$ is indexed by the words
     $w=(w_0,\ldots,w_{L-1})\in I^L$ of length~$L$, with
-    $K^{[L]}_w=K_{w_0}\cdots K_{w_{L-1}}$.
+    $K^{[L]}_w=K_{w_0}\cdots K_{w_{L-1}}$:
+    \begin{tnmath}
+        \[ \tn{ K^{[L]} : up[heavy]=w } = \tn{ K : up=w_0 & K : up=w_1 & \cdots & K : up=w_{L-1} } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Words of blocks]
@@ -190,9 +197,10 @@ span used throughout Chapter~\ref{ch:wielandt}.
 \end{theorem}
 
 \begin{proof}\leanok
-    Induction on~$L$: splitting a word of length $L+1$ into its first letter
-    and the rest writes $\E_{K^{[L+1]}}(X)$ as
-    $\sum_i K_i\,\E_{K^{[L]}}(X)\,K_i^\dagger$.
+    A sum over words of length $L$ is a sum over each of their letters:
+    \begin{tnmath}
+        \[ \E_{K^{[L]}}(X) = \sum_{|w|=L}K_wXK_w^\dagger = \tn{ K & K & \cdots & K & X) \\ \bar K & \bar K & \cdots & \bar K & } = (\E_K)^L(X) . \]
+    \end{tnmath}
 \end{proof}
 
 \section{Complementary-gap consequences}

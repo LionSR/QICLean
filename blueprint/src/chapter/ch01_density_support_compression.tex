@@ -64,7 +64,16 @@ is needed for the support restriction.
     \uses{lem:matrix_positive_diagonal_support_frame,lem:matrix_density_support_annihilation}
     Take the positive eigenvalues, with multiplicity, for the
     diagonal of $D$. Their eigenvectors are the columns of $U$.
+    \begin{tntensors}
+        \tndeclare{\rho,D}{matrix, green}
+        \tndeclare{B}{matrix, yellow}
+        \tndeclare{U}{matrix, violet, taper-left}
+        \tndeclare{U^*}{matrix, violet, taper-right}
+    \end{tntensors}
     Cyclically move $U$ across the trace to get the required identity,
+    \begin{tnmath}
+        \[ \operatorname{tr}(\rho B) = \tn[trace]{ \rho & B } = \tn[trace]{ U & D & U^* & B } = \tn[trace]{ D & U^* & B & U } = \operatorname{tr}(D(U^*BU)) , \]
+    \end{tnmath}
     and specialize to the identity matrix for trace one. Trace one
     rules out an empty coordinate space. The left-action equivalence
     follows because $U$ spans the support.

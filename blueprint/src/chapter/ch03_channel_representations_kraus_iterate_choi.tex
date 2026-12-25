@@ -1,6 +1,14 @@
 \section{Choi positivity and exact Kraus-word spans}
 \label{sec:kraus_iterate_choi}
 
+\begin{tntensors}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{X}{matrix, yellow}
+    \tndeclare{B}{matrix, violet}
+    \tndeclare{L}{matrix, violet}
+    \tndeclare{R,\rho}{matrix, green}
+\end{tntensors}
+
 Let $D\geq1$, let $(K_i)_{i\in I}$ be a finite family in $\MN{D}$, and define
 \begin{align}
     E(X)&=\sum_{i\in I}K_iXK_i^\dagger.
@@ -13,7 +21,11 @@ For a word $\sigma=(\sigma_0,\ldots,\sigma_{m-1})\in I^m$, write
     \mathcal S_m&=\operatorname{span}\{K_\sigma:\sigma\in I^m\}.
     \notag
 \end{align}
-The empty product is the identity matrix.
+The empty product is the identity matrix. In pictures,
+\begin{tnmath}
+    \[ K_\sigma = \tn{ K : up=\sigma_0 & K : up=\sigma_1 & \cdots & K : up=\sigma_{m-1} } \qquad\quad
+        E^m(X) = \tn{ K & K & \cdots & K & X) \\ \bar K & \bar K & \cdots & \bar K & } . \]
+\end{tnmath}
 
 \begin{definition}[Eventually full vector spread]
     \label{def:kraus_eventually_full_vector_spread}
@@ -23,9 +35,13 @@ The empty product is the identity matrix.
     For $\psi\in\C^D$ and $m\in\mathbb N$, define
     \begin{align}
         H_m(K,\psi)
-        &=\operatorname{span}\{K_\sigma\psi:\sigma\in I^m\}.
+        &=\operatorname{span}\{K_\sigma\psi:\sigma\in I^m\},
         \notag
     \end{align}
+    the span of the vectors
+    \begin{tnmath}
+        \[ \tn{ K : up=\sigma_0 & K : up=\sigma_1 & \cdots & K : up=\sigma_{m-1} & |\psi\rangle } . \]
+    \end{tnmath}
     The Kraus family has eventually full vector spread if, for every
     sufficiently large $m$ and every nonzero $\psi\in\C^D$,
     $H_m(K,\psi)=\C^D$. This is
@@ -99,9 +115,13 @@ The empty product is the identity matrix.
         &=\sum_{\sigma\in I^m}\ketbra{v_\sigma}{v_\sigma},
         &
         (v_\sigma)_{(a,b)}
-        &=D^{-1/2}(K_\sigma)_{ab}.
+        &=D^{-1/2}(K_\sigma)_{ab},
         \notag
     \end{align}
+    that is, the $((a,b),(a',b'))$ entry of $\tau_{E^m}$ is
+    \begin{tnmath}
+        \[ \frac1D\; \tn{ K : left=a & K & \cdots & K : right=b \\ \bar K : left=a' & \bar K & \cdots & \bar K : right=b' } . \]
+    \end{tnmath}
     The matrix indices retain their row--column order. Since $D^{-1/2}\neq0$,
     the vectors $v_\sigma$ span $\C^{D\times D}$ exactly when the matrices
     $K_\sigma$ span $\MN{D}$. The finite-frame criterion now gives
@@ -128,7 +148,11 @@ The empty product is the identity matrix.
     $((i,j),(k,l))$ is $D^{-1}T(E_{jl})_{ik}$.
     Since $\tr(LE_{jl})=L_{lj}$, this entry is $D^{-1}R_{ik}L_{lj}$,
     which proves~(\ref{eq:choi_trace_factors}). Transposition and tensor
-    products preserve positive definiteness, and $D^{-1}>0$.
+    products preserve positive definiteness, and $D^{-1}>0$. In pictures, with
+    the entry $((i,j),(k,l))$ on the right,
+    \begin{tnmath}
+        \[ T(X) = \tn{ R) & (L & X) \\ & & } \qquad\qquad \tau_T = \frac1D\; \tn{ R) : left={i,k} & (L : right={j,l} \\ & } = \frac1D\; \tn{ R : gate, up=i, down=k & L^{\mathsf T} : gate, up=j, down=l } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Positive-definite trace factors imply injectivity]
@@ -207,9 +231,13 @@ The empty product is the identity matrix.
     \begin{align}
         \sum_{\sigma\in I^m}
         \left|\operatorname{tr}(B^\dagger K_\sigma)\right|^2
-        &=\operatorname{Re}Q_{E^m}(B).
+        &=\operatorname{Re}Q_{E^m}(B),
         \notag
     \end{align}
+    where the left-hand side is
+    \begin{tnmath}
+        \[ \tn[trace]{ B^\dagger & K & K & \cdots & K \\ \bar B^\dagger & \bar K & \bar K & \cdots & \bar K } . \]
+    \end{tnmath}
     The trivial peripheral spectrum implies $\lVert N^m\rVert\to0$, while
     $E^m=P_\rho+N^m$. Compactness of the unit sphere gives a constant
     $\delta>0$ such that

@@ -8,6 +8,13 @@ its right, and let $W:\mathbb C^B\to\mathcal R$ be an isometry. In the source,
 $W=U_v$ maps $\lvert j\rangle$ to the $j$-th right Schmidt vector of a vector
 $v$ of Schmidt rank $B$.
 
+\begin{tntensors}
+    \tndeclare{x}{state, green, wide=3}
+    \tndeclare{\bar x}{state, green, down, wide=3}
+    \tndeclare{\sigma}{gate, green, wide=3}
+    \tndeclare{K}{gate, orange, wide=2}
+    \tndeclare{W,W^\dagger}{gate, violet}
+\end{tntensors}
 \begin{definition}[Left state and boundary contraction]
     \label{def:boundary_contraction}
     \lean{Matrix.partialTraceFirst, Matrix.conjTranspose_mulVec_gluing}
@@ -18,6 +25,10 @@ $v$ of Schmidt rank $B$.
     $v=(1\otimes W)x$, then $x=(1\otimes W)^\dagger v$ is the left state of
     $v$, and $\operatorname{tr}_{\mathcal A}\lvert x\rangle\langle x\rvert$ is
     its boundary contraction.
+    \begin{tnmath}
+        \[ v = \tn[up={\mathcal A,\mathcal S,\mathcal R}]{ | & | & W \\ x & & } \qquad\qquad
+            \operatorname{tr}_{\mathcal A}\lvert x\rangle\langle x\rvert = \tn{ \cap & & | & | \\ | & x & & \\ | & \bar x & & \\ \cup & & | & | } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Gluing]
@@ -59,14 +70,23 @@ $v$ of Schmidt rank $B$.
 
 \begin{proof}
     \leanok
-    The first part holds because $W^\dagger W=1$. For any matrix $X$,
+    The first part holds because $W^\dagger W=1$:
+    \begin{tnmath}
+        \[ \operatorname{tr}_{\mathcal R}\sigma' = \tn{ | & | & \cap & \\ | & | & W & | \\ \sigma & & & | \\ | & | & W^\dagger & | \\ | & | & \cup & }
+            = \tn{ | & | & \cap & \\ \sigma & & & | \\ | & | & \cup & } = \operatorname{tr}_{\mathbb C^B}\sigma . \]
+    \end{tnmath}
+    For any matrix $X$,
     $\operatorname{tr}_{\mathcal A}((1\otimes W)X(1\otimes W)^\dagger)
         =(1\otimes W)(\operatorname{tr}_{\mathcal A}X)(1\otimes W)^\dagger$, and
     $\lvert v\rangle\langle v\rvert
         =(1\otimes W)\lvert x\rangle\langle x\rvert(1\otimes W)^\dagger$; the
     second part follows since conjugation by an isometry preserves the trace
     norm. For the third, $(1\otimes W)^\dagger(H_L\otimes1)(1\otimes W)
-        =H_L\otimes1$, and
+        =H_L\otimes1$. In
+    \begin{tnmath}
+        \[ \operatorname{tr}\bigl(\sigma'(1\otimes K)\bigr) = \tn[trace=y]{ | & | & W \\ \sigma & & \\ | & | & W^\dagger \\ | & K & } \]
+    \end{tnmath}
+    the loop on the left is the partial trace over $\mathcal A$, so
     $\operatorname{tr}(\sigma'(1\otimes K))
         -\langle v,(1\otimes K)v\rangle
         =\operatorname{tr}\bigl((\operatorname{tr}_{\mathcal A}\sigma'

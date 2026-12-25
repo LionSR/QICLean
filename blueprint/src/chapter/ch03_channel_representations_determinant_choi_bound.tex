@@ -6,6 +6,10 @@
 %% Source: \cite[Section~6.1, Eq.~(6.27)]{Wolf2012Quantum};
 %% Notes/WolfNoteTexSource/ch06_spectral_properties.tex, lines 520--545.
 
+\begin{tntensors}
+    \tndeclare{T}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{\tau}{gate, green, wide=2}
+\end{tntensors}
 \begin{definition}[Purity of the Choi--Jamio\l{}kowski operator]
     \label{def:choi_purity}
     \lean{choiPurity, choiPurity_nonneg, choiPurity_eq_sum}\leanok
@@ -38,7 +42,11 @@
     Equivalently $\widehat{T}=D\,\tau^{\Gamma}$, where the involution
     $\tau\mapsto\tau^{\Gamma}$ is defined by
     $\bra{m,n}\tau^{\Gamma}\ket{k,\ell}=\bra{m,k}\tau\ket{n,\ell}$.
-    This is \cite[Eq.~(2.22)]{Wolf2012Quantum}.
+    This is \cite[Eq.~(2.22)]{Wolf2012Quantum}. The two matrices are one
+    tensor, read from right to left and from below to above:
+    \begin{tnmath}
+        \[ \tn{ T : left={i_1,i_2}, right={j_1,j_2} \\ } = D\; \tn{ \tau : up={i_1,j_1}, down={i_2,j_2} } . \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

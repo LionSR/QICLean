@@ -22,6 +22,14 @@ is used in \cite[Theorem~3.57]{Watrous2018TheoryQuantumInformation}.
     entry is nonnegative. It also preserves the trace, which is the sum
     of those entries. Cycle the unitary to the other end of the trace
     to obtain $\operatorname{tr}(\operatorname{diag}(\lambda_i)U^\dagger\rho U)$,
+    \begin{tntensors}
+        \tndeclare{\rho}{matrix, green}
+        \tndeclare{\lambda}{matrix, gray}
+        \tndeclare{U,U^\dagger}{matrix, violet}
+    \end{tntensors}
+    \begin{tnmath}
+        \[ \operatorname{tr}(A\rho) = \tn[trace]{ U & \lambda & U^\dagger & \rho } = \tn[trace]{ \lambda & U^\dagger & \rho & U } , \]
+    \end{tnmath}
     and expand the diagonal.
 \end{proof}
 

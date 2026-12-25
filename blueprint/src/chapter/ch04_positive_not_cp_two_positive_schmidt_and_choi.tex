@@ -9,6 +9,15 @@ rank-$k$ projection forms of the same condition.
 
 \subsection{Two-positive maps and the generalized Schwarz inequality}
 
+\begin{tntensors}
+    \tndeclare{E}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{X}{block, green, tall=2, left*2, right*2}
+    \tndeclare{C_\psi,C}{matrix, yellow}
+    \tndeclare{\psi}{state, green, wide=2}
+    \tndeclare{\bar\psi}{state, green, down, wide=2}
+    \tndeclare{P}{gate, violet}
+    \tndeclare{Q,W,W^\dagger}{gate, violet}
+\end{tntensors}
 \begin{definition}[$k$-positive map]\label{def:k_positive_map}
     \lean{IsNPositiveMap}
     \leanok
@@ -17,6 +26,9 @@ rank-$k$ projection forms of the same condition.
     $E \otimes \id_{k}$ is positive from
     $\MN{D_{\rm in}} \otimes \MN{k}$ to
     $\MN{D_{\rm out}} \otimes \MN{k}$.
+    \begin{tnmath}
+        \[ (E\otimes\id_k)(X) = \tn{ E & X \\ & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Two-positive map]
@@ -83,6 +95,10 @@ rank-$k$ projection forms of the same condition.
     matrix $C_\psi\in \MN{D,k}(\C)$. Its Schmidt rank is
     $\SR(\psi)=\rank(C_\psi)$. We write $\SR(\psi)\le r$ for the corresponding
     bounded-rank condition.
+    The second leg of $\psi$ is the right leg of $C_\psi$, bent upwards:
+    \begin{tnmath}
+        \[ \psi = \tn[up={i,p}]{ C_\psi : gate & | \\ \cup & } \qquad\qquad C_\psi = \tn{ C_\psi : left=i, right=p } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Basic bounds for Schmidt rank]\label{thm:schmidt_rank_basic_bounds}
@@ -481,6 +497,9 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
         \operatorname{trim}_D\psi & =(P\otimes I)\psi=(I\otimes Q)\psi.
         \label{eq:trimming_second_factor}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ P : matrix & C } = \tn{ C & Q^{\mathsf T} : matrix, violet } \qquad\qquad \tn{ P & | \\ \psi & } = \tn{ | & Q \\ \psi & } \]
+    \end{tnmath}
     This is the form of the trimmed vector used in the proof of
     \cite[Lemma~l:trim2]{Landau2013PolynomialTime}.
 \end{theorem}
@@ -517,6 +536,9 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
                                   & x                 & =(I\otimes W^\dagger)\psi.
         \label{eq:trimming_isometric_factorization}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ P & | \\ \psi & } = \tn{ | & W \\ | & W^\dagger \\ \psi & } \]
+    \end{tnmath}
     The isometry sends the $j$-th basis vector to the $j$-th kept right
     Schmidt vector, and $x$ is the left state of the trimmed vector, as in
     the boundary contractions of \cite{Landau2013PolynomialTime}.
@@ -859,6 +881,15 @@ The dimension-generic criterion below therefore uses Schmidt rank at most
 $k$; the source wording is analyzed in
 \cite{gap:wolf_prop3_1_exact_schmidt_rank_scope}.
 
+\begin{tntensors}
+    \tndeclare{\tau}{gate, green, wide=2}
+    \tndeclare{X^{\mathsf T},\bar X,V^{\mathsf T},\bar V}{gate, yellow}
+    \tndeclare{K,K^\dagger}{gate, gray}
+    \tndeclare{Y}{gate, green, wide=2}
+    \tndeclare{E}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{\rho,X}{block, green, tall=2, left*2, right*2}
+    \tndeclare{T}{block, orange, tall=2, left*2, right*2}
+\end{tntensors}
 \begin{definition}[Right compression of the Choi matrix]\label{def:choi_right_compression}
     \lean{ChoiJamiolkowski.rightCompression,
         ChoiJamiolkowski.rightCompression_apply,
@@ -876,6 +907,9 @@ $k$; the source wording is analyzed in
     \end{align}
     The associated vector on $\C^d\otimes\C^k$ has coefficients
     $d^{-1/2}X_{a,p}$.
+    \begin{tnmath}
+        \[ C = \tn[up={i,p}, down={j,q}]{ | & X^{\mathsf T} \\ \tau & \\ | & \bar X } \qquad\qquad \psi_X = \frac1{\sqrt d}\; \tn[up={a,p}]{ | & X^{\mathsf T} \\ \cup & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Right tensor factor for Choi compression]
@@ -889,6 +923,9 @@ $k$; the source wording is analyzed in
          & =\delta_{i,j}X_{a,p}.
         \label{eq:schwarz_right_tensor_factor}
     \end{align}
+    \begin{tnmath}
+        \[ R_X = \tn[up={i,p}, down={j,a}]{ | & X^{\mathsf T} } = \Id\otimes X^{\mathsf T} \]
+    \end{tnmath}
 \end{definition}
 \begin{theorem}[Rectangular Schmidt-rank Choi expectation from $k$-positivity]
     \label{thm:k_positive_schmidt_rank_choi_expectation}
@@ -1169,12 +1206,9 @@ Section~\ref{sec:app_positive_not_cp_k_positive_closure}.
     \leanok
     Choose a Kraus representation $E(X)=\sum_i K_iXK_i^\dagger$. For every
     $Y\succeq0$ in $\MN{n}\otimes\MN{k}$,
-    \begin{align}
-        (E\otimes\id_k)(Y)
-         & =\sum_i (K_i\otimes\Id_k)Y(K_i\otimes\Id_k)^\dagger
-        \succeq0.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ (E\otimes\id_k)(Y) = \tn{ K : left=@i & | \\ Y & \\ K^\dagger : left=@i & | } = \sum_i (K_i\otimes\Id_k)Y(K_i\otimes\Id_k)^\dagger \succeq 0 . \]
+    \end{tnmath}
     Thus every ampliation $E\otimes\id_k$ is positive.
 \end{proof}
 

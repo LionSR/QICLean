@@ -9,6 +9,31 @@ adjoints, maps acting on one tensor factor, the partial trace, the transfer map
 of a finite family of matrices, and the extension of completely positive maps
 from operator systems.
 
+Formulas that contract matrices are also drawn. A matrix is a box with two
+lines, the left one for its rows and the right one for its columns; a line
+between two boxes is summed over, and a closed line is a trace. The matrices of
+a finite family $(K_i)$ have a third line for the index $i$. The map
+$E(X)=\sum_iK_iXK_i^\dagger$ has two rows, $K$ above its complex conjugate
+$\bar K$, and a matrix on a bent line belongs to both rows:
+\begin{tntensors}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{X,Y}{matrix, yellow}
+    \tndeclare{\rho}{gate, green, wide=2}
+    \tndeclare{M}{gate, orange}
+\end{tntensors}
+\begin{tnmath}
+    \begin{gather*}
+            XY = \tn{ X & Y } \qquad\quad \tr(XY) = \tn[trace]{ X & Y } \\
+            E(X) = \tn{ K & X) \\ \bar K & } \qquad\quad \tr\bigl(Y\,E(X)\bigr) = \tn{ (Y & K & X) \\ & \bar K & }
+        \end{gather*}
+\end{tnmath}
+Operators on a tensor product stand upright, one line for each factor, with the
+rows above and the columns below, so that a product is read from above:
+\begin{tnmath}
+    \[ \rho_{AB} = \tn{ \rho : up={A,B}, down={A,B} } \qquad (M\otimes\Id)\rho = \tn{ M & | \\ \rho & }
+        \qquad \tr_A\rho = \tn{ \cap & & | \\ | & \rho & \\ \cup & & | } \qquad \tr_B\rho = \tn{ | & \cap & \\ \rho & & | \\ | & \cup & } . \]
+\end{tnmath}
+
 \input{chapter/ch02_channels_positive_map_and_channel_foundations}
 \input{chapter/ch02_channels_rectangular_kraus_maps}
 \input{chapter/ch02_channels_tensor_maps_and_controlled_trace}

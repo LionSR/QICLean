@@ -35,6 +35,13 @@
     $\sum_{a<R}p_a\ge1-\delta$; subtract this inequality from the total mass.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{\psi}{state, green, wide=2}
+    \tndeclare{\bar\psi}{state, green, down, wide=2}
+    \tndeclare{C,C^\dagger}{gate, yellow}
+    \tndeclare{P}{gate, violet}
+    \tndeclare{\rho}{gate, green, wide=2}
+\end{tntensors}
 \begin{theorem}[The actual regional marginal in tensor coordinates]
     \label{thm:actual_region_split_entropy}
     \lean{Submodule.actualRegionSplit_marginal_and_entropy}
@@ -55,6 +62,10 @@
         S(CC^\dagger)&=S(\rho_J).
         \label{eq:actual_region_split_entropy}
     \end{align}
+    \begin{tnmath}
+        \[ \psi = \tn[up={a,b}]{ \psi & } = \tn[up={a,b}]{ C & | \\ \cup & } \qquad\qquad
+            \tr_{J^c}\ketbra{\psi}{\psi} = \tn{ | & \cap & \\ \psi & & | \\ \bar\psi & & | \\ | & \cup & } = \tn{ C \\ C^\dagger } \]
+    \end{tnmath}
     Here $a\cup b$ is the full configuration with restrictions $a,b$, and
     $\rho_J=\tr_{J^c}\ketbra{\psi}{\psi}$.
     Neither normalization nor a nonempty region is assumed.
@@ -127,8 +138,11 @@
         thm:ky_fan_upper_bound, thm:ky_fan_eigenvalue_tail}
     Positivity and unit trace pass to $\rho_\sigma$, giving $p_a\ge0$,
     $\sum_a p_a=1$, and $S(\rho_\sigma)=H(p)$. Put $P=P_S$ and
-    $Q=(P\otimes\Id_\beta)_{c,c}$. Partial-trace duality yields
-    $\tr(P\rho_\sigma)=\tr(Q\rho)$, and
+    $Q=(P\otimes\Id_\beta)_{c,c}$. In
+    \begin{tnmath}
+        \[ \tr(P\rho_\sigma) = \tn[trace=y]{ P & | \\ \rho & } = \tr(Q\rho) \]
+    \end{tnmath}
+    the loop on the right is the partial trace over $\C^\beta$, and
     Theorem~\ref{thm:star_projection_matrix_prod_ext} identifies $Q$ in cut
     coordinates with the orthogonal projection onto $S\otimes\C^\beta$.
     Expanding $\re\tr(Q\rho)$ in an orthonormal eigenbasis $\{v_k\}$ of $\rho$

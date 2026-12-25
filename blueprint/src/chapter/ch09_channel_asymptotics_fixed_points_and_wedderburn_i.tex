@@ -20,12 +20,20 @@ uniform in $h$.
     satisfies $P(X)=X$ for every $X\in S$.
 \end{definition}
 
+\begin{tntensors}
+    \tndeclare{T^*}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{\sigma}{matrix, green}
+    \tndeclare{X}{matrix, yellow}
+\end{tntensors}
 \begin{definition}[Scalar conditional expectation]\label{def:scalar_conditional_expectation}
     \lean{Kraus.scalarConditionalExpectation}
     \leanok
     \uses{def:is_conditional_expectation}
     For $\sigma\geq0$ with $\tr(\sigma)\neq0$, define
-    $E_\sigma(X):=\tr(\sigma X)\tr(\sigma)^{-1}\Id$.
+    $E_\sigma(X):=\tr(\sigma X)\tr(\sigma)^{-1}\Id$:
+    \begin{tnmath}
+        \[ E_\sigma(X) = \frac1{\tr(\sigma)}\; \tn{ ) & (\sigma & X) \\ & & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Evaluation formula]\label{lem:scalar_conditional_expectation_apply}
@@ -59,8 +67,10 @@ uniform in $h$.
 \end{lemma}
 
 \begin{proof}\leanok
-    The map sends $X$ to a scalar multiple of $\Id$. It fixes this multiple
-    by linearity and unitality.
+    The closed part in the middle is $\tr(\sigma)$:
+    \begin{tnmath}
+        \[ E_\sigma(E_\sigma(X)) = \frac1{\tr(\sigma)^2}\; \tn{ ) & (\sigma & ) & (\sigma & X) \\ & & & & } = \frac1{\tr(\sigma)}\; \tn{ ) & (\sigma & X) \\ & & } = E_\sigma(X) . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Range is scalar]\label{lem:scalar_conditional_expectation_range_scalar}
@@ -94,8 +104,10 @@ uniform in $h$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Trace adjointness gives $\tr(\sigma T^*(X))=\tr(T(\sigma)X)$.
-    Use $T(\sigma)=\sigma$.
+    The map $T^*$ closed with $\sigma$ on the left is $T(\sigma)=\sigma$:
+    \begin{tnmath}
+        \[ \tn{ ) & (\sigma & T^* & X) \\ & & & } = \tn{ ) & (\sigma & X) \\ & & } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Adjoint map absorbs scalar projection]
@@ -108,8 +120,10 @@ uniform in $h$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Trace preservation gives $T^*(\Id)=\Id$, so $T^*$ fixes the scalar
-    matrix $E_\sigma(X)$.
+    Trace preservation gives $T^*(\Id)=\Id$, so
+    \begin{tnmath}
+        \[ \tn{ T^* & ) & (\sigma & X) \\ & & & } = \tn{ ) & (\sigma & X) \\ & & } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Complete positivity of the scalar conditional expectation]
@@ -272,6 +286,12 @@ sector is positive definite.
     over~$\C$.
 \end{remark}
 
+\begin{tntensors}
+    \tndeclare{A,C}{mps, gray}
+    \tndeclare{X}{matrix, green}
+    \tndeclare{V}{matrix, yellow, taper-right}
+    \tndeclare{V^\dagger}{matrix, yellow, taper-left}
+\end{tntensors}
 \begin{theorem}[Compression of a supported finite Kraus family]%
     \label{thm:supported_kraus_corner_compression}
     \lean{Kraus.exists_corner_compression_of_supported_projection}
@@ -329,7 +349,11 @@ sector is positive definite.
     Diagonalize $P$ and let $V$ include its eigenvalue-one coordinates into
     $\C^D$. Then $V^\dagger V=\Id_n$ and $VV^\dagger=P$. Define
     $C_i=V^\dagger A_iV$ and $\varphi(X)=VXV^\dagger$. The support relation
-    $PA_iP=A_i$ gives $\varphi(C_i)=A_i$, while
+    $PA_iP=A_i$ gives $\varphi(C_i)=A_i$:
+    \begin{tnmath}
+        \[ \tn{ C } = \tn{ V^\dagger & A & V } \qquad\qquad \tn{ A } = \tn{ V & C & V^\dagger } \]
+    \end{tnmath}
+    Moreover,
     \begin{align}
         \sum_i C_i^\dagger C_i
          & =V^\dagger\left(\sum_iA_i^\dagger A_i\right)V
@@ -337,9 +361,14 @@ sector is positive definite.
           =\Id_n.
         \notag
     \end{align}
-    Inserting $VV^\dagger=P$ and using $PA_iP=A_i$ gives the intertwining,
-    product, and adjoint identities in
-    (\ref{eq:spectral_supported_kraus_intertwining}).
+    The two relations also give $CV^\dagger=V^\dagger A$, and hence the
+    intertwining identity
+    \begin{tnmath}
+        \[ \varphi(T_C^*(X)) = \tn{ (X & C & V^\dagger \\ & \bar C & \bar V^\dagger } = \tn{ (X & V^\dagger & A \\ & \bar V^\dagger & \bar A } = T_A^*(\varphi(X)) . \]
+    \end{tnmath}
+    The product and adjoint identities in
+    (\ref{eq:spectral_supported_kraus_intertwining}) follow from
+    $V^\dagger V=\Id_n$.
 \end{proof}
 
 \begin{theorem}[Faithful compression onto the support]%

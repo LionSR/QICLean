@@ -12,7 +12,18 @@ $\{\widetilde\psi_\ell\}$ satisfy $\sum_j \ketbra{\psi_j}{\psi_j} = \sum_\ell
 where the smaller family is padded with zero vectors so that both are indexed
 by one common set. Theorem~\ref{thm:pureEnsembleDensity_eq_iff_exists_isometric_mixing}
 carries the cardinality hypothesis $|\iota_2| \le |\iota_1|$ and delivers a
-tall isometry; this section removes both restrictions.
+tall isometry; this section removes both restrictions. With the vectors as the
+columns of matrices, the statement is
+\begin{tntensors}
+    \tndeclare{\psi}{matrix, green, box, right[violet]}
+    \tndeclare{\psi^\dagger}{matrix, green, box, left[violet]}
+    \tndeclare{\widetilde\psi}{matrix, blue, box, right[violet]}
+    \tndeclare{\widetilde\psi^\dagger}{matrix, blue, box, left[violet]}
+    \tndeclare{U^{\mathsf T}}{matrix, violet, bond[violet]}
+\end{tntensors}
+\begin{tnmath}
+    \[ \tn{ \psi & \psi^\dagger } = \tn{ \widetilde\psi & \widetilde\psi^\dagger } \qquad\Longleftrightarrow\qquad \tn{ \psi } = \tn{ \widetilde\psi & U^{\mathsf T} } \quad\text{with $U$ unitary.} \]
+\end{tnmath}
 
 \begin{lemma}[Zero padding preserves the ensemble density]
     \label{lem:pureEnsembleDensity_of_extendZero}

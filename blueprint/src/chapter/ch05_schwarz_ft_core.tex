@@ -7,6 +7,10 @@ The transfer map defined in (\ref{eq:mps_transfer_map}) is the finite
 Kraus map of the same matrix family, so these results apply directly to transfer
 maps.
 
+\begin{tntensors}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{X}{matrix, yellow}
+\end{tntensors}
 \begin{definition}[Kraus map]\label{def:kraus_map}
     \lean{Kraus.map}
     \leanok
@@ -21,6 +25,9 @@ maps.
     A linear map is completely positive
     (Definition~\ref{def:cp_map}) if and only if it can be written in this
     form, as in (\ref{eq:channel_kraus_representation}).
+    \begin{tnmath}
+        \[ E(X) = \tn{ K & X) \\ \bar K & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Adjoint Kraus map]\label{def:kraus_adjoint_map}
@@ -33,6 +40,9 @@ maps.
         &= \sum_{i \in I} K_i^\dagger X K_i.
         \label{eq:schwarz_kraus_adjoint}
     \end{align}
+    \begin{tnmath}
+        \[ E^*(X) = \tn{ (X & K \\ & \bar K } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Unital Kraus map]\label{def:unital_kraus}
@@ -41,7 +51,10 @@ maps.
     \uses{def:kraus_map}
     A Kraus map is \emph{unital} if
     $\sum_{i \in I} K_i K_i^\dagger = \Id$.
-    Equivalently, $E(\Id) = \Id$.
+    Equivalently, $E(\Id) = \Id$:
+    \begin{tnmath}
+        \[ \tn{ K & ) \\ \bar K & } = \tn{ ) \\ } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Trace-preserving Kraus map]\label{def:tp_kraus}
@@ -51,7 +64,10 @@ maps.
     A Kraus map is \emph{trace-preserving} if
     $\sum_{i=0}^{d-1} K_i^\dagger K_i = \Id$. The same condition is stated for any finite
     family of rectangular matrices $K_i$, indexed by any finite set.
-    Equivalently, the adjoint Kraus map is unital.
+    Equivalently, the adjoint Kraus map is unital:
+    \begin{tnmath}
+        \[ \tn{ ( & K \\ & \bar K } = \tn{ ( \\ } \]
+    \end{tnmath}
     This is the standard MPS normalization condition.
     In the later gauge language it is the left-canonical condition,
     so Kadison--Schwarz arguments are often applied to the adjoint map.
@@ -160,6 +176,11 @@ maps.
 
 \section{Multiplicative domain}
 
+\begin{tntensors}
+    \tndeclare{K,K^\dagger}{gate, gray}
+    \tndeclare{X,X^\dagger}{gate, yellow}
+    \tndeclare{F,F^\dagger}{gate, orange}
+\end{tntensors}
 \begin{theorem}[KS gap decomposition]\label{thm:ks_gap_decomp}
     \lean{Kraus.ks_gap_eq_sum_squares}
     \leanok
@@ -178,10 +199,14 @@ maps.
 \begin{proof}
     \leanok
     \uses{def:unital_kraus}
-    Expand the right-hand side of (\ref{eq:schwarz_ks_gap}) using
-    (\ref{eq:schwarz_ks_remainder}), distribute the products, and use
-    unitality $\sum_i K_i K_i^\dagger = \Id$ to recover the
-    Kadison--Schwarz gap.
+    Put $F=E(X)$ and draw products from the top to the bottom. The line on the
+    side is the sum over $i$, and by (\ref{eq:schwarz_ks_remainder})
+    \begin{tnmath}
+        \[ \sum_i R_i^\dagger R_i = \tn{ K : right=@i \\ X^\dagger \\ X \\ K^\dagger : right=@i } - \tn{ K : right=@i \\ X^\dagger \\ K^\dagger : right=@i \\ F }
+            - \tn{ F^\dagger \\ K : right=@i \\ X \\ K^\dagger : right=@i } + \tn{ F^\dagger \\ K : right=@i \\ K^\dagger : right=@i \\ F } . \]
+    \end{tnmath}
+    The first term is $E(X^\dagger X)$. Each of the others is $F^\dagger F$, the last one
+    by unitality $\sum_i K_i K_i^\dagger = \Id$. This is the Kadison--Schwarz gap.
 \end{proof}
 
 \begin{theorem}[KS equality implies Kraus commutation]\label{thm:kraus_commute}

@@ -1,6 +1,15 @@
 \section{Maximally entangled states and Choi matrices}
 \label{sec:choi_jamiolkowski}
 
+\begin{tntensors}
+    \tndeclare{K,K_i}{gate, gray}
+    \tndeclare{A,B}{mps, gray}
+    \tndeclare{V}{gate, violet}
+    \tndeclare{X}{matrix, yellow}
+    \tndeclare{T}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{\tau}{gate, green, wide=2}
+\end{tntensors}
+
 The maximally entangled state and the flip operator give the basic matrices
 used by the Choi--Jamio\l{}kowski correspondence.
 
@@ -18,7 +27,12 @@ used by the Choi--Jamio\l{}kowski correspondence.
     projector with
     $(\ketbra{\Omega}{\Omega})_{(i_1,i_2),(j_1,j_2)}
         = \frac{1}{d}\delta_{i_1 i_2}\delta_{j_1 j_2}$
-    and $\tr(\ketbra{\Omega}{\Omega})=1$.
+    and $\tr(\ketbra{\Omega}{\Omega})=1$. The sum over $j$ is a bent line, and
+    a closed line is $d$:
+    \begin{tnmath}
+        \[ \ket\Omega = \frac1{\sqrt d}\; \tn{ \cup & } \qquad\quad \ketbra{\Omega}{\Omega} = \frac1d\; \tn{ \cup & \\ \cap & }
+            \qquad\quad \tr\bigl(\ketbra{\Omega}{\Omega}\bigr) = \frac1d\; \tn[trace=y]{ \cup & \\ \cap & } = 1 \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Flip operator]\label{def:flip_operator}
@@ -40,6 +54,9 @@ used by the Choi--Jamio\l{}kowski correspondence.
         \end{cases}
         \notag
     \end{align}
+    \begin{tnmath}
+        \[ F = \tn{ \times : up={i_1,i_2}, down={j_1,j_2} } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Two-dimensional antisymmetric vector]
@@ -65,7 +82,12 @@ used by the Choi--Jamio\l{}kowski correspondence.
         \label{eq:representations_tensor_map_id}
     \end{align}
     where $X^{(i_2,j_2)}_{ab} = X_{(a,i_2),(b,j_2)}$ is the
-    bipartite slice.
+    bipartite slice. With the lines $a,b$ of $X$ on the left and $i_2,j_2$ on
+    the right, and, for $T(Y)=\sum_iK_iYK_i^\dagger$, with $X$ upright,
+    \begin{tnmath}
+        \[ (T\otimes\id_k)(X) = \tn[left={i_1,j_1}, right={i_2,j_2}]{ T & X : block, tall=2, left*2, right*2 \\ & }
+            = \tn[up={i_1,i_2}, down={j_1,j_2}]{ K : left=@i & | \\ X : gate, wide=2 & \\ K^\dagger : left=@i & | } . \]
+    \end{tnmath}
 \end{definition}
 
 %% =========================================================
@@ -73,7 +95,10 @@ used by the Choi--Jamio\l{}kowski correspondence.
 The Choi--Jamio\l{}kowski isomorphism bends the input legs of the channel $T$
 around the maximally entangled pair $\ket{\Omega}$, presenting the map as the
 Choi matrix $\tau=(T\otimes\id)\ketbra{\Omega}{\Omega}$ of
-Definition~\ref{def:choi_matrix_rect}.
+Definition~\ref{def:choi_matrix_rect}:
+\begin{tnmath}
+    \[ \tau = \tn{ \tau } = \frac1D\; \tn{ K : left=@i & | \\ \cup & \\ \cap & \\ K^\dagger : left=@i & | } . \]
+\end{tnmath}
 
 \begin{theorem}[Choi matrix of the identity map]\label{thm:choi_matrix_id}
     \lean{ChoiJamiolkowski.choiMatrix_id}
@@ -84,7 +109,11 @@ Definition~\ref{def:choi_matrix_rect}.
 \end{theorem}
 
 \begin{proof}\leanok
-    Apply the identity map in the definition of the Choi matrix.
+    Apply the identity map in the definition of the Choi matrix,
+    \begin{tnmath}
+        \[ \frac1D\; \tn{ T : left={i_1,j_1}, right={i_2,j_2} \\ } = \frac1D\; \tn{ - : left=i_1, right=i_2 \\ - : left=j_1, right=j_2 }
+            = \frac1D\; \tn[up={i_1,i_2}, down={j_1,j_2}]{ \cup & \\ \cap & } \qquad\text{for } T=\id . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Choi matrix of transposition]\label{thm:choi_transpose_flip}
@@ -106,7 +135,12 @@ Definition~\ref{def:choi_matrix_rect}.
     The $(i_2,j_2)$ slice of $\ketbra{\Omega}{\Omega}$ is
     $D^{-1}E_{i_2j_2}$. Transposition sends this matrix unit to
     $D^{-1}E_{j_2i_2}$, whose $(i_1,j_1)$ entry is $D^{-1}$ exactly when
-    $i_1=j_2$ and $i_2=j_1$.
+    $i_1=j_2$ and $i_2=j_1$. As a map, transposition is a crossing of the two
+    lines of $X$, and bending the lines of the input gives the crossing $F$:
+    \begin{tnmath}
+        \[ X^{\mathsf T} = \tn{ \times : tall=2 & X) \\ & } \qquad\quad
+            \frac1D\; \tn{ \times : tall=2, left={i_1,j_1}, right={i_2,j_2} \\ } = \frac1D\; \tn{ \times : up={i_1,i_2}, down={j_1,j_2} } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Choi decomposition of a Kraus map]\label{thm:choi_kraus_outer_product}
@@ -122,6 +156,9 @@ Definition~\ref{def:choi_matrix_rect}.
         &= \sum_{i=0}^{r-1}\ketbra{v_i}{v_i}.
         \label{eq:representations_choi_kraus_outer_product}
     \end{align}
+    \begin{tnmath}
+        \[ \ket{v_i} = \frac1{\sqrt D}\; \tn{ K_i & | \\ \cup & } \qquad\quad \tau_T = \frac1D\; \tn{ K : left=@i & | \\ \cup & \\ \cap & \\ K^\dagger : left=@i & | } \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
@@ -144,7 +181,12 @@ Definition~\ref{def:choi_matrix_rect}.
     is the larger family and $\{A_j\}_{j=0}^{r_2-1}$ the smaller),
     then there exists a rectangular isometry
     $V$ ($r_1 \times r_2$, $V^\dagger V = \Id_{r_2}$) such that
-    $B_\alpha = \sum_j V_{\alpha j}\,A_j$.
+    $B_\alpha = \sum_j V_{\alpha j}\,A_j$. With $V$ on the line of the Kraus
+    index, read downwards from $j$ to $\alpha$,
+    \begin{tnmath}
+        \[ \tn{ B & X) \\ \bar B & } = \tn{ A & X) \\ \bar A & } \text{ for all } X \quad\Longrightarrow\quad
+            \tn{ B : down=\alpha } = \tn{ A \\ V : down=\alpha } \quad\text{and}\quad \tn{ V \\ \bar V } = \tn{ | } . \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}

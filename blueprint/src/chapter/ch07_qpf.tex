@@ -138,6 +138,11 @@ and~\cite{Evans1978Spectral}.
     where $\mathbf{1}_{\lambda_j>0}$ is $1$ if $\lambda_j>0$ and $0$ otherwise.
 \end{definition}
 
+\begin{tntensors}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{X}{matrix, yellow}
+    \tndeclare{Q}{matrix, violet}
+\end{tntensors}
 \begin{theorem}[Vanishing complementary Kraus corners]
     \label{thm:kraus_fixed_support_lower_zero}
     \lean{Kraus.lowerZero_of_posSemidef_fixedPoint}
@@ -180,10 +185,11 @@ and~\cite{Evans1978Spectral}.
 
 \begin{proof}
     \leanok
-    The lower-corner identity gives $K_iQ=QK_iQ$; taking adjoints gives
-    $QK_i^\dagger=QK_i^\dagger Q$. Substituting these two equalities in every
-    summand of the Kraus representation of $E(QXQ)$ proves the compression
-    identity.
+    The lower-corner identity gives $K_iQ=QK_iQ$, and its conjugate holds in
+    the lower row. Hence
+    \begin{tnmath}
+        \[ E(QXQ) = \tn{ K & Q & X) \\ \bar K & \bar Q & } = \tn{ Q & K & Q & X) \\ \bar Q & \bar K & \bar Q & } = QE(QXQ)Q . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Invariant compression implies vanishing lower corners]
@@ -364,6 +370,10 @@ and~\cite{Evans1978Spectral}.
     singularity of~$W$. Thus $W=0$, so $H=(c-b)X$.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{T}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{X_0,Y}{matrix, green}
+\end{tntensors}
 \begin{theorem}[Uniqueness of positive eigenvalue for irreducible positive maps]%
     \label{thm:eigenvalue_unique_irred}
     \lean{positive_eigenvalue_eq_perron_of_irreducible_positive}
@@ -381,13 +391,9 @@ and~\cite{Evans1978Spectral}.
     adjoint $T^*$ is irreducible and positive, so it admits a positive definite
     eigenvector $X_0 > 0$ with $T^*(X_0) = rX_0$. The trace-pairing identity
     then gives
-    \begin{align}
-        r\tr(X_0 Y)
-         & = \tr(T^*(X_0)Y)
-        = \tr(X_0 T(Y))
-        = \lambda\tr(X_0 Y).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ r\tr(X_0 Y) = \tr(T^*(X_0)Y) = \tn{ (X_0 & T & Y) \\ & & } = \tr(X_0 T(Y)) = \lambda\tr(X_0 Y) . \]
+    \end{tnmath}
     Since $X_0 > 0$ and $Y \ge 0$, $Y \neq 0$, one has $\tr(X_0 Y) > 0$,
     forcing $\lambda = r$. This is
     \cite[Theorem~6.3(3)]{Wolf2012Quantum}, Equation~(6.33).
@@ -395,13 +401,20 @@ and~\cite{Evans1978Spectral}.
 
 \section{Right- and left-canonical gauges}
 
+\begin{tntensors}
+    \tndeclare{A,A'}{mps, gray}
+    \tndeclare{S,S^{-1}}{matrix, yellow}
+\end{tntensors}
 \begin{theorem}[Right-canonical (unital) gauge]\label{thm:right_canonical_gauge}
     \lean{Kraus.gauged_isUnital_of_map_fixedPoint}
     \uses{def:unital_kraus}
     \leanok
     Let $\E_A(\rho) = \rho$ and let $S$ be an invertible matrix with
     $SS^\dagger = \rho$.
-    Define the gauged operators $A'^i = S^{-1}A^iS$.
+    Define the gauged operators $A'^i = S^{-1}A^iS$:
+    \begin{tnmath}
+        \[ \tn{ A' } = \tn{ S^{-1} & A & S } \]
+    \end{tnmath}
     Then $\sum_i A'^i(A'^i)^\dagger = \Id$, i.e.\ the gauged
     Kraus map is unital. This is the right-canonical normalization.
 \end{theorem}
@@ -935,6 +948,15 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
     \notag
 \end{align}
 
+\begin{tntensors}
+    \tndeclare{K}{mps, gray}
+\end{tntensors}
+In pictures, with $m$ tensors in each row, the words that span $K_m$ and the
+entries of $\tau_m$ are
+\begin{tnmath}
+    \[ \tn{ K : up=i_1 & K : up=i_2 & \cdots & K : up=i_m } \qquad\qquad (\tau_m)_{(a,b),(a',b')} = \frac1D\; \tn{ K : left=a & K & \cdots & K : right=b \\ \bar K : left=a' & \bar K & \cdots & \bar K : right=b' } . \]
+\end{tnmath}
+
 \begin{definition}[The three Kraus threshold clauses]
     \label{def:wolf_6_8_explicit_thresholds}
     \lean{Kraus.HasFullVectorSpreadFrom, Kraus.HasFullWordSpanFrom,
@@ -1021,8 +1043,9 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
         thm:kraus_primitive_from_tp_spreading}
     Primitivity gives full $K_m$ for all sufficiently large $m$ by the
     established positive-definite-fixed-point and nonperipheral-decay
-    argument. At every fixed length, vectorization identifies $K_m$ with the
-    span generating $\tau_m$, so items~3 and~4 are equivalent with the same
+    argument. At every fixed length, cutting the vertical lines of $\tau_m$
+    leaves the words of $K_m$ as vectors, so $\tau_m>0$ exactly when they span
+    $\MN{D}$, and items~3 and~4 are equivalent with the same
     $q$. A full matrix word span sends every nonzero vector onto all of
     $\C^D$, proving item~2 from item~3 at the same threshold;
     conversely, evaluating item~2 at $m=n$ gives irreducibility and trivial

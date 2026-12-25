@@ -1,12 +1,23 @@
 \section{Trace adjoints and rectangular Kraus maps}
 
+\begin{tntensors}
+    \tndeclare{K,A}{mps, gray}
+    \tndeclare{X,Y}{matrix, yellow}
+    \tndeclare{E}{block, orange, tall=2, left*2, right*2}
+\end{tntensors}
+
 \begin{definition}[Trace-pairing adjoint]\label{def:trace_pairing_adjoint}
     \lean{Matrix.traceAdjointMap}
     \leanok
     The trace-pairing adjoint $E^* : \MN{D'} \to \MN{D}$ of a linear map
     $E : \MN{D} \to \MN{D'}$ between matrix algebras of possibly different
     dimensions is the adjoint for the bilinear pairing
-    $(A,B)\mapsto \tr(AB)$.
+    $(A,B)\mapsto \tr(AB)$. It is the same tensor, contracted from the other
+    side: for $X\in\MN{D}$ and $Y\in\MN{D'}$,
+    \begin{tnmath}
+        \[ E(X) = \tn{ E & X) \\ & } \qquad E^*(Y) = \tn{ (Y & E \\ & } \qquad
+            \tr(E^*(Y)X) = \tr(Y E(X)) = \tn{ (Y & E & X) \\ & & } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Scalar linearity of the trace-pairing adjoint]
@@ -93,33 +104,25 @@
         &= \Id_n.
         \notag
     \end{align}
+    \begin{tnmath}
+        \[ \mathcal S(X) = \tn{ A & X) \\ \bar A & } \qquad\qquad \tn{ ( & A \\ & \bar A } = \tn{ ( \\ } \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:trace_nondeg}
     If $\mathcal{S}$ is a quantum channel, complete positivity gives Kraus
     operators $(A_i)_{i=0}^{r-1}$ with
-    $\mathcal{S}(X)=\sum_i A_i X A_i^\dagger$. Trace preservation and
-    cyclicity yield, for every $X\in\MN{n}$,
-    \begin{align}
-        \tr\left(\left(\sum_i A_i^\dagger A_i\right)X\right)
-        &= \sum_i \tr(A_i X A_i^\dagger)
-        = \tr\bigl(\mathcal{S}(X)\bigr)
-        = \tr(X),
-        \notag
-    \end{align}
+    $\mathcal{S}(X)=\sum_i A_i X A_i^\dagger$. Trace preservation reads
+    \begin{tnmath}
+        \[ \tr\bigl(\mathcal S(X)\bigr) = \tn{ ( & A & X) \\ & \bar A & } = \tn{ ( & X) \\ & } = \tr(X) \qquad\text{for every } X\in\MN{n} , \]
+    \end{tnmath}
     so nondegeneracy of the trace pairing implies
     $\sum_i A_i^\dagger A_i=\Id_n$. Conversely, if
     $\mathcal{S}(X)=\sum_i A_i X A_i^\dagger$ with
     $\sum_i A_i^\dagger A_i=\Id_n$, then $\mathcal{S}$ is completely positive
-    by definition and cyclicity gives
-    \begin{align}
-        \tr\bigl(\mathcal{S}(X)\bigr)
-        &= \sum_i \tr(A_i X A_i^\dagger)
-        = \tr\left(\left(\sum_i A_i^\dagger A_i\right)X\right)
-        = \tr(X).
-        \notag
-    \end{align}
+    by definition, and the same equation, read as a consequence of the
+    resolution of the identity, is trace preservation.
 \end{proof}
 
 \begin{theorem}[The trace adjoint of a channel is unital]
@@ -142,13 +145,10 @@
     \leanok
     \uses{thm:trace_pairing_adjoint_identity, def:channel, thm:trace_nondeg}
     For every $X\in\MN{D}$, trace duality and trace preservation give
-    \begin{align}
-        \tr\bigl(\mathcal S^*(\Id_{D'})X\bigr)
-        &=\tr\bigl(\mathcal S(X)\bigr)
-        =\tr(X)
-        =\tr(\Id_DX).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tr\bigl(\mathcal S^*(\Id_{D'})X\bigr) = \tn{ ( & \mathcal S : orange, box, tall=2, left*2, right*2 & X) \\ & & } = \tr\bigl(\mathcal S(X)\bigr)
+            = \tn{ ( & X) \\ & } = \tr(\Id_DX) . \]
+    \end{tnmath}
     Nondegeneracy of the trace pairing proves the identity.
 \end{proof}
 
@@ -287,6 +287,14 @@ operator on $\C^{d'}\otimes\C^{d}$, with the output factor first. The partial
 trace over the output factor is written $\tr_A$ and the partial trace over
 the input factor is written $\tr_B$.
 
+\begin{tntensors}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{K^\dagger}{mps, gray}
+    \tndeclare{X,A,B}{matrix, yellow}
+    \tndeclare{T}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{\tau}{gate, green, wide=2}
+\end{tntensors}
+
 \begin{definition}[Choi matrix of a map between matrix algebras]
     \label{def:choi_matrix_rect}
     \lean{ChoiRectangular.choiMatrix, ChoiRectangular.choiMatrixLinearMap,
@@ -303,6 +311,16 @@ the input factor is written $\tr_B$.
     $\tau_{(i_1,i_2),(j_1,j_2)} = \frac{1}{d}\,(T(E_{i_2 j_2}))_{i_1 j_1}$,
     where $E_{i_2 j_2}$ is the matrix unit. This is the correspondence of
     \cite[Proposition~2.1]{Wolf2012Quantum}.
+
+    The Choi matrix and the map are one tensor with four lines, up to the
+    factor $1/d$. As a map it is read from right to left, from the pair
+    $(i_2,j_2)$ to the pair $(i_1,j_1)$, and as a matrix from below to above,
+    from $(j_1,j_2)$ to $(i_1,i_2)$:
+    \begin{tnmath}
+        \[ \tn{ \tau : up={i_1,i_2}, down={j_1,j_2} } = \frac1d\; \tn{ T : left={i_1,j_1}, right={i_2,j_2} \\ }
+            \qquad\text{and}\qquad \tau = \frac1d\; \tn{ K : gate, left=@i & | \\ \cup & \\ \cap & \\ K^\dagger : gate, left=@i & | }
+            \quad\text{if}\quad \tn{ T \\ } = \tn{ K \\ \bar K } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Linearity of the Choi assignment]
@@ -351,6 +369,11 @@ the input factor is written $\tr_B$.
     are mutual inverses: every linear map is recovered from its Choi matrix,
     and every operator on $\C^{d'}\otimes\C^{d}$ is the Choi matrix of the
     map it defines. This is \cite[Proposition~2.1, Equation~(2.4)]{Wolf2012Quantum}.
+    With the two lines of the input factor closed over $B$, whose rows are
+    above,
+    \begin{tnmath}
+        \[ T(B) = \tn{ T & B) \\ & } = d\; \tn{ | & \cap & \\ \tau & & B : gate \\ | & \cup & } . \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
@@ -372,6 +395,9 @@ the input factor is written $\tr_B$.
         \notag
     \end{align}
     This is the second line of \cite[Proposition~2.1, Equation~(2.1)]{Wolf2012Quantum}.
+    \begin{tnmath}
+        \[ \tn{ (A & T & B) \\ & & } = d\; \tn[trace=y]{ \tau & \\ A : gate & B^{\mathsf T} : gate } \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
@@ -422,7 +448,11 @@ the input factor is written $\tr_B$.
     Conversely, a positive semidefinite $\tau$ decomposes into rank-one
     outer products $\sum_j\ketbra{\psi_j}{\psi_j}$, and rescaling the
     vectors $\psi_j$ by $\sqrt{d}$ gives Kraus operators via the inverse
-    assignment.
+    assignment. The vectors and the operators are related by
+    \begin{tnmath}
+        \[ \ket{\psi_j} = \frac1{\sqrt d}\; \tn{ K_j : gate & | \\ \cup & } \qquad\qquad
+            \sum_j\ketbra{\psi_j}{\psi_j} = \frac1d\; \tn{ K : gate, left=@i & | \\ \cup & \\ \cap & \\ K^\dagger : gate, left=@i & | } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Unitality]
@@ -435,6 +465,9 @@ the input factor is written $\tr_B$.
     $\tr_B(\tau)=T(\Id_d)/d$; hence $T(\Id_d)=\Id_{d'}$ if and only if
     $\tr_B(\tau)=\Id_{d'}/d$. This is the unitality clause of
     \cite[Proposition~2.1]{Wolf2012Quantum}.
+    \begin{tnmath}
+        \[ \tr_B(\tau) = \tn{ | & \cap & \\ \tau & & | \\ | & \cup & } = \frac1d\; \tn{ T & ) \\ & } = \frac1d\,T(\Id_d) \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
@@ -456,6 +489,11 @@ the input factor is written $\tr_B$.
     adjoint; hence $T^*(\Id_{d'})=\Id_d$, equivalently $T$ preserves the
     trace, if and only if $\tr_A(\tau)=\Id_d/d$. This is the
     trace-preservation clause of \cite[Proposition~2.1]{Wolf2012Quantum}.
+    \begin{tnmath}
+        \[ \tr_A(\tau) = \tn{ \cap & & | \\ | & \tau & \\ \cup & & | } = \frac1d\; \tn{ ( & T \\ & } = \frac1d\,\bigl(T^*(\Id_{d'})\bigr)^{\mathsf T} \]
+    \end{tnmath}
+    The upper line on the right carries the column index of $T^*(\Id_{d'})$
+    and the row index of $\tau$, whence the transpose.
 \end{theorem}
 
 \begin{proof}
@@ -478,6 +516,9 @@ the input factor is written $\tr_B$.
     $\tr(\tau)=\tr(T^*(\Id_{d'}))/d$. In particular, if $d\ge1$ and $T$ is
     trace-preserving, then $\tr(\tau)=1$. This is the normalization clause of
     \cite[Proposition~2.1]{Wolf2012Quantum}.
+    \begin{tnmath}
+        \[ \tr(\tau) = \frac1d\; \tn{ ( & T & ) \\ & & } \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
@@ -550,6 +591,16 @@ the input factor is written $\tr_B$.
 
 \section{The Kraus representation theorem for rectangular matrix algebras}
 
+\begin{tntensors}
+    \tndeclare{K,\widetilde K}{mps, gray}
+    \tndeclare{K^\dagger}{mps, gray}
+    \tndeclare{X}{matrix, yellow}
+    \tndeclare{U}{gate, violet}
+    \tndeclare{\rho}{matrix, green}
+    \tndeclare{V}{matrix, yellow}
+    \tndeclare{R}{mps, orange}
+\end{tntensors}
+
 \begin{theorem}[Kraus normalization conditions]
     \label{thm:kraus_rect_normalization}
     \lean{ChoiRectangular.kraus_tp_iff_sum_conjTranspose_mul,
@@ -561,6 +612,9 @@ the input factor is written $\tr_B$.
     if $\sum_j K_j^\dagger K_j=\Id_d$, and unital if and only if
     $\sum_j K_jK_j^\dagger=\Id_{d'}$. This is item~1 of
     \cite[Theorem~2.1]{Wolf2012Quantum}.
+    \begin{tnmath}
+        \[ \text{trace preserving:}\quad \tn{ ( & K \\ & \bar K } = \tn{ ( \\ } \qquad\qquad \text{unital:}\quad \tn{ K & ) \\ \bar K & } = \tn{ ) \\ } \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
@@ -622,6 +676,9 @@ the input factor is written $\tr_B$.
     orthogonal Kraus operators, $\tr[K_i^\dagger K_j]\propto\delta_{ij}$;
     the off-diagonal traces vanish and the diagonal traces are nonzero.
     This is item~3 of \cite[Theorem~2.1]{Wolf2012Quantum}.
+    \begin{tnmath}
+        \[ \tr(K_i^\dagger K_j) = \tn{ ( & K_j : matrix, box, gray & ) \\ & \bar K_i : matrix, box, gray & } \propto \delta_{ij} \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
@@ -647,7 +704,11 @@ the input factor is written $\tr_B$.
     unitary $U$ with $K_j=\sum_\ell U_{j\ell}\widetilde{K}_\ell$, where the
     smaller set is padded with zero operators; equivalently, after padding,
     the families are related by an isometry $V$ with $V^\dagger V=\Id$.
-    This is item~4 of \cite[Theorem~2.1]{Wolf2012Quantum}.
+    This is item~4 of \cite[Theorem~2.1]{Wolf2012Quantum}. The matrix $U$
+    acts on the line of the Kraus index:
+    \begin{tnmath}
+        \[ \tn{ K } = \tn{ \widetilde K \\ U } \qquad\qquad \tn{ K & X) \\ \bar K & } = \tn{ \widetilde K & X) \\ U & \\ \bar U & \\ \bar{\widetilde K} & } = \tn{ \widetilde K & X) \\ \bar{\widetilde K} & } \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}

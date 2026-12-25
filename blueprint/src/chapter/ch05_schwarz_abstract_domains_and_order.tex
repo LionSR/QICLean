@@ -334,6 +334,9 @@ positivity.
 
 \subsection{A positive Schwarz map that is not completely positive}
 
+\begin{tntensors}
+    \tndeclare{T}{block, orange, tall=2, left*2, right*2}
+\end{tntensors}
 \begin{example}[Transpose-trace map on $\MN{2}$]\label{def:wolf_example53}
     \lean{wolfExample53}
     \leanok
@@ -343,6 +346,9 @@ positivity.
         \notag
     \end{align}
     This is the map from \cite[Example~5.3]{Wolf2012Quantum}.
+    \begin{tnmath}
+        \[ \tn{ T \\ } = \frac12\; \tn{ \times : tall=2 \\ } + \frac14\; \tn{ ) & ( \\ & } \]
+    \end{tnmath}
 \end{example}
 
 \begin{theorem}[The transpose-trace map is positive]\label{thm:wolf_example53_positive}
@@ -386,10 +392,13 @@ positivity.
 
 \begin{proof}
     \leanok
-    Compute the Choi matrix of $T$ and test it on the antisymmetric vector
-    $\ket{01} - \ket{10}$.
-    The resulting expectation value is negative, so the Choi matrix is not
-    positive semidefinite.
+    By the picture of $T$, its Choi matrix is
+    \begin{tnmath}
+        \[ \frac12\; \tn{ T : left={i_1,j_1}, right={i_2,j_2} \\ } = \frac14\; \tn{ \times : up={i_1,i_2}, down={j_1,j_2} } + \frac18\; \tn[up={i_1,i_2}, down={j_1,j_2}]{ | & | } = \tfrac14F+\tfrac18\Id . \]
+    \end{tnmath}
+    On the antisymmetric vector $\ket{01} - \ket{10}$ the flip $F$ is $-1$, so
+    the expectation value is $2(\frac18-\frac14)=-\frac14$, which is negative,
+    and the Choi matrix is not positive semidefinite.
 \end{proof}
 
 \subsection{Two-variable operator Schwarz inequality}

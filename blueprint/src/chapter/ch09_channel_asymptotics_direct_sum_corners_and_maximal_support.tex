@@ -283,6 +283,12 @@ that Loewner domination transfers the support.
     its unit trace gives $T(\rho)\preceq Q$.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{T,\widetilde T}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{V}{matrix, yellow, taper-right}
+    \tndeclare{V^*}{matrix, yellow, taper-left}
+    \tndeclare{Y}{matrix, green}
+\end{tntensors}
 \begin{theorem}[Restriction to full-rank fixed points]%
     \label{thm:stationarySupport_compression}
     \lean{IsPositiveMap.exists_maximalSupportCompression}
@@ -298,6 +304,9 @@ that Loewner domination transfers the support.
          & =V^*T(VYV^*)V
         \label{eq:spectral_ds_support_compression}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ \widetilde T \\ } = \tn{ V^* & T & V \\ \bar V^* & & \bar V } \]
+    \end{tnmath}
     is positive and trace preserving and has a positive definite fixed
     point. Moreover,
     \begin{align}
@@ -334,14 +343,12 @@ that Loewner domination transfers the support.
     which proves (\ref{eq:spectral_ds_compression_intertwining}). By
     cyclicity of the trace, the isometry identity, and trace preservation of
     $T$,
-    \begin{align}
-        \tr(\widetilde T(Y))
-         & =\tr(V\widetilde T(Y)V^*)
-        =\tr(T(VYV^*))
-        =\tr(VYV^*)
-        =\tr(Y).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+            \tr(\widetilde T(Y)) = \tn{ ( & \widetilde T & Y) \\ & & } = \tn{ ( & V & \widetilde T & Y) \\ & \bar V & & } = \tn{ ( & T & V & Y) \\ & & \bar V & } \\
+            {} = \tn{ ( & V & Y) \\ & \bar V & } = \tn{ ( & Y) \\ & } = \tr(Y) .
+        \end{gather*}
+    \end{tnmath}
     Thus $\widetilde T$ is trace preserving. The compressed point
     $\sigma_0=V^*\rho_0V$ is positive definite. Since
     $V\sigma_0V^*=Q_0\rho_0Q_0=\rho_0$,

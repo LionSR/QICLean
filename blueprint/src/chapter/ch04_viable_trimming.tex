@@ -10,6 +10,10 @@ of every cut. For a chain
 $\mathcal H_A=\mathcal H_A^1\otimes\cdots\otimes\mathcal H_A^\ell$ the region
 $D_j$ consists of the first $j+1$ factors, and there are $\ell-1$ cuts.
 
+\begin{tntensors}
+    \tndeclare{P}{gate, violet}
+    \tndeclare{\psi}{state, green, wide=5}
+\end{tntensors}
 \begin{definition}[Trimming]
     \label{def:viable_trimming}
     \lean{Entropy.stackVector, Entropy.trimProj, Entropy.trimStep,
@@ -23,6 +27,10 @@ $D_j$ consists of the first $j+1$ factors, and there are $\ell-1$ cuts.
     $Q_{j+1}=Q_j(P^{j+1}\otimes I)$. The trimmed subspace after $m$ cuts is
     $\operatorname{Trim}_\xi(S)=\operatorname{span}\{Q_mu_i\}$. This is
     Definition~def:trimming of~\cite[lines 642--656]{Arad2016RigorousRG}.
+    For a chain of four factors and three cuts,
+    \begin{tnmath}
+        \[ (Q_3\otimes I)\psi = \tn{ P^1 & | & | & | & | \\ P^2 : wide=2 & & | & | & | \\ P^3 : wide=3 & & & | & | \\ \psi & & & & } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Nesting of the trimming projections]
