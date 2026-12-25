@@ -30,6 +30,7 @@ difference is at most `ε |t|` times a factor that does not depend on the size o
   the sites.
 * `ManyBody.norm_heisenbergEvolution_sub_restrict_le`: the propagation bound of a decay function.
 * `ManyBody.norm_propagator_sub_restrict_le`: the propagator of a time-dependent interaction.
+* `ManyBody.norm_conj_propagator_sub_le`: Duhamel's formula for two conjugations.
 -/
 
 public section
@@ -103,7 +104,7 @@ theorem norm_heisenbergEvolution_sub_restrict_le_of_weight (Φ : Interaction X T
       2 * ‖A‖ * ε * (∑ y, w y) * |t| := by
   have hdiff : (Φ.restrict p).hamiltonian - Φ.hamiltonian =
       ∑ k with ¬ p k, -Φ.term k := by
-    rw [Interaction.hamiltonian_restrict, LocalInteraction.hamiltonian,
+    rw [LocalInteraction.hamiltonian_restrict, LocalInteraction.hamiltonian,
       ← Finset.sum_filter_add_sum_filter_not Finset.univ p, Finset.sum_neg_distrib]
     exact sub_add_cancel_left _ _
   rw [norm_sub_rev]
@@ -134,7 +135,7 @@ theorem norm_heisenbergEvolution_sub_restrict_le (G : SimpleGraph V) {F : ℕ∞
   have hE0 : 0 ≤ E :=
     div_nonneg (sub_nonneg.mpr (Real.one_le_exp (by positivity))) hC.le
   have hrH (k : κ) : ((Φ.restrict p).term k).IsHermitian :=
-    Interaction.forall_restrict_term isHermitian_zero (hHerm k)
+    LocalInteraction.forall_restrict_term isHermitian_zero (hHerm k)
   rw [← sum_weight_eq]
   refine norm_heisenbergEvolution_sub_restrict_le_of_weight Φ p hHerm hε (fun y ↦ ?_) A t
     fun s hs k _ ↦ norm_commutator_le_sum_weight hF.nonneg hE0
@@ -153,7 +154,7 @@ theorem norm_heisenbergEvolution_sub_restrict_le (G : SimpleGraph V) {F : ℕ∞
 
 /-- **The propagator between two times.** For the propagator `U` of `G`, the function
 `r ↦ U(s + r (t - s)) W` solves the equation of the generator `(t - s) G(s + r (t - s))`. -/
-private theorem hasDerivWithinAt_propagator_between {n : Type*} [Fintype n]
+theorem hasDerivWithinAt_propagator_between {n : Type*} [Fintype n]
     {H U : ℝ → Matrix n n ℂ} (W : Matrix n n ℂ) {s t : ℝ}
     (hmaps : Set.MapsTo (fun r : ℝ ↦ s + r * (t - s)) (Set.Icc 0 1) (Set.Icc 0 1))
     (hU : ∀ r ∈ Set.Icc (0 : ℝ) 1,
@@ -197,14 +198,14 @@ private theorem norm_commutator_propagator_between_le (G : SimpleGraph V) {F : �
         (fun s hs ↦ Interaction.isHermitian_hamiltonian (hHerm s hs)) hW0 hW hs)
   have h := norm_commutator_propagator_le G hF hC
     (fun r ↦ (t - s) • Φ (s + r * (t - s))) β (b := b)
-    (fun r hr k ↦ Interaction.isHermitian_smul_term _ (hHerm _ (hmaps hr) k))
+    (fun r hr k ↦ LocalInteraction.isHermitian_smul_term _ (hHerm _ (hmaps hr) k))
     (fun k ↦ ((hcont k).comp (by fun_prop) hmaps).const_smul (t - s))
     (fun r hr k ↦ by
-      rw [Interaction.norm_smul_term]
+      rw [LocalInteraction.norm_smul_term]
       exact (mul_le_of_le_one_left (norm_nonneg _) hts).trans (hβ _ (hmaps hr) k)) hb
     (fun r ↦ W (s + r * (t - s)) * (W s)ᴴ) (by simpa using hWs)
     (fun r hr ↦ by
-      rw [Interaction.hamiltonian_smul]
+      rw [LocalInteraction.hamiltonian_smul]
       exact hasDerivWithinAt_propagator_between _ hmaps hW hr) hYZ hA hB
     (Set.right_mem_Icc.mpr zero_le_one)
   simpa only [one_mul, add_sub_cancel, mul_one] using h
@@ -225,7 +226,7 @@ private theorem hasDerivWithinAt_mul_mul_conjTranspose {n : Type*} [Fintype n]
 /-- **Duhamel's formula for two conjugations.** The conjugations of `A` with the propagators `U` and
 `W` of `G` and `H` differ by at most the largest commutator of `G - H` with
 `(W(t) W(s)ᴴ)ᴴ A W(t) W(s)ᴴ`. -/
-private theorem norm_conj_propagator_sub_le {n : Type*} [Fintype n] [DecidableEq n]
+theorem norm_conj_propagator_sub_le {n : Type*} [Fintype n] [DecidableEq n]
     {G H U W : ℝ → Matrix n n ℂ} (hG : ∀ s ∈ Set.Icc (0 : ℝ) 1, (G s).IsHermitian)
     (hH : ∀ s ∈ Set.Icc (0 : ℝ) 1, (H s).IsHermitian) (hU0 : U 0 = 1) (hW0 : W 0 = 1)
     (hU : ∀ s ∈ Set.Icc (0 : ℝ) 1,
@@ -287,7 +288,7 @@ theorem norm_propagator_sub_restrict_le (G : SimpleGraph V) {F : ℕ∞ → ℝ}
   set E := (Real.exp (2 * b * C) - 1) / C with hE
   have hE0 : 0 ≤ E := div_nonneg (sub_nonneg.mpr (Real.one_le_exp (by positivity))) hC.le
   have hrH (s) (hs : s ∈ Set.Icc (0 : ℝ) 1) (k : κ) : (((Φ s).restrict p).term k).IsHermitian :=
-    Interaction.isHermitian_restrict_term (hHerm s hs k)
+    LocalInteraction.isHermitian_restrict_term (hHerm s hs k)
   have hrc (k : κ) : ContinuousOn (fun t ↦ ((Φ t).restrict p).term k) (Set.Icc 0 1) := by
     by_cases hk : p k
     · simpa [hk] using hcont k
@@ -316,7 +317,7 @@ theorem norm_propagator_sub_restrict_le (G : SimpleGraph V) {F : ℕ∞ → ℝ}
   -- Duhamel's formula
   have hdiff (s : ℝ) : (Φ s).hamiltonian - ((Φ s).restrict p).hamiltonian =
       ∑ k with ¬ p k, (Φ s).term k := by
-    rw [Interaction.hamiltonian_restrict, LocalInteraction.hamiltonian,
+    rw [LocalInteraction.hamiltonian_restrict, LocalInteraction.hamiltonian,
       ← Finset.sum_filter_add_sum_filter_not Finset.univ p]
     exact add_sub_cancel_left _ _
   refine norm_conj_propagator_sub_le

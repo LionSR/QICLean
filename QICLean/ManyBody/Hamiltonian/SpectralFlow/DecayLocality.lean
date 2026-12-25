@@ -64,12 +64,13 @@ theorem exists_norm_heisenbergAverage_sub_le_of_hasDecayBound {β C₀ c₀ : �
             regionExpectation (graphNeighborhood G S l) (heisenbergAverage f Φ.hamiltonian A)‖ ≤
           ‖A‖ * (S.card + 1) * (C * Real.exp (-(c' * (c * (l : ℝ) ^ α) ^ β))) := by
   obtain ⟨C₁, v, hC₁, hv, hτ⟩ :=
-    exists_norm_heisenbergEvolution_sub_graphNeighborhood_le.{uV, uX, uk} Kg kg b₁
+    exists_norm_heisenbergEvolution_sub_graphNeighborhood_le.{uV, max uV uX, uk} Kg kg b₁
   obtain ⟨C₂, c₂, hC₂, hc₂, havg⟩ :=
-    exists_norm_heisenbergAverage_sub_regionExpectation_le.{uV, uX} hβ hβ1 hC₀ hc₀ hv
+    exists_norm_heisenbergAverage_sub_le_of_contraction.{max uV uX} hβ hβ1 hC₀ hc₀ hv
   refine ⟨(C₁ + 1) * C₂, c₂, by positivity, hc₂, ?_⟩
   intro c α hc hα hα1 V _ _ X _ _ κ _ T G hG Φ b hb0 hb₁ hHerm hb f hf S A hA l
-  refine (havg (Φ.isHermitian_hamiltonian hHerm) f hf A (graphNeighborhood G S l)
+  refine (havg (Φ.isHermitian_hamiltonian hHerm) f hf A
+    (regionExpectationLM (graphNeighborhood G S l)).isLinear norm_regionExpectation_le
     (‖A‖ * S.card * C₁) (c * (l : ℝ) ^ α) (by positivity) (by positivity)
     (hτ hc hα hα1 G hG Φ b hb0 hb₁ hHerm hb S A hA l)).trans ?_
   have hK : ‖A‖ * S.card * C₁ + ‖A‖ ≤ ‖A‖ * (S.card + 1) * (C₁ + 1) := by

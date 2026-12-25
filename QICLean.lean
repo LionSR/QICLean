@@ -165,7 +165,6 @@ public import QICLean.Algebra.OperatorSchmidt.WeightedFrequencySchmidtRank
 public import QICLean.Algebra.PartialTrace
 public import QICLean.Algebra.PerronFrobenius.Idempotent
 public import QICLean.Algebra.PerronFrobenius.MatrixStabilization
-public import QICLean.Algebra.PerronFrobenius.PerronVector
 public import QICLean.Algebra.PerronFrobenius.RankOne
 public import QICLean.Algebra.PerronFrobenius.Substochastic
 public import QICLean.Algebra.Polynomial.ConstantPowerSums
@@ -197,7 +196,6 @@ public import QICLean.Algebra.StarSubalgebra.StarClosedSemisimple
 public import QICLean.Algebra.StarSubalgebra.TensorSupportAlgebra
 public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
 public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
-public import QICLean.Algebra.Unitary.MatrixGramConjugation
 public import QICLean.Algebra.Unitary.MatrixGramUnitary
 public import QICLean.Algebra.Unitary.MatrixIsometryEntries
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
@@ -581,7 +579,6 @@ public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
 public import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
 public import QICLean.Analysis.TensorProduct.OperatorPower
 public import QICLean.Analysis.TensorProduct.ProductSource
-public import QICLean.Analysis.TensorProduct.TensorProductContraction
 public import QICLean.Analysis.TensorProduct.Weights
 public import QICLean.Analysis.Topology.ContinuousIdempotentFrames
 public import QICLean.Analysis.Topology.KroneckerLocalSection
@@ -1420,8 +1417,6 @@ public import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
 public import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
 public import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 public import QICLean.Kraus.Wielandt.QuantumWielandt
-public import QICLean.Kraus.Wielandt.RankOne.BoundedWord
-public import QICLean.Kraus.Wielandt.RankOne.Construction
 public import QICLean.Kraus.Wielandt.RectangularSpan.Basic
 public import QICLean.Kraus.Wielandt.RectangularSpan.Growth
 public import QICLean.Kraus.Wielandt.RectangularSpan.Universality
@@ -1454,6 +1449,8 @@ public import QICLean.Kraus.WordSpan
 public import QICLean.ManyBody.ChargeTransport.Additivity
 public import QICLean.ManyBody.ChargeTransport.Bloch
 public import QICLean.ManyBody.ChargeTransport.Charge
+public import QICLean.ManyBody.ChargeTransport.CircleIndex
+public import QICLean.ManyBody.ChargeTransport.CircleLayer
 public import QICLean.ManyBody.ChargeTransport.ConnectedTransport
 public import QICLean.ManyBody.ChargeTransport.ConservedShells
 public import QICLean.ManyBody.ChargeTransport.Fluctuations
@@ -1462,12 +1459,13 @@ public import QICLean.ManyBody.ChargeTransport.GappedIndex
 public import QICLean.ManyBody.ChargeTransport.Hall
 public import QICLean.ManyBody.ChargeTransport.Index
 public import QICLean.ManyBody.ChargeTransport.LiebSchultzMattis
+public import QICLean.ManyBody.ChargeTransport.LiebSchultzMattisGroundState
 public import QICLean.ManyBody.ChargeTransport.PatchIndex
 public import QICLean.ManyBody.ChargeTransport.TopologicalOrder
 public import QICLean.ManyBody.ChargeTransport.Torus
 public import QICLean.ManyBody.ChargeTransport.TorusConnected
 public import QICLean.ManyBody.ChargeTransport.TorusGapped
-public import QICLean.ManyBody.ChargeTransport.TorusLayer
+public import QICLean.ManyBody.ChargeTransport.Transport
 public import QICLean.ManyBody.Dynamics.BoundedDegreeImaginaryTime
 public import QICLean.ManyBody.Dynamics.ChannelWord.ComponentOscillation
 public import QICLean.ManyBody.Dynamics.ChannelWord.ExponentialShells
@@ -1494,6 +1492,7 @@ public import QICLean.ManyBody.Dynamics.DecayPropagationInverse
 public import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
 public import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
 public import QICLean.ManyBody.Dynamics.DyadicShell
+public import QICLean.ManyBody.Dynamics.FermionPropagation
 public import QICLean.ManyBody.Dynamics.GraphGrowth
 public import QICLean.ManyBody.Dynamics.GraphLocalization
 public import QICLean.ManyBody.Dynamics.GraphPropagation
@@ -1501,7 +1500,12 @@ public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
 public import QICLean.ManyBody.Dynamics.Interaction
 public import QICLean.ManyBody.Dynamics.InteractionOperations
 public import QICLean.ManyBody.Dynamics.LocalInteraction
+public import QICLean.ManyBody.Dynamics.LocalInteractionOperations
 public import QICLean.ManyBody.Dynamics.MetricGraph
+public import QICLean.ManyBody.Dynamics.Multiscale.LengthDecay
+public import QICLean.ManyBody.Dynamics.Multiscale.Localizing
+public import QICLean.ManyBody.Dynamics.Multiscale.Step
+public import QICLean.ManyBody.Dynamics.MultiscalePropagation
 public import QICLean.ManyBody.Dynamics.OneDimensionalImaginaryTime
 public import QICLean.ManyBody.Dynamics.OrderedLocality
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Bounds
@@ -1546,7 +1550,6 @@ public import QICLean.ManyBody.Entropy.Filter.PlaneMarginalTails
 public import QICLean.ManyBody.Entropy.Filter.Power
 public import QICLean.ManyBody.Entropy.Filter.Prefix
 public import QICLean.ManyBody.Entropy.Filter.Regularized.Coordinate
-public import QICLean.ManyBody.Entropy.Filter.Regularized.DiagonalVariation
 public import QICLean.ManyBody.Entropy.Filter.Regularized.ListCoordinates
 public import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
 public import QICLean.ManyBody.Entropy.Filter.Regularized.MinimizerStationarity
@@ -1562,6 +1565,7 @@ public import QICLean.ManyBody.Entropy.GibbsMarkov.Defs
 public import QICLean.ManyBody.Entropy.GibbsMarkov.GlobalMarkov
 public import QICLean.ManyBody.Entropy.GibbsMarkov.StripFunction
 public import QICLean.ManyBody.Entropy.InformationReset
+public import QICLean.ManyBody.Entropy.LocalTopologicalOrder
 public import QICLean.ManyBody.Entropy.MixedRegionEntropy
 public import QICLean.ManyBody.Entropy.MovementEtaRegional
 public import QICLean.ManyBody.Entropy.MutualInformationPerturbation
@@ -1663,6 +1667,7 @@ public import QICLean.ManyBody.Hamiltonian.SpectralFlow.FlowInteraction
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.GroundProjection
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Locality
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.MultiscaleLocality
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.PowerDecayLocality
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Projection
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.QuasiLocalFlow
@@ -1676,9 +1681,12 @@ public import QICLean.ManyBody.Hamiltonian.Stability.CommutingPauli
 public import QICLean.ManyBody.Hamiltonian.Stability.CommutingStabilizer
 public import QICLean.ManyBody.Hamiltonian.Stability.CommutingTQO
 public import QICLean.ManyBody.Hamiltonian.Stability.Continuity
+public import QICLean.ManyBody.Hamiltonian.Stability.Counterexamples
 public import QICLean.ManyBody.Hamiltonian.Stability.Defs
 public import QICLean.ManyBody.Hamiltonian.Stability.GapOfTransformation
 public import QICLean.ManyBody.Hamiltonian.Stability.GapStability
+public import QICLean.ManyBody.Hamiltonian.Stability.Indistinguishability
+public import QICLean.ManyBody.Hamiltonian.Stability.OrderedTransformation
 public import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
 public import QICLean.ManyBody.Hamiltonian.Stability.RelativeBound
 public import QICLean.ManyBody.Hamiltonian.Stability.Transformation
@@ -1818,6 +1826,7 @@ public import QICLean.ManyBody.Replica.Symbol.SkewSymbolBound
 public import QICLean.ManyBody.Sites.BinarySpinParity
 public import QICLean.ManyBody.Sites.Block
 public import QICLean.ManyBody.Sites.BlockState
+public import QICLean.ManyBody.Sites.CircleCoordinate
 public import QICLean.ManyBody.Sites.CompressedSiteCoordinates
 public import QICLean.ManyBody.Sites.Config
 public import QICLean.ManyBody.Sites.ConfigurationMap
@@ -1835,7 +1844,9 @@ public import QICLean.ManyBody.Sites.Dyadic.DyadicRefinement
 public import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 public import QICLean.ManyBody.Sites.Dyadic.MixedDyadicSquares
 public import QICLean.ManyBody.Sites.EndFactorization
+public import QICLean.ManyBody.Sites.FermionExpectation
 public import QICLean.ManyBody.Sites.FermionNet
+public import QICLean.ManyBody.Sites.FermionPermutation
 public import QICLean.ManyBody.Sites.GraphBall
 public import QICLean.ManyBody.Sites.GraphBoundary
 public import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
@@ -1867,6 +1878,7 @@ public import QICLean.ManyBody.Sites.Lattice.SupportColouring
 public import QICLean.ManyBody.Sites.Lattice.SupportCounting
 public import QICLean.ManyBody.Sites.Lattice.TorusBox
 public import QICLean.ManyBody.Sites.Lattice.TorusConnection
+public import QICLean.ManyBody.Sites.LocalExpectation
 public import QICLean.ManyBody.Sites.LocalNet
 public import QICLean.ManyBody.Sites.NearbyUnitary
 public import QICLean.ManyBody.Sites.OneMagnon

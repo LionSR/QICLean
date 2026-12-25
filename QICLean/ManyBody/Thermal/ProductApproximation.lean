@@ -114,109 +114,69 @@ theorem Interaction.exists_productForm_traceNorm_gibbsState_sub_le_of_hasCluster
     change connectingDist T {i} {i} < L
     rw [connectingDist_eq_zero (by simp)]
     exact_mod_cast hL
-  set b := |β| * J with hb
+  set large := IsLargeSupport near T
+  set G := overlapGraph T
+  set b := |β| * J
   obtain ⟨hK0, hw0, s, hs0, hsb, hweight⟩ := hweight
   have hb0 : 0 ≤ b := by positivity
-  -- The terms `h_k + c`, where `-β c = s` is the shift of the terms `-β h_k`.
-  let c : ℝ := -(β⁻¹ * s)
-  have hc : -β * c = s := by
-    rcases eq_or_ne β 0 with h | h
-    · have : b = 0 := by rw [hb, h, abs_zero, zero_mul]
-      rw [h, neg_zero, zero_mul]
-      linarith
-    · change -β * -(β⁻¹ * s) = s
-      rw [neg_mul_neg, mul_inv_cancel_left₀ h]
-  let Ψ : Interaction X T := ⟨fun k ↦ Φ.term k + c • 1, fun k ↦ add_mem (Φ.mem k)
-    (Submodule.smul_of_tower_mem (Subalgebra.toSubmodule
-      (supportedOperators X (T k)).toSubalgebra) c (one_mem (supportedOperators X (T k))))⟩
-  have hΨh : ∀ k, (Ψ.term k).IsHermitian := fun k ↦
-    (hΦ k).add (Matrix.isHermitian_one.smul (IsSelfAdjoint.all c))
-  have hy : ∀ k, -β • Ψ.term k = -β • Φ.term k + s • 1 := fun k ↦ by
-    change -β • (Φ.term k + c • 1) = _
-    rw [smul_add, smul_smul, hc]
+  -- The terms `y_k = -β h_k + s`; the Gibbs state is proportional to `e^Y`, `Y = ∑_k y_k`.
+  let Ψ : Interaction X T := ⟨fun k ↦ -β • Φ.term k + s • 1, fun k ↦
+    have hsmul (c : ℝ) {A : Matrix (Config X) (Config X) ℂ} (hA : A ∈ supportedOperators X (T k)) :
+        c • A ∈ supportedOperators X (T k) := Submodule.smul_of_tower_mem
+      (Subalgebra.toSubmodule (supportedOperators X (T k)).toSubalgebra) c hA
+    add_mem (hsmul _ (Φ.mem k)) (hsmul _ (one_mem _))⟩
+  have hβh : ∀ k, (-β • Φ.term k).IsHermitian := fun k ↦ (hΦ k).smul (IsSelfAdjoint.all (-β))
+  have hyh : ∀ k, (Ψ.term k).IsHermitian := fun k ↦
+    (hβh k).add (Matrix.isHermitian_one.smul (IsSelfAdjoint.all s))
   have hnorm : ∀ k, ‖-β • Φ.term k‖ ≤ b := fun k ↦ by
     rw [norm_smul, Real.norm_eq_abs, abs_neg]
     exact mul_le_mul_of_nonneg_left (hJ k) (abs_nonneg β)
-  have hyh : ∀ k, (-β • Ψ.term k).IsHermitian := fun k ↦
-    (hΨh k).smul (IsSelfAdjoint.all (-β))
-  have hy0 : ∀ k, 0 ≤ -β • Ψ.term k + (b - s) • 1 := fun k ↦ by
-    rw [hy, add_assoc, ← add_smul, add_sub_cancel]
-    exact nonneg_add_smul_one_of_norm_le ((hΦ k).smul (IsSelfAdjoint.all (-β))) (hnorm k)
-  have hyn : ∀ k, ‖-β • Ψ.term k‖ ≤ b + s := fun k ↦ by
-    rw [hy]
+  have hy0 : ∀ k, 0 ≤ Ψ.term k + (b - s) • 1 := fun k ↦ by
+    change 0 ≤ -β • Φ.term k + s • 1 + (b - s) • 1
+    rw [add_assoc, ← add_smul, add_sub_cancel]
+    exact nonneg_add_smul_one_of_norm_le (hβh k) (hnorm k)
+  have hyn : ∀ k, ‖Ψ.term k‖ ≤ b + s := fun k ↦ by
     refine (norm_add_le _ _).trans (add_le_add (hnorm k) ?_)
     rw [norm_smul, Real.norm_of_nonneg hs0, norm_one, mul_one]
-  set H := Ψ.hamiltonian with hH
-  have hHh : H.IsHermitian := isHermitian_hamiltonian hΨh
-  have hgibbs : gibbsState β Φ.hamiltonian = gibbsState β H := by
-    have : H = Φ.hamiltonian + (Fintype.card κ * c) • 1 := by
-      rw [hH, LocalInteraction.hamiltonian, sum_add_distrib, sum_const, card_univ,
-        ← Nat.cast_smul_eq_nsmul ℝ, smul_smul]
+  have hgibbs : gibbsState β Φ.hamiltonian = gibbsState (-1) (∑ k, Ψ.term k) := by
+    have : ∑ k, Ψ.term k = -β • Φ.hamiltonian + (Fintype.card κ * s) • 1 := by
+      change ∑ k, (-β • Φ.term k + s • 1) = _
+      rw [sum_add_distrib, sum_const, card_univ, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul,
+        ← smul_sum]
       rfl
-    rw [this, gibbsState_add_smul_one]
-  set Z := (NormedSpace.exp (-β • H)).trace.re with hZ
-  have hZ0 : 0 < Z :=
-    (Complex.pos_iff.mp (hHh.smul (IsSelfAdjoint.all (-β))).posDef_exp.trace_pos).1
-  set ρ' := truncatedExp (overlapGraph T) (IsLargeSupport near T) Ψ.term β with hρ'
+    rw [this, gibbsState_add_smul_one, ← gibbsState_eq_neg_one]
+  set Z := (NormedSpace.exp (∑ k, Ψ.term k)).trace.re
+  have hZ0 : 0 < Z := (Complex.pos_iff.mp
+    (isHermitian_hamiltonian (Φ := Ψ) hyh).posDef_exp.trace_pos).1
+  set ρ' := truncatedExp G large Ψ.term (-1)
   have hherm : (Z⁻¹ • ρ').IsHermitian :=
-    (isHermitian_truncatedExp _ _ hΨh β).smul (IsSelfAdjoint.all _)
+    (isHermitian_truncatedExp _ _ hyh (-1)).smul (IsSelfAdjoint.all _)
   refine ⟨Z⁻¹ • ρ', hherm, ?_, ?_⟩
-  · have hv0 : 0 ≤ Real.exp (b + s) - 1 := sub_nonneg.2 (Real.one_le_exp (by positivity))
-    have hS := sum_connected_pow_le hα0 hα hw0 hr hL
-      (F := largeConnected (overlapGraph T) (IsLargeSupport near T)) fun C hC ↦
-        ⟨((mem_largeConnected _).1 hC).1, le_card_of_isLargeSupport
-          ((mem_largeConnected _).1 hC).1 ((mem_largeConnected _).1 hC).2⟩
+  · have hS := sum_connected_pow_le hα0 hα hw0 hr hL (F := largeConnected G large) fun C hC ↦
+      have hC := (mem_largeConnected _).1 hC
+      ⟨hC.1, le_card_of_isLargeSupport hC.1 hC.2⟩
     refine Matrix.traceNorm_le_of_forall_contraction _ _ fun O hO ↦ ?_
     have hD : gibbsState β Φ.hamiltonian - Z⁻¹ • ρ' =
-        Z⁻¹ • (NormedSpace.exp (-(β • H)) - ρ') := by
-      rw [hgibbs, gibbsState, smul_sub, ← neg_smul]
-    have hDh : (gibbsState β Φ.hamiltonian - Z⁻¹ • ρ').IsHermitian :=
-      (gibbsState_posSemidef β (isHermitian_hamiltonian hΦ)).1.sub hherm
-    have hsub : NormedSpace.exp (-(β • H)) - ρ' = _ :=
-      exp_sub_truncatedExp (overlapGraph T) (IsLargeSupport near T) (h := Ψ.term) (hH := hH) β
-    rw [hDh.eq, hD, hsub, Matrix.trace_mul_comm, Matrix.mul_smul, Matrix.trace_smul,
-      Matrix.mul_neg, Matrix.trace_neg,
-      Matrix.mul_sum, Matrix.trace_sum, norm_smul, norm_neg, Real.norm_of_nonneg (inv_pos.2 hZ0).le,
-      inv_mul_le_iff₀ hZ0]
-    refine (norm_sum_nonempty_admissible_le (overlapGraph T) (large := IsLargeSupport near T)
-      hZ0.le (f := fun C ↦ (Real.exp (b + s) - 1) ^ #C *
-        Real.exp ((b - s) * #(C ∪ boundary (overlapGraph T) C)))
+        Z⁻¹ • (NormedSpace.exp (-((-1 : ℝ) • ∑ k, Ψ.term k)) - ρ') := by
+      rw [hgibbs, gibbsState, smul_sub, ← neg_smul, neg_neg, one_smul]
+    rw [((gibbsState_posSemidef β (isHermitian_hamiltonian hΦ)).1.sub hherm).eq, hD,
+      exp_sub_truncatedExp G large rfl, Matrix.trace_mul_comm, Matrix.mul_smul, Matrix.trace_smul,
+      Matrix.mul_neg, Matrix.trace_neg, Matrix.mul_sum, Matrix.trace_sum, norm_smul, norm_neg,
+      Real.norm_of_nonneg (inv_pos.2 hZ0).le, inv_mul_le_iff₀ hZ0]
+    have hv0 : 0 ≤ Real.exp (b + s) - 1 := sub_nonneg.2 (Real.one_le_exp (by positivity))
+    refine (norm_sum_nonempty_admissible_le G (large := large) hZ0.le
+      (f := fun C ↦ (Real.exp (b + s) - 1) ^ #C * Real.exp ((b - s) * #(C ∪ boundary G C)))
       (fun C ↦ by positivity) fun U hUl hU ↦ ?_).trans ?_
-    · have hdisj : Disjoint (U.biUnion (boundary (overlapGraph T))) (U.biUnion id) := hU
-      set B := U.biUnion (boundary (overlapGraph T))
-      set C := U.biUnion id
-      have hpart : (O * ((-1 : ℂ) ^ #U • clusterPart H Ψ.term B C β)).trace =
-          (-1 : ℂ) ^ #U * setPart (fun S ↦ (O *
-            NormedSpace.exp ((1 : ℝ) • ∑ k ∈ S, -β • Ψ.term k) *
-              (1 * NormedSpace.exp ((0 : ℝ) • ∑ k ∈ S, -β • Ψ.term k))).trace) B C := by
-        rw [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul, clusterPart, setPart, Matrix.mul_sum,
-          Matrix.trace_sum]
-        congr 1
-        refine sum_congr rfl fun D hD ↦ ?_
-        have hBD : Disjoint B D := hdisj.mono_right (mem_powerset.1 hD)
-        have hsum : H - ∑ k ∈ B, Ψ.term k - ∑ k ∈ D, Ψ.term k =
-            ∑ k ∈ (B ∪ D)ᶜ, Ψ.term k := by
-          rw [sub_sub, ← sum_union hBD, sub_eq_iff_eq_add, sum_compl_add_sum]
-          rfl
-        rw [hsum, one_smul, zero_smul, NormedSpace.exp_zero, Matrix.mul_one, Matrix.mul_one,
-          ← smul_sum, neg_smul, Matrix.mul_smul, Matrix.trace_smul, zsmul_eq_mul, smul_eq_mul]
-        push_cast
-        rfl
-      rw [hpart, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul]
-      refine (norm_setPart_trace_mul_exp_mul_exp_le hyh hy0 hyn zero_le_one le_rfl (add_zero 1) O 1
-        hdisj).trans ?_
-      have hZ' : (NormedSpace.exp (∑ k, -β • Ψ.term k)).trace.re = Z := by
-        rw [← smul_sum]; rfl
-      rw [hZ', norm_one, mul_one]
-      exact mul_le_mul (mul_le_of_le_one_left hZ0.le hO)
-        (prod_weight_le (overlapGraph T) hv0 (sub_nonneg.2 hsb) hU fun C hC ↦
-          ((mem_largeConnected _).1 (hUl hC)).1) (by positivity) hZ0.le
-    · have hsumw := (sum_le_sum (s := largeConnected (overlapGraph T) (IsLargeSupport near T))
-        fun C hC ↦ hweight C ((mem_largeConnected _).1 hC).1).trans_eq
-        (mul_sum _ _ _).symm
+    · rw [Matrix.mul_smul, Matrix.trace_smul, norm_smul, norm_pow, norm_neg, norm_one, one_pow,
+        one_mul]
+      exact (norm_trace_mul_clusterPart_neg_one_le hyh hy0 hyn O hU).trans
+        (mul_le_mul (mul_le_of_le_one_left hZ0.le hO) (prod_weight_le G hv0 (sub_nonneg.2 hsb) hU
+          fun C hC ↦ ((mem_largeConnected _).1 (hUl hC)).1) (by positivity) hZ0.le)
+    · have hsumw := (sum_le_sum fun C hC ↦ hweight C ((mem_largeConnected (large := large) _).1
+        hC).1).trans_eq (mul_sum _ _ _).symm
       have hbound := hsumw.trans (mul_le_mul_of_nonneg_left hS hK0)
       gcongr
-  · have h := exists_productForm_smul_truncatedExp_card_index T near hnear Ψ β
+  · have h := exists_productForm_smul_truncatedExp_card_index T near hnear Ψ (-1)
       ((Z⁻¹ : ℝ) : ℂ) (fun i ↦ {k | ∃ j ∈ T k, near i j}) fun i C hC hi k hk ↦ by
         obtain ⟨j, hj⟩ := hC.1 k hk
         exact mem_filter.2 ⟨mem_univ _, j, hj, hC.related hi (mem_biUnion.2 ⟨k, hk, hj⟩)⟩

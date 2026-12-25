@@ -30,9 +30,7 @@ rank--nullity counts.
 
 * `Matrix.rank_map_algebraMap`: extending scalars along a faithful field
   extension preserves the rank of a finite matrix.
-* `Matrix.rank_add_finrank_ker`, `Matrix.rank_add_card_le_of_mulVec_eq_zero`: rank–nullity for a
-  matrix with `n` columns, and the bound it gives when the matrix annihilates a linearly
-  independent family.
+* `Matrix.rank_add_finrank_ker`: rank–nullity for a matrix with `n` columns.
 * `Matrix.rank_add_le`, `Matrix.rank_sub_le`: subadditivity of the rank.
 * `Matrix.rank_mul_mul_eq_of_mul_eq_one`: multiplication by a left-invertible matrix on the left
   and by a right-invertible matrix on the right preserves the rank.
@@ -213,13 +211,6 @@ theorem rank_add_finrank_ker {m : Type*} {n : ℕ} (M : Matrix m (Fin n) K) :
   rw [← finrank_range_mulVecLin, LinearMap.finrank_range_add_finrank_ker, finrank_pi,
     Fintype.card_fin]
 
-/-- A matrix with `n` columns that annihilates a linearly independent family has rank at most
-`n` minus the size of the family. -/
-theorem rank_add_card_le_of_mulVec_eq_zero {m ι : Type*} [Fintype ι] {n : ℕ}
-    {M : Matrix m (Fin n) K} {v : ι → Fin n → K} (hv : LinearIndependent K v)
-    (hM : ∀ i, M *ᵥ v i = 0) : M.rank + Fintype.card ι ≤ n :=
-  (Nat.add_le_add_left (hv.card_le_finrank_of_mem hM) _).trans_eq M.rank_add_finrank_ker
-
 /-- Multiplication on the left by a matrix with a left inverse and on the right by a matrix with a
 right inverse preserves the rank. -/
 theorem rank_mul_mul_eq_of_mul_eq_one {l m n o : Type*} [Fintype l] [Fintype m] [Fintype n]
@@ -250,18 +241,6 @@ theorem rank_sub_le {m n : Type*} [Finite m] [Finite n] (A B : Matrix m n K) :
   have hB : -B = B * (-1 : Matrix n n K) := by rw [Matrix.mul_neg, Matrix.mul_one]
   rw [sub_eq_add_neg, hB]
   exact (rank_add_le A _).trans (Nat.add_le_add_left (rank_mul_le_left B _) _)
-
-/-- A diagonal matrix of size `n` with two zero diagonal entries has rank at most `n - 2`. -/
-theorem rank_diagonal_add_two_le {n : ℕ} {w : Fin n → K} {a b : Fin n} (hab : a ≠ b)
-    (ha : w a = 0) (hb : w b = 0) : (diagonal w).rank + 2 ≤ n := by
-  classical
-  rw [rank_diagonal, Fintype.card_subtype]
-  have h := Finset.card_filter_add_card_filter_not (s := Finset.univ) fun i ↦ w i ≠ 0
-  rw [Finset.card_univ, Fintype.card_fin] at h
-  have h2 : ({a, b} : Finset (Fin n)).card ≤ (Finset.univ.filter fun i ↦ ¬w i ≠ 0).card :=
-    Finset.card_le_card (by simp [Finset.insert_subset_iff, ha, hb])
-  rw [Finset.card_pair hab] at h2
-  omega
 
 end Matrix
 

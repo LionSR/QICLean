@@ -95,7 +95,7 @@ private theorem isHermitian_smul_sitePart (hΨ : ∀ k, (Ψ.term k).IsHermitian)
 private theorem hamiltonian_append_smul {ι : Type*} [Fintype ι] {T : ι → Finset V}
     (Φ : Interaction X T) (s : ℝ) :
     (Φ.append (s • Ψ)).hamiltonian = Φ.hamiltonian + (s : ℂ) • Ψ.hamiltonian := by
-  rw [Interaction.hamiltonian_append, Interaction.hamiltonian_smul,
+  rw [Interaction.hamiltonian_append, LocalInteraction.hamiltonian_smul,
     RCLike.real_smul_eq_coe_smul (K := ℂ)]
   rfl
 
@@ -204,9 +204,9 @@ private theorem exists_norm_filtered_sitePart_sub_le {p : ℕ} (hp : 1 ≤ p) {�
     rw [abs_of_nonneg (mul_nonneg hs.1 hs₀.1)]
     exact (mul_le_of_le_one_left hs₀.1 hs.2).trans hs₀.2
   have hloc (r : Fin N) (l : ℕ) := hgen G Φ hΦ hΦh N ((s * s₀) • Ψ)
-    (fun k ↦ Interaction.isHermitian_smul_term _ (hΨh k))
+    (fun k ↦ LocalInteraction.isHermitian_smul_term _ (hΨh k))
     (fun k ↦ by
-      rw [Interaction.norm_smul_term]
+      rw [LocalInteraction.norm_smul_term]
       exact (mul_le_of_le_one_left (norm_nonneg _) hss).trans
         ((hΨ k).trans (mul_le_of_le_one_left (hf0 _) hJ1)))
     (graphBall G u r) ((s₀ : ℂ) • Ψ.term (u, r))
@@ -304,7 +304,8 @@ private theorem exists_norm_ballPropagator_sub_regionExpectation_le (Kg : ℝ) (
   · obtain ⟨Cg, cg, hCg, hcg, hgr⟩ := hr
     obtain ⟨C₄, hC₄, hdec⟩ := exists_hasDecayBound_graphBall.{uV} Kg kg hCg hα hα1
       (by positivity : 0 ≤ cg / 4) (two_rpow_mul_quarter_lt hcg hα1)
-    obtain ⟨C₅, hC₅, hprop⟩ := exists_norm_propagator_sub_regionExpectation_le.{uV, uX, uV} Kg kg
+    obtain ⟨C₅, hC₅, hprop⟩ :=
+        exists_norm_propagator_sub_regionExpectation_le.{uV, max uV uX, uV} Kg kg
       C₄ (by positivity : 0 < cg / 4) hα hα1
     have hE : HasStretchedRate (fun l : ℕ ↦ C₄ * (C₅ * Real.exp (-(cg / 4 * (l : ℝ) ^ α)))) α :=
       ((hasStretchedRate_exp_rpow (by positivity) α).const_mul C₅).const_mul C₄
@@ -411,7 +412,7 @@ theorem exists_norm_perturbedFlow_sub_regionExpectation_le {p : ℕ} (hp : 1 ≤
 
 /-- An integral over `[0, 1]` of operators with a uniform localization error has the same
 localization error. -/
-private theorem norm_integral_sub_regionExpectation_le {V : Type*} [Fintype V] [DecidableEq V]
+theorem norm_integral_sub_regionExpectation_le {V : Type*} [Fintype V] [DecidableEq V]
     {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
     {g : ℝ → Matrix (Config X) (Config X) ℂ} (hg : ContinuousOn g (Set.Icc 0 1)) {D : Finset V}
     {B : ℝ} (h : ∀ s ∈ Set.Icc (0 : ℝ) 1, ‖g s - regionExpectation D (g s)‖ ≤ B) :

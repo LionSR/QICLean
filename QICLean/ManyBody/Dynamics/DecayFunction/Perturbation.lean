@@ -23,6 +23,7 @@ the propagation bounds, with constants independent of the system.
 
 ## Main results
 
+* `ManyBody.hasDecayBound_singleton` — on-site terms.
 * `ManyBody.HasDecayBound.sumElim` — two interactions on the same system.
 * `ManyBody.exists_hasDecayBound_append` — a uniformly local interaction with a perturbation.
 
@@ -37,6 +38,21 @@ open Matrix
 open scoped Matrix.Norms.L2Operator
 
 namespace ManyBody
+
+/-- **On-site terms** of norm at most `b` have the decay bound `b` for every nonnegative function
+that is at least `1` at distance zero. -/
+theorem hasDecayBound_singleton {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+    {β : V → ℝ} {F : ℕ∞ → ℝ} {b : ℝ} (hb : 0 ≤ b) (hF : ∀ d, 0 ≤ F d) (hF0 : 1 ≤ F 0)
+    (hβ : ∀ v, β v ≤ b) : HasDecayBound G (fun v ↦ ({v} : Finset V)) β F b := fun x y ↦ by
+  by_cases hxy : x = y
+  · subst hxy
+    rw [show (Finset.univ.filter fun v : V ↦ x ∈ ({v} : Finset V) ∧ x ∈ ({v} : Finset V)) = {x} by
+      ext v; simp [eq_comm], Finset.sum_singleton, SimpleGraph.edist_self]
+    exact (hβ x).trans (le_mul_of_one_le_right hb hF0)
+  · rw [Finset.sum_eq_zero fun v hv ↦ ?_]
+    · exact mul_nonneg hb (hF _)
+    · obtain ⟨-, h1, h2⟩ := Finset.mem_filter.mp hv
+      exact absurd ((Finset.mem_singleton.mp h1).trans (Finset.mem_singleton.mp h2).symm) hxy
 
 /-- Two families of weighted supports have together the sum of their decay bounds. -/
 theorem HasDecayBound.sumElim {V : Type*} [DecidableEq V] {G : SimpleGraph V}

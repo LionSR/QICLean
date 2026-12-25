@@ -121,13 +121,6 @@ lemma mem_conjKrausSpan_iff {ι : Type*} (K : ι → Mat) (M : Mat) :
     rintro _ ⟨i, rfl⟩
     exact Submodule.subset_span ⟨i, rfl⟩
 
-/-- The adjoint one-letter Kraus span has dimension equal to the Kraus rank. -/
-lemma finrank_conjKrausSpan {ι : Type*} (K : ι → Mat) :
-    Module.finrank ℂ (conjKrausSpan K) = krausRank K :=
-  finrank_eq_of_conjTranspose_iff
-    (fun M hM ↦ (mem_conjKrausSpan_iff K Mᴴ).mpr (by simpa using hM))
-    (fun M hM ↦ (mem_conjKrausSpan_iff K M).mp hM)
-
 /-- For a positivity-improving Kraus family \(K\), every nonzero matrix trace-orthogonal to
 \(S_1(K)\) has rank at least two: if \(\operatorname{tr}(K_i u w^\dagger) = 0\) for all \(i\), then
 \(E_K(u u^\dagger) w = 0\). -/
