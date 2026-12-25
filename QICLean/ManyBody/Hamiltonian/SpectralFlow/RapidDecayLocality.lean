@@ -20,25 +20,29 @@ import QICLean.ManyBody.Dynamics.DecayFunction.Perturbation
 import QICLean.ManyBody.Dynamics.DecayFunction.RapidDecay
 import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
 import QICLean.ManyBody.Dynamics.RapidDecay
-import QICLean.ManyBody.Dynamics.RemovedTerms
+import QICLean.ManyBody.Dynamics.SiteWeights
+import QICLean.ManyBody.Hamiltonian.SpectralFlow.Locality
 import QICLean.Analysis.FilterFunction.FlowKernelDecay
 import QICLean.Analysis.Real.StretchedExponentialSummability
+import Mathlib.Analysis.PSeries
 
 /-!
 # Locality of time averages for perturbations of rapid decay
 
-Let `H` be the Hamiltonian of a uniformly local interaction with a perturbation on balls whose terms
-decay faster than every power of the radius. The propagation bound with a power of the distance has
-the error `e^{v|t|} l^{-q}`, which is useful only for times of order `log l`, whereas the averages
-of the spectral flow need times of order a power of `l`. The terms of radius above `R = √l` are
-therefore removed. The remaining interaction has a propagation bound with the error
-`e^{v|t| - l / (R + 1)}` and a velocity `v` that does not depend on `R`; the removed terms change
-the evolution by at most `|t|` times a function of rapid decay in `R`. Hence the average against a
-kernel with stretched-exponential decay is localized on the neighbourhood of radius `l` up to an
-error of rapid decay in `l`.
+Let `H` be the Hamiltonian of a uniformly local interaction with a perturbation on balls. The
+propagation bound with a power of the distance has the error `e^{v|t|} l^{-q}`, which is useful only
+for times of order `log l`, whereas the averages of the spectral flow need times of order a power of
+`l`. The terms of radius above a cutoff `R` are therefore removed. The remaining interaction has a
+propagation bound with the error `e^{v|t| - l / (R + 1)}` and a velocity `v` that does not depend on
+`R`. The removed terms change the evolution of an operator on `S` by at most `|S|` times a power of
+`1 + |t|` and the tail `φ(R)` of the norms of the perturbation at one site. Hence the average
+against a kernel with stretched-exponential decay is localized on the neighbourhood of radius `l`
+up to `e^{-c (l / (R + 1))^β} + φ(R)`. For rapid decay the cutoff `R = √l` suffices.
 
 ## Main results
 
+* `ManyBody.exists_norm_heisenbergAverage_sub_le_of_tail` — a general kernel, with the error in
+  terms of the tails of the perturbation.
 * `ManyBody.exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay` — a general kernel.
 * `ManyBody.exists_norm_spectralFlowGenerator_sub_le_of_hasRapidDecay` — the generator of the
   spectral flow and the spectral filter.
@@ -56,6 +60,209 @@ open scoped Matrix.Norms.L2Operator
 namespace ManyBody
 
 universe uV uX uk
+
+/-- **Locality of time averages, from the tails of the perturbation.** Let `Φ` be uniformly local
+and let `Ψ` have terms on the balls `B_r(u)` of norm at most `f r`. Let `φ(R)` bound the tails of
+`∑_r (r + 1)^{kg + 1} f(r)`, where `φ(R) ≤ B (R + 1)^{-a}` with `a > 2 (kg + 1)`. For a kernel `k`
+with `|k t| ≤ C₀ e^{-c₀ |t|^β}`, the average of the evolution of an operator `A` on `S` under the
+two interactions together is localized on the neighbourhood of radius `l` of `S` up to
+`C ‖A‖ (|S| + 1) (e^{-c (l / (R + 1))^β} + φ(R))`, for every `R`. The constants depend on the listed
+parameters only. The terms of radius above `R` are removed; the number of sites of the ball of
+radius `l` does not occur. -/
+theorem exists_norm_heisenbergAverage_sub_le_of_tail {β C₀ c₀ : ℝ} (hβ : 0 < β) (hβ1 : β ≤ 1)
+    (hC₀ : 0 ≤ C₀) (hc₀ : 0 < c₀) (R₀ vR : ℕ) (b₀ Kg : ℝ) (kg : ℕ) {f φ : ℕ → ℝ}
+    (hf0 : ∀ r, 0 ≤ f r) (hφ0 : ∀ r, 0 ≤ φ r)
+    (hφ : ∀ R N : ℕ, ∑ r ∈ Finset.Ico R N, ((r : ℝ) + 1) ^ (kg + 1) * f r ≤ φ R) {B a : ℝ}
+    (hB : 0 ≤ B) (ha : 2 * ((kg : ℝ) + 1) < a) (hφB : ∀ R, φ R ≤ B / ((R : ℝ) + 1) ^ a) :
+    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧
+      ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
+        [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
+        (G : SimpleGraph V) (Φ : Interaction X T), IsUniformlyLocal G Φ R₀ vR b₀ Kg kg →
+        (∀ i, (Φ.term i).IsHermitian) →
+        ∀ (N : ℕ) (Ψ : Interaction X (fun k : V × Fin N ↦ graphBall G k.1 (k.2 : ℕ))),
+        (∀ k, (Ψ.term k).IsHermitian) → (∀ k, ‖Ψ.term k‖ ≤ f k.2) →
+        ∀ k : ℝ → ℝ, (∀ t, |k t| ≤ C₀ * Real.exp (-(c₀ * |t| ^ β))) → Integrable k →
+        ∀ S : Finset V, ∀ A ∈ supportedOperators X S, ∀ l R : ℕ,
+          ‖heisenbergAverage k (Φ.append Ψ).hamiltonian A -
+              regionExpectation (graphNeighborhood G S l)
+                (heisenbergAverage k (Φ.append Ψ).hamiltonian A)‖ ≤
+            ‖A‖ * (S.card + 1) *
+              (C * (Real.exp (-(c * (1 / ((R : ℝ) + 1) * l) ^ β)) + φ R)) := by
+  have hkg : (0 : ℝ) ≤ kg := Nat.cast_nonneg _
+  have ha0 : 0 < a := by linarith
+  -- the decay bounds of the interactions without the terms of radius above `R`
+  set m₀ : ℝ := Real.exp (-(R₀ : ℝ)) / ((R₀ : ℝ) + 1) ^ a with hm₀
+  have hm₀0 : 0 < m₀ := by positivity
+  set b : ℝ := |b₀| / m₀ + |Kg| * (B * 2 ^ a * Real.exp 2) with hb
+  have hb0 : 0 ≤ b := by positivity
+  have hq : (kg : ℝ) + 1 < a := by linarith
+  -- a cutoff `j^{1-η}` for which the weights of the sites are summable
+  obtain ⟨η, hη, hη1, hηa⟩ : ∃ η : ℝ, 0 < η ∧ η ≤ 1 ∧ 2 * ((kg : ℝ) + 1) < (1 - η) * a := by
+    refine ⟨(1 - 2 * ((kg : ℝ) + 1) / a) / 2, ?_, ?_, ?_⟩
+    · linarith [(div_lt_one ha0).mpr ha]
+    · linarith [div_nonneg (by positivity : 0 ≤ 2 * ((kg : ℝ) + 1)) ha0.le]
+    · have h1 : 2 * ((kg : ℝ) + 1) / a * a = 2 * ((kg : ℝ) + 1) := div_mul_cancel₀ _ ha0.ne'
+      nlinarith
+  obtain ⟨M, hM⟩ : ∃ M : ℝ, ∀ n, ∑ j ∈ Finset.range n,
+      ((j : ℝ) + 1) ^ (2 * kg + 1) * (|Kg| * φ ⌊(j : ℝ) ^ (1 - η)⌋₊) ≤ M := by
+    have hs : Summable fun j : ℕ ↦ |Kg| * (B * 2 ^ a) *
+        (1 / ((j : ℝ) + 1) ^ ((1 - η) * a - (2 * kg + 1))) := by
+      have h1 : 1 < (1 - η) * a - (2 * kg + 1) := by linarith
+      exact ((summable_nat_add_iff 1).mpr (Real.summable_one_div_nat_rpow.mpr h1)).congr
+        (fun j ↦ by push_cast; rfl) |>.mul_left _
+    refine ⟨_, fun n ↦ (Finset.sum_le_sum fun j _ ↦ ?_).trans
+      (hs.sum_le_tsum (Finset.range n) fun j _ ↦ by positivity)⟩
+    have hj : (0 : ℝ) < (j : ℝ) + 1 := by positivity
+    have h1 : ((j : ℝ) + 1) ^ (1 - η) ≤ 2 * ((⌊(j : ℝ) ^ (1 - η)⌋₊ : ℝ) + 1) := by
+      have h2 := Real.rpow_add_le_add_rpow (Nat.cast_nonneg (α := ℝ) j) zero_le_one
+        (sub_nonneg.mpr hη1) (by linarith : 1 - η ≤ 1)
+      rw [Real.one_rpow] at h2
+      linarith [Nat.lt_floor_add_one ((j : ℝ) ^ (1 - η)),
+        Nat.cast_nonneg (α := ℝ) ⌊(j : ℝ) ^ (1 - η)⌋₊]
+    have h3 : φ ⌊(j : ℝ) ^ (1 - η)⌋₊ ≤ B * 2 ^ a / ((j : ℝ) + 1) ^ ((1 - η) * a) := by
+      refine (hφB _).trans ?_
+      rw [div_le_div_iff₀ (by positivity) (by positivity), mul_assoc,
+        ← Real.mul_rpow zero_le_two (by positivity), Real.rpow_mul hj.le]
+      gcongr
+    calc _ ≤ ((j : ℝ) + 1) ^ (2 * kg + 1) *
+          (|Kg| * (B * 2 ^ a / ((j : ℝ) + 1) ^ ((1 - η) * a))) := by gcongr
+      _ = _ := by
+          rw [Real.rpow_sub hj, show (2 * (kg : ℝ) + 1) = ((2 * kg + 1 : ℕ) : ℝ) by push_cast; ring,
+            Real.rpow_natCast]
+          field_simp
+  obtain ⟨C₁, P, hC₁, hrem⟩ := exists_norm_heisenbergEvolution_sub_restrict_le_of_tail.{uV, uX,
+    max uk uV} Kg kg hq hη hη1 hb0 (fun R ↦ mul_nonneg (abs_nonneg Kg) (hφ0 R)) hM
+  obtain ⟨N₀, C, hN₀, hC, hF⟩ := exists_isDecayFunction_stretchedDecayFunction_of_lt.{uV} Kg hq
+  set v : ℝ := 2 * b * C + 1 with hv
+  have hv0 : 0 < v := by positivity
+  obtain ⟨C₂, c₂, hC₂, hc₂, havg⟩ :=
+    exists_norm_heisenbergAverage_sub_regionExpectation_le.{uV, uX} hβ hβ1 hC₀ hc₀ hv0
+  let k₀ : ℝ → ℝ := fun t ↦ C₀ * Real.exp (-(c₀ * |t| ^ β))
+  have hk₀0 (t : ℝ) : 0 ≤ k₀ t := by positivity
+  have hg : Integrable fun t ↦ k₀ t * (1 + |t|) ^ P := by
+    have h1 : Integrable fun t : ℝ ↦ ∑ m ∈ Finset.range (P + 1),
+        C₀ * (P.choose m) * (|t| ^ m * Real.exp (-(c₀ * |t| ^ β))) :=
+      integrable_finsetSum _ fun m _ ↦
+        (Real.integrable_pow_abs_mul_exp_neg_mul_rpow m hc₀ hβ).const_mul _
+    refine h1.congr (Filter.Eventually.of_forall fun t ↦ ?_)
+    simp only [k₀]
+    rw [add_comm (1 : ℝ), add_pow, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun m _ ↦ ?_
+    rw [one_pow]
+    ring
+  set I := ∫ t, k₀ t * (1 + |t|) ^ P with hI
+  have hI0 : 0 ≤ I := integral_nonneg fun t ↦ mul_nonneg (hk₀0 t) (by positivity)
+  set K := (2 * N₀ / C + 1) * C₂ + 2 * C₁ * |Kg| * I with hK
+  have hK0 : 0 < K := by positivity
+  refine ⟨K, c₂, hK0, hc₂, ?_⟩
+  intro V _ _ X _ _ ι _ T G Φ hΦ hΦh N Ψ hΨh hΨ k hk hki S A hA l R
+  classical
+  have hG := hΦ.card_sphere_le
+  let rad : ι ⊕ (V × Fin N) → ℕ := Sum.elim (fun _ ↦ 0) fun k ↦ (k.2 : ℕ)
+  set Θ := Φ.append Ψ
+  have hΘh (k) : (Θ.term k).IsHermitian := Interaction.forall_append_term hΦh hΨh k
+  have hdec (R : ℕ) : HasDecayBound G (Sum.elim T fun k : V × Fin N ↦ graphBall G k.1 (k.2 : ℕ))
+      (fun k ↦ ‖(Θ.restrict fun k ↦ rad k ≤ R).term k‖)
+      (stretchedDecayFunction (1 / ((R : ℝ) + 1)) 1 a) b := by
+    have hc1 : 1 / ((R : ℝ) + 1) ≤ 1 := by rw [div_le_one (by positivity)]; simp
+    have h1 := hΦ.hasDecayBound (antitone_stretchedDecayFunction (c := 1 / ((R : ℝ) + 1))
+      (by positivity) zero_le_one a ha0.le) (stretchedDecayFunction_nonneg _ _ _) hm₀0 (by
+        rw [stretchedDecayFunction_natCast, Real.rpow_one, hm₀]
+        gcongr
+        exact mul_le_of_le_one_left (Nat.cast_nonneg _) hc1)
+    have h2 := hasDecayBound_graphBall_truncated_of_tail hG hf0 hφ ha0.le hB hφB R
+      (β := fun k ↦ ‖(Θ.restrict fun k ↦ rad k ≤ R).term (.inr k)‖) fun k ↦ by
+        by_cases hkR : (k.2 : ℕ) ≤ R
+        · rw [ite_eq_left hkR, Interaction.restrict_term_of_pos (p := fun k ↦ rad k ≤ R)
+            (i := .inr k) hkR]
+          exact hΨ k
+        · rw [ite_eq_right hkR,
+            Interaction.restrict_term_of_neg (p := fun k ↦ rad k ≤ R)
+            (i := .inr k) hkR, norm_zero]
+    convert h1.sumElim h2 using 1
+    ext k
+    rcases k with k | k
+    · rw [Interaction.restrict_term_of_pos (p := fun k ↦ rad k ≤ R) (i := .inl k)
+        (Nat.zero_le R)]; rfl
+    · rfl
+  have htail (R : ℕ) (y : V) :
+      ∑ k with y ∈ Sum.elim T (fun k : V × Fin N ↦ graphBall G k.1 (k.2 : ℕ)) k ∧ ¬ rad k ≤ R,
+        ‖Θ.term k‖ ≤ |Kg| * φ R := by
+    have h := sum_graphBall_tail_le hG hf0 hφ R hΨ y
+    rw [Finset.sum_filter] at h ⊢
+    rw [Fintype.sum_sum_type]
+    simpa [rad, Θ, Interaction.append] using h
+  set Θ' := Θ.restrict fun k ↦ rad k ≤ R with hΘ'
+  have hΘ'h (k) : (Θ'.term k).IsHermitian :=
+    Interaction.forall_restrict_term isHermitian_zero (hΘh k)
+  have hH := Interaction.isHermitian_hamiltonian hΘh
+  have hH' := Interaction.isHermitian_hamiltonian hΘ'h
+  -- the average for the remaining interaction
+  set B₁ := heisenbergAverage k Θ.hamiltonian A
+  set B₂ := heisenbergAverage k Θ'.hamiltonian A
+  set D := graphNeighborhood G S l
+  have hc0 : (0 : ℝ) ≤ 1 / ((R : ℝ) + 1) := by positivity
+  have h1 : ‖B₂ - regionExpectation D B₂‖ ≤ (‖A‖ * S.card * (2 * N₀ / C) + ‖A‖) *
+      (C₂ * Real.exp (-(c₂ * (1 / ((R : ℝ) + 1) * l) ^ β))) := by
+    refine havg hH' k hk A D _ _ (by positivity) (by positivity) fun t ↦ ?_
+    obtain ⟨hF1, hF2⟩ := hF G hG (1 / ((R : ℝ) + 1)) 1 hc0 one_pos le_rfl
+    refine (norm_heisenbergEvolution_sub_regionExpectation_le G hF1 hC Θ' hb0 hΘ'h (hdec R)
+      subset_graphNeighborhood hA t).trans ?_
+    have h3 : ∑ x ∈ S, ∑ y ∈ Dᶜ, stretchedDecayFunction (1 / ((R : ℝ) + 1)) 1 a (G.edist x y) ≤
+        S.card * (N₀ * Real.exp (-(1 / ((R : ℝ) + 1) * l))) := by
+      rw [← nsmul_eq_mul]
+      refine Finset.sum_le_card_nsmul _ _ _ fun x hx ↦ ?_
+      have h := hF2 x Dᶜ l fun y hy ↦
+        (lt_edist_of_notMem_graphNeighborhood (Finset.mem_compl.mp hy) hx).le
+      rwa [Real.rpow_one] at h
+    have h4 : (Real.exp (2 * b * C * |t|) - 1) / C ≤ Real.exp (v * |t|) / C := by
+      refine div_le_div_of_nonneg_right ((sub_le_self _ zero_le_one).trans ?_) hC.le
+      gcongr
+      linarith
+    calc _ ≤ 2 * ‖A‖ * (Real.exp (v * |t|) / C) *
+          (S.card * (N₀ * Real.exp (-(1 / ((R : ℝ) + 1) * l)))) :=
+          mul_le_mul (by gcongr) h3 (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
+            stretchedDecayFunction_nonneg _ _ _ _) (by positivity)
+      _ = _ := by rw [sub_eq_add_neg, Real.exp_add]; ring
+  -- the difference of the averages
+  have h2 : ‖B₁ - B₂‖ ≤ C₁ * ‖A‖ * S.card * (|Kg| * φ R) * I := by
+    rw [show B₁ - B₂ = ∫ t, (k t • heisenbergEvolution Θ.hamiltonian t A -
+        k t • heisenbergEvolution Θ'.hamiltonian t A) from
+      (integral_sub (integrable_smul_heisenbergEvolution hki hH A)
+        (integrable_smul_heisenbergEvolution hki hH' A)).symm, hI, ← integral_const_mul]
+    refine norm_integral_le_of_norm_le (hg.const_mul _) (Filter.Eventually.of_forall fun t ↦ ?_)
+    rw [← smul_sub, norm_smul, Real.norm_eq_abs]
+    calc _ ≤ k₀ t * (C₁ * ‖A‖ * S.card * (|Kg| * φ R) * (1 + |t|) ^ P) :=
+          mul_le_mul (hk t) (hrem G hG Θ rad hΘh hdec htail R S A hA t) (norm_nonneg _) (hk₀0 t)
+      _ = _ := by ring
+  have hφR := hφ0 R
+  have h3 : B₁ - regionExpectation D B₁ =
+      (B₂ - regionExpectation D B₂) + ((B₁ - B₂) - regionExpectation D (B₁ - B₂)) := by
+    rw [regionExpectation_sub]
+    abel
+  rw [h3]
+  set e := Real.exp (-(c₂ * (1 / ((R : ℝ) + 1) * l) ^ β))
+  have he : 0 < e := Real.exp_pos _
+  calc _ ≤ (‖A‖ * S.card * (2 * N₀ / C) + ‖A‖) * (C₂ * e) + 2 * ‖B₁ - B₂‖ := by
+        refine (norm_add_le _ _).trans (add_le_add h1 ((norm_sub_le _ _).trans ?_))
+        rw [two_mul]
+        gcongr
+        exact norm_regionExpectation_le _
+    _ ≤ (‖A‖ * (S.card + 1) * (2 * N₀ / C + 1)) * (C₂ * e) +
+          2 * (C₁ * ‖A‖ * (S.card + 1) * (|Kg| * φ R) * I) := by
+        have h4 : 0 ≤ ‖A‖ * S.card := by positivity
+        have h5 : 0 ≤ ‖A‖ * (2 * N₀ / C) := by positivity
+        gcongr
+        · linarith
+        · refine h2.trans ?_
+          gcongr
+          linarith
+    _ = ‖A‖ * (S.card + 1) * ((2 * N₀ / C + 1) * C₂ * e + 2 * C₁ * |Kg| * I * φ R) := by ring
+    _ ≤ ‖A‖ * (S.card + 1) * (K * e + K * φ R) := by
+        gcongr
+        · exact le_add_of_nonneg_right (by positivity)
+        · exact le_add_of_nonneg_left (by positivity)
+    _ = _ := by ring
 
 /-- `e^{-c (l / (√l + 1))^β}` has rapid decay in `l`. -/
 private theorem hasRapidDecay_exp_div_sqrt {c β : ℝ} (hc : 0 < c) (hβ : 0 < β) :
@@ -93,163 +300,18 @@ theorem exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay {β C₀ c₀ : �
               regionExpectation (graphNeighborhood G S l)
                 (heisenbergAverage k (Φ.append Ψ).hamiltonian A)‖ ≤
             ‖A‖ * (S.card + 1) * E l := by
-  -- the interaction without the terms of radius above `R`
-  obtain ⟨bΨ, hbΨ, hΨdec⟩ := exists_hasDecayBound_graphBall_truncated.{uV} Kg kg (kg + 2) hf
-  obtain ⟨ε, hε, hε0, htail⟩ := exists_sum_graphBall_tail_le.{uV} Kg kg hf hf0
-  set m₀ : ℝ := Real.exp (-(R₀ : ℝ)) / ((R₀ : ℝ) + 1) ^ (kg + 2) with hm₀
-  have hm₀0 : 0 < m₀ := by positivity
-  set b : ℝ := |b₀| / m₀ + bΨ with hb
-  have hb0 : 0 ≤ b := by positivity
-  obtain ⟨C₁, c₁, hC₁, hc₁, hloc⟩ := exists_norm_heisenbergAverage_sub_le_of_hasDecayBound.{uV, uX,
-    max uk uV} hβ hβ1 hC₀ hc₀ Kg kg b
-  obtain ⟨N₀, C, -, hC, hF⟩ := exists_isDecayFunction_stretchedDecayFunction.{uV} Kg kg
-  set v : ℝ := 2 * b * C + 1 with hv
-  have hv0 : 0 < v := by positivity
-  obtain ⟨C₂, c₂, hC₂, hc₂, havg⟩ := exists_norm_map_integral_smul_le.{0, 0} hβ hβ1 hC₀ hc₀ hv0
-  let k₀ : ℝ → ℝ := fun t ↦ C₀ * Real.exp (-(c₀ * |t| ^ β))
-  have hk₀0 (t : ℝ) : 0 ≤ k₀ t := by positivity
-  have hg : Integrable fun t ↦ k₀ t * |t| :=
-    ((Real.integrable_pow_abs_mul_exp_neg_mul_rpow 1 hc₀ hβ).const_mul C₀).congr
-      (Filter.Eventually.of_forall fun t ↦ by simp only [k₀]; ring)
-  set I := ∫ t, k₀ t * |t| with hI
-  have hI0 : 0 ≤ I := integral_nonneg fun t ↦ mul_nonneg (hk₀0 t) (abs_nonneg t)
-  set K : ℝ := 2 * |Kg| * (1 + 2 / C) with hK
-  have hK0 : 0 ≤ K := by positivity
-  set μ : ℕ → ℝ := fun l ↦ 1 / ((l.sqrt : ℝ) + 1) * (l : ℝ) ^ (1 : ℝ) with hμ
-  refine ⟨fun l ↦ C₁ * Real.exp (-(c₁ * μ l ^ β)) + 8 * C₂ * Real.exp (-(c₂ * μ l ^ β)) +
-    2 * K * I * (((l : ℝ) + 1) ^ (kg + 1) * ε l.sqrt),
-    (((hasRapidDecay_exp_div_sqrt hc₁ hβ).const_mul C₁).add
-      ((hasRapidDecay_exp_div_sqrt hc₂ hβ).const_mul (8 * C₂))).add
-      ((hε.comp_sqrt.pow_mul (kg + 1)).const_mul (2 * K * I)), fun l ↦ ?_, ?_⟩
-  · have := hε0 l.sqrt
+  obtain ⟨φ, hφ, -, hφ0, hφs, -⟩ := (hf.pow_mul (kg + 1)).exists_antitone_tail
+    fun r ↦ mul_nonneg (by positivity) (hf0 r)
+  obtain ⟨B, hB, hφB⟩ := hφ.exists_nonneg_bound (2 * kg + 3)
+  obtain ⟨C, c, hC, hc, h⟩ := exists_norm_heisenbergAverage_sub_le_of_tail.{uV, uX, uk} hβ hβ1 hC₀
+    hc₀ R₀ vR b₀ Kg kg hf0 hφ0 hφs (a := ((2 * kg + 3 : ℕ) : ℝ)) hB (by push_cast; linarith)
+    fun R ↦ by rw [Real.rpow_natCast]; exact (le_abs_self _).trans (hφB R)
+  refine ⟨fun l ↦ C * (Real.exp (-(c * (1 / ((l.sqrt : ℝ) + 1) * (l : ℝ) ^ (1 : ℝ)) ^ β)) +
+    φ l.sqrt), ((hasRapidDecay_exp_div_sqrt hc hβ).add hφ.comp_sqrt).const_mul C, fun l ↦ ?_, ?_⟩
+  · have := hφ0 l.sqrt
     positivity
-  intro V _ _ X _ _ ι _ T G Φ hΦ hΦh N Ψ hΨh hΨ k hk hki S A hA l
-  classical
-  have hG := hΦ.card_sphere_le
-  set R := l.sqrt with hR
-  set c : ℝ := 1 / ((R : ℝ) + 1) with hc
-  have hc0 : 0 < c := by positivity
-  have hc1 : c ≤ 1 := by rw [hc, div_le_one (by positivity)]; simp
-  let p : ι ⊕ (V × Fin N) → Prop := Sum.elim (fun _ ↦ True) fun k ↦ (k.2 : ℕ) ≤ R
-  set Θ := Φ.append Ψ
-  have hΘh (k) : (Θ.term k).IsHermitian := Interaction.forall_append_term hΦh hΨh k
-  have hΘ'h (k) : ((Θ.restrict p).term k).IsHermitian :=
-    Interaction.forall_restrict_term isHermitian_zero (hΘh k)
-  have hdec : HasDecayBound G (Sum.elim T fun k : V × Fin N ↦ graphBall G k.1 (k.2 : ℕ))
-      (fun k ↦ ‖(Θ.restrict p).term k‖) (stretchedDecayFunction c 1 (kg + 2)) b := by
-    have h1 := hΦ.hasDecayBound (antitone_stretchedDecayFunction hc0.le zero_le_one (kg + 2))
-      (stretchedDecayFunction_nonneg _ _ _) hm₀0 (by
-        rw [stretchedDecayFunction_natCast, Real.rpow_one, hm₀]
-        gcongr
-        exact mul_le_of_le_one_left (Nat.cast_nonneg _) hc1)
-    have h2 := hΨdec G hG R N (fun k ↦ ‖(Θ.restrict p).term (.inr k)‖) fun k ↦ by
-      by_cases hkR : (k.2 : ℕ) ≤ R
-      · rw [ite_eq_left hkR, Interaction.restrict_term_of_pos (show p (.inr k) from hkR)]
-        exact hΨ k
-      · rw [ite_eq_right hkR, Interaction.restrict_term_of_neg (show ¬ p (.inr k) from hkR),
-          norm_zero]
-    convert h1.sumElim h2 using 1
-    ext k
-    rcases k with k | k
-    · rw [Interaction.restrict_term_of_pos (show p (.inl k) from trivial)]; rfl
-    · rfl
-  have hΘtail (y : V) : ∑ k with y ∈ Sum.elim T (fun k : V × Fin N ↦ graphBall G k.1 (k.2 : ℕ)) k ∧
-      ¬ p k, ‖Θ.term k‖ ≤ ε R := by
-    have h := htail G hG R N (fun k ↦ ‖Ψ.term k‖) hΨ y
-    rw [Finset.sum_filter] at h ⊢
-    rw [Fintype.sum_sum_type]
-    simpa [p, Θ, Interaction.append] using h
-  have hH := Interaction.isHermitian_hamiltonian hΘh
-  have hH' := Interaction.isHermitian_hamiltonian hΘ'h
-  -- the average for the remaining interaction
-  have h1 := hloc hc0 one_pos le_rfl G hG (Θ.restrict p) b hb0 le_rfl hΘ'h hdec k hk S A hA l
-  -- the difference of the two evolutions
-  set D := graphNeighborhood G S l
-  set P : ℝ := ((l : ℝ) + 1) ^ (kg + 1) with hP
-  have hP1 : 1 ≤ P := one_le_pow₀ (by simp)
-  have hεR := hε0 R
-  have hDcard : (D.card : ℝ) ≤ S.card * (|Kg| * P) :=
-    card_graphNeighborhood_le_of_card_sphere_le hG S l
-  set M : ℝ := ‖A‖ * S.card * (K * (P * ε R)) with hM
-  have hM0 : 0 ≤ M := by positivity
-  let h : ℝ → ℝ := fun t ↦ min 1 (Real.exp (v * |t| - μ l))
-  have hh0 (t : ℝ) : 0 ≤ h t := le_min zero_le_one (Real.exp_pos _).le
-  have hdiff (t : ℝ) : ‖heisenbergEvolution Θ.hamiltonian t A -
-      heisenbergEvolution (Θ.restrict p).hamiltonian t A‖ ≤ 2 * ‖A‖ * h t + M * |t| := by
-    rcases le_or_gt (v * |t|) (μ l) with ht | ht
-    · refine le_add_of_nonneg_of_le (mul_nonneg (by positivity) (hh0 t)) ?_
-      have h2 := norm_heisenbergEvolution_sub_restrict_le G (hF G hG c 1 hc0.le one_pos le_rfl) hC Θ
-        p hb0 hΘh hdec hΘtail (subset_graphNeighborhood (G := G) (l := l)) hA t
-      have h3 := sum_stretchedDecayFunction_neighborhood_le hc0.le zero_le_one hG S l
-      have h4 : (Real.exp (2 * b * C * |t|) - 1) / C ≤ Real.exp (v * |t|) / C := by
-        refine div_le_div_of_nonneg_right ((sub_le_self _ zero_le_one).trans ?_) hC.le
-        gcongr
-        linarith
-      have h5 : Real.exp (v * |t|) * Real.exp (-(c * (l : ℝ) ^ (1 : ℝ))) ≤ 1 := by
-        rw [← Real.exp_add, Real.exp_le_one_iff]
-        exact add_neg_nonpos_iff.mpr ht
-      refine h2.trans (mul_le_mul_of_nonneg_right ?_ (abs_nonneg t))
-      calc _ ≤ 2 * ‖A‖ * ε R * (S.card * (|Kg| * P) + Real.exp (v * |t|) / C *
-            (S.card * (2 * |Kg| * Real.exp (-(c * (l : ℝ) ^ (1 : ℝ)))))) := by
-            gcongr
-            exact Finset.sum_nonneg fun x _ ↦ Finset.sum_nonneg fun y _ ↦
-              stretchedDecayFunction_nonneg _ _ _ _
-        _ = 2 * ‖A‖ * ε R * S.card * |Kg| * (P + 2 / C *
-            (Real.exp (v * |t|) * Real.exp (-(c * (l : ℝ) ^ (1 : ℝ))))) := by ring
-        _ ≤ 2 * ‖A‖ * ε R * S.card * |Kg| * (P + 2 / C * P) := by
-            gcongr
-            exact h5.trans hP1
-        _ = M := by rw [hM, hK]; ring
-    · have h2 : h t = 1 := min_eq_left (Real.one_le_exp (sub_nonneg.mpr ht.le))
-      rw [h2, mul_one, two_mul]
-      refine le_add_of_le_of_nonneg ((norm_sub_le _ _).trans_eq ?_) (by positivity)
-      rw [norm_heisenbergEvolution hH, norm_heisenbergEvolution hH']
-  -- its average
-  have hk₀i : Integrable k₀ := (integrable_exp_neg_mul_abs_rpow hc₀ hβ).const_mul _
-  have hhi : Integrable fun t ↦ k₀ t • h t :=
-    hk₀i.mul_bdd (c := 1) (by fun_prop) (Filter.Eventually.of_forall fun t ↦ by
-      rw [Real.norm_eq_abs, abs_of_nonneg (hh0 t)]
-      exact min_le_left _ _)
-  have hhint : ∫ t, k₀ t • h t ≤ 2 * (C₂ * Real.exp (-(c₂ * μ l ^ β))) := by
-    have h2 := havg (k := k₀) (fun t ↦ (abs_of_nonneg (hk₀0 t)).le) h
-      (ContinuousLinearMap.id ℝ ℝ) (a := 1) (K := 1) (m := μ l) zero_le_one (by positivity)
-      (fun t ↦ (abs_of_nonneg (hh0 t)).trans_le (min_le_left _ _))
-      (fun t ↦ ((abs_of_nonneg (hh0 t)).trans_le (min_le_right _ _)).trans_eq (one_mul _).symm)
-    refine (le_abs_self _).trans (h2.trans_eq (by ring))
-  have h2 : ‖heisenbergAverage k Θ.hamiltonian A -
-      heisenbergAverage k (Θ.restrict p).hamiltonian A‖ ≤
-        2 * ‖A‖ * (2 * (C₂ * Real.exp (-(c₂ * μ l ^ β)))) + M * I := by
-    rw [heisenbergAverage, heisenbergAverage,
-      ← integral_sub (integrable_smul_heisenbergEvolution hki hH A)
-        (integrable_smul_heisenbergEvolution hki hH' A)]
-    refine (norm_integral_le_of_norm_le (g := fun t ↦ 2 * ‖A‖ * (k₀ t • h t) + M * (k₀ t * |t|))
-      ((hhi.const_mul _).add (hg.const_mul _)) (Filter.Eventually.of_forall fun t ↦ ?_)).trans ?_
-    · rw [← smul_sub, norm_smul, Real.norm_eq_abs]
-      calc _ ≤ k₀ t * (2 * ‖A‖ * h t + M * |t|) :=
-            mul_le_mul (hk t) (hdiff t) (norm_nonneg _) (hk₀0 t)
-        _ = 2 * ‖A‖ * (k₀ t • h t) + M * (k₀ t * |t|) := by rw [smul_eq_mul]; ring
-    · rw [integral_add (hhi.const_mul _) (hg.const_mul _), integral_const_mul, integral_const_mul]
-      gcongr
-  set B := heisenbergAverage k Θ.hamiltonian A
-  set B' := heisenbergAverage k (Θ.restrict p).hamiltonian A
-  have h3 : B - regionExpectation D B =
-      (B' - regionExpectation D B') + ((B - B') - regionExpectation D (B - B')) := by
-    rw [← regionExpectationCLM_apply, ← regionExpectationCLM_apply, ← regionExpectationCLM_apply,
-      map_sub]
-    abel
-  rw [h3]
-  calc _ ≤ ‖A‖ * (S.card + 1) * (C₁ * Real.exp (-(c₁ * μ l ^ β))) + 2 * ‖B - B'‖ := by
-        refine (norm_add_le _ _).trans (add_le_add h1 ((norm_sub_le _ _).trans ?_))
-        rw [two_mul]
-        gcongr
-        exact norm_regionExpectation_le _
-    _ ≤ ‖A‖ * (S.card + 1) * (C₁ * Real.exp (-(c₁ * μ l ^ β))) +
-          2 * (2 * ‖A‖ * (2 * (C₂ * Real.exp (-(c₂ * μ l ^ β)))) + M * I) := by gcongr
-    _ ≤ _ := by
-        have h4 : 0 ≤ ‖A‖ * S.card * (C₂ * Real.exp (-(c₂ * μ l ^ β))) := by positivity
-        have h5 : 0 ≤ ‖A‖ * (K * I * (P * ε R)) := by positivity
-        rw [hM]
-        linarith
+  · intro V _ _ X _ _ ι _ T G Φ hΦ hΦh N Ψ hΨh hΨ k hk hki S A hA l
+    simpa only [Real.rpow_one] using h G Φ hΦ hΦh N Ψ hΨh hΨ k hk hki S A hA l l.sqrt
 
 /-- **Locality of the spectral flow and of the filter for a perturbation of rapid decay.** Let `Φ`
 be uniformly local and let `Ψ` have terms on the balls `B_r(u)` of norm at most `f r`. The generator
