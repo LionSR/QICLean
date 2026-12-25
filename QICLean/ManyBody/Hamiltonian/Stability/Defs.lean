@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Dynamics.InteractionOperations
 public import QICLean.Spectral.Projection.KernelCompletion
 public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # The hypotheses of the stability theorem for frustration-free Hamiltonians
@@ -63,6 +64,22 @@ def HasLocalTQO (Φ : Interaction X T) (G : SimpleGraph V) (Δ : ℕ → ℝ) (M
   ∀ (u : V) (r l : ℕ), r ≤ M → 1 ≤ l → l ≤ M → ∀ O ∈ supportedOperators X (graphBall G u r),
     let P := Φ.regionGroundProjection (graphBall G u (r + l))
     ‖P * O * P - ((P * O).trace / P.trace) • P‖ ≤ ‖O‖ * Δ l
+
+/-- **Local topological quantum order for symmetric operators.** The condition of `HasLocalTQO` for
+the operators that commute with the products `⊗_v w v` of on-site matrices, `w ∈ 𝒮`. Michalakis and
+Zwolak, arXiv:1109.1588, Section `sec:discussion`: this is what the stability under perturbations
+with the symmetries `𝒮` requires. -/
+def HasSymmetricLocalTQO (Φ : Interaction X T) (𝒮 : Set ((v : V) → Matrix (X v) (X v) ℂ))
+    (G : SimpleGraph V) (Δ : ℕ → ℝ) (M : ℕ) : Prop :=
+  ∀ (u : V) (r l : ℕ), r ≤ M → 1 ≤ l → l ≤ M → ∀ O ∈ supportedOperators X (graphBall G u r),
+    (∀ w ∈ 𝒮, Commute (piKronecker w) O) →
+    let P := Φ.regionGroundProjection (graphBall G u (r + l))
+    ‖P * O * P - ((P * O).trace / P.trace) • P‖ ≤ ‖O‖ * Δ l
+
+theorem HasLocalTQO.hasSymmetricLocalTQO {Φ : Interaction X T} {G : SimpleGraph V} {Δ : ℕ → ℝ}
+    {M : ℕ} (h : Φ.HasLocalTQO G Δ M) (𝒮 : Set ((v : V) → Matrix (X v) (X v) ℂ)) :
+    Φ.HasSymmetricLocalTQO 𝒮 G Δ M :=
+  fun u r l hr hl hlM O hO _ ↦ h u r l hr hl hlM O hO
 
 /-- **Local gaps up to the scale `M`.** For `r ≤ M` the Hamiltonian of the ball `B` of radius `r`
 about `u` satisfies `g r (1 - P_B) ≤ H_B`. Michalakis and Zwolak, arXiv:1109.1588,

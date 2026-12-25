@@ -78,7 +78,9 @@ theorem exists_gap_of_quasilocal_transformation (R vR : ℕ) (b₀ Kg : ℝ) (kg
         (G : SimpleGraph V) (Φ : Interaction X T), IsUniformlyLocal G Φ R vR b₀ Kg kg →
         (∀ i, (Φ.term i).PosSemidef) → Φ.zeroSpace ≠ ⊥ →
         (γ : ℂ) • (1 - Φ.regionGroundProjection Finset.univ) ≤ Φ.hamiltonian →
-        ∀ M ≥ M₀, (Fintype.card V : ℝ) ≤ Kg * ((M : ℝ) + 1) ^ (kg + 1) → Φ.HasLocalTQO G Δ M →
+        ∀ M ≥ M₀, (Fintype.card V : ℝ) ≤ Kg * ((M : ℝ) + 1) ^ (kg + 1) →
+        ∀ 𝒮 : Set ((v : V) → Matrix (X v) (X v) ℂ),
+        (∀ w ∈ 𝒮, ∀ v, w v ∈ unitaryGroup (X v) ℂ) → Φ.HasSymmetricLocalTQO 𝒮 G Δ M →
         Φ.HasLocalGap G (fun r ↦ g₀ / ((r : ℝ) + 1) ^ m) M →
         ∀ H : ℝ → Matrix (Config X) (Config X) ℂ, (∀ s, (H s).IsHermitian) → Continuous H →
         H 0 = Φ.hamiltonian → ∀ J : ℝ, 0 ≤ J → J ≤ J₀ →
@@ -88,6 +90,7 @@ theorem exists_gap_of_quasilocal_transformation (R vR : ℕ) (b₀ Kg : ℝ) (kg
           ∃ U ∈ unitaryGroup (Config X) ℂ, ∃ Y : V → Matrix (Config X) (Config X) ℂ,
             P s₀ = U * Φ.regionGroundProjection Finset.univ * Uᴴ ∧
             Uᴴ * H s₀ * U = Φ.hamiltonian + ∑ u, Y u ∧
+            (∀ w ∈ 𝒮, ∀ u, Commute (piKronecker w) (Y u)) ∧
             ∀ u, (Y u).IsHermitian ∧ Commute (Y u) (Φ.regionGroundProjection Finset.univ) ∧
               ‖Y u‖ ≤ J * g 0 ∧
               ∀ r : ℕ, ‖Y u - regionExpectation (graphBall G u r) (Y u)‖ ≤ J * g r) →
@@ -143,7 +146,7 @@ theorem exists_gap_of_quasilocal_transformation (R vR : ℕ) (b₀ Kg : ℝ) (kg
     fun α hα hα1 hΔα hgα ↦ (((((hEs α hα hΔα).blockRate hα hα1 hgα).comp_of_le hα hα1
       (φ := fun r ↦ r / 2) fun r ↦ by omega).const_mul 2).pow_mul hα hα1 (kg + 1)).const_mul _,
     M₀, ?_⟩
-  intro V _ _ X _ _ ι _ T G Φ hloc hΦ hne hgap M hM hcard hTQO hLG H hH hHc hH0 J hJ hJJ₀ h
+  intro V _ _ X _ _ ι _ T G Φ hloc hΦ hne hgap M hM hcard 𝒮 h𝒮 hTQO hLG H hH hHc hH0 J hJ hJJ₀ h
   have hHP : Φ.hamiltonian * Φ.regionGroundProjection Finset.univ = 0 := by
     rw [Interaction.regionGroundProjection_univ]
     exact mul_kernelProjection_self (Interaction.posSemidef_hamiltonian hΦ).isHermitian
@@ -152,11 +155,11 @@ theorem exists_gap_of_quasilocal_transformation (R vR : ℕ) (b₀ Kg : ℝ) (kg
     ((mul_le_mul_of_nonneg_right hJJ₀ hS0).trans hJ₀S) (hM₀ M hM) fun s₀ hs₀ P hPc hP0 hP ↦
     ?_).imp fun P h2 ↦ h2.imp fun e h3 ↦
       ⟨h3.1, h3.2.1, h3.2.2.1, h3.2.2.2.1, h3.2.2.2.2.1, fun _ _ ↦ h3.2.2.2.2.2⟩
-  obtain ⟨U, hU, Y, hPU, hHU, hY⟩ := h s₀ hs₀ P hPc hP0 hP
+  obtain ⟨U, hU, Y, hPU, hHU, hYs, hY⟩ := h s₀ hs₀ P hPc hP0 hP
   -- the block decomposition at every site
   choose W D e hW hDh hDn hsum using fun u ↦ exists_local_block_decomposition
-    (fun r ↦ (le_abs_self _).trans (hΔE r)) hEa hE0 hE1 hga hg0 G Φ hΦ hne hTQO u hJ (hY u).1
-    (hY u).2.1 (hY u).2.2.1 (hY u).2.2.2
+    (fun r ↦ (le_abs_self _).trans (hΔE r)) hEa hE0 hE1 hga hg0 G Φ hΦ hne h𝒮 hTQO u hJ (hY u).1
+    (fun w hw ↦ hYs w hw u) (hY u).2.1 (hY u).2.2.1 (hY u).2.2.2
   have hrel := relative_bound_of_mul_regionGroundProjection_eq_zero G hΦ hloc.nonempty hLG
     (fun r _ ↦ by positivity) (b := fun r ↦ |Kg| * ((r : ℝ) + 1) ^ (kg + 1))
     (fun u r _ ↦ card_graphBall_le_of_card_sphere_le hloc.card_sphere_le u r) W

@@ -808,7 +808,8 @@ and `χ_r(1) = 1`, which do not depend on the system, with the following propert
 `H(s) = H₀ + ∑_{u,r} χ_r(s) V_{u,r}` has a continuous family of spectral patches `P(s)`,
 `0 ≤ s ≤ s₀`, with separation `δ`, there is a unitary `U` with `P(s₀) = U P(0) Uᴴ` that transforms
 `H(s₀)` into `H₀ + ∑_u Y u`. The Hermitian operator `Y u` commutes with `P(0)`, has norm at most
-`J C`, and is localized on the balls `B_r(u)` up to `J C (r + 1)^{-ν}`.
+`J C`, and is localized on the balls `B_r(u)` up to `J C (r + 1)^{-ν}`. A matrix that commutes with
+`H₀` and with every `V_{u,r}` commutes with every `Y u`.
 
 The path of Michalakis and Zwolak, arXiv:1109.1588, Section `sec:perturbation`, is `H₀ + s V`. For
 that path `exists_quasilocal_transformation` has `ν < q - (2 kg + 3)`. -/
@@ -829,6 +830,8 @@ theorem exists_ordered_quasilocal_transformation {δ : ℝ} (hδ : 0 < δ) (R vR
         ∃ U ∈ unitaryGroup (Config X) ℂ, ∃ Y : V → Matrix (Config X) (Config X) ℂ,
           P s₀ = U * P 0 * Uᴴ ∧
           Uᴴ * (Φ.hamiltonian + ∑ k, (χ k.2 s₀ : ℂ) • Ψ.term k) * U = Φ.hamiltonian + ∑ u, Y u ∧
+          (∀ M : Matrix (Config X) (Config X) ℂ, Commute M Φ.hamiltonian →
+            (∀ k, Commute M (Ψ.term k)) → ∀ u, Commute M (Y u)) ∧
           ∀ u, (Y u).IsHermitian ∧ Commute (Y u) (P 0) ∧ ‖Y u‖ ≤ J * C ∧
             ∀ r : ℕ, ‖Y u - regionExpectation (graphBall G u r) (Y u)‖ ≤
               J * (C / ((r : ℝ) + 1) ^ ν) := by
@@ -928,12 +931,20 @@ theorem exists_ordered_quasilocal_transformation {δ : ℝ} (hδ : 0 < δ) (R vR
   have hH0 : H 0 = Φ.hamiltonian := by simp [hHs, hχ01]
   refine ⟨U 1, hUu 1 h1, fun u ↦ ∫ s in (0 : ℝ)..1,
     (U s)ᴴ * filterIntegral 1 δ (H s) (weightedSite Ψ (fun r ↦ η' r s) u) * U s,
-    by simpa using hPU 1 h1, ?_, fun u ↦ ⟨isHermitian_integral_conj_filterIntegral 1 δ U
-      (fun s _ ↦ hHh s) fun s _ ↦ isHermitian_weightedSite hΨh _ u, by simpa using hcomm u, ?_,
-      fun ρ ↦ ?_⟩⟩
+    by simpa using hPU 1 h1, ?_, fun M hM hMΨ u ↦ ?_, fun u ↦
+    ⟨isHermitian_integral_conj_filterIntegral 1 δ U (fun s _ ↦ hHh s)
+      fun s _ ↦ isHermitian_weightedSite hΨh _ u, by simpa using hcomm u, ?_, fun ρ ↦ ?_⟩⟩
   · have h2 := hHs 1
     rw [one_mul] at h2
     rw [← h2, htrans, hH0]
+  · have hMk (c : ℕ → ℝ) (k) : Commute M ((weighted Ψ c).term k) := (hMΨ k).smul_right _
+    exact commute_integral_conj_filterIntegral_of_commute hp hδ (fun s _ ↦ hHh s)
+      (fun s _ ↦ (hd s).hasDerivWithinAt) (continuous_finsetSum _ fun u _ ↦ hKc u).continuousOn
+      (hKc u).continuousOn hU0 hUu hU
+      (fun s _ ↦ by
+        rw [hHs]
+        exact hM.add_right (Commute.sum_right _ _ _ fun k _ ↦ (hMΨ k).smul_right _))
+      fun s _ ↦ Commute.sum_right _ _ _ fun r _ ↦ hMk _ (u, r)
   · refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := J * (S * (C₁ + C₃)))
       fun s hs ↦ ?_).trans_eq (by rw [sub_zero, abs_one, mul_one])
     rw [Set.uIoc_of_le zero_le_one] at hs
