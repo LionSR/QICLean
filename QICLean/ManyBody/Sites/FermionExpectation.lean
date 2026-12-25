@@ -96,6 +96,17 @@ theorem conjAverage_mem {l : List (Matrix n n ℂ)} {𝓢 : StarSubalgebra ℂ (
     have hg := hl g (.head _)
     exact 𝓢.smul_mem (add_mem h (mul_mem (mul_mem hg h) hg)) _
 
+/-- The average for self-adjoint matrices commutes with the adjoint. -/
+theorem conjAverage_conjTranspose {l : List (Matrix n n ℂ)} (hl : ∀ g ∈ l, star g = g)
+    (B : Matrix n n ℂ) : conjAverage l Bᴴ = (conjAverage l B)ᴴ := by
+  induction l with
+  | nil => rfl
+  | cons g l ih =>
+    have hg : gᴴ = g := hl g (.head _)
+    rw [conjAverage_cons, conjAverage_cons, ih fun h hh ↦ hl h (.tail _ hh), conjTranspose_smul,
+      conjTranspose_add, conjTranspose_mul, conjTranspose_mul, hg, ← mul_assoc]
+    simp
+
 /-- The average commutes with a matrix that commutes with the argument and commutes or
 anticommutes with each listed matrix. -/
 theorem commute_conjAverage {l : List (Matrix n n ℂ)} {p : Matrix n n ℂ}
@@ -567,25 +578,45 @@ instance isLocalExpectation_fermionExpectation :
     refine norm_conjAverage_le (fun g hg ↦ ?_) (fun g hg ↦ ?_) B
     all_goals obtain ⟨a, -, hg⟩ := (mem_outside site).mp hg
     exacts [star_eq_of_mem_majorana hg, mul_self_of_mem_majorana hg]
-  mem D B hB := by
-    rw [siteEvenAlgebra, Finset.coe_univ, Set.preimage_univ, mem_evenAlgebra] at hB
+  conjTranspose D B := by
+    rw [fermionExpectation_eq, fermionExpectation_eq]
+    refine conjAverage_conjTranspose (fun g hg ↦ ?_) B
+    obtain ⟨a, -, hg⟩ := (mem_outside site).mp hg
+    exact star_eq_of_mem_majorana hg
+  exists_eq_smul_one B hB := by
+    rw [siteEvenAlgebra, Finset.coe_empty, Set.preimage_empty, mem_evenAlgebra] at hB
+    have h : fermionAlgebra (∅ : Set α) ≤ ⊥ := StarAlgebra.adjoin_le (by simp)
+    obtain ⟨c, hc⟩ := StarSubalgebra.mem_bot.mp (h hB.1)
+    exact ⟨c, by rw [← hc, Algebra.algebraMap_eq_smul_one]⟩
+  mem_inter D D' B hB := by
+    have hB' (g) (hg : g ∈ fermionAlgebra (site ⁻¹' (D' : Set V))ᶜ) : Commute B g :=
+      commute_of_mem_evenAlgebra_of_mem_fermionAlgebra disjoint_compl_right hB hg
+    rw [siteEvenAlgebra, mem_evenAlgebra] at hB
     rw [fermionExpectation_eq, siteEvenAlgebra, mem_evenAlgebra]
     have hP : Commute fermionParity (conjAverage (Dᶜ.toList.flatMap (siteMajorana site)) B) :=
       commute_conjAverage (fun g hg ↦ by
         obtain ⟨a, -, hg⟩ := (mem_outside site).mp hg
         exact .inr (fermionParity_mul_of_mem_majorana hg)) hB.2
-    refine ⟨mem_fermionAlgebra_of_forall_commute (Finset.univ.filter fun a ↦ site a ∉ D) ?_ ?_ hP
-      fun b hb ↦ commute_annihilation_of_majorana fun g hg ↦ ?_, hP⟩
+    refine ⟨mem_fermionAlgebra_of_forall_commute (Finset.univ.filter fun a ↦ site a ∉ D ∩ D') ?_
+      ?_ hP fun b hb ↦ commute_annihilation_of_majorana fun g hg ↦ ?_, hP⟩
     · rw [Set.disjoint_left]
       intro a ha
       simpa using ha
-    · refine conjAverage_mem (fun g hg ↦ ?_) (fermionAlgebra_mono (fun a _ ↦ ?_) hB.1)
-      · obtain ⟨a, ha, hg⟩ := (mem_outside site).mp hg
-        exact mem_fermionAlgebra_of_mem_majorana (Set.mem_union_left _ (by simpa using ha)) hg
-      · by_cases ha : site a ∈ D
+    · have h (a : α) : a ∈ (↑(Finset.univ.filter fun a ↦ site a ∉ D ∩ D') : Set α) ∪
+          site ⁻¹' ↑(D ∩ D') := by
+        by_cases ha : site a ∈ D ∩ D'
         exacts [Set.mem_union_right _ ha, Set.mem_union_left _ (by simpa using ha)]
+      refine conjAverage_mem (fun g hg ↦ ?_) (fermionAlgebra_mono (fun a _ ↦ h a) hB.1)
+      obtain ⟨a, -, hg⟩ := (mem_outside site).mp hg
+      exact mem_fermionAlgebra_of_mem_majorana (h a) hg
+    by_cases hbD : site b ∈ D
+    · -- the modes outside `D'` commute with `B`, and up to a sign with the Majorana operators
+      refine commute_conjAverage (fun h hh ↦ ?_) (hB' g (mem_fermionAlgebra_of_mem_majorana
+        (a := b) (fun h ↦ (Finset.mem_filter.mp hb).2 (Finset.mem_inter.mpr ⟨hbD, h⟩)) hg)).symm
+      obtain ⟨a, -, hh⟩ := (mem_outside site).mp hh
+      exact mul_eq_or_of_mem_majorana hg hh
     · refine commute_conjAverage_of_mem (fun h hh ↦ ?_) (fun h hh h' hh' ↦ ?_) B
-        ((mem_outside site).mpr ⟨b, by simpa using hb, hg⟩)
+        ((mem_outside site).mpr ⟨b, hbD, hg⟩)
       · obtain ⟨a, -, hh⟩ := (mem_outside site).mp hh
         exact mul_self_of_mem_majorana hh
       · obtain ⟨a, -, hh⟩ := (mem_outside site).mp hh

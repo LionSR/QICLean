@@ -9,6 +9,7 @@ public import QICLean.ManyBody.Sites.LocalExpectation
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
 public import QICLean.ManyBody.Sites.GraphBall
+import QICLean.Analysis.Exponential.CommutingTransport
 import QICLean.Spectral.Filter.KernelLocality
 import QICLean.Spectral.Filter.FilterLocality
 import QICLean.ManyBody.Dynamics.GraphLocalization
@@ -36,6 +37,7 @@ The statement for the average against the even kernel is
   a propagation bound.
 * `ManyBody.exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le` — the case of an
   interaction of bounded range on a graph.
+* `ManyBody.spectralFlowGenerator_mem` — the generator stays in a `*`-subalgebra.
 
 ## References
 
@@ -52,6 +54,25 @@ namespace ManyBody
 universe uV un uk
 
 variable {n : Type*} [Fintype n]
+
+/-- The generator of the spectral flow stays in every `*`-subalgebra containing the Hamiltonian and
+the argument. -/
+theorem spectralFlowGenerator_mem [DecidableEq n] (𝓐 : StarSubalgebra ℂ (Matrix n n ℂ)) (p : ℕ)
+    (δ : ℝ) {H K : Matrix n n ℂ} (hH : H ∈ 𝓐) (hK : K ∈ 𝓐) :
+    spectralFlowGenerator p δ H K ∈ 𝓐 := by
+  rw [spectralFlowGenerator]
+  by_cases hi : Integrable fun t ↦ spectralFlowKernel p δ t • heisenbergEvolution H t K
+  swap
+  · rw [integral_undef hi]
+    exact zero_mem _
+  by_contra h
+  -- a linear form vanishing on the subalgebra vanishes on the integral
+  obtain ⟨φ, hφ, hker⟩ := Submodule.exists_le_ker_of_notMem (p := 𝓐.toSubalgebra.toSubmodule) h
+  refine hφ (((LinearMap.toContinuousLinearMap φ).integral_comp_comm hi).symm.trans
+    (integral_eq_zero_of_ae (.of_forall fun t ↦ LinearMap.mem_ker.mp (hker ?_))))
+  refine 𝓐.toSubalgebra.toSubmodule.smul_of_tower_mem _ ?_
+  exact 𝓐.mul_mem (𝓐.mul_mem (hermitianUnitaryPath_mem 𝓐 hH t) hK)
+    (hermitianUnitaryPath_mem 𝓐 hH _)
 
 /-- The part `A - E(A)` of an operator outside a region, for a linear map `E` of matrices, as a
 continuous real-linear map. -/
