@@ -13,6 +13,7 @@ import QICLean.Entropy.Surprisal.FilterMoment
 import QICLean.Entropy.Surprisal.MarginalTails
 import QICLean.ManyBody.Entropy.Filter.Maximizer
 import QICLean.ManyBody.Entropy.SupportedMarginalTails
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The first norm comparison for nested products of filters

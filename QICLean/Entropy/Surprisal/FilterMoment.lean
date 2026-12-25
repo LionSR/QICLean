@@ -11,6 +11,7 @@ public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.Surprisal.MarginalTails
 import QICLean.Analysis.TraceInequality.TraceHolder
 import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Norms of normalized filters on a gapped ground vector

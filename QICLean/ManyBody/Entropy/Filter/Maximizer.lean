@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Entropy.Filter.Chain
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Existence of an optimal nested product of filters

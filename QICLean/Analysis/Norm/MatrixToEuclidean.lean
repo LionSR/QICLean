@@ -25,6 +25,8 @@ the first only over the reals (`Matrix.inner_toEuclideanCLM`).
 ## Main results
 
 * `Matrix.inner_toEuclideanCLM_eq_dotProduct`: `⟪x, A y⟫ = star x ⬝ᵥ (A *ᵥ y)`.
+* `Matrix.inner_toEuclideanCLM_left`: `⟪A x, y⟫ = ⟪x, Aᴴ y⟫`.
+* `Matrix.norm_toEuclideanCLM_apply_le`: `‖A x‖ ≤ ‖A‖ ‖x‖`.
 * `Matrix.norm_toEuclideanCLM_le_of_norm_le_one`: `‖A‖ ≤ 1` gives `‖A x‖ ≤ ‖x‖`.
 * `Matrix.toEuclideanLin_one_apply`, `Matrix.toEuclideanLin_mul_apply`,
   `Matrix.toEuclideanLin_single_one_apply`.
@@ -57,6 +59,18 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 theorem inner_toEuclideanCLM_eq_dotProduct (A : Matrix n n ℂ) (x y : EuclideanSpace ℂ n) :
     ⟪x, toEuclideanCLM (n := n) (𝕜 := ℂ) A y⟫_ℂ = star x.ofLp ⬝ᵥ (A *ᵥ y.ofLp) := by
   rw [EuclideanSpace.inner_eq_star_dotProduct, ofLp_toEuclideanCLM, dotProduct_comm]
+
+/-- A matrix moves to the other side of the inner product as its conjugate transpose. -/
+theorem inner_toEuclideanCLM_left (A : Matrix n n ℂ) (x y : EuclideanSpace ℂ n) :
+    ⟪toEuclideanCLM (n := n) (𝕜 := ℂ) A x, y⟫_ℂ =
+      ⟪x, toEuclideanCLM (n := n) (𝕜 := ℂ) Aᴴ y⟫_ℂ := by
+  rw [← star_eq_conjTranspose, map_star, ContinuousLinearMap.star_eq_adjoint,
+    ContinuousLinearMap.adjoint_inner_right]
+
+/-- `‖A x‖ ≤ ‖A‖ ‖x‖` for the operator norm of a matrix. -/
+theorem norm_toEuclideanCLM_apply_le (A : Matrix n n ℂ) (x : EuclideanSpace ℂ n) :
+    ‖toEuclideanCLM (n := n) (𝕜 := ℂ) A x‖ ≤ ‖A‖ * ‖x‖ :=
+  (toEuclideanCLM (n := n) (𝕜 := ℂ) A).le_opNorm x
 
 /-- A contraction does not increase the norm of a vector. -/
 theorem norm_toEuclideanCLM_le_of_norm_le_one {A : Matrix n n ℂ} (hA1 : ‖A‖ ≤ 1)
@@ -166,6 +180,12 @@ theorem norm_toEuclideanLin_apply_eq_of_conjTranspose_mul_eq [Fintype m'] {A : M
     rw [norm_toEuclideanLin_apply_sq, norm_toEuclideanLin_apply_sq, h]
   have h3 : ‖toEuclideanLin A x‖ ^ 2 = ‖toEuclideanLin B x‖ ^ 2 := by exact_mod_cast h2
   exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp h3
+
+/-- A matrix with orthonormal columns preserves the length of every vector. -/
+theorem norm_toEuclideanLin_of_conjTranspose_mul_self {V : Matrix m n ℂ} (hV : Vᴴ * V = 1)
+    (x : EuclideanSpace ℂ n) : ‖toEuclideanLin V x‖ = ‖x‖ := by
+  rw [norm_toEuclideanLin_apply_eq_of_conjTranspose_mul_eq (B := (1 : Matrix n n ℂ)) (by simpa),
+    toEuclideanLin_one_apply]
 
 /-- Relabelling the rows of a matrix along an equivalence does not change the norm of its
 action on a vector. -/

@@ -1043,6 +1043,104 @@ A positive operator $G$ on the positions from $k$ on is called
     most $2\|A\|\|B\|$.
 \end{proof}
 
+\section{Ordered products of local operators in one dimension}
+\label{sec:thermal_ordered_product}
+
+The cuts of Lemma~\ref{lem:thermal_cut} also write the Gibbs state of a chain
+as a product, in the order of the chain, of operators on intervals of
+logarithmic length. Hastings~\cite{Hastings2006Solving} approximates thermal
+states by products of local operators; the statements and the proof below are
+for one dimension and are not taken from there.
+
+\begin{theorem}[Ordered product between layers]
+    \label{thm:thermal_ordered_product_layers}
+    \lean{ManyBody.Interaction.exists_ordered_product_halfExp}
+    \leanok
+    \uses{def:dynamics_interaction}
+    Let an interaction with Hermitian terms on a finite set of sites with
+    positions $\pi(v)$ satisfy the first two conditions of
+    Section~\ref{sec:thermal_chain_decay}, and let each site have a Hilbert
+    space of positive dimension. Let $u$ and $\kappa_\theta$ be the constants
+    of Lemma~\ref{lem:thermal_cut}. For every $N\ge1$ and $0<\theta\le1$ there
+    are operators $V_0,V_1,\dots$, with $V_k$ supported on the positions
+    $k,\dots,k+N+1$, such that for every $n$
+    \begin{align}
+        V_0V_1\cdots V_{n-1}\,e^{-H_{\ge n}/2}=(1+D_n)\,e^{-H/2},
+        \qquad
+        \|D_n\|\le(1+u^3\kappa_\theta\theta^N)^n-1.
+        \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:thermal_cut}
+    Lemma~\ref{lem:thermal_cut} for the cut of $H_{\ge k}$ at $k+1$ gives
+    $e^{-H_{\ge k}/2}=e^{-H_{\ge k+1}/2}B_kU_k$ with
+    $B_k=e^{-H_{[k,k+1)}/2}$, and an operator $W_k$ on the positions
+    $k,\dots,k+N+1$ with $\|U_k-W_k\|\le\kappa_\theta\theta^N$. Put
+    $P_k=B_kW_k$ and $R_n=P_{n-1}\cdots P_0$. Then
+    $e^{-H_{\ge k+1}/2}P_k=e^{-H_{\ge k}/2}(1+e_k)$ with
+    $e_k=U_k^{-1}(W_k-U_k)$, so $\|e_k\|\le u\kappa_\theta\theta^N$, and
+    $e_k$ commutes with every operator on the positions before $k$. We show
+    by induction that $e^{-H_{\ge n}/2}R_n=e^{-H/2}(1+D)$ with the stated
+    bound on $D$.
+
+    Cut $H$ at $k$: $e^{-H/2}=e^{-H_{[0,k)}/2}e^{-H_{\ge k}/2}T_k$ with
+    $\|T_k\|\le u$ and $\|T_k^{-1}\|\le u$. Since $e_k$ commutes with
+    $e^{-H_{[0,k)}/2}$,
+    \begin{align}
+        e^{-H_{\ge k}/2}\,e_k\,e^{H_{\ge k}/2}\,e^{-H/2}
+        =e^{-H/2}\,T_k^{-1}e_kT_k.
+        \notag
+    \end{align}
+    Hence passing from $k$ to $k+1$ multiplies $1+D$ on the left by
+    $1+T_k^{-1}e_kT_k$, whose distance from $1$ is at most
+    $u^3\kappa_\theta\theta^N$. The error thus grows only linearly in the
+    exponent, although the norms of the products $R_n$ are not bounded
+    uniformly. Taking adjoints, with $V_k=P_k^\dagger$, reverses the order.
+\end{proof}
+
+\begin{theorem}[The Gibbs state of a chain as an ordered product]
+    \label{thm:thermal_ordered_product}
+    \lean{ManyBody.Interaction.exists_ordered_product_gibbsState}
+    \leanok
+    \uses{def:dynamics_interaction}
+    For all $\beta\in\R$, $J\ge0$ and $R\in\N$ there is a constant $C>0$ with
+    the following property. Let an interaction on a chain of $L\ge1$ sites
+    have Hermitian terms of range $R$ whose norms, at every site, sum to at
+    most $J$, let $\rho$ be its Gibbs state at inverse temperature $\beta$,
+    and let $0<\varepsilon\le1$. Put $R'=\max(R,1)$. There are an integer
+    \begin{align}
+        w\le C\bigl(1+\log(L/\varepsilon)\bigr)
+        \notag
+    \end{align}
+    and operators $V_0,\dots,V_{L-1}$, with $V_j$ supported on the sites of the
+    chain in $[jR',jR'+w)$, such that
+    \begin{align}
+        V_0V_1\cdots V_{L-1}=(1+D)\rho,\qquad\|D\|\le\varepsilon.
+        \notag
+    \end{align}
+    In particular $\|V_0V_1\cdots V_{L-1}-\rho\|_1\le\varepsilon$. The constant
+    does not depend on the dimensions of the sites. The product need not be
+    Hermitian.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:thermal_ordered_product_layers}
+    Group the sites into blocks of $R'$ consecutive sites, and apply Theorem
+    \ref{thm:thermal_ordered_product_layers} with $\theta=e^{-1}$ and $n=L$ to
+    the interaction multiplied by $2\beta$, whose terms meeting a block have
+    norms summing to at most $2|\beta|R'J$. With $A=u^3\kappa_\theta+1$ and an
+    integer $N$ between $\log(2AL/\varepsilon)$ and
+    $\log(2AL/\varepsilon)+2$, one has $LAe^{-N}\le\varepsilon/2$, and
+    $(1+Ae^{-N})^L-1\le e^{\varepsilon/2}-1\le\varepsilon$. No block has a
+    number $L$ or larger, so $e^{-H_{\ge L}/2}$ is a scalar; it and the
+    normalization of $\rho$ are included in $V_{L-1}$. Finally
+    $\|D\rho\|_1\le\|D\|\tr\rho$.
+\end{proof}
+
 \section{The KMS condition}
 \label{sec:thermal_kms}
 

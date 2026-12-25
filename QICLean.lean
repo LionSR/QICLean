@@ -1673,6 +1673,7 @@ public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Unitary
 public import QICLean.ManyBody.Hamiltonian.Stability.BlockDecomposition
 public import QICLean.ManyBody.Hamiltonian.Stability.Commuting
 public import QICLean.ManyBody.Hamiltonian.Stability.CommutingCSS
+public import QICLean.ManyBody.Hamiltonian.Stability.CommutingGauge
 public import QICLean.ManyBody.Hamiltonian.Stability.CommutingPauli
 public import QICLean.ManyBody.Hamiltonian.Stability.CommutingStabilizer
 public import QICLean.ManyBody.Hamiltonian.Stability.CommutingTQO
@@ -1866,6 +1867,8 @@ public import QICLean.ManyBody.Sites.Lattice.SupDistance
 public import QICLean.ManyBody.Sites.Lattice.SupportChainSeries
 public import QICLean.ManyBody.Sites.Lattice.SupportColouring
 public import QICLean.ManyBody.Sites.Lattice.SupportCounting
+public import QICLean.ManyBody.Sites.Lattice.TorusBox
+public import QICLean.ManyBody.Sites.Lattice.TorusConnection
 public import QICLean.ManyBody.Sites.LocalNet
 public import QICLean.ManyBody.Sites.NearbyUnitary
 public import QICLean.ManyBody.Sites.OneMagnon
@@ -1940,10 +1943,12 @@ public import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingSeed
 public import QICLean.ManyBody.Subspace.Sampling.TrimmingMeasurable
 public import QICLean.ManyBody.Subspace.Trimming
 public import QICLean.ManyBody.Thermal.AreaLaw
+public import QICLean.ManyBody.Thermal.Chain.Blocks
 public import QICLean.ManyBody.Thermal.Chain.Contraction
 public import QICLean.ManyBody.Thermal.Chain.Cut
 public import QICLean.ManyBody.Thermal.Chain.Decay
 public import QICLean.ManyBody.Thermal.Chain.Mass
+public import QICLean.ManyBody.Thermal.Chain.OrderedProduct
 public import QICLean.ManyBody.Thermal.Chain.RegionTrace
 public import QICLean.ManyBody.Thermal.Chain.Transfer
 public import QICLean.ManyBody.Thermal.Clustering

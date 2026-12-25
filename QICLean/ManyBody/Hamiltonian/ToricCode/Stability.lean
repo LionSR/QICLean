@@ -75,7 +75,7 @@ private noncomputable def boxInteraction {L N : ℕ} [NeZero L]
     · cases r using Fin.cases with
       | zero => exact zero_mem _
       | succ r =>
-        refine supportedOperators_mono ((box_mono x (Nat.le_succ r)).trans ?_) (hV x r)
+        refine supportedOperators_mono ((torusBox_mono _ x (Nat.le_succ r)).trans ?_) (hV x r)
         exact box_subset_graphBall (x, d) (by simp)
     · exact zero_mem _
 
@@ -117,18 +117,16 @@ theorem exists_stability {f : ℕ → ℝ} {Cf cf α β : ℝ} (hcf : 0 < cf) (h
               J * c₁ * (isHermitian_hamiltonian L).eigenvalues₀ i + ε L := by
   obtain ⟨J₀, hJ₀, c₁, hc₁, ε, hε, M₀, h⟩ := exists_band_stability_of_commute.{0, 0, 0} 1 18 1 18 50
     2 hcf hβ hβα hα1 (hasStretchedDecay_shift hcf (hβ.trans hβα) hα1 hf hf0) fun r ↦ hf0 (r - 1)
-  -- the linear size is the largest `M` with `4 M + 2 ≤ L`
-  refine ⟨J₀, hJ₀, c₁, hc₁, fun L ↦ ε ((L - 2) / 4), ?_, 4 * M₀ + 2, ?_⟩
+  -- the linear size is the largest `M` with `2 M + 3 ≤ L`
+  refine ⟨J₀, hJ₀, c₁, hc₁, fun L ↦ ε ((L - 3) / 2), ?_, 2 * M₀ + 3, ?_⟩
   · have hβ1 := hβα.le.trans hα1
-    have h1 := (((hε.comp_of_le hβ hβ1 (φ := (· / 2)) fun r ↦ by omega).comp_of_le hβ hβ1
-      (φ := (· / 2)) fun r ↦ by omega).comp_of_le hβ hβ1 (φ := (· - 1)) fun r ↦ by omega).comp_of_le
+    exact (((hε.comp_of_le hβ hβ1 (φ := (· / 2)) fun r ↦ by omega).comp_of_le hβ hβ1
+      (φ := (· - 1)) fun r ↦ by omega).comp_of_le hβ hβ1 (φ := (· - 1)) fun r ↦ by omega).comp_of_le
       hβ hβ1 (φ := (· - 1)) fun r ↦ by omega
-    convert h1 using 3
-    omega
   intro L _ hL N V J hJ hJ1 hV hVh hVn
-  set M := (L - 2) / 4 with hM
+  set M := (L - 3) / 2 with hM
   have hcard : (Fintype.card (Qubit L) : ℝ) ≤ 50 * ((M : ℝ) + 1) ^ 2 := by
-    have h1 : (L : ℝ) ≤ 5 * ((M : ℝ) + 1) := by exact_mod_cast (by omega : L ≤ 5 * (M + 1))
+    have h1 : (L : ℝ) ≤ 4 * ((M : ℝ) + 1) := by exact_mod_cast (by omega : L ≤ 4 * (M + 1))
     have h2 : Fintype.card (Qubit L) = 2 * L ^ 2 := by
       rw [Fintype.card_prod, Fintype.card_prod, ZMod.card, Fintype.card_fin]; ring
     rw [h2]; push_cast
