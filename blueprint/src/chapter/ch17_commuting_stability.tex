@@ -74,11 +74,13 @@ $u$, and $P_B$ is the projection onto the kernel of $H_B=\sum_{T_i\subseteq B}h_
     \lean{ManyBody.exists_band_stability_of_commute}
     \leanok
     \uses{def:gap_stability_uniformly_local, def:gap_stability_region_projection,
-        def:gap_stability_stretched_rate, def:hamiltonians_zero_space}
-    Let $R,v_R,k,c\in\N$ and $b_0,\mathcal K\in\R$, let $0\le f(r)\le C_fe^{-c_fr^\alpha}$
-    with $c_f>0$ and $0<\alpha\le1$, and let $0<\beta<\alpha$. There are $J_0>0$, $c_1\ge0$, a
-    function $\varepsilon:\N\to\R$ of stretched-exponential rate $\beta$ and $M_0\in\N$, depending on
-    these data only, with the following property.
+        def:gap_stability_rapid_decay, def:gap_stability_stretched_rate,
+        def:hamiltonians_zero_space}
+    Let $R,v_R,k,c\in\N$ and $b_0,\mathcal K\in\R$, let $f\ge0$ decay rapidly,
+    and let $0<\beta<\alpha\le1$. There are $J_0>0$, $c_1\ge0$, a
+    function $\varepsilon:\N\to\R$ of rapid decay and $M_0\in\N$, depending on
+    these data only, with the following property. If $f$ has the stretched-exponential rate
+    $\alpha$, then $\varepsilon$ has the rate $\beta$.
 
     Let $\Phi$ be uniformly local with the constants $R,v_R,b_0,\mathcal K,k$, let its terms be
     pairwise commuting positive semidefinite operators with $h_i\le h_i^2$ and a nonzero common
@@ -179,7 +181,7 @@ $u$, and $P_B$ is the projection onto the kernel of $H_B=\sum_{T_i\subseteq B}h_
         def:hamiltonians_zero_space}
     \cite{BravyiHastingsMichalakis2010}. The conclusion of
     Theorem~\ref{thm:commuting_band_stability} holds, with constants depending on
-    $R,v_R,k,w,b_0,\mathcal K,f$ and $\beta$ only, if the hypothesis on compressions is replaced by
+    $R,v_R,k,w,b_0,\mathcal K,f$, $\alpha$ and $\beta$ only, if the hypothesis on compressions is replaced by
     TQO-1 up to the scale $M$ and TQO-2 with the width $w$ up to the scale $M+R$.
 \end{theorem}
 \begin{proof}\leanok
@@ -279,11 +281,12 @@ $\tau\in\mathbb F_2^V$. Write $a\cdot b=\sum_va_vb_v$ for $a,b\in\mathbb F_2^V$.
         ManyBody.Interaction.exists_compression_of_stabilizer}
     \leanok
     \uses{def:pauli_string, def:gap_stability_uniformly_local, def:gap_stability_stretched_rate,
-        def:gap_stability_region_projection, def:hamiltonians_zero_space, def:dynamics_graph_ball}
+        def:gap_stability_rapid_decay, def:gap_stability_region_projection, def:hamiltonians_zero_space, def:dynamics_graph_ball}
     \cite{BravyiHastingsMichalakis2010}. Let $R,v_R,k,w\in\N$ and $b_0,\mathcal K\in\R$, let
-    $0\le f(r)\le C_fe^{-c_fr^\alpha}$ with $c_f>0$ and $0<\alpha\le1$, and let $0<\beta<\alpha$.
-    There are $J_0>0$, $c_1\ge0$, a function $\varepsilon:\N\to\R$ of stretched-exponential rate
-    $\beta$ and $M_0\in\N$, depending on these data only, such that the conclusion of
+    $f\ge0$ decay rapidly, and let $0<\beta<\alpha\le1$.
+    There are $J_0>0$, $c_1\ge0$, a function $\varepsilon:\N\to\R$ of rapid decay, with the
+    stretched-exponential rate $\beta$ if $f$ has the rate $\alpha$, and $M_0\in\N$, depending on
+    these data only, such that the conclusion of
     Theorem~\ref{thm:commuting_band_stability} holds for every interaction $\Phi$ of qubits with the
     following properties. It is uniformly local with the constants $R,v_R,b_0,\mathcal K,k$, its
     terms are projections $\frac12(1-c_iX^{x_i}Z^{z_i})$ with commuting Pauli strings on $T_i$ and
@@ -515,10 +518,11 @@ on the circle.
     \label{thm:toric_code_stability}
     \lean{ManyBody.ToricCode.exists_stability, ManyBody.ToricCode.exists_stability_eigenvalues}
     \leanok
-    \uses{def:toric_code, def:toric_code_box, def:gap_stability_stretched_rate}
-    Let $0\le f(r)\le C_fe^{-c_fr^\alpha}$ with $c_f>0$ and $0<\alpha\le1$, and let
-    $0<\beta<\alpha$. There are $J_0>0$, $c_1\ge0$, a function $\varepsilon:\N\to\R$ of
-    stretched-exponential rate $\beta$ and $L_0\in\N$ with the following property. Let $L\ge L_0$ and
+    \uses{def:toric_code, def:toric_code_box, def:gap_stability_rapid_decay,
+        def:gap_stability_stretched_rate}
+    Let $f\ge0$ decay rapidly and let $0<\beta<\alpha\le1$. There are $J_0>0$, $c_1\ge0$, a function
+    $\varepsilon:\N\to\R$ of rapid decay and $L_0\in\N$ with the following property. If $f$ has the
+    stretched-exponential rate $\alpha$, then $\varepsilon$ has the rate $\beta$. Let $L\ge L_0$ and
     let $H_0$ be the Hamiltonian of the toric code on the $L\times L$ torus. Let
     $V=\sum_{x\in\Z_L^2}\sum_{r<N}V_{x,r}$, where $V_{x,r}$ is a Hermitian operator on the box
     $\Lambda_x(r)$ with $\lVert V_{x,r}\rVert\le Jf(r)$ and $0\le J\le J_0$. Then there is $e\in\R$
@@ -542,7 +546,7 @@ on the circle.
     $\lvert E_L\rvert=2L^2\le50(M+1)^2$. By Theorem~\ref{thm:toric_code_tqo} the hypotheses of
     Theorem~\ref{thm:commuting_band_stability} hold up to the scale $M$ with $c=1$ and constants that
     do not depend on $L$. The box $\Lambda_x(r)$ lies in the ball of radius $r+1$ about $(x,0)$, and
-    $r\mapsto f(r-1)$ still satisfies a bound of the same form. The projection $P$ of
+    $r\mapsto f(\max(r-1,0))$ still decays rapidly, with the same stretched-exponential rates. The projection $P$ of
     Theorem~\ref{thm:commuting_band_stability} has trace four by
     Theorem~\ref{thm:toric_code_ground_dimension}, and
     Lemma~\ref{lem:spectral_patch_eigenvalues} gives the number of eigenvalues near $e$.
@@ -555,7 +559,8 @@ on the circle.
     \uses{def:toric_code, def:toric_code_box, def:gap_stability_stretched_rate}
     \cite{BravyiHastingsMichalakis2010}. Let $\mu>0$ and $0<\beta<1$. The conclusion of
     Theorem~\ref{thm:toric_code_stability} holds for perturbations with
-    $\lVert V_{x,r}\rVert\le Je^{-\mu r}$, with $J_0$, $c_1$, $\varepsilon$ and $L_0$ depending on
+    $\lVert V_{x,r}\rVert\le Je^{-\mu r}$, with $\varepsilon$ of the stretched-exponential rate
+    $\beta$ and $J_0$, $c_1$, $\varepsilon$ and $L_0$ depending on
     $\mu$ and $\beta$ only.
 \end{corollary}
 \begin{proof}\leanok
