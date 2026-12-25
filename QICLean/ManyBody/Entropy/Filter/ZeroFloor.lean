@@ -127,8 +127,7 @@ theorem pow_sqrt_mul_norm_le_of_zero_floor (D : ℕ → Finset V) (a : ℕ → �
       ∏ k ∈ Finset.range m, x k := by
   have hc : 0 < √(1 - E / Δ) ^ m :=
     pow_pos (Real.sqrt_pos.mpr (by rw [sub_pos, div_lt_one hΔ]; exact hEΔ)) m
-  obtain ⟨σ₀, _⟩ : ∃ x, Ω x ≠ 0 := by
-    by_contra! h; simp [show Ω = 0 from PiLp.ext h] at hΩ
+  obtain ⟨σ₀⟩ := ManyBody.nonempty_config_of_norm_eq_one hΩ
   have hne : ∀ j : ℕ, Nonempty (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) := fun j ↦
       ⟨fun v ↦ σ₀ v⟩
   have hcardpos : ∀ j, (0 : ℝ) < Fintype.card

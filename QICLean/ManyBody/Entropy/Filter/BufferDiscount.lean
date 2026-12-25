@@ -372,8 +372,7 @@ theorem sum_mul_condEntropy_le (X : Finset V) (T : ℕ → Finset V)
       ManyBody.regionEntropy Ω X + ∑ j ∈ Finset.range m, 1024 * Real.exp 1 * (c₀ / Δ) *
         ManyBody.cutLogBudget S n (X ∪ T j) * a j ^ 2 -
         m * Real.log (1 - E / Δ) := by
-  obtain ⟨σ₀, _⟩ : ∃ x, Ω x ≠ 0 := by
-    by_contra! h; simp [show Ω = 0 from PiLp.ext h] at hΩ
+  obtain ⟨σ₀⟩ := ManyBody.nonempty_config_of_norm_eq_one hΩ
   set D : ℕ → Finset V := fun j ↦ X ∪ T j
   set c : ℕ → ℝ := fun k ↦ -a k * ManyBody.regionEntropy Ω (D k) + 1024 * Real.exp 1 * (c₀ / Δ) *
     ManyBody.cutLogBudget S n (D k) * a k ^ 2

@@ -49,7 +49,7 @@ A proof leaves the list when its statement changes or when a new general lemma a
   separates a vanishing first coupling.
 - `ManyBody/Replica/Bell`: `nonempty_config_of_norm_eq_one` and
   `IsHermitian.nonempty_of_spectralRestrictionMass_pos` replace the opening lines of the proofs on
-  selected Bell states.
+  selected Bell states; the first also serves three proofs in `ManyBody/Entropy/Filter`.
 
 ## Long proofs that stay, with the reason
 
@@ -86,8 +86,6 @@ A proof leaves the list when its statement changes or when a new general lemma a
 
 - `ManyBody/Hamiltonian/PatchClustering`, `exists_shifted_filter`: a shorter proof changes a
   definition that TNLean uses.
-- `ManyBody/Entropy/Filter`: `Prefix`, `BufferDiscount` and `ZeroFloor` can use
-  `nonempty_config_of_norm_eq_one`.
 - `ManyBody/Replica/Symbol/MarkedSimilaritySymbol`: about 20 lines, by grouping the norm estimates
   that precede `norm_pairing_approx_le`.
 - `Entropy/Conditional/RelativeLogMoments` and `Entropy/Conditional/UnitaryCovariance`: about 20
