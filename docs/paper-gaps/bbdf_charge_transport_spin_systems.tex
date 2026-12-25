@@ -70,8 +70,13 @@ additivity of the index and the fractional Lieb--Schultz--Mattis theorem (Coroll
 \texttt{cor:LSM} and eq.~\texttt{eq: lsm physical}) hold for the charges of finite range of Section
 \texttt{sec:charge}, with the on-site statements as the case $R_q=0$. The consequences for
 half-odd-integer spins and for a unique ground state (arXiv:1810.07351, Section \texttt{sec: example
-two}) are stated for on-site charges, as in that source. The terms of the Hamiltonian are assumed to
-conserve the total charge one by one.
+two}) are stated for on-site charges, as in that source. For on-site charges the local charge
+conservation of arXiv:1810.07351 (Section \texttt{sec: case of gapped}),
+$X\subseteq Y\Rightarrow[\Phi_X,Q_Y]=0$, is equivalent to $[\Phi_X,Q_\Lambda]=0$ for every term,
+because $Q_\Lambda-Q_Y$ is supported outside $X$; the theorems of that source therefore assume what
+it assumes. For the charges of finite range, arXiv:2001.06458 assumes only $[Q_\Lambda,H]=0$; the
+theorems take terms commuting with $Q_\Lambda$, and the averaging that produces them is formalized,
+see the section on the rational index.
 
 Proposition \texttt{prop:Nu if connected to 1} holds for generators that depend on time.
 Corollary \texttt{cor: u connected} is proved only for terms with a pairwise
@@ -179,9 +184,19 @@ distance of $S'_-$ and $S'_+$. The on-site statements, such as
 \leanid{ManyBody.exists_hasRapidDecay_trace_transportedCharge}, are the case $R_q=0$.
 
 The source assumes $[Q_\Lambda,H]=0$ and chooses the terms $h_Z$ so that $[Q_\Lambda,h_Z]=0$
-(Section \texttt{sec:charge}). The theorems take terms with this property as given; the passage from
-$[Q_\Lambda,H]=0$ to such terms, by averaging each term over the conjugations by
-$e^{i\theta Q_\Lambda}$, is not formalized.
+(Section \texttt{sec:charge}). This choice is formalized in
+\doclink{QICLean/ManyBody/ChargeTransport/ChargeAverage}: averaging each term over the conjugations
+by $e^{i\theta Q_\Lambda}$, \leanid{ManyBody.LocalInteraction.chargeAverage}, gives terms that
+commute with $Q_\Lambda$ and, when $[Q_\Lambda,H]=0$, the same Hamiltonian
+(\leanid{ManyBody.LocalInteraction.hamiltonian_chargeAverage}). The support of a term grows from
+$S$ to its $R_q$-neighbourhood, and by \leanid{ManyBody.IsUniformlyLocal.chargeAverage} the
+averaged interaction is uniformly local with range $R+2R_q$ and the number of sites and the
+strength multiplied by the bound $N$ on the balls of radius $R_q$. The theorems on charges of finite
+range still take terms commuting with $Q_\Lambda$ as a hypothesis. Restating them with
+$[Q_\Lambda,H]=0$ needs, besides the average, a geometric hypothesis that does not refer to the
+supports of the terms, because the averaged supports need not satisfy the present one; the
+condition of the source on the boundary $\partial\Gamma=\partial_-\cup\partial_+$ is such a
+hypothesis.
 
 Corollary \texttt{cor: top order} holds for these charges as well:
 \leanid{ManyBody.exists_hasRapidDecay_transportedCharge_of_topologicalOrder_of_hasChargeRange} in

@@ -263,6 +263,51 @@ contains the identity matrix.
     If $x\in Z\cap S$, every site of $Z$ is at distance at most $R$ from $x$.
 \end{proof}
 
+\begin{definition}[Average over the charge]
+    \label{def:charge_average}
+    \lean{ManyBody.chargeAverage, ManyBody.LocalInteraction.chargeAverage}
+    \leanok
+    \uses{def:onsite_charge}
+    For a Hermitian matrix $Q$ and a matrix $A$ let
+    \[
+        \overline A=\frac1{2\pi}\int_0^{2\pi}e^{i\theta Q}Ae^{-i\theta Q}\,d\theta .
+    \]
+    For an interaction $H=\sum_k\Psi_k$ and the total charge $Q_\Lambda$, the averaged interaction
+    has the terms $\overline{\Psi_k}$ for $Q=Q_\Lambda$, with supports $N_R(S_k)$ for charges of
+    range $R$.
+\end{definition}
+
+\begin{lemma}[Properties of the average]
+    \label{lem:charge_average}
+    \lean{ManyBody.chargeAverage_mem, ManyBody.commute_chargeAverage,
+        ManyBody.chargeAverage_of_commute, ManyBody.norm_chargeAverage_le,
+        ManyBody.isHermitian_chargeAverage, ManyBody.chargeAverage_totalCharge_mem,
+        ManyBody.LocalInteraction.hamiltonian_chargeAverage,
+        ManyBody.LocalInteraction.commute_chargeAverage_term, ManyBody.IsUniformlyLocal.chargeAverage}
+    \leanok
+    \uses{def:charge_average, def:charge_range, lem:charge_range_split,
+        def:gap_stability_uniformly_local}
+    Let $e^{2\pi iQ}=1$. Then $\overline A$ commutes with $Q$, $\overline A=A$ if $A$ commutes with
+    $Q$, $\lVert\overline A\rVert\le\lVert A\rVert$, and $\overline A$ is Hermitian if $A$ is. For
+    charges of range $R_q$ and $Q=Q_\Lambda$, if $A$ is supported on $S$ then $\overline A$ is
+    supported on $N_{R_q}(S)$. Consequently, if $[Q_\Lambda,H]=0$, the averaged interaction has the
+    Hamiltonian $H$ and terms commuting with $Q_\Lambda$. If the interaction is uniformly local with
+    range $R$, at most $v_R$ sites per support and strength $b_0$, the averaged one is uniformly local
+    with range $R+2R_q$, at most $v_RN$ sites per support and strength $Nb_0$, where
+    $N=\lceil\lvert K_g\rvert(R_q+1)^{k_g+1}\rceil$ bounds the balls of radius $R_q$. This is the
+    choice of the decomposition $H=\sum_Zh_Z$ with $[Q_\Lambda,h_Z]=0$
+    in~\cite[Section~2]{BachmannBolsDeRoeckFraas2020RationalIndices}.
+\end{lemma}
+\begin{proof}\leanok
+    The derivative of $e^{i\theta Q}Ae^{-i\theta Q}$ is $e^{i\theta Q}i[Q,A]e^{-i\theta Q}=
+    i[Q,e^{i\theta Q}Ae^{-i\theta Q}]$; its integral over $[0,2\pi]$ vanishes because
+    $e^{2\pi iQ}=1$, so $[Q,\overline A]=0$. The charges $q_Z$ with $Z$ disjoint from $S$ commute
+    with $A$ and with the other charges, so only the sum $Q'$ of the charges meeting $S$ acts:
+    $e^{i\theta Q_\Lambda}Ae^{-i\theta Q_\Lambda}=e^{i\theta Q'}Ae^{-i\theta Q'}$, which lies in the
+    algebra of $N_{R_q}(S)$, and so does its average. A site $x$ lies in $N_{R_q}(S_k)$ only if
+    $S_k$ meets the ball of radius $R_q$ about $x$, which bounds the strength.
+\end{proof}
+
 \begin{theorem}[Index of charge transport, one finite system]
     \label{thm:charge_transport_index}
     \lean{ManyBody.exists_int_norm_transportedCharge_sub_le_of_isLocalNet,
