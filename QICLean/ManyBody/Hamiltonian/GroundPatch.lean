@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.PatchClustering
 public import QICLean.Spectral.Projection.KernelCompletion
+import QICLean.Algebra.Matrix.MatrixRankBaseChange
 import QICLean.Analysis.Norm.ApproximateProjector
 import QICLean.Analysis.Projection.MatrixStarProjection
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.GroundProjection
@@ -57,9 +58,7 @@ theorem trace_groundProjection (hH : H.IsHermitian) :
     (kernelProjection (H - (E : ℂ) • 1)).trace = Module.finrank ℂ (groundSpace H E) := by
   have hid := (isStarProjection_kernelProjection (H - (E : ℂ) • 1)).isIdempotentElem
   set K := kernelProjection (H - (E : ℂ) • 1) with hK
-  have hlin : IsIdempotentElem K.mulVecLin := by
-    rw [IsIdempotentElem, Module.End.mul_eq_comp, ← mulVecLin_mul, hid]
-  rw [← trace_mulVecLin_eq, (LinearMap.IsIdempotentElem.isProj_range _ hlin).trace]
+  rw [trace_eq_rank_of_idempotent K hid, ← finrank_range_mulVecLin]
   congr 1
   refine LinearEquiv.finrank_eq ((WithLp.linearEquiv 2 ℂ (n → ℂ)).symm.ofSubmodules _ _ ?_)
   ext v
