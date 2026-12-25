@@ -298,17 +298,7 @@ theorem re_inner_sum_two_ge_sum_cyclicCrossTerms (h : ZMod N → E →ₗ[𝕜] 
   have hSplit0 : ∀ i : ZMod N, (∑ u : ZMod N, T i (i + u)) = T i i +
       ∑ u ∈ (Finset.univ.erase 0 : Finset (ZMod N)), T i (i + u) := by
     intro i
-    have hEq : (∑ u : ZMod N, T i (i + u)) =
-        T i (i + 0) + ∑ u ∈ (Finset.univ.erase 0 : Finset (ZMod N)), T i (i + u) := by
-      have hU : (Finset.univ : Finset (ZMod N)) =
-          insert (0 : ZMod N) (Finset.univ.erase (0 : ZMod N)) :=
-        (Finset.insert_erase (Finset.mem_univ 0)).symm
-      calc (∑ u : ZMod N, T i (i + u))
-          = (∑ u ∈ insert (0 : ZMod N) (Finset.univ.erase (0 : ZMod N)), T i (i + u)) := by
-            rw [← hU]
-        _ = T i (i + 0) + ∑ u ∈ Finset.univ.erase (0 : ZMod N), T i (i + u) :=
-            Finset.sum_insert (by simp)
-    rw [hEq, add_zero]
+    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ 0), add_zero]
   -- Partition the nonzero offsets.
   set F : ZMod N → ℝ := fun u => ∑ i : ZMod N, T i (i + u) with hF
   have hPart := ZModCyclicSums.sum_offset_partition F hm1 hN
