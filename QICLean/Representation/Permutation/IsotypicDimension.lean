@@ -131,6 +131,15 @@ theorem trace_eq_finrank_range_of_mul_self {M : Matrix X X ℂ} (hM : M * M = M)
     LinearMap.trace_eq_matrix_trace ℂ (Pi.basisFun ℂ X),
     LinearMap.toMatrix_eq_toMatrix', toLin'_apply', toMatrix'_mulVecLin]
 
+omit [DecidableEq X] in
+/-- An idempotent matrix with zero trace is zero. -/
+theorem eq_zero_of_mul_self_of_trace_eq_zero {M : Matrix X X ℂ} (hM : M * M = M)
+    (htr : M.trace = 0) : M = 0 := by
+  classical
+  rw [trace_eq_finrank_range_of_mul_self hM, Nat.cast_eq_zero, Submodule.finrank_eq_zero,
+    LinearMap.range_eq_bot] at htr
+  exact toLin'.injective (by rw [htr, map_zero])
+
 /-- `tr π^λ = d_λ · m_λ` (`05-replicas.tex`, lines 223–235). -/
 theorem trace_labelProj (l : IrrepLabel G) :
     (labelProj φ l).trace = (l.dim * multiplicity φ l : ℕ) := by
