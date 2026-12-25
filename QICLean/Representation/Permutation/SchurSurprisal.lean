@@ -203,6 +203,39 @@ theorem eigenvalue_nonneg (u : hρ.isHermitian.eigenvalueSet) : 0 ≤ (u : ℝ) 
   rw [← hi]
   exact hρ.eigenvalues_nonneg i
 
+omit hinv in
+/-- The trace weight `u · rank(E_u π^λ)` of a joint projection. -/
+noncomputable def jointWeight (p : hρ.isHermitian.eigenvalueSet × IrrepLabel G) : ℝ :=
+  (p.1 : ℝ) * finrank ℂ
+    (LinearMap.range (toLin' (hρ.isHermitian.spectralProj p.1 * labelProj φ p.2)))
+
+omit hinv in
+theorem jointWeight_nonneg (p : hρ.isHermitian.eigenvalueSet × IrrepLabel G) :
+    0 ≤ jointWeight (φ := φ) hρ p :=
+  mul_nonneg (eigenvalue_nonneg hρ p.1) (Nat.cast_nonneg _)
+
+/-- `Re tr(ρ f(E, π)) = ∑_p u_p rank(E_u π^λ) f(p)` on the joint resolution. -/
+theorem re_trace_mul_joint_hom (f : hρ.isHermitian.eigenvalueSet × IrrepLabel G → ℝ) :
+    (ρ * (isOrthogonalResolution_joint hρ hinv).hom (fun p => (f p : ℂ))).trace.re =
+      ∑ p, jointWeight (φ := φ) hρ p * f p := by
+  let R := isOrthogonalResolution_joint hρ hinv
+  have heq : ρ * R.hom (fun p => (f p : ℂ)) =
+      R.hom ((fun p => ((p.1 : ℝ) : ℂ)) * (fun p => (f p : ℂ))) :=
+    (congrArg (· * R.hom (fun p => (f p : ℂ))) (eq_joint_hom hρ hinv)).trans
+      (map_mul R.hom _ _).symm
+  rw [heq, R.trace_hom]
+  simp_rw [trace_joint hρ hinv]
+  simp only [Pi.mul_apply, Complex.re_sum, Complex.mul_re, Complex.ofReal_re,
+    Complex.natCast_re, Complex.ofReal_im, Complex.natCast_im, mul_zero, sub_zero]
+  exact Finset.sum_congr rfl fun p _ => by unfold jointWeight; ring
+
+/-- The trace weights of a density matrix sum to one. -/
+theorem sum_jointWeight (htr : ρ.trace = 1) : ∑ p, jointWeight (φ := φ) hρ p = 1 := by
+  have h := re_trace_mul_joint_hom hρ hinv (fun _ => 1)
+  have hfun : (fun _ : hρ.isHermitian.eigenvalueSet × IrrepLabel G => ((1 : ℝ) : ℂ)) = 1 := rfl
+  rw [hfun, map_one, Matrix.mul_one, htr, Complex.one_re] at h
+  simpa only [mul_one] using h.symm
+
 /-- **Eigenvalue repetition** (`05-replicas.tex`, lines 223–226). If `tr ρ = 1` and the
 eigenvalue `u` of `ρ` occurs in the `λ`-isotypic component, then `u d_λ ≤ 1`. -/
 theorem mul_dim_le_one_of_ne_zero (htr : ρ.trace = 1)
@@ -212,16 +245,7 @@ theorem mul_dim_le_one_of_ne_zero (htr : ρ.trace = 1)
   set R := isOrthogonalResolution_joint hρ hinv
   set n : hρ.isHermitian.eigenvalueSet × IrrepLabel G → ℕ := fun p => finrank ℂ
     (LinearMap.range (toLin' (hρ.isHermitian.spectralProj p.1 * labelProj φ p.2)))
-  -- `tr ρ = ∑ u n(u, λ)`.
-  have htrace : ∑ q, (q.1 : ℝ) * n q = 1 := by
-    have h1 : ρ = R.hom fun q => ((q.1 : ℝ) : ℂ) := eq_joint_hom hρ hinv
-    have h2 := congrArg Matrix.trace h1
-    rw [htr, IsOrthogonalResolution.trace_hom] at h2
-    simp_rw [trace_joint hρ hinv] at h2
-    have h3 := congrArg Complex.re h2
-    simp only [Complex.one_re, Complex.re_sum, Complex.mul_re, Complex.ofReal_re,
-      Complex.natCast_re, Complex.ofReal_im, Complex.natCast_im, mul_zero, sub_zero] at h3
-    exact h3.symm
+  have htrace : ∑ q, (q.1 : ℝ) * n q = 1 := sum_jointWeight hρ hinv htr
   have hle : (p.1 : ℝ) * n p ≤ 1 := by
     rw [← htrace]
     exact Finset.single_le_sum (f := fun q => (q.1 : ℝ) * n q)
