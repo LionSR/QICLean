@@ -17,6 +17,7 @@ import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
@@ -99,47 +100,35 @@ def spectralPinch {A : Matrix m m ℂ} (hA : A.IsHermitian) :
   map_smul' c X := by
     simp only [Matrix.mul_smul, Matrix.smul_mul, ← Finset.smul_sum, RingHom.id_apply]
 
+private lemma spectralPinch_apply {A : Matrix m m ℂ} (hA : A.IsHermitian) (X : Matrix m m ℂ) :
+    spectralPinch hA X = ∑ u : hA.eigenvalueSet, hA.spectralProj u * X * hA.spectralProj u :=
+  (Finset.sum_coe_sort hA.eigenvalueSet fun μ ↦ hA.spectralProj μ * X * hA.spectralProj μ).symm
+
+private lemma spectralProj_mul {A : Matrix m m ℂ} (hA : A.IsHermitian) (u v : hA.eigenvalueSet) :
+    hA.spectralProj u * hA.spectralProj v = if u = v then hA.spectralProj u else 0 :=
+  hA.isOrthogonalResolution_spectralProj.mul_eq u v
+
 /-- The spectral pinching map is a quantum channel. -/
 theorem spectralPinch_isChannel {A : Matrix m m ℂ} (hA : A.IsHermitian) :
     IsChannel (spectralPinch hA) := by
   rw [isChannel_iff_exists_kraus_normalized]
-  let e : (hA.eigenvalueSet) ≃ Fin hA.eigenvalueSet.card :=
-    (Fintype.equivFin _).trans (finCongr (Fintype.card_coe _))
-  let K : Fin hA.eigenvalueSet.card → Matrix m m ℂ :=
-    fun k ↦ hA.spectralProj (e.symm k).val
-  refine ⟨hA.eigenvalueSet.card, K, fun X ↦ ?_, ?_⟩
-  · simp only [spectralPinch, LinearMap.coe_mk, AddHom.coe_mk, K]
-    have hKh : ∀ k, (hA.spectralProj (e.symm k).val)ᴴ = hA.spectralProj (e.symm k).val :=
-      fun k ↦ (hA.isHermitian_spectralProj _).eq
-    simp_rw [hKh]
-    rw [← Finset.sum_attach hA.eigenvalueSet]
-    exact (Equiv.sum_comp e.symm
-      (fun x : hA.eigenvalueSet ↦
-        hA.spectralProj x.val * X * hA.spectralProj x.val)).symm
-  · simp only [K]
-    have hsq : ∀ k, (hA.spectralProj (e.symm k).val)ᴴ * hA.spectralProj (e.symm k).val =
-        hA.spectralProj (e.symm k).val := fun k ↦ by
-      rw [(hA.isHermitian_spectralProj _).eq]
-      simpa using hA.isOrthogonalResolution_spectralProj.mul_eq (e.symm k) (e.symm k)
-    simp_rw [hsq]
-    have heq := Equiv.sum_comp e.symm (fun x : hA.eigenvalueSet ↦ hA.spectralProj x.val)
-    rw [heq]
-    exact hA.isOrthogonalResolution_spectralProj.sum_eq
+  let e := Fintype.equivFin hA.eigenvalueSet
+  refine ⟨_, fun k ↦ hA.spectralProj (e.symm k), fun X ↦ ?_, ?_⟩
+  · simp only [(hA.isHermitian_spectralProj _).eq, spectralPinch_apply]
+    exact (Equiv.sum_comp e.symm fun u ↦ hA.spectralProj u * X * hA.spectralProj u).symm
+  · simp only [(hA.isHermitian_spectralProj _).eq, spectralProj_mul, ↓reduceIte]
+    exact (Equiv.sum_comp e.symm fun u ↦ hA.spectralProj u).trans
+      hA.isOrthogonalResolution_spectralProj.sum_eq
 
 /-- Any matrix commuting with every spectral projection of `A` is fixed by
 `spectralPinch hA`. -/
 theorem spectralPinch_fixed_of_commute {A : Matrix m m ℂ} (hA : A.IsHermitian)
     (Y : Matrix m m ℂ) (hY : ∀ μ ∈ hA.eigenvalueSet, Commute Y (hA.spectralProj μ)) :
     spectralPinch hA Y = Y := by
-  simp only [spectralPinch, LinearMap.coe_mk, AddHom.coe_mk]
-  have hterm : ∀ μ ∈ hA.eigenvalueSet,
-      hA.spectralProj μ * Y * hA.spectralProj μ = Y * hA.spectralProj μ := fun μ hμ ↦ by
-    rw [← (hY μ hμ).eq, Matrix.mul_assoc]
-    have hidem : hA.spectralProj μ * hA.spectralProj μ = hA.spectralProj μ := by
-      simpa using hA.isOrthogonalResolution_spectralProj.mul_eq ⟨μ, hμ⟩ ⟨μ, hμ⟩
-    rw [hidem]
-  rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum,
-    ← Finset.sum_coe_sort hA.eigenvalueSet hA.spectralProj,
+  have hterm (u : hA.eigenvalueSet) :
+      hA.spectralProj u * Y * hA.spectralProj u = Y * hA.spectralProj u := by
+    rw [← (hY u u.property).eq, Matrix.mul_assoc, spectralProj_mul, ite_eq_left rfl]
+  rw [spectralPinch_apply, Finset.sum_congr rfl fun u _ ↦ hterm u, ← Finset.mul_sum,
     hA.isOrthogonalResolution_spectralProj.sum_eq, Matrix.mul_one]
 
 private lemma spectralPinch_cfc_fixed {A : Matrix m m ℂ} (hA : A.IsHermitian) (f : ℝ → ℝ) :
@@ -157,37 +146,14 @@ theorem spectralPinch_self {A : Matrix m m ℂ} (hA : A.IsHermitian) :
 private lemma spectralPinch_commute_spectralProj {A : Matrix m m ℂ} (hA : A.IsHermitian)
     (X : Matrix m m ℂ) (μ : ℝ) (hμ : μ ∈ hA.eigenvalueSet) :
     Commute (spectralPinch hA X) (hA.spectralProj μ) := by
-  unfold Commute SemiconjBy
-  simp only [spectralPinch, LinearMap.coe_mk, AddHom.coe_mk, Finset.sum_mul, Finset.mul_sum]
-  have hL : ∑ ν ∈ hA.eigenvalueSet,
-      hA.spectralProj ν * X * hA.spectralProj ν * hA.spectralProj μ =
+  lift μ to hA.eigenvalueSet using hμ
+  have hl : spectralPinch hA X * hA.spectralProj μ =
       hA.spectralProj μ * X * hA.spectralProj μ := by
-    rw [Finset.sum_eq_single μ]
-    · have hidem : hA.spectralProj μ * hA.spectralProj μ = hA.spectralProj μ := by
-        simpa using hA.isOrthogonalResolution_spectralProj.mul_eq ⟨μ, hμ⟩ ⟨μ, hμ⟩
-      rw [Matrix.mul_assoc (hA.spectralProj μ * X), hidem]
-    · intro ν hν hνμ
-      have horth : hA.spectralProj ν * hA.spectralProj μ = 0 := by
-        have hne : (⟨ν, hν⟩ : hA.eigenvalueSet) ≠ ⟨μ, hμ⟩ := fun h ↦
-          hνμ (congrArg Subtype.val h)
-        simpa [hne] using hA.isOrthogonalResolution_spectralProj.mul_eq ⟨ν, hν⟩ ⟨μ, hμ⟩
-      rw [Matrix.mul_assoc (hA.spectralProj ν * X), horth, Matrix.mul_zero]
-    · intro h; exact absurd hμ h
-  have hR : ∑ ν ∈ hA.eigenvalueSet,
-      hA.spectralProj μ * (hA.spectralProj ν * X * hA.spectralProj ν) =
+    simp [spectralPinch_apply, Finset.sum_mul, Matrix.mul_assoc, spectralProj_mul]
+  have hr : hA.spectralProj μ * spectralPinch hA X =
       hA.spectralProj μ * X * hA.spectralProj μ := by
-    rw [Finset.sum_eq_single μ]
-    · have hidem : hA.spectralProj μ * hA.spectralProj μ = hA.spectralProj μ := by
-        simpa using hA.isOrthogonalResolution_spectralProj.mul_eq ⟨μ, hμ⟩ ⟨μ, hμ⟩
-      rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hidem]
-    · intro ν hν hνμ
-      have horth : hA.spectralProj μ * hA.spectralProj ν = 0 := by
-        have hne : (⟨μ, hμ⟩ : hA.eigenvalueSet) ≠ ⟨ν, hν⟩ := fun h ↦
-          hνμ (congrArg Subtype.val h).symm
-        simpa [hne] using hA.isOrthogonalResolution_spectralProj.mul_eq ⟨μ, hμ⟩ ⟨ν, hν⟩
-      rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, horth, Matrix.zero_mul, Matrix.zero_mul]
-    · intro h; exact absurd hμ h
-  rw [hL, hR]
+    simp [spectralPinch_apply, Finset.mul_sum, ← Matrix.mul_assoc, spectralProj_mul]
+  exact hl.trans hr.symm
 
 /-- The pinched matrix `spectralPinch hA X` commutes with `A`. -/
 theorem spectralPinch_commute_self {A : Matrix m m ℂ} (hA : A.IsHermitian)
@@ -220,91 +186,14 @@ theorem spectralPinch_trace_fixed {A : Matrix m m ℂ} (hA : A.IsHermitian)
     _ = (spectralPinch hA X * Y).trace := h1 X Y
 
 /-- **Pinching inequality for `spectralPinch` on arbitrary positive semidefinite
-matrices.** Derived from `projectivePOVM_pinching` (Wolf Equation (8.56)). -/
+matrices.** This is the case of the spectral projections in
+`Matrix.PosSemidef.le_card_smul_sum_mul_mul` (Wolf Equation (8.56)). -/
 theorem spectralPinch_pinching_le {A : Matrix m m ℂ} (hA : A.IsHermitian)
     {ρ : Matrix m m ℂ} (hρ : ρ.PosSemidef) :
     ρ ≤ (hA.eigenvalueSet.card : ℝ) • spectralPinch hA ρ := by
-  by_cases hρ0 : ρ = 0
-  · subst hρ0
-    simp
-  have htr_pos : 0 < ρ.trace.re := by
-    have hnn := hρ.trace_nonneg
-    have hne : ρ.trace ≠ 0 := by
-      intro h0
-      have hsqrt := hρ.cfc_sqrt_mul_self
-      have hsq0 :
-          ((hρ.isHermitian.cfc Real.sqrt)ᴴ * hρ.isHermitian.cfc Real.sqrt).trace = 0 := by
-        rw [hρ.cfc_sqrt_isHermitian.eq, hsqrt, h0]
-      have hR0 := Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp hsq0
-      exact hρ0 (by rw [← hsqrt, hR0, Matrix.zero_mul])
-    have him : ρ.trace.im = 0 := (Complex.le_def.mp hnn).2.symm
-    have hre_nn : 0 ≤ ρ.trace.re := (Complex.le_def.mp hnn).1
-    refine lt_of_le_of_ne hre_nn fun hre0 ↦ hne ?_
-    exact Complex.ext hre0.symm him
-  have htr_coe : (ρ.trace.re : ℂ) = ρ.trace := by
-    have him : ρ.trace.im = 0 := (Complex.le_def.mp hρ.trace_nonneg).2.symm
-    exact Complex.ext rfl him.symm
-  let e : m ≃ Fin (Fintype.card m) := Fintype.equivFin m
-  let eS : hA.eigenvalueSet ≃ Fin hA.eigenvalueSet.card :=
-    (Fintype.equivFin _).trans (finCongr (Fintype.card_coe _))
-  let ρ₁ : Matrix (Fin (Fintype.card m)) (Fin (Fintype.card m)) ℂ :=
-    ((ρ.trace.re)⁻¹ : ℝ) • ρ.submatrix e.symm e.symm
-  have hρ₁_dm : ρ₁ ∈ densityMatrices (Fintype.card m) := by
-    refine ⟨(hρ.submatrix e.symm).smul (inv_nonneg.mpr htr_pos.le), ?_⟩
-    rw [trace_smul, trace_submatrix_equiv, Complex.real_smul, ← htr_coe,
-      ← Complex.ofReal_mul, Complex.ofReal_re, inv_mul_cancel₀ htr_pos.ne', Complex.ofReal_one]
-  let P : Fin hA.eigenvalueSet.card →
-      Matrix (Fin (Fintype.card m)) (Fin (Fintype.card m)) ℂ :=
-    fun k ↦ (hA.spectralProj (eS.symm k).val).submatrix e.symm e.symm
-  have hPproj : ∀ k, IsOrthogonalProjection (P k) := fun k ↦ by
-    refine ⟨?_, ?_⟩
-    · change ((hA.spectralProj (eS.symm k).val).submatrix e.symm e.symm)ᴴ = _
-      rw [conjTranspose_submatrix, (hA.isHermitian_spectralProj _).eq]
-    · dsimp only [P]
-      rw [submatrix_mul_equiv]
-      have hidem : hA.spectralProj (eS.symm k).val * hA.spectralProj (eS.symm k).val =
-          hA.spectralProj (eS.symm k).val := by
-        simpa using hA.isOrthogonalResolution_spectralProj.mul_eq (eS.symm k) (eS.symm k)
-      rw [hidem]
-  have hPsum : ∑ k, P k = 1 := by
-    have hsub : ∑ k, P k = (∑ u : hA.eigenvalueSet, hA.spectralProj u.val).submatrix
-        e.symm e.symm := by
-      ext i j
-      simp only [Matrix.sum_apply, submatrix_apply, P]
-      exact Equiv.sum_comp eS.symm (fun x : hA.eigenvalueSet ↦
-        hA.spectralProj x.val (e.symm i) (e.symm j))
-    rw [hsub, hA.isOrthogonalResolution_spectralProj.sum_eq]
-    ext i j
-    simp [Matrix.one_apply]
-  have hpinch := projectivePOVM_pinching ρ₁ hρ₁_dm P hPproj hPsum
-  have hsub_sum : ∑ k, P k * ρ₁ * P k =
-      ((ρ.trace.re)⁻¹ : ℝ) • (spectralPinch hA ρ).submatrix e.symm e.symm := by
-    simp only [P, ρ₁, Matrix.mul_smul, Matrix.smul_mul, ← Finset.smul_sum]
-    congr 1
-    simp only [submatrix_mul_equiv]
-    ext i j
-    simp only [spectralPinch, LinearMap.coe_mk, AddHom.coe_mk, Matrix.sum_apply, submatrix_apply]
-    rw [← Finset.sum_attach hA.eigenvalueSet]
-    exact Equiv.sum_comp eS.symm (fun x : hA.eigenvalueSet ↦
-      (hA.spectralProj x.val * ρ * hA.spectralProj x.val) (e.symm i) (e.symm j))
-  rw [hsub_sum] at hpinch
-  have hdiff_sub : ((hA.eigenvalueSet.card : ℝ) • spectralPinch hA ρ - ρ).submatrix
-      e.symm e.symm =
-      ρ.trace.re • ((hA.eigenvalueSet.card : ℂ) •
-        (((ρ.trace.re)⁻¹ : ℝ) •
-          (spectralPinch hA ρ).submatrix e.symm e.symm) - ρ₁) := by
-    rw [smul_sub, ← Complex.coe_smul, smul_comm (ρ.trace.re : ℝ),
-      smul_smul, mul_inv_cancel₀ htr_pos.ne', one_smul]
-    simp only [ρ₁, smul_smul, mul_inv_cancel₀ htr_pos.ne', one_smul]
-    ext i j
-    simp
-  rw [Matrix.le_iff]
-  have hpsd_sub : (((hA.eigenvalueSet.card : ℝ) • spectralPinch hA ρ - ρ).submatrix
-      e.symm e.symm).PosSemidef := by
-    rw [hdiff_sub]
-    exact (Matrix.le_iff.mp hpinch).smul htr_pos.le
-  have hback := hpsd_sub.submatrix e
-  rwa [submatrix_submatrix, Equiv.symm_comp_self, submatrix_id_id] at hback
+  rw [spectralPinch_apply, ← Complex.coe_smul, Complex.ofReal_natCast, ← Fintype.card_coe]
+  exact hρ.le_card_smul_sum_mul_mul (fun u ↦ hA.isHermitian_spectralProj u)
+    hA.isOrthogonalResolution_spectralProj.sum_eq
 
 /-- **Combinatorial distinct-eigenvalue bound for tensor powers.**
 The number of distinct eigenvalues of `σ^{⊗n}` on a `d`-dimensional space is at
@@ -315,105 +204,29 @@ theorem card_eigenvalueSet_piKronecker_le {σ : Matrix m m ℂ}
     (hσ : σ.PosSemidef) (n : ℕ) :
     (piKronecker_posSemidef (fun _ : Fin n ↦ σ)
       (fun _ ↦ hσ)).isHermitian.eigenvalueSet.card ≤ (n + 1) ^ Fintype.card m := by
-  let σn := piKronecker (fun _ : Fin n ↦ σ)
-  have hσn_h : σn.IsHermitian :=
-    (piKronecker_posSemidef (fun _ : Fin n ↦ σ) (fun _ ↦ hσ)).isHermitian
-  let U : Matrix m m ℂ := hσ.isHermitian.eigenvectorUnitary
-  let Un : Matrix (Fin n → m) (Fin n → m) ℂ := piKronecker (fun _ : Fin n ↦ U)
-  have hU_l : Uᴴ * U = 1 := by
-    simpa [U, star_eq_conjTranspose] using
-      Unitary.star_mul_self_of_mem hσ.isHermitian.eigenvectorUnitary.property
-  have hU_r : U * Uᴴ = 1 := by
-    simpa [U, star_eq_conjTranspose] using
-      Unitary.mul_star_self_of_mem hσ.isHermitian.eigenvectorUnitary.property
-  have hUn_conj : Unᴴ = piKronecker (fun _ : Fin n ↦ Uᴴ) := by
-    ext x y
-    simp only [Un, conjTranspose_apply, piKronecker_apply, star_prod]
-  have hUn_l : Unᴴ * Un = 1 := by
-    rw [hUn_conj, piKronecker_mul]
-    simp_rw [hU_l]
-    ext x y
-    by_cases hxy : x = y
-    · subst hxy; simp [piKronecker_apply]
-    · simp only [piKronecker_apply, Matrix.one_apply, hxy, ↓reduceIte]
-      have ⟨t, ht⟩ : ∃ t, x t ≠ y t := by
-        by_contra hall
-        push Not at hall
-        exact hxy (funext hall)
-      exact Finset.prod_eq_zero (Finset.mem_univ t) (by simp [ht])
-  have hUn_r : Un * Unᴴ = 1 := by
-    rw [hUn_conj, piKronecker_mul]
-    simp_rw [hU_r]
-    ext x y
-    by_cases hxy : x = y
-    · subst hxy; simp [piKronecker_apply]
-    · simp only [piKronecker_apply, Matrix.one_apply, hxy, ↓reduceIte]
-      have ⟨t, ht⟩ : ∃ t, x t ≠ y t := by
-        by_contra hall
-        push Not at hall
-        exact hxy (funext hall)
-      exact Finset.prod_eq_zero (Finset.mem_univ t) (by simp [ht])
+  set hσn := (piKronecker_posSemidef (fun _ : Fin n ↦ σ) (fun _ ↦ hσ)).isHermitian
+  let U := hσ.isHermitian.eigenvectorUnitary
+  let Un : unitaryGroup (Fin n → m) ℂ :=
+    ⟨piKronecker fun _ ↦ (U : Matrix m m ℂ), piKronecker_mem_unitaryGroup fun _ ↦ U.property⟩
   let Λ : (Fin n → m) → ℝ := fun ω ↦ ∏ t : Fin n, hσ.isHermitian.eigenvalues (ω t)
-  have hdiag : σn = Un * diagonal (fun ω ↦ (Λ ω : ℂ)) * Unᴴ := by
-    have h1 : σ = U * diagonal (fun i ↦ (hσ.isHermitian.eigenvalues i : ℂ)) * Uᴴ := by
+  have hdiag : piKronecker (fun _ : Fin n ↦ σ) =
+      Un * diagonal (fun ω ↦ (Λ ω : ℂ)) * star (Un : Matrix (Fin n → m) (Fin n → m) ℂ) := by
+    have h1 : σ = U * diagonal (fun i ↦ (hσ.isHermitian.eigenvalues i : ℂ)) *
+        (U : Matrix m m ℂ)ᴴ := by
       conv_lhs => rw [hσ.isHermitian.spectral_theorem]
       rfl
-    have hσn_eq : σn = piKronecker (fun _ : Fin n ↦
-        U * diagonal (fun i ↦ (hσ.isHermitian.eigenvalues i : ℂ)) * Uᴴ) := by
-      simp only [σn]; congr 1; funext _; exact h1
-    rw [hσn_eq, ← piKronecker_mul, ← piKronecker_mul, ← hUn_conj]
-    congr 2
-    ext x y
-    by_cases hxy : x = y
-    · subst hxy
-      simp [piKronecker_apply, Λ]
-    · simp only [piKronecker_apply, diagonal_apply, hxy, ↓reduceIte]
-      have ⟨t, ht⟩ : ∃ t, x t ≠ y t := by
-        by_contra hall
-        push Not at hall
-        exact hxy (funext hall)
-      exact Finset.prod_eq_zero (Finset.mem_univ t) (by simp [ht])
-  have hsub_Λ : hσn_h.eigenvalueSet ⊆ Finset.univ.image Λ := by
+    simp only [Λ, Complex.ofReal_prod]
+    rw [← piKronecker_diagonal fun _ i ↦ (hσ.isHermitian.eigenvalues i : ℂ)]
+    change _ = piKronecker _ * _ * (piKronecker _)ᴴ
+    rw [conjTranspose_piKronecker, piKronecker_mul, piKronecker_mul, ← h1]
+  have hsub_Λ : hσn.eigenvalueSet ⊆ Finset.univ.image Λ := by
     intro μ hμ
     obtain ⟨ω₀, _, rfl⟩ := Finset.mem_image.mp hμ
-    let v : (Fin n → m) → ℂ := hσn_h.eigenvectorBasis ω₀
-    have hv_ne : v ≠ 0 := by
-      have hnorm : star v ⬝ᵥ v = 1 := by
-        have h := hσn_h.eigenvectorBasis.orthonormal.1 ω₀
-        rw [EuclideanSpace.norm_eq] at h
-        have h1 : ∑ x, ‖v x‖ ^ 2 = 1 := by
-          have := congrArg (· ^ 2) h
-          simpa [Real.sq_sqrt (Finset.sum_nonneg fun x _ ↦ sq_nonneg _)] using this
-        have hsum : star v ⬝ᵥ v = ((∑ x, ‖v x‖ ^ 2 : ℝ) : ℂ) := by
-          simp only [dotProduct, Pi.star_apply, Complex.ofReal_sum]
-          refine Finset.sum_congr rfl fun x _ ↦ ?_
-          rw [Complex.star_def, mul_comm, Complex.mul_conj, ← Complex.normSq_eq_norm_sq]
-        rw [hsum, h1, Complex.ofReal_one]
-      intro h0
-      simp [h0] at hnorm
-    let w : (Fin n → m) → ℂ := Unᴴ *ᵥ v
-    have hw_ne : w ≠ 0 := by
-      intro h0
-      apply hv_ne
-      calc v = (Un * Unᴴ) *ᵥ v := by rw [hUn_r, one_mulVec]
-        _ = Un *ᵥ w := by rw [← mulVec_mulVec]
-        _ = 0 := by rw [h0, mulVec_zero]
-    obtain ⟨ω, hω⟩ : ∃ ω, w ω ≠ 0 := Function.ne_iff.mp hw_ne
-    have heig_v : σn *ᵥ v = (hσn_h.eigenvalues ω₀ : ℂ) • v := by
-      simpa [v, Complex.real_smul] using hσn_h.mulVec_eigenvectorBasis ω₀
-    have hdw :
-        diagonal (fun x ↦ (Λ x : ℂ)) *ᵥ w = (hσn_h.eigenvalues ω₀ : ℂ) • w := by
-      calc diagonal (fun x ↦ (Λ x : ℂ)) *ᵥ w
-          = (Unᴴ * Un * diagonal (fun x ↦ (Λ x : ℂ)) * Unᴴ) *ᵥ v := by
-            rw [hUn_l, Matrix.one_mul, ← mulVec_mulVec]
-        _ = Unᴴ *ᵥ (σn *ᵥ v) := by
-            rw [hdiag, mulVec_mulVec]; simp only [Matrix.mul_assoc]
-        _ = (hσn_h.eigenvalues ω₀ : ℂ) • w := by
-            rw [heig_v, mulVec_smul]
-    have hcoord := congrFun hdw ω
-    simp only [mulVec_diagonal, Pi.smul_apply, smul_eq_mul] at hcoord
-    have heq_c : (Λ ω : ℂ) = (hσn_h.eigenvalues ω₀ : ℂ) := mul_right_cancel₀ hω hcoord
-    exact Finset.mem_image.mpr ⟨ω, Finset.mem_univ ω, Complex.ofReal_injective heq_c⟩
+    have h := spectrum.algebraMap_mem ℂ (hσn.eigenvalues_mem_spectrum_real ω₀)
+    generalize hσn.eigenvalues ω₀ = μ at h ⊢
+    rw [hdiag, Unitary.spectrum_star_right_conjugate, spectrum_diagonal] at h
+    obtain ⟨ω, hω⟩ := h
+    exact Finset.mem_image.mpr ⟨ω, Finset.mem_univ ω, Complex.ofReal_injective hω⟩
   let count : (Fin n → m) → (m → Fin (n + 1)) := fun ω j ↦
     ⟨(Finset.univ.filter fun t : Fin n ↦ ω t = j).card,
       Nat.lt_succ_of_le ((Finset.card_filter_le _ _).trans (by simp))⟩
@@ -434,7 +247,7 @@ theorem card_eigenvalueSet_piKronecker_le {σ : Matrix m m ℂ}
     intro μ hμ
     obtain ⟨ω, _, rfl⟩ := Finset.mem_image.mp hμ
     exact Finset.mem_image.mpr ⟨count ω, Finset.mem_univ _, (hfactor ω).symm⟩
-  calc hσn_h.eigenvalueSet.card
+  calc hσn.eigenvalueSet.card
       ≤ (Finset.univ.image val).card := Finset.card_le_card (hsub_Λ.trans hsub_val)
     _ ≤ (Finset.univ : Finset (m → Fin (n + 1))).card := Finset.card_image_le
     _ = (n + 1) ^ Fintype.card m := by simp
@@ -455,66 +268,31 @@ theorem quantumRelativeEntropy_spectralPinch_le [Nonempty m]
 private lemma tendsto_re_trace_mul_log_add_smul_one {X : Matrix m m ℂ} (hX : X.PosSemidef) :
     Tendsto (fun ε : ℝ ↦ (X * CFC.log (X + ε • (1 : Matrix m m ℂ))).trace.re)
       (𝓝[>] 0) (𝓝 ((X * CFC.log X).trace.re)) := by
-  let Uu := hX.isHermitian.eigenvectorUnitary
-  let U : Matrix m m ℂ := Uu
-  let ev : m → ℝ := hX.isHermitian.eigenvalues
-  have hUl : Uᴴ * U = 1 := by
-    simpa [U, star_eq_conjTranspose] using Unitary.star_mul_self_of_mem Uu.property
-  have hUr : U * Uᴴ = 1 := by
-    simpa [U, star_eq_conjTranspose] using Unitary.mul_star_self_of_mem Uu.property
-  have hspec : X = U * diagonal (fun i ↦ (ev i : ℂ)) * Uᴴ := by
-    conv_lhs => rw [hX.isHermitian.spectral_theorem]
-    rfl
-  have heval : ∀ ε : ℝ,
-      (X * CFC.log (X + ε • (1 : Matrix m m ℂ))).trace.re =
-        ∑ i : m, ev i * Real.log (ev i + ε) := by
-    intro ε
-    have hdiag_const :
-        diagonal (fun _ : m ↦ (ε : ℂ)) = (ε : ℂ) • (1 : Matrix m m ℂ) := by
-      ext i j; simp [diagonal_apply, Matrix.one_apply]
-    have hXε : X + ε • (1 : Matrix m m ℂ) =
-        U * diagonal (fun i ↦ ((ev i + ε : ℝ) : ℂ)) * Uᴴ := by
-      have hε_eq : ε • (1 : Matrix m m ℂ) = U * diagonal (fun _ ↦ (ε : ℂ)) * Uᴴ := by
-        rw [hdiag_const, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hUr, Complex.coe_smul]
-      rw [hspec, hε_eq, ← Matrix.add_mul, ← Matrix.mul_add, diagonal_add]
-      congr 2; ext i; simp
-    have hlog_eq : CFC.log (X + ε • (1 : Matrix m m ℂ)) =
-        U * diagonal (fun i ↦ (Real.log (ev i + ε) : ℂ)) * Uᴴ := by
-      have hd_h : (diagonal (fun i ↦ ((ev i + ε : ℝ) : ℂ))).IsHermitian :=
-        isHermitian_diagonal_iff.mpr fun i ↦ Complex.conj_ofReal _
-      rw [hXε, CFC.log, ← star_eq_conjTranspose, cfc_conj_unitary hd_h Real.log Uu,
-        star_eq_conjTranspose, cfc_diagonal (fun i ↦ ev i + ε) Real.log
-          ((Set.finite_range _).continuousOn _)]
-    rw [hlog_eq]
-    conv_lhs => rw [hspec]
-    have hcyc : (U * diagonal (fun i ↦ (ev i : ℂ)) * Uᴴ *
-        (U * diagonal (fun i ↦ (Real.log (ev i + ε) : ℂ)) * Uᴴ)).trace =
-        (diagonal (fun i ↦ ((ev i * Real.log (ev i + ε) : ℝ) : ℂ))).trace := by
-      calc _ = (U * (diagonal (fun i ↦ (ev i : ℂ)) * (Uᴴ * U) *
-              diagonal (fun i ↦ (Real.log (ev i + ε) : ℂ))) * Uᴴ).trace := by
-            simp only [Matrix.mul_assoc]
-        _ = (diagonal (fun i ↦ (ev i : ℂ)) *
-              diagonal (fun i ↦ (Real.log (ev i + ε) : ℂ))).trace := by
-            rw [trace_mul_cycle, hUl, Matrix.one_mul, Matrix.mul_one]
-        _ = _ := by
-            rw [diagonal_mul_diagonal]
-            congr 1; ext i j; simp [diagonal_apply]
-    rw [hcyc, trace_diagonal, Complex.re_sum]
-    refine Finset.sum_congr rfl fun i _ ↦ Complex.ofReal_re _
-  simp_rw [heval]
-  have hlim0 : (X * CFC.log X).trace.re = ∑ i : m, ev i * Real.log (ev i) := by
-    have h := vonNeumannEntropy_eq_neg_trace_mul_log hX.isHermitian
-    rw [vonNeumannEntropy] at h
-    simp only [Real.negMulLog, Finset.sum_neg_distrib, neg_mul] at h
-    linarith
-  rw [hlim0]
+  have hsum (ε : ℝ) : (X * CFC.log (X + ε • (1 : Matrix m m ℂ))).trace.re =
+      ∑ i, hX.isHermitian.eigenvalues i * Real.log (hX.isHermitian.eigenvalues i + ε) := by
+    have hX' := hX.isHermitian.isSelfAdjoint
+    have hfin (f : ℝ → ℝ) : ContinuousOn f (spectrum ℝ X) := X.finite_real_spectrum.continuousOn f
+    have hshift : X + ε • (1 : Matrix m m ℂ) = cfc (fun x : ℝ ↦ x + ε) X := by
+      rw [cfc_add_const ε (fun x : ℝ ↦ x) X (hfin _) hX', cfc_id' ℝ X,
+        Algebra.algebraMap_eq_smul_one]
+    rw [hshift, CFC.log, ← cfc_comp' Real.log (fun x : ℝ ↦ x + ε) X
+      ((X.finite_real_spectrum.image _).continuousOn _) (hfin _) hX']
+    nth_rewrite 1 [← cfc_id' ℝ X]
+    rw [← cfc_mul _ _ X (hfin _) (hfin _)]
+    exact hX.isHermitian.re_trace_cfc _
+  simp_rw [hsum]
+  have h0 : (X * CFC.log X).trace.re =
+      ∑ i, hX.isHermitian.eigenvalues i * Real.log (hX.isHermitian.eigenvalues i) := by
+    simpa using hsum 0
+  rw [h0]
   refine tendsto_finsetSum Finset.univ fun k _ ↦ ?_
   rcases (hX.eigenvalues_nonneg k).eq_or_lt with hk0 | hkpos
-  · simp [ev, ← hk0]
-  · have hcont : ContinuousAt (fun ε : ℝ ↦ ev k * Real.log (ev k + ε)) 0 := by
+  · simp [← hk0]
+  · have hcont : ContinuousAt (fun ε : ℝ ↦ hX.isHermitian.eigenvalues k *
+        Real.log (hX.isHermitian.eigenvalues k + ε)) 0 := by
       refine continuousAt_const.mul ((Real.continuousAt_log ?_).comp
         (continuousAt_const.add continuousAt_id))
-      simpa [ev] using hkpos.ne'
+      simpa using hkpos.ne'
     simpa using hcont.tendsto.mono_left nhdsWithin_le_nhds
 
 /-- Upper pinching bound for relative entropy against any Hermitian `A` and
@@ -559,22 +337,8 @@ theorem quantumRelativeEntropy_le_spectralPinch_add_log [Nonempty m]
     have hlog_smul : CFC.log ((k : ℝ) • (T ρ + ε • (1 : Matrix m m ℂ))) =
         CFC.log (T ρ + ε • (1 : Matrix m m ℂ)) +
           Real.log (k : ℝ) • (1 : Matrix m m ℂ) := by
-      have hfact : (k : ℝ) • (T ρ + ε • (1 : Matrix m m ℂ)) =
-          (T ρ + ε • (1 : Matrix m m ℂ)) * ((k : ℝ) • (1 : Matrix m m ℂ)) := by
-        rw [Matrix.mul_smul, Matrix.mul_one]
-      have hcomm :
-          Commute (T ρ + ε • (1 : Matrix m m ℂ)) ((k : ℝ) • (1 : Matrix m m ℂ)) :=
-        (Commute.one_right _).smul_right _
-      have hk_pd : ((k : ℝ) • (1 : Matrix m m ℂ)).PosDef :=
-        PosDef.one.smul (by positivity)
-      rw [hfact, PosDef.cfc_log_mul hpd_R hk_pd hcomm]
-      congr 1
-      have hdiag :
-          (k : ℝ) • (1 : Matrix m m ℂ) = diagonal (fun _ : m ↦ ((k : ℝ) : ℂ)) := by
-        ext i j; simp [Matrix.one_apply, diagonal_apply]
-      rw [hdiag, CFC.log, cfc_diagonal (fun _ : m ↦ (k : ℝ)) Real.log
-        ((Set.finite_range _).continuousOn _)]
-      ext i j; simp [Matrix.one_apply, diagonal_apply]
+      rw [CFC.log_smul' _ (by positivity) hpd_R.isStrictlyPositive, add_comm,
+        Algebra.algebraMap_eq_smul_one]
     rw [hlog_smul] at hlog_le
     have hpair : 0 ≤ (ρ * (CFC.log (T ρ + ε • (1 : Matrix m m ℂ)) +
         Real.log (k : ℝ) • (1 : Matrix m m ℂ) -
