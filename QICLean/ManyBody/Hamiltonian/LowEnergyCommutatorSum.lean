@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Spectral.LowEnergy.Basis.Iteration
+public import QICLean.Spectral.LowEnergy.Basis.OffDiagonal
 public import QICLean.ManyBody.Hamiltonian.LowEnergyCommutator
 public import QICLean.Analysis.Real.PowerExponential
 import QICLean.ManyBody.Dynamics.GraphGrowth
@@ -13,16 +13,16 @@ import Mathlib.Algebra.Order.Star.Real
 import QICLean.ManyBody.Hamiltonian.GaussianFilterMetric
 
 /-!
-# Summing the low-energy commutators
+# Exponential decay of the low-energy commutators
 
-Hastings, arXiv:cond-mat/0508554v3, eq. `oibu` (lines 1689–1694), sums the decaying bound on the
-commutators of ground-space compressions over the terms.
+Hastings, arXiv:cond-mat/0508554v3, eq. `blecm` (lines 1548–1601), bounds the commutators of
+ground-space compressions of separated terms; this file states the bound with an explicit
+exponential decay on graphs of polynomial growth.
 
-* `Real.shellSumConst`, `sum_exp_neg_edist_le`: exponential sums over the shells of a graph of
-  polynomial growth.
 * `norm_groundCompression_commutator_le_exp(_edist)`: exponential decay of the low-energy
   commutators in the graph distance between anchors.
-* `sum_norm_offDiagonalPartFamily_le_oibu(_levels)`: eq. `oibu`.
+* `sum_norm_offDiagonalPartFamily_groundCompression_le`: the summed off-diagonal parts change by
+  at most the total operator error.
 
 Moved from TNLean (`e113e005`): `TNLean/Lattice/LowEnergyCommutatorSum.lean`, its Hamiltonian
 part. Changes as in `LowEnergyCommutator`.
@@ -70,23 +70,6 @@ theorem norm_groundCompression_commutator_le_two_mul (H : Matrix n n ℂ) (E₀ 
         · exact (norm_mul_le _ _).trans (mul_le_mul hW hB (norm_nonneg _) (norm_nonneg _))
         · exact (norm_mul_le _ _).trans (mul_le_mul hB hW (norm_nonneg _) (norm_nonneg _))
     _ = 2 * ‖W‖ * ‖B‖ := by ring
-
-/-- The compression of a Hermitian matrix to the ground space is self-adjoint. -/
-theorem isSelfAdjoint_groundCompression (H : Matrix n n ℂ) (E₀ : ℝ) {W : Matrix n n ℂ}
-    (hW : W.IsHermitian) : IsSelfAdjoint (groundCompression H E₀ W) := by
-  have hT : IsSelfAdjoint (toEuclideanCLM (n := n) (𝕜 := ℂ) W) :=
-    (hW.isSelfAdjoint).map toEuclideanCLM
-  unfold groundCompression
-  exact hT.conjugate_self (isSelfAdjoint_starProjection _)
-
-/-- A compression to the ground space maps every vector into the ground space, so in an
-orthonormal basis `v` of the ground space it is determined by its matrix elements. -/
-theorem groundCompression_apply_eq_sum {H : Matrix n n ℂ} {E₀ : ℝ} {m : ℕ}
-    {v : Fin m → EuclideanSpace ℂ n}
-    (hspan : ∀ u ∈ groundSpace H E₀, u = ∑ c, ⟪v c, u⟫_ℂ • v c) (W : Matrix n n ℂ)
-    (x : EuclideanSpace ℂ n) :
-    groundCompression H E₀ W x = ∑ c, ⟪v c, groundCompression H E₀ W x⟫_ℂ • v c :=
-  hspan _ ((groundSpace H E₀).starProjection_apply_mem _)
 
 end Compression
 
@@ -329,170 +312,6 @@ theorem norm_groundCompression_commutator_le_exp_edist (Kg : ℝ) (kg : ℕ)
   simpa only [abs_of_nonneg hKg] using
     norm_groundCompression_observables_commutator_le_exp_edist G Φ hHerm R hDiam
       vR hCard b₀ hBudget Kg kg hGrowth hΔE hgap T a ha Φ.term Φ.mem R hDiam vR hCard i j
-
-/-- **The sum of the low-energy commutators over all terms.** Let every eigenvalue of
-`H = ∑ₖ hₖ` equal `E₀` or be at least `E₀ + ΔE`, and let the spheres of the graph grow at most
-polynomially, `|{y : d(x, y) = r}| ≤ K_g (r + 1)^k`. Then for every term `j`,
-`∑_i ‖[P h_j P, P h_i P]‖ ≤ C e^{γ(2R+1)} |b₀| K_g S_{γ,k} ‖h_j‖`, a bound independent of the
-number of sites and of terms. Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`,
-lines 1689–1694: summing the decay of eq. `blecm` over all `i`. -/
-theorem sum_norm_groundCompression_commutator_le (Kg : ℝ) (kg : ℕ)
-    (hGrowth : ∀ x (r : ℕ),
-      ((Finset.univ.filter fun y => G.edist x y = r).card : ℝ) ≤ Kg * ((r : ℝ) + 1) ^ kg)
-    {ΔE : ℝ} (hΔE : 0 < ΔE) {E₀ : ℝ}
-    (hgap : IsGapped Φ.hamiltonian E₀ ΔE) (j : κ) :
-    ∑ i, ‖groundCompression Φ.hamiltonian E₀ (Φ.term j) * groundCompression Φ.hamiltonian E₀
-        (Φ.term i) -
-        groundCompression Φ.hamiltonian E₀ (Φ.term i) * groundCompression Φ.hamiltonian E₀
-            (Φ.term j)‖ ≤
-      commutatorConst R vR b₀ Kg kg * Real.exp (commutatorRate R vR b₀ ΔE * (2 * R + 1)) *
-        ‖Φ.term j‖ * (|b₀| * (Kg * Real.shellSumConst (commutatorRate R vR b₀ ΔE) kg)) := by
-  have hH : Φ.hamiltonian.IsHermitian := Interaction.isHermitian_hamiltonian hHerm
-  have hgapE := ((isGapped_iff_eigenvalues hH).mp hgap).2
-  classical
-  set γ := commutatorRate R vR b₀ ΔE
-  have hγ : 0 < γ := commutatorRate_pos hΔE R vR b₀
-  have hKg : 0 ≤ Kg := by
-    have := hGrowth (a j) 0
-    simp only [CharP.cast_eq_zero, zero_add, one_pow, mul_one] at this
-    exact (Nat.cast_nonneg _).trans this
-  set C := commutatorConst R vR b₀ Kg kg * Real.exp (γ * (2 * R + 1)) * ‖Φ.term j‖
-  have hC : 0 ≤ C := by
-    have := six_le_commutatorConst R vR b₀ hKg kg
-    have : 0 ≤ commutatorConst R vR b₀ Kg kg := by linarith
-    positivity
-  set w : V → ℝ := fun x => if G.edist (a j) x = ⊤ then 0 else
-    Real.exp (-(γ * ((G.edist (a j) x).toNat : ℝ)))
-  have hw0 (x : V) : 0 ≤ w x := by
-    simp only [w]; split_ifs
-    · exact le_rfl
-    · exact (Real.exp_pos _).le
-  -- Each term is at most `C ‖h_i‖ w(a_i)`.
-  have hterm (i : κ) :
-      ‖groundCompression Φ.hamiltonian E₀ (Φ.term j) * groundCompression Φ.hamiltonian E₀
-          (Φ.term i) -
-        groundCompression Φ.hamiltonian E₀ (Φ.term i) * groundCompression Φ.hamiltonian E₀
-            (Φ.term j)‖ ≤
-        C * (‖Φ.term i‖ * w (a i)) := by
-    refine (norm_groundCompression_commutator_le_exp_edist G a ha Φ hHerm R hDiam vR
-      hCard b₀ hBudget Kg kg hGrowth hΔE hgap i j).trans (le_of_eq ?_)
-    simp only [C, w]
-    ring
-  -- Group the terms by their anchor and use the norm budget of each site.
-  have hgroup : ∑ i, ‖Φ.term i‖ * w (a i) ≤ ∑ x, |b₀| * w x := by
-    rw [← Finset.mul_sum]
-    apply sum_weight_mul_comp_le_budget_mul_sum a (fun i ↦ ‖Φ.term i‖) |b₀| _ w hw0
-    intro x
-    exact (sum_weight_anchor_le_of_support_budget T a ha (fun i ↦ ‖Φ.term i‖)
-      (fun i ↦ norm_nonneg _) b₀ hBudget x).trans (le_abs_self b₀)
-  have hsites : ∑ x, w x ≤ Kg * Real.shellSumConst γ kg := by
-    have hsplit : ∑ x, w x = ∑ x ∈ Finset.univ.filter (fun x => G.edist (a j) x ≠ ⊤),
-        Real.exp (-(γ * ((G.edist (a j) x).toNat : ℝ))) := by
-      rw [Finset.sum_filter]
-      refine Finset.sum_congr rfl fun x _ => ?_
-      simp only [w]
-      split_ifs <;> simp_all
-    rw [hsplit]
-    exact sum_exp_neg_edist_le G (a j) Kg kg (hGrowth (a j)) hγ
-  calc _ ≤ ∑ i, C * (‖Φ.term i‖ * w (a i)) := Finset.sum_le_sum fun i _ => hterm i
-    _ = C * ∑ i, ‖Φ.term i‖ * w (a i) := (Finset.mul_sum _ _ _).symm
-    _ ≤ C * ∑ x, |b₀| * w x := mul_le_mul_of_nonneg_left hgroup hC
-    _ = C * (|b₀| * ∑ x, w x) := by rw [← Finset.mul_sum]
-    _ ≤ C * (|b₀| * (Kg * Real.shellSumConst γ kg)) := by
-        gcongr
-    _ = _ := by simp only [C]
-
-/-- **Eq. `oibu`.** In an orthonormal eigenbasis `v` of the compression `P M_j P` of the filtered
-term `M_j`, with eigenvalues pairwise at least `δ > 0` apart, the off-diagonal parts of the
-compressions `P M_i P` of all filtered terms satisfy
-`∑_i o(i) ≤ (n - 1) C e^{γ(2R+1)} |b₀| K_g S_{γ,k} ‖h_j‖ / δ`, independently of the number of
-sites and terms. Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, eq. `oibu`
-(lines 1689–1694). -/
-theorem sum_norm_offDiagonalPartFamily_le_oibu (Kg : ℝ) (kg : ℕ)
-    (hGrowth : ∀ x (r : ℕ),
-      ((Finset.univ.filter fun y => G.edist x y = r).card : ℝ) ≤ Kg * ((r : ℝ) + 1) ^ kg)
-    {q ΔE : ℝ} (hq : 0 ≤ q) (hΔE : 0 < ΔE) {E₀ : ℝ}
-    (hgap : IsGapped Φ.hamiltonian E₀ ΔE) (j : κ) {m : ℕ}
-    [NeZero m] {v : Fin m → EuclideanSpace ℂ (Config X)} (hv : Orthonormal ℂ v)
-    {r : Fin m → ℝ}
-    (hAv : ∀ c, groundCompression Φ.hamiltonian E₀ (gaussianFilteredTerm q ΔE Φ.hamiltonian
-        (Φ.term j))
-      (v c) = (r c : ℂ) • v c) {δ : ℝ} (hδ : 0 < δ) (hgap' : ∀ c c', c ≠ c' → δ ≤ |r c - r c'|) :
-    ∑ i, ‖offDiagonalPartFamily v
-        (groundCompression Φ.hamiltonian E₀ (gaussianFilteredTerm q ΔE Φ.hamiltonian (Φ.term i)))‖ ≤
-      (m - 1 : ℕ) * (commutatorConst R vR b₀ Kg kg *
-        Real.exp (commutatorRate R vR b₀ ΔE * (2 * R + 1)) * ‖Φ.term j‖ *
-          (|b₀| * (Kg * Real.shellSumConst (commutatorRate R vR b₀ ΔE) kg)) / δ) := by
-  have hH : Φ.hamiltonian.IsHermitian := Interaction.isHermitian_hamiltonian hHerm
-  have hgapE := ((isGapped_iff_eigenvalues hH).mp hgap).2
-  simp only [groundCompression_gaussianFilteredTerm hq hH] at hAv ⊢
-  refine (sum_norm_offDiagonalPartFamily_le Finset.univ
-    (isSelfAdjoint_groundCompression _ E₀ (hHerm j)) _ hv hAv hδ hgap').trans ?_
-  gcongr
-  exact sum_norm_groundCompression_commutator_le G a ha Φ hHerm R hDiam vR hCard b₀
-    hBudget Kg kg hGrowth hΔE hgap j
-
-/-- **Eq. `oibu` for a degenerate ground space.** Let `v : Fin m → E` be an orthonormal basis of
-the ground space, and record the source's iteration by labels `r ℓ` and the terms `j ℓ` whose
-compressions `A ℓ = P h_{j ℓ} P` act diagonally on the classes of level `ℓ`, every pair of basis
-vectors being separated below level `L` and every `j ℓ` being one of `j 0, …, j (L - 1)`. If all
-terms have norm at most `J`, then the off-diagonal parts of the compressions of all filtered terms
-satisfy `∑_i o(i) ≤ (m - 1) β_{L-1} ∑_{ℓ < L} C' ‖h_{j ℓ}‖`, where `β_{L-1} = levelBoundB` with
-`K = 2 J²` and `K_B = 1`, and `C'` is the constant of `sum_norm_groundCompression_commutator_le`.
-There is no factor counting the number of sites or terms; uniformity also requires uniform
-control of the displayed spectral constants and the number of levels. The basis and separation
-are hypotheses here. `LowEnergyBasisConstruction.lean` constructs a basis without them and
-displays the corresponding commutator conditioning. Hastings, arXiv:cond-mat/0508554v3,
-`proj3new.tex`, eq. `oibu` (lines 1689–1694) and lines 1695–1708. -/
-theorem sum_norm_offDiagonalPartFamily_le_oibu_levels (Kg : ℝ) (kg : ℕ)
-    (hGrowth : ∀ x (r : ℕ),
-      ((Finset.univ.filter fun y => G.edist x y = r).card : ℝ) ≤ Kg * ((r : ℝ) + 1) ^ kg)
-    {q ΔE : ℝ} (hq : 0 ≤ q) (hΔE : 0 < ΔE) {E₀ : ℝ}
-    (hgap : IsGapped Φ.hamiltonian E₀ ΔE) {J : ℝ}
-    (hJ : ∀ k, ‖Φ.term k‖ ≤ J) {m : ℕ} [NeZero m] {v : Fin m → EuclideanSpace ℂ (Config X)}
-    (hv : Orthonormal ℂ v)
-    (hspan : ∀ u ∈ groundSpace Φ.hamiltonian E₀, u = ∑ c, ⟪v c, u⟫_ℂ • v c)
-    {L : ℕ} (j : ℕ → κ) (hj : ∀ ℓ, ∃ ℓ' < L, j ℓ' = j ℓ) (r : ℕ → Fin m → ℝ)
-    (hdiag : ∀ ℓ a, ∀ c ∈ labelClass r ℓ a, ∀ e ∈ labelClass r ℓ a,
-      ⟪v c, groundCompression Φ.hamiltonian E₀ (Φ.term (j ℓ)) (v e)⟫_ℂ =
-        if c = e then (r ℓ c : ℂ) else 0)
-    (hsep : ∀ a b, a ≠ b → ∃ ℓ < L, r ℓ a ≠ r ℓ b) :
-    ∑ i, ‖offDiagonalPartFamily v
-        (groundCompression Φ.hamiltonian E₀ (gaussianFilteredTerm q ΔE Φ.hamiltonian (Φ.term i)))‖ ≤
-      (m - 1 : ℕ) * levelBoundB m r (2 * J ^ 2) 1 (L - 1) *
-        ∑ ℓ ∈ Finset.range L, commutatorConst R vR b₀ Kg kg *
-          Real.exp (commutatorRate R vR b₀ ΔE * (2 * R + 1)) * ‖Φ.term (j ℓ)‖ *
-            (|b₀| * (Kg * Real.shellSumConst (commutatorRate R vR b₀ ΔE) kg)) := by
-  have hH : Φ.hamiltonian.IsHermitian := Interaction.isHermitian_hamiltonian hHerm
-  have hgapE := ((isGapped_iff_eigenvalues hH).mp hgap).2
-  simp only [groundCompression_gaussianFilteredTerm hq hH]
-  set A : ℕ → _ := fun ℓ => groundCompression Φ.hamiltonian E₀ (Φ.term (j ℓ))
-  set B : κ → _ := fun i => groundCompression Φ.hamiltonian E₀ (Φ.term i)
-  set KB : κ → ℝ := fun i => ∑ ℓ ∈ Finset.range L, ‖A ℓ * B i - B i * A ℓ‖
-  have hKA : ∀ ℓ ℓ', ‖A ℓ * A ℓ' - A ℓ' * A ℓ‖ ≤ 2 * J ^ 2 := fun ℓ ℓ' => by
-    refine (norm_groundCompression_commutator_le_two_mul _ E₀ _ _).trans ?_
-    have h1 := hJ (j ℓ)
-    have h2 := hJ (j ℓ')
-    nlinarith [norm_nonneg (Φ.term (j ℓ)), norm_nonneg (Φ.term (j ℓ'))]
-  have hKBB : ∀ i ℓ, ‖A ℓ * B i - B i * A ℓ‖ ≤ KB i := fun i ℓ => by
-    obtain ⟨ℓ', hℓ', hjj⟩ := hj ℓ
-    have hA : A ℓ = A ℓ' := by simp only [A, hjj]
-    rw [hA]
-    exact Finset.single_le_sum (f := fun ℓ => ‖A ℓ * B i - B i * A ℓ‖)
-      (fun _ _ => norm_nonneg _) (Finset.mem_range.mpr hℓ')
-  have hsum := sum_norm_offDiagonalPartFamily_le_levelBoundB A r hv
-    (fun ℓ b => groundCompression_apply_eq_sum hspan _ _) hdiag (by positivity) hKA
-    Finset.univ B (fun i b => groundCompression_apply_eq_sum hspan _ _) KB
-    (fun i => Finset.sum_nonneg fun _ _ => norm_nonneg _) hKBB hsep
-  refine hsum.trans ?_
-  gcongr
-  · exact mul_nonneg (Nat.cast_nonneg _)
-      (levelBoundB_nonneg r (by positivity) zero_le_one _)
-  · simp only [KB, A, B]
-    rw [Finset.sum_comm]
-    refine Finset.sum_le_sum fun ℓ _ => ?_
-    exact sum_norm_groundCompression_commutator_le G a ha Φ hHerm R hDiam vR hCard b₀
-      hBudget Kg kg hGrowth hΔE hgap (j ℓ)
 
 end Graph
 
