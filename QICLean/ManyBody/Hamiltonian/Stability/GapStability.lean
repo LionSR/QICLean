@@ -33,14 +33,14 @@ the transformed perturbation.
 
 The source assumes a rapid decay, in the sense of every power; this is the case of
 `exists_gap_stability`. If the balls of radius `r` have at most of the order `(r + 1)^D` sites, the
-proof here needs only an exponent greater than `max (2 D + 1) (D + m + 1)` for `f` and greater than
-`2 (D + m)` for the error of the topological order. For such a power the terms of the perturbation
-are switched on in the order of their radii.
+proof here needs only an exponent greater than `D + m + 1` for `f` and greater than `2 (D + m)` for
+the error of the topological order. For such a power the terms of the perturbation are switched on
+in the order of their radii.
 
 **Scope restriction (power laws):** a remark after the theorem of Michalakis and Zwolak asserts the
-stability also for perturbations with `f r = (r + 1)^{-(d + 2)}` in dimension `d`. The source has no
-proof of it, and the power needed here is larger. See
-`docs/paper-gaps/mz11_perturbation_decay_rate.tex`.
+stability for perturbations that decay faster than `(r + 1)^{-(d + 2)}` in dimension `d`. This is
+proved here if the local gaps decrease at most like `(r + 1)^{-1}`, that is for `m ≤ 1`. For `m > 1`
+the power needed here is larger. See `docs/paper-gaps/mz11_perturbation_decay_rate.tex`.
 
 ## Main results
 
@@ -77,7 +77,7 @@ path is `H₀ + s V`, and `g` keeps rapid decay and stretched-exponential rates.
 are switched on in the order of their radii. -/
 private theorem exists_path_transformation {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ)
     (b₀ Kg : ℝ) (kg : ℕ) {f : ℕ → ℝ} {q ν : ℝ} (hf : HasPowerDecay f q) (hf0 : ∀ r, 0 ≤ f r)
-    (hq : 2 * ((kg : ℝ) + 1) + 1 < q) (hν0 : 0 ≤ ν) (hν : ν < q - 1) {α : ℝ} (hα : 0 < α)
+    (hq : (kg : ℝ) + 1 + 1 < q) (hν0 : 0 ≤ ν) (hν : ν < q - 1) {α : ℝ} (hα : 0 < α)
     (hα1 : α ≤ 1) :
     ∃ g : ℕ → ℝ, Antitone g ∧ (∀ r, 0 ≤ g r) ∧ HasPowerDecay g ν ∧
       (HasRapidDecay f → HasRapidDecay g) ∧
@@ -117,7 +117,7 @@ private theorem exists_path_transformation {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (
 frustration-free interaction with a gap `γ` above its ground space, local topological quantum order
 with the error `Δ`, and local gaps at least `g₀ (r + 1)^{-m}`. Let the spheres of radius `d` have at
 most `Kg (d + 1)^{kg}` sites, so that `D = kg + 1` bounds the growth of the balls. Let `f` decay
-with an exponent `q > max (2 D + 1) (D + m + 1)`, and `Δ` with an exponent `ω > 2 (D + m)`. Under
+with an exponent `q > D + m + 1`, and `Δ` with an exponent `ω > 2 (D + m)`. Under
 every perturbation on balls with terms of norm at most `J f r`, `J ≤ J₀`, the `i`-th eigenvalue of
 the Hamiltonian becomes `e + λᵢ`, up to an error `J c₁ λᵢ + ε M`, where `M` is the linear size of
 the system. A patch `P` of the spectrum of the dimension of the ground space, within `ε M` of `e`,
@@ -130,17 +130,17 @@ exponent `β`. None of `J₀`, `c₁` and `ε` depends on the system.
 For the nearest-neighbour graph of the torus `(ℤ / L)^D` one takes `kg = D - 1` and `M = ⌊L / 4⌋`:
 the spheres of radius `d` have at most `Kg (d + 1)^{D - 1}` sites and the volume is
 `L^D ≤ Kg (M + 1)^D`, with a constant `Kg` that depends on `D` only. The condition on `f` is then
-`q > max (2 D + 1) (D + m + 1)` for the dimension `D`. Any fixed fraction of `L` can be the scale
+`q > D + m + 1` for the dimension `D`. Any fixed fraction of `L` can be the scale
 `M`. The topological order involves balls of radius up to `2 M`, and `M = ⌊L / 4⌋` keeps this at
 most `L / 2`.
 
 This is Michalakis and Zwolak, arXiv:1109.1588, Theorem `thm:main_result`, with an explicit power in
-place of rapid decay. The remark of the source on power laws asserts a smaller power without a
-proof; see `docs/paper-gaps/mz11_perturbation_decay_rate.tex`. -/
+place of rapid decay. For `m ≤ 1` it contains the remark of the source on power laws, which asserts
+the power `q > D + 2`; for `m > 1` see `docs/paper-gaps/mz11_perturbation_decay_rate.tex`. -/
 theorem exists_band_stability_of_hasPowerDecay (R vR : ℕ) (b₀ Kg : ℝ) (kg m : ℕ) {γ g₀ : ℝ}
     (hγ : 0 < γ) (hg₀ : 0 < g₀) {Δ : ℕ → ℝ} {ω : ℝ} (hΔ : HasPowerDecay Δ ω)
     (hω : 2 * ((kg : ℝ) + 1 + m) < ω) {f : ℕ → ℝ} {q : ℝ} (hf : HasPowerDecay f q)
-    (hqD : 2 * ((kg : ℝ) + 1) + 1 < q) (hqm : (kg : ℝ) + 1 + m + 1 < q) (hf0 : ∀ r, 0 ≤ f r) {κ : ℝ}
+    (hq : (kg : ℝ) + 1 + m + 1 < q) (hf0 : ∀ r, 0 ≤ f r) {κ : ℝ}
     (hκq : κ + (kg + 1) < q - 1) (hκω : κ + (kg + 1) ≤ ω / 2)
     {α β : ℝ} (hβ : 0 < β) (hβα : β < α) (hα1 : α ≤ 1) :
     ∃ J₀ : ℝ, 0 < J₀ ∧ ∃ c₁ : ℝ, 0 ≤ c₁ ∧ ∃ ε : ℕ → ℝ, HasPowerDecay ε κ ∧
@@ -178,8 +178,8 @@ theorem exists_band_stability_of_hasPowerDecay (R vR : ℕ) (b₀ Kg : ℝ) (kg 
     exists_between (max_lt (by linarith) (by linarith))
   obtain ⟨hν1, hν2⟩ := max_lt_iff.mp hν
   obtain ⟨g, hga, hg0, hg, hgr, hgs, χ, hχc, hχ, htrans⟩ :=
-    exists_path_transformation.{uV, uX, uk} hp (half_pos hγ) R vR b₀ Kg kg hf hf0 hqD (by linarith)
-      hνq (hβ.trans hβα) hα1
+    exists_path_transformation.{uV, uX, uk} hp (half_pos hγ) R vR b₀ Kg kg hf hf0 (by linarith)
+      (by linarith) hνq (hβ.trans hβα) hα1
   obtain ⟨J₀, hJ₀, c₁, hc₁, ε, hε, hεr, hεs, M₀, hgap⟩ :=
     exists_gap_of_quasilocal_transformation.{uV, uX, uk} R vR b₀ Kg kg m hγ hg₀ hΔ hω hg hν2 hga
       hg0
@@ -241,8 +241,7 @@ theorem exists_band_stability (R vR : ℕ) (b₀ Kg : ℝ) (kg m : ℕ) {γ g₀
   obtain ⟨J₀, hJ₀, c₁, hc₁, ε, -, hεr, hεs, M₀, hgap⟩ :=
     exists_band_stability_of_hasPowerDecay.{uV, uX, uk} R vR b₀ Kg kg m hγ hg₀
       (hasRapidDecay_iff_forall_hasPowerDecay.mp hΔ (2 * ((kg : ℝ) + 1 + m) + 1)) (lt_add_one _)
-      (h (2 * ((kg : ℝ) + 1) + m + 2)) (by linarith [m.cast_nonneg (α := ℝ)])
-      (by linarith [kg.cast_nonneg (α := ℝ)]) hf0 (κ := 0)
+      (h ((kg : ℝ) + 1 + m + 2)) (by linarith) hf0 (κ := 0)
       (by linarith [m.cast_nonneg (α := ℝ)])
       (by linarith [m.cast_nonneg (α := ℝ), kg.cast_nonneg (α := ℝ)]) hβ hβα hα1
   refine ⟨J₀, hJ₀, c₁, hc₁, ε, hεr hΔ hf, hεs, M₀, ?_⟩
@@ -252,7 +251,7 @@ theorem exists_band_stability (R vR : ℕ) (b₀ Kg : ℝ) (kg m : ℕ) {γ g₀
 /-- **Stability of the gap under perturbations with power decay.** Let `Φ` be a frustration-free
 interaction with a gap `γ` above its ground space, local topological quantum order with the error
 `Δ`, and local gaps at least `g₀ (r + 1)^{-m}`. Let `f` decay with an exponent
-`q > max (2 D + 1) (D + m + 1)`, and `Δ` with an exponent `ω > 2 (D + m)`, where `D = kg + 1`. Under
+`q > D + m + 1`, and `Δ` with an exponent `ω > 2 (D + m)`, where `D = kg + 1`. Under
 every perturbation on balls with terms of norm at most `J f r`, `J ≤ J₀`, the gap persists as a gap
 `γ / 2` above a patch `P` of the spectrum of the same dimension. The energies of the patch are
 within `ε M` of `e`, where `M` is the linear size of the system and `ε M` tends to zero. Neither
@@ -261,7 +260,7 @@ comparison with the remark on power laws in Michalakis and Zwolak, arXiv:1109.15
 theorem exists_gap_stability_of_hasPowerDecay (R vR : ℕ) (b₀ Kg : ℝ) (kg m : ℕ) {γ g₀ : ℝ}
     (hγ : 0 < γ) (hg₀ : 0 < g₀) {Δ : ℕ → ℝ} {ω : ℝ} (hΔ : HasPowerDecay Δ ω)
     (hω : 2 * ((kg : ℝ) + 1 + m) < ω) {f : ℕ → ℝ} {q : ℝ} (hf : HasPowerDecay f q)
-    (hqD : 2 * ((kg : ℝ) + 1) + 1 < q) (hqm : (kg : ℝ) + 1 + m + 1 < q) (hf0 : ∀ r, 0 ≤ f r) :
+    (hq : (kg : ℝ) + 1 + m + 1 < q) (hf0 : ∀ r, 0 ≤ f r) :
     ∃ J₀ : ℝ, 0 < J₀ ∧ ∃ ε : ℕ → ℝ, Filter.Tendsto ε Filter.atTop (𝓝 0) ∧ ∃ M₀ : ℕ,
       ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
         [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
@@ -281,7 +280,7 @@ theorem exists_gap_stability_of_hasPowerDecay (R vR : ℕ) (b₀ Kg : ℝ) (kg m
   obtain ⟨κ, hκ0, hκ⟩ : ∃ κ, 0 < κ ∧ κ < min (q - (kg + 2)) (ω / 2 - (kg + 1)) :=
     exists_between (lt_min (by linarith) (by linarith))
   obtain ⟨J₀, hJ₀, _, -, ε, hε, -, -, M₀, h⟩ :=
-    exists_band_stability_of_hasPowerDecay.{uV, uX, uk} R vR b₀ Kg kg m hγ hg₀ hΔ hω hf hqD hqm hf0
+    exists_band_stability_of_hasPowerDecay.{uV, uX, uk} R vR b₀ Kg kg m hγ hg₀ hΔ hω hf hq hf0
       (κ := κ) (by linarith [min_le_left (q - (kg + 2)) (ω / 2 - (kg + 1))])
       (by linarith [min_le_right (q - (kg + 2)) (ω / 2 - (kg + 1))])
       one_half_pos one_half_lt_one le_rfl
@@ -318,8 +317,8 @@ theorem exists_gap_stability (R vR : ℕ) (b₀ Kg : ℝ) (kg m : ℕ) {γ g₀ 
   obtain ⟨J₀, hJ₀, ε, hε, M₀, hgap⟩ :=
     exists_gap_stability_of_hasPowerDecay.{uV, uX, uk} R vR b₀ Kg kg m hγ hg₀
       (hasRapidDecay_iff_forall_hasPowerDecay.mp hΔ _) (lt_add_one _)
-      (hasRapidDecay_iff_forall_hasPowerDecay.mp hf (2 * ((kg : ℝ) + 1) + m + 2))
-      (by linarith [m.cast_nonneg (α := ℝ)]) (by linarith [kg.cast_nonneg (α := ℝ)]) hf0
+      (hasRapidDecay_iff_forall_hasPowerDecay.mp hf ((kg : ℝ) + 1 + m + 2)) (by linarith)
+      hf0
   refine ⟨J₀, hJ₀, ε, hε, M₀, ?_⟩
   intro V _ _ X _ _ ι _ T G Φ h1 h2 h3 h4 M hM hV
   exact hgap G Φ h1 h2 h3 h4 M hM (card_le_pow_succ hV)

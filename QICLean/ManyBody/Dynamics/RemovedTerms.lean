@@ -30,6 +30,7 @@ difference is at most `ε |t|` times a factor that does not depend on the size o
   the sites.
 * `ManyBody.norm_heisenbergEvolution_sub_restrict_le`: the propagation bound of a decay function.
 * `ManyBody.norm_propagator_sub_restrict_le`: the propagator of a time-dependent interaction.
+* `ManyBody.norm_conj_propagator_sub_le`: Duhamel's formula for two conjugations.
 -/
 
 public section
@@ -153,7 +154,7 @@ theorem norm_heisenbergEvolution_sub_restrict_le (G : SimpleGraph V) {F : ℕ∞
 
 /-- **The propagator between two times.** For the propagator `U` of `G`, the function
 `r ↦ U(s + r (t - s)) W` solves the equation of the generator `(t - s) G(s + r (t - s))`. -/
-private theorem hasDerivWithinAt_propagator_between {n : Type*} [Fintype n]
+theorem hasDerivWithinAt_propagator_between {n : Type*} [Fintype n]
     {H U : ℝ → Matrix n n ℂ} (W : Matrix n n ℂ) {s t : ℝ}
     (hmaps : Set.MapsTo (fun r : ℝ ↦ s + r * (t - s)) (Set.Icc 0 1) (Set.Icc 0 1))
     (hU : ∀ r ∈ Set.Icc (0 : ℝ) 1,
@@ -225,7 +226,7 @@ private theorem hasDerivWithinAt_mul_mul_conjTranspose {n : Type*} [Fintype n]
 /-- **Duhamel's formula for two conjugations.** The conjugations of `A` with the propagators `U` and
 `W` of `G` and `H` differ by at most the largest commutator of `G - H` with
 `(W(t) W(s)ᴴ)ᴴ A W(t) W(s)ᴴ`. -/
-private theorem norm_conj_propagator_sub_le {n : Type*} [Fintype n] [DecidableEq n]
+theorem norm_conj_propagator_sub_le {n : Type*} [Fintype n] [DecidableEq n]
     {G H U W : ℝ → Matrix n n ℂ} (hG : ∀ s ∈ Set.Icc (0 : ℝ) 1, (G s).IsHermitian)
     (hH : ∀ s ∈ Set.Icc (0 : ℝ) 1, (H s).IsHermitian) (hU0 : U 0 = 1) (hW0 : W 0 = 1)
     (hU : ∀ s ∈ Set.Icc (0 : ℝ) 1,
