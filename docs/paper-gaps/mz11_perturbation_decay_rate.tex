@@ -27,7 +27,7 @@ the gap $g_0(r+1)^{-m}$ above its kernel, and let local topological quantum orde
 error $\Delta$. The theorem \leanid{ManyBody.exists_gap_stability_of_hasPowerDecay} proves the
 stability of the gap if, for some constant $C$ and all $r$,
 \begin{align}\label{eq:powers}
-    0\le f(r)     & \le C(r+1)^{-q},      & q      & >\max\{2D+1,\,D+m+1\},\notag\\
+    0\le f(r)     & \le C(r+1)^{-q},      & q      & >D+m+1,\notag\\
     |\Delta(r)| & \le C(r+1)^{-\omega}, & \omega & >2(D+m).
 \end{align}
 The threshold for $J$ and the bound on the width of the patch depend only on these constants, on
@@ -37,8 +37,8 @@ those of the uniformly local interaction, and on the gap. The theorem
 
 The theorem \leanid{ManyBody.exists_gap_stability} assumes that $f$ and $\Delta$ decay
 faster than every power. This is the theorem of the source with ``rapidly decaying'' in the usual
-sense, and it follows from the theorem for powers. The exponent of the remark is not reached in
-general. For $D=1$ and $m\le1$ the condition \eqref{eq:powers} is $q>D+2$.
+sense, and it follows from the theorem for powers. For $m\le1$ the condition \eqref{eq:powers} on $f$
+is implied by $q>D+2$, the exponent of the remark. For $m>1$ that exponent is not reached.
 
 \section{The remark in the source}
 The source gives no proof of the remark. It refers to the requirement that $f$
@@ -60,17 +60,27 @@ Until the terms of radius $r$ are switched on, only terms of radius at most $2r+
 coefficients lie in $[0,1]$, so the bounds on the perturbation hold along the whole path with the same
 constants, and $\lvert\chi_r'\rvert$ is at most a constant times $(r+1)^\sigma$.
 \begin{enumerate}
-    \item \emph{The filtered terms.} For $q>2D+1$ the Hamiltonian with the radii up to $R$ has a
-          Lieb--Robinson bound with the decay $e^{-d/(R+1)}$ in the distance $d$ and a velocity that
-          does not depend on $R$. Let $\epsilon>0$ and $P\ge0$. While the terms of radius $r$ are
-          switched on, a filtered term of radius $r$ is therefore localized on the ball of radius
-          $\rho$ about its centre up to a constant times its norm times
+    \item \emph{The propagation bound.} A Lieb--Robinson bound in terms of the distance of two sites
+          needs that the total norm of the terms containing both is summable over one of them. This
+          total norm is of the order $(d+1)^{D-p}$ if the terms about a site of radius at least $r$ have
+          total norm $(r+1)^{-p}$, so the condition is $p>2D$. The condition $p>D$ is reached by
+          an induction on the largest radius $R$. The terms of radius above $\rho=(R+1)^\gamma$, with
+          $D/p<\gamma<1$, are written in the interaction picture of the others. Their total norm
+          $(\rho+1)^{-p}$ about a site is small compared with $(R+1)^{-D}$, so that they are localized at
+          the length $R+1$ for times of order one. The result is an evolution at the time $t$ that is
+          localized up to a polynomial in $|t|$ times $((R+1)^{1+\epsilon}/(l+1))^P$, for every
+          $\epsilon>0$ and $P\ge0$. It is proved in
+          \doclink{QICLean/ManyBody/Dynamics/MultiscalePropagation}.
+    \item \emph{The filtered terms.} The terms of $V$ about a site of radius at least $r$ have total
+          norm of the order $(r+1)^{1-q}$, so the propagation bound applies for $q>D+1$. While the terms
+          of radius $r$ are switched on, a filtered term of radius $r$ is therefore localized on the
+          ball of radius $\rho$ about its centre up to a constant times its norm times
           $((r+1)^{1+\epsilon}/(\rho+1))^P$.
     \item \emph{The generator of the flow.} For every centre $u$ the sum of the filtered terms is
           decomposed into terms on the balls about $u$ whose radii are powers of two. If only radii up
           to $R$ have occurred, the error on the ball of radius $\rho$ is at most a constant times the
           minimum of $(\rho+1)^{-\nu}$ and $(R+1)^{(1+\epsilon)\mu}(\rho+1)^{-\mu}$, for every $\nu<q-1$
-          and every $\mu$. The first bound with $\nu>2D$ gives constants of the flow that do not
+          and every $\mu$. The first bound with $\nu>D$ gives constants of the flow that do not
           depend on $R$. The second one localizes the flow up to a power of $R^{1+\epsilon}/l$ of every
           given order.
     \item \emph{The conjugated terms.} The part $Y_{u,r}$ of $Y_u$ that comes from $V_u(r)$ involves
@@ -93,27 +103,16 @@ The path is constructed in
 path $H_0+sV$ of the source is kept.
 
 \section{What is missing for the remark}
-The condition \eqref{eq:powers} differs from the exponent $q>D+2$ of the remark in two respects.
-
-\emph{The propagation bound.} The condition $q>2D+1$ is used only for Lieb--Robinson bounds whose
-velocity does not depend on the largest radius, for the Hamiltonian in the first step and for the flow
-in the second one. These bounds are derived from a decay in the distance of two sites. The terms of
-$V$ whose balls contain two given sites at distance $d$ have total norm of the order $(d+1)^{D+1-q}$,
-because about $r^D$ balls of radius $r$ contain a given site. The derivation needs this to be summable
-over one of the two sites, that is $q-D-1>D$. For $D\ge2$ this is stronger than $q>D+2$. It would suffice to have a propagation bound for
-terms of radius at most $R$ and an exponent $q>D+1$, with errors that are small as soon as the distance
-exceeds $R^{1+\epsilon}$. Such a bound is not proved here.
-
-\emph{The local gaps.} Suppose that the perturbation is already a sum of operators
-$W_u(r)$ that annihilate the ground projections of their balls, with
-$\|W_u(r)\|\le J(r+1)^{-q}$. Then no transformation is needed, but the relative bound still requires
-$\sum_r(r+1)^{D+m-q}<\infty$, that is $q>D+m+1$. For $m>1$ this is stronger than the condition in the
-remark, which does not mention the rate of the local gaps. This is a limit of the method and
-not a counterexample.
+For $m\le1$, that is for local gaps of order $(r+1)^{-1}$ or larger, the exponent of the remark is
+proved. For $m>1$ the condition \eqref{eq:powers} is $q>D+m+1$ in place of $q>D+2$. Suppose that the
+perturbation is already a sum of operators $W_u(r)$ that annihilate the ground projections of their
+balls, with $\|W_u(r)\|\le J(r+1)^{-q}$. Then no transformation is needed, but the relative bound
+still requires $\sum_r(r+1)^{D+m-q}<\infty$, that is $q>D+m+1$. The remark does not mention the rate
+of the local gaps. This is a limit of the method and not a counterexample.
 
 \section{Removing the restriction}
-The note stays open until the exponent of the remark is proved or refuted. For $m\le1$ the propagation
-bound described above is what is missing. For $m>1$ the relative bound would also have to be replaced.
+The note stays open until the exponent of the remark is proved or refuted for $m>1$. A proof would
+have to replace the relative bound.
 
 \bibliographystyle{plain}
 \bibliography{references}

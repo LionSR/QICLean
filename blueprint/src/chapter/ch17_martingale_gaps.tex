@@ -1142,6 +1142,73 @@ treats the argument for an abstract decreasing family of projections.
     limit.
 \end{proof}
 
+\subsection{Overlaps with a sum of subspaces}
+\label{sec:martingale_subspace_overlaps}
+
+Let $(U_i)_{i\in I}$, $(V_i)_{i\in I}$ and $(W_i)_{i\in I}$ be finite families of subspaces of
+a finite-dimensional complex Hilbert space. For a ground space that is a sum over sectors, the overlap estimate
+of the martingale method is reduced to the pairwise overlaps of the sectors.
+
+\begin{theorem}[Overlap with a finite sum of subspaces]
+    \label{thm:martingale_overlap_sum}
+    \lean{Submodule.norm_inner_le_iSup_of_overlapMatrix,
+        Submodule.iSup_overlap_bound_of_uniform}
+    \leanok
+    Let $U$ be a subspace, let $a\in\R^I$, and let $B$ be a real matrix with zero
+    diagonal and $\lVert B\rVert<1$ such that
+    \begin{align*}
+        \lvert\langle x,v\rangle\rvert&\leq a_i\lVert x\rVert\lVert v\rVert
+        &&(x\in U,\ v\in V_i),\\
+        \lvert\langle u,v\rangle\rvert&\leq B_{ij}\lVert u\rVert\lVert v\rVert
+        &&(u\in V_i,\ v\in V_j,\ i\neq j).
+    \end{align*}
+    Then
+    \begin{align}
+        \lvert\langle x,y\rangle\rvert
+        \leq\frac{\lVert a\rVert}{\sqrt{1-\lVert B\rVert}}\,\lVert x\rVert\lVert y\rVert
+        \qquad\Bigl(x\in U,\ y\in\sum_iV_i\Bigr).
+        \label{eq:martingale_overlap_sum}
+    \end{align}
+    If all these overlaps are at most $\varepsilon\geq0$ and $\varepsilon\lvert I\rvert\leq1$, then
+    the overlap of $U$ with $\sum_iV_i$ is at most
+    $\varepsilon\sqrt{\lvert I\rvert}\,(1-\varepsilon(\lvert I\rvert-1))^{-1/2}\leq1$.
+    This is~\cite[Lemma~9]{Nachtergaele1996Spectral}.
+\end{theorem}
+\begin{proof}\leanok
+    Write $y=\sum_iv_i$ with $v_i\in V_i$. Expanding the square and bounding the
+    off-diagonal terms by $B$ gives
+    $(1-\lVert B\rVert)\sum_i\lVert v_i\rVert^2\leq\lVert y\rVert^2$, while
+    $\lvert\langle x,y\rangle\rvert\leq\lVert x\rVert\sum_ia_i\lVert v_i\rVert
+        \leq\lVert x\rVert\lVert a\rVert(\sum_i\lVert v_i\rVert^2)^{1/2}$. For uniform
+    overlaps use $(\sum_i\lVert v_i\rVert)^2\leq\lvert I\rvert\sum_i\lVert v_i\rVert^2$ instead of
+    the norm of $B$.
+\end{proof}
+
+\begin{theorem}[Products of projections onto sums of subspaces]
+    \label{thm:martingale_joint_projection_comparison}
+    \lean{Submodule.norm_iSup_starProjection_sub_comp_le_of_overlapMatrix}
+    \leanok
+    \uses{thm:martingale_overlap_sum}
+    Let $W_i\subseteq U_i$ and let $B$ be a real matrix with zero diagonal and
+    $\lVert B\rVert<1/2$ whose entry $B_{ij}$ bounds, for $i\neq j$, the overlap of $U_i$ with
+    $U_j$, of $V_i$ with $V_j$ and of $U_i$ with $V_j$. Put
+    $\delta=\lVert B\rVert/(1-\lVert B\rVert)$. Then
+    \begin{align}
+        \bigl\lVert P_{\sum_iW_i}-P_{\sum_iU_i}P_{\sum_iV_i}\bigr\rVert
+        \leq\frac{4\delta}{(1-\delta)^2}
+        +\sum_i\bigl\lVert P_{W_i}-P_{U_i}P_{V_i}\bigr\rVert.
+        \label{eq:martingale_joint_projection_comparison}
+    \end{align}
+    This is~\cite[Lemma \texttt{commutation}~(ii), lines 2533--2589]{Nachtergaele1996Spectral}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:martingale_overlap_sum}
+    The overlap bounds give $\lVert P_{\sum_iU_i}-\sum_iP_{U_i}\rVert\leq\delta/(1-\delta)$, and the
+    same for the families $V$ and $W$, and they bound the off-diagonal terms of
+    $\bigl(\sum_iP_{U_i}\bigr)\bigl(\sum_jP_{V_j}\bigr)$ by $\delta/(1-\delta)^2$. Replace the
+    three projections onto sums by the sums of projections and collect the errors.
+\end{proof}
+
 \section{Sweeps of projections}
 \label{sec:martingale_sweep}
 

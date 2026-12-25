@@ -50,12 +50,6 @@ Moved from TNLean, `TNLean/Algebra/RepresentationOrthogonalSectors.lean` at comm
 
 open Finset Matrix PermutationRepresentation
 
-namespace PermutationRepresentation
-
-variable {G X : Type*} [Group G] [Fintype X] [DecidableEq X] (φ : G →* Equiv.Perm X)
-
-end PermutationRepresentation
-
 namespace TensorPower
 
 variable {q k : ℕ}

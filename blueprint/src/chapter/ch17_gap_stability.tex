@@ -350,16 +350,33 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     \end{tnmath}
 \end{definition}
 
+\begin{definition}[Local topological quantum order for symmetric operators]
+    \label{def:gap_stability_symmetric_tqo}
+    \lean{ManyBody.Interaction.HasSymmetricLocalTQO,
+        ManyBody.Interaction.HasLocalTQO.hasSymmetricLocalTQO}
+    \leanok
+    \uses{def:gap_stability_local_tqo}
+    Let $\mathcal S$ be a set of families $w=(w_v)_{v\in V}$ of operators at the sites. An operator is
+    \emph{symmetric} if it commutes with $\bigotimes_vw_v$ for every $w\in\mathcal S$. The interaction
+    has local topological quantum order $\Delta$ for symmetric operators up to the scale $M$ if the
+    condition of Definition~\ref{def:gap_stability_local_tqo} holds for the symmetric
+    $O\in\mathcal A_{b_u(r)}$. For $\mathcal S=\emptyset$ this is that definition, which implies the
+    condition for every $\mathcal S$~\cite{Michalakis2013Stability}.
+\end{definition}
+
 \begin{lemma}[Consequences on the ground space]
     \label{lem:gap_stability_tqo_consequences}
-    \lean{ManyBody.Interaction.HasLocalTQO.exists_real_norm_compression_sub_le,
+    \lean{ManyBody.Interaction.HasSymmetricLocalTQO.exists_real_norm_compression_sub_le,
+        ManyBody.Interaction.HasSymmetricLocalTQO.norm_mul_regionGroundProjection_sq_le,
+        ManyBody.Interaction.HasLocalTQO.exists_real_norm_compression_sub_le,
         ManyBody.Interaction.HasLocalTQO.norm_mul_regionGroundProjection_sq_le}
     \leanok
-    \uses{def:gap_stability_local_tqo, def:hamiltonians_zero_space}
-    Let $\Phi$ have local topological quantum order $\Delta$ up to the scale $M$ and a nonzero
-    zero space, and let $r\le M$, $1\le l\le M$ and $O\in\mathcal A_{b_u(r)}$. If $O$ is
+    \uses{def:gap_stability_symmetric_tqo, def:hamiltonians_zero_space}
+    Let $\Phi$ have local topological quantum order $\Delta$ for symmetric operators up to the scale
+    $M$ and a nonzero zero space. Let $r\le M$, $1\le l\le M$ and $O\in\mathcal A_{b_u(r)}$, and let
+    $O$ be symmetric in the first statement and $O^\dagger O$ in the second. If $O$ is
     Hermitian, there is $e\in\R$ with $\lvert e\rvert\le\lVert O\rVert(1+\Delta(l))$ and
-    $\lVert P_0(O-e)P_0\rVert\le\lVert O\rVert\Delta(l)$. For every $O$,
+    $\lVert P_0(O-e)P_0\rVert\le\lVert O\rVert\Delta(l)$. Whether or not $O$ is Hermitian,
     \begin{align*}
         \lVert OP_{b_u(r+l)}\rVert^2\le\lVert OP_0\rVert^2+2\lVert O\rVert^2\Delta(l).
     \end{align*}
@@ -371,6 +388,122 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     follows from $eP_0=P_0OP_0-P_0(O-e)P_0$ and $\lVert P_0\rVert=1$. The last claim is
     Lemma~\ref{lem:gap_stability_nested_norms} with the condition for
     $O^\dagger O\in\mathcal A_{b_u(r)}$.
+\end{proof}
+
+\begin{lemma}[Compressions and reduced states]
+    \label{lem:gap_stability_compression_reduced_states}
+    \lean{ManyBody.traceNorm_regionState_sub_le_of_compression,
+        ManyBody.norm_compression_sub_le_of_traceNorm_regionState_sub_le,
+        Matrix.norm_le_two_mul_of_forall_norm_inner_le,
+        Matrix.norm_compression_sub_trace_div_smul_le_of_forall_inner}
+    \leanok
+    \uses{thm:sites_supported_subalgebra, def:finite_product_regional_entropy}
+    Let $A\subseteq V$, let $P$ be an orthogonal projection and $\delta\ge0$. For a unit vector
+    $\psi$ let $\rho_\psi(A)$ be its reduced state on $A$.
+    \begin{enumerate}
+        \item If for every $O\in\mathcal A_A$ there is $c\in\C$ with
+            $\lVert POP-cP\rVert\le\lVert O\rVert\delta$, then
+            $\lVert\rho_\psi(A)-\rho_\varphi(A)\rVert_1\le2\delta$ for all unit vectors
+            $\psi,\varphi$ in the range of $P$.
+        \item If $\lVert\rho_\psi(A)-\rho_\varphi(A)\rVert_1\le\delta$ for all unit vectors
+            $\psi,\varphi$ in the range of $P$, then for every $O\in\mathcal A_A$
+            \begin{align*}
+                \Bigl\lVert POP-\frac{\tr(PO)}{\tr P}P\Bigr\rVert\le2\lVert O\rVert\delta.
+            \end{align*}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    For the first part, $\lvert\langle\psi,O\psi\rangle-c\rvert\le\lVert O\rVert\delta$ for unit
+    vectors in the range of $P$. The trace norm of $\rho_\psi(A)-\rho_\varphi(A)$ is the largest
+    absolute value of $\langle\psi,O\psi\rangle-\langle\varphi,O\varphi\rangle$ for
+    $O\in\mathcal A_A$ with $\lVert O\rVert\le1$. For the second part put
+    $\varepsilon=\lVert O\rVert\delta$. The expectations of $O$ in two unit vectors of the range of
+    $P$ differ by at most $\varepsilon$. The number $c=\tr(PO)/\tr P$ is an average of such
+    expectations, so $\lvert\langle v,(POP-cP)v\rangle\rvert\le\varepsilon\lVert v\rVert^2$ for
+    every $v$. By polarization the norm of a matrix is at most twice its numerical radius.
+\end{proof}
+
+\begin{theorem}[Local indistinguishability]
+    \label{thm:gap_stability_local_indistinguishability}
+    \lean{ManyBody.Interaction.HasLocalTQO.traceNorm_regionState_sub_le,
+        ManyBody.Interaction.hasLocalTQO_of_traceNorm_regionState_sub_le}
+    \leanok
+    \uses{def:gap_stability_local_tqo}
+    Let $\Delta\ge0$. If the interaction has local topological quantum order $\Delta$ up to the
+    scale $M$, then for $u\in V$, $r\le M$ and $1\le l\le M$ any two unit vectors
+    $\psi,\varphi$ in the range of $P_{b_u(r+l)}$ satisfy~\cite{Michalakis2013Stability}
+    \begin{align*}
+        \lVert\rho_\psi(b_u(r))-\rho_\varphi(b_u(r))\rVert_1\le2\Delta(l).
+    \end{align*}
+    Conversely, if these trace norms are at most $\Delta(l)$, then the interaction has local
+    topological quantum order $2\Delta$ up to the scale $M$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:gap_stability_compression_reduced_states, lem:gap_stability_region_projection}
+    This is Lemma~\ref{lem:gap_stability_compression_reduced_states} with $P=P_{b_u(r+l)}$.
+\end{proof}
+
+\begin{lemma}[A ground state without entanglement across the ball]
+    \label{lem:gap_stability_product_ground_state}
+    \lean{ManyBody.exists_cutRank_le_one_of_mem_supportedOperators}
+    \leanok
+    \uses{thm:sites_supported_subalgebra}
+    Let $P\in\mathcal A_B$ and $\psi\ne0$ with $P\psi=\psi$. There is a unit vector $\varphi$ with
+    $P\varphi=\varphi$ that is a product of a vector on $B$ and a vector on $V\setminus B$.
+\end{lemma}
+\begin{proof}\leanok
+    Choose a basis configuration $\tau$ of $V\setminus B$ at which $\psi$ does not vanish. The
+    projection $E$ onto $\tau$ commutes with $P$, so $PE\psi=E\psi\ne0$, and $E\psi$ is the
+    product of a vector on $B$ and $\ket\tau$. Normalize it.
+\end{proof}
+
+\begin{theorem}[Local topological order implies an area law]
+    \label{thm:gap_stability_area_law}
+    \lean{ManyBody.Interaction.HasLocalTQO.regionEntropy_le_of_mem_zeroSpace,
+        ManyBody.Interaction.HasLocalTQO.regionEntropy_le,
+        ManyBody.regionEntropy_le_of_compression}
+    \leanok
+    \uses{def:gap_stability_local_tqo, def:hamiltonians_zero_space,
+        def:finite_product_regional_entropy}
+    Let the terms be positive semidefinite, let every sphere of radius $q$ in $G$ have at most
+    $\mathcal K(q+1)^k$ sites and let every site have at most $D$ states. Let the interaction have
+    local topological quantum order $\Delta\ge0$ up to the scale $M$, and let $r\le M$ and
+    $1\le l\le M$ with $\Delta(l)\le l/(r+1)$. Then every unit vector $\psi$ annihilated by all
+    terms satisfies~\cite{Michalakis2013Stability}
+    \begin{align*}
+        S(\rho_\psi(b_u(r)))\le(2^k+4)\,\mathcal K\,l\,(r+1)^k\log D.
+    \end{align*}
+    It suffices that $\psi$ is annihilated by the terms supported in $b_u(r+l)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:gap_stability_product_ground_state, lem:gap_stability_compression_reduced_states,
+        thm:finite_product_araki_lieb, thm:conditional_entropy_continuity,
+        lem:gap_stability_region_projection}
+    Put $A=b_u(r)$ and $B=b_u(r+l)$. If $l>r+1$, the bound follows from
+    $S(\rho_\psi(A))\le\lvert A\rvert\log D$. Let $l\le r+1$, and let $\varphi$ be the vector of
+    Lemma~\ref{lem:gap_stability_product_ground_state} for $P=P_B$. Its entropy on $B$ is zero, so
+    its entropy on $A$ is at most that on $B\setminus A$, which is at most
+    $\lvert B\setminus A\rvert\log D\le\mathcal K\,l\,2^k(r+1)^k\log D$. The trace distance of
+    $\rho_\psi(A)$ and $\rho_\varphi(A)$ is at most $\Delta(l)$. By continuity the two entropies
+    differ by at most $2\Delta(l)\lvert A\rvert\log D+2\log2$, and
+    $\Delta(l)\lvert A\rvert\le\mathcal K\,l\,(r+1)^k$. If $D=1$, the entropy is zero.
+\end{proof}
+
+\begin{corollary}[Exponential local topological order]
+    \label{cor:gap_stability_area_law_log}
+    \lean{ManyBody.Interaction.HasLocalTQO.regionEntropy_le_log}
+    \leanok
+    \uses{thm:gap_stability_area_law}
+    In Theorem~\ref{thm:gap_stability_area_law} let $\Delta(l)\le Ce^{-cl}$ with $C\ge1$ and
+    $c>0$, and put $y=(\log C+\log(r+1))/c$. If $r\le M$ and $y+1\le M$, then
+    \begin{align*}
+        S(\rho_\psi(b_u(r)))\le(2^k+4)\,\mathcal K\,(y+1)\,(r+1)^k\log D.
+    \end{align*}
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:gap_stability_area_law}
+    Take $l=\lfloor y\rfloor+1$. Then $y\le l\le y+1$ and
+    $\Delta(l)\le Ce^{-cy}=1/(r+1)\le l/(r+1)$.
 \end{proof}
 
 \begin{lemma}[A telescoping sum of compressions]
@@ -427,12 +560,13 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     \label{thm:gap_stability_block_decomposition}
     \lean{ManyBody.exists_local_block_decomposition}
     \leanok
-    \uses{def:gap_stability_local_tqo, def:gap_stability_block_rate,
+    \uses{def:gap_stability_symmetric_tqo, def:gap_stability_block_rate,
         def:gap_stability_dyadic_weight, def:hamiltonians_zero_space,
         def:sites_region_expectation}
     Let $E,g\ge0$ be nonincreasing with $E(0)\ge1$, and let $w=w_{E,g}$. Let $\Phi$ have a nonzero
-    zero space and local topological quantum order $\Delta\le E$ up to the scale $M$. Let $u\in V$
-    and $J\ge0$, and let $Y$ be a Hermitian operator that commutes with $P_0$, with
+    zero space and local topological quantum order $\Delta\le E$ up to the scale $M$ for the operators
+    that are symmetric for a set $\mathcal S$ of families of unitaries at the sites. Let $u\in V$ and
+    $J\ge0$, and let $Y$ be a symmetric Hermitian operator that commutes with $P_0$, with
     $\lVert Y\rVert\le Jg(0)$ and $\lVert Y-E_{b_u(r)}(Y)\rVert\le Jg(r)$ for all $r$, where
     $E_{b_u(r)}$ is the region expectation onto $b_u(r)$. Then
     \begin{align*}
@@ -446,7 +580,8 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
 \begin{proof}\leanok
     \uses{lem:gap_stability_tqo_consequences, lem:gap_stability_telescoping,
         lem:gap_stability_compressions}
-    Let $S_q=E_{b_u(q)}(Y)$ and $P_q=P_{b_u(q)}$. For $M\ge1$ let $e$ be the constant of
+    Let $S_q=E_{b_u(q)}(Y)$ and $P_q=P_{b_u(q)}$. The region expectation commutes with the
+    conjugation by a product of unitaries at the sites, so $S_q$ is symmetric. For $M\ge1$ let $e$ be the constant of
     Lemma~\ref{lem:gap_stability_tqo_consequences} for $S_{\lfloor M/2\rfloor}$ and
     $l=M-\lfloor M/2\rfloor$; for $M=0$ let $e=0$. Put $A_q=S_q-e$, so that
     $\lVert A_q\rVert\le Jg(0)(2+E(0))$. Since $Y$ commutes with $P_0$,
@@ -622,7 +757,8 @@ Definition~\ref{def:spectral_patch}.
     \lean{ManyBody.IsUniformlyLocal}
     \leanok
     \uses{def:dynamics_interaction}
-    Let $R,v_R,k\in\N$ and $b_0,\mathcal K\in\R$. The interaction $\Phi$ is uniformly local with
+    Let $R,v_R,k\in\N$ and $b_0,\mathcal K\in\R$. An interaction $\Phi$ with terms $h_i$ in the local
+    algebras of the supports $T_i$ is uniformly local with
     these constants if every support $T_i$ is nonempty, has at most $v_R$ sites and graph
     diameter at most $R$, if $\sum_{i:x\in T_i}\lVert h_i\rVert\le b_0$ for every $x\in V$, and
     if every sphere of radius $d$ in $\mathcal G$ has at most $\mathcal K(d+1)^k$ sites.
@@ -632,7 +768,7 @@ Definition~\ref{def:spectral_patch}.
     \label{thm:gap_stability_transformation}
     \lean{ManyBody.exists_gap_of_quasilocal_transformation}
     \leanok
-    \uses{def:gap_stability_uniformly_local, def:gap_stability_local_tqo,
+    \uses{def:gap_stability_uniformly_local, def:gap_stability_symmetric_tqo,
         def:gap_stability_local_gap, def:gap_stability_power_decay,
         def:gap_stability_rapid_decay, def:gap_stability_stretched_rate, def:spectral_patch,
         def:hamiltonians_zero_space, def:sites_region_expectation}
@@ -646,10 +782,12 @@ Definition~\ref{def:spectral_patch}.
     Let $\Phi$ be uniformly local with the constants $R,v_R,b_0,\mathcal K,k$ and have a
     nonzero zero space, let $\gamma(1-P_0)\le H$, and let $M\ge M_0$ be such that
     $\lvert V\rvert\le\mathcal K(M+1)^{k+1}$ and $\Phi$ has local topological quantum order $\Delta$
-    and local gaps $g_0(r+1)^{-m}$ up to the scale $M$. Let $H(s)$, $s\in\R$, be a continuous family
+    for the operators that are symmetric for a set $\mathcal S$ of families of unitaries at the sites,
+    and local gaps $g_0(r+1)^{-m}$, both up to the scale $M$. Let $H(s)$, $s\in\R$, be a continuous family
     of Hermitian operators with $H(0)=H$, and let $0\le J\le J_0$. Suppose that for every
     $s_0\in[0,1]$ and every continuous family $P(s)$, $s\in[0,s_0]$, of spectral patches of $H(s)$
-    with separation $\gamma/2$ and $P(0)=P_0$ there are a unitary $U$ and Hermitian operators $Y_u$, $u\in V$, that commute with $P_0$, with
+    with separation $\gamma/2$ and $P(0)=P_0$ there are a unitary $U$ and
+    symmetric Hermitian operators $Y_u$, $u\in V$, that commute with $P_0$, with
     $\lVert Y_u\rVert\le Jg(0)$, $\lVert Y_u-E_{b_u(r)}(Y_u)\rVert\le Jg(r)$ for all $r$, and
     \begin{align*}
         P(s_0)=UP_0U^\dagger,\quad

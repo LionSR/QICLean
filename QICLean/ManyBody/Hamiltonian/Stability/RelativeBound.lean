@@ -59,7 +59,7 @@ theorem Interaction.sum_partialHamiltonian_graphBall_le (G : SimpleGraph V)
     ∑ u, Φ.partialHamiltonian {i | T i ⊆ graphBall G u r} ≤ (b : ℂ) • Φ.hamiltonian := by
   have h1 : ∑ u, Φ.partialHamiltonian {i | T i ⊆ graphBall G u r} =
       ∑ i, (((Finset.univ.filter fun u ↦ T i ⊆ graphBall G u r).card : ℝ) : ℂ) • Φ.term i := by
-    simp only [Interaction.partialHamiltonian, Finset.sum_filter]
+    simp only [LocalInteraction.partialHamiltonian, Finset.sum_filter]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [← Finset.sum_filter, Finset.sum_const, Complex.ofReal_natCast, Nat.cast_smul_eq_nsmul]

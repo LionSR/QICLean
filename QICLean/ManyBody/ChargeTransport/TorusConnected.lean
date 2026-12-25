@@ -280,12 +280,13 @@ theorem exists_norm_propagator_mul_sub_regionExpectation_le (Kg : ℝ) (kg : ℕ
         ‖(U s * (U r)ᴴ)ᴴ * A * (U s * (U r)ᴴ) -
             regionExpectation (graphNeighborhood G S l) ((U s * (U r)ᴴ)ᴴ * A * (U s * (U r)ᴴ))‖ ≤
           b * ‖A‖ * S.card * (C * Real.exp (-(c * (l : ℝ) ^ α))) := by
-  obtain ⟨C, hC, hloc⟩ := exists_norm_propagator_sub_regionExpectation_le.{uV, uX, uk} Kg kg b₁
+  obtain ⟨C, hC, hloc⟩ :=
+      exists_norm_propagator_sub_regionExpectation_le.{uV, max uV uX, uk} Kg kg b₁
     hc hα hα1
   refine ⟨C, hC, ?_⟩
   intro V _ _ X _ _ κ _ T G hG Φ β b hb0 hb₁ hHerm hcont hβ hb U hU0 hU S A hA l r s hr hrs hs
   obtain ⟨W, hW0, hW, hWeq⟩ := exists_propagator_shift (G := fun s ↦ (Φ s).hamiltonian)
-    (Interaction.continuousOn_hamiltonian hcont)
+    (LocalInteraction.continuousOn_hamiltonian hcont)
     (fun s hs ↦ Interaction.isHermitian_hamiltonian (hHerm s hs)) hU0 hU hr
   have hmaps (u : ℝ) (hu : u ∈ Icc (0 : ℝ) 1) : min (r + u) 1 ∈ Icc (0 : ℝ) 1 :=
     ⟨le_min (by linarith [hr.1, hu.1]) zero_le_one, min_le_right _ _⟩
@@ -419,11 +420,11 @@ theorem exists_hasRapidDecay_propagatorTransport (d : ℕ) {c α : ℝ} (hc : 0 
     set p : κ → Prop := fun k ↦ T k ⊆ torusStrip j a (L / 8)
     have hcontp (k : κ) : ContinuousOn (fun s ↦ ((Ψ s).restrict p).term k) (Icc 0 1) := by
       by_cases hk : p k
-      · simpa only [Interaction.restrict_term_of_pos hk] using hcont k
-      · simpa only [Interaction.restrict_term_of_neg hk] using continuousOn_const
+      · simpa only [LocalInteraction.restrict_term_of_pos hk] using hcont k
+      · simpa only [LocalInteraction.restrict_term_of_neg hk] using continuousOn_const
     refine (hloc (torusGraph d L) hsph (fun s ↦ (Ψ s).restrict p) β b hb0 hb₁
-      (fun s hs k ↦ Interaction.isHermitian_restrict_term (hHerm s hs k)) hcontp
-      (fun s hs k ↦ (Interaction.norm_restrict_term_le _ p k).trans (hβ s hs k)) hb
+      (fun s hs k ↦ LocalInteraction.isHermitian_restrict_term (hHerm s hs k)) hcontp
+      (fun s hs k ↦ (LocalInteraction.norm_restrict_term_le _ p k).trans (hβ s hs k)) hb
       (Ua a) (hUa a ha).1 (hUa a ha).2 _ B hB (L / 64) r s hr hrs hs).trans ?_
     have := hcard (torusStrip j a (2 * (L / 64)))
     have := hC.le
@@ -544,15 +545,15 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Finty
 /-- The terms of `c • Ψ` inside a region are `c` times those of `Ψ`. -/
 theorem Interaction.hamiltonian_restrict_smul (Ψ : Interaction X T) (c : ℝ) (p : κ → Prop)
     [DecidablePred p] : ((c • Ψ).restrict p).hamiltonian = c • (Ψ.restrict p).hamiltonian := by
-  simp only [Interaction.hamiltonian_restrict, Interaction.partialHamiltonian,
-    Interaction.smul_term, Finset.smul_sum]
+  simp only [LocalInteraction.hamiltonian_restrict, LocalInteraction.partialHamiltonian,
+    LocalInteraction.smul_term, Finset.smul_sum]
 
 omit [Fintype κ] in
 /-- The current of a term of `c • Ψ` is `c` times that of `Ψ`. -/
 theorem chargeCurrent_smul (Ψ : Interaction X T) (c : ℝ)
     (Q : Finset V → Matrix (Config X) (Config X) ℂ) (Γ : Finset V) (k : κ) :
     chargeCurrent (c • Ψ) Q Γ k = c • chargeCurrent Ψ Q Γ k := by
-  simp only [chargeCurrent, Interaction.smul_term, smul_mul_assoc, mul_smul_comm, ← smul_sub,
+  simp only [chargeCurrent, LocalInteraction.smul_term, smul_mul_assoc, mul_smul_comm, ← smul_sub,
     smul_comm c (-Complex.I)]
 
 /-- **Unitaries connected to the identity, for a generator independent of time.** Fix the
@@ -614,7 +615,7 @@ theorem exists_hasRapidDecay_regionTransport (d : ℕ) {c α : ℝ} (hc : 0 < c)
     fun a ↦ (Ψ.restrict fun k ↦ T k ⊆ torusStrip j a (L / 8)).hamiltonian with hK
   have hH := Ψ.isHermitian_hamiltonian hHerm
   have hKh (a : ZMod L) : (K a).IsHermitian := Interaction.isHermitian_hamiltonian fun k ↦
-    Interaction.isHermitian_restrict_term (hHerm k)
+    LocalInteraction.isHermitian_restrict_term (hHerm k)
   have hdecay : HasDecayBound (torusGraph d L) T (fun k ↦ |t| * ‖Ψ.term k‖)
       (stretchedDecayFunction c α (d + 2)) (b * |t|) := fun x y ↦ by
     rw [← Finset.mul_sum, mul_comm b, mul_assoc]
@@ -622,13 +623,14 @@ theorem exists_hasRapidDecay_regionTransport (d : ℕ) {c α : ℝ} (hc : 0 < c)
   obtain ⟨h1, h2, h3⟩ := hmain L j (fun _ ↦ (-t) • Ψ) (fun k ↦ |t| * ‖Ψ.term k‖) (b := b * |t|)
     (mul_nonneg hb0 (abs_nonneg t))
     (mul_le_mul hb₁ (ht.trans (le_abs_self τ)) (abs_nonneg t) (hb0.trans hb₁)) hTne
-    (fun _ _ k ↦ Interaction.isHermitian_smul_term (-t) (hHerm k)) (fun _ ↦ continuousOn_const)
-    (fun _ _ k ↦ by rw [Interaction.norm_smul_term, abs_neg]) hdecay hq hm
-    (fun _ _ k ↦ by rw [Interaction.smul_term]; exact (hcons k).smul_left _)
+    (fun _ _ k ↦ LocalInteraction.isHermitian_smul_term (-t) (hHerm k))
+    (fun _ ↦ continuousOn_const)
+    (fun _ _ k ↦ by rw [LocalInteraction.norm_smul_term, abs_neg]) hdecay hq hm
+    (fun _ _ k ↦ by rw [LocalInteraction.smul_term]; exact (hcons k).smul_left _)
     (hermitianUnitaryPath ((-t) • Ψ.hamiltonian)) (fun a ↦ hermitianUnitaryPath ((-t) • K a))
     (hermitianUnitaryPath_zero _)
     (fun s _ ↦ by
-      rw [Interaction.hamiltonian_smul]
+      rw [LocalInteraction.hamiltonian_smul]
       exact hasDerivWithinAt_hermitianUnitaryPath _ _ s)
     (fun a _ ↦ ⟨hermitianUnitaryPath_zero _, fun s _ ↦ by
       rw [Interaction.hamiltonian_restrict_smul]

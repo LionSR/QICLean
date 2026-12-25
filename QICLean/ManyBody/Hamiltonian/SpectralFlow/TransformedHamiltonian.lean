@@ -106,6 +106,37 @@ theorem commute_integral_conj_filterIntegral (hp : 1 ≤ p) (hδ : 0 < δ) {K P 
           simp only [mul_assoc]
       _ = P 0 * ((U s)ᴴ * F * U s) := by rw [hu, one_mul]
 
+/-- **Symmetries of the terms of the transformed perturbation.** A matrix that commutes with `H(s)`
+and `K(s)` for every `s` commutes with `∫₀¹ U(s)ᴴ F(H(s), K(s)) U(s) ds`. -/
+theorem commute_integral_conj_filterIntegral_of_commute (hp : 1 ≤ p) (hδ : 0 < δ)
+    {H' K : ℝ → Matrix n n ℂ} (hH : ∀ s ∈ Set.Icc (0 : ℝ) 1, (H s).IsHermitian)
+    (hH' : ∀ s ∈ Set.Icc (0 : ℝ) 1, HasDerivWithinAt H (H' s) (Set.Icc 0 1) s)
+    (hH'c : ContinuousOn H' (Set.Icc 0 1)) (hKc : ContinuousOn K (Set.Icc 0 1))
+    {U : ℝ → Matrix n n ℂ} (hU₀ : U 0 = 1) (hUu : ∀ s ∈ Set.Icc (0 : ℝ) 1, U s ∈ unitaryGroup n ℂ)
+    (hU : ∀ s ∈ Set.Icc (0 : ℝ) 1, HasDerivWithinAt U
+      (Complex.I • (spectralFlowGenerator p δ (H s) (H' s) * U s)) (Set.Icc 0 1) s)
+    {M : Matrix n n ℂ} (hM : ∀ s ∈ Set.Icc (0 : ℝ) 1, Commute M (H s))
+    (hMK : ∀ s ∈ Set.Icc (0 : ℝ) 1, Commute M (K s)) :
+    Commute M (∫ s in (0 : ℝ)..1, (U s)ᴴ * filterIntegral p δ (H s) (K s) * U s) := by
+  have hc (s) (hs : s ∈ Set.Icc (0 : ℝ) 1) :
+      Commute M ((U s)ᴴ * filterIntegral p δ (H s) (K s) * U s) := by
+    have h1 : Commute M (U s) := commute_spectralFlow hp hδ hH hH' hH'c hU₀ hU hM hs
+    have h2 : Commute M (U s)ᴴ := by
+      have hu : (U s)ᴴ * U s = 1 := mem_unitaryGroup_iff'.1 (hUu s hs)
+      have hu' : U s * (U s)ᴴ = 1 := mem_unitaryGroup_iff.1 (hUu s hs)
+      calc M * (U s)ᴴ = (U s)ᴴ * (U s * M) * (U s)ᴴ := by rw [← mul_assoc, hu, one_mul]
+        _ = (U s)ᴴ * M := by rw [← h1.eq, mul_assoc, mul_assoc, hu', mul_one]
+    exact (h2.mul_right (commute_filterIntegral_of_commute hp hδ (hH s hs) (hM s hs)
+      (hMK s hs))).mul_right h1
+  have hi := (continuousOn_conj_filterIntegral hp hδ hH (fun s hs ↦ (hH' s hs).continuousWithinAt)
+    hKc fun s hs ↦ (hU s hs).continuousWithinAt).intervalIntegrable_of_Icc (μ := volume) zero_le_one
+  have h1 := (ContinuousLinearMap.mul ℝ (Matrix n n ℂ) M).intervalIntegral_comp_comm hi
+  have h2 := ((ContinuousLinearMap.mul ℝ (Matrix n n ℂ)).flip M).intervalIntegral_comp_comm hi
+  simp only [ContinuousLinearMap.mul_apply', ContinuousLinearMap.flip_apply] at h1 h2
+  rw [Commute, SemiconjBy, ← h1, ← h2]
+  refine intervalIntegral.integral_congr fun s hs ↦ (hc s ?_).eq
+  rwa [Set.uIcc_of_le zero_le_one] at hs
+
 /-- **The Hamiltonian in the frame of the flow.** For `H' = ∑ₖ Kₖ`,
 `U(1)ᴴ H(1) U(1) = H(0) + ∑ₖ Xₖ` with `Xₖ = ∫₀¹ U(s)ᴴ F(H(s), Kₖ(s)) U(s) ds`, and every `Xₖ`
 commutes with the initial spectral patch. Compare Michalakis and Zwolak, arXiv:1109.1588,

@@ -43,8 +43,6 @@ constants `a_k`; the actual Gaussian-filtered instance is proved in
   and real `a`.
 * `Matrix.posSemidef_sub_card_smul_of_conj`: the bound for the conjugates by unitaries.
 * `Matrix.card_mul_le_of_mulVec_eq_smul_of_conj`: the same as a lower bound on every eigenvalue.
-* `Matrix.card_mul_le_of_mulVec_eq_smul_of_sitePerm`: the bound for the translates of a local
-  term under a finite group acting on the sites.
 -/
 
 @[expose] public section

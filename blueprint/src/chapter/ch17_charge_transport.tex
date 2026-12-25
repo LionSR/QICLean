@@ -309,21 +309,24 @@ contains the identity matrix.
     \label{thm:charge_transport_choice}
     \lean{ManyBody.exists_real_norm_hermitianUnitaryPath_sub_one_le}
     \leanok
-    \uses{def:onsite_charge}
-    Consider a finite spin system with on-site charges. Let $Q$ be the charge of a region $\Gamma$,
-    $S_1$ and $S_2$ disjoint regions, $U$ a unitary operator,
-    and $T_1$, $T_2$ Hermitian operators supported on $S_1$ and $S_2$ with
+    \uses{def:onsite_charge, def:sites_local_expectation}
+    Consider a net of local algebras $\mathcal A$ with localizing expectations, for instance a spin
+    system or the even algebras of lattice fermions. Let $Q$ be the charge of a region $\Gamma$ for
+    local charges $q_Z$, let $S_1\subseteq S_1'$ and $S_2\subseteq S_2'$ with $S_1'$ and $S_2'$
+    disjoint, and let every $q_Z\ne0$, $Z\subseteq\Gamma$, which meets $S_j$ satisfy
+    $Z\subseteq S_j'$. Let $U$ be a unitary operator, and $T_1\in\mathcal A(S_1)$,
+    $T_2\in\mathcal A(S_2)$ Hermitian with
     $\lVert U^\dagger QU-Q-T_1-T_2\rVert\le\varepsilon$. There is $\nu\in[0,1]$ with
-    $\lVert e^{2\pi i(Q+T_1-\nu)}-1\rVert\le8\pi\varepsilon$.
+    $\lVert e^{2\pi i(Q+T_1-\nu)}-1\rVert\le8\pi\varepsilon$. For on-site charges $S_j'=S_j$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:region_charge, lem:transport_exponentials, thm:sites_region_expectation}
-    Let $E=e^{2\pi i(Q_{\Gamma\cap S_1}+T_1)}$ and $F=e^{2\pi i(Q_{\Gamma\cap S_2}+T_2)}$. Then
+    \uses{lem:charge_split, lem:transport_exponentials, lem:sites_local_expectation_approx}
+    Let $Q=Q_1+Q_m+Q_2$ be the splitting of Lemma~\ref{lem:charge_split}, and let
+    $E=e^{2\pi i(Q_1+T_1)}$ and $F=e^{2\pi i(Q_2+T_2)}$. Then
     $e^{2\pi i(Q+T_1)}=E$, and $EF=e^{2\pi i(Q+T_1+T_2)}$ is within $2\pi\varepsilon$ of
-    $U^\dagger e^{2\pi iQ}U=1$, so $\lVert E-F^\dagger\rVert\le2\pi\varepsilon$. The region
-    expectation of $E$ onto $S_2$ commutes with all operators on $S_2$ and is a multiple $c$ of the
-    identity, while $F^\dagger$ is its own expectation. Hence
-    $\lVert E-c\rVert\le4\pi\varepsilon$, and $c$ is within $4\pi\varepsilon$ of a number
+    $U^\dagger e^{2\pi iQ}U=1$, so $\lVert E-F^\dagger\rVert\le2\pi\varepsilon$. Since
+    $E\in\mathcal A(S_1')$ and $F^\dagger\in\mathcal A(S_2')$, there is $c\in\C$ with
+    $\lVert E-c\rVert\le4\pi\varepsilon$, by Lemma~\ref{lem:sites_local_expectation_approx}, and $c$ is within $4\pi\varepsilon$ of a number
     $e^{2\pi i\nu}$ of modulus one.
 \end{proof}
 
@@ -418,7 +421,7 @@ and its ground space is spanned by a unit vector $\Omega$.
     \label{thm:exponential_clustering}
     \lean{ManyBody.exists_norm_ground_correlation_le}
     \leanok
-    \uses{def:hamiltonians_gap, def:gap_stability_uniformly_local}
+    \uses{def:hamiltonians_gap, def:gap_stability_uniformly_local, def:sites_observable_net}
     There are $C,c>0$, depending only on $\delta$, $R$, $v_R$ and $b_0$, such that
     \[
         \lvert\langle\Omega,AB\Omega\rangle-\langle\Omega,A\Omega\rangle\langle\Omega,B\Omega\rangle
@@ -426,7 +429,8 @@ and its ground space is spanned by a unit vector $\Omega$.
     \]
     for all $A$ and $B$ supported on regions $S$ and $S'$ at graph distance at least $r$. This is the
     clustering theorem of Hastings and Koma~\cite{HastingsKoma2006SpectralGap} for a unique ground state and
-    interactions of bounded range.
+    interactions of bounded range. It holds for every observable net of $*$-subalgebras of a matrix
+    algebra, with $A$ an observable of $S$ and $B$ a field operator of $S'$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:dynamics_lieb_robinson_hastings_koma, lem:hk_gaussian_ordinary_centered_correlation}
@@ -441,8 +445,9 @@ and its ground space is spanned by a unit vector $\Omega$.
     \label{def:charge_current}
     \lean{ManyBody.chargeCurrent, ManyBody.localFluctuation}
     \leanok
-    \uses{def:onsite_charge, def:spectral_flow_generator, def:sites_region_expectation}
-    Let $Q_\Gamma$ be the charge of a region $\Gamma$. The current of the term $\Phi_i$ is
+    \uses{def:onsite_charge, def:spectral_flow_generator, def:sites_local_expectation}
+    Let the terms $\Phi_i$ be observables of the regions $T_i$ in an observable net $\mathcal A$ with
+    localizing expectations $\mathbb E$, and let $Q_\Gamma$ be the charge of a region $\Gamma$. The current of the term $\Phi_i$ is
     $J_i=-i[\Phi_i,Q_\Gamma]$. For a set $I$ of terms and a radius $l$ the local fluctuation operator
     is
     \[
@@ -450,7 +455,9 @@ and its ground space is spanned by a unit vector $\Omega$.
     \]
     where $D(H,\cdot)$ is the generator of the spectral flow for the gap $\delta$, with the integer
     parameter of Chapter~\ref{chap:spectral_flow} equal to $1$, $T_i^{(l)}$ is the
-    neighbourhood of radius $l$ of $T_i$ and $\mathbb E$ is the region expectation.
+    neighbourhood of radius $l$ of $T_i$. For a spin system $\mathbb E$ is the region expectation; for
+    lattice fermions $\mathcal A(D)$ is the even algebra of $D$ and $\mathbb E$ is the expectation of
+    Definition~\ref{def:sites_fermion_expectation}.
 \end{definition}
 
 \begin{lemma}[Properties of the currents]
@@ -462,15 +469,19 @@ and its ground space is spanned by a unit vector $\Omega$.
         ManyBody.IsUniformlyLocal.sum_norm_term_le}
     \leanok
     \uses{def:charge_current, def:gap_stability_uniformly_local}
-    The current $J_i$ is Hermitian and supported on $T_i$, and $\sum_iJ_i=-i[H,Q_\Gamma]$. If the
-    on-site charges have norm at most $m$, then $\lVert J_i\rVert\le2v_Rm\lVert\Phi_i\rVert$. If
+    The current $J_i$ is Hermitian and $\sum_iJ_i=-i[H,Q_\Gamma]$. The operator $K_I$ is Hermitian, and
+    if $Q_\Gamma$ is an observable, $K_I$ is an observable of the neighbourhood of radius $l$ of every
+    region containing all $T_i$ with $i\in I$. For the on-site charges of a spin system $J_i$ is
+    supported on $T_i$. If these have norm at most $m$, then $\lVert J_i\rVert\le2v_Rm\lVert\Phi_i\rVert$. If
     $\Phi_i$ commutes with the total charge and $T_i$ is contained in $\Gamma$ or disjoint from it,
-    then $J_i=0$. The operator $K_I$ is Hermitian, and it is supported on the neighbourhood of radius
-    $l$ of every region containing all $T_i$ with $i\in I$. Moreover
+    then $J_i=0$. Moreover
     $\sum_i\lVert\Phi_i\rVert\le b_0\lvert V\rvert$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:region_charge}
+    \uses{lem:region_charge, lem:sites_local_expectation}
+    The generator of the spectral flow stays in a $*$-algebra containing $H$ and its argument, so
+    $D(H,J_i)$ is an observable when $Q_\Gamma$ is, and $\mathbb E$ maps it to an observable of
+    $T_i^{(l)}$.
     The charge of $\Gamma\setminus T_i$ commutes with $\Phi_i$, so $J_i=-i[\Phi_i,Q_{\Gamma\cap T_i}]$.
     If $T_i\subseteq\Gamma$ this equals $-i[\Phi_i,Q_V]=0$.
 \end{proof}
@@ -484,12 +495,12 @@ and its ground space is spanned by a unit vector $\Omega$.
         ManyBody.IsUniformlyLocal.card_graphNeighborhood_le, ManyBody.norm_onSiteCharge_le}
     \leanok
     \uses{def:charge_current, def:charge_range, def:gap_stability_uniformly_local}
-    Let the local charges of a spin system have range $R_q$ and norms at most $m$, and let $Q_\Gamma$
-    be the charge of $\Gamma$. Then
+    Let the local charges of a net of local algebras have range $R_q$ and norms at most $m$, and let
+    $Q_\Gamma$ be the charge of $\Gamma$. Then
     \[
         J_i=-i\sum_{Z\subseteq\Gamma,\ Z\cap T_i\ne\emptyset}[\Phi_i,q_Z]
     \]
-    is supported on $N_{R_q}(T_i)$, and $\lVert J_i\rVert\le2^{N+1}m\lVert\Phi_i\rVert$ with $N$ the
+    is an observable of $N_{R_q}(T_i)$, and $\lVert J_i\rVert\le2^{N+1}m\lVert\Phi_i\rVert$ with $N$ the
     number of sites of $N_{R_q}(T_i)$. If $T_i\cap\Gamma=\emptyset$, then $J_i=0$; if $\Phi_i$
     commutes with the total charge and $N_{R_q}(T_i)\subseteq\Gamma$, then $J_i=0$. In a graph whose
     spheres of radius $d$ have at most $\mathcal K(d+1)^k$ sites, the neighbourhood of radius $r$ of
@@ -507,10 +518,11 @@ and its ground space is spanned by a unit vector $\Omega$.
     \label{lem:quasilocal_generator_neighbourhood}
     \lean{ManyBody.exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le_of_subset}
     \leanok
-    \uses{thm:quasilocal_generator, def:gap_stability_uniformly_local}
+    \uses{thm:quasilocal_generator, def:gap_stability_uniformly_local, def:sites_local_expectation}
+    Let $H$ be the Hamiltonian of an interaction on an observable net with localizing expectations.
     There are $C,c>0$, depending on $\delta$, $R_q$ and the constants of the interaction only, such
-    that for every $S$ with $\lvert S\rvert\le v_R$, every $A$ supported on $N_{R_q}(S)$ and every
-    $l$,
+    that for every $S$ with $\lvert S\rvert\le v_R$, every observable $A$ of $N_{R_q}(S)$ and
+    every $l$,
     \[
         \lVert D(H,A)-\mathbb E_{N_l(S)}(D(H,A))\rVert\le\lVert A\rVert\,Ce^{-c\sqrt l} .
     \]
@@ -543,7 +555,9 @@ and its ground space is spanned by a unit vector $\Omega$.
         ManyBody.exists_norm_spectralFlowGenerator_sub_localFluctuation_le}
     \leanok
     \uses{def:charge_current, def:charge_range, def:gap_stability_uniformly_local}
-    Let the local charges have range $R_q$ and norms at most $m$. There are $C,c>0$, depending only
+    Consider an observable net with localizing expectations, for instance a spin system or the even
+    algebras of lattice fermions. Let the local charges have range $R_q$ and norms at most $m$. There
+    are $C,c>0$, depending only
     on $\delta$, $R_q$, $m$ and the constants of the interaction, with the following property. Assume
     that every $\Phi_i$ commutes with the total charge, and let $I_1$ and $I_2$ be disjoint sets of
     terms such that $N_{R_q}(T_i)\subseteq\Gamma$ or $T_i\cap\Gamma=\emptyset$ for all
@@ -558,7 +572,7 @@ and its ground space is spanned by a unit vector $\Omega$.
     \uses{lem:charge_current, lem:charge_current_range, lem:quasilocal_generator_neighbourhood}
     Only the terms in $I_1\cup I_2$ have a nonzero current, so
     $D(H,-i[H,Q_\Gamma])=\sum_{i\in I_1\cup I_2}D(H,J_i)$. By the locality of the generator each
-    summand differs from its region expectation by at most a constant times
+    summand differs from its expectation by at most a constant times
     $\lVert J_i\rVert e^{-c\sqrt l}$, by Lemma~\ref{lem:quasilocal_generator_neighbourhood}.
 \end{proof}
 
@@ -569,7 +583,9 @@ and its ground space is spanned by a unit vector $\Omega$.
     \leanok
     \uses{def:charge_current, def:charge_range, def:vector_variance,
         def:gap_stability_uniformly_local}
-    Let the local charges have range $R_q$ and norms at most $m$. There are $C,c>0$, depending only
+    Consider an observable net with localizing expectations, for instance a spin system or the even
+    algebras of lattice fermions, and let $\Omega$ be the unique ground state of $H$, with a gap at
+    least $\delta$. Let the local charges have range $R_q$ and norms at most $m$. There are $C,c>0$, depending only
     on $\delta$, $R_q$, $m$ and the constants of the interaction, with the following property. Assume
     that every $\Phi_i$ commutes with the total charge, and let $I_1$ and $I_2$ be disjoint sets of
     terms such that $N_{R_q}(T_i)\subseteq\Gamma$ or $T_i\cap\Gamma=\emptyset$ for all
@@ -1053,14 +1069,32 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
     controls the factor $e^{itG}$.
 \end{proof}
 
+\begin{lemma}[Expectations preserve the conserved charge]
+    \label{lem:expectation_charge}
+    \lean{ManyBody.commute_expectation_regionCharge, ManyBody.commute_regionShell_regionCharge}
+    \leanok
+    \uses{def:onsite_charge, def:sites_local_expectation, def:region_shell}
+    Consider a net with localizing expectations and on-site charges. If an observable commutes with
+    the total charge, then so do its expectations $E_D$ and its shells.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:sites_local_expectation_module}
+    Let $Q=Q_D+Q_{V\setminus D}$ be the total charge. Applying $E_D$ to $AQ=QA$ gives
+    $E_D(A)Q_D+E_D(AQ_{V\setminus D})=Q_DE_D(A)+E_D(Q_{V\setminus D}A)$ by
+    Lemma~\ref{lem:sites_local_expectation_module}, and the two terms with $Q_{V\setminus D}$ are
+    equal. So $E_D(A)$ commutes with $Q_D$, and it commutes with $Q_{V\setminus D}$ by locality.
+\end{proof}
+
 \begin{theorem}[The generator of flux threading]
     \label{thm:flux_generator}
-    \lean{ManyBody.exists_interaction_regionCharge_sub_localFluctuation}
+    \lean{ManyBody.exists_localInteraction_regionCharge_sub_localFluctuation,
+        ManyBody.exists_interaction_regionCharge_sub_localFluctuation}
     \leanok
-    \uses{def:charge_current, def:gap_stability_uniformly_local, def:decay_bound}
+    \uses{def:charge_current, def:sites_local_expectation, def:gap_stability_uniformly_local, def:decay_bound}
     Fix a gap parameter $\delta$, the constants of a uniformly local interaction and the bound $m$ on
-    the on-site charges. There are $C,c>0$ such that, for every such interaction with Hermitian terms
-    commuting with the total charge, all regions $\Gamma$ and $\Gamma_0$, every set $I$ of terms and
+    the on-site charges. There are $C,c>0$ such that, for every such interaction on an observable net
+    with localizing expectations, for instance a spin system or the even algebras of lattice
+    fermions, with Hermitian terms commuting with the total charge, all regions $\Gamma$ and $\Gamma_0$, every set $I$ of terms and
     every radius $l$, the operator $Q_{\Gamma_0}-K_I$ is a sum of Hermitian operators
     $\Psi_k$ with nonempty supports $S_k$ that commute with the total charge and satisfy
     \[
@@ -1068,16 +1102,16 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
             C\frac{e^{-c\sqrt{d(x,y)}}}{(1+d(x,y))^{k_g+2}} ,
     \]
     where $k_g$ is the growth exponent of the graph. Here $K_I$ is the local fluctuation operator of
-    $\Gamma$. Every $\Psi_k$ is supported on each region that contains $\Gamma_0$ and the
+    $\Gamma$. Every $\Psi_k$ is an observable of each region that contains $\Gamma_0$ and the
     neighbourhoods of radius $l$ of the supports $T_i$ with $i\in I$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:quasilocal_generator, lem:charge_current, lem:region_shell}
-    The $\Psi_k$ are the on-site charges of $\Gamma_0$ and the differences of the region expectations
+    \uses{thm:quasilocal_generator, lem:charge_current_range, lem:region_shell,
+        lem:expectation_charge}
+    The $\Psi_k$ are the on-site charges of $\Gamma_0$ and the differences of the expectations
     of $-D(H,J_i)$ onto the neighbourhoods of $T_i$ of consecutive radii up to $l$. The norms of the
-    differences decay by the locality of the generator. The region expectation of an operator that
-    commutes with the total charge commutes with it as well, because the partial trace is cyclic for
-    operators on the complement.
+    differences decay by the locality of the generator. They commute with the total charge by
+    Lemma~\ref{lem:expectation_charge}.
 \end{proof}
 
 \begin{theorem}[Fractional quantization of the Hall conductance]
@@ -1161,7 +1195,7 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
     \label{thm:patch_clustering}
     \lean{ManyBody.exists_norm_patch_correlation_le, ManyBody.IsLowEnergyPatch.norm_connected_le}
     \leanok
-    \uses{def:low_energy_patch, def:gap_stability_uniformly_local}
+    \uses{def:low_energy_patch, def:gap_stability_uniformly_local, def:sites_observable_net}
     Let $\gamma>2w$. There are $C,c>0$, depending only on $\gamma$, $w$, $R$, $v_R$ and $b_0$, such that
     \[
         \lVert PA(1-P)BP\rVert\le
@@ -1170,8 +1204,9 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
     for every low-energy patch $P$ of width $w$ below the gap $\gamma$ of the Hamiltonian of a uniformly
     local interaction with Hermitian terms, and all $A$ and $B$ supported on regions $S$ and $S'$ at
     graph distance at least $r\ge1$. This is the clustering property
-    of~\cite{BachmannBolsDeRoeckFraas2020RationalIndices} for spin systems and strictly supported
-    observables.
+    of~\cite{BachmannBolsDeRoeckFraas2020RationalIndices} for strictly supported observables. It holds
+    for every observable net of $*$-subalgebras of a matrix algebra, with $A$ an observable of $S$ and
+    $B$ a field operator of $S'$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:dynamics_lieb_robinson_hastings_koma, lem:hk_gaussian_ordinary_centered_correlation}

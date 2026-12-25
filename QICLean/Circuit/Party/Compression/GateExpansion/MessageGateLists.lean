@@ -102,14 +102,6 @@ def IsMessageResourceBounded (r m K : ℕ) (D C : ℝ) :
   | _, _, PartyCircuit.comp c c', lists =>
     IsMessageResourceBounded r m K D C c lists.1 ∧ IsMessageResourceBounded r m K D C c' lists.2
 
-section Rules
-
-variable {X Y Z : P → Type} [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-
-variable [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-
-end Rules
-
 /-- A larger gate error budget keeps the same expansions and gate maps. Source: Theorem 5.2,
 `04-compression.tex`, lines 590–598. -/
 theorem IsMessageGateApproximation.mono {δ ε : ℝ} : {X Y : P → Type} →

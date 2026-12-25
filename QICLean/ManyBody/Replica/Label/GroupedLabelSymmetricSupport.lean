@@ -33,8 +33,7 @@ September 24, 2026, `07-comparators.tex`, lines 454--480,
 
 It also contains the following results.
 
-* `TensorPower.subsystemLabelCommutation_decidableEqConfig`,
-  `TensorPower.commute_subgroup_labelObservables_of_subset_or_disjoint`: central observables of
+* `TensorPower.commute_subgroup_labelObservables_of_subset_or_disjoint`: central observables of
   nested subsystems after restricting the copy action.
 * `TensorPower.spectralProjectionGE_labelDeficit_mul_symProj_of_partition`: nonnegative label
   support for a partition of arbitrary finite factors.

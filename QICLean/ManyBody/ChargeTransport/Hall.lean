@@ -563,7 +563,8 @@ theorem exists_hasRapidDecay_mul_hallConductance (d : ℕ) {w δ : ℝ} (hδ : 0
   have hJeq : J = -Complex.I • (GW * regionCharge q (halfTorus j₁) -
       regionCharge q (halfTorus j₁) * GW) := sum_chargeCurrent_restrict Ψ q _ _
   have hGW₂ : GW ∈ supportedOperators X (torusStrip j₂ 0 (L / 8)) := sum_mem fun k _ ↦
-    Interaction.forall_restrict_term (P := fun A ↦ A ∈ supportedOperators X _) (zero_mem _) (hΨS k)
+    LocalInteraction.forall_restrict_term (P := fun A ↦ A ∈ supportedOperators X _) (zero_mem _)
+      (hΨS k)
   have hJmem : J ∈ supportedOperators X (torusStrip j₂ 0 (L / 8)) := by
     rw [hJeq]
     exact SMulMemClass.smul_mem _ (commutator_regionCharge_mem hq hGW₂ _)

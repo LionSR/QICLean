@@ -32,11 +32,6 @@ namespace Matrix
 
 variable {m n : Type*} [Fintype m] [Fintype n] {R : Matrix n n ℂ}
 
-/-- The weighted form is nonnegative on the diagonal. -/
-theorem PosSemidef.re_trace_mul_conjTranspose_mul_self_nonneg (hR : R.PosSemidef)
-    (P : Matrix m n ℂ) : 0 ≤ (R * (Pᴴ * P)).trace.re :=
-  (Complex.nonneg_iff.mp (hR.trace_mul_nonneg (posSemidef_conjTranspose_mul_self P))).1
-
 /-- **The Cauchy–Schwarz inequality** for the form `(P, Q) ↦ tr (R (Pᴴ Q))` on rectangular
 matrices, with `R` positive semidefinite. -/
 theorem PosSemidef.norm_trace_mul_conjTranspose_mul_le (hR : R.PosSemidef) (P Q : Matrix m n ℂ) :

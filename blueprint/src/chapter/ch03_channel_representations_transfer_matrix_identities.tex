@@ -2,6 +2,7 @@
 
 \begin{tntensors}
     \tndeclare{S,T}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{U}{matrix, violet}
 \end{tntensors}
 
 As a matrix, $\widehat T$ is the tensor with the entries of $T$ on matrix units,
@@ -60,4 +61,54 @@ read from the pair of lines on the right to the pair on the left.
     Functoriality proves the power identity by induction.  For the trace
     identity, expand the operator trace in the matrix-unit basis.  The two
     diagonal sums differ only by exchanging the row and column indices.
+\end{proof}
+
+\begin{theorem}[Properties of a map read from its transfer matrix]
+    \label{thm:transfer_matrix_map_properties}
+    \lean{transferMatrix_tp_iff,transferMatrix_unital_iff,
+        transferMatrix_hermiticityPreserving_iff}
+    \leanok
+    Let $T:M_D(\mathbb C)\to M_D(\mathbb C)$ be linear, with transfer matrix
+    $\widehat T_{(j,i),(l,k)}=T(E_{kl})_{ij}$ in the matrix-unit basis
+    of~\cite[Section~2.3]{Wolf2012Quantum}.
+    \begin{enumerate}
+        \item $T$ preserves the trace if and only if
+              $\sum_i\widehat T_{(i,i),(l,k)}=\delta_{kl}$ for all $k,l$.
+        \item $T(\Id)=\Id$ if and only if
+              $\sum_k\widehat T_{(j,i),(k,k)}=\delta_{ij}$ for all $i,j$.
+        \item $T(X)^\dagger=T(X^\dagger)$ for every $X$ if and only if
+              $\widehat T_{(j,i),(k,l)}=\overline{\widehat T_{(i,j),(l,k)}}$ for all
+              $i,j,k,l$.
+    \end{enumerate}
+    The first two conditions are
+    \begin{tnmath}
+        \[ \tn{ ( & T \\ & } = \tn{ ( \\ }\,, \qquad\qquad \tn{ T & ) \\ & } = \tn{ ) \\ }\,. \]
+    \end{tnmath}
+\end{theorem}
+
+\begin{proof}\leanok
+    Each property is linear or antilinear in $X$, so it holds for every $X$ if and
+    only if it holds on the matrix units. The three displayed conditions are
+    $\tr T(E_{kl})=\tr E_{kl}$, the $(i,j)$ entry of
+    $\sum_kT(E_{kk})=\Id$, and the $(i,j)$ entry of $T(E_{kl})^\dagger=T(E_{lk})$.
+\end{proof}
+
+\begin{theorem}[Unitary conjugation of a transfer matrix]
+    \label{thm:transfer_matrix_unitary_conjugation}
+    \lean{transferMatrix_unitaryConj_sandwich}
+    \leanok
+    \uses{thm:transfer_matrix_functoriality}
+    For $U_1,U_2\in M_D(\mathbb C)$ and
+    $S(X)=U_1\,T(U_2XU_2^\dagger)\,U_1^\dagger$,
+    \begin{tnmath}
+        \[ \widehat S = \tn{ U_1 & T & U_2 \\ \bar U_1 & & \bar U_2 } = (\overline{U_1}\otimes U_1)\,\widehat T\,(\overline{U_2}\otimes U_2)\,. \]
+    \end{tnmath}
+    For qubits, in the Pauli basis in place of the matrix units, this is the action of
+    rotations on the transfer matrix in~\cite[Section~2.4]{Wolf2012Quantum}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:transfer_matrix_functoriality}
+    The transfer matrix of $X\mapsto UXU^\dagger$ is $\overline U\otimes U$. Apply
+    Theorem~\ref{thm:transfer_matrix_functoriality} twice.
 \end{proof}

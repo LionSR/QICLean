@@ -26,7 +26,7 @@ analyticity in `z`, and the sandwich bound
 
 ## Main results
 
-* `Matrix.differentiable_supportCPow`.
+* `Matrix.differentiable_supportCPow_apply`.
 * `Matrix.supportCPow_eq_cfcC`: the power as a complex function of the matrix.
 * `Matrix.re_trace_supportCPow_sandwich_le`.
 

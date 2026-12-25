@@ -92,7 +92,8 @@ the maps are indecomposable, and even atomic.
 
 \begin{theorem}[Nowosad Theorem~1.8 in finite coordinates]
     \label{thm:nowosad_finite_theorem_one_eight}
-    \lean{Nowosad.finiteCoordinate_theorem_one_eight,
+    \lean{Nowosad.eq_zero_on_laurentSubalgebra_of_two_localMinOn,
+        Nowosad.finiteCoordinate_theorem_one_eight,
         Nowosad.lambdaT_eq_on_laurentSubalgebra_of_two_localMinOn,
         Nowosad.lambdaT_neg,
         Nowosad.isLocalMinOn_lambdaT_neg_of_isLocalMaxOn,
@@ -107,7 +108,8 @@ the maps are indecomposable, and even atomic.
     \begin{align}
         T(uq)=\delta\,uq\qquad(q\in P(w)),
     \end{align}
-    and $\lambda_T$ is constant on $uP(w)\cap A_{++}$.
+    and $\lambda_T$ is constant on $uP(w)\cap A_{++}$. In particular, if
+    $u=\mathbf 1$ and $T(\mathbf 1)=0$, then $T$ vanishes on $P(v)$.
     The same conclusion for two local maxima of $\lambda_T$ is obtained by
     applying the local-minimum statement to $-T$.
 \end{theorem}
@@ -154,6 +156,35 @@ the maps are indecomposable, and even atomic.
 The Euclidean Hessian of $f_S$ at $\mathbf 1$ is
 $D^2f_S(\mathbf 1)[h,h]=-s^{-3}\langle h,Hh\rangle$, so $H$ is Yamagami's negative Hessian up to the
 positive factor $s^{-3}$.
+
+\begin{theorem}[Two local maxima in Yamagami's variables]
+    \label{thm:yamagami_two_local_maxima}
+    \lean{Yamagami.normalized_localMaxima,
+        Yamagami.lambdaT_coordinateRpow_eq_of_two_localMaxima,
+        Yamagami.composed_lambdaT_pulledBackCurve_eq_of_two_localMaxima,
+        Yamagami.pulledBackTangent_eq_coordinateLog_of_two_localMaxima}
+    \leanok
+    \uses{thm:nowosad_finite_theorem_one_eight,
+        def:yamagami_nowosad_change_of_variables}
+    Let $S$ be invertible with nonnegative entries and $S\mathbf 1=s\mathbf 1$, $s>0$,
+    and let $\mathbf 1$ and $a\in A_{++}$ be local maxima of $f_S$ on $A_{++}$. With
+    $b=(Sa)/s$ and $x(t)=sS^{-1}(b^t)$:
+    \begin{enumerate}
+        \item $\mathbf 1$ and $b$ are local maxima of $\lambda_{S^{-1}}$ on $A_{++}$;
+        \item $\lambda_{S^{-1}}(b^t)=\lambda_{S^{-1}}(\mathbf 1)$ and
+              $f_S(x(t))=f_S(\mathbf 1)$ for every $t\in\R$;
+        \item $sS^{-1}(\log b)=\log b$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:nowosad_finite_theorem_one_eight}
+    The map $x\mapsto Sx$ is an open map of $A_{++}$ into itself, and $\lambda_{S^{-1}}$
+    is invariant under positive rescaling; this gives the first statement. Both $b^t$ and
+    $\log b$ lie in $P(b)$, so the second and third are the constancy and the
+    multiplication conclusions of Theorem~\ref{thm:nowosad_finite_theorem_one_eight}.
+\end{proof}
 
 \begin{theorem}[Uniqueness assertion in Yamagami's Lemma~3]
     \label{thm:yamagami_lemma_three_uniqueness}

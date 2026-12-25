@@ -60,7 +60,7 @@ import QICLean
 
 - **Operator inequalities:** the Kadison–Schwarz inequality (`kadison_schwarz`), multiplicative domains, conditional expectations, operator convexity, operator Jensen's inequality, matrix means, and Lieb concavity.
 - **Quantum Perron–Frobenius theory and asymptotics:** irreducibility, primitivity, strictly positive stationary states (`exists_posDef_traceAdjoint_stationaryState`), peripheral spectra, fixed-point algebras, and asymptotic channel decompositions.
-- **Quantum Wielandt theory:** span growth, rank-one extraction, and the general quantum Wielandt bound over finite Kraus families (`QICLean/Kraus/Wielandt/QuantumWielandt.lean`):
+- **Quantum Wielandt theory:** span growth and the general quantum Wielandt bound over finite Kraus families (`QICLean/Kraus/Wielandt/QuantumWielandt.lean`):
 
 ```lean
 theorem wielandtIndex_le_general [NeZero D]

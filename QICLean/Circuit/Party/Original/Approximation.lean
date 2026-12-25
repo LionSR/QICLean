@@ -80,13 +80,6 @@ def evalWithGateMaps [Fintype P] : {X Y : P → Type} → [∀ p, Fintype (X p)]
   | _, _, _, _, @PartyCircuit.comp _ _ _ _ _ _ _ c c', G =>
     evalWithGateMaps c' G.2 * evalWithGateMaps c G.1
 
-section EvalRules
-
-variable [Fintype P] {X Y Z : P → Type} [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)]
-  [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
-
-end EvalRules
-
 /-- The local hypotheses of an approximate expansion: the local operations and the gate maps are
 contractions, every gate is not private and has allowed monomials, and every expansion is within `δ`
 of its gate map. No comparison of whole circuits is assumed. Source: Theorem 5.2,

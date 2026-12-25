@@ -19,7 +19,10 @@ import QICLean.ManyBody.Hamiltonian.NegativeFrequency
 The correlation of two observables in the unique ground state of a Hamiltonian with a spectral gap
 decreases exponentially with the distance of their supports. The constants depend on the gap and on
 the local constants of the interaction only. For several low-energy states below a gap the same
-holds for the part of the correlation which passes through the energies above the gap.
+holds for the part of the correlation which passes through the energies above the gap. The
+interaction may be given on any observable net (`ManyBody.IsObservableNet`); the first observable
+belongs to the net and the second to its field operators. For spin systems both are the supported
+operators.
 
 ## Main results
 
@@ -115,22 +118,23 @@ private theorem clustering_error_le {δ a v c s n : ℝ} (hδ : 0 < δ) (ha : 0 
     _ = _ := by ring
 
 /-- **Exponential clustering.** For a gap `δ` and constants `R`, `v_R`, `b₀` there are `C, c > 0`
-such that for every finite spin system on a graph with a uniformly local interaction with these
+such that for every observable net on a finite graph with a uniformly local interaction with these
 constants whose Hamiltonian has a unique ground state `Ω` and a gap at least `δ` above it, and for
 observables `A` and `B` supported on `S` and `S'`,
 `|⟨Ω, A B Ω⟩ - ⟨Ω, A Ω⟩ ⟨Ω, B Ω⟩| ≤ C (|S| + 1) e^{-c r} ‖A‖ ‖B‖` when every site of `S` is at
 distance at least `r` from every site of `S'`. Hastings and Koma, arXiv:math-ph/0507008, Theorem
 2.8, for a unique ground state and interactions of finite range. -/
 theorem exists_norm_ground_correlation_le {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ) (b₀ : ℝ) :
-    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
-      [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {ι : Type*} [Fintype ι] {T : ι → Finset V}
-      {G : SimpleGraph V} {Φ : Interaction X T} {Kg : ℝ} {kg : ℕ},
+    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {V n : Type*} [Fintype V] [DecidableEq V] [Fintype n]
+      [DecidableEq n] {𝓡 𝓕 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)} [IsObservableNet 𝓡 𝓕]
+      {ι : Type*} [Fintype ι] {T : ι → Finset V}
+      {G : SimpleGraph V} {Φ : LocalInteraction 𝓡 T} {Kg : ℝ} {kg : ℕ},
       IsUniformlyLocal G Φ R vR b₀ Kg kg → (∀ i, (Φ.term i).IsHermitian) →
-      ∀ {E : ℝ} {Ω : EuclideanSpace ℂ (Config X)}, ‖Ω‖ = 1 → IsGapped Φ.hamiltonian E δ →
+      ∀ {E : ℝ} {Ω : EuclideanSpace ℂ n}, ‖Ω‖ = 1 → IsGapped Φ.hamiltonian E δ →
       groundSpace Φ.hamiltonian E = Submodule.span ℂ {Ω} →
       ∀ {S S' : Finset V} {r : ℕ}, (∀ x ∈ S, ∀ y ∈ S', (r : ℕ∞) ≤ G.edist x y) →
-      ∀ {A B : Matrix (Config X) (Config X) ℂ}, A ∈ supportedOperators X S →
-        B ∈ supportedOperators X S' →
+      ∀ {A B : Matrix n n ℂ}, A ∈ 𝓡 S →
+        B ∈ 𝓕 S' →
         ‖⟪Ω, toEuclideanCLM (𝕜 := ℂ) (A * B) Ω⟫_ℂ - ⟪Ω, toEuclideanCLM (𝕜 := ℂ) A Ω⟫_ℂ *
           ⟪Ω, toEuclideanCLM (𝕜 := ℂ) B Ω⟫_ℂ‖ ≤
           C * (S.card + 1) * Real.exp (-(c * r)) * (‖A‖ * ‖B‖) := by
@@ -147,8 +151,8 @@ theorem exists_norm_ground_correlation_le {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ)
   set C₀ : ℝ := 2 + (1 + 1 / (c * δ ^ 2)) * (2 * v + 2 / a) with hC₀
   have hC₀2 : 2 ≤ C₀ := le_add_of_nonneg_right (by positivity)
   refine ⟨2 * C₀, c, by positivity, hc0, ?_⟩
-  intro V _ _ X _ _ ι _ T G Φ Kg kg hΦ hHerm E Ω hΩ hgap hline S S' r hr A B hA hB
-  have hinner (M : Matrix (Config X) (Config X) ℂ) :
+  intro V n _ _ _ _ 𝓡 𝓕 _ ι _ T G Φ Kg kg hΦ hHerm E Ω hΩ hgap hline S S' r hr A B hA hB
+  have hinner (M : Matrix n n ℂ) :
       ‖⟪Ω, toEuclideanCLM (𝕜 := ℂ) M Ω⟫_ℂ‖ ≤ ‖M‖ := by
     simpa [hΩ] using norm_inner_toEuclideanCLM_le M Ω Ω
   rcases Nat.eq_zero_or_pos r with rfl | hr0
@@ -165,9 +169,9 @@ theorem exists_norm_ground_correlation_le {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ)
   have hn : (1 : ℝ) ≤ r := by exact_mod_cast hr0
   have hΩ0 : Ω ≠ 0 := norm_ne_zero_iff.mp (by rw [hΩ]; exact one_ne_zero)
   set A₀ := centeredObservable Ω A with hA₀
-  have hA₀S : A₀ ∈ supportedOperators X S :=
-    centeredObservable_mem (S := Subalgebra.toSubmodule (supportedOperators X S).toSubalgebra) Ω
-      (one_mem (supportedOperators X S)) hA
+  have hA₀S : A₀ ∈ 𝓡 S :=
+    centeredObservable_mem (S := Subalgebra.toSubmodule (𝓡 S).toSubalgebra) Ω
+      (one_mem (𝓡 S)) hA
   have hdisj : Disjoint S S' := Finset.disjoint_left.mpr fun x hx hx' ↦ by
     have := hr x hx x hx'
     rw [SimpleGraph.edist_self] at this
@@ -191,7 +195,8 @@ theorem exists_norm_ground_correlation_le {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ)
       hΦ.edist_le 1 zero_le_one s₀ hbudget S hA₀S S' hB hdisj r hr t
   have hmain := norm_centered_ground_correlation_le_gaussian (q := r) (T := a * r)
     (by linarith) hδ (by positivity) (by positivity) hv0
-    (Φ.isHermitian_hamiltonian hHerm) hgap hline A₀ B (inner_centeredObservable_eq_zero hΩ0 A) hLR
+    (LocalInteraction.isHermitian_hamiltonian hHerm) hgap hline A₀ B
+    (inner_centeredObservable_eq_zero hΩ0 A) hLR
   have hh : (((r : ℝ) / δ ^ 2).toNNReal : ℝ) = r / δ ^ 2 := Real.coe_toNNReal _ (by positivity)
   have hk := kernel_inv_zero_le ((r : ℝ) / δ ^ 2).toNNReal
   rw [hh] at hk
@@ -209,7 +214,7 @@ theorem exists_norm_ground_correlation_le {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ)
     _ = _ := by ring
 
 /-- **Clustering in a low-energy patch.** For a gap `γ`, a width `w` with `γ > 2 w` and constants
-`R`, `v_R`, `b₀` there are `C, c > 0` such that for every finite spin system on a graph with a
+`R`, `v_R`, `b₀` there are `C, c > 0` such that for every observable net on a finite graph with a
 uniformly local interaction with these constants and every low-energy patch `P` of width `w` below
 a gap `γ` of its Hamiltonian, `‖P A (1 - P) B P‖ ≤ (tr P)² C (|S| + 1) e^{-c r} ‖A‖ ‖B‖` for
 observables `A` and `B` supported on `S` and `S'`, when every site of `S` is at distance at least
@@ -217,14 +222,15 @@ observables `A` and `B` supported on `S` and `S'`, when every site of `S` is at 
 `prop:clustering`, for spin systems and strictly supported observables; there the bound is stated
 for `|⟨Ω, A B Ω⟩ - ⟨Ω, A P B Ω⟩|` with a unit vector `Ω` in the range of `P`. -/
 theorem exists_norm_patch_correlation_le {w γ : ℝ} (hγ : 2 * w < γ) (R vR : ℕ) (b₀ : ℝ) :
-    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
-      [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {ι : Type*} [Fintype ι] {T : ι → Finset V}
-      {G : SimpleGraph V} {Φ : Interaction X T} {Kg : ℝ} {kg : ℕ},
+    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {V n : Type*} [Fintype V] [DecidableEq V] [Fintype n]
+      [DecidableEq n] {𝓡 𝓕 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)} [IsObservableNet 𝓡 𝓕]
+      {ι : Type*} [Fintype ι] {T : ι → Finset V}
+      {G : SimpleGraph V} {Φ : LocalInteraction 𝓡 T} {Kg : ℝ} {kg : ℕ},
       IsUniformlyLocal G Φ R vR b₀ Kg kg → (∀ i, (Φ.term i).IsHermitian) →
-      ∀ {P : Matrix (Config X) (Config X) ℂ}, IsLowEnergyPatch Φ.hamiltonian P w γ →
+      ∀ {P : Matrix n n ℂ}, IsLowEnergyPatch Φ.hamiltonian P w γ →
       ∀ {S S' : Finset V} {r : ℕ}, 1 ≤ r → (∀ x ∈ S, ∀ y ∈ S', (r : ℕ∞) ≤ G.edist x y) →
-      ∀ {A B : Matrix (Config X) (Config X) ℂ}, A ∈ supportedOperators X S →
-        B ∈ supportedOperators X S' →
+      ∀ {A B : Matrix n n ℂ}, A ∈ 𝓡 S →
+        B ∈ 𝓕 S' →
         ‖P * A * (1 - P) * B * P‖ ≤
           P.trace.re ^ 2 * (C * (S.card + 1) * Real.exp (-(c * r)) * (‖A‖ * ‖B‖)) := by
   set η : ℝ := γ / 2 - w with hη
@@ -241,7 +247,7 @@ theorem exists_norm_patch_correlation_le {w γ : ℝ} (hγ : 2 * w < γ) (R vR :
   have hc0 : 0 < c := by positivity
   set C₀ : ℝ := 2 + (1 + 1 / (c * η ^ 2)) * (2 * v + 2 / a) with hC₀
   refine ⟨2 * C₀, c, by positivity, hc0, ?_⟩
-  intro V _ _ X _ _ ι _ T G Φ Kg kg hΦ hHerm P hP S S' r hr0 hr A B hA hB
+  intro V n _ _ _ _ 𝓡 𝓕 _ ι _ T G Φ Kg kg hΦ hHerm P hP S S' r hr0 hr A B hA hB
   have hn : (1 : ℝ) ≤ r := by exact_mod_cast hr0
   have hdisj : Disjoint S S' := Finset.disjoint_left.mpr fun x hx hx' ↦ by
     have := hr x hx x hx'
@@ -264,7 +270,8 @@ theorem exists_norm_patch_correlation_le {w γ : ℝ} (hγ : 2 * w < γ) (R vR :
       2 * S.card * ‖A‖ * ‖B‖ * Real.exp (-(1 * (r : ℕ))) * (Real.exp (v * |t|) - 1) :=
     norm_heisenberg_commutator_le_graphDistance_of_disjoint G Φ hHerm (fun _ ↦ R)
       hΦ.edist_le 1 zero_le_one s₀ hbudget S hA S' hB hdisj r hr t
-  have hmain := hP.norm_connected_le (Φ.isHermitian_hamiltonian hHerm) (q := r) (T := a * r)
+  have hmain := hP.norm_connected_le (LocalInteraction.isHermitian_hamiltonian hHerm) (q := r)
+    (T := a * r)
     (by linarith) hη0 le_rfl (by positivity) (by positivity) hv0 A B hLR
   have hh : (((r : ℝ) / η ^ 2).toNNReal : ℝ) = r / η ^ 2 := Real.coe_toNNReal _ (by positivity)
   have hk := kernel_inv_zero_le ((r : ℝ) / η ^ 2).toNNReal

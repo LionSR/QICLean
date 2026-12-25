@@ -121,13 +121,14 @@ theorem exists_norm_heisenbergAverage_sub_le_of_radius_le {β C₀ c₀ : ℝ} (
   set v : ℝ := 2 * b * C + 1 with hv
   have hv0 : 0 < v := by positivity
   obtain ⟨C₂, c₂, hC₂, hc₂, havg⟩ :=
-    exists_norm_heisenbergAverage_sub_regionExpectation_le.{uV, uX} hβ hβ1 hC₀ hc₀ hv0
+    exists_norm_heisenbergAverage_sub_le_of_contraction.{max uV uX} hβ hβ1 hC₀ hc₀ hv0
   refine ⟨(2 * N₀ / C + 1) * C₂, c₂, by positivity, hc₂, ?_⟩
   intro V _ _ X _ _ ι _ T G Φ hΦ hΦh N Ψ R hΨh hΨ k hk S A hA l
   have hΘh (k) : ((Φ.append Ψ).term k).IsHermitian := Interaction.forall_append_term hΦh hΨh k
   have hc0 : (0 : ℝ) ≤ 1 / ((R : ℝ) + 1) := by positivity
   set D := graphNeighborhood G S l
-  refine (havg (Interaction.isHermitian_hamiltonian hΘh) k hk A D (‖A‖ * S.card * (2 * N₀ / C))
+  refine (havg (Interaction.isHermitian_hamiltonian hΘh) k hk A
+    (regionExpectationLM D).isLinear norm_regionExpectation_le (‖A‖ * S.card * (2 * N₀ / C))
     (1 / ((R : ℝ) + 1) * l) (by positivity) (by positivity) fun t ↦ ?_).trans ?_
   · obtain ⟨hF1, hF2⟩ := hF G hΦ.card_sphere_le (1 / ((R : ℝ) + 1)) 1 hc0 one_pos le_rfl
     refine (norm_heisenbergEvolution_sub_regionExpectation_le G hF1 hC (Φ.append Ψ) hb0 hΘh
@@ -255,14 +256,14 @@ theorem exists_norm_heisenbergAverage_sub_le_of_tail {β C₀ c₀ : ℝ} (hβ :
   have hΘh (k) : (Θ.term k).IsHermitian := Interaction.forall_append_term hΦh hΨh k
   let Ψ' (R : ℕ) := Ψ.restrict fun k ↦ (k.2 : ℕ) ≤ R
   have hΨ'h (R : ℕ) (k) : ((Ψ' R).term k).IsHermitian :=
-    Interaction.isHermitian_restrict_term (hΨh k)
+    LocalInteraction.isHermitian_restrict_term (hΨh k)
   have hΨ' (R : ℕ) (k) : ‖(Ψ' R).term k‖ ≤ if (k.2 : ℕ) ≤ R then f k.2 else 0 := by
     by_cases hkR : (k.2 : ℕ) ≤ R
     · simpa [Ψ', hkR] using hΨ k
     · simp [Ψ', hkR]
   have hrest (R : ℕ) : (Θ.restrict fun k ↦ rad k ≤ R) = Φ.append (Ψ' R) :=
     LocalInteraction.ext (funext fun
-      | .inl k => Interaction.restrict_term_of_pos (Nat.zero_le R)
+      | .inl k => LocalInteraction.restrict_term_of_pos (Nat.zero_le R)
       | .inr k => by
         change (if (k.2 : ℕ) ≤ R then _ else _) = if (k.2 : ℕ) ≤ R then _ else _
         split_ifs <;> rfl)
@@ -280,7 +281,7 @@ theorem exists_norm_heisenbergAverage_sub_le_of_tail {β C₀ c₀ : ℝ} (hβ :
     simpa [rad, Θ, Interaction.append] using h
   set Θ' := Θ.restrict fun k ↦ rad k ≤ R with hΘ'
   have hΘ'h (k) : (Θ'.term k).IsHermitian :=
-    Interaction.forall_restrict_term isHermitian_zero (hΘh k)
+    LocalInteraction.forall_restrict_term isHermitian_zero (hΘh k)
   have hH := Interaction.isHermitian_hamiltonian hΘh
   have hH' := Interaction.isHermitian_hamiltonian hΘ'h
   -- the average for the remaining interaction

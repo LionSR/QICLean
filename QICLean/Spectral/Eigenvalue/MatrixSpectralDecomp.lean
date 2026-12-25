@@ -25,9 +25,7 @@ matrix to outer-product sums over its spectral data.
 ## Main results
 
 * `Matrix.PosSemidef.exists_compact_spectral_isometry` — an isometric
-  diagonal factorization indexed by the matrix rank;
-  `Matrix.PosSemidef.exists_eq_mul_conjTranspose_of_rank_eq` — a factorization \(E E^\dagger\)
-  with as many columns as the rank.
+  diagonal factorization indexed by the matrix rank.
 * `Matrix.trace_eq_sum_spectral_weights` — the trace of an isometric
   diagonal factorization.
 * `Matrix.PosSemidef.eq_sum_vecMulVec_nonzero_eigs` — a positive semidefinite
@@ -125,24 +123,6 @@ theorem PosSemidef.exists_compact_spectral_isometry {n : Type*} [Fintype n]
       by_contra h
       exact hj ⟨e.symm ⟨j, h⟩, by simp⟩
     rw [h, Complex.ofReal_zero, zero_mul]
-
-/-- A positive semidefinite matrix \(A\) of rank \(r\) is \(E E^\dagger\) for a matrix \(E\) with
-\(r\) columns. -/
-theorem PosSemidef.exists_eq_mul_conjTranspose_of_rank_eq {n : Type*} [Finite n]
-    {A : Matrix n n ℂ} (hA : A.PosSemidef) {r : ℕ} (hr : A.rank = r) :
-    ∃ E : Matrix n (Fin r) ℂ, A = E * Eᴴ := by
-  have := Fintype.ofFinite n
-  subst hr
-  obtain ⟨a, U, ha, _, h⟩ := hA.exists_compact_spectral_isometry
-  refine ⟨U * diagonal fun i ↦ ((Real.sqrt (a i) : ℝ) : ℂ), ?_⟩
-  have hsq : (diagonal fun i ↦ ((Real.sqrt (a i) : ℝ) : ℂ)) *
-      (diagonal fun i ↦ ((Real.sqrt (a i) : ℝ) : ℂ))ᴴ = diagonal fun i ↦ (a i : ℂ) := by
-    rw [diagonal_conjTranspose, diagonal_mul_diagonal]
-    congr 1
-    ext i
-    simp [← Complex.ofReal_mul, Real.mul_self_sqrt (ha i).le]
-  rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc _ _ Uᴴ, hsq, ← Matrix.mul_assoc]
-  exact h
 
 /-- The trace of an isometric diagonal factorization is the sum of its
 real spectral weights, including the rank-zero case. -/

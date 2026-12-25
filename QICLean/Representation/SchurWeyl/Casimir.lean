@@ -27,7 +27,7 @@ lines 250–263).
 
 * `IrrepLabel.transpositionSum k` — `T_k`.
 * `IrrepLabel.casimir l` — the scalar `κ_λ`.
-* `TensorPower.sum_gen_mul_gen` — the Casimir identity.
+* `TensorPower.sum_gen_mulVec_gen` — the Casimir identity.
 * `TensorPower.casimir_eq` — `κ_λ` in terms of the partition of `λ`.
 -/
 
