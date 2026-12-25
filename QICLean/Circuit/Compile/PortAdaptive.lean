@@ -672,40 +672,25 @@ theorem IsPortSequentialControl.isAdaptiveProtocol {D : Finset (Fin N × Fin (2 
     have hkraus (p : L.Index) :
         L.kraus KrausGate.ev p = reindex eqv eqv (placeSingleSite s₀ (M.op (eIdx p))) := by
       ext y x
-      rw [Layer.kraus_apply, Fintype.prod_unique, reindex_apply, submatrix_apply, placeSingleSite,
-        piKronecker_apply]
-      have hfree_iff (w : Fin N × Fin (2 * k + 1)) :
-          w ∉ L.cells.biUnion (Geometry.portRing N (2 * k + 1)).cell ↔ w.1 ≠ s₀ := by
-        rw [Finset.mem_biUnion, not_exists]
-        exact ⟨fun h hw ↦ h (Sum.inl s₀) ⟨Finset.mem_singleton_self _,
-            hcell ▸ (mem_blockPreimage_singleton _).mpr hw⟩, fun h b ⟨hb, hwb⟩ ↦
-          h ((mem_blockPreimage_singleton _).mp (hcell ▸ Finset.mem_singleton.mp hb ▸ hwb))⟩
-      have hfree : (∏ s : L.Free, (L.onsite s).op (p.2 s) (y s.val) (x s.val)) =
-          if ∀ w : Fin N × Fin (2 * k + 1), w.1 ≠ s₀ → y w = x w then 1 else 0 := by
-        simp_rw [show ∀ s : L.Free, (L.onsite s).op (p.2 s) (y s.val) (x s.val) =
-            if y s.val = x s.val then 1 else 0 from fun _ ↦ Matrix.one_apply]
-        by_cases hc : ∀ w : Fin N × Fin (2 * k + 1), w.1 ≠ s₀ → y w = x w
-        · rw [ite_eq_left hc]
-          exact Finset.prod_eq_one fun s _ ↦ ite_eq_left (hc s.val ((hfree_iff s.val).mp
-            s.property))
-        · rw [ite_eq_right hc]; push Not at hc; obtain ⟨w, hw, hne⟩ := hc
-          exact Finset.prod_eq_zero (Finset.mem_univ ⟨w, (hfree_iff w).mpr hw⟩) (ite_eq_right hne)
-      have hprod_rhs : (∏ s : Fin N, (if h : s = s₀ then h ▸ M.op (eIdx p) else 1)
-            (eqv.symm y s) (eqv.symm x s)) = M.op (eIdx p) (eqv.symm y s₀) (eqv.symm x s₀) *
-          (if ∀ w : Fin N × Fin (2 * k + 1), w.1 ≠ s₀ → y w = x w then 1 else 0) := by
-        by_cases hc : ∀ w : Fin N × Fin (2 * k + 1), w.1 ≠ s₀ → y w = x w
-        · rw [ite_eq_left hc, mul_one, Finset.prod_eq_single s₀]
-          · simp
-          · intro s _ hs; rw [dite_eq_right hs, Matrix.one_apply, ite_eq_left]
-            funext ⟨w, hw⟩; exact hc w (by rw [show w.1 = s by simpa using hw]; exact hs)
-          · exact fun h ↦ (h (Finset.mem_univ _)).elim
-        · rw [ite_eq_right hc, mul_zero]; push Not at hc; obtain ⟨w, hw, hne⟩ := hc
-          refine Finset.prod_eq_zero (Finset.mem_univ w.1) ?_
-          rw [dite_eq_right hw, Matrix.one_apply]
-          exact ite_eq_right fun heq ↦ hne (congrFun heq ⟨w, by simp⟩)
-      change (L.gate default).ev (p.1 default) (fun v ↦ y v.val) (fun v ↦ x v.val) *
-        (∏ s : L.Free, (L.onsite s).op (p.2 s) (y s.val) (x s.val)) = _
-      rw [hfree, hprod_rhs]; rfl
+      have hmem (w : Fin N × Fin (2 * k + 1)) :
+          w ∉ (Geometry.portRing N (2 * k + 1)).cell (Sum.inl s₀) ↔ w.1 ≠ s₀ := by
+        rw [hcell, mem_blockPreimage_singleton]
+      refine (congrFun₂ (Layer.kraus_single KrausGate.ev _ _ p) y x).trans ?_
+      rw [place_apply, reindex_apply, submatrix_apply, placeSingleSite, piKronecker_apply]
+      simp only [hmem]
+      split_ifs with hc
+      · rw [Finset.prod_eq_single s₀ _ fun h ↦ (h (Finset.mem_univ _)).elim]
+        · simp only [↓reduceDIte]
+          rfl
+        · intro s _ hs
+          rw [dite_eq_right hs, Matrix.one_apply, ite_eq_left]
+          funext ⟨w, hw⟩
+          exact hc w (by rw [show w.1 = s by simpa using hw]; exact hs)
+      · push Not at hc
+        obtain ⟨w, hw, hne⟩ := hc
+        refine (Finset.prod_eq_zero (Finset.mem_univ w.1) ?_).symm
+        rw [dite_eq_right hw, Matrix.one_apply]
+        exact ite_eq_right fun heq ↦ hne (congrFun heq ⟨w, by simp⟩)
     have hstep := IsAdaptiveProtocol.step L hLTP (Ψ := fun p ↦ Ψ (eIdx p)) (fun p ↦ ih (eIdx p))
     rw [hLdepth, zero_add] at hstep
     exact (show (∑ p : L.Index, Ψ (eIdx p) ∘ₗ singleKrausMap (L.kraus KrausGate.ev p)) =

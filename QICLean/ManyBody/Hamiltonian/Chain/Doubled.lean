@@ -337,15 +337,7 @@ theorem ChainInteraction.partialSwap_boundary_spec
       (∀ x ∈ Z, ∃ p ∈ boundaryEdges L D, Nat.dist x.val p ≤ R) ∧
       ‖K‖ ≤ 2 * J * (chainCrossConst R : ℝ) * ((boundaryEdges L D).card : ℝ) := by
   classical
-  let pr := Equiv.arrowProdEquivProdArrow (Fin L) (fun _ ↦ Fin q) fun _ ↦ Fin q
-  let e := pr.symm.trans (Equiv.arrowCongr (Equiv.refl (Fin L)) finProdFinEquiv)
-  let F := Matrix.reindex e e (Matrix.reindex pr pr (pairSwapOp D))
-  let C := crossingTerms (fun X : ChainSupport L R ↦ X.val) D
-  let Z := C.biUnion (fun X ↦ X.val)
-  let K := F * h.doubledFin.hamiltonian * Fᴴ - h.doubledFin.hamiltonian
-  change IsSupportedOn (X := fun _ ↦ Fin (q * q)) K Z ∧
-    (∀ x ∈ Z, ∃ p ∈ boundaryEdges L D, Nat.dist x.val p ≤ R) ∧
-      ‖K‖ ≤ 2 * J * (chainCrossConst R : ℝ) * ((boundaryEdges L D).card : ℝ)
+  intro pr e F C Z K
   have hzone : ∀ x ∈ Z, ∃ p ∈ boundaryEdges L D, Nat.dist x.val p ≤ R := by
     intro x hx
     obtain ⟨X, hXC, hxX⟩ := Finset.mem_biUnion.mp hx

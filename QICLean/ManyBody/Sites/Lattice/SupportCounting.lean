@@ -104,28 +104,6 @@ theorem card_supportFamily_le_pow (F : Finset (Finset V)) (B : Finset V) (a : V)
   simpa only [Finset.card_erase_of_mem ha] using
     card_supportFamily_le_pow_card_erase F B a hF
 
-/-- The sum of weights of supports containing a site is bounded by the number of possible
-supports times the bound on each term. This applies to operator norms without requiring the
-terms to be Hermitian. -/
-theorem sum_supportWeights_containing_le (F : Finset (Finset V)) (B : Finset V) (a : V)
-    (w : Finset V → ℝ) (J : ℝ) (hJ : 0 ≤ J) (ha : a ∈ B)
-    (hB : ∀ X ∈ F, a ∈ X → X ⊆ B) (hw : ∀ X ∈ F, w X ≤ J) :
-    (∑ X ∈ F.filter (fun X => a ∈ X), w X) ≤ (2 ^ (B.card - 1) : ℕ) * J := by
-  have hcard : (F.filter (fun X => a ∈ X)).card ≤ 2 ^ (B.card - 1) := by
-    apply card_supportFamily_le_pow _ B a ha
-    intro X hX
-    obtain ⟨hXF, haX⟩ := Finset.mem_filter.mp hX
-    exact ⟨haX, hB X hXF haX⟩
-  calc
-    (∑ X ∈ F.filter (fun X => a ∈ X), w X) ≤
-        ∑ X ∈ F.filter (fun X => a ∈ X), J := by
-      apply Finset.sum_le_sum
-      intro X hX
-      exact hw X (Finset.mem_filter.mp hX).1
-    _ = ((F.filter (fun X => a ∈ X)).card : ℝ) * J := by simp
-    _ ≤ (2 ^ (B.card - 1) : ℕ) * J :=
-      mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hcard) hJ
-
 /-- A nonnegative weight on each support is counted at least once by the sites it meets.
 Only the weights of the original supports occur; no multiplicity of interaction labels is
 allowed in the family. -/

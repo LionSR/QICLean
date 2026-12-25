@@ -252,15 +252,4 @@ theorem interactionChainPropagationSeries_summable_and_le
   refine ⟨hconv, ?_⟩
   exact (hconv.tsum_le_tsum hle hsum.summable).trans_eq hsum.tsum_eq
 
-/-- At infinite graph distance the complete chain series vanishes, even for signed weights. -/
-theorem interactionChainPropagationSeries_eq_zero_of_edist_eq_top
-    (F : Finset (Finset V)) (w : Finset V → ℝ) (G : SimpleGraph V) (R : ℕ)
-    (hrange : ∀ X ∈ F, ∀ a ∈ X, ∀ z ∈ X, ∃ p : G.Walk a z, p.length ≤ R)
-    (y : V) (X : Finset V) (hX : X ∈ F) (a : V) (ha : a ∈ X)
-    (hd : G.edist a y = ⊤) (t : ℝ) :
-    interactionChainPropagationSeries F w y X t = 0 := by
-  unfold interactionChainPropagationSeries
-  simp only [interactionChainTargetWeightSum_eq_zero_of_edist_eq_top
-    F w G R hrange y _ X hX a ha hd, mul_zero, tsum_zero]
-
 end ManyBody

@@ -376,15 +376,9 @@ theorem replicaMetric_conj_siteOp_mul {t : ℝ} (ht : 0 ≤ t) (m : ℕ) {P Y : 
   have hRP : markedRatio (fun v => Fin (n v)) t m P = WP * VP⁻¹ := rfl
   have hRY : markedRatio (fun v => Fin (n v)) t m Y = WY * VY⁻¹ := rfl
   have hRPi : (markedRatio (fun v => Fin (n v)) t m P)⁻¹ = VP * WP⁻¹ := by
-    refine Matrix.inv_eq_left_inv ?_
-    rw [hRP]
-    calc VP * WP⁻¹ * (WP * VP⁻¹) = VP * (WP⁻¹ * WP) * VP⁻¹ := by simp only [mul_assoc]
-      _ = 1 := by rw [hWP1, mul_one, hVP2]
+    rw [hRP, Matrix.mul_inv_rev, Matrix.inv_eq_left_inv hVP2]
   have hRYi : (markedRatio (fun v => Fin (n v)) t m Y)⁻¹ = VY * WY⁻¹ := by
-    refine Matrix.inv_eq_left_inv ?_
-    rw [hRY]
-    calc VY * WY⁻¹ * (WY * VY⁻¹) = VY * (WY⁻¹ * WY) * VY⁻¹ := by simp only [mul_assoc]
-      _ = 1 := by rw [hWY1, mul_one, hVY1]
+    rw [hRY, Matrix.mul_inv_rev, Matrix.inv_eq_left_inv hVY1]
   have eP : markedRatio (fun v => Fin (n v)) t m P * a' *
       (markedRatio (fun v => Fin (n v)) t m P)⁻¹ = WP * a' * WP⁻¹ := by
     rw [hRPi, hRP]
