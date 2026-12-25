@@ -31,15 +31,15 @@ open scoped Matrix.Norms.L2Operator
 
 namespace ManyBody
 
-variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
-  [∀ v, DecidableEq (X v)] {ι : Type*} [Fintype ι] {T : ι → Finset V}
+variable {V n B : Type*} [Fintype V] [DecidableEq V] [Fintype n] [DecidableEq n]
+  [SetLike B (Matrix n n ℂ)] {𝓡 : Finset V → B} {ι : Type*} [Fintype ι] {T : ι → Finset V}
 
 /-- **The constants of a family of finite systems.** The supports are nonempty, of graph diameter
 at most `R` and of at most `vR` sites; the norms of the terms at one site sum to at most `b₀`; the
 sphere of radius `d` has at most `Kg (d + 1) ^ kg` sites. Michalakis and Zwolak, arXiv:1109.1588,
 Section `sec:ham`, item 1, for the balls of a lattice. -/
-structure IsUniformlyLocal (G : SimpleGraph V) (Φ : Interaction X T) (R vR : ℕ) (b₀ Kg : ℝ)
-    (kg : ℕ) : Prop where
+structure IsUniformlyLocal (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T) (R vR : ℕ)
+    (b₀ Kg : ℝ) (kg : ℕ) : Prop where
   /-- The supports are nonempty. -/
   nonempty : ∀ i, (T i).Nonempty
   /-- The supports have graph diameter at most `R`. -/

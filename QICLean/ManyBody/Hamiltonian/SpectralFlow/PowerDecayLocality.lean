@@ -138,7 +138,7 @@ theorem exists_norm_heisenbergAverage_sub_le_of_tail {β C₀ c₀ : ℝ} (hβ :
   set v : ℝ := 2 * b * C + 1 with hv
   have hv0 : 0 < v := by positivity
   obtain ⟨C₂, c₂, hC₂, hc₂, havg⟩ :=
-    exists_norm_heisenbergAverage_sub_regionExpectation_le.{uV, uX} hβ hβ1 hC₀ hc₀ hv0
+    exists_norm_heisenbergAverage_sub_le_of_contraction.{max uV uX} hβ hβ1 hC₀ hc₀ hv0
   let k₀ : ℝ → ℝ := fun t ↦ C₀ * Real.exp (-(c₀ * |t| ^ β))
   have hk₀0 (t : ℝ) : 0 ≤ k₀ t := by positivity
   have hg : Integrable fun t ↦ k₀ t * (1 + |t|) ^ P := by
@@ -206,7 +206,8 @@ theorem exists_norm_heisenbergAverage_sub_le_of_tail {β C₀ c₀ : ℝ} (hβ :
   have hc0 : (0 : ℝ) ≤ 1 / ((R : ℝ) + 1) := by positivity
   have h1 : ‖B₂ - regionExpectation D B₂‖ ≤ (‖A‖ * S.card * (2 * N₀ / C) + ‖A‖) *
       (C₂ * Real.exp (-(c₂ * (1 / ((R : ℝ) + 1) * l) ^ β))) := by
-    refine havg hH' k hk A D _ _ (by positivity) (by positivity) fun t ↦ ?_
+    refine havg hH' k hk A (regionExpectationLM D).isLinear norm_regionExpectation_le _ _
+      (by positivity) (by positivity) fun t ↦ ?_
     obtain ⟨hF1, hF2⟩ := hF G hG (1 / ((R : ℝ) + 1)) 1 hc0 one_pos le_rfl
     refine (norm_heisenbergEvolution_sub_regionExpectation_le G hF1 hC Θ' hb0 hΘ'h (hdec R)
       subset_graphNeighborhood hA t).trans ?_

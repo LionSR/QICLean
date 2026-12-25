@@ -54,7 +54,7 @@ namespace ManyBody
 
 /-- The family `region` of local operators is a net: a larger region carries more operators, and
 operators localized in disjoint regions commute. -/
-structure IsLocalNet {V B 𝒜 : Type*} [SetLike B 𝒜] [Mul 𝒜] (region : Finset V → B) : Prop where
+class IsLocalNet {V B 𝒜 : Type*} [SetLike B 𝒜] [Mul 𝒜] (region : Finset V → B) : Prop where
   /-- An operator localized in a region is localized in every larger region. -/
   mono : ∀ ⦃D D' : Finset V⦄, D ⊆ D' → ∀ ⦃a : 𝒜⦄, a ∈ region D → a ∈ region D'
   /-- Operators localized in disjoint regions commute. -/
@@ -63,10 +63,27 @@ structure IsLocalNet {V B 𝒜 : Type*} [SetLike B 𝒜] [Mul 𝒜] (region : Fi
 
 /-- The supported operators of a system of finitely many sites with finite basis types form a net
 of local algebras. -/
-theorem isLocalNet_supportedOperators {V : Type*} [Fintype V] [DecidableEq V] (X : V → Type*)
+instance isLocalNet_supportedOperators {V : Type*} [Fintype V] [DecidableEq V] (X : V → Type*)
     [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] : IsLocalNet (supportedOperators X) where
   mono _ _ h _ ha := supportedOperators_mono h ha
   commute_of_disjoint _ _ h _ ha _ hb := commute_of_mem_supportedOperators_of_disjoint ha hb h
+
+/-- The net `region` is the observable net of the family `field` of local operators: operators of
+`region D` also commute with those of `field D'` when `D` and `D'` are disjoint. For a system of
+sites both are the supported operators; for lattice fermions `region` consists of the even operators
+and `field` of all operators, and two odd operators on disjoint regions do not commute. The net
+`region` determines `field`. -/
+class IsObservableNet {V B 𝒜 : Type*} [SetLike B 𝒜] [Mul 𝒜] (region : Finset V → B)
+    (field : outParam (Finset V → B)) : Prop extends IsLocalNet region where
+  /-- Observables commute with the operators of `field` localized in a disjoint region. -/
+  commute_field : ∀ ⦃D D' : Finset V⦄, Disjoint D D' →
+    ∀ ⦃a : 𝒜⦄, a ∈ region D → ∀ ⦃b : 𝒜⦄, b ∈ field D' → Commute a b
+
+/-- The supported operators of a system of sites are the observable net of themselves. -/
+instance isObservableNet_supportedOperators {V : Type*} [Fintype V] [DecidableEq V]
+    (X : V → Type*) [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] :
+    IsObservableNet (supportedOperators X) (supportedOperators X) where
+  commute_field _ _ h _ ha _ hb := commute_of_mem_supportedOperators_of_disjoint ha hb h
 
 /-- A system of sites in an ambient algebra `𝒜`: a subalgebra for every site, the subalgebras of
 different sites commuting. -/
