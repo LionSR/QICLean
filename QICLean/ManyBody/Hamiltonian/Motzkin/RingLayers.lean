@@ -51,7 +51,7 @@ def fibred (θ : P ≃ X × Y) (K : (W → Y) → Matrix (W → X) (W → X) ℂ
     K (fun u ↦ (θ (x u)).2) (fun u ↦ (θ (x u)).1) (fun u ↦ (θ (y u)).1) else 0
 
 variable {V : Type*} [Fintype V] [DecidableEq V] [Fintype P] [DecidableEq P] [Fintype X]
-  [DecidableEq X] [Fintype Y]
+  [DecidableEq X] [Finite Y]
 
 /-- **An operator that conserves labels, at fixed labels.** -/
 theorem placeAlong_fibred_mulVec (θ : P ≃ X × Y) (K : (W → Y) → Matrix (W → X) (W → X) ℂ)
@@ -59,6 +59,7 @@ theorem placeAlong_fibred_mulVec (θ : P ≃ X × Y) (K : (W → Y) → Matrix (
     (placeAlong (X := fun _ : V ↦ P) w (fibred θ K) *ᵥ Ψ) (fun v ↦ θ.symm (p v, e v)) =
       (placeAlong (X := fun _ : V ↦ X) w (K fun u ↦ e (w u)) *ᵥ
         fun p' ↦ Ψ fun v ↦ θ.symm (p' v, e v)) p := by
+  have := Fintype.ofFinite Y
   set ζ : (V → X) × (V → Y) ≃ (V → P) :=
     (Equiv.arrowProdEquivProdArrow V (fun _ ↦ X) (fun _ ↦ Y)).symm.trans
       (Equiv.arrowCongr (Equiv.refl V) θ.symm) with hζ
@@ -85,7 +86,7 @@ theorem placeAlong_fibred_mulVec (θ : P ≃ X × Y) (K : (W → Y) → Matrix (
   rw [← ζ.sum_comp, Fintype.sum_prod_type]
   simp only [hζa, hentry, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
-omit [DecidableEq P] [Fintype P] [DecidableEq X] [Fintype X] [Fintype Y] in
+omit [DecidableEq P] [Fintype P] [DecidableEq X] [Fintype X] [Finite Y] in
 /-- An operator that acts on one part of each site by a fixed positive semidefinite matrix is
 positive semidefinite. -/
 theorem posSemidef_fibred_const [Finite X] [Finite Y] (θ : P ≃ X × Y) {K : Matrix (W → X) (W → X) ℂ}
