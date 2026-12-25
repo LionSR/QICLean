@@ -403,10 +403,7 @@ theorem normalizedRegularizedPatchMarginal_eq_regionState_patchState
       ManyBody.regionState (Entropy.patchState b (regularizedPatchFactorList regions a x)
           (Ω))
         R := by
-  exact (reindex_normalizedRegularizedPatchMarginal regions
-    (fun v ↦ Equiv.refl (Fin (n v))) a b Ω x R).trans
-    (congrArg (fun φ : EuclideanSpace ℂ ((v : V) → Fin (n v)) ↦ ManyBody.regionState φ R)
-      (normalizedRegularizedPatchOutput_eq_patchState regions a b Ω x))
+  rw [normalizedRegularizedPatchMarginal, normalizedRegularizedPatchOutput_eq_patchState]
 
 end ManyBody
 
