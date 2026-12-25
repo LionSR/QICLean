@@ -238,7 +238,6 @@ public import QICLean.Analysis.ClusterExpansion.Truncation
 public import QICLean.Analysis.Cohomology.CircleCohomology
 public import QICLean.Analysis.Cohomology.KleinCocycleCircle
 public import QICLean.Analysis.Cohomology.PositiveGeneralizedCocycle
-public import QICLean.Analysis.Cohomology.ProjectiveRigidity
 public import QICLean.Analysis.Cohomology.ProjectiveUnitary
 public import QICLean.Analysis.Cohomology.StabilizerBlockIndependenceCircle
 public import QICLean.Analysis.Cohomology.TwistedRegularProjective
@@ -307,7 +306,6 @@ public import QICLean.Analysis.FunctionalCalculus.CfcComplex
 public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 public import QICLean.Analysis.FunctionalCalculus.CfcKronecker
 public import QICLean.Analysis.FunctionalCalculus.CfcUnitaryConjugation
-public import QICLean.Analysis.FunctionalCalculus.ContinuousProjectionFrames
 public import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
 public import QICLean.Analysis.FunctionalCalculus.Interpolation
 public import QICLean.Analysis.FunctionalCalculus.LeftPolar
@@ -587,9 +585,9 @@ public import QICLean.Analysis.TensorProduct.OperatorPower
 public import QICLean.Analysis.TensorProduct.ProductSource
 public import QICLean.Analysis.TensorProduct.TensorProductContraction
 public import QICLean.Analysis.TensorProduct.Weights
-public import QICLean.Analysis.Topology.ContinuousEigenline
 public import QICLean.Analysis.Topology.ContinuousIdempotentFrames
 public import QICLean.Analysis.Topology.KroneckerLocalSection
+public import QICLean.Analysis.Topology.MatrixConjugatorPath
 public import QICLean.Analysis.Topology.MatrixGroupJoined
 public import QICLean.Analysis.Topology.MatrixRankClosed
 public import QICLean.Analysis.Topology.NearestKronecker
@@ -1623,6 +1621,7 @@ public import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
 public import QICLean.ManyBody.Hamiltonian.GroundPatch
 public import QICLean.ManyBody.Hamiltonian.GroundPerturbation
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.GroundSpaceLimit
 public import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreNumber
 public import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreSectorGap
 public import QICLean.ManyBody.Hamiltonian.HardCore.NumberSectors
@@ -2073,6 +2072,7 @@ public import QICLean.Representation.Permutation.SchurLabelMoments
 public import QICLean.Representation.Permutation.SchurSurprisal
 public import QICLean.Representation.Permutation.SignedPermutationSpan
 public import QICLean.Representation.Permutation.TrivialLabel
+public import QICLean.Representation.ProjectiveRigidity
 public import QICLean.Representation.Replica.Defect
 public import QICLean.Representation.Replica.ExcitationCompression
 public import QICLean.Representation.Replica.ExcitationDecomposition

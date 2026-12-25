@@ -108,7 +108,7 @@ give the explicit finite ball-incidence bound. No injectivity of the anchors
 or Hermiticity of the input is required. Source: area law,
 `09-amplification.tex`, lines 139–146, using the single-event estimate at
 lines 124–139. The common cutoff contains every anchor component. -/
-theorem sum_siteOscillation_spectatorRootChannel_sub_le_exp_card [NeZero q]
+theorem sum_siteOscillation_spectatorRootChannel_sub_le_exp_card
     (G : SimpleGraph ι) (a : κ → ι) (k : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ)
     (hk₀ : ∀ i, 0 ≤ k i) (hk₁ : ∀ i, k i ≤ 1)
     (hk : ∀ i, k i ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (componentFinset G (a i)))
@@ -360,7 +360,7 @@ theorem sum_graphChannelEventKernel_mul_exp_le_graphChannelRowConstant
   exact (sum_graphChannelEventKernel_mul_exp_le G a hD hK hμ hb hα hball hfiber N y).trans
     (mul_le_mul_of_nonneg_left hsum (by positivity))
 
-variable {q : ℕ} [NeZero q] {Aux : Type*} [Fintype Aux] [DecidableEq Aux]
+variable {q : ℕ} {Aux : Type*} [Fintype Aux] [DecidableEq Aux]
 
 /-- The actual summed full-channel oscillation increments are dominated by
 the finite graph-ball event kernel. The coefficient is the one derived from

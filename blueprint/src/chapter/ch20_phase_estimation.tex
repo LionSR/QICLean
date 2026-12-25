@@ -256,13 +256,24 @@ control qubits to the register that also holds the target.
         =(F_t^\dagger)_{B^{\mathrm{rev}},\,x}.
         \notag
     \end{align}
-    Hence $K_{\mathrm{semi}}(q)_{\tau,\sigma}=\mathbf{1}_{\operatorname{ctrl}(\tau)=B,\,\tau_{\mathrm{tgt}}=\sigma_{\mathrm{tgt}}}(F_t^\dagger)_{B^{\mathrm{rev}},\,\operatorname{ctrl}(\sigma)}$,
-    whereas $K_{\mathrm{coh}}(p)_{\tau,\sigma}=\mathbf{1}_{\operatorname{ctrl}(\tau)=B^{\mathrm{rev}},\,\tau_{\mathrm{tgt}}=\sigma_{\mathrm{tgt}}}(F_t^\dagger)_{B^{\mathrm{rev}},\,\operatorname{ctrl}(\sigma)}$,
+    Hence
+    \begin{align}
+        K_{\mathrm{semi}}(q)_{\tau,\sigma}
+         & =\mathbf{1}_{\operatorname{ctrl}(\tau)=B,\,\tau_{\mathrm{tgt}}=\sigma_{\mathrm{tgt}}}
+        (F_t^\dagger)_{B^{\mathrm{rev}},\,\operatorname{ctrl}(\sigma)}, \notag \\
+        K_{\mathrm{coh}}(p)_{\tau,\sigma}
+         & =\mathbf{1}_{\operatorname{ctrl}(\tau)=B^{\mathrm{rev}},\,
+            \tau_{\mathrm{tgt}}=\sigma_{\mathrm{tgt}}}
+        (F_t^\dagger)_{B^{\mathrm{rev}},\,\operatorname{ctrl}(\sigma)}, \notag
+    \end{align}
     so $K_{\mathrm{semi}}(q)_{\tau,\sigma}=K_{\mathrm{coh}}(p)_{\operatorname{rev}(\tau),\,\sigma}$.
     Summing over the bijection $\operatorname{rev}$ yields
     $K_{\mathrm{semi}}(q)^\dagger K_{\mathrm{semi}}(q)=K_{\mathrm{coh}}(p)^\dagger K_{\mathrm{coh}}(p)$,
     and cyclicity of the trace gives
-    $\operatorname{tr}(K_{\mathrm{semi}}(q)\rho K_{\mathrm{semi}}(q)^\dagger)=\operatorname{tr}(K_{\mathrm{coh}}(p)\rho K_{\mathrm{coh}}(p)^\dagger)$
+    \[
+        \operatorname{tr}(K_{\mathrm{semi}}(q)\rho K_{\mathrm{semi}}(q)^\dagger)
+        =\operatorname{tr}(K_{\mathrm{coh}}(p)\rho K_{\mathrm{coh}}(p)^\dagger)
+    \]
     for every $\rho$. Multiplying on the right by the unique Kraus operator of the preparation
     gives the same identity for the full phase-estimation circuits, and bijectivity of both
     readouts equates the outcome probabilities.

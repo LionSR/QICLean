@@ -371,9 +371,11 @@ and the rest is a contraction at $P_\circ$. The death is the adjoint circuit.
 \begin{proof}\leanok
     \uses{def:party_splitting_data}
     Expanding the identity factor,
-    $M_{u,(b,\tau)}=\sum_{b'}\overline{V_{(b,b'),u}}\,K_{b',\tau}$, and
-    $\sum_b\overline{V_{(b,b'),u}}\,s(t',b)=\overline{K_{b',(t',u)}}$, which
-    gives~(\ref{eq:party_birth_contraction}) after exchanging the two sums. For the norm,
+    \[
+        M_{u,(b,\tau)}=\sum_{b'}\overline{V_{(b,b'),u}}\,K_{b',\tau},\qquad
+        \sum_b\overline{V_{(b,b'),u}}\,s(t',b)=\overline{K_{b',(t',u)}},
+    \]
+    which gives~(\ref{eq:party_birth_contraction}) after exchanging the two sums. For the norm,
     $\lVert V^\dagger\rVert\leq1$, and $\lVert1\otimes K\rVert\leq\lVert K\rVert\leq1$ because $K$
     is the effect $S_s^\dagger\mathcal V$ of Definition~\ref{def:party_splitting_data} with a
     one-point middle region, a product of two contractions.

@@ -982,9 +982,9 @@ coordinate hypotheses. Commuting this map with integration gives
     \leanok
     \uses{def:operator_convex_monotone}
     \begin{enumerate}
-        \item Every function $h$ in the normalized operator-monotone slice
-              $K=\{h\text{ operator monotone on }[0,\infty)\mid h(0)=0,\,h(1)=1,\,
-              h|_{(-\infty,0)}=0\}$ admits a Borel probability measure $\nu$ on
+        \item Let $K$ be the normalized operator-monotone slice, that is the set of all $h$ that
+              are operator monotone on $[0,\infty)$ with $h(0)=0$, $h(1)=1$ and
+              $h|_{(-\infty,0)}=0$. Every $h\in K$ admits a Borel probability measure $\nu$ on
               $[0,1]$ such that for all $t>0$,
               \begin{align}
                   h(t)&=\int_{[0,1]}\frac{t}{(1-u)+ut}\,d\nu(u).

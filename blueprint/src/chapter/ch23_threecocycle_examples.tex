@@ -375,8 +375,8 @@ generator is the phase of an interchange of domain walls.
     Conversely, write $Q(x)=px_1+qx_2+rx_1x_2$. A check over the finitely
     many $p,q,r\in\Z_2$ and $g,h,k\in\Z_2^2$ gives
     \begin{align}
-        Q(g)=Q(h)=Q(k)=Q(g+h)=Q(g+k)=Q(h+k)=0
-        \implies pg_1h_1k_1+qg_2h_2k_2+rg_1h_2k_2=0.
+         & Q(g)=Q(h)=Q(k)=Q(g+h)=Q(g+k)=Q(h+k)=0 \notag \\
+         & \qquad\implies pg_1h_1k_1+qg_2h_2k_2+rg_1h_2k_2=0.
         \notag
     \end{align}
     Subgroup closure therefore makes the entire restriction identically one.
@@ -450,9 +450,11 @@ generator is the phase of an interchange of domain walls.
     all one defines the zero class in $H^3(\Z_2^2,\C^\times_{\mathrm{triv}})$.
 \end{lemma}
 \begin{proof}\leanok
-    Set $(s_1,s_2,s_3,s_4,s_5,s_6)=
-        (\omega(a,a,b),\omega(a,b,a),\omega(a,b,b),\omega(a,b,c),
-        \omega(b,a,a),\omega(b,a,b))$.
+    Set
+    \begin{align*}
+        (s_1,s_2,s_3) & =(\omega(a,a,b),\omega(a,b,a),\omega(a,b,b)), \\
+        (s_4,s_5,s_6) & =(\omega(a,b,c),\omega(b,a,a),\omega(b,a,b)).
+    \end{align*}
     Choose $t\in\C^\times$ with $t^2=s_1s_5/s_2$ and define a normalized
     two-cochain by its values on $\{a,b,c\}^2$:
     \begin{align}

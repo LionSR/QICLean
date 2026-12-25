@@ -642,7 +642,10 @@ by one measurement, and bounds the trace distance below by the overlap.
     Factoring $\sum_{\omega}\prod_t R(\omega_t)=(\sum_x R(x))^N=1$ proves
     normalization. Setting $m=\sum_x R(x)f(x)$ and $g(x)=f(x)-m$, independence
     gives $\sum_x R(x)g(x)=0$ and
-    $\sum_\omega (\prod_t R(\omega_t))(\sum_t g(\omega_t))^2=N\sum_x R(x)g(x)^2$.
+    \[
+        \sum_\omega\Bigl(\prod_t R(\omega_t)\Bigr)\Bigl(\sum_t g(\omega_t)\Bigr)^2
+        =N\sum_x R(x)g(x)^2 .
+    \]
     Every $\omega$ in the lower-tail set satisfies $\sum_t g(\omega_t)<-N\varepsilon$,
     hence $(N\varepsilon)^2\le (\sum_t g(\omega_t))^2$; summing and dividing by
     $N^2\varepsilon^2$ gives (\ref{eq:classical_chebyshev_tail}).
