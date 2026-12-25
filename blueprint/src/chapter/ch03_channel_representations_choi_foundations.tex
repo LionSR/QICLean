@@ -191,14 +191,13 @@ Definition~\ref{def:choi_matrix_rect}:
 
 \begin{proof}
     \leanok
-    Pad the smaller family by zero operators to a family $A'$ of size $r_1$.
-    Evaluating equality of the two maps on matrix units and taking matrix
-    entries gives equality of the Gram matrices of the Stinespring vectors,
-    $M_B^\dagger M_B=M_{A'}^\dagger M_{A'}$.  Hence the assignment from
-    each column of $M_{A'}$ to the corresponding column of $M_B$ is
-    well-defined and isometric on their common span.  Extend this isometry to
-    the ambient space $\C^{r_1}$ and let $W$ be its unitary matrix.  Restricting
-    $W$ to the original $r_2$ coordinates gives a rectangular matrix $V$ with
-    $V^\dagger V=\Id_{r_2}$.  Reading the column identity entrywise yields
+    \uses{thm:gram_equal_isometry}
+    Let $M_B$ be the matrix whose rows are the vectorized operators
+    $B_\alpha$, and define $M_A$ similarly. The $(c,a)$ entry of
+    $\sum_\alpha B_\alpha E_{eb}B_\alpha^\dagger$ is
+    $(M_B^\dagger M_B)_{(a,b),(c,e)}$, so equality of the two maps on
+    matrix units gives $M_B^\dagger M_B=M_A^\dagger M_A$.
+    Theorem~\ref{thm:gram_equal_isometry} gives an isometry $V$ with
+    $M_B=VM_A$, which read row by row is
     $B_\alpha=\sum_jV_{\alpha j}A_j$.
 \end{proof}

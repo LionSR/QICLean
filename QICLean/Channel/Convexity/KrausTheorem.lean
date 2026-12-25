@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Channel.Convexity.DuhamelExponential
+public import QICLean.Channel.Convexity.DividedDifference
 public import QICLean.Channel.Convexity.OperatorConvexJensen
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
 import Mathlib.Analysis.Convex.Continuous

@@ -1550,7 +1550,8 @@ are embedded.
     the layer with no cells, the measurement of the basis at the sites of $D$ and the
     identity elsewhere; its outcomes are the configurations of $D$. The
     probability of a branch $p$ of a circuit on an input $\rho$ is the number
-    $\operatorname{tr}(K_p\rho K_p^\dagger)$, for any circuit and any matrix $\rho$. A readout of a
+    $\re\operatorname{tr}(K_p\rho K_p^\dagger)$, for any circuit and any matrix $\rho$; the trace is
+    real and nonnegative when $\rho\ge0$. A readout of a
     circuit is a map $r$ from its branches to a finite set $\Omega$, and the probability of a value
     $\omega$ is the sum of the probabilities of the branches $p$ with $r(p)=\omega$.
 \end{definition}

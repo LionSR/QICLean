@@ -144,8 +144,8 @@ side are tensor products; a product of matrices on one line is read from left to
     matrix acts as the identity, a product $AB$ acts as the composition, a
     diagonal matrix multiplies coordinates entrywise, polynomial evaluation
     commutes with the Euclidean action, and
-    $\operatorname{tr}(\ketbra{x}{x})=\|x\|^2$. If $Ax=x$ and $\|y\|\le1$,
-    then $|\langle x,y\rangle|\le\|Ay\|$. The norm of any slice of a vector on
+    $\operatorname{tr}(\ketbra{x}{x})=\|x\|^2$. If $A$ is Hermitian, $Ax=x$
+    and $\|x\|=1$, then $|\langle x,y\rangle|\le\|Ay\|$ for every $y$. The norm of any slice of a vector on
     a product index set is at most the norm of the vector. For a vector $\psi$
     on a product $\alpha\times\beta$ with coefficient matrix
     $\Psi_{ab}=\psi_{(a,b)}$ and matrices $K,L$ on the two factors, the vector
@@ -159,9 +159,10 @@ side are tensor products; a product of matrices on one line is read from left to
 \begin{proof}\leanok
     The action identities, trace formula, slice bound, and Kronecker
     coefficient formulas are direct computations in coordinates, and
-    polynomial compatibility follows by induction on polynomials. If $Ax=x$,
-    then $|\langle x,y\rangle|=|\langle A^\dagger x,y\rangle|$ (or via
-    $x=Ax$ when $A$ is Hermitian) is bounded by $\|Ay\|$ using Cauchy--Schwarz.
+    polynomial compatibility follows by induction on polynomials. If $A$ is
+    Hermitian, $Ax=x$ and $\|x\|=1$, then
+    $|\langle x,y\rangle|=|\langle Ax,y\rangle|=|\langle x,Ay\rangle|\le\|Ay\|$
+    by Cauchy--Schwarz.
 \end{proof}
 
 \begin{lemma}[Orthonormal diagonal contractions and isometric compressions]

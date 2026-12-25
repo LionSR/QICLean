@@ -678,10 +678,8 @@ public import QICLean.Channel.CompletelyPositiveBridge
 public import QICLean.Channel.ConditionalExpectation.DirectSumConditionalExpectation
 public import QICLean.Channel.ConditionalExpectation.RightFactorConditionalExpectation
 public import QICLean.Channel.Convexity.ConvexFunctionalMonotonicity
+public import QICLean.Channel.Convexity.DividedDifference
 public import QICLean.Channel.Convexity.DividedDifferenceDerivative
-public import QICLean.Channel.Convexity.DuhamelExponential
-public import QICLean.Channel.Convexity.ExpDividedDiff
-public import QICLean.Channel.Convexity.FourierDividedDiff
 public import QICLean.Channel.Convexity.HerglotzNevanlinna
 public import QICLean.Channel.Convexity.IntegralJensen
 public import QICLean.Channel.Convexity.KrausTheorem

@@ -10,6 +10,7 @@ public import Mathlib.Logic.Equiv.Fin.Basic
 public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 
@@ -20,7 +21,8 @@ This file records a finite-dimensional Hilbert-space consequence for complex
 matrices: two rectangular matrices with the same Gram matrix differ by a
 unitary matrix on the codomain.  The proof passes through the corresponding
 linear maps on Euclidean spaces and extends the induced isometry between their
-ranges to the ambient finite-dimensional Hilbert space.
+ranges to the ambient finite-dimensional Hilbert space.  If the codomains
+differ, the matrices differ by an isometry from the smaller codomain into the larger.
 
 It also applies this extension to an isometric rectangular matrix, realizing
 its compression as a unitary conjugate of the corresponding square matrix
@@ -161,6 +163,30 @@ theorem star_mul_mul_eq_reindex_iff {n s : Type*} [Fintype n] [DecidableEq n] [F
   · rintro rfl
     rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, h, Matrix.one_mul, Matrix.mul_assoc, h,
       Matrix.mul_one]
+
+/-- **Equal Gram matrices differ by an isometry.**  If $B^\dagger B=A^\dagger A$ for
+`B : Matrix m k ℂ` and `A : Matrix m' k ℂ` with `card m' ≤ card m`, then $B=TA$ for an
+isometry `T : Matrix m m' ℂ`. -/
+theorem exists_isIsometry_mul_eq_of_conjTranspose_mul_eq
+    {m m' k : Type*} [Fintype m] [Fintype m'] [DecidableEq m'] [Finite k]
+    (B : Matrix m k ℂ) (A : Matrix m' k ℂ) (hGram : Bᴴ * B = Aᴴ * A)
+    (hcard : Fintype.card m' ≤ Fintype.card m) :
+    ∃ T : Matrix m m' ℂ, T.IsIsometry ∧ B = T * A := by
+  classical
+  obtain ⟨ι⟩ : Nonempty (m' ↪ m) := Function.Embedding.nonempty_of_card_le hcard
+  set E : Matrix m m' ℂ := (1 : Matrix m m ℂ).submatrix id ι with hEdef
+  have hE : Eᴴ * E = 1 := by
+    ext i j
+    simp [hEdef, Matrix.mul_apply, Matrix.one_apply, ι.injective.eq_iff]
+  obtain ⟨U, hU⟩ := exists_unitary_mul_eq_of_conjTranspose_mul_eq B (E * A)
+    (by rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Eᴴ, hE, Matrix.one_mul,
+      hGram])
+  refine ⟨(U : Matrix m m ℂ) * E, ?_, by rw [hU, Matrix.mul_assoc]⟩
+  have hUU : (U : Matrix m m ℂ)ᴴ * U = 1 := by
+    rw [← star_eq_conjTranspose]; exact mem_unitaryGroup_iff'.1 U.property
+  unfold IsIsometry
+  rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (U : Matrix m m ℂ)ᴴ, hUU,
+    Matrix.one_mul, hE]
 
 /-- An isometric inclusion can be completed to an ambient unitary so that its
 matrix sandwich is a single complementary zero block followed by the original
