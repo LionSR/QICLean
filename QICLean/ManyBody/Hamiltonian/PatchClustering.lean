@@ -9,10 +9,11 @@ public import QICLean.Analysis.Calculus.Kernel
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.Exponential.MatrixFilter
-import QICLean.Analysis.Exponential.ProjectionCompression
+import QICLean.Analysis.Isometry.FramePerturbation
 import QICLean.Channel.Choi.OperatorNormFrobenius
 import QICLean.ManyBody.Hamiltonian.NegativeFrequency
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Analysis.Exponential.ProjectionCompression
 
 /-!
 # Connected correlations in a low-energy spectral patch
@@ -122,8 +123,8 @@ private theorem exists_shifted_filter (h : ℝ≥0) {H : Matrix n n ℂ} (hH : H
   have h21 : J₂ᴴ * J₁ = 0 := by
     rw [hJ₁, hJ₂, conjTranspose_fromRows_eq_fromCols_conjTranspose, fromCols_mul_fromRows]
     simp
-  have hn1 := norm_le_one_of_conjTranspose_mul_self h11
-  have hn2 := norm_le_one_of_conjTranspose_mul_self h22
+  have hn1 := l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one h11
+  have hn2 := l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one h22
   have hsand {J K : Matrix (n ⊕ n) n ℂ} (hJ : ‖J‖ ≤ 1) (hK : ‖K‖ ≤ 1) (M : Matrix n n ℂ) :
       ‖J * M * Kᴴ‖ ≤ ‖M‖ := by
     refine (l2_opNorm_mul _ _).trans ?_
@@ -233,7 +234,7 @@ private theorem sum_norm_mul_norm_le (A B : Matrix n n ℂ) (k l : n) :
 
 private theorem norm_conj_le_of_unitary {W : Matrix n n ℂ} (hW : Wᴴ * W = 1) (M : Matrix n n ℂ) :
     ‖Wᴴ * M * W‖ ≤ ‖M‖ := by
-  have hW1 : ‖W‖ ≤ 1 := norm_le_one_of_conjTranspose_mul_self hW
+  have hW1 : ‖W‖ ≤ 1 := l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hW
   have hW1' : ‖Wᴴ‖ ≤ 1 := by rwa [l2_opNorm_conjTranspose]
   exact (norm_mul_le _ _).trans ((mul_le_of_le_one_right (norm_nonneg _) hW1).trans
     ((norm_mul_le _ _).trans (mul_le_of_le_one_left (norm_nonneg _) hW1')))

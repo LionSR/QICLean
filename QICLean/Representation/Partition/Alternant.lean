@@ -37,7 +37,8 @@ The proofs are written from the standard theory; no Lean source was adapted.
 * `Partition.alternant_eq_zero_of_eq` — coinciding exponents.
 * `Partition.alternant_mul_elemSymm` — the vertical-strip Pieri rule.
 * `Partition.sum_vand_add_indic` — `∑_{|S| = r} V(α + 1_S) = binom(q, r) V(α)`.
-* `Partition.sum_weylFormula_add_indic` — the same for the Weyl dimension formula.
+* `Partition.sum_weylFormula_add_indic` — the same for the Weyl dimension formula, and its
+  case `r = 1`, `Partition.sum_weylFormula_add`.
 -/
 
 @[expose] public section
@@ -218,5 +219,17 @@ theorem sum_weylFormula_add_indic (p : Fin q → ℕ) (r : ℕ) :
   rw [mul_div_assoc']
   congr 1
   exact sum_vand_add_indic (shiftedPart p) r
+
+/-- **Pieri recursion for the Weyl formula**: `∑_i W_{λ + e_i} = q W_λ` (`05-replicas.tex`,
+lines 237–241, `V_ν ⊗ ℂ^q = ⊕ V_{ν + e_i}`), the case `r = 1` of
+`sum_weylFormula_add_indic`. The terms for rows that cannot gain a box vanish when `λ` is a
+partition. -/
+theorem sum_weylFormula_add (p : Fin q → ℕ) :
+    ∑ i, weylFormula (Function.update p i (p i + 1)) = q * weylFormula p := by
+  have h := sum_weylFormula_add_indic p 1
+  rw [powersetCard_one, sum_map, Nat.choose_one_right] at h
+  rw [← h]
+  refine sum_congr rfl fun i _ => congrArg weylFormula (funext fun j => ?_)
+  by_cases hj : j = i <;> simp [indic, hj]
 
 end Partition

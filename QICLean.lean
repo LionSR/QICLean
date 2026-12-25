@@ -82,6 +82,7 @@ public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 public import QICLean.Algebra.Hermitian.StateSymmetry
 public import QICLean.Algebra.Kronecker.CommutingDecomposition
 public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import QICLean.Algebra.Kronecker.JordanWigner
 public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 public import QICLean.Algebra.Kronecker.KroneckerSandwich
 public import QICLean.Algebra.Kronecker.MatrixRealignment
@@ -260,7 +261,7 @@ public import QICLean.Analysis.CyclicInequality.Recursion
 public import QICLean.Analysis.CyclicInequality.SingularBoundary
 public import QICLean.Analysis.CyclicInequality.TwoMaxima
 public import QICLean.Analysis.CyclicInequality.Yamagami
-public import QICLean.Analysis.Exponential.ApproximateEigenvector
+public import QICLean.Analysis.Exponential.AlmostInvariantProjection
 public import QICLean.Analysis.Exponential.CommutingTransport
 public import QICLean.Analysis.Exponential.CommutingTransportTrace
 public import QICLean.Analysis.Exponential.ContinuousSemigroup
@@ -286,6 +287,7 @@ public import QICLean.Analysis.Exponential.ReflectionPositiveTrace
 public import QICLean.Analysis.Exponential.RelativeExponential
 public import QICLean.Analysis.Exponential.TraceExpAlternatingSum
 public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+public import QICLean.Analysis.Exponential.TransportComposition
 public import QICLean.Analysis.Exponential.UnitaryEvolution
 public import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
 public import QICLean.Analysis.Exponential.VectorVariance
@@ -367,6 +369,7 @@ public import QICLean.Analysis.Majorization.VectorSubmajorization
 public import QICLean.Analysis.Metric.BallKernel
 public import QICLean.Analysis.Metric.BallNet
 public import QICLean.Analysis.Metric.ExponentialDistanceProfile
+public import QICLean.Analysis.Metric.ShortChains
 public import QICLean.Analysis.Norm.ApproximateProjector
 public import QICLean.Analysis.Norm.BipartiteDecomposition
 public import QICLean.Analysis.Norm.BlockDiagonalNorm
@@ -1462,6 +1465,7 @@ public import QICLean.Kraus.Wielandt.ZeroErrorDichotomy
 public import QICLean.Kraus.Word
 public import QICLean.Kraus.WordCompression
 public import QICLean.Kraus.WordSpan
+public import QICLean.ManyBody.ChargeTransport.Additivity
 public import QICLean.ManyBody.ChargeTransport.Bloch
 public import QICLean.ManyBody.ChargeTransport.Charge
 public import QICLean.ManyBody.ChargeTransport.ConnectedTransport
@@ -1497,6 +1501,7 @@ public import QICLean.ManyBody.Dynamics.CutPropagatorSupport
 public import QICLean.ManyBody.Dynamics.DecayFunction
 public import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
 public import QICLean.ManyBody.Dynamics.DecayFunction.Perturbation
+public import QICLean.ManyBody.Dynamics.DecayFunction.RapidDecay
 public import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
 public import QICLean.ManyBody.Dynamics.DecayPropagation
 public import QICLean.ManyBody.Dynamics.DecayPropagationInverse
@@ -1521,6 +1526,7 @@ public import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
 public import QICLean.ManyBody.Dynamics.QuasiLocalConjugation
 public import QICLean.ManyBody.Dynamics.RapidDecay
 public import QICLean.ManyBody.Dynamics.RegionShell
+public import QICLean.ManyBody.Dynamics.RemovedTerms
 public import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
 public import QICLean.ManyBody.Dynamics.TruncatedEvolution
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
@@ -1615,6 +1621,7 @@ public import QICLean.ManyBody.Hamiltonian.GaussianFilter
 public import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
 public import QICLean.ManyBody.Hamiltonian.GaussianFilterMetric
 public import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
+public import QICLean.ManyBody.Hamiltonian.GroundPatch
 public import QICLean.ManyBody.Hamiltonian.GroundPerturbation
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreNumber
@@ -1668,6 +1675,7 @@ public import QICLean.ManyBody.Hamiltonian.SpectralFlow.GroundProjection
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Locality
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Projection
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.QuasiLocalFlow
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.RapidDecayLocality
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.TransformedHamiltonian
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Unitary
 public import QICLean.ManyBody.Hamiltonian.Stability.BlockDecomposition
@@ -1699,7 +1707,6 @@ public import QICLean.ManyBody.PoissonWord.LocalConstraintProducts
 public import QICLean.ManyBody.PoissonWord.Omission
 public import QICLean.ManyBody.PoissonWord.SpatialGrowth
 public import QICLean.ManyBody.PoissonWord.SpatialOmission
-public import QICLean.ManyBody.PoissonWord.Thinning
 public import QICLean.ManyBody.ReflectionPositivity.ContinuousSymmetryOrder
 public import QICLean.ManyBody.ReflectionPositivity.CorrelationInequality
 public import QICLean.ManyBody.ReflectionPositivity.GaussianDomination
@@ -1838,6 +1845,7 @@ public import QICLean.ManyBody.Sites.Dyadic.DyadicRefinement
 public import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 public import QICLean.ManyBody.Sites.Dyadic.MixedDyadicSquares
 public import QICLean.ManyBody.Sites.EndFactorization
+public import QICLean.ManyBody.Sites.FermionNet
 public import QICLean.ManyBody.Sites.GraphBall
 public import QICLean.ManyBody.Sites.GraphBoundary
 public import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
@@ -1932,7 +1940,6 @@ public import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
 public import QICLean.ManyBody.Subspace.RegionalTensorMerge
 public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingDimension
 public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingParent
-public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingParentProperties
 public import QICLean.ManyBody.Subspace.Sampling.CanonicalSamplingTrimmingMeasurable
 public import QICLean.ManyBody.Subspace.Sampling.InterleavedFamilyTrimming
 public import QICLean.ManyBody.Subspace.Sampling.NativeFamilyImageCoordinates

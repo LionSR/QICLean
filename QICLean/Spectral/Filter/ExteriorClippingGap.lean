@@ -22,7 +22,7 @@ Arad, Kuwahara, Landau and Vazirani (AKLV, arXiv:1301.1162v1, Section 6.3), and 
 positive boundary coupling that need not commute with them. Clipping the two exterior operators
 separately at a cutoff `t` (`Matrix.twoSidedEnergyTruncation L N R t`) still costs at least `t`
 on the high spectral subspace of `L + N + R`, the projected energy is controlled by the clipped
-energy, and for `t ≥ 1024 (e + g) / g²` a ground gap `g` of `L + N + R + A` survives as a gap
+energy, and for `t ≥ e + 3 g / 2 + 8 / g` a ground gap `g` of `L + N + R + A` survives as a gap
 of at least `g / 2` of the clipped operator.
 
 The statements use only matrices, spectral projections and the functional calculus; the chain
@@ -37,8 +37,9 @@ of AKLV enters only when they are applied to the blocks of a chain Hamiltonian.
 * `Matrix.projected_energy_le_clipped_energy_add_sqrt`: AKLV Lemma 6.5(2), with the cross term
   entering through its unsquared modulus (the printed proof squares it; the correction is
   recorded in `https://sirui-lu.com/QICLean/paper-gaps/aklv13_robustness_constants.pdf`).
-* `Matrix.orthogonal_clipped_energy_ge`, `Matrix.exists_ground_gap_twoSidedEnergyTruncation`:
-  AKLV Theorem 6.1(a), the gap of the clipped operator.
+* `Matrix.orthogonal_clipped_energy_ge_of_inverse_gap_cutoff`,
+  `Matrix.exists_ground_gap_twoSidedEnergyTruncation_of_inverse_gap_cutoff`: AKLV Theorem 6.1(a),
+  the gap of the clipped operator, at a cutoff of the order of the inverse gap.
 
 Moved from TNLean, `TNLean/MPS/AreaLaw/ChebyshevAGSP/{HighEnergyMass,ProjectionEnergy,
 LowSpectrumGap}.lean` (Apache-2.0).
@@ -442,85 +443,6 @@ end Matrix
 
 namespace Matrix
 
-/-- The cutoff condition makes every sufficiently low-energy vector's
-high-energy norm at most `g/32`. Auxiliary scalar estimate for AKLV,
-Theorem 6.1(a). -/
-private theorem high_norm_le_gap_div_thirtyTwo (e g t q E : ℝ)
-    (he : 0 ≤ e) (hg : 0 < g) (_hq : 0 ≤ q)
-    (hcut : 1024 * (e + g) ≤ t * g ^ 2)
-    (hmass : t * q ^ 2 ≤ E) (hE : E ≤ e + g / 2) : q ≤ g / 32 := by
-  have hep : 0 < e + g := by linarith
-  have h1 := mul_le_mul_of_nonneg_right hcut (sq_nonneg q)
-  have h2 := mul_le_mul_of_nonneg_right (hmass.trans hE) (sq_nonneg g)
-  have hsq : (e + g) * (1024 * q ^ 2) ≤ (e + g) * g ^ 2 := by
-    linarith [mul_nonneg (sq_nonneg g) hg.le]
-  have hsq' := le_of_mul_le_mul_left hsq hep
-  nlinarith only [hg, hsq']
-
-/-- Every vector orthogonal to the original ground vector has clipped
-energy at least `e+g/2` times its squared norm. This is the variational
-step in AKLV, arXiv:1301.1162v1, Theorem 6.1(a). -/
-theorem orthogonal_clipped_energy_ge
-    {n : Type*} [Fintype n] [DecidableEq n]
-    (L N R A : Matrix n n ℂ) (hL : L.PosSemidef) (hN : N.PosSemidef)
-    (hR : R.PosSemidef) (hA : A.PosSemidef)
-    (hLN : Commute L N) (hLR : Commute L R) (hNR : Commute N R)
-    (hAcap : A ≤ (2 : ℂ) • 1) (Ω : EuclideanSpace ℂ n) (hΩ : ‖Ω‖ = 1)
-    (e g t : ℝ) (he0 : 0 ≤ e) (he6 : e ≤ 6) (hg : 0 < g) (hg1 : g ≤ 1)
-    (ht : 0 < t) (hcut : 1024 * (e + g) ≤ t * g ^ 2)
-    (hgap : ∀ y : EuclideanSpace ℂ n,
-      g * (‖y‖ ^ 2 - ‖⟪Ω, y⟫_ℂ‖ ^ 2) ≤
-        (⟪y, Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) (L + (N + A) + R) y⟫_ℂ).re -
-          e * ‖y‖ ^ 2) :
-    let ι := Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ)
-    let K := Matrix.twoSidedEnergyTruncation L (N + A) R t
-    ∀ x : EuclideanSpace ℂ n, ⟪Ω, x⟫_ℂ = 0 →
-      (e + g / 2) * ‖x‖ ^ 2 ≤ (⟪x, ι K x⟫_ℂ).re := by
-  intro ι K
-  apply ContinuousLinearMap.re_inner_lower_of_unit_orthogonal_lower (ι K) Ω (e + g / 2)
-  intro x hx horth
-  let Q := Matrix.spectralProjectionGE (L + N + R) t
-  let P := 1 - Q
-  let q := ‖ι Q x‖
-  let E := (⟪x, ι K x⟫_ℂ).re
-  by_contra hnot
-  have hE : E ≤ e + g / 2 := (not_le.mp hnot).le
-  have hmass := cutoff_mul_sq_norm_highProjection_le_energy
-    L N R A hL hN hR hA hLN hLR hNR t ht.le x
-  have hq : q ≤ g / 32 := high_norm_le_gap_div_thirtyTwo e g t q E
-    he0 hg (norm_nonneg _) hcut hmass hE
-  have hQ : IsStarProjection (ι Q) :=
-    (((hL.isHermitian.add hN.isHermitian).add hR.isHermitian)
-      |>.isStarProjection_spectralProjectionGE t).map ι
-  have hPx : ι P x = x - ι Q x := by
-    rw [map_sub, map_one]
-    rfl
-  have hPnorm : ‖ι P x‖ ^ 2 = 1 - q ^ 2 := by
-    have h := ContinuousLinearMap.IsStarProjection.norm_sq_eq hQ x
-    rw [hx, one_pow, ← hPx] at h
-    change 1 = q ^ 2 + ‖ι P x‖ ^ 2 at h
-    linarith
-  have hinner : ⟪Ω, ι P x⟫_ℂ = -⟪Ω, ι Q x⟫_ℂ := by
-    rw [hPx, inner_sub_right, horth, zero_sub]
-  have hover : ‖⟪Ω, ι P x⟫_ℂ‖ ≤ q := by
-    rw [hinner, norm_neg]
-    simpa only [hΩ, one_mul] using norm_inner_le_norm (𝕜 := ℂ) Ω (ι Q x)
-  have hover2 : ‖⟪Ω, ι P x⟫_ℂ‖ ^ 2 ≤ q ^ 2 :=
-    pow_le_pow_left₀ (norm_nonneg _) hover 2
-  have hG := hgap (ι P x)
-  rw [hPnorm] at hG
-  have hproj := projected_energy_le_clipped_energy_add_tail
-    L N R A hL hN hR hA hLN hLR hNR hAcap t ht x hx
-  have hmul := mul_le_mul_of_nonneg_left hover2 hg.le
-  have hnecessary : g ≤ g / 2 + 4 * q + (e + 2 * g) * q ^ 2 := by
-    linarith
-  have hcoef : (e + 2 * g) * q ^ 2 ≤ 8 * q ^ 2 :=
-    mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg q)
-  have hq0 : 0 ≤ q := norm_nonneg _
-  have hq2 : q ^ 2 ≤ g / 1024 := by
-    nlinarith only [he0, he6, hg, hg1, hcut, hnot, hmass, hq, hG, hproj, hmul]
-  linarith
-
 /-- A lower bound `e+g/2` on the clipped energy orthogonal to the original
 ground vector gives the clipped Hamiltonian a unit ground vector of energy at
 most `e` and gap at least `g/2`. Shared final step of AKLV, arXiv:1301.1162v1,
@@ -559,36 +481,6 @@ theorem exists_ground_gap_twoSidedEnergyTruncation_of_orthogonal
     exact h
   exact ContinuousLinearMap.exists_ground_gap_of_orthogonal_lower (ι K) hpositive Ω hΩ e (e + g / 2)
     (by linarith) htest horth
-
-/-- The actual clipped Hamiltonian has a unit ground vector, and all
-directions orthogonal to it have energy at least `e+g/2`.
-AKLV, arXiv:1301.1162v1, Theorem 6.1(a), with explicit cutoff constants.
-The gap is therefore at least `g/2`, since its ground energy is at most `e`. -/
-theorem exists_ground_gap_twoSidedEnergyTruncation
-    {n : Type*} [Fintype n] [DecidableEq n]
-    (L N R A : Matrix n n ℂ) (hL : L.PosSemidef) (hN : N.PosSemidef)
-    (hR : R.PosSemidef) (hA : A.PosSemidef)
-    (hLN : Commute L N) (hLR : Commute L R) (hNR : Commute N R)
-    (hAcap : A ≤ (2 : ℂ) • 1) (Ω : EuclideanSpace ℂ n) (hΩ : ‖Ω‖ = 1)
-    (e g t : ℝ) (he0 : 0 ≤ e) (he6 : e ≤ 6) (hg : 0 < g) (hg1 : g ≤ 1)
-    (ht : 0 < t) (hcut : 1024 * (e + g) ≤ t * g ^ 2)
-    (heig : Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) (L + (N + A) + R) Ω = (e : ℂ) • Ω)
-    (hgap : ∀ y : EuclideanSpace ℂ n,
-      g * (‖y‖ ^ 2 - ‖⟪Ω, y⟫_ℂ‖ ^ 2) ≤
-        (⟪y, Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) (L + (N + A) + R) y⟫_ℂ).re -
-          e * ‖y‖ ^ 2) :
-    let ι := Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ)
-    let K := Matrix.twoSidedEnergyTruncation L (N + A) R t
-    ∃ (e' : ℝ) (φ : EuclideanSpace ℂ n), ‖φ‖ = 1 ∧ ι K φ = (e' : ℂ) • φ ∧
-      0 ≤ e' ∧ e' ≤ e ∧
-      (∀ x : EuclideanSpace ℂ n,
-        (e + g / 2 - e') * (‖x‖ ^ 2 - ‖⟪φ, x⟫_ℂ‖ ^ 2) ≤
-          (⟪x, ι K x⟫_ℂ).re - e' * ‖x‖ ^ 2) ∧
-      (∀ x : EuclideanSpace ℂ n, ⟪φ, x⟫_ℂ = 0 →
-        (e + g / 2) * ‖x‖ ^ 2 ≤ (⟪x, ι K x⟫_ℂ).re) :=
-  exists_ground_gap_twoSidedEnergyTruncation_of_orthogonal L N R A hL hN hR hA Ω hΩ e g t hg
-    ht.le heig (orthogonal_clipped_energy_ge L N R A hL hN hR hA hLN hLR hNR hAcap
-      Ω hΩ e g t he0 he6 hg hg1 ht hcut hgap)
 
 /-- The quadratic gap bound of a two-sided clipping is the operator gap inequality
 `K - e' I ≥ g' (I - |φ⟩⟨φ|)`. Auxiliary to AKLV, arXiv:1301.1162v1, Theorem 6.1. -/

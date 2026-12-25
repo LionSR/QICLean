@@ -7,6 +7,7 @@ module
 
 public import QICLean.Representation.Permutation.LabelProjectors
 import QICLean.Representation.Permutation.JointIsotypic
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Merging the labels of disjoint subsystems
@@ -52,11 +53,9 @@ theorem dim_le_mul_dim_of_compatible (hcomm : ∀ g h, Commute (φQ g) (φE h))
   set oμ : Fin μ.dim := ⟨0, μ.dim_pos⟩
   -- `π^ν` commutes with the central functions of `φ_Q` and `φ_E`.
   have hνl : Commute (labelProj φQ l) (labelProj φQE ν) :=
-    commute_groupAlgebraRep_of_eq_mul φQ φE φQE hprod hcomm
-      (IrrepLabel.centralIdem_mem_center l) _
+    commute_labelProj_left_of_eq_mul hprod hcomm l _
   have hνμ : Commute (labelProj φE μ) (labelProj φQE ν) :=
-    commute_groupAlgebraRep_of_eq_mul φE φQ φQE (fun g => by rw [hprod, (hcomm g g).eq])
-      (fun g h => (hcomm h g).symm) (IrrepLabel.centralIdem_mem_center μ) _
+    commute_labelProj_right_of_eq_mul hprod hcomm μ _
   obtain ⟨i, a, hia⟩ : ∃ i a, labelProj φQE ν *
       ((matrixUnitOp φQ l i ol * matrixUnitOp φE μ a oμ) *
         (matrixUnitOp φQ l ol i * matrixUnitOp φE μ oμ a)) ≠ 0 := by
@@ -138,21 +137,14 @@ theorem dim_le_mul_dim_of_compatible' (hcomm : ∀ g h, Commute (φQ g) (φE h))
     l.dim ≤ ν.dim * μ.dim := by
   set oν : Fin ν.dim := ⟨0, ν.dim_pos⟩
   set oμ : Fin μ.dim := ⟨0, μ.dim_pos⟩
-  have hprod' : ∀ g, φQE g = φE g * φQ g := fun g => by rw [hprod, (hcomm g g).eq]
   have h1 : ∀ σ, Commute (labelProj φQ l) (permOp φQE σ) := fun σ => by
-    rw [labelProj]
-    simpa using commute_groupAlgebraRep_of_eq_mul φQ φE φQE hprod hcomm
-      (IrrepLabel.centralIdem_mem_center l) (single σ 1)
+    simpa using commute_labelProj_left_of_eq_mul hprod hcomm l (single σ 1)
   have h2 : ∀ σ, Commute (labelProj φE μ) (permOp φQE σ) := fun σ => by
-    rw [labelProj]
-    simpa using commute_groupAlgebraRep_of_eq_mul φE φQ φQE hprod'
-      (fun g h => (hcomm h g).symm) (IrrepLabel.centralIdem_mem_center μ) (single σ 1)
+    simpa using commute_labelProj_right_of_eq_mul hprod hcomm μ (single σ 1)
   have hνl : Commute (labelProj φQ l) (labelProj φQE ν) :=
-    commute_groupAlgebraRep_of_eq_mul φQ φE φQE hprod hcomm
-      (IrrepLabel.centralIdem_mem_center l) _
+    commute_labelProj_left_of_eq_mul hprod hcomm l _
   have hνμ : Commute (labelProj φE μ) (labelProj φQE ν) :=
-    commute_groupAlgebraRep_of_eq_mul φE φQ φQE hprod'
-      (fun g h => (hcomm h g).symm) (IrrepLabel.centralIdem_mem_center μ) _
+    commute_labelProj_right_of_eq_mul hprod hcomm μ _
   have hlμ : Commute (labelProj φQ l) (labelProj φE μ) :=
     commute_groupAlgebraRep_of_commute φQ φE hcomm _ _
   have hPQE : ∀ σ, Commute (labelProj φQ l * labelProj φE μ * labelProj φQE ν)
@@ -209,33 +201,30 @@ theorem dim_le_mul_dim_of_compatible' (hcomm : ∀ g h, Commute (φQ g) (φE h))
   set W := Submodule.span ℂ (Set.range f)
   have hWinv : ∀ σ, ∀ y ∈ W, permOp (pairAction φQE φE) σ *ᵥ y ∈ W := by
     intro σ y hy
-    refine Submodule.span_induction (fun x hx => ?_) (by simp) (fun x y _ _ hx hy => ?_)
-      (fun a x _ hx => ?_) hy
-    · obtain ⟨⟨p, q⟩, rfl⟩ := hx
-      have key : permOp φQE σ * (matrixUnitOp φQE ν p oν * N * matrixUnitOp φE μ oμ q) *
-          permOp φE σ⁻¹ = ∑ p', ∑ q', (IrrepLabel.wedderburnEquiv G (single σ 1) ν p' p *
-            IrrepLabel.wedderburnEquiv G (single σ⁻¹ 1) μ q q') •
-              (matrixUnitOp φQE ν p' oν * N * matrixUnitOp φE μ oμ q') := by
-        have e1 : permOp φQE σ * (matrixUnitOp φQE ν p oν * N * matrixUnitOp φE μ oμ q) *
-            permOp φE σ⁻¹ = (permOp φQE σ * matrixUnitOp φQE ν p oν) * N *
-              (matrixUnitOp φE μ oμ q * permOp φE σ⁻¹) := by
-          simp only [mul_assoc]
-        rw [e1, permOp_mul_matrixUnitOp, matrixUnitOp_mul_permOp, Finset.sum_mul,
-          Finset.sum_mul]
-        refine Finset.sum_congr rfl fun p' _ => ?_
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun q' _ => ?_
-        rw [smul_mul_assoc, smul_mul_assoc, mul_smul_comm, smul_smul]
-      change permOp (pairAction φQE φE) σ *ᵥ
-        vecOfMatrix (matrixUnitOp φQE ν p oν * N * matrixUnitOp φE μ oμ q) ∈ W
-      rw [permOp_pairAction_mulVec, key, vecOfMatrix_sum]
-      refine Submodule.sum_mem _ fun p' _ => ?_
-      rw [vecOfMatrix_sum]
-      refine Submodule.sum_mem _ fun q' _ => ?_
-      rw [vecOfMatrix_smul]
-      exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨(p', q'), rfl⟩)
-    · rw [mulVec_add]; exact Submodule.add_mem _ hx hy
-    · rw [mulVec_smul]; exact Submodule.smul_mem _ _ hx
+    refine mulVec_mem_of_mem_span (fun x hx => ?_) hy
+    obtain ⟨⟨p, q⟩, rfl⟩ := hx
+    have key : permOp φQE σ * (matrixUnitOp φQE ν p oν * N * matrixUnitOp φE μ oμ q) *
+        permOp φE σ⁻¹ = ∑ p', ∑ q', (IrrepLabel.wedderburnEquiv G (single σ 1) ν p' p *
+          IrrepLabel.wedderburnEquiv G (single σ⁻¹ 1) μ q q') •
+            (matrixUnitOp φQE ν p' oν * N * matrixUnitOp φE μ oμ q') := by
+      have e1 : permOp φQE σ * (matrixUnitOp φQE ν p oν * N * matrixUnitOp φE μ oμ q) *
+          permOp φE σ⁻¹ = (permOp φQE σ * matrixUnitOp φQE ν p oν) * N *
+            (matrixUnitOp φE μ oμ q * permOp φE σ⁻¹) := by
+        simp only [mul_assoc]
+      rw [e1, permOp_mul_matrixUnitOp, matrixUnitOp_mul_permOp, Finset.sum_mul,
+        Finset.sum_mul]
+      refine Finset.sum_congr rfl fun p' _ => ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun q' _ => ?_
+      rw [smul_mul_assoc, smul_mul_assoc, mul_smul_comm, smul_smul]
+    change permOp (pairAction φQE φE) σ *ᵥ
+      vecOfMatrix (matrixUnitOp φQE ν p oν * N * matrixUnitOp φE μ oμ q) ∈ W
+    rw [permOp_pairAction_mulVec, key, vecOfMatrix_sum]
+    refine Submodule.sum_mem _ fun p' _ => ?_
+    rw [vecOfMatrix_sum]
+    refine Submodule.sum_mem _ fun q' _ => ?_
+    rw [vecOfMatrix_smul]
+    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨(p', q'), rfl⟩)
   calc l.dim ≤ finrank ℂ W := dim_le_finrank_of_labelProj_mulVec_ne_zero (pairAction φQE φE) l
         hWinv (Submodule.subset_span ⟨(j, b), rfl⟩) hjb
     _ ≤ Fintype.card (Fin ν.dim × Fin μ.dim) := finrank_range_le_card f

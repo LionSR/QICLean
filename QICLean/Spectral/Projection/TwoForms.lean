@@ -356,63 +356,50 @@ theorem one_sub_twoFormSplitProj_eq {E₀ E₁ : Matrix ι ι ℂ}
   rw [Matrix.mul_sub, Matrix.mul_one, Matrix.sub_mul,
     (hE₀.add hE₁).supportWhitening_mul_supportWhiteningInv]
 
+/-- The factors of the oblique idempotent `R₀`: there are Hermitian `N`, `M`, `P` with
+`R₀ = N * P * M` and `1 - R₀ = N * (1 - P) * M`, and `P` removes the cross blocks of the whitened
+forms and separates the signs of their difference. -/
+private theorem exists_twoFormSplitProj_factors {E₀ E₁ : Matrix ι ι ℂ}
+    (hE₀ : E₀.PosSemidef) (hE₁ : E₁.PosSemidef) :
+    ∃ N M P : Matrix ι ι ℂ, N.IsHermitian ∧ M.IsHermitian ∧ P.IsHermitian ∧
+      twoFormSplitProj hE₀ hE₁ = N * P * M ∧ 1 - twoFormSplitProj hE₀ hE₁ = N * (1 - P) * M ∧
+      (1 - P) * (N * E₀ * N) * P = 0 ∧ (1 - P) * (N * E₁ * N) * P = 0 ∧
+      (P * (N * E₀ * N - N * E₁ * N) * P).PosSemidef ∧
+      ((1 - P) * (N * E₁ * N - N * E₀ * N) * (1 - P)).PosSemidef := by
+  have hH := hE₀.add hE₁
+  have hN := hH.supportWhitening_isHermitian
+  have hE₀' := posSemidef_mul_mul_of_isHermitian hE₀ hN
+  have hE₁' := posSemidef_mul_mul_of_isHermitian hE₁ hN
+  have hsum := hH.supportWhitening_mul_self_mul_supportWhitening
+  rw [Matrix.mul_add, Matrix.add_mul] at hsum
+  have hD := hE₀'.isHermitian.sub hE₁'.isHermitian
+  have hQ := hH.isHermitian.isStarProjection_supportProj
+  exact ⟨_, _, _, hN, hH.supportWhiteningInv_isHermitian,
+    Matrix.isHermitian_iff_isSelfAdjoint.mpr
+      (hD.isStarProjection_spectralProjectionGE 0).isSelfAdjoint,
+    rfl, one_sub_twoFormSplitProj_eq hE₀ hE₁,
+    one_sub_spectralProjectionGE_zero_mul_left_mul_eq_zero hE₀' hE₁' hQ hsum,
+    one_sub_spectralProjectionGE_zero_mul_right_mul_eq_zero hE₀' hE₁' hQ hsum,
+    spectralProjectionGE_zero_mul_mul_posSemidef hD,
+    by simpa only [neg_sub] using one_sub_spectralProjectionGE_zero_mul_neg_mul_posSemidef hD⟩
+
 /-- Operator-level cross-form vanishing `(1 - R₀)ᴴ * E₀ * R₀ = 0`. -/
 theorem one_sub_twoFormSplitProj_conjTranspose_mul_left_mul
     {E₀ E₁ : Matrix ι ι ℂ} (hE₀ : E₀.PosSemidef) (hE₁ : E₁.PosSemidef) :
     (1 - twoFormSplitProj hE₀ hE₁)ᴴ * E₀ * twoFormSplitProj hE₀ hE₁ = 0 := by
-  rw [one_sub_twoFormSplitProj_eq hE₀ hE₁]
-  dsimp only [twoFormSplitProj]
-  generalize hNdef : (hE₀.add hE₁).supportWhitening = N
-  generalize hMdef : (hE₀.add hE₁).supportWhiteningInv = M
-  have hN : N.IsHermitian := hNdef ▸ (hE₀.add hE₁).supportWhitening_isHermitian
-  have hM : M.IsHermitian := hMdef ▸ (hE₀.add hE₁).supportWhiteningInv_isHermitian
-  have hE₀' : (N * E₀ * N).PosSemidef := posSemidef_mul_mul_of_isHermitian hE₀ hN
-  have hE₁' : (N * E₁ * N).PosSemidef := posSemidef_mul_mul_of_isHermitian hE₁ hN
-  have hsum : N * E₀ * N + N * E₁ * N = (hE₀.add hE₁).supportProj := by
-    have h := hNdef ▸ (hE₀.add hE₁).supportWhitening_mul_self_mul_supportWhitening
-    simpa only [Matrix.mul_add, Matrix.add_mul] using h
-  have hD : (N * E₀ * N - N * E₁ * N).IsHermitian := hE₀'.isHermitian.sub hE₁'.isHermitian
-  set P := spectralProjectionGE (N * E₀ * N - N * E₁ * N) 0
-  have hP : P.IsHermitian := Matrix.isHermitian_iff_isSelfAdjoint.mpr
-    (hD.isStarProjection_spectralProjectionGE 0).isSelfAdjoint
-  have hvan : (1 - P) * (N * E₀ * N) * P = 0 :=
-    one_sub_spectralProjectionGE_zero_mul_left_mul_eq_zero hE₀' hE₁'
-      (hE₀.add hE₁).isHermitian.isStarProjection_supportProj hsum
-  simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_sub, Matrix.conjTranspose_one,
-    hN.eq, hM.eq, hP.eq]
-  calc
-    M * ((1 - P) * N) * E₀ * (N * P * M) = M * ((1 - P) * (N * E₀ * N) * P) * M := by
-      simp only [Matrix.mul_assoc]
-    _ = 0 := by rw [hvan, Matrix.mul_zero, Matrix.zero_mul]
+  obtain ⟨N, M, P, hN, hM, hP, hR, hR', h, -⟩ := exists_twoFormSplitProj_factors hE₀ hE₁
+  rw [hR', hR, conjTranspose_mul, conjTranspose_mul, (isHermitian_one.sub hP).eq, hN.eq, hM.eq]
+  calc _ = M * ((1 - P) * (N * E₀ * N) * P) * M := by simp only [Matrix.mul_assoc]
+    _ = 0 := by rw [h, Matrix.mul_zero, Matrix.zero_mul]
 
 /-- Operator-level cross-form vanishing `(1 - R₀)ᴴ * E₁ * R₀ = 0`. -/
 theorem one_sub_twoFormSplitProj_conjTranspose_mul_right_mul
     {E₀ E₁ : Matrix ι ι ℂ} (hE₀ : E₀.PosSemidef) (hE₁ : E₁.PosSemidef) :
     (1 - twoFormSplitProj hE₀ hE₁)ᴴ * E₁ * twoFormSplitProj hE₀ hE₁ = 0 := by
-  rw [one_sub_twoFormSplitProj_eq hE₀ hE₁]
-  dsimp only [twoFormSplitProj]
-  generalize hNdef : (hE₀.add hE₁).supportWhitening = N
-  generalize hMdef : (hE₀.add hE₁).supportWhiteningInv = M
-  have hN : N.IsHermitian := hNdef ▸ (hE₀.add hE₁).supportWhitening_isHermitian
-  have hM : M.IsHermitian := hMdef ▸ (hE₀.add hE₁).supportWhiteningInv_isHermitian
-  have hE₀' : (N * E₀ * N).PosSemidef := posSemidef_mul_mul_of_isHermitian hE₀ hN
-  have hE₁' : (N * E₁ * N).PosSemidef := posSemidef_mul_mul_of_isHermitian hE₁ hN
-  have hsum : N * E₀ * N + N * E₁ * N = (hE₀.add hE₁).supportProj := by
-    have h := hNdef ▸ (hE₀.add hE₁).supportWhitening_mul_self_mul_supportWhitening
-    simpa only [Matrix.mul_add, Matrix.add_mul] using h
-  have hD : (N * E₀ * N - N * E₁ * N).IsHermitian := hE₀'.isHermitian.sub hE₁'.isHermitian
-  set P := spectralProjectionGE (N * E₀ * N - N * E₁ * N) 0
-  have hP : P.IsHermitian := Matrix.isHermitian_iff_isSelfAdjoint.mpr
-    (hD.isStarProjection_spectralProjectionGE 0).isSelfAdjoint
-  have hvan : (1 - P) * (N * E₁ * N) * P = 0 :=
-    one_sub_spectralProjectionGE_zero_mul_right_mul_eq_zero hE₀' hE₁'
-      (hE₀.add hE₁).isHermitian.isStarProjection_supportProj hsum
-  simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_sub, Matrix.conjTranspose_one,
-    hN.eq, hM.eq, hP.eq]
-  calc
-    M * ((1 - P) * N) * E₁ * (N * P * M) = M * ((1 - P) * (N * E₁ * N) * P) * M := by
-      simp only [Matrix.mul_assoc]
-    _ = 0 := by rw [hvan, Matrix.mul_zero, Matrix.zero_mul]
+  obtain ⟨N, M, P, hN, hM, hP, hR, hR', -, h, -⟩ := exists_twoFormSplitProj_factors hE₀ hE₁
+  rw [hR', hR, conjTranspose_mul, conjTranspose_mul, (isHermitian_one.sub hP).eq, hN.eq, hM.eq]
+  calc _ = M * ((1 - P) * (N * E₁ * N) * P) * M := by simp only [Matrix.mul_assoc]
+    _ = 0 := by rw [h, Matrix.mul_zero, Matrix.zero_mul]
 
 /-- Operator-level cross-form vanishing `R₀ᴴ * E₀ * (1 - R₀) = 0`. -/
 theorem twoFormSplitProj_conjTranspose_mul_left_mul_one_sub
@@ -436,52 +423,19 @@ theorem twoFormSplitProj_conjTranspose_mul_right_mul_one_sub
 theorem twoFormSplitProj_conjTranspose_mul_sub_mul_posSemidef
     {E₀ E₁ : Matrix ι ι ℂ} (hE₀ : E₀.PosSemidef) (hE₁ : E₁.PosSemidef) :
     ((twoFormSplitProj hE₀ hE₁)ᴴ * (E₀ - E₁) * twoFormSplitProj hE₀ hE₁).PosSemidef := by
-  dsimp only [twoFormSplitProj]
-  generalize hNdef : (hE₀.add hE₁).supportWhitening = N
-  generalize hMdef : (hE₀.add hE₁).supportWhiteningInv = M
-  have hN : N.IsHermitian := hNdef ▸ (hE₀.add hE₁).supportWhitening_isHermitian
-  have hM : M.IsHermitian := hMdef ▸ (hE₀.add hE₁).supportWhiteningInv_isHermitian
-  have hE₀' : (N * E₀ * N).PosSemidef := posSemidef_mul_mul_of_isHermitian hE₀ hN
-  have hE₁' : (N * E₁ * N).PosSemidef := posSemidef_mul_mul_of_isHermitian hE₁ hN
-  have hD : (N * E₀ * N - N * E₁ * N).IsHermitian := hE₀'.isHermitian.sub hE₁'.isHermitian
-  set P := spectralProjectionGE (N * E₀ * N - N * E₁ * N) 0
-  have hP : P.IsHermitian := Matrix.isHermitian_iff_isSelfAdjoint.mpr
-    (hD.isStarProjection_spectralProjectionGE 0).isSelfAdjoint
-  have hpos : (P * (N * E₀ * N - N * E₁ * N) * P).PosSemidef :=
-    spectralProjectionGE_zero_mul_mul_posSemidef hD
-  have hEq :
-      (N * P * M)ᴴ * (E₀ - E₁) * (N * P * M) =
-        M * (P * (N * E₀ * N - N * E₁ * N) * P) * Mᴴ := by
-    simp only [Matrix.conjTranspose_mul, hN.eq, hM.eq, hP.eq]
-    simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc]
-  rw [hEq]
-  exact hpos.mul_mul_conjTranspose_same M
+  obtain ⟨N, M, P, hN, hM, hP, hR, -, -, -, h, -⟩ := exists_twoFormSplitProj_factors hE₀ hE₁
+  convert h.mul_mul_conjTranspose_same M using 1
+  simp only [hR, conjTranspose_mul, hN.eq, hM.eq, hP.eq, Matrix.mul_sub, Matrix.sub_mul,
+    Matrix.mul_assoc]
 
 /-- Sign-definiteness on the second sector: `(1 - R₀)ᴴ * (E₁ - E₀) * (1 - R₀) ≥ 0`. -/
 theorem one_sub_twoFormSplitProj_conjTranspose_mul_sub_mul_posSemidef
     {E₀ E₁ : Matrix ι ι ℂ} (hE₀ : E₀.PosSemidef) (hE₁ : E₁.PosSemidef) :
     ((1 - twoFormSplitProj hE₀ hE₁)ᴴ * (E₁ - E₀) * (1 - twoFormSplitProj hE₀ hE₁)).PosSemidef := by
-  rw [one_sub_twoFormSplitProj_eq hE₀ hE₁]
-  generalize hNdef : (hE₀.add hE₁).supportWhitening = N
-  generalize hMdef : (hE₀.add hE₁).supportWhiteningInv = M
-  have hN : N.IsHermitian := hNdef ▸ (hE₀.add hE₁).supportWhitening_isHermitian
-  have hM : M.IsHermitian := hMdef ▸ (hE₀.add hE₁).supportWhiteningInv_isHermitian
-  have hE₀' : (N * E₀ * N).PosSemidef := posSemidef_mul_mul_of_isHermitian hE₀ hN
-  have hE₁' : (N * E₁ * N).PosSemidef := posSemidef_mul_mul_of_isHermitian hE₁ hN
-  have hD : (N * E₀ * N - N * E₁ * N).IsHermitian := hE₀'.isHermitian.sub hE₁'.isHermitian
-  set P := spectralProjectionGE (N * E₀ * N - N * E₁ * N) 0
-  have hP : P.IsHermitian := Matrix.isHermitian_iff_isSelfAdjoint.mpr
-    (hD.isStarProjection_spectralProjectionGE 0).isSelfAdjoint
-  have hpos : ((1 - P) * (N * E₁ * N - N * E₀ * N) * (1 - P)).PosSemidef := by
-    simpa only [neg_sub] using one_sub_spectralProjectionGE_zero_mul_neg_mul_posSemidef hD
-  have hEq :
-      (N * (1 - P) * M)ᴴ * (E₁ - E₀) * (N * (1 - P) * M) =
-        M * ((1 - P) * (N * E₁ * N - N * E₀ * N) * (1 - P)) * Mᴴ := by
-    simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_sub, Matrix.conjTranspose_one,
-      hN.eq, hM.eq, hP.eq]
-    simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc]
-  rw [hEq]
-  exact hpos.mul_mul_conjTranspose_same M
+  obtain ⟨N, M, P, hN, hM, hP, -, hR, -, -, -, h⟩ := exists_twoFormSplitProj_factors hE₀ hE₁
+  convert h.mul_mul_conjTranspose_same M using 1
+  rw [hR, conjTranspose_mul, conjTranspose_mul, (isHermitian_one.sub hP).eq, hN.eq, hM.eq]
+  simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc]
 
 end TwoFormSplit
 

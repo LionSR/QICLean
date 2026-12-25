@@ -1,4 +1,4 @@
-\section{The rough inverse bound on the low-defect subspace}
+\section{A uniform rough rate for the retained components}
 
 Fix five nonzero finite-dimensional spaces of dimensions $d_0,\ldots,d_4$,
 with physical factors $0,1,2$ and auxiliary factors $3,4$. Put
@@ -42,36 +42,4 @@ For $k\geq0$ and $t>0$, write
   $\log\binom{k}{|B|}\leq kh(\tau)$ accounts for all three binomial
   contributions. Multiply this scalar bound by the actual squared
   component norm.
-\end{proof}
-
-\begin{theorem}[Actual low-defect inverse compression]
-  \label{thm:actual_low_defect_inverse_rough_compression}
-  \lean{Matrix.exists_replicaLowDefectProjection_inverse_rough_compression_le}
-  \leanok
-  For every $t>0$ with $4t\leq1$, a constant $C\geq0$ depending only
-  on $t$ and the five spaces has the following property.
-  Let $k\geq0$, let $\Omega$ be a unit physical vector, and let
-  $\lambda_3,\lambda_4,\tau,S,\varepsilon$ satisfy the label lower bound
-  and $0\leq\tau\leq\tfrac12$ in Theorem~\ref{thm:actual_component_inverse_rough_uniform}.
-  Let $P$ be the orthogonal projection onto the intersection of
-  simultaneous permutation symmetry, the two original auxiliary
-  label spaces, and defect count at most $\tau k$.
-  Let $U$ be the unitary change from five-factor coordinates to the
-  physical-and-two-auxiliary copy coordinates, and set $H=UA_k^{-1}U^*$. With $c_k$ given by~(\ref{eq:rough_uniform_rate}),
-  \begin{align}
-    PHP\leq (k+1)e^{kh(\tau)}c_kP.
-  \end{align}
-  This is the rough inverse compression estimate in
-  \cite[Section~8]{OpenAI2026AreaLaw}.
-\end{theorem}
-\begin{proof}\leanok
-  \uses{thm:actual_component_inverse_rough_uniform,thm:replica_low_defect_compression_from_components}
-  The inverse squared metric is positive, and this remains true
-  after changing coordinates. Every vector in the range of $P$
-  satisfies the original symmetry and two label equations.
-  Apply the uniform bound to each of its actual excitation components.
-  The excitation compression inequality bounds the sum by the number
-  of retained subsets, at most $(k+1)e^{kh(\tau)}$.
-  No commutation between the metric and the excitation projections
-  is used.
 \end{proof}

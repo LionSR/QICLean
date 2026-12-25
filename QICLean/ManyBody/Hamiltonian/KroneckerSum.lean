@@ -9,9 +9,6 @@ public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Gaps of a Kronecker sum
@@ -38,11 +35,10 @@ at commit `71c1185e9352a3b5237b37a6840640751da6ca2d`, and stated over any commut
   vector of a Kronecker sum is a product of gapped unique ground vectors of the factors, with
   the same gap.
 
-The converse is variational. With `a`, `b` the minimum eigenvalues of `A`, `B` and `u`, `v`
-unit eigenvectors, `A ⊗ 1 + 1 ⊗ B ≥ a + b` and `u ⊗ v` has energy `a + b`; the gap inequality
-evaluated on `u ⊗ v` forces `|⟨Ω, u ⊗ v⟩| = 1`, so `Ω` is `u ⊗ v` up to a phase, which is
-absorbed into `u`. Compressing the gap inequality along `ξ ↦ ξ ⊗ v` and `η ↦ u ⊗ η` gives the
-gaps of the factors. The converse is moved from TNLean,
+For the converse, `E₀` is a sum `a + b` of eigenvalues of `A` and `B` by the diagonalization, so the
+product of their eigenvectors lies on the line through `Ω`, and the phase is absorbed into `u`. The
+maps `ξ ↦ ξ ⊗ v` and `η ↦ u ⊗ η` send eigenvectors of `A` and `B` to eigenvectors of the sum, which
+gives the gaps and the ground spaces of the factors. The converse is moved from TNLean,
 `TNLean/Lattice/ProductGroundState.lean` at commit `e41c3b63`.
 * `ManyBody.exists_isGapped_factors_of_sum_place`: gapped ground vectors of a sum of single-site
   Hamiltonians.
@@ -267,237 +263,34 @@ theorem groundSpace_kronecker_add_eq_span {A : Matrix α α ℂ} {B : Matrix β 
 
 section Converse
 
-open scoped MatrixOrder Matrix.Norms.L2Operator
-
-omit [Fintype α] in
-variable [Finite α] in
-/-- Restrict the tensor-sum projector gap along the unit vector in the second factor.
-TNLean one-dimensional note, Lemma reductions, part1_arealaw.tex:71–80. -/
-private theorem gap_left_of_kronecker_sum
-    (HA : Matrix α α ℂ) (HB : Matrix β β ℂ) (u : α → ℂ) (v : β → ℂ)
-    (E b Δ : ℝ) (hv : star v ⬝ᵥ v = 1)
-    (hb : star v ⬝ᵥ (HB *ᵥ v) = (b : ℂ))
-    (hgap : (HA ⊗ₖ (1 : Matrix β β ℂ) + (1 : Matrix α α ℂ) ⊗ₖ HB -
-      (E : ℂ) • 1 - (Δ : ℂ) •
-        (1 - vecMulVec (fun p : α × β ↦ u p.1 * v p.2)
-          (star fun p : α × β ↦ u p.1 * v p.2))).PosSemidef) :
-    (HA - ((E - b : ℝ) : ℂ) • 1 -
-      (Δ : ℂ) • (1 - vecMulVec u (star u))).PosSemidef := by
-  let _ := Fintype.ofFinite α
-  let V : Matrix (α × β) α ℂ := fun p i ↦ if p.1 = i then v p.2 else 0
-  have hV : Vᴴ * V = 1 := by
-    have hv' : ∑ j, star (v j) * v j = 1 := hv
-    ext i j
-    change (∑ p : α × β, star (V p i) * V p j) = if i = j then 1 else 0
-    by_cases hij : i = j
-    · subst j
-      simpa [V, Fintype.sum_prod_type] using hv'
-    · simp [V, Fintype.sum_prod_type, hij, Ne.symm hij]
-  have hAV : (HA ⊗ₖ (1 : Matrix β β ℂ)) * V = V * HA := by
-    ext ⟨i, j⟩ k
-    change (∑ p : α × β, HA i p.1 * (1 : Matrix β β ℂ) j p.2 * V p k) =
-      ∑ a : α, V (i, j) a * HA a k
-    simp [V, Fintype.sum_prod_type, Matrix.one_apply, mul_comm]
-  have hBV : Vᴴ * (((1 : Matrix α α ℂ) ⊗ₖ HB) * V) = (b : ℂ) • 1 := by
-    have hb' : ∑ j, star (v j) * (∑ k, HB j k * v k) = (b : ℂ) := hb
-    ext i j
-    change (∑ p : α × β, star (V p i) *
-      (∑ s : α × β, (1 : Matrix α α ℂ) p.1 s.1 * HB p.2 s.2 * V s j)) =
-        (b : ℂ) * if i = j then 1 else 0
-    by_cases hij : i = j
-    · subst j
-      simpa [V, Fintype.sum_prod_type, Matrix.one_apply] using hb'
-    · simp [V, Fintype.sum_prod_type, Matrix.one_apply, hij, Ne.symm hij]
-  have hVu : Vᴴ *ᵥ (fun p : α × β ↦ u p.1 * v p.2) = u := by
-    have hv' : ∑ j, star (v j) * v j = 1 := hv
-    funext i
-    change (∑ p : α × β, star (V p i) * (u p.1 * v p.2)) = u i
-    simpa [V, apply_ite, Fintype.sum_prod_type, mul_left_comm, ← Finset.mul_sum] using
-      congrArg (u i * ·) hv'
-  have hPV : Vᴴ * vecMulVec (fun p : α × β ↦ u p.1 * v p.2)
-      (star fun p : α × β ↦ u p.1 * v p.2) * V = vecMulVec u (star u) := by
-    have hrow : (star fun p : α × β ↦ u p.1 * v p.2) ᵥ* V = star u := by
-      simpa only [star_mulVec, conjTranspose_conjTranspose] using congrArg star hVu
-    rw [mul_vecMulVec, vecMulVec_mul, hVu, hrow]
-  have hAV' : Vᴴ * (HA ⊗ₖ (1 : Matrix β β ℂ)) * V = HA := by
-    rw [Matrix.mul_assoc, hAV, ← Matrix.mul_assoc, hV, Matrix.one_mul]
-  have hBV' : Vᴴ * ((1 : Matrix α α ℂ) ⊗ₖ HB) * V = (b : ℂ) • 1 := by
-    rw [Matrix.mul_assoc, hBV]
-  have hcompress : Vᴴ * (HA ⊗ₖ (1 : Matrix β β ℂ) +
-      (1 : Matrix α α ℂ) ⊗ₖ HB - (E : ℂ) • 1 - (Δ : ℂ) •
-        (1 - vecMulVec (fun p : α × β ↦ u p.1 * v p.2)
-          (star fun p : α × β ↦ u p.1 * v p.2))) * V =
-        HA - ((E - b : ℝ) : ℂ) • 1 -
-          (Δ : ℂ) • (1 - vecMulVec u (star u)) := by
-    simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_add, Matrix.add_mul,
-      Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hAV', hBV', hPV, hV]
-    push_cast
-    rw [sub_smul]
-    abel
-  rw [← hcompress]
-  exact hgap.conjTranspose_mul_mul_same V
-
-/-- The eigen-equation of a coordinate vector in the operator form of the gapped ground-state
-iff. -/
-private theorem toEuclideanCLM_toLp_eq_smul {γ : Type*} [Fintype γ] [DecidableEq γ]
-    {K : Matrix γ γ ℂ} {E : ℝ} {w : γ → ℂ} (h : K *ᵥ w = (E : ℂ) • w) :
-    toEuclideanCLM (n := γ) (𝕜 := ℂ) K (WithLp.toLp 2 w) = (E : ℂ) • WithLp.toLp 2 w := by
-  rw [← (WithLp.ofLp_injective 2).eq_iff, ofLp_toEuclideanCLM, WithLp.ofLp_smul]
-  exact h
-
-omit [Fintype α] [Fintype β] in
-/-- A tensor sum `H_A ⊗ 1 + 1 ⊗ H_B` of Hermitian matrices is Hermitian. -/
-private theorem isHermitian_kronecker_sum {HA : Matrix α α ℂ} {HB : Matrix β β ℂ}
-    (hA : HA.IsHermitian) (hB : HB.IsHermitian) :
-    (HA ⊗ₖ (1 : Matrix β β ℂ) + (1 : Matrix α α ℂ) ⊗ₖ HB).IsHermitian := by
-  simp only [IsHermitian, conjTranspose_add, conjTranspose_kronecker, conjTranspose_one, hA.eq,
-    hB.eq]
-
-/-- A gapped ground vector `ω` of `H_A ⊗ 1 + 1 ⊗ H_B` is `u ⊗ v` with `E₀ = a + b`, where `u` and
-`v` are unit vectors spanning the ground spaces of `H_A` at `a` and `H_B` at `b`, both gapped
-with the same gap `Δ`. -/
-private theorem exists_gapped_factors_of_gap {HA : Matrix α α ℂ} {HB : Matrix β β ℂ}
-    (hA : HA.IsHermitian)
-    (hB : HB.IsHermitian) {ω : α × β → ℂ} (hω : star ω ⬝ᵥ ω = 1) {E₀ Δ : ℝ} (hΔ : 0 < Δ)
-    (hev : (HA ⊗ₖ (1 : Matrix β β ℂ) + (1 : Matrix α α ℂ) ⊗ₖ HB) *ᵥ ω = (E₀ : ℂ) • ω)
-    (hgap : (HA ⊗ₖ (1 : Matrix β β ℂ) + (1 : Matrix α α ℂ) ⊗ₖ HB - (E₀ : ℂ) • 1 -
-      (Δ : ℂ) • (1 - vecMulVec ω (star ω))).PosSemidef) :
-    ∃ (a b : ℝ) (u : α → ℂ) (v : β → ℂ), E₀ = a + b ∧
-      (ω = fun p ↦ u p.1 * v p.2) ∧
-        (‖WithLp.toLp 2 u‖ = 1 ∧ IsGapped HA a Δ ∧
-          groundSpace HA a = Submodule.span ℂ {WithLp.toLp 2 u}) ∧
-        (‖WithLp.toLp 2 v‖ = 1 ∧ IsGapped HB b Δ ∧
-          groundSpace HB b = Submodule.span ℂ {WithLp.toLp 2 v}) := by
-  have hne : Nonempty (α × β) := by
-    by_contra h
-    rw [not_nonempty_iff] at h
-    simp [dotProduct] at hω
-  have : Nonempty α := ⟨(Classical.arbitrary (α × β)).1⟩
-  have : Nonempty β := ⟨(Classical.arbitrary (α × β)).2⟩
-  obtain ⟨a, u, hu, hu1, hua⟩ := exists_unit_eigenvector_minEigenvalue hA
-  obtain ⟨b, v, hv, hv1, hvb⟩ := exists_unit_eigenvector_minEigenvalue hB
-  set H := HA ⊗ₖ (1 : Matrix β β ℂ) + (1 : Matrix α α ℂ) ⊗ₖ HB with hH
-  set ψ : α × β → ℂ := fun p ↦ u p.1 * v p.2 with hψ
-  -- `H - (a + b)` is positive semidefinite.
-  have hsplit : H - ((a + b : ℝ) : ℂ) • 1 =
-      (HA - (a : ℂ) • 1) ⊗ₖ (1 : Matrix β β ℂ) + (1 : Matrix α α ℂ) ⊗ₖ (HB - (b : ℂ) • 1) := by
-    have e1 : (HA - (a : ℂ) • 1) ⊗ₖ (1 : Matrix β β ℂ) =
-        HA ⊗ₖ (1 : Matrix β β ℂ) - (a : ℂ) • 1 := by
-      ext ⟨i, j⟩ ⟨k, l⟩
-      by_cases hik : i = k <;> by_cases hjl : j = l <;> simp [hik, hjl]
-    have e2 : (1 : Matrix α α ℂ) ⊗ₖ (HB - (b : ℂ) • 1) =
-        (1 : Matrix α α ℂ) ⊗ₖ HB - (b : ℂ) • 1 := by
-      ext ⟨i, j⟩ ⟨k, l⟩
-      by_cases hik : i = k <;> by_cases hjl : j = l <;> simp [hik, hjl]
-    rw [e1, e2, hH]
-    push_cast
-    rw [add_smul]
-    abel
-  have hlow : (H - ((a + b : ℝ) : ℂ) • 1).PosSemidef := by
-    rw [hsplit]
-    exact (hua.kronecker PosSemidef.one).add (PosSemidef.one.kronecker hvb)
-  -- `E₀ ≥ a + b`.
-  have hE : a + b ≤ E₀ := by
-    have h := (RCLike.nonneg_iff.mp (hlow.dotProduct_mulVec_nonneg ω)).1
-    rw [sub_mulVec, hev, smul_mulVec, one_mulVec, dotProduct_sub, dotProduct_smul,
-      dotProduct_smul, hω] at h
-    simpa using h
-  -- `ψ` has energy `a + b`.
-  have hψH : H *ᵥ ψ = ((a + b : ℝ) : ℂ) • ψ := by
-    rw [hH, add_mulVec, kronecker_mulVec_mul, kronecker_mulVec_mul, one_mulVec, one_mulVec,
-      hu, hv]
-    funext p
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hψ]
-    push_cast
-    ring
-  have hψ1 : star ψ ⬝ᵥ ψ = 1 := by rw [hψ, star_mul_dotProduct_mul, hu1, hv1, one_mul]
-  -- The gap inequality evaluated on `ψ`.
-  set z := star ω ⬝ᵥ ψ with hz
-  have hgψ := (RCLike.nonneg_iff.mp (hgap.dotProduct_mulVec_nonneg ψ)).1
-  have hstar : star ψ ⬝ᵥ ω = star z := by rw [hz, star_dotProduct]
-  rw [sub_mulVec, sub_mulVec, hψH, smul_mulVec, one_mulVec, smul_mulVec, sub_mulVec,
-    one_mulVec, vecMulVec_mulVec, dotProduct_sub, dotProduct_sub, dotProduct_smul,
-    dotProduct_smul, dotProduct_smul, dotProduct_sub, dotProduct_smul, hψ1, hstar] at hgψ
-  have hw : star z * (star ω ⬝ᵥ ψ) = (Complex.normSq z : ℂ) := by
-    rw [← hz, Complex.normSq_eq_conj_mul_self, RCLike.star_def]
-  rw [op_smul_eq_mul, hw] at hgψ
-  have hreal : (0 : ℝ) ≤ (a + b) - E₀ - Δ * (1 - Complex.normSq z) := by
-    have h := hgψ
-    simp only [smul_eq_mul, mul_one] at h
-    norm_cast at h
-  have hz1 : 1 ≤ Complex.normSq z := by nlinarith only [hΔ, hE, hreal]
-  -- `ω` is the multiple `conj z • ψ` of the product vector.
-  have hdiff : star (ω - star z • ψ) ⬝ᵥ (ω - star z • ψ) = 1 - (Complex.normSq z : ℂ) := by
-    rw [star_sub, star_smul, star_star, sub_dotProduct, dotProduct_sub, dotProduct_sub,
-      smul_dotProduct, smul_dotProduct, dotProduct_smul, dotProduct_smul, hω, hψ1, hstar, ← hz]
-    rw [Complex.normSq_eq_conj_mul_self]
-    simp only [smul_eq_mul, RCLike.star_def]
-    ring
-  have hnn := (dotProduct_star_self_nonneg (ω - star z • ψ))
-  rw [hdiff] at hnn
-  have hz0 : Complex.normSq z = 1 := by
-    have hle : Complex.normSq z ≤ 1 := by
-      have := (Complex.nonneg_iff.mp hnn).1
-      simpa using this
-    exact le_antisymm hle hz1
-  have hEeq : E₀ = a + b := by
-    rw [hz0] at hreal
-    linarith
-  have h0 : star (ω - star z • ψ) ⬝ᵥ (ω - star z • ψ) = 0 := by
-    rw [hdiff, hz0]
-    simp
-  have heq := dotProduct_star_self_eq_zero.mp h0
-  have hprod : ω = fun p ↦ (star z * u p.1) * v p.2 := by
-    funext p
-    have hp := congrFun heq p
-    simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, sub_eq_zero] at hp
-    rw [hp, hψ]
-    ring
-  let u' : α → ℂ := star z • u
-  have hzunit : z * star z = 1 := by
-    simpa only [RCLike.star_def, hz0, Complex.ofReal_one] using Complex.mul_conj z
-  have hu'1 : star u' ⬝ᵥ u' = 1 := by
-    change star (star z • u) ⬝ᵥ (star z • u) = 1
-    rw [star_smul, star_star, smul_dotProduct, dotProduct_smul, hu1]
-    simpa only [smul_eq_mul, mul_one] using hzunit
-  have hu' : HA *ᵥ u' = (a : ℂ) • u' := by
-    dsimp only [u']
-    rw [mulVec_smul, hu, smul_comm]
-  have hgap' : (HA ⊗ₖ (1 : Matrix β β ℂ) + (1 : Matrix α α ℂ) ⊗ₖ HB -
-      (E₀ : ℂ) • 1 - (Δ : ℂ) •
-        (1 - vecMulVec (fun p : α × β ↦ u' p.1 * v p.2)
-          (star fun p : α × β ↦ u' p.1 * v p.2))).PosSemidef := by
-    simpa only [u', Pi.smul_apply, smul_eq_mul, ← hprod] using hgap
-  have hga : (HA - (a : ℂ) • 1 -
-      (Δ : ℂ) • (1 - vecMulVec u' (star u'))).PosSemidef := by
-    have hb : star v ⬝ᵥ (HB *ᵥ v) = (b : ℂ) := by
-      rw [hv, dotProduct_smul, hv1, smul_eq_mul, mul_one]
-    simpa only [hEeq, add_sub_cancel_right] using
-      gap_left_of_kronecker_sum HA HB u' v E₀ b Δ hv1 hb hgap'
-  have hswap : (HB ⊗ₖ (1 : Matrix α α ℂ) + (1 : Matrix β β ℂ) ⊗ₖ HA -
-      (E₀ : ℂ) • 1 - (Δ : ℂ) •
-        (1 - vecMulVec (fun p : β × α ↦ v p.1 * u' p.2)
-          (star fun p : β × α ↦ v p.1 * u' p.2))).PosSemidef := by
-    convert hgap'.submatrix (Equiv.prodComm β α) using 1
-    ext ⟨i, j⟩ ⟨k, l⟩
-    simp [Matrix.submatrix_apply, Matrix.one_apply, vecMulVec_apply, Pi.star_apply,
-      Prod.mk.injEq, and_comm, mul_comm, add_comm]
-  have hgb : (HB - (b : ℂ) • 1 -
-      (Δ : ℂ) • (1 - vecMulVec v (star v))).PosSemidef := by
-    have ha : star u' ⬝ᵥ (HA *ᵥ u') = (a : ℂ) := by
-      rw [hu', dotProduct_smul, hu'1, smul_eq_mul, mul_one]
-    simpa only [hEeq, add_sub_cancel_left] using
-      gap_left_of_kronecker_sum HB HA v u' E₀ a Δ hu'1 ha hswap
-  refine ⟨a, b, u', v, hEeq, hprod, ?_, ?_⟩
-  · exact ((isGapped_and_groundSpace_eq_span_iff hΔ _).mp
-      ⟨EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct hu'1,
-        toEuclideanCLM_toLp_eq_smul hu', hga⟩).2
-  · exact ((isGapped_and_groundSpace_eq_span_iff hΔ _).mp
-      ⟨EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct hv1,
-        toEuclideanCLM_toLp_eq_smul hv, hgb⟩).2
+/-- Let `T` be injective and intertwine `H` with `K + b`. If `H` is gapped at `a + b` with ground
+space the line through `T u`, then `K` is gapped at `a` with the same gap and ground space the line
+through `u`: an eigenvector of `K` is sent to one of `H`. -/
+private theorem isGapped_and_groundSpace_eq_span_of_intertwine {γ : Type*}
+    [Fintype γ] [DecidableEq γ] {H : Matrix γ γ ℂ} {K : Matrix α α ℂ} {a b Δ : ℝ}
+    (T : EuclideanSpace ℂ α →ₗ[ℂ] EuclideanSpace ℂ γ) (hT : Function.Injective T)
+    (hTK : ∀ x, toEuclideanLin H (T x) = T (toEuclideanLin K x) + (b : ℂ) • T x)
+    {u : EuclideanSpace ℂ α} (hu : u ≠ 0) (hgap : IsGapped H (a + b) Δ)
+    (hspan : groundSpace H (a + b) = Submodule.span ℂ {T u}) :
+    IsGapped K a Δ ∧ groundSpace K a = Submodule.span ℂ {u} := by
+  have hgs : groundSpace K a = Submodule.span ℂ {u} := by
+    ext x
+    have h : T x ∈ groundSpace H (a + b) ↔ x ∈ groundSpace K a := by
+      rw [mem_groundSpace_iff, mem_groundSpace_iff, hTK, Complex.ofReal_add, add_smul,
+        add_left_inj, ← map_smul, hT.eq_iff]
+    simp only [← h, hspan, Submodule.mem_span_singleton, ← map_smul, hT.eq_iff]
+  refine ⟨⟨by simpa [hgs] using hu, fun μ hμ ↦ ?_⟩, hgs⟩
+  obtain ⟨x, hx⟩ := hμ.exists_hasEigenvector
+  have h := hgap.2 (μ + b) (Module.End.hasEigenvalue_of_hasEigenvector (x := T x)
+    ⟨Module.End.mem_eigenspace_iff.mpr (by rw [hTK, hx.apply_eq_smul, map_smul, add_smul]),
+      (map_ne_zero_iff T hT).mpr hx.2⟩)
+  push_cast at h ⊢
+  exact h.imp add_right_cancel fun h ↦ by
+    rw [add_right_comm] at h
+    exact le_of_add_le_add_right h
 
 /-- **A gapped unique ground vector of a Kronecker sum is a product.** If `A` and `B` are
-Hermitian and `A ⊗ 1 + 1 ⊗ B` is gapped at `E₀` with gap `Δ > 0` and ground space the line
+Hermitian and `A ⊗ 1 + 1 ⊗ B` is gapped at `E₀` with gap `Δ` and ground space the line
 through the unit vector `Ω`, then `Ω = u ⊗ v` for unit vectors `u`, `v`, `E₀ = a + b`, and `A`
 and `B` are gapped at `a` and `b` with the same gap `Δ` and ground spaces the lines through `u`
 and `v`. This is the converse of `IsGapped.kronecker_add` and
@@ -507,7 +300,7 @@ TNLean one-dimensional note, Lemma reductions, `part1_arealaw.tex`, lines 71–8
 `01-preliminaries.tex`, lines 123–134. -/
 theorem exists_isGapped_factors_of_kronecker_sum
     {HA : Matrix α α ℂ} {HB : Matrix β β ℂ} (hA : HA.IsHermitian) (hB : HB.IsHermitian)
-    {E₀ Δ : ℝ} {Ω : EuclideanSpace ℂ (α × β)} (hΔ : 0 < Δ) (hunit : ‖Ω‖ = 1)
+    {E₀ Δ : ℝ} {Ω : EuclideanSpace ℂ (α × β)} (hunit : ‖Ω‖ = 1)
     (hgs : IsGapped (HA ⊗ₖ (1 : Matrix β β ℂ) + (1 : Matrix α α ℂ) ⊗ₖ HB) E₀ Δ)
     (hspan : groundSpace (HA ⊗ₖ (1 : Matrix β β ℂ) + (1 : Matrix α α ℂ) ⊗ₖ HB) E₀ =
       Submodule.span ℂ {Ω}) :
@@ -515,14 +308,66 @@ theorem exists_isGapped_factors_of_kronecker_sum
       (∀ p : α × β, Ω p = u p.1 * v p.2) ∧
         (‖u‖ = 1 ∧ IsGapped HA a Δ ∧ groundSpace HA a = Submodule.span ℂ {u}) ∧
         (‖v‖ = 1 ∧ IsGapped HB b Δ ∧ groundSpace HB b = Submodule.span ℂ {v}) := by
-  have hev := mulVec_eq_of_groundSpace_eq_span hspan
-  have hgap := hgs.posSemidef_sub_smul_one (isHermitian_kronecker_sum hA hB) hunit hspan
-  have hω : star (WithLp.ofLp Ω) ⬝ᵥ WithLp.ofLp Ω = 1 := by
-    simpa only [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] using
-      inner_self_eq_one_of_norm_eq_one (𝕜 := ℂ) hunit
-  obtain ⟨a, b, u, v, hE, hprod, hu, hv⟩ :=
-    exists_gapped_factors_of_gap hA hB hω hΔ hev hgap
-  exact ⟨a, b, WithLp.toLp 2 u, WithLp.toLp 2 v, hE, fun p ↦ congrFun hprod p, hu, hv⟩
+  set H := HA ⊗ₖ (1 : Matrix β β ℂ) + (1 : Matrix α α ℂ) ⊗ₖ HB with hH
+  -- the products `x ⊗ y`
+  let P : EuclideanSpace ℂ α →ₗ[ℂ] EuclideanSpace ℂ β →ₗ[ℂ] EuclideanSpace ℂ (α × β) :=
+    LinearMap.mk₂ ℂ (fun x y ↦ WithLp.toLp 2 fun p ↦ x p.1 * y p.2)
+      (fun _ _ _ ↦ by ext p; simp [add_mul]) (fun _ _ _ ↦ by ext p; simp [mul_assoc])
+      (fun _ _ _ ↦ by ext p; simp [mul_add]) (fun _ _ _ ↦ by ext p; simp [mul_left_comm])
+  have hP (x : EuclideanSpace ℂ α) (y : EuclideanSpace ℂ β) (p : α × β) :
+      P x y p = x p.1 * y p.2 := rfl
+  have hPn (x : EuclideanSpace ℂ α) (y : EuclideanSpace ℂ β) : ‖P x y‖ = ‖x‖ * ‖y‖ := by
+    rw [← sq_eq_sq₀ (norm_nonneg _) (by positivity), mul_pow, EuclideanSpace.norm_sq_eq,
+      EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fintype.sum_prod_type,
+      Finset.sum_mul_sum]
+    simp only [hP, norm_mul, mul_pow]
+  have hPH (x : EuclideanSpace ℂ α) (y : EuclideanSpace ℂ β) : toEuclideanLin H (P x y) =
+      P (toEuclideanLin HA x) y + P x (toEuclideanLin HB y) := by
+    apply WithLp.ofLp_injective 2
+    change H *ᵥ (fun p ↦ x p.1 * y p.2) = _
+    rw [hH, add_mulVec, kronecker_mulVec_mul, kronecker_mulVec_mul, one_mulVec, one_mulVec]
+    rfl
+  -- the energy is a sum of eigenvalues
+  obtain ⟨p, hp⟩ : ∃ p : α × β, hA.eigenvalues p.1 + hB.eigenvalues p.2 = E₀ := by
+    rw [hH, hA.kronecker_add_eq_conj hB, isGapped_unitary_conj_iff (kronecker_mem_unitary
+      hA.eigenvectorUnitary.property hB.eigenvectorUnitary.property)] at hgs
+    exact ((isGapped_diagonal_iff fun p : α × β ↦
+      hA.eigenvalues p.1 + hB.eigenvalues p.2).mp hgs).1
+  set x := hA.eigenvectorBasis p.1
+  set v := hB.eigenvectorBasis p.2
+  have hv : ‖v‖ = 1 := hB.eigenvectorBasis.norm_eq_one _
+  have hHx : toEuclideanLin HA x = (hA.eigenvalues p.1 : ℂ) • x :=
+    mem_groundSpace_iff.mp (eigenvectorBasis_mem_groundSpace hA rfl)
+  have hHv : toEuclideanLin HB v = (hB.eigenvalues p.2 : ℂ) • v :=
+    mem_groundSpace_iff.mp (eigenvectorBasis_mem_groundSpace hB rfl)
+  obtain ⟨c, hc⟩ : ∃ c : ℂ, c • Ω = P x v := by
+    rw [← Submodule.mem_span_singleton, ← hspan, mem_groundSpace_iff, hPH, hHx, hHv, ← hp]
+    simp [add_smul]
+  have hc1 : ‖c‖ = 1 := by
+    have h := congrArg norm hc
+    rwa [norm_smul, hunit, mul_one, hPn, hv, mul_one, hA.eigenvectorBasis.norm_eq_one] at h
+  have hc0 : c ≠ 0 := norm_ne_zero_iff.mp (by simp [hc1])
+  set u := c⁻¹ • x
+  have hu : ‖u‖ = 1 := by
+    rw [norm_smul, norm_inv, hc1, hA.eigenvectorBasis.norm_eq_one]; simp
+  have hΩ : Ω = P u v := by
+    rw [map_smul, LinearMap.smul_apply, ← hc, inv_smul_smul₀ hc0]
+  have hHu : toEuclideanLin HA u = (hA.eigenvalues p.1 : ℂ) • u := by
+    rw [map_smul, hHx, smul_comm]
+  have hu0 : u ≠ 0 := norm_ne_zero_iff.mp (by simp [hu])
+  have hv0 : v ≠ 0 := norm_ne_zero_iff.mp (by simp [hv])
+  have hinj {x : EuclideanSpace ℂ α} {y : EuclideanSpace ℂ β} (h : P x y = 0) : x = 0 ∨ y = 0 := by
+    simpa [hPn] using congrArg norm h
+  rw [hΩ] at hspan
+  refine ⟨hA.eigenvalues p.1, hB.eigenvalues p.2, u, v, hp.symm, fun q ↦ by rw [hΩ, hP],
+    ⟨hu, isGapped_and_groundSpace_eq_span_of_intertwine (P.flip v)
+      ((injective_iff_map_eq_zero _).mpr fun y hy ↦ (hinj hy).resolve_right hv0) (fun y ↦ ?_) hu0
+      (hp ▸ hgs) (hp ▸ hspan)⟩,
+    hv, isGapped_and_groundSpace_eq_span_of_intertwine (P u)
+      ((injective_iff_map_eq_zero _).mpr fun y hy ↦ (hinj hy).resolve_left hu0) (fun y ↦ ?_) hv0
+      ((add_comm _ _).trans hp ▸ hgs) ((add_comm _ _).trans hp ▸ hspan)⟩
+  · simp [hPH, hHv]
+  · rw [hPH, hHu, map_smul, LinearMap.smul_apply, add_comm]
 
 end Converse
 
@@ -536,7 +381,7 @@ section ProductGround
 ## Gapped ground vectors of a sum of single-site Hamiltonians
 
 Let `H = ∑ᵥ Hᵥ ⊗ 1`, where each Hermitian `Hᵥ` acts on the single site `v` of a nonempty finite
-set of sites. If `H` is gapped at `E₀` with gap `Δ > 0` and its ground space is the line through
+set of sites. If `H` is gapped at `E₀` with gap `Δ` and its ground space is the line through
 a unit vector `Ω`, then `Ω = ⨂ᵥ ωᵥ` for unit vectors `ωᵥ`, `E₀ = ∑ᵥ aᵥ`, and each `Hᵥ` is
 gapped at `aᵥ` with the same gap `Δ` and ground space the line through `ωᵥ`.
 
@@ -620,7 +465,7 @@ private theorem place_mulVec_siteProduct (u : ∀ v, EuclideanSpace ℂ (RegionC
 /-- At one site, the Kronecker-sum factorization gives the gap and the ground line of the
 single-site Hamiltonian, and its eigenvalue on the ground vector. -/
 private theorem exists_site_factor {H : ∀ v, Matrix (RegionConfig X {v}) (RegionConfig X {v}) ℂ}
-    (hH : ∀ v, (H v).IsHermitian) {E₀ Δ : ℝ} {Ω : EuclideanSpace ℂ (Config X)} (hΔ : 0 < Δ)
+    (hH : ∀ v, (H v).IsHermitian) {E₀ Δ : ℝ} {Ω : EuclideanSpace ℂ (Config X)}
     (hΩ : ‖Ω‖ = 1) (hgs : IsGapped (∑ v, place {v} (H v)) E₀ Δ)
     (hspan : groundSpace (∑ v, place {v} (H v)) E₀ = Submodule.span ℂ {Ω}) (v : V) :
     ∃ (a : ℝ) (u : EuclideanSpace ℂ (RegionConfig X {v})), ‖u‖ = 1 ∧ IsGapped (H v) a Δ ∧
@@ -669,7 +514,7 @@ private theorem exists_site_factor {H : ∀ v, Matrix (RegionConfig X {v}) (Regi
   have hn' : ‖LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ c.symm.symm Ω‖ = 1 :=
     (LinearIsometryEquiv.norm_map _ _).trans hΩ
   obtain ⟨a, b, u, w, -, hprod, hu, -⟩ :=
-    exists_isGapped_factors_of_kronecker_sum (hH v) hB₂herm hΔ hn' hgs' hspan'
+    exists_isGapped_factors_of_kronecker_sum (hH v) hB₂herm hn' hgs' hspan'
   refine ⟨a, u, hu.1, hu.2.1, hu.2.2, ?_⟩
   have hΩc : WithLp.ofLp Ω ∘ c.symm = fun p ↦ u p.1 * w p.2 := by
     funext p
@@ -683,7 +528,7 @@ private theorem exists_site_factor {H : ∀ v, Matrix (RegionConfig X {v}) (Regi
 
 /-- **A gapped unique ground vector of a sum of single-site Hamiltonians is a product.** Let
 `Hᵥ` be Hermitian on the site `v` of a nonempty finite set of sites, and let
-`H = ∑ᵥ place {v} Hᵥ` be gapped at `E₀` with gap `Δ > 0` and ground space the line through the
+`H = ∑ᵥ place {v} Hᵥ` be gapped at `E₀` with gap `Δ` and ground space the line through the
 unit vector `Ω`. Then `Ω(x) = ∏ᵥ ωᵥ(x_v)` for unit vectors `ωᵥ`, `E₀ = ∑ᵥ aᵥ`, and each `Hᵥ`
 is gapped at `aᵥ` with the same gap `Δ` and ground space the line through `ωᵥ`. The set of
 sites is nonempty because the empty product is `1`, while for no sites `Ω` can be any unit scalar.
@@ -691,7 +536,7 @@ TNLean one-dimensional note, Lemma reductions (`lem:reductions`), `part1_arealaw
 lines 64–89: each component Hamiltonian inherits the gap inequality with the same gap. -/
 theorem exists_isGapped_factors_of_sum_place [Nonempty V]
     {H : ∀ v, Matrix (RegionConfig X {v}) (RegionConfig X {v}) ℂ} (hH : ∀ v, (H v).IsHermitian)
-    {E₀ Δ : ℝ} {Ω : EuclideanSpace ℂ (Config X)} (hΔ : 0 < Δ) (hΩ : ‖Ω‖ = 1)
+    {E₀ Δ : ℝ} {Ω : EuclideanSpace ℂ (Config X)} (hΩ : ‖Ω‖ = 1)
     (hgs : IsGapped (∑ v, place {v} (H v)) E₀ Δ)
     (hspan : groundSpace (∑ v, place {v} (H v)) E₀ = Submodule.span ℂ {Ω}) :
     ∃ (a : V → ℝ) (ω : ∀ v, EuclideanSpace ℂ (RegionConfig X {v})), E₀ = ∑ v, a v ∧
@@ -699,7 +544,7 @@ theorem exists_isGapped_factors_of_sum_place [Nonempty V]
       ∀ v, ‖ω v‖ = 1 ∧ IsGapped (H v) (a v) Δ ∧
         groundSpace (H v) (a v) = Submodule.span ℂ {ω v} := by
   classical
-  choose a u hu1 hgap hsp hev using exists_site_factor hH hΔ hΩ hgs hspan
+  choose a u hu1 hgap hsp hev using exists_site_factor hH hΩ hgs hspan
   have hΩne : WithLp.ofLp Ω ≠ 0 := by
     intro h
     have : Ω = 0 := WithLp.ofLp_injective 2 h

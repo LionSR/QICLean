@@ -91,7 +91,7 @@ theorem globalReplicaLowDefectProjection_gap_mass_ge
     simpa only [hS₀] using symProj_mulVec_mem
       (replicaJointCopyPerm ((x : V) → β x) C R k) (fun x => v₀ x) σ
   have hmass := replicaLowDefectProjection_gap_mass_ge hgap hΩ hg hk
-    ellC ellR hτ v₀ hv₀ hperm hC₀ hR₀
+    ellC ellR hτ v₀ hv₀ ⟨hperm, hC₀, hR₀⟩
   have hquad (A : Matrix ((Fin k → (x : V) → β x) × ((Fin k → C) × (Fin k → R)))
       ((Fin k → (x : V) → β x) × ((Fin k → C) × (Fin k → R))) ℂ) :
       star v₀ ⬝ᵥ (A *ᵥ v₀) = star v ⬝ᵥ (A.submatrix e e *ᵥ v) := by

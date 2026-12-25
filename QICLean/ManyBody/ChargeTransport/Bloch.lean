@@ -7,9 +7,13 @@ module
 
 public import QICLean.ManyBody.ChargeTransport.Fluctuations
 public import QICLean.ManyBody.ChargeTransport.Torus
+import QICLean.Analysis.Exponential.AlmostInvariantProjection
 import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.Analysis.Projection.MatrixStarProjection
 import QICLean.ManyBody.ChargeTransport.TorusConnected
 import QICLean.ManyBody.ChargeTransport.TorusGapped
+import QICLean.ManyBody.Dynamics.DecayFunction.RapidDecay
+import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
 import QICLean.ManyBody.Dynamics.RapidDecay
 
 /-!
@@ -111,7 +115,9 @@ theorem exists_hasRapidDecay_current (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR :
       groundSpace Φ.hamiltonian E = Submodule.span ℂ {Ω} →
       ‖⟪Ω, toEuclideanCLM (𝕜 := ℂ)
         (∑ i with T i ⊆ torusStrip j 0 (2 * R), chargeCurrent Φ q (halfTorus j) i) Ω⟫_ℂ‖ ≤ g L := by
-  set b₁ : ℝ := |b₀| * (Real.exp R * ((R : ℝ) + 1) ^ (d + 2)) with hb₁
+  have hm₀ : 0 < stretchedDecayFunction 1 1 (d + 2) R := by
+    rw [stretchedDecayFunction_natCast]; positivity
+  set b₁ : ℝ := |b₀| / stretchedDecayFunction 1 1 (d + 2) R with hb₁
   obtain ⟨f, hf, hf0, hconn⟩ :=
     exists_hasRapidDecay_regionTransport d one_pos one_pos le_rfl b₁ m 1
   obtain ⟨g₀, hg₀, hidx⟩ := exists_hasRapidDecay_transportedCharge_of_isGapped d hδ R vR b₀ m hf
@@ -186,7 +192,8 @@ theorem exists_hasRapidDecay_current (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR :
   rw [hJeq]
   have hH := Φ.isHermitian_hamiltonian hHerm
   have hmem : Ω ∈ groundSpace Φ.hamiltonian E := hline ▸ Submodule.mem_span_singleton_self Ω
-  have hdec := hΦ.hasDecayBound (d + 2)
+  have hdec := hΦ.hasDecayBound (antitone_stretchedDecayFunction zero_le_one zero_le_one (d + 2))
+    (stretchedDecayFunction_nonneg _ _ _) hm₀ le_rfl
   have hJh : J.IsHermitian := (isSelfAdjoint_sum _ fun i _ ↦
     (isHermitian_chargeCurrent hHerm hq _ i).isSelfAdjoint).isHermitian
   set x : ℝ := (⟪Ω, toEuclideanCLM (𝕜 := ℂ) J Ω⟫_ℂ).re
@@ -223,11 +230,15 @@ theorem exists_hasRapidDecay_current (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR :
         rw [hermitianUnitaryPath_apply_of_groundSpace hmem, sub_self, norm_zero,
           zero_pow two_ne_zero]
         exact hf0 L)
-    have hcur := norm_inner_regionTransport_add_le (Ψ := Φ) (q := q) (Γ := halfTorus j)
-      (W := torusStrip j 0 (L / 8)) (τ := 1) (e := f L) (ε := 0) hΩ (a := (x : ℂ))
+    have hcur := norm_trace_regionTransport_add_le (Ψ := Φ) (q := q) (Γ := halfTorus j)
+      (W := torusStrip j 0 (L / 8)) (τ := 1) (e := f L) (ε := 0)
+      (isStarProjection_vecMulVec_of_norm_eq_one hΩ)
+      ((trace_vecMulVec_star_self hΩ).trans Nat.cast_one.symm) (a := (x : ℂ))
       (fun s hs ↦ (hconn' s hs).2.2 0 (.inl rfl))
-      (fun s _ ↦ by rw [inner_heisenbergEvolution_of_groundSpace hH hmem, hx, sub_self, norm_zero])
+      (fun s _ ↦ by rw [trace_vecMulVec_star_mul, inner_heisenbergEvolution_of_groundSpace hH hmem,
+        hx, sub_self, norm_zero])
       ht1
+    rw [trace_vecMulVec_star_mul, Nat.cast_one, one_mul] at hcur
     refine ⟨-k, ?_⟩
     have h1 : ((t * x - (-k : ℤ) : ℝ) : ℂ) =
         (⟪Ω, toEuclideanCLM (𝕜 := ℂ)

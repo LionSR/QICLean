@@ -7,7 +7,6 @@ module
 
 public import QICLean.ManyBody.Dynamics.DecayFunction
 public import QICLean.ManyBody.Hamiltonian.ToricCode.Basic
-import Mathlib.Analysis.MeanInequalitiesPow
 import QICLean.ManyBody.Dynamics.RapidDecay
 import QICLean.ManyBody.Hamiltonian.Stability.Commuting
 import QICLean.Spectral.Projection.SpectralPatch
@@ -17,12 +16,12 @@ import QICLean.Spectral.Projection.SpectralPatch
 
 The Hamiltonian `H₀` of the toric code on the `L × L` torus has a fourfold degenerate ground state
 and a gap one. Let `V = ∑_{x, r} V_{x,r}` be a perturbation with a Hermitian term `V_{x,r}` on the
-box of radius `r` about every vertex `x`, of norm at most `J f r` with `f` of stretched-exponential
-decay. If `J` is below a threshold that does not depend on `L`, then on every large torus `H₀ + V`
-has exactly four eigenvalues in an interval whose width decreases like a stretched exponential of
-`L`, and all other eigenvalues lie at least `1 / 2` above the centre of this interval. The whole
-spectrum stays in bands about the integers `k`, of width at most a constant times `J k` up to the
-same error.
+box of radius `r` about every vertex `x`, of norm at most `J f r`, where `f` decays faster than
+every power. If `J` is below a threshold that does not depend on `L`, then on every large torus
+`H₀ + V` has exactly four eigenvalues in an interval whose width decreases faster than every power
+of `L`, and like a stretched exponential of `L` if `f` does, and all other eigenvalues lie at least
+`1 / 2` above the centre of this interval. The whole spectrum stays in bands about the integers `k`,
+of width at most a constant times `J k` up to the same error.
 
 ## Main results
 
@@ -43,22 +42,6 @@ open Matrix
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder Topology
 
 namespace ManyBody.ToricCode
-
-/-- A stretched exponential decays at the same rate after a shift of the radius by one. -/
-private theorem hasStretchedDecay_shift {f : ℕ → ℝ} {C c α : ℝ} (hc : 0 < c) (hα : 0 < α)
-    (hα1 : α ≤ 1) (hf : HasStretchedDecay f C c α) (hf0 : ∀ r, 0 ≤ f r) :
-    HasStretchedDecay (fun r ↦ f (r - 1)) (C * Real.exp c) c α := fun r ↦ by
-  have hC : 0 ≤ C := nonneg_of_mul_nonneg_left ((hf0 0).trans (hf 0)) (Real.exp_pos _)
-  refine (hf (r - 1)).trans ?_
-  rw [mul_assoc, ← Real.exp_add]
-  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) hC
-  have h1 : (r : ℝ) ≤ ((r - 1 : ℕ) : ℝ) + 1 := by exact_mod_cast (by omega : r ≤ r - 1 + 1)
-  have h2 : (r : ℝ) ^ α ≤ ((r - 1 : ℕ) : ℝ) ^ α + 1 := by
-    calc (r : ℝ) ^ α ≤ (((r - 1 : ℕ) : ℝ) + 1) ^ α := by gcongr
-      _ ≤ ((r - 1 : ℕ) : ℝ) ^ α + 1 ^ α :=
-        Real.rpow_add_le_add_rpow (Nat.cast_nonneg _) zero_le_one hα.le hα1
-      _ = _ := by rw [Real.one_rpow]
-  nlinarith
 
 /-- The perturbation as an interaction on the balls of the graph of the edges. The box of radius
 `r` about `x` lies in the ball of radius `r + 1` about the edge `(x, 0)`. -/
@@ -91,18 +74,20 @@ theorem isHermitian_hamiltonian (L : ℕ) [NeZero L] : (hamiltonian L).IsHermiti
   exact Interaction.isHermitian_hamiltonian fun i ↦
     (isStarProjection_cssInteraction_term i).isSelfAdjoint
 
-/-- **Stability of the toric code.** Let `f ≥ 0` decay like a stretched exponential. There are a
-threshold `J₀ > 0`, a constant `c₁`, a function `ε` with `ε L ≤ C e^{-c L^β}` for any chosen `β <
-α`, and a size `L₀` such that the following holds on the `L × L` torus for every `L ≥ L₀`. Let
-`V_{x,r}` be Hermitian operators on the boxes of radius `r` about the vertices `x`, with `‖V_{x,r}‖
-≤ J f r` and `J ≤ J₀`. Then there are an orthogonal projection `P` of rank four that commutes with
+/-- **Stability of the toric code.** Let `f ≥ 0` decay faster than every power. There are a
+threshold `J₀ > 0`, a constant `c₁`, a function `ε` that decays faster than every power, and a size
+`L₀` such that the following holds on the `L × L` torus for every `L ≥ L₀`. Let `V_{x,r}` be
+Hermitian operators on the boxes of radius `r` about the vertices `x`, with `‖V_{x,r}‖ ≤ J f r` and
+`J ≤ J₀`. Then there are an orthogonal projection `P` of rank four that commutes with
 `H = H₀ + ∑_{x,r} V_{x,r}` and an energy `e` such that `H` is within `ε L` of `e` on the range of
 `P`, and `H ≥ e + 1 / 2` on its orthogonal complement. Moreover, for the eigenvalues in decreasing
-order, `λᵢ(H)` differs from `e + λᵢ(H₀)` by at most `J c₁ λᵢ(H₀) + ε L`. Bravyi, Hastings and
-Michalakis, arXiv:1001.0344, Theorem `thm:main`, for the toric code. -/
-theorem exists_stability {f : ℕ → ℝ} {Cf cf α β : ℝ} (hcf : 0 < cf) (hβ : 0 < β) (hβα : β < α)
-    (hα1 : α ≤ 1) (hf : HasStretchedDecay f Cf cf α) (hf0 : ∀ r, 0 ≤ f r) :
-    ∃ J₀ : ℝ, 0 < J₀ ∧ ∃ c₁ : ℝ, 0 ≤ c₁ ∧ ∃ ε : ℕ → ℝ, HasStretchedRate ε β ∧ ∃ L₀ : ℕ,
+order, `λᵢ(H)` differs from `e + λᵢ(H₀)` by at most `J c₁ λᵢ(H₀) + ε L`. If `f` decays like a
+stretched exponential with the exponent `α`, then `ε L ≤ C e^{-c L^β}` for any chosen `β < α`.
+Bravyi, Hastings and Michalakis, arXiv:1001.0344, Theorem `thm:main`, for the toric code. -/
+theorem exists_stability {f : ℕ → ℝ} (hf : HasRapidDecay f) (hf0 : ∀ r, 0 ≤ f r) {α β : ℝ}
+    (hβ : 0 < β) (hβα : β < α) (hα1 : α ≤ 1) :
+    ∃ J₀ : ℝ, 0 < J₀ ∧ ∃ c₁ : ℝ, 0 ≤ c₁ ∧ ∃ ε : ℕ → ℝ, HasRapidDecay ε ∧
+      (HasStretchedRate f α → HasStretchedRate ε β) ∧ ∃ L₀ : ℕ,
       ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ (N : ℕ)
         (V : ZMod L × ZMod L → Fin N → Matrix (Qubit L → ZMod 2) (Qubit L → ZMod 2) ℂ) (J : ℝ),
         0 ≤ J → J ≤ J₀ →
@@ -115,12 +100,16 @@ theorem exists_stability {f : ℕ → ℝ} {Cf cf α β : ℝ} (hcf : 0 < cf) (h
           ∀ (hH : (hamiltonian L + ∑ x, ∑ r, V x r).IsHermitian) i,
             |hH.eigenvalues₀ i - (e + (isHermitian_hamiltonian L).eigenvalues₀ i)| ≤
               J * c₁ * (isHermitian_hamiltonian L).eigenvalues₀ i + ε L := by
-  obtain ⟨J₀, hJ₀, c₁, hc₁, ε, hε, M₀, h⟩ := exists_band_stability_of_commute.{0, 0, 0} 1 18 1 18 50
-    2 hcf hβ hβα hα1 (hasStretchedDecay_shift hcf (hβ.trans hβα) hα1 hf hf0) fun r ↦ hf0 (r - 1)
+  obtain ⟨J₀, hJ₀, c₁, hc₁, ε, hε, hεr, M₀, h⟩ := exists_band_stability_of_commute.{0, 0, 0} 1 18 1
+    18 50 2 (hf.comp_of_le (φ := (· - 1)) fun r ↦ by omega) (fun r ↦ hf0 (r - 1)) hβ hβα hα1
   -- the linear size is the largest `M` with `2 M + 3 ≤ L`
-  refine ⟨J₀, hJ₀, c₁, hc₁, fun L ↦ ε ((L - 3) / 2), ?_, 2 * M₀ + 3, ?_⟩
+  refine ⟨J₀, hJ₀, c₁, hc₁, fun L ↦ ε ((L - 3) / 2), ?_, fun hfr ↦ ?_, 2 * M₀ + 3, ?_⟩
+  · exact (((hε.comp_of_le (φ := (· / 2)) fun r ↦ by omega).comp_of_le (φ := (· - 1))
+      fun r ↦ by omega).comp_of_le (φ := (· - 1)) fun r ↦ by omega).comp_of_le (φ := (· - 1))
+      fun r ↦ by omega
   · have hβ1 := hβα.le.trans hα1
-    exact (((hε.comp_of_le hβ hβ1 (φ := (· / 2)) fun r ↦ by omega).comp_of_le hβ hβ1
+    have hε' := hεr (hfr.comp_of_le (hβ.trans hβα) hα1 (φ := (· - 1)) fun r ↦ by omega)
+    exact (((hε'.comp_of_le hβ hβ1 (φ := (· / 2)) fun r ↦ by omega).comp_of_le hβ hβ1
       (φ := (· - 1)) fun r ↦ by omega).comp_of_le hβ hβ1 (φ := (· - 1)) fun r ↦ by omega).comp_of_le
       hβ hβ1 (φ := (· - 1)) fun r ↦ by omega
   intro L _ hL N V J hJ hJ1 hV hVh hVn
@@ -162,9 +151,10 @@ of `exists_stability`, on every large torus the perturbed Hamiltonian has exactl
 counted with multiplicity, within `ε L` of some energy `e`, and all other eigenvalues are at least
 `e + 1 / 2`; the `i`-th eigenvalue differs from `e + λᵢ(H₀)` by at most `J c₁ λᵢ(H₀) + ε L`. Bravyi,
 Hastings and Michalakis, arXiv:1001.0344, Theorem `thm:main`, for the toric code. -/
-theorem exists_stability_eigenvalues {f : ℕ → ℝ} {Cf cf α β : ℝ} (hcf : 0 < cf) (hβ : 0 < β)
-    (hβα : β < α) (hα1 : α ≤ 1) (hf : HasStretchedDecay f Cf cf α) (hf0 : ∀ r, 0 ≤ f r) :
-    ∃ J₀ : ℝ, 0 < J₀ ∧ ∃ c₁ : ℝ, 0 ≤ c₁ ∧ ∃ ε : ℕ → ℝ, HasStretchedRate ε β ∧ ∃ L₀ : ℕ,
+theorem exists_stability_eigenvalues {f : ℕ → ℝ} (hf : HasRapidDecay f) (hf0 : ∀ r, 0 ≤ f r)
+    {α β : ℝ} (hβ : 0 < β) (hβα : β < α) (hα1 : α ≤ 1) :
+    ∃ J₀ : ℝ, 0 < J₀ ∧ ∃ c₁ : ℝ, 0 ≤ c₁ ∧ ∃ ε : ℕ → ℝ, HasRapidDecay ε ∧
+      (HasStretchedRate f α → HasStretchedRate ε β) ∧ ∃ L₀ : ℕ,
       ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ (N : ℕ)
         (V : ZMod L × ZMod L → Fin N → Matrix (Qubit L → ZMod 2) (Qubit L → ZMod 2) ℂ) (J : ℝ),
         0 ≤ J → J ≤ J₀ →
@@ -175,10 +165,10 @@ theorem exists_stability_eigenvalues {f : ℕ → ℝ} {Cf cf α β : ℝ} (hcf 
           (∀ i, |hH.eigenvalues i - e| ≤ ε L ∨ e + 1 / 2 ≤ hH.eigenvalues i) ∧
           ∀ i, |hH.eigenvalues₀ i - (e + (isHermitian_hamiltonian L).eigenvalues₀ i)| ≤
             J * c₁ * (isHermitian_hamiltonian L).eigenvalues₀ i + ε L := by
-  obtain ⟨J₀, hJ₀, c₁, hc₁, ε, hε, L₀, h⟩ := exists_stability hcf hβ hβα hα1 hf hf0
+  obtain ⟨J₀, hJ₀, c₁, hc₁, ε, hε, hεr, L₀, h⟩ := exists_stability hf hf0 hβ hβα hα1
   obtain ⟨L₁, hL₁⟩ := Filter.eventually_atTop.mp
-    ((hε.hasRapidDecay hβ).tendsto_zero.eventually_lt_const (by norm_num : (0 : ℝ) < 1 / 2))
-  refine ⟨J₀, hJ₀, c₁, hc₁, ε, hε, max L₀ L₁, fun L _ hL N V J hJ hJ1 hV hVh hVn ↦ ?_⟩
+    (hε.tendsto_zero.eventually_lt_const (by norm_num : (0 : ℝ) < 1 / 2))
+  refine ⟨J₀, hJ₀, c₁, hc₁, ε, hε, hεr, max L₀ L₁, fun L _ hL N V J hJ hJ1 hV hVh hVn ↦ ?_⟩
   obtain ⟨P, e, hP, htr, hc, h1, h2, h3⟩ := h L ((le_max_left _ _).trans hL) N V J hJ hJ1 hV hVh hVn
   have hH : (hamiltonian L + ∑ x, ∑ r, V x r).IsHermitian :=
     (isHermitian_hamiltonian L).add (isSelfAdjoint_sum _ fun x _ ↦
@@ -201,8 +191,12 @@ theorem exists_stability_of_exp_decay {μ β : ℝ} (hμ : 0 < μ) (hβ : 0 < β
           (Finset.univ.filter fun i ↦ |hH.eigenvalues i - e| ≤ ε L).card = 4 ∧
           (∀ i, |hH.eigenvalues i - e| ≤ ε L ∨ e + 1 / 2 ≤ hH.eigenvalues i) ∧
           ∀ i, |hH.eigenvalues₀ i - (e + (isHermitian_hamiltonian L).eigenvalues₀ i)| ≤
-            J * c₁ * (isHermitian_hamiltonian L).eigenvalues₀ i + ε L :=
-  exists_stability_eigenvalues (f := fun r ↦ Real.exp (-(μ * r))) (Cf := 1) (α := 1) hμ hβ hβ1
-    le_rfl (fun r ↦ by simp) fun r ↦ (Real.exp_pos _).le
+            J * c₁ * (isHermitian_hamiltonian L).eigenvalues₀ i + ε L := by
+  have hf0 (r : ℕ) : 0 ≤ Real.exp (-(μ * r)) := (Real.exp_pos _).le
+  have hr : HasStretchedRate (fun r : ℕ ↦ Real.exp (-(μ * r))) 1 := by
+    simpa only [Real.rpow_one] using hasStretchedRate_exp_rpow hμ 1
+  obtain ⟨J₀, hJ₀, c₁, hc₁, ε, -, hε, L₀, h⟩ :=
+    exists_stability_eigenvalues (hr.hasRapidDecay one_pos) hf0 hβ hβ1 le_rfl
+  exact ⟨J₀, hJ₀, c₁, hc₁, ε, hε hr, L₀, h⟩
 
 end ManyBody.ToricCode
