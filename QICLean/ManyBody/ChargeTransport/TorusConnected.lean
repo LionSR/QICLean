@@ -195,7 +195,7 @@ theorem exists_hasRapidDecay_regionTransport (d : ℕ) {c α : ℝ} (hc : 0 < c)
           heisenbergEvolution Ψ.hamiltonian t
             (∑ k with T k ⊆ torusStrip j a (L / 8), chargeCurrent Ψ q (halfTorus j) k)‖ ≤ f L := by
   obtain ⟨C, v, hC, hv, hloc⟩ :=
-    exists_norm_heisenbergEvolution_sub_graphNeighborhood_le (2 ^ d) d b₁ hc hα hα1
+    exists_norm_heisenbergEvolution_sub_graphNeighborhood_le (2 ^ d) d b₁
   set P : ℕ → ℝ := fun L ↦ ((L : ℝ) + 1) ^ d with hP
   have hP1 (L : ℕ) : 1 ≤ P L := one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) L])
   set E : ℕ → ℝ := fun r ↦ Real.exp (-(c * (r : ℝ) ^ α)) with hE
@@ -303,7 +303,7 @@ theorem exists_hasRapidDecay_regionTransport (d : ℕ) {c α : ℝ} (hc : 0 < c)
         refine .inl fun y hy ↦ hsub a (2 * (L / 64) + L / 64 + L / 64) (by omega) ?_
         exact graphNeighborhood_torusStrip_subset j a _ _ (mem_graphNeighborhood.mpr
           ⟨x, graphNeighborhood_torusStrip_subset j a _ _ hxD, hdiam k hk x hx y hy⟩)
-    · refine (hloc (torusGraph d L) hsph _ b hb0 hb₁
+    · refine (hloc hc hα hα1 (torusGraph d L) hsph _ b hb0 hb₁
         (fun k ↦ Interaction.isHermitian_restrict_term (hHerm k)) (hb.restrict _) _ A hA
         (L / 64) s).trans ?_
       calc _ = ((torusStrip j a (2 * (L / 64))).card : ℝ) * (C * Real.exp (v * |s|)) *
@@ -319,7 +319,7 @@ theorem exists_hasRapidDecay_regionTransport (d : ℕ) {c α : ℝ} (hc : 0 < c)
   replace ht : |t| ≤ |τ| := ht.trans (le_abs_self τ)
   have he_le : e L ≤ f L := by linarith [h1 L, h2 L]
   refine ⟨fun S A hA n ↦ ?_, ?_, fun a ha ↦ (hcurrent a ha t ht).trans he_le⟩
-  · refine (hloc (torusGraph d L) hsph Ψ b hb0 hb₁ hHerm hb S A hA n t).trans ?_
+  · refine (hloc hc hα hα1 (torusGraph d L) hsph Ψ b hb0 hb₁ hHerm hb S A hA n t).trans ?_
     calc _ = C * Real.exp (v * |t|) * E n * ‖A‖ * S.card := by
             rw [sub_eq_add_neg, Real.exp_add]
             ring
