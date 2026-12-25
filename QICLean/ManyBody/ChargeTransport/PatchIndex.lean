@@ -357,11 +357,6 @@ theorem exists_int_norm_trace_transportedCharge_sub_le_of_isLowEnergyPatch {w γ
         (εT + εc + εU + ν + Real.exp (-(c * √l)) + Real.exp (-(c * r)))) := by gcongr
     _ = _ := by rw [hKdef]; ring
 
-private theorem HasRapidDecay.div_eight {f : ℕ → ℝ} (hf : HasRapidDecay f) :
-    HasRapidDecay fun r ↦ f (r / 8) := by
-  have h := hf.half.half.half
-  simpa only [Nat.div_div_eq_div_mul] using h
-
 /-- **The rational index.** Fix a gap `γ`, a width `w` with `γ > 2 w`, a rank `p ≥ 1`, the constants
 of a uniformly local interaction, a bound `m` on the on-site charges, a function `f` of rapid decay,
 a constant `C` and an exponent `D`. There is a function `g` of rapid decay with the following
@@ -432,8 +427,8 @@ theorem exists_hasRapidDecay_trace_transportedCharge {w γ : ℝ} (hγ0 : 0 < γ
   set F : ℕ → ℝ := fun ℓ ↦ |f ℓ| + |f ℓ| + N ℓ * |f (ℓ / 8)| + |f ℓ| +
     Real.exp (-(c * √(ℓ / 8 : ℕ))) + Real.exp (-(c * (ℓ / 8 : ℕ))) with hF
   have hFr : HasRapidDecay F :=
-    ((((hf.abs.add hf.abs).add (hNmul hf.div_eight.abs)).add hf.abs).add he₁.div_eight).add
-      (hasRapidDecay_exp hc).div_eight
+    ((((hf.abs.add hf.abs).add (hNmul (hf.div_two_pow 3).abs)).add hf.abs).add
+      (he₁.div_two_pow 3)).add ((hasRapidDecay_exp hc).div_two_pow 3)
   set A : ℝ := C₀ * (p ! * p ^ 2) * (1 + |C|) * 4 with hA
   refine ⟨fun ℓ ↦ (if ℓ < 8 then 1 else 0) + A * (N ℓ * (N ℓ * (N ℓ * F ℓ))),
     (hasRapidDecay_ite _).add ((hNmul (hNmul (hNmul hFr))).const_mul _), ?_⟩
