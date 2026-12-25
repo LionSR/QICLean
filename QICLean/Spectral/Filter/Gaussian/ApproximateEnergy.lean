@@ -196,8 +196,8 @@ private theorem mul_exp_neg_mul_sq_le {h Δ x : ℝ} (hΔ : 0 < Δ) (hh : 4 ≤ 
 /-- **Energy after the Gaussian filter** (Huang, arXiv:1406.6355v6, Lemma 18). Let `Γ` be the
 ground vector of `H` with energy `E₀` and gap `Δ`, let `Φ` be a unit vector with
 `|⟨Γ, Φ⟩| ≥ 19/20`, and let the variance be `h = q / Δ²` with `q = 4 log (1 / η) + 24` and
-`0 < η ≤ 1`. If `|E₀ - E| ≤ Δ / √q`, the normalized filtered vector `φ` has energy at most `E₀ + η Δ / 100`. The
-filter centred at `E` is the Gaussian integral of eq. (19). -/
+`0 < η ≤ 1`. If `|E₀ - E| ≤ Δ / √q`, the normalized filtered vector `φ` has energy at most
+`E₀ + η Δ / 100`. The filter centred at `E` is the Gaussian integral of eq. (19). -/
 theorem re_inner_normalized_gaussianIntertwiner_le (h : ℝ≥0) {H : Matrix n n ℂ}
     (hH : H.IsHermitian) {E₀ Δ E η : ℝ} {Γ Φ : EuclideanSpace ℂ n} (hΓ : ‖Γ‖ = 1)
     (hHΓ : H *ᵥ WithLp.ofLp Γ = (E₀ : ℂ) • WithLp.ofLp Γ)

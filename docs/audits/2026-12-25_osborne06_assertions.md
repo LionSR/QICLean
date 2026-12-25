@@ -60,11 +60,11 @@ estimated at a few hundred lines or fewer; the estimates are untested.
 
 | Place | Assertion | Status | Counterpart |
 |---|---|---|---|
-| 301–304, 428–451 | a layer has auxiliary dimension \(2^{\lvert\Omega\rvert}\) | narrower | TNLean: `operatorSchmidtRank_disjoint_interval_prod_le` gives \(q^{2w}\) for blocks of length \(w\). An operator on \(w\) sites has rank at most \(q^{w}\) across a cut, by the smaller side |
-| 453–462 | the auxiliary dimension of a product is at most the product | proved | `operatorSchmidtRank_mul_le` in `Algebra/OperatorSchmidt/Bounds` |
-| 462–466 | two layers together have dimension \(2^{2\lvert\Omega\rvert}\) | narrower | TNLean: `operatorSchmidtRank_two_interval_layers_le`, exponent \(2(w_0+w_1)\) |
-| 189–195, 253–257, 466–468 | for \(\lvert t\rvert\le c\log n\) the dimension is polynomial in \(n\) | proved | TNLean: `physicalChainPropagator_spec` with `chainPropagationRadius_width_le`; a stated polynomial for the window of the Gaussian filter is `exists_huangFilter_bond_polynomial` |
-| 193–195, 470–477 | the representation can be computed efficiently | missing | no statement about running time for the propagator |
+| 301–304, 428–450 | a layer has auxiliary dimension \(2^{\lvert\Omega\rvert}\) | narrower | TNLean: `operatorSchmidtRank_disjoint_interval_prod_le` gives \(q^{2w}\) for blocks of length \(w\). An operator on \(w\) sites has rank at most \(q^{w}\) across a cut, by the smaller side |
+| 450–459 | the auxiliary dimension of a product is at most the product | proved | `operatorSchmidtRank_mul_le` in `Algebra/OperatorSchmidt/Bounds` |
+| 459–461 | two layers together have dimension \(2^{2\lvert\Omega\rvert}\) | narrower | TNLean: `operatorSchmidtRank_two_interval_layers_le`, exponent \(2(w_0+w_1)\) |
+| 189–195, 253–257, 461–464 | for \(\lvert t\rvert\le c\log n\) the dimension is polynomial in \(n\) | proved | TNLean: `physicalChainPropagator_spec` with `chainPropagationRadius_width_le`; a stated polynomial for the window of the Gaussian filter is `exists_huangFilter_bond_polynomial` |
+| 193–195, 466–473 | the representation can be computed efficiently | missing | no statement about running time for the propagator |
 
 ## Remarks
 
