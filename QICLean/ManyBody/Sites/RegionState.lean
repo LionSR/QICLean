@@ -89,6 +89,11 @@ theorem trace_regionState_eq_one {D : Finset V} {φ : EuclideanSpace ℂ (Config
   rw [trace_regionState, hφ]
   simp
 
+/-- A system of sites with a unit vector has a configuration. -/
+theorem nonempty_config_of_norm_eq_one {φ : EuclideanSpace ℂ (Config X)} (hφ : ‖φ‖ = 1) :
+    Nonempty (Config X) :=
+  not_isEmpty_iff.mp fun _ ↦ by simp [Subsingleton.elim φ 0] at hφ
+
 variable [∀ v, DecidableEq (X v)]
 
 /-- The entropy `S_Ω(D)` of the regional state of `Ω` on `D`. -/
