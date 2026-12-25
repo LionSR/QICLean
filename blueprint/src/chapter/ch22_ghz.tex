@@ -39,12 +39,10 @@ shallow circuit.
     \leanok
     For a finite set of sites $I$, a finite basis $\beta$ at every site and $\alpha\in\C^\beta$,
     the \emph{GHZ-type state} on $I$ is
-    $\ket{\chi}=\sum_{j\in\beta}\alpha_j\ket{j}^{\otimes I}$, the weighted sum of the constant
-    configurations,
     \begin{tnmath}
-        \[ \ket\chi = \tn{ \alpha & \cp & \cp & \cdots & \cpend }\,, \]
+        \[ \ket\chi = \sum_{j\in\beta}\alpha_j\,|j\rangle^{\otimes I} = \tn{ \alpha & \cp & \cp & \cdots & \cpend }\,. \]
     \end{tnmath}
-    where a dot joins equal labels; it is linear in $\alpha$. For a site $i_0$, $\chi(s)=\alpha_{s_{i_0}}$ if
+    It is linear in $\alpha$. For a site $i_0$, $\chi(s)=\alpha_{s_{i_0}}$ if
     all the values $s_k$ are equal and $\chi(s)=0$ otherwise.
 \end{definition}
 
@@ -109,10 +107,9 @@ shallow circuit.
 \end{lemma}
 \begin{proof}
     \leanok
-    Expanding $\ket\chi=\sum_j\alpha_j\ket{j^I}$ gives
-    $\bra\chi A\ket\chi=\sum_{i,j}\bar\alpha_i\alpha_j\bra{i^I}A\ket{j^I}$. For $i\neq j$ the
-    two constant configurations differ at every site, in particular at the unobserved site
-    outside the support of $A$, or at any site for a diagonal $A$, so the cross terms vanish:
+    Two different constant configurations $i^I$ and $j^I$ differ at every site, in particular at
+    the unobserved site outside the support of $A$, or at any site for a diagonal $A$, so the
+    cross terms vanish:
     \begin{tnmath}
         \[ \bra\chi A\ket\chi = \tn{ \bar\alpha & \cq & \cq & \cqend \\ & A : wide=2 & & | \\ \alpha & \cp & \cp & \cpend }
             = \sum_j|\alpha_j|^2\;\tn{ \bra{j} & \bra{j} & \bra{j} \\ A : wide=2 & & | \\ \ket{j} & \ket{j} & \ket{j} }\,. \]
@@ -160,7 +157,7 @@ shallow circuit.
     $U^\dagger ABU=(U^\dagger AU)(U^\dagger BU)$. By the light cone, $U^\dagger AU$ and
     $U^\dagger BU$ are unitaries supported on the $T$-fold neighbourhoods of the supports of
     $A$ and $B$, and Lemma~\ref{lem:ghz_weighted_covariance} applies. For cells of two
-    neighbouring sites and $T=2$ these are the two shaded regions, with time upwards:
+    neighbouring sites and $T=2$, with the two neighbourhoods shaded,
     \begin{tnmath}
         \[ \circuit[upward]{ & A & & & & & & B & & \\ U & & U & & U & & U & & U & \\ & U & & U & & U & & U & & \\ : region, orange \past A \\ : region, orange \past B } \]
     \end{tnmath}

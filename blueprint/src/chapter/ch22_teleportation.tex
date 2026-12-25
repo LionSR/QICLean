@@ -12,21 +12,16 @@
 Registers that are far apart ``can be teleported at neighboring registers with
 a constant overhead'' by ``creating nearest-neighbor entangled pairs, then
 performing simultaneous measurements, and correcting (without postselection)
-based on the measurement outcomes'' \cite{Malz2024Preparation}. This section
-proves this for qudits of any dimension: one hop moves the content of a site
-across two sites through an entangled pair on two cells of any geometry, any
-number of sites is moved at once along chains of hops of any length in depth at
-most $2$, registers of $s\ge1$ consecutive sites are teleported site by site,
-and a layer of gates on pairs of distant registers is applied in depth at most
-$4s+K$ when the gates on the registers, brought next to each other, form a
-unitary circuit of depth at most $K$. In particular, for $s=1$ and $K=1$, a
-layer of two-site gates joining the sites $a$ and $a+2L+1$ on pairwise disjoint
-stretches $\{a,\dots,a+2L+1\}$ of the ring is applied in depth at most $5$ for
-every $L$. For two-site gates the parity of the separation and the disjointness
-of the stretches are then removed, the latter with two ancillas beside each
-site. The ancilla teleported through entangled
-pairs between neighbouring sites by local operations and classical
-communication in \cite{Piroli2021LOCC} is the case of one hop.
+based on the measurement outcomes'' \cite{Malz2024Preparation}. One hop moves
+the content of a qudit across two sites through an entangled pair; it is the
+teleportation of the ancilla in \cite{Piroli2021LOCC}. Any number of sites is
+moved at once along chains of hops of any length in depth at most $2$. A layer
+of gates on pairs of distant registers of $s\ge1$ sites is therefore applied in
+depth at most $4s+K$ when the gates on the registers, brought next to each
+other, have depth at most $K$; for two-site gates joining $a$ and $a+2L+1$ on
+pairwise disjoint stretches the depth is at most $5$ for every $L$. For two-site
+gates the parity of the separation and the disjointness of the stretches are
+then removed, the latter with two ancillas beside each site.
 
 Throughout, the local labels are $\mathbb Z_d=\{0,\dots,d-1\}$ with $d\ge1$,
 $\zeta=e^{2\pi i/d}$, and $F_{ab}=d^{-1/2}\zeta^{ab}$ is the Fourier matrix.
@@ -133,8 +128,7 @@ $\ket a\ket b\mapsto\ket a\ket{b-a}$.
         P_{\{c,e\},z}G_2G_1v=\frac1d\Bigl(\bigotimes_i\Phi_i\Bigr)P_{(c\,f)}v,
     \]
     where $\Phi$ is the frame of the hop for $z$ and $(c\,f)$ exchanges $c$
-    and $f$: the projection leaves $\ket{z_c}_c\ket{z_e}_e$, and the content of
-    $c$ goes to $f$,
+    and $f$; on the wires,
     \begin{tnmath}
         \[ \circuit{ c : qubit & & & \bullet & F & \langle z_c| \\ |0\rangle_e & F & \bullet & \ominus & & \langle z_e| \\ |0\rangle_f & & \oplus & & & }
             = \frac1d\;\circuit{ c : qubit & Z^{z_c} & X^{z_e} & f : qubit }\,. \]
@@ -142,10 +136,10 @@ $\ket a\ket b\mapsto\ket a\ket{b-a}$.
 \end{lemma}
 \begin{proof}
     \leanok
-    Let a bent wire stand for $\sum_j\ket j\ket j$ or its transpose
-    $\sum_j\bra j\bra j$. On $\ket0_e\ket0_f$, the gate $G_1$ prepares
-    $d^{-1/2}\sum_j\ket j_e\ket j_f$, and
-    $\bra{z_c}_c\bra{z_e}_eG_2=d^{-1/2}\sum_a\zeta^{z_ca}\bra a_c\bra{a+z_e}_e$:
+    With a bent wire for $\sum_j\ket j\ket j$ or its transpose
+    $\sum_j\bra j\bra j$, the gate $G_1$ prepares an entangled pair and
+    $\bra{z_c}_c\bra{z_e}_eG_2=d^{-1/2}\sum_a\zeta^{z_ca}\bra a_c\bra{a+z_e}_e$
+    projects onto one:
     \begin{tnmath}
         \[ \circuit{ |0\rangle_e & F & \bullet & \\ |0\rangle_f & & \oplus & } = \frac1{\sqrt d}\;\circuit{ ( & \\ & }\,, \qquad\qquad
             \circuit{ c : qubit & \bullet & F & \langle z_c| \\ e : qubit & \ominus & & \langle z_e| } = \frac1{\sqrt d}\;\circuit{ c : qubit & Z^{z_c} & X^{z_e} & ) \\ e : qubit & & & }\,. \]
@@ -487,7 +481,7 @@ $\ket a\ket b\mapsto\ket a\ket{b-a}$.
         \[ \tn[gap=1]{ \sites{8} \\ \hop{2}{4} \\ \hop{4}{6} \\ Z_1 : brace, below \on (2,1)..(5,1) } \qquad\qquad
             \tn[gap=1]{ \sites{8} \\ \hop{1}{3} \\ \hop{3}{5} \\ Z_0 : brace, below \on (1,1)..(4,1) }\,, \]
     \end{tnmath}
-    where the braces mark the sites that hold $\ket0$ after the round.
+    where the braces mark the sites with $\ket0$ after the round.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -564,10 +558,10 @@ $\ket a\ket b\mapsto\ket a\ket{b-a}$.
         def:measurement_implementation, def:sites_place_along}
     On the ring of $N$ sites, let $u_1,\dots,u_n$ be two-site unitaries on the
     pairs $\{a_r,a_r+2L_r+1\}$, $2L_r+1<N$, at odd separation, whose stretches
-    $\{a_r,\dots,a_r+2L_r+1\}$ are pairwise disjoint. Viewing each pair as a
-    register gate of width $s=1$ yields pairwise disjoint width-one register
-    gates with the same stretches, interiors $\{a_r+1,\dots,a_r+2L_r\}$, and
-    ring operators $(u_r)_{\{a_r,a_r+2L_r+1\}}$, and a measurement circuit of
+    $\{a_r,\dots,a_r+2L_r+1\}$ are pairwise disjoint. Each pair is a
+    register gate of width $s=1$ with the same stretch, the interior
+    $\{a_r+1,\dots,a_r+2L_r\}$ and the
+    operator $(u_r)_{\{a_r,a_r+2L_r+1\}}$, and a measurement circuit of
     depth at most $5$ implements $\prod_r(u_r)_{\{a_r,a_r+2L_r+1\}}$ on the
     vectors with $\ket0$ at the sites $a_r+1,\dots,a_r+2L_r$ of every $r$,
     without postselection.
@@ -578,11 +572,9 @@ $\ket a\ket b\mapsto\ket a\ket{b-a}$.
         def:unitary_graph_geometry, thm:unitary_classes_closure,
         lem:sites_supported_mono, lem:teleport_chains,
         lem:sites_place_along_hom, thm:sites_place_along_support}
-    Each two-site gate $(a_r,L_r,u_r)$ is a register gate of width $s=1$ in the
-    sense of Definition~\ref{def:teleport_register_gate}, with registers
-    $\{a_r\}$ and $\{a_r+2L_r+1\}$, the same stretch
-    $\{a_r,\dots,a_r+2L_r+1\}$, the same interior $\{a_r+1,\dots,a_r+2L_r\}$,
-    and the same operator $(u_r)_{\{a_r,a_r+2L_r+1\}}$ on the ring. On the open
+    The gate $(a_r,L_r,u_r)$ is a register gate of width $s=1$
+    (Definition~\ref{def:teleport_register_gate}) with registers
+    $\{a_r\}$ and $\{a_r+2L_r+1\}$. On the open
     chain of two sites, the single edge covers both sites, so each unitary $u_r$
     is a single gate of cost $K=1$ by Definition~\ref{def:unitary_graph_geometry}
     and Theorem~\ref{thm:unitary_classes_closure}. Applying
@@ -726,13 +718,8 @@ $\ket a\ket b\mapsto\ket a\ket{b-a}$.
     vectors with $\ket0$ on all $I_r$ into vectors with $\ket0$ on all
     $I_r^{\mathrm{odd}}$, and conjugating the depth-at-most-$5$ circuit of
     Theorem~\ref{thm:teleport_long_range} by $P_\sigma$ yields depth at most
-    $1+5+1=7$ and operator
-    \begin{align}
-        P_\sigma\Bigl(\prod_r(u_r)_{\{a_r^{\mathrm{odd}},a_r+s_r\}}\Bigr)P_\sigma
-        &= \prod_r\bigl(P_\sigma(u_r)_{\{a_r^{\mathrm{odd}},a_r+s_r\}}P_\sigma^\dagger\bigr) \\
-        &= \prod_r(u_r)_{\{a_r,a_r+s_r\}}.
-    \end{align}
-    For even $s_r$ one factor is
+    $1+5+1=7$ and the operator $\prod_r(u_r)_{\{a_r,a_r+s_r\}}$, since for even
+    $s_r$
     \begin{tnmath}
         \[ \circuit{ a_r : qubit & \times & & \times & \\ a_r+1 : qubit & \times & u_r : tall=2 & \times & \\ a_r+s_r : qubit & & & & } = \circuit{ a_r : qubit & u_r : tall=3, in_2=none, out_2=none & \\ a_r+1 : qubit & & \\ a_r+s_r : qubit & & }\,. \]
     \end{tnmath}
@@ -930,16 +917,16 @@ $\ket a\ket b\mapsto\ket a\ket{b-a}$.
     the adjacent ring cell $\{3a_r+3j,3a_r+3j+1\}$. Thus the depth-at-most-$4$
     ring unitary circuit $S(S L_2 S)S L_1$ and the depth-at-most-$5$ ring unitary
     circuit $L_2' S(S L_1' S)S G_{\mathrm{loc}}$ satisfy
-    \begin{align}
+    \begin{align*}
         S(S L_2 S)S L_1 &= L_2 L_1, \\
         L_2' S(S L_1' S)S G_{\mathrm{loc}} &= L_2' L_1' G_{\mathrm{loc}}.
-    \end{align}
+    \end{align*}
     Applying Lemma~\ref{lem:teleport_bridged_chains} to both rounds and
     composing by Lemma~\ref{lem:measurement_implementation_comp} implements
     $P_{\mathcal B}G_{\mathrm{loc}}P_{\mathcal T}=\prod_r(u_r)_{\{3a_r,3(a_r+s_r)\}}$
     on vectors with $\ket0$ on $A$ in depth at most $4+5=9$.
 
-    Because every gate acts only on data sites $\{3a_r,3(a_r+s_r)\}$ disjoint
+    Since every gate acts only on data sites $\{3a_r,3(a_r+s_r)\}$ disjoint
     from $A$, any sequence of $m$ disjoint-stretch layers preserves $\ket0$ on
     $A$ and composes in depth at most $9m$. Finally, for an arbitrary
     bounded-multiplicity family with pairwise disjoint endpoint pairs,
