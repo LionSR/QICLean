@@ -245,18 +245,17 @@ operators on $\mathcal H$.
 
 \begin{theorem}[Deterministic single-base convergence of interleaved trimming]
     \label{thm:family_trim_iterate_single_base}
-    \lean{Entropy.isCloseTo_prodExt_familyTrimIterate_of_single_base,
-        Entropy.isCloseTo_prodExt_familyTrimIterate_of_tensor_decomposition_sharp}\leanok
+    \lean{Entropy.isCloseTo_prodExt_familyTrimIterate_of_single_base}\leanok
     \uses{lem:family_trim_step_reference, lem:interleaved_single_base_stopping,
-        lem:family_trim_iterate_unconditional_bounds,
-        lem:viable_tensor_decomposition_sharp}
+        lem:family_trim_iterate_unconditional_bounds}
     Let $B\ge 2$, $k\ge 1$, $s\ge 1$ be integers with $|I|\le B$ and
     $s\le B^k$, let $\Delta\ge 0$ satisfy $B^6\Delta\le 10^{-5}$, and put
     $a=3/(32B^{2k}s)$.
     Assume that for every $0\le\delta<1$ and every subspace
     $S\subseteq\mathcal H$ that is $\delta$-close to $\tilde T$, the span
     $\spn_{i\in I}A_iS$ is $\Delta\delta/(1-\delta+\Delta\delta)$-close to
-    $\tilde T$ (in particular, this holds whenever $K=\sum_i A_i\otimes B_i$
+    $\tilde T$ (by Lemma~\ref{lem:viable_tensor_decomposition_sharp}, this holds
+    whenever $K=\sum_i A_i\otimes B_i$
     preserves $\tilde T$ and $\tilde T^\perp$, is norm-expanding on
     $\tilde T$, and contracts $\tilde T^\perp$ by $\sqrt{\Delta}$).
     Assume the reference hypotheses of
@@ -285,8 +284,7 @@ operators on $\mathcal H$.
     $1/200$-closeness of $\tilde T$ to $G_{\mathrm{raw}}$ yields error
     $2(1/400+1/200)=3/200$, and
     Lemma~\ref{lem:family_trim_iterate_unconditional_bounds} gives the
-    dimension bound. In the tensor-decomposition case, sharp error reduction
-    supplies the one-step improvement hypothesis directly.
+    dimension bound.
 \end{proof}
 
 \subsection{Sample-once merge and canonical coordinate-chart probability}
