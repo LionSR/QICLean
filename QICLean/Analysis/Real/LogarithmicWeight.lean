@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+import QICLean.Init.EmptyIndex
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
