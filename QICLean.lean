@@ -1703,7 +1703,6 @@ public import QICLean.ManyBody.PoissonWord.LocalConstraintProducts
 public import QICLean.ManyBody.PoissonWord.Omission
 public import QICLean.ManyBody.PoissonWord.SpatialGrowth
 public import QICLean.ManyBody.PoissonWord.SpatialOmission
-public import QICLean.ManyBody.PoissonWord.Thinning
 public import QICLean.ManyBody.ReflectionPositivity.ContinuousSymmetryOrder
 public import QICLean.ManyBody.ReflectionPositivity.CorrelationInequality
 public import QICLean.ManyBody.ReflectionPositivity.GaussianDomination

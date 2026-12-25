@@ -14,18 +14,17 @@ import QICLean.ManyBody.Dynamics.ChannelWord.ExponentialShells
 /-!
 # Uniform weighted rows of the actual graph-ball incidence kernel
 
-Quadratic bounds on graph balls and a uniform bound on anchor fibers imply a
-weighted row estimate for the finite event kernel. The constant is chosen
-before the graph, its site and label types, and the cutoff. Labels with the
-same anchor remain distinct. Balls use extended graph distance, so incidences
-between disconnected components vanish before natural distance is used in the
-weight. The row constant is the explicit series `graphChannelRowConstant`.
+Quadratic bounds on graph balls and a uniform bound on anchor fibers imply a weighted row estimate
+for the finite event kernel. Labels with the same anchor remain distinct. Balls use extended graph
+distance, so incidences between disconnected components vanish.
 
-It also contains the following results.
+## Main results
 
-* `ManyBody.sum_graphBall_shell_eq_sum_card`,
-  `ManyBody.sum_siteOscillation_spectatorRootChannel_sub_le_exp_card`: finite
-  event-family bounds for full graph channels.
+* `ManyBody.sum_siteOscillation_spectatorRootChannel_sub_le_graphChannelEventKernel`: the root
+  channels change the site oscillations by at most the event kernel applied to them.
+* `ManyBody.sum_graphChannelEventKernel_mul_exp_le_channelEventRowConstant`: the weighted row
+  estimate, with the explicit constant `ManyBody.channelEventRowConstant`, a series in the tail
+  constants and the growth and fiber bounds.
 
 ## References
 
@@ -46,16 +45,6 @@ The sum of the actual oscillation increments of component-supported root
 channels is bounded by a finite weighted ball-incidence count. Labels remain
 distinct even when their anchors coincide. The channel estimate applies to
 arbitrary operators with arbitrary finite spectators.
-
-The only reordering is of finite sums. No weighted row bound, infinite series,
-Hamiltonian propagation, or chronological product estimate is asserted here.
-
-### References
-
-OpenAI, *A two-dimensional area law from a global spectral gap*,
-`09-amplification.tex`, lines 139–155, at revision
-`openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
-Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
 
 open QuantumCircuit Matrix
@@ -113,7 +102,6 @@ theorem sum_graphBall_shell_eq_sum_card (G : SimpleGraph ι) (a : κ → ι)
 
 variable {q : ℕ} {Aux : Type*} [Fintype Aux] [DecidableEq Aux]
 
-open Classical in
 /-- Sum the actual full-channel oscillation increments over a finite family of
 event labels. Uniform actual localization tails and exact component support
 give the explicit finite ball-incidence bound. No injectivity of the anchors
@@ -123,8 +111,7 @@ lines 124–139. The common cutoff contains every anchor component. -/
 theorem sum_siteOscillation_spectatorRootChannel_sub_le_exp_card [NeZero q]
     (G : SimpleGraph ι) (a : κ → ι) (k : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ)
     (hk₀ : ∀ i, 0 ≤ k i) (hk₁ : ∀ i, k i ≤ 1)
-    (hk : ∀ i, k i ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-        (Finset.univ.filter fun x ↦ G.Reachable (a i) x))
+    (hk : ∀ i, k i ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (componentFinset G (a i)))
     {C c α : ℝ} (hC : 0 ≤ C) (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1)
     (n : ℕ) (hn : ∀ i, Finset.univ.sup (G.dist (a i)) ≤ n)
     (hε : ∀ i l, l ≤ n → ‖k i - ManyBody.regionExpectation (ManyBody.graphBall G (a i) l) (k i)‖ ≤
@@ -373,27 +360,8 @@ theorem sum_graphChannelEventKernel_mul_exp_le_graphChannelRowConstant
   exact (sum_graphChannelEventKernel_mul_exp_le G a hD hK hμ hb hα hball hfiber N y).trans
     (mul_le_mul_of_nonneg_left hsum (by positivity))
 
-/-- A volume- and cutoff-independent weighted row bound for the actual
-finite graph-ball incidence kernel. The witness depends only on
-`D, K, μ, b, α`, and is chosen before both finite types, the graph, anchors,
-and cutoff. No weighted row estimate is assumed. The weight exponent is
-`a = b / (2 * 2 ^ α)`. Source: area law, `09-amplification.tex`, lines 146–160. -/
-theorem exists_graphChannelEventKernel_weighted_row_le {D K μ b α : ℝ}
-    (hD : 0 ≤ D) (hK : 0 ≤ K) (hμ : 0 ≤ μ) (hb : 0 < b) (hα : 0 < α) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ (ι κ : Type*) [Fintype ι] [DecidableEq ι] [Fintype κ]
-      (G : SimpleGraph ι) (a : κ → ι),
-      (∀ x l, ((ManyBody.graphBall G x l).card : ℝ) ≤ K * ((l : ℝ) + 1) ^ 2) →
-      (∀ x, ((Finset.univ.filter fun i : κ => a i = x).card : ℝ) ≤ μ) →
-      ∀ (N : ℕ) (y : ι),
-        (∑ z, graphChannelEventKernel G a D b α N y z *
-          Real.exp (b / (2 * (2 : ℝ) ^ α) * (G.dist y z : ℝ) ^ α)) ≤ C :=
-  ⟨_, graphChannelRowConstant_nonneg hD hμ b α, fun _ _ _ _ _ G a hball hfiber N y =>
-    sum_graphChannelEventKernel_mul_exp_le_graphChannelRowConstant G a hD hK hμ hb hα hball
-      hfiber N y⟩
-
 variable {q : ℕ} [NeZero q] {Aux : Type*} [Fintype Aux] [DecidableEq Aux]
 
-open Classical in
 /-- The actual summed full-channel oscillation increments are dominated by
 the finite graph-ball event kernel. The coefficient is the one derived from
 the actual localization tails, including its factor of two. This is only a
@@ -402,8 +370,7 @@ finite reordering of the event-family estimate. Source: area law,
 theorem sum_siteOscillation_spectatorRootChannel_sub_le_graphChannelEventKernel
     (G : SimpleGraph ι) (a : κ → ι) (k : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ)
     (hk₀ : ∀ i, 0 ≤ k i) (hk₁ : ∀ i, k i ≤ 1)
-    (hk : ∀ i, k i ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-        (Finset.univ.filter fun x ↦ G.Reachable (a i) x))
+    (hk : ∀ i, k i ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (componentFinset G (a i)))
     {C c α : ℝ} (hC : 0 ≤ C) (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1)
     (N : ℕ) (hN : ∀ i, Finset.univ.sup (G.dist (a i)) ≤ N)
     (hε : ∀ i l, l ≤ N → ‖k i - ManyBody.regionExpectation (ManyBody.graphBall G (a i) l) (k i)‖ ≤
@@ -431,86 +398,22 @@ theorem channelEventRowConstant_nonneg {μ : ℝ} (hμ : 0 ≤ μ) (C K c α : �
     0 ≤ channelEventRowConstant C K μ c α :=
   graphChannelRowConstant_nonneg (by positivity) hμ _ _
 
-open Classical in
-/-- **Uniform weighted rows and channel-increment domination, with an explicit row
-constant.** For an actual finite family of component-supported effects, the weighted rows of
-the event kernel are at most `channelEventRowConstant C K μ c α`, and the summed channel
-increments are dominated by the kernel. Source: area law, `09-amplification.tex`,
+/-- **Uniform weighted rows.** For localization tails `C e^{-c l^α}`, quadratic ball growth and
+anchor fibers bounded by `μ`, the weighted rows of the event kernel are at most
+`channelEventRowConstant C K μ c α`. Source: area law, `09-amplification.tex`,
 lines 139–160. -/
-theorem graphChannelEventKernel_bounds_of_component_support {C K μ c α : ℝ}
-    (hC : 0 ≤ C) (hK : 0 ≤ K) (hμ : 0 ≤ μ)
-    (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1) :
-    ∀ (ι κ Aux : Type*) [Fintype ι] [DecidableEq ι] [Fintype κ]
-      [Fintype Aux] [DecidableEq Aux] (q : ℕ) [NeZero q]
-      (G : SimpleGraph ι) (a : κ → ι) (k : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ),
-      (∀ i, 0 ≤ k i) → (∀ i, k i ≤ 1) →
-      (∀ i, k i ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-          (Finset.univ.filter fun x ↦ G.Reachable (a i) x)) →
-      (∀ x l, ((ManyBody.graphBall G x l).card : ℝ) ≤ K * ((l : ℝ) + 1) ^ 2) →
-      (∀ x, ((Finset.univ.filter fun i : κ => a i = x).card : ℝ) ≤ μ) →
-      ∀ (N : ℕ), (∀ i, Finset.univ.sup (G.dist (a i)) ≤ N) →
-      (∀ i l, l ≤ N → ‖k i - ManyBody.regionExpectation (ManyBody.graphBall G (a i) l) (k i)‖ ≤
-        C * Real.exp (-(c * (l : ℝ) ^ α))) →
-      (∀ y, (∑ z,
-        graphChannelEventKernel G a (2 * (2 + 8 * Real.sqrt C * Real.exp (c / 2)))
-          (c / 2) α N y z * Real.exp (c / (4 * (2 : ℝ) ^ α) *
-            (G.dist y z : ℝ) ^ α)) ≤
-        channelEventRowConstant C K μ c α) ∧
-      (∀ (y : ι) (B : Matrix ((ι → Fin q) × Aux) ((ι → Fin q) × Aux) ℂ),
-        (∑ i, (siteOscillation q y (spectatorRootChannel (k i) B) -
-          siteOscillation q y B)) ≤
-        ∑ z,
-          graphChannelEventKernel G a (2 * (2 + 8 * Real.sqrt C * Real.exp (c / 2)))
-            (c / 2) α N y z * siteOscillation q z B) := by
-  intro ι κ Aux _ _ _ _ _ q _ G a k hk₀ hk₁ hk hball hfiber N hN hε
-  constructor
-  · intro y
-    unfold channelEventRowConstant
-    convert sum_graphChannelEventKernel_mul_exp_le_graphChannelRowConstant G a
-      (D := 2 * (2 + 8 * Real.sqrt C * Real.exp (c / 2))) (by positivity) hK hμ
-      (half_pos hc) hα hball hfiber N y using 1
-    congr 1
-    ext z
-    congr 2
-    ring
-  · exact sum_siteOscillation_spectatorRootChannel_sub_le_graphChannelEventKernel
-      G a k hk₀ hk₁ hk hC hc hα hα₁ N hN hε
-
-open Classical in
-/-- Uniform weighted rows and literal channel-increment domination for an
-actual finite family of component-supported effects. If
-`A = 2 + 8 * sqrt C * exp (c / 2)`, the kernel uses `D = 2 * A`, `b = c / 2`,
-and weight exponent `c / (4 * 2 ^ α)`. The row constant is chosen before the
-site, label and spectator types, local dimension, graph, effects and cutoff;
-only the scalar tail, ball-growth and fiber bounds enter its choice. Source:
-area law, `09-amplification.tex`, lines 139–160. -/
-theorem exists_graphChannelEventKernel_bounds_of_component_support {C K μ c α : ℝ}
-    (hC : 0 ≤ C) (hK : 0 ≤ K) (hμ : 0 ≤ μ)
-    (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1) :
-    ∃ R : ℝ, 0 ≤ R ∧
-      ∀ (ι κ Aux : Type*) [Fintype ι] [DecidableEq ι] [Fintype κ]
-        [Fintype Aux] [DecidableEq Aux] (q : ℕ) [NeZero q]
-        (G : SimpleGraph ι) (a : κ → ι) (k : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ),
-        (∀ i, 0 ≤ k i) → (∀ i, k i ≤ 1) →
-        (∀ i, k i ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-            (Finset.univ.filter fun x ↦ G.Reachable (a i) x)) →
-        (∀ x l, ((ManyBody.graphBall G x l).card : ℝ) ≤ K * ((l : ℝ) + 1) ^ 2) →
-        (∀ x, ((Finset.univ.filter fun i : κ => a i = x).card : ℝ) ≤ μ) →
-        ∀ (N : ℕ), (∀ i, Finset.univ.sup (G.dist (a i)) ≤ N) →
-        (∀ i l, l ≤ N → ‖k i - ManyBody.regionExpectation (ManyBody.graphBall G (a i) l) (k i)‖ ≤
-          C * Real.exp (-(c * (l : ℝ) ^ α))) →
-        (∀ y, (∑ z,
-          graphChannelEventKernel G a (2 * (2 + 8 * Real.sqrt C * Real.exp (c / 2)))
-            (c / 2) α N y z * Real.exp (c / (4 * (2 : ℝ) ^ α) *
-              (G.dist y z : ℝ) ^ α)) ≤ R) ∧
-        (∀ (y : ι) (B : Matrix ((ι → Fin q) × Aux) ((ι → Fin q) × Aux) ℂ),
-          (∑ i, (siteOscillation q y (spectatorRootChannel (k i) B) -
-            siteOscillation q y B)) ≤
-          ∑ z,
-            graphChannelEventKernel G a (2 * (2 + 8 * Real.sqrt C * Real.exp (c / 2)))
-              (c / 2) α N y z * siteOscillation q z B) :=
-  ⟨_, channelEventRowConstant_nonneg hμ C K c α,
-    graphChannelEventKernel_bounds_of_component_support hC hK hμ hc hα hα₁⟩
+theorem sum_graphChannelEventKernel_mul_exp_le_channelEventRowConstant {C K μ c α : ℝ}
+    (hK : 0 ≤ K) (hμ : 0 ≤ μ) (hc : 0 < c) (hα : 0 < α) (G : SimpleGraph ι) (a : κ → ι)
+    (hball : ∀ x l, ((ManyBody.graphBall G x l).card : ℝ) ≤ K * ((l : ℝ) + 1) ^ 2)
+    (hfiber : ∀ x, ((Finset.univ.filter fun i : κ => a i = x).card : ℝ) ≤ μ)
+    (N : ℕ) (y : ι) :
+    (∑ z, graphChannelEventKernel G a (2 * (2 + 8 * Real.sqrt C * Real.exp (c / 2)))
+        (c / 2) α N y z * Real.exp (c / (4 * (2 : ℝ) ^ α) * (G.dist y z : ℝ) ^ α)) ≤
+      channelEventRowConstant C K μ c α := by
+  have h := sum_graphChannelEventKernel_mul_exp_le_graphChannelRowConstant G a
+    (D := 2 * (2 + 8 * Real.sqrt C * Real.exp (c / 2))) (by positivity) hK hμ
+    (half_pos hc) hα hball hfiber N y
+  rwa [show c / 2 / (2 * (2 : ℝ) ^ α) = c / (4 * (2 : ℝ) ^ α) by ring] at h
 
 end ManyBody
 

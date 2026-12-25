@@ -12,7 +12,7 @@ public import QICLean.ManyBody.Hamiltonian.PatchClustering
 public import QICLean.ManyBody.Sites.GraphBall
 import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.Exponential.ProjectionCompression
+import QICLean.Analysis.Norm.MatrixL2Contraction
 import QICLean.ManyBody.ChargeTransport.ConservedShells
 import QICLean.ManyBody.ChargeTransport.Index
 import QICLean.ManyBody.ChargeTransport.PatchIndex
@@ -89,7 +89,7 @@ private theorem norm_deviation_le (hP : IsStarProjection P) (hp : P.trace = p) (
     refine (norm_trace_le_card_mul_norm _).trans ?_
     rw [Fintype.card_fin]
     gcongr
-    exact norm_compression_le hW A
+    exact l2_opNorm_isometricCompression_le _ hW A
   have hk0 : (0 : ℝ) < k := by exact_mod_cast hp1
   have hP1 := hP.norm_le
   have h1 : ‖P * A * P‖ ≤ ‖A‖ :=

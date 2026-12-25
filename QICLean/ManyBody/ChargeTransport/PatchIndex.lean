@@ -12,7 +12,7 @@ public import QICLean.ManyBody.Hamiltonian.PatchClustering
 public import QICLean.ManyBody.Sites.GraphBall
 import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Analysis.Exponential.CommutingTransportTrace
-import QICLean.Analysis.Exponential.ProjectionCompression
+import QICLean.Analysis.Norm.MatrixL2Contraction
 import QICLean.ManyBody.ChargeTransport.Fluctuations
 import QICLean.ManyBody.ChargeTransport.Index
 import QICLean.ManyBody.Dynamics.RapidDecay
@@ -115,7 +115,7 @@ theorem exists_int_norm_trace_transportedCharge_sub_le (hq : IsOnSiteCharge q)
         _ = Wᴴ * P * A * (1 - P) * B * (P * W) := by rw [h1, h2, hWP]
         _ = _ := by simp only [Matrix.mul_assoc]
     rw [h3]
-    exact (norm_compression_le hW _).trans (hclus A hA B hB)
+    exact (l2_opNorm_isometricCompression_le _ hW _).trans (hclus A hA B hB)
   rw [hQ] at hT hc hK
   rw [← hWP] at hinv hK
   have hmain := exists_int_norm_trace_transport_sub_le (𝓐 := supportedOperators X S₁)
