@@ -85,17 +85,25 @@ constructions.
   of sites is not bounded in terms of L; the theorems on charge transport assume
   a polynomial bound separately.
 
-## Blocks of a ring and classical boundaries
+## Blocks of a translation-invariant ring
 
-`ManyBody.IsRingInvariant ρ` says that a matrix on the ring `ℤ_N` of identical sites does not change
-when both configurations are translated by one site. The block of `L` consecutive sites that starts
-at `a` is `ManyBody.ringBlock a L`; it is meant for `L ≤ N`.
+- **Declarations:** `ManyBody.IsRingInvariant` and `ManyBody.ringBlock` in
+  `QICLean/ManyBody/Thermal/RingEntropy.lean`.
+- **Meaning:** A matrix on the ring ℤ_N of identical sites is invariant if it does
+  not change when both configurations are translated by one site. The block of
+  length L at a consists of a, a + 1, …, a + L - 1.
+- **Source:** arXiv:0704.3906, eqs. `ConcaveS` and `Idiff`.
+- **Used by:** `ManyBody.regionEntropyOf_ringBlock_concave` and
+  `ManyBody.stateMutualInformation_ringBlock_mono`.
+- **Boundaries:** For L > N the block is the whole ring; the theorems assume L ≤ N.
 
-- Source: arXiv:0704.3906, the paragraph on saturation of the mutual information.
-- Used in: `QICLean/ManyBody/Thermal/RingEntropy.lean`.
+## Boundary of a region for an interaction
 
-`ManyBody.interactionBoundary S A` is the set of sites of `A` that lie in a support `S i` not
-contained in `A`. It counts sites, not terms: a site in several crossing supports counts once.
-
-- Source: arXiv:0704.3906, before eq. `boundaryC`.
-- Used in: `QICLean/ManyBody/Thermal/ClassicalMarkovField.lean`.
+- **Declaration:** `ManyBody.interactionBoundary` in
+  `QICLean/ManyBody/Thermal/ClassicalMarkovField.lean`.
+- **Meaning:** The sites of a region A that lie in the support of an interaction
+  term not contained in A.
+- **Source:** arXiv:0704.3906, before eq. `boundaryC`.
+- **Used by:** `ManyBody.stateMutualInformation_classicalGibbs_le`.
+- **Boundaries:** It counts sites, not terms: a site in several crossing supports
+  counts once.
