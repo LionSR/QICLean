@@ -9,15 +9,14 @@ public import QICLean.Algebra.MatrixAlgebra.BlockPermutation
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import QICLean.Algebra.Hermitian.CornerCompression
 public import Mathlib.RingTheory.SimpleRing.Matrix
-import QICLean.Algebra.Unitary.MatrixGramUnitary
-import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+import QICLean.Algebra.MatrixAlgebra.MatrixStarEquivSpatial
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Algebra.Central.Matrix
 
 /-!
 # Unitary Skolem--Noether theorem for complex matrices
 
-A star-algebra automorphism of a nonzero full complex matrix algebra is
+A star-algebra automorphism of a full complex matrix algebra is
 conjugation by a unitary matrix.  This is the simple-summand implementation
 step used in CPSV16, arXiv:1606.00608, Appendix C.4, line 1997, following
 Wolf--Perez-Garcia, arXiv:1005.4545, Theorem 8, source lines 322--324.
@@ -38,141 +37,19 @@ open TwoSidedIdeal (blockIdeal blockComponentMap_bijective)
 
 namespace Matrix
 
-/-- A star-algebra automorphism of a nonzero full complex matrix algebra is
+/-- A star-algebra automorphism of a full complex matrix algebra is
 implemented by unitary conjugation.
 
 Source: CPSV16, arXiv:1606.00608, Appendix C.4, line 1997; the argument cited
 there is Wolf--Perez-Garcia, arXiv:1005.4545, Theorem 8, source lines
 322--324. -/
 theorem exists_unitary_conj_of_starAlgEquiv_matrix
-    {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
+    {n : Type*} [Fintype n] [DecidableEq n]
     (f : Matrix n n ℂ ≃⋆ₐ[ℂ] Matrix n n ℂ) :
     ∃ U : Matrix.unitaryGroup n ℂ, ∀ M : Matrix n n ℂ,
       f M = (U : Matrix n n ℂ) * M * (U : Matrix n n ℂ)ᴴ := by
-  classical
-  obtain ⟨P, hP⟩ := skolemNoether_matrix f.toAlgEquiv
-  have hPinvP :
-      (↑(P⁻¹ : GL n ℂ) : Matrix n n ℂ) * (↑P : Matrix n n ℂ) = 1 :=
-    congrArg Units.val (inv_mul_cancel P)
-  have hPPinv :
-      (↑P : Matrix n n ℂ) * (↑(P⁻¹ : GL n ℂ) : Matrix n n ℂ) = 1 :=
-    congrArg Units.val (mul_inv_cancel P)
-  have hstar_inner : ∀ X : Matrix n n ℂ,
-      (↑P : Matrix n n ℂ) * Xᴴ * (↑(P⁻¹ : GL n ℂ) : Matrix n n ℂ) =
-        (↑(P⁻¹ : GL n ℂ) : Matrix n n ℂ)ᴴ * Xᴴ * (↑P : Matrix n n ℂ)ᴴ := by
-    intro X
-    have h := map_star f X
-    rw [Matrix.star_eq_conjTranspose,
-      show f Xᴴ = (↑P : Matrix n n ℂ) * Xᴴ *
-        (↑(P⁻¹ : GL n ℂ) : Matrix n n ℂ) from hP Xᴴ,
-      show f X = (↑P : Matrix n n ℂ) * X *
-        (↑(P⁻¹ : GL n ℂ) : Matrix n n ℂ) from hP X] at h
-    simpa only [Matrix.star_eq_conjTranspose, Matrix.mul_assoc, Matrix.conjTranspose_mul] using h
-  have hPstarPinvstar :
-      (↑P : Matrix n n ℂ)ᴴ * (↑(P⁻¹ : GL n ℂ) : Matrix n n ℂ)ᴴ = 1 := by
-    rw [← Matrix.conjTranspose_mul, hPinvP, Matrix.conjTranspose_one]
-  have hP_star_comm : ∀ Y : Matrix n n ℂ,
-      (↑P : Matrix n n ℂ)ᴴ * (↑P : Matrix n n ℂ) * Y =
-        Y * ((↑P : Matrix n n ℂ)ᴴ * (↑P : Matrix n n ℂ)) := by
-    intro Y
-    specialize hstar_inner Yᴴ
-    simp only [Matrix.conjTranspose_conjTranspose] at hstar_inner
-    calc
-      (↑P : Matrix n n ℂ)ᴴ * (↑P : Matrix n n ℂ) * Y
-          = (↑P : Matrix n n ℂ)ᴴ *
-              ((↑P : Matrix n n ℂ) * Y * (↑(P⁻¹ : GL n ℂ) : Matrix n n ℂ)) *
-              (↑P : Matrix n n ℂ) := by
-            simp only [Matrix.mul_assoc, hPinvP, Matrix.mul_one]
-      _ = (↑P : Matrix n n ℂ)ᴴ *
-            ((↑(P⁻¹ : GL n ℂ) : Matrix n n ℂ)ᴴ * Y *
-              (↑P : Matrix n n ℂ)ᴴ) *
-            (↑P : Matrix n n ℂ) := by
-            exact congrArg (fun Z : Matrix n n ℂ ↦
-              (↑P : Matrix n n ℂ)ᴴ * Z * (↑P : Matrix n n ℂ)) hstar_inner
-      _ = ((↑P : Matrix n n ℂ)ᴴ *
-              (↑(P⁻¹ : GL n ℂ) : Matrix n n ℂ)ᴴ) * Y *
-            ((↑P : Matrix n n ℂ)ᴴ * (↑P : Matrix n n ℂ)) := by
-            simp only [Matrix.mul_assoc]
-      _ = Y * ((↑P : Matrix n n ℂ)ᴴ * (↑P : Matrix n n ℂ)) := by
-            rw [Matrix.mul_assoc, hPstarPinvstar, Matrix.one_mul]
-  have hPHP_center :
-      (↑P : Matrix n n ℂ)ᴴ * (↑P : Matrix n n ℂ) ∈
-        Set.range (Matrix.scalar n : ℂ →+* Matrix n n ℂ) := by
-    rw [← Matrix.center_eq_range, Semigroup.mem_center_iff]
-    exact fun Y ↦ (hP_star_comm Y).symm
-  obtain ⟨c, hc_eq⟩ := hPHP_center
-  rw [Matrix.scalar_apply] at hc_eq
-  have hPHP_smul :
-      (↑P : Matrix n n ℂ)ᴴ * (↑P : Matrix n n ℂ) = c • (1 : Matrix n n ℂ) := by
-    rw [← hc_eq, ← Matrix.smul_one_eq_diagonal]
-  have hPHP_psd :
-      ((↑P : Matrix n n ℂ)ᴴ * (↑P : Matrix n n ℂ)).PosSemidef :=
-    Matrix.posSemidef_conjTranspose_mul_self _
-  let i : n := Classical.choice (inferInstance : Nonempty n)
-  have hc_nonneg : 0 ≤ c := by
-    have hdiag :
-        ((↑P : Matrix n n ℂ)ᴴ * (↑P : Matrix n n ℂ)) i i = c := by
-      rw [hPHP_smul]
-      simp only [Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one]
-    simpa only [hdiag] using hPHP_psd.diag_nonneg (i := i)
-  have hc_ne : c ≠ 0 := by
-    intro hc0
-    have h0 : (↑P : Matrix n n ℂ)ᴴ * (↑P : Matrix n n ℂ) = 0 := by
-      rw [hPHP_smul, hc0, zero_smul]
-    have hPH_zero : (↑P : Matrix n n ℂ)ᴴ = 0 := by
-      have h := congrArg (· * (↑(P⁻¹ : GL n ℂ) : Matrix n n ℂ)) h0
-      simp only [Matrix.zero_mul, Matrix.mul_assoc] at h
-      rwa [hPPinv, Matrix.mul_one] at h
-    have hP_zero : (↑P : Matrix n n ℂ) = 0 := by
-      rw [← Matrix.conjTranspose_conjTranspose (↑P : Matrix n n ℂ),
-        hPH_zero, Matrix.conjTranspose_zero]
-    exact one_ne_zero (show (1 : Matrix n n ℂ) = 0 by
-      rw [← hPPinv, hP_zero, Matrix.zero_mul])
-  have hc_re_nonneg : 0 ≤ c.re := (RCLike.nonneg_iff.mp hc_nonneg).1
-  have hc_im_zero : c.im = 0 := (RCLike.nonneg_iff.mp hc_nonneg).2
-  have hc_re_pos : 0 < c.re := by
-    rcases lt_or_eq_of_le hc_re_nonneg with h | h
-    · exact h
-    · exact absurd (Complex.ext h.symm (by simpa using hc_im_zero)) hc_ne
-  have hc_eq_re : (c.re : ℂ) = c :=
-    Complex.ext (Complex.ofReal_re _) (by simpa using hc_im_zero.symm)
-  let V : Matrix n n ℂ := ((Real.sqrt c.re : ℂ))⁻¹ • (↑P : Matrix n n ℂ)
-  have hV_mem : V ∈ Matrix.unitaryGroup n ℂ := by
-    apply Matrix.smul_mem_unitaryGroup_of_conjTranspose_mul_self_eq_smul_one hc_re_pos
-    rw [hc_eq_re, hPHP_smul]
-  have hVHV : Vᴴ * V = 1 := by
-    simpa only [Matrix.star_eq_conjTranspose] using
-      (Matrix.mem_unitaryGroup_iff'.mp hV_mem)
-  have hr_ne : (Real.sqrt c.re : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hc_re_pos).ne'
-  have hPm_eq :
-      (↑P : Matrix n n ℂ) = (Real.sqrt c.re : ℂ) • V := by
-    simp only [V, smul_smul, mul_inv_cancel₀ hr_ne, one_smul]
-  have hVPinv :
-      V * (↑(P⁻¹ : GL n ℂ) : Matrix n n ℂ) =
-        (Real.sqrt c.re : ℂ)⁻¹ • (1 : Matrix n n ℂ) := by
-    rw [show V = (Real.sqrt c.re : ℂ)⁻¹ • (↑P : Matrix n n ℂ) from rfl,
-      smul_mul_assoc, hPPinv]
-  have hPinvm_eq :
-      (↑(P⁻¹ : GL n ℂ) : Matrix n n ℂ) =
-        (Real.sqrt c.re : ℂ)⁻¹ • Vᴴ := by
-    calc
-      (↑(P⁻¹ : GL n ℂ) : Matrix n n ℂ)
-          = 1 * (↑(P⁻¹ : GL n ℂ) : Matrix n n ℂ) :=
-              (Matrix.one_mul _).symm
-      _ = (Vᴴ * V) * (↑(P⁻¹ : GL n ℂ) : Matrix n n ℂ) := by rw [hVHV]
-      _ = Vᴴ * (V * (↑(P⁻¹ : GL n ℂ) : Matrix n n ℂ)) := by
-            rw [Matrix.mul_assoc]
-      _ = Vᴴ * ((Real.sqrt c.re : ℂ)⁻¹ • (1 : Matrix n n ℂ)) := by
-            rw [hVPinv]
-      _ = (Real.sqrt c.re : ℂ)⁻¹ • Vᴴ := by
-            rw [mul_smul_comm, Matrix.mul_one]
-  refine ⟨⟨V, hV_mem⟩, fun M ↦ ?_⟩
-  change f M = V * M * Vᴴ
-  rw [show f M = (↑P : Matrix n n ℂ) * M *
-      (↑(P⁻¹ : GL n ℂ) : Matrix n n ℂ) from hP M,
-    hPm_eq, hPinvm_eq, smul_mul_assoc, mul_smul_comm, smul_mul_assoc, smul_smul,
-    inv_mul_cancel₀ hr_ne, one_smul]
+  obtain ⟨U, hU, hf⟩ := exists_unitary_conj_of_starAlgEquiv_matrix_between f
+  exact ⟨⟨U, (isUnitaryBetween_iff_mem_unitaryGroup U).1 hU⟩, hf⟩
 
 section PairedBlocks
 
@@ -347,11 +224,9 @@ theorem exists_partial_isometry_implementing_corner_linearEquiv
           (Subtype.ext (cornerCompressionLinearEquiv_conjTranspose_coe VQ hVQ hVQQ X)))) }
   obtain ⟨W, hW₁, hW₂, hW⟩ : ∃ W : Matrix (Fin q) (Fin q) ℂ,
       Wᴴ * W = 1 ∧ W * Wᴴ = 1 ∧ ∀ X, g X = W * X * Wᴴ := by
-    rcases isEmpty_or_nonempty (Fin q) with _ | _
-    · exact ⟨1, Subsingleton.elim _ _, Subsingleton.elim _ _, fun _ ↦ Subsingleton.elim _ _⟩
-    · obtain ⟨W, hW⟩ :=
-        exists_unitary_conj_of_starAlgEquiv_matrix (StarAlgEquiv.ofBijective gStar g.bijective)
-      exact ⟨W, mem_unitaryGroup_iff'.mp W.prop, mem_unitaryGroup_iff.mp W.prop, hW⟩
+    obtain ⟨W, hW₀, hW⟩ := exists_unitary_conj_of_starAlgEquiv_matrix_between
+      (StarAlgEquiv.ofBijective gStar g.bijective)
+    exact ⟨W, hW₀.1, hW₀.2, hW⟩
   refine ⟨VP * W * VQᴴ, ?_, ?_, ?_, fun X ↦ ?_⟩
   · calc
       VP * W * VQᴴ = VP * (VPᴴ * VP) * W * ((VQᴴ * VQ) * VQᴴ) := by
