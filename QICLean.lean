@@ -1843,6 +1843,7 @@ public import QICLean.ManyBody.Sites.Dyadic.MixedDyadicSquares
 public import QICLean.ManyBody.Sites.EndFactorization
 public import QICLean.ManyBody.Sites.FermionExpectation
 public import QICLean.ManyBody.Sites.FermionNet
+public import QICLean.ManyBody.Sites.FermionPermutation
 public import QICLean.ManyBody.Sites.GraphBall
 public import QICLean.ManyBody.Sites.GraphBoundary
 public import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy

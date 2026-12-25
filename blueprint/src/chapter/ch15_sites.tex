@@ -221,6 +221,34 @@ $\mathcal H_X=0$ and the statements below hold trivially.
     anticommute with $c_b$, $c_b^\dagger$ and $P$. An even $A$ has $PAP=A$.
 \end{proof}
 
+\begin{theorem}[Permutations of fermionic modes]
+    \label{thm:sites_fermion_permutation}
+    \lean{ManyBody.modeSwap, ManyBody.modeSwap_mul_self, ManyBody.modeSwap_mul_annihilation,
+        ManyBody.modeSwap_mul_annihilation_of_ne, ManyBody.commute_fermionParity_modeSwap,
+        ManyBody.exists_conj_annihilation_eq, ManyBody.conj_number_eq,
+        ManyBody.conj_mem_evenAlgebra_image_iff, ManyBody.conj_mem_siteEvenAlgebra_image_iff}
+    \leanok
+    \uses{def:sites_even_algebra, lem:sites_fermion_car}
+    For every permutation $s$ of the modes there is an even unitary operator $W$ with
+    $Wc_aW^\dagger=c_{s(a)}$ for all modes $a$. Every such $W$ satisfies
+    $Wn_aW^\dagger=n_{s(a)}$, and $WAW^\dagger$ belongs to the even algebra of $s(D)$ if and only if
+    $A$ belongs to the even algebra of $D$. If the modes sit at the sites of a lattice and $s$ maps
+    the modes at each site $x$ to modes at $t(x)$, for a permutation $t$ of the sites, then
+    conjugation by $W$ maps the even algebra of a region $D$ onto the even algebra of $t(D)$. In
+    particular the translations of a lattice act on lattice fermions.
+\end{theorem}
+\begin{proof}\leanok
+    For $a\ne b$ put $D=c_a-c_b$ and $W_{ab}=1-D^\dagger D$. The anticommutation relations give
+    $D^2=0$ and $DD^\dagger+D^\dagger D=2$, so $(D^\dagger D)^2=2D^\dagger D$ and $W_{ab}$ is a
+    Hermitian unitary. It is even. Since $c_a$ anticommutes with $D$ and
+    $D^\dagger c_a+c_aD^\dagger=1$, one has $D^\dagger Dc_a=c_aD^\dagger D-D$, and with $DD^\dagger D=2D$
+    this gives $W_{ab}c_a=c_bW_{ab}$. For a third mode $c$, $c_c$ anticommutes with $D$ and
+    $D^\dagger$ and commutes with $W_{ab}$. So $W_{ab}$ implements the exchange of $a$ and $b$, and
+    every permutation is a product of exchanges. Conjugation by $W$ is a $*$-automorphism which maps
+    the generators of the algebra of $D$ to those of the algebra of $s(D)$ and preserves the operators
+    commuting with $P$; the converse is the same statement for $W^\dagger$ and $s^{-1}$.
+\end{proof}
+
 \begin{lemma}[Commuting site algebras]
     \label{lem:sites_site_algebras}
     \lean{ManyBody.SiteAlgebras, ManyBody.SiteAlgebras.region,
