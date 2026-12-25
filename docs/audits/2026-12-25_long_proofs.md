@@ -18,6 +18,12 @@ A proof leaves the list when its statement changes or when a new general lemma a
 
 ## Shortened in this pass
 
+- `ManyBody/Thermal/ClusterWeight`: `card_union_boundary_le` counts the pairs of a term and a site
+  of the connected set in two ways. The induction over connected sets only gives the number of
+  sites, `card_biUnion_add_card_le`.
+- `ManyBody/Thermal/ProductApproximation`: the shifted terms `-β h_k + s` are expanded at inverse
+  temperature `-1`, which removes the case `β = 0`; the bound on one cluster is
+  `ClusterExpansion.norm_trace_mul_clusterPart_neg_one_le`.
 - `ManyBody/Sites/SupportedDecomposition`: `IsSupportedOn.hasProductDecomposition_inner` bounds the
   norms of the factors as norms of submatrices, instead of through two auxiliary isometries.
 - `ManyBody/Replica/BandMetric/RelativePinBound`: the two directions of the moving case in
@@ -91,6 +97,10 @@ A proof leaves the list when its statement changes or when a new general lemma a
   `ManyBody/Hamiltonian/Chain/Doubled`, `ManyBody/Entropy/RegionEntropy`,
   `ManyBody/Replica/Bell/PinnedTreeAction` and `ManyBody/Replica/Metric/Similarity`: existing lemmas
   replace computations, and finite identities are decided.
+- `ManyBody/Entropy/SupportedMarginalTails`, `ManyBody/PoissonWord/LocalConstraintProducts`,
+  `ManyBody/Hamiltonian/Chain/Doubled` (`partialSwap_term_difference_spec`) and
+  `ManyBody/Replica/NormComparison/Bounds` (`exists_sharp_upper`): one chain of estimates replaces
+  two, existing identities are rewritten in place, and one relabelling serves both operators.
 
 ## Long proofs that stay, with the reason
 
@@ -130,8 +140,9 @@ A proof leaves the list when its statement changes or when a new general lemma a
   estimated differently, and no step occurs twice.
 - `exists_ordered_product_gibbsState` and `exists_ordered_product_halfExp`: the first applies the
   second; they are not two cases of one statement.
-- `Interaction.exists_productForm_traceNorm_gibbsState_sub_le`: a shift of the terms by scalars
-  followed by the cluster expansion, which is already a lemma.
+- `Interaction.exists_productForm_traceNorm_gibbsState_sub_le_of_hasClusterWeight`: after the change
+  above, a shift of the terms by scalars, then the cluster expansion and the bound on each cluster,
+  which are already lemmas.
 - `exists_quasilocal_transformation` (`Stability/Transformation`), `exists_metric_truncated_filter_budget`
   and `graph_integrable_and_integral_channelWordOmissionDefect_le`: the constants are fixed before the
   system, and the rest applies existing lemmas in turn.
@@ -170,6 +181,41 @@ A proof leaves the list when its statement changes or when a new general lemma a
 - `quasilocal_region_localization` (`Hamiltonian/PlaneLocalization`): what remains after the change
   above is the choice of the radius and one chain of estimates.
 - `exists_block_layer_bounded`: four factors of one decomposition, each with its own hypotheses.
+- `exists_sourceSample_original_error_le` and `integrable_actualGaussianBranch_and_integral_le`
+  (`Party/Compression/SamplingTheorem`): the sampling bound and the bound for separated densities are
+  already lemmas; the rest identifies the readouts, each once.
+- `partialSchmidtOutput_side_eq_sum` (`CorrectedSources/BranchOutput`): one chain of equalities
+  between three groupings of the same wires.
+- `exists_isQCccProtocol_ghzState_connectedCorrelation`: one identity for diagonal observables is
+  used for both observables and their product; the rest checks positions on the ring.
+- `exists_region_hard_truncation_spectral_comparison`: the statement is long, and the proof applies
+  the residual bounds and the comparison of spectral spans once each.
+- `norm_twoBlockTruncatedHamiltonian_low_le`: the bound for one region is already a lemma, and the
+  rest writes the truncated Hamiltonian in its form.
+- `replicaMetric_compressed_bandProduct_bellPin_rpow`: one chain of intertwining relations.
+- `exists_prevector_labels`: the properties of one vector are transported along one relabelling, by
+  one statement used for each of them.
+- `exists_replicaMetric_square_and_inv_le_exp`: the bounds for the square and for its inverse are two
+  cases of one inequality for functions of three labels.
+- `eventually_exists_commonLabelCutoff_compressedTypical_bell_vector` and
+  `exists_globalReplicaLowDefectProjection_sharp_lower_pin`: long statements; the proofs verify the
+  hypotheses of one existing theorem.
+
+## ManyBody/ChargeTransport
+
+- `exists_hasRapidDecay_mul_hallConductance` (`Hall`): an assembly of four existing theorems: the
+  fluctuations at the two boundaries, the flux generator, the transport of a unitary connected to
+  the identity and the index theorem on the torus. Each step is one application, and the long part
+  is the choice of the three rapidly decaying errors and the function that dominates them. That
+  choice depends on the constants of all four theorems at once, and splitting it out would only
+  pass the same dozen quantities to a lemma. The error function itself is already a separate lemma,
+  `hasRapidDecay_hall_error`.
+- `exists_hasRapidDecay_propagatorTransport` (`TorusConnected`, formerly the proof of
+  `exists_hasRapidDecay_regionTransport`): the geometry of the strips, the Duhamel comparison and
+  the current through one boundary are separate lemmas (`section Strips`,
+  `norm_propagator_conj_sub_le`, `norm_propagator_sum_chargeCurrent_sub_le`). What remains is the
+  choice of the exceptional terms of diameter at least `L / 64` and of the rapidly decaying
+  function from the constants of the Lieb--Robinson bound, as in the Hall conductance.
 
 ## ManyBody/ChargeTransport
 
@@ -309,7 +355,7 @@ A proof leaves the list when its statement changes or when a new general lemma a
 - `Chain/Decay`: `exists_norm_gibbs_covariance_chain_le`
 - `Chain/OrderedProduct`: `exists_ordered_product_gibbsState`, `exists_ordered_product_halfExp`
 - `Chain/Transfer`: `exists_transfer`
-- `ProductApproximation`: `Interaction.exists_productForm_traceNorm_gibbsState_sub_le`
+- `ProductApproximation`: `Interaction.exists_productForm_traceNorm_gibbsState_sub_le_of_hasClusterWeight`
 
 ## Other directories
 

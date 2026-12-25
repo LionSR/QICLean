@@ -654,40 +654,75 @@ and its ground space is spanned by a unit vector $\Omega$.
 \section{The Lieb--Schultz--Mattis theorem}
 \label{sec:charge_transport_lsm}
 
-In this section all sites of the torus $\Z_L^d$ carry the same finite-dimensional space, and
-$W_j$ is the unitary operator that translates all spins by one site in the direction $j$. The slice
-$\{x_j=a\}$ is denoted by $[a]$.
-
-\begin{lemma}[Transport by the translation]
-    \label{lem:torus_translation}
-    \lean{ManyBody.torusShift, ManyBody.torusSlice, ManyBody.torusSlice_subset_torusStrip,
-        ManyBody.image_torusShift_subset, ManyBody.sum_halfTorus_torusShift}
+\begin{definition}[Translation along a circle]
+    \label{def:circle_translation}
+    \lean{ManyBody.IsCircleTranslation, ManyBody.circleSlice, ManyBody.circleHalf,
+        ManyBody.circleStrip}
     \leanok
-    \uses{def:torus_strips}
-    The translation moves every site by at most one step, so that it maps the strip of half width $w$
-    into the strip of half width $w+1$. For on-site charges with
-    $W_jq_vW_j^\dagger=q_{v+e_j}$ and the half torus $\Gamma$ in the direction $j$,
-    \[
-        W_jQ_\Gamma W_j^\dagger-Q_\Gamma=Q_{[\lfloor L/2\rfloor]}-Q_{[0]} .
-    \]
+    Let $\Lambda$ be a finite graph. A translation along the circle $\Z_L$ consists of a function
+    $\pi:\Lambda\to\Z_L$ and a permutation $s$ of $\Lambda$ such that $\pi(x)$ and $\pi(y)$ are at
+    distance at most $1$ on the circle for adjacent $x$ and $y$, and $\pi(s(x))=\pi(x)+1$ and
+    $\operatorname{dist}(x,s(x))\le1$ for every $x$. The slice $[a]$ is $\{\pi=a\}$, the half circle
+    that starts at $a$ is $\Gamma_a=\{x:0\le\pi(x)-a<\lfloor L/2\rfloor\}$, and the strip of half
+    width $w$ around $a$ is the set of $x$ with $\pi(x)$ at distance at most $w$ from $a$.
+\end{definition}
+
+\begin{lemma}[Products and tori]
+    \label{lem:circle_translation_examples}
+    \lean{ManyBody.isCircleTranslation_boxProd, ManyBody.isCircleTranslation_torusShift,
+        ManyBody.IsCircleTranslation.card_circleSlice_eq, ManyBody.IsCircleTranslation.card_eq_mul,
+        ManyBody.card_circleSlice_fst}
+    \leanok
+    \uses{def:circle_translation, def:torus_strips}
+    The product $\Z_{L_1}\,\square\,\Lambda'$ of a circle with a graph has the translation
+    $\pi(a,y)=a$, $s(a,y)=(a+1,y)$ along $\Z_{L_1}$, whose slices have $|\Lambda'|$ sites. The torus
+    $\Z_L^d$ has the translation $\pi(x)=x_j$, $s(x)=x+e_j$ along $\Z_L$ for every direction $j$. For
+    every translation along $\Z_L$ all slices have the same number of sites, so that $|\Lambda|$ is
+    $L$ times the number of sites of a slice.
 \end{lemma}
 \begin{proof}\leanok
-    The translate of $\{0\le x_j<\lfloor L/2\rfloor\}$ is $\{1\le x_j<\lfloor L/2\rfloor+1\}$.
+    The permutation $s$ maps $[a]$ onto $[a+1]$, and $\Lambda$ is the disjoint union of the slices.
+\end{proof}
+
+In this section $\Lambda$ is a finite graph with a translation $(\pi,s)$ along $\Z_L$ and at most
+$C(1+L)^D$ sites. All sites carry the same finite-dimensional space, and $W$ is the unitary operator
+that moves the spin at $x$ to $s(x)$. On the torus $\Z_L^d$ one can take $C=1$ and $D=d$.
+
+\begin{lemma}[Strips and the translation]
+    \label{lem:circle_strips}
+    \lean{ManyBody.IsCircleTranslation.natAbs_valMinAbs_sub_le_edist,
+        ManyBody.IsCircleTranslation.image_subset, ManyBody.graphNeighborhood_circleStrip_subset,
+        ManyBody.le_natAbs_valMinAbs_sub_of_mem_circleStrip,
+        ManyBody.subset_circleHalf_or_subset_circleStrip}
+    \leanok
+    \uses{def:circle_translation, def:dynamics_graph_neighborhood}
+    The distance of $\pi(x)$ and $\pi(y)$ is at most the graph distance of $x$ and $y$. The
+    neighbourhood of radius $r$ of the strip of half width $w$ around $a$ lies in the strip of half
+    width $w+r$, and the translation maps every region into its neighbourhood of radius $1$. If
+    $x$ and $y$ belong to the strips of half widths $w$ and $w'$ around $0$ and
+    $\lfloor L/2\rfloor$, their distance is at least $\lfloor L/2\rfloor-w-w'$. A region of
+    diameter at most $R$ lies in $\Gamma_0$, avoids $\Gamma_0$, or lies in the strip of half width
+    $R$ around $0$ or around $\lfloor L/2\rfloor$.
+\end{lemma}
+\begin{proof}\leanok
+    Each edge changes $\pi$ by at most one, and the distance on the circle satisfies the triangle
+    inequality.
 \end{proof}
 
 \begin{theorem}[Lieb--Schultz--Mattis theorem in every dimension]
     \label{thm:charge_transport_lsm}
     \lean{ManyBody.exists_hasRapidDecay_sliceCharge}
     \leanok
-    \uses{def:onsite_charge, lem:torus_translation, def:hamiltonians_gap,
+    \uses{def:onsite_charge, def:circle_translation, def:hamiltonians_gap,
         def:gap_stability_uniformly_local, def:gap_stability_rapid_decay}
-    Fix $d$, the gap $\delta$, the constants of the interaction and the bound $m$ on the on-site
-    charges. There is a function $g$ of rapid decay such that the following holds for every $L\ge1$
-    and every direction $j$. Let the terms of a uniformly local interaction on $\Z_L^d$ commute with
-    the total charge, let its Hamiltonian commute with $W_j$, let $W_jq_vW_j^\dagger=q_{v+e_j}$ for
-    every site $v$, and let $\Omega$ be the unique ground state of the Hamiltonian, with a gap at
+    Fix the gap $\delta$, the constants of the interaction, the bound $m$ on the on-site charges and
+    the constants $C$ and $D$. There is a function $g$ of rapid decay such that the following holds
+    for every $L\ge1$ and every such graph $\Lambda$. Let the terms of a uniformly local interaction
+    on $\Lambda$ commute with the total charge, let its Hamiltonian commute with $W$, let
+    $Wq_vW^\dagger=q_{s(v)}$ for every site $v$, and let $\Omega$ be the unique ground state of the
+    Hamiltonian, with a gap at
     least $\delta$. Then $\langle\Omega,Q_{[0]}\Omega\rangle$ is within $g(L)$ of an
-    integer~\cite[Section~3]{BachmannBolsDeRoeckFraas2020}.
+    integer. For the tori $\Z_L^d$ this is~\cite[Section~3]{BachmannBolsDeRoeckFraas2020}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:fractional_lsm, lem:ground_state_patch}
@@ -746,9 +781,9 @@ $\{x_j=a\}$ is denoted by $[a]$.
     \uses{thm:charge_transport_lsm}
     For every $\delta>0$ and all values of the constants there is $L_0$ with the following property.
     Let $S_v$ be Hermitian operators at the sites $v$ whose eigenvalues belong to $\Z+\tfrac12$, with
-    $\lVert S_v\rVert\le m$ and $W_jS_vW_j^\dagger=S_{v+e_j}$. Let the terms of a uniformly local
-    interaction commute with $\sum_vS_v$, let its Hamiltonian commute with $W_j$ and with an
-    invertible operator $R$ such that $R\sum_vS_v=-\sum_vS_v\,R$. If $L\ge L_0$ and $L^{d-1}$ is odd,
+    $\lVert S_v\rVert\le m$ and $WS_vW^\dagger=S_{s(v)}$. Let the terms of a uniformly local
+    interaction commute with $\sum_vS_v$, let its Hamiltonian commute with $W$ and with an
+    invertible operator $R$ such that $R\sum_vS_v=-\sum_vS_v\,R$. If $L\ge L_0$ and the number of sites of a slice is odd,
     then the Hamiltonian does not have a unique ground state with a gap $\delta$.
 \end{theorem}
 \begin{proof}\leanok
@@ -1449,33 +1484,33 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
 
 The notation is that of Section~\ref{sec:charge_transport_lsm}. In all statements the charges
 $q_Z$ have range $R_q$ in the sense of Definition~\ref{def:charge_range} and norm at most $m$, the
-terms of a uniformly local interaction on $\Z_L^d$ commute with the total charge $Q$, its
-Hamiltonian commutes with the translation $W_j$, the charges satisfy $W_jq_ZW_j^\dagger=q_{Z+e_j}$,
+terms of a uniformly local interaction on $\Lambda$ commute with the total charge $Q$, its
+Hamiltonian commutes with the translation $W$, the charges satisfy $Wq_ZW^\dagger=q_{s(Z)}$,
 and $P$ is a low-energy patch of rank $p\ge1$ and width $w$ below a gap $\gamma>0$ with
-$\gamma>2w$. The constants are $d$, $\gamma$, $w$, $p$, the constants of the interaction, $R_q$ and
-$m$. No assumption is made on the local distinguishability of the states in the range of $P$. For
-on-site charges, the case $R_q=0$, the layer $Q_{[a]}$ of Lemma~\ref{lem:torus_layer} is the charge
-of the slice $[a]$ and $Q-q_\emptyset=Q$.
+$\gamma>2w$. The constants are $\gamma$, $w$, $p$, the constants of the interaction, $R_q$, $m$,
+$C$ and $D$. No assumption is made on the local distinguishability of the states in the range of
+$P$. For on-site charges, the case $R_q=0$, the layer $Q_{[a]}$ of Lemma~\ref{lem:circle_layer} is
+the charge of the slice $[a]$ and $Q-q_\emptyset=Q$.
 
 \begin{lemma}[Layers of a charge of finite range]
-    \label{lem:torus_layer}
-    \lean{ManyBody.halfTorusFrom, ManyBody.layerCharge, ManyBody.conj_totalCharge_halfTorus_sub,
-        ManyBody.totalCharge_halfTorus_sub_layerCharge, ManyBody.conj_layerCharge,
-        ManyBody.sum_layerCharge, ManyBody.totalCharge_univ_sub, ManyBody.layerCharge_onSiteCharge}
+    \label{lem:circle_layer}
+    \lean{ManyBody.layerCharge, ManyBody.IsCircleTranslation.conj_totalCharge_circleHalf_sub,
+        ManyBody.totalCharge_circleHalf_sub_layerCharge,
+        ManyBody.IsCircleTranslation.conj_layerCharge, ManyBody.sum_layerCharge,
+        ManyBody.totalCharge_univ_sub, ManyBody.layerCharge_onSiteCharge}
     \leanok
-    \uses{def:charge_range, lem:torus_translation}
-    Let $\Gamma_a=\{x:0\le x_j-a<\lfloor L/2\rfloor\}$ be the half torus that starts at the slice
-    $[a]$, and let the layer at $[a]$ be
+    \uses{def:charge_range, lem:circle_strips}
+    Let the layer at $[a]$ be
     \[
         Q_{[a]}=\sum_{Z\subseteq\Gamma_a,\ Z\cap[a]\ne\emptyset}q_Z .
     \]
     Then $Q_{\Gamma_0}-Q_{[0]}$ is the sum of the terms in $\Gamma_0$ that avoid $[0]$, and
     \[
-        W_jQ_{\Gamma_0}W_j^\dagger-Q_{\Gamma_0}
+        WQ_{\Gamma_0}W^\dagger-Q_{\Gamma_0}
             =-Q_{[0]}+\sum_{Z\subseteq\Gamma_1,\ Z\not\subseteq\Gamma_0}q_Z ,
     \]
     where every region in the last sum meets the slice $[\lfloor L/2\rfloor]$. Moreover
-    $W_jQ_{[a]}W_j^\dagger=Q_{[a+1]}$, and for $L\ge4R_q+2$
+    $WQ_{[a]}W^\dagger=Q_{[a+1]}$, and for $L\ge4R_q+2$
     \[
         \sum_{a\in\Z_L}Q_{[a]}=Q-q_\emptyset .
     \]
@@ -1484,7 +1519,7 @@ of the slice $[a]$ and $Q-q_\emptyset=Q$.
 \begin{proof}\leanok
     The translation maps $\Gamma_a$ onto $\Gamma_{a+1}$ and $[a]$ onto $[a+1]$, and a site of
     $\Gamma_0$ lies outside $\Gamma_1$ exactly when it lies in $[0]$. A nonempty region $Z$ of
-    diameter at most $R_q$ has its $j$-th coordinates in an arc of length at most $2R_q$ about any of
+    diameter at most $R_q$ is mapped by $\pi$ into an arc of length at most $2R_q$ about any of
     its sites. If $a$ is the first of them along the arc, then $Z\subseteq\Gamma_a$ and
     $Z\cap[a]\ne\emptyset$ when $2R_q<\lfloor L/2\rfloor$; two such slices $a\ne b$ would give
     $(a-b)\bmod L<L/2$ and $(b-a)\bmod L<L/2$, which is impossible.
@@ -1495,37 +1530,61 @@ of the slice $[a]$ and $Q-q_\emptyset=Q$.
     \lean{ManyBody.exists_hasRapidDecay_trace_layerCharge,
         ManyBody.exists_hasRapidDecay_trace_sliceCharge}
     \leanok
-    \uses{def:charge_range, lem:torus_layer, def:low_energy_patch,
+    \uses{def:charge_range, lem:circle_layer, def:low_energy_patch,
         def:gap_stability_uniformly_local, def:gap_stability_rapid_decay}
     There is a function $g$ of rapid decay, depending only on the constants, such that $\Tr(PQ_{[0]})$
-    is within $g(L)$ of an integer for every $L\ge1$. This is the fractional Lieb--Schultz--Mattis
-    theorem of~\cite{BachmannBolsDeRoeckFraas2020RationalIndices} for spin systems on tori with equal
-    side lengths.
+    is within $g(L)$ of an integer for every $L\ge1$ and every graph $\Lambda$ with at most
+    $C(1+L)^D$ sites and a translation along $\Z_L$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:rational_index_torus, lem:torus_layer}
-    For $L<8(R_q+1)$ the number $\Tr(PQ_{[0]})$ is real, so it is within $1$ of an integer. Otherwise
-    apply Theorem~\ref{thm:rational_index_torus} to $U=W_j^\dagger$ with $T_-=-Q_{[0]}$ and $T_+$ the
-    sum of the terms in $\Gamma_1$ that leave $\Gamma_0$, by Lemma~\ref{lem:torus_layer}. The
-    operator $Q_\Gamma-Q_{[0]}$ is a sum of charges, so that its eigenvalues are integers, and
-    $\|Q_{[0]}\|$ is at most $|m|(1+2^K)|\Z_L^d|$ with $K=(2R_q+1)^d$. Since $W_j$ commutes with
-    the Hamiltonian, it commutes with the spectral projection $P$.
+    \uses{thm:rational_index, lem:circle_layer, lem:circle_strips}
+    Let $R$ be the range of the interaction and $R'=R+2R_q$. For $L<32(R'+1)$ use that
+    $\Tr(PQ_{[0]})$ is real, so that it is within $1$ of an integer. Otherwise apply
+    Theorem~\ref{thm:rational_index} at the length $\lfloor L/4\rfloor$ to $U=W^\dagger$, the region
+    $\Gamma_0$ and the strips of half width $2R'$ around $0$ and $\lfloor L/2\rfloor$, whose distance
+    is at least $\lfloor L/4\rfloor$ by Lemma~\ref{lem:circle_strips}. By
+    Lemma~\ref{lem:circle_layer} one can take $T_-=-Q_{[0]}$ and for $T_+$ the sum of the terms in
+    $\Gamma_1$ that leave $\Gamma_0$. The operator $Q_{\Gamma_0}-Q_{[0]}$ is a sum of charges, so that
+    its eigenvalues are integers. If the balls of radius $R_q$ have at most $K$ sites, then
+    $\|Q_{[0]}\|\le|m|(1+2^K)|\Lambda|$ unless $\Lambda$ is empty. Since $W$ commutes with the
+    Hamiltonian, it commutes with the spectral projection $P$.
+\end{proof}
+
+\begin{theorem}[Fractional Lieb--Schultz--Mattis theorem on a product with a circle]
+    \label{thm:fractional_lsm_product}
+    \lean{ManyBody.exists_hasRapidDecay_trace_sliceCharge_boxProd, ManyBody.card_boxProd_le}
+    \leanok
+    \uses{def:onsite_charge, lem:circle_translation_examples, def:low_energy_patch,
+        def:gap_stability_uniformly_local, def:gap_stability_rapid_decay}
+    Fix $\gamma$, $w$, $p$, $m$, the constants of the interaction and $C\in\N$. There is a function
+    $g$ of rapid decay such that the following holds for every $L_1\ge1$ and every finite graph
+    $\Lambda'$ of diameter at most $CL_1$. Let the charges be on-site, let the translation act along
+    the circle of $\Lambda=\Z_{L_1}\,\square\,\Lambda'$, and let the interaction, the charges and $P$
+    be as above. Then $\Tr(PQ_{\{0\}\times\Lambda'})$ is within $g(L_1)$ of an
+    integer~\cite[Corollary \texttt{cor:LSM}]{BachmannBolsDeRoeckFraas2020RationalIndices}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:fractional_lsm, lem:circle_translation_examples}
+    The spheres of radius $r$ in $\Lambda$ have at most $K_g(r+1)^{k_g}$ sites, a part of the uniform
+    locality. The slice $\{0\}\times\Lambda'$ lies in a ball of radius $CL_1$, so it has at most
+    $|K_g|(CL_1+1)^{k_g+1}$ sites, and $|\Lambda|$ is at most a constant times $(1+L_1)^{k_g+2}$.
+    Theorem~\ref{thm:fractional_lsm} applies.
 \end{proof}
 
 \begin{theorem}[Exact filling of a low-energy patch]
     \label{thm:fractional_lsm_exact}
     \lean{ManyBody.exists_forall_trace_layerCharge_eq_mul, ManyBody.exists_forall_trace_charge_eq_mul}
     \leanok
-    \uses{def:charge_range, lem:torus_layer, def:low_energy_patch,
+    \uses{def:charge_range, lem:circle_layer, def:low_energy_patch,
         def:gap_stability_uniformly_local}
     There is $L_0$, depending only on the constants, such that for $L\ge L_0$ there is an integer $k$
     with $\Tr(P(Q-q_\emptyset))=Lk$ and $\Tr(PQ_{[a]})=k$ for every layer.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:fractional_lsm, lem:torus_layer}
+    \uses{thm:fractional_lsm, lem:circle_layer}
     The operator $Q-q_\emptyset$ commutes with $P$, since $q_\emptyset$ is a multiple of the identity,
     and has integer eigenvalues, so $\Tr(P(Q-q_\emptyset))$ is an integer $N$. By
-    Lemma~\ref{lem:torus_layer} and translation invariance $\Tr(PQ_{[a]})=N/L$ for every $a$ and
+    Lemma~\ref{lem:circle_layer} and translation invariance $\Tr(PQ_{[a]})=N/L$ for every $a$ and
     $L\ge4R_q+2$. The distance from $N/L$ to the integer in
     Theorem~\ref{thm:fractional_lsm} is a multiple of $1/L$, and it is smaller than $1/L$ for large
     $L$.
@@ -1537,54 +1596,68 @@ of the slice $[a]$ and $Q-q_\emptyset=Q$.
         ManyBody.exists_forall_den_dvd_of_density_of_hasChargeRange,
         ManyBody.exists_forall_den_dvd_of_filling, ManyBody.exists_forall_den_dvd_of_density}
     \leanok
-    \uses{def:charge_range, lem:torus_layer, def:low_energy_patch,
+    \uses{def:charge_range, lem:circle_layer, def:low_energy_patch,
         def:gap_stability_uniformly_local}
     There is $L_0$, depending only on the constants, such that the following holds for $L\ge L_0$.
     \begin{enumerate}
         \item If the average charge of a layer is a rational number $\nu$, that is
             $\Tr(P(Q-q_\emptyset))=p\,L\nu$, then the denominator of $\nu$ divides $p$.
         \item If the average charge density is a rational number $\rho$, that is
-            $\Tr(P(Q-q_\emptyset))=p\,L^d\rho$, and the denominator of $\rho$ is coprime to $L^{d-1}$, then it
-            divides $p$.
+            $\Tr(P(Q-q_\emptyset))=p\,|\Lambda|\rho$, and the denominator of $\rho$ is coprime
+            to the number of sites of a slice, then it divides $p$.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:fractional_lsm_exact}
     By Theorem~\ref{thm:fractional_lsm_exact} the number $p\nu$ is an integer. In the second case
-    $pL^{d-1}\rho$ is an integer, so the denominator of $\rho$ divides $pL^{d-1}$.
+    $pN\rho$ is an integer for the number $N=|\Lambda|/L$ of sites of a slice, so the denominator of
+    $\rho$ divides $pN$.
 \end{proof}
 
-\begin{theorem}[Density of a sequence of two-dimensional systems]
+\begin{theorem}[Density of a sequence of systems]
     \label{thm:fractional_density}
     \lean{ManyBody.exists_int_mul_density_eq_of_hasChargeRange, ManyBody.exists_int_mul_density_eq}
     \leanok
-    \uses{def:charge_range, lem:torus_layer, def:low_energy_patch,
+    \uses{def:charge_range, lem:circle_layer, lem:circle_translation_examples, def:low_energy_patch,
         def:gap_stability_uniformly_local}
-    Let $d=2$, let a system with the same constants be given for every side length $L\ge1$, and let
-    $\rho_L=\Tr(P(Q-q_\emptyset))/(pL^2)$ be its average density. If $L(\rho_L-\rho)\to0$ for a real number $\rho$,
-    then $p\rho$ is an integer. This is the consequence for the density
-    in~\cite{BachmannBolsDeRoeckFraas2020RationalIndices} for tori with equal side lengths.
+    For every $n\in\N$ let a system with the same constants be given on a graph $\Lambda_n$ with a
+    translation along a circle. Let $N_n$ be the number of sites of a slice, let
+    $\rho_n=\Tr(P_n(Q_n-q_{n,\emptyset}))/(p|\Lambda_n|)$ be the average density, and let $\rho$ be a
+    real number.
+    \begin{enumerate}
+        \item If every positive integer is one of the numbers $N_n$ and $N_n(\rho-\rho_n)\to0$, then
+            $p\rho$ is an integer.
+        \item Let $\Lambda_n=\Z_{L_1(n)}\,\square\,\Z_{L_2(n)}$ be a two-dimensional torus with the
+            translation along the first circle, with on-site charges, and let $L_2(n)\le C'L_1(n)$ for
+            a constant $C'$. If every positive integer is one of the numbers $L_2(n)$ and
+            $L_2(n)(\rho-\rho_n)\to0$, then $p\rho$ is an integer. This is the consequence for the
+            density in~\cite{BachmannBolsDeRoeckFraas2020RationalIndices}.
+    \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:fractional_lsm}
-    By Theorem~\ref{thm:fractional_lsm} the distance from $pL\rho$ to the integers tends to zero. The
-    differences for $L+1$ and $L$ show that $p\rho$ itself is arbitrarily close to an integer.
+    \uses{thm:fractional_lsm_exact, lem:circle_translation_examples}
+    If $N_n$ is large, then $n$ is large and the circle is long, because $N_n\le|\Lambda_n|\le
+    C(1+L(n))^D$. By Theorem~\ref{thm:fractional_lsm_exact} the number $pN_n\rho_n$ is then an
+    integer, so the distance from $pN\rho$ to the integers tends to zero as $N\to\infty$. The
+    differences for $N+1$ and $N$ show that $p\rho$ itself is arbitrarily close to an integer. In the
+    second case $N_n=L_2(n)$ and $|\Lambda_n|\le C'L_1(n)^2$.
 \end{proof}
 
 \begin{theorem}[Even degeneracy for half-odd-integer spins]
     \label{thm:half_integer_spin_even_degeneracy}
     \lean{ManyBody.exists_forall_even_of_halfOddInteger}
     \leanok
-    \uses{def:low_energy_patch, lem:torus_translation, def:gap_stability_uniformly_local}
+    \uses{def:low_energy_patch, def:circle_translation, def:gap_stability_uniformly_local}
     There is $L_0$, depending only on the constants, such that the following holds. Let the operators
     $S_v$, the interaction and the operator $R$ be as in
     Theorem~\ref{thm:charge_transport_half_integer_spin}, and let $P$ be a low-energy patch of rank
-    $p$ and width $w$ below the gap $\gamma$. If $L\ge L_0$ and $L^{d-1}$ is odd, then $p$ is even.
+    $p$ and width $w$ below the gap $\gamma$. If $L\ge L_0$ and the number of sites of
+    a slice is odd, then $p$ is even.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:fractional_filling_degeneracy}
     The operator $R$ commutes with $P$ and reverses the sign of $\sum_vS_v$, so
-    $\Tr(P\sum_vS_v)=0$. For the on-site charges $q_v=S_v+\tfrac12$ this gives $\Tr(PQ)=pL^d/2$,
-    so the average density is $\tfrac12$. Its denominator is coprime to the odd number $L^{d-1}$ and
+    $\Tr(P\sum_vS_v)=0$. For the on-site charges $q_v=S_v+\tfrac12$ this gives $\Tr(PQ)=p|\Lambda|/2$,
+    so the average density is $\tfrac12$. Its denominator is coprime to the odd number of sites of a slice and
     divides $p$ by Theorem~\ref{thm:fractional_filling_degeneracy}(2).
 \end{proof}

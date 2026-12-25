@@ -214,9 +214,9 @@ the $q_Z$ with $Z\subseteq\Gamma+1$ meeting the layer $\lceil L_1/2\rceil$. If $
 nonempty $Z$ with $q_Z\ne0$ meets the layer $k$ and lies in $\Gamma+k$ for exactly one $k$, so
 $\sum_kQ'_{[k]}=Q_\Lambda-q_\emptyset$, and translation invariance gives
 $\langle Q'_{[0]}\rangle_P=\langle Q_\Lambda-q_\emptyset\rangle_P/L_1$ in place of the charge per
-layer. In \doclink{QICLean/ManyBody/ChargeTransport/TorusLayer} the layer $Q'_{[k]}$ is
+layer. In \doclink{QICLean/ManyBody/ChargeTransport/CircleLayer} the layer $Q'_{[k]}$ is
 \leanid{ManyBody.layerCharge}; (\ref{eq:bbdf_translation_range}) is
-\leanid{ManyBody.conj_totalCharge_halfTorus_sub}, and the sum over the layers is
+\leanid{ManyBody.IsCircleTranslation.conj_totalCharge_circleHalf_sub}, and the sum over the layers is
 \leanid{ManyBody.sum_layerCharge}, for $L\ge4R_q+2$. The fractional Lieb--Schultz--Mattis theorem
 \leanid{ManyBody.exists_hasRapidDecay_trace_layerCharge} and its consequences
 \leanid{ManyBody.exists_forall_trace_layerCharge_eq_mul},
@@ -225,12 +225,13 @@ layer. In \doclink{QICLean/ManyBody/ChargeTransport/TorusLayer} the layer $Q'_{[
 \leanid{ManyBody.exists_int_mul_density_eq_of_hasChargeRange} are stated for $\langle
 Q'_{[0]}\rangle_P$ and $\langle Q_\Lambda-q_\emptyset\rangle_P$. For on-site charges
 $Q'_{[k]}=Q_{[k]}$ when $L\ge2$ and $q_\emptyset=0$, and the on-site statements are the case
-$R_q=0$. The condition $L\ge8(R_q+1)$ of the index theorem and $L\ge4R_q+2$ of the sum over the
-layers are absorbed in the function of rapid decay and in $L_0$; they do not appear in the
+$R_q=0$. The lower bounds on $L$ in the index theorem and in the sum over the layers are absorbed in
+the function of rapid decay and in $L_0$; they do not appear in the
 statements.
 
 \section{Applications of the rational index}
-The applications in arXiv:2001.06458 are proved for tori $\mathbb Z_L^d$ with equal side lengths.
+The additivity of the index and the Hall conductance are proved for tori $\mathbb Z_L^d$ with equal
+side lengths, the fractional Lieb--Schultz--Mattis theorem for the graphs of the source.
 
 \paragraph{Additivity.}
 Proposition \texttt{Prop:Additivity} is
@@ -242,14 +243,28 @@ such errors; the formal statement has strictly supported operators, in strips of
 for the factors and $L/8$ for the product.
 
 \paragraph{The fractional Lieb--Schultz--Mattis theorem.}
-Corollary \texttt{cor:LSM} concerns a product $\mathbb T\,\square\,\Lambda'$ of a circle with an
-arbitrary graph, and its consequence (\texttt{eq: lsm physical}) concerns $L_1\times L_2$ tori. The
-theorems \leanid{ManyBody.exists_hasRapidDecay_trace_layerCharge} and
-\leanid{ManyBody.exists_int_mul_density_eq_of_hasChargeRange} in
-\doclink{QICLean/ManyBody/ChargeTransport/LiebSchultzMattis} treat $\Lambda'=\mathbb Z_L^{d-1}$ and
-$L_1=L_2$. The index theorem \leanid{ManyBody.exists_hasRapidDecay_trace_transportedCharge} holds for
-all graphs, so the restriction is removed by proving the statements on strips and slices for the
-product graph $\mathbb T\,\square\,\Lambda'$ instead of the torus.
+Corollary \texttt{cor:LSM} concerns a product $\mathbb T\,\square\,\Lambda'$ of a circle of length
+$L_1$ with an arbitrary graph, where $L_1\ge cL$ for the diameter $L$ of the product. It is
+\leanid{ManyBody.exists_hasRapidDecay_trace_sliceCharge_boxProd} in
+\doclink{QICLean/ManyBody/ChargeTransport/LiebSchultzMattis}, where the diameter of $\Lambda'$ is at
+most $CL_1$ and the error decays rapidly in $L_1$. It is a case of
+\leanid{ManyBody.exists_hasRapidDecay_trace_layerCharge}, which holds for charges of finite range on
+every graph with a coordinate $\pi$ in $\mathbb Z_{L_1}$ that changes by at most one along an edge, a
+permutation $s$ of the sites that moves each site by at most one step and satisfies
+$\pi(s(x))=\pi(x)+1$ (\leanid{ManyBody.IsCircleTranslation}), and a number of sites that is at most
+polynomial in $L_1$. For the product this bound follows from the finite dimension of the graph
+(\leanid{ManyBody.card_boxProd_le}). Only
+the Hamiltonian, not each of its terms, is assumed to be translation invariant, as in the source.
+
+The consequence for the density (\texttt{eq: lsm physical}) on $L_1\times L_2$ tori is
+\leanid{ManyBody.exists_int_mul_density_eq}. The source takes a sequence indexed by the diameter
+$L=\lfloor(L_1+L_2)/2\rfloor$ in which $L_1$ and $L_2$ are proportional to $L$, and assumes
+$L(\rho-\rho_L)\to0$. The theorem assumes $L_2\le CL_1$ and $L_2(\rho-\rho_n)\to0$, which are weaker,
+and that $L_2$ takes every positive integer value along the sequence. Some condition on the values of
+$L_2$ is necessary: let $L_2$ be even for every system, and let the ground state be the product of the
+singlets of two spins $\tfrac12$ on the pairs $\{(x_1,2k),(x_1,2k+1)\}$. It is unique, with a uniform
+gap, and invariant under the translation of $x_1$, so $p=1$, while the density of the charge
+$S^z_v+\tfrac12$ is $\tfrac12$.
 
 \paragraph{The Hall conductance.}
 The source states that the index of the unitary operator threading a flux through the torus is the
