@@ -24,7 +24,7 @@ import QICLean.ManyBody.Sites.Placement.Basic
 This module defines finite piecewise-constant local Hamiltonians on a finite integer box
 `Λ = ManyBody.integerBox a b ⊆ ℤ^D`, their regional unitary evolutions
 `ManyBody.pieceEvolution`, closure under time truncation and post-time conjugation by products of
-on-site unitaries, piecewise Fundamental Theorem of Calculus, and Picard–Gronwall iteration.
+on-site unitaries, and the piecewise Fundamental Theorem of Calculus.
 
 ## Main definitions
 
@@ -38,7 +38,6 @@ on-site unitaries, piecewise Fundamental Theorem of Calculus, and Picard–Gronw
 * `ManyBody.pieceEvolution_conjAfterSteps_le`, `ManyBody.pieceEvolution_conjAfterSteps_ge` —
   post-time conjugation identity for propagators.
 * `ManyBody.intervalIntegral_eq_sub_of_piecewise_hasDerivAt` — piecewise FTC.
-* `ManyBody.picard_gronwall_le_exp` — Picard–Gronwall exponential bound.
 -/
 
 @[expose] public section
@@ -582,7 +581,7 @@ theorem pieceEvolution_conjAfterSteps_ge (p : Finset (integerBox a b) → Prop) 
                 stepEvolution p step.ham β step.duration) := by
             simp only [Matrix.mul_assoc]
 
-/-! ### Piecewise differentiation, FTC, and Picard–Gronwall -/
+/-! ### Piecewise differentiation and FTC -/
 
 theorem mem_stepBreakpoints_shift (P : List (LocalStep X r_H J)) (t₀ s : ℝ) :
     s ∈ stepBreakpoints P t₀ ↔ s - t₀ ∈ stepBreakpoints P 0 := by
