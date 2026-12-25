@@ -22,6 +22,9 @@ Wolf's spectrum shorthand lists the two possibly nonzero eigenvalues but omits t
 eigenvalues and their multiplicities. The characteristic-polynomial statement below restores them;
 see `docs/paper-gaps/wolf_ch01_two_pure_state_zero_multiplicities.tex` for the source audit.
 
+The classification of spectrum-preserving maps in `QICLean.Channel.Wigner.Rigidity` does not use this
+calculation: it needs only the trace of the square of `P_p + P_q`.
+
 ## Main results
 
 * `Projectivization.charpoly_add_pureStateMatrix_of_two_le`
