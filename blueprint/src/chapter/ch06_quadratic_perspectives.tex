@@ -232,10 +232,12 @@
     convex.
 \end{lemma}
 \begin{proof}\leanok
+    \uses{lem:operator_convex_of_monotone}
     The power statements follow from operator monotonicity of $X\mapsto X^p$
     ($p\in[0,1]$) and operator convexity of $X\mapsto X^p$ ($p\in[1,2]$). For
-    $x\log x$, pass to the limit $p\to 1^+$ in the difference quotient
-    $(p-1)^{-1}(X^p-X)$.
+    $\varepsilon>0$, $x\mapsto\log(x+\varepsilon)$ is operator monotone on
+    $[0,\infty)$, so $x\mapsto x\log(x+\varepsilon)$ is operator convex by
+    Lemma~\ref{lem:operator_convex_of_monotone}. Let $\varepsilon\to 0$.
 \end{proof}
 
 \begin{corollary}[Operator-perspective power and sum corollaries]

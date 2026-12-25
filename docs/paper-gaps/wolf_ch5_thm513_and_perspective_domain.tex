@@ -95,12 +95,13 @@ refuting joint convexity of $F$.
 \item \textbf{Theorem~5.13 on $[0,\infty)$:} for every operator-monotone
 function $f$ on $[0,\infty)$ with $f(0)\geq 0$ (with no extra continuity
 assumption), every positive subunital map $T$, and every $A\geq 0$,
-$T(f(A))\leq f(T(A))$. The proof follows Wolf's $2\times 2$ unitary dilation
-(Equations~(5.35)--(5.36)) with the corrected defect term
-$f(0)(\Id-X^\dagger X)$, deduces automatic concavity and continuity of $f$ on
-$(0,\infty)$, applies the continuous case to $h(x)=(f(x)-f(0^+))\mathbf 1_{x>0}$,
-and handles a possible jump at $0$ via support-projection monotonicity
-$T(P_A)\leq P_{T(A)}$. The anti-monotone dual on $[0,\infty)$ gives
+$T(f(A))\leq f(T(A))$. The proof replaces Wolf's $2\times 2$ unitary
+dilation (Equations~(5.35)--(5.36)) by the estimate
+$T(f(A))+f(0)(\Id-T(\Id))\leq f((1+t)T(A))$ for $t>0$, which also gives
+Equation~(5.36) with the corrected defect term $f(0)(\Id-X^\dagger X)$ and the
+automatic concavity and continuity of $f$ on $(0,\infty)$. The factor $1+t$
+fixes the eigenvalue $0$ of $T(A)$, so the limit $t\to 0$ needs no continuity
+of $f$ at $0$. The anti-monotone dual on $[0,\infty)$ gives
 $f(T(A))\leq T(f(A))$ under $f(0)\leq 0$, and the symmetric companion on
 $(-\infty,0]$ gives $f(T(A))\leq T(f(A))$ for operator-monotone $f$ with
 $f(0)\leq 0$ and $A\leq 0$.\footnote{Formal declarations in
