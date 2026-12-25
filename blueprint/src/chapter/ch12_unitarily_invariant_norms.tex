@@ -152,10 +152,10 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:singular_value_decomposition_diagonal}
-    Expanding $\det\bigl((AB)_{\iota_I(r),\iota_J(s)}\bigr)$ by
-    multilinearity in the rows and grouping over $k$-tuples with distinct
-    images in $\{0,\ldots,d-1\}$ via permutations of $\{0,\ldots,k-1\}$
-    gives Cauchy--Binet. The identities for $I$, $A^\dagger$, unitaries, and
+    The matrix $C_k(A)$ represents the exterior power $\Lambda^kA$ in the basis of
+    wedge products $e_{\iota_I(0)}\wedge\dots\wedge e_{\iota_I(k-1)}$, and
+    $\Lambda^k(AB)=\Lambda^k(A)\Lambda^k(B)$; this is Cauchy--Binet.
+    The identities for $I$, $A^\dagger$, unitaries, and
     diagonal matrices follow directly from determinant rules. Spectral
     diagonalization of $A\ge 0$ reduces positivity and real powers to the
     diagonal case. Taking a singular value decomposition

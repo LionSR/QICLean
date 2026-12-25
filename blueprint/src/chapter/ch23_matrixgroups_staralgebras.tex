@@ -1116,17 +1116,11 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
 
 \begin{proof}
     \leanok
-    Diagonalize $H$ by a unitary $U\in M_m(\C)$ as
-    $U^\dagger H U=\operatorname{diag}(\lambda_i)_{i\in m}$ with real
-    eigenvalues $\lambda_i$. The hypothesis $v^\dagger H v\neq 0$ for $v\neq 0$
-    transforms into $\sum_i \lambda_i |x_i|^2\neq 0$ for every nonzero
-    $x\in\C^m$. Testing standard basis vectors shows $\lambda_i\neq 0$ for all
-    $i$. If $\lambda_i>0$ and $\lambda_j<0$ occurred simultaneously, the
-    nonzero vector
-    $x=\sqrt{-\lambda_j}\,e_i+\sqrt{\lambda_i}\,e_j$ would satisfy
-    $\sum_k\lambda_k|x_k|^2=\lambda_i(-\lambda_j)+\lambda_j\lambda_i=0$, a
-    contradiction. Hence either every $\lambda_i>0$ (so $H$ is positive
-    definite) or every $\lambda_i<0$ (so $-H$ is positive definite).
+    If $m$ is empty there is nothing to prove. Otherwise the function
+    $q(v)=v^\dagger Hv$ is real and continuous, and it has no zero on
+    $\C^m\setminus\{0\}$. This set is connected, because $\C^m$ has real
+    dimension at least two. By the intermediate value theorem $q$ has a constant
+    sign on it, so $H$ or $-H$ is positive definite.
 \end{proof}
 
 \begin{theorem}[Abstract adjoint-preserving correction onto a full matrix algebra]

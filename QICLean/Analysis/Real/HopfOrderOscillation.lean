@@ -78,22 +78,14 @@ theorem exists_order_interval_map_width_le_diameter_factor_of_image_reference
   have hd : K.projectiveEDist (T x) (T y) ≤ δ :=
     projectiveEDist_map_le_diameter_of_cone hK hT hu hlo hhi hx₀ hy₀
   obtain ⟨hα, hn⟩ := (projectiveEDist_ne_top_iff hx₀ hy₀).1 (ne_top_of_le_ne_top hδ hd)
+  obtain ⟨β, hαβ, hl, hr, hlog⟩ := exists_upperScale_log_div_lowerRatio hK hTxC hTyC hx₀ hy₀ hn
   let α := K.lowerRatio (T x) (T y)
-  let β := (K.lowerRatio (T y) (T x))⁻¹
-  have hβ : 0 < β := inv_pos.mpr hn
-  have hαβ : α ≤ β := by
-    rw [show β = 1 / K.lowerRatio (T y) (T x) by simp [β]]
-    exact (le_div_iff₀ hn).2 (lowerRatio_mul_le_one_of_salient hK hTxC hTyC hx₀ hy₀)
-  have hl := (lowerRatio_mem_of_salient hK hTxC hTyC hy₀).2
-  have hr := (inv_lowerRatio_isLeast_upperScale_of_salient hK hTxC hTyC hx₀ hn).1.2
+  have hβ : 0 < β := hα.trans_le hαβ
   change T x - α • T y ∈ K at hl
-  change β • T y - T x ∈ K at hr
   rw [hTx, hTy] at hl hr
   have hlog : Real.log (β / α) ≤ δ.toReal := by
     rw [projectiveEDist_eq_ofReal hx₀ hy₀ hα hn] at hd
-    have hh := (ENNReal.ofReal_le_iff_le_toReal hδ).1 hd
-    change Real.log ((K.lowerRatio (T y) (T x))⁻¹ / α) ≤ δ.toReal
-    rwa [div_eq_mul_inv, ← mul_inv_rev, Real.log_inv]
+    exact hlog.trans_le ((ENNReal.ofReal_le_iff_le_toReal hδ).1 hd)
   have hk' : k = Real.tanh (δ.toReal / 4) := by
     rw [show k = (ENNReal.ofReal (Real.tanh (δ.toReal / 4))).toReal by
       simp only [k, projectiveContractionFactor, ite_eq_right hδ]]
