@@ -149,6 +149,15 @@ A proof leaves the list when its statement changes or when a new general lemma a
   so the inequality is the bound of `e^{-aG}` by the identity on the retained subspace.
 - `Spectral/Filter/PositiveReplacement`: an eigenvector of `H` is orthogonal to the ground vector, or
   the gap inequality is an equality in the Cauchy--Schwarz inequality.
+- `Spectral/Radius/UpperTriangularBound` (Wolf, Eqs. (8.103) and (8.105)): the sum of the words of
+  length `n` with exactly `k` letters `N` obeys `P_k(n + 1) = P_k(n) Λ + P_{k-1}(n) N`, which gives
+  the vanishing for `k ≥ D` and the binomial bound by induction, without single words.
+- `Dynamics/CommutatorRecursion`: on a closed region the rest of the Hamiltonian commutes with the
+  observable and drops out of the evolution.
+- `Hamiltonian/GroundPerturbation`: the energy in an eigenbasis is a general lemma.
+- `Sites/Placement/DependentRegionCoordinates`: the pairing of a placed operator with a regional
+  state is `ManyBody.inner_place`.
+- `Replica/BandMetric/States`: disjointness and unions of the moved regions by the lemmas on sets.
 
 ## Long proofs that stay, with the reason
 
@@ -586,4 +595,14 @@ In `Spectral`: `LowEnergy/Cluster`, `LowEnergy/RelativeLowEnergyCloseness`,
 `LowEnergy/WindowExtraction`, `LowEnergy/Coordinates`, `LowEnergy/Basis/SpectralSplit`,
 `Radius/NonnegativeSpectralRadius`, `Filter/GroundSpaceAffineFilter`, `Filter/KernelLocality`,
 `Projection/ContinuousSpectralProjection`, `Eigenvalue/SemisimpleTracePowers`,
-`Eigenvalue/WordAlgebra`, `Gap/EigenvalueGap`, `Gap/ReducingProjectionGap`, `Gap/IsometricGapTransfer`.
+`Eigenvalue/WordAlgebra`, `Gap/EigenvalueGap`, `Gap/ReducingProjectionGap`, `Gap/IsometricGapTransfer`,
+`Gap/WeightedPositiveKernel`, `Eigenvalue/MatrixSpectralDecomp`,
+`Eigenvalue/SupportCompressionNorming`, `Filter/EnergyTruncation`, `Filter/FilterLocality`,
+`Filter/PhysicalPowerFilterLowerGap`, `Filter/SoftTruncationHighProjection`.
+
+Also in `ManyBody`: `Entropy/GibbsMarkov/ComplexPower`, `Entropy/ChainInterval`,
+`Entropy/Filter/ZeroFloorEnergy`, `Replica/BandMetric/SplitSkewBound`,
+`Replica/Configuration/PhysicalSingletonDensity`, `Replica/Configuration/JointAuxiliaryExponential`,
+`Dynamics/RemovedTerms`, `Dynamics/CutPropagatorBoundary`, `Sites/Lattice/RangeNestedPatches`,
+`Hamiltonian/GroundSpaceLimit`, `Hamiltonian/Stability/UniqueGroundState`,
+`Subspace/ReferenceFilterTrimming`.
