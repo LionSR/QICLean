@@ -7,6 +7,7 @@ module
 
 public import QICLean.Representation.Permutation.LabelProjectors
 import QICLean.Representation.Permutation.JointIsotypic
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Merging the labels of disjoint subsystems
@@ -209,33 +210,30 @@ theorem dim_le_mul_dim_of_compatible' (hcomm : ∀ g h, Commute (φQ g) (φE h))
   set W := Submodule.span ℂ (Set.range f)
   have hWinv : ∀ σ, ∀ y ∈ W, permOp (pairAction φQE φE) σ *ᵥ y ∈ W := by
     intro σ y hy
-    refine Submodule.span_induction (fun x hx => ?_) (by simp) (fun x y _ _ hx hy => ?_)
-      (fun a x _ hx => ?_) hy
-    · obtain ⟨⟨p, q⟩, rfl⟩ := hx
-      have key : permOp φQE σ * (matrixUnitOp φQE ν p oν * N * matrixUnitOp φE μ oμ q) *
-          permOp φE σ⁻¹ = ∑ p', ∑ q', (IrrepLabel.wedderburnEquiv G (single σ 1) ν p' p *
-            IrrepLabel.wedderburnEquiv G (single σ⁻¹ 1) μ q q') •
-              (matrixUnitOp φQE ν p' oν * N * matrixUnitOp φE μ oμ q') := by
-        have e1 : permOp φQE σ * (matrixUnitOp φQE ν p oν * N * matrixUnitOp φE μ oμ q) *
-            permOp φE σ⁻¹ = (permOp φQE σ * matrixUnitOp φQE ν p oν) * N *
-              (matrixUnitOp φE μ oμ q * permOp φE σ⁻¹) := by
-          simp only [mul_assoc]
-        rw [e1, permOp_mul_matrixUnitOp, matrixUnitOp_mul_permOp, Finset.sum_mul,
-          Finset.sum_mul]
-        refine Finset.sum_congr rfl fun p' _ => ?_
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun q' _ => ?_
-        rw [smul_mul_assoc, smul_mul_assoc, mul_smul_comm, smul_smul]
-      change permOp (pairAction φQE φE) σ *ᵥ
-        vecOfMatrix (matrixUnitOp φQE ν p oν * N * matrixUnitOp φE μ oμ q) ∈ W
-      rw [permOp_pairAction_mulVec, key, vecOfMatrix_sum]
-      refine Submodule.sum_mem _ fun p' _ => ?_
-      rw [vecOfMatrix_sum]
-      refine Submodule.sum_mem _ fun q' _ => ?_
-      rw [vecOfMatrix_smul]
-      exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨(p', q'), rfl⟩)
-    · rw [mulVec_add]; exact Submodule.add_mem _ hx hy
-    · rw [mulVec_smul]; exact Submodule.smul_mem _ _ hx
+    refine mulVec_mem_of_mem_span (fun x hx => ?_) hy
+    obtain ⟨⟨p, q⟩, rfl⟩ := hx
+    have key : permOp φQE σ * (matrixUnitOp φQE ν p oν * N * matrixUnitOp φE μ oμ q) *
+        permOp φE σ⁻¹ = ∑ p', ∑ q', (IrrepLabel.wedderburnEquiv G (single σ 1) ν p' p *
+          IrrepLabel.wedderburnEquiv G (single σ⁻¹ 1) μ q q') •
+            (matrixUnitOp φQE ν p' oν * N * matrixUnitOp φE μ oμ q') := by
+      have e1 : permOp φQE σ * (matrixUnitOp φQE ν p oν * N * matrixUnitOp φE μ oμ q) *
+          permOp φE σ⁻¹ = (permOp φQE σ * matrixUnitOp φQE ν p oν) * N *
+            (matrixUnitOp φE μ oμ q * permOp φE σ⁻¹) := by
+        simp only [mul_assoc]
+      rw [e1, permOp_mul_matrixUnitOp, matrixUnitOp_mul_permOp, Finset.sum_mul,
+        Finset.sum_mul]
+      refine Finset.sum_congr rfl fun p' _ => ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun q' _ => ?_
+      rw [smul_mul_assoc, smul_mul_assoc, mul_smul_comm, smul_smul]
+    change permOp (pairAction φQE φE) σ *ᵥ
+      vecOfMatrix (matrixUnitOp φQE ν p oν * N * matrixUnitOp φE μ oμ q) ∈ W
+    rw [permOp_pairAction_mulVec, key, vecOfMatrix_sum]
+    refine Submodule.sum_mem _ fun p' _ => ?_
+    rw [vecOfMatrix_sum]
+    refine Submodule.sum_mem _ fun q' _ => ?_
+    rw [vecOfMatrix_smul]
+    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨(p', q'), rfl⟩)
   calc l.dim ≤ finrank ℂ W := dim_le_finrank_of_labelProj_mulVec_ne_zero (pairAction φQE φE) l
         hWinv (Submodule.subset_span ⟨(j, b), rfl⟩) hjb
     _ ≤ Fintype.card (Fin ν.dim × Fin μ.dim) := finrank_range_le_card f

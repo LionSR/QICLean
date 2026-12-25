@@ -115,6 +115,12 @@ lemma map_length (t : ℝ≥0) :
     neg_mul] using
     measure_length (ι := ι) t m
 
+omit [Fintype ι] in
+/-- The only word of length zero is the empty word. -/
+lemma mk_zero_eq_nil (w : Fin 0 → ι) : (⟨0, w⟩ : Word ι) = nil := by
+  congr
+  exact Subsingleton.elim _ _
+
 /-- At time zero the random word is empty. -/
 @[simp] lemma measure_zero : measure ι 0 = Measure.dirac (nil : Word ι) := by
   classical
@@ -122,10 +128,7 @@ lemma map_length (t : ℝ≥0) :
   rintro ⟨m, w⟩
   cases m with
   | zero =>
-      have hw : (⟨0, w⟩ : Word ι) = nil := by
-        congr
-        exact Subsingleton.elim _ _
-      simp [hw, measure_singleton, weight, nil]
+      rw [mk_zero_eq_nil]; simp [measure_singleton, weight, nil]
   | succ m => simp [measure_singleton, weight, nil, Measure.dirac_apply']
 
 /-- With no labels, the only possible word is empty at every time. -/
@@ -136,10 +139,7 @@ lemma measure_of_isEmpty [IsEmpty ι] (t : ℝ≥0) :
   rintro ⟨m, w⟩
   cases m with
   | zero =>
-      have hw : (⟨0, w⟩ : Word ι) = nil := by
-        congr
-        exact Subsingleton.elim _ _
-      simp [hw, measure_singleton, weight, nil, Fintype.card_eq_zero]
+      rw [mk_zero_eq_nil]; simp [measure_singleton, weight, nil, Fintype.card_eq_zero]
   | succ m => exact isEmptyElim (w 0)
 
 /-- Integrability is absolute summability of the actual word weights. -/

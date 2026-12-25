@@ -107,39 +107,28 @@ namespace Subrepresentation
 variable {k G V : Type*} [Field k] [Monoid G] [AddCommGroup V] [Module k V]
   {ρ : Representation k G V}
 
+/-- The subrepresentations of the restriction of `ρ` to `T` are the subrepresentations of `ρ`
+below `T`: push forward and pull back along the inclusion of `T`. -/
+def mapIic (T : Subrepresentation ρ) : Subrepresentation T.toRepresentation ≃o Set.Iic T where
+  toFun τ := ⟨{ toSubmodule := τ.toSubmodule.map T.toSubmodule.subtype
+                apply_mem_toSubmodule := by
+                  rintro g _ ⟨w, hw, rfl⟩
+                  exact ⟨T.toRepresentation g w, τ.apply_mem_toSubmodule g hw, rfl⟩ },
+    by rintro _ ⟨w, -, rfl⟩; exact w.property⟩
+  invFun S := { toSubmodule := S.val.toSubmodule.comap T.toSubmodule.subtype
+                apply_mem_toSubmodule := fun g _ hv => S.val.apply_mem_toSubmodule g hv }
+  left_inv τ := toSubmodule_injective
+    (Submodule.comap_map_eq_of_injective T.toSubmodule.injective_subtype _)
+  right_inv S := Subtype.ext <| toSubmodule_injective <|
+    (Submodule.map_comap_subtype _ _).trans (inf_eq_right.mpr S.property)
+  map_rel_iff' := Submodule.map_le_map_iff_of_injective T.toSubmodule.injective_subtype _ _
+
 /-- An atom of the lattice of subrepresentations of `ρ` carries an irreducible
 representation. -/
 theorem isIrreducible_toRepresentation_of_isAtom {T : Subrepresentation ρ} (hT : IsAtom T) :
-    T.toRepresentation.IsIrreducible := by
-  let lift : Subrepresentation T.toRepresentation → Subrepresentation ρ := fun τ =>
-    { toSubmodule := τ.toSubmodule.map T.toSubmodule.subtype
-      apply_mem_toSubmodule := by
-        rintro g _ ⟨w, hw, rfl⟩
-        exact ⟨T.toRepresentation g w, τ.apply_mem_toSubmodule g hw, rfl⟩ }
-  have hle : ∀ τ, lift τ ≤ T := by
-    rintro τ _ ⟨w, -, rfl⟩
-    exact w.property
-  obtain ⟨v, hvT, hv0⟩ : ∃ v ∈ T, v ≠ 0 := by
-    by_contra! h
-    exact hT.1 (toSubmodule_injective ((Submodule.eq_bot_iff _).2 h))
-  refine { exists_pair_ne := ⟨⊥, ⊤, fun h => ?_⟩, eq_bot_or_eq_top := fun τ => ?_ }
-  · have hmem : (⟨v, hvT⟩ : T.toSubmodule) ∈ (⊤ : Subrepresentation T.toRepresentation) :=
-      Submodule.mem_top (R := k)
-    rw [← h] at hmem
-    exact hv0 (congrArg Subtype.val ((Submodule.mem_bot k).1 hmem))
-  · rcases hT.le_iff.1 (hle τ) with h | h
-    · left
-      apply toSubmodule_injective
-      refine (Submodule.eq_bot_iff _).2 fun w hw => ?_
-      have hmem : (w : V) ∈ lift τ := ⟨w, hw, rfl⟩
-      rw [h] at hmem
-      exact Subtype.ext ((Submodule.mem_bot k).1 hmem)
-    · right
-      apply toSubmodule_injective
-      refine Submodule.eq_top_iff'.2 fun w => ?_
-      have hmem : (w : V) ∈ lift τ := by rw [h]; exact w.property
-      obtain ⟨w', hw', hww'⟩ := hmem
-      rwa [Subtype.ext hww'] at hw'
+    T.toRepresentation.IsIrreducible :=
+  haveI := Set.isSimpleOrder_Iic_iff_isAtom.mpr hT
+  T.mapIic.isSimpleOrder
 
 end Subrepresentation
 
