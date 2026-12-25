@@ -217,7 +217,7 @@
         def:peripheral_spectral_projections,
         thm:peripheral_jordan_trivial,
         thm:positive_trace_preserving_mean_ergodic_projection}
-    Let $T:\MN{D}\to\MN{D}$ be positive and trace-preserving, with $D>0$.
+    Let $T:\MN{D}\to\MN{D}$ be positive and trace-preserving.
     There is a strictly increasing sequence of positive integers $n_i$ such
     that $T^{n_i}\to T_\phi$ pointwise and in operator norm. More precisely,
     this convergence holds for every strictly increasing sequence $(n_i)$ with
@@ -252,7 +252,7 @@
     \lean{Module.End.mem_range_peripheralProjection_iff}
     \leanok
     \uses{def:peripheral_spectral_projections}
-    Let $T:\MN{D}\to\MN{D}$ be positive and trace-preserving, with $D>0$.
+    Let $T:\MN{D}\to\MN{D}$ be positive and trace-preserving.
     Then $X\in T_\phi(\MN{D})$ if and only if, for every
     $\varepsilon>0$, there is a positive integer $n$ such that
     $\lVert T^n(X)-X\rVert\leq\varepsilon$. This is the recurrent-vector
@@ -335,7 +335,7 @@
     \lean{isClosed_setOf_isCPMap, IsCPMap.of_tendsto_toCLM}
     \leanok
     \uses{def:cp_map, thm:choi_rect_cp}
-    Let $D>0$. The completely positive maps form a closed subset of the
+    The completely positive maps form a closed subset of the
     endomorphisms of $\MN{D}$ in the operator norm. In particular, if every
     $S_N:\MN{D}\to\MN{D}$ is completely positive and $S_N\to P$ in the
     operator norm, then $P$ is completely positive.
@@ -378,8 +378,7 @@
         thm:trace_preserving_mean_ergodic_projection,
         lem:tendsto_clm_of_tendsto_apply,
         lem:cp_maps_closed}
-    For $D=0$ the algebra is trivial and every linear map is completely
-    positive, so assume $D>0$. Write
+    Write
     \begin{align}
         S_N=\frac{1}{N}\sum_{n=0}^{N-1}T^n
     \end{align}
@@ -440,8 +439,7 @@
         IsPositiveMap.asymptotic_image}
     \leanok
     \uses{def:peripheral_spectral_projections}
-    Let $T:\MN{D}\to\MN{D}$ be positive and trace-preserving, with $D>0$, and
-    let
+    Let $T:\MN{D}\to\MN{D}$ be positive and trace-preserving, and let
     \begin{align}
         \mathcal X_T
         =\spn\{X\in\MN{D}\mid
