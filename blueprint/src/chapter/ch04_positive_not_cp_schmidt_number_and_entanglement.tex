@@ -568,9 +568,9 @@ A state is distillable from $N$ copies when $(\rho^{\otimes N})^{T_1}$ is negati
 \end{theorem}
 \begin{proof}
   \leanok
-  Because $\tau \ge 0$, both $\tr(\tau)$ and $\tr(\Omega_2 \tau)$ are nonnegative real numbers; composing the $4$-element Pauli twirl (which projects onto X-shaped matrices) with the $3$-element tetrahedral twirl yields $\mathcal{T}_{12}(\tau) = 12\,\re\tr(\tau)\,\rho_F$. Two rounds realize $\frac{1}{12}\mathcal{T}_{12}$: Alice applies the trace-preserving Kraus family with the $12$ outcomes $U$ and tells Bob the outcome,
+  Because $\tau \ge 0$, both $\tr(\tau)$ and $\tr(\Omega_2 \tau)$ are nonnegative real numbers; composing the $4$-element Pauli twirl (which projects onto X-shaped matrices) with the $3$-element tetrahedral twirl yields $\mathcal{T}_{12}(\tau) = 12\,\re\tr(\tau)\,\rho_F$. Two rounds realize $\frac{1}{12}\mathcal{T}_{12}$: Alice applies the trace-preserving Kraus family with the $12$ outcomes $U$ and tells Bob the outcome, who applies $U$:
     \begin{tnmath}
-        \[ \circuit{ \text{Alice} : qubit & \tfrac1{\sqrt{12}}\bar U : name=a & & \\ \text{Bob} : qubit & & U : name=b & \\ \wire a, b : dashes, > } \]
+        \[ \circuit{ \text{Alice} : qubit & \tfrac1{\sqrt{12}}\bar U : name=a & & \\ \text{Bob} : qubit & & U : name=b & \\ \wire a, b : dashes, > }\,. \]
     \end{tnmath}
 \end{proof}
 

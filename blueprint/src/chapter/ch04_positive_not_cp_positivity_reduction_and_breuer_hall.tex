@@ -465,12 +465,7 @@ $k\le\eta$.
 
 For an antisymmetric contraction $U$ on $\C^{D}$, $U^{\mathsf T}=-U$ and
 $U^{\dagger}U\le\Id$, the Breuer--Hall map of \cite[Chapter~3, Example~3.1]{Wolf2012Quantum} is positive. For an
-antisymmetric unitary and $D>2$ it is also indecomposable, and neither restriction may be dropped. At $D=2$
-every antisymmetric unitary is a phase multiple of
-$J=\bigl(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\bigr)$, and
-$JX^{\mathsf T}J^{\dagger}=\tr(X)\Id-X$, so $T_{\mathrm{BH}}=0$. The contraction $U=0$ gives
-$T_{\mathrm{BH}}=T_1$, which is decomposable by
-Theorem~\ref{thm:reduction_map_one_completely_copositive}.
+antisymmetric unitary and $D>2$ it is also indecomposable, and neither restriction may be dropped.
 
 \begin{definition}[Breuer--Hall map]
     \label{def:breuer_hall_map}
@@ -478,9 +473,15 @@ Theorem~\ref{thm:reduction_map_one_completely_copositive}.
     \leanok
     For a matrix $U$ in $\MN{D}$, the Breuer--Hall map on $\MN{D}$ is
     \begin{tnmath}
-        \[ \tn{ T_{\mathrm{BH}} \\ } = \tn{ ) & ( \\ & } - \tn{ - \\ - } - \tn{ U : matrix & \times : tall=2 \\ \bar U : matrix & } \]
+        \[ \tn{ T_{\mathrm{BH}} \\ } = \tn{ ) & ( \\ & } - \tn{ - \\ - } - \tn{ U : matrix & \times : tall=2 \\ \bar U : matrix & }\,. \]
     \end{tnmath}
 \end{definition}
+
+At $D=2$ every antisymmetric unitary is a phase multiple of
+$J=\bigl(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\bigr)$, and
+$JX^{\mathsf T}J^{\dagger}=\tr(X)\Id-X$, so $T_{\mathrm{BH}}=0$. The contraction $U=0$ gives
+$T_{\mathrm{BH}}=T_1$, which is decomposable by
+Theorem~\ref{thm:reduction_map_one_completely_copositive}.
 
 \begin{lemma}[The Breuer--Hall map on rank-one operators]
     \label{lem:breuer_hall_rankone}
