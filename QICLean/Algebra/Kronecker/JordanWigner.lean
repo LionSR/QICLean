@@ -63,23 +63,6 @@ theorem piKronecker_mul_anticomm {K L : (k : ν) → Matrix (ι k) (ι k) ℂ} (
     · simp [Function.update_of_ne hki, hk k hki]
   rw [piKronecker_mul, piKronecker_mul, h, piKronecker_update_smul, neg_one_smul]
 
-omit [∀ k, Fintype (ι k)] in
-/-- A Kronecker product is additive in the factor at one site. -/
-theorem piKronecker_update_add (K : (k : ν) → Matrix (ι k) (ι k) ℂ) (i : ν)
-    (A B : Matrix (ι i) (ι i) ℂ) :
-    piKronecker (Function.update K i A) + piKronecker (Function.update K i B) =
-      piKronecker (Function.update K i (A + B)) := by
-  ext x y
-  have hpt (C : Matrix (ι i) (ι i) ℂ) : ∀ k, (Function.update K i C) k (x k) (y k) =
-      Function.update (fun k ↦ K k (x k) (y k)) i (C (x i) (y i)) k := by
-    intro k
-    rcases eq_or_ne k i with rfl | hk
-    · simp
-    · simp [Function.update_of_ne hk]
-  rw [Matrix.add_apply]
-  simp only [piKronecker_apply, Finset.prod_congr rfl (fun k _ ↦ hpt _ k),
-    Finset.prod_update_of_mem (Finset.mem_univ i), Matrix.add_apply, add_mul]
-
 end PiKronecker
 
 /-! ### One mode -/
@@ -217,7 +200,7 @@ theorem annihilation_mul_creation_add_self (a : α) :
   rw [conjTranspose_annihilation, annihilation, piKronecker_mul, piKronecker_mul,
     h (· * ·) (by rw [conjTranspose_fermionSign, fermionSign_mul_self]) (by simp),
     h (fun A B ↦ B * A) (by rw [conjTranspose_fermionSign, fermionSign_mul_self]) (by simp),
-    piKronecker_update_add, fermionLower_mul_conjTranspose_add]
+    ← piKronecker_update_add, fermionLower_mul_conjTranspose_add]
   exact (congrArg piKronecker (Function.update_eq_self a (1 : α → Matrix (Fin 2) (Fin 2) ℂ))).trans
     piKronecker_one
 
