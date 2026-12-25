@@ -2105,6 +2105,10 @@ public import QICLean.Representation.StabilizerEntropy.ExtraspecialGap
 public import QICLean.Representation.StabilizerEntropy.FourthMoment
 public import QICLean.Representation.StabilizerEntropy.GaugeInvariant
 public import QICLean.Representation.StabilizerEntropy.WeylAverage
+public import QICLean.Representation.StabilizerPolytope.GHZPhase
+public import QICLean.Representation.StabilizerPolytope.GHZWignerDistance
+public import QICLean.Representation.StabilizerPolytope.StabilizerState
+public import QICLean.Representation.StabilizerPolytope.WignerDistance
 public import QICLean.Representation.TensorPower.Action
 public import QICLean.Representation.TensorPower.CompatiblePhysicalLabel
 public import QICLean.Representation.TensorPower.InjectionAverage
