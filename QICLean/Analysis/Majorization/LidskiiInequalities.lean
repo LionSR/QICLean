@@ -154,15 +154,7 @@ theorem IsHermitian.exists_unitary_mul_diagonal_decreasingSort {H : Matrix (Fin 
 
 private lemma card_filter_lt {k : ℕ} (hk : k ≤ d) :
     (Finset.univ.filter fun i : Fin d ↦ i.val < k).card = k := by
-  rw [show Finset.univ.filter (fun i : Fin d ↦ i.val < k) =
-      Finset.univ.map ⟨fun r : Fin k ↦ ⟨r.val, lt_of_lt_of_le r.isLt hk⟩,
-        fun a b h ↦ Fin.ext (congrArg (Fin.val : Fin d → ℕ) h)⟩ from by
-    ext i
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map]
-    exact ⟨fun hi ↦ ⟨⟨i.val, hi⟩, Fin.ext rfl⟩, fun ⟨r, hr⟩ ↦ by
-      have : r.val = i.val := congrArg Fin.val hr
-      exact this ▸ r.isLt⟩]
-  simp
+  rw [Fin.card_filter_val_lt, min_eq_right hk]
 
 /-- **Ky Fan eigenvalue maximum principle:** for any Hermitian `H`, operator `0 ≤ P ≤ 1` with
 `Re tr(P) = k`, and `k ≤ d`, `Re tr(P * H) ≤ ∑_{i < k} λ_i↓(H)`. -/
