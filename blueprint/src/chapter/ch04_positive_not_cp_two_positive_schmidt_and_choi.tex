@@ -661,6 +661,35 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     increases with $t$ because $\delta\ge0$.
 \end{proof}
 
+\begin{theorem}[Energy after trimming at the rank of an approximate ground vector]
+    \label{thm:trimming_energy_ground_rank}
+    \lean{Matrix.IsTrimmingProjection.re_inner_normalized_le_twentyFive_mul_sqrt}
+    \leanok
+    \uses{thm:trimming_energy, thm:eckart_young_trimming,
+        thm:overlap_through_common_vector}
+    Let $H=A\otimes1+1\otimes B+K$ with $0\le K\le1$ and $H\ge E_0$, and let
+    $\Omega$ be a unit vector with
+    $H-E_0\ge\Delta(1-\lvert\Omega\rangle\langle\Omega\rvert)$, where
+    $0<\Delta\le1$. Let $0\le\eta\le1/10$, let $u$ be a unit vector of Schmidt
+    rank at most $D$ with $|\langle u,\Omega\rangle|\ge1-\eta$, and let $\psi$
+    be a unit vector of energy at most $E_0+\eta\Delta$. Then the normalized
+    vector $\operatorname{trim}_D\psi/\|\operatorname{trim}_D\psi\|$ has energy
+    at most $E_0+25\sqrt\eta$. This is~\cite[Lemma~12]{Huang2014PolynomialTime},
+    where $u$ is the trimmed ground vector and $D$ comes from the area law.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    The gap gives $|\langle\psi,\Omega\rangle|\ge1-\eta$, so
+    Theorem~\ref{thm:overlap_through_common_vector} gives
+    $|\langle u,\psi\rangle|\ge1-4\eta$, and by
+    Theorem~\ref{thm:eckart_young_trimming}
+    $\|\operatorname{trim}_D\psi\|\ge1-4\eta$. Hence the discarded part has
+    squared norm at most $1-(1-4\eta)^2\le8\eta$, and
+    Theorem~\ref{thm:trimming_energy} gives the excess energy
+    $(\eta\Delta+2\sqrt{8\eta})/(1-4\eta)^2\le25\sqrt\eta$.
+\end{proof}
+
 \begin{theorem}[A trimmed low-energy witness on a subspace]
     \label{thm:trimmed_witness}
     \lean{Matrix.ofLp_rightApply, Matrix.leftApply_smul, Matrix.leftApply_rightApply,
