@@ -74,6 +74,10 @@ A proof leaves the list when its statement changes or when a new general lemma a
   `Circuit/Party/Source/LocalPartCoarsen`: known norms and trace identities replace computations, and
   a repeated identification of systems is stated once.
 
+- `ManyBody/Dynamics/SiteWeights`: the weight of a pair of sites is a definition, with one lemma for
+  its sum over the sites and one for the bound at each distance.
+- `ManyBody/Dynamics/PowerDecay`: the comparison of the rounded radii at a power of two is a lemma on
+  integers.
 - `ManyBody/Hamiltonian/Martingale/AbstractCriterion`: the norm lower bound follows from positivity
   of `H` at `H w - γ w` and from the hypothesis at `w`, without the spectral theorem.
 - `ManyBody/Entropy/AGSPRegionalEntropy`: `Real.sum_min_one_mul_pow_le` splits the sum at one index
@@ -106,6 +110,17 @@ A proof leaves the list when its statement changes or when a new general lemma a
   the system, and the cases of radius zero and of scale zero are separate because topological order
   is assumed only at distances at least one. The two steps that hold for general operators, the
   bound on a larger ball and the telescoping sum, are already lemmas.
+- `exists_siteWeight` (`Dynamics/SiteWeights`): the weight, its sum and the threshold for the time
+  are lemmas; what remains is the choice of the constants and one use of the bound at a distance.
+- `exists_norm_filtered_sitePart_sub_le` (`Stability/Transformation`) and
+  `exists_gap_of_quasilocal_transformation` (`Stability/GapOfTransformation`): the rates and the
+  constants are fixed before the system, and the rest applies existing lemmas in turn.
+- `exists_real_norm_mul_regionGroundProjection_le` (`Stability/BlockDecomposition`): one chain from
+  the ground space of the whole system to those of the balls; the two estimates that use the
+  topological order are already lemmas.
+- `exists_norm_propagator_sub_regionExpectation_le_of_tail` (`Dynamics/TailPropagation`): the removed
+  terms and the localization of the remaining evolution are already lemmas, and the rest verifies
+  their hypotheses.
 - `exists_norm_heisenbergAverage_sub_le_of_tail`: three errors of different nature (the
   removed terms, short times, long times) are each used once.
 - `exists_norm_propagator_sub_cut_le`: the crossing terms near and far from the boundary need
