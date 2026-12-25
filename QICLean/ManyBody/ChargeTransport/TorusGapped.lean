@@ -8,17 +8,22 @@ module
 public import QICLean.ManyBody.ChargeTransport.Torus
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.ChargeTransport.GappedIndex
+public import QICLean.ManyBody.Hamiltonian.PatchClustering
+import QICLean.Analysis.Exponential.ApproximateEigenvector
+import QICLean.Analysis.Exponential.ProjectionCompression
+import QICLean.ManyBody.ChargeTransport.PatchIndex
 import QICLean.ManyBody.Dynamics.RapidDecay
+import QICLean.ManyBody.Hamiltonian.GroundPatch
 
 /-!
 # The index of charge transport for gapped ground states on the torus
 
-An interaction of bounded range and bounded strength on the discrete torus is uniformly local, and
-a term of range `R` is supported inside the half torus, outside it, or in one of the two strips of
-half width `2 R` around its boundaries. For the unique gapped ground state of a charge-conserving
-Hamiltonian of this kind, an almost local unitary operator that has the ground state as an
-approximate eigenvector moves a charge through each boundary that is close to an integer.
+An interaction of bounded range and bounded strength on the discrete torus is uniformly local, and a
+term of range `R` is supported inside the half torus, outside it, or in one of the two strips of
+half width `2 R` around its boundaries. For a low-energy patch `P` of a charge-conserving
+Hamiltonian of this kind, an almost local unitary operator that almost commutes with `P` moves a
+charge `T₋` through a boundary for which `tr(P T₋)` is close to an integer. A unique gapped ground
+state is the case of rank one.
 
 ## Main results
 
@@ -27,6 +32,8 @@ approximate eigenvector moves a charge through each boundary that is close to an
   are uniformly local.
 * `ManyBody.subset_halfTorus_or_subset_torusStrip` — the terms crossing the boundary of the half
   torus.
+* `ManyBody.exists_hasRapidDecay_trace_transportedCharge_torus` — the index theorem for a low-energy
+  patch.
 * `ManyBody.exists_hasRapidDecay_transportedCharge_of_isGapped` — the index theorem for a unique
   gapped ground state.
 
@@ -34,12 +41,13 @@ approximate eigenvector moves a charge through each boundary that is close to an
 
 * Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, Section `sec: case of gapped`, Proposition
   `prop:Ks`, and Theorem `thm:main`.
+* Bachmann, Bols, De Roeck and Fraas, arXiv:2001.06458, Theorem `thm:Index`.
 -/
 
 @[expose] public section
 
 open Matrix
-open scoped Matrix.Norms.L2Operator InnerProductSpace
+open scoped Matrix.Norms.L2Operator InnerProductSpace Nat
 
 namespace ManyBody
 
@@ -165,6 +173,121 @@ private theorem HasRapidDecay.div_sixteen {f : ℕ → ℝ} (hf : HasRapidDecay 
   have h := hf.half.half.half.half
   simpa only [Nat.div_div_eq_div_mul] using h
 
+/-- **The rational index on the torus.** Fix the dimension of the torus, a gap `γ`, a width `w` with
+`γ > 2 w`, a rank `p ≥ 1`, the constants of a uniformly local interaction, a bound `m` on the
+on-site charges, a function `f` of rapid decay and a constant `C`. There is a function `g` of rapid
+decay such that the following holds for every side length `L`, every direction `j` and every spin
+system on the torus `ℤ_L^d`. Let `P` be a low-energy patch of rank `p` and width `w` below the gap
+`γ` of the Hamiltonian of such an interaction with Hermitian terms, each conserving the total
+charge. Let `Q` be the charge of the half torus, and let `U` be a unitary operator that is almost
+local, almost commutes with `P`, and transports charge through the two boundaries of the half torus
+by `T₋` and `T₊`. Then `tr(P T₋)` is within `g(L)` of an integer. Bachmann, Bols, De Roeck and
+Fraas, arXiv:2001.06458, Theorem `thm:Index`, for the torus.
+
+The constants `2^d` and `d` in the uniform locality are those of the growth of the torus, see
+`card_edist_eq_torusGraph_le`.
+
+**Scope restriction (spin systems):** the source treats spin systems and lattice fermions on the
+same footing; this is the statement for spin systems. See
+`docs/paper-gaps/bbdf_charge_transport_spin_systems.tex`. -/
+theorem exists_hasRapidDecay_trace_transportedCharge_torus (d : ℕ) {w γ : ℝ} (hγ0 : 0 < γ)
+    (hγ : 2 * w < γ) {p : ℕ} (hp1 : 1 ≤ p) (R vR : ℕ) (b₀ m : ℝ) {f : ℕ → ℝ}
+    (hf : HasRapidDecay f) (C : ℝ) :
+    ∃ g : ℕ → ℝ, HasRapidDecay g ∧ ∀ (L : ℕ) [NeZero L] (j : Fin d)
+      {X : (Fin d → ZMod L) → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
+      {ι : Type*} [Fintype ι] {T : ι → Finset (Fin d → ZMod L)} {Φ : Interaction X T}
+      {q : (Fin d → ZMod L) → Matrix (Config X) (Config X) ℂ}
+      {P U Tm Tp : Matrix (Config X) (Config X) ℂ},
+      IsUniformlyLocal (torusGraph d L) Φ R vR b₀ (2 ^ d) d → (∀ i, (Φ.term i).IsHermitian) →
+      IsOnSiteCharge q → (∀ v, ‖q v‖ ≤ m) →
+      (∀ i, Commute (Φ.term i) (regionCharge q Finset.univ)) →
+      IsLowEnergyPatch Φ.hamiltonian P w γ → P.trace = p → U ∈ unitaryGroup (Config X) ℂ →
+      (∀ S, ∀ A ∈ supportedOperators X S, ∀ n : ℕ,
+        ∃ A' ∈ supportedOperators X (graphNeighborhood (torusGraph d L) S n),
+          ‖Uᴴ * A * U - A'‖ ≤ f n * ‖A‖ * S.card) →
+      Tm.IsHermitian → Tp.IsHermitian →
+      Tm ∈ supportedOperators X (torusStrip j 0 (L / 8)) →
+      Tp ∈ supportedOperators X (torusStrip j ((L / 2 : ℕ) : ZMod L) (L / 8)) →
+      ‖Uᴴ * regionCharge q (halfTorus j) * U - regionCharge q (halfTorus j) - Tm - Tp‖ ≤ f L →
+      ‖hermitianUnitaryPath (regionCharge q (halfTorus j) + Tm) (2 * Real.pi) - 1‖ ≤ f L →
+      ‖Tm‖ ≤ C * Fintype.card (Fin d → ZMod L) →
+      ‖U * P - P * U‖ ≤ f L →
+      ∃ k : ℤ, ‖(P * Tm).trace - k‖ ≤ g L := by
+  obtain ⟨C₀, c, hC₀, hc, hidx⟩ :=
+    exists_int_norm_trace_transportedCharge_sub_le_of_isLowEnergyPatch hγ0 hγ R vR b₀ (2 ^ d)
+      m d
+  set P : ℕ → ℝ := fun L ↦ ((L : ℝ) + 1) ^ d with hP
+  have hP1 (L : ℕ) : 1 ≤ P L := one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) L])
+  have he₁ : HasRapidDecay fun r ↦ Real.exp (-(c * √r)) :=
+    HasStretchedDecay.hasRapidDecay (C := 1) (c := c) (α := 1 / 2)
+      (fun r ↦ by rw [one_mul, Real.sqrt_eq_rpow]) hc (by norm_num) fun _ ↦ (Real.exp_pos _).le
+  set F : ℕ → ℝ := fun L ↦ |f L| + |f L| + P L * |f (L / 2 / 16)| + |f L| +
+    Real.exp (-(c * √(L / 16 : ℕ))) + Real.exp (-(c * (L / 16 : ℕ))) with hF
+  have hf32 : HasRapidDecay fun L ↦ |f (L / 2 / 16)| :=
+    hf.div_sixteen.half.abs
+  have hFrapid : HasRapidDecay F :=
+    ((((hf.abs.add hf.abs).add (hf32.pow_mul d)).add hf.abs).add
+      he₁.div_sixteen).add (hasRapidDecay_exp hc).div_sixteen
+  refine ⟨fun L ↦ (if L < 128 * (R + 1) then 1 else 0) + C₀ * (p ! * p ^ 2) * (1 + |C|) * 4 *
+    (P L * (P L * (P L * F L))), (hasRapidDecay_ite _).add
+      ((((hFrapid.pow_mul d).pow_mul d).pow_mul d).const_mul _), ?_⟩
+  intro L _ j X _ _ ι _ T Φ q Pr U Tm Tp hΦ hHerm hq hm hcons hPr hp hU hloc hTm hTp hTmS hTpS hT
+    hexp hTmn hvar
+  have hF0 : 0 ≤ F L := by
+    have := hP1 L
+    positivity
+  have hP0 : 0 ≤ P L := zero_le_one.trans (hP1 L)
+  have hrest : 0 ≤ C₀ * (p ! * p ^ 2) * (1 + |C|) * 4 * (P L * (P L * (P L * F L))) := by positivity
+  rcases Nat.lt_or_ge L (128 * (R + 1)) with hL | hL
+  · obtain ⟨x, hx⟩ := exists_real_trace_mul hPr.isStarProjection hTm
+    refine ⟨round x, ?_⟩
+    beta_reduce
+    rw [hx, ← Complex.ofReal_intCast, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
+      ite_eq_left hL]
+    linarith [abs_sub_round x]
+  beta_reduce
+  rw [ite_eq_right (by omega), zero_add]
+  have hcard (S : Finset (Fin d → ZMod L)) : (S.card : ℝ) ≤ P L := card_finset_torus_le S
+  have hCcard : C * (Fintype.card (Fin d → ZMod L) : ℝ) ≤ |C| * P L := by
+    refine (mul_le_mul_of_nonneg_right (le_abs_self C) (by positivity)).trans ?_
+    gcongr
+    exact hcard Finset.univ
+  have hstrip (a : ZMod L) (n : ℕ) (hn : 2 * R + L / 16 + n ≤ L / 8) :
+      graphNeighborhood (torusGraph d L)
+        (graphNeighborhood (torusGraph d L) (torusStrip j a (2 * R)) (L / 16)) n ⊆
+      torusStrip j a (L / 8) :=
+    ((graphNeighborhood_mono_left (graphNeighborhood_torusStrip_subset j a _ _)).trans
+      (graphNeighborhood_torusStrip_subset j a _ _)).trans (torusStrip_subset (by simpa using hn))
+  have hloc' (a : ZMod L) : ∀ A ∈ supportedOperators X
+      (graphNeighborhood (torusGraph d L) (torusStrip j a (2 * R)) (L / 16)),
+      ∃ A' ∈ supportedOperators X (torusStrip j a (L / 8)),
+        ‖Uᴴ * A * U - A'‖ ≤ P L * |f (L / 2 / 16)| * ‖A‖ := fun A hA ↦ by
+    obtain ⟨A', hA', h⟩ := hloc _ A hA (L / 2 / 16)
+    refine ⟨A', supportedOperators_mono (hstrip a _ (by omega)) hA', h.trans ?_⟩
+    calc _ ≤ |f (L / 2 / 16)| * ‖A‖ * P L := by
+          gcongr
+          · exact le_abs_self _
+          · exact hcard _
+      _ = _ := by ring
+  have hsub (a : ZMod L) : graphNeighborhood (torusGraph d L) (torusStrip j a (2 * R)) (L / 16) ⊆
+      torusStrip j a (L / 8) := by simpa using hstrip a 0 (by omega)
+  obtain ⟨k, hk⟩ := hidx hΦ hHerm hq hm hcons hPr hp hp1 (Γ := halfTorus j) (r := L / 16)
+    (fun i ↦ subset_halfTorus_or_subset_torusStrip j (hΦ.edist_le i)) (hsub _) (hsub _)
+    (by omega) (fun x hx y hy ↦ le_trans (by
+      have := le_natAbs_valMinAbs_sub_of_mem_torusStrip hx hy
+      exact_mod_cast (show L / 16 ≤ _ by omega)) (natAbs_valMinAbs_sub_le_torusGraph_edist j x y))
+    hU hTm hTp hTmS hTpS (hTmn.trans hCcard) (by positivity) (hloc' _) (hloc' _)
+    (hT.trans (le_abs_self _)) (hexp.trans (le_abs_self _))
+    (hvar.trans (le_abs_self _))
+  refine ⟨k, hk.trans ?_⟩
+  have h1 : 1 + |C| * P L ≤ (1 + |C|) * P L := by linarith [hP1 L]
+  have h2 : 1 + (Fintype.card (Fin d → ZMod L) : ℝ) ≤ 2 * P L := by
+    have := hcard Finset.univ
+    rw [Finset.card_univ] at this
+    linarith [hP1 L]
+  calc _ ≤ C₀ * (p ! * p ^ 2) * ((1 + |C|) * P L) * (2 * P L) ^ 2 * F L := by gcongr
+    _ = _ := by ring
+
 /-- **The index theorem for a unique gapped ground state on the torus.** Fix the dimension of the
 torus, a gap `δ`, the constants of a uniformly local interaction, a bound `m` on the on-site
 charges, a function `f` of rapid decay and a constant `C`. There is a function `g` of rapid decay
@@ -209,81 +332,24 @@ theorem exists_hasRapidDecay_transportedCharge_of_isGapped (d : ℕ) {δ : ℝ} 
       -- (iii)
       vectorVariance Ω U ≤ f L →
       ∃ k : ℤ, ‖⟪Ω, toEuclideanCLM (𝕜 := ℂ) Tm Ω⟫_ℂ - k‖ ≤ g L := by
-  obtain ⟨C₀, c, hC₀, hc, hidx⟩ :=
-    exists_int_norm_transportedCharge_sub_le_of_isGapped hδ R vR b₀ (2 ^ d) m d
-  set P : ℕ → ℝ := fun L ↦ ((L : ℝ) + 1) ^ d with hP
-  have hP1 (L : ℕ) : 1 ≤ P L := one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) L])
-  have he₁ : HasRapidDecay fun r ↦ Real.exp (-(c * √r)) :=
-    HasStretchedDecay.hasRapidDecay (C := 1) (c := c) (α := 1 / 2)
-      (fun r ↦ by rw [one_mul, Real.sqrt_eq_rpow]) hc (by norm_num) fun _ ↦ (Real.exp_pos _).le
-  set F : ℕ → ℝ := fun L ↦ |f L| + |f L| + P L * |f (L / 2 / 16)| + √|f L| +
-    Real.exp (-(c * √(L / 16 : ℕ))) + Real.exp (-(c * (L / 16 : ℕ))) with hF
-  have hf32 : HasRapidDecay fun L ↦ |f (L / 2 / 16)| :=
-    hf.div_sixteen.half.abs
-  have hFrapid : HasRapidDecay F :=
-    ((((hf.abs.add hf.abs).add (hf32.pow_mul d)).add hf.abs.sqrt).add
-      he₁.div_sixteen).add (hasRapidDecay_exp hc).div_sixteen
-  refine ⟨fun L ↦ (if L < 128 * (R + 1) then 1 else 0) + C₀ * (1 + |C|) * 4 *
-    (P L * (P L * (P L * F L))), (hasRapidDecay_ite _).add
-      ((((hFrapid.pow_mul d).pow_mul d).pow_mul d).const_mul _), ?_⟩
+  have hγ : 2 * (0 : ℝ) < δ := by rwa [mul_zero]
+  have hf' : HasRapidDecay fun n ↦ |f n| + 2 * √|f n| := hf.abs.add (hf.abs.sqrt.const_mul 2)
+  have hle (n : ℕ) : f n ≤ |f n| + 2 * √|f n| :=
+    (le_abs_self _).trans (le_add_of_nonneg_right (by positivity))
+  obtain ⟨g, hg, h⟩ :=
+    exists_hasRapidDecay_trace_transportedCharge_torus d hδ hγ le_rfl R vR b₀ m hf' C
+  refine ⟨g, hg, ?_⟩
   intro L _ j X _ _ ι _ T Φ q U Tm Tp E Ω hΦ hHerm hq hm hcons hΩ hgap hline hU hloc hTm hTp hTmS
     hTpS hT hexp hTmn hvar
-  have hF0 : 0 ≤ F L := by
-    have := hP1 L
-    positivity
-  have hP0 : 0 ≤ P L := zero_le_one.trans (hP1 L)
-  have hrest : 0 ≤ C₀ * (1 + |C|) * 4 * (P L * (P L * (P L * F L))) := by positivity
-  rcases Nat.lt_or_ge L (128 * (R + 1)) with hL | hL
-  · set x : ℝ := (⟪Ω, toEuclideanCLM (𝕜 := ℂ) Tm Ω⟫_ℂ).re
-    have hx : ((x : ℝ) : ℂ) = ⟪Ω, toEuclideanCLM (𝕜 := ℂ) Tm Ω⟫_ℂ :=
-      (isSymmetric_toEuclideanLin_iff.mpr hTm).coe_re_inner_self_apply Ω
-    refine ⟨round x, ?_⟩
-    beta_reduce
-    rw [← hx, ← Complex.ofReal_intCast, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
-      ite_eq_left hL]
-    linarith [abs_sub_round x]
-  beta_reduce
-  rw [ite_eq_right (by omega), zero_add]
-  have hcard (S : Finset (Fin d → ZMod L)) : (S.card : ℝ) ≤ P L := card_finset_torus_le S
-  have hCcard : C * (Fintype.card (Fin d → ZMod L) : ℝ) ≤ |C| * P L := by
-    refine (mul_le_mul_of_nonneg_right (le_abs_self C) (by positivity)).trans ?_
-    gcongr
-    exact hcard Finset.univ
-  have hstrip (a : ZMod L) (n : ℕ) (hn : 2 * R + L / 16 + n ≤ L / 8) :
-      graphNeighborhood (torusGraph d L)
-        (graphNeighborhood (torusGraph d L) (torusStrip j a (2 * R)) (L / 16)) n ⊆
-      torusStrip j a (L / 8) :=
-    ((graphNeighborhood_mono_left (graphNeighborhood_torusStrip_subset j a _ _)).trans
-      (graphNeighborhood_torusStrip_subset j a _ _)).trans (torusStrip_subset (by simpa using hn))
-  have hloc' (a : ZMod L) : ∀ A ∈ supportedOperators X
-      (graphNeighborhood (torusGraph d L) (torusStrip j a (2 * R)) (L / 16)),
-      ∃ A' ∈ supportedOperators X (torusStrip j a (L / 8)),
-        ‖Uᴴ * A * U - A'‖ ≤ P L * |f (L / 2 / 16)| * ‖A‖ := fun A hA ↦ by
-    obtain ⟨A', hA', h⟩ := hloc _ A hA (L / 2 / 16)
-    refine ⟨A', supportedOperators_mono (hstrip a _ (by omega)) hA', h.trans ?_⟩
-    calc _ ≤ |f (L / 2 / 16)| * ‖A‖ * P L := by
-          gcongr
-          · exact le_abs_self _
-          · exact hcard _
-      _ = _ := by ring
-  have hsub (a : ZMod L) : graphNeighborhood (torusGraph d L) (torusStrip j a (2 * R)) (L / 16) ⊆
-      torusStrip j a (L / 8) := by simpa using hstrip a 0 (by omega)
-  have hsqrt : √|f L| ^ 2 = |f L| := Real.sq_sqrt (abs_nonneg _)
-  obtain ⟨k, hk⟩ := hidx hΦ hHerm hq hm hcons hΩ hgap hline (Γ := halfTorus j) (r := L / 16)
-    (fun i ↦ subset_halfTorus_or_subset_torusStrip j (hΦ.edist_le i)) (hsub _) (hsub _)
-    (by omega) (fun x hx y hy ↦ le_trans (by
-      have := le_natAbs_valMinAbs_sub_of_mem_torusStrip hx hy
-      exact_mod_cast (show L / 16 ≤ _ by omega)) (natAbs_valMinAbs_sub_le_torusGraph_edist j x y))
-    hU hTm hTp hTmS hTpS (hTmn.trans hCcard) (by positivity) (hloc' _) (hloc' _)
-    (hT.trans (le_abs_self _)) (hexp.trans (le_abs_self _)) (Real.sqrt_nonneg |f L|)
-    (by rw [hsqrt]; exact hvar.trans (le_abs_self _))
-  refine ⟨k, hk.trans ?_⟩
-  have h1 : 1 + |C| * P L ≤ (1 + |C|) * P L := by linarith [hP1 L]
-  have h2 : 1 + (Fintype.card (Fin d → ZMod L) : ℝ) ≤ 2 * P L := by
-    have := hcard Finset.univ
-    rw [Finset.card_univ] at this
-    linarith [hP1 L]
-  calc _ ≤ C₀ * ((1 + |C|) * P L) * (2 * P L) ^ 2 * F L := by gcongr
-    _ = _ := by ring
+  obtain ⟨k, hk⟩ := h L j hΦ hHerm hq hm hcons
+    (hgap.isLowEnergyPatch_vecMulVec (Φ.isHermitian_hamiltonian hHerm) hΩ hline)
+    ((trace_vecMulVec_star_self hΩ).trans Nat.cast_one.symm) hU
+    (fun S A hA n ↦ by
+      obtain ⟨A', hA', h'⟩ := hloc S A hA n
+      exact ⟨A', hA', h'.trans (by gcongr; exact hle n)⟩)
+    hTm hTp hTmS hTpS (hT.trans (hle L)) (hexp.trans (hle L)) hTmn
+    ((norm_commutator_vecMulVec_le hΩ hU (hvar.trans (le_abs_self _))).trans
+      (le_add_of_nonneg_left (abs_nonneg _)))
+  exact ⟨k, by rwa [trace_vecMulVec_star_mul] at hk⟩
 
 end ManyBody

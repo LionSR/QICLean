@@ -11,6 +11,7 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Analysis.Exponential.CommutingTransport
 
 /-!
@@ -31,6 +32,7 @@ compression is almost multiplicative on this product, then `A` preserves the sub
 * `Matrix.norm_leakage_sq_le_of_mul` — a factor of a product that preserves the subspace.
 * `Matrix.norm_det_sub_det_le` — the determinant is Lipschitz on contractions.
 * `Matrix.det_hermitianUnitaryPath` — `det e^{itH} = e^{it tr H}`.
+* `Matrix.exists_int_trace_mul_eq` — a conserved charge has an integer trace against a projection.
 
 ## References
 
@@ -358,5 +360,41 @@ theorem norm_det_sub_det_le {A B : Matrix p p ℂ} (hA : ‖A‖ ≤ 1) (hB : �
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, nsmul_eq_mul, mul_assoc]
 
 end Determinant
+
+omit [DecidableEq n] in
+/-- The trace of a Hermitian matrix against a projection is a real number. -/
+theorem exists_real_trace_mul {P A : Matrix n n ℂ}
+    (hP : IsStarProjection P) (hA : A.IsHermitian) : ∃ x : ℝ, (P * A).trace = x := by
+  have h : star (P * A).trace = (P * A).trace := by
+    rw [← trace_conjTranspose, conjTranspose_mul, hA.eq, show Pᴴ = P from hP.isSelfAdjoint,
+      trace_mul_comm]
+  obtain ⟨x, hx⟩ := Complex.conj_eq_iff_real.mp h
+  exact ⟨x, hx⟩
+
+/-- **A conserved charge in a subspace.** Let `Q` be a Hermitian matrix with integer eigenvalues, in
+the form `e^{2πi Q} = 1`, that commutes with a projection `P`. Then `tr(P Q)` is an integer. -/
+theorem exists_int_trace_mul_eq {P Q : Matrix n n ℂ} (hP : IsStarProjection P)
+    (hQ : Q.IsHermitian) (hone : hermitianUnitaryPath Q (2 * Real.pi) = 1) (hcomm : Commute Q P) :
+    ∃ k : ℤ, (P * Q).trace = k := by
+  obtain ⟨r, V, hV, hVP⟩ := hP.exists_matrix_range_isometry
+  have hint : Q * V = V * (Vᴴ * Q * V) := by
+    calc Q * V = Q * (V * Vᴴ) * V := by
+          rw [Matrix.mul_assoc Q, Matrix.mul_assoc V, hV, Matrix.mul_one]
+      _ = _ := by rw [hVP, hcomm.eq, ← hVP]; simp only [Matrix.mul_assoc]
+  have h1 := hermitianUnitaryPath_mul_of_intertwine hint (2 * Real.pi)
+  rw [hone, Matrix.one_mul] at h1
+  have h2 : hermitianUnitaryPath (Vᴴ * Q * V) (2 * Real.pi) = 1 := by
+    have h3 := congrArg (Vᴴ * ·) h1
+    simpa only [← Matrix.mul_assoc, hV, Matrix.one_mul] using h3.symm
+  have h4 := det_hermitianUnitaryPath (isHermitian_conjTranspose_mul_mul V hQ) (2 * Real.pi)
+  rw [h2, det_one] at h4
+  obtain ⟨k, hk⟩ := Complex.exp_eq_one_iff.mp h4.symm
+  refine ⟨k, ?_⟩
+  have h5 : (P * Q).trace = (Vᴴ * Q * V).trace := by
+    rw [trace_mul_comm (Vᴴ * Q), ← Matrix.mul_assoc, hVP]
+  rw [h5]
+  refine mul_left_cancel₀ Complex.two_pi_I_ne_zero ?_
+  push_cast at hk
+  linear_combination hk
 
 end Matrix

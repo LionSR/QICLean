@@ -410,10 +410,7 @@ theorem exists_hasRapidDecay_trace_transportedCharge {w γ : ℝ} (hγ0 : 0 < γ
   have hrest : 0 ≤ A * (N ℓ * (N ℓ * (N ℓ * F ℓ))) := by positivity
   beta_reduce
   rcases Nat.lt_or_ge ℓ 8 with hℓ | hℓ
-  · have hreal : star (P * Tm).trace = (P * Tm).trace := by
-      rw [← trace_conjTranspose, conjTranspose_mul, hTm.eq,
-        show Pᴴ = P from hP.isStarProjection.isSelfAdjoint, trace_mul_comm]
-    obtain ⟨x, hx⟩ := Complex.conj_eq_iff_real.mp hreal
+  · obtain ⟨x, hx⟩ := exists_real_trace_mul hP.isStarProjection hTm
     refine ⟨round x, ?_⟩
     rw [hx, ← Complex.ofReal_intCast, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
       ite_eq_left hℓ]

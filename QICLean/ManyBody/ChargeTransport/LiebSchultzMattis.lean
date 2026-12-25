@@ -8,22 +8,29 @@ module
 public import QICLean.ManyBody.ChargeTransport.Torus
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.PatchClustering
 public import QICLean.ManyBody.Sites.Relabel
+import QICLean.Analysis.Exponential.ApproximateEigenvector
 import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.Analysis.Exponential.ProjectionCompression
 import QICLean.Analysis.Norm.ContractionChain
 import QICLean.ManyBody.ChargeTransport.Fluctuations
 import QICLean.ManyBody.ChargeTransport.TorusGapped
 import QICLean.ManyBody.Dynamics.RapidDecay
+import QICLean.ManyBody.Hamiltonian.GroundPatch
+import QICLean.ManyBody.Hamiltonian.SpectralFlow.Projection
 
 /-!
 # The Lieb–Schultz–Mattis theorem in every dimension
 
 A translation on the torus moves through one boundary of the half torus the charge of one hyperplane
-slice. For a translation-invariant charge-conserving Hamiltonian with a unique gapped ground state
-the index theorem makes the expected charge of a slice close to an integer. Since the total charge
-is an integer and is shared equally by the slices, the charge of a slice is exactly an integer when
-the torus is large. A noninteger filling per slice therefore excludes a uniform gap above a unique
-ground state, and so does a half-odd-integer spin at each of an odd number of sites per slice.
+slice. Let `P` be the projection onto the `p` lowest energies, below a gap, of a
+translation-invariant charge-conserving Hamiltonian. The rational index theorem makes `p` times the
+average charge of a slice close to an integer. The trace of the total charge in the patch is an
+integer that is shared equally by the slices, so that `p` times the charge of a slice is exactly an
+integer when the torus is large. The denominator of the filling per slice therefore divides `p`. For
+a unique ground state, `p = 1`, the filling is an integer. A half-odd-integer spin at each of an odd
+number of sites per slice forces `p` to be even.
 
 ## Main definitions
 
@@ -32,17 +39,22 @@ ground state, and so does a half-odd-integer spin at each of an odd number of si
 
 ## Main results
 
-* `ManyBody.exists_hasRapidDecay_sliceCharge` — the Lieb–Schultz–Mattis theorem of Bachmann, Bols,
-  De Roeck and Fraas.
-* `ManyBody.exists_forall_charge_eq_mul` — for large tori the ground state charge is an integer
-  multiple of the number of slices, and the charge of a slice is that integer.
-* `ManyBody.exists_forall_not_isGapped_of_not_dvd` — no uniform gap at noninteger filling.
-* `ManyBody.exists_forall_not_isGapped_of_halfOddInteger` — no uniform gap for half-odd-integer
-  spins.
+* `ManyBody.exists_hasRapidDecay_trace_sliceCharge` — the fractional Lieb–Schultz–Mattis theorem of
+  Bachmann, Bols, De Roeck and Fraas.
+* `ManyBody.exists_forall_trace_charge_eq_mul` — for large tori the trace of the charge of a slice
+  is exactly an integer.
+* `ManyBody.exists_forall_den_dvd_of_filling`, `ManyBody.exists_forall_den_dvd_of_density` — the
+  denominator of the filling divides the number of low-energy states.
+* `ManyBody.exists_int_mul_density_eq` — the density of a sequence of two-dimensional systems.
+* `ManyBody.exists_hasRapidDecay_sliceCharge`, `ManyBody.exists_forall_charge_eq_mul`,
+  `ManyBody.exists_forall_not_isGapped_of_not_dvd` — the case of a unique ground state.
+* `ManyBody.exists_forall_even_of_halfOddInteger`,
+  `ManyBody.exists_forall_not_isGapped_of_halfOddInteger` — half-odd-integer spins.
 
 ## References
 
 * Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, Section `sec: example two`.
+* Bachmann, Bols, De Roeck and Fraas, arXiv:2001.06458, Section `sec: flsm`.
 -/
 
 @[expose] public section
@@ -151,35 +163,40 @@ private theorem conj_sum (hcov : ∀ v, sitePermOp (torusShift L j) * q v *
 
 end Covariance
 
-/-- **The Lieb–Schultz–Mattis theorem in every dimension.** Fix the dimension of the torus, a gap
-`δ`, the constants of a uniformly local interaction and a bound `m` on the on-site charges. There is
-a function `g` of rapid decay such that the following holds for every side length `L`, every
-direction `j` and every system of identical spins on the torus `ℤ_L^d`. Let the Hamiltonian of such
-an interaction with Hermitian terms, each conserving the total charge, and the on-site charges be
-invariant under the translation by one site in the direction `j`, and let the Hamiltonian have a
-unique ground state `Ω` with a gap at least `δ`. Then the expected charge `⟨Ω, Q_{[0]} Ω⟩` of the
-slice `{x_j = 0}` is within `g(L)` of an integer. Bachmann, Bols, De Roeck and Fraas,
-arXiv:1810.07351, Section `sec: example two`. -/
-theorem exists_hasRapidDecay_sliceCharge (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ) (b₀ m : ℝ) :
+/-- **The fractional Lieb–Schultz–Mattis theorem.** Fix the dimension of the torus, a gap `γ`, a
+width `w` with `γ > 2 w`, a rank `p ≥ 1`, the constants of a uniformly local interaction and a bound
+`m` on the on-site charges. There is a function `g` of rapid decay such that the following holds for
+every side length `L`, every direction `j` and every system of identical spins on the torus `ℤ_L^d`.
+Let the Hamiltonian of such an interaction with Hermitian terms, each conserving the total charge,
+and the on-site charges be invariant under the translation by one site in the direction `j`. Let `P`
+be the projection onto its `p` lowest energies, which lie in an interval of length `w` and are
+separated from the others by at least `γ`. Then `p ⟨Q_{[0]}⟩_P = tr(P Q_{[0]})` is within `g(L)` of
+an integer, where `Q_{[0]}` is the charge of the slice `{x_j = 0}`. Bachmann, Bols, De Roeck and
+Fraas, arXiv:2001.06458, Corollary `cor:LSM`.
+
+**Scope restriction (square tori):** the source allows the product of a circle of length `L₁` with
+any graph of dimension `d - 1`, provided that `L₁` is at least proportional to the diameter. This is
+the statement for `ℤ_L^d`. See `docs/paper-gaps/bbdf_charge_transport_spin_systems.tex`. -/
+theorem exists_hasRapidDecay_trace_sliceCharge (d : ℕ) {w γ : ℝ} (hγ0 : 0 < γ) (hγ : 2 * w < γ)
+    {p : ℕ} (hp1 : 1 ≤ p) (R vR : ℕ) (b₀ m : ℝ) :
     ∃ g : ℕ → ℝ, HasRapidDecay g ∧ ∀ (L : ℕ) [NeZero L] (j : Fin d)
       {α : Type*} [Fintype α] [DecidableEq α] {ι : Type*} [Fintype ι]
       {T : ι → Finset (Fin d → ZMod L)} {Φ : Interaction (fun _ : Fin d → ZMod L ↦ α) T}
       {q : (Fin d → ZMod L) → Matrix (Config fun _ : Fin d → ZMod L ↦ α)
         (Config fun _ : Fin d → ZMod L ↦ α) ℂ}
-      {E : ℝ} {Ω : EuclideanSpace ℂ (Config fun _ : Fin d → ZMod L ↦ α)},
+      {P : Matrix (Config fun _ : Fin d → ZMod L ↦ α) (Config fun _ : Fin d → ZMod L ↦ α) ℂ},
       IsUniformlyLocal (torusGraph d L) Φ R vR b₀ (2 ^ d) d → (∀ i, (Φ.term i).IsHermitian) →
       IsOnSiteCharge q → (∀ v, ‖q v‖ ≤ m) →
       (∀ i, Commute (Φ.term i) (regionCharge q Finset.univ)) →
       Commute (sitePermOp (torusShift L j)) Φ.hamiltonian →
       (∀ v, sitePermOp (torusShift L j) * q v * (sitePermOp (torusShift L j))ᴴ =
         q (torusShift L j v)) →
-      ‖Ω‖ = 1 → IsGapped Φ.hamiltonian E δ →
-      groundSpace Φ.hamiltonian E = Submodule.span ℂ {Ω} →
-      ∃ k : ℤ, ‖⟪Ω, toEuclideanCLM (𝕜 := ℂ) (regionCharge q (torusSlice j 0)) Ω⟫_ℂ - k‖ ≤ g L := by
-  obtain ⟨g, hg, h⟩ := exists_hasRapidDecay_transportedCharge_of_isGapped d hδ R vR b₀ m
-    (hasRapidDecay_ite 1) |m|
+      IsLowEnergyPatch Φ.hamiltonian P w γ → P.trace = p →
+      ∃ k : ℤ, ‖(P * regionCharge q (torusSlice j 0)).trace - k‖ ≤ g L := by
+  obtain ⟨g, hg, h⟩ := exists_hasRapidDecay_trace_transportedCharge_torus d hγ0 hγ hp1 R vR
+    b₀ m (hasRapidDecay_ite 1) |m|
   refine ⟨g, hg, ?_⟩
-  intro L _ j α _ _ ι _ T Φ q E Ω hΦ hHerm hq hm hcons hinv hcov hΩ hgap hline
+  intro L _ j α _ _ ι _ T Φ q P hΦ hHerm hq hm hcons hinv hcov hP hp
   have hf : (if L < 1 then (1 : ℝ) else 0) = 0 := ite_eq_right (by have := NeZero.pos L; omega)
   set W := sitePermOp (α := α) (torusShift L j) with hW
   have hWu : W ∈ unitaryGroup _ ℂ := sitePermOp_mem_unitary _
@@ -188,11 +205,11 @@ theorem exists_hasRapidDecay_sliceCharge (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R 
     have h1 := hinv.star_star
     rwa [star_eq_conjTranspose, star_eq_conjTranspose,
       (Φ.isHermitian_hamiltonian hHerm).eq] at h1
-  obtain ⟨a, ha⟩ := exists_apply_eq_smul_of_commute hcomm hline
+  have hWP := commute_of_isSpectralPatch hγ0 (Φ.isHermitian_hamiltonian hHerm) hP.isSpectralPatch
+    hcomm.symm
   have hslice := hq.isHermitian_regionCharge (torusSlice j 0)
   obtain ⟨k, hk⟩ := h L j (U := Wᴴ) (Tm := -regionCharge q (torusSlice j 0))
-    (Tp := regionCharge q (torusSlice j ((L / 2 : ℕ) : ZMod L))) hΦ hHerm hq hm hcons hΩ hgap
-    hline hWU
+    (Tp := regionCharge q (torusSlice j ((L / 2 : ℕ) : ZMod L))) hΦ hHerm hq hm hcons hP hp hWU
     (fun S A hA n ↦ by
       rw [conjTranspose_conjTranspose]
       have h1 := sitePermOp_mul_mul_conjTranspose_mem_supportedOperators (torusShift L j) hA
@@ -235,11 +252,9 @@ theorem exists_hasRapidDecay_sliceCharge (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R 
       exact Finset.card_le_univ _)
     (by
       rw [hf]
-      refine (vectorVariance_le hΩ _ a).trans ?_
-      rw [ha, sub_self, norm_zero]
-      norm_num)
+      exact (norm_eq_zero.mpr (sub_eq_zero.mpr hWP.eq)).le)
   refine ⟨-k, ?_⟩
-  rw [map_neg, _root_.neg_apply, inner_neg_right] at hk
+  rw [mul_neg, trace_neg] at hk
   rw [← norm_neg]
   convert hk using 2
   push_cast
@@ -250,23 +265,6 @@ theorem exists_hasRapidDecay_sliceCharge (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R 
 section Filling
 
 variable [NeZero L]
-
-/-- The expectation of `A` in a joint eigenvector of a unitary matrix does not change when `A` is
-conjugated by it. -/
-private theorem inner_conj_apply {n : Type*} [Fintype n] [DecidableEq n] {W : Matrix n n ℂ}
-    (hW : Wᴴ ∈ unitaryGroup n ℂ) {Ω : EuclideanSpace ℂ n} (hΩ : ‖Ω‖ = 1) {a : ℂ}
-    (ha : toEuclideanCLM (𝕜 := ℂ) Wᴴ Ω = a • Ω) (A : Matrix n n ℂ) :
-    ⟪Ω, toEuclideanCLM (𝕜 := ℂ) (W * A * Wᴴ) Ω⟫_ℂ = ⟪Ω, toEuclideanCLM (𝕜 := ℂ) A Ω⟫_ℂ := by
-  have h1 : ‖a‖ = 1 := by
-    have h := norm_apply_of_mem_unitaryGroup hW Ω
-    rwa [ha, norm_smul, hΩ, mul_one] at h
-  have h2 : (toEuclideanCLM (𝕜 := ℂ) W) = (toEuclideanCLM (𝕜 := ℂ) Wᴴ).adjoint := by
-    rw [← ContinuousLinearMap.star_eq_adjoint, ← map_star, star_eq_conjTranspose,
-      conjTranspose_conjTranspose]
-  rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, h2,
-    ContinuousLinearMap.adjoint_inner_right, ha, map_smul, inner_smul_left, inner_smul_right,
-    ← mul_assoc, ← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq, h1]
-  simp
 
 /-- The translate of a slice is the next slice. -/
 private theorem sum_torusSlice_torusShift {M : Type*} [AddCommMonoid M]
@@ -282,91 +280,66 @@ private theorem sum_regionCharge_torusSlice {n : Type*} (q : (Fin d → ZMod L) 
 
 end Filling
 
-/-- **Integer filling.** In the situation of `exists_hasRapidDecay_sliceCharge` there is a side
-length `L₀`, depending on the constants only, such that for `L ≥ L₀` the total charge of the ground
-state is an integer multiple `L k` of the number of slices, and the expected charge of every slice
-`{x_j = 0}` is exactly `k`. The total charge is an integer that is shared equally by the `L` slices,
-so that the charge of a slice is a multiple of `1 / L`, while the error in the theorem decays faster
-than `1 / L`. Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, Section `sec: example two`. -/
-theorem exists_forall_charge_eq_mul (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ) (b₀ m : ℝ) :
+/-- **The exact filling of a low-energy patch.** In the situation of
+`exists_hasRapidDecay_trace_sliceCharge` there is a side length `L₀`, depending on the constants
+only, such that for `L ≥ L₀` there is an integer `k` with `tr(P Q) = L k` for the total charge `Q`,
+and `tr(P Q_{[a]}) = k` for every slice. The trace of the total charge in the patch is an integer
+that is shared equally by the `L` slices, so that `tr(P Q_{[0]})` is a multiple of `1 / L`, while
+the error in the theorem decays faster than `1 / L`. -/
+theorem exists_forall_trace_charge_eq_mul (d : ℕ) {w γ : ℝ} (hγ0 : 0 < γ) (hγ : 2 * w < γ)
+    {p : ℕ} (hp1 : 1 ≤ p) (R vR : ℕ) (b₀ m : ℝ) :
     ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ (j : Fin d)
       {α : Type*} [Fintype α] [DecidableEq α] {ι : Type*} [Fintype ι]
       {T : ι → Finset (Fin d → ZMod L)} {Φ : Interaction (fun _ : Fin d → ZMod L ↦ α) T}
       {q : (Fin d → ZMod L) → Matrix (Config fun _ : Fin d → ZMod L ↦ α)
         (Config fun _ : Fin d → ZMod L ↦ α) ℂ}
-      {E : ℝ} {Ω : EuclideanSpace ℂ (Config fun _ : Fin d → ZMod L ↦ α)},
+      {P : Matrix (Config fun _ : Fin d → ZMod L ↦ α) (Config fun _ : Fin d → ZMod L ↦ α) ℂ},
       IsUniformlyLocal (torusGraph d L) Φ R vR b₀ (2 ^ d) d → (∀ i, (Φ.term i).IsHermitian) →
       IsOnSiteCharge q → (∀ v, ‖q v‖ ≤ m) →
       (∀ i, Commute (Φ.term i) (regionCharge q Finset.univ)) →
       Commute (sitePermOp (torusShift L j)) Φ.hamiltonian →
       (∀ v, sitePermOp (torusShift L j) * q v * (sitePermOp (torusShift L j))ᴴ =
         q (torusShift L j v)) →
-      ‖Ω‖ = 1 → IsGapped Φ.hamiltonian E δ →
-      groundSpace Φ.hamiltonian E = Submodule.span ℂ {Ω} →
-      ∃ k : ℤ, toEuclideanCLM (𝕜 := ℂ) (regionCharge q Finset.univ) Ω = ((L * k : ℤ) : ℂ) • Ω ∧
-        ⟪Ω, toEuclideanCLM (𝕜 := ℂ) (regionCharge q (torusSlice j 0)) Ω⟫_ℂ = k := by
-  obtain ⟨g, hg, h⟩ := exists_hasRapidDecay_sliceCharge d hδ R vR b₀ m
+      IsLowEnergyPatch Φ.hamiltonian P w γ → P.trace = p →
+      ∃ k : ℤ, (P * regionCharge q Finset.univ).trace = L * k ∧
+        ∀ a, (P * regionCharge q (torusSlice j a)).trace = k := by
+  obtain ⟨g, hg, h⟩ := exists_hasRapidDecay_trace_sliceCharge d hγ0 hγ hp1 R vR b₀ m
   obtain ⟨C, hC⟩ := hg 2
   refine ⟨⌈C⌉₊, ?_⟩
-  intro L _ hL j α _ _ ι _ T Φ q E Ω hΦ hHerm hq hm hcons hinv hcov hΩ hgap hline
-  obtain ⟨k, hk⟩ := h L j hΦ hHerm hq hm hcons hinv hcov hΩ hgap hline
+  intro L _ hL j α _ _ ι _ T Φ q P hΦ hHerm hq hm hcons hinv hcov hP hp
+  obtain ⟨k, hk⟩ := h L j hΦ hHerm hq hm hcons hinv hcov hP hp
+  have hH := Φ.isHermitian_hamiltonian hHerm
   set W := sitePermOp (α := α) (torusShift L j) with hW
-  have hWU : Wᴴ ∈ unitaryGroup _ ℂ := Unitary.star_mem (sitePermOp_mem_unitary _)
-  have hcomm : Commute Wᴴ Φ.hamiltonian := by
-    have h1 := hinv.star_star
-    rwa [star_eq_conjTranspose, star_eq_conjTranspose,
-      (Φ.isHermitian_hamiltonian hHerm).eq] at h1
-  obtain ⟨a, ha⟩ := exists_apply_eq_smul_of_commute hcomm hline
-  -- every slice has the same expected charge
-  set e : ZMod L → ℂ := fun a ↦
-    ⟪Ω, toEuclideanCLM (𝕜 := ℂ) (regionCharge q (torusSlice j a)) Ω⟫_ℂ with he
+  have hWP : Commute W P := commute_of_isSpectralPatch hγ0 hH hP.isSpectralPatch hinv.symm
+  have hWW : Wᴴ * W = 1 := mem_unitaryGroup_iff'.mp (sitePermOp_mem_unitary _)
+  -- every slice has the same charge
+  set e : ZMod L → ℂ := fun a ↦ (P * regionCharge q (torusSlice j a)).trace with he
   have hstep (a : ZMod L) : e (a + 1) = e a := by
+    have h1 : regionCharge q (torusSlice j (a + 1)) =
+        W * regionCharge q (torusSlice j a) * Wᴴ := by
+      rw [conj_sum hcov, sum_torusSlice_torusShift]
+      rfl
     rw [he]
     beta_reduce
-    rw [← inner_conj_apply hWU hΩ ha (regionCharge q (torusSlice j a)), conj_sum hcov,
-      sum_torusSlice_torusShift]
-    rfl
+    rw [h1, ← mul_assoc, ← mul_assoc, ← hWP.eq, trace_mul_comm, ← mul_assoc, ← mul_assoc, hWW,
+      one_mul]
   have hall (a : ZMod L) : e a = e 0 := by
     rw [← ZMod.natCast_zmod_val a]
     induction a.val with
     | zero => rw [Nat.cast_zero]
     | succ n ih => rw [Nat.cast_succ, hstep, ih]
-  have htotal : ⟪Ω, toEuclideanCLM (𝕜 := ℂ) (regionCharge q Finset.univ) Ω⟫_ℂ = L * e 0 := by
-    rw [← sum_regionCharge_torusSlice q j, map_sum, _root_.sum_apply, inner_sum]
+  have htotal : (P * regionCharge q Finset.univ).trace = L * e 0 := by
+    rw [← sum_regionCharge_torusSlice q j, Finset.mul_sum, trace_sum]
     change ∑ a, e a = _
     simp [hall]
-  -- the total charge is an integer
-  have hcommQ : Commute (regionCharge q Finset.univ) Φ.hamiltonian :=
-    Commute.sum_right _ _ _ fun i _ ↦ (hcons i).symm
-  obtain ⟨b, hb⟩ := exists_apply_eq_smul_of_commute hcommQ hline
-  have hbe : ⟪Ω, toEuclideanCLM (𝕜 := ℂ) (regionCharge q Finset.univ) Ω⟫_ℂ = b := by
-    rw [hb, inner_smul_right, inner_self_eq_norm_sq_to_K, hΩ]
-    simp
-  have hbr : ((b.re : ℝ) : ℂ) = b := by
-    rw [← hbe]
-    exact (isSymmetric_toEuclideanLin_iff.mpr
-      (hq.isHermitian_regionCharge Finset.univ)).coe_re_inner_self_apply Ω
-  obtain ⟨N, hN⟩ : ∃ N : ℤ, b = N := by
-    have h1 := SpectralFilter.hermitianUnitaryPath_mulVec (H := regionCharge q Finset.univ)
-      (w := WithLp.ofLp Ω) (E := b.re) (by rw [hbr]; exact congrArg WithLp.ofLp hb) (2 * Real.pi)
-    rw [hq.hermitianUnitaryPath_two_pi, one_mulVec] at h1
-    have hΩ0 : WithLp.ofLp Ω ≠ 0 := fun h0 ↦ by
-      have : Ω = 0 := WithLp.ofLp_injective 2 h0
-      simp [this] at hΩ
-    have h2 : Complex.exp (((2 * Real.pi : ℝ) : ℂ) * b.re * Complex.I) = 1 := by
-      refine smul_left_injective ℂ hΩ0 ?_
-      beta_reduce
-      rw [← h1, one_smul]
-    obtain ⟨N, hN⟩ := Complex.exp_eq_one_iff.mp h2
-    refine ⟨N, ?_⟩
-    rw [hbr] at hN
-    have h3 : (2 * Real.pi * Complex.I : ℂ) ≠ 0 := Complex.two_pi_I_ne_zero
-    refine mul_right_cancel₀ h3 ?_
-    rw [← hN]
-    push_cast
-    ring
+  -- the trace of the total charge is an integer
+  have hcommQ : Commute Φ.hamiltonian (regionCharge q Finset.univ) :=
+    Commute.sum_left _ _ _ fun i _ ↦ hcons i
+  obtain ⟨N, hN⟩ := exists_int_trace_mul_eq hP.isStarProjection
+    (hq.isHermitian_regionCharge Finset.univ) (hq.hermitianUnitaryPath_two_pi _)
+    (commute_of_isSpectralPatch hγ0 hH hP.isSpectralPatch hcommQ)
   -- the error is smaller than the spacing `1 / L` of the possible values
-  have hNL : (N : ℂ) = L * e 0 := by rw [← hN, ← hbe, htotal]
+  have hNL : (N : ℂ) = L * e 0 := by rw [← hN, htotal]
   have hL0 : (0 : ℝ) < L := by exact_mod_cast NeZero.pos L
   have hgL : L * g L < 1 := by
     have h1 : g L ≤ C / ((L : ℝ) + 1) ^ 2 := (le_abs_self _).trans (hC L)
@@ -387,12 +360,311 @@ theorem exists_forall_charge_eq_mul (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR : 
     rw [Complex.norm_intCast] at h1
     have h3 : |N - L * k| < 1 := by exact_mod_cast h1
     linarith [Int.abs_lt_one_iff.mp h3]
-  refine ⟨k, by rw [hb, hN, hNk], ?_⟩
   have h1 : (L : ℂ) * e 0 = L * k := by
     rw [← hNL, hNk]
     push_cast
     ring
-  exact mul_left_cancel₀ (by exact_mod_cast hL0.ne') h1
+  exact ⟨k, by rw [htotal, h1],
+    fun a ↦ (hall a).trans (mul_left_cancel₀ (by exact_mod_cast hL0.ne') h1)⟩
+
+/-- **The denominator of the filling divides the number of low-energy states.** In the situation of
+`exists_hasRapidDecay_trace_sliceCharge` let `ν` be the average charge per slice in the patch,
+`tr(P Q) / p = L ν`. If `L ≥ L₀`, with `L₀` depending on the constants only, then the denominator of
+the rational number `ν` divides `p`. In particular every filling `a / b` in lowest terms needs a
+multiple of `b` low-energy states. Bachmann, Bols, De Roeck and Fraas, arXiv:2001.06458, Corollary
+`cor:LSM`; the error of the source is removed, because the trace of the total charge is an
+integer. -/
+theorem exists_forall_den_dvd_of_filling (d : ℕ) {w γ : ℝ} (hγ0 : 0 < γ) (hγ : 2 * w < γ)
+    {p : ℕ} (hp1 : 1 ≤ p) (R vR : ℕ) (b₀ m : ℝ) :
+    ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ (j : Fin d)
+      {α : Type*} [Fintype α] [DecidableEq α] {ι : Type*} [Fintype ι]
+      {T : ι → Finset (Fin d → ZMod L)} {Φ : Interaction (fun _ : Fin d → ZMod L ↦ α) T}
+      {q : (Fin d → ZMod L) → Matrix (Config fun _ : Fin d → ZMod L ↦ α)
+        (Config fun _ : Fin d → ZMod L ↦ α) ℂ}
+      {P : Matrix (Config fun _ : Fin d → ZMod L ↦ α) (Config fun _ : Fin d → ZMod L ↦ α) ℂ}
+      {ν : ℚ},
+      IsUniformlyLocal (torusGraph d L) Φ R vR b₀ (2 ^ d) d → (∀ i, (Φ.term i).IsHermitian) →
+      IsOnSiteCharge q → (∀ v, ‖q v‖ ≤ m) →
+      (∀ i, Commute (Φ.term i) (regionCharge q Finset.univ)) →
+      Commute (sitePermOp (torusShift L j)) Φ.hamiltonian →
+      (∀ v, sitePermOp (torusShift L j) * q v * (sitePermOp (torusShift L j))ᴴ =
+        q (torusShift L j v)) →
+      IsLowEnergyPatch Φ.hamiltonian P w γ → P.trace = p →
+      (P * regionCharge q Finset.univ).trace = p * (L * ν) → ν.den ∣ p := by
+  obtain ⟨L₀, h⟩ := exists_forall_trace_charge_eq_mul d hγ0 hγ hp1 R vR b₀ m
+  refine ⟨L₀, ?_⟩
+  intro L _ hL j α _ _ ι _ T Φ q P ν hΦ hHerm hq hm hcons hinv hcov hP hp hν
+  obtain ⟨k, hk, -⟩ := h L hL j hΦ hHerm hq hm hcons hinv hcov hP hp
+  rw [hν, mul_left_comm] at hk
+  have h1 : ((p : ℤ) : ℚ) * ν = k := by
+    have h2 := mul_left_cancel₀ (by exact_mod_cast NeZero.ne L) hk
+    exact_mod_cast h2
+  have h3 : (ν.den : ℤ) ∣ p * ν.num := ⟨k, by
+    have h4 := Rat.mul_den_eq_num ν
+    have h5 : ((p * ν.num : ℤ) : ℚ) = ((ν.den * k : ℤ) : ℚ) := by
+      push_cast at h1 ⊢
+      rw [← h1, ← h4]
+      ring
+    exact_mod_cast h5⟩
+  have h6 : IsCoprime (ν.den : ℤ) ν.num := by
+    rw [Int.isCoprime_iff_gcd_eq_one]
+    exact ν.reduced.symm
+  exact_mod_cast h6.dvd_of_dvd_mul_right h3
+
+/-- **The Lieb–Schultz–Mattis theorem at fractional density.** In the situation of
+`exists_hasRapidDecay_trace_sliceCharge` let `ρ` be the average charge per site in the patch,
+`tr(P Q) / p = L^d ρ`. If `L ≥ L₀` and the number `L^{d-1}` of sites in a slice is coprime to the
+denominator of `ρ`, then this denominator divides the number `p` of low-energy states. Bachmann,
+Bols, De Roeck and Fraas, arXiv:2001.06458, Section `sec: flsm`. -/
+theorem exists_forall_den_dvd_of_density (d : ℕ) {w γ : ℝ} (hγ0 : 0 < γ) (hγ : 2 * w < γ)
+    {p : ℕ} (hp1 : 1 ≤ p) (R vR : ℕ) (b₀ m : ℝ) :
+    ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ (j : Fin d)
+      {α : Type*} [Fintype α] [DecidableEq α] {ι : Type*} [Fintype ι]
+      {T : ι → Finset (Fin d → ZMod L)} {Φ : Interaction (fun _ : Fin d → ZMod L ↦ α) T}
+      {q : (Fin d → ZMod L) → Matrix (Config fun _ : Fin d → ZMod L ↦ α)
+        (Config fun _ : Fin d → ZMod L ↦ α) ℂ}
+      {P : Matrix (Config fun _ : Fin d → ZMod L ↦ α) (Config fun _ : Fin d → ZMod L ↦ α) ℂ}
+      {ρ : ℚ},
+      IsUniformlyLocal (torusGraph d L) Φ R vR b₀ (2 ^ d) d → (∀ i, (Φ.term i).IsHermitian) →
+      IsOnSiteCharge q → (∀ v, ‖q v‖ ≤ m) →
+      (∀ i, Commute (Φ.term i) (regionCharge q Finset.univ)) →
+      Commute (sitePermOp (torusShift L j)) Φ.hamiltonian →
+      (∀ v, sitePermOp (torusShift L j) * q v * (sitePermOp (torusShift L j))ᴴ =
+        q (torusShift L j v)) →
+      IsLowEnergyPatch Φ.hamiltonian P w γ → P.trace = p →
+      (P * regionCharge q Finset.univ).trace = p * (L ^ d * ρ) →
+      Nat.Coprime ρ.den (L ^ (d - 1)) → ρ.den ∣ p := by
+  obtain ⟨L₀, h⟩ := exists_forall_den_dvd_of_filling d hγ0 hγ hp1 R vR b₀ m
+  refine ⟨L₀, ?_⟩
+  intro L _ hL j α _ _ ι _ T Φ q P ρ hΦ hHerm hq hm hcons hinv hcov hP hp hρ hco
+  have hd : d - 1 + 1 = d := by have := j.pos; omega
+  have h1 := h L hL j (ν := (L ^ (d - 1) : ℕ) * ρ) hΦ hHerm hq hm hcons hinv hcov hP hp (by
+    rw [hρ]
+    nth_rewrite 1 [← hd]
+    push_cast
+    ring)
+  refine Dvd.dvd.trans (dvd_of_eq ?_) h1
+  have h2 := Rat.mul_den ((L ^ (d - 1) : ℕ) : ℚ) ρ
+  rw [h2, Rat.den_natCast, one_mul, Rat.num_natCast, Int.natAbs_mul, Int.natAbs_natCast,
+    Nat.Coprime.gcd_eq_one (Nat.Coprime.mul_left hco.symm ρ.reduced), Nat.div_one]
+
+/-- **The density of a sequence of two-dimensional systems.** For every side length `L = n + 1` let
+a system on the torus `ℤ_L^2` satisfy the hypotheses of `exists_hasRapidDecay_trace_sliceCharge`
+with common constants and a common rank `p`, and let `ρ_L = tr(P Q) / (p L²)` be its charge density.
+If `L (ρ - ρ_L)` tends to zero, then `p ρ` is an integer. Bachmann, Bols, De Roeck and Fraas,
+arXiv:2001.06458, eq. `eq: lsm physical`.
+
+**Scope restriction (square tori):** the source allows `L₁ × L₂` tori with comparable sides, along a
+sequence in which `L₂` takes every positive value. See
+`docs/paper-gaps/bbdf_charge_transport_spin_systems.tex`. -/
+theorem exists_int_mul_density_eq {w γ : ℝ} (hγ0 : 0 < γ) (hγ : 2 * w < γ) {p : ℕ} (hp1 : 1 ≤ p)
+    (R vR : ℕ) (b₀ m : ℝ) (j : Fin 2) {α : ℕ → Type*} [∀ n, Fintype (α n)]
+    [∀ n, DecidableEq (α n)] {ι : ℕ → Type*} [∀ n, Fintype (ι n)]
+    {T : ∀ n, ι n → Finset (Fin 2 → ZMod (n + 1))}
+    {Φ : ∀ n, Interaction (fun _ : Fin 2 → ZMod (n + 1) ↦ α n) (T n)}
+    {q : ∀ n, (Fin 2 → ZMod (n + 1)) → Matrix (Config fun _ : Fin 2 → ZMod (n + 1) ↦ α n)
+      (Config fun _ : Fin 2 → ZMod (n + 1) ↦ α n) ℂ}
+    {P : ∀ n, Matrix (Config fun _ : Fin 2 → ZMod (n + 1) ↦ α n)
+      (Config fun _ : Fin 2 → ZMod (n + 1) ↦ α n) ℂ} {ρ : ℝ}
+    (hΦ : ∀ n, IsUniformlyLocal (torusGraph 2 (n + 1)) (Φ n) R vR b₀ (2 ^ 2) 2)
+    (hHerm : ∀ n i, ((Φ n).term i).IsHermitian) (hq : ∀ n, IsOnSiteCharge (q n))
+    (hm : ∀ n v, ‖q n v‖ ≤ m)
+    (hcons : ∀ n i, Commute ((Φ n).term i) (regionCharge (q n) Finset.univ))
+    (hinv : ∀ n, Commute (sitePermOp (torusShift (n + 1) j)) (Φ n).hamiltonian)
+    (hcov : ∀ n v, sitePermOp (torusShift (n + 1) j) * q n v *
+      (sitePermOp (torusShift (n + 1) j))ᴴ = q n (torusShift (n + 1) j v))
+    (hP : ∀ n, IsLowEnergyPatch (Φ n).hamiltonian (P n) w γ) (hp : ∀ n, (P n).trace = p)
+    (hρ : Filter.Tendsto (fun n : ℕ ↦ ((n : ℝ) + 1) *
+      (ρ - (P n * regionCharge (q n) Finset.univ).trace.re / (p * ((n : ℝ) + 1) ^ 2)))
+      Filter.atTop (nhds 0)) :
+    ∃ k : ℤ, p * ρ = k := by
+  obtain ⟨L₀, h⟩ := exists_forall_trace_charge_eq_mul 2 hγ0 hγ hp1 R vR b₀ m
+  have hp0 : (0 : ℝ) < p := by exact_mod_cast hp1
+  refine ⟨round (p * ρ), sub_eq_zero.mp (abs_nonpos_iff.mp
+    (le_of_forall_pos_le_add fun ε hε ↦ ?_))⟩
+  obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hρ (ε / (2 * p)) (by positivity)
+  -- the filling of a slice is close to an integer
+  have hclose (n : ℕ) (hn : N + L₀ ≤ n) : ∃ k : ℤ, |((n : ℝ) + 1) * (p * ρ) - k| < ε / 2 := by
+    obtain ⟨k, hk, -⟩ := h (n + 1) (by omega) j (hΦ n) (hHerm n) (hq n) (hm n) (hcons n) (hinv n)
+      (hcov n) (hP n) (hp n)
+    refine ⟨k, ?_⟩
+    have h1 := hN n (by omega)
+    have h2 : (P n * regionCharge (q n) Finset.univ).trace.re = ((n : ℝ) + 1) * k := by
+      rw [hk, show (((n + 1 : ℕ) : ℂ) * (k : ℂ)) = ((((n : ℝ) + 1) * k : ℝ) : ℂ) by push_cast; rfl,
+        Complex.ofReal_re]
+    have h3 : ((n : ℝ) + 1) * (p * ρ) - k = p * (((n : ℝ) + 1) *
+        (ρ - ((n : ℝ) + 1) * k / (p * ((n : ℝ) + 1) ^ 2))) := by
+      have : ((n : ℝ) + 1) ≠ 0 := by positivity
+      field_simp
+    rw [Real.dist_eq, sub_zero, h2, lt_div_iff₀ (by positivity)] at h1
+    rw [h3, abs_mul, abs_of_pos hp0]
+    linarith
+  obtain ⟨k₁, hk₁⟩ := hclose (N + L₀) le_rfl
+  obtain ⟨k₂, hk₂⟩ := hclose (N + L₀ + 1) (by omega)
+  have h4 := round_le (p * ρ) (k₂ - k₁)
+  rw [zero_add]
+  refine h4.trans ?_
+  rw [abs_lt] at hk₁ hk₂
+  rw [abs_le]
+  push_cast at hk₁ hk₂ ⊢
+  constructor <;> linarith
+
+/-- **Half-odd-integer spins need an even number of low-energy states.** Let `S_v` be a component of
+the spin at the site `v`: a Hermitian operator on the site whose eigenvalues are half-odd integers,
+of norm at most `m`, covariant under the translation in the direction `j`. Let the terms of a
+uniformly local interaction commute with the total spin component `∑_v S_v`, let the Hamiltonian be
+invariant under the translation and commute with an invertible operator `W` that reverses
+`∑_v S_v`, such as the rotation of all spins by `π` about a perpendicular axis. Let `P` be a
+low-energy patch of rank `p` and width `w` below the gap `γ > 2 w`. If the number `L^{d-1}` of sites
+in a slice is odd and `L` is large, then `p` is even: the density of the integer charge
+`S_v + 1 / 2` is `1 / 2`. -/
+theorem exists_forall_even_of_halfOddInteger (d : ℕ) {w γ : ℝ} (hγ0 : 0 < γ) (hγ : 2 * w < γ)
+    {p : ℕ} (hp1 : 1 ≤ p) (R vR : ℕ) (b₀ m : ℝ) :
+    ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → Odd (L ^ (d - 1)) → ∀ (j : Fin d)
+      {α : Type*} [Fintype α] [DecidableEq α] {ι : Type*} [Fintype ι]
+      {T : ι → Finset (Fin d → ZMod L)} {Φ : Interaction (fun _ : Fin d → ZMod L ↦ α) T}
+      {s : (Fin d → ZMod L) → Matrix (Config fun _ : Fin d → ZMod L ↦ α)
+        (Config fun _ : Fin d → ZMod L ↦ α) ℂ}
+      {W P : Matrix (Config fun _ : Fin d → ZMod L ↦ α) (Config fun _ : Fin d → ZMod L ↦ α) ℂ},
+      IsUniformlyLocal (torusGraph d L) Φ R vR b₀ (2 ^ d) d → (∀ i, (Φ.term i).IsHermitian) →
+      (∀ v, s v ∈ supportedOperators _ {v}) → (∀ v, (s v).IsHermitian) →
+      (∀ v, spectrum ℂ (s v) ⊆ Set.range fun n : ℤ ↦ (n : ℂ) + 1 / 2) → (∀ v, ‖s v‖ ≤ m) →
+      (∀ i, Commute (Φ.term i) (∑ v, s v)) →
+      Commute (sitePermOp (torusShift L j)) Φ.hamiltonian →
+      (∀ v, sitePermOp (torusShift L j) * s v * (sitePermOp (torusShift L j))ᴴ =
+        s (torusShift L j v)) →
+      IsUnit W → Commute W Φ.hamiltonian → W * ∑ v, s v = -((∑ v, s v) * W) →
+      IsLowEnergyPatch Φ.hamiltonian P w γ → P.trace = p → Even p := by
+  obtain ⟨L₀, h⟩ := exists_forall_den_dvd_of_density d hγ0 hγ hp1 R vR b₀ (m + 1 / 2)
+  refine ⟨L₀, ?_⟩
+  rintro L _ hL hodd j α _ _ ι _ T Φ s W P hΦ hHerm hs hsH hspec hm hcons hinv hcov hW hWH hWs hP hp
+  -- the charge `S_v + 1 / 2`
+  set q := fun v ↦ s v + algebraMap ℂ _ (1 / 2) with hq
+  have hhalf : (algebraMap ℂ (Matrix (Config fun _ : Fin d → ZMod L ↦ α)
+      (Config fun _ : Fin d → ZMod L ↦ α) ℂ) (1 / 2)).IsHermitian := by
+    rw [Algebra.algebraMap_eq_smul_one]
+    exact isHermitian_one.smul (by simp [IsSelfAdjoint])
+  have hsum : regionCharge q Finset.univ = ∑ v, s v +
+      ((L ^ d : ℕ) : ℂ) • algebraMap ℂ _ (1 / 2) := by
+    rw [regionCharge, hq, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
+      Fintype.card_fun, ZMod.card, Fintype.card_fin, Nat.cast_smul_eq_nsmul]
+  have hqs : IsOnSiteCharge q := by
+    refine ⟨fun v ↦ add_mem (hs v) (algebraMap_mem _ _), fun v ↦ (hsH v).add hhalf, fun v ↦ ?_⟩
+    intro z hz
+    rw [hq, ← spectrum.add_singleton_eq] at hz
+    obtain ⟨y, hy, w, hw, rfl⟩ := Set.mem_add.mp hz
+    obtain ⟨n, rfl⟩ := hspec v hy
+    rw [Set.mem_singleton_iff.mp hw]
+    exact ⟨n + 1, by push_cast; ring⟩
+  have hqm (v) : ‖q v‖ ≤ m + 1 / 2 := by
+    refine (norm_add_le _ _).trans (add_le_add (hm v) ?_)
+    rw [Algebra.algebraMap_eq_smul_one, norm_smul]
+    refine (mul_le_of_le_one_right (norm_nonneg _) ?_).trans (by norm_num)
+    exact l2_opNorm_one_le
+  -- the spin component vanishes in the patch
+  have hWP : Commute W P := commute_of_isSpectralPatch hγ0 (Φ.isHermitian_hamiltonian hHerm)
+    hP.isSpectralPatch hWH.symm
+  have hzero : (P * ∑ v, s v).trace = 0 := by
+    obtain ⟨W', hW'⟩ := hW.exists_left_inv
+    have h1 : (P * ∑ v, s v).trace = -(P * ∑ v, s v).trace := by
+      calc (P * ∑ v, s v).trace = (W' * (W * (P * ∑ v, s v))).trace := by
+            rw [← mul_assoc, hW', one_mul]
+        _ = -(W' * (P * (∑ v, s v) * W)).trace := by
+            rw [← mul_assoc W, hWP.eq, mul_assoc P, hWs, mul_neg, mul_neg, trace_neg, mul_assoc P]
+        _ = -(P * ∑ v, s v).trace := by
+            rw [trace_mul_comm, mul_assoc, mul_eq_one_comm.mp hW', mul_one]
+    linear_combination h1 / 2
+  have h2 : ((1 / 2 : ℚ)).den = 2 := by norm_num
+  have h1 := h L hL j (ρ := 1 / 2) hΦ hHerm hqs hqm
+    (fun i ↦ by
+      rw [hsum]
+      exact (hcons i).add_right (Commute.smul_right (Algebra.commutes _ _).symm _)) hinv
+    (fun v ↦ by
+      rw [hq, mul_add, add_mul, hcov, ← Algebra.commutes, mul_assoc,
+        ← star_eq_conjTranspose, mem_unitaryGroup_iff.mp (sitePermOp_mem_unitary _), mul_one]) hP hp
+    (by
+      rw [hsum, mul_add, trace_add, hzero, zero_add, Algebra.algebraMap_eq_smul_one, smul_smul,
+        mul_smul_comm, mul_one, trace_smul, hp, smul_eq_mul]
+      push_cast
+      ring)
+    (by rw [h2]; exact Nat.coprime_two_left.mpr hodd)
+  rw [h2] at h1
+  exact even_iff_two_dvd.mpr h1
+
+/-! ### Unique ground states -/
+
+/-- **The Lieb–Schultz–Mattis theorem in every dimension**, for a unique ground state. Fix the
+dimension of the torus, a gap `δ`, the constants of a uniformly local interaction and a bound `m` on
+the on-site charges. There is a function `g` of rapid decay such that the following holds for every
+side length `L`, every direction `j` and every system of identical spins on the torus `ℤ_L^d`. Let
+the Hamiltonian of such an interaction with Hermitian terms, each conserving the total charge, and
+the on-site charges be invariant under the translation by one site in the direction `j`, and let the
+Hamiltonian have a unique ground state `Ω` with a gap at least `δ`. Then the expected charge `⟨Ω,
+Q_{[0]} Ω⟩` of the slice `{x_j = 0}` is within `g(L)` of an integer. Bachmann, Bols, De Roeck and
+Fraas, arXiv:1810.07351, Section `sec: example two`. -/
+theorem exists_hasRapidDecay_sliceCharge (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ) (b₀ m : ℝ) :
+    ∃ g : ℕ → ℝ, HasRapidDecay g ∧ ∀ (L : ℕ) [NeZero L] (j : Fin d)
+      {α : Type*} [Fintype α] [DecidableEq α] {ι : Type*} [Fintype ι]
+      {T : ι → Finset (Fin d → ZMod L)} {Φ : Interaction (fun _ : Fin d → ZMod L ↦ α) T}
+      {q : (Fin d → ZMod L) → Matrix (Config fun _ : Fin d → ZMod L ↦ α)
+        (Config fun _ : Fin d → ZMod L ↦ α) ℂ}
+      {E : ℝ} {Ω : EuclideanSpace ℂ (Config fun _ : Fin d → ZMod L ↦ α)},
+      IsUniformlyLocal (torusGraph d L) Φ R vR b₀ (2 ^ d) d → (∀ i, (Φ.term i).IsHermitian) →
+      IsOnSiteCharge q → (∀ v, ‖q v‖ ≤ m) →
+      (∀ i, Commute (Φ.term i) (regionCharge q Finset.univ)) →
+      Commute (sitePermOp (torusShift L j)) Φ.hamiltonian →
+      (∀ v, sitePermOp (torusShift L j) * q v * (sitePermOp (torusShift L j))ᴴ =
+        q (torusShift L j v)) →
+      ‖Ω‖ = 1 → IsGapped Φ.hamiltonian E δ →
+      groundSpace Φ.hamiltonian E = Submodule.span ℂ {Ω} →
+      ∃ k : ℤ, ‖⟪Ω, toEuclideanCLM (𝕜 := ℂ) (regionCharge q (torusSlice j 0)) Ω⟫_ℂ - k‖ ≤ g L := by
+  obtain ⟨g, hg, h⟩ := exists_hasRapidDecay_trace_sliceCharge d hδ (w := 0) (by rwa [mul_zero])
+    le_rfl R vR b₀ m
+  refine ⟨g, hg, ?_⟩
+  intro L _ j α _ _ ι _ T Φ q E Ω hΦ hHerm hq hm hcons hinv hcov hΩ hgap hline
+  obtain ⟨k, hk⟩ := h L j hΦ hHerm hq hm hcons hinv hcov
+    (hgap.isLowEnergyPatch_vecMulVec (Φ.isHermitian_hamiltonian hHerm) hΩ hline)
+    ((trace_vecMulVec_star_self hΩ).trans Nat.cast_one.symm)
+  exact ⟨k, by rwa [trace_vecMulVec_star_mul] at hk⟩
+
+/-- **Integer filling.** In the situation of `exists_hasRapidDecay_sliceCharge` there is a side
+length `L₀`, depending on the constants only, such that for `L ≥ L₀` the total charge of the ground
+state is an integer multiple `L k` of the number of slices, and the expected charge of every slice
+`{x_j = 0}` is exactly `k`. Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, Section `sec:
+example two`. -/
+theorem exists_forall_charge_eq_mul (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ) (b₀ m : ℝ) :
+    ∃ L₀ : ℕ, ∀ (L : ℕ) [NeZero L], L₀ ≤ L → ∀ (j : Fin d)
+      {α : Type*} [Fintype α] [DecidableEq α] {ι : Type*} [Fintype ι]
+      {T : ι → Finset (Fin d → ZMod L)} {Φ : Interaction (fun _ : Fin d → ZMod L ↦ α) T}
+      {q : (Fin d → ZMod L) → Matrix (Config fun _ : Fin d → ZMod L ↦ α)
+        (Config fun _ : Fin d → ZMod L ↦ α) ℂ}
+      {E : ℝ} {Ω : EuclideanSpace ℂ (Config fun _ : Fin d → ZMod L ↦ α)},
+      IsUniformlyLocal (torusGraph d L) Φ R vR b₀ (2 ^ d) d → (∀ i, (Φ.term i).IsHermitian) →
+      IsOnSiteCharge q → (∀ v, ‖q v‖ ≤ m) →
+      (∀ i, Commute (Φ.term i) (regionCharge q Finset.univ)) →
+      Commute (sitePermOp (torusShift L j)) Φ.hamiltonian →
+      (∀ v, sitePermOp (torusShift L j) * q v * (sitePermOp (torusShift L j))ᴴ =
+        q (torusShift L j v)) →
+      ‖Ω‖ = 1 → IsGapped Φ.hamiltonian E δ →
+      groundSpace Φ.hamiltonian E = Submodule.span ℂ {Ω} →
+      ∃ k : ℤ, toEuclideanCLM (𝕜 := ℂ) (regionCharge q Finset.univ) Ω = ((L * k : ℤ) : ℂ) • Ω ∧
+        ⟪Ω, toEuclideanCLM (𝕜 := ℂ) (regionCharge q (torusSlice j 0)) Ω⟫_ℂ = k := by
+  obtain ⟨L₀, h⟩ := exists_forall_trace_charge_eq_mul d hδ (w := 0) (by rwa [mul_zero]) le_rfl
+    R vR b₀ m
+  refine ⟨L₀, ?_⟩
+  intro L _ hL j α _ _ ι _ T Φ q E Ω hΦ hHerm hq hm hcons hinv hcov hΩ hgap hline
+  obtain ⟨k, hk, hs⟩ := h L hL j hΦ hHerm hq hm hcons hinv hcov
+    (hgap.isLowEnergyPatch_vecMulVec (Φ.isHermitian_hamiltonian hHerm) hΩ hline)
+    ((trace_vecMulVec_star_self hΩ).trans Nat.cast_one.symm)
+  simp only [trace_vecMulVec_star_mul] at hk hs
+  obtain ⟨b, hb⟩ := exists_apply_eq_smul_of_commute
+    (Commute.sum_right _ _ _ fun i _ ↦ (hcons i).symm) hline
+  refine ⟨k, ?_, hs 0⟩
+  rw [hb, inner_smul_right, inner_self_eq_norm_sq_to_K, hΩ] at hk
+  rw [hb]
+  congr 1
+  push_cast
+  simpa using hk
 
 /-- **No uniform gap at noninteger filling.** In the situation of
 `exists_hasRapidDecay_sliceCharge` there is a side length `L₀`, depending on the gap `δ` and the
@@ -458,85 +730,13 @@ theorem exists_forall_not_isGapped_of_halfOddInteger (d : ℕ) {δ : ℝ} (hδ :
         s (torusShift L j v)) →
       IsUnit W → Commute W Φ.hamiltonian → W * ∑ v, s v = -((∑ v, s v) * W) →
       ¬ (IsGapped Φ.hamiltonian E δ ∧ Module.finrank ℂ (groundSpace Φ.hamiltonian E) = 1) := by
-  obtain ⟨L₀, h⟩ := exists_forall_charge_eq_mul d hδ R vR b₀ (m + 1 / 2)
+  obtain ⟨L₀, h⟩ := exists_forall_even_of_halfOddInteger d hδ (w := 0) (by rwa [mul_zero]) le_rfl
+    R vR b₀ m
   refine ⟨L₀, ?_⟩
   rintro L _ hL hodd j α _ _ ι _ T Φ s W E hΦ hHerm hs hsH hspec hm hcons hinv hcov hW hWH hWs
     ⟨hgap, hone⟩
-  obtain ⟨Ω, hmem, hΩ⟩ : ∃ Ω ∈ groundSpace Φ.hamiltonian E, ‖Ω‖ = 1 := by
-    obtain ⟨ψ, hψ, hψ0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hgap.1
-    exact ⟨((‖ψ‖ : ℂ)⁻¹) • ψ, Submodule.smul_mem _ _ hψ, norm_smul_inv_norm hψ0⟩
-  have hΩ0 : Ω ≠ 0 := fun h0 ↦ by simp [h0] at hΩ
-  have hline : groundSpace Φ.hamiltonian E = Submodule.span ℂ {Ω} := by
-    refine (Submodule.eq_of_le_of_finrank_eq ?_ ?_).symm
-    · rwa [Submodule.span_singleton_le_iff_mem]
-    · rw [finrank_span_singleton hΩ0, hone]
-  -- the charge `S_v + 1 / 2`
-  set q := fun v ↦ s v + algebraMap ℂ _ (1 / 2) with hq
-  have hhalf : (algebraMap ℂ (Matrix (Config fun _ : Fin d → ZMod L ↦ α)
-      (Config fun _ : Fin d → ZMod L ↦ α) ℂ) (1 / 2)).IsHermitian := by
-    rw [Algebra.algebraMap_eq_smul_one]
-    exact isHermitian_one.smul (by simp [IsSelfAdjoint])
-  have hsum : regionCharge q Finset.univ = ∑ v, s v +
-      ((L ^ d : ℕ) : ℂ) • algebraMap ℂ _ (1 / 2) := by
-    rw [regionCharge, hq, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
-      Fintype.card_fun, ZMod.card, Fintype.card_fin, Nat.cast_smul_eq_nsmul]
-  have hqs : IsOnSiteCharge q := by
-    refine ⟨fun v ↦ add_mem (hs v) (algebraMap_mem _ _), fun v ↦ (hsH v).add hhalf, fun v ↦ ?_⟩
-    intro z hz
-    rw [hq, ← spectrum.add_singleton_eq] at hz
-    obtain ⟨y, hy, w, hw, rfl⟩ := Set.mem_add.mp hz
-    obtain ⟨n, rfl⟩ := hspec v hy
-    rw [Set.mem_singleton_iff.mp hw]
-    exact ⟨n + 1, by push_cast; ring⟩
-  have hqm (v) : ‖q v‖ ≤ m + 1 / 2 := by
-    refine (norm_add_le _ _).trans (add_le_add (hm v) ?_)
-    rw [Algebra.algebraMap_eq_smul_one, norm_smul]
-    refine (mul_le_of_le_one_right (norm_nonneg _) ?_).trans (by norm_num)
-    exact l2_opNorm_one_le
-  obtain ⟨k, hk, -⟩ := h L hL j hΦ hHerm hqs hqm
-    (fun i ↦ by
-      rw [hsum]
-      exact (hcons i).add_right (Commute.smul_right (Algebra.commutes _ _).symm _)) hinv
-    (fun v ↦ by
-      rw [hq, mul_add, add_mul, hcov, ← Algebra.commutes, mul_assoc,
-        ← star_eq_conjTranspose, mem_unitaryGroup_iff.mp (sitePermOp_mem_unitary _), mul_one]) hΩ
-    hgap hline
-  -- the spin component of the ground state vanishes
-  have hcommS : Commute (∑ v, s v) Φ.hamiltonian :=
-    Commute.sum_right _ _ _ fun i _ ↦ (hcons i).symm
-  obtain ⟨a, ha⟩ := exists_apply_eq_smul_of_commute hcommS hline
-  obtain ⟨w, hw⟩ := exists_apply_eq_smul_of_commute hWH hline
-  have hw0 : w ≠ 0 := by
-    rintro rfl
-    obtain ⟨W', hW'⟩ := hW.exists_left_inv
-    refine hΩ0 ?_
-    have h1 : toEuclideanCLM (𝕜 := ℂ) (W' * W) Ω = 0 := by
-      rw [map_mul, mul_apply_eq_comp, hw, zero_smul, map_zero]
-    rwa [hW', map_one, one_apply_eq_self] at h1
-  have ha0 : a = 0 := by
-    have h1 := congrArg (fun A ↦ toEuclideanCLM (𝕜 := ℂ) A Ω) hWs
-    simp only [map_mul, map_neg, mul_apply_eq_comp, _root_.neg_apply, ha, hw, map_smul,
-      smul_smul] at h1
-    rw [← neg_smul] at h1
-    have h2 := smul_left_injective ℂ hΩ0 h1
-    beta_reduce at h2
-    have h3 : (2 * w) * a = 0 := by linear_combination h2
-    simpa [hw0] using h3
-  rw [hsum, map_add, _root_.add_apply, ha, ha0, zero_smul, zero_add, map_smul,
-    Algebra.algebraMap_eq_smul_one, map_smul, map_one, _root_.smul_apply, _root_.smul_apply,
-    one_apply_eq_self, smul_smul] at hk
-  have h1 := smul_left_injective ℂ hΩ0 hk
-  beta_reduce at h1
-  have hd : d - 1 + 1 = d := by have := j.pos; omega
-  have h2 : ((L ^ (d - 1) : ℕ) : ℤ) = 2 * k := by
-    have hL0 : (L : ℂ) ≠ 0 := by exact_mod_cast NeZero.ne L
-    rw [← hd, pow_succ] at h1
-    have h3 : (((L ^ (d - 1) : ℕ) : ℤ) : ℂ) = ((2 * k : ℤ) : ℂ) := by
-      refine mul_left_cancel₀ hL0 ?_
-      push_cast at h1 ⊢
-      linear_combination 2 * h1
-    exact_mod_cast h3
-  have h3 : Odd ((L ^ (d - 1) : ℕ) : ℤ) := by exact_mod_cast hodd
-  exact Int.not_even_iff_odd.mpr h3 ⟨k, by rw [h2]; ring⟩
+  have hH := Φ.isHermitian_hamiltonian hHerm
+  exact Nat.not_even_one (h L hL hodd j hΦ hHerm hs hsH hspec hm hcons hinv hcov hW hWH hWs
+    (hgap.isLowEnergyPatch hH) (by rw [trace_groundProjection hH, hone]))
 
 end ManyBody
