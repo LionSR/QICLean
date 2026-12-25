@@ -51,11 +51,10 @@ and use $[A,B]=AB-BA$.
     \uses{def:qc_site_oscillation}
     The identity is an admissible unitary with zero commutator, and for each
     admissible $U$ the operator $\widehat U$ is unitary, so
-    \begin{align}
+    \begin{align*}
         \|[\widehat U,B]\|
          & \le\|\widehat UB\|+\|B\widehat U\|=2\|B\|.
-        \label{eq:qc_osc_commutator_bound}
-    \end{align}
+    \end{align*}
     The upper- and lower-bound properties of the supremum then yield the
     stated inequalities, since reversing a commutator changes only its sign.
 \end{proof}
@@ -97,11 +96,11 @@ and use $[A,B]=AB-BA$.
     Setting $c=-1$ gives invariance under negation, which together with
     $B-C=B+(-C)$ yields the subtraction bound.
     For a finite sum, distributing the commutator gives
-    \begin{align}
+    \begin{align*}
         \Bigl\|\Bigl[\widehat U,\sum_{k\in F}B_k\Bigr]\Bigr\|
          & \le\sum_{k\in F}\|[\widehat U,B_k]\|
         \le\sum_{k\in F}d_y(B_k),
-    \end{align}
+    \end{align*}
     and taking the supremum over $U$ completes the bound.
 \end{proof}
 
@@ -275,11 +274,10 @@ For $q>0$, setting $K=I\setminus Q$ and $\varepsilon_y=d_y(B)$ in
 Lemma~\ref{thm:qc_spectator_error} together with
 Lemma~\ref{thm:qc_site_oscillation_bounds} yields the physical-site
 averaging estimate of \cite{OpenAI2026AreaLaw}:
-\begin{align}
+\begin{align*}
     \|B-E_{I\setminus Q}^{\mathcal K}(B)\|
      & \le\sum_{y\in Q}d_y(B).
-    \label{eq:qc_osc_averaging_error}
-\end{align}
+\end{align*}
 By Lemma~\ref{thm:qc_spectator_commutant}, the averaged operator
 $E_{I\setminus Q}^{\mathcal K}(B)$ commutes with $U\otimes\mathbb 1_{\mathcal K}$
 for every $U\in\mathcal A_Q$, with no factor depending on $\dim\mathcal K$.
@@ -297,12 +295,11 @@ physical block $B_{ab}$ by $(B_{ab})_{\sigma,\tau}=B_{(\sigma,a),(\tau,b)}$.
     \lean{QuantumCircuit.spectatorSiteExpectation_eq_self_iff}
     \leanok
     For every $S\subseteq I$ and arbitrary spectator index set $J$,
-    \begin{align}
+    \begin{align*}
         E_S^{\mathcal K}(B)=B
          & \quad\Longleftrightarrow\quad
         \forall a,b\in J,\ B_{ab}\in\mathcal A_S.
-        \label{eq:al_propagation_support_fixed}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok

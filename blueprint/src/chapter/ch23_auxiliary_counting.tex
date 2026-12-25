@@ -144,11 +144,10 @@
     Let $I$ be a finite set of cardinality $s+3$, with $s\in\mathbb N$,
     and let $u,v\in I$ be distinct. For natural numbers $k,i,j$, use
     $\mathcal F_{r,i,j}$ from~(\ref{eq:chain_fixed_frequency_set}). Then
-    \begin{align}
+    \begin{align*}
         \sum_{r=0}^{k}|\mathcal F_{r,i,j}|
          & \le (k+1)^{s+1}.
-        \label{eq:chain_frequency_degree_sum}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -175,15 +174,14 @@ $k,d,\ell,b$, write
     \lean{Nat.two_window_rank_sum_le_factor}
     \leanok
     Let $k,d,\ell,b\in\mathbb N$ with $d\ge1$ and $b\le k$. Then
-    \begin{align}
+    \begin{align*}
          & (2\ell)^2
         \sum_{\substack{0\le r\le k                    \\0\le i,j\le b}}
         (r+1)^{4\ell}
         \binom{r+i+1}{2i+1}\binom{r+j+1}{2j+1}
-        d^{2(i+j)+4\ell}\notag       \\
+        d^{2(i+j)+4\ell}       \\
          & \qquad\le C_{k,d,\ell,b}.
-        \label{eq:chain_two_window_count_sum}
-    \end{align}
+    \end{align*}
     The binomial factors retain the upper arguments
     $r+i+1$ and $r+j+1$ printed in~\cite[Proposition~5.7]{Arad2016RigorousRG};
     the count of commuting gaps is recorded
@@ -212,11 +210,10 @@ $k,d,\ell,b$, write
     Let $k,d,\ell,b\in\mathbb N$ with $k\ge1$, $d\ge2$,
     $\ell\ge1$ and $b\le k$. For the product
     in~(\ref{eq:chain_two_window_count_factor}),
-    \begin{align}
+    \begin{align*}
         C_{k,d,\ell,b}
          & \le(dk)^{17(\ell+b)}.
-        \label{eq:chain_two_window_count_power}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -318,14 +315,13 @@ $k,d,\ell,b$, write
     Let $M$ be a complex module, let $E$ be a finite set of functions
     $\alpha:I\to\N$, and let $p_L,p_R:(I\to\N)\to I$. For all $u,v\in I$,
     $i,j\in\N$, and $C:(I\to\N)\to M$,
-    \begin{align}
+    \begin{align*}
         \sum_{\substack{\alpha\in E \\
                 (p_L(\alpha),\alpha(p_L(\alpha)))=(u,i) \\
                 (p_R(\alpha),\alpha(p_R(\alpha)))=(v,j)}} C(\alpha)
          & =\sum_{\substack{\alpha\in E \\ \alpha(u)=i,\ \alpha(v)=j}}
         \mathbf{1}_{\{p_L(\alpha)=u,\ p_R(\alpha)=v\}}\,C(\alpha).
-        \label{eq:frequency_bin_weighted_slice}
-    \end{align}
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     Rewrite both filtered sums as sums over all $\alpha\in E$ with indicator
@@ -531,10 +527,9 @@ $k,d,\ell,b$, write
     \lean{Nat.ceil_le_add_one_mul_of_le_mul, Real.exp_mul_sub_le_exp_mul_sub}
     \leanok
     For $x,A,s\in\mathbb R$ with $0\le x\le As$ and $s\ge1$,
-    \begin{align}
+    \begin{align*}
         \lceil x\rceil\le(A+1)s.
-        \label{eq:homogeneous_ceiling_bound}
-    \end{align}
+    \end{align*}
     For $v\ge0$ and $x\le T$, $\exp(vx-c)\le\exp(vT-c)$.
 \end{lemma}
 

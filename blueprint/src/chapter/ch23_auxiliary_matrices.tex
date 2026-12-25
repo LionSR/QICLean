@@ -250,13 +250,12 @@ In the pictures of this section a product of matrices on a horizontal line is re
     \leanok
     For finite families $c_\alpha,d_\beta\in\C$ and compatible rectangular
     matrices $K_\alpha,L_\beta,R$,
-    \begin{align}
+    \begin{align*}
         \Bigl(\sum_\alpha c_\alpha K_\alpha\Bigr)R
         \Bigl(\sum_\beta d_\beta L_\beta\Bigr)^\dagger
          & =\sum_{\alpha,\beta}c_\alpha\overline{d_\beta}
         K_\alpha R L_\beta^\dagger.
-        \label{eq:peps_weighted_density_sum}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -444,11 +443,10 @@ In the pictures of this section a product of matrices on a horizontal line is re
 \begin{proof}\leanok
     \uses{def:core_word_coefficients}
     Introduce a central formal variable $X$ and the matrix polynomial
-    \begin{align}
+    \begin{align*}
         P_s(X)=\prod_{(K,c)\in s}
         \left(K\otimes \Id_n+X\sum_{a\in I}(cR_a)\otimes N_a\right),
-        \label{eq:core_word_polynomial}
-    \end{align}
+    \end{align*}
     with the product in list order. Induction on $s$, using the coefficient
     recurrence for left multiplication by a linear polynomial, gives
     \begin{align}
@@ -474,12 +472,11 @@ In the pictures of this section a product of matrices on a horizontal line is re
     \leanok
     For nonnegative integers $r,i,j,u,v$, let $\mathcal I_{r,i,j}^{u,v}$ consist
     of pairs $(w,g)$ with
-    \begin{align}
+    \begin{align*}
         w & :\{0,\ldots,i+j-1\}\longrightarrow
-        \{0,\ldots,u-1\}\sqcup\{0,\ldots,v-1\},\notag       \\
+        \{0,\ldots,u-1\}\sqcup\{0,\ldots,v-1\},       \\
         g & :\{0,\ldots,i+j\}\longrightarrow\{0,\ldots,r\},
-        \label{eq:two_marker_index_data}
-    \end{align}
+    \end{align*}
     such that $w$ takes $i$ values in the first summand and $j$ values in the
     second summand, and $\sum_{h=0}^{i+j}g_h+i+j\le r$. An interval
     $\{0,\ldots,h-1\}$ is empty when $h=0$.
@@ -513,10 +510,9 @@ In the pictures of this section a product of matrices on a horizontal line is re
     \leanok
     Let $D,U,V$ belong to a semiring. With two central formal variables $x,y$,
     define
-    \begin{align}
+    \begin{align*}
         C_{r,i,j}(D,U,V) & =[x^i y^j](D+yV+xU)^r.
-        \label{eq:two_marker_coefficient}
-    \end{align}
+    \end{align*}
     The variable $x$ counts $U$ and $y$ counts $V$.
 \end{definition}
 
@@ -527,12 +523,11 @@ In the pictures of this section a product of matrices on a horizontal line is re
     For a finite family of complex matrices $M_\alpha$ indexed by $m\times n$,
     and complex matrices $E$ and $W$ indexed by $m$ and $n$, respectively, with $m$ and $n$
     arbitrary sets,
-    \begin{align}
+    \begin{align*}
         \left(\sum_\alpha M_\alpha\right)^{\mathrm R}_{ab}
-                                      & =\sum_\alpha(M_\alpha)^{\mathrm R}_{ab},\notag \\
+                                      & =\sum_\alpha(M_\alpha)^{\mathrm R}_{ab}, \\
         (E\otimes W)^{\mathrm R}_{ab} & =E_{ab}W.
-        \label{eq:two_marker_block_identities}
-    \end{align}
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     Both identities follow by comparing the entry indexed by $x,y\in n$.
@@ -547,12 +542,11 @@ In the pictures of this section a product of matrices on a horizontal line is re
     Let $m,n$ be finite sets. Choose complex matrices $E,E_s^U,E_t^V$ indexed
     by $m$ and $A,U_s^M,V_t^M$ indexed by $n$, with $0\le s<u$ and $0\le t<v$.
     Put
-    \begin{align}
-        D & =E\otimes\Id_n+\Id_m\otimes A,\notag       \\
-        U & =\sum_{s=0}^{u-1}E_s^U\otimes U_s^M,\notag \\
+    \begin{align*}
+        D & =E\otimes\Id_n+\Id_m\otimes A,       \\
+        U & =\sum_{s=0}^{u-1}E_s^U\otimes U_s^M, \\
         V & =\sum_{t=0}^{v-1}E_t^V\otimes V_t^M.
-        \label{eq:two_marker_split_letters}
-    \end{align}
+    \end{align*}
     For all nonnegative integers $k,i,j$ and all complex numbers
     $c_0,\ldots,c_k$, there are complex matrices $B_{w,g}$ indexed by $m$ such
     that
@@ -602,11 +596,10 @@ In the pictures of this section a product of matrices on a horizontal line is re
     \leanok
     \uses{def:two_marker_middle_index}
     For all nonnegative integers $r,i,j,q$,
-    \begin{align}
+    \begin{align*}
         \bigl|\mathcal I_{r,i,j}^{q^2,q^2}\bigr|
          & \le 2^{i+j}q^{2(i+j)}(r+1)^{i+j+1}.
-        \label{eq:two_marker_middle_cardinality}
-    \end{align}
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:two_marker_middle_index}

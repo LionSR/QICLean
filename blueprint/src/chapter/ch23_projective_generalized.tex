@@ -21,16 +21,14 @@ with $d^2d^1=0$ and $d^3d^2=0$.
     Let $\iota\colon\mathbb R_{>0}\to\C^\times$ be the natural multiplicative
     embedding. A permutation $1$-cochain $c$ with label coordinates $\chi^x_g$
     is positive when
-    \begin{align}
+    \begin{align*}
         \chi^x_g & \in\iota(\mathbb R_{>0})
-        \label{eq:mpug_positive_one_cochain}
-    \end{align}
+    \end{align*}
     for every $x\in\mathsf X$ and $g\in G$. A permutation $2$-cochain $F$ with
     label coordinates $\Omega^x_{g,h}$ is positive when
-    \begin{align}
+    \begin{align*}
         \Omega^x_{g,h} & \in\iota(\mathbb R_{>0})
-        \label{eq:mpug_positive_two_cochain}
-    \end{align}
+    \end{align*}
     for every $x\in\mathsf X$ and $g,h\in G$.
 \end{definition}
 
@@ -85,7 +83,7 @@ with $d^2d^1=0$ and $d^3d^2=0$.
     (\ref{eq:mpug_generalized_hat_hat_two}). For
     (\ref{eq:mpug_generalized_hat_coboundary}), the action law
     $g(hx)=(gh)x$ and $g^{-1}((gh)x)=hx$ give
-    \begin{align}
+    \begin{align*}
         (d\widehat\chi)^x_{g,h}
          & =\frac{\widehat\chi^{\,hx}_g\widehat\chi^{\,x}_h}
             {\widehat\chi^{\,x}_{gh}}
@@ -93,7 +91,7 @@ with $d^2d^1=0$ and $d^3d^2=0$.
          {\chi^{(gh)x}_{(gh)^{-1}}}
         =(d\chi)^{(gh)x}_{h^{-1},g^{-1}}
         =\widehat{d\chi}^{\,x}_{g,h}.
-    \end{align}
+    \end{align*}
     The two sides therefore carry the same three values of $\chi$, reordered
     in $\C^\times$.
 \end{proof}
@@ -138,11 +136,11 @@ with $d^2d^1=0$ and $d^3d^2=0$.
     \uses{thm:mpug_permutation_differentials,
         def:mpug_generalized_regular_matrices}
     Applying the left side to $\ket{k}$ yields the coefficient
-    \begin{align}
+    \begin{align*}
         \Omega^{(hk)^{-1}hx}_{g,hk}\Omega^{k^{-1}x}_{h,k}
          & =\Omega^{k^{-1}x}_{g,hk}\Omega^{k^{-1}x}_{h,k} \\
          & =\Omega^x_{g,h}\Omega^{k^{-1}x}_{gh,k},
-    \end{align}
+    \end{align*}
     where the last equality is $F\in Z^2(G,A)$ at the label $k^{-1}x$.
     Formula~(\ref{eq:mpug_generalized_regular_matrix}) now gives
     (\ref{eq:mpug_generalized_regular_multiplication}).
@@ -186,11 +184,10 @@ with $d^2d^1=0$ and $d^3d^2=0$.
     $X^x_g=P_gD^x_g$. Since $\det P_g\in\{1,-1\}$ and every diagonal entry of
     $D^x_g$ is nonzero, $\det X^x_g\neq 0$. Taking determinants in
     (\ref{eq:mpug_generalized_regular_multiplication}) gives
-    \begin{align}
+    \begin{align*}
         \det X^{hx}_g\det X^x_h
          & =\left(\Omega^x_{g,h}\right)^{|G|}\det X^x_{gh},
-        \label{eq:mpug_generalized_determinant_product}
-    \end{align}
+    \end{align*}
     and dividing by $\det X^x_{gh}$ proves
     (\ref{eq:mpug_generalized_power_coboundary}), i.e., $|G|\cdot F=d^1c$,
     whence $|G|\cdot[F]=0$ in $H^2(G,A)$.
@@ -211,11 +208,10 @@ with $d^2d^1=0$ and $d^3d^2=0$.
     Let $G$ be finite and let $G$ act on a set $\mathsf X$. If $F\in Z^2(G,A)$
     is positive, then there is a positive permutation $1$-cochain $c_0$ such
     that $F=d^1c_0$; in label coordinates,
-    \begin{align}
+    \begin{align*}
         \Omega^x_{g,h}
          & =\frac{\chi^{\,hx}_{0,g}\chi^x_{0,h}}{\chi^x_{0,gh}}
-        \label{eq:mpug_positive_coboundary}
-    \end{align}
+    \end{align*}
     for all $x\in\mathsf X$ and $g,h\in G$. This establishes the first
     assertion of
     \cite[Corollary at lines~5950--5960]{FrancoRubio2025MPUGauging}; as
@@ -231,11 +227,10 @@ with $d^2d^1=0$ and $d^3d^2=0$.
         thm:mpug_generalized_cocycle_power}
     With $\delta^x_g=\det X^x_g$ denoting the determinant cochain from
     Lemma~\ref{thm:mpug_generalized_cocycle_power}, set
-    \begin{align}
+    \begin{align*}
         \chi^x_{0,g}
          & =\lvert\delta^x_g\rvert^{1/\lvert G\rvert}.
-        \label{eq:mpug_positive_determinant_root}
-    \end{align}
+    \end{align*}
     As recorded in
     \cite{gap:fbc25_positive_generalized_cocycle_determinant_sign}, because
     the regular-action permutation can contribute a sign to $\delta^x_g$, its
@@ -262,12 +257,11 @@ with $d^2d^1=0$ and $d^3d^2=0$.
     Then, as in the second assertion of
     \cite[Corollary at lines~5950--5960]{FrancoRubio2025MPUGauging}, the
     positive $1$-cochain $c$ can be chosen so that
-    \begin{align}
+    \begin{align*}
         F & =d^1 c,
-        \label{eq:mpug_positive_hat_coboundary}       \\
+       \\
         c+\widehat c & =0.
-        \label{eq:mpug_positive_hat_witness_identity}
-    \end{align}
+    \end{align*}
     % Source anchor: arXiv:2502.20257, cor:positive_trivial, lines 5955--5960.
 \end{lemma}
 

@@ -74,11 +74,11 @@ otherwise.
     the coordinate sums over $I\times S$ by $s$ gives the inner-product and
     norm identities; the adjoint formula follows from them by applying the
     adjoint identity of $G$ in each fiber. Then
-    \begin{align}
+    \begin{align*}
         \lVert(G\otimes\Id_S)x\rVert^2
          & =\sum_{s\in S}\lVert Gx_s\rVert^2
         \leq\lVert G\rVert^2\sum_{s\in S}\lVert x_s\rVert^2,
-    \end{align}
+    \end{align*}
     and for nonempty $S$ the vectors $\iota_su$ give the reverse inequality.
 \end{proof}
 
@@ -147,19 +147,19 @@ otherwise.
     \uses{lem:right-spectator-kernel-projection, thm:euclidean_fiberwise_operator}
     For a family $T_j\colon\C^{I_j}\to\C^J$ with varying finite domains and a
     common finite target, the projection onto the joint span satisfies
-    \begin{align}
+    \begin{align*}
         P_{\sum_j\operatorname{ran}(T_j\otimes\Id_S)}
          & =P_{\sum_j\operatorname{ran}T_j}\otimes\Id_S.
-    \end{align}
+    \end{align*}
     The index set may be infinite, with each sum read as the linear span. For a
     finite family,
-    \begin{align}
+    \begin{align*}
         \left\|\sum_jP_{\operatorname{ran}(T_j\otimes\Id_S)}
         -P_{\sum_j\operatorname{ran}(T_j\otimes\Id_S)}\right\|
         \leq
         \left\|\sum_jP_{\operatorname{ran}T_j}
         -P_{\sum_j\operatorname{ran}T_j}\right\|.
-    \end{align}
+    \end{align*}
     These identities give the spectator projection conjugation used in
     \cite[Lemma~commutation(i)]{Nachtergaele1996Spectral}.
 \end{lemma}
@@ -234,10 +234,10 @@ otherwise.
     \leanok
     Both quadratic forms split into finite sums over $s$, so the inequality
     for $G$ gives
-    \begin{align}
+    \begin{align*}
         \gamma\sum_s\operatorname{Re}\langle Gx_s,x_s\rangle
          & \leq \sum_s\operatorname{Re}\langle Gx_s,Gx_s\rangle,
-    \end{align}
+    \end{align*}
     and Lemma~\ref{lem:gap_norm_to_quadratic_form} gives the last statement.
 \end{proof}
 
@@ -315,10 +315,9 @@ otherwise.
     define $v_{q,s}\in\C^{I_q}$ by $v_{q,s}(i)=v(q,i,s)$. Given linear
     operators $G_q$ on $\C^{I_q}$, the operator $H_S$ is the direct sum of the
     $G_q\otimes\Id_{S_q}$:
-    \begin{align}
+    \begin{align*}
         (H_Sv)_{q,s} & =G_qv_{q,s}.
-        \label{eq:mpo_dependent_spectator_action}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Kernels and norms with dependent spectators]
@@ -390,13 +389,13 @@ otherwise.
     \leanok
     For an injection $e:I\hookrightarrow J$ of finite sets, let
     $E_e:\mathbb C^I\to\mathbb C^J$ extend each coefficient family by zero:
-    \begin{align}
+    \begin{align*}
         (E_e\xi)(j) & =
         \begin{cases}
             \xi(i), & j=e(i),       \\
             0,      & j\notin e(I).
         \end{cases}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Extension by zero is an isometry]
@@ -411,11 +410,11 @@ otherwise.
 \begin{proof}
     \leanok
     Since $(E_e\xi)(j)=0$ for $j\notin e(I)$ and $e$ is injective,
-    \begin{align}
+    \begin{align*}
         \sum_{j\in J}\lvert(E_e\xi)(j)\rvert^2
          & =\sum_{i\in I}\lvert(E_e\xi)(e(i))\rvert^2
         =\sum_{i\in I}\lvert\xi(i)\rvert^2.
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Fiberwise operators and extension by zero]

@@ -10,18 +10,17 @@
     \uses{def:scalar_cocycle, thm:mpug_circle_complex_units_h2}
     Let $G$ be a group and let $\omega$ be a $\C^\times$-valued scalar
     cochain.  Write
-    \begin{align}
+    \begin{align*}
         \phi(g,h) & =\frac{\omega(g,h)}{|\omega(g,h)|}\in U(1).
-    \end{align}
+    \end{align*}
     On the standard basis of $\C^G$, define
-    \begin{align}
+    \begin{align*}
         L_g^\phi
          & =\sum_{h\in G}\phi(g,h)^{-1}|gh\rangle\langle h|,
          &
         R_g^\phi
          & =\sum_{h\in G}\phi(h,g^{-1})^{-1}|hg^{-1}\rangle\langle h|.
-        \label{eq:mpug_twisted_regular_matrices}
-    \end{align}
+    \end{align*}
     Whereas \cite[lines~412--418]{FrancoRubio2025MPUGauging} starts from a
     $U(1)$-valued cocycle $\Omega$, taking $\Omega=\phi$ reproduces its
     inverse conventions.
@@ -33,10 +32,10 @@
     \leanok
     \uses{def:is_cocycle, thm:mpug_circle_complex_units_h2}
     If $\omega$ is a cocycle, then its circle phase satisfies
-    \begin{align}
+    \begin{align*}
         \phi(g,h)\phi(gh,k)
          & =\phi(g,hk)\phi(h,k)
-    \end{align}
+    \end{align*}
     for all $g,h,k\in G$.
 \end{lemma}
 
@@ -53,13 +52,13 @@
     \leanok
     \uses{def:mpug_twisted_regular_matrices}
     If $G$ is finite, then for $v\in\C^G$ and $g,h\in G$,
-    \begin{align}
+    \begin{align*}
         (L_g^\phi v)(gh)
          & =\phi(g,h)^{-1}v(h),
          &
         (R_g^\phi v)(hg^{-1})
          & =\phi(h,g^{-1})^{-1}v(h).
-    \end{align}
+    \end{align*}
     % Source anchor: arXiv:2502.20257, lines 412--418.
 \end{lemma}
 
@@ -77,13 +76,12 @@
     \uses{def:mpug_twisted_regular_matrices,
         lem:mpug_circle_phase_cocycle}
     If $G$ is finite and $\omega$ is a cocycle, then
-    \begin{align}
+    \begin{align*}
         L_g^\phi L_h^\phi
          & =\phi(g,h)^{-1}L_{gh}^\phi,           \\
         R_g^\phi R_h^\phi
          & =\phi(h^{-1},g^{-1})^{-1}R_{gh}^\phi.
-        \label{eq:mpug_twisted_regular_multiplication}
-    \end{align}
+    \end{align*}
     % Source anchor: arXiv:2502.20257, lines 406--418.
 \end{lemma}
 
@@ -99,11 +97,10 @@
     \leanok
     \uses{def:mpug_twisted_regular_matrices}
     If $G$ is finite and $\omega$ is a cocycle, then
-    \begin{align}
+    \begin{align*}
         L_g^\phi R_h^\phi
          & =R_h^\phi L_g^\phi.
-        \label{eq:mpug_twisted_regular_commutation}
-    \end{align}
+    \end{align*}
     % Source anchor: arXiv:2502.20257, lines 406--418 and 457.
 \end{lemma}
 
@@ -143,15 +140,14 @@
     \uses{def:mpug_twisted_regular_matrices,
         lem:mpug_circle_phase_cocycle}
     Suppose that $\omega$ is a cocycle and impose the additional normalization
-    \begin{align}
+    \begin{align*}
         \phi(t^{-1},t) & =1
-    \end{align}
+    \end{align*}
     for every $t\in G$.  Then
-    \begin{align}
+    \begin{align*}
         \frac{\phi(ag^{-1},gb)}{\phi(a,b)}
          & =\frac{1}{\phi(a,g^{-1})\phi(g,b)}.
-        \label{eq:mpug_onsite_gauss_phase}
-    \end{align}
+    \end{align*}
     The scalar convention $S_{t^{-1}}=S_t^{-1}$ appears in
     \cite[line~238]{FrancoRubio2025MPUGauging}, and the coefficient rewrite is
     at lines 3763--3766.

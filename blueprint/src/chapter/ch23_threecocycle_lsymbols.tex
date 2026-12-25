@@ -122,12 +122,11 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
     As in \cite{FrancoRubio2025MPUGauging}, a permutation $2$-cochain $F$ is
     normalized when $F(g,e)=0$ and $F(e,g)=0$ for all $g\in G$; in label
     coordinates $L^x_{g,h}=F(g,h)(ghx)$, this is
-    \begin{align}
+    \begin{align*}
         L^x_{g,e} & =1,
-        \label{eq:mpug_l_normalized_right} \\
+ \\
         L^x_{e,g} & =1
-        \label{eq:mpug_l_normalized_left}
-    \end{align}
+    \end{align*}
     for every $x\in\mathsf X$ and $g\in G$. Similarly, a permutation
     $1$-cochain $c$ is normalized when $c(e)=0$, i.e., $\gamma^x_e=1$.
     % Source anchor: arXiv:2502.20257, eq:triv_Ls.
@@ -338,10 +337,10 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
     \uses{thm:mpug_permutation_differentials, def:mpug_three_cocycle}
     For $a,b,c\in H$, with $g=f(a)$, $h=f(b)$, and $k=f(c)$, the invariance
     $kx=x$ turns (\ref{eq:mpug_l_compatibility}) into
-    \begin{align}
+    \begin{align*}
         \omega(g,h,k)
          & =\frac{L^x_{g,hk}L^x_{h,k}}{L^x_{g,h}L^x_{gh,k}},
-    \end{align}
+    \end{align*}
     which is $(d\lambda)(a,b,c)$. Taking $f=\mathrm{id}_G$ proves the
     globally fixed-point statement.
 \end{proof}
@@ -354,10 +353,10 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
     If $d^2F=\operatorname{const}(\omega)$ and $g^2=e$, then for every
     $x\in\mathsf X$ the formula of
     \cite[line~5121]{FrancoRubio2025MPUGauging} holds:
-    \begin{align}
+    \begin{align*}
         \omega(g,g,g)
          & =\frac{L^x_{g,g}L^x_{g,e}}{L^{gx}_{g,g}L^x_{e,g}}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     Setting $h=k=g$ in (\ref{eq:mpug_l_compatibility}) and using $gg=e$
@@ -567,10 +566,10 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
     \end{align}
     More generally, if $F+\operatorname{const}(\beta)-d^1c=\overline F$, then
     for all $x$, $g$, and $h$,
-    \begin{align}
+    \begin{align*}
         \left(\frac{L^x_{g,h}}{|L^x_{g,h}|}\right)^2
          & =\frac{\gamma^{hx}_g\gamma^x_h}{\gamma^x_{gh}\beta_{g,h}}.
-    \end{align}
+    \end{align*}
     In~\cite[Section~4.3]{GarreRubio2023MPOSym}, the source prints the
     consequence as $|L^x_{g,h}|^2=\gamma^x_{gh}/(\gamma^x_h\gamma^{hx}_g)$;
     that form fails for an on-site $\mathbb Z_2\times\mathbb Z_2$ symmetry,
@@ -601,17 +600,15 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
     Following~\cite{FrancoRubio2025MPUGauging}, the points of $\mathsf X$
     are called blocks. For a permutation $2$-cochain $F$ with label
     coordinates $L^x_{g,h}$, define
-    \begin{align}
+    \begin{align*}
         \ell^x_{a,b;r}
          & =\frac{L^x_{ar,r^{-1}b}}{L^x_{a,b}}.
-        \label{eq:mpug_block_scalar}
-    \end{align}
+    \end{align*}
     The scalar $\ell$ is block-independent when
-    \begin{align}
+    \begin{align*}
         \ell^x_{a,b;r}
          & =\ell^y_{a,b;r}
-        \label{eq:mpug_block_independence}
-    \end{align}
+    \end{align*}
     for all $a,b,r\in G$ and $x,y\in\mathsf X$.
     % Source anchor: arXiv:2502.20257, app:block_indep, lines 6965--6974.
 \end{definition}
@@ -655,11 +652,10 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
     \uses{thm:mpug_permutation_differentials, def:mpug_block_independence_factor}
     Suppose that $d^2F=\operatorname{const}(\omega)$ and that $\ell$ is
     block-independent. Fix $x_0\in\mathsf X$ and set
-    \begin{align}
+    \begin{align*}
         A(g,h)
          & =\bigl(\omega(gh,e,e)\ell^{x_0}_{g,h;h}\bigr)^{-1}.
-        \label{eq:mpug_block_factor}
-    \end{align}
+    \end{align*}
     Then, with the reciprocal factor recorded in
     \cite{gap:fbc25_block_independence_reciprocal_errors}, for every
     $x\in\mathsf X$ and $g,h\in G$,
@@ -689,12 +685,11 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
     \leanok
     \uses{thm:mpug_block_factorization}
     Under the hypotheses of Lemma~\ref{thm:mpug_block_factorization}, define
-    \begin{align}
+    \begin{align*}
         \rho(g)
          & =\bigl(\ell^{x_0}_{e,g;g}\omega(g,e,e)
         \omega(e,e,g)\bigr)^{-1}.
-        \label{eq:mpug_relative_block_character}
-    \end{align}
+    \end{align*}
     As recorded in \cite{gap:fbc25_block_independence_reciprocal_errors}, the
     reciprocal factor $(\ell^{x_0}_{e,g;g})^{-1}$ corrects the corresponding
     printed factor. Then

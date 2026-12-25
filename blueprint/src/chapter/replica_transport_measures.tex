@@ -49,8 +49,8 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:coherent_resolution}
-    Continuity bounds the density on the compact unitary group. For $\rho\ge0$
-    and, in the picture, three copies,
+    Continuity bounds the density on the compact unitary group. For $\rho\ge0$,
+    drawn for $k=3$,
     \begin{tnmath}
         \[ \operatorname{Tr}(\rho P_{\theta,k}) = \tn{ \bar\theta & \bar\theta & \bar\theta \\ \rho : wide=3 & & \\ \theta & \theta & \theta } = \langle\theta^{\otimes k},\rho\,\theta^{\otimes k}\rangle\ge0\,. \]
     \end{tnmath}
@@ -67,12 +67,10 @@
     \uses{def:replica_coherent_sphere_measure}
     For the terminal state $\sigma_{j,u}$ of the transport tree, let
     $d_j(u,U)=m_{1/4}(u)q_{\sigma_{j,u}}(U)$ and define
-    \begin{align}
+    \begin{align*}
         \nu_j & =((u,U)\mapsto Ue_a)_*
         \bigl((d_j)_+(du\otimes H)\bigr).
-        \label{eq:replica_fourier_measure}
-    \end{align}
-    Neither a terminal weight nor a factor of two occurs in this definition.
+    \end{align*}
     The parameter is clamped to $[0,1]$; a zero terminal weight gives the zero
     normalized derivative map, using the convention $0^{-1}=0$.
 \end{definition}
@@ -125,5 +123,5 @@
     part, and Fubini's theorem gives (\ref{eq:replica_fourier_integral}). For
     nonzero terminal weight the trace of the state is one; at zero weight the
     normalized derivative map is zero. Apply the coherent mass formula and
-    $\int m_{1/4}=1/2$. Compactness at fixed $p$ makes no uniform assertion in $p$.
+    $\int m_{1/4}=1/2$.
 \end{proof}

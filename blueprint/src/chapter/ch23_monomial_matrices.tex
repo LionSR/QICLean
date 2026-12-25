@@ -25,10 +25,9 @@
     Let $\sigma$ be a permutation of a finite index set $S$ and let
     $\varphi\colon S\to\C$. The monomial matrix $M(\sigma,\varphi)$ is the
     operator on $\C^S$ with
-    \begin{align}
+    \begin{align*}
         M(\sigma,\varphi)\ket{s} & =\varphi(s)\ket{\sigma(s)}.
-        \label{eq:mpug_monomial_matrix}
-    \end{align}
+    \end{align*}
     Its entry in row $\sigma(s)$ and column $s$ is $\varphi(s)$, and every
     other entry vanishes.
 \end{definition}
@@ -89,14 +88,13 @@
     \leanok
     For $x,y\in\mathbb F_2$, the sign $(-1)^x$ satisfies
     $(-1)^{x+y}=(-1)^x(-1)^y$. For a finite set $I$ and $c\in\mathbb F_2^I$,
-    \begin{align}
+    \begin{align*}
         \sum_{a\in\mathbb F_2^I}\prod_{i\in I}(-1)^{a_ic_i}
          & =\begin{cases}
                 2^{|I|} & \text{if }c=0,    \\
                 0       & \text{otherwise}.
             \end{cases}
-        \label{eq:monomial_binary_character_sum}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -145,12 +143,11 @@
     (\ref{eq:mpug_hypercube_involutive}) and (\ref{eq:mpug_hypercube_flat})
     on $\mathbb F_2^{r-1}$, so the induction hypothesis gives a potential
     $\Phi'$ for them. Setting
-    \begin{align}
+    \begin{align*}
         \Phi(0,\gamma') & =\Phi'(\gamma'),
         \qquad
         \Phi(1,\gamma')=\varphi_0(0,\gamma')\Phi'(\gamma'),
-        \label{eq:mpug_hypercube_potential_step}
-    \end{align}
+    \end{align*}
     the edge relation in direction $0$ at $(0,\gamma')$ holds by definition,
     and at $(1,\gamma')$ it follows from
     (\ref{eq:mpug_hypercube_involutive}). The edge relation in a direction
@@ -166,10 +163,10 @@
     \leanok
     Let $\mathcal H$ be a complex vector space and let $(P_j)_{j\in J}$ be any
     family of endomorphisms of $\mathcal H$. Their common fixed subspace is
-    \begin{align}
+    \begin{align*}
         \mathcal V(P)
          & =\bigcap_{j\in J}\ker(P_j-\Id_{\mathcal H}).
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Membership in the common fixed subspace]
@@ -235,11 +232,10 @@
     $T_j=M(\sigma_j,\varphi_j)$ and assume that every $T_j$ is an involution,
     that is, $\varphi_j(s)\varphi_j(\sigma_j(s))=1$ for every basis element
     $s$. Then
-    \begin{align}
+    \begin{align*}
         \dim\mathcal V(T)
          & =\#\{x\in X:\text{the phases have trivial holonomy on the fiber over }x\}.
-        \label{eq:mpug_monomial_fixed_space_count}
-    \end{align}
+    \end{align*}
     The dimension of a common fixed subspace is also unchanged by a
     simultaneous relabelling of the basis.
 \end{lemma}
@@ -261,10 +257,10 @@
     as $v_{(x,0)}=0$. On a fiber where (\ref{eq:mpug_trivial_holonomy})
     fails at some $(j,k,\gamma_0)$, the two paths from $(x,\gamma_0)$ to
     $(x,\gamma_0+e_j+e_k)$ give
-    \begin{align}
+    \begin{align*}
         v_{(x,\gamma_0+e_j+e_k)} & =\varphi_j(x,\gamma_0)\varphi_k(x,\gamma_0+e_j)\,v_{(x,\gamma_0)}, \\
         v_{(x,\gamma_0+e_j+e_k)} & =\varphi_k(x,\gamma_0)\varphi_j(x,\gamma_0+e_k)\,v_{(x,\gamma_0)}.
-    \end{align}
+    \end{align*}
     The two phase products differ, so $v_{(x,\gamma_0)}=0$ and again $v$
     vanishes on the fiber.
 

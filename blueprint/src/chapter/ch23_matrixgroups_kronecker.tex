@@ -18,10 +18,9 @@
     Let $M$ and $N$ be nonempty sets, and let
     $A\in\operatorname{Mat}_M(\C)$ and $B\in\operatorname{Mat}_N(\C)$. If
     $A\otimes B=\mathbf 1$, then there is a nonzero $c\in\C$ such that
-    \begin{align}
+    \begin{align*}
         A & =c\mathbf 1, & B & =c^{-1}\mathbf 1.
-        \label{eq:mpug_kronecker_identity_factors}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -46,14 +45,14 @@
 
 \begin{proof}\leanok
     The adjoint and multiplication identities for Kronecker products give
-    \begin{align}
+    \begin{align*}
         (M\otimes P)^\dagger(M\otimes P)
          & =(M^\dagger M)\otimes(P^\dagger P)
         =I_B\otimes I_E=I_{B\times E},        \\
         (M\otimes P)(M\otimes P)^\dagger
          & =(MM^\dagger)\otimes(PP^\dagger)
         =I_A\otimes I_C=I_{A\times C}.
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Unitarity from an adjoint Kronecker product]
@@ -65,10 +64,10 @@
     $K\colon\C^N\to\C^M$ be a complex matrix. If
     $K^\dagger\otimes K\colon\C^{M\times N}\to\C^{N\times M}$
     is unitary, then $K$ is unitary between its coordinate spaces:
-    \begin{align}
+    \begin{align*}
         K^\dagger K & =I_N, \\
         KK^\dagger  & =I_M.
-    \end{align}
+    \end{align*}
     This is the matrix implication
     used in \cite[lines~5444--5487]{FrancoRubio2025MPUGauging}.
 \end{lemma}
@@ -76,17 +75,17 @@
 \begin{proof}\leanok
     \uses{thm:mpug_kronecker_identity_factors}
     The isometry identity for $K^\dagger\otimes K$ gives
-    \begin{align}
+    \begin{align*}
         (KK^\dagger)\otimes(K^\dagger K) & =I_{M\times N}.
-    \end{align}
+    \end{align*}
     By Lemma~\ref{thm:mpug_kronecker_identity_factors}, there is a
     nonzero $c\in\C$ with $KK^\dagger=cI_M$ and
     $K^\dagger K=c^{-1}I_N$. Consequently,
-    \begin{align}
+    \begin{align*}
         (KK^\dagger)^2
          & =K(K^\dagger K)K^\dagger
         =c^{-1}KK^\dagger=I_M.
-    \end{align}
+    \end{align*}
     For any $i\in M$, the $(i,i)$ entry gives $c^2=1$, while positivity
     of the Gram matrix gives $c=(KK^\dagger)_{ii}\geq0$.
     Thus $c=1$, and the two scalar Gram identities become
@@ -116,9 +115,9 @@
 \begin{proof}\leanok
     \uses{thm:mpug_kronecker_identity_factors}
     Unitarity gives
-    \begin{align}
+    \begin{align*}
         (K_1^\dagger K_1)\otimes(K_2^\dagger K_2)=\mathbf 1.
-    \end{align}
+    \end{align*}
     Lemma~\ref{thm:mpug_kronecker_identity_factors} gives a nonzero
     $c\in\C$ such that
     $K_1^\dagger K_1=c\mathbf 1$ and
@@ -135,23 +134,23 @@
     \leanok
     Let $A,B,\widetilde B,C$ be finite index sets, possibly empty, and let
     $\mathbb S$ be a semiring. Suppose that
-    \begin{align}
+    \begin{align*}
         X            & \in\operatorname{Mat}_{A\times B}(\mathbb S),           \\
         Y            & \in\operatorname{Mat}_{B\times C}(\mathbb S),           \\
         \widetilde X & \in\operatorname{Mat}_{A\times\widetilde B}(\mathbb S), \\
         \widetilde Y & \in\operatorname{Mat}_{\widetilde B\times C}(\mathbb S)
-    \end{align}
+    \end{align*}
     satisfy $XY=\widetilde X\widetilde Y$. If
     $L\in\operatorname{Mat}_{\widetilde B\times A}(\mathbb S)$ and
     $R\in\operatorname{Mat}_{C\times B}(\mathbb S)$ satisfy
     $L\widetilde X=I_{\widetilde B}$ and $YR=I_B$, then the rectangular
     comparison matrix $K=LX\in\operatorname{Mat}_{\widetilde B\times B}(\mathbb S)$
     obeys
-    \begin{align}
+    \begin{align*}
         K            & =\widetilde YR, \\
         X            & =\widetilde XK, \\
         \widetilde Y & =KY.
-    \end{align}
+    \end{align*}
     These are the
     one-sided-inverse identities in the proof of
     \cite[lines~1052--1066]{FrancoRubio2025MPUGauging}.
@@ -254,9 +253,9 @@
     \uses{lem:matrix_trace_swap_kronecker}
     Let $x\in\mathbb C^{n\times n}$ be unitary, let $\sigma\in\mathbb C$, and let
     $M=\sigma\,x\otimes x^\dagger$. Then
-    \begin{align}
+    \begin{align*}
         \tr\!\left[\mathbb SM\right] & =\sigma n.
-    \end{align}
+    \end{align*}
     This is the evaluation in \cite[lines~1608--1610]{Cirac2017MPU}, where
     $n=d^2$.
 \end{lemma}
@@ -278,9 +277,9 @@
     $\mathbb S(e_k\otimes e_\ell)=e_\ell\otimes e_k$. With columns indexed by
     source coordinates $(k,\ell)$ and rows indexed by target coordinates
     $(i,j)$, its entries are
-    \begin{align}
+    \begin{align*}
         \mathbb S_{(i,j),(k,\ell)} & =\delta_{i,\ell}\delta_{j,k}.
-    \end{align}
+    \end{align*}
     Then $\mathbb S$ is unitary between the two product-coordinate orders,
     $\mathbb S^\dagger\mathbb S=\mathbb S\mathbb S^\dagger=\Id$.
     This is the exchange matrix of \cite[lines~2009--2034]{Cirac2017MPU}.

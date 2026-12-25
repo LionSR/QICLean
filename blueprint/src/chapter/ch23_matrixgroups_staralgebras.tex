@@ -52,12 +52,11 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     \uses{def:qca_commuting_factor_multiplication}
     The image of $\mu_{\mathcal A,\mathcal B}$ is the algebraic join
     $\mathcal A\vee\mathcal B$.  Its underlying complex vector space is
-    \begin{align}
+    \begin{align*}
         \mathcal A\mathcal B
          & =\operatorname{span}_{\mathbb C}
         \{ab\mid a\in\mathcal A,\ b\in\mathcal B\}.
-        \label{eq:qca_commuting_factor_product_span}
-    \end{align}
+    \end{align*}
     Thus every element of the join is a finite complex-linear sum of
     products $ab$.
 \end{lemma}
@@ -66,10 +65,10 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     \uses{def:qca_commuting_factor_multiplication}
     The involution reverses products.  Since $a^*\in\mathcal A$ and
     $b^*\in\mathcal B$ commute,
-    \begin{align}
+    \begin{align*}
         \mu_{\mathcal A,\mathcal B}\bigl((a\otimes b)^*\bigr)
          & =a^*b^*=b^*a^*=(ab)^*.
-    \end{align}
+    \end{align*}
     The image contains both factors because $a=a\mathbf 1$ and
     $b=\mathbf 1b$.  Conversely, every pure tensor maps to an element of
     the join, and linearity gives the reverse inclusion.  The description
@@ -113,10 +112,10 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     \uses{def:qca_commuting_factor_multiplication,
         thm:qca_commuting_factor_product}
     The source of the multiplication homomorphism is
-    \begin{align}
+    \begin{align*}
         M_p(\mathbb C)\otimes_{\mathbb C}M_q(\mathbb C)
          & \cong M_{pq}(\mathbb C).
-    \end{align}
+    \end{align*}
     This is a simple ring.  The kernel of a unital homomorphism from a
     simple ring to a nonzero ring is not the whole ring, and is therefore
     zero.  Hence multiplication is injective.  Its image is the join by
@@ -136,9 +135,9 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     prescribed presentations $e_R$ and $e_S$, multiplication identifies
     $\mathcal R\otimes\mathcal S$ with $\mathcal R\vee\mathcal S$, and the
     induced matrix coordinates $e_{R\vee S}$ of the join satisfy
-    \begin{align}
+    \begin{align*}
         e_{R\vee S}(ab) & =e_R(a)\otimes e_S(b).
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
@@ -174,11 +173,10 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     projections $p_\mu\in\mathcal A$ and $q_\nu\in\mathcal B$ are the
     preimages under $e_{\mathcal A}$ and $e_{\mathcal B}$ of the coordinate
     identities supported at $\mu$ and $\nu$, respectively. Their products
-    \begin{align}
+    \begin{align*}
         e_{\mu\nu}
          & =p_\mu q_\nu\in\mathcal A\vee\mathcal B
-        \label{eq:ch23_joint_block_proj}
-    \end{align}
+    \end{align*}
     are the joint block projections.
 \end{definition}
 
@@ -473,12 +471,11 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     (\ref{eq:ch23_direct_sum_presentations}) of positive block sizes
     $n(\mu)>0$ and $m(\nu)>0$. The ambient representation multiplicity of
     pair $(\mu,\nu)\in\alpha\times\beta$ is
-    \begin{align}
+    \begin{align*}
         r_{\mu\nu}
          & =\dim_{\C}\operatorname{ran}\bigl(
         \Phi_{\mu\nu}(E_{(0,0),(0,0)})\bigr)\in\N.
-        \label{eq:ch23_block_pair_multiplicity}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{theorem}[Ambient space decomposition and the multiplicity equation]
@@ -656,10 +653,10 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     $f:M_I(\C)\to M_J(\C)$ be a complex star-algebra
     isomorphism. Then $|I|=|J|$ and there is a unitary map
     $U:\C^I\to\C^J$ with
-    \begin{align}
+    \begin{align*}
         U^\dagger U=\Id_I,\qquad UU^\dagger=\Id_J,\qquad
         f(A)=UAU^\dagger\quad(A\in M_I(\C)).
-    \end{align}
+    \end{align*}
     This applies between distinct coordinate sets, as required for the
     unitaries in \cite[equations~\texttt{bruleU} and~\texttt{bruleV},
         lines~980--1001]{SchumacherWerner2004QCA}.

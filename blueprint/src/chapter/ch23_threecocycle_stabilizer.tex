@@ -38,14 +38,13 @@ holds equally with unit-circle coefficients.
         \label{eq:mpug_stabilizer_transition_product}
     \end{align}
     Consequently, the source factors are
-    \begin{align}
+    \begin{align*}
         h_2
          & =t_k(g_2,x)=k_{g_2x}^{-1}g_2k_x,
-        \label{eq:mpug_stabilizer_h2}                  \\
+                  \\
         h_1
          & =t_k(g_1,g_2x)=k_{g_1g_2x}^{-1}g_1k_{g_2x}.
-        \label{eq:mpug_stabilizer_h1}
-    \end{align}
+    \end{align*}
     As recorded in \cite{gap:fbc25_stabilizer_transition_index_typo}, the last
     representative in $h_1$ corrects the printed $k_{g_1x}$.
     % Local correction: docs/paper-gaps/fbc25_stabilizer_transition_index_typo.tex.
@@ -80,11 +79,10 @@ holds equally with unit-circle coefficients.
     $\psi\colon H\times H\to\C^\times$ be a scalar $2$-cocycle. Define the
     permutation $2$-cochain $L[\psi]$ (the $\omega=1$ scalar specialization of
     \cite[Eq.~(20)]{GarreRubio2023MPOSym}) in label coordinates by
-    \begin{align}
+    \begin{align*}
         L[\psi]^x_{g,h}
          & =\psi\bigl(t_k(g,hx),t_k(h,x)\bigr).
-        \label{eq:mpug_induced_stabilizer_l_symbol}
-    \end{align}
+    \end{align*}
     Then $L[\psi]\in Z^2(G,A)$, and its basepoint restriction recovers $\psi$:
     \begin{align}
         L[\psi]^{x_0}_{a,b} & =\psi(a,b)
@@ -168,10 +166,10 @@ holds equally with unit-circle coefficients.
     (\ref{eq:mpug_stabilizer_transition_product}), $t_k(hk,x)=ba$ and
     $t_k(gh,kx)=cb$. The equation $d^2F_{\omega,1}=\operatorname{const}(\omega)$
     then follows from the $3$-cocycle equation at the four quadruples
-    \begin{align}
+    \begin{align*}
          & (g,h,k,p),\quad (g,h,kp,a^{-1}),\quad (g,hkp,a^{-1},b^{-1}),\quad
         (ghkp,a^{-1},b^{-1},c^{-1}),
-    \end{align}
+    \end{align*}
     together with $\omega(a^{-1},b^{-1},c^{-1})=1$. At $x_0$ and $a,b\in H$
     every argument of $\omega$ in (\ref{eq:mpug_stabilizer_reconstruction})
     lies in $H$, giving $L^{x_0}_{a,b}=\psi(a,b)$. If $\omega|_H=d\beta_0$,
@@ -281,10 +279,10 @@ holds equally with unit-circle coefficients.
     With $a=k_{g_1g_2x}$, $b=k_{g_2x}$, $c_0=k_x$, $u=g_1$, and $v=g_2$,
     the cocycle equation gives $\Psi(z,e)=\Psi(e,z)=\Psi(e,e)$ and
     $\Psi(b^{-1},b)=\Psi(b,b^{-1})$. Applying it successively to the triples
-    \begin{align}
+    \begin{align*}
          & (a^{-1}ub,b^{-1},vc_0),\quad (a^{-1}ub,b^{-1},b),\quad
         (a^{-1},u,vc_0),\quad (a^{-1},u,b),\quad (u,v,c_0)
-    \end{align}
+    \end{align*}
     and solving for the factors of $\Psi(a^{-1}ub,b^{-1}vc_0)$ yields
     (\ref{eq:mpug_extension_identity}) with (\ref{eq:mpug_extension_gamma}),
     which is $L[\psi]=\operatorname{const}(\Psi)-d^1c$. Adding
