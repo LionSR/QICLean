@@ -288,6 +288,94 @@ Eisert~\cite{Kliesch2014Locality}.
     $B$ commutes with $\rho$, it has this value for every $\tau$.
 \end{definition}
 
+\begin{theorem}[Bound of the generalized covariance]
+    \label{thm:generalized_covariance_bound}
+    \lean{ManyBody.norm_trace_posDefPow_mul_le,
+        ManyBody.norm_generalizedCovariance_le}
+    \leanok
+    \uses{def:generalized_covariance}
+    For a positive definite density matrix $\rho$ and $\tau\in[0,1]$,
+    \begin{align}
+        \bigl|\operatorname{cov}_\rho^\tau(A,B)\bigr|\le\|A\|\,\|B\|.
+        \notag
+    \end{align}
+    The argument of the source~\cite{Kliesch2014Locality} for this bound does
+    not apply to all $A$ \cite{gap:kgkre14_generalized_covariance}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    The form $\langle X,Y\rangle=\tr(\rho^\tau X^\dagger\rho^{1-\tau}Y)$ is the
+    Hilbert--Schmidt product of $\rho^{(1-\tau)/2}X\rho^{\tau/2}$ and
+    $\rho^{(1-\tau)/2}Y\rho^{\tau/2}$, and
+    $\langle\mathbf 1,\mathbf 1\rangle=1$. With
+    $c=\langle\mathbf 1,A^\dagger\rangle$ one has
+    $\operatorname{cov}_\rho^\tau(A,B)=\langle A^\dagger-c\mathbf 1,B\rangle$ and
+    $\langle A^\dagger-c\mathbf 1,A^\dagger-c\mathbf 1\rangle
+    =\langle A^\dagger,A^\dagger\rangle-|c|^2$. By H\"older's inequality for
+    traces, $\langle X,X\rangle\le\|X\|^2$. The Cauchy--Schwarz inequality
+    gives the bound.
+\end{proof}
+
+\begin{lemma}[Product states and pure states]
+    \label{lem:generalized_covariance_product}
+    \lean{ManyBody.generalizedCovariance_kronecker,
+        Matrix.trace_vecMulVec_mul_mul_vecMulVec_mul}
+    \leanok
+    \uses{def:generalized_covariance}
+    In a product state $\rho\otimes\sigma$ of positive definite density
+    matrices, $\operatorname{cov}^\tau(A\otimes\mathbf 1,\mathbf 1\otimes B)=0$
+    for every $\tau$. For a matrix $P$ of rank at most one,
+    $\tr(PAPB)=\tr(PA)\tr(PB)$. All positive powers of the projection $P$ on a
+    pure state are equal to $P$, so this is the vanishing of the covariance of
+    a pure state for $0<\tau<1$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The powers of $\rho\otimes\sigma$ are $\rho^\tau\otimes\sigma^\tau$, so the
+    first trace is $\tr(\rho A)\tr(\sigma B)$. For $P=uv^\top$ both sides are
+    $(v^\top Au)(v^\top Bu)$.
+\end{proof}
+
+\begin{theorem}[Convexity in the exponent]
+    \label{thm:generalized_variance_convex}
+    \lean{ManyBody.posDefPow_diagonal,
+        ManyBody.generalizedCovariance_diagonal,
+        ManyBody.convexOn_re_generalizedCovariance_self}
+    \leanok
+    \uses{def:generalized_covariance}
+    For Hermitian $A$ the function
+    $\tau\mapsto\operatorname{cov}_\rho^\tau(A,A)$ is convex on $\R$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    In an eigenbasis of $\rho$ with eigenvalues $p_i$ the function is
+    $\sum_{i,j}p_i^\tau p_j^{1-\tau}|A_{ij}|^2-\tr(\rho A)^2$. Each
+    $p_i^\tau p_j^{1-\tau}$ is the exponential of an affine function of $\tau$.
+\end{proof}
+
+\begin{theorem}[The absolute value is not convex in the exponent]
+    \label{thm:generalized_covariance_not_convex}
+    \lean{ManyBody.exists_not_convexOn_norm_generalizedCovariance}
+    \leanok
+    \uses{def:generalized_covariance}
+    There are a positive definite density matrix $\rho$ of a two-level system
+    and Hermitian $A$ and $B$ such that
+    $\tau\mapsto|\operatorname{cov}_\rho^\tau(A,B)|$ is not convex on $[0,1]$.
+    The source~\cite{Kliesch2014Locality} leaves this question open.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:generalized_variance_convex}
+    Let $\rho=\operatorname{diag}(4/5,1/5)$, $A=5\sigma_z+\sigma_x$ and
+    $B=5\sigma_z-\sigma_x$. The covariance is
+    $16-(4/5)^\tau(1/5)^{1-\tau}-(1/5)^\tau(4/5)^{1-\tau}$. It is $15$ at the end
+    points and $76/5$ at $\tau=1/2$.
+\end{proof}
+
 \begin{lemma}[Covariance through exponentials]
     \label{lem:generalized_covariance_gibbs}
     \lean{ManyBody.gibbsState_add_smul_one,
@@ -847,6 +935,27 @@ and the second is the cost of switching off the terms of $C\cup\partial C$.
     Apply Corollary~\ref{cor:locality_of_temperature_weight} with the weight
     $e^{4|\beta|J}-1$ and the constant $1$ of
     Lemma~\ref{lem:two_cluster_weights}; then $r=e^{-1/\xi}$.
+\end{proof}
+
+\begin{corollary}[Stability against distant perturbations]
+    \label{cor:thermal_stability}
+    \lean{ManyBody.Interaction.traceNorm_regionMatrix_gibbsState_sub_le_of_eqOn_of_hasClusterWeight,
+        ManyBody.Interaction.traceNorm_regionMatrix_gibbsState_sub_le_of_eqOn}
+    \leanok
+    \uses{def:cluster_weight, def:terms_distance_growth}
+    Let $H$ and $H'$ be sums of terms with the same supports and of norm at most
+    $J$, and let the terms with support in $R$ agree. Under the conditions of
+    Corollary~\ref{cor:locality_of_temperature_weight} or of
+    Corollary~\ref{cor:locality_of_temperature}, the norm
+    $\|\rho[H]_S-\rho[H']_S\|_1$ is at most twice the bound of that corollary.
+    It decays exponentially with the distance of $S$ from the boundary of $R$.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{cor:locality_of_temperature_weight, cor:locality_of_temperature}
+    The truncated Hamiltonians $H_R$ and $H'_R$ are equal. Apply the corollary to
+    $H$ and to $H'$ and use the triangle inequality.
 \end{proof}
 
 \begin{corollary}[Locality of temperature for commuting terms]
