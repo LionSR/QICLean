@@ -29,9 +29,8 @@
 
 \begin{proof}
     \leanok
-    Direct multiplication of the three Pauli matrices proves the identities;
-    substituting $\sigma_a^\dagger=\sigma_a$ and $\sigma_a^2=\Id$ into the
-    Lindblad dissipator gives the final formula.
+    Multiply the matrices, and insert $\sigma_a^\dagger=\sigma_a$ and
+    $\sigma_a^2=\Id$ into the Lindblad dissipator.
 \end{proof}
 
 \begin{definition}[Two-Pauli dissipative generator]
@@ -76,9 +75,8 @@
 \begin{proof}
     \leanok
     \uses{thm:pauli_conjugation_identities}
-    Apply Theorem~\ref{thm:pauli_conjugation_identities} separately to the two
-    dissipators in (\ref{eq:semigroup_two_pauli_generator}) and collect the two
-    scalar coefficients.
+    Apply Theorem~\ref{thm:pauli_conjugation_identities} to the two terms of
+    (\ref{eq:semigroup_two_pauli_generator}).
 \end{proof}
 
 \begin{theorem}[Trace symmetry of two-Pauli dissipation]
@@ -201,8 +199,7 @@
     \end{align}
     then $\lVert\rho_t-\omega\rVert_1\le N^{-p}$.
     The complete modified logarithmic Sobolev estimate motivating the first
-    hypothesis is \cite[Theorems~1.1 and~3.3]{GaoRouze2022Complete}; that
-    estimate, its tensorization, and quantum Pinsker remain hypotheses here.
+    hypothesis is \cite[Theorems~1.1 and~3.3]{GaoRouze2022Complete}.
 \end{theorem}
 
 \begin{proof}
@@ -241,8 +238,7 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Induction gives $L^j(X)=\mu^jX$ for every $j$. Substituting these identities
-    into the exponential series gives $e^{tL}(X)=e^{t\mu}X$.
+    $L^j(X)=\mu^jX$ for every $j$.
 \end{proof}
 
 \begin{theorem}[Fixed spaces at sufficiently small times]

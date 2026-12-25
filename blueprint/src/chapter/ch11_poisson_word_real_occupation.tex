@@ -1,11 +1,9 @@
 \section{Integrable real prefix occupation}
 \label{sec:poisson_word_real_occupation}
 
-The nonnegative occupation identities above also give real expectation
-identities for bounded defect kernels.  Here integrability is proved
-before converting either side to a real integral.  Let $I$ be a finite
-alphabet, $T\geq0$, and let $\mu_{I,T}$ be the atomic word law.
-All assertions include $T=0$ and an empty alphabet.
+For bounded kernels both sides of the occupation identities are finite real
+integrals.  Let $I$ be a finite
+alphabet, $T\geq0$, and let $\mu_{I,T}$ be the word law.
 
 \begin{lemma}[Integrable word length]
 \label{lem:poisson_word_real_length}
@@ -20,10 +18,8 @@ The length function belongs to $L^1(\mu_{I,T})$ and
 \begin{proof}
 \leanok
 \uses{cor:poisson_word_insertion_prefix}
-The previously established nonnegative first moment is $|I|T<\infty$.
-The length is measurable because the word space is discrete.  The
-finite nonnegative integral gives integrability, and conversion to a
-real integral gives the displayed value.
+This is the expected length in
+Corollary~\ref{cor:poisson_word_insertion_prefix}, which is finite.
 \end{proof}
 
 \begin{lemma}[Bounded kernels and measurable expectations]
@@ -40,14 +36,12 @@ $s\mapsto\int f\,d\mu_{I,\max(s,0)}$ is measurable on $\mathbb R$.
 \leanok
 \uses{lem:poisson_word_normalization, lem:poisson_word_insertion_weight,
 thm:poisson_word_insertion}
-Dominate $f$ by the integrable constant $C$ under the probability
-measure.  For measurability, expand its nonnegative expectation into
+$f$ is dominated by the integrable constant $C$, and its expectation is
 \begin{align*}
  \sum_{u\in\mathcal W_I}
  e^{-|I|s_+}\,\frac{s_+^{|u|}}{|u|!}\,f(u),\qquad s_+=\max(s,0).
 \end{align*}
-Each atomic time weight is continuous, so this countable nonnegative
-sum is measurable.  Its finite value converts to the real expectation.
+a countable sum of nonnegative continuous functions of $s$.
 \end{proof}
 
 \begin{lemma}[Integrable time averages]
@@ -112,15 +106,14 @@ For $F:\mathcal W_S\times I\to[0,C]$ with $C<\infty$,
  F(u,i)\,d\mu_{S,s}(u)\,ds.
 \end{aligned}
 \end{equation}
-The marked sum, inner kernels, and time integrand are integrable.
+All integrands are integrable.
 \end{theorem}
 \begin{proof}
 \leanok
 \uses{thm:poisson_word_partition_prefix}
-The composed kernel $F(R_p(u),i)$ obeys the same uniform bound, so its
-marked sum is integrable by length domination.  Convert the existing
-nonnegative retained-prefix identity using the integrability just proved.
-That identity already derives the retained law from subset thinning.
+The kernel $F(R_p(u),i)$ also lies in $[0,C]$, so its marked sum is integrable.
+Apply Theorem~\ref{thm:poisson_word_partition_prefix}, whose two sides are
+finite.
 \end{proof}
 
 \begin{corollary}[Real occupation at omitted labels]
@@ -162,23 +155,17 @@ of $I$. Then
  \|E_iR(u)-R(u)\|\,d\mu_{S,s}(u)\,ds.
  \label{eq:poisson_word_expected_omission_norm}
 \end{align}
-All integrals are finite. The assertion includes an empty alphabet and
-$T=0$.
+All integrals are finite.
 \end{theorem}
 \begin{proof}\leanok
 \uses{thm:poisson_word_omission_norm, cor:poisson_word_real_omitted_prefix,
 lem:poisson_word_bounded_real_kernel}
-Contractivity bounds both the discrepancy and each one-map defect by
-$2\|x\|$. The discrepancy is therefore integrable under the probability
-law. The omitted-position sum is dominated by $2\|x\||w|$, and hence is
-integrable by the finite first moment of word length. Integrate the
-pointwise norm bound and apply the omitted-prefix occupation formula to
-$F(u,i)=\|E_iR(u)-R(u)\|$.
+By contractivity $\|A(w)x-R(w_S)\|\leq2\|x\|$ and
+$F(u,i)=\|E_iR(u)-R(u)\|\leq2\|x\|$. Integrate the bound
+(\ref{eq:poisson_word_omission_norm}) and apply
+(\ref{eq:poisson_word_real_omitted_prefix}) to $F$.
 \end{proof}
 
-The probability step in \cite{OpenAI2026AreaLaw},
-\texttt{09-amplification.tex}, lines 203--209, thus has a real-integral
-form for bounded defect kernels.  The chronological comparison and its expected norm bound are proved above.
-Clock-process construction, propagation, and the final spatial-omission estimate
-are treated separately.
+This is the probability step in \cite{OpenAI2026AreaLaw},
+\texttt{09-amplification.tex}, lines 203--209.
 % Source revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.

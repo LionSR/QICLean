@@ -15,26 +15,14 @@ Definition~\ref{def:contraction_word}, concatenation satisfies
  D_{uv}&=D_vD_u.
  \label{eq:contraction_word_append}
 \end{align}
-The identity depends only on the ordered matrix product, without a
-commutation, order, ground-state, or gap hypothesis on the matrices $k_i$.
-It holds for tuples of fixed lengths and for arbitrary finite words,
-including either empty word.
 \end{theorem}
 \begin{proof}
 \leanok
 \uses{def:contraction_word}
-Induct on the length of $v$, appending its last letter $i$.
-The empty word gives $D_{u\varnothing}=D_u=ID_u$.
-For the induction step,
-$D_{u(vi)}=G_iD_{uv}=G_i(D_vD_u)=(G_iD_v)D_u=D_{vi}D_u$.
-Thus the factors of the later word multiply on the left, as in
+The factors of the later word act on the left; compare
 \cite{OpenAI2026AreaLaw}, \texttt{09-amplification.tex}, lines 49--54. For $u=(u_1,u_2,u_3)$ and $v=(v_1,v_2)$,
 \begin{tnmath}
     \[ D_{uv} = \tn{ G_{v_2} & G_{v_1} & G_{u_3} & G_{u_2} & G_{u_1} \\ D_v : brace, below \on (1,1)..(2,1) \\ D_u : brace, below \on (3,1)..(5,1) }\,. \]
 \end{tnmath}
 \end{proof}
 
-Together with~(\ref{eq:poisson_word_append_law}), this identifies the
-matrix-product orientation for distributional time composition.
-It supplies no event times, process with independent increments,
-path coupling, or locality assertion.

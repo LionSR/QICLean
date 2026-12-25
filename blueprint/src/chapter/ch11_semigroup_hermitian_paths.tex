@@ -27,9 +27,8 @@
     is a continuous homomorphism from $(\R,+)$ to the unitary group.
 \end{theorem}
 \begin{proof}\leanok
-    Continuity follows from continuity of the matrix exponential.
-    The exponentials of $isH$ and $itH$ multiply to $e^{i(s+t)H}$
-    because the two exponents commute. For Hermitian $H$,
+    The exponents $isH$ and $itH$ commute, so their exponentials multiply to
+    $e^{i(s+t)H}$. For Hermitian $H$,
     $(itH)^\dagger=-itH$, so $U_H(t)^\dagger=e^{-itH}$ and
     $U_H(t)U_H(t)^\dagger=e^0=\Id$.
 \end{proof}
@@ -59,15 +58,11 @@
     Let $K$ be a complex square matrix with $K\notin\C\Id$.
     There exists $\varepsilon>0$ such that
     $e^{itK}\notin\C\Id$ whenever $0<|t|<\varepsilon$.
-    Hermiticity of $K$ is not required.
 \end{theorem}
 \begin{proof}\leanok
-    Since the common commutant of the matrix units consists of scalar
-    matrices, there is a matrix unit $B$ with $BK-KB\ne0$.
-    Define $f(t)=Be^{itK}-e^{itK}B$. Then $f(0)=0$ and
-    $f'(0)=i(BK-KB)\ne0$. Hence $f(t)/t\to f'(0)$ as $t\to0$ through
-    nonzero values, and $f(t)\ne0$ throughout a sufficiently small
-    punctured neighborhood. A scalar $e^{itK}$ would instead give $f(t)=0$.
+    Some matrix unit $B$ has $BK-KB\ne0$. The function
+    $f(t)=Be^{itK}-e^{itK}B$ has $f(0)=0$ and $f'(0)=i(BK-KB)\ne0$, so
+    $f(t)\ne0$ for small $t\neq0$, whereas a scalar $e^{itK}$ would give $f(t)=0$.
 \end{proof}
 
 \begin{theorem}[Exponentials of tensor-factor actions]
@@ -93,17 +88,13 @@
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    The continuous homomorphisms $X\mapsto X\otimes\Id$ and
-    $Y\mapsto\Id\otimes Y$ preserve the exponential series.
-    The two tensor-factor actions commute, so the exponential addition
-    formula gives the first identity:
+    The homomorphisms $X\mapsto X\otimes\Id$ and $Y\mapsto\Id\otimes Y$ preserve the
+    exponential series, and $X\otimes\Id$ and $\Id\otimes Y$ commute:
     \begin{tnmath}
         \[ e^{X\otimes\Id+\Id\otimes Y} = \tn{ e^X & | \\ | & e^Y } = \tn{ | & e^Y \\ e^X & | } = \tn{ e^X & e^Y }\,. \]
     \end{tnmath}
-    Transposition and adjunction
-    preserve the exponential, and their composition is entrywise
-    conjugation. Finally, $\overline{itH}=-it\overline H$; applying
-    the tensor-sum identity gives (\ref{eq:semigroup_doubled_exponential}).
+    Entrywise conjugation also preserves the series, and
+    $\overline{itH}=-it\overline H$ gives (\ref{eq:semigroup_doubled_exponential}).
 \end{proof}
 
 \section{Hermitian derivatives of inner actions}
@@ -179,8 +170,7 @@
         \left.\frac{d}{dt}\alpha_t(M)\right|_{t=0}
          & =i(HM-MH).
         \label{eq:inner_action_derivative}
-    \end{align}
-    No regularity of the matrices $V_t$ is required.
+        \end{align}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:matrix_unit_conjugator_intertwines}

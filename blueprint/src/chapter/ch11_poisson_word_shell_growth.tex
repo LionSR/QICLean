@@ -69,8 +69,6 @@ propagation argument in \cite{OpenAI2026AreaLaw},
     At finite distance from $S$, the right side of
     (\ref{eq:poisson_shell_expectation}) is
     $M e^{vt-a(D_S(y)_{\mathbb R})^\alpha}$.
-    The amplitude $C$ belongs to the shell kernel, while $M$ bounds
-    the initial observable.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -86,27 +84,14 @@ propagation argument in \cite{OpenAI2026AreaLaw},
          & \leq v.
         \label{eq:poisson_shell_row}
     \end{align}
-    Every term of the series defining $v$ is nonnegative, and
-    $C,B,V\geq0$, so $v\geq0$.
-    Lemma~\ref{lem:stretched_ball_nonneg} gives
-    $A_{C,c,\alpha}(y,z)\geq0$, and
-    Lemma~\ref{lem:stretched_ball_zero} gives
-    $A_{C,c,\alpha}(y,z)=0$ whenever $\delta(y,z)=\infty$.
-    Together with~(\ref{eq:poisson_shell_increment}) and
-    (\ref{eq:poisson_shell_row}), these facts satisfy the hypotheses
-    of Theorem~\ref{thm:poisson_word_spatial_expectation}, with initial
-    amplitude $M$.  That theorem gives integrability and
-    (\ref{eq:poisson_shell_expectation}) at every site.
-    The same hypotheses give vanishing at every word when
-    $D_S(y)=\infty$ by Theorem~\ref{thm:poisson_word_spatial_zero}.
+    Clearly $v\geq0$. By Lemmas~\ref{lem:stretched_ball_nonneg}
+    and~\ref{lem:stretched_ball_zero}, $A_{C,c,\alpha}\geq0$, and it vanishes where
+    $\delta(y,z)=\infty$. With~(\ref{eq:poisson_shell_increment}) and
+    (\ref{eq:poisson_shell_row}) these are the hypotheses
+    of Theorem~\ref{thm:poisson_word_spatial_expectation}, with $M$ for $C$, and of
+    Theorem~\ref{thm:poisson_word_spatial_zero}, which gives the vanishing when
+    $D_S(y)=\infty$.
 \end{proof}
 
-The rates in~(\ref{eq:poisson_shell_rates}) depend only on
-$C,c,\alpha,B,V$.  In particular, the convergent fourth moment
-uses the full sum beginning at $n=0$, and there is no factor of
-$|I|$ or $|Y|$.  Fixed kernel parameters and quadratic counting
-constants therefore give rates uniform over finite domains.
-Repeated anchor positions are counted with their label multiplicities.
-The theorem permits an empty alphabet, an empty site set, time zero,
-and an empty initial support; when $S=\varnothing$, the observable
-vanishes at every site and every word.
+The rates~(\ref{eq:poisson_shell_rates}) depend only on $C,c,\alpha,B,V$ and
+are therefore uniform over finite domains.

@@ -10,8 +10,7 @@ For $f:\mathcal W_I\times Y\to\mathbb R$, put
 $S_m(y)=\sum_{w\in\mathcal W_{I,m}}f(w,y)$.
 For $t\geq0$, let $\mu_{I,t}$ be the probability measure of
 Definition~\ref{def:poisson_word_measure}.
-The following finite-word estimates support the weighted oscillation
-argument in \cite{OpenAI2026AreaLaw}, \texttt{09-amplification.tex},
+These estimates are used in \cite{OpenAI2026AreaLaw}, \texttt{09-amplification.tex},
 lines 159--188.
 % Source revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 % Checked module: QICLean/Probability/PoissonWord/WeightedGrowth.lean,
@@ -34,11 +33,8 @@ For every $g:\mathcal W_I\to\mathbb R$ and $m\geq0$,
 \begin{proof}
 \leanok
 \uses{def:poisson_word_append, def:poisson_word_insert}
-Every word of length $m+1$ has a unique prefix of length $m$ and a
-unique last letter.  Thus $(u,i)\mapsto u[i]$ is a bijection from
+The map $(u,i)\mapsto u[i]$ is a bijection from
 $\mathcal W_{I,m}\times I$ to $\mathcal W_{I,m+1}$.
-Reindexing the finite sum by this bijection gives
-(\ref{eq:poisson_growth_last_letter}).
 \end{proof}
 
 \begin{lemma}[Recurrence from one-letter increments]
@@ -59,7 +55,6 @@ Then, for every $m\geq0$ and $y\in Y$,
  S_{m+1}(y)&\leq N S_m(y)+\sum_{z\in Y}A(y,z)S_m(z).
  \label{eq:poisson_growth_recurrence}
 \end{align}
-No sign assumptions on $f$ or $A$ are needed.
 \end{lemma}
 \begin{proof}
 \leanok
@@ -68,8 +63,6 @@ Rearranging~(\ref{eq:poisson_growth_increment}) gives
 $\sum_{i\in I}f(u[i],y)\leq Nf(u,y)+\sum_{z\in Y}A(y,z)f(u,z)$.
 Sum over $u\in\mathcal W_{I,m}$ and apply
 (\ref{eq:poisson_growth_last_letter}).
-Interchanging the two finite sums on the right gives
-(\ref{eq:poisson_growth_recurrence}).
 \end{proof}
 
 \begin{theorem}[Finite-length bound from a weighted profile]
@@ -94,7 +87,6 @@ Then, for every $m\geq0$ and $y\in Y$,
  S_m(y)&\leq (N+v)^m C r(y).
  \label{eq:poisson_growth_length}
 \end{align}
-Both $f$ and $r$ may take negative values.
 \end{theorem}
 \begin{proof}
 \leanok
@@ -115,7 +107,6 @@ and the nonnegativity of $N$ and $A$,
  \label{eq:poisson_growth_induction}
 \end{align}
 The last inequality uses~(\ref{eq:poisson_growth_profile}) and $q_m\geq0$.
-No division by a profile coordinate occurs.
 \end{proof}
 
 \begin{theorem}[Integrability and exponential weighted growth]
@@ -136,7 +127,6 @@ with respect to $\mu_{I,t}$, and
  &\leq e^{vt}C r(y).
  \label{eq:poisson_growth_expectation}
 \end{align}
-Neither a uniform bound on $f$ nor a sign condition on $r$ is required.
 \end{theorem}
 \begin{proof}
 \leanok
@@ -154,8 +144,6 @@ Its comparison series, with the Poisson word weights, is
  \end{aligned}
  \label{eq:poisson_growth_exponential}
 \end{align}
-This summable majorant proves integrability as well as
-(\ref{eq:poisson_growth_expectation}).
 \end{proof}
 
 \begin{theorem}[Pointwise vanishing at a zero profile coordinate]
@@ -171,7 +159,6 @@ Assume~(\ref{eq:poisson_growth_increment}) for every word and coordinate,
 and~(\ref{eq:poisson_growth_profile}) for every coordinate.
 For each $y\in Y$ with $r(y)=0$, one has $f(u,y)=0$ for every
 $u\in\mathcal W_I$.
-No sign assumption on the other coordinates of $r$ is needed.
 \end{theorem}
 \begin{proof}
 \leanok
@@ -183,8 +170,5 @@ By Theorem~\ref{thm:poisson_word_weighted_length},
  0\leq f(u,y)\leq S_m(y)\leq (N+v)^m C r(y)=0.
  \label{eq:poisson_growth_zero}
 \end{align}
-Thus vanishing holds at every word, independently of any choice of time.
 \end{proof}
 
-All statements allow an empty alphabet, and the expectation bound includes
-$t=0$.

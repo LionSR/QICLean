@@ -46,9 +46,7 @@ The marked letter separates the word into its prefix and its suffix:
     \[ \tn[lattice, gap=1]{ w_{<j} : brace, above \on (1,1)..(3,1) \\ w_{\geq j+1} : brace, above \on (5,1)..(8,1) \\ w_j : note, above, orange \on (4,1) \\
     : point, orange \at (4,1) \\ : point \for x=1..3 \\ : point \for x=5..8 }\,. \]
 \end{tnmath}
-No finiteness assumption on $I$ is needed.
-Repeated letters at distinct positions give distinct marked words;
-when $I$ is empty, both sets in the bijection are empty.
+Repeated letters at distinct positions give distinct marked words.
 \end{definition}
 \begin{proof}
 \leanok
@@ -56,6 +54,4 @@ The prefix of $u[a]v$ before position $|u|$ is $u$, the letter at that
 position is $a$, and the suffix after it is $v$.
 Conversely, splitting at $j$ gives
 $w=w_{<j}[w_j]w_{\geq j+1}$ and $|w_{<j}|=j$.
-Thus reconstruction recovers both the word and its marked position.
-The cases $j=0$ and $j=|w|-1$ have empty prefix and suffix, respectively.
 \end{proof}
