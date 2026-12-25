@@ -11,7 +11,7 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Topology.Instances.Matrix
 public import QICLean.Init.EmptyIndex
 public import Mathlib.Topology.Algebra.Star.Unitary
-import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.MeasureTheory.Group.Integral
 
 /-!
@@ -41,21 +41,8 @@ variable (n : Type*) [Fintype n] [DecidableEq n]
 variable {n} in
 /-- Every entry of a unitary matrix has modulus at most one. -/
 theorem norm_apply_le_one_of_mem_unitaryGroup {U : Matrix n n ℂ} (hU : U ∈ unitaryGroup n ℂ)
-    (i j : n) : ‖U i j‖ ≤ 1 := by
-  have h := congrFun (congrFun ((mem_unitaryGroup_iff').mp hU) j) j
-  simp only [one_apply_eq] at h
-  have hsum : ∑ i, ‖U i j‖ ^ 2 = 1 := by
-    have : ∑ i, ((‖U i j‖ ^ 2 : ℝ) : ℂ) = 1 := by
-      rw [← h]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [Complex.ofReal_pow, ← Complex.mul_conj', mul_comm]
-      rfl
-    exact_mod_cast this
-  have hle : ‖U i j‖ ^ 2 ≤ 1 := by
-    rw [← hsum]
-    exact Finset.single_le_sum (f := fun i => ‖U i j‖ ^ 2) (fun _ _ => by positivity)
-      (Finset.mem_univ i)
-  nlinarith [norm_nonneg (U i j)]
+    (i j : n) : ‖U i j‖ ≤ 1 :=
+  _root_.entry_norm_bound_of_unitary hU i j
 
 /-- The unitary group is compact. -/
 theorem isCompact_unitaryGroup : IsCompact (unitaryGroup n ℂ : Set (Matrix n n ℂ)) := by
