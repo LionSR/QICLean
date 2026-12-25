@@ -184,6 +184,36 @@ finite lattice.
   (first fundamental theorem of invariant theory for `U(N)`, `SU(N)`; Procesi). This is needed
   only to phrase the hierarchy in loop variables, not for the proof.
 
-**Lean status.** Not formalized. Step 4 needs a Positivstellensatz-type representation theorem
-for Archimedean quadratic modules, and step 5 needs the uniqueness of distributions invariant
-under left translation. Neither is in Mathlib. Steps 1–3 are elementary.
+**Finite lattice: an elementary proof with a rate** (proposed by the coordinating session,
+checked here). On a finite edge set the boundedness of step 1 and the Schwinger–Dyson equations
+already determine `ω`; positivity is used for nothing else. Let `ν` be the `ℓ¹` norm of the
+coefficients of a polynomial in `U_ij`, `conj U_ij`, so `|ω(p)| ≤ ν(p)` and `ν(pq) ≤ ν(p)ν(q)`.
+Put `ω'(f) = ∑_k (-1)^k/k! ω(f S^k)`. Schwinger–Dyson for `S^k f` telescopes to `ω'(X f) = 0`
+for every left-invariant `X`. The polynomials of degree at most `m` form a finite-dimensional
+space stable under translations. So `ω'(f ∘ R_{exp tX})` is constant in `t`, and since `exp` is
+onto for `U(N)`, `SU(N)`, `ω'` is translation invariant. Averaging over Haar measure edge by edge
+gives `ω'(f) = ω'(1) ∫ f`, and inverting the weight gives `ω(f) = ∫ f e^S / ∫ e^S`. At level `n`
+the series is cut at `K ≈ 2n / deg S`, and the width of the interval is at most
+`C_f e^{2ν(S)} ν(S)^K / K!`: faster than exponential, for every coupling, but not uniform in the
+volume.
+
+**Lean status.**
+* Formalized, as general algebra in QICLean:
+  * the truncated telescoping `SchwingerDyson.truncatedWeight_derivation`: for a derivation `D` of
+    a commutative algebra, `ω'_K(D f) = -(-1)^K/K! ω(S^K f DS)` whenever the Schwinger–Dyson
+    equations hold for `S^k f`, `k ≤ K`
+    (`QICLean/Algebra/Module/SchwingerDysonTelescoping.lean`);
+  * the inversion `SchwingerDyson.sum_truncatedWeight_mul_pow`, with the exact remainder of
+    total order above `K`;
+  * the rate `SchwingerDyson.norm_truncatedWeight_derivation_le`: the boundary term is at most
+    `ν(S)^K/K! · ν(f DS)` for any nonnegative submultiplicative bound `ν`
+    (`QICLean/Analysis/Norm/SchwingerDysonRate.lean`).
+* Not yet formalized, for the finite lattice:
+  * `exp` onto for `U(N)` and `SU(N)`, via the unitary diagonalization of a normal matrix;
+  * the derivation `X̂` on polynomial functions in `U_ij`, `conj U_ij`, and the identity
+    `f ∘ R_{exp tX} = exp(t X̂) f` on the finite-dimensional space of polynomials of bounded
+    degree;
+  * Haar averaging, edge by edge.
+* For infinite lattices, steps 4–5 of the first proof would need an Archimedean representation
+  theorem and the uniqueness of left-invariant distributions. Neither is in Mathlib; this part
+  stays on paper.
