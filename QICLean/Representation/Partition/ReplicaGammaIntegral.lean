@@ -524,18 +524,20 @@ theorem vand_delta :
   push_cast at e'
   linarith
 
+/-- The exponents of the staircase `δ` are distinct real numbers. -/
+theorem delta_cast_injective : Function.Injective fun i : Fin d => ((delta d i : ℕ) : ℝ) := by
+  intro i j h
+  have h' : delta d i = delta d j := by
+    have h'' : ((delta d i : ℕ) : ℝ) = delta d j := h
+    exact_mod_cast h''
+  simp only [shiftedPart, Pi.zero_apply, zero_add] at h'
+  exact Fin.ext (by have := i.isLt; have := j.isLt; omega)
+
 /-- The Weyl dimension formula is the quotient `a_δ(l)/a_δ(δ)`. -/
 theorem weylFormula_eq_alternant_div (p : Fin d → ℕ) :
     weylFormula p = alternant (delta d) (fun i => (shiftedPart p i : ℝ)) /
       alternant (delta d) (fun i => ((delta d i : ℕ) : ℝ)) := by
-  have hinj : Function.Injective (fun i => ((delta d i : ℕ) : ℝ)) := by
-    intro i j h
-    have h' : delta d i = delta d j := by
-      have h'' : ((delta d i : ℕ) : ℝ) = delta d j := h
-      exact_mod_cast h''
-    simp only [shiftedPart, Pi.zero_apply, zero_add] at h'
-    exact Fin.ext (by have := i.isLt; have := j.isLt; omega)
-  have hne := alternant_delta_ne_zero hinj
+  have hne := alternant_delta_ne_zero (delta_cast_injective (d := d))
   rw [eq_div_iff hne, alternant_delta_eq_vand, alternant_delta_eq_vand, vand_delta,
     weylFormula_eq_vand]
   have hden := (rowPairs_denom_pos (q := d)).ne'
@@ -574,15 +576,8 @@ theorem replicaWeight_eq_gammaIntegral (hd : 0 < d) {t : ℝ} (ht : 0 < t) {p : 
     div_self (Gamma_pos_of_pos (by linarith)).ne']
   have hinjL : Function.Injective (fun i => ((shiftedPart p i : ℕ) : ℝ)) :=
     fun i j h => shiftedPart_injective hp (by exact_mod_cast h)
-  have hinjD : Function.Injective (fun i => ((delta d i : ℕ) : ℝ)) := by
-    intro i j h
-    have h' : delta d i = delta d j := by
-      have h'' : ((delta d i : ℕ) : ℝ) = delta d j := h
-      exact_mod_cast h''
-    simp only [shiftedPart, Pi.zero_apply, zero_add] at h'
-    exact Fin.ext (by have := i.isLt; have := j.isLt; omega)
   have hL := alternant_delta_ne_zero hinjL
-  have hδ := alternant_delta_ne_zero hinjD
+  have hδ := alternant_delta_ne_zero (delta_cast_injective (d := d))
   have hG : ∀ i : Fin d, 0 < Gamma (1 + t * ((delta d i : ℕ) : ℝ)) := fun i =>
     Gamma_pos_of_pos (by positivity)
   have hGp : (0 : ℝ) < ∏ i : Fin d, Gamma (1 + t * ((delta d i : ℕ) : ℝ)) :=
