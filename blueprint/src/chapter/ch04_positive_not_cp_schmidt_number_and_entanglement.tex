@@ -294,7 +294,11 @@ A state is distillable from $N$ copies when $(\rho^{\otimes N})^{T_1}$ is negati
            = \frac{10f^2 - 2f + 1}{8f^2 - 4f + 5}.
     \notag
   \end{align}
-  Applying the local filter $\ketbra{0}{00} + \ketbra{1}{11}$ on each side to two copies of $\rho_f$, followed by the unnormalized $12$-element isotropic twirl, gives $\frac{2}{3}(8f^2 - 4f + 5)\,\rho_{g(f)}$. For $f \in (1/2, 1)$ and $k \in \N$ the $k$-th iterate $g^k(f)$ satisfies
+  Applying the local filter $V = \ketbra{0}{00} + \ketbra{1}{11}$ on each side to two copies of $\rho_f$,
+  \begin{tnmath}
+    \[ \tn[up={A,B}, down={A,B}]{ V : coisometry, gray, wide=2 & & V : coisometry, gray, wide=2 & \\ | & \times & & | \\ \rho_f : gate, green, wide=2 & & \rho_f : gate, green, wide=2 & \\ | & \times & & | \\ V^\dagger : isometry, gray, wide=2 & & V^\dagger : isometry, gray, wide=2 & } , \]
+  \end{tnmath}
+  followed by the unnormalized $12$-element isotropic twirl, gives $\frac{2}{3}(8f^2 - 4f + 5)\,\rho_{g(f)}$. For $f \in (1/2, 1)$ and $k \in \N$ the $k$-th iterate $g^k(f)$ satisfies
   \begin{align}
     \frac{g^k(f) - 1/2}{1 - g^k(f)} & \ge \Bigl(\frac{6}{5}\Bigr)^k\,\frac{f - 1/2}{1 - f},
     \notag
