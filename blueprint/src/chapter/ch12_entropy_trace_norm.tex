@@ -13,13 +13,8 @@ In the pictures of this chapter time runs upwards, a tensor product stands side 
 \begin{definition}[Trace norm (Schatten one-norm)]\label{def:trace_norm}
     \lean{Matrix.traceNorm}
     \leanok
-    For any finite rectangular complex matrix $A\in\C^{m\times n}$ indexed by
-    finite row and column sets of cardinalities $m$ and $n$ (in particular, a
-    square matrix $A\in\MN{D}$ when $m=n=D$), the singular values
-    $s_0(A),s_1(A),\ldots$ form a finitely supported family: only finitely many
-    are nonzero. The trace norm (Schatten one-norm, also called the nuclear
-    norm) of $A$ is their sum, that is, the sum of the finitely many nonzero
-    singular values:
+    The trace norm (Schatten one-norm, nuclear norm) of a finite rectangular complex matrix $A\in\C^{m\times n}$
+    with singular values $s_0(A),s_1(A),\ldots$, only finitely many of them nonzero, is
     \begin{align}
         \lVert A\rVert_{\tr}
          & =\lVert A\rVert_1
@@ -27,17 +22,8 @@ In the pictures of this chapter time runs upwards, a tensor product stands side 
         \label{eq:entropy_trace_norm}
     \end{align}
     For square matrices this is the $p=1$ case of the Schatten $p$-norm
-    \cite[Chapter~8, Section~8.1]{Wolf2012Quantum}. The equivalent closed
-    formula $\lVert A\rVert_{\tr}=\sum_{i=0}^{n-1}s_i(A)$, summing over all $n$
-    singular values including trailing zeros (specializing to
-    $\sum_{i=0}^{D-1}s_i(A)$ for $A\in\MN{D}$), is part of
-    Theorem~\ref{thm:trace_norm_elementary}.
+    \cite[Chapter~8, Section~8.1]{Wolf2012Quantum}.
 \end{definition}
-
-Wolf records the equivalent formula
-$\lVert A\rVert_1=\tr\lvert A\rvert$
-\cite[Chapter~8, Section~8.1]{Wolf2012Quantum}; this is
-Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[Finite singular-value expansions]\label{thm:trace_norm_singular_values}
     \lean{Matrix.traceNorm_eq_sum_support}
@@ -50,9 +36,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 
 \begin{proof}\leanok
-    The singular-value sequence satisfies $s_i(A)=0$ for all
-    $i\geq\rank(A)$, so summing over the support and summing
-    over $\{0,\ldots,\rank(A)-1\}$ give the same value.
+    $s_i(A)=0$ exactly for $i\geq\rank(A)$.
 \end{proof}
 
 \begin{theorem}[Elementary trace-norm properties]
@@ -64,8 +48,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.traceNorm_pos_iff}
     \leanok
     \uses{def:trace_norm, thm:trace_norm_singular_values}
-    For every finite rectangular complex matrix $A\in\C^{m\times n}$ (in
-    particular every $A\in\MN{D}$ with $n=D$),
+    For every finite rectangular complex matrix $A\in\C^{m\times n}$,
     \begin{align}
         \lVert A\rVert_{\tr}
          & =\sum_{i=0}^{n-1}s_i(A),
@@ -74,8 +57,7 @@ Theorem~\ref{thm:trace_norm_abs}.
          & \geq 0.
         \notag
     \end{align}
-    Also, $\lVert A\rVert_{\tr}=0$ if and only if $A=0$.
-    Equivalently, $\lVert A\rVert_{\tr}>0$ if and only if $A\neq0$.
+    Also, $\lVert A\rVert_{\tr}=0$ if and only if $A=0$, and $\lVert A\rVert_{\tr}>0$ otherwise.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -90,36 +72,21 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.traceNorm_eq_re_trace_abs}
     \leanok
     \uses{def:trace_norm}
-    For every square complex matrix $A$ on a finite index set (in particular
-    every $A\in\MN{D}$), with $\lvert A\rvert=\sqrt{A^\dagger A}$ the
-    positive-semidefinite square root of $A^\dagger A$,
+    For every square complex matrix $A$ on a finite index set, with $\lvert A\rvert=\sqrt{A^\dagger A}$ the
+    positive-semidefinite square root,
     \begin{align}
         \lVert A\rVert_{\tr}
          & =\re(\tr\lvert A\rvert).
         \label{eq:entropy_trace_norm_abs}
     \end{align}
-    This is the formula $\lVert A\rVert_1=\tr[\lvert A\rvert]$
-    of \cite[Chapter~8, Section~8.1]{Wolf2012Quantum}; the trace of the
-    positive-semidefinite matrix $\lvert A\rvert$ is real.
+    This is \cite[Chapter~8, Section~8.1]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{lem:trace_norm_sqrt_eigenvalues}
-    The map $T^\dagger T$, for $T$ the linear map represented by $A$, is
-    represented by $A^\dagger A$, so the singular values of $A$ are
-    $s_i(A)=\sqrt{\lambda_i}$ with $\lambda_i$ the eigenvalues of $A^\dagger A$.
+    The singular values of $A$ are $s_i(A)=\sqrt{\lambda_i}$ with $\lambda_i$ the eigenvalues of $A^\dagger A$.
     Diagonalizing $A^\dagger A=U\diag(\lambda_i)U^\dagger$ gives
-    $\lvert A\rvert=U\diag(\sqrt{\lambda_i})U^\dagger$, hence
-    \begin{align}
-        \lVert A\rVert_{\tr}
-         & =\sum_i s_i(A)
-        =\sum_i\sqrt{\lambda_i}
-        =\tr\lvert A\rvert
-        =\re(\tr\lvert A\rvert),
-        \notag
-    \end{align}
-    where the last step uses that $\lvert A\rvert$ is positive semidefinite,
-    so $\tr\lvert A\rvert\geq0$ is real.
+    $\lvert A\rvert=U\diag(\sqrt{\lambda_i})U^\dagger$, whose trace $\sum_i\sqrt{\lambda_i}$ is real.
 \end{proof}
 
 \begin{theorem}[Trace-norm homogeneity]
@@ -139,11 +106,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{lem:trace_norm_sqrt_matrix_eigenvalues}
     From $(cA)^\dagger(cA)=\lvert c\rvert^2\,A^\dagger A$ and uniqueness of
     the positive-semidefinite square root,
-    $\sqrt{(cA)^\dagger(cA)}=\lvert c\rvert\,\sqrt{A^\dagger A}$. Linearity of
-    the trace gives
-    $\re\tr\sqrt{(cA)^\dagger(cA)}
-        =\lvert c\rvert\,\re\tr\sqrt{A^\dagger A}$, and the claim follows
-    from $\lVert A\rVert_{\tr}=\re\tr\sqrt{A^\dagger A}$.
+    $\sqrt{(cA)^\dagger(cA)}=\lvert c\rvert\,\sqrt{A^\dagger A}$. Take traces and use
+    $\lVert A\rVert_{\tr}=\re\tr\sqrt{A^\dagger A}$.
 \end{proof}
 
 \begin{theorem}[Trace-norm unitary invariance]
@@ -162,14 +126,12 @@ Theorem~\ref{thm:trace_norm_abs}.
         =\lVert A\rVert_{\tr}.
         \notag
     \end{align}
-    The trace norm is thus unitarily invariant
-    \cite[Chapter~8, Section~8.1]{Wolf2012Quantum}.
+    This is \cite[Chapter~8, Section~8.1]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{lem:trace_norm_sqrt_matrix_eigenvalues}
-    From $(UA)^\dagger(UA)=A^\dagger U^\dagger UA=A^\dagger A$ the positive
-    Gram square roots agree, giving $\lVert UA\rVert_{\tr}=\lVert A\rVert_{\tr}$.
+    Since $(UA)^\dagger(UA)=A^\dagger A$, one has $\lVert UA\rVert_{\tr}=\lVert A\rVert_{\tr}$.
     For the right factor, $(AV)^\dagger(AV)=V^\dagger(A^\dagger A)V$, and since
     $V^\dagger\sqrt{A^\dagger A}\,V$ is positive semidefinite with square
     $V^\dagger(A^\dagger A)V$, uniqueness of the positive-semidefinite square
@@ -177,11 +139,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     Cyclicity of the trace then yields
     $\tr\sqrt{(AV)^\dagger(AV)}
         =\tr(\sqrt{A^\dagger A}\,VV^\dagger)
-        =\tr\sqrt{A^\dagger A}$. For the two-sided case,
-    $\lVert UAV\rVert_{\tr}
-        =\lVert UA\rVert_{\tr}
-        =\lVert A\rVert_{\tr}$
-    by applying the right and left cases in turn.
+        =\tr\sqrt{A^\dagger A}$. Apply both cases in turn to $UAV$.
 \end{proof}
 
 \begin{lemma}[Hermitian unitary sign]
@@ -189,7 +147,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.IsHermitian.exists_unitary_mul_eq_abs}
     \leanok
     For every Hermitian $A$ there is a Hermitian unitary $U$ with
-    $AU=UA=|A|$. The construction also works for singular $A$.
+    $AU=UA=|A|$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -236,7 +194,6 @@ Theorem~\ref{thm:trace_norm_abs}.
     Eq.~(11), and a Hermitian block-diagonal specialization of the
     lower-bound saturation criterion in
     \href{https://arxiv.org/abs/1612.07931}{Michel et al.}, Theorem~1.
-    The statement here does not assume a channel or positivity of the $A_i$.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -261,27 +218,14 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.traceNorm_eq_sum_sqrt_eigenvalues_adjoint_comp_self}
     \leanok
     \uses{def:trace_norm}
-    For every finite rectangular complex matrix $A\in\C^{m\times n}$, the trace
-    norm is the sum of the square roots of the $n$ eigenvalues of the positive
-    operator $A^\dagger A$:
-    \begin{align}
-        \lVert A\rVert_{\tr}
-         & =\sum_{i=0}^{n-1}\sqrt{\lambda_i(A^\dagger A)}.
-        \notag
-    \end{align}
+    For every finite rectangular complex matrix $A\in\C^{m\times n}$, with $\lambda_i(A^\dagger A)$ the $n$ ordered
+    eigenvalues of the positive operator $A^\dagger A$,
+    $\lVert A\rVert_{\tr}=\sum_{i=0}^{n-1}\sqrt{\lambda_i(A^\dagger A)}$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:trace_norm_elementary}
-    Since $s_i(A)=\sqrt{\lambda_i(A^\dagger A)}$ by the definition of singular
-    value, the finite singular-value expansion
-    (\ref{eq:entropy_trace_norm_fin}) gives
-    \begin{align}
-        \lVert A\rVert_{\tr}
-         & =\sum_{i=0}^{n-1}s_i(A)
-        =\sum_{i=0}^{n-1}\sqrt{\lambda_i(A^\dagger A)}.
-        \notag
-    \end{align}
+    Insert $s_i(A)=\sqrt{\lambda_i(A^\dagger A)}$ into (\ref{eq:entropy_trace_norm_fin}).
 \end{proof}
 
 \begin{lemma}[Trace norm from the matrix eigenvalues of $A^\dagger A$]
@@ -297,21 +241,9 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{proof}\leanok
     \uses{lem:trace_norm_sqrt_eigenvalues}
-    Let $T$ be the Euclidean linear map represented by $A$. The self-adjoint
-    operator $T^\dagger T$ is represented by the Hermitian Gram matrix
-    $A^\dagger A$, so their ordered eigenvalues coincide:
-    $\lambda_k(T^\dagger T)=\lambda_k(A^\dagger A)$ for every
-    $0\le k<n$. Reindexing over the column index set of $A$ identifies
-    these ordered eigenvalues with the matrix eigenvalues $\lambda_i$ of
-    $A^\dagger A$. Applying Lemma~\ref{lem:trace_norm_sqrt_eigenvalues}
-    yields
-    \begin{align}
-        \lVert A\rVert_{\tr}
-         & =\sum_{k=0}^{n-1}\sqrt{\lambda_k(T^\dagger T)}
-        =\sum_{k=0}^{n-1}\sqrt{\lambda_k(A^\dagger A)}
-        =\sum_i\sqrt{\lambda_i}.
-        \notag
-    \end{align}
+    If $A$ represents the Euclidean linear map $T$, then $T^\dagger T$ is represented by
+    $A^\dagger A$ and has the same ordered eigenvalues. Reindex the sum of
+    Lemma~\ref{lem:trace_norm_sqrt_eigenvalues} over the columns of $A$.
 \end{proof}
 
 \begin{theorem}[Trace norm and Hilbert--Schmidt norm comparison]
@@ -330,8 +262,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \end{align}
     The first inequality is the $p=1$, $p'=2$ case of
     \cite[Eq.~(8.1)]{Wolf2012Quantum}; the second is the corresponding case
-    of \cite[Eq.~(8.7)]{Wolf2012Quantum}. Both are used in the proof of
-    trace-norm convergence toward asymptotic states.
+    of \cite[Eq.~(8.7)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -357,23 +288,18 @@ Theorem~\ref{thm:trace_norm_abs}.
         \middle|  UU^\dagger=\Id\right\},
         \label{eq:entropy_trace_norm_variational}
     \end{align}
-    and the maximum is attained: some unitary $U$ satisfies
+    and some unitary $U$ satisfies
     $\tr[A^\dagger U]=\lVert A\rVert_{\tr}$.
     See \cite[Chapter~8, Eq.~(8.11)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{lem:trace_norm_sqrt_matrix_eigenvalues, thm:unitary_polar_correction, thm:random_trace_duality}
-    Every unitary matrix is an operator-norm contraction, so the upper bound
-    follows directly from contraction duality
-    (Theorem~\ref{thm:random_trace_duality}).
-
-    For attainment, the polar decomposition
-    (Theorem~\ref{thm:unitary_polar_correction}) writes
-    $A=U\sqrt{A^\dagger A}$ with $U$ unitary. Since $\sqrt{A^\dagger A}$ is
-    self-adjoint, $A^\dagger U=\sqrt{A^\dagger A}\,U^\dagger U
-        =\sqrt{A^\dagger A}$, and
-    $\tr\sqrt{A^\dagger A}=\sum_i\sqrt{\lambda_i}=\lVert A\rVert_{\tr}$.
+    A unitary matrix is a contraction, so the upper bound is contraction duality
+    (Theorem~\ref{thm:random_trace_duality}). For attainment, write
+    $A=U\sqrt{A^\dagger A}$ with $U$ unitary
+    (Theorem~\ref{thm:unitary_polar_correction}). Then $A^\dagger U=\sqrt{A^\dagger A}$, of trace
+    $\lVert A\rVert_{\tr}$.
 \end{proof}
 
 \begin{theorem}[Trace-norm duality over any finite index]
@@ -407,12 +333,10 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.reindex_tensorMapId_scalarTraceFunctional}
     \leanok
     For an arbitrary complex matrix $A$, let $T_A(X)=\tr(AX)$, viewed as
-    a one-dimensional matrix. On a joint input $P$, its amplification,
-    with the one-dimensional factor suppressed, is
-    $B=\tr_{\mathrm{sys}}[(A\otimes I)P]$.
-    With the system on the left, the reference on the right and time upwards,
+    a one-dimensional matrix. With the system on the left and the reference on the right, its amplification
+    takes a joint input $P$ to
     \begin{tnmath}
-        \[ B = \tn[trace=y_1]{ A & | \\ P : wide=2 & }\,. \]
+        \[ B = \tr_{\mathrm{sys}}[(A\otimes I)P] = \tn[trace=y_1]{ A & | \\ P : wide=2 & }\,. \]
     \end{tnmath}
 \end{definition}
 
@@ -424,24 +348,14 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:scalar_trace_functional_amplified}
     For every reference matrix $V$ and joint input $P$ with
     $B=\tr_{\mathrm{sys}}[(A\otimes I)P]$,
-    \[
-        \tr(VB)=\tr[(A\otimes V)P].
-    \]
-    If $V$ is diagonal, then
-    \[
-        \tr[(A\otimes V)P] = \sum_i V_{ii}\tr(A P_{ii}),
-    \]
-    where $P_{ii}$ is the principal block at reference coordinate $i$.
-\end{lemma}
-\begin{proof}\leanok
-    The first equality follows from the defining duality of the partial trace
-    and $(I\otimes V)(A\otimes I)=A\otimes V$. When $V$ is diagonal,
-    expanding the matrix product blockwise over reference coordinates leaves
-    only the diagonal blocks $P_{ii}$, giving the sum.
-    In pictures the first equality says that a loop is closed in two steps or at once:
     \begin{tnmath}
         \[ \tr(VB) = \tn[trace=y]{ A & V \\ P : wide=2 & } = \tr[(A\otimes V)P]\,. \]
     \end{tnmath}
+    If $V$ is diagonal, this is $\sum_i V_{ii}\tr(A P_{ii})$,
+    where $P_{ii}$ is the principal block at reference coordinate $i$.
+\end{lemma}
+\begin{proof}\leanok
+    The two loops are closed one after the other or at once. A diagonal $V$ leaves only the diagonal blocks $P_{ii}$.
 \end{proof}
 
 \begin{lemma}[Unitary tests for a scalar functional]
@@ -482,7 +396,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     density inputs equals the numerical radius
     $\max_{\lVert\psi\rVert=1}|\langle\psi,A\psi\rangle|$.
     The same pure system state tensored with a reference basis state
-    attains it at every reference size. No Hermiticity of $A$ is required.
+    attains it at every reference size.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:scalar_trace_functional_amplified,
@@ -491,9 +405,8 @@ Theorem~\ref{thm:trace_norm_abs}.
         thm:density_compact,thm:density_nonempty}
     Choose a unitary $V$ attaining $\|(T_A\otimes\operatorname{id})(P)\|_{\tr}=|\tr(VB)|$,
     and diagonalize it as $V=W\operatorname{diag}(z)W^\dagger$ with $|z_i|=1$.
-    Setting $P'=(I\otimes W)^\dagger P(I\otimes W)$ preserves positivity and
-    $\tr P'=\tr P$, and Lemma~\ref{lem:scalar_trace_functional_trace_identities}
-    gives
+    Let $P'=(I\otimes W)^\dagger P(I\otimes W)$, which is positive with $\tr P'=\tr P$. By
+    Lemma~\ref{lem:scalar_trace_functional_trace_identities}
     \[
         \tr[(A\otimes V)P] = \tr\bigl[(A\otimes\operatorname{diag}(z))P'\bigr]
         = \sum_i z_i\,\tr(A P'_{ii}).
@@ -517,11 +430,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:trace_norm}
     For all finite rectangular complex matrices $A,B\in\C^{m\times n}$,
     $\lVert A+B\rVert_{\tr}
-        \leq\lVert A\rVert_{\tr}+\lVert B\rVert_{\tr}$.
-    Together with homogeneity (Theorem~\ref{thm:trace_norm_homogeneous}) and
-    definiteness (Theorem~\ref{thm:trace_norm_elementary}), this completes
-    the norm axioms of \cite[Chapter~8, Section~8.1]{Wolf2012Quantum} for the
-    trace norm.
+        \leq\lVert A\rVert_{\tr}+\lVert B\rVert_{\tr}$,
+    a norm axiom of \cite[Chapter~8, Section~8.1]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -588,10 +498,8 @@ Theorem~\ref{thm:trace_norm_abs}.
         (\chi(\lambda_1),\ldots,\chi(\lambda_D))\,U^\dagger,
         \notag
     \end{align}
-    where $\chi$ is the indicator function of $(0,\infty)$. Each claim is
-    read off eigenvalue-wise: $0\leq\chi\leq1$ gives
-    $0\leq\Pi\leq\Id$, $\chi^2=\chi$ gives $\Pi^2=\Pi$, and
-    $\chi(\lambda) \lambda=\max(\lambda,0)$ gives $\Pi A=A^+$.
+    where $\chi$ is the indicator function of $(0,\infty)$. The claims are
+    $0\leq\chi\leq1$, $\chi^2=\chi$, and $\chi(\lambda) \lambda=\max(\lambda,0)$ on the eigenvalues.
 \end{proof}
 
 \begin{lemma}[Positive-semidefinite trace pairing bounds]
@@ -627,8 +535,7 @@ Theorem~\ref{thm:trace_norm_abs}.
         lem:positive_part_support_projection}
     Let $\Pi_+$ be the support projection of $(TH)^+$ from
     Lemma~\ref{lem:positive_part_support_projection}, so that
-    $\Pi_+ T(H) = (T(H))^+$ and $0\leq\Pi_+\leq\Id$.  The estimate follows
-    from the chain
+    $\Pi_+ T(H) = (T(H))^+$ and $0\leq\Pi_+\leq\Id$.  Then
     \begin{align}
         \tr[(TH)^+] & = \tr[\Pi_+ T(H^+-H^-)] \notag                 \\
                     & = \tr[\Pi_+ T(H^+)] - \tr[\Pi_+ T(H^-)] \notag \\
@@ -653,8 +560,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{lem:posPart_support_projection_estimate,
         def:trace_preserving}
     Lemma~\ref{lem:posPart_support_projection_estimate} gives
-    $\tr[(TH)^+]\leq\tr[T(H^+)]$.  The result follows because
-    trace preservation gives $\tr[T(H^+)]=\tr[H^+]$.
+    $\tr[(TH)^+]\leq\tr[T(H^+)]=\tr[H^+]$.
 \end{proof}
 
 \begin{theorem}[Trace-norm contractivity]
@@ -723,9 +629,6 @@ Theorem~\ref{thm:trace_norm_abs}.
         -\ketbra{\phi}{\phi}\right)\right\rVert_{\tr}.
         \label{eq:trace_norm_contraction_coefficient}
     \end{align}
-    The left supremum is over distinct density matrices in $\MN{D}$, and the
-    right supremum is over orthogonal unit vectors in $\C^D$. No positivity or
-    trace-preservation assumption is imposed on $T$.
     This is \cite[Chapter~8, Lemma~8.3, Eq.~(8.81)]{Wolf2012Quantum}.
 \end{lemma}
 
@@ -753,8 +656,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \end{align}
     is therefore a convex combination of differences of orthogonal pure
     states. The triangle inequality and homogeneity bound its image under $T$
-    by the right-hand supremum. Taking the supremum over
-    $\rho_1\neq\rho_2$ proves the equality.
+    by the right-hand supremum.
 \end{proof}
 
 \begin{definition}[Trace-norm distance to the asymptotic image]
@@ -792,9 +694,7 @@ Theorem~\ref{thm:trace_norm_abs}.
         \label{eq:trace_norm_asymptotic_distance_numerator}
     \end{align}
     These are the numerator identities used in
-    \cite[Chapter~8, Eq.~(8.114)]{Wolf2012Quantum}. They follow from
-    $T_\phi T=TT_\phi=T_\varphi=T_\varphi T_\phi$; the positive-iterate
-    condition records that the zeroth power of $T_\varphi$ is the identity.
+    \cite[Chapter~8, Eq.~(8.114)]{Wolf2012Quantum}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -828,10 +728,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{proof}\leanok
     \uses{lem:trace_norm_contraction_coefficient}
-    The proof is the upper-bound half of
-    Lemma~\ref{lem:trace_norm_contraction_coefficient}: normalize the positive
-    and negative parts of $\rho_1-\rho_2$ to orthogonally supported density
-    matrices and expand both in eigenprojectors.
+    This is the upper-bound half of
+    Lemma~\ref{lem:trace_norm_contraction_coefficient}.
 \end{proof}
 
 \begin{lemma}[Hilbert--Schmidt estimates for the asymptotic bound]
@@ -849,7 +747,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     If $\psi$ and $\phi$ are orthogonal unit vectors, then
     $\lVert\ketbra{\psi}{\psi}-\ketbra{\phi}{\phi}\rVert_2=\sqrt2$.
     Consequently the orthogonal-pure-state supremum for $S$ is at most
-    $\sqrt D\,\lVert S\rVert_{2\to2}\sqrt2$. These are precisely the
+    $\sqrt D\,\lVert S\rVert_{2\to2}\sqrt2$. These are the
     estimates in Wolf Equations~(8.115)--(8.116).
 \end{lemma}
 
@@ -881,9 +779,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     Here the displayed transfer-matrix norm equals
     $\lVert T^n-T_\varphi^n\rVert_{2\to2}$, the Hilbert--Schmidt operator norm
     of the corresponding superoperator.
-    The explicit $n>0$ records the paper's positive-natural convention: at
-    $n=0$, both superoperator powers are the identity, so the displayed
-    right-hand side vanishes. This is the upper assertion of~
+    At $n=0$ both superoperator powers are the identity and the right-hand side vanishes.
+    This is the upper assertion of~
     \cite[Chapter~8, Proposition ``Convergence towards asymptotic states'',
         Eqs.~(8.112), (8.114)--(8.116)]{Wolf2012Quantum}.
 \end{theorem}
@@ -954,8 +851,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \end{align}
     the supremum being over density operators. This is the converse assertion
     of~\cite[Chapter~8, Proposition ``Convergence towards asymptotic states'',
-        Eqs.~(8.113), (8.117)]{Wolf2012Quantum}. The bound needs no positivity
-    of $T$ once $c$ bounds every $\Delta_T(T^n(\rho))$; positivity and trace
+        Eqs.~(8.113), (8.117)]{Wolf2012Quantum}. Positivity and trace
     preservation make the supremum finite, by (8.112).
 \end{theorem}
 
@@ -985,15 +881,12 @@ Theorem~\ref{thm:trace_norm_abs}.
     $\tr[T(\rho)] = c\,\tr[\rho]$ for some real $c$ and
     all $\rho\in\MN{D}$. Then for all Hermitian $H\in\MN{D}$,
     $\tr[(TH)^+]\leq c\cdot\tr[H^+]$.
-    Generalizes Lemma~\ref{lem:positive_part_trace_estimate} from the
-    trace-preserving case $c=1$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:posPart_support_projection_estimate}
     Lemma~\ref{lem:posPart_support_projection_estimate} gives
-    $\tr[(TH)^+]\leq\tr[T(H^+)]$.  The trace-scaling hypothesis then
-    yields $\tr[T(H^+)] = c\,\tr[H^+]$, giving the claimed bound.
+    $\tr[(TH)^+]\leq\tr[T(H^+)]=c\,\tr[H^+]$.
 \end{proof}
 
 \begin{theorem}[Scaled trace-norm contractivity]
@@ -1005,15 +898,12 @@ Theorem~\ref{thm:trace_norm_abs}.
     $\tr[T(\rho)] = c\,\tr[\rho]$ for some real $c$ and
     all $\rho\in\MN{D}$. Then for all Hermitian $H\in\MN{D}$,
     $\lVert T(H)\rVert_{\tr}\leq c\cdot\lVert H\rVert_{\tr}$.
-    Generalizes Theorem~\ref{thm:trace_norm_contractivity} from the
-    trace-preserving case $c=1$.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:positive_map_preserves_hermitian, lem:scaled_posPart_trace_estimate, lem:trace_norm_jordan}
-    Same argument as Theorem~\ref{thm:trace_norm_contractivity}: apply
-    Lemma~\ref{lem:scaled_posPart_trace_estimate} to $H$ and $-H$, then
-    sum using the Jordan trace-norm formula.
+    Apply Lemma~\ref{lem:scaled_posPart_trace_estimate} to $H$ and $-H$, and
+    add with the Jordan trace-norm formula, as for Theorem~\ref{thm:trace_norm_contractivity}.
 \end{proof}
 
 \begin{theorem}[Quantum Doeblin contraction]
@@ -1038,12 +928,9 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{thm:scaled_trace_norm_contractivity}
     The map $S:=T-\varepsilon T'$ is positive by hypothesis.
-    Since $T'(\rho_1-\rho_2)=\tr[\rho_1-\rho_2]\,Y=0$ (the densities
-    have unit trace), $T(\rho_1)-T(\rho_2)=S(\rho_1-\rho_2)$. The trace
-    of $S(\rho)$ is $(\tr[\rho])-\varepsilon\tr[\rho]=(1-\varepsilon)
-        \tr[\rho]$, so $S$ satisfies the scaled-trace hypothesis of
-    Theorem~\ref{thm:scaled_trace_norm_contractivity} with
-    $c=1-\varepsilon$, which yields the claimed bound.
+    Since $T'(\rho_1-\rho_2)=\tr[\rho_1-\rho_2]\,Y=0$,
+    $T(\rho_1)-T(\rho_2)=S(\rho_1-\rho_2)$. As $\tr[S(\rho)]=(1-\varepsilon)\tr[\rho]$,
+    Theorem~\ref{thm:scaled_trace_norm_contractivity} applies to $S$ with $c=1-\varepsilon$.
 \end{proof}
 
 \begin{definition}[Trace-prepare map]
@@ -1053,13 +940,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     For any matrix $Y\in\MN{D'}$, define
     $T'_Y:\MN{D}\to\MN{D'}$ by
-    \begin{align}
-        T'_Y(X) = \tr[X]\,Y.
-        \label{eq:trace_prepare_map}
-    \end{align}
-    In pictures, with time upwards,
     \begin{tnmath}
-        \[ T'_Y(X) = \tn[trace=y_2]{ Y & X }\,. \]
+        \[ T'_Y(X) = \tn[trace=y_2]{ Y & X } = \tr[X]\,Y\,. \]
     \end{tnmath}
 \end{definition}
 
@@ -1070,23 +952,15 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:choi_matrix_rect, def:trace_prepare_map}
     For arbitrary $Y\in\MN{D'}$, the rectangular
     (output-factor-first) Choi matrix of $T'_Y$ is
-    \begin{align}
-        \tau(T'_Y) = \frac{1}{D}\,(Y\otimes\Id).
-        \label{eq:choi_trace_prepare}
-    \end{align}
+    $\tau(T'_Y) = \frac{1}{D}\,(Y\otimes\Id)$.
     See \cite[Chapter~8, Eq.~(8.86)]{Wolf2012Quantum}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:choi_matrix_rect, def:trace_prepare_map}
-    The normalized omega slice is $D^{-1}E_{ij}$, where $E_{ij}$ is the
-    matrix unit.  Since $\tr(E_{ij})=\delta_{ij}$, the trace of the slice
-    is $D^{-1}\delta_{ij}$, and $T'_Y$ multiplies this scalar by $Y$.
-    On the other hand, $(Y\otimes\Id)_{(a,i),(b,j)} = Y_{ab}\,\delta_{ij}$,
-    so both sides equal $D^{-1}Y_{ab}\,\delta_{ij}$.
-    Without the factor $1/D$, and with a bent line for $\sum_i\ket{ii}$, the computation is
+    The map $T'_Y$ closes the left line of the normalized $\ketbra{\Omega}{\Omega}$ and puts $Y$ beside it,
     \begin{tnmath}
-        \[ \tn[trace=y_2]{ Y & \cup & \\ | & \cap & } = \tn{ Y & | }\,. \]
+        \[ \tau(T'_Y) = \frac1D\; \tn[trace=y_2]{ Y & \cup & \\ | & \cap & } = \frac1D\; \tn{ Y & | }\,. \]
     \end{tnmath}
 \end{proof}
 
@@ -1123,9 +997,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     $\tau(T'_Y)=(1/D)(Y\otimes\Id)$. Linearity of the Choi assignment gives
     $\tau(T-\varepsilon T'_Y)=\tau(T)-\varepsilon\tau(T'_Y)
         \ge0$, so $T-\varepsilon T'_Y$ is completely positive
-    (the rectangular Choi CP equivalence, Theorem~\ref{thm:choi_rect_cp})
-    and hence positive. Theorem~\ref{thm:quantum_doeblin_contraction} then
-    yields the asserted bound.
+    (Theorem~\ref{thm:choi_rect_cp}), and
+    Theorem~\ref{thm:quantum_doeblin_contraction} applies.
 \end{proof}
 
 \begin{theorem}[Scalar Choi lower bound and traceless contraction]
@@ -1267,7 +1140,6 @@ Theorem~\ref{thm:trace_norm_abs}.
     $\lVert T(\rho)\rVert_1\le c$ for every density matrix $\rho$.
     For positive $P$ this gives $\lVert T(P)\rVert_1\le c\tr P$.
     For Hermitian $X$ it gives $\lVert T(X)\rVert_1\le c\lVert X\rVert_1$.
-    No positivity or adjoint-preservation assumption on $T$ is needed here.
 \end{lemma}
 \begin{proof}\leanok
     Normalize positive matrices by their trace, treating zero separately.
@@ -1294,7 +1166,6 @@ Theorem~\ref{thm:trace_norm_abs}.
     for every input with reference $R$. In particular, a uniform bound
     over all finite reference dimensions and density inputs is equivalent to
     this homogeneous bound over all finite references and arbitrary inputs.
-    The statement does not restrict to an input-sized reference.
 \end{theorem}
 \begin{proof}\leanok
     Assign the two blocks of $\mathcal D(X)$ to the two copies of the reference.
@@ -1467,8 +1338,6 @@ Theorem~\ref{thm:trace_norm_abs}.
         \chi^2_{1/2}(A\mid B)
         &= \max\bigl(\operatorname{Re}\operatorname{tr}[AKAK]-1,\,0\bigr).
     \end{align}
-    Agreement with the centered trace under support inclusion is
-    established in Theorem~\ref{thm:chi_squared_half_centered}.
 \end{definition}
 
 \begin{theorem}[Centered expression on the support]
@@ -1515,14 +1384,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     \end{align}
     as an inequality in the extended nonnegative reals
     \cite[Equation~(8.78)]{Wolf2012Quantum}.
-    In particular, when $\ker B\not\subseteq\ker A$ the right-hand side is
-    $+\infty$ and the inequality holds trivially.
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:psd_projective_optimal_scales}
     When $\ker B\not\subseteq\ker A$,
-    Theorem~\ref{thm:psd_projective_optimal_scales} gives $u=+\infty$, so
-    $u-1=+\infty$ and the inequality is immediate. Otherwise put
+    Theorem~\ref{thm:psd_projective_optimal_scales} gives $u=+\infty$. Otherwise put
     $W=B^{-1/2}_{\mathrm{supp}}AB^{-1/2}_{\mathrm{supp}}$ and
     $M=\lVert W\rVert_\infty=u$. The trace pairing of $A$ with $MI-W\ge 0$
     is nonnegative, so $\operatorname{tr}[AW]\le M\operatorname{tr}[A]=M$
@@ -1553,15 +1419,11 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 
 \begin{proof}\leanok
-    For $A_{ij}=P_i-P_j$, positivity of $\rho$ gives
-    $A_{ij}\rho A_{ij}^{\dagger}\ge 0$.  Since the $P_i$ are
-    Hermitian and sum to the identity, expansion and collection of the four
-    double sums gives
+    Let $A_{ij}=P_i-P_j$. Since the $P_i$ are Hermitian and sum to the identity, expansion gives
     \begin{align}
-        \sum_{i,j=1}^k A_{ij}\rho A_{ij}^{\dagger}
+        0\le\sum_{i,j=1}^k A_{ij}\rho A_{ij}^{\dagger}
          & = 2\bigl(kT(\rho)-\rho\bigr).
     \end{align}
-    Thus $kT(\rho)-\rho$ is positive semidefinite.
 \end{proof}
 
 \begin{definition}[Coordinate block pinching]
@@ -1584,9 +1446,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     diagonal blocks.
 \end{lemma}
 \begin{proof}\leanok
-    Each identity follows directly entrywise from the defining condition
-    $g(i)=g(j)$ (which is symmetric in $i,j$ and always holds on the diagonal
-    $i=j$).
+    The condition $g(i)=g(j)$ is symmetric in $i,j$ and holds on the diagonal.
 \end{proof}
 
 \begin{theorem}[Trace-norm contraction of pinching and Hermitian projection]
@@ -1634,9 +1494,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     For a closed convex cone $C$ in a real normed space, put
     $\inf(a/b)=\sup\{t\ge0:a-tb\in C\}$. A norm is monotone on $C$ if
     $\lVert x\rVert\le\lVert x+y\rVert$ for $x,y\in C$.
-    Finiteness of the supremum is established below
-    (Lemmas~\ref{lem:salient_cone_ratios} and~\ref{lem:lower_cone_ratio_bounds}).
-    Here the source notation is defined by the order description in
+    The supremum is finite by
+    Lemmas~\ref{lem:salient_cone_ratios} and~\ref{lem:lower_cone_ratio_bounds}.
+    This is the order description in
     \cite[Chapter~8, Equation~(8.61)]{Wolf2012Quantum}.
 \end{definition}
 
@@ -1734,8 +1594,7 @@ Theorem~\ref{thm:trace_norm_abs}.
         M(a,b)&=\sup R(a,b)=\inf(b/a)^{-1},
     \end{align}
     with the inverse of zero interpreted as $+\infty$. These are
-    \cite[Equations~(8.59)--(8.61)]{Wolf2012Quantum}, with strictly
-    positive denominators and the unbounded branch made explicit.
+    \cite[Equations~(8.59)--(8.61)]{Wolf2012Quantum}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:dual_order_ratio_comparison,lem:salient_cone_ratios}
@@ -1822,8 +1681,8 @@ Theorem~\ref{thm:trace_norm_abs}.
         (c/k)v-cu &= c(v/k-u)\in K.
     \end{align}
     Apply the nested-interval lemma using the strictly positive
-    functional from compactness. This proves the interpolation step
-    used in the uniqueness theorem of \cite[Theorem~8.19]{Wolf2012Quantum}.
+    functional from compactness. This is the interpolation step
+    of the uniqueness theorem \cite[Theorem~8.19]{Wolf2012Quantum}.
 \end{proof}
 
 \begin{lemma}[A monotone cone norm implies salience]
@@ -1868,8 +1727,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     gives $1\le krs$. Both ratio sets are nonempty by separation, so
     each such $s$ is positive. Taking the infimum over $r$ yields
     $m\ge 1/(ks)$. In particular $m>0$, and taking the infimum over
-    $s$ in $s\ge 1/(km)$ gives $1\le kmn$. No attaining dual
-    functional is needed. For fixed $f,g$, each side of the cross
+    $s$ in $s\ge 1/(km)$ gives $1\le kmn$. For fixed $f,g$, each side of the cross
     inequality is continuous in the pair, and arbitrary intersections
     of closed sets are closed.
 \end{proof}
@@ -1919,9 +1777,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     If also $\mu\nu>0$, the square-root term equals
     $\sqrt{\|a\|\|b\|}\exp(\log(\mu\nu)/2)$.
     These are~\cite[Chapter~8, Equations~(8.63), (8.68)--(8.69)]{Wolf2012Quantum},
-    with the last expression written directly in terms of the lower ratios;
-    the identification with Hilbert's projective distance in Equation~(8.67)
-    appears in Corollary~\ref{cor:norm_vs_projective_distance}.
+    written with the lower ratios; Corollary~\ref{cor:norm_vs_projective_distance} is the form with Hilbert's
+    projective distance.
 \end{theorem}
 \begin{proof}\leanok
     Put $p=b-\nu a$ and $q=a-\mu b$. Both belong to $C$, and
@@ -2023,7 +1880,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     The function $d\mapsto\tanh(d/4)$ is nondecreasing.
 \end{lemma}
 \begin{proof}\leanok
-    The lower bound follows by subtracting the fractions. For the
+    Subtract the fractions for the lower bound. For the
     upper bound, clear the positive denominators and use
     $(\sqrt\beta-\sqrt\alpha)(1-x\sqrt{\alpha\beta})^2\ge0$.
     The identity follows from the exponential formula for $\tanh$,
@@ -2057,7 +1914,7 @@ Theorem~\ref{thm:trace_norm_abs}.
         \le \tanh(\Delta/4)\log(M/m).
     \]
     This is the scalar estimate used in the finite-diameter case of
-    \cite[Theorem~8.18]{Wolf2012Quantum}; no cone transport is asserted here.
+    \cite[Theorem~8.18]{Wolf2012Quantum}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:birkhoff_scalar_logistic_bound}
@@ -2072,14 +1929,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     $F(\log r)$, and $F(0)=0$.
     For $x=e^t$ the derivative is
     $\frac{\beta x}{1+\beta x}-\frac{\alpha x}{1+\alpha x}$.
-    It is nonnegative. To bound it above by
-    $(\sqrt\beta-\sqrt\alpha)/(\sqrt\beta+\sqrt\alpha)$, clear the
-    positive denominators and use
-    $(\sqrt\beta-\sqrt\alpha)(1-x\sqrt{\alpha\beta})^2\ge0$.
-    Equality occurs at $x=1/\sqrt{\alpha\beta}$.
-    The mean-value bound gives the result because the square-root ratio
-    is $\tanh(\log(\beta/\alpha)/4)$ and this coefficient increases
-    with the diameter.
+    By Lemma~\ref{lem:birkhoff_scalar_logistic_bound} it is nonnegative and at most
+    $\tanh(\log(\beta/\alpha)/4)\le\tanh(\Delta/4)$. Apply the mean-value bound.
 \end{proof}
 
 \begin{theorem}[Birkhoff order bounds from the two residuals]
@@ -2149,8 +2000,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \[
         D_C(x,y)=-\log\bigl(\inf(x/y)\inf(y/x)\bigr)
     \]
-    for the real formula representing Hilbert's projective distance when both ratios are positive.
-    This is not a definition of the distance for incomparable vectors.
+    for Hilbert's projective distance when both ratios are positive.
 \end{definition}
 
 \begin{definition}[Finite interior diameter bound]
@@ -2231,7 +2081,7 @@ Theorem~\ref{thm:trace_norm_abs}.
         D_K(Tx,Ty)\le\log(U_n/L_n)
             \le\tanh(\Delta/4)\log(M_n/m_n).
     \end{align}
-    The left side is fixed, and $\log(M_n/m_n)\to\log(M/m)=D_C(x,y)$.
+    Here $\log(M_n/m_n)\to\log(M/m)=D_C(x,y)$.
 \end{proof}
 
 \begin{definition}[Extended projective distance]
@@ -2241,8 +2091,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:finite_projective_distance}
     For two nonzero vectors, the extended distance is $D_C(x,y)$ when
     both lower ratios are strictly positive and $+\infty$ otherwise.
-    Two zero vectors have distance zero; a mixed pair has distance $+\infty$.
-    The zero-pair value is a convention, not a projective ray.
+    By convention two zero vectors have distance zero; a mixed pair has distance $+\infty$.
 \end{definition}
 
 \begin{theorem}[When the extended projective distance is finite]
@@ -2255,8 +2104,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     formula $D_C(x,y)$ embedded in the extended nonnegative reals.
 \end{theorem}
 \begin{proof}\leanok
-    The embedding of a real number into the extended nonnegative reals
-    is finite. If either lower ratio is zero, the distance is $+\infty$.
+    If either lower ratio is zero, the distance is $+\infty$, and otherwise it is a real number.
 \end{proof}
 
 \begin{corollary}[Norms versus Hilbert's projective metric]
@@ -2327,11 +2175,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:finite_projective_distance}
-    For every nonnegative comparison scalar $r$, linearity gives
-    $ex-r\,ey=e(x-ry)$, so the set of admissible $r$ is exactly the same.
-    The two lower ratios therefore agree. The map also preserves and
-    reflects zero, so the finite, infinite, and zero branches of the
-    extended distance all agree.
+    For every $r\ge0$, $ex-r\,ey=e(x-ry)$, so the admissible $r$ and the lower ratios agree.
+    The map also preserves and reflects zero, so all branches of the extended distance agree.
 \end{proof}
 
 \begin{theorem}[Projective diameter under cone identifications]
@@ -2376,9 +2221,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{corollary}
 \begin{proof}\leanok
     \uses{lem:projective_distance_cone_transport}
-    For every input pair the value
-    $\overline D_{K'}(fTx,fTy)$ is exactly $\overline D_K(Tx,Ty)$.
-    The input index sets are unchanged, so the two suprema are equal.
+    $\overline D_{K'}(fTx,fTy)=\overline D_K(Tx,Ty)$ for every input pair.
 \end{proof}
 
 \begin{lemma}[Order and salience in the Hermitian matrix cone]
@@ -2539,8 +2382,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     The minimum is attained and is positive. Write
     $u=\min_j x_j/y_j$ and $v=\min_i y_i/x_i$.
     The distance bound is equivalent to $1\le Ruv$. Since $uv$ is
-    the least product $(x_j/y_j)(y_i/x_i)$, this is equivalent to
-    the displayed coordinate inequalities after clearing positive denominators.
+    the least product $(x_j/y_j)(y_i/x_i)$, clear the positive denominators.
 \end{proof}
 
 \begin{lemma}[Projective distance on a coordinate face]
@@ -2704,8 +2546,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     The coefficient $k(\delta)$ is finite for every extended diameter $\delta$.
 \end{lemma}
 \begin{proof}\leanok
-    At $\delta=+\infty$ the coefficient is one; otherwise it is the embedding
-    of the real number $\tanh(\delta/4)$.
+    It is one at $\delta=+\infty$ and the real number $\tanh(\delta/4)$ otherwise.
 \end{proof}
 
 \begin{lemma}[Monotonicity of the projective contraction coefficient]
@@ -2723,9 +2564,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     \begin{align}
         k(a)=\tanh(a/4)\le\tanh(b/4)=k(b).
     \end{align}
-    If $a<+\infty=b$, then $k(a)=\tanh(a/4)<1=k(b)$.
-    At $a=b=+\infty$ both values are one. All coefficient values are
-    finite, so reading them as real numbers preserves these comparisons.
+    If $a<+\infty=b$, then $k(a)=\tanh(a/4)<1=k(b)$. All values are
+    finite, so the comparisons hold for the real numbers as well.
 \end{proof}
 
 \begin{theorem}[Diameter and coefficient of the zero map]
@@ -2736,8 +2576,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     The zero map has diameter zero, and $k(0)=0$.
 \end{theorem}
 \begin{proof}\leanok
-    Every image pair is $(0,0)$ and has distance zero. Thus the supremum
-    is zero, and $\tanh(0/4)=0$.
+    Every image pair is $(0,0)$ and has distance zero.
 \end{proof}
 
 \begin{theorem}[Positive maps do not increase the extended projective distance]
@@ -3090,8 +2929,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \]
     The trace adjoint $T^*$ has the same projective diameter as $T$.
     This is the matrix-cone case of
-    \cite[Lemma~17(b)]{ReebKastoryanoWolf2011Hilbert}; neither map is assumed
-    trace-preserving.
+    \cite[Lemma~17(b)]{ReebKastoryanoWolf2011Hilbert}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:hermitian_psd_cone,lem:hermitian_psd_projective_order,
@@ -3144,7 +2982,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:positive_effect_readout,lem:positive_effect_readout_channel}
     The extended projective diameter $\Delta(T_E)$ equals $D_E$.
     If at least one effect is nonzero, a nonzero pair attains it,
-    including when it is infinite. No identity resolution is required.
+    including when it is infinite.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:positive_matrix_map_projective_diameter_adjoint,lem:projective_inner_cross_bounds}
@@ -3347,17 +3185,14 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.positiveMapProjectiveDiameter_eq_of_unitary_intertwines}
     \leanok
     \uses{def:positive_matrix_map_projective_diameter}
-    Let $T,T'$ be positive matrix maps related by independent unitaries
-    $U,V$ on input and output: $T'(UAU^\dagger)=VT(A)V^\dagger$ for
-    every $A$. Then $T'$ and $T$ have equal interior projective diameter.
+    Let $T,T'$ be positive matrix maps with $T'(UAU^\dagger)=VT(A)V^\dagger$ for
+    every $A$, where $U,V$ are unitaries on input and output. Then $T'$ and $T$ have equal interior projective diameter.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:projective_diameter_cone_transport,
         lem:hermitian_unitary_between_transport_psd}
     On the real Hermitian spaces take $e(A)=UAU^\dagger$ and
-    $f(B)=VBV^\dagger$. Both maps preserve and reflect their PSD cones.
-    The displayed matrix identity is precisely the required
-    intertwining identity $T'e=fT$ for the Hermitian lifts.
+    $f(B)=VBV^\dagger$. Both maps preserve and reflect their PSD cones, and $T'e=fT$.
 \end{proof}
 
 \begin{definition}[Rectangular Hermitian congruence]
@@ -3380,12 +3215,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     if $A\succeq0$.
 \end{lemma}
 \begin{proof}\leanok
-    Multiplying out gives
-    $W^\dagger(WAW^\dagger)W=(W^\dagger W)A(W^\dagger W)=A$.
-    Both congruences send positive semidefinite matrices to positive
-    semidefinite matrices by the quadratic form identity
+    $W^\dagger(WAW^\dagger)W=(W^\dagger W)A(W^\dagger W)=A$, and both congruences preserve positivity since
     $\langle v,WAW^\dagger v\rangle=\langle W^\dagger v,A W^\dagger v\rangle$.
-    Use $c_W$ in the forward direction and $c_{W^\dagger}$ in the reverse.
 \end{proof}
 
 \begin{theorem}[Projective diameter is unchanged by isometric output embedding]
@@ -3395,12 +3226,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:positive_matrix_map_projective_diameter}
     If $T,T'$ are positive matrix maps with $T'(A)=WT(A)W^\dagger$ for
     every $A$, where $W^\dagger W=I$, then $\Delta(T')=\Delta(T)$.
-    This does not require $WW^\dagger=I$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{cor:projective_diameter_output_embedding,lem:isometric_congruence_psd}
-    The lift of $T'$ to the Hermitian spaces is $c_W\circ T$, with $T$
-    on the right denoting its Hermitian lift. Apply the cone-order
+    On the Hermitian spaces $T'=c_W\circ T$. Apply the cone-order
     embedding result with $f=c_W$.
 \end{proof}
 
@@ -3423,7 +3252,7 @@ Theorem~\ref{thm:trace_norm_abs}.
          & = -\log\bigl(\inf(T\rho/T\sigma)\inf(T\sigma/T\rho)\bigr) \\
          & \le -\log(a^2).
     \end{align}
-    The density-output criterion transfers this pairwise bound to
+    Theorem~\ref{thm:positive_matrix_map_diameter_density_outputs} transfers this to
     the interior diameter.
 \end{proof}
 
@@ -3436,7 +3265,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     dimension and finite interior projective diameter $\Delta$. Suppose two density outputs
     $X,Y$ have $Y_{ii}>0$ and $X_{jj}>0$, and satisfy
     $X_{ii}\le c_1Y_{ii}$ and $Y_{jj}\le c_2X_{jj}$, with $c_1\ge0$.
-    Then $1\le e^\Delta c_1c_2$. Taking $c_1=c_2=c$ recovers the square bound.
+    Then $1\le e^\Delta c_1c_2$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:positive_matrix_map_diameter_density_outputs,lem:salient_cone_ratios,
@@ -3464,8 +3293,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \]
     Equivalently, a bound on $\Delta(T)$ holds if and only if it holds
     for the distance between every pair of density outputs. The
-    supremum is in $[0,\infty]$, and no output is required to be
-    positive definite. This is the trace-one base of the PSD cone in
+    supremum is in $[0,\infty]$. This is the trace-one base of the PSD cone in
     \cite[Equation~(11)]{ReebKastoryanoWolf2011Hilbert}.
 \end{theorem}
 \begin{proof}\leanok
@@ -3522,7 +3350,7 @@ Theorem~\ref{thm:trace_norm_abs}.
         thm:extended_projective_distance_finite,thm:density_compact,
         lem:compact_psd_common_kernel_uniform_scale,lem:positive_matrix_map_diameter_uniform_scale}
     Finite diameter bounds distances between outputs of arbitrary
-    density inputs, not just faithful inputs. The outputs are
+    density inputs. The outputs are
     nonzero by trace preservation. The support criterion from
     \cite[Proposition~8.4]{Wolf2012Quantum} gives
     \begin{align}
@@ -3562,11 +3390,7 @@ Theorem~\ref{thm:trace_norm_abs}.
         (1-\varepsilon)\delta(TA,TB)
           =\delta(TA_\varepsilon,TB_\varepsilon)\le k(\Delta(T)).
     \end{align}
-    Since $(1-\varepsilon)\delta(TA,TB)\to\delta(TA,TB)$ as
-    $\varepsilon\downarrow0$, this yields
-    \begin{align}
-        \delta(TA,TB)\le k(\Delta(T)).
-    \end{align}
+    Let $\varepsilon\downarrow0$.
 \end{proof}
 
 \begin{theorem}[Trace-norm contraction from projective diameter]
@@ -3674,8 +3498,7 @@ Theorem~\ref{thm:trace_norm_abs}.
         thm:trace_norm_powers_traceless_hermitian}
     The differences $A-B$ and $X-\tr(X)\sigma$ are traceless.
     Apply the Hermitian power estimate to the first and the complex
-    power estimate to the second. Since $T^n\sigma=\sigma$, the two
-    estimates have the displayed form. At finite diameter $q<1$.
+    power estimate to the second, with $T^n\sigma=\sigma$. At finite diameter $q<1$.
 \end{proof}
 
 \begin{lemma}[Composition of lower projective scales]
@@ -3828,10 +3651,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     $\tanh(D/4)$ for real $D$. Moreover, the logarithmic distances between
     images of interior vectors are unbounded.
     This obstructs the unrestricted extension proposed after
-    \cite[Chapter~8, Equation~(8.91)]{Wolf2012Quantum} if the convention
-    $\tanh(+\infty)=1$ is adopted. Without such a convention, the expression
-    is undefined for this map. The example does not refute the theorem with
-    finite diameter or an interior fixed point.
+    \cite[Chapter~8, Equation~(8.91)]{Wolf2012Quantum} with the convention
+    $\tanh(+\infty)=1$, but not the theorem with finite diameter or an interior fixed point.
 \end{theorem}
 \begin{proof}\leanok
     Positivity and the two eigenvector identities follow by coordinates.
@@ -3866,9 +3687,9 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:positive_map_interior_ne_zero}
-    Each eligible pair is included in the double supremum. Positivity
-    and salience imply $Tx\ne0$ on interior inputs, hence $x\ne0$ there
-    and every interior pair is eligible.
+    The first claim is the definition. Positivity
+    and salience imply $Tx\ne0$, hence $x\ne0$, on interior inputs,
+    so $\Delta_*(T)$ is a supremum over more pairs than $\Delta(T)$.
 \end{proof}
 
 \begin{theorem}[Comparing the diameter conventions]
@@ -3921,9 +3742,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{lem:strict_dual_functional_compact_cone,lem:compact_positive_functional_base,
         thm:brouwer_compact_convex_normed_space}
     Choose $e$ strictly positive on the nonzero cone and consider
-    \begin{align}
+    \begin{align*}
         S & = C\cap\{e=1\}\cap\{x:Tx-ax\in C\}.
-    \end{align}
+    \end{align*}
     This is compact, convex, and contains $y/e(y)$. If $x\in S$
     then $Tx\ne0$, since otherwise both $ax$ and $-ax$ would be in
     $C$ with $ax\ne0$. Since
@@ -3966,10 +3787,9 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{thm:finite_diameter_nonzero_input_criterion,thm:positive_map_interior_ne_zero,
         thm:finite_interior_diameter_positive_eigenvector}
-    Finiteness of $\Delta_*(T)$ implies finiteness of $\Delta(T)$ and
-    that nonzero cone inputs have nonzero images. For interior $u$,
-    $Tu$ is therefore a nonzero cone vector and $T^2u\ne0$.
-    The existence criterion for $\Delta(T)$ applies.
+    Finiteness of $\Delta_*(T)$ implies that $\Delta(T)$ is finite and that
+    $T$ kills no nonzero cone input. For interior $u$ thus
+    $T^2u\ne0$, and the existence criterion for $\Delta(T)$ applies.
 \end{proof}
 
 \begin{theorem}[Uniqueness of the positive eigenray]
@@ -3981,18 +3801,17 @@ Theorem~\ref{thm:trace_norm_abs}.
     $T$ be a continuous positive endomorphism with finite interior
     projective diameter. Any two nonzero cone eigenvectors of $T$
     with positive eigenvalues are positive multiples of one another.
-    No finite-dimensional hypothesis is needed for uniqueness.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:projective_diameter_bounds_boundary_images,
         thm:extended_projective_distance_geometry,thm:birkhoff_contraction_finite_distance_boundary}
     For eigenvectors $x,y$ with positive eigenvalues, scale invariance gives
-    \begin{align}
+    \begin{align*}
         \overline D_C(x,y)=\overline D_C(Tx,Ty) & \le\Delta(T)<+\infty,               \\
         \overline D_C(x,y)=\overline D_C(Tx,Ty) & \le k(\Delta(T))\overline D_C(x,y).
-    \end{align}
+    \end{align*}
     Since $k(\Delta(T))<1$, the distance is zero, so the vectors are
-    positively proportional. The ray can lie on the boundary.
+    positively proportional.
 \end{proof}
 
 \begin{theorem}[Existence under a finite-diameter positive power]
@@ -4048,10 +3867,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{thm:positive_map_interior_ne_zero,thm:extended_projective_distance_geometry,
         lem:projective_diameter_nonzero_inputs_bounds}
-    All interior images are nonzero and lie in the ray of $(1,0)$.
-    Thus the interior supremum is zero. But $N(1,0)=0$ and
-    $N(0,1)=(1,0)$, so the all-nonzero-input supremum includes
-    $\overline D_C(0,(1,0))=+\infty$.
+    All interior images are nonzero and lie in the ray of $(1,0)$, but $N(1,0)=0$ and
+    $N(0,1)=(1,0)$, and $\overline D_C(0,(1,0))=+\infty$.
 \end{proof}
 
 \section{Amplitude damping and the separation of contraction criteria}
@@ -4063,10 +3880,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:transfer_map}
     Write $r=\sqrt{1-\gamma}$ for the survival amplitude and
     $\mathcal A_r$ for the map with Kraus matrices
-    \begin{align}
+    \begin{align*}
         K_0 & =\begin{pmatrix}1 & 0 \\ 0 & r\end{pmatrix},            &
         K_1 & =\begin{pmatrix}0 & \sqrt{1-r^2} \\ 0 & 0\end{pmatrix}.
-    \end{align}
+    \end{align*}
     For $0\le r\le1$ this gives the amplitude damping family of
     \cite[Appendix~A, Example~5]{Pathirana2026AsymptoticReplacement}.
 \end{definition}
@@ -4079,28 +3896,18 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:qubit_amplitude_damping, def:channel}
     For $r,s\in[0,1]$ the map $\mathcal A_r$ is CPTP. Its action,
     composition, and finite powers satisfy
-    \begin{align}
+    \begin{align*}
         \mathcal A_r\begin{pmatrix}a & z \\ w & b\end{pmatrix}
                                       & =\begin{pmatrix}a+(1-r^2)b & rz \\ rw & r^2b\end{pmatrix},   \\
         \mathcal A_r\circ\mathcal A_s & =\mathcal A_{rs},                                          &
         \mathcal A_r^n                & =\mathcal A_{r^n}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:transfer_channel}
-    Direct matrix multiplication gives
-    $K_0^\dagger K_0+K_1^\dagger K_1=I$ and the entrywise action.
-    Substituting $\mathcal A_s$ into $\mathcal A_r$ gives
-    \begin{align}
-        \mathcal A_r\Bigl(\mathcal A_s\begin{pmatrix}a & z \\ w & b\end{pmatrix}\Bigr)
-         & =\begin{pmatrix}a+(1-s^2)b+(1-r^2)s^2b & rsz \\ rsw & (rs)^2b\end{pmatrix}
-        =\mathcal A_{rs}\begin{pmatrix}a & z \\ w & b\end{pmatrix}.
-    \end{align}
-    Since $\mathcal A_1=\operatorname{id}$, induction on $n$ yields
-    \begin{align}
-        \mathcal A_r^{n+1} & =\mathcal A_r\circ\mathcal A_r^n
-        =\mathcal A_r\circ\mathcal A_{r^n}=\mathcal A_{r^{n+1}}.
-    \end{align}
+    Matrix multiplication gives
+    $K_0^\dagger K_0+K_1^\dagger K_1=I$ and the entrywise action. The composition law follows from
+    $(1-s^2)+(1-r^2)s^2=1-(rs)^2$, and the powers by induction on $n$, since $\mathcal A_1=\operatorname{id}$.
 \end{proof}
 
 \begin{theorem}[Exact trace contraction of amplitude damping]
@@ -4122,11 +3929,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     one has $X^\dagger X=(a^2+|z|^2)I$. Taking the positive square root
     and then the trace gives $\|X\|_1=2\sqrt{a^2+|z|^2}$.
     Amplitude damping takes $(a,z)$ to $(r^2a,rz)$, so
-    \begin{align}
+    \begin{align*}
         \|\mathcal A_r X\|_1
          & =2\sqrt{r^4a^2+r^2|z|^2}
         \le r\|X\|_1 .
-    \end{align}
+    \end{align*}
     The orthogonal equatorial vectors $(1,1)/\sqrt2$ and
     $(1,-1)/\sqrt2$ give projector difference with $(a,z)=(0,1)$, attaining
     the bound. The composition law yields the power formula.
@@ -4146,8 +3953,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:qubit_amplitude_damping_action}
-    The basis projectors are density matrices. Substitute their entries
-    in the action formula. Positivity follows from the Kraus form.
+    Substitute the entries of $P_0,P_1$ in the action formula. Positivity follows from the Kraus form.
 \end{proof}
 
 \begin{theorem}[Trace mixing with infinite projective diameter]
@@ -4171,10 +3977,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     $\|\mathcal A_r^n(\rho)-P_0\|_1\le r^n\|\rho-P_0\|_1$.
     For the diameter claim, the excited basis vector is in the kernel of
     $\mathcal A_r^n(P_0)$ but not of $\mathcal A_r^n(P_1)$:
-    \begin{align}
+    \begin{align*}
         \mathcal A_r^n(P_0)|1\rangle & = 0,                &
         \mathcal A_r^n(P_1)|1\rangle & = r^{2n}|1\rangle .
-    \end{align}
+    \end{align*}
     Finite projective diameter would force the same kernel for both outputs.
 \end{proof}
 
@@ -4197,14 +4003,13 @@ Theorem~\ref{thm:trace_norm_abs}.
     $(p,q)$ with $q>0$, set $v=(p,rq)$ and $w=(rq,-p)$.
     The output of the pure input is $vv^\dagger+(1-r^2)q^2P_0$ and
     $w$ is orthogonal to $v$. Positivity of the residual therefore gives
-    \begin{align}
+    \begin{align*}
         w^\dagger\bigl(vv^\dagger+[(1-r^2)q^2-b]P_0\bigr)w
          & =\bigl[(1-r^2)q^2-b\bigr]r^2q^2 \ge 0,
-    \end{align}
+    \end{align*}
     so $b\le(1-r^2)q^2$ for arbitrarily small positive $q$.
-    Thus $b=0$. If subtracting a trace-and-prepare map were completely
-    positive, its residual would in particular be positive on each
-    density input and the prepared matrix would be such a common lower bound.
+    Thus $b=0$. If $\mathcal A_r$ minus a trace-and-prepare map is completely
+    positive, the prepared matrix is such a common lower bound.
 \end{proof}
 
 \section{Trace memory and approximation by replacement}
@@ -4216,12 +4021,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:trace_norm,def:density_matrices}
     For a complex-linear map $T:\MN{D}\to\MN{D'}$, let $\kappa(T)$ be
     the supremum of the trace-norm ratios for distinct input density matrices:
-    \begin{align}
+    \begin{align*}
         \kappa(T)
          & =\sup_{\substack{\rho,\sigma\in\mc{D}_D \\ \rho\ne\sigma}}
         \frac{\lVert T(\rho)-T(\sigma)\rVert_{\tr}}{\lVert\rho-\sigma\rVert_{\tr}}.
-        \notag
-    \end{align}
+    \end{align*}
     The trace-norm diameter of the image of the density matrices is the
     supremum of $\lVert T(\rho)-T(\sigma)\rVert_{\tr}$ over all pairs.
     An empty supremum in these definitions is taken as zero.
@@ -4240,11 +4044,9 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{thm:trace_norm_abs,thm:trace_norm_triangle,thm:trace_norm_homogeneous,
         lem:trace_distance_jordan}
-    For a positive semidefinite matrix, its absolute value is itself, so the
-    trace norm is its real trace. Apply the triangle inequality to $X+(-Y)$
-    and use homogeneity at scalar $-1$. For density matrices $P,Q$, the
-    trace-distance bound $\tfrac12\lVert P-Q\rVert_{\tr}=\delta(P,Q)\le 1$
-    yields $\lVert P-Q\rVert_{\tr}\le 2$.
+    A positive semidefinite matrix is its own absolute value, so its
+    trace norm is its trace. Apply the triangle inequality to $X+(-Y)$.
+    For density matrices $P,Q$, $\tfrac12\lVert P-Q\rVert_{\tr}=\delta(P,Q)\le 1$.
 \end{proof}
 
 \begin{theorem}[Exact trace-memory coefficient]
@@ -4277,14 +4079,13 @@ Theorem~\ref{thm:trace_norm_abs}.
     converse bound on the best constant. The same distance bound $2$ gives
     the upper diameter bound. For the lower diameter bound,
     (\ref{eq:trace_norm_contraction_coefficient}) gives
-    \begin{align}
+    \begin{align*}
         2\kappa(T)
          & =\sup_{\substack{\lVert\psi\rVert=\lVert\phi\rVert=1 \\
                     \langle\psi,\phi\rangle=0}}
         \bigl\lVert T(\ketbra{\psi}{\psi})-T(\ketbra{\phi}{\phi})\bigr\rVert_{\tr}
         \le\sup_{\rho,\sigma\in\mc{D}_D}\lVert T(\rho)-T(\sigma)\rVert_{\tr},
-        \notag
-    \end{align}
+    \end{align*}
     since each orthogonal pure-state difference
     $T(\ketbra{\psi}{\psi})-T(\ketbra{\phi}{\phi})$ is an output-state
     difference.
@@ -4301,12 +4102,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     lies in $[0,1]$.
 \end{lemma}
 \begin{proof}\leanok
-    Pair $H-mI$ and $MI-H$ with a density matrix to bound its expectation.
-    The two extreme eigenvector projectors are density matrices with
-    expectations $m$ and $M$. If $m<M$, take their mixtures with weights
-    $(M-t)/(M-m)$ and $(t-m)/(M-m)$ to produce each expectation $t\in[m,M]$;
-    if $m=M$, either endpoint already suffices. For an effect, pairing
-    $H$ and $I-H$ with the same density matrix gives the probability bounds.
+    Since $mI\le H\le MI$, every expectation lies in $[m,M]$.
+    The projectors on the extreme eigenvectors have
+    expectations $m$ and $M$, and if $m<M$, their mixture with weights
+    $(M-t)/(M-m)$ and $(t-m)/(M-m)$ has expectation $t\in[m,M]$.
+    For an effect, $0\le m$ and $M\le1$.
 \end{proof}
 
 \begin{lemma}[Finite total variation]
@@ -4324,9 +4124,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     attained by taking exactly those entries. Summing
     $|x_i|=2\max(x_i,0)-x_i$ gives the maximum formula. The diagonal
     matrix with entries $|x_i|$ is positive semidefinite and squares to
-    $\operatorname{diag}(x)^\dagger \operatorname{diag}(x)$.
-    Uniqueness of the positive square root identifies the matrix
-    absolute value, and its trace gives the stated norm.
+    $\operatorname{diag}(x)^\dagger \operatorname{diag}(x)$,
+    so it is the absolute value of $\operatorname{diag}(x)$.
 \end{proof}
 
 \begin{definition}[Measurement event effect]
@@ -4356,10 +4155,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:finite_event_total_variation,def:povm_event_effect}
-    Subtract the diagonal vectors. Their difference sums to zero,
-    and each subset sum is the corresponding event difference.
-    The finite total variation identity gives both formulas and attains
-    the maximum.
+    The difference of the diagonal vectors sums to zero,
+    and its subset sums are the event differences. Apply Lemma~\ref{lem:finite_event_total_variation}.
 \end{proof}
 
 \begin{definition}[Real diagonal of a replacement center]
@@ -4381,10 +4178,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     matrices.
 \end{lemma}
 \begin{proof}\leanok
-    Summing the diagonal entries gives $\tr C_{\mathrm{rd}}=\sum_i\operatorname{Re}C_{ii}=\operatorname{Re}\tr C$.
-    A positive semidefinite matrix has real nonnegative diagonal entries, so
-    $C_{\mathrm{rd}}$ is positive semidefinite and retains trace one when $C$
-    is a density matrix.
+    $\tr C_{\mathrm{rd}}=\sum_i\operatorname{Re}C_{ii}=\operatorname{Re}\tr C$, and
+    a positive semidefinite matrix has nonnegative diagonal entries.
 \end{proof}
 
 \begin{theorem}[Real diagonal centers suffice with finite references]
@@ -4411,7 +4206,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{lem:measurement_replacement_real_diagonal_properties,
         thm:coordinate_block_pinching_trace_norm,lem:positive_effect_readout_channel}
     For any positive joint input $\rho$, the readout $(T_E\otimes\mathrm{id})(\rho)$
-    is Hermitian and already block diagonal in the classical outcome label
+    is Hermitian and block diagonal in the classical outcome label
     $\mathrm{fst}$. Pinching the lifted replacement $T'_C(X)=\tr(X)C$ in that
     label and taking its Hermitian part gives, since the reference marginal
     $\operatorname{tr}_A(\rho)$ is Hermitian,
@@ -4444,13 +4239,11 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{lem:povm_readout_event_total_variation,lem:hermitian_state_expectation_interval,
         thm:trace_memory_coefficient_characterizations}
-    For each event, every state expectation lies between the extreme
-    eigenvalues, so each event difference is bounded by its spectral
-    width. For an event of maximal width, take density inputs attaining
-    its largest and smallest eigenvalues, respectively. Their event
-    difference equals the maximum width, so the trace distance between
-    the readouts attains the upper bound. The output-diameter
-    characterization gives the coefficient.
+    Every state expectation of $H_S$ lies between its extreme
+    eigenvalues, so an event difference is at most the spectral
+    width. For an event of maximal width, density inputs with expectations
+    $\lambda_{\max}(H_S)$ and $\lambda_{\min}(H_S)$ attain the bound. The output diameter is
+    $2\kappa(T_E)$ by Theorem~\ref{thm:trace_memory_coefficient_characterizations}.
 \end{proof}
 
 \begin{theorem}[Exact worst-case error to a fixed diagonal center]
@@ -4470,10 +4263,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:povm_readout_event_total_variation,lem:hermitian_state_expectation_interval}
-    Bound every state expectation of every event by its largest
-    eigenvalue. An input attaining the largest eigenvalue of any
-    maximizing event attains the bound. Expanding the finite maximum
-    gives the stated inequalities.
+    By Lemma~\ref{lem:povm_readout_event_total_variation} the error at $\rho$ is
+    $2\max_S(\tr[H_S\rho]-\sum_{i\in S}p_i)$, and $\max_\rho\tr[H_S\rho]=\lambda_{\max}(H_S)$.
 \end{proof}
 
 \begin{lemma}[Signed slices with a reference]
@@ -4492,25 +4283,22 @@ Theorem~\ref{thm:trace_norm_abs}.
     diagonal. Its $i$th block is
     $L_\rho(F_i)=\operatorname{tr}_A[\rho(F_i\otimes I)]$ and its
     trace norm is the sum of the block trace norms. On a pure outer
-    product $\lvert v\rangle\langle v\rvert$ with $v_{a,r}=B_{r,a}$,
-    the slice is $BF_i^\top B^\dagger$. In particular, the normalized
+    product $\lvert v\rangle\langle v\rvert$ with $v=\sum_a\ket a\otimes B\ket a$,
+    \begin{tnmath}
+        \[ L_{\lvert v\rangle\langle v\rvert}(F_i) = \tn[trace=y_1]{ F_i & B \\ \cup & \\ \cap & \\ | & B^\dagger } = \tn{ B \\ F_i^{\mathsf T} \\ B^\dagger }\,. \]
+    \end{tnmath}
+    In particular, the normalized
     maximally entangled vector in positive dimension $d$ gives
     $F_i^\top/d$. If $\rho\ge0$ and $F_i$ is Hermitian, then
     $\lVert L_\rho(F_i)\rVert_{\tr}\le\tr L_\rho(|F_i|)$.
     The readout of an effect family $E_i$ minus replacement by a real
     diagonal $\operatorname{diag}(p)$ is the signed readout of
     $F_i=E_i-p_i I$, also after tensoring with the identity.
-    For the pure outer product, with $v=\sum_a\ket a\otimes B\ket a$ and with $\sum_a\ket{aa}$ drawn as a bent line, the line can be pulled straight:
-    \begin{tnmath}
-        \[ L_{\lvert v\rangle\langle v\rvert}(F_i) = \tn[trace=y_1]{ F_i & B \\ \cup & \\ \cap & \\ | & B^\dagger } = \tn{ B \\ F_i^{\mathsf T} \\ B^\dagger }\,. \]
-    \end{tnmath}
-\end{lemma}
+    \end{lemma}
 \begin{proof}\leanok
-    Taking the matrix entries of the readout gives the block formula
-    and the identity for the shifted effects. Substituting
-    $\rho_{(a,r),(b,s)}=B_{r,a}\overline{B_{s,b}}$ in the slice gives
-    the pure-state formula, with $B=I/\sqrt d$ for the maximally
-    entangled vector. When $\rho$ is positive, slicing against $F_i^+$
+    The matrix entries of the readout give the block formula
+    and the identity for the shifted effects. The maximally
+    entangled vector has $B=I/\sqrt d$. When $\rho$ is positive, slicing against $F_i^+$
     and $F_i^-$ gives positive matrices. The norm of their difference
     is at most the sum of their traces, which is the trace of the slice
     against $F_i^++F_i^-=|F_i|$.
@@ -4528,11 +4316,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     Let $F_i$ be a finite family of Hermitian matrices and put
     $S=\sum_i|F_i|$. The joint readout of a positive input $\rho$ with
     system marginal $\rho_A$ satisfies
-    \begin{align}
+    \begin{align*}
         \lVert(T_F\otimes\mathrm{id})(\rho)\rVert_{\tr}
         &\le \tr(\rho_A S).
-        \notag
-    \end{align}
+    \end{align*}
     For density inputs on a nonzero-dimensional input space, with any
     finite reference, this is bounded by $\lambda_{\max}(S)$. The
     maximally entangled input with reference dimension equal to the
@@ -4550,12 +4337,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     identity of the partial trace. For a density input on a
     nonzero-dimensional input space,
     Lemma~\ref{lem:hermitian_state_expectation_interval} gives
-    \begin{align}
-        m &\le \operatorname{Re}\tr(\rho_A S) \le \lambda_{\max}(S) = M,
-        \notag
-    \end{align}
-    where $m=\lambda_{\min}(S)$ and $M=\lambda_{\max}(S)$ are the extreme
-    eigenvalues of $S$. For the maximally entangled
+    $\tr(\rho_A S)\le\lambda_{\max}(S)$. For the maximally entangled
     input the norm of the $i$th block is $\lVert F_i\rVert_{\tr}/d$
     by transpose invariance, hence the value is $\tr(S)/d$. If $S$ is
     scalar, the upper bound equals this attained value.
@@ -4566,10 +4348,6 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.binaryMeasurePrepare}
     \leanok
     For measuring matrix $E$ and preparations $A,B$, define
-    \[
-      T(X)=\tr[(I-E)X]A+\tr[EX]B.
-    \]
-    In pictures,
     \begin{tnmath}
         \[ T(X) = \tn[trace=y]{ I-E \\ X }\;\tn{ A } \;+\; \tn[trace=y]{ E \\ X }\;\tn{ B }\,. \]
     \end{tnmath}
@@ -4592,11 +4370,9 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:hermitian_state_expectation_interval, def:channel}
-    The trace sums the two weights. For either positive semidefinite
-    effect $F$, its weight is the trace after applying the single Kraus
-    operator $\sqrt F$, by cyclicity. Composing with trace-and-prepare
-    gives a completely positive map, and adding the two outcomes gives
-    complete positivity of $T$. On a density input the first weight is
+    The two weights sum to $\tr X$. For either positive semidefinite
+    effect $F$, $\tr[FX]=\tr[\sqrt F X\sqrt F]$, so $X\mapsto\tr[FX]A$ is a map with the single Kraus
+    operator $\sqrt F$ followed by trace-and-prepare, hence completely positive. On a density input the first weight is
     one minus the second, and the second is real and fills the stated
     closed interval.
 \end{proof}
@@ -4623,9 +4399,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     largest at the endpoints $m,M$, which are attained. The output
     diameter characterization gives the coefficient. For the upper
     bound on the replacement error, every parameter lies at most
-    $(M-m)/2$ from the midpoint. For the lower bound, the sum of the
-    distances from any center to the two endpoints is at least their
-    separation. These arguments also cover a singleton output set.
+    $(M-m)/2$ from the midpoint. For the lower bound, the
+    distances from any center to the two endpoints sum to at least their
+    separation.
 \end{proof}
 
 \begin{theorem}[Finite matrix-game minimax certificates]
@@ -4637,8 +4413,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     exist probability vectors $p,q$ and a value $v$ such that
     $\sum_i p_i A_{ij}\le v$ for every column $j$ and
     $\sum_j q_j A_{ij}\ge v$ for every row $i$.
-    These are the minimizing row player's and maximizing column player's
-    certificates, respectively. More generally, any row upper bound is at
+    Any row upper bound is at
     least any column lower bound, so $v$ is both the least achievable row
     bound and the greatest achievable column bound. This is
     \href{https://doi.org/10.1007/BF01448847}{von Neumann's finite minimax theorem}.
@@ -4655,9 +4430,9 @@ Theorem~\ref{thm:trace_norm_abs}.
         \qquad\text{for all }p'\in\Delta_\iota,\; q'\in\Delta_\kappa.
     \]
     Evaluating at pure strategies $q'=\mathbf e_j$ and $p'=\mathbf e_i$ gives
-    $\sum_i p_i A_{ij}\le v\le \sum_j q_j A_{ij}$.
+    $\sum_i p_i A_{ij}\le v\le \sum_{j'} q_{j'} A_{ij'}$ for all $i,j$.
     For weak duality, average the pure-strategy bounds against the opposing
-    player's distribution and interchange the two finite sums.
+    distribution and interchange the two sums.
 \end{proof}
 
 \begin{definition}[Event distributions and their readout certificates]
@@ -4687,8 +4462,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     \]
     Both optima are attained, and a minimizing density is diagonal.
     Each event distribution certifies a lower bound (with the factor of
-    two) even against nondiagonal density centers. The inputs here are
-    ordinary density matrices, with no reference system.
+    two) even against nondiagonal density centers. The inputs are
+    ordinary density matrices, without a reference system.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:finite_game_minimax_certificate,
@@ -4722,23 +4497,18 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:hjpw_finite_separating_effects}
     Let $\rho$ be a positive operator on an input and a finite reference.
     If $-sI\le F\le sI$, then the conditional slice
-    $Y=\operatorname{tr}_{\mathrm{in}}[\rho(F\otimes I)]$ satisfies
-    $\lVert Y\rVert_{\tr}\le s\tr[\rho]$. Its $(a,b)$ entry is
-    $\tr[F\rho_{ab}]$, where $\rho_{ab}$ is the input matrix obtained
-    by holding the reference indices fixed. Neither $\rho$ nor its
-    reference marginal need be invertible or normalized.
-    In pictures,
     \begin{tnmath}
-        \[ Y = \tn[trace=y_1]{ \rho : wide=2 & \\ F & | }\,. \]
+        \[ Y = \tn[trace=y_1]{ \rho : wide=2 & \\ F & | } \]
     \end{tnmath}
+    satisfies $\lVert Y\rVert_{\tr}\le s\tr[\rho]$. Its $(a,b)$ entry is
+    $\tr[F\rho_{ab}]$, where $\rho_{ab}$ is the input matrix at fixed reference indices.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:boundary_trace_norm_algebra}
     Slice against $(sI+F)/2$ and $(sI-F)/2$ to obtain positive matrices
-    $P,N$. Positivity follows by moving the square root of the effect
-    around the partial trace on the input factor. Linearity gives
-    $P-N=Y$ and $P+N=s\operatorname{tr}_{\mathrm{in}}\rho$. The norm of
-    $P-N$ is bounded above by the sum of their traces.
+    $P,N$: move the square root of the effect
+    around the trace on the input. Then
+    $P-N=Y$ and $P+N=s\operatorname{tr}_{\mathrm{in}}\rho$, so $\lVert Y\rVert_{\tr}\le\tr P+\tr N=s\tr\rho$.
 \end{proof}
 
 \begin{definition}[Fair Pauli X or Z readout]
@@ -4758,11 +4528,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{POVM.randomXZCenter_mem_density}
     \leanok
     \uses{def:fair_pauli_xz_readout,def:density_matrices}
-    The uniform replacement matrix $I_4/4$ is a valid density matrix.
+    The uniform replacement matrix $I_4/4$ is a density matrix.
 \end{lemma}
 \begin{proof}\leanok
-    Its four diagonal entries equal $1/4\ge0$, so $I_4/4$ is positive
-    semidefinite and satisfies $\tr(I_4/4)=4\cdot(1/4)=1$.
+    It is diagonal with four entries $1/4$.
 \end{proof}
 
 \begin{theorem}[Ordinary replacement radius of the fair Pauli readout]
@@ -4831,14 +4600,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{def:binary_measure_prepare}
     Let $C_c=(1-c)A+cB$ be the fixed preparation, $c\in\mathbb R$.
-    For an arbitrary joint input $\rho$, the difference between the
-    lifted binary map and the lifted replacement factors as
-    \[
-      (T\otimes\operatorname{id})(\rho)-C_c\otimes
-        \operatorname{tr}_{\mathrm{in}}\rho
-      =(B-A)\otimes
-        \operatorname{tr}_{\mathrm{in}}[\rho((E-cI)\otimes I)].
-    \]
+    For an arbitrary joint input $\rho$,
+    \begin{tnmath}
+        \[ (T\otimes\operatorname{id})(\rho)-C_c\otimes\operatorname{tr}_{\mathrm{in}}\rho
+        = \tn[trace=y_2]{ B-A : gate, green & \rho : wide=2 & \\ | & E-cI : gate, orange & | }\,. \]
+    \end{tnmath}
     For Hermitian $E$ on a nonzero input space with spectral endpoints
     $m,M$, the trace norm on density inputs is at most
     $\max(c-m,M-c)\lVert B-A\rVert_{\tr}$. For positive $E$ this
@@ -4847,9 +4613,8 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:conditional_slice_order_trace_norm,lem:hermitian_state_expectation_interval}
-    Evaluate the binary and replacement formulas on each matrix block
-    indexed by the reference coordinates. Their difference is the stated
-    tensor product. The shifted effect lies between $-sI$ and $sI$ for
+    In $T(X)-\tr[X]C_c$ the weight of $B$ is $\tr[(E-cI)X]$ and that of $A$ is
+    $\tr[((I-E)-(1-c)I)X]=-\tr[(E-cI)X]$. The shifted effect lies between $-sI$ and $sI$ for
     $s=\max(c-m,M-c)$; the slice bound and trace-norm multiplicativity on
     tensor products give the upper bound. For an input state whose
     expectation is the farther endpoint, tensor with any reference state.
@@ -4871,8 +4636,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     At $c=(m+M)/2$ the two endpoint distances are both $(M-m)/2$,
     so the upper bound equals $\kappa(T)$. A one-dimensional reference
     recovers the ordinary density-input error and hence its minimax
-    lower bound. Thus entangled inputs do not increase the optimal error
-    for this binary class.
+    lower bound.
 \end{proof}
 
 
@@ -4977,7 +4741,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     positive input dimension this gives $2(1-1/n)\kappa(T)$, with
     $\kappa(T)$ the trace-memory coefficient. If an arbitrary output
     matrix has error at most $r\geq0$, a diagonal density replacement
-    has error at most $2(1-1/n)r$. No reference system is included.
+    has error at most $2(1-1/n)r$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:probability_simplex_jung,def:trace_memory_coefficient}
@@ -5001,7 +4765,6 @@ Theorem~\ref{thm:trace_norm_abs}.
     \[
         w=\max_i(M_i-m_i),\qquad L=\sum_i M_i-1,\qquad U=1-\sum_i m_i.
     \]
-    No convexity assumption on $S$ is needed.
 \end{definition}
 
 \begin{lemma}[Absolute-sum bounds in three coordinates]
@@ -5035,8 +4798,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     The absolute-sum diameter of $S$ is $2w$ and is attained.
     Over all real centers, the optimal worst-case error is $w$.
     It is attained at the nonnegative center
-    $p_i=1-\sum_{j\ne i}c_j$, where $c_j=(m_j+M_j)/2$.
-    The center need not have unit total mass.
+    $p_i=1-\sum_{j\ne i}c_j$, where $c_j=(m_j+M_j)/2$, whose total mass may differ from one.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:probability_triple_absolute_sum}
@@ -5136,14 +4898,9 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:hermitian_state_expectation_interval,lem:readout_center_density_diagonal}
-    Positivity and the identity resolution give probability vectors.
-    For each effect $E_i$, the state expectation interval yields
-    \[
-        \{\operatorname{tr}(E_i\rho)\mid\rho\text{ a density matrix}\}
-        =[\lambda_{\min}(E_i),\lambda_{\max}(E_i)],
-    \]
-    so the coordinates lie in $[m_i,M_i]$ and density matrices in the
-    extreme eigenspaces realize both endpoints. The trace norm of a real
+    Positivity and $\sum_iE_i=I$ give probability vectors.
+    By Lemma~\ref{lem:hermitian_state_expectation_interval}, $q_i(\rho)$ ranges over
+    $[\lambda_{\min}(E_i),\lambda_{\max}(E_i)]$, with both endpoints attained. The trace norm of a real
     diagonal matrix is the absolute sum of its diagonal. Since the
     diagonal projection fixes every readout,
     $\operatorname{diag}(T(\rho)-C)=T(\rho)-\operatorname{diag}(C)$, its
@@ -5174,22 +4931,14 @@ Theorem~\ref{thm:trace_norm_abs}.
     Transfer the probability-triple diameter and the two attainable
     diagonal centers to matrices; halving the attained output-state
     diameter $2w$ gives $\kappa(T)=w$. For any matrix center $C$ with
-    worst-case error at most $R$ and any density pair $(P,Q)$ attaining
+    worst-case error at most $r$ and any density pair $(P,Q)$ attaining
     the diameter $2w$, the triangle inequality gives
     \[
         2w=\lVert T(P)-T(Q)\rVert_{\tr}
-        \le\lVert T(P)-C\rVert_{\tr}+\lVert T(Q)-C\rVert_{\tr}\le 2R,
+        \le\lVert T(P)-C\rVert_{\tr}+\lVert T(Q)-C\rVert_{\tr}\le 2r,
     \]
-    so $w\le R$. For a density center $C$, the diagonal projection
-    satisfies $\operatorname{diag}(T(\rho)-C)=T(\rho)-\operatorname{diag}(C)$,
-    giving
-    \[
-        \sum_i\lvert q_i(\rho)-C_{ii}\rvert
-        =\lVert T(\rho)-\operatorname{diag}(C)\rVert_{\tr}
-        \le\lVert T(\rho)-C\rVert_{\tr},
-    \]
-    so passing to the diagonal of $C$ yields a probability center with no
-    greater error, and the scalar lower bound transfers to all density
+    so $w\le r$. For a density center $C$, Lemma~\ref{lem:three_outcome_spectral_extrema} replaces $C$ by its
+    diagonal, a probability center with no greater error, so the scalar lower bound holds for all density
     centers.
 \end{proof}
 
@@ -5209,8 +4958,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     The effects are $(1-s)I/3+s|i\rangle\langle i|$. Each output
     coordinate is $(1-s)/3+s\rho_{ii}$ and $\rho_{ii}$ ranges
     from zero to one, with both extremes attained at basis states.
-    Thus all widths are $s$, and $L=2s$, $U=s$. Substitute these
-    values into the two formulas.
+    Thus all widths are $s$, and $L=2s$, $U=s$.
 \end{proof}
 
 \begin{theorem}[Trace-memory bounds for products]
@@ -5223,10 +4971,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     $T,S$, if $S$ sends states to states, then
     $\kappa(T\circ S)\le\kappa(T)\kappa(S)$. In particular, if every factor
     $T_j$ of a finite product sends states to states, then
-    \begin{align}
+    \begin{align*}
         \kappa(T_m\circ\cdots\circ T_1) & \le \prod_{j=1}^m\kappa(T_j).
-        \notag
-    \end{align}
+    \end{align*}
     For powers of a single state-preserving map the bound is
     $\kappa(T^n)\le\kappa(T)^n$.
     See \cite[Proposition~2.4]{Pathirana2026AsymptoticReplacement}.
@@ -5246,11 +4993,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{def:trace_norm,def:trace_prepare_map,def:density_matrices}
     The induced trace norm of a complex-linear map $L$ is
-    \begin{align}
+    \begin{align*}
         \lVert L\rVert_{1\to1}
          & = \sup_{X\ne0}\frac{\lVert L(X)\rVert_{\tr}}{\lVert X\rVert_{\tr}}.
-        \notag
-    \end{align}
+    \end{align*}
     The supremum is zero on a zero-dimensional input space. The optimal
     replacement error is the infimum of $\lVert T-R_\zeta\rVert_{1\to1}$
     over output density matrices $\zeta$, where
@@ -5275,10 +5021,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     Frobenius norm and hence by $\lVert X\rVert_{\tr}$. Triangle inequality
     and homogeneity bound every nonzero quotient by the sum of the trace
     norms of the images of the matrix units. The supremum is therefore
-    finite and is the least bound. If the domain consists only of zero,
-    the least nonnegative bound is zero. Applying the matrix triangle
-    inequality to $(S+T)(X)$ and using the least-bound characterization
-    gives the induced-norm triangle inequality.
+    finite and is the least bound. The triangle inequality for $(S+T)(X)$
+    gives that of the induced norm.
 \end{proof}
 
 \begin{lemma}[Reference lift of a trace-and-prepare map]
@@ -5290,21 +5034,17 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:partial_trace,lem:rectangular_trace_norm_kronecker}
     For every matrix $C$, the replacement $R_C(X)=\tr(X)C$ acts on a
     joint input $\rho$ as
-    $(R_C\otimes\operatorname{id})(\rho)=C\otimes\rho_{\mathrm{ref}}$.
+    \begin{tnmath}
+        \[ (R_C\otimes\operatorname{id})(\rho) = \tn[trace=y_2]{ C & \rho : wide=2 & } = C\otimes\rho_{\mathrm{ref}}\,. \]
+    \end{tnmath}
     On a joint density input this has trace norm $\lVert C\rVert_{\tr}$,
     and the difference for centers $C,D$ has norm $\lVert C-D\rVert_{\tr}$.
-    Neither center needs to be Hermitian. The channel and reference
+    The channel and reference
     conventions are those of \cite[Sections~2.3 and 3.3]{Watrous2018TheoryQuantumInformation}.
-    In pictures, with the reference on the right,
-    \begin{tnmath}
-        \[ (R_C\otimes\operatorname{id})(\rho) = \tn[trace=y_2]{ C & \rho : wide=2 & }\,. \]
-    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Apply the trace-and-prepare formula to each slice with the two
-    reference coordinates held fixed. Trace-norm multiplicativity and
-    the fact that the reference marginal has trace norm one give both
-    norm identities.
+    Apply $R_C$ at fixed reference coordinates. The trace norm is multiplicative and
+    $\lVert\rho_{\mathrm{ref}}\rVert_{\tr}=1$.
 \end{proof}
 
 \begin{definition}[Worst replacement error over finite references]
@@ -5374,8 +5114,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     Hilbert--Schmidt norm. It is compact in finite dimension and convex
     by convexity of $F_T$. Given any eligible center, intersect its
     sublevel set with the closed eligible class and minimize there by
-    the extreme value theorem. Centers outside this sublevel set
-    cannot improve the minimum.
+    the extreme value theorem.
 \end{proof}
 
 \begin{theorem}[Quantitative comparison with replacement]
@@ -5387,11 +5126,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{def:trace_memory_induced_norm,def:trace_memory_coefficient}
     Fix a reference state $\tau$. For any output matrix $\zeta$,
-    \begin{align}
+    \begin{align*}
         \kappa(T)                          & \le\lVert T-R_\zeta\rVert_{1\to1}, &
         \lVert T-R_{T(\tau)}\rVert_{1\to1} & \le4\kappa(T).
-        \notag
-    \end{align}
+    \end{align*}
     On Hermitian inputs the upper constant is $2$ instead of $4$.
     If $T$ preserves states, the infimum over output states lies between
     $\kappa(T)$ and the error for $R_{T(\tau)}$. In particular
@@ -5476,7 +5214,6 @@ Theorem~\ref{thm:trace_norm_abs}.
     the Frobenius metric: apply the rectangular product bound to $A\Id$ and
     use the reverse triangle inequality. The payoff is therefore continuous
     on the compact product of unit spheres, so a maximizing pair exists.
-    No positivity or adjoint-preservation assumption on $T$ is needed.
 \end{proof}
 
 \begin{theorem}[Reference independence and vanishing memory]
@@ -5509,18 +5246,23 @@ Theorem~\ref{thm:trace_norm_abs}.
     Evaluating at any input density matrix attains it. The diameter identity
     bounds the distance for evolved centers. For the limit equivalence, the
     comparison bounds give
-    \begin{align}
-        0 & \le\kappa(T_i)\le\lVert T_i-R_{T_i(\tau)}\rVert_{1\to1}\le 4\kappa(T_i),
-        \notag
-    \end{align}
-    so squeezing in both directions yields $\kappa(T_i)\longrightarrow0$ if
-    and only if $\lVert T_i-R_{T_i(\tau)}\rVert_{1\to1}\longrightarrow0$.
+    \[ 0\le\kappa(T_i)\le\lVert T_i-R_{T_i(\tau)}\rVert_{1\to1}\le 4\kappa(T_i). \]
     For state-preserving $T_i$ the evolved centers are states, and the lower
     bound against an arbitrary replacement gives the converse for any other
     family.
 \end{proof}
 
 \section{Pullback replacement for two-sided channel products}
+\begin{tntensors}
+    \tndeclare{X,A,B,C,Y,V,M}{gate, green}
+    \tndeclare{P}{gate, green}
+    \tndeclare{\rho,\rho_i,\sigma_i,\tau_i}{gate, green}
+    \tndeclare{E,I-E,F,F_i,\operatorname{diag}(c_i)}{gate, orange}
+    \tndeclare{U,U^\dagger,B^\dagger}{gate, blue}
+    \tndeclare[circuit]{T_s,T_{s+1},T_{s+n-1},T_{s+m-1},T_{s+m},T_{s+m+n-1}}{op, orange}
+    \tndeclare[circuit]{W(s+u,l),W(t-j,L)}{op, orange}
+    \tndeclare[circuit]{W(s,u),W(s+u+l,n-u-l),W(t-j+L,j-N-L),U_t(N)}{op, gray}
+\end{tntensors}
 
 \begin{definition}[Chronological and terminal windows]
     \label{def:trace_memory_time_windows}
@@ -5528,19 +5270,13 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     Let $T_s:\MN{D}\to\MN{D}$ be a two-sided sequence of complex-linear
     maps indexed by $s\in\mathbb Z$. The length-$n$ window starting at $s$
-    is $W(s,n)$. Its recurrence is
-    \begin{align}
-        W(s,0)&=\operatorname{id},&
-        W(s,n+1)&=T_{s+n}\circ W(s,n).
-        \notag
-    \end{align}
+    is, with time to the right,
+    \begin{tnmath}
+        \[ W(s,n) = \circuit{ T_s & T_{s+1} & \cdots & T_{s+n-1} }\,,\qquad W(s,0)=\operatorname{id}. \]
+    \end{tnmath}
     For terminal time $t$, write $U_t(n)=W(t-n,n)$. When $s\le t$ the
     window $\Phi_{t:s}$ is $W(s,t-s)$; for $s>t$ it is the identity by
-    convention, so its values there do not affect a limit at $s\to-\infty$.
-    With time to the right, a window is the chain
-    \begin{tnmath}
-        \[ W(s,n) = \circuit{ T_s & T_{s+1} & \cdots & T_{s+n-1} }\,. \]
-    \end{tnmath}
+    convention.
 \end{definition}
 
 \begin{lemma}[Window splitting and cofinal initial times]
@@ -5551,34 +5287,23 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.tendsto_channelPastWindow_iff}
     \leanok
     \uses{def:trace_memory_time_windows,def:density_matrices}
-    Chronological windows split at any intermediate time. In particular,
-    \begin{align}
-        W(s,m+n)&=W(s+m,n)\circ W(s,m),\\
-        U_t(m+n)&=U_t(n)\circ W(t-m-n,m),\\
-        U_{t+1}(n+1)&=T_t\circ U_t(n).
-        \notag
-    \end{align}
-    Moreover, if another sequence $(V_t)_{t\in\mathbb Z}$ satisfies
+    Chronological windows split at any intermediate time,
+    \begin{tnmath}
+        \[ W(s,m+n) = \circuit{ T_s & \cdots & T_{s+m-1} & T_{s+m} & \cdots & T_{s+m+n-1} \\ W(s,m) : brace, below \on (1,1)..(3,1) \\ W(s+m,n) : brace, below \on (4,1)..(6,1) }\,. \]
+    \end{tnmath}
+    In particular $U_t(m+n)=U_t(n)\circ W(t-m-n,m)$ and $U_{t+1}(n+1)=T_t\circ U_t(n)$.
+    If another sequence $(V_t)_{t\in\mathbb Z}$ satisfies
     $V_t=T_{t+a}$ for a fixed shift $a\in\mathbb Z$ and all $t\in\mathbb Z$,
     then its chronological windows $W_V(s,n)$ satisfy
-    \begin{align}
+    \begin{align*}
         W_V(s,n)&=W_T(s+a,n).
-        \notag
-    \end{align}
+    \end{align*}
     If every map preserves states, every window does. For any observable
     $F$ of a map, convergence of $F(\Phi_{t:s})$ as $s\to-\infty$ is
     equivalent to convergence of $F(U_t(n))$ as $n\to\infty$.
-    The first splitting is
-    \begin{tnmath}
-        \[ \circuit{ T_s & \cdots & T_{s+m-1} & T_{s+m} & \cdots & T_{s+m+n-1} \\ W(s,m) : brace, below \on (1,1)..(3,1) \\ W(s+m,n) : brace, below \on (4,1)..(6,1) }\,. \]
-    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Induct on the length of the later window for the split. The terminal
-    identities substitute the start times and use the defining recurrence.
-    For the shift identity, induction on $n$ gives
-    $W_V(s,n+1)=V_{s+n}\circ W_V(s,n)=T_{s+a+n}\circ W_T(s+a,n)=W_T(s+a,n+1)$.
-    State preservation is closed under composition. The integer initial
+    The split and the shift identity follow by induction on $n$. State preservation is closed under composition. The integer initial
     times $t-n$ are cofinal toward $-\infty$; conversely $(t-s)_+$ tends
     to infinity as $s\to-\infty$ and inverts the change of index for $s\le t$.
 \end{proof}
@@ -5591,16 +5316,14 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{lem:trace_memory_window_splitting}
     If $T(\theta\omega,t)=T(\omega,t+a)$ for an integer step $a$, then
-    \begin{align}
+    \begin{align*}
         T(\theta^n\omega,t) &= T(\omega,t+na).
-        \notag
-    \end{align}
+    \end{align*}
     For invertible $\theta$ with $a=1$, the inverse iterates satisfy
     $T(\theta^{-n}\omega,t)=T(\omega,t-n)$. Under unit forward covariance,
-    \begin{align}
+    \begin{align*}
         U_0(n)(\theta^n\omega) &= W(0,n)(\omega).
-        \notag
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     Induct on $n$, applying the one-step relation at $\theta^n\omega$
@@ -5619,11 +5342,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     Suppose all $T_s$ preserve states and the input has a density matrix.
     At fixed $t$, for any input states $\rho,\sigma$ and lengths $m,n$
     at least $k$,
-    \begin{align}
+    \begin{align*}
         \lVert U_t(m)(\rho)-U_t(n)(\sigma)\rVert_{\tr}
         &\le 2\kappa(U_t(k)).
-        \notag
-    \end{align}
+    \end{align*}
     If $\kappa(U_t(n))\to0$, then $U_t(n)(\rho)\xrightarrow[n\to\infty]{}\eta_t$
     for every density matrix $\rho$, with $\eta_t$ independent of $\rho$.
 \end{theorem}
@@ -5646,10 +5368,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:trace_memory_time_windows,def:trace_memory_induced_norm}
     A family of states $(\eta_t)_{t\in\mathbb Z}$ is a pullback replacement
     family if, at every fixed terminal time $t$,
-    \begin{align}
+    \begin{align*}
         \lVert U_t(n)-R_{\eta_t}\rVert_{1\to1}&\longrightarrow0.
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{theorem}[Pullback memory loss and unique replacement]
@@ -5673,21 +5394,19 @@ Theorem~\ref{thm:trace_norm_abs}.
         thm:trace_norm_frobenius_comparison,lem:trace_memory_state_norm_bounds}
     If the memory tends to zero, let $\eta_t$ be the common state limit.
     The induced-norm triangle inequality gives
-    \begin{align}
+    \begin{align*}
         \kappa(U_t(n))
         &\le \lVert U_t(n)-R_{\eta_t}\rVert_{1\to1}\\
         &\le 4\kappa(U_t(n))+\lVert U_t(n)(\tau)-\eta_t\rVert_{\tr}.
-        \notag
-    \end{align}
+    \end{align*}
     The Frobenius-to-trace norm bound sends the state-limit term to zero.
     The first inequality also proves the converse for any candidate
     replacement family. Evaluating at a reference state of trace norm one
     gives
-    \begin{align}
+    \begin{align*}
         \lVert U_t(n)(\tau)-\eta_t\rVert_{\tr}
         &\le \lVert U_t(n)-R_{\eta_t}\rVert_{1\to1}.
-        \notag
-    \end{align}
+    \end{align*}
     Therefore any two families give the same state limit at every $t$.
 \end{proof}
 
@@ -5707,12 +5426,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     $W(t,n)(\eta_t)=\eta_{t+n}$, and
     $\lVert R_{U_t(n)(\tau)}-R_{\eta_t}\rVert_{1\to1}\longrightarrow 0$
     for every reference state $\tau$. The quantitative estimates in both directions are
-    \begin{align}
+    \begin{align*}
         \lVert U_t(n)(\tau)-\eta_t\rVert_{\tr}&\le 2\kappa(U_t(n)),\\
         \lVert U_t(n)-R_{\eta_t}\rVert_{1\to1}&\le 4\kappa(U_t(n)),\\
         \lVert W(t,n)-R_{\eta_{t+n}}\rVert_{1\to1}&\le 4\kappa(W(t,n)).
-        \notag
-    \end{align}
+    \end{align*}
     Thus forward memory decay at $t$ gives forward replacement by the
     same boundary family.
 \end{theorem}
@@ -5721,8 +5439,7 @@ Theorem~\ref{thm:trace_norm_abs}.
         thm:trace_memory_coefficient_characterizations,
         thm:trace_memory_reference_independence,thm:trace_memory_replacement_comparison}
     The terminal recurrence gives $U_{t+1}(n+1)(\tau)=T_t(U_t(n)(\tau))$.
-    The left side converges to $\eta_{t+1}$, and continuity of the linear
-    map gives $T_t(\eta_t)$ as the right-side limit. Iterate the one-step
+    The left side converges to $\eta_{t+1}$ and the right side to $T_t(\eta_t)$. Iterate the one-step
     identity for the forward window, or start it at $t-n$ to get
     $U_t(n)(\eta_{t-n})=\eta_t$. Comparing the outputs on $\tau$ and
     $\eta_{t-n}$ gives the trace-norm estimate of
@@ -5749,20 +5466,21 @@ Theorem~\ref{thm:trace_norm_abs}.
     at $s$. Its coefficient is at most one. For any offset $u$ and
     length $l$ with $u+l\le n$, and one-step bounds
     $\kappa(T_{s+j})\le b_{s+j}$ for $0\le j<n$, one has
-    \begin{align}
+    \begin{align*}
         \kappa(W(s,m+k))&\le \kappa(W(s+m,k))\kappa(W(s,m)),\\
         \kappa(W(s,n))&\le \kappa(W(s+u,l)),\\
         \kappa(W(s,n))&\le\prod_{j=0}^{n-1}b_{s+j}.
-        \notag
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     The diameter of a set of states is at most two, and the coefficient
-    equals half the diameter of the outputs. Split the larger window at
-    the endpoints of the contained window. Submultiplicativity applies
-    because each inner product preserves states; the prefix and suffix
-    contribute factors at most one. The one-step product follows by
-    induction, using the unit bound for the empty product.
+    equals half the diameter of the outputs. The first bound is submultiplicativity
+    (Theorem~\ref{thm:trace_memory_coefficient_products}); in the second,
+    \begin{tnmath}
+        \[ W(s,n) = \circuit{ W(s,u) & W(s+u,l) & W(s+u+l,n-u-l) }\,, \]
+    \end{tnmath}
+    the prefix and the suffix contribute factors at most one. The third follows by
+    induction, with the unit bound for the empty product.
 \end{proof}
 
 \begin{proposition}[Accumulated one-step budgets]
@@ -5781,8 +5499,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{proposition}
 \begin{proof}\leanok
     The individual factors $1-a_{s+j}$ are nonnegative by the
-    coefficient bounds. Apply $1-x\le e^{-x}$ at each step and use
-    multiplicativity of the exponential. For the threshold estimate,
+    coefficient bounds. Apply $1-x\le e^{-x}$ at each step. For the threshold estimate,
     split the product into the good steps, whose factors are at most
     $1-r$, and the other steps, whose factors are at most one.
 \end{proof}
@@ -5831,22 +5548,21 @@ Theorem~\ref{thm:trace_norm_abs}.
     Suppose the maps preserve states and have uniform $(\ell,M,q)$ good
     blocks. Each length-$M$ window has coefficient at most $q$. For
     $M>0$ and $0\le q$, writing $k=\lfloor n/M\rfloor$ gives
-    \begin{align}
+    \begin{align*}
         \kappa(W(s,n)) &\le q^k,\qquad
         \operatorname{diam}_{\tr}(W(s,n)(\mathcal S))\le 2q^k,\\
         \lVert W(s,n)-R_{W(s,n)(\tau)}\rVert_{1\to1}&\le 4q^k
         \qquad(\tau\in\mathcal S).
-        \notag
-    \end{align}
+    \end{align*}
     For $0<q<1$, the coefficient is at most
     $q^{-1}\exp((\log q)n/M)$.
     See \cite[Proposition~3.9]{Pathirana2026AsymptoticReplacement}.
 \end{proposition}
 \begin{proof}\leanok
     A length-$M$ window inherits the bound from its contained good
-    block. Multiply the estimates of the $k$ whole chunks and use the
-    unit bound on the remainder. The diameter and induced-norm bounds
-    follow from their respective coefficient estimates. For the
+    block. Multiply the bounds of $k$ successive windows of length $M$ and use the
+    unit bound on the remainder. The diameter is $2\kappa$, and the induced-norm bound is
+    Theorem~\ref{thm:trace_memory_replacement_comparison}. For the
     exponential form use $k\ge n/M-1$ and $\log q<0$.
 \end{proof}
 
@@ -5861,13 +5577,12 @@ Theorem~\ref{thm:trace_norm_abs}.
     coefficient decays to zero for every sequence of starting times.
     If a reference state exists, the unique pullback replacement family
     $(\eta_t)$ satisfies
-    \begin{align}
+    \begin{align*}
         \lVert U_t(n)-R_{\eta_t}\rVert_{1\to1}
         &\le4q^{\lfloor n/M\rfloor},\\
         \lVert W(s,n)-R_{\eta_{s+n}}\rVert_{1\to1}
         &\le4q^{\lfloor n/M\rfloor}.
-        \notag
-    \end{align}
+    \end{align*}
 \end{corollary}
 \begin{proof}\leanok
     The bound independent of the starting time tends to zero as
@@ -5893,8 +5608,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{lemma}
 \begin{proof}\leanok
     Apply the disjoint-block bound with endpoints $jL$ and $(j+1)L$.
-    The last complete block ends at $kL\le n$; no bound better
-    than one is needed for the leftover steps.
+    The last complete block ends at $kL\le n$, and the remaining steps have coefficient at most one.
 \end{proof}
 
 \begin{proposition}[Expectation and tail for independent block bounds]
@@ -5971,7 +5685,6 @@ Theorem~\ref{thm:trace_norm_abs}.
     \]
     If suitable block bounds exist for each integer starting time,
     this convergence holds simultaneously at every starting time.
-    No independence between different starting times is required.
 \end{theorem}
 \begin{proof}\leanok
     The geometric upper bounds for the events $Y_k\ge\eta^k$
@@ -5980,12 +5693,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     events occur. The aligned-block bound lifts this to all windows
     once $\lfloor n/L\rfloor$ is large. The uniform pairwise estimate
     is at most twice the coefficient in trace norm. For convergence
-    choose $\eta\in(r,1)$; the eventual upper bound gives
-    \[
-        0\le\kappa(W(s,n))\le\eta^{\lfloor n/L\rfloor}\to 0
-        \qquad(n\to\infty),
-    \]
-    and squeezing yields $\lim_{n\to\infty}\kappa(W(s,n))=0$ almost surely.
+    choose $\eta\in(r,1)$, so that $0\le\kappa(W(s,n))\le\eta^{\lfloor n/L\rfloor}\to 0$.
     Integer starting times form a countable set, so their full-measure events
     can be intersected.
 \end{proof}
@@ -6125,11 +5833,12 @@ Theorem~\ref{thm:trace_norm_abs}.
     The enlarged prefix therefore satisfies
     $\kappa\le q\,q^k=q^{k+1}$. In the pullback direction, given a
     witness length $N$ with $\kappa(U_t(N))\le q^k$, choose a good start
-    at $t-j$ with $j\ge N+L$ and set $m=j-N\ge L$, so $U_t(j)=U_t(N)\circ
-    W(t-j,m)$ with the good block $W(t-j,L)$ inside the prefix
-    $W(t-j,m)$. Splitting and submultiplicativity then yield
-    $\kappa(U_t(j))\le\kappa(U_t(N))\,\kappa(W(t-j,m))\le
-    \kappa(U_t(N))\,\kappa(W(t-j,L))\le q^k q=q^{k+1}$.
+    at $t-j$ with $j\ge N+L$. In
+    \begin{tnmath}
+        \[ U_t(j) = \circuit{ W(t-j,L) & W(t-j+L,j-N-L) & U_t(N) } \]
+    \end{tnmath}
+    the first factor has $\kappa\le q$, the second $\kappa\le1$ and the last $\kappa\le q^k$, so
+    $\kappa(U_t(j))\le q^{k+1}$.
     Extending either witness cannot increase its coefficient.
     Since $q^k\to0$, this proves the respective limits.
 \end{proof}
@@ -6166,10 +5875,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     $T(\theta^{-j}\omega,t)=T(\omega,t-j)$, so arbitrarily late
     visits under $\theta^{-1}$ yield arbitrarily remote good windows
     in the past. The pullback
-    replacement equivalence applies pathwise. This proves an
-    almost-sure memory-loss consequence of
-    \cite[Section~4.2]{Pathirana2026AsymptoticReplacement}, without a
-    Lyapunov limit or a rate in elapsed time.
+    replacement equivalence applies pathwise. This is the
+    almost-sure memory loss in
+    \cite[Section~4.2]{Pathirana2026AsymptoticReplacement}, without its Lyapunov limit or a rate.
 \end{proof}
 
 \begin{lemma}[Frobenius continuity of the trace-memory coefficient]
@@ -6184,25 +5892,22 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lVert L(A)\rVert_{\mathrm F}/\lVert A\rVert_{\mathrm F}$ for the
     operator norm induced by the Frobenius norm $\lVert\cdot\rVert_{\mathrm F}$.
     For complex-linear maps with output matrix dimension $b$,
-    \begin{align}
+    \begin{align*}
         |\kappa(S)-\kappa(T)|
         &\le \sqrt b\,\lVert S-T\rVert_{\mathrm{F}\to\mathrm{F}} .
-        \notag
-    \end{align}
+    \end{align*}
     Thus a Borel-measurable random map has a measurable coefficient.
-    Positivity and trace preservation are not needed.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:trace_norm_frobenius_comparison,
         thm:trace_memory_coefficient_characterizations}
     For any matrix $A$, the two norm comparisons give
-    \begin{align}
+    \begin{align*}
         \lVert (S-T)(A)\rVert_{\tr}
         &\le \sqrt b\,\lVert(S-T)(A)\rVert_{\mathrm F}\\
         &\le \sqrt b\,\lVert S-T\rVert_{\mathrm{F}\to\mathrm{F}}\,
             \lVert A\rVert_{\tr}.
-        \notag
-    \end{align}
+    \end{align*}
     Take $A=\rho-\sigma$ and apply the trace-norm triangle inequality to
     $S(A)=T(A)+(S-T)(A)$. The uniform bound on state pairs gives the
     one-sided estimate; interchange $S$ and $T$ for the other side.
@@ -6223,11 +5928,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     $T(\theta\omega,t)=T(\omega,t+1)$ for all $\omega,t$ and every Borel set
     $B\subseteq\mathbb R$, the length-$L$ forward and pullback coefficients at
     time zero have the same distribution:
-    \begin{align}
+    \begin{align*}
         \mu\{\omega:\kappa(U_0(L)(\omega))\in B\}
         &=\mu\{\omega:\kappa(W(0,L)(\omega))\in B\}.
-        \notag
-    \end{align}
+    \end{align*}
     This supplies the measurability used in
     \cite[Section~4.1]{Pathirana2026AsymptoticReplacement}.
 \end{lemma}
@@ -6239,9 +5943,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     The pullback window of length $n$ ends at a fixed terminal $t$
     and starts at $t-n$, so the same argument applies.
     Compose with the continuous coefficient. The shift identity gives
-    $U_0(L)(\theta^L\omega)=W(0,L)(\omega)$, where the dependence on the
-    path $\omega$ is shown explicitly. Taking the measure of the
-    preimage of a measurable set under $\theta^L$ preserves its measure.
+    $U_0(L)(\theta^L\omega)=W(0,L)(\omega)$, and $\theta^L$ preserves the measure.
 \end{proof}
 
 \begin{theorem}[Measurable pullback states]
@@ -6260,7 +5962,6 @@ Theorem~\ref{thm:trace_norm_abs}.
     integer terminal, the states can be chosen measurably at every
     terminal, and the induced trace-norm replacement limits and the
     one-step evolution hold simultaneously on one conull event.
-    The measure need not be complete.
 \end{theorem}
 \begin{proof}\leanok
     Evaluation at a fixed matrix is continuous in the Frobenius operator
@@ -6287,10 +5988,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     Assume $\theta$ preserves the measure and
     $T(\theta\omega,t)=T(\omega,t+1)$. Almost-sure memory loss at terminal
     zero produces a measurable state $\eta$. Almost everywhere it satisfies
-    \begin{align}
+    \begin{align*}
         \eta(\theta\omega) &= T(\omega,0)\eta(\omega).
-        \notag
-    \end{align}
+    \end{align*}
     The windows ending at zero converge to replacement by $\eta(\omega)$
     in the induced trace norm almost everywhere. If $\theta$ is an
     invertible measurable shift with measurable inverse, every other
@@ -6299,23 +5999,21 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 \begin{proof}\leanok
     Time-zero pullback windows obey the one-step recursion
-    \begin{align}
+    \begin{align*}
         U_0(n+1)(\theta\omega)
         &= T(\omega,0)\circ U_0(n)(\omega).
-        \notag
-    \end{align}
+    \end{align*}
     The limit exists both at $\omega$ and at $\theta\omega$ on a conull
     event because the shift is measure-preserving. Continuity of the
     single step then gives the stationary equation. For uniqueness,
     iterate the stationary equation backwards. On one conull event
     these identities hold for every $n$. Applying the state-pair bound
     to two stationary states gives
-    \begin{align}
+    \begin{align*}
         \eta(\omega) &= U_0(n)(\omega)\bigl(\eta(\theta^{-n}\omega)\bigr),\\
         \|\eta(\omega)-\zeta(\omega)\|_{\mathrm F}
         &\le 2\kappa(U_0(n)(\omega)) \longrightarrow 0.
-        \notag
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{theorem}[Stationary replacement errors for finite windows]
@@ -6330,11 +6028,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     For any stationary density-valued state function, write
     $R_{\eta}(X)=\tr[X]\eta$. On one conull event, every forward window
     $W(0,n)$ has error
-    \begin{align}
+    \begin{align*}
         \|W(0,n)-R_{\eta(\theta^n\omega)}\|_{1\to1}
         &\le 4\kappa(W(0,n)).
-        \notag
-    \end{align}
+    \end{align*}
     On an invertible base the corresponding pullback bound holds with
     $U_0(n)$ and the center $\eta(\omega)$ instead. The inequalities do
     not assume decay of either coefficient. If both coefficients vanish
@@ -6360,11 +6057,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{def:trace_memory_time_windows,thm:trace_memory_replacement_comparison}
     For complex-linear endomorphisms of $d$-by-$d$ matrices,
-    \begin{align}
+    \begin{align*}
         \big|\lVert S\rVert_{1\to1}-\lVert R\rVert_{1\to1}\big|
         &\le \sqrt d\,\lVert S-R\rVert_{\mathrm F\to\mathrm F}.
-        \notag
-    \end{align}
+    \end{align*}
     For a measurable channel family and a measurable matrix-valued
     function $\eta$, the error
     $\lVert U_0(n)-R_{\eta(\omega)}\rVert_{1\to1}$ is measurable for
@@ -6376,9 +6072,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     $\lVert S-R\rVert_{1\to1}$, and the Frobenius operator norm bounds
     this quantity after multiplying by $\sqrt d$. The map
     $\eta\mapsto R_\eta$ is complex linear between finite-dimensional
-    spaces, so it is continuous. Both the finite window and the
-    replacement map are therefore measurable. Subtract them and
-    apply the continuous induced trace norm.
+    spaces, so it is continuous. Both maps are therefore measurable, and
+    the induced trace norm is continuous.
 \end{proof}
 
 \begin{theorem}[Pullback estimates without an inverse shift]
@@ -6394,13 +6089,12 @@ Theorem~\ref{thm:trace_norm_abs}.
     $\theta$, which need not be invertible. Let $\eta,\zeta$ be
     measurable states satisfying the stationarity relation almost
     everywhere. On one conull event, for every $n\ge0$,
-    \begin{align}
+    \begin{align*}
         \lVert \eta(\omega)-\zeta(\omega)\rVert_{\tr}
         &\le 2\kappa(U_0(n)(\omega)),\\
         \lVert U_0(n)(\omega)-R_{\eta(\omega)}\rVert_{1\to1}
         &\le 4\kappa(U_0(n)(\omega)).
-        \notag
-    \end{align}
+    \end{align*}
     In particular, if the pullback coefficient tends to zero almost
     surely, then the stationary states agree almost everywhere. The
     uniqueness argument adapts Proposition~4.13 of
@@ -6497,8 +6191,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     measure-preserving map $\theta$ satisfies
     $T(\theta\omega,t)=T(\omega,t+1)$ for every $\omega,t$.
     Then $\kappa(W(0,n))\to 0$ almost surely if and only if
-    $\kappa(U_0(n))\to 0$ almost surely. The shift need not be
-    ergodic or invertible. Moreover, without requiring finiteness of the
+    $\kappa(U_0(n))\to 0$ almost surely. Without requiring finiteness of the
     measure, pullback decay at time zero is equivalent to pullback decay
     at every integer terminal time on a common conull event.
 \end{theorem}
@@ -6527,8 +6220,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     measure preservation implies that $\{\omega:P_t(\omega)\}$ is conull
     if and only if $\{\omega:P_{t+1}(\omega)\}$ is conull, whether or not
     $\theta$ is invertible. Inducting in both directions over $t\in\mathbb Z$
-    and intersecting over the countable set of terminal times completes
-    the proof.
+    and intersecting over the countable set of terminal times gives the last claim.
 \end{proof}
 
 \begin{corollary}[Stationary replacement from forward decay alone]
@@ -6576,30 +6268,26 @@ Theorem~\ref{thm:trace_norm_abs}.
     $T(\theta\omega,t)=T(\omega,t+1)$. The forward coefficients tend
     to zero almost surely from every integer start if and only if, for some
     $L\ge 1$,
-    \begin{align}
+    \begin{align*}
         \mu\{\omega:\kappa(W(0,L))<1\}&>0.
-        \notag
-    \end{align}
+    \end{align*}
     The same condition is equivalent to pullback decay almost surely
-    at every terminal, also for a noninvertible shift. This criterion
-    concerns almost-sure convergence, not its rate.
+    at every terminal, also for a noninvertible shift.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:trace_memory_frobenius_continuity,lem:trace_memory_measurable_windows,
         thm:trace_memory_ergodic_good_block,thm:trace_memory_forward_pullback_decay}
     Write the strict sublevel as the countable union of closed sublevels
-    \begin{align}
+    \begin{align*}
         \{\omega:\kappa(W(0,L)(\omega))<1\}
         &=\bigcup_{q\in\mathbb Q\cap[0,1)}\{\omega:\kappa(W(0,L)(\omega))\le q\}.
-        \notag
-    \end{align}
+    \end{align*}
     One of these measurable sublevels has positive
     measure, so the ergodic good-block theorem applies with a uniform
     $q$. Conversely, convergence to zero at start zero alone makes
-    \begin{align}
+    \begin{align*}
         \bigcup_{L\ge 1}\{\omega:\kappa(W(0,L))\le 1/2\}
-        \notag
-    \end{align}
+    \end{align*}
     conull. Since the measure is nonzero and the union is countable,
     one fixed positive length has positive measure at threshold $1/2$.
     The forward converse uses no stationarity or ergodicity. For an
@@ -6617,12 +6305,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     For a two-sided family of channel sequences, the strict-contraction
     saturation consists of the paths with a strictly contracting
     positive-length window at some integer start:
-    \begin{align}
+    \begin{align*}
         \mathcal S
         &=\{\omega:\exists s\in\mathbb Z,\ L\ge1,\quad
                       \kappa(W(s,L)(\omega))<1\}.
-        \notag
-    \end{align}
+    \end{align*}
     Different paths can use different starts and lengths.
 \end{definition}
 
@@ -6660,12 +6347,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     $T(\theta\omega,t)=T(\omega,t+a)$ for some fixed integer $a$.
     For almost every path, simultaneously for every start $s$,
     length $L$, and rational $q$,
-    \begin{align}
+    \begin{align*}
         \kappa(W(s,L)(\omega))\le q
         \quad&\Longrightarrow\quad
         \forall N\in\mathbb N,\ \exists n\ge N:\ \kappa(W(s+na,L)(\omega))\le q.
-        \notag
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:trace_memory_measurable_windows,lem:trace_memory_window_splitting,
@@ -6709,9 +6395,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     or pullback terminal yields a positive length with coefficient strictly
     below one. Outside $\mathcal S$, every positive-length coefficient is at
     least one by definition and at most one by state preservation. This is
-    an almost-sure memory-loss version of the nonergodic saturation
-    criterion in \cite[Section~4.2]{Pathirana2026AsymptoticReplacement},
-    without asserting a Lyapunov limit or a rate in elapsed time.
+    the almost-sure memory loss in the nonergodic saturation
+    criterion of \cite[Section~4.2]{Pathirana2026AsymptoticReplacement},
+    without its Lyapunov limit or a rate.
 \end{proof}
 
 \section{State-level Markov--Dobrushin minorization}
@@ -6739,21 +6425,19 @@ Theorem~\ref{thm:trace_norm_abs}.
     For $B\ge0$, feasibility is equivalent to $B\le T(\rho)$ for every
     input density matrix $\rho$. It is also equivalent to positivity of
     $T-R_B$, where $R_B(X)=\tr[X]B$. In particular, complete positivity of
-    the residual implies feasibility, but is not required in the definition.
+    the residual implies feasibility.
     For a positive map, $B=0$ is feasible.
-\end{lemma}
+    \end{lemma}
 \begin{proof}\leanok
     \uses{lem:trace_norm_contraction_coefficient,lem:is_kraus_cp_basic}
     On a pure projector $P$ the residual satisfies $(T-R_B)(P)=T(P)-B$.
     For a positive semidefinite input, the spectral decomposition
     $X=\sum_i\lambda_iP_i$ has $\lambda_i\ge0$, so
-    \begin{align}
+    \begin{align*}
         (T-R_B)(X) &= \sum_i\lambda_i\bigl(T(P_i)-B\bigr)\ge0.
-        \notag
-    \end{align}
+    \end{align*}
     Conversely, evaluating the positive residual at states, including pure
-    states, gives the required order inequalities. Every completely
-    positive map is positive.
+    states, gives the order inequalities. Every completely positive map is positive.
 \end{proof}
 
 \begin{theorem}[Attainment of the state-minorization mass]
@@ -6786,25 +6470,22 @@ Theorem~\ref{thm:trace_norm_abs}.
     For a positive trace-preserving map with an input state and any
     admissible $B$, the trace-memory coefficient satisfies
     $\kappa(T)\le 1-\tr[B]$. In particular,
-    \begin{align}
+    \begin{align*}
         \kappa(T)&\le 1-\alpha_{\mathrm{MD}}(T).
-        \notag
-    \end{align}
+    \end{align*}
     This is \cite[Proposition~2.6]{Pathirana2026AsymptoticReplacement}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:state_minorant_positive_residual,thm:state_minorization_attained,
         thm:scaled_trace_norm_contractivity,thm:trace_memory_coefficient_characterizations}
     The positive residual $T-R_B$ satisfies
-    \begin{align}
+    \begin{align*}
         \tr[(T-R_B)(X)]&=(1-\tr[B])\tr[X],
         &(T-R_B)(H)&=T(H)\quad\text{for }\tr[H]=0,
-        \notag
-    \end{align}
+    \end{align*}
     with nonnegative factor $1-\tr[B]$. Scaled trace-norm contractivity on
     Hermitian inputs and the least-bound characterization give the inequality.
-    Take a trace-maximal minorant for the second bound; no division by the
-    residual trace is needed.
+    Take a trace-maximal minorant for the second bound.
 \end{proof}
 
 \begin{theorem}[Composition of state minorants]
@@ -6816,20 +6497,18 @@ Theorem~\ref{thm:trace_norm_abs}.
     the input state space of $T$ is nonempty. If $B$ is a minorant for $T$
     and $C$ is a minorant for $S$, then $S(B)+(1-\tr[B])C$ is a minorant
     for $S\circ T$. Consequently,
-    \begin{align}
+    \begin{align*}
         1-\alpha_{\mathrm{MD}}(S\circ T)
         &\le (1-\alpha_{\mathrm{MD}}(S))(1-\alpha_{\mathrm{MD}}(T)).
-        \notag
-    \end{align}
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:state_minorant_positive_residual,thm:state_minorization_attained}
     The matrix $X=T(\rho)-B$ is positive with trace $1-\tr[B]$.
     Apply positivity of $S-R_C$ to $X$ to get
-    \begin{align}
+    \begin{align*}
         S(T(\rho)) &\ge S(B)+(1-\tr[B])C.
-        \notag
-    \end{align}
+    \end{align*}
     The right side is positive. For trace-maximal $B$ and $C$, its trace
     is $\alpha_{\mathrm{MD}}(T)+(1-\alpha_{\mathrm{MD}}(T))
     \alpha_{\mathrm{MD}}(S)$, which gives the coefficient bound.
@@ -6875,11 +6554,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     matrices.
 \end{lemma}
 \begin{proof}\leanok
-    The diagonal matrix $E_{ii}$ has nonnegative diagonal entries and
-    trace one, so it is positive semidefinite of trace one. If $i\ne j$,
-    the $(i,i)$ entries of $E_{ii}$ and $E_{jj}$ are $1$ and $0$,
-    respectively. For $d\ge2$, taking $i=0$ and $j=1$ yields two
-    distinct density matrices.
+    The diagonal of $E_{ii}$ is nonnegative with sum one. If $i\ne j$,
+    the $(i,i)$ entries of $E_{ii}$ and $E_{jj}$ are $1$ and $0$.
 \end{proof}
 
 \begin{definition}[Symmetric transpose-depolarizing endpoint]
@@ -6887,16 +6563,12 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.symmetricTransposeDepolarizing,Matrix.symmetricTransposeDepolarizing_apply,
         Matrix.symmetricTransposeMinorant}
     \leanok
-    For dimension $d\ge1$ put $q=(d+1)^{-1}$ and define
-    \[
-        T_+(A)=q(\tr(A)I+A^{\mathsf T}),\qquad B_+=qI .
-    \]
+    For dimension $d\ge1$ put $q=(d+1)^{-1}$, $B_+=qI$ and
+    \begin{tnmath}
+        \[ T_+(A)=q(\tr(A)I+A^{\mathsf T}) = q\;\tn[trace=y_2]{ | & A } \;+\; q\;\tn{ | & \cap & \\ | & A & | \\ \cup & & | }\,. \]
+    \end{tnmath}
     The map is the symmetric endpoint of the transpose-depolarizing
     family in \cite[Equations~(5)--(6)]{DattaHolevoSuhov2004TransposeDepolarizing}.
-    With time upwards, and with a transpose drawn by bending the two ends of $A$, the two terms differ only at the lower ends:
-    \begin{tnmath}
-        \[ T_+(A) = q\;\tn[trace=y_2]{ | & A } \;+\; q\;\tn{ | & \cap & \\ | & A & | \\ \cup & & | }\,. \]
-    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Choi matrix and trace preservation]
@@ -6906,11 +6578,10 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.symmetricTransposeDepolarizing_isChannel}
     \leanok
     \uses{def:symmetric_transpose_depolarizing,def:choi_matrix_rect,thm:choi_rect_cp}
-    With $F$ denoting swap, the normalized Choi matrix of $T_+$ is
-    $J(T_+)=(q/d)(I+F)$, and $T_+$ is completely positive and trace preserving.
-    In pictures,
+    The map $T_+$ is completely positive and trace preserving, and with the swap
+    $F=\tninline{\tn{ \times & }}$ its normalized Choi matrix is
     \begin{tnmath}
-        \[ J(T_+) = \frac qd\left(\;\tn{ | & | } \;+\; \tn{ \times & }\;\right)\,. \]
+        \[ J(T_+) = \frac qd\left(\;\tn{ | & | } \;+\; \tn{ \times & }\;\right) = \frac qd(I+F). \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
@@ -6951,19 +6622,16 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{lem:density_matrix_le_one,thm:kronecker_order_two_factors,thm:psd_le_trace_smul_one,
         thm:kraus_cp_tensor_id,thm:mpdo_equiv_reindex_cptp,lem:is_kraus_cptp_comp}
-    In the product basis, write $X_a=\operatorname{tr}_b X$ and $X_b=\operatorname{tr}_a X$,
+    With $X_a=\operatorname{tr}_b X$ and $X_b=\operatorname{tr}_a X$,
     the two one-factor formulas give
     \[
         P(X)=q_aq_b\bigl(\tr(X)I+X_a^{\mathsf T}\otimes I_b
               +I_a\otimes X_b^{\mathsf T}+X^{\mathsf T}\bigr).
     \]
-    For $X=\rho$ the first term in parentheses is $I$. Each of the
-    other terms lies between $0$ and $I$: the marginals are density
-    matrices, their transposes and the full transpose remain positive,
-    and tensoring with the other identity preserves the inequalities.
-    Enumerating the product basis by a bijection preserves the PSD order.
-    Complete positivity and trace preservation follow separately from
-    the tensor product of the one-factor Kraus representations.
+    For $X=\rho$ the first term in parentheses is $I$, and each of the
+    others lies between $0$ and $I$, since the marginals and all transposes are density
+    matrices. Enumerating the product basis by a bijection preserves the order.
+    Tensor products of the one-factor Kraus operators show that $P$ is a channel.
 \end{proof}
 
 \begin{theorem}[Exact projective diameter of two parallel symmetric endpoints]
@@ -6973,9 +6641,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{def:positive_matrix_map_projective_diameter,def:parallel_symmetric_transpose_depolarizing}
     For $a,b\ge 2$, the projective diameter of $P$ is $\log(16)=2\log(4)$.
-    The Birkhoff coefficient is $3/5$. The diameter upper bound allows
-    entangled input states; product states suffice
-    to attain the lower bound.
+    The Birkhoff coefficient is $3/5$. The diameter is over all input states, entangled ones included; product states attain it.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:parallel_symmetric_transpose_depolarizing_order,
@@ -7035,11 +6701,10 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     Set $W=I-F\ge0$. Since $F^2=I$, one has $WJ(T_+)=0$. The
     normalized Choi matrix of $R_B$ is $(B\otimes I)/d$, with the
-    output factor first. The swap trace identity gives
-    \[
-       \tr\bigl(W(B\otimes I)\bigr)
-       =d\tr(B)-\tr(B)=(d-1)\tr(B).
-    \]
+    output factor first, and
+    \begin{tnmath}
+        \[ \tr\bigl(W(B\otimes I)\bigr) = \tn[trace=y]{ B & | } \;-\; \tn[trace=y]{ \times & \\ B & | } = (d-1)\;\tn[trace=y]{ B }\,. \]
+    \end{tnmath}
     If the residual Choi matrix is positive, its trace pairing with
     $W$ is nonnegative, so $0\le-(d-1)\tr(B)/d$. Thus $\tr(B)=0$
     and positivity forces $B=0$.
@@ -7051,15 +6716,11 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.antisymmetricTransposeDepolarizing_apply}
     \leanok
     For dimension $d\ge2$ write $q=(d-1)^{-1}$. The antisymmetric
-    endpoint is the complex-linear map
-    \[
-        T_-(A)=q\bigl(\tr(A)I-A^{\mathsf T}\bigr).
-    \]
-    This is the negative endpoint of the family in
-    \cite[Equations~(5)--(6)]{DattaHolevoSuhov2004TransposeDepolarizing}.
-    In pictures,
+    endpoint of the family in
+    \cite[Equations~(5)--(6)]{DattaHolevoSuhov2004TransposeDepolarizing}
+    is the complex-linear map
     \begin{tnmath}
-        \[ T_-(A) = q\;\tn[trace=y_2]{ | & A } \;-\; q\;\tn{ | & \cap & \\ | & A & | \\ \cup & & | }\,. \]
+        \[ T_-(A)=q(\tr(A)I-A^{\mathsf T}) = q\;\tn[trace=y_2]{ | & A } \;-\; q\;\tn{ | & \cap & \\ | & A & | \\ \cup & & | }\,. \]
     \end{tnmath}
 \end{definition}
 
@@ -7092,20 +6753,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     \[
         T_-(P)-T_-(Q)=q(Q^{\mathsf T}-P^{\mathsf T}).
     \]
-    Since transposition is positive, trace preserving, and involutive,
-    trace-norm contractivity in both directions yields
-    \[
-        \lVert Q^{\mathsf T}-P^{\mathsf T}\rVert_{\tr}
-          \le\lVert Q-P\rVert_{\tr}
-          =\lVert P-Q\rVert_{\tr},
-        \qquad
-        \lVert P-Q\rVert_{\tr}
-          =\lVert P^{\mathsf T\mathsf T}-Q^{\mathsf T\mathsf T}\rVert_{\tr}
-          \le\lVert P^{\mathsf T}-Q^{\mathsf T}\rVert_{\tr}
-          =\lVert Q^{\mathsf T}-P^{\mathsf T}\rVert_{\tr},
-    \]
-    so $\lVert Q^{\mathsf T}-P^{\mathsf T}\rVert_{\tr}=\lVert P-Q\rVert_{\tr}$
-    and therefore $\lVert T_-(P)-T_-(Q)\rVert_{\tr}=q\lVert P-Q\rVert_{\tr}$.
+    Transposition is positive, trace preserving, and involutive, so
+    trace-norm contractivity in both directions gives
+    $\lVert Q^{\mathsf T}-P^{\mathsf T}\rVert_{\tr}=\lVert P-Q\rVert_{\tr}$
+    and $\lVert T_-(P)-T_-(Q)\rVert_{\tr}=q\lVert P-Q\rVert_{\tr}$.
     Each iterate takes states to states, so induction gives the
     equality for all powers. Two distinct coordinate states exist
     for $d\ge2$ and attain the coefficient.
@@ -7129,7 +6780,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     the output is $q(I-E_{ii})$, whose $(i,i)$ entry is zero. Testing the
     positive residual on this coordinate gives $B_{ii}\le0$, while
     positivity of $B$ gives $B_{ii}\ge0$. This holds for every $i$, so
-    $\tr(B)=0$ forces $B=0$. The attained state-minorization mass is zero.
+    $\tr(B)=0$ forces $B=0$.
 \end{proof}
 
 \begin{proposition}[Optimal CP minorant after two steps]
@@ -7174,17 +6825,14 @@ Theorem~\ref{thm:trace_norm_abs}.
     \lean{Matrix.trace_swapMatrix,Matrix.one_add_swapMatrix_posSemidef}
     \leanok
     \uses{def:flip_operator}
-    On $\mathbb C^d\otimes\mathbb C^d$, the swap $F$ has $\tr(F)=d$
-    and $I+F$ is positive semidefinite.
-    When the two lines of $F$ are closed they form a single loop:
+    On $\mathbb C^d\otimes\mathbb C^d$ let $F$ be the swap. Then $I+F$ is positive semidefinite, and
     \begin{tnmath}
         \[ \tr(F) = \tn[trace=y]{ \times & } = \tn[trace=y]{ | \\ | } = d\,. \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    The only coordinate vectors fixed by the swap have equal indices,
-    so exactly $d$ diagonal entries equal one. Also $F^*=F$ and $F^2=I$,
-    whence $(I+F)^*(I+F)=2(I+F)\ge0$.
+    The two lines of $F$ close to a single loop. Since $F^*=F$ and $F^2=I$,
+    also $(I+F)^*(I+F)=2(I+F)\ge0$.
 \end{proof}
 
 \begin{theorem}[Exact channel interval and CP-order minorization]
@@ -7301,9 +6949,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     obstruction gives $e^{\Delta(T_+)}\ge4$. Hence
     $\tanh(\Delta(T_+)/4)=1/3$.
     For the same inputs to $T_-$, both opposite diagonal ratios
-    vanish. Finite diameter would give the contradiction $1\le0$.
-    In particular, infinite projective diameter can coexist with
-    strict trace-norm contraction when $d\ge3$.
+    vanish, and finite diameter would give $1\le0$.
+    For $d\ge3$ infinite projective diameter thus coexists with
+    strict trace-norm contraction.
 \end{proof}
 
 \begin{lemma}[Density matrices are dominated by the identity]
@@ -7314,9 +6962,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     Every density matrix $\rho$ satisfies $\rho \le I$ in the Loewner order.
 \end{lemma}
 \begin{proof}\leanok
-    Since $\rho$ is positive semidefinite with $\tr(\rho)=1$, every eigenvalue of
-    $\rho$ is nonnegative and sums to $1$, hence is at most $1$; therefore
-    $I - \rho$ is positive semidefinite.
+    The eigenvalues of $\rho$ are nonnegative with sum $1$, so each is at most $1$.
 \end{proof}
 
 \begin{lemma}[Order interval for maximally mixed depolarization]
@@ -7342,8 +6988,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     $a+t\mathbf{1}_{i=j}$.
 \end{lemma}
 \begin{proof}\leanok
-    The identity has diagonal entry one. The $j$th diagonal entry of
-    $E_{ii}$ is one at $j=i$ and zero otherwise.
+    The $j$th diagonal entry of $E_{ii}$ is one at $j=i$ and zero otherwise.
 \end{proof}
 
 \begin{proposition}[Projective diameter for maximally mixed depolarization]
@@ -7371,14 +7016,13 @@ Theorem~\ref{thm:trace_norm_abs}.
     By Lemma~\ref{lem:birkhoff_scalar_logistic_bound} applied at
     $\Delta = 2\log((a+t)/a) = \log\bigl((a+t)^2/a^2\bigr)$ with $a>0$ and $t\ge0$,
     the Birkhoff coefficient is
-    \begin{align}
+    \begin{align*}
         k(\Delta)
         = \tanh(\Delta/4)
         = \frac{\sqrt{(a+t)^2}-\sqrt{a^2}}{\sqrt{(a+t)^2}+\sqrt{a^2}}
         = \frac{(a+t)-a}{(a+t)+a}
         = \frac{t}{2a+t}.
-        \notag
-    \end{align}
+    \end{align*}
     If $a=0$ then the same diagonal ratios vanish, which excludes finite
     diameter. This is the maximally mixed case of
     \cite[Appendix~B, Equations~(B2)--(B3)]{ReebKastoryanoWolf2011Hilbert}.
@@ -7395,8 +7039,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    Take the real part entrywise. The perturbation contributes $t$
-    at coordinate $i$ and zero at all other diagonal coordinates.
+    The $j$th diagonal entry of $E_{ii}$ is $\mathbf{1}_{i=j}$.
 \end{proof}
 
 \begin{lemma}[Uniform comparison scale for a nonuniform fixed term]
@@ -7477,11 +7120,10 @@ Theorem~\ref{thm:trace_norm_abs}.
         prop:maximally_mixed_depolarization_projective_diameter}
     Specializing Proposition~\ref{prop:antisymmetric_transpose_depolarizing_square_minorant}
     to any density matrix $\rho$ ($\tr(\rho)=1$) gives the affine depolarizing action
-    \begin{align}
+    \begin{align*}
         T_-^2(\rho)
         = \frac{d-2}{(d-1)^2}\,I + \frac{1}{(d-1)^2}\,\rho,
-        \notag
-    \end{align}
+    \end{align*}
     with $a=(d-2)/(d-1)^2$ and $t=(d-1)^{-2}$, while trace preservation follows from
     Proposition~\ref{prop:antisymmetric_transpose_depolarizing_contraction}. For $d\ge3$,
     $a>0$, $a+t=(d-1)^{-1}$, and $2a+t=(2d-3)/(d-1)^2$, so substituting into
@@ -7548,8 +7190,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     if and only if it holds at $d$. For $d>0$, the largest value is attained
     by a pure input at reference dimension $d$. In particular, testing a
     replacement error for a fixed center uses the same reference dimension
-    by taking the difference of the two maps. This is a result for density
-    inputs, not an identification with the diamond norm of a general map.
+    by taking the difference of the two maps.
 \end{theorem}
 \begin{proof}\leanok
     \uses{prop:schmidt_decomposition,lem:reference_isometry_amplified_trace_norm,
@@ -7575,10 +7216,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     Conversely, an isometry embeds the smaller reference
     into the larger one. At dimension $d>0$, the objective is continuous
     on a nonempty compact unit sphere, so it attains its maximum there.
-    This is the density-input argument used in
-    \cite[Theorem~3.51]{Watrous2018TheoryQuantumInformation}, without
-    invoking that theorem's identification with the completely bounded
-    trace norm under its Hermiticity-preserving hypothesis.
+    This is the density-input argument of
+    \cite[Theorem~3.51]{Watrous2018TheoryQuantumInformation}.
 \end{proof}
 
 \begin{definition}[Reference-extended replacement bound]
@@ -7590,14 +7229,12 @@ Theorem~\ref{thm:trace_norm_abs}.
     A map $T$ on $\MN{d}$ admits a reference-extended replacement bound $c$
     if there is a single density matrix $\sigma$ such that for every finite
     reference dimension $r$ and every bipartite input density matrix $\rho$,
-    \begin{align}
+    \begin{align*}
         \lVert (T\otimes\operatorname{id}_r)(\rho)-
            (R_\sigma\otimes\operatorname{id}_r)(\rho)\rVert_{\tr}&\le c.
-        \notag
-    \end{align}
-    Both channels act on the same input $\rho$. The reference is untouched
-    and there is no factor of $1/2$ in the bound. This is the direct
-    channel-versus-replacement comparison in
+    \end{align*}
+    There is no factor of $1/2$ in the bound. This is the
+    comparison in
     \cite[Appendix~A.3]{Pathirana2026AsymptoticReplacement}.
 \end{definition}
 
@@ -7633,12 +7270,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     $\tr(F(\sigma\otimes I/d))=\tr(\sigma)/d=1/d$. Applying this trace
     pairing to the mixture gives $p+(1-p)\tr(FC_-)=1/d$ and hence
     $\tr(FC_-)=-1$. The swap is a Hermitian unitary, so testing against it gives
-    \begin{align}
+    \begin{align*}
         \lVert C_\pm-\sigma\otimes I/d\rVert_{\tr}
         &\ge\bigl|\tr(F(C_\pm-\sigma\otimes I/d))\bigr|
          =\bigl|\pm1-1/d\bigr|.
-        \notag
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{corollary}[No dimension-uniform vanishing replacement bound]
@@ -7729,10 +7365,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     \label{def:trace_norm_coordinate_selector}
     \lean{Matrix.entrySelector,Matrix.entrySelector_apply,Matrix.tensorMapId_entrySelector}
     \leanok
-    The map $T_{ij}$ sends $X$ to the one-dimensional matrix with entry
-    $X_{ij}$. Its amplification sends a joint matrix to the reference
-    block with system row $i$ and system column $j$.
-    In pictures, with the system on the left,
+    The map $T_{ij}$ sends $X$ to its entry $X_{ij}$, and its amplification, with the system on the left, sends a joint
+    matrix to a reference block:
     \begin{tnmath}
         \[ T_{ij}(X) = \tn{ X : up=i, down=j }\,, \qquad\qquad (T_{ij}\otimes\operatorname{id})(X) = \tn{ X : wide=2, up={i,}, down={j,} & }\,. \]
     \end{tnmath}
@@ -7784,21 +7418,13 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.basisMeasurePrepare_single,Matrix.basisReferenceBlock}
     \leanok
     For preparations $\sigma_i\in\MN b$ indexed by the coordinate basis
-    of $\mathbb C^a$, define
-    \begin{align}
-        T_\sigma(X)&=\sum_{i=0}^{a-1}X_{ii}\sigma_i,
-        &
-        (\rho_i)_{kl}&=\rho_{(i,k),(i,l)}.
-        \notag
-    \end{align}
-    In particular, $T_\sigma(\ketbra{i}{i})=\sigma_i$. The matrix $\rho_i$
-    is the reference block associated with outcome $i$.
+    of $\mathbb C^a$, define the map $T_\sigma$ and the reference block $\rho_i$ of outcome $i$ by
+    \begin{tnmath}
+        \[ T_\sigma(X) = \sum_{i=0}^{a-1}\;\tn{ \sigma_i }\;\tn{ X : up=i, down=i }\,, \qquad\qquad \tn{ \rho_i } = \tn{ \rho : wide=2, up={i,}, down={i,} & }\,. \]
+    \end{tnmath}
+    In particular, $T_\sigma(\ketbra{i}{i})=\sigma_i$.
     See \cite[Section~2.3]{Watrous2018TheoryQuantumInformation}
     for the measurement and preparation conventions.
-    In pictures, with labels at the open ends of the lines,
-    \begin{tnmath}
-        \[ T_\sigma(X) = \sum_i\;\tn{ \sigma_i }\;\tn{ X : up=i, down=i }\,, \qquad\qquad \tn{ \rho_i } = \tn{ \rho : wide=2, up={i,}, down={i,} & }\,. \]
-    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Centering a family in trace norm]
@@ -7829,7 +7455,6 @@ Theorem~\ref{thm:trace_norm_abs}.
     \[
         \sum_i \|A_i-q_iR\|_{\tr}\le\sum_i\|A_i-p_iR\|_{\tr}.
     \]
-    The matrices $A_i$ need not sum to $R$ for this inequality.
 \end{lemma}
 \begin{proof}\leanok
     If $p_i<0$, setting $q_i=0$ changes the error by
@@ -7873,23 +7498,24 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:basis_measure_prepare,def:tensor_map_id,def:trace_prepare_map}
     Positive inputs have positive reference blocks, and the block traces
     sum to the trace of the input. For any proposed center $\zeta$,
-    \begin{align}
+    \begin{align*}
         (T_\sigma\otimes\operatorname{id})(\rho)
         &=\sum_i \sigma_i\otimes\rho_i,\\
         (T_\sigma\otimes\operatorname{id})(\rho)-
             (R_\zeta\otimes\operatorname{id})(\rho)
         &=\sum_i (\sigma_i-\zeta)\otimes\rho_i.
-        \notag
-    \end{align}
+    \end{align*}
     For a nonempty basis and density preparations, $T_\sigma$ is a
     trace-preserving Kraus channel.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:choi_rect_cp, def:channel}
-    Each block is a principal submatrix. The diagonal block entries
-    partition the full diagonal. Entrywise evaluation of
-    $T_\sigma\otimes\operatorname{id}$ gives the first identity. A replacement
-    has constant preparation $\sigma_i=\zeta$, which gives the second.
+    The blocks are the principal submatrices that partition the diagonal, and
+    \begin{tnmath}
+        \[ (T_\sigma\otimes\operatorname{id})(\rho) = \sum_i\;\tn{ \sigma_i }\;\tn{ \rho : wide=2, up={i,}, down={i,} & }
+        = \sum_i\;\tn{ \sigma_i & \rho_i }\,. \]
+    \end{tnmath}
+    A replacement has constant preparation $\sigma_i=\zeta$, which gives the second identity.
     For density preparations, the Choi matrix is positive by the first
     identity applied to the maximally entangled projector, and
     $\tr(T_\sigma(X))=\sum_i X_{ii}$ proves trace preservation.
@@ -7914,12 +7540,11 @@ Theorem~\ref{thm:trace_norm_abs}.
         lem:rectangular_trace_norm_kronecker,thm:random_trace_duality,
         lem:coordinate_density_matrices}
     The triangle inequality and Kronecker trace-norm multiplicativity give
-    \begin{align}
+    \begin{align*}
         \left\|\sum_i(\sigma_i-\zeta)\otimes\rho_i\right\|_{\tr}
         &\le \sum_i\|\sigma_i-\zeta\|_{\tr}\tr(\rho_i)
          \le \max_i\|\sigma_i-\zeta\|_{\tr},
-        \notag
-    \end{align}
+    \end{align*}
     since the blocks are positive and their traces sum to one.
     A product basis input at an index attaining the maximum has just one
     nonzero block, of trace one, giving equality.
@@ -7933,8 +7558,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     Fix an input dimension, an output dimension, a reference dimension $r$,
     and a matrix $\zeta$ on the output space. A bound $C$ means that the
     trace norm of $((T-R_\zeta)\otimes\operatorname{id}_r)(\rho)$ is at most
-    $C$ for every joint density matrix $\rho$. Neither the map nor the
-    center is required to be positive for this definition.
+    $C$ for every joint density matrix $\rho$.
 \end{definition}
 
 \begin{lemma}[Preprocessing and product inputs for a fixed center]
@@ -7965,13 +7589,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{def:positive_effect_readout}
     For effects $F_i$ and output matrices $\tau_i$, put
-    $T(X)=\sum_i\tr(F_iX)\tau_i$. Taking the output matrices to be
-    coordinate projections gives the usual diagonal readout
-    (cf.~\cite[Section 2.3]{Watrous2018TheoryQuantumInformation}).
-    In pictures,
     \begin{tnmath}
         \[ T(X) = \sum_i\;\tn[trace=y]{ F_i \\ X }\;\tn{ \tau_i }\,. \]
     \end{tnmath}
+    Coordinate projections $\tau_i$ give the usual diagonal readout
+    (cf.~\cite[Section 2.3]{Watrous2018TheoryQuantumInformation}).
 \end{definition}
 
 \begin{lemma}[Basis factorization of diagonalized effects]
@@ -7982,14 +7604,13 @@ Theorem~\ref{thm:trace_norm_abs}.
     If $F_i=U\operatorname{diag}(c_i)U^\dagger$, the map is a basis
     measurement after conjugation by $U^\dagger$, with preparation
     $\sigma_j=\sum_i c_i(j)\tau_i$ at basis index $j$.
-    In pictures, with $\operatorname{diag}(c_i)=\sum_j c_i(j)\ketbra jj$,
+    \end{lemma}
+    \begin{proof}\leanok
+    By cyclicity,
     \begin{tnmath}
         \[ \tn[trace=y]{ F_i \\ X } = \tn[trace=y]{ U \\ \operatorname{diag}(c_i) \\ U^\dagger \\ X } = \sum_j c_i(j)\;\tn{ U^\dagger : up=j \\ X \\ U : down=j }\,. \]
     \end{tnmath}
-\end{lemma}
-\begin{proof}\leanok
-    Cyclically move $U$ around the trace, expand the trace of the product
-    with the diagonal matrix, and interchange the two finite sums.
+    Multiply by $\tau_i$, sum over $i$, and interchange the two finite sums.
 \end{proof}
 
 \begin{theorem}[A reference leaves commuting measurement replacement bounds unchanged]
@@ -8043,18 +7664,16 @@ Theorem~\ref{thm:trace_norm_abs}.
         thm:trace_memory_coefficient_characterizations,lem:coordinate_density_matrices,
         thm:trace_memory_coefficient_products,thm:trace_norm_variational}
     The output pair bound gives
-    \begin{align}
+    \begin{align*}
         \|\sigma_i-\bar\sigma\|_{\tr}
         &\le a^{-1}\sum_{j\ne i}\|\sigma_i-\sigma_j\|_{\tr}
          \le 2(1-1/a)\kappa(T_\sigma).
-        \notag
-    \end{align}
+    \end{align*}
     For coordinate preparations $P_i=\ketbra{i}{i}$, the Hermitian
     unitary $2P_i-I$ gives
-    \begin{align}
+    \begin{align*}
         \|P_i-\zeta\|_{\tr}&\ge 2(1-\operatorname{Re}\zeta_{ii}).
-        \notag
-    \end{align}
+    \end{align*}
     Summing this inequality over $i$ proves the lower bound against any
     density center because $\tr(\zeta)=1$. For $i\ne j$, the same witness
     gives the lower bound in
@@ -8076,14 +7695,12 @@ Theorem~\ref{thm:trace_norm_abs}.
     Each vertex has mass $db+s$. Among real vectors $p$ with
     $\sum_j p_j=t$, the least worst-case absolute-sum distance to these
     vertices is
-    \begin{align}
+    \begin{align*}
         R_d(b,s,t)
         &=\left|b+s-\frac{t}{d}\right|+(d-1)\left|b-\frac{t}{d}\right|.
-        \notag
-    \end{align}
+    \end{align*}
     The constant vector $p=(t/d)\mathbf{1}$ attains this bound.
     If $d\ge2$ then $R_d(b,s,t)\ge |s|$, with equality at $t=db$.
-    The formula does not require the vertices or centers to be nonnegative.
 \end{lemma}
 \begin{proof}\leanok
     Average $\sum_j|v_i(j)-p_j|$ over $i$. For a fixed $j$, the term
@@ -8100,7 +7717,6 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     For every complex square matrix $A$,
     $\sum_j |\operatorname{Re}(A_{jj})|\le \lVert A\rVert_{\tr}$.
-    The matrix need not be Hermitian.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:trace_norm_variational}
@@ -8166,11 +7782,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     $((1-s)/d)I+s\ketbra{i}{i}$.
     For every nonempty finite reference, the optimal error at
     prescribed real trace $t$ is
-    \begin{align}
+    \begin{align*}
         \left|s+\frac{1-s-t}{d}\right|
         +(d-1)\left|\frac{1-s-t}{d}\right|.
-        \notag
-    \end{align}
+    \end{align*}
     For $d\ge2$ its trace-memory coefficient is $s$. Its optimal
     error over density replacements is $2s(1-1/d)$, attained by $I/d$,
     and its optimal error over arbitrary complex replacements is $s$,
@@ -8201,11 +7816,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:state_minorization_mass,def:qubit_amplitude_damping,def:trace_memory_coefficient}
     The qubit damping channel $\mathcal A_r$ has mass zero for
     $0<r\le1$, and mass one at $r=0$. In particular, for $0<r<1$,
-    \begin{align}
+    \begin{align*}
         \kappa(\mathcal A_r)&<1,
         &1-\alpha_{\mathrm{MD}}(\mathcal A_r)&=1,
-        \notag
-    \end{align}
+    \end{align*}
     where $\kappa(\mathcal A_r)=r$ by
     Theorem~\ref{thm:qubit_amplitude_damping_exact_trace_contraction}.
     This is the strict-contraction separation following
@@ -8236,11 +7850,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     For an orthogonal projection $D$, the binary pinching has Kraus
     operators $D$ and $I-D$. On a qubit, let $D_Z$ and $D_X$ denote the
     pinchings for
-    \begin{align}
+    \begin{align*}
         P_Z&=\begin{pmatrix}1&0\\0&0\end{pmatrix},&
         P_X&=\frac12\begin{pmatrix}1&1\\1&1\end{pmatrix}.
-        \notag
-    \end{align}
+    \end{align*}
     These projections select the first computational vector and the
     symmetric Hadamard vector, respectively. A Boolean schedule selects
     $D_Z$ at false and $D_X$ at true.
@@ -8258,11 +7871,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     both $D$ and $I-D$. In particular, both qubit dephasings are channels.
 \end{lemma}
 \begin{proof}\leanok
-    The two Kraus operators $D$ and $I-D$ are self-adjoint idempotents
-    that sum to $I$, with $D(I-D)=(I-D)D=0$. Substituting either
-    projector into the pinching therefore gives
-    $DDD+(I-D)D(I-D)=D$ and $D(I-D)D+(I-D)^3=I-D$.
-    Their sum $D+(I-D)=I$ is therefore fixed as well.
+    The Kraus operators $D$ and $I-D$ are self-adjoint idempotents
+    with sum $I$ and $D(I-D)=0$. Hence each of them is fixed, and so is their sum $I$.
 \end{proof}
 
 \begin{proposition}[Each dephasing retains maximal trace memory]
@@ -8278,24 +7888,19 @@ Theorem~\ref{thm:trace_norm_abs}.
         thm:state_minorization_attained,
         thm:state_minorization_bounds_trace_memory}
     Any state-preserving map fixing two distinct density matrices has
-    trace-memory coefficient one. This applies to both $D_Z$ and
-    $D_X$, and the state-level minorization mass of each is zero.
+    trace-memory coefficient one. This applies to $D_Z$ and $D_X$, whose state-level minorization mass is zero.
 \end{proposition}
 \begin{proof}\leanok
     If a state-preserving map $T$ fixes two distinct density matrices $P$
     and $Q$, then
-    \begin{align}
+    \begin{align*}
         \lVert P-Q\rVert_{\tr}
         &= \lVert T(P)-T(Q)\rVert_{\tr}
         \le \kappa(T)\lVert P-Q\rVert_{\tr}.
-        \notag
-    \end{align}
-    Since $P\ne Q$ gives $\lVert P-Q\rVert_{\tr}>0$, dividing yields
-    $\kappa(T)\ge 1$, hence $\kappa(T)=1$ together with the general upper
-    bound $\kappa(T)\le 1$. For each of the two pinchings the two
-    complementary rank-one projections are distinct density matrices and
-    are fixed. Since a nonnegative minorization mass satisfies
-    $0\le\alpha_{\mathrm{MD}}(T)\le 1-\kappa(T)=0$, the mass vanishes.
+    \end{align*}
+    Since $\lVert P-Q\rVert_{\tr}>0$ and $\kappa(T)\le 1$ in general, $\kappa(T)=1$.
+    Each of the two pinchings fixes its two complementary rank-one projections, and
+    $0\le\alpha_{\mathrm{MD}}(T)\le 1-\kappa(T)=0$.
 \end{proof}
 
 \begin{proposition}[Complementary dephasings erase memory in two steps]
@@ -8366,8 +7971,7 @@ Theorem~\ref{thm:trace_norm_abs}.
         Matrix.traceMemoryCoefficient_qubitDephasedFlip_pow}
     \leanok
     \uses{def:trace_memory_dephased_flip,def:trace_memory_coefficient}
-    Let $F(X)=\operatorname{diag}(X_{11},X_{00})$ on qubit matrices.
-    This is a CPTP channel. Its only trace-one fixed point is $I/2$,
+    The map is $F(X)=\operatorname{diag}(X_{11},X_{00})$ on qubit matrices, a CPTP channel. Its only trace-one fixed point is $I/2$,
     but $\kappa(F^n)=1$ for every $n\ge0$, as in
     \cite[Example~3]{Pathirana2026AsymptoticReplacement}.
 \end{proposition}
@@ -8375,8 +7979,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{prop:trace_memory_qubit_dephasing_one_step,
         lem:coordinate_density_matrices,thm:trace_memory_coefficient_characterizations,
         lem:trace_memory_deterministic_window_bounds}
-    The channel first dephases and then interchanges the basis labels.
-    For a trace-one fixed point, the equations are
+    For a trace-one fixed point,
     \[
         X_{01}=X_{10}=0,\qquad X_{11}=X_{00},\qquad X_{00}+X_{11}=1.
     \]
@@ -8430,14 +8033,13 @@ Theorem~\ref{thm:trace_norm_abs}.
     \]
     If $W(s,n)$ is the window starting at $s$ and $\phi$ is the alternating
     phase schedule, the induction for $n\ge2$ is
-    \begin{align}
+    \begin{align*}
         W(s,n+1)
         &=T_{\phi(s+n)}W(s,n)
-         =T_{\phi(s+n)}R_{\rho_{\phi(s+n)}}\notag\\
+         =T_{\phi(s+n)}R_{\rho_{\phi(s+n)}}\\
         &=R_{T_{\phi(s+n)}(\rho_{\phi(s+n)})}
          =R_{\rho_{\phi(s+n+1)}}.
-        \notag
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{definition}[Mean of the phase maps]
@@ -8592,26 +8194,26 @@ Theorem~\ref{thm:trace_norm_abs}.
     for its lower order ratio. If $y\ne 0$, $a>0$, and $b\ge0$, then
     $m(ax+by,y)=a\,m(x,y)+b$. For nonzero $x,y$ and $t>0$, put
     $m=m(x,y)$, $n=m(y,x)$, and $z=x+ty$. The lower ratios satisfy
-    \begin{align}
+    \begin{align*}
        m(z,y)&=m+t, & m(z,x)&=1+tn,\\
        m(x,z)&=\frac{m}{m+t}, & m(y,z)&=\frac{n}{1+tn}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:lower_projective_scale_composition,lem:salient_cone_ratios}
     For the affine formula use
-    \begin{align}
+    \begin{align*}
        ax+by-ry=a\left(x-\frac{r-b}{a}y\right).
-    \end{align}
+    \end{align*}
     The proposed optimum $r=am+b$ is attained, while any larger $r$
     would give an admissible scale $(r-b)/a>m$.
     For the reverse formulas, composing scales gives
     $m(x,z)m(z,y)\le m$ and $m(y,z)m(z,x)\le n$.
     The upper bounds are attained because
-    \begin{align}
+    \begin{align*}
         x-\frac{m}{m+t}z&=\frac{t}{m+t}(x-my),\\
         y-\frac{n}{1+tn}z&=\frac{1}{1+tn}(y-nx),
-    \end{align}
+    \end{align*}
     and the residuals on the right belong to $C$.
 \end{proof}
 
@@ -8702,8 +8304,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:hermitian_psd_cone,thm:normalized_segment_diameter}
     For density matrices $A,B$ and $0\le m\le M\le1$, the mixtures
     $(1-t)A+tB$ with $t\in[m,M]$ have diameter equal to the distance
-    of the two endpoint mixtures, without assuming that $A$ and $B$
-    commute or are full rank. If $m<M$, that diameter is finite
+    of the two endpoint mixtures. If $m<M$, that diameter is finite
     exactly when
     \[
         (m\ne0 \text{ or } \ker A\subseteq\ker B)
@@ -8727,9 +8328,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:finite_projective_distance,def:extended_projective_distance}
     Let $x,y$ be nonzero vectors in a closed salient cone. For $z=x+ty$
     with $t>0$,
-    \begin{align}
+    \begin{align*}
         \overline D_C(x,z)+\overline D_C(z,y)=\overline D_C(x,y).
-    \end{align}
+    \end{align*}
     For comparable vectors the same identity holds for the real-valued
     distance $D_C$. This is the segment additivity used in
     \cite[Lemma~3.16]{KohlbergPratt1982Hilbert}.
@@ -8738,9 +8339,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{lem:projective_segment_ratios,thm:extended_projective_distance_finite,
         lem:finite_projective_distance_nonnegative,lem:salient_cone_ratios}
     With $m=m(x,y)$ and $n=m(y,x)$, multiplication gives
-    \begin{align}
+    \begin{align*}
         \frac{m}{m+t}(1+tn)(m+t)\frac{n}{1+tn}=mn.
-    \end{align}
+    \end{align*}
     If $m,n>0$, negative logarithms give the identity and all three
     real distances are nonnegative. If $m=0$, the first subdistance is
     infinite; if $n=0$, the second is infinite. In either case their
@@ -8755,21 +8356,20 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:finite_projective_distance}
     For comparable nonzero vectors $x,y$ in a closed salient cone and
     $0<d<D_C(x,y)$ there is $t>0$ such that $z=x+ty$ satisfies
-    \begin{align}
+    \begin{align*}
         D_C(z,y)=d,\qquad D_C(x,z)=D_C(x,y)-d.
-    \end{align}
+    \end{align*}
     For nonzero interior endpoints, the subdivision also lies in the
     interior. These subdivisions are used in
-    \cite[Lemmas~4.9 and~4.11]{KohlbergPratt1982Hilbert};
-    they do not assert uniqueness of the metric.
+    \cite[Lemmas~4.9 and~4.11]{KohlbergPratt1982Hilbert}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:projective_segment_ratios,thm:projective_segment_additive,
         lem:salient_cone_ratios,thm:birkhoff_relaxed_interior_residuals}
     Set $q=\exp(-d)$, so $mn<q<1$. The value
-    \begin{align}
+    \begin{align*}
         t=\frac{q-mn}{n(1-q)}>0
-    \end{align}
+    \end{align*}
     solves $(m+t)n/(1+tn)=q$. Taking the negative logarithm gives
     the first distance and additivity gives the second. The sum of a
     cone vector and a positive multiple of an interior vector is interior.
@@ -8872,7 +8472,6 @@ Theorem~\ref{thm:trace_norm_abs}.
     $S$ and $\operatorname{conv}(S)$ have equal diameters measured
     over nonzero pairs. They also have equal all-pair diameters when
     a mixed zero/nonzero pair is assigned infinite distance.
-    Neither equality assumes $0\notin S$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:projective_diameter_convex_hull,thm:extended_projective_distance_geometry}
@@ -8891,8 +8490,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 
     \cite[Proposition~2.9(b)]{EvesonNussbaum1995BirkhoffHopf}
     uses comparable pairs in an algebraic cone and allows zero
-    in the generating set. The statements here use QICLean's
-    extended distance in a normed closed salient cone, so an
+    in the generating set. Here the cone is closed and salient in a normed space, and an
     incomparable nonzero pair contributes $+\infty$ rather than
     being omitted.
 \end{proof}
@@ -8976,11 +8574,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:finite_projective_distance,lem:salient_cone_ratios}
     Let $u,v$ be comparable nonzero vectors in a closed salient cone, with
     $\alpha=\inf(u/v)>0$ and $\beta=\inf(v/u)^{-1}>0$. If $0<a<b$, then
-    \begin{align}
+    \begin{align*}
         D_C(v+au,v+bu)
         =\log\frac{1+\beta b}{1+\beta a}
         -\log\frac{1+\alpha b}{1+\alpha a}.
-    \end{align}
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:projective_segment_ratios}
@@ -8996,11 +8594,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     Let $\alpha,\beta>0$ and $a=(\sqrt{\alpha}\sqrt{\beta})^{-1}$.
     If for every $s>0$,
-    \begin{align}
+    \begin{align*}
         \log\frac{1+\beta a e^s}{1+\beta a}
         -\log\frac{1+\alpha a e^s}{1+\alpha a}
         \le c s,
-    \end{align}
+    \end{align*}
     then $\tanh(\log(\beta/\alpha)/4)\le c$.
 \end{theorem}
 \begin{proof}\leanok
@@ -9021,7 +8619,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:projective_contraction_factor_monotone,lem:birkhoff_scalar_logistic_bound}
-    If $q\ge 1$ the result holds because the factor is at most one.
+    If $q\ge 1$, the factor is at most one.
     Otherwise write $q=\tanh r$ with $r\ge 0$. The hypotheses then
     force every output distance to be finite and at most $4r$, by strict
     monotonicity of the hyperbolic tangent. The same bound holds for their
@@ -9061,9 +8659,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:extended_projective_diameter}
     For a positive linear map $T$ between closed salient cones,
     $k(\Delta(T))$ is the least $q\in[0,+\infty]$ such that
-    \begin{align}
+    \begin{align*}
         \overline D_K(Tx,Ty) & \le q\,\overline D_C(x,y)
-    \end{align}
+    \end{align*}
     for all $x,y\in\operatorname{int}C$.
     In particular, infinite interior diameter forces the least factor to be
     one. This is the interior-distance sharpness form of
@@ -9075,11 +8673,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     The Birkhoff estimate supplies this factor as a valid one.
     If $T=0$, the diameter and its factor are zero. Otherwise, for every
     valid factor $q$, the mixture argument and the diameter cutoff give
-    \begin{align}
+    \begin{align*}
         \bigl(\forall u,v\in\operatorname{int}C,\;
         k(\overline D_K(Tu,Tv))\le q\bigr)
         \quad\Longrightarrow\quad k(\Delta(T))\le q.
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{theorem}[Projective diameter under composition]
@@ -9123,8 +8721,7 @@ Theorem~\ref{thm:trace_norm_abs}.
     \[
         k(\Delta(ST))\le k(\Delta(S))k(\Delta(T)).
     \]
-    In particular, interior preservation is not assumed. This is the
-    submultiplicativity following \cite[Equation~(12)]{ReebKastoryanoWolf2011Hilbert}.
+    This is the submultiplicativity following \cite[Equation~(12)]{ReebKastoryanoWolf2011Hilbert}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:birkhoff_extended_interior_diameter,thm:birkhoff_contraction_finite_distance_boundary,
@@ -9177,11 +8774,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     \leanok
     \uses{def:extended_projective_diameter}
     For a positive linear map $T$ between closed salient cones,
-    \begin{align}
+    \begin{align*}
         \sup_{\substack{x,y\in\operatorname{int}C\\\overline D_C(x,y)>0}}
         \frac{\overline D_K(Tx,Ty)}{\overline D_C(x,y)}
         =k(\Delta(T)),
-    \end{align}
+    \end{align*}
     with supremum zero for an empty family.
 \end{theorem}
 \begin{proof}\leanok
@@ -9190,14 +8787,8 @@ Theorem~\ref{thm:trace_norm_abs}.
         lem:salient_cone_ratios}
     For the zero map all ratios vanish. Otherwise a nonzero interior
     distance is finite. Write $d=\overline D_C(x,y)>0$ and
-    $d'=\overline D_K(Tx,Ty)$; writing $L$ for the supremum, we have
-    \begin{align}
-        d'\le k(\Delta(T))d & \quad\Longrightarrow\quad d'/d\le k(\Delta(T)), \\
-        d'/d\le L           & \quad\Longrightarrow\quad d'\le Ld.
-    \end{align}
-    The first implication gives $L\le k(\Delta(T))$. At zero input
-    distance, the Birkhoff bound gives $d'=0$; together with the second
-    implication, this makes $L$ a valid factor. Leastness gives equality.
+    $d'=\overline D_K(Tx,Ty)$; let $L$ be the supremum. The Birkhoff bound $d'\le k(\Delta(T))d$ gives $L\le k(\Delta(T))$, and
+    $d'=0$ at zero input distance. Hence $L$ is a valid factor, and leastness gives equality.
 \end{proof}
 
 \begin{definition}[Signed order scales and oscillation]
@@ -9206,10 +8797,10 @@ Theorem~\ref{thm:trace_norm_abs}.
         ProperCone.orderOscillation}
     \leanok
     For a reference vector $c$ in a closed cone $C$, let
-    \begin{align}
+    \begin{align*}
         q_c(a)&=\sup\{m\in\mathbb R:a-mc\in C\},&
         p_c(a)&=\inf\{M\in\mathbb R:Mc-a\in C\}.
-    \end{align}
+    \end{align*}
     When $a$ admits both bounds relative to $c$, its oscillation is
     $\omega_c(a)=p_c(a)-q_c(a)$.
 \end{definition}
@@ -9230,17 +8821,8 @@ Theorem~\ref{thm:trace_norm_abs}.
     All lower bounds are at most $f(a)/f(c)$, and all upper
     bounds are at least that value. Both sets are nonempty and
     closed, so their finite extrema are attained. If $q_c(a)=p_c(a)=s$,
-    then
-    \begin{align}
-        u := a-sc\in C \quad\text{and}\quad -u = sc-a\in C
-        &\Longrightarrow u=0
-    \end{align}
-    by salience ($C\cap(-C)=\{0\}$), so $a=sc$. Conversely, if $a=sc$,
-    then $s$ is admissible as both a lower and an upper bound, giving
-    \begin{align}
-        s \le q_c(a) \le p_c(a) \le s,
-    \end{align}
-    so $q_c(a)=p_c(a)=s$ and hence $\omega_c(a)=0$.
+    then $\pm(a-sc)\in C$, and $a=sc$ by salience. Conversely, if $a=sc$,
+    then $s$ is both a lower and an upper bound, so $s \le q_c(a) \le p_c(a) \le s$ and $\omega_c(a)=0$.
 \end{proof}
 
 \begin{theorem}[Transport of signed interval widths]
@@ -9252,10 +8834,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     $C$ and $K$, with $C$ of nonempty interior and $K$ salient.
     If $m\le M$ and $a-mc,Mc-a\in C$, then there are $\ell\le r$
     with $Ta-\ell Tc,rTc-Ta\in K$ and
-    \begin{align}
+    \begin{align*}
         r-\ell & \le k(\Delta(T))(M-m).
-    \end{align}
-    Neither the reference vector nor its image needs to be interior.
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:projective_diameter_bounds_boundary_images,
@@ -9269,12 +8850,12 @@ Theorem~\ref{thm:trace_norm_abs}.
     $\alpha=\inf(Tx/Ty)>0$ and $\beta=1/\inf(Ty/Tx)\ge\alpha$.
     The boundary diameter estimate gives $\log(\beta/\alpha)\le\Delta(T)$.
     The residual comparison gives
-    \begin{align}
+    \begin{align*}
         \ell&=\frac{M\alpha+m}{1+\alpha},&
         r&=\frac{M\beta+m}{1+\beta},\\
         r-\ell&=(M-m)\left(\frac{\beta}{1+\beta}
                              -\frac{\alpha}{1+\alpha}\right).
-    \end{align}
+    \end{align*}
     The last bracket is at most
     $(\sqrt{\beta}-\sqrt{\alpha})/(\sqrt{\beta}+\sqrt{\alpha})
     =\tanh(\log(\beta/\alpha)/4)$ by the scalar logistic bound at one.
@@ -9289,10 +8870,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     $T$ be a continuous positive linear endomorphism fixing $c$.
     If $m\le M$ and $a-mc,Mc-a\in C$, then there are $\ell\le r$
     with $Ta-\ell c,rc-Ta\in C$ and
-    \begin{align}
+    \begin{align*}
         r-\ell & \le k(\Delta(T))(M-m).
-    \end{align}
-    The reference vector need not be interior.
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:birkhoff_signed_interval_image_reference}
@@ -9306,23 +8886,21 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:hopf_order_oscillation,def:extended_projective_diameter}
     Under the hypotheses of the signed interval theorem, if
     $c\in C\setminus\{0\}$ and $a$ admits signed bounds relative to $c$, then
-    \begin{align}
+    \begin{align*}
         \omega_c(Ta)&\le k(\Delta(T))\,\omega_c(a).
-    \end{align}
+    \end{align*}
 \end{corollary}
 \begin{proof}\leanok
     \uses{lem:hopf_order_scales_extremal,thm:birkhoff_signed_order_interval_width}
     Apply Theorem~\ref{thm:birkhoff_signed_order_interval_width} with the
-    attained input bounds $m=q_c(a)$ and $M=p_c(a)$ to obtain
-    $\ell\le r$ with $Ta-\ell c,rc-Ta\in C$ and
-    $r-\ell\le k(\Delta(T))(M-m)$. Optimality of $q_c(Ta)$ and $p_c(Ta)$
-    then gives
-    \begin{align}
+    attained input bounds $m=q_c(a)$ and $M=p_c(a)$. Optimality of $q_c(Ta)$ and $p_c(Ta)$
+    gives
+    \begin{align*}
         \omega_c(Ta) = p_c(Ta) - q_c(Ta)
         \le r - \ell
         \le k(\Delta(T))(M - m)
         = k(\Delta(T))\,\omega_c(a).
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{definition}[Principal order ideal]
@@ -9350,10 +8928,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     separately. For a scalar $s\ge0$, multiply both residuals by $s$.
     For $s<0$, multiply them by $-s$ and interchange the endpoints.
     Thus
-    \begin{align}
+    \begin{align*}
         \omega_c(a+b)&\le \omega_c(a)+\omega_c(b),&
         \omega_c(sa)&\le |s|\omega_c(a).
-    \end{align}
+    \end{align*}
     For $s\ne0$ apply the scaling inequality to $sa$ with multiplier
     $1/s$ to get the reverse inequality. At $s=0$, nonnegativity and
     the upper bound give equality.
@@ -9368,9 +8946,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:hopf_order_oscillation,lem:salient_cone_ratios}
     Let $c,w$ be nonzero elements of a closed salient cone. If
     $\inf(c/w)>0$, then
-    \begin{align}
+    \begin{align*}
         \omega_c(w) = \inf(c/w)^{-1}-\inf(w/c).
-    \end{align}
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:hopf_order_scales_extremal,lem:salient_cone_ratios}
@@ -9389,9 +8967,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     Let $u,v$ be comparable nonzero positive vectors with scales
     $\alpha=\inf(u/v)>0$ and $\beta=\inf(v/u)^{-1}>0$.
     For $a=(\sqrt{\alpha}\sqrt{\beta})^{-1}$,
-    \begin{align}
+    \begin{align*}
         \omega_{v+au}(au)=\tanh(D_C(u,v)/4).
-    \end{align}
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:order_oscillation_positive_ratios,lem:projective_segment_ratios,
@@ -9401,11 +8979,11 @@ Theorem~\ref{thm:trace_norm_abs}.
     $\alpha/(1+a\alpha)$ and its upper scale is
     $(\inf(v/u)+a)^{-1}=\beta/(1+a\beta)$.
     Positive homogeneity gives
-    \begin{align}
+    \begin{align*}
         \omega_{v+au}(au)
         =\frac{a\beta}{1+a\beta}-\frac{a\alpha}{1+a\alpha}
         =\tanh(\log(\beta/\alpha)/4).
-    \end{align}
+    \end{align*}
     The last equality is the scalar logistic extremizer.
 \end{proof}
 
@@ -9417,22 +8995,22 @@ Theorem~\ref{thm:trace_norm_abs}.
     Let $T$ be a nonzero continuous positive linear map between closed
     salient cones, with $c\in\operatorname{int}C$ and $w$ in its order ideal.
     The oscillations obey
-    \begin{align}
+    \begin{align*}
         \omega_{Tc}(Tw)\le k(\Delta(T))\,\omega_c(w).
-    \end{align}
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:positive_map_interior_ne_zero,lem:hopf_order_scales_extremal,
         thm:birkhoff_signed_interval_image_reference}
-    The image reference is nonzero. Apply interval transport to the attained
-    interval $[m,M]$ of $w$ around $c$ to obtain an interval $[\ell,r]$ for
-    $Tw$ around $Tc$. Optimality of the endpoints gives
-    \begin{align}
+    The image reference is nonzero. Interval transport takes the attained
+    interval $[m,M]$ of $w$ around $c$ to an interval $[\ell,r]$ for
+    $Tw$ around $Tc$, and by optimality of the endpoints
+    \begin{align*}
         \omega_{Tc}(Tw)=p_{Tc}(Tw)-q_{Tc}(Tw)
          & \le r-\ell
         \le k(\Delta(T))(M-m)
         = k(\Delta(T))\,\omega_c(w).
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{theorem}[An interior pair bounds every order-oscillation coefficient]
@@ -9445,9 +9023,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     salient cones and $q\in[0,+\infty]$ bounds $\omega_{Tc}(Tw)$ by
     $q\,\omega_c(w)$ for every interior $c$ and signed order-bounded $w$.
     For every interior $u,v$,
-    \begin{align}
+    \begin{align*}
         k(\overline D_K(Tu,Tv))\le q.
-    \end{align}
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:positive_map_interior_ne_zero,lem:salient_cone_ratios,
@@ -9458,9 +9036,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     $a=(\sqrt{\alpha}\sqrt{\beta})^{-1}$, $c=v+au$, and $w=au$.
     Both $w$ and $c-w$ belong to $C$, so $\omega_c(w)\le1$.
     At the image reference the exact mixture calculation gives
-    \begin{align}
+    \begin{align*}
         k(\overline D_K(Tu,Tv))=\omega_{Tc}(Tw)\le q\,\omega_c(w)\le q.
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{theorem}[Sharp uniform order-oscillation factor]
@@ -9473,7 +9051,6 @@ Theorem~\ref{thm:trace_norm_abs}.
     cones, $k(\Delta(T))$ is the least uniform bound on the contraction of
     $\omega_c(w)$ to $\omega_{Tc}(Tw)$ over all interior references $c$
     and all signed vectors $w$ in the order ideal of $c$.
-    The reference varies; the value need not be optimal at any given $c$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:order_oscillation_transported_reference_upper,
@@ -9499,14 +9076,9 @@ Theorem~\ref{thm:trace_norm_abs}.
 \begin{proof}\leanok
     \uses{thm:order_oscillation_least_interior_factor}
     Put $d=\omega_c(w)>0$ and $d'=\omega_{Tc}(Tw)$.
-    Write $L$ for the ratio supremum. The inequalities in both
-    directions are
-    \begin{align}
-        d'\le k(\Delta(T))d & \quad\Longrightarrow\quad d'/d\le k(\Delta(T)), \\
-        d'/d\le L           & \quad\Longrightarrow\quad d'\le Ld.
-    \end{align}
-    When $d=0$ the upper bound gives $d'=0$, so $L$ bounds the
-    oscillation for all $w$. Leastness gives $k(\Delta(T))\le L$.
+    Let $L$ be the supremum of the ratios. From $d'\le k(\Delta(T))d$ one gets $L\le k(\Delta(T))$.
+    Also $d'\le Ld$, and when $d=0$ the upper bound gives $d'=0$, so $L$ is a uniform bound for all $w$.
+    Leastness gives $k(\Delta(T))\le L$.
 \end{proof}
 
 \begin{lemma}[Order intervals from interiority or finite diameter]
@@ -9545,9 +9117,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     $R$ be the supremum of $\omega_c(ra+sb)$ over $r^2+s^2=1$.
     It is finite by subadditivity and homogeneity, and positive by
     evaluating $(1,0)$ and $(0,1)$. For each unit pair $(r,s)$ the pair
-    \begin{align}
+    \begin{align*}
         (A,B)&=\left(\frac{pr-qs}{d},\frac{qr+ps}{d}\right)
-    \end{align}
+    \end{align*}
     is also a unit pair. The eigenvector equations give
     $T(Aa+Bb)=d(ra+sb)$. Apply oscillation contraction to get
     $d\,\omega_c(ra+sb)\le k(\Delta(T))R$. Taking the supremum and
@@ -9564,9 +9136,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     Suppose either $\Delta(T)<\infty$ or $c\in\operatorname{int}C$.
     If $a+ib$ is a complex eigenvector not in the complex line through
     $c$, with eigenvalue $\lambda$, then
-    \begin{align}
+    \begin{align*}
         |\lambda| &\le k(\Delta(T)).
-    \end{align}
+    \end{align*}
     For finite diameter this is the bound in
     \cite[Theorem~8.20, Equation~(8.91)]{Wolf2012Quantum}, with no
     interiority requirement on the fixed vector. For infinite diameter
@@ -9580,9 +9152,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     $q=\operatorname{Im}\lambda$, and $w=p^2+q^2>0$. An interior $c$ makes
     both $a$ and $b$ order bounded. At finite diameter $Ta$ and $Tb$
     are order bounded, and inversion of the eigenvector equations gives
-    \begin{align}
+    \begin{align*}
         a &= (pTa+qTb)/w,& b &= (-qTa+pTb)/w.
-    \end{align}
+    \end{align*}
     Thus both components are in the order ideal in either case.
     The preceding lemma gives $|\lambda|=\sqrt w\le k(\Delta(T))$.
 \end{proof}
@@ -9600,9 +9172,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     $D'\colon E\times E\to[0,\infty]$ that on $C^\circ=\operatorname{int}C$
     is symmetric, satisfies the triangle inequality
     $D'(x,z)\le D'(x,y)+D'(y,z)$ for all $x,y,z\in C^\circ$, and obeys
-    \begin{align}
+    \begin{align*}
         D'(x,y)=0 \quad\Longleftrightarrow\quad \exists t>0,\; x=ty
-    \end{align}
+    \end{align*}
     for all $x,y\in C^\circ$. In particular $D'(x,x)=0$ on $C^\circ$, and
     since positive scaling preserves $C^\circ$, the triangle inequality yields
     $D'(ax,by)=D'(x,y)$ for all $x,y\in C^\circ$ and $a,b>0$.
@@ -9754,9 +9326,9 @@ Theorem~\ref{thm:trace_norm_abs}.
     $\delta$ from $T(S)$, and there is $B>0$ with $\lVert v\rVert\le B$ for all
     $v\in T(S)$. With $r=\delta/B$ this gives $Tx-r\,Ty\in C$ for all
     $x,y\in S$, and by scaling
-    \begin{align}
+    \begin{align*}
         r\,\frac{\lVert x\rVert}{\lVert y\rVert}\,Ty \le_C Tx
-    \end{align}
+    \end{align*}
     for all $x,y\in C\setminus\{0\}$. Using this for $(x,y)$ and for $(y,x)$
     yields $\overline D_C(Tx,Ty)\le-\log r^2$, so
     $\Delta(T)\le-2\log r<+\infty$.
