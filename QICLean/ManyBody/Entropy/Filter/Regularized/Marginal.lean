@@ -75,32 +75,6 @@ theorem trace_normalizedRegularizedPatchMarginal (a : Fin m → ℝ) (ha : ∀ j
   apply ManyBody.trace_regionState_eq_one
   exact norm_normalizedRegularizedPatchOutput regions a ha hb Ω hΩ hx
 
-/-- Regional expectations in the normalized regularized output are precisely
-the complex trace pairings with its canonical reduced state. -/
-theorem inner_normalizedRegularizedPatchOutput_lift_eq_trace (a : Fin m → ℝ) (b : ℝ)
-    (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    (x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ)
-    (R : Finset V) (K : Matrix ((v : R) → Out v.val) ((v : R) → Out v.val) ℂ) :
-    inner ℂ (normalizedRegularizedPatchOutput regions a b Ω x)
-        (WithLp.toLp 2 (ManyBody.place R K *ᵥ
-          normalizedRegularizedPatchOutput regions a b Ω x)) =
-      Matrix.trace (normalizedRegularizedPatchMarginal regions a b Ω x R * K) :=
-  inner_place_eq_trace_reducedPure R K _
-
-/-- Relabelling the actual normalized final-state marginal gives the QIC
-regional state of that same normalized output. No optimizer or commutation
-hypothesis is involved. -/
-theorem reindex_normalizedRegularizedPatchMarginal {n : V → ℕ}
-    (e : ∀ v, Out v ≃ Fin (n v)) (a : Fin m → ℝ) (b : ℝ)
-    (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    (x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ)
-    (R : Finset V) :
-    Matrix.reindex (dependentRegionFinEquiv e R) (dependentRegionFinEquiv e R)
-        (normalizedRegularizedPatchMarginal regions a b Ω x R) =
-      ManyBody.regionState (dependentGlobalFinIsometry e
-        (normalizedRegularizedPatchOutput regions a b Ω x)) R :=
-  reindex_reducedPure_eq_regionState e R _
-
 end ManyBody
 
 end RegularizedPatchMarginal

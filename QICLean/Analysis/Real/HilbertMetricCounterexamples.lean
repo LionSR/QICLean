@@ -42,168 +42,81 @@ section FiniteDiameter
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 variable {C : ProperCone ℝ E}
 
-/-- Every strictly positive linear map on a finite-dimensional closed salient
-cone with nonempty interior has finite projective diameter. -/
+/-- Every strictly positive linear map on a finite-dimensional closed salient cone has finite
+projective diameter. The image of the unit section is a compact subset of the interior, so a fixed
+multiple of each of its points can be subtracted from each other point within the cone. -/
 theorem projectiveDiameter_lt_top_of_strictlyPositive
-    (hC : (C : ConvexCone ℝ E).Salient) {u₀ : E} (hu₀ : u₀ ∈ interior (C : Set E))
-    (hu₀ne : u₀ ≠ 0) {T : E →ₗ[ℝ] E} (hT : ∀ z ∈ C, z ≠ 0 → T z ∈ interior (C : Set E)) :
+    (hC : (C : ConvexCone ℝ E).Salient) {T : E →ₗ[ℝ] E}
+    (hT : ∀ z ∈ C, z ≠ 0 → T z ∈ interior (C : Set E)) :
     C.projectiveDiameter C T < ⊤ := by
-  classical
-  let Tc : E →L[ℝ] E := T.toContinuousLinearMap
-  have hTu₀ : T u₀ ∈ interior (C : Set E) := hT u₀ (interior_subset hu₀) hu₀ne
-  have hTu₀ne : T u₀ ≠ 0 := fun h0 => hu₀ne (eq_zero_of_zero_mem_interior hC (h0 ▸ hTu₀) u₀)
+  have hne {z : E} (hz : z ∈ C) (hz₀ : z ≠ 0) : T z ≠ 0 := fun h0 ↦
+    hz₀ (eq_zero_of_zero_mem_interior hC (h0 ▸ hT z hz hz₀) z)
   let S : Set E := (C : Set E) ∩ Metric.sphere 0 1
-  have hScomp : IsCompact S := (isCompact_sphere (0 : E) 1).inter_left C.isClosed
-  have hmem_open (x : S) :
-      ∃ m M : ℝ, 0 < m ∧ m ≤ M ∧
-        T x - m • T u₀ ∈ interior (C : Set E) ∧ M • T u₀ - T x ∈ interior (C : Set E) := by
-    have hxC : (x : E) ∈ C := x.property.1
-    have hx₀ : (x : E) ≠ 0 := by
-      have hn : ‖(x : E)‖ = 1 := by
-        simpa [Metric.mem_sphere, dist_zero_right] using x.property.2
-      exact norm_ne_zero_iff.mp (hn.trans_ne one_ne_zero)
-    have hTx : T x ∈ interior (C : Set E) := hT x hxC hx₀
-    have hTx₀ : T x ≠ 0 := fun h0 => hu₀ne (eq_zero_of_zero_mem_interior hC (h0 ▸ hTx) u₀)
-    have hm_pos : 0 < C.lowerRatio (T x) (T u₀) :=
-      lowerRatio_pos_of_mem_interior hC hTx (interior_subset hTu₀) hTu₀ne
-    have hn_pos : 0 < C.lowerRatio (T u₀) (T x) :=
-      lowerRatio_pos_of_mem_interior hC hTu₀ (interior_subset hTx) hTx₀
-    let m := C.lowerRatio (T x) (T u₀) / 2
-    let M := (C.lowerRatio (T u₀) (T x))⁻¹ * 2
-    have hm : 0 < m := half_pos hm_pos
-    have hle1 := lowerRatio_mul_le_one_of_salient hC (interior_subset hTx)
-      (interior_subset hTu₀) hTx₀ hTu₀ne
-    have hmM : m ≤ M := by
-      have h1 : C.lowerRatio (T x) (T u₀) ≤ (C.lowerRatio (T u₀) (T x))⁻¹ := by
-        rw [← one_div, le_div_iff₀ hn_pos]
-        exact hle1
-      dsimp only [m, M]
-      linarith
-    have h1 : T x - m • T u₀ ∈ interior (C : Set E) := by
-      have hres := (lowerRatio_mem_of_salient hC (interior_subset hTx)
-        (interior_subset hTu₀) hTu₀ne).2
-      have heq : T x - m • T u₀ =
-          (T x - C.lowerRatio (T x) (T u₀) • T u₀) + m • T u₀ := by
-        dsimp only [m]
-        module
-      rw [heq]
-      exact C.add_pos_smul_mem_interior hres hTu₀ hm
-    have h2 : M • T u₀ - T x ∈ interior (C : Set E) := by
-      have hres := (inv_lowerRatio_isLeast_upperScale_of_salient hC (interior_subset hTx)
-        (interior_subset hTu₀) hTx₀ hn_pos).1.2
-      have hinv : 0 < (C.lowerRatio (T u₀) (T x))⁻¹ := inv_pos.mpr hn_pos
-      have heq : M • T u₀ - T x =
-          ((C.lowerRatio (T u₀) (T x))⁻¹ • T u₀ - T x) +
-            (C.lowerRatio (T u₀) (T x))⁻¹ • T u₀ := by
-        dsimp only [M]
-        module
-      rw [heq]
-      exact C.add_pos_smul_mem_interior hres hTu₀ hinv
-    exact ⟨m, M, hm, hmM, h1, h2⟩
-  choose m M hm_pos hmM h1 h2 using hmem_open
-  let U (x : S) : Set E :=
-    {z | T z - m x • T u₀ ∈ interior (C : Set E) ∧ M x • T u₀ - T z ∈ interior (C : Set E)}
-  have hUopen (x : S) : IsOpen (U x) :=
-    (isOpen_interior.preimage (Tc.continuous.sub continuous_const)).inter
-      (isOpen_interior.preimage (continuous_const.sub Tc.continuous))
-  have hcov : S ⊆ ⋃ x, U x := fun x hx => Set.mem_iUnion.mpr ⟨⟨x, hx⟩, h1 ⟨x, hx⟩, h2 ⟨x, hx⟩⟩
-  obtain ⟨t, ht⟩ := hScomp.elim_finite_subcover U hUopen hcov
-  have hSnon : S.Nonempty := by
-    have hn : 0 < ‖u₀‖ := norm_pos_iff.mpr hu₀ne
-    refine ⟨‖u₀‖⁻¹ • u₀, C.smul_mem (interior_subset hu₀) (inv_nonneg.mpr hn.le), ?_⟩
-    simp [norm_smul, hn.ne']
-  have htne : t.Nonempty := by
-    obtain ⟨w, hw⟩ := hSnon
-    obtain ⟨x, hx⟩ := Set.mem_iUnion.mp (ht hw)
-    obtain ⟨hxt, _⟩ := Set.mem_iUnion.mp hx
-    exact ⟨x, hxt⟩
-  let m₀ : ℝ := t.inf' htne m
-  let M₀ : ℝ := t.sup' htne M
-  have hm₀ : 0 < m₀ := (Finset.lt_inf'_iff htne).2 fun x _ => hm_pos x
-  have hM₀ : m₀ ≤ M₀ := by
-    obtain ⟨x, hxt⟩ := htne
-    exact (Finset.inf'_le m hxt).trans ((hmM x).trans (Finset.le_sup' M hxt))
-  have hM₀pos : 0 < M₀ := hm₀.trans_le hM₀
-  have hbound : ∀ z ∈ C, z ≠ 0 →
-      T z - (m₀ * ‖z‖) • T u₀ ∈ C ∧ (M₀ * ‖z‖) • T u₀ - T z ∈ C := by
-    intro z hz hz₀
-    have hn : 0 < ‖z‖ := norm_pos_iff.mpr hz₀
-    let v := ‖z‖⁻¹ • z
-    have hv : v ∈ S := ⟨C.smul_mem hz (inv_nonneg.mpr hn.le), by
-      simp [v, norm_smul, hn.ne']⟩
-    obtain ⟨x, hx⟩ := Set.mem_iUnion.mp (ht hv)
-    obtain ⟨hxt, hxv₁, hxv₂⟩ := Set.mem_iUnion.mp hx
-    have hmx : m₀ ≤ m x := Finset.inf'_le m hxt
-    have hMx : M x ≤ M₀ := Finset.le_sup' M hxt
-    have hlo_v : T v - m₀ • T u₀ ∈ C := by
-      have heq : T v - m₀ • T u₀ = (T v - m x • T u₀) + (m x - m₀) • T u₀ := by module
-      rw [heq]
-      exact C.add_mem (interior_subset hxv₁)
-        (C.smul_mem (interior_subset hTu₀) (sub_nonneg.mpr hmx))
-    have hhi_v : M₀ • T u₀ - T v ∈ C := by
-      have heq : M₀ • T u₀ - T v = (M x • T u₀ - T v) + (M₀ - M x) • T u₀ := by module
-      rw [heq]
-      exact C.add_mem (interior_subset hxv₂)
-        (C.smul_mem (interior_subset hTu₀) (sub_nonneg.mpr hMx))
-    have hTv : ‖z‖ • T v = T z := by
-      simp [v, map_smul, smul_smul, mul_inv_cancel₀ hn.ne']
-    refine ⟨?_, ?_⟩
-    · have hsc := C.smul_mem hlo_v hn.le
-      rw [smul_sub, hTv, smul_smul, mul_comm ‖z‖ m₀] at hsc
-      exact hsc
-    · have hsc := C.smul_mem hhi_v hn.le
-      rw [smul_sub, hTv, smul_smul, mul_comm ‖z‖ M₀] at hsc
-      exact hsc
-  have hdiam_le : C.projectiveDiameter C T ≤ ENNReal.ofReal (2 * Real.log (M₀ / m₀)) := by
-    refine iSup_le fun x => iSup_le fun y => ?_
-    have hx₀ : (x : E) ≠ 0 := fun h0 => hu₀ne (eq_zero_of_zero_mem_interior hC (h0 ▸ x.property) u₀)
-    have hy₀ : (y : E) ≠ 0 := fun h0 => hu₀ne (eq_zero_of_zero_mem_interior hC (h0 ▸ y.property) u₀)
-    have hTx := hT x (interior_subset x.property) hx₀
-    have hTy := hT y (interior_subset y.property) hy₀
-    have hTx₀ : T x ≠ 0 := fun h0 => hu₀ne (eq_zero_of_zero_mem_interior hC (h0 ▸ hTx) u₀)
-    have hTy₀ : T y ≠ 0 := fun h0 => hu₀ne (eq_zero_of_zero_mem_interior hC (h0 ▸ hTy) u₀)
-    obtain ⟨hxlo, hxhi⟩ := hbound x (interior_subset x.property) hx₀
-    obtain ⟨hylo, hyhi⟩ := hbound y (interior_subset y.property) hy₀
-    have hnx : 0 < ‖(x : E)‖ := norm_pos_iff.mpr hx₀
-    have hny : 0 < ‖(y : E)‖ := norm_pos_iff.mpr hy₀
-    have hlo_xy : T x - (m₀ * ‖(x : E)‖ / (M₀ * ‖(y : E)‖)) • T y ∈ C := by
-      have hc : 0 < m₀ * ‖(x : E)‖ / (M₀ * ‖(y : E)‖) := by positivity
-      have heq : T x - (m₀ * ‖(x : E)‖ / (M₀ * ‖(y : E)‖)) • T y =
-          (T x - (m₀ * ‖(x : E)‖) • T u₀) +
-            (m₀ * ‖(x : E)‖ / (M₀ * ‖(y : E)‖)) • ((M₀ * ‖(y : E)‖) • T u₀ - T y) := by
-        rw [smul_sub, smul_smul, div_mul_cancel₀ _ (by positivity)]
-        abel
-      rw [heq]
-      exact C.add_mem hxlo (C.smul_mem hyhi hc.le)
-    have hhi_xy : (M₀ * ‖(x : E)‖ / (m₀ * ‖(y : E)‖)) • T y - T x ∈ C := by
-      have hc : 0 < M₀ * ‖(x : E)‖ / (m₀ * ‖(y : E)‖) := by positivity
-      have heq : (M₀ * ‖(x : E)‖ / (m₀ * ‖(y : E)‖)) • T y - T x =
-          ((M₀ * ‖(x : E)‖) • T u₀ - T x) +
-            (M₀ * ‖(x : E)‖ / (m₀ * ‖(y : E)‖)) • (T y - (m₀ * ‖(y : E)‖) • T u₀) := by
-        rw [smul_sub, smul_smul, div_mul_cancel₀ _ (by positivity)]
-        abel
-      rw [heq]
-      exact C.add_mem hxhi (C.smul_mem hylo hc.le)
-    have h1pos : 0 < m₀ * ‖(x : E)‖ / (M₀ * ‖(y : E)‖) := by positivity
-    have hle12 : m₀ * ‖(x : E)‖ / (M₀ * ‖(y : E)‖) ≤ M₀ * ‖(x : E)‖ / (m₀ * ‖(y : E)‖) := by
-      rw [div_le_div_iff₀ (by positivity) (by positivity)]
-      have hsq : m₀ * m₀ ≤ M₀ * M₀ := mul_le_mul hM₀ hM₀ hm₀.le hM₀pos.le
-      nlinarith only [hsq, mul_pos hnx hny]
-    have hfin := finiteProjectiveDistance_le_of_sandwich hC (interior_subset hTx)
-      (interior_subset hTy) hTx₀ hTy₀ h1pos hle12 hlo_xy hhi_xy
-    have hratio : (M₀ * ‖(x : E)‖ / (m₀ * ‖(y : E)‖)) /
-        (m₀ * ‖(x : E)‖ / (M₀ * ‖(y : E)‖)) = (M₀ / m₀) ^ 2 := by
-      field_simp [hm₀.ne', hM₀pos.ne', hnx.ne', hny.ne']
-    rw [hratio, Real.log_pow, Nat.cast_ofNat] at hfin
-    rw [projectiveEDist_eq_ofReal hTx₀ hTy₀
-      (lowerRatio_pos_of_mem_interior hC hTx (interior_subset hTy) hTy₀)
-      (lowerRatio_pos_of_mem_interior hC hTy (interior_subset hTx) hTx₀)]
-    exact ENNReal.ofReal_le_ofReal hfin
-  exact hdiam_le.trans_lt ENNReal.ofReal_lt_top
+  have hK : IsCompact (T '' S) := ((isCompact_sphere (0 : E) 1).inter_left C.isClosed).image
+    T.toContinuousLinearMap.continuous
+  have hKint : T '' S ⊆ interior (C : Set E) := by
+    rintro _ ⟨x, hx, rfl⟩
+    exact hT x hx.1 (ne_zero_of_mem_unit_sphere ⟨x, hx.2⟩)
+  obtain ⟨δ, hδ, hsub⟩ := hK.exists_cthickening_subset_open isOpen_interior hKint
+  obtain ⟨B, hB, hbound⟩ := hK.isBounded.exists_pos_norm_le
+  let r := δ / B
+  have hr : 0 < r := div_pos hδ hB
+  have hunit {x : E} (hx : x ∈ C) (hx₀ : x ≠ 0) : ‖x‖⁻¹ • x ∈ S :=
+    ⟨C.smul_mem hx (inv_nonneg.mpr (norm_nonneg x)), by simp [norm_smul, hx₀]⟩
+  have hratio {x y : E} (hx : x ∈ C) (hx₀ : x ≠ 0) (hy : y ∈ C) (hy₀ : y ≠ 0) :
+      r * (‖x‖ / ‖y‖) ≤ C.lowerRatio (T x) (T y) := by
+    refine le_csSup (lowerRatio_bddAbove_of_salient hC (interior_subset (hT y hy hy₀)) (hne hy hy₀))
+      ⟨by positivity, ?_⟩
+    have hmem : T (‖x‖⁻¹ • x) - r • T (‖y‖⁻¹ • y) ∈ C := by
+      refine interior_subset (hsub (Metric.mem_cthickening_of_dist_le _ (T (‖x‖⁻¹ • x)) δ _
+        ⟨_, hunit hx hx₀, rfl⟩ ?_))
+      rw [dist_eq_norm, sub_sub_cancel_left, norm_neg, norm_smul, Real.norm_of_nonneg hr.le]
+      exact (mul_le_mul_of_nonneg_left (hbound _ ⟨_, hunit hy hy₀, rfl⟩) hr.le).trans_eq
+        (div_mul_cancel₀ δ hB.ne')
+    have hscale := C.smul_mem hmem (norm_nonneg x)
+    rwa [smul_sub, map_smul, map_smul, smul_inv_smul₀ (norm_ne_zero_iff.mpr hx₀), smul_smul,
+      smul_smul, show ‖x‖ * r * ‖y‖⁻¹ = r * (‖x‖ / ‖y‖) by ring] at hscale
+  refine lt_of_le_of_lt (iSup_le fun x ↦ iSup_le fun y ↦ ?_)
+    (ENNReal.ofReal_lt_top (r := -Real.log (r * r)))
+  by_cases hE : ∃ z : E, z ≠ 0
+  swap
+  · have h0 (z : E) : z = 0 := by_contra fun hz ↦ hE ⟨z, hz⟩
+    simp [h0 (T x), h0 (T y)]
+  obtain ⟨z, hz⟩ := hE
+  have hx₀ : (x : E) ≠ 0 := fun h0 ↦ hz (eq_zero_of_zero_mem_interior hC (h0 ▸ x.property) z)
+  have hy₀ : (y : E) ≠ 0 := fun h0 ↦ hz (eq_zero_of_zero_mem_interior hC (h0 ▸ y.property) z)
+  have hx := interior_subset x.property
+  have hy := interior_subset y.property
+  have hxy := hratio hx hx₀ hy hy₀
+  have hyx := hratio hy hy₀ hx hx₀
+  have hnx := norm_pos_iff.mpr hx₀
+  have hny := norm_pos_iff.mpr hy₀
+  rw [projectiveEDist_eq_ofReal (hne hx hx₀) (hne hy hy₀) (lt_of_lt_of_le (by positivity) hxy)
+    (lt_of_lt_of_le (by positivity) hyx)]
+  refine ENNReal.ofReal_le_ofReal (neg_le_neg (Real.log_le_log (mul_pos hr hr) ?_))
+  calc r * r = r * (‖(x : E)‖ / ‖(y : E)‖) * (r * (‖(y : E)‖ / ‖(x : E)‖)) := by field_simp
+    _ ≤ _ := mul_le_mul hxy hyx (by positivity) (le_trans (by positivity) hxy)
 
 end FiniteDiameter
 
 section Counterexamples
+
+/-- The function equal to `0` at `0` and to `1 + t` elsewhere is monotone and subadditive. -/
+private theorem ite_one_add_le {a b c : ℝ≥0∞} (h : a ≤ b + c) :
+    (if a = 0 then 0 else 1 + a) ≤
+      (if b = 0 then 0 else 1 + b) + if c = 0 then 0 else 1 + c := by
+  by_cases ha : a = 0
+  · simp [ha]
+  by_cases hb : b = 0
+  · have hac : a ≤ c := by simpa [hb] using h
+    have hc : c ≠ 0 := fun hc ↦ ha (nonpos_iff_eq_zero.mp (hc ▸ hac))
+    simp only [ha, hb, hc, ite_true, ite_false, zero_add]
+    gcongr
+  · rw [ite_eq_right ha, ite_eq_right hb, add_assoc]
+    refine add_le_add le_rfl (h.trans (add_le_add le_rfl ?_))
+    split_ifs with hc
+    · exact hc.le
+    · exact le_add_self
 
 open Classical in
 /-- Counterexample 1 to the pointwise strict-contraction reading of Wolf
@@ -234,38 +147,8 @@ theorem pointwise_strictContraction_not_continuous_at_zero
   let D' : C.InteriorProjectiveMetric :=
     { edist := fun x y => if C.projectiveEDist x y = 0 then 0 else 1 + C.projectiveEDist x y
       symm := fun x y _ _ => by simp [projectiveEDist_comm]
-      triangle := fun x y z hx hy hz => by
-        by_cases hxz : C.projectiveEDist x z = 0
-        · simp [hxz]
-        · by_cases hxy : C.projectiveEDist x y = 0
-          · have hyz : C.projectiveEDist y z ≠ 0 := by
-              intro h0
-              have ht := projectiveEDist_triangle hC (interior_subset hx) (interior_subset hy)
-                (interior_subset hz)
-              rw [hxy, h0, add_zero, nonpos_iff_eq_zero] at ht
-              exact hxz ht
-            simp only [hxz, hxy, hyz, ite_false, ite_true, zero_add]
-            have ht := projectiveEDist_triangle hC (interior_subset hx) (interior_subset hy)
-              (interior_subset hz)
-            rw [hxy, zero_add] at ht
-            gcongr
-          · by_cases hyz : C.projectiveEDist y z = 0
-            · simp only [hxz, hxy, hyz, ite_false, ite_true, add_zero]
-              have ht := projectiveEDist_triangle hC (interior_subset hx) (interior_subset hy)
-                (interior_subset hz)
-              rw [hyz, add_zero] at ht
-              gcongr
-            · simp only [hxz, hxy, hyz, ite_false]
-              have ht := projectiveEDist_triangle hC (interior_subset hx) (interior_subset hy)
-                (interior_subset hz)
-              calc
-                1 + C.projectiveEDist x z
-                    ≤ 1 + (C.projectiveEDist x y + C.projectiveEDist y z) := by
-                  gcongr
-                _ ≤ (1 + C.projectiveEDist x y) + (1 + C.projectiveEDist y z) := by
-                  rw [add_assoc]
-                  gcongr
-                  exact le_add_self
+      triangle := fun x y z hx hy hz => ite_one_add_le <| projectiveEDist_triangle hC
+        (interior_subset hx) (interior_subset hy) (interior_subset hz)
       eq_zero_iff := fun x y hx hy => by
         constructor
         · intro h
@@ -295,7 +178,7 @@ theorem pointwise_strictContraction_not_continuous_at_zero
         simpa only [zero_smul] using C.smul_mem hz (le_refl (0 : ℝ))
       · exact interior_subset (hT z hz hz₀)
     have hdiam : C.projectiveDiameter C T < ⊤ :=
-      projectiveDiameter_lt_top_of_strictlyPositive hC hx₀ (hne x₀ hx₀) hT
+      projectiveDiameter_lt_top_of_strictlyPositive hC hT
     have hfac_lt : projectiveContractionFactor (C.projectiveDiameter C T) < 1 :=
       projectiveContractionFactor_lt_one hdiam.ne
     have hcontr_D : C.projectiveEDist (T x) (T y) < C.projectiveEDist x y := by
@@ -412,49 +295,16 @@ private theorem projectiveEDist_nonnegOrthant3_eq_log_two {c : ℝ} (hc : 0 ≤ 
     finiteProjectiveDistance, hab, hba]
   simp [Real.log_inv]
 
-/-- A finite projective diameter with vanishing Birkhoff contraction factor is zero. -/
-private theorem eq_zero_of_projectiveContractionFactor_eq_zero {δ : ℝ≥0∞} (hδ : δ ≠ ⊤)
-    (h : projectiveContractionFactor δ = 0) : δ = 0 := by
-  rw [projectiveContractionFactor, ite_eq_right hδ, ENNReal.ofReal_eq_zero,
-    Real.tanh_eq_sinh_div_cosh] at h
-  by_contra hne
-  have hpos : 0 < δ.toReal := ENNReal.toReal_pos hne hδ
-  have hsinh : 0 < Real.sinh (δ.toReal / 4) := by
-    rw [Real.sinh_eq]
-    linarith [Real.exp_lt_exp.2 (by linarith : -(δ.toReal / 4) < δ.toReal / 4)]
-  exact (div_pos hsinh (Real.cosh_pos _)).not_ge h
-
-/-- A strictly positive linear map of a closed salient cone contracts Hilbert's projective
-metric by Birkhoff's factor on all nonzero points of the cone, including pairs at infinite
-distance. -/
-private theorem projectiveEDist_map_le_factor_mul_of_strictlyPositive
+/-- A nonzero point of a closed salient cone at finite Hilbert distance from an interior point is an
+interior point. -/
+private theorem mem_interior_of_projectiveEDist_ne_top
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-    {C : ProperCone ℝ E} (hC : (C : ConvexCone ℝ E).Salient)
-    {u₀ : E} (hu₀ : u₀ ∈ interior (C : Set E)) (hu₀ne : u₀ ≠ 0)
-    {T : E →ₗ[ℝ] E} (hT : ∀ z ∈ C, z ≠ 0 → T z ∈ interior (C : Set E))
-    {x y : E} (hx : x ∈ C) (hx₀ : x ≠ 0) (hy : y ∈ C) (hy₀ : y ≠ 0) :
-    C.projectiveEDist (T x) (T y) ≤
-      projectiveContractionFactor (C.projectiveDiameter C T) * C.projectiveEDist x y := by
-  have hTcone : ∀ z ∈ C, T z ∈ C := fun z hz => by
-    by_cases hz₀ : z = 0
-    · rw [hz₀, map_zero]
-      exact C.zero_mem
-    · exact interior_subset (hT z hz hz₀)
-  by_cases hfin : C.projectiveEDist x y = ⊤
-  · by_cases hk0 : projectiveContractionFactor (C.projectiveDiameter C T) = 0
-    · have hdiam0 := eq_zero_of_projectiveContractionFactor_eq_zero
-        (projectiveDiameter_lt_top_of_strictlyPositive hC hu₀ hu₀ne hT).ne hk0
-      have hT₀ : ∀ z ∈ C, z ≠ 0 → T z ≠ 0 := fun z hz hz₀ h0 =>
-        hu₀ne (eq_zero_of_zero_mem_interior hC (h0 ▸ hT z hz hz₀) u₀)
-      have hle := projectiveEDist_map_le_diameter_of_cone hC
-        (T := T.toContinuousLinearMap) hTcone hu₀ hx hy (hT₀ x hx hx₀) (hT₀ y hy hy₀)
-      change C.projectiveEDist (T x) (T y) ≤ C.projectiveDiameter C T at hle
-      rw [hdiam0] at hle
-      exact hle.trans zero_le
-    · rw [hfin, ENNReal.mul_top hk0]
-      exact le_top
-  · exact projectiveEDist_map_le_diameter_factor_of_cone_finite hC hC
-      (T := T.toContinuousLinearMap) hTcone hu₀ hx hx₀ hy hy₀ hfin
+    {C : ProperCone ℝ E} (hC : (C : ConvexCone ℝ E).Salient) {x y : E} (hy : y ∈ C)
+    (hx₀ : x ≠ 0) (hy₀ : y ≠ 0) (h : C.projectiveEDist x y ≠ ⊤)
+    (hx : x ∈ interior (C : Set E)) : y ∈ interior (C : Set E) := by
+  have hpos := ((projectiveEDist_ne_top_iff hx₀ hy₀).1 h).2
+  simpa using C.add_pos_smul_mem_interior
+    (lowerRatio_mem_of_salient hC hy (interior_subset hx) hx₀).2 hx hpos
 
 open Classical in
 /-- Counterexample 2 to the boundary reading of Wolf Theorem 8.19
@@ -476,124 +326,80 @@ theorem boundary_uniformContraction_not_function_of_projectiveEDist :
           ∀ x ∈ C, x ≠ 0 → ∀ y ∈ C, y ≠ 0 → D' (T x) (T y) ≤ k * D' x y) ∧
       ¬ ∃ f : ℝ≥0∞ → ℝ≥0∞, ∀ x ∈ C, x ≠ 0 → ∀ y ∈ C, y ≠ 0 →
         D' x y = f (C.projectiveEDist x y) := by
-  let C := nonnegOrthant3
-  let D' : (Fin 3 → ℝ) → (Fin 3 → ℝ) → ℝ≥0∞ := fun x y =>
-    if x ∈ interior (C : Set (Fin 3 → ℝ)) ∧ y ∈ interior (C : Set (Fin 3 → ℝ)) then
-      C.projectiveEDist x y
-    else if x ∉ interior (C : Set (Fin 3 → ℝ)) ∧ y ∉ interior (C : Set (Fin 3 → ℝ)) then
-      2 * C.projectiveEDist x y
-    else ⊤
-  refine ⟨D', ?_, ?_, ?_, ?_, ?_⟩
-  · intro x _ _ y _ _
-    simp only [D', projectiveEDist_comm]
-    by_cases hx : x ∈ interior (C : Set (Fin 3 → ℝ)) <;>
-      by_cases hy : y ∈ interior (C : Set (Fin 3 → ℝ)) <;> simp [hx, hy]
-  · intro x hx _ y hy _ z hz _
-    have htri := projectiveEDist_triangle nonnegOrthant3_salient hx hy hz
-    by_cases hxi : x ∈ interior (C : Set (Fin 3 → ℝ)) <;>
-      by_cases hyi : y ∈ interior (C : Set (Fin 3 → ℝ)) <;>
-      by_cases hzi : z ∈ interior (C : Set (Fin 3 → ℝ)) <;>
-      simp only [D', hxi, hyi, hzi, and_self, and_true, and_false,
-        not_true_eq_false, not_false_eq_true, ite_true, ite_false]
-    · exact htri
-    · simp
-    · simp
-    · simp
-    · simp
-    · simp
-    · simp
-    · calc
-        2 * C.projectiveEDist x z ≤ 2 * (C.projectiveEDist x y + C.projectiveEDist y z) := by
-          gcongr
-        _ = 2 * C.projectiveEDist x y + 2 * C.projectiveEDist y z := mul_add 2 _ _
+  intro C
+  -- Points at finite distance are both interior or both on the boundary.
+  let w : (Fin 3 → ℝ) → ℝ≥0∞ := fun x ↦ if x ∈ interior (C : Set (Fin 3 → ℝ)) then 1 else 2
+  have hw_one (x : Fin 3 → ℝ) : 1 ≤ w x := by
+    dsimp only [w]
+    split_ifs <;> norm_num
+  have hw₀ (x : Fin 3 → ℝ) : w x ≠ 0 := (zero_lt_one.trans_le (hw_one x)).ne'
+  have hw {x y : Fin 3 → ℝ} (hx : x ∈ C) (hx₀ : x ≠ 0) (hy : y ∈ C) (hy₀ : y ≠ 0)
+      (h : C.projectiveEDist x y ≠ ⊤) : w x = w y := by
+    have hiff : x ∈ interior (C : Set (Fin 3 → ℝ)) ↔ y ∈ interior (C : Set (Fin 3 → ℝ)) :=
+      ⟨mem_interior_of_projectiveEDist_ne_top nonnegOrthant3_salient hy hx₀ hy₀ h,
+        mem_interior_of_projectiveEDist_ne_top nonnegOrthant3_salient hx hy₀ hx₀
+          (projectiveEDist_comm C x y ▸ h)⟩
+    simp only [w, hiff]
+  refine ⟨fun x y ↦ w x * C.projectiveEDist x y, ?_, ?_, ?_, ?_, ?_⟩
   · intro x hx hx₀ y hy hy₀
-    have hprop := projectiveEDist_eq_zero_iff_exists_pos_smul nonnegOrthant3_salient hx hy hx₀ hy₀
-    constructor
-    · intro h
-      by_cases hxi : x ∈ interior (C : Set (Fin 3 → ℝ)) <;>
-        by_cases hyi : y ∈ interior (C : Set (Fin 3 → ℝ))
-      · simp only [D', hxi, hyi, and_self, ite_true] at h
-        exact hprop.1 h
-      · simp only [D', hxi, hyi, and_false, not_true_eq_false, false_and, ite_false] at h
-        exact absurd h ENNReal.top_ne_zero
-      · simp only [D', hxi, hyi, false_and, not_true_eq_false, and_false, ite_false] at h
-        exact absurd h ENNReal.top_ne_zero
-      · simp only [D', hxi, hyi, and_self, not_false_eq_true, ite_false, ite_true] at h
-        exact hprop.1 ((mul_eq_zero.1 h).resolve_left (by norm_num))
-    · rintro ⟨t, ht, hxy⟩
-      have hD0 : C.projectiveEDist x y = 0 := hprop.2 ⟨t, ht, hxy⟩
-      have hiff : x ∈ interior (C : Set (Fin 3 → ℝ)) ↔ y ∈ interior (C : Set (Fin 3 → ℝ)) := by
-        simp only [C, mem_interior_nonnegOrthant3_iff, hxy, Pi.smul_apply, smul_eq_mul]
-        exact forall_congr' fun i => mul_pos_iff_of_pos_left ht
-      by_cases hyi : y ∈ interior (C : Set (Fin 3 → ℝ))
-      · simp [D', hiff.2 hyi, hyi, hD0]
-      · simp [D', mt hiff.1 hyi, hyi, hD0]
+    dsimp only
+    rw [projectiveEDist_comm C y x]
+    by_cases h : C.projectiveEDist x y = ⊤
+    · rw [h, ENNReal.mul_top (hw₀ x), ENNReal.mul_top (hw₀ y)]
+    · rw [hw hx hx₀ hy hy₀ h]
+  · intro x hx hx₀ y hy hy₀ z hz _
+    dsimp only
+    by_cases h : C.projectiveEDist x y = ⊤
+    · rw [h, ENNReal.mul_top (hw₀ x), top_add]
+      exact le_top
+    · rw [← hw hx hx₀ hy hy₀ h, ← mul_add]
+      gcongr
+      exact projectiveEDist_triangle nonnegOrthant3_salient hx hy hz
+  · intro x hx hx₀ y hy hy₀
+    rw [mul_eq_zero, or_iff_right (hw₀ x)]
+    exact projectiveEDist_eq_zero_iff_exists_pos_smul nonnegOrthant3_salient hx hy hx₀ hy₀
   · intro T hT
-    let u₀ : Fin 3 → ℝ := ![1, 1, 1]
-    have hu₀ : u₀ ∈ interior (C : Set (Fin 3 → ℝ)) := by
-      rw [mem_interior_nonnegOrthant3_iff]
-      intro i; fin_cases i <;> norm_num [u₀]
-    have hu₀ne : u₀ ≠ 0 := fun h0 => by have := congrFun h0 0; norm_num [u₀] at this
-    have hdiam : C.projectiveDiameter C T < ⊤ :=
-      projectiveDiameter_lt_top_of_strictlyPositive nonnegOrthant3_salient hu₀ hu₀ne hT
-    let k := projectiveContractionFactor (C.projectiveDiameter C T)
-    have hk1 : k < 1 := projectiveContractionFactor_lt_one hdiam.ne
-    refine ⟨k, hk1, fun x hx hx₀ y hy hy₀ => ?_⟩
-    have hD'T : D' (T x) (T y) = C.projectiveEDist (T x) (T y) :=
-      ite_eq_left ⟨hT x hx hx₀, hT y hy hy₀⟩
-    have hDleD' : C.projectiveEDist x y ≤ D' x y := by
-      by_cases hxi : x ∈ interior (C : Set (Fin 3 → ℝ)) <;>
-        by_cases hyi : y ∈ interior (C : Set (Fin 3 → ℝ))
-      · simp [D', hxi, hyi]
-      · simp [D', hxi, hyi]
-      · simp [D', hxi, hyi]
-      · simp only [D', hxi, hyi, and_self, not_false_eq_true, ite_false, ite_true]
-        calc
-          C.projectiveEDist x y = 1 * C.projectiveEDist x y := (one_mul _).symm
-          _ ≤ 2 * C.projectiveEDist x y := by gcongr; norm_num
-    rw [hD'T]
-    calc
-      C.projectiveEDist (T x) (T y) ≤ k * C.projectiveEDist x y :=
-        projectiveEDist_map_le_factor_mul_of_strictlyPositive nonnegOrthant3_salient
-          hu₀ hu₀ne hT hx hx₀ hy hy₀
-      _ ≤ k * D' x y := by gcongr
+    have hTcone : ∀ z ∈ C, T z ∈ C := fun z hz ↦ by
+      by_cases hz₀ : z = 0
+      · rw [hz₀, map_zero]
+        exact C.zero_mem
+      · exact interior_subset (hT z hz hz₀)
+    have hu₀ : (fun _ ↦ 1 : Fin 3 → ℝ) ∈ interior (C : Set (Fin 3 → ℝ)) :=
+      (mem_interior_nonnegOrthant3_iff _).2 fun _ ↦ zero_lt_one
+    have hdiam := projectiveDiameter_lt_top_of_strictlyPositive nonnegOrthant3_salient hT
+    -- The lower bound `2⁻¹` makes the estimate trivial at infinite distance.
+    refine ⟨max (projectiveContractionFactor (C.projectiveDiameter C T)) 2⁻¹,
+      max_lt (projectiveContractionFactor_lt_one hdiam.ne) ENNReal.one_half_lt_one,
+      fun x hx hx₀ y hy hy₀ ↦ ?_⟩
+    have hwT : w (T x) = 1 := ite_eq_left (hT x hx hx₀)
+    dsimp only
+    rw [hwT, one_mul]
+    by_cases h : C.projectiveEDist x y = ⊤
+    · rw [h, ENNReal.mul_top (hw₀ x), ENNReal.mul_top (lt_max_of_lt_right (by simp)).ne']
+      exact le_top
+    · calc C.projectiveEDist (T x) (T y)
+          ≤ projectiveContractionFactor (C.projectiveDiameter C T) * C.projectiveEDist x y :=
+            projectiveEDist_map_le_diameter_factor_of_cone_finite nonnegOrthant3_salient
+              nonnegOrthant3_salient (T := T.toContinuousLinearMap) hTcone hu₀ hx hx₀ hy hy₀ h
+        _ ≤ _ := mul_le_mul' (le_max_left _ _) (le_mul_of_one_le_left' (hw_one x))
   · rintro ⟨f, hf⟩
-    let a₁ : Fin 3 → ℝ := ![1, 1, 1]
-    let b₁ : Fin 3 → ℝ := ![1, 2, 1]
-    let a₂ : Fin 3 → ℝ := ![1, 1, 0]
-    let b₂ : Fin 3 → ℝ := ![1, 2, 0]
-    have ha₁C : a₁ ∈ C := (mem_nonnegOrthant3_iff a₁).2 fun i => by fin_cases i <;> norm_num [a₁]
-    have hb₁C : b₁ ∈ C := (mem_nonnegOrthant3_iff b₁).2 fun i => by fin_cases i <;> norm_num [b₁]
-    have ha₂C : a₂ ∈ C := (mem_nonnegOrthant3_iff a₂).2 fun i => by fin_cases i <;> norm_num [a₂]
-    have hb₂C : b₂ ∈ C := (mem_nonnegOrthant3_iff b₂).2 fun i => by fin_cases i <;> norm_num [b₂]
-    have ha₁₀ : a₁ ≠ 0 := fun h => by have := congrFun h 0; norm_num [a₁] at this
-    have hb₁₀ : b₁ ≠ 0 := fun h => by have := congrFun h 0; norm_num [b₁] at this
-    have ha₂₀ : a₂ ≠ 0 := fun h => by have := congrFun h 0; norm_num [a₂] at this
-    have hb₂₀ : b₂ ≠ 0 := fun h => by have := congrFun h 0; norm_num [b₂] at this
-    have ha₁i : a₁ ∈ interior (C : Set (Fin 3 → ℝ)) := by
-      rw [mem_interior_nonnegOrthant3_iff]; intro i; fin_cases i <;> norm_num [a₁]
-    have hb₁i : b₁ ∈ interior (C : Set (Fin 3 → ℝ)) := by
-      rw [mem_interior_nonnegOrthant3_iff]; intro i; fin_cases i <;> norm_num [b₁]
-    have ha₂ni : a₂ ∉ interior (C : Set (Fin 3 → ℝ)) := by
-      rw [mem_interior_nonnegOrthant3_iff]; intro h; have := h 2; norm_num [a₂] at this
-    have hb₂ni : b₂ ∉ interior (C : Set (Fin 3 → ℝ)) := by
-      rw [mem_interior_nonnegOrthant3_iff]; intro h; have := h 2; norm_num [b₂] at this
-    have hD₁ : C.projectiveEDist a₁ b₁ = ENNReal.ofReal (Real.log 2) :=
-      projectiveEDist_nonnegOrthant3_eq_log_two zero_le_one
-    have hD₂ : C.projectiveEDist a₂ b₂ = ENNReal.ofReal (Real.log 2) :=
-      projectiveEDist_nonnegOrthant3_eq_log_two le_rfl
-    have h1 := hf a₁ ha₁C ha₁₀ b₁ hb₁C hb₁₀
-    have h2 := hf a₂ ha₂C ha₂₀ b₂ hb₂C hb₂₀
-    dsimp only [D'] at h1 h2
-    rw [ite_eq_left ⟨ha₁i, hb₁i⟩, hD₁] at h1
-    rw [ite_eq_right (fun h : a₂ ∈ interior (C : Set (Fin 3 → ℝ)) ∧ _ => ha₂ni h.1),
-      ite_eq_left ⟨ha₂ni, hb₂ni⟩, hD₂] at h2
-    have heq : ENNReal.ofReal (Real.log 2) = 2 * ENNReal.ofReal (Real.log 2) :=
-      h1.trans h2.symm
-    have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-    have hreal := congrArg ENNReal.toReal heq
-    rw [ENNReal.toReal_mul, ENNReal.toReal_ofNat, ENNReal.toReal_ofReal hlog2.le] at hreal
-    linarith
+    have hval {c : ℝ} (hc : 0 ≤ c) : w ![1, 1, c] * ENNReal.ofReal (Real.log 2) =
+        f (ENNReal.ofReal (Real.log 2)) := by
+      rw [← projectiveEDist_nonnegOrthant3_eq_log_two hc]
+      refine hf _ ((mem_nonnegOrthant3_iff _).2 fun i ↦ ?_) (fun h ↦ ?_) _
+        ((mem_nonnegOrthant3_iff _).2 fun i ↦ ?_) (fun h ↦ ?_)
+      · fin_cases i <;> simp [hc]
+      · simpa using congrFun h 0
+      · fin_cases i <;> simp [hc]
+      · simpa using congrFun h 0
+    have h1 : w ![1, 1, 1] = 1 := ite_eq_left <| (mem_interior_nonnegOrthant3_iff _).2 fun i ↦ by
+      fin_cases i <;> simp
+    have h2 : w ![1, 1, 0] = 2 := ite_eq_right fun h ↦ by
+      simpa using (mem_interior_nonnegOrthant3_iff _).1 h 2
+    have heq := (hval zero_le_one).trans (hval le_rfl).symm
+    rw [h1, h2, ENNReal.mul_left_inj (by simpa using Real.log_pos one_lt_two)
+      ENNReal.ofReal_ne_top] at heq
+    norm_num at heq
 
 end Counterexamples
 

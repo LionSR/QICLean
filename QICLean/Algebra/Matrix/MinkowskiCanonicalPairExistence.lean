@@ -93,37 +93,19 @@ theorem exists_minkowskiCanonicalPair_of_nonreal {C : Matrix (Fin 4) (Fin 4) ℝ
   let v₀ : Fin 4 → ℝ := fun i ↦ (w i).im
   have hli0 : ∀ a b : ℝ, a • u₀ + b • v₀ = 0 → a = 0 ∧ b = 0 := by
     intro a b hab
-    obtain ⟨hre, him⟩ := hreal_part w hw_eq
-    have hre' : C *ᵥ u₀ = μ.re • u₀ - μ.im • v₀ := hre
-    have him' : C *ᵥ v₀ = μ.im • u₀ + μ.re • v₀ := him
-    by_cases hb : b = 0
-    · subst hb; simp only [zero_smul, add_zero] at hab
-      by_cases ha : a = 0
-      · exact ⟨ha, rfl⟩
-      · have hu0 : u₀ = 0 := (smul_eq_zero.mp hab).resolve_left ha
-        have hv0 : v₀ = 0 := by
-          have := hre'; rw [hu0, mulVec_zero, smul_zero, zero_sub] at this
-          have hneg : μ.im • v₀ = 0 := by
-            ext i; have := congrFun this i
-            simp only [Pi.zero_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul] at this ⊢
-            linarith
-          exact (smul_eq_zero.mp hneg).resolve_left hμim
-        exact absurd (funext fun i ↦ Complex.ext (congrFun hu0 i) (congrFun hv0 i)) hw_ne
-    · have hCeq : C *ᵥ (a • u₀ + b • v₀) = 0 := by rw [hab, mulVec_zero]
-      rw [mulVec_add, mulVec_smul, mulVec_smul, hre', him'] at hCeq
-      have hcomb : (a * μ.re + b * μ.im) • u₀ + (b * μ.re - a * μ.im) • v₀ = 0 := by
-        ext i; have := congrFun hCeq i; simp at this ⊢; linarith
-      have hkill : ((a ^ 2 + b ^ 2) * μ.im) • u₀ = 0 := by
-        ext i
-        have h1 := congrFun hab i; have h2 := congrFun hcomb i
-        simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at h1 h2 ⊢
-        linear_combination (a * μ.im - b * μ.re) * h1 + b * h2
-      have hab_pos : (a ^ 2 + b ^ 2) * μ.im ≠ 0 :=
-        mul_ne_zero (by positivity) hμim
-      have hu0 : u₀ = 0 := (smul_eq_zero.mp hkill).resolve_left hab_pos
-      rw [hu0, smul_zero, zero_add] at hab
-      have hv0 : v₀ = 0 := (smul_eq_zero.mp hab).resolve_left hb
-      exact absurd (funext fun i ↦ Complex.ext (congrFun hu0 i) (congrFun hv0 i)) hw_ne
+    -- `a u₀ + b v₀` is the real part of the eigenvector `(a - i b) w`, whose imaginary part
+    -- therefore vanishes as well.
+    let q : ℂ := ⟨a, -b⟩
+    have hre : (fun i ↦ ((q • w) i).re) = 0 := by
+      rw [← hab]
+      ext i
+      simp [q, u₀, v₀, Complex.mul_re]
+    have h := (hreal_part (q • w) (by rw [mulVec_smul, hw_eq, smul_comm])).1
+    rw [hre, mulVec_zero, smul_zero, zero_sub, eq_comm, neg_eq_zero, smul_eq_zero] at h
+    have hq : q • w = 0 := funext fun i ↦
+      Complex.ext (congrFun hre i) (congrFun (h.resolve_left hμim) i)
+    have hq0 : q = 0 := (smul_eq_zero.mp hq).resolve_right hw_ne
+    exact ⟨congrArg Complex.re hq0, neg_eq_zero.mp (congrArg Complex.im hq0)⟩
   let z : ℂ := ⟨minkowskiForm u₀ u₀ - minkowskiForm v₀ v₀, 2 * minkowskiForm u₀ v₀⟩
   have hz_ne : z ≠ 0 := by
     intro hz0
