@@ -6,7 +6,6 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Support
-public import Mathlib.Algebra.Star.StarProjection
 
 /-!
 # Local topological quantum order from a gauge symmetry

@@ -6,7 +6,6 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Lattice.TorusBox
-import Mathlib.Tactic.Group
 
 /-!
 # Flat connections on boxes of a square lattice
