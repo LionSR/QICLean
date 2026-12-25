@@ -26,8 +26,9 @@ conjugates: the polynomial functions of the block-diagonal representation
 skew-Hermitian `X`, `U_e ↦ U_e e^{εX}`, is the derivation `linkDerivation e X`
 (arXiv:2404.16925, eqs. 2.4–2.6).
 
-`SchwingerDyson.eq_gibbs_unitaryLattice`: a linear functional `ω` with `ω 1 = 1`, bounded by a
-nonnegative submultiplicative function, that satisfies the Schwinger–Dyson equations
+`SchwingerDyson.eq_gibbs_unitaryLattice`: a linear functional `ω` with `ω 1 = 1`, with
+`‖ω (f S^k)‖ ≤ C f · R^k` (for instance bounded by a nonnegative submultiplicative function,
+`SchwingerDyson.norm_apply_mul_pow_le`), that satisfies the Schwinger–Dyson equations
 `ω (D g + g D S) = 0` for every link variation `D`, is the Gibbs state
 `ω f = ∫ f e^S / ∫ e^S` for the product of Haar measures. This is the convergence of the
 lattice bootstrap on a finite lattice for the full set of polynomial functions
@@ -132,8 +133,8 @@ finite lattice are Gibbs states** (arXiv:2404.16925, Sec. 2, for the full set of
 functions of the links, not only Wilson loops; see the module docstring). -/
 theorem eq_gibbs_unitaryLattice (S : polynomialFunctions (linkRep E n))
     (ω : polynomialFunctions (linkRep E n) →ₗ[ℂ] ℂ) (hω1 : ω 1 = 1)
-    (ν : polynomialFunctions (linkRep E n) → ℝ) (hω : ∀ a, ‖ω a‖ ≤ ν a) (hν0 : ∀ a, 0 ≤ ν a)
-    (hνmul : ∀ a b, ν (a * b) ≤ ν a * ν b)
+    (R : ℝ) (C : polynomialFunctions (linkRep E n) → ℝ) (hR : 0 ≤ R)
+    (hC : ∀ f k, ‖ω (f * S ^ k)‖ ≤ C f * R ^ k)
     (hSD : ∀ i g, ω (linkDerivation i g + g * linkDerivation i S) = 0) :
     ∫ x, Complex.exp ((S : (E → unitaryGroup n ℂ) → ℂ) x)
         ∂(Measure.pi fun _ ↦ unitaryHaar n) ≠ 0 ∧ ∀ f : polynomialFunctions (linkRep E n),
@@ -145,7 +146,7 @@ theorem eq_gibbs_unitaryLattice (S : polynomialFunctions (linkRep E n))
     (ι := E × {X : Matrix n n ℂ // Xᴴ = -X})
     (γ := fun i ↦ linkCurve i.1 i.2) (hγ := fun i ↦ linkCurve_add i.1 i.2)
     (X := fun i ↦ linkGenerator i.1 i.2) (hX := hasDerivAt_linkRep_linkCurve)
-    (continuous_linkRep E n) ?_ S ω hω1 ν hω hν0 hνmul hSD
+    (continuous_linkRep E n) ?_ S ω hω1 R C hR hC hSD
   exact closure_linkCurve
 
 /-! ### `SU(N)` links -/
@@ -220,8 +221,8 @@ finite lattice are Gibbs states** (arXiv:2404.16925, Sec. 2, for the full set of
 functions of the links, not only Wilson loops; see the module docstring). -/
 theorem eq_gibbs_specialUnitaryLattice [Nonempty n] (S : polynomialFunctions (linkRepSU E n))
     (ω : polynomialFunctions (linkRepSU E n) →ₗ[ℂ] ℂ) (hω1 : ω 1 = 1)
-    (ν : polynomialFunctions (linkRepSU E n) → ℝ) (hω : ∀ a, ‖ω a‖ ≤ ν a) (hν0 : ∀ a, 0 ≤ ν a)
-    (hνmul : ∀ a b, ν (a * b) ≤ ν a * ν b)
+    (R : ℝ) (C : polynomialFunctions (linkRepSU E n) → ℝ) (hR : 0 ≤ R)
+    (hC : ∀ f k, ‖ω (f * S ^ k)‖ ≤ C f * R ^ k)
     (hSD : ∀ i g, ω (linkDerivationSU i g + g * linkDerivationSU i S) = 0) :
     ∫ x, Complex.exp ((S : (E → specialUnitaryGroup n ℂ) → ℂ) x)
         ∂(Measure.pi fun _ ↦ specialUnitaryHaar n) ≠ 0 ∧
@@ -235,7 +236,7 @@ theorem eq_gibbs_specialUnitaryLattice [Nonempty n] (S : polynomialFunctions (li
     (γ := fun i ↦ linkCurveSU i.1 i.2) (hγ := fun i ↦ linkCurveSU_add i.1 i.2)
     (X := fun i ↦ blockDiagonal (Pi.single i.1 i.2.val))
     (hX := hasDerivAt_linkRepSU_linkCurveSU)
-    (continuous_linkRepSU E n) ?_ S ω hω1 ν hω hν0 hνmul hSD
+    (continuous_linkRepSU E n) ?_ S ω hω1 R C hR hC hSD
   exact closure_linkCurveSU
 
 end SchwingerDyson

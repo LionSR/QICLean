@@ -23,8 +23,10 @@ of `ρ` and their conjugates, let `S ∈ A` and let `ω : A → ℂ` be a linear
 
   `ω (D g + g D S) = 0` for every `g ∈ A`
 
-for the derivatives `D` along a family of one-parameter subgroups generating `G`, and that is
-bounded, `‖ω a‖ ≤ ν a`, by a nonnegative submultiplicative `ν`. Then
+for the derivatives `D` along a family of one-parameter subgroups generating `G`, and such that
+`ω (f S^k)` grows at most exponentially in `k`: `‖ω (f S^k)‖ ≤ C f · R^k`. A bound
+`‖ω a‖ ≤ ν a` by a nonnegative submultiplicative `ν` gives this
+(`SchwingerDyson.norm_apply_mul_pow_le`). Then
 `∫ e^S dμ ≠ 0` and `ω f = ∫ f e^S dμ / ∫ e^S dμ` (`SchwingerDyson.eq_gibbs`).
 
 This is the one-link case of the convergence of the lattice bootstrap on a finite lattice
@@ -131,19 +133,19 @@ variable {ι : Type*} (γ : ι → ℝ → G) (hγ : ∀ i s t, γ i (s + t) = �
 /-- **Bounded solutions of the Schwinger–Dyson equations are Gibbs states** (one link;
 arXiv:2404.16925, eqs. 2.4–2.6, with the boundedness of Sec. 2). Let `ω` be a linear functional
 with `ω 1 = 1` on the polynomial functions in the matrix coefficients of a continuous
-representation of a compact group, bounded by a nonnegative submultiplicative `ν`, and satisfying
+representation of a compact group, with `‖ω (f S^k)‖ ≤ C f · R^k`, and satisfying
 `ω (D g + g D S) = 0` for the derivatives `D` along one-parameter subgroups `γ i` that generate
 the group. Then `∫ e^S dμ ≠ 0` and `ω f = ∫ f e^S dμ / ∫ e^S dμ`. -/
 theorem eq_gibbs (hρ : Continuous ρ) (hgen : Subgroup.closure (⋃ i, Set.range (γ i)) = ⊤)
     (S : polynomialFunctions ρ) (ω : polynomialFunctions ρ →ₗ[ℂ] ℂ) (hω1 : ω 1 = 1)
-    (ν : polynomialFunctions ρ → ℝ) (hω : ∀ a, ‖ω a‖ ≤ ν a) (hν0 : ∀ a, 0 ≤ ν a)
-    (hνmul : ∀ a b, ν (a * b) ≤ ν a * ν b)
+    (R : ℝ) (C : polynomialFunctions ρ → ℝ) (hR : 0 ≤ R)
+    (hC : ∀ f k, ‖ω (f * S ^ k)‖ ≤ C f * R ^ k)
     (hSD : ∀ i g, ω (derivation (hX i) (map_zero_of_map_add (hγ i)) g +
       g * derivation (hX i) (map_zero_of_map_add (hγ i)) S) = 0) :
     ∫ x, Complex.exp ((S : G → ℂ) x) ∂μ ≠ 0 ∧ ∀ f : polynomialFunctions ρ,
       ω f = (∫ x, (f : G → ℂ) x * Complex.exp ((S : G → ℂ) x) ∂μ) /
         ∫ x, Complex.exp ((S : G → ℂ) x) ∂μ := by
-  set ω' := weightLinear ω S ν hω hν0 hνmul
+  set ω' := weightLinear ω S R C hC
   -- `ω'` is a multiple of the Haar integral
   have hhaar : ∀ f : polynomialFunctions ρ, ω' f = ω' 1 * ∫ x, (f : G → ℂ) x ∂μ := by
     intro f
@@ -156,7 +158,7 @@ theorem eq_gibbs (hρ : Continuous ρ) (hgen : Subgroup.closure (⋃ i, Set.rang
       γ hγ hgen (fun i ↦ derivAlongLE (hX i) (map_zero_of_map_add (hγ i)) d)
       (fun i g x t ↦ hasDerivAt_derivAlong (hX i) (map_zero_of_map_add (hγ i)) g.property x t)
       (ω'.comp ι') (fun i g ↦ by
-        have h := weight_derivation ω S ν hω hν0 hνmul
+        have h := weight_derivation ω S R C hC
           (derivation (hX i) (map_zero_of_map_add (hγ i))) (hSD i) (ι' g)
         exact h) ⟨f, hd⟩
     exact this
@@ -196,11 +198,11 @@ theorem eq_gibbs (hρ : Continuous ρ) (hgen : Subgroup.closure (⋃ i, Set.rang
       simp only [F]
       rw [Complex.exp_eq_exp_ℂ, NormedSpace.exp_eq_tsum_div, ← tsum_mul_left]
       congr 1; funext k; ring
-    rw [eq_tsum_weight ω S ν hω hν0 hνmul f]
+    rw [eq_tsum_weight ω S R C hR hC f]
     calc ∑' k : ℕ, (1 / k.factorial : ℂ) * weight ω S (f * S ^ k)
         = ∑' k : ℕ, ω' 1 * ∫ x, F k x ∂μ := by
           congr 1; funext k
-          rw [← weightLinear_apply ω S ν hω hν0 hνmul, hhaar, integral_const_mul]
+          rw [← weightLinear_apply ω S R C hC, hhaar, integral_const_mul]
           simp only [Subalgebra.coe_mul, Subalgebra.coe_pow, Pi.mul_apply, Pi.pow_apply]
           ring
       _ = ω' 1 * ∫ x, (f : G → ℂ) x * Complex.exp ((S : G → ℂ) x) ∂μ := by
