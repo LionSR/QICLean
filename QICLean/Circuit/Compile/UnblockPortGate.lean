@@ -354,44 +354,29 @@ private theorem exists_unblock_single_region {dep gc : ℕ}
         ∀ s : Fin (M * q), Fin.divNat s ∉ R → z s = u s :=
       ⟨fun h s hs ↦ congrFun (h (Fin.divNat s) hs) ⟨s, by simp⟩,
        fun h b hb ↦ funext fun ⟨s, hs⟩ ↦ h s ((mem_blockPreimage_singleton _).mp hs ▸ hb)⟩
-    simp only [hiff]
-    by_cases h : ∀ s : Fin (M * q), Fin.divNat s ∉ R → y (s, 0) = x s ∧ y' (s, 0) = x' s
-    · rw [ite_eq_left h, one_mul]; exact Finset.sum_congr rfl fun i _ ↦ by
-        rw [ite_eq_left fun s hs ↦ (h s hs).1, ite_eq_left fun s hs ↦ (h s hs).2]
-    · rw [ite_eq_right h, zero_mul]; refine Finset.sum_eq_zero fun i _ ↦ ?_
-      by_cases h1 : ∀ s : Fin (M * q), Fin.divNat s ∉ R → y (s, 0) = x s
-      · rw [ite_eq_left h1, ite_eq_right fun h2 ↦ h fun s hs ↦ ⟨h1 s hs, h2 s hs⟩, star_zero,
-          mul_zero]
-      · rw [ite_eq_right h1, zero_mul]
+    simp only [hiff, forall_and, Finset.mul_sum]
+    have hite (P Q : Prop) [Decidable P] [Decidable Q] (z w : ℂ) : (if P then z else 0) *
+        star (if Q then w else 0) = (if P ∧ Q then 1 else 0) * (z * star w) := by
+      by_cases hP : P <;> by_cases hQ : Q <;> simp [hP, hQ]
+    exact Finset.sum_congr rfl fun i _ ↦ hite _ _ _ _
   rw [hfree, hplace]
-  have hy_inv (w : Fin (M * q) × Fin (2 * q + 1)) : y (τ.symm (τ w)) = y w :=
-    congrArg (fun u ↦ (y u : Fin d)) (Equiv.symm_apply_apply τ w)
-  have hy'_inv (w : Fin (M * q) × Fin (2 * q + 1)) : y' (τ.symm (τ w)) = y' w :=
-    congrArg (fun u ↦ (y' u : Fin d)) (Equiv.symm_apply_apply τ w)
   have hcomb : (∀ w, w.1 = p → (τ.symm w).2 ≠ 0 → y (τ.symm w) = 0 ∧ y' (τ.symm w) = 0) ∧
       (∀ w, w.1 ≠ p → y (τ.symm w) = e0 x (τ.symm w) ∧
         y' (τ.symm w) = e0 x' (τ.symm w)) ↔
       (∀ v : Fin (M * q) × Fin (2 * q + 1), v.2 ≠ 0 → y v = 0 ∧ y' v = 0) ∧
       (∀ s : Fin (M * q), Fin.divNat s ∉ R → y (s, 0) = x s ∧ y' (s, 0) = x' s) := by
-    refine ⟨fun ⟨h1, h2⟩ ↦ ⟨fun v hv ↦ if hp : (τ v).1 = p then by
-        have := h1 (τ v) hp (by rw [Equiv.symm_apply_apply]; exact hv)
-        rwa [hy_inv v, hy'_inv v] at this
-      else by
-        have := h2 (τ v) hp
-        rw [hy_inv v, hy'_inv v, Equiv.symm_apply_apply, portZeroEmbedding_apply,
-          portZeroEmbedding_apply, ite_eq_right hv, ite_eq_right hv] at this
-        exact this,
-      fun s hs ↦ by
-        have := h2 (τ (s, 0)) (mt (hR s).mp hs)
-        rw [hy_inv (s, 0), hy'_inv (s, 0), Equiv.symm_apply_apply, portZeroEmbedding_apply,
-          portZeroEmbedding_apply, ite_eq_left rfl, ite_eq_left rfl] at this
-        exact this⟩,
-      fun ⟨h0, h1⟩ ↦ ⟨fun w _ hw ↦ h0 _ hw, fun w hw ↦ if h2 : (τ.symm w).2 = 0 then by
-        have hp : τ.symm w = ((τ.symm w).1, 0) := Prod.ext rfl h2
-        have hnr : Fin.divNat (τ.symm w).1 ∉ R := fun hm ↦ hw <| by
-          have := (hR _).mpr hm; rw [← hp, Equiv.apply_symm_apply] at this; exact this
-        rw [hp]; simpa [e0, portZeroEmbedding_apply] using h1 _ hnr
-      else by simpa [e0, portZeroEmbedding_apply, h2] using h0 _ h2⟩⟩
+    rw [← τ.forall_congr_right, ← τ.forall_congr_right (q := fun w ↦ w.1 ≠ p → _)]
+    have hinv (z : Config (QWire M q d)) (v) : z (τ.symm (τ v)) = z v :=
+      congrArg (fun u ↦ (z u : Fin d)) (τ.symm_apply_apply v)
+    simp only [hinv, Equiv.symm_apply_apply, e0, portZeroEmbedding_apply]
+    refine ⟨fun ⟨h1, h2⟩ ↦ ⟨fun v hv ↦ ?_, fun s hs ↦ by simpa using h2 (s, 0) (mt (hR s).mp hs)⟩,
+      fun ⟨h0, h1⟩ ↦ ⟨fun v _ hv ↦ h0 v hv, fun ⟨s, w⟩ hp ↦ ?_⟩⟩
+    · by_cases hp : (τ v).1 = p
+      · exact h1 v hp hv
+      · simpa [hv] using h2 v hp
+    · by_cases hw : w = 0
+      · subst hw; simpa using h1 s (mt (hR s).mpr hp)
+      · simpa [hw] using h0 (s, w) hw
   rw [mul_right_comm, ite_zero_mul_ite_zero, if_congr hcomb rfl rfl, mul_one, ite_and,
     ite_mul, zero_mul]
 
