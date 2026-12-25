@@ -976,6 +976,41 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
     $\sum_{d>l}(d+1)^ke^{-d}\leq C_ke^{-l/2}$.
 \end{proof}
 
+\begin{corollary}[Lattice fermions with even interactions]
+    \label{cor:dynamics_fermions}
+    \lean{ManyBody.isObservableNet_siteEvenAlgebra, ManyBody.isLocalExpectation_fermionExpectation,
+        ManyBody.norm_heisenberg_commutator_le_graphDistance_of_disjoint,
+        ManyBody.norm_heisenberg_sub_regionExpectation_graphNeighborhood_le}
+    \leanok
+    \uses{def:dynamics_interaction, def:dynamics_heisenberg, def:sites_even_algebra,
+        def:sites_fermion_expectation, def:dynamics_graph_neighborhood}
+    Let fermionic modes sit at the sites of $G$, any number at each site, and let every term $h_k$
+    of $\Phi$ be an even operator of the modes at the sites of $T_k$.
+    \begin{enumerate}
+        \item Let $S$, $Y$, $\mu$, $s$ and $n$ be as in
+            Theorem~\ref{thm:dynamics_lieb_robinson_hastings_koma}. For every even operator $A$ of the
+            modes of $S$ and every operator $B$ of the modes of $Y$, even or odd,
+            \begin{align*}
+                \lVert[\tau_t(A),B]\rVert\leq2\lvert S\rvert\lVert A\rVert\lVert B\rVert
+                    e^{-\mu n}\bigl(e^{2s|t|}-1\bigr).
+            \end{align*}
+        \item Under the hypotheses of Theorem~\ref{thm:dynamics_localization}, for every even
+            operator $A$ of the modes of $S$ and every natural $l$,
+            \begin{align*}
+                \lVert\tau_t(A)-E_{N_l(S)}(\tau_t(A))\rVert\leq
+                    (2+4|b_0|e^{2R})|S|^2\lVert A\rVert K_gC_ke^{(2v_R|b_0|e^{2R}+1)|t|-l/2},
+            \end{align*}
+            where $E_D$ is the expectation of Definition~\ref{def:sites_fermion_expectation}.
+    \end{enumerate}
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:sites_fermion_expectation, thm:dynamics_lieb_robinson_hastings_koma,
+        thm:dynamics_localization}
+    By Theorem~\ref{thm:sites_fermion_expectation} the even algebras are an observable net with
+    localizing expectations $E_D$, and the field operators of a region are all operators of its
+    modes. The two theorems apply to this net.
+\end{proof}
+
 \begin{lemma}[Lieb--Robinson estimates on a one-dimensional graph]
     \label{thm:dynamics_lieb_robinson_two_spheres}
     \lean{ManyBody.norm_heisenberg_commutator_le_graphDistance_inf,
