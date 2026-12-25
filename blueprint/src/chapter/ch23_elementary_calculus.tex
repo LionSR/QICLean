@@ -2,6 +2,15 @@
 
 Matrix-valued functions of a real parameter are differentiated entry by
 entry, without fixing a matrix norm.
+\begin{tntensors}
+    \tndeclare{V}{mps, gray}
+    \tndeclare{\widehat V}{mps, blue}
+    \tndeclare{G,Q}{gate, yellow}
+    \tndeclare{X}{gate, orange}
+    \tndeclare{X_1,X_2,X_3}{matrix, orange}
+    \tndeclare{g_1(t),g_2(t),g_3(t)^{-1}}{matrix, yellow}
+    \tndeclare{L}{fuse, green}
+\end{tntensors}
 
 \begin{lemma}[A first-order quotient rule]
     \label{lem:glm_l_path_quotient_rule}
@@ -36,16 +45,15 @@ entry, without fixing a matrix norm.
     Let $U\subseteq\mathbb R$ be open and connected, and let $V^i(\gamma)$,
     $i=1,\ldots,M$, be complex matrices of a fixed size depending on
     $\gamma\in U$. Suppose that at every $\gamma\in U$ the entries of each
-    $V^i$ are differentiable, with
-    \[
-        \frac{d}{d\gamma}V^i(\gamma)=\sum_{i'}X(\gamma)_{ii'}V^{i'}(\gamma)
-    \]
-    for some square matrix $X(\gamma)$, and that there are matrices
+    $V^i$ are differentiable and that there are a square matrix $X(\gamma)$, matrices
     $\widehat V^k(\gamma)$ and a scalar $c(\gamma)$ with
-    $c(\gamma)\operatorname{tr}(V^i(\gamma)\widehat V^k(\gamma))=\delta_{ik}$.
+    \begin{tnmath}
+        \[ \frac{d}{d\gamma}\,\tn{ V(\gamma) : up=i } = \tn{ X(\gamma) : up=i \\ V(\gamma) }\,, \qquad\qquad c(\gamma)\,\tn[trace]{ V(\gamma) : up=i & \widehat V(\gamma) : up=k } = \delta_{ik}\,. \]
+    \end{tnmath}
     Then for $\gamma_0,\gamma\in U$ there is an invertible matrix $G$ with
-    $V^i(\gamma)=\sum_kG_{ik}V^k(\gamma_0)$ for every $i$. No continuity of
-    $\gamma\mapsto X(\gamma)$ is assumed.
+    \begin{tnmath}
+        \[ \tn{ V(\gamma) : up=i } = \tn{ G : up=i \\ V(\gamma_0) }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -94,11 +102,16 @@ entry, without fixing a matrix norm.
     \]
     More generally, let $X_1,X_2,X_3$ be continuous matrix coefficients
     and let $g_\nu'=X_\nu g_\nu$, $g_\nu(t_0)=1$. If
-    $L'= (X_1\otimes1+1\otimes X_2)L-LX_3$, then
-    \begin{align}
-        L(t) & =(g_1(t)\otimes g_2(t))L(t_0)g_3(t)^{-1}.
-        \label{eq:glm_l_path_integrated}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ L' : fuse, green & \\ & } = \tn{ X_1 & L & \\ - & & } + \tn{ - & L & \\ X_2 & & } - \tn{ L & X_3 \\ & }\,, \]
+    \end{tnmath}
+    then
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ L(t) & \\ & } = \tn{ g_1(t) & L(t_0) & g_3(t)^{-1} \\ g_2(t) & & }\,.
+            \label{eq:glm_l_path_integrated}
+        \end{equation}
+    \end{tnmath}
     All derivatives are assumed to exist at every point of $I$.
 \end{lemma}
 \begin{proof}

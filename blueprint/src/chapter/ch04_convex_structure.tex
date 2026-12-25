@@ -13,19 +13,16 @@ This chapter follows the convex-optimization framework of
     $T:V\to V'$ be linear, and fix $c\in V$ and $b\in V'$.  As in
     \cite[Chapter~4, equations~(4.1)--(4.2)]{Wolf2012Quantum}, define the dual
     cone, the primal and dual feasible sets, and their values by
-    \begin{align}
+    \begin{align*}
         K^*
-         & :=\{u\in V:\forall z\in K,\ \langle z|u\rangle\geq0\},
-        \label{eq:conic_dual_cone}                                                                               \\
+         & :=\{u\in V:\forall z\in K,\ \langle z|u\rangle\geq0\}, \\
         \mathcal F_p
          & :=\{x\in K:T(x)=b\},
-         & C_p                                                    & :=\inf_{x\in\mathcal F_p}\langle c|x\rangle,
-        \label{eq:conic_primal}                                                                                  \\
+         & C_p                                                    & :=\inf_{x\in\mathcal F_p}\langle c|x\rangle, \\
         \mathcal F_d
          & :=\{y\in V':c-T^*(y)\in K^*\},
          & C_d                                                    & :=\sup_{y\in\mathcal F_d}\langle b|y\rangle.
-        \label{eq:conic_dual}
-    \end{align}
+    \end{align*}
     The values belong to the extended real line.  The conventions are
     $\inf\varnothing=+\infty$ and $\sup\varnothing=-\infty$; an objective
     unbounded below has infimum $-\infty$, and one unbounded above has
@@ -68,15 +65,14 @@ This chapter follows the convex-optimization framework of
 \begin{proof}
     \leanok
     \uses{def:conic_programs}
-    Dual feasibility and $x\in K$ give
-    \begin{align}
+    Dual feasibility and $x\in K$ give the pointwise inequality
+    \begin{align*}
         0
          & \leq\langle x|c-T^*(y)\rangle
         =\langle c|x\rangle-\langle T(x)|y\rangle
         =\langle c|x\rangle-\langle b|y\rangle.
-        \label{eq:conic_pointwise_weak_duality}
-    \end{align}
-    This is the pointwise inequality.  Taking the supremum over
+    \end{align*}
+    Taking the supremum over
     $y\in\mathcal F_d$ and then the infimum over $x\in\mathcal F_p$ proves
     $C_d\leq C_p$.
 \end{proof}
@@ -101,9 +97,8 @@ This chapter follows the convex-optimization framework of
     \uses{thm:conic_weak_duality}
     For any $z\in\mathcal F_p$ and $w\in\mathcal F_d$, weak duality gives
     $\langle b|w\rangle\leq\langle c|x\rangle
-    =\langle b|y\rangle\leq\langle c|z\rangle$.  Hence $x$ minimizes the
-    primal objective and $y$ maximizes the dual objective.  Taking the
-    corresponding infimum and supremum gives the asserted value equality.
+    =\langle b|y\rangle\leq\langle c|z\rangle$.  Hence $x$ and $y$ are optimizers, and the infimum over $z$ and the supremum
+    over $w$ give the values.
 \end{proof}
 
 % Wolf's lines 72--78 omit the finiteness conditions required by the
@@ -161,11 +156,10 @@ This chapter follows the convex-optimization framework of
     Write the primal problem in the form
     $\inf\{\langle d|x\rangle:x\in C,\ A(x)=r\}=p$ and consider the convex
     set
-    \begin{align}
+    \begin{align*}
         D=\{(A(x),\langle d|x\rangle+s):x\in C,\ s\geq0\}
         \subseteq\operatorname{ran}(A)\times\R.
-        \label{eq:conic_slater_epigraph}
-    \end{align}
+    \end{align*}
     The map $(x,s)\mapsto(A(x),\langle d|x\rangle+s)$ onto
     $\operatorname{ran}(A)\times\R$ is open.  Strict feasibility therefore
     gives $D$ nonempty interior.  The greatest-lower-bound property places
@@ -179,7 +173,7 @@ This chapter follows the convex-optimization framework of
     $\alpha<0$.  Normalization by $-\alpha$ gives $y$ such that,
     for every $x\in C$,
     \begin{align}
-        \langle A(x)|y\rangle & \leq\langle d|x\rangle, \\
+        \langle A(x)|y\rangle & \leq\langle d|x\rangle, \notag \\
         \langle r|y\rangle    & =p.
         \label{eq:conic_slater_separator}
     \end{align}
@@ -264,9 +258,9 @@ This chapter follows the convex-optimization framework of
     \leanok
     \uses{def:semidefinite_trace_analysis}
     For every feasible $X$ and $y$,
-    \begin{align}
+    \begin{align*}
         \sum_i b_i y_i\leq\tr(F_0X).
-    \end{align}
+    \end{align*}
     Taking the supremum and infimum gives Wolf's semidefinite weak-duality
     inequality, equation~(4.3), with the extended-real conventions of
     Definition~\ref{def:conic_programs}.  If there is a strictly feasible
@@ -282,8 +276,7 @@ This chapter follows the convex-optimization framework of
         thm:conic_corrected_slater}
     Self-duality of $K_{\mathrm{psd}}$ and the adjoint identity turn the
     displayed trace conditions into the primal and dual feasible sets of
-    Definition~\ref{def:conic_programs}.  The conclusions are therefore the
-    direct specializations of Theorems~\ref{thm:conic_weak_duality} and
+    Definition~\ref{def:conic_programs}.  Apply Theorems~\ref{thm:conic_weak_duality} and
     \ref{thm:conic_corrected_slater}.
 \end{proof}
 
@@ -419,7 +412,7 @@ This chapter follows the convex-optimization framework of
          -\max_i\operatorname{Re}\tr W_i\right].
     \]
     The minimizing probability vector and the maximizing tester both exist.
-    Positivity of the matrices is not needed for this optimization identity.
+    
 \end{theorem}
 \begin{proof}
     \leanok

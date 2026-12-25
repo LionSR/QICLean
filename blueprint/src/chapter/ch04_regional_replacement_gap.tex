@@ -110,7 +110,11 @@ of~\cite[Section~6.1]{Arad2016RigorousRG}.
         thm:commuting_complement_product}
     In one commuting layer the factors $1-e_i$ with $i\in S$ can be moved
     together; their product is $P^e_S=1-(1-P^e_S)$, so collapsing does not change
-    the complementary product. The second part is the converse of the
+    the complementary product. For terms on neighbouring sites and $S=T=\{1,2\}$,
+    \begin{tnmath}
+        \[ \Pi_m(e)\Pi_m(o) = \tn{ 1-e_0 : gate, yellow, wide=2 & & 1-e_1 : gate, yellow, wide=2 & & 1-e_2 : gate, yellow, wide=2 & & 1-e_3 : gate, yellow, wide=2 & \\ | & 1-o_0 : gate, blue, wide=2 & & 1-o_1 : gate, blue, wide=2 & & 1-o_2 : gate, blue, wide=2 & & | } = \tn{ 1-e_0 : gate, yellow, wide=2 & & P^e_S : gate, orange, wide=4 & & & & 1-e_3 : gate, yellow, wide=2 & \\ | & 1-o_0 : gate, blue, wide=2 & & P^o_T : gate, orange, wide=4 & & & & | }\,. \]
+    \end{tnmath}
+    The second part is the converse of the
     detectability lemma for the two collapsed layers. Each factor $1-h_i$ is
     self-adjoint and fixes the common kernel, so it preserves the orthogonal
     complement.

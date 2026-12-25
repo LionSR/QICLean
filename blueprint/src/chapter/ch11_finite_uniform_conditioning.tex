@@ -14,15 +14,12 @@ If $\mu(\{x\})=c$ for every $x\in S$, where $c\in[0,\infty]$, then
 \begin{align}
  \mu(S)&=|S|c,& \mu|_S&=c\,\#|_S.
  \label{eq:finite_constant_singletons}
-\end{align}
-These identities require neither $S\ne\varnothing$ nor $\mu(S)>0$.
+ \end{align}
 \end{lemma}
 \begin{proof}
 \leanok
-A finite set is the disjoint union of its singletons. Summing their masses
-proves the first identity. For every measurable $A$, apply the same identity
-to $A\cap S$ to obtain $\mu(A\cap S)=c|A\cap S|$.
-Equality on measurable sets proves the restriction identity.
+Summing the masses of the singletons gives $\mu(A\cap S)=c|A\cap S|$ for every
+measurable $A$.
 \end{proof}
 
 \begin{theorem}[Uniform conditional law]
@@ -42,9 +39,6 @@ If all singletons in $S$ have the same mass, then
 \begin{proof}
 \leanok
 \uses{lem:finite_constant_singletons}
-Positive event mass implies $S\ne\varnothing$ and $c>0$.
-Finiteness of $\mu$ implies $c<\infty$, and finiteness of $S$ implies
-$|S|<\infty$. Substituting (\ref{eq:finite_constant_singletons}) in the
-conditional measure therefore permits cancellation of $c$.
-The assumption $\mu(S)\ne0$ is essential for this cancellation.
+Since $0<\mu(S)=|S|c<\infty$, the factor $c$ in
+(\ref{eq:finite_constant_singletons}) cancels.
 \end{proof}

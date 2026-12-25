@@ -4,10 +4,15 @@
 In the size-trimming step of Landau, Vazirani and
 Vidick~\cite[lines 472--476]{Landau2013PolynomialTime}, the left density
 matrix is restricted to the range of a column isometry $Z$ and constrained in
-trace norm after tracing out the leftmost register. This section formulates
-the resulting finite-dimensional compressed boundary semidefinite program,
-its entrywise and Gershgorin perturbation bounds, and the repair of
-approximately semidefinite certificates into exact density matrices.
+trace norm after tracing out the leftmost register. Approximately semidefinite
+certificates of this semidefinite program are repaired into exact density
+matrices.
+
+\begin{tntensors}
+    \tndeclare{Z}{isometry, yellow, wide=3}
+    \tndeclare{Z^\dagger}{coisometry, yellow, wide=3}
+    \tndeclare{\sigma}{gate, green}
+\end{tntensors}
 
 \begin{definition}[Compressed boundary contraction map]
     \label{def:compressed_boundary_lm}
@@ -23,9 +28,12 @@ approximately semidefinite certificates into exact density matrices.
     \uses{def:boundary_contraction, lem:boundary_trace_norm_algebra}
     For a column isometry $Z$ mapping $\mathbb C^n$ into
     $(\mathcal A\otimes\mathcal S)\otimes\mathcal B$, the compressed boundary
-    linear map sends a matrix $\sigma$ on $\mathbb C^n$ to
-    $\Phi_Z(\sigma)=\operatorname{tr}_{\mathcal A}(Z\sigma Z^\dagger)$ on
-    $\mathcal S\otimes\mathcal B$. It is contractive in rectangular trace
+    linear map sends a matrix $\sigma$ on $\mathbb C^n$ to the matrix on
+    $\mathcal S\otimes\mathcal B$
+    \begin{tnmath}
+        \[ \Phi_Z(\sigma)=\operatorname{tr}_{\mathcal A}(Z\sigma Z^\dagger) = \tn[trace=y_1]{ Z : up_2=\mathcal S, up_3=\mathcal B & & \\ & \sigma & \\ Z^\dagger & & } \]
+    \end{tnmath}
+    It is contractive in rectangular trace
     norm: $\|\Phi_Z(\sigma)-\Phi_Z(\tau)\|_1\le\|\sigma-\tau\|_1$.
     Consequently, perturbing a compressed density matrix $\sigma$ in trace
     norm perturbs both its boundary contraction and its compressed energy

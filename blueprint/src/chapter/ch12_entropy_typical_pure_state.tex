@@ -1,5 +1,11 @@
 \subsection{Typical Schmidt truncation}
 
+\begin{tntensors}
+    \tndeclare{\psi}{state, green, wide=2}
+    \tndeclare{P,I-P,P_E}{gate, yellow}
+    \tndeclare{\rho_A}{gate, green}
+\end{tntensors}
+
 \begin{definition}[Selected pure vector]
 \label{def:entropy_typical_pure_state}
 \lean{Matrix.leftFilteredVector,Matrix.typicalPureState}
@@ -8,9 +14,9 @@ Let $\psi\in\mathcal H_A\otimes\mathcal H_B$ and let
 $\rho_A=\operatorname{tr}_B|\psi\rangle\langle\psi|$.
 For a set $E$ of marginal eigenvalue indices with positive mass $z$, let
 $P_E$ be the selected spectral projection. The normalized typical truncation is
-\begin{align*}
- \psi_E=z^{-1/2}(P_E\otimes I_B)\psi.
-\end{align*}
+\begin{tnmath}
+    \[ \psi_E = z^{-1/2}\;\tn{ P_E : up=A & | : up=B \\ \psi & }\,. \]
+\end{tnmath}
 \end{definition}
 
 \begin{lemma}[Physical action and orthogonal marginal decomposition]
@@ -28,10 +34,12 @@ Then
 \end{lemma}
 \begin{proof}
 \leanok
-Writing the coefficient matrix as $C$, the action on the first tensor factor
-replaces $C$ by $PC$. Orthogonality gives
-$C^*C=(PC)^*(PC)+((I-P)C)^*((I-P)C)$.
-Taking entrywise complex conjugates gives the complementary-marginal identity.
+For the coefficient matrix $C$ of $\psi$ this is
+$C^*C=(PC)^*(PC)+((I-P)C)^*((I-P)C)$, complex conjugated.
+The mixed terms vanish because the two projections meet on the loop:
+\begin{tnmath}
+    \[ \tn[trace=y_1]{ P & | \\ \psi & \\ \bar\psi : down & \\ I-P & | } = \tn[trace=y_1]{ I-P & | \\ P & | \\ \psi & \\ \bar\psi : down & } = 0\,. \]
+\end{tnmath}
 \end{proof}
 
 \begin{theorem}[Normalization, first marginal, and vector error]
@@ -51,10 +59,12 @@ If also $\|\psi\|=1$, then
 \end{theorem}
 \begin{proof}
 \leanok
-The first marginal transforms by conjugation with $P_E$ and scaling by $z^{-1}$.
-Its trace is one. Idempotence of $P_E$ gives the overlap $\sqrt z$.
-The norm identity follows by expanding the squared difference of two unit vectors;
-the inequality uses $0<z\le1$.
+The first marginal is
+\begin{tnmath}
+    \[ \operatorname{tr}_B|\psi_E\rangle\langle\psi_E| = z^{-1}\;\tn[trace=y_2]{ P_E & | \\ \psi & \\ \bar\psi : down & \\ P_E & | } = z^{-1}\;\tn{ P_E \\ \rho_A \\ P_E }\,, \]
+\end{tnmath}
+with trace one. Idempotence of $P_E$ gives the overlap $\sqrt z$.
+Expand the squared difference of two unit vectors, and use $0<z\le1$ for the inequality.
 \end{proof}
 
 \begin{theorem}[Complementary marginal estimates]

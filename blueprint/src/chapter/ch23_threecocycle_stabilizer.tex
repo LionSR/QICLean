@@ -38,17 +38,15 @@ holds equally with unit-circle coefficients.
         \label{eq:mpug_stabilizer_transition_product}
     \end{align}
     Consequently, the source factors are
-    \begin{align}
+    \begin{align*}
         h_2
          & =t_k(g_2,x)=k_{g_2x}^{-1}g_2k_x,
-        \label{eq:mpug_stabilizer_h2}                  \\
+                  \\
         h_1
          & =t_k(g_1,g_2x)=k_{g_1g_2x}^{-1}g_1k_{g_2x}.
-        \label{eq:mpug_stabilizer_h1}
-    \end{align}
+    \end{align*}
     As recorded in \cite{gap:fbc25_stabilizer_transition_index_typo}, the last
-    representative in $h_1$ corrects the printed $k_{g_1x}$. No finiteness or
-    normality assumption is required.
+    representative in $h_1$ corrects the printed $k_{g_1x}$.
     % Local correction: docs/paper-gaps/fbc25_stabilizer_transition_index_typo.tex.
     % Source anchor: arXiv:2502.20257, lemma:h1h2 and eq:h1h2, lines 7028--7042.
 \end{lemma}
@@ -56,11 +54,15 @@ holds equally with unit-circle coefficients.
     Transitivity gives one element carrying $x_0$ to each $x$, with the
     identity chosen at $x=x_0$. Acting with (\ref{eq:mpug_stabilizer_transition})
     on $x_0$ gives
-    $k_{gx}^{-1}g(k_xx_0)=k_{gx}^{-1}(gx)=x_0$.
-    For (\ref{eq:mpug_stabilizer_transition_product}), substituting
-    (\ref{eq:mpug_stabilizer_transition}) and cancelling
-    $k_{g_2x}k_{g_2x}^{-1}$ yields the product formula. The two formulas for
-    $h_1$ and $h_2$ are the corresponding specializations.
+    $k_{gx}^{-1}g(k_xx_0)=k_{gx}^{-1}(gx)=x_0$. In the diagram
+    \begin{tnmath}
+        \[ \diagram{ x_0 & x_0 & x_0 \\ x & g_2x & g_1g_2x \\ t_k(g_2,x) \wire (1,2), (2,2) \\ t_k(g_1,g_2x) \wire (2,2), (3,2) \\
+        k_x : left \wire (1,2), (1,1) \\ k_{g_2x} : right \wire (2,2), (2,1) \\ k_{g_1g_2x} : right \wire (3,2), (3,1) \\
+        g_2 : below \wire (1,1), (2,1) \\ g_1 : below \wire (2,1), (3,1) } \]
+    \end{tnmath}
+    each square commutes in $G$ by the definition of $t_k$, and the outer rectangle is the square of $g_1g_2$,
+    which is (\ref{eq:mpug_stabilizer_transition_product}). The formulas for
+    $h_1$ and $h_2$ are specializations.
 \end{proof}
 
 \begin{lemma}[Permutation two-cocycle induced by a stabilizer cocycle]
@@ -77,11 +79,10 @@ holds equally with unit-circle coefficients.
     $\psi\colon H\times H\to\C^\times$ be a scalar $2$-cocycle. Define the
     permutation $2$-cochain $L[\psi]$ (the $\omega=1$ scalar specialization of
     \cite[Eq.~(20)]{GarreRubio2023MPOSym}) in label coordinates by
-    \begin{align}
+    \begin{align*}
         L[\psi]^x_{g,h}
          & =\psi\bigl(t_k(g,hx),t_k(h,x)\bigr).
-        \label{eq:mpug_induced_stabilizer_l_symbol}
-    \end{align}
+    \end{align*}
     Then $L[\psi]\in Z^2(G,A)$, and its basepoint restriction recovers $\psi$:
     \begin{align}
         L[\psi]^{x_0}_{a,b} & =\psi(a,b)
@@ -151,8 +152,7 @@ holds equally with unit-circle coefficients.
     $d^2F=\operatorname{const}(\omega)$. The hypothesis that $\omega$ is one
     on the stabilizer fixes the gauge in which the source's formula holds; as
     recorded in \cite{gap:glm23_eq20_fusion_gauge}, for a general $\omega$
-    with $\omega|_H=d\beta$ the printed formula can fail. No normalization of
-    $\omega$ is required.
+    with $\omega|_H=d\beta$ the printed formula can fail.
     % Local fix: docs/paper-gaps/glm23_eq20_fusion_gauge.tex.
     % Source anchor: arXiv:2203.12563, REsubmission.tex lines 740--761.
 \end{lemma}
@@ -166,10 +166,10 @@ holds equally with unit-circle coefficients.
     (\ref{eq:mpug_stabilizer_transition_product}), $t_k(hk,x)=ba$ and
     $t_k(gh,kx)=cb$. The equation $d^2F_{\omega,1}=\operatorname{const}(\omega)$
     then follows from the $3$-cocycle equation at the four quadruples
-    \begin{align}
+    \begin{align*}
          & (g,h,k,p),\quad (g,h,kp,a^{-1}),\quad (g,hkp,a^{-1},b^{-1}),\quad
         (ghkp,a^{-1},b^{-1},c^{-1}),
-    \end{align}
+    \end{align*}
     together with $\omega(a^{-1},b^{-1},c^{-1})=1$. At $x_0$ and $a,b\in H$
     every argument of $\omega$ in (\ref{eq:mpug_stabilizer_reconstruction})
     lies in $H$, giving $L^{x_0}_{a,b}=\psi(a,b)$. If $\omega|_H=d\beta_0$,
@@ -279,10 +279,10 @@ holds equally with unit-circle coefficients.
     With $a=k_{g_1g_2x}$, $b=k_{g_2x}$, $c_0=k_x$, $u=g_1$, and $v=g_2$,
     the cocycle equation gives $\Psi(z,e)=\Psi(e,z)=\Psi(e,e)$ and
     $\Psi(b^{-1},b)=\Psi(b,b^{-1})$. Applying it successively to the triples
-    \begin{align}
+    \begin{align*}
          & (a^{-1}ub,b^{-1},vc_0),\quad (a^{-1}ub,b^{-1},b),\quad
         (a^{-1},u,vc_0),\quad (a^{-1},u,b),\quad (u,v,c_0)
-    \end{align}
+    \end{align*}
     and solving for the factors of $\Psi(a^{-1}ub,b^{-1}vc_0)$ yields
     (\ref{eq:mpug_extension_identity}) with (\ref{eq:mpug_extension_gamma}),
     which is $L[\psi]=\operatorname{const}(\Psi)-d^1c$. Adding
@@ -313,7 +313,6 @@ holds equally with unit-circle coefficients.
         \label{eq:mpug_trivializing_extension}
     \end{align}
     is a two-cocycle with $\Psi|_{H\times H}=\psi$ exactly.
-    Neither cocycles nor gauges need be normalized.
     This is the converse scalar calculation in
     \cite[lines~7057--7064]{FrancoRubio2025MPUGauging}.
 \end{lemma}
@@ -370,7 +369,6 @@ holds equally with unit-circle coefficients.
         \item The class $[\psi]$ belongs to the image of the restriction map
               $H^2(G,\C^\times)\to H^2(H,\C^\times)$ for trivial coefficients.
     \end{enumerate}
-    No normality or finiteness assumption is imposed on $H$ or $G$.
     This is the scalar form of
     \cite[lines~7042--7064]{FrancoRubio2025MPUGauging} for the induced
     permutation $2$-cocycles.

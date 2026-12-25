@@ -4,12 +4,10 @@
 The ten-unit interval of estimated regional energies in
 Arad, Landau, Vazirani and Vidick~\cite[lines 1178--1185]{Arad2016RigorousRG}
 permits a soft replacement to have negative spectrum. A scalar correction
-restores positivity. The same correction can be summed over a selected
-family without requiring the resulting soft operators to be nearest-neighbour
-sums. This is an order construction for the three regional replacements
+restores positivity, also for the sum over the three regional replacements
 in \cite[lines 1373--1392]{Arad2016RigorousRG}.
 
-\begin{lemma}[One actual estimated-center replacement]
+\begin{lemma}[One estimated-center replacement]
     \label{lem:soft_estimated_center_order}
     \lean{Matrix.IsHermitian.softTruncation_estimated_center_bounds}
     \leanok
@@ -36,7 +34,7 @@ in \cite[lines 1373--1392]{Arad2016RigorousRG}.
         F+10I=h_{m,t}(X)+(p-e+10)I,
     \end{align}
     whose scalar correction is nonnegative. This proves positivity
-    and transfers the actual high-energy floor from $h_{m,t}(X)$.
+    and transfers the high-energy floor from $h_{m,t}(X)$.
     The upper bound follows from $h_{m,t}(X)\leq X$.
     Scalar translation in the functional calculus expresses the soft
     term as a function of $A$, which proves commutant preservation.
@@ -68,23 +66,12 @@ in \cite[lines 1373--1392]{Arad2016RigorousRG}.
         \left(U-\frac{t}{m}\left(\frac Ut\right)^m\right)
         \mathbf1_{[p_j+U,\infty)}(A_j)\leq B+DI.
     \end{align}
-    The family and the selected set may be empty, and the matrix space
-    may have dimension zero.
 \end{lemma}
 \begin{proof}\leanok
     Put $K_i=F_i+10I$ for $i\in S$ and $K_i=F_i$ otherwise.
     Lemma~\ref{lem:soft_estimated_center_order} and the lower regional
-    bounds give $K_i\geq0$. Their literal sum is $B+DI$.
-    Sum the individual upper bounds to obtain the upper order estimate.
-    Commutant preservation gives simultaneous commutation with every
-    original regional matrix. For the selected projection estimate,
-    use its derived floor below $K_j$, followed by
+    bounds give $K_i\geq0$, and their sum is $B+DI$. The upper bounds add.
+    Each $F_i$ commutes with every $A_j$. The projection of $A_j$ is bounded by
+    $K_j$, and
     $K_j\leq\sum_iK_i$.
-\end{proof}
-
-These statements construct the common interior matrix after several
-soft replacements. A physical application must still derive the
-regional lower energies and pairwise commutation, and construct the
-actual boundary forcing and ground-energy bounds. No reverse residual,
-spectral gap, matrix product representation or complete efficient-filter
-theorem is supplied by these generic order results.
+    \end{proof}

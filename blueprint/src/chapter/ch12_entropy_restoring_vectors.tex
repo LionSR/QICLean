@@ -1,6 +1,16 @@
 \section{Column vectors and the adjoint restoration identity}
 \label{sec:restoring_vectors}
 
+\begin{tntensors}
+    \tndeclare{\Omega}{state, green, wide=3}
+    \tndeclare{0_s,0_e,0_X}{state, gray}
+    \tndeclare{\sqrt p}{gate, yellow}
+    \tndeclare{\lvert x\rangle,\lvert y\rangle}{state, green}
+    \tndeclare{\langle x\rvert,\langle y\rvert}{state, green, down}
+    \tndeclare{Q}{gate, blue, wide=2}
+    \tndeclare{T,P_E}{gate, yellow}
+\end{tntensors}
+
 Keep the full coordinate basis and the operators of
 Section~\ref{sec:restoring_operators}, and add an arbitrary remote factor $Z$.
 Physical coordinates are $((x,y),z)$, while the enlarged space is ordered as
@@ -19,20 +29,13 @@ All norms in this section are Hilbert-space norms.
         Entropy.restoringSelectedProjection_isHermitian,
         Entropy.restoringSelectedProjection_mul_self}
     \leanok
-    For every physical vector $\Omega$, define
-    \begin{align}
-        (\mathcal R_X\Omega)_{sexyz}
-            &=(0_s)_s(0_X)_x\Omega_{eyz},
-            &\psi_{sexyz}&=(0_s)_s(0_e)_e\Omega_{xyz},\\
-        \eta_{sexyz}&=\mathbf1_{s=e}\sqrt{p_s}\,\Omega_{xyz},
-            &P_E&=\sum_{x\in E}|x\rangle\langle x|.
-    \end{align}
-    Write $\phi=\mathcal R_X\Omega$. Substitution of the source's Schmidt
-    expansion into this definition gives its swapped-state expression.
-    The identities below do not require that expansion as a hypothesis,
-    nor do they require $\Omega$ to be normalized or $p$ to be its marginal
-    spectrum. In the source application $p$ is the nonnegative marginal
-    spectrum; its zero eigenvalues contribute zero to $\eta$.
+    Put $P_E=\sum_{x\in E}|x\rangle\langle x|$ and $\sqrt p=\sum_x\sqrt{p_x}\,|x\rangle\langle x|$. For every
+    physical vector $\Omega$, define $\phi=\mathcal R_X\Omega$, $\psi$ and $\eta$ by
+    \begin{tnmath}
+        \[ \mathcal R_X\Omega = \tn[up={s,e,x,y,z}]{ | & \times & & | & | \\ 0_s & 0_X & \Omega & & }\,, \qquad \psi = \tn[up={s,e,x,y,z}]{ 0_s & 0_e & \Omega & & }\,, \qquad \eta = \tn[up={s,e,x,y,z}]{ \sqrt p & | & | & | & | \\ \cup & & \Omega & & }\,. \]
+    \end{tnmath}
+    In the source application $p$ is the nonnegative marginal spectrum of a unit vector $\Omega$, and the Schmidt
+    expansion of $\Omega$ turns $\phi$ into the swapped state of the source.
 \end{definition}
 
 \begin{theorem}[Actual column-vector identity]
@@ -45,13 +48,16 @@ All norms in this section are Hilbert-space norms.
         R_0\phi=B_0\psi.
     \end{align}
     This equality holds for arbitrary $\Omega,Q,T$ and arbitrary $0_s$.
-    The full-basis sum in $B_0$ includes coordinates for which $p_y=0$.
 \end{theorem}
 \begin{proof}\leanok
-    Expanding either side in the coordinate basis leaves the same coefficient
-    after contracting the $X$ blank on the left and the $e$ blank on the right.
-    Their unit norms make both contractions equal to one. The contraction
-    of the $s$ blank is common to both expressions.
+    The operator $R_0$ closes the blank $0_X$ and $B_0$ the blank $0_e$, each with the factor one, and both close $0_s$.
+    With $\sum_{y\in\mathsf X}|y\rangle\langle y|=I_X$ on the line $e$,
+    \begin{tnmath}
+        \begin{align*}
+            R_0\phi &= \lVert0_s\rVert^2\sum_{x\in E}p_x^{-1/2}\;\tn{ \lvert x\rangle & | & Q & & | \\ & | & \lvert x\rangle & T & | \\ & \Omega : wide=4, up_2=none & & & } \\
+            &= \lVert0_s\rVert^2\sum_{x\in E}\sum_{y\in\mathsf X}p_x^{-1/2}\;\tn{ \lvert x\rangle & \lvert y\rangle & Q & & | \\ & & \lvert x\rangle & T & | \\ & & \langle y\rvert & | & | \\ & & \Omega & & } = B_0\psi.
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Adjoint inverse-weight cancellation]
@@ -70,16 +76,15 @@ All norms in this section are Hilbert-space norms.
                 L^\dagger\Omega.
         \label{eq:restoring_adjoint_vector}
     \end{align}
-    No normalization, projection, commutation, or operator norm hypothesis
-    is needed for this identity. Unselected eigenvalues may vanish.
+    Unselected eigenvalues may vanish.
 \end{theorem}
 \begin{proof}\leanok
-    The physical operator preserves the ancillary pair in $\eta$.
-    The ancillary Kronecker delta then forces the restoring summation
-    index to equal $e$. On each selected coordinate,
-    $p_e^{-1/2}\sqrt{p_e}=1$; on every other coordinate the sum vanishes.
-    Taking the adjoint reverses the physical order to $(P_E\otimes T)Q$.
-    The two remaining blank coefficients insert precisely $\mathcal R_X$.
+    The operator $L^\dagger$ does not touch the pair $s,e$ of $\eta$, and $p_x^{-1/2}\sqrt{p_x}=1$ for $x\in E$. Hence
+    \begin{tnmath}
+        \[ R_0^\dagger L^\dagger\eta = \sum_{x\in E}p_x^{-1/2}\;\tn{ 0_s & | & 0_X & | & | \\ \langle x\rvert & | & \langle x\rvert & T & | \\ \sqrt p & | & Q & & | \\ \cup & & L^\dagger\Omega : state, green, wide=3 & & }
+           = \sum_{x\in E}\;\tn{ 0_s & \lvert x\rangle & 0_X & | & | \\ & & \langle x\rvert & T & | \\ & & Q & & | \\ & & L^\dagger\Omega : state, green, wide=3 & & }\,, \]
+    \end{tnmath}
+    which is $\mathcal R_X$ applied to $\bigl(((P_E\otimes T)Q)\otimes I_Z\bigr)L^\dagger\Omega$.
 \end{proof}
 
 \begin{theorem}[Isometry and exact adjoint error]
@@ -95,7 +100,6 @@ All norms in this section are Hilbert-space norms.
         =\|\bigl(((P_E\otimes T)Q)\otimes I_Z\bigr)L^\dagger\Omega
               -\Omega\|.
     \end{align}
-    In particular this equality introduces no factor $\|R_0\|$.
 \end{theorem}
 \begin{proof}\leanok
     Summing the squared coordinate moduli of $\mathcal R_X v$ gives
@@ -124,7 +128,7 @@ All norms in this section are Hilbert-space norms.
         \le 3\varepsilon+\|L^\dagger\Omega-\Omega\|.
     \end{align}
     Taking $\varepsilon=\sqrt\delta$ gives the adjoint error bound used
-    in the source. No commutation among the three projections is required.
+    in the source.
 \end{theorem}
 \begin{proof}\leanok
     All three orthogonal projections are contractions. For $v=L^\dagger\Omega$,
@@ -137,9 +141,7 @@ All norms in this section are Hilbert-space norms.
     error equality transfers it to the enlarged space.
 \end{proof}
 
-These finite-dimensional identities supply the algebraic part of the
-adjoint estimate in~\cite{OpenAI2026AreaLaw}. They do not assert existence
-of typical projections, localization, or the complete amplification theorem.
+These identities are the algebraic part of the adjoint estimate in~\cite{OpenAI2026AreaLaw}.
 
 % Primary source: adc7f1241b42e322a6451854ab7e4b4c146bf78a,
 % preprints/A-two-dimensional-area-law-from-a-global-spectral-gap-September-24-2026/

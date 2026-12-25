@@ -7,11 +7,15 @@
 
 \section{Random sources and sampling}\label{ch:random_sources}
 
-Finite product measures determine the second moments of independent source
-slots. Diagonal coefficient moments then determine the second moments of
-rectangular matrix sums. Summing estimates over nonempty correction subsets
-gives an explicit sample count and a deterministic realization.
-These calculations occur in the proof of
+\begin{tntensors}
+    \tndeclare{K,B}{isometry, yellow}
+    \tndeclare{\widetilde K^\dagger,B^\dagger}{coisometry, yellow}
+    \tndeclare{Z}{gate, orange, wide=2, up*1, down*1}
+    \tndeclare{M}{gate, blue}
+    \tndeclare{X}{gate, green, wide=2}
+\end{tntensors}
+
+The calculations of this section occur in the proof of
 \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
 
 All integrals are Bochner integrals, with value zero when the integrand is not
@@ -34,8 +38,7 @@ Hilbert--Schmidt square.
          & =\prod_{s\in S}c_s(i_s,l_s;\omega_s),
         \label{eq:random_tensor_coefficients}
     \end{align}
-    where $\omega\in\prod_s\Omega_s$. The ket and bra index sets may have
-    different cardinalities.
+    where $\omega\in\prod_s\Omega_s$.
     This is the coefficient product in
     \cite[Equation~(5.11)]{OpenAI2026PolynomialPEPS}.
     % Source: 04-compression.tex:394--406, eq:compression-product-covariance.
@@ -153,7 +156,7 @@ Hilbert--Schmidt square.
     Their covariance is (\ref{eq:random_weighted_moments}). If each endpoint
     weight list sums to one, both product weight lists also sum to one.
     For nonempty $S$, $\mathbb E z_{il}=0$.
-    These are the actual independent coefficients in
+    These are the coefficients in
     \cite[Equations~(5.7), (5.8), and~(5.11)]{OpenAI2026PolynomialPEPS}.
     % Source: 04-compression.tex:311--340,390--407, Gaussian covariance,
     % slot variance, and product covariance. Integrability also holds for k=0.
@@ -208,8 +211,7 @@ Hilbert--Schmidt square.
     \leanok
     \uses{thm:random_trace_duality}
     For complex matrices $A$ of size $m\times p$ and $B$ of size $n\times p$,
-    $\lVert AB^T\rVert_1\leq\lVert A\rVert_2\lVert B\rVert_2$. No dimension
-    enters. This is the bound used in the proof of
+    $\lVert AB^T\rVert_1\leq\lVert A\rVert_2\lVert B\rVert_2$. This is the bound used in the proof of
     \cite[Lemma~6.2]{OpenAI2026PolynomialPEPS}.
     % Source: eq:group-nuclear, 05-frames.tex:157--164.
 \end{theorem}
@@ -238,8 +240,7 @@ Hilbert--Schmidt square.
     orthonormal family $f_1,\dots,f_r$ with $r\leq k$ whose orthogonal
     projector $P=\sum_i f_if_i^\dagger$ satisfies
     $(k+1)\lVert M-MP\rVert_2^2\leq\lVert M\rVert_1^2$. If the domain of
-    $M$ has dimension at most $k$, then $M=MP$. No dimension enters the
-    estimate. This is the singular-value tail estimate in the proof of
+    $M$ has dimension at most $k$, then $M=MP$. This is the singular-value tail estimate in the proof of
     \cite[Lemma~6.2]{OpenAI2026PolynomialPEPS}.
     % Source: proof of lem:group-tensor, 05-frames.tex:166--174.
 \end{theorem}
@@ -273,8 +274,7 @@ Hilbert--Schmidt square.
         \lVert\widetilde R^{1/4}OR^{1/4}\rVert_2^2 & \leq1.
         \label{eq:random_dimension_free}
     \end{align}
-    Zero eigenvalues and different input dimensions are allowed. These
-    are the comparisons in
+    These are the comparisons in
     \cite[Equations~(5.15) and~(5.17)]{OpenAI2026PolynomialPEPS}.
     % Source: eq:compression-quarter-powers, eq:compression-dimension-free,
     % 04-compression.tex:484--527. The latter extends the paper's diagonal case.
@@ -304,12 +304,10 @@ Hilbert--Schmidt square.
     Let $Z$ be an arbitrary rectangular matrix. Let $K$ and
     $\widetilde K$ be contractions from its respective output and input
     spaces into a common physical space tensored with a discard space.
-    Then
-    \begin{align}
-        \lVert\Tr_{\mathrm{discard}}(KZ\widetilde K^\dagger)\rVert_1
-         & \leq\lVert Z\rVert_1.
-        \label{eq:random_exterior_contraction}
-    \end{align}
+    Then, with the physical space on the left and the discard space on the right,
+    \begin{tnmath}
+        \begin{equation} \left\lVert\;\tn[trace=y_2]{ K & \\ Z & \\ \widetilde K^\dagger & }\;\right\rVert_1 \leq \lVert Z\rVert_1\,. \label{eq:random_exterior_contraction} \end{equation}
+    \end{tnmath}
     The same norm bound holds for left and right contractions alone,
     and partial trace alone cannot increase the trace norm.
     This is \cite[Equation~(5.13)]{OpenAI2026PolynomialPEPS}.
@@ -318,8 +316,11 @@ Hilbert--Schmidt square.
 
 \begin{proof}\leanok
     \uses{thm:random_trace_duality, thm:root_channel}
-    Pull a physical test contraction $M$ back to
-    $\widetilde K^\dagger(M\otimes\Id)K$. Its operator norm is at most one,
+    Pair the reduced matrix with a physical test contraction $M$:
+    \begin{tnmath}
+        \[ \tr\bigl(M\Tr_{\mathrm{discard}}(KZ\widetilde K^\dagger)\bigr) = \tn[trace=y]{ M & | \\ K & \\ Z & \\ \widetilde K^\dagger & } = \tr\bigl(\widetilde K^\dagger(M\otimes\Id)K\,Z\bigr)\,. \]
+    \end{tnmath}
+    The operator norm of $\widetilde K^\dagger(M\otimes\Id)K$ is at most one,
     since tensoring with the identity preserves that norm bound.
     Trace-norm duality gives (\ref{eq:random_exterior_contraction}).
     Taking only the corresponding part of this calculation gives the
@@ -344,7 +345,10 @@ Hilbert--Schmidt square.
     The matrix $B$ with rows indexed by pairs $(b,\omega)$ and entries
     $B_{(b,\omega),a}=(K_\omega)_{ba}$ satisfies
     $B^\dagger B=\sum_\omega K_\omega^\dagger K_\omega=1$, so it is a contraction, and
-    $\sum_\omega K_\omega XK_\omega^\dagger$ is the partial trace over $\omega$ of $BXB^\dagger$.
+    with $\omega$ on the closed wire
+    \begin{tnmath}
+        \[ \sum_\omega K_\omega XK_\omega^\dagger = \tn[trace=y_2]{ B & \\ X : gate, wide=2, up*1, down*1 & \\ B^\dagger & }\,. \]
+    \end{tnmath}
     Theorem~\ref{thm:random_exterior_contraction} applies with $K=\widetilde K=B$.
 \end{proof}
 
@@ -545,7 +549,10 @@ Hilbert--Schmidt square.
     $\|\operatorname{tr}_{\mathcal A}X\|_1\le\|X\|_1$.
 \end{lemma}
 \begin{proof}\leanok
-    Swapping the two tensor factors conjugates $X$ by a coordinate
-    permutation, preserving the rectangular trace norm and reducing the left
-    partial trace to the right partial trace.
+    Exchanging the two tensor factors turns the left partial trace into the right one:
+    \begin{tnmath}
+        \[ \operatorname{tr}_{\mathcal A}X = \tn[trace=y_1]{ X & } = \tn[trace=y_2]{ \times & \\ X & \\ \times & }\,. \]
+    \end{tnmath}
+    The exchange conjugates $X$ by a coordinate permutation, which preserves the
+    trace norm.
 \end{proof}

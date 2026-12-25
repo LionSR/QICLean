@@ -7,17 +7,25 @@
 \section{The conditional skew estimate}
 \label{ch:conditional_skew}
 
-This section formalizes the conditional skew estimate
-of~\cite[Lemma~5.3]{OpenAI2026AreaLaw}: a local positive expectation
+\begin{tntensors}
+    \tndeclare{\theta}{state, green}
+    \tndeclare{\bar\theta}{state, green, down}
+    \tndeclare{h}{gate, orange, wide=2}
+    \tndefine{\power}[2]{ #1^{[#2]} : gate, blue, wide=2 }
+    \tndefine{\unitary}[2]{ \widehat\rho_{#1}^{\,#2} : gate, blue }
+\end{tntensors}
+
+By the conditional skew estimate
+of~\cite[Lemma~5.3]{OpenAI2026AreaLaw}, a local positive expectation
 conjugated by marginal real powers departs from the nonnegative real axis by
 at most a fractional power of a conditional mutual information. Throughout,
 $\theta$ is a unit vector on finite-dimensional systems $P,x,U,F$ with
 $P=P_0P_1$, $Y=xU$, $\rho_D$ denotes a marginal of $\theta$, powers
 $\rho^{[z]}$ vanish on the kernel, and $0\le h\le I$ acts on $P_0x$. Put
-$d_h=(\dim P_0)(\dim x)$, $\ell_h=\log(ed_h)$, $\eta=I(x:F|U)_\theta$ and
-\[
-  f(z)=\langle\theta,\rho_P^{[z]}\rho_Y^{[-z]}h\rho_P^{[-z]}\rho_Y^{[z]}\theta\rangle .
-\]
+$d_h=(\dim P_0)(\dim x)$, $\ell_h=\log(ed_h)$, $\eta=I(x:F|U)_\theta$ and, with $P_1,P_0,x,U,F$ from left to right,
+\begin{tnmath}
+    \[ f(z) = \tn{ \bar\theta : wide=5 & & & & \\ \power{\rho_P}{z} & & \power{\rho_Y}{-z} & & | \\ | & h & & | & | \\ \power{\rho_P}{-z} & & \power{\rho_Y}{z} & & | \\ \theta : wide=5 & & & & }\,. \]
+\end{tnmath}
 
 \subsection{The scalar function}
 
@@ -85,8 +93,12 @@ $d_h=(\dim P_0)(\dim x)$, $\ell_h=\log(ed_h)$, $\eta=I(x:F|U)_\theta$ and
 
 \begin{proof}\leanok
     Write $\theta$ as a coefficient matrix $C$, so $\rho_A=CC^*$ and
-    $\rho_B=(C^*C)^T$. The operators act by $C\mapsto g(CC^*)C$ and
-    $C\mapsto C\,g(C^*C)$, which agree since $CC^*\cdot C=C\cdot C^*C$.
+    $\rho_B=(C^*C)^T$. Since $CC^*\cdot C=C\cdot C^*C$,
+    \begin{tnmath}
+        \begin{gather*}
+            \tn[up={A,B}]{ g(\rho_A) : gate, blue & | \\ \theta : wide=2 & } = \tn{ g(CC^*) : matrix, blue, left=A & C : matrix, green, right=B } = \tn{ C : matrix, green, left=A & g(C^*C) : matrix, blue, right=B } = \tn[up={A,B}]{ | & g(\rho_B) : gate, blue \\ \theta : wide=2 & }\,.
+        \end{gather*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Imaginary-axis comparison]
@@ -104,10 +116,13 @@ $d_h=(\dim P_0)(\dim x)$, $\ell_h=\log(ed_h)$, $\eta=I(x:F|U)_\theta$ and
 
 \begin{proof}\leanok
     The kernel parts of the support powers annihilate $\theta$, and Schmidt
-    mirroring across $P$ and $YF$ gives $f(iu)=\langle w_u,hw_u\rangle$ with
-    $w_u=\widehat\rho_Y^{\,iu}\widehat\rho_{YF}^{\,-iu}\theta$. The vector
-    $w_u^0=\widehat\rho_U^{\,iu}\widehat\rho_{UF}^{\,-iu}\theta$ is a unitary
-    on $UF$ applied to $\theta$, so $\langle w_u^0,hw_u^0\rangle=p$.
+    mirroring across $P$ and $YF$ gives $f(iu)=\langle w_u,hw_u\rangle$ for
+    the first of the vectors
+    \begin{tnmath}
+        \[ w_u = \tn[up={P,x,U,F}]{ | & \unitary{Y}{iu}, wide=2 & & | \\ | & \unitary{YF}{-iu}, wide=3 & & \\ \theta : wide=4 & & & }\,,\qquad\qquad w_u^0 = \tn[up={P,x,U,F}]{ | & | & \unitary{U}{iu} & | \\ | & | & \unitary{UF}{-iu}, wide=2 & \\ \theta : wide=4 & & & }\,. \]
+    \end{tnmath}
+    The vector $w_u^0$ is a unitary on $UF$ applied to $\theta$, and $h$
+    acts on $P_0x$, so $\langle w_u^0,hw_u^0\rangle=p$.
     Multiplying $w_u-w_u^0$ by $\widehat\rho_P^{\,iu}$ and
     $\widehat\rho_U^{\,-iu}$ and mirroring again gives
     $\lVert w_u-w_u^0\rVert=\lVert(\widehat\rho_U^{\,-iu}\widehat\rho_Y^{\,iu}

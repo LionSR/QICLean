@@ -31,17 +31,13 @@ the auxiliary factors have indices $3,4$.
       &\leq (k+2)^C\binom{k}{r}^{2t}e^{-2tb}q_m\|w\|^2.
   \end{align}
   The vector $u$ and its component may be unnormalized or zero.
-  This is the component estimate in
-  \cite[Section~8]{OpenAI2026AreaLaw}, before combining its scalar
-  factors into a common exponential bound.
+  This is the component estimate in \cite[Section~8]{OpenAI2026AreaLaw}, before its scalar
+  factors are combined.
 \end{theorem}
 \begin{proof}\leanok
   \uses{thm:actual_component_inverse_good_expectation,thm:replica_good_configuration_exponential_expectation,thm:replica_good_physical_exponential_bound}
-  Apply the inverse-to-good-expectation comparison with its constant
-  chosen before the copy number and the vector. Express its quadratic
-  form as a trace against the reduced good-copy density.
+  The inverse-to-good-expectation comparison bounds the left side by a quadratic form, a trace against
+  the reduced density of the good copies.
   Remove the physical deficit on its invariant spectral support and
-  apply the paired merge moment estimate with parameter $2t$.
-  The hypothesis $4t\leq1$ is exactly the range of that estimate.
-  Multiplication by the nonnegative prefactor gives the stated bound.
+  apply the paired merge moment estimate with parameter $2t$, for which $4t\leq1$ is needed.
 \end{proof}

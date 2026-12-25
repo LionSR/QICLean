@@ -27,8 +27,13 @@
     Unitality and $U^\dagger U=UU^\dagger=\Id$ give equality in both
     Schwarz inequalities at $U$, because $|\gamma|=1$. The
     multiplicative-domain characterization gives the right multiplication
-    identity. Taking adjoints gives the left identity. Composing the two
-    cancels the scalar factors, giving covariance. Substituting
+    identity, and taking adjoints the left one. In their composition the scalars
+    cancel:
+    \begin{tnmath}
+        \[ \diagram{ X & U^\dagger XU \\ T(X) & U^\dagger T(X)U\,. \\ \wire (1,2), (2,2) \\ T : left \wire (1,2), (1,1) \\
+        T : right \wire (2,2), (2,1) \\ \wire (1,1), (2,1) } \]
+    \end{tnmath}
+    Substituting
     $T(X)=\mu X$ gives the eigenvector identities; multiplication by a
     unitary is invertible and therefore preserves nonzero vectors.
 \end{proof}
@@ -59,8 +64,6 @@
 \begin{proof}\leanok
     \uses{thm:wolf_irreducible_schwarz_peripheral,
         lem:schwarz_peripheral_unitary_multiplication}
-    Theorem~\ref{thm:wolf_irreducible_schwarz_peripheral} supplies the
-    canonical generator and normalized unitary. Apply
-    Lemma~\ref{lem:schwarz_peripheral_unitary_multiplication} to this
-    unitary to obtain covariance and both eigenvector shifts.
+    Apply Lemma~\ref{lem:schwarz_peripheral_unitary_multiplication} to the unitary $U$ of
+    Theorem~\ref{thm:wolf_irreducible_schwarz_peripheral}.
 \end{proof}

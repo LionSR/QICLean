@@ -326,23 +326,69 @@ label. Redirect genuine dependencies to the retained parent result, and keep
 all declaration links on that result so that formalization coverage remains
 visible.
 
-Tensor-network diagram conventions are recorded in the manual of the companion
-[tenkz](https://github.com/LionSR/tenkz) package. The blueprint loads `tenkz` directly. Chapter
-sources write native grid, lattice, commutative-diagram, or free-placement
-bodies beside the mathematics they depict; there is no central figure
-catalogue. The generic web bridge captures those same bodies verbatim and
-compiles them against the repository package.
+### Draw it instead of describing it
 
-Every diagram source must include adjacent comments stating the represented
-formula or source passage, the ink-to-index correspondence, the contracted and
-open legs, and the resulting boundary signature. Prefer exact mathematics to
-a decorative picture when the source does not specify an unambiguous network.
+The blueprint is read by people. Where a tensor network or a circuit can be drawn, the picture is the statement, and
+nothing repeats it. The rules are those of Edward Tufte.
 
-Blueprint statements should keep the relevant tensor-network diagram
-attached to the theorem, lemma, or definition whose content it depicts. If the
-source paper proves a step by a diagrammatic equality or a blocked-region
-picture, the blueprint entry should contain the corresponding native diagram and
-the proof sketch should name the regions or inserted tensors appearing in it.
+1. **The picture replaces the formula.** A sum over indices, a product of traces or a list of gates that a picture shows is
+   deleted, and its label moves to the picture. `\label{eq:...}` within a `tnmath` is an equation of the text like any other.
+   Only the first chapter that introduces a picture keeps both, where the pictures are explained.
+2. **Names stand in the picture**, at the tensor, leg, wire or region that has them. No sentence tells what is red.
+3. **A picture as small as a word stands in the sentence**: "the tensor `\tninline{\tn{ A }}` is normal". So do a row, a gate,
+   a product. Where a letter says as much, the letter stays.
+4. **What is compared stands side by side**, drawn alike, and colour marks only what changes. A proof is a chain of such
+   pictures with its reason over the equality sign.
+5. **Every sentence earns its place.** Left are the hypotheses, the choices, the estimates, the theorem that a step cites,
+   and one line that says why the result is true. What goes: the formula in words, the plan of a proof that the proof then
+   repeats, "note that", "in other words", "is a conclusion rather than an assumption", three adjectives where a number would do.
+6. **No picture is decoration.** Each says exactly one formula or one geometry.
+
+The statement keeps every hypothesis, `\label`, `\lean`, `\leanok`, `\uses`, source citation and paper-gap note.
+
+Before:
+
+```tex
+The \emph{transfer map} of $A$ is the linear map $\E_A:\MN{D}\to\MN{D}$ defined by
+\begin{align} \E_A(X) = \sum_{i=0}^{d-1} A^i X (A^i)^\dagger. \label{eq:mps_transfer_map} \end{align}
+In pictures, the two copies of $A$ are joined by their physical legs, and $X$ closes the bonds on the right:
+\begin{tnmath} \[ \E_A(X) = \tn{ A & X) \\ \bar A & } \] \end{tnmath}
+```
+
+After:
+
+```tex
+The \emph{transfer map} of $A$ is the linear map on $\MN{D}$
+\begin{tnmath}
+    \begin{equation} \E_A(X) = \tn{ A & X) \\ \bar A & } \label{eq:mps_transfer_map} \end{equation}
+\end{tnmath}
+```
+
+The pictures are symbols in formulas, in the language of tenkz 2. `.deps/tenkz/v2/README.md` describes it, and
+`.deps/tenkz/v2/blueprint/README.md` the environments `tntensors` and `tnmath`, the formulas used most, and the rules for
+labels. This book writes
+
+| Formula | Picture |
+|---|---|
+| $\sum_iK_iXK_i^\dagger$, $\sum_iK_i^\dagger YK_i$ | `\tn{ K & X) \\ \bar K & }`, `\tn{ (Y & K \\ & \bar K }` |
+| the Choi matrix | `\tn{ K : left=a, right=i \\ \bar K : left=b, right=j }` |
+| $V^\dagger(\rho\otimes\mathbb 1)V$, $\operatorname{Tr}_B\rho$ | `\tn{ V^\dagger & \\ \rho & \| \\ V & }`, `\tn[trace=y_2]{ \rho : wide=2 & }` |
+| $\langle\psi\vert E\otimes M\vert\psi\rangle$ | `\tn{ \bar\psi : down & \\ E & M \\ \psi & }` |
+
+with the declarations
+
+```tex
+\tndeclare{K}{mps, gray} \tndeclare{L}{mps, blue} \tndeclare{X,Y}{matrix, yellow}
+\tndeclare{\rho,\sigma}{gate, green} \tndeclare{\psi,\Omega}{state, green, wide=2}
+\tndeclare{V}{isometry, yellow} \tndeclare{V^\dagger}{coisometry, yellow} \tndeclare{E,M}{gate, orange}
+```
+
+Two scripts help:
+
+```bash
+python3 .deps/tenkz/v2/blueprint/check_pictures.py                                      # labels, and formulas within formulas
+.deps/tenkz/v2/blueprint/typeset_chapter.sh /tmp/out ch12_entropy_physical_buffer_overlap  # as in print: /tmp/out/chapter.pdf
+```
 
 ## Lean Blueprint Macros
 - `\lean{Namespace.DeclName}` — links to Lean declaration

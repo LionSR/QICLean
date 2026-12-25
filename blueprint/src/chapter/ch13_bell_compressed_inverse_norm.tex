@@ -39,19 +39,16 @@
         &\le \bigl((k+2)^{cK}\exp(4tKa)\bigr)^{2s}
             \|M^{-s}Z^*u\|^2.
     \end{align*}
-    Empty band products and zero copies are included. No normalization
-    or symmetry condition is imposed on $u$.
+    Empty band products and zero copies are included.
 \end{theorem}
 \begin{proof}
     \leanok
     \uses{thm:replica_pinned_tree_inverse_overlap,thm:bell_compressed_band_product_powers,
         thm:projection_intertwining_norm,thm:bell_symmetric_pin_projection}
-    Apply the exterior cutoff estimate to the test vector $\varphi$ and
-    the vector $Pu$. The map $B\mapsto E(B)$ preserves unions, inclusions
-    and disjointness, so the stated hypotheses give precisely the
-    geometry and cutoffs required there. Its constant depends on the
-    fixed replica family and $t$ and therefore has the asserted order of
-    quantification.
+    Apply Theorem~\ref{thm:replica_pinned_tree_inverse_overlap}, the exterior cutoff estimate, to $\varphi$ and
+    $Pu$. The map $B\mapsto E(B)$ preserves unions, inclusions
+    and disjointness, so its hypotheses hold, and its constant depends only on the
+    replica family and $t$.
 
     Write $N$ for the ordered exterior product. The real-power identity
     in Theorem~\ref{thm:bell_compressed_band_product_powers}, evaluated at
@@ -59,14 +56,12 @@
     \begin{align*}
         (ZM^{-s}Z^*)P=PN^{-s}.
     \end{align*}
-    Both powers are Hermitian and $P$ is an orthogonal projection.
-    The projected norm comparison consequently gives
+    Both powers are Hermitian and $P$ is an orthogonal projection, so
+    Theorem~\ref{thm:projection_intertwining_norm} gives
     \begin{align*}
         \|N^{-s}Pu\|\le\|M^{-s}Z^*u\|.
     \end{align*}
     Substitution into the exterior cutoff estimate proves the result.
     This is the inverse-power step in
     \cite[\texttt{07-comparators.tex}, lines 299--308 and 370--381]{OpenAI2026AreaLaw}.
-    In the physical application, the unit inserted vector and the
-    common cutoff conditions must be obtained for the selected state.
 \end{proof}

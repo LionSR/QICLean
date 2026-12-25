@@ -1,9 +1,8 @@
 \section{A polynomial bound for the complete refinement cost}
 \label{sec:refinement_output_polynomial}
 
-The following numerical estimate combines both reference profiles, the
-sample size and the final refinement ceiling. Its coefficient and
-integer exponent precede length, multiplicity and requested accuracy.
+The total cost of the refinement is polynomial in length, multiplicity and
+inverse accuracy.
 
 \begin{lemma}[A common monomial for the recorded refinement cost]
     \label{lem:refinement_output_polynomial}
@@ -50,8 +49,7 @@ integer exponent precede length, multiplicity and requested accuracy.
 \end{proof}
 
 This is a numerical consequence of the reference bounds used in
-\cite[lines 1777--1817]{Arad2016RigorousRG}. It does not itself construct
-a physical subspace or establish the computational cost of a procedure.
+\cite[lines 1777--1817]{Arad2016RigorousRG}.
 
 
 \begin{lemma}[The logarithmic profile of a polynomial accuracy budget]

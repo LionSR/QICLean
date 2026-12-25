@@ -14,8 +14,6 @@ exponential errors with an inverse polynomial mass in
     \begin{align*}
         m e^{-ck} & \le\frac{1}{4(k+1)^d}.
     \end{align*}
-    In particular, the statement applies when $m$ counts a finite family of
-    cutoffs, including the empty family.
 \end{theorem}
 \begin{proof}\leanok
     For fixed $c>0$ and $d\ge0$, the quantity $x^d e^{-cx}$ tends to zero
@@ -25,8 +23,7 @@ exponential errors with an inverse polynomial mass in
          & =4m e^c\,(k+1)^d e^{-c(k+1)}
         \longrightarrow 0.
     \end{align*}
-    It is therefore eventually at most one. Division by the positive
-    quantity $4(k+1)^d$ gives the conclusion.
+    It is therefore eventually at most one.
 \end{proof}
 
 \section{Finitely many exponential losses}
@@ -34,8 +31,7 @@ exponential errors with an inverse polynomial mass in
 
 The following scalar estimates compare finitely many regional failures
 with an inverse polynomial label mass, as required in
-\cite[Section~7]{OpenAI2026AreaLaw}. They do not assume that the
-individual exponential rates are equal.
+\cite[Section~7]{OpenAI2026AreaLaw}.
 
 \begin{theorem}[A finite sum of exponential errors]
 \label{thm:finite_exponential_polynomial_absorption}
@@ -53,9 +49,8 @@ The set $I$ may be empty.
     \leanok
 If $I$ is empty, the left side is zero. Otherwise write $m=|I|>0$.
 For each $i$, exponential decay gives
-$m e^{-c_i k}\le 1/(4(k+1)^d)$ eventually. Finiteness gives a common
-threshold after which all these inequalities hold. Sum them and cancel
-the positive factor $m$.
+$m e^{-c_i k}\le 1/(4(k+1)^d)$ eventually. Sum these finitely many
+inequalities and cancel $m$.
 \end{proof}
 
 \begin{theorem}[Retention of half the original mass]
@@ -74,7 +69,6 @@ Then, for all sufficiently large $k$,
  r_k&\ge\frac{q_k}{2},
  &r_k&\ge\frac{1}{4(k+1)^d}.
 \end{align}
-No additional sign assumptions on the sequences are required.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -83,7 +77,6 @@ most $t_k$, while $q_k\ge2t_k$. The retained-mass inequality gives
 \begin{align}
  r_k&\ge q_k-t_k\ge q_k/2\ge t_k.
 \end{align}
-The quantity $q_k$ is the same original mass; no new selection is involved.
 \end{proof}
 
 \section{Functional calculus of the finite-spectrum surprisal}
@@ -105,8 +98,7 @@ identified also for singular densities.
     \begin{align*}
         f(-\ell(A)) & =(f\circ(-\ell))(A).
     \end{align*}
-    No positivity or invertibility of $A$, and no continuity of $f$ on the
-    whole real line, is required. In particular, for any real $a$, the strict
+    In particular, for any real $a$, the strict
     upper spectral cutoff of $-\ell(A)$ equals the functional calculus on
     $A$ of the function $u\mapsto\mathbf1_{\{a<-\ell(u)\}}$.
 \end{theorem}
@@ -114,7 +106,6 @@ identified also for singular densities.
     Every function on the finite spectrum of $A$ is continuous in its
     relative topology, and the same holds on its image under $-\ell$.
     The composition rule for spectral functional calculus therefore applies.
-    At a zero eigenvalue, both sides have the value $f(0)$.
 \end{proof}
 
 \section{Exponential upper tails of finite-copy surprisal}
@@ -176,13 +167,20 @@ weight does not affect any probability or trace below.
 \begin{proof}\leanok
     The eigenvalues of $\rho$ form a finite probability distribution whose
     entropy is $S$. The product spectral distribution identifies the trace
-    with the preceding finite-product tail. Zero eigenvalues have zero trace
-    weight, so the value of the logarithm on the kernel causes no additional
-    term.
+    with the finite-product tail of Theorem~\ref{thm:iid_surprisal_exponential_finite_law};
+    zero eigenvalues have zero trace weight.
 \end{proof}
 
 \section{A common upper cutoff for the Schur labels}
 \label{sec:schur-common-cutoffs}
+
+\begin{tntensors}
+    \tndeclare{C_1,C_2}{gate, blue}
+    \tndeclare{Q}{gate, orange}
+    \tndeclare{\psi,\varphi,\chi,\beta_E^{\otimes k}}{state, green}
+    \tndeclare{\bar\varphi,\bar\beta_E^{\otimes k}}{state, green, down}
+    \tndefine{\sites}[2]{ : point \for x=#1..#2, y=1 }
+\end{tntensors}
 
 Let $F$ be a finite set of sites with finite coordinate sets $I_f$,
 and let $k\ge0$. For a region $B\subseteq F$, write
@@ -225,7 +223,11 @@ $Q=P_R^\lambda$. Then every vector $\psi$ satisfies
     \leanok
     \uses{lem:gap_commuting_projection_union_bound}
 Nestedness makes the $C_j$ commute, and disjointness makes each $C_j$
-commute with $Q$. By Lemma~\ref{lem:gap_commuting_projection_union_bound},
+commute with $Q$. For $B_1\subseteq B_2$, with the remaining sites on the right,
+\begin{tnmath}
+    \[ CQ\psi = \tn[up={B_1,B_2\setminus B_1,R,}]{ C_1 & | & | & | \\ C_2 : wide=2 & & | & | \\ | & | & Q & | \\ \psi : wide=4 & & & } = \tn{ | & | & Q & | \\ C_1 & | & | & | \\ C_2 : wide=2 & & | & | \\ \psi : wide=4 & & & }\,. \]
+\end{tnmath}
+By Lemma~\ref{lem:gap_commuting_projection_union_bound},
 $C$ is a projection and $I-C\le\sum_j(I-C_j)$. Evaluating both sides at
 $Q\psi$ gives
 \[
@@ -250,7 +252,6 @@ $j$, and
 \begin{align}
  |\langle\varphi,Q\psi\rangle|^2&=\|CQ\psi\|^2\ge q.
 \end{align}
-No normalization of $\psi$ is required.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -267,8 +268,8 @@ $\langle v,Q\psi\rangle=\langle v,v\rangle$; normalization gives the overlap.
 \lean{TensorPower.exists_commonLabelCutoff_bell_vector}
 \leanok
 \uses{thm:schur-common-cutoff-vector}
-Let $\psi_0\in\mathbb C^A\otimes\mathbb C^B$, where $A$ and $B$ are
-finite sets. Select spectral indices $E$ of its actual $A$-marginal,
+Let $\psi_0\in\mathbb C^A\otimes\mathbb C^B$, not necessarily normalized, where $A$ and $B$ are
+finite sets. Select spectral indices $E$ of its $A$-marginal,
 and suppose their spectral mass $z_E$ is positive. Let
 $J_E:\mathbb C^E\to\mathbb C^A$ be the corresponding eigenvector
 isometry, and set
@@ -289,14 +290,16 @@ with the exterior copy space, such that
 \end{align}
 After the canonical identification of copies of a product with the product
 of copy spaces, $\Phi$ is invariant under simultaneous copy permutations.
-The original vector $\psi_0$ need not be normalized.
 \end{theorem}
 \begin{proof}
 \leanok
 Take $\Phi=\beta_E^{\otimes k}\otimes\varphi$, where $\varphi$ is given
 by Theorem~\ref{thm:schur-common-cutoff-vector}. Positive spectral mass
-implies $E\ne\varnothing$, hence $\|\beta_E\|=1$. Tensor products give
-the range conditions, the symmetry, and the exact overlap identity.
+implies $E\ne\varnothing$, hence $\|\beta_E\|=1$. The range conditions and
+the symmetry hold for each tensor factor, and
+\begin{tnmath}
+    \[ \langle\Phi,\beta_E^{\otimes k}\otimes Q\psi\rangle = \tn{ \bar\beta_E^{\otimes k} & \bar\varphi \\ | & Q \\ \beta_E^{\otimes k} & \psi } = \tn{ \bar\varphi \\ Q \\ \psi } = \langle\varphi,Q\psi\rangle\,. \]
+\end{tnmath}
 \end{proof}
 
 \section{Physical regions and the prescribed compressed-state thresholds}
@@ -306,8 +309,8 @@ Let $V$ be a finite set of physical sites. Fix $X\subseteq V$ and the augmented 
 set $\widehat V=\{r\}\sqcup X^c$ of
 Definition~\ref{def:compressed_site_family}. These identifications express
 the nested exterior regions and their thresholds from
-\cite[Section~7]{OpenAI2026AreaLaw} in the same site coordinates as the
-actual compressed vector.
+\cite[Section~7]{OpenAI2026AreaLaw} in the site coordinates of the
+compressed vector.
 
 \begin{definition}[Extracting the physical sites]
 \label{def:extract_compressed_physical_region}
@@ -354,8 +357,7 @@ repeated regions.
 \begin{proof}
 \leanok
 Intersecting with $X^c$ preserves inclusion, and the lift contains only
-physical sites. Apply preservation of inclusion to each comparison in the
-original list.
+physical sites.
 \end{proof}
 
 \begin{definition}[The threshold determined by the original state]
@@ -364,14 +366,12 @@ original list.
 \leanok
 \uses{def:extract_compressed_physical_region}
 Let the local physical coordinate sets be finite. Given an original vector
-$\Omega$, a spectral selection $E$ on $X$ with actual mass $z$, and a
+$\Omega$, a spectral selection $E$ on $X$ with mass $z$, and a
 copy number $k\ge0$, define for $D\subseteq\widehat V$
 \begin{align}
  a_k(D)&=k\left(\frac{S(\rho^\Omega_{\operatorname{phys}_X(D)})}{z}+1\right).
 \end{align}
-Here the formula is extended to $z=0$ by setting $a_k(D)=k$. Positive
-selected mass is required when this threshold is used in the exponential
-cutoff estimate.
+For $z=0$ set $a_k(D)=k$.
 \end{definition}
 
 \begin{theorem}[The threshold on a lifted physical region]
@@ -383,8 +383,7 @@ For every $B$ disjoint from $X$,
 \begin{align}
  a_k(\widehat B)&=k\left(\frac{S(\rho_B^\Omega)}{z}+1\right),
 \end{align}
-with the same convention at $z=0$. No normalization of $\Omega$ is needed
-for this identity.
+with the same convention at $z=0$.
 \end{theorem}
 \begin{proof}
 \leanok
@@ -408,19 +407,23 @@ Substitute $\operatorname{phys}_X(\widehat B)=B$ in the definition.
     \end{align}
     A physical region $B\subseteq V$ becomes
     $\widehat B=B\cap X^c$, included in $\widehat V$ and excluding the
-    auxiliary site. These are the exterior coordinates in
+    auxiliary site:
+    \begin{tnmath}
+        \[ V : \tn[lattice, gap=1.2]{ X : region, gray, above \on (1,1)..(4,1) \\ B : region, blue, above \on (4,1)..(7,1) \\ \sites{1}{9} } \qquad\qquad
+            \widehat V : \tn[lattice, gap=1.2]{ \widehat B : region, blue, above \on (5,1)..(7,1) \\ : point, red \at (4,1) \\ r : note, above \on (4,1) \\ \sites{5}{9} \\ X^c : brace, below \on (5,1)..(9,1) }\,. \]
+    \end{tnmath}
+    These are the exterior coordinates in
     \cite[\texttt{07-comparators.tex}, lines 240--247 and
-    283--308]{OpenAI2026AreaLaw}. They require no choice of a vector or
-    spectral subspace, and no coordinate set is required to be nonempty.
+    283--308]{OpenAI2026AreaLaw}.
 \end{definition}
 
-\section{Copy coordinates of the actual auxiliary factor}
+\section{Copy coordinates of the auxiliary factor}
 \label{sec:compressed_typical_auxiliary_coordinates}
 
 Use the augmented site family $\widehat V=\{r\}\sqcup X^c$ and local
 coordinates of Definition~\ref{def:compressed_site_family}. The
-auxiliary region is precisely $\{r\}$. The following identities use the
-physical-complement copies first and the auxiliary copies second, as in
+auxiliary region is $\{r\}$. The physical-complement copies come first and
+the auxiliary copies second, as in
 the Schmidt-selected vector of \cite[Section~7]{OpenAI2026AreaLaw}.
 
 \begin{definition}[Collecting the exterior copies]
@@ -434,8 +437,10 @@ For $k\ge0$, define the bijection
   &\longrightarrow\Omega_{X^c}^k\times A^k,\\
  e_k((x_j)_j)&=((x_j|_{X^c})_j,(x_j(r))_j).
 \end{align}
-Its inverse places each physical configuration and auxiliary index in the
-same copy.
+For two copies,
+\begin{tnmath}
+    \[ e_2 : \tn[up={X^c,X^c,r,r}, down={r,X^c,r,X^c}]{ : perm={2,4,1,3} & & & }\,. \]
+\end{tnmath}
 \end{definition}
 
 \begin{theorem}[The auxiliary subsystem action]
@@ -448,14 +453,13 @@ site. If $e_k(x)=(b,a)$, then
 \begin{align}
  e_k(\sigma_{\{r\}}x)&=(b,(a_{\sigma^{-1}(j)})_j).
 \end{align}
-Thus the physical-complement coordinates are fixed, and the auxiliary
-coordinates carry the ordinary copy action.
 \end{theorem}
 \begin{proof}
 \leanok
-Every physical site lies outside $\{r\}$, while the auxiliary site lies
-inside it. Substitution in the definition of the subsystem action gives
-the asserted action formula.
+Only the wires of $r$ are permuted. For two copies and their exchange,
+\begin{tnmath}
+    \[ \tn[up={X^c,X^c,r,r}, down={r,X^c,r,X^c}]{ : perm={2,4,1,3} & & & \\ : perm={3,2,1,4} & & & } = \tn[up={X^c,X^c,r,r}, down={r,X^c,r,X^c}]{ | & | & \times & \\ : perm={2,4,1,3} & & & }\,. \]
+\end{tnmath}
 \end{proof}
 
 \begin{theorem}[The same tensor-power vector in product coordinates]
@@ -473,9 +477,8 @@ $(b,a)\in\Omega_{X^c}^k\times A^k$,
 \end{theorem}
 \begin{proof}
 \leanok
-In each copy, the inverse coordinate identification has auxiliary value
-$a_j$ and physical-complement configuration $b_j$. The factors on the two
-sides are therefore equal term by term.
+In copy $j$, $e_k^{-1}(b,a)$ has auxiliary value
+$a_j$ and physical-complement configuration $b_j$.
 \end{proof}
 
 \begin{theorem}[Simultaneous-copy symmetry]
@@ -488,34 +491,29 @@ every function $\chi:A\times\Omega_{X^c}\to\mathbb C$, the vector
 \begin{align}
  \Psi_k((x_j)_j)&=\prod_{j=0}^{k-1}\chi_{\mathrm{site}}(x_j)
 \end{align}
-is fixed by every simultaneous permutation of its $k$ copies. No
-normalization assumption is needed.
+is fixed by every simultaneous permutation of its $k$ copies.
 \end{theorem}
 \begin{proof}
 \leanok
-The permutation changes only the order of the factors in the finite
-product.
+The permutation reorders equal factors. For two copies
+\begin{tnmath}
+    \[ \tn[up={r,X^c,r,X^c}]{ : perm={3,4,1,2} & & & \\ \chi : wide=2 & & \chi : wide=2 & } = \tn[up={r,X^c,r,X^c}]{ \chi : wide=2 & & \chi : wide=2 & }\,. \]
+\end{tnmath}
 \end{proof}
 
-For the actual compressed spectral vector, the product in
-Theorem~\ref{thm:compressed_exterior_product_coordinates} uses exactly
-the selected coordinate $a_j\in\{0,\ldots,|E|-1\}$ and the original
-physical-complement configuration $b_j$. It therefore identifies the
-given vector without making another choice of a spectral set or a
-Schur-label sequence.
 
-\section{Common cutoffs for the actual compressed state}
+\section{Common cutoffs for the compressed state}
 \label{sec:compressed_typical_common_cutoffs}
 
 Let $V$ be a finite set of sites with finite coordinate sets, let
 $\Omega$ be a unit physical vector, and fix $X\subseteq V$.
-Select spectral indices $E$ of its actual marginal $\rho_X^\Omega$,
+Select spectral indices $E$ of its marginal $\rho_X^\Omega$,
 with $d=|E|$ and mass $z=\sum_{i\in E}p_i>0$. In the fixed enumeration
 of $E$, let $J_E:\mathbb C^d\to\mathcal H_X$ be the eigenvector isometry.
 Place the vector $\chi=z^{-1/2}(J_E^*\otimes I)\Omega$ at the augmented
 sites $\widehat V=\{r\}\sqcup X^c$ to obtain $\chi_{\mathrm{site}}$,
 and put $\Psi_k=\chi_{\mathrm{site}}^{\otimes k}$.
-These are the actual selected coordinates of
+These are the selected coordinates of
 \cite[Section~7, lines~240--247 and 332--354]{OpenAI2026AreaLaw}.
 
 Fix a finite list $\mathcal B=(B_1,\ldots,B_m)$ of regions disjoint from
@@ -531,8 +529,6 @@ of $\mathfrak S_k$, define
  &r_k&=\|C_kQ_k\Psi_k\|^2.
  \label{eq:compressed_common_masses}
 \end{align}
-The cutoff thresholds use the original regional entropies and the same
-selected mass $z$. Each product follows the order of the prescribed list.
 
 \begin{theorem}[Retention of the same auxiliary-label mass]
 \label{thm:compressed_typical_common_retained_mass}
@@ -547,8 +543,7 @@ Then, for all sufficiently large $k$,
  r_k&\ge q_k/2,
  &r_k&\ge\frac{1}{4(k+1)^{d^2}}.
 \end{align}
-The label sequence is the prescribed sequence in
-(\ref{eq:compressed_common_masses}).
+Here $q_k$, $\ell_k$ and $r_k$ are those of (\ref{eq:compressed_common_masses}).
 \end{theorem}
 \begin{proof}\leanok
 For each fixed list position, Theorem~\ref{thm:compressed_typical_regional_exponential_tail}
@@ -566,7 +561,7 @@ union bound gives $q_k-\ell_k\le r_k$, proving the remaining inequalities.
 \leanok
 \uses{thm:compressed_typical_common_retained_mass,thm:compressed_site_product_symmetry,thm:schur-common-cutoff-bell}
 Assume the same eventual lower bound
-$q_k\ge 1/(2(k+1)^{d^2})$. Let $\beta_E$ be the actual selected Bell vector
+$q_k\ge 1/(2(k+1)^{d^2})$. Let $\beta_E$ be the selected Bell vector
 on $\mathcal H_X\otimes\mathbb C^E$, with projection
 $\Pi_E=|\beta_E\rangle\langle\beta_E|$, and put
 $\mathrm{post}_k=\beta_E^{\otimes k}\otimes\Psi_k$.
@@ -592,9 +587,8 @@ Theorem~\ref{thm:compressed_typical_common_retained_mass} makes
 $q_k-\ell_k$ eventually positive and gives the bounds on $r_k$.
 The vector $\Psi_k$ is symmetric by
 Theorem~\ref{thm:compressed_site_product_symmetry}. Apply
-Theorem~\ref{thm:schur-common-cutoff-bell} to this actual exterior vector,
-with the original selected Bell vector and the same label $\lambda_k$.
-Its exact overlap identity gives $r_k$ from
+Theorem~\ref{thm:schur-common-cutoff-bell} to it
+with the label $\lambda_k$; the overlap there is $r_k$ of
 (\ref{eq:compressed_common_masses}).
 \end{proof}
 
@@ -607,7 +601,7 @@ the site description with the projection used to choose the label in
 
 
 
-\begin{theorem}[The actual auxiliary isotypic projection]
+\begin{theorem}[The auxiliary isotypic projection]
 \label{thm:compressed_site_label_projection_coordinates}
 \lean{TensorPower.labelProj_compressedSite_submatrix}
 \leanok
@@ -621,15 +615,14 @@ $k\ge0$ and every irreducible label $\lambda$ of $\mathfrak S_k$,
  T_k\Pi_{\{r\},\lambda}T_k^*
  &=I_{\Omega_{X^c}^k}\otimes\Pi^{A,k}_\lambda,
 \end{align}
-where the left projection is for the actual auxiliary subsystem action
+where the left projection is for the auxiliary subsystem action
 and the right projection is for the ordinary copy action on $A^k$.
-The label $\lambda$ is unchanged.
 \end{theorem}
 \begin{proof}
 \leanok
-The auxiliary copy-action identity supplies the product equivariance.
-Apply Theorem~\ref{thm:group_algebra_product_coordinates} to the central idempotent of the given
-irreducible label.
+Apply Theorem~\ref{thm:group_algebra_product_coordinates} to the central idempotent of
+$\lambda$; its equivariance hypothesis is
+Theorem~\ref{thm:compressed_auxiliary_copy_action}.
 \end{proof}
 
 \begin{theorem}[Equality of the auxiliary projected masses]
@@ -648,24 +641,28 @@ For every irreducible label $\lambda$ of $\mathfrak S_k$,
  &=\|(I_{\Omega_{X^c}^k}\otimes\Pi^{A,k}_\lambda)w_k\|^2.
 \end{align}
 In particular, take $A=\{0,\ldots,|E|-1\}$ and take $\chi$ to be
-the actual compressed spectral vector of an original physical vector
+the compressed spectral vector of an original physical vector
 $\Omega$, with the selected indices in their fixed order. The right
-side is then exactly the auxiliary-label mass of that same compressed
-vector in physical-complement-first coordinates. The identity applies
-to every member of an already chosen label sequence. It includes zero
-copies and zero selected mass and requires no normalization or symmetry
-assumption.
+side is then the auxiliary-label mass of that
+vector in physical-complement-first coordinates; zero selected mass is allowed.
 \end{theorem}
 \begin{proof}
 \leanok
 The product-coordinate identity gives $T_k\Psi_k=w_k$. Combine this
-with Theorem~\ref{thm:compressed_site_label_projection_coordinates} and use preservation of norm by
-$T_k$. Substitution of the actual compressed spectral vector gives the
-last assertion without making another selection of a vector or a label.
+with Theorem~\ref{thm:compressed_site_label_projection_coordinates} and the unitarity of $T_k$.
 \end{proof}
 
 \section{Regional marginals after spectral compression}
 \label{sec:compressed_typical_regional_marginal}
+
+\begin{tntensors}
+    \tndeclare{\Omega,\chi,\psi,\psi^{\otimes k},\xi}{state, green}
+    \tndeclare{\bar\Omega,\bar\chi,\bar\psi,\bar\psi^{\otimes k},\bar\xi}{state, green, down}
+    \tndeclare{J_E,J_E^*}{gate, yellow}
+    \tndeclare{\rho_B,\rho_B^{\otimes k}}{gate, green}
+    \tndeclare{I-P}{gate, blue}
+    \tndefine{\sites}[2]{ : point \for x=#1..#2, y=1 }
+\end{tntensors}
 
 Let $F$ be a finite set of sites with finite local coordinate sets, and
 let $\Omega$ be any vector in the resulting tensor product. Fix disjoint
@@ -675,14 +672,10 @@ eigenvalue indices of its marginal on $X$. Let
 $J_E:\mathbb C^{|E|}\to\mathcal H_X$ have the corresponding
 orthonormal eigenvectors as columns, ordered by the fixed enumeration of
 $E$, and set
-\begin{align}
- P_E&=J_EJ_E^*,
- &z&=\operatorname{Tr}(P_E\rho_X),\\
- \psi&=z^{-1/2}(P_E\otimes I)\Omega,
- &\chi&=z^{-1/2}(J_E^*\otimes I)\Omega.
-\end{align}
-The vector $\psi$ is regarded in the original physical coordinates,
-whereas $\chi\in\mathbb C^{|E|}\otimes\mathcal H_{X^c}$.
+$P_E=J_EJ_E^*$, $z=\operatorname{Tr}(P_E\rho_X)$ and
+\begin{tnmath}
+    \[ \psi = \frac1{\sqrt z}\;\tn[up={X,X^c}]{ J_E & | \\ J_E^* & | \\ \Omega : wide=2 & }\,,\qquad\qquad \chi = \frac1{\sqrt z}\;\tn[up={E,X^c}]{ J_E^* & | \\ \Omega : wide=2 & }\,,\qquad\qquad \psi = \tn[up={X,X^c}]{ J_E & | \\ \chi : wide=2 & }\,. \]
+\end{tnmath}
 When $z=0$, set $\psi=\chi=0$. This is the
 selected spectral compression used in
 \cite[Section~7]{OpenAI2026AreaLaw}.
@@ -701,26 +694,24 @@ $\tau((r,c),b)=\chi(r,b,c)$. Then
        |\tau\rangle\langle\tau|
  &=\operatorname{Tr}_{\mathcal H_{B^c}}|\psi\rangle\langle\psi|.
 \end{align}
-There is no normalization assumption on $\Omega$ and no positive-mass
-assumption on $E$.
+The mass $z$ may vanish.
 \end{theorem}
 \begin{proof}
 \leanok
-Embedding the selected coordinate space by $J_E$ takes $\chi$ to
-$\psi$. Since $J_E$ is an isometry, this embedding preserves the entire
-marginal on $X^c$. Trace that marginal further over $(X\cup B)^c$.
-In coordinates, this amounts to replacing the sum over the selected
-index $r$ by the sum over the original $X$ coordinates and then
-interchanging the two finite sums. The resulting matrix is precisely the
-regional marginal of the same selected vector $\psi$.
+Since $\psi=J_E\chi$ and $J_E^*J_E=I$, moving $J_E$ around the loop of $X$ gives, with
+$X$, $B$ and $(X\cup B)^c$ from left to right,
+\begin{tnmath}
+    \[ \operatorname{Tr}_{B^c}|\psi\rangle\langle\psi| = \tn[trace=y_{1,3}]{ J_E & | & | \\ \chi : wide=3 & & \\ \bar\chi : wide=3 & & \\ J_E^* & | & | } = \tn[trace=y_{1,3}]{ \chi : wide=3 & & \\ \bar\chi : wide=3 & & \\ J_E^* & | & | \\ J_E & | & | } = \tn[trace=y_{1,3}]{ \chi : wide=3 & & \\ \bar\chi : wide=3 & & }\,. \]
+\end{tnmath}
+The last picture is the marginal of $\tau$.
 \end{proof}
 
-\section{The actual compressed state's regional cutoff losses}
+\section{The compressed state's regional cutoff losses}
 \label{sec:compressed_typical_regional_tail}
 
 Let $V$ be a finite set of sites with finite local coordinate sets, let
 $\Omega$ be a physical vector, and fix a region $X\subseteq V$.
-Select eigenvalue indices $E$ of the actual marginal $\rho_X^\Omega$,
+Select eigenvalue indices $E$ of the marginal $\rho_X^\Omega$,
 with selected mass $z=\operatorname{Tr}(P_E\rho_X^\Omega)>0$.
 Let $J_E$ have those orthonormal eigenvectors as columns in their fixed
 order. In the $X,X^c$ coordinates, write
@@ -728,17 +719,17 @@ order. In the $X,X^c$ coordinates, write
  \chi&=z^{-1/2}(J_E^*\otimes I)\Omega.
 \end{align}
 Place its selected coordinate at the auxiliary site $r$ and its remaining
-coordinates at their original sites in $X^c$, obtaining the actual vector
+coordinates at their original sites in $X^c$, obtaining the vector
 $\chi_{\mathrm{site}}$ on $\widehat V=\{r\}\sqcup X^c$.
 These are the selected state and mass of
 \cite[Section~7]{OpenAI2026AreaLaw}.
 
-\begin{theorem}[Normalization in the actual site coordinates]
+\begin{theorem}[Normalization in the site coordinates]
 \label{thm:compressed_typical_site_norm}
 \lean{ManyBody.norm_compressedTypicalSiteState}
 \leanok
 \uses{def:compressed_site_family,thm:compressed_typical_vector}
-The actual compressed vector satisfies
+The compressed vector satisfies
 \begin{align}
  \|\chi_{\mathrm{site}}\|&=1.
 \end{align}
@@ -746,10 +737,7 @@ Only $z>0$ is required; the original vector $\Omega$ need not be unit.
 \end{theorem}
 \begin{proof}
 \leanok
-The coordinate identification first separates the auxiliary site and then
-identifies its ordered indices with $E$. It is an isometry from the
-selected coordinate space to the site description. The selected compressed
-vector has squared norm $z^{-1}z=1$.
+The coordinate identification is an isometry, and $\|\chi\|^2=z^{-1}z=1$.
 \end{proof}
 
 \begin{theorem}[The compressed regional entropy bound]
@@ -767,21 +755,19 @@ $\widehat B$. Then
 \end{theorem}
 \begin{proof}
 \leanok
-The actual compressed regional marginal, after the canonical coordinate
-identification, equals the marginal of the actual selected physical
-vector. Entropy is unchanged by this identification. The selected-state
-entropy inequality bounds the latter entropy by $S(\rho_B^\Omega)/z$.
-The mass $z$ is the same original spectral-selection mass throughout.
+By Theorem~\ref{thm:compressed_site_actual_regional_marginal} the left side is the
+entropy of the marginal of the selected physical vector on $B$. The selected-state
+entropy inequality bounds it by $S(\rho_B^\Omega)/z$.
 \end{proof}
 
-\begin{theorem}[Exponential loss of an actual regional Schur cutoff]
+\begin{theorem}[Exponential loss of a regional Schur cutoff]
 \label{thm:compressed_typical_regional_exponential_tail}
 \lean{ManyBody.exists_norm_sq_one_sub_labelCutoff_compressedTypicalSite_prod_le_exp}
 \leanok
 \uses{thm:compressed_typical_site_norm,thm:compressed_typical_site_entropy,thm:iid_schur_label_exponential,thm:subsystem_label_cutoff_regional_trace}
 Assume $\|\Omega\|=1$ and $X\cap B=\varnothing$. Let
 $P_{\widehat B}^{(k)}(a)$ be the closed central-label cutoff
-$\log\dim\lambda\le a$ for the actual subsystem copy action on
+$\log\dim\lambda\le a$ for the subsystem copy action on
 $\widehat B$. There is a constant $c>0$ such that for every integer
 $k\ge1$,
 \begin{align}
@@ -795,7 +781,7 @@ The region may be empty and its marginal may be singular.
 \end{theorem}
 \begin{proof}
 \leanok
-The actual regional marginal of $\chi_{\mathrm{site}}$ is positive
+The regional marginal of $\chi_{\mathrm{site}}$ is positive
 and has trace one by Theorem~\ref{thm:compressed_typical_site_norm}.
 Its entropy is bounded by Theorem~\ref{thm:compressed_typical_site_entropy}.
 Apply Theorem~\ref{thm:iid_schur_label_exponential} with
@@ -840,9 +826,10 @@ gives a bijection
  e_B:\prod_{f\in\widehat B}\widehat I_f
    &\longrightarrow\Omega_B.
 \end{align}
-The inverses assign these values to the same auxiliary and physical sites.
-No local coordinate set is required to be nonempty or finite for these
-bijections.
+Then
+\begin{tnmath}
+    \[ \widehat V : \tn[lattice, gap=1.2]{ \widehat B : region, blue, above \on (2,1)..(5,1) \\ (X\cup B)^c : region, gray, above \on (6,1)..(9,1) \\ : point, red \at (1,1) \\ \sites{2}{9} \\ r : note, above \on (1,1) }\,. \]
+\end{tnmath}
 \end{definition}
 
 \begin{theorem}[Compatibility of the regional split]
@@ -867,16 +854,16 @@ $B$, both have the value prescribed by $b$; at every other site of $X^c$,
 both have the value prescribed by $d$.
 \end{proof}
 
-\begin{theorem}[The actual selected marginal in exterior-site coordinates]
+\begin{theorem}[The selected marginal in exterior-site coordinates]
 \label{thm:compressed_site_actual_regional_marginal}
 \lean{ManyBody.regionState_compressedTypicalSiteState}
 \leanok
 \uses{thm:compressed_site_region_split,thm:compressed_typical_regional_marginal}
 Assume now that the local coordinate sets are finite. Let $\Omega$ be
 any original physical vector, and let $E$ select eigenvalue indices of its
-marginal on $X$. Let $\psi$ be its actual selected vector and let
+marginal on $X$. Let $\psi$ be its selected vector and let
 $\chi\in\mathbb C^{|E|}\otimes\mathbb C^{\Omega_{X^c}}$ be its
-actual compressed vector, with the selected indices in their fixed order.
+compressed vector, with the selected indices in their fixed order.
 Take $A=\{0,\ldots,|E|-1\}$ and define
 $\chi_{\mathrm{site}}(x)=\chi(e(x))$.
 
@@ -887,15 +874,13 @@ identification induced by $e_B$, then
    |\chi_{\mathrm{site}}\rangle\langle\chi_{\mathrm{site}}|U_B^*
  &=\operatorname{Tr}_{B^c}|\psi\rangle\langle\psi|.
 \end{align}
-The identity does not require normalization of $\Omega$ or positive
-selected mass.
+The selected mass may vanish.
 \end{theorem}
 \begin{proof}
 \leanok
-The split identity identifies the discarded coordinates with the selected
-index and the physical complement of $X\cup B$. Reindex the finite
-partial-trace sum by $e_C$, and apply preservation of the regional marginal
-under the actual spectral compression.
+By Theorem~\ref{thm:compressed_site_region_split}, $e_C$ turns the partial trace over
+$\widehat B^c$ into the one over the selected index and $(X\cup B)^c$. Apply
+Theorem~\ref{thm:compressed_typical_regional_marginal}.
 \end{proof}
 
 \section{Permutation representations in product coordinates}
@@ -922,19 +907,18 @@ $b,b'\in B$,
  \bigl(\pi_\alpha(h)\bigr)_{e^{-1}(a,b),e^{-1}(a',b')}
    &=\delta_{a,a'}\bigl(\pi_\beta(h)\bigr)_{b,b'}.
 \end{align}
-Equivalently, the matrix in product coordinates is
-$I_A\otimes\pi_\beta(h)$. Neither $G$ nor $A$ is required to be finite.
+That is, the matrix in product coordinates is
+$I_A\otimes\pi_\beta(h)$. The group $G$ and the set $A$ may be infinite.
 \end{theorem}
 \begin{proof}
     \leanok
 For a single group element, the permutation-matrix entry at $(x,y)$ is
-one precisely when $\alpha(g)y=x$. Equivariance expresses this as
-equality of the first coordinates and the corresponding permutation
-condition on the second coordinates. This gives the identity for group
-elements. Extend it by linearity over the finite support of $h$.
+one precisely when $\alpha(g)y=x$, that is, by equivariance, when the first
+coordinates agree and $\beta(g)$ maps the second coordinate of $y$ to that of
+$x$. Extend by linearity over the finite support of $h$.
 \end{proof}
 
-\section{Exponential upper tails of the actual copy labels}
+\section{Exponential upper tails of the copy labels}
 \label{sec:iid_schur_label_exponential}
 
 For a finite density matrix $\rho$, let $\Pi^{(k)}_\lambda$ be the
@@ -960,23 +944,22 @@ $c>0$ such that, for every integer $k\ge1$,
    \rho^{\otimes k}\bigl(I-P_k(k(s+1))\bigr)\right)
  &\le e^{-ck}.
 \end{align}
-Singular density matrices are included. The permutation invariance is that of the actual tensor power.
+Singular density matrices are included.
 \end{theorem}
 \begin{proof}
 \leanok
-The actual tensor power $\rho_k=\rho^{\otimes k}$ is positive, has
-trace one, and commutes with all copy permutations. The supported Schur
-comparison therefore bounds its removed label mass at threshold $a$ by
+The tensor power $\rho_k=\rho^{\otimes k}$ is positive, has
+trace one, and commutes with all copy permutations.
+Theorem~\ref{thm:schur_label_tail_surprisal} therefore bounds its removed label mass at threshold $a$ by
 \begin{align}
  \operatorname{Re}\operatorname{Tr}\!\left(
    \rho_k\mathbf1_{(a,\infty)}(-\log\rho_k)\right),
 \end{align}
-where the logarithm is zero on the kernel. The functional-calculus
-composition identity gives precisely this cutoff expression. Since
-$k(S(\rho)+1)\le k(s+1)$, the strict upper tail at the latter threshold
-is contained in that at the former. The eigenvalue weights are
-nonnegative, so this inclusion also orders their trace masses. Apply the
-exponential surprisal bound at $k(S(\rho)+1)$.
+where the logarithm is zero on the kernel
+(Theorem~\ref{thm:surprisal_functional_calculus}). Since
+$k(S(\rho)+1)\le k(s+1)$, the tail at the latter threshold
+is contained in that at the former, and the eigenvalue weights are
+nonnegative. Apply Theorem~\ref{thm:iid_surprisal_exponential_density}.
 \end{proof}
 
 \section{Spectral cutoffs of the label observable}
@@ -1061,7 +1044,10 @@ For every $k\ge0$, define the bijection
  e_B:\Omega^k&\longrightarrow\Omega_{B^c}^k\times\Omega_B^k,
  & e_B((x_j)_j)&=((x_j|_{B^c})_j,(x_j|_B)_j).
 \end{align}
-Its inverse joins the two restricted configurations in each copy.
+For two copies,
+\begin{tnmath}
+    \[ e_B : \tn[up={B^c,B^c,B,B}, down={B^c,B,B^c,B}]{ | & \times & & | }\,. \]
+\end{tnmath}
 \end{definition}
 
 \begin{theorem}[The subsystem action in split coordinates]
@@ -1077,9 +1063,10 @@ the coordinates at sites in $B^c$. If $e_B(x)=(c,r)$, then
 \end{theorem}
 \begin{proof}
     \leanok
-Restriction to $B^c$ sees only fixed coordinates. Restriction to $B$ sees
-exactly the copy permutation, with the inverse permutation in the
-coordinate formula for the left action.
+For two copies and their exchange,
+\begin{tnmath}
+    \[ \tn[up={B^c,B^c,B,B}, down={B^c,B,B^c,B}]{ | & \times & & | \\ : perm={1,4,3,2} & & & } = \tn[up={B^c,B^c,B,B}, down={B^c,B,B^c,B}]{ | & | & \times & \\ | & \times & & | }\,. \]
+\end{tnmath}
 \end{proof}
 
 Assume henceforth that every $I_f$ is finite. Let $T_B$ be the unitary
@@ -1110,10 +1097,9 @@ $a\in\mathbb R$,
 \end{theorem}
 \begin{proof}
     \leanok
-Apply the group-algebra product-coordinate identity to the actual
-subsystem action and the central idempotent of $\lambda$. Theorem~\ref{thm:subsystem_split_permutation} supplies its equivariance hypothesis. Summing the
-resulting projection identities with $\log\dim\lambda\le a$ gives the
-cutoff identity.
+Apply Theorem~\ref{thm:group_algebra_product_coordinates} to the central idempotent of
+$\lambda$; its equivariance hypothesis is Theorem~\ref{thm:subsystem_split_permutation}.
+Sum over $\log\dim\lambda\le a$ for the cutoff.
 \end{proof}
 
 \begin{theorem}[Cutoff failure as a regional trace]
@@ -1123,23 +1109,21 @@ cutoff identity.
 \uses{thm:subsystem_label_projection_coordinates}
 For any vector $\psi\in\mathbb C^\Omega$, let
 $\rho_B=\operatorname{Tr}_{B^c}|\psi\rangle\langle\psi|$ be its
-actual regional marginal. For every $k\ge0$ and $a\in\mathbb R$,
+regional marginal. For every $k\ge0$ and $a\in\mathbb R$,
 \begin{align}
  \bigl\|(I-P_B(a))\psi^{\otimes k}\bigr\|^2
  &=\operatorname{Re}\operatorname{Tr}\!\left(
     \rho_B^{\otimes k}(I-P^{\mathrm{reg}}_B(a))\right).
 \end{align}
-No normalization of $\psi$ is required. The identity includes empty
-regions, zero copies, and singular marginals.
 \end{theorem}
 \begin{proof}
     \leanok
-In the split coordinates, the cutoff complement is the identity on the
-complementary copies tensored with the regional cutoff complement. Both
-are orthogonal projections. Hence its squared norm on the vector is its
-expectation in the corresponding pure-state matrix. Tracing the
-complementary copies gives $\rho_B^{\otimes k}$, which proves the
-identity.
+The complement of the cutoff is an orthogonal projection, and in the split coordinates
+it is $I\otimes(I-P)$ with $P=P^{\mathrm{reg}}_B(a)$. With the copies of
+$B^c$ on the left,
+\begin{tnmath}
+    \[ \bigl\|(I-P_B(a))\psi^{\otimes k}\bigr\|^2 = \tn{ \bar\psi^{\otimes k} : wide=2 & \\ | & I-P \\ \psi^{\otimes k} : wide=2 & } = \tn[trace=y]{ I-P \\ \rho_B^{\otimes k} }\,,\qquad \rho_B = \tn[trace=y_1]{ \psi : wide=2 & \\ \bar\psi : wide=2 & }\,. \]
+\end{tnmath}
 \end{proof}
 
 \begin{theorem}[Regional exponential expectations]
@@ -1162,9 +1146,7 @@ identity.
          & =\operatorname{Re}\operatorname{Tr}\!\left(
         \rho_B^{\otimes k}e^{uF^{\mathrm{reg}}_{B,k}}\right).
     \end{align}
-    No normalization of $\psi$ is required. The identity includes zero
-    copies, empty regions, and empty local coordinate sets. It is the
-    regional trace identity used in the sharp upper comparison of
+    This is the regional trace identity used in the sharp upper comparison of
     \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}
@@ -1178,10 +1160,11 @@ identity.
     \end{align}
     Put $\xi=T_B\psi^{\otimes k}$. By
     Theorem~\ref{thm:pure_tensor_power_marginal}, tracing the complementary
-    copies of $|\xi\rangle\langle\xi|$ gives $\rho_B^{\otimes k}$.
-    The defining trace identity for the partial trace therefore gives the
-    claimed equality. The coordinate identification preserves the inner
-    product.
+    copies of $|\xi\rangle\langle\xi|$ gives $\rho_B^{\otimes k}$, and
+    with $F=F^{\mathrm{reg}}_{B,k}$
+    \begin{tnmath}
+        \[ \langle\psi^{\otimes k},e^{uF_{B,k}}\psi^{\otimes k}\rangle = \tn{ \bar\xi : wide=2 & \\ | & e^{uF} : gate, orange \\ \xi : wide=2 & } = \tn[trace=y]{ e^{uF} : gate, orange \\ \rho_B^{\otimes k} }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Compressed-state regional exponential expectations]
@@ -1209,8 +1192,7 @@ identity.
          & =\operatorname{Re}\operatorname{Tr}\!\left(
         \sigma_Q^{\otimes k}e^{uF^{\mathrm{reg}}_{Q,k}}\right).
     \end{align}
-    No normalization of $\Omega$ or positivity of the selected mass is
-    required. Empty regions and empty local coordinate sets are included.
+    The selected mass may vanish.
     This is the compressed-state expectation identity used in the sharp
     upper comparison of \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{theorem}
@@ -1218,7 +1200,7 @@ identity.
     \leanok
     \uses{thm:subsystem_label_exponential_regional_trace,thm:compressed_site_actual_regional_marginal}
     Theorem~\ref{thm:subsystem_label_exponential_regional_trace} expresses
-    the left side as the trace against the tensor power of the actual
+    the left side as the trace against the tensor power of the
     compressed regional marginal $\widehat\sigma_Q$. Let $T_k$ be the
     unitary induced, in each copy, by the regional coordinate bijection.
     Theorem~\ref{thm:compressed_site_actual_regional_marginal} and the
@@ -1231,9 +1213,7 @@ identity.
          & =F^{\mathrm{reg}}_{Q,k}.
     \end{align}
     For the second identity, the same central group-algebra element
-    defines both label entropies. Conjugation therefore also identifies
-    their exponentials. Multiplicativity of conjugation and invariance
-    of the trace prove the assertion.
+    defines both label entropies. The trace is invariant under the conjugation.
 \end{proof}
 
 \begin{theorem}[Exponential moments after spectral selection]
@@ -1244,7 +1224,7 @@ identity.
     Retain the physical vector $\Omega$, disjoint regions $X,Q$, selected
     indices $E$, their enumeration, and the compressed product vector
     $\Psi_k$ from Theorem~\ref{thm:compressed_typical_exponential_regional_trace}.
-    Suppose the actual selected mass is
+    Suppose the selected mass is
     $z=\operatorname{Tr}(P_E\rho_X)>0$, where
     $\rho_X=\operatorname{Tr}_{X^c}|\Omega\rangle\langle\Omega|$.
     Write $\rho_Q=\operatorname{Tr}_{Q^c}|\Omega\rangle\langle\Omega|$
@@ -1255,8 +1235,7 @@ identity.
          & \le z^{-k}\operatorname{Re}\operatorname{Tr}\!\left(
         \rho_Q^{\otimes k}e^{uF^{\mathrm{reg}}_{Q,k}}\right).
     \end{align}
-    The vector $\Omega$ need not be normalized. The comparison includes
-    zero copies and empty regions. It is the selected-marginal estimate
+    This is the selected-marginal estimate
     used in the sharp upper comparison of \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}
@@ -1272,9 +1251,6 @@ identity.
     \end{align}
     The label entropy is Hermitian, so its exponential
     $e^{uF^{\mathrm{reg}}_{Q,k}}$ is positive for every real $u$.
-    Taking its trace pairing with this operator inequality preserves
-    the order. Theorem~\ref{thm:compressed_typical_exponential_regional_trace}
-    identifies the resulting left side with the actual compressed
-    expectation. At $k=0$, both tensor powers are the scalar identity,
-    so the same argument applies.
+    Take the trace of the inequality against it and use
+    Theorem~\ref{thm:compressed_typical_exponential_regional_trace}.
 \end{proof}

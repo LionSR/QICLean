@@ -2,8 +2,7 @@
 
 The following construction takes a fresh sample at each active round.
 It is an auxiliary for a repeated-resampling variant of the amplification
-described in \cite{Arad2016RigorousRG}. Its distinction from the displayed
-sample-once procedure is recorded in
+described in \cite{Arad2016RigorousRG}, whose displayed procedure samples once
 \cite{gap:alvv16_bootstrap_constants}.
 
 \begin{definition}[One stopped sampling and trimming round]
@@ -29,11 +28,10 @@ sample-once procedure is recorded in
             P,                   & Q<h.
         \end{cases}
     \]
-    The quotient is the natural-number quotient, including the
-    zero-denominator convention. No nonzero-rank assumption is imposed.
+    For $D=0$ the requested size is zero.
 \end{definition}
 
-\begin{definition}[The actual stopped iteration]
+\begin{definition}[The stopped iteration]
     \label{def:canonical_stopped_half_sample_iteration}
     \lean{Entropy.canonicalHalfSampleTrimIterate}\leanok
     \uses{def:canonical_stopped_half_sample_trim}
@@ -42,8 +40,6 @@ sample-once procedure is recorded in
     \[
         P_{r+1}=B(P_r,U_r).
     \]
-    Every round uses the same operator family, cuts, threshold and
-    coordinate isometry.
 \end{definition}
 
 \begin{lemma}[Measurability and dependence on earlier samples]
@@ -52,31 +48,25 @@ sample-once procedure is recorded in
         Entropy.measurable_canonicalHalfSampleTrimIterate,
         Entropy.canonicalHalfSampleTrimIterate_eq_of_seed_prefix}\leanok
     The matrix $B(P,U)$ is Borel in $(P,U)$. At every predetermined
-    round $r$, the actual iterated matrix $P_r$ is Borel in $P_0$
+    round $r$, the matrix $P_r$ is Borel in $P_0$
     and the unitary sequence. If two unitary sequences agree for all
     $i<r$, they give the same $P_r$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:canonical_stopped_half_sample_iteration,
         lem:borel_rank_size_sample_family_trim}
-    The active output is the coordinate matrix of the actual
-    collectively trimmed projection. It is Borel by the preceding
-    rank-dependent sampling result. The condition
-    $h\le\operatorname{rank}P$ is Borel, so joining the two branches
-    preserves measurability. Induct on $r$ to compose these Borel maps.
-    A second induction shows that the next matrix uses only the
-    preceding matrix and $U_r$.
-\end{proof}
-
-These statements do not assume successful sampling. Bounds on dimension
-decrease and the probability of viability are separate assertions.
+    The output for $h\le Q$ is Borel by
+    Lemma~\ref{lem:borel_rank_size_sample_family_trim}, and the condition
+    $h\le\operatorname{rank}P$ is Borel. Induct on $r$; $P_{r+1}$ depends on $P_r$
+    and $U_r$ only.
+    \end{proof}
 
 
 \begin{definition}[A finite prescribed seed sequence]
     \label{def:finite_half_sampling_seed}
     \lean{Entropy.halfSamplingSeedSequence}\leanok
     For $U=(U_i)_{i<R}\in\Omega_d^{\{0,\ldots,R-1\}}$, extend the
-    sequence by $U_j=1$ for $j\ge R$, and use this sequence in the actual
+    sequence by $U_j=1$ for $j\ge R$, and use this sequence in the
     stopped iteration. The probability law is the finite product
     $\mu_d^{\otimes R}$, where $\mu_d$ is the rank-unitary product Haar law.
 \end{definition}
@@ -89,47 +79,41 @@ decrease and the probability of viability are separate assertions.
         Entropy.measurable_canonicalHalfSampleTrimIterate_finite_seed,
         Entropy.canonicalHalfSampleTrimIterate_update_input,
         Entropy.canonicalHalfSampleTrimIterate_update_next}\leanok
-    Every predetermined actual state $P_j(U)$ is Borel in the finite seed.
+    Every state $P_j(U)$ is Borel in the finite seed.
     If $i<R$ and only $U_i$ is replaced by $u$, then $P_i$ is unchanged
-    and $P_{i+1}$ becomes exactly $B(P_i,u)$.
+    and $P_{i+1}$ becomes $B(P_i,u)$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:finite_half_sampling_seed,
         lem:canonical_stopped_half_sample_iteration_borel}
-    Each coordinate of the extension is an evaluation or a constant.
-    Replacing $U_i$ leaves all coordinates $j<i$ unchanged and makes its
-    own coordinate $u$. Apply dependence on the preceding seeds and the
-    defining recursion for the next state.
+    Each coordinate of the extension is an evaluation or a constant. By
+    Lemma~\ref{lem:canonical_stopped_half_sample_iteration_borel}, $P_i$ depends only
+    on $U_j$ with $j<i$, and $P_{i+1}=B(P_i,U_i)$.
 \end{proof}
 
-\begin{definition}[The true original-target event of a stopped run]
+\begin{definition}[The original-target event of a stopped run]
     \label{def:half_sampling_raw_good}
     \lean{Entropy.canonicalHalfSamplingRawGood}\leanok
     Fix the original target $T_0$. Let $\mathcal G$ be the event that
-    every actual native range $I(\operatorname{range}P_j)$, $0\le j\le R$,
-    is $0.04$-viable for $T_0$, and every active round $i<R$ has next
-    native range $3/200$-viable for $T_0$. These conditions involve only
-    the one original target and finitely many actual states.
+    every range $I(\operatorname{range}P_j)$, $0\le j\le R$,
+    is $0.04$-viable for $T_0$, and that $I(\operatorname{range}P_{i+1})$ is
+    $3/200$-viable for $T_0$ for every active round $i<R$, that is one with
+    $h\le\operatorname{rank}P_i$.
 \end{definition}
 
-\begin{lemma}[Measurability of the actual history with a varying input]
+\begin{lemma}[Measurability of the history with a varying input]
     \label{lem:stopped_half_sampling_raw_joint_measurable}
     \lean{Entropy.measurableSet_canonicalHalfSamplingRawGood}\leanok
     Fix the finite coordinates, cuts, scalar parameters, rectangular family
     and original target in Definition~\ref{def:half_sampling_raw_good}.
-    The set of pairs $(P,\omega)$ for which the actual finite stopped run
+    The set of pairs $(P,\omega)$ for which the finite stopped run
     from $P$ satisfies that definition is measurable in the initial matrix
-    and the entire finite sequence. No initial viability, projection,
-    positivity or sampling-success condition is required.
+    and the entire finite sequence.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:half_sampling_raw_good,thm:borel_viability_matrix_range}
-    Extend the finite sequence by identity coordinates. The actual matrix
-    at each prescribed round is jointly measurable in $P$ and $\omega$.
-    Apply the measurable actual-range viability test with errors $0.04$
-    and $3/200$; activity is the measurable rank inequality
-    $h\le\operatorname{rank}P_j$. The event is the intersection of the
-    finitely many first tests and implications from activity to the next
-    tests. A fixed initial matrix gives the corresponding measurable
-    section.
+    Each $P_j$ is jointly measurable in $P$ and $\omega$. The viability tests with
+    errors $0.04$ and $3/200$ are measurable by
+    Theorem~\ref{thm:borel_viability_matrix_range}, and so is
+    $h\le\operatorname{rank}P_j$. The event is a finite Boolean combination of these.
 \end{proof}

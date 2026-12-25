@@ -50,19 +50,17 @@ evolution argument used in \cite{OpenAI2026PolynomialPEPS},
     Picard--Lindel\"of on $[-\delta,\delta]$ therefore gives a local
     solution $W$ with $W(0)=X_0$ and
     $W^{\prime}(r)=A(s+r)W(r)$ for $|r|<\delta$.
-    The ball radius and the bound $L$ grow with $\|X_0\|$, while the
-    lifespan $\delta$ is independent of both $s$ and $X_0$.
+    The lifespan $\delta$ is independent of both $s$ and $X_0$.
 
     On the real vector space $\R\times\mathcal M$, consider the
     continuously differentiable autonomous vector field
     $F(s,X)=(1,A(s)X)$. For every $(s,X_0)$ the curve
     $r\mapsto(s+r,W(r))$ solves this autonomous equation on the same
     interval $(-\delta,\delta)$.
-    The uniform-lifespan continuation theorem consequently gives a global
-    integral curve $\gamma=(a,U)$ through $(0,X_0)$.
-    Indeed, local uniqueness identifies overlapping integral curves, and
+    Local uniqueness identifies overlapping integral curves, and
     the common positive lifespan extends an integral curve past any
-    proposed finite endpoint in either direction.
+    finite endpoint in either direction. This gives a global
+    integral curve $\gamma=(a,U)$ through $(0,X_0)$.
     Its coordinates satisfy
     \begin{align}
         a^{\prime}(t)&=1, & a(0)&=0,
@@ -87,16 +85,10 @@ evolution argument used in \cite{OpenAI2026PolynomialPEPS},
             &=U(t)^\dagger\,i\bigl(H(t)-G(t)\bigr)V(t).
         \label{eq:unitary_evolution_relative}
     \end{align}
-    There is no continuity assumption on $G,H$, no Hermiticity
-    assumption on $H$, and no initial-value condition.
 \end{theorem}
 \begin{proof}\leanok
-    Since $(iG(t))^\dagger=-iG(t)$, the product and adjoint rules give
-    \begin{align}
-        \frac{d}{dt}\bigl(U(t)^\dagger V(t)\bigr)
-            &=-U(t)^\dagger iG(t)V(t)+U(t)^\dagger iH(t)V(t)\notag\\
-            &=U(t)^\dagger i\bigl(H(t)-G(t)\bigr)V(t).\notag
-    \end{align}
+    By the product and adjoint rules the derivative is
+    $-U(t)^\dagger iG(t)V(t)+U(t)^\dagger iH(t)V(t)$, since $(iG(t))^\dagger=-iG(t)$.
 \end{proof}
 
 \begin{theorem}[Unitarity of a solution with Hermitian generator]
@@ -133,15 +125,10 @@ evolution argument used in \cite{OpenAI2026PolynomialPEPS},
             &=U(t)^\dagger\,i\bigl(CG(t)-G(t)C\bigr)U(t).
         \label{eq:unitary_evolution_fixed_derivative}
     \end{align}
-    Neither Hermiticity of $C$ nor an initial-value condition is required.
 \end{theorem}
 \begin{proof}\leanok
-    Since $(iG(t))^\dagger=-iG(t)$, the product and adjoint rules give
-    \begin{align}
-        \frac{d}{dt}\bigl(U(t)^\dagger C U(t)\bigr)
-            &=-U(t)^\dagger iG(t)CU(t)+U(t)^\dagger CiG(t)U(t)\notag\\
-            &=U(t)^\dagger\,i\bigl(CG(t)-G(t)C\bigr)U(t).\notag
-    \end{align}
+    By the product and adjoint rules the derivative is
+    $-U(t)^\dagger iG(t)CU(t)+U(t)^\dagger CiG(t)U(t)$, since $(iG(t))^\dagger=-iG(t)$.
 \end{proof}
 
 \begin{theorem}[Conservation of a common commuting matrix]
@@ -152,7 +139,6 @@ evolution argument used in \cite{OpenAI2026PolynomialPEPS},
     $U(0)=I$, $G(s)^\dagger=G(s)$, $U^{\prime}(s)=iG(s)U(s)$,
     and $CG(s)=G(s)C$ for every $s\in\R$. Then
     $U(t)^\dagger C U(t)=C$ for every $t\in\R$.
-    The matrix $C$ need not be Hermitian or unitary.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:unitary_evolution_fixed_derivative}
@@ -168,7 +154,6 @@ evolution argument used in \cite{OpenAI2026PolynomialPEPS},
     \leanok
     Under the assumptions of Theorem~\ref{thm:unitary_evolution_conserved},
     $CU(t)=U(t)C$ for every $t\in\R$.
-    This includes negative times and a zero-dimensional matrix algebra.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:unitary_evolution_preserved, thm:unitary_evolution_conserved}
@@ -195,7 +180,6 @@ evolution argument used in \cite{OpenAI2026PolynomialPEPS},
             &=\int_0^t U(s)^\dagger\,i\bigl(H(s)-G(s)\bigr)V(s)\,ds.
         \label{eq:unitary_evolution_duhamel}
     \end{align}
-    Hermiticity of $H$ is not required.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:relative_evolution_derivative}
@@ -255,18 +239,10 @@ evolution argument used in \cite{OpenAI2026PolynomialPEPS},
         \|U(t)-V(t)\|&\le\varepsilon|t|.
         \label{eq:unitary_evolution_error}
     \end{align}
-    Nonnegativity of $\varepsilon$ follows from the bound at $s=0$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:unitary_evolution_norm}
-    Apply Theorem~\ref{thm:unitary_evolution_norm} and estimate the
-    integral by the interval length:
-    \begin{align}
-        \left|\int_0^t\|G(s)-H(s)\|\,ds\right|
-            &=\int_{\min(0,t)}^{\max(0,t)}\|G(s)-H(s)\|\,ds\notag\\
-            &\le\varepsilon\bigl(\max(0,t)-\min(0,t)\bigr)
-             =\varepsilon|t|.\notag
-    \end{align}
+    In Theorem~\ref{thm:unitary_evolution_norm} the integrand is at most $\varepsilon$ on $J_t$, which has length $|t|$.
 \end{proof}
 
 \begin{theorem}[Existence and uniqueness of global unitary evolution]
@@ -285,7 +261,7 @@ evolution argument used in \cite{OpenAI2026PolynomialPEPS},
     \end{align}
     For every path $V:\R\to\mathcal M$, if $V(0)=I$ and $V$ is
     differentiable with $V^{\prime}(t)=iG(t)V(t)$ for every $t\in\R$, then
-    $V=U$. In particular, uniqueness does not assume unitarity of $V$.
+    $V=U$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:matrix_evolution_exists, thm:unitary_evolution_preserved,
@@ -332,8 +308,7 @@ norm. The map $P$ below is complex linear; it need not be idempotent.
     $C^k$, where $C^\omega$ denotes real analyticity.
     For every complex-linear map $P:\mathcal M\to\mathcal M$,
     every $H,B\in\mathcal M$, and every such $k$, the path
-    $G_{P,H,B}$ is $C^k$. Hermiticity, Hermitian preservation, and
-    contractivity are not needed for these regularity assertions.
+    $G_{P,H,B}$ is $C^k$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:projected_generator}
@@ -377,8 +352,6 @@ norm. The map $P$ below is complex linear; it need not be idempotent.
         \|G_{P,H,B}(t)\|&\le\|B\|.
         \label{eq:projected_generator_bound}
     \end{align}
-    Neither Hermiticity of $B$ nor Hermitian preservation by $P$ is
-    required for this bound.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:projected_generator}
@@ -417,9 +390,7 @@ norm. The map $P$ below is complex linear; it need not be idempotent.
     on a finite-dimensional space is bounded, so there is $c\ge0$ with
     $\|P(X)\|\le c\|X\|$ for all $X$. Since $e^{\pm itH}$ are unitary,
     $\|G_{P,H,B}(t)\|\le c\|B\|$ for every $t$.
-    Apply Theorem~\ref{thm:unitary_evolution_unique} with
-    $M=c\|B\|$. It constructs $U$ and proves all the stated properties
-    from the hypotheses on $P,H,B$.
+    Apply Theorem~\ref{thm:unitary_evolution_unique} with $M=c\|B\|$.
 \end{proof}
 
 \begin{theorem}[Generator of the explicit interaction-picture product]
@@ -433,7 +404,7 @@ norm. The map $P$ below is complex linear; it need not be idempotent.
         G(t)&=e^{itH^{\prime}}(H^{\prime}-H)e^{-itH^{\prime}}.\notag
     \end{align}
     Then $V$ is differentiable and $V^{\prime}(t)=iG(t)V(t)$ for every
-    $t\in\R$. Neither matrix is required to be Hermitian.
+    $t\in\R$.
 \end{theorem}
 \begin{proof}\leanok
     Differentiating both exponentials and applying the product rule gives
@@ -442,14 +413,8 @@ norm. The map $P$ below is complex linear; it need not be idempotent.
             =i e^{itH^{\prime}}(H^{\prime}-H)e^{-itH}.
         \label{eq:interaction_picture_derivative}
     \end{align}
-    Exponential cancellation gives $e^{-itH^{\prime}}e^{itH^{\prime}}=I$, so
-    \begin{align}
-        iG(t)V(t)
-            &=i e^{itH^{\prime}}(H^{\prime}-H)e^{-itH^{\prime}}e^{itH^{\prime}}e^{-itH}\notag\\
-            &=i e^{itH^{\prime}}(H^{\prime}-H)e^{-itH}.\notag
-    \end{align}
-    Comparison with~(\ref{eq:interaction_picture_derivative}) proves the
-    claimed differential equation.
+    Since $e^{-itH^{\prime}}e^{itH^{\prime}}=I$, the right-hand side
+    of~(\ref{eq:interaction_picture_derivative}) is $iG(t)V(t)$.
 \end{proof}
 
 \begin{theorem}[Projected evolution approximates the explicit product]

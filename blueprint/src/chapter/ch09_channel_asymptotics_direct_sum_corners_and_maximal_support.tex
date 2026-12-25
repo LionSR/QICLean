@@ -1,13 +1,8 @@
-Without a full-rank hypothesis on the fixed point, the corner-restricted
-fixed-point $*$-algebra of
-Theorem~\ref{thm:cornerFixedPointsStarSubalgebra} still carries the block
-structure through the compression onto the support sector; this is the
-$\sum_kd_km_k\leq D$ support-sector form of the block representation in
+If the stationary state is singular, the fixed points restricted to its support
+(Theorem~\ref{thm:cornerFixedPointsStarSubalgebra}) still have the block form of
 Equation~(1.39) of~\cite{Wolf2012Quantum} invoked by
-\cite[Theorem~6.14]{Wolf2012Quantum}. A corner-restricted fixed point
-extended by zero on the complement of the support sector need not be a fixed
-point of the ambient map, so the corner block form does not by itself give
-the ambient fixed-point space a zero-block representation.
+\cite[Theorem~6.14]{Wolf2012Quantum}. Extended by zero, they need not be fixed by the
+ambient map.
 
 \begin{theorem}[Block form of the corner-restricted fixed points]%
     \label{thm:cornerFixedPoints_block_form}
@@ -39,8 +34,7 @@ the ambient fixed-point space a zero-block representation.
         \label{eq:spectral_ds_corner_blocks}
     \end{align}
     The right-hand side is the support-sector block representation in
-    Equation~(1.39) of~\cite{Wolf2012Quantum}; the equivalence characterizes
-    the corner-restricted set, not the ambient fixed-point space.
+    Equation~(1.39) of~\cite{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
@@ -67,9 +61,7 @@ the ambient fixed-point space a zero-block representation.
     isometry $V$ embeds $\C^r$ into $\C^D$.
 \end{proof}
 
-To apply the support-corner structure to the full fixed-point set, one exhibits a
-fixed point whose support carries every fixed point. The first ingredient is
-that Loewner domination transfers the support.
+There is a fixed point whose support carries every fixed point.
 
 \begin{lemma}[The transfer map of a trace-preserving family is a channel]%
     \label{lem:kraus_map_is_channel}
@@ -82,10 +74,8 @@ that Loewner domination transfers the support.
 
 \begin{proof}\leanok
     \uses{thm:transfer_channel}
-    The transfer-map formula is the finite Kraus map. Its Kraus form is
-    completely positive, while the normalization
-    $\sum_iK_i^\dagger K_i=\Id$ gives $\tr(E(X))=\tr(X)$. Hence $E$ is a
-    channel.
+    The Kraus form is completely positive, and
+    $\sum_iK_i^\dagger K_i=\Id$ gives $\tr(E(X))=\tr(X)$.
 \end{proof}
 
 \begin{lemma}[Scalar Loewner domination transfers the support]%
@@ -283,6 +273,12 @@ that Loewner domination transfers the support.
     its unit trace gives $T(\rho)\preceq Q$.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{T,\widetilde T}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{V}{matrix, yellow, taper-right}
+    \tndeclare{V^*}{matrix, yellow, taper-left}
+    \tndeclare{Y}{matrix, green}
+\end{tntensors}
 \begin{theorem}[Restriction to full-rank fixed points]%
     \label{thm:stationarySupport_compression}
     \lean{IsPositiveMap.exists_maximalSupportCompression}
@@ -293,11 +289,9 @@ that Loewner domination transfers the support.
     $\rho_0$. There are a finite-dimensional Hilbert space $\mathcal H$ and
     an isometry $V:\mathcal H\to\C^D$ with
     $V^*V=\Id_{\mathcal H}$ and $VV^*=Q_0$ such that
-    \begin{align}
-        \widetilde T(Y)
-         & =V^*T(VYV^*)V
-        \label{eq:spectral_ds_support_compression}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \widetilde T(Y) = \tn{ V^* & T & V & Y) \\ \bar V^* & & \bar V & } \label{eq:spectral_ds_support_compression} \end{equation}
+    \end{tnmath}
     is positive and trace preserving and has a positive definite fixed
     point. Moreover,
     \begin{align}
@@ -334,14 +328,12 @@ that Loewner domination transfers the support.
     which proves (\ref{eq:spectral_ds_compression_intertwining}). By
     cyclicity of the trace, the isometry identity, and trace preservation of
     $T$,
-    \begin{align}
-        \tr(\widetilde T(Y))
-         & =\tr(V\widetilde T(Y)V^*)
-        =\tr(T(VYV^*))
-        =\tr(VYV^*)
-        =\tr(Y).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+            \tr(\widetilde T(Y)) = \tn{ ( & \widetilde T & Y) \\ & & } = \tn{ ( & V & \widetilde T & Y) \\ & \bar V & & } = \tn{ ( & T & V & Y) \\ & & \bar V & } \\
+            {} = \tn{ ( & V & Y) \\ & \bar V & } = \tn{ ( & Y) \\ & } = \tr(Y) .
+        \end{gather*}
+    \end{tnmath}
     Thus $\widetilde T$ is trace preserving. The compressed point
     $\sigma_0=V^*\rho_0V$ is positive definite. Since
     $V\sigma_0V^*=Q_0\rho_0Q_0=\rho_0$,
@@ -367,5 +359,5 @@ that Loewner domination transfers the support.
     (\ref{eq:spectral_ds_compression_fixed}).
 \end{proof}
 
-The next three theorems are generic finite-matrix facts. They do not depend
-on positive maps, fixed points, or Theorem~6.14 of~\cite{Wolf2012Quantum}.
+The next three theorems are facts on finite matrices, used for Theorem~6.14
+of~\cite{Wolf2012Quantum}.

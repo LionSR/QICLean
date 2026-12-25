@@ -9,9 +9,6 @@ space, before tensoring with an identity on any other space.
 % of gapped square-grid ground states, September 24, 2026, 03-patches.tex,
 % lines 484--502, eq:patch-head-tail-bounds, at
 % adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-% No minimizing tuple, entropy tail, regulator growth, tensor contraction,
-% or completion of Proposition 4.1 is asserted by these entries.
-
 \begin{definition}[Closed-threshold spectral projection]
     \label{def:closed_threshold_projection}
     \lean{Matrix.spectralProjectionGE}
@@ -147,8 +144,7 @@ space, before tensoring with an identity on any other space.
 \begin{proof}
     \leanok
     \uses{thm:positive_identity_shift}
-    Strict positivity of $A+b\Id$ permits multiplication of its real
-    powers. The exponents add to zero.
+    $A+b\Id$ is positive definite, and the exponents add to zero.
 \end{proof}
 
 \begin{theorem}[Range and rank of the head]
@@ -185,11 +181,11 @@ space, before tensoring with an identity on any other space.
     \uses{thm:closed_threshold_projection}
     The rank of an orthogonal projection equals its trace. If
     $\lambda_i$ are the eigenvalues of $A$, then
-    \begin{align}
+    \begin{align*}
         b\operatorname{rank}\Pi
         =\sum_{i\in I}b\mathbf1_{[b,\infty)}(\lambda_i)
         \le\sum_{i\in I}\lambda_i=\operatorname{Re}\tr A.
-    \end{align}
+    \end{align*}
     Each scalar inequality follows from $b\le\lambda_i$ on the selected
     spectrum and $0\le\lambda_i$ on its complement.
 \end{proof}
@@ -216,7 +212,6 @@ space, before tensoring with an identity on any other space.
     \leanok
     \uses{def:shifted_power_head_tail}
     If $A\ge0$, $b>0$, and $r\ge0$, then $\|T\|\le(2b)^r$.
-    No trace normalization is required.
 \end{theorem}
 
 \begin{proof}
@@ -228,28 +223,21 @@ space, before tensoring with an identity on any other space.
     The norm estimate for functional calculus gives the result.
 \end{proof}
 
-For $A\ge0$, $b>0$, and $r\in\R$, consider the orthogonal decomposition
-$\C^I=\operatorname{ran}\Pi\oplus\ker\Pi$. Let $F_{\ge b}$ and $F_{<b}$
-be the restrictions of $F$ to the two summands. The split has the form
-\begin{align}
+In blocks for $\C^I=\operatorname{ran}\Pi\oplus\ker\Pi$, with $F_{\ge b}$ and
+$F_{<b}$ the restrictions of $F$ to the two summands,
+\begin{align*}
     H+T
     =\begin{pmatrix}F_{\ge b}&0\\0&0\end{pmatrix}
     +\begin{pmatrix}0&0\\0&F_{<b}\end{pmatrix}
     =\begin{pmatrix}F_{\ge b}&0\\0&F_{<b}\end{pmatrix}=F.
-\end{align}
-The restriction $F_{\ge b}$ is invertible on $\operatorname{ran}\Pi$,
-which explains why truncating the power preserves the projection's rank.
-
-If $I$ is empty, the matrices, ranges, and ranks are zero, and the stated
-identities and estimates remain valid. A trace-one matrix cannot occur in
-that case. The exponent $r=0$ gives $F=\Id$, $H=\Pi$, and $T=\Id-\Pi$.
-
+\end{align*}
+The restriction $F_{\ge b}$ is invertible on $\operatorname{ran}\Pi$, so the
+head has the rank of $\Pi$.
 
 \subsection{Borel dependence of the spectral cutoffs}
 
 The hard cutoff is not generally continuous when an eigenvalue crosses the
-threshold. Borel measurability nevertheless holds without excluding that
-crossing or fixing the rank.
+threshold. It is Borel measurable nevertheless.
 
 \begin{definition}[Continuous closed-threshold approximants]
     \label{def:closed_threshold_ramp}
@@ -277,7 +265,7 @@ crossing or fixing the rank.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:closed_threshold_ramp,def:closed_threshold_projection}
-    If $x\ge a$, the approximant is one for every $k$. If $x<a$, take
+    For $x\ge a$ the approximant is one. For $x<a$, take
     $k\ge\lceil1/(a-x)\rceil$; then $1+k(x-a)\le0$, so it is zero.
     There are only finitely many spectral values, hence a common threshold
     for all of them. Functional calculus gives the exact matrix identity.
@@ -294,7 +282,6 @@ crossing or fixing the rank.
     $A\mapsto\mathbf1_{[a,\infty)}(A)$ is Borel on finite Hermitian matrices.
     Its extension by zero to non-Hermitian matrices is also Borel; this is
     the convention of the matrix functional calculus used here.
-    No spectral separation, fixed rank or nonempty index set is required.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:closed_threshold_finite_stabilization}
@@ -317,8 +304,7 @@ crossing or fixing the rank.
         \mathbf1_{[0,\infty)}(-A).
     \]
     Consequently $A\mapsto P_{\operatorname{ran}A}$ is Borel on the finite
-    Hermitian matrices. Zero eigenvalues of arbitrary multiplicity are
-    permitted, as are the zero matrix and empty index set.
+    Hermitian matrices.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:borel_closed_spectral_cutoff}
@@ -328,11 +314,8 @@ crossing or fixing the rank.
     subtraction and negation preserve Borel measurability.
 \end{proof}
 
-These are matrix-analysis prerequisites for measurable collective trimming
-in \cite[lines 646--655]{Arad2016RigorousRG}. They do not
-construct a varying measurable orthonormal basis, a joint adaptive sampling
-law or a complete randomized algorithm.
-
+These facts enter the measurable collective trimming in
+\cite[lines 646--655]{Arad2016RigorousRG}.
 
 \subsection{Borel joint column supports and operator images}
 
@@ -343,7 +326,6 @@ law or a complete randomized algorithm.
     For a finite family $A_i:\C^n\to\C^m$, let $C_A$ have the columns of
     all $A_i$, indexed by pairs $(i,j)$. Put $G_A=C_AC_A^*$ and let
     $Q_A$ be the orthogonal projection onto the range of $G_A$.
-    Empty families and zero-dimensional spaces are allowed.
 \end{definition}
 
 \begin{lemma}[Borel joint column support]
@@ -358,16 +340,15 @@ law or a complete randomized algorithm.
                     \mathbf1_{[0,\infty)}(-G_A).
     \]
     Consequently $A\mapsto Q_A$ is Borel on all finite matrix families,
-    including at rank changes, and the family may be zero.
+    including at rank changes.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:finite_family_column_support,lem:borel_closed_spectral_cutoff,
         lem:borel_hermitian_range_projection}
     The Gram map is a finite matrix polynomial in entries and their
     conjugates. Its value is positive semidefinite, so the Hermitian
-    support identity applies to it. The closed cutoffs
-    are Borel on the whole matrix space, and multiplication and subtraction
-    preserve measurability.
+    support identity of Lemma~\ref{lem:borel_hermitian_range_projection} applies,
+    and the closed cutoffs are Borel on the whole matrix space.
 \end{proof}
 
 \begin{lemma}[Range of the joint column support]
@@ -381,7 +362,6 @@ law or a complete randomized algorithm.
         \operatorname{ran}Q_A=\operatorname{ran}C_A
              =\sum_i\operatorname{ran}A_i.
     \]
-    This includes empty and zero families.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:finite_family_column_support}
@@ -412,10 +392,8 @@ law or a complete randomized algorithm.
     two lemmas and use $\operatorname{ran}(F_iP)=F_i(\operatorname{ran}P)$.
 \end{proof}
 
-These statements provide the intrinsic image-space projector for the
-improving family in \cite[lines 597--622]{Arad2016RigorousRG}.
-They require no choice of an orthonormal basis and assert no adaptive
-sampling law or running time.
+This is the projection onto the image space of the improving family in
+\cite[lines 597--622]{Arad2016RigorousRG}.
 
 \begin{lemma}[The projection onto a finite sum of images]
     \label{lem:actual_finite_family_image_projection}
@@ -423,24 +401,18 @@ sampling law or running time.
         Matrix.projectionMatrix_iSup_map_eq_familySupportProj,
         Matrix.measurable_projectionMatrix_iSup_map}
     \leanok
-    The joint support of a finite matrix family has exactly the sum of
-    its Euclidean ranges. In particular, if $F_i:\C^n\to\C^n$ are fixed operators
-    and $P_S$ is the orthogonal projection onto $S\subseteq\C^n$, then the
-    orthogonal projection onto $\sum_iF_iS$ is the joint support of
-    $(F_iP_S)_i$. If $P_{S(x)}$ is Borel in $x$, so is the
-    orthogonal projection onto $\sum_iF_iS(x)$. Empty families and zero
-    spaces are included.
+    The joint support of a finite matrix family has the sum of its
+    Euclidean ranges as range. In particular, if $F_i:\C^n\to\C^n$ are fixed
+    operators and $P_S$ is the orthogonal projection onto $S\subseteq\C^n$, then
+    the projection onto $\sum_iF_iS$ is the joint support of $(F_iP_S)_i$. If
+    $P_{S(x)}$ is Borel in $x$, so is the orthogonal projection onto
+    $\sum_iF_iS(x)$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:family_column_support_range,lem:borel_finite_operator_image_support}
-    The ordinary and Euclidean coordinate equivalence carries each matrix
-    range to the corresponding Euclidean range and
-    preserves sums of subspaces. The range of $F_iP_S$ is $F_iS$.
-    Since the joint support is an orthogonal projection, it is
-    the projection onto this sum of ranges. Apply its Borel
-    dependence to the measured input projection.
+    The range of $F_iP_S$ is $F_iS$, so the joint support is the orthogonal
+    projection onto $\sum_iF_iS$. It is Borel in $P_S$, hence in $x$.
 \end{proof}
-
 
 \begin{theorem}[Finite operator images in prescribed coordinates]
     \label{thm:family_image_prescribed_coordinates}
@@ -450,7 +422,6 @@ sampling law or running time.
     $(A_i)$ be a finite operator family on $\C^n$, and put $F_i=A_iI$.
     For every matrix $P$ on $\C^d$, the joint column support of $(F_iP)_i$
     has range $\sum_i A_i(I(\operatorname{ran}P))$.
-    No projection assumption on $P$ is required.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:actual_finite_family_image_projection}

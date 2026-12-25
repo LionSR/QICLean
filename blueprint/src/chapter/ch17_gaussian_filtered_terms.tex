@@ -7,8 +7,6 @@ M.~B. Hastings, \emph{Solving gapped Hamiltonians locally}. A term $W$ is
 replaced by its Heisenberg evolution averaged against a centred Gaussian in
 time; the average is nearly local, nearly preserves the ground space, and is
 approximated by the same average under the terms near the support of $W$.
-The counting results on graphs and lattices that these estimates use close the
-chapter.
 
 \section{Gaussian-filtered terms}
 \label{sec:gaussian_filtered_lemma1}
@@ -211,7 +209,7 @@ chapter.
         (1-P_0)M_i\psi & =0.
     \end{align*}
     In particular, the approximation error in (apb) and the excited
-    component in (facld) both vanish, without a spectral-gap assumption.
+    component in (facld) both vanish.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_single_site_terms_commute, thm:hastings_commuting_filter_exact}
@@ -314,7 +312,7 @@ chapter.
     If $H$ is Hermitian and $\sum_iW_i=H$, then any operators $M_i$ satisfy
     $\|\sum_iM_i-H\|\le\sum_i\|\widetilde W_i-M_i\|$. This is the comparison of
     $H$ with $M=\sum_iM_i$ in~\cite[lines 359--374]{Hastings2006Solving}. The
-    consequence drawn there, that an actual ground state of $M$ has nonzero
+    consequence drawn there, that a ground state of $M$ has nonzero
     projection onto the ground eigenspace of $H$ at a radius of order
     $\log N$, is quantified in
     Lemma~\ref{thm:hastings05_metric_ground_overlap}.
@@ -337,6 +335,10 @@ chapter.
     $\widetilde W$ act on $K$; in particular, the filter $M_i$ of $h_i$ under the terms within distance
     $l_{proj}-R$ of $i$ acts within distance $l_{proj}$ of $i$
     \cite[lines 302--304]{Hastings2006Solving}.
+    On a chain, the filter uses the terms inside the shaded interval only:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ : region, orange \on (3,1)..(13,1) \\ \wire (x,1), (x+1,1) \for x=1..14 \\ : point \for x=1..15 \\ : point, red \at (8,1) \\ i : note, above \on (8,1) \\ l_{proj} : brace, below \on (8,1)..(13,1) }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -495,8 +497,6 @@ chapter.
         \qquad \beta=\frac{\mu-\nu}{2}>0.
         \label{eq:hastings05_degree_exponential_tail}
     \end{align}
-    Thus summation over omitted terms requires only bounded local geometry
-    when the spatial decay rate is chosen above the graph growth rate.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings05_degree_ball, thm:hastings05_weighted_region_budget}
@@ -530,7 +530,7 @@ chapter.
     $u e^{-u}$ at $u=1$ with $u=\delta l/2$.
 \end{proof}
 
-\begin{lemma}[The spectral gap above the actual ground eigenspace]
+\begin{lemma}[The spectral gap above the ground eigenspace]
     \label{thm:hastings05_ground_space_quadratic_gap}
     \lean{ManyBody.groundSpace_gap_le_of_eigenvalues}
     \leanok
@@ -552,7 +552,7 @@ chapter.
     $\psi=P_0\psi+(1-P_0)\psi$ give the inequality.
 \end{proof}
 
-\begin{lemma}[An actual ground vector of the approximate Hamiltonian]
+\begin{lemma}[A ground vector of the approximate Hamiltonian]
     \label{thm:hastings05_approximate_ground_vector_energy}
     \lean{ManyBody.exists_groundVector_energy_le_of_norm_sub_le}
     \leanok
@@ -565,7 +565,6 @@ chapter.
         \operatorname{Re}\langle\phi,H\phi\rangle-E_0\le2\epsilon.
         \label{eq:hastings05_approximate_ground_vector_energy}
     \end{align}
-    No spectral-gap hypothesis on $M$ is needed.
 \end{lemma}
 \begin{proof}\leanok
     Minimize the Rayleigh quotient of $M$ on the unit sphere. A minimizer
@@ -584,8 +583,8 @@ chapter.
     \uses{thm:hastings05_approximate_ground_vector_energy, thm:hastings05_ground_space_quadratic_gap}
     Under the quadratic gap (\ref{eq:hastings05_ground_space_quadratic_gap})
     and the hypotheses of
-    Lemma~\ref{thm:hastings05_approximate_ground_vector_energy}, an actual
-    unit ground vector of $M$ can be chosen with
+    Lemma~\ref{thm:hastings05_approximate_ground_vector_energy}, a
+    unit ground vector $\phi$ of $M$ can be chosen with
     \begin{align}
         \Delta(1-\|P_0\phi\|^2)\le2\epsilon.
         \label{eq:hastings05_ground_overlap_norm_error}
@@ -613,7 +612,7 @@ chapter.
         \label{eq:hastings05_logarithmic_overlap_radius}
     \end{align}
     then $B e^{-\beta\ell}\le\Delta\tau/4$. Under the original ground-space
-    gap, there is an actual unit ground vector $\phi$ of $M_\ell$ with
+    gap, there is a unit ground vector $\phi$ of $M_\ell$ with
     $P_0\phi\ne0$ and $1-\|P_0\phi\|^2\le\eta$.
 \end{lemma}
 \begin{proof}\leanok
@@ -625,7 +624,7 @@ chapter.
     cannot vanish because $2\epsilon\le\Delta/2<\Delta$.
 \end{proof}
 
-\begin{lemma}[Ground-state overlap for the actual metric truncation]
+\begin{lemma}[Ground-state overlap for the metric truncation]
     \label{thm:hastings05_metric_ground_overlap}
     \lean{ManyBody.exists_metric_truncated_groundVector_projection}
     \leanok
@@ -643,9 +642,9 @@ chapter.
         \ln\frac{4\max(NJC,1)}{\Delta\min(\eta,1)}\right\},
         \label{eq:hastings05_metric_ground_overlap_radius}
     \end{align}
-    the actual truncated sum
+    the truncated sum
     $M_\ell=\sum_i M_i(c_1\ell\Delta,\Delta,\ell)$ has a unit ground vector
-    $\phi$ with nonzero projection onto the actual ground eigenspace of
+    $\phi$ with nonzero projection onto the ground eigenspace of
     $H$, and $1-\|P_0\phi\|^2\le\eta$.
     For fixed local parameters and accuracy, the required radius grows
     as $O(\log N)$, as asserted in
@@ -739,8 +738,6 @@ Lemma~\ref{thm:hastings05_degree_weighted_tail}.
         +2\|W\|e^{-(T\Delta)^2/(2q)}.
         \label{eq:hastings05_weighted_gaussian_truncation}
     \end{align}
-    No cardinality bound is imposed on a region containing the retained
-    interactions.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings05_anchor_lr, thm:hastings05_termwise_gaussian_truncation}
@@ -841,7 +838,7 @@ For $\ell\ge R$ put
     $\|h_i\|C e^{-\delta\ell/2}$.
 \end{proof}
 
-\begin{theorem}[Exponential localization of actual truncated terms]
+\begin{theorem}[Exponential localization of truncated terms]
     \label{thm:hastings05_metric_facld}
     \lean{ManyBody.exists_metric_truncated_filter_localization}
     \leanok
@@ -1009,8 +1006,12 @@ For $\ell\ge R$ put
     For $\Delta=1$ or $n\le1$ there is at most one such set by
     Lemma~\ref{thm:hastings_connected_set_count_mem}. Let $\Delta,n\ge2$. Open
     every vertex independently with probability $p$. A connected set
-    $S\ni v$ with outer boundary $\partial S$ consists of open vertices and has
-    a closed boundary with probability $p^{|S|}(1-p)^{|\partial S|}$. These
+    $S\ni v$ (blue) consists of open vertices and has a closed outer boundary
+    $\partial S$ (orange) with probability $p^{|S|}(1-p)^{|\partial S|}$:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ \wire (x,y), (x+1,y) : gray \for x=1..6, y=1..4 \\ \wire (x,y), (x,y+1) : gray \for x=1..7, y=1..3 \\ : point, orange \at (3,1), (4,1), (2,2), (5,2), (2,3), (6,3), (3,4), (4,4), (5,4) \\ : point, blue \at (3,2), (4,2), (3,3), (4,3), (5,3) \\ v : text \at (3.4,2.6) }\,. \]
+    \end{tnmath}
+    These
     events are disjoint for different $S$: a path from $v$ inside a set $S'$ of
     open vertices cannot leave $S$ through a closed boundary. So the
     probabilities have sum at most $1$. Every vertex of $S$ has a neighbour in
@@ -1039,8 +1040,7 @@ For $\ell\ge R$ put
     vertex; sum the bound of Lemma~\ref{thm:hastings_connected_set_count_mem}
     over the $N$ vertices.
     For $n\ge1$, $\Delta^{2(n-1)}=(\Delta^2)^{n-1}\le x^{n-1}\le x^n$,
-    since $x\ge1$. This choice also covers $\Delta=0$, when the connected
-    singleton sets would prevent taking $x=0$.
+    since $x\ge1$.
 \end{proof}
 
 

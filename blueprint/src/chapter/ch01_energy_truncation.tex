@@ -40,7 +40,6 @@ spectral projection of $A$ onto eigenvalues at least $\tau$.
     monotonicity of the functional calculus.
 \end{proof}
 
-
 \subsection{Centered partial clipping of a finite family}
 
 For finite families of matrices $(A_i)$ and real numbers $(e_i)$, a subset
@@ -54,8 +53,7 @@ $t\in\R$, write
     \label{eq:partial_clipping_sum}
 \end{align}
 Here the real self-adjoint functional calculus is extended by zero at a
-non-Hermitian matrix. This convention is needed only for the commutation
-statement, which does not assume that the matrices are Hermitian.
+non-Hermitian matrix.
 
 \begin{theorem}[Positivity and a common vector after partial clipping]
     \label{thm:partial_clipping_common_vector}
@@ -64,14 +62,12 @@ statement, which does not assume that the matrices are Hermitian.
     \uses{def:energy_truncation}
     Let every $A_i$ be Hermitian, $A_i\ge e_i\Id$, and $t\ge0$.
     If $A_ix=e_ix$ for every $i$, then $X_T(t)\ge0$ and $X_T(t)x=0$.
-    No normalization of $x$ or commutation between different $A_i$ is required.
 \end{theorem}
 \begin{proof}
     \leanok
     \uses{thm:order_sandwich_eigenvector}
     Each clipped term lies between $e_i\Id$ and $A_i$, hence retains $x$ as
-    an eigenvector with eigenvalue $e_i$. Every centered summand is positive
-    and annihilates $x$. Sum these assertions.
+    an eigenvector with eigenvalue $e_i$. Every centered summand is positive and annihilates $x$.
 \end{proof}
 
 \begin{theorem}[Norm budget for partially clipped positive terms]
@@ -100,13 +96,12 @@ statement, which does not assume that the matrices are Hermitian.
     \leanok
     \uses{def:energy_truncation}
     If the matrices $A_i$ commute pairwise, then $X_T(t)$ commutes with
-    every $A_j$, for arbitrary real $e_i,t$. Hermiticity is not assumed.
+    every $A_j$, for arbitrary real $e_i,t$.
 \end{theorem}
 \begin{proof}
     \leanok
-    A matrix commuting with $A_i$ commutes with its functional calculus.
-    It also commutes with scalar matrices. Apply these facts to each
-    summand of~(\ref{eq:partial_clipping_sum}).
+    A matrix commuting with $A_i$ commutes with its functional calculus, hence
+    with each summand of~(\ref{eq:partial_clipping_sum}).
 \end{proof}
 
 \begin{theorem}[A high-energy projection below the centered sum]
@@ -116,11 +111,9 @@ statement, which does not assume that the matrices are Hermitian.
     \uses{def:energy_truncation, def:closed_threshold_projection}
     Suppose every $A_i$ is Hermitian and $A_i\ge e_i\Id$. For $0\le u\le t$
     and any $j$,
-    \begin{align}
+    \begin{align*}
         u\,\mathbf1_{\{x\ge e_j+u\}}(A_j)\le X_T(t).
-        \label{eq:partial_clipping_high_bound}
-    \end{align}
-    No commutation between different terms is required.
+    \end{align*}
 \end{theorem}
 \begin{proof}
     \leanok
@@ -135,16 +128,15 @@ statement, which does not assume that the matrices are Hermitian.
     \leanok
     Let $M$ be an abelian group, let $A_i,F_i,C_i\in M$ be finite
     families, and let $T$ be a subset of the index set. Then
-    \begin{align}
+    \begin{align*}
         \sum_i(A_i-C_i)
         -\sum_i\left(
           \begin{cases}F_i,&i\in T,\\A_i,&i\notin T\end{cases}-C_i\right)
         =\sum_{i\in T}(A_i-F_i).
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    Subtract inside the finite sum. The common shifts cancel, the
-    summand is zero outside $T$, and it equals $A_i-F_i$ on $T$.
+    The shifts $C_i$ cancel, and the terms outside $T$ are equal.
 \end{proof}
 
 \begin{theorem}[Restricted discrepancy of a partial replacement]
@@ -154,21 +146,19 @@ statement, which does not assume that the matrices are Hermitian.
     Let $A_i,F_i$ be arbitrary complex square matrices, $C_i\in\C$ and
     $G$ a subspace of their Euclidean space. For a subset $T$ of the finite
     index set, put
-    \begin{align}
-        B   & =\sum_i(A_i-C_i\Id),\notag \\
+    \begin{align*}
+        B   & =\sum_i(A_i-C_i\Id), \\
         B_T & =\sum_i\left(
         \begin{cases}F_i,&i\in T,\\A_i,&i\notin T\end{cases}-C_i\Id\right).
-        \label{eq:partial_replacement_sums}
-    \end{align}
+    \end{align*}
     Then $\|(B-B_T)|_G\|\le\sum_{i\in T}\|(A_i-F_i)|_G\|$.
 \end{theorem}
 \begin{proof}
     \leanok
     \uses{lem:partial_replacement_difference}
-    Subtracting the sums in~(\ref{eq:partial_replacement_sums}), the scalar
-    shifts cancel, and the discrepancy is exactly
-    $\sum_{i\in T}(A_i-F_i)$. Restrict this identity to $G$ and apply the
-    triangle inequality. This is the finite-sum step
+    By Lemma~\ref{lem:partial_replacement_difference},
+    $B-B_T=\sum_{i\in T}(A_i-F_i)$. Restrict to $G$ and apply the triangle
+    inequality. This is the finite-sum step
     in~\cite[lines 979--1005]{Arad2016RigorousRG}.
 \end{proof}
 

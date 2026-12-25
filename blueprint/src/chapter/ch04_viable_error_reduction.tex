@@ -59,12 +59,8 @@ below are those of a finite-dimensional real or complex inner-product space.
     $\lVert Kq\rVert^2\le\Delta\lVert q\rVert^2$ for $q\in T^\perp$, where
     $\Delta\ge0$. If $U$ is $\delta$-close to $T$ with $\delta<1$, then $KU$
     is $\Delta/(1-\delta)^2$-close to $T$. This is the operator step in the
-    proof of Lemma~l:er of~\cite[lines 606--622]{Arad2016RigorousRG}: for
-    $K=\sum_iL_i\otimes A_i\otimes R_i$ and
-    $U=\mathcal H_L\otimes S\otimes\mathcal H_R$, the image $KU$ lies in
-    $\mathcal H_L\otimes V\otimes\mathcal H_R$ with
-    $V=\operatorname{span}\{A_iS\}$. The tensor-product consequence is stated in
-    Theorem~\ref{thm:viable_tensor_decomposition}.
+    proof of Lemma~l:er of~\cite[lines 606--622]{Arad2016RigorousRG}, whose
+    tensor-product form is Theorem~\ref{thm:viable_tensor_decomposition}.
 \end{theorem}
 
 \begin{proof}
@@ -85,8 +81,6 @@ below are those of a finite-dimensional real or complex inner-product space.
     $\Delta\ge0$. Then $KU$ is $\Delta/(1-\delta)^2$-close to $T_-$.
     This is the operator argument in the proof of
     \cite[Theorem~4.8, lines 1037--1041]{Arad2016RigorousRG}.
-    No condition is imposed on the action of $K$ on
-    $T_+\cap T_-^\perp$.
 \end{theorem}
 
 \begin{proof}
@@ -199,10 +193,8 @@ below are those of a finite-dimensional real or complex inner-product space.
         (1-c/4)^j\le \exp(-cj/4).
     \]
     Consequently $u_j\le\eta$ whenever $j\ge(4/c)\log(1/\eta)$.
-    This is a numerical estimate for the refinement in
-    \cite[Figure~\texttt{fig:algo1}, lines 1633--1640]{Arad2016RigorousRG};
-    a bound in terms of its requested
-    energy accuracy requires a separate spectral estimate.
+    This is the number of refinement steps in
+    \cite[Figure~\texttt{fig:algo1}, lines 1633--1640]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
     The inequality $1-c/4\le\exp(-c/4)$ follows from $1+x\le e^x$.
@@ -277,8 +269,6 @@ below are those of a finite-dimensional real or complex inner-product space.
     \]
     This is an auxiliary estimate for the final spectral extraction in
     \cite[Figure~\texttt{fig:algo1}, lines 1633--1640]{Arad2016RigorousRG}.
-    It holds for arbitrary ground-space
-    multiplicity.
 \end{theorem}
 \begin{proof}\leanok
     Project $G$ orthogonally into $W$. Since $\rho<1$, this projection is
@@ -306,8 +296,6 @@ below are those of a finite-dimensional real or complex inner-product space.
         +(1+\theta^{-1})\varepsilon\le f+a/16.
         \label{eq:interleaved_trim_budget}
     \end{align}
-    The reference accuracy is quadratic and the threshold error linear
-    in the guaranteed overlap parameter $a$.
 \end{lemma}
 \begin{proof}\leanok
     Use $a^2\le a$ and $\theta\le1/64$. The filtered term is at most

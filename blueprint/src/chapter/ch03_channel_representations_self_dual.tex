@@ -4,23 +4,22 @@
 
 The transfer matrix $\widehat T_{\alpha\beta}=\tr(F_\alpha^\dagger T(G_\beta))$
 of \cite[Section~2.3, Equation~(2.20)]{Wolf2012Quantum} is built from two
-orthonormal families. Taking one and the same family on both sides turns the
-Hermiticity of $\widehat T$ into a statement about $T$ alone, and that statement
-is self-duality. Orthonormality is always meant for the Hilbert--Schmidt
-pairing of \cite[Section~2.3, Equation~(2.18)]{Wolf2012Quantum}, that is,
-$\tr(G_\beta^\dagger G_{\beta'})=\delta_{\beta\beta'}$; the families are not
-assumed Hermitian.
+orthonormal families. With the same family on both sides, $\widehat T$ is
+Hermitian exactly when $T$ is self-dual. The families are not assumed Hermitian.
+
+\begin{tntensors}
+    \tndeclare{T,T^*}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{X,N,\rho}{matrix, yellow}
+    \tndeclare{\sigma_\alpha,\sigma_\beta}{matrix, green}
+\end{tntensors}
 
 \begin{definition}[Hilbert--Schmidt orthonormal family]
     \label{def:hilbert_schmidt_orthonormal}
     \lean{HilbertSchmidtOrthonormal}
     \leanok
     A family $(\sigma_\alpha)$ in $\MN{d}$ is \emph{Hilbert--Schmidt orthonormal}
-    when
-    \begin{align}
-        \tr\bigl(\sigma_\alpha^\dagger \sigma_\beta\bigr)
-        &= \delta_{\alpha\beta}.
-    \end{align}
+    when $\tr\bigl(\sigma_\alpha^\dagger \sigma_\beta\bigr)=\delta_{\alpha\beta}$.
     This is the pairing $\tr(PA^\dagger B)$ of
     \cite[Equation~(2.18)]{Wolf2012Quantum} in the case $P=\Id$.
 \end{definition}
@@ -32,10 +31,9 @@ assumed Hermitian.
     For a linear map $T:\MN{d}\to\MN{d}$ and a family $(\sigma_\alpha)$ in
     $\MN{d}$ used on both sides, the \emph{transfer matrix of $T$ in
     $(\sigma_\alpha)$} is
-    \begin{align}
-        \widehat T_{\alpha\beta}
-        &= \tr\bigl(\sigma_\alpha^\dagger T(\sigma_\beta)\bigr),
-    \end{align}
+    \begin{tnmath}
+        \[ \widehat T_{\alpha\beta} = \tr\bigl(\sigma_\alpha^\dagger T(\sigma_\beta)\bigr) = \tn{ (\sigma_\alpha^\dagger & T & \sigma_\beta) \\ & & } , \]
+    \end{tnmath}
     which is \cite[Equation~(2.20)]{Wolf2012Quantum} with $F_\alpha=G_\alpha$.
 \end{definition}
 
@@ -46,11 +44,10 @@ assumed Hermitian.
     Let $E_{k\ell}$ denote the matrix unit with its only nonzero entry in
     row $k$ and column $\ell$.  The transfer matrix $\widehat T$ is the
     matrix indexed by pairs of bond indices with entries
-    \begin{align}
-        \widehat T_{(j,i),(\ell,k)}
-        &:=(T(E_{k\ell}))_{ij}.
-    \end{align}
-    Equivalently, this is the matrix of $T$ under the column-stacking
+    \begin{tnmath}
+        \[ \widehat T_{(j,i),(\ell,k)} := (T(E_{k\ell}))_{ij} = \tn{ T : left={i,j}, right={k,\ell} \\ } . \]
+    \end{tnmath}
+    This is the matrix of $T$ under the column-stacking
     identification $M_D(\mathbb C)\cong\mathbb C^{D^2}$: the matrix-units
     special case of Definition~\ref{def:transfer_matrix_of_basis}.
 \end{definition}
@@ -63,18 +60,17 @@ assumed Hermitian.
     If
     $T(X)=\sum_j K_jXK_j^\dagger$, then the column-stacking
     convention gives
-    \begin{align}
-        \widehat T
-        &=\sum_j \overline{K_j}\otimes K_j.
-    \end{align}
-    Wolf's Equation~(2.21) prints the two Kronecker factors in the opposite
-    order; the difference is the simultaneous product-index permutation
-    induced by the vectorization convention.
+    \begin{tnmath}
+        \[ \widehat T = \tn{ T \\ } = \tn{ K \\ \bar K } = \sum_j \overline{K_j}\otimes K_j . \]
+    \end{tnmath}
+    The line above is the second factor of the pair;
+    Wolf's Equation~(2.21), with the other vectorization, has the two Kronecker
+    factors in the opposite order.
 \end{theorem}
 
 \begin{proof}\leanok
-    Evaluate both sides on a matrix unit and compare the corresponding
-    column-stacked coordinates.
+    Both sides have the entries
+    $\sum_j(K_j)_{ik}\overline{(K_j)_{j'\ell}}$ at $(j',i),(\ell,k)$.
 \end{proof}
 
 \begin{theorem}[Channel determinant as a transfer-matrix determinant]
@@ -82,19 +78,12 @@ assumed Hermitian.
     \lean{channelDet_eq_det_transferMatrix}
     \leanok
     \uses{def:channel_det, def:mpu_transfer_matrix}
-    For every linear endomorphism $T$ of $\MN{D}$,
-    \begin{align}
-        \det T
-        &=\det\widehat T.
-    \end{align}
-    This is the basis-independence of the determinant after transporting $T$
-    through column stacking.
+    For every linear endomorphism $T$ of $\MN{D}$, $\det T=\det\widehat T$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Changing from the matrix-unit basis to column-stacked coordinates
-    conjugates the linear endomorphism by a linear equivalence, so its
-    determinant is unchanged.
+    Column stacking is a linear equivalence, and the determinant does not
+    depend on the basis.
 \end{proof}
 
 \begin{lemma}[Coordinates in a Hilbert--Schmidt orthonormal basis]
@@ -115,14 +104,11 @@ assumed Hermitian.
 \begin{proof}\leanok
     Expanding $X=\sum_\beta c_\beta\sigma_\beta$ and pairing with
     $\sigma_\alpha$ gives, by orthonormality,
-    \begin{align}
+    \begin{align*}
         \tr\bigl(\sigma_\alpha^\dagger X\bigr)
         &= \sum_\beta c_\beta\,\tr\bigl(\sigma_\alpha^\dagger\sigma_\beta\bigr)
          = c_\alpha.
-    \end{align}
-    Vanishing of all coordinates forces $X=0$. For Hermitian $\sigma_\alpha$ the
-    two pairings $\tr(\sigma_\alpha^\dagger X)$ and $\tr(\sigma_\alpha X)$
-    agree.
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Transfer matrix of the dual map]
@@ -134,9 +120,9 @@ assumed Hermitian.
         def:mpu_transfer_matrix}
     Let $T:\MN{d}\to\MN{d}$ satisfy $T(X^\dagger)=T(X)^\dagger$. Then in any
     family $(\sigma_\alpha)$ used on both sides,
-    \begin{align}
+    \begin{align*}
         \bigl(\widehat T\bigr)^\dagger &= \widehat{T^*},
-    \end{align}
+    \end{align*}
     and the same identity holds for the transfer matrix taken in the matrix
     units. This is the Hermitian-map case of the sentence following
     \cite[Equation~(2.20)]{Wolf2012Quantum}.
@@ -144,23 +130,21 @@ assumed Hermitian.
 
 \begin{proof}\leanok
     \uses{def:trace_pairing_adjoint, def:mpu_transfer_matrix}
-    Conjugating the trace and then using Hermiticity preservation and the
-    defining identity $\tr(AT^*(B))=\tr(T(A)B)$ of the dual map computes the
-    $(\alpha,\beta)$ entry of $(\widehat T)^\dagger$:
-    \begin{align}
+    By Hermiticity preservation and the identity $\tr(AT^*(B))=\tr(T(A)B)$, the
+    $(\alpha,\beta)$ entry of $(\widehat T)^\dagger$ is
+    \begin{align*}
         \overline{\tr\bigl(\sigma_\beta^\dagger T(\sigma_\alpha)\bigr)}
         &= \tr\bigl(T(\sigma_\alpha)^\dagger\sigma_\beta\bigr)
          = \tr\bigl(T(\sigma_\alpha^\dagger)\sigma_\beta\bigr)
          = \tr\bigl(\sigma_\alpha^\dagger T^*(\sigma_\beta)\bigr).
-    \end{align}
+    \end{align*}
 
-    In the matrix units the same two steps appear entrywise. For the entrywise
-    form of the dual map and $E_{ij}^\dagger=E_{ji}$,
-    \begin{align}
+    In the matrix units, with $E_{ij}^\dagger=E_{ji}$, the same two steps are
+    \begin{align*}
         \overline{\bigl(T(E_{ij})\bigr)_{k\ell}}
         &= \bigl(T(E_{ji})\bigr)_{\ell k}
          = \bigl(T^*(E_{k\ell})\bigr)_{ij},
-    \end{align}
+    \end{align*}
     and these are the $\bigl((j,i),(\ell,k)\bigr)$ entries of
     $(\widehat T)^\dagger$ and of $\widehat{T^*}$.
 \end{proof}
@@ -176,14 +160,10 @@ assumed Hermitian.
 \end{lemma}
 
 \begin{proof}\leanok
-    The candidate $X\mapsto\sum_jK_j^\dagger XK_j$ satisfies the defining
-    property of $T^*$: for every $N$, cyclicity of the trace gives
-    \begin{align}
-        \tr\bigl(T^*(X)\,N\bigr)
-        &= \sum_j\tr\bigl(K_j^\dagger XK_j\,N\bigr)
-         = \sum_j\tr\bigl(X\,K_jNK_j^\dagger\bigr)
-         = \tr\bigl(X\,T(N)\bigr),
-    \end{align}
+    For every $N$,
+    \begin{tnmath}
+        \[ \sum_j\tr\bigl(K_j^\dagger XK_j\,N\bigr) = \tn{ (X & K & N) \\ & \bar K & } = \tr\bigl(X\,T(N)\bigr) , \]
+    \end{tnmath}
     and nondegeneracy of the trace pairing identifies the two maps.
 \end{proof}
 
@@ -199,11 +179,11 @@ assumed Hermitian.
 \begin{proof}\leanok
     Put $A_j=\tfrac12(K_j+K_j^\dagger)$ and $B_j=\tfrac{i}{2}(K_j^\dagger-K_j)$, so that
     $K_j=A_j+iB_j$ with $A_j$ and $B_j$ Hermitian. Averaging the two representations gives
-    \begin{align}
+    \begin{align*}
         T(X)
         &= \frac12\sum_j\bigl(K_jXK_j^\dagger+K_j^\dagger XK_j\bigr)
          = \sum_j\bigl(A_jXA_j+B_jXB_j\bigr),
-    \end{align}
+    \end{align*}
     because the mixed terms cancel. The matrices $A_j$ and $B_j$ are the
     required family.
 \end{proof}
@@ -217,10 +197,10 @@ assumed Hermitian.
     Let $T:\MN{d}\to\MN{d}$ satisfy $T(X^\dagger)=T(X)^\dagger$ and let
     $(\sigma_\alpha)$ be a Hilbert--Schmidt orthonormal basis of $\MN{d}$ used on
     both sides. Then
-    \begin{align}
+    \begin{align*}
         \widehat T=\widehat T^\dagger
         &\iff T=T^*.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -229,19 +209,14 @@ assumed Hermitian.
     By Lemma~\ref{lem:transfer_matrix_of_basis_dual},
     $\widehat T^\dagger=\widehat{T^*}$. So $\widehat T=\widehat T^\dagger$ reads
     $\widehat{T^*}=\widehat T$, that is, for every $\alpha$ and $\beta$,
-    \begin{align}
+    \begin{align*}
         \tr\bigl(\sigma_\alpha^\dagger(T^*-T)(\sigma_\beta)\bigr)=0
         &\Rightarrow (T^*-T)(\sigma_\beta)=0 \Rightarrow T^*=T,
-    \end{align}
-    where the first implication applies
-    Lemma~\ref{lem:hilbert_schmidt_orthonormal_coordinates} to
-    $(T^*-T)(\sigma_\beta)$ and the second holds because a linear map vanishing
-    on a basis is zero. The converse substitutes $T^*=T$ into
-    Lemma~\ref{lem:transfer_matrix_of_basis_dual}.
+    \end{align*}
+    first by Lemma~\ref{lem:hilbert_schmidt_orthonormal_coordinates}, then
+    because $(\sigma_\beta)$ is a basis. The converse is
+    Lemma~\ref{lem:transfer_matrix_of_basis_dual} with $T^*=T$.
 \end{proof}
-
-The transfer matrix in the matrix units acts on column-stacked matrices as the
-map itself.
 
 \begin{theorem}[Transfer matrices intertwine column stacking]
     \label{thm:mpu_transfer_matrix_vectorization}
@@ -249,15 +224,13 @@ map itself.
     \leanok
     \uses{def:mpu_transfer_matrix}
     For every $\rho\in M_D(\mathbb C)$,
-    \begin{align}
-        \widehat T\,\operatorname{vec}(\rho)
-        &=\operatorname{vec}(T(\rho)).
-    \end{align}
+    \begin{tnmath}
+        \[ \widehat T\,\operatorname{vec}(\rho) = \tn{ T & \rho) \\ & } = \operatorname{vec}(T(\rho)) . \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
-    Expand $\rho$ in the matrix-unit basis and compare every vectorized
-    coordinate.
+    Expand $\rho$ in matrix units.
 \end{proof}
 
 \begin{theorem}[Transfer-matrix and Hilbert--Schmidt operator norms]
@@ -272,12 +245,12 @@ map itself.
     For a linear map $S:\MN{D}\to\MN{D}$, let
     $\lVert S\rVert_{2\to2}$ be its operator norm for the
     Hilbert--Schmidt norm. Then
-    \begin{align}
+    \begin{align*}
         \lVert S(X)\rVert_2
         &\leq \lVert S\rVert_{2\to2}\lVert X\rVert_2,\\
         \lVert S\rVert_{2\to2}
         &=\lVert\widehat S\rVert_\infty,
-    \end{align}
+    \end{align*}
     where the norm on the transfer matrix is its largest-singular-value
     norm. The transfer representation also preserves subtraction and powers.
 \end{theorem}
@@ -299,10 +272,10 @@ map itself.
     Let $T:\MN{d}\to\MN{d}$ be a linear map with $T(X^\dagger)=T(X)^\dagger$
     for all $X$, for instance a completely positive map, and let $\widehat T$
     be its transfer matrix in the matrix units. Then
-    \begin{align}
+    \begin{align*}
         \widehat T=\widehat T^\dagger
         &\iff T=T^*.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -313,12 +286,8 @@ map itself.
     well (Lemma~\ref{lem:transfer_matrix_of_basis_dual}). By
     Theorem~\ref{thm:mpu_transfer_matrix_vectorization},
     $\widehat S\operatorname{vec}(\rho)=\operatorname{vec}(S(\rho))$ for every
-    linear map $S$ and every $\rho\in\MN{d}$; applied with $S=T^*$ and $S=T$
-    this turns equality of the transfer matrices into equality of the maps,
-    \begin{align}
-        \widehat{T^*}=\widehat T
-        &\Rightarrow T^*=T.
-    \end{align}
+    linear map $S$ and every $\rho\in\MN{d}$, so
+    $\widehat{T^*}=\widehat T$ exactly when $T^*=T$.
 \end{proof}
 
 \begin{theorem}[Self-dual channels]
@@ -342,24 +311,15 @@ map itself.
     \uses{lem:transfer_matrix_of_basis_hermitian_iff, lem:trace_adjoint_of_kraus,
         lem:hermitian_kraus_of_self_dual}
     Conditions~1 and~2 are equivalent by
-    Lemma~\ref{lem:transfer_matrix_of_basis_hermitian_iff}, complete positivity
-    supplying the Hermiticity preservation it requires. For $3\Rightarrow1$, a
-    family of Hermitian Kraus operators is fixed by the exchange
-    $K_j\mapsto K_j^\dagger$ that carries $T$ to $T^*$
-    (Lemma~\ref{lem:trace_adjoint_of_kraus}):
-    \begin{align}
-        T^*(X)
-        &= \sum_j K_j^\dagger XK_j
-         = \sum_j K_jXK_j^\dagger
-         = T(X).
-    \end{align}
-    For $1\Rightarrow3$, condition~1 turns any Kraus representation
-    $T(X)=\sum_jK_jXK_j^\dagger$ into a second one,
-    \begin{align}
-        T(X)
-        &= T^*(X)
-         = \sum_j K_j^\dagger XK_j,
-    \end{align}
-    and the Hermitian recombination of the symmetrized family
-    (Lemma~\ref{lem:hermitian_kraus_of_self_dual}) yields condition~3.
+    Lemma~\ref{lem:transfer_matrix_of_basis_hermitian_iff}, since a completely
+    positive map preserves Hermiticity. By
+    Lemma~\ref{lem:trace_adjoint_of_kraus},
+    \[
+        T(X)=\sum_jK_jXK_j^\dagger
+        \quad\Longrightarrow\quad
+        T^*(X)=\sum_j K_j^\dagger XK_j .
+    \]
+    For Hermitian $K_j$ the two sums agree, which is $3\Rightarrow1$. If
+    $T=T^*$, both sums represent $T$, and
+    Lemma~\ref{lem:hermitian_kraus_of_self_dual} gives condition~3.
 \end{proof}

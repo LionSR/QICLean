@@ -8,23 +8,33 @@
 \section{Source frames, global sampling and idle registers}
 \label{ch:source_constructions}
 
-Schmidt decomposition gives the actual local frames needed for Gaussian
-source replacement. A single product probability space samples every
-position and branch label, while multilinearity expands errors by
-corrected positions. Chronologically appended normalized pure registers
-can be kept idle and discarded without changing the original physical
-density. These are the constructions used in
-\cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
-Applying them to a distributed circuit requires its chronological memory
-spaces, participating parties, source maps, and physical readout.
-The weighted error estimate also requires a contraction bound for the
-exterior operator.
+\begin{tntensors}
+    \tndeclare{E,F}{gate, yellow}
+    \tndeclare{\sqrt\lambda}{gate, green}
+    \tndeclare{\psi}{state, green}
+    \tndeclare{B}{matrix, blue}
+    \tndeclare{J,J^\dagger}{matrix, yellow}
+    \tndeclare{X_1,X_2,X_3}{state, green, wide=2, down}
+    \tndeclare{\Delta_1,\Delta_3}{state, red, wide=2, down}
+    \tndeclare{M}{block, blue, wide=6, left, right, up*6}
+    \tndeclare{v,w}{state, green}
+    \tndeclare{\bar v,\bar w}{state, green, down}
+    \tndeclare{G,G_0,G_1,G_2}{gate, blue}
+    \tndeclare{\gamma,\gamma_0,\gamma_1,\gamma_2}{state, gray}
+    \tndeclare{A,A_1}{isometry, orange}
+    \tndeclare{K}{isometry, yellow}
+\end{tntensors}
+
+These are the constructions used in
+\cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}: Schmidt frames for the Gaussian
+replacement of a source, one probability space for all positions and branches,
+and fresh registers that stay idle until they are discarded.
 % Still required: identify the concrete circuit's coefficient contraction and branch
 % labels; construct its source-party maps and identify its private branch sectors; prove the
 % separated exterior operator contraction; and build the operator network with uniform
 % polynomial link, degree, lifetime, and dimension bounds.
 
-\subsection{Actual Schmidt source frames}
+\subsection{Schmidt source frames}
 
 \begin{theorem}[Schmidt frames and an unbiased replacement]
     \label{thm:construction_schmidt}
@@ -35,16 +45,17 @@ exterior operator.
     Let $L,R$ be finite index sets and let
     $\psi\in\C^L\otimes\C^R$. Set $r=\min(|L|,|R|)$.
     There are nonnegative weights $\lambda_a$ and column isometries
-    $E:\C^r\to\C^L$, $F:\C^r\to\C^R$ such that
+    $E:\C^r\to\C^L$, $F:\C^r\to\C^R$ such that, with
+    $\sqrt\lambda=\diag(\sqrt{\lambda_a})$,
+    \begin{tnmath}
+        \[ \tn[up={L,R}]{ \psi : wide=2 & } = \tn[up={L,R}]{ E & F \\ \sqrt\lambda & | \\ \cup & }\,, \]
+    \end{tnmath}
     \begin{align}
-        \psi        & =\sum_{a=1}^r\sqrt{\lambda_a}\,E|a\rangle\otimes F|a\rangle,
-        \label{eq:construction_schmidt_vector}                                     \\
         E^\dagger E & =F^\dagger F=I_r,
         \qquad \sum_a\lambda_a=\lVert\psi\rVert^2.
         \label{eq:construction_schmidt_mass}
     \end{align}
-    Thus unit vectors give probability weight lists. The zero vector
-    and zero-dimensional spaces are included.
+    Thus unit vectors give probability weight lists.
 
     For an arbitrary second vector
     $\phi\in\C^{\widetilde L}\otimes\C^{\widetilde R}$, choose its
@@ -57,7 +68,7 @@ exterior operator.
         \mathbb E\widehat X_{\mathrm{amb}}=|\psi\rangle\langle\phi|.
         \label{eq:construction_schmidt_replacement}
     \end{align}
-    The ket and bra dimensions may differ. This supplies the Schmidt
+    This supplies the Schmidt
     coordinates in \cite[Equation~(5.6)]{OpenAI2026PolynomialPEPS}.
     % Source: eq:compression-random-source, 04-compression.tex:279--309.
 \end{theorem}
@@ -89,25 +100,19 @@ exterior operator.
     \leanok
     For finite index sets $N,M,Q$, let $B:\C^N\to\C^M$ be rectangular and let
     $J:\C^N\to\C^Q$ satisfy $J^\dagger J=I_N$. Its adjoint domain
-    extension is $\overline B=BJ^\dagger$. It satisfies
-    \begin{align}
-        \overline BJ            & =B,
-        \qquad \overline BJJ^\dagger=\overline B,
-        \label{eq:construction_domain_recovery}    \\
-        \lVert\overline B\rVert & =\lVert B\rVert,
-        \qquad \lVert J\psi\rVert=\lVert\psi\rVert.
-        \label{eq:construction_domain_norm}
-    \end{align}
-    Thus local contractions remain contractions on their common
-    ambient domain. These equalities allow empty domains, empty
-    codomains, and zero or subnormalized vectors.
+    extension is $\overline B=\tninline{\tn{ B & J^\dagger }}$. It satisfies
+    \begin{tnmath}
+        \[ \overline BJ = \tn{ B & J^\dagger & J } = \tn{ B }\,,\qquad \overline BJJ^\dagger = \tn{ B & J^\dagger & J & J^\dagger } = \tn{ B & J^\dagger } = \overline B\,, \]
+    \end{tnmath}
+    and $\lVert\overline B\rVert=\lVert B\rVert$,
+    $\lVert J\psi\rVert=\lVert\psi\rVert$. Thus local contractions remain
+    contractions on their common ambient domain.
     % Source: eq:compression-source-gate, 04-compression.tex:250--268.
 \end{definition}
 
 \begin{proof}\leanok
-    Multiplication by $J^\dagger J=I_N$ proves recovery and range
-    support. The isometry and its adjoint have operator norm at most
-    one. Hence $\lVert BJ^\dagger\rVert\leq\lVert B\rVert$ and
+    The first two equalities are $J^\dagger J=I_N$. The isometry and its adjoint
+    have operator norm at most one. Hence $\lVert BJ^\dagger\rVert\leq\lVert B\rVert$ and
     $\lVert B\rVert=\lVert BJ^\dagger J\rVert\leq\lVert BJ^\dagger\rVert$.
     Apply the same contraction and left-inverse argument to vectors.
 \end{proof}
@@ -137,7 +142,7 @@ exterior operator.
     \end{align}
     For any finite external memory $R$, extension of a map with domain
     $\C^{N_\xi}\otimes\C^R$ through $J_\xi\otimes I_R$ likewise
-    preserves its exact operator norm.
+    preserves its operator norm.
     For a second family of finite private sectors $L_\xi$, their
     inclusions $\widetilde J_\xi$ satisfy
     \begin{align}
@@ -145,7 +150,6 @@ exterior operator.
          & =\lVert\psi\rVert.
         \label{eq:construction_bipartite_sector_norm}
     \end{align}
-    No bound on the private branch dimensions is required.
     These are the common private slot spaces in
     \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
     % Source: eq:compression-source-gate, 04-compression.tex:250--268.
@@ -177,14 +181,14 @@ exterior operator.
     same output row and column sets. Define the multilinear contraction
     \begin{align}
         \mathcal C(X)      & =\sum_x
-        \left(\prod_{p\in P}(X_p)_{x_p^1x_p^2}\right)M_x,
-        \label{eq:construction_contraction}    \\
-        \mathcal C(X)_{ab} & =\sum_x(M_x)_{ab}
-        \prod_{p\in P}(X_p)_{x_p^1x_p^2}.
-        \label{eq:construction_contraction_entry}
+        \left(\prod_{p\in P}(X_p)_{x_p^1x_p^2}\right)M_x.
+        \label{eq:construction_contraction}
     \end{align}
-    Each $X_p$ is an arbitrary rectangular matrix.
-    The coefficient matrices are deterministic and unrestricted.
+    For three positions, with $M$ the array of all entries $(M_x)_{ab}$ and $X_p$ drawn with its
+    row and its column wire downwards,
+    \begin{tnmath}
+        \[ \mathcal C(X)_{ab} = \tn[left=a,right=b]{ X_1 & & X_2 & & X_3 & \\ M & & & & & }\,. \]
+    \end{tnmath}
     % Source: eq:compression-subset-expansion, 04-compression.tex:338--355.
     % Identification with the concrete distributed circuit is a separate statement.
 \end{definition}
@@ -199,7 +203,11 @@ exterior operator.
     Fix exact sources $X_p$, corrections $\Delta_p$, and a set
     $T\subseteq P$. Let $X^{T,+}_p=X_p+\Delta_p$ on $T$ and $X_p$
     outside $T$. For each $S\subseteq T$, let $Z^S_p=\Delta_p$ on $S$
-    and $X_p$ outside $S$. Then
+    and $X_p$ outside $S$; for $P=\{1,2,3\}$ and $S=\{1,3\}$ this is
+    \begin{tnmath}
+        \[ \mathcal C(Z^S) = \tn{ \Delta_1 & & X_2 & & \Delta_3 & \\ M & & & & & }\,. \]
+    \end{tnmath}
+    Then
     \begin{align}
         \mathcal C(X^{T,+}) & =\sum_{S\subseteq T}\mathcal C(Z^S),
         \label{eq:construction_position_sum}                                      \\
@@ -208,15 +216,14 @@ exterior operator.
         \label{eq:construction_nonempty_sum}
     \end{align}
     Taking $T=P$ gives the full replacement expansion. For finite
-    output spaces, its actual rectangular nuclear error satisfies
+    output spaces, its rectangular nuclear error satisfies
     \begin{align}
         \lVert\mathcal C(X+\Delta)-\mathcal C(X)\rVert_1
          & \leq\sum_{\varnothing\ne S\subseteq P}
         \lVert\mathcal C(Z^S)\rVert_1.
         \label{eq:construction_position_norm}
     \end{align}
-    The subsets count positions independently of the number of branch
-    labels. This is the algebraic expansion in
+    This is the algebraic expansion in
     \cite[Equation~(5.9)]{OpenAI2026PolynomialPEPS}.
     % No dimension-free bound for an arbitrary coefficient array is asserted.
 \end{theorem}
@@ -250,13 +257,17 @@ exterior operator.
     \end{align}
     is a probability measure. For $S\subseteq P$ and a deterministic
     choice $\sigma_p\in B_p$ at each $p\in S$, define
-    $\pi_{S,\sigma}(\omega)_p=\omega_{p,\sigma_p}$.
-    Its actual pushforward is
+    $\pi_{S,\sigma}(\omega)_p=\omega_{p,\sigma_p}$. Of the samples $\omega_{pb}$, here for six
+    positions with three branch labels each and $|S|=3$, it keeps the red ones:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ : point \for x=1..6, y=1..3 \\ : point, red \at (2,3) \\ : point, red \at (3,1) \\ : point, red \at (5,2) \\ p : brace, below \on (1,1)..(6,1) \\ b : brace, left \on (1,1)..(1,3) \\ S : region, orange, above \on (2,1)..(3,3),(5,1)..(5,3) }\,. \]
+    \end{tnmath}
+    Its pushforward is
     \begin{align}
         (\pi_{S,\sigma})_*\nu & =\bigotimes_{p\in S}\nu_{p,\sigma_p}.
         \label{eq:construction_selected_law}
     \end{align}
-    The branch choice is fixed before sampling. This realizes the fresh
+    This realizes the fresh
     samples used in \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
     % Source: eq:compression-subset-expansion, 04-compression.tex:338--379.
 \end{definition}
@@ -300,8 +311,6 @@ exterior operator.
         \label{eq:construction_selected_covariance}
     \end{align}
     If $S$ is nonempty, $\mathbb E_\nu z_{il}=0$.
-    The inverse-sample exponent counts corrected positions; unselected
-    positions and branch labels do not contribute.
     This is \cite[Equation~(5.11)]{OpenAI2026PolynomialPEPS}
     on the global probability space.
     % Source: eq:compression-product-covariance, 04-compression.tex:369--407.
@@ -316,7 +325,7 @@ exterior operator.
     the global law. The selected index set has cardinality $|S|$.
 \end{proof}
 
-\begin{theorem}[Unbiasedness of the actual coefficient-contracted sampled output]
+\begin{theorem}[Unbiasedness of the coefficient-contracted sampled output]
     \label{thm:construction_gaussian_contraction}
     \lean{QICLean.ComplexGaussian.gaussianSourceContraction}
     \lean{QICLean.ComplexGaussian.correctedGaussianSourceContraction}
@@ -332,7 +341,7 @@ exterior operator.
     Let $k>0$ and fix a deterministic branch choice $\sigma_p$ at
     every position $p\in P$. Choose nonnegative Schmidt weights
     $\lambda_p,\mu_p$ on the corresponding finite supports.
-    Let $\widehat X_p(\omega_{p,\sigma_p})$ be the actual sampled
+    Let $\widehat X_p(\omega_{p,\sigma_p})$ be the sampled
     source of Definition~\ref{def:source_product}, with exact source
     $X_p$ and correction $\Delta_p=\widehat X_p-X_p$.
     For the finite coefficient contraction of
@@ -347,16 +356,15 @@ exterior operator.
         \label{eq:construction_corrected_output}
     \end{align}
     where $Z^S_p=\Delta_p(\omega_{p,\sigma_p})$ on $S$ and $X_p$
-    outside $S$. These are actual matrix-valued contractions.
-    For each entry label $x=(i_p,l_p)_{p\in P}$, their literal
-    source-entry product is
+    outside $S$.
+    For each entry label $x=(i_p,l_p)_{p\in P}$, their source-entry product is
     \begin{align}
         \prod_{p\in P}(Z^S_p)_{i_pl_p}
          & =\left(\prod_{p\notin S}(X_p)_{i_pl_p}\right)
         z_{x|S}(\omega),
         \label{eq:construction_corrected_entry_factorization}
     \end{align}
-    with $z_{x|S}$ the actual selected coefficient of
+    with $z_{x|S}$ the selected coefficient of
     (\ref{eq:construction_selected_coefficient}). Substitution into
     (\ref{eq:construction_contraction}) gives the corresponding
     finite matrix sum. In particular,
@@ -364,15 +372,13 @@ exterior operator.
         \widehat Y-Y & =\sum_{\varnothing\ne S\subseteq P}Y_S.
         \label{eq:construction_sampled_output_expansion}
     \end{align}
-    On the single global Gaussian law, every $Y_S$ is integrable,
+    On the single global Gaussian law, every $Y_S$ is integrable, and
     $\mathbb E_\nu Y_S=0$ for nonempty $S$.
-    The actual sampled output $\widehat Y$ is integrable and
+    The sampled output $\widehat Y$ is integrable and
     \begin{align}
         \mathbb E_\nu\widehat Y & =Y.
         \label{eq:construction_sampled_output_mean}
     \end{align}
-    The source weights need not sum to one, and the deterministic
-    coefficient matrices have no norm restriction.
     This realizes the corrected-position expansion and its centered
     terms in \cite[Equations~(5.6) and~(5.9)]{OpenAI2026PolynomialPEPS}.
     % Source: eq:compression-random-source and eq:compression-subset-expansion,
@@ -383,7 +389,7 @@ exterior operator.
 \begin{proof}
     \leanok
     \uses{thm:construction_position_expansion, thm:construction_global_moments}
-    Each actual correction entry equals its selected Gaussian
+    Each correction entry equals its selected Gaussian
     coefficient. Factor its product into the constant outside entries
     and the selected-position coefficient to obtain
     (\ref{eq:construction_corrected_entry_factorization}).
@@ -391,7 +397,7 @@ exterior operator.
     matrices prove integrability of $Y_S$. Their nonempty selected
     products have zero mean by
     Theorem~\ref{thm:construction_global_moments}.
-    Integrate the literal nonempty-position expansion. Adding the
+    Integrate the nonempty-position expansion. Adding the
     constant $Y$ gives both integrability of $\widehat Y$ and its
     exact matrix-valued expectation.
 \end{proof}
@@ -408,7 +414,7 @@ exterior operator.
     $O:\C^{I\times T}\to\C^{L\times U}$ be a contraction, where
     $I=\prod_{p\in S}(A_{p,\sigma_p}\times A_{p,\sigma_p})$ and
     $L=\prod_{p\in S}(C_{p,\sigma_p}\times C_{p,\sigma_p})$.
-    For the actual selected coefficients of
+    For the selected coefficients of
     (\ref{eq:construction_selected_coefficient}), set
     \begin{align}
         Z_\sigma(\omega) & =\sum_{i,l}z_{il}(\omega)
@@ -421,8 +427,7 @@ exterior operator.
         \mathbb E_\nu\lVert Z_\sigma\rVert_1 & \leq k^{-|S|/2}.
         \label{eq:construction_global_error}
     \end{align}
-    Zero weights and differing finite Schmidt supports are allowed.
-    The empty selected set is included. This is the fixed-choice
+    This is the fixed-choice
     estimate of \cite[Equation~(5.18)]{OpenAI2026PolynomialPEPS}.
     % Source: eq:compression-one-choice, 04-compression.tex:529--561.
     % O is supplied with an explicit operator-norm bound; no circuit-derived bound is assumed proved.
@@ -464,7 +469,7 @@ exterior operator.
     Coordinate tensor products satisfy
     $(v\otimes w)_{ij}=v_iw_j$ and
     $\lVert v\otimes w\rVert=\lVert v\rVert\lVert w\rVert$.
-    Their actual outer products satisfy
+    Their outer products satisfy
     \begin{align}
         |v\otimes w\rangle\langle v\otimes w|
                                  & =|v\rangle\langle v|\otimes|w\rangle\langle w|,
@@ -473,13 +478,10 @@ exterior operator.
         \label{eq:construction_pure_trace}
     \end{align}
     Thus normalized $\gamma_t$ give $\lVert\Gamma_t\rVert=1$.
-    Discarding any normalized pure factor $w$ gives
-    \begin{align}
-        \Tr_w(|v\otimes w\rangle\langle v\otimes w|)
-         & =|v\rangle\langle v|,
-        \label{eq:construction_pure_discard}
-    \end{align}
-    including zero or subnormalized $v$.
+    Discarding any normalized pure factor $w$ gives, for every $v$,
+    \begin{tnmath}
+        \begin{equation} \tn[trace=y_2]{ v & w \\ \bar v & \bar w } = \tn{ \bar w \\ w }\;\cdot\;\tn{ v \\ \bar v } = \tn{ v \\ \bar v }\,. \label{eq:construction_pure_discard} \end{equation}
+    \end{tnmath}
     % Source: eq:compression-effect-circuit-error, 04-compression.tex:199--229.
     % The fresh register types and vectors are supplied; arbitrary discarded entangled
     % registers are not identified with normalized fresh pure factors.
@@ -500,28 +502,18 @@ exterior operator.
     \lean{Matrix.kronecker_one_tensorVector}
     \leanok
     \uses{def:construction_inventory, thm:root_channel}
-    For $G:\C^D\to\C^{D'}$ and $\gamma\in\C^B$, define
-    $A_{G,\gamma}:\C^D\to\C^{D'\times B}$ by
-    $(A_{G,\gamma})_{(y,e),x}=G_{yx}\gamma_e$.
-    For an arbitrary $A:\C^D\to\C^{D'\times B}$ and an old inventory
-    $J$, its idle lift $\mathcal L_J(A)$ is given by
-    \begin{align}
-        \mathcal L_J(A)_{(y,(j,e)),(x,j')}
-         & =A_{(y,e),x}\delta_{jj'}.
-        \label{eq:construction_idle_coefficients}
-    \end{align}
-    This is $A\otimes I_J$ followed by the stated output permutation.
-    On an arbitrary vector $\xi$,
-    $(\mathcal L_J(A)\xi)_{y,j,e}=\sum_x A_{(y,e),x}\xi_{x,j}$.
-    In particular,
-    \begin{align}
-        A_{G,\gamma}v & =Gv\otimes\gamma,
-        \label{eq:construction_append_action}       \\
-        \mathcal L_J(A_{G,\gamma})(v\otimes w)
-                      & =Gv\otimes(w\otimes\gamma).
-        \label{eq:construction_idle_action}
-    \end{align}
-    The actual operator bounds are
+    For $G:\C^D\to\C^{D'}$ and $\gamma\in\C^B$, and for an arbitrary
+    $A:\C^D\to\C^{D'\times B}$ and an old inventory $J$, define
+    $A_{G,\gamma}:\C^D\to\C^{D'\times B}$ and the idle lift
+    $\mathcal L_J(A):\C^{D\times J}\to\C^{D'\times(J\times B)}$ by
+    \begin{tnmath}
+        \[ A_{G,\gamma} = \tn[up={D',B},down=D]{ G & \gamma }\,,\qquad \mathcal L_J(A) = \tn[up={D',J,B},down={D,J}]{ | & \times & \\ A & & | }\,. \]
+    \end{tnmath}
+    In particular $A_{G,\gamma}v=Gv\otimes\gamma$ and
+    \begin{tnmath}
+        \begin{equation} \mathcal L_J(A_{G,\gamma})(v\otimes w) = \tn[up={D',J,B}]{ | & \times & \\ G & \gamma & | \\ v & & w } = \tn[up={D',J,B}]{ G & | & \gamma \\ v & w & } = Gv\otimes(w\otimes\gamma)\,. \label{eq:construction_idle_action} \end{equation}
+    \end{tnmath}
+    The operator bounds are
     \begin{align}
         \lVert A_{G,\gamma}\rVert   & \leq\lVert G\rVert\lVert\gamma\rVert,
         \label{eq:construction_append_norm}                                 \\
@@ -535,11 +527,11 @@ exterior operator.
     \end{align}
     Likewise $(K\otimes I_J)(v\otimes w)=Kv\otimes w$ and
     $\lVert K\otimes I_J\rVert\leq\lVert K\rVert$ for arbitrary
-    rectangular $K$. No dimension lower bounds are needed.
+    rectangular $K$.
     % Source: eq:compression-effect-circuit-error, 04-compression.tex:199--229.
 \end{definition}
 
-\begin{theorem}[Actual chronological prefixes and their discarded densities]
+\begin{theorem}[Chronological prefixes and their discarded densities]
     \label{thm:construction_chronological_density}
     \lean{Matrix.chronologicalGarbageChain}
     \lean{Matrix.chronologicalReplacementChain}
@@ -554,7 +546,7 @@ exterior operator.
     \leanok
     \uses{def:construction_inventory, def:construction_idle_gates}
     Let $D_t$ be finite changing memory spaces and let
-    $G_t:\C^{D_t}\to\C^{D_{t+1}}$. Define actual ideal and replacement
+    $G_t:\C^{D_t}\to\C^{D_{t+1}}$. Define ideal and replacement
     stages on the accumulated inventory by
     \begin{align}
         \overline G_t & =\mathcal L_{J_t}(A_{G_t,\gamma_t}),
@@ -569,7 +561,10 @@ exterior operator.
          & =C_t\psi\otimes\Gamma_t.
         \label{eq:construction_chronological_prefix}
     \end{align}
-    This equality requires no normalization assumptions.
+    For three stages,
+    \begin{tnmath}
+        \[ \overline C_3(\psi\otimes\Gamma_0) = \tn[up={D_3,B_0,B_1,B_2}]{ G_2 & | & | & \gamma_2 \\ G_1 & | & \gamma_1 & \\ G_0 & \gamma_0 & & \\ \psi & & & } = C_3\psi\otimes\gamma_0\otimes\gamma_1\otimes\gamma_2\,. \]
+    \end{tnmath}
     If every $\gamma_t$ is normalized, discarding $J_t$ gives exactly
     $|C_t\psi\rangle\langle C_t\psi|$. Also,
     \begin{align}
@@ -592,9 +587,8 @@ exterior operator.
                       & =\Tr_E(|KC_t\psi\rangle\langle KC_t\psi|).
         \label{eq:construction_original_density}
     \end{align}
-    The density identity assumes only normalization of the supplied
-    fresh vectors; the gates, readout, and input need not be normalized.
-    It is the unchanged physical density preceding
+    The density identity assumes only normalization of the
+    fresh vectors. It is the unchanged physical density preceding
     \cite[Equation~(5.3)]{OpenAI2026PolynomialPEPS}.
     % Source: eq:compression-effect-circuit-error, 04-compression.tex:199--229.
     % Per-stage fresh registers, working-memory gates, replacements, and common K are given.
@@ -632,7 +626,7 @@ exterior operator.
     $\lVert\psi\rVert\leq1$, and $\lVert K\rVert\leq1$.
     Choose a finite set of marked stages $S$ and $\delta\geq0$, with
     $\lVert A_t-A_{G_t,\gamma_t}\rVert\leq\delta$ for every $t\in S$.
-    Define the actual augmented replacement stages
+    Define the augmented replacement stages
     \begin{align}
         H_t & =\begin{cases}
                    \overline A_t/(1+\delta), & t\in S,    \\
@@ -640,8 +634,12 @@ exterior operator.
                \end{cases}
         \label{eq:construction_marked_inventory_gates}
     \end{align}
+    For three stages and $S=\{1\}$, the replacement $A_1$ may correlate its two outputs, and
+    \begin{tnmath}
+        \[ H_2H_1H_0(\psi\otimes\Gamma_0) = \frac1{1+\delta}\;\tn[up={D_3,B_0,B_1,B_2}]{ G_2 & | & | & \gamma_2 \\ | & \times & & \\ A_1 & & | & \\ G_0 : wide=2, up*1, down*1 & & \gamma_0 & \\ \psi : wide=2, up*1 & & & }\,. \]
+    \end{tnmath}
     Put $v_H=(K\otimes I_{J_n})H_{n-1}\cdots H_0
-        (\psi\otimes\Gamma_0)$ and define the actual physical densities
+        (\psi\otimes\Gamma_0)$ and define the physical densities
     \begin{align}
         \rho_H & =\Tr_E\Tr_{J_n}(|v_H\rangle\langle v_H|),
         \qquad
@@ -653,8 +651,6 @@ exterior operator.
         \lVert\rho_H-\rho_G\rVert_1 & \leq4|S|\delta.
         \label{eq:construction_original_error}
     \end{align}
-    Only marked stages require approximation. Unmarked stages are exact.
-    Marks beyond the final stage merely weaken the bound.
     For $\epsilon\geq0$ and $|S|>0$, taking
     $\delta=\epsilon/(8|S|)$ gives error at most $\epsilon/2$.
     This is the comparison with the original physical density in

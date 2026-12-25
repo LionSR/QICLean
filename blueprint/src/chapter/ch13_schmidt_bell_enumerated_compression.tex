@@ -1,5 +1,11 @@
 \section{Enumeration in fixed compressed coordinates}
 
+\begin{tntensors}
+    \tndeclare{Z_D,Z_E,Z_D^*,Z_E^*}{matrix, yellow}
+    \tndeclare{T,T^*}{matrix, orange}
+    \tndeclare{A^D,A^E}{matrix, blue}
+\end{tntensors}
+
 \begin{theorem}[Compressed band products under enumeration]
     \label{thm:schmidt_bell_enumerated_band_product}
     \lean{ManyBody.replicaMetric_compressed_bandProduct_enumerate_C}
@@ -37,9 +43,7 @@
     with the last product in increasing order of $g$. Then
     $B^D_{j,g}=B^E_{j,g}$ for every $j,g$, and $M_D=M_E$.
     A singular matrix is assigned inverse zero.
-    No isometry, positivity, disjointness or nesting assumption is needed.
-    The statement includes zero columns, an empty band family and empty
-    coordinate sets. It identifies the compressed matrices used in
+    This identifies the compressed matrices used in
     \cite[Section~8, lines~80--110, 283--308 and~370--381]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}
@@ -49,14 +53,12 @@
     hence the label weights. It intertwines every subsystem copy action,
     so $W^D_{Q,k}(x,y)=W^E_{Q,k}(e_kx,e_ky)$.
     Inverse, ordered multiplication and squaring preserve this identity.
-    Changing both summation variables by $e_k$ in each compressed matrix
-    entry therefore gives
-    \begin{align*}
-        (Z_D^*A^D_{j,g}Z_D)_{a,b}
-        & = \sum_{x,y\in\mathcal H_E^k}
-        \overline{Z_E(x,a)}\,A^E_{j,g}(x,y)\,Z_E(y,b)
-        = (Z_E^*A^E_{j,g}Z_E)_{a,b}.
-    \end{align*}
+    With the permutation matrix $T$ of $e_k$, $(Tf)(x)=f(e_kx)$, we have
+    $Z_D=TZ_E$ and $A^D=TA^ET^*$ for $A^\sigma=A^\sigma_{j,g}$, and
+    therefore
+    \begin{tnmath}
+        \[ \tn{ Z_D^* & A^D & Z_D } = \tn{ Z_E^* & T^* & T & A^E & T^* & T & Z_E } = \tn{ Z_E^* & A^E & Z_E }\,. \]
+    \end{tnmath}
     Equal leaf inputs give equal evaluations of the same tree, and then
     equal ordered products.
 \end{proof}
@@ -73,18 +75,15 @@
     $v_D=\mathrm{pre}_{k,\ell}^{\Omega}\circ G_k$.
     For any $Z_D:\C^n\to\ell^2(\mathcal H_D^k)$ define
     $Z_E(x,a)=Z_D(e_k^{-1}x,a)$. Then $Z_D^*v_D=Z_E^*v_E$.
-    No normalization or positive selected-mass hypothesis is imposed.
     This is the compressed form of the coordinate identification in
     \cite[Section~8, lines~130--147, 240--254 and~283--290]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}
     \leanok
     \uses{thm:schmidt_bell_enumerated_prevector}
-    The prevector identity gives $v_D=v_E\circ e_k$. Changing the summation
-    variable by $e_k$ gives, for each column $a$,
-    \begin{align*}
-        (Z_D^*v_D)_a
-        & = \sum_{x\in\mathcal H_E^k}\overline{Z_E(x,a)}\,v_E(x)
-        = (Z_E^*v_E)_a.
-    \end{align*}
+    The prevector identity gives $v_D=v_E\circ e_k=Tv_E$ with the
+    permutation matrix $T$ of $e_k$, and $Z_D=TZ_E$. Hence
+    \begin{tnmath}
+        \[ \tn{ Z_D^* & v_D : end, green } = \tn{ Z_E^* & T^* & T & v_E : end, green } = \tn{ Z_E^* & v_E : end, green }\,. \]
+    \end{tnmath}
 \end{proof}

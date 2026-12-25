@@ -1,6 +1,12 @@
 \section{Removal of the bad-copy exponential}
 \label{sec:replica_bad_copy_exponential}
 
+\begin{tntensors}
+    \tndeclare{R_\Omega}{gate, green}
+    \tndeclare{I-R_\Omega}{gate, red}
+    \tndeclare{u}{state, blue}
+\end{tntensors}
+
 \begin{theorem}[Removal on the bad symmetric subspace]
 \label{thm:grouped_signed_exponential_comparison}
 \lean{TensorPower.re_dotProduct_exp_grouped_signedLabelEntropy_le}
@@ -18,7 +24,7 @@ on the bad copies, then every $a\ge0$ satisfies
  &\le\langle v,e^{-aG_g}v\rangle.
  \label{eq:grouped_signed_exponential}
 \end{align}
-Both expectations are real. No normalization of $v$ is assumed.
+Both expectations are real.
 \end{theorem}
 \begin{proof}\leanok
 Let $\Pi_b$ be simultaneous symmetry on the bad copies. Its
@@ -31,20 +37,22 @@ $A=-aG_g$ and $B=-aG_b$.
 \end{proof}
 
 Let the five factors be ordered as $Q,Y,V,C,R$. Denote by $\Gamma_k$
-the coordinate equivalence
-\begin{align}
- \Gamma_k(x)
- &=\bigl((x_{j,Q},x_{j,Y},x_{j,V})_{j=0}^{k-1},
-          ((x_{j,C})_{j=0}^{k-1},(x_{j,R})_{j=0}^{k-1})\bigr).
-\end{align}
+the coordinate equivalence that collects the physical factors $P=(Q,Y,V)$ of the
+$k$ copies, then their factors $C$, then their factors $R$, each in the order of the
+copies. For $k=2$,
+\begin{tnmath}
+    \[ \Gamma_2 : \tn[up={P,P,C,C,R,R}, down={P,C,R,P,C,R}]{ : perm={1,4,2,5,3,6} & & & & & }\,. \]
+\end{tnmath}
 For a physical vector $\Omega$, set
 $R_\Omega=|\Omega\rangle\langle\Omega|$ and
 $E_B=\bigotimes_{j=0}^{k-1} E_j$, where $E_j=I-R_\Omega$ for
-$j\in B$ and $E_j=R_\Omega$ otherwise. These are algebraic
-operators for arbitrary $\Omega$; when $\Omega$ has norm one,
-$E_B$ is the corresponding excitation projection.
+$j\in B$ and $E_j=R_\Omega$ otherwise; when $\Omega$ has norm one,
+$E_B$ is the corresponding excitation projection. For $k=5$ and $B=\{1,3\}$,
+\begin{tnmath}
+    \[ E_B = \tn{ R_\Omega & I-R_\Omega & R_\Omega & I-R_\Omega & R_\Omega }\,. \]
+\end{tnmath}
 
-\begin{theorem}[Symmetry of the actual bad-copy component]
+\begin{theorem}[Symmetry of the bad-copy component]
 \label{thm:actual_bad_copy_component_symmetry}
 \lean{TensorPower.fiveFactorCopiesEquiv_simultaneous_permOp,
   Matrix.replicaGoodBadSplit_bad_image,
@@ -55,7 +63,7 @@ copies and both auxiliary copy registers. Let
 $w=(E_B\otimes I_{C^k\otimes R^k})u$ and $f=w\circ\Gamma_k$.
 Enumerate the complement of $B$ as the good copies and $B$ as the
 bad copies. Then $f$ is simultaneously symmetric under permutation
-of the bad copies. No normalization of $u$ or $\Omega$ is required.
+of the bad copies.
 This is the symmetry inheritance in
 \cite[Section~8, lines 441--456]{OpenAI2026AreaLaw}.
 \end{theorem}
@@ -63,12 +71,17 @@ This is the symmetry inheritance in
 The equivalence $\Gamma_k$ carries simultaneous copy permutation
 to its physical and two auxiliary tensor factors. A permutation
 within $B$ preserves $B$, so covariance of the excitation operators
-gives $U_\sigma E_B=E_BU_\sigma$. Thus the physical excitation
+gives $U_\sigma E_B=E_BU_\sigma$. For $B$ of the last two copies out of
+three,
+\begin{tnmath}
+    \[ \tn{ | & \times & \\ R_\Omega & I-R_\Omega & I-R_\Omega } = \tn{ R_\Omega & I-R_\Omega & I-R_\Omega \\ | & \times & }\,. \]
+\end{tnmath}
+Thus the physical excitation
 operation preserves the original simultaneous symmetry for every
 bad-copy permutation. Pulling back by $\Gamma_k$ proves the claim.
 \end{proof}
 
-\begin{theorem}[Removal for the literal excitation component]
+\begin{theorem}[Removal for the excitation component]
 \label{thm:actual_component_bad_exponential_removal}
 \lean{Matrix.replicaExcitationComponent_exp_grouped_le_good}
 \leanok
@@ -77,8 +90,7 @@ bad-copy permutation. Pulling back by $\Gamma_k$ proves the claim.
 With the same $u,\Omega,B,w,f$ as in
 Theorem~\ref{thm:actual_bad_copy_component_symmetry}, take
 $P=Q\cup C$ and $F=V\cup R$. Then
-(\ref{eq:grouped_signed_exponential}) holds for this actual
-component $f$, with these regions and every $a\ge0$.
+(\ref{eq:grouped_signed_exponential}) holds for this component $f$, with these regions and every $a\ge0$.
 \end{theorem}
 \begin{proof}\leanok
 The three regions are disjoint and cover all five factors.

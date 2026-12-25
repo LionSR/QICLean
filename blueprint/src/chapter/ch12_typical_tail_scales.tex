@@ -22,12 +22,9 @@ $c=(32\sqrt{(1+\theta)C})^{-1}$, one has
 \end{theorem}
 \begin{proof}
 \leanok
-Since $n>1$, the logarithm is positive. The budget bound gives
+The budget bound gives
 $32\sqrt{(1+\theta)\mathcal B}
 \le32\sqrt{(1+\theta)C}\sqrt n(\log n)^6$.
-Divide the identity $n^{3/5}=n^{1/10}\sqrt n$ by this positive upper bound.
+Divide $n^{3/5}=n^{1/10}\sqrt n$ by this upper bound, which is positive because $n>1$.
 \end{proof}
 
-This numerical statement does not supply a physical cut budget or a
-marginal-tail estimate for a Hamiltonian; those estimates are separate
-inputs to its application.

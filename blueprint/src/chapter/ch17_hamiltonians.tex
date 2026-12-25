@@ -3,12 +3,19 @@
 
 This chapter treats the spectral notions attached to the Hamiltonian of an
 interaction, with the notation of Chapters~\ref{ch:sites}
-and~\ref{ch:dynamics}. The ground space and the gap are defined for any
-square matrix, so they apply to the Hamiltonian of an interaction as it stands.
-The gap hypothesis of the two-dimensional area law~\cite{OpenAI2026AreaLaw} and
+and~\ref{ch:dynamics}. The gap hypothesis of the two-dimensional area law~\cite{OpenAI2026AreaLaw} and
 of the polynomial approximation by projected entangled pair
 states~\cite{OpenAI2026PolynomialPEPS} is shown to be the same as a gap with a
 one-dimensional ground space.
+
+In the pictures of operators each wire is a site or a group of sites and time runs upwards.
+
+\begin{tntensors}
+    \tndeclare{A,B,h}{gate, red}
+    \tndeclare{h_{\mathrm B}}{gate, red, wide=2}
+    \tndeclare{\Omega}{state, green, wide=2}
+    \tndeclare{u,v}{state, green}
+\end{tntensors}
 
 \section{Ground spaces and gaps}
 \label{sec:hamiltonians_gap}
@@ -221,9 +228,17 @@ one-dimensional ground space.
     \leanok
     \uses{def:hamiltonians_gap}
     Let $A$ and $B$ be Hermitian, let $\Delta$ be real, and let $\Omega$ be a unit
-    vector. If $H=A\otimes1+1\otimes B$ is gapped at $E_0$ with gap $\Delta$ and
-    $\ker(H-E_0)=\C\Omega$, then there are real numbers $a,b$ and unit vectors
-    $u,v$ with $\Omega=u\otimes v$ and $E_0=a+b$, such that $A$ is gapped at $a$
+    vector. If
+    \begin{tnmath}
+        \[ H = \tn{ A & | } + \tn{ | & B } \]
+    \end{tnmath}
+    is gapped at $E_0$ with gap $\Delta$ and
+    $\ker(H-E_0)=\C\Omega$, then there are real numbers $a,b$ with $E_0=a+b$ and unit vectors
+    $u,v$ with
+    \begin{tnmath}
+        \[ \tn{ \Omega & } = \tn{ u & v }\,, \]
+    \end{tnmath}
+    such that $A$ is gapped at $a$
     with gap $\Delta$ and $\ker(A-a)=\C u$, and $B$ is gapped at $b$ with gap
     $\Delta$ and $\ker(B-b)=\C v$. This is the converse of
     Theorem~\ref{thm:hamiltonians_gap_kronecker_sum}, and the spectral step in
@@ -306,6 +321,10 @@ one-dimensional ground space.
     $H_\Phi$ is gapped at $E_0$ with gap $\Delta$ and
     $\ker(H_\Phi-E_0)=\C\Omega$, then $S_\Omega(B)=0$
     \cite[Lemma~2.2]{OpenAI2026AreaLaw}.
+    On a chain with the bonds drawn, the region $B$ is such a region:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ B : region, blue, above \on (4,1)..(8,1) \\ \wire (x,1), (x+1,1) \for x=1..2 \\ \wire (x,1), (x+1,1) \for x=4..7 \\ \wire (9,1), (10,1) \\ : point \for x=1..10 }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{cor:hamiltonians_cut_product_ground, thm:sites_place_range,
@@ -341,7 +360,6 @@ kernel, either from the quadratic form or from the norm.
               every $v\perp\ker H$.
         \item $\Delta\lVert v\rVert\le\lVert Hv\rVert$ for every $v\perp\ker H$.
     \end{enumerate}
-    The kernel may be zero, and no sign of $\Delta$ is assumed.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:gap_eigenvalue_forms}
@@ -368,7 +386,6 @@ kernel, either from the quadratic form or from the norm.
         \item $\ker H\neq0$ and $\Delta\lVert v\rVert\le\lVert Hv\rVert$ for every
               $v\perp\ker H$.
     \end{enumerate}
-    No sign of $\Delta$ is assumed.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hamiltonians_kernel_spectrum}
@@ -694,8 +711,7 @@ kernel, either from the quadratic form or from the norm.
     $R$~\cite{OpenAI2026AreaLaw}; and the $w\times h$ square lattice with one term
     on each vertex and one on the two endpoints of each
     edge~\cite{OpenAI2026PolynomialPEPS}, of which the $L\times L$ square is the
-    case $w=h=L$. Hermiticity and norm bounds of the terms are hypotheses of the
-    statements about a model, not part of the model.
+    case $w=h=L$.
 \end{definition}
 
 \begin{definition}[Bond interactions on the chain]
@@ -711,6 +727,10 @@ kernel, either from the quadratic form or from the norm.
     interaction of range one: its term on the bond $\{i,i+1\}$ is the bond term, and
     its terms on all other supports of range one, the single sites among them, vanish.
     By Lemma~\ref{lem:dynamics_interaction_extend} it has the same Hamiltonian.
+    For $L=5$, with time upwards, the Hamiltonian is
+    \begin{tnmath}
+        \[ \tn{ h_0 : gate, red, wide=2 & & | & | & | } + \tn{ | & h_1 : gate, red, wide=2 & & | & | } + \tn{ | & | & h_2 : gate, red, wide=2 & & | } + \tn{ | & | & | & h_3 : gate, red, wide=2 & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Padding a bond interaction]
@@ -727,6 +747,10 @@ kernel, either from the quadratic form or from the norm.
     $j+1$~\cite[lines 652--678]{Landau2013PolynomialTime}. For $L\ge1$ the bonds $j\ge L-1$
     are the bonds $\{v-1,v\}$ of the added sites $v\ge L$; for $L=0$ the site $0$ lies on
     no such bond.
+    For $L=4$ and $N=8$:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ \Phi : region, blue, above \on (1,1)..(4,1) \\ p_v : brace, below \on (5,1)..(8,1) \\ \wire (x,1), (x+1,1) : red \for x=1..3 \\ : point \for x=1..4 \\ : point, orange \for x=5..8 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Padding a bond interaction]
@@ -853,6 +877,10 @@ kernel, either from the quadratic form or from the norm.
     local term~\cite{Landau2013PolynomialTime}, a sum over the natural numbers
     $i<N+1-k$. Terms that vary with the position $i$ form the interaction of operators
     placed along the windows $[i,i+k)$.
+    For $k=3$ and $N=6$,
+    \begin{tnmath}
+        \[ \tn{ h : wide=3 & & & | & | & | } + \tn{ | & h : wide=3 & & & | & | } + \tn{ | & | & h : wide=3 & & & | } + \tn{ | & | & | & h : wide=3 & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[A rectangle interaction on the plane]
@@ -936,6 +964,10 @@ kernel, either from the quadratic form or from the norm.
         A_ix=e_ix,\qquad A_i\ge e_i\qquad(i\in I)
     \]
     \cite[lines 979--1005]{Arad2016RigorousRG}.
+    The regions $R_i$ need not cover all sites:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ R_1 : region, blue, below \on (1,1)..(3,2) \\ R_2 : region, orange, below \on (5,1)..(6,3) \\ R_3 : region, green, below \on (8,1)..(10,1) \\ : point \for x=1..10, y=1..3 }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:sites_supported_mono, thm:sites_place_range, lem:sites_place_hom,
@@ -974,27 +1006,12 @@ kernel, either from the quadratic form or from the norm.
     of~\cite[lines 873--886, 979--1005 and 1010--1024]{Arad2016RigorousRG}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:sites_supported_commute, lem:sites_supported_mono, thm:sites_place_range,
-        lem:sites_place_norm_order, lem:sites_place_hom, thm:hamiltonians_gap_kronecker_sum,
-        thm:hamiltonians_least_eigenvector, thm:hamiltonians_product_vector_inner,
-        thm:partial_clipping_common_vector, thm:partial_clipping_norm_budget,
+    \uses{lem:sites_supported_commute, thm:hamiltonians_disjoint_common_ground,
+        thm:hamiltonians_least_eigenvector, thm:partial_clipping_common_vector, thm:partial_clipping_norm_budget,
         thm:partial_clipping_commutation, thm:partial_clipping_high_projection,
         thm:positive_boundary_ground_energy, thm:normalized_eigenvector_energies}
-    For two regions $S$ and its complement, the cut along $S$ writes the two
-    operators as $A_0\otimes1$ and $1\otimes B_0$; the product of unit
-    eigenvectors of $A_0$ and $B_0$ for their least eigenvalues attains both
-    minima. For a finite family, induct on the number of regions. For the set $s$ of
-    indices already treated, with common vector $x$,
-    \[
-        B_s=\sum_{i\in s}(A_i-e_i)\ge0,\qquad B_sx=0,
-    \]
-    and $B_s$ is supported on $\bigcup_{i\in s}R_i$, which is disjoint from the
-    region $R_j$ of the next index $j$. The two-region case applied to $B_s$ and
-    $A_j$ gives a new common vector $x'$ with $B_sx'=0$ and $A_jx'=e_jx'$, and since
-    every $A_i-e_i$ is positive, $B_sx'=0$ forces $(A_i-e_i)x'=0$ for every
-    $i\in s$.
-    The least eigenvalue of an operator is determined by any unit eigenvector
-    attaining a positive lower bound, so the energies stay the regional minima.
+    Theorem~\ref{thm:hamiltonians_disjoint_common_ground} gives $e_i$ and $x$;
+    $e_i$ is the least eigenvalue of $A_i$.
     Disjoint supports imply commutation. The partial-clipping inequalities of
     Theorems~\ref{thm:partial_clipping_common_vector},
     \ref{thm:partial_clipping_norm_budget}, \ref{thm:partial_clipping_commutation}
@@ -1057,8 +1074,7 @@ of~\cite[lines 652--678]{Landau2013PolynomialTime}.
         h_i\psi=e_i\psi,\qquad h_i\ge e_i\qquad(i\in I),
     \]
     that is, one vector minimizes the energy of every term
-    \cite[line 537]{Cirac2021Matrix}. Neither the energies $e_i$ nor the sign
-    of the terms are fixed. For a translation-invariant chain with the local
+    \cite[line 537]{Cirac2021Matrix}. For a translation-invariant chain with the local
     minimum normalized to $0$ this is the definition in
     \cite[lines 796--808]{Sanz2010Quantum} and \cite[lines 311--326]{PerezGarcia2007Matrix}.
 \end{definition}
@@ -1449,6 +1465,10 @@ interval.
     the $m$-fold Bell-pair product state
     $\ket{\psi_m}=\ket{\Phi^+}^{\otimes m}$ with amplitudes
     $\psi_m(\sigma)=\prod_{j=0}^{m-1}\Phi^+(\sigma_{2j},\sigma_{2j+1})$.
+    With a bent line for $\ket{00}+\ket{11}$, the state $\ket{\psi_m}$ is, for $m=3$,
+    \begin{tnmath}
+        \[ \ket{\psi_3} = 2^{-3/2}\;\tn{ \cup & & \cup & & \cup & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Bell-dimer bond bounds and Hamiltonian]
@@ -1554,23 +1574,16 @@ interval.
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    Sending each even site $2j\in J_m$ to $2j+1\in J_m^c$ induces a bijection
-    $e$ from configurations $a$ on $J_m$ to configurations $b$ on $J_m^c$ such
-    that the cut amplitude of $\ket{\psi_m}$ at $(a,b)$ is $2^{-m/2}$ when
-    $b=e(a)$ and $0$ otherwise. Summing over $b$ in the partial trace gives
-    $(\rho_{J_m})_{a,a'}=2^{-m}\delta_{a,a'}$. In the tensor bipartition,
-    \begin{align}
-        \Phi_m\ket{\psi_m}
-         & = 2^{-m/2}\sum_a \ket{a}\otimes\ket{e(a)}, \nonumber \\
-        (P_W\otimes\Id)\,\Phi_m\ket{\psi_m}
-         & = 2^{-m/2}\sum_a (P_W\ket{a})\otimes\ket{e(a)}.
-        \label{eq:bell_dimer_bipartite}
-    \end{align}
-    Since $\{\ket{e(a)}\}$ is orthonormal and an orthonormal basis
-    $\{u_k\}_{k=1}^{\dim_{\C}W}$ of $W$ gives
-    $\sum_a\lVert P_W\ket{a}\rVert^2=\sum_k\sum_a|\braket{u_k}{a}|^2=\dim_{\C}W$,
-    taking squared norms in~(\ref{eq:bell_dimer_bipartite})
-    yields~(\ref{eq:bell_dimer_overlap}).
+    Sending each even site $2j\in J_m$ to $2j+1\in J_m^c$ identifies the
+    configurations on $J_m$ and on $J_m^c$. With the left wire for $J_m$ and the
+    right wire for $J_m^c$, $\Phi_m\ket{\psi_m}$ is $2^{-m/2}$ times one bent line, so
+    \begin{tnmath}
+        \begin{gather*}
+            \rho_{J_m} = 2^{-m}\;\tn[trace=y_2]{ \cup & \\ \cap & } = 2^{-m}\;\tn{ | }\,, \\
+            \bigl\lVert(P_W\otimes\Id)\,\Phi_m\ket{\psi_m}\bigr\rVert^2
+            = 2^{-m}\;\tn{ \cap & \\ P_W : gate, green & | \\ \cup & } = 2^{-m}\tr P_W = \frac{\dim_{\C}W}{2^m}\,.
+        \end{gather*}
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Exact even-site viability threshold]

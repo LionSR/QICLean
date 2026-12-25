@@ -2,9 +2,7 @@
 \label{sec:kramers_degeneracy}
 
 An anti-unitary symmetry of square $-\Id$ forces every eigenvalue of a
-commuting Hermitian operator to be at least two-fold degenerate.  This section
-formalizes Kramers' theorem together with its antisymmetric-intertwiner
-relaxation, whose printed form requires a correction
+commuting Hermitian operator to be at least two-fold degenerate
 \cite[Chapter~3]{Wolf2012Quantum}.
 
 \begin{lemma}[Independent eigenvectors give degeneracy]
@@ -57,9 +55,8 @@ relaxation, whose printed form requires a correction
 Writing $T=\Gamma V$ with $\Gamma$ complex conjugation and $V$ unitary, the
 hypotheses of Theorem~\ref{thm:kramers_degeneracy} become
 $HV^\dagger=V^\dagger H^T$ and $V^T=-V$.  Wolf then relaxes the unitary to a
-general antisymmetric intertwiner.  The two calculations behind the theorem
-survive the relaxation verbatim; only the nonvanishing of the second
-eigenvector does not (Remark~\ref{rem:kramers_ii_counterexample}).
+general antisymmetric intertwiner, for which the second eigenvector may vanish
+(Remark~\ref{rem:kramers_ii_counterexample}).
 
 \begin{lemma}[The partner eigenvector]
     \label{lem:kramers_partner}
@@ -83,9 +80,8 @@ eigenvector does not (Remark~\ref{rem:kramers_ii_counterexample}).
     equation gives $H^{T}\ket{\overline\psi}=\lambda\ket{\overline\psi}$, and
     the intertwining relation yields
     $H\,A\ket{\overline\psi}=AH^{T}\ket{\overline\psi}
-        =\lambda\,A\ket{\overline\psi}$.  For the orthogonality, antisymmetry makes
-    the quadratic form of $A$ its own negative:
-    $\braket{\psi}{A\overline\psi}=-\braket{\psi}{A\overline\psi}$.
+        =\lambda\,A\ket{\overline\psi}$.  Antisymmetry gives
+    $\braket{\psi}{A\overline\psi}=-\braket{\psi}{A\overline\psi}=0$.
 \end{proof}
 
 \begin{remark}
@@ -105,8 +101,7 @@ eigenvector does not (Remark~\ref{rem:kramers_ii_counterexample}).
     \end{align}
     Then $H$ is Hermitian, $A^{T}=-A\neq0$, and $HA=AH^{T}=A$, but the
     eigenvalue $0$ is simple: its eigenvector $\ket{e_0}$ has vanishing partner
-    $A\ket{\overline{e_0}}=Ae_0=0$, so Lemma~\ref{lem:kramers_partner} supplies
-    no second eigenvector.  The correct conditional statement is
+    $A\ket{\overline{e_0}}=Ae_0=0$.  The correct statement is
     Theorem~\ref{thm:kramers_ii_nonvanishing}.
 \end{remark}
 
@@ -143,8 +138,8 @@ eigenvector does not (Remark~\ref{rem:kramers_ii_counterexample}).
     \uses{thm:kramers_ii_nonvanishing}
     If $H\ket{\psi}=\lambda\ket{\psi}$ with $\ket{\psi}\neq0$, invertibility
     of $A$ gives $A\ket{\overline\psi}\neq0$, so
-    Theorem~\ref{thm:kramers_ii_nonvanishing} applies.  An antisymmetric
-    invertible matrix exists only in even dimensions, since
+    Theorem~\ref{thm:kramers_ii_nonvanishing} applies.  Such an $A$
+    exists only for even $D$, since
     $\det A=\det A^{T}=(-1)^{D}\det A$.
 \end{proof}
 
@@ -160,8 +155,7 @@ eigenvector does not (Remark~\ref{rem:kramers_ii_counterexample}).
 
 \begin{proof}\leanok
     \uses{cor:kramers_ii_invertible}
-    This is Corollary~\ref{cor:kramers_ii_invertible} at $A=V^{\dagger}$: the
-    adjoint of $V$ is antisymmetric because $V$ is, and invertible because $V$
-    is unitary.  This is Wolf's own proof of
-    Theorem~\ref{thm:kramers_degeneracy} read through the matrix reduction.
+    This is Corollary~\ref{cor:kramers_ii_invertible} at $A=V^{\dagger}$, which is
+    antisymmetric and invertible because $V$ is; it is Wolf's proof of
+    Theorem~\ref{thm:kramers_degeneracy} in matrix form.
 \end{proof}

@@ -2,14 +2,11 @@
 \label{sec:shifted_power_derivative}
 
 Let $I$ be a finite index set and let $A\in\C^{I\times I}$ be positive
-semidefinite. Norms are Euclidean operator norms. The matrix $A$ may be
-singular, and $I$ may be empty.
+semidefinite. Norms are Euclidean operator norms.
 
 % Independent supporting facts for OpenAI, Polynomial PEPS approximation
 % of gapped square-grid ground states, September 24, 2026, 03-patches.tex,
 % lines 425--451, at adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-% No assertion about the minimum envelope or regulator growth is made here.
-
 \begin{theorem}[Derivative of a shifted power]
     \label{thm:shifted_power_derivative}
     \lean{Matrix.PosSemidef.hasDerivAt_add_smul_one_rpow}
@@ -26,9 +23,7 @@ singular, and $I$ may be empty.
     $U\operatorname{diag}((\lambda_i+s)^r)U^*$.
     Each scalar coordinate has derivative
     $r(\lambda_i+b)^{r-1}$ because $\lambda_i+b>0$.
-    The maps taking diagonal entries to a matrix and multiplying by the
-    fixed matrices $U$ and $U^*$ are continuous linear maps. Applying them
-    to the coordinate derivatives gives the claimed derivative.
+    Conjugation by the fixed $U$ is linear and continuous.
 \end{proof}
 
 \begin{theorem}[Exponential regularization]

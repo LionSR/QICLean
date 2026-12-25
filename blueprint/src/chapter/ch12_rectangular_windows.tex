@@ -1,6 +1,11 @@
 \section{Products of rectangular channels}
 \label{sec:rectangular_windows}
 
+\begin{tntensors}
+    \tndeclare{A,A_0,A_{n-1},A_a,A_{b-1},A_i}{mps, blue}
+    \tndeclare{X,\sigma_a,\sigma_b}{matrix, green}
+\end{tntensors}
+
 Let $E_i:\MN{D_{i+1}}\to\MN{D_i}$ be completely positive maps.
 The dimensions may vary. Write $R_\rho(X)=\tr(X)\rho$, and normalize
 the output-first Choi matrix by the input dimension:
@@ -17,8 +22,11 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
     More generally, given site-dependent alphabets $\alpha_i$ and finite bond
     bases $\beta_i$ with successive rectangular Kraus families
     $A_i^{s_i}:\mathbb C^{\beta_{i+1}}\to\mathbb C^{\beta_i}$ ($s_i\in\alpha_i$),
-    set $A^{\boldsymbol s}=A_0^{s_0}\cdots A_{n-1}^{s_{n-1}}$ and let the chain
-    transfer map be the ordered composition of the site Kraus maps.
+    set
+    \begin{tnmath}
+        \[ A^{\boldsymbol s} = \tn{ A_0 : up=s_0, left=\beta_0 & \cdots & A_{n-1} : up=s_{n-1}, right=\beta_n } \]
+    \end{tnmath}
+    and let the chain transfer map be the ordered composition of the site Kraus maps.
 \end{definition}
 
 \begin{theorem}[Composition of rectangular channels]
@@ -40,9 +48,9 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
     For $a\le b\le c$, one has $F_{a:c}=F_{a:b}\circ F_{b:c}$.
     Complete positivity, and trace preservation when present, are retained.
     For Kraus maps $E_i(X)=\sum_{s\in\alpha_i} A_i^sX(A_i^s)^\dagger$,
-    \begin{align}
-        F_{0:n}(X)=\sum_{\boldsymbol s}A^{\boldsymbol s}X(A^{\boldsymbol s})^\dagger,
-    \end{align}
+    \begin{tnmath}
+        \[ F_{0:n}(X) = \sum_{\boldsymbol s}A^{\boldsymbol s}X(A^{\boldsymbol s})^\dagger = \tn{ A_0 & \cdots & A_{n-1} & X) \\ \bar A_0 & \cdots & \bar A_{n-1} & }\,, \]
+    \end{tnmath}
     so the chain transfer map agrees with the rectangular Kraus map of the chain
     product and with the ordered interval of site channels on finite bond spaces.
     The chain product of length $n+1$ is that of the first $n$ sites times the
@@ -83,9 +91,11 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
     $n\ge 1$ and a bijection $e\colon\beta_0\to\beta_n$, the diagonal sum
     $\sum_{a\in\beta_0}(A^{\boldsymbol s})_{a,e(a)}$ equals the sum over cyclic
     paths $(g_0,\dots,g_{n-1})\in\prod_{k=0}^{n-1}\beta_k$ closed by $e(g_0)$; for
-    a constant bond space $\gamma$, this yields
-    $\tr(A^{\boldsymbol s})=\sum_{g}\prod_{k=0}^{n-1}(A_k^{s_k})_{g_k,g_{k+1}}$
-    with indices taken cyclically modulo $n$. Finally, for $n\ge 1$ and finite bond
+    a constant bond space $\gamma$, with $g_n=g_0$, this yields
+    \begin{tnmath}
+        \[ \tn[trace]{ A_0 : up=s_0 & \cdots & A_{n-1} : up=s_{n-1} } = \tr(A^{\boldsymbol s})=\sum_{g}\prod_{k=0}^{n-1}(A_k^{s_k})_{g_k,g_{k+1}}. \]
+    \end{tnmath}
+    Finally, for $n\ge 1$ and finite bond
     dimensions $b_i\le D$ ($0\le i\le n$), zero padding to $D\times D$ matrices
     commutes with chain evaluation.
 \end{theorem}
@@ -105,8 +115,10 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
     Suppose $D_0>0$, $D_N=D_0$, and all $N$ site maps are trace preserving.
     There are density matrices $\sigma_a\in\MN{D_a}$, for $0\le a\le N$,
     with $\sigma_N=\sigma_0$ under the closing identification and
-    $F_{a:b}(\sigma_b)=\sigma_a$ for $a\le b\le N$.
-    No faithful density or common stationary matrix is assumed.
+    $F_{a:b}(\sigma_b)=\sigma_a$ for $a\le b\le N$; with Kraus families $A_i$ of the site maps,
+    \begin{tnmath}
+        \[ \tn{ A_a & \cdots & A_{b-1} & \sigma_b) \\ \bar A_a & \cdots & \bar A_{b-1} & } = \tn{ \sigma_a) \\ & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:rectangular_channel_composition}

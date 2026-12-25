@@ -2,8 +2,7 @@
 
 The following inequalities hold for every finite-product vector $\psi$,
 with regional entropy defined by the reductions of
-$|\psi\rangle\langle\psi|$. In particular, they hold for every unit pure
-state. Empty regions and unequal local dimensions are allowed.
+$|\psi\rangle\langle\psi|$.
 
 \begin{theorem}[Nonnegative regional conditional information]
     \label{thm:finite_product_conditional_nonnegative}
@@ -17,18 +16,16 @@ state. Empty regions and unequal local dimensions are allowed.
     \cite[Section~2]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
-    Express the reduction on $X\cup Z\cup C$ in the product basis
-    $E_X\times(E_Z\times E_C)$. This matrix is positive semidefinite.
-    Composition of regional partial traces identifies its $ZC$, $Z$ and
-    $XZ$ marginals with the corresponding original regional reductions.
-    The two associations of three disjoint configuration spaces agree;
-    entropy is unchanged by their basis bijections. Apply unnormalized
-    strong subadditivity to obtain
+    Express the reduction to $X\cup Z\cup C$, a positive semidefinite matrix, in the product basis
+    $E_X\times(E_Z\times E_C)$.
+    By composition of partial traces its $ZC$, $Z$ and
+    $XZ$ marginals are the regional reductions, and unnormalized
+    strong subadditivity is
     \begin{align}
         S_\psi(XZC)+S_\psi(Z)&\le S_\psi(XZ)+S_\psi(ZC).
         \label{eq:finite_product_regional_ssa}
     \end{align}
-    Subtracting the left side gives the asserted conditional information.
+    The difference of the two sides is $I_\psi(X:C\mid Z)$.
 \end{proof}
 
 \begin{theorem}[Submodular regional entropy]
@@ -46,13 +43,9 @@ state. Empty regions and unequal local dimensions are allowed.
     positive semidefinite matrix $\rho$ on the finite product.
 \end{theorem}
 \begin{proof}\leanok
-    Use the same regional strong-subadditivity argument with the disjoint
-    systems $R\setminus T$, $R\cap T$, $T\setminus R$.
-    Their total union is $R\cup T$, while the first two and last two
-    unions are respectively $R$ and $T$. Substituting these identities
-    into~(\ref{eq:finite_product_regional_ssa}) gives
-    (\ref{eq:finite_product_entropy_submodular}). The argument uses only that
-    the marginals come from one positive semidefinite matrix.
+    This is~(\ref{eq:finite_product_regional_ssa}) for the disjoint regions
+    $X=R\setminus T$, $Z=R\cap T$, $C=T\setminus R$, with $X\cup Z=R$ and $Z\cup C=T$.
+    The argument uses only that the marginals come from one positive semidefinite matrix.
 \end{proof}
 
 \begin{theorem}[Regional information decreases under discarding]
@@ -70,6 +63,5 @@ state. Empty regions and unequal local dimensions are allowed.
     Apply~(\ref{eq:finite_product_entropy_submodular}) to $R\cup J$ and
     $T$. Their intersection is $R$ and their union is $T\cup J$, so
     $S_\psi(T\cup J)+S_\psi(R)\le S_\psi(R\cup J)+S_\psi(T)$.
-    Adding $S_\psi(J)$ and rearranging gives the mutual-information
-    inequality.
+    Add $S_\psi(J)$ and rearrange.
 \end{proof}

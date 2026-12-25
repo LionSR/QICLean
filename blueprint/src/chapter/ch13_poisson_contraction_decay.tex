@@ -1,6 +1,12 @@
 \section{Poissonized excited-state decay}
 \label{sec:poisson_contraction_decay}
 
+\begin{tntensors}
+    \tndeclare{\xi}{state, green, wide=2}
+    \tndeclare{\bar\xi}{state, green, wide=2, down}
+    \tndeclare{D_w,D_w^\dagger}{gate, orange}
+\end{tntensors}
+
 Let $\mathcal H=\C^d$ and let $\mathcal K$ be an arbitrary finite-dimensional
 spectator space.  For a finite label set $I$, write $N=|I|$ and let
 $D_w$ be the chronological square-root product of
@@ -16,10 +22,9 @@ bound in \emph{A two-dimensional area law from a global spectral gap},
     \leanok
     \uses{def:contraction_word, def:poisson_word_measure}
     For $\xi\in\mathcal H\otimes\mathcal K$ define the nonnegative observable
-    \begin{align}
-        F_\xi(w)&=\|(D_w\otimes I_{\mathcal K})\xi\|^2.
-        \label{eq:poisson_contraction_energy}
-    \end{align}
+    \begin{tnmath}
+        \[ F_\xi(w) = \|(D_w\otimes I_{\mathcal K})\xi\|^2 = \tn{ \bar\xi & \\ D_w^\dagger & | \\ D_w & | \\ \xi & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Exponential decay under the word law]
@@ -62,8 +67,3 @@ bound in \emph{A two-dimensional area law from a global spectral gap},
     coordinate slice in $\Omega^\perp$, proving the last assertion.
 \end{proof}
 
-The result permits an empty label set, time zero, and an empty spectator.
-There is no spectator-dimension factor.  The source application has
-$0\le k_i\le I$ and a positive gap; the algebraic estimate above also
-allows the displayed weaker hypotheses.  The realization of $\mu_t$ by the
-chronological events of independent rate-one clocks is not proved here.

@@ -1,8 +1,9 @@
 \section{Frobenius separation and interlaced spectra}
 
 For the Frobenius norm, a bound by the distance between two spectra does
-not require the spectra to lie in disjoint intervals. The distinction
-between this norm and the operator norm is important for gap estimates.
+not require the spectra to lie in disjoint intervals; in the operator norm the same
+bound can fail for interlaced spectra
+(Theorem~\ref{thm:interlaced_sylvester_opnorm}).
 Both the Frobenius argument and the interlaced example appear
 in~\cite[Section 10]{BhatiaRosenthal1997Sylvester}.
 
@@ -15,9 +16,13 @@ in~\cite[Section 10]{BhatiaRosenthal1997Sylvester}.
 \end{lemma}
 \begin{proof}
     \leanok
-    The squared Frobenius norm is $\operatorname{tr}(X^*X)$. In the
-    corresponding trace for $UXV$, cancel $U^*U$ and use cyclicity
-    to cancel $VV^*$.
+    \begin{tntensors}
+        \tndeclare{X,X^*}{matrix, yellow}
+        \tndeclare{U,V,U^*,V^*}{matrix, violet}
+    \end{tntensors}
+    \begin{tnmath}
+        \[ \|UXV\|_F^2 = \tn[trace]{ V^* & X^* & U^* & U & X & V } = \tn[trace]{ X^* & X } = \|X\|_F^2 . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Diagonal Sylvester equation]
@@ -67,11 +72,11 @@ in~\cite[Section 10]{BhatiaRosenthal1997Sylvester}.
     \leanok
     \uses{lem:frobenius_unitary_sandwich,thm:frobenius_diagonal_sylvester}
     Choose the diagonal forms $UAU^*$ and $V^*BV$.
-    More explicitly, $X\mapsto UXV$ is a bijection preserving the
+    The map $X\mapsto UXV$ is a bijection preserving the
     Frobenius norm and sends the Sylvester image to
-    \begin{align}
+    \begin{align*}
         U(AX-XB)V &=(UAU^*)(UXV)-(UXV)(V^*BV).
-    \end{align}
+    \end{align*}
     Apply the diagonal result to $UXV$. Transporting back the matrix unit
     for a closest pair gives the test for the smallest solution constant.
     For Hermitian matrices the spectral theorem gives the two bases.
@@ -88,10 +93,10 @@ in~\cite[Section 10]{BhatiaRosenthal1997Sylvester}.
     \leanok
     Let $A=\operatorname{diag}(3,-1)$, $B=\operatorname{diag}(-3,1)$, and
     $s=\sqrt{15}$. With
-    \begin{align}
+    \begin{align*}
         X &= \begin{pmatrix}1&s\\s&3\end{pmatrix}, &
         Y &= \begin{pmatrix}6&2s\\2s&-6\end{pmatrix},
-    \end{align}
+    \end{align*}
     one has $AX-XB=Y$. The minimum cross distance is $2$,
     but $\|Y\|_{\mathrm{op}}=4\sqrt6<12=2\|X\|_{\mathrm{op}}$.
 \end{theorem}

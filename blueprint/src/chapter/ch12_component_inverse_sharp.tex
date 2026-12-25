@@ -1,12 +1,10 @@
 \section{The sharp inverse estimate for excitation components}
 
-The sharp estimate retains the entropy difference of the original
-three physical marginals. Throughout this section, $Q,Y,V$ denote the
+The sharp estimate retains the entropy difference of the
+three physical marginals. In this section $Q,Y,V$ are the
 physical factors and $C,R$ the auxiliary factors, with dimensions
-$d_Q,d_Y,d_V,d_C,d_R$. The bounds below are the component estimates in
-\cite[Section~8]{OpenAI2026AreaLaw}. The one-copy moment hypothesis is
-stated explicitly; its uniform derivation from the Hamiltonian is a
-separate result.
+$d_Q,d_Y,d_V,d_C,d_R$. The bounds are the component estimates in
+\cite[Section~8]{OpenAI2026AreaLaw}, with the one-copy moment bound as a hypothesis.
 
 \begin{theorem}[Five moments in the good-copy density]
   \label{thm:actual_good_configuration_sharp_moment}
@@ -15,8 +13,8 @@ separate result.
   Let $\Omega$ be a unit physical vector, and let $u$ be fixed by
   simultaneous permutations of the $k$ copies of the physical and
   auxiliary factors. For $B\subseteq\{1,\ldots,k\}$, put $m=|B^c|$,
-  $w=(P_B(\Omega)\otimes I)u$, and let $\rho_g$ be the density
-  on its good-copy coordinates. Thus $\operatorname{Tr}\rho_g=\|w\|^2$.
+  $w=(P_B(\Omega)\otimes I)u$, and let $\rho_g$ be its density
+  on the good copies, so $\operatorname{Tr}\rho_g=\|w\|^2$.
   Write $\rho_Q,\rho_Y,\rho_V$ for the singleton densities of $\Omega$
   and $S_Q,S_Y,S_V$ for their entropies.
 
@@ -54,12 +52,10 @@ separate result.
   are the two merge moments, the negative physical moments for $Q$ and
   $V$, and the positive physical moment for $Y$, all at parameter $5a$.
   Apply the separate merge bounds and the signed singleton bounds.
-  Each factor has the same mass $\|w\|^2$; the product of their fifth
-  roots retains this mass once, including when it vanishes.
-  Summing the five scalar exponents and dividing by five gives the
-  displayed exponent. The two negative moments each contribute
-  $2mK(5a)^2$, and the positive moment contributes $mK(5a)^2$;
-  their sum divided by five is $25mKa^2$.
+  Each factor has mass $\|w\|^2$, so the product of their fifth
+  roots has it once. In the exponent, the two negative moments each contribute
+  $2mK(5a)^2$ and the positive one $mK(5a)^2$;
+  a fifth of their sum is $25mKa^2$.
 \end{proof}
 
 \begin{theorem}[Sharp inverse bound for the original component]
@@ -85,17 +81,14 @@ separate result.
     \operatorname{Re}\langle f,A^{-1}f\rangle
     \leq (k+2)^{C_0}\binom{k}{q}^{2t}e^{-2tb}e^L\|w\|^2.
   \end{align*}
-  The constant is chosen before $k,B,\Omega,\lambda_C,\lambda_R,u,K,r$.
   The vector $u$ and its component may be unnormalized or zero.
 \end{theorem}
 \begin{proof}\leanok
   \uses{thm:actual_component_inverse_good_expectation,
     thm:replica_good_configuration_exponential_expectation,
     thm:actual_good_configuration_sharp_moment}
-  Apply the inverse-to-good-expectation comparison with its constant
-  chosen before the component data. Express the resulting quadratic
-  form as a trace in the good-copy density and apply the
-  preceding theorem with $a=2t$. The two restrictions on $20t$ give
-  its parameter range. Multiplication by the nonnegative comparison
-  factor yields the assertion.
+  The inverse-to-good-expectation comparison bounds the left side by a quadratic
+  form, a trace in the good-copy density. Apply the
+  preceding theorem to it with $a=2t$; the two restrictions on $20t$ are
+  its hypotheses on $10a$.
 \end{proof}

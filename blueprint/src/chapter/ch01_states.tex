@@ -1,20 +1,22 @@
 \section{Bipartite systems and the Schmidt decomposition}
 
-Every pure state of a bipartite system can be brought into a normal form
-that exhibits its entanglement directly.
+\begin{tntensors}
+    \tndeclare{\psi}{state, green, wide=2}
+    \tndeclare{e,f}{gate, violet, down=none}
+    \tndeclare{\sqrt\lambda}{matrix, gray}
+\end{tntensors}
 
 \begin{definition}[Schmidt decomposition]\label{def:schmidt_decomposition}
     \lean{Matrix.IsSchmidtDecomposition}
     \leanok
     For $\psi\in\C^{d_A}\otimes\C^{d_B}$ with $d=\min\{d_A,d_B\}$, a Schmidt
     decomposition of $\psi$ is a choice of orthonormal bases
-    $\{e_j\in\C^{d_A}\}$, $\{f_j\in\C^{d_B}\}$ and nonnegative reals
-    $\lambda_j$, $j=1,\ldots,d$, satisfying
-    \[
-        \psi=\sum_{j=1}^d \sqrt{\lambda_j}\,\ket{e_j}\otimes\ket{f_j},
-        \qquad
-        \sum_j \lambda_j = \|\psi\|^2.
-    \]
+    $\{e_j\in\C^{d_A}\}$, $\{f_j\in\C^{d_B}\}$, the columns of matrices $e$ and
+    $f$, and nonnegative reals $\lambda_j$, $j=1,\ldots,d$, satisfying
+    \begin{tnmath}
+        \[ \tn{ \psi } = \tn{ e : right & \sqrt\lambda & f : left } = \sum_{j=1}^d \sqrt{\lambda_j}\,\ket{e_j}\otimes\ket{f_j} ,
+            \qquad \sum_j \lambda_j = \|\psi\|^2 . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Schmidt decomposition, $d_A\le d_B$ case]
@@ -44,12 +46,9 @@ that exhibits its entanglement directly.
 
 \begin{proof}\leanok
     \uses{lem:schmidt_decomposition_le}
-    The case $d_A\le d_B$ is Lemma~\ref{lem:schmidt_decomposition_le}. The
-    case $d_B<d_A$ reduces to it by applying the lemma to $\psi$ with its two
-    factors exchanged, then exchanging the two resulting bases back. This
-    matches Wolf's proof sketch: a change of local bases in the coefficient
-    matrix corresponds to left and right multiplication by two unitaries, so
-    the Schmidt coefficients are its singular values.
+    For $d_A\le d_B$ this is Lemma~\ref{lem:schmidt_decomposition_le}; for
+    $d_B<d_A$, apply the lemma to $\psi$ with its two factors exchanged. The
+    $\sqrt{\lambda_j}$ are the singular values of the coefficient matrix.
 \end{proof}
 
 \begin{theorem}[Schmidt rank counts the nonzero Schmidt coefficients]
@@ -63,23 +62,32 @@ that exhibits its entanglement directly.
 \end{theorem}
 
 \begin{proof}\leanok
-    The Schmidt decomposition factors the coefficient matrix of $\psi$
-    through the isometries with columns $\{e_j\}$ and $\{f_j\}$, so its rank
-    equals the rank of the diagonal matrix of Schmidt coefficients, which is
-    the number of nonzero entries.
+    The coefficient matrix of $\psi$ is the diagonal matrix of the
+    $\sqrt{\lambda_j}$ between matrices with orthonormal columns $e_j$ and
+    $f_j$, so its rank is the number of nonzero $\lambda_j$.
 \end{proof}
 
 \section{Quantum steering}
 
-A purification of a density operator lets an observer on the purifying
-system remotely prepare, or ``steer,'' any ensemble consistent with the
-reduced state.
+An observer on the purifying system of a density operator can prepare, or
+``steer,'' every ensemble of the reduced state.
+
+\begin{tntensors}
+    \tndeclare{\psi}{state, green, wide=2}
+    \tndeclare{\bar\psi}{state, green, wide=2, down}
+    \tndeclare{C,\bar C}{matrix, gray, left, right}
+    \tndeclare{E_i}{gate, orange}
+    \tndeclare{\rho}{gate, green}
+\end{tntensors}
 
 \begin{definition}[Purification]\label{def:purification}
     \lean{Matrix.IsPurification}
     \leanok
     A vector $\psi\in\C^{d_A}\otimes\C^{d_B}$ purifies a density operator
-    $\rho\in\MN{d_A}$ if $\tr_B[\ketbra{\psi}{\psi}]=\rho$.
+    $\rho\in\MN{d_A}$ if
+    \begin{tnmath}
+        \[ \tr_B[\ketbra{\psi}{\psi}] = \tn[trace=y_2]{ \psi & \\ \bar\psi & } = \tn{ \rho } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Convex decomposition]\label{def:convex_decomposition}
@@ -95,23 +103,18 @@ reduced state.
     \lean{Matrix.partialTraceRight_idTensorMap_vecMulVec}
     \leanok
     For a bipartite vector $\psi\in\C^{d_A}\otimes\C^{d_B}$ with coefficient
-    matrix $C$ and any linear map $T$ with domain $\MN{d_B}$,
-    \begin{align}
-        \tr_B\bigl[(\id\otimes T)(\ketbra{\psi}{\psi})\bigr] = C\,(T^*(\Id))^{\mathsf T}\,C^\dagger.
-        \notag
-    \end{align}
+    matrix $C$ and any linear map $T$ with domain $\MN{d_B}$, with
+    $E=T^*(\Id)$,
+    \begin{tnmath}
+        \[ \tr_B\bigl[(\id\otimes T)(\ketbra{\psi}{\psi})\bigr] = \tn[trace=y_2]{ | & E : gate, orange \\ \psi & \\ \bar\psi & }
+            = \tn{ C & E^{\mathsf T}) : matrix, orange, wide=1 \\ \bar C & } = C\,(T^*(\Id))^{\mathsf T}\,C^\dagger . \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
-    The $(i,j)$ entry of the left-hand side is
-    $\sum_{a,b}C_{ia}\overline{C_{jb}}\,\tr[T(\ketbra{a}{b})]$. By the
-    trace-pairing identity,
-    $\tr[T(\ketbra{a}{b})]=\tr[\ketbra{a}{b}\,T^*(\Id)]=(T^*(\Id))_{ba}$, so
-    this entry is $\bigl(C\,(T^*(\Id))^{\mathsf T}C^\dagger\bigr)_{ij}$.
-    Wolf derives this identity
-    for the canonical purification $\psi=(\sqrt\rho\otimes\Id)\ket\Omega$;
-    the argument here uses only the coefficient matrix of $\psi$ and
-    linearity, so it holds for an arbitrary purification.
+    The first equality is $\tr[T(M)]=\tr[M\,T^*(\Id)]$ on the second factor.
+    Bending the line of this factor turns $\psi$ into $C$ and $E$ into its
+    transpose. Wolf has the case $\psi=(\sqrt\rho\otimes\Id)\ket\Omega$.
 \end{proof}
 
 \begin{theorem}[Quantum steering]\label{thm:quantum_steering}
@@ -122,10 +125,7 @@ reduced state.
     $\psi\in\C^{d_A}\otimes\C^{d_B}$. For every convex decomposition
     $\rho=\sum_i\lambda_i\rho_i$ there is an instrument
     $\{T_i:\MN{d_B}\to\MN{d_B}\}$ acting on Bob's system such that
-    \begin{align}
-        \lambda_i\rho_i = \tr_B\bigl[(\id\otimes T_i)(\ketbra{\psi}{\psi})\bigr]
-        \notag
-    \end{align}
+    $\lambda_i\rho_i=\tr_B\bigl[(\id\otimes T_i)(\ketbra{\psi}{\psi})\bigr]$
     for every $i$. This is \cite[Proposition~(Quantum steering)]{Wolf2012Quantum}.
 \end{theorem}
 
@@ -137,19 +137,15 @@ reduced state.
     $\C^{d_B}$ with $\sum_iE_i=\Id$ and
     $C\,E_i^{\mathsf T}\,C^\dagger=\lambda_i\rho_i$. Write
     $E_i=K_i^\dagger K_i$ and let $T_i(\sigma)=K_i\sigma K_i^\dagger$. Then
-    $T_i^*(\Id)=E_i$, so $\{T_i\}$ is an instrument, and
-    Theorem~\ref{thm:transpose_trick} gives the displayed identity.
-
-    This route proves the proposition directly for an arbitrary purification
-    and an arbitrary convex decomposition, in place of Wolf's route through
-    the canonical purification $\psi=(\sqrt\rho\otimes\Id)\ket\Omega$ and
-    the transposition operator $\theta$ with respect to its Schmidt basis.
+    $T_i^*(\Id)=E_i$, so $\{T_i\}$ is an instrument, and,
+    by Theorem~\ref{thm:transpose_trick},
+    \begin{tnmath}
+        \[ \tr_B\bigl[(\id\otimes T_i)(\ketbra{\psi}{\psi})\bigr] = \tn[trace=y_2]{ | & K_i : gate, orange \\ \psi & \\ \bar\psi & \\ | & K_i^\dagger : gate, orange }
+            = \tn[trace=y_2]{ | & E_i \\ \psi & \\ \bar\psi & } = \tn{ C & E_i^{\mathsf T}) : matrix, orange, wide=1 \\ \bar C & } = \lambda_i\rho_i . \]
+    \end{tnmath}
 \end{proof}
 
 \section{Maximal weight in convex decomposition}
-
-Given a density operator $\rho$ and a candidate term $\rho_1$, how large a
-weight can $\rho_1$ carry in a convex decomposition of $\rho$?
 
 \begin{definition}[Convex decomposition with a distinguished term]
     \label{def:convex_decomposition_with}
@@ -177,12 +173,10 @@ weight can $\rho_1$ carry in a convex decomposition of $\rho$?
 \begin{proof}\leanok
     Write $P$ for the support projection of $A$ and $Q=c\,A^{-1/2}BA^{-1/2}\ge0$.
     The norm condition says that $Q\le1$. The kernel inclusion gives $PBP=B$, so
-    \begin{align}
-        A^{-1/2}(A-cB)A^{-1/2} &= P - Q,
-        \notag\\
+    \begin{align*}
+        A^{-1/2}(A-cB)A^{-1/2} &= P - Q,\\
         A^{1/2}(1 - Q)A^{1/2} &= A-cB.
-        \notag
-    \end{align}
+    \end{align*}
     If $A-cB\ge0$, then $Q\le P\le1$ by the first identity. If $Q\le1$, then
     $A-cB\ge0$ by the second.
 \end{proof}
@@ -197,11 +191,8 @@ weight can $\rho_1$ carry in a convex decomposition of $\rho$?
 \end{lemma}
 
 \begin{proof}\leanok
-    If $\rho v=0$ for some vector $v$, every term of
-    $\rho=\sum_i\lambda_i\rho_i$ is positive semidefinite, so each
-    summand's quadratic form at $v$ vanishes; in particular
-    $c\langle v,\rho_1v\rangle=0$, and since $c>0$ and $\rho_1$ is positive
-    semidefinite, $\rho_1v=0$.
+    If $\rho v=0$, then $\sum_i\lambda_i\langle v,\rho_iv\rangle=0$ with
+    nonnegative terms, so $c\langle v,\rho_1v\rangle=0$ and $\rho_1v=0$.
 \end{proof}
 
 \begin{theorem}[Maximal weight in convex decomposition]
@@ -219,11 +210,9 @@ weight can $\rho_1$ carry in a convex decomposition of $\rho$?
     \]
     where the inverse is taken on the range of $\rho$. Wolf's Proposition
     ``Maximal weight in convex decomposition'' \cite{Wolf2012Quantum}
-    states this with the inverse form $c\le\|\rho^{-1/2}\rho_1
-    \rho^{-1/2}\|_\infty^{-1}$; the two are equivalent here because the
-    kernel inclusion together with $\tr(\rho_1)=1$ (so $\rho_1\ne0$) forces
-    $\|\rho^{-1/2}\rho_1\rho^{-1/2}\|_\infty>0$, so dividing the displayed
-    multiplicative inequality through by that norm is valid.
+    states this as $c\le\|\rho^{-1/2}\rho_1
+    \rho^{-1/2}\|_\infty^{-1}$; the norm is positive, since $\rho_1\ne0$ and
+    $\ker(\rho)\subseteq\ker(\rho_1)$.
 \end{theorem}
 
 \begin{proof}\leanok

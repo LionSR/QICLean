@@ -1,10 +1,8 @@
 \section{Sylvester equations with shifted nilpotent coefficients}
 
-For nonnormal matrices, separation of the two spectra need not control
-the Frobenius norm of the solution. A nilpotent part can be large while
-all its eigenvalues remain zero. The finite expansion for two shifted
-nilpotents shows explicitly where their sizes enter the bound. The
-two-dimensional obstruction below is from
+For nonnormal matrices, separation of the two spectra does not control the
+Frobenius norm of the solution: a nilpotent part can be large while its
+eigenvalues are zero. The two-dimensional example below is from
 Bhatia and Rosenthal~\cite[Section 10]{BhatiaRosenthal1997Sylvester}.
 
 \begin{lemma}[Two commuting nilpotent actions]
@@ -39,25 +37,25 @@ Bhatia and Rosenthal~\cite[Section 10]{BhatiaRosenthal1997Sylvester}.
     \leanok
     For a linear endomorphism $T$ of the rectangular matrix space, a
     scalar $d\ne0$ and $k\ge0$, define
-    \begin{align}
+    \begin{align*}
         G_k &= d^{-1}\sum_{j=0}^{k-1} (d^{-1}T)^j .
-    \end{align}
+    \end{align*}
     Both $(dI-T)G_k$ and $G_k(dI-T)$ equal $I-(d^{-1}T)^k$.
     If $M\ge0$ satisfies $\|TX\|_F\le M\|X\|_F$ for every $X$, then
-    \begin{align}
+    \begin{align*}
         \|G_kY\|_F
           &\le |d|^{-1}\left(\sum_{j=0}^{k-1}(M/|d|)^j\right)\|Y\|_F .
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
     Factor $dI-T=d(I-d^{-1}T)$ and expand the finite geometric sum:
-    \begin{align}
+    \begin{align*}
         (dI-T)G_k
           &= (I-d^{-1}T)\sum_{j=0}^{k-1}(d^{-1}T)^j
            = \sum_{j=0}^{k-1}(d^{-1}T)^j - \sum_{j=0}^{k-1}(d^{-1}T)^{j+1}
-           = I - (d^{-1}T)^k , \notag
-    \end{align}
+           = I - (d^{-1}T)^k ,
+    \end{align*}
     and the same telescoping gives $G_k(dI-T)=I-(d^{-1}T)^k$. Iterating
     $\|TX\|_F\le M\|X\|_F$ gives $\|(d^{-1}T)^j Y\|_F\le (M/|d|)^j\|Y\|_F$,
     and summing by the triangle inequality yields the Frobenius bound.
@@ -76,12 +74,12 @@ Bhatia and Rosenthal~\cite[Section 10]{BhatiaRosenthal1997Sylvester}.
     $d=a-b$, $T(X)=XR-LX$ and $k=p+q-1$, this solution is $G_kY$
     for the polynomial of Lemma~\ref{lem:sylvester_neumann_polynomial}.
     Its Frobenius norm satisfies
-    \begin{align}
+    \begin{align*}
         \|X\|_F
           &\le |d|^{-1}
             \left(\sum_{j=0}^{k-1}
             \left(\frac{\|L\|_F+\|R\|_F}{|d|}\right)^j\right)\|Y\|_F .
-    \end{align}
+    \end{align*}
 \end{theorem}
 \begin{proof}
     \leanok
@@ -99,21 +97,20 @@ Bhatia and Rosenthal~\cite[Section 10]{BhatiaRosenthal1997Sylvester}.
     \leanok
     If $a\ne b$, $N^2=0$, $A=aI$ and $B=bI+N$, the unique
     solution with arbitrary rectangular datum $Y$ is
-    \begin{align}
+    \begin{align*}
         X &= (a-b)^{-1}Y+(a-b)^{-2}YN .
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:shifted_nilpotent_sylvester}
     Specialize Theorem~\ref{thm:shifted_nilpotent_sylvester} to $L=0$ ($p=1$)
-    and $R=N$ ($q=2$), so $T(Y)=YN$ and $k=p+q-1=2$. Uniqueness follows
-    directly, and evaluating the two-term inverse polynomial gives
-    \begin{align}
+    and $R=N$ ($q=2$), so $T(Y)=YN$ and $k=p+q-1=2$:
+    \begin{align*}
         X &= G_2 Y
            = (a-b)^{-1}\bigl(Y + (a-b)^{-1}YN\bigr)
-           = (a-b)^{-1}Y + (a-b)^{-2}YN . \notag
-    \end{align}
+           = (a-b)^{-1}Y + (a-b)^{-2}YN .
+    \end{align*}
 \end{proof}
 
 \begin{theorem}[Unbounded amplification at separation one]

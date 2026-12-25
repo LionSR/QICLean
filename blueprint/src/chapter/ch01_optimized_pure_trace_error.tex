@@ -12,13 +12,12 @@ restricted to angles between zero and $\pi/4$.
         Real.half_le_of_optimizedPureTraceError_lt_one}
     \leanok
     For a real number $f\le1$, define
-    \begin{align}
+    \begin{align*}
         T(f) & =\begin{cases}
                     2\sqrt{f(1-f)}, & f\ge\tfrac12, \\
                     1,              & f<\tfrac12.
                 \end{cases}
-        \label{eq:optimized_error_scalar}
-    \end{align}
+    \end{align*}
     Thus $T(f)\ge0$, and $T(f)<1$ implies $f\ge\tfrac12$.
     For $\tfrac12\le f\le1$, $T(f)^2=4f(1-f)$.
 \end{definition}
@@ -87,14 +86,13 @@ restricted to angles between zero and $\pi/4$.
 \end{corollary}
 \begin{proof}\leanok
     \uses{lem:optimized_pure_error_monotone}
-    Choose $i$ with $f_i$ maximal. Then $\prod_j f_j\le f_i^K$,
-    and both quantities belong to $[0,1]$. Apply monotonicity.
+    Choose $i$ with $f_i$ maximal. Then $\prod_j f_j\le f_i^K$; apply
+    Lemma~\ref{lem:optimized_pure_error_monotone}.
 \end{proof}
 
 \section{Product replacement in subspaces}
 
-The following argument gives the Hilbert-space step in the product replacement
-proof of \cite{Schuch2008Entropy}, arXiv:0705.0292v2, lines 436--470.
+This is the Hilbert-space step in the product replacement proof of \cite{Schuch2008Entropy}, arXiv:0705.0292v2, lines 436--470.
 
 \begin{theorem}[Product replacement in two subspaces]
     \label{thm:product_overlap_subspaces}
@@ -126,11 +124,10 @@ proof of \cite{Schuch2008Entropy}, arXiv:0705.0292v2, lines 436--470.
     $\sum_{i,j}|C_{ij}|^2=1$. For arbitrary vectors $a,b$ of the corresponding
     dimensions, there are unit vectors $u\in\operatorname{range} C$ and
     $v\in\operatorname{range} C^{\mathsf T}$ satisfying
-    \begin{align}
-        \label{eq:product_overlap_matrix_ranges}
+    \begin{align*}
         \left|\sum_{i,j}\overline{a_i b_j}C_{ij}\right|
         \le |\langle a,u\rangle|\,|\langle b,v\rangle|.
-    \end{align}
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:product_overlap_subspaces}
@@ -215,7 +212,7 @@ proof of \cite{Schuch2008Entropy}, arXiv:0705.0292v2, lines 436--470.
     $a=\lVert\psi\rVert^2$, $b=\lVert\phi\rVert^2$ and
     $f=|\braket{\psi}{\phi}|^2/(ab)$.
     Then
-    \begin{align}
+    \begin{align*}
         \inf_{\alpha\in\C}
         \frac{\lVert P-\alpha Q\rVert_{\tr}}{\lVert P\rVert_{\tr}}
         =T(f)
@@ -223,8 +220,7 @@ proof of \cite{Schuch2008Entropy}, arXiv:0705.0292v2, lines 436--470.
                 2\sqrt{f(1-f)}, & f\ge\tfrac12, \\
                 1,              & f<\tfrac12.
             \end{cases}
-        \label{eq:optimized_error_minimum}
-    \end{align}
+    \end{align*}
     The infimum is attained.
     For $f=\cos^2\theta$ with $0\le\theta\le\pi/4$, this is the
     optimized trace-norm error $\sin(2\theta)$ of
@@ -271,12 +267,7 @@ proof of \cite{Schuch2008Entropy}, arXiv:0705.0292v2, lines 436--470.
     \end{align}
     By (\ref{eq:optimized_error_hermitian}) and (\ref{eq:optimized_error_trace}),
     complex coefficients cannot lower the real-coefficient minimum.
-    Positive rescaling carries an attaining nonnegative real coefficient
-    to one for the original vectors. This is also an allowed complex
-    coefficient, so the stated infimum is attained.
-    Here $\alpha$ multiplies the density operator $Q$.
-    Rescaling the vector by $\phi\mapsto\lambda\phi$ instead produces
-    density coefficient $|\lambda|^2$. Zero is among the allowed coefficients.
+    With $\alpha=\gamma a/b$ the minimum is attained for the original vectors.
 \end{proof}
 
 \begin{lemma}[Retained-density and unscaled pure-state error bounds]

@@ -1,5 +1,12 @@
 \section{The supplied Bell witness in physical coordinates}
 
+\begin{tntensors}
+    \tndeclare{b_E^{\otimes k}}{state, green, wide=2}
+    \tndeclare{\bar b_E^{\otimes k}}{state, green, wide=2, down}
+    \tndeclare{P_E^{\otimes k}}{gate, green, wide=2}
+    \tndeclare{\Pi}{gate, orange}
+\end{tntensors}
+
 Let $V$ be finite with finite coordinate sets $D_v$, and fix $X\subseteq V$.
 Put $A=\prod_{v\in X}D_v$ and $B=\prod_{v\notin X}D_v$.
 Fix an arbitrary vector $\Omega\in\ell^2(A\times B)$ and a set $E\subseteq A$
@@ -22,11 +29,11 @@ All statements below hold for every integer $k\geq0$.
     \leanok
     \uses{def:bell_insertion_coordinates,def:added_site_copy_separation}
     Group $X$ with $C$ in each copy, and then separate these $k$ pairs
-    from the exterior copies. The resulting bijection is
-    \begin{align*}
-        \tau_k:\mathcal H^k&\longrightarrow(A\times C)^k\times\mathcal H_e^k,\\
-        \tau_k((x_j,c_j,r_j)_j)&=((x_j|_X,c_j)_j,(x_j|_{X^c},r_j)_j).
-    \end{align*}
+    from the exterior copies. With a wire for the $k$ copies of every system, the
+    resulting bijection is
+    \begin{tnmath}
+        \[ \tau_k:\mathcal H^k\longrightarrow(A\times C)^k\times\mathcal H_e^k\,,\qquad \tau_k : \tn[up={X,C,X^c,R}, down={X,X^c,C,R}]{ | & \times & & | }\,. \]
+    \end{tnmath}
     These are the fixed coordinates used in
     \cite[Section~8, lines~240--254 and~283--290]{OpenAI2026AreaLaw}.
 \end{definition}
@@ -44,14 +51,14 @@ of $b_E^{\otimes k}$.
     \begin{align*}
         JJ^*&=W_k(P_E^{\otimes k}\otimes I_{\mathcal H_e^k})W_k^*.
     \end{align*}
-    No normalization or positive selected-mass hypothesis is required.
 \end{theorem}
 \begin{proof}\leanok
     The matrix entry of $J$ is the product of the $k$ Bell coefficients,
     multiplied by the indicator that the exterior configurations agree.
-    In $JJ^*$ the sum over the exterior configuration collapses to that
-    indicator. The remaining product is the corresponding entry of
-    $P_E^{\otimes k}$.
+    In the coordinates $\tau_k$ the exterior wires of $J$ and $J^*$ join:
+    \begin{tnmath}
+        \[ W_k^*JJ^*W_k = \tn[up={X,C,X^c,R}]{ b_E^{\otimes k} & & | & | \\ \bar b_E^{\otimes k} & & | & | } = \tn[up={X,C,X^c,R}]{ P_E^{\otimes k} & & | & | }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[The range of a supplied symmetric Bell witness]
@@ -68,7 +75,6 @@ of $b_E^{\otimes k}$.
     \begin{align*}
         JP_{e,\mathrm{sym}}J^*\Phi&=\Phi.
     \end{align*}
-    The vector $\varphi$ need not be normalized.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:schmidt_bell_witness_outer_product,thm:bell_insertion_isometry_symmetry}
@@ -95,8 +101,12 @@ of $b_E^{\otimes k}$.
 \begin{proof}\leanok
     \uses{thm:group_algebra_product_coordinates}
     A permutation on $R$ fixes the selected Bell coordinates and acts on
-    the exterior register $R$. Transport the central idempotent for
-    the same label $\ell$ along this product action.
+    the exterior register $R$, whose wire $\tau_k$ does not cross:
+    \begin{tnmath}
+        \[ W_k(I\otimes\Pi^e_{R,\ell})W_k^* = \tn[up={X,X^c,C,R}]{ | & \times & & | \\ | & | & | & \Pi^e_{R,\ell} : gate, orange \\ | & \times & & | } = \tn[up={X,X^c,C,R}]{ | & | & | & \Pi_{R,\ell} : gate, orange }\,. \]
+    \end{tnmath}
+    Transport the central idempotent for the same label $\ell$ along this
+    product action.
 \end{proof}
 
 \begin{theorem}[Exterior cutoffs in witness coordinates]
@@ -113,7 +123,7 @@ of $b_E^{\otimes k}$.
         W_k(I_{(A\times C)^k}\otimes Q^e_{U\setminus X}(a))W_k^*
         &=Q_{U\setminus X}(a).
     \end{align*}
-    The label and threshold are unchanged. This is the coordinate
+    This is the coordinate
     identity used for the supplied common vector in
     \cite[Section~8, lines~346--365]{OpenAI2026AreaLaw}.
 \end{theorem}

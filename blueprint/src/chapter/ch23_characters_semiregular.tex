@@ -1,5 +1,13 @@
 \section{Semi-regular representations}
 \label{sec:characters_semiregular}
+\begin{tntensors}
+    \tndeclare{U,V}{matrix, orange}
+    \tndeclare{\Delta}{matrix, green}
+    \tndeclare{\tau(g),\tau^*(g),\tau(h^{-1}),\tau^*(h)}{gate, orange}
+    \tndeclare{f,M,N}{gate, yellow}
+    \tndeclare{v}{state, blue}
+    \tndeclare{c}{state, green, wide=2}
+\end{tntensors}
 
 \begin{definition}[Semi-regular representation]%
     \label{def:peps_semiregular}
@@ -39,9 +47,11 @@
         Representation.trace_inv_comp_comp_deltaOperator_of_isSemiRegular}
     \leanok
     \uses{def:peps_delta_operator, def:peps_semiregular}
-    If $U$ is semi-regular, then $\tr[U_{g^{-1}}U_h\Delta]=\delta_{g,h}$ for
-    all $g,h\in G$, with $U_{g^{-1}}=U_g^\dagger$ for a unitary
-    representation. For the left-regular representation
+    If $U$ is semi-regular, then for all $g,h\in G$
+    \begin{tnmath}
+        \[ \tn[trace]{ U_{g^{-1}} & U_h & \Delta } = \delta_{g,h}\,, \]
+    \end{tnmath}
+    with $U_{g^{-1}}=U_g^\dagger$ for a unitary representation. For the left-regular representation
     $\Delta=\frac{1}{|G|}\Id$ \cite[Lemma~4.6]{Schuch2010PEPS}.
 \end{lemma}
 
@@ -158,8 +168,7 @@
     \lean{Representation.isIrreducible_dual}
     \leanok
     The contragredient of a finite-dimensional irreducible complex
-    representation of a group is irreducible. No unitarity or finite-group
-    hypothesis is needed.
+    representation of a group is irreducible.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -179,9 +188,8 @@
     of a finite group $G$. For any finite family $(D_i)_{i\in I}$ of
     irreducible representations with distinct characters,
     $\sum_{i\in I}\dim D_i\leq\dim\sigma$.
-    This dimension comparison, which underlies the smallest semi-regular
-    representation in \cite[Section~7]{Schuch2010PEPS}, requires no unitarity
-    assumption on $\sigma$.
+    This comparison underlies the smallest semi-regular
+    representation in \cite[Section~7]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -213,7 +221,10 @@
     representation $V$ contains the trivial representation and has a nonzero
     invariant vector $v$. If $D$ is irreducible and $f$ is a nonzero
     intertwining map from $D$ to $U$, then $x\mapsto f(x)\otimes v$ is a
-    nonzero intertwining map from $D$ to $U\otimes V$.
+    nonzero intertwining map from $D$ to $U\otimes V$:
+    \begin{tnmath}
+        \[ \tn{ U_g : gate & V_g : gate \\ f & v } \by{$U_gf=fD_g,\;V_gv=v$} \tn{ f & v \\ D_g : gate, gray & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[The invariant coevaluation vector]%
@@ -223,12 +234,15 @@
         contractRight_map_coevaluation, contractRight_map_dual}
     \leanok
     Let $\tau$ be a finite-dimensional complex representation of a group on
-    $E$, let $(e_i)$ be a basis of $E$ with dual basis $(e_i^*)$, and let
-    $\omega=\sum_ie_i\otimes e_i^*$. Then $\omega$ is invariant under
-    $\tau(g)\otimes\tau^*(g)$ for every $g$. Write $\langle c\rangle$ for the
-    contraction $e\otimes f\mapsto f(e)$ of $c\in E\otimes E^*$. For operators
-    $M,N$ on $E$, $\langle(M\otimes\Id)\omega\rangle=\tr M$ and
-    $\langle(N\otimes\tau^*(h))c\rangle=\langle(\tau(h^{-1})N\otimes\Id)c\rangle$. For a finite group, the averaging
+    $E$, let $(e_i)$ be a basis of $E$ with dual basis $(e_i^*)$, let
+    $\omega=\sum_ie_i\otimes e_i^*$, drawn as $\cup$, and let $\cap$ be the contraction
+    $e\otimes f\mapsto f(e)$ on $E\otimes E^*$. For group elements $g,h$, operators
+    $M,N$ on $E$ and $c\in E\otimes E^*$,
+    \begin{tnmath}
+        \[ \tn{ \tau(g) & \tau^*(g) \\ \cup & } = \tn{ \cup }\,, \qquad \tn{ \cap & \\ M & | \\ \cup & } = \tr M\,, \qquad
+        \tn{ \cap & \\ N & \tau^*(h) \\ c & } = \tn{ \cap & \\ \tau(h^{-1}) & | \\ N & | \\ c & }\,. \]
+    \end{tnmath}
+    For a finite group, the averaging
     projection is $v\mapsto\frac{1}{|G|}\sum_g\tau(g)v$
     \cite[proof of Lemma~5.2]{Schuch2010PEPS}.
 \end{lemma}

@@ -40,7 +40,7 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
     $v\perp\ker H$, then $H$ has gap $\gamma$ above its kernel; on a finite-dimensional
     space the converse holds. If moreover $H\ge0$ and the space is finite-dimensional,
     then $H$ has gap $\gamma$ above its kernel if and only if $\gamma$ is a norm gap of
-    $H$. No sign of $\gamma$ and no nonzero kernel is assumed.
+    $H$.
 \end{lemma}
 \begin{proof}\leanok
     If $H\psi=\mu\psi$ with $\mu\neq0$ and $w\in\ker H$, then
@@ -126,8 +126,7 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
     \leanok
     Let $H$ be an operator on a complex inner product space. If
     $\kappa\lVert v\rVert^2\le\operatorname{Re}\langle Hv,v\rangle$ for every
-    $v\perp\ker H$, then $H$ has norm gap $\kappa$. Neither finite dimension nor
-    positivity is needed.
+    $v\perp\ker H$, then $H$ has norm gap $\kappa$.
 \end{lemma}
 \begin{proof}\leanok
     By the Cauchy--Schwarz inequality,
@@ -352,8 +351,7 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
     and let $P$ on $E$ and $Q$ on $F$ satisfy $Q=UPU^{-1}$. Then $UPx=QUx$,
     $\ker Q=U(\ker P)$ and $(\ker Q)^\perp=U((\ker P)^\perp)$. For every $\delta\in\R$,
     $\delta$ is a norm gap of $P$ if and only if it is a norm gap of $Q$, and $P$ and $Q$
-    have the same eigenvalues. Neither finite dimension nor positivity is needed for
-    these statements. If $E$ and $F$ are finite-dimensional, then $U$ conjugates the
+    have the same eigenvalues. If $E$ and $F$ are finite-dimensional, then $U$ conjugates the
     orthogonal projection onto $\ker P$ to the orthogonal projection onto $\ker Q$.
 \end{lemma}
 \begin{proof}\leanok
@@ -405,7 +403,6 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
         \ker K            & =U^{-1}(\ker H)=U^*(\ker H), &
         U((\ker K)^\perp) & \subseteq(\ker H)^\perp.
     \end{align*}
-    Neither surjectivity of $U$ nor symmetry of $H$ is needed.
 \end{lemma}
 \begin{proof}\leanok
     Combining $U^*U=1$ with the commutation gives $UK=UU^*HU=HU$ and
@@ -447,8 +444,6 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
     put $h=1-P_S$ and $Q=P_F$. Then $QP_S=P_SQ=P_S$, $Qh=hQ$ and $1-Q\le h$; also
     $hv=v$ for $v\in F^\perp$, and
     $\lVert P_{F^\perp}v\rVert^2\le\operatorname{Re}\langle hv,v\rangle$ for every $v$.
-    Equivalently, $h-(1-Q)\ge0$, so the quadratic form of $1-Q$ is bounded by that
-    of $h$ at every vector.
 \end{lemma}
 \begin{proof}\leanok
     Projection onto $F$ fixes $S$, which gives $QP_S=P_S$; taking adjoints gives
@@ -501,7 +496,7 @@ Write $q_H(y)=\operatorname{Re}\langle Hy,y\rangle$, and likewise $q_K$.
     \lean{LinearIsometry.ker_eq_map_of_intertwines_of_inactive_bound}
     \leanok
     If $HU=UK$, $c>0$, and $c\lVert y\rVert^2\le q_H(y)$ whenever $U^*y=0$, then
-    $\ker H=U(\ker K)$. No symmetry or positivity is needed.
+    $\ker H=U(\ker K)$.
 \end{lemma}
 \begin{proof}\leanok
     If $Hv=0$, the decomposition~(\ref{eq:gap_inclusion_split}) gives $Hy=-UKx$, so
@@ -517,8 +512,7 @@ Write $q_H(y)=\operatorname{Re}\langle Hy,y\rangle$, and likewise $q_K$.
     \leanok
     Suppose $H$ is symmetric, $HU=UK$, $\delta,c\in\R$, $\delta\lVert x\rVert^2\le
         q_K(x)$ for $x\perp\ker K$, and $c\lVert y\rVert^2\le q_H(y)$ whenever $U^*y=0$.
-    Then $\min\{\delta,c\}\lVert v\rVert^2\le q_H(v)$ for $v\perp\ker H$. Neither
-    constant needs to be nonnegative. In particular, on finite-dimensional spaces, if $K$
+    Then $\min\{\delta,c\}\lVert v\rVert^2\le q_H(v)$ for $v\perp\ker H$. In particular, on finite-dimensional spaces, if $K$
     has gap $\delta$ above its kernel, then $H$ has gap $\min\{\delta,c\}$ above its
     kernel.
 \end{lemma}
@@ -542,8 +536,7 @@ Write $q_H(y)=\operatorname{Re}\langle Hy,y\rangle$, and likewise $q_K$.
     \lean{LinearEquiv.ker_adjoint_congruence}
     \leanok
     Let $e:E\to F$ be an invertible linear map of finite-dimensional complex Hilbert
-    spaces and $P$ an operator on $F$. Then $\ker(e^*Pe)=e^{-1}(\ker P)$. No
-    positivity is needed.
+    spaces and $P$ an operator on $F$. Then $\ker(e^*Pe)=e^{-1}(\ker P)$.
 \end{lemma}
 \begin{proof}\leanok
     If $e^*Pev=0$, then $\langle Pev,Pev\rangle=\langle e^*Pev,e^{-1}Pev\rangle=0$,
@@ -592,7 +585,7 @@ Write $q_H(y)=\operatorname{Re}\langle Hy,y\rangle$, and likewise $q_K$.
     $\delta_x\lVert v\rVert\le\lVert H_N(y)v\rVert$ whenever $y\in U_x$, $N\ge N_x$ and
     $v\in V_N(y)$. Then one $\delta>0$ and one $N_0$ give
     $\delta\lVert v\rVert\le\lVert H_N(x)v\rVert$ for every $x\in S$, $N\ge N_0$ and
-    $v\in V_N(x)$. The maps need not be linear. This is the norm form of the
+    $v\in V_N(x)$. This is the norm form of the
     compactness argument of~\cite[Appendix~A]{Schuch2011Phases}.
 \end{lemma}
 \begin{proof}\leanok
@@ -609,8 +602,7 @@ Write $q_H(y)=\operatorname{Re}\langle Hy,y\rangle$, and likewise $q_K$.
     Let $E$ be a finite-dimensional complex Hilbert space, and let $x\mapsto H_x$ be a
     continuous family of operators on $E$ such that the orthogonal projection onto
     $\ker H_x$ is continuous in $x$. For every compact parameter set $S$ there is
-    $\delta>0$ that is a norm gap of $H_x$ for every $x\in S$. No positivity or
-    symmetry is required. This is the step of~\cite[Appendix~A, lines
+    $\delta>0$ that is a norm gap of $H_x$ for every $x\in S$. This is the step of~\cite[Appendix~A, lines
         2575--2578]{Schuch2011Phases} that makes a gap uniform over a compact set.
 \end{theorem}
 \begin{proof}\leanok
@@ -817,8 +809,7 @@ treats the argument for an abstract decreasing family of projections.
     \leanok
     Let $P$ be an orthogonal projection on a complex inner product space and $Q$ a
     bounded operator from that space to another with $\lVert QP\rVert\le\epsilon$.
-    Then $\lVert QPv\rVert^2\le\epsilon^2\lVert Pv\rVert^2$ for every $v$; the case
-    $\epsilon=0$ is included. This is the form of condition C3
+    Then $\lVert QPv\rVert^2\le\epsilon^2\lVert Pv\rVert^2$ for every $v$. This is the form of condition C3
     of~\cite[lines 1083--1094]{Nachtergaele1996Spectral} used at lines 1240--1249.
 \end{lemma}
 \begin{proof}\leanok
@@ -1288,6 +1279,13 @@ of the martingale method is reduced to the pairwise overlaps of the sectors.
     $f(A)$ is supported on $D$.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{S_{am},S_{mb}}{gate, blue, wide=2}
+    \tndeclare{1-h_0,1-h_1}{gate, blue, wide=2}
+    \tndeclare{P,1-P}{gate, green, wide=3}
+    \tndeclare{O_a,O_b}{gate, red}
+\end{tntensors}
+
 \section{Commuting parent Hamiltonians on three regions}
 \label{sec:martingale_commuting_parent}
 
@@ -1340,8 +1338,12 @@ $V\setminus a=m\cup b$. This section restates~\cite[Appendix~D.2, lines
     Following~\cite[Definition~D.1, lines 2187--2191]{Cirac2016MPDO_arXiv}, the regions
     $a$ and $b$ are decorrelated in an operator $P$ on
     $\mathcal H_a\otimes\mathcal H_m\otimes\mathcal H_b$ when
-    $P(O_a\otimes1\otimes1)(1-P)(1\otimes1\otimes O_b)P=0$ for all complex matrices $O_a$
-    on $\mathcal H_a$ and $O_b$ on $\mathcal H_b$. The source tests Hermitian $O_a,O_b$;
+    \begin{tnmath}
+        \[ \tn{ P & & \\ O_a & | & | \\ 1-P & & \\ | & | & O_b \\ P & & } = 0 \]
+    \end{tnmath}
+    for all complex matrices $O_a$
+    on $\mathcal H_a$ and $O_b$ on $\mathcal H_b$, with the regions $a$, $m$ and $b$ on
+    the three wires and time upwards. The source tests Hermitian $O_a,O_b$;
     since every matrix is $O=O'+iO''$ with $O',O''$ Hermitian, the two forms agree. For an
     operator $P$ on $\mathcal H_X$, the regions are decorrelated in $P$ read in the
     tripartite coordinates if and only if $P\,O_a\,(1-P)\,O_b\,P=0$ for all operators
@@ -1375,7 +1377,9 @@ $V\setminus a=m\cup b$. This section restates~\cite[Appendix~D.2, lines
     \uses{def:commuting_parent_hamiltonian}
     Let $P$ be an orthogonal projection, and let $\Phi=(h_0,h_1)$ be as in
     Definition~\ref{def:commuting_parent_hamiltonian}. Then
-    $(1-h_0)(1-h_1)=P=(1-h_1)(1-h_0)$.
+    \begin{tnmath}
+        \[ \tn{ 1-h_0 & & | \\ | & 1-h_1 & } = \tn{ P & & } = \tn{ | & 1-h_1 & \\ 1-h_0 & & | }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:hamiltonians_zero_space}
@@ -1408,11 +1412,9 @@ $V\setminus a=m\cup b$. This section restates~\cite[Appendix~D.2, lines
     $S_{am}$ with $1\otimes1\otimes O_b$. By Lemma~\ref{lem:commuting_parent_product},
     $P=S_{am}S_{mb}=S_{mb}S_{am}$, so $S_{mb}PS_{am}=(S_{mb}S_{am})^2=P^2=P$ and
     $S_{mb}(1-P)S_{am}=P-P=0$. Hence
-    \begin{align*}
-        P(O_a\otimes1\otimes1)(1-P)(1\otimes1\otimes O_b)P
-        =S_{am}(O_a\otimes1\otimes1)\bigl[S_{mb}(1-P)S_{am}\bigr]
-        (1\otimes1\otimes O_b)S_{mb}=0.
-    \end{align*}
+    \begin{tnmath}
+        \[ \tn{ P & & \\ O_a & | & | \\ 1-P & & \\ | & | & O_b \\ P & & } = \tn{ S_{am} & & | \\ | & S_{mb} & \\ O_a & | & | \\ 1-P & & \\ | & | & O_b \\ S_{am} & & | \\ | & S_{mb} & } = \tn{ S_{am} & & | \\ O_a & | & | \\ | & S_{mb} & \\ 1-P & & \\ S_{am} & & | \\ | & | & O_b \\ | & S_{mb} & } = 0\,. \]
+    \end{tnmath}
     Conversely, suppose $a$ and $b$ are decorrelated in $P$. Let $G_{am}$ and $G_{mb}$ be
     the projections onto the supports of the marginals of $P$ on $V\setminus b$ and on
     $V\setminus a$. By~\cite[lines 2225--2277]{Cirac2016MPDO_arXiv}, decorrelation gives

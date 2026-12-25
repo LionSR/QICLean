@@ -7,12 +7,20 @@ local commutator recursion of Hastings and Koma~\cite{HastingsKoma2006SpectralGa
 (see also~\cite{NachtergaeleOgataSims2006Propagation}), exact locality on regions
 closed under the interaction, the Lieb--Robinson bound in the distance of a
 graph on the sites, and the approximation of the evolved operator by its
-expectation onto a graph ball. A further section localizes relative evolutions
-on regions and assembles them over disjoint regions, and the last proves the Lie
-and Strang product formulas with errors bounded by commutators. The constants of the
+expectation onto a graph ball. The constants of the
 Lieb--Robinson bounds depend only on the range, the
 size of the supports and the norms of the terms, never on the number of sites
 or the local dimensions.
+
+In the pictures of operators a wire is a site or a region and time runs upwards; in the pictures of lattices a dot is
+a site.
+
+\begin{tntensors}
+    \tndeclare{h}{gate, red, wide=2}
+    \tndeclare{h_i,k_j}{gate, red, wide=2}
+    \tndeclare{A,B}{gate, red}
+    \tndeclare[circuit]{U}{op, blue, wide=2, label=none}
+\end{tntensors}
 
 \section{Interactions and the Heisenberg picture}
 \label{sec:dynamics_interaction}
@@ -67,11 +75,14 @@ or the local dimensions.
     Let $I$ be a set and let $T=(T_i)_{i\in I}$ be regions. An interaction with
     supports $T$ is a family $\Phi=(h_i)_{i\in I}$ of operators with
     $h_i\in\mathcal A_{T_i}$, the case $\mathcal A(D)=\mathcal A_D$ of
-    Definition~\ref{def:dynamics_local_interaction}. Several terms may share a support, and no term is
-    required to be Hermitian or bounded by a given constant. When $I$ is finite,
+    Definition~\ref{def:dynamics_local_interaction}. Several terms may share a support. When $I$ is finite,
     the Hamiltonian of $\Phi$ is $H_\Phi=\sum_{i\in I}h_i$; it is Hermitian when
     every term is. The negated interaction $-\Phi=(-h_i)_i$ has the same
     supports and the Hamiltonian $-H_\Phi$.
+    For the interaction with one term on every pair of neighbours of a chain of five sites,
+    \begin{tnmath}
+        \[ H_\Phi = \tn{ h_1 : gate, red, wide=2 & & | & | & | } + \tn{ | & h_2 : gate, red, wide=2 & & | & | } + \tn{ | & | & h_3 : gate, red, wide=2 & & | } + \tn{ | & | & | & h_4 : gate, red, wide=2 & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Two systems side by side]
@@ -99,17 +110,14 @@ or the local dimensions.
     \uses{def:dynamics_interaction_sum}
     For finite index sets $I$ and $J$, the interaction of the two systems side by
     side has the Hamiltonian
-    \[
-        H_{\Phi\sqcup\Psi}=H_\Phi\otimes1+1\otimes H_\Psi .
-    \]
+    \begin{tnmath}
+        \[ H_{\Phi\sqcup\Psi} = \tn[up={A,B}]{ H_\Phi : gate, red & | } + \tn[up={A,B}]{ | & H_\Psi : gate, red } = H_\Phi\otimes1+1\otimes H_\Psi\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}
     \leanok
     The sum over $I\sqcup J$ splits into the sums over $I$ and over $J$, and
-    \[
-        \sum_{i\in I}h_i\otimes1+\sum_{j\in J}1\otimes k_j
-        =\Bigl(\sum_{i\in I}h_i\Bigr)\otimes1+1\otimes\Bigl(\sum_{j\in J}k_j\Bigr).
-    \]
+    $h\mapsto h\otimes1$ and $k\mapsto1\otimes k$ are linear.
 \end{proof}
 
 \begin{definition}[Partial Hamiltonians]
@@ -339,6 +347,11 @@ or the local dimensions.
     with the terms of $\Phi$ placed along $w$ and, for every site $v\notin w(W)$, the term
     $p_v$ at $v$, supported on $\{v\}$. Its Hamiltonian is
     $H_\Phi\otimes1+\sum_{v\notin w(W)}p_v\otimes1$.
+    For $W$ of five sites, a term of $\Phi$ on every pair of neighbours (red), and one-site terms at the
+    other sites (orange):
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ w(W) : region, blue, above \on (3,1)..(7,1) \\ \wire (x,1), (x+1,1) : red \for x=3..6 \\ : point \for x=3..7 \\ : point, orange \for x=1..2 \\ : point, orange \for x=8..10 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Padding an interaction]
@@ -614,6 +627,11 @@ are the region expectations.
     and bounding each term by $\lVert h_j\rVert F_{T_j}(s)$ proves the claim;
     this is the argument of~\cite[Appendix~A]{HastingsKoma2006SpectralGap}.
     % Hastings--Koma, arXiv:math-ph/0507008, Appendix A, (A.12)--(A.14).
+    For nearest-neighbour terms on a square lattice, the supports $T_j$ that meet a region $S$ of two sites are the
+    red bonds:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ S : region, blue, below \on (3,2)..(4,2) \\ \wire (x,2), (x+1,2) : red \for x=2..4 \\ \wire (x,y), (x,y+1) : red \for x=3..4, y=1..2 \\ \wire (x,1), (x+1,1) : gray \for x=1..5 \\ \wire (x,3), (x+1,3) : gray \for x=1..5 \\ \wire (1,2), (2,2) : gray \\ \wire (5,2), (6,2) : gray \\ \wire (x,y), (x,y+1) : gray \for x=1..2, y=1..2 \\ \wire (x,y), (x,y+1) : gray \for x=5..6, y=1..2 \\ : point \for x=1..6, y=1..3 }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Exact locality on interaction-closed regions]
@@ -625,6 +643,10 @@ are the region expectations.
     region such that every support lies in $C$ or is disjoint from $C$. If
     $A\in\mathcal A_C$ and $B\in\mathcal F_D$ with $D\cap C=\emptyset$, then
     $\tau_t(A)$ commutes with $B$ for every $t$.
+    For terms on the bonds drawn, the shaded region $C$ is closed: no bond leaves it.
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ C : region, blue, left \on (1,1)..(3,3) \\ \wire (x,1), (x+1,1) \for x=1..2 \\ \wire (x,3), (x+1,3) \for x=1..2 \\ \wire (1,2), (2,2) \\ \wire (1,y), (1,y+1) \for y=1..2 \\ \wire (3,y), (3,y+1) \for y=1..2 \\ \wire (x,y), (x+1,y) \for x=4..6, y=1..3 \\ \wire (x,y), (x,y+1) \for x=4..7, y=1..2 \\ : point \for x=1..7, y=1..3 }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:sites_observable_net}
@@ -688,6 +710,11 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
     \end{align*}
     This is~\cite[Theorem~A.2]{HastingsKoma2006SpectralGap} on a finite graph,
     with Lieb--Robinson velocity $2s$.
+    In space and time, with time upwards, the operator $\tau_t(A)$ acts outside the shaded cone only up to an
+    exponentially small error. For $B$ on $Y$ to the right of the cone the commutator is small:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ : region, orange, pale \on (1,4)..(8,4) \\ : region, orange, pale \on (2,3)..(7,3) \\ : region, orange, pale \on (3,2)..(6,2) \\ S : region, orange, below \on (4,1)..(5,1) \\ Y : region, blue, above \on (10,4)..(11,4) \\ : point \for x=1..12, y=1 \\ : point \for x=1..12, y=4 \\ t \wire (13,1), (13,4) : -> }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:dynamics_recursion, lem:dynamics_volterra, lem:dynamics_commutator_norm,
@@ -789,6 +816,10 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
     \leanok
     The graph ball $N_l(a)=\{x:d_G(a,x)\leq l\}$ of natural radius $l$ is the
     open ball of radius $l+1$ in the extended distance, as a region.
+    On the square lattice, the ball $N_2(a)$ consists of $a$, the red site, and the orange sites:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ \wire (x,y), (x+1,y) : gray \for x=-4..3, y=-3..3 \\ \wire (x,y), (x,y+1) : gray \for x=-4..4, y=-3..2 \\ : point \for x=-4..4, y=-3..3 \\ : point, orange \for x=-1..1, y=-1..1 \\ : point, orange \at (2,0), (-2,0), (0,2), (0,-2) \\ : point, red \at (0,0) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Monotonicity and stabilization of graph balls]
@@ -847,6 +878,10 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
     $N_l(S)=\bigcup_{x\in S}N_l(x)$. A site $y$ lies in $N_l(S)$ exactly when
     some path of length at most $l$ joins a site of $S$ to $y$, that is, when
     $d_G(y,S)\leq l$~\cite{OpenAI2026AreaLaw}.
+    For $S$ the three red sites, $N_1(S)$ consists of these and the orange ones:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ \wire (x,y), (x+1,y) : gray \for x=0..6, y=0..4 \\ \wire (x,y), (x,y+1) : gray \for x=0..7, y=0..3 \\ : point \for x=0..7, y=0..4 \\ : point, orange \for x=1..5, y=2 \\ : point, orange \for x=2..4, y=1 \\ : point, orange \for x=2..4, y=3 \\ : point, red \for x=2..4, y=2 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Calculus of neighbourhoods]
@@ -896,6 +931,10 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
     Separation is symmetric, no site of $T$ lies in $N_s(S)$ when $S$ and $T$ are
     separated by $s$, and regions separated by $2l$ have disjoint neighbourhoods
     $N_l(S)$ and $N_l(T)$.
+    On a chain, two regions separated by $4$ and their neighbourhoods of radius $2$:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ N_2(S) : region, orange, below \on (1,1)..(6,1) \\ N_2(T) : region, orange, below \on (7,1)..(11,1) \\ S : region, blue, above \on (3,1)..(4,1) \\ T : region, blue, above \on (9,1)..(9,1) \\ \wire (x,1), (x+1,1) \for x=0..11 \\ : point \for x=0..12 }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     A common site $z$ of $N_l(S)$ and $N_l(T)$ gives $x\in S$ and $y\in T$ with
@@ -930,6 +969,11 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
     for $c\in C_0$. Let $Z$ be the union of the $X_k$ crossing the cut at $D$.
     Then the neighbourhood $N_\ell\bigl((D\cup C)^c\cup Z\bigr)$ is disjoint
     from $R_0\cup C_0$.
+    On a chain with terms on neighbouring pairs, so that $R=1$, with $\ell=1$ and with $D$ and $C$ covering all
+    sites, the neighbourhood is that of the pair crossing the cut:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ D : region, blue, above \on (1,1)..(6,1) \\ C : region, green, above \on (7,1)..(12,1) \\ \wire (x,1), (x+1,1) \for x=1..5 \\ \wire (6,1), (7,1) : red \\ \wire (x,1), (x+1,1) \for x=7..11 \\ : point \for x=1..12 \\ R_0 : brace, below \on (1,1)..(4,1) \\ N_1(Z) : brace, below \on (5,1)..(8,1) \\ C_0 : brace, below \on (9,1)..(12,1) }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:dynamics_graph_ball}
@@ -1122,6 +1166,10 @@ $e^{itH'}e^{-itH}$.
     \end{align*}
     This is the block assembly of~\cite{Osborne2006Efficient}
     and~\cite[Section~5.4]{Huang2014PolynomialTime}.
+    For $m=3$ regions of a chain, with time upwards, the approximating operator is
+    \begin{tnmath}
+        \[ \tn{ e^{-itA} : gate, blue, wide=11 & & & & & & & & & & \\ | & U_1 : gate, yellow, wide=2 & & | & | & U_2 : gate, yellow, wide=2 & & | & U_3 : gate, yellow, wide=2 & & | }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:dynamics_projected_relative, thm:ordered_product_evolution,
@@ -1193,15 +1241,11 @@ $A=A_{o_1}+\cdots+A_{o_N}$. Write
 and suppose $M\geq1$ bounds $\lVert e^{szB}\rVert$ for $0\leq s\leq1$ and every
 sum $B$ of the elements along a sublist of $o$. If $\lVert1\rVert=1$, then
 $M=e^{\lvert z\rvert a(o)}$ will do; for skew-adjoint elements of a C*-algebra
-and real $z$, $M=1$. The estimates below are sharp in $M$ only for $M=1$: for
-$M>1$ the exponent of $M$ grows with $N$, and with the general choice
-$M=e^{\lvert z\rvert a(o)/n}$ at the step $z/n$ the factor $M^{Nn+3}$ is
-$e^{(N+3/n)\lvert z\rvert a(o)}$, a factor $N$ in the exponent worse than a bound
-that tracks the growth of each element separately. The first-order bound is the
+and real $z$, $M=1$. The first-order bound is the
 pairwise-commutator form of the first-order bound
 of~\cite{ChildsSuTranWiebeZhu2021TrotterError}. The second-order bound here, in
 first-order commutators times the total norm, is weaker than their
-nested-commutator bound, which is not proved.
+nested-commutator bound.
 
 \begin{lemma}[Telescoping]
     \label{lem:product_formula_telescoping}
@@ -1308,6 +1352,11 @@ nested-commutator bound, which is not proved.
         U_1(t)=\Bigl(e^{-ith_{o_N}/n}\cdots e^{-ith_{o_1}/n}\Bigr)^n,
     \]
     and $U_2(t)$ likewise with the symmetric step.
+    For an interaction of nearest neighbours on a chain, with the terms on the pairs $\{1,2\},\{3,4\},\dots$ first in
+    the order, one step of $U_1(t)$ is a layer on these pairs and a layer on the others. For $n=2$,
+    \begin{tnmath}
+        \[ U_1(t) = \circuit[upward]{ & U & & U & & U & & \\ U & & U & & U & & U & \\ & U & & U & & U & & \\ U & & U & & U & & U & \\ \text{step }1 : brace, right \on (8,1)..(8,2) \\ \text{step }2 : brace, right \on (8,3)..(8,4) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Trotter error]
@@ -1365,7 +1414,6 @@ nested-commutator bound, which is not proved.
         \label{eq:dynamics_relative_derivative}
         F'(s)&=\tau^H_{-s}\bigl(i[K-H,\tau^K_s(A)]\bigr).
     \end{align}
-    Neither differentiation identity requires Hermiticity.
 \end{lemma}
 \begin{proof}\leanok
     Apply the product rule to the two exponentials and the middle factor.
@@ -1428,6 +1476,10 @@ nested-commutator bound, which is not proved.
     $D=\{j:T_j\not\subseteq L\}$. Estimate~(\ref{eq:dynamics_spatial_truncation}) holds if
     $d_G(x,z)\geq d+R$ for every $x\in S$, $z\notin L$.
     % This finite-dimensional consequence does not establish infinite-system dynamics.
+    For nearest-neighbour terms on a chain, the deleted terms are the red bonds:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ L : region, orange, below \on (4,1)..(11,1) \\ S : region, blue, above \on (7,1)..(8,1) \\ \wire (x,1), (x+1,1) : red \for x=1..3 \\ \wire (x,1), (x+1,1) \for x=4..10 \\ \wire (x,1), (x+1,1) : red \for x=11..13 \\ : point \for x=1..14 }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:dynamics_hamiltonian_comparison, thm:dynamics_lieb_robinson}
@@ -1449,8 +1501,6 @@ nested-commutator bound, which is not proved.
     and partitioning the terms gives the required Hamiltonian difference.
 \end{proof}
 
-For fixed $t$, $\mu>0$, and uniformly bounded $|S|$, $\|A\|$, $M_D$, $R$,
-$v_R$, and $|b|$, the right side of~(\ref{eq:dynamics_spatial_truncation}) decays exponentially in $d$.
 The sum $M_D$ over all deleted terms is not bounded uniformly in the sites outside $L$; evolving
 under the kept terms instead, only the terms crossing the boundary of $L$ enter.
 

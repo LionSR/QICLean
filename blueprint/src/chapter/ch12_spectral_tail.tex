@@ -59,7 +59,6 @@ These estimates give the finite-dimensional entropy step in
         \Re\tr((\Id-Q_t)\rho)
         \le\frac{S(\sigma)}{-\log t}+\delta(\rho,\sigma).
     \end{align}
-    No commutation with $\rho$ is required.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -110,7 +109,7 @@ These estimates give the finite-dimensional entropy step in
     \end{align}
     If $\tr\rho=\tr\sigma$, the sharper estimate
     $\epsilon(D)\le\frac12\lVert\rho-\sigma\rVert_1$ holds.
-    No normalization or strict positivity is required. For density matrices,
+    For density matrices,
     the first bound is the spectral estimate used in the approximation lower
     bound of Schuch, Wolf, Verstraete, and Cirac~\cite{Schuch2008EntropyScaling}.
 \end{theorem}
@@ -165,6 +164,11 @@ These estimates give the finite-dimensional entropy step in
 
 \subsection{Pure marginal approximation}
 
+\begin{tntensors}
+    \tndeclare{\Omega}{state, green, wide=2}
+    \tndeclare{\phi,\eta}{state, green}
+\end{tntensors}
+
 \begin{theorem}[A nearly pure marginal gives a product approximation]
     \label{thm:pure_marginal_product_approximation}
     \lean{Matrix.exists_unit_product_approx_of_pure_marginal}
@@ -172,15 +176,11 @@ These estimates give the finite-dimensional entropy step in
     \uses{def:trace_norm}
     Let $S,E$ be finite-dimensional coordinate spaces, let
     $\Omega\in S\otimes E$ and $\phi\in S$ be unit vectors, and set
-    $\rho=\operatorname{tr}_E\ketbra{\Omega}{\Omega}$.
-    If $\|\rho-\ketbra{\phi}{\phi}\|_1\le\varepsilon$, there is a unit
-    vector $\eta\in E$ with
-    \begin{align}
-        \|\Omega-\phi\otimes\eta\|_2 & \le\sqrt{2\varepsilon}.
-        \label{eq:pure_marginal_product_approximation}
-    \end{align}
-    The environment space is unchanged, and no strict upper bound on
-    $\varepsilon$ is required.
+    $\rho=\operatorname{tr}_E\ketbra{\Omega}{\Omega}$. Then
+    \begin{tnmath}
+        \[ \Biggl\|\,\tn[trace=y_2]{ \Omega & \\ \bar\Omega : down & } - \tn{ \phi : up=S \\ \bar\phi : down=S }\,\Biggr\|_1\le\varepsilon
+           \quad\Longrightarrow\quad \exists\,\eta\in E,\ \|\eta\|_2=1:\quad \Bigl\|\,\tn[up={S,E}]{ \Omega & } - \tn[up={S,E}]{ \phi & \eta }\,\Bigr\|_2\le\sqrt{2\varepsilon}. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}
     \leanok
@@ -193,6 +193,5 @@ These estimates give the finite-dimensional entropy step in
     $\langle\Omega,\phi\otimes\eta\rangle=\sqrt p$ and lies in $[0,1]$.
     Hence the squared distance is $2-2\sqrt p\le2(1-p)\le2\varepsilon$.
     If $a=0$, then $\varepsilon\ge1$ and any unit coordinate vector in
-    $E$ has zero product overlap and squared distance two. Such a coordinate
-    exists because $\Omega$ is a unit vector.
+    $E$ has zero product overlap and squared distance two; $E\ne0$ because $\Omega$ is a unit vector.
 \end{proof}

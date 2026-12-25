@@ -1,8 +1,5 @@
 \section{Schwarz inequalities for positive maps}
 
-The following consequences of positivity and the Kadison--Schwarz inequality
-concern normal, subnormal, and commuting-dominant operators. They provide
-matrix-order tools used independently of the Fundamental Theorem.
 
 \subsection{Schwarz inequality for normal operators}
 
@@ -39,7 +36,7 @@ matrix-order tools used independently of the Fundamental Theorem.
     \uses{def:positive_map}
     Let $T:\MN{D}\to\MN{D}$ be a positive linear map with
     $T(\Id)\le\Id$. If $A\in\MN{D}$ is subnormal (i.e.\ there exists a
-    normal operator on a larger space whose compression to $\C^D$ is $A$),
+    normal operator on a larger space that leaves $\C^D$ invariant and restricts to $A$ there),
     then
     \begin{align}
         T(A^\dagger)T(A)&\le T(A^\dagger A), \notag\\
@@ -121,22 +118,11 @@ matrix-order tools used independently of the Fundamental Theorem.
 \end{lemma}
 
 \begin{proof}\leanok
-    Write $A=U\diag(\mu)U^\dagger$ by the spectral theorem and set
-    $w=U^\dagger v$. Since $U$ is unitary,
-    $p_i:=\lvert w_i\rvert^2$ satisfies
-    $\sum_i p_i=\lVert v\rVert^2=1$, so $(p_i)$ is a probability distribution
-    on $n$. The eigenvalues $\mu_i$ lie in $[0,\infty)$ because $A$ is positive
-    semidefinite. A direct computation yields
-    \begin{align}
-        \re\langle v,Av\rangle
-        &=\sum_i p_i\mu_i,
-        \notag\\
-        \re\langle v,f(A)v\rangle
-        &=\sum_i p_i f(\mu_i).
-        \notag
-    \end{align}
-    so the scalar Jensen inequality applied to the weights $(p_i)$ and points
-    $(\mu_i)$ gives the conclusion. See
+    Write $A=U\diag(\mu)U^\dagger$ with $\mu_i\ge0$ and put
+    $p_i=\lvert(U^\dagger v)_i\rvert^2$, so that $\sum_i p_i=1$. Then
+    $\re\langle v,Av\rangle=\sum_i p_i\mu_i$ and
+    $\re\langle v,f(A)v\rangle=\sum_i p_i f(\mu_i)$, and the claim is the scalar
+    Jensen inequality. See
     \cite[Chapter~V]{Bhatia1997Matrix}.
 \end{proof}
 
@@ -153,27 +139,14 @@ matrix-order tools used independently of the Fundamental Theorem.
         \re\tr\!\left((tA_1+(1-t)A_2)^p\right).
         \notag
     \end{align}
-    This follows from operator concavity of $x\mapsto x^p$ composed with trace
-    monotonicity on the Loewner order.
 \end{theorem}
 
 \begin{proof}\leanok
     Let $A=tA_1+(1-t)A_2$, and let $\{\psi_j\}$ be an orthonormal eigenbasis
-    of $A$ with eigenvalues $\mu_j\ge0$. A direct computation gives
-    \begin{align}
-        \re\tr(A^p)
-        &=\sum_j\mu_j^p,
-        \notag\\
-        \mu_j
-        &=t\,a_j+(1-t)b_j,
-        \notag\\
-        a_j
-        &=\re\langle\psi_j,A_1\psi_j\rangle,
-        \notag\\
-        b_j
-        &=\re\langle\psi_j,A_2\psi_j\rangle.
-        \notag
-    \end{align}
+    of $A$ with eigenvalues $\mu_j\ge0$. Then $\re\tr(A^p)=\sum_j\mu_j^p$ and
+    $\mu_j=t\,a_j+(1-t)b_j$ with
+    $a_j=\re\langle\psi_j,A_1\psi_j\rangle$ and
+    $b_j=\re\langle\psi_j,A_2\psi_j\rangle$.
     Scalar concavity of $x\mapsto x^p$ on $[0,\infty)$ yields
     $\mu_j^p\ge t\,a_j^p+(1-t)b_j^p$. Applying
     Lemma~\ref{lem:diagonal_jensen_of_convexOn} to the convex function
@@ -202,8 +175,6 @@ matrix-order tools used independently of the Fundamental Theorem.
         t\,\re\tr(A_1^p)+(1-t)\re\tr(A_2^p).
         \notag
     \end{align}
-    This follows from operator convexity of $x\mapsto x^p$ composed with trace
-    monotonicity on the Loewner order.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -227,8 +198,6 @@ matrix-order tools used independently of the Fundamental Theorem.
         \le t\,a^p+(1-t)b^p.
         \notag
     \end{align}
-    This is the convex counterpart of the operator concavity of
-    $x\mapsto x^p$ for exponents $p\in[0,1]$.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -238,18 +207,7 @@ matrix-order tools used independently of the Fundamental Theorem.
     $f_{p,s}(x)=s^{p-1}(s^{-1}x+s(s+x)^{-1}-1)$ is operator convex:
     it decomposes into a linear term, a non-negative multiple of the operator
     convex resolvent $x\mapsto(s\cdot1+x)^{-1}$, and a constant.
-    Since
-    $f_{p,s}(ta+(1-t)b)\le t\,f_{p,s}(a)+(1-t)f_{p,s}(b)$ for every $s>0$,
-    integrating this pointwise Loewner inequality against $\mu$ gives
-    \begin{align}
-        (ta+(1-t)b)^p
-        &=\int_0^\infty f_{p,s}(ta+(1-t)b)\,d\mu(s) \notag\\
-        &\le
-        t\int_0^\infty f_{p,s}(a)\,d\mu(s)
-        +(1-t)\int_0^\infty f_{p,s}(b)\,d\mu(s) \notag\\
-        &=t\,a^p+(1-t)b^p.
-        \notag
-    \end{align}
+    Integrate $f_{p,s}(ta+(1-t)b)\le t\,f_{p,s}(a)+(1-t)f_{p,s}(b)$ against $\mu$.
     The endpoint $p=1$ is the identity, and $p=2$ is $a\mapsto a^2$, operator
     convex because
     $t\,a^2+(1-t)b^2-(ta+(1-t)b)^2=t(1-t)(a-b)^2\ge0$.
@@ -294,9 +252,6 @@ matrix-order tools used independently of the Fundamental Theorem.
         &=t^{p-2}x+t^p(t+x)^{-1}-t^{p-1}.
         \notag
     \end{align}
-    The inequality is reversed relative to the concave integrand, since
-    $g_{p,t}$ is operator convex; the range $p\in(1,2)$ enters only through the
-    integral representation of $x^p$.
 \end{lemma}
 
 \begin{proof}
@@ -306,7 +261,7 @@ matrix-order tools used independently of the Fundamental Theorem.
     $g_{p,t}(X)=t^{p-2}X+t^p(t\Id+X)^{-1}-t^{p-1}\Id$.
     Under the linear map $T$, the leading $t^{p-2}$ terms cancel and the
     constant $t^{p-1}$ terms combine, so the difference
-    $T(g_{p,t}(A))-g_{p,t}(T(A))$ is exactly $t^p$ times the positive matrix
+    $T(g_{p,t}(A))-g_{p,t}(T(A))$ is $t^p$ times the positive matrix
     supplied by the positive-map resolvent inequality, using
     $t^pt^{-1}=t^{p-1}$.
 \end{proof}
@@ -411,33 +366,22 @@ matrix-order tools used independently of the Fundamental Theorem.
 
 \begin{proof}\leanok
     \uses{thm:entropic_jensen_subunital}
-    Unitality implies subunitality, so apply
-    Theorem~\ref{thm:entropic_jensen_subunital}.
+    A case of Theorem~\ref{thm:entropic_jensen_subunital}.
 \end{proof}
 
 \subsection{Special functions and the general inequalities}
 
-The power, logarithm, and entropic inequalities above are special cases of the
-general function-theoretic results in Wolf's Section~5.3.  The general
-positive-map Jensen and projection-characterization theorems (Theorems~5.10--5.13
-and Corollary~5.3) are established below directly for arbitrary operator-convex
-and operator-monotone functions without relying on integral representations,
-followed by L\"owner's theorem (Theorem~5.9) and the integral characterization of
-operator-convex functions on $[0,\infty)$ (Theorem~5.8); the correction to the
-logarithmic clause is recorded in \cite{gap:wolf_ch5_operator_jensen_lieb}, the
-half-line domain correction for Theorem~5.13 and Corollary~5.3(1) is recorded
-in \cite{gap:wolf_ch5_thm513_and_perspective_domain}, the constant-function
-Pick boundary in Theorem~5.9 is recorded in
-\cite{gap:wolf_ch5_thm59_constant_pick_boundary}, and the scope audit of
-Section~5.3 is recorded in \cite{gap:wolf_ch5_operator_convexity_scope}.
-
-The finite-measure representation in Theorem~5.8 requires a further
-correction: writing $M=\mu((0,\infty))<\infty$, its kernel satisfies
-$0\leq yx^2/(y+x)\leq x^2$ for $x,y>0$, and hence
-$0\leq f(x)-a-bx\leq(c+M)x^2$ near zero. The operator-convex
-function $x^{3/2}$ violates this bound; both the counterexample and the exact
-corrected integral characterization are proved below and recorded in
-\cite{gap:wolf_ch5_finite_measure_representation}.
+The inequalities above are cases of the general results in Wolf's Section~5.3,
+which follow: Jensen's inequality for positive maps and its characterization by
+projections (Theorems~5.10--5.13 and Corollary~5.3), L\"owner's theorem
+(Theorem~5.9), and the integral characterization of operator-convex functions on
+$[0,\infty)$ (Theorem~5.8). Corrections to the source concern the logarithmic
+clause \cite{gap:wolf_ch5_operator_jensen_lieb}, the half-line domain of
+Theorem~5.13 and Corollary~5.3(1)
+\cite{gap:wolf_ch5_thm513_and_perspective_domain}, constant functions in
+Theorem~5.9 \cite{gap:wolf_ch5_thm59_constant_pick_boundary}, the finite measure in
+Theorem~5.8 \cite{gap:wolf_ch5_finite_measure_representation}, and the scope of
+Section~5.3 \cite{gap:wolf_ch5_operator_convexity_scope}.
 
 \begin{lemma}[Ordered integration through a linear map]
 \label{lem:ordered-integral-linear-map}
@@ -450,18 +394,10 @@ satisfying $G(t)\leq T(F(t))$ almost everywhere,
  \int G(t)\,d\mu(t)&\leq T\!\left(\int F(t)\,d\mu(t)\right).
     \label{eq:ch06_ordered_integral_linear_map}
 \end{align}
-No positivity assumption on $T$ is needed beyond the displayed hypothesis.
 \end{lemma}
 \begin{proof}\leanok
-Finite dimensionality makes $T$ continuous. Consequently $T\circ F$ is
-integrable, and
-\begin{align}
- \int G(t)\,d\mu(t)&\leq\int T(F(t))\,d\mu(t)
- =T\!\left(\int F(t)\,d\mu(t)\right).
-    \label{eq:ch06_ordered_integral_linear_map_proof}
-\end{align}
-The inequality integrates the almost-everywhere hypothesis; continuity and
-linearity give the equality.
+$T$ is linear and continuous, so the right-hand side is
+$\int T(F(t))\,d\mu(t)$.
 \end{proof}
 
 \begin{lemma}[Integral assembly of Jensen inequalities]
@@ -475,14 +411,8 @@ everywhere, then $f(T(A))\leq T(f(A))$.
 \end{lemma}
 \begin{proof}\leanok
 \uses{lem:ordered-integral-linear-map}
-Integration preserves the almost-everywhere operator inequality, and the
-finite-dimensional linear map $T$ is continuous. Thus
-\begin{align}
- f(T(A))&=\int k_t(T(A))\,d\mu(t)
- \leq\int T(k_t(A))\,d\mu(t)
- =T\!\left(\int k_t(A)\,d\mu(t)\right)=T(f(A)).
-    \label{eq:ch06_integral_jensen_assembly}
-\end{align}
+Lemma~\ref{lem:ordered-integral-linear-map} with $G(t)=k_t(T(A))$ and
+$F(t)=k_t(A)$.
 \end{proof}
 
 \begin{lemma}[Integration on a finite spectrum]
@@ -495,21 +425,8 @@ Then $t\mapsto k_t(A)$ is integrable and
 $(\int k_t\,d\mu)(A)=\int k_t(A)\,d\mu$.
 \end{lemma}
 \begin{proof}\leanok
-Choose a unitary diagonalization
-$A=U\operatorname{diag}(\lambda_1,\ldots,\lambda_n)U^\dagger$. Then
-\begin{align}
- k_t(A)&=U\operatorname{diag}(k_t(\lambda_1),\ldots,k_t(\lambda_n))U^\dagger.
-    \label{eq:ch06_spectral_kernel_diagonalization}
-\end{align}
-The map $v\mapsto U\operatorname{diag}(v)U^\dagger$ is continuous and
-real linear. The finite vector $(k_t(\lambda_i))_i$ is integrable by the
-coordinate hypotheses. Commuting this map with integration gives
-\begin{align}
- \int k_t(A)\,d\mu(t)
- &=U\operatorname{diag}\left(\int k_t(\lambda_i)\,d\mu(t)\right)_i U^\dagger
- =\left(\int k_t\,d\mu\right)(A).
-    \label{eq:ch06_finite_spectrum_integral}
-\end{align}
+In a unitary diagonalization $A=U\operatorname{diag}(\lambda_i)U^\dagger$ one has
+$k_t(A)=U\operatorname{diag}(k_t(\lambda_i))U^\dagger$; integrate entry by entry.
 \end{proof}
 
 \begin{corollary}[Jensen from scalar spectral integrals]
@@ -524,14 +441,8 @@ $f(x)=\int k_t(x)\,d\mu(t)$, one has $f(T(A))\leq T(f(A))$.
 \end{corollary}
 \begin{proof}\leanok
 \uses{lem:finite-spectrum-integral, lem:integral-jensen-assembly}
-The finite-spectrum lemma gives the integrable representations
-\begin{align}
- f(T(A))&=\int k_t(T(A))\,d\mu(t),\notag\\
- f(A)&=\int k_t(A)\,d\mu(t).
-    \label{eq:ch06_scalar_spectral_representations}
-\end{align}
-Integral assembly applied to these representations and the assumed
-almost-everywhere kernel inequality gives the conclusion.
+Lemma~\ref{lem:finite-spectrum-integral} gives $f(T(A))=\int k_t(T(A))\,d\mu(t)$ and
+$f(A)=\int k_t(A)\,d\mu(t)$. Apply Lemma~\ref{lem:integral-jensen-assembly}.
 \end{proof}
 
 \begin{theorem}[Jensen for integrable resolvent mixtures]
@@ -553,7 +464,7 @@ $f$ satisfies
  f(T(A))&=\int k_{s(t)}(T(A))\,d\mu(t).
     \label{eq:ch06_resolvent_mixture_representations}
 \end{align}
-Then $f(T(A))\leq T(f(A))$. No finite-measure assumption is required.
+Then $f(T(A))\leq T(f(A))$.
 \end{theorem}
 \begin{proof}\leanok
 \uses{lem:operator_jensen_positive_map_rpow_integrand_convex, lem:integral-jensen-assembly}
@@ -668,8 +579,7 @@ Apply integral assembly to the two assumed representations.
         f(T(A))&\le T(f(A)).
         \label{eq:wolf_thm_5_12}
     \end{align}
-    This is \cite[Theorem~5.12]{Wolf2012Quantum}. Neither $0\in I$ nor
-    $f(0)\le 0$ is assumed.
+    This is \cite[Theorem~5.12]{Wolf2012Quantum}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:subunital_spectral_dilation, thm:wolf_thm_5_11_subunital_jensen}
@@ -864,7 +774,7 @@ Apply integral assembly to the two assumed representations.
         Matrix.IsOperatorMonotoneOn.continuousOn_Ioi}
     \leanok
     \uses{def:operator_convex_monotone, lem:operator_convex_monotone_basic}
-    Let $f$ be operator monotone on $[0,\infty)$ (with no continuity assumption).
+    Let $f$ be operator monotone on $[0,\infty)$.
     \begin{enumerate}
         \item For every square contraction $X$ ($X^\dagger X\le\Id$), every
               $A\ge 0$, and every $\varepsilon>0$,
@@ -1009,7 +919,7 @@ Apply integral assembly to the two assumed representations.
 
 \section{L\"owner's theorem and integral representations}
 
-This section establishes L\"owner's characterization of operator-monotone
+This section treats L\"owner's characterization of operator-monotone
 functions on $(0,\infty)$ \cite[Theorem~5.9, Equation~(5.19)]{Wolf2012Quantum}
 and the integral characterization of operator-convex functions on $[0,\infty)$
 associated with \cite[Theorem~5.8, Equation~(5.18)]{Wolf2012Quantum}. The
@@ -1458,25 +1368,8 @@ Poisson formula on the unit disk.
 
 \section{Source boundary for Wolf's unitary comparison}
 
-Wolf's Proposition~5.3 claims that, for arbitrary Hermitian $A,B$, there is
-one unitary $U$ such that
-\begin{align}
-    f(A)\le U f(B)U^\dagger
-    \tag{Wolf (5.57)}
-\end{align}
-for every scalar non-decreasing function $f$ on an interval containing both
-spectra.  The statement is false without the hypothesis $A\le B$: in
-dimension one, $A=[1]$, $B=[0]$, and $f(x)=x$ would give $1\le0$.
-
-The corrected proposition assumes $A\le B$.  This is precisely the hypothesis
-of Weyl monotonicity in the immediately preceding Equation~(5.56), which gives
-$\lambda_j^\downarrow(A)\le\lambda_j^\downarrow(B)$ for each decreasingly
-ordered eigenvalue.  Applying $f$ entrywise and aligning the two ordered
-eigenbases proves the unitary comparison, with the same unitary for every
-$f$.  The exact correction and source proof route are recorded in
+Wolf's Proposition~5.3, one unitary $U$ with $f(A)\le U f(B)U^\dagger$ for every
+non-decreasing $f$, needs the hypothesis $A\le B$ of the Weyl monotonicity
+Equation~(5.56) before it: in dimension one, $A=[1]$, $B=[0]$ and $f(x)=x$ would
+give $1\le0$. The corrected statement is Theorem~\ref{thm:wolf_unitary_comparison}
 \cite{gap:wolf_ch5_unitary_comparison_missing_order}.
-
-% Formalization status: the current development has unitary covariance of
-% functional calculus, but not the required cross-matrix Weyl monotonicity
-% theorem for the Loewner order.  That spectral theorem is the remaining
-% dependency; no alternate proof route is asserted here.
