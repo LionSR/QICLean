@@ -368,6 +368,7 @@ public import QICLean.Analysis.Majorization.VectorSubmajorization
 public import QICLean.Analysis.Metric.BallKernel
 public import QICLean.Analysis.Metric.BallNet
 public import QICLean.Analysis.Metric.ExponentialDistanceProfile
+public import QICLean.Analysis.Metric.ShortChains
 public import QICLean.Analysis.Norm.ApproximateProjector
 public import QICLean.Analysis.Norm.BipartiteDecomposition
 public import QICLean.Analysis.Norm.BlockDiagonalNorm
