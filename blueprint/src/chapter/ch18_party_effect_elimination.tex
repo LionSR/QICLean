@@ -2,13 +2,10 @@
 \label{sec:party_effect_elimination}
 
 This section proves the part of \cite[Lemma~5.1]{OpenAI2026PolynomialPEPS}
-that does not refer to parties. A monomial is written as a chain of
-contractions and pair effects on finite basis sets, each pair effect is
-replaced by the cyclic insertion into its own stack of $m$ pair registers,
-and the replaced gate is compared with the original gate followed by a
-fixed normalized vector. The pieces of a chain are arbitrary contractions
-here; the statement about circuits on parties, whose pieces are local
-contractions, is Theorem~\ref{thm:party_pair_effect_elimination}.
+that does not refer to parties: each pair effect in a chain of contractions is
+replaced by the cyclic insertion into its own stack of $m$ pair registers.
+Theorem~\ref{thm:party_pair_effect_elimination} is the statement for circuits on
+parties.
 
 Throughout, $X,Y,S,\alpha,\beta,\iota$ denote finite sets. A matrix
 $F\in\C^{Y\times X}$, with rows indexed by $Y$, is read as a map
@@ -51,12 +48,14 @@ In the pictures maps act from left to right.
     $J_e(v)_{y,x}=0$ otherwise
     (Definition~\ref{def:construction_idle_gates}). It maps $|x\rangle$ to
     $v\otimes|x\rangle$, read in the basis $M$ through $e$. For $e$ the
-    identity of $\alpha\times N$ it is $|v\rangle\otimes\mathbf 1_N$, and
-    for the exchange $N\times\alpha\to\alpha\times N$ it is
-    $\mathbf 1_N\otimes|v\rangle$. For $\eta\in\C^\iota$, the effect
-    $\langle\eta|\otimes\mathbf 1_S\in\C^{S\times(\iota\times S)}$ has
-    entries
-    $(\langle\eta|\otimes\mathbf 1_S)_{s,(i,s')}=\overline{\eta_i}\,\delta_{ss'}$.
+    identity of $\alpha\times N$, for $e$ the exchange
+    $N\times\alpha\to\alpha\times N$, and for the effect of $\eta\in\C^\iota$ on
+    $\C^{\iota\times S}$, the matrices are
+    \begin{tnmath}
+        \[ |v\rangle\otimes\mathbf 1_N = \circuit{ & |v\rangle & \alpha : qubit \\ N : qubit & & N : qubit }\,, \qquad
+            \mathbf 1_N\otimes|v\rangle = \circuit{ N : qubit & & N : qubit \\ & |v\rangle & \alpha : qubit }\,, \qquad
+            \langle\eta|\otimes\mathbf 1_S = \circuit{ \iota : qubit & \langle\eta| & \\ S : qubit & & S : qubit }\,. \]
+    \end{tnmath}
 
     These matrices have the following properties.
     \begin{enumerate}
@@ -80,11 +79,6 @@ In the pictures maps act from left to right.
               $\lVert\langle\eta|\otimes\mathbf 1_S\rVert\le1$ when
               $\lVert\eta\rVert=1$.
     \end{enumerate}
-    For $e$ the identity, the preparation of $v$ and the effect of $\eta$ are
-    \begin{tnmath}
-        \[ J_e(v) = \circuit{ & |v\rangle & \alpha : qubit \\ N : qubit & & N : qubit }\,, \qquad\qquad
-            \langle\eta|\otimes\mathbf 1_S = \circuit{ \iota : qubit & \langle\eta| & \\ S : qubit & & S : qubit }\,. \]
-    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Splitting off a Kronecker factor]
@@ -135,31 +129,21 @@ In the pictures maps act from left to right.
     Let $\eta\in\C^\iota$ and let $\kappa$ be a finite set. For $k\in\kappa$,
     the insertion matrix $I_k\in\C^{\iota^\kappa\times\iota}$ is the matrix
     of the insertion of Definition~\ref{def:peps_cyclic_insertion}, which
-    places its input at position $k$ and $\eta$ at every other position:
-    \begin{align}
-        (I_k)_{f,i}=\delta_{f(k),i}\prod_{j\neq k}\eta_{f(j)}.
-        \notag
-    \end{align}
+    places its input at position $k$ and $\eta$ at every other position.
     For $m\in\N$, the cyclic and ideal insertion matrices
     $T_m,P_m\in\C^{\iota^m\times\iota}$ are the matrices of the cyclic
-    insertion and of $|\eta^{\otimes m}\rangle\langle\eta|$. Thus
-    $(P_m)_{f,i}=\eta^{\otimes m}_f\,\overline{\eta_i}$, and for $m\ge1$
-    \begin{align}
-        T_m=\frac1m\sum_{k=0}^{m-1}I_k.
-        \notag
-    \end{align}
+    insertion and of $|\eta^{\otimes m}\rangle\langle\eta|$. For $m=4$,
+    \begin{tnmath}
+        \[ I_1 = \circuit{ & |\eta\rangle & 0 : qubit \\ & & 1 : qubit \\ & |\eta\rangle & 2 : qubit \\ & |\eta\rangle & 3 : qubit }\,, \qquad\qquad
+            P_4 = \circuit{ & & |\eta\rangle & 0 : qubit \\ & \langle\eta| & |\eta\rangle & 1 : qubit \\ & & |\eta\rangle & 2 : qubit \\ & & |\eta\rangle & 3 : qubit }\,, \]
+    \end{tnmath}
+    and $T_m=\frac1m\sum_{k=0}^{m-1}I_k$ for $m\ge1$.
     For $\kappa=\{0,\dots,n\}$, the insertion $I_k$ is the preparation
     $\mathbf 1_\iota\otimes|\eta^{\otimes n}\rangle$ followed by the
     relabelling that reads $(i,f)\in\iota\times\iota^n$ as the
     configuration with $i$ at position $k$ and the values of $f$, in
     order, at the other positions \cite[proof of
         Lemma~5.1]{OpenAI2026PolynomialPEPS}.
-    For $m=4$, with the positions $0,\dots,3$ from top to bottom,
-    \begin{tnmath}
-        \[ I_1 = \circuit{ & |\eta\rangle & \\ & & \\ & |\eta\rangle & \\ & |\eta\rangle & }\,, \qquad\qquad
-            P_4 = \circuit{ & & |\eta\rangle & \\ & \langle\eta| & |\eta\rangle & \\ & & |\eta\rangle & \\ & & |\eta\rangle & }\,, \qquad\qquad
-            T_4 = \frac14\sum_{k=0}^{3}I_k\,. \]
-    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Norms of the insertion matrices]
@@ -209,18 +193,15 @@ In the pictures maps act from left to right.
     $F$, which ends with a pair register $\alpha\times\beta$ in front of a
     spectator register $S$, contracts the pair register with $\langle\eta|$,
     and continues with $M'$. An effect chain $M$ with $n$ effects is thus
-    given by pieces $F_0,\dots,F_n$ and pair vectors
-    $\eta_i\in\C^{\alpha_i\times\beta_i}$ with spectator registers $S_i$,
-    and its matrix is
-    \begin{align}
-        \operatorname{ev}(M)
-        =F_n(\langle\eta_n|\otimes\mathbf 1_{S_n})F_{n-1}\cdots
-        F_1(\langle\eta_1|\otimes\mathbf 1_{S_1})F_0\in\C^{Y\times X},
-        \label{eq:party_effect_chain}
-    \end{align}
-    defined by $\operatorname{ev}(F)=F$ and
+    given by matrices $F_0,\dots,F_n$ and pair vectors
+    $\eta_i\in\C^{\alpha_i\times\beta_i}$ with spectator registers $S_i$. Its matrix
+    $\operatorname{ev}(M)\in\C^{Y\times X}$ is given by $\operatorname{ev}(F)=F$ and
     $\operatorname{ev}(F,\eta,M')
-        =\operatorname{ev}(M')(\langle\eta|\otimes\mathbf 1_S)F$. We write
+        =\operatorname{ev}(M')(\langle\eta|\otimes\mathbf 1_S)F$; for $n=2$,
+    \begin{tnmath}
+        \[ \operatorname{ev}(M) = \circuit{ & F_0 : tall=2, in_1=none & \langle\eta_1| & F_1 : tall=2, in_1=none & \langle\eta_2| & & \\ X : qubit & & & & & F_2 & Y : qubit }\,. \]
+    \end{tnmath}
+    We write
     $n(M)=n$ for its number of effects. The chain is allowed if
     $\lVert F_i\rVert\le1$ and $\lVert\eta_i\rVert=1$ for all $i$
     \cite[Section~5.1]{OpenAI2026PolynomialPEPS}.
@@ -231,10 +212,6 @@ In the pictures maps act from left to right.
     registers for each effect occurrence, and their ideal content is
     $\Gamma_m(M)=\eta_1^{\otimes m}\otimes\cdots\otimes\eta_n^{\otimes m}
         \otimes e_*$.
-    For $n=2$,
-    \begin{tnmath}
-        \[ \operatorname{ev}(M) = \circuit{ & F_0 : tall=2, in_1=none & \langle\eta_1| & F_1 : tall=2, in_1=none & \langle\eta_2| & & \\ X : qubit & & & & & F_2 & Y : qubit }\,. \]
-    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Replaced effect chain]
@@ -246,11 +223,9 @@ In the pictures maps act from left to right.
     Let $M$ be an effect chain from $X$ to $Y$ and $m\in\N$. The replaced
     chain $R_m(M)\in\C^{(Y\times\Sigma_m(M))\times X}$ is defined by
     $R_m(F)=(\mathbf 1_Y\otimes|e_*\rangle)F$ and
-    \begin{align}
-        R_m(F,\eta,M')=\Pi\bigl[(\mathbf 1_{(\alpha\times\beta)^m}\otimes
-                              R_m(M'))(T_m\otimes\mathbf 1_S)F\bigr],
-        \label{eq:party_replace}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} R_m(F,\eta,M') = \Pi\left[\;\circuit{ & F : tall=2, in_1=none & T_m & & (\alpha\times\beta)^m : qubit \\ X : qubit & & & R_m(M') : op, blue, tall=2, in_2=none & Y : qubit \\ & & & & \Sigma_m(M') : qubit }\;\right], \label{eq:party_replace} \end{equation}
+    \end{tnmath}
     where $T_m$ is the cyclic insertion matrix of $\eta$ and $\Pi$ reads
     $(\alpha\times\beta)^m\times(Y\times\Sigma_m(M'))$ as
     $Y\times\bigl((\alpha\times\beta)^m\times\Sigma_m(M')\bigr)
@@ -262,10 +237,8 @@ In the pictures maps act from left to right.
     $R_{m,\kappa}(M)$ is defined in the same way, with the insertion matrix
     $I_{\kappa(0)}$ of $\eta$ in place of $T_m$ and the term of $M'$ at
     $(\kappa(1),\dots,\kappa(n(M)-1))$ in place of $R_m(M')$. It applies no
-    pair bra: it composes the pieces $F_i$ with insertions, which are
-    preparations of copies of $\eta_i$ followed by relabellings of the
-    stack registers (Definition~\ref{def:party_insertion_matrices}).
-    For $n=2$, with one wire for every stack,
+    pair bra, only the $F_i$ and preparations of copies of $\eta_i$.
+    For $n=2$,
     \begin{tnmath}
         \[ R_m(M) = \circuit{ & F_0 : tall=3, in_1=none, in_2=none, out_2=none & T_m & & & & (\alpha_1\times\beta_1)^m : qubit \\ & & & F_1 : tall=2, in_1=none & T_m & & (\alpha_2\times\beta_2)^m : qubit \\ X : qubit & & & & & F_2 & Y : qubit }\,. \]
     \end{tnmath}
@@ -311,15 +284,10 @@ In the pictures maps act from left to right.
         \operatorname{ev}(M)\bigr\rVert\le\frac n{\sqrt m}.
         \label{eq:party_chain_error}
     \end{align}
-    For every effect chain $M=(F,\eta,M')$, allowed or not, the ideal
-    augmentation replaces the first effect by $P_m$:
-    \begin{align}
-        (\mathbf 1_Y\otimes|\Gamma_m(M)\rangle)\operatorname{ev}(M)
-        =\Pi\bigl[(\mathbf 1_{(\alpha\times\beta)^m}\otimes
-                (\mathbf 1_Y\otimes|\Gamma_m(M')\rangle)\operatorname{ev}(M'))
-                (P_m\otimes\mathbf 1_S)F\bigr],
-        \label{eq:party_chain_ideal}
-    \end{align}
+    For every effect chain $M=(F,\eta,M')$, allowed or not,
+    \begin{tnmath}
+        \begin{equation} (\mathbf 1_Y\otimes|\Gamma_m(M)\rangle)\operatorname{ev}(M) = \Pi\left[\;\circuit{ & F : tall=2, in_1=none & \langle\eta| & |\eta^{\otimes m}\rangle & (\alpha\times\beta)^m : qubit \\ X : qubit & & & \operatorname{ev}(M') : op, blue & Y : qubit \\ & & & |\Gamma_m(M')\rangle & \Sigma_m(M') : qubit }\;\right], \label{eq:party_chain_ideal} \end{equation}
+    \end{tnmath}
     with $\Pi$ as in~(\ref{eq:party_replace}). This is the telescoping step
     in the proof of \cite[Lemma~5.1]{OpenAI2026PolynomialPEPS}.
 \end{theorem}
@@ -328,36 +296,27 @@ In the pictures maps act from left to right.
     \uses{def:party_effect_matrices, thm:party_effect_chain_contraction,
         thm:party_insertion_matrix_norms, thm:detailed_balance_tensor_norm,
         def:construction_idle_gates}
-    An effect becomes harmless when, instead of being contracted, its register is inserted into a
-    stack of $m$ copies of $\eta$: averaged over the slot, the insertion is close to the ideal
-    operation $P_m$, which contracts the register with $\eta$ and prepares a full stack. The
-    effects are replaced one at a time; each replacement costs
+    The effects are replaced one at a time; each replacement costs
     $\lVert T_m-P_m\rVert\le1/\sqrt m$, and everything around it is a contraction.
-    The identity~(\ref{eq:party_chain_ideal}) compares entries, using
-    $(P_m)_{f,i}=\eta^{\otimes m}_f\overline{\eta_i}$. The bound is proved
+    The identity~(\ref{eq:party_chain_ideal}) is the definition of $\Gamma_m(M)$ and
+    $\operatorname{ev}(M)$. The bound is proved
     by induction on the chain; for a chain without effects both sides
     of~(\ref{eq:party_chain_error}) vanish. For $M=(F,\eta,M')$ write
     $A=R_m(M')$ and
     $B=(\mathbf 1_Y\otimes|\Gamma_m(M')\rangle)\operatorname{ev}(M')$. By
     (\ref{eq:party_replace}) and~(\ref{eq:party_chain_ideal}), the
     difference in~(\ref{eq:party_chain_error}) is
-    \begin{align}
-        \Pi\Bigl[\bigl((\mathbf 1\otimes(A-B))(T_m\otimes\mathbf 1_S)
-               +(\mathbf 1\otimes B)((T_m-P_m)\otimes\mathbf 1_S)\bigr)F\Bigr].
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \Pi\left[\;\circuit{ & F : tall=2, in_1=none & T_m & & (\alpha\times\beta)^m : qubit \\ X : qubit & & & A-B : op, red, tall=2, in_2=none & Y : qubit \\ & & & & \Sigma_m(M') : qubit }
+            \;+\;
+            \circuit{ & F : tall=2, in_1=none & T_m-P_m : op, red & & (\alpha\times\beta)^m : qubit \\ X : qubit & & & B : tall=2, in_2=none & Y : qubit \\ & & & & \Sigma_m(M') : qubit }\;\right]. \]
+    \end{tnmath}
     The induction hypothesis gives $\lVert A-B\rVert\le(n-1)/\sqrt m$,
     Theorem~\ref{thm:party_effect_chain_contraction} gives
     $\lVert B\rVert\le1$, and Theorem~\ref{thm:party_insertion_matrix_norms}
     gives $\lVert T_m\rVert\le1$ and
     $\lVert T_m-P_m\rVert\le1/\sqrt m$. With $\lVert F\rVert\le1$ the norm
     is at most $(n-1)/\sqrt m+1/\sqrt m$.
-    In a picture, one step replaces the first effect as follows, up to an error $1/\sqrt m$:
-    \begin{tnmath}
-        \[ \circuit{ & F : tall=2, in_1=none & T_m & & (\alpha\times\beta)^m : qubit \\ X : qubit & & & \operatorname{ev}(M') : op, blue & Y : qubit }
-            \;\approx\;
-            \circuit{ & F : tall=2, in_1=none & \langle\eta| & |\eta^{\otimes m}\rangle & (\alpha\times\beta)^m : qubit \\ X : qubit & & & \operatorname{ev}(M') : op, blue & Y : qubit }\,. \]
-    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Expansion of a replaced chain]
@@ -412,13 +371,10 @@ In the pictures maps act from left to right.
     The replaced gate
     $G'_m\in\C^{(Y\times\mathrm{Inv}_m(L))\times X}$ is $0$ for the empty
     list, and for a list $(c,M)$ followed by $L$ it is
-    \begin{align}
-        G'_m=c\,\Psi\bigl[(\mathbf 1_{Y\times\Sigma_m(M)}\otimes
-                        |\Gamma_m(L)\rangle)R_m(M)\bigr]
-        +\Pi'\bigl[(\mathbf 1_{Y\times\mathrm{Inv}_m(L)}\otimes
-                 |\Gamma_m(M)\rangle)G'_m(L)\bigr],
-        \label{eq:party_replace_gate}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} G'_m = c\,\Psi\left[\;\circuit{ X : qubit & R_m(M) : op, blue, tall=2, in_2=none & Y : qubit \\ & & \Sigma_m(M) : qubit \\ & |\Gamma_m(L)\rangle & \mathrm{Inv}_m(L) : qubit }\;\right]
+            + \Pi'\left[\;\circuit{ X : qubit & G'_m(L) : op, blue, tall=2, in_2=none & Y : qubit \\ & & \mathrm{Inv}_m(L) : qubit \\ & |\Gamma_m(M)\rangle & \Sigma_m(M) : qubit }\;\right], \label{eq:party_replace_gate} \end{equation}
+    \end{tnmath}
     where $\Psi$ reads $(Y\times\Sigma_m(M))\times\mathrm{Inv}_m(L)$ and
     $\Pi'$ reads $(Y\times\mathrm{Inv}_m(L))\times\Sigma_m(M)$ as
     $Y\times(\Sigma_m(M)\times\mathrm{Inv}_m(L))$. Thus in the branch of
@@ -435,11 +391,6 @@ In the pictures maps act from left to right.
             R_{m,\kappa}(M)]\bigr)$ for all $\kappa$, followed by the pairs
     $\bigl(c',\Pi'[(\mathbf 1\otimes|\Gamma_m(M)\rangle)Q]\bigr)$ for the
     pairs $(c',Q)$ of the term list of $L$.
-    For $K=2$, up to the order of the output registers,
-    \begin{tnmath}
-        \[ G'_m = c_1\;\circuit{ X : qubit & R_m(M_1) : op, blue, tall=2, in_2=none & Y : qubit \\ & & \Sigma_m(M_1) : qubit \\ & |\Gamma_m(M_2)\rangle & \Sigma_m(M_2) : qubit }
-            \;+\;c_2\;\circuit{ X : qubit & R_m(M_2) : op, blue, tall=2, in_2=none & Y : qubit \\ & & \Sigma_m(M_2) : qubit \\ & |\Gamma_m(M_1)\rangle & \Sigma_m(M_1) : qubit }\,. \]
-    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Elimination of normalized pair effects without parties]
@@ -470,12 +421,7 @@ In the pictures maps act from left to right.
 
     These are the error, count and coefficient-sum clauses of
     \cite[Lemma~5.1]{OpenAI2026PolynomialPEPS}, the last with equality where
-    the source states an upper bound. The pieces of the chains are arbitrary
-    contractions and $G$ need not be a contraction. The clauses of the
-    source about parties (the expansion of $G'_m$ uses only local
-    contractions and normalized pair sources, and its additional registers
-    are owned by the original participating parties) concern circuits on
-    parties and are the content of
+    the source states an upper bound. Its clauses about parties are
     Theorem~\ref{thm:party_pair_effect_elimination}; two normalized pair
     vectors combine into one by Lemma~\ref{thm:peps_pair_combine}.
 \end{theorem}
@@ -488,22 +434,13 @@ In the pictures maps act from left to right.
     preparations of unit vectors, which are contractions.
     Every clause is proved by induction on the list. The vector $\Gamma_m$
     is a tensor product of the unit vectors $\Gamma_m(M_\xi)$ of
-    Theorem~\ref{thm:party_effect_chain_contraction}. For the error, the
-    two terms of~(\ref{eq:party_replace_gate}) give
-    \begin{align}
-        G'_m-(\mathbf 1\otimes|\Gamma_m\rangle)G
-         & =c\,\Psi\bigl[(\mathbf 1\otimes|\Gamma_m(L)\rangle)
-                       \bigl(R_m(M)-(\mathbf 1\otimes|\Gamma_m(M)\rangle)
-                       \operatorname{ev}(M)\bigr)\bigr]
-        \notag                                                                        \\
-         & \quad+\Pi'\bigl[(\mathbf 1\otimes|\Gamma_m(M)\rangle)
-                         \bigl(G'_m(L)-(\mathbf 1\otimes|\Gamma_m(L)\rangle)G(L)\bigr)
-                         \bigr].
-        \notag
-    \end{align}
-    The preparations of unit vectors are contractions, so
-    Theorem~\ref{thm:party_effect_chain_replace} bounds the first term by
-    $|c|\,n(M)/\sqrt m\le|c|\,r/\sqrt m$ and the induction hypothesis
+    Theorem~\ref{thm:party_effect_chain_contraction}. In
+    $G'_m-(\mathbf 1\otimes|\Gamma_m\rangle)G$ the two boxes
+    of~(\ref{eq:party_replace_gate}) become
+    $R_m(M)-(\mathbf 1\otimes|\Gamma_m(M)\rangle)\operatorname{ev}(M)$ and
+    $G'_m(L)-(\mathbf 1\otimes|\Gamma_m(L)\rangle)G(L)$.
+    Theorem~\ref{thm:party_effect_chain_replace} bounds the first by
+    $n(M)/\sqrt m\le r/\sqrt m$ and the induction hypothesis
     bounds the second. The expansion follows from
     Theorem~\ref{thm:party_effect_chain_expansion} and linearity. A
     monomial with $n\le r$ effects contributes $m^n\le m^r$ pairs, each with

@@ -7,13 +7,10 @@ $\mathcal H_X=\bigotimes_p\C^{X_p}$, and $X_P$ and $X_D$ are the configurations 
 all parties and of a set $D$ of parties, as in Chapter~\ref{ch:sites}. This
 section defines the circuits run by the parties
 \cite[Section~5.1]{OpenAI2026PolynomialPEPS}, reads them as circuits on the
-geometry of all finite sets of parties, and counts their gates. It then
-introduces the gates of the compression argument: pair sources and pair effects,
-their monomials and weighted sums, and words of pair sources.
+geometry of all finite sets of parties, and counts their gates.
 
 In the pictures time runs to the right, a wire is the space of a party or one factor of it, and
-the wires of one party are next to each other. A pair source is a box at the start of two wires, a
-pair effect a box at their end.
+the wires of one party are next to each other.
 
 \begin{tntensors}
     \tndeclare[circuit]{g,M_g}{op, blue, tall=2}
@@ -75,27 +72,21 @@ pair effect a box at their end.
     Let $c$ be a party circuit from $X$ to $Y$. Its circuit $\widehat c$ is unbranched
     and sequential: every layer has at most one cell, and a layer with a cell is the
     identity at the parties outside it. If every gate has one outcome, $\widehat c$ is
-    single. For an interpretation of a gate family with one outcome per gate, the
-    operators are, rule by rule,
-    \begin{align}
-        T_{\mathrm{empty}} & =1,                           &
-        T_{c'\circ c}      & =T_{c'}T_c,            \notag   \\
-        T_g                & =M_g\otimes1,                 &
-        T_A                & =A\otimes1,                   &
-        T_{(A_p)_p}        & =\bigotimes_pA_p,    \notag
-    \end{align}
-    where $M_g$ is the matrix of $g$ at its outcome, and $M_g\otimes1$ and $A\otimes1$
-    are the placements between $X$ and $Y$ on $D$ and on $\{p\}$, with $A$ read on the
-    configurations of $\{p\}$. Consequently, let a property of matrices from
-    $\mathcal H_X$ to $\mathcal H_Y$, for all systems $Y$, hold for the identity of
-    $\mathcal H_X$ and pass from $M$ to $T_sM$ for every party circuit $s$ of one step.
-    Then it holds for $T_c$ for every party circuit $c$ from $X$.
-    For three parties, a gate on the first two, a local operation at the second party and local operations
-    at every party are
+    single. For an interpretation of a gate family with one outcome per gate,
+    the empty circuit has the operator $1$, the operators $T_g=M_g\otimes1$ and
+    $T_A=A\otimes1$
+    are the placements between $X$ and $Y$ on $D$ and on $\{p\}$, where $M_g$ is the matrix
+    of $g$ at its outcome and $A$ is read on the configurations of $\{p\}$,
+    $T_{(A_p)_p}=\bigotimes_pA_p$, and $T_{c'\circ c}=T_{c'}T_c$. For three parties, with
+    $D=\{1,2\}$ and $p=2$,
     \begin{tnmath}
         \[ T_g = \circuit{ & M_g & \\ & & \\ & & }\,, \qquad T_A = \circuit{ & & \\ & A & \\ & & }\,, \qquad
             T_{(A_p)_p} = \circuit{ & A_1 & \\ & A_2 & \\ & A_3 & }\,, \qquad T_{c'\circ c} = \circuit{ & T_c : op, blue & T_{c'} : op, blue & }\,. \]
     \end{tnmath}
+    Consequently, let a property of matrices from
+    $\mathcal H_X$ to $\mathcal H_Y$, for all systems $Y$, hold for the identity of
+    $\mathcal H_X$ and pass from $M$ to $T_sM$ for every party circuit $s$ of one step.
+    Then it holds for $T_c$ for every party circuit $c$ from $X$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:circuits_duality, lem:circuits_local_comp, def:circuits_gate_at,
@@ -395,16 +386,12 @@ included, costs $1$ (Definition~\ref{def:circuits_subsets_geometry}).
     one of $X$, and of the identification of the configurations of
     $F^{pq}_{\alpha\beta}$ with $\alpha\times\beta$. For matrices $C_s$ as in Definition~\ref{def:party_add_pair},
     the operation beside the fresh factors has norm at most $\lVert C_s\rVert$, and
-    their Kronecker product over all parties is
-    \begin{align}
-        \bigotimes_s(1\otimes C_s) & =1_{\alpha\times\beta}\otimes\bigotimes_sC_s, \notag
-    \end{align}
-    the right side read along the bijections of configurations of
-    $Y^{pq}_{\alpha\beta}$ and $Y'^{pq}_{\alpha\beta}$.
-    With one further party $s$ this reads
+    their Kronecker product over all parties is $1_{\alpha\times\beta}\otimes\bigotimes_sC_s$,
+    read along the bijections of configurations of
+    $Y^{pq}_{\alpha\beta}$ and $Y'^{pq}_{\alpha\beta}$; with one further party $s$,
     \begin{tnmath}
-        \[ \circuit{ \alpha : qubit & & \\ X_p : qubit & C_p & \\ \beta : qubit & & \\ X_q : qubit & C_q & \\ X_s : qubit & C_s & }
-            = \circuit{ \alpha : qubit & & \\ \beta : qubit & & \\ X_p : qubit & C_p & \\ X_q : qubit & C_q & \\ X_s : qubit & C_s & }\,. \]
+        \[ \circuit{ \alpha : qubit & & \\ Y_p : qubit & C_p & \\ \beta : qubit & & \\ Y_q : qubit & C_q & \\ Y_s : qubit & C_s & }
+            = \circuit{ \alpha : qubit & & \\ \beta : qubit & & \\ Y_p : qubit & C_p & \\ Y_q : qubit & C_q & \\ Y_s : qubit & C_s & }\,. \]
     \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
@@ -480,9 +467,11 @@ and~\ref{def:party_effect_matrices}).
     $D=\{l,r\}$, bijections $Y_l\to\alpha\times X_l$ and $Y_r\to\beta\times X_r$, and
     $Y_s=X_s$ for every $s\notin D$; thus $l,r\in D$, and a party outside $D$ is neither
     endpoint \cite[Section~5.1]{OpenAI2026PolynomialPEPS}. Its matrix on the cell, from
-    $\C^{X_D}$ to $\C^{Y_D}$, prepares $\eta$ on the fresh factors and is the identity
-    on the old ones: its entry at $(y,x)$ is $\eta_{ab}$ when $y_l\mapsto(a,x_l)$ and
-    $y_r\mapsto(b,x_r)$, and $0$ otherwise. Correspondingly, a configuration of $D$ in
+    $\C^{X_D}$ to $\C^{Y_D}$, is, read through these bijections,
+    \begin{tnmath}
+        \[ \circuit{ X_l : qubit & & X_l : qubit \\ & \eta & \alpha : qubit \\ & & \beta : qubit \\ X_r : qubit & & X_r : qubit }\,. \]
+    \end{tnmath}
+    Correspondingly, a configuration of $D$ in
     $Y$ is a pair of a configuration of the fresh factors and a configuration of $D$ in
     $X$. A pair source has one outcome, its interpretation is its matrix, and it is
     allowed when $\lVert\eta\rVert=1$. The canonical source of $\eta$ on $\{p,q\}$ goes
@@ -498,9 +487,12 @@ and~\ref{def:party_effect_matrices}).
 
     A pair effect on $D$ from $X$ to $Y$ has the same data with bijections
     $X_l\to\alpha\times Y_l$ and $X_r\to\beta\times Y_r$, and $Y_s=X_s$ outside $D$; it
-    removes the factors $\alpha$ and $\beta$. Its matrix on the cell has the entry
-    $\overline{\eta_{ab}}$ at $(y,x)$ when $x_l\mapsto(a,y_l)$ and $x_r\mapsto(b,y_r)$,
-    and $0$ otherwise. The source with the same data goes from $Y$ to $X$. The
+    removes the factors $\alpha$ and $\beta$. Its matrix on the cell is, read through these
+    bijections,
+    \begin{tnmath}
+        \[ \circuit{ Y_l : qubit & & Y_l : qubit \\ \alpha : qubit & \eta^\dagger & \\ \beta : qubit & & \\ Y_r : qubit & & Y_r : qubit }\,. \]
+    \end{tnmath}
+    The source with the same data goes from $Y$ to $X$. The
     canonical effect of $\eta$ on $\{p,q\}$ goes from $Y^{pq}_{\alpha\beta}$ to $Y$, a
     relabelling of the input reindexes the columns, and the input is read in canonical
     form through the source with the same data. A pair effect has one outcome, its
@@ -512,12 +504,6 @@ and~\ref{def:party_effect_matrices}).
     is allowed when its vector is normalized. A monomial on a finite set $D$ of parties,
     from $X$ to $Y$ with $X,Y$ systems on $D$, is a party circuit on the parties of $D$
     whose gates are pair sources and pair effects.
-    With the two factors of each party side by side, the matrices on the cell of the pair source
-    and of the pair effect of $\eta$ are
-    \begin{tnmath}
-        \[ \circuit{ X_l : qubit & & X_l : qubit \\ & \eta & \alpha : qubit \\ & & \beta : qubit \\ X_r : qubit & & X_r : qubit }\,, \qquad\qquad
-            \circuit{ Y_l : qubit & & Y_l : qubit \\ \alpha : qubit & \eta^\dagger & \\ \beta : qubit & & \\ Y_r : qubit & & Y_r : qubit }\,. \]
-    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Matrices of pair sources and pair effects]
@@ -606,8 +592,7 @@ and~\ref{def:party_effect_matrices}).
     monomial $M_k$ is allowed: its local operations are contractions and its pair
     sources and pair effects are normalized. An effect circuit is a party circuit whose
     gates are weighted gates, with no further condition.
-    For example, a weighted gate on two parties whose monomials consist of a source with vector $\eta_k$, local operations
-    $A_k$, $B_k$ and an effect with vector $\theta_k$ is
+    For example, with one source, one effect and one local operation at each of two parties in every monomial,
     \begin{tnmath}
         \[ \sum_k\lambda_k\;\circuit{ l : qubit & & A_k : tall=2, op, yellow & & \\ & \eta_k : op, green, tall=2, in=none & & \theta_k^\dagger : op, green, tall=2, out=none & \\ & & B_k : tall=2 & & \\ r : qubit & & & & }\,. \]
     \end{tnmath}
@@ -753,7 +738,7 @@ and~\ref{def:party_effect_matrices}).
     parties of $R$, and at every party $s\notin R$ its local operations at every party
     have $Y_s=X_s$ and are the identity. Every word is a monomial with no pair effect,
     each pair source read as a gate of monomials.
-    The first three are, with the operation at $p$ on the first wire of the last two,
+    The first three are
     \begin{tnmath}
         \[ \circuit{ p : qubit & & \\ & \eta & \\ & & \\ q : qubit & & }\,, \qquad\qquad
             \circuit{ p : qubit & & \\ & |v\rangle & }\,, \qquad\qquad
@@ -821,18 +806,12 @@ and~\ref{def:party_effect_matrices}).
     \leanok
     \uses{def:party_word, thm:party_add_pair_matrix}
     Let $p\neq q$, let $\eta\in\C^{\alpha\times\beta}$, and let $A_s$ be matrices from
-    $\C^{Y_s}$ to $\C^{Y'_s}$. Local operations followed by the canonical source equal
-    the canonical source followed by the same operations beside the fresh factors:
-    \begin{align}
-        T_{\mathrm{can},Y'}\bigotimes_sA_s & =\bigotimes_s(1\otimes A_s)\,T_{\mathrm{can},Y},
-        \notag
-    \end{align}
-    where $T_{\mathrm{can},Y}$ is the operator of the canonical source of $\eta$ on
-    $\{p,q\}$ from $Y$ to $Y^{pq}_{\alpha\beta}$
-    \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
-    For two parties,
+    $\C^{Y_s}$ to $\C^{Y'_s}$. The local operations $A_s$ followed by the canonical source of
+    $\eta$ on $\{p,q\}$ equal the canonical source followed by the operations $1\otimes A_s$
+    beside the fresh factors \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}; with one further
+    party $s$,
     \begin{tnmath}
-        \[ \circuit{ p : qubit & A_p & & \\ & & \eta & \\ & & & \\ q : qubit & A_q & & } = \circuit{ p : qubit & & A_p & \\ & \eta & & \\ & & & \\ q : qubit & & A_q & }\,. \]
+        \[ \circuit{ p : qubit & A_p & & \\ & & \eta & \\ & & & \\ q : qubit & A_q & & \\ s : qubit & A_s & & } = \circuit{ p : qubit & & A_p & \\ & \eta & & \\ & & & \\ q : qubit & & A_q & \\ s : qubit & & A_s & }\,. \]
     \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok

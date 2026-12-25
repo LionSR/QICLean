@@ -6,12 +6,10 @@ $\C^q$ of a site is held by its owner. This section implements the homogeneous b
 deaths of \cite[Lemma~6.5]{OpenAI2026PolynomialPEPS} and the two-sheet exchange of
 \cite[Lemma~6.6]{OpenAI2026PolynomialPEPS} by words and monomials of the party calculus, for
 given splitting data, and assembles the memory of several sheets used in
-\cite[Proposition~7.1]{OpenAI2026PolynomialPEPS}: lifts of changes of one or two sheets to the
-whole stack, bounded changes, and the private product initialization. Sheets carry no encoded
+\cite[Proposition~7.1]{OpenAI2026PolynomialPEPS}. Sheets carry no encoded
 holes, so the hole parts of the sets of the two lemmas are empty.
 
-In the pictures time runs to the right, and sheets are drawn as sites in a row or in the plane, shaded by their
-owners.
+In the pictures time runs to the right, and the sites of a sheet are shaded by their owners.
 
 \begin{tntensors}
     \tndeclare[circuit]{V_\sigma,V_\sigma^\dagger}{op, yellow}
@@ -120,10 +118,10 @@ owners.
     $\operatorname{op}(w^W)=1_{\mathcal H_W}\otimes\operatorname{op}(w)$. Hence
     $\operatorname{op}(w^W)(x\otimes y)=x\otimes\operatorname{op}(w)y$ for
     $x\in\mathcal H_W$ and $y\in\mathcal H_X$, and if $\lVert x\rVert\leq1$ then
-    \begin{align}
+    \begin{align*}
         \lVert\operatorname{op}(w^W)(x\otimes v)-x\otimes v'\rVert
         \leq\lVert\operatorname{op}(w)v-v'\rVert
-    \end{align}
+    \end{align*}
     for all $v\in\mathcal H_X$ and $v'\in\mathcal H_Y$. The operator of the relabelling along
     bijections $e_p:Y_p\to X_p$ is the matrix of the bijection $\tau\mapsto(e_p(\tau_p))_p$ of
     configurations; it maps a vector $v\in\mathcal H_X$ to the vector
@@ -176,7 +174,7 @@ $\mathcal P$.
     configurations paired with $z$: the coordinate of a site $x$ on the first sheet is read at
     $o_{S_1}(x)$, on the second at $o_{S_2}(x)$. The product of the reference vectors is
     $\Omega_{S_1}\otimes\Omega_{S_2}=(\Omega\otimes\Omega)\circ\gamma_{S_1,S_2}$.
-    A sheet with three owners $P_1,P_2,P_3$ on the sites of a rectangle:
+    A sheet with three owners:
     \begin{tnmath}
         \[ \tn[lattice]{ P_1 : region, blue, left \on (1,1)..(2,4) \\ P_2 : region, orange, right \on (3,3)..(6,4) \\ P_3 : region, green, right \on (3,1)..(6,2) \\ : point \for x=1..6, y=1..4 }\,. \]
     \end{tnmath}
@@ -271,42 +269,30 @@ $\mathcal P$.
     $V_\sigma:\C^{X_U}\to\mathcal B_A\otimes\mathcal B_M$, a unit vector
     $s\in\C^{X_A}\otimes\mathcal B_A$ and a unit vector
     $s'\in\C^{X_{B\setminus A}}\otimes\mathcal B_M$. Their error on $\Omega\in\C^{X_V}$ is
-    \begin{align}
-        \varepsilon_\sigma(\Omega)
-        =\lVert(1_{X_A\times X_{B\setminus A}}\otimes V_\sigma)\Omega-s\otimes s'\rVert,
-        \label{eq:party_splitting_error}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \varepsilon_\sigma(\Omega) = \left\lVert\;\circuit{ & \Omega : tall=4, out_4=none & & B\setminus A : qubit \\ & & & A : qubit \\ & & V_\sigma : tall=2, in_2=none & \mathcal B_A : qubit \\ & & & \mathcal B_M : qubit }
+            \;-\;
+            \circuit{ & s' : tall=4, out_2=none, out_3=none & & B\setminus A : qubit \\ & & s : tall=2 & A : qubit \\ & & & \mathcal B_A : qubit \\ & & & \mathcal B_M : qubit }\;\right\rVert, \label{eq:party_splitting_error} \end{equation}
+    \end{tnmath}
     with $\Omega$ read in the three-way cut coordinates $((x_A,x_{B\setminus A}),x_U)$ of
-    Theorem~\ref{thm:three_way_cut_coordinates} and
-    $(s\otimes s')((a,m),(b,b'))=s(a,b)\,s'(m,b')$.
+    Theorem~\ref{thm:three_way_cut_coordinates}.
 
-    The kernel of $\sigma$ is the matrix $K$ from $X_A\times X_U$ to the basis of
-    $\mathcal B_M$ with
-    $K_{b,(a,u)}=\sum_{\beta\in X_A}\overline{s(a,\beta)}\,(V_\sigma)_{(\beta,b),u}$, that is
-    $K=\langle s|(1_{X_A}\otimes V_\sigma)$. With $\mathcal V=1\otimes V_\sigma$ on
+    The kernel of $\sigma$ is the matrix $K=\langle s|(1_{X_A}\otimes V_\sigma)$ from
+    $X_A\times X_U$ to the basis of $\mathcal B_M$,
+    \begin{tnmath}
+        \[ K = \circuit{ A : qubit & & s^\dagger : tall=2 & \\ U : qubit & V_\sigma : tall=2, in_2=none & & \\ & & & \mathcal B_M : qubit }\,. \]
+    \end{tnmath}
+    With $\mathcal V=1\otimes V_\sigma$ on
     $(X_A\times X_{B\setminus A})\times X_U$ and $S_s$ the preparation matrix of $s$ on
     $X_A\times\mathcal B_A$, the effect of a birth is $S_s^\dagger\mathcal V$ and the canonical
-    map of the birth is
-    \begin{align}
-        \mathbf B_\sigma=(S_s^\dagger\mathcal V)^\dagger(S_s^\dagger\mathcal V)
-        =\mathcal V^\dagger\bigl(|s\rangle\langle s|\otimes1\bigr)\mathcal V,
-        \label{eq:party_birth_map}
-    \end{align}
+    map of the birth is $\mathbf B_\sigma=(S_s^\dagger\mathcal V)^\dagger(S_s^\dagger\mathcal V)$,
+    \begin{tnmath}
+        \begin{equation} \mathbf B_\sigma = \circuit{ B\setminus A : qubit & & & & & \\ A : qubit & & s^\dagger : tall=2 & s : tall=2 & & \\ U : qubit & V_\sigma : tall=2, in_2=none & & & V_\sigma^\dagger : tall=2, out_2=none & \\ & & & & & }\,, \label{eq:party_birth_map} \end{equation}
+    \end{tnmath}
     read on the configurations of $X_V$ along the three-way cut coordinates
     \cite[Lemma~6.5]{OpenAI2026PolynomialPEPS}. In the coordinates $(x_{B\setminus A},(x_A,x_U))$
     it is $\mathbf B_\sigma=1_{X_{B\setminus A}}\otimes K^\dagger K$
     \cite[proof of Lemma~6.5]{OpenAI2026PolynomialPEPS}.
-    In pictures, the error is the distance between the two vectors
-    \begin{tnmath}
-        \[ \circuit{ & \Omega : tall=4, out_4=none & & B\setminus A : qubit \\ & & & A : qubit \\ & & V_\sigma : tall=2, in_2=none & \mathcal B_A : qubit \\ & & & \mathcal B_M : qubit }
-            \qquad\text{and}\qquad
-            \circuit{ & s' : tall=4, out_2=none, out_3=none & & B\setminus A : qubit \\ & & s : tall=2 & A : qubit \\ & & & \mathcal B_A : qubit \\ & & & \mathcal B_M : qubit }\,, \]
-    \end{tnmath}
-    and the kernel and the canonical map are
-    \begin{tnmath}
-        \[ K = \circuit{ A : qubit & & s^\dagger : tall=2 & \\ U : qubit & V_\sigma : tall=2, in_2=none & & \\ & & & \mathcal B_M : qubit }\,, \qquad\qquad
-            \mathbf B_\sigma = \circuit{ B\setminus A : qubit & & & & & \\ A : qubit & & s^\dagger : tall=2 & s : tall=2 & & \\ U : qubit & V_\sigma : tall=2, in_2=none & & & V_\sigma^\dagger : tall=2, out_2=none & \\ & & & & & }\,. \]
-    \end{tnmath}
 \end{definition}
 
 In the setting of a birth, splitting data for the birth are splitting data $\sigma$ on
@@ -374,9 +360,7 @@ and the rest is a contraction at $P_\circ$. The death is the adjoint circuit.
     $1_{[q]^{E_\circ}}\otimes M_\sigma$, read on the bases through $\beta_P$ and
     $\beta'_P$, so that the copy of $T$ held by $P_\circ$ before the birth leaves $P_\circ$; and the identification of equal bases at every other
     party. In \cite[proof of Lemma~6.5]{OpenAI2026PolynomialPEPS} the contraction $K$ is applied
-    before the pair source; it acts on factors other than those of the source, and here it is
-    applied after the source, together with $V_\sigma^\dagger$, in one local operation at
-    $P_\circ$.
+    before the pair source, with which it commutes.
 
     The death chain from $X^{S^{T\to Q}}$ to $X^S$ is the monomial made of the adjoints of these
     local operations, one at every party, followed by the normalized pair effect $\langle s|$ on
@@ -393,26 +377,20 @@ and the rest is a contraction at $P_\circ$. The death is the adjoint circuit.
     \uses{def:party_birth_word}
     Let $T$, $U$, $B_T$ and $B_E$ be finite sets, $V$ a matrix from $\C^U$ to
     $\C^{B_T}\otimes\C^{B_E}$, $s$ a vector on $T\times B_T$, $K=\langle s|(1_T\otimes V)$ and
-    $M=V^\dagger(1_{B_T}\otimes K)$. Then for all $t'\in T$, $u\in U$ and $(t,u')\in T\times U$,
-    \begin{align}
-        \sum_{b\in B_T}M_{u,(b,(t,u'))}\,s(t',b)=(K^\dagger K)_{(t',u),(t,u')},
-        \label{eq:party_birth_contraction}
-    \end{align}
-    and if $V$ is an isometry and $s$ a unit vector, then $\lVert M\rVert\leq1$.
-    In the birth, where the first output is the new copy of $T$ at $Q$ and all other wires are held by $P_\circ$, (\ref{eq:party_birth_contraction}) is
+    $M=V^\dagger(1_{B_T}\otimes K)$. Then $M$, applied after the preparation of $s$, gives
     \begin{tnmath}
-        \[ \circuit{ & s : tall=2 & & & T : qubit \\ & & & V_\sigma^\dagger : tall=2, out_2=none & U : qubit \\ T : qubit & & K : tall=2, out_2=none & & \\ U : qubit & & & & }
-            = \circuit{ T : qubit & K : tall=2, out_2=none & K^\dagger : tall=2, in_2=none & T : qubit \\ U : qubit & & & U : qubit }\,. \]
+        \begin{equation} \circuit{ & s : tall=2 & & & T : qubit \\ & & & V^\dagger : op, yellow, tall=2, out_2=none & U : qubit \\ T : qubit & & K : tall=2, out_2=none & & \\ U : qubit & & & & }
+            = \circuit{ T : qubit & K : tall=2, out_2=none & K^\dagger : tall=2, in_2=none & T : qubit \\ U : qubit & & & U : qubit }\,, \label{eq:party_birth_contraction} \end{equation}
     \end{tnmath}
+    and if $V$ is an isometry and $s$ a unit vector, then $\lVert M\rVert\leq1$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:party_splitting_data}
-    Expanding the identity factor,
-    \[
-        M_{u,(b,\tau)}=\sum_{b'}\overline{V_{(b,b'),u}}\,K_{b',\tau},\qquad
-        \sum_b\overline{V_{(b,b'),u}}\,s(t',b)=\overline{K_{b',(t',u)}},
-    \]
-    which gives~(\ref{eq:party_birth_contraction}) after exchanging the two sums. For the norm,
+    The adjoint of $K=\langle s|(1_T\otimes V)$ is
+    \begin{tnmath}
+        \[ K^\dagger = \circuit{ & s : tall=2 & & T : qubit \\ & & V^\dagger : op, yellow, tall=2, out_2=none & U : qubit \\ B_E : qubit & & & }\,, \]
+    \end{tnmath}
+    which gives~(\ref{eq:party_birth_contraction}). For the norm,
     $\lVert V^\dagger\rVert\leq1$, and $\lVert1\otimes K\rVert\leq\lVert K\rVert\leq1$ because $K$
     is the effect $S_s^\dagger\mathcal V$ of Definition~\ref{def:party_splitting_data} with a
     one-point middle region, a product of two contractions.
@@ -505,12 +483,9 @@ and the rest is a contraction at $P_\circ$. The death is the adjoint circuit.
               $\lVert\operatorname{op}(M)\Omega_{S'}-\Omega_S\rVert\leq\varepsilon_\sigma(\Omega)$.
     \end{enumerate}
     In particular both hold for $E=E_S(P_\circ)$. This is the part of
-    \cite[Lemma~6.5]{OpenAI2026PolynomialPEPS} that holds for any splitting data: the birth and
-    the death involve only $P_\circ$ and $Q$, use at most one normalized pair source or pair
-    effect, and move the reference vector by at most the error of the splitting data. The
-    hypothesis of the lemma on the mutual information of $T$ and $E$ enters only through the
-    existence of splitting data of small error \cite[Lemma~6.4]{OpenAI2026PolynomialPEPS},
-    which is not part of this statement.
+    \cite[Lemma~6.5]{OpenAI2026PolynomialPEPS} that holds for any splitting data. The
+    hypothesis of the lemma on the mutual information of $T$ and $E$ gives
+    splitting data of small error \cite[Lemma~6.4]{OpenAI2026PolynomialPEPS}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:party_change_owner, def:party_splitting_data, def:party_sheet,
@@ -570,15 +545,13 @@ and the rest is a contraction at $P_\circ$. The death is the adjoint circuit.
     $V_\sigma:\C^{[q]^U}\to\mathcal B_T\otimes\mathcal B_E$. On two copies
     $\C^{[q]^\Lambda\times[q]^\Lambda}$, let $F_R$ be the exchange of the two copies on a region
     $R$, and let the buffer correction $D_U$ act, in the three-way cut coordinates of both
-    copies, as the identity on the two copies of $[q]^T\times[q]^E$ and as
-    $(V_\sigma\otimes V_\sigma)^\dagger F_{\mathcal B_T}(V_\sigma\otimes V_\sigma)$ on the two
-    copies of $[q]^U$, where $F_{\mathcal B_T}$ exchanges the $\mathcal B_T$ factors of
-    $(\mathcal B_T\otimes\mathcal B_E)^{\otimes2}$. The map of the exchange is
-    $C_\sigma=D_UF_AF_Y$ \cite[proof of Lemma~6.6]{OpenAI2026PolynomialPEPS}.
-    On the two copies $U_1$, $U_2$ of $[q]^U$ the buffer correction is
+    copies, as the identity on the two copies of $[q]^T\times[q]^E$ and, on the two copies
+    $U_1$, $U_2$ of $[q]^U$, as
     \begin{tnmath}
-        \[ \circuit{ U_1 : qubit & V_\sigma : tall=2, in_2=none & \times & V_\sigma^\dagger : tall=2, out_2=none & U_1 : qubit \\ & & & & \\ U_2 : qubit & V_\sigma : tall=2, in_2=none & \times & V_\sigma^\dagger : tall=2, out_2=none & U_2 : qubit \\ & & & & }\,. \]
+        \[ (V_\sigma\otimes V_\sigma)^\dagger F_{\mathcal B_T}(V_\sigma\otimes V_\sigma) = \circuit{ U_1 : qubit & V_\sigma : tall=2, in_2=none & \times & V_\sigma^\dagger : tall=2, out_2=none & U_1 : qubit \\ & & & & \\ U_2 : qubit & V_\sigma : tall=2, in_2=none & \times & V_\sigma^\dagger : tall=2, out_2=none & U_2 : qubit \\ & & & & }\,, \]
     \end{tnmath}
+    where $F_{\mathcal B_T}$ exchanges the $\mathcal B_T$ factors. The map of the exchange is
+    $C_\sigma=D_UF_AF_Y$ \cite[proof of Lemma~6.6]{OpenAI2026PolynomialPEPS}.
 \end{definition}
 
 \begin{definition}[Renaming and corrections of an exchange]
@@ -596,10 +569,7 @@ and the rest is a contraction at $P_\circ$. The death is the adjoint circuit.
     $X^{S_1'}_{P_\circ}\times X^{S_2'}_{P_\circ}$ with the product of the configurations of the
     sites of $Z$ owned by $P_\circ$ on each sheet and of two copies of $[q]^U$. The correction at
     $P_\circ$ is the identity on the first factor tensored with
-    \begin{align}
-        W_\sigma=(V_\sigma\otimes V_\sigma)^\dagger F_{\mathcal B_T}(V_\sigma\otimes V_\sigma)F_A
-        \label{eq:party_correction}
-    \end{align}
+    $W_\sigma=(V_\sigma\otimes V_\sigma)^\dagger F_{\mathcal B_T}(V_\sigma\otimes V_\sigma)F_A$
     on the two copies of $[q]^U$, with $F_A$ exchanging the parts on $A\subseteq U$ of the two
     copies. The correction word is the word without gates whose local operation is the
     correction at $P_\circ$ and the identity at every other party.
@@ -673,9 +643,8 @@ and the rest is a contraction at $P_\circ$. The death is the adjoint circuit.
         -\Omega_{S_1'}\otimes\Omega_{S_2'}\bigr\rVert\leq4\,\varepsilon_\sigma(\Omega).
         \label{eq:party_exchange_error}
     \end{align}
-    This is \cite[Lemma~6.6]{OpenAI2026PolynomialPEPS} for given splitting data: the exchange is
-    a relabelling of the bases of the parties whose sites change sheet, no register changing
-    party, followed by corrections private to $P_\circ$. It has no gate, so it is a bounded
+    This is \cite[Lemma~6.6]{OpenAI2026PolynomialPEPS} for given splitting data. The exchange has
+    no gate, so it is a bounded
     change for every set of participants (Theorem~\ref{thm:party_resources_bounded}).
 \end{theorem}
 \begin{proof}\leanok
@@ -739,23 +708,18 @@ sheets with $X^S$ and $r_S=\Omega_S$ are one instance.
     $\prod_i\lVert r_{F_i}\rVert$.
 
     Write $(\mathbf G,F,\mathbf H)$ for the list $\mathbf G$ followed by $F$ and then $\mathbf H$.
-    For an original circuit $c$ from $X^F$ to $X^{F'}$, the lift $L_1(c)$ from
-    $\mathrm{St}((\mathbf G,F,\mathbf H);W)$ to $\mathrm{St}((\mathbf G,F',\mathbf H);W)$ is, for
-    $\mathbf G$ empty, the relabelling exchanging the two factors of
-    $X^F\times\mathrm{St}(\mathbf H;W)$, then $c$ framed by $\mathrm{St}(\mathbf H;W)$, then the
-    relabelling exchanging the two factors back; for $\mathbf G=(G,\mathbf G')$ it is the lift
-    for $\mathbf G'$ framed by $X^G$. The lift $L_2(c)$ of an original circuit $c$ from
-    $X^{F_1}\times X^{F_2}$ to $X^{F_1'}\times X^{F_2'}$, from
-    $\mathrm{St}((\mathbf G,F_1,F_2,\mathbf H);W)$ to $\mathrm{St}((\mathbf G,F_1',F_2',\mathbf H);W)$,
-    is defined in the same way, with relabellings moving $\mathrm{St}(\mathbf H;W)$ in front of
-    the product of the two sheets and back. Lifting keeps the number of nonprivate gates, every
-    condition on the participants of the gates, and the expansion, monomial and pair-source
-    bounds.
-    The lift of a change of one sheet and that of a change of two sheets are
+    The lifts of an original circuit $c$ from $X^F$ to $X^{F'}$, or from $X^{F_1}\times X^{F_2}$ to
+    $X^{F_1'}\times X^{F_2'}$, are
     \begin{tnmath}
         \[ L_1(c) = \circuit{ \mathbf G : qubit & & \mathbf G : qubit \\ F : qubit & c & F' : qubit \\ \mathbf H : qubit & & \mathbf H : qubit \\ W : qubit & & W : qubit }\,, \qquad\qquad
             L_2(c) = \circuit{ \mathbf G : qubit & & \mathbf G : qubit \\ F_1 : qubit & c : tall=2 & F_1' : qubit \\ F_2 : qubit & & F_2' : qubit \\ \mathbf H : qubit & & \mathbf H : qubit \\ W : qubit & & W : qubit }\,. \]
     \end{tnmath}
+    For $\mathbf G$ empty a lift is $c$ framed by $\mathrm{St}(\mathbf H;W)$, between
+    relabellings that move $\mathrm{St}(\mathbf H;W)$ in front of the one or two sheets and
+    back; for $\mathbf G=(G,\mathbf G')$ it is the lift for $\mathbf G'$ framed by $X^G$.
+    Lifting keeps the number of nonprivate gates, every
+    condition on the participants of the gates, and the expansion, monomial and pair-source
+    bounds.
 \end{definition}
 
 \begin{theorem}[The reference error of a lifted change]
@@ -766,11 +730,11 @@ sheets with $X^S$ and $r_S=\Omega_S$ are one instance.
     \uses{def:party_sheet_stack}
     Let $\lVert r_G\rVert\leq1$ for every sheet $G$ and $\lVert\xi\rVert\leq1$. For an original
     circuit $c$ from $X^F$ to $X^{F'}$,
-    \begin{align}
+    \begin{align*}
         \bigl\lVert\operatorname{op}(L_1(c))\,\omega_{(\mathbf G,F,\mathbf H)}(\xi)
         -\omega_{(\mathbf G,F',\mathbf H)}(\xi)\bigr\rVert
         \leq\lVert\operatorname{op}(c)r_F-r_{F'}\rVert,
-    \end{align}
+    \end{align*}
     and for an original circuit $c$ from $X^{F_1}\times X^{F_2}$ to $X^{F_1'}\times X^{F_2'}$ the
     lift $L_2(c)$ moves $\omega_{(\mathbf G,F_1,F_2,\mathbf H)}(\xi)$ to within
     $\lVert\operatorname{op}(c)(r_{F_1}\otimes r_{F_2})-r_{F_1'}\otimes r_{F_2'}\rVert$ of

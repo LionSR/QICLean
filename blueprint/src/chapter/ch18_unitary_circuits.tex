@@ -10,9 +10,7 @@ a single unitary. Local circuits of depth $T$ on a ring
 \cite{Malz2024Preparation}, depth-$\ell$ circuits on the edges of a lattice
 \cite{Piroli2021LOCC} and products of two-site gates on an open chain are such
 circuits on three geometries, measured by depth or by gate count. A one-site
-unitary is an onsite family and costs nothing. The identity, composition,
-monotonicity and the light cone are the statements of
-Chapter~\ref{ch:circuits} for these circuits.
+unitary is an onsite family and costs nothing.
 
 In the pictures a wire is a site. Time runs upwards where the sites are drawn next to each other, and to the right
 elsewhere.
@@ -44,8 +42,7 @@ elsewhere.
     pairs $\{p,p+1\}$. The windows of $m$ consecutive sites of this chain are the
     cells $\{p: a\le p<a+m\}$ of cost $1$, one for each $a<n$, cut off at the
     right end of the chain.
-    The cells of the open chain with $n=8$, and three of its windows of $m=3$ sites, the last one cut
-    off:
+    For $n=8$, the cells of the open chain and three of its windows of $m=3$ sites are
     \begin{tnmath}
         \[ \tn[lattice, gap=1.1]{ \wire (x,1), (x+1,1) \for x=1..7 \\ : point \for x=1..8 }\,, \qquad\qquad
             \tn[lattice, gap=1.1]{ : region, blue \on (1,1)..(3,1) \\ : region, blue \on (4,1)..(6,1) \\ : region, blue \on (7,1)..(8,1) \\ : point \for x=1..8 }\,. \]
@@ -103,9 +100,8 @@ elsewhere.
     $\mu\in\C$, $|\mu|=1$. As a circuit it is the sequence of its layers; it has
     exactly one branch, and its operator is $U=\mu W_T\cdots W_1$ for the operators
     $W_k$ of its layers, the phase times the Kraus operator of that branch. Its depth
-    and gate count are those of the circuit; the phase costs nothing. Without the
-    phase, on an empty set of sites there is no one-site unitary and a geometry need
-    not have a cell, so $\mu1$ with $\mu\ne1$ need not be the operator of a circuit.
+    and gate count are those of the circuit; the phase costs nothing. (It is needed for
+    $\mu1$ when there are no sites.)
 \end{definition}
 
 \begin{lemma}[Costs of a unitary circuit]
@@ -203,10 +199,9 @@ elsewhere.
     cone of $R$ through the circuit; when every cell has positive cost and the depth is
     at most $T$, on the $T$-fold neighbourhood $\mathcal N^T(R)$
     \cite[Theorem~1]{Malz2024Preparation}.
-    For two layers of gates on neighbouring pairs, the gates below $A$ belong to $U$ and those
-    above it to $U^\dagger$, and every gate outside the light cone cancels against its adjoint:
+    For two layers of gates on neighbouring pairs,
     \begin{tnmath}
-        \[ \circuit[upward]{ & W & & W & & W & \\ W & & W & & W & & \\ & & & A & & & \\ W & & W & & W & & \\ & W & & W & & W & }
+        \[ U^\dagger AU = \circuit[upward]{ & W & & W & & W & \\ W & & W & & W & & \\ & & & A & & & \\ W & & W & & W & & \\ & W & & W & & W & }
             = \circuit[upward]{ & W & & W & & & \\ & & W & & & & \\ & & & A & & & \\ & & W & & & & \\ & W & & W & & & }\,. \]
     \end{tnmath}
 \end{theorem}
@@ -345,7 +340,7 @@ elsewhere.
     Theorem~\ref{thm:unitary_classes_light_cone} the two factors are supported on the
     disjoint neighbourhoods, and Lemma~\ref{lem:unitary_product_vector} applies. On the
     ring, regions at ring distance larger than $2T$ have disjoint balls of radius $T$.
-    For $T=2$, the gates of $U$ on which the two expectation values depend are shaded:
+    For $T=2$ the two light cones are
     \begin{tnmath}
         \[ \circuit[upward]{ & A & & & & & & B & & \\ W & & W & & W & & W & & W & \\ & W & & W & & W & & W & & \\ |v_1\rangle & |v_2\rangle & |v_3\rangle & |v_4\rangle & |v_5\rangle & |v_6\rangle & |v_7\rangle & |v_8\rangle & |v_9\rangle & |v_{10}\rangle \\ : region, orange \past A \\ : region, orange \past B }\,. \]
     \end{tnmath}
@@ -385,9 +380,7 @@ elsewhere.
     cell $b$ of $\Gamma$ is a product of gates of $\Gamma'$ of cost $f(b)$, the operator of a
     unitary circuit on $\Gamma$ is a product of gates of $\Gamma'$ of cost the sum of $f$ over
     the cells it uses. In particular, if $f(b)\le Cc_b$, a product of gates of cost $K$ on
-    $\Gamma$ is a product of gates of cost $CK$ on $\Gamma'$. No bound on the depth is
-    asserted, since the circuits replacing gates on disjoint cells may use overlapping cells
-    of $\Gamma'$.
+    $\Gamma$ is a product of gates of cost $CK$ on $\Gamma'$.
 \end{theorem}
 \begin{proof}\leanok
     Write every layer as in Lemma~\ref{lem:unitary_layer_factorization}; the placed gates are
@@ -436,9 +429,7 @@ of two sites is the operator of the transposition of the sites.
     cost $K$ on the geometry of all sites and pairs of sites, with pairs of cost at least
     $1$, is a product of at most $2nK$ neighbouring gates. On a chain of at least two sites a
     product of gates on windows of two sites is a product of the same number of neighbouring
-    gates. This is the use of swap gates in \cite{Malz2024Preparation} (paragraph ``The
-    sequential-RG circuit'': the inputs ``are separated by $O(q)$ sites, which requires one to
-    implement SWAP gates'').
+    gates. This is the use of swap gates in \cite{Malz2024Preparation} (paragraph ``The sequential-RG circuit'').
 \end{theorem}
 \begin{proof}\leanok
     A neighbouring swap is supported on its pair. For $i<j$, conjugating a unitary supported
@@ -467,8 +458,7 @@ of two sites is the operator of the transposition of the sites.
     $u$ on $\C^{X_t}$ placed at $t$. The controlled operation is
     $C_{R,c,t}(u)=p_{R,c}u_t+(1-p_{R,c})$: it applies $u$ at $t$ when the sites of $R$ are in
     the configuration $c$ \cite{Malz2024Preparation}.
-    For $R$ of two sites, with the dots standing for the condition that these sites are in the
-    configuration $c$,
+    For $R$ of two sites, with a dot where a site must agree with $c$,
     \begin{tnmath}
         \[ C_{R,c,t}(u) = \circuit{ c_1 : qubit & \bullet : link=1 & \\ c_2 : qubit & \bullet & \\ t : qubit & u & }\,. \]
     \end{tnmath}
@@ -491,19 +481,13 @@ of two sites is the operator of the transposition of the sites.
     $p_{R\cup\{s\},c}=p_{R,c}p_{\{s\},c}$, and $p_{R,c}$ commutes with $u_t$. Hence
     $C_{R,c,t}(u)C_{R,c,t}(w)=C_{R,c,t}(uw)$, $C_{R,c,t}(u)^\dagger=C_{R,c,t}(u^\dagger)$,
     $C_{R,c,t}(u)$ is unitary for unitary $u$ and is supported on $R\cup\{t\}$, and for
-    $s\ne t$ and unitaries $v$, $w$,
-    \begin{align}
-        C_{R\cup\{s\},c,t}(vwv^\dagger w^\dagger)
-        =C_{R,c,t}(v)\,C_{\{s\},c,t}(w)\,C_{R,c,t}(v^\dagger)\,C_{\{s\},c,t}(w^\dagger).
-        \notag
-    \end{align}
-    The two-level operator between configurations $a$ and $a'$ that differ only at $t$ is
-    $C_{V\setminus\{t\},a,t}$ of the two-level operator between the levels $a_t$ and $a'_t$.
-    The last identity reads, for $R$ of one site,
+    $s\ne t$ and unitaries $v$, $w$, with one wire for all sites of $R$,
     \begin{tnmath}
         \[ \circuit{ R : qubit & \bullet : link=1 & \\ s : qubit & \bullet & \\ t : qubit & vwv^\dagger w^\dagger & }
             = \circuit{ R : qubit & & \bullet : link=2 & & \bullet : link=2 & \\ s : qubit & \bullet & & \bullet & & \\ t : qubit & w^\dagger & v^\dagger & w & v & }\,. \]
     \end{tnmath}
+    The two-level operator between configurations $a$ and $a'$ that differ only at $t$ is
+    $C_{V\setminus\{t\},a,t}$ of the two-level operator between the levels $a_t$ and $a'_t$.
 \end{lemma}
 \begin{proof}\leanok
     The projections are diagonal with entries in $\{0,1\}$. The commutator identity is that of
@@ -771,7 +755,7 @@ of two sites is the operator of the transposition of the sites.
     initial state, an operator $U$ cleanly implements $Z$ when $UJ=JZ$: it acts as $Z$ on
     every logical input, including inputs entangled with a reference, and returns the
     workspace to its initial state.
-    With the workspace on the lower wire and its initial state $\ket0$,
+    With the workspace on the lower wire,
     \begin{tnmath}
         \[ \circuit{ & & U : tall=2 & \\ & |0\rangle & & } = \circuit{ & Z & & \\ & & |0\rangle & }\,. \]
     \end{tnmath}
@@ -794,15 +778,15 @@ of two sites is the operator of the transposition of the sites.
     its adjoint cleanly implements $Z^\dagger$.
 \end{lemma}
 \begin{proof}\leanok
-    $UVJ=UJW=JZW$. From $UJ=JZ$ and $ZZ^\dagger=1$, $U^\dagger J=U^\dagger JZZ^\dagger=
-        U^\dagger UJZ^\dagger=JZ^\dagger$. If $J^\dagger J=1$, then
-    $Z^\dagger Z=(JZ)^\dagger JZ=(UJ)^\dagger UJ=1$.
-    For a product of two and for a reference $R$ on the upper wire,
+    A product cleanly implements the product, also beside a reference $R$:
     \begin{tnmath}
         \[ \circuit{ R : qubit & & & & \\ & & U_1 : tall=2 & U_2 : tall=2 & \\ & |0\rangle & & & }
             = \circuit{ R : qubit & & & & \\ & Z_1 : op, yellow & & U_2 : tall=2 & \\ & & |0\rangle & & }
             = \circuit{ R : qubit & & & & \\ & Z_1 : op, yellow & Z_2 : op, yellow & & \\ & & & |0\rangle & }\,. \]
     \end{tnmath}
+    From $UJ=JZ$ and $ZZ^\dagger=1$, $U^\dagger J=U^\dagger JZZ^\dagger=
+        U^\dagger UJZ^\dagger=JZ^\dagger$. If $J^\dagger J=1$, then
+    $Z^\dagger Z=(JZ)^\dagger JZ=(UJ)^\dagger UJ=1$.
 \end{proof}
 
 \begin{theorem}[Clean implementations by products of gates]
@@ -837,8 +821,11 @@ of two sites is the operator of the transposition of the sites.
     \leanok
     \uses{thm:unitary_classes_closure, def:gate_subspace_amplification,
         def:gate_uniform_postselection}
-    For a unitary $U$, the reflection about the image of $UE$ is $U$ times the reflection
-    about the image of $E$ times $U^\dagger$. If $U$ is a product of gates of cost $K$ and the
+    For a unitary $U$, the reflection about the image of $UE$ is
+    \begin{tnmath}
+        \[ \circuit{ & 1-2(UE)(UE)^\dagger : op, yellow & } = \circuit{ & U^\dagger & 1-2EE^\dagger : op, yellow & U & }\,. \]
+    \end{tnmath}
+    If $U$ is a product of gates of cost $K$ and the
     reflection about the image of $E$ one of cost $L$, the reflection about the image of $UE$
     costs $2K+L$; one round of amplification by two reflections of costs $K$ and $L$, with its
     global phase $-1$, costs $K+L$.
@@ -846,10 +833,6 @@ of two sites is the operator of the transposition of the sites.
 \begin{proof}\leanok
     $UEE^\dagger U^\dagger$ is the projection onto the image of $UE$, and conjugation by $U$
     commutes with $1-2P$. The global phase is the phase of a circuit, of cost $0$.
-    That is,
-    \begin{tnmath}
-        \[ \circuit{ & 1-2(UE)(UE)^\dagger : op, yellow & } = \circuit{ & U^\dagger & 1-2EE^\dagger : op, yellow & U & }\,. \]
-    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Conversion of encoders through a common seed]
