@@ -5,8 +5,8 @@ Michalakis and Zwolak, *Stability of frustration-free Hamiltonians* (`1109.1588v
 QICLean names are relative to `ManyBody`; names in TNLean are marked.
 
 **How far this was checked.** The source was read once in full. For the entries called proved the
-signature or the docstring was read; only the equivalence [211–215] and the area law [220–225]
-were proved, and so compiled, together with this comparison. For the entries
+signature or the docstring was read; only the results on [195–253] added together with this
+comparison were compiled for it. For the entries
 called missing, names and docstrings of both libraries were searched with several keywords, so an
 unusual name can have been overlooked. "(s)" marks work estimated at a few hundred lines or fewer;
 the estimates are untested.
@@ -14,11 +14,11 @@ the estimates are untested.
 | Part | Proved | Narrower | Missing | Wrong or imprecise | Not an assertion |
 |---|---|---|---|---|---|
 | Main theorem and its remarks | 4 | 1 | 0 | 1 | 0 |
-| Assumptions and their consequences | 5 | 3 | 4 | 2 | 1 |
+| Assumptions and their consequences | 9 | 3 | 0 | 2 | 1 |
 | Transformation | 6 | 2 | 1 | 2 | 0 |
 | Relative bound and final argument | 3 | 1 | 0 | 0 | 0 |
 | Discussion | 1 | 0 | 2 | 1 | 1 |
-| total | 19 | 7 | 7 | 6 | 2 |
+| total | 23 | 7 | 3 | 6 | 2 |
 
 ## Conventions of the comparison
 
@@ -50,16 +50,16 @@ the estimates are untested.
 | 165–172 | the projections \(P_B(\epsilon)\) | narrower (s) | only \(\epsilon=0\): `Interaction.regionGroundProjection_mul_of_subset`, `Interaction.HasLocalGap` |
 | 168 | \(P_\Lambda(\epsilon)=P_0\) for \(0\le\epsilon\le\gamma\) | wrong at \(\epsilon=\gamma\) | \(P_B(\epsilon)\) contains the eigenvectors of energy \(\epsilon\) [162]; the condition is \(\epsilon<\gamma\) if \(\gamma\) is an eigenvalue |
 | 193 | the Ising model in a weak uniform field is not stable | narrower | on a ring, in TNLean: `isingHamiltonian_add_field_unstable`, `eventually_not_exists_isingHamiltonian_add_field_patch` |
-| 195 | the Ising model with a field at one site: global but no local topological order, not stable | missing (s) | |
+| 195 | the Ising model with a field at one site: global but no local topological order, not stable | proved | `exists_unstable_of_hasLocalGap`, on every connected graph |
 | 91, 195 | local topological order is necessary for stability | not proved in the source | two examples show that a condition on local ground states is needed. The source itself notes that a stable \(H_0\) can violate the condition [197] |
 | 197 | the condition generalizes TQO-1 and TQO-2 | proved | `Interaction.exists_compression_of_tqo`, `Interaction.hasLocalTQO_of_compression` |
-| 197 | a path between two gapped frustration-free Hamiltonians with one ground space is gapped | missing (s) | |
+| 197 | a path between two gapped frustration-free Hamiltonians with one ground space is gapped | proved | `IsGapped.convex_combination` |
 | 199–203 | norms on the ground spaces of balls | proved | `Interaction.HasLocalTQO.norm_mul_regionGroundProjection_le`, constant \(\sqrt2\) in place of 2; \(P_{A(\ell)}P_A=P_{A(\ell)}\) holds without error for \(\epsilon=0\) |
 | 211–215 | equivalence with the indistinguishability of local ground states | proved | `Interaction.HasLocalTQO.traceNorm_regionState_sub_le`, `Interaction.hasLocalTQO_of_traceNorm_regionState_sub_le`, up to a factor 2 as in the source's proof |
 | 220–225 | area law from local topological order | proved | `Interaction.HasLocalTQO.regionEntropy_le_of_mem_zeroSpace` |
 | 243 | for stabilizer Hamiltonians the error vanishes beyond a constant distance | proved | `Interaction.exists_compression_of_stabilizer`, under conditions on the generators that the toric code satisfies: `ToricCode.exists_compression`. Without them it is false: the Ising model |
-| 243 | exponential decay gives a logarithmic correction to the area law | missing (s) | choose \(l\) of order \(\log(r+1)\) in the area law |
-| 251–253 | a chain with topological order and gap, without local gaps, not stable | missing (s) | |
+| 243 | exponential decay gives a logarithmic correction to the area law | proved | `Interaction.HasLocalTQO.regionEntropy_le_log` |
+| 251–253 | a chain with topological order and gap, without local gaps, not stable | proved | `exists_unstable_of_hasLocalTQO`: another interaction with the same properties, a weak field at every site of an Ising model |
 | 254 | sums of projections without local gaps are not known | not an assertion | |
 | 195 | under the condition, ground states differ only near the boundary | narrower | this is the condition `Interaction.HasLocalTQO` itself, read for the reduced states |
 
@@ -100,8 +100,7 @@ the estimates are untested.
 
 ## Order of work
 
-1. The two examples [195, 251–253]. They show that neither condition can be dropped.
-2. Symmetric perturbations [631]. The operators in the block decomposition have to be shown to be
+1. Symmetric perturbations [631]. The operators in the block decomposition have to be shown to be
    symmetric.
-3. The frustration-free replacement of a gapped Hamiltonian [635]. It needs a bound for the
+2. The frustration-free replacement of a gapped Hamiltonian [635]. It needs a bound for the
    absolute value of a sum of matrices.
