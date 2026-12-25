@@ -259,7 +259,8 @@ inclusions in their union.
     The vector $\varphi$ is arbitrary in the stated cutoffs. This is the physical-region
     product in \cite[\texttt{07-comparators.tex},
     \texttt{comparator:pinned-metric}, lines 356--373]{OpenAI2026AreaLaw};
-    its identification with the Bell restriction is separate.
+    Theorem~\ref{thm:bell_band_product_pin_action} identifies it with the band product
+    of the original factors on the range of the Bell projection.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -446,6 +447,7 @@ inclusions in their union.
     There is a nonnegative constant $C$, chosen before the copy number,
     bands, terminal labels, regions and weighted tree, with the following property.
 
+    Let $k,G\geq0$ and let the bands be indexed by $0\leq g<G$.
     Let $U_{j,g},Y_{j,g}$ be disjoint from $X$ and each other, with
     $U_{j,g}\cup Y_{j,g}\subseteq U_{j',h}$ whenever $g<h$.
     Suppose each original physical marginal on
@@ -483,9 +485,9 @@ inclusions in their union.
         \langle\phi,\log M\,\phi\rangle&\leq-G\log q+L_k,\\
         q^{1+2sG}\exp(-2sL_k)&\leq\|M^{-s}P\mathrm{post}_k\|^2.
     \end{align}
-    These finite-copy bounds retain the supplied label and its exact mass.
-    They do not select the label, give a polynomial lower bound for $q$,
-    or identify the inverse norm with the original physical comparison vector.
+    The label $\lambda$ is arbitrary subject to $q>0$.
+    Theorem~\ref{thm:selected_bell_post_inverse_transport} compares the inverse norm
+    with that of the original physical prevector.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -794,10 +796,8 @@ vector of Definition~\ref{def:selected_bell_postvector}.
     squared norm is identical, so the preceding estimate applies directly.
 \end{proof}
 
-These statements apply to an already supplied physical label sequence and do
-not select a second sequence. Its energy, both-label, symmetry and label-entropy
-conclusions remain available. The geometric entropy estimate and the final
-area-law comparison are separate.
+Both theorems hold for every label sequence satisfying the stated lower bound on
+the auxiliary-sector mass.
 
 \section{Uniform quadratic-form bounds through a mean tree}
 \label{sec:mean_tree_uniform_expectation}
