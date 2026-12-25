@@ -71,24 +71,6 @@ private theorem hasRapidDecay_exp_div_sqrt {c β : ℝ} (hc : 0 < c) (hβ : 0 < 
   have h2 : (l.sqrt : ℝ) ≤ l := by exact_mod_cast l.sqrt_le_self
   linarith
 
-/-- The average of `|t|` against a kernel with stretched-exponential decay. -/
-private theorem exists_integral_abs_mul_le {β C₀ c₀ : ℝ} (hβ : 0 < β) (hC₀ : 0 ≤ C₀)
-    (hc₀ : 0 < c₀) :
-    ∃ g : ℝ → ℝ, Integrable g ∧ (∀ t, 0 ≤ g t) ∧
-      ∀ t, C₀ * Real.exp (-(c₀ * |t| ^ β)) * |t| ≤ g t := by
-  obtain ⟨M, hM, h⟩ := Real.exists_one_add_pow_mul_exp_neg_rpow_le (half_pos hc₀) hβ 1
-  refine ⟨fun t ↦ C₀ * M * Real.exp (-(c₀ / 2 * |t| ^ β)),
-    (integrable_exp_neg_mul_abs_rpow (half_pos hc₀) hβ).const_mul _, fun t ↦ by positivity,
-    fun t ↦ ?_⟩
-  have h1 : |t| * Real.exp (-(c₀ / 2 * |t| ^ β)) ≤ M := by
-    refine (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le).trans (h |t| (abs_nonneg t))
-    rw [pow_one]
-    exact (lt_add_one _).le
-  calc _ = C₀ * (|t| * Real.exp (-(c₀ / 2 * |t| ^ β))) * Real.exp (-(c₀ / 2 * |t| ^ β)) := by
-        rw [show -(c₀ * |t| ^ β) = -(c₀ / 2 * |t| ^ β) + -(c₀ / 2 * |t| ^ β) by ring, Real.exp_add]
-        ring
-    _ ≤ C₀ * M * Real.exp (-(c₀ / 2 * |t| ^ β)) := by gcongr
-
 /-- **Locality of time averages for a perturbation of rapid decay.** Let `Φ` be uniformly local and
 let `Ψ` have terms on the balls `B_r(u)` of norm at most `f r`, where `f` decays faster than every
 power. For a kernel `k` with `|k t| ≤ C₀ e^{-c₀ |t|^β}`, the average of the evolution of an operator
@@ -124,9 +106,13 @@ theorem exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay {β C₀ c₀ : �
   set v : ℝ := 2 * b * C + 1 with hv
   have hv0 : 0 < v := by positivity
   obtain ⟨C₂, c₂, hC₂, hc₂, havg⟩ := exists_norm_map_integral_smul_le.{0, 0} hβ hβ1 hC₀ hc₀ hv0
-  obtain ⟨g, hg, hg0, hkg⟩ := exists_integral_abs_mul_le hβ hC₀ hc₀
-  set I := ∫ t, g t with hI
-  have hI0 : 0 ≤ I := integral_nonneg hg0
+  let k₀ : ℝ → ℝ := fun t ↦ C₀ * Real.exp (-(c₀ * |t| ^ β))
+  have hk₀0 (t : ℝ) : 0 ≤ k₀ t := by positivity
+  have hg : Integrable fun t ↦ k₀ t * |t| :=
+    ((Real.integrable_pow_abs_mul_exp_neg_mul_rpow 1 hc₀ hβ).const_mul C₀).congr
+      (Filter.Eventually.of_forall fun t ↦ by simp only [k₀]; ring)
+  set I := ∫ t, k₀ t * |t| with hI
+  have hI0 : 0 ≤ I := integral_nonneg fun t ↦ mul_nonneg (hk₀0 t) (abs_nonneg t)
   set K : ℝ := 2 * |Kg| * (1 + 2 / C) with hK
   have hK0 : 0 ≤ K := by positivity
   set μ : ℕ → ℝ := fun l ↦ 1 / ((l.sqrt : ℝ) + 1) * (l : ℝ) ^ (1 : ℝ) with hμ
@@ -222,8 +208,6 @@ theorem exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay {β C₀ c₀ : �
       refine le_add_of_le_of_nonneg ((norm_sub_le _ _).trans_eq ?_) (by positivity)
       rw [norm_heisenbergEvolution hH, norm_heisenbergEvolution hH']
   -- its average
-  let k₀ : ℝ → ℝ := fun t ↦ C₀ * Real.exp (-(c₀ * |t| ^ β))
-  have hk₀0 (t : ℝ) : 0 ≤ k₀ t := by positivity
   have hk₀i : Integrable k₀ := (integrable_exp_neg_mul_abs_rpow hc₀ hβ).const_mul _
   have hhi : Integrable fun t ↦ k₀ t • h t :=
     hk₀i.mul_bdd (c := 1) (by fun_prop) (Filter.Eventually.of_forall fun t ↦ by
@@ -241,13 +225,12 @@ theorem exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay {β C₀ c₀ : �
     rw [heisenbergAverage, heisenbergAverage,
       ← integral_sub (integrable_smul_heisenbergEvolution hki hH A)
         (integrable_smul_heisenbergEvolution hki hH' A)]
-    refine (norm_integral_le_of_norm_le (g := fun t ↦ 2 * ‖A‖ * (k₀ t • h t) + M * g t)
+    refine (norm_integral_le_of_norm_le (g := fun t ↦ 2 * ‖A‖ * (k₀ t • h t) + M * (k₀ t * |t|))
       ((hhi.const_mul _).add (hg.const_mul _)) (Filter.Eventually.of_forall fun t ↦ ?_)).trans ?_
     · rw [← smul_sub, norm_smul, Real.norm_eq_abs]
       calc _ ≤ k₀ t * (2 * ‖A‖ * h t + M * |t|) :=
             mul_le_mul (hk t) (hdiff t) (norm_nonneg _) (hk₀0 t)
         _ = 2 * ‖A‖ * (k₀ t • h t) + M * (k₀ t * |t|) := by rw [smul_eq_mul]; ring
-        _ ≤ _ := by gcongr; exact hkg t
     · rw [integral_add (hhi.const_mul _) (hg.const_mul _), integral_const_mul, integral_const_mul]
       gcongr
   set B := heisenbergAverage k Θ.hamiltonian A
@@ -304,33 +287,20 @@ theorem exists_norm_spectralFlowGenerator_sub_le_of_hasRapidDecay {p : ℕ} (hp 
     obtain ⟨C, c, hC, hc, hgen⟩ :=
       exists_norm_spectralFlowGenerator_sub_le_of_hasDecayBound.{uV, uX, max uk uV} hp hδ Kg kg b₁
         hc₁ hα hα1
-    have hE : HasStretchedRate
-        (fun l : ℕ ↦ C * Real.exp (-(c * (l : ℝ) ^ (α * (p / (p + 1)))))) (α * (p / (p + 1))) :=
-      HasStretchedDecay.hasStretchedRate (fun _ ↦ le_rfl) hc fun l ↦ by positivity
+    have hE := (hasStretchedRate_exp_rpow hc (α * (p / (p + 1)))).const_mul C
     refine ⟨_, hE.hasRapidDecay (mul_pos hα (kernelExponent_pos hp)), fun l ↦ by positivity,
       fun _ ↦ hE, ?_⟩
     intro V _ _ X _ _ ι _ T G Φ hΦ hΦh N Ψ hΨh hΨ S A hA l
-    have h := hdec (fun r ↦ (le_abs_self _).trans (hfr r)) G Φ hΦ N Ψ 1 zero_le_one le_rfl
-      (by simpa using hΨ) 1 (by simp)
-    rw [show (1 : ℝ) • Ψ = Ψ from LocalInteraction.ext (one_smul ℝ Ψ.term)] at h
     exact hgen G hΦ.card_sphere_le (Φ.append Ψ) b₁ hb₁.le le_rfl
-      (Interaction.forall_append_term hΦh hΨh) h S A hA l
-  · obtain ⟨C₁, c₁, hC₁, hc₁, hW⟩ := exists_abs_spectralFlowKernel_le_exp hp hδ
-    obtain ⟨C₂, c₂, hC₂, hc₂, hw⟩ := exists_abs_spectralKernel_le_exp hp hδ
-    obtain ⟨E₁, hE₁, hE₁0, h₁⟩ := exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay.{uV, uX,
-      uk} (kernelExponent_pos hp) (kernelExponent_le_one p) hC₁.le hc₁ R₀ vR b₀ Kg kg hf hf0
-    obtain ⟨E₂, hE₂, hE₂0, h₂⟩ := exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay.{uV, uX,
-      uk} (kernelExponent_pos hp) (kernelExponent_le_one p) hC₂.le hc₂ R₀ vR b₀ Kg kg hf hf0
-    refine ⟨fun l ↦ E₁ l + E₂ l, hE₁.add hE₂, fun l ↦ add_nonneg (hE₁0 l) (hE₂0 l),
-      fun h ↦ absurd h hr, ?_⟩
+      (Interaction.forall_append_term hΦh hΨh)
+      (hdec G Φ hΦ N Ψ fun k ↦ (hΨ k).trans ((le_abs_self _).trans (hfr _))) S A hA l
+  · obtain ⟨C₀, c₀, hC₀, hc₀, hW, hw⟩ := exists_abs_kernels_le_exp hp hδ
+    obtain ⟨E, hE, hE0, h⟩ := exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay.{uV, uX, uk}
+      (kernelExponent_pos hp) (kernelExponent_le_one p) hC₀.le hc₀ R₀ vR b₀ Kg kg hf hf0
+    refine ⟨E, hE, hE0, fun h ↦ absurd h hr, ?_⟩
     intro V _ _ X _ _ ι _ T G Φ hΦ hΦh N Ψ hΨh hΨ S A hA l
-    refine ⟨(h₁ G Φ hΦ hΦh N Ψ hΨh hΨ _ hW (integrable_spectralFlowKernel hp hδ) S A hA l).trans ?_,
-      ?_⟩
-    · gcongr
-      exact le_add_of_nonneg_right (hE₂0 l)
-    · rw [filterIntegral_eq_heisenbergAverage]
-      refine (h₂ G Φ hΦ hΦh N Ψ hΨh hΨ _ hw (integrable_spectralKernel hp hδ) S A hA l).trans ?_
-      gcongr
-      exact le_add_of_nonneg_left (hE₁0 l)
+    refine ⟨h G Φ hΦ hΦh N Ψ hΨh hΨ _ hW (integrable_spectralFlowKernel hp hδ) S A hA l, ?_⟩
+    rw [filterIntegral_eq_heisenbergAverage]
+    exact h G Φ hΦ hΦh N Ψ hΨh hΨ _ hw (integrable_spectralKernel hp hδ) S A hA l
 
 end ManyBody

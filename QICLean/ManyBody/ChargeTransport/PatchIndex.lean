@@ -392,9 +392,8 @@ theorem exists_hasRapidDecay_trace_transportedCharge {w γ : ℝ} (hγ0 : 0 < γ
     (one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) ℓ]))
   have hNmul {h : ℕ → ℝ} (hh : HasRapidDecay h) : HasRapidDecay fun ℓ ↦ N ℓ * h ℓ := by
     simpa only [hN, mul_assoc] using (hh.pow_mul D).const_mul (1 + |C|)
-  have he₁ : HasRapidDecay fun r ↦ Real.exp (-(c * √r)) :=
-    HasStretchedDecay.hasRapidDecay (C := 1) (c := c) (α := 1 / 2)
-      (fun r ↦ by rw [one_mul, Real.sqrt_eq_rpow]) hc (by norm_num) fun _ ↦ (Real.exp_pos _).le
+  have he₁ : HasRapidDecay fun r ↦ Real.exp (-(c * √r)) := by
+    simpa only [Real.sqrt_eq_rpow] using hasRapidDecay_exp_rpow hc one_half_pos
   set F : ℕ → ℝ := fun ℓ ↦ |f ℓ| + |f ℓ| + N ℓ * |f (ℓ / 8)| + |f ℓ| +
     Real.exp (-(c * √(ℓ / 8 : ℕ))) + Real.exp (-(c * (ℓ / 8 : ℕ))) with hF
   have hFr : HasRapidDecay F :=
