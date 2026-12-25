@@ -101,8 +101,7 @@ theorem norm_latticePositiveTerm_sub_regionExpectation_le (hp : 1 ≤ p) (hΔ : 
         regionExpectation (graphBall (planeDomainGraph Λ) a l) (h.positiveTerm p J Δ Ω i)‖ ≤
       latticePositiveConstraintConst R J Δ p *
         Real.exp (-(latticePositiveConstraintRate R J Δ p * (l : ℝ) ^ kernelExponent p)) :=
-  (h.isUniformlyLocal hhJ
-    (h.normBound_nonneg hhJ i)).norm_positiveTerm_sub_regionExpectation_graphBall_le hp hΔ hh
+  (h.isUniformlyLocal hhJ).norm_positiveTerm_sub_regionExpectation_graphBall_le hp hΔ hh
       hhJ hΩ ha l
 
 /-- On a lattice domain each positive constraint acts on the connected component of every site
