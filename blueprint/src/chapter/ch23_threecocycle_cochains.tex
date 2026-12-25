@@ -65,7 +65,6 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
          & =\frac{(a\cdot\beta(b,c))\,\beta(a,bc)}{\beta(ab,c)\,\beta(a,b)}.
         \label{eq:mpug_h3_mul_coboundary}
     \end{align}
-    Neither the cochains nor the coboundaries are required to be normalized.
 \end{definition}
 
 \begin{theorem}[Equality of third cohomology classes]
@@ -140,9 +139,8 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     and the ratio $\omega_1/\omega_2$ is a multiplicative $3$-coboundary if and
     only if $\omega_1=(d\beta)\omega_2$ for some scalar $2$-cochain $\beta$.
 
-    Give the arrow from the bracketing $(gh)k$ to $g(hk)$ inside a product the scalar $\omega(g,h,k)$. Then
-    (\ref{eq:mpug_three_cocycle}) says that the scalars along the two paths from $((gh)k)l$ to $g(h(kl))$ have the same
-    product,
+    With the scalar $\omega(g,h,k)$ on the arrow from the bracketing $(gh)k$ to $g(hk)$,
+    (\ref{eq:mpug_three_cocycle}) says that the two paths have the same product of scalars,
     \begin{tnmath}
         \[ \diagram{ \tree{ (((g h) k) l) } & \tree{ ((g h) (k l)) } & \tree{ (g (h (k l))) } \\
         \tree{ ((g (h k)) l) } & & \tree{ (g ((h k) l)) } \\
@@ -150,10 +148,9 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
         \omega(g,h,k) \wire (1,2), (1,1) : left \\ \omega(g,hk,l) \wire (1,1), (3,1) : below \\
         \omega(h,k,l) \wire (3,1), (3,2) : right } \]
     \end{tnmath}
-    and $(d\beta)(g,h,k)$ is the product of the values of $\beta$ at the two vertices of the first tree below, divided
-    by the product of its values at the two vertices of the second:
+    and $(d\beta)(g,h,k)$ is the quotient of the products of $\beta$ over the vertices of two trees,
     \begin{tnmath}
-        \[ \tree{ (g (h k)_{hk:right})_{ghk} }\,, \qquad \tree{ ((g h)_{gh:left} k)_{ghk} }\,. \]
+        \[ (d\beta)(g,h,k) = \prod_{\text{vertices}}\beta\;\Bigl(\,\tree{ (g (h k)_{hk:right})_{ghk} }\,\Bigr) \Big/ \prod_{\text{vertices}}\beta\;\Bigl(\,\tree{ ((g h)_{gh:left} k)_{ghk} }\,\Bigr)\,. \]
     \end{tnmath}
     % Source anchor: arXiv:2502.20257, eq:3-cocycle and eq:omegagauge.
 \end{lemma}
@@ -244,7 +241,7 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     \end{align}
     with $[1]=0$ and $[\omega_1\omega_2]=[\omega_1]+[\omega_2]$. Every class
     in $H^3(G,\C^\times_{\mathrm{triv}})$ is the class of a scalar
-    $3$-cocycle. No normalization is assumed.
+    $3$-cocycle.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_h3_coefficient_action_eq}
@@ -363,7 +360,7 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     $H^3(G,\C^\times_{\mathrm{triv}})$ — have the same cyclic invariant, and
     $I_{g,n}(\omega)\neq 1$ certifies that $\omega$ is not a coboundary (and
     hence defines a nonzero class in $H^3(G,\C^\times_{\mathrm{triv}})$ when
-    $\omega$ is a cocycle). No normalization is assumed.
+    $\omega$ is a cocycle).
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpug_cyclic_invariant, def:mpug_three_cocycle, thm:mpug_h3_group_cohomology}
@@ -457,7 +454,7 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     same cohomology class. This is the scalar conclusion
     of~\cite[Section~4.3]{GarreRubio2023MPOSym} that, in the presence of a
     time-reversal symmetry, the three-cocycle can be gauge transformed to a
-    real number; no finiteness of $G$ is needed.
+    real number.
     % Source anchor: arXiv:2203.12563, lines 873--891.
 \end{lemma}
 \begin{proof}\leanok

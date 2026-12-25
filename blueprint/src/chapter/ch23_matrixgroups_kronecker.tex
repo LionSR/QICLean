@@ -1,8 +1,5 @@
 \section{Kronecker products, the swap matrix, and rank-one reshapes}
 
-This section collects factorization statements for Kronecker products of
-complex matrices, the action of the swap matrix on Kronecker products, the
-realignment of a bipartite matrix, and rank-one factorizations.
 \begin{tntensors}
     \tndeclare{A,h}{gate, orange}
     \tndeclare{B,k}{gate, blue}
@@ -72,7 +69,7 @@ realignment of a bipartite matrix, and rank-one factorizations.
         K^\dagger K & =I_N, \\
         KK^\dagger  & =I_M.
     \end{align}
-    No equality of $|M|$ and $|N|$ is assumed. This is the matrix implication
+    This is the matrix implication
     used in \cite[lines~5444--5487]{FrancoRubio2025MPUGauging}.
 \end{lemma}
 
@@ -155,16 +152,15 @@ realignment of a bipartite matrix, and rank-one factorizations.
         X            & =\widetilde XK, \\
         \widetilde Y & =KY.
     \end{align}
-    The intermediate index sets $B$ and $\widetilde B$ are independent, and
-    no equality of their cardinalities is assumed or concluded. These are the
+    These are the
     one-sided-inverse identities in the proof of
     \cite[lines~1052--1066]{FrancoRubio2025MPUGauging}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Associativity and the two inverse identities give
+    The matrix $K$ is
     \begin{tnmath}
-        \[ \tn{ L & X } = \tn{ L & X & Y & R } = \tn{ L & \widetilde X & \widetilde Y & R } = \tn{ \widetilde Y & R }\,. \]
+        \[ \tn{ L & X } \by{$YR=I$} \tn{ L & X & Y & R } = \tn{ L & \widetilde X & \widetilde Y & R } \by{$L\widetilde X=I$} \tn{ \widetilde Y & R }\,. \]
     \end{tnmath}
     Multiplying $XY=\widetilde X\widetilde Y$ on the right by $R$ gives
     $X=\widetilde XK$. Multiplying it on the left by $L$ gives
@@ -215,23 +211,18 @@ realignment of a bipartite matrix, and rank-one factorizations.
     \leanok
     For matrices $A,B\in\mathbb C^{n\times n}$ and the swap matrix
     $\mathbb S$ on $\mathbb C^n\otimes\mathbb C^n$,
-    \begin{align}
-        \tr\!\left[\mathbb S(A\otimes B)\right] & =\tr(AB).
-    \end{align}
+    \begin{tnmath}
+        \[ \tr\!\left[\mathbb S(A\otimes B)\right] = \tn[trace=y]{ \times & \\ A & B } = \tn[trace]{ A : matrix & B : matrix } = \tr(AB)\,. \]
+    \end{tnmath}
     In particular, if $U$ is unitary, then
-    \begin{align}
-        \tr\!\left[\mathbb S(U\otimes U^\dagger)\right] & =n.
-    \end{align}
+    $\tr\!\left[\mathbb S(U\otimes U^\dagger)\right]=n$.
     This is the identity of \cite[lines~1608--1610]{Cirac2017MPU}.
 \end{lemma}
 
 \begin{proof}\leanok
     In product coordinates the swap matrix has entries
-    $\mathbb S_{(i,j),(k,l)}=\delta_{i,l}\delta_{j,k}$. Therefore
-    \begin{tnmath}
-        \[ \tr\!\left[\mathbb S(A\otimes B)\right] = \tn[trace=y]{ \times & \\ A & B } = \sum_{i,j}A_{j,i}B_{i,j} = \tn[trace]{ A : matrix & B : matrix } = \tr(AB)\,. \]
-    \end{tnmath}
-    Taking $A=U$ and $B=U^\dagger$ gives
+    $\mathbb S_{(i,j),(k,l)}=\delta_{i,l}\delta_{j,k}$, so both traces are
+    $\sum_{i,j}A_{j,i}B_{i,j}$. Taking $A=U$ and $B=U^\dagger$ gives
     $\tr(UU^\dagger)=\tr(\Id)=n$.
 \end{proof}
 
@@ -241,12 +232,9 @@ realignment of a bipartite matrix, and rank-one factorizations.
     \leanok
     For matrices $A,B\in\mathbb C^{n\times n}$ and the swap matrix
     $\mathbb S$ on $\mathbb C^n\otimes\mathbb C^n$,
-    \begin{align}
-        \mathbb S(A\otimes B) & =(B\otimes A)\mathbb S,
-        \label{eq:matrix_swap_kron_left}                \\
-        (A\otimes B)\mathbb S & =\mathbb S(B\otimes A).
-        \label{eq:matrix_swap_kron_right}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \times & \\ A & B } = \tn{ B & A \\ \times & }\,, \qquad\qquad \tn{ A & B \\ \times & } = \tn{ \times & \\ B & A }\,. \]
+    \end{tnmath}
     The equivalent two-sided identity is stated in
     \cite[lines~1316--1319]{Cirac2017MPU} and used without a printed
     derivation at \cite[lines~1624--1630]{Cirac2017MPU}.
@@ -254,12 +242,9 @@ realignment of a bipartite matrix, and rank-one factorizations.
 
 \begin{proof}\leanok
     In product coordinates the swap matrix has entries
-    $\mathbb S_{(i,j),(k,l)}=\delta_{i,l}\delta_{j,k}$, so both sides
-    of~(\ref{eq:matrix_swap_kron_left}) have entry
-    \begin{tnmath}
-        \[ \tn{ \times : up={i_1,i_2} & \\ A : down=j_1 & B : down=j_2 } = A_{i_2,j_1}B_{i_1,j_2} = \tn{ B : up=i_1 & A : up=i_2 \\ \times : down={j_1,j_2} & }\,. \]
-    \end{tnmath}
-    Exchanging $A$ and $B$ gives~(\ref{eq:matrix_swap_kron_right}).
+    $\mathbb S_{(i,j),(k,l)}=\delta_{i,l}\delta_{j,k}$, so at row $(i_1,i_2)$ and column
+    $(j_1,j_2)$ both sides of the first identity are $A_{i_2,j_1}B_{i_1,j_2}$.
+    Exchanging $A$ and $B$ gives the second.
 \end{proof}
 
 \begin{lemma}[Swap contraction of a scaled unitary Kronecker product]
@@ -296,11 +281,8 @@ realignment of a bipartite matrix, and rank-one factorizations.
     \begin{align}
         \mathbb S_{(i,j),(k,\ell)} & =\delta_{i,\ell}\delta_{j,k}.
     \end{align}
-    Then $\mathbb S$ is unitary between the two product-coordinate orders:
-    \begin{align}
-        \mathbb S^\dagger\mathbb S & =\Id, \\
-        \mathbb S\mathbb S^\dagger & =\Id.
-    \end{align}
+    Then $\mathbb S$ is unitary between the two product-coordinate orders,
+    $\mathbb S^\dagger\mathbb S=\mathbb S\mathbb S^\dagger=\Id$.
     This is the exchange matrix of \cite[lines~2009--2034]{Cirac2017MPU}.
 \end{lemma}
 
@@ -310,7 +292,6 @@ realignment of a bipartite matrix, and rank-one factorizations.
     \begin{tnmath}
         \[ \tn{ \times & \\ \times & } = \tn{ | & | }\,. \]
     \end{tnmath}
-    Substitution gives both identities.
 \end{proof}
 
 \begin{lemma}[Rank-one factorizations]
@@ -370,22 +351,14 @@ realignment of a bipartite matrix, and rank-one factorizations.
     $\mathbb C^{m}\otimes\mathbb C^{n}$, its realignment $R(M)$ is the matrix
     with rows indexed by pairs $(i,i')$, columns indexed by pairs $(k,k')$,
     and entries
-    \begin{align}
-        R(M)_{(i,i'),(k,k')} & =M_{(i,k),(i',k')}.
-        \notag
-    \end{align}
-    The matrix $M$ is read from below to above, its realignment across the cut:
     \begin{tnmath}
-        \[ \tn{ M : label=right, up={i,k}, down={i',k'} \\ : cut \on (1.5,.4)..(1.5,1.6) }\,, \qquad \tn{ A & B } \longmapsto \operatorname{vec}A\,(\operatorname{vec}B)^{\mathsf T}\,, \qquad \tn{ h & k \\ M : label=right & \\ : cut \on (1.5,.4)..(1.5,2.6) } = (h\otimes k)M\,. \]
+        \[ R(M)_{(i,i'),(k,k')} = M_{(i,k),(i',k')} = \tn{ M : label=right, up={i,k}, down={i',k'} \\ : cut \on (1.5,.4)..(1.5,1.6) }\,. \]
     \end{tnmath}
-    Then $R(A\otimes B)=\operatorname{vec}A\,(\operatorname{vec}B)^{\mathsf T}$,
-    and for matrices $h$ and $k$ acting on the first and second Kronecker
-    factors,
-    \begin{align}
-        R\bigl((h\otimes k)M\bigr) & =(h\otimes\mathbb 1)\,R(M)\,
-                                                                (k\otimes\mathbb 1)^{\mathsf T}.
-        \notag
-    \end{align}
+    For matrices $h$ and $k$ acting on the first and second Kronecker factors,
+    \begin{tnmath}
+        \[ R\Bigl(\,\tn{ A & B }\,\Bigr) = \operatorname{vec}A\,(\operatorname{vec}B)^{\mathsf T}\,, \qquad\qquad
+        R\Bigl(\,\tn{ h & k \\ M : label=right & }\,\Bigr) = (h\otimes\mathbb 1)\,R(M)\,(k\otimes\mathbb 1)^{\mathsf T}\,. \]
+    \end{tnmath}
     Moreover, $R(M)$ has rank one if and only if $M=A\otimes B$ with
     $A\neq0$ and $B\neq0$. This is the first step of the direct construction
     of a local unitary gauge that replaces the slice theorem in the proof of

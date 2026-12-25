@@ -1,7 +1,6 @@
 \section{Congruence normal forms of symmetric and skew-symmetric unitaries}
 
-This section treats unitaries $x$ related to their entrywise conjugates and
-transposes. It proves the congruence normal forms $x=S^T\Lambda S$ of
+This section proves the congruence normal forms $x=S^T\Lambda S$ of
 symmetric and skew-symmetric unitaries
 \cite[Lemma~\texttt{lemma:\allowbreak conjclass-\allowbreak normalform-\allowbreak continuous}]{Cirac2017MPU},
 the real normal form of a skew-symmetric orthogonal matrix, and the gauges
@@ -498,10 +497,6 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
     Let $u:\mathbb C^P\to\mathbb C^\ell\otimes\mathbb C^r$ and
     $v:\mathbb C^r\otimes\mathbb C^\ell\to\mathbb C^P$, and let $x,y$ be
     unitaries with
-    \begin{align}
-        \overline u & =(x\otimes y)u, & \overline v & =v(y^\dagger\otimes x^\dagger),
-    \end{align}
-    that is
     \begin{tnmath}
         \[ \tn{ \overline u & } = \tn{ x & y \\ u & }\,, \qquad \tn{ \overline v & } = \tn{ v & \\ y^\dagger & x^\dagger }\,. \]
     \end{tnmath}
@@ -636,10 +631,10 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
     $\widetilde u=(\Id\otimes R^\dagger)u'$ and
     $\widetilde v=v'(\Id\otimes R^\dagger)$. Then
     \begin{tnmath}
-        \[ \tn{ \overline{\widetilde u} : isometry, violet, wide=3 & & } = \tn{ | & R^T & \\ | & Y & Y \\ u' : isometry, violet, wide=3 & & } = \tn{ | & R^\dagger & \\ u' : isometry, violet, wide=3 & & }\,, \qquad
+        \[ \tn{ \overline{\widetilde u} : isometry, violet, wide=3 & & } = \tn{ | & R^T & \\ | & Y & Y \\ u' : isometry, violet, wide=3 & & } = \tn{ | : up=\C^{r\ell/4} & R^\dagger & \\ u' : isometry, violet, wide=3 & & }\,, \qquad
         \tn{ \overline{\widetilde v} : coisometry, violet, wide=3 & & } = \tn{ v' : coisometry, violet, wide=3 & & \\ | & Y & Y \\ | & R^T & } = \tn{ v' : coisometry, violet, wide=3 & & \\ | & R^\dagger & }\,, \]
     \end{tnmath}
-    where the left line carries $\Id_{r\ell/4}$; hence
+    hence
     $\overline{\widetilde u}=\widetilde u$ and $\overline{\widetilde v}=\widetilde v$,
     and $\widetilde u,\widetilde v$ are unitary whenever $u',v'$ are.
 \end{proof}

@@ -102,9 +102,8 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
     (\ref{eq:mpug_perm_d34}). Since every $y\in\mathsf X$ equals $ghkx$ for
     $x=(ghk)^{-1}y$, equality $d^2F=\operatorname{const}(\omega)$ is equivalent
     to (\ref{eq:mpug_l_compatibility}), and setting $\omega=1$ gives the characterization of $Z^2(G,A)$.
-    The relation (\ref{eq:mpug_l_compatibility}) compares the two paths around the pentagon of the bracketings of three
-    group elements acting on the label $x$: an arrow which replaces $a(by)$ by $(ab)y$ carries $L^y_{a,b}$, the last one
-    carries $\omega(g,h,k)$, and the two products of scalars agree.
+    With $L^y_{a,b}$ on the arrow from $a(by)$ to $(ab)y$, the relation (\ref{eq:mpug_l_compatibility}) says that the
+    two paths have the same product of scalars:
     \begin{tnmath}
         \[ \diagram{ \tree{ (g (h (k x))) } & \tree{ ((g h) (k x)) } & \tree{ (((g h) k) x) } \\
         \tree{ (g ((h k) x)) } & & \tree{ ((g (h k)) x) } \\
@@ -314,10 +313,7 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
         L^{kx}_{g,h} \wire (1,2), (2,2) \\ L^x_{gh,k} : right \wire (2,2), (2,1) \\
         L^x_{h,k} : left \wire (1,2), (1,1) \\ L^x_{g,hk} : below \wire (1,1), (2,1) } \]
     \end{tnmath}
-    One gives
-    $L^{kx}_{g,h}L^x_{gh,k}S_{ghk,x}$ and the other gives
-    $L^x_{g,hk}L^x_{h,k}S_{ghk,x}$. Since $S_{ghk,x}\neq 0$, the scalars
-    agree, so $F\in Z^2(G,A)$. With $S_{e,x}=\Id$, the relation at $(g,e)$ and
+    Since $S_{ghk,x}\neq 0$, the scalars along the two paths agree, so $F\in Z^2(G,A)$. With $S_{e,x}=\Id$, the relation at $(g,e)$ and
     $(e,g)$ gives $L^x_{g,e}=L^x_{e,g}=1$.
 \end{proof}
 
@@ -420,7 +416,7 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
     \leanok
     \uses{def:mpug_anomalous_involution_sign}
     Any map $f\colon\mathsf X\to\mathsf X$ with a fixed point admits no
-    anomalous sign, without requiring $f$ to be an involution. If
+    anomalous sign. If
     $f\colon\mathsf X\to\mathsf X$ is an involution, an anomalous sign exists
     if and only if $f$ has no fixed point. In particular, for a left
     $G$-action on $\mathsf X$ and any $g\in G$ with $g^2=e$, the map
@@ -710,8 +706,7 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
          & =\rho(g)\rho(h).
         \label{eq:mpug_relative_block_multiplicative}
     \end{align}
-    Thus $\rho\colon G\to\C^\times$ is a one-dimensional character. No
-    transitivity or finiteness assumption on the action is required.
+    Thus $\rho\colon G\to\C^\times$ is a one-dimensional character.
     % Local correction: docs/paper-gaps/fbc25_block_independence_reciprocal_errors.tex.
     % Source anchor: arXiv:2502.20257, eq:defrho, lines 7003--7018.
 \end{lemma}

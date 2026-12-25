@@ -19,7 +19,7 @@ otherwise.
     $G:\C^I\to\C^J$, the operator $G\otimes\Id_S:\C^{I\times S}\to\C^{J\times S}$
     applies $G$ to every fiber: $\bigl((G\otimes\Id_S)x\bigr)_s=Gx_s$. For
     $u\in\C^I$ and $s\in S$, the vector $\iota_su\in\C^{I\times S}$ has fiber
-    $u$ at $s$ and zero fibers elsewhere. With $S$ on the right line,
+    $u$ at $s$ and zero fibers elsewhere:
     \begin{tntensors}
         \tndeclare{G,H}{gate, orange}
         \tndeclare{x}{state, green, wide=2}
@@ -28,7 +28,7 @@ otherwise.
         \tndeclare{s}{state, white}
     \end{tntensors}
     \begin{tnmath}
-        \[ (G\otimes\Id_S)x = \tn{ G & | \\ x & }\,, \qquad x_s = \tn{ | & \bra{s} : state, white, down \\ x & }\,, \qquad \iota_su = \tn{ u & \ket{s} : state, white }\,. \]
+        \[ (G\otimes\Id_S)x = \tn{ G : up=J & | : up=S \\ x & }\,, \qquad x_s = \tn{ | : up=I & \bra{s} : state, white, down \\ x & }\,, \qquad \iota_su = \tn{ u : up=I & \ket{s} : state, white, up=S }\,. \]
     \end{tnmath}
 \end{definition}
 
@@ -181,8 +181,7 @@ otherwise.
     Let $G:\C^I\to\C^J$ and $\delta\ge0$. If $\delta\lVert u\rVert\le\lVert Gu\rVert$
     for every $u\perp\ker G$, then
     $\delta\lVert x\rVert\le\lVert(G\otimes\Id_S)x\rVert$ for every
-    $x\perp\ker(G\otimes\Id_S)$. For nonempty $S$ the converse holds as well. No
-    positivity or symmetry of $G$ is assumed.
+    $x\perp\ker(G\otimes\Id_S)$. For nonempty $S$ the converse holds as well.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -296,8 +295,7 @@ otherwise.
     \uses{thm:mpo_sigma_fiber_inner_norm}
     Let $\delta\geq0$. Then $\delta\|v\|\leq\|F_\Sigma v\|$ for every
     $v\perp\ker F_\Sigma$ if and only if $\delta\|u\|\leq\|F_qu\|$ for every
-    $q\in Q$ and $u\perp\ker F_q$. No nonemptiness, positivity, or symmetry
-    assumption is imposed.
+    $q\in Q$ and $u\perp\ker F_q$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -427,17 +425,15 @@ otherwise.
     \uses{def:physical_euclidean_extension_zero, def:euclidean_fiberwise_operator}
     Let $e:I\hookrightarrow J$ and $g:S\hookrightarrow T$ be injections of
     finite sets, and let $G$ and $H$ be linear operators on
-    $\mathbb C^I$ and $\mathbb C^J$. Suppose $HE_e=E_eG$. Then
-    \begin{align}
-        (H\otimes\Id_T)E_{e\times g} & =E_{e\times g}(G\otimes\Id_S).
-    \end{align}
+    $\mathbb C^I$ and $\mathbb C^J$. Suppose $HE_e=E_eG$. Then, with
+    $E_{e\times g}=E_e\otimes E_g$,
+    \begin{tnmath}
+        \[ (H\otimes\Id_T)E_{e\times g} = \tn{ H & | \\ E_e & E_g } = \tn{ E_e & E_g \\ G & | } = E_{e\times g}(G\otimes\Id_S)\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
     The fiber at $g(s)$ of an extended vector is the extension of its fiber at
     $s$, and the fibers outside $g(S)$ vanish. Apply the intertwining relation
-    to the first fibers and linearity to the zero fibers. Since $E_{e\times g}=E_e\otimes E_g$, this is
-    \begin{tnmath}
-        \[ \tn{ H & | \\ E_e & E_g } = \tn{ E_e & E_g \\ G & | }\,. \]
-    \end{tnmath}
+    to the first fibers and linearity to the zero fibers.
 \end{proof}

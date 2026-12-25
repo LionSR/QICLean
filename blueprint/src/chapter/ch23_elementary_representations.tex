@@ -13,12 +13,11 @@
     \label{thm:glm_boundary_idempotent}
     \lean{Matrix.exists_rankFactorization_of_idempotent}
     \leanok
-    Every idempotent $P\in M_D(K)$ over a field factors as $P=WV$,
-    $VW=I_m$, with $m=\operatorname{rank}P$. This includes $m=0$ and
-    imposes no self-adjointness condition. With the $m$-dimensional space on the blue line,
+    Every idempotent $P\in M_D(K)$ over a field factors as
     \begin{tnmath}
-        \[ \tn{ P } = \tn{ W & V }\,, \qquad \tn{ V & W } = \tn{ - : blue }\,. \]
+        \[ \tn{ P } = \tn{ W & V }\,, \qquad \tn{ V & W } = \tn{ - : blue, left=K^m, right=K^m }\,, \]
     \end{tnmath}
+    with $m=\operatorname{rank}P\ge0$.
 \end{lemma}
 
 \begin{proof}
@@ -42,20 +41,12 @@
     A multiplicative $K$-linear map $\rho\colon\prod_c M_{D_c}(K)\to M_D(K)$
     admits finite multiplicities $m_c$ and matrices
     $W_{c\mu}\colon K^{D_c}\to K^D$, $V_{c\mu}\colon K^D\to K^{D_c}$ such that
-    \begin{align}
-        V_{c\mu}W_{d\nu}
-                & =\delta_{cd}\delta_{\mu\nu}I_{D_c},
-        \label{eq:glm_boundary_matrix_orthogonal}       \\
-        \rho(M) & =\sum_{c,\mu}W_{c\mu}M_cV_{c\mu},   &
-        \rho(1) & =\sum_{c,\mu}W_{c\mu}V_{c\mu}.
-        \label{eq:glm_boundary_matrix_reconstruct}
-    \end{align}
-    With $K^{D_c}$ on the blue lines, these equations are
     \begin{tnmath}
-        \begin{gather*}
-            \tn{ V_{c\mu} & W_{d\nu} } = \delta_{cd}\,\delta_{\mu\nu}\;\tn{ - : blue }\,, \\
+        \begin{gather}
+            \tn{ V_{c\mu} & W_{d\nu} } = \delta_{cd}\,\delta_{\mu\nu}\;\tn{ - : blue, left=K^{D_c}, right=K^{D_c} }\,, \notag \\
             \tn{ \rho(M) } = \sum_{c,\mu}\;\tn{ W_{c\mu} & M_c & V_{c\mu} }\,, \qquad \tn{ \rho(1) } = \sum_{c,\mu}\;\tn{ W_{c\mu} & V_{c\mu} }\,.
-        \end{gather*}
+            \label{eq:glm_boundary_matrix_reconstruct}
+        \end{gather}
     \end{tnmath}
     Zero-dimensional factors and zero multiplicities are allowed. This is
     the decomposition of \cite[Appendix~A]{GarreRubio2023MPOSym}.
@@ -83,20 +74,8 @@
     $\mathcal A$ over $R$ with linear maps
     $\Delta\colon\mathcal A\to\mathcal A\otimes\mathcal A$ and
     $\epsilon\colon\mathcal A\to R$ such that $\Delta$ is multiplicative and
-    coassociative and $\epsilon$ is a counit:
-    \begin{align}
-        \Delta(xy)                    & =\Delta(x)\Delta(y),            &
-        (\Delta\otimes\Id)\circ\Delta & =(\Id\otimes\Delta)\circ\Delta,
-        \label{eq:mpoalg_pre_bialgebra}                                   \\
-        (\epsilon\otimes\Id)\circ\Delta
-                                      & =\Id,                           &
-        (\Id\otimes\epsilon)\circ\Delta
-                                      & =\Id,
-        \label{eq:mpoalg_pre_bialgebra_counit}
-    \end{align}
-    after the standard identifications of the two triple tensor products and
-    of $R\otimes\mathcal A$ and $\mathcal A\otimes R$ with $\mathcal A$. Read from left to right, with one line for each
-    copy of $\mathcal A$, the first tensor factor above, and $m$ the product, they are
+    coassociative and $\epsilon$ is a counit. With the product $m$, maps composed from left to
+    right and the first tensor factor above,
     \begin{tnmath}
         \begin{gather*}
         \tn{ m & \Delta \\ & } = \tn{ \Delta & - & m \\ & \times : tall=2 & \\ \Delta & & m \\ & - & }\,, \qquad \tn{ \Delta : tall=3 & \Delta \\ & \\ & - } = \tn{ \Delta : tall=3 & - \\ & \Delta \\ & }\,, \\
@@ -326,8 +305,11 @@
     \uses{thm:su2_so3_covering}
     Let $H$ be a group and $F\colon \mathrm{SU}(2) \to H$ a group homomorphism
     satisfying $F(-\Id_2) = 1$. Then there exists a homomorphism
-    $\bar F\colon \mathrm{SO}(3) \to H$ such that $\bar F(R(U)) = F(U)$ for
-    every $U \in \mathrm{SU}(2)$. If $H$ is a topological space and $F$ is
+    $\bar F\colon \mathrm{SO}(3) \to H$ with
+    \begin{tnmath}
+        \[ \diagram{ \mathrm{SU}(2) & H \\ \mathrm{SO}(3) & \\ F \wire (1,2), (2,2) \\ R \wire (1,2), (1,1) \\ \bar F : dashes, below \wire (1,1), (2,2) }\,. \]
+    \end{tnmath}
+    If $H$ is a topological space and $F$ is
     continuous, then $\bar F$ is continuous.
 \end{lemma}
 
@@ -339,10 +321,7 @@
     the isomorphism $\mathrm{SU}(2)/\ker R \cong \mathrm{SO}(3)$ to yield
     $\bar F$ with $\bar F \circ R = F$. Because $R$ is a quotient map
     (Theorem~\ref{thm:su2_so3_covering}), continuity of $\bar F \circ R = F$
-    implies continuity of $\bar F$:
-    \begin{tnmath}
-        \[ \diagram{ \mathrm{SU}(2) & H \\ \mathrm{SO}(3) & \\ F \wire (1,2), (2,2) \\ R \wire (1,2), (1,1) \\ \bar F : dashes, below \wire (1,1), (2,2) } \]
-    \end{tnmath}
+    implies continuity of $\bar F$.
 \end{proof}
 
 \begin{theorem}[Unique $\mathrm{SU}(2)$ lift of a continuous projective representation of $\mathrm{SO}(3)$]%
@@ -357,15 +336,14 @@
     For every integer $D \ge 1$ and every continuous group homomorphism
     $\rho\colon \mathrm{SO}(3) \to \mathrm{PU}(D)$, there exists a unique
     continuous group homomorphism $\tilde\rho\colon \mathrm{SU}(2) \to \mathrm{SU}(D)$
-    satisfying
-    \begin{align}
-        \pi_D \circ \tilde\rho & = \rho \circ R.
-        \label{eq:so3_unique_lift}
-    \end{align}
-    This is the commuting square
+    for which
     \begin{tnmath}
-        \[ \diagram{ \mathrm{SU}(2) & \mathrm{SU}(D) \\ \mathrm{SO}(3) & \mathrm{PU}(D) \\ \tilde\rho : dashes \wire (1,2), (2,2) \\ \rho : below \wire (1,1), (2,1) \\ R \wire (1,2), (1,1) \\ \pi_D \wire (2,2), (2,1) } \]
+        \begin{equation}
+            \diagram{ \mathrm{SU}(2) & \mathrm{SU}(D) \\ \mathrm{SO}(3) & \mathrm{PU}(D) \\ \tilde\rho : dashes \wire (1,2), (2,2) \\ \rho : below \wire (1,1), (2,1) \\ R \wire (1,2), (1,1) \\ \pi_D \wire (2,2), (2,1) }
+            \label{eq:so3_unique_lift}
+        \end{equation}
     \end{tnmath}
+    commutes.
 \end{theorem}
 
 \begin{proof}

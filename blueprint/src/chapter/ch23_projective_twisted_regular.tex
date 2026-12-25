@@ -109,13 +109,13 @@
 
 \begin{proof}\leanok
     \uses{lem:mpug_circle_phase_cocycle}
-    On a basis vector $\ket k$ the two products run along the two paths
+    On a basis vector $\ket k$, with $L_g^\phi$ to the right and $R_h^\phi$ downwards,
     \begin{tnmath}
         \[ \diagram{ \ket{k} & \ket{gk} \\ \ket{kh^{-1}} & \ket{gkh^{-1}} \\
         \phi(g,k)^{-1} \wire (1,2), (2,2) \\ \phi(gk,h^{-1})^{-1} : right \wire (2,2), (2,1) \\
-        \phi(k,h^{-1})^{-1} : left \wire (1,2), (1,1) \\ \phi(g,kh^{-1})^{-1} : below \wire (1,1), (2,1) } \]
+        \phi(k,h^{-1})^{-1} : left \wire (1,2), (1,1) \\ \phi(g,kh^{-1})^{-1} : below \wire (1,1), (2,1) }\,, \]
     \end{tnmath}
-    in which $L_g^\phi$ goes to the right and $R_h^\phi$ downwards. The two coefficients of $\ket{gkh^{-1}}$ agree by
+    and the two coefficients of $\ket{gkh^{-1}}$ agree by
     the cocycle equation at $(g,k,h^{-1})$.
 \end{proof}
 
@@ -154,8 +154,7 @@
     \end{align}
     The scalar convention $S_{t^{-1}}=S_t^{-1}$ appears in
     \cite[line~238]{FrancoRubio2025MPUGauging}, and the coefficient rewrite is
-    at lines 3763--3766. The displayed normalization remains an explicit
-    assumption here; it is not a consequence of cocyclicity.
+    at lines 3763--3766.
 \end{lemma}
 
 \begin{proof}\leanok

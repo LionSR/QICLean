@@ -158,18 +158,7 @@ means using $K=I\setminus Q$.
          & =\bigl(E_K(B_{ab})\bigr)_{\sigma,\tau}.
         \label{eq:qc_spectator_blocks}
     \end{align}
-    In particular, when $q>0$, set $Q=I\setminus K$ and write
-    $u\sqcup\rho$ for the configuration equal to $u$ on $K$ and to
-    $\rho$ on $Q$. Then
-    \begin{align}
-        \bigl(E_K^{\mathcal K}(B)\bigr)_{(\sigma,a),(\tau,b)}
-         & =q^{-|Q|}\mathbf1_{\{\sigma|_Q=\tau|_Q\}}
-        \sum_{\rho\in\{0,\ldots,q-1\}^{Q}}
-        B_{(\sigma|_K\sqcup\rho,a),(\tau|_K\sqcup\rho,b)},
-        \label{eq:qc_spectator_trace}
-    \end{align}
-    with both spectator indices left unchanged. With the sites of $K$ on the first line, the spectator on the
-    second and the sites of $Q$ on the third,
+    In particular, when $q>0$, with $Q=I\setminus K$,
     \begin{tntensors}
         \tndeclare{B}{gate, blue, wide=3}
         \tndeclare{U}{gate, orange}
@@ -177,7 +166,7 @@ means using $K=I\setminus Q$.
         \tndeclare{S}{gate, green}
     \end{tntensors}
     \begin{tnmath}
-        \[ E_K^{\mathcal K}(B) = q^{-|Q|}\;\tn[trace=y_3]{ B & & & | }\,. \]
+        \[ E_K^{\mathcal K}(B) = q^{-|Q|}\;\tn[trace=y_3]{ B : up_1=K, up_2=\ast & & & | : up=Q }\,. \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}
@@ -210,9 +199,9 @@ means using $K=I\setminus Q$.
     \leanok
     \uses{thm:qc_spectator_blocks,def:sites_region_expectation,
         thm:sites_region_expectation}
-    With the lines of $K$, $Q$ and the spectator in this order, the loop over $Q$ touches only $A$:
+    The loop over $Q=I\setminus K$ touches only $A$:
     \begin{tnmath}
-        \[ E_K^{\mathcal K}(A\otimes S) = q^{-|Q|}\;\tn[trace=y_2]{ A & & | & S }\,. \]
+        \[ E_K^{\mathcal K}(A\otimes S) = q^{-|Q|}\;\tn[trace=y_2]{ A : up_1=K & & | : up=Q & S : up=\ast }\,. \]
     \end{tnmath}
     By Lemma~\ref{thm:qc_spectator_blocks}, the $(a,b)$ block of $A\otimes S$ is $S_{ab}A$, so linearity of $E_K$
     gives $E_K(S_{ab}A)=S_{ab}E_K(A)$, proving~(\ref{eq:qc_spectator_tensor}).

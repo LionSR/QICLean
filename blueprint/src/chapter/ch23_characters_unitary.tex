@@ -113,14 +113,11 @@
         RegularRepresentation.blockingFamilyMatrix_mem_unitaryGroup,
         RegularRepresentation.blockingFamilyMatrix_conjugates}
     \leanok
-    The basis permutation $T\ket{a,b}=\ket{a,ab}$ is unitary and satisfies
-    $T^\dagger(L_g\otimes L_g)T=L_g\otimes\Id$, where
-    $L_g\ket a=\ket{ga}$. For a finite family of additional labels, the
-    permutation $\ket{a,(b_i)_i}\mapsto\ket{a,(ab_i)_i}$ similarly transforms
+    The basis permutation $T\ket{a,b}=\ket{a,ab}$, drawn as a left multiplication $L$ controlled
+    by $a$, is unitary. For a finite family of additional labels, the
+    permutation $\ket{a,(b_i)_i}\mapsto\ket{a,(ab_i)_i}$ likewise transforms
     simultaneous left multiplication into left multiplication of $a$
-    alone \cite[Section~6]{Schuch2010PEPS}.
-    With $T$ drawn as a dot on the line of $a$ joined to the left multiplication $L$ by the value of $a$, and
-    time running to the right,
+    alone \cite[Section~6]{Schuch2010PEPS}. With $L_g\ket a=\ket{ga}$,
     \begin{tntensors}
         \tndeclare[circuit]{L_g}{op, orange}
         \tndeclare[circuit]{L,L^\dagger}{op, yellow}

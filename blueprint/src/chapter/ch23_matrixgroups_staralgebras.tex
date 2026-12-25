@@ -677,9 +677,9 @@ star-isomorphism between full matrix algebras on two coordinate sets.
 
 \section{Support algebras of tensor-product star-algebras}
 
-This section develops the basis-independent support star-subalgebras of a
-unital subalgebra inside a tensor product of complex star-algebras,
-establishing the general coefficient-generation, leastness, commutant, and
+This section develops the support star-subalgebras of a
+unital subalgebra of a tensor product of complex star-algebras, without a choice of bases, and
+proves the coefficient-generation, leastness, commutant, and
 two-factor containment assertions of
 \cite[Lemma~7 and equation~(22), lines~1181--1219]{Gross2012IndexTheory}
 (compare \cite[Section~4.3, lines~1137--1169]{SchumacherWerner2004QCA}) and
@@ -711,10 +711,9 @@ star-isomorphism.
     \end{align}
     are the unique complex-linear maps acting on simple tensors by
     $(\operatorname{id}\otimes\omega)(x\otimes y)=\omega(y)x$ and
-    $(\varphi\otimes\operatorname{id})(x\otimes y)=\varphi(x)y$. With $\mathcal B_1$ on the left line and
-    $\mathcal B_2$ on the right one,
+    $(\varphi\otimes\operatorname{id})(x\otimes y)=\varphi(x)y$,
     \begin{tnmath}
-        \[ (\operatorname{id}\otimes\omega)(a) = \tn{ | & \omega \\ a & }\,, \qquad (\varphi\otimes\operatorname{id})(a) = \tn{ \varphi & | \\ a & }\,. \]
+        \[ (\operatorname{id}\otimes\omega)(a) = \tn{ | : up=\mathcal B_1 & \omega \\ a & }\,, \qquad\qquad (\varphi\otimes\operatorname{id})(a) = \tn{ \varphi & | : up=\mathcal B_2 \\ a & }\,. \]
     \end{tnmath}
     For subspaces $S\subseteq\mathcal B_1$ and $T\subseteq\mathcal B_2$, their
     tensor-product subspace $S\otimes_{\C} T\subseteq\mathcal B_1\otimes_{\C}\mathcal B_2$
@@ -731,36 +730,24 @@ star-isomorphism.
     Let $(e_\mu)_\mu$ be a finite basis of $\mathcal B_2$ with dual basis
     $(\omega_\mu)_\mu$. Every element $a\in\mathcal B_1\otimes_{\C}\mathcal B_2$
     admits the expansion
-    \begin{align}
-        a & =\sum_\mu (\operatorname{id}\otimes\omega_\mu)(a)\otimes e_\mu.
-        \label{eq:tensor_dual_basis_left}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ a & } = \sum_\mu\;\tn{ | & e_\mu \\ | & \omega_\mu \\ a & }\,.
+            \label{eq:tensor_dual_basis_left}
+        \end{equation}
+    \end{tnmath}
     Symmetrically, for any finite basis $(f_\nu)_\nu$ of $\mathcal B_1$ with
     dual basis $(\varphi_\nu)_\nu$,
-    \begin{align}
-        a & =\sum_\nu f_\nu\otimes (\varphi_\nu\otimes\operatorname{id})(a).
-        \notag
-    \end{align}
-    In pictures,
     \begin{tnmath}
-        \[ \tn{ a & } = \sum_\mu\;\tn{ | & e_\mu \\ | & \omega_\mu \\ a & } = \sum_\nu\;\tn{ f_\nu & | \\ \varphi_\nu & | \\ a & }\,. \]
+        \[ \tn{ a & } = \sum_\nu\;\tn{ f_\nu & | \\ \varphi_\nu & | \\ a & }\,. \]
     \end{tnmath}
 \end{theorem}
 
 \begin{proof}
     \leanok
     \uses{def:tensor_support_slices}
-    By linearity it suffices to verify the identity on a simple tensor
-    $x\otimes y$. Expanding $y=\sum_\mu \omega_\mu(y)e_\mu$ and pulling the
-    scalars across the tensor product yields
-    \begin{align}
-        x\otimes y
-         & =\sum_\mu (\omega_\mu(y)x)\otimes e_\mu
-        =\sum_\mu (\operatorname{id}\otimes\omega_\mu)(x\otimes y)\otimes e_\mu.
-        \notag
-    \end{align}
-    The right-factor identity follows symmetrically by expanding $x$ in the
-    basis $(f_\nu)_\nu$.
+    By linearity it suffices to take a simple tensor $x\otimes y$, and there the identities are
+    $y=\sum_\mu\omega_\mu(y)e_\mu$ and $x=\sum_\nu\varphi_\nu(x)f_\nu$.
 \end{proof}
 
 \begin{theorem}[Slice characterization of tensor-product subspaces]
@@ -1044,11 +1031,10 @@ star-isomorphism.
     be the Kronecker star-algebra isomorphism. For any $X\in M_{I\times J}(\C)$,
     evaluating the left slice of $\Phi^{-1}(X)$ against the dual basis
     functional of the matrix unit $E_{ij}\in M_J(\C)$ extracts the matrix block
-    $(a,b)\mapsto X((a,i),(b,j))$, and symmetrically for the right factor: the lines with fixed indices are
-    those of the factor against which one slices,
     \begin{tnmath}
-        \[ X((a,i),(b,j)) = \tn{ X : up={a,i}, down={b,j} }\,. \]
+        \[ (a,b) \longmapsto X((a,i),(b,j)) = \tn{ X : up={a,i}, down={b,j} }\,, \]
     \end{tnmath}
+    and symmetrically for the right factor.
     Consequently, for every unital star-subalgebra
     $\mathcal A\subseteq M_{I\times J}(\C)$, its matrix-coordinate left and
     right support algebras coincide with
@@ -1074,14 +1060,14 @@ star-isomorphism.
 
 \section{Structure theorem for abstract finite-dimensional $C^*$-algebras}
 
-This section establishes the full abstract structure theorem for
+This section proves the structure theorem for
 finite-dimensional complex unital $C^*$-algebras (and, more generally,
 finite-dimensional complex unital $*$-algebras whose involution satisfies
 $x^*x=0\implies x=0$), together with its internal central-cut decomposition,
 uniqueness of the sorted block sizes, and the finite-dimensional
 Gelfand--Naimark matrix representation. This formalizes Schumacher--Werner
-Proposition~``Csform''~\cite[lines~2082--2098]{SchumacherWerner2004} in full
-abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
+Proposition~``Csform''~\cite[lines~2082--2098]{SchumacherWerner2004} for abstract algebras
+and resolves~\cite{gap:sw04_csform_matrix_scope}.
 
 \begin{lemma}[Nilpotent self-adjoint elements vanish under a proper involution]
     \label{lem:proper_star_nilpotent_selfadjoint}
@@ -1214,7 +1200,7 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
 \begin{proof}
     \leanok
     \uses{def:central_projection_cut}
-    Because multiplication and involution in $zA$ are inherited from $A$,
+    Since multiplication and involution in $zA$ are inherited from $A$,
     $x^*x=0$ in $zA$ gives $x^*x=0$ in $A$, hence $x=0$ in $A$ and thus in $zA$.
 \end{proof}
 

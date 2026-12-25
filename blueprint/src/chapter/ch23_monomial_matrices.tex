@@ -112,18 +112,19 @@
     \leanok
     Let $M$ be a commutative group and let
     $\varphi_j\colon\mathbb F_2^r\to M$ for $0\leq j<r$ be phases attached
-    to the edges $(\gamma,\gamma+e_j)$ of the hypercube. Assume that
+    to the edges $(\gamma,\gamma+e_j)$ of the hypercube. Assume that for all $j,k$ and $\gamma$
     \begin{align}
         \varphi_j(\gamma)\varphi_j(\gamma+e_j)
          & =1,
-        \label{eq:mpug_hypercube_involutive}       \\
-        \varphi_j(\gamma)\varphi_k(\gamma+e_j)
-         & =\varphi_k(\gamma)\varphi_j(\gamma+e_k)
-        \label{eq:mpug_hypercube_flat}
+        \label{eq:mpug_hypercube_involutive}
     \end{align}
-    for all $j,k$ and $\gamma$. The second condition says that the two paths across every square carry one phase:
+    and that the two paths across every square carry one phase:
     \begin{tnmath}
-        \[ \diagram{ \gamma+e_k & \gamma+e_j+e_k \\ \gamma & \gamma+e_j \\ \varphi_j(\gamma) : below \wire (1,1), (2,1) \\ \varphi_k(\gamma+e_j) : right \wire (2,1), (2,2) \\ \varphi_k(\gamma) : left \wire (1,1), (1,2) \\ \varphi_j(\gamma+e_k) : above \wire (1,2), (2,2) } \]
+        \begin{equation}
+            \diagram{ \gamma+e_k & \gamma+e_j+e_k \\ \gamma & \gamma+e_j \\ \varphi_j(\gamma) : below \wire (1,1), (2,1) \\ \varphi_k(\gamma+e_j) : right \wire (2,1), (2,2) \\ \varphi_k(\gamma) : left \wire (1,1), (1,2) \\ \varphi_j(\gamma+e_k) : above \wire (1,2), (2,2) }
+            \qquad \varphi_j(\gamma)\varphi_k(\gamma+e_j) = \varphi_k(\gamma)\varphi_j(\gamma+e_k)\,.
+            \label{eq:mpug_hypercube_flat}
+        \end{equation}
     \end{tnmath}
     Then there is $\Phi\colon\mathbb F_2^r\to M$
     with $\Phi(0)=1$ and $\Phi(\gamma+e_j)=\varphi_j(\gamma)\Phi(\gamma)$ for
@@ -169,7 +170,6 @@
         \mathcal V(P)
          & =\bigcap_{j\in J}\ker(P_j-\Id_{\mathcal H}).
     \end{align}
-    No commutativity of the operators is required.
 \end{definition}
 
 \begin{lemma}[Membership in the common fixed subspace]
