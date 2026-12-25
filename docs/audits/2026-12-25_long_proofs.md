@@ -10,13 +10,20 @@ of long proofs in the other directories
   Mathlib or of this library that replaces a part of it, or a step repeated elsewhere? For the
   listed proofs the answer was no, or the saving was too small to be worth a change. The list is
   kept so that they need not be read again for this purpose.
-- The proofs in `ManyBody/ChargeTransport` were not read.
+- In `ManyBody/ChargeTransport` only the two longest assembly proofs were read; see the section
+  on charge transport. The other proofs there are not covered.
 - Outside these two directories, proofs under 80 lines are not covered systematically.
 
 A proof leaves the list when its statement changes or when a new general lemma applies to it.
 
 ## Shortened in this pass
 
+- `ManyBody/Thermal/ClusterWeight`: `card_union_boundary_le` counts the pairs of a term and a site
+  of the connected set in two ways. The induction over connected sets only gives the number of
+  sites, `card_biUnion_add_card_le`.
+- `ManyBody/Thermal/ProductApproximation`: the shifted terms `-β h_k + s` are expanded at inverse
+  temperature `-1`, which removes the case `β = 0`; the bound on one cluster is
+  `ClusterExpansion.norm_trace_mul_clusterPart_neg_one_le`.
 - `ManyBody/Sites/SupportedDecomposition`: `IsSupportedOn.hasProductDecomposition_inner` bounds the
   norms of the factors as norms of submatrices, instead of through two auxiliary isometries.
 - `ManyBody/Replica/BandMetric/RelativePinBound`: the two directions of the moving case in
@@ -38,7 +45,7 @@ A proof leaves the list when its statement changes or when a new general lemma a
   lemma, and the two sums over the matching are one identity.
 - `ManyBody/Hamiltonian/DisjointRegionalGround`: the ground energy bounds of the full and of the
   truncated Hamiltonian are one statement about clipped sums.
-- `ManyBody/Dynamics/CutPropagatorDecay` and `ManyBody/Hamiltonian/SpectralFlow/RapidDecayLocality`:
+- `ManyBody/Dynamics/CutPropagatorDecay` and `ManyBody/Hamiltonian/SpectralFlow/PowerDecayLocality`:
   the volume bound for a neighbourhood is a lemma, and the double sum over a neighbourhood and its
   complement uses the existing estimate. The rest of both proofs stays as it is, see below.
 - `ManyBody/Hamiltonian/Martingale/NachtergaeleLowerEndpoint`: the kernels and the sum of the local
@@ -74,6 +81,10 @@ A proof leaves the list when its statement changes or when a new general lemma a
   `Circuit/Party/Source/LocalPartCoarsen`: known norms and trace identities replace computations, and
   a repeated identification of systems is stated once.
 
+- `ManyBody/Dynamics/SiteWeights`: the weight of a pair of sites is a definition, with one lemma for
+  its sum over the sites and one for the bound at each distance.
+- `ManyBody/Dynamics/PowerDecay`: the comparison of the rounded radii at a power of two is a lemma on
+  integers.
 - `ManyBody/Hamiltonian/Martingale/AbstractCriterion`: the norm lower bound follows from positivity
   of `H` at `H w - γ w` and from the hypothesis at `w`, without the spectral theorem.
 - `ManyBody/Entropy/AGSPRegionalEntropy`: `Real.sum_min_one_mul_pow_le` splits the sum at one index
@@ -86,6 +97,10 @@ A proof leaves the list when its statement changes or when a new general lemma a
   `ManyBody/Hamiltonian/Chain/Doubled`, `ManyBody/Entropy/RegionEntropy`,
   `ManyBody/Replica/Bell/PinnedTreeAction` and `ManyBody/Replica/Metric/Similarity`: existing lemmas
   replace computations, and finite identities are decided.
+- `ManyBody/Entropy/SupportedMarginalTails`, `ManyBody/PoissonWord/LocalConstraintProducts`,
+  `ManyBody/Hamiltonian/Chain/Doubled` (`partialSwap_term_difference_spec`) and
+  `ManyBody/Replica/NormComparison/Bounds` (`exists_sharp_upper`): one chain of estimates replaces
+  two, existing identities are rewritten in place, and one relabelling serves both operators.
 
 ## Long proofs that stay, with the reason
 
@@ -106,7 +121,18 @@ A proof leaves the list when its statement changes or when a new general lemma a
   the system, and the cases of radius zero and of scale zero are separate because topological order
   is assumed only at distances at least one. The two steps that hold for general operators, the
   bound on a larger ball and the telescoping sum, are already lemmas.
-- `exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay`: three errors of different nature (the
+- `exists_siteWeight` (`Dynamics/SiteWeights`): the weight, its sum and the threshold for the time
+  are lemmas; what remains is the choice of the constants and one use of the bound at a distance.
+- `exists_norm_filtered_sitePart_sub_le` (`Stability/Transformation`) and
+  `exists_gap_of_quasilocal_transformation` (`Stability/GapOfTransformation`): the rates and the
+  constants are fixed before the system, and the rest applies existing lemmas in turn.
+- `exists_real_norm_mul_regionGroundProjection_le` (`Stability/BlockDecomposition`): one chain from
+  the ground space of the whole system to those of the balls; the two estimates that use the
+  topological order are already lemmas.
+- `exists_norm_propagator_sub_regionExpectation_le_of_tail` (`Dynamics/TailPropagation`): the removed
+  terms and the localization of the remaining evolution are already lemmas, and the rest verifies
+  their hypotheses.
+- `exists_norm_heisenbergAverage_sub_le_of_tail`: three errors of different nature (the
   removed terms, short times, long times) are each used once.
 - `exists_norm_propagator_sub_cut_le`: the crossing terms near and far from the boundary need
   different estimates, and the general localization is already a lemma.
@@ -114,8 +140,9 @@ A proof leaves the list when its statement changes or when a new general lemma a
   estimated differently, and no step occurs twice.
 - `exists_ordered_product_gibbsState` and `exists_ordered_product_halfExp`: the first applies the
   second; they are not two cases of one statement.
-- `Interaction.exists_productForm_traceNorm_gibbsState_sub_le`: a shift of the terms by scalars
-  followed by the cluster expansion, which is already a lemma.
+- `Interaction.exists_productForm_traceNorm_gibbsState_sub_le_of_hasClusterWeight`: after the change
+  above, a shift of the terms by scalars, then the cluster expansion and the bound on each cluster,
+  which are already lemmas.
 - `exists_quasilocal_transformation` (`Stability/Transformation`), `exists_metric_truncated_filter_budget`
   and `graph_integrable_and_integral_channelWordOmissionDefect_le`: the constants are fixed before the
   system, and the rest applies existing lemmas in turn.
@@ -154,6 +181,41 @@ A proof leaves the list when its statement changes or when a new general lemma a
 - `quasilocal_region_localization` (`Hamiltonian/PlaneLocalization`): what remains after the change
   above is the choice of the radius and one chain of estimates.
 - `exists_block_layer_bounded`: four factors of one decomposition, each with its own hypotheses.
+- `exists_sourceSample_original_error_le` and `integrable_actualGaussianBranch_and_integral_le`
+  (`Party/Compression/SamplingTheorem`): the sampling bound and the bound for separated densities are
+  already lemmas; the rest identifies the readouts, each once.
+- `partialSchmidtOutput_side_eq_sum` (`CorrectedSources/BranchOutput`): one chain of equalities
+  between three groupings of the same wires.
+- `exists_isQCccProtocol_ghzState_connectedCorrelation`: one identity for diagonal observables is
+  used for both observables and their product; the rest checks positions on the ring.
+- `exists_region_hard_truncation_spectral_comparison`: the statement is long, and the proof applies
+  the residual bounds and the comparison of spectral spans once each.
+- `norm_twoBlockTruncatedHamiltonian_low_le`: the bound for one region is already a lemma, and the
+  rest writes the truncated Hamiltonian in its form.
+- `replicaMetric_compressed_bandProduct_bellPin_rpow`: one chain of intertwining relations.
+- `exists_prevector_labels`: the properties of one vector are transported along one relabelling, by
+  one statement used for each of them.
+- `exists_replicaMetric_square_and_inv_le_exp`: the bounds for the square and for its inverse are two
+  cases of one inequality for functions of three labels.
+- `eventually_exists_commonLabelCutoff_compressedTypical_bell_vector` and
+  `exists_globalReplicaLowDefectProjection_sharp_lower_pin`: long statements; the proofs verify the
+  hypotheses of one existing theorem.
+
+## ManyBody/ChargeTransport
+
+- `exists_hasRapidDecay_mul_hallConductance` (`Hall`): an assembly of four existing theorems: the
+  fluctuations at the two boundaries, the flux generator, the transport of a unitary connected to
+  the identity and the index theorem on the torus. Each step is one application, and the long part
+  is the choice of the three rapidly decaying errors and the function that dominates them. That
+  choice depends on the constants of all four theorems at once, and splitting it out would only
+  pass the same dozen quantities to a lemma. The error function itself is already a separate lemma,
+  `hasRapidDecay_hall_error`.
+- `exists_hasRapidDecay_propagatorTransport` (`TorusConnected`, formerly the proof of
+  `exists_hasRapidDecay_regionTransport`): the geometry of the strips, the Duhamel comparison and
+  the current through one boundary are separate lemmas (`section Strips`,
+  `norm_propagator_conj_sub_le`, `norm_propagator_sum_chargeCurrent_sub_le`). What remains is the
+  choice of the exceptional terms of diameter at least `L / 64` and of the rapidly decaying
+  function from the constants of the Lieb--Robinson bound, as in the Hall conductance.
 
 ## Possible small savings, not carried out
 
@@ -224,7 +286,7 @@ A proof leaves the list when its statement changes or when a new general lemma a
 - `Martingale/NachtergaeleLowerEndpoint`: `not_unrestrictedNachtergaeleEstimate`
 - `NegativeFrequency`: `norm_commutator_gaussianNegativeFrequencyOperator_le`
 - `PatchClustering`: `exists_shifted_filter`, `norm_patch_entry_le`
-- `SpectralFlow/RapidDecayLocality`: `exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay`
+- `SpectralFlow/PowerDecayLocality`: `exists_norm_heisenbergAverage_sub_le_of_tail`
 - `Stability/BlockDecomposition`: `exists_local_block_decomposition`
 - `Stability/CommutingPauli`: `exists_compression_eq_smul_of_pauli`
 - `Stability/Continuity`: `exists_gap_of_transformation`
@@ -277,7 +339,7 @@ A proof leaves the list when its statement changes or when a new general lemma a
 - `Chain/Decay`: `exists_norm_gibbs_covariance_chain_le`
 - `Chain/OrderedProduct`: `exists_ordered_product_gibbsState`, `exists_ordered_product_halfExp`
 - `Chain/Transfer`: `exists_transfer`
-- `ProductApproximation`: `Interaction.exists_productForm_traceNorm_gibbsState_sub_le`
+- `ProductApproximation`: `Interaction.exists_productForm_traceNorm_gibbsState_sub_le_of_hasClusterWeight`
 
 ## Other directories
 

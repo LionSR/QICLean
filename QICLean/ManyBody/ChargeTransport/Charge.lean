@@ -383,18 +383,32 @@ theorem norm_onSiteCharge_le {q : V → Matrix n n ℂ} {m : ℝ} (hm : ∀ v, �
     exact abs_nonneg m
 
 omit [DecidableEq V] in
+/-- If the balls of radius `R` have at most `K` sites, a sum of terms `q_Z` over any family of
+regions is at most `m (1 + |V| 2^K)` for a charge of range `R` with `‖q_Z‖ ≤ m`. -/
+theorem HasChargeRange.norm_sum_le [Fintype V] {G : SimpleGraph V}
+    {q : Finset V → Matrix n n ℂ} {R K : ℕ} (h : HasChargeRange G q R)
+    (hK : ∀ x, (graphBall G x R).card ≤ K) {m : ℝ} (hm : ∀ Z, ‖q Z‖ ≤ m)
+    (s : Finset (Finset V)) : ‖∑ Z ∈ s, q Z‖ ≤ m * (1 + Fintype.card V * 2 ^ K) := by
+  classical
+  have hm0 : 0 ≤ m := (norm_nonneg _).trans (hm ∅)
+  rw [← Finset.sum_filter_of_ne (p := fun Z ↦ q Z ≠ 0) fun _ _ h ↦ h]
+  refine (_root_.norm_sum_le _ _).trans ((Finset.sum_le_card_nsmul _ _ m fun Z _ ↦ hm Z).trans ?_)
+  rw [nsmul_eq_mul, mul_comm]
+  gcongr
+  calc ((s.filter fun Z ↦ q Z ≠ 0).card : ℝ)
+      ≤ (Finset.univ.powerset.filter fun Z ↦ q Z ≠ 0).card := by
+        exact_mod_cast Finset.card_le_card (Finset.filter_subset_filter _
+          fun Z _ ↦ Finset.mem_powerset.mpr (Finset.subset_univ Z))
+    _ ≤ 1 + Fintype.card V * 2 ^ K := by exact_mod_cast h.card_filter_ne_zero_le hK Finset.univ
+
+omit [DecidableEq V] in
 /-- If the balls of radius `R` have at most `K` sites, the charge of a region is at most
 `m (1 + |V| 2^K)` for a charge of range `R` with `‖q_Z‖ ≤ m`. -/
 theorem HasChargeRange.norm_totalCharge_le [Fintype V] {G : SimpleGraph V}
     {q : Finset V → Matrix n n ℂ} {R K : ℕ} (h : HasChargeRange G q R)
     (hK : ∀ x, (graphBall G x R).card ≤ K) {m : ℝ} (hm : ∀ Z, ‖q Z‖ ≤ m) (Γ : Finset V) :
-    ‖totalCharge q Γ‖ ≤ m * (1 + Fintype.card V * 2 ^ K) := by
-  have hm0 : 0 ≤ m := (norm_nonneg _).trans (hm ∅)
-  rw [totalCharge, ← Finset.sum_filter_of_ne (p := fun Z ↦ q Z ≠ 0) fun _ _ h ↦ h]
-  refine (norm_sum_le _ _).trans ((Finset.sum_le_card_nsmul _ _ m fun Z _ ↦ hm Z).trans ?_)
-  rw [nsmul_eq_mul, mul_comm]
-  gcongr
-  exact_mod_cast h.card_filter_ne_zero_le hK Γ
+    ‖totalCharge q Γ‖ ≤ m * (1 + Fintype.card V * 2 ^ K) :=
+  h.norm_sum_le hK hm _
 
 omit [Fintype n] [DecidableEq n] in
 /-- On-site charges have range `0`. -/
