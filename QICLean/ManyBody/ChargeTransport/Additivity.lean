@@ -40,12 +40,13 @@ open scoped Matrix.Norms.L2Operator
 namespace ManyBody
 
 variable {d L : ℕ} [NeZero L] {X : (Fin d → ZMod L) → Type*} [∀ v, Fintype (X v)]
-  [∀ v, DecidableEq (X v)] {q : (Fin d → ZMod L) → Matrix (Config X) (Config X) ℂ} {j : Fin d}
+  [∀ v, DecidableEq (X v)] {Q : Finset (Fin d → ZMod L) → Matrix (Config X) (Config X) ℂ}
+  {j : Fin d}
   {r : ℕ} {f : ℕ → ℝ} {C : ℝ} {P U Tm Tp : Matrix (Config X) (Config X) ℂ}
 
 /-- The region expectation of an evolved observable onto a neighbourhood of its support. -/
 private theorem IsTorusTransport.norm_conj_sub_regionExpectation_le
-    (h : IsTorusTransport q j r f C P U Tm Tp) {S S' : Finset (Fin d → ZMod L)} {n : ℕ}
+    (h : IsTorusTransport Q j r f C P U Tm Tp) {S S' : Finset (Fin d → ZMod L)} {n : ℕ}
     (hS : graphNeighborhood (torusGraph d L) S n ⊆ S') {A : Matrix (Config X) (Config X) ℂ}
     (hA : A ∈ supportedOperators X S) :
     ‖Uᴴ * A * U - regionExpectation S' (Uᴴ * A * U)‖ ≤ 2 * |f n| * ‖A‖ * S.card := by
@@ -71,8 +72,8 @@ private theorem card_graphNeighborhood_torusGraph_le (S : Finset (Fin d → ZMod
 
 /-- The composition of two almost local unitary operators is almost local. -/
 private theorem IsTorusTransport.exists_norm_mul_conj_sub_le {U₁ U₂ T₁ T₁' T₂ T₂' :
-    Matrix (Config X) (Config X) ℂ} (h₁ : IsTorusTransport q j r f C P U₁ T₁ T₁')
-    (h₂ : IsTorusTransport q j r f C P U₂ T₂ T₂') (S : Finset (Fin d → ZMod L))
+    Matrix (Config X) (Config X) ℂ} (h₁ : IsTorusTransport Q j r f C P U₁ T₁ T₁')
+    (h₂ : IsTorusTransport Q j r f C P U₂ T₂ T₂') (S : Finset (Fin d → ZMod L))
     {A : Matrix (Config X) (Config X) ℂ} (hA : A ∈ supportedOperators X S) (n : ℕ) :
     ∃ A' ∈ supportedOperators X (graphNeighborhood (torusGraph d L) S n),
       ‖(U₁ * U₂)ᴴ * A * (U₁ * U₂) - A'‖ ≤
@@ -113,28 +114,23 @@ private theorem IsTorusTransport.exists_norm_mul_conj_sub_le {U₁ U₂ T₁ T�
         gcongr
     _ = _ := by ring
 
-private theorem IsTorusTransport.norm_minus_le_abs (h : IsTorusTransport q j r f C P U Tm Tp) :
+private theorem IsTorusTransport.norm_minus_le_abs (h : IsTorusTransport Q j r f C P U Tm Tp) :
     ‖Tm‖ ≤ |C| * ((L : ℝ) + 1) ^ d :=
   h.norm_minus_le.trans ((mul_le_mul_of_nonneg_right (le_abs_self C) (by positivity)).trans
     (mul_le_mul_of_nonneg_left (card_finset_torus_le Finset.univ) (abs_nonneg C)))
 
 /-- The charge transported through the second boundary is bounded like the first one. -/
-private theorem IsTorusTransport.norm_plus_le (h : IsTorusTransport q j r f C P U Tm Tp) {m : ℝ}
-    (hm : ∀ v, ‖q v‖ ≤ m) :
-    ‖Tp‖ ≤ (2 * |m| + |C| + 1 + |f L|) * ((L : ℝ) + 1) ^ d := by
+private theorem IsTorusTransport.norm_plus_le (h : IsTorusTransport Q j r f C P U Tm Tp) {μ : ℝ}
+    (hQn : ‖Q (halfTorus j)‖ ≤ μ * ((L : ℝ) + 1) ^ d) :
+    ‖Tp‖ ≤ (2 * μ + |C| + 1 + |f L|) * ((L : ℝ) + 1) ^ d := by
   have hN1 : 1 ≤ ((L : ℝ) + 1) ^ d := one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) L])
-  set Q := regionCharge q (halfTorus j) with hQ
-  have hQn : ‖Q‖ ≤ |m| * ((L : ℝ) + 1) ^ d := by
-    refine (norm_regionCharge_le (fun v ↦ (hm v).trans (le_abs_self m)) _).trans ?_
-    rw [mul_comm]
-    gcongr
-    exact card_finset_torus_le _
-  have h3 : Tp = Uᴴ * Q * U - Q - Tm - (Uᴴ * Q * U - Q - Tm - Tp) := by abel
+  have h3 : Tp = Uᴴ * Q (halfTorus j) * U - Q (halfTorus j) - Tm -
+      (Uᴴ * Q (halfTorus j) * U - Q (halfTorus j) - Tm - Tp) := by abel
   rw [h3]
-  calc _ ≤ ‖Uᴴ * Q * U‖ + ‖Q‖ + ‖Tm‖ + f L :=
+  calc _ ≤ ‖Uᴴ * Q (halfTorus j) * U‖ + ‖Q (halfTorus j)‖ + ‖Tm‖ + f L :=
         (norm_sub_le _ _).trans (add_le_add ((norm_sub_le _ _).trans
           (add_le_add_left (norm_sub_le _ _) _)) h.norm_conj_sub_le)
-    _ ≤ |m| * ((L : ℝ) + 1) ^ d + |m| * ((L : ℝ) + 1) ^ d + |C| * ((L : ℝ) + 1) ^ d +
+    _ ≤ μ * ((L : ℝ) + 1) ^ d + μ * ((L : ℝ) + 1) ^ d + |C| * ((L : ℝ) + 1) ^ d +
         |f L| * ((L : ℝ) + 1) ^ d := by
         rw [MatrixEvolution.norm_conjTranspose_mul_mul_eq h.mem_unitaryGroup h.mem_unitaryGroup]
         gcongr
@@ -143,17 +139,67 @@ private theorem IsTorusTransport.norm_plus_le (h : IsTorusTransport q j r f C P 
     _ ≤ _ := by nlinarith
 
 /-- The strips around the two boundaries are disjoint. -/
-private theorem disjoint_torusStrip (j : Fin d) (hL : 2 ≤ L) :
-    Disjoint (torusStrip j (0 : ZMod L) (L / 8)) (torusStrip j ((L / 2 : ℕ) : ZMod L) (L / 8)) :=
+private theorem disjoint_torusStrip (j : Fin d) {w w' : ℕ} (hL : w + w' < L / 2) :
+    Disjoint (torusStrip j (0 : ZMod L) w) (torusStrip j ((L / 2 : ℕ) : ZMod L) w') :=
   Finset.disjoint_left.mpr fun x hx hx' ↦ by
     have h := le_natAbs_valMinAbs_sub_of_mem_torusStrip hx hx'
     rw [sub_self, ZMod.valMinAbs_zero, Int.natAbs_zero] at h
     omega
 
-/-- **Additivity of the index.** Fix the dimension of the torus, a function `f` of rapid decay, a
-constant `C` and a bound `m` on the on-site charges. There is a function `g` of rapid decay such
-that the following holds for every side length `L`, every direction `j`, every spin system on the
-torus `ℤ_L^d` with an on-site charge and every projection `P` of trace `p`. Let `U₁` and `U₂` be
+/-- The normalization `e^{2πi(Q + T₋)} ≈ 1` of the transported charge of a product, where `T₋` is
+the localization `E` of `U₂ᴴ T₁,₋ U₂` plus `T₂,₋`. The charge of the half torus splits into the
+`q_Z` meeting the first strip `D` and the rest: the first part commutes with `T₂,₊` and the second
+with the operators on `D`. -/
+private theorem norm_hermitianUnitaryPath_mul_sub_one_le {q : Finset (Fin d → ZMod L) →
+    Matrix (Config X) (Config X) ℂ} (hq : IsLocalCharge (supportedOperators X) q) {Rq : ℕ}
+    (hqR : HasChargeRange (torusGraph d L) q Rq) (hL : 8 * (Rq + 1) ≤ L) {r : ℕ}
+    {U₁ U₂ T₁ T₁' T₂ T₂' E : Matrix (Config X) (Config X) ℂ}
+    (h₁ : IsTorusTransport (totalCharge q) j r f C P U₁ T₁ T₁')
+    (h₂ : IsTorusTransport (totalCharge q) j r f C P U₂ T₂ T₂') (hEh : E.IsHermitian)
+    (hEm : E ∈ supportedOperators X (torusStrip j 0 (L / 8)))
+    (hT₂m : T₂ ∈ supportedOperators X (torusStrip j 0 (L / 8)))
+    (hT₂m' : T₂' ∈ supportedOperators X (torusStrip j ((L / 2 : ℕ) : ZMod L) (L / 8))) {θ : ℝ}
+    (hEl : ‖U₂ᴴ * T₁ * U₂ - E‖ ≤ θ) :
+    ‖hermitianUnitaryPath (totalCharge q (halfTorus j) + (E + T₂)) (2 * Real.pi) - 1‖ ≤
+      |f L| + |f L| + 2 * Real.pi * (2 * |f L| + θ) := by
+  classical
+  set D := torusStrip j (0 : ZMod L) (L / 8) with hD
+  set D' := torusStrip j ((L / 2 : ℕ) : ZMod L) (L / 8) with hD'
+  have hDD : Disjoint D D' := disjoint_torusStrip j (by omega)
+  have hND : Disjoint (graphNeighborhood (torusGraph d L) D Rq) D' :=
+    (disjoint_torusStrip j (by omega)).mono_left (graphNeighborhood_torusStrip_subset j 0 _ _)
+  set Qm := ∑ Z ∈ (halfTorus j).powerset with ¬Disjoint Z D, q Z with hQm
+  set Qp := ∑ Z ∈ (halfTorus j).powerset with Disjoint Z D, q Z with hQp
+  have hQs : totalCharge q (halfTorus j) = Qm + Qp := by
+    rw [add_comm]
+    exact (Finset.sum_filter_add_sum_filter_not _ _ _).symm
+  have hcomm {B : Matrix (Config X) (Config X) ℂ} (hB : B ∈ supportedOperators X D) :
+      Commute B Qp ∧ Commute B T₂' :=
+    ⟨Commute.sum_right _ _ _ fun Z hZ ↦ commute_of_mem_supportedOperators_of_disjoint hB
+      (hq.mem Z) (Finset.mem_filter.mp hZ).2.symm,
+      commute_of_mem_supportedOperators_of_disjoint hB hT₂m' hDD⟩
+  have hQmT : Commute Qm T₂' := Commute.sum_left _ _ _ fun Z hZ ↦ by
+    by_cases h0 : q Z = 0
+    · rw [h0]
+      exact Commute.zero_left _
+    · exact commute_of_mem_supportedOperators_of_disjoint (supportedOperators_mono
+        (hqR.subset_graphNeighborhood h0 (Finset.mem_filter.mp hZ).2) (hq.mem Z)) hT₂m' hND
+  have hone := hq.hermitianUnitaryPath_two_pi (halfTorus j)
+  have hs := h₂.norm_conj_sub_le
+  have hx := h₂.norm_exp_sub_one_le
+  have hx₁ := h₁.norm_exp_sub_one_le
+  rw [hQs] at hone hs hx hx₁ ⊢
+  exact norm_hermitianUnitaryPath_transport_add_sub_one_le h₂.mem_unitaryGroup
+    (hq.isHermitian_sum _) (hq.isHermitian_sum _) h₁.isHermitian_minus hEh h₂.isHermitian_minus
+    h₂.isHermitian_plus (hq.commute_sum _ _) hQmT (hcomm hT₂m).1 (hcomm hT₂m).2 (hcomm hEm).1
+    (hcomm hEm).2 hone (hq.hermitianUnitaryPath_sum_two_pi _) (hs.trans (le_abs_self _)) hEl
+    (hx.trans (le_abs_self _)) (hx₁.trans (le_abs_self _))
+
+/-- **Additivity of the index, for charges of finite range.** Fix the dimension of the torus, a
+function `f` of rapid decay, a constant `C`, a range `R_q` and a bound `m` on the norms of the
+charges `q_Z`. There is a function `g` of rapid decay such that the following holds for every side
+length `L`, every direction `j`, every spin system on the torus `ℤ_L^d` with local charges of range
+`R_q` and every projection `P` of trace `p`. Let `U₁` and `U₂` be
 unitary operators that almost commute with `P`, are almost local and transport charge through the
 two boundaries of the half torus by `T₁`, `T₁'` and `T₂`, `T₂'`, supported in the strips of half
 width `L / 16`. Then `U₁ U₂` has the same properties for operators `T` and `T'` supported in the
@@ -166,22 +212,26 @@ rapidly decaying tails. No Hamiltonian enters: for a low-energy patch `P` the th
 to integers by `exists_hasRapidDecay_trace_transportedCharge_torus`.
 
 **Scope restriction (spin systems):** the source treats spin systems and lattice fermions on the
-same footing; this is the statement for spin systems. See
+same footing; this is the statement for spin systems, with the charges of Section `sec:charge`. See
 `docs/paper-gaps/bbdf_charge_transport_spin_systems.tex`. -/
-theorem exists_hasRapidDecay_isTorusTransport_mul (d : ℕ) {f : ℕ → ℝ} (hf : HasRapidDecay f)
-    (C m : ℝ) :
+theorem exists_hasRapidDecay_isTorusTransport_mul_of_hasChargeRange (d : ℕ) {f : ℕ → ℝ}
+    (hf : HasRapidDecay f) (C m : ℝ) (Rq : ℕ) :
     ∃ g : ℕ → ℝ, HasRapidDecay g ∧ ∀ (L : ℕ) [NeZero L] (j : Fin d)
       {X : (Fin d → ZMod L) → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
-      {q : (Fin d → ZMod L) → Matrix (Config X) (Config X) ℂ} {p : ℕ}
+      {q : Finset (Fin d → ZMod L) → Matrix (Config X) (Config X) ℂ} {p : ℕ}
       {P U₁ U₂ T₁ T₁' T₂ T₂' : Matrix (Config X) (Config X) ℂ},
-      IsOnSiteCharge q → (∀ v, ‖q v‖ ≤ m) → IsStarProjection P → P.trace = p →
-      IsTorusTransport q j (L / 16) f C P U₁ T₁ T₁' →
-      IsTorusTransport q j (L / 16) f C P U₂ T₂ T₂' →
+      IsLocalCharge (supportedOperators X) q → HasChargeRange (torusGraph d L) q Rq →
+      (∀ Z, ‖q Z‖ ≤ m) → IsStarProjection P → P.trace = p →
+      IsTorusTransport (totalCharge q) j (L / 16) f C P U₁ T₁ T₁' →
+      IsTorusTransport (totalCharge q) j (L / 16) f C P U₂ T₂ T₂' →
       ∃ T T' : Matrix (Config X) (Config X) ℂ,
-        IsTorusTransport q j (L / 8) g (2 * C) P (U₁ * U₂) T T' ∧
+        IsTorusTransport (totalCharge q) j (L / 8) g (2 * C) P (U₁ * U₂) T T' ∧
         ‖T - (U₂ᴴ * T₁ * U₂ + T₂)‖ ≤ g L ∧
         ‖(P * T).trace - ((P * T₁).trace + (P * T₂).trace)‖ ≤ p * g L := by
-  set M : ℝ := 2 * |m| + |C| + 1 with hM
+  set K : ℕ := (2 * Rq + 1) ^ d with hK
+  set μ : ℝ := |m| * (1 + 2 ^ K) with hμ
+  have hμ0 : 0 ≤ μ := by positivity
+  set M : ℝ := 2 * μ + |C| + 1 with hM
   have hM0 : 0 ≤ M := by positivity
   -- the error of the localization of the transported charges
   set θ : ℕ → ℝ := fun L ↦ 2 * |f (L / 2 ^ 4)| * ((M + |f L|) * ((L : ℝ) + 1) ^ d) *
@@ -203,28 +253,37 @@ theorem exists_hasRapidDecay_isTorusTransport_mul (d : ℕ) {f : ℕ → ℝ} (h
   have har : HasRapidDecay a :=
     (hf.half.abs.const_mul 2).add ((hf.half.abs.pow_mul d).const_mul _)
   set e : ℕ → ℝ := fun L ↦ 16 * |f L| + 16 * θ L +
-    (2 * (if L < 2 then 1 else 0) + 2 * |C| * (((L : ℝ) + 1) ^ d * |f L|)) with he
-  have he0 (L : ℕ) : 0 ≤ 2 * (if L < 2 then (1 : ℝ) else 0) +
+    (2 * (if L < 8 * (Rq + 1) then 1 else 0) + 2 * |C| * (((L : ℝ) + 1) ^ d * |f L|)) with he
+  have he0 (L : ℕ) : 0 ≤ 2 * (if L < 8 * (Rq + 1) then (1 : ℝ) else 0) +
       2 * |C| * (((L : ℝ) + 1) ^ d * |f L|) := by
-    have : (0 : ℝ) ≤ if L < 2 then 1 else 0 := by split_ifs <;> norm_num
+    have : (0 : ℝ) ≤ if L < 8 * (Rq + 1) then 1 else 0 := by split_ifs <;> norm_num
     positivity
   have her : HasRapidDecay e := ((hf.abs.const_mul 16).add (hθr.const_mul 16)).add
-    (((hasRapidDecay_ite 2).const_mul 2).add ((hf.abs.pow_mul d).const_mul _))
+    (((hasRapidDecay_ite _).const_mul 2).add ((hf.abs.pow_mul d).const_mul _))
   refine ⟨fun L ↦ a L + e L, har.add her, ?_⟩
-  intro L _ j X _ _ q p P U₁ U₂ T₁ T₁' T₂ T₂' hq hm hP hp h₁ h₂
+  intro L _ j X _ _ q p P U₁ U₂ T₁ T₁' T₂ T₂' hq hqR hm hP hp h₁ h₂
   have hθL := hθ0 L
   have hfL := abs_nonneg (f L)
   have heL := he0 L
   have hle (x : ℝ) (hx : x ≤ e L) : x ≤ a L + e L := hx.trans (le_add_of_nonneg_left (ha0 L))
   have hsmall (x : ℝ) (hx : x ≤ 16 * |f L| + 16 * θ L) : x ≤ a L + e L :=
     hle x (hx.trans (le_add_of_nonneg_right heL))
-  set Q := regionCharge q (halfTorus j) with hQ
+  set Q := totalCharge q (halfTorus j) with hQ
+  have hN1 : 1 ≤ ((L : ℝ) + 1) ^ d := one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) L])
+  have hQn : ‖Q‖ ≤ μ * ((L : ℝ) + 1) ^ d := by
+    refine (hqR.norm_totalCharge_le (fun x ↦ card_graphBall_torusGraph_le x Rq)
+      (fun Z ↦ (hm Z).trans (le_abs_self m)) _).trans ?_
+    have hV : (Fintype.card (Fin d → ZMod L) : ℝ) ≤ ((L : ℝ) + 1) ^ d := by
+      simpa using card_finset_torus_le (Finset.univ : Finset (Fin d → ZMod L))
+    rw [hμ, mul_assoc]
+    gcongr
+    nlinarith [pow_pos (two_pos (α := ℝ)) K]
   have hT₁n := h₁.norm_minus_le_abs
-  have hT₁n' : ‖T₁'‖ ≤ (M + |f L|) * ((L : ℝ) + 1) ^ d := h₁.norm_plus_le hm
+  have hT₁n' : ‖T₁'‖ ≤ (M + |f L|) * ((L : ℝ) + 1) ^ d := h₁.norm_plus_le hQn
   have hT₁nM : ‖T₁‖ ≤ (M + |f L|) * ((L : ℝ) + 1) ^ d := hT₁n.trans (by
     gcongr
     rw [hM]
-    linarith [abs_nonneg m])
+    linarith)
   -- the localized charges
   have hloc (b : ZMod L) {B : Matrix (Config X) (Config X) ℂ}
       (hB : B ∈ supportedOperators X (torusStrip j b (L / 16)))
@@ -286,43 +345,19 @@ theorem exists_hasRapidDecay_isTorusTransport_mul (d : ℕ) {f : ℕ → ℝ} (h
       linarith [h₁.norm_conj_sub_le.trans (le_abs_self _),
         h₂.norm_conj_sub_le.trans (le_abs_self _)]
     · rw [← hQ]
-      rcases Nat.lt_or_ge L 2 with hL | hL
+      rcases Nat.lt_or_ge L (8 * (Rq + 1)) with hL | hL
       · refine hle _ ?_
         have h3 := (norm_sub_le (hermitianUnitaryPath (Q + (E + T₂)) (2 * Real.pi)) 1).trans
           (add_le_add (CStarRing.norm_le_one_of_mem_unitary
             (SpectralFilter.hermitianUnitaryPath_mem_unitary
-              ((hq.isHermitian_regionCharge _).add (hEh.add h₂.isHermitian_minus)) _))
+              ((hq.isHermitian_totalCharge _).add (hEh.add h₂.isHermitian_minus)) _))
             (CStarRing.norm_le_one_of_mem_unitary (one_mem (unitaryGroup (Config X) ℂ))))
         refine h3.trans ?_
         simp only [he, ite_eq_left hL]
         have : 0 ≤ 2 * |C| * (((L : ℝ) + 1) ^ d * |f L|) := by positivity
         linarith
-      -- the charge inside and outside the first strip
-      set D := torusStrip j (0 : ZMod L) (L / 8) with hD
-      set D' := torusStrip j ((L / 2 : ℕ) : ZMod L) (L / 8) with hD'
-      have hDD : Disjoint D D' := disjoint_torusStrip j hL
-      have hQs : Q = regionCharge q (halfTorus j ∩ D) + regionCharge q (halfTorus j \ D) := by
-        rw [hQ, ← regionCharge_union q (Finset.disjoint_left.mpr fun v hv hv' ↦
-          (Finset.mem_sdiff.mp hv').2 (Finset.mem_inter.mp hv).2),
-          Finset.union_comm, Finset.sdiff_union_inter]
-      have hcomm {B : Matrix (Config X) (Config X) ℂ} (hB : B ∈ supportedOperators X D) :
-          Commute B (regionCharge q (halfTorus j \ D)) ∧ Commute B T₂' :=
-        ⟨commute_of_mem_supportedOperators_of_disjoint hB (hq.regionCharge_mem _)
-          Finset.disjoint_sdiff, commute_of_mem_supportedOperators_of_disjoint hB hT₂m' hDD⟩
-      have hQmem : regionCharge q (halfTorus j ∩ D) ∈ supportedOperators X D :=
-        supportedOperators_mono Finset.inter_subset_right (hq.regionCharge_mem _)
-      have hone := hq.hermitianUnitaryPath_two_pi (halfTorus j)
-      have hs := h₂.norm_conj_sub_le
-      have hx := h₂.norm_exp_sub_one_le
-      have hx₁ := h₁.norm_exp_sub_one_le
-      rw [← hQ] at hone hs hx hx₁
-      rw [hQs] at hone hs hx hx₁ ⊢
-      refine (norm_hermitianUnitaryPath_transport_add_sub_one_le h₂.mem_unitaryGroup
-        (hq.isHermitian_regionCharge _) (hq.isHermitian_regionCharge _) h₁.isHermitian_minus hEh
-        h₂.isHermitian_minus h₂.isHermitian_plus (hcomm hQmem).1 (hcomm hQmem).2 (hcomm hT₂m).1
-        (hcomm hT₂m).2 (hcomm hEm).1 (hcomm hEm).2 hone (hq.hermitianUnitaryPath_two_pi _)
-        (hs.trans (le_abs_self _)) hEl (hx.trans (le_abs_self _))
-        (hx₁.trans (le_abs_self _))).trans (hsmall _ ?_)
+      refine (norm_hermitianUnitaryPath_mul_sub_one_le hq hqR hL h₁ h₂ hEh hEm hT₂m hT₂m'
+        hEl).trans (hsmall _ ?_)
       nlinarith [Real.pi_lt_d2, Real.pi_pos]
     · refine (norm_add_le _ _).trans ?_
       have h3 : ‖E‖ ≤ ‖T₁‖ :=
@@ -360,8 +395,43 @@ theorem exists_hasRapidDecay_isTorusTransport_mul (d : ℕ) {f : ℕ → ℝ} (h
       _ = p * (θ L + 2 * |C| * (((L : ℝ) + 1) ^ d * |f L|)) := by ring
       _ ≤ _ := by
           refine mul_le_mul_of_nonneg_left (hle _ ?_) (Nat.cast_nonneg p)
-          have : (0 : ℝ) ≤ if L < 2 then 1 else 0 := by split_ifs <;> norm_num
+          have : (0 : ℝ) ≤ if L < 8 * (Rq + 1) then 1 else 0 := by split_ifs <;> norm_num
           simp only [he]
           linarith
+
+/-- **Additivity of the index.** Fix the dimension of the torus, a function `f` of rapid decay, a
+constant `C` and a bound `m` on the on-site charges. There is a function `g` of rapid decay such
+that the following holds for every side length `L`, every direction `j`, every spin system on the
+torus `ℤ_L^d` with an on-site charge and every projection `P` of trace `p`. Let `U₁` and `U₂` be
+unitary operators that almost commute with `P`, are almost local and transport charge through the
+two boundaries of the half torus by `T₁`, `T₁'` and `T₂`, `T₂'`, supported in the strips of half
+width `L / 16`. Then `U₁ U₂` has the same properties for operators `T` and `T'` supported in the
+strips of half width `L / 8`, where `T` is within `g(L)` of `U₂ᴴ T₁ U₂ + T₂`; and `tr(P T)` is
+within `p g(L)` of `tr(P T₁) + tr(P T₂)`. The case `R_q = 0` of
+`exists_hasRapidDecay_isTorusTransport_mul_of_hasChargeRange`. Bachmann, Bols, De Roeck and Fraas,
+arXiv:2001.06458, Proposition `Prop:Additivity`.
+
+**Scope restriction (spin systems):** the source treats spin systems and lattice fermions on the
+same footing; this is the statement for spin systems. See
+`docs/paper-gaps/bbdf_charge_transport_spin_systems.tex`. -/
+theorem exists_hasRapidDecay_isTorusTransport_mul (d : ℕ) {f : ℕ → ℝ} (hf : HasRapidDecay f)
+    (C m : ℝ) :
+    ∃ g : ℕ → ℝ, HasRapidDecay g ∧ ∀ (L : ℕ) [NeZero L] (j : Fin d)
+      {X : (Fin d → ZMod L) → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
+      {q : (Fin d → ZMod L) → Matrix (Config X) (Config X) ℂ} {p : ℕ}
+      {P U₁ U₂ T₁ T₁' T₂ T₂' : Matrix (Config X) (Config X) ℂ},
+      IsOnSiteCharge q → (∀ v, ‖q v‖ ≤ m) → IsStarProjection P → P.trace = p →
+      IsTorusTransport (regionCharge q) j (L / 16) f C P U₁ T₁ T₁' →
+      IsTorusTransport (regionCharge q) j (L / 16) f C P U₂ T₂ T₂' →
+      ∃ T T' : Matrix (Config X) (Config X) ℂ,
+        IsTorusTransport (regionCharge q) j (L / 8) g (2 * C) P (U₁ * U₂) T T' ∧
+        ‖T - (U₂ᴴ * T₁ * U₂ + T₂)‖ ≤ g L ∧
+        ‖(P * T).trace - ((P * T₁).trace + (P * T₂).trace)‖ ≤ p * g L := by
+  obtain ⟨g, hg, h⟩ := exists_hasRapidDecay_isTorusTransport_mul_of_hasChargeRange d hf C |m| 0
+  refine ⟨g, hg, fun L _ j X _ _ q p P U₁ U₂ T₁ T₁' T₂ T₂' hq hm hP hp h₁ h₂ ↦ ?_⟩
+  have hQ : totalCharge (onSiteCharge q) = regionCharge q := funext (totalCharge_onSiteCharge q)
+  rw [← hQ] at h₁ h₂ ⊢
+  exact h L j hq.isLocalCharge (hasChargeRange_onSiteCharge _ q) (norm_onSiteCharge_le hm) hP hp
+    h₁ h₂
 
 end ManyBody

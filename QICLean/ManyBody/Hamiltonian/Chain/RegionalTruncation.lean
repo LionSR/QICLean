@@ -455,18 +455,7 @@ theorem norm_twoBlockTruncatedHamiltonian_low_le {L q l r : ℕ}
   have hsum := Matrix.norm_centered_clipping_discrepancy_domRestrict_le_sum
     A (fun j ↦ cfc (fun x : ℝ ↦ min x (e j + t)) (A j))
     (fun j ↦ (e j : ℂ)) O G
-  have hfull : clip Finset.univ = O := by
-    change (Finset.univ : Finset (Fin 2)).image
-      (fun j ↦ (⟨2 * j.val, by omega⟩ : Fin 3)) = {0, 2}
-    ext j
-    simp only [Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_insert,
-      Finset.mem_singleton]
-    constructor
-    · rintro ⟨i, rfl⟩
-      fin_cases i <;> simp
-    · rintro (rfl | rfl)
-      · exact ⟨0, rfl⟩
-      · exact ⟨1, rfl⟩
+  have hfull : clip Finset.univ = O := rfl
   have hsumB : ‖((Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
       (B ∅ - B Finset.univ)).domRestrict G)‖ ≤
       ∑ j ∈ O, ‖((Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)

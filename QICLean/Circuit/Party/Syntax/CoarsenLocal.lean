@@ -41,7 +41,7 @@ along the identification of the two (`Word.op_coarsen_frame`).
 
 ## Main results
 
-* `QuantumCircuit.Party.PartyCircuit.partyOp_comp` and the other rules, `regionOp_localOps`.
+* `QuantumCircuit.Party.PartyCircuit.partyOp_comp` and the other rules.
 * `QuantumCircuit.Party.PartyCircuit.partyOp_frame`, `regionOp_frame`.
 * `QuantumCircuit.Party.PartyCircuit.partyOp_of_notMem_parties`.
 * `QuantumCircuit.Party.Word.partyOp_coarsen`, `partyOp_coarsen_of_fiber`,
@@ -101,13 +101,6 @@ omit [GateFamily G] in
 /-- The party operations of local operations at every party are those operations. -/
 @[simp] theorem partyOp_localOps (A : ∀ p, Matrix (Y p) (X p) ℂ) :
     (localOps (G := G) A).partyOp = A :=
-  rfl
-
-omit [GateFamily G] in
-/-- The region operation of local operations at every party is their Kronecker product over
-the region. -/
-@[simp] theorem regionOp_localOps (A : ∀ p, Matrix (Y p) (X p) ℂ) (R : Finset P) :
-    (localOps (G := G) A).regionOp R = piKronecker fun p : {p // p ∈ R} ↦ A p :=
   rfl
 
 omit [GateFamily G] in

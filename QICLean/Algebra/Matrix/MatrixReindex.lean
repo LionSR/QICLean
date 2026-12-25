@@ -99,13 +99,18 @@ the row and column index sets.
 
 namespace Matrix
 
-/-- Simultaneous reindexing of rows and columns is multiplicative. Unlike
+/-- Reindexed rectangular matrices multiply to the reindexed product. Unlike
 `Matrix.reindexLinearEquiv_mul`, it is stated in `reindex` form. -/
+theorem reindex_mul_reindex {R l m n l' m' n' : Type*} [AddCommMonoid R] [Mul R] [Fintype m]
+    [Fintype m'] (e₁ : l ≃ l') (e₂ : m ≃ m') (e₃ : n ≃ n') (X : Matrix l m R) (Y : Matrix m n R) :
+    reindex e₁ e₂ X * reindex e₂ e₃ Y = reindex e₁ e₃ (X * Y) :=
+  submatrix_mul_equiv X Y e₁.symm e₂.symm e₃.symm
+
+/-- Simultaneous reindexing of rows and columns is multiplicative. -/
 theorem reindex_mul {R α β : Type*} [AddCommMonoid R] [Mul R] [Fintype α] [Fintype β]
     (e : α ≃ β) (X Y : Matrix α α R) :
-    reindex e e (X * Y) = reindex e e X * reindex e e Y := by
-  simp only [reindex_apply]
-  exact (submatrix_mul_equiv X Y _ e.symm _).symm
+    reindex e e (X * Y) = reindex e e X * reindex e e Y :=
+  (reindex_mul_reindex e e e X Y).symm
 
 /-- Trace is invariant under simultaneous reindexing of the rows and columns. -/
 theorem trace_reindex {R m n : Type*} [AddCommMonoid R] [Fintype m] [Fintype n]
