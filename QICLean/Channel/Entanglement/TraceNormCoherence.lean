@@ -304,22 +304,37 @@ private theorem traceNorm_four_term_of_split
   exact traceNorm_four_branch_bound x00 x11 R_N R_vv R_ww R_wv R_vw
     hsplit hRvv_psd hRww_psd hBlockWV hBlockVW ha00_le ha11_le hb00_le hb11_le
 
+open scoped Classical in
+private theorem trace_sqrt_sandwich {β : Type*} [Fintype β]
+    {D : Matrix β β ℂ} (hD : D.PosSemidef) (R : Matrix β β ℂ) :
+    (CFC.sqrt D * R * (CFC.sqrt D)ᴴ).trace = (D * R).trace := by
+  classical
+  rw [(Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg D)).isHermitian.eq,
+    Matrix.trace_mul_cycle, CFC.sqrt_mul_sqrt_self D hD.nonneg]
+
+section ReverseBlockCertificate
+
+/-! The hypotheses shared by the bounds below: a locally factorized completely positive map
+`C = L ⊗ M` with a single-copy reverse-block certificate `S` at `u`. -/
+
+variable {A_in B_in A_out B_out : Type}
+  [Fintype A_in] [Fintype B_in]
+  [Fintype A_out] [DecidableEq A_out] [Fintype B_out] [DecidableEq B_out]
+  {L : Matrix A_in A_in ℂ →ₗ[ℂ] Matrix A_out A_out ℂ}
+  {M : Matrix B_in B_in ℂ →ₗ[ℂ] Matrix B_out B_out ℂ}
+  {C S : Matrix (A_in × B_in) (A_in × B_in) ℂ →ₗ[ℂ] Matrix (A_out × B_out) (A_out × B_out) ℂ}
+  (hL : IsCPMap L) (hM : IsCPMap M)
+  (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
+  (hadd : IsCPMap (C + S)) (hsub : IsCPMap (C - S))
+  (hcop : IsCompletelyCopositiveMap S)
+  {u : A_in × B_in → ℂ}
+  (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))
+
+include hL hM hC hadd hsub hcop hu
+
 /-- Four-term coherence bound on every tensor power, for arbitrary local factors.
 No nonsingularity or nonzero-population assumption is required. -/
 theorem QuantumInfo.traceNorm_coherence_four_term_le
-    {A_in B_in A_out B_out : Type}
-    [Fintype A_in] [Fintype B_in]
-    [Fintype A_out] [DecidableEq A_out] [Fintype B_out] [DecidableEq B_out]
-    {L : Matrix A_in A_in ℂ →ₗ[ℂ] Matrix A_out A_out ℂ}
-    {M : Matrix B_in B_in ℂ →ₗ[ℂ] Matrix B_out B_out ℂ}
-    {C S : Matrix (A_in × B_in) (A_in × B_in) ℂ →ₗ[ℂ]
-      Matrix (A_out × B_out) (A_out × B_out) ℂ}
-    (hL : IsCPMap L) (hM : IsCPMap M)
-    (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
-    (hadd : IsCPMap (C + S)) (hsub : IsCPMap (C - S))
-    (hcop : IsCompletelyCopositiveMap S)
-    {u : A_in × B_in → ℂ}
-    (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))
     (N : ℕ)
     (a₀ a₁ : Matrix (Fin N → A_out) (Fin N → A_out) ℂ)
     (b₀ b₁ : Matrix (Fin N → B_out) (Fin N → B_out) ℂ) :
@@ -357,18 +372,6 @@ theorem QuantumInfo.traceNorm_coherence_four_term_le
 /-- Sharp arbitrary-filter coherence inequality on every tensor power.
 The proof amplifies the four-term estimate, without excluding zero populations. -/
 theorem QuantumInfo.traceNorm_coherence_pow_four_le
-    {A_in B_in A_out B_out : Type}
-    [Fintype A_in] [Fintype B_in]
-    [Fintype A_out] [DecidableEq A_out] [Fintype B_out] [DecidableEq B_out]
-    {L : Matrix A_in A_in ℂ →ₗ[ℂ] Matrix A_out A_out ℂ}
-    {M : Matrix B_in B_in ℂ →ₗ[ℂ] Matrix B_out B_out ℂ}
-    {C S : Matrix (A_in × B_in) (A_in × B_in) ℂ →ₗ[ℂ] Matrix (A_out × B_out) (A_out × B_out) ℂ}
-    (hL : IsCPMap L) (hM : IsCPMap M)
-    (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
-    (hadd : IsCPMap (C + S)) (hsub : IsCPMap (C - S))
-    (hcop : IsCompletelyCopositiveMap S)
-    {u : A_in × B_in → ℂ}
-    (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))
     (N : ℕ)
     (a₀ a₁ : Matrix (Fin N → A_out) (Fin N → A_out) ℂ)
     (b₀ b₁ : Matrix (Fin N → B_out) (Fin N → B_out) ℂ) :
@@ -401,18 +404,6 @@ theorem QuantumInfo.traceNorm_coherence_pow_four_le
 
 /-- The sharp bound is homogeneous in the input state, including the zero multiple. -/
 theorem QuantumInfo.traceNorm_coherence_pow_four_le_of_smul
-    {A_in B_in A_out B_out : Type}
-    [Fintype A_in] [Fintype B_in]
-    [Fintype A_out] [DecidableEq A_out] [Fintype B_out] [DecidableEq B_out]
-    {L : Matrix A_in A_in ℂ →ₗ[ℂ] Matrix A_out A_out ℂ}
-    {M : Matrix B_in B_in ℂ →ₗ[ℂ] Matrix B_out B_out ℂ}
-    {C S : Matrix (A_in × B_in) (A_in × B_in) ℂ →ₗ[ℂ] Matrix (A_out × B_out) (A_out × B_out) ℂ}
-    (hL : IsCPMap L) (hM : IsCPMap M)
-    (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
-    (hadd : IsCPMap (C + S)) (hsub : IsCPMap (C - S))
-    (hcop : IsCompletelyCopositiveMap S)
-    {u : A_in × B_in → ℂ}
-    (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))
     {c : ℝ} (hc : 0 ≤ c)
     {ρ : Matrix (A_out × B_out) (A_out × B_out) ℂ}
     (hρ : ρ = (c : ℂ) • C (Matrix.vecMulVec u (star u)))
@@ -450,28 +441,9 @@ theorem QuantumInfo.traceNorm_coherence_pow_four_le_of_smul
   convert mul_le_mul_of_nonneg_left hbase (pow_nonneg (pow_nonneg hc N) 4) using 1
   ring
 
-open scoped Classical in
-private theorem trace_sqrt_sandwich {β : Type*} [Fintype β]
-    {D : Matrix β β ℂ} (hD : D.PosSemidef) (R : Matrix β β ℂ) :
-    (CFC.sqrt D * R * (CFC.sqrt D)ᴴ).trace = (D * R).trace := by
-  classical
-  rw [(Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg D)).isHermitian.eq,
-    Matrix.trace_mul_cycle, CFC.sqrt_mul_sqrt_self D hD.nonneg]
 /-- Arbitrary PSD-filter version of the sharp coherence bound, for any nonnegative
 multiple of the locally generated state. This includes normalized states and zero filters. -/
 theorem QuantumInfo.psdFilter_traceNorm_coherence_pow_four_le
-    {A_in B_in A_out B_out : Type}
-    [Fintype A_in] [Fintype B_in]
-    [Fintype A_out] [DecidableEq A_out] [Fintype B_out] [DecidableEq B_out]
-    {L : Matrix A_in A_in ℂ →ₗ[ℂ] Matrix A_out A_out ℂ}
-    {M : Matrix B_in B_in ℂ →ₗ[ℂ] Matrix B_out B_out ℂ}
-    {C S : Matrix (A_in × B_in) (A_in × B_in) ℂ →ₗ[ℂ] Matrix (A_out × B_out) (A_out × B_out) ℂ}
-    (hL : IsCPMap L) (hM : IsCPMap M)
-    (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
-    (hadd : IsCPMap (C + S)) (hsub : IsCPMap (C - S))
-    (hcop : IsCompletelyCopositiveMap S)
-    {u : A_in × B_in → ℂ}
-    (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))
     {c : ℝ} (hc : 0 ≤ c)
     {ρ : Matrix (A_out × B_out) (A_out × B_out) ℂ}
     (hρ : ρ = (c : ℂ) • C (Matrix.vecMulVec u (star u)))
@@ -506,18 +478,6 @@ theorem QuantumInfo.psdFilter_traceNorm_coherence_pow_four_le
 /-- The full PSD-filter trace-norm coherence inequality in fourth-root form.
 The nested real square roots are the nonnegative fourth root of the population product. -/
 theorem QuantumInfo.psdFilter_traceNorm_coherence_le
-    {A_in B_in A_out B_out : Type}
-    [Fintype A_in] [Fintype B_in]
-    [Fintype A_out] [DecidableEq A_out] [Fintype B_out] [DecidableEq B_out]
-    {L : Matrix A_in A_in ℂ →ₗ[ℂ] Matrix A_out A_out ℂ}
-    {M : Matrix B_in B_in ℂ →ₗ[ℂ] Matrix B_out B_out ℂ}
-    {C S : Matrix (A_in × B_in) (A_in × B_in) ℂ →ₗ[ℂ] Matrix (A_out × B_out) (A_out × B_out) ℂ}
-    (hL : IsCPMap L) (hM : IsCPMap M)
-    (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
-    (hadd : IsCPMap (C + S)) (hsub : IsCPMap (C - S))
-    (hcop : IsCompletelyCopositiveMap S)
-    {u : A_in × B_in → ℂ}
-    (hu : C (Matrix.vecMulVec u (star u)) = S (Matrix.vecMulVec u (star u)))
     {c : ℝ} (hc : 0 ≤ c)
     {ρ : Matrix (A_out × B_out) (A_out × B_out) ℂ}
     (hρ : ρ = (c : ℂ) • C (Matrix.vecMulVec u (star u)))
@@ -542,3 +502,5 @@ theorem QuantumInfo.psdFilter_traceNorm_coherence_le
   apply (Real.le_sqrt (Matrix.traceNorm_nonneg _) (Real.sqrt_nonneg _)).mpr
   apply (Real.le_sqrt (sq_nonneg _) hp).mpr
   simpa only [← pow_mul] using h
+
+end ReverseBlockCertificate
