@@ -60,7 +60,7 @@ theorem unit_cut_spectral_probability
     (∀ a, 0 ≤ p a) ∧ (∑ a, p a = 1) ∧
       vonNeumannEntropy (C * Cᴴ) hρ.isHermitian = Entropy.probabilityEntropy p ∧
       ∀ (δ : ℝ) (S : Submodule ℂ (EuclideanSpace ℂ σ)) (R : ℕ),
-        δ < 1 → Module.finrank ℂ S ≤ R →
+        Module.finrank ℂ S ≤ R →
         IsViable δ S (G.map (Tm.toLinearEquiv :
           E →ₗ[ℂ] EuclideanSpace ℂ σ ⊗[ℂ] EuclideanSpace ℂ β)) →
         (∑ a ∈ Finset.univ.filter
@@ -87,7 +87,10 @@ theorem unit_cut_spectral_probability
     rw [LinearIsometryEquiv.apply_symm_apply]
     exact ⟨ψ, hψG, rfl⟩
   refine ⟨hp, hsum, vonNeumannEntropy_eq_probabilityEntropy_eigenvalues₀ hρ.isHermitian, ?_⟩
-  intro δ S R hδ hSR hV
+  intro δ S R hSR hV
+  rcases le_or_gt 1 δ with hδ | hδ
+  · exact ((Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+      fun a _ _ ↦ hp a).trans_eq hsum).trans hδ
   have hmass0 := hV.one_sub_le_kyFanNorm hδ hmem hw
   have hmass : 1 - δ ≤ hρ.isHermitian.kyFanNorm R :=
     le_trans hmass0 (hρ.kyFanNorm_mono hSR)

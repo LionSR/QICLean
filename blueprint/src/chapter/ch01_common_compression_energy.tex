@@ -41,8 +41,9 @@
             +2\operatorname{Re}\langle p,Aq\rangle.
     \end{align*}
     Positivity gives $\langle q,Bq\rangle\ge0$.
-    Cauchy--Schwarz and $\|Pv\|\le\|v\|$ bound the cross term from below by
-    $-\|A\|\|v\|\|q\|$. Finally $Hp=Bp$.
+    Cauchy--Schwarz and $\|Pv\|\le\|v\|$ bound the cross term
+    $2\operatorname{Re}\langle p,Aq\rangle$ from below by
+    $-2\|A\|\|v\|\|q\|$. Finally $Hp=Bp$.
 \end{proof}
 
 \begin{theorem}[A common-compression energy bound for a unit vector]
@@ -51,7 +52,7 @@
     \leanok
     \uses{thm:common_compression_high_mass,thm:common_compression_projected_energy}
     Retain the hypotheses of Theorem~\ref{thm:common_compression_projected_energy}.
-    Suppose $t>0$, $e\ge0$, $tQ\le B$, and $v$ is a unit vector with
+    Suppose $t>0$, $tQ\le B$, and $v$ is a unit vector with
     $\operatorname{Re}\langle v,Bv\rangle\le e$. Then
     \begin{align*}
         \|Qv\|&\le\sqrt{e/t}, &

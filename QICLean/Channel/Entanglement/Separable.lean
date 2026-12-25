@@ -282,26 +282,26 @@ theorem isPositiveMap_iff_idTensorMap_separable_posSemidef {dOut : ℕ} (hDim : 
   simp [kroneckerMap_apply]
 
 /-- Wolf's reduction map at level one on the first factor preserves separability. -/
-theorem IsSeparable.tensorMapId_reductionMap_one [NeZero d]
+theorem IsSeparable.tensorMapId_reductionMap_one
     {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ) :
     IsSeparable (tensorMapId (reductionMap d 1) ρ) :=
   hρ.tensorMapId_of_isPositiveMap reductionMap_one_isPositiveMap
 
 /-- Wolf's reduction map at level one on the second factor preserves separability. -/
-theorem IsSeparable.idTensorMap_reductionMap_one [NeZero d']
+theorem IsSeparable.idTensorMap_reductionMap_one
     {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ) :
     IsSeparable (idTensorMap (reductionMap d' 1) ρ) :=
   hρ.idTensorMap_of_isPositiveMap reductionMap_one_isPositiveMap
 
 /-- The first-factor reduction residual of a separable matrix is itself separable. -/
-theorem IsSeparable.one_kronecker_traceLeft_sub [NeZero d]
+theorem IsSeparable.one_kronecker_traceLeft_sub
     {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ) :
     IsSeparable ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ partialTraceLeft ρ - ρ) := by
   simpa only [tensorMapId_reductionMap, Complex.ofReal_one, inv_one, one_smul] using
     hρ.tensorMapId_reductionMap_one
 
 /-- The second-factor reduction residual of a separable matrix is itself separable. -/
-theorem IsSeparable.traceRight_kronecker_one_sub [NeZero d']
+theorem IsSeparable.traceRight_kronecker_one_sub
     {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ) :
     IsSeparable (partialTraceRight ρ ⊗ₖ (1 : Matrix (Fin d') (Fin d') ℂ) - ρ) := by
   simpa only [idTensorMap_reductionMap, Complex.ofReal_one, inv_one, one_smul] using
@@ -318,7 +318,7 @@ theorem trace_traceRight_kronecker_one_sub
 
 /-- The normalized second-factor reduction residual of a separable matrix
 is separable when the second factor has dimension at least two. -/
-theorem IsSeparable.normalized_reductionRight [NeZero d']
+theorem IsSeparable.normalized_reductionRight
     (hDim : 2 ≤ d') {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ) :
     IsSeparable
       (((d' : ℂ) - 1)⁻¹ •

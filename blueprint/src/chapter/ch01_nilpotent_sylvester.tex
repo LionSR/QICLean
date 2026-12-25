@@ -16,7 +16,8 @@ Bhatia and Rosenthal~\cite[Section 10]{BhatiaRosenthal1997Sylvester}.
     \leanok
     For square complex matrices $L,R$ of the two relevant sizes, let
     $T(X)=XR-LX$ on the space of rectangular matrices.
-    If $L^p=0$ and $R^q=0$, then $T^{p+q-1}=0$, and the same vanishing
+    If $L^p=0$ and $R^q=0$ with integers $p,q\ge1$, then $T^{p+q-1}=0$, and
+    the same vanishing
     holds for every scalar multiple of $T$. When $L^2=R^2=0$ one has
     $T^2(X)=-2LXR$. There are two-by-two square-zero coefficients for
     which $T^2\ne0$ and $T^3=0$.
@@ -69,7 +70,8 @@ Bhatia and Rosenthal~\cite[Section 10]{BhatiaRosenthal1997Sylvester}.
         Matrix.existsUnique_shiftedNilpotent_sylvester,
         Matrix.norm_shiftedNilpotentSylvesterEquiv_symm_le}
     \leanok
-    Suppose $L^p=R^q=0$, $a\ne b$, $A=aI+L$ and $B=bI+R$.
+    Suppose $L^p=0$ and $R^q=0$ with integers $p,q\ge1$, $a\ne b$, $A=aI+L$
+    and $B=bI+R$.
     Each datum $Y$ admits a unique solution to $AX-XB=Y$. For
     $d=a-b$, $T(X)=XR-LX$ and $k=p+q-1$, this solution is $G_kY$
     for the polynomial of Lemma~\ref{lem:sylvester_neumann_polynomial}.

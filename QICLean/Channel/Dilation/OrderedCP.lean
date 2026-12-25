@@ -14,6 +14,7 @@ import QICLean.Algebra.Unitary.MatrixGramUnitary
 import QICLean.Analysis.Order.ProjectionQuadraticBound
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.KrausMap.KrausRectangular
 
 /-!
 # Ordered completely positive maps (Wolf Section 2.1, Theorem 2.3)
@@ -392,7 +393,7 @@ and minimality makes the supplied `W₂` surjective, which gives uniqueness.
 The complete-positivity assumptions are retained exactly as in Wolf's
 statement, although each is also forced by its supplied Stinespring identity. -/
 theorem CPDominates.exists_supplied_stinespring_contraction
-    {d d' r₁ r₂ : ℕ} [NeZero d']
+    {d d' r₁ r₂ : ℕ}
     {T₁ T₂ : Matrix (Fin d') (Fin d') ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ}
     (_hT₁ : IsCPMap T₁) (_hT₂ : IsCPMap T₂)
     (hdom : CPDominates T₂ T₁)
@@ -409,6 +410,14 @@ theorem CPDominates.exists_supplied_stinespring_contraction
         ∀ C' : Matrix (Fin r₁) (Fin r₂) ℂ,
           V₁ = Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin d') (Fin d') ℂ) C' * V₂ →
           C' = C) := by
+  rcases Nat.eq_zero_or_pos d' with rfl | hd'
+  · refine ⟨0, by simp, by ext i; exact i.1.elim0, fun hr C' _ ↦ ?_⟩
+    have h0 := ChoiRectangular.choiRank_le_mul T₂
+    rw [← hr] at h0
+    obtain rfl : r₂ = 0 := by simpa using h0
+    ext i j
+    exact j.elim0
+  have : NeZero d' := ⟨hd'.ne'⟩
   have hChoiSub : ChoiRectangular.choiMatrix (T₂ - T₁) =
       ChoiRectangular.choiMatrix T₂ - ChoiRectangular.choiMatrix T₁ := by
     exact (ChoiRectangular.choiMatrixLinearMap (d := d') (d' := d)).map_sub T₂ T₁
