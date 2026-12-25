@@ -5,9 +5,9 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.ManyBody.Sites.LocalExpectation
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
-public import QICLean.ManyBody.Sites.RegionExpectation
 public import QICLean.ManyBody.Sites.GraphBall
 import QICLean.Spectral.Filter.KernelLocality
 import QICLean.Spectral.Filter.FilterLocality
@@ -23,14 +23,16 @@ If the Heisenberg evolution of `A` is approximated by its region expectation ont
 generator of the spectral flow is the case `f = W` with `β = p / (p + 1)`. For an interaction of
 bounded range on a graph with spheres of polynomial size, the Lieb–Robinson bound supplies the
 hypothesis with `D` the neighbourhood of radius `l` of the support of `A` and `m = l / 2`. The
-constants depend on the parameters of the interaction and not on the number of sites.
+constants depend on the parameters of the interaction and not on the number of sites. This last
+statement holds for every observable net with localizing expectations
+(`ManyBody.IsLocalExpectation`), of which the region expectations of a spin system are a case.
 
 The statement for the average against the even kernel is
 `SpectralFilter.norm_filterIntegral_sub_map_le_filterLocalityConst_mul`.
 
 ## Main results
 
-* `ManyBody.exists_norm_heisenbergAverage_sub_regionExpectation_le` — locality of an average from
+* `ManyBody.exists_norm_heisenbergAverage_sub_le_of_contraction` — locality of an average from
   a propagation bound.
 * `ManyBody.exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le` — the case of an
   interaction of bounded range on a graph.
@@ -47,44 +49,41 @@ open scoped Matrix.Norms.L2Operator
 
 namespace ManyBody
 
-universe uV uX uk
+universe uV un uk
 
-variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
-  [∀ v, DecidableEq (X v)]
+variable {n : Type*} [Fintype n]
 
-/-- The part `A - E_D(A)` of an operator outside a region, as a continuous real-linear map. -/
-private noncomputable def outsidePart (D : Finset V) :
-    Matrix (Config X) (Config X) ℂ →L[ℝ] Matrix (Config X) (Config X) ℂ :=
-  (ContinuousLinearMap.id ℂ _ - regionExpectationCLM (X := X) D).restrictScalars ℝ
+/-- The part `A - E(A)` of an operator outside a region, for a linear map `E` of matrices, as a
+continuous real-linear map. -/
+private noncomputable def outsidePart [DecidableEq n] {E : Matrix n n ℂ → Matrix n n ℂ}
+    (hE : IsLinearMap ℂ E) : Matrix n n ℂ →L[ℝ] Matrix n n ℂ :=
+  (LinearMap.toContinuousLinearMap (LinearMap.id - hE.mk')).restrictScalars ℝ
 
-private theorem outsidePart_apply (D : Finset V) (A : Matrix (Config X) (Config X) ℂ) :
-    outsidePart D A = A - regionExpectation D A := rfl
-
-private theorem norm_outsidePart_le (D : Finset V) (A : Matrix (Config X) (Config X) ℂ) :
-    ‖outsidePart D A‖ ≤ 2 * ‖A‖ := by
-  rw [outsidePart_apply, two_mul]
-  exact (norm_sub_le _ _).trans (by gcongr; exact norm_regionExpectation_le A)
+private theorem outsidePart_apply [DecidableEq n] {E : Matrix n n ℂ → Matrix n n ℂ}
+    (hE : IsLinearMap ℂ E) (A : Matrix n n ℂ) : outsidePart hE A = A - E A := rfl
 
 /-- **Locality of an average from a propagation bound with velocity `v`.** The average is taken
 against a function `f` with `|f t| ≤ C₀ e^{-c₀ |t|^β}`, and the constants depend only on this bound
-and on `v`. Bachmann, Michalakis, Nachtergaele and Sims, arXiv:1102.0842, the use of Assumption
+and on `v`. The localizing map `E` may be any linear contraction, for instance the expectation onto
+a region. Bachmann, Michalakis, Nachtergaele and Sims, arXiv:1102.0842, the use of Assumption
 `ass:unilrb` in Section `sec:lemma`. -/
-theorem exists_norm_heisenbergAverage_sub_regionExpectation_le {β C₀ c₀ v : ℝ} (hβ : 0 < β)
+theorem exists_norm_heisenbergAverage_sub_le_of_contraction {β C₀ c₀ v : ℝ} (hβ : 0 < β)
     (hβ1 : β ≤ 1) (hC₀ : 0 ≤ C₀) (hc₀ : 0 < c₀) (hv : 0 < v) :
-    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX}
-      [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {H : Matrix (Config X) (Config X) ℂ},
+    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {n : Type un} [Fintype n] [DecidableEq n] {H : Matrix n n ℂ},
       H.IsHermitian → ∀ f : ℝ → ℝ, (∀ t, |f t| ≤ C₀ * Real.exp (-(c₀ * |t| ^ β))) →
-      ∀ (A : Matrix (Config X) (Config X) ℂ) (D : Finset V) (K m : ℝ), 0 ≤ K → 0 ≤ m →
-      (∀ t : ℝ, ‖heisenbergEvolution H t A - regionExpectation D (heisenbergEvolution H t A)‖ ≤
+      ∀ (A : Matrix n n ℂ) {E : Matrix n n ℂ → Matrix n n ℂ}, IsLinearMap ℂ E →
+      (∀ B, ‖E B‖ ≤ ‖B‖) → ∀ K m : ℝ, 0 ≤ K → 0 ≤ m →
+      (∀ t : ℝ, ‖heisenbergEvolution H t A - E (heisenbergEvolution H t A)‖ ≤
         K * Real.exp (v * |t| - m)) →
-      ‖heisenbergAverage f H A - regionExpectation D (heisenbergAverage f H A)‖ ≤
+      ‖heisenbergAverage f H A - E (heisenbergAverage f H A)‖ ≤
         (K + ‖A‖) * (C * Real.exp (-(c * m ^ β))) := by
-  obtain ⟨C, c, hC, hc, h⟩ :=
-    exists_norm_map_integral_smul_le.{max uV uX, max uV uX} hβ hβ1 hC₀ hc₀ hv
+  obtain ⟨C, c, hC, hc, h⟩ := exists_norm_map_integral_smul_le.{un, un} hβ hβ1 hC₀ hc₀ hv
   refine ⟨2 * C, c, by positivity, hc, ?_⟩
-  intro V _ _ X _ _ H hH f hf A D K m hK hm hτ
-  refine (h hf (fun t ↦ heisenbergEvolution H t A) (outsidePart D) (a := 2 * ‖A‖) hK hm
-    (fun t ↦ (norm_outsidePart_le D _).trans_eq (by rw [norm_heisenbergEvolution hH])) hτ).trans ?_
+  intro n _ _ H hH f hf A E hE hE1 K m hK hm hτ
+  refine (h hf (fun t ↦ heisenbergEvolution H t A) (outsidePart hE) (a := 2 * ‖A‖) hK hm
+    (fun t ↦ ?_) hτ).trans ?_
+  · rw [outsidePart_apply, two_mul, ← norm_heisenbergEvolution hH t A]
+    exact (norm_sub_le _ _).trans (by gcongr; exact hE1 _)
   have : 0 ≤ C * Real.exp (-(c * m ^ β)) := by positivity
   nlinarith [mul_nonneg hK this]
 
@@ -95,19 +94,21 @@ listed parameters only. Bachmann, Michalakis, Nachtergaele and Sims, arXiv:1102.
 Section `sec:lemma`, for interactions of bounded range. -/
 theorem exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le {p : ℕ} (hp : 1 ≤ p) {δ : ℝ}
     (hδ : 0 < δ) (R vR : ℕ) (b₀ Kg : ℝ) (kg : ℕ) :
-    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX}
-      [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
-      (G : SimpleGraph V) (Φ : Interaction X T), IsUniformlyLocal G Φ R vR b₀ Kg kg →
+    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {n : Type un}
+      [Fintype n] [DecidableEq n] {𝓡 𝓕 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)}
+      [IsObservableNet 𝓡 𝓕] {E : Finset V → Matrix n n ℂ → Matrix n n ℂ}
+      [IsLocalExpectation 𝓡 𝓕 E] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
+      (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T), IsUniformlyLocal G Φ R vR b₀ Kg kg →
       (∀ i, (Φ.term i).IsHermitian) → ∀ S : Finset V, S.card ≤ vR →
-      ∀ A ∈ supportedOperators X S, ∀ l : ℕ,
+      ∀ A ∈ 𝓡 S, ∀ l : ℕ,
         ‖spectralFlowGenerator p δ Φ.hamiltonian A -
-            regionExpectation (graphNeighborhood G S l)
+            E (graphNeighborhood G S l)
               (spectralFlowGenerator p δ Φ.hamiltonian A)‖ ≤
           ‖A‖ * (C * Real.exp (-(c * (l : ℝ) ^ ((p : ℝ) / (p + 1))))) := by
   set v : ℝ := 2 * vR * |b₀| * Real.exp (2 * R) + 1
   have hv : 0 < v := by positivity
   obtain ⟨C₀, c₀, hC₀, hc₀, hk⟩ := exists_abs_spectralFlowKernel_le_exp hp hδ
-  obtain ⟨C, c, hC, hc, h⟩ := exists_norm_heisenbergAverage_sub_regionExpectation_le.{uV, uX}
+  obtain ⟨C, c, hC, hc, h⟩ := exists_norm_heisenbergAverage_sub_le_of_contraction.{un}
     (β := (p : ℝ) / (p + 1)) (kernelExponent_pos hp) (kernelExponent_le_one p) hC₀.le hc₀ hv
   have hden : 0 < 1 - Real.exp (-(1 / 2 : ℝ)) :=
     sub_pos.mpr (Real.exp_lt_one_iff.mpr (by norm_num))
@@ -115,11 +116,13 @@ theorem exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le {p : ℕ} (hp
     (2 ^ kg * (kg.factorial : ℝ) * Real.exp (1 / 2) / (1 - Real.exp (-(1 / 2)))) with hB
   have hB0 : 0 ≤ B := by positivity
   refine ⟨(B + 1) * C, c * (1 / 2) ^ ((p : ℝ) / (p + 1)), by positivity, by positivity, ?_⟩
-  intro V _ _ X _ _ ι _ T G Φ hΦ hHerm S hS A hA l
+  intro V _ _ n _ _ 𝓡 𝓕 _ E _ ι _ T G Φ hΦ hHerm S hS A hA l
   have hLR (t : ℝ) := norm_heisenberg_sub_regionExpectation_graphNeighborhood_le G Φ hHerm R
     hΦ.edist_le vR hΦ.card_le b₀ hΦ.sum_norm_le Kg kg hΦ.card_sphere_le S hA l t
-  have hb := h (Interaction.isHermitian_hamiltonian hHerm) _ hk A (graphNeighborhood G S l)
-    (B * ‖A‖) (l / 2) (by positivity) (by positivity) fun t ↦ (hLR t).trans ?_
+  have hb := h (LocalInteraction.isHermitian_hamiltonian hHerm) _ hk A
+    (IsLocalExpectation.isLinearMap (region := 𝓡) (graphNeighborhood G S l))
+    (IsLocalExpectation.norm_le (region := 𝓡) _) (B * ‖A‖) (l / 2)
+    (by positivity) (by positivity) fun t ↦ (hLR t).trans ?_
   · refine hb.trans_eq ?_
     rw [show (l : ℝ) / 2 = 1 / 2 * l by ring, Real.mul_rpow (by norm_num) (by positivity)]
     ring_nf

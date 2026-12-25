@@ -121,13 +121,14 @@ theorem exists_norm_heisenbergAverage_sub_le_of_radius_le {β C₀ c₀ : ℝ} (
   set v : ℝ := 2 * b * C + 1 with hv
   have hv0 : 0 < v := by positivity
   obtain ⟨C₂, c₂, hC₂, hc₂, havg⟩ :=
-    exists_norm_heisenbergAverage_sub_regionExpectation_le.{uV, uX} hβ hβ1 hC₀ hc₀ hv0
+    exists_norm_heisenbergAverage_sub_le_of_contraction.{max uV uX} hβ hβ1 hC₀ hc₀ hv0
   refine ⟨(2 * N₀ / C + 1) * C₂, c₂, by positivity, hc₂, ?_⟩
   intro V _ _ X _ _ ι _ T G Φ hΦ hΦh N Ψ R hΨh hΨ k hk S A hA l
   have hΘh (k) : ((Φ.append Ψ).term k).IsHermitian := Interaction.forall_append_term hΦh hΨh k
   have hc0 : (0 : ℝ) ≤ 1 / ((R : ℝ) + 1) := by positivity
   set D := graphNeighborhood G S l
-  refine (havg (Interaction.isHermitian_hamiltonian hΘh) k hk A D (‖A‖ * S.card * (2 * N₀ / C))
+  refine (havg (Interaction.isHermitian_hamiltonian hΘh) k hk A
+    (regionExpectationLM D).isLinear norm_regionExpectation_le (‖A‖ * S.card * (2 * N₀ / C))
     (1 / ((R : ℝ) + 1) * l) (by positivity) (by positivity) fun t ↦ ?_).trans ?_
   · obtain ⟨hF1, hF2⟩ := hF G hΦ.card_sphere_le (1 / ((R : ℝ) + 1)) 1 hc0 one_pos le_rfl
     refine (norm_heisenbergEvolution_sub_regionExpectation_le G hF1 hC (Φ.append Ψ) hb0 hΘh

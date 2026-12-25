@@ -9,6 +9,7 @@ public import QICLean.ManyBody.Sites.GraphBall
 public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
 public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Sites.LocalExpectation
 public import QICLean.ManyBody.Sites.RegionExpectation
 import QICLean.ManyBody.Dynamics.GraphPropagation
 import QICLean.ManyBody.Sites.Twirl
@@ -53,6 +54,10 @@ Moved from TNLean, `TNLean/Circuit/LiebRobinson/GraphLocalization.lean` at commi
 arbitrary system of sites in place of a family of terms on `ι → Fin q`; the region expectation
 `ManyBody.regionExpectation` in place of `siteExpectation q`, so the hypothesis `[NeZero q]`
 is gone; the graph ball is in `QICLean.ManyBody.Sites.GraphBall`.
+
+The estimates hold for every observable net with localizing expectations `E`,
+`ManyBody.IsLocalExpectation`. For a system of sites `E` is `ManyBody.regionExpectation`; the
+statements on the chain and for sums of perturbations are formulated for that case.
 
 ## Main results
 
@@ -129,8 +134,11 @@ theorem sum_pow_mul_exp_neg_le (k l : ℕ) (T : Finset ℕ) (hT : ∀ d ∈ T, l
 
 /-! ### Graph balls -/
 
-variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
-  [∀ v, DecidableEq (X v)]
+section Net
+
+variable {V n : Type*} [Fintype V] [DecidableEq V] [Fintype n] [DecidableEq n]
+  {𝓡 𝓕 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)} [IsObservableNet 𝓡 𝓕]
+  {E : Finset V → Matrix n n ℂ → Matrix n n ℂ} [IsLocalExpectation 𝓡 𝓕 E]
 
 /-- The exponential kernel outside a graph ball has a uniform tail under
 polynomial sphere growth. Infinite distances contribute zero. Source: OpenAI
@@ -180,20 +188,21 @@ lemma sum_exp_neg_edist_compl_graphBall_le
       obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hd
       exact hS y hy
 
+omit [Fintype V] in
 /-- The finite-support propagation estimate in the form of a sum of kernels
 centered at its initial sites. The kernel vanishes between distinct components.
 Source: TNLean one-dimensional note, Lemma `lem:LR`, lines 267–309. -/
-private theorem norm_heisenberg_commutator_le_graph_kernel_sum
+private theorem norm_heisenberg_commutator_le_graph_kernel_sum [Finite V]
     {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (G : SimpleGraph V) (Φ : Interaction X T)
+    (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T)
     (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (R : ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R)
     (vR : ℕ) (hCard : ∀ k, (T k).card ≤ vR)
     (b₀ : ℝ)
     (hBudget : ∀ x, ∑ j ∈ Finset.univ.filter (fun j => x ∈ T j), ‖Φ.term j‖ ≤ b₀)
-    (S : Finset V) {A B : Matrix (Config X) (Config X) ℂ}
-    (hA : A ∈ supportedOperators X S) (y : V)
-    (hB : B ∈ supportedOperators X ({y} : Finset V))
+    (S : Finset V) {A B : Matrix n n ℂ}
+    (hA : A ∈ 𝓡 S) (y : V)
+    (hB : B ∈ 𝓕 ({y} : Finset V))
     (t : ℝ) :
     ‖heisenbergEvolution Φ.hamiltonian t A * B -
         B * heisenbergEvolution Φ.hamiltonian t A‖ ≤
@@ -268,12 +277,14 @@ private theorem sum_graph_kernel_compl_graphNeighborhood_le
   simpa only [Finset.sum_const, nsmul_eq_mul, mul_assoc] using
     (Finset.sum_le_sum fun x hx => hTail x hx)
 
+include 𝓕
+
 /-- **Localization onto graph balls**, explicit form. Source: OpenAI area law,
 Lemma 4.1, `eq:quasilocal-lr-ce` (`03-quasilocal.tex`, lines 65–68 and
 117–128), for a general finite graph with sphere growth `K_g (d+1)^k`. -/
 theorem norm_heisenberg_sub_regionExpectation_graphBall_le
     {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (G : SimpleGraph V) (Φ : Interaction X T)
+    (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T)
     (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (R : ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R)
     (vR : ℕ) (hCard : ∀ k, (T k).card ≤ vR)
@@ -282,10 +293,10 @@ theorem norm_heisenberg_sub_regionExpectation_graphBall_le
     (Kg : ℝ) (kg : ℕ)
     (hGrowth : ∀ x (d : ℕ),
       ((Finset.univ.filter fun y => G.edist x y = d).card : ℝ) ≤ Kg * ((d : ℝ) + 1) ^ kg)
-    {i : κ} {a : V} (ha : a ∈ T i) {A : Matrix (Config X) (Config X) ℂ}
-    (hA : A ∈ supportedOperators X (T i)) (l : ℕ) (t : ℝ) :
+    {i : κ} {a : V} (ha : a ∈ T i) {A : Matrix n n ℂ}
+    (hA : A ∈ 𝓡 (T i)) (l : ℕ) (t : ℝ) :
     ‖heisenbergEvolution Φ.hamiltonian t A -
-        regionExpectation (graphBall G a l) (heisenbergEvolution Φ.hamiltonian t A)‖ ≤
+        E (graphBall G a l) (heisenbergEvolution Φ.hamiltonian t A)‖ ≤
       ‖A‖ * min 2
         (2 * Real.exp R * Kg * (2 ^ kg * kg ! * Real.exp (1 / 2) /
             (1 - Real.exp (-(1 / 2)))) *
@@ -295,12 +306,12 @@ theorem norm_heisenberg_sub_regionExpectation_graphBall_le
   set τA := heisenbergEvolution H t A
   set Kb := graphBall G a l
   have hτnorm : ‖τA‖ = ‖A‖ :=
-    norm_heisenbergEvolution (Interaction.isHermitian_hamiltonian hHerm) t A
+    norm_heisenbergEvolution (LocalInteraction.isHermitian_hamiltonian hHerm) t A
   -- The elementary bound.
-  have hTwo : ‖τA - regionExpectation Kb τA‖ ≤ ‖A‖ * 2 := by
+  have hTwo : ‖τA - E Kb τA‖ ≤ ‖A‖ * 2 := by
     calc
-      _ ≤ ‖τA‖ + ‖regionExpectation Kb τA‖ := norm_sub_le _ _
-      _ ≤ ‖τA‖ + ‖τA‖ := add_le_add le_rfl (norm_regionExpectation_le _)
+      _ ≤ ‖τA‖ + ‖E Kb τA‖ := norm_sub_le _ _
+      _ ≤ ‖τA‖ + ‖τA‖ := add_le_add le_rfl (IsLocalExpectation.norm_le (region := 𝓡) _ _)
       _ = ‖A‖ * 2 := by rw [hτnorm]; ring
   -- The exponential bound.
   set v : ℝ := 2 * vR * b₀ * Real.exp (2 * R)
@@ -308,8 +319,8 @@ theorem norm_heisenberg_sub_regionExpectation_graphBall_le
   let ε : V → ℝ := fun y =>
     if G.edist a y = ⊤ then 0 else
       2 * Real.exp R * ‖A‖ * Real.exp (v * |t| - D y)
-  have hε : ∀ y ∉ Kb, ∀ U ∈ supportedOperators X ({y} : Finset V),
-      U ∈ unitary (Matrix (Config X) (Config X) ℂ) → ‖τA * U - U * τA‖ ≤ ε y := by
+  have hε : ∀ y ∉ Kb, ∀ U ∈ 𝓕 ({y} : Finset V),
+      U ∈ unitary (Matrix n n ℂ) → ‖τA * U - U * τA‖ ≤ ε y := by
     intro y _ U hU hUu
     by_cases hy : G.edist a y = ⊤
     · simp only [ε, hy, ite_true]
@@ -330,7 +341,7 @@ theorem norm_heisenberg_sub_regionExpectation_graphBall_le
             2 * Real.exp R * ‖A‖ * 1 * Real.exp (v * |t| - D y) := by
           gcongr
         _ = _ := by ring
-  have hLoc := norm_sub_regionExpectation_le Kb τA ε hε
+  have hLoc := IsLocalExpectation.norm_sub_le (region := 𝓡) Kb τA ε hε
   -- Sum the tail by distance shells.
   set S := Kbᶜ.filter fun y => G.edist a y ≠ ⊤
   have hεsum : ∑ y ∈ Kbᶜ, ε y =
@@ -347,7 +358,7 @@ theorem norm_heisenberg_sub_regionExpectation_graphBall_le
         Real.exp (-(l : ℝ) / 2) := by
     simpa only [S, D, Kb] using
       sum_exp_neg_edist_compl_graphBall_le G a Kg kg (hGrowth a) l
-  have hExp : ‖τA - regionExpectation Kb τA‖ ≤
+  have hExp : ‖τA - E Kb τA‖ ≤
       ‖A‖ * (2 * Real.exp R * Kg * (2 ^ kg * kg ! * Real.exp (1 / 2) /
           (1 - Real.exp (-(1 / 2)))) * Real.exp (v * |t| - l / 2)) := by
     refine hLoc.trans ?_
@@ -368,7 +379,7 @@ sphere growth, with no diameter bound on the initial support. Source: TNLean
 one-dimensional note, Lemma `lem:LR` (`part2a_mps_information.tex`, lines 267–309). -/
 theorem norm_heisenberg_sub_regionExpectation_graphNeighborhood_le
     {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (G : SimpleGraph V) (Φ : Interaction X T)
+    (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T)
     (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (R : ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R)
     (vR : ℕ) (hCard : ∀ k, (T k).card ≤ vR)
@@ -377,10 +388,10 @@ theorem norm_heisenberg_sub_regionExpectation_graphNeighborhood_le
     (Kg : ℝ) (kg : ℕ)
     (hGrowth : ∀ x (d : ℕ),
       ((Finset.univ.filter fun y => G.edist x y = d).card : ℝ) ≤ Kg * ((d : ℝ) + 1) ^ kg)
-    (S : Finset V) {A : Matrix (Config X) (Config X) ℂ}
-    (hA : A ∈ supportedOperators X S) (l : ℕ) (t : ℝ) :
+    (S : Finset V) {A : Matrix n n ℂ}
+    (hA : A ∈ 𝓡 S) (l : ℕ) (t : ℝ) :
     ‖heisenbergEvolution Φ.hamiltonian t A -
-        regionExpectation (graphNeighborhood G S l)
+        E (graphNeighborhood G S l)
           (heisenbergEvolution Φ.hamiltonian t A)‖ ≤
       (2 + 4 * |b₀| * Real.exp (2 * R)) * (S.card : ℝ) ^ 2 * ‖A‖ * Kg *
         (2 ^ kg * kg ! * Real.exp (1 / 2) / (1 - Real.exp (-(1 / 2)))) *
@@ -391,9 +402,9 @@ theorem norm_heisenberg_sub_regionExpectation_graphNeighborhood_le
     Real.exp ((2 * vR * |b₀| * Real.exp (2 * R) + 1) * |t|)
   let w (y : V) : ℝ := ∑ x ∈ S, if G.edist x y = ⊤ then 0 else
     Real.exp (-((G.edist x y).toNat : ℝ))
-  have hε (y : V) (U : Matrix (Config X) (Config X) ℂ)
-      (hU : U ∈ supportedOperators X ({y} : Finset V))
-      (hUu : U ∈ unitary (Matrix (Config X) (Config X) ℂ)) :
+  have hε (y : V) (U : Matrix n n ℂ)
+      (hU : U ∈ 𝓕 ({y} : Finset V))
+      (hUu : U ∈ unitary (Matrix n n ℂ)) :
       ‖heisenbergEvolution Φ.hamiltonian t A * U -
         U * heisenbergEvolution Φ.hamiltonian t A‖ ≤ c * w y := by
     have hLR := norm_heisenberg_commutator_le_graph_kernel_sum G Φ hHerm
@@ -411,7 +422,7 @@ theorem norm_heisenberg_sub_regionExpectation_graphNeighborhood_le
       _ = _ := by ring
   calc
     _ ≤ ∑ y ∈ Nᶜ, c * w y :=
-      norm_sub_regionExpectation_le N (heisenbergEvolution Φ.hamiltonian t A)
+      IsLocalExpectation.norm_sub_le (region := 𝓡) N (heisenbergEvolution Φ.hamiltonian t A)
         (fun y => c * w y) (fun y _ => hε y)
     _ = c * ∑ y ∈ Nᶜ, w y := (Finset.mul_sum _ _ _).symm
     _ ≤ c * ((S.card : ℝ) * Kg *
@@ -438,17 +449,17 @@ Moved from TNLean, `TNLean/MPS/AreaLaw/LiebRobinson.lean` at commit `414a18fb88`
 interaction `Φ` in place of the family of terms `h` and their supports. -/
 theorem norm_heisenberg_sub_regionExpectation_graphNeighborhood_le_of_sphere_le_two
     {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (G : SimpleGraph V) (Φ : Interaction X T)
+    (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T)
     (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (R : ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R)
     (hCard : ∀ k, (T k).card ≤ R + 1)
     (hSphere : ∀ x : V, ∀ d : ℕ, (Finset.univ.filter fun y ↦ G.edist x y = d).card ≤ 2)
     (b₀ : ℝ)
     (hBudget : ∀ x, ∑ j ∈ Finset.univ.filter (fun j => x ∈ T j), ‖Φ.term j‖ ≤ b₀)
-    (S : Finset V) {A : Matrix (Config X) (Config X) ℂ}
-    (hA : A ∈ supportedOperators X S) (ℓ : ℝ) (t : ℝ) :
+    (S : Finset V) {A : Matrix n n ℂ}
+    (hA : A ∈ 𝓡 S) (ℓ : ℝ) (t : ℝ) :
     ‖heisenbergEvolution Φ.hamiltonian t A -
-        regionExpectation (graphNeighborhood G S ⌊ℓ⌋₊)
+        E (graphNeighborhood G S ⌊ℓ⌋₊)
           (heisenbergEvolution Φ.hamiltonian t A)‖ ≤
       (2 * (2 + 4 * |b₀| * Real.exp (2 * R)) * Real.exp 1 /
         (1 - Real.exp (-(1 / 2)))) * (S.card : ℝ) ^ 2 * ‖A‖ *
@@ -485,6 +496,8 @@ theorem norm_heisenberg_sub_regionExpectation_graphNeighborhood_le_of_sphere_le_
         rw [← Real.exp_add]
         norm_num]
       ring
+
+end Net
 
 /-- **Localization on the chain.** For a family of Hermitian terms on the chain of `L` sites
 with supports of range `R` and term norms meeting any site summing to at most `b₀`, the

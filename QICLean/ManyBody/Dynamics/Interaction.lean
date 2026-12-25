@@ -51,6 +51,12 @@ section
 
 namespace ManyBody
 
+/-- An interaction of Hermitian matrices has a Hermitian Hamiltonian. -/
+theorem LocalInteraction.isHermitian_hamiltonian {V n B ι : Type*} [SetLike B (Matrix n n ℂ)]
+    [Fintype ι] {region : Finset V → B} {S : ι → Finset V} {Φ : LocalInteraction region S}
+    (hΦ : ∀ i, (Φ.term i).IsHermitian) : Φ.hamiltonian.IsHermitian :=
+  (isSelfAdjoint_sum Finset.univ fun i _ ↦ (hΦ i).isSelfAdjoint).isHermitian
+
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- An interaction on the system `X` with supports `S`: a term for every index `i`, supported
@@ -68,7 +74,7 @@ variable {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {ι
 /-- An interaction of Hermitian terms has a Hermitian Hamiltonian. -/
 theorem isHermitian_hamiltonian [Fintype ι] {Φ : Interaction X S}
     (hΦ : ∀ i, (Φ.term i).IsHermitian) : Φ.hamiltonian.IsHermitian :=
-  (isSelfAdjoint_sum Finset.univ fun i _ ↦ (hΦ i).isSelfAdjoint).isHermitian
+  LocalInteraction.isHermitian_hamiltonian hΦ
 
 end Interaction
 

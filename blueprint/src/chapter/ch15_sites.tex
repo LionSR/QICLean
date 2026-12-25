@@ -146,6 +146,20 @@ $\mathcal H_X=0$ and the statements below hold trivially.
     These are Lemmas~\ref{lem:sites_supported_mono} and~\ref{lem:sites_supported_commute}.
 \end{proof}
 
+\begin{definition}[Observable net]
+    \label{def:sites_observable_net}
+    \lean{ManyBody.IsObservableNet, ManyBody.isObservableNet_supportedOperators}
+    \leanok
+    \uses{def:sites_local_net}
+    Let $D\mapsto\mathcal A(D)$ be a net of local algebras and let $D\mapsto\mathcal F(D)$ be a
+    second family of subsets of $\mathcal A$, the field operators of the regions. The net is an
+    observable net for this family when $ab=ba$ for $a\in\mathcal A(D)$ and
+    $b\in\mathcal F(D')$ with $D\cap D'=\varnothing$. For a system of sites with finite basis types
+    both families are $D\mapsto\mathcal A_D$. For lattice fermions the observables of $D$ are its even
+    operators and the field operators are all operators of $D$; two odd field operators of disjoint
+    regions need not commute.
+\end{definition}
+
 \begin{definition}[Lattice fermions]
     \label{def:sites_fermions}
     \lean{Matrix.fermionSign, Matrix.fermionLower, Matrix.annihilation, Matrix.fermionParity}
@@ -1011,6 +1025,90 @@ $D$. This section places a matrix between two such systems.
     $\sum_{y\notin K}\varepsilon(y)$. This is the argument
     of~\cite[proof of Lemma~4.1]{OpenAI2026AreaLaw}, there for one local
     dimension.
+\end{proof}
+
+\begin{definition}[Localizing expectations]
+    \label{def:sites_local_expectation}
+    \lean{ManyBody.IsLocalExpectation}
+    \leanok
+    \uses{def:sites_observable_net}
+    Let $D\mapsto\mathcal A(D)$ be a net of $*$-subalgebras of a matrix algebra $M_n(\C)$ over a
+    finite set $V$ of sites, with field operators $\mathcal F(D)$. Maps $E_D\colon M_n(\C)\to M_n(\C)$,
+    $D\subseteq V$, are localizing expectations for them when every $E_D$ is linear with
+    $\lVert E_D(B)\rVert\le\lVert B\rVert$, maps $\mathcal A(V)$ to $\mathcal A(D)$ and fixes
+    $\mathcal A(D)$, and when
+    \begin{align*}
+        \lVert B-E_D(B)\rVert\leq\sum_{y\notin D}\varepsilon(y)
+    \end{align*}
+    for all $B\in M_n(\C)$ and $\varepsilon\colon V\to\R$ such that
+    $\lVert BU-UB\rVert\le\varepsilon(y)$ for every $y\notin D$ and every unitary
+    $U\in\mathcal F(\{y\})$.
+\end{definition}
+
+\begin{lemma}[Region expectations are localizing]
+    \label{lem:sites_local_expectation}
+    \lean{ManyBody.isLocalExpectation_regionExpectation}
+    \leanok
+    \uses{def:sites_local_expectation, def:sites_region_expectation}
+    For a system of sites with finite basis types the region expectations are localizing
+    expectations for the supported operators.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:sites_region_expectation, thm:sites_region_expectation_localization}
+    These are Theorems~\ref{thm:sites_region_expectation}
+    and~\ref{thm:sites_region_expectation_localization}.
+\end{proof}
+
+\begin{definition}[Expectations for lattice fermions]
+    \label{def:sites_fermion_expectation}
+    \lean{ManyBody.siteFermionAlgebra, ManyBody.conjAverage, ManyBody.majorana,
+        ManyBody.fermionExpectation}
+    \leanok
+    \uses{def:sites_even_algebra}
+    Let the fermionic modes sit at the sites of a finite set $V$, and let $\mathcal F(D)$ be the
+    algebra of the modes at the sites of $D\subseteq V$, with even part $\mathcal A(D)$. The
+    Majorana operators of a mode $a$ are $c_a+c_a^\dagger$ and $i(c_a-c_a^\dagger)$. For a matrix
+    $g$ let $R_g(B)=\tfrac12(B+gBg)$. The expectation $E_D$ is the composition of the maps $R_g$ over
+    the Majorana operators $g$ of all modes at the sites outside $D$, in an order in which the modes
+    of one site follow each other.
+\end{definition}
+
+\begin{theorem}[Localization for lattice fermions]
+    \label{thm:sites_fermion_expectation}
+    \lean{ManyBody.isObservableNet_siteEvenAlgebra, ManyBody.isLocalExpectation_fermionExpectation,
+        ManyBody.norm_sub_conjAverage_le, ManyBody.norm_sub_conjAverage_flatMap_le,
+        ManyBody.commute_conjAverage_of_mem}
+    \leanok
+    \uses{def:sites_fermion_expectation, def:sites_local_expectation, def:sites_observable_net}
+    The even algebras $\mathcal A(D)$ are an observable net with field operators $\mathcal F(D)$, and
+    the maps $E_D$ are localizing expectations for them.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:sites_fermion_net, lem:sites_fermion_car}
+    The first statement is Lemma~\ref{lem:sites_fermion_net}. The Majorana operators are
+    self-adjoint unitaries, two different ones anticommute, and they anticommute with the parity
+    $P$.
+
+    Let $R$ be a composition of maps $R_g$ over self-adjoint unitaries $g$ in a $*$-algebra
+    $\mathcal S$. If $\lVert C-UBU^*\rVert\le r$ for all unitaries $U\in\mathcal S$, then
+    $\lVert C-R(B)\rVert\le r$, by induction on the number of factors: $C-R_g(A)$ is the mean of
+    $C-A$ and $g(gCg-A)g$, and $gCg$ satisfies the hypothesis as well. With $C=0$ this gives
+    $\lVert R(B)\rVert\le\lVert B\rVert$. With $C=B$ and the Majorana operators of one site $y$ it
+    bounds $\lVert B-R(B)\rVert$ by the largest $\lVert BU-UB\rVert$ over the unitaries $U$ of
+    $\mathcal F(\{y\})$. Telescoping over the sites outside $D$ gives the error bound.
+
+    An even operator of $D$ commutes with the Majorana operators outside $D$ and is fixed by $E_D$.
+    It remains to show that $A=E_D(B)$ lies in $\mathcal A(D)$ for even $B$. The matrix $R_g(B)$
+    commutes with $g$, and $R_g$ preserves the matrices commuting with $h$ when $gh=\pm hg$. So $A$
+    commutes with $P$ and with $c_b$, $c_b^\dagger$ for all modes $b$ outside $D$. These modes are
+    removed one at a time. Let $b$ be a mode not in a set $M$ of modes, let $A$ belong to the algebra of
+    $M\cup\{b\}$, and let $\mathcal F_M$ be the algebra of $M$. By the
+    anticommutation relations
+    $A=X+Yc_b+Zc_b^\dagger+W(c_bc_b^\dagger-c_b^\dagger c_b)$ with $X,Y,Z,W\in\mathcal F_M$. Write
+    $X'=PXP$, $W'=PWP$ and $q=c_bc_b^\dagger-c_b^\dagger c_b$. Since $A$ commutes with $c_b$ and
+    $c_b^\dagger$,
+    $A=c_bAc_b^\dagger+c_b^\dagger Ac_b=X'-W'q$. Conjugation by $P$ gives $A=X-Wq$, and the first
+    identity applied to this expression gives $A=X'+W'q$. Hence $A=X'\in\mathcal F_M$.
 \end{proof}
 
 \begin{corollary}[The commutant of the complement]

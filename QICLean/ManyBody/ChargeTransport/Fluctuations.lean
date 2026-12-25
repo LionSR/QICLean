@@ -349,7 +349,7 @@ theorem exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le_of_subset {δ
           ‖A‖ * (C * Real.exp (-(c * √l))) := by
   set vS := vR * ⌈|Kg| * ((Rq : ℝ) + 1) ^ (kg + 1)⌉₊
   obtain ⟨C₀, c, hC₀, hc, hloc⟩ := exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le.{uV,
-    uX, uk} le_rfl hδ R (max vR vS) b₀ Kg kg
+    max uV uX, uk} le_rfl hδ R (max vR vS) b₀ Kg kg
   set W : ℝ := ∫ t, |spectralFlowKernel 1 δ t|
   have hW0 : 0 ≤ W := MeasureTheory.integral_nonneg fun t ↦ abs_nonneg _
   refine ⟨2 * (W + C₀) * Real.exp (c * √Rq), c, by positivity, hc, ?_⟩
