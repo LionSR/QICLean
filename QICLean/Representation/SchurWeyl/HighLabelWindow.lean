@@ -65,10 +65,7 @@ private theorem re_trace_mul_joint_hom (hρ : ρ.PosSemidef)
     (ρ * (isOrthogonalResolution_joint hρ hinv).hom (fun p => (f p : ℂ))).trace.re =
       ∑ p, jointWeight (φ := φ) hρ p * f p := by
   let R := isOrthogonalResolution_joint hρ hinv
-  have hρR : ρ = R.hom fun p => ((p.1 : ℝ) : ℂ) := by
-    have h := joint_hom_fst hρ hinv id
-    rw [Matrix.IsHermitian.cfc_id] at h
-    exact h.symm
+  have hρR : ρ = R.hom fun p => ((p.1 : ℝ) : ℂ) := eq_joint_hom hρ hinv
   have heq : ρ * R.hom (fun p => (f p : ℂ)) =
       R.hom ((fun p => ((p.1 : ℝ) : ℂ)) * (fun p => (f p : ℂ))) :=
     (congrArg (· * R.hom (fun p => (f p : ℂ))) hρR).trans (map_mul R.hom _ _).symm

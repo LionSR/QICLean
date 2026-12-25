@@ -148,21 +148,25 @@ theorem isHermitian_joint (p : hρ.isHermitian.eigenvalueSet × IrrepLabel G) :
 
 /-- Functions of the eigenvalue factor of the joint resolution. -/
 theorem joint_hom_fst (f : ℝ → ℝ) :
-    (isOrthogonalResolution_joint hρ hinv).hom (fun p => (f p.1 : ℂ)) = hρ.isHermitian.cfc f := by
-  rw [hρ.isHermitian.cfc_eq_hom, IsOrthogonalResolution.hom_apply,
-    IsOrthogonalResolution.hom_apply, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun u _ => ?_
-  dsimp only
-  rw [← Finset.smul_sum, ← Finset.mul_sum, sum_labelProj, mul_one]
+    (isOrthogonalResolution_joint hρ hinv).hom (fun p => (f p.1 : ℂ)) = hρ.isHermitian.cfc f :=
+  (hρ.isHermitian.isOrthogonalResolution_spectralProj.prod_hom_fst
+    (isOrthogonalResolution_labelProj φ) (isOrthogonalResolution_joint hρ hinv)
+    fun u => (f u : ℂ)).trans (hρ.isHermitian.cfc_eq_hom f).symm
+
+/-- `ρ` is the eigenvalue function of the joint resolution. -/
+theorem eq_joint_hom :
+    ρ = (isOrthogonalResolution_joint hρ hinv).hom fun p => ((p.1 : ℝ) : ℂ) :=
+  hρ.isHermitian.eq_hom.trans
+    (hρ.isHermitian.isOrthogonalResolution_spectralProj.prod_hom_fst
+      (isOrthogonalResolution_labelProj φ) (isOrthogonalResolution_joint hρ hinv)
+      fun u => ((u : ℝ) : ℂ)).symm
 
 /-- Functions of the label factor of the joint resolution. -/
 theorem joint_hom_snd (f : IrrepLabel G → ℝ) :
-    (isOrthogonalResolution_joint hρ hinv).hom (fun p => (f p.2 : ℂ)) = labelObservable φ f := by
-  rw [labelObservable, IsOrthogonalResolution.hom_apply, Fintype.sum_prod_type, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun l _ => ?_
-  simp_rw [← Finset.smul_sum, ← Finset.sum_mul,
-    hρ.isHermitian.isOrthogonalResolution_spectralProj.sum_eq,
-    one_mul]
+    (isOrthogonalResolution_joint hρ hinv).hom (fun p => (f p.2 : ℂ)) = labelObservable φ f :=
+  (hρ.isHermitian.isOrthogonalResolution_spectralProj.prod_hom_snd
+    (isOrthogonalResolution_labelProj φ) (isOrthogonalResolution_joint hρ hinv)
+    fun l => (f l : ℂ)).trans (labelObservable_eq_hom φ f).symm
 
 /-- The trace of a joint projection is the dimension of its range. -/
 theorem trace_joint (p : hρ.isHermitian.eigenvalueSet × IrrepLabel G) :
@@ -210,10 +214,7 @@ theorem mul_dim_le_one_of_ne_zero (htr : ρ.trace = 1)
     (LinearMap.range (toLin' (hρ.isHermitian.spectralProj p.1 * labelProj φ p.2)))
   -- `tr ρ = ∑ u n(u, λ)`.
   have htrace : ∑ q, (q.1 : ℝ) * n q = 1 := by
-    have h1 : ρ = R.hom fun q => ((q.1 : ℝ) : ℂ) := by
-      have := joint_hom_fst hρ hinv id
-      rw [Matrix.IsHermitian.cfc_id] at this
-      exact this.symm
+    have h1 : ρ = R.hom fun q => ((q.1 : ℝ) : ℂ) := eq_joint_hom hρ hinv
     have h2 := congrArg Matrix.trace h1
     rw [htr, IsOrthogonalResolution.trace_hom] at h2
     simp_rw [trace_joint hρ hinv] at h2
@@ -303,10 +304,7 @@ theorem re_trace_mul_exp_le_sum_multiplicity (htr : ρ.trace = 1) {b : ℝ}
     (LinearMap.range (toLin' (hρ.isHermitian.spectralProj p.1 * labelProj φ p.2)))
   set w : hρ.isHermitian.eigenvalueSet × IrrepLabel G → ℝ := fun p =>
     (p.1 : ℝ) * Real.exp (b * (-Real.log (p.1 : ℝ) - Real.log p.2.dim))
-  have hρR : ρ = R.hom fun q => ((q.1 : ℝ) : ℂ) := by
-    have := joint_hom_fst hρ hinv id
-    rw [Matrix.IsHermitian.cfc_id] at this
-    exact this.symm
+  have hρR : ρ = R.hom fun q => ((q.1 : ℝ) : ℂ) := eq_joint_hom hρ hinv
   have hop : ρ * NormedSpace.exp ((b : ℂ) • (-CFC.log ρ - labelEntropy φ)) =
       R.hom fun p => ((w p : ℝ) : ℂ) := by
     rw [neg_log_eq_joint_hom hρ hinv, labelEntropy_eq_joint_hom hρ hinv, ← map_sub,
@@ -433,9 +431,7 @@ theorem re_trace_mul_one_sub_labelCutoff_le (φ : G →* Equiv.Perm X)
     (ρ * (1 - labelCutoff φ a)).trace.re ≤
       (ρ * hρ.isHermitian.cfc (fun u ↦ if a < -Real.log u then 1 else 0)).trace.re := by
   let R := isOrthogonalResolution_joint hρ hinv
-  have hρR : ρ = R.hom (fun p ↦ ((p.1 : ℝ) : ℂ)) := by
-    simpa only [Matrix.IsHermitian.cfc_id, id_eq, R] using
-      (joint_hom_fst hρ hinv id).symm
+  have hρR : ρ = R.hom fun q => ((q.1 : ℝ) : ℂ) := eq_joint_hom hρ hinv
   have horder : (R.hom (fun p ↦ (((p.1 : ℝ) *
       ((if a < -Real.log p.1 then 1 else 0) -
         (1 - if Real.log p.2.dim ≤ a then 1 else 0)) : ℝ) : ℂ))).PosSemidef := by
