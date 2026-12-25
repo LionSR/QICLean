@@ -1654,6 +1654,7 @@ public import QICLean.ManyBody.Hamiltonian.Motzkin.RingChain
 public import QICLean.ManyBody.Hamiltonian.Motzkin.RingCounterexample
 public import QICLean.ManyBody.Hamiltonian.Motzkin.RingCut
 public import QICLean.ManyBody.Hamiltonian.Motzkin.RingEntropy
+public import QICLean.ManyBody.Hamiltonian.Motzkin.RingGeneric
 public import QICLean.ManyBody.Hamiltonian.Motzkin.RingLayers
 public import QICLean.ManyBody.Hamiltonian.Motzkin.RingZeroModes
 public import QICLean.ManyBody.Hamiltonian.Motzkin.Words
@@ -1700,6 +1701,7 @@ public import QICLean.ManyBody.Hamiltonian.ToricCode.Stability
 public import QICLean.ManyBody.Hamiltonian.Translation
 public import QICLean.ManyBody.Hamiltonian.TranslationCommutator
 public import QICLean.ManyBody.Hamiltonian.VariationalBound
+public import QICLean.ManyBody.Hamiltonian.ZeroModeStability
 public import QICLean.ManyBody.PoissonWord.LatticeOmission
 public import QICLean.ManyBody.PoissonWord.LocalConstraintProducts
 public import QICLean.ManyBody.PoissonWord.Omission

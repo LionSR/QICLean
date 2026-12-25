@@ -13,7 +13,7 @@ import Mathlib.Order.Interval.Set.Infinite
 /-!
 # Zero modes and symmetries of the chiral ring
 
-For a suitable field strength, every zero mode of the ring `Motzkin.ringChain` is supported on
+For all but finitely many field strengths, every zero mode of the ring `Motzkin.ringChain` is supported on
 labels with equal signs and one interval of `2 p` sites of type `0`, starting at some site `x`.
 There it is the product of the Motzkin state of the first layer read from `x + 2 p`, the Motzkin
 state of the second layer read from `x`, and a function of the labels. The disorder bits change the
@@ -25,7 +25,8 @@ basis, the same at every site.
 
 ## Main results
 
-* `Motzkin.exists_ringChain_zeroMode` — the zero modes.
+* `Motzkin.exists_finite_ringChain_zeroMode` — the zero modes, for all but finitely many field
+  strengths.
 * `Motzkin.two_pow_le_finrank_ringChain` — the dimension of the nullspace.
 * `Motzkin.chiral_ringChain`, `Motzkin.reflection_ringChain` — the symmetries.
 -/
@@ -261,10 +262,10 @@ theorem exists_isTagged_of_ringEnergy_eq_zero (hp : 1 ≤ p)
   obtain ⟨hs, x, hx⟩ := tags_of_ringEnergy_eq_zero hp (sub_eq_zero.mp h1) (sub_eq_zero.mp h2)
   exact ⟨x, hs, hx⟩
 
-/-- **The zero modes of the ring.** For some `t` between `0` and `1`, a vector in the kernel
+/-- **The zero modes of the ring.** For all but finitely many real `t`, a vector in the kernel
 vanishes at labels that are not tagged, and at labels tagged by `x` it is the product of the two
 Motzkin amplitudes times its value at the word `0 … 0`. -/
-theorem exists_ringChain_zeroMode (hp : 1 ≤ p) : ∃ t : ℝ, 0 < t ∧ t < 1 ∧
+theorem exists_finite_ringChain_zeroMode (hp : 1 ≤ p) : ∃ F : Set ℝ, F.Finite ∧ ∀ t ∉ F,
     ∀ Ψ : (Fin (ringLength p) → RingSite) → ℂ, (ringChain p t).hamiltonian *ᵥ Ψ = 0 →
       ∀ e : Fin (ringLength p) → RingLabel,
         (∃ x, IsTagged e x ∧ ∀ a b : Fin (ringLength p) → Letter,
@@ -284,12 +285,12 @@ theorem exists_ringChain_zeroMode (hp : 1 ≤ p) : ∃ t : ℝ, 0 < t ∧ t < 1 
         simp [ringEnergy]
     · exact one_ne_zero
   have hprod : ∏ e, Q e ≠ 0 := Finset.prod_ne_zero_iff.mpr fun e _ ↦ hne e
-  have hinf : ((fun t : ℝ ↦ (t : ℂ)) '' Set.Ioo 0 1).Infinite :=
-    (Set.Ioo_infinite zero_lt_one).image Complex.ofReal_injective.injOn
-  obtain ⟨_, ⟨t, ht, rfl⟩, hroot⟩ := hinf.exists_notMem_finset (∏ e, Q e).roots.toFinset
-  refine ⟨t, ht.1, ht.2, fun Ψ hΨ e ↦ ?_⟩
+  refine ⟨(fun t : ℝ ↦ (t : ℂ)) ⁻¹' (∏ e, Q e).roots.toFinset,
+    (Finset.finite_toSet _).preimage Complex.ofReal_injective.injOn, fun t hroot Ψ hΨ e ↦ ?_⟩
+  rw [Set.mem_preimage, Finset.mem_coe] at hroot
   have hker : ringSector hp e *ᵥ (fun u' ↦ Ψ fun v ↦ (u' v, e v)) +
-      (ringEnergy e).eval (t : ℂ) • (fun u' : Fin (ringLength p) → Letter × Letter ↦ Ψ fun v ↦ (u' v, e v)) = 0 := by
+      (ringEnergy e).eval (t : ℂ) •
+        (fun u' : Fin (ringLength p) → Letter × Letter ↦ Ψ fun v ↦ (u' v, e v)) = 0 := by
     funext u
     exact (ringChain_mulVec hp t Ψ u e).symm.trans (congrFun hΨ _)
   by_cases he : ringEnergy e = 0
@@ -314,6 +315,17 @@ theorem exists_ringChain_zeroMode (hp : 1 ≤ p) : ∃ t : ℝ, 0 < t ∧ t < 1 
       funext w
       rw [Matrix.scalar_apply, mulVec_diagonal, Pi.smul_apply, smul_eq_mul]
     exact fun u ↦ congrFun hz u
+
+/-- The zero modes of the ring for some `t` between `0` and `1`. -/
+theorem exists_ringChain_zeroMode (hp : 1 ≤ p) : ∃ t : ℝ, 0 < t ∧ t < 1 ∧
+    ∀ Ψ : (Fin (ringLength p) → RingSite) → ℂ, (ringChain p t).hamiltonian *ᵥ Ψ = 0 →
+      ∀ e : Fin (ringLength p) → RingLabel,
+        (∃ x, IsTagged e x ∧ ∀ a b : Fin (ringLength p) → Letter,
+          Ψ (fun v ↦ ((a v, b v), e v)) = ringAmp x a b * Ψ fun v ↦ ((flat, flat), e v)) ∨
+        ∀ u : Fin (ringLength p) → Letter × Letter, Ψ (fun v ↦ (u v, e v)) = 0 := by
+  obtain ⟨F, hF, h⟩ := exists_finite_ringChain_zeroMode hp
+  obtain ⟨t, ht, htF⟩ := (Set.Ioo_infinite (zero_lt_one (α := ℝ))).exists_notMem_finite hF
+  exact ⟨t, ht.1, ht.2, h t htF⟩
 
 /-- At tagged labels the diagonal energy vanishes. -/
 theorem IsTagged.ringEnergy_eq_zero (hp : 1 ≤ p) {e : Fin (ringLength p) → RingLabel}
@@ -346,8 +358,9 @@ theorem IsTagged.ringEnergy_eq_zero (hp : 1 ≤ p) {e : Fin (ringLength p) → R
       rw [Fintype.sum_equiv (Equiv.addRight 1) (fun j ↦ if j + 1 = c then s₀ else 0)
         (fun j ↦ if j = c then s₀ else 0) fun _ ↦ rfl]
       simp
-    calc signedChanges e = ∑ j, ((if j + 1 = x + ((2 * p : ℕ) : Fin (ringLength p)) then s₀ else 0)
-          + if j + 1 = x then s₀ else 0) := by
+    calc signedChanges e =
+        ∑ j, ((if j + 1 = x + ((2 * p : ℕ) : Fin (ringLength p)) then s₀ else 0) +
+          if j + 1 = x then s₀ else 0) := by
           refine Finset.sum_congr rfl fun j _ ↦ ?_
           have h1 := h.wall_fst hp j
           have h2 := h.wall_snd hp j
