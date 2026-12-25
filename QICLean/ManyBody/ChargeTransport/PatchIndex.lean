@@ -55,6 +55,84 @@ section OneSystem
 variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
   [∀ v, DecidableEq (X v)] {q : V → Matrix (Config X) (Config X) ℂ} {Γ S₁ S₂ : Finset V}
 
+omit [Fintype V] [DecidableEq V] in
+/-- **The index theorem for a projection, for one finite system**, in any net of local algebras
+`𝓡` and for charges of finite range. Let `q_Z` be local charges with integer eigenvalues,
+`Q = ∑_{Z ⊆ Γ} q_Z` the charge of a region `Γ`, `S₁ ⊆ S₁'` and `S₂ ⊆ S₂'` regions with `S₁'` and
+`S₂'` disjoint, such that every charge `q_Z`, `Z ⊆ Γ`, which meets `S_j` lies inside `S_j'`, `U` a
+unitary operator and `P` an orthogonal projection of trace `p`. Assume
+
+* `Uᴴ K₁ U` and `Uᴴ K₂ U` are within `ε_U` of operators in the algebras of `S₁` and `S₂`;
+* `‖Uᴴ Q U - Q - T₁ - T₂‖ ≤ ε_T` with `T₁` and `T₂` Hermitian and in the algebras of `S₁` and
+  `S₂`, chosen so that `‖e^{2πi (Q + T₁)} - 1‖ ≤ ε_c`;
+* `‖[U, P]‖ ≤ ν`, and `‖[Q - K₁ - K₂, P]‖ ≤ κ` with `K₁` and `K₂` Hermitian and in the algebras of
+  `S₁` and `S₂`;
+* `‖P A (1 - P) B P‖ ≤ ζ ‖A‖ ‖B‖` for `A` in the algebra of `S₁'` and `B` in that of `S₂'`.
+
+Then `tr(P T₁)` is within `400 p! p (1 + M) (ε_T + ε_c + ε_U + ν + κ + √ζ)` of an integer, for any
+bound `M` on the norms of `T₁` and `K₁`. Bachmann, Bols, De Roeck and Fraas, arXiv:2001.06458, proof
+of Theorem `thm:Index`, with the charges of Section `sec:charge`; for on-site charges
+`S_j' = S_j`. -/
+theorem exists_int_norm_trace_transportedCharge_sub_le_of_isLocalNet
+    {n : Type*} [Fintype n] [DecidableEq n] {𝓡 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)}
+    (hR : IsLocalNet 𝓡) {q : Finset V → Matrix n n ℂ} (hq : IsLocalCharge 𝓡 q)
+    {S₁' S₂' : Finset V} (hS : Disjoint S₁' S₂') (hS₁ : S₁ ⊆ S₁') (hS₂ : S₂ ⊆ S₂')
+    (h₁ : ∀ Z ⊆ Γ, q Z ≠ 0 → ¬Disjoint Z S₁ → Z ⊆ S₁')
+    (h₂ : ∀ Z ⊆ Γ, q Z ≠ 0 → ¬Disjoint Z S₂ → Z ⊆ S₂')
+    {P : Matrix n n ℂ} (hP : IsStarProjection P) {p : ℕ}
+    (hp : P.trace = p) {U : Matrix n n ℂ}
+    (hU : U ∈ unitaryGroup n ℂ) {T₁ T₂ K₁ K₂ R₁ R₂ : Matrix n n ℂ}
+    (hT₁ : T₁.IsHermitian) (hT₂ : T₂.IsHermitian) (hK₁ : K₁.IsHermitian) (hK₂ : K₂.IsHermitian)
+    (hT₁S : T₁ ∈ 𝓡 S₁) (hT₂S : T₂ ∈ 𝓡 S₂) (hK₁S : K₁ ∈ 𝓡 S₁) (hK₂S : K₂ ∈ 𝓡 S₂)
+    (hR₁S : R₁ ∈ 𝓡 S₁) (hR₂S : R₂ ∈ 𝓡 S₂)
+    {M εT εc εU ν κ ζ : ℝ} (hMT : ‖T₁‖ ≤ M) (hMK : ‖K₁‖ ≤ M)
+    (hU₁ : ‖Uᴴ * K₁ * U - R₁‖ ≤ εU) (hU₂ : ‖Uᴴ * K₂ * U - R₂‖ ≤ εU)
+    (hT : ‖Uᴴ * totalCharge q Γ * U - totalCharge q Γ - T₁ - T₂‖ ≤ εT)
+    (hc : ‖hermitianUnitaryPath (totalCharge q Γ + T₁) (2 * Real.pi) - 1‖ ≤ εc)
+    (hinv : ‖U * P - P * U‖ ≤ ν)
+    (hK : ‖(totalCharge q Γ - K₁ - K₂) * P - P * (totalCharge q Γ - K₁ - K₂)‖ ≤ κ)
+    (hζ : 0 ≤ ζ) (hclus : ∀ A ∈ 𝓡 S₁', ∀ B ∈ 𝓡 S₂',
+      ‖P * A * (1 - P) * B * P‖ ≤ ζ * (‖A‖ * ‖B‖)) :
+    ∃ m : ℤ, ‖(P * T₁).trace - m‖ ≤
+      400 * (p ! * p) * (1 + M) * (εT + εc + εU + ν + κ + √ζ) := by
+  obtain ⟨k, W, hW, hWP⟩ := hP.exists_matrix_range_isometry
+  have hk : k = p := by
+    have h := congrArg trace hWP
+    rw [trace_mul_comm, hW, trace_one, Fintype.card_fin, hp] at h
+    exact_mod_cast h
+  subst hk
+  obtain ⟨𝓐, 𝓑, Q₁, Qm, Q₂, h𝓐, h𝓐', h𝓑, h𝓑', hcomm, hQ, hQ₁, hQ₂, hm₁, hm₂, hQ₁H, hQmH, hQ₂H,
+    hQ₁i, hQmi, hQ₂i⟩ := hq.exists_split hR hS hS₁ hS₂ h₁ h₂
+  have hherm (R : Matrix n n ℂ) : ((2⁻¹ : ℂ) • (R + Rᴴ)).IsHermitian := by
+    rw [IsHermitian, conjTranspose_smul, conjTranspose_add, conjTranspose_conjTranspose, add_comm]
+    simp
+  have hhalf {S : Finset V} {R : Matrix n n ℂ} (hR' : R ∈ 𝓡 S) : (2⁻¹ : ℂ) • (R + Rᴴ) ∈ 𝓡 S :=
+    SMulMemClass.smul_mem _ (add_mem hR' (star_mem hR'))
+  have hclus' : ∀ A ∈ 𝓐, ∀ B ∈ 𝓑,
+      ‖Wᴴ * (A * B) * W - Wᴴ * A * W * (Wᴴ * B * W)‖ ≤ ζ * (‖A‖ * ‖B‖) := fun A hA B hB ↦ by
+    have h1 : Wᴴ * P = Wᴴ := by rw [← hWP, ← Matrix.mul_assoc, hW, Matrix.one_mul]
+    have h2 : P * W = W := by rw [← hWP, Matrix.mul_assoc, hW, Matrix.mul_one]
+    have h3 : Wᴴ * (A * B) * W - Wᴴ * A * W * (Wᴴ * B * W) =
+        Wᴴ * (P * A * (1 - P) * B * P) * W := by
+      calc _ = Wᴴ * A * (1 - W * Wᴴ) * B * W := by
+            simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, Matrix.mul_assoc]
+        _ = Wᴴ * P * A * (1 - P) * B * (P * W) := by rw [h1, h2, hWP]
+        _ = _ := by simp only [Matrix.mul_assoc]
+    rw [h3]
+    exact (l2_opNorm_isometricCompression_le _ hW _).trans (hclus A (h𝓐' hA) B (h𝓑' hB))
+  rw [hQ] at hT hc hK
+  rw [← hWP] at hinv hK
+  have hmain := exists_int_norm_trace_transport_sub_le hcomm hQ₁ hQ₂ hm₁ hm₂ hQ₁H hQmH hQ₂H hQ₁i
+    hQmi hQ₂i hU (h𝓐 hT₁S) (h𝓑 hT₂S) (h𝓐 hK₁S) (h𝓑 hK₂S) (h𝓐 (hhalf hR₁S)) (h𝓑 (hhalf hR₂S))
+    hT₁ hT₂ hK₁ hK₂ (hherm R₁) (hherm R₂) hW hMT hMK hT hc
+    (norm_sub_half_add_conjTranspose_le (isHermitian_conjTranspose_mul_mul U hK₁) hU₁)
+    (norm_sub_half_add_conjTranspose_le (isHermitian_conjTranspose_mul_mul U hK₂) hU₂)
+    hinv hK hζ hclus'
+  rw [Fintype.card_fin] at hmain
+  have htr : (Wᴴ * T₁ * W).trace = (P * T₁).trace := by
+    rw [trace_mul_comm, ← Matrix.mul_assoc, hWP]
+  rwa [htr] at hmain
+
 /-- **The index theorem for a projection, for one finite system.** Let `q` be on-site charges with
 integer eigenvalues, `Q` the charge of a region `Γ`, `S₁` and `S₂` disjoint regions, `U` a unitary
 operator and `P` an orthogonal projection of trace `p`. Assume
@@ -87,56 +165,12 @@ theorem exists_int_norm_trace_transportedCharge_sub_le (hq : IsOnSiteCharge q)
       ‖P * A * (1 - P) * B * P‖ ≤ ζ * (‖A‖ * ‖B‖)) :
     ∃ m : ℤ, ‖(P * T₁).trace - m‖ ≤
       400 * (p ! * p) * (1 + M) * (εT + εc + εU + ν + κ + √ζ) := by
-  obtain ⟨k, W, hW, hWP⟩ := hP.exists_matrix_range_isometry
-  have hk : k = p := by
-    have h := congrArg trace hWP
-    rw [trace_mul_comm, hW, trace_one, Fintype.card_fin, hp] at h
-    exact_mod_cast h
-  subst hk
-  have hQ := regionCharge_eq_add q Γ hS
-  have hm := hq.regionCharge_mem (Γ \ (S₁ ∪ S₂))
-  have hd₁ : Disjoint S₁ (Γ \ (S₁ ∪ S₂)) := Finset.disjoint_left.mpr fun v hv hv' ↦
-    (Finset.mem_sdiff.mp hv').2 (Finset.mem_union_left _ hv)
-  have hd₂ : Disjoint (Γ \ (S₁ ∪ S₂)) S₂ := Finset.disjoint_left.mpr fun v hv' hv ↦
-    (Finset.mem_sdiff.mp hv').2 (Finset.mem_union_right _ hv)
-  have hherm (R : Matrix (Config X) (Config X) ℂ) : ((2⁻¹ : ℂ) • (R + Rᴴ)).IsHermitian := by
-    rw [IsHermitian, conjTranspose_smul, conjTranspose_add, conjTranspose_conjTranspose, add_comm]
-    simp
-  have hmem {S : Finset V} {R : Matrix (Config X) (Config X) ℂ}
-      (hR : R ∈ supportedOperators X S) : (2⁻¹ : ℂ) • (R + Rᴴ) ∈ supportedOperators X S :=
-    SMulMemClass.smul_mem _ (add_mem hR (star_mem hR))
-  have hclus' : ∀ A ∈ supportedOperators X S₁, ∀ B ∈ supportedOperators X S₂,
-      ‖Wᴴ * (A * B) * W - Wᴴ * A * W * (Wᴴ * B * W)‖ ≤ ζ * (‖A‖ * ‖B‖) := fun A hA B hB ↦ by
-    have h1 : Wᴴ * P = Wᴴ := by rw [← hWP, ← Matrix.mul_assoc, hW, Matrix.one_mul]
-    have h2 : P * W = W := by rw [← hWP, Matrix.mul_assoc, hW, Matrix.mul_one]
-    have h3 : Wᴴ * (A * B) * W - Wᴴ * A * W * (Wᴴ * B * W) =
-        Wᴴ * (P * A * (1 - P) * B * P) * W := by
-      calc _ = Wᴴ * A * (1 - W * Wᴴ) * B * W := by
-            simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, Matrix.mul_assoc]
-        _ = Wᴴ * P * A * (1 - P) * B * (P * W) := by rw [h1, h2, hWP]
-        _ = _ := by simp only [Matrix.mul_assoc]
-    rw [h3]
-    exact (l2_opNorm_isometricCompression_le _ hW _).trans (hclus A hA B hB)
-  rw [hQ] at hT hc hK
-  rw [← hWP] at hinv hK
-  have hmain := exists_int_norm_trace_transport_sub_le (𝓐 := supportedOperators X S₁)
-    (𝓑 := supportedOperators X S₂)
-    (fun A hA B hB ↦ commute_of_mem_supportedOperators_of_disjoint hA hB hS)
-    (supportedOperators_mono Finset.inter_subset_right (hq.regionCharge_mem _))
-    (supportedOperators_mono Finset.inter_subset_right (hq.regionCharge_mem _))
-    (fun A hA ↦ commute_of_mem_supportedOperators_of_disjoint hA hm hd₁)
-    (fun B hB ↦ commute_of_mem_supportedOperators_of_disjoint hm hB hd₂)
-    (hq.isHermitian_regionCharge _) (hq.isHermitian_regionCharge _) (hq.isHermitian_regionCharge _)
-    (hq.hermitianUnitaryPath_two_pi _) (hq.hermitianUnitaryPath_two_pi _)
-    (hq.hermitianUnitaryPath_two_pi _) hU hT₁S hT₂S hK₁S hK₂S (hmem hR₁S) (hmem hR₂S) hT₁ hT₂ hK₁
-    hK₂ (hherm R₁) (hherm R₂) hW hMT hMK hT hc
-    (norm_sub_half_add_conjTranspose_le (isHermitian_conjTranspose_mul_mul U hK₁) hU₁)
-    (norm_sub_half_add_conjTranspose_le (isHermitian_conjTranspose_mul_mul U hK₂) hU₂)
-    hinv hK hζ hclus'
-  rw [Fintype.card_fin] at hmain
-  have htr : (Wᴴ * T₁ * W).trace = (P * T₁).trace := by
-    rw [trace_mul_comm, ← Matrix.mul_assoc, hWP]
-  rwa [htr] at hmain
+  rw [← totalCharge_onSiteCharge] at hT hc hK
+  exact exists_int_norm_trace_transportedCharge_sub_le_of_isLocalNet
+    (isLocalNet_supportedOperators X) hq.isLocalCharge hS subset_rfl subset_rfl
+    (fun Z _ ↦ subset_of_onSiteCharge_ne_zero q)
+    (fun Z _ ↦ subset_of_onSiteCharge_ne_zero q) hP hp hU hT₁ hT₂
+    hK₁ hK₂ hT₁S hT₂S hK₁S hK₂S hR₁S hR₂S hMT hMK hU₁ hU₂ hT hc hinv hK hζ hclus
 
 end OneSystem
 

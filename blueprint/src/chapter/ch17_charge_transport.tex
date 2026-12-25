@@ -180,21 +180,27 @@ argument.
 
 \begin{definition}[On-site charges]
     \label{def:onsite_charge}
-    \lean{ManyBody.IsLocalCharge, ManyBody.IsOnSiteCharge, ManyBody.regionCharge,
+    \lean{ManyBody.IsLocalCharge, ManyBody.totalCharge, ManyBody.IsOnSiteCharge,
+        ManyBody.regionCharge, ManyBody.onSiteCharge, ManyBody.isLocalCharge_onSiteCharge,
+        ManyBody.totalCharge_onSiteCharge, ManyBody.subset_of_onSiteCharge_ne_zero,
         ManyBody.IsOnSiteCharge.isLocalCharge}
     \leanok
     \uses{def:sites_supported, def:sites_local_net}
     Let $D\mapsto\mathcal A(D)$ be a net of local algebras. Local charges are Hermitian operators
-    $q_v$, one for each site $v$, with $q_v\in\mathcal A(\{v\})$ and with integer eigenvalues. For a
-    spin system, with $\mathcal A(D)$ the operators supported on $D$, they are called on-site
-    charges. The charge of a region $D$ is $Q_D=\sum_{v\in D}q_v$.
+    $q_Z\in\mathcal A(Z)$, one for each region $Z$, with integer eigenvalues and commuting with each
+    other. The charge of a region $D$ is $Q_D=\sum_{Z\subseteq D}q_Z$. On-site charges are those with
+    $q_Z=0$ unless $Z=\{v\}$ is a site; then $Q_D=\sum_{v\in D}q_v$. For a spin system, $\mathcal
+    A(D)$ consists of the operators supported on $D$.
 \end{definition}
 
 \begin{lemma}[Charge of a region]
     \label{lem:region_charge}
-    \lean{ManyBody.IsLocalCharge.regionCharge_mem, ManyBody.IsLocalCharge.isHermitian_regionCharge,
-        ManyBody.IsLocalCharge.commute, ManyBody.IsLocalCharge.commute_regionCharge,
-        ManyBody.IsLocalCharge.hermitianUnitaryPath_two_pi, ManyBody.IsOnSiteCharge.regionCharge_mem,
+    \lean{ManyBody.IsLocalCharge.totalCharge_mem, ManyBody.IsLocalCharge.sum_mem,
+        ManyBody.IsLocalCharge.isHermitian_totalCharge, ManyBody.IsLocalCharge.isHermitian_sum,
+        ManyBody.IsLocalCharge.commute_totalCharge, ManyBody.IsLocalCharge.commute_sum,
+        ManyBody.IsLocalCharge.hermitianUnitaryPath_two_pi,
+        ManyBody.IsLocalCharge.hermitianUnitaryPath_sum_two_pi,
+        ManyBody.IsOnSiteCharge.regionCharge_mem,
         ManyBody.IsOnSiteCharge.isHermitian_regionCharge, ManyBody.IsOnSiteCharge.commute,
         ManyBody.IsOnSiteCharge.commute_regionCharge,
         ManyBody.IsOnSiteCharge.hermitianUnitaryPath_two_pi, ManyBody.regionCharge_union,
@@ -206,8 +212,27 @@ argument.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:phase_near_one, lem:sites_supported_mono, lem:sites_supported_commute}
-    The charges of different sites commute, so $e^{2\pi iQ_D}$ is the product of the
-    $e^{2\pi iq_v}$, and Lemma~\ref{lem:phase_near_one} applies.
+    The charges commute, so $e^{2\pi iQ_D}$ is the product of the
+    $e^{2\pi iq_Z}$, and Lemma~\ref{lem:phase_near_one} applies.
+\end{proof}
+
+\begin{lemma}[Splitting of the charge]
+    \label{lem:charge_split}
+    \lean{ManyBody.IsLocalCharge.exists_split}
+    \leanok
+    \uses{lem:region_charge}
+    Let $S_1\subseteq S_1'$ and $S_2\subseteq S_2'$ with $S_1'\cap S_2'=\emptyset$, and let every
+    $q_Z\ne0$ with $Z\subseteq\Gamma$ which meets $S_j$ satisfy $Z\subseteq S_j'$. Let $Q_m$ be the
+    sum of the $q_Z$, $Z\subseteq\Gamma$, which meet neither $S_1$ nor $S_2$, and let $\mathcal A_j$
+    consist of the elements of $\mathcal A(S_j')$ commuting with $Q_m$. Then $\mathcal A_1$ and
+    $\mathcal A_2$ are commuting $*$-algebras with $\mathcal A(S_j)\subseteq\mathcal A_j$, and
+    $Q_\Gamma=Q_1+Q_m+Q_2$ with $Q_j\in\mathcal A_j$ Hermitian with integer eigenvalues.
+\end{lemma}
+\begin{proof}\leanok
+    Let $Q_1$ collect the $q_Z$ meeting $S_1$, and $Q_2$ those meeting $S_2$ but not $S_1$. Then
+    $Q_m\in\mathcal A(\Gamma\setminus(S_1\cup S_2))$ commutes with $\mathcal A(S_1)$ and
+    $\mathcal A(S_2)$, and with $Q_1$ and $Q_2$ since the charges commute. The algebras
+    $\mathcal A(S_j')$ commute since $S_1'$ and $S_2'$ are disjoint.
 \end{proof}
 
 \begin{theorem}[Index of charge transport, one finite system]
@@ -218,8 +243,10 @@ argument.
     \uses{def:onsite_charge, def:vector_variance}
     Let $D\mapsto\mathcal A(D)$ be a net of local algebras of matrices with local charges, for
     instance a finite spin system, where ``supported on $S$'' means ``in $\mathcal A(S)$''. Let $Q$
-    be the charge of a region $\Gamma$, $S_1$ and $S_2$ disjoint
-    regions, $U$ a unitary operator and $\Omega$ a unit vector. Let $T_j$ and $K_j$ be Hermitian
+    be the charge of a region $\Gamma$, $S_1\subseteq S_1'$ and $S_2\subseteq S_2'$ regions with
+    $S_1'\cap S_2'=\emptyset$ such that every $q_Z\ne0$, $Z\subseteq\Gamma$, which meets $S_j$ lies in
+    $S_j'$ (for on-site charges $S_j'=S_j$), $U$ a unitary operator and $\Omega$ a unit vector.
+    Let $T_j$ and $K_j$ be Hermitian
     operators supported on $S_j$, for $j=1,2$, and assume that
     \begin{enumerate}
         \item $U^\dagger K_jU$ is within $\varepsilon_U$ of an operator supported on $S_j$;
@@ -229,17 +256,16 @@ argument.
         \item $\operatorname{Var}_\Omega(Q-K_1-K_2)\le\kappa^2$;
         \item $\lvert\langle\Omega,AB\Omega\rangle
                   -\langle\Omega,A\Omega\rangle\langle\Omega,B\Omega\rangle\rvert
-                  \le\zeta\lVert A\rVert\lVert B\rVert$ for $A$ supported on $S_1$ and $B$ supported on
-              $S_2$.
+                  \le\zeta\lVert A\rVert\lVert B\rVert$ for $A$ supported on $S_1'$ and $B$ supported on
+              $S_2'$.
     \end{enumerate}
     If $\lVert T_1\rVert,\lVert K_1\rVert\le M$, then $\langle\Omega,T_1\Omega\rangle$ is within
     $125(1+M)(\varepsilon_T+\varepsilon_c+\varepsilon_U+\nu+\kappa+\sqrt\zeta)$ of an integer.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:transport_two_algebras, lem:region_charge}
-    Apply Theorem~\ref{thm:transport_two_algebras} to the algebras of operators supported on $S_1$
-    and on $S_2$, with $Q_j=Q_{\Gamma\cap S_j}$ and
-    $Q_{\mathrm m}=Q_{\Gamma\setminus(S_1\cup S_2)}$. The Hermitian part of an operator which
+    \uses{thm:transport_two_algebras, lem:charge_split}
+    Apply Theorem~\ref{thm:transport_two_algebras} to the algebras $\mathcal A_1$ and $\mathcal A_2$
+    and the splitting of Lemma~\ref{lem:charge_split}. The Hermitian part of an operator which
     approximates the Hermitian operator $U^\dagger K_jU$ approximates it equally well.
 \end{proof}
 
@@ -1005,7 +1031,8 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
 
 \begin{theorem}[Rational index, one finite system]
     \label{thm:rational_index_finite}
-    \lean{ManyBody.exists_int_norm_trace_transportedCharge_sub_le,
+    \lean{ManyBody.exists_int_norm_trace_transportedCharge_sub_le_of_isLocalNet,
+        ManyBody.exists_int_norm_trace_transportedCharge_sub_le,
         ManyBody.exists_int_norm_trace_transportedCharge_sub_le_of_isLowEnergyPatch}
     \leanok
     \uses{def:onsite_charge, def:low_energy_patch, def:gap_stability_uniformly_local}
@@ -1023,8 +1050,9 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:transport_trace, thm:patch_clustering, thm:local_charge_generator,
-        thm:spectral_flow_commutator, thm:spectral_cutoff_commute, lem:region_charge}
-    Apply Theorem~\ref{thm:transport_trace} to the operators supported on $S_1$ and on $S_2$. The
+        thm:spectral_flow_commutator, thm:spectral_cutoff_commute, lem:charge_split}
+    Apply Theorem~\ref{thm:transport_trace} to the algebras of Lemma~\ref{lem:charge_split}; for
+    on-site charges these are the operators supported on $S_1$ and on $S_2$. The
     operator $Q-D(H,-i[H,Q])$ commutes with $P$, and the generator $D(H,-i[H,Q])$ is close to
     $K_1+K_2$ by Theorem~\ref{thm:local_charge_generator}. The correlations are bounded by
     Theorem~\ref{thm:patch_clustering}.

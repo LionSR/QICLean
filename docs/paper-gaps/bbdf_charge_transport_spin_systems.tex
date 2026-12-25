@@ -99,12 +99,30 @@ ordered ground spaces, Corollary \texttt{cor: top order}. The charges of the sou
     \sigma(q_Z) & \subset\mathbb Z ,
     \label{eq:bbdf_range_charge}
 \end{align}
-with $q_Z=0$ unless the diameter of $Z$ is at most a constant. The proof uses on-site charges when it
-writes $Q$ as the sum of its parts in the strips $S_\pm$ and in the rest. For the charges
-(\ref{eq:bbdf_range_charge}) the terms $q_Z$ which meet a strip and its complement are added to the
-part in a slightly larger strip, and the commutator of $Q_S$ with a term of the Hamiltonian away from
-the boundary of $S$ vanishes as before. The definition of the on-site charge has to be replaced by
-(\ref{eq:bbdf_range_charge}) in all theorems of the chapter to remove this restriction.
+with $q_Z=0$ unless the diameter of $Z$ is at most a constant.
+
+The theorems for one finite system hold for these charges, in any net of local algebras:
+\leanid{ManyBody.exists_int_norm_trace_transportedCharge_sub_le_of_isLocalNet} in
+\doclink{QICLean/ManyBody/ChargeTransport/PatchIndex} and
+\leanid{ManyBody.exists_int_norm_transportedCharge_sub_le_of_isLocalNet} in
+\doclink{QICLean/ManyBody/ChargeTransport/Index}, with the charges
+\leanid{ManyBody.IsLocalCharge} of \doclink{QICLean/ManyBody/ChargeTransport/Charge}. The terms
+$q_Z$ which meet a strip $S_\pm$ are added to its part, which lies in a larger region $S_\pm'$; the
+part $Q_m$ of the terms meeting neither strip commutes with the algebras of $S_\pm$ and with the
+other parts, and the algebras of the theorem are the elements of the algebras of $S'_\pm$ commuting
+with $Q_m$ (\leanid{ManyBody.IsLocalCharge.exists_split}). This is the argument of the source around
+eq.~\texttt{commutations pm}. The range condition enters only as the hypothesis that every term
+meeting $S_\pm$ lies in $S'_\pm$, and the correlations are assumed small between the algebras of
+$S'_-$ and $S'_+$. The on-site statements are the case $S'_\pm=S_\pm$.
+
+The theorems on graphs and tori which build the operators $K_\pm$ from the Hamiltonian,
+\leanid{ManyBody.exists_int_norm_trace_transportedCharge_sub_le_of_isLowEnergyPatch},
+\leanid{ManyBody.exists_hasRapidDecay_trace_transportedCharge} and their consequences, are still
+stated for on-site charges. Their local fluctuation operators, in
+\doclink{QICLean/ManyBody/ChargeTransport/Fluctuations}, are built from the commutators of the
+on-site charges with the terms of the Hamiltonian; for the charges (\ref{eq:bbdf_range_charge}) the
+commutator of $Q_S$ with a term away from the boundary of $S$ vanishes as before, and the strips are
+enlarged by the range of the charges.
 
 \section{Applications of the rational index}
 The applications in arXiv:2001.06458 are proved for tori $\mathbb Z_L^d$ with equal side lengths.
