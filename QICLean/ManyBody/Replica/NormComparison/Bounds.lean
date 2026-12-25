@@ -496,7 +496,8 @@ lines 125–214) for the constants `a₀`, `C` (rough), `C₀, c₀` (moment dat
 Let `Ω` be the unit ground vector, with energy `E₀` and gap `g > 0`, of a positive
 Hamiltonian `H` on a finite product system (lines 15–19), let `X` be a physical target
 and `E` a typical Schmidt set of width `w` (`comparator:typical-set`). Put `d_* = |E|`,
-`z = ∑_{i ∈ E} p_i` and `S' = -∑_{i ∈ E} p'_i log p'_i`. There are common auxiliary labels `λ_k` such that
+`z = ∑_{i ∈ E} p_i` and `S' = -∑_{i ∈ E} p'_i log p'_i`. There are common auxiliary labels `λ_k`
+such that
 `pre_k = π_R^{λ_k}(Ω ⊗ Bell_{CR})^{⊗k} ∈ 𝒮_k` is nonzero, has norm at most one, is a
 physical mean-energy eigenvector of eigenvalue `E₀` and has label `λ_k` on both `C` and `R`
 (`comparator:prevector`, lines 131–142). The labels precede the statuses and the weight.
