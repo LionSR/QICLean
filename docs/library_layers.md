@@ -125,7 +125,7 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Analysis` | the fixed ray of a projective contraction |
 | `Analysis/Calculus` | derivatives and integrals of scalar and matrix functions, Fourier transforms, the Neumann series of an inverse |
 | `Analysis/ClusterExpansion` | the cluster expansion of the exponential of a sum of matrices |
-| `Analysis/Cohomology` | circle coefficients in degree two, rigidity of projective classes, twisted regular matrices |
+| `Analysis/Cohomology` | circle coefficients in degree two, unitary projective representations, twisted regular matrices |
 | `Analysis/Complex` | holomorphic functions on strips, interpolation |
 | `Analysis/Convexity` | operator convexity and concavity, Lieb's integrals, Jensen's inequality |
 | `Analysis/CyclicInequality` | cyclic functionals of positive vectors (Nowosad, Yamagami) |
@@ -237,7 +237,7 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Probability/Measure` | product measures |
 | `Probability/PoissonWord` | the Poisson word law and its counts |
 | `Probability/Sampling` | random sampling of subspaces and images, products of Haar unitaries of given ranks |
-| `Representation` | representations of `ZMod 2`, projective representations of `SO(3)`, the class of a unitary completion, Gauss operators |
+| `Representation` | representations of `ZMod 2`, projective representations of `SO(3)`, rigidity of projective classes, the class of a unitary completion, Gauss operators |
 | `Representation/Bell` | Schur labels on tensor powers of the maximally entangled pair |
 | `Representation/Character` | characters, irreducible labels, regular trace |
 | `Representation/Coherent` | coherent states, Husimi functions, symbols |
