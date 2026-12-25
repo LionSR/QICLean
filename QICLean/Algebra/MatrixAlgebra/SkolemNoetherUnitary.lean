@@ -55,7 +55,6 @@ section PairedBlocks
 
 variable {I J : Type*} [Finite I] [DecidableEq I] [Finite J] [DecidableEq J]
 variable {d : I → ℕ} {e : J → ℕ}
-variable [∀ i, NeZero (d i)] [∀ j, NeZero (e j)]
 
 /-- The star-algebra equivalence obtained by restricting a product equivalence
 to a supplied pair of simple matrix summands.

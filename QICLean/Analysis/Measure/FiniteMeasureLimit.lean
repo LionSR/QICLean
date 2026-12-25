@@ -36,7 +36,7 @@ namespace MeasureTheory
 /-- A continuous function on a compact space is integrable for every finite measure. -/
 theorem integrable_of_continuous_of_compactSpace {β E : Type*} [TopologicalSpace β]
     [CompactSpace β] [MeasurableSpace β] [OpensMeasurableSpace β] [NormedAddCommGroup E]
-    [SecondCountableTopologyEither β E] {k : β → E} (hk : Continuous k) (ρ : Measure β)
+    {k : β → E} (hk : Continuous k) (ρ : Measure β)
     [IsFiniteMeasure ρ] : Integrable k ρ :=
   hk.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 

@@ -15,6 +15,7 @@ import QICLean.Entropy.Relative.TensorAdditivity
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
@@ -210,15 +211,8 @@ theorem card_eigenvalueSet_piKronecker_le {σ : Matrix m m ℂ}
     ⟨piKronecker fun _ ↦ (U : Matrix m m ℂ), piKronecker_mem_unitaryGroup fun _ ↦ U.property⟩
   let Λ : (Fin n → m) → ℝ := fun ω ↦ ∏ t : Fin n, hσ.isHermitian.eigenvalues (ω t)
   have hdiag : piKronecker (fun _ : Fin n ↦ σ) =
-      Un * diagonal (fun ω ↦ (Λ ω : ℂ)) * star (Un : Matrix (Fin n → m) (Fin n → m) ℂ) := by
-    have h1 : σ = U * diagonal (fun i ↦ (hσ.isHermitian.eigenvalues i : ℂ)) *
-        (U : Matrix m m ℂ)ᴴ := by
-      conv_lhs => rw [hσ.isHermitian.spectral_theorem]
-      rfl
-    simp only [Λ, Complex.ofReal_prod]
-    rw [← piKronecker_diagonal fun _ i ↦ (hσ.isHermitian.eigenvalues i : ℂ)]
-    change _ = piKronecker _ * _ * (piKronecker _)ᴴ
-    rw [conjTranspose_piKronecker, piKronecker_mul, piKronecker_mul, ← h1]
+      Un * diagonal (fun ω ↦ (Λ ω : ℂ)) * star (Un : Matrix (Fin n → m) (Fin n → m) ℂ) :=
+    piKronecker_spectral_form fun _ ↦ hσ.isHermitian
   have hsub_Λ : hσn.eigenvalueSet ⊆ Finset.univ.image Λ := by
     intro μ hμ
     obtain ⟨ω₀, _, rfl⟩ := Finset.mem_image.mp hμ
