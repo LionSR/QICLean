@@ -1513,6 +1513,7 @@ public import QICLean.ManyBody.Dynamics.QuasiLocalConjugation
 public import QICLean.ManyBody.Dynamics.RapidDecay
 public import QICLean.ManyBody.Dynamics.RegionShell
 public import QICLean.ManyBody.Dynamics.RemovedTerms
+public import QICLean.ManyBody.Dynamics.SiteWeights
 public import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
 public import QICLean.ManyBody.Dynamics.TruncatedEvolution
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
