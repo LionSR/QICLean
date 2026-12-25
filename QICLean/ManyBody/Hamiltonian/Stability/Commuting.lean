@@ -47,19 +47,6 @@ open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder Topology
 
 namespace ManyBody
 
-/-- The error function of a condition that holds exactly beyond the distance `c` decays like every
-stretched exponential. -/
-theorem hasStretchedRate_ite_lt (c : ℕ) (a : ℝ) {α : ℝ} (hα : 0 < α) :
-    HasStretchedRate (fun l : ℕ ↦ if l < c then a else 0) α := by
-  refine ⟨|a| * Real.exp ((c : ℝ) ^ α), 1, by positivity, one_pos, fun r ↦ ?_⟩
-  beta_reduce
-  split_ifs with h
-  · rw [mul_assoc, ← Real.exp_add]
-    refine le_mul_of_one_le_right (abs_nonneg a) (Real.one_le_exp ?_)
-    have h1 : (r : ℝ) ^ α ≤ (c : ℝ) ^ α := by gcongr
-    linarith
-  · rw [abs_zero]; positivity
-
 variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
   [∀ v, DecidableEq (X v)] {ι : Type*} [Fintype ι] {T : ι → Finset V}
 
@@ -137,14 +124,15 @@ zero vector. Suppose that every operator on a ball of radius `r ≤ M`, compress
 of the ball of radius `r + l` with `c ≤ l ≤ M`, is a multiple of the identity. Under every
 perturbation on balls with terms of norm at most `J f r`, `J ≤ J₀`, the `i`-th eigenvalue of the
 Hamiltonian becomes `e + λᵢ`, up to an error `J c₁ λᵢ + ε M`, where `M` is the linear size of the
-system and `ε M ≤ C e^{-c M^β}` for any chosen exponent `β < α`. The states that come from the
+system and `ε` decays rapidly, as `f` does. If `f r ≤ C e^{-c r^α}`, then `ε M ≤ C' e^{-c' M^β}` for
+any chosen exponent `β < α`. The states that come from the
 ground space span the range of a projection `P`, and are separated by `1 / 2` from the rest of the
 spectrum. None of `J₀`, `c₁` and `ε` depends on the system. Bravyi, Hastings and Michalakis,
 arXiv:1001.0344, Theorem `thm:main`, by the method of Michalakis and Zwolak, arXiv:1109.1588. -/
 theorem exists_band_stability_of_commute (R vR c : ℕ) (b₀ Kg : ℝ) (kg : ℕ) {f : ℕ → ℝ}
-    {Cf cf α β : ℝ} (hcf : 0 < cf) (hβ : 0 < β) (hβα : β < α) (hα1 : α ≤ 1)
-    (hf : HasStretchedDecay f Cf cf α) (hf0 : ∀ r, 0 ≤ f r) :
-    ∃ J₀ : ℝ, 0 < J₀ ∧ ∃ c₁ : ℝ, 0 ≤ c₁ ∧ ∃ ε : ℕ → ℝ, HasStretchedRate ε β ∧ ∃ M₀ : ℕ,
+    {α β : ℝ} (hβ : 0 < β) (hβα : β < α) (hα1 : α ≤ 1) (hf : HasRapidDecay f) (hf0 : ∀ r, 0 ≤ f r) :
+    ∃ J₀ : ℝ, 0 < J₀ ∧ ∃ c₁ : ℝ, 0 ≤ c₁ ∧ ∃ ε : ℕ → ℝ, HasRapidDecay ε ∧
+      (HasStretchedRate f α → HasStretchedRate ε β) ∧ ∃ M₀ : ℕ,
       ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
         [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
         (G : SimpleGraph V) (Φ : Interaction X T), IsUniformlyLocal G Φ R vR b₀ Kg kg →
@@ -167,9 +155,9 @@ theorem exists_band_stability_of_commute (R vR c : ℕ) (b₀ Kg : ℝ) (kg : �
             |h.eigenvalues₀ i - (e + h₀.eigenvalues₀ i)| ≤
               J * c₁ * h₀.eigenvalues₀ i + ε M := by
   have hΔ := hasStretchedRate_ite_lt c 2 hβ
-  obtain ⟨J₀, hJ₀, c₁, hc₁, ε, -, hε, M₀, h⟩ := exists_band_stability.{uV, uX, uk} R vR b₀ Kg kg 0
-    one_pos one_pos (hΔ.hasRapidDecay hβ) hcf hβ hβα hα1 hf hf0
-  refine ⟨J₀, hJ₀, c₁, hc₁, ε, hε hΔ, M₀, ?_⟩
+  obtain ⟨J₀, hJ₀, c₁, hc₁, ε, hε, hεβ, M₀, h⟩ := exists_band_stability.{uV, uX, uk} R vR b₀ Kg kg
+    0 one_pos one_pos (hΔ.hasRapidDecay hβ) hβ hβα hα1 hf hf0
+  refine ⟨J₀, hJ₀, c₁, hc₁, ε, hε, fun h ↦ hεβ h hΔ, M₀, ?_⟩
   intro V _ _ X _ _ ι _ T G Φ hΦ hΦp hg hc hΦ0 M hM hV hP
   refine h G Φ hΦ hΦp hΦ0 ?_ M hM hV (Φ.hasLocalTQO_of_compression G hP) ?_
   · simpa using Interaction.one_sub_regionGroundProjection_le hΦp hg hc Finset.univ
@@ -183,9 +171,9 @@ source has exponential decay, `α = 1`, and the exponent `β = 3 / 8`. The terms
 projections; for these the constant `b₀`, a bound on the sum of the norms of the terms at a site,
 is a bound on their number. -/
 theorem exists_band_stability_of_tqo (R vR w : ℕ) (b₀ Kg : ℝ) (kg : ℕ) {f : ℕ → ℝ}
-    {Cf cf α β : ℝ} (hcf : 0 < cf) (hβ : 0 < β) (hβα : β < α) (hα1 : α ≤ 1)
-    (hf : HasStretchedDecay f Cf cf α) (hf0 : ∀ r, 0 ≤ f r) :
-    ∃ J₀ : ℝ, 0 < J₀ ∧ ∃ c₁ : ℝ, 0 ≤ c₁ ∧ ∃ ε : ℕ → ℝ, HasStretchedRate ε β ∧ ∃ M₀ : ℕ,
+    {α β : ℝ} (hβ : 0 < β) (hβα : β < α) (hα1 : α ≤ 1) (hf : HasRapidDecay f) (hf0 : ∀ r, 0 ≤ f r) :
+    ∃ J₀ : ℝ, 0 < J₀ ∧ ∃ c₁ : ℝ, 0 ≤ c₁ ∧ ∃ ε : ℕ → ℝ, HasRapidDecay ε ∧
+      (HasStretchedRate f α → HasStretchedRate ε β) ∧ ∃ M₀ : ℕ,
       ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
         [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
         (G : SimpleGraph V) (Φ : Interaction X T), IsUniformlyLocal G Φ R vR b₀ Kg kg →
@@ -203,9 +191,9 @@ theorem exists_band_stability_of_tqo (R vR w : ℕ) (b₀ Kg : ℝ) (kg : ℕ) {
           ∀ (h₀ : Φ.hamiltonian.IsHermitian) (h : (Φ.hamiltonian + Ψ.hamiltonian).IsHermitian) i,
             |h.eigenvalues₀ i - (e + h₀.eigenvalues₀ i)| ≤
               J * c₁ * h₀.eigenvalues₀ i + ε M := by
-  obtain ⟨J₀, hJ₀, c₁, hc₁, ε, hε, M₀, h⟩ := exists_band_stability_of_commute.{uV, uX, uk} R vR
-    (R + w) b₀ Kg kg hcf hβ hβα hα1 hf hf0
-  refine ⟨J₀, hJ₀, c₁, hc₁, ε, hε, M₀, ?_⟩
+  obtain ⟨J₀, hJ₀, c₁, hc₁, ε, hε, hεβ, M₀, h⟩ := exists_band_stability_of_commute.{uV, uX, uk} R
+    vR (R + w) b₀ Kg kg hβ hβα hα1 hf hf0
+  refine ⟨J₀, hJ₀, c₁, hc₁, ε, hε, hεβ, M₀, ?_⟩
   intro V _ _ X _ _ ι _ T G Φ hΦ hΦp hg hc hΦ0 M hM hV h1 h2
   exact h G Φ hΦ hΦp hg hc hΦ0 M hM hV fun u r l hr hl _ O hO ↦
     Interaction.exists_compression_of_tqo hΦp hc hΦ.edist_le h1 h2 u hr hl hO

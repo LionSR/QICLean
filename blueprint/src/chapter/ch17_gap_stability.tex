@@ -34,18 +34,28 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     $c>0$ with $\lvert f(r)\rvert\le Ce^{-cr^\alpha}$ for all $r$.
 \end{definition}
 
+\begin{definition}[Decay rate]
+    \label{def:gap_stability_decay_rate}
+    \lean{ManyBody.HasDecayRate}
+    \leanok
+    \uses{def:gap_stability_rapid_decay, def:gap_stability_stretched_rate}
+    Let $\alpha\ge0$. A function $f:\N\to\R$ has the decay rate $\alpha$ if it decays rapidly and, in
+    case $\alpha>0$, has the stretched-exponential rate $\alpha$. The rate $0$ is rapid decay.
+\end{definition}
+
 \begin{lemma}[Operations on stretched-exponential rates]
     \label{lem:gap_stability_stretched_rate_operations}
     \lean{ManyBody.HasStretchedRate.add, ManyBody.HasStretchedRate.const_mul,
         ManyBody.HasStretchedRate.sqrt, ManyBody.HasStretchedRate.pow_mul,
         ManyBody.HasStretchedRate.comp_of_le, ManyBody.HasStretchedRate.of_le_exponent,
-        ManyBody.HasStretchedRate.hasRapidDecay}
+        ManyBody.HasStretchedRate.hasRapidDecay, ManyBody.hasStretchedRate_ite_lt}
     \leanok
     \uses{def:gap_stability_stretched_rate, def:gap_stability_rapid_decay}
     Let $f$ and $g$ have the rate $\alpha>0$, and let $a\in\R$ and $k\in\N$. Then $f+g$, $af$
     and $\sqrt f$ have the rate $\alpha$, $f$ has every rate $\beta\in(0,\alpha]$, and $f$ decays
     rapidly. If $\alpha\le1$, then $(r+1)^kf(r)$ and $f(\varphi(r))$ have the rate $\alpha$ for every
-    $\varphi:\N\to\N$ with $r\le2\varphi(r)+1$.
+    $\varphi:\N\to\N$ with $r\le2\varphi(r)+1$. A function that vanishes from some point on has every
+    rate.
 \end{lemma}
 \begin{proof}\leanok
     The function $(r+1)^ke^{-cr^\alpha/2}$ is bounded, which gives the statements on the product and
@@ -58,20 +68,23 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     \lean{ManyBody.HasRapidDecay.mono, ManyBody.HasRapidDecay.add,
         ManyBody.HasRapidDecay.const_mul, ManyBody.HasRapidDecay.pow_mul,
         ManyBody.HasRapidDecay.sqrt, ManyBody.HasRapidDecay.comp_of_le,
-        ManyBody.HasRapidDecay.tendsto_zero}
+        ManyBody.HasRapidDecay.comp_sqrt, ManyBody.HasRapidDecay.tendsto_zero,
+        ManyBody.HasRapidDecay.summable}
     \leanok
     \uses{def:gap_stability_rapid_decay}
     Let $f$ and $g$ decay rapidly, $a\in\R$ and $k\in\N$. Then $f+g$, $af$,
     $(r+1)^kf(r)$ and $\sqrt{f}$ decay rapidly, where the square root of a negative number
     is $0$; so does every function dominated by $\lvert f\rvert$, and so does
-    $r\mapsto f(\varphi(r))$ for every $\varphi:\N\to\N$ with $r\le2\varphi(r)+1$.
-    Moreover, $f(r)\to0$ as $r\to\infty$.
+    $r\mapsto f(\varphi(r))$ for every $\varphi:\N\to\N$ with $r\le2\varphi(r)+1$, and for
+    $\varphi(r)=\lfloor\sqrt r\rfloor$.
+    Moreover, $f(r)\to0$ as $r\to\infty$, and $\sum_rf(r)$ converges.
 \end{lemma}
 \begin{proof}\leanok
-    The product uses the exponent $q+k$ and the square root the exponent $2q$. For the
-    last claim, $r+1\le2(\varphi(r)+1)$, so $\lvert f(\varphi(r))\rvert\le
-        C(\varphi(r)+1)^{-q}\le2^qC(r+1)^{-q}$. The limit is the case $q=1$ of the
-    definition.
+    The product uses the exponent $q+k$ and the square root the exponent $2q$. For
+    $r\le2\varphi(r)+1$ one has $r+1\le2(\varphi(r)+1)$, so $\lvert f(\varphi(r))\rvert\le
+        C(\varphi(r)+1)^{-q}\le2^qC(r+1)^{-q}$. For $\varphi(r)=\lfloor\sqrt r\rfloor$ use
+    $r+1\le(\varphi(r)+1)^2$ and the exponent $2q$. The limit is the case $q=1$ of the
+    definition, and the sum the case $q=2$.
 \end{proof}
 
 \begin{lemma}[Nonincreasing majorants]
@@ -91,6 +104,41 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     $f(q+r)\le C(q+1)^{-p}(r+1)^{-2}$, so the series converges and
     $F(q)\le C(q+1)^{-p}\sum_{r\ge0}(r+1)^{-2}$. If $f(r)\le Ce^{-cr^\alpha}$, use
     $(q+r)^\alpha\ge\frac12(q^\alpha+r^\alpha)$ and the summability of $e^{-cr^\alpha/2}$.
+\end{proof}
+
+\begin{lemma}[Operations on decay rates]
+    \label{lem:gap_stability_decay_rate_operations}
+    \lean{ManyBody.HasDecayRate.mono, ManyBody.HasDecayRate.add, ManyBody.HasDecayRate.const_mul,
+        ManyBody.HasDecayRate.pow_mul, ManyBody.HasDecayRate.comp_of_le, ManyBody.HasDecayRate.of_le,
+        ManyBody.HasDecayRate.exists_antitone_majorant, ManyBody.HasDecayRate.sum_antidiagonal}
+    \leanok
+    \uses{def:gap_stability_decay_rate}
+    Let $f$ and $g$ have the decay rate $\alpha\in[0,1]$, and let $a\in\R$ and $k\in\N$. Then
+    $f+g$, $af$, $(r+1)^kf(r)$, $f(\varphi(r))$ for $\varphi:\N\to\N$ with $r\le2\varphi(r)+1$, and
+    every function dominated by $\lvert f\rvert$ have the rate $\alpha$, and $f$ has every rate
+    $\beta\in[0,\alpha]$. There is a nonincreasing $F\ge0$ of the rate $\alpha$ with $F(0)\ge1$ and
+    $\lvert f\rvert\le F$. The convolution $\sum_{r+l=q}f(r)g(l)$ has the rate $\alpha$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:gap_stability_rapid_decay_operations, lem:gap_stability_stretched_rate_operations,
+        lem:gap_stability_rapid_decay_majorants}
+    The first claims combine the corresponding ones for rapid decay and for stretched-exponential
+    rates. For the convolution let $F$ and $G$ be nonincreasing majorants of $f$ and $g$. One of
+    $r$ and $l$ is at least $\lfloor q/2\rfloor$, so the sum is at most
+    $(q+1)\bigl(F(0)G(\lfloor q/2\rfloor)+F(\lfloor q/2\rfloor)G(0)\bigr)$.
+\end{proof}
+
+\begin{lemma}[Rapid decay from one bound for every power]
+    \label{lem:gap_stability_rapid_decay_of_powers}
+    \lean{ManyBody.exists_hasRapidDecay_of_forall_pow}
+    \leanok
+    \uses{def:gap_stability_rapid_decay}
+    Let $C_m\ge0$ for $m\in\N$. There is a function $F\ge0$ of rapid decay such that, for all
+    $r\in\N$, $a\ge0$ and $x\in\R$, the bounds $x\le a\,C_m(r+1)^{-m}$ for all $m$ imply
+    $x\le aF(r)$.
+\end{lemma}
+\begin{proof}\leanok
+    Take $F(r)=\inf_mC_m(r+1)^{-m}$.
 \end{proof}
 
 \section{Projections and norms}

@@ -26,9 +26,10 @@ supports contain two sites `x` and `y` sum to at most `b F(d(x, y))`. The consta
 * `ManyBody.IsDecayFunction` — uniform summability and the convolution condition.
 * `ManyBody.HasDecayBound` — the decay condition on a family of supports with weights.
 * `ManyBody.stretchedDecayFunction` — the function `e^{-c d^α} (d + 1)^{-k}` of the distance.
-* `ManyBody.HasStretchedDecay` — the bound `f r ≤ C e^{-c r^α}`.
+* `ManyBody.HasStretchedRate` — the bound `|f r| ≤ C e^{-c r^α}` for some `C` and `c > 0`.
 * `ManyBody.HasStretchedRate` — the same bound on `|f r|` for some constants.
 * `ManyBody.HasRapidDecay` — decay faster than every power of the radius.
+* `ManyBody.HasDecayRate` — the scale of rates `α ∈ [0, 1]`, where `0` stands for rapid decay.
 
 ## References
 
@@ -72,18 +73,20 @@ Nachtergaele and Sims, arXiv:1102.0842, the remarks after eq. `eq:Fgrowth` on `F
 noncomputable def stretchedDecayFunction (c α : ℝ) (k : ℕ) (d : ℕ∞) : ℝ :=
   if d = ⊤ then 0 else Real.exp (-(c * (d.toNat : ℝ) ^ α)) / ((d.toNat : ℝ) + 1) ^ k
 
-/-- **Stretched-exponential decay** `f r ≤ C e^{-c r^α}` of a function of the radius. -/
-def HasStretchedDecay (f : ℕ → ℝ) (C c α : ℝ) : Prop :=
-  ∀ r : ℕ, f r ≤ C * Real.exp (-(c * (r : ℝ) ^ α))
-
 /-- **Stretched-exponential rate**: `|f r| ≤ C e^{-c r^α}` for some `C` and some `c > 0`. -/
 def HasStretchedRate (f : ℕ → ℝ) (α : ℝ) : Prop :=
-  ∃ C c : ℝ, 0 ≤ C ∧ 0 < c ∧ HasStretchedDecay (fun r ↦ |f r|) C c α
+  ∃ C c : ℝ, 0 ≤ C ∧ 0 < c ∧ ∀ r : ℕ, |f r| ≤ C * Real.exp (-(c * (r : ℝ) ^ α))
 
 /-- **Rapid decay**: `f` decreases faster than every power of the radius. Michalakis and Zwolak,
 arXiv:1109.1588, leave the rate of a "rapidly decaying function" open after Definition
 `defn:perturbation`; this is the reading used for the local indistinguishability. -/
 def HasRapidDecay (f : ℕ → ℝ) : Prop :=
   ∀ q : ℕ, ∃ C : ℝ, ∀ r : ℕ, |f r| ≤ C / ((r : ℝ) + 1) ^ q
+
+/-- **Decay with the rate `α ≥ 0`.** For `α > 0` this is a stretched exponential `C e^{-c r^α}`, and
+the rate `0` stands for rapid decay. An argument that maps the exponent `α` to `α β` with a fixed
+`β` treats the two cases at once. -/
+def HasDecayRate (f : ℕ → ℝ) (α : ℝ) : Prop :=
+  HasRapidDecay f ∧ (0 < α → HasStretchedRate f α)
 
 end ManyBody

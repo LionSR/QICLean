@@ -133,21 +133,25 @@ theorem continuous_regionShell (r : ℕ) :
 
 variable {G S A}
 
-/-- **Exactness at the radius `|V|`.** If the localization errors are bounded by `K e^{-c l^α}`,
-then the operator equals its region expectation onto the neighbourhood of radius `|V|`. -/
-theorem regionExpectation_graphNeighborhood_eq_self {K c α : ℝ} (hc : 0 < c) (hα : 0 < α)
-    (h : ∀ l : ℕ, ‖A - regionExpectation (graphNeighborhood G S l) A‖ ≤
-      K * Real.exp (-(c * (l : ℝ) ^ α))) {l : ℕ} (hl : Fintype.card V ≤ l) :
-    regionExpectation (graphNeighborhood G S l) A = A := by
-  have hlim : Filter.Tendsto (fun m : ℕ ↦ K * Real.exp (-(c * (m : ℝ) ^ α))) Filter.atTop
-      (nhds 0) := by
-    rw [← mul_zero K]
-    exact (Real.tendsto_exp_neg_atTop_nhds_zero.comp (((tendsto_rpow_atTop hα).comp
-      tendsto_natCast_atTop_atTop).const_mul_atTop hc)).const_mul K
-  refine (sub_eq_zero.mp (norm_le_zero_iff.mp (ge_of_tendsto hlim ?_))).symm
+/-- **Exactness at the radius `|V|`.** If the localization errors are bounded by a function that
+tends to zero, then the operator equals its region expectation onto the neighbourhood of radius
+`|V|`. -/
+theorem regionExpectation_graphNeighborhood_eq_self {F : ℕ → ℝ}
+    (hF : Filter.Tendsto F Filter.atTop (nhds 0))
+    (h : ∀ l : ℕ, ‖A - regionExpectation (graphNeighborhood G S l) A‖ ≤ F l) {l : ℕ}
+    (hl : Fintype.card V ≤ l) : regionExpectation (graphNeighborhood G S l) A = A := by
+  refine (sub_eq_zero.mp (norm_le_zero_iff.mp (ge_of_tendsto hF ?_))).symm
   filter_upwards [Filter.eventually_ge_atTop l] with m hm
   rw [← graphNeighborhood_eq_of_card_le G S hl hm]
   exact h m
+
+/-- The shell of radius `r + 1` is bounded by the localization errors at the radii `r` and
+`r + 1`. -/
+theorem norm_regionShell_succ_le (r : ℕ) :
+    ‖regionShell G S A (r + 1)‖ ≤ ‖A - regionExpectation (graphNeighborhood G S r) A‖ +
+      ‖A - regionExpectation (graphNeighborhood G S (r + 1)) A‖ := by
+  rw [regionShell, ← sub_sub_sub_cancel_left _ _ A]
+  exact norm_sub_le _ _
 
 /-- **Norms of the shells.** If `‖A‖ ≤ a` and the localization error at every radius `l` is at most
 `K e^{-c l^α}`, with `0 < α ≤ 1`, then the shell of radius `r` has norm at most
@@ -174,9 +178,7 @@ theorem norm_regionShell_le {a K c α : ℝ} (hK : 0 ≤ K) (hc : 0 ≤ c) (hα 
       linarith
     calc ‖regionShell G S A (r + 1)‖
         ≤ ‖A - regionExpectation (graphNeighborhood G S r) A‖ +
-          ‖A - regionExpectation (graphNeighborhood G S (r + 1)) A‖ := by
-          rw [regionShell, ← sub_sub_sub_cancel_left _ _ A]
-          exact norm_sub_le _ _
+          ‖A - regionExpectation (graphNeighborhood G S (r + 1)) A‖ := norm_regionShell_succ_le r
       _ ≤ K * Real.exp (-(c * (r : ℝ) ^ α)) + K * Real.exp (-(c * (r : ℝ) ^ α)) :=
           add_le_add (h r) ((h (r + 1)).trans (by gcongr))
       _ = 2 * K * Real.exp (-(c * (r : ℝ) ^ α)) := by ring
@@ -206,15 +208,15 @@ theorem shellInteraction_term (k : ι × Fin (Fintype.card V + 1)) :
 variable {G T A}
 
 /-- The shells sum to the operators, if the localization errors tend to zero. -/
-theorem hamiltonian_shellInteraction [Fintype ι] {K : ι → ℝ} {c α : ℝ} (hc : 0 < c) (hα : 0 < α)
-    (h : ∀ i, ∀ l : ℕ, ‖A i - regionExpectation (graphNeighborhood G (T i) l) (A i)‖ ≤
-      K i * Real.exp (-(c * (l : ℝ) ^ α))) :
+theorem hamiltonian_shellInteraction [Fintype ι] {F : ι → ℕ → ℝ}
+    (hF : ∀ i, Filter.Tendsto (F i) Filter.atTop (nhds 0))
+    (h : ∀ i, ∀ l : ℕ, ‖A i - regionExpectation (graphNeighborhood G (T i) l) (A i)‖ ≤ F i l) :
     (shellInteraction G T A).hamiltonian = ∑ i, A i := by
   rw [LocalInteraction.hamiltonian, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   simp only [shellInteraction_term]
   rw [Fin.sum_univ_eq_sum_range (fun r ↦ regionShell G (T i) (A i) r), sum_regionShell]
-  exact regionExpectation_graphNeighborhood_eq_self hc hα (h i) le_rfl
+  exact regionExpectation_graphNeighborhood_eq_self (hF i) (h i) le_rfl
 
 end Interaction
 

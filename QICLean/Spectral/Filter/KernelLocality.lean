@@ -15,10 +15,11 @@ import Aesop.Main
 # Locality of time averages against kernels with stretched-exponential decay
 
 Let `|k(t)| ≤ C₀ e^{-c₀ |t|^α}` with `0 < α ≤ 1`, and let `L` be a continuous linear map with
-`‖L f(t)‖ ≤ K e^{v|t| - m}`, as for the part of a Heisenberg evolution outside a region at distance
-`m`, and `‖L f(t)‖ ≤ a`. Then `L` sends the average `∫ k(t) f(t) dt` to a vector of norm at most
-`(K + a) C e^{-c m^α}`, with `C` and `c` depending only on `C₀`, `c₀`, `α` and `v`. For the times
-`|t| ≤ m / (2v)` the first bound is at most `K e^{-m/2}`; for the others the kernel is small.
+`‖L f(t)‖ ≤ ε + K e^{v|t| - m}`, as for the part of a Heisenberg evolution outside a region at
+distance `m`, and `‖L f(t)‖ ≤ a`. Then `L` sends the average `∫ k(t) f(t) dt` to a vector of norm at
+most `(K + a) C e^{-c m^α} + C ε`, with `C` and `c` depending only on `C₀`, `c₀`, `α` and `v`. For
+the times `|t| ≤ m / (2v)` the first bound is at most `ε + K e^{-m/2}`; for the others the kernel is
+small.
 
 `SpectralFilter.norm_filterIntegral_sub_map_le` is the case of the kernel of the area-law
 manuscript, with explicit constants.
@@ -55,8 +56,8 @@ theorem integrable_exp_neg_mul_abs_rpow {b α : ℝ} (hb : 0 < b) (hα : 0 < α)
 universe uE uF
 
 /-- **Locality of an average against a kernel with stretched-exponential decay.** If
-`‖L f(t)‖ ≤ a` and `‖L f(t)‖ ≤ K e^{v|t| - m}` for all `t`, then
-`‖L ∫ k(t) f(t) dt‖ ≤ (K + a) C e^{-c m^α}`. The constants depend on the bound
+`‖L f(t)‖ ≤ a` and `‖L f(t)‖ ≤ ε + K e^{v|t| - m}` for all `t`, then
+`‖L ∫ k(t) f(t) dt‖ ≤ (K + a) C e^{-c m^α} + C ε`. The constants depend on the bound
 `C₀ e^{-c₀ |t|^α}` of the kernel and on the velocity `v`. No measurability is assumed: the integral
 of a function that is not integrable is zero. -/
 theorem exists_norm_map_integral_smul_le {α C₀ c₀ v : ℝ} (hα : 0 < α) (hα1 : α ≤ 1)
@@ -65,21 +66,21 @@ theorem exists_norm_map_integral_smul_le {α C₀ c₀ v : ℝ} (hα : 0 < α) (
       (∀ t, |k t| ≤ C₀ * Real.exp (-(c₀ * |t| ^ α))) →
       ∀ {E : Type uE} {F : Type uF} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
         [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] (f : ℝ → E) (L : E →L[ℝ] F)
-        {a K m : ℝ}, 0 ≤ K → 0 ≤ m → (∀ t, ‖L (f t)‖ ≤ a) →
-        (∀ t, ‖L (f t)‖ ≤ K * Real.exp (v * |t| - m)) →
-        ‖L (∫ t, k t • f t)‖ ≤ (K + a) * (C * Real.exp (-(c * m ^ α))) := by
+        {a K m ε : ℝ}, 0 ≤ K → 0 ≤ m → 0 ≤ ε → (∀ t, ‖L (f t)‖ ≤ a) →
+        (∀ t, ‖L (f t)‖ ≤ ε + K * Real.exp (v * |t| - m)) →
+        ‖L (∫ t, k t • f t)‖ ≤ (K + a) * (C * Real.exp (-(c * m ^ α))) + C * ε := by
   set J := ∫ t : ℝ, Real.exp (-(c₀ / 2 * |t| ^ α))
   have hJ : 0 ≤ J := integral_nonneg fun t ↦ (Real.exp_pos _).le
   set c := min (1 / 2) (c₀ / 2 * (1 / (2 * v)) ^ α)
   have hc : 0 < c := lt_min (by norm_num) (by positivity)
   refine ⟨C₀ * Real.exp (1 / 2) * J + 1, c, by positivity, hc, ?_⟩
-  intro k hk E F _ _ _ _ _ _ f L a K m hK hm hfa hfK
+  intro k hk E F _ _ _ _ _ _ f L a K m ε hK hm hε hfa hfK
   have ha : 0 ≤ a := (norm_nonneg _).trans (hfa 0)
   have hmα : 0 ≤ m ^ α := Real.rpow_nonneg hm _
   have hhalf : 1 ≤ Real.exp (1 / 2 : ℝ) := Real.one_le_exp (by norm_num)
   -- The pointwise bound.
-  have hpt (t : ℝ) : ‖k t • L (f t)‖ ≤ C₀ * Real.exp (1 / 2) * (K + a) *
-      Real.exp (-(c * m ^ α)) * Real.exp (-(c₀ / 2 * |t| ^ α)) := by
+  have hpt (t : ℝ) : ‖k t • L (f t)‖ ≤ C₀ * Real.exp (1 / 2) *
+      ((K + a) * Real.exp (-(c * m ^ α)) + ε) * Real.exp (-(c₀ / 2 * |t| ^ α)) := by
     have htα : 0 ≤ |t| ^ α := Real.rpow_nonneg (abs_nonneg t) _
     have hsplit : Real.exp (-(c₀ * |t| ^ α)) =
         Real.exp (-(c₀ / 2 * |t| ^ α)) * Real.exp (-(c₀ / 2 * |t| ^ α)) := by
@@ -101,11 +102,14 @@ theorem exists_norm_map_integral_smul_le {α C₀ c₀ v : ℝ} (hα : 0 < α) (
         linarith
       calc |k t| * ‖L (f t)‖
           ≤ C₀ * Real.exp (-(c₀ / 2 * |t| ^ α)) *
-            (K * (Real.exp (1 / 2) * Real.exp (-(c * m ^ α)))) := by
+            (ε + K * (Real.exp (1 / 2) * Real.exp (-(c * m ^ α)))) := by
             gcongr
             exact (hfK t).trans (by gcongr)
-        _ ≤ C₀ * Real.exp (-(c₀ / 2 * |t| ^ α)) *
-            ((K + a) * (Real.exp (1 / 2) * Real.exp (-(c * m ^ α)))) := by gcongr; linarith
+        _ ≤ C₀ * Real.exp (-(c₀ / 2 * |t| ^ α)) * (Real.exp (1 / 2) * ε +
+            (K + a) * (Real.exp (1 / 2) * Real.exp (-(c * m ^ α)))) := by
+            gcongr
+            · exact le_mul_of_one_le_left hε hhalf
+            · linarith
         _ = _ := by ring
     · have hpow : c * m ^ α ≤ c₀ / 2 * |t| ^ α := by
         calc c * m ^ α ≤ c₀ / 2 * (1 / (2 * v)) ^ α * m ^ α := by gcongr; exact min_le_right _ _
@@ -124,7 +128,9 @@ theorem exists_norm_map_integral_smul_le {α C₀ c₀ v : ℝ} (hα : 0 < α) (
             (Real.exp (1 / 2) * (K + a)) := by
             gcongr
             nlinarith [mul_nonneg (sub_nonneg.mpr hhalf) (add_nonneg hK ha)]
-        _ = _ := by ring
+        _ = C₀ * Real.exp (1 / 2) * ((K + a) * Real.exp (-(c * m ^ α)) + 0) *
+            Real.exp (-(c₀ / 2 * |t| ^ α)) := by ring
+        _ ≤ _ := by gcongr
   -- The integral.
   by_cases hint : Integrable fun t ↦ k t • f t
   · rw [← L.integral_comp_comm hint]
@@ -133,10 +139,9 @@ theorem exists_norm_map_integral_smul_le {α C₀ c₀ v : ℝ} (hα : 0 < α) (
       ((integrable_exp_neg_mul_abs_rpow (half_pos hc₀) hα).const_mul _)
       (Filter.Eventually.of_forall hpt)).trans ?_
     rw [integral_const_mul]
-    have : 0 ≤ (K + a) * Real.exp (-(c * m ^ α)) := by positivity
-    calc C₀ * Real.exp (1 / 2) * (K + a) * Real.exp (-(c * m ^ α)) * J
-        = (K + a) * Real.exp (-(c * m ^ α)) * (C₀ * Real.exp (1 / 2) * J) := by ring
-      _ ≤ (K + a) * Real.exp (-(c * m ^ α)) * (C₀ * Real.exp (1 / 2) * J + 1) := by
+    calc C₀ * Real.exp (1 / 2) * ((K + a) * Real.exp (-(c * m ^ α)) + ε) * J
+        = ((K + a) * Real.exp (-(c * m ^ α)) + ε) * (C₀ * Real.exp (1 / 2) * J) := by ring
+      _ ≤ ((K + a) * Real.exp (-(c * m ^ α)) + ε) * (C₀ * Real.exp (1 / 2) * J + 1) := by
           gcongr; linarith
       _ = _ := by ring
   · rw [integral_undef hint, map_zero, norm_zero]

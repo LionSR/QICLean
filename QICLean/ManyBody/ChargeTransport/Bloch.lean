@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.ChargeTransport.Fluctuations
 public import QICLean.ManyBody.ChargeTransport.Torus
+import QICLean.ManyBody.Dynamics.DecayFunction.Perturbation
 import QICLean.Analysis.Exponential.MatrixFilter
 import QICLean.ManyBody.ChargeTransport.TorusConnected
 import QICLean.ManyBody.ChargeTransport.TorusGapped
@@ -186,7 +187,8 @@ theorem exists_hasRapidDecay_current (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR :
   rw [hJeq]
   have hH := Φ.isHermitian_hamiltonian hHerm
   have hmem : Ω ∈ groundSpace Φ.hamiltonian E := hline ▸ Submodule.mem_span_singleton_self Ω
-  have hdec := hΦ.hasDecayBound (d + 2)
+  have hdec := hΦ.hasDecayBound zero_le_one zero_le_one (d + 2)
+  rw [Real.rpow_one, one_mul] at hdec
   have hJh : J.IsHermitian := (isSelfAdjoint_sum _ fun i _ ↦
     (isHermitian_chargeCurrent hHerm hq _ i).isSelfAdjoint).isHermitian
   set x : ℝ := (⟪Ω, toEuclideanCLM (𝕜 := ℂ) J Ω⟫_ℂ).re

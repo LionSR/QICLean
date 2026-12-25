@@ -86,6 +86,19 @@ theorem stretchedDecayFunction_le_exp_mul (hc : 0 ≤ c) (hα : 0 ≤ α) (k : �
       Real.exp_zero, mul_one_div]
     gcongr
 
+/-- **Beyond the distance `l`** a further power `m` of the distance gives a factor
+`(l + 1)^{-m}`. -/
+theorem stretchedDecayFunction_zero_add_le (α : ℝ) (k m : ℕ) {l : ℕ} {d : ℕ∞} (hl : (l : ℕ∞) ≤ d) :
+    stretchedDecayFunction 0 α (k + m) d ≤
+      1 / ((l : ℝ) + 1) ^ m * stretchedDecayFunction 0 α k d := by
+  induction d using ENat.recTopCoe with
+  | top => simp
+  | coe d =>
+    have hl' : (l : ℝ) ≤ d := by exact_mod_cast hl
+    rw [stretchedDecayFunction_natCast, stretchedDecayFunction_natCast, zero_mul, neg_zero,
+      Real.exp_zero, pow_add, one_div_mul_one_div, mul_comm (((l : ℝ) + 1) ^ m)]
+    gcongr
+
 /-- `1/((1 + d)(1 + e))^k ≤ 2^k/(1 + f)^k (1/(1 + d)^k + 1/(1 + e)^k)` for `f ≤ d + e`. -/
 private theorem inv_pow_mul_inv_pow_le {a b x : ℝ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hx : 1 ≤ x)
     (h : x + 1 ≤ a + b) (k : ℕ) :
@@ -226,6 +239,26 @@ theorem sum_stretchedDecayFunction_le_exp {c α : ℝ} (hc : 0 ≤ c) (hα : 0 �
         gcongr
         exact sum_stretchedDecayFunction_le le_rfl hG x
     _ = _ := mul_comm _ _
+
+/-- **The tail of a power beyond a distance `l`.** `∑_{y ∈ D} (d(x, y) + 1)^{-(kg + 2 + m)}` is at
+most `2 |Kg| (l + 1)^{-m}` when all sites of `D` are at distance at least `l` from `x`. -/
+theorem sum_stretchedDecayFunction_zero_add_le (α : ℝ)
+    (hG : ∀ x (d : ℕ), ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
+      Kg * ((d : ℝ) + 1) ^ kg) (m : ℕ) (x : V) {D : Finset V} {l : ℕ}
+    (hl : ∀ y ∈ D, (l : ℕ∞) ≤ G.edist x y) :
+    ∑ y ∈ D, stretchedDecayFunction 0 α (kg + 2 + m) (G.edist x y) ≤
+      2 * |Kg| / ((l : ℝ) + 1) ^ m := by
+  calc _ ≤ ∑ y ∈ D, 1 / ((l : ℝ) + 1) ^ m * stretchedDecayFunction 0 α (kg + 2) (G.edist x y) :=
+        Finset.sum_le_sum fun y hy ↦ stretchedDecayFunction_zero_add_le α _ m (hl y hy)
+    _ ≤ 1 / ((l : ℝ) + 1) ^ m * ∑ y, stretchedDecayFunction 0 α (kg + 2) (G.edist x y) := by
+        rw [← Finset.mul_sum]
+        gcongr
+        · exact fun y _ _ ↦ stretchedDecayFunction_nonneg _ _ _ _
+        · exact D.subset_univ
+    _ ≤ 1 / ((l : ℝ) + 1) ^ m * (2 * |Kg|) := by
+        gcongr
+        exact sum_stretchedDecayFunction_le le_rfl hG x
+    _ = _ := by ring
 
 /-- The stretched-exponential functions are decay functions, with explicit constants. -/
 theorem isDecayFunction_stretchedDecayFunction {c α : ℝ} (hc : 0 ≤ c) (hα : 0 < α) (hα1 : α ≤ 1)

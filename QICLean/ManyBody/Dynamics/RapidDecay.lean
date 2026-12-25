@@ -31,7 +31,10 @@ nonincreasing majorants of the function and of its tail sums.
 * `ManyBody.HasRapidDecay.tendsto_zero` — rapid decay implies convergence to zero.
 * `ManyBody.HasRapidDecay.exists_antitone_majorant` — a nonincreasing majorant.
 * `ManyBody.HasRapidDecay.exists_antitone_tail` — a nonincreasing majorant of the tail sums.
-* `ManyBody.HasStretchedDecay.hasRapidDecay` — stretched-exponential decay is rapid.
+* `ManyBody.HasStretchedRate.hasRapidDecay` — stretched-exponential decay is rapid.
+* `ManyBody.HasRapidDecay.summable` — rapid decay implies summability.
+* `ManyBody.exists_hasRapidDecay_of_forall_pow` — rapid decay from one bound for every power.
+* `ManyBody.HasDecayRate.sum_antidiagonal` — convolutions, for the scale of rates.
 -/
 
 @[expose] public section
@@ -41,6 +44,11 @@ namespace ManyBody
 namespace HasStretchedRate
 
 variable {f g : ℕ → ℝ} {α : ℝ}
+
+/-- A function dominated by one with a stretched-exponential rate has this rate. -/
+theorem mono (hg : HasStretchedRate g α) (h : ∀ r, |f r| ≤ |g r|) : HasStretchedRate f α := by
+  obtain ⟨C, c, hC, hc, h'⟩ := hg
+  exact ⟨C, c, hC, hc, fun r ↦ (h r).trans (h' r)⟩
 
 theorem add (hf : HasStretchedRate f α) (hg : HasStretchedRate g α) :
     HasStretchedRate (fun r ↦ f r + g r) α := by
@@ -146,6 +154,7 @@ theorem exists_shift_bound (hα : 0 < α) (hα1 : α ≤ 1) (hf : HasStretchedRa
     _ = _ := by ring
 
 end HasStretchedRate
+
 namespace HasRapidDecay
 
 variable {f g : ℕ → ℝ}
@@ -204,12 +213,30 @@ theorem comp_of_le (hf : HasRapidDecay f) {φ : ℕ → ℕ} (hφ : ∀ r, r ≤
   rw [div_le_div_iff₀ (by positivity) (by positivity), mul_assoc, ← mul_pow]
   gcongr
 
+/-- Rapid decay in `√r` is rapid decay in `r`. -/
+theorem comp_sqrt (hf : HasRapidDecay f) : HasRapidDecay fun r ↦ f r.sqrt := fun q ↦ by
+  obtain ⟨C, hC0, hC⟩ := hf.exists_nonneg_bound (2 * q)
+  refine ⟨C, fun r ↦ (hC _).trans ?_⟩
+  have h1 : (r : ℝ) + 1 ≤ ((r.sqrt : ℝ) + 1) ^ 2 := by
+    exact_mod_cast r.lt_succ_sqrt'
+  rw [_root_.pow_mul]
+  gcongr
+
 /-- A function of rapid decay tends to zero. -/
 theorem tendsto_zero (hf : HasRapidDecay f) : Filter.Tendsto f Filter.atTop (nhds 0) := by
   obtain ⟨C, hC⟩ := hf 1
   refine squeeze_zero_norm (a := fun r : ℕ ↦ C * (1 / ((r : ℝ) + 1))) (fun r ↦ ?_) ?_
   · simpa [div_eq_mul_inv] using hC r
   · simpa using tendsto_one_div_add_atTop_nhds_zero_nat.const_mul C
+
+private theorem summable_one_div_add_one_sq : Summable fun r : ℕ ↦ 1 / ((r : ℝ) + 1) ^ 2 := by
+  simpa using (summable_nat_add_iff 1).mpr (Real.summable_one_div_nat_pow.mpr one_lt_two)
+
+/-- A function of rapid decay is summable. -/
+theorem summable (hf : HasRapidDecay f) : Summable f := by
+  obtain ⟨C, hC⟩ := hf 2
+  exact .of_abs (.of_nonneg_of_le (fun r ↦ abs_nonneg _) hC <| by
+    simpa only [mul_one_div] using summable_one_div_add_one_sq.mul_left C)
 
 /-- **A nonincreasing majorant** of a function of rapid decay, again of rapid decay. Its value at
 `0` can be taken at least `1`. It keeps every stretched-exponential rate. -/
@@ -244,7 +271,7 @@ theorem exists_antitone_majorant (hf : HasRapidDecay f) :
   · exact (le_max_left _ _).trans (le_ciSup (hbdd r) 0)
   · beta_reduce
     rw [abs_of_nonneg (Real.iSup_nonneg fun m ↦ hh0 _)]
-    refine ciSup_le fun m ↦ max_le ((‹HasStretchedDecay _ C c α› _).trans ?_) ?_
+    refine ciSup_le fun m ↦ max_le ((h _).trans ?_) ?_
     · gcongr
       · exact le_max_left _ _
       · omega
@@ -259,8 +286,7 @@ theorem exists_antitone_tail (hf : HasRapidDecay f) (hf0 : ∀ r, 0 ≤ f r) :
     ∃ F : ℕ → ℝ, HasRapidDecay F ∧ Antitone F ∧ (∀ r, 0 ≤ F r) ∧
       (∀ q N, ∑ r ∈ Finset.Ico q N, f r ≤ F q) ∧
       ∀ α, 0 < α → α ≤ 1 → HasStretchedRate f α → HasStretchedRate F α := by
-  have hS : Summable fun r : ℕ ↦ 1 / ((r : ℝ) + 1) ^ 2 := by
-    simpa using (summable_nat_add_iff 1).mpr (Real.summable_one_div_nat_pow.mpr one_lt_two)
+  have hS := summable_one_div_add_one_sq
   have hbound (p : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ q r : ℕ,
       f (q + r) ≤ C / ((q : ℝ) + 1) ^ p * (1 / ((r : ℝ) + 1) ^ 2) := by
     obtain ⟨C, hC0, hC⟩ := hf.exists_nonneg_bound (p + 2)
@@ -268,9 +294,8 @@ theorem exists_antitone_tail (hf : HasRapidDecay f) (hf0 : ∀ r, 0 ≤ f r) :
     rw [div_mul_div_comm, mul_one, pow_add]
     push_cast
     gcongr <;> linarith [Nat.cast_nonneg (α := ℝ) q, Nat.cast_nonneg (α := ℝ) r]
-  have hsum (q : ℕ) : Summable fun r ↦ f (q + r) := by
-    obtain ⟨C, -, hC⟩ := hbound 0
-    exact Summable.of_nonneg_of_le (fun _ ↦ hf0 _) (hC q) (hS.mul_left _)
+  have hsum (q : ℕ) : Summable fun r ↦ f (q + r) :=
+    hf.summable.comp_injective (add_right_injective q)
   refine ⟨fun q ↦ ∑' r, f (q + r), fun p ↦ ?_, antitone_nat_of_succ_le fun q ↦ ?_,
     fun q ↦ tsum_nonneg fun _ ↦ hf0 _, fun q N ↦ ?_, fun α hα hα1 h ↦ ?_⟩
   · obtain ⟨C, hC0, hC⟩ := hbound p
@@ -290,29 +315,27 @@ theorem exists_antitone_tail (hf : HasRapidDecay f) (hf0 : ∀ r, 0 ≤ f r) :
 
 end HasRapidDecay
 
-/-- A nonnegative function of stretched-exponential decay has a stretched-exponential rate. -/
-theorem HasStretchedDecay.hasStretchedRate {f : ℕ → ℝ} {C c α : ℝ} (hf : HasStretchedDecay f C c α)
-    (hc : 0 < c) (hf0 : ∀ r, 0 ≤ f r) : HasStretchedRate f α := by
-  refine ⟨|C|, c, abs_nonneg C, hc, fun r ↦ ?_⟩
-  beta_reduce
-  rw [abs_of_nonneg (hf0 r)]
-  exact (hf r).trans (by gcongr; exact le_abs_self C)
+/-- The rate of a stretched exponential. -/
+theorem hasStretchedRate_exp_rpow {c : ℝ} (hc : 0 < c) (α : ℝ) :
+    HasStretchedRate (fun r : ℕ ↦ Real.exp (-(c * (r : ℝ) ^ α))) α :=
+  ⟨1, c, zero_le_one, hc, fun r ↦ by rw [abs_of_pos (Real.exp_pos _), one_mul]⟩
 
-/-- A nonnegative function of stretched-exponential decay has rapid decay. -/
-theorem HasStretchedDecay.hasRapidDecay {f : ℕ → ℝ} {C c α : ℝ} (hf : HasStretchedDecay f C c α)
-    (hc : 0 < c) (hα : 0 < α) (hf0 : ∀ r, 0 ≤ f r) : HasRapidDecay f :=
-  (hf.hasStretchedRate hc hf0).hasRapidDecay hα
-
-/-- A function that vanishes from some point on decays rapidly. -/
-theorem hasRapidDecay_ite (N : ℕ) : HasRapidDecay fun L ↦ if L < N then (1 : ℝ) else 0 := by
-  refine fun q ↦ ⟨((N : ℝ) + 1) ^ q, fun r ↦ ?_⟩
-  rw [le_div_iff₀ (by positivity)]
+/-- A function that is constant below some point and zero from there on decays like every stretched
+exponential. -/
+theorem hasStretchedRate_ite_lt (c : ℕ) (a : ℝ) {α : ℝ} (hα : 0 < α) :
+    HasStretchedRate (fun l : ℕ ↦ if l < c then a else 0) α := by
+  refine ⟨|a| * Real.exp ((c : ℝ) ^ α), 1, by positivity, one_pos, fun r ↦ ?_⟩
   beta_reduce
   split_ifs with h
-  · rw [abs_one, one_mul]
-    gcongr
-  · rw [abs_zero, zero_mul]
-    positivity
+  · rw [mul_assoc, ← Real.exp_add]
+    refine le_mul_of_one_le_right (abs_nonneg a) (Real.one_le_exp ?_)
+    have h1 : (r : ℝ) ^ α ≤ (c : ℝ) ^ α := by gcongr
+    linarith
+  · rw [abs_zero]; positivity
+
+/-- A function that vanishes from some point on decays rapidly. -/
+theorem hasRapidDecay_ite (N : ℕ) : HasRapidDecay fun L ↦ if L < N then (1 : ℝ) else 0 :=
+  (hasStretchedRate_ite_lt N 1 one_pos).hasRapidDecay one_pos
 
 /-- Rapid decay in `r / 2` is rapid decay in `r`. -/
 theorem HasRapidDecay.half {f : ℕ → ℝ} (hf : HasRapidDecay f) :
@@ -334,13 +357,113 @@ theorem HasRapidDecay.abs {f : ℕ → ℝ} (hf : HasRapidDecay f) :
 /-- A stretched exponential decays rapidly. -/
 theorem hasRapidDecay_exp_rpow {c α : ℝ} (hc : 0 < c) (hα : 0 < α) :
     HasRapidDecay fun r : ℕ ↦ Real.exp (-(c * (r : ℝ) ^ α)) :=
-  HasStretchedDecay.hasRapidDecay (C := 1) (c := c) (α := α) (fun r ↦ by rw [one_mul]) hc hα
-    fun _ ↦ (Real.exp_pos _).le
+  (hasStretchedRate_exp_rpow hc α).hasRapidDecay hα
 
 /-- Exponential decay is rapid. -/
 theorem hasRapidDecay_exp {c : ℝ} (hc : 0 < c) :
-    HasRapidDecay fun r ↦ Real.exp (-(c * r)) :=
-  HasStretchedDecay.hasRapidDecay (C := 1) (c := c) (α := 1) (fun r ↦ by simp) hc one_pos
-    fun _ ↦ (Real.exp_pos _).le
+    HasRapidDecay fun r ↦ Real.exp (-(c * r)) := by
+  simpa only [Real.rpow_one] using hasRapidDecay_exp_rpow hc one_pos
+
+/-- **Rapid decay from one bound for every power.** Given constants `C m`, there is a function `F`
+of rapid decay such that every number `x` with `x ≤ a C m / (r + 1)^m` for all `m` satisfies
+`x ≤ a F r`, for all radii `r` and all `a ≥ 0`. -/
+theorem exists_hasRapidDecay_of_forall_pow {C : ℕ → ℝ} (hC : ∀ m, 0 ≤ C m) :
+    ∃ F : ℕ → ℝ, HasRapidDecay F ∧ (∀ r, 0 ≤ F r) ∧ ∀ (r : ℕ) (a x : ℝ), 0 ≤ a →
+      (∀ m : ℕ, x ≤ a * (C m / ((r : ℝ) + 1) ^ m)) → x ≤ a * F r := by
+  have h0 (r m : ℕ) : 0 ≤ C m / ((r : ℝ) + 1) ^ m := div_nonneg (hC m) (by positivity)
+  have hF (r : ℕ) : 0 ≤ ⨅ m : ℕ, C m / ((r : ℝ) + 1) ^ m := Real.iInf_nonneg (h0 r)
+  refine ⟨fun r ↦ ⨅ m : ℕ, C m / ((r : ℝ) + 1) ^ m, fun q ↦ ⟨C q, fun r ↦ ?_⟩, hF,
+    fun r a x ha hx ↦ ?_⟩
+  · rw [abs_of_nonneg (hF r)]
+    exact ciInf_le ⟨0, by rintro _ ⟨m, rfl⟩; exact h0 r m⟩ q
+  · rw [Real.mul_iInf_of_nonneg ha]
+    exact le_ciInf hx
+
+/-! ### The scale of rates -/
+
+/-- The decay with the rate `α > 0` is that of a stretched exponential. -/
+theorem HasStretchedRate.hasDecayRate {f : ℕ → ℝ} {α : ℝ} (hα : 0 < α)
+    (hf : HasStretchedRate f α) : HasDecayRate f α :=
+  ⟨hf.hasRapidDecay hα, fun _ ↦ hf⟩
+
+/-- Rapid decay is decay with the rate `0`. -/
+theorem HasRapidDecay.hasDecayRate {f : ℕ → ℝ} (hf : HasRapidDecay f) : HasDecayRate f 0 :=
+  ⟨hf, fun h ↦ absurd h (lt_irrefl 0)⟩
+
+/-- The stretched exponential `e^{-c r^α}` decays with the rate `α`. -/
+theorem hasDecayRate_exp_rpow {c α : ℝ} (hc : 0 < c) (hα : 0 < α) :
+    HasDecayRate (fun r : ℕ ↦ Real.exp (-(c * (r : ℝ) ^ α))) α :=
+  (hasStretchedRate_exp_rpow hc α).hasDecayRate hα
+
+namespace HasDecayRate
+
+variable {f g : ℕ → ℝ} {α : ℝ}
+
+theorem mono (hg : HasDecayRate g α) (h : ∀ r, |f r| ≤ |g r|) : HasDecayRate f α :=
+  ⟨hg.1.mono h, fun hα ↦ (hg.2 hα).mono h⟩
+
+theorem add (hf : HasDecayRate f α) (hg : HasDecayRate g α) :
+    HasDecayRate (fun r ↦ f r + g r) α :=
+  ⟨hf.1.add hg.1, fun hα ↦ (hf.2 hα).add (hg.2 hα)⟩
+
+theorem const_mul (hf : HasDecayRate f α) (a : ℝ) : HasDecayRate (fun r ↦ a * f r) α :=
+  ⟨hf.1.const_mul a, fun hα ↦ (hf.2 hα).const_mul a⟩
+
+theorem pow_mul (hα1 : α ≤ 1) (hf : HasDecayRate f α) (k : ℕ) :
+    HasDecayRate (fun r ↦ ((r : ℝ) + 1) ^ k * f r) α :=
+  ⟨hf.1.pow_mul k, fun hα ↦ (hf.2 hα).pow_mul hα hα1 k⟩
+
+theorem comp_of_le (hα1 : α ≤ 1) (hf : HasDecayRate f α) {φ : ℕ → ℕ}
+    (hφ : ∀ r, r ≤ 2 * φ r + 1) : HasDecayRate (fun r ↦ f (φ r)) α :=
+  ⟨hf.1.comp_of_le hφ, fun hα ↦ (hf.2 hα).comp_of_le hα hα1 hφ⟩
+
+/-- Decay with the rate `α` is decay with every smaller rate. -/
+theorem of_le {β : ℝ} (hβα : β ≤ α) (hf : HasDecayRate f α) : HasDecayRate f β :=
+  ⟨hf.1, fun hβ ↦ (hf.2 (hβ.trans_le hβα)).of_le_exponent hβ hβα⟩
+
+/-- A nonincreasing majorant with the same rate, whose value at `0` is at least `1`. -/
+theorem exists_antitone_majorant (hf : HasDecayRate f α) :
+    ∃ F : ℕ → ℝ, HasDecayRate F α ∧ Antitone F ∧ (∀ r, 0 ≤ F r) ∧ 1 ≤ F 0 ∧
+      ∀ r, |f r| ≤ F r := by
+  obtain ⟨F, hF, hFa, hF0, hF1, hfF, h⟩ := hf.1.exists_antitone_majorant
+  exact ⟨F, ⟨hF, fun hα ↦ h α hα (hf.2 hα)⟩, hFa, hF0, hF1, hfF⟩
+
+/-- **Convolutions** of two functions with the rate `α ≤ 1` have this rate. -/
+theorem sum_antidiagonal (hα1 : α ≤ 1) (hf : HasDecayRate f α) (hg : HasDecayRate g α) :
+    HasDecayRate (fun q ↦ ∑ x ∈ Finset.antidiagonal q, f x.1 * g x.2) α := by
+  obtain ⟨F, hF, hFa, hF0, -, hfF⟩ := hf.exists_antitone_majorant
+  obtain ⟨E, hE, hEa, hE0, -, hgE⟩ := hg.exists_antitone_majorant
+  have hhalf (r : ℕ) : r ≤ 2 * (r / 2) + 1 := by omega
+  refine ((((hF.comp_of_le hα1 hhalf).const_mul (E 0)).add
+    ((hE.comp_of_le hα1 hhalf).const_mul (F 0))).pow_mul hα1 1).mono fun q ↦ ?_
+  have hF0' := hF0 (q / 2)
+  have hE0' := hE0 (q / 2)
+  have hF00 := hF0 0
+  have hE00 := hE0 0
+  rw [abs_of_nonneg (a := ((q : ℝ) + 1) ^ 1 * _) (by positivity)]
+  have hterm (x : ℕ × ℕ) (hx : x ∈ Finset.antidiagonal q) :
+      |f x.1 * g x.2| ≤ E 0 * F (q / 2) + F 0 * E (q / 2) := by
+    rw [abs_mul]
+    have hq := Finset.mem_antidiagonal.mp hx
+    rcases (by omega : q / 2 ≤ x.1 ∨ q / 2 ≤ x.2) with h | h
+    · calc |f x.1| * |g x.2| ≤ F (q / 2) * E 0 := by
+            gcongr
+            · exact (hfF _).trans (hFa h)
+            · exact (hgE _).trans (hEa (Nat.zero_le _))
+        _ ≤ _ := by rw [mul_comm]; exact le_add_of_nonneg_right (by positivity)
+    · calc |f x.1| * |g x.2| ≤ F 0 * E (q / 2) := by
+            gcongr
+            · exact (hfF _).trans (hFa (Nat.zero_le _))
+            · exact (hgE _).trans (hEa h)
+        _ ≤ _ := le_add_of_nonneg_left (by positivity)
+  calc _ ≤ ∑ x ∈ Finset.antidiagonal q, |f x.1 * g x.2| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _x ∈ Finset.antidiagonal q, (E 0 * F (q / 2) + F 0 * E (q / 2)) :=
+        Finset.sum_le_sum hterm
+    _ = _ := by
+        rw [Finset.sum_const, Finset.Nat.card_antidiagonal, nsmul_eq_mul, pow_one]
+        push_cast
+        ring
+
+end HasDecayRate
 
 end ManyBody

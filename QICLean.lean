@@ -1520,6 +1520,7 @@ public import QICLean.ManyBody.Dynamics.OrderedLocality.Supremum
 public import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
 public import QICLean.ManyBody.Dynamics.QuasiLocalConjugation
 public import QICLean.ManyBody.Dynamics.RapidDecay
+public import QICLean.ManyBody.Dynamics.RapidDecayLocalization
 public import QICLean.ManyBody.Dynamics.RegionShell
 public import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
 public import QICLean.ManyBody.Dynamics.TruncatedEvolution

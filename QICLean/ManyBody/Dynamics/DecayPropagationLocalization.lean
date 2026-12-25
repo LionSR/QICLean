@@ -133,7 +133,7 @@ end General
 
 /-- The decay function summed over a region and the complement of its neighbourhood of radius
 `l`. -/
-private theorem sum_stretchedDecayFunction_neighborhood_le {V : Type*} [Fintype V] [DecidableEq V]
+theorem sum_stretchedDecayFunction_neighborhood_le {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} {Kg : ℝ} {kg : ℕ} {c α : ℝ} (hc : 0 ≤ c) (hα : 0 ≤ α)
     (hG : ∀ x (d : ℕ), ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
       Kg * ((d : ℝ) + 1) ^ kg) (S : Finset V) (l : ℕ) :
@@ -192,15 +192,15 @@ theorem exists_norm_propagator_sub_regionExpectation_le (Kg : ℝ) (kg : ℕ) (b
 
 /-- **Locality of the Heisenberg evolution at all times** for an interaction with a
 stretched-exponential decay bound: `‖τ_t(A) - E_{N_l(S)} τ_t(A)‖ ≤ ‖A‖ |S| C e^{v|t| - c l^α}`. The
-constants depend on the growth of the spheres and on the bound `b₁` of the strengths, and not on the
-system. Bachmann, Michalakis, Nachtergaele and Sims, arXiv:1102.0842, Theorem `thm:lrbtdints`. -/
-theorem exists_norm_heisenbergEvolution_sub_graphNeighborhood_le (Kg : ℝ) (kg : ℕ) (b₁ : ℝ)
-    {c α : ℝ} (hc : 0 < c) (hα : 0 < α) (hα1 : α ≤ 1) :
+constants depend on the growth of the spheres and on the bound `b₁` of the strengths, and neither on
+the system nor on the rate `c` and the exponent `α`. Bachmann, Michalakis, Nachtergaele and Sims,
+arXiv:1102.0842, Theorem `thm:lrbtdints`. -/
+theorem exists_norm_heisenbergEvolution_sub_graphNeighborhood_le (Kg : ℝ) (kg : ℕ) (b₁ : ℝ) :
     ∃ C v : ℝ, 0 < C ∧ 0 < v ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX}
       [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {κ : Type uk} [Fintype κ] {T : κ → Finset V}
       (G : SimpleGraph V),
       (∀ x (d : ℕ), ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
-        Kg * ((d : ℝ) + 1) ^ kg) →
+        Kg * ((d : ℝ) + 1) ^ kg) → ∀ c α : ℝ, 0 < c → 0 < α → α ≤ 1 →
       ∀ (Φ : Interaction X T) (b : ℝ), 0 ≤ b → b ≤ b₁ → (∀ k, (Φ.term k).IsHermitian) →
       HasDecayBound G T (fun k ↦ ‖Φ.term k‖) (stretchedDecayFunction c α (kg + 2)) b →
       ∀ S : Finset V, ∀ A ∈ supportedOperators X S, ∀ (l : ℕ) (t : ℝ),
@@ -210,7 +210,7 @@ theorem exists_norm_heisenbergEvolution_sub_graphNeighborhood_le (Kg : ℝ) (kg 
           ‖A‖ * S.card * C * Real.exp (v * |t| - c * (l : ℝ) ^ α) := by
   obtain ⟨N, C, -, hC, hF⟩ := exists_isDecayFunction_stretchedDecayFunction.{uV} Kg kg
   refine ⟨4 * |Kg| / C + 1, 2 * |b₁| * C + 1, by positivity, by positivity, ?_⟩
-  intro V _ _ X _ _ κ _ T G hG Φ b hb0 hb₁ hHerm hb S A hA l t
+  intro V _ _ X _ _ κ _ T G hG c α hc hα hα1 Φ b hb0 hb₁ hHerm hb S A hA l t
   refine (norm_heisenbergEvolution_sub_regionExpectation_le G (hF G hG c α hc.le hα hα1) hC Φ hb0
     hHerm hb subset_graphNeighborhood hA t).trans ?_
   have hE : (Real.exp (2 * b * C * |t|) - 1) / C ≤

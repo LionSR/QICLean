@@ -9,6 +9,7 @@ public import QICLean.ManyBody.Dynamics.DecayFunction
 public import QICLean.ManyBody.Sites.GraphBall
 import QICLean.ManyBody.Dynamics.GraphGrowth
 import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
+import QICLean.ManyBody.Dynamics.RapidDecay
 import QICLean.Analysis.Real.StretchedExponential
 import Mathlib.Analysis.MeanInequalitiesPow
 
@@ -26,6 +27,8 @@ have distance `2k`, which is the reason for the factor `2^α`.
 * `ManyBody.card_graphBall_le_of_card_sphere_le`: the size of balls from the size of spheres.
 * `ManyBody.exists_hasDecayBound_graphNeighborhood`: terms on neighbourhoods.
 * `ManyBody.exists_hasDecayBound_graphBall`: terms on balls.
+* `ManyBody.exists_hasDecayBound_graphBall_of_hasRapidDecay`: terms on balls whose norms decay
+  rapidly in the radius have a decay bound for every power of the distance.
 
 ## References
 
@@ -69,6 +72,18 @@ theorem card_graphBall_le_of_card_sphere_le
       exact_mod_cast (Finset.card_le_card hsub).trans_eq (Finset.card_range _)
     calc _ ≤ ((r : ℝ) + 1) * (|Kg| * ((r : ℝ) + 1) ^ kg) := by gcongr
       _ = _ := by ring
+
+/-- The neighbourhood of radius `l` of `S` has at most `|S| |Kg| (l + 1)^{kg + 1}` sites. -/
+theorem card_graphNeighborhood_le_of_card_sphere_le {V : Type*} [Fintype V] [DecidableEq V]
+    {G : SimpleGraph V} {Kg : ℝ} {kg : ℕ}
+    (hG : ∀ x (d : ℕ), ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
+      Kg * ((d : ℝ) + 1) ^ kg) (S : Finset V) (l : ℕ) :
+    ((graphNeighborhood G S l).card : ℝ) ≤ S.card * (|Kg| * ((l : ℝ) + 1) ^ (kg + 1)) := by
+  calc ((graphNeighborhood G S l).card : ℝ) ≤ ∑ x ∈ S, ((graphBall G x l).card : ℝ) := by
+        exact_mod_cast Finset.card_biUnion_le
+    _ ≤ _ := by
+        rw [← nsmul_eq_mul, ← Finset.sum_const]
+        exact Finset.sum_le_sum fun x _ ↦ card_graphBall_le_of_card_sphere_le hG x l
 
 end Ball
 
@@ -198,5 +213,73 @@ theorem exists_hasDecayBound_graphBall (Kg : ℝ) (kg : ℕ) {C₀ c c' α : ℝ
   have := h (S := fun u : V ↦ {u}) G hG (by simp) (fun _ ↦ J) J (fun _ ↦ hJ)
     (fun x ↦ by simp [Finset.filter_eq]) N β hβ
   simpa only [graphNeighborhood_singleton] using this
+
+/-- **Terms on balls of rapidly decaying norm.** A family of terms on the balls of radius `r` about
+the sites `u`, with weights at most `J f r` for a function `f` of rapid decay, has the decay bound
+`C' J (d + 1)^{-q}` for every `q`. The constant depends on `f`, `q` and the growth of the graph
+only. -/
+theorem exists_hasDecayBound_graphBall_of_hasRapidDecay (Kg : ℝ) (kg q : ℕ) {f : ℕ → ℝ}
+    (hf : HasRapidDecay f) (hf0 : ∀ r, 0 ≤ f r) :
+    ∃ C' : ℝ, 0 < C' ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] (G : SimpleGraph V),
+      (∀ x (d : ℕ), ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
+        Kg * ((d : ℝ) + 1) ^ kg) →
+      ∀ J : ℝ, 0 ≤ J → ∀ (N : ℕ) (β : V × Fin N → ℝ), (∀ k, β k ≤ J * f k.2) →
+      HasDecayBound G (fun k : V × Fin N ↦ graphBall G k.1 (k.2 : ℕ)) β
+        (stretchedDecayFunction 0 1 q) (C' * J) := by
+  obtain ⟨F, -, -, hF0, hFs, -⟩ := (hf.pow_mul (kg + 1 + q)).exists_antitone_tail
+    fun r ↦ mul_nonneg (by positivity) (hf0 r)
+  have hF00 := hF0 0
+  refine ⟨|Kg| * 2 ^ q * F 0 + 1, by positivity, fun {V} _ _ G hG J hJ N β hβ x y ↦ ?_⟩
+  set D := stretchedDecayFunction 0 1 q (G.edist x y) with hD
+  have hD0 : 0 ≤ D := stretchedDecayFunction_nonneg _ _ _ _
+  -- two sites of a ball of radius `r` have distance at most `2 r`
+  have hone (u : V) (r : ℕ) (hx : x ∈ graphBall G u r) (hy : y ∈ graphBall G u r) :
+      1 ≤ 2 ^ q * ((r : ℝ) + 1) ^ q * D := by
+    have h1 : G.edist x y ≤ ((2 * r : ℕ) : ℕ∞) := by
+      calc G.edist x y ≤ G.edist x u + G.edist u y := G.edist_triangle
+        _ ≤ r + r := add_le_add (by rw [G.edist_comm]; exact mem_graphBall.mp hx)
+            (mem_graphBall.mp hy)
+        _ = _ := by push_cast; ring
+    obtain ⟨d, hd⟩ := ENat.ne_top_iff_exists.mp (ne_top_of_le_ne_top (ENat.natCast_ne_top _) h1)
+    rw [← hd] at h1
+    have h2 : (d : ℝ) ≤ 2 * r := by exact_mod_cast h1
+    rw [hD, ← hd, stretchedDecayFunction_natCast, zero_mul, neg_zero, Real.exp_zero, mul_one_div,
+      one_le_div (by positivity), ← mul_pow]
+    gcongr
+    linarith
+  calc ∑ k : V × Fin N with x ∈ graphBall G k.1 (k.2 : ℕ) ∧ y ∈ graphBall G k.1 (k.2 : ℕ), β k
+      ≤ ∑ k : V × Fin N with x ∈ graphBall G k.1 (k.2 : ℕ),
+          J * f k.2 * (2 ^ q * (((k.2 : ℕ) : ℝ) + 1) ^ q * D) := by
+        rw [← Finset.filter_filter, Finset.sum_filter]
+        refine Finset.sum_le_sum fun k hk ↦ ?_
+        have hJf := mul_nonneg hJ (hf0 k.2)
+        split_ifs with h
+        · exact (hβ k).trans (le_mul_of_one_le_right hJf
+            (hone _ _ (Finset.mem_filter.mp hk).2 h))
+        · positivity
+    _ = ∑ r : Fin N, ((graphBall G x (r : ℕ)).card : ℝ) *
+          (J * f r * (2 ^ q * (((r : ℕ) : ℝ) + 1) ^ q * D)) := by
+        rw [Finset.sum_filter, Fintype.sum_prod_type_right]
+        refine Finset.sum_congr rfl fun r _ ↦ ?_
+        dsimp only
+        rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+        congr 3
+        ext u
+        simp [mem_graphBall, G.edist_comm]
+    _ ≤ ∑ r : Fin N, |Kg| * 2 ^ q * J * D *
+          ((((r : ℕ) : ℝ) + 1) ^ (kg + 1 + q) * f (r : ℕ)) := by
+        refine Finset.sum_le_sum fun r _ ↦ ?_
+        have hJf := mul_nonneg hJ (hf0 r)
+        refine (mul_le_mul_of_nonneg_right (card_graphBall_le_of_card_sphere_le hG x r)
+          (by positivity)).trans_eq ?_
+        rw [pow_add _ (kg + 1)]
+        ring
+    _ ≤ |Kg| * 2 ^ q * J * D * F 0 := by
+        rw [← Finset.mul_sum, Fin.sum_univ_eq_sum_range (fun r : ℕ ↦
+          ((r : ℝ) + 1) ^ (kg + 1 + q) * f r), Finset.range_eq_Ico]
+        exact mul_le_mul_of_nonneg_left (hFs 0 N) (by positivity)
+    _ ≤ _ := by
+        have h : 0 ≤ J * D := by positivity
+        nlinarith
 
 end ManyBody

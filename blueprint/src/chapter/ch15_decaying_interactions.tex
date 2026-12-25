@@ -158,17 +158,19 @@ radius $r$ has at most $K_G(r+1)^k$ sites.
 \begin{lemma}[Tail sums]
     \label{lem:stretched_decay_tail}
     \lean{ManyBody.sum_stretchedDecayFunction_le_exp,
+        ManyBody.sum_stretchedDecayFunction_zero_add_le,
         ManyBody.card_graphBall_le_of_card_sphere_le}
     \leanok
     \uses{def:stretched_decay_function, def:dynamics_graph_ball}
     Let the spheres of $G$ have at most $K_G(r+1)^k$ sites and let $c,\alpha\ge0$.
     If every $y\in D$ has $d(x,y)\ge l$, then
-    $\sum_{y\in D}F_{c,\alpha,k+2}(d(x,y))\le2|K_G|e^{-cl^\alpha}$. A ball of radius
+    $\sum_{y\in D}F_{c,\alpha,k+2}(d(x,y))\le2|K_G|e^{-cl^\alpha}$ and
+    $\sum_{y\in D}F_{0,\alpha,k+2+m}(d(x,y))\le2|K_G|(l+1)^{-m}$ for $m\in\N$. A ball of radius
     $r$ has at most $|K_G|(r+1)^{k+1}$ sites.
 \end{lemma}
 \begin{proof}\leanok
-    The factor $e^{-cr^\alpha}$ is at most $e^{-cl^\alpha}$ for $r\ge l$, and the
-    remaining sum is at most $2|K_G|$.
+    The factor $e^{-cr^\alpha}$ is at most $e^{-cl^\alpha}$ and $(r+1)^{-m}$ is at most
+    $(l+1)^{-m}$ for $r\ge l$. The remaining sum is at most $2|K_G|$.
 \end{proof}
 
 \begin{theorem}[Terms on neighbourhoods]
@@ -323,32 +325,24 @@ of $U'=iHU$, $U(0)=1$.
 
 \begin{theorem}[Locality of the generator of the spectral flow]
     \label{thm:decaying_generator_locality}
-    \lean{ManyBody.exists_norm_heisenbergAverage_sub_le_of_hasDecayBound,
-        ManyBody.exists_norm_spectralFlowGenerator_sub_le_of_hasDecayBound}
+    \lean{ManyBody.exists_norm_spectralFlowGenerator_sub_le_of_hasDecayBound}
     \leanok
     \uses{def:spectral_flow_generator, def:decay_bound, def:stretched_decay_function,
         def:sites_region_expectation, def:dynamics_graph_neighborhood}
-    Let $0<\alpha,\beta\le1$, $c,c_0>0$, $C_0\ge0$ and $b_1\in\R$. There are $C',c'>0$,
-    depending on these numbers and on $K_G$ and $k$, such that for every interaction as
-    in Theorem~\ref{thm:decaying_localization_all_times}, every real function $f$ with
-    $|f(t)|\le C_0e^{-c_0|t|^\beta}$, every $A$ supported on $S$ and every $l\in\N$, the
-    average $B=\int f(t)\tau_t(A)\,dt$ satisfies
+    Let $0<\alpha\le1$, $c,\delta>0$, $b_1\in\R$ and let $p\ge1$ be an integer. There are
+    $C',c'>0$, depending on these numbers and on $K_G$ and $k$, such that for every interaction as
+    in Theorem~\ref{thm:decaying_localization_all_times}, every $A$ supported on $S$ and every
+    $l\in\N$, the generator $B=D(H,A)$ of the spectral flow and the filtered operator
+    $B=\mathcal F_H(A)$ satisfy
     \begin{align}
         \lVert B-E_{N_l(S)}(B)\rVert\le
-        \lVert A\rVert(|S|+1)\,C'e^{-c'l^{\alpha\beta}}. \notag
+        \lVert A\rVert(|S|+1)\,C'e^{-c'l^{\alpha p/(p+1)}}. \notag
     \end{align}
-    For $\delta>0$ and an integer $p\ge1$, this holds with $\beta=p/(p+1)$ for the
-    generator $D(H,A)$ of the spectral flow and for the filtered operator
-    $\mathcal F_H(A)$, with constants depending also on $p$ and $\delta$. Compare the
-    locality of the generator in~\cite{BachmannMichalakisNachtergaeleSims2012}.
+    Compare the locality of the generator in~\cite{BachmannMichalakisNachtergaeleSims2012}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:decaying_localization_all_times, thm:spectral_flow_kernel_decay,
-        thm:spectral_kernel_decay}
-    For $|t|\le cl^\alpha/(2v)$ the bound (\ref{eq:decaying_velocity}) is at most
-    $\lVert A\rVert|S|C'e^{-cl^\alpha/2}$. For larger $|t|$ the integrand has norm at most
-    $2\lVert A\rVert|f(t)|$, and the tail of $f$ is a stretched exponential in
-    $(l^\alpha)^\beta$. The two kernels have the required decay.
+    \uses{thm:decaying_localization_all_times, lem:average_locality}
+    Apply Lemma~\ref{lem:average_locality} with the bound (\ref{eq:decaying_velocity}).
 \end{proof}
 
 \section{Cutting an evolution along a region}

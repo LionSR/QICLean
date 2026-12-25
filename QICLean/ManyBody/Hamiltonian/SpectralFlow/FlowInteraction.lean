@@ -12,6 +12,7 @@ public import QICLean.ManyBody.Sites.GraphBall
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.Locality
 import QICLean.Spectral.Filter.FilterLocality
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
+import QICLean.ManyBody.Dynamics.RapidDecay
 import QICLean.ManyBody.Dynamics.RegionShell
 
 /-!
@@ -98,7 +99,8 @@ theorem exists_interaction_spectralFlowGenerator {p : ℕ} (hp : 1 ≤ p) {δ : 
     ?_, fun k ↦ ?_, fun w hw hwΦ hwΨ k ↦ commute_regionShell _ _ hw
       (commute_spectralFlowGenerator hp hδ hH (Commute.sum_right _ _ _ fun i _ ↦ hwΦ i)
         (hwΨ _)) _⟩
-  · rw [hamiltonian_shellInteraction hc hα hloc]
+  · rw [hamiltonian_shellInteraction
+      (fun _ ↦ ((hasRapidDecay_exp_rpow hc hα).const_mul _).tendsto_zero) hloc]
     exact (spectralFlowGenerator_sum hp hδ hH _ _).symm
   · refine (norm_regionShell_le (by positivity) hc.le hα hα1
       (norm_spectralFlowGenerator_le hp hδ hH _) (hloc k.1) k.2).trans_eq ?_

@@ -21,17 +21,16 @@ Let `H₀` be the Hamiltonian of a uniformly local frustration-free interaction 
 semidefinite terms and a gap `γ` above its ground space. Suppose that the ground spaces of the balls
 have local topological quantum order with a rapidly decaying error, and that the Hamiltonians of the
 balls have gaps that decrease at most polynomially in the radius. Then the gap is stable: a
-perturbation `V` on balls whose terms have norm at most `J f r`, with `f` of stretched-exponential
-decay and `J` below a threshold, leaves a patch of the spectrum of `H₀ + V` with as many states as
+perturbation `V` on balls whose terms have norm at most `J f r`, with `f` decaying faster than every
+power and `J` below a threshold, leaves a patch of the spectrum of `H₀ + V` with as many states as
 the ground space, of a width that tends to zero with the system size, and separated by `γ / 2` from
 the rest of the spectrum. The threshold and the width do not depend on the system.
 
 The proof combines the quasi-local transformation of the spectral flow with the relative bound of
 the transformed perturbation.
 
-**Scope restriction (decay of the perturbation):** Michalakis and Zwolak ask only that `f` decay
-rapidly, and mention power laws; the theorem here assumes `f r ≤ C e^{-c r^α}` with `0 < α ≤ 1`. See
-`docs/paper-gaps/mz11_perturbation_decay_rate.tex`.
+Michalakis and Zwolak remark before their theorem that power laws of a sufficiently high exponent
+are allowed too. That remark is not covered: see `docs/paper-gaps/mz11_perturbation_decay_rate.tex`.
 
 ## Main results
 
@@ -57,19 +56,19 @@ universe uV uX uk
 interaction with a gap `γ` above its ground space, local topological quantum order and polynomially
 bounded local gaps. Under every perturbation on balls with terms of norm at most `J f r`, `J ≤ J₀`,
 the `i`-th eigenvalue of the Hamiltonian becomes `e + λᵢ`, up to an error `J c₁ λᵢ + ε M`, where `M`
-is the linear size of the system and `ε` decays rapidly. If the error of the local topological
-quantum order decays like a stretched exponential with an exponent `β < α`, so does `ε`. A patch `P`
-of the spectrum of the dimension of the ground space, within `ε M` of `e`, is separated from the
-rest of the spectrum by `γ / 2`. None of `J₀`, `c₁` and `ε` depends on the system. The statement on
-the patch is Michalakis and Zwolak, arXiv:1109.1588, Theorem `thm:main_result`, for perturbations of
-stretched-exponential decay; the statement on all eigenvalues is that of Bravyi, Hastings and
-Michalakis, arXiv:1001.0344, Theorem `thm:main`, for Hamiltonians of commuting terms. -/
+is the linear size of the system and `ε` decays rapidly, as `f` does. If `f` decays like a stretched
+exponential with the exponent `α`, and the error of the local topological quantum order like one
+with an exponent `β < α`, then so does `ε` with the exponent `β`. A patch `P` of the spectrum of the
+dimension of the ground space, within `ε M` of `e`, is separated from the rest of the spectrum by
+`γ / 2`. None of `J₀`, `c₁` and `ε` depends on the system. The statement on the patch is Michalakis
+and Zwolak, arXiv:1109.1588, Theorem `thm:main_result`; the statement on all eigenvalues is that of
+Bravyi, Hastings and Michalakis, arXiv:1001.0344, Theorem `thm:main`, for Hamiltonians of commuting
+terms. -/
 theorem exists_band_stability (R vR : ℕ) (b₀ Kg : ℝ) (kg m : ℕ) {γ g₀ : ℝ} (hγ : 0 < γ)
-    (hg₀ : 0 < g₀) {Δ : ℕ → ℝ} (hΔ : HasRapidDecay Δ) {f : ℕ → ℝ} {Cf cf α β : ℝ} (hcf : 0 < cf)
-    (hβ : 0 < β) (hβα : β < α) (hα1 : α ≤ 1) (hf : HasStretchedDecay f Cf cf α)
-    (hf0 : ∀ r, 0 ≤ f r) :
+    (hg₀ : 0 < g₀) {Δ : ℕ → ℝ} (hΔ : HasRapidDecay Δ) {f : ℕ → ℝ} {α β : ℝ} (hβ : 0 < β)
+    (hβα : β < α) (hα1 : α ≤ 1) (hf : HasRapidDecay f) (hf0 : ∀ r, 0 ≤ f r) :
     ∃ J₀ : ℝ, 0 < J₀ ∧ ∃ c₁ : ℝ, 0 ≤ c₁ ∧ ∃ ε : ℕ → ℝ, HasRapidDecay ε ∧
-      (HasStretchedRate Δ β → HasStretchedRate ε β) ∧ ∃ M₀ : ℕ,
+      (HasStretchedRate f α → HasStretchedRate Δ β → HasStretchedRate ε β) ∧ ∃ M₀ : ℕ,
       ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
         [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
         (G : SimpleGraph V) (Φ : Interaction X T), IsUniformlyLocal G Φ R vR b₀ Kg kg →
@@ -87,30 +86,30 @@ theorem exists_band_stability (R vR : ℕ) (b₀ Kg : ℝ) (kg m : ℕ) {γ g₀
           ∀ (h₀ : Φ.hamiltonian.IsHermitian) (h : (Φ.hamiltonian + Ψ.hamiltonian).IsHermitian) i,
             |h.eigenvalues₀ i - (e + h₀.eigenvalues₀ i)| ≤
               J * c₁ * h₀.eigenvalues₀ i + ε M := by
-  -- the exponent `α p / (p + 1)` of the spectral flow exceeds `β` for large `p`
-  obtain ⟨p, hp, hpβ⟩ : ∃ p : ℕ, 1 ≤ p ∧ β ≤ α * (p / (p + 1)) := by
-    refine ⟨⌈β / (α - β)⌉₊ + 1, by omega, ?_⟩
-    have h1 : β / (α - β) ≤ ((⌈β / (α - β)⌉₊ + 1 : ℕ) : ℝ) :=
-      (Nat.le_ceil _).trans (by exact_mod_cast Nat.le_succ _)
-    rw [div_le_iff₀ (sub_pos.mpr hβα)] at h1
-    rw [← mul_div_assoc, le_div_iff₀ (by positivity)]
-    linarith
-  obtain ⟨C, c, hC, hc, htrans⟩ := exists_quasilocal_transformation.{uV, uX, uk} hp
-    (half_pos hγ) R vR b₀ Kg kg Cf hcf (hβ.trans hβα) hα1
-  generalize α * ((p : ℝ) / (p + 1)) = α' at hpβ htrans
-  have hFr : HasStretchedRate (fun r : ℕ ↦ C * Real.exp (-(c * (r : ℝ) ^ α'))) β :=
-    (HasStretchedDecay.hasStretchedRate (fun _ ↦ le_rfl) hc fun r ↦ by positivity).of_le_exponent
-      hβ hpβ
+  -- a rate `ρ` of `f` and an exponent `p` of the filter such that `ρ p / (p + 1)` exceeds `β` if
+  -- `f` is a stretched exponential
+  obtain ⟨ρ, p, hρ, hρ1, hp, hfρ, hρβ⟩ : ∃ (ρ : ℝ) (p : ℕ), 0 ≤ ρ ∧ ρ ≤ 1 ∧ 1 ≤ p ∧
+      HasDecayRate f ρ ∧ (HasStretchedRate f α → β ≤ ρ * (p / (p + 1))) := by
+    by_cases h : HasStretchedRate f α
+    · refine ⟨α, ⌈β / (α - β)⌉₊ + 1, (hβ.trans hβα).le, hα1, by omega,
+        h.hasDecayRate (hβ.trans hβα), fun _ ↦ ?_⟩
+      have h1 : β / (α - β) ≤ ((⌈β / (α - β)⌉₊ + 1 : ℕ) : ℝ) :=
+        (Nat.le_ceil _).trans (by exact_mod_cast Nat.le_succ _)
+      rw [div_le_iff₀ (sub_pos.mpr hβα)] at h1
+      rw [← mul_div_assoc, le_div_iff₀ (by positivity)]
+      linarith
+    · exact ⟨0, 1, le_rfl, zero_le_one, le_rfl, hf.hasDecayRate, fun h' ↦ absurd h' h⟩
+  obtain ⟨F, hF, hF0, htrans⟩ := exists_quasilocal_transformation.{uV, uX, uk} hp (half_pos hγ) R vR
+    b₀ Kg kg hρ hρ1 hfρ hf0
   obtain ⟨J₀, hJ₀, c₁, hc₁, ε, hε, hεr, M₀, hgap⟩ :=
-    exists_gap_of_quasilocal_transformation.{uV, uX, uk} R vR b₀ Kg kg m hγ hg₀ hΔ
-      (hFr.hasRapidDecay hβ) fun r ↦ by positivity
-  refine ⟨min J₀ 1, lt_min hJ₀ one_pos, c₁, hc₁, ε, hε,
-    fun h ↦ hεr β hβ (hβα.le.trans hα1) h hFr, M₀, ?_⟩
+    exists_gap_of_quasilocal_transformation.{uV, uX, uk} R vR b₀ Kg kg m hγ hg₀ hΔ hF.1 hF0
+  refine ⟨min J₀ 1, lt_min hJ₀ one_pos, c₁, hc₁, ε, hε, fun h h' ↦
+    hεr β hβ (hβα.le.trans hα1) h' ((hF.2 (hβ.trans_le (hρβ h))).of_le_exponent hβ (hρβ h)), M₀, ?_⟩
   intro V _ _ X _ _ ι _ T G Φ hΦ hΦp hΦ0 hΦγ M hM hV hTQO hLG N Ψ J hJ hJ1 hΨh hΨ
   refine hgap G Φ hΦ hΦp hΦ0 hΦγ M hM hV hTQO hLG Ψ.hamiltonian J
     (Interaction.isHermitian_hamiltonian hΨh) hJ (hJ1.trans (min_le_left _ _))
     fun s₀ hs₀ P hPc hP0 hP ↦ ?_
-  have h := htrans hf hf0 G Φ hΦ (fun i ↦ (hΦp i).isHermitian) N Ψ J hJ
+  have h := htrans G Φ hΦ (fun i ↦ (hΦp i).isHermitian) N Ψ J hJ
     (hJ1.trans (min_le_right _ _)) hΨh hΨ s₀ hs₀ P hPc hP
   rwa [hP0] at h
 
@@ -120,10 +119,10 @@ bounded local gaps. Under every perturbation on balls with terms of norm at most
 the gap persists as a gap `γ / 2` above a patch `P` of the spectrum of the same dimension. The
 energies of the patch are within `ε M` of `e`, where `M` is the linear size of the system and `ε M`
 tends to zero. Neither `J₀` nor `ε` depends on the system. Michalakis and Zwolak, arXiv:1109.1588,
-Theorem `thm:main_result`, for perturbations of stretched-exponential decay. -/
+Theorem `thm:main_result`. -/
 theorem exists_gap_stability (R vR : ℕ) (b₀ Kg : ℝ) (kg m : ℕ) {γ g₀ : ℝ} (hγ : 0 < γ)
-    (hg₀ : 0 < g₀) {Δ : ℕ → ℝ} (hΔ : HasRapidDecay Δ) {f : ℕ → ℝ} {Cf cf α : ℝ} (hcf : 0 < cf)
-    (hα : 0 < α) (hα1 : α ≤ 1) (hf : HasStretchedDecay f Cf cf α) (hf0 : ∀ r, 0 ≤ f r) :
+    (hg₀ : 0 < g₀) {Δ : ℕ → ℝ} (hΔ : HasRapidDecay Δ) {f : ℕ → ℝ} (hf : HasRapidDecay f)
+    (hf0 : ∀ r, 0 ≤ f r) :
     ∃ J₀ : ℝ, 0 < J₀ ∧ ∃ ε : ℕ → ℝ, Filter.Tendsto ε Filter.atTop (𝓝 0) ∧ ∃ M₀ : ℕ,
       ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX} [∀ v, Fintype (X v)]
         [∀ v, DecidableEq (X v)] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
@@ -140,7 +139,7 @@ theorem exists_gap_stability (R vR : ℕ) (b₀ Kg : ℝ) (kg m : ℕ) {γ g₀ 
           ‖(Φ.hamiltonian + Ψ.hamiltonian - (e : ℂ) • 1) * P‖ ≤ ε M ∧
           ((e + γ / 2 : ℝ) : ℂ) • (1 - P) ≤ (Φ.hamiltonian + Ψ.hamiltonian) * (1 - P) := by
   obtain ⟨J₀, hJ₀, _, -, ε, hε, -, M₀, h⟩ := exists_band_stability.{uV, uX, uk} R vR b₀ Kg kg m hγ
-    hg₀ hΔ hcf (half_pos hα) (half_lt_self hα) hα1 hf hf0
+    hg₀ hΔ one_half_pos one_half_lt_one le_rfl hf hf0
   refine ⟨J₀, hJ₀, ε, hε.tendsto_zero, M₀, ?_⟩
   intro V _ _ X _ _ ι _ T G Φ h1 h2 h3 h4 M hM h5 h6 h7 N Ψ J hJ hJ1 h8 h9
   obtain ⟨P, e, hP, hc, htr, h10, h11, -⟩ := h G Φ h1 h2 h3 h4 M hM h5 h6 h7 N Ψ J hJ hJ1 h8 h9
