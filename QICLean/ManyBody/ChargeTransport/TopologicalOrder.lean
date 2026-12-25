@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.ChargeTransport.Charge
+public import QICLean.ManyBody.ChargeTransport.Transport
 public import QICLean.ManyBody.Dynamics.DecayFunction
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Hamiltonian.PatchClustering
@@ -271,19 +272,9 @@ theorem exists_hasRapidDecay_transportedCharge_of_topologicalOrder_of_hasChargeR
       (Fintype.card V : ℝ) ≤ C * (1 + ℓ) ^ D →
       (∀ i, graphNeighborhood G (T i) Rq ⊆ Γ ∨ Disjoint (T i) Γ ∨ T i ⊆ Bm ∨ T i ⊆ Bp) →
       (∀ x ∈ Bm, ∀ y ∈ Bp, (ℓ : ℕ∞) ≤ G.edist x y) →
-      -- the unitary operator
-      U ∈ unitaryGroup (Config X) ℂ →
-      (∀ S, ∀ A ∈ supportedOperators X S, ∀ n : ℕ,
-        ∃ A' ∈ supportedOperators X (graphNeighborhood G S n),
-          ‖Uᴴ * A * U - A'‖ ≤ f n * ‖A‖ * S.card) →
-      ‖U * P - P * U‖ ≤ f ℓ →
-      -- the transported charge
-      Tm.IsHermitian → Tp.IsHermitian →
-      Tm ∈ supportedOperators X (graphNeighborhood G Bm (ℓ / 4)) →
-      Tp ∈ supportedOperators X (graphNeighborhood G Bp (ℓ / 4)) →
-      ‖Uᴴ * totalCharge q Γ * U - totalCharge q Γ - Tm - Tp‖ ≤ f ℓ →
-      ‖hermitianUnitaryPath (totalCharge q Γ + Tm) (2 * Real.pi) - 1‖ ≤ f ℓ →
-      ‖Tm‖ ≤ C * Fintype.card V →
+      -- the unitary operator and the transported charge
+      IsChargeTransport G (totalCharge q Γ) (graphNeighborhood G Bm (ℓ / 4))
+        (graphNeighborhood G Bp (ℓ / 4)) f ℓ C P U Tm Tp →
       -- topological order
       (∀ Z : Finset V, Z.Nonempty → (∀ x ∈ Z, ∀ y ∈ Z, G.edist x y ≤ Rq) →
         ∀ A : Matrix (Config X) (Config X) ℂ, ‖A‖ ≤ 1 →
@@ -301,9 +292,9 @@ theorem exists_hasRapidDecay_transportedCharge_of_topologicalOrder_of_hasChargeR
       (((hf.abs.add ((hf.abs.pow_mul D).const_mul _)).const_mul _).add (hf.abs.const_mul 2)
         |>.const_mul _)), ?_⟩
   intro V _ _ X _ _ ι _ T G Φ q P U Tm Tp Γ Bm Bp ℓ hΦ hHerm hq hqR hm hcons hP hp hcard hgeo hdist
-    hU hloc hUP hTm hTp hTmS hTpS hT hexp hTmn htop Ψ hΨ hPΨ
-  obtain ⟨k, hk⟩ := hidx hΦ hHerm hq hqR hm hcons hP hp hcard hgeo hdist hU hloc hUP hTm hTp hTmS
-    hTpS hT hexp hTmn
+    hTr htop Ψ hΨ hPΨ
+  obtain ⟨k, hk⟩ := hidx hΦ hHerm hq hqR hm hcons hP hp hcard hgeo hdist hTr
+  obtain ⟨hU, hloc, hTm, -, hTmS, hTpS, hT, -, -, -⟩ := hTr
   have hg0 : 0 ≤ g₀ ℓ := (norm_nonneg _).trans hk
   have hrest : 0 ≤ g₀ ℓ + p * (M * (|f ℓ| + (1 + |C|) * 2 ^ K *
     (((ℓ : ℝ) + 1) ^ D * |f ℓ|)) + 2 * |f ℓ|) := by positivity
@@ -380,19 +371,9 @@ theorem exists_hasRapidDecay_transportedCharge_of_topologicalOrder {w γ : ℝ} 
       (Fintype.card V : ℝ) ≤ C * (1 + ℓ) ^ D →
       (∀ i, T i ⊆ Γ ∨ Disjoint (T i) Γ ∨ T i ⊆ Bm ∨ T i ⊆ Bp) →
       (∀ x ∈ Bm, ∀ y ∈ Bp, (ℓ : ℕ∞) ≤ G.edist x y) →
-      -- the unitary operator
-      U ∈ unitaryGroup (Config X) ℂ →
-      (∀ S, ∀ A ∈ supportedOperators X S, ∀ n : ℕ,
-        ∃ A' ∈ supportedOperators X (graphNeighborhood G S n),
-          ‖Uᴴ * A * U - A'‖ ≤ f n * ‖A‖ * S.card) →
-      ‖U * P - P * U‖ ≤ f ℓ →
-      -- the transported charge
-      Tm.IsHermitian → Tp.IsHermitian →
-      Tm ∈ supportedOperators X (graphNeighborhood G Bm (ℓ / 4)) →
-      Tp ∈ supportedOperators X (graphNeighborhood G Bp (ℓ / 4)) →
-      ‖Uᴴ * regionCharge q Γ * U - regionCharge q Γ - Tm - Tp‖ ≤ f ℓ →
-      ‖hermitianUnitaryPath (regionCharge q Γ + Tm) (2 * Real.pi) - 1‖ ≤ f ℓ →
-      ‖Tm‖ ≤ C * Fintype.card V →
+      -- the unitary operator and the transported charge
+      IsChargeTransport G (regionCharge q Γ) (graphNeighborhood G Bm (ℓ / 4))
+        (graphNeighborhood G Bp (ℓ / 4)) f ℓ C P U Tm Tp →
       -- topological order
       (∀ (v : V) (A : Matrix (Config X) (Config X) ℂ), ‖A‖ ≤ 1 →
         (∀ n : ℕ, ∃ A' ∈ supportedOperators X (graphNeighborhood G {v} n), ‖A - A'‖ ≤ f n) →
@@ -404,11 +385,11 @@ theorem exists_hasRapidDecay_transportedCharge_of_topologicalOrder {w γ : ℝ} 
       hγ0 hγ hp1 R vR b₀ Kg |m| kg 0 hf C D
   refine ⟨g, hg, ?_⟩
   intro V _ _ X _ _ ι _ T G Φ q P U Tm Tp Γ Bm Bp ℓ hΦ hHerm hq hm hcons hP hp hcard hgeo hdist hU
-    hloc hUP hTm hTp hTmS hTpS hT hexp hTmn htop
+    htop
   have hQ : totalCharge (onSiteCharge q) = regionCharge q := funext (totalCharge_onSiteCharge q)
   refine h hΦ hHerm hq.isLocalCharge (hasChargeRange_onSiteCharge G q) (norm_onSiteCharge_le hm)
-    (by rwa [hQ]) hP hp hcard (fun i ↦ by simpa using hgeo i) hdist hU hloc hUP hTm hTp hTmS hTpS
-    (by rwa [hQ]) (by rwa [hQ]) hTmn fun Z ⟨v, hv⟩ hdiam ↦ ?_
+    (by rwa [hQ]) hP hp hcard (fun i ↦ by simpa using hgeo i) hdist
+    (by rwa [hQ]) fun Z ⟨v, hv⟩ hdiam ↦ ?_
   obtain rfl : Z = {v} := Finset.eq_singleton_iff_unique_mem.mpr
     ⟨hv, fun y hy ↦ (by simpa using hdiam v hv y hy : v = y).symm⟩
   exact htop v
