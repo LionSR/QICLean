@@ -12,7 +12,7 @@
     The trace-pairing adjoint $E^* : \MN{D'} \to \MN{D}$ of a linear map
     $E : \MN{D} \to \MN{D'}$ between matrix algebras of possibly different
     dimensions is the adjoint for the bilinear pairing
-    $(A,B)\mapsto \tr(AB)$. It is the same tensor, contracted from the other
+    $(A,B)\mapsto \tr(AB)$, the same tensor contracted from the other
     side: for $X\in\MN{D}$ and $Y\in\MN{D'}$,
     \begin{tnmath}
         \[ E(X) = \tn{ E & X) \\ & } \qquad E^*(Y) = \tn{ (Y & E \\ & } \qquad
@@ -58,9 +58,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Each congruence $X\mapsto A_iXA_i^\dagger$ sends positive semidefinite
-    matrices to positive semidefinite matrices. Apply this to $Y-X\geq0$
-    to obtain order preservation.
+    Each $X\mapsto A_iXA_i^\dagger$ preserves positive semidefiniteness. For the
+    order, apply this to $Y-X\geq0$.
 \end{proof}
 
 \begin{lemma}[Sum of completely positive maps]
@@ -72,8 +71,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Concatenating Kraus families for the two summands gives a Kraus family for
-    their sum.
+    Concatenate the two Kraus families.
 \end{proof}
 
 \begin{lemma}[Nonnegative scaling of completely positive maps]
@@ -84,10 +82,7 @@
     If $T$ is completely positive and $c\ge0$, then $cT$ is completely positive.
 \end{lemma}
 \begin{proof}\leanok
-    Replace each Kraus operator $A_i$ of $T$ by $\sqrt c\,A_i$. Then
-    \begin{align}
-        \sum_i(\sqrt c\,A_i)X(\sqrt c\,A_i)^\dagger=cT(X).
-    \end{align}
+    Replace each Kraus operator $A_i$ of $T$ by $\sqrt c\,A_i$.
 \end{proof}
 
 \begin{theorem}[Kraus resolution characterization of quantum channels]
@@ -97,32 +92,22 @@
     \uses{def:channel}
     A linear map $\mathcal{S}:\MN{n}\to\MN{m}$ between finite matrix algebras
     is a quantum channel if and only if it admits a rectangular Kraus
-    representation $\mathcal{S}(X)=\sum_{i=0}^{r-1} A_i X A_i^\dagger$ with
-    $A_i\in\C^{m\times n}$ resolving the identity,
-    \begin{align}
-        \sum_{i=0}^{r-1} A_i^\dagger A_i
-        &= \Id_n.
-        \notag
-    \end{align}
+    representation with $A_i\in\C^{m\times n}$, $0\le i<r$, resolving the
+    identity,
     \begin{tnmath}
-        \[ \mathcal S(X) = \tn{ A & X) \\ \bar A & } \qquad\qquad \tn{ ( & A \\ & \bar A } = \tn{ ( \\ } \]
+        \[ \mathcal S(X) = \tn{ A & X) \\ \bar A & } \qquad\qquad \sum_{i=0}^{r-1}A_i^\dagger A_i = \tn{ ( & A \\ & \bar A } = \tn{ ( \\ } = \Id_n . \]
     \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:trace_nondeg}
-    If $\mathcal{S}$ is a quantum channel, complete positivity gives Kraus
-    operators $(A_i)_{i=0}^{r-1}$ with
-    $\mathcal{S}(X)=\sum_i A_i X A_i^\dagger$. Trace preservation reads
+    Complete positivity is the existence of the Kraus operators $A_i$. Trace
+    preservation reads
     \begin{tnmath}
         \[ \tr\bigl(\mathcal S(X)\bigr) = \tn{ ( & A & X) \\ & \bar A & } = \tn{ ( & X) \\ & } = \tr(X) \qquad\text{for every } X\in\MN{n} , \]
     \end{tnmath}
-    so nondegeneracy of the trace pairing implies
-    $\sum_i A_i^\dagger A_i=\Id_n$. Conversely, if
-    $\mathcal{S}(X)=\sum_i A_i X A_i^\dagger$ with
-    $\sum_i A_i^\dagger A_i=\Id_n$, then $\mathcal{S}$ is completely positive
-    by definition, and the same equation, read as a consequence of the
-    resolution of the identity, is trace preservation.
+    which by nondegeneracy of the trace pairing is equivalent to
+    $\sum_i A_i^\dagger A_i=\Id_n$.
 \end{proof}
 
 \begin{theorem}[The trace adjoint of a channel is unital]
@@ -132,12 +117,7 @@
     \uses{def:channel, def:trace_pairing_adjoint}
     If $\mathcal S:\MN{D}\to\MN{D'}$ is trace-preserving and completely
     positive, then its trace-pairing adjoint satisfies
-    \begin{align}
-        \mathcal S^*(\Id_{D'})
-        &=\Id_D.
-        \notag
-    \end{align}
-    This is the Schrödinger--Heisenberg duality of
+    $\mathcal S^*(\Id_{D'})=\Id_D$. This is the Schrödinger--Heisenberg duality of
     \cite[Section~1.2]{Wolf2012Quantum}.
 \end{theorem}
 
@@ -149,7 +129,7 @@
         \[ \tr\bigl(\mathcal S^*(\Id_{D'})X\bigr) = \tn{ ( & \mathcal S : orange, box, tall=2, left*2, right*2 & X) \\ & & } = \tr\bigl(\mathcal S(X)\bigr)
             = \tn{ ( & X) \\ & } = \tr(\Id_DX) . \]
     \end{tnmath}
-    Nondegeneracy of the trace pairing proves the identity.
+    The trace pairing is nondegenerate.
 \end{proof}
 
 \begin{lemma}[Positivity preservation for quantum channels]
@@ -162,8 +142,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The Kraus representation of $\mathcal S$ gives a sum of positive
-    semidefinite congruences of $X$.
+    $\mathcal S(X)=\sum_iA_iXA_i^\dagger$ is a sum of positive semidefinite
+    matrices.
 \end{proof}
 
 \begin{lemma}[Hermitian annihilating functionals and nilpotent directions]
@@ -182,65 +162,33 @@
 
 \begin{proof}
     \leanok
-    Choose a unitary $V$ and a real diagonal matrix $D$ such that
-    \begin{align}
-        \rho=VDV^\dagger,\qquad
-        Y(X)=V^\dagger XV,\qquad Y(\rho)=D.
-        \label{eq:hermitian_pair_spectral_coordinates}
-    \end{align}
-    Choose distinct coordinates $p,q$ and define
-    \begin{align}
+    Choose a unitary $V$ with $V^\dagger\rho V$ diagonal, write
+    $Y(X)=V^\dagger XV$, choose distinct coordinates $p,q$ and define
+    \[
         f(X)=Y(X)_{pq}+Y(X)_{qp},\qquad
         g(X)=\mathrm{i}\bigl(Y(X)_{pq}-Y(X)_{qp}\bigr).
-        \label{eq:hermitian_pair_off_diagonal_functionals}
-    \end{align}
-    Since $D$ is diagonal, $f(\rho)=g(\rho)=0$.
-    For Hermitian $X$, one has $Y(X)^\dagger=Y(X)$, and hence
-    \begin{align}
-        \overline{f(X)}=Y(X)_{qp}+Y(X)_{pq}=f(X),\notag\\
-        \overline{g(X)}=-\mathrm{i}\bigl(Y(X)_{qp}-Y(X)_{pq}\bigr)=g(X).
-        \label{eq:hermitian_pair_real_functionals}
-    \end{align}
-    Write $E_{pq}$ for a matrix unit and set
-    $X_1=VE_{pq}V^\dagger$,
-    $Z=(-\mathrm{i}/2)(E_{pq}-E_{qp})$ and $X_2=VZV^\dagger$.
-    Unitary conjugation gives
-    \begin{align}
-        Y(X_1)=E_{pq},\qquad Y(X_2)=Z,\qquad
-        f(X_1)=1,\quad f(X_2)=0,\quad g(X_2)=1.
-        \label{eq:hermitian_pair_functional_witnesses}
-    \end{align}
-    Take $\phi=f$ if $f(u)=0$; otherwise take
-    $\phi=g(u)f-f(u)g$. Its nonvanishing is witnessed by
-    \begin{align}
-        \phi(X_1)=1\quad\text{if }f(u)=0,\notag\\
-        \phi(X_2)=g(u)f(X_2)-f(u)g(X_2)=-f(u)\ne0
-        \quad\text{if }f(u)\ne0.
-        \label{eq:hermitian_pair_phi_nonzero}
-    \end{align}
-    In both cases $\phi(\rho)=\phi(u)=0$. Since $u$ is Hermitian,
-    the coefficients $f(u),g(u)$ are real, so $\phi(X)$ is real
-    for every Hermitian $X$.
+    \]
+    Since $Y(\rho)$ is diagonal, $f(\rho)=g(\rho)=0$. For Hermitian $X$ the
+    matrix $Y(X)$ is Hermitian, so $f(X)$ and $g(X)$ are real. With the
+    matrix units $E_{pq}$, the matrices $X_1=VE_{pq}V^\dagger$ and
+    $X_2=-\tfrac{\mathrm{i}}2V(E_{pq}-E_{qp})V^\dagger$ have
+    \[
+        f(X_1)=1,\qquad f(X_2)=0,\qquad g(X_2)=1.
+    \]
+    If $f(u)=0$, take $\phi=f$, with $\phi(X_1)=1$. Otherwise take
+    $\phi=g(u)f-f(u)g$, with $\phi(X_2)=-f(u)\ne0$. In both cases
+    $\phi(\rho)=\phi(u)=0$, and $\phi(X)$ is real for every Hermitian $X$,
+    since $f(u)$ and $g(u)$ are.
 
     Under the additional hypotheses on $\tr u$ and $Q$, set
     $H(X)=\phi(X)u$. Then
-    \begin{align}
+    \[
         H(\rho)=\phi(\rho)u=0,\qquad
         H^2(X)=\phi(X)\phi(u)u=0,\qquad
-        \tr H(X)=\phi(X)\tr u=0.
-        \label{eq:hermitian_pair_nilpotent_identities}
-    \end{align}
-    For Hermitian $X$,
-    \begin{align}
-        H(X)^\dagger=\overline{\phi(X)}u^\dagger
-        =\phi(X)u=H(X).
-        \label{eq:hermitian_pair_hermitian_output}
-    \end{align}
-    Choose $X_0$ with $\phi(X_0)\ne0$. Complex linearity gives
-    \begin{align}
-        QH(X_0)=Q(\phi(X_0)u)=\phi(X_0)Q(u)\ne0.
-        \label{eq:hermitian_pair_nonzero_composition}
-    \end{align}
+        \tr H(X)=\phi(X)\tr u=0,
+    \]
+    $H(X)$ is Hermitian for Hermitian $X$, and $QH(X)=\phi(X)Q(u)\ne0$
+    whenever $\phi(X)\ne0$.
 \end{proof}
 
 \begin{lemma}[Nilpotent directions for a complex-linear map]
@@ -260,32 +208,20 @@
 \begin{proof}
     \leanok
     \uses{thm:hermitian_pair_annihilator}
-    If $Q$ killed every traceless Hermitian matrix, then every Hermitian
-    $Y$ would satisfy
-    \begin{align}
-        Q(Y)-\tr(Y)Q(\rho)
-        &= Q(Y-\tr(Y)\rho)=0.
-        \label{eq:trace_preparation_hermitian_reduction}
-    \end{align}
-    Write $X=Y+\mathrm{i}Z$ with $Y,Z$ Hermitian. Complex linearity yields
-    \begin{align}
-        Q(X)=Q(Y)+\mathrm{i}Q(Z)
-        =\bigl(\tr Y+\mathrm{i}\tr Z\bigr)Q(\rho)
-        =\tr(X)Q(\rho),
-        \label{eq:trace_preparation_complexification}
-    \end{align}
-    contradicting the hypothesis on $Q$.
+    If $Q$ killed every traceless Hermitian matrix, then
+    $Q(Y)-\tr(Y)Q(\rho)=Q(Y-\tr(Y)\rho)=0$ for every Hermitian $Y$, and by
+    complex linearity $Q(X)=\tr(X)Q(\rho)$ for every $X$, contradicting the
+    hypothesis on $Q$.
     Apply Lemma~\ref{thm:hermitian_pair_annihilator} to this $u$.
 \end{proof}
 
 \section{The Choi--Jamiolkowski representation of maps between matrix algebras}
 
-Fix $d,d'\geq 1$. For a linear map $T:\MN{d}\to\MN{d'}$ between matrix
-algebras of possibly different dimensions, write $\Omega_d$ for the maximally
-entangled vector on the \emph{input} factor and $\tau$ for the associated
-operator on $\C^{d'}\otimes\C^{d}$, with the output factor first. The partial
-trace over the output factor is written $\tr_A$ and the partial trace over
-the input factor is written $\tr_B$.
+Fix $d,d'\geq 1$. For a linear map $T:\MN{d}\to\MN{d'}$, write $\Omega_d$ for the
+maximally entangled vector on the \emph{input} factor and $\tau$ for the
+associated operator on $\C^{d'}\otimes\C^{d}$, with the output factor first.
+The partial traces over the output and the input factor are $\tr_A$ and
+$\tr_B$.
 
 \begin{tntensors}
     \tndeclare{K}{mps, gray}
@@ -301,26 +237,15 @@ the input factor is written $\tr_B$.
         ChoiRectangular.mapOfChoiMatrix}
     \leanok
     \uses{def:maximally_entangled, def:tensor_map_id}
-    The \emph{Choi matrix} of a linear map $T:\MN{d}\to\MN{d'}$ is
-    \begin{align}
-        \tau &= (T\otimes\operatorname{id}_d)
-          \bigl(\ketbra{\Omega_d}{\Omega_d}\bigr),
-        \notag
-    \end{align}
-    an operator on $\C^{d'}\otimes\C^{d}$ with entries
-    $\tau_{(i_1,i_2),(j_1,j_2)} = \frac{1}{d}\,(T(E_{i_2 j_2}))_{i_1 j_1}$,
-    where $E_{i_2 j_2}$ is the matrix unit. This is the correspondence of
-    \cite[Proposition~2.1]{Wolf2012Quantum}.
-
-    The Choi matrix and the map are one tensor with four lines, up to the
-    factor $1/d$. As a map it is read from right to left, from the pair
-    $(i_2,j_2)$ to the pair $(i_1,j_1)$, and as a matrix from below to above,
-    from $(j_1,j_2)$ to $(i_1,i_2)$:
+    The \emph{Choi matrix} of a linear map $T:\MN{d}\to\MN{d'}$ is the operator
+    $\tau=(T\otimes\operatorname{id}_d)\bigl(\ketbra{\Omega_d}{\Omega_d}\bigr)$
+    on $\C^{d'}\otimes\C^{d}$. With the matrix units $E_{i_2j_2}$,
     \begin{tnmath}
-        \[ \tn{ \tau : up={i_1,i_2}, down={j_1,j_2} } = \frac1d\; \tn{ T : left={i_1,j_1}, right={i_2,j_2} \\ }
-            \qquad\text{and}\qquad \tau = \frac1d\; \tn{ K : gate, left=@i & | \\ \cup & \\ \cap & \\ K^\dagger : gate, left=@i & | }
-            \quad\text{if}\quad \tn{ T \\ } = \tn{ K \\ \bar K } . \]
+        \begin{gather*} \tn{ \tau : up={i_1,i_2}, down={j_1,j_2} } = \frac1d\,\bigl(T(E_{i_2j_2})\bigr)_{i_1j_1} = \frac1d\; \tn{ T : left={i_1,j_1}, right={i_2,j_2} \\ } \\
+            \tau = \frac1d\; \tn{ K : gate, left=@i & | \\ \cup & \\ \cap & \\ K^\dagger : gate, left=@i & | }
+            \quad\text{if}\quad \tn{ T \\ } = \tn{ K \\ \bar K } . \end{gather*}
     \end{tnmath}
+    This is the correspondence of \cite[Proposition~2.1]{Wolf2012Quantum}.
 \end{definition}
 
 \begin{lemma}[Linearity of the Choi assignment]
@@ -344,11 +269,9 @@ the input factor is written $\tr_B$.
 
 \begin{proof}
     \leanok
-    Each entry $\tau_{(i_1,i_2),(j_1,j_2)}$ is the value of $T$ at a fixed
-    matrix, read off at a fixed pair of indices, so
+    Each entry of $\tau$ is, up to $1/d$, an entry of $T$ at a fixed matrix, so
     (\ref{eq:choi_rect_linear_add}) and (\ref{eq:choi_rect_linear_smul}) hold
-    entrywise. They make $T\mapsto\tau_T$ a complex linear map, and
-    (\ref{eq:choi_rect_linear_sum}) is the image of a finite sum under it.
+    entrywise, and (\ref{eq:choi_rect_linear_sum}) follows from them.
 \end{proof}
 
 \begin{theorem}[Mutual inverses of the Choi correspondence]
@@ -358,22 +281,14 @@ the input factor is written $\tr_B$.
         ChoiRectangular.choiMatrix_injective}
     \leanok
     \uses{def:choi_matrix_rect}
-    The assignments $T\mapsto\tau$ and $\tau\mapsto T$, the latter defined
-    entrywise by
-    \begin{align}
-        T(B)_{i_1 j_1}
-          &= d\sum_{i_2,j_2=0}^{d-1}
-            \tau_{(i_1,i_2),(j_1,j_2)}\,B_{i_2 j_2},
-        \notag
-    \end{align}
+    The assignments $T\mapsto\tau$ and $\tau\mapsto T$, the latter defined by
+    \begin{tnmath}
+        \[ T(B)_{i_1j_1} = \tn{ T : left={i_1,j_1} & B) \\ & } = d\; \tn[up=i_1, down=j_1]{ | & \cap & \\ \tau & & B : gate \\ | & \cup & }
+            = d\sum_{i_2,j_2=0}^{d-1}\tau_{(i_1,i_2),(j_1,j_2)}\,B_{i_2j_2} , \]
+    \end{tnmath}
     are mutual inverses: every linear map is recovered from its Choi matrix,
     and every operator on $\C^{d'}\otimes\C^{d}$ is the Choi matrix of the
     map it defines. This is \cite[Proposition~2.1, Equation~(2.4)]{Wolf2012Quantum}.
-    With the two lines of the input factor closed over $B$, whose rows are
-    above,
-    \begin{tnmath}
-        \[ T(B) = \tn{ T & B) \\ & } = d\; \tn{ | & \cap & \\ \tau & & B : gate \\ | & \cup & } . \]
-    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
@@ -389,22 +304,16 @@ the input factor is written $\tr_B$.
     \leanok
     \uses{def:choi_matrix_rect, thm:choi_rect_mutual_inverse}
     For every $A\in\MN{d'}$ and $B\in\MN{d}$,
-    \begin{align}
-        \tr\!\bigl(A\,T(B)\bigr)
-          &= d\,\tr\!\bigl(\tau\,(A\otimes B^{T})\bigr).
-        \notag
-    \end{align}
-    This is the second line of \cite[Proposition~2.1, Equation~(2.1)]{Wolf2012Quantum}.
     \begin{tnmath}
-        \[ \tn{ (A & T & B) \\ & & } = d\; \tn[trace=y]{ \tau & \\ A : gate & B^{\mathsf T} : gate } \]
+        \[ \tr\bigl(A\,T(B)\bigr) = \tn{ (A & T & B) \\ & & } = d\; \tn[trace=y]{ \tau & \\ A : gate & B^{\mathsf T} : gate } = d\,\tr\bigl(\tau\,(A\otimes B^{\mathsf T})\bigr) . \]
     \end{tnmath}
+    This is the second line of \cite[Proposition~2.1, Equation~(2.1)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    Expand $\tr(A\,T(B))$ entrywise, insert the inverse assignment of
-    Theorem~\ref{thm:choi_rect_mutual_inverse}, and identify the resulting
-    four-fold sum with $d\,\tr(\tau\,(A\otimes B^{T}))$.
+    Close the open lines of Theorem~\ref{thm:choi_rect_mutual_inverse} over $A$;
+    $B$ on the bent line of the input factor is $B^{\mathsf T}$ below $\tau$.
 \end{proof}
 
 \begin{theorem}[Hermiticity preservation]
@@ -419,10 +328,9 @@ the input factor is written $\tr_B$.
 
 \begin{proof}
     \leanok
-    The entries of $\tau$ along the diagonal slices are the entries of
-    $T(E_{i_2 j_2})$ scaled by $1/d$, so Hermiticity of $\tau$ is the
-    relation $T(E_{j_2 i_2})=T(E_{i_2 j_2})^\dagger$ on matrix units; both
-    directions then follow by linearity.
+    By the entries of $\tau$, its Hermiticity is the
+    relation $T(E_{j_2 i_2})=T(E_{i_2 j_2})^\dagger$ on matrix units, which
+    extends by linearity.
 \end{proof}
 
 \begin{theorem}[Complete positivity]
@@ -442,17 +350,14 @@ the input factor is written $\tr_B$.
 
 \begin{proof}
     \leanok
-    If $T(X)=\sum_j K_jXK_j^\dagger$, then
-    $\tau=\sum_j\ketbra{\psi_j}{\psi_j}$ with
-    $(\psi_j)_{(i_1,i_2)}=(K_j)_{i_1 i_2}/\sqrt{d}$, so $\tau\geq0$.
-    Conversely, a positive semidefinite $\tau$ decomposes into rank-one
-    outer products $\sum_j\ketbra{\psi_j}{\psi_j}$, and rescaling the
-    vectors $\psi_j$ by $\sqrt{d}$ gives Kraus operators via the inverse
-    assignment. The vectors and the operators are related by
+    Kraus operators $K_j$ and vectors $\psi_j\in\C^{d'}\otimes\C^d$ correspond by
     \begin{tnmath}
         \[ \ket{\psi_j} = \frac1{\sqrt d}\; \tn{ K_j : gate & | \\ \cup & } \qquad\qquad
-            \sum_j\ketbra{\psi_j}{\psi_j} = \frac1d\; \tn{ K : gate, left=@i & | \\ \cup & \\ \cap & \\ K^\dagger : gate, left=@i & | } . \]
+            \sum_j\ketbra{\psi_j}{\psi_j} = \frac1d\; \tn{ K : gate, left=@i & | \\ \cup & \\ \cap & \\ K^\dagger : gate, left=@i & | } = \tau . \]
     \end{tnmath}
+    Hence $\tau\geq0$ if $T$ has a Kraus representation, and a decomposition of
+    $\tau\geq0$ into rank-one terms $\ketbra{\psi_j}{\psi_j}$ gives the $K_j$ of
+    $T$ by Theorem~\ref{thm:choi_rect_mutual_inverse}.
 \end{proof}
 
 \begin{theorem}[Unitality]
@@ -462,19 +367,18 @@ the input factor is written $\tr_B$.
     \leanok
     \uses{def:choi_matrix_rect, def:partial_trace}
     The input-factor partial trace of the Choi matrix is
-    $\tr_B(\tau)=T(\Id_d)/d$; hence $T(\Id_d)=\Id_{d'}$ if and only if
+    \begin{tnmath}
+        \[ \tr_B(\tau) = \tn[trace=y_2]{ \tau & } = \frac1d\; \tn{ T & ) \\ & } = \frac1d\,T(\Id_d) ; \]
+    \end{tnmath}
+    hence $T(\Id_d)=\Id_{d'}$ if and only if
     $\tr_B(\tau)=\Id_{d'}/d$. This is the unitality clause of
     \cite[Proposition~2.1]{Wolf2012Quantum}.
-    \begin{tnmath}
-        \[ \tr_B(\tau) = \tn[trace=y_2]{ \tau & } = \frac1d\; \tn{ T & ) \\ & } = \frac1d\,T(\Id_d) \]
-    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
     \leanok
-    The diagonal slices of $\ketbra{\Omega_d}{\Omega_d}$ sum to $\Id_d/d$,
-    so linearity gives $\tr_B(\tau)=T(\Id_d)/d$; cancelling the factor
-    $1/d$ gives the equivalence.
+    Closing the lines $i_2=j_2$ of $\tau$ evaluates $T$ at
+    $\sum_{i}E_{ii}=\Id_d$.
 \end{proof}
 
 \begin{theorem}[Preservation of the trace]
@@ -484,26 +388,21 @@ the input factor is written $\tr_B$.
         ChoiRectangular.tracePreserving_iff_traceLeft_choiMatrix}
     \leanok
     \uses{def:choi_matrix_rect, def:partial_trace, def:trace_pairing_adjoint}
-    The output-factor partial trace of the Choi matrix is
-    $\tr_A(\tau)=(T^*(\Id_{d'}))^{T}/d$, where $T^*$ is the trace-pairing
-    adjoint; hence $T^*(\Id_{d'})=\Id_d$, equivalently $T$ preserves the
+    With the trace-pairing adjoint $T^*$, the output-factor partial trace of
+    the Choi matrix is
+    \begin{tnmath}
+        \[ \tn[trace=y_1, up=i, down=j]{ \tau & } = \tr_A(\tau)_{ij} = \frac1d\; \tn{ ( & T : right={i,j} \\ & } = \frac1d\,T^*(\Id_{d'})_{ji} ; \]
+    \end{tnmath}
+    hence $T^*(\Id_{d'})=\Id_d$, equivalently $T$ preserves the
     trace, if and only if $\tr_A(\tau)=\Id_d/d$. This is the
     trace-preservation clause of \cite[Proposition~2.1]{Wolf2012Quantum}.
-    \begin{tnmath}
-        \[ \tr_A(\tau) = \tn[trace=y_1]{ \tau & } = \frac1d\; \tn{ ( & T \\ & } = \frac1d\,\bigl(T^*(\Id_{d'})\bigr)^{\mathsf T} \]
-    \end{tnmath}
-    The upper line on the right carries the column index of $T^*(\Id_{d'})$
-    and the row index of $\tau$, whence the transpose.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    The output-factor partial trace has entries
-    $\tr(T(E_{i_2 j_2}))/d$, which are the entries of
-    $(T^*(\Id_{d'}))^{T}/d$ by the defining trace pairing of the adjoint.
-    The equivalence $\tr(T(X))=\tr(X)\Leftrightarrow T^*(\Id_{d'})=\Id_d$
-    is the nondegeneracy of the trace pairing, and transposition and the
-    factor $1/d$ cancel.
+    $\tr(T(E_{ij}))=\tr(T^*(\Id_{d'})E_{ij})=T^*(\Id_{d'})_{ji}$, and
+    $\tr(T(X))=\tr(X)$ for every $X$ if and only if $T^*(\Id_{d'})=\Id_d$, by
+    nondegeneracy of the trace pairing.
 \end{proof}
 
 \begin{theorem}[Trace normalization]
@@ -513,20 +412,18 @@ the input factor is written $\tr_B$.
     \leanok
     \uses{def:choi_matrix_rect, thm:choi_rect_tp}
     The full trace of the Choi matrix is
-    $\tr(\tau)=\tr(T^*(\Id_{d'}))/d$. In particular, if $d\ge1$ and $T$ is
+    \begin{tnmath}
+        \[ \tr(\tau) = \tn[trace=y]{ \tau & } = \frac1d\; \tn{ ( & T & ) \\ & & } = \frac1d\tr\bigl(T^*(\Id_{d'})\bigr) . \]
+    \end{tnmath}
+    In particular, if $d\ge1$ and $T$ is
     trace-preserving, then $\tr(\tau)=1$. This is the normalization clause of
     \cite[Proposition~2.1]{Wolf2012Quantum}.
-    \begin{tnmath}
-        \[ \tr(\tau) = \frac1d\; \tn{ ( & T & ) \\ & & } \]
-    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
     \leanok
-    Take the trace of the identity
-    $\tr_A(\tau)=(T^*(\Id_{d'}))^{T}/d$ of Theorem~\ref{thm:choi_rect_tp}.
-    When $T$ is trace-preserving, $T^*(\Id_{d'})=\Id_d$ by
-    Theorem~\ref{thm:choi_rect_tp}, giving $\tr(\tau)=\tr(\Id_d)/d=1$.
+    Take the trace in Theorem~\ref{thm:choi_rect_tp}. When $T$ is
+    trace-preserving, $T^*(\Id_{d'})=\Id_d$ and $\tr(\tau)=\tr(\Id_d)/d=1$.
 \end{proof}
 
 \begin{theorem}[Doubly-stochastic maps]
@@ -542,8 +439,7 @@ the input factor is written $\tr_B$.
 
 \begin{proof}
     \leanok
-    Immediate from the partial-trace identities
-    $\tr_B(\tau)=T(\Id_d)/d$ and $\tr_A(\tau)=(T^*(\Id_{d'}))^{T}/d$ of
+    The partial traces are those of
     Theorems~\ref{thm:choi_rect_unital} and~\ref{thm:choi_rect_tp}.
 \end{proof}
 
@@ -575,18 +471,13 @@ the input factor is written $\tr_B$.
              + i\,\frac{i\tau^\dagger-i\tau}{2}
         \label{eq:choi_rect_hermitian_split}
     \end{align}
-    presents $\tau$ as a complex linear combination of two Hermitian
-    operators, and the spectral decomposition writes each of them as the
-    difference of its positive and negative parts, both positive
-    semidefinite. Every positive semidefinite operator on
-    $\C^{d'}\otimes\C^{d}$ is the Choi matrix of a completely positive map, so
-    carrying the four positive semidefinite pieces back through the
-    correspondence produces the four completely positive maps, with
-    coefficients $1,-1,i,-i$. If $T$ is Hermitian then $\tau$ is Hermitian by
-    Theorem~\ref{thm:choi_rect_hermiticity}, so the second summand
-    of~(\ref{eq:choi_rect_hermitian_split}) vanishes and the positive and
-    negative parts of $\tau$ alone give two completely positive maps, with
-    coefficients $1$ and $-1$.
+    has two Hermitian terms, and each is the difference of its positive and
+    negative parts. The four parts are the Choi matrices of completely positive
+    maps by Theorem~\ref{thm:choi_rect_cp}, with coefficients $1,-1,i,-i$. If
+    $T$ is Hermitian then $\tau$ is Hermitian by
+    Theorem~\ref{thm:choi_rect_hermiticity}, and only the first term
+    of~(\ref{eq:choi_rect_hermitian_split}) is left, with coefficients $1$ and
+    $-1$.
 \end{proof}
 
 \section{The Kraus representation theorem for rectangular matrix algebras}
@@ -608,13 +499,12 @@ the input factor is written $\tr_B$.
     \leanok
     \uses{def:cp_map}
     Let $T(X)=\sum_{j=1}^{r}K_jXK_j^\dagger$ with
-    $K_j\in M_{d'\times d}(\C)$. Then $T$ is trace preserving if and only
-    if $\sum_j K_j^\dagger K_j=\Id_d$, and unital if and only if
-    $\sum_j K_jK_j^\dagger=\Id_{d'}$. This is item~1 of
-    \cite[Theorem~2.1]{Wolf2012Quantum}.
+    $K_j\in M_{d'\times d}(\C)$. Then
     \begin{tnmath}
-        \[ \text{trace preserving:}\quad \tn{ ( & K \\ & \bar K } = \tn{ ( \\ } \qquad\qquad \text{unital:}\quad \tn{ K & ) \\ \bar K & } = \tn{ ) \\ } \]
+        \begin{align*} T \text{ is trace preserving} &\iff \sum_jK_j^\dagger K_j = \tn{ ( & K \\ & \bar K } = \tn{ ( \\ } = \Id_d , \\
+            T \text{ is unital} &\iff \sum_jK_jK_j^\dagger = \tn{ K & ) \\ \bar K & } = \tn{ ) \\ } = \Id_{d'} . \end{align*}
     \end{tnmath}
+    This is item~1 of \cite[Theorem~2.1]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
@@ -673,12 +563,12 @@ the input factor is written $\tr_B$.
     \uses{def:kraus_rank_rect, thm:kraus_rect_rank_minimal}
     Every completely positive map $T:\MN{d}\to\MN{d'}$ admits a Kraus
     representation with $r=\operatorname{rank}(\tau)$ Hilbert--Schmidt
-    orthogonal Kraus operators, $\tr[K_i^\dagger K_j]\propto\delta_{ij}$;
+    orthogonal Kraus operators,
+    \begin{tnmath}
+        \[ \tr(K_i^\dagger K_j) = \tn{ ( & K_j : matrix, box, gray & ) \\ & \bar K_i : matrix, box, gray & } \propto \delta_{ij} ; \]
+    \end{tnmath}
     the off-diagonal traces vanish and the diagonal traces are nonzero.
     This is item~3 of \cite[Theorem~2.1]{Wolf2012Quantum}.
-    \begin{tnmath}
-        \[ \tr(K_i^\dagger K_j) = \tn{ ( & K_j : matrix, box, gray & ) \\ & \bar K_i : matrix, box, gray & } \propto \delta_{ij} \]
-    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
@@ -704,18 +594,18 @@ the input factor is written $\tr_B$.
     unitary $U$ with $K_j=\sum_\ell U_{j\ell}\widetilde{K}_\ell$, where the
     smaller set is padded with zero operators; equivalently, after padding,
     the families are related by an isometry $V$ with $V^\dagger V=\Id$.
-    This is item~4 of \cite[Theorem~2.1]{Wolf2012Quantum}. The matrix $U$
-    acts on the line of the Kraus index:
-    \begin{tnmath}
-        \[ \tn{ K } = \tn{ \widetilde K \\ U } \qquad\qquad \tn{ K & X) \\ \bar K & } = \tn{ \widetilde K & X) \\ U & \\ U^\dagger & \\ \bar{\widetilde K} & } = \tn{ \widetilde K & X) \\ \bar{\widetilde K} & } \]
-    \end{tnmath}
+    This is item~4 of \cite[Theorem~2.1]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
     \leanok
     \uses{thm:kraus_conjTranspose_mul_eq_of_map_eq, thm:kraus_dual_eq_of_map_eq, thm:kraus_isometry_freedom_iff, thm:kraus_rectangular_freedom, thm:kraus_same_map_of_isometry_combination, thm:kraus_unitary_freedom_iff}
-    An isometric combination preserves the map by the orthogonality
-    relations of the mixing matrix. Conversely, equal maps have equal
+    An isometric combination preserves the map, since $U$ acts on the line of
+    the Kraus index:
+    \begin{tnmath}
+        \[ \tn{ K & X) \\ \bar K & } = \tn{ \widetilde K & X) \\ U & \\ U^\dagger & \\ \bar{\widetilde K} & } = \tn{ \widetilde K & X) \\ \bar{\widetilde K} & } . \]
+    \end{tnmath}
+    Conversely, equal maps have equal
     trace-pairing adjoints, hence equal Gram matrices
     for the vectorized Kraus operators $(K_j)_{ab}$; equal Gram matrices
     are related by a unitary, whose rectangular submatrix is the claimed
@@ -739,13 +629,9 @@ the input factor is written $\tr_B$.
     \leanok
     Retain the orthonormal eigenvectors of $A$ with nonzero eigenvalues.
     Positivity makes these eigenvalues strictly positive, and their
-    number is $\rank A$. The trace identity follows from
-    \begin{align}
-        \tr(U\operatorname{diag}(\alpha_i)U^\dagger)
-        &= \tr(U^\dagger U\operatorname{diag}(\alpha_i))
-        = \sum_i\alpha_i.
-        \label{eq:compact_spectral_trace}
-    \end{align}
+    number is $\rank A$. Finally,
+    $\tr(U\operatorname{diag}(\alpha_i)U^\dagger)
+    =\tr(U^\dagger U\operatorname{diag}(\alpha_i))=\sum_i\alpha_i$.
 \end{proof}
 
 \begin{theorem}[Coupling a prepared matrix and a trace effect]
@@ -786,11 +672,10 @@ the input factor is written $\tr_B$.
     \leanok
     \uses{def:mpdo_state_preparation_map}
     For linear maps $S,F$ between the same two matrix algebras define
-    \begin{align}
-        \Phi_{S,F}(X)
-            &= S(X)\otimes \ketbra{1}{1}+F(X)\otimes \ketbra{0}{0},\\
-        Y[j]_{ab}&=Y_{(a,j),(b,j)},\qquad j\in\{0,1\}.
-    \end{align}
+    \[
+        \Phi_{S,F}(X)=S(X)\otimes \ketbra{1}{1}+F(X)\otimes \ketbra{0}{0},\qquad
+        Y[j]_{ab}=Y_{(a,j),(b,j)},\quad j\in\{0,1\}.
+    \]
 \end{definition}
 
 \begin{lemma}[Flag blocks and trace preservation]
@@ -808,10 +693,7 @@ the input factor is written $\tr_B$.
     \uses{lem:mpdo_state_preparation_cp, lem:is_kraus_cp_comp, lem:is_kraus_cp_add, def:channel}
     Selecting a diagonal flag entry eliminates the other summand.
     Tensoring with each positive flag projector $P_j$ preserves complete
-    positivity. Since $\tr(P_j)=1$,
-    \begin{align}
-        \tr(A\otimes P_j)=\tr(A)\tr(P_j)=\tr(A).
-    \end{align}
+    positivity, and $\tr(A\otimes P_j)=\tr(A)$.
 \end{proof}
 
 \begin{definition}[Flagged completion in rectangular dimensions]
@@ -821,10 +703,10 @@ the input factor is written $\tr_B$.
     \uses{def:kraus_flagged_operations, def:trace_pairing_adjoint, def:trace_prepare_map, def:mpdo_single_kraus_map}
     Given a linear map $S$ and a matrix $\tau$ in its output algebra, put
     $B=(I-S^*(I))^{1/2}$ and define
-    \begin{align}
+    \[
         \Phi(X)=\Phi_{S,F}(X),\qquad
         F(X)=\tr(BXB^\dagger)\tau.
-    \end{align}
+    \]
 \end{definition}
 
 \begin{theorem}[Rectangular and square flagged completions]
@@ -843,11 +725,7 @@ the input factor is written $\tr_B$.
     \uses{lem:kraus_flagged_operations, thm:trace_pairing_adjoint_identity, lem:mpdo_single_kraus_map_cp, lem:is_kraus_cp_comp, def:trace_prepare_map}
     Since $B$ is the positive square root of $I-S^*(I)$, both failure
     operations are completely positive and have trace
-    \begin{align}
-        \tr(BXB^\dagger)
-         &=\tr((I-S^*(I))X)=\tr(X)-\tr(S(X)).
-    \end{align}
-    Thus the two flagged traces sum to the input trace. The square failure
+    $\tr(BXB^\dagger)=\tr((I-S^*(I))X)=\tr(X)-\tr(S(X))$. The square failure
     term in \cite[Eq.~(8.97)]{Wolf2012Quantum} acts on the input space;
     the trace-and-prepare failure term belongs to the output space even
     when the dimensions differ \cite{gap:wolf_eq897_rectangular_failure}.
@@ -865,9 +743,9 @@ the input factor is written $\tr_B$.
     completely positive and trace-preserving. For arbitrary input and output
     dimensions, and any output density matrix $\tau$, there is a channel
     $\Phi$ such that whenever $T(X)=rY$ with $r>0$ and $\tr(Y)=1$,
-    \begin{align}
+    \[
          \Phi(X)[1]=pY,\qquad \tr(\Phi(X)[1])=p,\qquad p=cr>0.
-    \end{align}
+    \]
     For a nonempty family of specified transformations with density outputs,
     one channel works for the whole family, without separately assuming
     $E\ne0$ or supplying $\tau$. For density inputs $p$ is the probability

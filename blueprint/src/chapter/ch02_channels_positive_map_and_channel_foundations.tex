@@ -27,19 +27,18 @@
 
 \begin{proof}
     \leanok
-    Both assertions follow from closure of the positive semidefinite cone
-    under addition and multiplication by non-negative real scalars.
+    The positive semidefinite matrices form a convex cone.
 \end{proof}
 
 \begin{definition}[Trace-preserving map]\label{def:trace_preserving}
     \lean{IsTracePreservingMap}
     \leanok
     A linear map $E : \MN{n} \to \MN{m}$ is \emph{trace-preserving}
-    if $\tr(E(X)) = \tr(X)$ for all $X$. With $E$ as a tensor with the
-    entries $E(\ketbra ij)_{ab}$, the pair $a,b$ on the left and $i,j$ on the
-    right, this is
+    if $\tr(E(X)) = \tr(X)$ for all $X$. With $E$ as the tensor
+    of the entries $E(\ketbra ij)_{ab}$,
     \begin{tnmath}
-        \[ \tn{ ( & E & X) \\ & & } = \tn{ ( & X) \\ & } \quad\text{for all } X , \qquad\text{that is,}\qquad \tn{ ( & E \\ & } = \tn{ ( \\ } . \]
+        \begin{gather*} E(\ketbra ij)_{ab} = \tn{ E : left={a,b}, right={i,j} \\ } \\
+            \tn{ ( & E & X) \\ & & } = \tn{ ( & X) \\ & } \quad\text{for all } X , \qquad\text{that is,}\qquad \tn{ ( & E \\ & } = \tn{ ( \\ } . \end{gather*}
     \end{tnmath}
 \end{definition}
 
@@ -78,27 +77,16 @@
     admits a \emph{Kraus representation}: there exist finitely many matrices
     $\{K_i\}_{i=0}^{r-1}$ with $K_i \in \mathbb{C}^{m \times n}$ such that,
     for every $X \in \MN{n}$,
-    \begin{align}
-        E(X)
-         & = \sum_{i=0}^{r-1} K_i X K_i^\dagger.
-        \label{eq:channel_kraus_representation}
-    \end{align}
     \begin{tnmath}
-        \[ \tn{ E & X) \\ & } = \tn{ K & X) \\ \bar K & } \]
+        \begin{equation} E(X) = \tn{ E & X) \\ & } = \tn{ K & X) \\ \bar K & } \label{eq:channel_kraus_representation} \end{equation}
     \end{tnmath}
-    No trace-preservation normalization is imposed. In the square case
-    $n = m = D$, the Kraus representation also gives entrywise positivity on
-    every positive block matrix by
-    Theorem~\ref{thm:cp_map_entrywise_complete_positive}, and hence the
-    associated completely positive map between matrix $C^*$-algebras in
-    Theorem~\ref{thm:cp_map_to_abstract_completely_positive}.
+    For $n=m=D$ this gives positivity on block matrices
+    (Theorem~\ref{thm:cp_map_entrywise_complete_positive}) and a completely
+    positive map between matrix $C^*$-algebras
+    (Theorem~\ref{thm:cp_map_to_abstract_completely_positive}).
 \end{definition}
 
 \section{Kraus representations and complete positivity}
-
-This section proves the two complete-positivity consequences stated after
-Definition~\ref{def:cp_map}: entrywise positivity on block matrices and the
-associated completely positive map between matrix $C^*$-algebras.
 
 \begin{theorem}[Entrywise complete positivity from a Kraus representation]
     \label{thm:cp_map_entrywise_complete_positive}
@@ -112,20 +100,13 @@ associated completely positive map between matrix $C^*$-algebras.
 \end{theorem}
 
 \begin{proof}\leanok
-    Write $E$ in the Kraus form (\ref{eq:channel_kraus_representation}).
-    For each $i$, let $d_i$ be the block-diagonal matrix with $K_i$ on every
-    diagonal block. Then
-    \begin{align}
-        (E(M_{ab}))_{a,b}
-         & =\sum_i d_i M d_i^\dagger.
-        \notag
-    \end{align}
-    With the block index as the second line, $d_i=K_i\otimes\Id_k$ and
+    In the Kraus form (\ref{eq:channel_kraus_representation}), with the block
+    index as the second line,
     \begin{tnmath}
         \[ (E(M_{ab}))_{a,b} = \tn{ K : gate, left=@i & | \\ M & \\ K^\dagger : gate, left=@i & | } . \]
     \end{tnmath}
-    Each term on the right is positive because conjugation preserves
-    positivity, and a finite sum of positive matrices is positive.
+    Each term $(K_i\otimes\Id_k)M(K_i\otimes\Id_k)^\dagger$ is positive, and so
+    is their sum.
 \end{proof}
 
 \begin{theorem}[Kraus maps as abstract completely positive maps]
@@ -139,13 +120,8 @@ associated completely positive map between matrix $C^*$-algebras.
 \end{theorem}
 
 \begin{proof}\leanok
-    The defining entrywise positivity condition is exactly
-    Theorem~\ref{thm:cp_map_entrywise_complete_positive}.
+    This is Theorem~\ref{thm:cp_map_entrywise_complete_positive}.
 \end{proof}
-
-Thus the Kraus formulation of Definition~\ref{def:cp_map} has the two
-consequences cited there: entrywise complete positivity and the associated
-abstract completely positive map.
 
 \begin{theorem}[CP maps are positive]\label{thm:cp_is_positive}
     \lean{IsCPMap.isPositiveMap}
@@ -155,10 +131,8 @@ abstract completely positive map.
 \end{theorem}
 
 \begin{proof}\leanok
-    By the Kraus representation (\ref{eq:channel_kraus_representation}), if
-    $X \ge 0$, then each summand $K_i X K_i^\dagger \ge 0$ because
-    conjugation preserves positive semidefiniteness. Hence their sum is
-    positive semidefinite.
+    If $X\ge0$, each summand $K_iXK_i^\dagger$ of
+    (\ref{eq:channel_kraus_representation}) is positive semidefinite.
 \end{proof}
 
 \section{Quantum channels}
@@ -168,9 +142,8 @@ abstract completely positive map.
     \leanok
     \uses{def:cp_map, def:trace_preserving}
     A linear map $E : \MN{n} \to \MN{m}$ between finite matrix algebras of
-    possibly different dimensions is a \emph{quantum channel} if it is both
-    completely positive (Definition~\ref{def:cp_map}) and trace-preserving
-    (Definition~\ref{def:trace_preserving}), following~\cite{Wolf2012Quantum}.
+    possibly different dimensions is a \emph{quantum channel} if it is
+    completely positive and trace-preserving~\cite{Wolf2012Quantum}.
 \end{definition}
 
 \begin{theorem}[Channels are positive]\label{thm:channel_positive}
@@ -181,8 +154,7 @@ abstract completely positive map.
 \end{theorem}
 
 \begin{proof}\leanok\uses{thm:cp_is_positive}
-    A quantum channel is completely positive by definition, so
-    Theorem~\ref{thm:cp_is_positive} applies.
+    A channel is completely positive; apply Theorem~\ref{thm:cp_is_positive}.
 \end{proof}
 
 \section{Rectangular positive maps, trace bounds, and density matrices}
@@ -202,17 +174,11 @@ abstract completely positive map.
     \lean{Matrix.PosSemidef.trace_smul_one_sub_self_posSemidef}
     \leanok
     Let $D\geq 1$ and let $P\in\MN{D}$ be positive semidefinite. Then
-    \begin{align}
-        P
-         & \preceq \tr(P)\Id.
-        \label{eq:channel_psd_trace_bound}
-    \end{align}
+    $P\preceq\tr(P)\Id$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Diagonalize $P$ with non-negative eigenvalues
-    $\lambda_1,\ldots,\lambda_D$. Each is at most their sum $\tr(P)$, so
-    every eigenvalue of $\tr(P)\Id-P$ is non-negative.
+    Each eigenvalue of $P$ is non-negative, hence at most their sum $\tr(P)$.
 \end{proof}
 
 \begin{theorem}[Positive maps preserve Hermiticity]
@@ -226,22 +192,15 @@ abstract completely positive map.
 \end{theorem}
 
 \begin{proof}\leanok
-    Regard $E$ as the associated positive linear map
-    (Definition~\ref{def:positive_map_is_positive_linear_map}). For positive
-    linear maps between matrix $C^*$-algebras, $E(Y^\ast)=E(Y)^\ast$.
-    Since $X=X^\dagger$ means $X=X^\ast$, one obtains
-    $E(X)^\dagger=E(X)^\ast=E(X^\ast)=E(X)$.
+    A positive linear map between matrix $C^*$-algebras satisfies
+    $E(Y^\dagger)=E(Y)^\dagger$, so $E(X)^\dagger=E(X^\dagger)=E(X)$.
 \end{proof}
 
 \begin{definition}[Density matrices]\label{def:density_matrices}
     \lean{densityMatrices, mem_densityMatrices}
     \leanok
     The set of \emph{density matrices} in $\MN{D}$ is
-    \begin{align}
-        \mc{D}_D
-         & =\{\rho \in \MN{D} : \rho \ge 0,\ \tr(\rho) = 1\}.
-        \label{eq:channel_density_matrices}
-    \end{align}
+    $\mc{D}_D=\{\rho \in \MN{D} : \rho \ge 0,\ \tr(\rho) = 1\}$.
 \end{definition}
 
 \begin{theorem}[Convex-extreme density states]

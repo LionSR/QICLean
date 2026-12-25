@@ -16,13 +16,8 @@
     are the eigenvalues $\lambda$ on the unit circle:
     $|\lambda| = 1$.
     For a channel, the spectral radius is~$1$
-    \cite[Proposition~6.1]{Wolf2012Quantum}, so these coincide with
+    \cite[Proposition~6.1]{Wolf2012Quantum}, so these are
     the eigenvalues of maximal modulus.
-
-    The condition $|\lambda| = 1$ is appropriate for channels, since the
-    spectral radius of a channel is~$1$; for a general linear map with
-    spectral radius $r \neq 1$ the condition would generalise to
-    $|\lambda| = r$.
 \end{definition}
 
 \begin{lemma}[Unit spectral radius forces positive matrix size]
@@ -33,18 +28,16 @@
     one, then $D\geq1$.
 \end{lemma}
 \begin{proof}\leanok
-    If $D=0$, then the matrix space and its endomorphism algebra contain only
-    zero, so every endomorphism has spectral radius zero.
+    If $D=0$, the only endomorphism is zero, with spectral radius zero.
 \end{proof}
 
 \begin{remark}[Peripheral conventions for channels]%
     \label{rem:peripheral_conventions_channels}
     \leanok
     \uses{def:peripheral_spectrum, def:peripheral_eigenvalues}
-    The spectral-radius convention of
-    Definition~\ref{def:peripheral_spectrum} is the usual bounded-operator
-    notion. For channels the spectral radius is~$1$, so the channel arguments
-    below use the unit-circle set of Definition~\ref{def:peripheral_eigenvalues}.
+    A channel has spectral radius~$1$, so for channels
+    Definitions~\ref{def:peripheral_spectrum}
+    and~\ref{def:peripheral_eigenvalues} agree; the second is used below.
 \end{remark}
 
 \begin{theorem}[Russo--Dye estimate for positive matrix maps]
@@ -60,30 +53,24 @@
         \label{eq:positive_map_russo_dye_estimate}
     \end{align}
     This is the Russo--Dye estimate invoked in the proof of
-    \cite[Proposition~6.1]{Wolf2012Quantum}, at local source line~84. Here
-    $\|\cdot\|_\infty$ is the C$^*$-operator norm, rather than the Frobenius
-    norm or a row-sum norm.
+    \cite[Proposition~6.1]{Wolf2012Quantum}. Here
+    $\|\cdot\|_\infty$ is the C$^*$-operator norm.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:schwarz_commuting_dominant}
-    Put $c=\|T(\Id)\|_\infty$. If $c>0$, normalize the map by
-    $S=c^{-1}T$. Positivity gives $T(\Id)\geq0$, and the operator-norm order
-    bound gives $T(\Id)\leq c\Id$; hence $S(\Id)\leq\Id$.
-    For a contraction $A$, one has $A^\dagger A\leq\Id$. Apply
-    Theorem~\ref{thm:schwarz_commuting_dominant} to $S$, with dominant
-    operator $\Id$, to obtain
-    \begin{align}
-        S(A)^\dagger S(A)
-        &\leq S(\Id)\leq\Id.
-        \notag
-    \end{align}
-    The C$^*$-identity therefore gives $\|S(A)\|_\infty\leq1$.
-    If $c=0$, the same argument applied directly to $T$ gives
-    $T(A)^\dagger T(A)\leq T(\Id)=0$, and thus $T(A)=0$. Finally, rescale
-    an arbitrary nonzero $X$ to the contraction
-    $A=\|X\|_\infty^{-1}X$. This proves
-    (\ref{eq:positive_map_russo_dye_estimate}) with coefficient one.
+    Put $c=\|T(\Id)\|_\infty$ and rescale $X\ne0$ to the contraction
+    $A=\|X\|_\infty^{-1}X$, so that $A^\dagger A\leq\Id$. If $c>0$, then
+    $S=c^{-1}T$ is positive with $S(\Id)\leq\Id$, and
+    Theorem~\ref{thm:schwarz_commuting_dominant} with dominant operator $\Id$
+    gives
+    \[
+        S(A)^\dagger S(A)\leq S(\Id)\leq\Id ,
+    \]
+    so $\|S(A)\|_\infty\leq1$ by the C$^*$-identity, which is
+    (\ref{eq:positive_map_russo_dye_estimate}).
+    If $c=0$, the same theorem for $T$ gives
+    $T(A)^\dagger T(A)\leq T(\Id)=0$, so $T(A)=0$.
 \end{proof}
 
 \begin{theorem}[Spectral-radius bound for positive matrix maps]
@@ -110,15 +97,9 @@
     \uses{thm:positive_map_russo_dye_estimate}
     If $T(X)=\mu X$ for a nonzero $X$, then
     Theorem~\ref{thm:positive_map_russo_dye_estimate} gives
-    \begin{align}
-        |\mu|\,\|X\|_\infty
-        &=\|T(X)\|_\infty
-        \leq\|T(\Id)\|_\infty\,\|X\|_\infty.
-        \notag
-    \end{align}
-    Division by $\|X\|_\infty>0$ proves (6.3). In finite dimension the
-    spectral values are precisely the eigenvalues, so taking the supremum of
-    their moduli proves (6.2).
+    $|\mu|\,\|X\|_\infty=\|T(X)\|_\infty\leq\|T(\Id)\|_\infty\,\|X\|_\infty$,
+    which is (6.3). In finite dimension the spectral values are the
+    eigenvalues, so the supremum of their moduli gives (6.2).
 \end{proof}
 
 \begin{theorem}[Positive unital maps have unit spectral radius]
@@ -130,15 +111,15 @@
     \uses{def:positive_map}
     Let $D\geq1$, and let $T:\MN{D}\to\MN{D}$ be positive and unital. Then
     $1$ is an eigenvalue of $T$, every eigenvalue belongs to the closed unit
-    disk, and $\varrho(T)=1$. No complete-positivity assumption is made.
+    disk, and $\varrho(T)=1$.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:positive_map_spectral_radius_bound}
-    Unitality gives $T(\Id)=\Id$, so the nonzero identity matrix is an
-    eigenvector with eigenvalue $1$. Theorem~\ref{thm:positive_map_spectral_radius_bound}
+    $T(\Id)=\Id$, so $1$ is an eigenvalue and $\varrho(T)\geq1$.
+    Theorem~\ref{thm:positive_map_spectral_radius_bound}
     gives $|\mu|\leq\|\Id\|_\infty=1$ for every eigenvalue $\mu$ and
-    $\varrho(T)\leq1$. The eigenvalue $1$ gives the reverse inequality.
+    $\varrho(T)\leq1$.
 \end{proof}
 
 \begin{theorem}[Positive trace-preserving maps have unit spectral radius]
@@ -149,28 +130,23 @@
     Let $D\geq1$, and let $T:\MN{D}\to\MN{D}$ be positive and
     trace-preserving. Then $1$ is an eigenvalue with a nonzero positive
     semidefinite eigenvector, every eigenvalue belongs to the closed unit
-    disk, and $\varrho(T)=1$. No complete-positivity assumption is made.
+    disk, and $\varrho(T)=1$.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:positive_tp_eigenvalue_disk, thm:eigenvalue_one_tp}
     Theorem~\ref{thm:positive_tp_eigenvalue_disk} places every eigenvalue in
-    the closed unit disk. Theorem~\ref{thm:eigenvalue_one_tp} supplies a
-    nonzero positive semidefinite fixed point, so $1$ is an eigenvalue.
-    Hence $\varrho(T)\leq1$ and $\varrho(T)\geq1$, respectively.
+    the closed unit disk, and Theorem~\ref{thm:eigenvalue_one_tp} gives a
+    nonzero positive semidefinite fixed point.
 \end{proof}
 
 \begin{definition}[Primitive map]\label{def:primitive_channel}
     \lean{IsPrimitive}
     \leanok
     \uses{def:peripheral_eigenvalues}
-    A linear map is \emph{primitive} if its only peripheral eigenvalue
-    is $\lambda = 1$, i.e.\
-    $\mathrm{peripheral}(E) = \{1\}$.
-    This condition does not impose algebraic simplicity. Wolf's definition
-    of primitivity also requires irreducibility.
-    This definition applies to any linear endomorphism, not only
-    to channels.
+    A linear endomorphism $E$ is \emph{primitive} if its only peripheral
+    eigenvalue is $1$, $\mathrm{peripheral}(E) = \{1\}$. Algebraic simplicity is
+    not required; Wolf's definition also requires irreducibility.
 \end{definition}
 
 \begin{definition}[Primitivity conditions for positive maps]
@@ -291,16 +267,8 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    The spectral radius is the supremum of the moduli of the spectral
-    values,
-    \begin{align}
-        \varrho(T)
-         & =\sup_{\mu\in\operatorname{spec}(T)}|\mu|,
-        \notag
-    \end{align}
-    and on a finite-dimensional complex normed space the spectral values are
-    exactly the eigenvalues. Bounding each eigenvalue modulus by $1$ bounds
-    the supremum by $1$.
+    $\varrho(T)=\sup_{\mu\in\operatorname{spec}(T)}|\mu|$, and in finite
+    dimension the spectral values are the eigenvalues.
 \end{proof}
 
 \begin{tntensors}
@@ -315,13 +283,8 @@
     Let $\{A_i\}_{i=0}^{d-1}\subseteq\MN{D_1}$ and
     $\{B_i\}_{i=0}^{d-1}\subseteq\MN{D_2}$. Their rectangular mixed Kraus
     map is the endomorphism of $M_{D_1\times D_2}(\C)$ given by
-    \begin{align}
-        \mathcal M_{A,B}(X)
-         & =\sum_{i=0}^{d-1}A_iXB_i^\dagger.
-        \notag
-    \end{align}
     \begin{tnmath}
-        \[ \mathcal M_{A,B}(X) = \tn{ A & X) \\ \bar B & } \]
+        \[ \mathcal M_{A,B}(X) = \tn{ A & X) \\ \bar B & } = \sum_{i=0}^{d-1}A_iXB_i^\dagger . \]
     \end{tnmath}
     Its spectral radius is denoted by $\varrho(\mathcal M_{A,B})$.
 \end{definition}
@@ -331,15 +294,10 @@
     \lean{Kraus.eigenvalue_norm_le_one_mixedMapLM_of_isTP}
     \leanok
     \uses{def:kraus_mixed_map_spectral_radius, def:tp_kraus}
-    Suppose that
-    \begin{align}
-        \sum_{i=0}^{d-1}A_i^\dagger A_i&=\Id_{D_1},
-        \notag\\
-        \sum_{i=0}^{d-1}B_i^\dagger B_i&=\Id_{D_2}.
-        \notag
-    \end{align}
+    Suppose that $\sum_iA_i^\dagger A_i=\Id_{D_1}$ and
+    $\sum_iB_i^\dagger B_i=\Id_{D_2}$,
     \begin{tnmath}
-        \[ \tn{ ( & A \\ & \bar A } = \tn{ ( \\ } \qquad\qquad \tn{ ( & B \\ & \bar B } = \tn{ ( \\ } \]
+        \[ \tn{ ( & A \\ & \bar A } = \tn{ ( \\ } \qquad\qquad \tn{ ( & B \\ & \bar B } = \tn{ ( \\ } . \]
     \end{tnmath}
     Every eigenvalue $\mu$ of $\mathcal M_{A,B}$ satisfies $|\mu|\leq1$.
 \end{theorem}
@@ -350,17 +308,12 @@
     $C_i=\begin{psmallmatrix}A_i&0\\0&B_i\end{psmallmatrix}$ and embed a
     rectangular matrix $X$ as
     $J(X)=\begin{psmallmatrix}0&X\\0&0\end{psmallmatrix}$. Then
-    \begin{align}
-        \sum_{i=0}^{d-1}C_i^\dagger C_i
-         &=\begin{pmatrix}\Id_{D_1}&0\\0&\Id_{D_2}\end{pmatrix},
-        \notag\\
-        \mathcal K_C(J(X))
-         &=J\bigl(\mathcal M_{A,B}(X)\bigr).
-        \notag
-    \end{align}
-    Hence a nonzero eigenvector $X$ of $\mathcal M_{A,B}$ with eigenvalue
-    $\mu$ forces $D_1+D_2\geq1$ and gives the nonzero eigenvector $J(X)$ of
-    the positive trace-preserving map $\mathcal K_C$ with the same eigenvalue.
+    $\sum_iC_i^\dagger C_i=\Id_{D_1+D_2}$, and the Kraus map
+    $\mathcal K_C(Y)=\sum_iC_iYC_i^\dagger$ satisfies
+    $\mathcal K_C(J(X))=J(\mathcal M_{A,B}(X))$. An eigenvector $X\ne0$ of
+    $\mathcal M_{A,B}$ with eigenvalue $\mu$ thus gives $D_1+D_2\geq1$ and the
+    eigenvector $J(X)\ne0$ of the positive trace-preserving map $\mathcal K_C$
+    with the same eigenvalue, and
     Theorem~\ref{thm:positive_tp_eigenvalue_disk} gives $|\mu|\leq1$.
 \end{proof}
 
@@ -369,22 +322,14 @@
     \lean{Kraus.mixedMapSpectralRadius_le_one_of_isTP}
     \leanok
     \uses{def:kraus_mixed_map_spectral_radius, def:tp_kraus}
-    Suppose that
-    \begin{align}
-        \sum_{i=0}^{d-1}A_i^\dagger A_i&=\Id_{D_1},
-        \notag\\
-        \sum_{i=0}^{d-1}B_i^\dagger B_i&=\Id_{D_2}.
-        \notag
-    \end{align}
-    Then $\varrho(\mathcal M_{A,B})\leq1$.
+    If $\sum_iA_i^\dagger A_i=\Id_{D_1}$ and $\sum_iB_i^\dagger B_i=\Id_{D_2}$,
+    then $\varrho(\mathcal M_{A,B})\leq1$.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:kraus_mixed_tp_eigenvalue_bound}
-    On the finite-dimensional space $M_{D_1\times D_2}(\C)$, every spectral
-    value is an eigenvalue. Theorem~\ref{thm:kraus_mixed_tp_eigenvalue_bound}
-    bounds the modulus of each spectral value by $1$, so the spectral radius
-    is at most $1$.
+    In finite dimension every spectral value is an eigenvalue, and
+    Theorem~\ref{thm:kraus_mixed_tp_eigenvalue_bound} bounds these.
 \end{proof}
 
 \section{Fixed-point projection}
@@ -400,17 +345,10 @@
     Given a linear map $E:\MN{D}\to\MN{D}$ and a fixed point
     $\rho$ with $E(\rho)=\rho$ and $\tr(\rho)\neq0$,
     the \emph{fixed-point projection} is the rank-one map
-    \begin{align}
-        P(X)
-         & =\frac{\tr(X)}{\tr(\rho)}\rho.
-        \label{eq:channel_fixed_point_proj}
-    \end{align}
     \begin{tnmath}
-        \[ P(X) = \frac1{\tr(\rho)}\; \tn{ \rho) & ( & X) \\ & & } \]
+        \begin{equation} P(X) = \frac1{\tr(\rho)}\; \tn{ \rho) & ( & X) \\ & & } = \frac{\tr(X)}{\tr(\rho)}\,\rho \label{eq:channel_fixed_point_proj} \end{equation}
     \end{tnmath}
-    This projects onto the span of $\rho$ along the kernel of the
-    trace functional. When the fixed point is unique up to scaling,
-    this span is the full fixed-point space.
+    onto the span of $\rho$ along the kernel of the trace.
 \end{definition}
 
 \begin{theorem}[Power decomposition]\label{thm:pow_decomp}
@@ -431,18 +369,15 @@
     \uses{def:fixed_point_proj}
     By (\ref{eq:channel_fixed_point_proj}), $P$ is idempotent. The
     fixed-point relation $E(\rho)=\rho$ gives $E\circ P=P$, and trace
-    preservation gives $P\circ E=P$:
+    preservation gives $P\circ E=P$. Up to the factor $1/\tr(\rho)$,
     \begin{tnmath}
         \[ \tn{ E & \rho) & ( \\ & & } = \tn{ \rho) & ( \\ & } \qquad\qquad \tn{ \rho) & ( & E \\ & & } = \tn{ \rho) & ( \\ & } . \]
     \end{tnmath}
-    These imply
-    $(E-P)\circ P=0$ and $P\circ(E-P)=0$, so in the binomial expansion of
-    $(P+(E-P))^n$ all cross terms vanish, yielding
-    (\ref{eq:channel_power_decomp}).
+    Hence $(E-P)\circ P=0=P\circ(E-P)$, and in the expansion of
+    $(P+(E-P))^n$ all cross terms vanish.
 \end{proof}
 
 \section{Peripheral eigenvalues and powering}
-
 
 \begin{theorem}[$1$ is a peripheral eigenvalue]\label{thm:one_peripheral}
     \lean{one_mem_peripheralEigenvalues}
@@ -465,8 +400,7 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Peripheral eigenvalues are a subset of all eigenvalues,
-    which is a finite set in finite dimensions.
+    An endomorphism of a finite-dimensional space has finitely many eigenvalues.
 \end{proof}
 
 \begin{theorem}[Power-stable peripheral eigenvalues are roots of unity]\label{thm:peripheral_roots_of_unity}
@@ -480,9 +414,8 @@
 
 \begin{proof}
     \leanok
-    Since $\mu^n$ is an eigenvalue for every positive~$n$,
-    the pigeonhole principle on the finite eigenvalue set gives
-    $\mu^a=\mu^b$ for some $a\neq b$, hence $\mu^{|a-b|}=1$.
+    There are finitely many eigenvalues, so $\mu^a=\mu^b$ for some $a\neq b$,
+    hence $\mu^{|a-b|}=1$.
 \end{proof}
 
 \begin{theorem}[Peripheral powers imply root of unity]\label{thm:peripheral_powers}
@@ -499,22 +432,15 @@
 \begin{proof}
     \leanok
     \uses{thm:peripheral_roots_of_unity}
-    The closure hypothesis provides
-    $\mu^n\in\mathrm{peripheral}(E)$ for all positive~$n$,
-    which in particular means $\mu^n$ is an eigenvalue.
-    Theorem~\ref{thm:peripheral_roots_of_unity} then gives
-    $\mu^p=1$ for some $p>0$.
+    Every $\mu^n$, $n\geq1$, is an eigenvalue; apply
+    Theorem~\ref{thm:peripheral_roots_of_unity}.
 \end{proof}
 
 \subsection{Periodicity removal by powering}\label{subsec:periodicity_removal_power}
 
 \begin{remark}\label{rem:periodicity_removal_spectral}\leanok
-    The results in this subsection are purely spectral: they use only
-    finiteness of a set of complex numbers and the spectral mapping theorem
-    for powers. In particular, they do not rely on complete positivity.
-    For transfer maps, replacing a tensor by its $p$-blocked tensor replaces
-    $\E_A$ by $\E_A^p$, so this powering step is the operator-theoretic
-    form of blocking.
+    Replacing a tensor by its $p$-blocked tensor replaces $\E_A$ by $\E_A^p$,
+    so powering is the operator form of blocking.
 \end{remark}
 
 \begin{lemma}[Common exponent for a finite set of roots of unity]\label{lem:common_power_eq_one}
@@ -550,29 +476,18 @@
     The hypothesis $\mu^p=1$ then forces $\nu=1$.
 \end{proof}
 
-For a normalized MPS tensor, the transfer map is naturally trace-preserving but need
-not be unital. In general one should not expect a single gauge choice to make it
-both unital and trace-preserving.
-
 \begin{remark}[Bi-canonical special case]\label{rem:bicanonical_special_case}\leanok
-    When a Kraus map happens to be both unital and trace-preserving
-    (the ``bi-canonical'' case), the Kadison--Schwarz equality at peripheral
+    For a Kraus map that is both unital and trace-preserving, the
+    Kadison--Schwarz equality at peripheral
     eigenvectors (Theorem~\ref{thm:ks_equality_of_peripheral_eigenvector_of_fixedPoint}
-    with $\rho=\Id$) shows directly that the
+    with $\rho=\Id$) shows that the
     peripheral eigenvalues are closed under powers, and hence are roots of unity
-    by Theorem~\ref{thm:peripheral_powers}. It
-    requires both normalizations simultaneously. The more general adjoint-fixed-point
-    formulation below covers the case where only unitality and a positive definite
-    adjoint fixed point are available.
+    by Theorem~\ref{thm:peripheral_powers}. The results below need only one
+    normalization.
 \end{remark}
 
 \subsection{Peripheral roots of unity for irreducible Schwarz maps}%
 \label{subsec:peripheral_closure_fixedpoint}
-
-The following results derive the root-of-unity conclusion for peripheral
-eigenvalues directly from the abstract Schwarz-map peripheral spectrum
-theorem of Chapter~\ref{ch:spectral} (Theorem~\ref{thm:wolf_irreducible_schwarz_peripheral}),
-without assuming complete positivity or a supplied adjoint fixed point.
 
 \begin{theorem}[Roots of unity for irreducible unital Schwarz maps]%
     \label{thm:peripheral_roots_irred_fp}
@@ -602,8 +517,7 @@ without assuming complete positivity or a supplied adjoint fixed point.
 \end{theorem}
 
 \begin{proof}\leanok
-    The normalization relation for $(K_i)_i$ is the unitality equation
-    for $(K_i^\dagger)_i$.
+    Both are the equation $\sum_iK_i^\dagger K_i=\Id$.
 \end{proof}
 
 \begin{theorem}[Adjoint map of the conjugate-transposed family]%
@@ -643,9 +557,8 @@ without assuming complete positivity or a supplied adjoint fixed point.
 \end{theorem}
 
 \begin{proof}\leanok
-    The map of $(K_i^\dagger)_i$ is the Hilbert--Schmidt adjoint of the
-    map of $(K_i)_i$. Their eigenvalues are complex conjugate, and conjugation
-    preserves the eigenvalue moduli.
+    The two maps are Hilbert--Schmidt adjoints, so their eigenvalues are complex
+    conjugate, with the same moduli.
 \end{proof}
 
 \begin{theorem}[Roots of unity for irreducible trace-preserving maps with Schwarz adjoint]%
@@ -673,11 +586,9 @@ without assuming complete positivity or a supplied adjoint fixed point.
     Theorem~\ref{thm:peripheral_roots_irred_fp} and
     Theorem~\ref{thm:wolf_irreducible_schwarz_peripheral} derive the faithful
     invariant adjoint state from positivity, unitality, and irreducibility
-    alone, covering both the bi-canonical case and the adjoint-fixed-point
-    setting of \cite[Appendix~A]{Cirac2016MPDO_arXiv}.
-    Section~\ref{sec:peripheral_refinements} records the cyclic projection
-    decomposition for an arbitrary primitive generator of the peripheral
-    spectrum (Theorem~\ref{thm:cyclic_decomposition_irreducible_schwarz}).
+    alone, which covers the setting of \cite[Appendix~A]{Cirac2016MPDO_arXiv}.
+    The cyclic projections are in Section~\ref{sec:peripheral_refinements}
+    (Theorem~\ref{thm:cyclic_decomposition_irreducible_schwarz}).
 \end{remark}
 
 \begin{definition}[Channel period]\label{def:channel_period}
@@ -700,23 +611,16 @@ without assuming complete positivity or a supplied adjoint fixed point.
 \end{theorem}
 
 \begin{proof}\leanok\uses{thm:one_peripheral}
-    If $\mathrm{peripheral}(E)=\{1\}$, then
-    $|\mathrm{peripheral}(E)|=1$.
-    Conversely, if $|\mathrm{peripheral}(E)|=1$, then
-    $1\in\mathrm{peripheral}(E)$ by
-    Theorem~\ref{thm:one_peripheral}, so the only element is~$1$.
+    $1\in\mathrm{peripheral}(E)$ by Theorem~\ref{thm:one_peripheral}, so
+    $|\mathrm{peripheral}(E)|=1$ means $\mathrm{peripheral}(E)=\{1\}$.
 \end{proof}
 
 \begin{remark}[Period-one characterization]%
     \label{rem:primitive_period_one_characterization}
     \leanok
     \uses{def:channel_period, thm:primitive_iff_period_one}
-    The period $p(E)$ counts peripheral eigenvalues without multiplicity.
-    Theorem~\ref{thm:primitive_iff_period_one} is therefore the period-one
-    characterization of primitivity. The spectral estimates below are stated
-    directly with Definition~\ref{def:primitive_channel}, since they use the
-    absence of peripheral eigenvalues other than~$1$, not a separate counting
-    hypothesis.
+    The period counts peripheral eigenvalues without multiplicity, so period one
+    does not make the eigenvalue $1$ simple.
 \end{remark}
 
 \begin{theorem}[Complementary transfer-map gap for primitive maps]%
@@ -748,13 +652,5 @@ without assuming complete positivity or a supplied adjoint fixed point.
     If instead $\tr(X)\neq0$, trace preservation and
     $\tr(P(X))=\tr(X)$, which follows from
     (\ref{eq:channel_fixed_point_proj}), give
-    \begin{align}
-        \tr(X)
-         & =\tr(E(X))
-        =\nu\tr(X)+\tr(P(X))
-        =\nu\tr(X)+\tr(X).
-        \notag
-    \end{align}
-    Hence $\nu\tr(X)=0$ and therefore $\nu=0$. In either case,
-    $|\nu|<1$.
+    $\tr(X)=\tr(E(X))=\nu\tr(X)+\tr(X)$, so $\nu=0$.
 \end{proof}
