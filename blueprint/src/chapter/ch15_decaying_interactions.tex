@@ -155,6 +155,121 @@ radius $r$ has at most $K_G(r+1)^k$ sites.
     and the sum over the intermediate site is bounded as before.
 \end{proof}
 
+\begin{theorem}[Transformations of decay functions]
+    \label{thm:decay_function_transformations}
+    \lean{ManyBody.IsDecayFunction.mul_weight,
+        ManyBody.IsDecayFunction.const_mul,
+        ManyBody.IsDecayFunction.of_comparable,
+        ManyBody.IsDecayFunction.step,
+        ManyBody.IsDecayFunction.translate,
+        ManyBody.IsDecayFunction.card_graphBall_mul_le,
+        ManyBody.isDecayFunction_rpow}
+    \leanok
+    \uses{def:decay_function, def:dynamics_graph_ball}
+    Let $F$ be a decay function with constants $N$ and $C\ge0$.
+    \begin{enumerate}
+        \item If $g\ge0$ is nondecreasing and subadditive, then $e^{-g}F$ is a decay
+              function with the same constants. For $c\ge0$, $cF$ is one with the
+              constants $cN$ and $cC$.
+        \item If $\tilde F\ge0$ is nonincreasing, $\tilde F\le KF$ and $F\le L\tilde F$ with
+              $K\ge0$, then $\tilde F$ is a decay function with constants $KN$ and $K^2LC$.
+        \item Let $c\ge F(a)>0$ and let the balls of radius $a$ have at most $v$ sites.
+              Replacing $F(r)$ by $c$ for $r\le a$ gives a decay function with constants
+              $cv+N$ and $\max(c,F(0))\,cC/F(a)^2$.
+        \item If $F(a)>0$ and $F(r)F(a)\le F(r+a)$ for all $r$, then $r\mapsto F(\max(r-a,0))$
+              is a decay function with constants $N/F(a)$ and $C/F(a)^2$.
+        \item A ball of radius $r$ has at most $N/F(r)$ sites if $F(r)>0$.
+        \item For $p\ge1$ and $\varepsilon\ge0$ let $N_\varepsilon$ bound the sums over the
+              sites of $(1+\varepsilon r)^{-p}$, with the value $0$ at $r=\infty$. This
+              function is a decay function with constants $N_\varepsilon$ and $2^pN_\varepsilon$.
+    \end{enumerate}
+    These are the transformations of~\cite{NachtergaeleSimsYoung2019} on a finite graph.
+    The third and the last statement correct constants printed there
+    \cite{gap:nsy19_decay_functions}.
+\end{theorem}
+\begin{proof}\leanok
+    The first statement follows from $g(r)\le g(s)+g(t)$ for $r\le s+t$ and the triangle
+    inequality, and the second is immediate. The third and the fourth are cases of the
+    second. A ball of radius $r$ contributes at least $F(r)$ for each of its sites to
+    the sum over all sites. For the last statement, convexity gives
+    $(1+\varepsilon r)^p\le2^{p-1}((1+\varepsilon s)^p+(1+\varepsilon t)^p)$ for
+    $r\le s+t$.
+\end{proof}
+
+\begin{lemma}[The exponential alone]
+    \label{lem:exponential_not_decay_function}
+    \lean{ManyBody.natCast_add_one_le_of_exp_convolution}
+    \leanok
+    \uses{def:decay_function}
+    If $r\mapsto e^{-ar}$ satisfies (\ref{eq:decay_convolution}) on a path with $n+1$
+    sites, then $C\ge n+1$. The exponential is therefore used only as a weight.
+\end{lemma}
+\begin{proof}\leanok
+    For the two ends of the path all $n+1$ summands equal $e^{-an}$.
+\end{proof}
+
+\begin{lemma}[A weight between the stretched exponentials and the exponential]
+    \label{lem:logarithmic_weight}
+    \lean{Real.logWeight, Real.logWeight_nonneg, Real.monotone_logWeight,
+        Real.logWeight_add_le}
+    \leanok
+    For $p>0$ the function $g(r)=r/(\log r)^p$ for $r\ge e^p$, $g(r)=e^p/p^p$ for
+    $r\le e^p$, is nonnegative, nondecreasing and subadditive on
+    $[0,\infty)$~\cite{NachtergaeleSimsYoung2019}.
+\end{lemma}
+\begin{proof}\leanok
+    With $u=\log r\ge p$ one has $\log g=u-p\log u$, which is nondecreasing. The
+    quotient $g(r)/r$ is nonincreasing, which gives the subadditivity.
+\end{proof}
+
+\begin{theorem}[Sums of terms]
+    \label{thm:decay_bound_sums}
+    \lean{ManyBody.HasDecayBound.weight_le,
+        ManyBody.HasDecayBound.sum_meeting_le,
+        ManyBody.HasDecayBound.sum_mul_sum_sum_le,
+        ManyBody.HasDecayBound.sum_norm_commutator_le,
+        ManyBody.HasDecayBound.sum_card_rpow_mul_le,
+        ManyBody.HasDecayBound.sum_mul_sum_neighborhood_le}
+    \leanok
+    \uses{def:decay_bound, def:decay_function, def:dynamics_graph_neighborhood}
+    Let $(T_i,\beta_i)_i$ have the $F$-decay bound $b$ with $\beta_i\ge0$.
+    \begin{enumerate}
+        \item If $x,y\in T_i$, then $\beta_i\le bF(d(x,y))$.
+        \item For regions $X$ and $R$,
+              \begin{align}
+                  \sum_{T_i\cap X\ne\emptyset,\ T_i\cap R\ne\emptyset}\beta_i
+                  \le b\sum_{x\in X}\sum_{y\in R}F(d(x,y)). \notag
+              \end{align}
+        \item If $\sum_zF_1(d(x,z))F(d(z,y))\le C_{12}F_{12}(d(x,y))$ for all $x$ and $y$,
+              with $F_1\ge0$ and $b\ge0$, then
+              \begin{align}
+                  \sum_{T_i\cap R\ne\emptyset}\beta_i\sum_{x\in X}\sum_{z\in T_i}F_1(d(x,z))
+                  \le C_{12}\,b\sum_{x\in X}\sum_{y\in R}F_{12}(d(x,y)). \notag
+              \end{align}
+              An operator whose commutators with the terms have norms at most $a\ge0$ times the
+              summands on the left has commutators whose norms sum to at most $a$ times the right
+              side.
+        \item Let the balls of radius $n$ have at most $v(n)$ sites and let $F\ge0$, $b\ge0$. For
+              $p\ge0$ the terms with $x\in T_i$ of diameter at least $m$ satisfy
+              $\sum_i|T_i|^p\beta_i\le b\sum_{n\ge m}v(n)^{p+2}F(n)$.
+        \item If moreover $F$ is a decay function with first constant $N$ and $g\ge0$, then for
+              every $l$
+              \begin{align}
+                  \sum_{n\ge0}g(n)\sum_{x,y\in N_{n+1}(T_i)}\beta_i\le
+                  b\Bigl(F(d(x,y)-2l)\sum_{n<l}g(n)v(n+1)^2
+                  +N\sum_{n\ge l}g(n)v(n+1)\Bigr). \notag
+              \end{align}
+    \end{enumerate}
+    These are the basic interaction bounds of~\cite{NachtergaeleSimsYoung2019}.
+\end{theorem}
+\begin{proof}\leanok
+    Each term that meets the two regions is counted at least once in the sum over the
+    pairs of its sites. In the fourth statement a term of diameter $n$ lies in the ball of
+    radius $n$ about $x$ and contains two sites of this ball at the distance $n$. In the
+    last one a region with $x,y\in N_{n+1}(T_i)$ contains sites $w$ and $z$ within $n+1$ of
+    $x$ and $y$, and $d(w,z)\ge d(x,y)-2l$ for $n<l$.
+\end{proof}
+
 \begin{lemma}[Tail sums]
     \label{lem:stretched_decay_tail}
     \lean{ManyBody.sum_stretchedDecayFunction_le_exp,
@@ -236,19 +351,93 @@ $\mathcal F(D)$ is generated by all its modes.
     of~\cite{BachmannMichalakisNachtergaeleSims2012} on a finite graph.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:decaying_unitary_evolution}
-    Let $C_A(t)$ be the norm of the commutator. The terms that do not meet $Y$
-    commute with $A$, and the interaction picture gives
-    \begin{align}
-        C_A(t)\le\lVert[A,B]\rVert+2\lVert A\rVert
-        \sum_{i:\,T_i\cap Y\ne\emptyset}\int_0^t C_{h_i(s)}(s)\,ds. \notag
-    \end{align}
-    The same inequality holds for every term $h_i(s)$ in place of $A$. By
-    (\ref{eq:decay_bound}) and (\ref{eq:decay_convolution}), the right side of
-    (\ref{eq:decaying_propagation}) for the terms, increased where the supports meet
-    $Z$, satisfies the reversed system of integral inequalities, so it bounds the
-    solution. Rescaling the time and changing the sign of the interaction gives the
+    \uses{thm:decaying_propagation_boundaries}
+    This is Theorem~\ref{thm:decaying_propagation_boundaries} for a constant rate, with the sums
+    over the boundaries replaced by the sums over the regions. Rescaling the time and changing the sign of the interaction gives the
     bound for all real times.
+\end{proof}
+
+\begin{definition}[Boundary of a region for an interaction]
+    \label{def:interaction_boundary}
+    \lean{ManyBody.interactionBoundary,
+        ManyBody.interactionBoundary_subset}
+    \leanok
+    For a finite family of regions $(T_i)_i$, the boundary $\partial Y$ of a region $Y$
+    consists of the sites of $Y$ that lie in some $T_i\not\subseteq
+    Y$~\cite{NachtergaeleSimsYoung2019}.
+\end{definition}
+
+\begin{theorem}[Propagation bound for a rate that depends on time]
+    \label{thm:decaying_propagation_boundaries}
+    \lean{ManyBody.norm_commutator_propagator_le_of_continuousOn,
+        ManyBody.norm_commutator_propagator_between_le}
+    \leanok
+    \uses{def:decay_function, def:decay_bound, def:dynamics_interaction,
+        def:sites_observable_net, def:interaction_boundary}
+    Let $F$ be a decay function with convolution constant $C>0$. In place of the constants
+    $\beta_i$ and $b$, let $\beta_i(t)\ge0$ and $b(t)\ge0$ be continuous on $[0,1]$, let $(T_i,\beta_i(t))$ have the $F$-decay bound $b(t)$,
+    and let $\lVert h_i(t)\rVert\le\beta_i(t)$ for the terms with at least two sites.
+    If $A\in\mathcal A(Y)$ and $B\in\mathcal F(Z)$ for disjoint $Y$ and $Z$, then for
+    $s,t\in[0,1]$ and $U(t,s)=U(t)U(s)^\dagger$
+    \begin{align}
+        \lVert[U(t,s)^\dagger AU(t,s),B]\rVert\le
+        2\lVert A\rVert\lVert B\rVert\,\frac{e^{2C|\int_s^tb|}-1}{C}
+        \sum_{x\in\partial Y}\sum_{y\in\partial Z}F(d(x,y)).
+        \label{eq:decaying_propagation_boundaries}
+    \end{align}
+    The terms on single sites need no bound. This is the propagation bound
+    of~\cite{NachtergaeleSimsYoung2019} on a finite graph; there the smaller of the two sums
+    over $\partial Y\times Z$ and $Y\times\partial Z$ occurs.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_unitary_evolution}
+    Remove from the evolution of $A$ the terms with support in $Y$; their evolution preserves
+    $\mathcal A(Y)$ and the norm. This gives, for the largest commutator $C_Y(t)$ of the
+    evolved operators of norm one in $\mathcal A(Y)$ with $B$,
+    \begin{align}
+        C_Y(t)\le C_Y(0)+2\sum_{T_i\cap Y\ne\emptyset,\ T_i\not\subseteq Y}
+        \int_0^t\beta_i(s)\,C_{T_i}(s)\,ds. \notag
+    \end{align}
+    Every term in the sum has at least two sites. With $E(t)=(e^{2C\int_0^tb}-1)/C$ the function
+    $2\lVert B\rVert E(t)\sum_{x\in\partial D}\sum_{y\in\partial Z}F(d(x,y))$, increased by
+    $2\lVert B\rVert$ for the regions $D$ that meet $Z$, satisfies the reversed inequalities by
+    (\ref{eq:decay_bound}) and (\ref{eq:decay_convolution}), so it bounds the solution. The
+    propagator from $s$ to $t$ is that of the interaction $(t-s)\Phi(s+r(t-s))$, $r\in[0,1]$.
+\end{proof}
+
+\begin{theorem}[Difference of two evolutions]
+    \label{thm:decaying_evolution_difference}
+    \lean{ManyBody.norm_propagator_sub_propagator_le,
+        ManyBody.norm_propagator_sub_propagator_le_of_subset}
+    \leanok
+    \uses{def:decay_function, def:decay_bound, def:dynamics_interaction}
+    Let $\Phi$ and $\Psi$ be two families of interactions with the same supports and with
+    propagators $U$ and $W$, and let $A\in\mathcal A(S)$ and $s,t\in[0,1]$. Let $b(t)\ge0$ and
+    $d(t)\ge0$ be continuous.
+    \begin{enumerate}
+        \item Let the terms of $\Psi(t)$ with at least two sites have an $F$-decay bound $b(t)$,
+              let the differences of the terms of $\Phi(t)$ and $\Psi(t)$ have the $F$-decay
+              bound $d(t)$, and let every term in which they differ meet $R$. Then
+              \begin{align}
+                  \lVert U(t,s)^\dagger AU(t,s)-W(t,s)^\dagger AW(t,s)\rVert\le
+                  2\lVert A\rVert e^{2C|\int_s^tb|}\Bigl|\int_s^td\Bigr|
+                  \sum_{x\in S}\sum_{y\in R}F(d(x,y)). \notag
+              \end{align}
+        \item Let the terms of $\Phi(t)$ have the $F$-decay bound $b(t)$, let $S\subseteq D$, and
+              let $W$ be the propagator of the terms with $T_i\subseteq D$. The same bound holds
+              with $R=V\setminus D$ and $d=b$.
+    \end{enumerate}
+    This is the comparison of two dynamics
+    in~\cite{NachtergaeleSimsYoung2019} on a finite graph.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:decaying_propagation_boundaries, thm:decay_bound_sums}
+    The derivative of $r\mapsto U(r,s)^\dagger W(t,r)^\dagger AW(t,r)U(r,s)$ has the norm of the
+    commutator of $W(t,r)^\dagger AW(t,r)$ with the difference of the Hamiltonians at $r$. The terms
+    of the difference that meet $S$ contribute at most $2\lVert A\rVert d(r)\sum F$ by the second
+    statement of Theorem~\ref{thm:decay_bound_sums}. For the others
+    (\ref{eq:decaying_propagation_boundaries}) and the third statement with
+    $F_1=F_{12}=F$ give $2\lVert A\rVert(e^{2C|\int_r^tb|}-1)d(r)\sum F$.
 \end{proof}
 
 \begin{theorem}[Localization of the evolution]
