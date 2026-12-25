@@ -10,9 +10,10 @@ public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import QICLean.Analysis.Optimization.HermitianMatrixCone
 public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
 import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import QICLean.Analysis.Optimization.MatrixProjectiveDistance
+import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
 import QICLean.Analysis.Order.FiniteKroneckerOrder
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
 import QICLean.Analysis.Support.ProjectiveUpperScale
 import QICLean.Analysis.Convexity.TraceConvexFunctions
 
@@ -159,58 +160,183 @@ namespace Matrix
 variable {m n o : Type*} [Fintype m] [Fintype n] [Fintype o]
 variable [DecidableEq m] [DecidableEq n] [DecidableEq o]
 
-omit [Fintype m] [Fintype o] [DecidableEq m] [DecidableEq o] in
-private theorem reindex_le_smul_iff (e : m ≃ o) (A B : Matrix m m ℂ) (r : ℝ) :
-    reindex e e A ≤ r • reindex e e B ↔ A ≤ r • B := by
-  rw [Matrix.le_iff, Matrix.le_iff]
-  change ((r • B - A).submatrix e.symm e.symm).PosSemidef ↔ (r • B - A).PosSemidef
-  exact posSemidef_submatrix_equiv e.symm
-
-private theorem norm_supportInvSqrt_reindex (e : m ≃ o)
-    {A B : Matrix m m ℂ} (hA : A.PosSemidef) (hB : B.PosDef) :
-    let K := (hB.reindex e).posSemidef.supportInvSqrt
-    ‖K * reindex e e A * K‖ =
-      ‖hB.posSemidef.supportInvSqrt * A * hB.posSemidef.supportInvSqrt‖ := by
-  have ha : (reindex e e A).PosSemidef := hA.submatrix e.symm
-  have hb : (reindex e e B).PosDef := hB.reindex e
-  have hscale := hA.isLeast_upperScale_norm_supportInvSqrt hB.posSemidef
-    (fun x hx ↦ by simp [eq_zero_of_posDef_mulVec_eq_zero hB hx])
-  have hs := ha.isLeast_upperScale_norm_supportInvSqrt hb.posSemidef
-    (fun x hx ↦ by simp [eq_zero_of_posDef_mulVec_eq_zero hb hx])
-  simp only [reindex_le_smul_iff] at hs
-  exact hs.unique hscale
-
 end Matrix
 
 namespace SemidefiniteProgram.HermitianMatrix
 
 variable {m n o : Type*} [Fintype m] [Fintype n] [Fintype o]
 variable [DecidableEq m] [DecidableEq n] [DecidableEq o]
-variable [Nonempty m]
 
 local notation "dist[" t "; " A ", " B "; " hA ", " hB "]" =>
   ProperCone.projectiveEDist (psdCone t) (ofMatrix t A hA) (ofMatrix t B hB)
 
-private theorem projectiveEDist_posDef_formula {A B : Matrix m m ℂ}
-    (hA : A.PosDef) (hB : B.PosDef) :
-    dist[m; A, B; hA.isHermitian, hB.isHermitian] = ENNReal.ofReal
-      (Real.log (‖hA.posSemidef.supportInvSqrt * B * hA.posSemidef.supportInvSqrt‖ *
-        ‖hB.posSemidef.supportInvSqrt * A * hB.posSemidef.supportInvSqrt‖)) := by
+/-! ### Pairs of positive semidefinite matrices -/
+
+omit [DecidableEq m] in
+private theorem psdCone_nonneg_iff {A B : Matrix m m ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian)
+    (t : ℝ) : ofMatrix m A hA - t • ofMatrix m B hB ∈ psdCone m ↔ (A - t • B).PosSemidef := by
+  rw [mem_psdCone_iff, toMatrix_sub, toMatrix_smul, toMatrix_ofMatrix, toMatrix_ofMatrix,
+    Complex.coe_smul]
+
+omit [DecidableEq m] in
+/-- A scale above the lower ratio fails on some vector. -/
+private theorem exists_vector_of_lowerRatio_lt {A B : Matrix m m ℂ} (hA : A.PosSemidef)
+    (hB : B.PosSemidef) (hB₀ : B ≠ 0) {t : ℝ}
+    (ht : (psdCone m).lowerRatio (ofMatrix m A hA.isHermitian)
+      (ofMatrix m B hB.isHermitian) < t) :
+    ∃ x : m → ℂ, 0 < (star x ⬝ᵥ B *ᵥ x).re ∧
+      (star x ⬝ᵥ A *ᵥ x).re < t * (star x ⬝ᵥ B *ᵥ x).re := by
   classical
-  have hker (v : m → ℂ) : A *ᵥ v = 0 ↔ B *ᵥ v = 0 := by
-    constructor <;> intro hv
-    · simp [Matrix.eq_zero_of_posDef_mulVec_eq_zero hA hv]
-    · simp [Matrix.eq_zero_of_posDef_mulVec_eq_zero hB hv]
-  rw [projectiveEDist_eq_log_norm_supportInvSqrt_or_top
-    (A := ofMatrix _ A hA.isHermitian) (B := ofMatrix _ B hB.isHermitian)
-    hA.posSemidef hB.posSemidef
-    hA.isUnit.ne_zero hB.isUnit.ne_zero]
-  exact ite_eq_left hker
+  have hs := psdCone_salient (n := m)
+  have hBm : ofMatrix m B hB.isHermitian ∈ psdCone m := by simpa using hB
+  have hAm : ofMatrix m A hA.isHermitian ∈ psdCone m := by simpa using hA
+  have hB' : ofMatrix m B hB.isHermitian ≠ 0 := fun h ↦ hB₀ (by
+    simpa using congrArg (toMatrix m) h)
+  have h₀ := (ProperCone.lowerRatio_mem_of_salient hs hAm hBm hB').1
+  have hnot : ¬(A - t • B).PosSemidef := fun h ↦ ht.not_ge
+    (le_csSup (ProperCone.lowerRatio_bddAbove_of_salient hs hBm hB')
+      ⟨h₀.trans ht.le, (psdCone_nonneg_iff _ _ t).2 h⟩)
+  have hH : (A - t • B).IsHermitian := hA.isHermitian.sub (hB.isHermitian.smul (star_trivial t))
+  obtain ⟨x, hx⟩ : ∃ x : m → ℂ, (star x ⬝ᵥ (A - t • B) *ᵥ x).re < 0 := by
+    by_contra! h
+    refine hnot (PosSemidef.of_dotProduct_mulVec_nonneg hH fun x ↦ ?_)
+    refine Complex.nonneg_iff.2 ⟨h x, ?_⟩
+    exact (hH.im_star_dotProduct_mulVec_self x).symm
+  rw [sub_mulVec, dotProduct_sub, Complex.sub_re, re_dotProduct_smul_mulVec] at hx
+  have ha : 0 ≤ (star x ⬝ᵥ A *ᵥ x).re := (Complex.nonneg_iff.1 (hA.dotProduct_mulVec_nonneg x)).1
+  have hb : 0 ≤ (star x ⬝ᵥ B *ᵥ x).re := (Complex.nonneg_iff.1 (hB.dotProduct_mulVec_nonneg x)).1
+  have ht0 := h₀.trans_lt ht
+  exact ⟨x, by by_contra! h; nlinarith, by linarith⟩
+
+omit [DecidableEq m] in
+private theorem ofMatrix_ne_zero {X : Matrix m m ℂ} (hX : X.IsHermitian) (hX₀ : X ≠ 0) :
+    ofMatrix m X hX ≠ 0 := fun h ↦ hX₀ (by simpa using congrArg (toMatrix m) h)
+
+omit [DecidableEq m] in
+private theorem ofMatrix_mem {X : Matrix m m ℂ} (hX : X.PosSemidef) :
+    ofMatrix m X hX.isHermitian ∈ psdCone m := by simpa using hX
+
+omit [Fintype m] [Fintype n] [Fintype o] [DecidableEq m] [DecidableEq n] [DecidableEq o] in
+private theorem reindex_kronecker_ne_zero (e : m × n ≃ o) {A : Matrix m m ℂ} {B : Matrix n n ℂ}
+    (hA : A ≠ 0) (hB : B ≠ 0) : reindex e e (A ⊗ₖ B) ≠ 0 := by
+  obtain ⟨i, j, hij⟩ : ∃ i j, A i j ≠ 0 := by
+    by_contra! h
+    exact hA (Matrix.ext h)
+  obtain ⟨k, l, hkl⟩ : ∃ k l, B k l ≠ 0 := by
+    by_contra! h
+    exact hB (Matrix.ext h)
+  intro h
+  have h' := congrFun (congrFun h (e (i, k))) (e (j, l))
+  simp only [reindex_apply, submatrix_apply, Equiv.symm_apply_apply, kroneckerMap_apply,
+    Matrix.zero_apply] at h'
+  exact mul_ne_zero hij hkl h'
+
+omit [DecidableEq m] [DecidableEq n] in
+private theorem scale_le_mul_of_kronecker {A C : Matrix m m ℂ} {B D : Matrix n n ℂ}
+    (hA : A.PosSemidef) (hB : B.PosSemidef) (hC : C.PosSemidef) {r s t : ℝ}
+    (hr : (A ⊗ₖ B - r • (C ⊗ₖ D)).PosSemidef) {x : m → ℂ} {y : n → ℂ}
+    (hCx : 0 < (star x ⬝ᵥ C *ᵥ x).re)
+    (hAx : (star x ⬝ᵥ A *ᵥ x).re < s * (star x ⬝ᵥ C *ᵥ x).re)
+    (hDy : 0 < (star y ⬝ᵥ D *ᵥ y).re)
+    (hBy : (star y ⬝ᵥ B *ᵥ y).re < t * (star y ⬝ᵥ D *ᵥ y).re) : r ≤ s * t := by
+  have hq := (Complex.nonneg_iff.1 (hr.dotProduct_mulVec_nonneg fun p ↦ x p.1 * y p.2)).1
+  have hAx₀ := Complex.nonneg_iff.1 (hA.dotProduct_mulVec_nonneg x)
+  have hBy₀ := (Complex.nonneg_iff.1 (hB.dotProduct_mulVec_nonneg y)).1
+  rw [sub_mulVec, dotProduct_sub, Complex.sub_re, re_dotProduct_smul_mulVec,
+    star_dotProduct_kronecker_mulVec_prod, star_dotProduct_kronecker_mulVec_prod,
+    Complex.mul_re, Complex.mul_re, ← hAx₀.2,
+    ← (Complex.nonneg_iff.1 (hC.dotProduct_mulVec_nonneg x)).2, zero_mul, zero_mul, sub_zero,
+    sub_zero] at hq
+  refine le_of_mul_le_mul_right ?_ (mul_pos hCx hDy)
+  have h := mul_le_mul hAx.le hBy.le hBy₀ (hAx₀.1.trans hAx.le)
+  linarith
+
+omit [Fintype m] [Fintype n] [Fintype o] [DecidableEq m] [DecidableEq n] [DecidableEq o] in
+/-- Reindexed Kronecker products of positive semidefinite matrices are positive semidefinite. -/
+theorem posSemidef_reindex_kronecker (e : m × n ≃ o) {A : Matrix m m ℂ} {B : Matrix n n ℂ}
+    (hA : A.PosSemidef) (hB : B.PosSemidef) : (reindex e e (A ⊗ₖ B)).PosSemidef :=
+  (hA.kronecker hB).submatrix e.symm
+
+omit [Fintype m] [Fintype n] [Fintype o] [DecidableEq m] [DecidableEq n] [DecidableEq o] in
+private theorem posSemidef_reindex_sub_iff (e : m × n ≃ o) (X Y : Matrix (m × n) (m × n) ℂ)
+    (r : ℝ) : (reindex e e X - r • reindex e e Y).PosSemidef ↔ (X - r • Y).PosSemidef :=
+  posSemidef_submatrix_equiv (M := X - r • Y) e.symm
+
+omit [DecidableEq m] [DecidableEq n] [DecidableEq o] in
+/- The matrices `P` and `Q` stand for the reindexed Kronecker products `A ⊗ B` and `C ⊗ D`. -/
+private theorem lowerRatio_eq_mul {A C : Matrix m m ℂ} {B D : Matrix n n ℂ} {P Q : Matrix o o ℂ}
+    (hA : A.PosSemidef) (hB : B.PosSemidef) (hC : C.PosSemidef) (hD : D.PosSemidef)
+    (hP : P.PosSemidef) (hQ : Q.PosSemidef) (hC₀ : C ≠ 0) (hD₀ : D ≠ 0) (hQ₀ : Q ≠ 0)
+    (h : ∀ r : ℝ, (P - r • Q).PosSemidef ↔ (A ⊗ₖ B - r • (C ⊗ₖ D)).PosSemidef) :
+    (psdCone o).lowerRatio (ofMatrix o P hP.isHermitian) (ofMatrix o Q hQ.isHermitian) =
+      (psdCone m).lowerRatio (ofMatrix m A hA.isHermitian) (ofMatrix m C hC.isHermitian) *
+        (psdCone n).lowerRatio (ofMatrix n B hB.isHermitian) (ofMatrix n D hD.isHermitian) := by
+  classical
+  have hsm := psdCone_salient (n := m)
+  have hsn := psdCone_salient (n := n)
+  have hso := psdCone_salient (n := o)
+  obtain ⟨ha₀, ha⟩ := ProperCone.lowerRatio_mem_of_salient hsm (ofMatrix_mem hA)
+    (ofMatrix_mem hC) (ofMatrix_ne_zero hC.isHermitian hC₀)
+  obtain ⟨hb₀, hb⟩ := ProperCone.lowerRatio_mem_of_salient hsn (ofMatrix_mem hB)
+    (ofMatrix_mem hD) (ofMatrix_ne_zero hD.isHermitian hD₀)
+  have hQo := ofMatrix_ne_zero hQ.isHermitian hQ₀
+  refine le_antisymm (le_mul_of_forall_lt₀ fun s hs t ht ↦ ?_) ?_
+  · obtain ⟨x, hCx, hAx⟩ := exists_vector_of_lowerRatio_lt hA hC hC₀ hs
+    obtain ⟨y, hDy, hBy⟩ := exists_vector_of_lowerRatio_lt hB hD hD₀ ht
+    have hr := (ProperCone.lowerRatio_mem_of_salient hso (ofMatrix_mem hP)
+      (ofMatrix_mem hQ) hQo).2
+    exact scale_le_mul_of_kronecker hA hB hC ((h _).1 ((psdCone_nonneg_iff _ _ _).1 hr))
+      hCx hAx hDy hBy
+  · refine le_csSup (ProperCone.lowerRatio_bddAbove_of_salient hso
+      (ofMatrix_mem hQ) hQo) ⟨mul_nonneg ha₀ hb₀, (psdCone_nonneg_iff _ _ _).2 ((h _).2 ?_)⟩
+    have h' := kronecker_mono_of_posSemidef (Matrix.le_iff.2 ((psdCone_nonneg_iff _ _ _).1 ha))
+      (Matrix.le_iff.2 ((psdCone_nonneg_iff _ _ _).1 hb)) hA (hD.smul hb₀)
+    change (_ • C) ⊗ₖ (_ • D) ≤ A ⊗ₖ B at h'
+    rw [smul_kronecker, kronecker_smul, smul_smul] at h'
+    exact Matrix.le_iff.1 h'
+
+omit [DecidableEq m] [DecidableEq n] [DecidableEq o] in
+private theorem projectiveEDist_eq_add {A C : Matrix m m ℂ} {B D : Matrix n n ℂ}
+    {P Q : Matrix o o ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef) (hC : C.PosSemidef)
+    (hD : D.PosSemidef) (hP : P.PosSemidef) (hQ : Q.PosSemidef) (hA₀ : A ≠ 0) (hB₀ : B ≠ 0)
+    (hC₀ : C ≠ 0) (hD₀ : D ≠ 0) (hP₀ : P ≠ 0) (hQ₀ : Q ≠ 0)
+    (h₁ : ∀ r : ℝ, (P - r • Q).PosSemidef ↔ (A ⊗ₖ B - r • (C ⊗ₖ D)).PosSemidef)
+    (h₂ : ∀ r : ℝ, (Q - r • P).PosSemidef ↔ (C ⊗ₖ D - r • (A ⊗ₖ B)).PosSemidef) :
+    dist[o; P, Q; hP.isHermitian, hQ.isHermitian] =
+      dist[m; A, C; hA.isHermitian, hC.isHermitian] +
+        dist[n; B, D; hB.isHermitian, hD.isHermitian] := by
+  classical
+  have hsm := psdCone_salient (n := m)
+  have hsn := psdCone_salient (n := n)
+  exact ProperCone.projectiveEDist_eq_add_of_lowerRatio_eq_mul hsm hsn
+    (ofMatrix_mem hA) (ofMatrix_mem hC) (ofMatrix_ne_zero _ hA₀) (ofMatrix_ne_zero _ hC₀)
+    (ofMatrix_mem hB) (ofMatrix_mem hD) (ofMatrix_ne_zero _ hB₀) (ofMatrix_ne_zero _ hD₀)
+    (ofMatrix_ne_zero _ hP₀) (ofMatrix_ne_zero _ hQ₀)
+    (lowerRatio_eq_mul hA hB hC hD hP hQ hC₀ hD₀ hQ₀ h₁)
+    (lowerRatio_eq_mul hC hD hA hB hQ hP hA₀ hB₀ hP₀ h₂)
+
+omit [DecidableEq m] [DecidableEq n] [DecidableEq o] in
+/-- **Additivity on tensor products** (arXiv:1102.5170, Corollary 2). Hilbert distances of
+nonzero positive semidefinite matrices add on Kronecker products, in any enumeration of the
+product coordinates; the value \(\infty\) is allowed. -/
+theorem projectiveEDist_reindex_kronecker (e : m × n ≃ o) {A C : Matrix m m ℂ}
+    {B D : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef) (hC : C.PosSemidef)
+    (hD : D.PosSemidef) (hA₀ : A ≠ 0) (hB₀ : B ≠ 0) (hC₀ : C ≠ 0) (hD₀ : D ≠ 0) :
+    dist[o; reindex e e (A ⊗ₖ B), reindex e e (C ⊗ₖ D);
+      (posSemidef_reindex_kronecker e hA hB).isHermitian,
+      (posSemidef_reindex_kronecker e hC hD).isHermitian] =
+      dist[m; A, C; hA.isHermitian, hC.isHermitian] +
+        dist[n; B, D; hB.isHermitian, hD.isHermitian] := by
+  classical
+  exact projectiveEDist_eq_add hA hB hC hD (posSemidef_reindex_kronecker e hA hB)
+    (posSemidef_reindex_kronecker e hC hD) hA₀ hB₀ hC₀ hD₀
+    (reindex_kronecker_ne_zero e hA₀ hB₀) (reindex_kronecker_ne_zero e hC₀ hD₀)
+    (posSemidef_reindex_sub_iff e _ _) (posSemidef_reindex_sub_iff e _ _)
 
 omit [DecidableEq m] [DecidableEq n] [DecidableEq o] in
 /-- Hilbert distances add on Kronecker products of positive definite pairs,
 also when the product coordinates are enumerated by a different index type. -/
-theorem projectiveEDist_reindex_kronecker_of_posDef [Nonempty n]
+theorem projectiveEDist_reindex_kronecker_of_posDef [Nonempty m] [Nonempty n]
     (e : m × n ≃ o) {A C : Matrix m m ℂ} {B D : Matrix n n ℂ}
     (hA : A.PosDef) (hB : B.PosDef) (hC : C.PosDef) (hD : D.PosDef) :
     dist[o; reindex e e (A ⊗ₖ B), reindex e e (C ⊗ₖ D);
@@ -219,34 +345,7 @@ theorem projectiveEDist_reindex_kronecker_of_posDef [Nonempty n]
       dist[m; A, C; hA.isHermitian, hC.isHermitian] +
         dist[n; B, D; hB.isHermitian, hD.isHermitian] := by
   classical
-  let : Nonempty o := ⟨e (Classical.choice inferInstance)⟩
-  rw [projectiveEDist_posDef_formula ((hA.kronecker hB).reindex e) ((hC.kronecker hD).reindex e),
-    projectiveEDist_posDef_formula hA hC, projectiveEDist_posDef_formula hB hD]
-  rw [Matrix.norm_supportInvSqrt_reindex e (hC.kronecker hD).posSemidef (hA.kronecker hB),
-    Matrix.norm_supportInvSqrt_reindex e (hA.kronecker hB).posSemidef (hC.kronecker hD),
-    hC.posSemidef.norm_supportInvSqrt_kronecker hC.isUnit.ne_zero hD.posSemidef
-      hD.isUnit.ne_zero hA hB,
-    hA.posSemidef.norm_supportInvSqrt_kronecker hA.isUnit.ne_zero hB.posSemidef
-      hB.isUnit.ne_zero hC hD, mul_mul_mul_comm]
-  have hleft := one_le_mul_norm_supportInvSqrt_of_kernel_eq
-    (A := ofMatrix _ A hA.isHermitian) (B := ofMatrix _ C hC.isHermitian)
-    hA.posSemidef hC.posSemidef hA.isUnit.ne_zero hC.isUnit.ne_zero
-    (fun v ↦ ⟨fun hv ↦ by simp [Matrix.eq_zero_of_posDef_mulVec_eq_zero hA hv],
-      fun hv ↦ by simp [Matrix.eq_zero_of_posDef_mulVec_eq_zero hC hv]⟩)
-  have hright := one_le_mul_norm_supportInvSqrt_of_kernel_eq
-    (A := ofMatrix _ B hB.isHermitian) (B := ofMatrix _ D hD.isHermitian)
-    hB.posSemidef hD.posSemidef hB.isUnit.ne_zero hD.isUnit.ne_zero
-    (fun v ↦ ⟨fun hv ↦ by simp [Matrix.eq_zero_of_posDef_mulVec_eq_zero hB hv],
-      fun hv ↦ by simp [Matrix.eq_zero_of_posDef_mulVec_eq_zero hD hv]⟩)
-  let u := ‖hA.posSemidef.supportInvSqrt * C * hA.posSemidef.supportInvSqrt‖ *
-    ‖hC.posSemidef.supportInvSqrt * A * hC.posSemidef.supportInvSqrt‖
-  let v := ‖hB.posSemidef.supportInvSqrt * D * hB.posSemidef.supportInvSqrt‖ *
-    ‖hD.posSemidef.supportInvSqrt * B * hD.posSemidef.supportInvSqrt‖
-  change 1 ≤ u at hleft
-  change 1 ≤ v at hright
-  change ENNReal.ofReal (Real.log (u * v)) = ENNReal.ofReal (Real.log u) +
-    ENNReal.ofReal (Real.log v)
-  rw [Real.log_mul ((zero_lt_one.trans_le hleft).ne') ((zero_lt_one.trans_le hright).ne'),
-    ENNReal.ofReal_add (Real.log_nonneg hleft) (Real.log_nonneg hright)]
+  exact projectiveEDist_reindex_kronecker e hA.posSemidef hB.posSemidef hC.posSemidef
+    hD.posSemidef hA.isUnit.ne_zero hB.isUnit.ne_zero hC.isUnit.ne_zero hD.isUnit.ne_zero
 
 end SemidefiniteProgram.HermitianMatrix

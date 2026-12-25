@@ -7,6 +7,7 @@ module
 
 public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 public import QICLean.Channel.Distance.Fidelity
+import QICLean.Analysis.Real.MeasurementFidelity
 public import QICLean.Channel.POVM.Helstrom
 public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 public import QICLean.Algebra.Matrix.MatrixAux
@@ -76,28 +77,9 @@ Source: Trivedi, NAT3045 (2026), Preliminaries, Eq. (1.1) and Definition 1.10; t
 case of Eq. (1.3), left inequality. -/
 theorem one_sub_bhattacharyya_le_totalVariationDistance {p q : α → ℝ} (hp0 : ∀ x, 0 ≤ p x)
     (hq0 : ∀ x, 0 ≤ q x) (hp : ∑ x, p x = 1) (hq : ∑ x, q x = 1) :
-    1 - bhattacharyya p q ≤ totalVariationDistance p q := by
-  have h (x : α) : (p x + q x) / 2 - Real.sqrt (p x * q x) ≤ |p x - q x| / 2 := by
-    rw [Real.sqrt_mul (hp0 x)]
-    set a := Real.sqrt (p x)
-    set b := Real.sqrt (q x)
-    have ha0 : 0 ≤ a := Real.sqrt_nonneg _
-    have hb0 : 0 ≤ b := Real.sqrt_nonneg _
-    have ha : a * a = p x := Real.mul_self_sqrt (hp0 x)
-    have hb : b * b = q x := Real.mul_self_sqrt (hq0 x)
-    have hab : |a - b| ≤ a + b := by
-      rw [abs_le]; constructor <;> linarith
-    have hsq : (a - b) * (a - b) ≤ |p x - q x| := by
-      rw [← ha, ← hb, show a * a - b * b = (a - b) * (a + b) by ring, abs_mul,
-        abs_of_nonneg (add_nonneg ha0 hb0), ← abs_mul_abs_self (a - b)]
-      exact mul_le_mul_of_nonneg_left hab (abs_nonneg _)
-    nlinarith
-  calc
-    1 - bhattacharyya p q = ∑ x, ((p x + q x) / 2 - Real.sqrt (p x * q x)) := by
-      rw [sum_sub_distrib, ← sum_div, sum_add_distrib, hp, hq, bhattacharyya]
-      ring
-    _ ≤ ∑ x, |p x - q x| / 2 := sum_le_sum fun x _ ↦ h x
-    _ = totalVariationDistance p q := by rw [totalVariationDistance, sum_div]
+    1 - bhattacharyya p q ≤ totalVariationDistance p q :=
+  (Real.one_sub_fidelity_le_and_le_sqrt hp0 hq0 hp hq).1.trans_eq (by
+    rw [totalVariationDistance])
 
 end Classical
 

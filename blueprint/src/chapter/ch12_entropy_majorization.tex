@@ -243,7 +243,9 @@ stochastic and doubly substochastic matrices.
     \uses{def:vector_majorization, thm:vector_majorization_equivalences}
     For $x,y\in\R^d$, $x\prec y$ holds exactly when there is a real
     orthogonal matrix $O$ with $x_i=\sum_jO_{ij}^2y_j$ for every $i$. This is
-    clause 3 of \cite[Theorem~8.4]{Wolf2012Quantum}.
+    clause 3 of \cite[Theorem~8.4]{Wolf2012Quantum}. For $z\in\R^d$ and every
+    set $S$ of coordinates, one also has
+    $\sum_{i\in S}z_i\le S_{|S|}(z^\downarrow)$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:vector_majorization_equivalences}
@@ -268,7 +270,6 @@ stochastic and doubly substochastic matrices.
 \begin{theorem}[Submajorization]
     \label{thm:vector_submajorization}
     \lean{Majorization.VectorSubmajorized,
-        Majorization.IsDoublySubstochastic,
         Majorization.VectorSubmajorized.exists_majorized_ge,
         Majorization.sum_le_of_le_of_vectorMajorized,
         Majorization.vectorSubmajorized_of_sum_monotone_convex_le,
@@ -307,7 +308,8 @@ stochastic and doubly substochastic matrices.
     \lean{IsPositiveMap.trace_concave_le}
     \leanok
     Let $T:M_d(\mathbb C)\to M_d(\mathbb C)$ be positive, unital, and
-    trace preserving, and let $h:\mathbb R\to\mathbb R$ be concave.
+    trace preserving, and let $h:\mathbb R\to\mathbb R$ be concave on
+    $[0,\infty)$.
     Every positive semidefinite matrix $A$ satisfies
     $\operatorname{tr}h(A)\le\operatorname{tr}h(T(A))$.
     This is the forward implication of \cite[Equation~(8.22)]{Wolf2012Quantum},
@@ -320,7 +322,8 @@ stochastic and doubly substochastic matrices.
     Positivity gives $M_{ij}\ge0$, unitality gives $\sum_jM_{ij}=1$,
     and trace preservation gives $\sum_iM_{ij}=1$.
     Moreover, $\mu_i=\sum_jM_{ij}\lambda_j$.
-    Scalar Jensen and the column sums yield
+    The eigenvalues $\lambda_j$ are nonnegative, so scalar Jensen for $h$ on
+    $[0,\infty)$ and the column sums yield
     $\sum_jh(\lambda_j)\le\sum_ih(\mu_i)$.
     The spectral formula for the functional calculus identifies these sums
     with the two traces.
@@ -341,10 +344,12 @@ stochastic and doubly substochastic matrices.
 
 \begin{theorem}[Strict concavity and the uniform maximizer]
     \label{thm:strict_concave_trace_uniform}
-    \lean{Matrix.IsHermitian.eq_smul_one_of_trace_strictConcave_ge}
+    \lean{Matrix.IsHermitian.eq_smul_one_of_trace_strictConcaveOn_ge,
+        Matrix.IsHermitian.eq_smul_one_of_trace_strictConcave_ge}
     \leanok
     For $d>0$, let $A\in M_d(\mathbb C)$ be Hermitian with trace one,
-    and let $h:\mathbb R\to\mathbb R$ be strictly concave.
+    and let $h:\mathbb R\to\mathbb R$ be strictly concave on a set
+    containing the eigenvalues of $A$.
     If $d\,h(1/d)\le\operatorname{tr}h(A)$, then $A=I/d$.
 \end{theorem}
 \begin{proof}\leanok
@@ -358,7 +363,8 @@ stochastic and doubly substochastic matrices.
     \lean{IsPositiveMap.unital_iff_trace_strictConcave_increasing}
     \leanok
     Let $T:M_d(\mathbb C)\to M_d(\mathbb C)$ be positive and trace
-    preserving, and let $h:\mathbb R\to\mathbb R$ be strictly concave.
+    preserving, and let $h:\mathbb R\to\mathbb R$ be strictly concave on
+    $[0,\infty)$, for instance $h(x)=-x\log x$ with $h(0)=0$.
     Then $T(I)=I$ if and only if
     $\operatorname{tr}h(\rho)\le\operatorname{tr}h(T(\rho))$
     for every density matrix $\rho$.
@@ -372,6 +378,7 @@ stochastic and doubly substochastic matrices.
     Its image is positive semidefinite with trace one, and the assumed
     entropy increase gives
     $d\,h(1/d)\le\operatorname{tr}h(T(I/d))$.
+    The eigenvalues of $T(I/d)$ are nonnegative, so
     Theorem~\ref{thm:strict_concave_trace_uniform} gives $T(I/d)=I/d$;
     linearity implies $T(I)=I$.
     When $d=0$, all matrices are equal and unitality is automatic.

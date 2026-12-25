@@ -6,13 +6,15 @@
     \lean{Matrix.petzOverlap}
     \leanok
     For positive semidefinite matrices $\rho,\sigma$ on the same finite
-    coordinate space and $\alpha\in[0,1]$, set
+    coordinate space and $\alpha\in\R$, set
     \begin{align}
         Q_\alpha(\rho,\sigma)
             &=\operatorname{Re}\tr(\rho^\alpha\sigma^{1-\alpha}).
         \label{eq:petz_overlap_definition}
     \end{align}
-    Powers are defined by spectral calculus, with $x^0=1$ also at $x=0$.
+    Powers are defined by spectral calculus, with $x^0=1$ also at $x=0$ and
+    $0^s=0$ for every real $s\ne0$. A negative power of a singular matrix is
+    therefore the power on its support, extended by zero.
     In particular, the zeroth power of a singular matrix is the identity.
 \end{definition}
 
@@ -27,7 +29,8 @@
     $Q_0(\rho,\sigma)=\operatorname{Re}\tr\sigma$ and
     $Q_1(\rho,\sigma)=\operatorname{Re}\tr\rho$.
     Simultaneous unitary conjugation and changes of finite coordinates
-    preserve $Q_\alpha$. If $\tau$ is any density matrix, then
+    preserve $Q_\alpha$ for every real $\alpha$. If $\tau$ is any density
+    matrix and $\alpha\in[0,1]$, then
     \begin{align}
         Q_\alpha(\rho\otimes\tau,\sigma\otimes\tau)
             &=Q_\alpha(\rho,\sigma).
@@ -92,17 +95,17 @@
     \leanok
     \uses{def:petz_overlap, thm:lieb_convexity_posDef}
     Let $\rho,\sigma$ be positive semidefinite matrices on a finite coordinate
-    space, and let $\alpha\in[-1,0]$.
+    space.
     \begin{enumerate}
         \item For any real $\alpha$ and positive definite density matrix $\tau$,
               $Q_\alpha(\rho\otimes\tau,\sigma\otimes\tau)=Q_\alpha(\rho,\sigma)$.
-        \item If $\ker\rho\subseteq\ker\sigma$, then
+        \item If $\alpha\in[-1,0]$ and $\ker\rho\subseteq\ker\sigma$, then
               \begin{align}
                   \lim_{\varepsilon\to 0^+} Q_\alpha(\rho+\varepsilon\Id,\sigma)
                     &= Q_\alpha(\rho,\sigma).
                   \label{eq:petz_overlap_reg_limit}
               \end{align}
-        \item For bipartite positive semidefinite $\rho,\sigma$ on $m\times n$
+        \item For $\alpha\in[-1,0]$ and bipartite positive semidefinite $\rho,\sigma$ on $m\times n$
               ($n$ nonempty) with $\ker\rho\subseteq\ker\sigma$,
               \begin{align}
                   Q_\alpha\bigl(\tr_2\rho,\tr_2\sigma\bigr)
