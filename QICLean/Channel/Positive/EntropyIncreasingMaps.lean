@@ -225,7 +225,8 @@ end Matrix.IsHermitian
 /-- **Entropy increasing maps**, Wolf Eq. (8.22), source lines 348–361.
 For any real function strictly concave on `[0, ∞)`, such as `x ↦ -x log x`, a positive
 trace-preserving complex linear matrix endomorphism is unital exactly when it increases its
-functional-calculus trace on every density matrix. Singular inputs and the zero-dimensional case are included. -/
+functional-calculus trace on every density matrix. Singular inputs and the zero-dimensional case
+are included. -/
 theorem IsPositiveMap.unital_iff_trace_strictConcave_increasing
     {T : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T)
