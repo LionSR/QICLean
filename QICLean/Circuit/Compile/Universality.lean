@@ -246,31 +246,15 @@ theorem isGateProduct_twoLevel
     have hN : 0 < Fintype.card S := Fintype.card_pos_iff.mpr ⟨t⟩
     rwa [Finset.card_erase_of_mem (Finset.mem_univ t), Finset.card_univ,
       Nat.sub_add_cancel hN] at h
-  have key : ∀ h : ℕ, ∀ a b : Config X, hammingDist a b = h + 1 → ∀ g, IsSpecialTwo g →
-      IsGateProduct Γ ((2 * h + 1) * K₁) (twoLevel a b g) := by
+  have key : ∀ h : ℕ, ∀ a b : Config X, hammingDist a b = h → a ≠ b → ∀ g, IsSpecialTwo g →
+      IsGateProduct Γ ((2 * h - 1) * K₁) (twoLevel a b g) := by
     intro h
     induction h with
-    | zero =>
-      intro a b hab g hg
-      obtain ⟨t, ht⟩ := Finset.card_eq_one.mp hab
-      have hb : b = Function.update a t (b t) := by
-        funext i
-        by_cases hi : i = t
-        · subst hi; simp
-        · rw [Function.update_of_ne hi]
-          by_contra h'
-          have : i ∈ Finset.univ.filter fun i ↦ a i ≠ b i := by simp [Ne.symm h']
-          rw [ht] at this
-          exact hi (Finset.mem_singleton.mp this)
-      have hbt : b t ≠ a t := by
-        have : t ∈ Finset.univ.filter fun i ↦ a i ≠ b i := by rw [ht]; simp
-        simpa [eq_comm] using this
-      rw [hb]
-      simpa using hone a t (b t) hbt g hg
+    | zero => exact fun a b h hab ↦ (hab (hammingDist_eq_zero.mp h)).elim
     | succ h ih =>
-      intro a b hab g hg
+      intro a b hab hab' g hg
       obtain ⟨t, ht⟩ : (Finset.univ.filter fun i ↦ a i ≠ b i).Nonempty :=
-        Finset.card_pos.mp (by unfold hammingDist at hab; omega)
+        Finset.card_pos.mp (hammingDist_pos.mpr hab')
       have hat : a t ≠ b t := (Finset.mem_filter.mp ht).2
       set c := Function.update b t (a t) with hc
       have hfilter : (Finset.univ.filter fun i ↦ a i ≠ c i) =
@@ -280,30 +264,32 @@ theorem isGateProduct_twoLevel
         by_cases hi : i = t
         · subst hi; simp
         · simp [hi]
-      have hac' : hammingDist a c = h + 1 := by
+      have hac' : hammingDist a c = h := by
         unfold hammingDist
         rw [hfilter, Finset.card_erase_of_mem ht]
         unfold hammingDist at hab
         omega
-      have hac : a ≠ c := hammingDist_pos.mp (by omega)
       have hbc : b ≠ c := fun h' ↦ by
         have := congrFun h' t
         rw [hc, Function.update_self] at this
         exact hat this.symm
-      have hab' : a ≠ b := fun h' ↦ by rw [h'] at hat; exact hat rfl
       have hcb : b = Function.update c t (b t) := by
         rw [hc, Function.update_idem, Function.update_eq_self]
+      have hbt : b t ≠ c t := by rw [hc, Function.update_self]; exact Ne.symm hat
+      by_cases hac : a = c
+      · rw [hcb, hac]
+        exact (hone c t (b t) hbt g hg).mono (Nat.le_mul_of_pos_left _ (by omega))
       have hT : IsGateProduct Γ K₁ (twoLevel c b quarterTwo) := by
-        have hbt : b t ≠ c t := by rw [hc, Function.update_self]; exact Ne.symm hat
         rw [hcb]
         simpa using hone c t (b t) hbt _ quarterTwo_isSpecialTwo
       rw [twoLevel_conj_quarterTwo hab' hac hbc g]
-      refine ((hT.conjTranspose.mul (ih a c hac' g hg)).mul hT).mono (le_of_eq ?_)
+      refine ((hT.conjTranspose.mul (ih a c hac' hac g hg)).mul hT).mono (le_of_eq ?_)
+      obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero fun h0 : h = 0 ↦
+        hac (hammingDist_eq_zero.mp (hac'.trans h0))
+      rw [show 2 * (m.succ + 1) - 1 = 2 * m + 3 by omega, show 2 * m.succ - 1 = 2 * m + 1 by omega]
       ring
-  obtain ⟨h, hh⟩ : ∃ h, hammingDist a b = h + 1 :=
-    ⟨hammingDist a b - 1, by have := hammingDist_pos.mpr hab; omega⟩
-  refine (key h a b hh g hg).mono (Nat.mul_le_mul_right _ ?_)
-  have := (hammingDist_le_card_fintype (x := a) (y := b))
+  refine (key _ a b rfl hab g hg).mono (Nat.mul_le_mul_right _ ?_)
+  have := hammingDist_le_card_fintype (x := a) (y := b)
   omega
 
 /-! ### Every unitary -/
