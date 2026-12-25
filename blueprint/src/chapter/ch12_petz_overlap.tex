@@ -216,9 +216,10 @@
 \begin{proof}
     \leanok
     Let $U$ be a unitary diagonalizing the Hermitian matrix $A-B$ with eigenvalues
-    $\lambda_i$, and let $T(X)=\sum_i P_i X P_i$ be the rank-one eigenbasis
-    pinching channel built from $P_i=U E_{ii} U^\dagger$. Then $T(A)=U\operatorname{diag}(a)U^\dagger$
-    and $T(B)=U\operatorname{diag}(b)U^\dagger$ commute, with
+    $\lambda_i$, and let $T(X)=\operatorname{diag}\bigl((U^\dagger XU)_{ii}\bigr)$
+    be the channel that measures in its eigenbasis, with Kraus operators
+    $E_{ii}U^\dagger$. Then $T(A)=\operatorname{diag}(a)$ and
+    $T(B)=\operatorname{diag}(b)$ commute, with
     $a_i=(U^\dagger A U)_{ii}\ge 0$, $b_i=(U^\dagger B U)_{ii}\ge 0$,
     $a_i-b_i=\lambda_i$, and $b_i=0\implies a_i=0$ (from $\ker B\subseteq\ker A$).
     For every $a,b\ge 0$ with $b=0\implies a=0$ and $s\ge 0$,

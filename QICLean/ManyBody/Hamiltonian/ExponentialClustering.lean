@@ -65,7 +65,6 @@ private theorem clustering_error_le {δ a v c s n : ℝ} (hδ : 0 < δ) (ha : 0 
     2 * Real.exp (-n / 2) + k * (2 * s * Real.exp (-n) * v * Real.exp (v * (a * n)) +
         (2 / (a * n)) * Real.exp (-(a * n) ^ 2 / (2 * (n / δ ^ 2)))) ≤
       (2 + (1 + 1 / (c * δ ^ 2)) * (2 * v + 2 / a)) * (s + 1) * Real.exp (-(c * n)) := by
-  have hn0 : 0 < n := by linarith
   set E := Real.exp (-(c * n)) with hE
   have hE0 : 0 < E := Real.exp_pos _
   have hEE : Real.exp (-(2 * c * n)) = E * E := by rw [hE, ← Real.exp_add]; congr 1; ring

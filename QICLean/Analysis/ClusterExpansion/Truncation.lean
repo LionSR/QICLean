@@ -156,7 +156,6 @@ theorem sum_words_contain_avoid (a : κ → R) (B C : Finset κ) (n : ℕ) :
       refine ⟨Finset.disjoint_left.mpr ?_, Finset.disjoint_left.mpr ?_⟩ <;>
       · intro x hx
         obtain ⟨i, -, rfl⟩ := mem_image.mp hx
-        have := h i
         simp_all
     · rintro ⟨h1, h2⟩ i
       have hi : w i ∈ univ.image w := mem_image_of_mem w (mem_univ i)

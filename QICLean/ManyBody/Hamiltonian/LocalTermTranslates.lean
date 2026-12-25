@@ -370,7 +370,7 @@ theorem hamiltonian_chainTranslates_eq_sum_nonwrappingStart
       ∑ i : {i : Fin N // i.val + R ≤ N}, (translationInvariant N h).term i.val := by
   rw [LocalInteraction.hamiltonian]
   refine Fintype.sum_equiv
-    ⟨fun j ↦ ⟨⟨j.val, by have := j.isLt; omega⟩, by have := j.isLt; change j.val + R ≤ N; omega⟩,
+    ⟨fun j ↦ ⟨⟨j.val, by omega⟩, by have := j.isLt; change j.val + R ≤ N; omega⟩,
       fun i ↦ ⟨i.val.val, by have := i.property; omega⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩ _ _ fun j ↦ ?_
   exact chainTranslates_term_eq_translationInvariant_term h hR j
 

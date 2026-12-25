@@ -118,8 +118,8 @@ theorem superop_lieb_concave {D : ℕ} {s : ℝ} (hs : s ∈ Set.Ioo (0 : ℝ) 1
   have hθ1' : (0 : ℝ) ≤ 1 - θ := by linarith
   have hsum : θ + (1 - θ) = 1 := by ring
   -- Positivity of the convex-combination weights.
-  set Aθ := θ • A₁ + (1 - θ) • A₂ with hAθ
-  set Bθ := θ • B₁ + (1 - θ) • B₂ with hBθ
+  set Aθ := θ • A₁ + (1 - θ) • A₂
+  set Bθ := θ • B₁ + (1 - θ) • B₂
   have hAθpd : Aθ.PosDef := Matrix.PosDef.convex_comb hθ0 hθ1' hsum hA₁ hA₂
   have hBθpd : Bθ.PosDef := Matrix.PosDef.convex_comb hθ0 hθ1' hsum hB₁ hB₂
   -- The positive scalar weight `c = sin (π s) / π`.

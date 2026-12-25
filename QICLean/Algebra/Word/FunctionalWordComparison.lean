@@ -33,7 +33,7 @@ arXiv:1010.3732, lines 655--657 and 2590--2593.
 Moved from TNLean, `TNLean/Algebra/FunctionalWordComparison.lean` at commit `49b78ed821`
 (Apache-2.0). Changes: docstrings only.
 
-Also includes the merged declarations for: Tagged interleavings of two words.
+The module also treats: Tagged interleavings of two words.
 -/
 
 @[expose] public section

@@ -189,7 +189,6 @@ theorem forall_clipped_of_max (D : ℕ → Finset V) (hD : ∀ i j : Fin m, i �
     induction h : m - j.val using Nat.strong_induction_on generalizing j with
     | _ d ih =>
       refine (step j fun i hij ↦ ih (m - i.val) ?_ i rfl).1
-      have := i.isLt
       omega
   exact step j fun i _ ↦ hcomm i
 

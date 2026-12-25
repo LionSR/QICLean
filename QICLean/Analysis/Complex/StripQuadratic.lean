@@ -70,7 +70,6 @@ private theorem norm_le_exp_one_mul_of_strip_of_nonneg {f : ℂ → ℂ} (hf : D
     (him : ∀ y : ℝ, ‖f (y * I)‖ ≤ c)
     (hstrip : ∀ z : ℂ, |z.re| ≤ 1 / 4 → ‖f z‖ ≤ c * m)
     {z : ℂ} (hz0 : 0 ≤ z.re) (hz : z.re ≤ 1 / (8 * ℓ)) : ‖f z‖ ≤ Real.exp 1 * c := by
-  have hℓ0 : 0 < ℓ := by linarith
   have hz4 : z.re ≤ 1 / 4 := hz.trans (by
     rw [div_le_div_iff₀ (by positivity) (by norm_num)]; linarith)
   rcases hc.eq_or_lt with rfl | hc
@@ -102,7 +101,6 @@ private theorem norm_le_exp_one_mul_of_strip_of_nonneg {f : ℂ → ℂ} (hf : D
   have hpow : m ^ (4 * z.re) ≤ Real.exp 1 := by
     rw [Real.rpow_def_of_pos hm0]
     apply Real.exp_le_exp.mpr
-    have hlog0 : 0 ≤ Real.log m := Real.log_nonneg hm
     have h8 : 8 * ℓ * z.re ≤ 1 := by
       have := mul_le_mul_of_nonneg_left hz (by positivity : (0 : ℝ) ≤ 8 * ℓ)
       rwa [mul_one_div_cancel (by positivity)] at this
@@ -222,7 +220,6 @@ theorem abs_re_sub_le_of_strip {f : ℂ → ℂ} (hf : Differentiable ℂ f)
     (hsymm : ∀ x : ℝ, f (-(x : ℂ)) = conj (f x))
     {x : ℝ} (hx : |x| ≤ 1 / (8 * ℓ)) :
     |(f x - f 0).re| ≤ 128 * Real.exp 1 * c * ℓ ^ 2 * x ^ 2 := by
-  have hℓ0 : 0 < ℓ := by linarith
   have hδ : (0 : ℝ) < 1 / (8 * ℓ) := by positivity
   have h := abs_re_sub_le_of_norm_le_closedBall hf hδ (M := Real.exp 1 * c)
     (fun z hz ↦ norm_le_exp_one_mul_of_strip hf hc hm hℓ hlog him hstrip
@@ -382,7 +379,6 @@ theorem paired_three_lines_vector_sq (F : ℂ → E) (hF : Differentiable ℂ F)
     have he : Real.exp (A / 2 + (B / 2) * z.im ^ 2) ^ 2 = Real.exp (A + B * z.im ^ 2) := by
       rw [sq, ← Real.exp_add]; congr 1; ring
     have hp : ‖F z‖ * ‖F (z + 1)‖ ≤ Real.exp (A / 2 + (B / 2) * z.im ^ 2) := by
-      have hid : (‖F z‖ * ‖F (z + 1)‖) ^ 2 = ‖F z‖ ^ 2 * ‖F (z + 1)‖ ^ 2 := by ring
       nlinarith only [hh, he, Real.exp_pos (A / 2 + (B / 2) * z.im ^ 2)]
     exact (mul_le_mul (hn z) (hn (z + 1)) (norm_nonneg _) (norm_nonneg _)).trans hp
   have hh := paired_three_lines (fun z => g (F z)) (g.differentiable.comp hF) hgb

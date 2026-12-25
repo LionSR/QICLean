@@ -384,7 +384,7 @@ theorem exists_norm_perturbedFlow_sub_regionExpectation_le {p : ℕ} (hp : 1 ≤
   set g : ℕ → ℝ := fun q ↦ (L + 1) *
     (2 * (((q : ℝ) + 1) ^ 1 * (E₂ 0 * D (q / 2) + D 0 * E₂ (q / 2)))) with hg
   have hg0 (q : ℕ) : 0 ≤ g q := by
-    have := hE₂0 0; have := hD0 0; have := hE₂0 (q / 2); have := hD0 (q / 2)
+    have := hD0 0; have := hE₂0 (q / 2); have := hD0 (q / 2)
     positivity
   obtain ⟨E, hE, hE0, hEr, hprop⟩ := exists_norm_ballPropagator_sub_regionExpectation_le.{uV, uX}
     Kg kg (g := g) ((hasRapidDecay_shellProfile hD hE₂).const_mul _) hα' (hαα'.trans hα1)
@@ -536,7 +536,6 @@ theorem exists_quasilocal_transformation {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (h�
   have hYloc (u : V) (r l : ℕ) :
       ‖Y u r - regionExpectation (graphNeighborhood G (graphBall G u r) l) (Y u r)‖ ≤
         J * (L + 1) * D r * E l := by
-    have hf1 := mul_nonneg hJ (hf0 r)
     refine norm_integral_sub_regionExpectation_le (continuousOn_conj_filterIntegral hp hδ
       (fun s _ ↦ hHh s) continuous_pertPath.continuousOn continuousOn_const hUc) fun s hs ↦ ?_
     refine (norm_conj_sub_regionExpectation_graphBall_le hΦ.card_sphere_le (hUu s hs) hE₃0

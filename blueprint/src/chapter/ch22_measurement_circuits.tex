@@ -1045,8 +1045,9 @@ $N$ in asymptotic phase equivalence.
               yields states $\sigma_N$ prepared from $\rho_N=\ketbra{0\cdots0}{0\cdots0}$ by
               asymptotic $\mathrm{QCcc}$ conversion ($k=1$, depth $0$, error $0$) with unit-norm
               observables $A_N\in\mathcal{A}_{C(\{0\})}$,
-              $B_N\in\mathcal{A}_{C(\{\lfloor N/2\rfloor\})}$ separated by distance
-              $\lfloor N/2\rfloor-1\to\infty$ whose connected correlation equals $\frac{1}{4}$ for
+              $B_N\in\mathcal{A}_{C(\{\lfloor N/2\rfloor\})}$ at distance greater than
+              $\lfloor N/2\rfloor-1$, which tends to infinity, whose connected
+              correlation equals $\frac{1}{4}$ for
               all $N\ge2$, so it does not tend to $0$, and no non-adaptive asymptotic conversion
               exists from $\rho$ to $\sigma$ on the port ring~\cite{Piroli2021LOCC}.
     \end{enumerate}
@@ -1092,7 +1093,7 @@ $N$ in asymptotic phase equivalence.
               $\rho_M$.
         \item For every $M\ge3$, the resulting $1$-block depth-$2$ pure-state $\mathrm{QCcc}$
               output has unit-norm single-site projectors $A,B$ at ring sites $0$ and
-              $2\lfloor M/2\rfloor$ separated by distance $2\lfloor M/2\rfloor-1\to\infty$ with
+              $2\lfloor M/2\rfloor$, at distance greater than $2\lfloor M/2\rfloor-1$, with
               connected correlation
               \begin{align}
                   \tr(\sigma_M AB)-\tr(\sigma_M A)\tr(\sigma_M B) & =\frac{1}{4}.
@@ -1291,8 +1292,9 @@ $N$ in asymptotic phase equivalence.
               instrument, onsite channels at unmeasured sites commute to the leaves, and each
               local space of cardinality in $[1,B]$ embeds isometrically into $\Fin{B}$ with an
               explicit trace-preserving left-inverse decoding family.
-        \item Every square Kraus family on $\Fin{B}$ and every rectangular leaf Kraus family
-              $\Fin{B}\to\alpha$ admits an exact fixed-ancilla Stinespring unitary on $\Fin{B}$
+        \item Every trace-preserving square Kraus family on $\Fin{B}$ and every
+              trace-preserving rectangular leaf Kraus family $\Fin{B}\to\alpha$ admits
+              an exact fixed-ancilla Stinespring unitary on $\Fin{B}$
               paired with a finite ancilla. The $B$-dimensional maximally entangled
               preparation unitary, Bell-basis measurement unitary, and Pauli frame unitaries obey
               the exact teleportation contraction identity.
@@ -1431,11 +1433,16 @@ $N$ in asymptotic phase equivalence.
               $s_0$, and single-site qubit isometries $V_s\colon\C^2\to\C^{Y_s}$ on $s\in\tau$, the
               \emph{chain input vector} puts $v_b$ at $s_0$, $V_s\psi_s$ on $s\in\tau$, and the
               background elsewhere. The channel $\Phi$ \emph{realizes the adaptive $Z/X$ measurement
-              chain} along $\gamma$ to site $o$ if, for each basis choice $b\in\{0,1\}$ at $s_0$
-              and every sequence of computational-basis ($b=0$) or Hadamard-basis ($b=1$) states
-              along $\tau$ whose basis at each subsequent site is selected by the preceding bit,
-              $\Phi$ outputs the final bit at $o$ (and similarly distinguishes $Z$- and $X$-basis
-              inputs along $\tau$ conditioned on preceding outcomes).
+              chain} along $\gamma$ to site $o$ if the following hold for both bits $b$; the
+              chain input vector has $v_0$ at $s_0$ and $\psi_s=\ket0$ on $\tau$ where nothing
+              else is said.
+              (a)~$\Phi$ outputs $z_o(b)$ at $o$ on the input with $\psi_s=\ket b$ at the last
+              site $s$ of $\tau$, or with $v_b$ at $s_0$ if $\tau$ is empty.
+              (b)~For each $s\in\tau$, $\Phi$ outputs $z_s(b)$ at $s$ on the input with
+              $\psi_s=\ket b$.
+              (c)~For each $s\in\tau$, $\Phi$ outputs $z_s(b)$ at $s$ on the input with
+              $\psi_s=H_2\ket b$ and with the site preceding $s$ in the state $v_1$ if it is
+              $s_0$, and $\psi=\ket1$ if it lies in $\tau$.
         \item Given embeddings $\iota_C\colon\Fin{C}\hookrightarrow\Fin{N}$ (control qubits) and
               $\iota_D\colon\Fin{m}\hookrightarrow\Fin{N}$ (data qubits), an output site
               $o\in\Fin{N}$, and an encoding $\varepsilon\colon S_m\hookrightarrow\{0,1\}^C$, the
@@ -1445,7 +1452,7 @@ $N$ in asymptotic phase equivalence.
               $(\iota_D(\sigma(0)),\dots,\iota_D(\sigma(m-1)))$ and resets qubit $o$ to the final
               outcome, and otherwise resets qubit $o$ to $\ket{0}$.
     \end{enumerate}
-    The adaptive $Z/X$ measurement chain along $(s_0,s_1,s_2)$ to $o$ is
+    The adaptive $Z/X$ measurement chain along $(s_0,s_1,s_2)$ to $o$ is realized by
     \begin{tnmath}
         \[ \circuit{ s_{0} : qubit & \meter & \bullet : right=none & & & & & \\ s_{1} : qubit & & H_2 & \meter & \bullet : right=none & & & \\ s_{2} : qubit & & & & H_2 & \meter & \bullet : right=none & \\ |0\rangle_o & & & & & & X & }\,. \]
     \end{tnmath}
@@ -1602,7 +1609,7 @@ $N$ in asymptotic phase equivalence.
     follows by induction on $m$.
 \end{proof}
 
-\begin{theorem}[Sharp adaptive measurement-order separation from depth-zero $\mathrm{QCcc}$]
+\begin{theorem}[Adaptive measurement-order separation from depth-zero $\mathrm{QCcc}$]
     \label{thm:qccc_adaptive_order_separation}
     \lean{QuantumCircuit.ctrlMap_isBoundedSequentialControl,
         QuantumCircuit.ctrlMap_isBoundedQCccBlock,

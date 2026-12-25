@@ -276,8 +276,10 @@ stochastic and doubly substochastic matrices.
         Majorization.vectorSubmajorized_iff_exists_doublySubstochastic}
     \leanok
     \uses{def:vector_majorization, thm:vector_majorization_equivalences}
-    For $x,y\in\R^d$ the following are equivalent: $x\prec_wy$; $x\le z$
-    entrywise for some $z\prec y$; and $\sum_if(x_i)\le\sum_if(y_i)$ for every
+    For $x,y\in\R^d$, write $x\prec_wy$ when
+    $S_k(x^\downarrow)\le S_k(y^\downarrow)$ for $0\le k\le d$. The following are
+    equivalent: $x\prec_wy$; $x\le z$ entrywise for some $z\prec y$; and
+    $\sum_if(x_i)\le\sum_if(y_i)$ for every
     monotonically increasing convex $f$. For nonnegative $x,y$ they are also
     equivalent to $x=My$ for a doubly substochastic $M$. This is Wolf's
     Theorem ``Submajorization'' \cite{Wolf2012Quantum}, with the doubly

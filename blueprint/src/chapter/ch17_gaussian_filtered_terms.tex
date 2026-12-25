@@ -17,13 +17,14 @@ chapter.
     \label{def:hastings_gaussian_filtered_term}
     \lean{ManyBody.gaussianFilteredTerm}
     \leanok
-    For $q>0$ and a matrix $W$, the \emph{Gaussian-filtered operator} is
+    For $q>0$, $\Delta E\ne0$ and a matrix $W$, the
+    \emph{Gaussian-filtered operator} is
     \begin{align}
-        \widetilde W & =\frac{\Delta E}{\sqrt{2\pi q}}\int_{-\infty}^{\infty}
+        \widetilde W & =\frac{|\Delta E|}{\sqrt{2\pi q}}\int_{-\infty}^{\infty}
         e^{iHt}We^{-iHt}\,e^{-(t\Delta E)^2/(2q)}\,dt,
         \label{eq:hastings_gaussian_filtered_term}
     \end{align}
-    and $\widetilde W=W$ for $q=0$. Applied to the centered parts
+    and $\widetilde W=W$ if $q=0$ or $\Delta E=0$. Applied to the centered parts
     $W\in\{H_L,H_B,H_R\}$, (\ref{eq:hastings_gaussian_filtered_term}) gives
     $\tilde H_L^0,\tilde H_B^0,\tilde H_R^0$ of
     \cite[lines 783--793]{Hastings2007AreaLaw}.
@@ -44,8 +45,10 @@ chapter.
     The map $W\mapsto\widetilde W$ is linear, satisfies
     $\|\widetilde W\|\le\|W\|$ and $\widetilde H=H$, and thus
     $\sum_i\widetilde H_i=H$ whenever $\sum_iH_i=H$
-    \cite[line 793]{Hastings2007AreaLaw}. For a ground vector $\psi$ and the
-    ground-space projection $P_{\mathrm{gs}}$,
+    \cite[line 793]{Hastings2007AreaLaw}. Suppose $\Delta E>0$ and every
+    eigenvalue of $H$ equals $E_0$ or is at least $E_0+\Delta E$, and let
+    $P_{\mathrm{gs}}$ be the orthogonal projection onto the $E_0$-eigenspace.
+    For $\psi$ in that eigenspace,
     $\|(1-P_{\mathrm{gs}})\widetilde W\psi\|\le\|W\|e^{-q/2}\|\psi\|$.
 \end{lemma}
 \begin{proof}\leanok
@@ -62,7 +65,9 @@ chapter.
     \lean{ManyBody.norm_gaussianFilteredTerm_apply_le_commutator, ManyBody.norm_gaussianFilteredTerm_apply_le_commutator_of_isGapped}
     \leanok
     \uses{thm:hastings_gaussian_filtered_spectral}
-    If $H\psi=E_0\psi$ and $P_{\mathrm{gs}}W\psi=0$, then
+    Suppose $\Delta E>0$ and every eigenvalue of $H$ equals $E_0$ or is at least
+    $E_0+\Delta E$, and let $P_{\mathrm{gs}}$ be the orthogonal projection onto
+    the $E_0$-eigenspace. If $H\psi=E_0\psi$ and $P_{\mathrm{gs}}W\psi=0$, then
     \begin{align}
         \|\widetilde W\psi\| & \le\Delta E^{-1}e^{-q/2}\,\|[H,W]\psi\|.
         \label{eq:hastings_filtered_no_ground_component}
@@ -136,7 +141,7 @@ chapter.
     \leanok
     \uses{def:hastings_gaussian_filtered_term, def:gaussian_commutator_operator}
     Let $H$ be Hermitian, let $W$ be any matrix, and let $q\ge0$ and
-    $\Delta E\in\R$. With $h=q/\Delta E^2$,
+    $\Delta E\ne0$. With $h=q/\Delta E^2$,
     \begin{align}
         \widetilde W
          & =\exp\bigl(-\tfrac h2\operatorname{ad}_H^2\bigr)(W)
@@ -243,7 +248,7 @@ chapter.
 
 \begin{lemma}[The finite-range approximation of a filtered term]
     \label{thm:hastings05_filtered_approximation_graph}
-    \lean{ManyBody.norm_gaussianFilteredTerm_sub_regionExpectation_le_graphNeighborhood, ManyBody.exists_local_approx_gaussianFilteredTerm, ManyBody.isHermitian_gaussianFilteredTerm}
+    \lean{ManyBody.norm_gaussianFilteredTerm_sub_regionExpectation_le_graphNeighborhood, ManyBody.isHermitian_gaussianFilteredTerm}
     \leanok
     \uses{thm:hastings_filtered_partial_trace, thm:dynamics_localization, thm:sites_region_expectation, thm:hastings_gaussian_filtered_spectral}
     Assume $|\{y:d_G(x,y)=r\}|\le K_g(r+1)^k$ for all $x$ and $r\ge0$, and let
@@ -436,137 +441,25 @@ chapter.
     and~\ref{thm:hastings_gaussian_filtered_spectral}.
 \end{proof}
 
-\begin{lemma}[The truncated approximation at the time window $T=q/\Delta E$]
-    \label{thm:hastings_truncated_approximation_time}
-    \lean{ManyBody.exp_neg_sq_div_eq_of_time_eq, ManyBody.norm_gaussianFilteredTerm_sub_truncated_le_of_time}
-    \leanok
-    \uses{thm:hastings_truncated_approximation}
-    In the setting of Lemma~\ref{thm:hastings_truncated_approximation} with
-    $q\ge0$ and $\Delta E>0$, setting $T=q/\Delta E$ gives
-    \begin{align}
-        \|\widetilde W-M\|\le2v_RC\,|S|\,\|W\|\,J\,N\,\frac{q}{\Delta E}\,
-        e^{vq/\Delta E-\mu m}+2\|W\|e^{-q/2}
-        \label{eq:hastings_truncated_approximation_time}
-    \end{align}
-    \cite[lines 337--349]{Hastings2006Solving}.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:hastings_truncated_approximation}
-    Substitute $T=q/\Delta E$ into (\ref{eq:hastings_truncated_approximation}).
-\end{proof}
-
-\begin{lemma}[Ground vectors under the truncated approximation]
-    \label{thm:hastings_truncated_facld}
-    \lean{ManyBody.norm_sub_starProjection_truncated_apply_le, ManyBody.norm_truncated_apply_sub_inner_smul_le}
-    \leanok
-    \uses{thm:hastings_truncated_approximation_time, thm:hastings05_facld}
-    In the setting of Lemma~\ref{thm:hastings_truncated_approximation} with
-    $q\ge0$, ground energy $E_0$, gap $\Delta E>0$, ground projection $P$, and
-    \begin{align}
-        \delta=3\|W\|e^{-q/2}+2v_RC\,|S|\,\|W\|\,J\,N\,\frac{q}{\Delta E}\,
-        e^{vq/\Delta E-\mu m},
-        \label{eq:hastings_truncated_facld_delta}
-    \end{align}
-    every ground vector $\psi$ satisfies $\|(1-P)M\psi\|\le\delta\|\psi\|$, and
-    a unique unit ground state $\Omega$ satisfies
-    $\|M\Omega-\langle\Omega,M\Omega\rangle\Omega\|\le\delta$
-    \cite[eq.~(facld), lines 322--348 and 375--387]{Hastings2006Solving}.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:hastings_truncated_approximation_time, thm:hastings05_facld}
-    Combine Lemma~\ref{thm:hastings05_facld} with
-    (\ref{eq:hastings_truncated_approximation_time}).
-\end{proof}
-
-\begin{lemma}[The sum of the truncated approximations]
-    \label{thm:hastings_truncated_sum}
-    \lean{ManyBody.norm_sum_truncated_sub_le, ManyBody.norm_sum_truncated_sub_le_card}
-    \leanok
-    \uses{thm:hastings_truncated_approximation_time, thm:hastings05_sum_approximation}
-    In the setting of Lemma~\ref{thm:hastings_truncated_approximation} with
-    $q,\mu\ge0$, $\Delta E>0$, and $H=\sum_ih_i=H^\dagger$, let each $h_i$
-    (supported on $X_i\subseteq K_i$) be filtered under $\sum_{k\in s_i}h_k$ to
-    $M_i$, where the $N_i$ omitted terms meeting $K_i$ satisfy
-    $d_G(X_i,X_k)\ge m$. Then
-    \begin{align}
-        \Bigl\|\sum_iM_i-H\Bigr\|\le\sum_i\Bigl(2v_RC\,|X_i|\,\|h_i\|\,J\,N_i\,
-        \frac{q}{\Delta E}\,e^{vq/\Delta E-\mu m}+2\|h_i\|e^{-q/2}\Bigr),
-        \label{eq:hastings_truncated_sum}
-    \end{align}
-    which is at most $|\{i\}|\bigl(2v_R^2CJ^2N_0(q/\Delta E)e^{vq/\Delta E-\mu m}+2Je^{-q/2}\bigr)$
-    when $N_i\le N_0$ \cite[lines 343--374]{Hastings2006Solving}.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:hastings_truncated_approximation_time, thm:hastings05_sum_approximation}
-    Combine Lemma~\ref{thm:hastings05_sum_approximation} with
-    (\ref{eq:hastings_truncated_approximation_time}) for each $W=h_i$, and use
-    $|X_i|\le v_R$, $\|h_i\|\le J$, $N_i\le N_0$.
-\end{proof}
-
-\begin{lemma}[Exponential decay under polynomial shell growth]
-    \label{thm:hastings_truncated_facld_decay}
-    \lean{ManyBody.exists_norm_sub_starProjection_truncated_apply_le_exp, ManyBody.exists_norm_truncated_apply_sub_inner_smul_le_exp, Real.add_one_pow_mul_le_mul_exp}
-    \leanok
-    \uses{thm:hastings_truncated_facld}
-    In the setting of Lemma~\ref{thm:hastings_truncated_facld}, let $J\ge0$,
-    fix $\mu>0$ and $c_1>0$ with $c_1v<\mu$, and set
-    $l_{fac}=2/\min(c_1\Delta E,\ \mu-c_1v)$. For each projection radius
-    $l\in\mathbb{N}$ let $M_l$ be the truncated filter of $W$ at
-    $q=c_1l\Delta E$, built from the terms of a set $s_l$ acting inside a
-    region $K_l\supseteq S$, such that every omitted term meeting $K_l$ lies at
-    distance at least $m=l-3R$ from $S$. Suppose the number $N_l$ of omitted
-    terms meeting $K_l$ satisfies $N_l\le K_g(l+1)^k$. Then there is a constant
-    $C_1'\ge0$, independent of $l$, such that for every $l$ and every ground
-    vector $\psi$ the component of $M_l\psi$ orthogonal to the ground space
-    has norm at most $\|W\|(3+C_1'J)e^{-l/l_{fac}}\|\psi\|$.
-    If $\Omega$ is a unique ground state with gap $\Delta E$, there is also a
-    constant $C_2'\ge0$, independent of $l$, such that for every $l$,
-    $\|M_l\Omega-\langle\Omega,M_l\Omega\rangle\Omega\|\le
-        \|W\|(3+C_2'J)e^{-l/l_{fac}}$. This is the form $JO(e^{-l_{proj}/l_{fac}})$
-    of eq.~(facld) of \cite[lines 322--349]{Hastings2006Solving}, with the
-    polynomial growth of the shell as an additional hypothesis absent from
-    source lines 169--190. Theorem~\ref{thm:hastings05_metric_facld} proves
-    the actual physical metric cutoff without this extra growth condition
-    \cite{gap:hastings05_truncated_dynamics,gap:hastings05_geometric_growth_scope}.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:hastings_truncated_facld}
-    With $\delta_0=\min(c_1\Delta E,\mu-c_1v)=2/l_{fac}>0$, $q=c_1l\Delta E$, and
-    $\mu m\ge\mu l-3\mu R$, one has $e^{-q/2}\le e^{-\delta_0l/2}$,
-    $e^{vq/\Delta E-\mu m}\le e^{3\mu R}e^{-\delta_0l}$, and
-    $N_ll\le K_g(l+1)^kl\le K_g(k+1)!e^{\delta_0/2}(\delta_0/2)^{-(k+1)}e^{\delta_0l/2}$;
-    substitute into (\ref{eq:hastings_truncated_facld_delta}).
-\end{proof}
-
-\begin{lemma}[Degree bounds and graph-ball separation]
+\begin{lemma}[Growth of balls under a degree bound]
     \label{thm:hastings05_degree_ball}
-    \lean{ManyBody.card_graphBall_le, ManyBody.graphBall_subset_of_mem, ManyBody.graphBall_separation}
+    \lean{ManyBody.card_graphBall_le}
     \leanok
     \uses{def:dynamics_graph_ball}
     If every vertex has degree at most $D$, then
-    $|B_G(x,r)|\le(D+1)^r$. Furthermore, $i\in B_G(x,l)$ implies
-    $B_G(i,R)\subseteq B_G(x,l+R)$. If $k\notin B_G(x,l)$,
-    $z\in B_G(x,R)$ and $y\in B_G(k,R)$, then
-    $d_G(z,y)\ge\max(l-2R,0)$.
+    $|B_G(x,r)|\le(D+1)^r$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:dynamics_graph_ball}
     A shortest path shows that every vertex of $B_G(x,r+1)$ is either
     a vertex of $B_G(x,r)$ or a neighbour of one. Hence its cardinality
     is at most $(D+1)|B_G(x,r)|$, and induction proves the bound.
-    The remaining assertions follow from the graph triangle inequality;
-    for separation, the reverse inequality would place $k$ in $B_G(x,l)$.
 \end{proof}
 
 \begin{lemma}[Weighted local budgets]
     \label{thm:hastings05_weighted_region_budget}
-    \lean{ManyBody.sum_weight_mul_comp_le_budget_mul_sum, ManyBody.sum_weight_meeting_le_card_mul_budget, ManyBody.sum_weight_meeting_graphBall_le}
+    \lean{ManyBody.sum_weight_mul_comp_le_budget_mul_sum, ManyBody.sum_weight_meeting_le_card_mul_budget}
     \leanok
-    \uses{thm:hastings05_degree_ball}
     Let $w_k\ge0$ be weights on finitely many supports $X_k$ and assume
     $\sum_{k:y\in X_k}w_k\le B$ at every site $y$. For any family $T$
     of terms whose supports meet a region $K$,
@@ -574,19 +467,14 @@ chapter.
         \sum_{k\in T}w_k & \le B|K|.
         \label{eq:hastings05_weighted_region_budget}
     \end{align}
-    In particular, if the graph degree is at most $D$ and
-    $K\subseteq B_G(x,l+C)$, then this sum is at most
-    $B(D+1)^C e^{\nu l}$, where $\nu=\ln(D+1)$.
     More generally, for any anchors $a_k$, any real weights $w_k$,
     and $f\ge0$, the bound $\sum_{k:a_k=y}w_k\le B$ implies
     $\sum_kw_kf(a_k)\le B\sum_yf(y)$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:hastings05_degree_ball}
     Each term meeting $K$ contributes its weight to at least one site
     budget in $K$. Summing those budgets proves
-    (\ref{eq:hastings05_weighted_region_budget}); apply the ball bound
-    for its exponential form. The last assertion follows by grouping
+    (\ref{eq:hastings05_weighted_region_budget}). The last assertion follows by grouping
     the sum according to the anchor and applying the fibre bound.
 \end{proof}
 
@@ -692,9 +580,9 @@ chapter.
         \le E_0+2\epsilon$, after taking real parts.
 \end{proof}
 
-\begin{lemma}[Ground-space overlap and phase accuracy]
+\begin{lemma}[Ground-space overlap]
     \label{thm:hastings05_ground_overlap_norm_error}
-    \lean{ManyBody.exists_groundVector_projected_mass_of_norm_sub_le, ManyBody.exists_groundVector_overlap_of_norm_sub_le}
+    \lean{ManyBody.exists_groundVector_projected_mass_of_norm_sub_le}
     \leanok
     \uses{thm:hastings05_approximate_ground_vector_energy, thm:hastings05_ground_space_quadratic_gap}
     Under the quadratic gap (\ref{eq:hastings05_ground_space_quadratic_gap})
@@ -705,29 +593,19 @@ chapter.
         \Delta(1-\|P_0\phi\|^2)\le2\epsilon.
         \label{eq:hastings05_ground_overlap_norm_error}
     \end{align}
-    Consequently $P_0\phi\ne0$ whenever $2\epsilon<\Delta$.
-    If the original ground state is unique, with unit vector $\Omega$
-    and gap $\Delta>0$, a unit ground vector of $M$ also satisfies
-    \begin{align}
-        \Delta(1-|\langle\Omega,\phi\rangle|^2) & \le2\epsilon,        \\
-        \min_{\theta\in\mathbb R}
-        \|\phi-e^{i\theta}\Omega\|^2            & \le4\epsilon/\Delta.
-        \label{eq:hastings05_ground_phase_norm_error}
-    \end{align}
-    The minimum is attained. These are quantitative forms of the overlap
-    assertion of~\cite[lines 362--367]{Hastings2006Solving}.
+    Consequently $P_0\phi\ne0$ whenever $2\epsilon<\Delta$. For a unique
+    unit ground state $\Omega$, $\|P_0\phi\|=|\langle\Omega,\phi\rangle|$, and
+    this is a quantitative form of the overlap assertion
+    of~\cite[lines 362--367]{Hastings2006Solving}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings05_approximate_ground_vector_energy, thm:hastings05_ground_space_quadratic_gap}
-    Apply the gap inequality to the minimizing vector. In the unique case,
-    $P_0\phi=\langle\Omega,\phi\rangle\Omega$ and the minimum squared
-    phase distance is $2(1-|\langle\Omega,\phi\rangle|)$, which is at most
-    $2(1-|\langle\Omega,\phi\rangle|^2)$.
+    Apply the gap inequality to the minimizing vector.
 \end{proof}
 
 \begin{lemma}[The logarithmic overlap radius]
     \label{thm:hastings05_logarithmic_overlap_radius}
-    \lean{ManyBody.exists_groundVector_projection_of_exp_norm_bound, ManyBody.exists_groundVector_overlap_of_exp_norm_bound}
+    \lean{ManyBody.exists_groundVector_projection_of_exp_norm_bound}
     \leanok
     \uses{thm:hastings05_ground_overlap_norm_error}
     Let $\beta,\Delta,\eta>0$, and suppose the Hermitian approximation
@@ -739,9 +617,7 @@ chapter.
     \end{align}
     then $B e^{-\beta\ell}\le\Delta\tau/4$. Under the original ground-space
     gap, there is an actual unit ground vector $\phi$ of $M_\ell$ with
-    $P_0\phi\ne0$ and $1-\|P_0\phi\|^2\le\eta$. In the unique-ground-state
-    case there is an actual unit ground vector of nonzero overlap with
-    $\Omega$ whose attained minimum squared phase error is at most $\eta$.
+    $P_0\phi\ne0$ and $1-\|P_0\phi\|^2\le\eta$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings05_ground_overlap_norm_error}
@@ -754,7 +630,7 @@ chapter.
 
 \begin{lemma}[Ground-state overlap for the actual metric truncation]
     \label{thm:hastings05_metric_ground_overlap}
-    \lean{ManyBody.exists_metric_truncated_groundVector_projection, ManyBody.exists_metric_truncated_groundVector_overlap}
+    \lean{ManyBody.exists_metric_truncated_groundVector_projection}
     \leanok
     \uses{thm:hastings05_metric_filter_sum, thm:hastings05_ground_space_quadratic_gap, thm:hastings05_logarithmic_overlap_radius}
     Fix the local parameters $R>0,S,J\ge0,\Delta>0$. There are
@@ -773,9 +649,7 @@ chapter.
     the actual truncated sum
     $M_\ell=\sum_i M_i(c_1\ell\Delta,\Delta,\ell)$ has a unit ground vector
     $\phi$ with nonzero projection onto the actual ground eigenspace of
-    $H$, and $1-\|P_0\phi\|^2\le\eta$. If the original ground state is
-    unique, an actual unit ground vector of $M_\ell$ has nonzero overlap
-    with it and attained minimum squared phase error at most $\eta$.
+    $H$, and $1-\|P_0\phi\|^2\le\eta$.
     For fixed local parameters and accuracy, the required radius grows
     as $O(\log N)$, as asserted in
     \cite[lines 362--367]{Hastings2006Solving}.
@@ -793,6 +667,23 @@ chapter.
 
 \section{Truncation in a finite metric space}
 \label{sec:gaussian_filtered_metric_localization}
+
+For a Hermitian matrix $H$ write $\mathcal F_{q,\Delta}^{H}(W)$ for the operator
+$\widetilde W$ of Definition~\ref{def:hastings_gaussian_filtered_term} with
+$\Delta E=\Delta$. For $H=\sum_kh_k$ and a set $s$ of indices put
+$H_s=\sum_{k\in s}h_k$ and $\tau^s_t(W)=e^{iH_st}We^{-iH_st}$. In the comparisons
+of filters below, $q\ge0$ and $T\ge0$.
+
+For the lemmas on anchored supports, $G$ is a graph on the finite set of sites,
+every $h_k$ is Hermitian and supported on a set $X_k$ of diameter at most $r$
+with $|X_k|\le v_0$, $v_0\ge1$, and $\sum_{k:\,x\in X_k}\|h_k\|\le b_0$ for every
+site $x$. An anchor $a_k\in X_k$ is chosen for every $k$. The operator $W$ is
+supported on a set $S$ with $d_G(z,x)\le r$ for $x\in S$. Put
+\begin{align*}
+    A_\mu(S) & =4(|S|+1)e^{\mu(2r+1)}, & v_\mu & =4v_0|b_0|e^{2\mu r},
+\end{align*}
+and let $k_\mu$ be the kernel of
+Lemma~\ref{thm:hastings05_degree_weighted_tail}.
 
 \begin{lemma}[Termwise commutator control of Gaussian truncation]
     \label{thm:hastings05_termwise_gaussian_truncation}
@@ -886,11 +777,22 @@ chapter.
     (\ref{eq:hastings05_weighted_gaussian_truncation}).
 \end{proof}
 
+For the remaining results let $\Lambda$ be a finite metric space with closed
+balls $B_\rho(i)$. The \emph{local metric assumptions} with parameters $R$, $S$
+and $J$ are that $H=\sum_{i\in\Lambda}h_i$ with every $h_i$ Hermitian and
+supported on $B_R(i)$, and that $\|h_i\|\le J$ and $|B_R(i)|\le S$ for every $i$.
+For $\ell\ge R$ put
+\begin{align*}
+    M_i(q,\Delta,\ell) & =\mathcal F_{q,\Delta}^{H_{i,\ell}}(h_i), &
+    H_{i,\ell}         & =\sum_{j:\,d(i,j)\le\ell-R}h_j.
+\end{align*}
+
 \begin{lemma}[Support and norm of the physical metric truncation]
     \label{thm:hastings05_metric_filter_properties}
     \lean{ManyBody.metric_truncated_filter_properties}
     \leanok
-    If $\ell\ge R$, then $M_i(q,\Delta,\ell)$ is Hermitian, acts inside
+    Under the local metric assumptions, if $\ell\ge R$, then
+    $M_i(q,\Delta,\ell)$ is Hermitian, acts inside
     $B_\ell(i)$ and has norm at most $J$.
 \end{lemma}
 \begin{proof}\leanok
@@ -988,8 +890,8 @@ chapter.
     \leanok
     Fix $R,S,J,\Delta$ as in
     Lemma~\ref{thm:hastings05_metric_filter_budget}. Uniform constants
-    $c_1,\lambda>0$ and $C\ge0$ give, for every admissible Hamiltonian and
-    $\ell\ge R$,
+    $c_1,\lambda>0$ and $C\ge0$ give, for every Hamiltonian satisfying the local
+    metric assumptions and every $\ell\ge R$,
     \begin{align}
         \Bigl\|\sum_iM_i(c_1\ell\Delta,\Delta,\ell)-H\Bigr\|
          & \le|\Lambda|JC e^{-\lambda\ell}.
@@ -1213,27 +1115,45 @@ chapter.
         Matrix.norm_interactionPropagator_sub_le,
         Matrix.interactionAverage_add_smul_one}
     \leanok
-    Let $H,H_0$ be Hermitian matrices on a finite index set, let
-    $U(t)=e^{itH_0}e^{-itH}$ be the interaction-picture propagator, and let
-    $f$ be a real-valued probability density on $\mathbb R$.
+    Let $A,B$ be Hermitian matrices on a finite index set, let
+    $U_{A,B}(t)=e^{i(A+B)t}e^{-iAt}$ be the interaction-picture propagator, and
+    let $\gamma_h$ be the centred Gaussian measure of variance $h\ge0$.
     \begin{enumerate}
-        \item Shifting both $H$ and $H_0$ by a common real multiple $cI$
-              leaves the interaction average $\int f(t)U(t)\,dt$ unchanged.
-        \item If $\|U(t)-W(t)\|\le\eta$ for $|t|\le T$ with $U,W$ unitary,
-              then comparing interaction averages against a cut-off Gaussian
-              weight incurs error at most $\eta$ plus twice the Gaussian tail.
-        \item If $H\Omega=E_0\Omega$ with spectral gap $\Delta>0$ above $E_0$
-              and $P_\Omega=\ketbra{\Omega}{\Omega}$, then Gaussian time
-              averages $\int g_\alpha(t)e^{-itH}\,dt$ approximate $P_\Omega$
-              in operator norm, and multiplying on the right by an operator
-              that nearly preserves $\Omega$ transmits this estimate to the
-              product~\cite{Hastings2007AreaLaw}.
+        \item Replacing $A$ by $A+cI$ with $c$ real leaves the average
+              $\int U_{A,B}(t)\,d\gamma_h(t)$ unchanged.
+        \item If $H,H_0$ are Hermitian, then for every real $t$
+              \begin{align*}
+                  \|U_{A,B}(t)-e^{iHt}e^{-iH_0t}\|
+                   & \le|t|\bigl(\|A+B-H\|+\|A-H_0\|\bigr).
+              \end{align*}
+        \item Let $O_L,O_R,P_0$ be matrices with $\|A\,O_LO_R\|\le\delta$ and
+              $\|(\int e^{i(A+B)t}\,d\gamma_h(t))O_LO_R-P_0\|\le\varepsilon$.
+              Then
+              \begin{align*}
+                  \Bigl\|\Bigl(\int U_{A,B}(t)\,d\gamma_h(t)\Bigr)O_LO_R-P_0\Bigr\|
+                   & \le\varepsilon+\sqrt h\,\delta.
+              \end{align*}
+        \item Let $H$ be Hermitian with kernel spanned by a unit vector $\Omega$
+              and every other eigenvalue at least $\Delta>0$, and let
+              $P_\Omega=\ketbra{\Omega}{\Omega}$. Let $M$ be Hermitian with
+              $\|M-H\|\le\delta$, and let $O$ be an orthogonal projection, or a
+              product of two commuting ones, with
+              $\|\Omega-O\Omega\|\le\eta$. For $q\ge0$ and $h=q/\Delta^2$,
+              \begin{align*}
+                  \Bigl\|\Bigl(\int e^{iMt}\,d\gamma_h(t)\Bigr)O-P_\Omega\Bigr\|
+                   & \le e^{-q/2}+\frac{\sqrt q}{\Delta}\,\delta+\eta
+              \end{align*}
+              \cite{Hastings2007AreaLaw}.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    The common phase $e^{\pm itc}$ cancels in $e^{it(H_0+cI)}e^{-it(H+cI)}$.
-    The propagator comparison splits the integral into $|t|\le T$ and
-    $|t|>T$, using unitarity outside $[-T,T]$. Spectral diagonalization of
-    $H$ evaluates the Gaussian Fourier transform on each eigenvalue, yielding
-    $1$ on $E_0$ and exponential suppression above $E_0+\Delta$.
+    \uses{thm:hastings_gaussian_absolute_moment}
+    The phases $e^{\pm ict}$ cancel in $e^{i(A+B+cI)t}e^{-i(A+cI)t}$, which
+    gives~(1). For~(2), $\|e^{iXt}-e^{iYt}\|\le|t|\,\|X-Y\|$ for Hermitian $X,Y$,
+    applied to each factor. For~(3), $U_{A,B}(t)=e^{i(A+B)t}e^{-iAt}$ and
+    $\|e^{iAt}X-X\|\le|t|\,\|AX\|$ bound the difference of the two averages
+    applied to $X=O_LO_R$ by $\delta\int|t|\,d\gamma_h(t)\le\sqrt h\,\delta$. For~(4),
+    the average of $e^{iHt}$ has eigenvalue $1$ on $\Omega$ and at most
+    $e^{-q/2}$ elsewhere; replacing $H$ by $M$ costs $\sqrt h\,\delta$, and
+    $\|P_\Omega O-P_\Omega\|\le\eta$.
 \end{proof}

@@ -408,7 +408,8 @@ disjoint regions~\cite[Sections~2--4]{Kim2026GlobalMarkov}.
         R_j \in \mc{A}_{R_2}\right\},
         \label{eq:gm_ordered_product_norm}
     \end{align}
-    where $\|\cdot\|$ is the $\ell^2$ operator norm. For regions
+    where $\|\cdot\|$ is the $\ell^2$ operator norm, with the value $0$ when $M$ has no
+    such decomposition. For regions
     $A, B, C \subseteq V$, the three-region ordered norm is
     $\|M\|_{A:C|B} = \|M\|_{A \cup B : B \cup C}$, and the bipartition norm
     across $A$ is $\|M\|_{A : A^c}$.
@@ -1101,8 +1102,7 @@ difference operator and a short-time Gronwall bound on the ordered norm.
 \begin{theorem}[Locality of unitary dynamics in the ordered norm]
     \label{thm:gm_ordered_locality}
     \lean{ManyBody.exp_neg_I_mul_eq_hermitianUnitaryPath,
-        ManyBody.orderedNorm_exp_le_locality,
-        ManyBody.orderedNorm_hermitianUnitaryPath_le_locality}
+        ManyBody.orderedNorm_exp_le_locality}
     \leanok
     \uses{def:gm_integer_box, def:dynamics_interaction, def:gm_ordered_norm,
         def:gm_locality_constants}
@@ -1367,9 +1367,10 @@ used to prove Proposition~1 of~\cite[Section~3]{Kim2026GlobalMarkov}.
         ManyBody.GlobalMarkov.place_posDefPow}
     \leanok
     \uses{def:gm_gibbs_and_med}
-    For a finite complex matrix $M$ and $z \in \C$, define the holomorphic
-    complex power $M^z = \exp(z \log M)$ using the continuous functional
-    calculus logarithm. It forms an entire one-parameter group
+    For a Hermitian matrix $M$ and $z \in \C$, define the complex power
+    $M^z = \exp(z \log M)$, where $\log M$ is obtained by applying the function
+    $x \mapsto \log|x|$, with value $0$ at $x = 0$, to the eigenvalues of $M$.
+    It forms an entire one-parameter group
     $M^{z + w} = M^z M^w$ with $M^0 = 1$, $(M^z)^\dagger = M^{\bar{z}}$,
     $\frac{d}{dz} M^z = (\log M) M^z = M^z \log M$, unitary purely imaginary
     powers $M^{it}$, and uniform norm boundedness on every vertical strip

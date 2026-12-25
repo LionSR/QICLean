@@ -1254,14 +1254,18 @@ Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
     strictly positive whenever $b>0$ or $\mu\neq 0$ (i.e.\ whenever $f$ is not
     constant).
     For $(2)\Rightarrow(3)$, Theorem~\ref{thm:herglotz_nevanlinna}(2) represents
-    $F$ on $\mathbb H$ by a finite measure $\mu$ on $\R$. For any
-    $0<c<d$, uniform continuity of $\operatorname{Im} F$ on $[c,d]\times[0,1]$
-    gives
-    $\int_c^d \operatorname{Im} F(x+i\varepsilon)\,dx\to 0$ as
-    $\varepsilon\downarrow 0$,
-    while Fubini's theorem bounds this integral from below by
-    $\int_{(c,d)}(\arctan((d-y)/\varepsilon)-\arctan((c-y)/\varepsilon))\,d\mu(y)
-    \to\pi\mu((c,d))$, forcing $\mu((0,\infty))=0$; dominated convergence as
+    $F$ on $\mathbb H$ by a finite measure $\mu$ on $\R$. For $x\in\R$ and
+    $\varepsilon>0$, the integrand
+    $(1+y^2)\varepsilon/((y-x)^2+\varepsilon^2)$ of
+    $\operatorname{Im} F(x+i\varepsilon)$ is at least $1/(2\varepsilon)$ when
+    $\lvert y-x\rvert\le\varepsilon$, so
+    $\mu([x-\varepsilon,x+\varepsilon])\le
+    2\varepsilon\operatorname{Im} F(x+i\varepsilon)$. For $x>0$ the last
+    factor tends to $\operatorname{Im} F(x)=0$ as $\varepsilon\downarrow 0$.
+    Hence, for every $\eta>0$, each $x>0$ is the centre of arbitrarily short
+    intervals whose $\mu$-measure is at most $\eta$ times their length, and
+    the Besicovitch covering theorem gives $\mu((0,R))\le\eta R$ for every
+    $R>0$. Therefore $\mu((0,\infty))=0$; dominated convergence as
     $\varepsilon\downarrow 0$ yields (\ref{eq:wolf_5_19_bp}). If $f\equiv c$ is
     constant, taking $x=2$ minus $x=1$ forces $b=0$ and $\mu=0$, hence
     $\operatorname{Im} F(i)=0$.

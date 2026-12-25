@@ -284,20 +284,6 @@ theorem sum_supportWeights_containing_le_diamond (coord : V → ℤ × ℤ)
     _ ≤ (2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) * J :=
       mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hcard) hJ
 
-/-- Norms of original terms satisfy the source site budget `μ_R * J`. The terms may live in
-any seminormed additive group; no operator or Hamiltonian model is imposed.
-Source: `eq:quasilocal-budget` in the area-law manuscript. -/
-theorem sum_supportNorms_containing_le_diamond {E : Type*} [SeminormedAddGroup E]
-    (coord : V → ℤ × ℤ) (hcoord : Function.Injective coord)
-    (hstep : ∀ ⦃x y : V⦄, G.Adj x y → latticeL1Distance (coord x) (coord y) ≤ 1)
-    (F : Finset (Finset V)) (R : ℕ)
-    (hrange : ∀ X ∈ F, ∀ a ∈ X, ∀ x ∈ X, ∃ p : G.Walk a x, p.length ≤ R)
-    (h : Finset V → E) (J : ℝ) (hJ : 0 ≤ J) (hh : ∀ X ∈ F, ‖h X‖ ≤ J) (a : V) :
-    (∑ X ∈ F.filter (fun X ↦ a ∈ X), ‖h X‖) ≤
-      (2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) * J :=
-  sum_supportWeights_containing_le_diamond coord hcoord hstep F R hrange
-    (fun X ↦ ‖h X‖) J hJ hh a
-
 /-- Weighted interaction-chain continuations are at most `(v_R * μ_R * J) ^ n`, with the
 paper's exact diamond and multiplicity constants. Repeated supports are permitted.
 Source: the iteration of `eq:quasilocal-budget` in the area-law manuscript. -/
@@ -319,21 +305,6 @@ theorem interactionChainWeightSum_le_diamond_pow (coord : V → ℤ × ℤ)
     exact card_support_le_diamond coord hcoord hstep Y R (hrange Y hY)
   · intro a
     exact sum_supportWeights_containing_le_diamond coord hcoord hstep F R hrange w J hJ hwJ a
-
-/-- The exact continuation bound specialized to term norms.
-Source: the interaction-chain iteration after `eq:quasilocal-budget` in the area-law manuscript. -/
-theorem interactionChainWeightSum_norm_le_diamond_pow {E : Type*} [SeminormedAddGroup E]
-    (coord : V → ℤ × ℤ) (hcoord : Function.Injective coord)
-    (hstep : ∀ ⦃x y : V⦄, G.Adj x y → latticeL1Distance (coord x) (coord y) ≤ 1)
-    (F : Finset (Finset V)) (R : ℕ)
-    (hrange : ∀ X ∈ F, ∀ a ∈ X, ∀ x ∈ X, ∃ p : G.Walk a x, p.length ≤ R)
-    (h : Finset V → E) (J : ℝ) (hJ : 0 ≤ J) (hh : ∀ X ∈ F, ‖h X‖ ≤ J)
-    (n : ℕ) (X : Finset V) (hX : X ∈ F) :
-    interactionChainWeightSum F (fun Y ↦ ‖h Y‖) X n ≤
-      ((1 + 2 * R * (R + 1) : ℕ) *
-        ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) * J)) ^ n :=
-  interactionChainWeightSum_le_diamond_pow coord hcoord hstep F R hrange
-    (fun Y ↦ ‖h Y‖) J hJ (fun _ _ ↦ norm_nonneg _) hh n X hX
 
 end Diamond
 

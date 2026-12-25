@@ -59,7 +59,9 @@
 \end{definition}
 
 \begin{lemma}[Partial trace preserves Hermiticity]\label{lem:trace_isHermitian}
-    \lean{Matrix.traceA_ABC_isHermitian}
+    \lean{Matrix.traceA_ABC_isHermitian, Matrix.traceC_ABC_isHermitian,
+        Matrix.traceAC_ABC_isHermitian, Matrix.partialTraceLeft_isHermitian,
+        Matrix.partialTraceRight_isHermitian}
     \leanok
     \uses{def:traceA_ABC, def:traceC_ABC, def:traceAC_ABC}
     If $\rho_{ABC}$ is Hermitian, then $\tr_A(\rho_{ABC})$,

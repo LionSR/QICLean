@@ -35,7 +35,7 @@ It also contains the following results.
 * `Matrix.IsHermitian.isCloseTo_spectralSpanLE_pair_of_norm_sub_le`: buffered low-energy subspaces
   under a global norm perturbation.
 
-Also includes the merged declarations for: Simple-spectrum perturbations of Hermitian matrices.
+The module also treats: Simple-spectrum perturbations of Hermitian matrices.
 -/
 
 @[expose] public section

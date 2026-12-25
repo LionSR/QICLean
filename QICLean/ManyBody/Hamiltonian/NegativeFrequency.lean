@@ -808,7 +808,6 @@ theorem exists_gaussianNegativeFrequency_ground_commutator_limit
         (nhdsWithin 0 (Set.Ioi 0)) (𝓝 z) ∧
       ‖⟪ψ, L (A * B) ψ⟫_ℂ - z‖ ≤
         2 * Real.exp (-q / 2) * ‖A‖ * ‖B‖ * ‖ψ‖ ^ 2 := by
-  have hψ : ψ ∈ groundSpace H E₀ := hline ▸ Submodule.mem_span_singleton_self ψ
   obtain ⟨ξ, η, hξ, hη, hsmall, herror⟩ :=
     exists_gaussianNegativeFrequency_ground_limits hq hΔ hH hgap hline A hcenter
   let z := ⟪η, L B ψ⟫_ℂ - ⟪L Bᴴ ψ, ξ⟫_ℂ

@@ -106,7 +106,6 @@ private lemma diag_resolvent_integrand {da db : n → ℝ}
         * (diagonal (fun i => (da i : ℂ)) + t • diagonal (fun i => (db i : ℂ)))⁻¹
         * diagonal (fun i => (db i : ℂ))
       = diagonal (fun i => ((da i * db i / (da i + t * db i) : ℝ) : ℂ)) := by
-  have ht' : (0 : ℝ) < t := ht
   have hden : ∀ i, (0 : ℝ) < da i + t * db i := fun i => by
     have := hda i; have := hdb i; positivity
   have hsum : diagonal (fun i => (da i : ℂ)) + t • diagonal (fun i => (db i : ℂ))

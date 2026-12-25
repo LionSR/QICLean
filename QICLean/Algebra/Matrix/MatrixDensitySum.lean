@@ -27,7 +27,7 @@ Independently formalized from the manuscript; no upstream Lean proof text reused
 
 Moved from TNLean, `TNLean/Algebra/MatrixDensitySum.lean` at commit `49b78ed821` (Apache-2.0).
 
-Also includes the merged declarations for: Congruences for finite block certificates.
+The module also treats: Congruences for finite block certificates.
 -/
 
 @[expose] public section

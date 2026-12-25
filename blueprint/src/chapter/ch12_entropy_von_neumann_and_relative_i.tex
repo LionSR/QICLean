@@ -86,12 +86,12 @@
     \lean{densityMatrices_eigenvalues_le_one}
     \leanok
     \uses{lem:density_eigenvalues_sum}
-    Each eigenvalue of a density matrix lies in $[0,1]$.
+    Each eigenvalue of a density matrix, which is nonnegative by positive
+    semidefiniteness, is at most $1$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Non-negativity comes from positive semidefiniteness. The upper bound
-    follows because the eigenvalues are non-negative and sum to $1$.
+    The eigenvalues are nonnegative and sum to $1$.
 \end{proof}
 
 \begin{theorem}[Entropy upper bound]\label{thm:entropy_le_log_dim}

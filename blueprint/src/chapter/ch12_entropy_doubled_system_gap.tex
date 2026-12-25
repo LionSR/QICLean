@@ -298,23 +298,20 @@ at $E_0$ has dimension two.
     Thus the Hermitian matrix $A-\gamma P$ has nonnegative quadratic form.
 \end{proof}
 
-\begin{theorem}[Canonical rank-one gap equivalence]
+\begin{theorem}[The rank-one gap inequality from the spectrum]
     \label{thm:canonical_rank_one_gap}
     \lean{Matrix.IsHermitian.canonical_rankOne_gap,
         Matrix.IsHermitian.rankOne_gap_of_canonical_gap}
     \leanok
-    Let $H$ be a Hermitian matrix on a finite index set with unit vector
-    $\Omega$, $H\Omega=E_0\Omega$, and $\Delta>0$. If
-    $H-E_0I\ge\Delta(I-\ketbra{\Omega}{\Omega})$, then the canonical ground
-    energy equals $E_0$, the ground space is $\mathbb C\Omega$, and the
-    spectral gap above $E_0$ is at least $\Delta$. Conversely, if $H$ has
-    canonical ground energy $E_0$, ground space $\mathbb C\Omega$, and gap
-    at least $\Delta$, then $H-E_0I\ge\Delta(I-\ketbra{\Omega}{\Omega})$.
+    Let $H$ be a Hermitian matrix on a finite index set and let $\Delta>0$.
+    Suppose that $E_0$ is an eigenvalue of $H$ and that all the other
+    eigenvalues, counted with multiplicity, are at least $E_0+\Delta$. If
+    $\Omega$ is a unit vector with $H\Omega=E_0\Omega$, then
+    $H-E_0I\ge\Delta(I-\ketbra{\Omega}{\Omega})$.
 \end{theorem}
 \begin{proof}\leanok
-    Diagonalizing $H$ in an orthonormal eigenbasis, the inequality
-    $H-E_0I\ge\Delta(I-\ketbra{\Omega}{\Omega})$ is equivalent to every
-    eigenvalue orthogonal to $\Omega$ being at least $E_0+\Delta$, while
-    $H\Omega=E_0\Omega$ identifies the unique ground line and minimum
-    eigenvalue.
+    The eigenvalue $E_0$ is simple, so $\Omega$ is, up to a phase, its vector in
+    an orthonormal eigenbasis of $H$. In this basis
+    $H-E_0I-\Delta(I-\ketbra{\Omega}{\Omega})$ is diagonal, with entry $0$ at
+    $\Omega$ and entries $\lambda-E_0-\Delta\ge0$ at the other eigenvectors.
 \end{proof}

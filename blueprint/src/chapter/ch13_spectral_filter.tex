@@ -424,9 +424,12 @@ $\tau_t(A)=e^{itH}Ae^{-itH}$ and $\alpha=p/(p+1)$.
         SpectralFilter.abs_spectralKernel_le_kernelTailConst,
         SpectralFilter.integrable_inv_one_add_abs_sq}
     \leanok
-    \uses{thm:spectral_kernel_decay}
-    Let $|f(t)|\le A(1+|t|)^{-4}$ with $A\ge1$, and
-    $|f(t)|\le Ke^{-c_f|t|^\alpha}$. With $K_0=(AK)^{1/2}$,
+    \uses{thm:spectral_kernel_decay, lem:spectral_kernel_moments}
+    Let $K$ and $c_f$ be the constants $C$ and $c$ of
+    Theorem~\ref{thm:spectral_kernel_decay}, so that
+    $|f(t)|\le Ke^{-c_f|t|^\alpha}$, and let $A\ge1$ be the maximum of $1$ and the
+    bound on $(1+|t|)^4|f(t)|$ given by Lemma~\ref{lem:spectral_kernel_moments},
+    so that $|f(t)|\le A(1+|t|)^{-4}$. With $K_0=(AK)^{1/2}$,
     $|f(t)|\le K_0(1+|t|)^{-2}e^{-(c_f/2)T^\alpha}$ whenever $0\le T\le|t|$.
 \end{lemma}
 \begin{proof}\leanok

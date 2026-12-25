@@ -316,7 +316,6 @@ theorem physicalBuffer_filter_of_le {Δ r a T₀ : ℝ} (hΔ : 0 < Δ) (hr : 0 �
   have ha : 0 < a := by
     by_contra h
     have : a * Δ ^ 2 / 2 ≤ 0 := by
-      have := sq_nonneg Δ
       have : a ≤ 0 := not_lt.mp h
       nlinarith only [h]
     linarith

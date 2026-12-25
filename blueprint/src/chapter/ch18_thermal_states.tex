@@ -162,10 +162,7 @@ state the mutual information bounds all connected correlations.
         I(A:B\cup C)\le4S(\rho_C)\le4|C|\log d,
         \label{eq:thermal_correlation_length_area}
     \end{align}
-    where $d$ bounds the dimension of every site of $C$. When $C$ is the set of
-    sites outside $A$ within distance $\xi$ of $A$, the number of sites of $C$
-    is at most $\xi$ times a multiple of the size of the boundary of $A$ on a
-    lattice.
+    where $d$ bounds the dimension of every site of $C$.
 \end{theorem}
 
 \begin{proof}
@@ -969,14 +966,15 @@ A positive operator $G$ on the positions from $k$ on is called
     \lean{ManyBody.Interaction.exists_transfer}
     \leanok
     \uses{lem:thermal_cut}
-    For $m=k+\ell$ there is a linear map $T$ from the operators on the
-    positions from $k$ on to those on the positions from $m$ on such that
+    For $m=k+\ell$ there is a real-linear map $T$ on operators, sending every
+    regular operator on the positions from $k$ on to an operator on the
+    positions from $m$ on, such that
     \begin{align}
         \tr\bigl(e^{-H_{\ge m}/2}\,T(G)\,e^{-H_{\ge m}/2}C\bigr)
         =\tr\bigl(e^{-H_{\ge k}/2}\,G\,e^{-H_{\ge k}/2}C\bigr)
         \label{eq:thermal_transfer}
     \end{align}
-    for every $C$ on the positions from $m$ on. Let $G$ be $K$-regular, put
+    for every operator $G$ and every $C$ on the positions from $m$ on. Let $G$ be $K$-regular, put
     $C_n=u^4(De^{2J})^n$, and
     $M_n=C_{n+1}+(C_{n+1}+1)K\theta^n$ for $n\ge1$. Then $T(G)$ is
     $K'$-regular with

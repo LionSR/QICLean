@@ -36,7 +36,7 @@ recorded in `docs/paper-gaps/lvv13_witness_energy.tex`.
 ## Main results
 
 * `ManyBody.ChainInteraction.norm_hamiltonian_le_of_range_one` — `‖H‖ ≤ 2LJ`.
-* `ManyBody.ChainInteraction.re_inner_sub_le_of_overlap_of_range_one` — the energy of a unit
+* `ManyBody.ChainInteraction.re_inner_sub_le_of_overlap_of_mem_groundSpace` — the energy of a unit
   vector from its overlap with a ground vector.
 * `ManyBody.ChainInteraction.exists_gluing_decomposition_of_range_one` — `H = H_L + B` with
   `B` supported from the boundary site onward and `‖B‖ ≤ 2L`.
@@ -86,14 +86,15 @@ section Overlap
 
 variable {L q : ℕ} {E₀ δ c : ℝ} {Ω v : EuclideanSpace ℂ (Fin L → Fin q)}
 
-/-- Ground-state overlap controls the energy of a unit vector for a range-one Hamiltonian
-with interaction norms at most one. This is the general norm variant of the auxiliary
-energy inference in Landau–Vazirani–Vidick, arXiv:1307.5143v1, `algo53.tex`, proof of
-Lemma `l:within`, lines 509–515. -/
-theorem ChainInteraction.re_inner_sub_le_of_overlap_of_range_one
+/-- Overlap with a unit eigenvector `Ω` controls the energy of a unit vector for a range-one
+Hamiltonian with interaction norms at most one: neither a gap nor a unique ground state is
+assumed. This is the general norm variant of the auxiliary energy inference in
+Landau–Vazirani–Vidick, arXiv:1307.5143v1, `algo53.tex`, proof of Lemma `l:within`,
+lines 509–515, where `Ω` is the ground vector. -/
+theorem ChainInteraction.re_inner_sub_le_of_overlap_of_mem_groundSpace
     (h : ChainInteraction L q 1) (hh : ∀ X, (h.term X).IsHermitian)
         (hhJ : ∀ X, ‖h.term X‖ ≤ 1) (hΩ : ‖Ω‖ = 1)
-    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
+    (hmem : Ω ∈ groundSpace h.hamiltonian E₀)
     (hv : ‖v‖ = 1) (hover : 1 - δ ≤ ‖⟪Ω, v⟫_ℂ‖) :
     (⟪v, toEuclideanLin h.hamiltonian v⟫_ℂ).re - E₀ ≤ 8 * L * δ := by
   let B := toEuclideanCLM (𝕜 := ℂ) h.hamiltonian
@@ -101,7 +102,7 @@ theorem ChainInteraction.re_inner_sub_le_of_overlap_of_range_one
     simpa only [B, l2_opNorm_toEuclideanCLM, mul_one] using
         h.norm_hamiltonian_le_of_range_one hhJ
   have heig : B Ω = (E₀ : ℂ) • Ω :=
-    mem_groundSpace_iff.mp (hspan ▸ Submodule.mem_span_singleton_self _)
+    mem_groundSpace_iff.mp hmem
   have hE₀ : ‖(E₀ : ℂ)‖ ≤ ‖B‖ := by
     simpa only [heig, norm_smul, hΩ, mul_one] using B.le_opNorm Ω
   have hshift : ‖B - (E₀ : ℂ) • ContinuousLinearMap.id ℂ _‖ ≤ 4 * L := by
@@ -122,6 +123,17 @@ theorem ChainInteraction.re_inner_sub_le_of_overlap_of_range_one
       hsymm.re_inner_sub_eigenvalue_le_of_overlap (B := B) (e := E₀)
         (M := 4 * L) (δ := δ) hΩ hv heig hshift hover
     _ = 8 * L * δ := by ring
+
+/-- The energy bound `ChainInteraction.re_inner_sub_le_of_overlap_of_mem_groundSpace` for the
+vector spanning a one-dimensional ground space. -/
+theorem ChainInteraction.re_inner_sub_le_of_overlap_of_range_one
+    (h : ChainInteraction L q 1) (hh : ∀ X, (h.term X).IsHermitian)
+        (hhJ : ∀ X, ‖h.term X‖ ≤ 1) (hΩ : ‖Ω‖ = 1)
+    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
+    (hv : ‖v‖ = 1) (hover : 1 - δ ≤ ‖⟪Ω, v⟫_ℂ‖) :
+    (⟪v, toEuclideanLin h.hamiltonian v⟫_ℂ).re - E₀ ≤ 8 * L * δ :=
+  h.re_inner_sub_le_of_overlap_of_mem_groundSpace hh hhJ hΩ
+    (hspan ▸ Submodule.mem_span_singleton_self _) hv hover
 
 /-- At overlap tolerance `c/L`, the preceding general norm estimate gives excess energy
 at most `8c`. This is an auxiliary bound for Landau–Vazirani–Vidick, arXiv:1307.5143v1,

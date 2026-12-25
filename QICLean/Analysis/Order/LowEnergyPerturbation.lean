@@ -109,7 +109,6 @@ theorem starProjection_orthogonal_spectralSpanLE (b : OrthonormalBasis n 𝕜 E)
     (spectralSpanLE b a c)ᗮ.starProjection x =
       b.repr.symm (WithLp.toLp 2 fun j => if c < a j then b.repr x j else 0) := by
   classical
-  have : CompleteSpace E := FiniteDimensional.completeSpace 𝕜 E
   set y := b.repr.symm (WithLp.toLp 2 fun j => if a j ≤ c then b.repr x j else 0)
   have hy : y ∈ spectralSpanLE b a c := by
     rw [mem_spectralSpanLE_iff]
@@ -212,7 +211,6 @@ theorem isCloseTo_spectralSpanLE_of_perturbation (b b' : OrthonormalBasis n 𝕜
     (hδ : (⌈(c - m) / (2 * h)⌉₊ : ℝ) * (ξ + h) ^ 2 ≤ δ * (c' - c + h) ^ 2) :
     IsCloseTo δ (spectralSpanLE b' a' c') (spectralSpanLE b a c) := by
   classical
-  have : CompleteSpace E := FiniteDimensional.completeSpace 𝕜 E
   have h2h : 0 < 2 * h := by linarith
   set N := ⌈(c - m) / (2 * h)⌉₊
   set w : n → ℕ := fun j => ⌈(c - a j) / (2 * h)⌉₊ - 1
@@ -546,7 +544,6 @@ theorem Matrix.exists_slice_product_energy_le (M : Matrix α α ℂ)
       mu * (star v ⬝ᵥ v).re := by
     rw [hleft, hnorm, Finset.mul_sum]
     refine Finset.sum_le_sum fun b' _ ↦ ?_
-    have hχ : 0 ≤ ‖χ b'‖ ^ 2 := sq_nonneg _
     nlinarith only [hb]
   rw [hsplit, Complex.add_re]
   linarith

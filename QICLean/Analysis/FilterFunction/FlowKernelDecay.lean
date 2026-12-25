@@ -67,7 +67,7 @@ namespace SpectralFilter
 variable {p : ℕ} {δ : ℝ}
 
 /-- The kernel of the flow is odd away from the jump at `0`. -/
-theorem spectralFlowKernel_neg (_hp : 1 ≤ p) (_hδ : 0 < δ) {t : ℝ} (ht : t ≠ 0) :
+theorem spectralFlowKernel_neg {t : ℝ} (ht : t ≠ 0) :
     spectralFlowKernel p δ (-t) = -spectralFlowKernel p δ t := by
   have key (s : ℝ) :
       ∫ ξ in Iio (-s), spectralKernel p δ ξ = ∫ ξ in Ioi s, spectralKernel p δ ξ := by
@@ -142,8 +142,7 @@ theorem exists_abs_spectralFlowKernel_le_exp (hp : 1 ≤ p) (hδ : 0 < δ) :
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ t : ℝ,
       |spectralFlowKernel p δ t| ≤ C * Real.exp (-(c * |t| ^ ((p : ℝ) / (p + 1)))) := by
   obtain ⟨C, c, hC, hc, hle⟩ := exists_abs_spectralKernel_le_exp hp hδ
-  set α : ℝ := (p : ℝ) / (p + 1) with hαdef
-  have hpR : (0 : ℝ) < p := by exact_mod_cast hp
+  set α : ℝ := (p : ℝ) / (p + 1)
   have hα : 0 < α := by positivity
   have hint : Integrable fun t : ℝ ↦ Real.exp (-(c / 2 * |t| ^ α)) := by
     simpa using Real.integrable_pow_abs_mul_exp_neg_mul_rpow 0 (half_pos hc) hα
@@ -179,7 +178,7 @@ theorem exists_abs_spectralFlowKernel_le_exp (hp : 1 ≤ p) (hδ : 0 < δ) :
     rcases le_or_gt 0 t with ht | ht
     · exact hpos t ht
     · have h := hpos (-t) (by linarith)
-      rwa [spectralFlowKernel_neg hp hδ ht.ne, abs_neg, abs_neg] at h
+      rwa [spectralFlowKernel_neg ht.ne, abs_neg, abs_neg] at h
   refine hmain.trans ?_
   gcongr
   linarith
@@ -202,7 +201,6 @@ theorem exists_abs_kernels_le_exp (hp : 1 ≤ p) (hδ : 0 < δ) :
 theorem integrable_pow_abs_mul_abs_spectralFlowKernel (hp : 1 ≤ p) (hδ : 0 < δ) (k : ℕ) :
     Integrable fun t : ℝ ↦ |t| ^ k * |spectralFlowKernel p δ t| := by
   obtain ⟨C, c, -, hc, hle⟩ := exists_abs_spectralFlowKernel_le_exp hp hδ
-  have hpR : (0 : ℝ) < p := by exact_mod_cast hp
   have hint := (Real.integrable_pow_abs_mul_exp_neg_mul_rpow k hc
     (show 0 < (p : ℝ) / (p + 1) by positivity)).const_mul C
   refine hint.mono' ((continuous_abs.pow k).measurable.mul

@@ -41,7 +41,7 @@ theorem jordanBlock_pow_apply (D : ℕ) (a : ℂ) (n : ℕ) (i j : Fin D) :
     · intro k _ hk
       rw [ite_eq_right (by omega), mul_zero]
     · intro hk
-      exact (hk (Finset.mem_range.mpr (by have := j.isLt; omega))).elim
+      exact (hk (Finset.mem_range.mpr (by omega))).elim
   · apply Finset.sum_eq_zero
     intro k hk
     rw [Finset.mem_range] at hk

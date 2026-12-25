@@ -7,9 +7,6 @@ module
 
 public import QICLean.Channel.ChoiTypeMap.HaTwoSimpleWitness
 public import QICLean.Algebra.Kronecker.PartialTranspose
-import Aesop.BuiltinRules
-import Aesop.Frontend.Tactic
-import Aesop.Main
 
 /-!
 # Ha's block-transpose decomposition
@@ -163,34 +160,6 @@ private theorem haCyclicSucc_twice_ne (hd : 3 ≤ d) (i : Fin d) :
   have hdvd : d ∣ 2 := Int.natCast_dvd_natCast.mp hdvdz
   exact (by omega : ¬d ≤ 2) (Nat.le_of_dvd (by norm_num) hdvd)
 
-omit [NeZero d] in
-private theorem haTensorBasis_eq_zero_of_ne (i j : Fin d) (p : Fin d × Fin d)
-    (h : p ≠ (i, j)) : haTensorBasis i j p = 0 := by
-  rcases p with ⟨a, b⟩
-  simp only [haTensorBasis]
-  by_cases hai : a = i
-  · rw [ite_eq_left hai]
-    by_cases hbj : b = j
-    · exact (h (Prod.ext hai hbj)).elim
-    · simp [hbj]
-  · simp [hai]
-
-private theorem haUVector_eq_zero_of_not_support (γ : ℝ) (i : Fin d)
-    (p : Fin d × Fin d)
-    (h : p ≠ (haCyclicSucc i, i) ∧ p ≠ (i, haCyclicSucc i)) :
-    haUVector d γ i p = 0 := by
-  rw [haUVector, haTensorBasis_eq_zero_of_ne _ _ _ h.1,
-    haTensorBasis_eq_zero_of_ne _ _ _ h.2]
-  ring
-
-private theorem haVVector_eq_zero_of_not_support (i : Fin d)
-    (p : Fin d × Fin d)
-    (h : p ≠ (haCyclicSucc i, i) ∧ p ≠ (i, haCyclicSucc i)) :
-    haVVector d i p = 0 := by
-  rw [haVVector, haTensorBasis_eq_zero_of_ne _ _ _ h.1,
-    haTensorBasis_eq_zero_of_ne _ _ _ h.2]
-  ring
-
 /-- Ha's diagonal vector `α_i = e_i ⊗ e_i` from p. 595. -/
 def haAlphaVector (i : Fin d) : Fin d × Fin d → ℂ :=
   haTensorBasis i i
@@ -232,25 +201,6 @@ private theorem haBetaVector_hasSchmidtRankLE_two (i j : Fin d) :
     haTensorBasis j i p + haTensorBasis i j p)
   simpa only [one_mul] using
     (hasSchmidtRankLE_two_tensorBasis_add (d := d) 1 1 j i i j)
-
-omit [NeZero d] in
-private theorem haBetaVector_ne_zero_iff (i j a b : Fin d) :
-    haBetaVector i j (a, b) ≠ 0 ↔ (a = j ∧ b = i) ∨ (a = i ∧ b = j) := by
-  simp only [haBetaVector, haTensorBasis]
-  split_ifs <;> simp_all
-
-omit [NeZero d] in
-private theorem haBetaVector_eq_zero_of_not_support (i j a b : Fin d)
-    (h : ¬((a = j ∧ b = i) ∨ (a = i ∧ b = j))) :
-    haBetaVector i j (a, b) = 0 := by
-  by_contra hn
-  exact h ((haBetaVector_ne_zero_iff i j a b).mp hn)
-
-omit [NeZero d] in
-private theorem haBetaVector_apply_swap (i j a b : Fin d) :
-    haBetaVector i j (b, a) = haBetaVector i j (a, b) := by
-  simp only [haBetaVector, haTensorBasis]
-  split_ifs <;> simp_all
 
 /-- The zero-based translation of Ha's two displayed beta ranges:
 `3 ≤ j ≤ d-1` when the first source index is `1`, and
@@ -341,280 +291,6 @@ noncomputable def haVectorProjector (z : Fin d × Fin d → ℂ) :
     Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
   vecMulVec z (star z)
 
-private noncomputable def haCyclicProjectorSum (d : ℕ) [NeZero d] (γ : ℝ) :
-    Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
-  ∑ i : Fin d,
-    (haVectorProjector (haUVector d γ i) + haVectorProjector (haVVector d i))
-
-private theorem haCyclicProjectorSum_apply_eq_single_forward (hd : 3 ≤ d)
-    (γ : ℝ) (i : Fin d) (q : Fin d × Fin d) :
-    haCyclicProjectorSum d γ (haCyclicSucc i, i) q =
-      (haVectorProjector (haUVector d γ i) +
-        haVectorProjector (haVVector d i)) (haCyclicSucc i, i) q := by
-  classical
-  rw [haCyclicProjectorSum, Matrix.sum_apply, Finset.sum_eq_single i]
-  · intro j _ hji
-    have hforward : (haCyclicSucc i, i) ≠ (haCyclicSucc j, j) := by
-      intro h
-      exact hji (congrArg Prod.snd h).symm
-    have hreverse : (haCyclicSucc i, i) ≠ (j, haCyclicSucc j) := by
-      intro h
-      have hj : j = haCyclicSucc i := (congrArg Prod.fst h).symm
-      have hi : i = haCyclicSucc j := congrArg Prod.snd h
-      apply haCyclicSucc_twice_ne hd i
-      rw [← hj, ← hi]
-    have hu := haUVector_eq_zero_of_not_support γ j (haCyclicSucc i, i)
-      ⟨hforward, hreverse⟩
-    have hv := haVVector_eq_zero_of_not_support j (haCyclicSucc i, i)
-      ⟨hforward, hreverse⟩
-    simp [Matrix.add_apply, haVectorProjector, vecMulVec_apply, hu, hv]
-  · simp
-
-private theorem haCyclicProjectorSum_apply_eq_single_reverse (hd : 3 ≤ d)
-    (γ : ℝ) (i : Fin d) (q : Fin d × Fin d) :
-    haCyclicProjectorSum d γ (i, haCyclicSucc i) q =
-      (haVectorProjector (haUVector d γ i) +
-        haVectorProjector (haVVector d i)) (i, haCyclicSucc i) q := by
-  classical
-  rw [haCyclicProjectorSum, Matrix.sum_apply, Finset.sum_eq_single i]
-  · intro j _ hji
-    have hforward : (i, haCyclicSucc i) ≠ (haCyclicSucc j, j) := by
-      intro h
-      have hi : i = haCyclicSucc j := congrArg Prod.fst h
-      have hj : j = haCyclicSucc i := (congrArg Prod.snd h).symm
-      apply haCyclicSucc_twice_ne hd i
-      rw [← hj, ← hi]
-    have hreverse : (i, haCyclicSucc i) ≠ (j, haCyclicSucc j) := by
-      intro h
-      exact hji (congrArg Prod.fst h).symm
-    have hu := haUVector_eq_zero_of_not_support γ j (i, haCyclicSucc i)
-      ⟨hforward, hreverse⟩
-    have hv := haVVector_eq_zero_of_not_support j (i, haCyclicSucc i)
-      ⟨hforward, hreverse⟩
-    simp [Matrix.add_apply, haVectorProjector, vecMulVec_apply, hu, hv]
-  · simp
-
-private theorem haCyclicProjectorSum_apply_forward_diag (hd : 3 ≤ d)
-    (γ : ℝ) (i : Fin d) :
-    haCyclicProjectorSum d γ (haCyclicSucc i, i) (haCyclicSucc i, i) =
-      ((d : ℝ)⁻¹ : ℝ) * ((γ : ℂ) ^ 2 + (d - 1 : ℕ)) := by
-  rw [haCyclicProjectorSum_apply_eq_single_forward hd]
-  have hdr : (3 : ℝ) ≤ d := by exact_mod_cast hd
-  have hdpos : 0 < (d : ℝ) := by linarith
-  have hdm1 : 0 ≤ (d : ℝ) - 1 := by linarith
-  have hspos : 0 < Real.sqrt d := Real.sqrt_pos.2 hdpos
-  have hdsq : (Real.sqrt d) ^ 2 = (d : ℝ) := Real.sq_sqrt hdpos.le
-  have hm1sq : (Real.sqrt ((d : ℝ) - 1)) ^ 2 = (d : ℝ) - 1 :=
-    Real.sq_sqrt hdm1
-  have hne := haCyclicSucc_ne hd i
-  have hscalar :
-      γ / Real.sqrt d * (γ / Real.sqrt d) +
-          Real.sqrt ((d : ℝ) - 1) / Real.sqrt d *
-            (Real.sqrt ((d : ℝ) - 1) / Real.sqrt d) =
-        (d : ℝ)⁻¹ * (γ ^ 2 + (d - 1 : ℕ)) := by
-    rw [Nat.cast_sub (by omega : 1 ≤ d), Nat.cast_one]
-    field_simp
-    ring_nf at hdsq hm1sq ⊢
-    nlinarith only [hdsq, hm1sq]
-  simpa [Matrix.add_apply, haVectorProjector, vecMulVec_apply, Pi.star_apply,
-    haUVector, haVVector, haTensorBasis, hne, pow_two] using
-      congrArg (fun x : ℝ ↦ (x : ℂ)) hscalar
-
-private theorem haCyclicProjectorSum_apply_reverse_diag (hd : 3 ≤ d)
-    {γ : ℝ} (hγ : 0 < γ) (i : Fin d) :
-    haCyclicProjectorSum d γ (i, haCyclicSucc i) (i, haCyclicSucc i) =
-      ((d : ℝ)⁻¹ : ℝ) * (((γ : ℂ)⁻¹) ^ 2 + (d - 1 : ℕ)) := by
-  rw [haCyclicProjectorSum_apply_eq_single_reverse hd]
-  have hdr : (3 : ℝ) ≤ d := by exact_mod_cast hd
-  have hdpos : 0 < (d : ℝ) := by linarith
-  have hspos : 0 < Real.sqrt d := Real.sqrt_pos.2 hdpos
-  have hdsq : (Real.sqrt d) ^ 2 = (d : ℝ) := Real.sq_sqrt hdpos.le
-  have hm1sq : (Real.sqrt (-1 + (d : ℝ))) ^ 2 = -1 + (d : ℝ) := by
-    convert Real.sq_sqrt (show 0 ≤ -1 + (d : ℝ) by linarith)
-  have hne := haCyclicSucc_ne hd i
-  have hscalar :
-      γ⁻¹ * (Real.sqrt d)⁻¹ * (γ⁻¹ * (Real.sqrt d)⁻¹) +
-          Real.sqrt ((d : ℝ) - 1) / Real.sqrt d *
-            (Real.sqrt ((d : ℝ) - 1) / Real.sqrt d) =
-        (d : ℝ)⁻¹ * ((γ ^ 2)⁻¹ + (d - 1 : ℕ)) := by
-    rw [Nat.cast_sub (by omega : 1 ≤ d), Nat.cast_one]
-    field_simp
-    ring_nf
-    rw [hm1sq, hdsq]
-    ring
-  simpa [Matrix.add_apply, haVectorProjector, vecMulVec_apply, Pi.star_apply,
-    haUVector, haVVector, haTensorBasis, hne, pow_two] using
-      congrArg (fun x : ℝ ↦ (x : ℂ)) hscalar
-
-private theorem haCyclicProjectorSum_apply_forward_reverse (hd : 3 ≤ d)
-    {γ : ℝ} (hγ : 0 < γ) (i : Fin d) :
-    haCyclicProjectorSum d γ (haCyclicSucc i, i) (i, haCyclicSucc i) = 1 := by
-  rw [haCyclicProjectorSum_apply_eq_single_forward hd]
-  have hdr : (3 : ℝ) ≤ d := by exact_mod_cast hd
-  have hdpos : 0 < (d : ℝ) := by linarith
-  have hdm1 : 0 ≤ (d : ℝ) - 1 := by linarith
-  have hspos : 0 < Real.sqrt d := Real.sqrt_pos.2 hdpos
-  have hdsq : (Real.sqrt d) ^ 2 = (d : ℝ) := Real.sq_sqrt hdpos.le
-  have hm1sq : (Real.sqrt ((d : ℝ) - 1)) ^ 2 = (d : ℝ) - 1 :=
-    Real.sq_sqrt hdm1
-  have hne := haCyclicSucc_ne hd i
-  have hscalar :
-      γ / Real.sqrt d * (γ⁻¹ * (Real.sqrt d)⁻¹) +
-          Real.sqrt ((d : ℝ) - 1) / Real.sqrt d *
-            (Real.sqrt ((d : ℝ) - 1) / Real.sqrt d) = 1 := by
-    field_simp
-    ring_nf at hdsq hm1sq ⊢
-    linarith
-  simpa [Matrix.add_apply, haVectorProjector, vecMulVec_apply, Pi.star_apply,
-    haUVector, haVVector, haTensorBasis, hne] using
-      congrArg (fun x : ℝ ↦ (x : ℂ)) hscalar
-
-private theorem haCyclicProjectorSum_apply_reverse_forward (hd : 3 ≤ d)
-    {γ : ℝ} (hγ : 0 < γ) (i : Fin d) :
-    haCyclicProjectorSum d γ (i, haCyclicSucc i) (haCyclicSucc i, i) = 1 := by
-  rw [haCyclicProjectorSum_apply_eq_single_reverse hd]
-  have hdr : (3 : ℝ) ≤ d := by exact_mod_cast hd
-  have hdpos : 0 < (d : ℝ) := by linarith
-  have hdm1 : 0 ≤ (d : ℝ) - 1 := by linarith
-  have hspos : 0 < Real.sqrt d := Real.sqrt_pos.2 hdpos
-  have hdsq : (Real.sqrt d) ^ 2 = (d : ℝ) := Real.sq_sqrt hdpos.le
-  have hm1sq : (Real.sqrt ((d : ℝ) - 1)) ^ 2 = (d : ℝ) - 1 :=
-    Real.sq_sqrt hdm1
-  have hne := haCyclicSucc_ne hd i
-  have hscalar :
-      (γ⁻¹ * (Real.sqrt d)⁻¹) * (γ / Real.sqrt d) +
-          Real.sqrt ((d : ℝ) - 1) / Real.sqrt d *
-            (Real.sqrt ((d : ℝ) - 1) / Real.sqrt d) = 1 := by
-    field_simp
-    ring_nf at hdsq hm1sq ⊢
-    linarith
-  simpa [Matrix.add_apply, haVectorProjector, vecMulVec_apply, Pi.star_apply,
-    haUVector, haVVector, haTensorBasis, hne] using
-      congrArg (fun x : ℝ ↦ (x : ℂ)) hscalar
-
-private theorem haCyclicProjectorSum_apply_eq_zero (γ : ℝ)
-    (p q : Fin d × Fin d)
-    (h : ∀ i : Fin d, p ≠ (haCyclicSucc i, i) ∧ p ≠ (i, haCyclicSucc i)) :
-    haCyclicProjectorSum d γ p q = 0 := by
-  classical
-  rw [haCyclicProjectorSum, Matrix.sum_apply]
-  apply Finset.sum_eq_zero
-  intro i _
-  have hu := haUVector_eq_zero_of_not_support γ i p (h i)
-  have hv := haVVector_eq_zero_of_not_support i p (h i)
-  simp [Matrix.add_apply, haVectorProjector, vecMulVec_apply, hu, hv]
-
-private theorem haCyclicProjectorSum_apply_forward_eq_zero (hd : 3 ≤ d)
-    (γ : ℝ) (i : Fin d) (q : Fin d × Fin d)
-    (hq : q ≠ (haCyclicSucc i, i) ∧ q ≠ (i, haCyclicSucc i)) :
-    haCyclicProjectorSum d γ (haCyclicSucc i, i) q = 0 := by
-  rw [haCyclicProjectorSum_apply_eq_single_forward hd]
-  have hu := haUVector_eq_zero_of_not_support γ i q hq
-  have hv := haVVector_eq_zero_of_not_support i q hq
-  simp [Matrix.add_apply, haVectorProjector, vecMulVec_apply, hu, hv]
-
-private theorem haCyclicProjectorSum_apply_reverse_eq_zero (hd : 3 ≤ d)
-    (γ : ℝ) (i : Fin d) (q : Fin d × Fin d)
-    (hq : q ≠ (haCyclicSucc i, i) ∧ q ≠ (i, haCyclicSucc i)) :
-    haCyclicProjectorSum d γ (i, haCyclicSucc i) q = 0 := by
-  rw [haCyclicProjectorSum_apply_eq_single_reverse hd]
-  have hu := haUVector_eq_zero_of_not_support γ i q hq
-  have hv := haVVector_eq_zero_of_not_support i q hq
-  simp [Matrix.add_apply, haVectorProjector, vecMulVec_apply, hu, hv]
-
-private noncomputable def haAlphaProjectorSum (d : ℕ) :
-    Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
-  ∑ i : Fin d, haVectorProjector (haAlphaVector i)
-
-omit [NeZero d] in
-private theorem haAlphaProjectorSum_apply (p q : Fin d × Fin d) :
-    haAlphaProjectorSum d p q = if p = q ∧ p.1 = p.2 then 1 else 0 := by
-  classical
-  rcases p with ⟨a, b⟩
-  rcases q with ⟨c, e⟩
-  simp [haAlphaProjectorSum, haVectorProjector, haAlphaVector, haTensorBasis,
-    Matrix.sum_apply, vecMulVec_apply, Pi.star_apply]
-  aesop
-
-/-- The beta-projector part of Ha's displayed decomposition. -/
-private noncomputable def haBetaProjectorSum (d : ℕ) :
-    Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
-  ∑ p ∈ haBetaPairs d, haVectorProjector (haBetaVector p.1 p.2)
-
-omit [NeZero d] in
-private theorem haBetaProjectorSum_apply_of_mem (a b : Fin d)
-    (habmem : (a, b) ∈ haBetaPairs d) (q : Fin d × Fin d)
-    (hq : q = (a, b) ∨ q = (b, a)) :
-    haBetaProjectorSum d (a, b) q = 1 := by
-  classical
-  have hm : a.val + 1 < b.val ∧ ¬(a.val = 0 ∧ b.val + 1 = d) := by
-    simpa only [haBetaPairs, Finset.mem_filter, Finset.mem_univ, true_and] using habmem
-  have hab : a ≠ b := by intro h; subst b; omega
-  rw [haBetaProjectorSum, Matrix.sum_apply, Finset.sum_eq_single (a, b)]
-  · rcases hq with rfl | rfl <;>
-      simp [haVectorProjector, haBetaVector, haTensorBasis, vecMulVec_apply, Pi.star_apply, hab]
-  · intro p hp hne
-    have hpm : p.1.val + 1 < p.2.val ∧ ¬(p.1.val = 0 ∧ p.2.val + 1 = d) := by
-      simpa only [haBetaPairs, Finset.mem_filter, Finset.mem_univ, true_and] using hp
-    have hv : haBetaVector p.1 p.2 (a, b) = 0 := by
-      apply haBetaVector_eq_zero_of_not_support
-      rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-      · omega
-      · exact hne (Prod.ext rfl rfl)
-    simp [haVectorProjector, vecMulVec_apply, hv]
-  · exact fun h ↦ (h habmem).elim
-
-omit [NeZero d] in
-private theorem haBetaProjectorSum_apply_eq_zero (a b : Fin d)
-    (hnone : (a, b) ∉ haBetaPairs d ∧ (b, a) ∉ haBetaPairs d)
-    (q : Fin d × Fin d) : haBetaProjectorSum d (a, b) q = 0 := by
-  classical
-  rw [haBetaProjectorSum, Matrix.sum_apply]
-  apply Finset.sum_eq_zero
-  intro p hp
-  have hv : haBetaVector p.1 p.2 (a, b) = 0 := by
-    apply haBetaVector_eq_zero_of_not_support
-    rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · exact hnone.2 hp
-    · exact hnone.1 hp
-  simp [haVectorProjector, vecMulVec_apply, hv]
-
-omit [NeZero d] in
-private theorem haBetaProjectorSum_apply_eq_zero_of_right (a b : Fin d)
-    (q : Fin d × Fin d) (hq : q ≠ (a, b) ∧ q ≠ (b, a)) :
-    haBetaProjectorSum d (a, b) q = 0 := by
-  classical
-  rw [haBetaProjectorSum, Matrix.sum_apply]
-  apply Finset.sum_eq_zero
-  intro p _
-  by_cases hpzero : haBetaVector p.1 p.2 (a, b) = 0
-  · simp [haVectorProjector, vecMulVec_apply, hpzero]
-  · have hp := (haBetaVector_ne_zero_iff p.1 p.2 a b).mp hpzero
-    have hqzero : haBetaVector p.1 p.2 q = 0 := by
-      rcases q with ⟨c, e⟩
-      apply haBetaVector_eq_zero_of_not_support
-      intro hqs
-      rcases hp with hp | hp <;> rcases hqs with hqs | hqs
-      · apply hq.1
-        exact Prod.ext (hqs.1.trans hp.1.symm) (hqs.2.trans hp.2.symm)
-      · apply hq.2
-        exact Prod.ext (hqs.1.trans hp.2.symm) (hqs.2.trans hp.1.symm)
-      · apply hq.2
-        exact Prod.ext (hqs.1.trans hp.2.symm) (hqs.2.trans hp.1.symm)
-      · apply hq.1
-        exact Prod.ext (hqs.1.trans hp.1.symm) (hqs.2.trans hp.2.symm)
-    simp [haVectorProjector, vecMulVec_apply, hqzero]
-
-omit [NeZero d] in
-private theorem haBetaProjectorSum_apply_swap_left (a b : Fin d)
-    (q : Fin d × Fin d) :
-    haBetaProjectorSum d (b, a) q = haBetaProjectorSum d (a, b) q := by
-  classical
-  simp only [haBetaProjectorSum, Matrix.sum_apply]
-  apply Finset.sum_congr rfl
-  intro p _
-  simp [haVectorProjector, vecMulVec_apply, haBetaVector_apply_swap]
-
 /-- The right-hand side of Ha's displayed identity on p. 595. -/
 noncomputable def haBlockTransposeDecomposition (d : ℕ) [NeZero d] (γ : ℝ) :
     Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
@@ -623,14 +299,6 @@ noncomputable def haBlockTransposeDecomposition (d : ℕ) [NeZero d] (γ : ℝ) 
       haVectorProjector (haVVector d i) +
       haVectorProjector (haAlphaVector i))) +
     ∑ p ∈ haBetaPairs d, haVectorProjector (haBetaVector p.1 p.2)
-
-private theorem haBlockTransposeDecomposition_eq_components (γ : ℝ) :
-    haBlockTransposeDecomposition d γ =
-      haCyclicProjectorSum d γ + haAlphaProjectorSum d + haBetaProjectorSum d := by
-  ext p q
-  simp only [haBlockTransposeDecomposition, haCyclicProjectorSum, haAlphaProjectorSum,
-    haBetaProjectorSum, Matrix.sum_apply, Matrix.add_apply]
-  rw [← Finset.sum_add_distrib]
 
 /-- The entry formula common to Ha's root average and his displayed projector
 decomposition. -/
@@ -684,203 +352,165 @@ theorem partialTransposeRight_haAGamma_apply (hd : 3 ≤ d) (γ : ℝ)
       simp_rw [ite_eq_right hpairs, mul_zero]
       simp [haBlockTransposeEntry, hpq, hswap]
 
+/-- Every ordered pair is a diagonal pair, an ordered pair of cyclic neighbours in one of the two
+orientations, or one of Ha's beta pairs up to order. -/
+private theorem sum_eq_sum_cyclic_add_sum_beta {M : Type*} [AddCommMonoid M] (hd : 3 ≤ d)
+    (h : Fin d × Fin d → M) :
+    ∑ p, h p = ∑ i, (h (haCyclicSucc i, i) + h (i, haCyclicSucc i) + h (i, i)) +
+      ∑ p ∈ haBetaPairs d, (h p + h p.swap) := by
+  classical
+  have hpoint (p : Fin d × Fin d) : h p =
+      (if p.1 = haCyclicSucc p.2 then h p else 0) + (if p.2 = haCyclicSucc p.1 then h p else 0) +
+        (if p.1 = p.2 then h p else 0) +
+        ((if p ∈ haBetaPairs d then h p else 0) + if p.swap ∈ haBetaPairs d then h p else 0) := by
+    obtain ⟨a, b⟩ := p
+    by_cases hab : a = b
+    · subst hab
+      simp [(haCyclicSucc_ne hd a).symm, haBetaPairs]
+    have hiff := mem_haBetaPairs_or_swap_iff hd a b hab
+    by_cases hf : a = haCyclicSucc b
+    · have hr : b ≠ haCyclicSucc a := fun hr ↦ haCyclicSucc_twice_ne hd b (by rw [← hf, ← hr])
+      have hn := not_or.mp fun hm ↦ (hiff.mp hm).1 hf
+      simp only [Prod.swap_prod_mk, hn.1, hn.2, hab, hr, ← hf, ↓reduceIte, add_zero]
+    by_cases hr : b = haCyclicSucc a
+    · have hn := not_or.mp fun hm ↦ (hiff.mp hm).2 hr
+      simp only [Prod.swap_prod_mk, hn.1, hn.2, hab, hf, ← hr, ↓reduceIte, add_zero, zero_add]
+    have hnot : ¬((a, b) ∈ haBetaPairs d ∧ (b, a) ∈ haBetaPairs d) := by
+      simp only [haBetaPairs, Finset.mem_filter, Finset.mem_univ, true_and]
+      omega
+    rcases hiff.mpr ⟨hf, hr⟩ with hm | hm
+    · have hm' : (b, a) ∉ haBetaPairs d := fun h' ↦ hnot ⟨hm, h'⟩
+      simp [hab, hf, hr, hm, hm']
+    · have hm' : (a, b) ∉ haBetaPairs d := fun h' ↦ hnot ⟨h', hm⟩
+      simp [hab, hf, hr, hm, hm']
+  have hswap : ∑ p : Fin d × Fin d, (if p.swap ∈ haBetaPairs d then h p else 0) =
+      ∑ p ∈ haBetaPairs d, h p.swap := by
+    rw [← (Equiv.prodComm _ _).sum_comp]
+    simp [Finset.sum_ite_mem]
+  have hforward : ∑ p : Fin d × Fin d, (if p.1 = haCyclicSucc p.2 then h p else 0) =
+      ∑ i, h (haCyclicSucc i, i) := by simp [Fintype.sum_prod_type_right]
+  have hreverse : ∑ p : Fin d × Fin d, (if p.2 = haCyclicSucc p.1 then h p else 0) =
+      ∑ i, h (i, haCyclicSucc i) := by simp [Fintype.sum_prod_type]
+  have hdiag : ∑ p : Fin d × Fin d, (if p.1 = p.2 then h p else 0) = ∑ i, h (i, i) := by
+    simp [Fintype.sum_prod_type]
+  rw [Finset.sum_congr rfl fun p _ ↦ hpoint p]
+  simp only [Finset.sum_add_distrib, hforward, hreverse, hdiag, hswap, Finset.sum_ite_mem,
+    Finset.univ_inter]
+
+omit [NeZero d] in
+/-- The projector onto `x (e_a ⊗ e_b) + y (e_b ⊗ e_a)` with real `x` and `y`. -/
+private theorem haVectorProjector_pair (a b : Fin d) (x y : ℝ) :
+    haVectorProjector (fun p ↦ (x : ℂ) * haTensorBasis a b p + y * haTensorBasis b a p) =
+      single (a, b) (a, b) ((x : ℂ) * x) + single (b, a) (b, a) ((y : ℂ) * y) +
+        (single (a, b) (b, a) ((x : ℂ) * y) + single (b, a) (a, b) ((x : ℂ) * y)) := by
+  have hz : (fun p ↦ (x : ℂ) * haTensorBasis a b p + y * haTensorBasis b a p) =
+      Pi.single (a, b) (x : ℂ) + Pi.single (b, a) (y : ℂ) := by
+    ext ⟨p, q⟩
+    simp only [haTensorBasis, Pi.add_apply, Pi.single_apply, Prod.ext_iff]
+    split_ifs <;> simp_all
+  have hs (i j : Fin d × Fin d) (u v : ℂ) :
+      vecMulVec (Pi.single i u) (Pi.single j v) = single i j (u * v) := by
+    ext p q
+    by_cases hp : i = p <;> by_cases hq : j = q <;>
+      simp [vecMulVec_apply, hp, hq, eq_comm]
+  rw [haVectorProjector, hz, star_add, Pi.star_single, Pi.star_single, add_vecMulVec,
+    vecMulVec_add, vecMulVec_add]
+  simp only [hs, RCLike.star_def, Complex.conj_ofReal, mul_comm (y : ℂ) x]
+  abel
+
+/-- The matrix with entries `haBlockTransposeEntry`, as a sum over ordered pairs. -/
+private noncomputable def haPairTerm (γ : ℝ) (p : Fin d × Fin d) :
+    Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
+  single p p (haBlockTransposeEntry d γ p p) + if p.1 = p.2 then 0 else single p p.swap 1
+
 private theorem haBlockTransposeDecomposition_apply (hd : 3 ≤ d) {γ : ℝ}
     (hγ : 0 < γ) (p q : Fin d × Fin d) :
     haBlockTransposeDecomposition d γ p q = haBlockTransposeEntry d γ p q := by
   classical
-  rcases p with ⟨a, b⟩
-  rcases q with ⟨c, e⟩
-  rw [haBlockTransposeDecomposition_eq_components, Matrix.add_apply, Matrix.add_apply]
-  by_cases hpq : (a, b) = (c, e)
-  · have hac : a = c := congrArg Prod.fst hpq
-    have hbe : b = e := congrArg Prod.snd hpq
-    subst c
-    subst e
-    by_cases hab : a = b
-    · subst b
-      have hcyc : haCyclicProjectorSum d γ (a, a) (a, a) = 0 := by
-        apply haCyclicProjectorSum_apply_eq_zero
-        intro i
-        constructor
-        · intro h
-          apply haCyclicSucc_ne hd i
-          exact (congrArg Prod.fst h).symm.trans (congrArg Prod.snd h)
-        · intro h
-          apply haCyclicSucc_ne hd i
-          exact (congrArg Prod.snd h).symm.trans (congrArg Prod.fst h)
-      have hnone : (a, a) ∉ haBetaPairs d ∧ (a, a) ∉ haBetaPairs d := by
-        simp [haBetaPairs]
-      rw [hcyc, haAlphaProjectorSum_apply,
-        haBetaProjectorSum_apply_eq_zero a a hnone]
-      have hfix : a ≠ haCyclicSucc a := (haCyclicSucc_ne hd a).symm
-      rw [haBlockTransposeEntry, haCyclicWeight_mul_star hd γ a a]
-      simp only [hfix, ↓reduceIte]
-      rw [Nat.cast_sub (by omega : 1 ≤ d), Nat.cast_one]
-      norm_num
-    · by_cases hforward : a = haCyclicSucc b
-      · have hnotmem : ¬((a, b) ∈ haBetaPairs d ∨ (b, a) ∈ haBetaPairs d) := by
-          intro hm
-          exact (mem_haBetaPairs_or_swap_iff hd a b hab).mp hm |>.1 hforward
-        have hnone := not_or.mp hnotmem
-        rw [show haCyclicProjectorSum d γ (a, b) (a, b) =
-            ((d : ℝ)⁻¹ : ℝ) * ((γ : ℂ) ^ 2 + (d - 1 : ℕ)) by
-              subst a
-              exact haCyclicProjectorSum_apply_forward_diag hd γ b,
-          haAlphaProjectorSum_apply,
-          haBetaProjectorSum_apply_eq_zero a b hnone]
-        rw [haBlockTransposeEntry, haCyclicWeight_mul_star hd γ a b]
-        simp [hforward, haCyclicSucc_ne hd b]
-      · by_cases hreverse : b = haCyclicSucc a
-        · have hnotmem :
-              ¬((a, b) ∈ haBetaPairs d ∨ (b, a) ∈ haBetaPairs d) := by
-            intro hm
-            exact (mem_haBetaPairs_or_swap_iff hd a b hab).mp hm |>.2 hreverse
-          have hnone := not_or.mp hnotmem
-          rw [show haCyclicProjectorSum d γ (a, b) (a, b) =
-              ((d : ℝ)⁻¹ : ℝ) *
-                (((γ : ℂ)⁻¹) ^ 2 + (d - 1 : ℕ)) by
-                subst b
-                exact haCyclicProjectorSum_apply_reverse_diag hd hγ a,
-            haAlphaProjectorSum_apply,
-            haBetaProjectorSum_apply_eq_zero a b hnone]
-          rw [haBlockTransposeEntry, haCyclicWeight_mul_star hd γ a b]
-          have hfix : a ≠ haCyclicSucc a := (haCyclicSucc_ne hd a).symm
-          have htwice : a ≠ haCyclicSucc (haCyclicSucc a) :=
-            (haCyclicSucc_twice_ne hd a).symm
-          simp [hreverse, hfix, htwice]
-        · have hcyc : haCyclicProjectorSum d γ (a, b) (a, b) = 0 := by
-            apply haCyclicProjectorSum_apply_eq_zero
-            intro i
-            constructor
-            · intro h
-              apply hforward
-              exact (congrArg Prod.fst h).trans
-                (congrArg haCyclicSucc (congrArg Prod.snd h).symm)
-            · intro h
-              apply hreverse
-              exact (congrArg Prod.snd h).trans
-                (congrArg haCyclicSucc (congrArg Prod.fst h).symm)
-          have hmem := (mem_haBetaPairs_or_swap_iff hd a b hab).mpr
-            ⟨hforward, hreverse⟩
-          rcases hmem with habmem | hbamem
-          · rw [hcyc, haAlphaProjectorSum_apply,
-              haBetaProjectorSum_apply_of_mem a b habmem (a, b) (Or.inl rfl)]
-            rw [haBlockTransposeEntry, haCyclicWeight_mul_star hd γ a b]
-            simp only [hforward, hreverse, ↓reduceIte]
-            rw [Nat.cast_sub (by omega : 1 ≤ d), Nat.cast_one]
-            norm_num
-            exact hab
-          · rw [hcyc, haAlphaProjectorSum_apply,
-              haBetaProjectorSum_apply_swap_left b a,
-              haBetaProjectorSum_apply_of_mem b a hbamem (a, b) (Or.inr rfl)]
-            rw [haBlockTransposeEntry, haCyclicWeight_mul_star hd γ a b]
-            simp only [hforward, hreverse, ↓reduceIte]
-            rw [Nat.cast_sub (by omega : 1 ≤ d), Nat.cast_one]
-            norm_num
-            exact hab
-  · by_cases hswap : a = e ∧ b = c
-    · rcases hswap with ⟨rfl, rfl⟩
-      have hab : a ≠ b := by
-        intro h
-        apply hpq
-        simp [h]
-      by_cases hforward : a = haCyclicSucc b
-      · have hnotmem : ¬((a, b) ∈ haBetaPairs d ∨ (b, a) ∈ haBetaPairs d) := by
-          intro hm
-          exact (mem_haBetaPairs_or_swap_iff hd a b hab).mp hm |>.1 hforward
-        have hnone := not_or.mp hnotmem
-        rw [show haCyclicProjectorSum d γ (a, b) (b, a) = 1 by
-              subst a
-              exact haCyclicProjectorSum_apply_forward_reverse hd hγ b,
-          haAlphaProjectorSum_apply,
-          haBetaProjectorSum_apply_eq_zero a b hnone]
-        simp [haBlockTransposeEntry, hpq, hab]
-      · by_cases hreverse : b = haCyclicSucc a
-        · have hnotmem :
-              ¬((a, b) ∈ haBetaPairs d ∨ (b, a) ∈ haBetaPairs d) := by
-            intro hm
-            exact (mem_haBetaPairs_or_swap_iff hd a b hab).mp hm |>.2 hreverse
-          have hnone := not_or.mp hnotmem
-          rw [show haCyclicProjectorSum d γ (a, b) (b, a) = 1 by
-                subst b
-                exact haCyclicProjectorSum_apply_reverse_forward hd hγ a,
-            haAlphaProjectorSum_apply,
-            haBetaProjectorSum_apply_eq_zero a b hnone]
-          simp [haBlockTransposeEntry, hpq, hab]
-        · have hcyc : haCyclicProjectorSum d γ (a, b) (b, a) = 0 := by
-            apply haCyclicProjectorSum_apply_eq_zero
-            intro i
-            constructor
-            · intro h
-              apply hforward
-              exact (congrArg Prod.fst h).trans
-                (congrArg haCyclicSucc (congrArg Prod.snd h).symm)
-            · intro h
-              apply hreverse
-              exact (congrArg Prod.snd h).trans
-                (congrArg haCyclicSucc (congrArg Prod.fst h).symm)
-          have hmem := (mem_haBetaPairs_or_swap_iff hd a b hab).mpr
-            ⟨hforward, hreverse⟩
-          rcases hmem with habmem | hbamem
-          · rw [hcyc, haAlphaProjectorSum_apply,
-              haBetaProjectorSum_apply_of_mem a b habmem (b, a) (Or.inr rfl)]
-            simp [haBlockTransposeEntry, hpq, hab]
-          · rw [hcyc, haAlphaProjectorSum_apply,
-              haBetaProjectorSum_apply_swap_left b a,
-              haBetaProjectorSum_apply_of_mem b a hbamem (b, a) (Or.inl rfl)]
-            simp [haBlockTransposeEntry, hpq, hab]
-    · by_cases hforward : a = haCyclicSucc b
-      · have hq : (c, e) ≠ (haCyclicSucc b, b) ∧ (c, e) ≠ (b, haCyclicSucc b) := by
-          constructor
-          · intro h
-            apply hpq
-            subst a
-            exact h.symm
-          · intro h
-            apply hswap
-            exact ⟨hforward.trans (congrArg Prod.snd h).symm,
-              (congrArg Prod.fst h).symm⟩
-        rw [show haCyclicProjectorSum d γ (a, b) (c, e) = 0 by
-              subst a
-              exact haCyclicProjectorSum_apply_forward_eq_zero hd γ b (c, e) hq,
-          haAlphaProjectorSum_apply,
-          haBetaProjectorSum_apply_eq_zero_of_right a b (c, e) ⟨fun h ↦ hpq h.symm, fun h ↦ hswap
-            ⟨(congrArg Prod.snd h).symm, (congrArg Prod.fst h).symm⟩⟩]
-        simp [haBlockTransposeEntry, hpq, hswap]
-      · by_cases hreverse : b = haCyclicSucc a
-        · have hq : (c, e) ≠ (haCyclicSucc a, a) ∧ (c, e) ≠ (a, haCyclicSucc a) := by
-            constructor
-            · intro h
-              apply hswap
-              subst b
-              exact ⟨(congrArg Prod.snd h).symm, (congrArg Prod.fst h).symm⟩
-            · intro h
-              apply hpq
-              subst b
-              exact h.symm
-          rw [show haCyclicProjectorSum d γ (a, b) (c, e) = 0 by
-                subst b
-                exact haCyclicProjectorSum_apply_reverse_eq_zero hd γ a (c, e) hq,
-            haAlphaProjectorSum_apply,
-            haBetaProjectorSum_apply_eq_zero_of_right a b (c, e) ⟨fun h ↦ hpq h.symm, fun h ↦ hswap
-              ⟨(congrArg Prod.snd h).symm, (congrArg Prod.fst h).symm⟩⟩]
-          simp [haBlockTransposeEntry, hpq, hswap]
-        · have hcyc : haCyclicProjectorSum d γ (a, b) (c, e) = 0 := by
-            apply haCyclicProjectorSum_apply_eq_zero
-            intro i
-            constructor
-            · intro h
-              apply hforward
-              exact (congrArg Prod.fst h).trans
-                (congrArg haCyclicSucc (congrArg Prod.snd h).symm)
-            · intro h
-              apply hreverse
-              exact (congrArg Prod.snd h).trans
-                (congrArg haCyclicSucc (congrArg Prod.fst h).symm)
-          rw [hcyc, haAlphaProjectorSum_apply,
-            haBetaProjectorSum_apply_eq_zero_of_right a b (c, e) ⟨fun h ↦ hpq h.symm, fun h ↦ hswap
-              ⟨(congrArg Prod.snd h).symm, (congrArg Prod.fst h).symm⟩⟩]
-          simp [haBlockTransposeEntry, hpq, hswap]
+  have hd0 : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
+  have hd1 : (0 : ℝ) ≤ (d : ℝ) - 1 := by
+    have : (3 : ℝ) ≤ d := by exact_mod_cast hd
+    linarith
+  have hsq : Real.sqrt d * Real.sqrt d = d := Real.mul_self_sqrt hd0.le
+  have hv : Real.sqrt (((d : ℝ) - 1) / d) * Real.sqrt (((d : ℝ) - 1) / d) = (d - 1) / d :=
+    Real.mul_self_sqrt (div_nonneg hd1 hd0.le)
+  have hentry (a b : Fin d) : haBlockTransposeEntry d γ (a, b) (a, b) = (((d : ℝ)⁻¹ *
+      ((if a = haCyclicSucc b then γ ^ 2 else if b = haCyclicSucc a then γ⁻¹ ^ 2 else 1) +
+        (d - 1)) : ℝ) : ℂ) := by
+    rw [haBlockTransposeEntry, ite_eq_left rfl, haCyclicWeight_mul_star hd,
+      Nat.cast_sub (by omega : 1 ≤ d)]
+    split_ifs <;> push_cast <;> ring
+  have hone (a b : Fin d) (hf : a ≠ haCyclicSucc b) (hr : b ≠ haCyclicSucc a) :
+      haBlockTransposeEntry d γ (a, b) (a, b) = 1 := by
+    rw [hentry, ite_eq_right hf, ite_eq_right hr, add_sub_cancel, inv_mul_cancel₀ hd0.ne',
+      Complex.ofReal_one]
+  -- The projectors on a pair of neighbours, on a diagonal pair and on a beta pair.
+  have hcyc (i : Fin d) : haVectorProjector (haUVector d γ i) + haVectorProjector (haVVector d i) =
+      haPairTerm γ (haCyclicSucc i, i) + haPairTerm γ (i, haCyclicSucc i) := by
+    have hne := haCyclicSucc_ne hd i
+    have hu : haUVector d γ i = fun p ↦ ((γ / Real.sqrt d : ℝ) : ℂ) *
+        haTensorBasis (haCyclicSucc i) i p + (((Real.sqrt d * γ)⁻¹ : ℝ) : ℂ) *
+          haTensorBasis i (haCyclicSucc i) p := rfl
+    have hvv : haVVector d i = fun p ↦ ((Real.sqrt (((d : ℝ) - 1) / d) : ℝ) : ℂ) *
+        haTensorBasis (haCyclicSucc i) i p + ((Real.sqrt (((d : ℝ) - 1) / d) : ℝ) : ℂ) *
+          haTensorBasis i (haCyclicSucc i) p := funext fun p ↦ mul_add _ _ _
+    have h1 : γ / Real.sqrt d * (γ / Real.sqrt d) + (d - 1) / d =
+        (d : ℝ)⁻¹ * (γ ^ 2 + (d - 1)) := by
+      rw [div_mul_div_comm, hsq]
+      ring
+    have h2 : (Real.sqrt d * γ)⁻¹ * (Real.sqrt d * γ)⁻¹ + (d - 1) / d =
+        (d : ℝ)⁻¹ * (γ⁻¹ ^ 2 + (d - 1)) := by
+      rw [← mul_inv, mul_mul_mul_comm, hsq]
+      field_simp
+    have h3 : γ / Real.sqrt d * (Real.sqrt d * γ)⁻¹ + (d - 1) / d = 1 := by
+      rw [← div_eq_mul_inv, div_div, ← mul_assoc, hsq]
+      field_simp
+      ring
+    have hs (p q : Fin d × Fin d) : single p q (1 : ℂ) =
+        single p q ((γ / Real.sqrt d * (Real.sqrt d * γ)⁻¹ : ℝ) : ℂ) +
+          single p q (((d - 1) / d : ℝ) : ℂ) := by
+      rw [← single_add, ← Complex.ofReal_add, h3, Complex.ofReal_one]
+    rw [hu, hvv, haVectorProjector_pair, haVectorProjector_pair, haPairTerm, haPairTerm,
+      hentry, hentry, ite_eq_left rfl, ite_eq_right (haCyclicSucc_twice_ne hd i).symm,
+      ite_eq_left rfl, ite_eq_right hne, ite_eq_right hne.symm, ← h1, ← h2]
+    simp only [← Complex.ofReal_mul, hv, Prod.swap_prod_mk, Complex.ofReal_add, single_add, hs]
+    abel
+  have hdiag (i : Fin d) : haVectorProjector (haAlphaVector i) = haPairTerm γ (i, i) := by
+    have h := haVectorProjector_pair i i 1 0
+    simp only [Complex.ofReal_one, Complex.ofReal_zero, one_mul, zero_mul, add_zero, mul_zero,
+      single_zero] at h
+    refine Eq.trans h ?_
+    simp [haPairTerm, hone i i (haCyclicSucc_ne hd i).symm (haCyclicSucc_ne hd i).symm]
+  have hbeta : ∀ p ∈ haBetaPairs d, haVectorProjector (haBetaVector p.1 p.2) =
+      haPairTerm γ p + haPairTerm γ p.swap := by
+    rintro ⟨a, b⟩ hp
+    have hab : a ≠ b := by
+      rintro rfl
+      simp [haBetaPairs] at hp
+    obtain ⟨hf, hr⟩ := (mem_haBetaPairs_or_swap_iff hd a b hab).mp (Or.inl hp)
+    have h := haVectorProjector_pair b a 1 1
+    simp only [Complex.ofReal_one, one_mul] at h
+    refine h.trans ?_
+    simp only [haPairTerm, hone a b hf hr, hone b a hr hf, Prod.swap_prod_mk, hab, hab.symm,
+      ↓reduceIte]
+    abel
+  have hsum : haBlockTransposeDecomposition d γ = ∑ p, haPairTerm γ p := by
+    rw [sum_eq_sum_cyclic_add_sum_beta hd, haBlockTransposeDecomposition]
+    exact congrArg₂ _ (Finset.sum_congr rfl fun i _ ↦ by rw [hcyc, hdiag])
+      (Finset.sum_congr rfl hbeta)
+  rw [hsum, Matrix.sum_apply, Finset.sum_eq_single p]
+  · by_cases hpq : p = q
+    · subst hpq
+      by_cases hp : p.1 = p.2 <;> simp [haPairTerm, hp, Prod.ext_iff, eq_comm]
+    · by_cases hp : p.1 = p.2
+      · have hq : ¬(p.2 = q.2 ∧ p.2 = q.1) := fun h ↦
+          hpq (Prod.ext (hp.trans h.2) h.1)
+        simp [haPairTerm, haBlockTransposeEntry, hp, hpq, -not_and, hq]
+      · simp [haPairTerm, haBlockTransposeEntry, hp, hpq, single_apply, Prod.ext_iff, eq_comm,
+          and_comm]
+  · intro r _ hr
+    by_cases hr' : r.1 = r.2 <;> simp [haPairTerm, hr, hr']
+  · simp
 
 /-- **Ha 1998, pp. 594--595, displayed block-transpose identity.**
 

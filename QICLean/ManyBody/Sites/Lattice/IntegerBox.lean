@@ -586,7 +586,6 @@ theorem sum_exp_neg_siteRegionDist_le {D : ℕ} {a b : Fin D → ℤ}
       ((1 + Real.exp (-(1 / (r_H : ℝ)))) / (1 - Real.exp (-(1 / (r_H : ℝ))))) ^ D *
         (boxBoundary A).card * Real.exp (-(η * (regionDist A C : ℝ))) := by
   have hα : (0 : ℝ) < 1 / (r_H : ℝ) := by
-    have hr_pos : (0 : ℝ) < (r_H : ℝ) := by exact_mod_cast hr
     positivity
   rw [hμ]
   exact sum_exp_neg_siteRegionDist_add_le hα hη hA hAC

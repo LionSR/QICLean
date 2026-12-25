@@ -74,7 +74,7 @@ theorem exists_interaction_spectralFlowGenerator {p : ℕ} (hp : 1 ≤ p) {δ : 
             ∀ k, Commute (piKronecker w) ((Ω s).term k) := by
   obtain ⟨C, c, hC, hc, h⟩ :=
     exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le.{uV, uX, uk} hp hδ R vR b₀ Kg kg
-  set α : ℝ := (p : ℝ) / (p + 1) with hαdef
+  set α : ℝ := (p : ℝ) / (p + 1)
   have hα : 0 < α := kernelExponent_pos hp
   have hα1 : α ≤ 1 := kernelExponent_le_one p
   set J := ∫ t, |spectralFlowKernel p δ t|
