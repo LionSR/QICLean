@@ -83,12 +83,6 @@ theorem aeval_localLift {D : Finset V}
     rw [← Complex.coe_smul, ← Complex.coe_smul, ManyBody.place_smul]
     simp only [ManyBody.place_pow]
 
-theorem l2_opNorm_localLift_le {D : Finset V}
-    (K : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ) : ‖ManyBody.place D K‖ ≤ ‖K‖ := by
-  rw [ManyBody.place, l2_opNorm_reindex]
-  exact l2_opNorm_kronecker_one_le K
-
 /-- `⟨θ, lift K θ⟩ = Tr (ρ_{θ,D} K)` in dot-product form. -/
 theorem star_dotProduct_localLift_mulVec {D : Finset V}
     (K : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
@@ -181,7 +175,7 @@ noncomputable def markedScalarSymbol (t : ℝ) (P Y : Finset V)
 
 theorem isHermitian_regionState (Q : Finset V) (θ : (∀ v, Fin (n v)) → ℂ) :
     (ManyBody.regionState (WithLp.toLp 2 θ) Q).IsHermitian :=
-  (ManyBody.regionState_posSemidef Q _).isHermitian
+  ManyBody.regionState_isHermitian Q _
 
 /-- Eigenvalues of a marginal of a unit vector lie in `[0, 1]`. -/
 theorem eigenvalues_regionState_mem (Q : Finset V) {θ : (∀ v, Fin (n v)) → ℂ}
@@ -244,7 +238,7 @@ theorem l2_opNorm_localLift_cfc_sub_aeval_le (Q : Finset V) {θ : (∀ v, Fin (n
     ‖ManyBody.place Q (cfc φ (ManyBody.regionState (WithLp.toLp 2 θ) Q)) - aeval (margLift Q θ) p‖
         ≤ M := by
   rw [margLift, aeval_localLift, ← ManyBody.place_sub]
-  refine (l2_opNorm_localLift_le _).trans ?_
+  refine (ManyBody.norm_place_le _).trans ?_
   exact (isHermitian_regionState Q θ).l2_opNorm_cfc_sub_aeval_le φ p hM0 fun i =>
     hM _ (eigenvalues_regionState_mem Q hθ i)
 
@@ -288,7 +282,7 @@ theorem norm_star_dotProduct_sub_le {X : Type*} [Fintype X] (x x' y y' : X → �
 
 theorem l2_opNorm_regionPow_le_one {t : ℝ} (ht0 : 0 < t) (Q : Finset V)
     {θ : (∀ v, Fin (n v)) → ℂ} (hθ : θ ∈ unitSphere) : ‖regionPow Q t θ‖ ≤ 1 :=
-  (l2_opNorm_localLift_le _).trans ((isHermitian_regionState Q θ).l2_opNorm_cfc_le _ zero_le_one
+  (ManyBody.norm_place_le _).trans ((isHermitian_regionState Q θ).l2_opNorm_cfc_le _ zero_le_one
     fun i => abs_suppRpow_le_one ht0 (eigenvalues_regionState_mem Q hθ i))
 
 /-- `‖ρ_Q^{-t} θ‖ ≤ √d_Q` for a unit vector `θ` and `t < 1/2`. -/
