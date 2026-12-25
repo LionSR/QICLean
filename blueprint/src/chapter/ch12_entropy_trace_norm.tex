@@ -1507,7 +1507,7 @@ Theorem~\ref{thm:trace_norm_abs}.
 
 \begin{theorem}[Projective pinching inequality]
     \label{thm:projective_povm_pinching}
-    \lean{projectivePOVM_pinching}
+    \lean{projectivePOVM_pinching, Matrix.PosSemidef.le_card_smul_sum_mul_mul}
     \leanok
     \uses{def:density_matrices, def:orthogonal_projection_channel}
     Let $\rho\in\MN{d}$ be a density matrix and let
@@ -1521,12 +1521,14 @@ Theorem~\ref{thm:trace_norm_abs}.
         \rho & \le kT(\rho).
         \label{eq:projective_pinching}
     \end{align}
-    This is \cite[Chapter~8, Eq.~(8.56)]{Wolf2012Quantum}.
+    This is \cite[Chapter~8, Eq.~(8.56)]{Wolf2012Quantum}. The inequality
+    holds more generally for every positive semidefinite $\rho$ and Hermitian
+    matrices $P_1,\ldots,P_k$ with $\sum_{i=1}^k P_i=\Id$.
 \end{theorem}
 
 \begin{proof}\leanok
     For $A_{ij}=P_i-P_j$, positivity of $\rho$ gives
-    $A_{ij}\rho A_{ij}^{\dagger}\ge 0$.  Since the projections are
+    $A_{ij}\rho A_{ij}^{\dagger}\ge 0$.  Since the $P_i$ are
     Hermitian and sum to the identity, expansion and collection of the four
     double sums gives
     \begin{align}
