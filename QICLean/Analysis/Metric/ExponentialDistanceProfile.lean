@@ -95,7 +95,7 @@ lemma exponentialDistanceProfile_empty (a α : ℝ) (y : κ) :
 /-- A finite pair distance transfers the decay profile by its exponential
 weight. The infinite-distance branch is settled before taking real values. -/
 lemma exponentialDistanceProfile_le_exp_mul (S : Set κ) {a α : ℝ}
-    (ha : 0 ≤ a) (hα : 0 < α) (hα₁ : α ≤ 1) {y z : κ}
+    (ha : 0 ≤ a) (hα : 0 ≤ α) (hα₁ : α ≤ 1) {y z : κ}
     (hyz : edist y z ≠ ∞) :
     exponentialDistanceProfile S a α z ≤
       Real.exp (a * (edist y z).toReal ^ α) * exponentialDistanceProfile S a α y := by
@@ -108,7 +108,7 @@ lemma exponentialDistanceProfile_le_exp_mul (S : Set κ) {a α : ℝ}
       ne_top_of_le_ne_top (ENNReal.add_ne_top.mpr ⟨hyz, hz⟩) htriangle
     rw [exponentialDistanceProfile_of_ne_top S a α z hz,
       exponentialDistanceProfile_of_ne_top S a α y hy]
-    exact Real.exp_neg_mul_rpow_le_of_le_add ha hα.le hα₁
+    exact Real.exp_neg_mul_rpow_le_of_le_add ha hα hα₁
       ENNReal.toReal_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg
       (ENNReal.toReal_le_add htriangle hyz hz)
 
@@ -117,7 +117,7 @@ weighted full-row bound has the exponential distance profile as a
 supersolution. No finiteness assumption on the distance to the set is needed. -/
 theorem sum_mul_exponentialDistanceProfile_le [Fintype κ]
     (S : Set κ) (A : κ → κ → ℝ) {a α v : ℝ}
-    (ha : 0 ≤ a) (hα : 0 < α) (hα₁ : α ≤ 1)
+    (ha : 0 ≤ a) (hα : 0 ≤ α) (hα₁ : α ≤ 1)
     (hA : ∀ y z, 0 ≤ A y z)
     (hsupport : ∀ y z, edist y z = ∞ → A y z = 0)
     (hrow : ∀ y, (∑ z : κ, A y z * Real.exp (a * (edist y z).toReal ^ α)) ≤ v)

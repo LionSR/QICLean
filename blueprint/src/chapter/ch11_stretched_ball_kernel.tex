@@ -68,7 +68,7 @@ lines 141--159.
     \lean{Metric.summable_stretchedBallKernel}
     \leanok
     \uses{def:ball_incidence_kernel}
-    Let $C\geq0$, $c>0$, $\alpha>0$, $B\in\mathbb R$, and fix
+    Let $C,B\in\mathbb R$, $c>0$, $\alpha>0$, and fix
     $y,z\in Y$.  Suppose that, for every $n\in\mathbb N$,
     \begin{align}
         \bigl|\{i\in I:\delta(y,x_i)\leq n\}\bigr|
@@ -77,27 +77,25 @@ lines 141--159.
     \end{align}
     Then the series
     $\sum_{n=0}^{\infty}C e^{-cn^\alpha}K_n(y,z)$ is summable.
-    No finiteness of $Y$, site-count bound, or separate sign assumption
-    on $B$ is required; the $n=0$ label bound already implies $B\geq0$.
+    No finiteness of $Y$ and no site-count bound is required; the $n=0$ label
+    bound implies $B\geq0$.
 \end{theorem}
 \begin{proof}
     \leanok
     \uses{lem:ball_incidence_nonneg, lem:ball_incidence_label_bound,
         thm:stretched_moment_summable}
-    The summands are nonnegative by
-    Lemma~\ref{lem:ball_incidence_nonneg}.
+    We may take $C=1$, since the factor $C$ does not affect convergence. The
+    summands are then nonnegative by Lemma~\ref{lem:ball_incidence_nonneg}.
     Lemma~\ref{lem:ball_incidence_label_bound} and
     (\ref{eq:stretched_entry_labels}) give, for every $n$,
     \begin{align}
-        \bigl|C e^{-cn^\alpha}K_n(y,z)\bigr|
-         & \leq CB(1+n)^2e^{-cn^\alpha}.
+        e^{-cn^\alpha}K_n(y,z)
+         & \leq B(1+n)^2e^{-cn^\alpha}.
         \label{eq:stretched_entry_majorant}
     \end{align}
     The right side is summable by
     Theorem~\ref{thm:stretched_moment_summable} with $p=2$,
-    followed by multiplication by $CB$.
-    Comparison of norms proves convergence.  In particular, this is
-    absolute convergence of the shell series.
+    followed by multiplication by $B$, and comparison proves convergence.
 \end{proof}
 
 \begin{theorem}[Uniform weighted row bound]
@@ -105,7 +103,7 @@ lines 141--159.
     \lean{Metric.sum_stretchedBallKernel_mul_exp_le}
     \leanok
     \uses{def:stretched_ball_kernel}
-    Suppose $Y$ is finite.  Let $C,a,B,V\geq0$ and $\alpha>0$,
+    Suppose $Y$ is finite.  Let $C,a,V\geq0$, $B\in\mathbb R$ and $\alpha>0$,
     and let $c\in\mathbb R$ satisfy $\eta=c-a2^\alpha>0$.
     Assume the following bounds for every $n\in\mathbb N$,
     $y\in Y$, and $i\in I$:
@@ -171,7 +169,7 @@ lines 141--159.
     \lean{Metric.sum_stretchedBallKernel_mul_exp_half_rate_le}
     \leanok
     \uses{def:stretched_ball_kernel}
-    Suppose $Y$ is finite.  Let $C,B,V\geq0$, $c>0$, and
+    Suppose $Y$ is finite.  Let $C,V\geq0$, $B\in\mathbb R$, $c>0$, and
     $\alpha>0$, and assume~(\ref{eq:stretched_ball_counts}) for all
     $n\in\mathbb N$, $y\in Y$, and $i\in I$.
     Set $a=c/(2\cdot2^\alpha)$.  Then $a>0$, and for every $y\in Y$,
