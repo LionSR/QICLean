@@ -329,24 +329,6 @@ theorem IsUnitaryDilation.exists_unit_product_approx {D : Finset S} {B T : ℕ}
   exact ⟨E, F, i₁, i₂, i₃, i₄, e₀, c, hD, hB, hu, hb, hd, rfl,
     c.exists_unit_product_approx e₀ hu ψ φ hψ hφ herror⟩
 
-private theorem sum_filter_snd_eq {S : Type} [Fintype S] [DecidableEq S] {X E : S → Type}
-    [∀ s, Fintype (X s)] [∀ s, Fintype (E s)] [∀ s, DecidableEq (E s)]
-    (e₀ : ∀ s, E s) (g : Config (fun s ↦ X s × E s) → ℂ) :
-    ∑ w ∈ Finset.univ.filter (fun w : Config (fun s ↦ X s × E s) ↦ (fun s ↦ (w s).2) = e₀), g w =
-      ∑ x : Config X, g (fun s ↦ (x s, e₀ s)) := by
-  refine Finset.sum_bij (fun w _ ↦ fun s ↦ (w s).1) (fun _ _ ↦ Finset.mem_univ _) ?_ ?_ ?_
-  · intro w₁ hw₁ w₂ hw₂ h
-    have h₁ := (Finset.mem_filter.mp hw₁).2
-    have h₂ := (Finset.mem_filter.mp hw₂).2
-    funext s
-    exact Prod.ext (congrFun h s) ((congrFun h₁ s).trans (congrFun h₂ s).symm)
-  · intro x _
-    exact ⟨fun s ↦ (x s, e₀ s), Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩, rfl⟩
-  · intro w hw
-    have h₁ := (Finset.mem_filter.mp hw).2
-    have hweq : w = fun s ↦ ((w s).1, e₀ s) := funext fun s ↦ Prod.ext rfl (congrFun h₁ s)
-    conv_lhs => rw [hweq]
-
 /-- **Environment measurement branches of an exact pure output.** For a unitary dilation `c` with
 initialized environment `e₀` whose dilated map sends `|ψ⟩⟨ψ|` exactly to `|φ⟩⟨φ|`, projecting the
 output environment onto each product basis configuration `f : Config F` gives Kraus branch
@@ -393,62 +375,28 @@ theorem Circuit.exists_unit_product_branches (e₀ : ∀ s, E s)
       c.map KrausGate.ev M = U * M * Uᴴ := by
     rw [Circuit.map, KrausFamily.map_apply, Fintype.sum_unique]
     rfl
-  let K : Config F → Matrix (Config Z) (Config X) ℂ := fun f z x ↦
-    U (fun s ↦ (z s, f s)) (fun s ↦ (x s, e₀ s))
-  refine ⟨K, η, hη, fun A ↦ ?_, fun f ↦ ?_⟩
+  let J : Matrix (Config fun s ↦ X s × E s) (Config X) ℂ :=
+    basisInclusion (Function.Embedding.piCongrRight fun s ↦ Function.Embedding.sectL (X s) (e₀ s))
+  have hJ : J *ᵥ WithLp.ofLp ψ = fun w ↦
+      if (fun s ↦ (w s).2) = e₀ then ψ (fun s ↦ (w s).1) else 0 := by
+    funext w
+    have hJw (x : Config X) : J w x = if w = fun s ↦ (x s, e₀ s) then 1 else 0 := Matrix.one_apply
+    simp only [mulVec, dotProduct, hJw, ite_mul, one_mul, zero_mul]
+    split_ifs with hw
+    · subst hw
+      rw [Finset.sum_eq_single fun s ↦ (w s).1] <;> simp +contextual [funext_iff, Prod.ext_iff]
+      grind
+    · exact Finset.sum_eq_zero fun x _ ↦ ite_eq_right fun h : w = _ ↦ hw (by rw [h])
+  refine ⟨fun f ↦ (U * J).submatrix (fun z s ↦ (z s, f s)) id, η, hη, fun A ↦ ?_, fun f ↦ ?_⟩
   · ext z z'
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, map_traceCircuit_apply, hc_map]
-    simp only [Matrix.sum_apply, Matrix.mul_apply, conjTranspose_apply]
-    refine Finset.sum_congr rfl fun f _ ↦ ?_
-    have hinner (w : Config fun s ↦ X s × E s) :
-        ∑ w₁, U (fun s ↦ (z s, f s)) w₁ *
-            (prepareCircuit Γ e₀).map KrausGate.ev A w₁ w =
-          if (fun s ↦ (w s).2) = e₀ then
-            ∑ x₁, K f z x₁ * A x₁ (fun s ↦ (w s).1) else 0 := by
-      by_cases hw : (fun s ↦ (w s).2) = e₀
-      · rw [ite_eq_left hw]
-        calc
-          ∑ w₁, U (fun s ↦ (z s, f s)) w₁ *
-              (prepareCircuit Γ e₀).map KrausGate.ev A w₁ w
-            = ∑ w₁ ∈ Finset.univ.filter (fun w₁ ↦ (fun s ↦ (w₁ s).2) = e₀),
-                U (fun s ↦ (z s, f s)) w₁ * A (fun s ↦ (w₁ s).1) (fun s ↦ (w s).1) := by
-              rw [Finset.sum_filter]
-              refine Finset.sum_congr rfl fun w₁ _ ↦ ?_
-              by_cases hw₁ : (fun s ↦ (w₁ s).2) = e₀ <;>
-                simp [map_prepareCircuit_apply, hw, hw₁]
-          _ = ∑ x₁ : Config X, K f z x₁ * A x₁ (fun s ↦ (w s).1) :=
-              sum_filter_snd_eq e₀ fun w₁ ↦
-                U (fun s ↦ (z s, f s)) w₁ * A (fun s ↦ (w₁ s).1) (fun s ↦ (w s).1)
-      · rw [ite_eq_right hw]
-        exact Finset.sum_eq_zero fun w₁ _ ↦ by simp [map_prepareCircuit_apply, hw]
-    simp_rw [hinner]
-    calc
-      ∑ w, (if (fun s ↦ (w s).2) = e₀ then ∑ x₁, K f z x₁ * A x₁ (fun s ↦ (w s).1) else 0) *
-          star (U (fun s ↦ (z' s, f s)) w)
-        = ∑ w ∈ Finset.univ.filter (fun w ↦ (fun s ↦ (w s).2) = e₀),
-            (∑ x₁, K f z x₁ * A x₁ (fun s ↦ (w s).1)) *
-              star (U (fun s ↦ (z' s, f s)) w) := by
-          rw [Finset.sum_filter]
-          refine Finset.sum_congr rfl fun w _ ↦ ?_
-          split_ifs <;> simp
-      _ = ∑ x₂ : Config X, (∑ x₁, K f z x₁ * A x₁ x₂) * star (K f z' x₂) :=
-          sum_filter_snd_eq e₀ fun w ↦
-            (∑ x₁, K f z x₁ * A x₁ (fun s ↦ (w s).1)) * star (U (fun s ↦ (z' s, f s)) w)
-  · ext z
-    have hz := congrFun hvec (fun s ↦ (z s, f s))
-    simp only [mulVec, dotProduct, Pi.smul_apply, smul_eq_mul] at hz ⊢
-    rw [mul_comm (η f) (φ z), ← hz]
-    symm
-    calc
-      ∑ w, U (fun s ↦ (z s, f s)) w *
-          (if (fun s ↦ (w s).2) = e₀ then ψ (fun s ↦ (w s).1) else 0)
-        = ∑ w ∈ Finset.univ.filter (fun w ↦ (fun s ↦ (w s).2) = e₀),
-            U (fun s ↦ (z s, f s)) w * ψ (fun s ↦ (w s).1) := by
-          rw [Finset.sum_filter]
-          refine Finset.sum_congr rfl fun w _ ↦ ?_
-          split_ifs <;> simp
-      _ = ∑ x : Config X, K f z x * ψ x :=
-          sum_filter_snd_eq e₀ fun w ↦ U (fun s ↦ (z s, f s)) w * ψ (fun s ↦ (w s).1)
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, map_traceCircuit_apply, hc_map,
+      prepareCircuit, map_encodeCircuit, Matrix.sum_apply,
+      show U * (J * A * Jᴴ) * Uᴴ = U * J * A * (U * J)ᴴ by
+        simp only [conjTranspose_mul, Matrix.mul_assoc]]
+    rfl
+  · funext z
+    refine (congrFun (mulVec_mulVec (WithLp.ofLp ψ) U J) fun s ↦ (z s, f s)).symm.trans ?_
+    rw [hJ, hvec, Pi.smul_apply, smul_eq_mul, mul_comm]
 
 /-- **Environment measurement branches for a dilated map.** If `Φ` admits a unitary dilation of
 depth at most `T` with environments on `D` and bases outside `D` bounded by `B`, and `Φ` sends

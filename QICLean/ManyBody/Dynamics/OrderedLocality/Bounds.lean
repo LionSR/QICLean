@@ -174,7 +174,7 @@ theorem log_orderedLocalitySup_le_shortTime
     Real.exp (-(η * (regionDist A C : ℝ))) * v ^ 2
   have hK_nn : 0 ≤ K_gron := by positivity
   let G : ℝ → ℝ := orderedLocalitySup X A B C r_H J β
-  let φ : ℝ → ℝ := fun s ↦ K_gron * (s * Real.exp (v * s))
+  let φ : ℝ → ℝ := fun s ↦ K_gron * (s * Real.exp (v * t))
   have hG_int : IntervalIntegrable G volume 0 t := by
     have hmono : MonotoneOn G (Set.uIcc 0 t) :=
       (monotoneOn_orderedLocalitySup hcover r_H J β).mono
@@ -205,40 +205,28 @@ theorem log_orderedLocalitySup_le_shortTime
         (by simpa [Set.uIcc_of_le hs.1] using hφ_cont.mono (Set.Icc_subset_Icc_right hs.2))
     refine hfact.trans (add_le_add le_rfl ?_)
     rw [← intervalIntegral.integral_const_mul]
-    exact intervalIntegral.integral_mono_on hs.1 (hf_int.const_mul β) hrhs_int fun u hu ↦
-      orderedNorm_differenceOp_KR_le hd hcover hr hdist hJ hβ hβJ P (activeHam hJ P u) hu.1
+    refine intervalIntegral.integral_mono_on hs.1 (hf_int.const_mul β) hrhs_int fun u hu ↦
+      (orderedNorm_differenceOp_KR_le hd hcover hr hdist hJ hβ hβJ P (activeHam hJ P u)
+        hu.1).trans ?_
+    have hG := orderedLocalitySup_nonneg (X := X) hcover r_H J β u
+    have hu0 := hu.1
+    have hut := hu.2.trans hs.2
+    dsimp only [φ, G]
+    gcongr
   have hgron := le_exp_integral_of_le_one_add_integral ht hφ_cont
     (fun s hs ↦ mul_nonneg hK_nn (mul_nonneg hs.1 (Real.exp_pos _).le))
     hG_int hG_ineq
-  have hint_u : ∫ u in (0 : ℝ)..t, u = t ^ 2 / 2 := by simp
   have hint_φ : ∫ u in (0 : ℝ)..t, φ u ≤
       localityPrefactor D d r_H * (boxBoundary A).card *
         ((v * t) ^ 2 * Real.exp (v * t - η * (regionDist A C : ℝ))) := by
-    have hpt_φ : ∀ u ∈ Set.Icc 0 t, φ u ≤ (K_gron * Real.exp (v * t)) * u := by
-      intro u hu
-      have hexp_le : Real.exp (v * u) ≤ Real.exp (v * t) :=
-        Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hu.2 hv_nn)
-      calc φ u = K_gron * (u * Real.exp (v * u)) := rfl
-        _ ≤ K_gron * (u * Real.exp (v * t)) :=
-            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hexp_le hu.1) hK_nn
-        _ = (K_gron * Real.exp (v * t)) * u := by ring
-    have hrhs_int : IntervalIntegrable (fun u : ℝ ↦ (K_gron * Real.exp (v * t)) * u) volume 0 t :=
-      (continuous_const.mul continuous_id :
-        Continuous fun u : ℝ ↦ (K_gron * Real.exp (v * t)) * u).intervalIntegrable 0 t
-    have hle : ∫ u in (0 : ℝ)..t, φ u ≤ (K_gron * Real.exp (v * t)) * (t ^ 2 / 2) := by
-      have h1 := intervalIntegral.integral_mono_on ht (hφ_cont.intervalIntegrable_of_Icc ht)
-        hrhs_int hpt_φ
-      rwa [intervalIntegral.integral_const_mul (K_gron * Real.exp (v * t)), hint_u] at h1
-    refine hle.trans ?_
-    have heq1 : K_gron * Real.exp (v * t) * (t ^ 2 / 2) =
-        ((1 / 4) * B_D) * (boxBoundary A).card *
-          ((v * t) ^ 2 * Real.exp (v * t - η * (regionDist A C : ℝ))) := by
-      simp only [K_gron, sub_eq_add_neg, Real.exp_add]; ring
-    rw [heq1]
-    have h14 : (1 / 4 : ℝ) * B_D ≤ localityPrefactor D d r_H := by linarith
-    have hnn : 0 ≤ ((boxBoundary A).card : ℝ) *
-        ((v * t) ^ 2 * Real.exp (v * t - η * (regionDist A C : ℝ))) := by positivity
-    simpa only [mul_assoc] using mul_le_mul_of_nonneg_right h14 hnn
+    have h : ∫ u in (0 : ℝ)..t, φ u = 1 / 4 * B_D * ((boxBoundary A).card *
+        ((v * t) ^ 2 * Real.exp (v * t - η * (regionDist A C : ℝ)))) := by
+      simp only [φ, intervalIntegral.integral_const_mul, intervalIntegral.integral_mul_const,
+        integral_id, K_gron, sub_eq_add_neg, Real.exp_add]
+      ring
+    rw [h, mul_assoc (localityPrefactor D d r_H)]
+    gcongr
+    linarith
   have hG_pos : 0 < G t := lt_of_lt_of_le zero_lt_one (one_le_orderedLocalitySup hcover r_H J β t)
   exact (Real.log_le_iff_le_exp hG_pos).mpr (hgron.trans (Real.exp_le_exp.mpr hint_φ))
 

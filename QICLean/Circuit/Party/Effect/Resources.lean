@@ -27,7 +27,7 @@ of Lemma 5.1: `length_wordList_le`, `sum_norm_replacementCoefficients_le`, `stac
 
 ## Main results
 
-* `QuantumCircuit.Party.EffectCircuit.numGates_replacement`, `gateCells_replacement`,
+* `QuantumCircuit.Party.EffectCircuit.numGates_replacement`,
   `participationCount_replacement`.
 * `QuantumCircuit.Party.OriginalCircuit.participationCount_replacement(_le)`.
 * `QuantumCircuit.Party.WeightedGate.sum_norm_coeff_wordList`, `length_wordList_le`,
@@ -239,23 +239,6 @@ theorem participants_replacementLocationsEquiv : {X Y : P → Type} → [∀ p, 
     · exact (SourceCircuit.participants_frame _ _ _).trans
         ((congrArg _ (Equiv.apply_symm_apply _ _)).trans
           (participants_replacementLocationsEquiv c' hw.2 hb.2 g))
-
-/-- The replacement has the cells of the circuit, in chronological order. Source:
-`04-compression.tex`, line 229. -/
-theorem gateCells_replacement : {X Y : P → Type} → [∀ p, Fintype (X p)] →
-    [∀ p, DecidableEq (X p)] → [∀ p, Fintype (Y p)] → [∀ p, DecidableEq (Y p)] →
-    (c : EffectCircuit X Y) → (hw : c.IsAllowed WeightedGate.ev WeightedGate.IsAllowed) →
-    (hb : IsExpansionBounded r S c) → (c.replacement hδ hw hb).gateCells = c.gateCells
-  | _, _, _, _, _, _, PartyCircuit.done _, _, _ => rfl
-  | _, _, _, _, _, _, PartyCircuit.gate _ _ _, _, _ => rfl
-  | _, _, _, _, _, _, PartyCircuit.localOp _ _ _, _, _ => rfl
-  | _, _, _, _, _, _, PartyCircuit.localOps _, _, _ => rfl
-  | _, _, _, _, _, _, PartyCircuit.comp c c', hw, hb => by
-    change (replacement hδ c hw.1 hb.1).gateCells ++
-      ((PartyCircuit.frame _ (replacement hδ c' hw.2 hb.2)).gateCells ++ []) = _
-    rw [List.append_nil, PartyCircuit.gateCells_frame, gateCells_replacement c hw.1 hb.1,
-      gateCells_replacement c' hw.2 hb.2]
-    rfl
 
 /-- **The replacement keeps the participation counts** of every party over the whole chronology,
 one-party gates included. Source: `04-compression.tex`, lines 140–142 and 229. -/

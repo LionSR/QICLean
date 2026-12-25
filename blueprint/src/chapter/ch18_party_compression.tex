@@ -316,6 +316,28 @@ keep every other gate whole.
     $4M\delta\le\epsilon/4$. Add~(\ref{eq:party_compression_error}).
 \end{proof}
 
+\begin{theorem}[Gate expansions of inverse-power accuracy]
+    \label{thm:party_approximate_inverse_power}
+    \lean{QuantumCircuit.Party.EffectCircuit.traceNorm_rescaledOriginal_density_sub_le_real_pow}
+    \leanok
+    \uses{def:party_original_circuit, def:party_rescale}
+    Let $L\ge2$ and $p\ge0$ be real numbers and let $n$ be a nonnegative integer. Consider a
+    circuit of contractive local operations and at most $CL^n$ gates, none of them on a
+    single party. Let the gates be arbitrary contractions, each within
+    $\delta=L^{-(n+\lceil p\rceil+\lceil16C\rceil)}$ of a gate expansion by allowed
+    monomials. Rescale the expansions by $(1+\delta)^{-1}$ to contractions. Then, for every
+    contractive readout and every input of norm at most one, the physical densities of
+    the rescaled circuit and of the circuit of the exact gates differ by at most $L^{-p}/4$
+    in trace norm.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:party_source_only_density}
+    As in the proof of Theorem~\ref{thm:party_source_only_density}, the densities of a
+    circuit with $N$ gates differ by at most $4N\delta$. With $m=\lceil16C\rceil$ and
+    $L\ge2$ one has $L^m\ge2^m\ge m\ge16C$, so
+    $4N\delta\le4CL^{-\lceil p\rceil-m}\le L^{-\lceil p\rceil}/4\le L^{-p}/4$.
+\end{proof}
+
 No private dimension enters $k$. For fixed branch labels and fixed terms of the averages, all
 operators are products over the parties. So $\rho_R[\widehat X]$ is a contraction of one
 tensor per party, whose links carry the branch labels and the $k$ terms of the averages.
