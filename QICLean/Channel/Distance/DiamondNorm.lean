@@ -8,6 +8,7 @@ module
 public import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
 public import QICLean.Channel.Distance.InducedTraceNorm
 public import QICLean.Channel.Schmidt.ReferenceTraceNorm
+public import QICLean.Channel.Schmidt.Decomposition
 
 /-!
 # The diamond norm of super-operators
@@ -22,16 +23,16 @@ $\lVert T\rVert_\diamond=\lVert T\otimes\mathrm{id}_{m}\rVert_{1\to1}$.
 
 ## Main results
 
-* `Matrix.exists_unit_rectangularTraceNorm_tensorMapIdLM_eq` — a rank-one test on an ancilla
+* `Matrix.exists_unit_traceNorm_tensorMapIdLM_eq` — a rank-one test on an ancilla
   of any size equals one on an ancilla of the system's size, pure tests staying pure.
 * `Matrix.superopTraceNorm_tensorMapIdLM_le_diamondNorm` — an ancilla of any size gives at
   most the diamond norm (the Remark after Definition 2.4).
 * `Matrix.superopTraceNorm_le_diamondNorm` — $\lVert T\rVert_{1\to1}\le\lVert T\rVert_\diamond$.
 * `Matrix.diamondNorm_add_le`, `Matrix.diamondNorm_comp_le` — the triangle inequality and
   submultiplicativity (Properties 1 and 2).
-* `Matrix.diamondNorm_le_one_of_isKrausCP`, `Matrix.diamondNorm_eq_one_of_isKrausCP` —
+* `Matrix.diamondNorm_le_one_of_isCPMap`, `Matrix.diamondNorm_eq_one_of_isCPMap` —
   Property 3 and its equality form.
-* `Matrix.rectangularTraceNorm_list_prod_apply_sub_le` — the telescoping error bound for
+* `Matrix.traceNorm_list_prod_apply_sub_le` — the telescoping error bound for
   noisy circuits, Eq. (2.5) and the estimate after it.
 
 ## References
@@ -163,12 +164,12 @@ $\lVert(T\otimes\mathrm{id}_r)(|u\rangle\langle v|)\rVert_1=
 
 Source: Trivedi, NAT3045 (2026), Preliminaries, Remark after Definition 2.4; the proof is
 the Schmidt argument of Watrous, Section 3.3.2. -/
-theorem exists_unit_rectangularTraceNorm_tensorMapIdLM_eq {r : Type*} [Fintype r]
+theorem exists_unit_traceNorm_tensorMapIdLM_eq {r : Type*} [Fintype r]
     [DecidableEq r] (T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) (u v : EuclideanSpace ℂ (m × r))
     (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) :
     ∃ w z : EuclideanSpace ℂ (m × m), ‖w‖ = 1 ∧ ‖z‖ = 1 ∧ (u = v → w = z) ∧
-      rectangularTraceNorm (tensorMapIdLM (δ := r) T (euclideanOuterProduct u v)) =
-        rectangularTraceNorm (tensorMapIdLM (δ := m) T (euclideanOuterProduct w z)) := by
+      traceNorm (tensorMapIdLM (δ := r) T (euclideanOuterProduct u v)) =
+        traceNorm (tensorMapIdLM (δ := m) T (euclideanOuterProduct w z)) := by
   classical
   set k := min (Fintype.card m) (Fintype.card r)
   obtain ⟨J, hJ⟩ := exists_isometry_of_card_le (m := m) (min_le_left _ (Fintype.card r))
@@ -186,8 +187,8 @@ theorem exists_unit_rectangularTraceNorm_tensorMapIdLM_eq {r : Type*} [Fintype r
       (hz : ((1 : Matrix m m ℂ) ⊗ₖ W) *ᵥ z = v.ofLp) :
       ‖(WithLp.toLp 2 (KJ *ᵥ w) : EuclideanSpace ℂ (m × m))‖ = 1 ∧
       ‖(WithLp.toLp 2 (KJ *ᵥ z) : EuclideanSpace ℂ (m × m))‖ = 1 ∧
-      rectangularTraceNorm (tensorMapIdLM (δ := r) T (euclideanOuterProduct u v)) =
-        rectangularTraceNorm (tensorMapIdLM (δ := m) T
+      traceNorm (tensorMapIdLM (δ := r) T (euclideanOuterProduct u v)) =
+        traceNorm (tensorMapIdLM (δ := m) T
           (euclideanOuterProduct (WithLp.toLp 2 (KJ *ᵥ w)) (WithLp.toLp 2 (KJ *ᵥ z)))) := by
     have hKV := one_kronecker_reference_isometry (a := m) V hV
     have hKW := one_kronecker_reference_isometry (a := m) W hW
@@ -203,10 +204,10 @@ theorem exists_unit_rectangularTraceNorm_tensorMapIdLM_eq {r : Type*} [Fintype r
       ((star_mulVec_dotProduct_mulVec_of_isometry hKJ z).trans hz1), ?_⟩
     simp only [tensorMapIdLM_apply, euclideanOuterProduct]
     rw [← hw, ← hz, houter, tensorMapId_reference_sandwich,
-      rectangularTraceNorm_isometry_sandwich _ _ _ (one_kronecker_reference_isometry V hV)
+      traceNorm_isometry_sandwich _ _ _ (one_kronecker_reference_isometry V hV)
         (one_kronecker_reference_isometry W hW)]
     rw [houter', tensorMapId_reference_sandwich,
-      rectangularTraceNorm_isometry_sandwich _ _ _ (one_kronecker_reference_isometry J hJ)
+      traceNorm_isometry_sandwich _ _ _ (one_kronecker_reference_isometry J hJ)
         (one_kronecker_reference_isometry J hJ)]
   by_cases huv : u = v
   · subst huv
@@ -232,11 +233,11 @@ theorem superopTraceNorm_tensorMapIdLM_le_diamondNorm {r : Type*} [Fintype r]
     superopTraceNorm (tensorMapIdLM (δ := r) T) ≤ diamondNorm T := by
   rw [superopTraceNorm_le_iff_unit_dyads _ (diamondNorm_nonneg T)]
   intro u v hu hv
-  obtain ⟨w, z, hw, hz, -, heq⟩ := exists_unit_rectangularTraceNorm_tensorMapIdLM_eq T u v hu hv
+  obtain ⟨w, z, hw, hz, -, heq⟩ := exists_unit_traceNorm_tensorMapIdLM_eq T u v hu hv
   rw [heq]
-  have h := rectangularTraceNorm_map_le_superopTraceNorm (tensorMapIdLM (δ := m) T)
+  have h := traceNorm_map_le_superopTraceNorm (tensorMapIdLM (δ := m) T)
     (euclideanOuterProduct w z)
-  rwa [rectangularTraceNorm_euclideanOuterProduct_of_unit _ _ hw hz, mul_one] at h
+  rwa [traceNorm_euclideanOuterProduct_of_unit _ _ hw hz, mul_one] at h
 
 /-- The induced trace norm is at most the diamond norm,
 $\lVert T\rVert_{1\to1}\le\lVert T\rVert_\diamond$: embed `X` as `X ⊗ |i⟩⟨i|`.
@@ -249,16 +250,16 @@ theorem superopTraceNorm_le_diamondNorm (T : Matrix m m ℂ →ₗ[ℂ] Matrix n
   intro X
   rcases isEmpty_or_nonempty m with hm | ⟨⟨i⟩⟩
   · have hX : X = 0 := Subsingleton.elim _ _
-    simp [hX, rectangularTraceNorm_zero]
+    simp [hX, traceNorm_zero]
   · set e : m → ℂ := Pi.single i 1
     set P : Matrix m m ℂ := vecMulVec e (star e)
-    have hP : rectangularTraceNorm P = 1 := by
-      rw [rectangularTraceNorm_eq_re_trace_of_posSemidef (posSemidef_vecMulVec_self_star e)]
+    have hP : traceNorm P = 1 := by
+      rw [traceNorm_eq_re_trace_of_posSemidef (posSemidef_vecMulVec_self_star e)]
       simp [e, trace_vecMulVec]
-    have h := rectangularTraceNorm_map_le_superopTraceNorm (tensorMapIdLM (δ := m) T)
+    have h := traceNorm_map_le_superopTraceNorm (tensorMapIdLM (δ := m) T)
       (X ⊗ₖ P)
-    rwa [tensorMapIdLM_apply, tensorMapId_kronecker, rectangularTraceNorm_kronecker,
-      rectangularTraceNorm_kronecker, hP, mul_one, mul_one] at h
+    rwa [tensorMapIdLM_apply, tensorMapId_kronecker, traceNorm_kronecker,
+      traceNorm_kronecker, hP, mul_one, mul_one] at h
 
 /-- **Triangle inequality** for the diamond norm (Property 1).
 
@@ -291,10 +292,12 @@ theorem diamondNorm_comp_le (S : Matrix n n ℂ →ₗ[ℂ] Matrix p p ℂ)
     (mul_le_mul_of_nonneg_right (superopTraceNorm_tensorMapIdLM_le_diamondNorm S)
       (diamondNorm_nonneg T))
 
+omit [DecidableEq m] [Fintype n] [DecidableEq n] in
 /-- Tensoring a completely positive map with an identity keeps a Kraus representation. -/
-theorem _root_.IsKrausCP.tensorMapIdLM {δ : Type*} [Fintype δ] [DecidableEq δ]
-    {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hT : IsKrausCP T) :
-    IsKrausCP (tensorMapIdLM (δ := δ) T) := by
+theorem _root_.IsCPMap.tensorMapIdLM {δ : Type*} [Fintype δ]
+    {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hT : IsCPMap T) :
+    IsCPMap (tensorMapIdLM (δ := δ) T) := by
+  classical
   obtain ⟨r, A, hA⟩ := hT
   refine ⟨r, fun i ↦ A i ⊗ₖ (1 : Matrix δ δ ℂ), fun X ↦ ?_⟩
   ext ⟨x, u⟩ ⟨y, v⟩
@@ -319,26 +322,27 @@ theorem trace_tensorMapIdLM {δ : Type*} [Fintype δ]
 /-- **Property 3**: a completely positive trace-preserving map has diamond norm at most one.
 
 Source: Trivedi, NAT3045 (2026), Preliminaries, Properties of the diamond norm, item 3. -/
-theorem diamondNorm_le_one_of_isKrausCP {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
-    (hcp : IsKrausCP T) (htp : ∀ X, (T X).trace = X.trace) : diamondNorm T ≤ 1 :=
-  superopTraceNorm_le_one_of_isKrausCP hcp.tensorMapIdLM (trace_tensorMapIdLM htp)
+theorem diamondNorm_le_one_of_isCPMap {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
+    (hcp : IsCPMap T) (htp : ∀ X, (T X).trace = X.trace) : diamondNorm T ≤ 1 :=
+  superopTraceNorm_le_one_of_isCPMap hcp.tensorMapIdLM (trace_tensorMapIdLM htp)
 
 /-- A completely positive trace-preserving map on a nonzero input algebra has diamond norm
 exactly one.
 
 Source: Trivedi, NAT3045 (2026), Preliminaries, Properties of the diamond norm, item 3. -/
-theorem diamondNorm_eq_one_of_isKrausCP [Nonempty m] {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
-    (hcp : IsKrausCP T) (htp : ∀ X, (T X).trace = X.trace) : diamondNorm T = 1 :=
-  superopTraceNorm_eq_one_of_isKrausCP hcp.tensorMapIdLM (trace_tensorMapIdLM htp)
+theorem diamondNorm_eq_one_of_isCPMap [Nonempty m] {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
+    (hcp : IsCPMap T) (htp : ∀ X, (T X).trace = X.trace) : diamondNorm T = 1 :=
+  superopTraceNorm_eq_one_of_isCPMap hcp.tensorMapIdLM (trace_tensorMapIdLM htp)
 
 /-! ### Perturbation theory for noisy circuits -/
 
 section Circuits
 
+omit [DecidableEq m] in
 /-- A product of completely positive trace-preserving maps sends a density matrix to a
 density matrix. -/
 private theorem list_prod_apply_density (L : List (Module.End ℂ (Matrix m m ℂ)))
-    (hL : ∀ E ∈ L, IsKrausCP E ∧ ∀ X, (E X).trace = X.trace)
+    (hL : ∀ E ∈ L, IsCPMap E ∧ ∀ X, (E X).trace = X.trace)
     {ρ : Matrix m m ℂ} (hρ : ρ.PosSemidef) (hρtr : ρ.trace = 1) :
     (L.prod ρ).PosSemidef ∧ (L.prod ρ).trace = 1 := by
   induction L with
@@ -358,43 +362,43 @@ $$\lVert \mathcal U_T\cdots\mathcal U_1(\rho)-\mathcal E_T\cdots\mathcal E_1(\rh
 
 Source: Trivedi, NAT3045 (2026), Preliminaries, Section 2.2, "Perturbation theory for quantum
 circuits", Eq. (2.5). -/
-theorem rectangularTraceNorm_list_prod_apply_sub_le
+theorem traceNorm_list_prod_apply_sub_le
     (L : List (Module.End ℂ (Matrix m m ℂ) × Module.End ℂ (Matrix m m ℂ)))
-    (hU : ∀ x ∈ L, IsKrausCP x.1 ∧ ∀ X, (x.1 X).trace = X.trace)
-    (hE : ∀ x ∈ L, IsKrausCP x.2 ∧ ∀ X, (x.2 X).trace = X.trace)
+    (hU : ∀ x ∈ L, IsCPMap x.1 ∧ ∀ X, (x.1 X).trace = X.trace)
+    (hE : ∀ x ∈ L, IsCPMap x.2 ∧ ∀ X, (x.2 X).trace = X.trace)
     {ρ : Matrix m m ℂ} (hρ : ρ.PosSemidef) (hρtr : ρ.trace = 1) :
-    rectangularTraceNorm ((L.map Prod.fst).prod ρ - (L.map Prod.snd).prod ρ) ≤
+    traceNorm ((L.map Prod.fst).prod ρ - (L.map Prod.snd).prod ρ) ≤
       (L.map fun x ↦ diamondNorm (x.1 - x.2)).sum := by
   induction L with
-  | nil => simp [rectangularTraceNorm_zero]
+  | nil => simp [traceNorm_zero]
   | cons x L ih =>
-    have hU' : ∀ y ∈ L, IsKrausCP y.1 ∧ ∀ X, (y.1 X).trace = X.trace :=
+    have hU' : ∀ y ∈ L, IsCPMap y.1 ∧ ∀ X, (y.1 X).trace = X.trace :=
       fun y hy ↦ hU y (List.mem_cons_of_mem x hy)
-    have hE' : ∀ y ∈ L, IsKrausCP y.2 ∧ ∀ X, (y.2 X).trace = X.trace :=
+    have hE' : ∀ y ∈ L, IsCPMap y.2 ∧ ∀ X, (y.2 X).trace = X.trace :=
       fun y hy ↦ hE y (List.mem_cons_of_mem x hy)
     obtain ⟨hUx, hUxtr⟩ := hU x List.mem_cons_self
     set P := (L.map Prod.fst).prod
     set Q := (L.map Prod.snd).prod
-    have hQ : rectangularTraceNorm (Q ρ) = 1 := by
+    have hQ : traceNorm (Q ρ) = 1 := by
       obtain ⟨hpsd, htr⟩ := list_prod_apply_density (L.map Prod.snd)
         (fun F hF ↦ by
           obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hF
           exact hE' y hy) hρ hρtr
-      rw [rectangularTraceNorm_eq_re_trace_of_posSemidef hpsd, htr, Complex.one_re]
+      rw [traceNorm_eq_re_trace_of_posSemidef hpsd, htr, Complex.one_re]
     have hsplit : x.1 (P ρ) - x.2 (Q ρ) = x.1 (P ρ - Q ρ) + (x.1 - x.2) (Q ρ) := by
       simp only [map_sub, LinearMap.sub_apply]
       abel
     simp only [List.map_cons, List.prod_cons, List.sum_cons, mul_apply_eq_comp]
     rw [hsplit]
     calc
-      rectangularTraceNorm (x.1 (P ρ - Q ρ) + (x.1 - x.2) (Q ρ))
-          ≤ rectangularTraceNorm (x.1 (P ρ - Q ρ)) +
-              rectangularTraceNorm ((x.1 - x.2) (Q ρ)) := rectangularTraceNorm_add_le _ _
-      _ ≤ rectangularTraceNorm (P ρ - Q ρ) + diamondNorm (x.1 - x.2) := by
-        refine add_le_add (rectangularTraceNorm_map_le_of_isKrausCP hUx hUxtr _) ?_
-        have h := (rectangularTraceNorm_map_le_superopTraceNorm (x.1 - x.2) (Q ρ)).trans
+      traceNorm (x.1 (P ρ - Q ρ) + (x.1 - x.2) (Q ρ))
+          ≤ traceNorm (x.1 (P ρ - Q ρ)) +
+              traceNorm ((x.1 - x.2) (Q ρ)) := traceNorm_add_le _ _
+      _ ≤ traceNorm (P ρ - Q ρ) + diamondNorm (x.1 - x.2) := by
+        refine add_le_add (traceNorm_map_le_of_isCPMap hUx hUxtr _) ?_
+        have h := (traceNorm_map_le_superopTraceNorm (x.1 - x.2) (Q ρ)).trans
           (mul_le_mul_of_nonneg_right (superopTraceNorm_le_diamondNorm (x.1 - x.2))
-            (rectangularTraceNorm_nonneg _))
+            (traceNorm_nonneg _))
         rwa [hQ, mul_one] at h
       _ ≤ (L.map fun x ↦ diamondNorm (x.1 - x.2)).sum + diamondNorm (x.1 - x.2) :=
         add_le_add_left (ih hU' hE') _
@@ -406,15 +410,15 @@ $\lVert\mathcal U_k-\mathcal E_k\rVert_\diamond\le\delta$, the output states of 
 
 Source: Trivedi, NAT3045 (2026), Preliminaries, Section 2.2, "Perturbation theory for quantum
 circuits", the bound $T\delta$ after Eq. (2.5). -/
-theorem rectangularTraceNorm_list_prod_apply_sub_le_length_mul
+theorem traceNorm_list_prod_apply_sub_le_length_mul
     (L : List (Module.End ℂ (Matrix m m ℂ) × Module.End ℂ (Matrix m m ℂ)))
-    (hU : ∀ x ∈ L, IsKrausCP x.1 ∧ ∀ X, (x.1 X).trace = X.trace)
-    (hE : ∀ x ∈ L, IsKrausCP x.2 ∧ ∀ X, (x.2 X).trace = X.trace)
+    (hU : ∀ x ∈ L, IsCPMap x.1 ∧ ∀ X, (x.1 X).trace = X.trace)
+    (hE : ∀ x ∈ L, IsCPMap x.2 ∧ ∀ X, (x.2 X).trace = X.trace)
     {δ : ℝ} (hδ : ∀ x ∈ L, diamondNorm (x.1 - x.2) ≤ δ)
     {ρ : Matrix m m ℂ} (hρ : ρ.PosSemidef) (hρtr : ρ.trace = 1) :
-    rectangularTraceNorm ((L.map Prod.fst).prod ρ - (L.map Prod.snd).prod ρ) ≤
+    traceNorm ((L.map Prod.fst).prod ρ - (L.map Prod.snd).prod ρ) ≤
       L.length * δ := by
-  refine (rectangularTraceNorm_list_prod_apply_sub_le L hU hE hρ hρtr).trans ?_
+  refine (traceNorm_list_prod_apply_sub_le L hU hE hρ hρtr).trans ?_
   have h := List.sum_le_length_nsmul (L.map fun x ↦ diamondNorm (x.1 - x.2)) δ
     (fun a ha ↦ by
       obtain ⟨x, hx, rfl⟩ := List.mem_map.1 ha

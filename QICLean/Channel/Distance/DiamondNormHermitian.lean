@@ -27,7 +27,7 @@ parts of that Hermitian matrix reduce the test to density matrices, and the spec
 decomposition with convexity of the trace norm reduces density matrices to pure states.
 Finally, a pure state on the doubled ancilla has Schmidt rank at most `|m|`, so it is
 isometric to a pure state on an ancilla of size `|m|`
-(`Matrix.exists_unit_rectangularTraceNorm_tensorMapIdLM_eq`).
+(`Matrix.exists_unit_traceNorm_tensorMapIdLM_eq`).
 
 ## Main results
 
@@ -84,12 +84,12 @@ norm is convex. No positivity or Hermiticity preservation of the map is assumed.
 
 Source: Trivedi, NAT3045 (2026), Preliminaries, Section 2.2, Properties of the diamond norm,
 item 5 (the convexity step). -/
-theorem rectangularTraceNorm_map_le_of_pure_bound {k : Type*} [Fintype k]
+theorem traceNorm_map_le_of_pure_bound {k : Type*} [Fintype k]
     (L : Matrix k k ℂ →ₗ[ℂ] Matrix n n ℂ) {c : ℝ}
     (h : ∀ u : EuclideanSpace ℂ k, ‖u‖ = 1 →
-      rectangularTraceNorm (L (euclideanOuterProduct u u)) ≤ c)
+      traceNorm (L (euclideanOuterProduct u u)) ≤ c)
     {X : Matrix k k ℂ} (hX : X.PosSemidef) (ht : X.trace = 1) :
-    rectangularTraceNorm (L X) ≤ c := by
+    traceNorm (L X) ≤ c := by
   classical
   let w := hX.isHermitian.eigenvalues
   let u (i : k) := hX.isHermitian.eigenvectorBasis i
@@ -104,7 +104,7 @@ theorem rectangularTraceNorm_map_le_of_pure_bound {k : Type*} [Fintype k]
     hX.eq_sum_eigenvalue_smul_eigenprojector
   rw [hspec, map_sum]
   simp only [map_smul]
-  refine (rectangularTraceNorm_sum_smul_le _ _ _).trans ?_
+  refine (traceNorm_sum_smul_le _ _ _).trans ?_
   calc
     _ ≤ ∑ i, w i * c := by
       apply Finset.sum_le_sum
@@ -119,13 +119,13 @@ vector on `m × r` has Schmidt rank at most `|m|`.
 
 Source: Trivedi, NAT3045 (2026), Preliminaries, Remark after Definition 2.4, for pure
 inputs. -/
-theorem rectangularTraceNorm_tensorMapIdLM_pure_le {r : Type*} [Fintype r] [DecidableEq r]
+theorem traceNorm_tensorMapIdLM_pure_le {r : Type*} [Fintype r] [DecidableEq r]
     (T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) {c : ℝ}
     (h : ∀ ψ : EuclideanSpace ℂ (m × m), ‖ψ‖ = 1 →
-      rectangularTraceNorm (tensorMapIdLM (δ := m) T (euclideanOuterProduct ψ ψ)) ≤ c)
+      traceNorm (tensorMapIdLM (δ := m) T (euclideanOuterProduct ψ ψ)) ≤ c)
     (u : EuclideanSpace ℂ (m × r)) (hu : ‖u‖ = 1) :
-    rectangularTraceNorm (tensorMapIdLM (δ := r) T (euclideanOuterProduct u u)) ≤ c := by
-  obtain ⟨w, z, hw, -, hwz, heq⟩ := exists_unit_rectangularTraceNorm_tensorMapIdLM_eq T u u hu hu
+    traceNorm (tensorMapIdLM (δ := r) T (euclideanOuterProduct u u)) ≤ c := by
+  obtain ⟨w, z, hw, -, hwz, heq⟩ := exists_unit_traceNorm_tensorMapIdLM_eq T u u hu hu
   rw [heq, ← hwz rfl]
   exact h w hw
 
@@ -139,12 +139,12 @@ item 5; the proof is that of Watrous, Theorem 3.51. -/
 theorem diamondNorm_le_iff_pure {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
     (hT : ∀ X : Matrix m m ℂ, X.IsHermitian → (T X).IsHermitian) {c : ℝ} (hc : 0 ≤ c) :
     diamondNorm T ≤ c ↔ ∀ ψ : EuclideanSpace ℂ (m × m), ‖ψ‖ = 1 →
-      rectangularTraceNorm (tensorMapIdLM (δ := m) T (euclideanOuterProduct ψ ψ)) ≤ c := by
+      traceNorm (tensorMapIdLM (δ := m) T (euclideanOuterProduct ψ ψ)) ≤ c := by
   constructor
   · intro hle ψ hψ
-    have h := rectangularTraceNorm_map_le_superopTraceNorm (tensorMapIdLM (δ := m) T)
+    have h := traceNorm_map_le_superopTraceNorm (tensorMapIdLM (δ := m) T)
       (euclideanOuterProduct ψ ψ)
-    rw [rectangularTraceNorm_euclideanOuterProduct_of_unit _ _ hψ hψ, mul_one] at h
+    rw [traceNorm_euclideanOuterProduct_of_unit _ _ hψ hψ, mul_one] at h
     exact h.trans hle
   · intro h
     rw [diamondNorm]
@@ -153,8 +153,8 @@ theorem diamondNorm_le_iff_pure {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
     rw [tensorMapIdLM_apply]
     refine tensorMapId_bound_of_doubleReference_density_bound T
       (map_conjTranspose_of_map_isHermitian hT) (fun Y hY ht ↦ ?_) X
-    have hY' := rectangularTraceNorm_map_le_of_pure_bound (tensorMapIdLM (δ := m ⊕ m) T)
-      (fun u hu ↦ rectangularTraceNorm_tensorMapIdLM_pure_le T h u hu) hY ht
+    have hY' := traceNorm_map_le_of_pure_bound (tensorMapIdLM (δ := m ⊕ m) T)
+      (fun u hu ↦ traceNorm_tensorMapIdLM_pure_le T h u hu) hY ht
     rwa [tensorMapIdLM_apply] at hY'
 
 /-- **Property 5 of the diamond norm**, as an equality: for a Hermiticity-preserving
@@ -169,17 +169,17 @@ item 5. -/
 theorem diamondNorm_eq_iSup_pure {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
     (hT : ∀ X : Matrix m m ℂ, X.IsHermitian → (T X).IsHermitian) :
     diamondNorm T = ⨆ ψ : Metric.sphere (0 : EuclideanSpace ℂ (m × m)) 1,
-      rectangularTraceNorm (tensorMapIdLM (δ := m) T
+      traceNorm (tensorMapIdLM (δ := m) T
         (euclideanOuterProduct (ψ : EuclideanSpace ℂ (m × m)) ψ)) := by
   have hmem (ψ : Metric.sphere (0 : EuclideanSpace ℂ (m × m)) 1) :
       ‖(ψ : EuclideanSpace ℂ (m × m))‖ = 1 := by
     simp
   have hle := (diamondNorm_le_iff_pure hT (diamondNorm_nonneg T)).1 le_rfl
   apply le_antisymm
-  · rw [diamondNorm_le_iff_pure hT (Real.iSup_nonneg fun _ ↦ rectangularTraceNorm_nonneg _)]
+  · rw [diamondNorm_le_iff_pure hT (Real.iSup_nonneg fun _ ↦ traceNorm_nonneg _)]
     intro ψ hψ
     refine le_ciSup (f := fun ψ : Metric.sphere (0 : EuclideanSpace ℂ (m × m)) 1 ↦
-      rectangularTraceNorm (tensorMapIdLM (δ := m) T
+      traceNorm (tensorMapIdLM (δ := m) T
         (euclideanOuterProduct (ψ : EuclideanSpace ℂ (m × m)) ψ)))
       ⟨diamondNorm T, ?_⟩ ⟨ψ, by simpa using hψ⟩
     rintro _ ⟨φ, rfl⟩
@@ -187,11 +187,11 @@ theorem diamondNorm_eq_iSup_pure {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
   · exact Real.iSup_le (fun ψ ↦ hle ψ (hmem ψ)) (diamondNorm_nonneg T)
 
 /-- The pure-state output trace norm depends continuously on the input vector. -/
-private theorem continuous_rectangularTraceNorm_tensorMapIdLM_pure
+private theorem continuous_traceNorm_tensorMapIdLM_pure
     (T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
     Continuous fun ψ : EuclideanSpace ℂ (m × m) ↦
-      rectangularTraceNorm (tensorMapIdLM (δ := m) T (euclideanOuterProduct ψ ψ)) := by
-  refine continuous_rectangularTraceNorm.comp
+      traceNorm (tensorMapIdLM (δ := m) T (euclideanOuterProduct ψ ψ)) := by
+  refine continuous_traceNorm.comp
     ((tensorMapIdLM (δ := m) T).continuous_of_finiteDimensional.comp ?_)
   unfold euclideanOuterProduct
   fun_prop
@@ -207,16 +207,16 @@ theorem exists_pure_diamondNorm_eq [Nonempty m] {T : Matrix m m ℂ →ₗ[ℂ] 
     (hT : ∀ X : Matrix m m ℂ, X.IsHermitian → (T X).IsHermitian) :
     ∃ ψ : EuclideanSpace ℂ (m × m), ‖ψ‖ = 1 ∧
       diamondNorm T =
-        rectangularTraceNorm (tensorMapIdLM (δ := m) T (euclideanOuterProduct ψ ψ)) := by
+        traceNorm (tensorMapIdLM (δ := m) T (euclideanOuterProduct ψ ψ)) := by
   obtain ⟨i⟩ := ‹Nonempty m›
   have hne : (Metric.sphere (0 : EuclideanSpace ℂ (m × m)) 1).Nonempty :=
     ⟨EuclideanSpace.single (i, i) 1, by simp⟩
   obtain ⟨ψ, hψ, hmax⟩ := (isCompact_sphere (0 : EuclideanSpace ℂ (m × m)) 1).exists_isMaxOn hne
-    (continuous_rectangularTraceNorm_tensorMapIdLM_pure T).continuousOn
+    (continuous_traceNorm_tensorMapIdLM_pure T).continuousOn
   have hψ1 : ‖ψ‖ = 1 := by simpa using hψ
   refine ⟨ψ, hψ1, le_antisymm ?_ ((diamondNorm_le_iff_pure hT (diamondNorm_nonneg T)).1
     le_rfl ψ hψ1)⟩
-  rw [diamondNorm_le_iff_pure hT (rectangularTraceNorm_nonneg _)]
+  rw [diamondNorm_le_iff_pure hT (traceNorm_nonneg _)]
   intro φ hφ
   exact hmax (show φ ∈ Metric.sphere (0 : EuclideanSpace ℂ (m × m)) 1 by simpa using hφ)
 
@@ -231,7 +231,7 @@ theorem IsPositiveMap.sub_map_isHermitian {S T : Matrix m m ℂ →ₗ[ℂ] Matr
   exact (hS.map_isHermitian hX).sub (hT.map_isHermitian hX)
 
 /-- **The diamond distance of two channels is attained on a pure input.** For two positive
-maps `S, T` (for instance two completely positive maps, by `IsKrausCP.isPositiveMap`) on a
+maps `S, T` (for instance two completely positive maps, by `IsCPMap.isPositiveMap`) on a
 nonempty system, some unit vector `ψ` on the system and an ancilla of the same size has
 $\lVert S-T\rVert_\diamond=
 \lVert((S-T)\otimes\mathrm{id}_m)(|\psi\rangle\langle\psi|)\rVert_1$.
@@ -242,7 +242,7 @@ theorem exists_pure_diamondNorm_sub_eq_of_isPositiveMap [Nonempty m]
     {S T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hS : IsPositiveMap S) (hT : IsPositiveMap T) :
     ∃ ψ : EuclideanSpace ℂ (m × m), ‖ψ‖ = 1 ∧
       diamondNorm (S - T) =
-        rectangularTraceNorm (tensorMapIdLM (δ := m) (S - T) (euclideanOuterProduct ψ ψ)) :=
+        traceNorm (tensorMapIdLM (δ := m) (S - T) (euclideanOuterProduct ψ ψ)) :=
   exists_pure_diamondNorm_eq (IsPositiveMap.sub_map_isHermitian hS hT)
 
 end Matrix

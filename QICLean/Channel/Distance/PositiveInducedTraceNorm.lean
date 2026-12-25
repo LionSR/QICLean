@@ -26,7 +26,7 @@ inequality of the positive sesquilinear form $(x,y)\mapsto\langle u_k|T(|x\rangl
 
 * `IsPositiveMap.norm_sq_dotProduct_map_vecMulVec_le` — the Cauchy–Schwarz inequality of a
   positive map.
-* `Matrix.rectangularTraceNorm_map_le_of_isPositiveMap` — positive trace-preserving maps
+* `Matrix.traceNorm_map_le_of_isPositiveMap` — positive trace-preserving maps
   contract the trace norm of every matrix.
 * `Matrix.superopTraceNorm_le_one_of_isPositiveMap`,
   `Matrix.superopTraceNorm_eq_one_of_isPositiveMap` — the Remark before the Properties of the
@@ -132,17 +132,17 @@ $\lvert\operatorname{tr}(VT(|\psi\rangle\langle\phi|))\rvert\le\sum_k\sqrt{a_kb_
 Source: Trivedi, NAT3045 (2026), Preliminaries, Section 2.2, Eq. (2.4) and the Remark
 containing it (for trace-preserving and positivity-preserving super-operators,
 $\lVert S\rVert_{1\to1}=1$). -/
-theorem rectangularTraceNorm_map_le_of_isPositiveMap {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
+theorem traceNorm_map_le_of_isPositiveMap {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
     (hT : IsPositiveMap T) (htp : ∀ X, (T X).trace = X.trace) (X : Matrix m m ℂ) :
-    rectangularTraceNorm (T X) ≤ rectangularTraceNorm X := by
+    traceNorm (T X) ≤ traceNorm X := by
   have key : ∀ u v : EuclideanSpace ℂ m, ‖u‖ = 1 → ‖v‖ = 1 →
-      rectangularTraceNorm (T (euclideanOuterProduct u v)) ≤ 1 := by
+      traceNorm (T (euclideanOuterProduct u v)) ≤ 1 := by
     intro u v hu hv
     have hunit {z : EuclideanSpace ℂ m} (hz : ‖z‖ = 1) : z.ofLp ⬝ᵥ star z.ofLp = 1 := by
       rw [← EuclideanSpace.inner_eq_star_dotProduct, inner_self_eq_norm_sq_to_K, hz]
       simp
     set Y := T (euclideanOuterProduct u v)
-    obtain ⟨V, hV, hVY⟩ := exists_unitary_norm_trace_mul_eq_rectangularTraceNorm Y
+    obtain ⟨V, hV, hVY⟩ := exists_unitary_norm_trace_mul_eq_traceNorm Y
     obtain ⟨W, z, hW, hW', hVd, hz⟩ := exists_unitary_diagonal_phases hV
     set col : n → n → ℂ := fun i k ↦ W k i
     have hentry (A : Matrix n n ℂ) (i : n) : (Wᴴ * A * W) i i = star (col i) ⬝ᵥ (A *ᵥ col i) := by
@@ -183,8 +183,8 @@ theorem rectangularTraceNorm_map_le_of_isPositiveMap {T : Matrix m m ℂ →ₗ[
         Real.sum_sqrt_mul_sqrt_le _ ha0 hb0
       _ = 1 := by rw [hsumre hu, hsumre hv, Real.sqrt_one, mul_one]
   have h := (superopTraceNorm_le_iff_unit_dyads T zero_le_one).2 key
-  exact (rectangularTraceNorm_map_le_superopTraceNorm T X).trans
-    (by simpa using mul_le_mul_of_nonneg_right h (rectangularTraceNorm_nonneg X))
+  exact (traceNorm_map_le_superopTraceNorm T X).trans
+    (by simpa using mul_le_mul_of_nonneg_right h (traceNorm_nonneg X))
 
 /-- **Induced trace norm of a positive trace-preserving map** is at most one; complete
 positivity is not assumed.
@@ -193,7 +193,7 @@ Source: Trivedi, NAT3045 (2026), Preliminaries, Section 2.2, Remark containing E
 theorem superopTraceNorm_le_one_of_isPositiveMap {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
     (hT : IsPositiveMap T) (htp : ∀ X, (T X).trace = X.trace) : superopTraceNorm T ≤ 1 :=
   superopTraceNorm_le T zero_le_one fun X ↦ by
-    rw [one_mul]; exact rectangularTraceNorm_map_le_of_isPositiveMap hT htp X
+    rw [one_mul]; exact traceNorm_map_le_of_isPositiveMap hT htp X
 
 /-- A positive trace-preserving map on a nonzero input algebra has induced trace norm exactly
 one, $\lVert S\rVert_{1\to1}=1$.
@@ -208,9 +208,9 @@ theorem superopTraceNorm_eq_one_of_isPositiveMap [Nonempty m]
   set ρ : Matrix m m ℂ := vecMulVec w (star w)
   have hρ : ρ.PosSemidef := posSemidef_vecMulVec_self_star w
   have hρtr : ρ.trace = 1 := by simp [ρ, w, trace_vecMulVec]
-  have h := rectangularTraceNorm_map_le_superopTraceNorm T ρ
-  rw [rectangularTraceNorm_eq_re_trace_of_posSemidef (hT ρ hρ), htp,
-    rectangularTraceNorm_eq_re_trace_of_posSemidef hρ, hρtr, Complex.one_re, mul_one] at h
+  have h := traceNorm_map_le_superopTraceNorm T ρ
+  rw [traceNorm_eq_re_trace_of_posSemidef (hT ρ hρ), htp,
+    traceNorm_eq_re_trace_of_posSemidef hρ, hρtr, Complex.one_re, mul_one] at h
   exact h
 
 end Matrix

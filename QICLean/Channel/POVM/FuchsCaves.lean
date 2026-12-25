@@ -9,6 +9,7 @@ public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 public import QICLean.Channel.Distance.Fidelity
 public import QICLean.Channel.POVM.Helstrom
 public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The fidelity as the least Bhattacharyya coefficient of a measurement
@@ -126,13 +127,13 @@ Source: Trivedi, NAT3045 (2026), Preliminaries, Remark after Theorem 1.8 (Eq. (1
 theorem rootFidelity_diagonal_ofReal {a b : ι → ℝ} (ha : ∀ i, 0 ≤ a i) (hb : ∀ i, 0 ≤ b i) :
     rootFidelity (diagonal fun i ↦ (a i : ℂ)) (diagonal fun i ↦ (b i : ℂ)) =
       bhattacharyya a b := by
-  rw [rootFidelity_eq_rectangularTraceNorm, sqrt_diagonal_ofReal ha, sqrt_diagonal_ofReal hb,
+  rw [rootFidelity_eq_traceNorm, sqrt_diagonal_ofReal ha, sqrt_diagonal_ofReal hb,
     diagonal_mul_diagonal]
   have hpsd : (diagonal fun i ↦ (Real.sqrt (a i) : ℂ) * (Real.sqrt (b i) : ℂ)).PosSemidef :=
     posSemidef_diagonal_iff.mpr fun i ↦ by
       rw [← Complex.ofReal_mul]
       exact_mod_cast mul_nonneg (Real.sqrt_nonneg (a i)) (Real.sqrt_nonneg (b i))
-  rw [rectangularTraceNorm_eq_re_trace_of_posSemidef hpsd, trace_diagonal, Complex.re_sum,
+  rw [traceNorm_eq_re_trace_of_posSemidef hpsd, trace_diagonal, Complex.re_sum,
     bhattacharyya]
   refine sum_congr rfl fun i _ ↦ ?_
   rw [← Complex.ofReal_mul, Complex.ofReal_re, Real.sqrt_mul (ha i)]
@@ -175,7 +176,7 @@ theorem trace_measureLM (E : POVM D k) (X : Matrix (Fin D) (Fin D) ℂ) :
 
 /-- The measurement channel is completely positive, with Kraus operators
 $|m\rangle\langle l|\,M_m$ for $E_m=M_m^\dagger M_m$. -/
-theorem measureLM_isKrausCP (E : POVM D k) : IsKrausCP E.measureLM := by
+theorem measureLM_isCPMap (E : POVM D k) : IsCPMap E.measureLM := by
   refine ⟨k * D, fun j ↦ Matrix.single (finProdFinEquiv.symm j).1 (finProdFinEquiv.symm j).2
     (1 : ℂ) * E.naimarkKraus (finProdFinEquiv.symm j).1, fun X ↦ ?_⟩
   rw [← finProdFinEquiv.sum_comp]
@@ -227,7 +228,7 @@ Source: Trivedi, NAT3045 (2026), Preliminaries, Theorem 1.9. -/
 theorem rootFidelity_le_bhattacharyya (E : POVM D k) {ρ σ : Matrix (Fin D) (Fin D) ℂ}
     (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
     Matrix.rootFidelity ρ σ ≤ bhattacharyya (E.outcomeProb ρ) (E.outcomeProb σ) := by
-  have h := Matrix.rootFidelity_le_rootFidelity_map E.measureLM_isKrausCP E.trace_measureLM
+  have h := Matrix.rootFidelity_le_rootFidelity_map E.measureLM_isCPMap E.trace_measureLM
     hρ hσ
   rwa [E.measureLM_eq_diagonal_outcomeProb hρ, E.measureLM_eq_diagonal_outcomeProb hσ,
     Matrix.rootFidelity_diagonal_ofReal (E.outcomeProb_nonneg hρ)
@@ -469,8 +470,8 @@ theorem rootFidelity_submatrix_equiv {B : Type*} [Fintype B] [DecidableEq B] (e 
       CFC.sqrt (τ.submatrix e.symm e.symm) = (CFC.sqrt τ).submatrix e.symm e.symm := by
     rw [CFC.sqrt_eq_real_sqrt _ (hτ.submatrix e.symm).nonneg, CFC.sqrt_eq_real_sqrt _ hτ.nonneg,
       cfcₙ_eq_cfc, cfcₙ_eq_cfc, cfc_submatrix_equiv hτ.isHermitian]
-  rw [rootFidelity_eq_rectangularTraceNorm, rootFidelity_eq_rectangularTraceNorm, hsqrt hρ,
-    hsqrt hσ, submatrix_mul_equiv, ← reindex_apply, rectangularTraceNorm_reindex]
+  rw [rootFidelity_eq_traceNorm, rootFidelity_eq_traceNorm, hsqrt hρ,
+    hsqrt hσ, submatrix_mul_equiv, ← reindex_apply, traceNorm_reindex]
 
 /-- **Fuchs–van de Graaf inequality, lower half** (Eq. (1.3)): for states,
 $1-F(\rho,\sigma)\le d_{tr}(\rho,\sigma)$. The Fuchs–Caves measurement turns the fidelity

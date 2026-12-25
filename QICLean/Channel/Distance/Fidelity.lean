@@ -11,6 +11,12 @@ public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 public import QICLean.Analysis.TraceNorm.TraceDistance
 public import QICLean.Channel.Basic
 public import QICLean.Channel.Schmidt.UhlmannIsometry
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+public import QICLean.Analysis.TraceNorm.TraceNormAbs
+public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Fidelity of finite-dimensional states
@@ -70,16 +76,16 @@ private theorem sqrt_conjTranspose (ρ : Matrix n n ℂ) : (CFC.sqrt ρ)ᴴ = CF
 
 /-- The root fidelity is the trace norm of $\sqrt\rho\sqrt\sigma$ on the original index
 type. -/
-theorem rootFidelity_eq_rectangularTraceNorm (ρ σ : Matrix n n ℂ) :
-    rootFidelity ρ σ = rectangularTraceNorm (CFC.sqrt ρ * CFC.sqrt σ) := by
-  rw [rootFidelity, ← rectangularTraceNorm_square, rectangularTraceNorm_reindex]
+theorem rootFidelity_eq_traceNorm (ρ σ : Matrix n n ℂ) :
+    rootFidelity ρ σ = traceNorm (CFC.sqrt ρ * CFC.sqrt σ) := by
+  rw [rootFidelity, traceNorm_reindex]
 
 /-- **Symmetry** of the fidelity, $F(\rho,\sigma)=F(\sigma,\rho)$ (property 1).
 
 Source: Trivedi, NAT3045 (2026), Preliminaries, Remark after Theorem 1.9, item 1. -/
 theorem rootFidelity_comm (ρ σ : Matrix n n ℂ) : rootFidelity ρ σ = rootFidelity σ ρ := by
-  rw [rootFidelity_eq_rectangularTraceNorm, rootFidelity_eq_rectangularTraceNorm,
-    ← rectangularTraceNorm_conjTranspose, conjTranspose_mul, sqrt_conjTranspose,
+  rw [rootFidelity_eq_traceNorm, rootFidelity_eq_traceNorm,
+    ← traceNorm_conjTranspose, conjTranspose_mul, sqrt_conjTranspose,
     sqrt_conjTranspose]
 
 /-- **Uhlmann's fidelity formula** (Theorem 1.8):
@@ -90,8 +96,8 @@ Source: Trivedi, NAT3045 (2026), Preliminaries, Theorem 1.8. -/
 theorem rootFidelity_eq_re_trace_sqrt (ρ : Matrix n n ℂ) {σ : Matrix n n ℂ}
     (hσ : σ.PosSemidef) :
     rootFidelity ρ σ = (CFC.sqrt (CFC.sqrt ρ * σ * CFC.sqrt ρ)).trace.re := by
-  rw [rootFidelity_comm, rootFidelity_eq_rectangularTraceNorm,
-    rectangularTraceNorm_eq_re_trace_sqrt_gram, conjTranspose_mul, sqrt_conjTranspose,
+  rw [rootFidelity_comm, rootFidelity_eq_traceNorm,
+    traceNorm_eq_re_trace_sqrt_gram, conjTranspose_mul, sqrt_conjTranspose,
     sqrt_conjTranspose]
   rw [show CFC.sqrt ρ * CFC.sqrt σ * (CFC.sqrt σ * CFC.sqrt ρ) =
       CFC.sqrt ρ * σ * CFC.sqrt ρ by
@@ -111,8 +117,8 @@ theorem trace_sqrt_eq_rootFidelity (ρ : Matrix n n ℂ) {σ : Matrix n n ℂ}
 /-- The fidelity of a positive semidefinite matrix with itself is its trace. -/
 theorem rootFidelity_self {ρ : Matrix n n ℂ} (hρ : ρ.PosSemidef) :
     rootFidelity ρ ρ = ρ.trace.re := by
-  rw [rootFidelity_eq_rectangularTraceNorm, CFC.sqrt_mul_sqrt_self ρ hρ.nonneg,
-    rectangularTraceNorm_eq_re_trace_of_posSemidef hρ]
+  rw [rootFidelity_eq_traceNorm, CFC.sqrt_mul_sqrt_self ρ hρ.nonneg,
+    traceNorm_eq_re_trace_of_posSemidef hρ]
 
 /-- **Vanishing fidelity** (property 2): for positive semidefinite `ρ, σ`, `F(ρ, σ) = 0`
 exactly when `ρ σ = 0`, that is, when the supports of `ρ` and `σ` are orthogonal.
@@ -120,7 +126,7 @@ exactly when `ρ σ = 0`, that is, when the supports of `ρ` and `σ` are orthog
 Source: Trivedi, NAT3045 (2026), Preliminaries, Remark after Theorem 1.9, item 2. -/
 theorem rootFidelity_eq_zero_iff {ρ σ : Matrix n n ℂ} (hρ : ρ.PosSemidef)
     (hσ : σ.PosSemidef) : rootFidelity ρ σ = 0 ↔ ρ * σ = 0 := by
-  rw [rootFidelity_eq_rectangularTraceNorm, rectangularTraceNorm_eq_zero_iff]
+  rw [rootFidelity_eq_traceNorm, traceNorm_eq_zero_iff]
   constructor
   · intro h
     rw [← CFC.sqrt_mul_sqrt_self ρ hρ.nonneg, ← CFC.sqrt_mul_sqrt_self σ hσ.nonneg,
@@ -152,13 +158,13 @@ theorem rootFidelity_unitary_conj {ρ σ U : Matrix n n ℂ} (hρ : ρ.PosSemide
     (hσ : σ.PosSemidef) (hU : U ∈ unitaryGroup n ℂ) :
     rootFidelity (U * ρ * Uᴴ) (U * σ * Uᴴ) = rootFidelity ρ σ := by
   have hUU : Uᴴ * U = 1 := by rw [← star_eq_conjTranspose]; exact mem_unitaryGroup_iff'.1 hU
-  rw [rootFidelity_eq_rectangularTraceNorm, rootFidelity_eq_rectangularTraceNorm,
+  rw [rootFidelity_eq_traceNorm, rootFidelity_eq_traceNorm,
     sqrt_unitary_conj hρ hU, sqrt_unitary_conj hσ hU,
     show U * CFC.sqrt ρ * Uᴴ * (U * CFC.sqrt σ * Uᴴ) =
       U * (CFC.sqrt ρ * CFC.sqrt σ) * Uᴴ by
         simp only [← Matrix.mul_assoc]
         rw [Matrix.mul_assoc (U * CFC.sqrt ρ), hUU, Matrix.mul_one],
-    rectangularTraceNorm_isometry_sandwich _ _ _ hUU hUU]
+    traceNorm_isometry_sandwich _ _ _ hUU hUU]
 
 /-- **Multiplicativity under tensor products** (property 4):
 $F(\rho_a\otimes\rho_b,\sigma_a\otimes\sigma_b)=F(\rho_a,\sigma_a)F(\rho_b,\sigma_b)$.
@@ -169,9 +175,9 @@ theorem rootFidelity_kronecker {q : Type*} [Fintype q] [DecidableEq q]
     (hσa : σa.PosSemidef) (hρb : ρb.PosSemidef) (hσb : σb.PosSemidef) :
     rootFidelity (ρa ⊗ₖ ρb) (σa ⊗ₖ σb) = rootFidelity ρa σa * rootFidelity ρb σb := by
   classical
-  rw [rootFidelity_eq_rectangularTraceNorm, rootFidelity_eq_rectangularTraceNorm,
-    rootFidelity_eq_rectangularTraceNorm, sqrt_kronecker hρa hρb, sqrt_kronecker hσa hσb,
-    ← mul_kronecker_mul, rectangularTraceNorm_kronecker]
+  rw [rootFidelity_eq_traceNorm, rootFidelity_eq_traceNorm,
+    rootFidelity_eq_traceNorm, hρa.sqrt_kronecker hρb, hσa.sqrt_kronecker hσb,
+    ← mul_kronecker_mul, traceNorm_kronecker]
 
 set_option linter.unusedDecidableInType false in
 /-- The square root of a pure state is the state itself. -/
@@ -336,8 +342,8 @@ private theorem norm_star_dotProduct_le_rootFidelity_of_card_le {ρ σ : Matrix 
       conjTranspose_conjTranspose, sqrt_conjTranspose, conjTranspose_mul, sqrt_conjTranspose,
       sqrt_conjTranspose, Matrix.mul_assoc, trace_mul_comm T₂]
     simp only [Matrix.mul_assoc]
-  rw [hov, rootFidelity_eq_rectangularTraceNorm]
-  apply norm_trace_conjTranspose_mul_le_rectangularTraceNorm
+  rw [hov, rootFidelity_eq_traceNorm]
+  apply norm_trace_conjTranspose_mul_le_traceNorm
   exact l2_opNorm_mul_le_one _ _
     (by rw [l2_opNorm_conjTranspose]; exact l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hT₁')
     (l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hT₂')
@@ -525,7 +531,7 @@ overlap.
 Source: Trivedi, NAT3045 (2026), Preliminaries, Section 2.1, Remark on contractivity
 ($F(\rho,\sigma)\le F(\mathcal E(\rho),\mathcal E(\sigma))$). -/
 theorem rootFidelity_le_rootFidelity_map {T : Matrix A A ℂ →ₗ[ℂ] Matrix B B ℂ}
-    (hcp : IsKrausCP T) (htp : ∀ X, (T X).trace = X.trace) {ρ σ : Matrix A A ℂ}
+    (hcp : IsCPMap T) (htp : ∀ X, (T X).trace = X.trace) {ρ σ : Matrix A A ℂ}
     (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
     rootFidelity ρ σ ≤ rootFidelity (T ρ) (T σ) := by
   obtain ⟨r, K, hK⟩ := hcp

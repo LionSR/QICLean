@@ -7,6 +7,7 @@ module
 
 public import QICLean.Channel.TraceNormContractivity
 public import QICLean.Channel.POVM.TraceMemory
+public import QICLean.Analysis.TraceNorm.JordanSupport
 
 /-!
 # Total variation, trace distance and the Holevo–Helstrom theorems
